@@ -304,9 +304,9 @@
    }
   },
   "farm": {
-   "mean": 0.073,
-   "good_km2": 10016,
-   "best_km2": 6640,
+   "mean": 0.068,
+   "good_km2": 9280,
+   "best_km2": 6208,
    "peak": {
     "score": 0.997,
     "x": -478000,
@@ -373,23 +373,13 @@
    "why": "the scale model's geology: saltpeter prospectivity 200 on crystalline ground"
   },
   {
-   "id": "res-farm--158--34",
+   "id": "res-farm--498--66",
    "kind": "farm",
    "family": "farmland",
-   "x": -158000,
-   "z": -34000,
-   "score": 0.87,
-   "label": "Farmland: the best (87%, 722 mm, 11 °C)",
-   "why": "warm, watered, flat and deep-soiled (BSk)"
-  },
-  {
-   "id": "res-farm--494--70",
-   "kind": "farm",
-   "family": "farmland",
-   "x": -494000,
-   "z": -70000,
-   "score": 0.86,
-   "label": "Farmland: the best (86%, 941 mm, 12 °C)",
+   "x": -498000,
+   "z": -66000,
+   "score": 0.85,
+   "label": "Farmland: the best (85%, 925 mm, 12 °C)",
    "why": "warm, watered, flat and deep-soiled (Cfb)"
   },
   {
@@ -401,6 +391,16 @@
    "score": 0.85,
    "label": "Farmland: the best (85%, 957 mm, 12 °C)",
    "why": "warm, watered, flat and deep-soiled (Cfb)"
+  },
+  {
+   "id": "res-farm--166--34",
+   "kind": "farm",
+   "family": "farmland",
+   "x": -166000,
+   "z": -34000,
+   "score": 0.85,
+   "label": "Farmland: the best (85%, 910 mm, 11 °C)",
+   "why": "warm, watered, flat and deep-soiled (BSk)"
   },
   {
    "id": "res-farm--426--66",

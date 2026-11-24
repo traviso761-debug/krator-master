@@ -9,14 +9,14 @@
    "sedimentary": 3120,
    "impact": 2128,
    "granite": 592,
-   "basalt": 17600,
+   "basalt": 17632,
    "crystalline": 192,
-   "evaporite": 9616,
+   "evaporite": 9584,
    "water": 1568
   },
   "families": {
    "iron": {
-    "mean": 51.6,
+    "mean": 51.7,
     "good_km2": 4768,
     "rich_km2": 1856,
     "peak": {
@@ -24,18 +24,18 @@
      "x": 18000,
      "z": -122000
     },
-    "nodes": 783
+    "nodes": 784
    },
    "copper": {
-    "mean": 65.7,
-    "good_km2": 17600,
+    "mean": 65.9,
+    "good_km2": 17632,
     "rich_km2": 0,
     "peak": {
      "byte": 120,
      "x": 42000,
      "z": -98000
     },
-    "nodes": 561
+    "nodes": 562
    },
    "tin": {
     "mean": 6.2,
@@ -127,58 +127,58 @@
    },
    "saltpeter": {
     "mean": 91.1,
-    "good_km2": 18704,
+    "good_km2": 18672,
     "rich_km2": 2304,
     "peak": {
      "byte": 184,
      "x": 18000,
      "z": -122000
     },
-    "nodes": 778
+    "nodes": 777
    },
    "halite": {
-    "mean": 16.4,
-    "good_km2": 1024,
-    "rich_km2": 0,
+    "mean": 17.1,
+    "good_km2": 1072,
+    "rich_km2": 96,
     "peak": {
-     "byte": 127,
-     "x": 54000,
-     "z": -30000
-    },
-    "nodes": 359
-   },
-   "gypsum": {
-    "mean": 17.3,
-    "good_km2": 2688,
-    "rich_km2": 0,
-    "peak": {
-     "byte": 127,
-     "x": 42000,
-     "z": -54000
-    },
-    "nodes": 378
-   },
-   "potash": {
-    "mean": 2.1,
-    "good_km2": 224,
-    "rich_km2": 0,
-    "peak": {
-     "byte": 121,
+     "byte": 252,
      "x": 6000,
      "z": -2000
     },
-    "nodes": 46
+    "nodes": 374
+   },
+   "gypsum": {
+    "mean": 17.6,
+    "good_km2": 2688,
+    "rich_km2": 96,
+    "peak": {
+     "byte": 252,
+     "x": 46000,
+     "z": 14000
+    },
+    "nodes": 384
+   },
+   "potash": {
+    "mean": 2.8,
+    "good_km2": 304,
+    "rich_km2": 0,
+    "peak": {
+     "byte": 169,
+     "x": 42000,
+     "z": -14000
+    },
+    "nodes": 61
    },
    "alkali": {
-    "mean": 0.4,
+    "mean": 0.5,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
      "byte": 31,
-     "x": 62000,
+     "x": 70000,
      "z": -38000
     },
-    "nodes": 9
+    "nodes": 11
    },
    "marble": {
     "mean": 0,
@@ -192,9 +192,9 @@
     "nodes": 0
    },
    "stone": {
-    "mean": 153,
-    "good_km2": 23632,
-    "rich_km2": 13088,
+    "mean": 153.2,
+    "good_km2": 23664,
+    "rich_km2": 13120,
     "peak": {
      "byte": 255,
      "x": 14000,
@@ -236,13 +236,13 @@
     "nodes": 0
    },
    "limestone": {
-    "mean": 21.2,
-    "good_km2": 0,
+    "mean": 25.5,
+    "good_km2": 1504,
     "rich_km2": 0,
     "peak": {
-     "byte": 76,
-     "x": 34000,
-     "z": -62000
+     "byte": 151,
+     "x": 38000,
+     "z": 14000
     },
     "nodes": 0
    },
@@ -303,8 +303,8 @@
    }
   },
   "farm": {
-   "mean": 0.143,
-   "good_km2": 4832,
+   "mean": 0.141,
+   "good_km2": 4816,
    "best_km2": 2192,
    "peak": {
     "score": 0.988,
@@ -332,6 +332,16 @@
    "why": "the scale model's geology: tin prospectivity 200 on granite ground"
   },
   {
+   "id": "res-mining-halite-6--2",
+   "kind": "mining",
+   "family": "halite",
+   "x": 6000,
+   "z": -2000,
+   "score": 252,
+   "label": "Mineral: rock salt (very rich, 252/255)",
+   "why": "the scale model's geology: rock salt prospectivity 252 on evaporite ground"
+  },
+  {
    "id": "res-mining-iron-18--122",
    "kind": "mining",
    "family": "iron",
@@ -352,6 +362,26 @@
    "why": "the scale model's geology: saltpeter prospectivity 184 on sedimentary ground"
   },
   {
+   "id": "res-mining-potash-42--14",
+   "kind": "mining",
+   "family": "potash",
+   "x": 42000,
+   "z": -14000,
+   "score": 169,
+   "label": "Mineral: potash (good, 169/255)",
+   "why": "the scale model's geology: potash prospectivity 169 on evaporite ground"
+  },
+  {
+   "id": "res-mining-gypsum-46-14",
+   "kind": "mining",
+   "family": "gypsum",
+   "x": 46000,
+   "z": 14000,
+   "score": 252,
+   "label": "Mineral: gypsum (very rich, 252/255)",
+   "why": "the scale model's geology: gypsum prospectivity 252 on evaporite ground"
+  },
+  {
    "id": "res-mining-copper-62--90",
    "kind": "mining",
    "family": "copper",
@@ -360,36 +390,6 @@
    "score": 120,
    "label": "Ore: copper (good, 120/255)",
    "why": "the scale model's geology: copper prospectivity 120 on basalt ground"
-  },
-  {
-   "id": "res-mining-potash-6--2",
-   "kind": "mining",
-   "family": "potash",
-   "x": 6000,
-   "z": -2000,
-   "score": 121,
-   "label": "Mineral: potash (good, 121/255)",
-   "why": "the scale model's geology: potash prospectivity 121 on evaporite ground"
-  },
-  {
-   "id": "res-mining-halite-46--22",
-   "kind": "mining",
-   "family": "halite",
-   "x": 46000,
-   "z": -22000,
-   "score": 127,
-   "label": "Mineral: rock salt (good, 127/255)",
-   "why": "the scale model's geology: rock salt prospectivity 127 on evaporite ground"
-  },
-  {
-   "id": "res-mining-gypsum-10-90",
-   "kind": "mining",
-   "family": "gypsum",
-   "x": 10000,
-   "z": 90000,
-   "score": 127,
-   "label": "Mineral: gypsum (good, 127/255)",
-   "why": "the scale model's geology: gypsum prospectivity 127 on evaporite ground"
   },
   {
    "id": "res-farm-78--38",
