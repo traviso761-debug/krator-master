@@ -142,6 +142,7 @@
    }
   },
   "bloom": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -150,6 +151,7 @@
    "lib": "card.flower.bloom",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 2,
    "roughLift": 0,
    "scale": [
     1,
@@ -168,6 +170,7 @@
    }
   },
   "carnmoss": {
+   "anchor": "center",
    "base": "top",
    "breakup": null,
    "card": true,
@@ -183,6 +186,7 @@
    "lib": "card.moss.carnivorous",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -201,6 +205,7 @@
    }
   },
   "cup": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -209,11 +214,13 @@
    "lib": "card.carnivore.monkeycup",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "c1ad6881a710a0f6d3dfa758ede5a14c19b0367b"
@@ -227,6 +234,7 @@
    }
   },
   "fan": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -235,11 +243,13 @@
    "lib": "card.palm.fan",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "b1ccf5e1bb82095b3dbb0759ca160c441fefb298"
@@ -253,6 +263,7 @@
    }
   },
   "fern": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -261,11 +272,13 @@
    "lib": "card.fern.green",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 512,
    "source": {
     "albedo": "045e6a4cea717604692f32ce256d203d9133961a"
@@ -279,6 +292,7 @@
    }
   },
   "figleaf": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -287,6 +301,7 @@
    "lib": "card.broadleaf",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
@@ -305,6 +320,7 @@
    }
   },
   "flametip": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -313,6 +329,7 @@
    "lib": "card.flametip",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -393,6 +410,7 @@
    }
   },
   "fonio": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -401,11 +419,13 @@
    "lib": "card.crop.plume",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 512,
    "source": {
     "albedo": "c12c1e42860a8ca1d8df0ad85d5697465c189694"
@@ -531,6 +551,7 @@
    }
   },
   "lilybloom": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -545,6 +566,7 @@
    "lib": "card.flower.claw",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -563,6 +585,7 @@
    }
   },
   "lilytuft": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -571,11 +594,13 @@
    "lib": "card.treelily",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "b21f580bd0ca3e85c42f5a4cb0c1aaac990e3628"
@@ -589,6 +614,7 @@
    }
   },
   "lobe": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -597,6 +623,7 @@
    "lib": "organic.trap.lobe",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -615,6 +642,7 @@
    }
   },
   "petiole": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -623,11 +651,13 @@
    "lib": "card.strap.pandan",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 512,
    "source": {
     "albedo": "9fc848c211a459db3a3fb27aaaf327ab4bc7e346"
@@ -641,6 +671,7 @@
    }
   },
   "plumleaf": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -649,6 +680,7 @@
    "lib": "card.orchard.broad",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -729,6 +761,7 @@
    }
   },
   "ringgrass": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -737,11 +770,13 @@
    "lib": "card.ichu",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 512,
    "source": {
     "albedo": "2ccac2c41f35e09571096c06b834b9a0d260499b"
@@ -965,6 +1000,7 @@
    }
   },
   "strap": {
+   "anchor": "center",
    "base": "bottom",
    "breakup": null,
    "card": true,
@@ -980,6 +1016,7 @@
    "lib": "card.strap.pandan",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -998,6 +1035,7 @@
    }
   },
   "sundew": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -1006,11 +1044,13 @@
    "lib": "card.carnivore.sundew",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "055641f4ea585089690a9a96806b32e12301a4c2"
@@ -1024,6 +1064,7 @@
    }
   },
   "sunpit": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -1032,11 +1073,13 @@
    "lib": "card.carnivore.plants",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "5bcb9025b900419283c24c3a6f8c2cda009186e1"
@@ -1050,6 +1093,7 @@
    }
   },
   "vine": {
+   "anchor": "top",
    "breakup": null,
    "card": true,
    "files": {
@@ -1058,6 +1102,7 @@
    "lib": "card.vine",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 2,
    "rise": -1.1,
    "roughLift": 0,
    "scale": [

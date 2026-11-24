@@ -137,6 +137,7 @@
    },
    "lib": "metal.gold",
    "metal": 0.0,
+   "normalBits": 8,
    "normalScale": 1.0,
    "roughLift": 0.1,
    "scale": [
@@ -197,6 +198,7 @@
    },
    "lib": "wood.lacquer",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 1.0,
    "roughLift": 0.1,
    "scale": [

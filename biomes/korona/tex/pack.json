@@ -58,6 +58,7 @@
    }
   },
   "bulb": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -66,11 +67,13 @@
    "lib": "card.bulb.blood",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "c276da969181994be7600ae1939de3e1982067e6"
@@ -114,6 +117,7 @@
    }
   },
   "cobra": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -122,11 +126,13 @@
    "lib": "card.pitcher.cobra",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "5b5651f6b1673e64ed0d3d484b6722069d3198d2"
@@ -140,6 +146,7 @@
    }
   },
   "cobrab": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -148,11 +155,13 @@
    "lib": "card.pitcher.cobra.b",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "4ffd85351e8988585207838fc6c3d121732ef285"
@@ -166,6 +175,7 @@
    }
   },
   "coin": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -174,11 +184,13 @@
    "lib": "card.coin.tree",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "d931dd554c96ee4dfe7a8a4ad47750bef11f9d4c"
@@ -192,6 +204,7 @@
    }
   },
   "giantpad": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -200,6 +213,7 @@
    "lib": "card.giantpad",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
@@ -442,6 +456,7 @@
    }
   },
   "gsundew": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -450,11 +465,13 @@
    "lib": "card.sundew.great",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "3fdbb2da2cd569d88dedc5cf1a6c2a97a87e91c0"
@@ -498,6 +515,7 @@
    }
   },
   "jaw": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -506,6 +524,7 @@
    "lib": "organic.trap.lobe",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -524,6 +543,7 @@
    }
   },
   "lace": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -532,11 +552,13 @@
    "lib": "card.pitcher.lace",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "9510b9d6f0a8f142dfd3e636f1cf6544d22502c5"
@@ -550,6 +572,7 @@
    }
   },
   "lacefan": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -558,11 +581,13 @@
    "lib": "card.lacefan.tree",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "545ee1d17935199d0a39eb21330b8af421ff1fa0"
@@ -576,6 +601,7 @@
    }
   },
   "lid": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -584,11 +610,13 @@
    "lib": "card.litter",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "16e2f7b84f00c678496903eb25944288ec7066e0"
@@ -602,6 +630,7 @@
    }
   },
   "lure": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -610,11 +639,13 @@
    "lib": "card.lure.flower",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "23ac4a4255d19db1b7eb2d9286ac59db799a3bae"
@@ -628,6 +659,7 @@
    }
   },
   "petal": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -636,11 +668,13 @@
    "lib": "card.fan.rainbow",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "5f4b30968044f5a9e7064c511e6e646590a9c872"
@@ -684,6 +718,7 @@
    }
   },
   "rfan": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -692,11 +727,13 @@
    "lib": "card.fan.rainbow",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "5f4b30968044f5a9e7064c511e6e646590a9c872"
@@ -770,6 +807,7 @@
    }
   },
   "snare": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -778,11 +816,13 @@
    "lib": "card.flower.carnivorous",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "f438659e4e3d0b47f687395a6c610fda3d3122d3"
@@ -796,6 +836,7 @@
    }
   },
   "staghorn": {
+   "anchor": "tight",
    "breakup": null,
    "card": true,
    "files": {
@@ -804,6 +845,7 @@
    "lib": "card.staghorn",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
@@ -822,6 +864,7 @@
    }
   },
   "star": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -830,11 +873,13 @@
    "lib": "card.trap.star",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "19cc88c2b73064a992b07eea55ee05584024fb7c"
@@ -848,6 +893,7 @@
    }
   },
   "stormpod": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -856,11 +902,13 @@
    "lib": "card.stormpod",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "31a34905cd6c1f0548a7c0f47abca17a261ff45e"
@@ -934,6 +982,7 @@
    }
   },
   "trumpet": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -942,11 +991,13 @@
    "lib": "card.pitcher.trumpet",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "254a620b18c1a758a217af1da80e3e30cfc34a83"

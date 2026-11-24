@@ -718,6 +718,7 @@
    },
    "lib": "tile.bath.lens",
    "metal": 0.05,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
    "scale": [
@@ -748,8 +749,10 @@
    },
    "lib": "patterns/common/frieze-star-maroon",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
+   "roughScale": 0.7,
    "scale": [
     1.5,
     1.5
@@ -778,8 +781,10 @@
    },
    "lib": "patterns/xanadu/peacock-band",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
+   "roughScale": 0.37,
    "scale": [
     1.5,
     1.5
@@ -843,8 +848,10 @@
    },
    "lib": "patterns/xanadu/mughal-gilt-ceiling",
    "metal": 0.15,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
+   "roughScale": 0.54,
    "scale": [
     1.2,
     1.2
@@ -873,6 +880,7 @@
    },
    "lib": "patterns/xanadu/haft-rangi",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
    "scale": [
@@ -893,6 +901,32 @@
     "sourceMean": 0.4194
    }
   },
+  "xJaliC": {
+   "breakup": null,
+   "card": true,
+   "files": {
+    "map": "xJaliC.albedo.webp"
+   },
+   "lib": "patterns/xanadu/jali",
+   "metal": 0,
+   "normalScale": 0.5,
+   "roughLift": 0.0,
+   "scale": [
+    1,
+    1
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "acf8365792a10bc639e74208f73f63f554f37ac9"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.8963770646247338,
+    "sourceMean": 0.8964
+   }
+  },
   "xMarK": {
    "breakup": null,
    "card": false,
@@ -903,6 +937,7 @@
    },
    "lib": "stone.marble.black",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.4,
    "roughLift": 0.0,
    "scale": [
@@ -933,6 +968,7 @@
    },
    "lib": "stone.marble.calacatta",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.4,
    "roughLift": 0.0,
    "scale": [
@@ -1047,8 +1083,10 @@
    },
    "lib": "patterns/common/mosaic-star-lapis",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
+   "roughScale": 0.78,
    "scale": [
     1.2,
     1.2
@@ -1077,8 +1115,10 @@
    },
    "lib": "patterns/common/mosaic-arabesque-lapis",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
+   "roughScale": 0.85,
    "scale": [
     1.2,
     0.8
@@ -1107,6 +1147,7 @@
    },
    "lib": "tile.muqarnas.turquoise",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
    "scale": [
@@ -1200,6 +1241,7 @@
    },
    "lib": "stone.pietra-dura",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
    "scale": [
@@ -1363,6 +1405,7 @@
    },
    "lib": "paving.tiles144",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.8,
    "roughLift": 0.0,
    "scale": [
@@ -1488,6 +1531,7 @@
    },
    "lib": "patterns/xanadu/zellige-star",
    "metal": 0,
+   "normalBits": 8,
    "normalScale": 0.5,
    "roughLift": 0.0,
    "scale": [

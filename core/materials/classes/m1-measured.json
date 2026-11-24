@@ -416,12 +416,14 @@
    },
    "xBandC": {
     "roughLift": 0.0,
-    "roughMean": 0.4231,
+    "roughMean": 0.2962,
+    "roughScale": 0.7,
     "source": "307488b050f80c71bd72b51e23bb836fdcad1919"
    },
    "xBandR": {
     "roughLift": 0.0,
-    "roughMean": 0.8088,
+    "roughMean": 0.2996,
+    "roughScale": 0.37,
     "source": "c95f02eec500f29dbe7712dc4d69b90736c6ccf4"
    },
    "xEarth": {
@@ -431,7 +433,8 @@
    },
    "xGiltC": {
     "roughLift": 0.0,
-    "roughMean": 0.5582,
+    "roughMean": 0.301,
+    "roughScale": 0.54,
     "source": "35bf39747c6d9be343cb3340de5b8577ec7a99b4"
    },
    "xHaft": {
@@ -451,12 +454,14 @@
    },
    "xMosC": {
     "roughLift": 0.0,
-    "roughMean": 0.3812,
+    "roughMean": 0.2977,
+    "roughScale": 0.78,
     "source": "237b45b8852bca69b248a32ebc12ef08c073b50d"
    },
    "xMosD": {
     "roughLift": 0.0,
-    "roughMean": 0.3541,
+    "roughMean": 0.3005,
+    "roughScale": 0.85,
     "source": "22aa087cb36ae825f67215ce5910977a3cd40293"
    },
    "xMuqT": {
@@ -518,6 +523,48 @@
     "roughLift": 0.0,
     "roughMean": 0.3006,
     "source": "7200112152e8625bc212cc4bccae7147135d66fa"
+   }
+  },
+  "settlements/blakhed": {
+   "bkDirt": {
+    "roughLift": 0.1,
+    "roughMean": 0.992,
+    "source": "1401865b87f24e4fdced1c0edae68d59d42a0813"
+   },
+   "bkFlag": {
+    "roughLift": 0.1,
+    "roughMean": 0.9152,
+    "source": "62707d6a3dbc7c091b16729f9e44235c17ef9294"
+   },
+   "bkPeat": {
+    "roughLift": 0.1,
+    "roughMean": 0.6782,
+    "source": "43fb86b1bb2d07976aed7f79206d92afc9364ed6"
+   },
+   "bkRuts": {
+    "roughLift": 0.1,
+    "roughMean": 0.9647,
+    "source": "8666f3c3af4145b2e3fae6ab68b844e1c2900321"
+   },
+   "bkShingle": {
+    "roughLift": 0.1,
+    "roughMean": 0.7951,
+    "source": "fb891a269efe64dce45251f9e4aa7fbb4e9f3ff8"
+   },
+   "bkTilled": {
+    "roughLift": 0.1,
+    "roughMean": 0.9726,
+    "source": "82d3aedd87563937bce309146a36b46a4bd77925"
+   },
+   "bkTurf": {
+    "roughLift": 0.1,
+    "roughMean": 0.9227,
+    "source": "11c9b1428af82a2614afcdfcd200f934bd75eb2a"
+   },
+   "bkYard": {
+    "roughLift": 0.1,
+    "roughMean": 0.9287,
+    "source": "1556ef588e6c249ad6177bc71fb7f2e43f41c133"
    }
   },
   "settlements/dalab": {
@@ -778,6 +825,11 @@
     "roughMean": 0.9118,
     "source": "ba161c35beefd0a18729386f27ea0ed9093a56d9"
    },
+   "feRoof": {
+    "roughLift": 0.1,
+    "roughMean": 0.7989,
+    "source": "5aa83257cab4d5f10257a72ed30508a218a0deca"
+   },
    "feScoria": {
     "roughLift": 0.1,
     "roughMean": 0.9638,
@@ -874,6 +926,38 @@
     "roughLift": 0.12,
     "roughMean": 0.947,
     "source": "1f66e339939204aa68ed56094bfbcf511a021207"
+   }
+  },
+  "settlements/nulab": {
+   "nlDirt": {
+    "roughLift": 0.1,
+    "roughMean": 0.992,
+    "source": "1401865b87f24e4fdced1c0edae68d59d42a0813"
+   },
+   "nlEarth": {
+    "roughLift": 0.1,
+    "roughMean": 0.9626,
+    "source": "97fe22b65cf3a4c8bcae091a5170fe3c86999cec"
+   },
+   "nlFlag": {
+    "roughLift": 0.1,
+    "roughMean": 0.9152,
+    "source": "62707d6a3dbc7c091b16729f9e44235c17ef9294"
+   },
+   "nlGrass": {
+    "roughLift": 0.1,
+    "roughMean": 0.9922,
+    "source": "705b4f92076304fd8b3c73b6e49d2123456014a9"
+   },
+   "nlSand": {
+    "roughLift": 0.1,
+    "roughMean": 0.9917,
+    "source": "0f76d4a765a9f16b07c7b3585572b8f244132966"
+   },
+   "nlTilled": {
+    "roughLift": 0.1,
+    "roughMean": 0.9726,
+    "source": "82d3aedd87563937bce309146a36b46a4bd77925"
    }
   },
   "settlements/thalaba": {
@@ -1011,12 +1095,14 @@
    },
    "xBandC": {
     "roughLift": 0.0,
-    "roughMean": 0.4231,
+    "roughMean": 0.2962,
+    "roughScale": 0.7,
     "source": "307488b050f80c71bd72b51e23bb836fdcad1919"
    },
    "xBandR": {
     "roughLift": 0.0,
-    "roughMean": 0.8088,
+    "roughMean": 0.2996,
+    "roughScale": 0.37,
     "source": "c95f02eec500f29dbe7712dc4d69b90736c6ccf4"
    },
    "xEarth": {
@@ -1026,7 +1112,8 @@
    },
    "xGiltC": {
     "roughLift": 0.0,
-    "roughMean": 0.5582,
+    "roughMean": 0.301,
+    "roughScale": 0.54,
     "source": "35bf39747c6d9be343cb3340de5b8577ec7a99b4"
    },
    "xHaft": {
@@ -1046,12 +1133,14 @@
    },
    "xMosC": {
     "roughLift": 0.0,
-    "roughMean": 0.3812,
+    "roughMean": 0.2977,
+    "roughScale": 0.78,
     "source": "237b45b8852bca69b248a32ebc12ef08c073b50d"
    },
    "xMosD": {
     "roughLift": 0.0,
-    "roughMean": 0.3541,
+    "roughMean": 0.3005,
+    "roughScale": 0.85,
     "source": "22aa087cb36ae825f67215ce5910977a3cd40293"
    },
    "xMuqT": {

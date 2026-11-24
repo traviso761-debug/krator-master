@@ -1,5 +1,147 @@
 {
  "build": "kits/catalog",
+ "decals": {
+  "patterns/common/suzani-roundels": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.common.suzani-roundels.albedo.webp"
+   },
+   "lib": "patterns/common/suzani-roundels",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": {
+    "albedo": "19106508196d033e6963fc3160a176016c87b912"
+   }
+  },
+  "patterns/common/suzani-roundels.b": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.common.suzani-roundels.b.albedo.webp"
+   },
+   "lib": "patterns/common/suzani-roundels.b",
+   "size": [
+    1024,
+    1024
+   ],
+   "source": {
+    "albedo": "254f39cd95556df3c9781cecba240684b758fb68"
+   }
+  },
+  "patterns/xanadu/hanging-caves-of-ice": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.xanadu.hanging-caves-of-ice.albedo.webp"
+   },
+   "lib": "patterns/xanadu/hanging-caves-of-ice",
+   "size": [
+    683,
+    1024
+   ],
+   "source": {
+    "albedo": "eedd358f7ce523166636682807b729a16f7c8c48"
+   }
+  },
+  "patterns/xanadu/hanging-damsel-dulcimer": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.xanadu.hanging-damsel-dulcimer.albedo.webp"
+   },
+   "lib": "patterns/xanadu/hanging-damsel-dulcimer",
+   "size": [
+    683,
+    1024
+   ],
+   "source": {
+    "albedo": "334017b0406f60fd069383b17e70ea79c6068a60"
+   }
+  },
+  "patterns/xanadu/hanging-pleasure-dome": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.xanadu.hanging-pleasure-dome.albedo.webp"
+   },
+   "lib": "patterns/xanadu/hanging-pleasure-dome",
+   "size": [
+    683,
+    1024
+   ],
+   "source": {
+    "albedo": "f104f76b9d5e1086861dad778a3ad38b29688bb8"
+   }
+  },
+  "patterns/xanadu/hanging-sinuous-rills": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.xanadu.hanging-sinuous-rills.albedo.webp"
+   },
+   "lib": "patterns/xanadu/hanging-sinuous-rills",
+   "size": [
+    683,
+    1024
+   ],
+   "source": {
+    "albedo": "1586de3e6722ac0a55231872620209dd3edd38f7"
+   }
+  },
+  "patterns/xanadu/tapestry-caves-of-ice": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.xanadu.tapestry-caves-of-ice.albedo.webp"
+   },
+   "lib": "patterns/xanadu/tapestry-caves-of-ice",
+   "size": [
+    1024,
+    683
+   ],
+   "source": {
+    "albedo": "54d699fa81f189cc24335cc102d3e29a84ae8234"
+   }
+  },
+  "patterns/xanadu/tapestry-damsel-dulcimer": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.xanadu.tapestry-damsel-dulcimer.albedo.webp"
+   },
+   "lib": "patterns/xanadu/tapestry-damsel-dulcimer",
+   "size": [
+    1024,
+    683
+   ],
+   "source": {
+    "albedo": "cfbd015e00d746091a4135792b206ce239ef33e8"
+   }
+  },
+  "patterns/xanadu/tapestry-pleasure-dome": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.xanadu.tapestry-pleasure-dome.albedo.webp"
+   },
+   "lib": "patterns/xanadu/tapestry-pleasure-dome",
+   "size": [
+    1024,
+    683
+   ],
+   "source": {
+    "albedo": "b5da878a7be4393457e98db94e060bc9c8d95bb0"
+   }
+  },
+  "patterns/xanadu/tapestry-sinuous-rills": {
+   "culture": "xanadu",
+   "files": {
+    "map": "decal.patterns.xanadu.tapestry-sinuous-rills.albedo.webp"
+   },
+   "lib": "patterns/xanadu/tapestry-sinuous-rills",
+   "size": [
+    1024,
+    683
+   ],
+   "source": {
+    "albedo": "eb9b6d61b75a048d3589718350438e773b6b5a2b"
+   }
+  }
+ },
  "families": {
   "abalone": {
    "breakup": null,

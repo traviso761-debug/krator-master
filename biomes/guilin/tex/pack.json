@@ -2,6 +2,7 @@
  "build": "guilin",
  "families": {
   "bambooleaf": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -16,6 +17,7 @@
    "lib": "card.bamboo.giant",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -174,6 +176,7 @@
    }
   },
   "camphorleaf": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -182,6 +185,7 @@
    "lib": "card.broadleaf",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
@@ -200,6 +204,7 @@
    }
   },
   "fern": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -214,6 +219,7 @@
    "lib": "card.fern.green",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -232,6 +238,7 @@
    }
   },
   "figleaf": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -240,6 +247,7 @@
    "lib": "card.broadleaf",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
@@ -370,6 +378,7 @@
    }
   },
   "lotus": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -384,6 +393,7 @@
    "lib": "card.lotus",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -402,6 +412,7 @@
    }
   },
   "lotusbloom": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -416,6 +427,7 @@
    "lib": "card.lotus.bloom",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -434,6 +446,7 @@
    }
   },
   "moss": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -442,6 +455,7 @@
    "lib": "card.moss",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
@@ -460,6 +474,7 @@
    }
   },
   "oakleaf": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -468,6 +483,7 @@
    "lib": "card.broadleaf",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
@@ -486,6 +502,7 @@
    }
   },
   "orchid": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -500,6 +517,7 @@
    "lib": "card.orchid.dendrobium",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -518,6 +536,7 @@
    }
   },
   "osmleaf": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -526,6 +545,7 @@
    "lib": "card.broadleaf",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
@@ -544,6 +564,7 @@
    }
   },
   "pineleaf": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -552,6 +573,7 @@
    "lib": "card.pine",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -570,6 +592,7 @@
    }
   },
   "plume": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -584,6 +607,7 @@
    "lib": "card.reed",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -602,6 +626,7 @@
    }
   },
   "pomeloleaf": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -610,6 +635,7 @@
    "lib": "card.orchard.broad",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -628,6 +654,7 @@
    }
   },
   "rice": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -642,6 +669,7 @@
    "lib": "card.crop.rice",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -660,6 +688,7 @@
    }
   },
   "riceripe": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -674,6 +703,7 @@
    "lib": "card.crop.rice",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -692,6 +722,7 @@
    }
   },
   "riceyoung": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -706,6 +737,7 @@
    "lib": "card.crop.rice",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -812,6 +844,7 @@
    }
   },
   "scrub": {
+   "anchor": "bottom",
    "breakup": null,
    "card": true,
    "files": {
@@ -820,6 +853,7 @@
    "lib": "card.jungle.clump.0",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
@@ -838,6 +872,7 @@
    }
   },
   "silvergrass": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -852,6 +887,7 @@
    "lib": "card.reed",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -870,6 +906,7 @@
    }
   },
   "vine": {
+   "anchor": "top",
    "breakup": null,
    "card": true,
    "files": {
@@ -878,6 +915,7 @@
    "lib": "card.vine.hanging.0",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0,
    "scale": [
     1,
