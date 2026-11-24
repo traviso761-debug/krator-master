@@ -101,6 +101,7 @@ DETERMINISTIC |= set(MATLIB_RECORD) | {'46-matlib-pack.js', '46r-reed-matlib-pac
 DETERMINISTIC |= {f for f in os.listdir(os.path.join(ROOT, 'core', 'atmos')) if f.startswith('89-atmos-')}   # core/atmos: IIFE-scoped, its own PRNG
 DETERMINISTIC |= {'10-core-door.js', '20-core-glass.js', '30-core-door-leaf.js', '90-core-door-host.js', '95-locus-doors.js'}   # core/door and Locus's binding of it (no rnd())
 DETERMINISTIC |= {'20-core-water.js', '50-core-water-draw.js', '90w-lake.js'}   # core/water and Locus's lake binding (no rnd())
+DETERMINISTIC |= {'20-core-roomlight-host.js', '66r-locus-roomlight.js'}   # core/interiors KNLV/KRLHOST and Locus's room light adapter (KRLHOST.wirePage; no rnd()), as Locus lists them
 PALETTE_FILE = '05-palette.js'
 PALETTE_FILES = {'05-palette.js', '05b-mungo-palette.js'}
 # PARTS: Locus's fragments cut at their section markers so they can be read (settlements/locus/build.py CONTINUES)
@@ -331,6 +332,10 @@ def collect():
     for f in CORE_HOST:                                      # core/host and the modules it reads (core/host/host.py)
         if f not in paths:
             paths[f] = khost.path(f); origin[f] = 'core/' + khost.WHERE[f]
+    # the night light volume and the room table, one shared copy (core/interiors KNLV / KRLHOST): Locus's 45-kit.js and
+    # 66r-locus-roomlight.js draw on them; the same name as Locus's page, so it sorts before 45-kit.js
+    if '20-core-roomlight-host.js' not in paths:
+        paths['20-core-roomlight-host.js'] = os.path.join(ROOT, 'core', 'interiors', '20-core-roomlight-host.js'); origin['20-core-roomlight-host.js'] = 'core/interiors'
     return paths, origin
 
 
