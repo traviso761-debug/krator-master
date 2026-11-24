@@ -107,7 +107,9 @@ The second region of sites cut off the scale model into the open world (`openwor
   17 skylights, 14 chokes of 3.5 m. All of it lies inside the present box; only A1's first ~15 km are inside the cut's polygons.
   The spec is `src/48k-world-tubes.js`; the floors lie at a depth under the ground, so they follow the Twins' sculpt when it lands.
   "Go to" has each portal from outside, a walk inside each tube and the Hall.
-- **Built output:** `dist/xanadu-oidong-highrift.html` (about 7.6 MB, the rasters as PNGs), with its texture sidecars.
+- **Built output:** `dist/xanadu-oidong-highrift.html` (about 11.1 MB), with its texture sidecars and, since Stage 8 step 21, the
+  rasters as PNGs beside it too (`dist/xanadu-oidong-highrift.tex.rasters.js`, about 5.6 MB, `KWORLD_PNG`; build.py
+  `RASTER_SIDE`): publish them with the page. `--inline-packs` puts both back in the page.
 
 ```
 python3 tools/scale-model/cut_site.py xanadu-oidong-highrift     # the cut (data/, source/): about 40 s
