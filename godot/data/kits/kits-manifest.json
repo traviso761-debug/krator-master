@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 28,
-  "totalPieces": 1522,
+  "totalPieces": 1669,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -4642,8 +4642,8 @@
       "pack": "lizardmen",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 39,
-      "tradeCount": 18,
+      "pieceCount": 83,
+      "tradeCount": 27,
       "order": [
         "lz-warren",
         "lz-makers",
@@ -4675,6 +4675,19 @@
         "lz-circle",
         "lz-ley",
         "lz-bells",
+        "lz-mine",
+        "lz-weir",
+        "lz-placer",
+        "lz-cistern",
+        "lz-fungus",
+        "lz-quarry",
+        "lz-bakehouse",
+        "lz-fermentery",
+        "lz-orchard",
+        "lz-skimmer",
+        "lz-waystone",
+        "lz-barge",
+        "lz-wayhalt",
         "lz-reliquary",
         "lk-greathall",
         "lk-longhouse",
@@ -4683,7 +4696,38 @@
         "lk-college",
         "lk-gate",
         "lk-wall",
-        "lk-watchtower"
+        "lk-watchtower",
+        "lk-tower",
+        "lk-makers",
+        "lk-lodge",
+        "lk-granary",
+        "lk-bronzehall",
+        "lk-dockstore",
+        "lk-boil",
+        "lk-slot",
+        "lk-insula",
+        "lk-caravanserai",
+        "lk-terrace",
+        "lk-kilnhouse",
+        "lk-archive",
+        "lk-guildhall",
+        "lk-rowhouse",
+        "lk-bastion",
+        "lk-colossus-watcher",
+        "lk-statue-phalanx",
+        "lk-statue-conclave",
+        "lk-statue-rebirth",
+        "lk-colossus-coil",
+        "lk-statue-ouroboros",
+        "lk-statue-gyre",
+        "lk-statue-chronicle",
+        "lk-statue-manifold",
+        "lk-statue-paradox",
+        "lk-statue-tesseract",
+        "lk-statue-chorus",
+        "lk-planter-helix",
+        "lk-shrubbery-coil",
+        "lk-planter-urn"
       ],
       "pieces": {
         "lz-warren": {
@@ -4730,7 +4774,7 @@
           "name": "Interpreters' house",
           "w": 11.0,
           "d": 11.0,
-          "h": 21.0,
+          "h": 15.6,
           "variants": 2,
           "family": "misc",
           "wealth": "rich",
@@ -4800,7 +4844,7 @@
           "name": "Farm",
           "w": 26.0,
           "d": 20.0,
-          "h": 4.0,
+          "h": 4.4,
           "variants": 2,
           "family": "misc",
           "wealth": "poor",
@@ -4986,6 +5030,136 @@
           "wealth": "rich",
           "types": []
         },
+        "lz-mine": {
+          "name": "Mine head",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": []
+        },
+        "lz-weir": {
+          "name": "Fishing weir and drying racks",
+          "w": 18.0,
+          "d": 14.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": []
+        },
+        "lz-placer": {
+          "name": "Placer washing floor",
+          "w": 18.0,
+          "d": 10.0,
+          "h": 4.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": []
+        },
+        "lz-cistern": {
+          "name": "Cistern",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": []
+        },
+        "lz-fungus": {
+          "name": "Fungus beds",
+          "w": 20.0,
+          "d": 14.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": []
+        },
+        "lz-quarry": {
+          "name": "Basalt quarry and splitting yard",
+          "w": 20.0,
+          "d": 18.0,
+          "h": 7.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": []
+        },
+        "lz-bakehouse": {
+          "name": "Earth-oven and yam bakehouse",
+          "w": 17.0,
+          "d": 16.0,
+          "h": 8.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": []
+        },
+        "lz-fermentery": {
+          "name": "Spore-and-yam fermenting house",
+          "w": 18.0,
+          "d": 15.0,
+          "h": 8.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": []
+        },
+        "lz-orchard": {
+          "name": "Walled Rift fruit and pod grove",
+          "w": 24.0,
+          "d": 18.0,
+          "h": 6.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": []
+        },
+        "lz-skimmer": {
+          "name": "Lakecake skimming jetty and presses",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 4.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": []
+        },
+        "lz-waystone": {
+          "name": "Coil waystone and haul sledge",
+          "w": 8.0,
+          "d": 7.0,
+          "h": 4.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": []
+        },
+        "lz-barge": {
+          "name": "Reed barge (eleven ribs)",
+          "w": 5.4,
+          "d": 21.0,
+          "h": 3.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": []
+        },
+        "lz-wayhalt": {
+          "name": "Coil Round staging halt",
+          "w": 24.0,
+          "d": 18.0,
+          "h": 8.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": []
+        },
         "lz-reliquary": {
           "name": "The reliquary",
           "w": 46.0,
@@ -5075,55 +5249,416 @@
           "family": "misc",
           "wealth": "rich",
           "types": []
+        },
+        "lk-tower": {
+          "name": "Stone Interpreters' house",
+          "w": 11.0,
+          "d": 11.0,
+          "h": 21.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-makers": {
+          "name": "Stone Makers' house",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 7.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-lodge": {
+          "name": "Stone warriors' lodge",
+          "w": 15.0,
+          "d": 21.0,
+          "h": 12.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-granary": {
+          "name": "Stone Allotment granary",
+          "w": 15.0,
+          "d": 12.0,
+          "h": 10.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-bronzehall": {
+          "name": "Great Bronze Hall",
+          "w": 45.0,
+          "d": 27.0,
+          "h": 14.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-dockstore": {
+          "name": "Stone dock store",
+          "w": 33.0,
+          "d": 21.0,
+          "h": 11.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-boil": {
+          "name": "Salt boiling floor",
+          "w": 27.0,
+          "d": 15.0,
+          "h": 7.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": []
+        },
+        "lk-slot": {
+          "name": "Ley Slot wall wicket",
+          "w": 20.0,
+          "d": 12.0,
+          "h": 11.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-insula": {
+          "name": "Stone Makers' courtyard insula",
+          "w": 26.0,
+          "d": 22.0,
+          "h": 11.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-caravanserai": {
+          "name": "Stone Drovers' sledge court",
+          "w": 28.0,
+          "d": 22.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-terrace": {
+          "name": "Stepped brick terrace house",
+          "w": 18.0,
+          "d": 14.0,
+          "h": 9.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-kilnhouse": {
+          "name": "Three-dome kiln house",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 10.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-archive": {
+          "name": "Stepped seal and stela archive",
+          "w": 17.0,
+          "d": 15.0,
+          "h": 12.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-guildhall": {
+          "name": "Capital lacquer and craft hall",
+          "w": 21.0,
+          "d": 14.0,
+          "h": 10.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-rowhouse": {
+          "name": "Two-storey Drover townhouse",
+          "w": 15.0,
+          "d": 12.0,
+          "h": 10.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-bastion": {
+          "name": "Twin-towered warrior bastion",
+          "w": 18.0,
+          "d": 16.0,
+          "h": 14.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-colossus-watcher": {
+          "name": "Colossus of the Watcher",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 19.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-phalanx": {
+          "name": "Phalanx of the Six Castes",
+          "w": 14.0,
+          "d": 9.0,
+          "h": 13.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-conclave": {
+          "name": "The Silent Concert",
+          "w": 13.0,
+          "d": 13.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-rebirth": {
+          "name": "The Husk and the Return",
+          "w": 11.0,
+          "d": 11.0,
+          "h": 15.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-colossus-coil": {
+          "name": "Monument of the Fractured Coil",
+          "w": 14.0,
+          "d": 14.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-ouroboros": {
+          "name": "Twin Serpents of Recurrence",
+          "w": 11.0,
+          "d": 11.0,
+          "h": 15.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-gyre": {
+          "name": "The Astrolabe of Recurrence",
+          "w": 13.0,
+          "d": 13.0,
+          "h": 16.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-chronicle": {
+          "name": "The Bound Retroactive Stele",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 17.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-manifold": {
+          "name": "The Sheared Manifold",
+          "w": 13.0,
+          "d": 13.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-paradox": {
+          "name": "The Impossible Tusk-Frame",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-tesseract": {
+          "name": "The Hyper-Rhombic Cage",
+          "w": 13.0,
+          "d": 13.0,
+          "h": 16.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-statue-chorus": {
+          "name": "The Thirteen Witnesses",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 15.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-planter-helix": {
+          "name": "Spiral Rift-Fern Planter",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 6.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-shrubbery-coil": {
+          "name": "Leiwen Rift Shrubbery",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 4.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
+        },
+        "lk-planter-urn": {
+          "name": "Bronze Fangding Rift Urn",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 5.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": []
         }
       },
       "trades": {
+        "bakers": [
+          "lz-bakehouse"
+        ],
+        "brewers": [
+          "lz-fermentery"
+        ],
         "butchers": [
           "lz-hall-bone"
         ],
+        "dockers and stevedores": [
+          "lk-dockstore",
+          "lz-barge"
+        ],
         "farmhands and ploughmen": [
           "lz-farm",
-          "lz-longhouse"
+          "lz-longhouse",
+          "lk-longhouse"
+        ],
+        "ferrymen": [
+          "lz-barge"
+        ],
+        "fishers": [
+          "lz-weir",
+          "lz-skimmer"
         ],
         "granary keepers and millers": [
           "lz-granary",
+          "lk-granary",
           "lz-windmill"
         ],
         "healers and nurses": [
           "lz-medicine",
-          "lz-nest"
+          "lz-nest",
+          "lk-nest"
         ],
         "industrial workers": [
+          "lk-bronzehall",
+          "lk-boil",
           "lz-hall-bronze"
+        ],
+        "miners": [
+          "lz-mine",
+          "lz-placer"
         ],
         "monks and lay brothers": [
           "lk-college",
+          "lk-tower",
           "lz-tower"
+        ],
+        "orchardmen": [
+          "lz-orchard"
         ],
         "palace and canton staffs": [
           "lk-greathall"
         ],
         "porters and warehousemen": [
           "lz-warehouse",
-          "lz-granary"
+          "lz-granary",
+          "lk-granary",
+          "lk-dockstore",
+          "lz-wayhalt"
         ],
         "quarrymen and masons": [
+          "lz-quarry",
           "lz-hall-bronze"
+        ],
+        "river bargemen and quay hands": [
+          "lz-barge",
+          "lk-dockstore"
+        ],
+        "shipwrights and boatbuilders": [
+          "lz-barge",
+          "lz-hall-reed"
         ],
         "shrine keepers": [
           "lz-ley",
           "lz-bells",
-          "lz-circle"
+          "lz-circle",
+          "lz-waystone"
         ],
         "smiths and craftsmen": [
           "lz-hall-bronze",
+          "lk-bronzehall",
           "lz-hall-reed",
-          "lz-makers"
+          "lk-guildhall",
+          "lk-kilnhouse",
+          "lz-makers",
+          "lk-makers",
+          "lk-terrace",
+          "lk-insula"
         ],
         "soldiers": [
           "lz-barracks",
           "lz-muster",
           "lz-lodge",
+          "lk-lodge",
+          "lk-bastion",
           "lk-greathall"
         ],
         "swineherds and duck keepers": [
@@ -5134,6 +5669,7 @@
         ],
         "teachers and scholars": [
           "lk-college",
+          "lk-archive",
           "lz-seer"
         ],
         "temple priests and servants": [
@@ -5143,10 +5679,12 @@
         "town guard": [
           "lz-lookout",
           "lk-watchtower",
-          "lk-gate"
+          "lk-gate",
+          "lk-slot"
         ],
         "weavers and dyers": [
-          "lz-hall-reed"
+          "lz-hall-reed",
+          "lk-guildhall"
         ]
       }
     },
@@ -6854,9 +7392,24 @@
       "pack": "tungang",
       "defaultDoorH": 2.2,
       "access": "ground",
-      "pieceCount": 35,
+      "pieceCount": 73,
       "tradeCount": 0,
       "order": [
+        "fg-wc-greathouse",
+        "fg-wc-hamlet",
+        "fg-wc-block",
+        "fg-wc-round-room",
+        "fg-wc-kiva",
+        "fg-wc-stockade",
+        "tg-cut",
+        "tg-set",
+        "tg-carriage-house",
+        "tg-last-stop",
+        "fg-bc-greathouse",
+        "tg-loj-hall",
+        "tg-signal-box",
+        "tg-doors",
+        "tg-night-mouth",
         "fg-hut",
         "fg-house",
         "fg-longhouse",
@@ -6871,6 +7424,21 @@
         "fg-pens",
         "fg-icehouse",
         "fg-sledgeshed",
+        "tg-dark-beds",
+        "tg-cistern",
+        "tg-bath",
+        "tg-fan-house",
+        "fg-doublehall",
+        "fg-halting-house",
+        "fg-markethall",
+        "fg-booth",
+        "fg-ropewalk",
+        "fg-great-icehouse",
+        "fg-smithy",
+        "fg-tannery",
+        "fg-granary",
+        "fg-fair-stand",
+        "fg-dugout-icehouse",
         "fg-fixed-line",
         "fg-lantern-post",
         "fg-wall-station",
@@ -6878,7 +7446,15 @@
         "fg-burial-ledge",
         "fg-halt",
         "fg-wagon",
+        "fg-bender",
+        "fg-camp-hearth",
+        "fg-tinsmith",
         "fg-ice-tools",
+        "fg-stair-hoist",
+        "fg-fair-hurdle",
+        "fg-cairn",
+        "fg-stone-sign",
+        "fg-truce-post",
         "gz-cell",
         "gz-front",
         "gz-house",
@@ -6894,6 +7470,156 @@
         "gz-stair"
       ],
       "pieces": {
+        "fg-wc-greathouse": {
+          "name": "Wildcat: the great house",
+          "w": 149.2,
+          "d": 84.6,
+          "h": 15.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-wc-hamlet": {
+          "name": "Wildcat: a scrap-pueblo hamlet",
+          "w": 39.6,
+          "d": 31.2,
+          "h": 9.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-wc-block": {
+          "name": "Wildcat: a room block",
+          "w": 26.4,
+          "d": 20.2,
+          "h": 9.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-wc-round-room": {
+          "name": "Wildcat: the round room",
+          "w": 22.6,
+          "d": 22.6,
+          "h": 6.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-wc-kiva": {
+          "name": "Wildcat: a kiva",
+          "w": 7.4,
+          "d": 7.4,
+          "h": 3.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-wc-stockade": {
+          "name": "Wildcat: the stockade",
+          "w": 30.0,
+          "d": 1.6,
+          "h": 4.8,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-cut": {
+          "name": "A cut (a hewn cell)",
+          "w": 2.8,
+          "d": 3.6,
+          "h": 2.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-set": {
+          "name": "A set (a household's cut rooms)",
+          "w": 7.4,
+          "d": 8.6,
+          "h": 2.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-carriage-house": {
+          "name": "A carriage house",
+          "w": 27.0,
+          "d": 8.6,
+          "h": 5.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-last-stop": {
+          "name": "The last stop (sealed)",
+          "w": 7.0,
+          "d": 12.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-bc-greathouse": {
+          "name": "Barricade: the wall across the pass",
+          "w": 177.2,
+          "d": 67.0,
+          "h": 21.8,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-loj-hall": {
+          "name": "The loj hall",
+          "w": 14.0,
+          "d": 17.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-signal-box": {
+          "name": "The signal box (the steward's office)",
+          "w": 6.4,
+          "d": 5.2,
+          "h": 3.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-doors": {
+          "name": "The doors (the hold's gate)",
+          "w": 10.0,
+          "d": 4.4,
+          "h": 5.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-night-mouth": {
+          "name": "The night mouth",
+          "w": 3.4,
+          "d": 16.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
         "fg-hut": {
           "name": "A Fellgang hut",
           "w": 6.0,
@@ -7034,6 +7760,156 @@
           "wealth": 0.5,
           "types": []
         },
+        "tg-dark-beds": {
+          "name": "The dark beds",
+          "w": 12.4,
+          "d": 14.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-cistern": {
+          "name": "The cistern",
+          "w": 8.4,
+          "d": 9.4,
+          "h": 3.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-bath": {
+          "name": "The bath",
+          "w": 8.4,
+          "d": 9.4,
+          "h": 3.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "tg-fan-house": {
+          "name": "The fan house",
+          "w": 6.4,
+          "d": 8.2,
+          "h": 4.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-doublehall": {
+          "name": "The double meeting hall",
+          "w": 28.0,
+          "d": 11.0,
+          "h": 7.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-halting-house": {
+          "name": "A halting house",
+          "w": 18.0,
+          "d": 9.5,
+          "h": 5.8,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-markethall": {
+          "name": "The market hall",
+          "w": 20.0,
+          "d": 10.5,
+          "h": 6.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-booth": {
+          "name": "Market booths",
+          "w": 10.0,
+          "d": 4.0,
+          "h": 3.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-ropewalk": {
+          "name": "A town rope-walk range",
+          "w": 44.0,
+          "d": 5.5,
+          "h": 4.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-great-icehouse": {
+          "name": "A great ice house",
+          "w": 20.0,
+          "d": 13.0,
+          "h": 5.8,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-smithy": {
+          "name": "The salvage-smithy",
+          "w": 11.0,
+          "d": 8.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-tannery": {
+          "name": "The tannery and felt house",
+          "w": 13.0,
+          "d": 8.5,
+          "h": 4.8,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-granary": {
+          "name": "A raised granary",
+          "w": 11.0,
+          "d": 7.5,
+          "h": 5.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-fair-stand": {
+          "name": "The Fair judges' stand",
+          "w": 8.0,
+          "d": 6.0,
+          "h": 4.6,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-dugout-icehouse": {
+          "name": "A dugout ice-house",
+          "w": 11.0,
+          "d": 13.0,
+          "h": 3.8,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
         "fg-fixed-line": {
           "name": "A family's fixed line",
           "w": 2.0,
@@ -7095,10 +7971,40 @@
           "types": []
         },
         "fg-wagon": {
-          "name": "A Travellers' wagon",
+          "name": "A Travellers' vardo wagon",
           "w": 2.6,
           "d": 6.0,
           "h": 3.3,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-bender": {
+          "name": "A Travellers' bender tent",
+          "w": 4.4,
+          "d": 3.6,
+          "h": 2.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-camp-hearth": {
+          "name": "A Travellers' campfire and tripod kettle",
+          "w": 4.6,
+          "d": 4.6,
+          "h": 2.2,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-tinsmith": {
+          "name": "A Travellers' tinsmith pitch and clothesline",
+          "w": 6.2,
+          "d": 4.6,
+          "h": 2.9,
           "variants": 2,
           "family": "tungang",
           "wealth": 0.5,
@@ -7109,6 +8015,56 @@
           "w": 1.8,
           "d": 0.9,
           "h": 2.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-stair-hoist": {
+          "name": "A stair hoist and gin wheel",
+          "w": 8.6,
+          "d": 10.6,
+          "h": 6.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-fair-hurdle": {
+          "name": "A Fair-ring hurdle",
+          "w": 5.0,
+          "d": 0.9,
+          "h": 1.4,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-cairn": {
+          "name": "A cairn or peace stone",
+          "w": 3.2,
+          "d": 3.2,
+          "h": 2.8,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-stone-sign": {
+          "name": "A road stone and fingerboard",
+          "w": 1.5,
+          "d": 1.0,
+          "h": 2.3,
+          "variants": 2,
+          "family": "tungang",
+          "wealth": 0.5,
+          "types": []
+        },
+        "fg-truce-post": {
+          "name": "A Market truce and hospitality stone",
+          "w": 2.2,
+          "d": 2.2,
+          "h": 3.5,
           "variants": 2,
           "family": "tungang",
           "wealth": 0.5,
@@ -8305,8 +9261,8 @@
       "pack": "iziz",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 55,
-      "tradeCount": 37,
+      "pieceCount": 65,
+      "tradeCount": 40,
       "order": [
         "vern_house_poor_a",
         "vern_house_poor_b",
@@ -8351,6 +9307,16 @@
         "vern_pens",
         "vern_boatyard",
         "vern_fish_landing",
+        "vern_quay",
+        "vern_pier",
+        "vern_crane_wharf",
+        "vern_port_warehouse",
+        "vern_customs_house",
+        "vern_harbour_light",
+        "vern_sailors_tavern",
+        "vern_ropewalk",
+        "vern_ferry_slip",
+        "vern_coastguard_berth",
         "vern_farmers_guild",
         "vern_beast_hunters_guild",
         "vern_caravanserai",
@@ -8900,6 +9866,135 @@
             "industry"
           ]
         },
+        "vern_quay": {
+          "name": "Harbour quay",
+          "w": 24.0,
+          "d": 10.0,
+          "h": 4.5,
+          "variants": 2,
+          "family": "infrastructure",
+          "wealth": "middle",
+          "types": [
+            "infrastructure",
+            "trade"
+          ]
+        },
+        "vern_pier": {
+          "name": "Timber harbour pier",
+          "w": 10.0,
+          "d": 28.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "infrastructure",
+          "wealth": "poor",
+          "types": [
+            "infrastructure",
+            "trade"
+          ]
+        },
+        "vern_crane_wharf": {
+          "name": "Harbour crane wharf",
+          "w": 18.0,
+          "d": 16.0,
+          "h": 13.5,
+          "variants": 2,
+          "family": "industry",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "infrastructure"
+          ]
+        },
+        "vern_port_warehouse": {
+          "name": "Port bonded warehouse",
+          "w": 22.0,
+          "d": 16.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "trade",
+          "wealth": "middle",
+          "types": [
+            "trade",
+            "warehouse"
+          ]
+        },
+        "vern_customs_house": {
+          "name": "Port customs house",
+          "w": 20.0,
+          "d": 16.0,
+          "h": 12.5,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "trade"
+          ]
+        },
+        "vern_harbour_light": {
+          "name": "Harbour lighthouse",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 22.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "infrastructure",
+            "civic"
+          ]
+        },
+        "vern_sailors_tavern": {
+          "name": "Sailors' tavern",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 9.5,
+          "variants": 2,
+          "family": "trade",
+          "wealth": "poor",
+          "types": [
+            "tavern/inn",
+            "trade"
+          ]
+        },
+        "vern_ropewalk": {
+          "name": "Ropewalk and sail loft",
+          "w": 28.0,
+          "d": 10.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "industry",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "vern_ferry_slip": {
+          "name": "Ferry slip",
+          "w": 14.0,
+          "d": 18.0,
+          "h": 6.5,
+          "variants": 2,
+          "family": "infrastructure",
+          "wealth": "middle",
+          "types": [
+            "infrastructure",
+            "trade"
+          ]
+        },
+        "vern_coastguard_berth": {
+          "name": "Coastguard cutter berth",
+          "w": 20.0,
+          "d": 18.0,
+          "h": 10.5,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military"
+          ]
+        },
         "vern_farmers_guild": {
           "name": "Farmers' Guild",
           "w": 30.0,
@@ -9073,13 +10168,20 @@
         "clothiers": [
           "vern_tailor"
         ],
+        "coast guard": [
+          "vern_coastguard_berth"
+        ],
         "customs officers and clerks": [
-          "vern_toll_house"
+          "vern_toll_house",
+          "vern_customs_house"
         ],
         "dairymen": [
           "vern_byre"
         ],
         "dockers and stevedores": [
+          "vern_quay",
+          "vern_pier",
+          "vern_crane_wharf",
           "vern_fish_landing",
           "vern_boatyard"
         ],
@@ -9089,8 +10191,12 @@
         "farmhands and ploughmen": [
           "vern_farmhouse"
         ],
+        "ferrymen": [
+          "vern_ferry_slip"
+        ],
         "fishers": [
-          "vern_fish_landing"
+          "vern_fish_landing",
+          "vern_pier"
         ],
         "granary keepers and millers": [
           "vern_silos",
@@ -9116,7 +10222,11 @@
           "vern_caravanserai"
         ],
         "innkeepers and servers": [
-          "vern_tavern"
+          "vern_tavern",
+          "vern_sailors_tavern"
+        ],
+        "lighthouse keepers": [
+          "vern_harbour_light"
         ],
         "market traders": [
           "vern_market"
@@ -9131,7 +10241,8 @@
           "vern_farmhouse"
         ],
         "porters and warehousemen": [
-          "vern_warehouse"
+          "vern_warehouse",
+          "vern_port_warehouse"
         ],
         "potters and glassblowers": [
           "vern_workshop_b",
@@ -9144,13 +10255,16 @@
           "vern_quarry"
         ],
         "river bargemen and quay hands": [
+          "vern_quay",
+          "vern_crane_wharf",
           "vern_fish_landing"
         ],
         "scribes and booksellers": [
           "vern_scribe"
         ],
         "shipwrights and boatbuilders": [
-          "vern_boatyard"
+          "vern_boatyard",
+          "vern_ropewalk"
         ],
         "shopkeepers and assistants": [
           "vern_shops",
@@ -14762,7 +15876,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 108,
+      "pieceCount": 163,
       "tradeCount": 23,
       "order": [
         "xa_poor_a",
@@ -14855,6 +15969,11 @@
         "xa_palace_gate",
         "xa_pleasure_dome_bay",
         "xa_bridge",
+        "xa_serai",
+        "xa_latex_house",
+        "xa_tea_factory",
+        "xa_fermentary",
+        "xa_fish_racks",
         "xa_poor_a_palopo",
         "xa_poor_b_palopo",
         "xa_poor_c_palopo",
@@ -14872,7 +15991,57 @@
         "xa_shop_turk_a_palopo",
         "xa_shop_turk_b_palopo",
         "xa_andean_mid_palopo",
-        "xa_andean_rich_palopo"
+        "xa_andean_rich_palopo",
+        "xa_caravanserai",
+        "xa_dugout",
+        "xa_launch",
+        "xa_lake_barge",
+        "xa_stall",
+        "xa_harbour_quay",
+        "xa_mole_run",
+        "xa_river_span",
+        "xa_slip",
+        "xa_harbour_warehouse",
+        "xa_drydock",
+        "xa_garden_wall",
+        "xa_poor_b_badgir",
+        "xa_mid_a_badgir",
+        "xa_mid_b_badgir",
+        "xa_rich_a_badgir",
+        "xa_rich_c_badgir",
+        "xa_house_turk_a_badgir",
+        "xa_house_turk_b_badgir",
+        "xa_monastery_white",
+        "xa_kiln_yard",
+        "xa_dye_works",
+        "xa_loom_house",
+        "xa_saffron_house",
+        "xa_apiary",
+        "xa_reeling_house",
+        "xa_mat_shed",
+        "xa_quarry_yard",
+        "xa_sulfur_works",
+        "xa_customs_house",
+        "xa_fishponds",
+        "xa_slipway",
+        "xa_mine_head",
+        "xa_placer_sluice",
+        "xa_wayside_shrine",
+        "xa_mint_hall",
+        "xa_assessors_hall",
+        "xa_treasury",
+        "xa_grand_temple_gold",
+        "xa_monastery_violet",
+        "xa_ghat",
+        "xa_governor",
+        "xa_ruin_s",
+        "xa_ruin_m",
+        "xa_ruin_l",
+        "xa_serai_ruin",
+        "xa_net_loft",
+        "xa_orchard_plot",
+        "xa_stamp_mill",
+        "xa_sorting_shed"
       ],
       "pieces": {
         "xa_poor_a": {
@@ -16188,6 +17357,78 @@
           "fw": 13.0,
           "fd": 20.0
         },
+        "xa_serai": {
+          "name": "Caravanserai",
+          "w": 46.0,
+          "d": 46.0,
+          "h": 12.0,
+          "variants": 3,
+          "family": "Lake trades",
+          "wealth": "middle",
+          "types": [
+            "tavern/inn",
+            "market/shop"
+          ],
+          "fw": 41.0,
+          "fd": 41.0
+        },
+        "xa_latex_house": {
+          "name": "Latex house",
+          "w": 42.0,
+          "d": 38.0,
+          "h": 9.0,
+          "variants": 5,
+          "family": "Lake trades",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "religious"
+          ],
+          "fw": 38.4,
+          "fd": 34.4
+        },
+        "xa_tea_factory": {
+          "name": "Tea factory",
+          "w": 30.0,
+          "d": 28.0,
+          "h": 13.0,
+          "variants": 5,
+          "family": "Lake trades",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 27.0,
+          "fd": 24.0
+        },
+        "xa_fermentary": {
+          "name": "Cacao fermentary",
+          "w": 20.0,
+          "d": 18.0,
+          "h": 7.0,
+          "variants": 5,
+          "family": "Lake trades",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 17.0,
+          "fd": 16.0
+        },
+        "xa_fish_racks": {
+          "name": "Fish racks and smokehouse",
+          "w": 16.0,
+          "d": 11.0,
+          "h": 3.6,
+          "variants": 2,
+          "family": "Lake trades",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 14.0,
+          "fd": 9.0
+        },
         "xa_poor_a_palopo": {
           "name": "Earth farmhouse block (Palopó paint)",
           "w": 18.0,
@@ -16445,6 +17686,723 @@
           ],
           "fw": 16.6,
           "fd": 13.6
+        },
+        "xa_caravanserai": {
+          "name": "Caravanserai",
+          "w": 54.0,
+          "d": 56.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "Trade",
+          "wealth": "civic",
+          "types": [
+            "tavern/inn",
+            "market/shop",
+            "infrastructure"
+          ],
+          "fw": 48.0,
+          "fd": 48.0
+        },
+        "xa_dugout": {
+          "name": "Dugout (cayuco)",
+          "w": 2.0,
+          "d": 8.0,
+          "h": 1.6,
+          "variants": 3,
+          "family": "Lake craft",
+          "wealth": "poor",
+          "types": [
+            "fishing"
+          ],
+          "fw": 1.0,
+          "fd": 7.0
+        },
+        "xa_launch": {
+          "name": "Launch (lancha)",
+          "w": 5.0,
+          "d": 15.0,
+          "h": 7.5,
+          "variants": 2,
+          "family": "Lake craft",
+          "wealth": "middle",
+          "types": [
+            "passenger",
+            "ferry"
+          ],
+          "fw": 3.2,
+          "fd": 13.0
+        },
+        "xa_lake_barge": {
+          "name": "Cargo barge",
+          "w": 15.0,
+          "d": 20.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Lake craft",
+          "wealth": "poor",
+          "types": [
+            "cargo",
+            "barge"
+          ],
+          "fw": 5.0,
+          "fd": 18.0
+        },
+        "xa_stall": {
+          "name": "Market stall",
+          "w": 5.0,
+          "d": 4.0,
+          "h": 3.0,
+          "variants": 4,
+          "family": "Trade",
+          "wealth": "poor",
+          "types": [
+            "market/shop"
+          ],
+          "fw": 3.6,
+          "fd": 2.4
+        },
+        "xa_harbour_quay": {
+          "name": "Harbour quay",
+          "w": 34.0,
+          "d": 14.0,
+          "h": 9.0,
+          "variants": 5,
+          "family": "Dockyard",
+          "wealth": "poor",
+          "types": [
+            "infrastructure",
+            "industry"
+          ],
+          "fw": 34.0,
+          "fd": 11.0
+        },
+        "xa_mole_run": {
+          "name": "Mole",
+          "w": 34.0,
+          "d": 16.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Dockyard",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 34.0,
+          "fd": 16.0
+        },
+        "xa_river_span": {
+          "name": "River bridge span",
+          "w": 13.0,
+          "d": 26.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "Public",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 13.0,
+          "fd": 26.0
+        },
+        "xa_slip": {
+          "name": "Barge slip",
+          "w": 12.0,
+          "d": 32.0,
+          "h": 6.0,
+          "variants": 5,
+          "family": "Dockyard",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 11.0,
+          "fd": 31.0
+        },
+        "xa_harbour_warehouse": {
+          "name": "Harbour warehouse",
+          "w": 33.0,
+          "d": 24.0,
+          "h": 15.0,
+          "variants": 5,
+          "family": "Dockyard",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "market/shop"
+          ],
+          "fw": 31.0,
+          "fd": 20.0
+        },
+        "xa_drydock": {
+          "name": "Drydock",
+          "w": 23.0,
+          "d": 49.0,
+          "h": 10.0,
+          "variants": 3,
+          "family": "Dockyard",
+          "wealth": "civic",
+          "types": [
+            "industry",
+            "infrastructure"
+          ],
+          "fw": 22.0,
+          "fd": 48.0
+        },
+        "xa_garden_wall": {
+          "name": "Garden wall",
+          "w": 9.0,
+          "d": 1.0,
+          "h": 3.2,
+          "variants": 2,
+          "family": "Garden tiles",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 8.0,
+          "fd": 0.7
+        },
+        "xa_poor_b_badgir": {
+          "name": "Hill tenement row (wind-catcher)",
+          "w": 20.0,
+          "d": 14.0,
+          "h": 12.5,
+          "variants": 5,
+          "family": "Housing — poor",
+          "wealth": "poor",
+          "types": [
+            "multi-family dwelling"
+          ],
+          "fw": 17.0,
+          "fd": 7.6
+        },
+        "xa_mid_a_badgir": {
+          "name": "Town house (wind-catcher)",
+          "w": 14.0,
+          "d": 14.0,
+          "h": 16.0,
+          "variants": 5,
+          "family": "Housing — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 10.0,
+          "fd": 9.4
+        },
+        "xa_mid_b_badgir": {
+          "name": "Courtyard house (wind-catcher)",
+          "w": 19.0,
+          "d": 19.0,
+          "h": 10.0,
+          "variants": 5,
+          "family": "Housing — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 17.4,
+          "fd": 15.4
+        },
+        "xa_rich_a_badgir": {
+          "name": "Manor (wind-catcher)",
+          "w": 26.0,
+          "d": 30.0,
+          "h": 21.0,
+          "variants": 5,
+          "family": "Housing — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 19.0,
+          "fd": 14.0
+        },
+        "xa_rich_c_badgir": {
+          "name": "Merchant's konak (wind-catcher)",
+          "w": 32.0,
+          "d": 18.0,
+          "h": 17.0,
+          "variants": 5,
+          "family": "Housing — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 16.0,
+          "fd": 12.0
+        },
+        "xa_house_turk_a_badgir": {
+          "name": "Konak (wind-catcher)",
+          "w": 22.0,
+          "d": 20.0,
+          "h": 14.0,
+          "variants": 5,
+          "family": "Housing — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 13.4,
+          "fd": 10.4
+        },
+        "xa_house_turk_b_badgir": {
+          "name": "Timber corner house (wind-catcher)",
+          "w": 20.0,
+          "d": 18.0,
+          "h": 16.0,
+          "variants": 5,
+          "family": "Housing — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 12.4,
+          "fd": 11.4
+        },
+        "xa_monastery_white": {
+          "name": "Monastery (the White Monastery)",
+          "w": 50.0,
+          "d": 50.0,
+          "h": 22.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "multi-family dwelling"
+          ],
+          "fw": 44.0,
+          "fd": 44.0
+        },
+        "xa_kiln_yard": {
+          "name": "Kiln yard (the potters')",
+          "w": 24.0,
+          "d": 20.0,
+          "h": 5.0,
+          "variants": 3,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 22.0,
+          "fd": 18.0
+        },
+        "xa_dye_works": {
+          "name": "Dye works",
+          "w": 26.0,
+          "d": 22.0,
+          "h": 8.0,
+          "variants": 3,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 24.0,
+          "fd": 20.0
+        },
+        "xa_loom_house": {
+          "name": "Loom house",
+          "w": 32.0,
+          "d": 16.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 29.0,
+          "fd": 11.0
+        },
+        "xa_saffron_house": {
+          "name": "Saffron house",
+          "w": 14.0,
+          "d": 13.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "farm"
+          ],
+          "fw": 13.0,
+          "fd": 9.0
+        },
+        "xa_apiary": {
+          "name": "Apiary",
+          "w": 18.0,
+          "d": 14.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "farm",
+            "industry"
+          ],
+          "fw": 16.0,
+          "fd": 12.0
+        },
+        "xa_reeling_house": {
+          "name": "Reeling house (silk)",
+          "w": 22.0,
+          "d": 16.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 17.0,
+          "fd": 8.0
+        },
+        "xa_mat_shed": {
+          "name": "Mat shed and reed racks",
+          "w": 18.0,
+          "d": 14.0,
+          "h": 4.5,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 16.0,
+          "fd": 12.0
+        },
+        "xa_quarry_yard": {
+          "name": "Quarry and masons' yard",
+          "w": 28.0,
+          "d": 26.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 26.0,
+          "fd": 24.0
+        },
+        "xa_sulfur_works": {
+          "name": "Sulfur works",
+          "w": 28.0,
+          "d": 22.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 26.0,
+          "fd": 20.0
+        },
+        "xa_customs_house": {
+          "name": "Customs house",
+          "w": 22.0,
+          "d": 18.0,
+          "h": 10.0,
+          "variants": 2,
+          "family": "Dockyard",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "infrastructure"
+          ],
+          "fw": 21.0,
+          "fd": 12.0
+        },
+        "xa_fishponds": {
+          "name": "Fishponds",
+          "w": 30.0,
+          "d": 26.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "farm",
+            "fishing"
+          ],
+          "fw": 28.0,
+          "fd": 24.0
+        },
+        "xa_slipway": {
+          "name": "Slipway (the shipyard)",
+          "w": 24.0,
+          "d": 32.0,
+          "h": 6.0,
+          "variants": 2,
+          "family": "Dockyard",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 11.0,
+          "fd": 31.0
+        },
+        "xa_mine_head": {
+          "name": "Mine head",
+          "w": 22.0,
+          "d": 20.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 20.0,
+          "fd": 18.0
+        },
+        "xa_placer_sluice": {
+          "name": "Placer sluice",
+          "w": 12.0,
+          "d": 32.0,
+          "h": 3.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 11.0,
+          "fd": 30.0
+        },
+        "xa_wayside_shrine": {
+          "name": "Wayside shrine",
+          "w": 6.0,
+          "d": 6.0,
+          "h": 4.0,
+          "variants": 3,
+          "family": "Sacred",
+          "wealth": "civic",
+          "types": [
+            "religious"
+          ],
+          "fw": 3.0,
+          "fd": 3.0
+        },
+        "xa_mint_hall": {
+          "name": "The Sultan's Mint",
+          "w": 36.0,
+          "d": 28.0,
+          "h": 18.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "industry",
+            "civic"
+          ],
+          "fw": 32.0,
+          "fd": 26.0
+        },
+        "xa_assessors_hall": {
+          "name": "The assessors' hall",
+          "w": 32.0,
+          "d": 32.0,
+          "h": 24.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ],
+          "fw": 28.0,
+          "fd": 28.0
+        },
+        "xa_treasury": {
+          "name": "The treasury",
+          "w": 26.0,
+          "d": 24.0,
+          "h": 15.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ],
+          "fw": 22.0,
+          "fd": 22.0
+        },
+        "xa_grand_temple_gold": {
+          "name": "Grand Temple (Gihon's, in gold and opal)",
+          "w": 60.0,
+          "d": 64.0,
+          "h": 42.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 52.0,
+          "fd": 42.0
+        },
+        "xa_monastery_violet": {
+          "name": "Monastery (the Violet Storm's daughter house)",
+          "w": 50.0,
+          "d": 50.0,
+          "h": 22.0,
+          "variants": 3,
+          "family": "Gihon",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "multi-family dwelling"
+          ],
+          "fw": 44.0,
+          "fd": 44.0
+        },
+        "xa_ghat": {
+          "name": "Landing stair (ghat)",
+          "w": 24.0,
+          "d": 16.0,
+          "h": 4.0,
+          "variants": 2,
+          "family": "Dockyard",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 24.0,
+          "fd": 16.0
+        },
+        "xa_governor": {
+          "name": "Governor's house",
+          "w": 30.0,
+          "d": 26.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "Public",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "residential"
+          ],
+          "fw": 28.0,
+          "fd": 24.0
+        },
+        "xa_ruin_s": {
+          "name": "Ruined house (small)",
+          "w": 14.0,
+          "d": 13.0,
+          "h": 3.4,
+          "variants": 4,
+          "family": "Ruins",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 13.0,
+          "fd": 12.0
+        },
+        "xa_ruin_m": {
+          "name": "Ruined house",
+          "w": 19.0,
+          "d": 16.0,
+          "h": 5.0,
+          "variants": 4,
+          "family": "Ruins",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 18.0,
+          "fd": 15.0
+        },
+        "xa_ruin_l": {
+          "name": "Ruined house (large)",
+          "w": 24.0,
+          "d": 18.0,
+          "h": 6.5,
+          "variants": 4,
+          "family": "Ruins",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 23.0,
+          "fd": 17.0
+        },
+        "xa_serai_ruin": {
+          "name": "Ruined caravan market",
+          "w": 40.0,
+          "d": 40.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Ruins",
+          "wealth": "civic",
+          "types": [
+            "inn",
+            "market"
+          ],
+          "fw": 40.0,
+          "fd": 40.0
+        },
+        "xa_net_loft": {
+          "name": "Net loft",
+          "w": 18.0,
+          "d": 16.0,
+          "h": 7.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 15.0,
+          "fd": 9.0
+        },
+        "xa_orchard_plot": {
+          "name": "Orchard plot",
+          "w": 30.0,
+          "d": 24.0,
+          "h": 10.0,
+          "variants": 3,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ],
+          "fw": 30.0,
+          "fd": 24.0
+        },
+        "xa_stamp_mill": {
+          "name": "Stamp mill",
+          "w": 24.0,
+          "d": 22.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 22.0,
+          "fd": 20.0
+        },
+        "xa_sorting_shed": {
+          "name": "Sorting shed",
+          "w": 30.0,
+          "d": 11.0,
+          "h": 5.5,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 28.0,
+          "fd": 9.0
         }
       },
       "trades": {
