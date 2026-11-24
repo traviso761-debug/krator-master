@@ -5,8 +5,8 @@
  "name": "Pāṭari",
  "site": "sxanlkpottery01",
  "pin_px": [
-  865,
-  1518
+  861,
+  1510.6
  ],
  "page": "settlements/xanadu-lake",
  "note": "Pāṭari's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('pottery', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
@@ -1303,7 +1303,7 @@
    "settlements/xanadu-lake/targets/town/89zm-xl-fit.js",
    "settlements/xanadu-lake/targets/town/89zp-xl-site.js"
   ],
-  "hash": "aa9b68022749c2a1",
+  "hash": "d8038b24501823ed",
   "by": "core/world/bake_towns.py"
  }
 }
