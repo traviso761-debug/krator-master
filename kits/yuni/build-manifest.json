@@ -9,6 +9,7 @@
  "10-core.js": "938b27ad2ab3",
  "20-core-clock.js": "5967f73401fa",
  "20-core-glass.js": "53ceb6333ccb",
+ "20-core-roomlight-host.js": "257c4ad6f275",
  "20-core-walk.js": "c051841b6d9e",
  "20-ys-stage.js": "66bca19075c8",
  "23-mat-record.js": "ea9d418382b6",

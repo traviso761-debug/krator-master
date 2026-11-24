@@ -27,6 +27,7 @@
     "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/interiors/10-core-roomlight.js": "92a2ef2006e02d680ca1d8f126751b5f8c24c15a5bf0d7ec70cfb8c3e5ed9408",
+    "core/interiors/20-core-roomlight-host.js": "eccab0823e8d894a174dae733ff53cc1147c2b73748876b4e6acfd882c568347",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -82,7 +83,7 @@
     "kits/locus/src/64-locus-petroleum.js": "7800471918dc527fc4006c11a2a39b927c4dddf9235b5eb36a5da93cfc4c5b89",
     "kits/locus/src/64-locus-plants.js": "67ecf3ee161274ad4093b1b51359a58cb45fdce25c2fdc29886c4df2283b6f4b",
     "kits/locus/src/64-locus-power.js": "fddff975ffd8aa92d1fc47ed96ea4af8e1b96fe46dcaa5399c4a9f9c4998237f",
-    "kits/yuni/sheetbuild.py": "f7951a7be34bcbb8b33ee003ca05a783a9b94775ba0550af3bd490eab7827b9a",
+    "kits/yuni/sheetbuild.py": "926650f771823283288a4515ec2c3d8bbef3bdb88e6dc0ebedba525b571a3943",
     "kits/yuni/targets/sheet/00-head.html": "c0aa38fac8c0e5d0adc329364de1ffeefa79ebde86eb31367fd9ec2d79683bcf",
     "kits/yuni/targets/sheet/20-ys-stage.js": "0f4bbad3802dd4aa138bed4067dc931d06be51a79039010d432eb0da69df778b",
     "kits/yuni/targets/sheet/70-ys-sheet.js": "4ce931d4515b1a083ecedd60ebee4154c0c1a094438ec17b79b45726d2097e81",
@@ -195,13 +196,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/locus/build-manifest.json": "65e25594bd20516cd2b65f76ff9cbd49b9467d282467dd8e1c4b05b699112fc8",
-    "kits/locus/dist/locus.html": "9e2ad6f22d4bf977e39452dc95aaa938de42c3de7088e00100bec3f7aa503060",
+    "kits/locus/build-manifest.json": "4d00c308bc77c17d8b8fa68e62a4c89b3aeeca3f21c1af3ec1363b235c328a9d",
+    "kits/locus/dist/locus.html": "bee388ac70167c7df886d8141c58ccb3ebb3e0c57a3a72b9d851e41e8c105ce2",
     "kits/locus/dist/locus.tex.locus.js": "e1d2481175aa51fdb4950c2739cfdc10e8f1dda399fe93d1dd878f06d452ec82"
    },
    "outputs_raw": {
-    "kits/locus/build-manifest.json": "65e25594bd20516cd2b65f76ff9cbd49b9467d282467dd8e1c4b05b699112fc8",
-    "kits/locus/dist/locus.html": "9e2ad6f22d4bf977e39452dc95aaa938de42c3de7088e00100bec3f7aa503060",
+    "kits/locus/build-manifest.json": "4d00c308bc77c17d8b8fa68e62a4c89b3aeeca3f21c1af3ec1363b235c328a9d",
+    "kits/locus/dist/locus.html": "bee388ac70167c7df886d8141c58ccb3ebb3e0c57a3a72b9d851e41e8c105ce2",
     "kits/locus/dist/locus.tex.locus.js": "e1d2481175aa51fdb4950c2739cfdc10e8f1dda399fe93d1dd878f06d452ec82"
    }
   }

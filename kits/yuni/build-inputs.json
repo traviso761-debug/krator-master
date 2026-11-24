@@ -18,6 +18,7 @@
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
+    "core/interiors/20-core-roomlight-host.js": "eccab0823e8d894a174dae733ff53cc1147c2b73748876b4e6acfd882c568347",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -32,7 +33,7 @@
     "core/walk/20-core-walk.js": "66c2a5dfacc6e4ffc2cdc03dfa7d0f82ea991c312d5725d299e4e281fe148e03",
     "kits/yuni/PORT.md": "0e4d2d17e6c2efd77ef457870821310a2e4467dcd1d7da84cce5470d1c63e7b4",
     "kits/yuni/build.py": "44d624ee923a8eb874825e5db65dae3d8c0f5acd3948d340029a8a5e7c8daf30",
-    "kits/yuni/sheetbuild.py": "f7951a7be34bcbb8b33ee003ca05a783a9b94775ba0550af3bd490eab7827b9a",
+    "kits/yuni/sheetbuild.py": "926650f771823283288a4515ec2c3d8bbef3bdb88e6dc0ebedba525b571a3943",
     "kits/yuni/src/55-mid-example.js": "c229ef8ce0974e8127732acbb05199feb349f4ccbd55f0b35237323ec4a14c72",
     "kits/yuni/src/56-mid.js": "9194cc2a44a9fde15fb7d4dd94a50da28d341d7a7fa8516274d4c9fb9948460e",
     "kits/yuni/src/57-poor.js": "682328b3d825b6a26b6474a3b0248cdf8ceff9ec21b4ae73d3184c4ed81d1022",
@@ -151,13 +152,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yuni/build-manifest.json": "4622a96dcb9333c7049a6ce0995e9983b0acb4a212a8719878c85472c6645b94",
-    "kits/yuni/dist/yuni.html": "7c0cc08f49ce100291f66e6e21769204c2d31ac9d5f90667532f799beee53628",
+    "kits/yuni/build-manifest.json": "7bfa79ff9e50602ed80168e51efd1837d404a02ce8fe3f047e386f79ef593dfc",
+    "kits/yuni/dist/yuni.html": "beadb20f2a3d2c951a8c50e19c7a29310f330839fd3c2224a46511d8d536c1e0",
     "kits/yuni/dist/yuni.tex.yuni.js": "c453c51f51aa91a9081e19036725f5f87ea1577a24dde315f221c8b43ef30a8f"
    },
    "outputs_raw": {
-    "kits/yuni/build-manifest.json": "4622a96dcb9333c7049a6ce0995e9983b0acb4a212a8719878c85472c6645b94",
-    "kits/yuni/dist/yuni.html": "7c0cc08f49ce100291f66e6e21769204c2d31ac9d5f90667532f799beee53628",
+    "kits/yuni/build-manifest.json": "7bfa79ff9e50602ed80168e51efd1837d404a02ce8fe3f047e386f79ef593dfc",
+    "kits/yuni/dist/yuni.html": "beadb20f2a3d2c951a8c50e19c7a29310f330839fd3c2224a46511d8d536c1e0",
     "kits/yuni/dist/yuni.tex.yuni.js": "c453c51f51aa91a9081e19036725f5f87ea1577a24dde315f221c8b43ef30a8f"
    }
   }

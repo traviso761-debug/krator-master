@@ -56,6 +56,7 @@
   "core/water/ext/61-core-water-plume.js": {"needs": ["core/water/20-core-water.js", "core/water/50-core-water-draw.js"]},
   "core/city/42-city-multikit.js": {"needs": ["core/city/40-city-kcity.js"], "after": ["core/kits/10-core-kits.js"]},
   "core/city/53-city-host-multikit.js": {"needs": ["core/city/40-city-kcity.js"], "after": ["core/kits/10-core-kits.js"]},
-  "core/region/47s-region-styles.js": {"needs": ["core/region/00-region-core.js"], "after": ["core/kits/10-core-kits.js"]}
+  "core/region/47s-region-styles.js": {"needs": ["core/region/00-region-core.js"], "after": ["core/kits/10-core-kits.js"]},
+  "settlements/locus/src/45-kit.js": {"needs": ["core/interiors/20-core-roomlight-host.js"]}
  }
 }

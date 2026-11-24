@@ -45,6 +45,9 @@ YUNI_ENGINE = ['05-palette.js', '10-core.js', '45-kit.js', '47-texture.js', '50-
 # 95-locus-doors.js its doors (core/door), so both are the engine's here; the rest of Locus's src/ is the town.
 LOCUS_ENGINE = ['05-palette.js', '10-core.js', '45-kit.js', '47-texture.js', '50-structure.js', '53-assets.js',
                 '66-locus-furnish.js', '72-lights.js', '81-glow.js', '86-inspect.js', '95-locus-doors.js']
+# Each fork's 45-kit.js builds its night light volume on core/interiors KNLV (bad878656, 4acd6e783), so a build that takes
+# 45-kit.js takes the room light host too, by the name the towns give it (it sorts before 45-kit.js; fragment_needs.json).
+RLHOST = '20-core-roomlight-host.js'
 # as settlements/locus/build.py: the catalog cultures and the interior sets its FURNISH and its interiors draw on
 LOCUS_FURN_CULTURES = ['eastabyss', 'nomad', 'reedlake', 'generic', 'scrap', 'jobs']
 LOCUS_INTERIOR_SETS = ['locus', 'abyss']
@@ -139,6 +142,8 @@ def build(kit_dir, out_name, cfg, head, town, engine, kits, core_modules, core_f
                 paths[f] = os.path.join(d, f); core.add(f)
     for f, p in (core_files or {}).items():
         paths[f] = p; core.add(f)
+    if '45-kit.js' in engine and RLHOST not in paths:   # the fork's 45-kit.js draws its night light volume on KNLV
+        paths[RLHOST] = os.path.join(ROOT, 'core', 'interiors', RLHOST); core.add(RLHOST)
     host_names = core_host or (khost.SHELL + ['93-host-inspect.js', '94-host-marks.js'])
     khost.resolve(paths, host_names); core |= set(host_names) | set(khost.SHADER)
     for f, p in psky.paths(psky.SKY_H3).items():

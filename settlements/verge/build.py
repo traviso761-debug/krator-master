@@ -151,6 +151,9 @@ LOCUS_PARTS = {'59-civic.js': ['59a-civic-park.js', '59b-civic-library.js', '59c
 def ykit_files():
     names = ['05-palette.js', '10-core.js', '45-kit.js', '47-texture.js', '50-structure.js', '53-assets.js']
     out = [os.path.join(LOCUS, f) for f in names]
+    # Locus's 45-kit.js builds its night light volume on core/interiors KNLV (bad878656, 4acd6e783): the room light host
+    # goes in before it, inside the closure, as Locus's page sorts 20-core-roomlight-host.js before 45-kit.js
+    out.insert(names.index('45-kit.js'), os.path.join(ROOT, 'core', 'interiors', '20-core-roomlight-host.js'))
     out += [yunikit.path(f) for f in ('56-mid.js', '57-poor.js', '58-rich.js', '59-civic.js')]   # their parts: LOCUS_PARTS
     out += [locuskit.path(f) for f in locuskit.FILES]
     out += [abysskit.path(f) for f in abysskit.FILES]
