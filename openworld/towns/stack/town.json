@@ -1066,7 +1066,7 @@
    "settlements/xanadu-lake/targets/town/89zm-xl-fit.js",
    "settlements/xanadu-lake/targets/town/89zp-xl-site.js"
   ],
-  "hash": "e1c76c6807405c02",
+  "hash": "aa9b68022749c2a1",
   "by": "core/world/bake_towns.py"
  }
 }
