@@ -1,6 +1,6 @@
 /* Per-page library packs (tools/textures/page_pack.py; settlements/xanadu/XS1-CLASSES.md, "Fixes after XS0"): the build-time
    check that a page's pack holds every family the page uses, with its faults and fixes; the recorded lists in
-   settlements/xanadu/page-packs.json against today's packs; and the switch: off by default, so no page changes before Stage 8.
+   settlements/xanadu/page-packs.json against today's packs; and the switch: on by default since Stage 8 step 22 (--no-page-packs turns it off).
      node core/materials/classes/test-page-pack.js */
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -68,11 +68,11 @@ for (const pg of pages) {
   T.ok(pg + ': its lists hold every family its recorded run used, all in today\'s packs', errs.length === 0, errs.join('; '));
 }
 
-/* the switch: opt-in, nothing read while it is off */
+/* the switch: on by default since Stage 8 step 22; --no-page-packs turns it off, and then nothing is read */
 const B = fs.readFileSync(path.join(ROOT, 'settlements', 'xanadu', 'build.py'), 'utf8');
-const gated = src => /if '--page-packs' in sys\.argv:\n\s+import page_pack\n/.test(src) && (src.match(/import page_pack/g) || []).length === 1
+const gated = src => /if '--no-page-packs' not in sys\.argv:\n\s+import page_pack\n/.test(src) && (src.match(/import page_pack/g) || []).length === 1
   && /_ex = \(lambda key, d: _pp\.exclude\(key, d\)\) if _pp else \(lambda key, d: \(\)\)/.test(src);
-T.ok('settlements/xanadu/build.py imports page_pack only under --page-packs, and passes exclude () otherwise (pages unchanged)', gated(B));
-T.neg('the switch test sees an ungated import', gated, B.replace("if '--page-packs' in sys.argv:\n        import page_pack\n", "import page_pack\n    if '--page-packs' in sys.argv:\n        pass\n"), B);
+T.ok('settlements/xanadu/build.py takes the per-page packs unless --no-page-packs, and then passes exclude () (whole packs)', gated(B));
+T.neg('the switch test sees an ungated import', gated, B.replace("if '--no-page-packs' not in sys.argv:\n        import page_pack\n", "import page_pack\n    if '--no-page-packs' not in sys.argv:\n        pass\n"), B);
 
 T.done();

@@ -394,12 +394,12 @@ def build_one(target, do_checks):
             bodies[f] = fh.read()
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
     import matlib_pack
-    # --page-packs (OPT-IN until Stage 8 makes it the default: TODO.md's ride-along; XS1-CLASSES.md "Fixes after XS0"): each
+    # per-page packs (the default since Stage 8 step 22; --no-page-packs turns them off; XS1-CLASSES.md "Fixes after XS0"): each
     # page carries only the families its row in settlements/xanadu/page-packs.json keeps, checked against what a run of the
     # page used and what its own fragments name (tools/textures/page_pack.py), in sidecars named after the page. Off, nothing
     # below reads page-packs.json or page_pack.py, and every call is the one it was
     _pp = None
-    if '--page-packs' in sys.argv:
+    if '--no-page-packs' not in sys.argv:
         import page_pack
         own = [p for p in paths.values() if os.path.abspath(p).startswith(os.path.abspath(KIT['dir'] if KIT else tdir) + os.sep)]
         _pp = page_pack.Page(os.path.join(DIST, TARGET_OUT[target]), own)

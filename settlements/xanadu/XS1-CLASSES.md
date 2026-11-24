@@ -289,7 +289,7 @@ Every page built on Xanadu's page shipped the whole Xanadu pack (47 families pac
   `tools/textures/page_pack.py record <page> --queries ?interiors=1` on the Arc lane: the page as shipped and with its walk-in
   interiors, after `renderer.compile` of the whole scene and through every preset view. A family is kept if the page created
   its image at all (bound to a material, composited or read), not only if it was in view.
-- **The switch**: `settlements/xanadu/build.py --page-packs` (through `tools/build.py <build> --page-packs`). Off, the build
+- **The switch**: on by default since Stage 8 step 22; `settlements/xanadu/build.py --no-page-packs` turns it off. Off, the build
   reads neither `page-packs.json` nor `page_pack.py` and calls `matlib_pack.fragment` with `exclude=()`, as before. On, each
   page's Xanadu pack, kit pack and biome pack leave out what its row does not keep, and its sidecars are named after the page
   (`thalaba.tex.xanadu.js`), since two pages of one `dist/` may now differ. A page without a row carries whole packs.

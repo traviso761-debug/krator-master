@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Per-page library packs: a page carries only the families it draws (settlements/xanadu/XS1-CLASSES.md, "Fixes after XS0").
 
-OPT-IN, off by default: no committed page changes until Stage 8 switches it on (the owner, 2026-11-22: data now, looks
-after; TODO.md, "Ride along with the next all-builds rebuild"). Today every page built on Xanadu's page ships the whole
+ON by default since Stage 8 step 22 (settlements/xanadu/build.py; --no-page-packs turns it off). Before it, every page built on Xanadu's page shipped the whole
 48-family Xanadu pack (xanadu.tex.xanadu.js + -2.js, 13.86 + 5.16 MiB) and, inline, the whole Vale biome pack
 (xanadu-bio, 41 families, about 6 MB of base64), whatever it draws.
 
@@ -26,7 +25,7 @@ THE CHECK (at build time, when on): the page's pack must hold every family it us
                                                          # run it (as shipped, then once per query), write its lists
     python3 tools/textures/page_pack.py show [--pages <file>]                                            # each page's lists and savings
 
-The build side (settlements/xanadu/build.py, `--page-packs`): page_pack.Page(page, own_files).exclude(key, pack_dir) gives
+The build side (settlements/xanadu/build.py, on unless `--no-page-packs`): page_pack.Page(page, own_files).exclude(key, pack_dir) gives
 matlib_pack.fragment its `exclude`, and the page's sidecars are named after the page (thalaba.tex.xanadu.js), since two pages
 of one dist/ may now carry different families. tools/textures/pack.py --page packs one page's families of a build alone.
 """
@@ -221,8 +220,8 @@ def record(html, pages=None, queries=('',)):
         r['views'] += [q + ' ' + v for v in x['views']]
     doc = load(pages)
     doc.setdefault('what', 'per-page library packs (tools/textures/page_pack.py): per page, the families of each pack it '
-                           'keeps, and the run they were derived from. Read only when the build is run with --page-packs '
-                           '(opt-in until Stage 8: TODO.md, "Ride along with the next all-builds rebuild").')
+                           'keeps, and the run they were derived from. Read by every build unless it is run with --no-page-packs '
+                           '(on by default since Stage 8 step 22).')
     rows = doc.setdefault('pages', {})
     packs = {k: sorted(set(r['decoded'].get(k, [])) | set(r['drawn'].get(k, []))) for k in r['all']}
     rows[rel(html)] = {'packs': packs, 'record': {

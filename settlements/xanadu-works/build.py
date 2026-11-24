@@ -102,7 +102,7 @@ if not _rc:
         with io.open(_page, encoding='utf-8') as fh:
             _html = fh.read()
         if 'xanadu-works.tex.tungang.js' not in _html:
-            _html = matlib_pack.write_sidecar(SIDE, _html, DIST, 'xanadu-works.tex.js', prune=True)
+            _html = matlib_pack.write_sidecar(SIDE, _html, DIST, 'xanadu-works.tex.js', prune=False)   # the page's own packs share the stem since Stage 8 step 22 (per-page packs): no prune
             with io.open(_page, 'w', encoding='utf-8', newline='') as fh:
                 fh.write(_html)
 sys.exit(_rc)
