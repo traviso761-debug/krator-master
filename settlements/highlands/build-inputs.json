@@ -270,7 +270,7 @@
     "kits/iziz-vernacular/src/69e6-vern-autobody.js": "ba991e7c043acb9565a598b88ad117f685b367c01579477236e87042d5a17d86",
     "settlements/highlands/KNOWN_ISSUES.md": "6303fa871bd7a121dfeb280885f6499f24e59d83dc6afef964267f799765dacd",
     "settlements/highlands/PORT.md": "495cd1e4cc23185592efbdd41bf6afa9a73d93c09935bfec81d9e8c4e84ff37e",
-    "settlements/highlands/build.py": "9f7fdfb46ad069c9050d9eecdcb2eb207505f5884763f26353f60b168e086b0c",
+    "settlements/highlands/build.py": "fa3e7c48b67834c19a0cfa86c5fa00afb67c2a97a21656b0cbb73a95093ed234",
     "settlements/highlands/src/00-head.html": "a93eb75377a47c7795c94dff078bf3c1a679760aacb311c17436bbdb5ec4b3c3",
     "settlements/highlands/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/highlands/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -493,7 +493,7 @@
     "settlements/highlands/dist/roketstad.html": "8e4fed77bfd9e2a9904516af7c054d711538c24ab5b547f4b1c67b832ff2e896"
    },
    "outputs_raw": {
-    "settlements/highlands/VENDOR.json": "3fca36d50261d23363e52c1407427919b3d60666deb5a0d5dea24570260de474",
+    "settlements/highlands/VENDOR.json": "5a0a0b9ddb2d1cd881256c1f5d3221c557d4a2a22b430ecebf7aeba56b194c5e",
     "settlements/highlands/build-manifest-highlands.json": "0646771ccce89349144582d0badb3b6b0b632e6e5a5a56afec8fb92bf5d5d058",
     "settlements/highlands/build-manifest-roketstad.json": "c6d68d2502ebf8f0e74bd1038c1a75a7ef58b66936c67012ba9646af8a5c6ef6",
     "settlements/highlands/dist/highlands.html": "249157b71b8bdabc31bb4faed5c23cc18603e4e8b8b6e71a90dec9139c8974b6",

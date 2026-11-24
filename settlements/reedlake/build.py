@@ -343,7 +343,7 @@ def vendor_manifest():
     for f in VENDORED + IZIZ_VENDORED + HL_VENDORED:
         with open(srcpath(f), 'rb') as fh:
             out[f] = hashlib.sha1(fh.read()).hexdigest()[:12]
-    with open(os.path.join(HERE, 'VENDOR.json'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(HERE, 'VENDOR.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(out, fh, indent=1, sort_keys=True)
     return out
 

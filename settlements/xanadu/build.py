@@ -467,7 +467,7 @@ def build_one(target, do_checks):
         print('page packs %s: %s' % (TARGET_OUT[target], ', '.join('%s %d of %d' % (k, a, b) for k, (a, b) in sorted(_pp.kept.items())) or 'no lists: whole packs'))
     with open(out, 'w', encoding='utf-8', newline='') as fh:
         fh.write(html)
-    with open(os.path.join(KIT['dir'] if KIT else HERE, 'build-manifest-%s.json' % target), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(KIT['dir'] if KIT else HERE, 'build-manifest-%s.json' % target), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump({f: hashlib.sha1(bodies[f].replace('\r\n', '\n').encode()).hexdigest()[:12] for f in order},   # LF-normalised: one hash on every platform
                   fh, indent=1, sort_keys=True)
     return order, html, out
@@ -485,7 +485,7 @@ def vendor_manifest():
     for f in VENDORED + IZIZ_VENDORED:
         with open(srcpath(f), 'rb') as fh:
             out[f] = hashlib.sha1(fh.read().replace(b'\r\n', b'\n')).hexdigest()[:12]   # LF-normalised, as the build manifest
-    with open(os.path.join(HERE, 'VENDOR.json'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(HERE, 'VENDOR.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(out, fh, indent=1, sort_keys=True)
     return out
 

@@ -35,7 +35,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "settlements/jimjam/PORT.md": "b51b5921811f6d45c90b74d6c6d0b7b0938ddeffc04434e80fe6c76b0861effe",
-    "settlements/jimjam/build.py": "d7bae63aff7e517768805f487856975c685e7fce4b3dd6aa0f4511387f3f2028",
+    "settlements/jimjam/build.py": "a4b5b72e5a6773695006ccd99701df0a387ac3cab0573b6f42906f33b39c742f",
     "settlements/jimjam/src/00-head.html": "0451fecaa606f8b8bf0e05eecdc54213c947dc43658f921494286d4785d77e0e",
     "settlements/jimjam/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/jimjam/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -160,7 +160,7 @@
     "settlements/jimjam/dist/jimjam-kit.html": "b8fbb5308849a5665346a8207bd51f270120a48d8e07bee3a952be81757e93c3"
    },
    "outputs_raw": {
-    "settlements/jimjam/VENDOR.json": "8b7acec5aa1b1be5e243ab12a8a3633e3a2f9e5e18df3492fb37308e28e1b9f5",
+    "settlements/jimjam/VENDOR.json": "0deb21032d5bdba31a9cec357bbddaf48f0bd72fee63f27f473976b9aab6bc3a",
     "settlements/jimjam/build-manifest.json": "b2cb7b905f5c8edb3d99f87308eafecae30cece1345e08f85804a6dce7dd4e69",
     "settlements/jimjam/dist/jimjam-kit.html": "b8fbb5308849a5665346a8207bd51f270120a48d8e07bee3a952be81757e93c3"
    }

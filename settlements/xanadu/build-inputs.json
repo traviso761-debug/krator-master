@@ -227,7 +227,7 @@
     "kits/xanadu/xanadu.py": "5eb40aa7b0bb7624f547d0b26ec2787cc7a6925b0b554812beb987ddac8e086c",
     "settlements/xanadu/KNOWN_ISSUES.md": "3ce14aaeccd9e17b4d7ee3eef7a925d8128f2500cccdcdc5edc51bf13c144e70",
     "settlements/xanadu/PORT.md": "6451aaac798d97eca5394d312cf25c25c7b066e3ef439960827a075ba186ab99",
-    "settlements/xanadu/build.py": "6686e00253a6289f5167214122d1c312e96cffbe77f8a70f42d11144c7b851a0",
+    "settlements/xanadu/build.py": "f1a4b1009286866df3148878d5517b4ee4e9a5ee2002296221afb4553e4d0ee5",
     "settlements/xanadu/citadel/tex/pack.json": "67de383abf8a3dfc117102e784cb1f1217fb3c7d8dc7f14621de496ef1f0af85",
     "settlements/xanadu/citadel/tex/pic-desert-ruins.albedo.webp": "7ca817e2314fff79d7d45ced63d1aaf80c8154ac1fde86ca21ac2717e57695ea",
     "settlements/xanadu/citadel/tex/pic-erewhon-machines.albedo.webp": "ede37b8deb146659f5e483ec85c4ffa924db7042130e0f505f1ff154871124bc",
@@ -475,10 +475,10 @@
     "settlements/xanadu/dist/xanadu.tex.xanadu.js": "4dabcd68164c9e8fe537fea411c2196eff7a63b40ae619d39a92a7a66064809e"
    },
    "outputs_raw": {
-    "settlements/xanadu/VENDOR.json": "b1fad8bfd5cb2f141d50db7274657b16776136800f5366c81529c4243e605402",
-    "settlements/xanadu/build-manifest-erewhon.json": "1ee6b1d5436ffed5a7252889f9e0ddd4fc578fa6e6232664da9d4e37a1a2c74f",
-    "settlements/xanadu/build-manifest-scrap.json": "29eb983f8bbbf1933a0972949fbf499e754dc505a6d20a706f8f05fe120dfcea",
-    "settlements/xanadu/build-manifest-xanadu.json": "b1f093b06311c165639cb3a9e4b1abbccaaff78af578b3704451fd581a8b384e",
+    "settlements/xanadu/VENDOR.json": "ed46582fb92d0f1c1c13a0cb7b6fcf37196d84c1499934f72636be1ce164f158",
+    "settlements/xanadu/build-manifest-erewhon.json": "8ad18faa22bee8754d87ea15d3bea8c1c678dc58c217b7d5386b56bae6e8c9ee",
+    "settlements/xanadu/build-manifest-scrap.json": "44b61761a880ada2df9a4c5fcff4d69b78aca4e6fba66b97d83856fbff8fdddc",
+    "settlements/xanadu/build-manifest-xanadu.json": "34791713be2a307a4cb7e96904cbc1e72e7cdff0aef60ba0ec704ddb917d2adb",
     "settlements/xanadu/dist/erewhon.html": "30b69809c680d0b8a55bacf7934206d5c1eb16231b93b006f39a5700e7371cde",
     "settlements/xanadu/dist/erewhon.tex.xanadu-2.js": "3fc16097951affafa5df2bd932e74ddb8833282af62d494d575e67460468ba97",
     "settlements/xanadu/dist/erewhon.tex.xanadu-pics.js": "bbf4a49d5b5586d686501b95b548c0b4357d45f57c4464b1498def8d4a837bd7",

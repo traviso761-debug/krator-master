@@ -46,7 +46,7 @@
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "settlements/reedlake/KNOWN_ISSUES.md": "8b96308e3de3603ca1fc1061e013d1a4da26162b71d1f4765c78fda50a9f461e",
     "settlements/reedlake/PORT.md": "9f9bce324a740252c9e87bb4e4eff69cb7cdc05696459e74d6a07af91d641fd3",
-    "settlements/reedlake/build.py": "90587bb3bc5897dd776e98597482b8d6f8d251452149da51d586e7147f3999c0",
+    "settlements/reedlake/build.py": "2a3dbdc2e29d353745fb04f230adb2a7c20c9e080aeb4ec766b7c513f578701a",
     "settlements/reedlake/src/00-head.html": "a93eb75377a47c7795c94dff078bf3c1a679760aacb311c17436bbdb5ec4b3c3",
     "settlements/reedlake/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/reedlake/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -227,7 +227,7 @@
     "settlements/reedlake/dist/reedlake.tex.reedlake.js": "89d6914792d06bc5be7382d70d7e26f49757b687405ee47bd75748f2b054e269"
    },
    "outputs_raw": {
-    "settlements/reedlake/VENDOR.json": "2f823c6a16db6e5911e5a66c7b624f5f265fe5b5c39bcdd8a607d7e51a046ffe",
+    "settlements/reedlake/VENDOR.json": "04c2a190ed23c452a51232bcf5eb2427192aa240a5b4a7db618b820dac4b8bb8",
     "settlements/reedlake/build-manifest-reedlake.json": "b4dad2bcf18c18365d70d44741c43b14e9b5834b1c8a171448206e8d521ba636",
     "settlements/reedlake/build-manifest-village.json": "644484b06c0ee0d36211b6d96e45c33f360eb911fb646943517583784ceaace3",
     "settlements/reedlake/dist/reedlake-village.html": "805f672b69a920f67dffc329ba1bcfd8a667a170731e8615e41390e1c4d661c8",

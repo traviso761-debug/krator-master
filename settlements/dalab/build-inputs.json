@@ -95,7 +95,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "settlements/dalab/KNOWN_ISSUES.md": "56f27f215a159cfff9f5e3a434155193a124f2edad9439c79c7f30db8edbcb31",
     "settlements/dalab/PORT.md": "edadcad8ba10401349132388065e897034edcca341a66cd749bb2a059bcc10d3",
-    "settlements/dalab/build.py": "c509d73251d88aa0b6d0b47edc41d18da892084006451ba512983d43a411f328",
+    "settlements/dalab/build.py": "ad50add073c98b1c48729666c6452987084c83fc2d8d1f05a0c1cf29dc56e766",
     "settlements/dalab/src/00-head.html": "a93eb75377a47c7795c94dff078bf3c1a679760aacb311c17436bbdb5ec4b3c3",
     "settlements/dalab/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/dalab/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -324,7 +324,7 @@
     "settlements/dalab/dist/dalab.tex.dalab.js": "bfb63528b8c4344aecee2684d1939859b436f90e1264d354846e16daa3bd2241"
    },
    "outputs_raw": {
-    "settlements/dalab/VENDOR.json": "135d5a4e17814b6a1194187a9b4c76a334a11f96955c2e7042aace5b102bd534",
+    "settlements/dalab/VENDOR.json": "2a9df97ac011ded3e210c29872e1321c2cd292be0a79f7a533ce49be381278a4",
     "settlements/dalab/build-manifest-city.json": "1cccddf3422672ecb18fccfdc039e3a2b0b35976138cef7cfd91d109fb5b38c3",
     "settlements/dalab/build-manifest-set.json": "bd9f054f210a0321dc8617f62d0ece30adeb5c80793eb4f634f30c1c950a9446",
     "settlements/dalab/dist/dalab-set.html": "f21f88be7239556574bfb62edd4deb5e93d5e5d7576e14e94e085f9a36e1784a",

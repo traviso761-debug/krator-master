@@ -242,7 +242,7 @@
     "kits/iziz-vernacular/vernacular.py": "adcba6da99df02f2725becd080b6db00df65e8659d79f5b2b5d3bb0ae9e7fe16",
     "settlements/iziz/KNOWN_ISSUES.md": "19239f70c2833c353d111c45b2c1424caf1d088df0297150ac1b0a08b336d473",
     "settlements/iziz/PORT.md": "a636e5dd825c6f1a16304b3d710a0288f448d6df792d26bde20a610bbf47d1af",
-    "settlements/iziz/build.py": "bb15fd307c24eb0aa6d7ecb139333b86c37fb9d45212e8ca03f75f5e02c7dcb8",
+    "settlements/iziz/build.py": "8c504f0a6bd69f36e04def9490375856f4b6d971e62898da7af83c34e6cf81ea",
     "settlements/iziz/palace/tex/pack.json": "41b079e79690ec4401994e3b4b0d48e6dfd73083363e751353e8c29db7993705",
     "settlements/iziz/palace/tex/palAncient.albedo.webp": "6785fc8341b0f3df661934c207baa9ec60beb562d2d98b0db12cecd2c84beb03",
     "settlements/iziz/palace/tex/palAncient.normal.webp": "993b50129d72da67df9db097ae3d313ae2a5082f5920541dc9fde9abc7946d15",
@@ -651,7 +651,7 @@
     "settlements/iziz/dist/w-c.html": "5ad55d44c57337aba4333ca3dcbd9ed73fd55e64afd1877743ee774853b82d05"
    },
    "outputs_raw": {
-    "settlements/iziz/VENDOR.json": "5d00ca182169f4f220802205b41d62af51736bfe05f2f3d40d834bc860c97e30",
+    "settlements/iziz/VENDOR.json": "3fdc85b932496220364079fa9026075d39fc78c9aa6ac127b3ce20768ae861e5",
     "settlements/iziz/build-manifest-city.json": "b100e0f0dea5173a86d87500511b2d74fec98d6d7b312af9c3d702ce8171f2e4",
     "settlements/iziz/build-manifest-ixtest.json": "a734063f1a963410cb1b86f74ec9bb26cff823c5a48a9b49d28bbec0be482fc5",
     "settlements/iziz/build-manifest-palace.json": "bcb05a0d090e1b8b308350d36754a048a4de549528f5e5137ec8f4c55d2f7a73",

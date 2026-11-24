@@ -163,7 +163,7 @@ def write_vendor_manifest():
     if os.path.exists(three):
         with open(three, 'rb') as src:
             hashes['three.min.js'] = hashlib.sha1(src.read()).hexdigest()[:12]
-    with open(os.path.join(HERE, 'VENDOR.json'), 'w', encoding='utf-8') as out:
+    with open(os.path.join(HERE, 'VENDOR.json'), 'w', encoding='utf-8', newline='\n') as out:
         json.dump(hashes, out, indent=2, sort_keys=True)
         out.write('\n')
 
