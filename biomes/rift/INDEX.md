@@ -30,7 +30,7 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `52-biome-rift-library.js` | 2 |  |
 | `55-biome-rift-trees.js` | 85 **big** | zones from the fields (20); colour (35); polyline helpers (Girder's) (65); keep-clear between trees (73); the hold (2026-11-09; core/biome/README.md, "Wha (80); foliage helpers (100); the builders (118); the feral three (from Xanadu's flora, gone wild: (491); impostors (the far canopy) (553); the pass (635) |
 | `60-biome-rift-floor.js` | 25 | fields local to the floor (32); small plants (37); the zone planters (141); the pass (214) |
-| `65-biome-rift-dress.js` | 7 |  |
+| `65-biome-rift-dress.js` | 8 |  |
 | `70-biome-rift.js` | <1 |  |
 | `85-host-tower.js` | 6 |  |
 | `88-host-build.js` | 2 |  |

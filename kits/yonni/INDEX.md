@@ -34,7 +34,6 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `40-yn-kit.js` | 15 |  |
 | `41-yn-roof.js` | 6 |  |
 | `42-yn-dress.js` | 7 |  |
-| `53a-yn-vocab.js` | <1 |  |
 | `54-yn-dwell.js` | 13 |  |
 | `55-sa-beasts.js` | 3 |  |
 | `56-yn-civic.js` | 14 |  |

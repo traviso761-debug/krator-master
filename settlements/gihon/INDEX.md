@@ -16,7 +16,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | File | KB | Sections (line) |
 |---|---|---|
 | `bake_landing.js` | 5 |  |
-| `test-gh-load.js` | 4 |  |
+| `test-gh-load.js` | 3 |  |
 | `test-gh-town.js` | 12 |  |
 
 ## src/

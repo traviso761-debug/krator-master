@@ -25,7 +25,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `39k-ks-model.js` | 18 |  |
 | `40-ks-ground.js` | 8 |  |
 | `41-ks-town.js` | 37 **big** |  |
-| `42-ks-ring.js` | 6 |  |
+| `42-ks-ring.js` | 5 |  |
 | `89k0-ks-matlib.js` | <1 |  |
 
 ## targets/

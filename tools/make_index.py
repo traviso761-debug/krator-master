@@ -250,7 +250,7 @@ def build_index(build, write=True):
                 lines.append('| %s | %s | %s |' % (t, ', '.join('%s' % f for f in sorted(fs)),
                                                     kb(sum(fsize(os.path.join(td, f)) for f in fs))))
     if write:
-        with open(os.path.join(d, 'INDEX.md'), 'w', encoding='utf-8') as fh:
+        with open(os.path.join(d, 'INDEX.md'), 'w', encoding='utf-8', newline='\n') as fh:
             fh.write('\n'.join(lines) + '\n')
     if os.path.isdir(src):
         sizes = [fsize(os.path.join(src, f)) for f in os.listdir(src) if f[0].isdigit()]
@@ -302,7 +302,7 @@ def main(argv=()):
              '| `host/` | the LAN site server: Krator Worlds plus the World Menagerie pages (`host/README.md`) |',
              '| `tools/` | repo-wide scripts: this index |',
              '| `archive/` | old scratch and screenshots; do not build from it |']
-    with open(os.path.join(ROOT, 'INDEX.md'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(ROOT, 'INDEX.md'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('\n'.join(lines) + '\n')
     print('wrote INDEX.md and %d build indexes' % len(builds))
 

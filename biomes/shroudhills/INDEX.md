@@ -28,7 +28,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `44z-host-shell.js` | 2 |  |
 | `45-host-stage.js` | 6 |  |
 | `46-vstack.js` | <1 |  |
-| `47-host-land.js` | 12 |  |
+| `47-host-land.js` | 11 |  |
 | `54-shroudhills-trees.js` | 22 |  |
 | `55-shroudhills-epiphytes.js` | 21 |  |
 | `70-shroudhills-build.js` | 1 |  |

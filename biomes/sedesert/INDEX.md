@@ -51,6 +51,6 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 
 | Station | Fragments | KB |
 |---|---|---|
-| bowl | 00-head.html, 45-host-shell.js, 45-host-stage.js, 46-host-land.js, 56-biome-sedesert-bowl.js, 65-biome-sedesert-brinelamp.js, 66-biome-sedesert-halo.js, 83-host-regions.js, 84-host-ground.js, 86-host-shimmer.js, 87-host-far.js, 88-host-build.js, 89a-host-atmos.js, 89s-host-sky.js, 89w-host-water.js, 98-host-checks.js, 99-host-take.js | 101 |
+| bowl | 00-head.html, 45-host-shell.js, 45-host-stage.js, 46-host-land.js, 56-biome-sedesert-bowl.js, 65-biome-sedesert-brinelamp.js, 66-biome-sedesert-halo.js, 83-host-regions.js, 84-host-ground.js, 86-host-shimmer.js, 87-host-far.js, 88-host-build.js, 89a-host-atmos.js, 89s-host-sky.js, 89w-host-water.js, 98-host-checks.js, 99-host-take.js | 100 |
 | mantis | 00-head.html, 45-host-stage.js, 57-biome-sedesert-forest.js, 58-biome-sedesert-pocketpasses.js, 67-biome-sedesert-pocket.js, 83-host-regions.js, 88-host-build.js, 99-host-take.js | 45 |
 | steppe | 00-head.html, 45-host-stage.js, 47-host-rock.js, 59-biome-sedesert-steppe.js, 67-biome-sedesert-steppefloor.js, 83-host-regions.js, 88-host-build.js, 99-host-take.js | 50 |

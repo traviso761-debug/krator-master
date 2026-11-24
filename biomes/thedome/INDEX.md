@@ -17,7 +17,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `15-thedome-phys.js` | 15 | THE DOME — laccolith physics & acoustics (DOME_P (1) |
 | `22-thedome-crops.js` | 2 | THE DOME — crops registration (CROPS.BIOMES.thed (1) |
 | `24-thedome-fauna.js` | 6 | THE DOME — endemic bornhardt, vernal-pan & cloud (1) |
-| `41-biome-dome-sites.js` | 12 | THE DOME — verified Scale-Model 5.1 stations & K (1) |
+| `41-biome-dome-sites.js` | 11 | THE DOME — verified Scale-Model 5.1 stations & K (1) |
 | `45-host-stage.js` | 21 | HOST — stage: 4-station laccolith dome heightfie (1) |
 | `46-td-vstack.js` | 11 | HOST — native vertical-stack graphics (B1-B5, S1 (1) |
 | `50-biome-dome-species.js` | 23 | THE DOME — species, library materials & 3D botan (1) |

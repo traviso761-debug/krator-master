@@ -53,7 +53,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `krator-mechs-stalker.js` | 2 |  |
 | `mechs-core.js` | 26 |  |
 | `mechs-parts.js` | 19 |  |
-| `mechs-runtime.js` | 42 **big** |  |
+| `mechs-runtime.js` | 44 **big** |  |
 
 ## src/
 

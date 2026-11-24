@@ -28,7 +28,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `00-head.html` | 1 |  |
 | `45-host-stage.js` | 13 | the lake, the plain, the wadi, the stone forest' (52); the rock (KSTACKS records: core/terrain/37-core- (88) |
 | `46-biome-kguilin-layout.js` | 17 | lay: the grid of beds and wall distances (25); the height of the rock (77); the zone of a point (90); the wall: a point on a bed's face, and its outwa (116); the cliffs' dressing (data: where the scrub hold (120); the paddies (data: fields by the wadi and the la (148) |
-| `47-host-land.js` | 24 | the fields (biomes/WORLD.md): wet, flow, rock, u (17); the host binding (before the meshes: their paint (29); the library layers (or procedural without the pa (41); the ground (one mesh: grass, litter at the tower (61); the paddies' bunds: low earth walls round every  (105); the rock (KSTACKS meshes): four meshes, by mater (121); the horizon: the karst going on into the mist, t (182); the water: the lake, the wadi, the pond, the pad (203) |
+| `47-host-land.js` | 24 | the fields (biomes/WORLD.md): wet, flow, rock, u (17); the host binding (before the meshes: their paint (29); the library layers (or procedural without the pa (44); the ground (one mesh: grass, litter at the tower (64); the paddies' bunds: low earth walls round every  (108); the rock (KSTACKS meshes): four meshes, by mater (124); the horizon: the karst going on into the mist, t (180); the water: the lake, the wadi, the pond, the pad (201) |
 | `48n0-kguilin-nwbay-open.js` | <1 |  |
 | `48n9-kguilin-nwbay-close.js` | <1 |  |
 | `50-biome-kguilin-species.js` | 24 | palettes (sRGB; a library card carries its own c (20); the tree-scale species (37); harvest (biomes/FRUIT.md; kits/crops) (61); the small plants, tagged (76); leaf textures (procedural, greyscale: the fallba (92); bark textures (grey, mean ~.6) (130); geometries (kit-local), and cell mapping (139); materials (165); instanced items (195) |
@@ -38,7 +38,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `70-biome-kguilin.js` | 1 |  |
 | `88-host-build.js` | 4 |  |
 | `89a-host-atmos.js` | 3 |  |
-| `89s-host-sky.js` | 4 |  |
+| `89s-host-sky.js` | 3 |  |
 | `89w-host-water.js` | 4 |  |
 | `99-host-take.js` | 18 | the inspector's words: a plant names its species (38); the probe's budgets and the kit's own checks (ve (52); the page, handed to the host (143) |
 | `99-tail.html` | <1 |  |

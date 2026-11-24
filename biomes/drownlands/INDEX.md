@@ -32,7 +32,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `50-biome-drown-species.js` | 32 **big** | DROWN — species, builders, PBR library materials (1) |
 | `60-biome-drown-place.js` | 16 | DROWN — deterministic KRAND.cell + KSPACE placem (1) |
 | `70-biome-drown.js` | <1 | DROWN — BIOME-API build entry & canopy query ([G (1) |
-| `84-host-ground.js` | 12 | HOST — ground, KGROUND (4 layers), KSTRATA, KDRA (1); registered KTAGS places, reserves, resources & K (221) |
+| `84-host-ground.js` | 11 | HOST — ground, KGROUND (4 layers), KSTRATA, KDRA (1); registered KTAGS places, reserves, resources & K (184) |
 | `85-host-far.js` | 4 | HOST — farfield (KFAR, 14 km) & horizon baking ( (1) |
 | `86-host-works.js` | 8 | HOST — cFlit-qBon & Hueru-Kuran mooring/phytomin (1) |
 | `88-host-place.js` | <1 | HOST — station placement & alkaline chimney / se (1) |

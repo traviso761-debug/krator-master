@@ -25,7 +25,6 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `40-ds-kit.js` | 11 |  |
 | `42-ds-ornament.js` | 18 |  |
 | `50-ds-jabal-dwell.js` | 19 |  |
-| `52d-ds-tags.js` | <1 |  |
 | `54-ds-jabal-trade.js` | 19 |  |
 | `58-ds-jabal-civic.js` | 22 |  |
 | `62-ds-village-dwell.js` | 15 |  |

@@ -34,13 +34,13 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `50-biome-arch-species.js` | 16 | palettes (sRGB hex) (16); the species (25); textures and materials (procedural cards; the pa (81); the items (97) |
 | `60-biome-arch-place.js` | 14 |  |
 | `70-biome-arch.js` | <1 |  |
-| `84-host-ground.js` | 14 |  |
+| `84-host-ground.js` | 13 |  |
 | `85-host-far.js` | 5 |  |
 | `88-host-place.js` | 1 |  |
 | `89-host-sky.js` | 1 |  |
 | `89a-host-atmos.js` | 3 |  |
 | `89b-host-steam.js` | 3 |  |
-| `89w-host-water.js` | 10 |  |
+| `89w-host-water.js` | 9 |  |
 | `89z-host-build.js` | 5 |  |
 | `99-host-take.js` | 18 |  |
 | `99-tail.html` | <1 |  |

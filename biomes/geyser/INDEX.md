@@ -49,7 +49,7 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 | basin | 44s-host-site.js | 7 |
 | corona | 44s-host-site.js | 7 |
 | cove | 45-host-stage.js, 80-host-cove-ground.js, 87-host-cove.js, 89-host-sky.js, 89w-host-sea.js, 98-host-cove-take.js | 45 |
-| field | 45-host-stage.js, 47-host-land.js, 75-biome-geyserfield-flora.js, 85-host-far.js, 88-host-build.js, 89-host-sky.js, 89w-host-sea.js, 89w-host-water.js, 98-host-field-take.js | 30 |
+| field | 45-host-stage.js, 47-host-land.js, 75-biome-geyserfield-flora.js, 85-host-far.js, 88-host-build.js, 89-host-sky.js, 89w-host-sea.js, 89w-host-water.js, 98-host-field-take.js | 31 |
 | ice | 44s-host-site.js, 87-host-ice.js | 9 |
 | puna | 44s-host-site.js | 6 |
 | stills | 87-host-stills.js | 7 |

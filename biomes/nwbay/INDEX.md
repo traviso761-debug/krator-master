@@ -23,7 +23,7 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 |---|---|---|
 | `00-head.html` | 1 |  |
 | `44n-host-geology.js` | 3 |  |
-| `45-host-stage.js` | 82 **big** | the bay, the river, the rise (61); the igneous shore (91); the karst (106); the sinkholes (134); the tsingy (159); terrain (215); the host binding (267); the ground (295); the karst stacks (meshes: KSTACKS.mesh, guilin's (454); the tsingy (meshes) (519) |
+| `45-host-stage.js` | 81 **big** | the bay, the river, the rise (61); the igneous shore (91); the karst (106); the sinkholes (134); the tsingy (159); terrain (215); the host binding (267); the ground (295); the karst stacks (meshes: KSTACKS.mesh, guilin's (454); the tsingy (meshes) (515) |
 | `50-biome-nwbay-species.js` | 53 **big** | THE CANOPY CEILING (24); THE BAY COLOUR (31); the tree species (96); harvest (biomes/FRUIT.md) (168); leaf textures (198); bark textures (322); geometries local to this biome (392); materials (458); instanced items (513) |
 | `52-biome-nwbay-library.js` | 2 |  |
 | `55-biome-nwbay-trees.js` | 78 **big** | zones from the fields (15); colour (40); a limb's joint to its parent (62); a card held by its structure (70); polyline helpers (Girder's) (78); keep-clear between trees (87); the karst's edge (94); epiphytes, lianas (106); foliage helpers (125); the builders (139) |

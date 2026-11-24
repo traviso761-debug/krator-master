@@ -27,7 +27,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 |---|---|---|
 | `00-head.html` | 1 |  |
 | `40-biome-slab-sites.js` | 2 |  |
-| `41-biome-slab-strata.js` | 1 |  |
+| `41-biome-slab-strata.js` | <1 |  |
 | `45-host-stage.js` | 16 | the land (34); the climate fields (the field contract's units:  (122); the host binding (154) |
 | `50-biome-slab-species.js` | 6 | palettes (sRGB hex; the colour maths is the core (16); the species (20); textures and materials (a card's procedural map  (36); the items (52) |
 | `60-biome-slab-place.js` | 4 |  |

@@ -16,7 +16,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 1 |  |
-| `44r-biome-greatchasm-strata.js` | 3 |  |
+| `44r-biome-greatchasm-strata.js` | 2 |  |
 | `44v-host-landlib.js` | 6 |  |
 | `45-host-stage.js` | 25 | the climate fields, cached (the land's fieldsAt: (32); the host binding (50); the ground (61); the rock bodies (KSTACKS, 44w: the chaos's mesas (187); the water (211) |
 | `50-biome-greatchasm-species.js` | 10 | palettes (the cards keep their own colour: keep  (21); the ground cover (60 places them), tagged as flo (29); zones from the fields (the host's: biomes/WORLD. (49); procedural cards (the fallback when the page car (68); geometries (76); materials (the slots are materials.json's famili (88); instanced items (108) |

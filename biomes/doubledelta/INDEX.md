@@ -32,7 +32,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `50-biome-ddelta-species.js` | 27 |  |
 | `60-biome-ddelta-place.js` | 18 |  |
 | `70-biome-ddelta.js` | <1 |  |
-| `84-host-ground.js` | 12 | registered KTAGS places, gather pockets & KHAZ h (190) |
+| `84-host-ground.js` | 11 | registered KTAGS places, gather pockets & KHAZ h (162) |
 | `85-host-far.js` | 4 |  |
 | `86-host-works.js` | 4 |  |
 | `88-host-place.js` | <1 |  |

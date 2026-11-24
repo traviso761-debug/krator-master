@@ -17,7 +17,7 @@ From `core/terrain/` (shared; see `core/README.md`): `35-core-strata.js`, `37-co
 |---|---|---|
 | `00-head.html` | 1 |  |
 | `44g-biome-tiers-flood.js` | 4 |  |
-| `44r-biome-tiers-strata.js` | 5 |  |
+| `44r-biome-tiers-strata.js` | 2 |  |
 | `44t-biome-tiers-terracettes.js` | 4 |  |
 | `44v-host-landlib.js` | 8 |  |
 | `45-host-stage.js` | 27 | the climate fields, cached (the land's fieldsAt: (32); the host binding (50); the ground (61); the rock bodies (KSTACKS, 44w: the Black Step's  (199); the water (223) |

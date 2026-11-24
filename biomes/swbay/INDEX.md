@@ -37,7 +37,7 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `87-host-kin.js` | 8 |  |
 | `88-host-build.js` | 4 |  |
 | `89a-host-atmos.js` | 2 |  |
-| `89s-host-sky.js` | 5 |  |
+| `89s-host-sky.js` | 4 |  |
 | `89w-host-water.js` | 7 |  |
 | `99-host-take.js` | 11 | the inspector's words (49); the probe's budgets and the kit's own checks (ve (60); the page, handed to the host (101) |
 | `99-tail.html` | <1 |  |

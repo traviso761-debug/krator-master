@@ -24,7 +24,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `50-biome-batter-species.js` | 22 |  |
 | `60-biome-batter-place.js` | 20 |  |
 | `70-biome-batteredisle.js` | <1 |  |
-| `84-host-ground.js` | 17 |  |
+| `84-host-ground.js` | 15 |  |
 | `86-host-works.js` | 5 |  |
 | `88-host-scene.js` | 2 |  |
 | `89a-host-atmos.js` | <1 |  |

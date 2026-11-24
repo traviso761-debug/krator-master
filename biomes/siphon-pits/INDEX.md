@@ -38,7 +38,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `88-host-place.js` | 3 |  |
 | `89-host-sky.js` | 3 |  |
 | `89a-host-atmos.js` | 3 |  |
-| `89b-host-steam.js` | 4 |  |
+| `89b-host-steam.js` | 3 |  |
 | `89s-host-sites.js` | 11 |  |
 | `89w-host-water.js` | 4 |  |
 | `89y-host-fauna.js` | 5 |  |

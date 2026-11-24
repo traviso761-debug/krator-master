@@ -29,7 +29,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `krator-master-furniture-generic-fruit.js` | 93 **big** | Eastern Abyss (4 pieces) (56); Hyperjungle (3 pieces, and the pandan keys it sh (136); Northern Highlands (5 pieces) (219); North-western Lowlands (4 pieces; pandan keys ab (314); Rift (5 pieces; the stone pine is the parasol pi (404); South-eastern Desert (3 pieces) (508); South-west Bay (3 pieces; gatepod above) (576); South-western Lowlands (6 pieces; acorns are the (652); Xanadu (7 pieces; tunas and lantern fruit are sh (777); Eastern Badlands (6 pieces; tunas, acorns and pi (926) |
 | `krator-master-furniture-generic-goods.js` | 93 **big** | Storage containers (17 pieces) (210); Food (21 pieces) (608); Drink (6 pieces) (1150); Supplies (11 pieces) (1316) |
 | `krator-master-furniture-generic.js` | 5 |  |
-| `krator-master-furniture-hykkousoi.js` | 30 **big** | the helpers (all through F) (38); the pieces (91) |
+| `krator-master-furniture-hykkousoi.js` | 31 **big** | the helpers (all through F) (38); the pieces (91) |
 | `krator-master-furniture-islander.js` | 6 |  |
 | `krator-master-furniture-iziz.js` | 21 | Harvested from settlements/iziz/src/69c-vern-hel (103) |
 | `krator-master-furniture-izpalace-depot.js` | 54 **big** | the Ancient core and its levels (BLUEPRINT: the  (78); the mech depot (BLUEPRINT: Mech Bays I-IV, the F (347); the court's relics (563); the kitchens, the laundry and the baths (611); the brig, the guard and the music (754) |
@@ -64,7 +64,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 4 |  |
-| `90-sheet.js` | 14 | Catalog contact sheet (1) |
+| `90-sheet.js` | 13 | Catalog contact sheet (1) |
 | `92-hover.js` | 3 | Hover inspector (1) |
 | `93-polygon.js` | 5 | Polygon tool (1) |
 | `99-tail.html` | <1 |  |
