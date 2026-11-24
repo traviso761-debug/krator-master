@@ -11,18 +11,18 @@
     "core/materials/22-materials.js": "8144ffe9a3a3330693f9def33d3a053e25668b52fda934ced0a9f9e0a5adae8d",
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "d0b23f3a543973cc437de9b30015281f7a0de5b0ba2dde153f5e1de24f1a7eab",
-    "core/materials/record/26-matlib-bind.js": "93c467f3805276f5aea2482da7fac2216db1e52d18d191c1925c8cd90446b54c",
-    "core/shader/06-core-khook.js": "eb1a0436d3d5dbaab81c3e43de2b642c96d9c3b44331a8960801880e5e20c56d",
+    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
+    "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/water/20-core-water.js": "c515e4cdcd325d761b67f2d1be04594e3be934415a797663b922f45c1793abf3",
     "core/water/22-core-water-flow.js": "1edbe647477b4cb0836b57dec39e1b8891cb20b190a6972f7ae29f2efd5a19c2",
-    "core/water/50-core-water-draw.js": "9b487271223b64c2935b3336667963139dddcc055b852ac4f0a1912b2a9dd7e0",
-    "core/water/51-core-water-kinds.js": "549ea82cd960f7b78d0088c0a0059a1104eb360ccac82e916b48ec8cb29e0e57",
+    "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
+    "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "kits/ringsea/KNOWN_ISSUES.md": "1755b188747836c4bb99942713a3906a70f2a8fd85ab8e793e280a685ad97e27",
     "kits/ringsea/PORT.md": "5a2fa1c0d7c531ad4f52042f7d9a2752f1df15637e548739b3a66d59e6022300",
-    "kits/ringsea/build.py": "f6d0d578d8b93a1e1a40fb324ffaca0eac018c6710ec42978fd0f88b64059a81",
+    "kits/ringsea/build.py": "effe01b3ea9d7ac8d519a4b31ca70128163993d0764638d266cff346ede4e667",
     "kits/ringsea/src/00-head.html": "3c3bc4894f147593ea5e8a914e240098c44e6df322ae753a706d4c3933132d6e",
     "kits/ringsea/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "kits/ringsea/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -139,21 +139,23 @@
     "kits/ringsea/tex/wood.albedo.webp": "e338ce05cdb287219dc9e4b00ad5f646e91dc3888b9e735c6cf90d1915baf8a1",
     "kits/ringsea/tex/wood.normal.webp": "c796d63d9346406da4c4729b72ef357f2f7ce70b6011803b545ddeafa9d42349",
     "kits/ringsea/tex/wood.rough.webp": "57c012b483efd2b1a4c7459d010adc5611ebb734539112acb46eeecf88c153e7",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
-    "core/materials": "3342416a526793b328fa0871f795bdf98d2084292aa7bcb917fecc405076716c",
-    "kits/ringsea/src": "ae602493113d0f2a71754b30e652407b73ab2b41ff00b513567fde743b2070fa",
-    "tools": "f800e267a4f84d022b480235d8cfa4e558b7c894ea514163297507b477d5b1c3",
-    "tools/textures": "f4c83899af343d36f69b562b5e36b8a640189c9cc4b0a98d739cb05e0260eef6"
+    "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
+    "kits/ringsea/src": "ae602493113d0f2a71754b30e652407b73ab2b41ff00b513567fde743b2070fa"
    },
+   "listed_by": "code",
    "outputs": {
-    "kits/ringsea/build-manifest.json": "36ab0b934858f21ba9e20510687b767e179ed5930a2de0d87e3b08d9123b98ac",
-    "kits/ringsea/dist/ringsea.html": "aa56755060a7e6665a71933975e8d06803f58d3dd5ee421f51322e3cd717e24d"
+    "kits/ringsea/build-manifest.json": "9d3c95b1b9e1ee15c98e0be9be8fc8396b36bc525bc655979cb713690ffdeca2",
+    "kits/ringsea/dist/ringsea.html": "fb688f3e21c84b8c8c3e7c223081ef119c81d8e0b6eb22af1aa2c7fbdcab4afa"
    },
    "outputs_raw": {
-    "kits/ringsea/build-manifest.json": "36ab0b934858f21ba9e20510687b767e179ed5930a2de0d87e3b08d9123b98ac",
-    "kits/ringsea/dist/ringsea.html": "aa56755060a7e6665a71933975e8d06803f58d3dd5ee421f51322e3cd717e24d"
+    "kits/ringsea/build-manifest.json": "f5d59f106947d59f1ea437aa333e01dcf52c27737041d875b9516ecc31ad97b2",
+    "kits/ringsea/dist/ringsea.html": "fb688f3e21c84b8c8c3e7c223081ef119c81d8e0b6eb22af1aa2c7fbdcab4afa"
    }
   }
  }

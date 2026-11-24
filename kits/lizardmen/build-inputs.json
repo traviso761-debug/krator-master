@@ -9,7 +9,7 @@
     "core/atmos/89-atmos-2-lights.js": "f2186586f54eb8eb99e64d262bc57d35069692775c3c7d53953bdab7e68e4b8a",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
     "core/atmos/89-atmos-3d-dust.js": "f9bba4c28b275928024d6ffdff80c60170991b6cd2306b43a301c693ea79fc03",
-    "core/atmos/89-atmos-4-weather.js": "d5fa6c37bd5c1b861c9172a2f7db812f6665a61fb909ad69c9ffbbd419170f50",
+    "core/atmos/89-atmos-4-weather.js": "1786f33d906c90d78d3f07375d356ce13f774041996a459da80ab6de34724c53",
     "core/atmos/89-atmos-5-dress.js": "246af30f47aae9064eb7a691511605ed38c4d0f66d83ad113f0338bb9f328992",
     "core/atmos/89-atmos-6-sewer.js": "ddd77b7aee307427e25ef49d5f09cc3a8e2a8f7c333dc2513a0c2f97576e1355",
     "core/atmos/89-atmos-7-cull.js": "42346a6e5962081d994638ba4cfa0ccad8b8f5fbe2e2a6605cfa2220ab7b1e88",
@@ -45,6 +45,7 @@
     "core/engine/93-anim.js": "a55c92af37244e4be8a691d465ae7bae010d2ff21be66a9bc91fa3dce78d73bb",
     "core/engine/99-host-take.js": "545a2bf1d19dea2343b961e7f60bd60e5a30674507a464edf4180237386bd37e",
     "core/engine/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
+    "core/engine/engine.py": "1284053fec5900d39c7f33e4f01c5a56043cca0e9970b00538a19065d4c74aed",
     "core/furnish/50-core-furnish.js": "2c81c2c24d3f2c26a5d67cfcbe2ff1398a0884ab0032dd3596d589c2bd15756b",
     "core/furnish/52-core-furnish-draw.js": "e87c79babef49dedde3f5dc4fa0daae11aaae6a3976955d6c51cabd49ca92146",
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
@@ -305,14 +306,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/lizardmen/build-manifest.json": "31553df50d68771470403869517ca03ece33d481d70b905064ccac9ef28dec59",
-    "kits/lizardmen/dist/lizardmen.html": "3cb1e82f46716ba7c3bc62a4d4b9888f7e486711ff9baa12a5afa761a52df414",
+    "kits/lizardmen/build-manifest.json": "ad10a2b6ecf0f6dc5d7db76cb7c61a9a6c39af817fe6d2504c686f7f90e91dbd",
+    "kits/lizardmen/dist/lizardmen.html": "63dc267cc7a84f6a988c2054e809e6594b876e7034613b59becf6d2a94361a63",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen-2.js": "94ab38ffee56884dd9fe088ff34055d13b9ea06e3b4a2a7ab2927c55dec6e320",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen.js": "3abac4aff8b3502d0f26b5d4fd87a0f7562dfe2f8f9a11a83d7e30583dcd3260"
    },
    "outputs_raw": {
-    "kits/lizardmen/build-manifest.json": "31553df50d68771470403869517ca03ece33d481d70b905064ccac9ef28dec59",
-    "kits/lizardmen/dist/lizardmen.html": "3cb1e82f46716ba7c3bc62a4d4b9888f7e486711ff9baa12a5afa761a52df414",
+    "kits/lizardmen/build-manifest.json": "ad10a2b6ecf0f6dc5d7db76cb7c61a9a6c39af817fe6d2504c686f7f90e91dbd",
+    "kits/lizardmen/dist/lizardmen.html": "63dc267cc7a84f6a988c2054e809e6594b876e7034613b59becf6d2a94361a63",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen-2.js": "94ab38ffee56884dd9fe088ff34055d13b9ea06e3b4a2a7ab2927c55dec6e320",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen.js": "3abac4aff8b3502d0f26b5d4fd87a0f7562dfe2f8f9a11a83d7e30583dcd3260"
    }

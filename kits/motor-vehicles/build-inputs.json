@@ -7,19 +7,19 @@
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
-    "core/catalog/krator-furniture-core.js": "4872bf46f2707b3fa156b18b8110f42ba830f10fdf670a1e79cf9c25f8941498",
+    "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
     "kits/motor-vehicles/KNOWN_ISSUES.md": "f994949a47308b81d13527b63eac63de312918f6ddf504361f7ecfa43aa86ab9",
     "kits/motor-vehicles/PORT.md": "6dccaf0053b612038e012624a28762e5c2cc312f764d6109149726e7b1324dfc",
-    "kits/motor-vehicles/build.py": "23508c4009e370ddcfc447eb2417d3cb6fa0ec6f850334be7de00c6c7e234e69",
-    "kits/motor-vehicles/krator-vehicles-ancient.js": "3ebaf2da088d67bd2270589a7b0d9c7c98339595ea5eb866d99b55a3638e8a6d",
-    "kits/motor-vehicles/krator-vehicles-eastabyss.js": "30b367dfa517a1caced6d44c9874cc17aeae561872b9bfef6f5375f9dc6bc135",
-    "kits/motor-vehicles/krator-vehicles-geomancer.js": "58869c92a19a1818fc669abb2ba71e462f75cbdbaf6bedc789f52d7c710f091a",
-    "kits/motor-vehicles/krator-vehicles-iziz.js": "b2e69ad0996c59551d9b650092deaca890a6e57d836fa8e70e33b1a9985c1d7f",
-    "kits/motor-vehicles/krator-vehicles-line.js": "cf8107cb932d8f31374d1388804b5e1785b2809dc42f3bede60a91de9de9429b",
-    "kits/motor-vehicles/krator-vehicles-post-apoc.js": "3164b1567aba336c568d48df7283ecb4f595e9dadbd44808033e879a60908871",
-    "kits/motor-vehicles/krator-vehicles-republic.js": "210e5205fc9544eff0a098cbbc2ede6a177598e9715be55cbf23300ba246b6f6",
-    "kits/motor-vehicles/krator-vehicles-runtime.js": "a04a76ec57ff3c3c03cded34c65b15b3db04701fbf4ed7ca3815c5eaf34b5f50",
-    "kits/motor-vehicles/krator-vehicles-tungang.js": "05400c52e4d93c57ae9e22f18dd45b84b4bb43d479f0dd8bd192281d8b4832be",
+    "kits/motor-vehicles/build.py": "1efce3da29e6ecf7b141b28d0974527009d1d03e6aff4c582970d5b0c474f177",
+    "kits/motor-vehicles/krator-vehicles-ancient.js": "d9b53e288b63bc75c0055be7d9eaa0c379868b0c6cfc2b7c4c023a932768bf82",
+    "kits/motor-vehicles/krator-vehicles-eastabyss.js": "0a7a7b2fe3af8cf6710532252542bf1b303687daf5754babc110efb38abf8868",
+    "kits/motor-vehicles/krator-vehicles-geomancer.js": "0c628bd37279d08b3f803c862b9ac4e3ca41278d5b4c053285cf879952bab5d0",
+    "kits/motor-vehicles/krator-vehicles-iziz.js": "2bbc9a040e4e088627d5396a0110773b5c68044f356c7723e7bc91e81dc55237",
+    "kits/motor-vehicles/krator-vehicles-line.js": "a1affbaf05769eb3145c760c519f176f79f2cdb8484764f42f80c4c05d035f1e",
+    "kits/motor-vehicles/krator-vehicles-post-apoc.js": "2c53fde6657c01efd9f3c56c445ea077b907442e684288b9d3a54bcffa80d6a3",
+    "kits/motor-vehicles/krator-vehicles-republic.js": "886ce5603ee1d4d411454c3b1d725a4bf98819a23441d873722ebd3c39cbd1a7",
+    "kits/motor-vehicles/krator-vehicles-runtime.js": "98520c1861b000a74dc0a3dc35d79b35d3f28c998aff9db35b7a86cc47102a1b",
+    "kits/motor-vehicles/krator-vehicles-tungang.js": "81dd14d72908b0416c4e8c0e9649379a510bc25e441fa09e285dd92c76cbd643",
     "kits/motor-vehicles/materials.json": "c311b609550dc762b03e35c749d12e7692898e49890ab221fe6fcaf0fa8197b8",
     "kits/motor-vehicles/src/00-head.html": "c577fed1dac18c8f53b753ec54519545324c5e58bf185d1a7f451306ffe89608",
     "kits/motor-vehicles/src/90-sheet.js": "52bbe8f392f79679bb848c86857505962a77cd9ce9ca0abca433c0e45ef9dd94",
@@ -106,27 +106,26 @@
     "kits/motor-vehicles/tex/wood.normal.webp": "f3d886ba4e6f5b61569086d975c88f423410d23178794ffe2c3eb0e315079c05",
     "kits/motor-vehicles/tex/wood.rough.webp": "4f07725b9fb784a09cb06f46b35f5384d79ba2521057e8c5ca60ca7f3c3fc84a",
     "kits/motor-vehicles/vehicle_bundle.py": "3ca455526d032d01bc31bde32f7b7c2fb64e1c72bed35245aae296a9859a2e2a",
-    "kits/motor-vehicles/vehicles-core.js": "85b818f33a3305886128379a011df40103dc76cbdd2656d422a2d5af6d472990",
+    "kits/motor-vehicles/vehicles-core.js": "3f64404868277d8bda1c063d82b188d4c4893f3ac4624441a690eb38ed8de724",
     "kits/motor-vehicles/vehicles-detail.js": "833b14b967d19983c354920b5ad13850363118fc260dc11f358101ab8ae80ce8",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "core/atmos/placeholder": "93e72701f4f204e698b400c25d1989704d985203b33d5a076ec9e170c3bb9552",
-    "kits/motor-vehicles": "f0ebbae7653474c047a06150564a86333edd768a3a382d926568274878b0c692",
-    "kits/motor-vehicles/src": "7b25856ff7f3f488ee7348c0e2d05df7e2a5925a636a1919d057a19556b47bb2",
-    "tools": "5d8cb54bfd5566913f21e3e094a6a85418e1354e6e39cf6138ec20bda1add512"
+    "kits/motor-vehicles": "909ac9481ff356a2bf0105430c8606b4d5c41392ee42dd6df4b80ab7ebe0ff00",
+    "kits/motor-vehicles/src": "7b25856ff7f3f488ee7348c0e2d05df7e2a5925a636a1919d057a19556b47bb2"
    },
+   "listed_by": "code",
    "outputs": {
-    "kits/motor-vehicles/build-manifest.json": "442bb145deb965e7cf06f32d292bca5b98a4bcc7c82f735b5dd64022c4c46414",
-    "kits/motor-vehicles/dist/krator-vehicles.js": "277f019146f02efffd082724c31d036fcea6fa1c719f78a141d2ab65c58cd399",
-    "kits/motor-vehicles/dist/motor-vehicles.html": "abb1a4a77b297e1c7bd58f9be54b06b225227d35ba7d45b70af49dab7b0f1bc2"
+    "kits/motor-vehicles/build-manifest.json": "4d9846c403329ed1bab1b40045f4e18fbcff3873a61863c9451dc878226eef5e",
+    "kits/motor-vehicles/dist/krator-vehicles.js": "fc414dc4dcb52fa19159ebdaebee9a99c340e2c6b94454c6d49625dc62c3ead3",
+    "kits/motor-vehicles/dist/motor-vehicles.html": "a10b907c0f9482f565d21b19f9972ecccd050633e8d72df570cb5ed1c7125e05"
    },
    "outputs_raw": {
-    "kits/motor-vehicles/build-manifest.json": "81d0c603f9ea1cf1022114c0c05a444d8d557c5adc935d95ff806b663561b071",
-    "kits/motor-vehicles/dist/krator-vehicles.js": "277f019146f02efffd082724c31d036fcea6fa1c719f78a141d2ab65c58cd399",
-    "kits/motor-vehicles/dist/motor-vehicles.html": "abb1a4a77b297e1c7bd58f9be54b06b225227d35ba7d45b70af49dab7b0f1bc2"
+    "kits/motor-vehicles/build-manifest.json": "b5870e3677869b3d619f8c8957e9e33e3c779ab10b2d458b0120f330c379b807",
+    "kits/motor-vehicles/dist/krator-vehicles.js": "fc414dc4dcb52fa19159ebdaebee9a99c340e2c6b94454c6d49625dc62c3ead3",
+    "kits/motor-vehicles/dist/motor-vehicles.html": "a10b907c0f9482f565d21b19f9972ecccd050633e8d72df570cb5ed1c7125e05"
    }
   }
  }
