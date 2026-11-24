@@ -263,8 +263,8 @@
     "settlements/xanadu-lake/targets/town/90t-xl-life.js": "4c2f79b09d203f24ca38cb4d4dff462d3ca875e1bd828fe850955b78e2b2edee",
     "settlements/xanadu-lake/targets/town/91z-views.js": "b295cb6c0af44b6c79f973a884b80c8208f8f916d07a7caf1a864cf3fcb868fc",
     "settlements/xanadu/PORT.md": "6451aaac798d97eca5394d312cf25c25c7b066e3ef439960827a075ba186ab99",
-    "settlements/xanadu/build.py": "6686e00253a6289f5167214122d1c312e96cffbe77f8a70f42d11144c7b851a0",
-    "settlements/xanadu/page-packs.json": "604196e9f4d67071290abfa47d0ce7137d6048d0b1a0156ab19dd25424e69485",
+    "settlements/xanadu/build.py": "f1a4b1009286866df3148878d5517b4ee4e9a5ee2002296221afb4553e4d0ee5",
+    "settlements/xanadu/page-packs.json": "45c9bcc42ea7ea0fdac24f6a76d6862e7a2b253612471073dc6728def94431d4",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
     "settlements/xanadu/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/xanadu/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -431,7 +431,7 @@
     "settlements/xanadu-lake/dist/xanadu-lake.tex.xanadu.js": "ed8e3e3985da0271b67d36a862fd5bece372b9741847fa5a4c82edd161ec3e3b"
    },
    "outputs_raw": {
-    "settlements/xanadu-lake/build-manifest-town.json": "33b5be27f9eff9d109cfba67a6d33d9fe416b75deb29f6363234618174bcdaea",
+    "settlements/xanadu-lake/build-manifest-town.json": "5ac0b5d58d28026f17ae0370a097ae3a8103ab7222e32b527c478e3f2d641026",
     "settlements/xanadu-lake/dist/xanadu-lake.html": "c931c5b22926a8878b3e10c6c009afa8844be4d4ffd92d95102b9a8d4848f107",
     "settlements/xanadu-lake/dist/xanadu-lake.tex.xanadu.js": "ed8e3e3985da0271b67d36a862fd5bece372b9741847fa5a4c82edd161ec3e3b"
    }

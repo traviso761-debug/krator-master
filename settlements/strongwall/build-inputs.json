@@ -215,8 +215,8 @@
     "settlements/strongwall/targets/fort/90r-sw-fort.js": "3bca5ee915187a33fa09ce61e39c0c1304e9a5202ea11696055b55f520d2dd40",
     "settlements/strongwall/targets/fort/91z-views.js": "98d2462d977bb9de9061a180642d210fbb99b10ac4671d98d34f5a2461caffcc",
     "settlements/xanadu/PORT.md": "6451aaac798d97eca5394d312cf25c25c7b066e3ef439960827a075ba186ab99",
-    "settlements/xanadu/build.py": "6686e00253a6289f5167214122d1c312e96cffbe77f8a70f42d11144c7b851a0",
-    "settlements/xanadu/page-packs.json": "604196e9f4d67071290abfa47d0ce7137d6048d0b1a0156ab19dd25424e69485",
+    "settlements/xanadu/build.py": "f1a4b1009286866df3148878d5517b4ee4e9a5ee2002296221afb4553e4d0ee5",
+    "settlements/xanadu/page-packs.json": "45c9bcc42ea7ea0fdac24f6a76d6862e7a2b253612471073dc6728def94431d4",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
     "settlements/xanadu/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/xanadu/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -387,7 +387,7 @@
     "settlements/strongwall/dist/strongwall.tex.xanadu.js": "2c6d4fdd1ab4c722ad503bbc254b587bbebbe51c1a9b1138d367b3eeb708ce35"
    },
    "outputs_raw": {
-    "settlements/strongwall/build-manifest-fort.json": "6475b39ab16c174c6774a42a1bc34c731c2a067f4258ce42e49e71ef293d3ba6",
+    "settlements/strongwall/build-manifest-fort.json": "6bcbd3e5481c29e62bc1c50175f8e1d9ee3aaf0808ed35bc3f89301e24a228a3",
     "settlements/strongwall/dist/strongwall.html": "782f68146fabe890e99959dcde73a1273c8e35bf6dc9aac397d9698e7621983b",
     "settlements/strongwall/dist/strongwall.tex.xanadu.js": "2c6d4fdd1ab4c722ad503bbc254b587bbebbe51c1a9b1138d367b3eeb708ce35"
    }

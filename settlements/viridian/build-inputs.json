@@ -288,8 +288,8 @@
     "settlements/viridian/targets/sheet/89z-rows.js": "ffcd1185ac0450922bfd443eee788e4a4acee57e5dab74f84c4e4b1c3fb45d59",
     "settlements/viridian/targets/sheet/91z-views.js": "cd01cb4a946ae2e463e9350091c0b4ac7305e6e28d45c40e4f34124bb8356e51",
     "settlements/xanadu/PORT.md": "6451aaac798d97eca5394d312cf25c25c7b066e3ef439960827a075ba186ab99",
-    "settlements/xanadu/build.py": "6686e00253a6289f5167214122d1c312e96cffbe77f8a70f42d11144c7b851a0",
-    "settlements/xanadu/page-packs.json": "604196e9f4d67071290abfa47d0ce7137d6048d0b1a0156ab19dd25424e69485",
+    "settlements/xanadu/build.py": "f1a4b1009286866df3148878d5517b4ee4e9a5ee2002296221afb4553e4d0ee5",
+    "settlements/xanadu/page-packs.json": "45c9bcc42ea7ea0fdac24f6a76d6862e7a2b253612471073dc6728def94431d4",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
     "settlements/xanadu/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/xanadu/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -465,8 +465,8 @@
     "settlements/viridian/dist/viridian.tex.xanadu.js": "92edfa9a4d19199b25543c52e85fdcb3c2fc03d69acf5a6aa22b4986792835c6"
    },
    "outputs_raw": {
-    "settlements/viridian/build-manifest-estate.json": "dec50cc93a5e7ba84cbc14c675d21a6a8d9e30bc75f9d4f4af1484cd57276d72",
-    "settlements/viridian/build-manifest-sheet.json": "cf90403da609420cc8b2886037b7c53d3ecaf045ff4034fbc0db6af900eee54c",
+    "settlements/viridian/build-manifest-estate.json": "f6360f50c3d25ff34fbb4bd751cec75e7ac5ccab0557f6790fda4aec8067984d",
+    "settlements/viridian/build-manifest-sheet.json": "70e8c5f645a5854af02521040a92d2f88ab66aef6f3d59f0b160b8dff009b892",
     "settlements/viridian/dist/viridian-sheet.html": "9924274b8fe7a907d609a938027dece0c9f9d7f6c231692bcd00f5bc706a6d90",
     "settlements/viridian/dist/viridian-sheet.tex.qiblai.js": "af1e879f554797101f636386329045458d2f78843b7c1d742403aebd9d84311c",
     "settlements/viridian/dist/viridian-sheet.tex.xanadu.js": "a867fdb0e3ae773c8adfe2cb8ee0f39e99a197ed37dd599e198128c7801a2ccc",

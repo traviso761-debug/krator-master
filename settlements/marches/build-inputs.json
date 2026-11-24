@@ -218,8 +218,8 @@
     "settlements/marches/targets/forts/91v-mr-drawn.js": "9f2ec7a3636120a88ce7177f36a537ef632f48c770c9623229ed62ec40852db1",
     "settlements/marches/targets/forts/91z-views.js": "a9597a6349d21897cf4941d2051ddfa9624ea1e87b398b71b97a806908a351c4",
     "settlements/xanadu/PORT.md": "6451aaac798d97eca5394d312cf25c25c7b066e3ef439960827a075ba186ab99",
-    "settlements/xanadu/build.py": "6686e00253a6289f5167214122d1c312e96cffbe77f8a70f42d11144c7b851a0",
-    "settlements/xanadu/page-packs.json": "604196e9f4d67071290abfa47d0ce7137d6048d0b1a0156ab19dd25424e69485",
+    "settlements/xanadu/build.py": "f1a4b1009286866df3148878d5517b4ee4e9a5ee2002296221afb4553e4d0ee5",
+    "settlements/xanadu/page-packs.json": "45c9bcc42ea7ea0fdac24f6a76d6862e7a2b253612471073dc6728def94431d4",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
     "settlements/xanadu/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/xanadu/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -386,7 +386,7 @@
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
    },
    "outputs_raw": {
-    "settlements/marches/build-manifest-forts.json": "ef60c526057dbb17b88241ee9df96a1013dee0a9c0ff5924fd846a6bef5585de",
+    "settlements/marches/build-manifest-forts.json": "a8a5685fd622b8e27abb1b6ac40be1ce06abd212c51ff0f2d130a631244cb8b8",
     "settlements/marches/dist/marches.html": "014cce65fdbdfab55d11adf5ae38536858c1e83064c1dc0c3c885126aef2a41f",
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
    }

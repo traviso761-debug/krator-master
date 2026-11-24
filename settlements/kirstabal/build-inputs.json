@@ -297,8 +297,8 @@
     "settlements/kirstabal/tex/xSlateD.normal.webp": "6dd97e166070144f05b3961e30439e9d166501449511969c9c2636b07f23653c",
     "settlements/kirstabal/tex/xSlateD.rough.webp": "5e119ccca3af9b1a0b9acf8b7ac1789b9cda261f59fa2f41905f578033ff1a14",
     "settlements/xanadu/PORT.md": "6451aaac798d97eca5394d312cf25c25c7b066e3ef439960827a075ba186ab99",
-    "settlements/xanadu/build.py": "6686e00253a6289f5167214122d1c312e96cffbe77f8a70f42d11144c7b851a0",
-    "settlements/xanadu/page-packs.json": "604196e9f4d67071290abfa47d0ce7137d6048d0b1a0156ab19dd25424e69485",
+    "settlements/xanadu/build.py": "f1a4b1009286866df3148878d5517b4ee4e9a5ee2002296221afb4553e4d0ee5",
+    "settlements/xanadu/page-packs.json": "45c9bcc42ea7ea0fdac24f6a76d6862e7a2b253612471073dc6728def94431d4",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
     "settlements/xanadu/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/xanadu/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -465,7 +465,7 @@
     "settlements/kirstabal/dist/kirstabal.tex.xanadu.js": "a6802d8a3c02225185c43d1fa14a17ce02e4cb6ff1f6e8f3e24cda3940eea411"
    },
    "outputs_raw": {
-    "settlements/kirstabal/build-manifest-town.json": "56066633e4003d33e8fde85da78e7686785912fb5a5564b452410013bb5206dc",
+    "settlements/kirstabal/build-manifest-town.json": "4f47f20c6eec9978fc53ca3a1a4c6de86f8669c23a30a30ed8972af6c80fc5e8",
     "settlements/kirstabal/dist/kirstabal.html": "5a10dd9d07e49df27b358ad0b2f31726b720d47876ebc73fd3789c69b67a7f03",
     "settlements/kirstabal/dist/kirstabal.tex.xanadu.js": "a6802d8a3c02225185c43d1fa14a17ce02e4cb6ff1f6e8f3e24cda3940eea411"
    }

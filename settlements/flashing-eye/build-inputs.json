@@ -407,8 +407,8 @@
     "settlements/flashing-eye/tex/qRug.rough.webp": "fa6d89c542516a3cf513c09cb89408680a9fe02ca2e0f740749e2760d6e86e88",
     "settlements/pinnacle-rock/tools/world_data.py": "0268229b25c99140d7681c5e3c49e95b7e346a40ddb51e53acd41068b72a819e",
     "settlements/xanadu/PORT.md": "6451aaac798d97eca5394d312cf25c25c7b066e3ef439960827a075ba186ab99",
-    "settlements/xanadu/build.py": "6686e00253a6289f5167214122d1c312e96cffbe77f8a70f42d11144c7b851a0",
-    "settlements/xanadu/page-packs.json": "604196e9f4d67071290abfa47d0ce7137d6048d0b1a0156ab19dd25424e69485",
+    "settlements/xanadu/build.py": "f1a4b1009286866df3148878d5517b4ee4e9a5ee2002296221afb4553e4d0ee5",
+    "settlements/xanadu/page-packs.json": "45c9bcc42ea7ea0fdac24f6a76d6862e7a2b253612471073dc6728def94431d4",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
     "settlements/xanadu/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "settlements/xanadu/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -579,7 +579,7 @@
     "settlements/flashing-eye/dist/flashing-eye.tex.xanadu.js": "aafb7624f3f57d45dc29d22ee4f3c3206bdaf43fbb4f345e4894dc568938fea1"
    },
    "outputs_raw": {
-    "settlements/flashing-eye/build-manifest-cone.json": "27380e20ecccac9e50ef69ebabcf520d66b814aa49260863acea104bb268c5ee",
+    "settlements/flashing-eye/build-manifest-cone.json": "f583aa9bb2527e4e39b2af52d0d3a0991fb43459b5feae0a19b77b50abcdd3bf",
     "settlements/flashing-eye/dist/flashing-eye.html": "b57f21b7737839c1645aebf604b8caba485b934095eee77214e43531cb70cbc0",
     "settlements/flashing-eye/dist/flashing-eye.tex.qiblai.js": "96c2eaf6c2e82a89e4e497102578cda82c28f56c2f4c9c7b1868de964bdc04e3",
     "settlements/flashing-eye/dist/flashing-eye.tex.xanadu.js": "aafb7624f3f57d45dc29d22ee4f3c3206bdaf43fbb4f345e4894dc568938fea1"
