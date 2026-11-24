@@ -80,8 +80,10 @@
       T.draw.lining(B, rib, [f0, f1], rc, { fam: o.liningFam }); T.draw.lining(B, i => i ? rib : wall, [f0, f0], rc, { fam: o.liningFam }); T.draw.lining(B, i => i ? wall : rib, [f1, f1], rc, { fam: o.liningFam }); }
   }
   if (T.bindLineDraw) T.bindLineDraw();
-  const deckLine0 = T.draw && T.draw.line;
-  if (deckLine0) T.draw.deck = deckLine0;
+  /* the highway's deck builder (B, L, o): an older kit named it T.draw.line; the kit names it T.draw.deck since 19157c91e
+     (55), and its T.draw.line is then the line kind's own draw (src 56c), which must not become the deck */
+  const deckLine0 = T.draw && (T.draw.deck || T.draw.line);
+  if (deckLine0 && !T.draw.deck) T.draw.deck = deckLine0;
   T.draw.line = function (LN, o, o2) {
     if (LN && typeof LN.sweep === 'function' && deckLine0) return deckLine0(LN, o, o2);
     o = o || {}; const B = T.builder(), col = C(), S = LN.sec, u = (a, b, c) => T.u(LN.seed, a, b, c);
