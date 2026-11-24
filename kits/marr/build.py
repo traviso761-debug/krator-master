@@ -81,7 +81,7 @@ if not _rc:
         check_core_taken()
     for _fname in ('marr-kit.html', 'marr.html'):
         _dist_html = os.path.join(HERE, 'dist', _fname)
-        if os.path.isfile(_dist_html):
+        if os.path.isfile(_dist_html) and not BSRC.LISTING:
             with open(_dist_html, 'r', encoding='utf-8') as _f:
                 _h = _f.read()
             if _fname == 'marr.html':
