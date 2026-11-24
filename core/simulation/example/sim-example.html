@@ -29,6 +29,10 @@ canvas{display:block;width:100vw;height:100vh}
 //                                  sin-based h3 (which a GDScript port cannot reproduce). Floats are floored.
 //   KRAND.vnoise(x,y,z, seed)      value noise in [0,1]: the lineages' vnoise (smoothstep trilinear) on h3 above
 //   KRAND.fbm(x,y,z, octaves, seed)  the lineages' fbm (octaves default 3, frequency x2.03, amplitude 1/f)
+//   KRAND.gnoise(x, z, seed)       gradient noise in about -1..1 (2026-11-17, core/world/PLAN-MICRO.md): 0 at every lattice
+//                                  point, its gradient one of 16 fixed directions picked by the hash, a quintic fade. No
+//                                  lattice lines (value noise's smoothstep shows its grid under a raking light)
+//   KRAND.gfbm(x, z, octaves, seed)  its fbm: each octave turned 36.87 degrees and offset, frequency x2.03, amplitude halved
 //   KRAND.cell(seed, ix, iz)       a seed for one placement cell, so a tile built alone draws what it draws in a
 //                                  full build (biomes/WORLD.md: placement seeded by cell)
 //   KRAND.child(seed, name)        a seed for a named sub-stream ('trees', 'rubble'...), no collisions to manage
@@ -57,6 +61,19 @@ canvas{display:block;width:100vw;height:100vh}
     var a=a0+(a1-a0)*u,b=b0+(b1-b0)*u,c=c0+(c1-c0)*u,d=d0+(d1-d0)*u;
     var e=a+(b-a)*v,f=c+(d-c)*v;return e+(f-e)*w;}
   function fbm(x,y,z,o,seed){o=o||3;var a=0,f=1,s=0;for(var i=0;i<o;i++){a+=vnoise(x*f,y*f,z*f,seed)/f;s+=1/f;f*=2.03;}return a/s;}
+  // gradient noise: the table is cos and sin of k pi/8 rounded to 1/1024ths: exact binary fractions, which every engine's parser reads to the same bits
+  var GX=[1.0, 0.923828125, 0.70703125, 0.3828125, 0.0, -0.3828125, -0.70703125, -0.923828125, -1.0, -0.923828125, -0.70703125, -0.3828125, 0.0, 0.3828125, 0.70703125, 0.923828125],
+      GZ=[0.0, 0.3828125, 0.70703125, 0.923828125, 1.0, 0.923828125, 0.70703125, 0.3828125, 0.0, -0.3828125, -0.70703125, -0.923828125, -1.0, -0.923828125, -0.70703125, -0.3828125];
+  function gnoise(x,z,seed){seed=seed||0;var i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j;
+    var u=fx*fx*fx*(fx*(fx*6-15)+10),v=fz*fz*fz*(fz*(fz*6-15)+10);
+    var k=hash3(seed,i,j,0x6E)&15,a=GX[k]*fx+GZ[k]*fz;
+    k=hash3(seed,i+1,j,0x6E)&15;var b=GX[k]*(fx-1)+GZ[k]*fz;
+    k=hash3(seed,i,j+1,0x6E)&15;var c=GX[k]*fx+GZ[k]*(fz-1);
+    k=hash3(seed,i+1,j+1,0x6E)&15;var d=GX[k]*(fx-1)+GZ[k]*(fz-1);
+    var p=a+(b-a)*u,q=c+(d-c)*u;return (p+(q-p)*v)*1.4142135623730951;}
+  function gfbm(x,z,o,seed){o=o==null?3:o;seed=seed==null?0:seed;var a=0,f=1,s=0,X=x,Z=z;
+    for(var i=0;i<o;i++){a+=gnoise(X,Z,(seed+i)>>>0)/f;s+=1/f;var nx=(.8*X-.6*Z)*2.03+17.3,nz=(.6*X+.8*Z)*2.03-9.1;X=nx;Z=nz;f*=2;}
+    return a/s;}
   function cell(seed,ix,iz){return hash3(seed,ix,iz,0x51ED);}
   function child(seed,name){var h=0x811C9DC5;name=String(name);   // FNV-1a over UTF-16 code units, then mixed with the seed
     for(var i=0;i<name.length;i++)h=imul(h^name.charCodeAt(i),0x01000193);
@@ -72,7 +89,7 @@ canvas{display:block;width:100vw;height:100vh}
       chance:function(p){return next()<p;},
       state:function(){return s>>>0;},setState:function(v){s=v>>>0;}};
   }
-  root.KRAND={version:1,stream:stream,hash:hash,unit:unit,h3:h3,vnoise:vnoise,fbm:fbm,cell:cell,child:child,mix32:mix32};
+  root.KRAND={version:1,stream:stream,hash:hash,unit:unit,h3:h3,vnoise:vnoise,fbm:fbm,gnoise:gnoise,gfbm:gfbm,cell:cell,child:child,mix32:mix32};
 })(typeof window!=='undefined'?window:globalThis);
 
 // ==================== clock/20-core-clock.js
@@ -1515,12 +1532,13 @@ canvas{display:block;width:100vw;height:100vh}
 //                 window (days the turnover is averaged over), meal:{per, foods}, carriers, exports:{minDays, made},
 //                 useShort? (the unmet draws count as use: a good nobody could get is wanted) })
 //   SIM.store(place, {kind:'site'|'warehouse', cap})      a place's store: place.stock {good: n}
-//   SIM.recipe(place, {out:[goods], rate, cap, herd?:{out, rate, tended, share}})   a producer: `rate` units a worker-hour (times the
+//   SIM.recipe(place, {out:[goods], rate, cap, herd?:{out, rate, tended, share, season?, seasonRate?}, season?, seasonRate?})   a producer: `rate` units a worker-hour (times the
 //                                                           workers' efficiency), each unit of the good in `out` most needed;
 //                                                           a herd's `rate` an animal-hour (actors with `herd` = the place, at
 //                                                           home and grown (`grownAt` past), times their condition: SIM.mood; `tended`: only while
 //                                                           its workers are there; `share`: each of `out` in its share, not
-//                                                           the one most needed)
+//                                                           the one most needed; `season`, `seasonRate`: 77-sim-6-season.js, made
+//                                                           only in season and at its factor)
 //   SIM.site({id, kind, goods?, grade?, yield?, amount?, regen?, capacity?, settlement?})   a resource site, keyed to its world
 //                                                           record's stable id: `yield` multiplies its recipes' rate (the grade's); `amount`
 //                                                           null is endless (the default: a node, a pasture, a stand that regrows),
@@ -1589,6 +1607,9 @@ canvas{display:block;width:100vw;height:100vh}
   SIM.recipe = function(id, o){ var E=SIM.ECON, P=SIM.R.place[id]; if(!E || !P) return null; if(!E.stores[id]) SIM.store(id, { kind:'site', cap:o.cap });
     var outs=(o.out||[]).concat(o.herd ? o.herd.out : []); outs.forEach(function(g){ if(!E.goods[g]) throw new Error('SIM.recipe '+id+': unknown good '+g); });
     E.recipes[id]={ out:(o.out||[]).slice(), rate:o.rate||0, herd:o.herd ? { out:o.herd.out.slice(), rate:o.herd.rate, tended:!!o.herd.tended, share:o.herd.share||null } : null };
+    /* the seasons (77-sim-6-season.js, S1): a recipe's or its herd's `season` (made only then) and `seasonRate` (a factor by quarter or window) */
+    if(o.season!=null || o.seasonRate) { E.recipes[id].season=o.season; E.recipes[id].seasonRate=o.seasonRate||null; }
+    if(o.herd && (o.herd.season!=null || o.herd.seasonRate)) { E.recipes[id].herd.season=o.herd.season; E.recipes[id].herd.seasonRate=o.herd.seasonRate||null; }
     if(o.batch){ var B=o.batch, Rb=E.recipes[id]; if(!(B.hours>0)) throw new Error('SIM.recipe '+id+': a batch needs its hours');
       var bo=Object.keys(B.out||{}).concat(Object.keys(B.by||{})); bo.forEach(function(g){ if(!E.goods[g]) throw new Error('SIM.recipe '+id+': unknown good '+g); });
       Rb.batch={ 'in':Object.assign({}, B['in']||{}), out:Object.assign({}, B.out||{}), by:Object.assign({}, B.by||{}), hours:B.hours }; Rb.out=Object.keys(B.out||{}); Rb.rate=1/B.hours;
@@ -1715,13 +1736,16 @@ canvas{display:block;width:100vw;height:100vh}
       if(a.activity!=='WORK' || !a.place || !E.recipes[a.place] || !a.task || t<a.task.arrive) return;
       var m=SIM.mood ? SIM.mood(a) : null; W[a.place]=(W[a.place]||0)+(m ? m.eff : 1); });
     Object.keys(H).forEach(function(id){ var R=E.recipes[id], Hd=R.herd; if(Hd.tended && !W[id]) return;
-      if(Hd.share) Hd.out.forEach(function(g, i){ make(SIM.R.place[id], [g], H[id]*Hd.rate*Hd.share[i]*hrs, 'carryH'+i); });   /* co-products in their shares (a duck's eggs and its meat) */
-      else make(SIM.R.place[id], Hd.out, H[id]*Hd.rate*hrs, 'carryH'); });   /* tended: only while its keepers are at work (the milking) */   /* the animals first: the milk the dairy then turns */
+      var hk=(Hd.season!=null || Hd.seasonRate) && SIM.seasonK ? SIM.seasonK(Hd, minute) : 1; if(!(hk>0)) return;   /* out of season (the herd dry) */
+      if(Hd.share) Hd.out.forEach(function(g, i){ make(SIM.R.place[id], [g], H[id]*Hd.rate*Hd.share[i]*hrs*hk, 'carryH'+i); });   /* co-products in their shares (a duck's eggs and its meat) */
+      else make(SIM.R.place[id], Hd.out, H[id]*Hd.rate*hrs*hk, 'carryH'); });   /* tended: only while its keepers are at work (the milking) */   /* the animals first: the milk the dairy then turns */
     Object.keys(W).forEach(function(id){ var R=E.recipes[id], St=R.site!=null ? E.resSites[R.site] : null;
       if(R.build){ if(R.hold && !(R.hold.until!=null && minute>=R.hold.until)) return; if(SIM.BUILD) SIM.buildWork(id, W[id]*hrs, minute); return; }   /* a lot's builders at work (77-sim-6-build.js) */
       if(!R.out.length || !R.rate) return;
       if(R.hold){ if(R.hold.until!=null && minute>=R.hold.until) delete R.hold; else { (E.why||(E.why={}))[id]={ reason:R.hold.reason }; return; } }   /* held (SIM.recipeHold): its hours lost */
-      var u=W[id]*R.rate*(St ? St.yield : 1)*hrs;
+      var sk=(R.season!=null || R.seasonRate) && SIM.seasonK ? SIM.seasonK(R, minute) : 1;
+      if(!(sk>0)){ (E.why||(E.why={}))[id]={ reason:'out of season' }; return; }   /* its hours lost: no crop to tend, no herd to milk */
+      var u=W[id]*R.rate*(St ? St.yield : 1)*hrs*sk;
       if(R.batch) batchWork(E, SIM.R.place[id], R, u, St); else make(SIM.R.place[id], R.out, u, 'carry', St); });
     Object.keys(E.recipes).forEach(function(id){ var R=E.recipes[id]; if(R.hold && !W[id]){ if(R.hold.until!=null && minute>=R.hold.until) delete R.hold; else (E.why||(E.why={}))[id]={ reason:R.hold.reason }; }
       if(R.batch && !W[id] && R.rate>0 && !(E.why||(E.why={}))[id]) E.why[id]={ reason:'no workers' }; });
@@ -2167,9 +2191,26 @@ canvas{display:block;width:100vw;height:100vh}
   function strHash(s){ var h=0; s=String(s); for(var i=0;i<s.length;i++) h=Math.imul(h, 31)+s.charCodeAt(i)|0; return h; }
   function daysOf(H){ var I=SIM.ITEMS; if(!I.stagger || !H) return I.days; if(H.stagF==null) H.stagF=1+I.stagger*(2*hash(strHash(H.id), 0, 17)-1); return I.days*H.stagF; }
   SIM.itemsDiet = function(town, shares){ var I=SIM.ITEMS; if(!I) return; (I.diet||(I.diet={}))[town==null ? '_' : town]=shares; };
+  /* THE BALANCED BASKET (2026-11-12, the owner: "fix it in core"): a meal is two foods, so a household buying by the
+     warehouses' stock in a town that keeps a great store of one staple (a granary town: Pinnacle Rock after its bands'
+     haul) bought nearly all of it, ate one-food meals and went hungry with the granary full. Bought by stock, no food takes
+     more than `maxShare` (0.5) of the purchase while another food is on the shelf: the excess goes to the others by their
+     stock. A planned diet (SIM.itemsDiet) is left as it is; one food out, the lack is made up as ever. `maxShare: 1` keeps
+     the old share by stock */
+  function balance(sh, st, need){ var I=SIM.ITEMS, mx=I.maxShare==null ? 0.5 : I.maxShare; if(mx>=1 || sh.length<2) return sh;
+    var cap=Math.ceil(need*mx), over=0, room=0, cut={};
+    sh.forEach(function(n, i){ if(n>cap){ over+=n-cap; cut[i]=n-cap; sh[i]=cap; } });
+    if(!over) return sh;
+    /* the excess to the others, by their stock, never past the cap nor past what is on the shelf (st is stock + 1): asking a
+       scarce food for more than it holds would book a shortage the others then cover */
+    var others=sh.map(function(n, i){ return n<cap && st[i]-1>n ? i : -1; }).filter(function(i){ return i>=0; });
+    others.forEach(function(i){ room+=st[i]; });
+    var given=0; others.forEach(function(i, k){ var add=k===others.length-1 ? over-given : Math.floor(over*st[i]/room); add=Math.max(0, Math.min(add, cap-sh[i], st[i]-1-sh[i])); sh[i]+=add; given+=add; });
+    var left=over-given; Object.keys(cut).forEach(function(i){ if(left<=0) return; var back=Math.min(left, cut[i]); sh[i]+=back; left-=back; });   /* what the others cannot take stays where it fell */
+    return sh; }
   function split(foods, town, need){ var I=SIM.ITEMS, D=I.diet && I.diet[town==null ? '_' : town], cut=0;
     var st=foods.map(function(f){ return SIM.ECON ? SIM.stockOf(f)+1 : 1; });
-    if(!D){ var ws=st.reduce(function(x, y){ return x+y; }, 0), sh=foods.map(function(f, i){ var n=Math.floor(need*st[i]/ws); cut+=n; return n; }); sh[0]+=need-cut; return sh; }
+    if(!D){ var ws=st.reduce(function(x, y){ return x+y; }, 0), sh=foods.map(function(f, i){ var n=Math.floor(need*st[i]/ws); cut+=n; return n; }); sh[0]+=need-cut; return balance(sh, st, need); }
     var named=0, rest=0; foods.forEach(function(f, i){ if(D[f]!=null) named+=D[f]; else rest+=st[i]; });
     var x=foods.map(function(f, i){ return need*(D[f]!=null ? D[f] : rest>0 ? Math.max(0, 1-named)*st[i]/rest : 0); });
     var out=x.map(function(v){ var n=Math.floor(v); cut+=n; return n; }), ord=x.map(function(v, i){ return i; }).sort(function(p, q){ return (x[q]-Math.floor(x[q]))-(x[p]-Math.floor(x[p])) || p-q; });
@@ -2935,6 +2976,78 @@ canvas{display:block;width:100vw;height:100vh}
   };
 })(typeof window!=='undefined'?window:globalThis);
 
+// ==================== simulation/77-sim-6-season.js
+// ================================================================= CORE — simulation 6: the seasons
+// PROPOSAL-LONGSONG-PINNACLE.md phase S1 (the owner, 2026-11-11): recipes, yields and herd moves read the season. Opt-in:
+// nothing changes until a world calls SIM.calendar(o); a recipe with no `season` and no `seasonRate` makes as it always
+// did. The year is core/clock's (KCLOCK.season: the sky model's year, its quarters centred on the solstices and
+// equinoxes), read at the sim's own day and hour, so the page's sky and its fields agree.
+//
+//   SIM.calendar({year:{yearD, startDay, solsticeDay}, latitude, lagD, sharp, wetIn, windows:{name:[from, to]}})
+//                                       the world's year (KCLOCK.season's options; KCLOCK.YEAR when no `year`), and
+//                                       named windows of it in year days (wrapping: [330, 20] spans the year's turn):
+//                                       'harvest', 'sowing', 'summer-pasture'... SIM.calendar(null) turns it off
+//   SIM.season(minute?) -> {yearDay, phase, summer, wet, dry, quarter, name, day, year, windows:{name: true}} | null
+//   SIM.inSeason(spec, minute?)         spec: a quarter's name, a window's, or a list of them (any of them)
+//   SIM.seasonK(o, minute?) -> 0..      the factor a recipe's or a herd's season gives now: `season` (a spec: 0 outside
+//                                       it, 1 in it) times `seasonRate` ({quarter or window: factor}, every match
+//                                       multiplied; unmatched 1). 1 without a calendar
+//   SIM.onSeason(fn(now, before, minute))   called on the first minute of a new quarter, and when a window opens or
+//                                       closes (a herd up to its summer pasture, the stores counted at the harvest's end)
+// The economy (77-sim-6-economy.js) multiplies each recipe's units by SIM.seasonK and books 'out of season' in its blocked
+// report when the factor is 0. Deterministic: no draws.
+(function(root){
+  'use strict';
+  var SIM = root.SIM;
+  SIM.CAL = null;
+  var HOOKS = [], last = null;
+  function local(day, hour, C){
+    if(root.KCLOCK && root.KCLOCK.season) return root.KCLOCK.season(day, hour, C.o);
+    var Y=C.o.year||{ yearD:365, startDay:0, solsticeDay:0 }, yd=((Y.startDay+day+hour/24)%Y.yearD+Y.yearD)%Y.yearD;
+    var q=Math.floor((((yd-Y.solsticeDay)/Y.yearD+.125)%1+1)%1*4)%4;
+    return { yearDay:yd, phase:0, summer:0, wet:.5, dry:.5, quarter:q, name:['summer','autumn','winter','spring'][q] };
+  }
+  function within(yd, w){ var a=w[0], b=w[1]; return a<=b ? yd>=a && yd<b : yd>=a || yd<b; }
+  SIM.calendar = function(o){
+    if(o==null){ SIM.CAL=null; last=null; return null; }
+    SIM.CAL = { o:{ year:o.year, latitude:o.latitude, lagD:o.lagD, sharp:o.sharp, wetIn:o.wetIn }, windows:Object.assign({}, o.windows||{}) };
+    last=null; return SIM.CAL;
+  };
+  SIM.season = function(minute){
+    var C=SIM.CAL; if(!C) return null;
+    if(minute==null) minute=SIM.minute();
+    var day=Math.floor(minute/1440), hour=(minute%1440)/60, S=local(day, hour, C), yD=(C.o.year||root.KCLOCK&&root.KCLOCK.YEAR||{ yearD:365 }).yearD;
+    S.day=day; S.year=Math.floor(((C.o.year||root.KCLOCK&&root.KCLOCK.YEAR||{ startDay:0 }).startDay+day)/yD);
+    S.windows={}; Object.keys(C.windows).forEach(function(k){ if(within(S.yearDay, C.windows[k])) S.windows[k]=true; });
+    return S;
+  };
+  SIM.inSeason = function(spec, minute){
+    var S=SIM.season(minute); if(!S) return true;
+    var L=Array.isArray(spec) ? spec : [spec];
+    for(var i=0;i<L.length;i++) if(L[i]===S.name || S.windows[L[i]]) return true;
+    return false;
+  };
+  SIM.seasonK = function(o, minute){
+    if(!SIM.CAL || !o || (o.season==null && o.seasonRate==null)) return 1;
+    var S=SIM.season(minute);
+    if(o.season!=null){ var L=Array.isArray(o.season) ? o.season : [o.season], hit=false;
+      for(var i=0;i<L.length;i++) if(L[i]===S.name || S.windows[L[i]]) hit=true;
+      if(!hit) return 0; }
+    var k=1; if(o.seasonRate) Object.keys(o.seasonRate).forEach(function(n){ if(n===S.name || S.windows[n]) k*=o.seasonRate[n]; });
+    return k;
+  };
+  SIM.onSeason = function(fn){ HOOKS.push(fn); return fn; };
+  /* the turn of a quarter or a window, once a minute (a step hook: SIM.step calls it before the economy's rules) */
+  function key(S){ return S.name+'|'+Object.keys(S.windows).sort().join(','); }
+  SIM.stepHooks = SIM.stepHooks || [];
+  SIM.stepHooks.push(function(minute){
+    if(!SIM.CAL || !HOOKS.length) return;
+    var S=SIM.season(minute), k=key(S);
+    if(last===null){ last={ k:k, S:S }; return; }
+    if(k!==last.k){ var before=last.S; last={ k:k, S:S }; HOOKS.forEach(function(fn){ fn(S, before, minute); }); }
+  });
+})(typeof window!=='undefined'?window:globalThis);
+
 // ==================== simulation/77-sim-6-trade.js
 // ================================================================= CORE — simulation 6: trade between settlements
 // settlements/isle-demo/PLAN.md sections 5 and 9 (P7a item 6); SCHEMA.md "The three levels". Opt-in: nothing runs until
@@ -2954,13 +3067,34 @@ canvas{display:block;width:100vw;height:100vh}
 //               every good both economies know), keep? (days of its own want a sender keeps: its economy's
 //               exports.minDays), want? (days of want a load fills the receiver to: twice its imports.days),
 //               most? (units of one good in a load: cap), expect?: {settlement: {good: a day}} (a floor on the receiver's
-//               want: its planned use of a good, an imported food's ration, before its people have bought any) })
+//               want: its planned use of a good, an imported food's ration, before its people have bought any),
+//               share?: {settlement: {good: fraction}} (a TITHE: leaving that settlement, a carrier takes the fraction of
+//               what it made of each good since its last sailing, owed and carried over when the stock is short, and
+//               nothing for want: the village keeps the rest; PROPOSAL-LONGSONG-PINNACLE.md section 2, phase S3),
+//               legs?: [minutes, ...] (a passage per leg, legs[i] from stop i to the next, in place of `minutes`: a
+//               caravan's road whose stages differ; PROPOSAL-CATCH.md step C1),
+//               provision?: {beasts (a carrier's pack animals), eat: {good: a beast a day}, loss? (the share of the
+//               beasts a shortfall kills: .5), home? (the stop that remounts the train: 0), maxDays? (the most days of
+//               it a train carries: a longer leg has waters of its own on the way)} (a caravan's beasts: leaving a
+//               stop, a carrier draws from that settlement what its beasts eat over the leg ahead, SIM.supply's draw,
+//               booked used there and short where the stop has too little; a shortfall kills `loss` of the beasts it
+//               leaves unfed, and a carrier's cap is cap x its beasts / `beasts` until it remounts at `home`;
+//               PROPOSAL-CATCH.md step C2),
+//               halts?: [stop index, ...] (waystations: a carrier rests and provisions there with its cargo aboard,
+//               buying and landing nothing; it loads at a trade stop for the next trade stop beyond the halts, and the
+//               books' legs run trade stop to trade stop), sells?: [halt index, ...] (halts that also buy from the cargo
+//               as it passes: a carrier leaving a trade stop loads for them too, and lands at each what it wants; an
+//               oasis town on a caravan road), forHalts?: [good, ...] (goods it loads for the selling halts only, never
+//               for the trade stop beyond them: the oases' bread, which the far town gets from behind), closed?: [{legs: [stop index, ...], window}] (a carrier does not set out
+//               on those legs while the calendar's `window` is open: it waits where it is, a storm season or a shut col;
+//               PROPOSAL-CATCH.md steps C3 and C5) })
+//             Each is inert where it is absent: a route without them runs, books and reports as before.
 //   SIM.trades(a, b) -> true when settlement a sells to b: one faction, or each faction's relation to the other does
 //               not shut trade (`trade` false, 'none' or 'closed'; with no `trade`, a stance of wary or better)
 //   SIM.tradeStep(minute, t)                     SIM.step's, after the economies' step
 //   SIM.tradeInbound(g, s?) / SIM.tradeOutbound(g, s?)   units of g at sea toward / from settlement s (SIM.ECON's)
 //   SIM.tradeReport(id?) -> {id: {stops, carriers:[{k, phase, at, to, cargo, eta}], shipped:{'a>b': {good: n}},
-//               landed:{'a>b': {good: n}}, voyages, refused, empty}}
+//               landed:{'a>b': {good: n}}, tithed:{'a>b': {good: n}}, owed:{'a:good': n}, voyages, refused, empty}}
 // THE WANT. A town's want of a good, a day, is its use plus its unmet draws (the economy's `short`, by the day), over
 // the economy's `window` and today so far: a town that has none of a good shows its want by what it could not get.
 // A load is each good the receiver wants, fewest days of it first (its warehouses, its sites and what is already at
@@ -2976,13 +3110,24 @@ canvas{display:block;width:100vw;height:100vh}
   SIM.trade = function(o){
     if(!o.stops || o.stops.length<2) throw new Error('SIM.trade '+o.id+': at least two stops');
     if(!(o.cap>0)) throw new Error('SIM.trade '+o.id+': a cap');
-    if(o.line==null && !(o.minutes>0)) throw new Error('SIM.trade '+o.id+': minutes (a passage) or a line');
+    if(o.legs!=null && (o.legs.length!==o.stops.length || !o.legs.every(function(m){ return m>0; }))) throw new Error('SIM.trade '+o.id+': legs, a passage for each stop');
+    if(o.line==null && o.legs==null && !(o.minutes>0)) throw new Error('SIM.trade '+o.id+': minutes (a passage) or a line');
+    if(o.provision!=null && (o.line!=null || !(o.provision.beasts>0) || !o.provision.eat)) throw new Error('SIM.trade '+o.id+': provision, beasts and what they eat, on the timer');
     var T=SIM.TRADE||(SIM.TRADE={ routes:{}, order:[] });
     if(T.routes[o.id]) throw new Error('SIM.trade '+o.id+': made already');
     var R={ id:o.id, stops:o.stops.map(function(s){ return { settlement:s.settlement, place:s.place }; }), cap:o.cap, carriers:[],
             minutes:o.minutes, mins:o.mins==null ? 120 : o.mins, stagger:o.stagger==null ? 0 : o.stagger, line:o.line==null ? null : o.line,
             goods:o.goods||null, keep:o.keep, want:o.want, most:o.most==null ? o.cap : o.most, expect:o.expect||null, shipped:{}, landed:{}, voyages:0, refused:0, empty:0 };
+    if(o.share){ R.share=o.share; R.tithed={}; R.owed={}; R.mark={}; }   /* a tithe road (S3): see the header */
+    if(o.legs!=null) R.legs=o.legs.slice();   /* C1: a passage per leg */
+    if(o.provision!=null){ var Pv=o.provision; R.provision={ beasts:Pv.beasts, eat:Pv.eat, loss:Pv.loss==null ? .5 : Pv.loss, home:Pv.home==null ? 0 : Pv.home, maxDays:Pv.maxDays==null ? Infinity : Pv.maxDays };
+      R.provisioned={}; R.dry={}; R.died=0; R.remounted=0; }   /* C2: the beasts' draw at each stop */
+    if(o.halts!=null && o.halts.length){ R.halt={}; o.halts.forEach(function(i){ R.halt[i]=1; }); (o.sells||[]).forEach(function(i){ if(R.halt[i]) R.halt[i]=2; });
+      if(Object.keys(R.halt).length>=o.stops.length) throw new Error('SIM.trade '+o.id+': halts, and at least one trade stop'); R.held=0; }   /* C3 */
+    if(o.forHalts!=null) R.forHalts=o.forHalts.slice();   /* C3: goods loaded for the selling halts, never for the trade stop */
+    if(o.closed!=null && o.closed.length){ R.closed=o.closed.map(function(c){ var m={}; c.legs.forEach(function(i){ m[i]=1; }); return { legs:m, window:c.window }; }); R.waited=0; }   /* C5 */
     for(var k=0;k<(o.carriers==null ? 1 : o.carriers);k++) R.carriers.push({ k:k, phase:null, at:null, to:null, cargo:[], departs:null, eta:null, dock:undefined });
+    if(R.provision) R.carriers.forEach(function(C){ C.beasts=R.provision.beasts; });
     T.routes[R.id]=R; T.order.push(R.id); return R;
   };
   function sett(id){ return SIM.R.settlement && SIM.R.settlement[id]; }
@@ -3002,14 +3147,28 @@ canvas{display:block;width:100vw;height:100vh}
   function stockIn(E, g){ var n=0; E.warehouses.forEach(function(W){ n+=W.stock[g]||0; }); return n; }
   function sitesIn(E, g){ var n=0; E.sites.forEach(function(P){ n+=P.stock[g]||0; }); return n; }
   function atSea(g, key, end){ var T=SIM.TRADE, n=0; if(!T) return 0;
-    T.order.forEach(function(id){ var R=T.routes[id]; R.carriers.forEach(function(C){ if(C.to==null) return; var s=R.stops[end==='to' ? C.to : C.from];
+    T.order.forEach(function(id){ var R=T.routes[id]; R.carriers.forEach(function(C){ if(C.to==null && C.dest==null) return;   /* C3: a carrier past a halt is still bound for its trade stop */
+      var s=R.stops[end==='to' ? (C.dest!=null ? C.dest : C.to) : (C.orig!=null ? C.orig : C.from)];
       if(!s || s.settlement!==key) return; C.cargo.forEach(function(c){ if(c.good===g) n+=c.n; }); }); });
     return n; }
   SIM.tradeInbound = function(g, s){ if(!SIM.TRADE) return 0; var k=s!=null ? s : SIM.ECON && SIM.ECON.settlement; return k==null ? 0 : atSea(g, k, 'to'); };
   SIM.tradeOutbound = function(g, s){ if(!SIM.TRADE) return 0; var k=s!=null ? s : SIM.ECON && SIM.ECON.settlement; return k==null ? 0 : atSea(g, k, 'from'); };
 
   /* ---------------------------------------------------------------- a load, leaving; landing, arriving */
-  function loadFor(R, a, b){
+  function passage(R, i){ return R.legs ? R.legs[i] : R.minutes; }
+  /* C2: leaving stop i, the carrier's beasts draw what they eat over the leg ahead; a shortfall kills `loss` of the unfed */
+  function provision(R, C, i){
+    var Pv=R.provision, a=R.stops[i].settlement, days=Math.min(passage(R, i)/1440, Pv.maxDays);   /* a train carries at most maxDays: a long leg has waters of its own */
+    if(i===Pv.home && C.beasts<Pv.beasts){ R.remounted+=Pv.beasts-C.beasts; C.beasts=Pv.beasts; }   /* remounted at home */
+    if(!SIM.ECONS || !SIM.ECONS[a] || C.beasts<=0) return;
+    var fed=1;
+    SIM.withEcon(a, function(){ Object.keys(Pv.eat).sort().forEach(function(g){ var n=Math.ceil(C.beasts*Pv.eat[g]*days); if(n<=0) return;
+      var got=SIM.supply(g, n, false); if(got>0) stat(R.provisioned[a]||(R.provisioned[a]={}), g, got);
+      if(got<n){ fed=Math.min(fed, got/n); stat(R.dry[a]||(R.dry[a]={}), g, n-got); } }); });
+    if(fed<1){ var dead=Math.round(C.beasts*(1-fed)*Pv.loss); if(dead>0){ C.beasts-=dead; R.died+=dead;
+      SIM.logEvent('trade beasts lost', { route:R.id, carrier:C.k, at:a, dead:dead, left:C.beasts }); } }
+  }
+  function loadFor(R, a, b, capC){
     var EA=SIM.ECONS[a], EB=SIM.ECONS[b], keep=R.keep!=null ? R.keep : EA.exports.minDays, want=R.want!=null ? R.want : 2*EB.imports.days;
     var list=(R.goods && R.goods[a]) || Object.keys(EA.goods), rows=[];
     list.forEach(function(g){ if(!EA.goods[g] || !EB.goods[g] || EA.goods[g].export===false) return;
@@ -3019,21 +3178,62 @@ canvas{display:block;width:100vw;height:100vh}
       var spare=Math.floor(stockIn(EA, g)-keep*rate(EA, g)-(((EA.policy||{})[g]||{}).reserve||0)); if(spare<=0) return;   /* a policy's `reserve` stays */
       rows.push({ good:g, days:have/wb, n:Math.min(need, spare, R.most) }); });
     rows.sort(function(p, q){ return p.days-q.days || (p.good<q.good?-1:1); });
-    var left=R.cap, out=[];
+    var left=capC==null ? R.cap : capC, out=[];
     rows.forEach(function(r){ if(left<=0) return; var n=Math.min(r.n, left); if(n>0){ out.push({ good:r.good, n:n }); left-=n; } });
     return out;
   }
+  /* C3: leaving a halt, a carrier rests and provisions and sails on with its cargo; leaving a trade stop on a road with
+     halts, it loads for the next trade stop and for the selling halts before it, each by its own want */
+  function departHalted(R, C, i){
+    var n=R.stops.length, j=(i+1)%n, a=R.stops[i].settlement;
+    C.from=i; C.to=j; C.at=null; C.phase='sail';
+    if(R.halt[i]){ R.held++; if(R.provision) provision(R, C, i); return; }
+    var k=j, targets=[]; while(R.halt[k]){ if(R.halt[k]===2) targets.push(k); k=(k+1)%n; } targets.push(k);
+    C.cargo=[]; C.orig=i; C.dest=k; R.voyages++;
+    if(R.provision) provision(R, C, i);
+    var left=R.provision ? Math.floor(R.cap*C.beasts/R.provision.beasts) : R.cap;
+    targets.forEach(function(t){ var b=R.stops[t].settlement, key=a+'>'+b;
+      if(!SIM.ECONS || !SIM.ECONS[a] || !SIM.ECONS[b] || !SIM.trades(a, b)){ if(t===k){ R.refused++; SIM.logEvent('trade refused', { route:R.id, carrier:C.k, from:a, to:b }); } return; }
+      if(left<=0) return;   /* full */
+      var rows=loadFor(R, a, b, left);
+      if(t===k && R.forHalts) rows=rows.filter(function(w){ return R.forHalts.indexOf(w.good)<0; });   /* goods carried for the halts only */
+      SIM.withEcon(a, function(){ rows.forEach(function(w){ var got=SIM.economyTake(w.good, w.n); if(got<=0) return; left-=got;
+        SIM.economyBook('exported', w.good, got); C.cargo.push({ good:w.good, n:got, at:t }); stat(R.shipped[key]||(R.shipped[key]={}), w.good, got); }); }); });
+    if(!C.cargo.length) R.empty++;
+    SIM.logEvent('trade out', { route:R.id, carrier:C.k, from:a, to:R.stops[k].settlement, cargo:C.cargo.map(function(c){ return c.good+' '+c.n; }).join(', ') });
+  }
+  function arriveHalted(R, C, j){
+    var a=R.stops[C.orig!=null ? C.orig : C.from].settlement, b=R.stops[j].settlement, key=a+'>'+b, P=R.stops[j].place, end=!R.halt[j];
+    C.at=j; C.phase='docked'; C.to=null;
+    var land=C.cargo.filter(function(c){ return end || c.at===j; });
+    if(land.length && SIM.ECONS && SIM.ECONS[b]) SIM.withEcon(b, function(){ land.forEach(function(c){ var to=SIM.economyLand(c.good, c.n, P); if(to==null) return;
+      SIM.economyBook('imported', c.good, c.n); stat(R.landed[key]||(R.landed[key]={}), c.good, c.n); }); });
+    C.cargo=C.cargo.filter(function(c){ return land.indexOf(c)<0; });
+    if(end){ if(C.cargo.length) SIM.logEvent('trade unlanded', { route:R.id, carrier:C.k, at:b });   /* no store took it */
+      SIM.logEvent('trade in', { route:R.id, carrier:C.k, from:a, to:b, at:P, cargo:land.map(function(c){ return c.good+' '+c.n; }).join(', ') });
+      C.cargo=[]; C.orig=null; C.dest=null; }
+  }
+  function closedNow(R, i, m){ return R.closed.some(function(c){ return c.legs[i] && SIM.inSeason && SIM.inSeason(c.window, m); }); }
   function depart(R, C, i, minute){
+    if(R.halt) return departHalted(R, C, i);
     var j=(i+1)%R.stops.length, a=R.stops[i].settlement, b=R.stops[j].settlement, key=a+'>'+b;
     C.from=i; C.to=j; C.at=null; C.phase='sail'; C.cargo=[]; R.voyages++;
+    if(R.provision) provision(R, C, i);   /* C2: the beasts water and feed whether or not the stop trades */
     if(!SIM.ECONS || !SIM.ECONS[a] || !SIM.ECONS[b] || !SIM.trades(a, b)){ R.refused++; SIM.logEvent('trade refused', { route:R.id, carrier:C.k, from:a, to:b }); return; }
-    var want=loadFor(R, a, b);
+    /* a tithe: the share of what the sender made since it last sailed, owed when short; then no load for want */
+    var capC=R.provision ? Math.floor(R.cap*C.beasts/R.provision.beasts) : R.cap;   /* C2: a train short of beasts carries less */
+    var tithe=R.share && R.share[a], want=tithe ? [] : loadFor(R, a, b, capC);
+    if(tithe) SIM.withEcon(a, function(){ var E=SIM.ECON, mk=R.mark[a]||(R.mark[a]={}), left=capC;
+      Object.keys(tithe).sort().forEach(function(g){ var made=E.made[g]||0, k=a+':'+g, due=(R.owed[k]||0)+(made-(mk[g]||0))*tithe[g]; mk[g]=made;
+        var n=Math.min(Math.floor(due), left); n=n>0 ? SIM.economyTake(g, n) : 0; R.owed[k]=due-n; if(n<=0) return; left-=n;
+        SIM.economyBook('exported', g, n); C.cargo.push({ good:g, n:n, tithe:true }); stat(R.shipped[key]||(R.shipped[key]={}), g, n); stat(R.tithed[key]||(R.tithed[key]={}), g, n); }); });
     SIM.withEcon(a, function(){ want.forEach(function(w){ var n=SIM.economyTake(w.good, w.n); if(n<=0) return;
       SIM.economyBook('exported', w.good, n); C.cargo.push({ good:w.good, n:n }); stat(R.shipped[key]||(R.shipped[key]={}), w.good, n); }); });
     if(!C.cargo.length) R.empty++;
     SIM.logEvent('trade out', { route:R.id, carrier:C.k, from:a, to:b, cargo:C.cargo.map(function(c){ return c.good+' '+c.n; }).join(', ') });
   }
   function arrive(R, C, j, minute){
+    if(R.halt) return arriveHalted(R, C, j);
     var a=R.stops[C.from].settlement, b=R.stops[j].settlement, key=a+'>'+b, P=R.stops[j].place;
     C.at=j; C.phase='docked';
     if(C.cargo.length && SIM.ECONS && SIM.ECONS[b]) SIM.withEcon(b, function(){ C.cargo.forEach(function(c){ var to=SIM.economyLand(c.good, c.n, P); if(to==null) return;
@@ -3046,7 +3246,9 @@ canvas{display:block;width:100vw;height:100vh}
   function stepTimer(R, C, minute){
     if(C.phase==null){ C.at=C.k % R.stops.length; C.phase='docked'; C.departs=minute+R.mins+C.k*R.stagger; }
     for(var guard=0; guard<64; guard++){   /* a jump: voyage after voyage, each at its own minute */
-      if(C.phase==='docked' && minute>=C.departs){ var i=C.at; depart(R, C, i, C.departs); C.eta=C.departs+R.minutes; continue; }
+      if(C.phase==='docked' && minute>=C.departs){ var i=C.at;
+        if(R.closed && closedNow(R, i, C.departs)){ R.waited++; C.departs+=60; continue; }   /* C5: the leg is shut; wait an hour */
+        depart(R, C, i, C.departs); C.eta=C.departs+passage(R, i); continue; }
       if(C.phase==='sail' && minute>=C.eta){ arrive(R, C, C.to, C.eta); C.departs=C.eta+R.mins; C.eta=null; continue; }
       break; }
   }
@@ -3072,9 +3274,76 @@ canvas{display:block;width:100vw;height:100vh}
       out[k]={ stops:R.stops.map(function(s){ return s.settlement; }), voyages:R.voyages, refused:R.refused, empty:R.empty,
         shipped:JSON.parse(JSON.stringify(R.shipped)), landed:JSON.parse(JSON.stringify(R.landed)),
         carriers:R.carriers.map(function(C){ return { k:C.k, phase:C.phase, at:C.at!=null ? R.stops[C.at].settlement : null, to:C.to!=null ? R.stops[C.to].settlement : null,
-          cargo:C.cargo.map(function(c){ return { good:c.good, n:c.n }; }), eta:C.eta }; }) }; });
+          cargo:C.cargo.map(function(c){ return { good:c.good, n:c.n }; }), eta:C.eta }; }) };
+      if(R.share){ out[k].tithed=JSON.parse(JSON.stringify(R.tithed)); out[k].owed=JSON.parse(JSON.stringify(R.owed)); }   /* a tithe road's (only: the others' reports unchanged) */
+      if(R.provision){ out[k].provisioned=JSON.parse(JSON.stringify(R.provisioned)); out[k].dry=JSON.parse(JSON.stringify(R.dry)); out[k].died=R.died; out[k].remounted=R.remounted;
+        out[k].carriers.forEach(function(c, n){ c.beasts=R.carriers[n].beasts; }); }   /* C2: a caravan's (only) */
+      if(R.halt) out[k].held=R.held; if(R.closed) out[k].waited=R.waited; });   /* C3, C5 */
     return id!=null ? out[id] || null : out;
   };
+})(typeof window!=='undefined'?window:globalThis);
+
+// ==================== simulation/77-sim-6-transfer.js
+// ================================================================= CORE — simulation 6: scheduled fixed transfers
+// PROPOSAL-LONGSONG-PINNACLE.md section 2, flow 5, and phase S3 (the owner, 2026-11-11): the grant of fealty and the grants
+// of esteem. A transfer bound by tradition: a fixed bill of goods (and coin) from one settlement to another on a fixed
+// day, never priced and never answering scarcity. It is the inflexible way two settlements trade; SIM.trade is the
+// flexible one. PLAN-MONEY.md's M5 (the tribute) is this kind of transfer. Opt-in: nothing runs until a world calls
+// SIM.transfer.
+//
+//   SIM.transfer({id, from, to, goods: {good: n}, every (days between them: 365), first (the first day it falls due:
+//                 0), hour (6), season? (a window or quarter of 77-sim-6-season.js: due on its first hour, each year,
+//                 instead of `first`/`every`), money?: {n, why} (coin from the sender's account to the receiver's, when
+//                 core money is on: SIM.pay), owed? ('carry': a short bill is owed and added to the next, the default;
+//                 'drop': forgiven)})
+//   SIM.transfersReport(id?) -> {id: {from, to, times, sent: {good: n}, landed: {good: n}, owed: {good: n}, paid,
+//                 last (the minute it last fell), next}}
+// FALLING DUE (a step hook, so a world stepped by the hour still meets it): the sender's warehouses give what they hold
+// of each good up to the bill (SIM.economyTake, booked 'exported'); the receiver lands it (SIM.economyLand, booked
+// 'imported'), so each settlement's books balance and the goods are never in two places. What the sender could not give
+// is owed (`owed`). The bill itself never changes. Deterministic: no draws.
+(function(root){
+  'use strict';
+  var SIM = root.SIM;
+  SIM.TRANSFER = null;
+  function stat(o, k, n){ o[k]=(o[k]||0)+(n==null?1:n); }
+  SIM.transfer = function(o){
+    if(!o || !o.id || o.from==null || o.to==null) throw new Error('SIM.transfer: id, from and to');
+    var T=SIM.TRANSFER||(SIM.TRANSFER={ list:{}, order:[] });
+    if(T.list[o.id]) throw new Error('SIM.transfer '+o.id+': made already');
+    var X={ id:o.id, from:o.from, to:o.to, goods:Object.assign({}, o.goods||{}), every:o.every==null ? 365 : o.every, hour:o.hour==null ? 6 : o.hour,
+            season:o.season==null ? null : o.season, money:o.money||null, owedRule:o.owed||'carry', times:0, sent:{}, landed:{}, owed:{}, paid:0, last:null, inSeason:false };
+    X.next=X.season==null ? (o.first==null ? 0 : o.first)*1440+X.hour*60 : null;
+    T.list[X.id]=X; T.order.push(X.id); return X;
+  };
+  function fall(X, minute){
+    var bill={};   /* the fixed bill, with what was owed */
+    Object.keys(X.goods).forEach(function(g){ bill[g]=X.goods[g]+(X.owedRule==='carry' ? (X.owed[g]||0) : 0); });
+    var got={};
+    SIM.withEcon(X.from, function(){ Object.keys(bill).sort().forEach(function(g){ var n=bill[g]>0 ? SIM.economyTake(g, bill[g]) : 0;
+      if(n>0){ SIM.economyBook('exported', g, n); stat(X.sent, g, n); got[g]=n; } X.owed[g]=X.owedRule==='carry' ? bill[g]-n : 0; }); });
+    SIM.withEcon(X.to, function(){ Object.keys(got).sort().forEach(function(g){ if(SIM.economyLand(g, got[g], null)==null) return;
+      SIM.economyBook('imported', g, got[g]); stat(X.landed, g, got[g]); }); });
+    if(X.money && SIM.MONEY && SIM.pay){ var fa='treasury:'+X.from, ta='treasury:'+X.to;
+      try{ if(SIM.pay(fa, ta, X.money.n, X.money.why||X.id)) X.paid+=X.money.n; }catch(e){ SIM.err('SIM.transfer '+X.id+': '+(e&&e.message||e)); } }
+    X.times++; X.last=minute;
+    SIM.logEvent('transfer', { id:X.id, from:X.from, to:X.to, goods:got });
+  }
+  function step(minute){
+    var T=SIM.TRANSFER; if(!T) return;
+    T.order.forEach(function(id){ var X=T.list[id];
+      if(X.season!=null){ var on=SIM.inSeason ? SIM.inSeason(X.season, minute) : false, hr=Math.floor((minute%1440)/60);
+        if(on && !X.inSeason && hr>=X.hour){ X.inSeason=true; fall(X, minute); } else if(!on) X.inSeason=false; return; }
+      while(minute>=X.next){ fall(X, minute); X.next+=X.every*1440; } });
+  }
+  SIM.transfersReport = function(id){
+    var T=SIM.TRANSFER; if(!T) return null; var out={};
+    T.order.forEach(function(k){ if(id!=null && k!==id) return; var X=T.list[k];
+      out[k]={ from:X.from, to:X.to, times:X.times, sent:Object.assign({}, X.sent), landed:Object.assign({}, X.landed), owed:Object.assign({}, X.owed), paid:X.paid, last:X.last, next:X.next }; });
+    return id!=null ? out[id] || null : out;
+  };
+  SIM.stepHooks = SIM.stepHooks || [];
+  SIM.stepHooks.push(function(minute){ if(SIM.TRANSFER) step(minute); });
 })(typeof window!=='undefined'?window:globalThis);
 
 // ==================== simulation/77-sim-6-unrest.js
@@ -3239,8 +3508,33 @@ canvas{display:block;width:100vw;height:100vh}
   'use strict';
   var SIM = root.SIM;
   SIM.LEDGER_VERSION = 1;
+  /* Canonical 10 settlement pin stages (scale model 5.1): `town`, `inhabited ruin` and `fort` are active living settlements;
+     only `ruin` and `ruined arcology` are uninhabited and skipped when enumerating active settlement economies. */
+  SIM.SETT_STAGES = {
+    city:             { living:true,  pop:10000, reachKm:25, glyph:'city' },
+    town:             { living:true,  pop:2800,  reachKm:20, glyph:'town' },
+    village:          { living:true,  pop:750,   reachKm:15, glyph:'village' },
+    fort:             { living:true,  pop:800,   reachKm:15, glyph:'fort' },
+    outpost:          { living:true,  pop:300,   reachKm:12, glyph:'outpost' },
+    cavern:           { living:true,  pop:1200,  reachKm:15, glyph:'cavern' },
+    arcology:         { living:true,  pop:8000,  reachKm:22, glyph:'arcology' },
+    'inhabited ruin': { living:true,  pop:1200,  reachKm:15, glyph:'inhabited ruin' },
+    ruin:             { living:false, pop:0,     reachKm:0,  glyph:'ruin' },
+    'ruined arcology':{ living:false, pop:0,     reachKm:0,  glyph:'ruined arcology' }
+  };
+  SIM.settStage = function(type){
+    var k = typeof type === 'string' ? type.trim().toLowerCase() : '';
+    return SIM.SETT_STAGES[k] || SIM.SETT_STAGES.village;
+  };
+  SIM.isLivingStage = function(type){
+    var k = typeof type === 'string' ? type.trim().toLowerCase() : '';
+    return SIM.SETT_STAGES[k] ? SIM.SETT_STAGES[k].living : true;
+  };
   var FLOWS = ['made', 'imported', 'exported', 'used', 'short'];
-  function keys(){ return SIM.ECONS ? SIM.ECON_ORDER.slice() : (SIM.ECON ? ['_'] : []); }
+  function keys(){
+    var ks = SIM.ECONS ? SIM.ECON_ORDER.slice() : (SIM.ECON ? ['_'] : []);
+    return ks.filter(function(k){ var E = k==='_' ? SIM.ECON : SIM.econ(k); return !(E && E.stage && !SIM.isLivingStage(E.stage)); });
+  }
   function econOf(k){ return k==='_' ? SIM.ECON : SIM.econ(k); }
   function snapTown(k){
     var E=econOf(k), I=SIM.ITEMS, keyed=k!=='_', St=keyed ? SIM.stocks(k) : SIM.stocks(), B=I ? (keyed ? ((I.statsBy||{})[k]||{}) : I.stats) : {}, out={};
@@ -3257,7 +3551,9 @@ canvas{display:block;width:100vw;height:100vh}
         Object.keys(E.recipes||{}).forEach(function(pid){ var Rc=E.recipes[pid], Pp=SIM.R.place[pid], Ws=Rc.site!=null && out.sites && out.sites[Rc.site];   /* a batch in hand: its take booked, its out not yet made */
           if(Ws && Rc.batch && Pp && Pp.order) Object.keys(Rc.batch.out).forEach(function(g){ Ws.wip+=Rc.batch.out[g]; }); }); });
     if(T) T.order.forEach(function(id){ var R=T.routes[id], sea=out.sea[id]={};
-      R.carriers.forEach(function(C){ if(C.to==null || !C.cargo.length) return; var key=R.stops[C.from].settlement+'>'+R.stops[C.to].settlement, o=sea[key]||(sea[key]={});
+      R.carriers.forEach(function(C){ if(C.orig!=null && C.cargo.length){   /* a road with halts (77-sim-6-trade.js): each load's leg is from where it was loaded to the stop it is for */
+          C.cargo.forEach(function(c){ var k2=R.stops[C.orig].settlement+'>'+R.stops[c.at!=null ? c.at : C.dest].settlement, o2=sea[k2]||(sea[k2]={}); o2[c.good]=(o2[c.good]||0)+c.n; }); return; }
+        if(C.to==null || !C.cargo.length) return; var key=R.stops[C.from].settlement+'>'+R.stops[C.to].settlement, o=sea[key]||(sea[key]={});
         C.cargo.forEach(function(c){ o[c.good]=(o[c.good]||0)+c.n; }); });
       out.routes[id]={ shipped:JSON.parse(JSON.stringify(R.shipped)), landed:JSON.parse(JSON.stringify(R.landed)) }; });
     if(SIM.MONEY && SIM.moneySnap) out.money=SIM.moneySnap();   /* money's accounts and books (77-sim-6-money.js), when a world keeps money */

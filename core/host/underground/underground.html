@@ -86,7 +86,8 @@ K.inject=function(src,e,who,stage){var one=function(at,x){var a=inc(at);if(src.i
  st={names:[],layers:[],seq:0,pages:null,depth:0};
  var d=Object.getOwnPropertyDescriptor(mat,'onBeforeCompile');
  if(d&&d.get){st.page=function(){return d.get.call(mat);};st.setPage=d.set?function(v){d.set.call(mat,v);}:function(){};}   /* a hook from before KHOOK that kept its own accessor: it is the page's slot */
- else{st.pages=[mat.onBeforeCompile];st.page=function(){return st.pages[st.pages.length-1];};st.setPage=function(v){st.pages.push(v);};}
+ else{var p0=mat.onBeforeCompile,S0=p0&&p0.__khst;   /* a clone handed another material's composed hook: that one's page, its layers copied below */
+  st.pages=[S0?S0.page():p0];st.page=function(){return st.pages[st.pages.length-1];};st.setPage=function(v){st.pages.push(v);};}
  st.hook=function(sh,r){if(r)K.watch(r);
   if(st.depth>0){var P=st.pages?st.pages[st.pages.length-1-st.depth]:null;if(P){st.depth++;try{P.call(this,sh,r);}finally{st.depth--;}}return;}   /* a page hook calling the hook it read: the one before it */
   st.depth=1;var was={layer:cur.layer,mat:cur.mat};cur.mat=mat;
@@ -95,9 +96,16 @@ K.inject=function(src,e,who,stage){var one=function(at,x){var a=inc(at);if(src.i
    for(var i=0;i<L.length;i++){cur.layer=L[i].name;L[i].run.call(this,sh,r);}
    if(K.warp){cur.layer='(the warp)';K.warp.run.call(this,sh,r);}}
   finally{st.depth=0;cur.layer=was.layer;cur.mat=was.mat;}};
- Object.defineProperty(mat,'onBeforeCompile',{configurable:true,enumerable:true,get:function(){return st.hook;},set:function(v){st.setPage(v);}});
+ st.hook.__khst=st;   /* the composed hook knows its state: assigned to another material (c.onBeforeCompile=m.onBeforeCompile, a clone's habit) it is
+   m's page and m's layers, never a page of its own, or every layer would run twice (T16) */
+ Object.defineProperty(mat,'onBeforeCompile',{configurable:true,enumerable:true,get:function(){return st.hook;},
+  set:function(v){var S=v&&v.__khst;if(S&&S!==st){st.setPage(S.page());copyState(S,mat);}else if(!S)st.setPage(v);}});
  if(KLAYERS)KLAYERS.set(mat,st);else Object.defineProperty(mat,'__khook',{value:st});
+ if(typeof S0!=='undefined'&&S0&&S0!==st)copyState(S0,mat);
  return st;};
+ /* another material's layers onto this one, by name, in the order they were added (K.add skips a name the material has) */
+ var copyState=function(S,to){if(to.userData&&to.userData.atmHooks)to.userData.atmHooks=to.userData.atmHooks.filter(function(n){return S.names.indexOf(n)<0;});
+  S.layers.slice().sort(function(a,b){return a.seq-b.seq;}).forEach(function(L){K.add(to,L.name,L.run,{order:L.order,key:L.key});});return to;};
 /* the material's own key: one set on the material itself (a page's, or a layer's before), never three's default */
  var ownKey=function(mat){var k=mat.customProgramCacheKey,T=root.THREE,d=T&&T.Material&&T.Material.prototype.customProgramCacheKey;
  return k&&Object.prototype.hasOwnProperty.call(mat,'customProgramCacheKey')&&k!==d?k:null;};
@@ -111,9 +119,7 @@ K.add=function(mat,name,fn,o){if(!mat)return mat;
  mat.needsUpdate=true;return mat;};
 K.has=function(mat,name){var st=mat&&(KLAYERS?KLAYERS.get(mat):mat.__khook);return !!st&&st.names.indexOf(name)>=0;};
 K.names=function(mat){var st=mat&&(KLAYERS?KLAYERS.get(mat):mat.__khook);return st?st.names.slice():[];};
-K.copy=function(from,to){var st=from&&(KLAYERS?KLAYERS.get(from):from.__khook);if(!st||!to)return to;
- if(to.userData&&to.userData.atmHooks)to.userData.atmHooks=to.userData.atmHooks.filter(function(n){return st.names.indexOf(n)<0;});
- st.layers.slice().sort(function(a,b){return a.seq-b.seq;}).forEach(function(L){K.add(to,L.name,L.run,{order:L.order,key:L.key});});return to;};
+K.copy=function(from,to){var st=from&&(KLAYERS?KLAYERS.get(from):from.__khook);if(!st||!to)return to;return copyState(st,to);};
 // the programs three could not link, and the anchors missed
 K.checkPrograms=function(r,scene,only){var rs=r?[r]:K.renderers,out=[],by=new Map();
  rs.forEach(function(R){var P=R&&R.info&&R.info.programs||[];
@@ -203,6 +209,10 @@ root.KCOLOR=C;
 //                                  sin-based h3 (which a GDScript port cannot reproduce). Floats are floored.
 //   KRAND.vnoise(x,y,z, seed)      value noise in [0,1]: the lineages' vnoise (smoothstep trilinear) on h3 above
 //   KRAND.fbm(x,y,z, octaves, seed)  the lineages' fbm (octaves default 3, frequency x2.03, amplitude 1/f)
+//   KRAND.gnoise(x, z, seed)       gradient noise in about -1..1 (2026-11-17, core/world/PLAN-MICRO.md): 0 at every lattice
+//                                  point, its gradient one of 16 fixed directions picked by the hash, a quintic fade. No
+//                                  lattice lines (value noise's smoothstep shows its grid under a raking light)
+//   KRAND.gfbm(x, z, octaves, seed)  its fbm: each octave turned 36.87 degrees and offset, frequency x2.03, amplitude halved
 //   KRAND.cell(seed, ix, iz)       a seed for one placement cell, so a tile built alone draws what it draws in a
 //                                  full build (biomes/WORLD.md: placement seeded by cell)
 //   KRAND.child(seed, name)        a seed for a named sub-stream ('trees', 'rubble'...), no collisions to manage
@@ -231,6 +241,19 @@ root.KCOLOR=C;
     var a=a0+(a1-a0)*u,b=b0+(b1-b0)*u,c=c0+(c1-c0)*u,d=d0+(d1-d0)*u;
     var e=a+(b-a)*v,f=c+(d-c)*v;return e+(f-e)*w;}
   function fbm(x,y,z,o,seed){o=o||3;var a=0,f=1,s=0;for(var i=0;i<o;i++){a+=vnoise(x*f,y*f,z*f,seed)/f;s+=1/f;f*=2.03;}return a/s;}
+  // gradient noise: the table is cos and sin of k pi/8 rounded to 1/1024ths: exact binary fractions, which every engine's parser reads to the same bits
+  var GX=[1.0, 0.923828125, 0.70703125, 0.3828125, 0.0, -0.3828125, -0.70703125, -0.923828125, -1.0, -0.923828125, -0.70703125, -0.3828125, 0.0, 0.3828125, 0.70703125, 0.923828125],
+      GZ=[0.0, 0.3828125, 0.70703125, 0.923828125, 1.0, 0.923828125, 0.70703125, 0.3828125, 0.0, -0.3828125, -0.70703125, -0.923828125, -1.0, -0.923828125, -0.70703125, -0.3828125];
+  function gnoise(x,z,seed){seed=seed||0;var i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j;
+    var u=fx*fx*fx*(fx*(fx*6-15)+10),v=fz*fz*fz*(fz*(fz*6-15)+10);
+    var k=hash3(seed,i,j,0x6E)&15,a=GX[k]*fx+GZ[k]*fz;
+    k=hash3(seed,i+1,j,0x6E)&15;var b=GX[k]*(fx-1)+GZ[k]*fz;
+    k=hash3(seed,i,j+1,0x6E)&15;var c=GX[k]*fx+GZ[k]*(fz-1);
+    k=hash3(seed,i+1,j+1,0x6E)&15;var d=GX[k]*(fx-1)+GZ[k]*(fz-1);
+    var p=a+(b-a)*u,q=c+(d-c)*u;return (p+(q-p)*v)*1.4142135623730951;}
+  function gfbm(x,z,o,seed){o=o==null?3:o;seed=seed==null?0:seed;var a=0,f=1,s=0,X=x,Z=z;
+    for(var i=0;i<o;i++){a+=gnoise(X,Z,(seed+i)>>>0)/f;s+=1/f;var nx=(.8*X-.6*Z)*2.03+17.3,nz=(.6*X+.8*Z)*2.03-9.1;X=nx;Z=nz;f*=2;}
+    return a/s;}
   function cell(seed,ix,iz){return hash3(seed,ix,iz,0x51ED);}
   function child(seed,name){var h=0x811C9DC5;name=String(name);   // FNV-1a over UTF-16 code units, then mixed with the seed
     for(var i=0;i<name.length;i++)h=imul(h^name.charCodeAt(i),0x01000193);
@@ -246,7 +269,7 @@ root.KCOLOR=C;
       chance:function(p){return next()<p;},
       state:function(){return s>>>0;},setState:function(v){s=v>>>0;}};
   }
-  root.KRAND={version:1,stream:stream,hash:hash,unit:unit,h3:h3,vnoise:vnoise,fbm:fbm,cell:cell,child:child,mix32:mix32};
+  root.KRAND={version:1,stream:stream,hash:hash,unit:unit,h3:h3,vnoise:vnoise,fbm:fbm,gnoise:gnoise,gfbm:gfbm,cell:cell,child:child,mix32:mix32};
 })(typeof window!=='undefined'?window:globalThis);
 
 // ==================== walk/20-core-walk.js
@@ -815,8 +838,9 @@ root.KCOLOR=C;
 // reads kits/catalog/krator-furniture-core.js and fails when a copied list no longer matches its source, so drift
 // is a failing test, not a silent fork.
 //
-//   KTAGS.VOCAB.classes, cultures, cultureNames, cultureAlias, types, wealth, wealthAlias, wealthOf(0..1), tiers,
-//               states, settings, jobs, koppen, doorStyles, lightKinds, keys (tag key -> its rule), prefix
+//   KTAGS.VOCAB.classes (vessel and vehicle since 2026-11-17), cultures, cultureNames, cultureAlias, types, wealth, wealthAlias, wealthOf(0..1), tiers,
+//               states, settings, jobs, koppen, doorStyles, lightKinds, keys (tag key -> its rule), prefix;
+//               a vessel's propulsions, hulls; a vehicle's drives; a walker's pilots, weapons (kits/mechs, Stage 8 T9, 2026-11-24)
 (function(){
  'use strict';
  var K = typeof KTAGS !== 'undefined' ? KTAGS : globalThis.KTAGS;
@@ -827,7 +851,7 @@ root.KCOLOR=C;
  var CATALOG_CULTURES = ['ancient', 'ancients-salvage', 'yuni-court', 'yuni-common', 'yuni-poor', 'sahelian', 'order', 'nomad',
    'voth', 'iziz', 'beast-rider', 'generic', 'scrap', 'lizardmen', 'eastabyss', 'xanadu', 'screamer', 'islander', 'republican',
    'rustic', 'painted', 'reedlake', 'post-apoc', 'hykkousoi', 'scyvoi', 'zeijani', 'ashnomad', 'eternian',
-   'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia'];
+   'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari'];
  // BUILDING_TYPES
  var CATALOG_TYPES = ['civic', 'market', 'shop', 'tavern', 'inn', 'industry', 'farm', 'dwelling-single', 'dwelling-multi',
    'infrastructure', 'religious', 'funerary'];
@@ -853,10 +877,18 @@ root.KCOLOR=C;
    'reedlake': 'Reed Lake', 'post-apoc': 'Post-Apoc salvage', 'hykkousoi': 'Hykkousoi', 'scyvoi': 'Scyvoi',
    'zeijani': 'Zeijani', 'ashnomad': 'Ash Nomads', 'eternian': 'Eternians',
    'jimjam': 'Jimjam', 'dalab': 'Dalab', 'khaayken': 'Khaayken', 'tungang': 'Tungangs', 'fellgang': 'Fellgangs',
-   'talovolci': 'Talovolci', 'pylon': 'Pylon', 'talia': 'Talia'
+   'talovolci': 'Talovolci', 'pylon': 'Pylon', 'talia': 'Talia',
+   // Stage 8 (D14, 2026-11-24): the cultures the kits had added to their own pages at load, folded in here; Shumari has a catalog
+   // culture file (its name is FURN_CULTURE's), the rest have none yet (NO_CATALOG)
+   'shumari': 'Shumari', 'glazier': 'Glaziers', 'kimr': 'Kimr', 'dasri': 'Dasri', 'ria': 'Ria Dynasty', 'yonni': 'Yonni Spear-Queens',
+   'dzagh-vardzi': 'Petty Gorge-Kingdoms of Dzagh-Vardzi', 'molu-che': 'Molu-Che Fossorial Clans of Moleshelf',
+   'kulanewa': 'The Kulanewa Free-Towns', 'coyote': 'Coyote', 'qiblai': 'Qiblai', 'hueru-kuran': 'Hueru-Kuran Whale Clans',
+   'spider-lake': 'The Silk Principality of Spider Lake', 'marr': 'Marr'
  };
  // cultures of a settlement with no catalog furniture set (yet): not in FURN_CULTURES, so test-tags.js does not look for them there
- var NO_CATALOG = [];   // Jimjam and Dalab have their culture files since 2026-11-03
+ // (Jimjam and Dalab have their culture files since 2026-11-03; a kit's own FURN pieces without a kits/catalog culture file count as none)
+ var NO_CATALOG = ['glazier', 'kimr', 'dasri', 'ria', 'yonni', 'dzagh-vardzi', 'molu-che', 'kulanewa', 'coyote', 'qiblai', 'hueru-kuran',
+   'spider-lake', 'marr'];
  var CULTURES = Object.keys(CULTURE_NAMES);
  // old spellings and catalog sets on input: the culture they become, and the tags they bring (never over a given one)
  var CULTURE_ALIAS = {
@@ -873,7 +905,13 @@ root.KCOLOR=C;
    'iziz-vernacular': { culture: 'iziz', style: 'vernacular' },
    'yuni-order': { culture: 'order' },
    'generic': { culture: null, set: 'generic' },   // the poor-tier sets any culture draws on: a set, not a culture
-   'scrap': { culture: null, set: 'scrap' }
+   'scrap': { culture: null, set: 'scrap' },
+   // the vehicle and walker kits' culture names (Stage 8 T9, 2026-11-24): the Motor Vehicles' republic is the Iron Republic, the
+   // Republicans; its geomancer the oil guild of Locus and Yuni, culturally "mostly Yuni" (LORE.md 6.9), so Yuni with the guild;
+   // the Mechs' stalker the Catch's killers, the Ancients' own make never refitted (kits/mechs/krator-mechs-stalker.js)
+   'republic': { culture: 'republican' },
+   'geomancer': { culture: 'yuni', guild: 'Geomancers' },
+   'stalker': { culture: 'ancient', style: 'stalker' }
  };
 
  // wealth: three names or null (civic is a type). The catalog's 0..1 maps by FURN_TIERS' poor and court floors.
@@ -882,9 +920,21 @@ root.KCOLOR=C;
  function wealthOf(v){ return v < CATALOG_TIERS.poor[1] ? 'poor' : v < CATALOG_TIERS.court[0] ? 'middle' : 'rich'; }
 
  K.VOCAB = {
-   classes: ['building', 'part', 'fixture', 'furniture', 'prop', 'flora', 'life', 'landmark', 'infrastructure', 'feature'],
+   // a walker (kits/mechs, Stage 8 T9, 2026-11-24) is a vehicle of kind 'mech': a query for vehicles finds it, kind tells it apart.
+   // vessel (2026-11-17, the owner: "make sure boats are properly tagged as ships, see ring sea vessels"): a ship or boat, its
+   // tags the Ring Sea's (kits/ringsea/API.md: types, propulsion, hull, wealth, crew, role). vehicle (the same day: "we should
+   // add a vehicle tag as well"): a land vehicle or a walker, its tags the Motor Vehicles kit's (kits/motor-vehicles/API.md:
+   // types, drive, seats, fuel)
+   classes: ['building', 'part', 'fixture', 'furniture', 'prop', 'flora', 'life', 'landmark', 'infrastructure', 'feature', 'vessel', 'vehicle'],
    cultures: CULTURES, noCatalog: NO_CATALOG, cultureNames: CULTURE_NAMES, cultureAlias: CULTURE_ALIAS,
-   types: CATALOG_TYPES.concat(['park', 'military', 'statue', 'plaza', 'fountain']),   // + Yuni's park; Iziz's military, statue, plaza, fountain
+   types: CATALOG_TYPES.concat(['park', 'military', 'statue', 'plaza', 'fountain'])   // + Yuni's park; Iziz's military, statue, plaza, fountain
+     // + a vessel's work (the Ring Sea's types by what the boat does; its hull form, a carrack or a junk, is not a type)
+     .concat(['cargo', 'fishing', 'passenger', 'pleasure', 'warship', 'ferry', 'barge', 'taxi', 'voyager', 'state'])
+     // + a vehicle's (the Motor Vehicles kit's types)
+     .concat(['vehicle', 'transport', 'survey', 'patrol', 'utility'])
+     // + a walker's (Stage 8 T9, 2026-11-24, the owner: make new tags): kits/mechs' MECH_TYPES as the kit spells them (transport
+     // and utility above); kits/mechs/tests/test-tags.js fails when the kit's list and this one drift
+     .concat(['war machine', 'industrial', 'siege', 'standard-bearer', 'scout', 'line', 'heavy']),
    // older spellings of a type, on input (Iziz's REG): one becomes one or more
    typeAlias: { 'market/shop': ['market', 'shop'], 'tavern/inn': ['tavern', 'inn'], 'single-family dwelling': ['dwelling-single'],
      'multi-family dwelling': ['dwelling-multi'] },
@@ -897,6 +947,15 @@ root.KCOLOR=C;
    settings: CATALOG_SETTINGS.concat(['room']),
    jobs: CATALOG_JOBS,
    sets: ['generic', 'scrap'],
+   propulsions: ['sail', 'oar', 'sweep', 'paddles', 'pole', 'tow', 'steam', 'engine'],   // a vessel's (kits/ringsea/API.md)
+   hulls: ['monohull', 'catamaran', 'trimaran', 'outrigger', 'raft'],
+   // a vehicle's (kits/motor-vehicles/API.md), then a walker's by its legs (kits/mechs MECH_DRIVES, hover among the first; Stage 8 T9)
+   drives: ['wheeled', 'tracked', 'legged', 'drawn', 'rail', 'hover', 'half-track',
+     'biped', 'digitigrade', 'quadruped', 'tripod', 'hexapod'],
+   // a walker's (kits/mechs MECH_PILOTS, MECH_WEAPONS; Stage 8 T9, 2026-11-24): where its pilot sits, what it fights or works with
+   pilots: ['head', 'chest', 'cab', 'saddle', 'none'],
+   weapons: ['ballista', 'twin ballista', 'repeating ballista', 'harpoon', 'rivet gun', 'cleaver', 'shield', 'pile driver',
+     'claw', 'shears', 'grapple', 'auger', 'saw', 'hammer', 'fist', 'bucket', 'blade', 'lance', 'beam', 'cannon', 'gun', 'none'],
    // biomes/WORLD.md, plus Krator's X (abyssal) and H (hyperalpine). The biome kits (2026-10-12) add Cwb (shighlands)
    // and the scale model's own classes: XA (abyssal hypertropic jungle) and XV (abyssal savanna: geyser), HF (the
    // hyperalpine frost) and O (airless: ebadlands, the Throne's summit)
@@ -918,6 +977,13 @@ root.KCOLOR=C;
      style: 'free', room: 'free', biome: 'free', family: 'free', variant: 'free',
      role: 'free', quarter: 'free', part: 'free', finish: 'free', rock: 'free', level: 'free', district: 'free', destination: 'free', stalls: 'free', canopies: 'free',
      lit: 'bool', landmark: 'bool', market: 'bool', harvest: 'object',
+     // a vessel's (2026-11-17): how it moves, its hull, its crew (a number)
+     propulsion: 'propulsions', hull: 'hulls', crew: 'free',
+     // a vehicle's (2026-11-17): how it goes, its seats (a number), its fuel
+     drive: 'drives', seats: 'free', fuel: 'free',
+     // a walker's (Stage 8 T9, 2026-11-24): its pilot's seat, its weapons and tools (a list), the guild that keeps it (free: a
+     // name, Forgemasters, Geomancers, the watch; 'none')
+     pilot: 'pilots', weapon: 'weapons', guild: 'free',
      // flora and fauna (the biome kits, 2026-10-12): the climate band, aridity, abyssal, riparian; an animal's diet
      climate: 'climates', aridity: 'aridities', abyssal: 'bool', riparian: 'riparians', diet: 'free',
      // a kit's own trait on every species, free: crater-drylands' fire response (pyrophyte, seeder, resprouter...),
@@ -1010,7 +1076,7 @@ root.KCOLOR=C;
    navLayers: { walk: 1, avoid: 2 },
    // the order id's prefix per class; a fixture's per kind
    prefix: { building: 'bld', part: 'part', fixture: 'fix', furniture: 'furn', prop: 'prop', flora: 'flora', life: 'life',
-     landmark: 'site', infrastructure: 'infra', feature: 'feat' },
+     landmark: 'site', infrastructure: 'infra', feature: 'feat', vessel: 'ves', vehicle: 'veh' },
    fixturePrefix: { door: 'door', window: 'window', light: 'light' },
    // what test-tags.js compares with the catalog
    catalog: { cultures: CATALOG_CULTURES, types: CATALOG_TYPES, tiers: CATALOG_TIERS, jobs: CATALOG_JOBS, settings: CATALOG_SETTINGS }
@@ -1669,7 +1735,7 @@ root.KCOLOR=C;
 //     weight: KCAVERN.cutWeight(C)}) (with other weights: compose, or pass attr: the index of 'aKCut')
 //   KCAVERN.cutLayer(material, {attr: 'aKCut'}) -> material   the KHOOK layer 'kcavern-cut' (once per material)
 //   KCAVERN.cut: {U (the shared uniforms), set(on), on, above(m: 2), boxes([{x, z, hw, hd, ry, floor, top?}]) (at most 32; [] clears),
-//     MAX: 32, discards(y, ownFloor, x, z) -> bool (the shader's rule in JS: a pick's filter, and the node test's)}
+//     MAX: 32, discards(x, y, z, ownFloor) -> bool (the shader's rule in JS: a pick's filter, and the node test's)}
 (function(root){
   'use strict';
   var K=root.KCAVERN;if(!K)throw new Error('host/39h-core-cavern-cut: load core/terrain/39-core-cavern.js first');
@@ -2101,8 +2167,10 @@ if (typeof module !== 'undefined') module.exports = KEDITS;
 //                                      three.js's convention: local (lx,lz) -> (x+lx cos ry+lz sin ry, z-lx sin ry+lz cos ry)
 //   M.strip(a:[x,z], b:[x,z], w, o)    a band of full width w (roads, passages, stairs)
 //   M.disc(x,z,r, o)
+//   M.poly(pts:[[x,z],...], o)         a filled polygon (a carved room's floor)
 //   M.label(x,z,text, o)               o.size (px, 9)
-//   M.fromWalk(W, colourOf(y))         every floor of a KWALK registry, coloured by its height
+//   M.fromWalk(W, colourOf(y))         every floor of a KWALK registry (rect, strip, poly), coloured by its height; returns
+//                                      the records it added
 //   M.relief(h(x,z), {cell:24, water:0, lo, hi})   a hill-shaded height grid under everything, water below `water`
 //   M.toPx(x,z) / M.toWorld(px,py)
 //   M.pick(x,z)                        the topmost named or tagged record under (x,z), or null
@@ -2134,10 +2202,21 @@ if (typeof module !== 'undefined') module.exports = KEDITS;
     function strip(a,b,wd,op){return add({kind:'strip',a:a.slice(0,2),b:b.slice(0,2),w:wd},op);}
     function disc(x,z,r,op){return add({kind:'disc',x:x,z:z,r:r},op);}
     function label(x,z,text,op){var r=add({kind:'label',x:x,z:z,text:String(text)},op);r.size=(op&&op.size)||9;r.y=1e9;return r;}
-    function fromWalk(W,colourOf){
-      W.floors.forEach(function(fl){var y=fl.kind==='rect'?fl.y:(fl.a[2]+fl.b[2])/2,col=colourOf?colourOf(y,fl):'';
-        if(fl.kind==='rect')rect(fl.rect[0],fl.rect[1],fl.rect[2],fl.rect[3],{y:y,col:col,tag:fl.tag,name:fl.name});
-        else strip([fl.a[0],fl.a[1]],[fl.b[0],fl.b[1]],fl.w,{y:y,col:col,tag:fl.tag,name:fl.name});});
+    function poly(pts,op){if(!pts||pts.length<3)throw new Error('KMAP.poly: pts [[x,z],...] (3 or more) required');
+      return add({kind:'poly',pts:pts.map(function(p){return [p[0],p[1]];})},op);}
+    /* every KWALK floor: rect, strip, and poly (a carved room, KCAVERN): a poly floor's height is the mean of its corners'.
+       Returns the records added, in floor order; a floor of a kind it does not know is skipped */
+    function fromWalk(W,colourOf){var out=[];
+      W.floors.forEach(function(fl){var y,o2,r;
+        if(fl.kind==='rect')y=fl.y;else if(fl.kind==='strip')y=(fl.a[2]+fl.b[2])/2;
+        else if(fl.kind==='poly'&&fl.pts&&fl.pts.length>=3){y=0;fl.pts.forEach(function(p){y+=p[2];});y/=fl.pts.length;}
+        else return;
+        o2={y:y,col:colourOf?colourOf(y,fl):'',tag:fl.tag,name:fl.name};
+        if(fl.kind==='rect')r=rect(fl.rect[0],fl.rect[1],fl.rect[2],fl.rect[3],o2);
+        else if(fl.kind==='strip')r=strip([fl.a[0],fl.a[1]],[fl.b[0],fl.b[1]],fl.w,o2);
+        else r=poly(fl.pts,o2);
+        out.push(r);});
+      return out;
     }
     function reliefOf(h,op){
       op=op||{};var cell=op.cell||24,water=op.water===undefined?0:op.water,n=Math.max(2,Math.ceil(span/cell)),H=new Float32Array((n+1)*(n+1));
@@ -2160,6 +2239,8 @@ if (typeof module !== 'undefined') module.exports = KEDITS;
         return Math.abs(lx)<=r.hx&&Math.abs(lz)<=r.hz;}
       if(r.kind==='strip'){var ax=r.a[0],az=r.a[1],ex=r.b[0]-ax,ez=r.b[1]-az,L2=ex*ex+ez*ez,t=L2>0?((x-ax)*ex+(z-az)*ez)/L2:0;
         if(t<0||t>1)return false;var px=ax+ex*t-x,pz=az+ez*t-z;return px*px+pz*pz<=r.w*r.w/4;}
+      if(r.kind==='poly'){var P=r.pts,cin=false;for(var i=0,j=P.length-1;i<P.length;j=i++){var u=P[i],v=P[j];
+        if((u[1]>z)!==(v[1]>z)&&x<(v[0]-u[0])*(z-u[1])/(v[1]-u[1])+u[0])cin=!cin;}return cin;}
       return false;
     }
     function ordered(){return recs.slice().sort(function(p,q){return p.y-q.y||p.seq-q.seq;});}
@@ -2179,6 +2260,8 @@ if (typeof module !== 'undefined') module.exports = KEDITS;
           g.fillStyle=r.col||'#e8e0cc';g.fillText(r.text,p[0]-tw/2,p[1]);return;}
         g.fillStyle=colOf(r);g.strokeStyle=colOf(r);
         if(r.kind==='rect'){var a=toPx(r.rect[0],r.rect[2]),b=toPx(r.rect[1],r.rect[3]);g.fillRect(a[0],a[1],Math.max(1,b[0]-a[0]),Math.max(1,b[1]-a[1]));}
+        else if(r.kind==='poly'){var q0=toPx(r.pts[0][0],r.pts[0][1]);g.beginPath();g.moveTo(q0[0],q0[1]);
+          for(var pi=1;pi<r.pts.length;pi++){var qi=toPx(r.pts[pi][0],r.pts[pi][1]);g.lineTo(qi[0],qi[1]);}g.closePath();g.fill();}
         else if(r.kind==='disc'){var cpx=toPx(r.x,r.z);g.beginPath();g.arc(cpx[0],cpx[1],Math.max(1,r.r/span*size),0,Math.PI*2);g.fill();}
         else if(r.kind==='strip'){var s0=toPx(r.a[0],r.a[1]),s1=toPx(r.b[0],r.b[1]);g.lineWidth=Math.max(1,r.w/span*size);g.lineCap='butt';g.beginPath();g.moveTo(s0[0],s0[1]);g.lineTo(s1[0],s1[1]);g.stroke();}
         else if(r.kind==='obb'){var c=Math.cos(r.ry),s=Math.sin(r.ry),pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(function(q){
@@ -2199,11 +2282,12 @@ if (typeof module !== 'undefined') module.exports = KEDITS;
         frame:f.slice(),size:size,bg:bg,
         records:ordered().map(function(r){var o2={kind:r.kind,tag:r.tag,col:colOf(r),y:r.kind==='label'?null:r.y,name:r.name};
           if(r.kind==='rect')o2.rect=r.rect.slice();else if(r.kind==='strip'){o2.a=r.a.slice();o2.b=r.b.slice();o2.w=r.w;}
+          else if(r.kind==='poly')o2.pts=r.pts.map(function(p){return p.slice();});
           else{o2.x=r.x;o2.z=r.z;if(r.kind==='disc')o2.r=r.r;if(r.kind==='obb'){o2.hx=r.hx;o2.hz=r.hz;o2.ry=r.ry;}if(r.kind==='label'){o2.text=r.text;o2.size=r.size;}}
           return o2;}),
         relief:relief?{n:relief.n,cell:relief.cell,rgb:Array.prototype.slice.call(relief.rgb)}:null};
     }
-    return {rect:rect,obb:obb,strip:strip,disc:disc,label:label,fromWalk:fromWalk,relief:reliefOf,toPx:toPx,toWorld:toWorld,
+    return {rect:rect,obb:obb,strip:strip,disc:disc,label:label,poly:poly,fromWalk:fromWalk,relief:reliefOf,toPx:toPx,toWorld:toWorld,
       pick:pick,paint:paint,reliefPixels:reliefPixels,overlay:overlay,rev:function(){return rv;},export:exp,records:recs,frame:f,size:size};
   }
   root.KMAP={create:create};
@@ -2321,16 +2405,10 @@ if (typeof module !== 'undefined') module.exports = KEDITS;
   KM.create=function(op){var M=create(op);var bg=(op&&op.bg)||'#101418';
     var band=null,dim=.28,marksOn=true,hand=[],brev=0,sch=null;
     var rev0=M.rev,paint0=M.paint,export0=M.export;
-    /* 88's fromWalk reads rect and strip floors; a carved room (KCAVERN) is a poly floor, drawn here as its box */
-    M.walkBands=function(W,colourOf){var n0=M.records.length;
-      W.floors.forEach(function(fl){var y,r,o2;
-        if(fl.kind==='rect')y=fl.y;else if(fl.kind==='strip')y=(fl.a[2]+fl.b[2])/2;else if(fl.pts&&fl.pts.length){y=0;fl.pts.forEach(function(p){y+=p[2]==null?0:p[2];});y/=fl.pts.length;}else return;
-        o2={y:y,col:colourOf?colourOf(y,fl):'',tag:fl.tag,name:fl.name};
-        if(fl.kind==='rect')r=M.rect(fl.rect[0],fl.rect[1],fl.rect[2],fl.rect[3],o2);
-        else if(fl.kind==='strip')r=M.strip([fl.a[0],fl.a[1]],[fl.b[0],fl.b[1]],fl.w,o2);
-        else{var x0=1e30,x1=-1e30,z0=1e30,z1=-1e30;fl.pts.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1]);});r=M.rect(x0,x1,z0,z1,o2);}
-        r.h=y;});
-      brev++;return M.records.length-n0;};
+    /* 88's fromWalk draws every floor kind (a carved room as its polygon, S2-C19); walkBands only keeps each record's height */
+    M.walkBands=function(W,colourOf){var added=M.fromWalk(W,colourOf);
+      added.forEach(function(r){r.h=r.y;});
+      brev++;return added.length;};
     M.bandOf=function(r){if(!band||r.h==null)return null;return r.h<band[0]?'below':r.h>band[1]?'above':'in';};
     M.band=function(y0,y1,o){o=o||{};if(y0==null){if(band){band=null;brev++;}return null;}
       var b=[Math.min(y0,y1),Math.max(y0,y1)];if(!band||b[0]!==band[0]||b[1]!==band[1]||(o.dim!=null&&o.dim!==dim)||(o.marks!=null&&o.marks!==marksOn)){band=b;brev++;}
@@ -2340,7 +2418,8 @@ if (typeof module !== 'undefined') module.exports = KEDITS;
     M.rev=function(){return rev0()+brev*1000003;};
     function arrow(g,px,py,up,col){g.fillStyle=col||(up?'#9fd3ff':'#e0a070');g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=1;g.beginPath();
       if(up){g.moveTo(px,py-5);g.lineTo(px+4,py+3);g.lineTo(px-4,py+3);}else{g.moveTo(px,py+5);g.lineTo(px+4,py-3);g.lineTo(px-4,py-3);}g.closePath();g.fill();g.stroke();}
-    function centre(r){if(r.kind==='rect')return [(r.rect[0]+r.rect[1])/2,(r.rect[2]+r.rect[3])/2];if(r.kind==='strip')return [(r.a[0]+r.b[0])/2,(r.a[1]+r.b[1])/2];return [r.x,r.z];}
+    function centre(r){if(r.kind==='rect')return [(r.rect[0]+r.rect[1])/2,(r.rect[2]+r.rect[3])/2];if(r.kind==='strip')return [(r.a[0]+r.b[0])/2,(r.a[1]+r.b[1])/2];
+      if(r.kind==='poly'){var cx=0,cz=0;r.pts.forEach(function(p){cx+=p[0];cz+=p[1];});return [cx/r.pts.length,cz/r.pts.length];}return [r.x,r.z];}
     M.paint=function(g,reliefImage){if(!band){paint0(g,reliefImage);}
       else{var ex=export0().records,cols={},keep=[];M.records.forEach(function(r){keep.push([r,r.col,r.y]);});
         var bySeq=M.records.slice().sort(function(p,q){return p.y-q.y||p.seq-q.seq;});bySeq.forEach(function(r,i){cols[r.seq]=ex[i].col;});
@@ -2601,7 +2680,8 @@ K.camera=function(o){
 //     o.layers, o.stats, o.inspect, o.exporters, o.controls, o.keys, o.title, o.hint, o.build   the panel (92)
 //     o.budget, o.types, o.regHas, o.checks, o.api   the probe (95-host-probe.js)
 //   KHOST.on(fn, phase)             a subscriber, fn(dt, clock): phase 'tick' (default: before the camera is placed),
-//                                   'view' (after it, before drawing: LOD, the sky), 'after' (after drawing)
+//                                   'view' (after it, before drawing: LOD, the sky), 'after' (after drawing), 'restore' (once
+//                                   when a lost WebGL context comes back, before the loop resumes: re-bake a render target)
 //   KHOST.off(fn)
 //   Query: ?hour=7.5 (also #hour=), ?time=run starts the world hour running, ?t=12 pins motion time (repeatable shots).
 //
@@ -2611,7 +2691,7 @@ K.camera=function(o){
 (function(root){
 'use strict';
 const K=root.KHOST=root.KHOST||{};
-const SUBS={tick:[],view:[],after:[]},DEAD=new Set();
+const SUBS={tick:[],view:[],after:[],restore:[]},DEAD=new Set();
 K.on=function(fn,phase){(SUBS[phase||'tick']||SUBS.tick).push(fn);return fn;};
 K.off=function(fn){for(const p in SUBS){const i=SUBS[p].indexOf(fn);if(i>=0)SUBS[p].splice(i,1);}};
 K.err=K.err||function(m){console.error(m);};
@@ -2651,8 +2731,24 @@ K.take=function(o){
  const first=o.start||Object.keys(H.views)[0];if(first)K.go(first);
  // ---------------------------------------------------------------- the frame
  const ticks=o.ticks||null,hourTicks=o.hourTicks||null,hooks=o.frameHooks||null,sky=o.sky||null,draw=o.draw||null;
- let last=performance.now(),drawErr=false;
+ let last=performance.now(),drawErr=false,raf=0,lost=false;
+ // ---------------------------------------------------------------- WebGL context loss (S3-76a, D26)
+ /* three r128 already prevents the default on webglcontextlost, skips render() while the context is gone and, on
+    webglcontextrestored, makes its GL state again (fresh properties: every program and texture is rebuilt from the scene's own
+    objects on the next draw). Its listeners are added in its constructor, so they run before these. The host pauses the frame
+    loop while the context is gone (no tick or subscriber runs against a dead context and gets skipped for it), and on restore
+    resumes it with the clock's last time reset, after the 'restore' subscribers (a page that baked into a render target once
+    bakes it again). H.glLost counts losses, H.glRestored restores; H.contextLost is true while it is gone. */
+ H.glLost=0;H.glRestored=0;H.contextLost=false;
+ const cv=renderer.domElement;
+ if(cv&&cv.addEventListener){
+  cv.addEventListener('webglcontextlost',function(e){if(e&&e.preventDefault)e.preventDefault();if(lost)return;lost=true;H.contextLost=true;H.glLost++;
+   if(raf){cancelAnimationFrame(raf);raf=0;}console.warn('KHOST: WebGL context lost; the frame loop is paused until it is restored');},false);
+  cv.addEventListener('webglcontextrestored',function(){if(!lost)return;lost=false;H.contextLost=false;H.glRestored++;last=performance.now();
+   for(let i=0;i<SUBS.restore.length;i++)call(SUBS.restore[i],'restore',0,clock);
+   if(!raf)raf=requestAnimationFrame(frame);},false);}
  function frame(){
+  raf=0;if(lost)return;
   const now=performance.now(),raw=Math.max(0,(now-last)/1000),real=Math.min(.1,raw);last=now;
   clock.step(CO.maxStep==null?real:Math.min(CO.maxStep,raw));const dt=clock.dt;   // maxStep: a page whose clock ran on real time between frames (Voth) keeps it
   C.move(real);
@@ -2668,7 +2764,7 @@ K.take=function(o){
   if(hid)K.layersShow(hid);
   for(let i=0;i<SUBS.after.length;i++)call(SUBS.after[i],'after',dt,clock);
   if(K.panelFrame)K.panelFrame(real);
-  requestAnimationFrame(frame);}
+  if(!lost)raf=requestAnimationFrame(frame);}
  K.taken=true;
  frame();root._ready=true;
  return {clock,camera,renderer,scene,ctl:C.ctl,cam:C,setView:C.setView,go:K.go,err:K.err,on:K.on};};

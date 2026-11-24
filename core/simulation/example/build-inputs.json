@@ -4,7 +4,7 @@
   "build.py": {
    "inputs": {
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
-    "core/rand/08-core-rand.js": "f315035a138a8818c87f55de56ae2dbf3a8d66ff3cc435d303332502d2f43ddf",
+    "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
     "core/simulation/77-sim-0-core.js": "31d97155bb301076456f9efacc265f9c124cbde85103630214be874ce4134341",
     "core/simulation/77-sim-1-world.js": "9cd27ca489746cd6bb3ea7fbcfa605d335237167e27b1781f07dd6d7d3b200a7",
     "core/simulation/77-sim-2-places.js": "1205793017dcab2796fd734829690a1f2fba8bb0b7829fcf68a93fbb89016aaf",
@@ -14,15 +14,17 @@
     "core/simulation/77-sim-5r-routes.js": "1b9aa6be405b573d53d38a99be3c3117bd5b34f47fa53737d38cb388f6259e7f",
     "core/simulation/77-sim-6-build.js": "0465f6b5e20233c913672becce42edadd97ede8724ee28872ae7c1c4c8d268da",
     "core/simulation/77-sim-6-crime.js": "84d17c14a369af25144217c3993ec67966ecf8d43044f02f088e9cc5830e5781",
-    "core/simulation/77-sim-6-economy.js": "16f318e46c1293f6bd20e611c8ee257e888ea7eac83fbe40fe104eb8da995015",
+    "core/simulation/77-sim-6-economy.js": "8cdd13a56234830109421cc0ede6ef8f56a77aeb390d96d8b3c8814a8f8c5055",
     "core/simulation/77-sim-6-govern.js": "ac852b2df0dc57c5aad1c5830fb71d9a59f3ecc28d992be70ac30eb34ddcfe77",
-    "core/simulation/77-sim-6-items.js": "3d5628edd4be0f7e320676ee57e1e74b101186f2f9609a84b52b9a2f4ccd3109",
+    "core/simulation/77-sim-6-items.js": "1a585669cfc508b8c5ca8cf4e97f6b3b0bb4e694694b9a6f35cef6d474dd0182",
     "core/simulation/77-sim-6-money.js": "5ac2d43c9c49f9788852a153833d49f25df38ef50eb68e030929234f80574910",
     "core/simulation/77-sim-6-needs.js": "14520bb1ccf451419b3661f5985fdd0bbc73092f6fc3bfb55c28ac52db412e01",
     "core/simulation/77-sim-6-population.js": "2f0146a3328350874fcb36fbb7d5eb759296d2be1898d3039c7f59cbb0917a0f",
-    "core/simulation/77-sim-6-trade.js": "ced320edc16f0388fcf2f2b0c70a65d24ccbe34d20b7a9668fbe362346ceb77c",
+    "core/simulation/77-sim-6-season.js": "344a5416aedab4782d68769779c12183058f8a673f58ca1cc0015cf3ff051fac",
+    "core/simulation/77-sim-6-trade.js": "4643db21fc8852df4d8c56440601f97d9620d6e4a7574434d40d5311b695c1ca",
+    "core/simulation/77-sim-6-transfer.js": "254fa32d81e0e9439978bc779ff550e744ce1b42d14ac0629e1a1f17432dcde1",
     "core/simulation/77-sim-6-unrest.js": "5186f7f23c04ecafbf2042968b5b1b048ed5392b5bcc2ad6c85fd37b65dd5809",
-    "core/simulation/77-sim-7-ledger.js": "d1c50086205d8c33d76636edd86a58e07fa93428e38a2c5bf5ce273107e34bc7",
+    "core/simulation/77-sim-7-ledger.js": "ce58a25cccc55009722af3206a9f873b68c924273fb8e1bb6c0cc94a542960e5",
     "core/simulation/77-sim-7-lod.js": "72b3f9c94ceaba426d70bdcd370a7c63fdfea3462f05cecdda3df1695c5dd2f7",
     "core/simulation/77-sim-7-stocks.js": "3ab7ea6dd2094b2df6883d241c40e7bd9fe8c9d8cdf7bb711e167a8146606cde",
     "core/simulation/77-sim-8-export.js": "a8d9da5e4624472ad638978581b2d64be72c82ab3ddda49385a3041ae99d4dea",
@@ -32,18 +34,19 @@
     "core/simulation/example/80-draw.js": "f0f976709dddc44d747c4e5667bfb1351106edaa6ca75be916ca5f12f42575fb",
     "core/simulation/example/90-checks.js": "4346ec1bf744f513bb80a375a7776d32e19645d3923901dbc9255f8eff8895e5",
     "core/simulation/example/99-tail.html": "893cb35f3016a3523c33b676c4dfbe5686c4b99a1e7128d78e2e3fa271cd4829",
-    "core/simulation/example/build.py": "3d96acf54a86ff89ff747bc19906e3facbcb2b251e7c772908a903284c3b9942",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2"
+    "core/simulation/example/build.py": "32ef514b690195c9d9a27422a4e4490b511da16a698636d3498b88238709c12c",
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e"
    },
    "listings": {
-    "core/simulation": "a429621b2f5b2cdf16b6d3f505963304911fe3861e53f427941037249be4722e",
-    "tools": "24cc9a0d867a37d71596ec8a001087a35735c498125de4e336dde163318589d8"
+    "core/simulation": "79f48ea3d7558563becc86ca48446aec95f9a8ef550ecd6fd99a21c7fc86b08e"
    },
+   "listed_by": "code",
    "outputs": {
-    "core/simulation/example/sim-example.html": "7c63e2e3bc03efba28a62a1803fdeffa4adac202af5e250cdfb8fc82dcc93f49"
+    "core/simulation/example/sim-example.html": "60ef87f1cdd9169c1194c2c0470809abc8d143b70a10886b4a7468e248081c7b"
    },
    "outputs_raw": {
-    "core/simulation/example/sim-example.html": "7c63e2e3bc03efba28a62a1803fdeffa4adac202af5e250cdfb8fc82dcc93f49"
+    "core/simulation/example/sim-example.html": "60ef87f1cdd9169c1194c2c0470809abc8d143b70a10886b4a7468e248081c7b"
    }
   }
  }

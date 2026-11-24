@@ -1,0 +1,43 @@
+{
+ "what": "the inputs each build command read and the pages it wrote; tools/build.py writes it, tools/check_stale.py and tools/reach.py read it (tools/buildlib.py)",
+ "runs": {
+  "build.py": {
+   "inputs": {
+    "core/anomaly/20-core-anomaly.js": "4eebc2b1e3244d2c29c92920667717fb8f09ce142d27348fc5132a2888493781",
+    "core/anomaly/host/90-anomaly-walker.js": "992a945465defb9fe5aed23366982a73c1b62546b8e1ca202706e8f18cc6130e",
+    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
+    "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
+    "core/atmos/fx/89-atmos-fx-gustsheen.js": "a06f81bd02c4ae9e000136b30575d77ea02c6a69cda3c037709140c093992552",
+    "core/atmos/fx/89-atmos-fx-localtime.js": "3d001e2b9078cd08a7226e282ab9390d23613eb65e1810928e5cf5a537021edb",
+    "core/atmos/fx/89-atmos-fx-plumes.js": "a7367f8b575e6703b5ec781452b1cc8af1583d5df5c3573d7ae9af8224e1f6fa",
+    "core/atmos/fx/89-atmos-fx-slag.js": "8ed3809f52c2fdb6b11e68f27a1db74e10658989d9eda05e2af5163afef467a6",
+    "core/atmos/fx/89-atmos-fx-sludge.js": "133736d0d233eac3fea6817e74c9516b063abcaf11309b4ab4c2efc24527e85f",
+    "core/atmos/fx/89-atmos-fx-sparks.js": "b3e6ad6aa5309f2bc23a927be599cdf4b5a791c017d31a3994b5de99135ad271",
+    "core/atmos/fx/89-atmos-fx-spill.js": "d6f0b4feebe901eaca680e614e7f92ca4ea219758bf16b306ed921fb9b2a91de",
+    "core/atmos/fxdemo/build.py": "66e2733ec1be03a9f4b427258acba07d166c7c98d5fe23ee0656dba1466c59ae",
+    "core/atmos/fxdemo/src/00-head.html": "74948edb5b681d68add3d2794fb5be8ca2b7e845bef75393ae137fdfa05308a7",
+    "core/atmos/fxdemo/src/10-demo.js": "42614b769264d7c4f9fe7196606ed4326ec7dff7b8995e442fcfc6659ced00f0",
+    "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
+    "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
+    "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
+    "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
+    "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
+    "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
+    "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
+    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "kits/ancients/three.min.js": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e"
+   },
+   "listings": {},
+   "listed_by": "code",
+   "outputs": {
+    "core/atmos/fxdemo/dist/fx-demo.html": "6c258f51cadd42d1abbacde22fd93c79b523c6ac302107b92192a3dc6163f53a"
+   },
+   "outputs_raw": {
+    "core/atmos/fxdemo/dist/fx-demo.html": "6c258f51cadd42d1abbacde22fd93c79b523c6ac302107b92192a3dc6163f53a"
+   }
+  }
+ }
+}
