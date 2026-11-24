@@ -27,11 +27,11 @@ function nrHalo(w,fire){const k=Math.round(w[0]/.6)+','+Math.round(w[1]/.6)+','+
  const c=hc(fire?0xff8a30:0xffc878);HALOS.push({x:w[0],y:w[1],z:w[2],r:c.r,g:c.g,b:c.b,big:!!fire});SVF.lightCount++;}
 function svfNewBatch(){KFURN.useBatch(SVF,KratorFurniture,KratorInteriors,{indexed:true});SVF.placed=[];SVF.missing={};SVF.cfg.tags=SVTAGS;SVF.lightCount=0;}
 function svfWealth(rec){const w=rec&&rec.tags&&rec.tags.wealth;return w==='rich'?.85:w==='poor'?.25:w==='middle'?.5:.45;}
-const _fv=new THREE.Vector3(),_fd=new THREE.Vector3(),_fm3=new THREE.Matrix3();
+const _svfV=new THREE.Vector3(),_fd=new THREE.Vector3(),_fm3=new THREE.Matrix3();
 function FURNISH(key,lx,ly,lz,lry,o){o=o||{};if(!CURREC){reportErr('FURNISH '+key+' outside a builder');return null;}
  if(PLACE_DRY)return null;lry=lry||0;
- _fv.set(lx,ly||0,lz).applyMatrix4(CM);_fm3.setFromMatrix4(CM);_fd.set(Math.sin(lry),0,Math.cos(lry)).applyMatrix3(_fm3);
- const h=nrW2H(_fv.x,_fv.y,_fv.z),hd=nrW2H(_fd.x+NR_HULL.t[0],_fd.y+NR_HULL.t[1],_fd.z+NR_HULL.t[2]);
+ _svfV.set(lx,ly||0,lz).applyMatrix4(CM);_fm3.setFromMatrix4(CM);_fd.set(Math.sin(lry),0,Math.cos(lry)).applyMatrix3(_fm3);
+ const h=nrW2H(_svfV.x,_svfV.y,_svfV.z),hd=nrW2H(_fd.x+NR_HULL.t[0],_fd.y+NR_HULL.t[1],_fd.z+NR_HULL.t[2]);
  const c=CURREC,seed=(DEFS[c.key].seed*7+(c.v|0)*131+(((Math.round(lx*10)*73856093)^(Math.round(lz*10)*19349663))>>>0)%9973)>>>0;
  return FURNISH_H(key,h[0],h[1],h[2],Math.atan2(hd[0],hd[2]),o,{building:c.tid,list:c.furniture,seed,wealth:o.wealth!=null?o.wealth:svfWealth(c),room:o.room||null});}
 /* in the HULL frame, outside any builder: (hx, hy, hz) and the heading hry about the hull's up */
