@@ -33,7 +33,7 @@
     "biomes/eastabyss/tex/matreed.albedo.webp": "4147f67ce52378bd10985ce99095f83b55cb8190bccd3224d77165ce341e3ee3",
     "biomes/eastabyss/tex/moss.albedo.webp": "5ad331c124e0537da379da03dd82b75c33a2987825e53e5f751dede3bbe6ec68",
     "biomes/eastabyss/tex/oak.albedo.webp": "bb2be976498783f30ad4814bcc12e60f0c1289f1b6a13afda9cfc1520124f2e2",
-    "biomes/eastabyss/tex/pack.json": "41f2e6c00f1be1bc10a55a905cc6958a40ca18d0482e5821fae5649a42911bbc",
+    "biomes/eastabyss/tex/pack.json": "53d6d772404c1b3ec30e84e073969381f81276197db54460ca90e02873d3b167",
     "biomes/eastabyss/tex/paddle.albedo.webp": "bc03a6f5ee597a2986e35a60a3be3f597bfa2c49a65c3bc55e8e306a3853ed61",
     "biomes/eastabyss/tex/palmfrond.albedo.webp": "cb6ba65bda0b9af615bfce75e00bf74c16190cddf1957ff5a3b37142ab44d57e",
     "biomes/eastabyss/tex/reed.albedo.webp": "ea511e1e1a7fbb3a7b02c4f00df92bc94370deb35897115c9e71c9baf8a9110d",
@@ -76,7 +76,7 @@
     "biomes/sedesert/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/sedesert/tex/hang.albedo.webp": "4e035aed1942a8e14c4341be317a3eaf73f919c16bac3387f90a3adf63662ab9",
     "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
     "biomes/sedesert/tex/palmfrond.albedo.webp": "dfb04610f1a052243d428ae137b762d60fc9c8a3887ee01f3bbc7ccf77ebb874",
     "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
@@ -551,20 +551,20 @@
    "outputs": {
     "settlements/verge/build-manifest.json": "e8cab8179eb43912aee7d8a1a87ca9ce0c497114ca63c6879fde86e3158594c9",
     "settlements/verge/dist/verge.html": "0bb928319eac3a7a5f485766beb367b9f84b27f8d29cf0979c2088b73f446c6b",
-    "settlements/verge/dist/verge.tex.eastabyss.js": "0af8f809bc8dcff488e03bd9b61da1faddb338bbb1563afa06972dd4b52835a8",
+    "settlements/verge/dist/verge.tex.eastabyss.js": "a368b450c548c7cfa40795fb6441f70d22e0f4529063d0b718c34243c6751816",
     "settlements/verge/dist/verge.tex.iziz-2.js": "b113e8bf70b001488f785c8e40737d63c029a8b155f6856ae04731209b75d5c7",
     "settlements/verge/dist/verge.tex.iziz.js": "af03a00242d8d5eecae2fcb55f1eba36da6755ebe4fe120be47981d06fd01199",
     "settlements/verge/dist/verge.tex.locus.js": "d6ee0ae59ccc22c68c264c0b92dfb69bb33f99450fc8e9c1dff939ebc96960ad",
-    "settlements/verge/dist/verge.tex.sedesert.js": "7994ec8a38938608b734183773a57ffb8a0ce274cf4f614d3cbb5692b62b4463"
+    "settlements/verge/dist/verge.tex.sedesert.js": "2e215815c52c842ef78326dfe327578e3d0194c57f920ded066cc3fcc9f84b0f"
    },
    "outputs_raw": {
     "settlements/verge/build-manifest.json": "e8cab8179eb43912aee7d8a1a87ca9ce0c497114ca63c6879fde86e3158594c9",
     "settlements/verge/dist/verge.html": "0bb928319eac3a7a5f485766beb367b9f84b27f8d29cf0979c2088b73f446c6b",
-    "settlements/verge/dist/verge.tex.eastabyss.js": "0af8f809bc8dcff488e03bd9b61da1faddb338bbb1563afa06972dd4b52835a8",
+    "settlements/verge/dist/verge.tex.eastabyss.js": "a368b450c548c7cfa40795fb6441f70d22e0f4529063d0b718c34243c6751816",
     "settlements/verge/dist/verge.tex.iziz-2.js": "b113e8bf70b001488f785c8e40737d63c029a8b155f6856ae04731209b75d5c7",
     "settlements/verge/dist/verge.tex.iziz.js": "af03a00242d8d5eecae2fcb55f1eba36da6755ebe4fe120be47981d06fd01199",
     "settlements/verge/dist/verge.tex.locus.js": "d6ee0ae59ccc22c68c264c0b92dfb69bb33f99450fc8e9c1dff939ebc96960ad",
-    "settlements/verge/dist/verge.tex.sedesert.js": "7994ec8a38938608b734183773a57ffb8a0ce274cf4f614d3cbb5692b62b4463"
+    "settlements/verge/dist/verge.tex.sedesert.js": "2e215815c52c842ef78326dfe327578e3d0194c57f920ded066cc3fcc9f84b0f"
    }
   }
  }

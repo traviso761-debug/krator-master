@@ -586,7 +586,7 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
     "biomes/rift/tex/spike.albedo.webp": "e80f4e717c205b7d26c33009f255e5e186fa1ebddd36572696ab2f3479da7431",
@@ -768,10 +768,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-floor.html": "3d7d3c66af2cb675d3f4fc6e0209b75e51782a7080f0de9e8bd94a913d99ecfb"
+    "biomes/xanadu/dist/xanadu-floor.html": "b0cfe50c778435192eb496f0d174009cef57798a40b6a6081b1a5eb64b1bb2f7"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-floor.html": "3d7d3c66af2cb675d3f4fc6e0209b75e51782a7080f0de9e8bd94a913d99ecfb"
+    "biomes/xanadu/dist/xanadu-floor.html": "b0cfe50c778435192eb496f0d174009cef57798a40b6a6081b1a5eb64b1bb2f7"
    }
   },
   "build.py --station gills": {

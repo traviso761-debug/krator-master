@@ -33,21 +33,25 @@ function page(pack) {
     moss: { lib: 'card.moss', plants: 1, anchor: 'center' },                         /* a spray seen from above: fine */
     onecut: { lib: 'card.broadleaf', plants: 1, anchor: 'center', sheet: 'geometry' }, /* ONE spray cut into nine cells: refused (ehighlands' beech) */
     onecells: { lib: 'card.broadleaf', plants: 1, anchor: 'center' },               /* ...the same cut by BIO.geo.cells in the code: refused */
+    tuft: { lib: 'card.sword', plants: 9, anchor: 'centre', cell: [.34, .34, .66, .66] }, /* a sheet's centre spray by its cell on the clump, no base: refused */
+    tuftok: { lib: 'card.sword', plants: 9, anchor: 'centre', cell: [.34, .34, .66, .66], base: 'centre' }, /* ...its base declared (eastabyss' blade, 2026-11-24): fine */
     old: { lib: 'card.fern' }                                                        /* a pack before the guard: never refused, but reported */
   });
-  const M = {}; for (const k of ['fern', 'fernok', 'sheet', 'sheetcut', 'crown', 'crowncells', 'moss', 'onecut', 'onecells', 'old']) M[k] = card();
+  const M = {}; for (const k of ['fern', 'fernok', 'sheet', 'sheetcut', 'crown', 'crowncells', 'moss', 'onecut', 'onecells', 'tuft', 'tuftok', 'old']) M[k] = card();
   BIO.libSwap('k', M);
   BIO.def('fern', BIO.geo.frond(4), M.fern); BIO.def('fernok', BIO.geo.frond(4), M.fernok);
   BIO.def('sheet', new THREE.PlaneGeometry(1, 1), M.sheet); BIO.def('sheetcut', new THREE.PlaneGeometry(1, 1), M.sheetcut);
   BIO.def('crown', BIO.geo.clump(), M.crown); BIO.def('crowncells', BIO.geo.cells(BIO.geo.clump(), { n: 3 }), M.crowncells);
   BIO.def('moss', BIO.geo.clump(), M.moss); BIO.def('old', BIO.geo.frond(4), M.old);
   BIO.def('onecut', BIO.geo.clump(), M.onecut); BIO.def('onecells', BIO.geo.cells(BIO.geo.clump(), { n: 3, scale: .75 }), M.onecells);
+  BIO.def('tuft', BIO.geo.clump(), M.tuft); BIO.def('tuftok', BIO.geo.clump(), M.tuftok);
   const refused = new Set(BIO.cardFaults.map(f => f.item));
   ok('a library fern on a frond with no base is refused, through the error panel', refused.has('fern') && errs.some(e => /card fern/.test(e)), [...refused]);
   ok('a sheet drawn whole is refused; a crown sheet with no stems is refused', refused.has('sheet') && refused.has('crown'));
   ok('a ONE-plant card cut into cells is refused, by "sheet": "geometry" or by BIO.geo.cells', refused.has('onecut') && refused.has('onecells'), [...refused]);
-  ok('negative: a cut, a base, cells on a sheet, a whole centre spray and a pack that says nothing all pass', !refused.has('fernok') && !refused.has('sheetcut') && !refused.has('crowncells') && !refused.has('moss') && !refused.has('old'), [...refused]);
-  ok('each slot is refused once', BIO.cardFaults.length === 5, BIO.cardFaults.length);
+  ok('a sheet\'s plant cut by its cell on the clump with neither "base" nor "stems" is refused (tools/textures/check_cells.py NO BASE)', refused.has('tuft'), [...refused]);
+  ok('negative: a cut, a base, cells on a sheet, a whole centre spray, a cell on the clump with its base and a pack that says nothing all pass', !refused.has('fernok') && !refused.has('sheetcut') && !refused.has('crowncells') && !refused.has('moss') && !refused.has('tuftok') && !refused.has('old'), [...refused]);
+  ok('each slot is refused once', BIO.cardFaults.length === 6, BIO.cardFaults.length);
   ok('a slot whose pack says nothing of its image is listed as mute (and only it)', BIO.cardMute.length === 1 && BIO.cardMute[0] === 'old', BIO.cardMute);
   const gc = BIO.guardChecks({}), gn = BIO.guardNegatives({});
   ok('guardChecks reports the faults and the mute slot; its negatives (a fern with no base, one plant in cells) fail as they must',

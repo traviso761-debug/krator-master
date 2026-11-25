@@ -65,7 +65,7 @@
     "biomes/swbay/tex/leaflet.albedo.webp": "7f8caaecbb9f6dc09c3c2f3c9c8b1e06a0569857d77d058931e9f3339d2d26e8",
     "biomes/swbay/tex/moss.albedo.webp": "7e6f45ec671d113ba6d0efee52bea7807f626d558acd6320a3aa6f199f543ccc",
     "biomes/swbay/tex/needle.albedo.webp": "e1c483f294c4e65126490be7b091624cc99953939cdfb5f0de1f7138de21f0d6",
-    "biomes/swbay/tex/pack.json": "ed39be84cf6c6c963afa2831d04af63f435c3eb43c022ff5685f3dc6d2aef160",
+    "biomes/swbay/tex/pack.json": "38811cfbe48c5a39c9d10a2ea64ca721803022cab7e36e9f27bda075b92419c8",
     "biomes/swbay/tex/paddle.albedo.webp": "05e54c4831b4b62439052ba2a00fff76ed372beb222da4a0d2ce7e4ebd4418c7",
     "biomes/swbay/tex/palmate.albedo.webp": "4888506094dcc9156e378b1b96806f27043b80a652d622786f3f3c647aec6c65",
     "biomes/swbay/tex/prism.albedo.webp": "536f61a0fd19093d881ed893e7c2738582b1f5c19afa0dbba85fbf4eec7f7d87",
@@ -172,10 +172,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swbay/dist/swbay.html": "c71dbbcf364151feb12f300792f26e95391ba22ccb16922b2ed4c7afde3cdb94"
+    "biomes/swbay/dist/swbay.html": "fa5e8ad3c697354d6434545a6fdf190e2fd19f174757e79a4038b1bba10053d4"
    },
    "outputs_raw": {
-    "biomes/swbay/dist/swbay.html": "c71dbbcf364151feb12f300792f26e95391ba22ccb16922b2ed4c7afde3cdb94"
+    "biomes/swbay/dist/swbay.html": "fa5e8ad3c697354d6434545a6fdf190e2fd19f174757e79a4038b1bba10053d4"
    }
   },
   "build.py --station skarn": {
@@ -234,7 +234,7 @@
     "biomes/swbay/tex/leaflet.albedo.webp": "7f8caaecbb9f6dc09c3c2f3c9c8b1e06a0569857d77d058931e9f3339d2d26e8",
     "biomes/swbay/tex/moss.albedo.webp": "7e6f45ec671d113ba6d0efee52bea7807f626d558acd6320a3aa6f199f543ccc",
     "biomes/swbay/tex/needle.albedo.webp": "e1c483f294c4e65126490be7b091624cc99953939cdfb5f0de1f7138de21f0d6",
-    "biomes/swbay/tex/pack.json": "ed39be84cf6c6c963afa2831d04af63f435c3eb43c022ff5685f3dc6d2aef160",
+    "biomes/swbay/tex/pack.json": "38811cfbe48c5a39c9d10a2ea64ca721803022cab7e36e9f27bda075b92419c8",
     "biomes/swbay/tex/paddle.albedo.webp": "05e54c4831b4b62439052ba2a00fff76ed372beb222da4a0d2ce7e4ebd4418c7",
     "biomes/swbay/tex/palmate.albedo.webp": "4888506094dcc9156e378b1b96806f27043b80a652d622786f3f3c647aec6c65",
     "biomes/swbay/tex/prism.albedo.webp": "536f61a0fd19093d881ed893e7c2738582b1f5c19afa0dbba85fbf4eec7f7d87",
@@ -330,10 +330,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swbay/dist/swbay-skarn.html": "887836aa2152f5ddce77fc816e339d5dccdadac01f90335df7cf2d567fda28ea"
+    "biomes/swbay/dist/swbay-skarn.html": "64c35294cc9dec65207edad795dbfc47c7c131846a3bcbdca002d08f0cd87fc1"
    },
    "outputs_raw": {
-    "biomes/swbay/dist/swbay-skarn.html": "887836aa2152f5ddce77fc816e339d5dccdadac01f90335df7cf2d567fda28ea"
+    "biomes/swbay/dist/swbay-skarn.html": "64c35294cc9dec65207edad795dbfc47c7c131846a3bcbdca002d08f0cd87fc1"
    }
   }
  }

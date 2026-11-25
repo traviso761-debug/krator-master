@@ -42,7 +42,7 @@
     "biomes/rift/tex/broad.albedo.webp": "8e3179cbfa698cc6dcdba20a3530d29a23149c35808d9f37159d7afa92be7e56",
     "biomes/rift/tex/dragon.albedo.webp": "85c8cd00b2f7ec6e3d5d52bc4f60fa1cb2bda93feaaac0dc5ce84537da27d3c8",
     "biomes/rift/tex/grass.albedo.webp": "7f018a2eb729c7cc8330e728c45354615a6f079aa71dfcde7f83638fcecfdac3",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
@@ -146,10 +146,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/galvanic/dist/galvanic.html": "ca9fe733066ac519669d7d7f878f6eeee972c5628e6f5258ee39d07bb25e32c1"
+    "biomes/galvanic/dist/galvanic.html": "f2034b022cd599c95c293fd54d81f76b32709f307d442ff5f58ce392c154dd44"
    },
    "outputs_raw": {
-    "biomes/galvanic/dist/galvanic.html": "ca9fe733066ac519669d7d7f878f6eeee972c5628e6f5258ee39d07bb25e32c1"
+    "biomes/galvanic/dist/galvanic.html": "f2034b022cd599c95c293fd54d81f76b32709f307d442ff5f58ce392c154dd44"
    }
   },
   "build.py --station deep": {
@@ -194,7 +194,7 @@
     "biomes/rift/tex/broad.albedo.webp": "8e3179cbfa698cc6dcdba20a3530d29a23149c35808d9f37159d7afa92be7e56",
     "biomes/rift/tex/dragon.albedo.webp": "85c8cd00b2f7ec6e3d5d52bc4f60fa1cb2bda93feaaac0dc5ce84537da27d3c8",
     "biomes/rift/tex/grass.albedo.webp": "7f018a2eb729c7cc8330e728c45354615a6f079aa71dfcde7f83638fcecfdac3",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
@@ -299,10 +299,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/galvanic/dist/galvanic-deep.html": "29f6aa601dc5fa707132780f44503c86a8ed79fb92ac1588c18da836e049cdc2"
+    "biomes/galvanic/dist/galvanic-deep.html": "73b63c5d4189d39c13b2c9e5020541ce5b77c3bd3b70046448f2476a06b3a46c"
    },
    "outputs_raw": {
-    "biomes/galvanic/dist/galvanic-deep.html": "29f6aa601dc5fa707132780f44503c86a8ed79fb92ac1588c18da836e049cdc2"
+    "biomes/galvanic/dist/galvanic-deep.html": "73b63c5d4189d39c13b2c9e5020541ce5b77c3bd3b70046448f2476a06b3a46c"
    }
   },
   "build.py --station gossan": {
@@ -347,7 +347,7 @@
     "biomes/rift/tex/broad.albedo.webp": "8e3179cbfa698cc6dcdba20a3530d29a23149c35808d9f37159d7afa92be7e56",
     "biomes/rift/tex/dragon.albedo.webp": "85c8cd00b2f7ec6e3d5d52bc4f60fa1cb2bda93feaaac0dc5ce84537da27d3c8",
     "biomes/rift/tex/grass.albedo.webp": "7f018a2eb729c7cc8330e728c45354615a6f079aa71dfcde7f83638fcecfdac3",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
@@ -452,10 +452,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/galvanic/dist/galvanic-gossan.html": "2ecc9e5135b286a73298c43bb2bbce704d14a771576398001ee76dd2d53031e6"
+    "biomes/galvanic/dist/galvanic-gossan.html": "ca70c5ae81de6576146b3240a6b1d6600b30b3a4763e3484f6cfa84dc2a65254"
    },
    "outputs_raw": {
-    "biomes/galvanic/dist/galvanic-gossan.html": "2ecc9e5135b286a73298c43bb2bbce704d14a771576398001ee76dd2d53031e6"
+    "biomes/galvanic/dist/galvanic-gossan.html": "ca70c5ae81de6576146b3240a6b1d6600b30b3a4763e3484f6cfa84dc2a65254"
    }
   }
  }

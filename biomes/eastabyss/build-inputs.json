@@ -50,7 +50,7 @@
     "biomes/eastabyss/tex/matreed.albedo.webp": "4147f67ce52378bd10985ce99095f83b55cb8190bccd3224d77165ce341e3ee3",
     "biomes/eastabyss/tex/moss.albedo.webp": "5ad331c124e0537da379da03dd82b75c33a2987825e53e5f751dede3bbe6ec68",
     "biomes/eastabyss/tex/oak.albedo.webp": "bb2be976498783f30ad4814bcc12e60f0c1289f1b6a13afda9cfc1520124f2e2",
-    "biomes/eastabyss/tex/pack.json": "41f2e6c00f1be1bc10a55a905cc6958a40ca18d0482e5821fae5649a42911bbc",
+    "biomes/eastabyss/tex/pack.json": "53d6d772404c1b3ec30e84e073969381f81276197db54460ca90e02873d3b167",
     "biomes/eastabyss/tex/paddle.albedo.webp": "bc03a6f5ee597a2986e35a60a3be3f597bfa2c49a65c3bc55e8e306a3853ed61",
     "biomes/eastabyss/tex/palmfrond.albedo.webp": "cb6ba65bda0b9af615bfce75e00bf74c16190cddf1957ff5a3b37142ab44d57e",
     "biomes/eastabyss/tex/reed.albedo.webp": "ea511e1e1a7fbb3a7b02c4f00df92bc94370deb35897115c9e71c9baf8a9110d",
@@ -81,7 +81,7 @@
     "biomes/sedesert/src/50-biome-sedesert-species.js": "b04ddad3aea8ff4a0c4a7105a7bd561445d0a815916841136e8641cec3452b15",
     "biomes/sedesert/src/55-biome-sedesert-trees.js": "7e33caf4a07bc5f335dcb47ee565ad0a71cdb7ddd7f76d3a0ae2c5912bd0c232",
     "biomes/sedesert/tex/bark2.albedo.webp": "e8bba0bcb8cafaa6aedd2d3afd35124102ab8c83524302c03b193d610f8e461e",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/strap.albedo.webp": "200edf7b8332a80eef6db9f1257af6019b8be47143a53897e4872749d6bc9dac",
     "biomes/sedesert/tex/wood.albedo.webp": "d6262fbd50ca60efb74a8d0b79c70c7e7956c0a0c48be762c6f880c48ccb935f",
     "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
@@ -157,10 +157,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/eastabyss/dist/eastabyss.html": "4723a7453abdd172f7b99dba36888ac03f7ec316aa1fe4e2c55f2da956f12b5d"
+    "biomes/eastabyss/dist/eastabyss.html": "d499e2916c3ced0a9fd45a3a47b358f7a2983829631496d7ed0ce8907f71801f"
    },
    "outputs_raw": {
-    "biomes/eastabyss/dist/eastabyss.html": "4723a7453abdd172f7b99dba36888ac03f7ec316aa1fe4e2c55f2da956f12b5d"
+    "biomes/eastabyss/dist/eastabyss.html": "d499e2916c3ced0a9fd45a3a47b358f7a2983829631496d7ed0ce8907f71801f"
    }
   },
   "build.py --station lakes": {
@@ -212,7 +212,7 @@
     "biomes/eastabyss/tex/matreed.albedo.webp": "4147f67ce52378bd10985ce99095f83b55cb8190bccd3224d77165ce341e3ee3",
     "biomes/eastabyss/tex/moss.albedo.webp": "5ad331c124e0537da379da03dd82b75c33a2987825e53e5f751dede3bbe6ec68",
     "biomes/eastabyss/tex/oak.albedo.webp": "bb2be976498783f30ad4814bcc12e60f0c1289f1b6a13afda9cfc1520124f2e2",
-    "biomes/eastabyss/tex/pack.json": "41f2e6c00f1be1bc10a55a905cc6958a40ca18d0482e5821fae5649a42911bbc",
+    "biomes/eastabyss/tex/pack.json": "53d6d772404c1b3ec30e84e073969381f81276197db54460ca90e02873d3b167",
     "biomes/eastabyss/tex/paddle.albedo.webp": "bc03a6f5ee597a2986e35a60a3be3f597bfa2c49a65c3bc55e8e306a3853ed61",
     "biomes/eastabyss/tex/palmfrond.albedo.webp": "cb6ba65bda0b9af615bfce75e00bf74c16190cddf1957ff5a3b37142ab44d57e",
     "biomes/eastabyss/tex/reed.albedo.webp": "ea511e1e1a7fbb3a7b02c4f00df92bc94370deb35897115c9e71c9baf8a9110d",
@@ -243,7 +243,7 @@
     "biomes/sedesert/src/50-biome-sedesert-species.js": "b04ddad3aea8ff4a0c4a7105a7bd561445d0a815916841136e8641cec3452b15",
     "biomes/sedesert/src/55-biome-sedesert-trees.js": "7e33caf4a07bc5f335dcb47ee565ad0a71cdb7ddd7f76d3a0ae2c5912bd0c232",
     "biomes/sedesert/tex/bark2.albedo.webp": "e8bba0bcb8cafaa6aedd2d3afd35124102ab8c83524302c03b193d610f8e461e",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/strap.albedo.webp": "200edf7b8332a80eef6db9f1257af6019b8be47143a53897e4872749d6bc9dac",
     "biomes/sedesert/tex/wood.albedo.webp": "d6262fbd50ca60efb74a8d0b79c70c7e7956c0a0c48be762c6f880c48ccb935f",
     "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
@@ -320,10 +320,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/eastabyss/dist/eastabyss-lakes.html": "1fb6ba1b5f1f89e9ac983d94171436d9f25560ef7ffb4b1771f27be13f5069df"
+    "biomes/eastabyss/dist/eastabyss-lakes.html": "70cb3779786e3f656edee67bbb86466b41c0554360345116d3372f0a059d611a"
    },
    "outputs_raw": {
-    "biomes/eastabyss/dist/eastabyss-lakes.html": "1fb6ba1b5f1f89e9ac983d94171436d9f25560ef7ffb4b1771f27be13f5069df"
+    "biomes/eastabyss/dist/eastabyss-lakes.html": "70cb3779786e3f656edee67bbb86466b41c0554360345116d3372f0a059d611a"
    }
   }
  }

@@ -142,7 +142,8 @@
     0.34,
     0.66,
     0.66
-   ]
+   ],
+   "base": "centre"
   },
   "seedfrond": {
    "lib": "card.fern",
@@ -228,7 +229,8 @@
     0.34,
     0.66,
     0.66
-   ]
+   ],
+   "base": "centre"
   },
   "broad": {
    "lib": "card.broadleaf",
@@ -726,7 +728,13 @@
    },
    "metal": 0,
    "normalScale": 1.0,
-   "size": 512
+   "size": 512,
+   "cell": [
+    0.495,
+    0.022,
+    0.97,
+    0.976
+   ]
   },
   "groundDetail": {
    "lib": "ground.gravelly_sand",

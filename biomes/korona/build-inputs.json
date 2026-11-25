@@ -758,7 +758,7 @@
     "biomes/sedesert/tex/grass.albedo.webp": "e019d9b46819c7279e9e949535e93888842a4d665f69909e798978fa4fed7da7",
     "biomes/sedesert/tex/hang.albedo.webp": "4e035aed1942a8e14c4341be317a3eaf73f919c16bac3387f90a3adf63662ab9",
     "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
     "biomes/sedesert/tex/palmfrond.albedo.webp": "dfb04610f1a052243d428ae137b762d60fc9c8a3887ee01f3bbc7ccf77ebb874",
     "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
@@ -855,14 +855,14 @@
     "biomes/korona/dist/korona.tex.hyperjungle.js": "cbf9f0fe4bd2e184308d253819b8f332edaf461907e1631a6d52032855a18bde",
     "biomes/korona/dist/korona.tex.korona.js": "2d7d238afd0b10e56c7b268bde33bb37bbeaa9c308123a38f5b0eae13bc6fefb",
     "biomes/korona/dist/korona.tex.necanyons.js": "c33a23ef0c6a147fb48455d9dc8c2e14fea048f13f543f578f69e2d07296aec5",
-    "biomes/korona/dist/korona.tex.sedesert.js": "fc22f398893a10a03c07818d81169e168e5fe6ff4fbd8b3706bbfa1f19461821"
+    "biomes/korona/dist/korona.tex.sedesert.js": "57cbd25f9f5623ebd9cce3c51ca73138e52909d29d32370d1a2eeaf29ba34bfd"
    },
    "outputs_raw": {
     "biomes/korona/dist/korona-gorge.html": "47327cfbe98d763e2fe12275ea8beb96133d6a312de978ae489f63481995b508",
     "biomes/korona/dist/korona.tex.hyperjungle.js": "cbf9f0fe4bd2e184308d253819b8f332edaf461907e1631a6d52032855a18bde",
     "biomes/korona/dist/korona.tex.korona.js": "2d7d238afd0b10e56c7b268bde33bb37bbeaa9c308123a38f5b0eae13bc6fefb",
     "biomes/korona/dist/korona.tex.necanyons.js": "c33a23ef0c6a147fb48455d9dc8c2e14fea048f13f543f578f69e2d07296aec5",
-    "biomes/korona/dist/korona.tex.sedesert.js": "fc22f398893a10a03c07818d81169e168e5fe6ff4fbd8b3706bbfa1f19461821"
+    "biomes/korona/dist/korona.tex.sedesert.js": "57cbd25f9f5623ebd9cce3c51ca73138e52909d29d32370d1a2eeaf29ba34bfd"
    }
   },
   "build.py --station hoar": {
@@ -1953,7 +1953,7 @@
     "biomes/sedesert/tex/grass.albedo.webp": "e019d9b46819c7279e9e949535e93888842a4d665f69909e798978fa4fed7da7",
     "biomes/sedesert/tex/hang.albedo.webp": "4e035aed1942a8e14c4341be317a3eaf73f919c16bac3387f90a3adf63662ab9",
     "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
     "biomes/sedesert/tex/palmfrond.albedo.webp": "dfb04610f1a052243d428ae137b762d60fc9c8a3887ee01f3bbc7ccf77ebb874",
     "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
@@ -2053,7 +2053,7 @@
     "biomes/korona/dist/korona.tex.korona.js": "2d7d238afd0b10e56c7b268bde33bb37bbeaa9c308123a38f5b0eae13bc6fefb",
     "biomes/korona/dist/korona.tex.necanyons.js": "c33a23ef0c6a147fb48455d9dc8c2e14fea048f13f543f578f69e2d07296aec5",
     "biomes/korona/dist/korona.tex.nhighlands.js": "a3254c3fd289a9f79d30f4a131106ef79a8ed9388c2749dd6b5f4fa8eb2ee525",
-    "biomes/korona/dist/korona.tex.sedesert.js": "fc22f398893a10a03c07818d81169e168e5fe6ff4fbd8b3706bbfa1f19461821"
+    "biomes/korona/dist/korona.tex.sedesert.js": "57cbd25f9f5623ebd9cce3c51ca73138e52909d29d32370d1a2eeaf29ba34bfd"
    },
    "outputs_raw": {
     "biomes/korona/dist/korona-trench.html": "8ffb695a53996da1e8c4e3cca795ddf82307ede7ad2f3cb377e95839c690f3ae",
@@ -2061,7 +2061,7 @@
     "biomes/korona/dist/korona.tex.korona.js": "2d7d238afd0b10e56c7b268bde33bb37bbeaa9c308123a38f5b0eae13bc6fefb",
     "biomes/korona/dist/korona.tex.necanyons.js": "c33a23ef0c6a147fb48455d9dc8c2e14fea048f13f543f578f69e2d07296aec5",
     "biomes/korona/dist/korona.tex.nhighlands.js": "a3254c3fd289a9f79d30f4a131106ef79a8ed9388c2749dd6b5f4fa8eb2ee525",
-    "biomes/korona/dist/korona.tex.sedesert.js": "fc22f398893a10a03c07818d81169e168e5fe6ff4fbd8b3706bbfa1f19461821"
+    "biomes/korona/dist/korona.tex.sedesert.js": "57cbd25f9f5623ebd9cce3c51ca73138e52909d29d32370d1a2eeaf29ba34bfd"
    }
   }
  }

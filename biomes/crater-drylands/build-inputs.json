@@ -245,7 +245,7 @@
     "biomes/swbay/tex/leaflet.albedo.webp": "7f8caaecbb9f6dc09c3c2f3c9c8b1e06a0569857d77d058931e9f3339d2d26e8",
     "biomes/swbay/tex/moss.albedo.webp": "7e6f45ec671d113ba6d0efee52bea7807f626d558acd6320a3aa6f199f543ccc",
     "biomes/swbay/tex/needle.albedo.webp": "e1c483f294c4e65126490be7b091624cc99953939cdfb5f0de1f7138de21f0d6",
-    "biomes/swbay/tex/pack.json": "ed39be84cf6c6c963afa2831d04af63f435c3eb43c022ff5685f3dc6d2aef160",
+    "biomes/swbay/tex/pack.json": "38811cfbe48c5a39c9d10a2ea64ca721803022cab7e36e9f27bda075b92419c8",
     "biomes/swbay/tex/paddle.albedo.webp": "05e54c4831b4b62439052ba2a00fff76ed372beb222da4a0d2ce7e4ebd4418c7",
     "biomes/swbay/tex/palmate.albedo.webp": "4888506094dcc9156e378b1b96806f27043b80a652d622786f3f3c647aec6c65",
     "biomes/swbay/tex/prism.albedo.webp": "536f61a0fd19093d881ed893e7c2738582b1f5c19afa0dbba85fbf4eec7f7d87",
@@ -359,10 +359,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "c3aa7fdf24d5e4c83b75430d67219d004677bef3945865b965f388673adcf45c"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "a1d16aa9cca4f3b489da726c171538ea5bb27bb10c2d55bc8fdda9b7c3f44725"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "c3aa7fdf24d5e4c83b75430d67219d004677bef3945865b965f388673adcf45c"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "a1d16aa9cca4f3b489da726c171538ea5bb27bb10c2d55bc8fdda9b7c3f44725"
    }
   },
   "build.py --station salt": {
@@ -671,7 +671,7 @@
     "biomes/sedesert/tex/bloom.albedo.webp": "d54be9636ebe21399a7856672a5aedcdf7bcc32384186519a770dcba8af83bff",
     "biomes/sedesert/tex/column.albedo.webp": "775c49442d97117c3048e91e03647f9f31662ca65e80b1f7a87a2069ece33968",
     "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
     "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
     "biomes/sedesert/tex/small.albedo.webp": "aa19f7598922a485528141c667cefd50278bea5f84281e2bdaf7f925b4e303a5",
@@ -784,10 +784,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-s.html": "e397cec036bdeb19f58acad8642853439770a4728c0b2b072049b2800ead759c"
+    "biomes/crater-drylands/dist/crater-drylands-s.html": "0dfaaed71c4d9404200d54392b3fd3326725035fd4140e464532d7613f22be6e"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-s.html": "e397cec036bdeb19f58acad8642853439770a4728c0b2b072049b2800ead759c"
+    "biomes/crater-drylands/dist/crater-drylands-s.html": "0dfaaed71c4d9404200d54392b3fd3326725035fd4140e464532d7613f22be6e"
    }
   }
  }

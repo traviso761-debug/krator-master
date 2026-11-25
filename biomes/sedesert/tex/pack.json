@@ -3,6 +3,7 @@
  "families": {
   "aloe": {
    "anchor": "center",
+   "base": "centre",
    "breakup": null,
    "card": true,
    "cell": [
@@ -902,6 +903,7 @@
   },
   "strap": {
    "anchor": "center",
+   "base": "centre",
    "breakup": null,
    "card": true,
    "cell": [

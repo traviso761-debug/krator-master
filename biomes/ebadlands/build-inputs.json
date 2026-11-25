@@ -652,7 +652,7 @@
     "biomes/eastabyss/src/50-biome-eastabyss-species.js": "32c7d8aafbeef97abca77d097970edc2e0de66a2c2aa66b8860e24f6699e716c",
     "biomes/eastabyss/src/55-biome-eastabyss-trees.js": "b3070b97d83daa0cad5a9d7277f1a3bd4e3672edb5415202f543f69c005f131b",
     "biomes/eastabyss/tex/bark2.albedo.webp": "17c51765680ec26b9a0d1a49a3914ebc765ab2c6712a5acfac25b81ba97b3f6c",
-    "biomes/eastabyss/tex/pack.json": "41f2e6c00f1be1bc10a55a905cc6958a40ca18d0482e5821fae5649a42911bbc",
+    "biomes/eastabyss/tex/pack.json": "53d6d772404c1b3ec30e84e073969381f81276197db54460ca90e02873d3b167",
     "biomes/ebadlands/KNOWN_ISSUES.md": "52dc8b21acddf88e9c3c14a7a256a22310e1a0c57f77df3af21f96a985711528",
     "biomes/ebadlands/PORT.md": "f87f1df771e76ea9e6411db44aa410809db20b17139d7adabd4564a53b120efa",
     "biomes/ebadlands/build.py": "a3a273bed7128d4ef38d6cba258ff4c82faf6f5d5c38e3c53e6bcf0b80f1a76b",

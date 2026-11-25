@@ -32,7 +32,7 @@
     "biomes/eastabyss/tex/matreed.albedo.webp": "4147f67ce52378bd10985ce99095f83b55cb8190bccd3224d77165ce341e3ee3",
     "biomes/eastabyss/tex/moss.albedo.webp": "5ad331c124e0537da379da03dd82b75c33a2987825e53e5f751dede3bbe6ec68",
     "biomes/eastabyss/tex/oak.albedo.webp": "bb2be976498783f30ad4814bcc12e60f0c1289f1b6a13afda9cfc1520124f2e2",
-    "biomes/eastabyss/tex/pack.json": "41f2e6c00f1be1bc10a55a905cc6958a40ca18d0482e5821fae5649a42911bbc",
+    "biomes/eastabyss/tex/pack.json": "53d6d772404c1b3ec30e84e073969381f81276197db54460ca90e02873d3b167",
     "biomes/eastabyss/tex/paddle.albedo.webp": "bc03a6f5ee597a2986e35a60a3be3f597bfa2c49a65c3bc55e8e306a3853ed61",
     "biomes/eastabyss/tex/palmfrond.albedo.webp": "cb6ba65bda0b9af615bfce75e00bf74c16190cddf1957ff5a3b37142ab44d57e",
     "biomes/eastabyss/tex/reed.albedo.webp": "ea511e1e1a7fbb3a7b02c4f00df92bc94370deb35897115c9e71c9baf8a9110d",
@@ -558,7 +558,7 @@
    "outputs": {
     "settlements/mungo/build-manifest.json": "8babeba66f9817b9e88bf1e229299763f3ef7b57f918877e7356b878da90d4f9",
     "settlements/mungo/dist/mungo.html": "e6a30d3b22b9ba36319d13eece4cbe979f38e7ce597d753060ee37c571757933",
-    "settlements/mungo/dist/mungo.tex.eastabyss.js": "ac515599ed790adf24c76779dd15cd098d4840c535cb0c9c1a01ee74a7c6a780",
+    "settlements/mungo/dist/mungo.tex.eastabyss.js": "51ed500f303a67852a106eb6932f3050a2d77d06aa1bcdddeb19d41ae1709531",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",
     "settlements/mungo/dist/mungo.tex.reedlake.js": "bfc93e8ee9ed4fb3fd7eb4161573982c155a9862e53eb014117744e7d378b372"
@@ -566,7 +566,7 @@
    "outputs_raw": {
     "settlements/mungo/build-manifest.json": "8babeba66f9817b9e88bf1e229299763f3ef7b57f918877e7356b878da90d4f9",
     "settlements/mungo/dist/mungo.html": "e6a30d3b22b9ba36319d13eece4cbe979f38e7ce597d753060ee37c571757933",
-    "settlements/mungo/dist/mungo.tex.eastabyss.js": "ac515599ed790adf24c76779dd15cd098d4840c535cb0c9c1a01ee74a7c6a780",
+    "settlements/mungo/dist/mungo.tex.eastabyss.js": "51ed500f303a67852a106eb6932f3050a2d77d06aa1bcdddeb19d41ae1709531",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",
     "settlements/mungo/dist/mungo.tex.reedlake.js": "bfc93e8ee9ed4fb3fd7eb4161573982c155a9862e53eb014117744e7d378b372"

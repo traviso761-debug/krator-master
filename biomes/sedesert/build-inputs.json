@@ -7,7 +7,7 @@
     "biomes/eastabyss/src/55-biome-eastabyss-trees.js": "b3070b97d83daa0cad5a9d7277f1a3bd4e3672edb5415202f543f69c005f131b",
     "biomes/eastabyss/tex/bark2.albedo.webp": "17c51765680ec26b9a0d1a49a3914ebc765ab2c6712a5acfac25b81ba97b3f6c",
     "biomes/eastabyss/tex/bloom.albedo.webp": "ac44398821df290ac9aba327a995674a7c9960b03214a9bedcfcf1d283f4acee",
-    "biomes/eastabyss/tex/pack.json": "41f2e6c00f1be1bc10a55a905cc6958a40ca18d0482e5821fae5649a42911bbc",
+    "biomes/eastabyss/tex/pack.json": "53d6d772404c1b3ec30e84e073969381f81276197db54460ca90e02873d3b167",
     "biomes/eastabyss/tex/paddle.albedo.webp": "bc03a6f5ee597a2986e35a60a3be3f597bfa2c49a65c3bc55e8e306a3853ed61",
     "biomes/sedesert/KNOWN_ISSUES.md": "d16cfe6df18f62c1c572aa7eeae929aacd0f11a0b744372cb1a4134511ca0172",
     "biomes/sedesert/PORT.md": "aeaa27341cf9ff06a9f6528e946c87f913a86f0e3c1891d2fca9e2a3174e8fae",
@@ -46,7 +46,7 @@
     "biomes/sedesert/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/sedesert/tex/hang.albedo.webp": "4e035aed1942a8e14c4341be317a3eaf73f919c16bac3387f90a3adf63662ab9",
     "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
     "biomes/sedesert/tex/palmfrond.albedo.webp": "dfb04610f1a052243d428ae137b762d60fc9c8a3887ee01f3bbc7ccf77ebb874",
     "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
@@ -156,10 +156,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert.html": "1c479baacb57e8c3448ad1c2b479096208947ef4358c3440afbee49884cfb037"
+    "biomes/sedesert/dist/sedesert.html": "f62b98c989dc8324ad9adfebd9816fabdeddf9ff785be2cea55f395bab38277b"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert.html": "1c479baacb57e8c3448ad1c2b479096208947ef4358c3440afbee49884cfb037"
+    "biomes/sedesert/dist/sedesert.html": "f62b98c989dc8324ad9adfebd9816fabdeddf9ff785be2cea55f395bab38277b"
    }
   },
   "build.py --station bowl": {
@@ -231,7 +231,7 @@
     "biomes/sedesert/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/sedesert/tex/hang.albedo.webp": "4e035aed1942a8e14c4341be317a3eaf73f919c16bac3387f90a3adf63662ab9",
     "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
     "biomes/sedesert/tex/palmfrond.albedo.webp": "dfb04610f1a052243d428ae137b762d60fc9c8a3887ee01f3bbc7ccf77ebb874",
     "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
@@ -344,10 +344,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-bowl.html": "75a919229dd8c20a27df3f54e85bf177e474cf105632bbc7dd435517fe1d5ba2"
+    "biomes/sedesert/dist/sedesert-bowl.html": "f4448a405a0468d70a80c7784c1eac148ecab5db77d967640a2771a374c7cf72"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-bowl.html": "75a919229dd8c20a27df3f54e85bf177e474cf105632bbc7dd435517fe1d5ba2"
+    "biomes/sedesert/dist/sedesert-bowl.html": "f4448a405a0468d70a80c7784c1eac148ecab5db77d967640a2771a374c7cf72"
    }
   },
   "build.py --station mantis": {
@@ -429,7 +429,7 @@
     "biomes/sedesert/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/sedesert/tex/hang.albedo.webp": "4e035aed1942a8e14c4341be317a3eaf73f919c16bac3387f90a3adf63662ab9",
     "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
     "biomes/sedesert/tex/palmfrond.albedo.webp": "dfb04610f1a052243d428ae137b762d60fc9c8a3887ee01f3bbc7ccf77ebb874",
     "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
@@ -543,10 +543,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-mantis.html": "7c1e5b82e77e9387e3f6ddf4f693440baeb3a82bd8b230c3cfa82bdb7180117f"
+    "biomes/sedesert/dist/sedesert-mantis.html": "0c9182d95d9c4ed6929b66fc9b2f5c5cf78abf9d1b92c694e053db6a2e5fb7c7"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-mantis.html": "7c1e5b82e77e9387e3f6ddf4f693440baeb3a82bd8b230c3cfa82bdb7180117f"
+    "biomes/sedesert/dist/sedesert-mantis.html": "0c9182d95d9c4ed6929b66fc9b2f5c5cf78abf9d1b92c694e053db6a2e5fb7c7"
    }
   },
   "build.py --station steppe": {
@@ -638,7 +638,7 @@
     "biomes/sedesert/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/sedesert/tex/hang.albedo.webp": "4e035aed1942a8e14c4341be317a3eaf73f919c16bac3387f90a3adf63662ab9",
     "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
-    "biomes/sedesert/tex/pack.json": "319414dc2e3fcc0e3eb1e0d958d7c9ccdfce88f30ba42241c371cdf0a241653c",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
     "biomes/sedesert/tex/palmfrond.albedo.webp": "dfb04610f1a052243d428ae137b762d60fc9c8a3887ee01f3bbc7ccf77ebb874",
     "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
@@ -753,10 +753,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-steppe.html": "aca934785d5747f832fb3b81f7214910c8d4b628a8701f229506e35909584474"
+    "biomes/sedesert/dist/sedesert-steppe.html": "bc2482972314fa7fff2ead0dae5036d182023848706240d1c75aaf8243d8547c"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-steppe.html": "aca934785d5747f832fb3b81f7214910c8d4b628a8701f229506e35909584474"
+    "biomes/sedesert/dist/sedesert-steppe.html": "bc2482972314fa7fff2ead0dae5036d182023848706240d1c75aaf8243d8547c"
    }
   }
  }

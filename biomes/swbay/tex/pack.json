@@ -1182,6 +1182,7 @@
   },
   "sword": {
    "anchor": "center",
+   "base": "centre",
    "breakup": null,
    "card": true,
    "cell": [

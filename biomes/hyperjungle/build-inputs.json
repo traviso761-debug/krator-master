@@ -626,7 +626,7 @@
     "biomes/eastabyss/tex/grass.albedo.webp": "8a5eac2b5d8bb205b1bdfbc82f586100d7481f693f33015c885facbca51dee46",
     "biomes/eastabyss/tex/leaflet.albedo.webp": "28433f72a964fb599ed181e0bc6756d806e8f69f2f926430ffe5b54c1637939d",
     "biomes/eastabyss/tex/oak.albedo.webp": "bb2be976498783f30ad4814bcc12e60f0c1289f1b6a13afda9cfc1520124f2e2",
-    "biomes/eastabyss/tex/pack.json": "41f2e6c00f1be1bc10a55a905cc6958a40ca18d0482e5821fae5649a42911bbc",
+    "biomes/eastabyss/tex/pack.json": "53d6d772404c1b3ec30e84e073969381f81276197db54460ca90e02873d3b167",
     "biomes/eastabyss/tex/paddle.albedo.webp": "bc03a6f5ee597a2986e35a60a3be3f597bfa2c49a65c3bc55e8e306a3853ed61",
     "biomes/eastabyss/tex/palmfrond.albedo.webp": "cb6ba65bda0b9af615bfce75e00bf74c16190cddf1957ff5a3b37142ab44d57e",
     "biomes/eastabyss/tex/round.albedo.webp": "1824c07723c581192e6a6c6e79ffe0f32878b1fb31da08ac1769a8055411c68b",
@@ -768,10 +768,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/hyperjungle/dist/hyperjungle-savanna.html": "5d1675662c57f8bfcb6c69c61d0f22eae63818f067a4470ee696eb931bc7b51b"
+    "biomes/hyperjungle/dist/hyperjungle-savanna.html": "81a2071a58800d553d63281ebdb52ff3089ca633979621d0ecd1627dad4a4e5d"
    },
    "outputs_raw": {
-    "biomes/hyperjungle/dist/hyperjungle-savanna.html": "5d1675662c57f8bfcb6c69c61d0f22eae63818f067a4470ee696eb931bc7b51b"
+    "biomes/hyperjungle/dist/hyperjungle-savanna.html": "81a2071a58800d553d63281ebdb52ff3089ca633979621d0ecd1627dad4a4e5d"
    }
   }
  }

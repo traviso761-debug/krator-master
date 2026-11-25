@@ -58,7 +58,7 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
     "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
@@ -137,10 +137,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift.html": "e0e793b3d59e3591bacbe80c6f78e5ec18632dd49d22965b0052dd8652d4fb8d"
+    "biomes/rift/dist/rift.html": "3aaab0e65f472892be5589893400918eec7e7699202ae342742f4651866770f7"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift.html": "e0e793b3d59e3591bacbe80c6f78e5ec18632dd49d22965b0052dd8652d4fb8d"
+    "biomes/rift/dist/rift.html": "3aaab0e65f472892be5589893400918eec7e7699202ae342742f4651866770f7"
    }
   },
   "build.py --station highland": {
@@ -204,7 +204,7 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
     "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
@@ -284,10 +284,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-highland.html": "3decb01cd9e1eba1a9f614ab81065dbbaaa2fd1120388d7ecbd4da97c42bde50"
+    "biomes/rift/dist/rift-highland.html": "18f9be012b4e1961274e743704b0408f5da8805353d9a9299ee2b7113c058772"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-highland.html": "3decb01cd9e1eba1a9f614ab81065dbbaaa2fd1120388d7ecbd4da97c42bde50"
+    "biomes/rift/dist/rift-highland.html": "18f9be012b4e1961274e743704b0408f5da8805353d9a9299ee2b7113c058772"
    }
   },
   "build.py --station jungle": {
@@ -350,7 +350,7 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
     "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
@@ -430,10 +430,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-jungle.html": "b60e174b526711bc4440c65387b985ec9375308ebbf528404987feea5835b0f6"
+    "biomes/rift/dist/rift-jungle.html": "ef14e1fb59368e378ac26ca8583dfd3e773a903fc27a9dc25f2d24366d40b245"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-jungle.html": "b60e174b526711bc4440c65387b985ec9375308ebbf528404987feea5835b0f6"
+    "biomes/rift/dist/rift-jungle.html": "ef14e1fb59368e378ac26ca8583dfd3e773a903fc27a9dc25f2d24366d40b245"
    }
   },
   "build.py --station maze": {
@@ -495,7 +495,7 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
     "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
@@ -644,7 +644,7 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
     "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
@@ -724,10 +724,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-plateau.html": "2ec98d29fef27f68ea8b9e079a9be3422238735d0c3db487517757b94eb13ee1"
+    "biomes/rift/dist/rift-plateau.html": "99ba97bb18e9e364557ad199fb1083f39506434ee773f1144968b3c17c503724"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-plateau.html": "2ec98d29fef27f68ea8b9e079a9be3422238735d0c3db487517757b94eb13ee1"
+    "biomes/rift/dist/rift-plateau.html": "99ba97bb18e9e364557ad199fb1083f39506434ee773f1144968b3c17c503724"
    }
   },
   "build.py --station savannah": {
@@ -799,7 +799,7 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "f44c7013b0132d1e42b5abf7a9b3ab2d357cd1050e1e42b48031f552b37994c1",
+    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
     "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
@@ -879,10 +879,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-savannah.html": "e9754f82dd8d012e2a78b6105d08e6c678663c971e9b87190b67b0a1606c124c"
+    "biomes/rift/dist/rift-savannah.html": "ea13f0ae76dc17b82c74aea0fcee9c7f0ccb9149412ce7646d643087a76b7c5c"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-savannah.html": "e9754f82dd8d012e2a78b6105d08e6c678663c971e9b87190b67b0a1606c124c"
+    "biomes/rift/dist/rift-savannah.html": "ea13f0ae76dc17b82c74aea0fcee9c7f0ccb9149412ce7646d643087a76b7c5c"
    }
   }
  }
