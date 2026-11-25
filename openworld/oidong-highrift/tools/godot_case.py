@@ -221,13 +221,16 @@ FLORA_LIB_JS = """([opt]) => {
 }"""
 
 
-async def _export_flora_lib_async(out_dir, micro=None, alpine=None):
+async def _export_flora_lib_async(out_dir, micro=None, alpine=None, page=None):
+    """The flora library in one evaluate (prepareFloraLib, EXPORT.world, EXPORT.glb): no frame runs between them, so the
+    streamed flora cannot take the prototypes' pools back. page: another region's page (openworld/pinnacle's case)."""
     import harness as H
     from playwright.async_api import async_playwright
+    page = page or PAGE
     shutil.rmtree(out_dir, ignore_errors=True)
     os.makedirs(out_dir, exist_ok=True)
     q = build_query(micro=micro, alpine=alpine)
-    page_abs = os.path.join(ROOT, PAGE)
+    page_abs = os.path.join(ROOT, page)
     async with async_playwright() as p:
         b = await H.launch_chromium(p)
         with H.serve(ROOT) as port:
@@ -258,7 +261,7 @@ async def _export_flora_lib_async(out_dir, micro=None, alpine=None):
     tex_sz = _copy_library_packs(H, w, page_abs, out_dir)
     if tex_sz:
         files['tex/'] = tex_sz
-    meta = {'case': 'flora', 'page': PAGE, 'kind': 'flora-lib', 'route': 'WORLD_EXPORT.prepareFloraLib (core/export)',
+    meta = {'case': 'flora', 'page': page, 'kind': 'flora-lib', 'route': 'WORLD_EXPORT.prepareFloraLib (core/export)',
             'box': [-16, -16, 16, 16], 'sections': w['sections'], 'files': files, 'injected': injected,
             'stats': w['stats'], 'glb': res.get('glbStats'), 'check': res['check']['joins'],
             'protos': len(protos_doc.get('protos', [])), 'page_errors': [], 'exported': time.strftime('%Y-%m-%d')}

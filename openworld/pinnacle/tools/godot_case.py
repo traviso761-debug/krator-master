@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """openworld/pinnacle as a Godot krator-world-stream case (Stack B dual-region trial alongside oidong-highrift):
 
-    python3 tools/harness.py lock -- python3 openworld/pinnacle/tools/godot_case.py [--only chunks|places|index] [--micro=1|2|0]
+    python3 tools/harness.py lock -- python3 openworld/pinnacle/tools/godot_case.py [--only flora|chunks|places|index] [--micro=1|2|0]
 
 Writes godot/data/world-pinnacle/ from the built page (dist/pinnacle.html, with core/export and core/world 94 in it) and
 the baked plan (plan/sites.json):
@@ -14,7 +14,9 @@ the baked plan (plan/sites.json):
                      edge, settled across four quadrant views so hero/sapling/understory flora and camp pieces populate in full
                    - hj-canopy: 1,600 m square [-3840, 1280, -2240, 2880] deep inside the savage hyperjungle SW of the rock
                      for testing dense multi-tier jungle canopy, saplings, and understory floor in Godot Forward+
-  index.json     krator-world-stream v1 index with chunks, places, the 9 camp roads, and a primary transect route"""
+  flora/         the shared 3D flora prototype library (world.json, world.glb, tex/, protos.json) for Godot's StreamFlora,
+                 made by oidong-highrift's case's _export_flora_lib_async on this page
+  index.json     krator-world-stream v1 index with chunks, places, the camp and clearing roads, and a primary transect route"""
 import json, math, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -85,7 +87,9 @@ def roads(P):
     for S in P['sites']:
         for r in S.get('roads') or []:
             km = round(r.get('length_m', 0) / 1000.0, 2)
-            R.append({'id': r['id'], 'kind': 'camp', 'from': r.get('from'), 'to': S['id'], 'km': km,
+            # a band's track from its camp, or a clearing hamlet's road (S7's clearings, in the plan since 2026-11-23)
+            kind = 'hamlet' if '/hamlet/' in str(r.get('from') or '') else 'camp'
+            R.append({'id': r['id'], 'kind': kind, 'from': r.get('from'), 'to': S['id'], 'km': km,
                       'pts': [[round(p[0], 1), round(p[1], 1), round(p[2], 2)] for p in r['pts']],
                       'spans': r.get('spans') or []})
     # Also add a 22 km SW-to-NE hyperjungle -> Pinnacle -> savannah transect link so road_perf / streaming walks cross multiple chunks
@@ -147,9 +151,15 @@ def main():
     pl = places(P)
     os.makedirs(out_dir, exist_ok=True)
     if only in (None, 'flora'):
-        fd = os.path.join(out_dir, 'flora')
-        shutil.rmtree(fd, ignore_errors=True)
-        export(fd, [-16, -16, 16, 16], '(()=>window.WORLD_EXPORT.prepareFloraLib())()', 'items,materials,textures,registry', micro=micro)
+        # the flora library as oidong-highrift's case makes it (one evaluate: the prototypes, then the export, then
+        # protos.json for Godot's StreamFlora). Through `harness.py export --before` it came out empty: the export waits
+        # 1.5 s after --before, and the streamed flora took the prototypes' pools back in those frames
+        import asyncio, importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'oidong_godot_case', os.path.join(ROOT, 'openworld', 'oidong-highrift', 'tools', 'godot_case.py'))
+        OH = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(OH)
+        asyncio.run(OH._export_flora_lib_async(os.path.join(out_dir, 'flora'), micro=micro, page=PAGE))
     if only in (None, 'places'):
         print('places (%d): lattice-aligned 1:1 cases (step %d m), hyperjungle + camps settled' % (len(pl), PLACE_STEP), flush=True)
         for p in pl:

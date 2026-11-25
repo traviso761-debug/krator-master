@@ -1,0 +1,26 @@
+{
+  "format": "krator-horizon",
+  "version": 1,
+  "grid_box": [
+    -32000,
+    -16000,
+    16000,
+    32000
+  ],
+  "nx": 193,
+  "nz": 193,
+  "step_m": 250,
+  "reach_m": 40000,
+  "max_tan": 2.0,
+  "files": [
+    "tex/horizon0.webp",
+    "tex/horizon1.webp"
+  ],
+  "stats": {
+    "sky_vis_min": 0.8244,
+    "sky_vis_p10": 0.9978,
+    "sky_vis_mean": 0.9988,
+    "max_tan_p95": 0.1098,
+    "bytes": 131530
+  }
+}

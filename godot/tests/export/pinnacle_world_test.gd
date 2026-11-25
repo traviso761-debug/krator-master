@@ -99,8 +99,8 @@ func _build_synthetic_stream(out_dir: String, plan_dict: Dictionary) -> String:
 	for p in places:
 		_write_grid_case(out_dir.path_join(str(p["case"])), p["box"], 32.0, "pinnacle-place")
 	var rds := []
-	for r in S0.get("roads", []):
-		rds.append({"id": r["id"], "kind": "camp", "from": r["from"], "to": S0["id"], "pts": r["pts"], "spans": []})
+	for r in S0.get("roads", []):   # as godot_case.py roads(): a band's track, or a clearing hamlet's road
+		rds.append({"id": r["id"], "kind": "hamlet" if str(r["from"]).contains("/hamlet/") else "camp", "from": r["from"], "to": S0["id"], "pts": r["pts"], "spans": []})
 	rds.append({
 		"id": "pinnacle/transect", "kind": "link", "from": "hj-canopy", "to": S0["id"], "km": 28.4,
 		"pts": [[-24000.0, 12000.0, 0.0], [-16000.0, 8000.0, 0.0], [-8000.0, 4000.0, 0.0],
@@ -134,8 +134,17 @@ func _run() -> void:
 	var S0: Dictionary = P["sites"][0]
 	var camps: Array = S0.get("camps", [])
 	var roads: Array = S0.get("roads", [])
-	ok(S0["id"] == "staiytii0y" and camps.size() == 9 and roads.size() == 9,
-		"Pinnacle Rock (%s) plans all 9 Beast Rider bands and 9 camp-to-rock tracks" % S0["id"])
+	# since 2026-11-23 the plan also holds the clearing hamlets (S7, Pinnacle Rock on the sim) and their roads to the rock:
+	# every band's camp has its own track, and the tracks are the 9 roads that start at a camp
+	var camp_ids := {}
+	for c in camps:
+		camp_ids[str(c["id"])] = true
+	var tracks := {}
+	for r in roads:
+		if camp_ids.has(str(r["from"])) and r["to"] == S0["id"]:
+			tracks[str(r["from"])] = true
+	ok(S0["id"] == "staiytii0y" and camps.size() == 9 and tracks.size() == 9,
+		"Pinnacle Rock (%s) plans all 9 Beast Rider bands and 9 camp-to-rock tracks (%d roads, %d hamlets)" % [S0["id"], roads.size(), (S0.get("hamlets", []) as Array).size()])
 	ok(build_py.find("07-core-export.js") >= 0 and build_py.find("09-core-export-adapters.js") >= 0
 		and build_py.find("10-core-export-scene.js") >= 0 and build_py.find("94-world-export.js") >= 0,
 		"openworld/pinnacle/build.py embeds core/export (07, 09, 10) and 94-world-export.js")
@@ -217,6 +226,11 @@ func _run() -> void:
 		"KratorWorldWalk stands cleanly at Threehorn camp gate (feet %.1f m, ground %.1f m)" % [feet0, gh0])
 
 	# 5. _stitch interior vertex preservation & open-place height_at priority
+	if gpl == null or not gpl.has_meta("grid"):   # the place's ground did not load (its world.glb refused): stop, do not crash
+		ok(false, "staiytii0y's ground loaded, so the stitch and the place's height_at can be checked")
+		print("pinnacle world stream: %d failed" % fails)
+		quit(1)
+		return
 	var gm_pl: Dictionary = gpl.get_meta("grid")
 	var p_nx: int = gm_pl["nx"]
 	var p_nz: int = gm_pl["nz"]
