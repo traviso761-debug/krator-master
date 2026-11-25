@@ -712,7 +712,7 @@
     "settlements/isle-demo/src/59-isle-citizens.js": "8bc3b2c48dd0cc9409304946ce91cf475e45017e8b1d3d63f4f77ff0f5a1b846",
     "settlements/isle-demo/src/60-isle-draw.js": "77df07c6ba0fac4aa118032744c499a15bcb1b9f78110420e5e5353b1826fe57",
     "settlements/isle-demo/src/61-isle-canoes.js": "455fa64aca7e0930273cf25d2ccaedf903e31faf629b71b5099bec2406a03eb9",
-    "settlements/isle-demo/src/62-isle-export-scene.js": "a61987b7dc1e4485bc56aa5f67928bc49066955b8e478d0e2f7e324b581ca540",
+    "settlements/isle-demo/src/62-isle-export-scene.js": "65cdf55ab0f93eda6b92ba73f442aaedb046d0863ef2cb6fb41fb9d53ea18d78",
     "settlements/isle-demo/src/63-isle-doors.js": "4c0a2500479b0765c2c377ada820a9d98135a2b05609b20062297f8b2905e177",
     "settlements/isle-demo/src/98-isle-city-start.js": "df2281405de526c0ee803bab21c681a4231a80769f25b52bacc80fcad1251d0a",
     "settlements/isle-demo/src/98-isle-start.js": "b0b8ff2197d02904f36ef17a2e9f870454b5db6a341fa7721ac27cc2358465e5",
@@ -1006,7 +1006,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/isle-demo/dist/isle-city.html": "db760dd5cd5cb1e8feef8e414f30d4d4c6f405bb1d952b66c67b6569f155cecc",
+    "settlements/isle-demo/dist/isle-city.html": "971387706b1aa517ddae98d92e29c2476585d7400b87506fac96742f9ae79b63",
     "settlements/isle-demo/dist/isle-city.plan.js": "53c50ce644cccfadfb40ebc4a3c8ad8a5bc43679c88b46d83894aa7e1f9af52d",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
@@ -1019,7 +1019,7 @@
     "settlements/isle-demo/dist/isle-site.html": "efa35784569bde821320ae337626c302e2ca4a403d9ee1ea5bf7d67736d3947b"
    },
    "outputs_raw": {
-    "settlements/isle-demo/dist/isle-city.html": "db760dd5cd5cb1e8feef8e414f30d4d4c6f405bb1d952b66c67b6569f155cecc",
+    "settlements/isle-demo/dist/isle-city.html": "971387706b1aa517ddae98d92e29c2476585d7400b87506fac96742f9ae79b63",
     "settlements/isle-demo/dist/isle-city.plan.js": "53c50ce644cccfadfb40ebc4a3c8ad8a5bc43679c88b46d83894aa7e1f9af52d",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",

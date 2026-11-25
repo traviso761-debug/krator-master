@@ -63,9 +63,12 @@ ISLE.exportFixtures = function (ctx) {
   if (F) SIM.all('place').forEach(function (P) { if (P.settlement === TS.id && P.tags && P.tags.tag && P.door) entry[P.tags.tag] = { x: +(P.door.x - F.x).toFixed(2), y: +(P.door.y - F.sea).toFixed(2), z: +(P.door.z - F.z).toFixed(2), node: P.door.node || null }; });
   ISLE.cur.R.lots.forEach(function (L) { if (L.tag) lot[L.tag] = L; });
   var side = function (yaw) { var a = Math.atan2(Math.sin(yaw), Math.cos(yaw)); return Math.abs(a) < Math.PI / 4 ? '+z' : Math.abs(a) > 3 * Math.PI / 4 ? '-z' : a > 0 ? '+x' : '-x'; };
-  var recs = [], n = { door: 0, window: 0, lamp: 0, front: 0 };
+  var recs = [], n = { door: 0, window: 0, lamp: 0, front: 0 }, kept = {};
+  /* the buildings the registry section kept: those in the box, and those whose footing or plot the tile draws (a lot
+     astride the box's edge, its centre outside): each gets its fixtures, so no building in the case is without a door */
+  var RG = ctx.out && ctx.out.registry; if (RG && RG.records) RG.records.forEach(function (r) { kept[r.id] = true; });
   T.records.forEach(function (r) {
-    if ((r['class'] !== 'building' && r['class'] !== 'landmark') || r.removed || !r.at || !r.size || !ctx.inBox(r.at[0], r.at[2])) return;
+    if ((r['class'] !== 'building' && r['class'] !== 'landmark') || r.removed || !r.at || !r.size || !(ctx.inBox(r.at[0], r.at[2]) || kept[r.id])) return;
     var c = Math.cos(r.ry || 0), s = Math.sin(r.ry || 0), L = lot[r.id], P = L && L.kit ? DRAW.proto(L.kit, L.key, L.v) : null, fx = P && P.fixtures;
     var world = function (q) { return [+(r.at[0] + q.x * c + q.z * s).toFixed(3), +(r.at[1] + (q.y || 0)).toFixed(3), +(r.at[2] - q.x * s + q.z * c).toFixed(3)]; };   /* the piece's frame turned by ry */
     var add = function (kind, i, q, o) { var at = world(q), key = kind + ':' + r.key;
