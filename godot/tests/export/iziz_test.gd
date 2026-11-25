@@ -49,9 +49,10 @@ func _initialize() -> void:
 	if SHEET:   # a kit's sheet furnishes its rooms (settlements/iziz/src/95i-iziz-interiors.js): the interiors section is filled
 		ok(rep["sections"].get("interiors") == "ok" and has_ix and rep["sections"].get("city") == "stub",
 			"interiors filled (the sheet's furnished rooms) and city is the Voth branch's stub")
-	else:
-		ok(rep["sections"].get("interiors") == "empty" and rep["sections"].get("city") == "stub",
-			"interiors answered empty (Iziz's buildings are shells) and city is the Voth branch's stub")
+	else:   # the city furnishes its civic and Ancient buildings at load (95i-iziz-interiors.js izixFurnish, 2026-10-20;
+		# the export of 2026-10-13 had shells only): the box's furnished buildings fill the section
+		ok(rep["sections"].get("interiors") == "ok" and has_ix and rep["sections"].get("city") == "stub",
+			"interiors filled (the city's civic and Ancient buildings, furnished at load) and city is the Voth branch's stub")
 	var tags: Dictionary = w.get_meta("tags", {})
 
 	# 1. every kit instance names its item set and carries a uid recomputed here from world.glb's TRANSLATION
@@ -339,7 +340,7 @@ func _interiors(d: Dictionary, w: Node3D, tags: Dictionary, recs: Dictionary) ->
 		if inode:
 			found += 1
 			for c in inode.get_children():
-				var m = c.get_meta("krator", null)
+				var m = c.get_meta("krator") if c.has_meta("krator") else null   # (get_meta with a null default still errors)
 				if m is Dictionary and room_of.get(m.get("id")) == B["id"]:
 					rooms_drawn += 1
 	ok(found == nb and int(recs.get("interiors", -1)) == nb and int(recs.get("interiors_unparented", -1)) == 0 and rooms_drawn == room_of.size(),
