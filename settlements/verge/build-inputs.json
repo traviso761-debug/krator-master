@@ -519,7 +519,7 @@
     "settlements/verge/src/70-verge-place.js": "d44affef84c0a688ce6136cf74aa83396b8adc0c2e6f0185cbe23e8bdec737d1",
     "settlements/verge/src/71-verge-furnish.js": "791ce78023d30a955b85e1721209a4162314db0c00af53b6dfaa7b88737fb661",
     "settlements/verge/src/72-verge-buildings.js": "4fb300d64c47deb7322ff03972d9991dd412339916aec96b90867466ae2151fe",
-    "settlements/verge/src/74-verge-sim.js": "c3615a9f4409b03ea986849c71bc2cc03186a3d1ceb20e499f76d41f0a839f05",
+    "settlements/verge/src/74-verge-sim.js": "bb25ce84a246ff1b785a47bb054514444f9bc2991ebd94f91daee0e56f40f603",
     "settlements/verge/src/77-verge-rigs.js": "0b9a3e29857b370b2683c561e59ae52e39e2935789c7663fe26c95bdcb03ebb5",
     "settlements/verge/src/78-verge-life.js": "653e93281c5ee4e95e200d1fa893815d21a2dd52d169f3aba9a98b7330fcf70e",
     "settlements/verge/src/80-verge-skyhost.js": "02dfacb6b59a9d0f89d8daa1e03f82d1361ca5bec13a2434a36a8582693a7273",
@@ -549,8 +549,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/verge/build-manifest.json": "e8cab8179eb43912aee7d8a1a87ca9ce0c497114ca63c6879fde86e3158594c9",
-    "settlements/verge/dist/verge.html": "0bb928319eac3a7a5f485766beb367b9f84b27f8d29cf0979c2088b73f446c6b",
+    "settlements/verge/build-manifest.json": "f11d3774ff73a1a357ea9038993ddbc172754ec893945a7fd936fdd9ff82324d",
+    "settlements/verge/dist/verge.html": "19738ef27d25e3c109127e642e76b7ad3de90e11bb2b987c2844232827c80332",
     "settlements/verge/dist/verge.tex.eastabyss.js": "a368b450c548c7cfa40795fb6441f70d22e0f4529063d0b718c34243c6751816",
     "settlements/verge/dist/verge.tex.iziz-2.js": "b113e8bf70b001488f785c8e40737d63c029a8b155f6856ae04731209b75d5c7",
     "settlements/verge/dist/verge.tex.iziz.js": "af03a00242d8d5eecae2fcb55f1eba36da6755ebe4fe120be47981d06fd01199",
@@ -558,8 +558,8 @@
     "settlements/verge/dist/verge.tex.sedesert.js": "2e215815c52c842ef78326dfe327578e3d0194c57f920ded066cc3fcc9f84b0f"
    },
    "outputs_raw": {
-    "settlements/verge/build-manifest.json": "e8cab8179eb43912aee7d8a1a87ca9ce0c497114ca63c6879fde86e3158594c9",
-    "settlements/verge/dist/verge.html": "0bb928319eac3a7a5f485766beb367b9f84b27f8d29cf0979c2088b73f446c6b",
+    "settlements/verge/build-manifest.json": "f11d3774ff73a1a357ea9038993ddbc172754ec893945a7fd936fdd9ff82324d",
+    "settlements/verge/dist/verge.html": "19738ef27d25e3c109127e642e76b7ad3de90e11bb2b987c2844232827c80332",
     "settlements/verge/dist/verge.tex.eastabyss.js": "a368b450c548c7cfa40795fb6441f70d22e0f4529063d0b718c34243c6751816",
     "settlements/verge/dist/verge.tex.iziz-2.js": "b113e8bf70b001488f785c8e40737d63c029a8b155f6856ae04731209b75d5c7",
     "settlements/verge/dist/verge.tex.iziz.js": "af03a00242d8d5eecae2fcb55f1eba36da6755ebe4fe120be47981d06fd01199",

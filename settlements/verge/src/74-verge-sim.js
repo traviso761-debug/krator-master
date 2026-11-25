@@ -399,14 +399,18 @@ function census(){const k={};for(const G of GROUPS)k[G.kind+(G.subkind?':'+G.sub
 window._sim={fail:FAIL,warehouses:{upper:WARE.upper.length,lower:WARE.lower.length},caravanserai:{upper:CARA.upper.length,lower:CARA.lower.length},toll:{upper:!!TOLL.upper,lower:!!TOLL.lower},groups:census(),members:GROUPS.reduce((a,G)=>a+G.members.length,0),citizens:CITIZENS.length,places:PLACES.length,nav:{nodes:NAV.nodes.length,edges:NAV.edges.filter(e=>!e.dead).length,components:NAV.components},
  slotShort:SHORT,unlinkedDoors:PLACES.filter(P=>P.unlinked).length,caravanserais:CARAVANSERAIS.map(P=>({id:P.id,slots:P.slots.length,yard:!!P.yard})),rests:RESTS.length};
 // ---------------------------------------------------------------- the export (krator-sim: core/simulation/PLAN.md)
+// The times and arc lengths memberPose branches on (a group's phase and duration, its stops' s, t0 and t1, the path's
+// cum) go out unrounded: Godot's twin (godot/krator/verge_sim.gd) must land on the same side of every vertex and edge
+// as the golden trace, and a member standing on a stop sits exactly on a vertex. The points are rounded to 1 mm: a
+// heading looks across two points a few metres apart, and at 1 cm it moved by up to 0.004 rad (the test holds 0.002).
 function exportSim(){return{format:'krator-sim',version:1,build:'verge',convention:{axes:'x east, z south, y up, metres',time:'motion seconds; the timetable repeats every T',colour:'sRGB hex'},
  T,speeds:V,factions:FACTIONS,activities:ACTIVITIES,roles:ROLES,
  places:PLACES.map(P=>({id:P.id,name:P.name,city:P.city,building:P.building||null,key:P.key||null,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+(P.y||0).toFixed(2),door:P.door,node:P.node,activities:P.activities,capacity:P.capacity,faction:P.faction||null,tags:P.tags,
   slots:P.slots.map(s=>({id:s.id,kind:s.kind,x:+s.x.toFixed(2),z:+s.z.toFixed(2),y:+s.y.toFixed(2),ry:+s.ry.toFixed(4),busy:s.busy.map(w=>[+w[0].toFixed(1),+w[1].toFixed(1)])}))})),
  nav:{nodes:NAV.nodes,edges:NAV.edges.filter(e=>!e.dead)},
- groups:GROUPS.map(G=>({id:G.id,kind:G.kind,subkind:G.subkind||null,name:G.name,faction:G.faction,org:G.org,phase:+G.phase.toFixed(2),duration:+G.duration.toFixed(2),speed:G.v,
-  path:G.path.pts.map(p=>[+p[0].toFixed(2),+p[1].toFixed(2),+p[2].toFixed(2)]),timeline:G.tl.export(),
-  stops:G.stops.map(s=>({s:+s.s.toFixed(2),kind:s.kind,place:s.place,t0:+s.t0.toFixed(2),t1:+s.t1.toFixed(2),disperse:!!s.disperse,unload:!!s.unload,gate:s.gate||null,gateY:s.gateY!=null?+s.gateY.toFixed(3):null,slots:s.slots?Object.keys(s.slots).reduce((a,k)=>(a[k]=s.slots[k].id,a),{}):null})),
+ groups:GROUPS.map(G=>({id:G.id,kind:G.kind,subkind:G.subkind||null,name:G.name,faction:G.faction,org:G.org,phase:G.phase,duration:G.duration,speed:G.v,
+  path:G.path.pts.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3),+p[2].toFixed(3)]),cum:G.path.cum.slice(),timeline:G.tl.export(),
+  stops:G.stops.map(s=>({s:s.s,kind:s.kind,place:s.place,t0:s.t0,t1:s.t1,disperse:!!s.disperse,unload:!!s.unload,gate:s.gate||null,gateY:s.gateY!=null?+s.gateY.toFixed(3):null,slots:s.slots?Object.keys(s.slots).reduce((a,k)=>(a[k]=s.slots[k].id,a),{}):null})),
   members:G.members.map(M=>({i:M.i,kind:M.kind,role:M.role||null,lag:M.lag,side:M.side,rides:M.rides!=null?M.rides:null,pose:M.pose||null,look:M.look}))})),
  citizens:CITIZENS.map(C=>({id:C.id,city:C.city,role:C.role,faction:C.faction,org:C.org,home:C.home,seed:C.seed,look:C.look})),log:LOG.slice()};}
 return{memberPose,golden,STRIDE,T,V,FACTIONS,ROLES,ACTIVITIES,PLACES,PBY,NAV,route,pathOf,pathAt,PATH,densify,GROUPS,CITIZENS,decide,RESTS,CARAVANSERAIS,RAMPS,LOG,export:exportSim,MEMBER_SPACING};

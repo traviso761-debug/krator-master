@@ -31,8 +31,15 @@ static func load_sim(path: String) -> Dictionary:
 		var cum := PackedFloat64Array()
 		cum.resize(pts.size())
 		cum[0] = 0.0
-		for i in range(1, pts.size()):
-			cum[i] = cum[i - 1] + Vector2(float(pts[i][0]) - float(pts[i - 1][0]), float(pts[i][1]) - float(pts[i - 1][1])).length()
+		# the page's own arc lengths when the export has them: the path's points are rounded to 1 mm, and a stop's s
+		# is a vertex's arc length, so lengths re-summed from rounded points put a member on the wrong side of it
+		var ec = g.get("cum")
+		if ec is Array and ec.size() == pts.size():
+			for i in pts.size():
+				cum[i] = float(ec[i])
+		else:
+			for i in range(1, pts.size()):
+				cum[i] = cum[i - 1] + Vector2(float(pts[i][0]) - float(pts[i - 1][0]), float(pts[i][1]) - float(pts[i - 1][1])).length()
 		g["_cum"] = cum
 		g["_len"] = cum[cum.size() - 1]
 		var tl: Dictionary = g["timeline"]

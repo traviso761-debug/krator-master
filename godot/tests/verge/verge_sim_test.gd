@@ -14,6 +14,11 @@ func _init() -> void:
 	var idx := {}
 	for i in M["groups"].size():
 		idx[M["groups"][i]["id"]] = i
+		# the page's arc lengths: re-summed from the rounded points, a member standing on a stop's vertex turns the wrong way
+		if not (M["groups"][i].get("cum") is Array):
+			print("FAIL: group %s has no cum (re-export: settlements/verge verify.py --export)" % M["groups"][i]["id"])
+			quit(1)
+			return
 	var n := 0
 	var bad := 0
 	var worst := 0.0
