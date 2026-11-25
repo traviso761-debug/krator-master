@@ -514,6 +514,32 @@
       "short": 0,
       "bought": 0,
       "eaten": 0
+     },
+     "nacre": {
+      "warehouses": 0,
+      "sites": 0,
+      "carts": 0,
+      "total": 0,
+      "made": 0,
+      "used": 0,
+      "imported": 0,
+      "exported": 0,
+      "short": 0,
+      "bought": 0,
+      "eaten": 0
+     },
+     "shells": {
+      "warehouses": 0,
+      "sites": 0,
+      "carts": 0,
+      "total": 0,
+      "made": 0,
+      "used": 0,
+      "imported": 0,
+      "exported": 0,
+      "short": 0,
+      "bought": 0,
+      "eaten": 0
      }
     }
    },
@@ -1014,6 +1040,32 @@
       "short": 0,
       "bought": 0,
       "eaten": 0
+     },
+     "nacre": {
+      "warehouses": 0,
+      "sites": 0,
+      "carts": 0,
+      "total": 0,
+      "made": 0,
+      "used": 0,
+      "imported": 0,
+      "exported": 0,
+      "short": 0,
+      "bought": 0,
+      "eaten": 0
+     },
+     "shells": {
+      "warehouses": 0,
+      "sites": 0,
+      "carts": 0,
+      "total": 0,
+      "made": 0,
+      "used": 0,
+      "imported": 0,
+      "exported": 0,
+      "short": 0,
+      "bought": 0,
+      "eaten": 0
      }
     }
    }
@@ -1121,7 +1173,9 @@
     "canoes": 0,
     "medicinals": 0,
     "sulphur": 0,
-    "pearls": 0
+    "pearls": 0,
+    "nacre": 0,
+    "shells": 0
    },
    "valapo": {
     "sweet-potato": 0,
@@ -1161,7 +1215,9 @@
     "canoes": 0,
     "medicinals": 0,
     "sulphur": 0,
-    "pearls": 0
+    "pearls": 0,
+    "nacre": 0,
+    "shells": 0
    }
   },
   "counts": {
