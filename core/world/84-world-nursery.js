@@ -65,8 +65,11 @@ function harvest(kn,ox,oz,anchor){const R=BIO.kits[kn],G=new Map();
   if(g){const geo=def.geo,P=geo.attributes.position.array,N=geo.attributes.normal?geo.attributes.normal.array:null,U=geo.attributes.uv?geo.attributes.uv.array:null,VC=geo.attributes.color?geo.attributes.color.array:null,nv=geo.attributes.position.count;
    const hasN=def.attrs&&def.attrs.indexOf('aN')>=0,hasC2=def.attrs&&def.attrs.indexOf('aC2')>=0;if(hasN)g.aN=true;if(hasC2)g.aC2=true;
    const IM=it.m.a,IC=it.c.a,INN=it.n.a,IC2=it.c2.a;
+   /* the item's geometry is welded and indexed (core/biome BIO.INDEX_ITEMS, on since B4, 2026-11-23): the merged geometry is a
+      triangle list, so its corners are read through the index (read as a vertex list, a welded card or trunk became shards) */
+   const IX=geo.index?geo.index.array:null,nk=IX?IX.length:nv;
    for(let i=0;i<it.count;i++){_m.fromArray(IM,i*16);_nm.getNormalMatrix(_m);const tx=IM[i*16+12]-ox,tz=IM[i*16+14]-oz;
-    for(let k=0;k<nv;k++){_v.set(P[k*3],P[k*3+1],P[k*3+2]).applyMatrix4(_m);g.P.push(_v.x-ox,_v.y,_v.z-oz);
+    for(let q=0;q<nk;q++){const k=IX?IX[q]:q;_v.set(P[k*3],P[k*3+1],P[k*3+2]).applyMatrix4(_m);g.P.push(_v.x-ox,_v.y,_v.z-oz);
      if(N){_n.set(N[k*3],N[k*3+1],N[k*3+2]).applyMatrix3(_nm).normalize();g.N.push(_n.x,_n.y,_n.z);}else g.N.push(0,1,0);
      g.U.push(U?U[k*2]:0,U?U[k*2+1]:0);
      const r=IC[i*3],gg=IC[i*3+1],b=IC[i*3+2];if(VC)g.C.push(r*VC[k*3],gg*VC[k*3+1],b*VC[k*3+2]);else g.C.push(r,gg,b);

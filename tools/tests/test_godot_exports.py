@@ -96,6 +96,29 @@ def main():
         _, iss = CGE.check_data_root(tmp)
         ok(not iss, 'resolved library webp passes: %r' % iss)
 
+        # 6b. A triangle mesh with a whole number of triangles passes; one with 4 non-indexed vertices (core/world's nursery
+        #     reading B4's welded flora as a vertex list, Stage 8 step 24) is caught, as Godot refuses the file
+        def glb_with(vertices, indices=None):
+            acc = [{'count': vertices, 'type': 'VEC3', 'componentType': 5126}]
+            pr = {'attributes': {'POSITION': 0}, 'mode': 4}
+            if indices is not None:
+                acc.append({'count': indices, 'type': 'SCALAR', 'componentType': 5123})
+                pr['indices'] = 1
+            js = json.dumps({'asset': {'version': '2.0'}, 'accessors': acc, 'meshes': [{'name': 'item_0', 'primitives': [pr]}]}).encode()
+            js += b' ' * (-len(js) % 4)
+            return b'glTF' + (2).to_bytes(4, 'little') + (20 + len(js)).to_bytes(4, 'little') + len(js).to_bytes(4, 'little') + b'JSON' + js
+        wt = os.path.join(tmp, 'world-tri')
+        _make_world(wt, items=[{'id': 'i0', 'name': 'card', 'material': 'm0'}], materials=[{'id': 'm0'}], write_glb=False)
+        for verts, idx_n, bad in ((6, None, False), (4, 6, False), (4, None, True), (6, 4, True)):
+            with open(os.path.join(wt, 'world.glb'), 'wb') as f:
+                f.write(glb_with(verts, idx_n))
+            _, iss = CGE.check_data_root(tmp)
+            hit = any('no multiple of 3' in m for m in iss)
+            ok(hit == bad, '%s: %d vertices%s %s' % ('negative' if bad else 'clean', verts,
+               '' if idx_n is None else ', %d indices' % idx_n, 'caught' if bad else 'passes'))
+        _make_world(wt, items=[], materials=[])
+        os.remove(os.path.join(wt, 'world.glb'))
+
         # 7. Clean streamed case
         st = os.path.join(tmp, 'world-stream')
         _make_world(os.path.join(st, 'chunks', 'c+000+000'))

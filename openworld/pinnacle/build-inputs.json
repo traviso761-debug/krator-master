@@ -224,7 +224,7 @@
     "core/world/83-world-water.js": "f086a583955a09348a5ae99fa1f55c82bd4d9968298dbc54d80be2d81ea1c3d9",
     "core/world/83s-world-streams.js": "30370a31d0c2edf6faf844e9033af65ec97cb05c279fec6f2359986739ca3925",
     "core/world/83w-world-seas.js": "a017c03d7a13a7517f281dcc917e8f6729a84bd6335fe2ae65eba9bb6fa08fa5",
-    "core/world/84-world-nursery.js": "f6d3d364b2f1c913033778f4e5d80e356441d54bbe2603811c380d473412cfff",
+    "core/world/84-world-nursery.js": "8052ab5f47d595c9946aad976a6281dc039f6db4c133fde1ef4e0cf5850d240d",
     "core/world/84i-world-impostors.js": "e6d1ba7702b493dd06d3f837bb40225d6252f1a4f4a41eb0804b2d16594ee37e",
     "core/world/85-world-flora.js": "981a4686533c50fddc69a54048c52dca6c5b2e23dee41b274b91bbe7f335a32a",
     "core/world/85p-world-pregrow.js": "f012355df44cf02a5aabb6d1808c1a1f823870bd4962f7a0129f4ce2409e3c45",
@@ -558,7 +558,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/pinnacle/dist/pinnacle.html": "69f8b92b912bf587d8272c393d1bbc7c94e25f45efbfcffb6d9e56ac08f31465",
+    "openworld/pinnacle/dist/pinnacle.html": "841247bbd180dad4302690e4bc5d8f40c65f99c2fe056e25160b4bcfd4677470",
     "openworld/pinnacle/dist/pinnacle.tex.abyssal-savannah.js": "5f6c11afcba91f22efabce9d1a97de373a2a02a30ee38d2e9b1e47dd0c131a20",
     "openworld/pinnacle/dist/pinnacle.tex.brtowns.js": "8b0a64a836ed9f8241276c635367d5868add677be8077d5f2a8a957ac15621fa",
     "openworld/pinnacle/dist/pinnacle.tex.eastabyss.js": "94e23dd642ac16c0ff50c24661235463cd7905122998410cf1f96346b9094a49",
@@ -566,7 +566,7 @@
     "openworld/pinnacle/dist/pinnacle.tex.kftex.js": "004823c33ea433a45de4f8b410d848735232a8283cf97668e3b8a52709cec4a1"
    },
    "outputs_raw": {
-    "openworld/pinnacle/dist/pinnacle.html": "69f8b92b912bf587d8272c393d1bbc7c94e25f45efbfcffb6d9e56ac08f31465",
+    "openworld/pinnacle/dist/pinnacle.html": "841247bbd180dad4302690e4bc5d8f40c65f99c2fe056e25160b4bcfd4677470",
     "openworld/pinnacle/dist/pinnacle.tex.abyssal-savannah.js": "5f6c11afcba91f22efabce9d1a97de373a2a02a30ee38d2e9b1e47dd0c131a20",
     "openworld/pinnacle/dist/pinnacle.tex.brtowns.js": "8b0a64a836ed9f8241276c635367d5868add677be8077d5f2a8a957ac15621fa",
     "openworld/pinnacle/dist/pinnacle.tex.eastabyss.js": "94e23dd642ac16c0ff50c24661235463cd7905122998410cf1f96346b9094a49",

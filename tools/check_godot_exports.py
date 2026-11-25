@@ -4,12 +4,13 @@
 Checks without booting Godot or a GPU:
   1. .gitattributes tracks godot/data/**/*.glb and godot/data/**/tex/*.webp in Git LFS.
   2. Standalone krator-world cases: valid JSON, zero export errors, no backslash paths, resolved item/bucket material IDs,
-     existing world.glb (real binary or LFS pointer) whenever items/buckets are non-empty, and existing library texture files.
+     existing world.glb (real binary or LFS pointer) whenever items/buckets are non-empty, every triangle mesh in it a
+     whole number of triangles (Godot refuses the file otherwise), and existing library texture files.
   3. Streamed krator-world-stream cases (index.json): chunk & place lattice alignment (place boxes snapped to chunk.step,
      disjoint place boxes, pins inside boxes), no orphan chunk/place folders on disk, valid nested arcology/monastery cases,
      no forbidden clunky lv=0 flora items in streamed places/flora library, and valid chunk/place world.json containers.
 """
-import argparse, glob, json, os, re, sys
+import argparse, glob, json, os, re, struct, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LV0_RE = re.compile(r'^flora/\d+\|\d+\|\d+\|0(?:/|$)')
@@ -36,6 +37,40 @@ def _valid_glb_or_lfs(path):
     with open(path, 'rb') as f:
         head = f.read(48)
     return head.startswith(b'glTF') or head.startswith(b'version https://git-lfs.github.com/spec/v1')
+
+
+def _glb_triangle_issues(path, label):
+    """A triangle primitive whose index count (or, non-indexed, vertex count) is no multiple of 3: Godot's glTF importer
+    refuses the whole file ("Non-indexed triangle meshes MUST have a vertex array with a size that is a multiple of 3").
+    Stage 8 step 24: core/world's nursery read B4's welded flora as a vertex list, and the open-world places would not load.
+    An LFS pointer, or a file this cannot parse, says nothing here (_valid_glb_or_lfs judges it)."""
+    try:
+        with open(path, 'rb') as f:
+            b = f.read()
+        if not b.startswith(b'glTF') or len(b) < 20 or b[16:20] != b'JSON':
+            return []
+        jl = struct.unpack_from('<I', b, 12)[0]
+        if 20 + jl > len(b):
+            return []
+        J = json.loads(b[20:20 + jl].decode('utf-8'))
+        acc = J.get('accessors') or []
+        bad = []
+        for mi, m in enumerate(J.get('meshes') or []):
+            for pr in m.get('primitives') or []:
+                if pr.get('mode', 4) != 4:
+                    continue
+                if 'indices' in pr:
+                    n, what = acc[pr['indices']]['count'], 'indices'
+                else:
+                    n, what = acc[pr['attributes']['POSITION']]['count'], 'vertices, non-indexed'
+                if n % 3:
+                    bad.append('%s (%d %s)' % (m.get('name') or 'mesh %d' % mi, n, what))
+    except Exception:
+        return []
+    if not bad:
+        return []
+    return ['%s: %d triangle mesh(es) in %s whose count is no multiple of 3 (Godot refuses the file): %s' % (
+        label, len(bad), os.path.basename(path), ', '.join(bad[:3]))]
 
 
 def _check_world_dir(case_dir, label, forbid_lv0=False):
@@ -75,6 +110,8 @@ def _check_world_dir(case_dir, label, forbid_lv0=False):
         gp = os.path.join(case_dir, str(glb_rel))
         if not _valid_glb_or_lfs(gp):
             issues.append('%s: missing or invalid %s for %d items / %d buckets' % (label, glb_rel, len(items), len(buckets)))
+        else:
+            issues.extend(_glb_triangle_issues(gp, label))
 
     packs = {}
     for t in texs:
