@@ -102,9 +102,17 @@ func _initialize() -> void:
 	var wm := pond.material_override as ShaderMaterial
 	var bed: Texture2D = wm.get_shader_parameter("wtr_bed")
 	var S0: Dictionary = d["water"]["surfaces"][0]
+	# the look as the export gives it: since 2026-10-27 WATER.draw draws the pond, lit (biomes/sedesert 89w-host-water.js), and
+	# the record is WATER.draw's material; the export of 2026-10-13 had the page's own unlit shader and flat sky (grazing 0.62)
+	var LK: Dictionary = S0.get("look", {}) if S0.get("look") is Dictionary else {}
+	var sky_ok := true
+	if LK.get("sky") is Dictionary:
+		sky_ok = is_equal_approx((wm.get_shader_parameter("sky_k") as Vector2).y, float(LK["sky"].get("grazing", 0.0)))
 	ok(int(wm.get_shader_parameter("wtr_n")) == 3 and bool(wm.get_shader_parameter("wtr_has_bed")) and bed.get_width() == int(S0["bed"]["nx"])
-		and is_equal_approx(float(wm.get_shader_parameter("wtr_level")), float(S0["level"])) and bool(wm.get_shader_parameter("transparent"))
-		and bool(wm.get_shader_parameter("unlit")) and is_equal_approx((wm.get_shader_parameter("sky_k") as Vector2).y, 0.62),
+		and is_equal_approx(float(wm.get_shader_parameter("wtr_level")), float(S0["level"])) and not LK.is_empty()
+		and bool(wm.get_shader_parameter("transparent")) == bool(LK.get("transparent", false))
+		and bool(wm.get_shader_parameter("unlit")) == bool(LK.get("unlit", false)) and sky_ok
+		and is_equal_approx(float(wm.get_shader_parameter("roughness")), float(LK.get("roughness", 0.2))),
 		"its three ripples, its bed (%d x %d texels), its level %.3f m and its look are the shader's uniforms" % [bed.get_width(), bed.get_height(), float(S0["level"])])
 	var pr: Dictionary = wr.get("probes", {})
 	ok(pr.get("points", 0) == 108 and pr.get("max_abs_m", 1.0) < 1e-9,

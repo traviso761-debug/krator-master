@@ -9,7 +9,8 @@ Each case loads a built page headless (software GL, so a page takes one to five 
 window._ready, calls the page's own exporter, and writes godot/data/<case>/. The cases are chosen to
 cover the routes the plan names and to differ from each other:
 
-  hyperjungle  krator-biome JSON (BIO.export), a 360 m tile round two hero hypertrees; DataTexture leaf atlases; no LOD chunks
+  hyperjungle  krator-biome JSON (BIO.export), a 360 m tile round two hero hypertrees; DataTexture leaf atlases; LOD-chunked
+               (one item per range; the importer splits each into cells: the export of 2026-10-16 had no LOD chunks)
   rift         krator-biome JSON, one tile; every mesh LOD-chunked; hooked materials (irid bark, far impostors)
   sedesert     krator-biome JSON, a 300 m tile round the pond, whose ground carries the page's core/terrain field (krator-field)
   girder       glTF (three's own GLTFExporter over a region) plus its material records (KMAT.table) and pack (tex/)

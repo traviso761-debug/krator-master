@@ -73,7 +73,9 @@ static func build(path: String) -> Node3D:
 	root.add_child(items)
 	var instances := 0
 	var moving := 0   # instances a KMotion player moves
+	var item_k := -1
 	for it in d["items"]:
+		item_k += 1
 		var m: Dictionary = mats[it["material"]]
 		var mat := _material(m, tex, texrec, true, report)
 		var mesh := KData.array_mesh(it["geometry"], mat, Vector3.ZERO)
@@ -117,8 +119,11 @@ static func build(path: String) -> Node3D:
 			if not track.is_empty():
 				KMotion.attach(mmi, track, sel, origin)
 				moving += sel.size()
+			# item: the exported item's index; krator_sel: the item's instance indices this cell's MultiMesh draws, in order
+			# (an LOD-chunked item is split into cells, and core/export splits a chunk's ranges into items of one name)
 			mmi.set_meta("krator", {"kit": it["kit"], "name": it["name"], "label": it["label"], "material": m.get("key"),
-				"kind": m["kind"], "dynamic": it["dynamic"], "count": sel.size(), "cell": key})
+				"kind": m["kind"], "dynamic": it["dynamic"], "count": sel.size(), "cell": key, "item": item_k})
+			mmi.set_meta("krator_sel", sel)
 			if recs.size() > 0:
 				var rs := PackedStringArray()
 				var ri := PackedInt32Array()
