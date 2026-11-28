@@ -886,12 +886,15 @@ def build_jimjam_peoples_entry():
 
 
 def build_jimjam_kit():
+    from .jimjam_skywatch_wave import build_jimjam_skywatch_wave_kit
+
     entries = []
     with _jjm_motif_ctx():
         for sex, body_id in (('m', 'mpfb_male'), ('f', 'mpfb_female')):
             set_body(body_id)
             entries.extend(_build_shared_pieces(sex))
             entries.extend(_build_jimjam_tiers(sex))
+    entries.extend(build_jimjam_skywatch_wave_kit())
     return entries
 
 

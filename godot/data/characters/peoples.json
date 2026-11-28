@@ -4822,43 +4822,79 @@
    "tiers": [
     [
      "peasant_lagoon",
-     0.22
+     0.13
+    ],
+    [
+     "lotus_gardener",
+     0.09
+    ],
+    [
+     "lotus_weaver",
+     0.08
     ],
     [
      "artisan_mason",
-     0.12
+     0.08
+    ],
+    [
+     "cempu_townsfolk",
+     0.07
+    ],
+    [
+     "spice_merchant",
+     0.07
     ],
     [
      "almanac_factor",
-     0.12
-    ],
-    [
-     "school_eye_optician",
      0.07
-    ],
-    [
-     "school_wheel_horologer",
-     0.07
-    ],
-    [
-     "oracle_attendant",
-     0.06
-    ],
-    [
-     "sibyl",
-     0.06
     ],
     [
      "barge_corsair",
-     0.1
+     0.06
     ],
     [
      "skywatch_guard",
-     0.09
+     0.06
     ],
     [
      "court_trendsetter",
-     0.09
+     0.05
+    ],
+    [
+     "school_eye_optician",
+     0.04
+    ],
+    [
+     "school_wheel_horologer",
+     0.04
+    ],
+    [
+     "oracle_attendant",
+     0.03
+    ],
+    [
+     "sibyl",
+     0.03
+    ],
+    [
+     "skywatch_royal_eye",
+     0.02
+    ],
+    [
+     "skywatch_ephemerist",
+     0.02
+    ],
+    [
+     "skywatch_heliographer",
+     0.02
+    ],
+    [
+     "astronomer_priest",
+     0.02
+    ],
+    [
+     "visiting_monk_scholar",
+     0.02
     ],
     [
      "grand_dream_sibyl",
@@ -4881,7 +4917,16 @@
     "skywatch_guard": "Skywatch Skarn-Brass & Qiviut Pass-Warden",
     "court_trendsetter": "Jimjam High-Court & Dilihan Patrician Trendsetter",
     "grand_dream_sibyl": "Grand Dream-Sibyl of the Double Dark",
-    "raja_concordance": "The Raja of Jimjam (Sovereign of the Three Wheels)"
+    "raja_concordance": "The Raja of Jimjam (Sovereign of the Three Wheels)",
+    "skywatch_royal_eye": "Royal Skywatch Astrologer of the Raja's Eye (Dual Refractor Loupes & Qiviut Star-Postin)",
+    "skywatch_ephemerist": "Royal Skywatch Star-Chart Ephemerist (Fluted Kulah-Taj & Celestial Planisphere)",
+    "skywatch_heliographer": "Royal Skywatch Solstice & Beacon Heliographer (Smoked-Mica Glare Visor & Sun Mirror)",
+    "astronomer_priest": "Jam\u1e6d\u014dkku Astronomer-Priest of the Solstice & Three Wheels (Alabaster Sunburst Mukut)",
+    "visiting_monk_scholar": "Visiting History Monk Long-Count Scholar (HM-13 Pandita Cap, Kesa & Five-Wanderer Guest Stole)",
+    "lotus_weaver": "Sunboll Muslin & Kalamkari Lotus Bazaar Weaver / Draper",
+    "spice_merchant": "T\u0101marai-\u0101\u1e5fu Emerald-Sadri Spice, Tea & Arrack Guild Factor",
+    "lotus_gardener": "Ku\u1e37am Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist",
+    "cempu_townsfolk": "Cempu-Malai & Skywatch Upland Wool-Pheran & Kullu-Topi Townsfolk"
    },
    "outfits": {
     "male": {
@@ -4990,6 +5035,78 @@
       "feet": "jjm_m_court_mojri",
       "back": "jjm_m_raja_mantle",
       "type": "important_npc"
+     },
+     "skywatch_royal_eye": {
+      "head": "jjm_m_royal_eye_pagri",
+      "torso": "jjm_m_royal_eye_postin",
+      "gloves": "jjm_m_qiviut_mitts",
+      "legs": "jjm_m_twilight_churidar",
+      "feet": "jjm_m_qiviut_boots",
+      "back": "jjm_m_royal_eye_telescope"
+     },
+     "skywatch_ephemerist": {
+      "head": "jjm_m_ephemerist_taj",
+      "torso": "jjm_m_ephemerist_angarkha",
+      "gloves": "jjm_m_skywatch_bazuband",
+      "legs": "jjm_m_royal_churidar",
+      "feet": "jjm_m_qiviut_boots",
+      "back": "jjm_m_ephemerist_planisphere"
+     },
+     "skywatch_heliographer": {
+      "head": "jjm_m_heliograph_diadem",
+      "torso": "jjm_m_heliograph_choga",
+      "gloves": "jjm_m_qiviut_mitts",
+      "legs": "jjm_m_twilight_churidar",
+      "feet": "jjm_m_work_jutti",
+      "back": "jjm_m_heliograph_mirror"
+     },
+     "astronomer_priest": {
+      "head": "jjm_m_priest_mukut",
+      "torso": "jjm_m_priest_vestment",
+      "gloves": "jjm_m_sibyl_bangles",
+      "legs": "jjm_m_priest_dhoti",
+      "feet": "jjm_m_sibyl_paduka",
+      "back": "jjm_m_priest_mantle"
+     },
+     "visiting_monk_scholar": {
+      "head": "jjm_m_monk_pandita",
+      "torso": "jjm_m_monk_kesa",
+      "gloves": "jjm_m_monk_bracers",
+      "legs": "jjm_m_monk_trousers",
+      "feet": "jjm_m_monk_puttees",
+      "back": "jjm_m_monk_bookpack"
+     },
+     "lotus_weaver": {
+      "head": "jjm_m_weaver_headwrap",
+      "torso": "jjm_m_weaver_kurta",
+      "gloves": "jjm_m_bazaar_lac_bangles",
+      "legs": "jjm_m_kalamkari_skirt",
+      "feet": "jjm_m_lagoon_sandals",
+      "back": "jjm_m_weaver_bolts"
+     },
+     "spice_merchant": {
+      "head": "jjm_m_merchant_pagri",
+      "torso": "jjm_m_merchant_sadri",
+      "gloves": "jjm_m_scribe_cuffs",
+      "legs": "jjm_m_veil_churidar",
+      "feet": "jjm_m_court_mojri",
+      "back": "jjm_m_merchant_chest"
+     },
+     "lotus_gardener": {
+      "head": "jjm_m_gardener_hat",
+      "torso": "jjm_m_gardener_vest",
+      "gloves": "jjm_m_bazaar_lac_bangles",
+      "legs": "jjm_m_lotus_lungi",
+      "feet": "jjm_m_lagoon_sandals",
+      "back": "jjm_m_gardener_basket"
+     },
+     "cempu_townsfolk": {
+      "head": "jjm_m_upland_topi",
+      "torso": "jjm_m_upland_pheran",
+      "gloves": "jjm_m_scribe_cuffs",
+      "legs": "jjm_m_upland_shalwar",
+      "feet": "jjm_m_work_jutti",
+      "back": "jjm_m_upland_samovar"
      }
     },
     "female": {
@@ -5098,6 +5215,78 @@
       "feet": "jjm_f_court_mojri",
       "back": "jjm_f_raja_mantle",
       "type": "important_npc"
+     },
+     "skywatch_royal_eye": {
+      "head": "jjm_f_royal_eye_pagri",
+      "torso": "jjm_f_royal_eye_postin",
+      "gloves": "jjm_f_qiviut_mitts",
+      "legs": "jjm_f_twilight_churidar",
+      "feet": "jjm_f_qiviut_boots",
+      "back": "jjm_f_royal_eye_telescope"
+     },
+     "skywatch_ephemerist": {
+      "head": "jjm_f_ephemerist_taj",
+      "torso": "jjm_f_ephemerist_angarkha",
+      "gloves": "jjm_f_skywatch_bazuband",
+      "legs": "jjm_f_royal_churidar",
+      "feet": "jjm_f_qiviut_boots",
+      "back": "jjm_f_ephemerist_planisphere"
+     },
+     "skywatch_heliographer": {
+      "head": "jjm_f_heliograph_diadem",
+      "torso": "jjm_f_heliograph_choga",
+      "gloves": "jjm_f_qiviut_mitts",
+      "legs": "jjm_f_twilight_churidar",
+      "feet": "jjm_f_work_jutti",
+      "back": "jjm_f_heliograph_mirror"
+     },
+     "astronomer_priest": {
+      "head": "jjm_f_priest_mukut",
+      "torso": "jjm_f_priest_vestment",
+      "gloves": "jjm_f_sibyl_bangles",
+      "legs": "jjm_f_priest_dhoti",
+      "feet": "jjm_f_sibyl_paduka",
+      "back": "jjm_f_priest_mantle"
+     },
+     "visiting_monk_scholar": {
+      "head": "jjm_f_monk_pandita",
+      "torso": "jjm_f_monk_kesa",
+      "gloves": "jjm_f_monk_bracers",
+      "legs": "jjm_f_monk_trousers",
+      "feet": "jjm_f_monk_puttees",
+      "back": "jjm_f_monk_bookpack"
+     },
+     "lotus_weaver": {
+      "head": "jjm_f_weaver_headwrap",
+      "torso": "jjm_f_weaver_kurta",
+      "gloves": "jjm_f_bazaar_lac_bangles",
+      "legs": "jjm_f_kalamkari_skirt",
+      "feet": "jjm_f_lagoon_sandals",
+      "back": "jjm_f_weaver_bolts"
+     },
+     "spice_merchant": {
+      "head": "jjm_f_merchant_pagri",
+      "torso": "jjm_f_merchant_sadri",
+      "gloves": "jjm_f_scribe_cuffs",
+      "legs": "jjm_f_veil_churidar",
+      "feet": "jjm_f_court_mojri",
+      "back": "jjm_f_merchant_chest"
+     },
+     "lotus_gardener": {
+      "head": "jjm_f_gardener_hat",
+      "torso": "jjm_f_gardener_vest",
+      "gloves": "jjm_f_bazaar_lac_bangles",
+      "legs": "jjm_f_lotus_lungi",
+      "feet": "jjm_f_lagoon_sandals",
+      "back": "jjm_f_gardener_basket"
+     },
+     "cempu_townsfolk": {
+      "head": "jjm_f_upland_topi",
+      "torso": "jjm_f_upland_pheran",
+      "gloves": "jjm_f_scribe_cuffs",
+      "legs": "jjm_f_upland_shalwar",
+      "feet": "jjm_f_work_jutti",
+      "back": "jjm_f_upland_samovar"
      }
     }
    }
@@ -7502,103 +7691,107 @@
    "tiers": [
     [
      "novice",
-     0.0851
+     0.0819
     ],
     [
      "monk",
-     0.1226
+     0.1189
     ],
     [
      "servant",
-     0.0755
+     0.0732
     ],
     [
      "elder",
-     0.0472
+     0.0458
     ],
     [
      "agent",
-     0.0566
+     0.0549
     ],
     [
      "cartographer",
-     0.0377
+     0.0366
     ],
     [
      "listener",
-     0.0377
+     0.0366
     ],
     [
      "keeper",
-     0.0377
+     0.0366
     ],
     [
      "chronomonk",
-     0.0377
+     0.0366
     ],
     [
      "warden",
-     0.0377
+     0.0366
     ],
     [
      "cham",
-     0.0283
+     0.0275
     ],
     [
      "abbot_chronicler",
-     0.0283
+     0.0275
     ],
     [
      "printer_artisan",
-     0.0377
+     0.0366
     ],
     [
      "oidong_courier",
-     0.0377
+     0.0366
     ],
     [
      "rc6_inquisitor",
-     0.0283
+     0.0275
     ],
     [
      "puna_excavator",
-     0.0283
+     0.0275
     ],
     [
      "verge_chronicler",
-     0.0283
+     0.0275
     ],
     [
      "maritime_almanacker",
-     0.0283
+     0.0275
     ],
     [
      "astronomer_monk",
-     0.0283
+     0.0275
     ],
     [
      "ria_expeditionary",
-     0.0283
+     0.0275
     ],
     [
      "lux_envoy",
-     0.0283
+     0.0275
     ],
     [
      "tethis_diver",
-     0.0283
+     0.0275
     ],
     [
      "lu_tze_melon_monk",
-     0.0189
+     0.0183
     ],
     [
      "voth_underground",
-     0.0283
+     0.0275
     ],
     [
      "pc_relic_lancer",
-     0.0189
+     0.0183
+    ],
+    [
+     "skywatch_visiting_scholar",
+     0.03
     ]
    ],
    "tier_labels": {
@@ -7626,7 +7819,8 @@
     "lux_envoy": "HM-16 Lux Censorate-Watched Envoy & Anker Synchronizer",
     "tethis_diver": "HM-17 Dalab Drift-Watcher & Tethis Lagoon Gene-Diver",
     "lu_tze_melon_monk": "HM-18 Lu-Tze \"The Melon Monk\" (Blakhed & Labyrinth Sweeper)",
-    "voth_underground": "HM-19 Voth/Shim/Nazar Persecuted Underground Operative"
+    "voth_underground": "HM-19 Voth/Shim/Nazar Persecuted Underground Operative",
+    "skywatch_visiting_scholar": "Visiting Skywatch Long-Count Monk Scholar (HM-13 Envoy w/ Five-Wanderer Guest Stole)"
    },
    "outfits": {
     "male": {
@@ -7809,6 +8003,14 @@
       "back": "order_m_voth_pack",
       "legs": "order_m_agent_trousers",
       "feet": "order_m_agent_boots"
+     },
+     "skywatch_visiting_scholar": {
+      "head": "jjm_m_monk_pandita",
+      "torso": "jjm_m_monk_kesa",
+      "gloves": "jjm_m_monk_bracers",
+      "legs": "jjm_m_monk_trousers",
+      "feet": "jjm_m_monk_puttees",
+      "back": "jjm_m_monk_bookpack"
      }
     },
     "female": {
@@ -7991,6 +8193,14 @@
       "back": "order_f_voth_pack",
       "legs": "order_f_agent_trousers",
       "feet": "order_f_agent_boots"
+     },
+     "skywatch_visiting_scholar": {
+      "head": "jjm_f_monk_pandita",
+      "torso": "jjm_f_monk_kesa",
+      "gloves": "jjm_f_monk_bracers",
+      "legs": "jjm_f_monk_trousers",
+      "feet": "jjm_f_monk_puttees",
+      "back": "jjm_f_monk_bookpack"
      }
     }
    },
