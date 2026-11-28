@@ -4591,6 +4591,180 @@
         "muscle": 0.16,
         "weight": -0.28
       }
+    },
+    {
+      "id": "monochrome_oculist",
+      "label": "Op-Art Ink Oculist",
+      "short": "Ink Oculist",
+      "style": "arcane",
+      "hover": false,
+      "hold": {},
+      "stats": {
+        "melee_atk": 84,
+        "melee_def": 80,
+        "martial_arts": 88,
+        "dodge": 88,
+        "toughness": 84,
+        "strength": 78,
+        "dexterity": 90
+      },
+      "people": "extraplanar",
+      "tier": "monochrome_oculist",
+      "body": "mpfb_male",
+      "skin": "#ece6dc",
+      "hair": null,
+      "hair_color": "#08080a",
+      "eye_color": "#ff3898",
+      "morph": {
+        "height": 0.44,
+        "muscle": 0.22,
+        "weight": -0.3
+      }
+    },
+    {
+      "id": "vesper_carillon",
+      "label": "Vesper Carillon",
+      "short": "Vesper Carillon",
+      "style": "arcane",
+      "hover": true,
+      "hold": {},
+      "stats": {
+        "melee_atk": 82,
+        "melee_def": 86,
+        "martial_arts": 86,
+        "dodge": 84,
+        "toughness": 90,
+        "strength": 80,
+        "dexterity": 84
+      },
+      "people": "extraplanar",
+      "tier": "vesper_carillon",
+      "body": "mpfb_female",
+      "skin": "#aeb0aa",
+      "hair": null,
+      "hair_color": "#283830",
+      "eye_color": "#ffd978",
+      "morph": {
+        "height": 0.4,
+        "muscle": 0.16,
+        "weight": -0.24
+      }
+    },
+    {
+      "id": "tesseract_weaver",
+      "label": "Tesseract Weaver",
+      "short": "Tesseract",
+      "style": "arcane",
+      "hover": true,
+      "hold": {},
+      "stats": {
+        "melee_atk": 86,
+        "melee_def": 82,
+        "martial_arts": 90,
+        "dodge": 94,
+        "toughness": 80,
+        "strength": 74,
+        "dexterity": 96
+      },
+      "people": "extraplanar",
+      "tier": "tesseract_weaver",
+      "body": "mpfb_female",
+      "skin": "#281642",
+      "hair": null,
+      "hair_color": "#78e8ff",
+      "eye_color": "#ffffff",
+      "morph": {
+        "height": 0.38,
+        "muscle": 0.14,
+        "weight": -0.35
+      }
+    },
+    {
+      "id": "chained_wormhole",
+      "label": "Chained Wormhole Titan",
+      "short": "Chained Titan",
+      "style": "arcane",
+      "hover": true,
+      "hold": {},
+      "stats": {
+        "melee_atk": 92,
+        "melee_def": 86,
+        "martial_arts": 92,
+        "dodge": 80,
+        "toughness": 95,
+        "strength": 96,
+        "dexterity": 82
+      },
+      "people": "extraplanar",
+      "tier": "chained_wormhole",
+      "body": "mpfb_male",
+      "skin": "#080512",
+      "hair": null,
+      "hair_color": "#ffd248",
+      "eye_color": "#ffffff",
+      "morph": {
+        "height": 0.54,
+        "muscle": 0.62,
+        "weight": 0.08
+      }
+    },
+    {
+      "id": "alabaster_eidolon",
+      "label": "Alabaster Eidolon",
+      "short": "Alabaster Eidolon",
+      "style": "arcane",
+      "hover": true,
+      "hold": {},
+      "stats": {
+        "melee_atk": 88,
+        "melee_def": 88,
+        "martial_arts": 92,
+        "dodge": 92,
+        "toughness": 86,
+        "strength": 82,
+        "dexterity": 92
+      },
+      "people": "extraplanar",
+      "tier": "alabaster_eidolon",
+      "body": "mpfb_male",
+      "skin": "#f2efe8",
+      "hair": null,
+      "hair_color": "#fff4dc",
+      "eye_color": "#ffffff",
+      "morph": {
+        "height": 0.5,
+        "muscle": 0.42,
+        "weight": -0.22
+      }
+    },
+    {
+      "id": "solar_eclipse",
+      "label": "Solar Eclipse Colossus",
+      "short": "Solar Eclipse",
+      "style": "arcane",
+      "hover": false,
+      "hold": {},
+      "stats": {
+        "melee_atk": 90,
+        "melee_def": 84,
+        "martial_arts": 90,
+        "dodge": 82,
+        "toughness": 94,
+        "strength": 94,
+        "dexterity": 84
+      },
+      "people": "extraplanar",
+      "tier": "solar_eclipse",
+      "body": "mpfb_male",
+      "skin": "#140c08",
+      "hair": null,
+      "hair_color": "#ffea88",
+      "eye_color": "#ffea88",
+      "morph": {
+        "height": 0.52,
+        "muscle": 0.58,
+        "weight": 0.05
+      }
     }
   ],
   "choreography": [

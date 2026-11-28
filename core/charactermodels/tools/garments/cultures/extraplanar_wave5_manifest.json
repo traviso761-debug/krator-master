@@ -1866,14 +1866,14 @@
           ],
           "auras": [
             {
-              "kind": "op_art_starburst",
+              "kind": "iridescent_polychrome",
               "bone": "Spine1",
               "offset": [
                 0.0,
                 0.06,
                 0.0
               ],
-              "scale": 1.52
+              "scale": 1.5
             }
           ]
         },
@@ -8222,14 +8222,14 @@
           ],
           "auras": [
             {
-              "kind": "op_art_starburst",
+              "kind": "iridescent_polychrome",
               "bone": "Spine1",
               "offset": [
                 0.0,
                 0.06,
                 0.0
               ],
-              "scale": 1.52
+              "scale": 1.5
             }
           ]
         },

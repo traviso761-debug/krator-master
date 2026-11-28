@@ -10984,75 +10984,99 @@
    "tiers": [
     [
      "singularity_archon",
-     0.0556
+     0.0417
     ],
     [
      "censer_revenant",
-     0.0556
+     0.0417
     ],
     [
      "vox_solus",
-     0.0556
+     0.0417
     ],
     [
      "accretion_djinn",
-     0.0556
+     0.0417
     ],
     [
      "chorus_of_masks",
-     0.0556
+     0.0417
     ],
     [
      "ophanim_seraph",
-     0.0556
+     0.0417
     ],
     [
      "prism_matriarch",
-     0.0556
+     0.0417
     ],
     [
      "clockwork_aeon",
-     0.0556
+     0.0417
     ],
     [
      "abyssal_medusa",
-     0.0556
+     0.0417
     ],
     [
      "ashen_calamity",
-     0.0556
+     0.0417
     ],
     [
      "neutrino_phantom",
-     0.0556
+     0.0417
     ],
     [
      "ocular_umbra",
-     0.0556
+     0.0417
     ],
     [
      "astral_pyre",
-     0.0556
+     0.0417
     ],
     [
      "nightmare_urchin",
-     0.0556
+     0.0417
     ],
     [
      "chrysanthemum_lattice",
-     0.0556
+     0.0417
     ],
     [
      "ocular_lotus",
-     0.0556
+     0.0417
     ],
     [
      "hyperspace_hierophant",
-     0.0556
+     0.0417
     ],
     [
      "weeping_oracle",
-     0.0548
+     0.0417
+    ],
+    [
+     "monochrome_oculist",
+     0.0417
+    ],
+    [
+     "vesper_carillon",
+     0.0417
+    ],
+    [
+     "tesseract_weaver",
+     0.0417
+    ],
+    [
+     "chained_wormhole",
+     0.0417
+    ],
+    [
+     "alabaster_eidolon",
+     0.0417
+    ],
+    [
+     "solar_eclipse",
+     0.0409
     ]
    ],
    "tier_labels": {
@@ -11071,9 +11095,15 @@
     "astral_pyre": "Astral Pyre (Constellation Void-Colossus & Curling White Flame)",
     "nightmare_urchin": "Nightmare Urchin (Spiked Shadow-Orb, Red Needle-Grin & Stalker Claws)",
     "chrysanthemum_lattice": "Chrysanthemum Godhead (Polycephalic Porcelain Lattice & Counter-Phased Pinwheel)",
-    "ocular_lotus": "Compound-Eye Lotus Deva (25-Eye Tessellated Dome, Six Mudra Arms & Op-Art Grid)",
+    "ocular_lotus": "Compound-Eye Lotus Deva (25-Eye Tessellated Dome, Six Mudra Arms & Iridescent Polychrome Aura)",
     "hyperspace_hierophant": "Hyperspace Hierophant (Iridescent Filigree Visage, Aztec Glyphs & Tunnel Illusion)",
-    "weeping_oracle": "Weeping Third-Eye Oracle (Molten-Gold Tears, All-Seeing Oculus & Hyperbolic Wave)"
+    "weeping_oracle": "Weeping Third-Eye Oracle (Molten-Gold Tears, All-Seeing Oculus & Hyperbolic Wave)",
+    "monochrome_oculist": "Op-Art Ink Oculist (Surrealist Ivory-Ink Target Body, Ciliated Plume & Monochrome Starburst)",
+    "vesper_carillon": "Vesper Carillon (Headless Tolling Bronze Bell, Sunburst Halo & Sonic Shockwave Mist)",
+    "tesseract_weaver": "Tesseract Weaver (Square-Spiral Hologram Frame, Meander Wings & Prismatic Arc-Bow)",
+    "chained_wormhole": "Chained Wormhole Titan (Starfield Body, Golden Lantern-Chains & Twin Event-Horizon Portals)",
+    "alabaster_eidolon": "Alabaster Eidolon (Void-Cleft Marble Seraph, Triple Horizontal Halos & Gossamer Veil)",
+    "solar_eclipse": "Solar Eclipse Colossus (Total Eclipse Void-Sphere, Solar-Fissured Body & Coronal Prominences)"
    },
    "outfits": {
     "male": {
@@ -11256,6 +11286,66 @@
       "feet": null,
       "hair": null,
       "beard": null
+     },
+     "monochrome_oculist": {
+      "head": "ext6_m_oculist_plume",
+      "torso": "ext6_m_oculist_body",
+      "back": "ext6_m_oculist_discs",
+      "gloves": "ext6_m_oculist_hands",
+      "legs": "ext6_m_oculist_legs",
+      "feet": "ext6_m_oculist_steps",
+      "hair": null,
+      "beard": null
+     },
+     "vesper_carillon": {
+      "head": "ext6_m_carillon_bell",
+      "torso": "ext6_m_carillon_vestment",
+      "back": "ext6_m_carillon_ribbons",
+      "gloves": "ext6_m_carillon_bangles",
+      "legs": "ext6_m_carillon_shroud",
+      "feet": null,
+      "hair": null,
+      "beard": null
+     },
+     "tesseract_weaver": {
+      "head": "ext6_m_tesseract_frame",
+      "torso": "ext6_m_tesseract_chassis",
+      "back": "ext6_m_tesseract_wings",
+      "gloves": "ext6_m_tesseract_gauntlets",
+      "legs": "ext6_m_tesseract_spires",
+      "feet": null,
+      "hair": null,
+      "beard": null
+     },
+     "chained_wormhole": {
+      "head": "ext6_m_wormhole_star",
+      "torso": "ext6_m_wormhole_chains",
+      "back": "ext6_m_wormhole_locks",
+      "gloves": "ext6_m_wormhole_grasps",
+      "legs": "ext6_m_wormhole_nebula",
+      "feet": null,
+      "hair": null,
+      "beard": null
+     },
+     "alabaster_eidolon": {
+      "head": "ext6_m_eidolon_halos",
+      "torso": "ext6_m_eidolon_rift",
+      "back": "ext6_m_eidolon_wings",
+      "gloves": "ext6_m_eidolon_hands",
+      "legs": "ext6_m_eidolon_taper",
+      "feet": null,
+      "hair": null,
+      "beard": null
+     },
+     "solar_eclipse": {
+      "head": "ext6_m_eclipse_disc",
+      "torso": "ext6_m_eclipse_mantle",
+      "back": "ext6_m_eclipse_flares",
+      "gloves": "ext6_m_eclipse_hands",
+      "legs": "ext6_m_eclipse_legs",
+      "feet": "ext6_m_eclipse_steps",
+      "hair": null,
+      "beard": null
      }
     },
     "female": {
@@ -11436,6 +11526,66 @@
       "gloves": "ext5_f_oracle_bangles",
       "legs": "ext5_f_oracle_shroud",
       "feet": null,
+      "hair": null,
+      "beard": null
+     },
+     "monochrome_oculist": {
+      "head": "ext6_f_oculist_plume",
+      "torso": "ext6_f_oculist_body",
+      "back": "ext6_f_oculist_discs",
+      "gloves": "ext6_f_oculist_hands",
+      "legs": "ext6_f_oculist_legs",
+      "feet": "ext6_f_oculist_steps",
+      "hair": null,
+      "beard": null
+     },
+     "vesper_carillon": {
+      "head": "ext6_f_carillon_bell",
+      "torso": "ext6_f_carillon_vestment",
+      "back": "ext6_f_carillon_ribbons",
+      "gloves": "ext6_f_carillon_bangles",
+      "legs": "ext6_f_carillon_shroud",
+      "feet": null,
+      "hair": null,
+      "beard": null
+     },
+     "tesseract_weaver": {
+      "head": "ext6_f_tesseract_frame",
+      "torso": "ext6_f_tesseract_chassis",
+      "back": "ext6_f_tesseract_wings",
+      "gloves": "ext6_f_tesseract_gauntlets",
+      "legs": "ext6_f_tesseract_spires",
+      "feet": null,
+      "hair": null,
+      "beard": null
+     },
+     "chained_wormhole": {
+      "head": "ext6_f_wormhole_star",
+      "torso": "ext6_f_wormhole_chains",
+      "back": "ext6_f_wormhole_locks",
+      "gloves": "ext6_f_wormhole_grasps",
+      "legs": "ext6_f_wormhole_nebula",
+      "feet": null,
+      "hair": null,
+      "beard": null
+     },
+     "alabaster_eidolon": {
+      "head": "ext6_f_eidolon_halos",
+      "torso": "ext6_f_eidolon_rift",
+      "back": "ext6_f_eidolon_wings",
+      "gloves": "ext6_f_eidolon_hands",
+      "legs": "ext6_f_eidolon_taper",
+      "feet": null,
+      "hair": null,
+      "beard": null
+     },
+     "solar_eclipse": {
+      "head": "ext6_f_eclipse_disc",
+      "torso": "ext6_f_eclipse_mantle",
+      "back": "ext6_f_eclipse_flares",
+      "gloves": "ext6_f_eclipse_hands",
+      "legs": "ext6_f_eclipse_legs",
+      "feet": "ext6_f_eclipse_steps",
       "hair": null,
       "beard": null
      }
