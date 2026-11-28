@@ -130,7 +130,7 @@ function tbkProto(key, v) {
   G.userData = {
     key: key, v: v | 0, tris: Math.round(GSTAT.tris),
     w: d.w, d: d.d, h: d.h, style: d.tags && d.tags.style || null,
-    doors: rec ? rec.doorCount : 0, fixtures: tbkFixtures(rec)
+    doors: rec ? rec.doorCount : 0, fixtures: tbkFixtures(rec), fountains: (rec && rec.fountains) || []
   };
   return G;
 }

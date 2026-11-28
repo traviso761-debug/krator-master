@@ -64,11 +64,12 @@ function vnFaceOf(x,y,z,ry){const C=VERN.cur;if(!C||!C.hollow)return null;
  // storeys are drawn when it returns, still inside the placement's transform
  const _def=VERN.def;
  VERN.def=function(D){const r=_def.apply(this,arguments),b=D.build;
-  D.build=function(G,o){const C=VERN.cur,item=VERN.interiors&&C&&(o.scale||1)===1?vnIxItem(D.key,o.v|0):null;
-   if(item){C.hollow=[];C.ixItem=item;}
+  D.build=function(G,o){const C=VERN.cur,useHollow=!!(VERN.interiors&&C&&(o.scale||1)===1),item=useHollow?vnIxItem(D.key,o.v|0):null;
+   if(useHollow){C.hollow=[];C.ixItem=item;}
    const out=b.apply(this,arguments);if(C&&C.bands)vnBandsDraw(C);if(C&&C._stoops&&typeof vnStoopsDraw==='function')vnStoopsDraw(C);
-   if(item&&(C.hollow.length||(item.rooms&&item.rooms.length&&!(item.bodies&&item.bodies.length)))){vnHollowFlush(C);vnIxStructure(C,item);}   // an item of explicit rooms only (an open-fronted hall the builder draws as walls) is planned without a hollow body   // a builder that drew no hollow body keeps its solids, and no rooms
-   if(item)C.hollow=null;
+   if(useHollow&&C.hollow.length)vnHollowFlush(C);
+   if(item&&(C.hollow.length||(item.rooms&&item.rooms.length&&!(item.bodies&&item.bodies.length))))vnIxStructure(C,item);   // an item of explicit rooms only (an open-fronted hall the builder draws as walls) is planned without a hollow body
+   if(useHollow)C.hollow=null;
    return out;};
   return r;};
 })();
@@ -142,7 +143,7 @@ function vnRectFill(poly,holes,box){const xs=new Set(),zs=new Set();for(const P 
 // in the face it runs along, so a floor-line band is no sill across the doorway (the owner, 2026-10-19: the Order's
 // chapterhouse had a 0.9 m whitewash band standing in its door)
 function vnBand(item,x,y,z,w,h,d,ry,c,t){const C=VERN.cur;if(!C||!C.hollow){vB(item,x,y,z,w,h,d,ry,c);return;}t=t==null?.3:t;
- const B=C.ixItem?C.hollow.find(B=>Math.hypot(B.x-x,B.z-z)<.5&&Math.abs(B.ry-ry)<.01&&y<B.y+B.h&&y+h>B.y-.4):null;
+ const B=C.hollow.find(B=>Math.hypot(B.x-x,B.z-z)<.5&&Math.abs(B.ry-ry)<.01&&y<B.y+B.h&&y+h>B.y-.4);
  if(B){(C.bands=C.bands||[]).push({B,item,x,y,z,w,h,d,ry,c,t});return;}
  for(const s of[-1,1]){const p=loc(x,z,0,s*(d/2-t/2),ry),q=loc(x,z,s*(w/2-t/2),0,ry);vB(item,p[0],y,p[1],w,h,t,ry,c);vB(item,q[0],y,q[1],t,h,d-2*t,ry,c);}}
 function vnBandsDraw(C){for(const R of C.bands||[]){const {B,item,x,y,z,w,h,d,ry,c,t}=R;

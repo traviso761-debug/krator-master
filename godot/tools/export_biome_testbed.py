@@ -1,0 +1,2483 @@
+#!/usr/bin/env python3
+"""Export all 15 required Krator Biome Testbed biomes and their stations into godot/data/biome-testbed/.
+
+Usage:
+  python godot/tools/export_biome_testbed.py [--workers 3] [--only xanadu,oidong] [--skip-existing]
+
+Produces:
+  godot/data/biome-testbed/manifest.json
+  godot/data/biome-testbed/meta.json
+  godot/data/biome-testbed/<biome_id>/<station_id>/{world.json, world.glb, far_terrain.json, tex/*}
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import json
+import math
+import os
+import shutil
+import struct
+import sys
+import time
+from typing import Any
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if os.path.join(ROOT, "tools") not in sys.path:
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+os.environ.setdefault("KRATOR_GL", "gpu")
+import harness  # noqa: E402
+
+OUT_ROOT = os.path.join(ROOT, "godot", "data", "biome-testbed")
+
+# Strictly canonical 15-biome catalog. Both biomes and stations are sorted A->Z when writing manifest.json.
+BIOME_CATALOG: list[dict[str, Any]] = [
+    {
+        "id": "bowl-sedesert",
+        "name": "Bowl / SE Desert",
+        "source": "biomes/sedesert",
+        "default_station": "oasis",
+        "region_note": "Rain-shadow desert basin, yardang salt pans, rim scrub steppe, and spring-fed oasis gorges.",
+        "sky_preset": {"turbidity": 3.4, "mie": 0.014, "hour": 15.6, "fog_density": 0.00018, "grass_tint": [0.58, 0.56, 0.34]},
+        "stations": [
+            {
+                "id": "mantis",
+                "name": "Mantis — Seep Pocket & Relict Woods",
+                "page": "biomes/sedesert/dist/sedesert-mantis.html",
+                "summary": "Sheltered cliff-base spring pocket supporting dense relict broadleaf canopy over shaded fern ledges.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.56,
+                "understory_density": 0.86,
+                "landform": "pedestal",
+            },
+            {
+                "id": "oasis",
+                "name": "Rain-Shadow Oasis & Palm Gorge",
+                "page": "biomes/sedesert/dist/sedesert.html",
+                "summary": "Spring-fed desert oasis pond, date-palm and tamarisk recruitment rings, and wind-carved sandstone ledges.",
+                "stand_mode": "open",
+                "tree_guild": "palm",
+                "grass_density": 0.38,
+                "understory_density": 0.72,
+                "landform": "hoodoo",
+            },
+            {
+                "id": "steppe",
+                "name": "SE Rim Steppe & Scrubland",
+                "page": "biomes/sedesert/dist/sedesert-steppe.html",
+                "summary": "Elevated semi-arid rim steppe with bunchgrasses, xerophytic thorn scrub, and flat-topped mesa caprock.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "acacia",
+                "grass_density": 0.30,
+                "understory_density": 0.56,
+                "landform": "mesa",
+            },
+            {
+                "id": "bowl",
+                "name": "The Bowl — Salt Flat & Yardangs",
+                "page": "biomes/sedesert/dist/sedesert-bowl.html",
+                "summary": "Hyper-arid endorheic salt crust, halite polygons, and wind-planed evaporite yardangs at basin floor.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.14,
+                "landform": "evaporite",
+            },
+        ],
+    },
+    {
+        "id": "catch",
+        "name": "Catch",
+        "source": "biomes/catch",
+        "default_station": "oasis",
+        "region_note": "Monsoon-fed piedmont basin spanning lush gallery oases, bajada acacia fans, terminal lakes, and salt chotts.",
+        "sky_preset": {"turbidity": 3.0, "mie": 0.011, "hour": 15.2, "fog_density": 0.00020, "grass_tint": [0.40, 0.56, 0.28]},
+        "stations": [
+            {
+                "id": "fan",
+                "name": "Bajada Alluvial Fan & Acacia Scrub",
+                "page": "biomes/catch/dist/catch-fan.html",
+                "summary": "Braided gravel bajada channels with multi-age umbrella acacias, boulders, and seasonal bunchgrass.",
+                "stand_mode": "open",
+                "tree_guild": "acacia",
+                "grass_density": 0.42,
+                "understory_density": 0.66,
+                "landform": "pedestal",
+            },
+            {
+                "id": "oasis",
+                "name": "Monsoon Oasis & Climax Gallery Forest",
+                "page": "biomes/catch/dist/catch-oasis.html",
+                "summary": "Closed-canopy monsoon gallery woods with emergent veterans, shaded fern understory, and wet glade swards.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.88,
+                "understory_density": 0.96,
+                "landform": "karst",
+            },
+            {
+                "id": "chotts",
+                "name": "Salt Chotts & Evaporite Pans",
+                "page": "biomes/catch/dist/catch.html",
+                "summary": "Crusty seasonal salt chotts rimmed by halophyte scrub and blistered gypsum-mirabilite polygons.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.04,
+                "understory_density": 0.18,
+                "landform": "evaporite",
+            },
+            {
+                "id": "lake",
+                "name": "Terminal Monsoon Lake & Reed Shore",
+                "page": "biomes/catch/dist/catch-lake.html",
+                "summary": "Broad monsoon lake margin with sedge meadows, shoreline palms, and stratified sandstone bluffs.",
+                "stand_mode": "open",
+                "tree_guild": "palm",
+                "grass_density": 0.70,
+                "understory_density": 0.78,
+                "landform": "mesa",
+            },
+            {
+                "id": "gills-candles",
+                "name": "White Gills & Gypsum Candles",
+                "page": "biomes/catch/dist/catch-gills-candles.html",
+                "summary": "Mineralized White Gills breath-pipe chimneys and towering crystalline gypsum candles.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.14,
+                "landform": "gills",
+            },
+        ],
+    },
+    {
+        "id": "copperglacier",
+        "name": "Copper Glacier",
+        "source": "biomes/copperglacier",
+        "default_station": "snout",
+        "region_note": "High-altitude valley glacier grinding through porphyry-skarn copper ore bodies: blue seracs and malachite-azurite moraines.",
+        "sky_preset": {"turbidity": 1.9, "mie": 0.004, "hour": 14.3, "fog_density": 0.00014, "grass_tint": [0.34, 0.44, 0.38]},
+        "stations": [
+            {
+                "id": "azurite",
+                "name": "Azurite & Malachite Skarn Outcrop",
+                "page": "biomes/copperglacier/dist/copperglacier-azurite.html",
+                "summary": "Glaciated copper-skarn bedrock polished into green malachite and deep-blue azurite mineral ribs.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.22,
+                "landform": "copper_glacier",
+            },
+            {
+                "id": "snout",
+                "name": "Glacier Snout & Cuprite Moraine",
+                "page": "biomes/copperglacier/dist/copperglacier.html",
+                "summary": "Calving blue-ice glacier terminus, meltwater braided outwash, and copper-stained erratic boulders.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.26,
+                "landform": "copper_glacier",
+            },
+            {
+                "id": "pass",
+                "name": "High Glacial Col & Trimline",
+                "page": "biomes/copperglacier/dist/copperglacier-pass.html",
+                "summary": "Frost-shattered arête and glacial trimline saddle with wind-scoured boulders and ice cornices.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.16,
+                "landform": "copper_glacier",
+            },
+            {
+                "id": "icefield",
+                "name": "Upper Blue Icefield & Seracs",
+                "page": "biomes/copperglacier/dist/copperglacier-icefield.html",
+                "summary": "Crevassed accumulation zone of translucent blue ice seracs and wind-packed névé.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.08,
+                "landform": "copper_glacier",
+            },
+        ],
+    },
+    {
+        "id": "ebadlands",
+        "name": "E Badlands",
+        "source": "biomes/ebadlands",
+        "default_station": "hoodoos",
+        "region_note": "Dissected painted mudstones, caprock hoodoo fins, incised seep canyons, montane juniper rims, and high tableland tundra.",
+        "sky_preset": {"turbidity": 3.1, "mie": 0.010, "hour": 15.8, "fog_density": 0.00016, "grass_tint": [0.54, 0.50, 0.30]},
+        "stations": [
+            {
+                "id": "waste",
+                "name": "Alkali Waste & Mudstone Flats",
+                "page": "biomes/ebadlands/dist/ebadlands-waste.html",
+                "summary": "Bentonite popcorn-clay badland floor, alkali rills, and sparse saltbush scrub.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.05,
+                "understory_density": 0.22,
+                "landform": "evaporite",
+            },
+            {
+                "id": "hoodoos",
+                "name": "Banded Badlands & Hoodoo Fins",
+                "page": "biomes/ebadlands/dist/ebadlands.html",
+                "summary": "Ochre-and-vermilion stratified mudstone gullies crowned by sandstone hoodoo spires and caprock fins.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.34,
+                "landform": "hoodoo",
+            },
+            {
+                "id": "tundra",
+                "name": "High Tableland Cushion Tundra",
+                "page": "biomes/ebadlands/dist/ebadlands-tundra.html",
+                "summary": "Cold wind-swept caprock plateau with alpine cushion plants, frost-wedged slabs, and short sedge turf.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.34,
+                "understory_density": 0.62,
+                "landform": "mesa",
+            },
+            {
+                "id": "montane",
+                "name": "Montane Rim & Juniper Treeline",
+                "page": "biomes/ebadlands/dist/ebadlands-montane.html",
+                "summary": "Upper escarpment rim where multi-age gnarled junipers and pines recruit across sandstone ledges.",
+                "stand_mode": "open",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.48,
+                "understory_density": 0.72,
+                "landform": "mesa",
+            },
+            {
+                "id": "canyons",
+                "name": "Slot Canyons & Seep Cottonwoods",
+                "page": "biomes/ebadlands/dist/ebadlands-canyons.html",
+                "summary": "Deeply incised sandstone slot drains with riparian cottonwood cohorts and hanging alcoves.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.34,
+                "understory_density": 0.68,
+                "landform": "hoodoo",
+            },
+        ],
+    },
+    {
+        "id": "eastabyss",
+        "name": "East Abyss",
+        "source": "biomes/eastabyss",
+        "default_station": "chasm",
+        "region_note": "Cataclysmic extensional graben plunging below datum: sheer fault-breccia scarps, seeps, and hypersaline brine lakes.",
+        "sky_preset": {"turbidity": 3.5, "mie": 0.013, "hour": 15.9, "fog_density": 0.00022, "grass_tint": [0.48, 0.48, 0.30]},
+        "stations": [
+            {
+                "id": "chasm",
+                "name": "Abyssal Fault Scarp & Swamp Chasm",
+                "page": "biomes/eastabyss/dist/eastabyss.html",
+                "summary": "Deep warm extensional graben floor with buttressed swamp-forest canopy, hanging moss, and fault breccia walls.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.44,
+                "understory_density": 0.86,
+                "landform": "breccia",
+            },
+            {
+                "id": "lakes",
+                "name": "Hypersaline Abyssal Brine Lakes",
+                "page": "biomes/eastabyss/dist/eastabyss-lakes.html",
+                "summary": "Mineral-saturated turquoise brine pools fringed by white evaporite shelves and fault talus.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.08,
+                "understory_density": 0.24,
+                "landform": "evaporite",
+            },
+            {
+                "id": "bench",
+                "name": "Stepped Graben Bench & Seeps",
+                "page": "biomes/eastabyss/dist/eastabyss.html",
+                "target_hint": [300.0, -260.0],
+                "summary": "Hanging fault-block terrace where fracture seeps sustain sparse xerophytic acacia cohorts and bunchgrass.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "acacia",
+                "grass_density": 0.22,
+                "understory_density": 0.48,
+                "landform": "breccia",
+            },
+        ],
+    },
+    {
+        "id": "godshearth",
+        "name": "God's Hearth",
+        "source": "biomes/godshearth",
+        "default_station": "prismbasin",
+        "region_note": "Super-caldera hydrothermal basin: boiling cobalt springs, thermophilic bacterial mats, silica sinter terraces, and ghost-pine margins.",
+        "sky_preset": {"turbidity": 2.6, "mie": 0.010, "hour": 14.8, "fog_density": 0.00028, "grass_tint": [0.44, 0.52, 0.30]},
+        "stations": [
+            {
+                "id": "prismbasin",
+                "name": "Grand Prismatic Spring & Hot Lake",
+                "page": "biomes/godshearth/dist/godshearth.html",
+                "target_hint": [-101.0, 169.0],
+                "summary": "Steaming deep-blue boiling spring ringed by ochre-orange thermophile mats and white geyserite crust.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.30,
+                "landform": "hydrothermal",
+            },
+            {
+                "id": "ventgrove",
+                "name": "Hearth Vent Grove & Ghost-Pine Margin",
+                "page": "biomes/godshearth/dist/godshearth.html",
+                "target_hint": [540.0, -320.0],
+                "summary": "Cooler outer sinter margin where pioneer lodgepole seedlings, saplings, and silica-socked elders colonize dry hummocks.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "conifer",
+                "grass_density": 0.26,
+                "understory_density": 0.58,
+                "landform": "hydrothermal",
+            },
+            {
+                "id": "terraces",
+                "name": "Silica Sinter Rimstone Terraces",
+                "page": "biomes/godshearth/dist/godshearth.html",
+                "target_hint": [-156.0, 556.0],
+                "summary": "Stepped travertine and opaline silica rimstone pools cascading down steaming hydrothermal benches.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.22,
+                "landform": "hydrothermal",
+            },
+        ],
+    },
+    {
+        "id": "godstep",
+        "name": "Godstep",
+        "source": "biomes/godstep",
+        "default_station": "bench",
+        "region_note": "Monumental flood-basalt stair-step plateau: columnar palisades, tussock steppe terraces, incised lava rilles, and warm hearths.",
+        "sky_preset": {"turbidity": 2.4, "mie": 0.007, "hour": 15.1, "fog_density": 0.00016, "grass_tint": [0.42, 0.54, 0.28]},
+        "stations": [
+            {
+                "id": "wall",
+                "name": "Great Step Scarp & Talus Apron",
+                "page": "biomes/godstep/dist/godstep-wall.html",
+                "summary": "Columnar flood-basalt cliff face, coarse block-talus apron, and wind-bent cliff-foot trees.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.46,
+                "understory_density": 0.62,
+                "landform": "basalt",
+            },
+            {
+                "id": "rille",
+                "name": "Incised Lava Rille & Gallery Woods",
+                "page": "biomes/godstep/dist/godstep-rille.html",
+                "summary": "Collapsed basaltic rille channel sheltering multi-stage riparian broadleaf woods and lush turf.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.74,
+                "understory_density": 0.80,
+                "landform": "basalt",
+            },
+            {
+                "id": "redlands",
+                "name": "Laterite Redlands & Escarpment",
+                "page": "biomes/godstep/dist/godstep-redlands.html",
+                "summary": "Weathered iron-rich red bole paleosols between basalt flows with open savanna woodland.",
+                "stand_mode": "open",
+                "tree_guild": "acacia",
+                "grass_density": 0.56,
+                "understory_density": 0.66,
+                "landform": "mesa",
+            },
+            {
+                "id": "bench",
+                "name": "Stepped Basalt Terrace & Steppe",
+                "page": "biomes/godstep/dist/godstep.html",
+                "summary": "Wind-swept flood-basalt terrace carpeted in golden-green tussock sward and scattered multi-age groves.",
+                "stand_mode": "open",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.86,
+                "understory_density": 0.74,
+                "landform": "basalt",
+            },
+            {
+                "id": "hearths",
+                "name": "Warm Hearth Vents & Sedge Oasis",
+                "page": "biomes/godstep/dist/godstep-hearths.html",
+                "summary": "Geothermal spring hollow on the basalt step supporting dense sedges, ferns, and multi-age trees.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.78,
+                "understory_density": 0.82,
+                "landform": "hydrothermal",
+            },
+        ],
+    },
+    {
+        "id": "godthrone",
+        "name": "Godthrone",
+        "source": "biomes/godthrone",
+        "default_station": "summit",
+        "region_note": "Planetary shield-stratovolcano towering into the tropopause: black basalt palisades, fumarole crusts, lava tubes, and pioneer flanks.",
+        "sky_preset": {"turbidity": 2.1, "mie": 0.008, "hour": 15.4, "fog_density": 0.00018, "grass_tint": [0.42, 0.46, 0.28]},
+        "stations": [
+            {
+                "id": "blood",
+                "name": "Blood-Iron Fumaroles & Oxide Crust",
+                "page": "biomes/godthrone/dist/godthrone-blood.html",
+                "summary": "Hematite-and-jarosite stained fumarole field with steaming vents and jagged scoria crags.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.16,
+                "landform": "basalt",
+            },
+            {
+                "id": "summit",
+                "name": "Caldera Summit & Ash Cone",
+                "page": "biomes/godthrone/dist/godthrone.html",
+                "summary": "Barren high-altitude volcanic ash cone, ropy pahoehoe ribs, and hexagonal basalt colonnades.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.10,
+                "landform": "basalt",
+            },
+            {
+                "id": "tube",
+                "name": "Collapsed Skylight Lava Tube",
+                "page": "biomes/godthrone/dist/godthrone-tube.html",
+                "summary": "Roof-collapsed basalt lava tube trench with sheltered fern/moss micro-pockets in cool shade.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.24,
+                "landform": "basalt",
+            },
+            {
+                "id": "rim",
+                "name": "Crater Rim & Basalt Palisade",
+                "page": "biomes/godthrone/dist/godthrone-rim.html",
+                "summary": "Knife-edge caldera rim wall of vertical basalt columns plunging into the summit crater.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.12,
+                "landform": "basalt",
+            },
+            {
+                "id": "flank",
+                "name": "High Pumice Flank & Pioneer Krummholz",
+                "page": "biomes/godthrone/dist/godthrone-flank.html",
+                "summary": "Lower sheltered pumice slope where stunted krummholz seedlings, saplings, and gnarled elders colonize ash gullies.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.20,
+                "understory_density": 0.46,
+                "landform": "basalt",
+            },
+            {
+                "id": "gills",
+                "name": "Sulphur Gills & Steam Vents",
+                "page": "biomes/godthrone/dist/godthrone-gills.html",
+                "summary": "Volcanic solfatara vents encrusted with yellow native sulphur chimneys and basaltic spatter.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.15,
+                "landform": "gills",
+            },
+        ],
+    },
+    {
+        "id": "highrift",
+        "name": "High Rift",
+        "source": "biomes/highrift",
+        "default_station": "valley",
+        "region_note": "Elevated axial rift valley: subalpine mirror tarns, geothermal sedge fens, obsidian coulees, tectonic gjár, and conifer recruitment.",
+        "sky_preset": {"turbidity": 2.2, "mie": 0.006, "hour": 14.9, "fog_density": 0.00015, "grass_tint": [0.34, 0.52, 0.28]},
+        "stations": [
+            {
+                "id": "valley",
+                "name": "High Rift Floor & Geothermal Fen",
+                "page": "biomes/highrift/dist/highrift.html",
+                "summary": "Axial graben meadow with warm spring streams, sedge tussocks, and multi-age montane conifers.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.84,
+                "understory_density": 0.82,
+                "landform": "basalt",
+            },
+            {
+                "id": "wedge",
+                "name": "Horst Wedge & Montane Conifers",
+                "page": "biomes/highrift/dist/highrift-wedge.html",
+                "summary": "Tilted fault-wedge ridge with active seedling-to-veteran spruce/pine stands and rocky outcrops.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.72,
+                "understory_density": 0.78,
+                "landform": "breccia",
+            },
+            {
+                "id": "mirror",
+                "name": "Mirror Tarn & Subalpine Meadow",
+                "page": "biomes/highrift/dist/highrift-mirror.html",
+                "summary": "Glacial-tectonic mirror lake ringed by wildflower turf, boulders, and multi-stage subalpine conifers.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.90,
+                "understory_density": 0.84,
+                "landform": "tor",
+            },
+            {
+                "id": "coulee",
+                "name": "Obsidian Coulee & Krummholz Edge",
+                "page": "biomes/highrift/dist/highrift-coulee.html",
+                "summary": "Blocky rhyolite-obsidian lava flow front colonized at its margins by stunted pines and alpine cushions.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.46,
+                "understory_density": 0.64,
+                "landform": "basalt",
+            },
+            {
+                "id": "gjar",
+                "name": "Tectonic Gjar Fissure & Steam Bridge",
+                "page": "biomes/highrift/dist/highrift-gjar.html",
+                "summary": "Dilational basaltic rift fissure venting warm mist across mossy columnar walls and tussock rims.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.52,
+                "understory_density": 0.62,
+                "landform": "basalt",
+            },
+        ],
+    },
+    {
+        "id": "oidong",
+        "name": "Oidong",
+        "source": "biomes/oidong",
+        "default_station": "valley",
+        "region_note": "Lush monsoon-sheltered river gorges, climax valley woods, bamboo spring terraces, and misty mountain passes.",
+        "sky_preset": {"turbidity": 2.7, "mie": 0.009, "hour": 14.7, "fog_density": 0.00019, "grass_tint": [0.30, 0.56, 0.25]},
+        "stations": [
+            {
+                "id": "passes",
+                "name": "High Oidong Cloud Passes & Conifers",
+                "page": "biomes/oidong/dist/oidong-passes.html",
+                "summary": "Wind-swept mountain saddle with rich multi-age conifer recruitment, rhododendron scrub, and karst crags.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.76,
+                "understory_density": 0.84,
+                "landform": "karst",
+            },
+            {
+                "id": "valley",
+                "name": "Oidong River Valley & Climax Woods",
+                "page": "biomes/oidong/dist/oidong.html",
+                "summary": "Mature closed-canopy valley forest with tall veterans, shaded fern floor, and riverbank meadow swards.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.94,
+                "understory_density": 0.95,
+                "landform": "karst",
+            },
+            {
+                "id": "hearths",
+                "name": "Valley Hearth Springs & Bamboo Terraces",
+                "page": "biomes/oidong/dist/oidong-hearths.html",
+                "summary": "Warm travertine spring terraces framed by bamboo clumps, lush grass glades, and multi-stage trees.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.88,
+                "understory_density": 0.92,
+                "landform": "hydrothermal",
+            },
+        ],
+    },
+    {
+        "id": "rift",
+        "name": "Rift",
+        "source": "biomes/rift",
+        "default_station": "savannah",
+        "region_note": "Deep equatorial continental rift: tallgrass acacia savannas, closed-canopy gallery jungles, horst plateaus, and montane shoulders.",
+        "sky_preset": {"turbidity": 2.9, "mie": 0.010, "hour": 15.3, "fog_density": 0.00018, "grass_tint": [0.38, 0.56, 0.24]},
+        "stations": [
+            {
+                "id": "savannah",
+                "name": "Acacia Rift Savanna & Tallgrass",
+                "page": "biomes/rift/dist/rift-savannah.html",
+                "summary": "Sun-drenched rift-floor tallgrass savanna with multi-age flat-top acacias and weathered rocky kopjes.",
+                "stand_mode": "open",
+                "tree_guild": "acacia",
+                "grass_density": 0.95,
+                "understory_density": 0.78,
+                "landform": "breccia",
+            },
+            {
+                "id": "jungle",
+                "name": "Closed-Canopy Rift Floor Jungle",
+                "page": "biomes/rift/dist/rift-jungle.html",
+                "summary": "Climax equatorial rift rainforest dominated by buttressed veterans, dense ferns/palms, and shaded floor.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.62,
+                "understory_density": 0.98,
+                "landform": "karst",
+            },
+            {
+                "id": "floor",
+                "name": "Great Rift Floor & Gallery River",
+                "page": "biomes/rift/dist/rift.html",
+                "summary": "Meandering rift river plain with riparian gallery trees at all growth stages and lush floodplain grass.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.88,
+                "understory_density": 0.86,
+                "landform": "breccia",
+            },
+            {
+                "id": "plateau",
+                "name": "Horst Plateau & Open Woodland",
+                "page": "biomes/rift/dist/rift-plateau.html",
+                "summary": "Intrarift fault-block tableland with open multi-age woodland, grass glades, and sandstone outcrops.",
+                "stand_mode": "open",
+                "tree_guild": "acacia",
+                "grass_density": 0.80,
+                "understory_density": 0.74,
+                "landform": "mesa",
+            },
+            {
+                "id": "highland",
+                "name": "Rift Shoulder & Montane Forest",
+                "page": "biomes/rift/dist/rift-highland.html",
+                "summary": "Cooler uplifted rift-wall shoulder with dense mature montane forest and mossy granite tors.",
+                "stand_mode": "climax",
+                "tree_guild": "conifer",
+                "grass_density": 0.72,
+                "understory_density": 0.88,
+                "landform": "tor",
+            },
+        ],
+    },
+    {
+        "id": "riftrim",
+        "name": "Rift Rim",
+        "source": "biomes/riftrim",
+        "default_station": "escarpment",
+        "region_note": "2,000 m uplifted escarpment crowning the Rift: hanging lakes, spray gorges, meadow benches, geothermal birch groves, and tors.",
+        "sky_preset": {"turbidity": 2.3, "mie": 0.007, "hour": 15.0, "fog_density": 0.00016, "grass_tint": [0.36, 0.54, 0.27]},
+        "stations": [
+            {
+                "id": "lakes",
+                "name": "Hanging Rim Paternoster Lakes",
+                "page": "biomes/riftrim/dist/riftrim-lakes.html",
+                "summary": "Chain of clear rock-basin rim tarns bordered by sedge meadows and multi-age conifer stands.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.86,
+                "understory_density": 0.82,
+                "landform": "tor",
+            },
+            {
+                "id": "pass",
+                "name": "High Rim Wind-Gap Pass",
+                "page": "biomes/riftrim/dist/riftrim-pass.html",
+                "summary": "Breezy escarpment notch with wind-flagged saplings/elders, alpine tussocks, and fault-scarp boulders.",
+                "stand_mode": "open",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.68,
+                "understory_density": 0.70,
+                "landform": "breccia",
+            },
+            {
+                "id": "gorge",
+                "name": "Rim Cataract Gorge & Spray Woods",
+                "page": "biomes/riftrim/dist/riftrim-gorge.html",
+                "summary": "Deep waterfall gorge incising the rim wall with lush spray-zone climax canopy and fern banks.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.74,
+                "understory_density": 0.92,
+                "landform": "breccia",
+            },
+            {
+                "id": "hearths",
+                "name": "Rim Geothermal Hearths & Birch Grove",
+                "page": "biomes/riftrim/dist/riftrim-hearths.html",
+                "summary": "Steaming rim-fault hot springs ringed by multi-stage birch/broadleaf groves and warm sedge turf.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.80,
+                "understory_density": 0.84,
+                "landform": "hydrothermal",
+            },
+            {
+                "id": "escarpment",
+                "name": "Rift Rim Overlook & Meadow Bench",
+                "page": "biomes/riftrim/dist/riftrim.html",
+                "summary": "Dramatic rim precipice with lush subalpine grass sward, multi-age conifers, and cliff-edge tors.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.90,
+                "understory_density": 0.80,
+                "landform": "breccia",
+            },
+            {
+                "id": "barrens",
+                "name": "Wind-Scoured Rim Barrens & Tors",
+                "page": "biomes/riftrim/dist/riftrim-barrens.html",
+                "summary": "Exposed granite-gneiss rim summit with frost-riven tors, heath cushions, and stunted leeward saplings.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.36,
+                "understory_density": 0.52,
+                "landform": "tor",
+            },
+        ],
+    },
+    {
+        "id": "seouterwall",
+        "name": "SE Outer Wall",
+        "source": "biomes/seouterwall",
+        "default_station": "gatetarn",
+        "region_note": "Crystalline ring-fault rampart bounding the south-east crater rim: mineral cirque tarns, slickenside mirror scarps, and cloud scrub.",
+        "sky_preset": {"turbidity": 2.5, "mie": 0.008, "hour": 15.2, "fog_density": 0.00016, "grass_tint": [0.44, 0.52, 0.30]},
+        "stations": [
+            {
+                "id": "ambertarn",
+                "name": "Amber Tarn & Peat Sedge Hollow",
+                "page": "biomes/seouterwall/dist/seouterwall-ambertarn.html",
+                "summary": "Tannin-tinted mountain tarn with golden sedge tussocks, heath shrubs, and gnarled treeline cohorts.",
+                "stand_mode": "open",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.58,
+                "understory_density": 0.70,
+                "landform": "tor",
+            },
+            {
+                "id": "coppertarn",
+                "name": "Copper Tarn & Mineral Cirque",
+                "page": "biomes/seouterwall/dist/seouterwall-coppertarn.html",
+                "summary": "Mineral-green cirque tarn below copper-bearing fault breccia cliffs with sparse sheltered scrub.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.30,
+                "understory_density": 0.54,
+                "landform": "breccia",
+            },
+            {
+                "id": "gatetarn",
+                "name": "Gate Tarn & Montane Woodland",
+                "page": "biomes/seouterwall/dist/seouterwall-gatetarn.html",
+                "summary": "Sheltered fault-bench tarn supporting full multi-stage conifer recruitment and montane grass glades.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.64,
+                "understory_density": 0.76,
+                "landform": "tor",
+            },
+            {
+                "id": "mirrorscarp",
+                "name": "Mirror Scarp & Fault Ledges",
+                "page": "biomes/seouterwall/dist/seouterwall-mirrorscarp.html",
+                "summary": "Polished silica-slickenside fault mirror wall with narrow rock-bench xerophytes and stunted pines.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.24,
+                "understory_density": 0.48,
+                "landform": "breccia",
+            },
+            {
+                "id": "crest",
+                "name": "Outer Wall Escarpment & Cloud Scrub",
+                "page": "biomes/seouterwall/dist/seouterwall.html",
+                "summary": "Main SE Outer Wall divide where mist-fed shrubs, bunchgrass, and wind-sculpted trees cling to ledges.",
+                "stand_mode": "open",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.48,
+                "understory_density": 0.68,
+                "landform": "breccia",
+            },
+        ],
+    },
+    {
+        "id": "stalker-gate",
+        "name": "Stalker Range / Gate",
+        "source": "biomes/stalker-gate",
+        "default_station": "defiles",
+        "region_note": "Strike-slip fault corridor slicing the 10 km Stalker Range between Catch and Bowl: Snaky Defiles, Gatehouse junction, and Lake Vapora.",
+        "sky_preset": {"turbidity": 2.6, "mie": 0.009, "hour": 15.1, "fog_density": 0.00018, "grass_tint": [0.40, 0.52, 0.29]},
+        "stations": [
+            {
+                "id": "vapora",
+                "name": "Lake Vapora Geothermal Caldera",
+                "synthetic": "vapora",
+                "summary": "Warm volcanic pull-apart caldera lake (+1,910 m) ringed by steaming sinter benches, sedges, and multi-age conifers.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.78,
+                "understory_density": 0.84,
+                "landform": "hydrothermal",
+            },
+            {
+                "id": "north-col",
+                "name": "North Col & Stalker Horst Overlook",
+                "synthetic": "north-col",
+                "summary": "High fault saddle and Gate Tarn (+2,460 m) beneath sheer Stalker Range breccia ramparts and stunted krummholz.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.44,
+                "understory_density": 0.58,
+                "landform": "breccia",
+            },
+            {
+                "id": "gatehouse",
+                "name": "The Gatehouse Four-Way Pass",
+                "synthetic": "gatehouse",
+                "summary": "Tectonic X-junction (+1,520 m) where main W-E and NE-SW strike-slip faults cross around spring pools and pines.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.68,
+                "understory_density": 0.76,
+                "landform": "breccia",
+            },
+            {
+                "id": "defiles",
+                "name": "The Snaky Defiles & Wayhouse Floor",
+                "synthetic": "defiles",
+                "summary": "85 m wide strike-slip canyon floor (+1,480 m) winding between sheer stepped breccia walls, brook braids, and lee groves.",
+                "stand_mode": "open",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.58,
+                "understory_density": 0.72,
+                "landform": "breccia",
+            },
+        ],
+    },
+    {
+        "id": "xanadu",
+        "name": "Xanadu",
+        "source": "biomes/xanadu",
+        "default_station": "steppe",
+        "region_note": "Karst-pinned paradise valleys: lush orchard steppes, climax valley-floor forests, cloud-belt pinnacles, and White Gills chimneys.",
+        "sky_preset": {"turbidity": 2.4, "mie": 0.008, "hour": 14.8, "fog_density": 0.00017, "grass_tint": [0.30, 0.58, 0.26]},
+        "stations": [
+            {
+                "id": "floor",
+                "name": "Climax Valley Floor Canopy & Streams",
+                "page": "biomes/xanadu/dist/xanadu-floor.html",
+                "summary": "Old-growth valley floor dominated by tall mature/veteran broadleaf crowns, shaded ferns, and clear streams.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.86,
+                "understory_density": 0.96,
+                "landform": "karst",
+            },
+            {
+                "id": "cloud",
+                "name": "Cloud-Belt Karst & Moss Forest",
+                "page": "biomes/xanadu/dist/xanadu-cloud.html",
+                "summary": "Mist-wreathed limestone towers draped in mossy climax cloud forest and hanging fern gardens.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.78,
+                "understory_density": 0.95,
+                "landform": "karst",
+            },
+            {
+                "id": "ranges",
+                "name": "High Limestone Pinnacles & Subalpine",
+                "page": "biomes/xanadu/dist/xanadu-ranges.html",
+                "summary": "Soaring fluted karst spires above subalpine meadows with full seedling-to-veteran conifer cohorts.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.74,
+                "understory_density": 0.78,
+                "landform": "karst",
+            },
+            {
+                "id": "gills",
+                "name": "Karst White Gills & Breath-Pipes",
+                "page": "biomes/xanadu/dist/xanadu-gills.html",
+                "target_hint": [300.0, -1275.0],
+                "summary": "High-alpine travertine breath-pipe chimneys venting warm mineral vapour across wind-scoured karst shelves.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.14,
+                "understory_density": 0.22,
+                "landform": "gills",
+            },
+            {
+                "id": "descent",
+                "name": "Terraced River Descent & Gorges",
+                "page": "biomes/xanadu/dist/xanadu-descent.html",
+                "summary": "Stepped travertine cascades and river terraces with multi-age riparian trees and lush turf.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.88,
+                "understory_density": 0.88,
+                "landform": "karst",
+            },
+            {
+                "id": "steppe",
+                "name": "Xanadu Valley Meadows & Orchard Woods",
+                "page": "biomes/xanadu/dist/xanadu.html",
+                "summary": "Rolling emerald meadow sward punctuated by multi-stage orchard groves, wildflowers, and karst ribs.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.96,
+                "understory_density": 0.90,
+                "landform": "karst",
+            },
+        ],
+    },
+]
+
+
+INSPECT_PAGE_JS = r"""(hint) => {
+  const T = window.THREE;
+  const scenes = (window.__kstage && window.__kstage.last && window.__kstage.last.scenes)
+    ? window.__kstage.last.scenes
+    : (typeof scene !== 'undefined' ? [scene] : []);
+  // Find primary opaque ground mesh & its world bounding box
+  let groundMesh = null, bestArea = 0, groundBB = { minX: -600, minZ: -600, maxX: 600, maxZ: 600 };
+  const isFarOrSkip = o => {
+    const ud = o.userData || {};
+    if (ud.farField || ud.water) return true;
+    const lbl = String(ud.inspectLabel || o.name || '');
+    return /sky|far|wall.*km|caldera.*wall/i.test(lbl);
+  };
+  const matGroundRef = (typeof MAT_GROUND !== 'undefined' && MAT_GROUND) ? MAT_GROUND : null;
+  let bestMatArea = 0;
+  for (const s of scenes) {
+    s.traverse(o => {
+      if (!o.isMesh || o.isInstancedMesh || o.visible === false || !o.geometry || !o.geometry.attributes.position) return;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (!m || m.transparent) return;
+      const isMG = !!(matGroundRef && m === matGroundRef);
+      if (!isMG && isFarOrSkip(o)) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      o.updateMatrixWorld(true);
+      const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+      const sx = bb.max.x - bb.min.x, sz = bb.max.z - bb.min.z;
+      if (sx < 200 || sz < 200) return;
+      const area = sx * sz;
+      if (isMG) {
+        if (area > bestMatArea) {
+          bestMatArea = area;
+          groundMesh = o;
+          groundBB = { minX: bb.min.x, minZ: bb.min.z, maxX: bb.max.x, maxZ: bb.max.z };
+        }
+        return;
+      }
+      if (bestMatArea > 0 || sx > 28000 || sz > 28000) return;
+      if (area > bestArea) {
+        bestArea = area;
+        groundMesh = o;
+        groundBB = { minX: bb.min.x, minZ: bb.min.z, maxX: bb.max.x, maxZ: bb.max.z };
+      }
+    });
+  }
+  const rc = T ? new T.Raycaster() : null;
+  const down = T ? new T.Vector3(0, -1, 0) : null;
+  function getH(x, z) {
+    if (typeof BIO !== 'undefined' && BIO && typeof BIO.terrainH === 'function') {
+      const y = BIO.terrainH(x, z);
+      if (Number.isFinite(y)) return y;
+    }
+    if (typeof terrainH === 'function') {
+      const y = terrainH(x, z);
+      if (Number.isFinite(y)) return y;
+    }
+    if (typeof H === 'function') {
+      try { const y = H(x, z); if (Number.isFinite(y)) return y; } catch (e) {}
+    }
+    if (rc && groundMesh) {
+      rc.set(new T.Vector3(x, 12000, z), down);
+      rc.far = 24000;
+      const hit = rc.intersectObject(groundMesh, false)[0];
+      if (hit) return hit.point.y;
+    }
+    return 0;
+  }
+  function getW(x, z) {
+    if (typeof BIO !== 'undefined' && BIO && typeof BIO.waterH === 'function') {
+      const w = BIO.waterH(x, z);
+      if (Number.isFinite(w)) return w;
+    }
+    if (typeof waterH === 'function') {
+      const w = waterH(x, z);
+      if (Number.isFinite(w)) return w;
+    }
+    return -1e9;
+  }
+  window.__btGetH = getH;
+  window.__btGetW = getW;
+  window.__btGroundMesh = groundMesh;
+
+  // Gather candidate views
+  const rawViews = [];
+  function pushView(name, arr) {
+    if (!arr) return;
+    if (Array.isArray(arr) && arr.length >= 6 && arr.every(v => typeof v === 'number' && Number.isFinite(v))) {
+      rawViews.push({ name: String(name || 'view'), pos: [arr[0], arr[1], arr[2]], target: [arr[3], arr[4], arr[5]] });
+    } else if (arr.pos && arr.tgt) {
+      rawViews.push({ name: String(name || arr.name || 'view'), pos: [...arr.pos], target: [...arr.tgt] });
+    } else if (arr.pos && arr.target) {
+      rawViews.push({ name: String(name || arr.name || 'view'), pos: [...arr.pos], target: [...arr.target] });
+    } else if (Array.isArray(arr.v) && arr.v.length >= 6) {
+      rawViews.push({ name: String(name || arr.name || 'view'), pos: [arr.v[0], arr.v[1], arr.v[2]], target: [arr.v[3], arr.v[4], arr.v[5]] });
+    }
+  }
+  const srcList = [
+    typeof HOST_VIEWS !== 'undefined' ? HOST_VIEWS : null,
+    typeof VIEWS !== 'undefined' ? VIEWS : null,
+    (typeof STATION_SITE !== 'undefined' && STATION_SITE && STATION_SITE.take && typeof STATION_SITE.take.views === 'function') ? STATION_SITE.take.views() : null
+  ];
+  for (const sv of srcList) {
+    if (!sv) continue;
+    if (Array.isArray(sv)) {
+      sv.forEach((it, idx) => pushView(it && (it.name || it.label || ('view_' + idx)), it));
+    } else if (typeof sv === 'object') {
+      for (const [k, v] of Object.entries(sv)) pushView(k, v);
+    }
+    if (rawViews.length) break;
+  }
+  if (!rawViews.length && window.__cams && window.__cams.length) {
+    const c = window.__cams[0];
+    const dir = new T.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
+    rawViews.push({
+      name: 'default',
+      pos: [c.position.x, c.position.y, c.position.z],
+      target: [c.position.x + dir.x * 60, c.position.y + dir.y * 60, c.position.z + dir.z * 60]
+    });
+  }
+
+  const views = rawViews.map(v => {
+    const gh = getH(v.pos[0], v.pos[2]);
+    const wh = getW(v.pos[0], v.pos[2]);
+    const surf = Math.max(gh, wh);
+    return {
+      name: v.name,
+      pos: v.pos.map(n => Math.round(n * 100) / 100),
+      target: v.target.map(n => Math.round(n * 100) / 100),
+      agl: Math.round((v.pos[1] - surf) * 100) / 100,
+      wet: wh > gh + 0.05
+    };
+  });
+
+  const half = 240;
+  const margin = 16;
+  const clampBoxCenter = (cx, cz) => {
+    const minCx = groundBB.minX + half + margin, maxCx = groundBB.maxX - half - margin;
+    const minCz = groundBB.minZ + half + margin, maxCz = groundBB.maxZ - half - margin;
+    const x = minCx <= maxCx ? Math.max(minCx, Math.min(maxCx, cx)) : 0.5 * (groundBB.minX + groundBB.maxX);
+    const z = minCz <= maxCz ? Math.max(minCz, Math.min(maxCz, cz)) : 0.5 * (groundBB.minZ + groundBB.maxZ);
+    return [Math.round(x / 8) * 8, Math.round(z / 8) * 8];
+  };
+
+  let hero = null;
+  if (Array.isArray(hint) && hint.length === 2) {
+    const [hx, hz] = clampBoxCenter(hint[0], hint[1]);
+    // Check if an existing close view lies within 220 m of hint
+    let best = null, bestScore = -1e9;
+    for (const v of views) {
+      const d = Math.hypot(v.pos[0] - hx, v.pos[2] - hz);
+      if (d > 240) continue;
+      let sc = -d * 0.25;
+      if (v.agl >= 2.2 && v.agl <= 48) sc += 80;
+      if (!/overview|aerial|map|top|plan/i.test(v.name)) sc += 35;
+      if (!v.wet) sc += 25;
+      if (sc > bestScore) { bestScore = sc; best = v; }
+    }
+    if (best && best.agl >= 2.0 && best.agl <= 65.0) {
+      hero = best;
+    } else {
+      // Find a dry vantage near (hx, hz) looking across the feature
+      let ex = hx - 38, ez = hz + 44;
+      for (let a = 0; a < 12; a++) {
+        const ang = a * (Math.PI * 2 / 12) + 0.65;
+        const tx0 = hx + Math.cos(ang) * 48, tz0 = hz + Math.sin(ang) * 48;
+        if (getW(tx0, tz0) <= getH(tx0, tz0) + 0.05) { ex = tx0; ez = tz0; break; }
+      }
+      const eg = Math.max(getH(ex, ez), getW(ex, ez));
+      const tg = Math.max(getH(hx, hz), getW(hx, hz));
+      hero = {
+        name: 'station_hero',
+        pos: [Math.round(ex * 10) / 10, Math.round((eg + 8.5) * 10) / 10, Math.round(ez * 10) / 10],
+        target: [Math.round(hx * 10) / 10, Math.round((tg + 2.2) * 10) / 10, Math.round(hz * 10) / 10],
+        agl: 8.5,
+        wet: false
+      };
+    }
+  } else {
+    let best = null, bestScore = -1e9;
+    for (let i = 0; i < views.length; i++) {
+      const v = views[i];
+      let sc = 0;
+      const isOv = /overview|aerial|map|top|plan|wide|whole/i.test(v.name);
+      if (!isOv) sc += 55;
+      if (v.agl >= 2.5 && v.agl <= 42.0) sc += 90 - Math.abs(v.agl - 12.0) * 1.1;
+      else if (v.agl > 42.0 && v.agl <= 85.0) sc += 35 - (v.agl - 42.0) * 0.6;
+      else if (v.agl > 85.0) sc -= (v.agl - 85.0) * 0.5;
+      else sc -= 120;
+      if (!v.wet) sc += 22;
+      if (v.pos[0] > groundBB.minX + 60 && v.pos[0] < groundBB.maxX - 60 &&
+          v.pos[2] > groundBB.minZ + 60 && v.pos[2] < groundBB.maxZ - 60) sc += 30;
+      if (i === 0 && !isOv) sc += 12;
+      if (sc > bestScore) { bestScore = sc; best = v; }
+    }
+    if (!best) {
+      const gh = Math.max(getH(0, 0), getW(0, 0));
+      best = { name: 'hero', pos: [0, gh + 9.0, 48], target: [0, gh + 2.5, -36], agl: 9.0, wet: false };
+    }
+    // If best view is still too high (> 68 m AGL), lower along its look vector to a rich ground-proximate hero height
+    if (best.agl > 68.0) {
+      const dx = best.target[0] - best.pos[0], dz = best.target[2] - best.pos[2];
+      const len = Math.hypot(dx, dz) || 1;
+      const ux = dx / len, uz = dz / len;
+      const tx = Math.max(groundBB.minX + 120, Math.min(groundBB.maxX - 120, best.target[0]));
+      const tz = Math.max(groundBB.minZ + 120, Math.min(groundBB.maxZ - 120, best.target[2]));
+      const ex = tx - ux * 64, ez = tz - uz * 64;
+      const eg = Math.max(getH(ex, ez), getW(ex, ez));
+      const tg = Math.max(getH(tx, tz), getW(tx, tz));
+      hero = {
+        name: best.name + '_ground',
+        pos: [Math.round(ex * 10) / 10, Math.round((eg + 11.5) * 10) / 10, Math.round(ez * 10) / 10],
+        target: [Math.round(tx * 10) / 10, Math.round((tg + 2.5) * 10) / 10, Math.round(tz * 10) / 10],
+        agl: 11.5,
+        wet: false
+      };
+    } else {
+      hero = best;
+    }
+  }
+
+  const [cx, cz] = clampBoxCenter(
+    0.62 * hero.pos[0] + 0.38 * hero.target[0],
+    0.62 * hero.pos[2] + 0.38 * hero.target[2]
+  );
+  const box = [cx - half, cz - half, cx + half, cz + half];
+  // Ensure hero.pos is comfortably inside box
+  const pad = 28;
+  const hx = Math.max(box[0] + pad, Math.min(box[2] - pad, hero.pos[0]));
+  const hz = Math.max(box[1] + pad, Math.min(box[3] - pad, hero.pos[2]));
+  if (hx !== hero.pos[0] || hz !== hero.pos[2]) {
+    const surf = Math.max(getH(hx, hz), getW(hx, hz));
+    hero = {
+      ...hero,
+      pos: [hx, Math.round((surf + Math.max(4.0, Math.min(28.0, hero.agl))) * 10) / 10, hz]
+    };
+  }
+  const insideViews = views.filter(v =>
+    v.pos[0] >= box[0] + 12 && v.pos[0] <= box[2] - 12 &&
+    v.pos[2] >= box[1] + 12 && v.pos[2] <= box[3] - 12 &&
+    v.agl >= 1.6 && v.agl <= 140.0
+  );
+  if (!insideViews.some(v => Math.hypot(v.pos[0] - hero.pos[0], v.pos[2] - hero.pos[2]) < 4.0)) {
+    insideViews.unshift(hero);
+  }
+  return { groundBB, box, hero, views: insideViews.slice(0, 6) };
+}"""
+
+
+PRE_EXPORT_PATCH_JS = r"""() => {
+  const T = window.THREE;
+  if (!T) return { hostMeshes: 0, groundBaked: null };
+  const scenes = (window.__kstage && window.__kstage.last && window.__kstage.last.scenes)
+    ? window.__kstage.last.scenes
+    : (typeof scene !== 'undefined' ? [scene] : []);
+
+  // 1. Find primary ground mesh (prefer MAT_GROUND or window.__btGroundMesh; never pick 180 km farField caldera walls!)
+  let gm = window.__btGroundMesh || null, bestArea = 0;
+  const matGroundRef = (typeof MAT_GROUND !== 'undefined' && MAT_GROUND) ? MAT_GROUND : null;
+  if (!gm || (matGroundRef && (Array.isArray(gm.material) ? gm.material[0] : gm.material) !== matGroundRef)) {
+    gm = null;
+    let bestMatArea = 0;
+    for (const s of scenes) {
+      s.traverse(o => {
+        if (!o.isMesh || o.isInstancedMesh || o.visible === false || !o.geometry || !o.geometry.attributes.position) return;
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (!m || m.transparent) return;
+        const isMG = !!(matGroundRef && m === matGroundRef);
+        const ud = o.userData || {};
+        if (!isMG && (ud.farField || ud.water)) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        o.updateMatrixWorld(true);
+        const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+        const sx = bb.max.x - bb.min.x, sz = bb.max.z - bb.min.z;
+        if (sx < 200 || sz < 200) return;
+        const area = sx * sz;
+        if (isMG) {
+          if (area > bestMatArea) { bestMatArea = area; gm = o; }
+          return;
+        }
+        if (bestMatArea > 0 || sx > 28000 || sz > 28000) return;
+        if (area > bestArea) { bestArea = area; gm = o; }
+      });
+    }
+    if (gm) window.__btGroundMesh = gm;
+  }
+
+  // 2. Register host-drawn 3D geological/architectural meshes (White Gills Phlu breath-pipes, gypsum candles,
+  //    E Badlands hanging-garden sandstone alcoves, slickrock domes, granite tors) into BIO.baked so EXPORT_JS
+  //    packs them into world.json + world.glb!
+  let hostMeshes = 0;
+  if (typeof BIO !== 'undefined' && BIO && Array.isArray(BIO.baked) && !window.__btHostPatched) {
+    window.__btHostPatched = true;
+    const bakedSet = new Set(BIO.baked);
+    const idMat = new T.Matrix4();
+    for (const s of scenes) {
+      const found = [];
+      s.traverse(o => {
+        if (!o.isMesh || o.isInstancedMesh || o.visible === false || o === gm || bakedSet.has(o)) return;
+        const ud = o.userData || {};
+        if (!ud.host && !ud.arcadeShell) return;
+        const lbl = String(ud.inspectLabel || o.name || '');
+        if (/glacier|water|anchor|sky|far/i.test(lbl) || ud.farField || ud.probeSkip) return;
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (!m || m.transparent || m.visible === false) return;
+        found.push(o);
+      });
+      found.forEach((o, idx) => {
+        const srcG = o.geometry;
+        if (!srcG || !srcG.attributes || !srcG.attributes.position) return;
+        o.updateMatrixWorld(true);
+        const g = srcG.clone();
+        if (!o.matrixWorld.equals(idMat)) g.applyMatrix4(o.matrixWorld);
+        const nv = g.attributes.position.count;
+        if (!g.attributes.normal) g.computeVertexNormals();
+        if (!g.attributes.uv) g.setAttribute('uv', new T.BufferAttribute(new Float32Array(nv * 2), 2));
+        if (!g.index) {
+          const ia = nv > 65535 ? new Uint32Array(nv) : new Uint16Array(nv);
+          for (let k = 0; k < nv; k++) ia[k] = k;
+          g.setIndex(new T.BufferAttribute(ia, 1));
+        }
+        const srcM = Array.isArray(o.material) ? o.material[0] : o.material;
+        const hasVC = !!g.attributes.color;
+        const cleanM = new T.MeshLambertMaterial({
+          color: (srcM && srcM.color) ? srcM.color.clone() : new T.Color(0xffffff),
+          vertexColors: hasVC,
+          side: T.DoubleSide
+        });
+        const lbl = String((o.userData && o.userData.inspectLabel) || o.name || ('host_mesh_' + idx));
+        const wrap = new T.Mesh(g, cleanM);
+        wrap.name = 'host_solid_' + idx;
+        wrap.userData = { kit: 'host', inspectLabel: lbl };
+        BIO.baked.push(wrap);
+        hostMeshes++;
+      });
+    }
+    // Also tag E Badlands buildArcade() sandstone overhang meshes if they didn't set userData.host
+    if (hostMeshes === 0 && typeof ARCADE !== 'undefined') {
+      for (const s of scenes) {
+        s.traverse(o => {
+          if (!o.isMesh || o.isInstancedMesh || o === gm || bakedSet.has(o) || o.visible === false) return;
+          const lbl = String((o.userData && o.userData.inspectLabel) || o.name || '');
+          if (/alcove|arcade|overhang|wall|dome|tor/i.test(lbl)) {
+            const srcG = o.geometry;
+            if (!srcG || !srcG.attributes.position) return;
+            o.updateMatrixWorld(true);
+            const g = srcG.clone();
+            g.applyMatrix4(o.matrixWorld);
+            const nv = g.attributes.position.count;
+            if (!g.attributes.normal) g.computeVertexNormals();
+            if (!g.attributes.uv) g.setAttribute('uv', new T.BufferAttribute(new Float32Array(nv * 2), 2));
+            if (!g.index) {
+              const ia = nv > 65535 ? new Uint32Array(nv) : new Uint16Array(nv);
+              for (let k = 0; k < nv; k++) ia[k] = k;
+              g.setIndex(new T.BufferAttribute(ia, 1));
+            }
+            const srcM = Array.isArray(o.material) ? o.material[0] : o.material;
+            const wrap = new T.Mesh(g, new T.MeshLambertMaterial({
+              color: (srcM && srcM.color) ? srcM.color.clone() : new T.Color(0xc88868),
+              vertexColors: !!g.attributes.color,
+              side: T.DoubleSide
+            }));
+            wrap.name = 'host_arcade_' + hostMeshes;
+            wrap.userData = { kit: 'host', inspectLabel: lbl || 'Sandstone alcove' };
+            BIO.baked.push(wrap);
+            hostMeshes++;
+          }
+        });
+      }
+    }
+  }
+
+  // 3. Bake procedural KGROUND shader paint onto gm.material.map when ground has neither vertex colors nor a map
+  //    (God's Hearth hydrothermal/prismatic mats + sinter + Kobresia turf, and SE Outer Wall alpine puna/tundra/breccia!)
+  let groundBaked = null;
+  if (gm && gm.geometry && !window.__btGroundBaked) {
+    const m = Array.isArray(gm.material) ? gm.material[0] : gm.material;
+    const hasVC = !!gm.geometry.attributes.color;
+    const hasMap = !!(m && m.map);
+    const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
+    const smstep = (e0, e1, x) => { const t = clamp01((x - e0) / ((e1 - e0) || 1e-6)); return t * t * (3 - 2 * t); };
+    const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const getH0 = (x, z) => (typeof BIO !== 'undefined' && BIO && BIO.terrainH) ? BIO.terrainH(x, z) : (typeof terrainH === 'function' ? terrainH(x, z) : 0);
+
+    if (!hasVC && !hasMap && typeof paintAt === 'function' && typeof GEYSER !== 'undefined') {
+      // GOD'S HEARTH / GEYSER KIT: evaluate exact 84-host-ground.js paintAt + Grand Prismatic thermophile bacterial mats!
+      const springs = (typeof LAYOUT !== 'undefined' && LAYOUT && Array.isArray(LAYOUT.springs)) ? LAYOUT.springs : [];
+      const evalGHLinear = (wx, wz) => {
+        const y = getH0(wx, wz);
+        const hx = getH0(wx + 2, wz) - getH0(wx - 2, wz), hz = getH0(wx, wz + 2) - getH0(wx, wz - 2);
+        const sl = clamp01(Math.hypot(hx, hz) * 0.25);
+        const A = paintAt(wx, wz, y, sl);
+        // sRGB base -> linear
+        let c = [Math.pow(clamp01(A.r), 2.2), Math.pow(clamp01(A.g), 2.2), Math.pow(clamp01(A.b), 2.2)];
+        const n1 = typeof fbm === 'function' ? fbm(wx * 0.035, wz * 0.035, 913, 2) : 0.5;
+        const n2 = typeof fbm === 'function' ? fbm(wx * 0.14, wz * 0.14, 917, 2) : 0.5;
+        // Kobresia alpine frost-turf, volcanic tibasalt rock, Pele's amber + black bead sand, weathered & active sinter, travertine terraces
+        const turfCol = mix3([0.105, 0.122, 0.045], [0.155, 0.148, 0.064], clamp01(0.3 + 0.7 * n1));
+        c = mix3(c, turfCol, clamp01(A.grass * 0.86));
+        c = mix3(c, [0.105, 0.098, 0.088], clamp01(A.rock));
+        const beadCol = mix3([0.036, 0.032, 0.028], [0.135, 0.082, 0.036], clamp01(0.25 + 0.75 * n2));
+        c = mix3(c, beadCol, clamp01(A.sand * 0.88));
+        // Hearth vent-line coal moss & ember ground (25-95 degC)
+        const ghHeat = (typeof GH_HEAT === 'function') ? GH_HEAT(wx, wz) : 7;
+        if (ghHeat > 15) {
+          c = mix3(c, [0.024, 0.021, 0.019], smstep(15, 28, ghHeat) * 0.85);
+          if (ghHeat > 55) c = mix3(c, [0.28, 0.075, 0.018], smstep(55, 82, ghHeat) * 0.65);
+        }
+        // Active opaline geyserite sinter (warm cream-buff, weathering to tan-grey at apron margins — never snow-white!)
+        const sinWarm = mix3([0.34, 0.31, 0.25], [0.56, 0.52, 0.43], clamp01(0.25 + 0.75 * n1) * smstep(0.15, 0.85, A.sinter || 0));
+        c = mix3(c, [0.30, 0.28, 0.23], clamp01((A.dead || 0) * 0.78));
+        c = mix3(c, sinWarm, clamp01((A.sinter || 0) * 0.90));
+        // Rimstone travertine terraces: warm cream-ochre & iron-buff daily couplets + bright rimstone dam crests
+        let tufaCol = mix3([0.40, 0.31, 0.19], [0.64, 0.56, 0.43], clamp01(0.5 + 0.5 * Math.sin(y * 6.5 + n1 * 3.4)));
+        if (typeof GH_TER !== 'undefined' && GH_TER.sorted) {
+          const tq = GH_TER.at(wx, wz);
+          if (tq.s > -30 && tq.s < GH_TER.L + 25 && Math.abs(tq.a) < 42) {
+            for (let bi = 0; bi < GH_TER.sorted.length; bi++) {
+              const bb = GH_TER.sorted[bi], bd = GH_TER.basinDist(bb, tq.s, tq.a);
+              if (bd >= -0.6 && bd <= 4.8) {
+                // Golden-orange thermophile trickle on outer dam face + pale cream-travertine crest lip
+                const crest = smstep(-0.4, 2.5, bd) * (1 - smstep(3.4, 4.6, bd));
+                const apron = smstep(2.8, 3.8, bd) * (1 - smstep(4.0, 4.8, bd));
+                tufaCol = mix3(tufaCol, [0.68, 0.62, 0.49], crest * 0.85);
+                tufaCol = mix3(tufaCol, [0.58, 0.28, 0.06], apron * 0.65);
+                break;
+              }
+            }
+          }
+        }
+        c = mix3(c, tufaCol, clamp01((A.terr || 0) * 0.96));
+        c = mix3(c, [0.48, 0.38, 0.24], clamp01((A.acid || 0) * 0.86));
+        c = mix3(c, [0.13, 0.11, 0.09], clamp01((A.mud || 0) * 0.92));
+        // Sulphur fumarole vents: vivid native sulphur yellow + ferric rust halo
+        if ((A.vent || 0) > 0.05) {
+          const vc = mix3([0.32, 0.08, 0.02], [0.68, 0.54, 0.05], smstep(0.45, 0.88, A.vent));
+          c = mix3(c, vc, smstep(0.06, 0.42, A.vent) * 0.82);
+        }
+        // Thermophilic bacterial runoff streamers along (dx, dz)
+        const fdX = A.dx || 0, fdZ = A.dz || 0, fl = Math.hypot(fdX, fdZ);
+        const ux = fl > 0.03 ? fdX / fl : 1, uz = fl > 0.03 ? fdZ / fl : 0;
+        const sCoord = wx * ux + wz * uz, tCoord = -wx * uz + wz * ux;
+        const streak = typeof fbm === 'function' ? (fbm(tCoord * 0.22, sCoord * 0.018, 929, 2) - 0.48) : 0;
+        const hEff = (A.heat || 0) + streak * 0.11;
+        const matW = Math.max(A.film || 0, (A.terr || 0) * 0.38) * (1 - smstep(0.58, 0.68, hEff)) * smstep(0.015, 0.065, hEff);
+        if (matW > 0.01) {
+          // Olive-brown -> burnt sienna -> vivid fiery orange -> golden yellow -> chartreuse-emerald
+          let mc = [0.09, 0.08, 0.025];
+          mc = mix3(mc, [0.34, 0.09, 0.018], smstep(0.08, 0.17, hEff));
+          mc = mix3(mc, [0.68, 0.19, 0.022], smstep(0.20, 0.31, hEff));
+          mc = mix3(mc, [0.76, 0.48, 0.035], smstep(0.36, 0.45, hEff));
+          mc = mix3(mc, [0.34, 0.52, 0.095], smstep(0.48, 0.56, hEff));
+          c = mix3(c, mc, clamp01(matW * 1.45) * 0.94);
+        }
+        // Vivid concentric Grand Prismatic bacterial apron around hot springs (LAYOUT.springs)
+        for (let si = 0; si < springs.length; si++) {
+          const sp = springs[si];
+          const sr = sp.r || 6;
+          const dx = wx - sp.x, dz = wz - sp.z;
+          const ang = Math.atan2(dz, dx);
+          const wob = 1 + 0.09 * Math.sin(ang * 5 + si * 1.7) + 0.06 * Math.cos(ang * 9 - si * 2.3) + (n2 - 0.5) * 0.14;
+          const rn = (Math.hypot(dx, dz) / sr) * wob;
+          if (rn < 2.25) {
+            const isPrism = (sr >= 14 || sp.kind === 'prismatic');
+            const reach = isPrism ? 2.15 : 1.55;
+            if (rn >= 0.72 && rn <= reach) {
+              // Radial temperature gradient from boiling turquoise-emerald lip -> gold -> vivid orange -> rust-crimson outer mat
+              const u = clamp01((rn - 0.92) / (reach - 0.92));
+              let rc = [0.06, 0.42, 0.36];
+              rc = mix3(rc, [0.68, 0.56, 0.05], smstep(0.0, 0.20, u));
+              rc = mix3(rc, [0.80, 0.24, 0.022], smstep(0.18, 0.48, u));
+              rc = mix3(rc, [0.46, 0.085, 0.018], smstep(0.48, 0.78, u));
+              rc = mix3(rc, sinWarm, smstep(0.76, 1.0, u));
+              const ringW = smstep(0.70, 0.95, rn) * (1 - smstep(reach - 0.32, reach, rn)) * (isPrism ? 0.96 : 0.78);
+              c = mix3(c, rc, ringW);
+            } else if (rn < 0.92) {
+              // Submerged sinter shelf under pool edge
+              c = mix3(c, [0.02, 0.22, 0.32], 0.85);
+            }
+          }
+        }
+        const grain = 0.92 + 0.16 * n2;
+        return [clamp01(c[0] * grain), clamp01(c[1] * grain), clamp01(c[2] * grain)];
+      };
+
+      const B0 = -1250, B1 = 1250, SPAN = B1 - B0, TEX_N = 2048;
+      const cvs = document.createElement('canvas');
+      cvs.width = TEX_N; cvs.height = TEX_N;
+      const ctx = cvs.getContext('2d');
+      const img = ctx.createImageData(TEX_N, TEX_N);
+      const d = img.data;
+      for (let py = 0; py < TEX_N; py++) {
+        const wz = B0 + (py + 0.5) / TEX_N * SPAN;
+        for (let px = 0; px < TEX_N; px++) {
+          const wx = B0 + (px + 0.5) / TEX_N * SPAN;
+          const lin = evalGHLinear(wx, wz);
+          const o = (py * TEX_N + px) * 4;
+          d[o] = Math.round(Math.pow(lin[0], 1 / 2.2) * 255);
+          d[o + 1] = Math.round(Math.pow(lin[1], 1 / 2.2) * 255);
+          d[o + 2] = Math.round(Math.pow(lin[2], 1 / 2.2) * 255);
+          d[o + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new T.CanvasTexture(cvs);
+      tex.flipY = true;
+      tex.needsUpdate = true;
+      // Assign world-fitted UVs to all ground meshes sharing MAT_GROUND so stage.ground uvFit works across every station!
+      for (const s of scenes) {
+        s.traverse(o => {
+          if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+          const om = Array.isArray(o.material) ? o.material[0] : o.material;
+          if (om !== m) return;
+          o.updateMatrixWorld(true);
+          const P = o.geometry.attributes.position;
+          const uvArr = new Float32Array(P.count * 2);
+          const v3 = new T.Vector3();
+          for (let i = 0; i < P.count; i++) {
+            v3.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
+            uvArr[i * 2] = (v3.x - B0) / SPAN;
+            uvArr[i * 2 + 1] = 1 - (v3.z - B0) / SPAN;
+          }
+          o.geometry.setAttribute('uv', new T.BufferAttribute(uvArr, 2));
+        });
+      }
+      m.map = tex;
+      m.color.setHex(0xffffff);
+      m.needsUpdate = true;
+      window.__btSampleCol = (wx, wz) => {
+        if (wx >= B0 && wx <= B1 && wz >= B0 && wz <= B1) return evalGHLinear(wx, wz);
+        if (typeof STATION_SITE !== 'undefined' && STATION_SITE.far && typeof STATION_SITE.far.color === 'function') {
+          const fc = STATION_SITE.far.color(wx, wz, getH0(wx, wz), 0);
+          if (Array.isArray(fc) && fc.length >= 3) return [clamp01(fc[0]), clamp01(fc[1]), clamp01(fc[2])];
+        }
+        return evalGHLinear(Math.max(B0, Math.min(B1, wx)), Math.max(B0, Math.min(B1, wz)));
+      };
+      window.__btGroundBaked = 'godshearth';
+      groundBaked = 'godshearth';
+    } else if (!hasVC && !hasMap && typeof fieldsAt === 'function' && typeof groundW === 'function' && typeof TINT !== 'undefined') {
+      // SE OUTER WALL: evaluate exact 47-host-land.js fieldsAt + groundW + seasonal puna/needles/sinter/cobble/rock/gravel/tundra/lichen!
+      const hexLin = hx => {
+        const c = new T.Color(hx).convertSRGBToLinear();
+        return [c.r, c.g, c.b];
+      };
+      const tPuna = hexLin(TINT.puna || 0xc4b088) .map(v => v * 0.52);
+      const tNeed = hexLin(TINT.needles || 0x947a58).map(v => v * 0.48);
+      const tCob  = hexLin(TINT.cobble || 0xa8a298) .map(v => v * 0.50);
+      const tRock = hexLin(TINT.rock || 0xc8c4bc)   .map(v => v * 0.38);
+      const tGrav = hexLin(TINT.gravel || 0xa49e94) .map(v => v * 0.48);
+      const tTund = hexLin(TINT.tundra || 0x8a8268) .map(v => v * 0.44);
+      const tLich = hexLin(TINT.lichen || 0xa8a494) .map(v => v * 0.48);
+      const isSinter = (typeof LAYER1 !== 'undefined' && LAYER1 === 'ground.sinter');
+      const tLay1 = isSinter ? [0.54, 0.51, 0.45] : tNeed;
+
+      const evalSEOWLinear = (wx, wz) => {
+        const F = fieldsAt(wx, wz);
+        let wRes = null;
+        try { wRes = groundW(F, wx, wz); } catch (e) {}
+        const w0 = (wRes && wRes[0]) ? wRes[0] : [0, 0, F.rock || 0, F.moraine || 0];
+        const w1 = (wRes && wRes[1]) ? wRes[1] : [0, 0, 1, 0];
+        let c = tPuna.slice();
+        c = mix3(c, tGrav, clamp01(w0[3]));
+        c = mix3(c, tLay1, clamp01(w0[0]));
+        c = mix3(c, tTund, clamp01(w1[0]));
+        c = mix3(c, tLich, clamp01(w1[1]));
+        c = mix3(c, tCob,  clamp01(w0[1]));
+        c = mix3(c, tRock, clamp01(w0[2]));
+        const nM = (typeof KRAND !== 'undefined' && KRAND.fbm) ? KRAND.fbm(wx * 0.018, wz * 0.018, 0, 2, 711) : 0.5;
+        const br = (0.82 + 0.36 * nM) * (w1[2] == null ? 1.0 : w1[2]);
+        return [clamp01(c[0] * br), clamp01(c[1] * br), clamp01(c[2] * br)];
+      };
+
+      if (!gm.geometry.boundingBox) gm.geometry.computeBoundingBox();
+      const bb = gm.geometry.boundingBox.clone().applyMatrix4(gm.matrixWorld);
+      const x0 = bb.min.x, z0 = bb.min.z, sx = Math.max(1, bb.max.x - bb.min.x), sz = Math.max(1, bb.max.z - bb.min.z);
+      const TEX_N = 1024;
+      const cvs = document.createElement('canvas');
+      cvs.width = TEX_N; cvs.height = TEX_N;
+      const ctx = cvs.getContext('2d');
+      const img = ctx.createImageData(TEX_N, TEX_N);
+      const d = img.data;
+      for (let py = 0; py < TEX_N; py++) {
+        const wz = z0 + (py + 0.5) / TEX_N * sz;
+        for (let px = 0; px < TEX_N; px++) {
+          const wx = x0 + (px + 0.5) / TEX_N * sx;
+          const lin = evalSEOWLinear(wx, wz);
+          const o = (py * TEX_N + px) * 4;
+          d[o] = Math.round(Math.pow(lin[0], 1 / 2.2) * 255);
+          d[o + 1] = Math.round(Math.pow(lin[1], 1 / 2.2) * 255);
+          d[o + 2] = Math.round(Math.pow(lin[2], 1 / 2.2) * 255);
+          d[o + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new T.CanvasTexture(cvs);
+      tex.flipY = true;
+      tex.needsUpdate = true;
+      for (const s of scenes) {
+        s.traverse(o => {
+          if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+          const om = Array.isArray(o.material) ? o.material[0] : o.material;
+          if (om !== m) return;
+          o.updateMatrixWorld(true);
+          const P = o.geometry.attributes.position;
+          const uvArr = new Float32Array(P.count * 2);
+          const v3 = new T.Vector3();
+          for (let i = 0; i < P.count; i++) {
+            v3.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
+            uvArr[i * 2] = (v3.x - x0) / sx;
+            uvArr[i * 2 + 1] = 1 - (v3.z - z0) / sz;
+          }
+          o.geometry.setAttribute('uv', new T.BufferAttribute(uvArr, 2));
+        });
+      }
+      m.map = tex;
+      m.color.setHex(0xffffff);
+      m.needsUpdate = true;
+      window.__btSampleCol = evalSEOWLinear;
+      window.__btGroundBaked = 'seouterwall';
+      groundBaked = 'seouterwall';
+    }
+  }
+  return { hostMeshes, groundBaked };
+}"""
+
+
+FAR_TERRAIN_JS = r"""(box) => {
+  const getH = window.__btGetH;
+  const getW = window.__btGetW;
+  const gm = window.__btGroundMesh;
+  const cx = 0.5 * (box[0] + box[2]);
+  const cz = 0.5 * (box[1] + box[3]);
+  const step = 16;
+  const half = 1920;
+  const x0 = cx - half, z0 = cz - half;
+  const nx = Math.floor((half * 2) / step) + 1;
+  const nz = nx;
+  const H = new Float32Array(nx * nz);
+  const W = new Float32Array(nx * nz);
+  const C = new Uint8Array(nx * nz * 3);
+  let wetCount = 0;
+
+  // Build spatial hash of ground mesh vertex colours OR 2D canvas sampler of gm.material.map!
+  let vMap = null, vPos = null, vCol = null, baseCol = [0.36, 0.34, 0.28];
+  let mapData = null, mapW = 0, mapH = 0, mapFlipY = true;
+  let uvAx = 0, uvBx = 0.5, uvAz = 0, uvBz = 0.5, hasMapSampler = false;
+  let gMinX = -1e9, gMaxX = 1e9, gMinZ = -1e9, gMaxZ = 1e9;
+  if (gm && gm.geometry) {
+    const m = Array.isArray(gm.material) ? gm.material[0] : gm.material;
+    if (m && m.color) baseCol = [m.color.r, m.color.g, m.color.b];
+    const P = gm.geometry.attributes.position;
+    const Cc = gm.geometry.attributes.color;
+    const Uv = gm.geometry.attributes.uv;
+    if (P) {
+      const T = window.THREE;
+      const v = new T.Vector3();
+      vPos = new Float32Array(P.count * 3);
+      gMinX = 1e9; gMaxX = -1e9; gMinZ = 1e9; gMaxZ = -1e9;
+      let minU = 1e9, maxU = -1e9, minV = 1e9, maxV = -1e9;
+      let xAtMinU = 0, xAtMaxU = 1, zAtMinV = 0, zAtMaxV = 1;
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i).applyMatrix4(gm.matrixWorld);
+        vPos[i * 3] = v.x; vPos[i * 3 + 1] = v.y; vPos[i * 3 + 2] = v.z;
+        if (v.x < gMinX) gMinX = v.x; if (v.x > gMaxX) gMaxX = v.x;
+        if (v.z < gMinZ) gMinZ = v.z; if (v.z > gMaxZ) gMaxZ = v.z;
+        if (Uv) {
+          const u0 = Uv.getX(i), v0 = Uv.getY(i);
+          if (u0 < minU) { minU = u0; xAtMinU = v.x; }
+          if (u0 > maxU) { maxU = u0; xAtMaxU = v.x; }
+          if (v0 < minV) { minV = v0; zAtMinV = v.z; }
+          if (v0 > maxV) { maxV = v0; zAtMaxV = v.z; }
+        }
+      }
+      if (m && m.map && m.map.image && Uv && Math.abs(xAtMaxU - xAtMinU) > 10 && Math.abs(zAtMaxV - zAtMinV) > 10) {
+        try {
+          const img = m.map.image;
+          mapW = img.width || 0; mapH = img.height || 0;
+          if (mapW > 0 && mapH > 0) {
+            const c2d = document.createElement('canvas');
+            c2d.width = mapW; c2d.height = mapH;
+            const g2d = c2d.getContext('2d');
+            g2d.drawImage(img, 0, 0);
+            mapData = g2d.getImageData(0, 0, mapW, mapH).data;
+            mapFlipY = !!m.map.flipY;
+            uvAx = (maxU - minU) / (xAtMaxU - xAtMinU);
+            uvBx = minU - uvAx * xAtMinU;
+            uvAz = (maxV - minV) / (zAtMaxV - zAtMinV);
+            uvBz = minV - uvAz * zAtMinV;
+            hasMapSampler = true;
+          }
+        } catch (e) {}
+      }
+      if (Cc) {
+        vCol = Cc;
+        vMap = new Map();
+        const cell = 32;
+        const stride = Math.max(1, Math.floor(P.count / 18000));
+        for (let i = 0; i < P.count; i += stride) {
+          const k = Math.floor(vPos[i * 3] / cell) + ',' + Math.floor(vPos[i * 3 + 2] / cell);
+          let a = vMap.get(k);
+          if (!a) vMap.set(k, a = []);
+          if (a.length < 6) a.push(i);
+        }
+      }
+    }
+  }
+
+  function sampleCol(x, z) {
+    if (typeof window.__btSampleCol === 'function') {
+      const c = window.__btSampleCol(x, z);
+      if (Array.isArray(c) && c.length >= 3) return c;
+    }
+    if (hasMapSampler && mapData) {
+      let u = uvAx * x + uvBx;
+      let v = uvAz * z + uvBz;
+      u = Math.max(0, Math.min(1, u));
+      v = Math.max(0, Math.min(1, mapFlipY ? (1 - v) : v));
+      const fx = u * (mapW - 1), fy = v * (mapH - 1);
+      const ix = Math.min(mapW - 2, Math.max(0, Math.floor(fx))), iy = Math.min(mapH - 2, Math.max(0, Math.floor(fy)));
+      const tx = fx - ix, ty = fy - iy;
+      const o00 = (iy * mapW + ix) * 4, o10 = o00 + 4, o01 = o00 + mapW * 4, o11 = o01 + 4;
+      const out = [0, 0, 0];
+      for (let ch = 0; ch < 3; ch++) {
+        const s00 = mapData[o00 + ch] / 255, s10 = mapData[o10 + ch] / 255;
+        const s01 = mapData[o01 + ch] / 255, s11 = mapData[o11 + ch] / 255;
+        const srgb = (s00 * (1 - tx) + s10 * tx) * (1 - ty) + (s01 * (1 - tx) + s11 * tx) * ty;
+        out[ch] = Math.max(0.015, Math.min(1.0, Math.pow(srgb, 2.2) * baseCol[ch]));
+      }
+      return out;
+    }
+    if (!vMap || !vCol) return baseCol;
+    const qx = Math.max(gMinX + 8, Math.min(gMaxX - 8, x));
+    const qz = Math.max(gMinZ + 8, Math.min(gMaxZ - 8, z));
+    const cell = 32;
+    const ix = Math.floor(qx / cell), iz = Math.floor(qz / cell);
+    let bestI = -1, bestD = 1e18;
+    for (let r = 0; r <= 3 && bestI < 0; r++) {
+      for (let dx = -r; dx <= r; dx++) {
+        for (let dz = -r; dz <= r; dz++) {
+          const arr = vMap.get((ix + dx) + ',' + (iz + dz));
+          if (!arr) continue;
+          for (const idx of arr) {
+            const ex = vPos[idx * 3] - qx, ez = vPos[idx * 3 + 2] - qz;
+            const d = ex * ex + ez * ez;
+            if (d < bestD) { bestD = d; bestI = idx; }
+          }
+        }
+      }
+    }
+    if (bestI >= 0) {
+      return [
+        Math.max(0.02, Math.min(1.0, vCol.getX(bestI) * baseCol[0])),
+        Math.max(0.02, Math.min(1.0, vCol.getY(bestI) * baseCol[1])),
+        Math.max(0.02, Math.min(1.0, vCol.getZ(bestI) * baseCol[2]))
+      ];
+    }
+    return baseCol;
+  }
+
+  const fastH = (typeof BIO !== 'undefined' && BIO && typeof BIO.terrainH === 'function')
+    || (typeof terrainH === 'function')
+    || (typeof H === 'function');
+  // Exact partition-of-unity 3x3 binomial kernel [-8, 0, +8] on the 16 m grid (uniform 8 m effective sampling!)
+  const kOff = [-8.0, 0.0, 8.0];
+  const kWt = [1, 2, 1];
+  function evalHClamped(px, pz) {
+    let hv = getH(px, pz);
+    if (!Number.isFinite(hv)) {
+      const qx = Math.max(gMinX + 4, Math.min(gMaxX - 4, px));
+      const qz = Math.max(gMinZ + 4, Math.min(gMaxZ - 4, pz));
+      hv = getH(qx, qz);
+    }
+    return Number.isFinite(hv) ? hv : 0;
+  }
+
+  for (let j = 0; j < nz; j++) {
+    const z = z0 + j * step;
+    for (let i = 0; i < nx; i++) {
+      const x = x0 + i * step;
+      const s = j * nx + i;
+      let h = 0;
+      if (fastH) {
+        let hSum = 0, wSum = 0;
+        for (let kz = 0; kz < 3; kz++) {
+          const wz = kWt[kz], zz = z + kOff[kz];
+          for (let kx = 0; kx < 3; kx++) {
+            const ww = wz * kWt[kx];
+            hSum += evalHClamped(x + kOff[kx], zz) * ww;
+            wSum += ww;
+          }
+        }
+        h = hSum / wSum;
+      } else {
+        h = evalHClamped(x, z);
+      }
+      H[s] = h;
+      const w = getW(x, z);
+      const hPoint = fastH ? evalHClamped(x, z) : h;
+      if (Number.isFinite(w) && w > Math.min(h, hPoint) + 0.05) {
+        W[s] = w;
+        wetCount++;
+      } else {
+        W[s] = -1e9;
+      }
+      const c0 = sampleCol(x, z);
+      const c1 = sampleCol(x - 9, z - 9), c2 = sampleCol(x + 9, z - 9), c3 = sampleCol(x - 9, z + 9), c4 = sampleCol(x + 9, z + 9);
+      const cr = 0.4 * c0[0] + 0.15 * (c1[0] + c2[0] + c3[0] + c4[0]);
+      const cg = 0.4 * c0[1] + 0.15 * (c1[1] + c2[1] + c3[1] + c4[1]);
+      const cb = 0.4 * c0[2] + 0.15 * (c1[2] + c2[2] + c3[2] + c4[2]);
+      C[s * 3] = Math.round(Math.max(0, Math.min(1, cr)) * 255);
+      C[s * 3 + 1] = Math.round(Math.max(0, Math.min(1, cg)) * 255);
+      C[s * 3 + 2] = Math.round(Math.max(0, Math.min(1, cb)) * 255);
+    }
+  }
+
+  const encBytes = u8 => {
+    let s = '';
+    for (let i = 0; i < u8.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    }
+    return btoa(s);
+  };
+  return {
+    format: 'krator-far-terrain',
+    x0, z0, step, nx, nz,
+    hole_box: box,
+    heights: { type: 'Float32Array', n: H.length, b64: encBytes(new Uint8Array(H.buffer)) },
+    water: wetCount > 0 ? { type: 'Float32Array', n: W.length, b64: encBytes(new Uint8Array(W.buffer)) } : null,
+    colour_rgb8: { type: 'Uint8Array', n: C.length, b64: encBytes(C) },
+    wet_cells: wetCount
+  };
+}"""
+
+
+def _find_pack_dir(pname: str, html_abs: str, families: set[str]) -> str | None:
+    src = harness._pack_dir(pname, html_abs, families)
+    if src:
+        return src
+    import glob
+    for pj in sorted(glob.glob(os.path.join(ROOT, "biomes", "*", "stations", "*", "tex", "pack.json"))):
+        st_folder = os.path.basename(os.path.dirname(os.path.dirname(pj)))
+        with open(pj, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        b_val = str(doc.get("build", ""))
+        if (b_val == pname or b_val.endswith("-" + pname) or st_folder == pname) and (
+            not families or families <= set(doc.get("families", {}))
+        ):
+            return os.path.dirname(pj)
+    return None
+
+
+def _link_or_copy(src: str, dst: str) -> None:
+    if os.path.exists(dst):
+        os.remove(dst)
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copyfile(src, dst)
+
+
+def _pack_float32(vals: list[float]) -> dict[str, Any]:
+    raw = struct.pack("<%df" % len(vals), *vals)
+    return {"type": "Float32Array", "n": len(vals), "b64": base64.b64encode(raw).decode("ascii")}
+
+
+def _pack_u8(vals: bytes) -> dict[str, Any]:
+    return {"type": "Uint8Array", "n": len(vals), "b64": base64.b64encode(vals).decode("ascii")}
+
+
+def _fbm2(x: float, z: float, seed: int) -> float:
+    """Deterministic multi-octave value-gradient noise in [-1, 1] for Stalker Gate synthesis."""
+    def h2(ix: int, iz: int, s: int) -> float:
+        n = (ix * 374761393 + iz * 668265263 + s * 1442695041) & 0xFFFFFFFF
+        n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+        return ((n ^ (n >> 16)) & 0xFFFFFF) / float(0x800000) - 1.0
+
+    def vnoise(px: float, pz: float, s: int) -> float:
+        ix = math.floor(px)
+        iz = math.floor(pz)
+        fx = px - ix
+        fz = pz - iz
+        ux = fx * fx * (3.0 - 2.0 * fx)
+        uz = fz * fz * (3.0 - 2.0 * fz)
+        a = h2(ix, iz, s)
+        b = h2(ix + 1, iz, s)
+        c = h2(ix, iz + 1, s)
+        d = h2(ix + 1, iz + 1, s)
+        return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz
+
+    amp = 0.52
+    freq = 1.0
+    acc = 0.0
+    norm = 0.0
+    for octv in range(5):
+        acc += amp * vnoise(x * freq, z * freq, seed + octv * 97)
+        norm += amp
+        amp *= 0.5
+        freq *= 2.07
+    return acc / norm
+
+
+def _build_stalker_gate_station(station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize a compliant krator-world + far_terrain.json for Stalker Range / Gate's 4 stations
+    from biomes/stalker-gate/PLAN.md tectonic profiles (Snaky Defiles, Gatehouse X-pass, Lake Vapora, North Col)."""
+    os.makedirs(out_dir, exist_ok=True)
+    kind = str(station["synthetic"])
+    half = 240.0
+    step = 4.0
+    box = [-half, -half, half, half]
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_macro = _fbm2(x * 0.0014, z * 0.0014, 411)
+        n_med = _fbm2(x * 0.0065, z * 0.0065, 823)
+        n_fine = _fbm2(x * 0.028, z * 0.028, 1297)
+
+        if kind == "defiles":
+            # 85 m wide strike-slip canyon floor at +1480 m meandering E-W between sheer stepped fault breccia walls
+            meander = 52.0 * math.sin(x * 0.0055) + 22.0 * math.cos(x * 0.013 + 0.8)
+            dist = abs(z - meander)
+            floor_h = 1480.0 + x * 0.012 + n_fine * 0.85
+            wall_t = max(0.0, dist - 42.0)
+            # Stepped fault benches at +95 m and +230 m
+            rise = 0.0
+            if wall_t > 0.0:
+                u = min(1.0, wall_t / 135.0)
+                steep = (u * u * (3.0 - 2.0 * u)) * 285.0 + max(0.0, wall_t - 135.0) * 0.58
+                bench = -11.0 * math.sin(steep * 0.068)
+                rise = steep + bench + n_med * 14.0 + n_fine * 2.8
+            h = floor_h + rise
+            # Braided seasonal brook along meandering thalweg
+            brook_d = abs(z - (meander - 8.0 * math.sin(x * 0.019)))
+            if brook_d < 8.5 and wall_t <= 0.0:
+                h -= (1.0 - (brook_d / 8.5) ** 2) * 1.45
+            w = 1480.0 + x * 0.012 - 0.35 if brook_d < 12.0 and wall_t <= 0.0 else -1e9
+            # Linear RGB ground tint
+            if w > h:
+                col = (0.14, 0.16, 0.15)
+            elif rise < 6.0:
+                grass_k = max(0.0, min(1.0, 0.55 + 0.35 * n_med))
+                col = (0.20 * (1 - grass_k) + 0.11 * grass_k, 0.18 * (1 - grass_k) + 0.21 * grass_k, 0.14 * (1 - grass_k) + 0.09 * grass_k)
+            else:
+                strata = 0.5 + 0.5 * math.sin(h * 0.14 + n_med * 2.0)
+                col = (0.22 + 0.06 * strata, 0.19 + 0.04 * strata, 0.16 + 0.03 * strata)
+            return h, w, col
+
+        if kind == "gatehouse":
+            # Tectonic four-way fault intersection (+1520 m): W-E main fault crossed by NE-SW conjugate corridor
+            d_we = abs(z - 24.0 * math.sin(x * 0.004))
+            d_nesw = abs((x * 0.68 - z * 0.73) - 18.0 * math.cos((x + z) * 0.004))
+            corridor = min(d_we, d_nesw * 1.08)
+            junction_bowl = math.hypot(x * 0.85, z * 0.95)
+            open_r = max(0.0, min(corridor - 58.0, junction_bowl - 155.0))
+            base_h = 1520.0 + n_med * 3.2 + n_fine * 0.9
+            # Spring tarn right near (-28, -22)
+            pond_d = math.hypot(x + 28.0, z + 22.0)
+            if pond_d < 46.0:
+                base_h -= (1.0 - (pond_d / 46.0) ** 2) * 3.4
+            scarp = (min(1.0, open_r / 150.0) ** 1.45) * 260.0 + max(0.0, open_r - 150.0) * 0.52
+            h = base_h + scarp + (n_macro * 18.0 if open_r > 20.0 else 0.0)
+            w = 1519.1 if pond_d < 50.0 else -1e9
+            if w > h:
+                col = (0.10, 0.18, 0.18)
+            elif scarp < 12.0:
+                gk = max(0.0, min(1.0, 0.62 + 0.30 * n_med))
+                col = (0.18 * (1 - gk) + 0.10 * gk, 0.17 * (1 - gk) + 0.22 * gk, 0.13 * (1 - gk) + 0.08 * gk)
+            else:
+                st = 0.5 + 0.5 * math.sin(h * 0.11 + n_fine * 1.6)
+                col = (0.24 + 0.05 * st, 0.20 + 0.04 * st, 0.17 + 0.03 * st)
+            return h, w, col
+
+        if kind == "vapora":
+            # Lake Vapora (+1910 m): warm geothermal pull-apart caldera basin in eastern Stalker Gate
+            rx = x + 22.0 * n_med
+            rz = z * 1.12 - 18.0 * n_macro
+            r = math.hypot(rx, rz)
+            lake_lvl = 1910.0
+            if r < 118.0:
+                u = r / 118.0
+                h = lake_lvl - 6.5 * (1.0 - u * u) + n_fine * 0.35
+            elif r < 235.0:
+                # Sinter shore terrace + gentle meadow bench
+                u = (r - 118.0) / 117.0
+                terrace = 0.8 * math.floor(u * 5.0) + 14.5 * (u ** 1.35)
+                h = lake_lvl + 0.35 + terrace + n_med * 2.4 + n_fine * 0.6
+            else:
+                u = r - 235.0
+                h = lake_lvl + 16.0 + (min(1.0, u / 260.0) ** 1.4) * 240.0 + max(0.0, u - 260.0) * 0.48 + n_macro * 22.0 + n_med * 6.0
+            w = lake_lvl if r < 145.0 else -1e9
+            if w > h:
+                col = (0.08, 0.22, 0.23)
+            elif r < 142.0:
+                # Pale golden-white hydrothermal sinter apron
+                col = (0.38 + 0.06 * n_fine, 0.34 + 0.05 * n_fine, 0.26 + 0.04 * n_fine)
+            elif r < 255.0:
+                col = (0.10, 0.23 + 0.04 * n_med, 0.09)
+            else:
+                col = (0.21 + 0.05 * n_med, 0.19 + 0.04 * n_med, 0.17 + 0.03 * n_med)
+            return h, w, col
+
+        # north-col: +2460 m high saddle & Gate Tarn overlooking Stalker Horst ramparts
+        tarn_d = math.hypot((x - 36.0) * 0.9, (z + 18.0) * 1.15)
+        ridge = 0.0014 * (x * x * 0.65 - z * z * 0.32) + max(0.0, (abs(x) - 145.0)) * 0.52
+        h = 2462.0 + ridge + n_macro * 26.0 + n_med * 6.5 + n_fine * 1.2
+        if tarn_d < 62.0:
+            h = min(h, 2460.0 - 4.2 * (1.0 - (tarn_d / 62.0) ** 2) + n_fine * 0.3)
+        elif tarn_d < 115.0:
+            u = (tarn_d - 62.0) / 53.0
+            h = (2460.4 + 4.0 * u) * (1.0 - u) + h * u
+        w = 2460.0 if tarn_d < 68.0 else -1e9
+        if w > h:
+            col = (0.09, 0.17, 0.22)
+        elif h < 2476.0:
+            col = (0.15 + 0.04 * n_med, 0.20 + 0.04 * n_med, 0.11)
+        else:
+            col = (0.23 + 0.05 * n_fine, 0.21 + 0.04 * n_fine, 0.19 + 0.04 * n_fine)
+        return h, w, col
+
+    # Core grid ([-240..240], step 4 m -> 121 x 121)
+    nx = int(round((box[2] - box[0]) / step)) + 1
+    nz = nx
+    heights: list[float] = []
+    waters: list[float] = []
+    uvs: list[float] = []
+    cols: list[float] = []
+    wet_any = False
+    for j in range(nz):
+        z = box[1] + j * step
+        for i in range(nx):
+            x = box[0] + i * step
+            h, w, c = eval_hw_col(x, z)
+            heights.append(h)
+            waters.append(w)
+            if w > h + 0.02:
+                wet_any = True
+            uvs.extend([i / float(nx - 1), j / float(nz - 1)])
+            cols.extend([c[0], c[1], c[2]])
+
+    # Choose scenic hero camera & views
+    hero_specs = {
+        "defiles": [(-92.0, 26.0, 48.0, -2.0, "Defile Floor & Sheer Walls"), (64.0, -18.0, -70.0, 12.0, "East Bend & Brook")],
+        "gatehouse": [(-84.0, 58.0, -18.0, -16.0, "Four-Way Pass & Spring Tarn"), (76.0, -64.0, -12.0, 10.0, "Conjugate Fault Scarp")],
+        "vapora": [(-148.0, 74.0, -18.0, -12.0, "Lake Vapora Sinter Shore"), (136.0, -82.0, 0.0, 0.0, "East Caldera Grove")],
+        "north-col": [(-54.0, 72.0, 34.0, -16.0, "Gate Tarn & Stalker Rampart"), (92.0, -68.0, -20.0, 24.0, "North Col Crest")],
+    }[kind]
+    views: list[dict[str, Any]] = []
+    for ex, ez, tx, tz, vname in hero_specs:
+        eh, ew, _ = eval_hw_col(ex, ez)
+        th, tw, _ = eval_hw_col(tx, tz)
+        es = max(eh, ew)
+        ts = max(th, tw)
+        views.append({
+            "name": vname,
+            "pos": [round(ex, 1), round(es + 8.5, 1), round(ez, 1)],
+            "target": [round(tx, 1), round(ts + 2.5, 1), round(tz, 1)],
+            "agl": 8.5,
+            "wet": False,
+        })
+    hero = views[0]
+
+    world_doc: dict[str, Any] = {
+        "format": "krator-world",
+        "version": 1,
+        "build": "stalker-gate-" + kind,
+        "box": box,
+        "origin": [0.0, 0.0, 0.0],
+        "convention": {
+            "units": "m",
+            "up": "+Y",
+            "lod": {"cell": 1200},
+            "colours": {"materials": "linear", "stage": "linear"},
+        },
+        "sections": {
+            "terrain": {"status": "ok"},
+            "stage": {"status": "ok"},
+            "items": {"status": "empty"},
+            "buckets": {"status": "empty"},
+        },
+        "errors": [],
+        "stats": {"items": 0, "instances": 0, "buckets": 0, "triangles": 0, "materials": 0, "textures": 0, "records": 0},
+        "textures": [],
+        "materials": [],
+        "items": [],
+        "buckets": [],
+        "terrain": {
+            "grid": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "heights": _pack_float32(heights),
+                "water": _pack_float32(waters) if wet_any else None,
+            }
+        },
+        "stage": {
+            "format": "krator-stage",
+            "version": 1,
+            "renderer": {"toneMapping": "ACESFilmic", "exposure": 1.0, "output": "sRGB"},
+            "lights": {
+                "directional": [{"dir": [-0.52, -0.68, -0.51], "colour": "#fff3dc", "intensity": 2.4, "shadow": True}],
+                "hemisphere": [{"sky": "#8db7e8", "ground": "#4b4134", "intensity": 0.65}],
+                "ambient": [],
+                "points": 0,
+            },
+            "fog": {"type": "exp2", "colour": "#b8cadc", "density": 0.00018},
+            "background": "#8cb4de",
+            "environment": None,
+            "scenes": 1,
+            "sky": None,
+            "ground": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "uv": _pack_float32(uvs),
+                "colour": _pack_float32(cols),
+                "rays": "9/9",
+                "mesh": "stalker_gate_terrain",
+                "material": {
+                    "type": "MeshStandardMaterial",
+                    "colour": "#ffffff",
+                    "map": None,
+                    "repeat": [1, 1],
+                    "offset": [0, 0],
+                    "flipY": True,
+                    "vertexColours": True,
+                    "roughness": 0.92,
+                    "hooked": False,
+                },
+            },
+        },
+    }
+
+    # Far terrain ([-2240..2240], step 32 m -> 141 x 141)
+    f_step = 32.0
+    f_half = 2240.0
+    f_nx = int(round((f_half * 2.0) / f_step)) + 1
+    f_nz = f_nx
+    f_h: list[float] = []
+    f_w: list[float] = []
+    f_c = bytearray(f_nx * f_nz * 3)
+    f_wet = 0
+    for j in range(f_nz):
+        z = -f_half + j * f_step
+        for i in range(f_nx):
+            x = -f_half + i * f_step
+            h, w, c = eval_hw_col(x, z)
+            f_h.append(h)
+            if w > h + 0.05:
+                f_w.append(w)
+                f_wet += 1
+            else:
+                f_w.append(-1e9)
+            o = (j * f_nx + i) * 3
+            f_c[o] = int(max(0.0, min(1.0, c[0])) * 255.0)
+            f_c[o + 1] = int(max(0.0, min(1.0, c[1])) * 255.0)
+            f_c[o + 2] = int(max(0.0, min(1.0, c[2])) * 255.0)
+
+    far_doc = {
+        "format": "krator-far-terrain",
+        "x0": -f_half,
+        "z0": -f_half,
+        "step": f_step,
+        "nx": f_nx,
+        "nz": f_nz,
+        "hole_box": box,
+        "heights": _pack_float32(f_h),
+        "water": _pack_float32(f_w) if f_wet > 0 else None,
+        "colour_rgb8": _pack_u8(bytes(f_c)),
+        "wet_cells": f_wet,
+    }
+
+    with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(world_doc, fh, separators=(",", ":"))
+    with open(os.path.join(out_dir, "far_terrain.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(far_doc, fh, separators=(",", ":"))
+    meta_doc = {
+        "station": station["id"],
+        "source": "biomes/stalker-gate/PLAN.md (synthesized tectonic station)",
+        "box": box,
+        "hero_view": hero,
+        "views": views,
+        "exported": time.strftime("%Y-%m-%d"),
+    }
+    with open(os.path.join(out_dir, "station_meta.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta_doc, fh, indent=2)
+    return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
+
+
+async def _export_page_group(
+    browser: Any,
+    port: int,
+    page_rel: str,
+    jobs: list[tuple[dict[str, Any], dict[str, Any], str]],
+) -> list[tuple[str, str, dict[str, Any]]]:
+    """Open `page_rel` once and export one or more station boxes from it."""
+    t0 = time.time()
+    html_abs = os.path.join(ROOT, page_rel)
+    pg, errs, ready = await harness.open_page(
+        browser, html_abs, port, size="960x600", root=ROOT, init=[harness.STAGE_HOOK]
+    )
+    results: list[tuple[str, str, dict[str, Any]]] = []
+    try:
+        if not ready:
+            raise RuntimeError(f"{page_rel}: page never set window._ready (errs={errs[:2]})")
+        try:
+            await pg.wait_for_function("!window._texPending", timeout=180000)
+        except Exception as exc:
+            raise RuntimeError(f"{page_rel}: _texPending timeout ({exc})") from exc
+        await harness.inject_export(pg)
+        await pg.wait_for_timeout(900)
+        patch_info = await pg.evaluate(PRE_EXPORT_PATCH_JS)
+        if patch_info and (patch_info.get("hostMeshes") or patch_info.get("groundBaked")):
+            print(f"  [PATCH] {page_rel}: hostMeshes={patch_info.get('hostMeshes')} groundBaked={patch_info.get('groundBaked')}", flush=True)
+
+        for biome, st, out_dir in jobs:
+            t_st = time.time()
+            os.makedirs(out_dir, exist_ok=True)
+            hint = st.get("target_hint", None)
+            info = await pg.evaluate(INSPECT_PAGE_JS, hint)
+            box = info["box"]
+            hero = info["hero"]
+            views = info["views"]
+
+            # When a page uses VARIANTS instancing (ebadlands, riftrim), bake hero-level (lv=2) unique trees inside box!
+            grown_n = await pg.evaluate(
+                """(box) => {
+                  if (!window._variants || typeof BIO === 'undefined' || !BIO || typeof BIO.bake !== 'function') return 0;
+                  const kits = [];
+                  if (typeof EBADLANDS !== 'undefined' && EBADLANDS) kits.push(EBADLANDS);
+                  if (typeof RRIM !== 'undefined' && RRIM) kits.push(RRIM);
+                  let n = 0;
+                  for (const K of kits) {
+                    if (!Array.isArray(K.TREES) || typeof K.grow !== 'function') continue;
+                    for (const T of K.TREES) {
+                      if (T.__btGrown) continue;
+                      if (T.x >= box[0] - 28 && T.x <= box[2] + 28 && T.z >= box[1] - 28 && T.z <= box[3] + 28) {
+                        T.__btGrown = 1;
+                        if (BIO.fn && typeof BIO.fn.reseed === 'function' && T.seed != null) BIO.fn.reseed((T.seed >>> 0) || 1);
+                        K.grow(T, 2);
+                        n++;
+                      }
+                    }
+                  }
+                  if (n > 0) {
+                    BIO.bake();
+                    if (typeof BIO.setA2C === 'function' && typeof renderer !== 'undefined') BIO.setA2C(renderer);
+                  }
+                  return n;
+                }""",
+                box,
+            )
+            if grown_n:
+                print(f"  [VARIANTS->BAKED] {biome['id']}/{st['id']}: grew {grown_n} hero trees in box", flush=True)
+
+            # Move camera to hero view and render two frames so LOD/stage sky reflect the station hero vantage
+            await pg.evaluate(
+                """([pos, tgt]) => {
+                  if (window.__cams && window.__cams[0]) {
+                    const c = window.__cams[0];
+                    c.position.set(pos[0], pos[1], pos[2]);
+                    c.lookAt(tgt[0], tgt[1], tgt[2]);
+                    c.updateMatrixWorld(true);
+                  }
+                }""",
+                [hero["pos"], hero["target"]],
+            )
+            await pg.wait_for_timeout(350)
+
+            g_step = 2.0 if biome["id"] in ("ebadlands", "godshearth") else 4.0
+            opt = {"box": box, "ground": g_step, "sky": 512}
+            res = await harness.evaluate_big(pg, harness.EXPORT_JS, [opt, True])
+            far_doc = await pg.evaluate(FAR_TERRAIN_JS, box)
+
+            w = res["world"]
+            with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(w, fh, separators=(",", ":"))
+            if res.get("glb"):
+                with open(os.path.join(out_dir, "world.glb"), "wb") as fh:
+                    fh.write(base64.b64decode(res["glb"]))
+            with open(os.path.join(out_dir, "far_terrain.json"), "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(far_doc, fh, separators=(",", ":"))
+
+            # Link/copy library texture packs into <out_dir>/tex/
+            packs = sorted({t["pack"] for t in w.get("textures", []) if t.get("from") == "library"})
+            if packs:
+                dst_tex = os.path.join(out_dir, "tex")
+                shutil.rmtree(dst_tex, ignore_errors=True)
+                os.makedirs(dst_tex, exist_ok=True)
+                copied: dict[str, str] = {}
+                for pname in packs:
+                    fams_needed = {t["family"] for t in w["textures"] if t.get("pack") == pname}
+                    src_tex = _find_pack_dir(pname, html_abs, fams_needed)
+                    if not src_tex:
+                        raise RuntimeError(f"{page_rel}: missing library pack {pname}")
+                    with open(os.path.join(src_tex, "pack.json"), encoding="utf-8") as fh:
+                        pj = json.load(fh)
+                    rename: dict[str, str] = {}
+                    for fam in sorted(fams_needed):
+                        for fn in sorted(set(pj["families"].get(fam, {}).get("files", {}).values())):
+                            to = fn
+                            if fn in copied and copied[fn] != pname:
+                                to = rename[fn] = f"{pname}.{fn}"
+                            copied[to] = pname
+                            _link_or_copy(os.path.join(src_tex, fn), os.path.join(dst_tex, to))
+                    pjo = os.path.join(dst_tex, "pack.json" if len(packs) == 1 else f"{pname}.pack.json")
+                    if rename:
+                        for entry in pj["families"].values():
+                            entry["files"] = {k: rename.get(v, v) for k, v in entry.get("files", {}).items()}
+                        with open(pjo, "w", encoding="utf-8", newline="\n") as fh:
+                            json.dump(pj, fh, indent=1, sort_keys=True)
+                    else:
+                        _link_or_copy(os.path.join(src_tex, "pack.json"), pjo)
+
+            smeta = {
+                "biome": biome["id"],
+                "station": st["id"],
+                "page": page_rel,
+                "box": box,
+                "hero_view": hero,
+                "views": views,
+                "stats": w.get("stats", {}),
+                "page_errors": errs[:5],
+                "exported": time.strftime("%Y-%m-%d"),
+            }
+            with open(os.path.join(out_dir, "station_meta.json"), "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(smeta, fh, indent=2)
+            glb_mb = os.path.getsize(os.path.join(out_dir, "world.glb")) / 1e6 if os.path.isfile(os.path.join(out_dir, "world.glb")) else 0.0
+            print(
+                f"  [OK] {biome['id']}/{st['id']} ({page_rel}) box={box} "
+                f"items={w.get('stats', {}).get('items', 0)} glb={glb_mb:.1f}MB in {time.time() - t_st:.1f}s "
+                f"(page +{time.time() - t0:.1f}s)",
+                flush=True,
+            )
+            results.append((biome["id"], st["id"], smeta))
+    finally:
+        await pg.close()
+    return results
+
+
+def _write_manifests() -> tuple[int, int]:
+    """Assemble godot/data/biome-testbed/manifest.json and meta.json in strict alphabetical order."""
+    biomes_sorted = sorted(BIOME_CATALOG, key=lambda b: str(b["name"]).lower())
+    # Verify strict alphabetical sort in both case-insensitive and ASCII order
+    for idx in range(len(biomes_sorted) - 1):
+        a_nm = str(biomes_sorted[idx]["name"])
+        b_nm = str(biomes_sorted[idx + 1]["name"])
+        assert a_nm.lower() < b_nm.lower(), f"Biome sort violation: {a_nm} vs {b_nm}"
+
+    out_biomes: list[dict[str, Any]] = []
+    total_stations = 0
+    total_tris = 0
+    for b in biomes_sorted:
+        bid = str(b["id"])
+        stations_sorted = sorted(b["stations"], key=lambda s: str(s["name"]).lower())
+        out_stations: list[dict[str, Any]] = []
+        for st in stations_sorted:
+            sid = str(st["id"])
+            sdir = os.path.join(OUT_ROOT, bid, sid)
+            smeta_path = os.path.join(sdir, "station_meta.json")
+            w_path = os.path.join(sdir, "world.json")
+            smeta: dict[str, Any] = {}
+            if os.path.isfile(smeta_path):
+                with open(smeta_path, encoding="utf-8") as fh:
+                    smeta = json.load(fh)
+            stats = smeta.get("stats", {})
+            total_tris += int(stats.get("triangles", 0))
+            out_stations.append({
+                "id": sid,
+                "name": st["name"],
+                "summary": st["summary"],
+                "source_page": st.get("page", b["source"]),
+                "world_path": f"res://data/biome-testbed/{bid}/{sid}/world.json",
+                "far_terrain_path": f"res://data/biome-testbed/{bid}/{sid}/far_terrain.json",
+                "ready": os.path.isfile(w_path),
+                "box": smeta.get("box", [-240, -240, 240, 240]),
+                "hero_view": smeta.get("hero_view", {"name": "hero", "pos": [0, 25, 48], "target": [0, 12, -32], "agl": 10.0}),
+                "views": smeta.get("views", []),
+                "stand_mode": st["stand_mode"],
+                "tree_guild": st["tree_guild"],
+                "grass_density": float(st["grass_density"]),
+                "understory_density": float(st["understory_density"]),
+                "landform": st["landform"],
+                "stats": stats,
+            })
+            total_stations += 1
+
+        out_biomes.append({
+            "id": bid,
+            "name": b["name"],
+            "source": b["source"],
+            "default_station": b["default_station"],
+            "region_note": b["region_note"],
+            "sky_preset": b["sky_preset"],
+            "stations": out_stations,
+        })
+
+    manifest = {
+        "format": "krator-biome-testbed",
+        "version": 1,
+        "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "biome_count": len(out_biomes),
+        "station_count": total_stations,
+        "biomes": out_biomes,
+    }
+    os.makedirs(OUT_ROOT, exist_ok=True)
+    with open(os.path.join(OUT_ROOT, "manifest.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(manifest, fh, indent=2)
+
+    gallery_meta = {
+        "case": "biome-testbed",
+        "kind": "biome-testbed",
+        "route": "godot/tools/export_biome_testbed.py",
+        "stats": {"biomes": len(out_biomes), "stations": total_stations, "triangles": total_tris, "records": total_stations},
+        "exported": time.strftime("%Y-%m-%d"),
+    }
+    with open(os.path.join(OUT_ROOT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(gallery_meta, fh, indent=2)
+    return len(out_biomes), total_stations
+
+
+async def run_export(workers: int, only: set[str] | None, skip_existing: bool) -> int:
+    from playwright.async_api import async_playwright
+
+    os.makedirs(OUT_ROOT, exist_ok=True)
+    t_start = time.time()
+
+    # 1. Group HTML-backed jobs by page so multi-station pages (eastabyss.html, godshearth.html) load once
+    page_groups: dict[str, list[tuple[dict[str, Any], dict[str, Any], str]]] = {}
+    synth_jobs: list[tuple[dict[str, Any], dict[str, Any], str]] = []
+
+    for b in BIOME_CATALOG:
+        bid = str(b["id"])
+        if only and bid not in only:
+            continue
+        for st in b["stations"]:
+            sid = str(st["id"])
+            out_dir = os.path.join(OUT_ROOT, bid, sid)
+            if skip_existing and os.path.isfile(os.path.join(out_dir, "world.json")) and os.path.isfile(os.path.join(out_dir, "far_terrain.json")):
+                print(f"  [SKIP] {bid}/{sid} already exists", flush=True)
+                continue
+            if st.get("synthetic"):
+                synth_jobs.append((b, st, out_dir))
+            else:
+                pg_rel = str(st["page"])
+                page_groups.setdefault(pg_rel, []).append((b, st, out_dir))
+
+    # 2. Run Stalker Gate synthetic station builds
+    for b, st, out_dir in synth_jobs:
+        t0 = time.time()
+        _build_stalker_gate_station(st, out_dir)
+        print(f"  [OK] {b['id']}/{st['id']} (synthetic tectonic station) in {time.time() - t0:.1f}s", flush=True)
+
+    # 3. Export HTML-backed station groups across `workers` independent GPU Chromium browser instances
+    if page_groups:
+        queue: asyncio.Queue[tuple[str, list[tuple[dict[str, Any], dict[str, Any], str]]]] = asyncio.Queue()
+        for pg_rel, jobs in page_groups.items():
+            queue.put_nowait((pg_rel, jobs))
+
+        errors: list[str] = []
+        n_workers = max(1, min(workers, queue.qsize()))
+        print(f"Exporting {queue.qsize()} HTML page(s) across {n_workers} GPU Chromium worker(s)...", flush=True)
+
+        async with async_playwright() as pw:
+            with harness.serve(ROOT) as port:
+                browser_args = list(harness.GL_ARGS) + [
+                    "--disable-background-timer-throttling",
+                    "--disable-renderer-backgrounding",
+                    "--disable-backgrounding-occluded-windows",
+                ]
+
+                async def worker_loop(wid: int) -> None:
+                    browser = await harness.launch_chromium(pw, args=browser_args)
+                    try:
+                        while not queue.empty():
+                            try:
+                                pg_rel, jobs = queue.get_nowait()
+                            except asyncio.QueueEmpty:
+                                break
+                            try:
+                                await _export_page_group(browser, port, pg_rel, jobs)
+                            except Exception as exc:
+                                print(f"  [WARN] worker {wid} retry {pg_rel}: {exc}", flush=True)
+                                try:
+                                    await browser.close()
+                                except Exception:
+                                    pass
+                                browser = await harness.launch_chromium(pw, args=browser_args)
+                                try:
+                                    await _export_page_group(browser, port, pg_rel, jobs)
+                                except Exception as exc2:
+                                    msg = f"{pg_rel}: {exc2}"
+                                    print(f"  [FAIL] {msg}", flush=True)
+                                    errors.append(msg)
+                            finally:
+                                queue.task_done()
+                    finally:
+                        try:
+                            await browser.close()
+                        except Exception:
+                            pass
+
+                await asyncio.gather(*(worker_loop(w) for w in range(n_workers)))
+
+        if errors:
+            print("EXPORT ERRORS:\n  " + "\n  ".join(errors), flush=True)
+            _write_manifests()
+            return 1
+
+    nb, ns = _write_manifests()
+    print(f"DONE: exported/indexed {nb} biomes, {ns} stations in {time.time() - t_start:.1f}s -> {OUT_ROOT}", flush=True)
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--only", default="", help="Comma-separated biome IDs to export")
+    ap.add_argument("--skip-existing", action="store_true")
+    ap.add_argument("--manifest-only", action="store_true")
+    args = ap.parse_args()
+    if args.manifest_only:
+        nb, ns = _write_manifests()
+        print(f"Wrote manifest for {nb} biomes, {ns} stations.", flush=True)
+        return 0
+    only_set = {s.strip() for s in args.only.split(",") if s.strip()} if args.only else None
+    return asyncio.run(run_export(args.workers, only_set, args.skip_existing))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

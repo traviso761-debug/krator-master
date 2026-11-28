@@ -1,0 +1,5797 @@
+{
+  "format": "krator-vehicles-glb-meta",
+  "version": 1,
+  "collectionId": "mechs",
+  "category": "mech",
+  "waterline": false,
+  "texDirs": [
+    "kits/mechs/tex"
+  ],
+  "glbFile": "mechs.glb",
+  "bytes": 44477292,
+  "protoCount": 42,
+  "totalTris": 318434,
+  "prototypes": {
+    "an_courier#0": {
+      "node": "an_courier__v0",
+      "key": "an_courier",
+      "v": 0,
+      "variantName": "Courier",
+      "w": 0.502,
+      "d": 0.534,
+      "h": 1.586,
+      "airH": 1.586,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.254,
+        0,
+        -0.289,
+        0.248,
+        1.586,
+        0.245
+      ],
+      "tris": 1662,
+      "fixtures": [
+        {
+          "pos": [
+            -0.087,
+            1.123,
+            0.11
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.928,
+            0.105,
+            0.085
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.056,
+            0.96,
+            0.24
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.711,
+            0.466,
+            0.288
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 100,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 110,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 920,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 448,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 84,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_courier#1": {
+      "node": "an_courier__v1",
+      "key": "an_courier",
+      "v": 1,
+      "variantName": "Feigner",
+      "w": 0.502,
+      "d": 0.534,
+      "h": 1.586,
+      "airH": 1.586,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.254,
+        0,
+        -0.289,
+        0.248,
+        1.586,
+        0.245
+      ],
+      "tris": 1662,
+      "fixtures": [
+        {
+          "pos": [
+            -0.087,
+            1.123,
+            0.11
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.928,
+            0.105,
+            0.085
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.056,
+            0.96,
+            0.24
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.711,
+            0.466,
+            0.288
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 100,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 110,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 920,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 448,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 84,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_gardener#0": {
+      "node": "an_gardener__v0",
+      "key": "an_gardener",
+      "v": 0,
+      "variantName": "Gardener",
+      "w": 2.37,
+      "d": 2.477,
+      "h": 2.205,
+      "airH": 2.205,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.19,
+        0,
+        -1.025,
+        1.18,
+        2.205,
+        1.452
+      ],
+      "tris": 3618,
+      "fixtures": [
+        {
+          "pos": [
+            0.001,
+            1.603,
+            0.657
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.723,
+            0.25,
+            0.258
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 452,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 616,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2328,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 128,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 94,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_gardener#1": {
+      "node": "an_gardener__v1",
+      "key": "an_gardener",
+      "v": 1,
+      "variantName": "Feigner",
+      "w": 2.37,
+      "d": 2.477,
+      "h": 2.205,
+      "airH": 2.205,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.19,
+        0,
+        -1.025,
+        1.18,
+        2.205,
+        1.452
+      ],
+      "tris": 3618,
+      "fixtures": [
+        {
+          "pos": [
+            0.001,
+            1.603,
+            0.657
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.723,
+            0.25,
+            0.258
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 452,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 616,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2328,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 128,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 94,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_lamplighter#0": {
+      "node": "an_lamplighter__v0",
+      "key": "an_lamplighter",
+      "v": 0,
+      "variantName": "Lamplighter",
+      "w": 1.912,
+      "d": 1.207,
+      "h": 7.915,
+      "airH": 7.901,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.893,
+        -0.014,
+        -0.402,
+        1.019,
+        7.901,
+        0.806
+      ],
+      "tris": 6344,
+      "fixtures": [
+        {
+          "pos": [
+            0.006,
+            5.638,
+            0.378
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.042,
+            0.023
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.072,
+            7.39,
+            0.096
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.665,
+            0.323
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 732,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 284,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 5200,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 128,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_lamplighter#1": {
+      "node": "an_lamplighter__v1",
+      "key": "an_lamplighter",
+      "v": 1,
+      "variantName": "Feigner",
+      "w": 1.912,
+      "d": 1.207,
+      "h": 7.915,
+      "airH": 7.901,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.893,
+        -0.014,
+        -0.402,
+        1.019,
+        7.901,
+        0.806
+      ],
+      "tris": 6344,
+      "fixtures": [
+        {
+          "pos": [
+            0.006,
+            5.638,
+            0.378
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.042,
+            0.023
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.072,
+            7.39,
+            0.096
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.665,
+            0.323
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 732,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 284,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 5200,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 128,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_lifter#0": {
+      "node": "an_lifter__v0",
+      "key": "an_lifter",
+      "v": 0,
+      "variantName": "Lifter",
+      "w": 4.302,
+      "d": 3.202,
+      "h": 3.433,
+      "airH": 3.433,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.151,
+        0,
+        -1.601,
+        2.151,
+        3.433,
+        1.601
+      ],
+      "tris": 4170,
+      "fixtures": [
+        {
+          "pos": [
+            0.452,
+            2.506,
+            0.09
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.25,
+            0.042
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 506,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1574,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1896,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 194,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_lifter#1": {
+      "node": "an_lifter__v1",
+      "key": "an_lifter",
+      "v": 1,
+      "variantName": "Feigner",
+      "w": 4.302,
+      "d": 3.202,
+      "h": 3.433,
+      "airH": 3.433,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.151,
+        0,
+        -1.601,
+        2.151,
+        3.433,
+        1.601
+      ],
+      "tris": 4170,
+      "fixtures": [
+        {
+          "pos": [
+            0.452,
+            2.506,
+            0.09
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.25,
+            0.042
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 506,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1574,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1896,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 194,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_mender#0": {
+      "node": "an_mender__v0",
+      "key": "an_mender",
+      "v": 0,
+      "variantName": "Mender",
+      "w": 1.164,
+      "d": 0.905,
+      "h": 0.77,
+      "airH": 0.77,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.582,
+        0,
+        -0.455,
+        0.582,
+        0.77,
+        0.45
+      ],
+      "tris": 2326,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            0.472,
+            -0.033
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.835,
+            0.418,
+            0.285
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 51,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 505,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1172,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 440,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 158,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_mender#1": {
+      "node": "an_mender__v1",
+      "key": "an_mender",
+      "v": 1,
+      "variantName": "Feigner",
+      "w": 1.164,
+      "d": 0.905,
+      "h": 0.77,
+      "airH": 0.77,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.582,
+        0,
+        -0.455,
+        0.582,
+        0.77,
+        0.45
+      ],
+      "tris": 2326,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            0.472,
+            -0.033
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.835,
+            0.418,
+            0.285
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 51,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 505,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1172,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 440,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 158,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_porter#0": {
+      "node": "an_porter__v0",
+      "key": "an_porter",
+      "v": 0,
+      "variantName": "Crane",
+      "w": 4.895,
+      "d": 5.278,
+      "h": 6.231,
+      "airH": 6.218,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.448,
+        -0.013,
+        -2.25,
+        2.447,
+        6.218,
+        3.028
+      ],
+      "tris": 8642,
+      "fixtures": [
+        {
+          "pos": [
+            -0.546,
+            3.618,
+            1.635
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.243,
+            0.041
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.013,
+            2.936,
+            2.532
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 396,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 536,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 4316,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 384,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2816,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 194,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_porter#1": {
+      "node": "an_porter__v1",
+      "key": "an_porter",
+      "v": 1,
+      "variantName": "Pallet",
+      "w": 4.895,
+      "d": 4.794,
+      "h": 4.417,
+      "airH": 4.405,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.448,
+        -0.013,
+        -2.25,
+        2.447,
+        4.405,
+        2.544
+      ],
+      "tris": 7434,
+      "fixtures": [
+        {
+          "pos": [
+            -0.546,
+            3.618,
+            1.635
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.243,
+            0.041
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.013,
+            2.936,
+            2.532
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 498,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 386,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 3156,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 384,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2816,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 194,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_porter#2": {
+      "node": "an_porter__v2",
+      "key": "an_porter",
+      "v": 2,
+      "variantName": "Feigner",
+      "w": 4.895,
+      "d": 5.278,
+      "h": 6.231,
+      "airH": 6.218,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.448,
+        -0.013,
+        -2.25,
+        2.447,
+        6.218,
+        3.028
+      ],
+      "tris": 8642,
+      "fixtures": [
+        {
+          "pos": [
+            -0.546,
+            3.618,
+            1.635
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.243,
+            0.041
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.013,
+            2.936,
+            2.532
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 396,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 536,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 4316,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 384,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2816,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 194,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_shroud#0": {
+      "node": "an_shroud__v0",
+      "key": "an_shroud",
+      "v": 0,
+      "variantName": "Shroud",
+      "w": 3.565,
+      "d": 3.775,
+      "h": 6.267,
+      "airH": 6.267,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.683,
+        0,
+        -1.441,
+        1.883,
+        6.267,
+        2.334
+      ],
+      "tris": 8556,
+      "fixtures": [
+        {
+          "pos": [
+            0.101,
+            4.639,
+            1.304
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.616,
+            0.562,
+            0.394
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.049,
+            4.835,
+            0.882
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.851,
+            0.497,
+            0.216
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.06,
+            5.01,
+            0.973
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.133,
+            0.694,
+            0.761
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1376,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 698,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 4056,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 1584,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 842,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_sweeper#0": {
+      "node": "an_sweeper__v0",
+      "key": "an_sweeper",
+      "v": 0,
+      "variantName": "Sweeper",
+      "w": 2.671,
+      "d": 2.352,
+      "h": 1.814,
+      "airH": 1.814,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.534,
+        0,
+        -0.862,
+        1.136,
+        1.814,
+        1.49
+      ],
+      "tris": 3308,
+      "fixtures": [
+        {
+          "pos": [
+            -0.001,
+            0.749,
+            0.907
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.665,
+            0.323
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.346,
+            1.1,
+            -0.097
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.001,
+            0.763,
+            1.128
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.816,
+            0.214,
+            0.183
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 90,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 366,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1660,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 968,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 224,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_sweeper#1": {
+      "node": "an_sweeper__v1",
+      "key": "an_sweeper",
+      "v": 1,
+      "variantName": "Feigner",
+      "w": 2.671,
+      "d": 2.352,
+      "h": 1.814,
+      "airH": 1.814,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.534,
+        0,
+        -0.862,
+        1.136,
+        1.814,
+        1.49
+      ],
+      "tris": 3308,
+      "fixtures": [
+        {
+          "pos": [
+            -0.001,
+            0.749,
+            0.907
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.665,
+            0.323
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.346,
+            1.1,
+            -0.097
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.001,
+            0.763,
+            1.128
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.816,
+            0.214,
+            0.183
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 90,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 366,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1660,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 968,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 224,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_tripod#0": {
+      "node": "an_tripod__v0",
+      "key": "an_tripod",
+      "v": 0,
+      "variantName": "Stilt",
+      "w": 7.108,
+      "d": 8.009,
+      "h": 8.218,
+      "airH": 8.199,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.557,
+        -0.019,
+        -4.173,
+        3.551,
+        8.199,
+        3.835
+      ],
+      "tris": 9600,
+      "fixtures": [
+        {
+          "pos": [
+            -0.007,
+            6.923,
+            2.576
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.216,
+            0.661,
+            0.692
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.022,
+            7.079,
+            2.078
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.144,
+            0.69,
+            0.752
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.014,
+            5.657,
+            3.741
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.133,
+            0.694,
+            0.761
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1008,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 530,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 5168,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 288,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2128,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 478,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_trooper#0": {
+      "node": "an_trooper__v0",
+      "key": "an_trooper",
+      "v": 0,
+      "variantName": "Trooper",
+      "w": 1.836,
+      "d": 2.146,
+      "h": 2.962,
+      "airH": 2.954,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.872,
+        -0.008,
+        -0.876,
+        0.964,
+        2.954,
+        1.27
+      ],
+      "tris": 3376,
+      "fixtures": [
+        {
+          "pos": [
+            0.018,
+            2.334,
+            0.311
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.675,
+            0.48,
+            0.317
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 500,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 384,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1836,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 624,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 32,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_trooper#1": {
+      "node": "an_trooper__v1",
+      "key": "an_trooper",
+      "v": 1,
+      "variantName": "Loader",
+      "w": 1.836,
+      "d": 2.146,
+      "h": 2.962,
+      "airH": 2.954,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.872,
+        -0.008,
+        -0.876,
+        0.964,
+        2.954,
+        1.27
+      ],
+      "tris": 3414,
+      "fixtures": [
+        {
+          "pos": [
+            0.018,
+            2.334,
+            0.311
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.675,
+            0.48,
+            0.317
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 432,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 490,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1836,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 624,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 32,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_wasp#0": {
+      "node": "an_wasp__v0",
+      "key": "an_wasp",
+      "v": 0,
+      "variantName": "Wasp",
+      "w": 2.34,
+      "d": 1.672,
+      "h": 2.929,
+      "airH": 2.929,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.17,
+        2.407,
+        -0.972,
+        1.17,
+        2.929,
+        0.7
+      ],
+      "tris": 2894,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            2.759,
+            0.12
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.165,
+            0.669,
+            0.733
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1020,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 480,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1128,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 266,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_watcher#0": {
+      "node": "an_watcher__v0",
+      "key": "an_watcher",
+      "v": 0,
+      "variantName": "Watcher",
+      "w": 1.176,
+      "d": 1.176,
+      "h": 1.008,
+      "airH": 1.008,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.587,
+        0,
+        -0.588,
+        0.589,
+        1.008,
+        0.588
+      ],
+      "tris": 4210,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            0.277,
+            0.007
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.254,
+            0.603,
+            0.657
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1320,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1080,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1352,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 458,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "an_watcher#1": {
+      "node": "an_watcher__v1",
+      "key": "an_watcher",
+      "v": 1,
+      "variantName": "Feigner",
+      "w": 1.176,
+      "d": 1.176,
+      "h": 1.008,
+      "airH": 1.008,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.587,
+        0,
+        -0.588,
+        0.589,
+        1.008,
+        0.588
+      ],
+      "tris": 4210,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            0.277,
+            0.007
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.254,
+            0.603,
+            0.657
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1320,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1080,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1352,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 458,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_aquilifer#0": {
+      "node": "iz_aquilifer__v0",
+      "key": "iz_aquilifer",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 4.539,
+      "d": 3.516,
+      "h": 8.2,
+      "airH": 8.2,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.776,
+        0,
+        -1.326,
+        1.763,
+        8.2,
+        2.19
+      ],
+      "tris": 9684,
+      "fixtures": [
+        {
+          "pos": [
+            -0.065,
+            4.476,
+            0.477
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.402,
+            0.065
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 1358,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 512,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 2976,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2732,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 1906,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 80,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 12,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 12,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_baiulus#0": {
+      "node": "iz_baiulus__v0",
+      "key": "iz_baiulus",
+      "v": 0,
+      "variantName": "Porter",
+      "w": 4.35,
+      "d": 2.276,
+      "h": 7.059,
+      "airH": 7.059,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.202,
+        0,
+        -1.21,
+        2.148,
+        7.059,
+        1.066
+      ],
+      "tris": 9548,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_baiulus_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 1668,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 896,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 2696,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2464,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 1648,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 80,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "iz_castra#0": {
+      "node": "iz_castra__v0",
+      "key": "iz_castra",
+      "v": 0,
+      "variantName": "Road Camp",
+      "w": 3.347,
+      "d": 4.873,
+      "h": 7.729,
+      "airH": 7.729,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.696,
+        0,
+        -2.057,
+        1.651,
+        7.729,
+        2.816
+      ],
+      "tris": 14350,
+      "fixtures": [
+        {
+          "pos": [
+            0.014,
+            3.683,
+            2.647
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.665,
+            0.323
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.029,
+            6.941,
+            1.783
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.644,
+            0.051,
+            0.012
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 80,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_castra_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 80,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_castra_v0_1.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 2,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_castra_v0_2.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 3,
+          "tris": 536,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 684,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 4492,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 3860,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 4210,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 128,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 36,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 10,
+          "tris": 148,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_castra#1": {
+      "node": "iz_castra__v1",
+      "key": "iz_castra",
+      "v": 1,
+      "variantName": "Supply Train",
+      "w": 3.347,
+      "d": 4.873,
+      "h": 7.729,
+      "airH": 7.729,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.696,
+        0,
+        -2.057,
+        1.651,
+        7.729,
+        2.816
+      ],
+      "tris": 18600,
+      "fixtures": [
+        {
+          "pos": [
+            0.014,
+            3.683,
+            2.647
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.665,
+            0.323
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.029,
+            6.941,
+            1.783
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.644,
+            0.051,
+            0.012
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_castra_v1_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 80,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_castra_v1_1.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 2,
+          "tris": 80,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_castra_v1_2.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 3,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_castra_v1_3.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 4,
+          "tris": 536,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 684,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 4356,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 3916,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 8364,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 208,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 10,
+          "tris": 36,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 11,
+          "tris": 148,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_catulus#0": {
+      "node": "iz_catulus__v0",
+      "key": "iz_catulus",
+      "v": 0,
+      "variantName": "Hound III",
+      "w": 0.5,
+      "d": 1.017,
+      "h": 1.4,
+      "airH": 1.4,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.25,
+        0,
+        -0.538,
+        0.25,
+        1.4,
+        0.479
+      ],
+      "tris": 1722,
+      "fixtures": [
+        {
+          "pos": [
+            0.054,
+            1.386,
+            -0.522
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.644,
+            0.051,
+            0.012
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.001,
+            0.715,
+            0.467
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.393,
+            0.062
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 428,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 260,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 676,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 64,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 172,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 122,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_centurion#0": {
+      "node": "iz_centurion__v0",
+      "key": "iz_centurion",
+      "v": 0,
+      "variantName": "III Legion",
+      "w": 4.033,
+      "d": 4.173,
+      "h": 6.965,
+      "airH": 6.965,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.892,
+        0,
+        -1.293,
+        2.141,
+        6.965,
+        2.88
+      ],
+      "tris": 9876,
+      "fixtures": [
+        {
+          "pos": [
+            -0.074,
+            4.584,
+            0.53
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.402,
+            0.065
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_centurion_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 536,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 900,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 2432,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 4048,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 1760,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 80,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 12,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 12,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_clipeus#0": {
+      "node": "iz_clipeus__v0",
+      "key": "iz_clipeus",
+      "v": 0,
+      "variantName": "Wall Sentry",
+      "w": 4.07,
+      "d": 3.144,
+      "h": 5.097,
+      "airH": 5.097,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.947,
+        0,
+        -1.554,
+        2.123,
+        5.097,
+        1.59
+      ],
+      "tris": 6692,
+      "fixtures": [
+        {
+          "pos": [
+            0.179,
+            3.537,
+            1.502
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.402,
+            0.065
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            1.449,
+            3.601,
+            1.139
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1052,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 816,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2128,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 1404,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1188,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 104,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_fabrica#0": {
+      "node": "iz_fabrica__v0",
+      "key": "iz_fabrica",
+      "v": 0,
+      "variantName": "Hall Warden",
+      "w": 3.571,
+      "d": 2.389,
+      "h": 6.273,
+      "airH": 6.273,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.819,
+        0,
+        -1.335,
+        1.752,
+        6.273,
+        1.054
+      ],
+      "tris": 12326,
+      "fixtures": [
+        {
+          "pos": [
+            -0.569,
+            6.245,
+            -0.537
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.644,
+            0.051,
+            0.012
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.007,
+            4.439,
+            0.431
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            1.364,
+            1.82,
+            0.559
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 80,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_fabrica_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 804,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 700,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 2648,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 5840,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 1588,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 112,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 554,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_forfex#0": {
+      "node": "iz_forfex__v0",
+      "key": "iz_forfex",
+      "v": 0,
+      "variantName": "Breaker",
+      "w": 2.369,
+      "d": 4.991,
+      "h": 5.428,
+      "airH": 5.412,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.184,
+        -0.017,
+        -2.134,
+        1.184,
+        5.412,
+        2.857
+      ],
+      "tris": 11106,
+      "fixtures": [
+        {
+          "pos": [
+            -0.001,
+            2.748,
+            1.491
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.456,
+            0.142
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.022,
+            5.069,
+            -1.432
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.644,
+            0.051,
+            0.012
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 80,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_forfex_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_forfex_v0_1.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 2,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 3,
+          "tris": 268,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 460,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 5760,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2108,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 1664,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 112,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 304,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 10,
+          "tris": 158,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_fossor#0": {
+      "node": "iz_fossor__v0",
+      "key": "iz_fossor",
+      "v": 0,
+      "variantName": "Sapper",
+      "w": 3.484,
+      "d": 2.567,
+      "h": 6.739,
+      "airH": 6.734,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.748,
+        -0.005,
+        -1.268,
+        1.736,
+        6.734,
+        1.299
+      ],
+      "tris": 7710,
+      "fixtures": [
+        {
+          "pos": [
+            -0.01,
+            4.844,
+            0.393
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.406,
+            0.098
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.016,
+            5.101,
+            0.216
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.644,
+            0.051,
+            0.012
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_fossor_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 457,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 333,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 2820,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1856,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 1792,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 32,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 60,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 264,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_hoist#0": {
+      "node": "iz_hoist__v0",
+      "key": "iz_hoist",
+      "v": 0,
+      "variantName": "Rail Crane",
+      "w": 5.152,
+      "d": 6.079,
+      "h": 6.833,
+      "airH": 6.819,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.575,
+        -0.014,
+        -2.52,
+        2.577,
+        6.819,
+        3.559
+      ],
+      "tris": 19452,
+      "fixtures": [
+        {
+          "pos": [
+            0.012,
+            2.781,
+            2.11
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.508,
+            0.187
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_hoist_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 536,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 6040,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 4432,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 3656,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 4536,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 80,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 36,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 40,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_lictor#0": {
+      "node": "iz_lictor__v0",
+      "key": "iz_lictor",
+      "v": 0,
+      "variantName": "Column Head",
+      "w": 3.312,
+      "d": 2.556,
+      "h": 6.904,
+      "airH": 6.904,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.813,
+        0,
+        -1.195,
+        1.499,
+        6.904,
+        1.361
+      ],
+      "tris": 7136,
+      "fixtures": [
+        {
+          "pos": [
+            -0.044,
+            5.866,
+            0.688
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.402,
+            0.065
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 424,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1164,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2300,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 1884,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1272,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 80,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 12,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_rota#0": {
+      "node": "iz_rota__v0",
+      "key": "iz_rota",
+      "v": 0,
+      "variantName": "Wrecker",
+      "w": 4.489,
+      "d": 2.704,
+      "h": 7.254,
+      "airH": 7.254,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.385,
+        0,
+        -1.273,
+        2.104,
+        7.254,
+        1.431
+      ],
+      "tris": 10144,
+      "fixtures": [
+        {
+          "pos": [
+            -0.572,
+            5.081,
+            1.034
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.665,
+            0.323
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.545,
+            5.092,
+            0.957
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.665,
+            0.323
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_rota_v0_1.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 2,
+          "tris": 640,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 564,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 3496,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 2388,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2488,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 112,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 240,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 9,
+          "tris": 24,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_scorpio#0": {
+      "node": "iz_scorpio__v0",
+      "key": "iz_scorpio",
+      "v": 0,
+      "variantName": "Battery",
+      "w": 5.33,
+      "d": 3.874,
+      "h": 4.24,
+      "airH": 4.225,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.656,
+        -0.015,
+        -1.873,
+        2.674,
+        4.225,
+        2.001
+      ],
+      "tris": 13628,
+      "fixtures": [
+        {
+          "pos": [
+            -0.001,
+            2.046,
+            1.287
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 80,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_scorpio_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 80,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_scorpio_v0_1.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 2,
+          "tris": 660,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 620,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 5784,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 2956,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 3012,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 112,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 304,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 9,
+          "tris": 20,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_speculator#0": {
+      "node": "iz_speculator__v0",
+      "key": "iz_speculator",
+      "v": 0,
+      "variantName": "Outrider",
+      "w": 2.304,
+      "d": 2.531,
+      "h": 5.821,
+      "airH": 5.821,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.008,
+        0,
+        -0.796,
+        1.296,
+        5.821,
+        1.734
+      ],
+      "tris": 5380,
+      "fixtures": [
+        {
+          "pos": [
+            0.232,
+            4.3,
+            1.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.804,
+            0.2,
+            0.033
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_speculator_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 612,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 492,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 992,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1000,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 2060,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 12,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 7,
+          "tris": 116,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_talpa#0": {
+      "node": "iz_talpa__v0",
+      "key": "iz_talpa",
+      "v": 0,
+      "variantName": "Borer",
+      "w": 3.189,
+      "d": 5.535,
+      "h": 5.699,
+      "airH": 5.699,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.594,
+        0.006,
+        -2.753,
+        1.594,
+        5.699,
+        2.782
+      ],
+      "tris": 17588,
+      "fixtures": [
+        {
+          "pos": [
+            0.01,
+            2.941,
+            1.677
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.01,
+            3.029,
+            1.669
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.352,
+            0.051
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1468,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 2368,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 4084,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 3104,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 6380,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 32,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 132,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 7,
+          "tris": 20,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_testudo#0": {
+      "node": "iz_testudo__v0",
+      "key": "iz_testudo",
+      "v": 0,
+      "variantName": "IX Cohort",
+      "w": 4.822,
+      "d": 2.411,
+      "h": 7.214,
+      "airH": 7.214,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.404,
+        0,
+        -1.214,
+        2.418,
+        7.214,
+        1.196
+      ],
+      "tris": 9100,
+      "fixtures": [
+        {
+          "pos": [
+            -0.083,
+            3.692,
+            1.098
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.402,
+            0.065
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_testudo_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 480,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 672,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 2848,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 3640,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 1304,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 48,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 12,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "iz_turris#0": {
+      "node": "iz_turris__v0",
+      "key": "iz_turris",
+      "v": 0,
+      "variantName": "Siege Works",
+      "w": 8.035,
+      "d": 9.579,
+      "h": 16.443,
+      "airH": 16.421,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -4.018,
+        -0.022,
+        -4.606,
+        4.018,
+        16.421,
+        4.973
+      ],
+      "tris": 15238,
+      "fixtures": [
+        {
+          "pos": [
+            -2.817,
+            8.031,
+            -2.083
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.694,
+            0.323,
+            0.08
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.817,
+            8.016,
+            -0.003
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.694,
+            0.323,
+            0.08
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.817,
+            8.001,
+            2.077
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.694,
+            0.323,
+            0.08
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            2.813,
+            8.078,
+            -2.082
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.694,
+            0.323,
+            0.08
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            2.813,
+            8.064,
+            -0.002
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.694,
+            0.323,
+            0.08
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            2.813,
+            8.049,
+            2.078
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.694,
+            0.323,
+            0.08
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_turris_v0_0.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": null,
+          "genTex": "banner_iz_turris_v0_1.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 2,
+          "tris": 96,
+          "fam": "banner",
+          "lib": null,
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 3,
+          "tris": 708,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 528,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 5840,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 5004,
+          "fam": "bronze",
+          "lib": "metal.bronze",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 2454,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 108,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 48,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 10,
+          "tris": 260,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "st_blade#0": {
+      "node": "st_blade__v0",
+      "key": "st_blade",
+      "v": 0,
+      "variantName": "Blade",
+      "w": 1.242,
+      "d": 0.672,
+      "h": 1.869,
+      "airH": 1.869,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.633,
+        0,
+        -0.18,
+        0.609,
+        1.869,
+        0.492
+      ],
+      "tris": 7784,
+      "fixtures": [
+        {
+          "pos": [
+            0.016,
+            1.244,
+            0.27
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.068,
+            0.037
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 5260,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 344,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1276,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 736,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 168,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "st_harpooner#0": {
+      "node": "st_harpooner__v0",
+      "key": "st_harpooner",
+      "v": 0,
+      "variantName": "Harpooner",
+      "w": 0.988,
+      "d": 1.135,
+      "h": 2.077,
+      "airH": 2.077,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.463,
+        0,
+        -0.319,
+        0.526,
+        2.077,
+        0.817
+      ],
+      "tris": 7536,
+      "fixtures": [
+        {
+          "pos": [
+            0.057,
+            1.239,
+            0.363
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.292,
+            0.563,
+            0.628
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 3652,
+          "fam": "plate",
+          "lib": "metal.scrap",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 240,
+          "fam": "livery",
+          "lib": "metal.painted.chipped",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2332,
+          "fam": "metal",
+          "lib": "metal.joint.greasy",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 992,
+          "fam": "cloth",
+          "lib": "cloth.canvas",
+          "texDir": "kits/mechs/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 320,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    }
+  }
+}

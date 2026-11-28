@@ -52,8 +52,8 @@ function buildVernGovernorPalace(G,o){reseed(8001+(o.v|0));const st=vC(vPick(VPA
  // ---- the main block: battered podium, two stone storeys with stepped cornices, a copper hip roof
  const W=30,D=14,ZC=-7,P=1.4,Y0=P,H1=4.8,H2=4.2,YD=P+.23;   // YD: the floor, flush with the podium's cap band
  vnPlinth('vBatterS',0,0,ZC,(W+.8)/.86,P,(D+.8)/.86,0,stD);
- vB('vStone',0,Y0,ZC,W,H1,D,0,st);const c1=vnCornice('vStone',0,Y0+H1,ZC,W,D,0,st,2);
- vB('vStone',0,c1,ZC,W-.4,H2,D-.4,0,st.clone().multiplyScalar(1.03));const c2=vnCornice('vStone',0,c1+H2,ZC,W-.4,D-.4,0,st,3);
+ vnBody('vStone',0,Y0,ZC,W,H1,D,0,st,{t:.45});const c1=vnCornice('vStone',0,Y0+H1,ZC,W,D,0,st,2);
+ vnBody('vStone',0,c1,ZC,W-.4,H2,D-.4,0,st.clone().multiplyScalar(1.03),{t:.45});const c2=vnCornice('vStone',0,c1+H2,ZC,W-.4,D-.4,0,st,3);
  vnHipRoof('vHipCu',0,c2,ZC,W-.4,D-.4,3.4,0,cu,1.2);
  const FZ=ZC+D/2;   // front face of the main block (z = 0)
  for(const s of[-1,1]){for(const x of[7.4,10.4,13.3]){vnWin(s*x,Y0+1.2,FZ,0,1.3,2.3,'lit','vStone',st);vnWin(s*x,c1+.9,FZ-.2,0,1.2,2.0,'lit','vStone',st);}
@@ -66,9 +66,9 @@ function buildVernGovernorPalace(G,o){reseed(8001+(o.v|0));const st=vC(vPick(VPA
  // ---- the front pavilion: three storeys (each a touch taller than the block's, so the cornices never share a plane), a drum and a copper dome
  const PW=11,PD=8,PZ=.4,PF=PZ+PD/2;
  vnPlinth('vBatterS',0,0,1.79,(PW+.8)/.86,P,7,0,stD);
- vB('vStone',0,Y0,PZ,PW,H1+.08,PD,0,st);const p1=vnCornice('vStone',0,Y0+H1+.08,PZ,PW,PD,0,st,2);
- vB('vStone',0,p1,PZ,PW-.3,H2,PD-.3,0,st.clone().multiplyScalar(1.03));const p2=vnCornice('vStone',0,p1+H2,PZ,PW-.3,PD-.3,0,st,2);
- vB('vStone',0,p2,PZ,PW-.6,3.8,PD-.6,0,st.clone().multiplyScalar(1.06));const p3=vnCornice('vStone',0,p2+3.8,PZ,PW-.6,PD-.6,0,st,3);
+ vnBody('vStone',0,Y0,PZ,PW,H1+.08,PD,0,st,{t:.45});const p1=vnCornice('vStone',0,Y0+H1+.08,PZ,PW,PD,0,st,2);
+ vnBody('vStone',0,p1,PZ,PW-.3,H2,PD-.3,0,st.clone().multiplyScalar(1.03),{t:.42});const p2=vnCornice('vStone',0,p1+H2,PZ,PW-.3,PD-.3,0,st,2);
+ vnBody('vStone',0,p2,PZ,PW-.6,3.8,PD-.6,0,st.clone().multiplyScalar(1.06),{t:.4});const p3=vnCornice('vStone',0,p2+3.8,PZ,PW-.6,PD-.6,0,st,3);
  for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*((PW-.6)/2-.7),z=PZ+sz*((PD-.6)/2-.7);vB('vStone',x,p3,z,1.4,1.0,1.4,0,st);kput('vPyrCu',[x,p3+1.0,z],null,[1.7,1.2,1.7],cu);}
  vPst('vPostS',0,p3,PZ,3.0,1.7,st);vB('vStone',0,p3+1.7,PZ,6.6,.3,6.6,0,stD);for(let k=0;k<12;k++){const a=k/12*TAU;vnPlate(Math.cos(a)*3.0,p3+.5,PZ+Math.sin(a)*3.0,.5,.8,.2,-a+Math.PI/2);}
  kput('vDomeC',[0,p3+2.0,PZ],null,[3.2,2.9,3.2],cu);vBall('vFinial',0,p3+5.05,PZ,.34);vPst('vPipeC',0,p3+5.2,PZ,.05,1.2,cu);
@@ -92,7 +92,7 @@ function buildVernGovernorPalace(G,o){reseed(8001+(o.v|0));const st=vC(vPick(VPA
   vPst('vPostS',0,.6,fz,.35,1.6,st);vB('vStone',0,2.2,fz,1.1,.2,1.1,0,stD);vBall('vFinial',0,2.6,fz,.3);}
  for(const s of[-1,1]){vnPlanter(s*6.2,0,8.6,3.0,1.0,0,wood);vnPlanter(s*6.2,0,13.6,3.0,1.0,0,wood);vnLampPost(s*3.6,0,8.0,3.4);vnLampPost(s*3.6,0,14.6,3.4);vnBannerPole(s*9.5,0,14.8,0,8.5,org);
   vnPlanter(s*18.9,0,-3,1.0,3.4,0,wood);}
- {const lx=-15.5,lz=12.6;vB('vStone',lx,0,lz,4.0,3.0,3.6,0,st);vnCornice('vStone',lx,3.0,lz,4.0,3.6,0,st,1);kput('vPyrCu',[lx,3.5,lz],null,[4.6,1.6,4.2],cu);
+ {const lx=-15.5,lz=12.6;vnBody('vStone',lx,0,lz,4.0,3.0,3.6,0,st,{t:.32});vnCornice('vStone',lx,3.0,lz,4.0,3.6,0,st,1);kput('vPyrCu',[lx,3.5,lz],null,[4.6,1.6,4.2],cu);
   vnDoor(lx+2.0,0,lz,Math.PI/2,1.0,2.2,'vStone',st,trim,false);vnWin(lx,1.2,lz+1.8,0,.9,1.0,'lit','vStone',st);vnWin(lx,1.2,lz-1.8,Math.PI,.9,1.0,'glass','vStone',st);}
  vnFolk(0,10,5,3.2);vnFolk(0,ZF+.8,2,.4);}
 
@@ -101,7 +101,7 @@ function buildVernGuardTower(G,o){reseed(8011+(o.v|0));const st=vC(vPick(VPAL.st
  const TX=-6.5,TZ=-1,TW=9,Y0=.6,SH=3.8,TOP=Y0+3*SH;
  vnReg('Guard tower',TX,TZ,6.4,TOP+7,{type:['military','civic'],role:'guard tower'});vnReg('Guard barracks',4.4,-1.5,7.4,9.5,{type:['military','civic']});
  // ---- the tower: a battered skirt, three storeys between string courses, corbels, a stepped cornice, a crenellated parapet
- kput('vBatterS',[TX,0,TZ],null,[TW+1.4,1.6,TW+1.4],stD);vB('vStone',TX,0,TZ,TW,TOP,TW,0,st);
+ kput('vBatterS',[TX,0,TZ],null,[TW+1.4,1.6,TW+1.4],stD);vnBody('vStone',TX,0,TZ,TW,TOP,TW,0,st,{t:.5});
  for(const k of[1,2])vB('vStone',TX,Y0+k*SH-.14,TZ,TW+.3,.28,TW+.3,0,stD);
  for(let f=0;f<4;f++){const a=f*Math.PI/2;for(let i=0;i<7;i++){const p=loc(TX,TZ,-TW/2+.65+i*(TW-1.3)/6,TW/2+.15,a);vB('vStone',p[0],TOP-.55,p[1],.36,.4,.3,a,stD);}}
  const deck=vnCornice('vStone',TX,TOP,TZ,TW,TW,0,st,3,false);
@@ -116,14 +116,14 @@ function buildVernGuardTower(G,o){reseed(8011+(o.v|0));const st=vC(vPick(VPAL.st
   const q=loc(TX,TZ,0,TW/2+.02,a);vnStrip(q[0],Y0+SH+.5,q[1],a,.6,2*SH-1.0,'vStone',stD);}
  for(const lx of[-3.4,3.4]){const p=loc(TX,TZ,lx,TW/2,0);vnLamp(p[0],Y0+SH+.4,p[1],0);}
  // the roof platform: the stair kiosk, the beacon, the banner, a lamp
- {const kx=TX-2.3,kz=TZ-2.3;vB('vStone',kx,deck,kz,2.4,2.3,2.4,0,st);vnCornice('vStone',kx,deck+2.3,kz,2.4,2.4,0,st,1);kput('vPyrCu',[kx,deck+2.85,kz],null,[3.0,1.4,3.0],cu);
+ {const kx=TX-2.3,kz=TZ-2.3;vnBody('vStone',kx,deck,kz,2.4,2.3,2.4,0,st,{t:.28});vnCornice('vStone',kx,deck+2.3,kz,2.4,2.4,0,st,1);kput('vPyrCu',[kx,deck+2.85,kz],null,[3.0,1.4,3.0],cu);
   vnDoor(kx,deck,kz+1.2,0,.9,1.9,'vStone',st,leaf,false);}
  vfBeacon(TX+1.6,deck,TZ+1.4,stD);vnBannerPole(TX+2.6,deck,TZ-2.8,0,6,org);vnLampPost(TX-2.8,deck,TZ+2.8,2.2);
  // ---- the barrack block: a stone ground storey, a timber-framed plaster storey, a copper hip roof; a veranda along the front
  const BX=4.4,BZ=-1.5,BW=13.2,BD=7,Y0b=.5,H1=3.4,H2=3.0;
  vB('vStone',BX,-.1,BZ+1.3,BW+.5,Y0b+.1,BD+3.1,0,stD);
- vB('vStone',BX,Y0b,BZ,BW,H1,BD,0,st);const c1=vnCornice('vStone',BX,Y0b+H1,BZ,BW,BD,0,st,1,false);
- vnFrame(BX,c1,BZ,BW,H2,BD,0,wood,.15);vB('vPlaster',BX,c1,BZ,BW-.14,H2,BD-.14,0,pl);
+ vnBody('vStone',BX,Y0b,BZ,BW,H1,BD,0,st,{t:.38});const c1=vnCornice('vStone',BX,Y0b+H1,BZ,BW,BD,0,st,1,false);
+ vnFrame(BX,c1,BZ,BW,H2,BD,0,wood,.15);vnBody('vPlaster',BX,c1,BZ,BW-.14,H2,BD-.14,0,pl,{t:.28});
  const top=vnCornice('vWood',BX,c1+H2,BZ,BW,BD,0,trim,2);vnHipRoof('vHipCu',BX,top,BZ,BW,BD,2.3,0,cu,.9);vnChimney(BX+3.5,top+1.0,BZ-1.6,2.0,.16,true);
  const FB=BZ+BD/2;vnVeranda(BX+.4,Y0b,FB+1.3,BW-1.2,2.6,0,.04,3.0,wood);vnShedRoof(BX+.4,Y0b+3.0,FB+1.3,BW-1.2,2.6,.5,0,'vCopperB',cu,.4,.12);
  vfSteps(BX+.4,0,BZ+1.3+(BD+3.1)/2+.34,0,4.0,Y0b,2,'vStone',stD);
@@ -143,8 +143,8 @@ function buildVernWatchHouse(G,o){reseed(8021+(o.v|0));const st=vC(vPick(VPAL.st
  const W=6.4,D=5.6,ZC=-.8,Y0=.4,H1=3.2,H2=2.8,FZ=ZC+D/2;
  vnReg('Watch house',0,ZC,4.6,11,{type:['civic','military']});
  vB('vStone',0,-.1,ZC,W+.5,Y0+.1,D+.5,0,stD);
- vB('vStone',0,Y0,ZC,W,H1,D,0,st);const c1=vnCornice('vStone',0,Y0+H1,ZC,W,D,0,st,1,false);
- vnFrame(0,c1,ZC,W,H2,D,0,wood,.14);vB('vPlaster',0,c1,ZC,W-.12,H2,D-.12,0,pl);
+ vnBody('vStone',0,Y0,ZC,W,H1,D,0,st,{t:.35});const c1=vnCornice('vStone',0,Y0+H1,ZC,W,D,0,st,1,false);
+ vnFrame(0,c1,ZC,W,H2,D,0,wood,.14);vnBody('vPlaster',0,c1,ZC,W-.12,H2,D-.12,0,pl,{t:.26});
  const top=vnCornice('vWood',0,c1+H2,ZC,W,D,0,trim,2);vnPyrRoof('vPyrCu',0,top,ZC,W,D,2.6,0,cu,.7);vBall('vFinial',0,top+2.35,ZC,.22);
  vnDoor(-1.4,Y0,FZ,0,1.1,2.3,'vStone',st,trim,false);vfSteps(-1.4,0,FZ+.42,0,1.7,Y0,1,'vStone',stD);
  // the notice board: a timber board under a little hood, papers pinned to it
@@ -163,8 +163,8 @@ function buildVernTollHouse(G,o){reseed(8031+(o.v|0));const st=vC(vPick(VPAL.sto
  const BXc=-.3,W=7.5,D=6.5,Y0=.4,H1=3.2,H2=2.8,EX=BXc+W/2,FZ=D/2;
  vnReg('Toll house',BXc,0,5.2,10,{type:['civic','infrastructure']});
  vB('vStone',BXc,-.1,0,W+.5,Y0+.1,D+.5,0,stD);
- vB('vStone',BXc,Y0,0,W,H1,D,0,st);const c1=vnCornice('vStone',BXc,Y0+H1,0,W,D,0,st,1,false);
- vnFrame(BXc,c1,0,W,H2,D,0,wood,.14);vB('vPlaster',BXc,c1,0,W-.12,H2,D-.12,0,pl);
+ vnBody('vStone',BXc,Y0,0,W,H1,D,0,st,{t:.35});const c1=vnCornice('vStone',BXc,Y0+H1,0,W,D,0,st,1,false);
+ vnFrame(BXc,c1,0,W,H2,D,0,wood,.14);vnBody('vPlaster',BXc,c1,0,W-.12,H2,D-.12,0,pl,{t:.26});
  const top=vnCornice('vWood',BXc,c1+H2,0,W,D,0,trim,2);vnHipRoof('vHipCu',BXc,top,0,W,D,2.2,0,cu,.8);vnChimney(BXc-1.8,top+.9,-1.6,1.6,.14,true);
  // the toll window on the road side (+x): a lit, barred window over a timber counter, a canopy on two posts, the tariff sign
  {const wz=-.8;vnWin(EX,Y0+1.0,wz,Math.PI/2,1.7,1.2,'lit','vStone',st);for(let k=-2;k<=2;k++)vB('vIron',EX+.2,Y0+1.0,wz+k*.32,.04,1.2,.04,0,iron);
@@ -208,7 +208,7 @@ function buildVernPalisadeGate(G,o){reseed(8051+(o.v|0));const c=vC(0x7a5a3e),wo
  vnReg('Palisade gate',0,0,7,6.5,{part:'gate'});
  for(const s of[-1,1]){const tx=s*(OW/2+TW/2+.05);
   vB('vStone',tx,0,0,TW+.3,.6,TW+.3,0,stD);for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPostB',tx+sx*(TW/2-.18),.3,sz*(TW/2-.18),.22,7.0,c);
-  vB('vWood',tx,.6,0,TW-.2,LY-.6,TW-.2,0,c.clone().multiplyScalar(.92));
+  vnBody('vWood',tx,.6,0,TW-.2,LY-.6,TW-.2,0,c.clone().multiplyScalar(.92),{t:.2});
   for(let k=0;k<5;k++){const lz=-TW/2+.25+k*(TW-.5)/4;for(const f of[-1,1]){vPst('vPostB',tx+f*(TW/2-.06),.6,lz,.12,LY-.4+rr(-.15,.15),c.clone().multiplyScalar(rr(.85,1.08)));}}   // vertical stakes cladding the inner and outer faces
   vB('vWood',tx,LY,0,TW+.3,.22,TW+.3,0,wood);for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',tx+sx*(TW/2-.05),LY+.22,sz*(TW/2-.05),.06,1.0,wood);
   for(const sz of[-1,1])vB('vWood',tx,LY+1.05,sz*(TW/2-.05),TW+.2,.1,.1,0,wood);vB('vWood',tx+s*(TW/2-.05),LY+1.05,0,.1,.1,TW+.2,0,wood);
@@ -312,7 +312,7 @@ function vfRestStopCliff(o,wood,trim,org,rock,rockD,rockL,fl){const st=vC(vPick(
  vB('vStone',0,0,5.25,18,.95,.5,0,st);vB('vStone',0,.95,5.25,18,.14,.66,0,stD);
  // the shelter house: rubble stone walls, a timber cornice, a shingle hip roof, a stone chimney on the back wall; the door on the east end
  const HX=-5.8,HZ=-2.3,HW=5.6,HD=5.2,HH=2.8,Y0=.15;
- vB('vStone',HX,0,HZ,HW+.3,Y0,HD+.3,0,stD);vB('vStone',HX,Y0,HZ,HW,HH,HD,0,rockL);const t=vnCornice('vWood',HX,Y0+HH,HZ,HW,HD,0,wood,1,false);
+ vB('vStone',HX,0,HZ,HW+.3,Y0,HD+.3,0,stD);vnBody('vStone',HX,Y0,HZ,HW,HH,HD,0,rockL,{t:.35});const t=vnCornice('vWood',HX,Y0+HH,HZ,HW,HD,0,wood,1,false);
  vnHipRoof('vHipS',HX,t,HZ,HW,HD,1.8,0,sh,.3);
  vB('vStone',HX-1.0,0,HZ-HD/2-.45,.9,t+2.2,.9,0,st);vB('vStone',HX-1.0,t+2.2,HZ-HD/2-.45,1.1,.14,1.1,0,stD);
  vnDoor(HX+HW/2,Y0,HZ,Math.PI/2,1.0,2.1,'vWood',wood,trim,false);vnAwning(HX+HW/2,2.3,HZ,Math.PI/2,2.6,1.4,org);

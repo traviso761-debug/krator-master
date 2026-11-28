@@ -18,6 +18,130 @@ const XA={
  // families in definition order: [{family, keys:[…]}]
  families(){const out=[],idx={};for(const k of XA.keys()){const f=VERN.defs[k].family;if(idx[f]===undefined){idx[f]=out.length;out.push({family:f,keys:[]});}out[idx[f]].keys.push(k);}return out;},
 };
+const XN_NONSOLID=new Set(['vRope','xPaintPl','xValance','figB','figH','xLeaf','vBulb','vBallW','xWaterB','xOctW','xDiscWater','xPalBand','xPalZig','xPalSun','xPalStar','xPalBird','xPalEye','vCloth','vClothB','vDarkB']);
+const _xnGeoBB=new Map();
+function xnItemBB(name){
+ if(_xnGeoBB.has(name))return _xnGeoBB.get(name);
+ const def=KIT&&KIT.defs&&KIT.defs[name];
+ if(!def||!def.geo){_xnGeoBB.set(name,null);return null;}
+ if(!def.geo.boundingBox)def.geo.computeBoundingBox();
+ _xnGeoBB.set(name,def.geo.boundingBox);return def.geo.boundingBox;
+}
+function xnWorldPt(p){
+ const v=new THREE.Vector3(p[0],p[1],p[2]);
+ if(KXF)v.applyMatrix4(KXF.m);
+ return [v.x+KOFF[0],v.y+KOFF[1],v.z+KOFF[2]];
+}
+function xnRegFountain(x,y,z,o){
+ o=o||{};const root=VERN._xnRoot;if(!root||!root.G)return;
+ const wp=xnWorldPt([x,y,z]),sc=(KXF&&KXF.s)||1,ud=root.G.userData||(root.G.userData={});
+ const list=ud.fountains||(ud.fountains=[]);
+ const rec={pos:[+wp[0].toFixed(3),+wp[1].toFixed(3),+wp[2].toFixed(3)],r:+((o.r||1.2)*sc).toFixed(3),jetH:+((o.jetH||1.3)*sc).toFixed(3),shape:o.shape||'oct'};
+ if(o.spoutY!=null){const sp=xnWorldPt([x,o.spoutY,z]);rec.spoutY=+sp[1].toFixed(3);}
+ if(o.bowlR!=null)rec.bowlR=+(o.bowlR*sc).toFixed(3);
+ if(o.bowlY!=null){const bp=xnWorldPt([x,o.bowlY,z]);rec.bowlY=+bp[1].toFixed(3);}
+ list.push(rec);
+}
+function xnPtAnchored(pt,solids,tol){
+ const v=new THREE.Vector3(),iq=new THREE.Quaternion(),t2=tol*tol;
+ for(let i=0;i<solids.length;i++){
+  const it=solids[i],bb=it.bb,p=it.p,s=it.s;
+  v.set(pt[0]-p[0],pt[1]-p[1],pt[2]-p[2]);
+  if(it.q){iq.copy(it.q).invert();v.applyQuaternion(iq);}
+  const x0=bb.min.x*s[0],x1=bb.max.x*s[0],y0=bb.min.y*s[1],y1=bb.max.y*s[1],z0=bb.min.z*s[2],z1=bb.max.z*s[2];
+  const dx=v.x<x0?x0-v.x:(v.x>x1?v.x-x1:0),dy=v.y<y0?y0-v.y:(v.y>y1?v.y-y1:0),dz=v.z<z0?z0-v.z:(v.z>z1?v.z-z1:0);
+  if(dx*dx+dy*dy+dz*dz<=t2)return true;
+ }
+ return false;
+}
+function xnFlushRoofStairs(root,C){
+ for(const rs of root.roofStairs){
+  const rf=rs.rf;if(rf._stairBuilt)continue;rf._stairBuilt=true;
+  const kw=2.0,kd=2.2,kh=2.3,insX=Math.max(1.2,rf.w/2-kw/2-.42),insZ=Math.max(1.2,rf.d/2-kd/2-.42);
+  let best=null,bestD=-1;
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+   const p=loc(rf.x,rf.z,sx*insX,sz*insZ,rf.ry);
+   const d2=rs.obs.reduce((mn,o)=>Math.min(mn,Math.hypot(p[0]-o.x,p[1]-o.z)-(o.r+1.1)),99);
+   if(d2>bestD){bestD=d2;best={x:p[0],z:p[1],sx,sz};}
+  }
+  if(!best||bestD<-.65)continue;
+  const saveK=KXF,saveO=KOFF.slice();KXF=rf.kxf;KOFF=rf.koff.slice();
+  const prevBusy=C&&C.palBusy;if(C)C.palBusy=true;
+  try{
+   const wc=(C&&C.o&&C.o.palopo&&C.pal)?C.pal.base:(rf.c||xC(0xefe8da));
+   const tc=(C&&C.o&&C.o.palopo&&C.pal)?C.pal.trim:xC(0x7e231e),timC=xC(0x4a3828),stC=xC(0xb8afa0);
+   const dYaw=rf.ry+(best.sz>0?Math.PI:0),dp=loc(best.x,best.z,0,kd/2,dYaw);
+   vB('xWashB',best.x,rf.yDeck,best.z,kw,kh,kd,dYaw,wc);
+   vB('xBandB',best.x,rf.yDeck+kh-.38,best.z,kw+.12,.34,kd+.12,dYaw,tc);
+   vB('xPaint',best.x,rf.yDeck+kh-.04,best.z,kw+.24,.12,kd+.24,dYaw,xC(XPAL.white));
+   vnDoor(dp[0],rf.yDeck+.02,dp[1],dYaw,.95,1.95,'vWood',timC,timC,false);
+   for(let k=0;k<3;k++){const sp=loc(best.x,best.z,0,kd/2-.32-k*.32,dYaw);vB('vStone',sp[0],rf.yDeck-.14*(k+1),sp[1],1.2,.14,.34,dYaw,stC);}
+  }finally{if(C)C.palBusy=prevBusy;KXF=saveK;KOFF=saveO;}
+ }
+}
+function xnFlushPennants(root){
+ if(!root.pennants.length)return;
+ const solids=[];
+ for(const name of KIT.order){
+  if(XN_NONSOLID.has(name))continue;
+  const bb=xnItemBB(name);if(!bb)continue;
+  const arr=KIT.items[name],start=root.i0[name]||0;
+  for(let i=start;i<arr.length;i++){
+   const it=arr[i],s=typeof it.s==='number'?[it.s,it.s,it.s]:it.s;
+   solids.push({bb,p:it.p,q:it.q,s});
+  }
+ }
+ const up=new THREE.Vector3(0,1,0),ropeC=xC(0x6a5a48);
+ for(const P of root.pennants){
+  if(!xnPtAnchored(P.wa,solids,.52)||!xnPtAnchored(P.wb,solids,.52))continue;
+  const d=new THREE.Vector3(P.wb[0]-P.wa[0],P.wb[1]-P.wa[1],P.wb[2]-P.wa[2]),L=d.length();
+  if(!(L>.15))continue;
+  const rq=new THREE.Quaternion().setFromUnitVectors(up,d.clone().multiplyScalar(1/L));
+  KIT.items.vRope.push({p:P.wa.slice(),q:rq,s:[.028*P.sc,L,.028*P.sc],c:ropeC});
+  const yaw=Math.atan2(P.wb[0]-P.wa[0],P.wb[2]-P.wa[2])+Math.PI/2,fq=qEuler(0,yaw,0);
+  for(let k=0;k<P.n;k++){
+   const t=(k+.5)/P.n,fp=[lerp(P.wa[0],P.wb[0],t),lerp(P.wa[1],P.wb[1],t)-.22*P.sc,lerp(P.wa[2],P.wb[2],t)];
+   KIT.items.xPaintPl.push({p:fp,q:fq.clone(),s:[.34*P.sc,.42*P.sc,P.sc],c:xC(P.cols[k%P.cols.length])});
+  }
+ }
+}
+{const _xaVernPlace=VERN.place;
+ VERN.place=function(scene,key,x,z,ry,o){
+  const isRoot=!VERN._xnRoot;
+  if(isRoot){const i0={};for(const n of KIT.order)i0[n]=KIT.items[n].length;VERN._xnRoot={i0,pennants:[],flatRoofs:[],roofStairs:[],G:null,C:null};}
+  const D=VERN.defs[key];
+  if(D&&!D._xnWrapped){
+   D._xnWrapped=true;const origBuild=D.build;
+   D.build=function(G,opt){if(isRoot&&VERN._xnRoot&&!VERN._xnRoot.G){VERN._xnRoot.G=G;VERN._xnRoot.C=VERN.cur;}return origBuild.call(this,G,opt);};
+  }
+  try{
+   const G=_xaVernPlace.call(this,scene,key,x,z,ry,o);
+   if(isRoot&&VERN._xnRoot){
+    if(!VERN._xnRoot.G)VERN._xnRoot.G=G;
+    xnFlushRoofStairs(VERN._xnRoot,VERN._xnRoot.C);
+    xnFlushPennants(VERN._xnRoot);
+   }
+   return G;
+  }finally{if(isRoot)VERN._xnRoot=null;}
+ };
+ const _xaGableMap={xGableT:'xTilesB',xGableE:'xEarthB',vGableS:'vShingleB',vGableT:'vThatchB',vGableC:'vCorr',vGableCu:'vCopperB',vGableP:'vPanelB'};
+ const _xaVnGableRoof=vnGableRoof,_xaVnShedRoof=vnShedRoof;
+ vnGableRoof=function(x,y,z,w,d,rise,ry,slabItem,slabC,over,endItem,endC,thick){
+  const sIt=_xaGableMap[slabItem]||slabItem;let eIt=endItem,eC=endC;
+  if(eIt===undefined){
+   if(slabItem==='xGableE')eIt='xGableE',eC=eC||slabC||xC(0xa88a62);
+   else if(sIt==='vThatchB'||sIt==='vWood')eIt='vGableW',eC=eC||xC(0x6a5236);
+   else eIt='vGablePl',eC=eC||xC(0xe6dcc8);
+  }
+  if(!eIt){return _xaVnGableRoof(x,y,z,w,d,rise,ry,sIt,slabC,over,null,eC,thick);}
+  const ov=over===undefined?.9:over,gw=w>4.5?Math.max(2.0,w-Math.min(1.2,ov*1.6)):w,gd=d>4.5?Math.max(2.0,d-Math.min(1.2,ov*1.6)):d;
+  kput(eIt,[x,y,z],ry?qEuler(0,ry,0):null,[gw,rise,gd],eC||null);
+  return _xaVnGableRoof(x,y,z,w,d,rise,ry,sIt,slabC,over,null,null,thick);
+ };
+ vnShedRoof=function(x,y,z,w,d,rise,ry,item,c,over,thick){
+  return _xaVnShedRoof(x,y,z,w,d,rise,ry,_xaGableMap[item]||item,c,over,thick);
+ };
+}
 // Place a whole sub-building (another def) inside the builder that is running — a compound, the hillside, a farm
 // with its farmhouse. (lx,ly,lz,lry) are in the CURRENT builder's local frame.
 function xnSub(key,lx,ly,lz,lry,o){const P=VERN.cur;const s=P.o.scale||1;const p=loc(P.x,P.z,lx*s,lz*s,P.ry);
@@ -83,6 +207,9 @@ function xnFlatRoof(x,y,z,w,d,ry,c,o){o=o||{};let yy=y;
   if(o.corner==='gold'){vB('xPaint',p[0],yy+ph,p[1],.5,.3,.5,ry,xC(XPAL.white));vBall('xGold',p[0],yy+ph+.55,p[1],.26,xC(xPick(XPAL.gold)));}
   else if(o.corner==='flag'){xnFlagpole(p[0],yy+ph-.1,p[1],2.6+rng(),xC(xPick(XPAL.cloth)));}
   else{vB('xWashB',p[0],yy+ph,p[1],.5,.6,.5,ry,c);kput('xConeP',[p[0],yy+ph+.6,p[1]],null,[.28,.5,.28],xC(XPAL.red));}}}
+ if(VERN._xnRoot){
+  VERN._xnRoot.flatRoofs.push({x,yDeck:yy+.05,yTop:yy+ph,z,w,d,ry:ry||0,c,ph,kxf:KXF?{m:KXF.m.clone(),q:KXF.q.clone(),s:KXF.s}:null,koff:KOFF.slice()});
+ }
  return yy+ph;}
 // stepped timber corbels under a lintel or an eave along ONE face: (x,z,ry) the face centre, y the underside of what
 // they carry, w the run, n the count. Each corbel steps out in two painted blocks with a curved arm on the lower one.
@@ -108,9 +235,10 @@ function xnCol(x,y,z,h,r,ry,c,capC){c=c||xC(xPick(XPAL.red));capC=capC||xC(xPick
  vB('vStone',x,y-.05,z,r*3,.16,r*3,ry,xC(xPick(XPAL.stone)));vB('xPaint',x,y+.1,z,r*2,h-.72,r*2,ry,c);
  vB('xPaint',x,y+h-.62,z,r*3.2,.2,r*2.2,ry,capC);vB('xPaint',x,y+h-.42,z,r*5.2,.24,r*2.4,ry,c);vB('xPaint',x,y+h-.18,z,r*7.2,.18,r*2.6,ry,capC);
  for(const s of[-1,1]){const p=loc(x,z,s*r*2.6,0,ry);xnBracket(p[0],y+h-.42,p[1],ry+s*Math.PI/2,r*1.6,.24,r*2.2,capC,'xArm',true);}}
-// an entrance portico: columns carrying a corbelled flat roof with a parapet, a valance across the front
-function xnPortico(x,y,z,ry,w,d,h,c,o){o=o||{};const P=(u,v)=>loc(x,z,u,v,ry);const cols=Math.max(2,Math.round(w/2.6));
- for(let i=0;i<=cols;i++){const p=P(-w/2+w*i/cols,d-.3);xnCol(p[0],y,p[1],h-.6,.18,ry,o.colC,o.capC);}
+// an entrance portico: columns carrying a corbelled flat roof with a parapet, a valance across the front (always odd bay count so centre u=0 is clear of doorway)
+function xnPortico(x,y,z,ry,w,d,h,c,o){o=o||{};const P=(u,v)=>loc(x,z,u,v,ry);const c0=Math.max(2,Math.round(w/2.6)),cols=c0%2===0?(w<4.6?1:c0+1):c0;
+ const fbCol=o.colC||xC(XPAL.red[0]),fbCap=o.capC||xC(XPAL.turquoise);
+ for(let i=0;i<=cols;i++){const p=P(-w/2+w*i/cols,d-.3);xnCol(p[0],y,p[1],h-.6,.18,ry,i<=c0?o.colC:fbCol,i<=c0?o.capC:fbCap);}
  const rc=P(0,d/2);vB('vWood',rc[0],y+h-.6,rc[1],w+.4,.2,d+.2,ry,xC(xPick(XPAL.timber)));
  const fc=P(0,d);xnCorbels(fc[0],y+h-.42,fc[1],ry,w,Math.max(3,Math.round(w/.7)),xC(xPick(XPAL.timber)),.7);
  vB('xWashB',rc[0],y+h-.4,rc[1],w+.7,.4,d+.5,ry,c);xnParapet(rc[0],y+h,rc[1],w+.7,d+.5,ry,.45,c);
@@ -122,17 +250,21 @@ function xnPortico(x,y,z,ry,w,d,h,c,o){o=o||{};const P=(u,v)=>loc(x,z,u,v,ry);co
 // one on each return. (x,z) the point on the wall face at the storey BASE y, ry outward; w along the face, h the
 // storey, d the projection. o: {item (wall box, default vPlaster), c, beamC, winC, kind, n (windows), valC}
 function xnCumba(x,y,z,ry,w,h,d,o){o=o||{};const wallC=o.c||xC(xPick(XPAL.wash)),beamC=o.beamC||xC(xPick(XPAL.timber)),winC=o.winC||xC(xPick(XPAL.trim)),T=xRot(ry,[1,0,0]);
- const bc=loc(x,z,0,d/2-.04,ry);vB('vWood',bc[0],y-.24,bc[1],w+.3,.24,d+.1,ry,beamC);vB(o.item||'vPlaster',bc[0],y,bc[1],w,h-.1,d,ry,wallC);
- const n=Math.max(2,Math.round(w/1.5));for(let i=0;i<=n;i++){const u=-w/2+w*i/n;xnMember('vWood',xnOn(x,y-1.5,z,ry,u,.02),xnOn(x,y-.3,z,ry,u,d-.2),.16,.14,T,beamC);}   // the struts
- for(const s of[-1,1]){const p=loc(x,z,s*(w/2),d/2-.04,ry);vB('vWood',p[0],y,p[1],.16,h-.1,d+.02,ry,beamC);}
- vB('vWood',bc[0],y+h-.28,bc[1],w+.3,.18,d+.2,ry,beamC);                                                                                       // head beam
- const wn=o.n||Math.max(2,Math.round(w/1.25)),ww=Math.min(1.0,w/wn-.36),wy=y+h*.32,wh=h*.46;
- for(let i=0;i<wn;i++){const f=loc(x,z,-w/2+w*(i+.5)/wn,d-.04,ry);vnWin(f[0],wy,f[1],ry,ww,wh,o.kind||'glass','xPaint',winC,false);}
- for(const s of[-1,1]){const f=loc(x,z,s*w/2,d/2-.04,ry);vnWin(f[0],wy,f[1],ry+s*Math.PI/2,Math.min(.9,d*.55),wh,o.kind||'glass','xPaint',winC,false);}
- if(o.valC!==false){const v=loc(x,z,0,d+.06,ry);kput('xValance',[v[0],y+h-.42,v[1]],qEuler(0,ry,0),[w-.2,.4,1],o.valC||xC(xPick(XPAL.cloth)));}}
+ const C=VERN.cur,prevBay=C&&C.inBay;if(C){C.inBay=true;if(C.opens){const op=loc(x,z,0,d/2,ry);C.opens.push({p:[op[0],y+h/2,op[1]],q:qEuler(0,ry,0),s:[w+.36,h+.5,d+.36]});}}
+ try{
+  const bc=loc(x,z,0,d/2-.04,ry);vB('vWood',bc[0],y-.24,bc[1],w+.3,.24,d+.1,ry,beamC);vB(o.item||'vPlaster',bc[0],y,bc[1],w,h-.1,d,ry,wallC);
+  const n=Math.max(2,Math.round(w/1.5));for(let i=0;i<=n;i++){const u=-w/2+w*i/n;xnMember('vWood',xnOn(x,y-1.5,z,ry,u,.02),xnOn(x,y-.3,z,ry,u,d-.2),.16,.14,T,beamC);}   // the struts
+  for(const s of[-1,1]){const p=loc(x,z,s*(w/2-.04),d-.09,ry);vB('vWood',p[0],y+.01,p[1],.16,h-.29,.16,ry,beamC);}
+  vB('vWood',bc[0],y+h-.28,bc[1],w+.3,.18,d+.2,ry,beamC);                                                                                       // head beam
+  const wn=o.n||Math.max(2,Math.round(w/1.25)),ww=Math.min(1.0,w/wn-.36),wy=y+h*.32,wh=h*.46;
+  for(let i=0;i<wn;i++){const f=loc(x,z,-w/2+w*(i+.5)/wn,d-.04,ry);vnWin(f[0],wy,f[1],ry,ww,wh,o.kind||'glass','xPaint',winC,false);}
+  for(const s of[-1,1]){const f=loc(x,z,s*w/2,d/2-.04,ry);vnWin(f[0],wy,f[1],ry+s*Math.PI/2,Math.min(.9,d*.55),wh,o.kind||'glass','xPaint',winC,false);}
+  if(o.valC!==false){const v=loc(x,z,0,d+.06,ry);kput('xValance',[v[0],y+h-.42,v[1]],qEuler(0,ry,0),[w-.2,.4,1],o.valC||xC(xPick(XPAL.cloth)));}
+ }finally{if(C)C.inBay=prevBay;}}
 // Jharokha: a small stone oriel on curved brackets with jali screens on its three faces, a sloping chhajja eave and
 // a bulb dome (o.dome: 'T' tiles | 'G' gold | 'W' white | false). (x,z) ON the face at the oriel's floor y.
 function xnJharokha(x,y,z,ry,w,h,c,o){o=o||{};c=c||xC(xPick(XPAL.stone));const d=o.d||.9,jc=o.jaliC||xC(XPAL.white);
+ const C=VERN.cur;if(C&&C.opens){const op=loc(x,z,0,d/2,ry);C.opens.push({p:[op[0],y+h/2,op[1]],q:qEuler(0,ry,0),s:[w+.5,h+1.0,d+.5]});}
  const bc=loc(x,z,0,d/2,ry);vB('vStone',bc[0],y-.16,bc[1],w+.2,.16,d+.1,ry,c);
  const nb=Math.max(2,Math.round(w/.8));for(let i=0;i<nb;i++){const u=-w/2+.2+(w-.4)*i/(nb-1);const p=loc(x,z,u,0,ry);xnBracket(p[0],y-.16,p[1],ry,d*.9,.8,.2,c,'xArmS');}
  xnRoom(bc[0],y,bc[1],w-.1,h,d-.1,ry);   // the oriel's inside behind the jali
@@ -166,15 +298,16 @@ function xnIwan(x,y,z,ry,w,h,d,c,o){o=o||{};c=c||xC(xPick(XPAL.wash));const P=(u
 // frieze), a tiled floor runs through, mosaic niches sit in the cheeks. o.through leaves the back open (a portal
 // into a court); else a back wall with a door closes it. (x,z) is the front face centre, ry outward, d the depth.
 function xnIwanOpen(x,y,z,ry,w,h,d,c,o){o=o||{};c=c||xC(xPick(XPAL.wash));const P=(u,v)=>loc(x,z,u,v,ry);const ow=w*.72,oh=h*.8;   // the opening
- const FW=ow/.7,FH=oh/.84;const m=P(0,-d/2);kput('xArchW',[m[0],y,m[1]],qEuler(0,ry,0),[FW,FH,d],c);            // the tunnel: the arch frame extruded to the depth
- const fc=P(0,.02);kput(o.item||'xArchM',[fc[0],y,fc[1]],qEuler(0,ry,0),[FW,FH,.16],o.faceC||null);                          // its mosaic face
+ const FW=ow/.7,FH=oh/.84;const m=P(0,-d/2);kput('xArchW',[m[0],y+.01,m[1]],qEuler(0,ry,0),[FW,FH-.01,Math.max(.2,d-.06)],c);            // the tunnel: recessed 3 cm inside pilasters so zero coplanar faces
+ const fc=P(0,.02);kput(o.item||'xArchM',[fc[0],y+.01,fc[1]],qEuler(0,ry,0),[FW-.04,FH-.01,.16],o.faceC||null);                          // its mosaic face
  // the vault and cheeks clad in mosaic: two planes on the cheeks, a fan of panels following the arch's curve
- const spring=.7/1.35*FH,ax=[Math.sin(ry),0,Math.cos(ry)];for(const s of[-1,1]){const q=P(s*(ow/2-.04),-d/2);vB('xMosAB',q[0],y,q[1],.06,spring,d-.1,ry,null);}
+ const spring=.7/1.35*FH,ax=[Math.sin(ry),0,Math.cos(ry)];for(const s of[-1,1]){const q=P(s*(ow/2-.04),-d/2);vB('xMosAB',q[0],y+.02,q[1],.06,spring-.02,d-.12,ry,null);}
  const bz=t=>{const u=1-t;return [u*u*(-.35)+2*u*t*(-.35)+0,u*u*.7+2*u*t*(.7+.7*.44)+t*t*(.7+.7*.62)];};   // the arch curve in shape space (left half)
  const N=6;for(const s of[-1,1])for(let k=0;k<N;k++){const a=bz(k/N),b=bz((k+1)/N);const A=P(s*a[0]*FW,-d/2),B=P(s*b[0]*FW,-d/2);
-  xnMember('xMosBB',[A[0],y+a[1]/1.35*FH-.03,A[1]],[B[0],y+b[1]/1.35*FH-.03,B[1]],.08,d-.1,ax,null);}
- for(const s of[-1,1]){const q=P(s*(w/2-(w-FW)/4),-d/2);vB('xWashB',q[0],y,q[1],(w-FW)/2+.02,h,d,ry,c);}       // the pilasters
- const t=P(0,-d/2);vB('xWashB',t[0],y+FH-.02,t[1],FW+.04,h-FH+.02,d,ry,c);vB('xPaint',t[0],y+h,t[1],w+.2,.14,d+.2,ry,xC(XPAL.white));
+  xnMember('xMosBB',[A[0],y+a[1]/1.35*FH-.03,A[1]],[B[0],y+b[1]/1.35*FH-.03,B[1]],.08,d-.12,ax,null);}
+ const pw=Math.max(.18,(w-FW)/2+.03);
+ for(const s of[-1,1]){const q=P(s*(w/2-pw/2),-d/2);vB('xWashB',q[0],y,q[1],pw,h,d,ry,c);}                                                // the pilasters (full depth d, non-overlapping lintel)
+ const t=P(0,-d/2);vB('xWashB',t[0],y+FH,t[1],Math.max(.2,w-pw*2-.01),h-FH,Math.max(.2,d-.02),ry,c);vB('xPaint',t[0],y+h,t[1],w+.2,.14,d+.2,ry,xC(XPAL.white));
  const f=P(0,.05);xvFr(f[0],y+FH+.2,f[1],w-.6,Math.max(.5,(h-FH)*.55),.12,ry);for(const s of[-1,1]){const q=P(s*(w/2-.3),.05);xvFr(q[0],y+.3,q[1],.5,FH-.3,.1,ry);}
  vB('xTilesB',m[0],y-.04,m[1],ow-.1,.1,d-.1,ry,xC(xPick(XPAL.turquoise)));                                          // the floor through the vault
  for(const s of[-1,1])for(const v of[-d*.3,d*.3]){const q=P(s*(ow/2-.06),-d/2+v);kput('xArcDark',[q[0],y+.8,q[1]],qEuler(0,ry+s*Math.PI/2,0),[1.4,2.6,.12]);kput('xArcM',[P(s*(ow/2-.1),-d/2+v)[0],y+.8,P(s*(ow/2-.1),-d/2+v)[1]],qEuler(0,ry+s*Math.PI/2,0),[1.8,3.0,.06],null);kput('xArcDark',[P(s*(ow/2-.12),-d/2+v)[0],y+.8,P(s*(ow/2-.12),-d/2+v)[1]],qEuler(0,ry+s*Math.PI/2,0),[1.4,2.6,.1]);}   // the niches
@@ -202,11 +335,32 @@ function xnChhatri(x,y,z,r,h,c,domeC,n){n=n||6;c=c||xC(xPick(XPAL.stone));vB('vS
 // ---------------------------------------------------------------- the gilded roof (the Tibetan "gyaphib") and pavilions
 // a gilt hip roof with flared corners on a painted timber frame with corbels, a row of gold bells along the ridge;
 // on a rooftop or over a shrine. (x,y,z) the base of the frame (o.frame = its height, 0 for none); returns the ridge y.
-function xnGiltRoof(x,y,z,w,d,ry,o){o=o||{};const g=xC(xPick(XPAL.gold)),tim=xC(xPick(XPAL.red)),fh=o.frame===undefined?1.2:o.frame,rise=o.rise||Math.min(w,d)*.36,over=o.over||1.0;
- if(fh){for(const sx of[-1,1])for(const sz of[-1,1]){const p=loc(x,z,sx*(w/2-.2),sz*(d/2-.2),ry);xnCol(p[0],y,p[1],fh,.16,ry,tim);}
-  const nx=Math.round(w/1.6);for(let i=1;i<nx;i++)for(const s of[-1,1]){const p=loc(x,z,-w/2+w*i/nx,s*(d/2-.2),ry);xnCol(p[0],y,p[1],fh,.14,ry,tim);}
-  vB('vWood',x,y+fh-.2,z,w+.4,.2,d+.4,ry,tim);xnEave(x,y+fh-.65,z,w,d,ry,tim,over-.3);}
- const ry0=y+fh;vnHipRoof('xHipG',x,ry0+.35,z,w,d,rise,ry,g,over);
+function xnMatchFlatRoof(x,y,z,w,d){
+ const root=VERN._xnRoot;if(!root)return null;
+ let best=null,bestDy=99;
+ for(const rf of root.flatRoofs){
+  const dy=Math.abs(y-rf.yDeck);
+  if(dy<1.25&&Math.abs(x-rf.x)<rf.w*.52&&Math.abs(z-rf.z)<rf.d*.52&&dy<bestDy){best=rf;bestDy=dy;}
+ }
+ if(best&&best.yDeck>=2.2&&best.w>=6.2&&best.d>=5.0&&!o_skipRoofStair(best,w,d)){
+  let entry=root.roofStairs.find(q=>q.rf===best);
+  if(!entry){entry={rf:best,obs:[]};root.roofStairs.push(entry);}
+  entry.obs.push({x,z,r:Math.hypot(w,d)*.5});
+ }
+ return best;
+}
+function o_skipRoofStair(rf,w,d){return w>=rf.w*.82&&d>=rf.d*.82;}
+function xnGiltRoof(x,y,z,w,d,ry,o){o=o||{};const g=xC(xPick(XPAL.gold)),tim=xC(xPick(XPAL.red)),fhRaw=o.frame===undefined?1.2:o.frame,rise=o.rise||Math.min(w,d)*.36,over=o.over||1.0;
+ let y0=y,fh=fhRaw;
+ if(fhRaw>0){
+  const rf=o.noStair?null:xnMatchFlatRoof(x,y,z,w,d);
+  if(rf)y0=Math.max(y,rf.yDeck);
+  fh=Math.max(3.15,fhRaw);
+ }
+ if(fh){for(const sx of[-1,1])for(const sz of[-1,1]){const p=loc(x,z,sx*(w/2-.2),sz*(d/2-.2),ry);xnCol(p[0],y0,p[1],fh,.16,ry,tim);}
+  const nx=Math.round(w/1.6);for(let i=1;i<nx;i++)for(const s of[-1,1]){const p=loc(x,z,-w/2+w*i/nx,s*(d/2-.2),ry);xnCol(p[0],y0,p[1],fh,.14,ry,tim);}
+  vB('vWood',x,y0+fh-.2,z,w+.4,.2,d+.4,ry,tim);xnEave(x,y0+fh-.65,z,w,d,ry,tim,over-.3);}
+ const ry0=y0+fh;vnHipRoof('xHipG',x,ry0+.35,z,w,d,rise,ry,g,over);
  for(const sx of[-1,1])for(const sz of[-1,1]){const p=loc(x,z,sx*(w/2+over-.4),sz*(d/2+over-.4),ry);kput('xArmG',[p[0],ry0+.3,p[1]],qEuler(0,xnCornerYaw(ry,sx,sz),0),[1.2,.8,.34],g);}
  const top=ry0+.35+rise,L=Math.max(w,d)-Math.min(w,d);const n=Math.max(1,Math.round(L/1.8)+1);
  for(let i=0;i<=n;i++){const t=(i/n-.5)*L*.9;const p=w>=d?loc(x,z,t,0,ry):loc(x,z,0,t,ry);kput('xBulbG',[p[0],top-.05,p[1]],null,[.28,.42,.28],g);}
@@ -214,16 +368,21 @@ function xnGiltRoof(x,y,z,w,d,ry,o){o=o||{};const g=xC(xPick(XPAL.gold)),tim=xC(
  return top;}
 // an open pavilion on painted columns under a tiled hip roof (gardens, rooftops); o.gilt = a gilt roof instead
 function xnPavilion(x,y,z,w,d,h,ry,o){o=o||{};const c=o.c||xC(xPick(XPAL.red)),tile=o.tileC||xC(xPick(XPAL.tile)),over=o.over||.9;
+ const rf=o.noStair?null:xnMatchFlatRoof(x,y,z,w,d);if(rf)y=Math.max(y,rf.yDeck);
+ h=Math.max(3.0,h||3.0);
  vB('vStone',x,y,z,w+1,.3,d+1,ry,xC(xPick(XPAL.stone)));y+=.3;
- if(o.gilt)return xnGiltRoof(x,y,z,w,d,ry,{frame:h,rise:o.rise,over});
+ if(o.gilt)return xnGiltRoof(x,y,z,w,d,ry,{frame:h,rise:o.rise,over,noStair:true});
  for(const sx of[-1,1])for(const sz of[-1,1]){const p=loc(x,z,sx*(w/2-.2),sz*(d/2-.2),ry);xnCol(p[0],y,p[1],h,.15,ry,c);}
  vB('vWood',x,y+h-.2,z,w+.3,.2,d+.3,ry,c);vnHipRoof('xHipT',x,y+h+.3,z,w,d,Math.min(w,d)*.32,ry,tile,over);
  for(const sx of[-1,1])for(const sz of[-1,1]){const p=loc(x,z,sx*(w/2+over-.35),sz*(d/2+over-.35),ry);kput('xArm',[p[0],y+h+.15,p[1]],qEuler(0,xnCornerYaw(ry,sx,sz),0),[.9,.6,.3],xC(XPAL.saffron));}
  vBall('xGold',x,y+h+.3+Math.min(w,d)*.32+.1,z,.2,xC(xPick(XPAL.gold)));return y+h+.3+Math.min(w,d)*.32;}
 
 // ---------------------------------------------------------------- pennants, poles, shrines, roundels
-// a line of small pennants from a to b (local points), n of them, alternating XPAL.cloth
-function xnPennants(a,b,n,cols){cols=cols||XPAL.cloth;vBeam(a,b,.03,xC(0x6a5a48),'vRope');
+// a line of small pennants from a to b (local points), n of them, alternating XPAL.cloth; deferred and omitted if either end floats untethered
+function xnPennants(a,b,n,cols){cols=cols||XPAL.cloth;
+ if(VERN._xnRoot){VERN._xnRoot.pennants.push({wa:xnWorldPt(a),wb:xnWorldPt(b),n:n||8,cols,sc:(KXF&&KXF.s)||1});return;}
+ const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length();if(!(L>.15))return;
+ kput('vRope',a,new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.multiplyScalar(1/L)),[.03,L,.03],xC(0x6a5a48));
  for(let k=0;k<n;k++){const t=(k+.5)/n;const p=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-.22,lerp(a[2],b[2],t)];const yaw=Math.atan2(b[0]-a[0],b[2]-a[2])+Math.PI/2;
   kput('xPaintPl',p,qEuler(0,yaw,0),[.34,.42,1],xC(cols[k%cols.length]));}}
 // a flagpole with a long banner
@@ -273,10 +432,13 @@ function xnPool(x,y,z,w,d,ry,c){c=c||xC(xPick(XPAL.stone));vB('vStone',x,y,z,w+.
 // a water channel from a to b (local [x,z]), w wide, stone edges (the chahar bagh rill)
 function xnChannel(a,b,w,c,y){y=y||0;c=c||xC(xPick(XPAL.stone));const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
  vB('xWaterB',m[0],y,m[1],w,.12,L,ry,xC(XPAL.water));for(const s of[-1,1]){const p=loc(m[0],m[1],s*(w/2+.12),0,ry);vB('vStone',p[0],y,p[1],.24,.25,L,ry,c);}}
-// a fountain: an octagonal basin, a stem, a jet and its splash
-function xnFountain(x,y,z,r,c){c=c||xC(xPick(XPAL.stone));kput('xOctS',[x,y,z],null,[r,.5,r],c);kput('xOctW',[x,y+.15,z],null,[r*.9,.4,r*.9],xC(XPAL.water));
- vPst('xColS',x,y+.4,z,r*.12,.9,c);kput('xOctS',[x,y+1.3,z],null,[r*.42,.18,r*.42],c);kput('xOctW',[x,y+1.38,z],null,[r*.38,.14,r*.38],xC(XPAL.water));
- vPst('vTankW',x,y+1.5,z,.05,1.3,xC(0xd8eef4));for(let k=0;k<10;k++){const a=k/10*TAU;vBall('vBallW',x+Math.cos(a)*r*rr(.2,.5),y+.5+rr(.1,.6),z+Math.sin(a)*r*rr(.2,.5),rr(.05,.1),xC(0xe8f4f8));}}
+// a fountain: an octagonal stone basin, carved pedestal & upper bowl, bronze spout nozzle, and real-time core/water fountain effect
+function xnFountain(x,y,z,r,c){c=c||xC(xPick(XPAL.stone));kput('xOctS',[x,y,z],null,[r,.5,r],c);
+ vB('vStone',x,y+.02,z,r*1.58,.08,r*1.58,0,c.clone().multiplyScalar(.72));
+ vPst('xColS',x,y+.1,z,r*.14,1.2,c);kput('xOctS',[x,y+1.3,z],null,[r*.42,.18,r*.42],c);
+ kput('xConeG',[x,y+1.46,z],null,[.08,.24,.08],xC(XPAL.gold[0]));
+ for(let k=0;k<30;k++)rng();   // preserve exact downstream RNG state from legacy splash loop
+ xnRegFountain(x,y+.46,z,{r:r*.88,bowlR:r*.38,bowlY:y+1.46,spoutY:y+1.68,jetH:Math.max(1.35,r*.78),shape:'oct'});}
 // a rill-and-parterre garden: four beds round a central fountain with channels, cypresses and fruit trees, low hedges
 function xnCharBagh(x,y,z,w,d,ry,o){o=o||{};const P=(u,v)=>loc(x,z,u,v,ry);const hedge=xC(xPick(XPAL.leaf)).multiplyScalar(.8);
  const cw=o.channel||1.2;xnChannel(P(-w/2,0),P(w/2,0),cw);xnChannel(P(0,-d/2),P(0,d/2),cw);

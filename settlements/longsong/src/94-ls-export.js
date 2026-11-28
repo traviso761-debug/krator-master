@@ -38,7 +38,7 @@ function collect(){const mats=[],texs=[],sig=new Map(),texBy=new Map(),dropped={
  const pngTex=t=>{if(!t)return null;const key='tex:'+t.uuid;if(texBy.has(key))return texBy.get(key);const p=png(t);
   const r={id:'tex:longsong:png'+texs.length,from:p?'png':'none',png:p?p.png:undefined,size:p?p.size:undefined,wrap:['clamp','clamp'],repeat:[1,1],offset:[0,0],flipY:t.flipY!==false};
   if(!p)r.error='no drawable image';texs.push(r);texBy.set(key,r.id);return r.id;};
- const matOf=(o,m)=>{const raw=o.name||'',isInt=raw.indexOf('interiors:')===0||!!(o.userData&&o.userData.interiors),key=raw.replace(/^(?:longsong|interiors):/,'')||null,vault=!!(o.userData&&o.userData.vault),shader=m.isShaderMaterial;
+ const matOf=(o,m)=>{const raw=o.name||'',isInt=raw.indexOf('interiors:')===0||!!(o.userData&&o.userData.interiors),key=raw.replace(/^(?:longsong|interiors|waterwheel):/,'')||null,vault=!!(o.userData&&o.userData.vault),shader=m.isShaderMaterial;
   const vAdd=vault&&shader&&m.blending===THREE.AdditiveBlending,vBand=!!(vAdd&&m.uniforms&&m.uniforms.uMap&&m.uniforms.uMap.value),vField=!!(vAdd&&!vBand&&m.uniforms&&m.uniforms.uCol&&m.uniforms.uCol.value);
   if(vBand||vField){const ak=vBand?'v-glyphband':'v-field',asig='add|'+ak;if(sig.has(asig))return sig.get(asig);
    const ar={id:'longsong:'+ak+'~'+mats.length,name:ak,family:vBand?'glyphband':ak,source:'longsong',kind:'basic',blending:'additive',
@@ -115,9 +115,17 @@ function assembleFurnItems(ctx,C,own,out){
 function assemble(ctx){const C=collect(),own=owners(),T=KTAGS.page,box=ctx.box,inBox=ctx.inBox,out={items:[],buckets:[]};
  assembleFurnItems(ctx,C,own,out);
  scene.updateMatrixWorld(true);const meshes=[];scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)meshes.push(o);});
+ // Export dynamic rotating waterwheels as individual `kit: 'waterwheel'` items (excluded from static merged buckets!)
+ for(const o of meshes){const ww=o.userData&&o.userData.waterwheel;if(!ww)continue;
+  if(!inBox(ww.x,ww.z))continue;
+  const m0=Array.isArray(o.material)?o.material[0]:o.material;if(!m0)continue;
+  const wNamed={name:'longsong:wood',userData:{}};
+  const mid=C.matOf(wNamed,m0),gg=packGeo(o.geometry),mats=new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, ww.x,ww.y,ww.z,1]);
+  out.items.push({id:'longsong/waterwheel:'+ww.id,name:'waterwheel/'+ww.id,kit:'waterwheel',label:o.userData.inspectLabel||ww.id,
+   material:mid,lod:null,count:1,dynamic:true,visible:true,owners:[own(ww.x,ww.y,ww.z)],geometry:gg,matrices:P(mats),colours:null,extras:{},wheel:ww});}
  const groups=new Map(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),nm=new THREE.Matrix3(),nv=new THREE.Vector3();
  for(const o of meshes){const u=o.userData||{};
-  if(!(u.arch||u.vault||u.interiors||u.hamlet)||o.isInstancedMesh||lodCopy(o)||o.isSkinnedMesh)continue;
+  if(u.waterwheel||!(u.arch||u.vault||u.interiors||u.hamlet)||o.isInstancedMesh||lodCopy(o)||o.isSkinnedMesh)continue;
   if(u.interiors&&!o.visible){C.drop('an interiors floor not shown');continue;}
   const m0=Array.isArray(o.material)?o.material[0]:o.material;
   if(!m0||(m0.blending===THREE.AdditiveBlending&&!(u.vault&&m0.isShaderMaterial))){C.drop('additive');continue;}

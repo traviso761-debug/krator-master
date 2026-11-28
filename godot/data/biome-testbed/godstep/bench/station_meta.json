@@ -1,0 +1,55 @@
+{
+  "biome": "godstep",
+  "station": "bench",
+  "page": "biomes/godstep/dist/godstep.html",
+  "box": [
+    -648,
+    -80,
+    -168,
+    400
+  ],
+  "hero_view": {
+    "name": "The stair from the lip",
+    "pos": [
+      -620,
+      2972.7,
+      173.78
+    ],
+    "target": [
+      621.14,
+      2569.09,
+      133.55
+    ],
+    "agl": 2.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The stair from the lip",
+      "pos": [
+        -620,
+        2972.7,
+        173.78
+      ],
+      "target": [
+        621.14,
+        2569.09,
+        133.55
+      ],
+      "agl": 2.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 14,
+    "instances": 606,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 3,
+    "textures": 3,
+    "records": 5,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

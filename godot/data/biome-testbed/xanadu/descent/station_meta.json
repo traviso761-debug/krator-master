@@ -1,0 +1,70 @@
+{
+  "biome": "xanadu",
+  "station": "descent",
+  "page": "biomes/xanadu/dist/xanadu-descent.html",
+  "box": [
+    -1384,
+    -1408,
+    -904,
+    -928
+  ],
+  "hero_view": {
+    "name": "The cataract from below",
+    "pos": [
+      -972.36,
+      703.1,
+      -1056.48
+    ],
+    "target": [
+      -1417.29,
+      899,
+      -1358.21
+    ],
+    "agl": 13.98,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The cataract from below",
+      "pos": [
+        -972.36,
+        703.1,
+        -1056.48
+      ],
+      "target": [
+        -1417.29,
+        899,
+        -1358.21
+      ],
+      "agl": 13.98,
+      "wet": false
+    },
+    {
+      "name": "The plunge pool",
+      "pos": [
+        -1362.54,
+        747.6,
+        -1111.83
+      ],
+      "target": [
+        -1336.43,
+        758.36,
+        -1280.71
+      ],
+      "agl": 6.01,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 196,
+    "instances": 110663,
+    "buckets": 31,
+    "triangles": 197116,
+    "materials": 61,
+    "textures": 50,
+    "records": 1178,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

@@ -1,0 +1,1016 @@
+# Unified Godot 4.7.2 interior & canopy lighting system for all 51 Krator cultural building kits.
+# Provides:
+#   1. Culture-appropriate light palettes & Electrified vs Traditional (flame/lantern/butter-lamp/hearth) variants.
+#   2. Atomic whole-building light sets (`BuildingLightSet`): every fixture, bulb mesh, and portal fill light in a
+#      building activates and distance-fades together by distance to the building footprint (>= 130 m full, 130..175 m
+#      smooth fade) — never popping individual lights on/off as you walk across rooms or streets.
+#   3. Indoor sun-masking support (`library_interior.gdshader` on Layer 2 + double-sided exterior roof shadow casting
+#      + exterior DirectionalLight3D `light_cull_mask = 1`) so interiors aren't blasted by directional sun through roofs.
+#   4. Visible emissive fixture housings, bulbs/lumen-panels/flames, and soft halos at fixture positions.
+class_name KratorKitLighting
+extends RefCounted
+
+const INTERIOR_SHADER := preload("res://shaders/library_interior.gdshader")
+
+const MODE_AUTO := "auto"
+const MODE_ELECTRIFIED := "electrified"
+const MODE_TRADITIONAL := "traditional"
+const MODE_OFF := "off"
+
+const INDOOR_LAYER := 2
+const BOTH_LAYERS := 3
+
+# Whole-building activation distances (measured to building footprint perimeter, never per-bulb)
+const FULL_DIST_M := 130.0
+const FADE_DIST_M := 175.0
+
+# Kits whose native default lighting is electrified (Ancient grid, arcology power, dynamo, or oil-town generator)
+const ELECTRIFIED_DEFAULT_KITS := {
+	"ancients": "ancient_lumen",
+	"metropolis": "ancient_lumen",
+	"port": "ancient_lumen",
+	"arcoforte": "ancient_lumen",
+	"ancient-transit": "ancient_lumen",
+	"sw-arcology": "industrial_electric",
+	"cascade": "industrial_electric",
+	"iziz-vernacular": "tungsten_electric",
+	"pylon": "tungsten_electric",
+	"talia": "tungsten_electric",
+	"marr": "tungsten_electric",
+	"locus": "industrial_electric",
+	"eastern-abyssal": "industrial_electric",
+	"abyss-salvage": "industrial_electric",
+	"post-apoc": "industrial_electric",
+	"beast-riders": "industrial_electric",
+	"voth": "tungsten_electric",
+	"voth-scrap": "industrial_electric",
+	"iziz-capital": "ancient_lumen",
+	"pylon-ancients": "ancient_lumen",
+	"noahs-regret": "ancient_lumen",
+	"girder": "industrial_electric",
+	"mavs-refuge": "industrial_electric",
+}
+
+# Pre-industrial / vernacular / monastic / nomad sub-styles when running in traditional mode
+const TRADITIONAL_STYLE_BY_KIT := {
+	"qiblai": "butter_lamp",
+	"yonni": "butter_lamp",
+	"yeti": "butter_lamp",
+	"dzagh-vardzi": "butter_lamp",
+	"hayrant": "butter_lamp",
+	"zeijani": "butter_lamp",
+	"longsong": "butter_lamp",
+	"flashing-eye": "butter_lamp",
+	"azure-dream": "butter_lamp",
+	"viridian": "butter_lamp",
+	"opal-ford": "butter_lamp",
+	"tempest": "butter_lamp",
+	"xanadu": "oil_lantern",
+	"xanadu-scrap": "oil_lantern",
+	"xanadu-citadel": "oil_lantern",
+	"thalaba": "oil_lantern",
+	"marches": "oil_lantern",
+	"jimjam": "oil_lantern",
+	"dalab": "oil_lantern",
+	"dilihan-landmarks": "oil_lantern",
+	"ys-landmarks": "oil_lantern",
+	"tabisti-desert": "oil_lantern",
+	"yuni": "oil_lantern",
+	"highlands-republican": "oil_lantern",
+	"highlands-rustic": "hearth_brazier",
+	"dilihan": "oil_lantern",
+	"hykkousoi": "oil_lantern",
+	"eternian": "oil_lantern",
+	"transit": "oil_lantern",
+	"tungang": "oil_lantern",
+	"dasri": "oil_lantern",
+	"ria": "oil_lantern",
+	"tabisti": "oil_lantern",
+	"hueru-kuran": "hearth_brazier",
+	"scyvoi": "hearth_brazier",
+	"desert-nomads": "hearth_brazier",
+	"ash-nomads": "hearth_brazier",
+	"islanders": "hearth_brazier",
+	"kulanewa": "hearth_brazier",
+	"kimr": "hearth_brazier",
+	"coyote": "hearth_brazier",
+	"lizardmen": "hearth_brazier",
+	"gila": "hearth_brazier",
+	"painted-men": "hearth_brazier",
+	"molu-che": "hearth_brazier",
+	"shumari": "hearth_brazier",
+	"spider-lake": "oil_lantern",
+	"tents": "hearth_brazier",
+	"skywatch": "hearth_brazier",
+	"reedlake": "hearth_brazier",
+	"screamers": "hearth_brazier",
+	"shade": "hearth_brazier",
+}
+
+# Pre-industrial urban/civic/vassal kits that naturally support an electrified retrofit variant in addition to flame
+const URBAN_ELECTRIFIABLE_KITS := {
+	"highlands-republican": true,
+	"eternian": true,
+	"xanadu": true,
+	"xanadu-scrap": true,
+	"yuni": true,
+	"hykkousoi": true,
+	"dilihan": true,
+	"tungang": true,
+	"zeijani": true,
+	"dasri": true,
+	"ria": true,
+	"transit": true,
+	"qiblai": true,
+	"tabisti": true,
+	"spider-lake": true,
+}
+
+static var _mesh_cache := {}
+
+
+static func _smoothstep(a: float, b: float, x: float) -> float:
+	var t := clampf((x - a) / maxf(1e-5, b - a), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+
+static func kit_profile(kit_id: String, _culture := "") -> Dictionary:
+	var is_elec_default := ELECTRIFIED_DEFAULT_KITS.has(kit_id)
+	var default_mode := MODE_ELECTRIFIED if is_elec_default else MODE_TRADITIONAL
+	var elec_style := str(ELECTRIFIED_DEFAULT_KITS.get(kit_id, "tungsten_electric"))
+	var trad_style := str(TRADITIONAL_STYLE_BY_KIT.get(kit_id, "oil_lantern"))
+	var supports_elec := is_elec_default or URBAN_ELECTRIFIABLE_KITS.has(kit_id)
+
+	var elec_col := Color(1.00, 0.84, 0.58)
+	var elec_energy := 1.85
+	var elec_atten := 1.20
+	var elec_range_mul := 1.22
+	if elec_style == "ancient_lumen":
+		elec_col = Color(0.96, 0.95, 0.90) if kit_id != "ancient-transit" else Color(0.90, 0.95, 1.00)
+		elec_energy = 2.15
+		elec_atten = 1.12
+		elec_range_mul = 1.35
+	elif elec_style == "industrial_electric":
+		elec_col = Color(1.00, 0.79, 0.48)
+		elec_energy = 1.90
+		elec_atten = 1.18
+		elec_range_mul = 1.25
+
+	var trad_col := Color(1.00, 0.72, 0.38)
+	var trad_energy := 1.55
+	var trad_atten := 1.38
+	var trad_range_mul := 1.00
+	if trad_style == "butter_lamp":
+		trad_col = Color(1.00, 0.71, 0.35)
+		trad_energy = 1.50
+		trad_atten = 1.35
+	elif trad_style == "hearth_brazier":
+		trad_col = Color(1.00, 0.64, 0.29)
+		trad_energy = 1.62
+		trad_atten = 1.42
+	else:
+		trad_col = Color(1.00, 0.74, 0.40)
+		trad_energy = 1.55
+		trad_atten = 1.36
+
+	var style_name := elec_style if is_elec_default else trad_style
+	return {
+		"kit_id": kit_id,
+		"default_mode": default_mode,
+		"style": style_name,
+		"elec_style": elec_style,
+		"trad_style": trad_style,
+		"supports_electrified": supports_elec,
+		"elec_color": elec_col,
+		"trad_color": trad_col,
+		"elec_energy": elec_energy,
+		"trad_energy": trad_energy,
+		"elec_atten": elec_atten,
+		"trad_atten": trad_atten,
+		"elec_range_mul": elec_range_mul,
+		"trad_range_mul": trad_range_mul,
+	}
+
+
+static func resolve_mode(kit_id: String, override_mode := MODE_AUTO, culture := "") -> String:
+	var m := override_mode.strip_edges().to_lower()
+	if m == MODE_OFF:
+		return MODE_OFF
+	if m == MODE_ELECTRIFIED:
+		return MODE_ELECTRIFIED
+	if m == MODE_TRADITIONAL:
+		return MODE_TRADITIONAL
+	var prof := kit_profile(kit_id, culture)
+	return str(prof["default_mode"])
+
+
+static func configure_exterior_sun(sun: DirectionalLight3D, shine: DirectionalLight3D = null) -> void:
+	if sun != null:
+		sun.light_cull_mask = 1
+		sun.shadow_enabled = true
+	if shine != null:
+		shine.light_cull_mask = 1
+
+
+static func _get_shared_meshes() -> Dictionary:
+	if not _mesh_cache.is_empty():
+		return _mesh_cache
+
+	# Electric housing (bezel / industrial shade)
+	var bezel := BoxMesh.new()
+	bezel.size = Vector3(0.62, 0.05, 0.24)
+	var bezel_mat := StandardMaterial3D.new()
+	bezel_mat.albedo_color = Color(0.18, 0.20, 0.22)
+	bezel_mat.metallic = 0.65
+	bezel_mat.roughness = 0.42
+	bezel.material = bezel_mat
+
+	var shade := CylinderMesh.new()
+	shade.top_radius = 0.08
+	shade.bottom_radius = 0.22
+	shade.height = 0.11
+	shade.radial_segments = 10
+	var shade_mat := StandardMaterial3D.new()
+	shade_mat.albedo_color = Color(0.20, 0.21, 0.19)
+	shade_mat.metallic = 0.55
+	shade_mat.roughness = 0.48
+	shade.material = shade_mat
+
+	# Lumen panel core & bulb core (material overridden per building so color/emission updates dynamically)
+	var lumen_core := BoxMesh.new()
+	lumen_core.size = Vector3(0.54, 0.035, 0.18)
+
+	var bulb_core := SphereMesh.new()
+	bulb_core.radius = 0.085
+	bulb_core.height = 0.17
+	bulb_core.radial_segments = 10
+	bulb_core.rings = 5
+
+	# Traditional lantern / brazier housing + flame core
+	var lantern_cap := CylinderMesh.new()
+	lantern_cap.top_radius = 0.05
+	lantern_cap.bottom_radius = 0.16
+	lantern_cap.height = 0.09
+	lantern_cap.radial_segments = 8
+	var brass_mat := StandardMaterial3D.new()
+	brass_mat.albedo_color = Color(0.36, 0.26, 0.14)
+	brass_mat.metallic = 0.60
+	brass_mat.roughness = 0.52
+	lantern_cap.material = brass_mat
+
+	var brazier_bowl := CylinderMesh.new()
+	brazier_bowl.top_radius = 0.24
+	brazier_bowl.bottom_radius = 0.16
+	brazier_bowl.height = 0.18
+	brazier_bowl.radial_segments = 10
+	var iron_mat := StandardMaterial3D.new()
+	iron_mat.albedo_color = Color(0.16, 0.14, 0.13)
+	iron_mat.metallic = 0.35
+	iron_mat.roughness = 0.78
+	brazier_bowl.material = iron_mat
+
+	var flame_core := SphereMesh.new()
+	flame_core.radius = 0.068
+	flame_core.height = 0.15
+	flame_core.radial_segments = 8
+	flame_core.rings = 4
+
+	var cord_unit := CylinderMesh.new()
+	cord_unit.top_radius = 0.015
+	cord_unit.bottom_radius = 0.015
+	cord_unit.height = 1.0
+	cord_unit.radial_segments = 6
+	cord_unit.material = iron_mat
+
+	var brazier_stand := CylinderMesh.new()
+	brazier_stand.top_radius = 0.13
+	brazier_stand.bottom_radius = 0.21
+	brazier_stand.height = 0.18
+	brazier_stand.radial_segments = 8
+	brazier_stand.material = iron_mat
+
+	_mesh_cache = {
+		"bezel": bezel,
+		"shade": shade,
+		"lumen_core": lumen_core,
+		"bulb_core": bulb_core,
+		"lantern_cap": lantern_cap,
+		"brazier_bowl": brazier_bowl,
+		"brazier_stand": brazier_stand,
+		"cord_unit": cord_unit,
+		"flame_core": flame_core,
+	}
+	return _mesh_cache
+
+
+static func _build_default_room_tex() -> Dictionary:
+	# 3-column room_light_tex: col 0 = electrified room, col 1 = traditional room, col 2 = dim vault
+	var img := Image.create_empty(3, 2, false, Image.FORMAT_RGBAF)
+	img.set_pixel(0, 0, Color(0.14, 0.16, 0.19, 0.10))
+	img.set_pixel(0, 1, Color(0.98, 0.90, 0.74, 0.0))
+	img.set_pixel(1, 0, Color(0.14, 0.15, 0.18, 0.09))
+	img.set_pixel(1, 1, Color(1.00, 0.72, 0.38, 0.0))
+	img.set_pixel(2, 0, Color(0.06, 0.07, 0.09, 0.08))
+	img.set_pixel(2, 1, Color(1.00, 0.66, 0.32, 1.0))
+	return {
+		"tex": ImageTexture.create_from_image(img),
+		"u_elec": 0.5 / 3.0,
+		"u_trad": 1.5 / 3.0,
+		"u_vault": 2.5 / 3.0,
+	}
+
+
+static func create_rig(parent: Node3D = null, rig_name := "KitLightingRig") -> Dictionary:
+	var root := Node3D.new()
+	root.name = rig_name
+	if parent != null:
+		parent.add_child(root)
+	var rtex := _build_default_room_tex()
+	var rig := {
+		"root": root,
+		"buildings": [],
+		"room_tex": rtex["tex"],
+		"u_elec": rtex["u_elec"],
+		"u_trad": rtex["u_trad"],
+		"indoor_mats": [],
+		"mode": MODE_AUTO,
+		"sun_alt": 0.65,
+		"total_fixtures": 0,
+		"total_portals": 0,
+	}
+	root.set_meta("krator_lighting_rig", rig)
+	return rig
+
+
+static func vertex_corner_ao(p: Vector3, n: Vector3, b: PackedFloat32Array, reach := 0.85) -> float:
+	if b.size() < 6 or reach <= 0.0:
+		return 1.0
+	var df := maxf(0.0, p.y - b[1])
+	var dc := maxf(0.0, b[4] - p.y)
+	var dw := maxf(0.0, p.x - b[0])
+	var de := maxf(0.0, b[3] - p.x)
+	var dn := maxf(0.0, p.z - b[2])
+	var ds := maxf(0.0, b[5] - p.z)
+	var f_floor := 1.0 if n.y > 0.65 else (0.62 + 0.38 * _smoothstep(0.0, reach, df))
+	var f_ceil := 1.0 if n.y < -0.65 else (0.68 + 0.32 * _smoothstep(0.0, reach, dc))
+	var f_w := 1.0 if n.x > 0.65 else (0.68 + 0.32 * _smoothstep(0.0, reach, dw))
+	var f_e := 1.0 if n.x < -0.65 else (0.68 + 0.32 * _smoothstep(0.0, reach, de))
+	var f_n := 1.0 if n.z > 0.65 else (0.68 + 0.32 * _smoothstep(0.0, reach, dn))
+	var f_s := 1.0 if n.z < -0.65 else (0.68 + 0.32 * _smoothstep(0.0, reach, ds))
+	return clampf(f_floor * f_ceil * minf(f_w, f_e) * minf(f_n, f_s), 0.44, 1.0)
+
+
+static func make_indoor_shader_material(src: Material, room_tex: Texture2D, mat_list: Array) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = INTERIOR_SHADER
+	sm.set_shader_parameter("room_light_tex", room_tex)
+	sm.set_shader_parameter("use_instancing_room", false)
+	sm.set_shader_parameter("use_corner_ao", true)
+	sm.set_shader_parameter("sun_day_factor", 1.0)
+	sm.set_shader_parameter("lamp_amb_scale", 1.0)
+	if src is ShaderMaterial:
+		var s := src as ShaderMaterial
+		for p in [
+			"albedo_tex", "normal_tex", "rough_tex", "nrc_tex",
+			"has_albedo", "has_normal", "has_rough", "use_nrc", "normal_enc",
+			"cavity_k", "mip_var_lo", "mip_var_hi", "tint",
+			"uv_scale", "uv_offset", "normal_scale", "roughness_k", "metal", "specular_k",
+			"bu_mix", "bu_macro", "bu_cell", "world_uv", "tile_m", "world_uv_offset",
+			"colour", "flip_v", "emission", "unlit", "alpha_test",
+			"triplanar", "tri_per_m", "tri_gain"
+		]:
+			var val = s.get_shader_parameter(p)
+			if val != null:
+				sm.set_shader_parameter(p, val)
+	elif src is StandardMaterial3D:
+		var st := src as StandardMaterial3D
+		var lin_c := st.albedo_color.srgb_to_linear()
+		var is_unlit := st.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.set_shader_parameter("colour", Vector3(lin_c.r, lin_c.g, lin_c.b))
+		sm.set_shader_parameter("tint", st.vertex_color_use_as_albedo)
+		sm.set_shader_parameter("unlit", is_unlit)
+		sm.set_shader_parameter("roughness_k", st.roughness)
+		sm.set_shader_parameter("metal", st.metallic)
+		sm.set_shader_parameter("specular_k", st.metallic_specular)
+		sm.set_shader_parameter("uv_scale", st.uv1_scale)
+		sm.set_shader_parameter("uv_offset", st.uv1_offset)
+		sm.set_shader_parameter("has_albedo", st.albedo_texture != null)
+		if st.albedo_texture != null:
+			sm.set_shader_parameter("albedo_tex", st.albedo_texture)
+		sm.set_shader_parameter("has_normal", st.normal_enabled and st.normal_texture != null)
+		if st.normal_enabled and st.normal_texture != null:
+			sm.set_shader_parameter("normal_tex", st.normal_texture)
+			sm.set_shader_parameter("normal_scale", st.normal_scale)
+		sm.set_shader_parameter("has_rough", st.roughness_texture != null)
+		if st.roughness_texture != null:
+			sm.set_shader_parameter("rough_tex", st.roughness_texture)
+	mat_list.append(sm)
+	return sm
+
+
+# Splits strictly indoor ceiling / inner-partition triangles onto Layer 2 (`library_interior.gdshader` with zero sun leak)
+# while keeping outer facade & roof shell triangles on Layer 1 (`SHADOW_CASTING_SETTING_DOUBLE_SIDED`).
+static func split_indoor_surface(surf: Dictionary, lighting_meta: Dictionary, rig: Dictionary, is_elec_default: bool) -> Dictionary:
+	var arrays: Array = surf.get("arrays", [])
+	var mat: Material = surf.get("material", null)
+	var sfam := str(surf.get("fam", "")).to_lower()
+	var is_single_sheet_cloth := sfam.contains("canvas") or sfam.contains("felt") or sfam.contains("goat") or sfam.contains("cloth") or sfam.contains("tent") or sfam.contains("hide") or sfam.contains("velarium") or sfam.contains("shamiyana") or sfam.contains("awning") or sfam.contains("sail") or sfam == "flag"
+	if arrays.is_empty() or is_single_sheet_cloth or not bool(lighting_meta.get("enclosed", false)) or bool(surf.get("glass", false)) or bool(surf.get("emissive", false)):
+		var full_am := ArrayMesh.new()
+		if not arrays.is_empty():
+			full_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			if mat != null:
+				full_am.surface_set_material(0, mat)
+		return {"exterior_mesh": full_am, "indoor_mesh": null, "indoor_tris": 0}
+
+	var b_arr: Array = lighting_meta.get("bounds", [])
+	var ib_arr: Array = lighting_meta.get("interiorBox", [])
+	if b_arr.size() < 6 or ib_arr.size() < 6:
+		var fb_am := ArrayMesh.new()
+		fb_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		if mat != null:
+			fb_am.surface_set_material(0, mat)
+		return {"exterior_mesh": fb_am, "indoor_mesh": null, "indoor_tris": 0}
+
+	var bx0 := float(b_arr[0]); var by0 := float(b_arr[1]); var bz0 := float(b_arr[2])
+	var bx1 := float(b_arr[3]); var by1 := float(b_arr[4]); var bz1 := float(b_arr[5])
+	var room_b := PackedFloat32Array([
+		float(ib_arr[0]), float(ib_arr[1]), float(ib_arr[2]),
+		float(ib_arr[3]), float(ib_arr[4]), float(ib_arr[5])
+	])
+	var V: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
+	var UV0: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array else PackedVector2Array()
+	var COL: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
+	var IDX: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+
+	var n_tri := int(IDX.size() / 3) if IDX.size() > 0 else int(V.size() / 3)
+	if n_tri <= 0 or n_tri > 35000:
+		var lg_am := ArrayMesh.new()
+		lg_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		if mat != null:
+			lg_am.surface_set_material(0, mat)
+		return {"exterior_mesh": lg_am, "indoor_mesh": null, "indoor_tris": 0}
+
+	var ext_idx := PackedInt32Array()
+	var ind_v := PackedVector3Array()
+	var ind_n := PackedVector3Array()
+	var ind_uv := PackedVector2Array()
+	var ind_uv2 := PackedVector2Array()
+	var ind_col := PackedColorArray()
+	var room_u := float(rig["u_elec"]) if is_elec_default else float(rig["u_trad"])
+
+	var has_n := N.size() == V.size()
+	var has_uv := UV0.size() == V.size()
+	var has_col := COL.size() == V.size()
+
+	# Collect verified raycast interior ceiling anchors from `lighting_meta.fixtures` so exterior setbacks,
+	# porches, colonnades, towers, and T/L-wings NEVER lose directional sunlight or sky ambient!
+	var int_ceils: Array[Vector4] = []
+	for f_v in lighting_meta.get("fixtures", []):
+		if not (f_v is Dictionary):
+			continue
+		var fd_c: Dictionary = f_v
+		if not bool(fd_c.get("interior", false)):
+			continue
+		var fp_c: Array = fd_c.get("pos", [])
+		var cy_c := float(fd_c.get("ceilY", NAN))
+		if fp_c.size() >= 3 and is_finite(cy_c):
+			var reach_r := clampf(float(fd_c.get("range", 6.0)) * 0.34, 1.4, 3.6)
+			int_ceils.append(Vector4(float(fp_c[0]), cy_c, float(fp_c[2]), reach_r))
+
+	if int_ceils.is_empty():
+		var ext_only_am := ArrayMesh.new()
+		ext_only_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		if mat != null:
+			ext_only_am.surface_set_material(0, mat)
+		return {"exterior_mesh": ext_only_am, "indoor_mesh": null, "indoor_tris": 0}
+
+	# Group connected coplanar downward-facing ceiling triangles so coplanar ceiling quads never split diagonally
+	# across Layer 1 (sunlit) and Layer 2 (indoor sun-masked).
+	var ceil_uf := PackedInt32Array()
+	ceil_uf.resize(n_tri)
+	var is_down_ceil := PackedByteArray()
+	is_down_ceil.resize(n_tri)
+	var tri_direct_ind := PackedByteArray()
+	tri_direct_ind.resize(n_tri)
+	var edge_owner := {}
+	var vert_q := {}
+	var next_vq := 0
+	for ti in n_tri:
+		ceil_uf[ti] = ti
+		var i0 := IDX[ti * 3] if IDX.size() > 0 else ti * 3
+		var i1 := IDX[ti * 3 + 1] if IDX.size() > 0 else ti * 3 + 1
+		var i2 := IDX[ti * 3 + 2] if IDX.size() > 0 else ti * 3 + 2
+		var va := V[i0]; var vb := V[i1]; var vc := V[i2]
+		var mc := (va + vb + vc) * (1.0 / 3.0)
+		var na := N[i0] if has_n else Vector3.UP
+		var nb := N[i1] if has_n else Vector3.UP
+		var nc := N[i2] if has_n else Vector3.UP
+		var mn := (na + nb + nc).normalized()
+		if mn.y < -0.82 and mc.y > room_b[1] + 1.2 and mc.y < by1 - 0.12:
+			var min_vx := minf(va.x, minf(vb.x, vc.x))
+			var max_vx := maxf(va.x, maxf(vb.x, vc.x))
+			var min_vz := minf(va.z, minf(vb.z, vc.z))
+			var max_vz := maxf(va.z, maxf(vb.z, vc.z))
+			# Exclude wide exterior eaves extending outside the room envelope from merging with indoor ceilings
+			if min_vx >= room_b[0] - 0.35 and max_vx <= room_b[3] + 0.35 and min_vz >= room_b[2] - 0.35 and max_vz <= room_b[5] + 0.35:
+				is_down_ceil[ti] = 1
+				var qids: Array[int] = [0, 0, 0]
+				var vpts: Array[Vector3] = [va, vb, vc]
+				for k in 3:
+					var vp: Vector3 = vpts[k]
+					var vk := "%d,%d,%d" % [int(round(vp.x * 40.0)), int(round(vp.y * 40.0)), int(round(vp.z * 40.0))]
+					if vert_q.has(vk):
+						qids[k] = int(vert_q[vk])
+					else:
+						next_vq += 1
+						vert_q[vk] = next_vq
+						qids[k] = next_vq
+				for e_idx in 3:
+					var a_q: int = qids[e_idx]
+					var b_q: int = qids[(e_idx + 1) % 3]
+					if a_q == b_q:
+						continue
+					var ek := "%d_%d" % [mini(a_q, b_q), maxi(a_q, b_q)]
+					if edge_owner.has(ek):
+						var prev_t: int = int(edge_owner[ek])
+						var r1 := ti
+						while ceil_uf[r1] != r1:
+							ceil_uf[r1] = ceil_uf[ceil_uf[r1]]
+							r1 = ceil_uf[r1]
+						var r2 := prev_t
+						while ceil_uf[r2] != r2:
+							ceil_uf[r2] = ceil_uf[ceil_uf[r2]]
+							r2 = ceil_uf[r2]
+						if r1 != r2:
+							ceil_uf[r1] = r2
+					else:
+						edge_owner[ek] = ti
+				if mc.x > room_b[0] + 0.55 and mc.x < room_b[3] - 0.55 and mc.z > room_b[2] + 0.55 and mc.z < room_b[5] - 0.55:
+					for ic in int_ceils:
+						var dx_c := mc.x - ic.x
+						var dz_c := mc.z - ic.z
+						if absf(mc.y - ic.y) <= 0.38 and (dx_c * dx_c + dz_c * dz_c) <= ic.w * ic.w:
+							tri_direct_ind[ti] = 1
+							break
+
+	var comp_ind := {}
+	for ti in n_tri:
+		if tri_direct_ind[ti] == 1:
+			var r0 := ti
+			while ceil_uf[r0] != r0:
+				r0 = ceil_uf[r0]
+			comp_ind[r0] = true
+
+	for ti in n_tri:
+		var i0 := IDX[ti * 3] if IDX.size() > 0 else ti * 3
+		var i1 := IDX[ti * 3 + 1] if IDX.size() > 0 else ti * 3 + 1
+		var i2 := IDX[ti * 3 + 2] if IDX.size() > 0 else ti * 3 + 2
+		var va := V[i0]; var vb := V[i1]; var vc := V[i2]
+		var na := N[i0] if has_n else Vector3.UP
+		var nb := N[i1] if has_n else Vector3.UP
+		var nc := N[i2] if has_n else Vector3.UP
+
+		var is_indoor_ceil := false
+		if is_down_ceil[ti] == 1:
+			var r_c := ti
+			while ceil_uf[r_c] != r_c:
+				r_c = ceil_uf[r_c]
+			is_indoor_ceil = comp_ind.has(r_c)
+
+		if is_indoor_ceil:
+			var ao0 := vertex_corner_ao(va, na, room_b)
+			var ao1 := vertex_corner_ao(vb, nb, room_b)
+			var ao2 := vertex_corner_ao(vc, nc, room_b)
+			ind_v.append(va); ind_v.append(vb); ind_v.append(vc)
+			ind_n.append(na); ind_n.append(nb); ind_n.append(nc)
+			ind_uv.append(UV0[i0] if has_uv else Vector2.ZERO)
+			ind_uv.append(UV0[i1] if has_uv else Vector2.ZERO)
+			ind_uv.append(UV0[i2] if has_uv else Vector2.ZERO)
+			ind_uv2.append(Vector2(room_u, ao0))
+			ind_uv2.append(Vector2(room_u, ao1))
+			ind_uv2.append(Vector2(room_u, ao2))
+			var c0 := COL[i0] if has_col else Color.WHITE
+			var c1 := COL[i1] if has_col else Color.WHITE
+			var c2 := COL[i2] if has_col else Color.WHITE
+			ind_col.append(Color(c0.r, c0.g, c0.b, ao0))
+			ind_col.append(Color(c1.r, c1.g, c1.b, ao1))
+			ind_col.append(Color(c2.r, c2.g, c2.b, ao2))
+		else:
+			ext_idx.append(i0); ext_idx.append(i1); ext_idx.append(i2)
+
+	if ind_v.is_empty():
+		var all_am := ArrayMesh.new()
+		all_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		if mat != null:
+			all_am.surface_set_material(0, mat)
+		return {"exterior_mesh": all_am, "indoor_mesh": null, "indoor_tris": 0}
+
+	var ext_am: ArrayMesh = null
+	if ext_idx.size() >= 3:
+		var ext_arrays := arrays.duplicate()
+		ext_arrays[Mesh.ARRAY_INDEX] = ext_idx
+		ext_am = ArrayMesh.new()
+		ext_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ext_arrays)
+		if mat != null:
+			ext_am.surface_set_material(0, mat)
+
+	var ind_arrays := []
+	ind_arrays.resize(Mesh.ARRAY_MAX)
+	ind_arrays[Mesh.ARRAY_VERTEX] = ind_v
+	ind_arrays[Mesh.ARRAY_NORMAL] = ind_n
+	ind_arrays[Mesh.ARRAY_TEX_UV] = ind_uv
+	ind_arrays[Mesh.ARRAY_TEX_UV2] = ind_uv2
+	ind_arrays[Mesh.ARRAY_COLOR] = ind_col
+	var ind_am := ArrayMesh.new()
+	ind_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ind_arrays)
+	var ind_mat := make_indoor_shader_material(mat, rig["room_tex"], rig["indoor_mats"])
+	ind_am.surface_set_material(0, ind_mat)
+
+	return {
+		"exterior_mesh": ext_am,
+		"indoor_mesh": ind_am,
+		"indoor_tris": int(ind_v.size() / 3),
+	}
+
+
+static func add_building_lights(rig: Dictionary, info: Dictionary) -> Dictionary:
+	var kit_id := str(info.get("kit_id", ""))
+	var culture := str(info.get("culture", ""))
+	var piece_key := str(info.get("piece_key", ""))
+	var bldg_id := str(info.get("id", kit_id + ":" + piece_key))
+	var xform: Transform3D = info.get("transform", Transform3D.IDENTITY)
+	var lmeta: Dictionary = info.get("lighting", {})
+	var parent_node: Node3D = info.get("parent", rig.get("root", null))
+
+	var prof := kit_profile(kit_id, culture)
+	var b_arr: Array = lmeta.get("bounds", [-3.0, 0.0, -3.0, 3.0, 6.0, 3.0])
+	var bx0 := float(b_arr[0]) if b_arr.size() >= 6 else -3.0
+	var by0 := float(b_arr[1]) if b_arr.size() >= 6 else 0.0
+	var bz0 := float(b_arr[2]) if b_arr.size() >= 6 else -3.0
+	var bx1 := float(b_arr[3]) if b_arr.size() >= 6 else 3.0
+	var by1 := float(b_arr[4]) if b_arr.size() >= 6 else 6.0
+	var bz1 := float(b_arr[5]) if b_arr.size() >= 6 else 3.0
+
+	var local_center := Vector3((bx0 + bx1) * 0.5, (by0 + by1) * 0.5, (bz0 + bz1) * 0.5)
+	var world_center := xform * local_center
+	var radius := maxf(1.5, 0.5 * Vector2(bx1 - bx0, bz1 - bz0).length())
+	var enclosed := bool(lmeta.get("enclosed", false))
+	var sheltered := bool(lmeta.get("sheltered", false))
+
+	var holder := Node3D.new()
+	holder.name = ("BLight_" + bldg_id).validate_node_name()
+	holder.transform = xform
+	holder.set_meta("krator_building_id", bldg_id)
+	holder.set_meta("krator_kit", kit_id)
+	holder.set_meta("krator_piece", piece_key)
+	if parent_node != null:
+		parent_node.add_child(holder)
+
+	# Per-building shared emissive bulb & halo materials so mode/clock updates touch 2 materials per building
+	var bulb_mat := StandardMaterial3D.new()
+	bulb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bulb_mat.albedo_color = prof["elec_color"] if str(prof["default_mode"]) == MODE_ELECTRIFIED else prof["trad_color"]
+
+	var halo_mat := StandardMaterial3D.new()
+	halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halo_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	halo_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	halo_mat.no_depth_test = false
+	halo_mat.albedo_color = Color(bulb_mat.albedo_color.r, bulb_mat.albedo_color.g, bulb_mat.albedo_color.b, 0.22)
+
+	var meshes := _get_shared_meshes()
+	var art_lights: Array = []
+	var elec_housings: Array = []
+	var trad_housings: Array = []
+	var fixture_records: Array = []
+
+	var raw_fixtures: Array = lmeta.get("fixtures", [])
+	for fi in raw_fixtures.size():
+		var fd: Dictionary = raw_fixtures[fi]
+		var pa: Array = fd.get("pos", [0.0, 2.2, 0.0])
+		if pa.size() < 3:
+			continue
+		var fpos := Vector3(float(pa[0]), float(pa[1]), float(pa[2]))
+		var amp := clampf(float(fd.get("amp", 1.0)), 0.25, 3.0)
+		var base_range := clampf(float(fd.get("range", 7.5)), 3.5, 48.0)
+		var fkind := str(fd.get("kind", "ceiling"))
+		var is_interior := bool(fd.get("interior", true))
+		var has_mesh := bool(fd.get("hasMesh", false))
+		var floor_y := float(fd.get("floorY", maxf(by0, 0.0)))
+		var ceil_y := float(fd.get("ceilY", maxf(fpos.y + 0.25, by1 - 0.15)))
+		if ceil_y < floor_y + 0.6:
+			ceil_y = maxf(fpos.y + 0.25, floor_y + 1.8)
+		var clear_h := ceil_y - floor_y
+
+		var is_anc_lumen := str(prof["elec_style"]) == "ancient_lumen"
+		var is_floor_hearth := (fkind == "hearth" or str(prof["trad_style"]) == "hearth_brazier")
+
+		var e_y := (ceil_y - 0.035) if is_anc_lumen else clampf(ceil_y - minf(0.82, clear_h * 0.22), floor_y + 1.80, ceil_y - 0.14)
+		var e_omni_y := fpos.y if has_mesh else (maxf(floor_y + 0.65, ceil_y - 0.28) if is_anc_lumen else maxf(floor_y + 0.85, e_y - 0.10))
+
+		var t_y := floor_y if is_floor_hearth else clampf(ceil_y - minf(0.92, clear_h * 0.25), floor_y + 1.80, ceil_y - 0.16)
+		var t_omni_y := fpos.y if has_mesh else (minf(ceil_y - 0.25, floor_y + 0.82) if is_floor_hearth else maxf(floor_y + 0.85, t_y - 0.08))
+
+		var init_omni_y := e_omni_y if str(prof["default_mode"]) == MODE_ELECTRIFIED else t_omni_y
+		var omni_pos := Vector3(fpos.x, init_omni_y, fpos.z)
+
+		var omni := OmniLight3D.new()
+		omni.name = "Omni_%d" % fi
+		omni.position = omni_pos
+		omni.light_cull_mask = BOTH_LAYERS
+		omni.light_specular = 0.12
+		omni.light_size = 0.26
+		omni.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+		omni.shadow_enabled = false
+		omni.set_meta("base_amp", amp)
+		omni.set_meta("base_range", base_range)
+		omni.set_meta("interior", is_interior)
+		omni.set_meta("fixture_kind", fkind)
+		omni.set_meta("elec_y", e_omni_y)
+		omni.set_meta("trad_y", t_omni_y)
+		omni.set_meta("krator_fixture_inspector", {
+			"kit": kit_id,
+			"piece": piece_key,
+			"kind": fkind,
+			"local_pos": omni_pos,
+			"floor_y": floor_y,
+			"ceil_y": ceil_y,
+			"amp": amp,
+			"range": base_range,
+			"interior": is_interior,
+		})
+		holder.add_child(omni)
+		art_lights.append(omni)
+
+		# Visible physical fixture assembly (skipped when the kit's .glb already models a lamp/lantern mesh at fpos)
+		if not has_mesh:
+			var e_root := Node3D.new()
+			e_root.name = "ElecFixture_%d" % fi
+			e_root.position = Vector3(fpos.x, e_y, fpos.z)
+			holder.add_child(e_root)
+			elec_housings.append(e_root)
+
+			var e_house := MeshInstance3D.new()
+			e_house.layers = BOTH_LAYERS
+			e_house.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if is_anc_lumen:
+				e_house.mesh = meshes["bezel"]
+				e_house.position = Vector3(0.0, 0.02, 0.0)
+			else:
+				e_house.mesh = meshes["shade"]
+				e_house.position = Vector3(0.0, 0.09, 0.0)
+				var rod_e := (ceil_y + 0.02) - (e_y + 0.13)
+				if rod_e > 0.03:
+					var e_cord := MeshInstance3D.new()
+					e_cord.layers = BOTH_LAYERS
+					e_cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					e_cord.mesh = meshes["cord_unit"]
+					e_cord.scale = Vector3(1.0, rod_e, 1.0)
+					e_cord.position = Vector3(0.0, 0.13 + rod_e * 0.5, 0.0)
+					e_root.add_child(e_cord)
+			e_root.add_child(e_house)
+
+			var e_core := MeshInstance3D.new()
+			e_core.layers = BOTH_LAYERS
+			e_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			e_core.mesh = meshes["lumen_core"] if is_anc_lumen else meshes["bulb_core"]
+			e_core.position = Vector3(0.0, -0.005 if is_anc_lumen else -0.01, 0.0)
+			e_core.material_override = bulb_mat
+			e_root.add_child(e_core)
+
+			var t_root := Node3D.new()
+			t_root.name = "TradFixture_%d" % fi
+			t_root.position = Vector3(fpos.x, t_y, fpos.z)
+			holder.add_child(t_root)
+			trad_housings.append(t_root)
+
+			if is_floor_hearth:
+				var t_stand := MeshInstance3D.new()
+				t_stand.layers = BOTH_LAYERS
+				t_stand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				t_stand.mesh = meshes["brazier_stand"]
+				t_stand.position = Vector3(0.0, 0.09, 0.0)
+				t_root.add_child(t_stand)
+
+				var t_bowl := MeshInstance3D.new()
+				t_bowl.layers = BOTH_LAYERS
+				t_bowl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				t_bowl.mesh = meshes["brazier_bowl"]
+				t_bowl.position = Vector3(0.0, 0.23, 0.0)
+				t_root.add_child(t_bowl)
+
+				var t_flame := MeshInstance3D.new()
+				t_flame.layers = BOTH_LAYERS
+				t_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				t_flame.mesh = meshes["flame_core"]
+				t_flame.position = Vector3(0.0, 0.31, 0.0)
+				t_flame.material_override = bulb_mat
+				t_root.add_child(t_flame)
+			else:
+				var t_cap := MeshInstance3D.new()
+				t_cap.layers = BOTH_LAYERS
+				t_cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				t_cap.mesh = meshes["lantern_cap"]
+				t_cap.position = Vector3(0.0, 0.10, 0.0)
+				t_root.add_child(t_cap)
+
+				var rod_t := (ceil_y + 0.02) - (t_y + 0.14)
+				if rod_t > 0.03:
+					var t_cord := MeshInstance3D.new()
+					t_cord.layers = BOTH_LAYERS
+					t_cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					t_cord.mesh = meshes["cord_unit"]
+					t_cord.scale = Vector3(1.0, rod_t, 1.0)
+					t_cord.position = Vector3(0.0, 0.14 + rod_t * 0.5, 0.0)
+					t_root.add_child(t_cord)
+
+				var t_core := MeshInstance3D.new()
+				t_core.layers = BOTH_LAYERS
+				t_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				t_core.mesh = meshes["flame_core"]
+				t_core.position = Vector3(0.0, -0.01, 0.0)
+				t_core.material_override = bulb_mat
+				t_root.add_child(t_core)
+
+		fixture_records.append({
+			"local_pos": omni_pos,
+			"world_pos": xform * omni_pos,
+			"floor_y": floor_y,
+			"ceil_y": ceil_y,
+			"has_mesh": has_mesh,
+			"kind": fkind,
+			"amp": amp,
+			"range": base_range,
+			"interior": is_interior,
+		})
+
+	# Daytime doorway / window portal bounce fill lights (max 2 per enclosed building so rooms near doors feel sunlit)
+	var portal_lights: Array = []
+	var raw_portals: Array = lmeta.get("portals", [])
+	if enclosed and not raw_portals.is_empty():
+		var p_limit := mini(2, raw_portals.size())
+		var p_range := clampf(minf(bx1 - bx0, bz1 - bz0) * 0.65 + 2.5, 3.5, 9.5)
+		for pi in p_limit:
+			var pd: Dictionary = raw_portals[pi]
+			var ppa: Array = pd.get("pos", [])
+			if ppa.size() < 3:
+				continue
+			var ppos := Vector3(float(ppa[0]), float(ppa[1]) + 1.35, float(ppa[2]))
+			# Pull portal bounce slightly toward building center so it sits cleanly inside the threshold
+			var to_in := Vector3(local_center.x - ppos.x, 0.0, local_center.z - ppos.z)
+			if to_in.length() > 0.25:
+				ppos += to_in.normalized() * minf(0.85, to_in.length() * 0.45)
+			ppos.x = clampf(ppos.x, bx0 + 0.1, bx1 - 0.1)
+			ppos.y = clampf(ppos.y, by0 + 0.3, by1 - 0.15)
+			ppos.z = clampf(ppos.z, bz0 + 0.1, bz1 - 0.1)
+
+			var pomni := OmniLight3D.new()
+			pomni.name = "PortalFill_%d" % pi
+			pomni.position = ppos
+			pomni.light_color = Color(0.82, 0.90, 1.00)
+			pomni.omni_range = p_range
+			pomni.omni_attenuation = 1.45
+			pomni.light_cull_mask = BOTH_LAYERS
+			pomni.shadow_enabled = false
+			holder.add_child(pomni)
+			portal_lights.append(pomni)
+
+	var phase_seed := float((bldg_id.hash() & 0x7fffffff) % 10000) * 0.0017
+	var bset := {
+		"id": bldg_id,
+		"kit_id": kit_id,
+		"piece_key": piece_key,
+		"profile": prof,
+		"holder": holder,
+		"center_world": world_center,
+		"local_bounds": [bx0, by0, bz0, bx1, by1, bz1],
+		"radius": radius,
+		"enclosed": enclosed,
+		"sheltered": sheltered,
+		"artificial_lights": art_lights,
+		"portal_lights": portal_lights,
+		"elec_housings": elec_housings,
+		"trad_housings": trad_housings,
+		"bulb_mat": bulb_mat,
+		"halo_mat": halo_mat,
+		"fixtures": fixture_records,
+		"phase": phase_seed,
+		"active_mode": str(prof["default_mode"]),
+	}
+	var b_list: Array = rig["buildings"]
+	b_list.append(bset)
+	rig["total_fixtures"] = int(rig["total_fixtures"]) + art_lights.size()
+	rig["total_portals"] = int(rig["total_portals"]) + portal_lights.size()
+	return bset
+
+
+static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, override_mode := MODE_AUTO, time_sec := 0.0) -> Dictionary:
+	if rig.is_empty():
+		return {"active_buildings": 0, "active_artificial_lights": 0, "active_portal_lights": 0, "day_factor": 1.0, "night_factor": 0.0}
+
+	var sin_alt := sin(sun_alt_rad)
+	var day_factor := _smoothstep(-0.06, 0.24, sin_alt)
+	var night_factor := 1.0 - _smoothstep(-0.08, 0.28, sin_alt)
+
+	rig["mode"] = override_mode
+	rig["sun_alt"] = sun_alt_rad
+
+	var indoor_mats: Array = rig.get("indoor_mats", [])
+	var amb_scale := 0.35 + 0.85 * night_factor if override_mode != MODE_OFF else 0.0
+	for m in indoor_mats:
+		if m is ShaderMaterial:
+			var sm := m as ShaderMaterial
+			sm.set_shader_parameter("sun_day_factor", day_factor)
+			sm.set_shader_parameter("lamp_amb_scale", amb_scale)
+
+	var active_buildings := 0
+	var active_art := 0
+	var active_port := 0
+
+	var b_list: Array = rig.get("buildings", [])
+	for b in b_list:
+		var bset: Dictionary = b
+		var holder: Node3D = bset.get("holder", null)
+		if holder == null or not is_instance_valid(holder):
+			continue
+
+		var c_world: Vector3 = bset["center_world"]
+		var rad := float(bset["radius"])
+		var edge_dist := maxf(0.0, cam_pos.distance_to(c_world) - rad)
+		var dist_gain := 1.0 - _smoothstep(FULL_DIST_M, FADE_DIST_M, edge_dist)
+
+		var eff_mode := resolve_mode(str(bset["kit_id"]), override_mode)
+		bset["active_mode"] = eff_mode
+
+		if dist_gain <= 0.002 or eff_mode == MODE_OFF:
+			holder.visible = false
+			continue
+
+		holder.visible = true
+		active_buildings += 1
+
+		var prof: Dictionary = bset["profile"]
+		var is_elec := (eff_mode == MODE_ELECTRIFIED)
+		var col: Color = prof["elec_color"] if is_elec else prof["trad_color"]
+		var base_e := float(prof["elec_energy"]) if is_elec else float(prof["trad_energy"])
+		var atten := float(prof["elec_atten"]) if is_elec else float(prof["trad_atten"])
+		var r_mul := float(prof["elec_range_mul"]) if is_elec else float(prof["trad_range_mul"])
+
+		var breath := 1.0
+		if not is_elec:
+			var ph := float(bset["phase"])
+			breath = 1.0 + 0.055 * sin(time_sec * 3.1 + ph) + 0.03 * sin(time_sec * 7.3 + ph * 1.7)
+
+		# Enclosed interiors keep warm/electric fixtures softly active by day (0.32..0.40) and ramp to 1.0 at dusk/night
+		var enclosed := bool(bset["enclosed"])
+		var day_floor := (0.38 if is_elec else 0.30) if enclosed else 0.04
+		var time_gain := lerpf(day_floor, 1.0, night_factor)
+		var total_gain := dist_gain * time_gain * breath
+
+		for eh in (bset["elec_housings"] as Array):
+			(eh as Node3D).visible = is_elec
+		for th in (bset["trad_housings"] as Array):
+			(th as Node3D).visible = not is_elec
+
+		var bulb_mat: StandardMaterial3D = bset["bulb_mat"]
+		var glow := clampf(0.45 + 0.85 * time_gain * breath, 0.25, 1.6)
+		bulb_mat.albedo_color = Color(minf(1.0, col.r * glow), minf(1.0, col.g * glow), minf(1.0, col.b * glow), 1.0)
+		var halo_mat: StandardMaterial3D = bset["halo_mat"]
+		halo_mat.albedo_color = Color(col.r, col.g, col.b, clampf(0.08 + 0.22 * total_gain, 0.0, 0.32))
+
+		var art_lights: Array = bset["artificial_lights"]
+		for l in art_lights:
+			var omni := l as OmniLight3D
+			var amp := float(omni.get_meta("base_amp", 1.0))
+			var brng := float(omni.get_meta("base_range", 7.5))
+			var is_int := bool(omni.get_meta("interior", true))
+			if omni.has_meta("elec_y") and omni.has_meta("trad_y"):
+				omni.position.y = float(omni.get_meta("elec_y")) if is_elec else float(omni.get_meta("trad_y"))
+			var local_time_gain := time_gain if is_int else (night_factor * dist_gain * breath)
+			omni.light_color = col
+			omni.omni_attenuation = atten
+			omni.omni_range = brng * r_mul
+			omni.light_energy = base_e * amp * (total_gain if is_int else local_time_gain)
+			omni.visible = omni.light_energy > 0.005
+			if omni.visible:
+				active_art += 1
+
+		var portal_gain := dist_gain * day_factor * 0.58
+		var p_lights: Array = bset["portal_lights"]
+		for pl in p_lights:
+			var pomni := pl as OmniLight3D
+			pomni.light_energy = portal_gain
+			pomni.visible = portal_gain > 0.01
+			if pomni.visible:
+				active_port += 1
+
+	return {
+		"active_buildings": active_buildings,
+		"active_artificial_lights": active_art,
+		"active_portal_lights": active_port,
+		"day_factor": day_factor,
+		"night_factor": night_factor,
+	}

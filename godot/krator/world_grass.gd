@@ -16,17 +16,18 @@ const KRand := preload("res://tests/rand/krand.gd")
 #       thinned it between the patches left the lawn barer than before: withdrawn)
 #   P7  what lies underfoot: stones, twigs, leaf litter and flowers within UNDER_R of the camera
 static var dress := false
-const UNDER_R := 11.5
-const UNDER_STEP := 0.62
+const UNDER_R := 15.5
+const UNDER_STEP := 0.66
 const UNDER_KINDS := ["stone", "twig", "litter", "flower"]
 
-const NEAR_R := 34.0
-const NEAR_STEP := 0.44
-const MID_R0 := 31.0
-const MID_R1 := 84.0
-const MID_STEP := 1.18
-const PLUME_R := 46.0
+const NEAR_R := 44.0
+const NEAR_STEP := 0.48
+const MID_R0 := 27.0
+const MID_R1 := 90.0
+const MID_STEP := 1.24
+const PLUME_R := 52.0
 const PLUME_STEP := 2.40
+const REBUILD_STEP_SQ := 12.25   # 3.5 m (< 4.5 m zero-scale shader margin -> zero popping!)
 
 var near_mmi: MultiMeshInstance3D
 var mid_mmi: MultiMeshInstance3D
@@ -49,20 +50,26 @@ func _init() -> void:
 
 	_near_mat = ShaderMaterial.new()
 	_near_mat.shader = GRASS_SHADER
-	_near_mat.set_shader_parameter("fade_start", 26.0)
-	_near_mat.set_shader_parameter("fade_end", NEAR_R + 2.0)
+	_near_mat.set_shader_parameter("fade_in_start", 0.0)
+	_near_mat.set_shader_parameter("fade_in_end", 0.0)
+	_near_mat.set_shader_parameter("fade_start", 30.0)
+	_near_mat.set_shader_parameter("fade_end", NEAR_R - 4.5)
 	_near_mat.set_shader_parameter("is_plume_card", false)
 
 	_mid_mat = ShaderMaterial.new()
 	_mid_mat.shader = GRASS_SHADER
-	_mid_mat.set_shader_parameter("fade_start", 60.0)
-	_mid_mat.set_shader_parameter("fade_end", MID_R1)
+	_mid_mat.set_shader_parameter("fade_in_start", MID_R0 + 4.5)
+	_mid_mat.set_shader_parameter("fade_in_end", 40.5)
+	_mid_mat.set_shader_parameter("fade_start", 63.0)
+	_mid_mat.set_shader_parameter("fade_end", MID_R1 - 5.0)
 	_mid_mat.set_shader_parameter("is_plume_card", false)
 
 	_plume_mat = ShaderMaterial.new()
 	_plume_mat.shader = GRASS_SHADER
-	_plume_mat.set_shader_parameter("fade_start", 34.0)
-	_plume_mat.set_shader_parameter("fade_end", PLUME_R)
+	_plume_mat.set_shader_parameter("fade_in_start", 0.0)
+	_plume_mat.set_shader_parameter("fade_in_end", 0.0)
+	_plume_mat.set_shader_parameter("fade_start", 36.5)
+	_plume_mat.set_shader_parameter("fade_end", PLUME_R - 4.5)
 	_plume_mat.set_shader_parameter("is_plume_card", true)
 	if KratorGroundLayers.plume_tex != null:
 		_plume_mat.set_shader_parameter("plume_tex", KratorGroundLayers.plume_tex)
@@ -76,8 +83,8 @@ func _init() -> void:
 	for kind in UNDER_KINDS:
 		var um := ShaderMaterial.new()
 		um.shader = UNDER_SHADER
-		um.set_shader_parameter("fade_start", UNDER_R - 3.5)
-		um.set_shader_parameter("fade_end", UNDER_R)
+		um.set_shader_parameter("fade_start", UNDER_R - 6.5)
+		um.set_shader_parameter("fade_end", UNDER_R - 4.0)
 		um.set_shader_parameter("rough", 0.6 if kind == "stone" else 0.9)
 		under[kind] = _make_mmi("Under_" + kind, under_mesh(kind), um)
 		add_child(under[kind])
@@ -317,10 +324,10 @@ func update_at(stream: Node, cam_reg: Vector3, force := false) -> Dictionary:
 	if not enabled or not stream.flora_enabled:
 		clear_all()
 		return last_counts
-	if not force and cam_reg.distance_squared_to(_last_cam) < 18.0:
+	if not force and cam_reg.distance_squared_to(_last_cam) < REBUILD_STEP_SQ:
 		return last_counts
 
-	# Skip grass when flying high (> 86 m above ground) or subterranean/indoors
+	# Skip grass when flying high (> 88 m above ground) or subterranean/indoors
 	var cam_gh: float = stream.height_at(cam_reg.x, cam_reg.z)
 	if is_finite(cam_gh) and (cam_reg.y - cam_gh > 88.0 or cam_reg.y - cam_gh < -2.2):
 		_last_cam = cam_reg
@@ -334,30 +341,91 @@ func update_at(stream: Node, cam_reg: Vector3, force := false) -> Dictionary:
 
 	var t0 := Time.get_ticks_usec()
 	_last_cam = cam_reg
-	stream._ensure_road_and_built_caches()
-
+	var snap: Dictionary = stream.capture_flora_snapshot(Vector2(cam_reg.x, cam_reg.z), MID_R1 + 8.0, false)
 	var ox := float(stream.origin[0])
 	var oy := float(stream.origin[1])
 	var oz := float(stream.origin[2])
+	var res := build_buffers_from_snapshot(snap, cam_reg, ox, oy, oz, KratorGroundLayers.plume_tex != null, dress)
+	if not dress:
+		res["under_bufs"] = {}
+	elif dress:
+		res["under_bufs"] = _populate_under(stream, cam_reg, ox, oy, oz) if dress else {}
+	res["build_ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+	return apply_built_result(res, stream.origin)
 
+
+func _populate_under(stream: KratorWorldStream, cam_reg: Vector3, ox: float, oy: float, oz: float) -> Dictionary:
+	var snap: Dictionary = stream.capture_flora_snapshot(Vector2(cam_reg.x, cam_reg.z), UNDER_R + 4.0, false)
+	var gs_u := PackedFloat32Array(); gs_u.resize(11)
+	return _populate_under_snap(snap, cam_reg, ox, oy, oz, gs_u)
+
+
+# Thread-safe off-main-thread builder: reads only immutable/CoW arrays inside `snap` and returns PackedFloat32Arrays.
+static func build_buffers_from_snapshot(snap: Dictionary, cam_reg: Vector3, ox: float, oy: float, oz: float, want_plume: bool, want_dress: bool) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var gs_scratch := PackedFloat32Array()
+	gs_scratch.resize(11)
 	var near_buf := PackedFloat32Array()
 	var mid_buf := PackedFloat32Array()
 	var plume_buf := PackedFloat32Array()
-	var near_n := _populate_ring(stream, cam_reg, ox, oy, oz, 0.0, NEAR_R, NEAR_STEP, 7103, 1.0, false, near_buf)
-	var mid_n := _populate_ring(stream, cam_reg, ox, oy, oz, MID_R0, MID_R1, MID_STEP, 7309, 1.15, false, mid_buf)
+	var near_n := _populate_ring_snap(snap, cam_reg, ox, oy, oz, 0.0, NEAR_R, NEAR_STEP, 7103, 1.0, false, want_dress, gs_scratch, near_buf)
+	var mid_n := _populate_ring_snap(snap, cam_reg, ox, oy, oz, MID_R0, MID_R1, MID_STEP, 7309, 1.15, false, want_dress, gs_scratch, mid_buf)
 	var plume_n := 0
-	if KratorGroundLayers.plume_tex != null:
-		plume_n = _populate_ring(stream, cam_reg, ox, oy, oz, 1.5, PLUME_R, PLUME_STEP, 7517, 1.0, true, plume_buf)
+	if want_plume:
+		plume_n = _populate_ring_snap(snap, cam_reg, ox, oy, oz, 1.5, PLUME_R, PLUME_STEP, 7517, 1.0, true, want_dress, gs_scratch, plume_buf)
+	var under_bufs := _populate_under_snap(snap, cam_reg, ox, oy, oz, gs_scratch) if want_dress else {}
+	return {
+		"origin": [ox, oy, oz],
+		"near_buf": near_buf,
+		"near_n": near_n,
+		"mid_buf": mid_buf,
+		"mid_n": mid_n,
+		"plume_buf": plume_buf,
+		"plume_n": plume_n,
+		"under_bufs": under_bufs,
+		"build_ms": float(Time.get_ticks_usec() - t0) / 1000.0,
+	}
 
-	_apply_buf(near_mmi, near_buf, near_n)
-	_apply_buf(mid_mmi, mid_buf, mid_n)
-	_apply_buf(plume_mmi, plume_buf, plume_n)
-	var under_n := _populate_under(stream, cam_reg, ox, oy, oz) if dress else {}
+
+static func _shift_buf16(buf: PackedFloat32Array, cnt: int, delta: Vector3) -> PackedFloat32Array:
+	if cnt <= 0 or delta.length_squared() < 1e-5:
+		return buf
+	var out := buf
+	for i in cnt:
+		var o := i * 16
+		out[o + 3] += delta.x
+		out[o + 7] += delta.y
+		out[o + 11] += delta.z
+	return out
+
+
+func apply_built_result(res: Dictionary, cur_origin: Array) -> Dictionary:
+	sync_origin(cur_origin)
+	if not enabled:
+		clear_all()
+		return last_counts
+	var ro: Array = res.get("origin", cur_origin)
+	var delta := Vector3(float(ro[0]) - float(cur_origin[0]), float(ro[1]) - float(cur_origin[1]), float(ro[2]) - float(cur_origin[2]))
+	var near_n := int(res.get("near_n", 0))
+	var mid_n := int(res.get("mid_n", 0))
+	var plume_n := int(res.get("plume_n", 0))
+	var near_b: PackedFloat32Array = _shift_buf16(res.get("near_buf", PackedFloat32Array()), near_n, delta)
+	var mid_b: PackedFloat32Array = _shift_buf16(res.get("mid_buf", PackedFloat32Array()), mid_n, delta)
+	var plume_b: PackedFloat32Array = _shift_buf16(res.get("plume_buf", PackedFloat32Array()), plume_n, delta)
+	_apply_buf(near_mmi, near_b, near_n)
+	_apply_buf(mid_mmi, mid_b, mid_n)
+	_apply_buf(plume_mmi, plume_b, plume_n)
+	var ubufs: Dictionary = res.get("under_bufs", {})
+	var under_n := {}
 	for kind in UNDER_KINDS:
-		if not under_n.has(kind):
+		if ubufs.has(kind):
+			var ub: PackedFloat32Array = ubufs[kind]
+			var un := int(ub.size() / 16)
+			_apply_buf(under[kind], _shift_buf16(ub, un, delta), un)
+			under_n[kind] = un
+		else:
 			_apply_buf(under[kind], PackedFloat32Array(), 0)
-
-	last_build_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	last_build_ms = float(res.get("build_ms", 0.0))
 	last_counts = {"near": near_n, "mid": mid_n, "plume": plume_n, "ms": snappedf(last_build_ms, 0.01)}
 	for kind in under_n:
 		last_counts["under_" + kind] = under_n[kind]
@@ -371,8 +439,14 @@ static func _apply_buf(mmi: MultiMeshInstance3D, buf: PackedFloat32Array, cnt: i
 	mmi.visible = cnt > 0
 
 
-static func _populate_ring(stream: Node, cam_reg: Vector3, ox: float, oy: float, oz: float,
-		r_min: float, r_max: float, step: float, salt: int, sc_mul: float, is_plume: bool, out: PackedFloat32Array) -> int:
+static func _populate_ring_snap(snap: Dictionary, cam_reg: Vector3, ox: float, oy: float, oz: float,
+		r_min: float, r_max: float, step: float, salt: int, sc_mul: float, is_plume: bool, want_dress: bool,
+		gs: PackedFloat32Array, out: PackedFloat32Array) -> int:
+	var surfs: Array = snap["surfaces"]
+	var mon_specs: Array = snap["mon_specs"]
+	var built_hash: Dictionary = snap["built_hash"]
+	var road_hash: Dictionary = snap["road_hash"]
+	var srgb_lut: PackedFloat32Array = snap["srgb_lut"]
 	var r_min2 := r_min * r_min
 	var r_max2 := r_max * r_max
 	var ix0 := int(floor((cam_reg.x - r_max) / step))
@@ -392,16 +466,15 @@ static func _populate_ring(stream: Node, cam_reg: Vector3, ox: float, oy: float,
 			if d2 < r_min2 or d2 > r_max2:
 				continue
 
-			var gs: Dictionary = stream.sample_grass_ground(rx, rz)
-			if gs.is_empty():
+			if not KratorWorldStream.sample_grass_in_snap(surfs, srgb_lut, rx, rz, gs):
 				continue
-			var gy: float = gs["y"]
-			if dx * dx + (gy - cam_reg.y) * (gy - cam_reg.y) + dz * dz > r_max2:
+			var gy := gs[0]
+			if d2 + (gy - cam_reg.y) * (gy - cam_reg.y) > r_max2:
 				continue
-			var rock_w: float = gs["rock"]
-			var wet_w: float = gs["wet"]
-			var slope: float = gs["slope"]
-			var pave_w: float = gs["pave"]
+			var rock_w := gs[7]
+			var wet_w := gs[8]
+			var slope := gs[9]
+			var pave_w := gs[10]
 			if wet_w >= 0.95 or pave_w > 0.25 or rock_w > 0.52 or slope > 0.36 or gy > 4150.0:
 				continue
 
@@ -412,18 +485,18 @@ static func _populate_ring(stream: Node, cam_reg: Vector3, ox: float, oy: float,
 				dens *= 1.0 - smoothstep(3450.0, 4150.0, gy)
 			if is_plume:
 				dens *= 0.42 * smoothstep(0.32, 0.78, patch)
-			elif dress:   # P8: clumps, and bare patches a couple of metres across where nothing grows
+			elif want_dress:   # P8: clumps, and bare patches a couple of metres across where nothing grows
 				var bare := _gpatch(rx, rz, 3.4, salt + 71) * 0.65 + _gpatch(rx, rz, 1.1, salt + 73) * 0.35
-				dens *= (0.72 + 0.28 * patch) * smoothstep(0.17, 0.25, bare)   # as it was, less a few per cent of the ground in patches
+				dens *= (0.72 + 0.28 * patch) * smoothstep(0.17, 0.25, bare)
 			else:
 				dens *= 0.72 + 0.28 * patch
 			if _gu01(_ghash(ix, iz, salt + 23)) > dens:
 				continue
-			if not stream._is_clear_for_undergrowth(rx, rz, 0.45):
+			if not KratorWorldStream.is_clear_in_caches(rx, rz, 0.45, mon_specs, built_hash, road_hash):
 				continue
 
-			var nrm: Vector3 = gs["nrm"]
-			var col: Vector3 = gs["col"]
+			var nrm := Vector3(gs[1], gs[2], gs[3])
+			var col_x := gs[4]; var col_y := gs[5]; var col_z := gs[6]
 			var yaw := _gu01(_ghash(ix, iz, salt + 37)) * TAU
 			var u_sc := _gu01(_ghash(ix, iz, salt + 43))
 			var lush_k := (1.0 + 0.26 * clampf(wet_w, 0.0, 0.7)) * (1.0 - 0.30 * smoothstep(2600.0, 3600.0, gy))
@@ -455,26 +528,30 @@ static func _populate_ring(stream: Node, cam_reg: Vector3, ox: float, oy: float,
 			out.append(rgt.x); out.append(up.x); out.append(fwd.x); out.append(px)
 			out.append(rgt.y); out.append(up.y); out.append(fwd.y); out.append(py)
 			out.append(rgt.z); out.append(up.z); out.append(fwd.z); out.append(pz)
-			out.append(col.x); out.append(col.y); out.append(col.z); out.append(packed_a)
+			out.append(col_x); out.append(col_y); out.append(col_z); out.append(packed_a)
 			cnt += 1
 	return cnt
 
 
-# P7: what lies underfoot within UNDER_R of the camera. A cell of UNDER_STEP holds at most one thing, which one by the
-# ground there (stones where rock shows, flowers in the lush clumps, litter and twigs between) and a hash of the cell
-# (core/rand): the same ground wears the same things every visit. Returns {kind: count}.
-func _populate_under(stream: Node, cam_reg: Vector3, ox: float, oy: float, oz: float) -> Dictionary:
-	var bufs := {}
+# P7: what lies underfoot within UNDER_R of the camera (off-thread safe, O(1) Array append per item).
+static func _populate_under_snap(snap: Dictionary, cam_reg: Vector3, ox: float, oy: float, oz: float, gs: PackedFloat32Array) -> Dictionary:
+	var surfs: Array = snap["surfaces"]
+	var mon_specs: Array = snap["mon_specs"]
+	var built_hash: Dictionary = snap["built_hash"]
+	var road_hash: Dictionary = snap["road_hash"]
+	var srgb_lut: PackedFloat32Array = snap["srgb_lut"]
+	var lists := {}   # kind -> Array (reference type, converted once to PackedFloat32Array)
 	var r2 := UNDER_R * UNDER_R
 	var ix0 := int(floor((cam_reg.x - UNDER_R) / UNDER_STEP))
 	var ix1 := int(floor((cam_reg.x + UNDER_R) / UNDER_STEP))
 	var iz0 := int(floor((cam_reg.z - UNDER_R) / UNDER_STEP))
 	var iz1 := int(floor((cam_reg.z + UNDER_R) / UNDER_STEP))
+	const PAL := [Vector3(0.85, 0.80, 0.30), Vector3(0.80, 0.82, 0.86), Vector3(0.62, 0.30, 0.62), Vector3(0.85, 0.42, 0.36)]
 	for iz in range(iz0, iz1 + 1):
 		for ix in range(ix0, ix1 + 1):
 			var h := KRand.cell(5311, ix, iz)
 			var u0 := KRand.unit(h)
-			if u0 > 0.5:   # every other cell holds nothing
+			if u0 > 0.5:
 				continue
 			var u1 := KRand.unit(KRand.mix32(h + 1))
 			var u2 := KRand.unit(KRand.mix32(h + 2))
@@ -485,14 +562,13 @@ func _populate_under(stream: Node, cam_reg: Vector3, ox: float, oy: float, oz: f
 			var dz := rz - cam_reg.z
 			if dx * dx + dz * dz > r2:
 				continue
-			var gs: Dictionary = stream.sample_grass_ground(rx, rz)
-			if gs.is_empty():
+			if not KratorWorldStream.sample_grass_in_snap(surfs, srgb_lut, rx, rz, gs):
 				continue
-			if float(gs["wet"]) >= 0.95 or float(gs["pave"]) > 0.25 or float(gs["slope"]) > 0.5:
+			if gs[8] >= 0.95 or gs[10] > 0.25 or gs[9] > 0.5:
 				continue
-			if not stream._is_clear_for_undergrowth(rx, rz, 0.2):
+			if not KratorWorldStream.is_clear_in_caches(rx, rz, 0.2, mon_specs, built_hash, road_hash):
 				continue
-			var rock: float = gs["rock"]
+			var rock := gs[7]
 			var lush := _gpatch(rx, rz, 12.5, 7103 + 17)
 			var kind := "litter"
 			if u3 < 0.18 + 0.6 * rock:
@@ -501,18 +577,17 @@ func _populate_under(stream: Node, cam_reg: Vector3, ox: float, oy: float, oz: f
 				kind = "flower"
 			elif u3 > 0.62:
 				kind = "twig"
-			var col: Vector3 = gs["col"]
+			var col := Vector3(gs[4], gs[5], gs[6])
 			var tint := Vector3(0.25, 0.24, 0.22) * (0.7 + 0.6 * u1)
 			if kind == "twig":
 				tint = Vector3(0.20, 0.15, 0.10) * (0.7 + 0.5 * u1)
 			elif kind == "litter":
 				tint = Vector3(0.30, 0.22, 0.10).lerp(Vector3(0.20, 0.24, 0.08), u1)
 			elif kind == "flower":
-				var pal := [Vector3(0.85, 0.80, 0.30), Vector3(0.80, 0.82, 0.86), Vector3(0.62, 0.30, 0.62), Vector3(0.85, 0.42, 0.36)]
-				tint = pal[int(u1 * 3.999)]
+				tint = PAL[int(u1 * 3.999)]
 			else:
 				tint = tint.lerp(col * 1.1, 0.5)
-			var nrm: Vector3 = gs["nrm"]
+			var nrm := Vector3(gs[1], gs[2], gs[3])
 			var yaw := u2 * TAU
 			var sc := (1.0 + 1.6 * u1 * u1) * (1.8 if kind == "stone" and u2 > 0.8 else 1.0)
 			var up := Vector3.UP.lerp(nrm, 0.9 if kind != "flower" else 0.3).normalized()
@@ -520,15 +595,17 @@ func _populate_under(stream: Node, cam_reg: Vector3, ox: float, oy: float, oz: f
 			var rgt := up.cross(fwd0)
 			rgt = Vector3.RIGHT if rgt.length_squared() < 1e-5 else rgt.normalized()
 			var fwd := rgt.cross(up).normalized()
-			if not bufs.has(kind):
-				bufs[kind] = PackedFloat32Array()
-			var row := PackedFloat32Array([rgt.x * sc, up.x * sc, fwd.x * sc, rx - ox, rgt.y * sc, up.y * sc, fwd.y * sc, float(gs["y"]) - oy, rgt.z * sc, up.z * sc, fwd.z * sc, rz - oz, tint.x, tint.y, tint.z, u3])
-			var grown: PackedFloat32Array = bufs[kind]   # a packed array read from a Dictionary is a copy: put it back
-			grown.append_array(row)
-			bufs[kind] = grown
+			var arr: Array
+			if lists.has(kind):
+				arr = lists[kind]
+			else:
+				arr = []
+				lists[kind] = arr
+			arr.append(rgt.x * sc); arr.append(up.x * sc); arr.append(fwd.x * sc); arr.append(rx - ox)
+			arr.append(rgt.y * sc); arr.append(up.y * sc); arr.append(fwd.y * sc); arr.append(gs[0] - oy)
+			arr.append(rgt.z * sc); arr.append(up.z * sc); arr.append(fwd.z * sc); arr.append(rz - oz)
+			arr.append(tint.x); arr.append(tint.y); arr.append(tint.z); arr.append(u3)
 	var out := {}
-	for kind in bufs:
-		var n: int = (bufs[kind] as PackedFloat32Array).size() / 16
-		_apply_buf(under[kind], bufs[kind], n)
-		out[kind] = n
+	for kind in lists:
+		out[kind] = PackedFloat32Array(lists[kind] as Array)
 	return out

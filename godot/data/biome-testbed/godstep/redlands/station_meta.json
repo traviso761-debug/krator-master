@@ -1,0 +1,55 @@
+{
+  "biome": "godstep",
+  "station": "redlands",
+  "page": "biomes/godstep/dist/godstep-redlands.html",
+  "box": [
+    3000,
+    816,
+    3480,
+    1296
+  ],
+  "hero_view": {
+    "name": "Sheet water on the pan",
+    "pos": [
+      3452,
+      860.3,
+      984.39
+    ],
+    "target": [
+      2834.56,
+      856.18,
+      1172.34
+    ],
+    "agl": 2.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Sheet water on the pan",
+      "pos": [
+        3452,
+        860.3,
+        984.39
+      ],
+      "target": [
+        2834.56,
+        856.18,
+        1172.34
+      ],
+      "agl": 2.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 5,
+    "instances": 9,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 15,
+    "textures": 11,
+    "records": 5,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

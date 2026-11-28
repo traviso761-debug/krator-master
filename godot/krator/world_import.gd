@@ -118,6 +118,7 @@ static func build(path: String) -> Node3D:
 	items.name = "Items"
 	root.add_child(items)
 	var mat_cache := {}
+	var bevel_meshes := {}
 	for k in d["items"].size():
 		var it: Dictionary = d["items"][k]
 		var node := scene.find_child(str(it["glb"]["node"]), true, false) as MultiMeshInstance3D
@@ -134,12 +135,14 @@ static func build(path: String) -> Node3D:
 		node.material_override = _mat(it["material"], mats, tex, texrec, mat_cache, ids, report, true, has_vcol, has_tan)
 		_closed(node, it, report)
 		_faces(node, report)
+		var mrec: Dictionary = mats.get(it["material"], {})
+		_bevel_item(node, it, mrec, bevel_meshes, report)
 		node.visible = bool(it.get("visible", true))
 		if it.get("owners") is Array and (it["owners"] as Array).size() == n:   # a city's: per instance the record it stands in
 			node.set_meta("krator_owners", it["owners"])
 		_lod(node, it, report)
 		node.set_meta("krator", {"id": it["id"], "kit": it["kit"], "name": it["name"], "label": it["label"],
-			"material": it["material"], "dynamic": it["dynamic"], "count": n})
+			"material": it["material"], "dynamic": it["dynamic"], "count": n, "wheel": it.get("wheel")})
 		# the records whose rows the node draws (one, until _lod_rows merges a chunk's ranges into one node)
 		node.set_meta("krator_rows", [{"item": k, "id": it["id"], "from": 0, "count": n,
 			"range": float(it["lod"]["range"]) if it.get("lod") is Dictionary else -1.0}])
@@ -159,7 +162,6 @@ static func build(path: String) -> Node3D:
 			for u in it["records"]:
 				if str(u).length() == 8:
 					ids["instances_with_uid"] += 1
-		var mrec: Dictionary = mats.get(it["material"], {})
 		if it["dynamic"] and str((mrec.get("options") if mrec.get("options") is Dictionary else {}).get("mode", "orbit")) == "walk":
 			report["gaps"]["fauna walk"] = "walking fauna (anim mode 'walk') are moved by the page's own host tick (a herd's CPU path), which no export carries: they stand at their export pose, wings flapping"
 	report["lod_rows"] = _lod_rows(items, d["items"])
@@ -188,6 +190,8 @@ static func build(path: String) -> Node3D:
 		_form(node, b, report)
 		_wind(node, b, report)
 		_faces(node, report)
+		var bmrec: Dictionary = mats.get(b["material"], {})
+		_bevel_bucket(node, b, bmrec, bevel_meshes, report)
 		_lod(node, b, report)
 		if b.get("lod") is Dictionary and _lod_shader(node):
 			node.set_meta("krator_rows", [{"item": k, "id": b["id"], "from": 0, "count": 1, "range": float(b["lod"]["range"])}])
@@ -243,7 +247,12 @@ static func build(path: String) -> Node3D:
 			report["gaps"]["field"] = "the terrain is the page's h sampled on a grid: the build bakes no core/terrain field"
 		if g != null:
 			var has_water: bool = d.get("water") is Dictionary and (d["water"].get("surfaces", []) as Array).size() > 0
-			if not has_water and not grid.is_empty() and grid.get("water") is Dictionary and t.get("field") is Dictionary:
+			if has_water:
+				var dup_w: Node = g.get_node_or_null("Water")
+				if dup_w != null:
+					g.remove_child(dup_w)
+					dup_w.free()
+			elif not grid.is_empty() and grid.get("water") is Dictionary and t.get("field") is Dictionary:
 				var wm := KData.water_sheet(grid)
 				if wm:
 					g.add_child(wm)
@@ -622,6 +631,44 @@ static func _wind(mi: MeshInstance3D, rec: Dictionary, report: Dictionary) -> vo
 		sm.set_meta("krator_wind", t)
 	mi.material_override = sm.get_meta("krator_wind")
 	report["wind_buckets"] = int(report.get("wind_buckets", 0)) + 1
+
+
+# Procedural zero-triangle edge beveling on architectural Items and Buckets drawn by the opaque library shaders
+# (skipping flora, dynamic fauna, ground, cutout cards, and meshes that already carry `form` or `wind` UV2 channels).
+static func _bevel_item(mmi: MultiMeshInstance3D, rec: Dictionary, mrec: Dictionary, mesh_cache: Dictionary, report: Dictionary) -> void:
+	if mmi.multimesh == null or mmi.multimesh.mesh == null or mmi.multimesh.mesh.get_surface_count() == 0:
+		return
+	if str(rec.get("kit", "")) == "flora" or bool(rec.get("dynamic", false)) or rec.has("form") or rec.has("wind") or str(mrec.get("role", "")) == "ground":
+		return
+	var sm := mmi.material_override as ShaderMaterial
+	if sm == null or (sm.shader != KratorKmat.LIB and sm.shader != KratorKmat.LIB_TWOSIDED) or sm.get_shader_parameter("form_uv2") == true or sm.get_shader_parameter("unlit") == true:
+		return
+	var src := mmi.multimesh.mesh
+	if (int(src.surface_get_format(0)) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0:
+		return
+	var bmesh := KratorKmat.bake_crease_uv2_mesh(src, mesh_cache, 75000)
+	if bmesh != src and (int(bmesh.surface_get_format(0)) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0:
+		mmi.multimesh.mesh = bmesh
+		mmi.material_override = KratorKmat.beveled(sm, 0.045)
+		report["bevel_items"] = int(report.get("bevel_items", 0)) + 1
+
+
+static func _bevel_bucket(mi: MeshInstance3D, rec: Dictionary, mrec: Dictionary, mesh_cache: Dictionary, report: Dictionary) -> void:
+	if mi.mesh == null or mi.mesh.get_surface_count() == 0:
+		return
+	if str(rec.get("kit", "")) == "flora" or rec.has("form") or rec.has("wind") or str(mrec.get("role", "")) == "ground":
+		return
+	var sm := mi.material_override as ShaderMaterial
+	if sm == null or (sm.shader != KratorKmat.LIB and sm.shader != KratorKmat.LIB_TWOSIDED) or sm.get_shader_parameter("form_uv2") == true or sm.get_shader_parameter("unlit") == true:
+		return
+	var src := mi.mesh
+	if (int(src.surface_get_format(0)) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0:
+		return
+	var bmesh := KratorKmat.bake_crease_uv2_mesh(src, mesh_cache, 75000)
+	if bmesh != src and (int(bmesh.surface_get_format(0)) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0:
+		mi.mesh = bmesh
+		mi.material_override = KratorKmat.beveled(sm, 0.045)
+		report["bevel_buckets"] = int(report.get("bevel_buckets", 0)) + 1
 
 
 static func _faces(gi: GeometryInstance3D, report: Dictionary) -> void:

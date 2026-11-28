@@ -1,0 +1,55 @@
+{
+  "biome": "seouterwall",
+  "station": "crest",
+  "page": "biomes/seouterwall/dist/seouterwall.html",
+  "box": [
+    -480,
+    -1136,
+    0,
+    -656
+  ],
+  "hero_view": {
+    "name": "The saddle from the divide moraine",
+    "pos": [
+      -200,
+      -0.8,
+      -684
+    ],
+    "target": [
+      -300,
+      40.74,
+      -2600
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The saddle from the divide moraine",
+      "pos": [
+        -200,
+        -0.8,
+        -684
+      ],
+      "target": [
+        -300,
+        40.74,
+        -2600
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 8,
+    "instances": 146,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 30,
+    "textures": 25,
+    "records": 17,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

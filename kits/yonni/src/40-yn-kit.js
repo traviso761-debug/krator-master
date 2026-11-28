@@ -4,6 +4,80 @@
 // separation between distinct materials so coplanar same-normal z-fighting is zero by construction.
 const YN_WALL_T=.34,YN_FLOOR_T=.14;
 
+const _ynDefBuilding=defBuilding;
+defBuilding=function(d){
+ const inner=d.build;
+ if(inner){
+  d.build=function(o){
+   const ps=CURREC?CURREC._ynSkirts:null,pd=CURREC?CURREC._ynDoors:null,pp=CURREC?CURREC._ynStairPts:null;
+   if(CURREC){CURREC._ynSkirts=[];CURREC._ynDoors=[];CURREC._ynStairPts=[];}
+   try{
+    inner.call(this,o);
+    if(CURREC&&CURREC._ynSkirts)ynFlushSkirtsAndSteps(CURREC._ynSkirts,CURREC._ynDoors||[],CURREC._ynStairPts||[]);
+   }finally{
+    if(CURREC){CURREC._ynSkirts=ps;CURREC._ynDoors=pd;CURREC._ynStairPts=pp;}
+   }
+  };
+ }
+ return _ynDefBuilding(d);
+};
+
+function ynNormArc(a,a0){while(a<a0-1e-3)a+=TAU;while(a>=a0+TAU-1e-3)a-=TAU;return a;}
+function ynDrawSkirtCollar(s,doors){
+ const cx=s.cx,cz=s.cz,rTop=s.rTop,ph=s.ph,seg=s.seg,col=s.col,mk=s.mk,a0=s.a0,a1=s.a1;
+ const hits=[];
+ for(const d of (doors||[])){
+  const ox=d.cx+Math.cos(d.am)*d.rOut,oz=d.cz+Math.sin(d.am)*d.rOut;
+  const dist=Math.hypot(ox-cx,oz-cz);
+  if(Math.abs(dist-rTop)>.52||d.yDoor>=ph-.015)continue;
+  const am=ynNormArc(Math.atan2(oz-cz,ox-cx),a0);
+  const da=Math.max(.12,(d.w*.5+.10)/Math.max(.8,rTop));
+  for(const shift of [-TAU,0,TAU]){
+   const ca=Math.max(a0,am+shift-da),cb=Math.min(a1,am+shift+da);
+   if(cb>ca+.01)hits.push({a0:ca,a1:cb,yCap:Math.max(0,d.yDoor-.012)});
+  }
+ }
+ ynNoCut(()=>{
+  if(!hits.length){
+   lathe(mk,cx,cz,[[rTop+.07,.005],[rTop+.04,ph-.06],[rTop+.006,ph]],seg,col,{a0,a1,uv:'arc'});
+   return;
+  }
+  hits.sort((u,v)=>u.a0-v.a0);
+  const spans=[];let cur=a0;
+  for(const h of hits){
+   if(h.a0>cur+.015)spans.push([cur,h.a0,ph]);
+   if(h.yCap>.045)spans.push([Math.max(cur,h.a0),h.a1,h.yCap]);
+   cur=Math.max(cur,h.a1);
+  }
+  if(a1>cur+.015)spans.push([cur,a1,ph]);
+  for(const [sa,sb,sh] of spans){
+   const nSeg=Math.max(2,Math.round(seg*(sb-sa)/Math.max(.2,a1-a0)));
+   lathe(mk,cx,cz,[[rTop+.07,.005],[rTop+.04,Math.max(.015,sh-.05)],[rTop+.006,sh]],nSeg,col,{a0:sa,a1:sb,uv:'arc'});
+  }
+ });
+}
+function ynFlushSkirtsAndSteps(skirts,doors,stairPts){
+ for(const s of skirts)ynDrawSkirtCollar(s,doors);
+ const fsCol=P('flagstone');
+ for(const d of doors){
+  if(d.step===false||d.yDoor<=.12||d.yDoor>=.98)continue;
+  const ox=d.cx+Math.cos(d.am)*(d.rOut+.28),oz=d.cz+Math.sin(d.am)*(d.rOut+.28);
+  const hasStair=(stairPts||[]).some(p=>Math.hypot(p[0]-ox,p[2]-oz)<1.35&&Math.abs(p[1]-d.yDoor)<.55);
+  if(hasStair)continue;
+  const ns=Math.max(1,Math.ceil(d.yDoor/.17)),stepRun=.32,pad=.045;
+  ynNoCut(()=>{
+   svNoWalk(()=>{
+    for(let k=0;k<ns;k++){
+     const yt=d.yDoor*(ns-k)/ns-.008,rIn=d.rOut+.01+k*stepRun,rOutS=rIn+stepRun+.03;
+     if(yt>.02)sector('flagstone',d.cx,d.cz,rIn,rOutS,d.a0-pad,d.a1+pad,.004,yt,fsCol,3);
+    }
+   });
+   const rFoot=d.rOut+.01+ns*stepRun;
+   svStripWalk([d.cx+Math.cos(d.am)*rFoot,0,d.cz+Math.sin(d.am)*rFoot],[d.cx+Math.cos(d.am)*(d.rOut-.05),d.yDoor,d.cz+Math.sin(d.am)*(d.rOut-.05)],Math.max(.85,d.w));
+  });
+ }
+}
+
 /* angle convention: sector() uses (cx + cos(a)*r, cz + sin(a)*r), so a = PI/2 is +z (front), a = 0 is +x (right).
    ynYawFromA converts sector angle `a` to Three.js outward yaw (0 = +z, PI/2 = +x). */
 function ynYawFromA(a){return Math.atan2(Math.cos(a),Math.sin(a));}
@@ -28,12 +102,12 @@ function ynRootSkirt(cx,cz,rTop,depth,o){
  ynBelowGrade(()=>{
   lathe(mk,cx,cz,[[rTop+d*bat,-d],[rTop-.01,0]],seg,col,{a0,a1,uv:'arc'});
  });
- /* neat battered above-ground cobble plinth ring (0 .. plinthH) proud of the shaft by 5 cm */
+ /* neat battered above-ground cobble plinth ring (0 .. plinthH) proud of the shaft by 5 cm, split cleanly at ground-floor doors */
  const ph=o.plinthH==null?.42:o.plinthH;
  if(ph>.04){
-  ynNoCut(()=>{
-   lathe(mk,cx,cz,[[rTop+.07,.005],[rTop+.04,ph-.06],[rTop+.006,ph]],seg,col,{a0,a1,uv:'arc'});
-  });
+  const rec={cx,cz,rTop,ph,seg,col,mk,a0,a1};
+  if(CURREC&&CURREC._ynSkirts)CURREC._ynSkirts.push(rec);
+  else ynDrawSkirtCollar(rec,[]);
  }
 }
 
@@ -118,6 +192,7 @@ function ynDrumWall(cx,cz,rIn,rOut,y0,h,mk,col,opens,o){
   }
   if(q.door){
    door(ox,y0+sy,oz,yaw,q.wActual,qh);
+   if(CURREC&&CURREC._ynDoors)CURREC._ynDoors.push({cx,cz,rOut,yDoor:y0+sy,am:q.am,a0:q.a0,a1:q.a1,w:q.wActual,step:q.step});
    if(!q.open&&q.leaf!==false){
     svLeaf(mx,y0+sy+.006,mz,yaw,q.wActual*.92,qh-.036,{mk:o.leafMk||'ironwood',col:leafCol,t:.055,style:'plank',hwCol:0xb88e48,name:q.name||'door'});
    }
@@ -224,12 +299,16 @@ function ynSpiralStair(cx,cz,rDrum,y0,y1,a0,sweep,o){
   const topPts=[aTop-.20,aTop+.20].map(a=>[cx+Math.cos(a)*(r1+.16),cz+Math.sin(a)*(r1+.16)]).concat(
    [aTop+.20,aTop-.20].map(a=>[cx+Math.cos(a)*rInBridge,cz+Math.sin(a)*rInBridge]));
   svFloor(topPts,y1);
+  if(CURREC&&CURREC._ynStairPts){
+   CURREC._ynStairPts.push([cx+Math.cos(a0)*rm,y0,cz+Math.sin(a0)*rm],[cx+Math.cos(aTop)*rm,y1,cz+Math.sin(aTop)*rm]);
+  }
  });
 }
 
 /* ---------------------------------------------------------------- 8. Contour Gangplanks & Roofed Sloped Flying Bridges (8dac4161, 02f9f0ab) */
 function ynGangplank(ax,ay,az,bx,by,bz,w,o){
  o=o||{};const bw=w==null?1.15:w,dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz);if(L<.2)return;
+ if(CURREC&&CURREC._ynStairPts)CURREC._ynStairPts.push([ax,ay,az],[bx,by,bz]);
  const yaw=Math.atan2(dx,dz),px=Math.cos(yaw),pz=-Math.sin(yaw);
  const iwCol=P('ironwood'),pkCol=P('planks');
  ynNoCut(()=>{

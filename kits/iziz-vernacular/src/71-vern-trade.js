@@ -54,7 +54,7 @@ function buildVernTavern(G,o){reseed(7411+(o.v|0));const W=16,D=10,H=4.0,H2=2.6,
  // porch: cross gable on four posts, benches, barrels
  {const PZ=D/2+2.2,PW=6.4,PD=3.6;vB('vWood',0,Y0-.05,PZ,PW,.28,PD,0,wood);
   for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',sx*(PW/2-.2),Y0,PZ+sz*(PD/2-.2),.17,3.4,wood);
-  vB('vWood',0,Y0+3.4,PZ,PW+.4,.3,PD+.4,0,wood);vnGableRoof(0,Y0+3.7,PZ,PW,PD+.6,2.3,Math.PI/2,'vGableS',sh,.8,'vGableW',wood,.2);
+  vB('vWood',0,Y0+3.4,PZ,PW+.4,.3,PD+.4,0,wood);vnGableRoof(0,Y0+3.7,PZ,PD+.6,PW,2.3,Math.PI/2,'vGableS',sh,.8,'vGableW',wood,.2);
   for(const s of[-1,1]){vB('vWood',s*(PW/2-.5),Y0+.28,PZ,.45,.45,2.6,0,wood);}
   vnDoor(0,Y0,D/2-.06,0,1.5,2.5,'vWood',wood,vC(0x5a3a24),false);}
  for(const x of[-5.5,-3,3,5.5])vnWin(x,Y0+1.3,D/2-.06,0,1.3,1.4,'open','vWood',wood,true);
@@ -175,7 +175,7 @@ function buildVernWarehouse(G,o){reseed(7461+(o.v|0));const W=22,D=12,H=5.2,Y0=.
  for(let k=0;k<5;k++)vnCrate(-W/2+4+k*2.4,Y0,D/2+1.2,rr(.7,1.1),rr(-.2,.2),wood);vnBarrel(W/2-4,Y0,D/2+1.0,.42,1.0,wood);vnBarrel(W/2-4.9,Y0,D/2+1.0,.42,1.0,wood);vnSacks(-1,Y0,D/2+1.6,5);
  for(const x of[-6,0,6])vnDoor(x,Y0,D/2-.05,0,2.2,3.0,'vWood',wood,vC(0x6a4a30),false);
  for(const x of[-8,-4,4,8])vnWin(x,Y0+3.6,D/2-.05,0,1.1,.9,'shut','vWood',wood);for(const x of[-8,-4,0,4,8])vnWin(x,Y0+3.6,-D/2+.05,Math.PI,1.1,.9,'shut','vWood',wood);
- {const ox=-W/2-2.6;vnBody('vWood',ox,0,D/2-2.5,4.6,3.0,4.8,0,wood.clone().multiplyScalar(.9),{t:.15});vnShedRoof(ox,3.0,D/2-2.5,4.6,4.8,1.0,Math.PI/2,'vCorr',null,.6,.12);
+ {const ox=-W/2-2.6;vnBody('vWood',ox,0,D/2-2.5,4.6,3.0,4.8,0,wood.clone().multiplyScalar(.9),{t:.15});vnShedRoof(ox,3.0,D/2-2.5,4.8,4.6,1.0,-Math.PI/2,'vCorr',null,.6,.12);
   vnDoor(ox,0,D/2-.1,0,1.0,2.1,'vWood',wood,vC(0x6a4a30));vnWin(ox-2.3,1.3,D/2-2.5,-Math.PI/2,1.0,1.0,'open','vWood',wood,true);vnChimney(ox-1.6,3.6,D/2-4.2,1.4,.12,true);}
  vnFolk(2,D/2+5.6,4,2.5);}
 

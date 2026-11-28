@@ -1,0 +1,86 @@
+{
+  "biome": "xanadu",
+  "station": "gills",
+  "page": "biomes/xanadu/dist/xanadu-gills.html",
+  "box": [
+    64,
+    -1488,
+    544,
+    -1008
+  ],
+  "hero_view": {
+    "name": "The same gill on the Suq (the in-breath, the hour 6 h on)",
+    "pos": [
+      314,
+      5602.64,
+      -1261.01
+    ],
+    "target": [
+      287.28,
+      5466.16,
+      -1219.42
+    ],
+    "agl": 9.09,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A breathing gill at the Bhlo (the out-breath)",
+      "pos": [
+        209.08,
+        5544.76,
+        -1171.68
+      ],
+      "target": [
+        87.28,
+        5493.69,
+        -1352.87
+      ],
+      "agl": 27.99,
+      "wet": false
+    },
+    {
+      "name": "The same gill on the Suq (the in-breath, the hour 6 h on)",
+      "pos": [
+        314,
+        5602.64,
+        -1261.01
+      ],
+      "target": [
+        287.28,
+        5466.16,
+        -1219.42
+      ],
+      "agl": 9.09,
+      "wet": false
+    },
+    {
+      "name": "The breath meadow (dew mats, salt cups, limewood)",
+      "pos": [
+        314.86,
+        5513.3,
+        -1088.93
+      ],
+      "target": [
+        214.86,
+        5538.77,
+        -1228.93
+      ],
+      "agl": 19.78,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 1727,
+    "buckets": 8,
+    "triangles": 338754,
+    "materials": 129,
+    "textures": 52,
+    "records": 135,
+    "errors": 0,
+    "hazards": 4
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

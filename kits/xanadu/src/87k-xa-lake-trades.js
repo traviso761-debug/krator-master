@@ -14,14 +14,14 @@ function buildXaSerai(G,o){reseed(34101+(o.v|0));const V=xV(o),W=40,D=40,R=7,H1=
  const earth=xC(xPick(XPAL.ochre)),wash=xC(xPick(XPAL.wash)),stone=xC(xPick(XPAL.stone)),trim=xC(xPick(XPAL.trim)),tim=xC(xPick(XPAL.timber)),timD=xC(0x5a4632);
  vnReg('Caravanserai',0,0,W/2,H1+H2+4);vnReg('Caravanserai — court',0,0,W/2-R,4);
  vB('vStone',0,0,0,W+.6,.35,D+.6,0,stone);
- /* the four ranges: two storeys of rooms, battered outer walls, an arcade along the court's side of each */
- const ranges=[[0,-D/2+R/2,0,W],[0,D/2-R/2,0,W],[-W/2+R/2,0,Math.PI/2,D-2*R],[W/2-R/2,0,Math.PI/2,D-2*R]];
- for(const [x,z,ry,L] of ranges){xnStack(x,.35,z,ry?R:L,ry?L:R,0,[H1,H2],earth,'earth');
-  const inward=ry?(x<0?Math.PI/2:-Math.PI/2):(z<0?0:Math.PI),ip=loc(x,z,0,R/2+.2,inward);
-  xnArcade(ip[0],.35,ip[1],inward,L-2,H1-.2,Math.max(3,Math.round(L/4.2)),'xArchS',stone,.5);
-  xnFlatRoof(x,.35+H1+H2,z,ry?R:L,ry?L:R,0,earth,{parapet:.6});}
+ /* the four ranges: two storeys of rooms, battered outer walls overlapped cleanly into the corner towers so zero wall gaps or coplanar faces */
+ const ranges=[[0,-D/2+R/2,0,W-3.2,R],[0,D/2-R/2,0,W-3.2,R],[-W/2+R/2,0,Math.PI/2,D-3.6,R-.08],[W/2-R/2,0,Math.PI/2,D-3.6,R-.08]];
+ for(const [x,z,ry,L, Rd] of ranges){const S=xnStack(x,.35,z,ry?Rd:L,ry?L:Rd,0,[H1,H2],earth,'earth');
+  const inward=ry?(x<0?Math.PI/2:-Math.PI/2):(z<0?0:Math.PI),ip=loc(x,z,0,Rd/2+.22,inward);
+  xnArcade(ip[0],.35,ip[1],inward,Math.min(L-2,D-2*R-1.6),H1-.2,Math.max(3,Math.round((D-2*R)/4.2)),'xArchS',stone,.5);
+  xnFlatRoof(x,.35+H1+(ry?H2-.04:H2),z,S.w,S.d,0,earth,{parapet:.6});}
  /* the corner towers */
- for(const sx of[-1,1])for(const sz of[-1,1]){xnStack(sx*(W/2-2.4),.35,sz*(D/2-2.4),5,5,0,[H1,H2,2.6],earth,'earth');xnFlatRoof(sx*(W/2-2.4),.35+H1+H2+2.6,sz*(D/2-2.4),5,5,0,earth,{parapet:.7,corner:'pinnacle'});}
+ for(const sx of[-1,1])for(const sz of[-1,1]){const T=xnStack(sx*(W/2-2.5),.35,sz*(D/2-2.5),5.2,5.2,0,[H1,H2,2.6],earth,'earth');xnFlatRoof(sx*(W/2-2.5),T.y,sz*(D/2-2.5),T.w,T.d,0,earth,{parapet:.7,corner:'pinnacle'});}
  /* the gate: an iwan in the front range, its doors open; windows on the outer faces */
  xnIwan(0,.35,D/2+.3,0,7,H1+H2+1.8,2.2,wash);vnDoor(0,.35,D/2-R,Math.PI,3.2,4.0,'vWood',tim,timD,true);
  /* the ranges' doors onto the court (each faces the court, on its range's court face: the interiors' hollow walls cut them,
@@ -63,13 +63,16 @@ function buildXaTeaFactory(G,o){reseed(34121+(o.v|0));const W=26,D=11,H=[3.2,2.8
  const earth=xC(xPick(XPAL.ochre)),stone=xC(xPick(XPAL.stone)),tim=xC(xPick(XPAL.timber)),timD=xC(0x5a4632),tea=xC(0x5c6a2c),teaD=xC(0x3a3420);
  vnReg('Tea factory (withering lofts)',0,-2,W/2,H[0]+H[1]+H[2]+3);
  vB('vStone',0,0,-2,W+.4,.35,D+.4,0,stone);
- /* the withering lofts: three storeys, the upper two louvred all round (the leaf wilts in the moving air), a long gable */
+ /* the withering lofts: three storeys, the upper two enclosed in slatted timber louver walls all round under a closed gable roof */
  xnWall(0,.35,-2,W,H[0],D,0,earth,'earth');
- for(let f=1;f<3;f++){const y=.35+H[0]+(f-1)*H[1];vB('vWood',0,y,-2,W,.25,D,0,timD);
-  for(let k=0;k<12;k++){const x=-W/2+W*(k+.5)/12;vPst('vPost',x,y,-2+D/2,.1,H[1],tim);vPst('vPost',x,y,-2-D/2,.1,H[1],tim);
-   for(let l=0;l<5;l++){vB('vWood',x,y+.3+l*.5,-2+D/2,W/12-.2,.06,.14,0,tim);vB('vWood',x,y+.3+l*.5,-2-D/2,W/12-.2,.06,.14,0,tim);}}
-  for(const s of[-1,1])vB('vWood',s*W/2,y,-2,.25,H[1],D,0,tim);}
- vnGableRoof(0,.35+H[0]+H[1]*2,-2,W+1.2,D+1.2,3.0,0,'xGableT',xC(0xb8563a),.7);
+ const louvBack=timD.clone().multiplyScalar(.62);
+ for(let f=1;f<3;f++){const y=.35+H[0]+(f-1)*H[1];vB('vWood',0,y,-2,W+.08,.22,D+.08,0,timD);
+  for(const sz of[-1,1])vB('vWood',0,y+.22,-2+sz*(D/2-.14),W-.34,H[1]-.22,.08,0,louvBack);
+  for(let k=0;k<12;k++){const x=-W/2+W*(k+.5)/12;vPst('vPost',x,y+.22,-2+D/2-.04,.1,H[1]-.22,tim);vPst('vPost',x,y+.22,-2-D/2+.04,.1,H[1]-.22,tim);
+   for(let l=0;l<10;l++){const ly=y+.34+l*.24;for(const sz of[-1,1])kput('vWood',[x,ly,-2+sz*(D/2-.02)],vQ(0,sz*.38,0),[W/12-.16,.05,.18],tim);}}
+  for(const s of[-1,1]){vB('vWood',s*(W/2-.12),y+.22,-2,.22,H[1]-.22,D-.08,0,tim);
+   for(let l=0;l<6;l++)vB('vWood',s*(W/2+.02),y+.55+l*.32,-2,.06,.07,D*.52,0,timD);}}
+ vnGableRoof(0,.35+H[0]+H[1]*2,-2,W+1.2,D+1.2,3.0,0,'xTilesB',xC(0xb8563a),.7,'vGableW',tim);
  for(let k=0;k<3;k++)vnDoor(-W/2+W*(k+.5)/3,.35,-2+D/2,0,2.2,2.8,'vWood',tim,timD,false);
  /* the rolling shed before it, open, the rollers' tables; the drying trays in rows on their trestles */
  for(const s of[-1,1])for(const t of[-1,1])vPst('vPost',s*6,.35,5.2+t*2.2,.14,2.8,tim);vnGableRoof(0,.35+2.8,5.2,13,5.6,1.2,0,'xTilesB',xC(xPick(XPAL.tile)),.4);

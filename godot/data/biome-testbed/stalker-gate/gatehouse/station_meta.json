@@ -1,0 +1,58 @@
+{
+  "station": "gatehouse",
+  "source": "biomes/stalker-gate/PLAN.md (synthesized tectonic station)",
+  "box": [
+    -240.0,
+    -240.0,
+    240.0,
+    240.0
+  ],
+  "hero_view": {
+    "name": "Four-Way Pass & Spring Tarn",
+    "pos": [
+      -84.0,
+      1529.3,
+      58.0
+    ],
+    "target": [
+      -18.0,
+      1521.6,
+      -16.0
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Four-Way Pass & Spring Tarn",
+      "pos": [
+        -84.0,
+        1529.3,
+        58.0
+      ],
+      "target": [
+        -18.0,
+        1521.6,
+        -16.0
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "Conjugate Fault Scarp",
+      "pos": [
+        76.0,
+        1528.3,
+        -64.0
+      ],
+      "target": [
+        -12.0,
+        1522.4,
+        10.0
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-11-27"
+}

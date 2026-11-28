@@ -1,0 +1,28 @@
+# Godot 4.7.2 Rules (`godot/`)
+
+Read `.agents/skills/godot-worldbuilding/SKILL.md` (and its `references/pitfalls.md`) before porting building kits, authoring Godot-native settlements, writing procedural `SurfaceTool` / CSG architecture, or editing `.gdshader` files.
+
+## Hard Invariants for Every `godot/` Change
+
+1. **Executable & Renderer Verification**:
+   - Godot version is **4.7.2-stable**. Run automated logic/physics tests with `--headless --path godot -s res://tests/...`.
+   - **Never claim visual completion from `--headless` runs alone.** Always capture screenshots **without** `--headless` on Vulkan Forward+ (e.g. `kits_inspector.tscn -- --shot-batch=<json>` or scene shot flags) and inspect every rendered `.png` with `read_file` before reporting done.
+
+2. **Architecture, Load Paths & Tectonics**:
+   - **Hybrid Settlement Architecture**: Use Godot-native procedural builders for terrain integration, hero multi-tier landmarks, walkable domes, custom shaders, and live mechanical/optical rigs; instantiate packed cultural `.glb` kits (`res://data/kits/<kit>.glb`) and Longsong PBR textures for vernacular buildings and fine interior props.
+   - **Physical Support & Access**: Every elevated canopy, pavilion, rooftop terrace, or gate tower must have visible structural supports (columns, brackets, corbels) and a physical stair or ladder with walkable headroom (`>= 2.2 m`). Hanging banners/pennants must verify valid geometry at both tether points or suppress themselves.
+   - **Gravity-Fed Hydrology & Real-Time Water**: Never place pumped waterfalls on high towers/terraces without an upslope catchment; place contact-spring grottos/stepwells at realistic cliff bases. All settlement and kit fountains must use the real-time `core/water` shader rig (`water_still.gdshader` + `fountain_jet.gdshader` via `krator/kit_fountains.gd`), never static colored discs.
+   - **Upward Sightlines**: Size rooftop dome tambours (`~4.5–5.0 m` vertical drum) and high-contrast materials against steep (`~45°`) ground-level approach sightlines so parapets never eclipse crowning domes from below.
+
+3. **Procedural Mesh Winding, Seams & Colliders**:
+   - **Vulkan CW Winding**: In Godot 4 `SurfaceTool`, outward front faces wind **clockwise** (`((v1 - v0).cross(v2 - v0)).dot(N) < 0`). Never let exterior curved roofs/apses carry downward normals (`ny < -0.82`), or `KratorKitLighting.split_indoor_surface` will move them onto interior Layer 2.
+   - **Zero Z-Fighting, Zero Chord Gaps & Battered Wall Openings**: Trim orthogonal side walls by `d - 2.0 * wall_thick` at corners. On tapered/battered conical drums (`R_bot > R_top`) or battered walls, tilt window/pilaster assemblies by `-atan2(r_bot - r_top, drum_h)` at `r_cone(y)` with deep jambs absorbing cylinder sagitta (and skip bays crossed by exterior stairs) so masonry never slices through window sills. Never butt straight rectangular `BoxMesh` stair landings against circular decks; snap curved annular-sector landings (`_add_annulus_sector_snapped`) onto the exact same `N`-gon vertex grid and radius as the circular deck. Use hollow `_add_annulus_ring` collars above vaulted ceilings — never solid `CylinderMesh` caps.
+   - **Impenetrable Volumetric Colliders**: Never rely on single-sided `create_trimesh_shape()` (`backface_collision = false`) for walls, drums, or columns. Use volumetric `BoxShape3D` ring segments, `CylinderShape3D`, or convex shapes, enable `collide = true` on projecting pilasters/jambs, cut doorway thresholds/plinths down to walkable step heights, and verify with headless `CharacterBody3D.move_and_slide()` walkthrough tests.
+
+4. **Materials, UVs, AgX Color & In-World Language**:
+   - **Longsong Interior Bar**: Lock static masonry/marble to `1:1` world-metre triplanar PBR scales (`~1.92 m` brick = `0.24 × 0.08 m` courses; `~2.40 m` marble with zero cylinder pinch seams). Normalize Godot `BoxMesh` face shaders with `fract(UV * vec2(3.0, 2.0))`. Use object-UV PBR + inverse scale (`1/lw, 1/lh, 1/lt`) on swinging `KDoor` leaves so wood grain rotates rigidly with the door.
+   - **AgX Linear Colors & Warm Lighting**: Convert sRGB hex colors to linear space before writing vertex/shader albedos so kits never look washed out under `TONE_MAPPER_AGX`, and calibrate night window/lamp emission (`~0.45–0.60` for oil lamps) to avoid AgX highlight blowout.
+   - **Zero English In-World Signage**: Never place English/Latin `Label3D` nodes or English text on 3D architecture. Render canonical cultural scripts and lexicons from `lore/tongues-of-krator.html` (e.g. normal-mapped syllable/glyph block-seal plaques) and keep English strictly in HUD overlays/tooltips.
+
+5. **Telescopic & Sky Shaders**:
+   - Never multiply unbounded time/day counters by latitude functions (`lon + day_t * f(lat)` winds clouds into barber-pole stripes at `Day 40+`). Use rigid rotation + bounded oscillatory Rossby/3D phase orbits, 32-bit float quintic gradient noise (not 8-bit `sampler3D` finite differences) under telescopic zoom, isotropic `1:1:1` coordinates for Earth-like synoptic clouds, and cast surface drop-shadows.

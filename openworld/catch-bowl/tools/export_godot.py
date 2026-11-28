@@ -303,13 +303,15 @@ def main():
     regs = P.regions()
     grid = P.grid(D)
     mask = np.zeros((H, W), bool)
+    poly_idx = np.zeros((H, W), np.uint8)
     got = []
-    for rid, name in POLYGONS:
+    for p_i, (rid, name) in enumerate(POLYGONS, start=1):
         try:
             m = region_mask(regs, name, *grid, (H, W))
             if not m.any():
                 raise ValueError('the polygon resolved to no cells')
             mask |= m
+            poly_idx[m] = p_i
             got.append('%s (%s): %d cells' % (name, rid, int(m.sum())))
         except Exception as ex:
             sys.exit('polygon %r (%s): %s -- region_mask takes the NAME; check it against the model' % (name, rid, ex))
@@ -371,6 +373,8 @@ def main():
     famcount = {LANDFORMS[i]: int((fam == i).sum()) for i in range(len(LANDFORMS))}
 
     Image.fromarray((msub * 255).astype(np.uint8), mode='L').save(os.path.join(OUT, 'inside.png'))
+    psub = poly_idx[y0:y1:step, x0:x1:step]
+    Image.fromarray(psub.astype(np.uint8), mode='L').save(os.path.join(OUT, 'polygons.png'))
     # the model stores every raster as a base64 PNG in the page, not as an array, so each one is decoded here
     import base64, io as _io
     for key, name in (('tm', 'temp.png'), ('p', 'rain.png')):

@@ -70,7 +70,7 @@ function buildNlSmokehouse(G,o){reseed(44521+(o.v|0));const W=12.6,D=8.4,H=3.8,d
  for(const x of[-3.8,3.8]){vB('vDarkB',x,.45,D/2*.95,.85,.65,.18,0);dnHearth(x,.45,D/2*.96,0,.85,.65);}
  /* outside cooling rack under a side eave, salt barrels, cordwood stack */
  for(const z of[-2.2,2.2])vPst('vPost',W/2+2.2,0,z,.09,2.5,wood);
- vnShedRoof(W/2+1.2,2.4,0,2.6,5.4,.5,Math.PI/2,'vThatchB',th,.35,.2);
+ vnShedRoof(W/2+1.2,2.4,0,5.4,2.6,.5,Math.PI/2,'vThatchB',th,.35,.2);
  for(let k=0;k<8;k++)vB('vWood',W/2+1.2,1.45,-2.0+k*.56,.18,.6,.05,Math.PI/2,vC(0x9e6c3c));
  dnWoodpile(-W/2-1.2,0,-.8,Math.PI/2,2.4);vnBarrel(-W/2-1.1,0,2.4,.44,.96,wood);vnBarrel(3.2,0,D/2+1.6,.42,.92,wood);
  dnFolk(0,D/2+2.4,2,1.6);}
@@ -213,7 +213,7 @@ function buildNlSmelter(G,o){reseed(44581+(o.v|0));const W=16,D=12,H=4.4,dr=nlOp
   vB('vStone',fx,.3,1.5,1.1,.28,1.8,0,iron);vPst('vClayPot',fx,.3,2.7,.38,.55,iron);}
  /* bellows lean-to on +x: twin timber-and-hide box bellows feeding tuyere pipes into the shafts */
  {const bx=W/2-1.6;for(const z of[-3.6,2.2])vPst('vPostB',bx+1.2,.3,z,.14,2.8,wood);
-  vnShedRoof(bx,3.1,-.7,3.2,6.8,.6,Math.PI/2,'vCorr',null,.6,.14);
+  vnShedRoof(bx,3.1,-.7,6.8,3.2,.6,Math.PI/2,'vCorr',null,.6,.14);
   for(const z of[-2.2,.2]){vB('vWood',bx,.6,z,1.8,.9,1.3,0,wood);kput('vTarpB',[bx,1.1,z],null,[1.6,.5,1.1],vC(0x6e563c));
    vBeam([bx-.8,.85,z],[1.4,.95,-1.2],.09,iron,'vPipe');}}
  /* stacked copper matte cakes & charcoal sacks out front */

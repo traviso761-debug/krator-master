@@ -51,6 +51,12 @@ function isWall(L,y0,h,mk,col,opens,o){o=o||{};const t=o.t||IS_T,fr=o.frame===un
 function isWalls(w,d,y0,h,mk,col,o){o=o||{};const t=o.t||IS_T;
  const S=[['front',0,d/2-t/2,0,w],['back',0,-d/2+t/2,PI,w],['right',w/2-t/2,0,PI/2,d-2*t],['left',-w/2+t/2,0,-PI/2,d-2*t]];
  for(const [side,x,z,ry,L] of S){if(o.skip&&o.skip.includes(side))continue;W(x,0,z,ry,()=>isWall(L,y0,h,o.mkf?o.mkf(side):mk,o.colf?o.colf(side):col,o[side],o));}}
+/* painted dado band at floor level along a wall of length `len`, split cleanly around `{door: true}` openings */
+function isDadoBand(mk,y,len,h,opens){
+ const doors=(opens||[]).filter(q=>q&&q.door).map(q=>[q.x-q.w/2-.06,q.x+q.w/2+.06]).sort((a,b)=>a[0]-b[0]);
+ let cur=-len/2;
+ for(const [da,db] of doors){if(da>cur+.04)box(mk,(cur+da)/2,y,0,da-cur,h,.02,WHITE);cur=Math.max(cur,db);}
+ if(len/2>cur+.04)box(mk,(cur+len/2)/2,y,0,len/2-cur,h,.02,WHITE);}
 /* a wall of salvage: panels of random width in planks, tin, corrugated iron, bamboo and tarp, along local x (the scrap look) */
 function isPatchWall(L,y0,h,o){o=o||{};let x=-L/2;const mks=o.mks||['reclaimed','tin','corrW','reclaimed','bamboo','corr','planks'];
  while(x<L/2-.05){const w=Math.min(L/2-x,rr(.7,1.6)),mk=pick(mks),c=mk==='reclaimed'||mk==='planks'?P('planks'):mk==='bamboo'?P('bamboo'):mk==='tin'?P('tin'):P('rust');
@@ -63,7 +69,9 @@ function isDoorX(x,front){return x!=null?x:((front||[]).find(q=>q&&q.door)||{x:0
 function isStair(x,z,ry,y0,y1,w,o){o=o||{};const n=Math.max(2,Math.ceil((y1-y0)/.21)),rise=(y1-y0)/n,go=o.go||.28,run=n*go,mk=o.mk||'planks',c=o.col||P('planks');
  W(x,0,z,ry,()=>{svNoWalk(()=>{for(let i=0;i<n;i++)box(mk,0,y0+rise*(i+1)-.06,run-go*(i+.5),w,.06,go+.04,c);});svStripWalk([0,y0,run],[0,y1,go],Math.max(.5,w-.1));   /* the walk: one strip (core/engine), not a floor per tread */
   for(const s of [-1,1]){beam('wood',[s*w/2,y0,run+.05],[s*w/2,y1,0],.12,P('woodD'),false,undefined,.26);
-   if(o.rail!==false){beam('wood',[s*(w/2+.04),y0+.95,run],[s*(w/2+.04),y1+.95,0],.06,P('woodD'));box('wood',s*(w/2+.04),y0,run,.07,.95,.07,P('woodD'));}}});return run;}
+   if(o.rail!==false){beam('wood',[s*(w/2+.04),y0+.95,run],[s*(w/2+.04),y1+.95,0],.06,P('woodD'));
+    box('wood',s*(w/2+.04),y0,run,.07,.98,.07,P('woodD'));box('wood',s*(w/2+.04),y1-.16,0,.07,1.14,.07,P('woodD'));
+    const nb=Math.max(1,Math.floor(run/.85));for(let j=1;j<=nb;j++){const f=j/(nb+1);box('wood',s*(w/2+.04),lerp(y0,y1,f)-.08,run*(1-f),.05,1.03,.05,P('woodD'));}}}});return run;}
 /* a ladder leaning from the ground (lean metres out along +z) up to y1, at (x,z) turned ry */
 function isLadder(x,z,ry,y1,o){o=o||{};const w=o.w||.55,lean=o.lean===undefined?.6:o.lean,c=o.col||P('bamboo'),mk=o.mk||'bamboo';
  W(x,0,z,ry,()=>{wkLadder(0,0,lean,0,y1,0);for(const s of [-1,1])pole(mk,[s*w/2,0,lean],[s*w/2,y1+.5,0],.035,c,6);const n=Math.floor(y1/.32);for(let i=1;i<=n;i++){const t=i*.32/y1;pole(mk,[-w/2,t*y1,lean*(1-t)],[w/2,t*y1,lean*(1-t)],.025,c,5);}});}

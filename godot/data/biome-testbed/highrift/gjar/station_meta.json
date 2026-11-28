@@ -1,0 +1,70 @@
+{
+  "biome": "highrift",
+  "station": "gjar",
+  "page": "biomes/highrift/dist/highrift-gjar.html",
+  "box": [
+    -24,
+    -136,
+    456,
+    344
+  ],
+  "hero_view": {
+    "name": "The master gja",
+    "pos": [
+      180.79,
+      3649.6,
+      -108
+    ],
+    "target": [
+      281.95,
+      3511.6,
+      855.78
+    ],
+    "agl": 25,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The master gja",
+      "pos": [
+        180.79,
+        3649.6,
+        -108
+      ],
+      "target": [
+        281.95,
+        3511.6,
+        855.78
+      ],
+      "agl": 25,
+      "wet": false
+    },
+    {
+      "name": "In the gja",
+      "pos": [
+        28.17,
+        3410.47,
+        -111.77
+      ],
+      "target": [
+        163.17,
+        3442.37,
+        369.73
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 7745,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 18,
+    "textures": 4,
+    "records": 13,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

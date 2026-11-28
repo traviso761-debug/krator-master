@@ -44,6 +44,8 @@ var move_max := 0.0
 var move_ms := 0.0               # of it, the step-up and move_and_slide (the collision queries)
 var updates: Array = []         # [{ms, loaded, unloaded, step}]: every stream update that loaded or freed something, timed
 var _t := 0.0
+var _anim_t := 0.0
+var _grass_t := 0.0
 var _yaw := 0.0
 var _pitch := -0.22
 
@@ -92,12 +94,19 @@ func _surface_y_at(x: float, z: float) -> float:
 	var base_y := h if is_finite(h) else 0.0
 	if is_inside_tree() and get_world_3d() != null:
 		var sp := get_world_3d().direct_space_state
-		var top := to_global(stream.local(x, base_y + 120.0, z))
-		var bot := to_global(stream.local(x, base_y - 60.0, z))
-		var q := PhysicsRayQueryParameters3D.create(top, bot)
-		q.exclude = [walker.get_rid()]
-		q.hit_back_faces = true
-		var hit := sp.intersect_ray(q)
+		# First probe near ground height (base_y + 5.2 m) so archways & gatehouses overhead never kidnap ground spawns!
+		var top_near := to_global(stream.local(x, base_y + 5.2, z))
+		var bot := to_global(stream.local(x, base_y - 24.0, z))
+		var q_near := PhysicsRayQueryParameters3D.create(top_near, bot)
+		q_near.exclude = [walker.get_rid()]
+		q_near.hit_back_faces = false
+		var hit := sp.intersect_ray(q_near)
+		if hit.is_empty():
+			var top_high := to_global(stream.local(x, base_y + 120.0, z))
+			var q_high := PhysicsRayQueryParameters3D.create(top_high, bot)
+			q_high.exclude = [walker.get_rid()]
+			q_high.hit_back_faces = true
+			hit = sp.intersect_ray(q_high)
 		if not hit.is_empty():
 			var lp := to_local(hit["position"] as Vector3)
 			return float(stream.region(lp)[1])
@@ -380,15 +389,32 @@ func _physics_process(dt: float) -> void:
 	stream.poll()   # attach what the worker finished
 	steps += 1
 	_t += dt
+	_anim_t += dt
+	stream.update_monastery_anim(_anim_t)
+	_grass_t += dt
+	if _grass_t >= 0.10:
+		_grass_t = 0.0
+		if stream.threaded:
+			stream.request_grass_async(cam_region())
+		else:
+			stream.update_grass_near(cam_region(), false)
 	if _t >= UPDATE_EVERY:
 		_t = 0.0
 		var t0 := Time.get_ticks_usec()
 		var r := stream.update(focus_region_xz(), LOAD_R, KEEP_R)
 		var cr_now := cam_region()
-		if not is_finite(stream._last_flora_cam.x) or cr_now.distance_squared_to(stream._last_flora_cam) >= 225.0:
+		if not is_finite(stream._last_flora_cam.x):
 			stream.refresh_flora_at(cr_now)
+		elif cr_now.distance_squared_to(stream._last_flora_cam) >= 3025.0:
+			if stream.threaded:
+				stream.request_flora_async(cr_now)
+			else:
+				stream.refresh_flora_at(cr_now)
 		else:
-			stream.update_grass_near(cr_now, false)
+			if stream.threaded:
+				stream.request_grass_async(cr_now)
+			else:
+				stream.update_grass_near(cr_now, false)
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		if (r["loaded"] as Array).size() + (r["unloaded"] as Array).size() > 0:
 			updates.append({"ms": ms, "loaded": r["loaded"], "unloaded": r["unloaded"], "step": steps})

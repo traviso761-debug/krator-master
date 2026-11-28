@@ -1,0 +1,4696 @@
+{
+  "format": "krator-vehicles-glb-meta",
+  "version": 1,
+  "collectionId": "resources",
+  "category": "resource",
+  "waterline": false,
+  "texDirs": [
+    "kits/resources/tex"
+  ],
+  "glbFile": "resources.glb",
+  "bytes": 8395192,
+  "protoCount": 87,
+  "totalTris": 120584,
+  "prototypes": {
+    "res_alabaster#0": {
+      "node": "res_alabaster__v0",
+      "key": "res_alabaster",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 10.174,
+      "d": 12.782,
+      "h": 4.48,
+      "airH": 4.48,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -6.174,
+        0,
+        -6.784,
+        4,
+        4.48,
+        5.998
+      ],
+      "tris": 396,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 348,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 12,
+          "fam": "wood",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 36,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_alabaster#1": {
+      "node": "res_alabaster__v1",
+      "key": "res_alabaster",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 5.901,
+      "d": 6.588,
+      "h": 1.872,
+      "airH": 1.872,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.301,
+        0,
+        -3.494,
+        2.6,
+        1.872,
+        3.093
+      ],
+      "tris": 228,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 192,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 12,
+          "fam": "wood",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 24,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_alabaster#2": {
+      "node": "res_alabaster__v2",
+      "key": "res_alabaster",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.712,
+      "d": 3.572,
+      "h": 0.64,
+      "airH": 0.64,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.112,
+        0,
+        -1.638,
+        1.6,
+        0.64,
+        1.934
+      ],
+      "tris": 96,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 72,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 12,
+          "fam": "wood",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 12,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_alkali#0": {
+      "node": "res_alkali__v0",
+      "key": "res_alkali",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 13.709,
+      "d": 11.882,
+      "h": 0.566,
+      "airH": 0.566,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -6.855,
+        0,
+        -6.081,
+        6.855,
+        0.566,
+        5.8
+      ],
+      "tris": 1352,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1128,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 224,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_alkali#1": {
+      "node": "res_alkali__v1",
+      "key": "res_alkali",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 7.665,
+      "d": 8.727,
+      "h": 0.368,
+      "airH": 0.368,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.832,
+        0,
+        -4.364,
+        3.832,
+        0.368,
+        4.364
+      ],
+      "tris": 1040,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 816,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 224,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_alkali#2": {
+      "node": "res_alkali__v2",
+      "key": "res_alkali",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 4.628,
+      "d": 5.462,
+      "h": 0.22,
+      "airH": 0.22,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.311,
+        0,
+        -2.731,
+        2.317,
+        0.22,
+        2.731
+      ],
+      "tris": 728,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 504,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 224,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_amber#0": {
+      "node": "res_amber__v0",
+      "key": "res_amber",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 10.035,
+      "d": 10.135,
+      "h": 4.557,
+      "airH": 4.557,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.23,
+        0,
+        -6.267,
+        4.806,
+        4.557,
+        3.868
+      ],
+      "tris": 1380,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 348,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 12,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1020,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_amber#1": {
+      "node": "res_amber__v1",
+      "key": "res_amber",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.477,
+      "d": 6.419,
+      "h": 2.499,
+      "airH": 2.499,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.547,
+        0,
+        -4.098,
+        2.931,
+        2.499,
+        2.321
+      ],
+      "tris": 1020,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 348,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 12,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 660,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_amber#2": {
+      "node": "res_amber__v2",
+      "key": "res_amber",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 4.021,
+      "d": 3.9,
+      "h": 1.253,
+      "airH": 1.253,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.029,
+        0,
+        -2.49,
+        1.992,
+        1.253,
+        1.41
+      ],
+      "tris": 540,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 348,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 12,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 180,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_bitumen#0": {
+      "node": "res_bitumen__v0",
+      "key": "res_bitumen",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.77,
+      "d": 9.969,
+      "h": 0.87,
+      "airH": 0.87,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.885,
+        0,
+        -4.984,
+        5.885,
+        0.87,
+        4.984
+      ],
+      "tris": 2564,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2464,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 100,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_bitumen#1": {
+      "node": "res_bitumen__v1",
+      "key": "res_bitumen",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.713,
+      "d": 7.504,
+      "h": 0.568,
+      "airH": 0.568,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.357,
+        0,
+        -3.752,
+        3.357,
+        0.568,
+        3.752
+      ],
+      "tris": 1908,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1808,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 100,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_bitumen#2": {
+      "node": "res_bitumen__v2",
+      "key": "res_bitumen",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 4.054,
+      "d": 4.666,
+      "h": 0.213,
+      "airH": 0.213,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.027,
+        0,
+        -2.333,
+        2.027,
+        0.213,
+        2.333
+      ],
+      "tris": 1252,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1152,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 100,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_coal#0": {
+      "node": "res_coal__v0",
+      "key": "res_coal",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.48,
+      "d": 11.104,
+      "h": 5.681,
+      "airH": 5.681,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -6.425,
+        0,
+        -6.876,
+        5.055,
+        5.681,
+        4.228
+      ],
+      "tris": 524,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 224,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 60,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 240,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_coal#1": {
+      "node": "res_coal__v1",
+      "key": "res_coal",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 7.491,
+      "d": 6.614,
+      "h": 3.056,
+      "airH": 3.056,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -4.201,
+        0,
+        -4.473,
+        3.29,
+        3.056,
+        2.141
+      ],
+      "tris": 428,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 224,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 156,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_coal#2": {
+      "node": "res_coal__v2",
+      "key": "res_coal",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 4.676,
+      "d": 4.396,
+      "h": 1.54,
+      "airH": 1.54,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.033,
+        0,
+        -2.796,
+        2.643,
+        1.54,
+        1.6
+      ],
+      "tris": 332,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 224,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 36,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 72,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_copper#0": {
+      "node": "res_copper__v0",
+      "key": "res_copper",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 10.694,
+      "d": 11.439,
+      "h": 4.567,
+      "airH": 4.566,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.591,
+        0,
+        -5.595,
+        5.102,
+        4.566,
+        5.845
+      ],
+      "tris": 828,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 708,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_copper#1": {
+      "node": "res_copper__v1",
+      "key": "res_copper",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 7.366,
+      "d": 6.346,
+      "h": 2.743,
+      "airH": 2.743,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.362,
+        0,
+        -3.358,
+        4.005,
+        2.743,
+        2.988
+      ],
+      "tris": 456,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 372,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_copper#2": {
+      "node": "res_copper__v2",
+      "key": "res_copper",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 1.548,
+      "d": 2.501,
+      "h": 1.678,
+      "airH": 1.677,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.727,
+        0,
+        -1.222,
+        0.822,
+        1.677,
+        1.28
+      ],
+      "tris": 168,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 120,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_diamond#0": {
+      "node": "res_diamond__v0",
+      "key": "res_diamond",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.009,
+      "d": 11.633,
+      "h": 4.48,
+      "airH": 4.48,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -6.071,
+        0,
+        -6.37,
+        4.939,
+        4.48,
+        5.262
+      ],
+      "tris": 3408,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2592,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 30,
+          "fam": "sand",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 750,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 36,
+          "fam": "wood",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_diamond#1": {
+      "node": "res_diamond__v1",
+      "key": "res_diamond",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.073,
+      "d": 6.991,
+      "h": 1.872,
+      "airH": 1.872,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.089,
+        0,
+        -3.579,
+        2.984,
+        1.872,
+        3.413
+      ],
+      "tris": 1892,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1356,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 30,
+          "fam": "sand",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 470,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 36,
+          "fam": "wood",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_diamond#2": {
+      "node": "res_diamond__v2",
+      "key": "res_diamond",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.397,
+      "d": 2.975,
+      "h": 0.64,
+      "airH": 0.64,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.685,
+        0,
+        -1.435,
+        1.712,
+        0.64,
+        1.54
+      ],
+      "tris": 724,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 504,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 30,
+          "fam": "sand",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 190,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_emerald#0": {
+      "node": "res_emerald__v0",
+      "key": "res_emerald",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 8.142,
+      "d": 11.382,
+      "h": 3.516,
+      "airH": 3.516,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.426,
+        0,
+        -5.827,
+        2.715,
+        3.516,
+        5.556
+      ],
+      "tris": 4956,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 4836,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_emerald#1": {
+      "node": "res_emerald__v1",
+      "key": "res_emerald",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.842,
+      "d": 5.977,
+      "h": 2.348,
+      "airH": 2.348,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.548,
+        0,
+        -2.43,
+        3.294,
+        2.348,
+        3.547
+      ],
+      "tris": 1656,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1572,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_emerald#2": {
+      "node": "res_emerald__v2",
+      "key": "res_emerald",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 2.488,
+      "d": 2.132,
+      "h": 1.294,
+      "airH": 1.293,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.304,
+        0,
+        -1.128,
+        1.185,
+        1.293,
+        1.003
+      ],
+      "tris": 288,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 240,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_gold#0": {
+      "node": "res_gold__v0",
+      "key": "res_gold",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.939,
+      "d": 10.15,
+      "h": 3.94,
+      "airH": 3.94,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -6.057,
+        0,
+        -4.963,
+        5.882,
+        3.94,
+        5.187
+      ],
+      "tris": 3240,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 720,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 2520,
+          "fam": "brass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_gold#1": {
+      "node": "res_gold__v1",
+      "key": "res_gold",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 7.054,
+      "d": 7.234,
+      "h": 2.691,
+      "airH": 2.691,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.546,
+        0,
+        -3.318,
+        3.508,
+        2.691,
+        3.916
+      ],
+      "tris": 1188,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 372,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 816,
+          "fam": "brass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_gold#2": {
+      "node": "res_gold__v2",
+      "key": "res_gold",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 2.059,
+      "d": 2.698,
+      "h": 1.599,
+      "airH": 1.599,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.851,
+        0,
+        -1.332,
+        1.208,
+        1.599,
+        1.366
+      ],
+      "tris": 264,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 144,
+          "fam": "brass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_gypsum#0": {
+      "node": "res_gypsum__v0",
+      "key": "res_gypsum",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 8.404,
+      "d": 7.466,
+      "h": 1.552,
+      "airH": 1.552,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -4.589,
+        0,
+        -3.802,
+        3.815,
+        1.552,
+        3.664
+      ],
+      "tris": 900,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 900,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_gypsum#1": {
+      "node": "res_gypsum__v1",
+      "key": "res_gypsum",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 4.373,
+      "d": 4.469,
+      "h": 0.734,
+      "airH": 0.734,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.129,
+        0,
+        -2.082,
+        2.244,
+        0.734,
+        2.387
+      ],
+      "tris": 504,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 504,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_gypsum#2": {
+      "node": "res_gypsum__v2",
+      "key": "res_gypsum",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 2.497,
+      "d": 3.52,
+      "h": 0.4,
+      "airH": 0.4,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.932,
+        0,
+        -1.773,
+        0.566,
+        0.4,
+        1.747
+      ],
+      "tris": 204,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 204,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_halite#0": {
+      "node": "res_halite__v0",
+      "key": "res_halite",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.786,
+      "d": 10.773,
+      "h": 1.7,
+      "airH": 1.7,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.893,
+        0,
+        -5.387,
+        5.893,
+        1.7,
+        5.387
+      ],
+      "tris": 624,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 624,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_halite#1": {
+      "node": "res_halite__v1",
+      "key": "res_halite",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 7.642,
+      "d": 7.072,
+      "h": 1.013,
+      "airH": 1.013,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.821,
+        0,
+        -3.568,
+        3.821,
+        1.013,
+        3.504
+      ],
+      "tris": 504,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 504,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_halite#2": {
+      "node": "res_halite__v2",
+      "key": "res_halite",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 4.639,
+      "d": 4.3,
+      "h": 0.441,
+      "airH": 0.409,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.319,
+        -0.032,
+        -2.15,
+        2.319,
+        0.409,
+        2.15
+      ],
+      "tris": 420,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 420,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_iron#0": {
+      "node": "res_iron__v0",
+      "key": "res_iron",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 10.609,
+      "d": 11.6,
+      "h": 4.005,
+      "airH": 4.005,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -4.84,
+        0,
+        -5.876,
+        5.768,
+        4.005,
+        5.724
+      ],
+      "tris": 852,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 732,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_iron#1": {
+      "node": "res_iron__v1",
+      "key": "res_iron",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.014,
+      "d": 7.702,
+      "h": 2.797,
+      "airH": 2.797,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.331,
+        0,
+        -3.957,
+        2.683,
+        2.797,
+        3.745
+      ],
+      "tris": 456,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 372,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_iron#2": {
+      "node": "res_iron__v2",
+      "key": "res_iron",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 1.438,
+      "d": 3.568,
+      "h": 1.433,
+      "airH": 1.433,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.648,
+        0,
+        -1.857,
+        0.79,
+        1.433,
+        1.711
+      ],
+      "tris": 168,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 120,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_jade#0": {
+      "node": "res_jade__v0",
+      "key": "res_jade",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 9.769,
+      "d": 8.296,
+      "h": 3.703,
+      "airH": 3.702,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -4.885,
+        0,
+        -3.375,
+        4.885,
+        3.702,
+        4.922
+      ],
+      "tris": 1876,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 960,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 120,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 560,
+          "fam": "bone",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 224,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 12,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_jade#1": {
+      "node": "res_jade__v1",
+      "key": "res_jade",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.35,
+      "d": 5.01,
+      "h": 2.275,
+      "airH": 2.275,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.175,
+        0,
+        -1.811,
+        3.175,
+        2.275,
+        3.199
+      ],
+      "tris": 1352,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 684,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 84,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 348,
+          "fam": "bone",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 224,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 12,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_jade#2": {
+      "node": "res_jade__v2",
+      "key": "res_jade",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.908,
+      "d": 3.329,
+      "h": 1.314,
+      "airH": 1.314,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.954,
+        0,
+        -1.361,
+        1.954,
+        1.314,
+        1.969
+      ],
+      "tris": 792,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 408,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 48,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 224,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 100,
+          "fam": "bone",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 12,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_lodestone#0": {
+      "node": "res_lodestone__v0",
+      "key": "res_lodestone",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 10.229,
+      "d": 10.695,
+      "h": 3.203,
+      "airH": 3.203,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.259,
+        0,
+        -4.965,
+        4.97,
+        3.203,
+        5.73
+      ],
+      "tris": 5940,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1176,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 4716,
+          "fam": "iron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 48,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_lodestone#1": {
+      "node": "res_lodestone__v1",
+      "key": "res_lodestone",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.958,
+      "d": 6.224,
+      "h": 2.115,
+      "airH": 2.115,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.712,
+        0,
+        -3.853,
+        3.246,
+        2.115,
+        2.371
+      ],
+      "tris": 2652,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 840,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1776,
+          "fam": "iron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 36,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_lodestone#2": {
+      "node": "res_lodestone__v2",
+      "key": "res_lodestone",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 2.894,
+      "d": 2.624,
+      "h": 1.272,
+      "airH": 1.272,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.998,
+        0,
+        -1.922,
+        0.896,
+        1.272,
+        0.702
+      ],
+      "tris": 924,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 504,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 396,
+          "fam": "iron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 24,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_marble#0": {
+      "node": "res_marble__v0",
+      "key": "res_marble",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 9.729,
+      "d": 12.397,
+      "h": 4.8,
+      "airH": 4.8,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.329,
+        0,
+        -7.42,
+        4.4,
+        4.8,
+        4.977
+      ],
+      "tris": 624,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 624,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_marble#1": {
+      "node": "res_marble__v1",
+      "key": "res_marble",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 5.799,
+      "d": 7.732,
+      "h": 2.028,
+      "airH": 2.028,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.86,
+        0,
+        -3.822,
+        2.939,
+        2.028,
+        3.91
+      ],
+      "tris": 348,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 348,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_marble#2": {
+      "node": "res_marble__v2",
+      "key": "res_marble",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.853,
+      "d": 3.899,
+      "h": 0.846,
+      "airH": 0.846,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.767,
+        0,
+        -1.883,
+        2.086,
+        0.846,
+        2.017
+      ],
+      "tris": 144,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 144,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_nickel#0": {
+      "node": "res_nickel__v0",
+      "key": "res_nickel",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.596,
+      "d": 8.316,
+      "h": 4.006,
+      "airH": 4.006,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.656,
+        0,
+        -6.075,
+        5.94,
+        4.006,
+        2.241
+      ],
+      "tris": 1248,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 288,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 840,
+          "fam": "brass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_nickel#1": {
+      "node": "res_nickel__v1",
+      "key": "res_nickel",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 7.907,
+      "d": 4.972,
+      "h": 2.668,
+      "airH": 2.668,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.946,
+        0,
+        -3.053,
+        3.961,
+        2.668,
+        1.919
+      ],
+      "tris": 660,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 156,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 420,
+          "fam": "brass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_nickel#2": {
+      "node": "res_nickel__v2",
+      "key": "res_nickel",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 2.766,
+      "d": 1.814,
+      "h": 1.407,
+      "airH": 1.407,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.6,
+        0,
+        -0.855,
+        1.166,
+        1.407,
+        0.959
+      ],
+      "tris": 192,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 48,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 96,
+          "fam": "brass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_oil#0": {
+      "node": "res_oil__v0",
+      "key": "res_oil",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.357,
+      "d": 11.933,
+      "h": 0.628,
+      "airH": 0.628,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -6.06,
+        0,
+        -6.407,
+        5.297,
+        0.628,
+        5.526
+      ],
+      "tris": 5860,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1792,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 2844,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 864,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 360,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_oil#1": {
+      "node": "res_oil__v1",
+      "key": "res_oil",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.914,
+      "d": 6.828,
+      "h": 0.37,
+      "airH": 0.37,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.258,
+        0,
+        -3.219,
+        3.657,
+        0.37,
+        3.609
+      ],
+      "tris": 3816,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1344,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1656,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 576,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 240,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_oil#2": {
+      "node": "res_oil__v2",
+      "key": "res_oil",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.661,
+      "d": 3.598,
+      "h": 0.229,
+      "airH": 0.228,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.124,
+        0,
+        -1.422,
+        1.536,
+        0.228,
+        2.176
+      ],
+      "tris": 2012,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 896,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 708,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 288,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_opal#0": {
+      "node": "res_opal__v0",
+      "key": "res_opal",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.262,
+      "d": 10.316,
+      "h": 4.706,
+      "airH": 4.706,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.307,
+        0,
+        -3.836,
+        5.955,
+        4.706,
+        6.48
+      ],
+      "tris": 3582,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 552,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2880,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 30,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_opal#1": {
+      "node": "res_opal__v1",
+      "key": "res_opal",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 5.907,
+      "d": 7.214,
+      "h": 2.433,
+      "airH": 2.432,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.037,
+        0,
+        -3.262,
+        2.87,
+        2.432,
+        3.952
+      ],
+      "tris": 1218,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 264,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 840,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 30,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_opal#2": {
+      "node": "res_opal__v2",
+      "key": "res_opal",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.404,
+      "d": 4.255,
+      "h": 1.589,
+      "airH": 1.589,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.352,
+        0,
+        -1.983,
+        2.052,
+        1.589,
+        2.272
+      ],
+      "tris": 258,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 84,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 96,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 30,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_peat#0": {
+      "node": "res_peat__v0",
+      "key": "res_peat",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 10.834,
+      "d": 9.85,
+      "h": 3.072,
+      "airH": 3.072,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.78,
+        0,
+        -5.909,
+        5.054,
+        3.072,
+        3.94
+      ],
+      "tris": 1104,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 936,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 168,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_peat#1": {
+      "node": "res_peat__v1",
+      "key": "res_peat",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 7.091,
+      "d": 6.518,
+      "h": 1.664,
+      "airH": 1.664,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.499,
+        0,
+        -3.847,
+        3.592,
+        1.664,
+        2.671
+      ],
+      "tris": 876,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 708,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 168,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_peat#2": {
+      "node": "res_peat__v2",
+      "key": "res_peat",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 4.313,
+      "d": 4.012,
+      "h": 0.82,
+      "airH": 0.82,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.344,
+        0,
+        -2.382,
+        1.969,
+        0.82,
+        1.631
+      ],
+      "tris": 648,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 480,
+          "fam": "earth",
+          "lib": "earth.floor.packed",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 168,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_potash#0": {
+      "node": "res_potash__v0",
+      "key": "res_potash",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 12.168,
+      "d": 10.919,
+      "h": 0.912,
+      "airH": 0.912,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -6.084,
+        0,
+        -5.179,
+        6.084,
+        0.912,
+        5.741
+      ],
+      "tris": 1000,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1000,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_potash#1": {
+      "node": "res_potash__v1",
+      "key": "res_potash",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 7.318,
+      "d": 7.443,
+      "h": 0.593,
+      "airH": 0.593,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.659,
+        0,
+        -3.721,
+        3.659,
+        0.593,
+        3.721
+      ],
+      "tris": 904,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 904,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_potash#2": {
+      "node": "res_potash__v2",
+      "key": "res_potash",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 4.958,
+      "d": 4.165,
+      "h": 0.365,
+      "airH": 0.365,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.479,
+        0,
+        -2.082,
+        2.479,
+        0.365,
+        2.082
+      ],
+      "tris": 808,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 808,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_quartz#0": {
+      "node": "res_quartz__v0",
+      "key": "res_quartz",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.587,
+      "d": 10.228,
+      "h": 3.295,
+      "airH": 3.295,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -6.089,
+        0,
+        -4.62,
+        5.498,
+        3.295,
+        5.608
+      ],
+      "tris": 3738,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 240,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 3402,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_quartz#1": {
+      "node": "res_quartz__v1",
+      "key": "res_quartz",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 5.751,
+      "d": 7.342,
+      "h": 2.036,
+      "airH": 2.036,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.395,
+        0,
+        -3.786,
+        3.356,
+        2.036,
+        3.556
+      ],
+      "tris": 1188,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 72,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 108,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1008,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_quartz#2": {
+      "node": "res_quartz__v2",
+      "key": "res_quartz",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 1.836,
+      "d": 3.156,
+      "h": 1.197,
+      "airH": 1.197,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.931,
+        0,
+        -1.591,
+        0.905,
+        1.197,
+        1.565
+      ],
+      "tris": 324,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 24,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 252,
+          "fam": "glass",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_rare_earth#0": {
+      "node": "res_rare_earth__v0",
+      "key": "res_rare_earth",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 9.512,
+      "d": 9.123,
+      "h": 4.171,
+      "airH": 4.171,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -4.721,
+        0,
+        -4.35,
+        4.791,
+        4.171,
+        4.773
+      ],
+      "tris": 3648,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 3528,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_rare_earth#1": {
+      "node": "res_rare_earth__v1",
+      "key": "res_rare_earth",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 5.965,
+      "d": 5.536,
+      "h": 3.255,
+      "airH": 3.255,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.869,
+        0,
+        -2.72,
+        3.096,
+        3.255,
+        2.816
+      ],
+      "tris": 1668,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1584,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_rare_earth#2": {
+      "node": "res_rare_earth__v2",
+      "key": "res_rare_earth",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 2.552,
+      "d": 2.745,
+      "h": 1.518,
+      "airH": 1.518,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.441,
+        0,
+        -1.231,
+        1.11,
+        1.518,
+        1.514
+      ],
+      "tris": 432,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 384,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_saltpeter#0": {
+      "node": "res_saltpeter__v0",
+      "key": "res_saltpeter",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 7.78,
+      "d": 8.967,
+      "h": 4.156,
+      "airH": 4.156,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -4.306,
+        0,
+        -2.931,
+        3.474,
+        4.156,
+        6.036
+      ],
+      "tris": 3280,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1800,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1360,
+          "fam": "sand",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_saltpeter#1": {
+      "node": "res_saltpeter__v1",
+      "key": "res_saltpeter",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 3.283,
+      "d": 6.818,
+      "h": 2.368,
+      "airH": 2.368,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.461,
+        0,
+        -2.684,
+        1.821,
+        2.368,
+        4.134
+      ],
+      "tris": 1804,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 840,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 880,
+          "fam": "sand",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_saltpeter#2": {
+      "node": "res_saltpeter__v2",
+      "key": "res_saltpeter",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.397,
+      "d": 3.941,
+      "h": 1.259,
+      "airH": 1.259,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.78,
+        0,
+        -1.485,
+        1.618,
+        1.259,
+        2.456
+      ],
+      "tris": 688,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 240,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 400,
+          "fam": "sand",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_silica#0": {
+      "node": "res_silica__v0",
+      "key": "res_silica",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 12.772,
+      "d": 11.314,
+      "h": 3.2,
+      "airH": 3.2,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -7.023,
+        0,
+        -5.429,
+        5.748,
+        3.2,
+        5.885
+      ],
+      "tris": 1548,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 716,
+          "fam": "sand",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 12,
+          "fam": "wood",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 100,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 720,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_silica#1": {
+      "node": "res_silica__v1",
+      "key": "res_silica",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.863,
+      "d": 6.256,
+      "h": 1.768,
+      "airH": 1.768,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.411,
+        0,
+        -3.432,
+        3.452,
+        1.768,
+        2.825
+      ],
+      "tris": 1236,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 644,
+          "fam": "sand",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 12,
+          "fam": "wood",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 100,
+          "fam": "water",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 480,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_silica#2": {
+      "node": "res_silica__v2",
+      "key": "res_silica",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 4.194,
+      "d": 3.685,
+      "h": 0.896,
+      "airH": 0.896,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.983,
+        0,
+        -2.106,
+        2.211,
+        0.896,
+        1.579
+      ],
+      "tris": 800,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 560,
+          "fam": "sand",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 240,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_silver#0": {
+      "node": "res_silver__v0",
+      "key": "res_silver",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 10.983,
+      "d": 10.876,
+      "h": 4.585,
+      "airH": 4.584,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.109,
+        0,
+        -5.122,
+        5.873,
+        4.584,
+        5.754
+      ],
+      "tris": 2832,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 420,
+          "fam": "iron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2292,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_silver#1": {
+      "node": "res_silver__v1",
+      "key": "res_silver",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 5.618,
+      "d": 6.636,
+      "h": 2.729,
+      "airH": 2.729,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.766,
+        0,
+        -3.851,
+        2.852,
+        2.729,
+        2.785
+      ],
+      "tris": 1188,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 204,
+          "fam": "iron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 900,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_silver#2": {
+      "node": "res_silver__v2",
+      "key": "res_silver",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.655,
+      "d": 1.824,
+      "h": 1.528,
+      "airH": 1.528,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.741,
+        0,
+        -0.938,
+        1.914,
+        1.528,
+        0.886
+      ],
+      "tris": 336,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 72,
+          "fam": "iron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 216,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_sulfur#0": {
+      "node": "res_sulfur__v0",
+      "key": "res_sulfur",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 12.242,
+      "d": 13.47,
+      "h": 3.524,
+      "airH": 3.524,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.841,
+        0,
+        -7.25,
+        6.401,
+        3.524,
+        6.22
+      ],
+      "tris": 2374,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2064,
+          "fam": "sulphur",
+          "lib": "ground.sulphur",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 310,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_sulfur#1": {
+      "node": "res_sulfur__v1",
+      "key": "res_sulfur",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 8.546,
+      "d": 7.481,
+      "h": 1.892,
+      "airH": 1.892,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.695,
+        0,
+        -3.089,
+        4.851,
+        1.892,
+        4.392
+      ],
+      "tris": 1744,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1524,
+          "fam": "sulphur",
+          "lib": "ground.sulphur",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 220,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_sulfur#2": {
+      "node": "res_sulfur__v2",
+      "key": "res_sulfur",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 4.224,
+      "d": 3.802,
+      "h": 0.917,
+      "airH": 0.917,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.112,
+        0,
+        -1.901,
+        2.112,
+        0.917,
+        1.901
+      ],
+      "tris": 1114,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 984,
+          "fam": "sulphur",
+          "lib": "ground.sulphur",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 130,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_tin#0": {
+      "node": "res_tin__v0",
+      "key": "res_tin",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.57,
+      "d": 10.328,
+      "h": 4.397,
+      "airH": 4.397,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.592,
+        0,
+        -5.12,
+        5.978,
+        4.397,
+        5.208
+      ],
+      "tris": 3888,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 480,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 3408,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_tin#1": {
+      "node": "res_tin__v1",
+      "key": "res_tin",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 5.889,
+      "d": 5.561,
+      "h": 3.018,
+      "airH": 3.018,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.609,
+        0,
+        -1.789,
+        3.28,
+        3.018,
+        3.773
+      ],
+      "tris": 1332,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 252,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1080,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_tin#2": {
+      "node": "res_tin__v2",
+      "key": "res_tin",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.079,
+      "d": 1.396,
+      "h": 1.62,
+      "airH": 1.62,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.791,
+        0,
+        -0.583,
+        1.288,
+        1.62,
+        0.813
+      ],
+      "tris": 240,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 96,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 144,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_turquoise#0": {
+      "node": "res_turquoise__v0",
+      "key": "res_turquoise",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 10.424,
+      "d": 11.729,
+      "h": 3.903,
+      "airH": 3.903,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -4.843,
+        0,
+        -5.593,
+        5.581,
+        3.903,
+        6.137
+      ],
+      "tris": 3820,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 3700,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_turquoise#1": {
+      "node": "res_turquoise__v1",
+      "key": "res_turquoise",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 6.989,
+      "d": 5.903,
+      "h": 2.485,
+      "airH": 2.485,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.91,
+        0,
+        -2.351,
+        3.08,
+        2.485,
+        3.552
+      ],
+      "tris": 1484,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1400,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_turquoise#2": {
+      "node": "res_turquoise__v2",
+      "key": "res_turquoise",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.357,
+      "d": 3.384,
+      "h": 1.341,
+      "airH": 1.341,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.388,
+        0,
+        -2.086,
+        1.969,
+        1.341,
+        1.299
+      ],
+      "tris": 168,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 120,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_zinc#0": {
+      "node": "res_zinc__v0",
+      "key": "res_zinc",
+      "v": 0,
+      "variantName": "High Grade (x2.0)",
+      "w": 11.546,
+      "d": 10.264,
+      "h": 3.645,
+      "airH": 3.644,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -5.265,
+        0,
+        -5.943,
+        6.281,
+        3.644,
+        4.321
+      ],
+      "tris": 1904,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1784,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_zinc#1": {
+      "node": "res_zinc__v1",
+      "key": "res_zinc",
+      "v": 1,
+      "variantName": "Medium Grade (x1.0)",
+      "w": 7.556,
+      "d": 6.906,
+      "h": 2.835,
+      "airH": 2.835,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -4.001,
+        0,
+        -3.726,
+        3.556,
+        2.835,
+        3.18
+      ],
+      "tris": 1048,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 84,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 964,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "res_zinc#2": {
+      "node": "res_zinc__v2",
+      "key": "res_zinc",
+      "v": 2,
+      "variantName": "Low Grade (x0.5)",
+      "w": 3.259,
+      "d": 3.485,
+      "h": 1.432,
+      "airH": 1.432,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.447,
+        0,
+        -1.097,
+        1.812,
+        1.432,
+        2.388
+      ],
+      "tris": 432,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 48,
+          "fam": "stone",
+          "lib": "rock.rock_boulder_dry",
+          "texDir": "kits/resources/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 384,
+          "fam": "plain",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    }
+  }
+}

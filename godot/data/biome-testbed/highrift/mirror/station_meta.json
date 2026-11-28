@@ -1,0 +1,55 @@
+{
+  "biome": "highrift",
+  "station": "mirror",
+  "page": "biomes/highrift/dist/highrift-mirror.html",
+  "box": [
+    -424,
+    -504,
+    56,
+    -24
+  ],
+  "hero_view": {
+    "name": "The fault mirror over the lake",
+    "pos": [
+      -300,
+      2922.4,
+      -52
+    ],
+    "target": [
+      0,
+      3233.07,
+      -1082.55
+    ],
+    "agl": 14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The fault mirror over the lake",
+      "pos": [
+        -300,
+        2922.4,
+        -52
+      ],
+      "target": [
+        0,
+        3233.07,
+        -1082.55
+      ],
+      "agl": 14,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 2,
+    "instances": 1023,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 13,
+    "textures": 2,
+    "records": 2,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

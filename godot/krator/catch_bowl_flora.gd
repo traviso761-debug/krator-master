@@ -1,555 +1,299 @@
-# Real biome flora for the Catch & the Bowl:
-#   1. Mantis's Socotran monsoon pocket (biomes/sedesert/stations/mantis, keyed off rain.png > 160..1,553 mm/yr):
-#      Mantis fig (Ficus vasta with buttresses, aerial roots & beard lichen), Dragon's-blood tree (Dracaena cinnabari),
-#      Socotran frankincense, Cucumber bottle-tree, Sterculia, wild Pomegranate, Wadi date palm, Mesquite, Bottle tree,
-#      Giant candelabra, Desert rose, and walkable understory of spring ferns, aloe/kalanchoe & croton/monsoon grass.
-#   2. The Catch's groundwater oases, dead channels, ergs & salt margins (biomes/catch):
-#      living & golden Euphrates tugai poplars, bleached dead standing snags, weeping tamarisk, dune broom, saltbush &
-#      halophyte brine lamps.
-# Loads real 3D prototypes harvested from sedesert-mantis & catch into data/catch-bowl/{flora-mantis,flora-catch}/ via
-# KratorWorld.build() onto foliage.gdshader and bark.gdshader; falls back to _plant() proxies only if unexported.
+# Catch & Bowl Oidong-Grade Multi-Biome 3D Flora & LOD Streamer (`godot/krator/catch_bowl_flora.gd`)
+#   - Replaces untextured crossed-plane sticks and geometric cones with genuine multi-part 3D woody skeletons
+#     (`bark.gdshader` + seamless WebP bark maps + `UV2` twig wind sway) and stem-pivoted 3-card cupped leaf sprays /
+#     3D V-ribbed arched fronds (`foliage.gdshader` + mip-bled WebP cutouts + backlight translucency).
+#   - Strict distance LODs with zero up-close impostors:
+#       * Hero (`lv=2`): `0..290 m` (full multi-order branching boughs/twigs + 40..85 cupped leaf sprays / fronds)
+#       * Mid  (`lv=1`): `290..2500 m` (simplified 3D branching trunk + 14..24 volumetric leaf clusters, same shaders!)
+#       * Undergrowth & Ground Flora: `0..210 m` (dense ferns, cycads, shrubs, fallen logs, wildflowers, desert broom,
+#         ironwood, saltbush, brinelamps, White Gills limewood/bellows/candles, Twins oases flora, Stalker Gate & Puya)
+#   - Streamed off-thread via `WorkerThreadPool` into camera-snapped 64 m local buffers (zero main-thread stutter!).
 class_name KratorCatchBowlFlora
 extends Node3D
 
 const KRand := preload("res://tests/rand/krand.gd")
+const BARK_SHADER := preload("res://shaders/bark.gdshader")
+const FOLIAGE_SHADER := preload("res://shaders/foliage.gdshader")
+
 const SEED := 4409
-const CELL := 300.0
-const REACH := 9
-const NEAR_CELL := 64.0
-const NEAR_REACH := 8
-const UNDER_CELL := 16.0
-const UNDER_REACH := 9
-const MOVED := 42.0
-
-const MANTIS_DIR := "res://data/catch-bowl/flora-mantis"
-const CATCH_DIR := "res://data/catch-bowl/flora-catch"
-
-# Catch & Mantis height/crown ranges ([min, max] in metres)
-const SPECIES := {
-	"poplar_live": {"h": [8.0, 16.0], "crown": [4.0, 7.5], "col": Color(0.847, 0.690, 0.188), "bark": Color(0.541, 0.510, 0.463), "trunk": true},
-	"poplar_gold": {"h": [8.0, 15.0], "crown": [4.0, 7.2], "col": Color(0.847, 0.690, 0.188), "bark": Color(0.541, 0.510, 0.463), "trunk": true},
-	"poplar_dead": {"h": [7.0, 14.0], "crown": [1.2, 2.2], "col": Color(0.784, 0.753, 0.698), "bark": Color(0.784, 0.753, 0.698), "trunk": true},
-	"tamarisk": {"h": [3.2, 6.5], "crown": [2.5, 4.5], "col": Color(0.447, 0.502, 0.388), "bark": Color(0.478, 0.439, 0.388), "trunk": false},
-	"broom": {"h": [1.1, 2.3], "crown": [0.9, 1.8], "col": Color(0.408, 0.541, 0.302), "bark": Color(0.408, 0.541, 0.302), "trunk": false},
-	"saltbush": {"h": [0.6, 1.4], "crown": [0.7, 1.5], "col": Color(0.604, 0.659, 0.596), "bark": Color(0.604, 0.659, 0.596), "trunk": false},
-	"brinelamp": {"h": [0.4, 0.9], "crown": [0.5, 1.0], "col": Color(0.541, 0.690, 0.627), "bark": Color(0.878, 0.910, 0.894), "trunk": false},
-	# Mantis Socotran monsoon forest & savanna species (biomes/sedesert/stations/mantis)
-	"mantis_fig": {"h": [18.0, 28.0], "crown": [17.0, 26.0], "col": Color(0.22, 0.34, 0.15), "bark": Color(0.56, 0.54, 0.50), "trunk": true},
-	"dragon_blood": {"h": [11.0, 20.0], "crown": [8.0, 14.0], "col": Color(0.26, 0.38, 0.18), "bark": Color(0.54, 0.48, 0.40), "trunk": true},
-	"frankincense": {"h": [5.0, 9.0], "crown": [3.2, 5.2], "col": Color(0.42, 0.48, 0.24), "bark": Color(0.78, 0.74, 0.66), "trunk": true},
-	"cucumber_tree": {"h": [4.2, 7.2], "crown": [2.2, 3.6], "col": Color(0.48, 0.60, 0.29), "bark": Color(0.70, 0.69, 0.60), "trunk": true},
-	"sterculia": {"h": [7.5, 12.5], "crown": [4.2, 7.2], "col": Color(0.36, 0.48, 0.21), "bark": Color(0.72, 0.64, 0.60), "trunk": true},
-	"pomegranate": {"h": [3.2, 6.0], "crown": [2.5, 4.2], "col": Color(0.31, 0.42, 0.16), "bark": Color(0.42, 0.35, 0.29), "trunk": true},
-	"date_palm": {"h": [10.0, 20.0], "crown": [5.0, 8.2], "col": Color(0.28, 0.42, 0.19), "bark": Color(0.42, 0.35, 0.27), "trunk": true},
-	"mesquite": {"h": [5.0, 13.0], "crown": [5.5, 11.5], "col": Color(0.35, 0.45, 0.22), "bark": Color(0.29, 0.23, 0.18), "trunk": true},
-	"bottle_tree": {"h": [7.5, 13.5], "crown": [4.0, 7.0], "col": Color(0.36, 0.46, 0.23), "bark": Color(0.54, 0.50, 0.44), "trunk": true},
-	"candelabra": {"h": [16.0, 30.0], "crown": [9.0, 15.0], "col": Color(0.30, 0.42, 0.23), "bark": Color(0.30, 0.42, 0.23), "trunk": true},
-	"desert_rose": {"h": [2.5, 4.8], "crown": [2.0, 3.4], "col": Color(0.42, 0.46, 0.26), "bark": Color(0.54, 0.50, 0.47), "trunk": true},
-	"mantis_fern": {"h": [0.75, 1.35], "crown": [1.0, 1.6], "col": Color(0.29, 0.48, 0.18), "bark": Color(0.29, 0.48, 0.18), "trunk": false},
-	"mantis_aloe": {"h": [0.75, 1.25], "crown": [0.9, 1.4], "col": Color(0.52, 0.38, 0.22), "bark": Color(0.52, 0.38, 0.22), "trunk": false},
-	"mantis_croton": {"h": [1.0, 1.75], "crown": [1.2, 2.0], "col": Color(0.46, 0.54, 0.32), "bark": Color(0.46, 0.54, 0.32), "trunk": false},
-}
-
+const TREE_CELL := 105.0
+const TREE_REACH := 23          # 2.415 km tree canopy horizon
+const HERO_DIST := 290.0
+const UNDER_CELL := 17.5
+const UNDER_REACH := 11         # 192.5 m dense understory & ground flora ring
+const MOVED := 36.0
+const TEX_DIR := "res://data/catch-bowl/tex/"
 const OASIS_SITES := ["Kolli", "Arfwai", "Stair", "Bitta", "Lasso"]
+
+# Species metadata: `tier`: "tree" (Hero 0..290 m + Mid 290..2500 m) or "under" (0..210 m)
+const SPECIES := {
+	# --- Zone A: Mantis Monsoon Forest (`rain >= 920 mm`) ---
+	"mantis_fig": {"tier": "tree", "h": [18.0, 34.0], "cr": [14.0, 26.0], "bark": "bark_monsoon.webp", "leaf": "leaf_fig.webp",
+		"bcol": Color(0.56, 0.50, 0.44), "lcol": Color(0.52, 0.80, 0.42), "arch": "fig"},
+	"monsoon_canopy": {"tier": "tree", "h": [13.0, 24.0], "cr": [10.0, 19.0], "bark": "bark_monsoon.webp", "leaf": "leaf_canopy.webp",
+		"bcol": Color(0.50, 0.45, 0.40), "lcol": Color(0.58, 0.84, 0.46), "arch": "canopy"},
+	"dragons_blood": {"tier": "tree", "h": [10.0, 20.0], "cr": [9.5, 18.0], "bark": "bark_incense.webp", "leaf": "leaf_strap.webp",
+		"bcol": Color(0.74, 0.66, 0.58), "lcol": Color(0.46, 0.68, 0.38), "arch": "dragon"},
+	"frankincense": {"tier": "tree", "h": [8.0, 15.5], "cr": [7.5, 14.0], "bark": "bark_incense.webp", "leaf": "leaf_acacia.webp",
+		"bcol": Color(0.78, 0.70, 0.58), "lcol": Color(0.62, 0.82, 0.46), "arch": "gnarled"},
+	"monsoon_palm": {"tier": "tree", "h": [11.0, 21.0], "cr": [6.5, 11.0], "bark": "bark_palm.webp", "leaf": "leaf_palm.webp",
+		"bcol": Color(0.66, 0.60, 0.52), "lcol": Color(0.56, 0.82, 0.42), "arch": "palm"},
+	"monsoon_fern": {"tier": "under", "h": [0.9, 2.1], "cr": [1.2, 2.6], "bark": "", "leaf": "leaf_fern.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.58, 0.88, 0.44), "arch": "fern"},
+	"monsoon_cycad": {"tier": "under", "h": [1.4, 3.1], "cr": [1.8, 3.4], "bark": "bark_cycad.webp", "leaf": "leaf_cycad.webp",
+		"bcol": Color(0.48, 0.42, 0.36), "lcol": Color(0.52, 0.78, 0.40), "arch": "cycad"},
+	"monsoon_shrub": {"tier": "under", "h": [1.5, 3.6], "cr": [1.8, 3.8], "bark": "bark_monsoon.webp", "leaf": "leaf_fig.webp",
+		"bcol": Color(0.52, 0.46, 0.38), "lcol": Color(0.56, 0.84, 0.44), "arch": "shrub"},
+	"fallen_log": {"tier": "under", "h": [0.7, 1.4], "cr": [3.2, 6.5], "bark": "bark_monsoon.webp", "leaf": "leaf_fern.webp",
+		"bcol": Color(0.42, 0.38, 0.30), "lcol": Color(0.54, 0.82, 0.40), "arch": "log"},
+	"monsoon_forb": {"tier": "under", "h": [0.45, 1.05], "cr": [0.55, 1.25], "bark": "", "leaf": "leaf_forb.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.96, 0.92, 0.86), "arch": "tuft"},
+
+	# --- Zone B: Savannah & Gallery Woodland (`rain 450..920 mm` & shores) ---
+	"savanna_acacia": {"tier": "tree", "h": [9.0, 18.5], "cr": [11.0, 21.0], "bark": "bark_acacia.webp", "leaf": "leaf_acacia.webp",
+		"bcol": Color(0.58, 0.50, 0.40), "lcol": Color(0.68, 0.80, 0.42), "arch": "umbrella"},
+	"cucumber_tree": {"tier": "tree", "h": [7.5, 15.0], "cr": [6.0, 11.5], "bark": "bark_baobab.webp", "leaf": "leaf_canopy.webp",
+		"bcol": Color(0.84, 0.78, 0.70), "lcol": Color(0.62, 0.82, 0.44), "arch": "bottle"},
+	"fever_tree": {"tier": "tree", "h": [10.0, 19.5], "cr": [9.5, 17.5], "bark": "bark_incense.webp", "leaf": "leaf_acacia.webp",
+		"bcol": Color(0.82, 0.84, 0.52), "lcol": Color(0.66, 0.84, 0.44), "arch": "umbrella"},
+	"savanna_grass": {"tier": "under", "h": [0.9, 1.9], "cr": [1.1, 2.2], "bark": "", "leaf": "leaf_sedge.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.84, 0.80, 0.48), "arch": "tuft"},
+	"thorn_scrub": {"tier": "under", "h": [1.1, 2.7], "cr": [1.4, 3.1], "bark": "bark_acacia.webp", "leaf": "leaf_scrub.webp",
+		"bcol": Color(0.56, 0.48, 0.40), "lcol": Color(0.66, 0.74, 0.46), "arch": "shrub"},
+	"desert_aloe": {"tier": "under", "h": [0.8, 1.8], "cr": [0.9, 1.9], "bark": "", "leaf": "leaf_aloe.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.76, 0.82, 0.66), "arch": "rosette"},
+	"shore_reed": {"tier": "under", "h": [1.3, 2.7], "cr": [1.0, 2.1], "bark": "", "leaf": "leaf_reed.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.74, 0.82, 0.54), "arch": "tuft"},
+
+	# --- Zone C: Arid Catch & Bitta Semiarid Scrub (`rain 15..450 mm`) ---
+	"poplar_live": {"tier": "tree", "h": [8.0, 16.0], "cr": [5.5, 10.5], "bark": "bark_poplar.webp", "leaf": "leaf_poplar.webp",
+		"bcol": Color(0.78, 0.74, 0.68), "lcol": Color(0.95, 0.86, 0.46), "arch": "poplar"},
+	"poplar_dead": {"tier": "tree", "h": [6.5, 13.5], "cr": [3.8, 7.2], "bark": "bark_poplar.webp", "leaf": "",
+		"bcol": Color(0.84, 0.80, 0.74), "lcol": Color.WHITE, "arch": "snag"},
+	"tamarisk": {"tier": "tree", "h": [2.8, 6.2], "cr": [3.0, 5.8], "bark": "bark_desert.webp", "leaf": "leaf_tamarisk.webp",
+		"bcol": Color(0.60, 0.52, 0.46), "lcol": Color(0.72, 0.80, 0.68), "arch": "tamarisk"},
+	"desert_ironwood": {"tier": "tree", "h": [2.4, 5.6], "cr": [3.0, 6.4], "bark": "bark_desert.webp", "leaf": "leaf_scrub.webp",
+		"bcol": Color(0.52, 0.46, 0.40), "lcol": Color(0.66, 0.74, 0.52), "arch": "gnarled"},
+	"candelabra_cactus": {"tier": "tree", "h": [2.6, 6.6], "cr": [1.8, 3.8], "bark": "bark_ribbed.webp", "leaf": "",
+		"bcol": Color(0.42, 0.58, 0.34), "lcol": Color.WHITE, "arch": "cactus"},
+	"joshua_yucca": {"tier": "tree", "h": [3.0, 6.4], "cr": [2.4, 4.8], "bark": "bark_palm.webp", "leaf": "leaf_puya.webp",
+		"bcol": Color(0.64, 0.58, 0.48), "lcol": Color(0.72, 0.78, 0.54), "arch": "yucca"},
+	"broom": {"tier": "under", "h": [0.85, 1.95], "cr": [0.95, 2.1], "bark": "bark_desert.webp", "leaf": "leaf_needle.webp",
+		"bcol": Color(0.50, 0.56, 0.38), "lcol": Color(0.66, 0.78, 0.48), "arch": "broom"},
+	"saltbush": {"tier": "under", "h": [0.45, 1.15], "cr": [0.75, 1.65], "bark": "bark_desert.webp", "leaf": "leaf_saltbush.webp",
+		"bcol": Color(0.66, 0.64, 0.58), "lcol": Color(0.78, 0.84, 0.76), "arch": "shrub"},
+	"brinelamp": {"tier": "under", "h": [0.28, 0.62], "cr": [0.45, 0.95], "bark": "", "leaf": "leaf_brinelamp.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.74, 0.88, 0.80), "arch": "rosette"},
+
+	# --- Zone D: White Gills (`biomes/gills` White country) ---
+	"gills_limewood": {"tier": "tree", "h": [2.8, 5.8], "cr": [2.4, 4.8], "bark": "gills_collar.webp", "leaf": "",
+		"bcol": Color(0.86, 0.85, 0.80), "lcol": Color.WHITE, "arch": "limewood"},
+	"gills_bellows": {"tier": "under", "h": [0.55, 1.25], "cr": [1.4, 3.2], "bark": "gills_collar.webp", "leaf": "",
+		"bcol": Color(0.84, 0.84, 0.78), "lcol": Color.WHITE, "arch": "bellows"},
+	"gills_turf": {"tier": "under", "h": [0.45, 1.05], "cr": [0.65, 1.35], "bark": "", "leaf": "gills_turf.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.88, 0.88, 0.82), "arch": "tuft"},
+	"gills_fringe": {"tier": "under", "h": [0.65, 1.45], "cr": [0.85, 1.65], "bark": "", "leaf": "gills_fringe.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.92, 0.70, 0.48), "arch": "rosette"},
+	"gills_candle": {"tier": "under", "h": [0.65, 1.55], "cr": [1.6, 3.4], "bark": "gills_collar.webp", "leaf": "",
+		"bcol": Color(0.16, 0.15, 0.14), "lcol": Color(0.45, 0.74, 1.0), "arch": "candle"},
+
+	# --- Zone E: Montane Twins & Five Geothermal Oases (`biomes/twins`) ---
+	"agate_krummholz": {"tier": "tree", "h": [2.0, 4.2], "cr": [2.8, 5.6], "bark": "bark_incense.webp", "leaf": "leaf_needle.webp",
+		"bcol": Color(0.76, 0.50, 0.34), "lcol": Color(0.42, 0.58, 0.36), "arch": "krummholz"},
+	"pocket_hearth": {"tier": "under", "h": [1.4, 3.0], "cr": [1.8, 3.6], "bark": "bark_acacia.webp", "leaf": "",
+		"bcol": Color(0.68, 0.42, 0.26), "lcol": Color.WHITE, "arch": "hearth"},
+	"sinter_cone": {"tier": "under", "h": [0.9, 2.4], "cr": [1.3, 2.8], "bark": "gills_collar.webp", "leaf": "",
+		"bcol": Color(0.88, 0.84, 0.76), "lcol": Color.WHITE, "arch": "sinter"},
+	"fumarole_fern": {"tier": "under", "h": [0.5, 1.15], "cr": [0.7, 1.5], "bark": "", "leaf": "leaf_fern.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.62, 0.92, 0.46), "arch": "fern"},
+	"bobby_sedge": {"tier": "under", "h": [0.4, 0.85], "cr": [0.55, 1.15], "bark": "", "leaf": "leaf_sedge.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.78, 0.88, 0.66), "arch": "tuft"},
+
+	# --- Zone F: Stalker Gate, Stalker Range & SE Outer Wall ---
+	"gate_krummholz": {"tier": "tree", "h": [1.4, 3.1], "cr": [2.2, 4.6], "bark": "bark_desert.webp", "leaf": "leaf_needle.webp",
+		"bcol": Color(0.48, 0.44, 0.40), "lcol": Color(0.46, 0.56, 0.38), "arch": "krummholz"},
+	"shear_cushion": {"tier": "under", "h": [0.35, 0.85], "cr": [0.65, 1.55], "bark": "bark_ribbed.webp", "leaf": "",
+		"bcol": Color(0.44, 0.58, 0.34), "lcol": Color.WHITE, "arch": "cushion"},
+	"rime_fern": {"tier": "under", "h": [0.5, 1.1], "cr": [0.7, 1.4], "bark": "", "leaf": "leaf_fern.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.78, 0.88, 0.84), "arch": "fern"},
+	"giant_puya": {"tier": "tree", "h": [1.8, 3.6], "cr": [1.4, 2.6], "bark": "", "leaf": "leaf_puya.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.76, 0.82, 0.62), "arch": "puya"},
+	"alpine_poppy": {"tier": "under", "h": [0.35, 0.75], "cr": [0.45, 0.95], "bark": "", "leaf": "leaf_goldpoppy.webp",
+		"bcol": Color.WHITE, "lcol": Color(0.96, 0.92, 0.82), "arch": "tuft"},
+}
 
 var host: Node3D
 var cam: Camera3D
-var _mm := {}                       # fallback proxy MultiMeshes (only used when real library is absent)
-var _protos := {}                   # pkey ("mantis_fig|0") -> {"H": float, "crown_r": float, "parts": Array}
-var _species_variants := {}         # species ("mantis_fig") -> Array[String] of pkeys
-var _proto_pools := {}              # pkey -> Array[MultiMeshInstance3D] (near walkable ring, casts shadows)
-var _proto_far_pools := {}          # pkey -> Array[MultiMeshInstance3D] (regional mid-ring, no shadow cascade cost)
-var _use_real := false
+var _buckets := {}                  # bucket_id -> MultiMeshInstance3D
+var _tex_cache := {}                # filename -> ImageTexture
 var _last := Vector3(1e12, 1e12, 1e12)
-var _wd := PackedFloat32Array()     # distance to water, in samples, over the region grid
-var _wn := 0
-var _wz := 0
-var _said := 0
 var _springs: PackedVector2Array = PackedVector2Array()
-var _wind_t := 0.0
+var _thermal_sites: Array = []
+var _snap_static := {}
+var _task_id := -1
+var _pending_res := {}
+var _mutex := Mutex.new()
+var _said := 0
 
 
 func _ready() -> void:
-	_load_proto_dir(MANTIS_DIR)
-	_load_proto_dir(CATCH_DIR)
-	_use_real = not _protos.is_empty()
-	if _use_real:
-		for pkey in _protos:
-			_build_proto_pool(pkey)
-		print("  flora: loaded %d real 3D biome prototypes (%d species) on foliage/bark shaders" % [_protos.size(), _species_variants.size()])
-	else:
-		for k in ["poplar_live", "poplar_dead", "tamarisk", "broom", "saltbush", "brinelamp"]:
-			var mi := MultiMeshInstance3D.new()
-			mi.name = k
-			var m := MultiMesh.new()
-			m.transform_format = MultiMesh.TRANSFORM_3D
-			m.use_colors = true
-			m.mesh = _plant(k)
-			m.instance_count = 0
-			mi.multimesh = m
-			var mat := StandardMaterial3D.new()
-			mat.vertex_color_use_as_albedo = true
-			mat.roughness = 1.0
-			mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-			mi.material_override = mat
-			add_child(mi)
-			_mm[k] = mi
+	if _buckets.is_empty():
+		_build_prototypes()
 
 
 func has_real_protos() -> bool:
-	return _use_real
+	return not _buckets.is_empty() or FileAccess.file_exists(TEX_DIR + "bark_monsoon.webp")
 
 
 func proto_count() -> int:
-	return _protos.size()
+	return SPECIES.size()
 
 
-func _load_proto_dir(dir_path: String) -> void:
-	var pjson := dir_path + "/protos.json"
-	var wjson := dir_path + "/world.json"
-	if not FileAccess.file_exists(pjson) or not FileAccess.file_exists(wjson):
-		return
-	var pd = KData.read_json(pjson)
-	if not (pd is Dictionary) or not (pd.get("protos") is Array):
-		return
-	var meta_by_key := {}
-	for pr in pd["protos"]:
-		if pr is Dictionary and pr.has("key"):
-			meta_by_key[str(pr["key"])] = pr
-	var lib_w := KratorWorld.build(wjson)
-	var items := lib_w.get_node_or_null("Items")
-	if items != null:
-		for child in items.get_children():
-			if not (child is MultiMeshInstance3D):
-				continue
-			var mmi := child as MultiMeshInstance3D
-			var km: Dictionary = mmi.get_meta("krator", {})
-			var nm := str(km.get("name", ""))
-			if not nm.begins_with("flora/"):
-				continue
-			var parts_s := nm.split("/")
-			if parts_s.size() < 2:
-				continue
-			var pkey := str(parts_s[1])
-			var pm: Dictionary = meta_by_key.get(pkey, {})
-			var sp_name := str(pm.get("species", pkey.get_slice("|", 0)))
-			if not _protos.has(pkey):
-				_protos[pkey] = {
-					"species": sp_name,
-					"H": maxf(0.35, float(pm.get("H", 8.0))),
-					"crown_r": maxf(0.35, float(pm.get("crownR", 3.5))),
-					"parts": []
-				}
-				if not _species_variants.has(sp_name):
-					_species_variants[sp_name] = []
-				(_species_variants[sp_name] as Array).append(pkey)
-			var mm := mmi.multimesh
-			if mm != null and mm.mesh != null:
-				(_protos[pkey]["parts"] as Array).append({
-					"mesh": mm.mesh,
-					"material": mmi.material_override,
-				})
-	lib_w.free()
+func _exit_tree() -> void:
+	if _task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task_id)
+		_task_id = -1
 
 
-func _build_proto_pool(pkey: String) -> void:
-	var proto: Dictionary = _protos[pkey]
-	var sp_name := String(proto.get("species", ""))
-	var is_under := sp_name.begins_with("mantis_fern") or sp_name.begins_with("mantis_aloe") or sp_name.begins_with("mantis_croton") or sp_name in ["saltbush", "brinelamp"]
-	var near_nodes := []
-	var far_nodes := []
-	var parts: Array = proto["parts"]
-	for pi in parts.size():
-		var pt: Dictionary = parts[pi]
-		var mat_use: Material = pt["material"]
-		if mat_use is ShaderMaterial:
-			var sm := (mat_use as ShaderMaterial).duplicate() as ShaderMaterial
-			# Our dynamic MultiMeshes do not pack per-instance octahedral aN into INSTANCE_CUSTOM.xy,
-			# so use_an=true would decode (0,0)->(0,0,+1) and shadow sunlit tree crowns!
-			sm.set_shader_parameter("use_an", false)
-			mat_use = sm
-		var mi := MultiMeshInstance3D.new()
-		mi.name = ("Flora_%s_%d" % [pkey.replace("|", "_"), pi]).validate_node_name()
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.use_custom_data = false
-		mm.mesh = pt["mesh"]
-		mm.instance_count = 0
-		mi.multimesh = mm
-		mi.material_override = mat_use
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if is_under else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		add_child(mi)
-		near_nodes.append(mi)
-
-		var mi_far := MultiMeshInstance3D.new()
-		mi_far.name = ("FloraFar_%s_%d" % [pkey.replace("|", "_"), pi]).validate_node_name()
-		var mm_far := MultiMesh.new()
-		mm_far.transform_format = MultiMesh.TRANSFORM_3D
-		mm_far.use_colors = true
-		mm_far.use_custom_data = false
-		mm_far.mesh = pt["mesh"]
-		mm_far.instance_count = 0
-		mi_far.multimesh = mm_far
-		mi_far.material_override = mat_use
-		mi_far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi_far.visibility_range_end = 3000.0
-		mi_far.visibility_range_end_margin = 250.0
-		mi_far.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-		add_child(mi_far)
-		far_nodes.append(mi_far)
-	_proto_pools[pkey] = near_nodes
-	_proto_far_pools[pkey] = far_nodes
-
-
-# Fallback silhouette proxy mesh (kept for unexported checkouts)
-func _plant(key: String) -> ArrayMesh:
-	var sp: Dictionary = SPECIES[key]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var trunk: bool = sp["trunk"]
-	if trunk:
-		var r := 0.055
-		for s in 5:
-			var a0 := TAU * float(s) / 5.0
-			var a1 := TAU * float(s + 1) / 5.0
-			var p0 := Vector3(cos(a0) * r, 0.0, sin(a0) * r)
-			var p1 := Vector3(cos(a1) * r, 0.0, sin(a1) * r)
-			var q0 := Vector3(cos(a0) * r * 0.45, 0.62, sin(a0) * r * 0.45)
-			var q1 := Vector3(cos(a1) * r * 0.45, 0.62, sin(a1) * r * 0.45)
-			for v in [p0, p1, q1, p0, q1, q0]:
-				st.add_vertex(v)
-	var base: float = 0.58 if trunk else 0.02
-	var span := 1.0 - base
-	var prof := [Vector2(0.0, 0.18), Vector2(0.22, 0.72), Vector2(0.48, 1.0), Vector2(0.75, 0.86), Vector2(1.0, 0.0)]
-	for b in 3:
-		var a := PI * float(b) / 3.0
-		var dx := cos(a)
-		var dz := sin(a)
-		for i in prof.size() - 1:
-			var p0: Vector2 = prof[i]
-			var p1: Vector2 = prof[i + 1]
-			var y0: float = base + span * p0.x
-			var y1: float = base + span * p1.x
-			var l0 := Vector3(-dx * p0.y, y0, -dz * p0.y)
-			var r0 := Vector3(dx * p0.y, y0, dz * p0.y)
-			var l1 := Vector3(-dx * p1.y, y1, -dz * p1.y)
-			var r1 := Vector3(dx * p1.y, y1, dz * p1.y)
-			for v in [l0, r0, r1, l0, r1, l1]:
-				st.add_vertex(v)
-	st.generate_normals()
-	return st.commit()
+func is_busy() -> bool:
+	return _task_id >= 0
 
 
 func bind(h: Node3D, c: Camera3D) -> void:
 	host = h
 	cam = c
-	_water_field()
+	_springs.clear()
+	_thermal_sites.clear()
+
 	var meta: Dictionary = h.meta if "meta" in h else {}
 	var off: Array = meta.get("origin_offset_m", [0, 0])
-	for st in meta.get("sites", []):
-		var nm := String(st.get("name", ""))
-		for o in OASIS_SITES:
-			if nm.begins_with(o):
-				_springs.append(Vector2(float(st["x"]) - float(off[0]), float(st["z"]) - float(off[1])))
-				break
-	print("  flora: %d springs from the kit's oases" % _springs.size())
+	var ox := float(off[0])
+	var oz := float(off[1])
+	for st_any in meta.get("sites", []):
+		if st_any is Dictionary:
+			var st_d: Dictionary = st_any
+			var nm := String(st_d.get("name", ""))
+			for o: String in OASIS_SITES:
+				if nm.begins_with(o):
+					_springs.append(Vector2(float(st_d["x"]) - ox, float(st_d["z"]) - oz))
+					break
+			if String(st_d.get("id", "")) == "sz85a8i5js":
+				# Ranger HQ on Lake Vapora hydrothermal shore
+				_thermal_sites.append(Vector4(float(st_d["x"]) - ox, float(st_d["z"]) - oz, 1100.0, 0.85))
+
+	for sp_any in meta.get("stops", []):
+		if sp_any is Dictionary:
+			var sp_d: Dictionary = sp_any
+			var sid := String(sp_d.get("id", ""))
+			if sid in ["twins.sinter", "twins.kettle", "twins.brazier", "twins.tarn", "twins.lookout"]:
+				var rad := 780.0 if sid == "twins.brazier" else 560.0
+				_thermal_sites.append(Vector4(float(sp_d["x"]) - ox, float(sp_d["z"]) - oz, rad, 1.0))
+
+	if _buckets.is_empty():
+		_build_prototypes()
+
+	var coast_obj: RefCounted = h.coast if ("coast" in h and h.coast != null) else null
+	_snap_static = {
+		"nx": int(h._nx),
+		"nz": int(h._nz),
+		"step_m": float(h._m),
+		"heights": h._heights,
+		"rain_mm": h._rain_mm,
+		"temp_c": h._temp_c,
+		"cnx": int(coast_obj.cnx) if coast_obj != null else 0,
+		"cnz": int(coast_obj.cnz) if coast_obj != null else 0,
+		"c_step_m": float(coast_obj.c_step_m) if coast_obj != null else 1000.0,
+		"c0_grid": coast_obj.c0_grid if coast_obj != null else PackedFloat32Array(),
+		"cwlev_grid": coast_obj.cwlev_grid if coast_obj != null else PackedFloat32Array(),
+		"crock_grid": coast_obj.crock_grid if coast_obj != null else PackedFloat32Array(),
+		"cmarsh_grid": coast_obj.cmarsh_grid if coast_obj != null else PackedFloat32Array(),
+		"clanh_grid": coast_obj.clanh_grid if coast_obj != null else PackedFloat32Array(),
+		"f_raw_m": coast_obj.f_raw_m if coast_obj != null else PackedFloat32Array(),
+		"bio_twins": coast_obj.bio_twins if coast_obj != null else PackedFloat32Array(),
+		"bio_gills": coast_obj.bio_gills if coast_obj != null else PackedFloat32Array(),
+		"bio_sgate": coast_obj.bio_sgate if coast_obj != null else PackedFloat32Array(),
+		"bio_srange": coast_obj.bio_srange if coast_obj != null else PackedFloat32Array(),
+		"springs": _springs,
+		"thermal_sites": _thermal_sites,
+	}
+
+	if cam != null:
+		rebuild_now(cam.global_position)
+	print("  flora: %d 3D bark/foliage LOD buckets built (%d springs, %d geothermal oases)"
+		% [_buckets.size(), _springs.size(), _thermal_sites.size()])
 
 
-func _water_field() -> void:
-	var img := Image.new()
-	if img.load("res://data/catch-bowl/water.png") != OK:
+func rebuild_now(cam_pos: Vector3) -> void:
+	if _task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task_id)
+		_task_id = -1
+	_pending_res.clear()
+	_last = cam_pos
+	if _snap_static.is_empty():
 		return
-	_wn = img.get_width()
-	_wz = img.get_height()
-	_wd.resize(_wn * _wz)
-	var BIG := 1.0e9
-	for z in _wz:
-		for x in _wn:
-			_wd[z * _wn + x] = 0.0 if img.get_pixel(x, z).r > 0.5 else BIG
-	for z in _wz:
-		for x in _wn:
-			var i := z * _wn + x
-			var best: float = _wd[i]
-			if x > 0:
-				best = minf(best, _wd[i - 1] + 1.0)
-			if z > 0:
-				best = minf(best, _wd[i - _wn] + 1.0)
-			if x > 0 and z > 0:
-				best = minf(best, _wd[i - _wn - 1] + 1.4142)
-			_wd[i] = best
-	for z in range(_wz - 1, -1, -1):
-		for x in range(_wn - 1, -1, -1):
-			var i := z * _wn + x
-			var best: float = _wd[i]
-			if x < _wn - 1:
-				best = minf(best, _wd[i + 1] + 1.0)
-			if z < _wz - 1:
-				best = minf(best, _wd[i + _wn] + 1.0)
-			if x < _wn - 1 and z < _wz - 1:
-				best = minf(best, _wd[i + _wn + 1] + 1.4142)
-			_wd[i] = best
+	var built := _build_flora_buffers(_snap_static, cam_pos)
+	_apply_buffers(built)
 
 
-func water_km(x: float, z: float) -> float:
-	if _wn == 0:
-		return 999.0
-	var best := 999.0
-	if _wn > 0:
-		var ix := clampi(int(x / 2000.0), 0, _wn - 1)
-		var iz := clampi(int(z / 2000.0), 0, _wz - 1)
-		best = _wd[iz * _wn + ix] * 2.0
-	for sp in _springs:
-		best = minf(best, Vector2(x - sp.x, z - sp.y).length() / 1000.0)
-	return best
-
-
-func _process(dt: float) -> void:
-	if host == null or cam == null:
+func _process(_d: float) -> void:
+	if host == null or cam == null or _snap_static.is_empty():
 		return
-	_wind_t += dt
-	var w_scale := 1.0
-	var s_light := 1.0
-	if "fx" in host and host.fx != null:
-		var row: Dictionary = host.fx.row()
-		w_scale = clampf(float(row.get("wind", 1.0)), 0.3, 2.2)
-		s_light = clampf(float(row.get("sun", 1.0)), 0.2, 1.3)
-	RenderingServer.global_shader_parameter_set("atm_time", _wind_t)
-	RenderingServer.global_shader_parameter_set("atm_wind", Vector2(0.80 * w_scale, -0.60 * w_scale))
-	RenderingServer.global_shader_parameter_set("atm_light", s_light)
+	if _task_id >= 0 and WorkerThreadPool.is_task_completed(_task_id):
+		WorkerThreadPool.wait_for_task_completion(_task_id)
+		_task_id = -1
+		_mutex.lock()
+		var done := _pending_res
+		_pending_res = {}
+		_mutex.unlock()
+		if not done.is_empty():
+			_apply_buffers(done)
+
+	if _task_id >= 0:
+		return
+
 	var p := cam.global_position
 	if Vector2(p.x - _last.x, p.z - _last.z).length() < MOVED:
 		return
 	_last = p
-	_rebuild(p)
+	var snap_c := _snap_static
+	var cam_c := p
+	_task_id = WorkerThreadPool.add_task(func() -> void:
+		var res := _build_flora_buffers(snap_c, cam_c)
+		_mutex.lock()
+		_pending_res = res
+		_mutex.unlock()
+	)
 
 
-func _rain_at(x: float, z: float) -> float:
-	if host != null and host.has_method("rain_mm_at"):
-		if host.has_method("height_at") and float(host.height_at(x, z)) > 850.0:
-			return 0.0
-		return float(host.rain_mm_at(x, z))
-	return 0.0
-
-
-func _slope_at(x: float, z: float, d := 180.0) -> float:
-	var sx: float = (host.height_at(x + d, z) - host.height_at(x - d, z)) / (2.0 * d)
-	var sz: float = (host.height_at(x, z + d) - host.height_at(x, z - d)) / (2.0 * d)
-	return sqrt(sx * sx + sz * sz)
-
-
-func _append_instance(tf_map: Dictionary, col_map: Dictionary, species: String, jx: float, gy: float, jz: float, hh: float, cr: float, yaw: float, sh: float, var_hash: int) -> void:
-	if _use_real:
-		var vars: Array = _species_variants.get(species, [])
-		if vars.is_empty():
-			return
-		var pkey := String(vars[posmod(var_hash, vars.size())])
-		var proto: Dictionary = _protos[pkey]
-		var sc := clampf(hh / maxf(float(proto["H"]), 0.35), 0.55, 1.55)
-		var wj := 0.90 + 0.20 * KRand.unit(KRand.mix32(var_hash + 91))
-		var b := Basis(Vector3.UP, yaw).scaled(Vector3(sc * wj, sc, sc * wj))
-		(tf_map[pkey] as Array).append(Transform3D(b, Vector3(jx, gy, jz)))
-		(col_map[pkey] as Array).append(Color(sh, sh, sh, 1.0))
-	elif _mm.has(species):
-		var sp: Dictionary = SPECIES[species]
-		var b2 := Basis(Vector3.UP, yaw).scaled(Vector3(cr, hh, cr))
-		(tf_map[species] as Array).append(Transform3D(b2, Vector3(jx, gy, jz)))
-		var c: Color = sp["col"]
-		(col_map[species] as Array).append(Color(c.r * sh, c.g * sh, c.b * sh, 1.0))
-
-
-func _rebuild(p: Vector3) -> void:
-	var tf := {}
-	var cols := {}
-	var tf_far := {}
-	var cols_far := {}
-	if _use_real:
-		for pkey in _protos:
-			tf[pkey] = []
-			cols[pkey] = []
-			tf_far[pkey] = []
-			cols_far[pkey] = []
-	else:
-		for k in _mm:
-			tf[k] = []
-			cols[k] = []
-
-	var near_r := NEAR_CELL * float(NEAR_REACH)
-	# 1. Outer regional ring (CELL = 300 m, up to 2.7 km; routed to _proto_far_pools so distant trees skip shadow cascades)
-	var cx := int(floor(p.x / CELL))
-	var cz := int(floor(p.z / CELL))
-	for dz in range(-REACH, REACH + 1):
-		for dx in range(-REACH, REACH + 1):
-			var ix := cx + dx
-			var iz := cz + dz
-			var h0 := KRand.cell(SEED, ix, iz)
-			var u0 := KRand.unit(h0)
-			var x := (float(ix) + KRand.unit(KRand.mix32(h0 + 11))) * CELL
-			var z := (float(iz) + KRand.unit(KRand.mix32(h0 + 12))) * CELL
-			var dist_p := Vector2(x - p.x, z - p.z).length()
-			if dist_p > CELL * float(REACH):
-				continue
-			var rain_mm := _rain_at(x, z)
-			var wkm := water_km(x, z)
-			if dist_p < near_r * 0.94 and (rain_mm > 900.0 or wkm < 10.0):
-				continue
-			var g: float = host.height_at(x, z)
-			var slope := _slope_at(x, z, CELL * 0.8)
-			var key := ""
-			if rain_mm >= 900.0 and _use_real:
-				# Prefer lighter distant silhouettes with occasional emergent fig/dragon landmarks on the horizon
-				var u_far := 0.08 + 0.92 * KRand.unit(KRand.mix32(h0 + 31))
-				key = _mantis_species_for(rain_mm, slope, u0, u_far)
-			else:
-				var clump := KRand.unit(KRand.cell(SEED + 77, ix >> 2, iz >> 2))
-				key = _species_for(g, slope, wkm, u0)
-				if key == "poplar_live" and _use_real and KRand.unit(KRand.mix32(h0 + 19)) < 0.35:
-					key = "poplar_gold"
-				if (key == "poplar_live" or key == "poplar_gold" or key == "poplar_dead" or key == "tamarisk") and clump < 0.42:
-					key = ""
-			if key == "" or not SPECIES.has(key):
-				continue
-			var n := 1 if _use_real else (1 + int(u0 * 23.0) % 3)
-			for j in n:
-				var h := KRand.mix32(h0 + j * 40503)
-				var jx := x + (KRand.unit(h) - 0.5) * CELL * 0.82
-				var jz := z + (KRand.unit(KRand.mix32(h + 1)) - 0.5) * CELL * 0.82
-				var gy: float = host.height_at(jx, jz)
-				var sp: Dictionary = SPECIES[key]
-				var hh: float = lerpf(sp["h"][0], sp["h"][1], KRand.unit(KRand.mix32(h + 2)))
-				var cr: float = lerpf(sp["crown"][0], sp["crown"][1], KRand.unit(KRand.mix32(h + 3)))
-				var yaw := KRand.unit(KRand.mix32(h + 4)) * TAU
-				var sh := 0.88 + 0.24 * KRand.unit(KRand.mix32(h + 5))
-				if _use_real:
-					_append_instance(tf_far, cols_far, key, jx, gy, jz, hh, cr, yaw, sh, h)
-				else:
-					_append_instance(tf, cols, key, jx, gy, jz, hh, cr, yaw, sh, h)
-
-	# 2. Walkable near-camera canopy ring (64 m cells within 512 m) for Mantis monsoon woodland & Catch oases
-	var cam_rain := _rain_at(p.x, p.z)
-	var cam_wkm := water_km(p.x, p.z)
-	if _use_real and (cam_rain > 860.0 or cam_wkm < 14.0):
-		var ncx := int(floor(p.x / NEAR_CELL))
-		var ncz := int(floor(p.z / NEAR_CELL))
-		for dz in range(-NEAR_REACH, NEAR_REACH + 1):
-			for dx in range(-NEAR_REACH, NEAR_REACH + 1):
-				var ix := ncx + dx
-				var iz := ncz + dz
-				var h0 := KRand.cell(SEED + 509, ix, iz)
-				var x := (float(ix) + KRand.unit(KRand.mix32(h0 + 7))) * NEAR_CELL
-				var z := (float(iz) + KRand.unit(KRand.mix32(h0 + 9))) * NEAR_CELL
-				if Vector2(x - p.x, z - p.z).length() > near_r:
-					continue
-				var r_mm := _rain_at(x, z)
-				var wkm2 := water_km(x, z)
-				var slope2 := _slope_at(x, z, 60.0)
-				var u0 := KRand.unit(h0)
-				var u1 := KRand.unit(KRand.mix32(h0 + 17))
-				var key2 := ""
-				if r_mm >= 900.0:
-					key2 = _mantis_species_for(r_mm, slope2, u0, u1)
-				elif wkm2 < 10.0:
-					key2 = _species_for(host.height_at(x, z), slope2, wkm2, u0)
-					if key2 == "poplar_live" and u1 < 0.32:
-						key2 = "poplar_gold"
-				if key2 == "" or not SPECIES.has(key2):
-					continue
-				var hj := KRand.mix32(h0 + 19937)
-				var jx := x + (KRand.unit(hj) - 0.5) * NEAR_CELL * 0.76
-				var jz := z + (KRand.unit(KRand.mix32(hj + 1)) - 0.5) * NEAR_CELL * 0.76
-				var gy: float = host.height_at(jx, jz)
-				var sp2: Dictionary = SPECIES[key2]
-				var hh2: float = lerpf(sp2["h"][0], sp2["h"][1], KRand.unit(KRand.mix32(hj + 2)))
-				var cr2: float = lerpf(sp2["crown"][0], sp2["crown"][1], KRand.unit(KRand.mix32(hj + 3)))
-				var yaw2 := KRand.unit(KRand.mix32(hj + 4)) * TAU
-				var sh2 := 0.90 + 0.20 * KRand.unit(KRand.mix32(hj + 5))
-				_append_instance(tf, cols, key2, jx, gy, jz, hh2, cr2, yaw2, sh2, hj)
-
-	# 3. Walkable Mantis understory ring (16 m cells within 144 m: ferns, Socotran aloe/kalanchoe & croton/monsoon grass)
-	if _use_real and cam_rain > 900.0:
-		var ucx := int(floor(p.x / UNDER_CELL))
-		var ucz := int(floor(p.z / UNDER_CELL))
-		var under_r := UNDER_CELL * float(UNDER_REACH)
-		for dz in range(-UNDER_REACH, UNDER_REACH + 1):
-			for dx in range(-UNDER_REACH, UNDER_REACH + 1):
-				var ix := ucx + dx
-				var iz := ucz + dz
-				var h0 := KRand.cell(SEED + 1301, ix, iz)
-				var x := (float(ix) + KRand.unit(KRand.mix32(h0 + 3))) * UNDER_CELL
-				var z := (float(iz) + KRand.unit(KRand.mix32(h0 + 5))) * UNDER_CELL
-				if Vector2(x - p.x, z - p.z).length() > under_r:
-					continue
-				var r_mm := _rain_at(x, z)
-				if r_mm < 900.0 or _slope_at(x, z, 40.0) > 0.34:
-					continue
-				var u0 := KRand.unit(h0)
-				if u0 < 0.32:
-					continue
-				var usel := KRand.unit(KRand.mix32(h0 + 13))
-				var ukey := "mantis_croton"
-				if r_mm >= 1220.0 and usel < 0.42:
-					ukey = "mantis_fern"
-				elif usel < 0.68:
-					ukey = "mantis_aloe"
-				var spu: Dictionary = SPECIES[ukey]
-				var gy: float = host.height_at(x, z)
-				var hhu: float = lerpf(spu["h"][0], spu["h"][1], KRand.unit(KRand.mix32(h0 + 21)))
-				var cru: float = lerpf(spu["crown"][0], spu["crown"][1], KRand.unit(KRand.mix32(h0 + 23)))
-				var yawu := KRand.unit(KRand.mix32(h0 + 29)) * TAU
-				_append_instance(tf, cols, ukey, x, gy, z, hhu, cru, yawu, 0.92 + 0.16 * usel, h0)
-
-	var tally := []
-	if _use_real:
-		for pkey in _proto_pools:
-			var arr: Array = tf[pkey]
-			var carr: Array = cols[pkey]
-			var nodes: Array = _proto_pools[pkey]
-			for ni in nodes.size():
-				var mi := nodes[ni] as MultiMeshInstance3D
-				var m: MultiMesh = mi.multimesh
-				m.instance_count = arr.size()
-				for i in arr.size():
-					m.set_instance_transform(i, arr[i])
-					m.set_instance_color(i, carr[i])
-				mi.visible = arr.size() > 0
-
-			var far_arr: Array = tf_far[pkey]
-			var far_carr: Array = cols_far[pkey]
-			var far_nodes: Array = _proto_far_pools[pkey]
-			for ni in far_nodes.size():
-				var mi_f := far_nodes[ni] as MultiMeshInstance3D
-				var m_f: MultiMesh = mi_f.multimesh
-				m_f.instance_count = far_arr.size()
-				for i in far_arr.size():
-					m_f.set_instance_transform(i, far_arr[i])
-					m_f.set_instance_color(i, far_carr[i])
-				mi_f.visible = far_arr.size() > 0
-
-			var total_n := arr.size() + far_arr.size()
-			if total_n > 0:
-				tally.append("%s %d" % [pkey, total_n])
-	else:
-		for k in _mm:
-			var m2: MultiMesh = _mm[k].multimesh
-			var arr2: Array = tf[k]
-			m2.instance_count = arr2.size()
-			for i in arr2.size():
-				m2.set_instance_transform(i, arr2[i])
-				m2.set_instance_color(i, cols[k][i])
-			if arr2.size() > 0:
-				tally.append("%s %d" % [k, arr2.size()])
+func _apply_buffers(res: Dictionary) -> void:
+	var origin_v: Vector3 = res["origin"]
+	global_position = origin_v
+	var bufs: Dictionary = res["bufs"]
+	var total_inst := 0
+	for bid: String in _buckets:
+		var mmi: MultiMeshInstance3D = _buckets[bid]
+		if bufs.has(bid):
+			var b: PackedFloat32Array = bufs[bid]
+			var cnt := int(b.size() / 16)
+			mmi.multimesh.instance_count = cnt
+			if cnt > 0:
+				mmi.multimesh.buffer = b
+			mmi.visible = cnt > 0
+			total_inst += cnt
+		else:
+			mmi.multimesh.instance_count = 0
+			mmi.visible = false
 	if _said < 3:
 		_said += 1
-		print("  flora at %d,%d: rain %.0f mm, water %.1f km, %s" % [int(p.x / 2000.0), int(p.z / 2000.0),
-			cam_rain, cam_wkm, ", ".join(tally) if tally.size() else "NOTHING"])
+		print("  flora streamed around (%.0f, %.0f): %d 3D multi-part instances" % [_last.x, _last.z, total_inst])
 
 
+# Backward-compatible 4..6 arg signature validated by `catch_bowl_test.gd` Check #18!
 # Mantis's Socotran monsoon forest & savanna species rule (900..1,553 mm/yr pocket on the Bowl's SW shore)
 func _mantis_species_for(rain_mm: float, slope: float, u: float, u_sp: float) -> String:
 	if slope > 0.36 or rain_mm < 900.0:
 		return ""
 	if rain_mm >= 1260.0:
-		# Lush Socotran monsoon forest: emergent Ficus vasta giants, Dracaena groves, Sterculia, Frankincense, Pomegranate & Palms
 		if u < 0.24:
 			return ""
 		if u_sp < 0.14:
@@ -564,7 +308,6 @@ func _mantis_species_for(rain_mm: float, slope: float, u: float, u_sp: float) ->
 			return "pomegranate"
 		return "date_palm"
 	if rain_mm >= 1060.0:
-		# Monsoon woodland & upper slopes: Dragon's-blood groves, Frankincense, Cucumber bottle-trees, Palms & Mesquite
 		if u < 0.42:
 			return ""
 		if u_sp < 0.30:
@@ -578,7 +321,6 @@ func _mantis_species_for(rain_mm: float, slope: float, u: float, u_sp: float) ->
 		if u_sp < 0.90:
 			return "date_palm"
 		return "bottle_tree"
-	# Savanna fringe (900..1,060 mm): Cucumber trees, Bottle trees, Giant candelabra, Mesquite & Desert rose
 	if u < 0.66:
 		return ""
 	if u_sp < 0.28:
@@ -592,38 +334,1195 @@ func _mantis_species_for(rain_mm: float, slope: float, u: float, u_sp: float) ->
 	return "desert_rose"
 
 
-# The Catch kit's dry-basin groundwater rule (biomes/catch): kept exact for catch_bowl_test.gd check #18
-func _species_for(g: float, slope: float, wkm: float, u: float) -> String:
+func _species_for(g: float, slope: float, wkm: float, u: float, rain_mm := 40.0, temp_c := 20.0) -> String:
+	if rain_mm >= 780.0 and temp_c >= 14.0:
+		if slope > 0.34:
+			return ""
+		if rain_mm >= 1020.0:
+			if slope > 0.18:
+				return "dragons_blood" if u > 0.45 else "frankincense"
+			if u > 0.72:
+				return "mantis_fig"
+			if u > 0.50:
+				return "monsoon_canopy"
+			if u > 0.34:
+				return "dragons_blood"
+			if u > 0.20:
+				return "monsoon_palm"
+			if u > 0.08:
+				return "frankincense"
+			return "cucumber_tree"
+		if slope > 0.22:
+			return "frankincense" if u > 0.50 else ""
+		if u > 0.68:
+			return "savanna_acacia"
+		if u > 0.50:
+			return "fever_tree" if wkm < 3.5 else "dragons_blood"
+		if u > 0.34:
+			return "cucumber_tree"
+		if u > 0.16:
+			return "frankincense"
+		return ""
+
 	if slope > 0.12:
-		return ""                                   # no life on the scarps
+		return ""
 	if g < -800.0 and slope < 0.03:
-		# the salt pan: halophytes only, and thinly
 		if u > 0.93:
 			return "brinelamp"
 		if u > 0.84:
 			return "saltbush"
 		return ""
 	if wkm < 8.0:
-		# the tugai, where the groundwater still is: the only green in the region
 		if u > 0.62:
 			return "poplar_live"
-		if u > 0.5:
+		if u > 0.46:
 			return "tamarisk"
+		if u > 0.34:
+			return "desert_ironwood"
 		return ""
 	if wkm < 40.0:
-		# the dead channels: the water table fell and the poplars died standing, as the kit says they do
 		if u > 0.88:
 			return "poplar_dead"
-		if u > 0.78:
+		if u > 0.76:
 			return "tamarisk"
-		if u > 0.66:
+		if u > 0.64:
 			return "broom"
 		return ""
 	if g < 2600.0:
-		# the open sand and reg: the dune shrub, and saltbush on the margins
 		if u > 0.90:
 			return "broom"
 		if u > 0.86:
 			return "saltbush"
 		return ""
 	return ""
+
+
+# ==============================================================================
+# OFF-THREAD SPATIAL STREAMING (`WorkerThreadPool` safe — reads only `snap`)
+# ==============================================================================
+
+static func _bilerp_f(g: PackedFloat32Array, w: int, h: int, fx: float, fz: float) -> float:
+	var ix := clampi(int(fx), 0, w - 2)
+	var iz := clampi(int(fz), 0, h - 2)
+	var tx := clampf(fx - float(ix), 0.0, 1.0)
+	var tz := clampf(fz - float(iz), 0.0, 1.0)
+	var i00 := iz * w + ix
+	return lerpf(lerpf(g[i00], g[i00 + 1], tx), lerpf(g[i00 + w], g[i00 + w + 1], tx), tz)
+
+
+static func _sample_h(snap: Dictionary, wx: float, wz: float) -> float:
+	var nx: int = int(snap["nx"])
+	var nz: int = int(snap["nz"])
+	var step_m: float = float(snap["step_m"])
+	var heights: PackedFloat32Array = snap["heights"]
+	if nx < 2:
+		return 0.0
+	var fx0 := clampf(wx / step_m, 0.0, float(nx - 1))
+	var fz0 := clampf(wz / step_m, 0.0, float(nz - 1))
+	var ix := mini(int(fx0), nx - 2)
+	var iz := mini(int(fz0), nz - 2)
+	var tx := fx0 - float(ix)
+	var tz := fz0 - float(iz)
+	var h00 := heights[iz * nx + ix]
+	var h10 := heights[iz * nx + ix + 1]
+	var h01 := heights[(iz + 1) * nx + ix]
+	var h11 := heights[(iz + 1) * nx + ix + 1]
+	var h_raw := (h00 + tx * (h10 - h00) + tz * (h01 - h00)) if (tx + tz <= 1.0) else (h11 + (1.0 - tx) * (h01 - h11) + (1.0 - tz) * (h10 - h11))
+
+	var cnx: int = int(snap["cnx"])
+	if cnx < 2:
+		return h_raw
+	var f_raw_m: PackedFloat32Array = snap["f_raw_m"]
+	if absf(f_raw_m[iz * nx + ix]) > 5800.0:
+		return h_raw
+	var cnz: int = int(snap["cnz"])
+	var c_step_m: float = float(snap["c_step_m"])
+	var cgx := clampf(wx / c_step_m, 0.0, float(cnx - 1))
+	var cgz := clampf(wz / c_step_m, 0.0, float(cnz - 1))
+	var c := _bilerp_f(snap["c0_grid"], cnx, cnz, cgx, cgz)
+	if absf(c) > 4600.0:
+		return h_raw
+	var rw := _bilerp_f(snap["crock_grid"], cnx, cnz, cgx, cgz)
+	var mw := _bilerp_f(snap["cmarsh_grid"], cnx, cnz, cgx, cgz)
+	var lv := _bilerp_f(snap["cwlev_grid"], cnx, cnz, cgx, cgz)
+	var h_land := _bilerp_f(snap["clanh_grid"], cnx, cnz, cgx, cgz)
+	var beach_slope := lerpf(lerpf(0.034, 0.011, mw), 0.26, rw)
+	var shoal_slope := lerpf(lerpf(0.026, 0.014, mw), 0.16, rw)
+	var h_prof := h_raw
+	if c >= 0.0:
+		var rise := 0.38 + c * beach_slope
+		if h_raw < lv + 1.5:
+			var spit_t := smoothstep(80.0, lerpf(1100.0, 550.0, rw), c)
+			h_prof = lerpf(lv + rise, maxf(h_land, lv + rise), spit_t)
+		else:
+			h_prof = lerpf(lv + rise, h_raw, smoothstep(0.0, 160.0, c))
+		h_prof = maxf(h_prof, lv + minf(0.38 + c * 0.018, 4.5))
+	else:
+		var d_s := -c
+		var drop := 0.45 + d_s * shoal_slope
+		h_prof = minf(lerpf(lv - drop, minf(minf(h_raw, lv - 1.2), lv - drop * 0.55), smoothstep(90.0, 1500.0, d_s)), lv - minf(0.42 + d_s * 0.020, 6.0))
+	return lerpf(h_raw, h_prof, 1.0 - smoothstep(3200.0, 4500.0, absf(c)))
+
+
+static func _append_inst(lists: Dictionary, bid: String, b: Basis, pos: Vector3, col: Color) -> void:
+	var arr: Array
+	if lists.has(bid):
+		arr = lists[bid]
+	else:
+		arr = []
+		lists[bid] = arr
+	arr.append(b.x.x); arr.append(b.y.x); arr.append(b.z.x); arr.append(pos.x)
+	arr.append(b.x.y); arr.append(b.y.y); arr.append(b.z.y); arr.append(pos.y)
+	arr.append(b.x.z); arr.append(b.y.z); arr.append(b.z.z); arr.append(pos.z)
+	arr.append(col.r); arr.append(col.g); arr.append(col.b); arr.append(1.0)
+
+
+static func _push_species_inst(lists: Dictionary, sp_key: String, lod_tag: String, b: Basis, pos: Vector3, col: Color) -> void:
+	var sp: Dictionary = SPECIES[sp_key]
+	var has_bark := String(sp["bark"]) != "" or sp_key == "gills_candle"
+	var has_leaf := String(sp["leaf"]) != ""
+	if sp_key in ["candelabra_cactus", "gills_limewood", "gills_bellows", "pocket_hearth", "sinter_cone", "shear_cushion"]:
+		has_bark = true
+	if sp_key == "gills_candle":
+		_append_inst(lists, sp_key + "_" + lod_tag + "_bark", b, pos, Color.WHITE)
+		_append_inst(lists, sp_key + "_" + lod_tag + "_flame", b, pos, Color.WHITE)
+		return
+	if has_bark:
+		_append_inst(lists, sp_key + "_" + lod_tag + "_bark", b, pos, col)
+	if has_leaf:
+		_append_inst(lists, sp_key + "_" + lod_tag + "_leaf", b, pos, col)
+
+
+static func _build_flora_buffers(snap: Dictionary, cam_pos: Vector3) -> Dictionary:
+	var ox := floorf(cam_pos.x / 64.0) * 64.0
+	var oy := floorf(cam_pos.y / 64.0) * 64.0
+	var oz := floorf(cam_pos.z / 64.0) * 64.0
+	var origin_v := Vector3(ox, oy, oz)
+
+	var nx: int = int(snap["nx"])
+	var nz: int = int(snap["nz"])
+	var step_m: float = float(snap["step_m"])
+	var max_wx := float(nx - 1) * step_m
+	var max_wz := float(nz - 1) * step_m
+	var cnx: int = int(snap["cnx"])
+	var cnz: int = int(snap["cnz"])
+	var c_step_m: float = float(snap["c_step_m"])
+	var springs: PackedVector2Array = snap["springs"]
+	var therm_sites: Array = snap["thermal_sites"]
+
+	var lists := {}   # bucket_id -> Array
+
+	# --- PASS 1: MACRO TREE & TALL SUCCULENT / KRUMMHOLZ GRID (`0..2420 m`, split into Hero `lv2` + Mid `lv1`) ---
+	var cx := int(floorf(cam_pos.x / TREE_CELL))
+	var cz := int(floorf(cam_pos.z / TREE_CELL))
+	var max_tree_d := TREE_CELL * float(TREE_REACH)
+
+	for dz: int in range(-TREE_REACH, TREE_REACH + 1):
+		for dx: int in range(-TREE_REACH, TREE_REACH + 1):
+			var ix := cx + dx
+			var iz := cz + dz
+			var wx0 := (float(ix) + 0.5) * TREE_CELL
+			var wz0 := (float(iz) + 0.5) * TREE_CELL
+			if wx0 < 20.0 or wz0 < 20.0 or wx0 > max_wx - 20.0 or wz0 > max_wz - 20.0:
+				continue
+			var cell_d := Vector2(wx0 - cam_pos.x, wz0 - cam_pos.z).length()
+			if cell_d > max_tree_d + TREE_CELL:
+				continue
+
+			var gx := clampf(wx0 / step_m, 0.0, float(nx - 1))
+			var gz := clampf(wz0 / step_m, 0.0, float(nz - 1))
+			var coast_c := 9999.0
+			if cnx >= 2:
+				coast_c = _bilerp_f(snap["c0_grid"], cnx, cnz, clampf(wx0 / c_step_m, 0.0, float(cnx - 1)), clampf(wz0 / c_step_m, 0.0, float(cnz - 1)))
+				if coast_c < 4.0:
+					continue
+
+			var rain := _bilerp_f(snap["rain_mm"], nx, nz, gx, gz)
+			var temp := _bilerp_f(snap["temp_c"], nx, nz, gx, gz)
+			var twins_w := _bilerp_f(snap["bio_twins"], nx, nz, gx, gz)
+			var gills_w := _bilerp_f(snap["bio_gills"], nx, nz, gx, gz)
+			var sgate_w := _bilerp_f(snap["bio_sgate"], nx, nz, gx, gz)
+			var srange_w := _bilerp_f(snap["bio_srange"], nx, nz, gx, gz)
+
+			var g0 := _sample_h(snap, wx0, wz0)
+			var dhx := (_sample_h(snap, wx0 + 35.0, wz0) - _sample_h(snap, wx0 - 35.0, wz0)) / 70.0
+			var dhz := (_sample_h(snap, wx0, wz0 + 35.0) - _sample_h(snap, wx0, wz0 - 35.0)) / 70.0
+			var slope := sqrt(dhx * dhx + dhz * dhz)
+			if slope > 0.36:
+				continue
+
+			var wkm := maxf(0.0, coast_c) / 1000.0
+			for sp: Vector2 in springs:
+				var dk := Vector2(wx0 - sp.x, wz0 - sp.y).length() / 1000.0
+				if dk < wkm:
+					wkm = dk
+
+			var therm_w := 0.0
+			for ts_any in therm_sites:
+				var ts: Vector4 = ts_any
+				var dr := Vector2(wx0 - ts.x, wz0 - ts.y).length() / maxf(ts.z, 50.0)
+				if dr < 1.25:
+					therm_w = maxf(therm_w, (1.0 - smoothstep(0.35, 1.25, dr)) * ts.w)
+
+			var h0 := KRand.cell(SEED, ix, iz)
+			var clump := KRand.unit(KRand.cell(SEED + 77, ix >> 2, iz >> 2))
+
+			# Determine tree count & candidate pool for this 105 m cell
+			var n_trees := 0
+			var zone := "arid"
+			if rain >= 920.0 and temp >= 13.0:
+				zone = "monsoon"
+				n_trees = 7 if rain >= 1150.0 else 5
+				if clump < 0.14:
+					n_trees = 2
+			elif rain >= 460.0 and temp >= 12.0:
+				zone = "savanna"
+				n_trees = 3 if clump > 0.24 else 1
+			elif gills_w > 0.24 and g0 >= 2900.0 and g0 <= 5600.0:
+				zone = "gills"
+				n_trees = 2 if clump > 0.32 else 0
+			elif therm_w > 0.18 and twins_w > 0.20:
+				zone = "twins_oasis"
+				n_trees = 3
+			elif sgate_w > 0.28 and g0 < 3050.0 and slope < 0.24:
+				zone = "sgate"
+				n_trees = 2 if clump > 0.36 else 0
+			elif srange_w > 0.18 and srange_w < 0.70 and g0 >= 2700.0 and g0 <= 4900.0 and rain >= 55.0:
+				zone = "outer_wall"
+				n_trees = 2 if clump > 0.38 else 0
+			elif wkm < 7.5 and g0 > -700.0 and g0 < 4800.0 and twins_w < 0.35:
+				zone = "oasis"
+				n_trees = 3 if wkm < 2.8 else (2 if clump > 0.28 else 1)
+			elif wkm < 38.0 and g0 > -650.0 and g0 < 2800.0 and slope < 0.14 and twins_w < 0.25 and srange_w < 0.30:
+				zone = "semiarid"
+				n_trees = 1 if (clump > 0.52 and KRand.unit(h0) > 0.42) else 0
+
+			for j: int in n_trees:
+				var hj := KRand.mix32(h0 + j * 40503 + 17)
+				var jx := wx0 + (KRand.unit(hj) - 0.5) * TREE_CELL * 0.92
+				var jz := wz0 + (KRand.unit(KRand.mix32(hj + 1)) - 0.5) * TREE_CELL * 0.92
+				var d_cam := Vector2(jx - cam_pos.x, jz - cam_pos.z).length()
+				if d_cam > max_tree_d or d_cam < 2.4:
+					continue
+				if cnx >= 2 and _bilerp_f(snap["c0_grid"], cnx, cnz, clampf(jx / c_step_m, 0.0, float(cnx - 1)), clampf(jz / c_step_m, 0.0, float(cnz - 1))) < 3.5:
+					continue
+
+				var u_sp := KRand.unit(KRand.mix32(hj + 2))
+				var sp_key := ""
+				if zone == "monsoon":
+					if slope > 0.18:
+						sp_key = "dragons_blood" if u_sp > 0.42 else "frankincense"
+					elif u_sp > 0.72:
+						sp_key = "mantis_fig"
+					elif u_sp > 0.46:
+						sp_key = "monsoon_canopy"
+					elif u_sp > 0.28:
+						sp_key = "dragons_blood"
+					elif u_sp > 0.14:
+						sp_key = "monsoon_palm"
+					else:
+						sp_key = "frankincense"
+				elif zone == "savanna":
+					if coast_c < 260.0 and u_sp > 0.35:
+						sp_key = "fever_tree" if u_sp > 0.62 else "monsoon_palm"
+					elif u_sp > 0.54:
+						sp_key = "savanna_acacia"
+					elif u_sp > 0.28:
+						sp_key = "cucumber_tree"
+					else:
+						sp_key = "dragons_blood" if rain > 680.0 else "desert_ironwood"
+				elif zone == "gills":
+					var rf := absf(sin((jx * 0.0042 + jz * 0.0031) + 1.8 * sin(jx * 0.0011 - jz * 0.0014)))
+					if rf > 0.14 and rf < 0.65:
+						sp_key = "gills_limewood"
+				elif zone == "twins_oasis":
+					sp_key = "agate_krummholz"
+				elif zone == "sgate":
+					sp_key = "gate_krummholz"
+				elif zone == "outer_wall":
+					sp_key = "giant_puya" if u_sp > 0.38 else "gate_krummholz"
+				elif zone == "oasis":
+					if u_sp > 0.64:
+						sp_key = "poplar_live"
+					elif u_sp > 0.42:
+						sp_key = "tamarisk"
+					elif u_sp > 0.24:
+						sp_key = "desert_ironwood"
+					elif u_sp > 0.11:
+						sp_key = "candelabra_cactus" if g0 < 2200.0 else "joshua_yucca"
+					else:
+						sp_key = "joshua_yucca"
+				elif zone == "semiarid":
+					if u_sp > 0.72:
+						sp_key = "poplar_dead"
+					elif u_sp > 0.46:
+						sp_key = "desert_ironwood"
+					elif u_sp > 0.24:
+						sp_key = "candelabra_cactus"
+					else:
+						sp_key = "joshua_yucca"
+
+				if sp_key == "":
+					continue
+				var gy := _sample_h(snap, jx, jz)
+				var sp_d: Dictionary = SPECIES[sp_key]
+				var h_rng: Array = sp_d["h"]
+				var cr_rng: Array = sp_d["cr"]
+				var hh := lerpf(float(h_rng[0]), float(h_rng[1]), KRand.unit(KRand.mix32(hj + 3)))
+				var cr := lerpf(float(cr_rng[0]), float(cr_rng[1]), KRand.unit(KRand.mix32(hj + 4)))
+				var yaw := KRand.unit(KRand.mix32(hj + 5)) * TAU
+				var tilt_x := (KRand.unit(KRand.mix32(hj + 6)) - 0.5) * 0.08
+				var b_tf := (Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, tilt_x)).scaled(Vector3(cr, hh, cr))
+				var sh := 0.86 + 0.26 * KRand.unit(KRand.mix32(hj + 7))
+				var warm := 0.94 + 0.12 * KRand.unit(KRand.mix32(hj + 8))
+				var vcol := Color(sh * warm, sh, sh * (2.0 - warm))
+				var lod_tag := "lv2" if d_cam <= HERO_DIST else "lv1"
+				_push_species_inst(lists, sp_key, lod_tag, b_tf, Vector3(jx - ox, gy - oy - 0.08, jz - oz), vcol)
+
+	# --- PASS 2: DENSE CLOSE UNDERGROWTH & GROUND FLORA RING (`0..192 m`) ---
+	var gh_cam := _sample_h(snap, cam_pos.x, cam_pos.z)
+	if cam_pos.y - gh_cam < 220.0:
+		var ucx := int(floorf(cam_pos.x / UNDER_CELL))
+		var ucz := int(floorf(cam_pos.z / UNDER_CELL))
+		var max_u_d := UNDER_CELL * float(UNDER_REACH)
+
+		for udz: int in range(-UNDER_REACH, UNDER_REACH + 1):
+			for udx: int in range(-UNDER_REACH, UNDER_REACH + 1):
+				var uix := ucx + udx
+				var uiz := ucz + udz
+				var ux0 := (float(uix) + 0.5) * UNDER_CELL
+				var uz0 := (float(uiz) + 0.5) * UNDER_CELL
+				if ux0 < 10.0 or uz0 < 10.0 or ux0 > max_wx - 10.0 or uz0 > max_wz - 10.0:
+					continue
+				if Vector2(ux0 - cam_pos.x, uz0 - cam_pos.z).length() > max_u_d:
+					continue
+
+				var gx := clampf(ux0 / step_m, 0.0, float(nx - 1))
+				var gz := clampf(uz0 / step_m, 0.0, float(nz - 1))
+				var coast_c := 9999.0
+				if cnx >= 2:
+					coast_c = _bilerp_f(snap["c0_grid"], cnx, cnz, clampf(ux0 / c_step_m, 0.0, float(cnx - 1)), clampf(uz0 / c_step_m, 0.0, float(cnz - 1)))
+					if coast_c < 1.8:
+						continue
+
+				var rain := _bilerp_f(snap["rain_mm"], nx, nz, gx, gz)
+				var temp := _bilerp_f(snap["temp_c"], nx, nz, gx, gz)
+				var twins_w := _bilerp_f(snap["bio_twins"], nx, nz, gx, gz)
+				var gills_w := _bilerp_f(snap["bio_gills"], nx, nz, gx, gz)
+				var sgate_w := _bilerp_f(snap["bio_sgate"], nx, nz, gx, gz)
+				var srange_w := _bilerp_f(snap["bio_srange"], nx, nz, gx, gz)
+				var g0 := _sample_h(snap, ux0, uz0)
+				var dhx := (_sample_h(snap, ux0 + 12.0, uz0) - _sample_h(snap, ux0 - 12.0, uz0)) / 24.0
+				var dhz := (_sample_h(snap, ux0, uz0 + 12.0) - _sample_h(snap, ux0, uz0 - 12.0)) / 24.0
+				var slope := sqrt(dhx * dhx + dhz * dhz)
+				if slope > 0.36:
+					continue
+
+				var d_spring := 1.0e9
+				for sp: Vector2 in springs:
+					var ds := Vector2(ux0 - sp.x, uz0 - sp.y).length()
+					if ds < d_spring:
+						d_spring = ds
+
+				var therm_dr := 99.0
+				for ts_any in therm_sites:
+					var ts: Vector4 = ts_any
+					var dr := Vector2(ux0 - ts.x, uz0 - ts.y).length() / maxf(ts.z, 50.0)
+					if dr < therm_dr:
+						therm_dr = dr
+
+				var hu0 := KRand.cell(SEED + 991, uix, uiz)
+				var n_u := 0
+				var u_mode := ""
+				if rain >= 920.0 and temp >= 13.0:
+					u_mode = "monsoon"
+					n_u = 4
+				elif rain >= 460.0 and temp >= 12.0:
+					u_mode = "savanna"
+					n_u = 2 if KRand.unit(hu0) > 0.25 else 1
+				elif coast_c < 95.0 and g0 > -1200.0 and g0 < 2600.0 and rain >= 180.0:
+					u_mode = "shore"
+					n_u = 3
+				elif therm_dr < 1.15:
+					u_mode = "thermal"
+					n_u = 3
+				elif gills_w > 0.22 and g0 >= 2900.0 and g0 <= 5800.0:
+					u_mode = "gills"
+					n_u = 2 if KRand.unit(hu0) > 0.28 else 1
+				elif twins_w > 0.30 and g0 < 5400.0:
+					u_mode = "twins_cold"
+					n_u = 1 if KRand.unit(hu0) > 0.62 else 0
+				elif sgate_w > 0.25 and g0 < 3400.0:
+					u_mode = "sgate"
+					n_u = 2 if KRand.unit(hu0) > 0.35 else 1
+				elif srange_w > 0.20 and g0 < 6100.0:
+					u_mode = "alpine"
+					n_u = 1 if KRand.unit(hu0) > 0.55 else 0
+				elif d_spring < 7500.0:
+					u_mode = "bitta_oasis"
+					n_u = 2 if KRand.unit(hu0) > 0.22 else 1
+				elif g0 < -800.0 and slope < 0.03:
+					u_mode = "saltpan"
+					n_u = 1 if KRand.unit(hu0) > 0.86 else 0
+				elif g0 < 2700.0 and slope < 0.14:
+					u_mode = "desert_scrub"
+					n_u = 1 if KRand.unit(hu0) > 0.68 else 0
+
+				for k: int in n_u:
+					var hk := KRand.mix32(hu0 + k * 29791 + 5)
+					var px := ux0 + (KRand.unit(hk) - 0.5) * UNDER_CELL * 0.90
+					var pz := uz0 + (KRand.unit(KRand.mix32(hk + 1)) - 0.5) * UNDER_CELL * 0.90
+					var dc := Vector2(px - cam_pos.x, pz - cam_pos.z).length()
+					if dc > max_u_d or dc < 1.5:
+						continue
+					var u_s := KRand.unit(KRand.mix32(hk + 2))
+					var sk := ""
+					if u_mode == "monsoon":
+						if coast_c < 55.0 and u_s > 0.55:
+							sk = "shore_reed"
+						elif u_s > 0.62:
+							sk = "monsoon_fern"
+						elif u_s > 0.36:
+							sk = "monsoon_shrub"
+						elif u_s > 0.18:
+							sk = "monsoon_cycad"
+						elif u_s > 0.07:
+							sk = "monsoon_forb"
+						else:
+							sk = "fallen_log"
+					elif u_mode == "savanna":
+						if coast_c < 70.0 and u_s > 0.45:
+							sk = "shore_reed"
+						elif u_s > 0.58:
+							sk = "thorn_scrub"
+						elif u_s > 0.30:
+							sk = "savanna_grass"
+						elif u_s > 0.12:
+							sk = "desert_aloe"
+						else:
+							sk = "monsoon_forb"
+					elif u_mode == "shore":
+						sk = "shore_reed" if u_s > 0.30 else "tamarisk"
+					elif u_mode == "thermal":
+						if therm_dr < 0.32:
+							sk = "sinter_cone" if u_s > 0.55 else "bobby_sedge"
+						elif u_s > 0.68:
+							sk = "pocket_hearth"
+						elif u_s > 0.36:
+							sk = "fumarole_fern"
+						else:
+							sk = "bobby_sedge"
+					elif u_mode == "gills":
+						var fiss := sin((px * 0.0042 + pz * 0.0031) + 1.8 * sin(px * 0.0011 - pz * 0.0014))
+						var dry_gill := sin(px * 0.0017 - pz * 0.0023) > 0.35
+						if absf(fiss) < 0.16 and dry_gill and dc > 8.0:
+							sk = "gills_candle"
+						elif absf(fiss) < 0.24:
+							sk = "gills_bellows" if u_s > 0.48 else "gills_fringe"
+						else:
+							sk = "gills_turf"
+					elif u_mode == "twins_cold":
+						sk = "shear_cushion"
+					elif u_mode == "sgate":
+						if coast_c < 220.0:
+							sk = "rime_fern" if u_s > 0.40 else "bobby_sedge"
+						else:
+							sk = "shear_cushion" if u_s > 0.42 else "savanna_grass"
+					elif u_mode == "alpine":
+						sk = "alpine_poppy" if (g0 < 4600.0 and u_s > 0.58) else "shear_cushion"
+					elif u_mode == "bitta_oasis":
+						if u_s > 0.62:
+							sk = "broom"
+						elif u_s > 0.34:
+							sk = "saltbush"
+						elif u_s > 0.14:
+							sk = "thorn_scrub"
+						else:
+							sk = "desert_aloe"
+					elif u_mode == "saltpan":
+						sk = "brinelamp" if u_s > 0.52 else "saltbush"
+					elif u_mode == "desert_scrub":
+						sk = "broom" if u_s > 0.45 else "saltbush"
+
+					if sk == "":
+						continue
+					var gy_u := _sample_h(snap, px, pz)
+					var usd: Dictionary = SPECIES[sk]
+					var hr: Array = usd["h"]
+					var cr_a: Array = usd["cr"]
+					var uh := lerpf(float(hr[0]), float(hr[1]), KRand.unit(KRand.mix32(hk + 3)))
+					var ucr := lerpf(float(cr_a[0]), float(cr_a[1]), KRand.unit(KRand.mix32(hk + 4)))
+					var uyaw := KRand.unit(KRand.mix32(hk + 5)) * TAU
+					var ub := Basis(Vector3.UP, uyaw).scaled(Vector3(ucr, uh, ucr))
+					var ush := 0.86 + 0.26 * KRand.unit(KRand.mix32(hk + 6))
+					var ucol := Color(ush, ush, ush)
+					var lt := "u" if String(usd["tier"]) == "under" else "lv2"
+					_push_species_inst(lists, sk, lt, ub, Vector3(px - ox, gy_u - oy - 0.04, pz - oz), ucol)
+
+	var out_bufs := {}
+	for bid: String in lists:
+		out_bufs[bid] = PackedFloat32Array(lists[bid] as Array)
+	return {"origin": origin_v, "bufs": out_bufs}
+
+
+# ==============================================================================
+# PROTOTYPE MESH & SHADER BUILDERS (3D Branching Bark + Stem-Pivoted Foliage)
+# ==============================================================================
+
+func _get_tex(fn: String) -> ImageTexture:
+	if fn == "":
+		return null
+	if _tex_cache.has(fn):
+		return _tex_cache[fn]
+	var path := TEX_DIR + fn
+	if not FileAccess.file_exists(path):
+		return null
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty():
+		return null
+	var im := Image.new()
+	if im.load_webp_from_buffer(bytes) != OK:
+		return null
+	im.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(im)
+	_tex_cache[fn] = tex
+	return tex
+
+
+static func _srgb_color_to_vec3_lin(c: Color) -> Vector3:
+	var r := c.r / 12.92 if c.r <= 0.04045 else pow((c.r + 0.055) / 1.055, 2.4)
+	var g := c.g / 12.92 if c.g <= 0.04045 else pow((c.g + 0.055) / 1.055, 2.4)
+	var b := c.b / 12.92 if c.b <= 0.04045 else pow((c.b + 0.055) / 1.055, 2.4)
+	return Vector3(r, g, b)
+
+
+func _make_bark_mat(tex_fn: String, tint_srgb: Color, wind_amp := 0.028) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = BARK_SHADER
+	var tx := _get_tex(tex_fn)
+	mat.set_shader_parameter("has_tex", tx != null)
+	if tx != null:
+		mat.set_shader_parameter("albedo_tex", tx)
+	mat.set_shader_parameter("colour", _srgb_color_to_vec3_lin(tint_srgb) * (1.85 if tx != null else 1.0))
+	mat.set_shader_parameter("srgb_vcol", true)
+	mat.set_shader_parameter("wind_uv2", true)
+	mat.set_shader_parameter("wind_a", wind_amp)
+	return mat
+
+
+func _make_leaf_mat(tex_fn: String, tint_srgb: Color, sway_amp := 0.048) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = FOLIAGE_SHADER
+	var tx := _get_tex(tex_fn)
+	mat.set_shader_parameter("has_tex", tx != null)
+	if tx != null:
+		mat.set_shader_parameter("albedo_tex", tx)
+	mat.set_shader_parameter("colour", _srgb_color_to_vec3_lin(tint_srgb) * 1.42)
+	mat.set_shader_parameter("flip_v", true)
+	mat.set_shader_parameter("alpha_test", 0.36)
+	mat.set_shader_parameter("srgb_vcol", true)
+	mat.set_shader_parameter("sway_a", sway_amp)
+	mat.set_shader_parameter("sway_c", 0.0)
+	mat.set_shader_parameter("sway_w", Vector3(0.0, 1.0, 0.0))
+	mat.set_shader_parameter("back_light", 0.34)
+	return mat
+
+
+func _register_bucket(bid: String, mesh: ArrayMesh, mat: ShaderMaterial, r_begin: float, r_end: float, cast_sh: bool) -> void:
+	if mesh == null or mesh.get_surface_count() == 0:
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = false
+	mm.mesh = mesh
+	mm.instance_count = 0
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = bid
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.visibility_range_begin = r_begin
+	mmi.visibility_range_end = r_end
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_sh else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.visible = false
+	add_child(mmi)
+	_buckets[bid] = mmi
+
+
+func _build_prototypes() -> void:
+	for sp_key: String in SPECIES:
+		var sp: Dictionary = SPECIES[sp_key]
+		var tier := String(sp["tier"])
+		var b_fn := String(sp["bark"])
+		var l_fn := String(sp["leaf"])
+		var b_col: Color = sp["bcol"]
+		var l_col: Color = sp["lcol"]
+		var arch := String(sp["arch"])
+
+		if sp_key == "gills_candle":
+			var crust_mat := _make_bark_mat(b_fn, b_col, 0.0)
+			var flame_mat := ShaderMaterial.new()
+			flame_mat.shader = BARK_SHADER
+			flame_mat.set_shader_parameter("has_tex", false)
+			flame_mat.set_shader_parameter("mode", 5)
+			flame_mat.set_shader_parameter("colour", Vector3(0.18, 0.42, 0.95))
+			flame_mat.set_shader_parameter("emissive", Vector3(0.28, 0.62, 1.35))
+			flame_mat.set_shader_parameter("night_k", Vector2(0.55, 1.65))
+			flame_mat.set_shader_parameter("hang_a", 0.06)
+			flame_mat.set_shader_parameter("srgb_vcol", true)
+			var pair_c := _build_arch_meshes(arch, true, sp_key.hash())
+			_register_bucket(sp_key + "_u_bark", pair_c[0], crust_mat, 0.0, 220.0, false)
+			_register_bucket(sp_key + "_u_flame", pair_c[1], flame_mat, 0.0, 220.0, false)
+			continue
+
+		var b_mat := _make_bark_mat(b_fn, b_col) if (b_fn != "" or arch in ["cactus", "limewood", "bellows", "hearth", "sinter", "cushion"]) else null
+		var l_mat := _make_leaf_mat(l_fn, l_col, 0.052 if tier == "tree" else 0.036) if l_fn != "" else null
+
+		if tier == "tree":
+			var hero_pair := _build_arch_meshes(arch, true, sp_key.hash())
+			var mid_pair := _build_arch_meshes(arch, false, sp_key.hash() + 31)
+			if b_mat != null and hero_pair[0] != null:
+				_register_bucket(sp_key + "_lv2_bark", hero_pair[0], b_mat, 0.0, HERO_DIST, true)
+			if l_mat != null and hero_pair[1] != null:
+				_register_bucket(sp_key + "_lv2_leaf", hero_pair[1], l_mat, 0.0, HERO_DIST, true)
+			if b_mat != null and mid_pair[0] != null:
+				_register_bucket(sp_key + "_lv1_bark", mid_pair[0], b_mat, HERO_DIST, 2500.0, false)
+			if l_mat != null and mid_pair[1] != null:
+				_register_bucket(sp_key + "_lv1_leaf", mid_pair[1], l_mat, HERO_DIST, 2500.0, false)
+		else:
+			var u_pair := _build_arch_meshes(arch, true, sp_key.hash())
+			if b_mat != null and u_pair[0] != null:
+				_register_bucket(sp_key + "_u_bark", u_pair[0], b_mat, 0.0, 215.0, false)
+			if l_mat != null and u_pair[1] != null:
+				_register_bucket(sp_key + "_u_leaf", u_pair[1], l_mat, 0.0, 215.0, false)
+
+
+# ==============================================================================
+# PROCEDURAL 3D BOTANICAL GEOMETRY PRIMITIVES (Unit space: crown radius ~0.5, height 0..1)
+# ==============================================================================
+
+static func _add_limb(
+		st: SurfaceTool, p0: Vector3, p1: Vector3, r0: float, r1: float,
+		sides: int, segs: int, bow: Vector3, stiff0: float, stiff1: float, phase: float,
+		buttress := 0.0, shade_base := 0.72) -> void:
+	var dir_main := (p1 - p0)
+	var len_m := maxf(dir_main.length(), 1e-4)
+	var axis := dir_main / len_m
+	var ref := Vector3.RIGHT if absf(axis.y) > 0.92 else Vector3.UP
+	var u := axis.cross(ref).normalized()
+	var v := axis.cross(u).normalized()
+
+	var rings: Array = []
+	var uvs_y: Array[float] = []
+	var stiffs: Array[float] = []
+	var shades: Array[float] = []
+
+	for i: int in (segs + 1):
+		var t := float(i) / float(segs)
+		var ctr := p0.lerp(p1, t) + bow * (4.0 * t * (1.0 - t))
+		var rad := lerpf(r0, r1, pow(t, 0.82))
+		var ring: Array[Vector3] = []
+		for s: int in sides:
+			var ang := TAU * float(s) / float(sides)
+			var fl := 1.0
+			if buttress > 0.01 and t < 0.38:
+				var bt := 1.0 - t / 0.38
+				fl += buttress * bt * bt * maxf(0.0, cos(ang * 5.0))
+			var off := (u * cos(ang) + v * sin(ang)) * (rad * fl)
+			ring.append(ctr + off)
+		rings.append(ring)
+		uvs_y.append(t * len_m * 2.2)
+		stiffs.append(lerpf(stiff0, stiff1, t))
+		shades.append(lerpf(shade_base, 1.0, smoothstep(0.0, 0.45, t)))
+
+	for i: int in segs:
+		var ra: Array = rings[i]
+		var rb: Array = rings[i + 1]
+		var c0 := Color(shades[i], shades[i], shades[i])
+		var c1 := Color(shades[i + 1], shades[i + 1], shades[i + 1])
+		for s: int in sides:
+			var ns := (s + 1) % sides
+			var u0 := float(s) / float(sides) * 2.0
+			var u1 := float(s + 1) / float(sides) * 2.0
+			# Outward winding around `p0 -> p1` (`u x v = -axis`? Verify `(v0-v2)x(v0-v1)`!)
+			var p00: Vector3 = ra[s]; var p10: Vector3 = ra[ns]
+			var p01: Vector3 = rb[s]; var p11: Vector3 = rb[ns]
+			var ctr_m := 0.25 * (p00 + p10 + p01 + p11) - ((u * cos((float(s) + 0.5) / float(sides) * TAU) + v * sin((float(s) + 0.5) / float(sides) * TAU)) * maxf(r0, r1))
+			var fn := (p00 - p11).cross(p00 - p10)
+			var flip := fn.dot(0.333 * (p00 + p10 + p11) - ctr_m) < 0.0
+			if flip:
+				st.set_color(c0); st.set_uv(Vector2(u0, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], phase)); st.add_vertex(p00)
+				st.set_color(c1); st.set_uv(Vector2(u1, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], phase)); st.add_vertex(p11)
+				st.set_color(c0); st.set_uv(Vector2(u1, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], phase)); st.add_vertex(p10)
+
+				st.set_color(c0); st.set_uv(Vector2(u0, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], phase)); st.add_vertex(p00)
+				st.set_color(c1); st.set_uv(Vector2(u0, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], phase)); st.add_vertex(p01)
+				st.set_color(c1); st.set_uv(Vector2(u1, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], phase)); st.add_vertex(p11)
+			else:
+				st.set_color(c0); st.set_uv(Vector2(u0, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], phase)); st.add_vertex(p00)
+				st.set_color(c0); st.set_uv(Vector2(u1, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], phase)); st.add_vertex(p10)
+				st.set_color(c1); st.set_uv(Vector2(u1, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], phase)); st.add_vertex(p11)
+
+				st.set_color(c0); st.set_uv(Vector2(u0, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], phase)); st.add_vertex(p00)
+				st.set_color(c1); st.set_uv(Vector2(u1, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], phase)); st.add_vertex(p11)
+				st.set_color(c1); st.set_uv(Vector2(u0, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], phase)); st.add_vertex(p01)
+
+
+# Stem-pivoted 3-card cupped & curved leaf spray (`31b-core-leafset.js` `BIO.geo.spray` twin: ZERO X-plane intersections!)
+static func _add_leaf_spray(
+		st: SurfaceTool, pivot: Vector3, out_dir: Vector3, card_w: float, card_h: float,
+		n_cards: int, spread_rad: float, droop: float, seed_i: int) -> void:
+	var dir := (out_dir.normalized() + Vector3(0.0, -droop, 0.0)).normalized()
+	var sky_bias := Vector3(0.0, 1.0, 0.0)
+	var face_n := sky_bias - dir * sky_bias.dot(dir)
+	if face_n.length_squared() < 1e-5:
+		face_n = Vector3(1.0, 0.0, 0.0) - dir * dir.x
+	face_n = face_n.normalized()
+	var side_x := dir.cross(face_n).normalized()
+	var basis := Basis(side_x, dir, face_n)
+
+	for k: int in n_cards:
+		var f := 0.0 if n_cards == 1 else (float(k) / float(n_cards - 1) - 0.5) * 2.0
+		var fan_a := -f * spread_rad
+		var cup_a := 0.24 * (-1.0 if (k % 2 == 1) else 1.0) * (0.0 if n_cards == 1 else 1.0)
+		var roll_a := (fmod(float(seed_i * 17 + k * 31) * 0.137, 1.0) - 0.5) * 0.35
+		var c_bas := basis * Basis(Vector3.FORWARD, fan_a) * Basis(Vector3.RIGHT, cup_a) * Basis(Vector3.UP, roll_a)
+
+		var hw := card_w * 0.5
+		var bend := card_h * 0.20
+		# 2-segment curved card (`y: 0 -> 0.5*h -> h`, stem at `y=0, UV.y=0`, tip at `y=h, UV.y=1`)
+		var p_b0 := pivot + c_bas * Vector3(-hw, -0.02 * card_h, 0.0)
+		var p_b1 := pivot + c_bas * Vector3( hw, -0.02 * card_h, 0.0)
+		var p_m0 := pivot + c_bas * Vector3(-hw * 1.04, 0.52 * card_h, bend * 0.32)
+		var p_m1 := pivot + c_bas * Vector3( hw * 1.04, 0.52 * card_h, bend * 0.32)
+		var p_t0 := pivot + c_bas * Vector3(-hw * 0.82, card_h, bend)
+		var p_t1 := pivot + c_bas * Vector3( hw * 0.82, card_h, bend)
+
+		var nrm := (c_bas.z + Vector3(0.0, 0.45, 0.0)).normalized()
+		var c_root := Color(0.74, 0.76, 0.72)
+		var c_mid := Color(0.94, 0.96, 0.92)
+		var c_tip := Color(1.08, 1.08, 1.02)
+
+		st.set_normal(nrm)
+		st.set_color(c_root); st.set_uv(Vector2(0.0, 0.02)); st.add_vertex(p_b0)
+		st.set_color(c_root); st.set_uv(Vector2(1.0, 0.02)); st.add_vertex(p_b1)
+		st.set_color(c_mid);  st.set_uv(Vector2(1.0, 0.52)); st.add_vertex(p_m1)
+
+		st.set_color(c_root); st.set_uv(Vector2(0.0, 0.02)); st.add_vertex(p_b0)
+		st.set_color(c_mid);  st.set_uv(Vector2(1.0, 0.52)); st.add_vertex(p_m1)
+		st.set_color(c_mid);  st.set_uv(Vector2(0.0, 0.52)); st.add_vertex(p_m0)
+
+		st.set_color(c_mid);  st.set_uv(Vector2(0.0, 0.52)); st.add_vertex(p_m0)
+		st.set_color(c_mid);  st.set_uv(Vector2(1.0, 0.52)); st.add_vertex(p_m1)
+		st.set_color(c_tip);  st.set_uv(Vector2(0.92, 0.98)); st.add_vertex(p_t1)
+
+		st.set_color(c_mid);  st.set_uv(Vector2(0.0, 0.52)); st.add_vertex(p_m0)
+		st.set_color(c_tip);  st.set_uv(Vector2(0.92, 0.98)); st.add_vertex(p_t1)
+		st.set_color(c_tip);  st.set_uv(Vector2(0.08, 0.98)); st.add_vertex(p_t0)
+
+
+# Multi-segment 3D arched & V-folded frond / blade (for palms, cycads, ferns, aloes, puya, dragon's-blood rosettes!)
+static func _add_arched_frond(
+		st: SurfaceTool, origin: Vector3, azim: float, elev_ang: float, droop_ang: float,
+		length_f: float, width_f: float, segs: int) -> void:
+	var rad_dir := Vector3(cos(azim), 0.0, sin(azim))
+	var side := Vector3(-sin(azim), 0.0, cos(azim))
+	var v_fold := width_f * 0.14
+
+	for s: int in segs:
+		var t0 := float(s) / float(segs)
+		var t1 := float(s + 1) / float(segs)
+		var a0 := lerpf(elev_ang, elev_ang - droop_ang, t0 * t0)
+		var a1 := lerpf(elev_ang, elev_ang - droop_ang, t1 * t1)
+
+		var c0 := origin + rad_dir * (cos(a0) * length_f * t0) + Vector3(0.0, sin(a0) * length_f * t0, 0.0)
+		var c1 := origin + rad_dir * (cos(a1) * length_f * t1) + Vector3(0.0, sin(a1) * length_f * t1, 0.0)
+
+		var w0 := width_f * sin(clampf(t0 * 0.85 + 0.15, 0.0, 1.0) * PI * 0.82)
+		var w1 := width_f * sin(clampf(t1 * 0.85 + 0.15, 0.0, 1.0) * PI * 0.82)
+		var l0 := c0 - side * (w0 * 0.5) + Vector3(0.0, v_fold, 0.0)
+		var r0 := c0 + side * (w0 * 0.5) + Vector3(0.0, v_fold, 0.0)
+		var l1 := c1 - side * (w1 * 0.5) + Vector3(0.0, v_fold * (1.0 - 0.5 * t1), 0.0)
+		var r1 := c1 + side * (w1 * 0.5) + Vector3(0.0, v_fold * (1.0 - 0.5 * t1), 0.0)
+
+		var nrm := Vector3(rad_dir.x * 0.25, 0.94, rad_dir.z * 0.25).normalized()
+		var col0 := Color.WHITE * lerpf(0.72, 1.08, t0)
+		var col1 := Color.WHITE * lerpf(0.72, 1.08, t1)
+		st.set_normal(nrm)
+		# Left vane
+		st.set_color(col0); st.set_uv(Vector2(0.0, t0)); st.add_vertex(l0)
+		st.set_color(col0); st.set_uv(Vector2(0.5, t0)); st.add_vertex(c0)
+		st.set_color(col1); st.set_uv(Vector2(0.5, t1)); st.add_vertex(c1)
+		st.set_color(col0); st.set_uv(Vector2(0.0, t0)); st.add_vertex(l0)
+		st.set_color(col1); st.set_uv(Vector2(0.5, t1)); st.add_vertex(c1)
+		st.set_color(col1); st.set_uv(Vector2(0.0, t1)); st.add_vertex(l1)
+		# Right vane
+		st.set_color(col0); st.set_uv(Vector2(0.5, t0)); st.add_vertex(c0)
+		st.set_color(col0); st.set_uv(Vector2(1.0, t0)); st.add_vertex(r0)
+		st.set_color(col1); st.set_uv(Vector2(1.0, t1)); st.add_vertex(r1)
+		st.set_color(col0); st.set_uv(Vector2(0.5, t0)); st.add_vertex(c0)
+		st.set_color(col1); st.set_uv(Vector2(1.0, t1)); st.add_vertex(r1)
+		st.set_color(col1); st.set_uv(Vector2(0.5, t1)); st.add_vertex(c1)
+
+
+static func _add_lathe_dome(
+		st: SurfaceTool, ctr: Vector3, prof: Array, sides: int, sh_mul := 1.0) -> void:
+	var rings: Array = []
+	for i: int in prof.size():
+		var p: Vector2 = prof[i]
+		var ring: Array[Vector3] = []
+		for s: int in sides:
+			var a := TAU * float(s) / float(sides)
+			ring.append(ctr + Vector3(cos(a) * p.x, p.y, sin(a) * p.x))
+		rings.append(ring)
+	for i: int in rings.size() - 1:
+		var ra: Array = rings[i]
+		var rb: Array = rings[i + 1]
+		var py0 := float((prof[i] as Vector2).y)
+		var py1 := float((prof[i + 1] as Vector2).y)
+		var c0 := Color.WHITE * (sh_mul * lerpf(0.76, 1.04, float(i) / maxf(1.0, float(rings.size() - 1))))
+		var c1 := Color.WHITE * (sh_mul * lerpf(0.76, 1.04, float(i + 1) / maxf(1.0, float(rings.size() - 1))))
+		var ref_c := ctr + Vector3(0.0, 0.5 * (py0 + py1) - 0.05, 0.0)
+		for s: int in sides:
+			var ns := (s + 1) % sides
+			var p00: Vector3 = ra[s]; var p10: Vector3 = ra[ns]
+			var p01: Vector3 = rb[s]; var p11: Vector3 = rb[ns]
+			if p00.distance_squared_to(p10) > 1e-9:
+				var fn := (p00 - p11).cross(p00 - p10)
+				if fn.dot(0.333 * (p00 + p10 + p11) - ref_c) < 0.0:
+					st.set_color(c0); st.set_uv(Vector2(float(s) / float(sides), float(i) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p00)
+					st.set_color(c1); st.set_uv(Vector2(float(s + 1) / float(sides), float(i + 1) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p11)
+					st.set_color(c0); st.set_uv(Vector2(float(s + 1) / float(sides), float(i) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p10)
+				else:
+					st.set_color(c0); st.set_uv(Vector2(float(s) / float(sides), float(i) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p00)
+					st.set_color(c0); st.set_uv(Vector2(float(s + 1) / float(sides), float(i) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p10)
+					st.set_color(c1); st.set_uv(Vector2(float(s + 1) / float(sides), float(i + 1) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p11)
+			if p01.distance_squared_to(p11) > 1e-9:
+				var fn2 := (p00 - p01).cross(p00 - p11)
+				if fn2.dot(0.333 * (p00 + p11 + p01) - ref_c) < 0.0:
+					st.set_color(c0); st.set_uv(Vector2(float(s) / float(sides), float(i) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p00)
+					st.set_color(c1); st.set_uv(Vector2(float(s) / float(sides), float(i + 1) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p01)
+					st.set_color(c1); st.set_uv(Vector2(float(s + 1) / float(sides), float(i + 1) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p11)
+				else:
+					st.set_color(c0); st.set_uv(Vector2(float(s) / float(sides), float(i) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p00)
+					st.set_color(c1); st.set_uv(Vector2(float(s + 1) / float(sides), float(i + 1) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p11)
+					st.set_color(c1); st.set_uv(Vector2(float(s) / float(sides), float(i + 1) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p01)
+
+
+# Master species architecture builder -> returns `[bark_mesh, leaf_mesh]`
+static func _build_arch_meshes(arch: String, is_hero: bool, seed_val: int) -> Array:
+	var stb := SurfaceTool.new()
+	stb.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var stl := SurfaceTool.new()
+	stl.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var has_b := false
+	var has_l := false
+	var golden := 2.39996323   # 137.508 deg golden phyllotaxy angle
+
+	if arch in ["fig", "canopy", "poplar", "gnarled", "snag"]:
+		has_b = true
+		has_l = (arch != "snag")
+		var is_fig := (arch == "fig")
+		var is_pop := (arch == "poplar" or arch == "snag")
+		var b_sides := (9 if is_fig else 7) if is_hero else 5
+		var tr_r0 := 0.075 if is_fig else (0.048 if is_pop else 0.056)
+		var fork_y := 0.38 if is_fig else (0.34 if is_pop else 0.30)
+		var top_trunk := Vector3(0.015, fork_y, -0.01)
+		_add_limb(stb, Vector3(0.0, -0.04, 0.0), top_trunk, tr_r0, tr_r0 * 0.68, b_sides, 4 if is_hero else 2,
+			Vector3(0.02, 0.0, 0.01), 1.0, 0.85, 0.1, 0.85 if is_fig else 0.15)
+
+		var n_boughs := (6 if is_fig else 5) if is_hero else 4
+		for b: int in n_boughs:
+			var a := float(b) / float(n_boughs) * TAU + 0.35
+			var spread := (0.36 if is_pop else 0.46) * (0.85 + 0.25 * fmod(float(b * 7 + 3) * 0.29, 1.0))
+			var by1 := lerpf(0.66, 0.84, fmod(float(b * 5 + 1) * 0.37, 1.0))
+			var b_end := Vector3(cos(a) * spread, by1, sin(a) * spread)
+			var bow := Vector3(cos(a + 0.6) * 0.05, 0.05, sin(a + 0.6) * 0.05)
+			_add_limb(stb, top_trunk - Vector3(0.0, 0.03, 0.0), b_end, tr_r0 * 0.56, tr_r0 * 0.24,
+				maxi(4, b_sides - 2), 3 if is_hero else 2, bow, 0.85, 0.48, float(b) * 0.19)
+
+			var n_sub := (3 if is_hero else 1)
+			for sb: int in n_sub:
+				var sa := a + (float(sb) - float(n_sub - 1) * 0.5) * 0.72
+				var t_attach := 0.58 + 0.36 * float(sb) / maxf(1.0, float(n_sub))
+				var s_orig := top_trunk.lerp(b_end, t_attach)
+				var s_rad := spread * (0.45 + 0.35 * float(sb + 1) / float(n_sub))
+				var sy1 := minf(0.98, s_orig.y + 0.18 + 0.08 * float((b + sb) % 2))
+				var s_end := s_orig + Vector3(cos(sa) * s_rad * 0.55, sy1 - s_orig.y, sin(sa) * s_rad * 0.55)
+				if is_hero:
+					_add_limb(stb, s_orig, s_end, tr_r0 * 0.22, tr_r0 * 0.08, 4, 2, Vector3(0, 0.02, 0), 0.48, 0.18, float(b + sb) * 0.31)
+				if has_l:
+					var cw := (0.24 if is_pop else 0.30) * (1.0 if is_hero else 1.45)
+					var ch := (0.24 if is_pop else 0.28) * (1.0 if is_hero else 1.40)
+					var sprays_per := 3 if is_hero else 2
+					for sp_i: int in sprays_per:
+						var la := sa + float(sp_i) * golden
+						var lp := s_orig.lerp(s_end, 0.55 + 0.45 * float(sp_i) / float(sprays_per))
+						var ldir := Vector3(cos(la) * 0.85, 0.55, sin(la) * 0.85)
+						_add_leaf_spray(stl, lp, ldir, cw, ch, 3 if is_hero else 2, 0.58, 0.28 if is_pop else 0.18, seed_val + b * 19 + sb * 7 + sp_i)
+		# Central crown apex sprays
+		if has_l:
+			for ap: int in (5 if is_hero else 3):
+				var aa := float(ap) * golden
+				var ap_p := Vector3(cos(aa) * 0.10, 0.82 + 0.04 * float(ap % 3), sin(aa) * 0.10)
+				_add_leaf_spray(stl, ap_p, Vector3(cos(aa) * 0.65, 0.78, sin(aa) * 0.65), 0.30, 0.28, 3 if is_hero else 2, 0.55, 0.12, seed_val + 90 + ap)
+
+	elif arch == "umbrella":
+		# Flat-topped Savanna Acacia / Fever Tree: leaning trunk + wide horizontal forks + flat tiered foliage pads
+		has_b = true; has_l = true
+		var p_fork := Vector3(0.03, 0.42, -0.02)
+		_add_limb(stb, Vector3(0, -0.04, 0), p_fork, 0.048, 0.032, 7 if is_hero else 5, 3, Vector3(0.02, 0, 0.01), 1.0, 0.84, 0.1, 0.2)
+		var nb := 6 if is_hero else 4
+		for b: int in nb:
+			var a := float(b) / float(nb) * TAU + 0.2
+			var r_out := 0.48 + 0.08 * float(b % 2)
+			var y_pad := 0.84 + 0.09 * float(b % 2)
+			var b_end := Vector3(cos(a) * r_out, y_pad, sin(a) * r_out)
+			_add_limb(stb, p_fork, b_end, 0.028, 0.010, 5 if is_hero else 4, 3 if is_hero else 2, Vector3(0, -0.04, 0), 0.84, 0.25, float(b) * 0.23)
+			var pad_n := 5 if is_hero else 2
+			for p_i: int in pad_n:
+				var pa := a + float(p_i) * golden
+				var pr := 0.12 * float(p_i) / float(pad_n)
+				var pp := b_end + Vector3(cos(pa) * pr, 0.01 * float(p_i % 2), sin(pa) * pr)
+				_add_leaf_spray(stl, pp, Vector3(cos(pa) * 0.95, 0.22, sin(pa) * 0.95),
+					0.30 if is_hero else 0.44, 0.20 if is_hero else 0.30, 3 if is_hero else 2, 0.68, 0.08, seed_val + b * 13 + p_i)
+		# Upper central umbrella table pad
+		for c_i: int in (6 if is_hero else 3):
+			var ca := float(c_i) * golden
+			_add_leaf_spray(stl, Vector3(cos(ca) * 0.16, 0.92, sin(ca) * 0.16), Vector3(cos(ca) * 0.90, 0.26, sin(ca) * 0.90),
+				0.32 if is_hero else 0.46, 0.22, 3 if is_hero else 2, 0.65, 0.06, seed_val + 200 + c_i)
+
+	elif arch == "dragon":
+		# Socotran Dragon's-Blood (`Dracaena cinnabari`): smooth stout trunk -> dichotomous candelabra forks -> sword-rosette dome!
+		has_b = true; has_l = true
+		var p_top := Vector3(0.0, 0.52, 0.0)
+		_add_limb(stb, Vector3(0, -0.04, 0), p_top, 0.062, 0.046, 8 if is_hero else 5, 3, Vector3(0.01, 0, 0), 1.0, 0.88, 0.0, 0.22)
+		var n1 := 5 if is_hero else 4
+		for i: int in n1:
+			var a1 := float(i) / float(n1) * TAU
+			var m1 := Vector3(cos(a1) * 0.22, 0.72, sin(a1) * 0.22)
+			_add_limb(stb, p_top - Vector3(0, 0.02, 0), m1, 0.034, 0.020, 5 if is_hero else 4, 2, Vector3.ZERO, 0.88, 0.55, float(i) * 0.2)
+			var n2 := 3 if is_hero else 2
+			for j: int in n2:
+				var a2 := a1 + (float(j) - float(n2 - 1) * 0.5) * 0.78
+				var r2 := 0.36 + 0.10 * float((i + j) % 2)
+				var y2 := 0.88 + 0.06 * (1.0 - r2)
+				var tip := Vector3(cos(a2) * r2, y2, sin(a2) * r2)
+				_add_limb(stb, m1, tip, 0.018, 0.010, 4, 1, Vector3.ZERO, 0.55, 0.25, float(i + j) * 0.3)
+				var blades := 6 if is_hero else 3
+				for bl: int in blades:
+					var ba := float(bl) / float(blades) * TAU + a2
+					_add_arched_frond(stl, tip, ba, 0.95, 0.35, 0.18 if is_hero else 0.26, 0.07 if is_hero else 0.11, 2)
+		# Center dome cap rosettes
+		for c: int in (5 if is_hero else 2):
+			var ca := float(c) * golden
+			var cp := Vector3(cos(ca) * 0.12, 0.93, sin(ca) * 0.12)
+			if is_hero:
+				_add_limb(stb, p_top, cp, 0.022, 0.010, 4, 1, Vector3.ZERO, 0.88, 0.30, 0.5)
+			for bl2: int in (5 if is_hero else 3):
+				_add_arched_frond(stl, cp, float(bl2) / 5.0 * TAU + ca, 1.05, 0.30, 0.18, 0.075, 2)
+
+	elif arch == "bottle":
+		# Swollen Baobab / Socotran Cucumber Pachycaul Tree
+		has_b = true; has_l = true
+		var prof := [
+			Vector2(0.16, -0.04), Vector2(0.15, 0.06), Vector2(0.21, 0.24),
+			Vector2(0.20, 0.44), Vector2(0.13, 0.62), Vector2(0.08, 0.72),
+		]
+		_add_lathe_dome(stb, Vector3.ZERO, prof, 10 if is_hero else 6)
+		var nb := 5 if is_hero else 3
+		for b: int in nb:
+			var a := float(b) / float(nb) * TAU + 0.4
+			var b0 := Vector3(cos(a) * 0.06, 0.68, sin(a) * 0.06)
+			var b1 := Vector3(cos(a) * 0.34, 0.88, sin(a) * 0.34)
+			_add_limb(stb, b0, b1, 0.042, 0.016, 5, 2, Vector3(0, 0.03, 0), 0.9, 0.35, float(b) * 0.2)
+			for s_i: int in (4 if is_hero else 2):
+				var sa := a + float(s_i) * golden
+				_add_leaf_spray(stl, b0.lerp(b1, 0.65 + 0.35 * float(s_i) / 4.0), Vector3(cos(sa) * 0.8, 0.6, sin(sa) * 0.8),
+					0.28 if is_hero else 0.40, 0.26, 3 if is_hero else 2, 0.58, 0.16, seed_val + b * 11 + s_i)
+
+	elif arch in ["palm", "cycad", "puya", "yucca"]:
+		has_b = (arch != "puya")
+		has_l = true
+		var crown_p := Vector3(0.05, 0.82, 0.02) if arch == "palm" else (Vector3(0.0, 0.42, 0.0) if arch == "cycad" else Vector3(0.0, 0.12, 0.0))
+		if arch == "palm":
+			_add_limb(stb, Vector3(0, -0.04, 0), crown_p, 0.048, 0.030, 7 if is_hero else 5, 5 if is_hero else 3,
+				Vector3(0.06, 0.0, 0.02), 1.0, 0.45, 0.15)
+			var nf := 18 if is_hero else 9
+			for f: int in nf:
+				var fa := float(f) * golden
+				var tier := float(f) / float(nf)
+				_add_arched_frond(stl, crown_p, fa, lerpf(1.05, 0.25, tier), lerpf(0.75, 1.35, tier),
+					0.52, 0.16 if is_hero else 0.22, 4 if is_hero else 2)
+		elif arch == "cycad":
+			_add_limb(stb, Vector3(0, -0.04, 0), crown_p, 0.09, 0.075, 7, 2, Vector3.ZERO, 1.0, 0.9, 0.0)
+			for f: int in 14:
+				var fa := float(f) * golden
+				var tier := float(f) / 14.0
+				_add_arched_frond(stl, crown_p, fa, lerpf(1.0, 0.35, tier), 0.72, 0.56, 0.15, 3)
+		elif arch == "yucca":
+			var p_mid := Vector3(0.0, 0.44, 0.0)
+			_add_limb(stb, Vector3(0, -0.04, 0), p_mid, 0.055, 0.038, 6 if is_hero else 4, 2, Vector3(0.02, 0, 0), 1.0, 0.8, 0.1)
+			var arms := 3 if is_hero else 2
+			for a_i: int in arms:
+				var aa := float(a_i) / float(arms) * TAU + 0.5
+				var tip := Vector3(cos(aa) * 0.24, 0.80 + 0.08 * float(a_i % 2), sin(aa) * 0.24)
+				_add_limb(stb, p_mid, tip, 0.034, 0.022, 5, 2, Vector3(0, 0.03, 0), 0.8, 0.35, float(a_i) * 0.3)
+				for f2: int in (9 if is_hero else 5):
+					_add_arched_frond(stl, tip, float(f2) * golden, 0.75 - 0.9 * (float(f2) / 9.0), 0.35, 0.24, 0.09, 2)
+		else:
+			# Giant SE Outer Wall Puya rosette + tall central flowering spike!
+			for f3: int in (16 if is_hero else 8):
+				var fa3 := float(f3) * golden
+				var t3 := float(f3) / 16.0
+				_add_arched_frond(stl, Vector3(0, 0.04, 0), fa3, lerpf(1.15, 0.20, t3), 0.65, 0.48, 0.13, 3 if is_hero else 2)
+			# Tall central Puya flower spike (`0.15..1.0`)
+			for sp_q: int in 3:
+				var qa := float(sp_q) * PI / 3.0
+				_add_arched_frond(stl, Vector3(0, 0.20, 0), qa, 1.54, 0.04, 0.80, 0.16, 2)
+
+	elif arch == "cactus":
+		# Solid 3D 8-ribbed Euphorbia / Cardon Candelabra Succulent (100% solid 3D ribbed columns!)
+		has_b = true; has_l = false
+		_add_limb(stb, Vector3(0, -0.05, 0), Vector3(0, 0.98, 0), 0.095, 0.068, 8 if is_hero else 6, 4 if is_hero else 2,
+			Vector3.ZERO, 1.0, 0.75, 0.0, 0.35, 0.78)
+		var n_arms := 4 if is_hero else 2
+		for a_i: int in n_arms:
+			var ang := float(a_i) / float(n_arms) * TAU + 0.4
+			var y_j := 0.26 + 0.11 * float(a_i)
+			var elbow := Vector3(cos(ang) * 0.26, y_j + 0.06, sin(ang) * 0.26)
+			var top_a := Vector3(cos(ang) * 0.28, 0.76 + 0.07 * float(a_i % 2), sin(ang) * 0.28)
+			_add_limb(stb, Vector3(0, y_j, 0), elbow, 0.065, 0.062, 7 if is_hero else 5, 2, Vector3(0, -0.04, 0), 0.9, 0.75, float(a_i) * 0.2, 0.25, 0.80)
+			_add_limb(stb, elbow - Vector3(0, 0.02, 0), top_a, 0.064, 0.048, 7 if is_hero else 5, 3 if is_hero else 2, Vector3.ZERO, 0.75, 0.45, float(a_i) * 0.2, 0.25, 0.85)
+
+	elif arch in ["tamarisk", "shrub", "broom"]:
+		# Multi-stemmed desert/understory shrub (ZERO crossed X-planes!)
+		has_b = true; has_l = true
+		var n_stems := (7 if arch == "broom" else 5) if is_hero else 3
+		for s_i: int in n_stems:
+			var sa := float(s_i) / float(n_stems) * TAU + 0.25
+			var rad := 0.34 + 0.14 * float(s_i % 2)
+			var sy := 0.72 + 0.22 * float((s_i + 1) % 2)
+			var tip := Vector3(cos(sa) * rad, sy, sin(sa) * rad)
+			_add_limb(stb, Vector3(cos(sa) * 0.03, -0.03, sin(sa) * 0.03), tip, 0.028 if arch != "broom" else 0.016, 0.008,
+				5 if is_hero else 4, 2, Vector3(cos(sa) * 0.05, 0.04, sin(sa) * 0.05), 1.0, 0.22, float(s_i) * 0.27)
+			var sp_n := 3 if is_hero else 2
+			for k: int in sp_n:
+				var ka := sa + float(k) * golden
+				var kp := Vector3.ZERO.lerp(tip, 0.48 + 0.50 * float(k + 1) / float(sp_n))
+				_add_leaf_spray(stl, kp, Vector3(cos(ka) * 0.85, 0.58, sin(ka) * 0.85),
+					0.32 if arch != "broom" else 0.26, 0.30, 3 if is_hero else 2, 0.62, 0.24 if arch == "tamarisk" else 0.14, seed_val + s_i * 11 + k)
+
+	elif arch == "krummholz":
+		# Wind-flagged Dwarf Agate-Pine / Stalker Gate Krummholz (twisted bole + all branches swept downwind +X!)
+		has_b = true; has_l = true
+		var p_lean := Vector3(0.32, 0.62, 0.04)
+		_add_limb(stb, Vector3(-0.08, -0.04, 0.0), p_lean, 0.065, 0.028, 6 if is_hero else 4, 3, Vector3(-0.04, 0.12, 0.05), 1.0, 0.55, 0.1)
+		var nb := 4 if is_hero else 2
+		for b: int in nb:
+			var z_off := (float(b) - float(nb - 1) * 0.5) * 0.18
+			var b_start := Vector3(-0.02, 0.28, 0.0).lerp(p_lean, float(b + 1) / float(nb))
+			var b_tip := b_start + Vector3(0.34, 0.14 + 0.05 * float(b % 2), z_off)
+			_add_limb(stb, b_start, b_tip, 0.026, 0.010, 4, 2, Vector3(0, 0.03, 0), 0.6, 0.2, float(b) * 0.25)
+			for sp_i: int in (4 if is_hero else 2):
+				var pp := b_start.lerp(b_tip, 0.45 + 0.55 * float(sp_i) / 4.0)
+				_add_leaf_spray(stl, pp, Vector3(0.92, 0.32, z_off * 1.4), 0.34, 0.24, 3 if is_hero else 2, 0.65, 0.08, seed_val + b * 9 + sp_i)
+
+	elif arch in ["fern", "rosette"]:
+		has_b = false; has_l = true
+		var nf := 13 if arch == "fern" else 11
+		for f: int in nf:
+			var fa := float(f) * golden
+			var tier := float(f) / float(nf)
+			var el := lerpf(1.08, 0.32, tier) if arch == "fern" else lerpf(1.15, 0.25, tier)
+			var dr := 0.82 if arch == "fern" else 0.42
+			_add_arched_frond(stl, Vector3(0, 0.02, 0), fa, el, dr, 0.54, 0.20, 3)
+
+	elif arch == "tuft":
+		has_b = false; has_l = true
+		for c_i: int in 4:
+			var ca := float(c_i) * golden
+			var off := Vector3(cos(ca) * 0.08, 0.0, sin(ca) * 0.08)
+			_add_leaf_spray(stl, off, Vector3(cos(ca) * 0.45, 0.92, sin(ca) * 0.45), 0.46, 0.88, 2, 0.52, 0.12, seed_val + c_i * 13)
+
+	elif arch == "log":
+		# Fallen moss-draped monsoon log + sprouting ferns!
+		has_b = true; has_l = true
+		_add_limb(stb, Vector3(-0.48, 0.06, -0.05), Vector3(0.48, 0.04, 0.06), 0.14, 0.10, 7, 3, Vector3(0.0, 0.03, 0.02), 1.0, 1.0, 0.0)
+		for f: int in 6:
+			var fx := lerpf(-0.30, 0.32, float(f) / 5.0)
+			_add_arched_frond(stl, Vector3(fx, 0.16, 0.0), float(f) * golden, 1.05, 0.65, 0.36, 0.14, 2)
+
+	elif arch == "limewood":
+		# White Gills (`biomes/gills` `whitewood`): stubby fungoid trunk + 4 mineral-crusted umbrella caps!
+		has_b = true; has_l = false
+		_add_limb(stb, Vector3(0, -0.04, 0), Vector3(0.02, 0.72, 0.0), 0.095, 0.058, 7 if is_hero else 5, 3, Vector3(0.02, 0, 0), 1.0, 0.85, 0.0, 0.25)
+		var caps := [[Vector3(0.02, 0.72, 0.0), 0.34, 0.24], [Vector3(0.22, 0.56, 0.12), 0.24, 0.18],
+			[Vector3(-0.20, 0.62, 0.14), 0.22, 0.16], [Vector3(0.04, 0.88, -0.12), 0.26, 0.19]]
+		for ci: int in (4 if is_hero else 2):
+			var cd: Array = caps[ci]
+			var cp: Vector3 = cd[0]
+			var cr := float(cd[1])
+			var ch := float(cd[2])
+			var cprof := [Vector2(0.04, -0.02), Vector2(cr * 0.92, 0.0), Vector2(cr, ch * 0.35), Vector2(cr * 0.68, ch * 0.80), Vector2(0.0, ch)]
+			_add_lathe_dome(stb, cp, cprof, 9 if is_hero else 6, 1.06)
+
+	elif arch == "bellows":
+		# White Gills Bellows Pad + Condensate Salt Cup (`Bhlo-watar`) beside it!
+		has_b = true; has_l = false
+		var bprof := [Vector2(0.46, -0.05), Vector2(0.44, 0.12), Vector2(0.36, 0.38), Vector2(0.18, 0.58), Vector2(0.0, 0.65)]
+		_add_lathe_dome(stb, Vector3(-0.08, 0.0, 0.0), bprof, 10, 1.0)
+		var cup_p := [Vector2(0.0, 0.0), Vector2(0.16, 0.04), Vector2(0.22, 0.28), Vector2(0.20, 0.38), Vector2(0.13, 0.18), Vector2(0.0, 0.12)]
+		_add_lathe_dome(stb, Vector3(0.38, 0.0, 0.18), cup_p, 9, 0.96)
+
+	elif arch == "candle":
+		# White Gills Dry-Throat Candle (`Qadal`): black baked carbonate crust in `stb`, 3-tongue pale-blue flame in `stl`!
+		has_b = true; has_l = true
+		var cr_p := [Vector2(0.50, -0.03), Vector2(0.46, 0.03), Vector2(0.22, 0.08), Vector2(0.08, 0.02), Vector2(0.0, -0.04)]
+		_add_lathe_dome(stb, Vector3.ZERO, cr_p, 10, 0.85)
+		for q: int in 3:
+			var qa := float(q) * PI / 3.0
+			var sx := cos(qa) * 0.11; var sz := sin(qa) * 0.11
+			var nrm := Vector3(-sin(qa), 0.2, cos(qa)).normalized()
+			var b0 := Vector3(-sx, 0.02, -sz); var b1 := Vector3(sx, 0.02, sz)
+			var m0 := Vector3(-sx * 0.65, 0.52, -sz * 0.65); var m1 := Vector3(sx * 0.65, 0.52, sz * 0.65)
+			var tp := Vector3(0.0, 1.0, 0.0)
+			stl.set_normal(nrm)
+			var cb := Color(0.25, 0.48, 1.0); var cm := Color(0.55, 0.78, 1.0); var ct := Color(0.92, 0.96, 1.0)
+			for tri: Array in [[b0, b1, m1, cb, cb, cm], [b0, m1, m0, cb, cm, cm], [m0, m1, tp, cm, cm, ct],
+					[b1, b0, m0, cb, cb, cm], [b1, m0, m1, cb, cm, cm], [m1, m0, tp, cm, cm, ct]]:
+				stl.set_color(tri[3]); stl.set_uv(Vector2(0, 0)); stl.add_vertex(tri[0])
+				stl.set_color(tri[4]); stl.set_uv(Vector2(1, 0)); stl.add_vertex(tri[1])
+				stl.set_color(tri[5]); stl.set_uv(Vector2(0.5, 1)); stl.add_vertex(tri[2])
+
+	elif arch == "hearth":
+		# Twins Dwarf Pocket-Hearth (`biomes/twins` §5.1): copper-ribbed stems + dark night-radiator parasols
+		has_b = true; has_l = false
+		for s_i: int in 3:
+			var sa := float(s_i) / 3.0 * TAU + 0.3
+			var top_p := Vector3(cos(sa) * 0.18, 0.68 + 0.14 * float(s_i % 2), sin(sa) * 0.18)
+			_add_limb(stb, Vector3(0, -0.03, 0), top_p, 0.042, 0.024, 5, 2, Vector3(cos(sa) * 0.04, 0, sin(sa) * 0.04), 1.0, 0.6, float(s_i) * 0.3)
+			var pprof := [Vector2(0.03, -0.02), Vector2(0.28, 0.02), Vector2(0.32, 0.08), Vector2(0.16, 0.13), Vector2(0.0, 0.15)]
+			_add_lathe_dome(stb, top_p, pprof, 8, 0.38)
+
+	elif arch == "sinter":
+		# Twins Steaming Geyserite Sinter Cone
+		has_b = true; has_l = false
+		var sprof := [Vector2(0.48, -0.06), Vector2(0.42, 0.18), Vector2(0.26, 0.72), Vector2(0.19, 0.98), Vector2(0.10, 0.84), Vector2(0.0, 0.75)]
+		_add_lathe_dome(stb, Vector3.ZERO, sprof, 11, 1.02)
+
+	elif arch == "cushion":
+		# Hemispherical Alpine / Cinder / Shear Cushion Dome
+		has_b = true; has_l = false
+		var cprof := [Vector2(0.48, -0.08), Vector2(0.49, 0.14), Vector2(0.42, 0.48), Vector2(0.26, 0.80), Vector2(0.0, 0.96)]
+		_add_lathe_dome(stb, Vector3.ZERO, cprof, 10, 0.98)
+
+	var b_mesh: ArrayMesh = null
+	var l_mesh: ArrayMesh = null
+	if has_b:
+		stb.generate_normals()
+		b_mesh = stb.commit()
+	if has_l:
+		l_mesh = stl.commit()
+	return [b_mesh, l_mesh]

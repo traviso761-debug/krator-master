@@ -63,7 +63,7 @@ function buildHlRusBoatyard(G,o){reseed(26301+(o.v|0));const SX=-1.8,SZ=-3.2,SW=
  /* enclosed shipwright's loft & tool cabin along -x (provides locked door & nalichniki windows) */
  const cx=SX-SW/2-2.1,cz=SZ-.6,cw=3.8,cd=8.2,ch=2.9;
  hnSocle(cx,0,cz,cw+.2,.38,cd+.2,0);hnRULogBox(cx,.38,cz,cw,ch,cd,0,log,.26);
- vnShedRoof(cx,.38+ch,cz,cw+.4,cd+.4,.75,-Math.PI/2,'vShingleB',sh,.3,.14);
+ vnShedRoof(cx,.38+ch,cz,cd+.4,cw+.4,.75,-Math.PI/2,'vShingleB',sh,.3,.14);
  vnDoor(cx,.38,cz+cd/2,0,.98,1.98,'hPaint',white,red,false);vnStairs(cx,0,cz+cd/2+.45,0,1.35,.38,2,'vStone',rub);
  hnNal(cx-cw/2,.38+.9,cz,-Math.PI/2,.78,.95,'glass',white,{accent:red});
  /* greased log slipway rollers from inside shed into the water */

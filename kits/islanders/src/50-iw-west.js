@@ -22,8 +22,8 @@ function iwHouse(o){const L=o.L,D=o.D,fy=o.floorY,wh=o.wallH||2.2,R=Object.assig
   isWalls(L,D,fy,wh,o.wallMk||'planks',o.wallCol||P('planks'),{front:o.front,back:o.back,left:o.left,right:o.right,mkf:o.wallMkf,colf:o.wallColf,
    frame:o.frame===undefined?P('woodD'):o.frame,shutMk:o.shutMk,shutCol:o.shutCol});
   /* a painted frieze under the eave and a dado at the floor, all round */
-  if(o.band){const bh=o.bandH||.42;for(const [x,z,ry,len] of [[0,D/2+.01,0,L],[0,-D/2-.01,PI,L],[L/2+.01,0,PI/2,D],[-L/2-.01,0,-PI/2,D]])
-   W(x,0,z,ry,()=>{box(o.band,0,top-bh-.02,0,len,bh,.02,WHITE);if(o.dado!==false)box(o.band,0,fy+.02,0,len,bh*.7,.02,WHITE);});}
+  if(o.band){const bh=o.bandH||.42;for(const [side,x,z,ry,len] of [['front',0,D/2+.01,0,L],['back',0,-D/2-.01,PI,L],['right',L/2+.01,0,PI/2,D],['left',-L/2-.01,0,-PI/2,D]])
+   W(x,0,z,ry,()=>{box(o.band,0,top-bh-.02,0,len,bh,.02,WHITE);if(o.dado!==false)isDadoBand(o.band,fy+.02,len,bh*.7,o[side]);});}
   const rf=isSaddle(Object.assign({L:L+(o.roofL||0),W:D,eaveY:top-.08,ridgeY:top-.08+R.ridgeH,col:R.col||P(o.thatchKey||'thatchW')},R));
   if(o.gableMk!==false)for(const s of [-1,1])rf.gable(s*(L/2+.02),top,D/2+.02,o.gableMk||'patGableW',{lean:o.lean,col:o.gableCol});
   /* the finials at the ridge's two tips */

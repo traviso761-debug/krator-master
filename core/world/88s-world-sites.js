@@ -90,10 +90,22 @@ for(const E of PLAN.sites.flatMap(St=>(St.hamlets||[]).map(V=>({St,V}))).concat(
  const bb=[1e18,1e18,-1e18,-1e18];V.records.forEach(r=>{const e=Math.hypot(r.w,r.d)/2+4;bb[0]=Math.min(bb[0],r.x-e);bb[1]=Math.min(bb[1],r.z-e);bb[2]=Math.max(bb[2],r.x+e);bb[3]=Math.max(bb[3],r.z+e);});
  V.lanes.forEach(l=>l.pts.forEach(p=>{bb[0]=Math.min(bb[0],p[0]-l.w);bb[1]=Math.min(bb[1],p[1]-l.w);bb[2]=Math.max(bb[2],p[0]+l.w);bb[3]=Math.max(bb[3],p[1]+l.w);}));
  VIL.push({St,V,B,bb,group:null,massG:null});}
+/* a village's lanes joined across its central green (core/hamlet's 46x34 m open green around site.{x,z}) so the 4 arms meet */
+function villageLanes(V){if(!V||!V.lanes||!V.lanes.length||!V.site)return(V&&V.lanes)||[];
+ const cx=V.site.x,cz=V.site.z,rad=[],ext=[],out=[];
+ for(const l of V.lanes){if(!l||!l.pts||l.pts.length<2)continue;const p0=l.pts[0],p1=l.pts[l.pts.length-1],d0=Math.hypot(p0[0]-cx,p0[1]-cz),d1=Math.hypot(p1[0]-cx,p1[1]-cz);
+  if(d0<=36&&d1>d0+1){const L=d1||1;rad.push({l,dx:(p1[0]-cx)/L,dz:(p1[1]-cz)/L,used:false});}else ext.push(l);}
+ if(!rad.length)return V.lanes;
+ for(let i=0;i<rad.length;i++){const a=rad[i];if(a.used)continue;let bj=-1,bd=-.75;
+  for(let j=i+1;j<rad.length;j++)if(!rad[j].used){const dp=a.dx*rad[j].dx+a.dz*rad[j].dz;if(dp<bd){bd=dp;bj=j;}}
+  if(bj>=0){const b=rad[bj];b.used=true;out.push({w:Math.max(a.l.w,b.l.w),pts:b.l.pts.slice().reverse().concat([[cx,cz]],a.l.pts)});}
+  else out.push({w:a.l.w,pts:[[cx,cz]].concat(a.l.pts)});
+  a.used=true;}
+ return out.concat(ext);}
 /* is (x, z) on a village's building (its box, 2 m round it) or lane? */
 function onVillage(x,z){for(const W of VIL){if(x<W.bb[0]||x>W.bb[2]||z<W.bb[1]||z>W.bb[3])continue;
   for(const b of W.B){const r=b.r,dx=x-r.x,dz=z-r.z,c=Math.cos(r.ry),s=Math.sin(r.ry);if(Math.abs(dx*c-dz*s)<r.w/2+2&&Math.abs(dx*s+dz*c)<r.d/2+2)return true;}
-  for(const l of W.V.lanes)for(let i=1;i<l.pts.length;i++){const a=l.pts[i-1],q=l.pts[i],ex=q[0]-a[0],ez=q[1]-a[1],L2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/L2));
+  for(const l of (W.lanes||(W.lanes=villageLanes(W.V))))for(let i=1;i<l.pts.length;i++){const a=l.pts[i-1],q=l.pts[i],ex=q[0]-a[0],ez=q[1]-a[1],L2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/L2));
    if(Math.hypot(x-a[0]-ex*t,z-a[1]-ez*t)<l.w/2+1)return true;}}
  return false;}
 const TCD=[];   /* the pitched tent camps' discs kept clear: [x, z, r] (filled below) */
@@ -220,7 +232,7 @@ function villageFull(W){const G=new THREE.Group(),copies=[],boxes=[],ox=W.V.site
  if(copies.length)vmerge(copies,G);
  if(boxes.length){const im=new THREE.InstancedMesh(boxG,wallM,boxes.length);boxes.forEach((b,i)=>{const r=b.r;im.setMatrixAt(i,m4.compose(v3.set(r.x-ox,b.base-.3,r.z-oz),q.setFromEuler(e.set(0,r.ry,0)),new THREE.Vector3(r.w,r.h+.3,r.d)));});G.add(im);}
  /* the lanes: packed earth, a quad a 4 m step, 0.1 m over the ground */
- const P=[];for(const l of W.V.lanes)for(let i=1;i<l.pts.length;i++){const a=l.pts[i-1],c=l.pts[i],len=Math.hypot(c[0]-a[0],c[1]-a[1]),n=Math.max(1,Math.ceil(len/4)),tx=(c[0]-a[0])/len,tz=(c[1]-a[1])/len,hw=l.w/2;
+ const P=[];for(const l of (W.lanes||(W.lanes=villageLanes(W.V))))for(let i=1;i<l.pts.length;i++){const a=l.pts[i-1],c=l.pts[i],len=Math.hypot(c[0]-a[0],c[1]-a[1]),n=Math.max(1,Math.ceil(len/4)),tx=(c[0]-a[0])/len,tz=(c[1]-a[1])/len,hw=l.w/2;
   for(let k=0;k<n;k++){const p0=[a[0]+tx*len*k/n,a[1]+tz*len*k/n],p1=[a[0]+tx*len*(k+1)/n,a[1]+tz*len*(k+1)/n];
    const Q4=[[p0[0]-tz*hw,p0[1]+tx*hw],[p0[0]+tz*hw,p0[1]-tx*hw],[p1[0]+tz*hw,p1[1]-tx*hw],[p1[0]-tz*hw,p1[1]+tx*hw]].map(([x,z])=>[x-ox,H(x,z)+.1,z-oz]);
    P.push(...Q4[0],...Q4[1],...Q4[2],...Q4[0],...Q4[2],...Q4[3]);}}

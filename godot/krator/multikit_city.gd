@@ -6,9 +6,13 @@
 class_name KratorMultikitCity
 extends RefCounted
 
+const KitLighting := preload("res://krator/kit_lighting.gd")
+
 var kit_dir := "res://data/kits"
 var repo_root := ""
 var default_kit := "islanders"
+var enable_lighting := true
+var load_textures := true
 var kits_reg: KratorKits = null
 var loaded_kits := {}
 var missing_kits := {}
@@ -52,13 +56,12 @@ func ensure_kit(kit_id: String) -> bool:
 		return false
 	var scene: Node = doc.generate_scene(state)
 
-	# Upgrade library materials from the kit's pack.json when present on disk
+	# Upgrade library & vertex-colored materials from the kit's pack.json chain
 	var tex_rel := str(meta_doc.get("texDir", ""))
 	var kmat_report := {}
-	if not tex_rel.is_empty():
-		var tex_abs := repo_root + "/" + tex_rel
-		if FileAccess.file_exists(tex_abs + "/pack.json"):
-			kmat_report = KratorKmat.apply(scene, state, tex_abs)
+	if load_textures:
+		var tex_dirs := _resolve_tex_dirs(kit_id, tex_rel)
+		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs)
 
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
 	var indexed := 0
@@ -83,6 +86,14 @@ func ensure_kit(kit_id: String) -> bool:
 					if mi.material_override != null:
 						mat = mi.material_override
 					var arrays := msh.surface_get_arrays(si)
+					if mat is ShaderMaterial and (mat as ShaderMaterial).has_meta("srgb_vcol") and arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
+						var cols: PackedColorArray = (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
+						for ci in cols.size():
+							cols[ci] = cols[ci].srgb_to_linear()
+						arrays[Mesh.ARRAY_COLOR] = cols
+					var skip_bevel := bool(s_meta.get("glass", false)) or bool(s_meta.get("emissive", false))
+					if not skip_bevel and mat is ShaderMaterial and KratorKmat.is_lib((mat as ShaderMaterial).shader) and (mat as ShaderMaterial).shader != KratorKmat.LIB_CUTOUT:
+						KratorKmat.bake_crease_uv2(arrays)
 					var idx_arr: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 					var tri_cnt := int(idx_arr.size() / 3) if idx_arr.size() > 0 else int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
 					surfaces.append({
@@ -91,6 +102,11 @@ func ensure_kit(kit_id: String) -> bool:
 						"surface_index": si,
 						"material": mat,
 						"tris": tri_cnt,
+						"fam": s_meta.get("fam", null),
+						"lib": s_meta.get("lib", null),
+						"glass": bool(s_meta.get("glass", false)),
+						"emissive": bool(s_meta.get("emissive", false)),
+						"non_structural": bool(s_meta.get("nonStructural", false)),
 						"quantiles": s_meta.get("quantiles", [])
 					})
 					s_idx += 1
@@ -101,6 +117,368 @@ func ensure_kit(kit_id: String) -> bool:
 	scene.free()
 	loaded_kits[kit_id] = {"kitId": kit_id, "prototypes": indexed, "kmat": kmat_report}
 	return true
+
+
+const KIT_TEX_FALLBACKS := {
+	"marr": ["kits/marr/dist/tex", "kits/marr/tex", "settlements/iziz/tex"],
+	"pylon": ["kits/pylon/tex", "settlements/iziz/tex"],
+	"talia": ["kits/talia/tex", "settlements/iziz/tex"],
+	"dilihan": ["settlements/dalab/tex", "settlements/jimjam/tex", "settlements/iziz/tex"],
+	"qiblai": ["kits/qiblai/tex", "kits/xanadu/tex", "settlements/iziz/tex"],
+	"xanadu": ["kits/xanadu/tex", "settlements/iziz/tex"],
+	"xanadu-scrap": ["kits/xanadu/tex", "settlements/iziz/tex"],
+	"arcoforte": ["kits/ancients/tex", "settlements/noahs-regret/tex", "settlements/iziz/tex"],
+	"ancients": ["kits/ancients/tex", "kits/metropolis/tex", "settlements/noahs-regret/tex"],
+	"metropolis": ["kits/metropolis/tex", "kits/ancients/tex"],
+	"kimr": ["kits/coyote/tex", "kits/dasri/tex", "settlements/iziz/tex", "kits/catalog/tex"],
+	"hykkousoi": ["settlements/ys/tex", "settlements/iziz/tex"],
+	"voth": ["kits/catalog/tex", "settlements/voth/tex", "settlements/voth/catalog/tex"],
+	"voth-scrap": ["settlements/voth/catalog/tex", "kits/catalog/tex", "settlements/voth/tex", "kits/post-apoc/tex"],
+	"beast-riders": ["kits/beast-riders/tex", "kits/catalog/tex"],
+	"highlands-republican": ["kits/highlands/tex", "settlements/iziz/tex"],
+	"highlands-rustic": ["kits/highlands/tex", "settlements/iziz/tex"],
+	"painted-men": ["kits/highlands/tex", "settlements/iziz/tex"],
+	"jimjam": ["settlements/jimjam/tex", "settlements/iziz/tex", "kits/ancients/tex"],
+	"dalab": ["settlements/dalab/tex", "settlements/highlands/tex", "settlements/iziz/tex"],
+	"reedlake": ["settlements/reedlake/tex", "settlements/highlands/tex", "settlements/iziz/tex"],
+	"screamers": ["settlements/screamers/tex", "kits/ancients/tex", "kits/post-apoc/tex"],
+	"noahs-regret": ["settlements/noahs-regret/tex", "kits/ancients/tex", "kits/post-apoc/tex"],
+	"shade": ["settlements/shade/tex", "kits/desert-nomads/tex", "kits/dasri/tex"],
+	"skywatch": ["settlements/jimjam/tex", "settlements/highlands/tex", "settlements/iziz/tex", "kits/ancients/tex"],
+	"iziz-capital": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "settlements/highlands/tex"],
+	"flashing-eye": ["settlements/flashing-eye/tex", "kits/qiblai/tex", "settlements/xanadu/tex"],
+	"azure-dream": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
+	"viridian": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
+	"opal-ford": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
+	"thalaba": ["settlements/thalaba/tex", "settlements/xanadu/tex", "settlements/dalab/tex", "settlements/iziz/tex"],
+	"marches": ["settlements/xanadu/tex", "settlements/iziz/tex"],
+	"tempest": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
+	"gila": ["settlements/gila/tex", "kits/lizardmen/tex"],
+	"girder": ["settlements/girder/tex", "kits/beast-riders/tex", "kits/catalog/tex"],
+	"mavs-refuge": ["settlements/mavs-refuge/tex", "settlements/girder/tex", "kits/beast-riders/tex", "kits/catalog/tex"],
+	"longsong": ["settlements/longsong/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
+	"dilihan-landmarks": ["settlements/jimjam/tex", "settlements/iziz/tex", "kits/iziz-vernacular/tex", "settlements/ys/tex"],
+	"ys-landmarks": ["settlements/ys/tex", "settlements/iziz/tex", "kits/ancients/tex"],
+	"xanadu-citadel": ["settlements/xanadu/tex", "kits/qiblai/tex", "settlements/iziz/tex"],
+	"tabisti-desert": ["kits/tabisti/tex", "kits/desert-nomads/tex"],
+	"pylon-ancients": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex"],
+}
+
+const FAM_ALIASES := {
+	"afConc": "concrete",
+	"afShell": "concrete",
+	"afSoffit": "concrete",
+	"afPave": "pave",
+	"afTimber": "wood",
+	"afBronze": "bronze",
+	"afAccent": "rust",
+	"dlBrick": "brick",
+	"dlBrickBand": "brick",
+	"dlBrickDeep": "brick",
+	"dlBrickOchre": "brick",
+	"dlLaterite": "stone",
+	"dlMortar": "plaster",
+	"dlTile": "tile",
+	"dlGilt": "cityBrass",
+	"rust": "cityRust",
+	"scrap": "cityRust",
+	"plank": "wood",
+	"corrugate": "corrugated",
+	"woodV": "wood",
+	"clothR": "cloth",
+	"adobe": "banco",
+	"kaolin": "lime",
+	"stoneD": "schist",
+	"roofE": "ground",
+	"pole": "timber",
+	"dung": "ash",
+	"sinew": "rope",
+	"horn": "bone",
+	"skull": "bone",
+	"ivory": "bone",
+	"plain": "plaster",
+}
+
+
+func _resolve_tex_dirs(kit_id: String, tex_rel: String) -> Array:
+	var rels: Array = []
+	if KIT_TEX_FALLBACKS.has(kit_id):
+		for r in KIT_TEX_FALLBACKS[kit_id]:
+			rels.append(str(r))
+	if not tex_rel.is_empty():
+		if tex_rel.ends_with("/tex"):
+			var dist_rel := tex_rel.substr(0, tex_rel.length() - 4) + "/dist/tex"
+			if not rels.has(dist_rel) and FileAccess.file_exists(repo_root + "/" + dist_rel + "/pack.json"):
+				rels.push_front(dist_rel)
+		if not rels.has(tex_rel):
+			rels.append(tex_rel)
+	var abs_dirs: Array = []
+	for r2 in rels:
+		var ad := repo_root + "/" + str(r2)
+		if FileAccess.file_exists(ad + "/pack.json") and not abs_dirs.has(ad):
+			abs_dirs.append(ad)
+	return abs_dirs
+
+
+static func _strip_fam_prefix(fam_raw: String) -> String:
+	for pfx in ["mp.", "av.", "tr.", "transit:"]:
+		if fam_raw.begins_with(pfx):
+			return fam_raw.substr(pfx.length())
+	return fam_raw
+
+
+static func _is_glow_fam(fam_clean: String) -> bool:
+	var fl := fam_clean.to_lower()
+	return fl in ["glowmat", "bulb", "ember", "hkglow", "hkglowcool", "warmpane", "kglass:lit", "repglow", "reparc", "cyan", "flare", "glow", "neon", "lumen"]
+
+
+static func _is_glass_fam(fam_clean: String) -> bool:
+	var fl := fam_clean.to_lower()
+	return fl.contains("glass") or fl == "hklens"
+
+
+static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array) -> Dictionary:
+	var out := {"replaced": 0, "vertex_colored": 0, "families": {}, "unmatched": {}}
+	var fams := {}        # fam -> [F_dict, tex_dir]
+	var by_lib := {}      # lib -> [F_dict, tex_dir, fam]
+	for td_v in tex_dirs:
+		var td := str(td_v)
+		var pack = KData.read_json(td + "/pack.json")
+		if not (pack is Dictionary) or not (pack.get("families") is Dictionary):
+			continue
+		var pf: Dictionary = pack["families"]
+		for f in pf:
+			var fk := str(f)
+			var fd: Dictionary = pf[f]
+			if not fams.has(fk):
+				fams[fk] = [fd, td]
+			var lk := str(fd.get("lib", ""))
+			if lk != "" and not by_lib.has(lk):
+				by_lib[lk] = [fd, td, fk]
+
+	var gmats: Array = state.json.get("materials", [])
+	var imported: Array = state.get_materials()
+	var swap := {}
+	var cache := {}
+
+	for i in mini(gmats.size(), imported.size()):
+		var gmat: Dictionary = gmats[i]
+		var ex: Dictionary = gmat.get("extras", {})
+		var imp = imported[i]
+		if imp == null:
+			continue
+
+		# Catalog detail-mapped vertex-colored families (`extras.family`: beast-riders, voth, voth-scrap, catalog)
+		if ex.has("family") and imp is BaseMaterial3D:
+			var bm_cat := imp as BaseMaterial3D
+			var fam_str := str(ex["family"])
+			var fam_parts := fam_str.split("/")
+			var fam_tail := fam_parts[fam_parts.size() - 1]
+			var fam_tl := fam_tail.to_lower()
+			var cat_glow := bool(ex.get("emissive", false)) or _is_glow_fam(fam_tail)
+			var cat_glass := bool(ex.get("glass", false)) or _is_glass_fam(fam_tail) or fam_tl == "water"
+			var cat_foliage := fam_tl in ["leafy", "fungus", "moss", "weed", "leafcard"]
+			if cat_glow or cat_glass or cat_foliage or bm_cat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				bm_cat.vertex_color_use_as_albedo = true
+				bm_cat.vertex_color_is_srgb = true
+				if cat_glow:
+					bm_cat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				elif cat_glass:
+					bm_cat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					bm_cat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+					bm_cat.albedo_color.a = clampf(bm_cat.albedo_color.a if bm_cat.albedo_color.a < 0.96 else 0.34, 0.22, 0.48)
+					bm_cat.roughness = minf(bm_cat.roughness, 0.14)
+					bm_cat.metallic = maxf(bm_cat.metallic, 0.16)
+					bm_cat.cull_mode = BaseMaterial3D.CULL_DISABLED
+				continue
+			var fc_key := "f_" + fam_str
+			if not fams.has(fc_key):
+				fc_key = "f_" + fam_tail
+			var ds_cat := bool(gmat.get("doubleSided", false)) or bm_cat.cull_mode == BaseMaterial3D.CULL_DISABLED
+			var sm_cat := ShaderMaterial.new()
+			sm_cat.shader = KratorKmat.variant(ds_cat)
+			var cat_lin := bm_cat.albedo_color.srgb_to_linear()
+			sm_cat.set_shader_parameter("colour", Vector3(cat_lin.r, cat_lin.g, cat_lin.b))
+			sm_cat.set_shader_parameter("tint", true)
+			sm_cat.set_shader_parameter("has_normal", false)
+			sm_cat.set_shader_parameter("has_rough", false)
+			sm_cat.set_shader_parameter("roughness_k", clampf(bm_cat.roughness, 0.04, 1.0))
+			sm_cat.set_shader_parameter("metal", clampf(bm_cat.metallic, 0.0, 1.0))
+			sm_cat.set_shader_parameter("specular_k", clampf(bm_cat.metallic_specular, 0.0, 1.0))
+			sm_cat.set_shader_parameter("weather_k", KratorWeather.amounts(null, fam_tail))
+			if fams.has(fc_key) and bm_cat.albedo_texture != null:
+				var F_cat: Dictionary = fams[fc_key][0]
+				var tile: float = float((F_cat.get("scale", [1.0]) as Array)[0])
+				var mean: float = float((F_cat.get("tint", {}) as Dictionary).get("mean", 0.5))
+				sm_cat.set_shader_parameter("has_albedo", true)
+				sm_cat.set_shader_parameter("albedo_tex", bm_cat.albedo_texture)
+				sm_cat.set_shader_parameter("triplanar", true)
+				sm_cat.set_shader_parameter("tri_per_m", 1.0 / maxf(tile, 0.01))
+				sm_cat.set_shader_parameter("tri_gain", pow(1.0 / maxf(mean, 0.05), 2.2))
+				out["detail"] = int(out.get("detail", 0)) + 1
+			elif bm_cat.albedo_texture != null:
+				sm_cat.set_shader_parameter("has_albedo", true)
+				sm_cat.set_shader_parameter("albedo_tex", bm_cat.albedo_texture)
+			else:
+				sm_cat.set_shader_parameter("has_albedo", false)
+			sm_cat.set_shader_parameter("crease_uv2", true)
+			sm_cat.set_shader_parameter("edge_bevel", 0.048)
+			sm_cat.set_meta("srgb_vcol", true)
+			swap[imp] = sm_cat
+			continue
+
+		var raw_fam := str(ex.get("fam", "")) if ex.get("fam", null) != null else ""
+		var clean_fam := _strip_fam_prefix(raw_fam)
+		var lib_id := str(ex.get("lib", "")) if ex.get("lib", null) != null else ""
+		var is_glow := bool(ex.get("emissive", false)) or _is_glow_fam(clean_fam)
+		var is_glass := bool(ex.get("glass", false)) or _is_glass_fam(clean_fam)
+
+		var matched_pair: Array = []
+		var matched_name := ""
+		if not is_glow and not is_glass:
+			if raw_fam != "" and fams.has(raw_fam):
+				matched_pair = fams[raw_fam]
+				matched_name = raw_fam
+			elif clean_fam != "" and fams.has(clean_fam):
+				matched_pair = fams[clean_fam]
+				matched_name = clean_fam
+			elif clean_fam != "" and FAM_ALIASES.has(clean_fam) and fams.has(str(FAM_ALIASES[clean_fam])):
+				var al := str(FAM_ALIASES[clean_fam])
+				matched_pair = fams[al]
+				matched_name = al
+			elif lib_id != "" and by_lib.has(lib_id):
+				var bl: Array = by_lib[lib_id]
+				matched_pair = [bl[0], bl[1]]
+				matched_name = str(bl[2])
+
+		if not matched_pair.is_empty():
+			var F_entry: Dictionary = matched_pair[0]
+			var F_dir := str(matched_pair[1])
+			var ds := bool(gmat.get("doubleSided", false))
+			var uv_in_m := bool(ex.get("uvMetres", false))
+			var use_tri := bool(ex.get("triplanar", false))
+			var col_hex := (imp as BaseMaterial3D).albedo_color.to_html(false) if imp is BaseMaterial3D else "ffffff"
+			var has_uv_xf := (imp is BaseMaterial3D) and ((imp as BaseMaterial3D).uv1_scale != Vector3.ONE or (imp as BaseMaterial3D).uv1_offset != Vector3.ZERO)
+			var mat_ckey := "%s|%s|%d|%d|%d|%s" % [F_dir, matched_name, 1 if ds else 0, 1 if uv_in_m else 0, 1 if use_tri else 0, col_hex]
+			var built_sm: ShaderMaterial = null
+			if has_uv_xf:
+				built_sm = KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+			else:
+				if not cache.has(mat_ckey):
+					var cm := KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+					if use_tri:
+						var sc_t: Array = F_entry.get("scale", [2.0, 2.0])
+						var tile_m := maxf(0.08, float(sc_t[0])) if sc_t.size() >= 1 else 2.0
+						var mean_t := float((F_entry.get("tint", {}) as Dictionary).get("mean", 0.5))
+						cm.set_shader_parameter("triplanar", true)
+						cm.set_shader_parameter("tri_per_m", 1.0 / tile_m)
+						cm.set_shader_parameter("tri_gain", pow(1.0 / maxf(mean_t, 0.05), 2.2))
+					elif uv_in_m:
+						var sc_a: Array = F_entry.get("scale", [2.0, 2.0])
+						var tx_m := maxf(0.05, float(sc_a[0])) if sc_a.size() >= 1 else 2.0
+						var ty_m := maxf(0.05, float(sc_a[1])) if sc_a.size() >= 2 else tx_m
+						cm.set_shader_parameter("uv_scale", Vector3(1.0 / tx_m, 1.0 / ty_m, 1.0))
+					cm.set_shader_parameter("crease_uv2", true)
+					cm.set_shader_parameter("edge_bevel", 0.048)
+					cache[mat_ckey] = cm
+				built_sm = cache[mat_ckey]
+			if has_uv_xf and built_sm != null:
+				built_sm.set_shader_parameter("crease_uv2", true)
+				built_sm.set_shader_parameter("edge_bevel", 0.048)
+			swap[imp] = built_sm
+			out["families"][matched_name] = int(out["families"].get(matched_name, 0)) + 1
+		elif imp is BaseMaterial3D:
+			var bm := imp as BaseMaterial3D
+			var cf_low := clean_fam.to_lower()
+			var skip_plain_lib := is_glow or is_glass or bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or bm.albedo_color.a < 0.99 or bm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or (cf_low in ["leafy", "leafcard", "hkweed", "moss", "fungus", "water", "mawater", "flumewater", "fig", "dark", "void", "room", "izroom", "pyroom"])
+			if not skip_plain_lib:
+				var ds_pl := bool(gmat.get("doubleSided", false)) or bm.cull_mode == BaseMaterial3D.CULL_DISABLED
+				var sm_pl := ShaderMaterial.new()
+				sm_pl.shader = KratorKmat.variant(ds_pl)
+				var pl_lin := bm.albedo_color.srgb_to_linear()
+				sm_pl.set_shader_parameter("colour", Vector3(pl_lin.r, pl_lin.g, pl_lin.b))
+				sm_pl.set_shader_parameter("tint", true)
+				sm_pl.set_shader_parameter("has_albedo", bm.albedo_texture != null)
+				if bm.albedo_texture != null:
+					sm_pl.set_shader_parameter("albedo_tex", bm.albedo_texture)
+					sm_pl.set_shader_parameter("uv_scale", bm.uv1_scale)
+					sm_pl.set_shader_parameter("uv_offset", bm.uv1_offset)
+				sm_pl.set_shader_parameter("has_normal", bm.normal_enabled and bm.normal_texture != null)
+				if bm.normal_enabled and bm.normal_texture != null:
+					sm_pl.set_shader_parameter("normal_tex", bm.normal_texture)
+					sm_pl.set_shader_parameter("normal_scale", bm.normal_scale)
+				sm_pl.set_shader_parameter("has_rough", bm.roughness_texture != null)
+				if bm.roughness_texture != null:
+					sm_pl.set_shader_parameter("rough_tex", bm.roughness_texture)
+				sm_pl.set_shader_parameter("roughness_k", clampf(bm.roughness, 0.04, 1.0))
+				sm_pl.set_shader_parameter("metal", clampf(bm.metallic, 0.0, 1.0))
+				sm_pl.set_shader_parameter("specular_k", clampf(bm.metallic_specular, 0.0, 1.0))
+				sm_pl.set_shader_parameter("weather_k", KratorWeather.amounts(null, clean_fam))
+				sm_pl.set_shader_parameter("crease_uv2", true)
+				sm_pl.set_shader_parameter("edge_bevel", 0.048)
+				swap[imp] = sm_pl
+				out["vertex_colored"] = int(out["vertex_colored"]) + 1
+				if clean_fam != "":
+					out["unmatched"][clean_fam] = true
+			else:
+				# Non-library special material (`leafy`, `fig`, `dark`, `glowmat`, `bulb`, `glass`, `water`, etc.): preserve vertex colors!
+				bm.vertex_color_use_as_albedo = true
+				bm.vertex_color_is_srgb = false
+				if is_glow:
+					bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				elif is_glass:
+					bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					bm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+					bm.albedo_color.a = clampf(bm.albedo_color.a if bm.albedo_color.a < 0.96 else 0.34, 0.22, 0.48)
+					bm.roughness = minf(bm.roughness, 0.14)
+					bm.metallic = maxf(bm.metallic, 0.16)
+					bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+				out["vertex_colored"] = int(out["vertex_colored"]) + 1
+				if clean_fam != "":
+					out["unmatched"][clean_fam] = true
+
+	var stack: Array[Node] = [scene]
+	while stack.size() > 0:
+		var n: Node = stack.pop_back()
+		var mesh: Mesh = null
+		if n is MeshInstance3D:
+			mesh = (n as MeshInstance3D).mesh
+		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh:
+			mesh = (n as MultiMeshInstance3D).multimesh.mesh
+		if mesh != null:
+			var mixed_wind := KratorKmat.winds_against(mesh, 1500) > 0.005
+			for s in mesh.get_surface_count():
+				var m := mesh.surface_get_material(s)
+				if m != null and swap.has(m):
+					var nm: ShaderMaterial = swap[m]
+					if mixed_wind and nm.shader == KratorKmat.LIB:
+						nm = KratorKmat.twosided(nm) as ShaderMaterial
+						out["twosided_fixed"] = int(out.get("twosided_fixed", 0)) + 1
+					if (int(mesh.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TANGENT) != 0:
+						var tkey := [nm, "tangents"]
+						if not cache.has(tkey):
+							var tm := nm.duplicate() as ShaderMaterial
+							tm.set_shader_parameter("mesh_tangents", true)
+							cache[tkey] = tm
+						nm = cache[tkey]
+						out["tangents"] = int(out.get("tangents", 0)) + 1
+					mesh.surface_set_material(s, nm)
+					out["replaced"] = int(out["replaced"]) + 1
+				elif m is BaseMaterial3D:
+					# Safety net for any surface material not in state.get_materials() index range
+					var bm_s := m as BaseMaterial3D
+					if mixed_wind:
+						bm_s.cull_mode = BaseMaterial3D.CULL_DISABLED
+					if not bm_s.vertex_color_use_as_albedo:
+						bm_s.vertex_color_use_as_albedo = true
+						bm_s.vertex_color_is_srgb = false
+		for c in n.get_children():
+			stack.append(c)
+	return out
+
+
+static func _bake_crease_uv2(arrays: Array) -> bool:
+	return KratorKmat.bake_crease_uv2(arrays)
 
 
 static func _lot_transform(L: Dictionary, scale_vec := Vector3.ONE) -> Transform3D:
@@ -181,6 +559,8 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 					var mi := MeshInstance3D.new()
 					mi.name = "surf_%d" % si
 					mi.mesh = sm
+					if not bool(P["surfaces"][si].get("non_structural", false)):
+						mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 					cgroup.add_child(mi)
 			cgroup.set_meta("krator_lot", lot_key)
 			cgroup.set_meta("krator_progress", prog)
@@ -220,10 +600,91 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 			var mmi := MultiMeshInstance3D.new()
 			mmi.name = (pid + "_s" + str(si)).validate_node_name()
 			mmi.multimesh = mm
+			if not bool(surf.get("non_structural", false)):
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 			mmi.set_meta("krator_proto", pid)
 			mmi.set_meta("krator_count", lots_list.size())
 			inst_parent.add_child(mmi)
 			mm_nodes += 1
+
+	var light_rig := {}
+	var lit_buildings := 0
+	if enable_lighting:
+		light_rig = KitLighting.create_rig(root, "Lights")
+		for pid0 in batch_keys:
+			var pid := str(pid0)
+			var P3: Dictionary = protos[pid]
+			var pmeta3: Dictionary = P3.get("meta", {})
+			var lmeta: Dictionary = pmeta3.get("lighting", {})
+			if lmeta.is_empty():
+				continue
+			var fixtures: Array = lmeta.get("fixtures", [])
+			if fixtures.is_empty() and not bool(lmeta.get("enclosed", false)):
+				continue
+			var parsed_pid := KratorKits.parse_key(pid.split("#")[0], default_kit)
+			var kid3 := str(parsed_pid.get("kitId", default_kit))
+			var raw_k3 := str(parsed_pid.get("key", ""))
+			var lots_list3: Array = batches[pid]
+			for li3 in lots_list3.size():
+				var lot3: Dictionary = lots_list3[li3]
+				var lid3 := str(lot3.get("tag", lot3.get("id", "%s_%d" % [raw_k3, li3])))
+				KitLighting.add_building_lights(light_rig, {
+					"id": lid3,
+					"kit_id": kid3,
+					"piece_key": raw_k3,
+					"transform": _lot_transform(lot3),
+					"lighting": lmeta,
+				})
+				lit_buildings += 1
+		KitLighting.update_rig(light_rig, Vector3.ZERO, 0.35, KitLighting.MODE_AUTO, 0.0)
+		root.set_meta("lighting_rig", light_rig)
+
+	var door_rig := KratorKitDoors.create_rig(root, "Doors")
+	for pid0_d in batch_keys:
+		var pid_d := str(pid0_d)
+		var P_d: Dictionary = protos[pid_d]
+		var pmeta_d: Dictionary = P_d.get("meta", {})
+		var lmeta_d: Dictionary = pmeta_d.get("lighting", {})
+		if lmeta_d.is_empty():
+			continue
+		var parsed_d := KratorKits.parse_key(pid_d.split("#")[0], default_kit)
+		var kid_d := str(parsed_d.get("kitId", default_kit))
+		var raw_kd := str(parsed_d.get("key", ""))
+		var lots_d: Array = batches[pid_d]
+		for li_d in lots_d.size():
+			var lot_d: Dictionary = lots_d[li_d]
+			var lid_d := str(lot_d.get("tag", lot_d.get("id", "%s_%d" % [raw_kd, li_d])))
+			KratorKitDoors.add_building_doors(door_rig, {
+				"id": lid_d,
+				"kit_id": kid_d,
+				"piece_key": raw_kd,
+				"building_name": str(pmeta_d.get("name", raw_kd)),
+				"transform": _lot_transform(lot_d),
+				"lighting": lmeta_d,
+			}, true)
+	root.set_meta("door_rig", door_rig)
+
+	var fountains_parent := Node3D.new()
+	fountains_parent.name = "Fountains"
+	var total_fountains := 0
+	for pid0_f in batch_keys:
+		var pid_f := str(pid0_f)
+		var P_f: Dictionary = protos[pid_f]
+		var pmeta_f: Dictionary = P_f.get("meta", {})
+		var lmeta_f: Dictionary = pmeta_f.get("lighting", {})
+		var fnt_arr: Array = lmeta_f.get("fountains", []) if lmeta_f.get("fountains") is Array else []
+		if fnt_arr.is_empty():
+			continue
+		var lots_f: Array = batches[pid_f]
+		for li_f in lots_f.size():
+			var lot_f: Dictionary = lots_f[li_f]
+			var fnode := KratorKitFountains.build_fountains_for_proto(fnt_arr, 150.0)
+			if fnode != null:
+				fnode.transform = _lot_transform(lot_f)
+				fountains_parent.add_child(fnode)
+				total_fountains += fnt_arr.size()
+	if total_fountains > 0:
+		root.add_child(fountains_parent)
 
 	if not massing.is_empty():
 		var box := BoxMesh.new()
@@ -256,6 +717,23 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		"missing_kits": missing_kits.keys(),
 		"multimesh_nodes": mm_nodes,
 		"constructing_nodes": n_constructing,
-		"massing_lots": massing.size()
+		"massing_lots": massing.size(),
+		"lit_buildings": lit_buildings,
+		"light_fixtures": int(light_rig.get("total_fixtures", 0)),
+		"doors": (door_rig.get("doors", []) as Array).size(),
 	})
 	return root
+
+
+static func update_doors(city_root: Node3D, dt: float) -> int:
+	if city_root == null or not city_root.has_meta("door_rig"):
+		return 0
+	var drig: Dictionary = city_root.get_meta("door_rig")
+	return KratorKitDoors.tick(drig, dt)
+
+
+static func update_lighting(city_root: Node3D, cam_pos: Vector3, sun_alt_rad: float, override_mode := "auto", time_sec := 0.0) -> Dictionary:
+	if city_root == null or not city_root.has_meta("lighting_rig"):
+		return {}
+	var rig: Dictionary = city_root.get_meta("lighting_rig")
+	return KitLighting.update_rig(rig, cam_pos, sun_alt_rad, override_mode, time_sec)

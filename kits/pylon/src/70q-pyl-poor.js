@@ -26,7 +26,7 @@ function buildPylTankHouse(G,o){reseed(9051+(o.v|0));const Z=-.4,R=2.2,LEG=1.4,H
  const lx=-3.7,lz=Z+.4;vnFrame(lx,0,lz,2.4,2.2,3.2,0,wood,.1);
  vB('vCorr',lx-1.15,0,lz,.08,2.2,3.2,0,null);vB('vCorr',lx,0,lz-1.55,2.4,2.2,.08,0,null);
  vPl('vTarp',lx,1.1,lz+1.6,2.2,2.2,0,vC(0x9a7a4a));
- vnShedRoof(lx,2.2,lz,2.6,3.4,.45,Math.PI/2,'vCorr',null,.3,.1);
+ vnShedRoof(lx,2.2,lz,3.4,2.6,.45,-Math.PI/2,'vCorr',null,.3,.1);
  vnWaterButt(1.9,0,Z+2.9,.38,.9);vnCrate(-1.8,0,Z+3.3,.7,.3,wood);vnSacks(2.6,0,Z+2.2,3);}
 
 // Pod stack (refs/pylon7.jpg): cube pods of panel, plate and corrugate stacked against a standing fragment of Ancient

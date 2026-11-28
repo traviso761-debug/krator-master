@@ -1,0 +1,85 @@
+{
+  "biome": "ebadlands",
+  "station": "hoodoos",
+  "page": "biomes/ebadlands/dist/ebadlands.html",
+  "box": [
+    -280,
+    112,
+    200,
+    592
+  ],
+  "hero_view": {
+    "name": "Zion, the river in the canyon",
+    "pos": [
+      150,
+      246.73,
+      439.6
+    ],
+    "target": [
+      -350,
+      226.69,
+      214.47
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Zion, the river in the canyon",
+      "pos": [
+        150,
+        246.73,
+        439.6
+      ],
+      "target": [
+        -350,
+        226.69,
+        214.47
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "The hanging garden",
+      "pos": [
+        -249.92,
+        225.55,
+        268.52
+      ],
+      "target": [
+        -249.04,
+        227.55,
+        290.17
+      ],
+      "agl": 3.73,
+      "wet": false
+    },
+    {
+      "name": "Hanging garden close-up",
+      "pos": [
+        -250.17,
+        224.25,
+        279.92
+      ],
+      "target": [
+        -246.52,
+        226.55,
+        285.18
+      ],
+      "agl": 2.42,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 44,
+    "instances": 48753,
+    "buckets": 7,
+    "triangles": 215264,
+    "materials": 48,
+    "textures": 36,
+    "records": 372,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

@@ -390,35 +390,26 @@
     var se=Math.sqrt(e),gC=gr?gr(x,z):(o.y0==null?0:o.y0),sink=o.sink==null?.3:o.sink,beds=[],I=o.ice||null,ns=KR.hash(seed,0,9)>>>0,LG=(o.ledges||[]).slice().sort(),LW=p('ledgeW',.5),bedH=Math.max(p('bed',H/12),1.5);
     function iceW(u){return I?sm((I.from==null?0:I.from)-.04,(I.from==null?0:I.from)+.04,u):0;}
     function radAt(u){var q=1-(1-taper)*u;if(fl){var fr=fl.from==null?.8:fl.from;if(u>fr)q*=1+((fl.k==null?1.5:fl.k)-1)*Math.pow((u-fr)/(1-fr),fl.p==null?2:fl.p);}return R0*q;}
-    function column(col,x0,z0,y0,u0,u1,Rf,ln,az,tier){var n=Math.max(2,Math.round((u1-u0)*H/bedH));
+    function column(col,y0,u0,u1,Cf,Rf,tier,bStep){var n=Math.max(col>0?6:2,Math.round((u1-u0)*H/(bStep||bedH)));
       for(var i=0;i<n;i++){var a=u0+(u1-u0)*i/n,b=u0+(u1-u0)*(i+1)/n,step=0;LG.forEach(function(l){if(l<=a+1e-9&&l>u0)step+=LW;});
-        var ra=Rf(a),rb=Rf(b),t=iceW(a),t2=iceW(b),th=I?(I.thick==null?.3:I.thick):0,oa=Math.max(ra-step,wall*.5+.02)+th*t,ob=Math.max(rb-step,wall*.5+.02)+th*t2,off=Math.tan(ln)*H,y=y0+(a-u0)*H,h=(b-a)*H;
-        var B=bed(beds.length,y,h,x0+Math.cos(az)*off*(a-u0),z0+Math.sin(az)*off*(a-u0),oa*se,oa/se,ry,0,0,lob,ns,tier);B.tp=ob/oa;B.tx=Math.cos(az)*off*(b-a);B.tz=Math.sin(az)*off*(b-a);
+        var ra=Rf(a),rb=Rf(b),t=iceW(a),t2=iceW(b),th=I?(I.thick==null?.3:I.thick):0,oa=Math.max(ra-step,wall*.5+.02)+th*t,ob=Math.max(rb-step,wall*.5+.02)+th*t2,ca=Cf(a),cb=Cf(b),y=y0+(a-u0)*H,h=(b-a)*H;
+        var B=bed(beds.length,y,h,ca[0],ca[1],oa*se,oa/se,ry,0,0,lob,ns,tier);B.tp=ob/oa;B.tx=cb[0]-ca[0];B.tz=cb[1]-ca[1];
         B.col=col;B.rg=.12;B.ot=1;B.bo=Math.max(ra-wall,.05);B.bt=Math.max(rb-wall,.05);beds.push(B);}}
-    /* when it divides, the TRUNK NECKS IN before the fork, so the boughs spring from a narrowing instead of standing on a wide flat shelf.
-       A single-mouthed pipe is untouched.
-       WHY A WAIST, and how deep. The boughs sit at q = .42 of the radius off the axis with their own radius rf (.58 of it for three, .68 for two),
-       so q + rf = r: they are TANGENT to the trunk's outline, which is why they never used to bulge. What showed was the trunk's flat top annulus
-       through the gaps BETWEEN them near the rim. Three boughs of .58r at .42r cover a disc of only .659r in the worst direction (solve
-       R^2 - .42rR - .16r^2 = 0), two of .68r cover .602r; so the fix is to close the trunk to under that before it divides, and the boughs bury the
-       disc from every side with no bulge and no shelf. NECK is set per mouth count from those numbers, with margin. The neck runs over NBLEND -
-       about a third of the trunk, three or four beds - so it reads as a waist and not as the kink a short neck left. */
-    var FBLEND=Math.min(.12,Math.max(.03,(cut-fork)*.45)),NECK=mouths===2?.52:.64,NBLEND=Math.min(.3,fork*.6);
-    var radTrunk=mouths>1?function(u){return radAt(u)*(1-(1-NECK)*sm(fork-NBLEND,fork,u));}:radAt;
-    var u1=mouths>1?fork:cut;column(0,x,z,gC,0,u1,radTrunk,lean,la,0);
-    /* THE BOUGHS (the owner, 2026-11-25: "quality pass at the cylinder joins"). A branch used to START at the fork, so the trunk's last bed
-       showed its flat top annulus between the mouths and each branch was a cylinder butt-joined onto it at a hard corner - stuck-on tubes.
-       Now each bough SINKS into the trunk by `blend` and its foot carries a slight fillet (`swell`, near 1 on purpose: more than that and the
-       bough bulges past the tangent and reads as a knuckle), so the shoulder is rounded rather than a step. The boughs' bases already overlap
-       one another at q, so the three together read as one dividing mass - the plan's "bulbous, branching" White pipe. No new draw is taken:
-       the seeded stream is unchanged. */
-    if(mouths>1){var blend=FBLEND,u0b=Math.max(0,fork-blend),
-        yF=gC+u0b*H,ox=Math.cos(la)*Math.tan(lean)*u0b*H,oz=Math.sin(la)*Math.tan(lean)*u0b*H,sp=p('spread',.3),base=KR.unit(KR.hash(seed,0,842))*TAU;
-      for(var m=0;m<mouths;m++){(function(m){var az=base+m*TAU/mouths,rf=radAt(fork)*(mouths===2?.68:.58),q=radAt(fork)*.42,
-          swell=1.08,   /* the foot only ROUNDS the shoulder; it must stay near 1 or the bough bulges past the trunk and reads as a knuckle */
-          RF=function(u){var t=clamp((u-u0b)/Math.max(1e-6,blend*1.8),0,1),sw=1+(swell-1)*(1-t)*(1-t);
-            return Math.max(rf*(radAt(u)/radAt(fork))*sw,wall+.05);};
-        column(m+1,x+ox+Math.cos(az)*q,z+oz+Math.sin(az)*q,yF,u0b,cut,RF,sp*(.8+.4*KR.unit(KR.hash(seed,m,843))),az,m+1);})(m);}}
+    /* When a chimney divides (mouths > 1), the trunk stays full-bodied up to `u0b = fork - blend` and only necks down INSIDE
+       `[u0b, fork]` while each bough starts enclosed inside the trunk at `u0b` (`q0 + rFoot < radTrunk(u0b)`) and curves smoothly
+       outward (`ts^3 * (1.4 - 0.4 * ts)`), completely burying the capped trunk saddle with zero overhanging bottom step and zero
+       exposed trunk rim in the crotch. Single-mouthed pipes are untouched. */
+    var FBLEND=Math.min(.18,Math.max(.05,(cut-fork)*.5)),u0b=Math.max(0,fork-FBLEND),NECK=mouths===2?.38:.34;
+    var off0=Math.tan(lean)*H,trunkC=function(u){return [x+Math.cos(la)*off0*u,z+Math.sin(la)*off0*u];};
+    var radTrunk=mouths>1?function(u){return radAt(u)*(1-(1-NECK)*sm(u0b,fork,u));}:radAt;
+    var u1=mouths>1?fork:cut;column(0,gC,0,u1,trunkC,radTrunk,0,mouths>1?Math.min(bedH,1.5):bedH);
+    if(mouths>1){var yF=gC+u0b*H,sp=p('spread',.3),base=KR.unit(KR.hash(seed,0,842))*TAU,ru0=radAt(u0b),rfork=radAt(fork),span=Math.max(1e-6,cut-u0b);
+      for(var m=0;m<mouths;m++){(function(m){var az=base+m*TAU/mouths,rf=rfork*(mouths===2?.68:.58),rFoot=ru0*(mouths===2?.60:.54),
+          q0=ru0*.08,qFork=rfork*(mouths===2?.18:.17),spM=sp*(.8+.4*KR.unit(KR.hash(seed,m,843))),offM=Math.tan(spM)*H,
+          RF=function(u){var sf=sm(u0b,fork,u),rb=rf*(radAt(u)/rfork);return Math.max(rFoot+(rb-rFoot)*sf,wall+.05);},
+          Cf=function(u){var tc0=trunkC(u),sf=sm(u0b,fork,u),ts=clamp((u-u0b)/span,0,1),tc=ts*ts*ts*(1.4-.4*ts),q=q0+(qFork-q0)*sf+offM*span*tc;
+            return [tc0[0]+Math.cos(az)*q,tc0[1]+Math.sin(az)*q];};
+        column(m+1,yF,u0b,cut,Cf,RF,m+1,Math.min(bedH,1.25));})(m);}}
     var feet=[0];if(gr&&state!=='fallen')setFoot(beds[0],gr,sink,beds[0].y+beds[0].h);
     var HF=p('holdfasts',null);
     if(state==='broken'||state==='rubble'){beds.forEach(function(b){var c=beds[b.k+1];if(!c||c.col!==b.col)b.jag=Math.min(b.h*.9,Math.max(.3,R0*.7));});}
@@ -648,7 +639,7 @@
     function chimneyMesh(){var nRot=0,topY=B.top;
       for(var k=0;k<B.beds.length;k++){if(k===B.body&&B.fall)nRot=pos.length/3;
         (function(k){var b=B.beds[k],nxb=B.beds[k+1],last=!nxb||nxb.col!==b.col,t1=tAt(b,1),c1=cAt(b,1),seg=Math.max(10,Math.min(SMAX,Math.round(TAU*Math.max(b.rx,b.rz)*Math.max(1,t1)/step))),ang=function(s){return -s/seg*TAU;};
-          var hollow=b.bo!=null&&b.col<50,arc=[0];for(var s=1;s<=seg;s++){var a0=ang(s-1),a1=ang(s),r0=footR(b,a0),r1=footR(b,a1);arc.push(arc[s-1]+Math.hypot(Math.cos(a1)*r1-Math.cos(a0)*r0,Math.sin(a1)*r1-Math.sin(a0)*r0));}
+          var hollow=b.bo!=null&&b.col<50&&!(b.col===0&&B.cols>1&&last),arc=[0];for(var s=1;s<=seg;s++){var a0=ang(s-1),a1=ang(s),r0=footR(b,a0),r1=footR(b,a1);arc.push(arc[s-1]+Math.hypot(Math.cos(a1)*r1-Math.cos(a0)*r0,Math.sin(a1)*r1-Math.sin(a0)*r0));}
           var us=[0,.5,1],row=function(u,cl){return function(s){var a=ang(s),c=cAt(b,u),R=footR(b,a)*tAt(b,u)*(cl?1-b.ch:1),x=c[0]+Math.cos(a)*R,z=c[1]+Math.sin(a)*R,y=u===1?(last?TH(b,x,z):b.y+b.h):yAt(b,a,u);return [x,y,z,arc[s],y,u===0&&hollow&&k===0?.6:1];};};
           grid(us.map(function(u){return row(u,false);}),seg,0,k,false);
           var ringAt=function(rf){return function(s){var a=ang(s),R=rf(a),x=c1[0]+Math.cos(a)*R,z=c1[1]+Math.sin(a)*R;return [x,last?TH(b,x,z):b.y+b.h,z,x,z,1];};};

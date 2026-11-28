@@ -699,6 +699,14 @@ function tbShadirvanPool(cx,cz,w,d,yRim,depth,o){
    cyl('verdigris',cx,yRim-dep,cz,.14,dep+.26,P('verdigris'),10);
    cyl('gilt',cx,yRim+.26,cz,.24,.06,P('gilt'),10);
    cyl('crystal',cx,yRim+.32,cz,.065,.12,P('crystal'),8);
+   if(CURREC){
+    const wp=new THREE.Vector3(cx,yRim-.06,cz).applyMatrix4(CM);
+    (CURREC.fountains||(CURREC.fountains=[])).push({
+     pos:[+wp.x.toFixed(3),+wp.y.toFixed(3),+wp.z.toFixed(3)],
+     w:+(w-curbW*2-.04).toFixed(3),d:+(d-curbW*2-.04).toFixed(3),
+     r:+(Math.min(w,d)*.44).toFixed(3),spoutY:+(wp.y+.50).toFixed(3),jetH:1.25,shape:'rect'
+    });
+   }
   }
  }));
  if(o.river&&CURREC&&!PLACE_DRY){

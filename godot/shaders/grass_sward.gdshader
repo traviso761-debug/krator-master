@@ -14,8 +14,12 @@ global uniform vec2 atm_wind;
 global uniform float atm_gust_amp;
 
 uniform vec3 stream_origin = vec3(0.0);
+uniform float fade_in_start = -1.0;
+uniform float fade_in_end = 0.0;
 uniform float fade_start = 62.0;
 uniform float fade_end = 84.0;
+uniform float stagger_m = 14.0;
+uniform bool far_melt = false;
 uniform bool is_plume_card = false;
 uniform sampler2D plume_tex : source_color, filter_linear_mipmap, repeat_disable;
 
@@ -25,6 +29,7 @@ varying float v_eco;
 varying float v_sun_vis;
 varying float v_sky_vis;
 varying float v_var;
+varying float v_melt;
 
 void vertex() {
 	v_h = clamp(UV.y, 0.0, 1.0);
@@ -37,11 +42,16 @@ void vertex() {
 	vec3 inst_local = MODEL_MATRIX[3].xyz;
 	vec3 reg_pos = inst_local + stream_origin;
 
-	// Smooth distance height taper near outer ring edge so grass never pops
+	// Per-clump noise-jittered inner & outer distance taper eliminates concentric LOD cutoff rings!
 	vec3 cam_w = INV_VIEW_MATRIX[3].xyz;
 	vec3 world_base = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float cam_d = length(world_base - cam_w);
-	float dist_scale = 1.0 - smoothstep(fade_start, fade_end, cam_d);
+	float j_in = (v_var - 0.5) * (stagger_m * 0.45);
+	float j_out = (fract(raw_a * 13.37) - 0.5) * stagger_m;
+	float in_scale = fade_in_end > 0.0 ? smoothstep(fade_in_start + j_in, fade_in_end + j_in, cam_d) : 1.0;
+	float out_fade = 1.0 - smoothstep(fade_start + j_out, fade_end + j_out, cam_d);
+	float dist_scale = in_scale * out_fade;
+	v_melt = far_melt ? smoothstep(fade_start - 18.0, fade_end, cam_d) : 0.0;
 	VERTEX *= dist_scale;
 
 	// Traveling wind wave + per-clump flutter, quadratic with blade height so roots stay planted
@@ -89,6 +99,9 @@ void fragment() {
 		vec3 root_shaded = mix(v_root_col, bio_tip, 0.58) * 0.52;
 		vec3 tip_col = mix(bio_tip * 1.32, v_root_col * 1.18, 0.38);
 		c_lin = mix(root_shaded, tip_col, smoothstep(0.04, 0.88, v_h));
+		if (v_melt > 0.001) {
+			c_lin = mix(c_lin, v_root_col * 0.92, v_melt * 0.72);
+		}
 	}
 
 	if (!FRONT_FACING) {

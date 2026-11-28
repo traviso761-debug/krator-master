@@ -1,0 +1,232 @@
+# Automated Verification Suite for the 15-Biome Godot Look-Dev Testbed (`godot/tests/biome_testbed_test.gd`).
+# Run headless:
+#   godot --headless --path godot --script res://tests/biome_testbed_test.gd
+# Verifies:
+#   1. All 15 required biomes exist, are ready (non-LFS), and are strictly alphabetical A -> Z.
+#   2. Every biome has >= 2 walkable stations underneath it (also sorted A -> Z) with world.json + far_terrain.json.
+#   3. Main Godot Gallery (`res://gallery.tscn`) exposes the "Biomes Testbed (15)" nav menu with Biome -> Stations UI hierarchy.
+#   4. Loading climax, open-woodland, arid, tectonic, hydrothermal, volcanic, and glacial stations in `res://biome_testbed.tscn`
+#      builds PBR terrain, far_terrain, grass, understory, landforms, and ecologically weighted 5-stage tree growth cohorts.
+extends SceneTree
+
+const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
+
+const REQUIRED_BIOMES := [
+	"bowl-sedesert", "catch", "copperglacier", "ebadlands", "eastabyss",
+	"godshearth", "godstep", "godthrone", "highrift", "oidong",
+	"rift", "riftrim", "seouterwall", "stalker-gate", "xanadu",
+]
+
+var fails := 0
+var _frame := 0
+
+
+func ok(name: String, pass_: bool, detail: String = "") -> void:
+	if not pass_:
+		fails += 1
+	print(("PASS  " if pass_ else "FAIL  ") + name + ("  (" + detail + ")" if detail != "" else ""))
+
+
+func _initialize() -> void:
+	_check_manifest_and_files()
+
+
+func _process(_dt: float) -> bool:
+	_frame += 1
+	if _frame == 1:
+		_check_gallery_biomes_menu()
+		return false
+	if _frame == 2:
+		_check_testbed_scene_and_ecology()
+		return false
+	print("%s: %d failed" % ["FAIL" if fails > 0 else "PASS", fails])
+	quit(1 if fails > 0 else 0)
+	return true
+
+
+func _check_manifest_and_files() -> void:
+	var mf := BiomeTestbedNav.load_manifest()
+	var biomes: Array = mf.get("biomes", [])
+	var seen := {}
+	var names := PackedStringArray()
+	var all_ready := true
+	var min_stations := 999
+	var stations_sorted_ok := true
+	var total_stations := 0
+
+	for b_v: Variant in biomes:
+		var b: Dictionary = b_v
+		var bid := str(b.get("id", ""))
+		var bname := str(b.get("name", ""))
+		seen[bid] = true
+		names.append(bname)
+		if not bool(b.get("ready", false)):
+			all_ready = false
+		var sts: Array = b.get("stations", [])
+		min_stations = mini(min_stations, sts.size())
+		total_stations += sts.size()
+		for i: int in sts.size():
+			var st: Dictionary = sts[i]
+			if i > 0:
+				var prev_nm := str((sts[i - 1] as Dictionary).get("name", "")).to_lower()
+				if prev_nm > str(st.get("name", "")).to_lower():
+					stations_sorted_ok = false
+			var wp := str(st.get("world_path", ""))
+			var fp := str(st.get("far_terrain_path", ""))
+			if not FileAccess.file_exists(wp) or not FileAccess.file_exists(fp) or KratorGalleryNav.is_lfs_pointer(wp):
+				all_ready = false
+
+	var missing := PackedStringArray()
+	for req: String in REQUIRED_BIOMES:
+		if not seen.has(req):
+			missing.append(req)
+
+	ok("all 15 required biomes are present in manifest.json",
+		biomes.size() == 15 and missing.is_empty(),
+		"%d biomes, %d stations, missing=%s" % [biomes.size(), total_stations, str(missing)])
+
+	var alpha_ok := names.size() == 15
+	for i: int in range(1, names.size()):
+		if names[i - 1].to_lower() >= names[i].to_lower():
+			alpha_ok = false
+	ok("biomes are strictly sorted alphabetically A -> Z (%s .. %s)" % [
+		names[0] if not names.is_empty() else "?",
+		names[names.size() - 1] if not names.is_empty() else "?"
+	], alpha_ok, ", ".join(names))
+
+	ok("every biome has >= 2 ready walkable stations sorted A -> Z with world.json + far_terrain.json",
+		all_ready and min_stations >= 3 and stations_sorted_ok,
+		"min_stations=%d, total=%d, all_ready=%s" % [min_stations, total_stations, str(all_ready)])
+
+
+func _check_gallery_biomes_menu() -> void:
+	var g: Control = load("res://gallery.tscn").instantiate()
+	root.add_child(g)
+
+	var has_card := false
+	for e_v: Variant in g.get("entries"):
+		var e: Dictionary = e_v
+		if str(e.get("id", "")) == "biome:testbed" and bool(e.get("ready", false)):
+			has_card = true
+			break
+	var btn: Button = g.get("btn_biomes_nav")
+	ok("main Gallery registers ready biome:testbed entry and header Biomes Testbed button",
+		has_card and btn != null,
+		btn.text if btn != null else "missing button")
+
+	g.call("toggle_biomes_nav", true)
+	var nav_d: Dictionary = g.get("biomes_nav")
+	var panel: PanelContainer = nav_d.get("panel")
+	var list_box: VBoxContainer = nav_d.get("list_box")
+	var st_dict: Dictionary = nav_d.get("state", {})
+	var rendered: PackedStringArray = st_dict.get("rendered_biomes", PackedStringArray())
+	ok("Gallery Biomes Nav Menu opens with all 15 biome groups and indented station lists",
+		panel != null and panel.visible and list_box != null and list_box.get_child_count() == 15 and rendered.size() == 15,
+		"%d groups rendered" % (list_box.get_child_count() if list_box != null else 0))
+
+	# Test search filter inside nav menu
+	var srch: LineEdit = nav_d.get("search")
+	srch.text = "Copper Glacier"
+	srch.text_changed.emit(srch.text)
+	var filtered: PackedStringArray = (nav_d["state"] as Dictionary).get("rendered_biomes", PackedStringArray())
+	ok("Gallery Biomes Nav Menu search filters cleanly",
+		filtered.size() == 1 and filtered[0] == "Copper Glacier",
+		str(filtered))
+
+	g.queue_free()
+
+
+func _check_testbed_scene_and_ecology() -> void:
+	var tb: Node3D = load("res://biome_testbed.tscn").instantiate()
+	root.add_child(tb)
+
+	# 1. Closed-canopy climax forest check (Xanadu Floor & Oidong Valley & Catch Oasis)
+	var ok_climax := bool(tb.call("load_station", "xanadu", "floor"))
+	var upass: Node3D = tb.get("understory_pass")
+	var gpass: Node3D = tb.get("grass_pass")
+	var lpass: Node3D = tb.get("landform_pass")
+	var cc_climax: Dictionary = upass.get("cohort_counts")
+	var uc_climax: Dictionary = upass.get("understory_counts")
+	var lc_climax: Dictionary = lpass.get("landform_counts")
+	var climax_young_r := float(cc_climax.get("young_ratio", 1.0))
+	var climax_adults := int(cc_climax.get("mature", 0)) + int(cc_climax.get("veteran", 0))
+	var climax_young := int(cc_climax.get("seedling", 0)) + int(cc_climax.get("sapling", 0))
+	ok("climax forest (xanadu/floor) has all 5 tree growth stages, dense understory, and fewer young trees than canopy adults",
+		ok_climax
+		and int(cc_climax.get("total", 0)) > 20
+		and climax_adults > climax_young
+		and climax_young_r <= 0.28
+		and int(uc_climax.get("total", 0)) > 60
+		and int(lc_climax.get("total", 0)) > 10,
+		"total=%d, S=%d Sp=%d J=%d M=%d V=%d, young_ratio=%.2f, understory=%d" % [
+			int(cc_climax.get("total", 0)), int(cc_climax.get("seedling", 0)), int(cc_climax.get("sapling", 0)),
+			int(cc_climax.get("juvenile", 0)), int(cc_climax.get("mature", 0)), int(cc_climax.get("veteran", 0)),
+			climax_young_r, int(uc_climax.get("total", 0))
+		])
+
+	# 2. Open woodland / savanna multi-age recruitment check (Rift Savanna & High Rift Valley)
+	var ok_open := bool(tb.call("load_station", "rift", "savannah"))
+	var cc_open: Dictionary = upass.get("cohort_counts")
+	var gc_open: Dictionary = gpass.get("last_counts")
+	var open_young_r := float(cc_open.get("young_ratio", 0.0))
+	var all_five_open := (
+		int(cc_open.get("seedling", 0)) > 0
+		and int(cc_open.get("sapling", 0)) > 0
+		and int(cc_open.get("juvenile", 0)) > 0
+		and int(cc_open.get("mature", 0)) > 0
+		and int(cc_open.get("veteran", 0)) > 0
+	)
+	ok("open savanna (rift/savannah) exhibits all 5 tree stages, lush 3D grass, and higher young-tree recruitment than climax forest",
+		ok_open
+		and all_five_open
+		and open_young_r > climax_young_r + 0.15
+		and (int(gc_open.get("near", 0)) + int(gc_open.get("mid", 0))) > 150,
+		"open young_ratio=%.2f vs climax=%.2f, S=%d Sp=%d J=%d M=%d V=%d, grass=%d" % [
+			open_young_r, climax_young_r,
+			int(cc_open.get("seedling", 0)), int(cc_open.get("sapling", 0)), int(cc_open.get("juvenile", 0)),
+			int(cc_open.get("mature", 0)), int(cc_open.get("veteran", 0)),
+			int(gc_open.get("near", 0)) + int(gc_open.get("mid", 0))
+		])
+
+	# 3. Synthesized Stalker Range / Gate tectonic station check
+	var ok_sg := bool(tb.call("load_station", "stalker-gate", "defiles"))
+	var cc_sg: Dictionary = upass.get("cohort_counts")
+	var lc_sg: Dictionary = lpass.get("landform_counts")
+	var far_root: Node3D = tb.get("far_terrain_root")
+	ok("stalker-gate/defiles loads terrain, FarTerrain, multi-stage trees, and breccia landforms cleanly",
+		ok_sg and far_root.get_child_count() >= 1 and int(cc_sg.get("total", 0)) > 10 and int(lc_sg.get("total", 0)) > 15,
+		"trees=%d, landforms=%d, far_nodes=%d" % [int(cc_sg.get("total", 0)), int(lc_sg.get("total", 0)), far_root.get_child_count()])
+
+	# 4. Treeless extreme zones check: Copper Glacier, Godthrone Summit, and God's Hearth Prismatic Basin
+	for ex_pair: Array in [
+		["copperglacier", "snout"],
+		["godthrone", "summit"],
+		["godshearth", "prismbasin"],
+	]:
+		var bid := str(ex_pair[0])
+		var sid := str(ex_pair[1])
+		var ok_ex := bool(tb.call("load_station", bid, sid))
+		var cc_ex: Dictionary = upass.get("cohort_counts")
+		var gc_ex: Dictionary = gpass.get("last_counts")
+		var lc_ex: Dictionary = lpass.get("landform_counts")
+		ok("extreme treeless zone (%s/%s) suppresses trees & grass while populating geological landforms" % [bid, sid],
+			ok_ex
+			and int(cc_ex.get("total", 0)) == 0
+			and int(gc_ex.get("near", 0)) == 0
+			and int(lc_ex.get("total", 0)) > 10,
+			"trees=%d, grass_near=%d, landforms=%d" % [
+				int(cc_ex.get("total", 0)), int(gc_ex.get("near", 0)), int(lc_ex.get("total", 0))
+			])
+
+	# 5. Smoke-load default station of every remaining biome to guarantee 15/15 load with zero errors
+	var loaded_all := 0
+	for req_b: String in REQUIRED_BIOMES:
+		if bool(tb.call("load_station", req_b, "")):
+			var wr: Node3D = tb.get("world_root")
+			if wr != null and wr.has_meta("ground"):
+				loaded_all += 1
+	ok("all 15 biomes load their default 3D station cleanly in BiomeTestbed",
+		loaded_all == 15,
+		"%d / 15 loaded with ground" % loaded_all)
+
+	tb.queue_free()

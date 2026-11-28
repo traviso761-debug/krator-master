@@ -90,7 +90,7 @@ defBuilding({key:'iw-hall',name:'Assembly hall (West)',seed:5101,cut:true,w:37.5
   const win=xx=>xx.map(x=>({x,w:1.3,y:1.0,h:2.1}));
   isWalls(20,12,Y1,4.6,'carvedR',P('woodD'),{front:[{x:0,w:2.4,h:3.2,door:true},...win([-7.4,-4.6,4.6,7.4])],back:win([-6,-2,2,6]),left:win([-3,3]),right:win([-3,3]),shut:false});
   for(const x of [-7.4,-4.6,4.6,7.4])iwArch(x-.65,x+.65,Y1+3.1,Y1+3.75,6.08,.06,'carvedR',P('carvR'));iwArch(-1.2,1.2,Y1+3.2,Y1+4.15,6.08,.08,'carvedR',P('carvR'));
-  for(const [x,z,ry,len] of [[0,6.01,0,20],[0,-6.01,PI,20],[10.01,0,PI/2,12],[-10.01,0,-PI/2,12]])W(x,0,z,ry,()=>{box('patGableW',0,top-.62,0,len,.56,.02,WHITE);box('patBand',0,Y1+.05,0,len,.36,.02,WHITE);});
+  for(const [side,x,z,ry,len] of [['front',0,6.01,0,20],['back',0,-6.01,PI,20],['right',10.01,0,PI/2,12],['left',-10.01,0,-PI/2,12]])W(x,0,z,ry,()=>{box('patGableW',0,top-.62,0,len,.56,.02,WHITE);isDadoBand('patBand',Y1+.05,len,.36,side==='front'?[{x:0,w:2.4,door:true}]:[]);});
   box('planks',0,top,0,20.2,.14,12.2,P('planks'));
   /* the stacked roofs, each above its drum, crossing as they rise */
   TIERS.forEach((T,k)=>{const [ax,L,Wd,eY,rH,sag,hR,hO,ov]=T;W(0,0,0,ax?0:PI/2,()=>{

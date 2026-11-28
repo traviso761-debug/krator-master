@@ -1,0 +1,55 @@
+{
+  "biome": "xanadu",
+  "station": "ranges",
+  "page": "biomes/xanadu/dist/xanadu-ranges.html",
+  "box": [
+    -304,
+    104,
+    176,
+    584
+  ],
+  "hero_view": {
+    "name": "The glacier",
+    "pos": [
+      -100,
+      4803.9,
+      556
+    ],
+    "target": [
+      0,
+      6141.53,
+      2900
+    ],
+    "agl": 11.97,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The glacier",
+      "pos": [
+        -100,
+        4803.9,
+        556
+      ],
+      "target": [
+        0,
+        6141.53,
+        2900
+      ],
+      "agl": 11.97,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 19,
+    "instances": 1572,
+    "buckets": 1,
+    "triangles": 540,
+    "materials": 32,
+    "textures": 27,
+    "records": 14,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

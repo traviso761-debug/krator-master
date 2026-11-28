@@ -707,6 +707,113 @@ def roads(P):
     return R
 
 
+def _settlement_box(sx, sz, recs, lanes):
+    bx0, bz0, bx1, bz1 = sx - 24.0, sz - 24.0, sx + 24.0, sz + 24.0
+    for r in recs:
+        rad = 0.5 * math.hypot(float(r.get('w', 12.0)), float(r.get('d', 12.0))) + 8.0
+        rx, rz = float(r['x']), float(r['z'])
+        bx0, bz0 = min(bx0, rx - rad), min(bz0, rz - rad)
+        bx1, bz1 = max(bx1, rx + rad), max(bz1, rz + rad)
+    for ln in lanes:
+        hw = 0.5 * float(ln.get('w', 6.0)) + 4.0
+        for p in ln.get('pts') or []:
+            bx0, bz0 = min(bx0, float(p[0]) - hw), min(bz0, float(p[1]) - hw)
+            bx1, bz1 = max(bx1, float(p[0]) + hw), max(bz1, float(p[1]) + hw)
+    return [round(bx0, 1), round(bz0, 1), round(bx1, 1), round(bz1, 1)]
+
+
+def villages_doc(P, place_boxes):
+    def _in_place(x, z):
+        return any(b[0] <= x <= b[2] and b[1] <= z <= b[3] for b in place_boxes)
+
+    def _clean_rec(r):
+        return {
+            'id': r['id'], 'key': r['key'], 'role': r.get('role') or 'house',
+            'pending': bool(r.get('pending', False)),
+            'x': round(float(r['x']), 2), 'z': round(float(r['z']), 2),
+            'ry': round(float(r.get('ry', 0.0)), 4),
+            'w': round(float(r.get('w', 14.0)), 2),
+            'd': round(float(r.get('d', 14.0)), 2),
+            'h': round(float(r.get('h', 8.0)), 2),
+        }
+
+    def _clean_lane(ln):
+        return {
+            'w': round(float(ln.get('w', 6.0)), 1),
+            'main': bool(ln.get('main', False)),
+            'pts': [[round(float(p[0]), 2), round(float(p[1]), 2)] for p in (ln.get('pts') or [])],
+        }
+
+    vlist = []
+    for S in P.get('sites') or []:
+        for h in S.get('hamlets') or []:
+            st = h.get('site') or {}
+            if 'x' not in st or 'z' not in st:
+                continue
+            hx, hz = float(st['x']), float(st['z'])
+            end_d = h.get('end') or {}
+            ex = float(end_d.get('x', hx))
+            ez = float(end_d.get('z', hz))
+            recs = [_clean_rec(r) for r in (h.get('records') or [])]
+            lanes = [_clean_lane(ln) for ln in (h.get('lanes') or []) if len(ln.get('pts') or []) >= 2]
+            cen = h.get('census') or {}
+            vlist.append({
+                'id': h['id'],
+                'short_id': h['id'].split('/')[-1],
+                'name': h.get('name') or h['id'],
+                'site_id': S['id'],
+                'site_name': S.get('name') or S['id'],
+                'kind': 'village',
+                'focus': h.get('focus') or 'farming',
+                'culture': h.get('culture') or S.get('culture') or 'xanadu',
+                'kit': 'xanadu',
+                'in_place': _in_place(hx, hz),
+                'x': round(hx, 2),
+                'z': round(hz, 2),
+                'end': [round(ex, 2), round(ez, 2)],
+                'pop': int(cen.get('pop', 0)),
+                'households': int(cen.get('households', 0)),
+                'box': _settlement_box(hx, hz, recs, lanes),
+                'records': recs,
+                'lanes': lanes,
+            })
+
+    for Lk in P.get('links') or []:
+        for sp in Lk.get('stops') or []:
+            sx, sz = float(sp['x']), float(sp['z'])
+            recs = [_clean_rec(r) for r in (sp.get('records') or [])]
+            lanes = [_clean_lane(sp['lane'])] if sp.get('lane') and len(sp['lane'].get('pts') or []) >= 2 else []
+            vlist.append({
+                'id': sp['id'],
+                'short_id': sp['id'].split('/')[-1],
+                'name': sp.get('name') or sp['id'],
+                'site_id': Lk.get('from') or '',
+                'site_name': Lk.get('id') or '',
+                'kind': 'waystation',
+                'focus': sp.get('kind') or 'rest',
+                'culture': sp.get('culture') or 'xanadu',
+                'kit': 'xanadu',
+                'in_place': _in_place(sx, sz),
+                'x': round(sx, 2),
+                'z': round(sz, 2),
+                'end': [round(sx, 2), round(sz, 2)],
+                'pop': int(sp.get('staff', 4)),
+                'households': 1,
+                'box': _settlement_box(sx, sz, recs, lanes),
+                'records': recs,
+                'lanes': lanes,
+            })
+
+    return {
+        'format': 'krator-stream-villages',
+        'version': 1,
+        'region': P['region'],
+        'plan': P['hash'],
+        'count': len(vlist),
+        'villages': vlist,
+    }
+
+
 def place_before_js(p):
     b = p['box']
     cx, cz = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
@@ -840,6 +947,12 @@ def main():
            'places': pl, 'roads': roads(P),
            'route': {'link': L['id'], 'from': ROUTE[0], 'to': ROUTE[1], 'km': round(L['length_m'] / 1000, 2)},
            'sim': {'sim': 'sim.json', 'golden': 'golden.json', 'by': 'openworld/oidong-highrift/tools/export-sim.js'}}
+    vdoc = villages_doc(P, place_boxes)
+    with open(os.path.join(OUT, 'villages.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(vdoc, f, separators=(',', ':'), ensure_ascii=False)
+    idx['villages'] = 'villages.json'
+    if os.path.isfile(os.path.join(OUT, 'horizon', 'horizon.json')):
+        idx['horizon'] = 'horizon/horizon.json'
     if os.path.isfile(os.path.join(OUT, 'flora', 'protos.json')):
         idx['flora'] = {'case': 'flora', 'protos': 'flora/protos.json'}
     if micro is not None:
