@@ -487,13 +487,14 @@ void fragment() {
 		float petal = sin(fract(u_ang) * 3.14159265) * sin(f_sh * 3.14159265);
 		float hue = fract(shell * 0.14 + fract(fract(u_ang) + f_sh * 0.5 * alt) * 0.85 - kx_time * 0.16);
 		vec3 col = mix(vec3(0.02, 0.01, 0.05), kx_spectrum(hue) * 1.22, smoothstep(0.02, 0.22, petal));
-		float a = clamp(smoothstep(0.08, 0.24, r) * (1.0 - smoothstep(0.76, 1.0, r)) * 0.90, 0.0, 0.92);
-		if (a < 0.008) { discard; }
+		float vig = smoothstep(0.08, 0.24, r) * pow(max(0.0, 1.0 - smoothstep(0.24, 1.0, r)), 1.35);
+		float a = clamp(vig * (0.07 + 0.23 * vein), 0.0, 0.31);
+		if (a < 0.005) { discard; }
 		ALBEDO = col;
-		EMISSION = col * 0.75;
+		EMISSION = col * 0.65;
 		ALPHA = a;
 	} else if (kx_mode == 21) {
-		// Op-Art tessellated geometric starburst lattice illusion (`op_art_starburst`)
+		// Subtle Monochrome Op-Art tessellated starburst lattice (`op_art_starburst` — `monochrome_oculist`)
 		vec2 p = (UV - 0.5) * 2.0;
 		float r = length(p);
 		if (r > 1.0) { discard; }
@@ -502,17 +503,17 @@ void fragment() {
 		vec2 gv = fract(gp + 0.5) - 0.5;
 		float cheb = max(abs(gv.x), abs(gv.y)) * 2.0;
 		float par = mod(cid.x + cid.y, 2.0) > 0.5 ? 1.0 : -1.0;
-		float bw = smoothstep(-0.14, 0.14, cos(atan(gv.y, gv.x) * 14.0 + kx_time * 1.15 * par + cheb * 2.2 * par));
-		float hub = length(gv) * 2.0;
-		vec3 col = mix(vec3(0.015, 0.010, 0.030), mix(vec3(0.98), vec3(0.86, 0.44, 1.0), exp(-hub * 1.9) * 0.75), max(bw, smoothstep(0.92, 0.98, cheb)));
-		col = mix(col, vec3(0.76, 0.34, 1.0), smoothstep(0.24, 0.04, hub) * 0.90);
-		float a = clamp(smoothstep(0.06, 0.22, r) * (1.0 - smoothstep(0.76, 1.0, r)) * 0.88, 0.0, 0.90);
-		if (a < 0.008) { discard; }
+		float bw = smoothstep(-0.16, 0.16, cos(atan(gv.y, gv.x) * 14.0 + kx_time * 0.95 * par + cheb * 2.1 * par));
+		float crest = max(bw, smoothstep(0.93, 0.99, cheb));
+		vec3 col = mix(vec3(0.018, 0.016, 0.022), vec3(0.96, 0.95, 0.92), crest);
+		float vig = smoothstep(0.08, 0.24, r) * pow(max(0.0, 1.0 - smoothstep(0.24, 1.0, r)), 1.40);
+		float a = clamp(vig * (0.09 + 0.21 * crest), 0.0, 0.30);
+		if (a < 0.005) { discard; }
 		ALBEDO = col;
-		EMISSION = col * 0.55;
+		EMISSION = col * 0.42;
 		ALPHA = a;
 	} else if (kx_mode == 22) {
-		// Infinite 3D Chebyshev perspective hyperspace corridor illusion (`hyperspace_tunnel`)
+		// Subtle 3D Chebyshev perspective hyperspace corridor illusion (`hyperspace_tunnel`)
 		vec2 p = (UV - 0.5) * 2.0;
 		float r = length(p);
 		if (r > 1.0) { discard; }
@@ -523,28 +524,109 @@ void fragment() {
 		vec2 p_uv = vec2(fract(wall_u * 1.5 + 0.5) - 0.5, fract(z_dep) - 0.5) * 2.0;
 		float hex_d = max(abs(p_uv.x) * 0.866 + abs(p_uv.y) * 0.5, abs(p_uv.y));
 		float ridge = max(smoothstep(-0.15, 0.25, sin(hex_d * 22.0 - kx_time * 2.6)), smoothstep(0.86, 0.98, max(abs(p_uv.x), abs(p_uv.y))));
-		vec3 col = mix(vec3(0.015, 0.012, 0.025), kx_spectrum(fract(hex_d * 1.35 + floor(z_dep) * 0.19 - kx_time * 0.14)) * 1.18, ridge) * exp(-0.14 / max(box_d, 0.02));
-		col = mix(col, vec3(0.25, 0.92, 1.0) * 1.35, clamp(exp(-box_d * 11.0) * 1.25, 0.0, 1.0));
-		float a = clamp((1.0 - smoothstep(0.76, 1.0, r)) * 0.90, 0.0, 0.92);
-		if (a < 0.008) { discard; }
+		float fog_d = exp(-0.14 / max(box_d, 0.02));
+		float inf_c = exp(-box_d * 11.0);
+		vec3 col = mix(vec3(0.015, 0.012, 0.025), kx_spectrum(fract(hex_d * 1.35 + floor(z_dep) * 0.19 - kx_time * 0.14)) * 1.12, ridge) * fog_d;
+		col = mix(col, vec3(0.25, 0.92, 1.0) * 1.20, clamp(inf_c * 1.15, 0.0, 1.0));
+		float vig = pow(max(0.0, 1.0 - smoothstep(0.22, 1.0, r)), 1.32);
+		float a = clamp(vig * (0.06 + 0.22 * ridge * fog_d + 0.16 * inf_c), 0.0, 0.32);
+		if (a < 0.005) { discard; }
 		ALBEDO = col;
-		EMISSION = col * 0.72;
+		EMISSION = col * 0.65;
 		ALPHA = a;
 	} else if (kx_mode == 23) {
-		// Hypnotic black & gold/magenta 6-star op-art warped-stripe illusion (`op_art_wave_star`)
+		// Subtle 6-star op-art warped-stripe illusion (`op_art_wave_star`)
 		vec2 p = (UV - 0.5) * 2.0;
 		float r = length(p);
 		if (r > 1.0) { discard; }
 		float ang = atan(p.y, p.x);
 		float star_w = r * (1.0 - 0.32 * cos(ang * 6.0) * smoothstep(0.04, 0.55, r));
 		float stripe = smoothstep(-0.16, 0.16, sin((star_w * 24.0 - kx_time * 2.1) * 3.14159265));
-		vec3 lit = mix(vec3(1.0, 0.76, 0.18), vec3(1.0, 0.12, 0.74), 0.25 * smoothstep(0.35, 0.85, r)) * (0.78 + 0.32 * sin(ang * 6.0 + 1.1)) * 1.15;
+		vec3 lit = mix(vec3(1.0, 0.76, 0.18), vec3(1.0, 0.12, 0.74), 0.25 * smoothstep(0.35, 0.85, r)) * (0.78 + 0.32 * sin(ang * 6.0 + 1.1)) * 1.08;
 		vec3 col = mix(vec3(0.012, 0.008, 0.018), lit, stripe);
-		float a = clamp(smoothstep(0.06, 0.20, r) * (1.0 - smoothstep(0.76, 1.0, r)) * 0.90, 0.0, 0.92);
-		if (a < 0.008) { discard; }
+		float vig = smoothstep(0.06, 0.22, r) * pow(max(0.0, 1.0 - smoothstep(0.24, 1.0, r)), 1.38);
+		float a = clamp(vig * (0.06 + 0.23 * stripe), 0.0, 0.29);
+		if (a < 0.005) { discard; }
 		ALBEDO = col;
-		EMISSION = col * 0.65;
+		EMISSION = col * 0.58;
 		ALPHA = a;
+	} else if (kx_mode == 25) {
+		// Polychromatic iridescent soap-film lotus aura (`iridescent_polychrome` — `ocular_lotus`)
+		vec2 p = (UV - 0.5) * 2.0;
+		float r = length(p);
+		if (r > 1.0) { discard; }
+		float ang = atan(p.y, p.x);
+		float lc = r + 0.12 * abs(cos(ang * 6.0 + kx_time * 0.28 + r * 2.4)) - 0.06 * abs(sin(ang * 12.0 - kx_time * 0.22));
+		float caus = pow(0.5 + 0.5 * sin(lc * 20.0 - kx_time * 1.65), 3.0);
+		vec3 col = mix(kx_spectrum(fract(lc * 1.15 + ang * 0.15915 - kx_time * 0.12)), vec3(0.92, 0.97, 1.0), 0.26);
+		float a = clamp((caus * 0.24 + exp(-r * 3.2) * 0.16) * (1.0 - smoothstep(0.25, 1.0, r)), 0.0, 0.28);
+		if (a < 0.004) { discard; }
+		ALBEDO = col;
+		EMISSION = col * 0.85;
+		ALPHA = a;
+	} else if (kx_mode == 26) {
+		// Tolling sonic shockwaves & faint storm-rainbow mist (`tolling_sonic_halo` — `vesper_carillon`)
+		vec2 p = (UV - 0.5) * 2.0;
+		float r = length(p);
+		if (r > 1.0) { discard; }
+		float br = length(p - vec2(0.0, 0.22));
+		float tc = fract(kx_time * 0.52);
+		float sh = exp(-abs(br - tc * 0.92) * 26.0) * (1.0 - tc);
+		vec3 col = vec3(1.0, 0.88, 0.58) * (sh * 0.68 + exp(-br * 2.4) * 0.18) + kx_spectrum(clamp((r - 0.64) * 5.5, 0.0, 1.0)) * exp(-pow((r - 0.72) * 8.5, 2.0)) * 0.22;
+		float a = clamp(max(col.r, max(col.g, col.b)) * (1.0 - smoothstep(0.80, 1.0, r)), 0.0, 0.34);
+		if (a < 0.004) { discard; }
+		ALBEDO = col;
+		EMISSION = col;
+		ALPHA = a;
+	} else if (kx_mode == 27) {
+		// Prismatic square-spiral hologram glyphs (`hologram_fracture` — `tesseract_weaver`)
+		vec2 p = (UV - 0.5) * 2.0;
+		float box = max(abs(p.x), abs(p.y));
+		if (box > 1.0) { discard; }
+		float rim = smoothstep(0.82, 0.90, box) * (1.0 - smoothstep(0.95, 1.0, box)) + smoothstep(0.42, 0.50, box) * (1.0 - smoothstep(0.56, 0.62, box));
+		vec3 col = kx_spectrum(fract(kx_time * 0.15 + p.x * 0.35)) * rim;
+		float a = clamp(rim * 0.42, 0.0, 0.45);
+		if (a < 0.004) { discard; }
+		ALBEDO = col;
+		EMISSION = col * 0.85;
+		ALPHA = a;
+	} else if (kx_mode == 28) {
+		// Twin swirling golden-violet wormhole portals (`twin_wormholes` — `chained_wormhole`)
+		vec2 p = (UV - 0.5) * 2.0;
+		if (length(p) > 1.0) { discard; }
+		float dL = length((p - vec2(-0.46, 0.16)) * vec2(1.38, 0.92));
+		float dR = length((p - vec2( 0.46, 0.16)) * vec2(1.38, 0.92));
+		float ring = exp(-pow((dL - 0.30) * 8.5, 2.0)) + exp(-pow((dR - 0.30) * 8.5, 2.0));
+		vec3 col = vec3(1.0, 0.80, 0.34) * ring;
+		float a = clamp(ring * 0.38, 0.0, 0.45);
+		if (a < 0.005) { discard; }
+		ALBEDO = col;
+		EMISSION = col * 0.90;
+		ALPHA = a;
+	} else if (kx_mode == 29) {
+		// Backlit ascendant light veil (`ascendant_light_veil` — `alabaster_eidolon`)
+		vec2 p = (UV - 0.5) * 2.0;
+		float r = length(p);
+		if (r > 1.0) { discard; }
+		float g = (exp(-abs(p.x) * 6.5) * 0.38 + exp(-abs(p.y + 0.15 + abs(p.x) * 0.55) * 5.2) * 0.40) * (1.0 - smoothstep(0.68, 1.0, r));
+		if (g < 0.004) { discard; }
+		ALBEDO = vec3(1.0, 0.96, 0.88);
+		EMISSION = vec3(1.0, 0.96, 0.88) * g;
+		ALPHA = clamp(g, 0.0, 0.36);
+	} else if (kx_mode == 30) {
+		// Roaring translucent solar corona (`solar_corona` — `solar_eclipse`)
+		vec2 p = (UV - 0.5) * 2.0;
+		float r = length(p);
+		if (r > 1.0) { discard; }
+		vec2 sp = p - vec2(0.08, 0.24);
+		float sr = length(sp);
+		float prom = kx_fbm2(vec2(atan(sp.y, sp.x) * 3.2, sr * 4.5 - kx_time * 1.35));
+		float g = (smoothstep(0.78, 0.14, sr + (prom - 0.5) * 0.48) * 0.42 + exp(-abs(sr - 0.22) * 14.0) * 0.55) * (1.0 - smoothstep(0.72, 1.0, r));
+		if (g < 0.004) { discard; }
+		vec3 col = mix(vec3(1.0, 0.56, 0.10), vec3(1.0, 0.96, 0.72), clamp(g * 1.4, 0.0, 1.0));
+		ALBEDO = col;
+		EMISSION = col * g;
+		ALPHA = clamp(g, 0.0, 0.42);
 	} else if (kx_mode == 24) {
 		// Thin-film liquid rainbow & baroque gold filigree / neon hex endoskeleton (`psychedelic_surface`)
 		float swirl = kx_fbm2(UV * 6.5 + vec2(kx_time * 0.12, -kx_time * 0.09));

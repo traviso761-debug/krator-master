@@ -766,7 +766,7 @@ def _build_ocular_lotus(sex):
 
     ent_t = assemble_garment(
         gid_t, 'Lotus Deva UV-Kaleidoscope Vestment & Mala Garland', 'torso', parts_t,
-        auras=[{'kind': 'op_art_starburst', 'bone': 'Spine1', 'offset': [0.0, 0.06, 0.0], 'scale': 1.52}]
+        auras=[{'kind': 'iridescent_polychrome', 'bone': 'Spine1', 'offset': [0.0, 0.06, 0.0], 'scale': 1.50}]
     )
     hide_full_body(ent_t)
     entries.append(ent_t)
