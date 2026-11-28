@@ -51,9 +51,7 @@ function xwLine(a,b,w,c,item){const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]
  kput(item||'vRope',a,new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.multiplyScalar(1/L)),[w,L,w],c||null);}
 /* a line of prayer flags from a to b, n of them: xnPennants (72-xa-helpers) with its rope seated by xwLine (its own vBeam rope
    runs on past b by half its length: src/ keeps it until the rebuild) */
-function xwFlags(a,b,n){xwLine(a,b,.03,xC(0x6a5a48));
- for(let k=0;k<n;k++){const t=(k+.5)/n,p=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-.22,lerp(a[2],b[2],t)],yaw=Math.atan2(b[0]-a[0],b[2]-a[2])+Math.PI/2;
-  kput('xPaintPl',p,qEuler(0,yaw,0),[.34,.42,1],xC(XW_LUNGTA[k%XW_LUNGTA.length]));}}
+function xwFlags(a,b,n){xnPennants(a,b,n,XW_LUNGTA);}
 /* a trestle table, w x d, its top at h */
 function xwTable(x,z,w,d,h,ry,c){vB('vWood',x,h-.07,z,w,.07,d,ry,c);
  for(const s of[-1,1])for(const t of[-1,1]){const p=loc(x,z,s*(w/2-.12),t*(d/2-.1),ry);vB('vWood',p[0],0,p[1],.08,h-.07,.08,ry,c);}}

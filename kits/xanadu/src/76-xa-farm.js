@@ -80,27 +80,27 @@ function buildXaGranary(G,o){reseed(30621+(o.v|0));const V=xV(o),W=V===2?11:7,D=
 // its rotors in the def's frame (a host that turns them draws its own: XAK.proto(key, v, {rotor: false}) leaves the arms
 // and the sails out, XAK.rotors(key, v) says where they stand): each {x, z, y (the millstone floor), h, R, arms: [y, y],
 // sail: [y, h]}
-function xnAsbadRotors(o){const V=xV(o),PW=V===4?15:10,PH=V===1?2.6:4.2,WH=V===2?10:7.5,gap=2.6,NR=V===4?2:1,tw=(PW-gap*NR)/(NR+1),out=[];
- for(let i=0;i<NR;i++)out.push({x:-PW/2+tw+gap/2+i*(tw+gap),z:.6,y:PH,h:WH,R:2.0,arms:[PH+.8,PH+WH-1.2],sail:[PH+WH/2-.2,WH-2.4]});return out;}
-function buildXaWindmill(G,o){reseed(30631+(o.v|0));const V=xV(o),PW=V===4?15:10,PD=8,PH=V===1?2.6:4.2,WH=V===2?10:7.5,KIND=V===3?'stone':'earth';
+function xnAsbadRotors(o){const V=xV(o),PW=V===4?17.6:12.0,PH=V===1?2.6:4.2,WH=V===2?10:7.5,gap=4.5,NR=V===4?2:1,tw=(PW-gap*NR)/(NR+1),out=[];
+ for(let i=0;i<NR;i++)out.push({x:-PW/2+tw+gap/2+i*(tw+gap),z:.2,y:PH,h:WH,R:1.8,arms:[PH+.8,PH+WH-1.2],sail:[PH+WH/2-.2,WH-2.4]});return out;}
+function buildXaWindmill(G,o){reseed(30631+(o.v|0));const V=xV(o),PW=V===4?17.6:12.0,PD=8.8,PH=V===1?2.6:4.2,WH=V===2?10:7.5,KIND=V===3?'stone':'earth';
  const earth=xC(xPick(XPAL.earth)),rub=xC(xPick(XPAL.rubble)),aged=xC(xPick(XPAL.aged)),reed=xC(xPick(VPAL.thatch));
- vnReg('Windmill (asbad)',0,0,7.5,PH+WH+1.5);
+ vnReg('Windmill (asbad)',0,0,8.5,PH+WH+1.5);
  // the mill room below: an earth block with the door and the meal room; the millstone floor at PH
  xnWall(0,0,0,PW,PH,PD,0,KIND==='stone'?rub:earth,KIND);vB('xRubB',0,0,0,PW+.4,.5,PD+.4,0,rub);
  vnDoor(-2.4,.5,PD/2,0,1.1,2,'vWood',aged,aged,true);vnWin(2.6,1.8,PD/2,0,.6,.6,'open','xPaint',aged);vnLadder(PW/2+.3,0,-1.5,Math.PI/2,PH+.4,aged);
- // the wind chamber: two thick earth walls with the slot between them open to the valley wind (+z), a lighter
- // wall closing the back, the rotor in the slot
- const gap=2.6,NR=V===4?2:1,tw=(PW-gap*NR)/(NR+1);const walls=[];for(let i=0;i<=NR;i++)walls.push(-PW/2+tw/2+i*(tw+gap));
+ // the wind chamber: two thick earth walls with the wide slot between them open to the valley wind (+z), a lighter
+ // wall closing the back clear of the sails, the rotor centred in the slot
+ const gap=4.5,NR=V===4?2:1,tw=(PW-gap*NR)/(NR+1);const walls=[];for(let i=0;i<=NR;i++)walls.push(-PW/2+tw/2+i*(tw+gap));
  for(const wx of walls)xnWall(wx,PH,0,tw,WH,PD*.9,0,KIND==='stone'?rub:earth,KIND);
  const slots=[];for(let i=0;i<NR;i++)slots.push(-PW/2+tw+gap/2+i*(tw+gap));for(const sx of slots)vB('xEarthB',sx,PH,-PD*.45+.2,gap+.4,WH*.55,.5,0,earth);
- // the rotor: a vertical shaft on the millstone, eight arms with reed-mat sails, a top bearing beam
- for(const cx of slots){const cz=.6,R=2.0;vPst('vPostB',cx,PH-.6,cz,.2,WH+.5,aged);vB('vWood',cx,PH+WH-.3,cz,gap+.8,.3,.3,0,aged);
+ // the rotor: a vertical shaft on the millstone, eight arms with reed-mat sails clearing both funnel walls (>= 0.45 m margin), a top bearing beam
+ for(const cx of slots){const cz=.2,R=1.8;vPst('vPostB',cx,PH-.6,cz,.2,WH+.5,aged);vB('vWood',cx,PH+WH-.3,cz,gap+1.0,.3,.3,0,aged);
   for(let k=0;k<8;k++){const a=k/8*TAU+.3,dx=Math.sin(a),dz=Math.cos(a),sc=rr(.85,1.05);if(o.rotor===false)continue;   // (its draw kept: the rest of the mill seeded the same)
    for(const yy of[PH+.8,PH+WH-1.2])beam('vWood',[cx,yy,cz],[cx+dx*R,yy,cz+dz*R],.08,.08,aged);
-   const mx=cx+dx*R*.55,mz=cz+dz*R*.55;kput('vThatchB',[mx,PH+WH/2-.2,mz],qEuler(0,a,0),[.06,WH-2.4,R*.85],reed.clone().multiplyScalar(sc));}}
+   const mx=cx+dx*R*.52,mz=cz+dz*R*.52;kput('vThatchB',[mx,PH+WH/2-.2,mz],qEuler(0,a,0),[.06,WH-2.4,R*.82],reed.clone().multiplyScalar(sc));}}
  vB('vWood',0,PH+WH,0,PW+.6,.24,PD*.9+.6,0,aged);for(let k=0;k<6;k++)kput('vRock',[rr(-4,4),PH+WH+.3,rr(-3,3)],qEuler(rng(),rng(),0),[.3,.2,.3],rub);
  // the meal: sacks, a cart, a low wall round the yard
- vnSacks(3,0,PD/2+2,5);vnSacks(-4,0,PD/2+3,3);vnFence(0,0,0,PW+8,PD+8,0,aged,3,1);vnFolk(0,PD/2+4,2,1.5);}
+ vnSacks(3,0,PD/2+2,5);vnSacks(-4,0,PD/2+3,3);vnFence(0,0,0,PW+6,PD+7,0,aged,3,1);vnFolk(0,PD/2+4,2,1.5);}
 // ---------------------------------------------------------------- the watermill: a horizontal wheel under a stone mill on its flume
 function buildXaWatermill(G,o){reseed(30641+(o.v|0));const V=xV(o),W=7,D=8,P=2.4,H=V===2?3.2:3.2,HS=V===2?[3.2,2.8]:[3.2],HK=V===3?'stone':V===1?'earth':'wash';
  const rub=xC(xPick(XPAL.rubble)),wash=xC(xPick(XPAL.wash)),aged=xC(xPick(XPAL.aged)),trim=xC(xPick(XPAL.trim)),water=xC(XPAL.water),earth=xC(xPick(XPAL.earth));
@@ -162,7 +162,7 @@ const XTAG_FARM=(wealth,more)=>({type:['farm'].concat(more||[]),wealth,lit:false
 XA.def({key:'xa_farm',name:'Terraced fields',family:'Farms and mills',tags:XTAG_FARM('poor'),w:56,d:44,h:6,fw:48,fd:40,build:buildXaFarm});
 XA.def({key:'xa_farmhouse',name:'Farmstead',family:'Farms and mills',tags:XTAG_FARM('poor',['single-family dwelling']),w:30,d:26,h:10,fw:24,fd:20,build:buildXaFarmhouse});
 XA.def({key:'xa_granary',name:'Granary',family:'Farms and mills',tags:XTAG_FARM('middle'),w:16,d:16,h:8,build:buildXaGranary});
-XA.def({key:'xa_windmill',name:'Windmill (asbad)',family:'Farms and mills',tags:XTAG_FARM('middle',['industry']),w:20,d:20,h:13,build:buildXaWindmill});
+XA.def({key:'xa_windmill',name:'Windmill (asbad)',family:'Farms and mills',tags:XTAG_FARM('middle',['industry']),w:24,d:20,h:13,build:buildXaWindmill});
 XA.def({key:'xa_pens',name:'Stone pen',family:'Farms and mills',tags:XTAG_FARM('poor'),w:14,d:14,h:1.5,fw:14,fd:14,nv:2,build:buildXaPens});
 XA.def({key:'xa_corral',name:'Corral (the dzo)',family:'Farms and mills',tags:XTAG_FARM('poor'),w:20,d:20,h:1.4,fw:18,fd:18,nv:2,build:buildXaCorral});
 XA.def({key:'xa_dairy',name:'Dairy',family:'Farms and mills',tags:XTAG_FARM('poor',['industry']),w:10,d:7,h:4.6,fw:9,fd:7,build:buildXaDairy});

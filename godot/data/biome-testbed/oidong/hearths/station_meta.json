@@ -1,0 +1,100 @@
+{
+  "biome": "oidong",
+  "station": "hearths",
+  "page": "biomes/oidong/dist/oidong-hearths.html",
+  "box": [
+    -344,
+    16,
+    136,
+    496
+  ],
+  "hero_view": {
+    "name": "The pass",
+    "pos": [
+      -260,
+      4326.61,
+      250.19
+    ],
+    "target": [
+      140,
+      4322.14,
+      266.44
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The pass",
+      "pos": [
+        -260,
+        4326.61,
+        250.19
+      ],
+      "target": [
+        140,
+        4322.14,
+        266.44
+      ],
+      "agl": 6,
+      "wet": false
+    },
+    {
+      "name": "Cairns at the saddle",
+      "pos": [
+        70,
+        4322.09,
+        283.32
+      ],
+      "target": [
+        120,
+        4321.13,
+        265.2
+      ],
+      "agl": 2.2,
+      "wet": false
+    },
+    {
+      "name": "The Cold Hearths",
+      "pos": [
+        -150,
+        4344.9,
+        170
+      ],
+      "target": [
+        0,
+        4323.55,
+        0
+      ],
+      "agl": 24,
+      "wet": false
+    },
+    {
+      "name": "The disc from the cairn",
+      "pos": [
+        -57,
+        4322.29,
+        239.93
+      ],
+      "target": [
+        0,
+        4323.55,
+        0
+      ],
+      "agl": 2.2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 13,
+    "instances": 12478,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 13,
+    "textures": 2,
+    "records": 181,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

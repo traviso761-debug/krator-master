@@ -74,7 +74,7 @@ F.LEAT={pts:[[262,760],[255,560],[248,360],[242,180],[238,0],[236,-140],[232,-21
 F.TAIL={pts:[[-150,-193.5],[-186,-193.5],[-186,-206],[-214,-224],[-246,-233]],w:1.8,name:'The tail race to the Mirror'};
 F.WHEELS=[{id:'wheel-tsampa',at:'leat',x:-80,z:-238.6,r:2.4,name:'The tsampa mill\'s wheel (undershot, in the leat)'},
  {id:'wheel-paper',at:'leat',x:-150,z:-193.5,r:2.8,name:'The paper mill\'s wheel (undershot, in its race)'}];
-F.MILL={id:'tsampa-mill',x:-80,z:-247.5,w:9,d:7,name:'The tsampa mill (roasting pans, a water-driven stone)'};
+F.MILL={id:'tsampa-mill',x:-81.5,z:-233.0,w:9.8,d:6.0,floors:1,storey:4.6,name:'The tsampa mill (roasting pans, a water-driven stone)'};
 F.THRESH=[{id:'thresh-east',x:290,z:-72,r:10,name:'The east threshing floor'},{id:'thresh-west',x:-345,z:-62,r:10,name:'The west threshing floor'}];
 F.SHRINES=[{id:'lhatho-east',x:640,z:-62,name:'The field shrine (the first sheaf, juniper, flags)'},{id:'lhatho-west',x:-760,z:-52,name:'The west field shrine'},
  {id:'lhatho-terraces',x:310,z:528,name:'The terraces\' shrine'}];

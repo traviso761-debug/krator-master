@@ -486,7 +486,7 @@ const SW_LANDMARKS = (function () {
 
     /* Casting shed & molten brass launder on +x side */
     vB('vWood', 4.6, 0.6, 0.4, 4.8, 3.6, 8.8, 0, cLrc);
-    vnGableRoof(4.6, 4.2, 0.4, 5.2, 9.2, 1.6, PI / 2, 'hScaleB', cSlt, 0.45, 'vWood', cLrc, 0.22);
+    vnGableRoof(4.6, 4.2, 0.4, 9.2, 5.2, 1.6, PI / 2, 'hScaleB', cSlt, 0.45, 'vWood', cLrc, 0.22);
     kput('swEmber', [2.8, 1.05, 0.4], null, [2.6, 0.28, 0.65], null);
     swRing(5.0, 0.82, 2.4, 0.92, PI / 2, 0, 0, SWC.brassBright);
 

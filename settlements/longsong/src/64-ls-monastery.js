@@ -16,33 +16,148 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
  REGISTER(rec);BREC[B.id]=rec;});
 
 // ---------------------------------------------------------------- the outer wall, its towers and gates
-(function(){const W=LS.WALL,G=LS.GROUNDS,h=W.h,t=W.t,gaps=[];
+(function(){const W=LS.WALL,G=LS.GROUNDS,h=W.h,t=W.t,gaps=[],waterGates=[];
  W.gates.forEach(g=>{if(g.side==='n')gaps.push(['n',g.x-g.w/2,g.x+g.w/2]);if(g.side==='s')gaps.push(['s',g.x-g.w/2,g.x+g.w/2]);
   if(g.side==='w')gaps.push(['w',g.z-g.w/2,g.z+g.w/2]);if(g.side==='e')gaps.push(['e',g.z-g.w/2,g.z+g.w/2]);});
- const inGap=(side,s)=>gaps.some(q=>q[0]===side&&s>q[1]&&s<q[2]);
- const run=(side,x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/6),ry=Math.atan2(-(z1-z0),x1-x0);
-  for(let i=0;i<n;i++){const s0=i/n,s1=(i+1)/n,sm=(s0+s1)/2,x=lerp(x0,x1,sm),z=lerp(z0,z1,sm),along=side==='n'||side==='s'?x:z;if(inGap(side,along))continue;
-   const g0=Math.min(gY(lerp(x0,x1,s0),lerp(z0,z1,s0)),gY(lerp(x0,x1,s1),lerp(z0,z1,s1)),gY(x,z)),g1=Math.max(gY(x,z),g0);
-   const seg=L/n+.05;
-   ARCH.box('ashlar',x,g0-1.5,z,seg,2.6,t+.8,{ry,col:LSP.granite,top:false,batter:.2});
-   ARCH.box('wall',x,g0+1.1,z,seg,g1-g0+h-1.1,t,{ry,col:LSP.white,batter:.35,top:false});
-   ARCH.box('wall',x,g1+h,z,seg,1,t-.6,{ry,col:LSP.red2,topCol:LSP.roof});}};
+ // Real open dressed-granite water-gate portals where the leat and tail race pass through the north outer wall (no black void boxes!)
+ if(typeof CANAL!=='undefined'){
+  for(const [P,cw,nm] of [[CANAL.leat,CANAL.w,'leat'],[CANAL.tail,CANAL.wt,'tail']]){
+   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
+    if((a[1]-G.z0)*(b[1]-G.z0)<0){
+     const f=(G.z0-a[1])/(b[1]-a[1]),cx=lerp(a[0],b[0],f),yw=lerp(a[3],b[3],f),spanW=cw+1.72;
+     gaps.push(['n',cx-spanW/2,cx+spanW/2]);
+     waterGates.push({cx,yw,cw,spanW,nm});
+    }
+   }
+  }
+ }
+ // Continuous shared-vertex battered prism along a gap-free wall span (battered across thickness only — zero 6 m longitudinal V-gaps!)
+ const prismSpan=(x0,z0,x1,z1)=>{
+  const L=Math.hypot(x1-x0,z1-z0);if(L<.2)return;
+  const n=Math.max(1,Math.ceil(L/5)),tx=(x1-x0)/L,tz=(z1-z0)/L,nx=-tz,nz=tx;
+  const hwP0=t/2+.4,hwP1=t/2+.2,hwW0=t/2,hwW1=t/2-.35,hwC=t/2-.28;
+  const st=[];
+  for(let i=0;i<=n;i++){
+   const u=i/n,x=lerp(x0,x1,u),z=lerp(z0,z1,u);
+   const g0=Math.min(gY(x,z),gY(x+nx*hwP0,z+nz*hwP0),gY(x-nx*hwP0,z-nz*hwP0));
+   const g1=Math.max(gY(x,z),g0);
+   st.push({x,z,yP0:g0-1.6,yP1:g0+1.1,yW1:g1+h,yC1:g1+h+1});
+  }
+  const P=(s,hw,yy)=>[s.x+nx*hw,yy,s.z+nz*hw];
+  for(let i=0;i<n;i++){
+   const a=st[i],b=st[i+1];
+   // Granite plinth (both sides + top shoulder)
+   for(const sd of [-1,1]){const nOut=[nx*sd,0,nz*sd];
+    ARCH.face('ashlar',P(a,sd*hwP0,a.yP0),P(b,sd*hwP0,b.yP0),P(b,sd*hwP1,b.yP1),P(a,sd*hwP1,a.yP1),nOut,LSP.granite);
+    ARCH.face('ashlar',P(a,sd*hwP1,a.yP1),P(b,sd*hwP1,b.yP1),P(b,sd*hwW0,b.yP1),P(a,sd*hwW0,a.yP1),[0,1,0],LSP.granite2);
+    // Battered whitewashed stone wall
+    ARCH.face('wall',P(a,sd*hwW0,a.yP1),P(b,sd*hwW0,b.yP1),P(b,sd*hwW1,b.yW1),P(a,sd*hwW1,a.yW1),nOut,LSP.white);
+    // Maroon parapet coping + underside overhang soffit
+    ARCH.face('wall',P(a,sd*hwC,a.yW1),P(b,sd*hwC,b.yW1),P(b,sd*hwC,b.yC1),P(a,sd*hwC,a.yC1),nOut,LSP.red2);
+    ARCH.face('wall',P(a,sd*hwW1,a.yW1),P(b,sd*hwW1,b.yW1),P(b,sd*hwC,b.yW1),P(a,sd*hwC,a.yW1),[0,-1,0],LSP.red2);}
+   ARCH.face('wall',P(a,-hwC,a.yC1),P(b,-hwC,b.yC1),P(b,hwC,b.yC1),P(a,hwC,a.yC1),[0,1,0],LSP.roof);
+  }
+  // Cap the two span ends cleanly (at gate jambs or tower junctions)
+  for(const [s,dir] of [[st[0],-1],[st[n],1]]){const nEnd=[tx*dir,0,tz*dir];
+   ARCH.face('ashlar',P(s,-hwP0,s.yP0),P(s,hwP0,s.yP0),P(s,hwP1,s.yP1),P(s,-hwP1,s.yP1),nEnd,LSP.granite);
+   ARCH.face('wall',P(s,-hwW0,s.yP1),P(s,hwW0,s.yP1),P(s,hwW1,s.yW1),P(s,-hwW1,s.yW1),nEnd,LSP.white);
+   ARCH.face('wall',P(s,-hwC,s.yW1),P(s,hwC,s.yW1),P(s,hwC,s.yC1),P(s,-hwC,s.yC1),nEnd,LSP.red2);}
+ };
+ const run=(side,x0,z0,x1,z1)=>{
+  const horiz=side==='n'||side==='s',a0=horiz?x0:z0,a1=horiz?x1:z1,lo=Math.min(a0,a1),hi=Math.max(a0,a1),sgn=a1>=a0?1:-1;
+  const gs=gaps.filter(q=>q[0]===side&&q[2]>lo&&q[1]<hi).map(q=>[Math.max(lo,q[1]),Math.min(hi,q[2])]).sort((p,q)=>sgn>0?p[0]-q[0]:q[1]-p[1]);
+  const ptAt=v=>{const u=(v-a0)/(a1-a0);return [lerp(x0,x1,u),lerp(z0,z1,u)];};
+  let cur=a0;
+  for(const g of gs){
+   const gStart=sgn>0?g[0]:g[1],gEnd=sgn>0?g[1]:g[0];
+   if(Math.abs(gStart-cur)>.15){const pA=ptAt(cur),pB=ptAt(gStart);prismSpan(pA[0],pA[1],pB[0],pB[1]);}
+   cur=gEnd;
+  }
+  if(Math.abs(a1-cur)>.15){const pA=ptAt(cur),pB=ptAt(a1);prismSpan(pA[0],pA[1],pB[0],pB[1]);}
+ };
  run('n',G.x0,G.z0,G.x1,G.z0);run('e',G.x1,G.z0,G.x1,G.z1);run('s',G.x1,G.z1,G.x0,G.z1);run('w',G.x0,G.z1,G.x0,G.z0);
- W.towers.forEach(([x,z],i)=>{const g=minG(x,z,10,10),top=Math.max(gY(x,z),g)+h+6;
-  lsBlock(x,z,10,10,g,g+1,2,(top-g-1)/2,{batter:.6,winSides:x<0?'w':x>0?'e':'n',win:{spacing:5}});
-  REGISTER({name:'A corner tower of the outer wall',cls:'building',kind:'tower',key:'longsong_tower_'+i,x,z,y:g,r:7.5,h:top-g+3,tags:{culture:'order',types:['military','infrastructure']}});});
+ // Frame each canal water-gate portal through the north wall: dressed granite jambs, lintel/arch soffit, wrought-bronze grille, and continuous battered wall above!
+ waterGates.forEach(wg=>{
+  const {cx,yw,cw,spanW}=wg,openW=cw+.08,jambW=(spanW-openW)/2,yBed=yw-.66,yLint=yw+1.16,dp=t+.76;
+  const gSide=Math.max(gY(cx-spanW/2-.3,G.z0),gY(cx+spanW/2+.3,G.z0),yw+.42),yW1=gSide+h,yC1=yW1+1;
+  for(const sd of [-1,1]){
+   ARCH.box('ashlar',cx+sd*(openW/2+jambW/2),yBed-.6,G.z0,jambW+.08,yLint-(yBed-.6),dp,{col:LSP.granite,top:false});
+   // Curved stone corbel haunches under the water-gate lintel
+   ARCH.box('ashlar',cx+sd*(openW/2-.16),yLint-.28,G.z0,.36,.28,dp-.08,{col:LSP.granite2,bottom:true});
+  }
+  ARCH.box('ashlar',cx,yLint,G.z0,spanW+.14,.52,dp,{col:LSP.granite2,bottom:true,botCol:LSP.granite});
+  // Wrought-bronze security portcullis grille (open bars so canal water & daylight pass cleanly right through!)
+  const nb=Math.max(5,Math.round(openW/.34));
+  for(const zGr of [G.z0-t*.34,G.z0+t*.34]){
+   for(let b=1;b<nb;b++){const bx=cx-openW/2+b*openW/nb;
+    ARCH.box('bronze',bx,yBed+.05,zGr,.055,yLint-(yBed+.05),.055,{col:0x52402c});}
+   ARCH.box('bronze',cx,yw+.68,zGr,openW+.1,.06,.065,{col:0x52402c,bottom:true});
+  }
+  // Battered whitewashed wall & maroon coping bridging seamlessly over the granite water-gate lintel
+  const yOver=yLint+.52,hwW0=t/2-.06,hwW1=t/2-.35,hwC=t/2-.28,xa=cx-spanW/2-.04,xb=cx+spanW/2+.04;
+  for(const sd of [-1,1]){const nOut=[0,0,-sd];
+   ARCH.face('wall',[xa,yOver,G.z0-sd*hwW0],[xb,yOver,G.z0-sd*hwW0],[xb,yW1,G.z0-sd*hwW1],[xa,yW1,G.z0-sd*hwW1],nOut,LSP.white);
+   ARCH.face('wall',[xa,yW1,G.z0-sd*hwC],[xb,yW1,G.z0-sd*hwC],[xb,yC1,G.z0-sd*hwC],[xa,yC1,G.z0-sd*hwC],nOut,LSP.red2);
+   ARCH.face('wall',[xa,yW1,G.z0-sd*hwW1],[xb,yW1,G.z0-sd*hwW1],[xb,yW1,G.z0-sd*hwC],[xa,yW1,G.z0-sd*hwC],[0,-1,0],LSP.red2);}
+  ARCH.face('wall',[xa,yC1,G.z0-hwC],[xb,yC1,G.z0-hwC],[xb,yC1,G.z0+hwC],[xa,yC1,G.z0+hwC],[0,1,0],LSP.roof);
+ });
+ // The 6 wardens' corner/wall towers (ROOMS.md 2.2: "wardens' posts"): walkable inward courtyard doorways, 2-storey floors, stairs & guard furnishings!
+ W.towers.forEach(([x,z],i)=>{
+  const isCorner=Math.abs(z)>10,tw=isCorner?12:10,td=isCorner?12:10;
+  const g=minG(x,z,tw,td),y0=g+1,top=Math.max(gY(x,z),g)+h+6,st=(top-y0)/2;
+  const exDoors={n:[],s:[],e:[],w:[]};
+  let dx=x,dz=z,dnx=0,dnz=0;
+  if(isCorner){
+   const sx=Math.sign(x),sz=Math.sign(z),doorX=x-sx*3.8;
+   if(sz<0){const u=doorX-(x-tw/2);exDoors.s.push({u0:u-.75,u1:u+.75,v0:y0-.04,v1:y0+2.55,ry:y0,depth:.95});dx=doorX;dz=z+td/2+.05;dnz=1;}
+   else{const u=(x+tw/2)-doorX;exDoors.n.push({u0:u-.75,u1:u+.75,v0:y0-.04,v1:y0+2.55,ry:y0,depth:.95});dx=doorX;dz=z-td/2-.05;dnz=-1;}
+  }else{
+   const sx=Math.sign(x);
+   if(sx<0){exDoors.e.push({u0:td/2-.75,u1:td/2+.75,v0:y0-.04,v1:y0+2.55,ry:y0,depth:.95});dx=x+tw/2+.05;dnx=1;}
+   else{exDoors.w.push({u0:td/2-.75,u1:td/2+.75,v0:y0-.04,v1:y0+2.55,ry:y0,depth:.95});dx=x-tw/2-.05;dnx=-1;}
+  }
+  lsBlock(x,z,tw,td,g,y0,2,st,{batter:.6,winSides:'nesw',win:{spacing:4.6,from:0},extraDoors:exDoors});
+  lsDoor(dx,y0,dz,dnx,dnz,1.5,2.55,{curtain:LSP.saffron});
+  // Interior paved threshold step + ground floor, upper timber watch deck (with stair opening), wooden stair flight, staves rack, watch table & lantern
+  const gOut=gY(dx+dnx*1.4,dz+dnz*1.4),nSteps=Math.max(1,Math.ceil(Math.max(.1,y0-gOut)/.22));
+  for(let s=0;s<nSteps;s++){const f=(s+.5)/nSteps;
+   ARCH.box('ashlar',dx+dnx*(1.4*(1-f)),gOut-.25,dz+dnz*(1.4*(1-f)),dnx?1.5/nSteps+.08:2.2,(s+1)*(y0-gOut)/nSteps+.25,dnz?1.5/nSteps+.08:2.2,{col:LSP.granite2});}
+  const iw=tw-1.7,id2=td-1.7;
+  ARCH.box('paving',x,y0-.2,z,iw,.22,id2,{col:LSP.granite});
+  ARCH.box('wall',x,y0,z,iw-.04,2*st-.12,id2-.04,{col:0xebe4d6,inside:true,top:true,topCol:LSP.woodDark,
+   faceHoles:{n:exDoors.n.map(q=>({u0:q.u0-.85,u1:q.u1-.85,v0:q.v0,v1:q.v1})),s:exDoors.s.map(q=>({u0:q.u0-.85,u1:q.u1-.85,v0:q.v0,v1:q.v1})),
+    e:exDoors.e.map(q=>({u0:q.u0-.85,u1:q.u1-.85,v0:q.v0,v1:q.v1})),w:exDoors.w.map(q=>({u0:q.u0-.85,u1:q.u1-.85,v0:q.v0,v1:q.v1}))}});
+  // Upper watch floor leaving 1.5 m stair slot along outer wall
+  const stSign=x<0?-1:1;
+  ARCH.box('wood',x-stSign*.8,y0+st-.22,z,iw-1.7,.22,id2,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
+  for(let k=0;k<16;k++)ARCH.box('wood',x+stSign*(iw/2-.72),y0,z-id2/2+.8+k*(id2-1.8)/16,1.25,(k+1)*st/16,(id2-1.8)/16+.03,{col:LSP.wood});
+  // Wardens' post table, bench, weapon/stave rack & warm lantern
+  ARCH.box('wood',x-stSign*1.2,y0,z,1.8,.76,.95,{col:LSP.woodDark});
+  ARCH.box('wood',x-stSign*1.2,y0,z+1.05,1.5,.46,.42,{col:LSP.wood});
+  ARCH.cyl('glow',x-stSign*1.2,y0+.77,z,.11,.11,.24,{seg:8,col:0xffe8b0});
+  for(let s=0;s<5;s++)ARCH.cyl('wood',x-stSign*(iw/2-.38),y0+.05,z-1.2+s*.6,.035,.03,2.1,{seg:5,col:LSP.wood});
+  ARCH.box('wood',x-stSign*1.1,y0+st,z,1.6,.76,.9,{col:LSP.woodDark});
+  ARCH.cyl('glow',x-stSign*1.1,y0+st+.77,z,.11,.11,.24,{seg:8,col:0xffe8b0});
+  REGISTER({name:'A corner tower of the outer wall (wardens\' post)',cls:'building',kind:'tower',key:'longsong_tower_'+i,x,z,y:g,r:7.5,h:top-g+3,tags:{culture:'order',types:['military','infrastructure']}});});
  REGISTER({name:'The outer wall (7 m of whitewashed stone on a granite plinth)',cls:'building',kind:'wall',key:'longsong_wall',x:0,z:0,y:-14,r:290,h:70,tags:{culture:'order',types:['infrastructure','military']}});
- // the posterns: a small door in the wall
+ // the posterns: walkable stone-lintelled gateways through the wall on the west, east and south sides
  W.gates.filter(g=>g.side!=='n').forEach(g=>{const x=g.side==='w'?G.x0:g.side==='e'?G.x1:g.x,z=g.side==='s'?G.z1:g.z,nx=g.side==='w'?-1:g.side==='e'?1:0,nz=g.side==='s'?1:0;
-  lsDoor(x+nx*(t/2+.1),gY(x+nx*3,z+nz*3),z+nz*(t/2+.1),nx,nz,2.6,3.4,{});});})();
+  const gy=Math.max(gY(x+nx*2.5,z+nz*2.5),gY(x-nx*2.5,z-nz*2.5)),ryP=Math.atan2(nx,nz),dh=3.4;
+  ARCH.box('paving',x,gy-.35,z,nx?t+1.4:g.w+.4,.38,nz?t+1.4:g.w+.4,{col:LSP.granite});
+  ARCH.box('wall',x,gy+dh,z,nx?t-.4:g.w+.4,h-dh,nz?t-.4:g.w+.4,{col:LSP.white,bottom:true,botCol:LSP.granite2});
+  ARCH.box('wall',x,gy+h,z,nx?t-.56:g.w+.4,1,nz?t-.56:g.w+.4,{col:LSP.red2,topCol:LSP.roof,bottom:true,botCol:LSP.red2});
+  lsDoor(x+nx*(t/2+.05),gy,z+nz*(t/2+.05),nx,nz,g.w-.6,dh,{curtain:LSP.saffron,ry:ryP});});})();
 
 // ---------------------------------------------------------------- the Great Gate: the parabolic arch between two pylons
 (function(){const B=LS.building('gatehouse'),y=LS.baseY(B),z=B.z,span=12,H=16,th=B.d,yg=minG(0,z,B.w,th)-.5;
- // the pylons: battered granite towers banded in the Order's blue
+ // the pylons: battered granite & carved glyph towers banded in the Order's blue, with walkable south court portals & upper bridge doorway
  for(const s of [-1,1]){const px=s*(span/2+5.2),Hp=y-yg+30,wAt=k=>9.6-2*1.4*(y-yg+k)/Hp,dAt=k=>th+2-2*1.4*(y-yg+k)/Hp;
-  // the pylons in the chapterhouses' carved glyph panels (brick relief) on a granite foot, banded by the mosaic course
-  ARCH.box('ashlar',px,yg,z,9.8,y-yg+2.2,th+2.2,{col:LSP.granite,batter:.2,top:false});
-  ARCH.box('glyph',px,y+2,z,wAt(2),28,dAt(2),{col:0xffffff,batter:1.4*(28/Hp),topCol:0xe0d4cc});
+  const w0=9.8,w2=wAt(2),sDoorAsh=[{u0:w0/2-.9,u1:w0/2+.9,v0:y-.05,v1:y+2.6}],sDoorGly=[{u0:w2/2-.85,u1:w2/2+.85,v0:y+2,v1:y+2.85}];
+  const wDoorGly=s>0?[{u0:dAt(2)/2-.8,u1:dAt(2)/2+.8,v0:y+19.15,v1:y+21.85}]:[];
+  ARCH.box('ashlar',px,yg,z,w0,y-yg+2.2,th+2.2,{col:LSP.granite,batter:.2,top:false,faceHoles:{s:sDoorAsh}});
+  ARCH.box('glyph',px,y+2,z,w2,28,dAt(2),{col:0xffffff,batter:1.4*(28/Hp),topCol:0xe0d4cc,faceHoles:{s:sDoorGly,w:wDoorGly}});
+  lsDoorReveal(px-w0/2,z+(th+2.2)/2,px+w0/2,z+(th+2.2)/2,0,1,{u0:w0/2-.85,u1:w0/2+.85,v0:y,v1:y+2.65,ry:y,depth:1.9},'ashlar',LSP.granite);
+  lsDoor(px,y,z+(th+2.2)/2+.04,0,1,1.7,2.65,{curtain:LSP.saffron});
   for(const k of [9,17,27])ARCH.bandBox('mosaic',px,y+k,z,wAt(k)+.3,.7,dAt(k)+.3,{});
   ARCH.cyl('gilt',px,y+30,z,.5,.1,2.6,{seg:8,col:LSP.gold});}
  // the arch: the voussoir ring on both faces and its soffit, the spandrels filled to the gatehouse floor
@@ -53,30 +168,42 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
    if(sgn<0){ARCH.quad('ashlar',P(a0),P(a1),P(b1),P(b0),LSP.granite2);ARCH.quad('wall',P(b0),P(b1),P([b1[0],yT]),P([b0[0],yT]),LSP.white);}
    else{ARCH.quad('ashlar',P(a1),P(a0),P(b0),P(b1),LSP.granite2);ARCH.quad('wall',P(b1),P(b0),P([b0[0],yT]),P([b1[0],yT]),LSP.white);}
    ARCH.quad('ashlar',[a1[0],a1[1],z-th/2],[a0[0],a0[1],z-th/2],[a0[0],a0[1],z+th/2],[a1[0],a1[1],z+th/2],LSP.granite);}}
- // the gatehouse over it: white, the red band, the Order's sigil over the arch, the windows
- const yH=lsBlock(0,z,span+8,th,yT,yT,1,4.8,{rich:true,roundels:true,blueCourse:true,win:{spacing:4.6}});
+ // Paved level carriageway right through the Great Gate archway into the Chapterhouse Court
+ ARCH.box('paving',0,y-.45,z,span+.8,.47,th+3.6,{col:LSP.granite,topCol:LSP.granite2});
+ // the gatehouse over it: white, the red band, the Order's sigil over the arch, the windows (and underside floor soffit over arch spandrels)
+ const yH=lsBlock(0,z,span+8,th,yT,yT,1,4.8,{rich:true,roundels:true,blueCourse:true,win:{spacing:4.6},winSides:'ns'});
+ ARCH.face('wood',[-(span+8)/2,yT-.02,z-th/2],[(span+8)/2,yT-.02,z-th/2],[(span+8)/2,yT-.02,z+th/2],[-(span+8)/2,yT-.02,z+th/2],[0,-1,0],LSP.woodDark);
  lsGiltRoof(0,yH,z,12,9,3.6);
  lsDecal(SIGNS.SIGIL,0,y+H+1.6,z-th/2-.12,3.2,3.2,0,-1,{label:"The Order's sigil (the wheel round the hourglass) over the Great Gate"});
- // the leaves, open
- for(const s of [-1,1])ARCH.box('wood',s*(span/2-1.4),y,z+th/2-.5,.35,H*.62,4.6,{col:LSP.wood,ry:s*.5});
- // the bridge before it: a granite causeway on three arches over the stream
- const Bd=BRIDGE,dz0=Bd.z-Bd.L/2,dz1=Bd.z+Bd.L/2,yd=Bd.deck;
- ARCH.box('ashlar',0,yd-1.2,Bd.z,LS.BRIDGE.w,1.2,Bd.L,{col:LSP.granite});
- for(const s of [-1,1])ARCH.box('ashlar',s*(LS.BRIDGE.w/2-.3),yd,Bd.z,.6,1.1,Bd.L,{col:LSP.granite2});
- for(let k=-1;k<=1;k++)ARCH.box('ashlar',0,Bd.water-4,Bd.z+k*Bd.L*.3,LS.BRIDGE.w-.4,yd-1.2-(Bd.water-4),3,{col:LSP.granite2,batter:.3});
- // the ramps from the banks up to the deck
- ARCH.wedge('paving',-LS.BRIDGE.w/2,LS.BRIDGE.w/2,dz1,dz1+0.01,yd,yd,yd-1,LSP.granite);
+ // the leaves, swung open clear of the carriageway
+ for(const s of [-1,1])ARCH.box('wood',s*(span/2-1.15),y,z+th/2-.5,.35,H*.62,4.2,{col:LSP.wood,ry:s*.28});
+ // the bridge before it: a granite causeway on three arches over the stream, with smooth approach ramp on the north bank
+ const Bd=BRIDGE,dz0=Bd.z-Bd.L/2,dz1=Bd.z+Bd.L/2,yd=Bd.deck,bw=LS.BRIDGE.w;
+ ARCH.box('ashlar',0,yd-1.2,Bd.z,bw,1.2,Bd.L,{col:LSP.granite,bottom:true,botCol:LSP.granite2});
+ for(const s of [-1,1])ARCH.box('ashlar',s*(bw/2-.3),yd,Bd.z,.6,1.1,Bd.L,{col:LSP.granite2});
+ for(let k=-1;k<=1;k++)ARCH.box('ashlar',0,Bd.water-4,Bd.z+k*Bd.L*.3,bw-.4,yd-1.2-(Bd.water-4),3,{col:LSP.granite2,batter:.3});
+ // North bank approach ramp up onto bridge deck
+ {const zn0=dz0-14,yn0=gY(0,zn0);
+  ARCH.face('paving',[-bw/2,yn0,zn0],[bw/2,yn0,zn0],[bw/2,yd,dz0],[-bw/2,yd,dz0],[0,1,0],LSP.granite2);
+  for(const s of [-1,1])ARCH.face('ashlar',[s*bw/2,yn0-2,zn0],[s*bw/2,yd-2,dz0],[s*bw/2,yd,dz0],[s*bw/2,yn0,zn0],[s,0,0],LSP.granite);}
  REGISTER({name:LS.BRIDGE.name,cls:'infrastructure',kind:'bridge',key:'longsong_bridge',x:0,z:Bd.z,y:Bd.water-4,r:Bd.L/2+2,h:yd-Bd.water+7,tags:{culture:'order',types:['infrastructure']}});
- // a causeway from the bridge to the gate over the bank
- {const za=dz1,zb=z-th/2-1,ya=yd,yb=y;const n=8;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,zz0=lerp(za,zb,t0),zz1=lerp(za,zb,t1),y0=lerp(ya,yb,t0),y1=lerp(ya,yb,t1),gmin=Math.min(gY(0,zz0),gY(0,zz1))-1;
-  ARCH.box('ashlar',0,gmin,(zz0+zz1)/2,LS.BRIDGE.w+1,Math.max(y0,y1)-gmin,zz1-zz0+.05,{col:LSP.granite,topCol:LSP.granite2});}}})();
+ // Smooth continuous sloped granite causeway from the bridge south end (dz1, yd) straight into the Great Gate threshold (z - th/2, y)
+ {const za=dz1,zb=z-th/2,ya=yd,yb=y,cw=(bw+2)/2,n=12;
+  for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,zz0=lerp(za,zb,t0),zz1=lerp(za,zb,t1),y0=lerp(ya,yb,t0),y1=lerp(ya,yb,t1),gmin=Math.min(gY(0,zz0),gY(0,zz1),y0,y1)-2;
+   ARCH.face('paving',[-cw,y0+.02,zz0],[cw,y0+.02,zz0],[cw,y1+.02,zz1],[-cw,y1+.02,zz1],[0,1,0],LSP.granite2);
+   for(const s of [-1,1]){
+    ARCH.face('ashlar',[s*cw,gmin,zz0],[s*cw,gmin,zz1],[s*cw,y1+.45,zz1],[s*cw,y0+.45,zz0],[s,0,0],LSP.granite);
+    ARCH.face('ashlar',[s*(cw-.45),y0,zz0],[s*(cw-.45),y1,zz1],[s*(cw-.45),y1+.45,zz1],[s*(cw-.45),y0+.45,zz0],[-s,0,0],LSP.granite2);
+    ARCH.face('ashlar',[s*(cw-.45),y0+.45,zz0],[s*cw,y0+.45,zz0],[s*cw,y1+.45,zz1],[s*(cw-.45),y1+.45,zz1],[0,1,0],LSP.granite2);}}}})();
 
 // ---------------------------------------------------------------- the ward: the terraces' retaining walls, the avenue, the rows
 (function(){const W=LS.WARD;
  W.terraces.forEach((T,i)=>{if(i===W.terraces.length-1)return;const nx=W.terraces[i+1],z=T.z1,hi=nx.y,lo=T.y;
   for(const [x0,x1] of [[W.x0,LS.AVENUE.x0-4],[LS.AVENUE.x1+4,W.x1]]){ARCH.box('ashlar',(x0+x1)/2,lo-.5,z-.4,x1-x0,hi-lo+1.1,.8,{col:LSP.granite});}
-  // the avenue's steps between the terraces
-  const n=Math.ceil((hi-lo)/.18);for(let k=0;k<n;k++)ARCH.box('ashlar',0,lo,z-1.6+k*3.2/n,LS.AVENUE.x1-LS.AVENUE.x0+8,(k+1)*(hi-lo)/n,3.2/n+.02,{col:LSP.granite2});});
+  // Broad walkable processional steps between the terraces (18 gentle 0.47 m treads x 0.167 m risers across 8.4 m run)
+  const sw=LS.AVENUE.x1-LS.AVENUE.x0+8,runS=8.4,n=18;
+  for(let k=0;k<n;k++)ARCH.box('ashlar',0,lo-.2,z-runS/2+(k+.5)*runS/n,sw,(k+1)*(hi-lo)/n+.2,runS/n+.03,{col:LSP.granite2});
+  for(const s of [-1,1])ARCH.slab('ashlar',s*(sw/2+.25)-.25,s*(sw/2+.25)+.25,z-runS/2,z+runS/2,lo+.55,hi+.55,lo-.2,lo-.2,LSP.granite);});
  // the rows: Tibetan houses and courtyard buildings; their doors face the avenue
  LS.BUILDINGS.filter(B=>B.base==='ward'&&(B.kind==='house'||B.kind==='court')).forEach(B=>{const y=LS.baseY(B),yg=minG(B.x,B.z,B.w,B.d),nx=B.x<0?1:-1;
   const rich=B.wealth==='rich'||B.id==='printing-house';
@@ -118,20 +245,32 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
 
 // ---------------------------------------------------------------- the Great Stair and the White Palace's base (L1)
 (function(){const WP=LS.building('white-palace'),B0=WP.base0,T=LS.ROCK.top,zA=LS.STAIR_Z[0],zB=LS.STAIR_Z[1];
- // the base: a battered white mass against the rock's face, blind but for slits low down and windows high up
- const yg=Math.min(minG(0,(B0.z0+B0.z1)/2,B0.x1-B0.x0,B0.z1-B0.z0),B0.y0)-1;
- ARCH.box('ashlar',0,yg,(B0.z0+B0.z1)/2,B0.x1-B0.x0+1,B0.y0-yg+2,B0.z1-B0.z0+1,{col:LSP.granite,top:false});
- ARCH.box('wall',0,B0.y0+1,(B0.z0+B0.z1)/2,B0.x1-B0.x0,B0.y1-B0.y0-1,B0.z1-B0.z0,{col:LSP.white,batter:3.2,top:false,sides:'new'});
  // the ramps' top over the face at x (a landing's level where one stands): no window is cut where a ramp covers it
- // (2026-10-20, the owner: windows showed half-buried along the ramps' line)
- const LW=LS.LANDING,ZW=B0.z0+3.6;   // the ramps' masonry runs back into the face (it leans back 3.2 m to its top)
+ const LW=LS.LANDING,ZW=B0.z0+3.6;
  const rampTop=x=>{let t=-1e9;LS.STAIR.forEach(S=>{const dir=Math.sign(S.x1-S.x0),lo=Math.min(S.x0,S.x1),hi=Math.max(S.x0,S.x1);
    if(x>=lo&&x<=hi)t=Math.max(t,S.y0+(S.y1-S.y0)*(x-S.x0)/(S.x1-S.x0));
    const l0=Math.min(S.x1-dir*.5,S.x1+dir*(LW-.5)),l1=Math.max(S.x1-dir*.5,S.x1+dir*(LW-.5));if(x>=l0&&x<=l1)t=Math.max(t,S.y1);});return t;};
- {const st=(B0.y1-B0.y0-1)/8,ax=B0.x1-3.2;
-  lsWindows(ax,B0.z0,B0.x0+3.2,B0.z0,0,-1,B0.y0+1,8,st,{batter:3.2,from:5,spacing:6,w:1.1,
-   skip:(u,f)=>{const yb=B0.y0+1+f*st+st*.32;return Math.max(rampTop(ax-u-.8),rampTop(ax-u+.8))>yb-2;}});}
+ // the base: a battered white mass against the rock's face, with real cut-through upper windows and a walkable portal off Flight 3 into the Hall of Pillars
+ const yg=Math.min(minG(0,(B0.z0+B0.z1)/2,B0.x1-B0.x0,B0.z1-B0.z0),B0.y0)-1;
+ ARCH.box('ashlar',0,yg,(B0.z0+B0.z1)/2,B0.x1-B0.x0+1,B0.y0-yg+2,B0.z1-B0.z0+1,{col:LSP.granite,top:false});
+ {const bw=B0.x1-B0.x0,bh=B0.y1-B0.y0-1,st=bh/8,ax=B0.x1-3.2,wSpan=bw-6.4;
+  const pilDoor={u0:bw/2-1.2,u1:bw/2+1.2,v0:35.48,v1:38.2,ry:35.5,depth:3.9};
+  const winOpts={batter:3.2,from:5,spacing:6,w:1.1,wallFam:'wall',wallCol:LSP.white,
+   skip:(u,f)=>{const yb=B0.y0+1+f*st+st*.32,wx=ax-u;return Math.abs(wx)<2.6||Math.max(rampTop(wx-.8),rampTop(wx+.8))>yb-2;}};
+  const pw=lsPlanWindows(ax,B0.z0,B0.x0+3.2,B0.z0,0,-1,B0.y0+1,8,st,winOpts,[]);
+  const nHoles=[{u0:pilDoor.u0,u1:pilDoor.u1,v0:pilDoor.v0,v1:pilDoor.v1}].concat(pw.map(it=>({u0:it.u0+3.2,u1:it.u1+3.2,v0:it.v0,v1:it.v1})));
+  ARCH.box('wall',0,B0.y0+1,(B0.z0+B0.z1)/2,bw,bh,B0.z1-B0.z0,{col:LSP.white,batter:3.2,top:false,sides:'new',faceHoles:{n:nHoles}});
+  const zFacePil=B0.z0+3.2*(35.5-(B0.y0+1))/bh;
+  lsDoorReveal(B0.x1,zFacePil,B0.x0,zFacePil,0,-1,{u0:pilDoor.u0,u1:pilDoor.u1,v0:pilDoor.v0,v1:pilDoor.v1,ry:35.5,depth:Math.max(.4,11.8-zFacePil)},'wall',LSP.white);
+  lsDoor(0,35.5,zFacePil-.04,0,-1,2.4,2.7,{curtain:LSP.saffron});
+  // Two-step granite side threshold connecting Flight 3 (y = 35.14 at x = 0) smoothly into the Hall of Pillars portal (y = 35.5)
+  ARCH.box('paving',0,35.12,9.2,4.4,.22,1.6,{col:LSP.granite2});
+  ARCH.box('paving',0,35.30,10.9,4.0,.22,2.2,{col:LSP.granite});
+  lsWindows(ax,B0.z0,B0.x0+3.2,B0.z0,0,-1,B0.y0+1,8,st,winOpts,pw);}
  ARCH.box('twig',0,B0.y1-1.6,(B0.z0+B0.z1)/2-.2,B0.x1-B0.x0-6,1.4,B0.z1-B0.z0-5.8,{col:LSP.maroon,top:false,sides:'n'});
+ // Paved granite deck & north parapet across the top of the White Palace's base (y = 40, open at Flight 3's head x = -43..-25)
+ ARCH.box('paving',0,T-.35,14.8,B0.x1-B0.x0-6.4,.36,12.8,{col:LSP.granite,topCol:LSP.granite2});
+ for(const [px0,px1] of [[-91.5,-43],[-25,91.5]])ARCH.box('wall',(px0+px1)/2,T,8.75,px1-px0,1,.5,{col:LSP.white,topCol:LSP.red2});
  // the three ramps, each a solid wedge from its front (north) edge back into the base's face (2026-10-20: they stopped at
  // their own bands and left open slots up to 7 m deep against the wall), paved over its own band, with a parapet that
  // stands on its edge and climbs with it in one sloped piece (the level 4 m boxes had stood 0.3 m proud of the edge, a
@@ -175,9 +314,12 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
 // ---------------------------------------------------------------- the White Palace round the Debate Court (L2-L4)
 (function(){const B=LS.building('white-palace'),T=LS.ROCK.top,C=B.court,st=B.storey,z0=21,z1=95;
  const blk=(x0,x1,za,zb,floors,o)=>lsBlock((x0+x1)/2,(za+zb)/2,x1-x0,zb-za,T-.5,T,floors,st,Object.assign({batter:.6,lit:true},o||{}));
- // the north range (the front over the base), the side ranges (outer three storeys, inner four), the south range
+ // the north range: lower 2 storeys split cleanly on either side of the Lower Gate (-42..-18), upper 2 storeys bridging over it
  const RG=B.ranges;
- blk(-80,80,z0,C.z0,RG.front,{winSides:'ns',blueCourse:true});
+ blk(-80,-42,z0,C.z0,2,{batter:.3,winSides:'ns',band:false});
+ blk(-18,80,z0,C.z0,2,{batter:.3,winSides:'ns',band:false});
+ lsBlock(0,(z0+C.z0)/2,159.4,C.z0-z0-.6,T+2*st,T+2*st,RG.front-2,st,{batter:.3,lit:true,winSides:'ns',blueCourse:true});
+ ARCH.face('wood',[-43,T+2*st-.02,z0],[-17,T+2*st-.02,z0],[-17,T+2*st-.02,C.z0],[-43,T+2*st-.02,C.z0],[0,-1,0],LSP.woodDark);
  for(const s of [-1,1]){const xo0=s<0?-95:80,xo1=s<0?-80:95,xi0=s<0?-80:C.x1,xi1=s<0?C.x0:80;
   blk(xo0,xo1,z0,z1,RG.outer,{winSides:s<0?'nws':'nes'});blk(xi0,xi1,C.z0,z1,RG.inner,{winSides:'nsew',rich:false});}
  // the back range in two wings either side of the Assembly drum (2026-10-19: one block across the court's head filled the
@@ -185,7 +327,7 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
  {const A=LS.building('assembly'),xa=A.r+.6;blk(C.x0,-xa,C.z1,z1,RG.back,{winSides:'nw'});blk(xa,C.x1,C.z1,z1,RG.back,{winSides:'ne'});}
  // the loggia over the court (L4): a row of lacquered columns along the front range's roof
  const yL=T+RG.front*st+1.2;for(let x=-30;x<=30;x+=4)ARCH.cyl('wood',x,yL,z0+2,.2,.18,3.2,{seg:6,col:LSP.wood});
- ARCH.box('wood',0,yL+3.2,z0+2,64,.35,3,{col:LSP.woodDark});
+ ARCH.box('wood',0,yL+3.2,z0+2,64,.35,3,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
  // the Debate Court: paved, open to the sky; its curved arcaded galleries round the court on two levels (the
  // chapterhouses' curved gallery wings), the Assembly Hall's porch at its head
  ARCH.box('paving',0,T-.3,(C.z0+C.z1)/2,C.x1-C.x0,.4,C.z1-C.z0,{col:LSP.granite,sides:''});
@@ -201,40 +343,61 @@ LS.BUILDINGS.forEach(B=>{const y=LS.baseY(B),r=B.r!=null?B.r:Math.hypot(B.w,B.d)
    // the upper storey on the court's face
    lsParabolicBay(p0[0],p0[1],p1[0],p1[1],y,st,{depth:.7,pier:.75});
    if(i===line.length-2)ARCH.box('brick',p1[0],y,p1[1],.75,st,.8,{ry:Math.atan2(-(p1[1]-p0[1]),p1[0]-p0[0]),col:0xf2ece6});
-   if(lv===1){const cx=(C.x0+C.x1)/2,cz=(C.z0+C.z1)/2,dx=p1[0]-p0[0],dz=p1[1]-p0[1],inw=(-dz)*(cx-p0[0])+dx*(cz-p0[1])>0,o=.45;
-    const A=inw?p0:p1,Bq=inw?p1:p0,nx=inw?-dz:dz,nz=inw?dx:-dx,nl=Math.hypot(nx,nz)||1;
+   const cx=(C.x0+C.x1)/2,cz=(C.z0+C.z1)/2,dx=p1[0]-p0[0],dz=p1[1]-p0[1],inw=(-dz)*(cx-p0[0])+dx*(cz-p0[1])>0;
+   const nx=inw?-dz:dz,nz=inw?dx:-dx,nl=Math.hypot(nx,nz)||1;
+   if(lv===1){const o=.45,A=inw?p0:p1,Bq=inw?p1:p0;
     ARCH.bandLine('mosaic',A[0]+nx/nl*o,A[1]+nz/nl*o,Bq[0]+nx/nl*o,Bq[1]+nz/nl*o,y+st+.05,.62,{});}
-   // the gallery's floor and roof (to the ranges behind)
+   // the gallery's solid 30 cm floor deck (facing +Y above) and timbered/stone soffit (facing -Y below) + edge fascia
    const q0=[p0[2],p0[3]],q1=[p1[2],p1[3]];
-   ARCH.quad('paving',[p1[0],y+st,p1[1]],[p0[0],y+st,p0[1]],[q0[0],y+st,q0[1]],[q1[0],y+st,q1[1]],LSP.granite);
-   ARCH.quad('paving',[q1[0],y+st-.3,q1[1]],[q0[0],y+st-.3,q0[1]],[p0[0],y+st-.3,p0[1]],[p1[0],y+st-.3,p1[1]],LSP.granite2);}}})();
+   ARCH.face('paving',[p0[0],y+st,p0[1]],[p1[0],y+st,p1[1]],[q1[0],y+st,q1[1]],[q0[0],y+st,q0[1]],[0,1,0],LSP.granite);
+   ARCH.face('wood',[p0[0],y+st-.3,p0[1]],[p1[0],y+st-.3,p1[1]],[q1[0],y+st-.3,q1[1]],[q0[0],y+st-.3,q0[1]],[0,-1,0],LSP.woodDark);
+   ARCH.face('brick',[p0[0],y+st-.3,p0[1]],[p1[0],y+st-.3,p1[1]],[p1[0],y+st,p1[1]],[p0[0],y+st,p0[1]],[nx/nl,0,nz/nl],0xe8dfd6);}}})();
 
 // ---------------------------------------------------------------- the drum halls: the Assembly, the Hall of Hours, the Observatory
 // the chapter house's round halls (ROOMS.md section 1): red fired brick on a granite plinth, the round relief-ringed
 // windows, the mosaic course and the glyph panels under the eaves, terracotta cones (the Assembly's with the lantern)
 LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=B.floors*B.storey;
  const yg=B.base==='rock'?LS.ROCK.top-.5:y-.5;
- lsDrum(B.x,y,B.z,R,{yg,floors:B.floors,storey:B.storey,cone:B.cone,lantern:B.lantern,dome:B.dome,winFrom:B.winFrom,glass:B.id==='assembly'?0x5a4630:LSP.black});
+ lsDrum(B.x,y,B.z,R,{yg,floors:B.floors,storey:B.storey,cone:B.cone,lantern:B.lantern,dome:B.dome,winFrom:B.winFrom});
  if(B.clock)lsDecal(SIGNS.DIAL,B.x,y+H*.56,B.z-R*.98-.2,R*.9,R*.9,0,-1,{label:'The dial of the Hall of Hours: twelve bells round the water clock'});
+ if(B.id==='hall-of-hours'||B.id==='observatory')lsDoor(B.x,y,B.z-R-.05,0,-1,B.id==='hall-of-hours'?1.6:1.4,2.6,{curtain:LSP.saffron});
  if(B.id==='assembly'){lsDoor(B.x,y,B.z-R-.05,0,-1,3.4,4.4,{curtain:LSP.saffron});
-  // the porch at the court's head: brick piers under a parabolic head, a little gilt roof
+  // the porch at the court's head: brick piers under a parabolic head, closed ceiling soffit back to the drum, and gilt roof
   lsParabolicBay(B.x-6.2,B.z-R-3.5,B.x+6.2,B.z-R-3.5,y,6,{depth:4.6,pier:1.1,spring:.45});ARCH.box('brick',B.x+6.2,y,B.z-R-3.5,1.1,6,4.7,{col:0xf2ece6});
-  lsGiltRoof(B.x,y+6.2,B.z-R-3.5,12,4,1.6);}});
+  ARCH.box('wood',B.x,y+5.85,B.z-R-2.2,12.8,.35,5.2,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
+  lsGiltRoof(B.x,y+6.2,B.z-R-3.5,12.8,5.2,1.6);
+  // Enclosed brick passage connecting the Assembly south door (x = 5, z = 92.22) straight into the Red Vestibule (x = 5, z = 96)
+  ARCH.box('paving',5,y-.35,93.9,4.2,.37,5.2,{col:LSP.granite});
+  for(const sx of [-1,1])ARCH.box('brick',5+sx*1.85,y-.2,93.9,.5,3.8,4.8,{col:0xf2ece6});
+  ARCH.box('brick',5,y+3.3,93.9,4.2,.45,4.8,{col:0xe0d4cc,topCol:LSP.roof,bottom:true,botCol:LSP.woodDark});}});
 
 // ---------------------------------------------------------------- the Red Palace (R1-R3) and its wings; the gilded roofs over it
 (function(){const T=LS.ROCK.top;
- // the wings are two blocks either side of the palace (2026-10-19: one block across the whole width ran its north face, its
- // windows and its string course through the palace's rooms)
+ // the wings are two blocks either side of the palace
  {const P=LS.building('red-palace'),W=LS.building('red-wings'),y=LS.baseY(W),ww=(W.w-P.w)/2;
   for(const s of [-1,1])lsBlock(W.x+s*(P.w/2+ww/2),W.z,ww,W.d,T-.5,y,W.floors,W.storey,{col:LSP.red,rich:true,roundels:true,blueCourse:true,batter:W.floors*W.storey*.05,
-   winFrom:2,win:{spacing:4.4},winSides:s<0?'nws':'nes'});}
+   winFrom:2,win:{spacing:4.4},winSides:s<0?'nws':'nes'});
+  // Roof stair-houses on the wings' roofs (y = 67) at the heads of the west and east wing stairs, opening toward the Hall of Hours and Observatory
+  const yWR=LS.topY(W)+2.24;
+  for(const [id,doorSide] of [['rw.k5.horns-stair',1],['rw.k5.upper-store-stair',-1]]){
+   const Rw=LS.ROOMS.byId[id];if(!Rw||!Rw.flight)continue;
+   const hx=Rw.flight.b[0],hz=Rw.flight.b[1],hw=4.2,hd=3.6;
+   ARCH.box('wall',hx,yWR-.9,hz,hw,3.7,hd,{col:LSP.white,topCol:LSP.granite,faceHoles:{n:[{u0:hw/2-.7,u1:hw/2+.7,v0:yWR-.9,v1:yWR+1.8}]}});
+   ARCH.box('twig',hx,yWR+2.1,hz,hw+.14,.5,hd+.14,{col:LSP.maroon,top:false,bottom:false});
+   lsDoor(hx,yWR-.8,hz-hd/2-.04,0,-1,1.3,2.3,{curtain:LSP.saffron});
+   ARCH.box('paving',hx,yWR-.95,hz-5.5,3.2,.18,11,{col:LSP.granite});}}
  {const B=LS.building('red-palace'),y=LS.baseY(B);
   lsBlock(B.x,B.z,B.w,B.d,T-.5,y,B.floors,B.storey,{col:LSP.red,rich:true,roundels:true,blueCourse:true,batter:B.floors*B.storey*.05,
    round:!!B.roundWindows,roundFrom:4,winFrom:3,win:{spacing:4.4}});}
- // the white lower storeys of the Red Palace's front (the Potala's Red Palace stands on white)
- {const B=LS.building('red-palace');ARCH.box('wall',B.x,T,B.z-B.d/2+.4,B.w-.2,3*B.storey,1,{col:LSP.white,top:false,sides:'n'});
-  lsWindows(B.x+B.w/2-2,B.z-B.d/2-.15,B.x-B.w/2+2,B.z-B.d/2-.15,0,-1,T,3,B.storey,{spacing:4.4});}
- LS.BUILDINGS.filter(B=>B.kind==='roofhall').forEach(B=>lsGiltRoof(B.x,LS.baseY(B),B.z,B.w,B.d,B.w*.28));
+ // the white lower storeys of the Red Palace's front (cut cleanly for transparent windows AND the Red Vestibule north portal at x = 5)
+ {const B=LS.building('red-palace'),vw=B.w-.2,vh=3*B.storey,vz=B.z-B.d/2+.4,ax=B.x+B.w/2-2,bx=B.x-B.w/2+2;
+  const vestDoor=[{u0:(B.x+vw/2)-(5+1.2),u1:(B.x+vw/2)-(5-1.2),v0:T,v1:T+3.2,ry:T,depth:.9}];
+  const vOpts={spacing:4.4,wallFam:'wall',wallCol:LSP.white,skip:(u,f)=>f===0&&Math.abs((ax-u)-5)<2.8};
+  const pw=lsPlanWindows(ax,B.z-B.d/2-.15,bx,B.z-B.d/2-.15,0,-1,T,3,B.storey,vOpts,[]);
+  const nHoles=vestDoor.concat(pw.map(it=>({u0:it.u0+1.9,u1:it.u1+1.9,v0:it.v0,v1:it.v1})));
+  ARCH.box('wall',B.x,T,vz,vw,vh,1,{col:LSP.white,top:false,sides:'n',faceHoles:{n:nHoles}});
+  lsWindows(ax,B.z-B.d/2-.15,bx,B.z-B.d/2-.15,0,-1,T,3,B.storey,vOpts,pw);}
+ LS.BUILDINGS.filter(B=>B.kind==='roofhall').forEach(B=>lsGiltRoof(B.x,LS.baseY(B),B.z,B.w,B.d,B.w*.28,{open:true}));
  // the victory banners (gyaltsen) on the Red Palace's corners: cylinders of saffron and the Order's blue
  const R=LS.building('red-palace'),yT=LS.topY(R)+2.4;
  for(const sx of [-1,1])for(const sz of [-1,1]){const x=R.x+sx*(R.w/2-3),z=R.z+sz*(R.d/2-3);
@@ -251,23 +414,37 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
    x:cx,z:cz,y:y-.3,r:3,h:3.8,tags:{culture:'order',types:['infrastructure']}});}})();
 
 // ---------------------------------------------------------------- the Eastern Watch: the Archive's louvre tower
-// (ROOMS.md section 1: the Order's Archive tower) a brick drum on a granite foot, banded by the mosaic course, its upper
-// third a stack of eight wavy louvre rings round a slimmer core; the Order's bell hangs in the top ring, the instruments
-// (the needle, the chime, the slow pendulum) on the gallery under it; the gilt finial
 (function(){const B=LS.building('eastern-watch'),T=LS.ROCK.top,H=B.floors*B.storey,R=B.r,x=B.x,z=B.z;
- const yS=T+H*.68,yTop=T+H;
- ARCH.cyl('ashlar',x,T-.5,z,R+.7,R+.5,2.2,{seg:28,col:LSP.granite,top:false});
- ARCH.cyl('brick',x,T+1.5,z,R,R*.9,yS-T-1.5,{seg:28,col:0xf2ece6,top:false});
+ const yS=T+H*.68,yTop=T+H,yw=yS-4.8;
+ // Cut ground doorway on west side (a = PI) + slit window apertures up the brick drum + upper watch doorway
+ const plinthHoles=[{a:Math.PI,da:.72/(R+.6),v0:T-.05,v1:T+2.2}];
+ const drumHoles=[{a:Math.PI,da:.72/R,v0:T+1.5,v1:T+2.7},{a:Math.PI,da:.62/(R*.92),v0:yw-.05,v1:yw+2.4}];
+ const slits=[];
+ for(let f=1;f<7;f++)for(let i=0;i<4;i++){const a=(i+.5)/4*Math.PI*2+f*.4,yy=T+f*(yS-T)/7;
+  if(yy+1.6>yw-.2&&Math.abs(Math.cos(a)+1)<.25)continue;
+  const rr=R*(1-.1*(yy-T)/(yS-T));drumHoles.push({a,da:.26/rr,v0:yy,v1:yy+1.6});slits.push({a,yy,rr});}
+ ARCH.cyl('ashlar',x,T-.5,z,R+.7,R+.5,2.2,{seg:28,col:LSP.granite,top:false,holes:plinthHoles});
+ ARCH.cyl('brick',x,T+1.5,z,R,R*.9,yS-T-1.5,{seg:28,col:0xf2ece6,top:false,holes:drumHoles});
+ // Inner stone lining & helical stone stair climbing from T = 40 up to lr.watch (yw)
+ ARCH.cyl('wall',x,T,z,R-.7,R*.9-.7,yw-T,{seg:24,col:0xeae4d8,top:false,inside:true,holes:[{a:Math.PI,da:.78/(R-.7),v0:T-.05,v1:T+2.7}]});
+ ARCH.cyl('ashlar',x,T-.2,z,1.15,1.15,yw-T+.2,{seg:14,col:LSP.granite2});
+ {const riseW=yw-T,nSt=Math.ceil(riseW/.185),turns=3.5;
+  for(let k=0;k<nSt;k++){const t0=k/nSt,t1=(k+1.25)/nSt,a0=Math.PI+.25+t0*turns*Math.PI*2,a1=Math.PI+.25+t1*turns*Math.PI*2;
+   const am=(a0+a1)/2,yy=T+(k+1)*riseW/nSt,rOut=R*(1-.1*(yy-T)/(yS-T))-.72;
+   ARCH.box('paving',x+Math.cos(am)*(1.18+rOut)/2,yy-.16,z+Math.sin(am)*(1.18+rOut)/2,rOut-1.15,.16,Math.max(.34,(a1-a0)*(1.18+rOut)/2),{ry:-am,col:LSP.granite});}}
+ lsDoor(x-R-.65,T,z,-1,0,1.4,2.6,{curtain:LSP.saffron});
+ for(const sl of slits){const ca=Math.cos(sl.a),sa=Math.sin(sl.a),tx=-sa,tz=ca,P=(u,v,d)=>[x+ca*(sl.rr+d)+tx*u,v,z+sa*(sl.rr+d)+tz*u];
+  ARCH.face('ashlar',P(-.25,sl.yy,.03),P(-.25,sl.yy,-.68),P(-.25,sl.yy+1.6,-.68),P(-.25,sl.yy+1.6,.03),[tx,0,tz],LSP.granite2);
+  ARCH.face('ashlar',P(.25,sl.yy,-.68),P(.25,sl.yy,.03),P(.25,sl.yy+1.6,.03),P(.25,sl.yy+1.6,-.68),[-tx,0,-tz],LSP.granite2);
+  ARCH.quad('glass',P(-.24,sl.yy,-.06),P(.24,sl.yy,-.06),P(.24,sl.yy+1.6,-.06),P(-.24,sl.yy+1.6,-.06),0xdcecf6);
+  ARCH.box('bronze',x+ca*(sl.rr-.04),sl.yy+.78,z+sa*(sl.rr-.04),.5,.04,.06,{ry:-sl.a+Math.PI/2,col:0x5a4630});}
  for(const k of [.3,.62])ARCH.bandRing('mosaic',x,T+(yS-T)*k,z,R*(1-.1*k)+.08,.62,{seg:28});
- // slit windows up the drum
- for(let f=1;f<7;f++)for(let i=0;i<4;i++){const a=(i+.5)/4*Math.PI*2+f*.4,yy=T+f*(yS-T)/7,rr=R*(1-.1*(yy-T)/(yS-T))+.04;
-  ARCH.box('dark',x+Math.cos(a)*rr,yy,z+Math.sin(a)*rr,.5,1.6,.1,{ry:-a+Math.PI/2,col:LSP.black});}
- // the gallery and the core
- ARCH.cyl('brick',x,yS,z,R*.9+.8,R*.9+.8,.5,{seg:28,col:0xe0d4cc});
+ // the gallery and the core (with solid underside soffit)
+ ARCH.cyl('brick',x,yS,z,R*.9+.8,R*.9+.8,.5,{seg:28,col:0xe0d4cc,bottom:true});
  const rc=R*.45;ARCH.cyl('brick',x,yS+.5,z,rc,rc,yTop-yS+.5,{seg:16,col:0xf2ece6});
  for(let k=0;k<8;k++)lsLouvre(x,yS+1.6+k*(yTop-yS-1.4)/8,z,rc+.05,R*.9-rc+.6-k*.06,.35,5);
  // the bell in the top ring (open), the instruments on the gallery
- const yb=yTop+1;ARCH.cyl('brick',x,yb,z,rc+.3,rc+.3,.4,{seg:16,col:0xe0d4cc});
+ const yb=yTop+1;ARCH.cyl('brick',x,yb,z,rc+.3,rc+.3,.4,{seg:16,col:0xe0d4cc,bottom:true});
  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;ARCH.box('brick',x+Math.cos(a)*(rc-.1),yb+.4,z+Math.sin(a)*(rc-.1),.4,3.6,.4,{ry:-a,col:0xf2ece6});}
  ARCH.cyl('bronze',x,yb+1.4,z,1.15,.55,2,{seg:20,col:0x8a6a3a,bottom:true});ARCH.dome('bronze',x,yb+3.4,z,.55,{seg:12,rows:3,col:0x8a6a3a});
  for(let k=0;k<3;k++)ARCH.ring('bronze',x+R*.9,yS+1.6,z-R*.3,.5-k*.06,.04,.05,{seg:14,col:0xc0a060});
@@ -276,10 +453,26 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
 
 // ---------------------------------------------------------------- the Lower Gate and its paired drums (L1)
 (function(){const B=LS.building('lower-gate'),y=LS.baseY(B),st=B.storey;
- lsBlock(B.x,B.z,B.w-14,B.d,y-.5,y,B.floors,st,{rich:true,roundels:true,winSides:'n'});
- // the paired drums of the chapter house's gate: brick under terracotta cones and brass balls
- for(const s of [-1,1])lsDrum(B.x+s*(B.w/2-3.4),y,B.z,3.6,{yg:y-.5,floors:B.floors,storey:st,cone:4.4,seg:24,winFrom:1});
+ lsBlock(B.x,B.z,B.w-14,B.d,y-.5,y,B.floors,st,{rich:true,roundels:true,winSides:'ns'});
+ // the paired drums of the chapter house's gate (ROOMS.md L1: "the paired drums' stairs"): inward guardroom doors & helical stone stairs!
+ for(const s of [-1,1]){
+  const dx=B.x+s*(B.w/2-3.4),R=3.6,ia=s<0?0:Math.PI;
+  lsDrum(dx,y,B.z,R,{yg:y-.5,floors:B.floors,storey:st,cone:4.4,seg:24,winFrom:1,
+   doors:[{a:ia,hw:.62,v0:y,v1:y+2.5},{a:ia,hw:.62,v0:y+st,v1:y+st+2.4}]});
+  const rIn=R-.62;
+  ARCH.cyl('paving',dx,y-.18,B.z,rIn+.1,rIn+.1,.2,{seg:20,col:LSP.granite});
+  ARCH.cyl('wall',dx,y,B.z,rIn,rIn*.97,2*st-.05,{seg:20,col:0xebe4d6,inside:true,top:false,
+   holes:[{a:ia,da:.68/rIn,v0:y-.05,v1:y+2.55},{a:ia,da:.68/rIn,v0:y+st-.05,v1:y+st+2.45}]});
+  ARCH.cyl('ashlar',dx,y-.1,B.z,.72,.72,2*st,{seg:12,col:LSP.granite2});
+  const nSt=24;
+  for(let k=0;k<nSt;k++){const t0=k/nSt,t1=(k+1.2)/nSt,a0=ia+.28+s*t0*(Math.PI*2-.56),a1=ia+.28+s*t1*(Math.PI*2-.56);
+   const am=(a0+a1)/2,yy=y+(k+1)*st/nSt;
+   ARCH.box('paving',dx+Math.cos(am)*(.74+rIn)/2,yy-.16,B.z+Math.sin(am)*(.74+rIn)/2,rIn-.72,.16,Math.max(.34,Math.abs(a1-a0)*(.74+rIn)/2),{ry:-am,col:LSP.granite});}
+  ARCH.box('paving',dx+Math.cos(ia)*(rIn-.7),y+st-.18,B.z,1.5,.2,1.6,{col:LSP.granite2,bottom:true});
+  ARCH.cyl('glow',dx+Math.cos(ia+Math.PI)*(rIn-.35),y+1.8,B.z+Math.sin(ia+Math.PI)*(rIn-.35),.09,.09,.22,{seg:8,col:0xffe8b0});
+ }
  lsDoor(B.x,y,B.z-B.d/2-.05,0,-1,3,4,{curtain:LSP.saffron});
+ lsDoor(B.x,y,B.z+B.d/2+.05,0,1,2.4,3.4,{curtain:LSP.saffron});
  // the wardens' plaque: the Lower Gate is the first threshold
  lsDecal(SIGNS.sign('The Lower Gate','The first threshold. State your name and what you carry. The wardens record both.'),B.x+3.2,y+2.2,B.z-B.d/2-.04,1.3,.65,0,-1,{label:'The Lower Gate\'s plaque'});})();
 
@@ -288,9 +481,21 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
  LS.BUILDINGS.filter(B=>B.base==='rock'&&(B.kind==='house'||B.kind==='court')).forEach(B=>{const y=LS.baseY(B);
   if(B.kind==='court'){const dp=9,R=[[B.x,B.z-B.d/2+dp/2,B.w,dp],[B.x,B.z+B.d/2-dp/2,B.w,dp],[B.x-B.w/2+dp/2,B.z,dp,B.d-2*dp],[B.x+B.w/2-dp/2,B.z,dp,B.d-2*dp]];
    R.forEach(([x,z,w,d])=>lsBlock(x,z,w,d,T-.5,y,B.floors,B.storey,{win:{spacing:5}}));
-   ARCH.box('paving',B.x,y-.3,B.z,B.w-2*dp,.45,B.d-2*dp,{col:0x8aa070,sides:''});   // the garden open to the sky (15 cm over the rock)
+   ARCH.box('paving',B.x,y-.3,B.z,B.w-2*dp,.45,B.d-2*dp,{col:0x8aa070,sides:''});
+   const GD=1.6,ix=B.w/2-dp-GD,iz=B.d/2-dp-GD,S=B.storey,H=B.floors*S,cx0=B.x-B.w/2+dp,cz0=B.z-B.d/2+dp;
+   for(let a=-ix;a<=ix+.01;a+=3.2)for(const s of [-1,1])ARCH.cyl('wood',B.x+a,y,B.z+s*iz,.18,.16,H,{seg:6,col:LSP.wood});
+   for(let a=-iz+3.2;a<=iz-3.19;a+=3.2)for(const s of [-1,1])ARCH.cyl('wood',B.x+s*ix,y,B.z+a,.18,.16,H,{seg:6,col:LSP.wood});
+   for(let k=1;k<=B.floors;k++){const yk=y+k*S,top=k===B.floors,th=top?.3:.22;
+    ARCH.box('wood',B.x,yk-th,B.z-iz-GD/2,2*ix+2*GD,th,GD,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});ARCH.box('wood',B.x,yk-th,B.z+iz+GD/2,2*ix+2*GD,th,GD,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
+    ARCH.box('wood',B.x-ix-GD/2,yk-th,B.z,GD,th,2*iz,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});ARCH.box('wood',B.x+ix+GD/2,yk-th,B.z,GD,th,2*iz,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
+    if(top)continue;
+    const run=S/.62,n=Math.ceil(S/.2),y0=yk-S;
+    for(let i=0;i<n;i++)ARCH.box('wood',cx0+GD+.6,y0,cz0+GD+(i+.5)*run/n,1,S*(n-i)/n,run/n+.01,{col:LSP.wood});}
    if(LS.WELLS.some(W=>W.court===B.id))WELL_Y[B.id]=y+.15;else lsChorten(B.x,y,B.z,.3);}
-  else lsBlock(B.x,B.z,B.w,B.d,T-.5,y,B.floors,B.storey,{rich:B.id==='rear-shrine',roundels:B.id==='rear-shrine'});
+  else{lsBlock(B.x,B.z,B.w,B.d,T-.5,y,B.floors,B.storey,{rich:B.id==='rear-shrine',roundels:B.id==='rear-shrine'});
+   if(B.id==='meditation')lsDoor(B.x,y,B.z+B.d/2+.05,0,1,1.8,2.8,{curtain:LSP.saffron});
+   if(B.id==='rear-shrine')lsDoor(B.x-4.5,y,B.z-B.d/2-.05,0,-1,1.8,2.9,{curtain:LSP.saffron});
+   if(B.id==='physic-shelter')lsDoor(B.x-B.w/2-.05,y,B.z,-1,0,1.6,2.7,{curtain:LSP.saffron});}
   if(B.contain){// the containment's marks: a seal strip on each side of the one door, the register's plaque, the blue sigil
    const nz=-1,zf=B.z-B.d/2-.06;lsDoor(B.x,y,zf+.05,0,nz,2,3,{col:0x2a2a3a});
    lsDecal(SIGNS.SEAL,B.x-1.6,y+1.6,zf-.04,.45,1.8,0,-1,{label:'A seal strip of the Order'});lsDecal(SIGNS.SEAL,B.x+1.6,y+1.6,zf-.04,.45,1.8,0,-1,{label:'A seal strip of the Order'});
@@ -309,69 +514,105 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
  // of the face, its ladder from its door straight down to the ground under the ladder (2026-10-19: they floated)
  LS.HERMITS.forEach((H,i)=>{let xf=H.x;for(let x=H.x-40;x<=H.x+40;x+=.25){if(gY(x,H.z)<H.y){xf=x;break;}}
   const y=H.y,xc=xf+.5,lb=Math.min(gY(xf+1.8,H.z),y-2.5);
-  ARCH.box('ashlar',xf+.6,lb,H.z,3.4,y-lb,3.6,{col:LSP.granite2,batter:.6,top:false});            // the ledge
-  ARCH.box('wall',xc,y,H.z,3.4,2.6,3,{col:LSP.white,topCol:LSP.roof,batter:.15});
-  ARCH.box('twig',xc,y+2.4,H.z,3.3,.4,2.9,{col:LSP.maroon,top:false});
-  lsWindows(xc+1.71,H.z+1.5,xc+1.71,H.z-1.5,1,0,y,1,2.6,{spacing:3,w:.8});
-  const xl=xc+2.4,gl=gY(xl,H.z);for(let k=0;k<2;k++)ARCH.box('wood',xl,gl-.2,H.z-.5+k,.12,y-gl+.4,.12,{col:LSP.woodDark});
-  for(let r=gl+.4;r<y;r+=.4)ARCH.box('wood',xl,r,H.z,.1,.06,1.1,{col:LSP.wood});
+  ARCH.box('ashlar',xf+.6,lb,H.z,3.4,y-lb,3.6,{col:LSP.granite2,batter:.6,top:true,topCol:LSP.granite});            // the ledge
+  const eHole=[{u0:.35,u1:1.35,v0:y-.02,v1:y+1.95}],sWin=lsPlanWindows(xc-1.7,H.z+1.5,xc+1.7,H.z+1.5,0,1,y,1,2.6,{spacing:3.4,w:.75,wallFam:'wall',wallCol:LSP.white},[]);
+  ARCH.box('wall',xc,y,H.z,3.4,2.6,3,{col:LSP.white,topCol:LSP.roof,batter:.15,
+   faceHoles:{e:eHole,s:sWin.map(q=>({u0:q.u0,u1:q.u1,v0:q.v0,v1:q.v1}))}});
+  lsDoorReveal(xc+1.7,H.z+1.5,xc+1.7,H.z-1.5,1,0,{u0:.35,u1:1.35,v0:y,v1:y+1.95,ry:y,depth:.45},'wall',LSP.white);
+  lsDoor(xc+1.72,y,H.z+.65,1,0,1.0,1.95,{curtain:LSP.saffron});
+  lsWindows(xc-1.7,H.z+1.5,xc+1.7,H.z+1.5,0,1,y,1,2.6,{spacing:3.4,w:.75,wallFam:'wall',wallCol:LSP.white},sWin);
+  ARCH.box('twig',xc,y+2.4,H.z,3.3,.4,2.9,{col:LSP.maroon,top:false,bottom:false});
+  // Hermit cell interior: stone floor, limewashed inner walls, dark-timber ceiling, meditation mat, sutra table, butter lamp, and ledge rope-bucket winch!
+  ARCH.box('paving',xc,y-.12,H.z,2.7,.14,2.3,{col:LSP.granite});
+  ARCH.box('wall',xc,y,H.z,2.66,2.42,2.26,{col:0xefe8da,inside:true,top:true,topCol:LSP.woodDark,
+   faceHoles:{e:[{u0:.02,u1:.98,v0:y-.02,v1:y+1.95}],s:sWin.map(q=>({u0:Math.max(.1,q.u0-.37),u1:Math.min(2.56,q.u1-.37),v0:q.v0,v1:q.v1}))}});
+  ARCH.box('cloth',xc-.55,y+.02,H.z-.35,.95,.07,.95,{col:LSP.maroon});
+  ARCH.box('wood',xc-.55,y+.02,H.z+.45,.82,.34,.42,{col:LSP.woodDark});
+  ARCH.cyl('glow',xc-.55,y+.37,H.z+.45,.07,.07,.16,{seg:8,col:0xffe4a0});
+  const xw=xc+2.05,zw=H.z-1.25;
+  ARCH.box('wood',xw,y,zw-.28,.12,.92,.12,{col:LSP.woodDark});ARCH.box('wood',xw,y,zw+.28,.12,.92,.12,{col:LSP.woodDark});
+  ARCH.box('wood',xw+.35,y+.84,zw,.82,.1,.68,{col:LSP.woodDark});
+  ARCH.cyl('wood',xw+.58,y-2.2,zw,.22,.18,.32,{seg:8,col:LSP.wood,bottom:true});
+  const xl=xc+2.25,gl=gY(xl,H.z);for(let k=0;k<2;k++)ARCH.box('wood',xl,gl-.2,H.z+.15+k,.12,y-gl+.4,.12,{col:LSP.woodDark});
+  for(let r=gl+.4;r<y;r+=.38)ARCH.box('wood',xl,r,H.z+.65,.1,.06,1.1,{col:LSP.wood});
   H.drawn={x:xc,y};
   REGISTER({name:'A hermit\'s cell on the east cliff (reached by its ladder)',cls:'building',kind:'cell',key:'longsong_hermit_'+i,x:xc,z:H.z,y:y-1,r:3.5,h:5,tags:{culture:'order',types:['religious','dwelling-single']}});});})();
 
 // ---------------------------------------------------------------- the Order's own in the ward: the Printing House (a small Archive), the Hall of Forms
-// THE ARCHIVE (ROOMS.md section 1): an elliptical drum of brick fin-piers with dark glazing between, a broad wavy pale
-// roof on a soffit of timber slats, a second raised wavy roof over a clerestory
 (function(){const B=LS.building('printing-house'),y=LS.baseY(B),H=B.floors*B.storey,a=B.a,b=B.b,yg=minG(B.x,B.z,B.w,B.d);
- ARCH.box('ashlar',B.x,yg-1,B.z,2*a+1.2,y-yg+1.4,2*b+1.2,{col:LSP.granite,top:false});
+ ARCH.box('ashlar',B.x,yg-1,B.z,2*a+1.2,y-yg+1.4,2*b+1.2,{col:LSP.granite,top:false,faceHoles:{e:[{u0:b-.5,u1:b+1.9,v0:y-.05,v1:y+1.5}]}});
  ARCH.box('paving',B.x,y-.1,B.z,2*a,.2,2*b,{col:LSP.granite,sides:''});
  const per=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))),n=Math.round(per/2.2),E=t=>[B.x+Math.cos(t)*a,B.z+Math.sin(t)*b];
- for(let i=0;i<n;i++){const t0=i/n*Math.PI*2,t1=(i+1)/n*Math.PI*2,p=E(t0),q=E(t1),nrm=Math.atan2(Math.sin(t0)*a,Math.cos(t0)*b);
-  // the fin: a brick blade standing out radially
+ for(let i=0;i<n;i++){const t0=i/n*Math.PI*2,t1=(i+1)/n*Math.PI*2,tm=(t0+t1)/2,p=E(t0),q=E(t1),nrm=Math.atan2(Math.sin(t0)*a,Math.cos(t0)*b);
   ARCH.box('brick',p[0]+Math.cos(nrm)*.5,y,p[1]+Math.sin(nrm)*.5,1.5,H+.6,.42,{ry:-nrm,col:0xf2ece6});
-  // the glazing between, set back; a door on the avenue's side
-  const door=Math.abs(Math.cos((t0+t1)/2)-1)<.004;
-  ARCH.quad('dark',[q[0],y,q[1]],[p[0],y,p[1]],[p[0],y+H,p[1]],[q[0],y+H,q[1]],door?0x7a2e1e:0x2a3036);
+  // Leave the east entrance bays (|z - B.z| < 1.5 on +x side) open from y..y+3.2 so walkers pass freely through the door!
+  const isEastDoor=Math.cos(tm)>.92&&Math.abs((p[1]+q[1])/2-B.z)<1.65;
+  if(isEastDoor){
+   ARCH.quad('glass',[q[0],y+3.2,q[1]],[p[0],y+3.2,p[1]],[p[0],y+H,p[1]],[q[0],y+H,q[1]],0xdcecf6);
+  }else{
+   ARCH.quad('wall',[q[0],y,q[1]],[p[0],y,p[1]],[p[0],y+.95,p[1]],[q[0],y+.95,q[1]],LSP.white);
+   ARCH.quad('glass',[q[0],y+.95,q[1]],[p[0],y+.95,p[1]],[p[0],y+H,p[1]],[q[0],y+H,q[1]],0xdcecf6);
+   LS_WINS.push([(p[0]+q[0])/2,y+1.1,(p[1]+q[1])/2,Math.cos(tm),Math.sin(tm),.75,B.storey-1.4]);
+   LS_WINS.push([(p[0]+q[0])/2,y+B.storey+.4,(p[1]+q[1])/2,Math.cos(tm),Math.sin(tm),.75,B.storey-1.0]);
+  }
   ARCH.quad('wood',[q[0],y+B.storey-.15,q[1]],[p[0],y+B.storey-.15,p[1]],[p[0],y+B.storey+.15,p[1]],[q[0],y+B.storey+.15,q[1]],LSP.woodDark);}
- // the walls' top (a ring beam) and the roof slab under the wavy roof
  {const N=48;for(let i=0;i<N;i++){const p=E(i/N*Math.PI*2),q=E((i+1)/N*Math.PI*2);ARCH.quad('brick',[q[0],y+H,q[1]],[p[0],y+H,p[1]],[p[0],y+H+.6,p[1]],[q[0],y+H+.6,q[1]],0xe0d4cc);
-   ARCH.tri('paving',[B.x,y+H+.55,B.z],[q[0],y+H+.55,q[1]],[p[0],y+H+.55,p[1]],ARCH.col(LSP.granite2));}}
+   ARCH.tri('paving',[B.x,y+H+.55,B.z],[q[0],y+H+.55,q[1]],[p[0],y+H+.55,p[1]],ARCH.col(LSP.granite2));
+   ARCH.tri('wood',[B.x,y+H+.02,B.z],[p[0],y+H+.02,p[1]],[q[0],y+H+.02,q[1]],ARCH.col(LSP.woodDark));}}
  lsWavyRoof(B.x,y+H+.9,B.z,a+3.2,b+3.2,1.1,7,{thick:.45,rise:.9});
- // the clerestory and the second, raised wavy roof
+ // the clerestory (glazed with real transparent glass) and the second, raised wavy roof
  {const a2=a*.5,b2=b*.55,N=28;for(let i=0;i<N;i++){const t0=i/N*Math.PI*2,t1=(i+1)/N*Math.PI*2,p=[B.x+Math.cos(t0)*a2,B.z+Math.sin(t0)*b2],q=[B.x+Math.cos(t1)*a2,B.z+Math.sin(t1)*b2];
-   ARCH.quad('dark',[q[0],y+H+1.6,q[1]],[p[0],y+H+1.6,p[1]],[p[0],y+H+3.4,p[1]],[q[0],y+H+3.4,q[1]],0x2a3036);
+   ARCH.quad('glass',[q[0],y+H+1.6,q[1]],[p[0],y+H+1.6,p[1]],[p[0],y+H+3.4,p[1]],[q[0],y+H+3.4,q[1]],0xdcecf6);
    if(i%2===0)ARCH.box('brick',p[0],y+H+1.6,p[1],.35,1.8,.35,{col:0xf2ece6});}}
  lsWavyRoof(B.x,y+H+3.5,B.z,a*.5+1.6,b*.55+1.6,.7,5,{thick:.35,rise:.6});
  lsDoor(B.x+a+.3,y,B.z,1,0,2.6,3.4,{curtain:LSP.saffron});})();
-// THE SCHOOL (ROOMS.md section 1, the Hall of Forms): undulating brick walls on a whitewashed dado, parabolic heads on
-// the openings, a warped conoid roof of terracotta tile on a straight ridge (the Sagrada Familia's schools)
+// THE SCHOOL (ROOMS.md section 1, the Hall of Forms): undulating brick walls on a whitewashed dado, real cut-through parabolic
+// windows glazed in transparent glass, walkable north & west portals, and a warped conoid roof with a timber slat soffit
 (function(){const B=LS.building('hall-of-forms'),y=LS.baseY(B),H=B.storey,hw=B.w/2,hd=B.d/2,yg=minG(B.x,B.z,B.w,B.d),amp=.55,wl=5.6;
- ARCH.box('ashlar',B.x,yg-1,B.z,B.w+1.6,y-yg+1.2,B.d+1.6,{col:LSP.granite,top:false});
- // a wall: along the edge from (ax,az) to (bx,bz), undulating out along its normal (nx,nz); doors under parabolic heads
- const wall=(ax,az,bx,bz,nx,nz,doors)=>{const L=Math.hypot(bx-ax,bz-az),N=Math.ceil(L/.8),tx=(bx-ax)/L,tz=(bz-az)/L;
+ const nDoorZ=LS.ROOMS.byId['ward.hall-of-forms.hall']?LS.ROOMS.byId['ward.hall-of-forms.hall'].doors[1].x-B.x:5;
+ ARCH.box('ashlar',B.x,yg-1,B.z,B.w+1.6,y-yg+1.2,B.d+1.6,{col:LSP.granite,top:false,
+  faceHoles:{n:[{u0:(hw+.8)-nDoorZ-1.4,u1:(hw+.8)-nDoorZ+1.4,v0:y-.05,v1:y+1.3}],w:[{u0:hd+.8-1.0,u1:hd+.8+1.0,v0:y-.05,v1:y+1.3}]}});
+ const wall=(ax,az,bx,bz,nx,nz,doors)=>{const L=Math.hypot(bx-ax,bz-az),N=Math.ceil(L/.55),tx=(bx-ax)/L,tz=(bz-az)/L;
   const off=u=>amp*Math.sin(u/wl*Math.PI*2)*Math.min(1,u/2,(L-u)/2);
-  for(let i=0;i<N;i++){const u0=i*L/N,u1=(i+1)*L/N,P=(u,yy,d)=>[ax+tx*u+nx*(off(u)+(d||0)),yy,az+tz*u+nz*(off(u)+(d||0))];
-   const door=doors.some(c=>Math.abs((u0+u1)/2-c)<1.4);
-   ARCH.quad('wall',P(u0,y),P(u1,y),P(u1,y+1.3),P(u0,y+1.3),LSP.white);          // the white dado
-   ARCH.quad('brick',P(u0,y+1.3),P(u1,y+1.3),P(u1,y+H),P(u0,y+H),0xf2ece6);
-   if(door)ARCH.quad('dark',P(u0,y,.1),P(u1,y,.1),P(u1,y+3.2,.1),P(u0,y+3.2,.1),LSP.black);}
-  // the windows: tall openings under parabolic heads every wave
-  for(let c=wl/2;c<L-1;c+=wl){if(doors.some(d=>Math.abs(c-d)<2))continue;const cx=ax+tx*c+nx*(off(c)+.06),cz=az+tz*c+nz*(off(c)+.06),N2=8,w=.75;
-   for(let k=0;k<N2;k++){const s0=-1+2*k/N2,s1=-1+2*(k+1)/N2,P=(sv,yy)=>[cx+tx*sv*w,yy,cz+tz*sv*w];
-    const h0=y+2.2+(1-Math.pow(Math.abs(s0),1.6))*1.8+1.4,h1=y+2.2+(1-Math.pow(Math.abs(s1),1.6))*1.8+1.4;
-    ARCH.quad('dark',P(s0,y+2.2),P(s1,y+2.2),P(s1,h1),P(s0,h0),LSP.black);}}
+  const wins=[];for(let c=wl/2;c<L-1.2;c+=wl)if(!doors.some(d=>Math.abs(c-d[0])<d[1]+1.2))wins.push(c);
+  for(let i=0;i<N;i++){const u0=i*L/N,u1=(i+1)*L/N,um=(u0+u1)/2,P=(u,yy,d)=>[ax+tx*u+nx*(off(u)+(d||0)),yy,az+tz*u+nz*(off(u)+(d||0))];
+   const dr=doors.find(d=>Math.abs(um-d[0])<d[1]);
+   const wn=wins.find(c=>Math.abs(um-c)<.75);
+   if(dr){
+    // Open walkable portal up to y + 3.1, brick spandrel above
+    ARCH.face('brick',P(u0,y+3.1),P(u1,y+3.1),P(u1,y+H),P(u0,y+H),[nx,0,nz],0xf2ece6);
+   }else if(wn!=null){
+    const s0=(u0-wn)/.75,s1=(u1-wn)/.75;
+    const h0=y+2.2+(1-Math.pow(Math.min(1,Math.abs(s0)),1.6))*1.8+1.4,h1=y+2.2+(1-Math.pow(Math.min(1,Math.abs(s1)),1.6))*1.8+1.4,hm=Math.min(h0,h1);
+    ARCH.face('wall',P(u0,y),P(u1,y),P(u1,y+1.3),P(u0,y+1.3),[nx,0,nz],LSP.white);
+    ARCH.face('brick',P(u0,y+1.3),P(u1,y+1.3),P(u1,y+2.2),P(u0,y+2.2),[nx,0,nz],0xf2ece6);
+    ARCH.quad('glass',P(u0,y+2.2,-.02),P(u1,y+2.2,-.02),P(u1,h1,-.02),P(u0,h0,-.02),0xdcecf6);
+    ARCH.face('brick',P(u0,h0),P(u1,h1),P(u1,y+H),P(u0,y+H),[nx,0,nz],0xf2ece6);
+    ARCH.face('wood',P(u0,y+2.2,.03),P(u1,y+2.2,.03),P(u1,y+2.2,-.7),P(u0,y+2.2,-.7),[0,1,0],LSP.woodDark);
+    ARCH.face('brick',P(u0,h0,-.7),P(u1,h1,-.7),P(u1,h1,.03),P(u0,h0,.03),[0,-1,0],0xe8dfd6);
+    void hm;
+   }else{
+    ARCH.face('wall',P(u0,y),P(u1,y),P(u1,y+1.3),P(u0,y+1.3),[nx,0,nz],LSP.white);
+    ARCH.face('brick',P(u0,y+1.3),P(u1,y+1.3),P(u1,y+H),P(u0,y+H),[nx,0,nz],0xf2ece6);
+   }}
+  for(const c of wins){const cx=ax+tx*c+nx*off(c),cz=az+tz*c+nz*off(c);
+   LS_WINS.push([cx,y+2.2,cz,nx,nz,.72,2.8]);
+   ARCH.box('bronze',cx,y+2.2,cz,.05,3.15,.07,{ry:Math.atan2(-tz,tx),col:0x5a4630});
+   ARCH.box('bronze',cx,y+3.55,cz,1.46,.05,.07,{ry:Math.atan2(-tz,tx),col:0x5a4630});}
+  for(const d of doors){const cx=ax+tx*d[0]+nx*(off(d[0])+.05),cz=az+tz*d[0]+nz*(off(d[0])+.05);
+   lsDoorReveal(ax,az,bx,bz,nx,nz,{u0:d[0]-d[1],u1:d[0]+d[1],v0:y,v1:y+3.1,ry:y,depth:1.5},'brick',0xf2ece6);
+   lsDoor(cx,y,cz,nx,nz,d[1]*2,3.1,{curtain:LSP.saffron});}
   return off;};
- wall(B.x+hw,B.z-hd,B.x-hw,B.z-hd,0,-1,[hw]);wall(B.x-hw,B.z+hd,B.x+hw,B.z+hd,0,1,[]);
- wall(B.x+hw,B.z+hd,B.x+hw,B.z-hd,1,0,[]);wall(B.x-hw,B.z-hd,B.x-hw,B.z+hd,-1,0,[hd]);
- // the conoid roof: a straight ridge along x at mid-depth; from it to each long wall the tiles warp, their eave line
- // waving up and down (in phase with the walls'), so the roof is a ruled surface of straight rafters
+ wall(B.x+hw,B.z-hd,B.x-hw,B.z-hd,0,-1,[[hw-nDoorZ,1.25]]);wall(B.x-hw,B.z+hd,B.x+hw,B.z+hd,0,1,[]);
+ wall(B.x+hw,B.z+hd,B.x+hw,B.z-hd,1,0,[]);wall(B.x-hw,B.z-hd,B.x-hw,B.z+hd,-1,0,[[hd,.85]]);
+ // the conoid roof: terracotta tiles above + warm timber slat soffit underneath so looking up shows rafters, never sky!
  const NX=Math.ceil(B.w/1),yR=y+H+2.2;
  for(const sz of [-1,1])for(let i=0;i<NX;i++){const x0=B.x-hw-.6+i*(B.w+1.2)/NX,x1=x0+(B.w+1.2)/NX,ew=u=>y+H+.2+.9*Math.sin((u-(B.x-hw))/wl*Math.PI*2);
   const a0=[x0,yR,B.z],a1=[x1,yR,B.z],e0=[x0,ew(x0),B.z+sz*(hd+.9)],e1=[x1,ew(x1),B.z+sz*(hd+.9)];
-  if(sz>0)ARCH.quad('terra',a0,e0,e1,a1,0xffffff);else ARCH.quad('terra',a1,e1,e0,a0,0xffffff);
-  }
- // the gables: the brick triangle under the roof's ends (both faces)
+  ARCH.face('terra',a0,e0,e1,a1,[0,1,sz*.35],0xffffff);
+  ARCH.face('wood',[a0[0],a0[1]-.12,a0[2]],[e0[0],e0[1]-.12,e0[2]],[e1[0],e1[1]-.12,e1[2]],[a1[0],a1[1]-.12,a1[2]],[0,-1,-sz*.35],LSP.wood);}
  for(const sx of [-1,1]){const xe=B.x+sx*(hw+.3),a=[xe,y+H,B.z-hd-.9],b=[xe,y+H,B.z+hd+.9],c=[xe,yR,B.z],K=ARCH.col(0xf2ece6);ARCH.tri('brick',a,b,c,K);ARCH.tri('brick',b,a,c,K);}
- ARCH.box('brick',B.x,yR-.1,B.z,B.w+1.4,.35,.5,{col:0xe0d4cc});})();
+ ARCH.box('brick',B.x,yR-.1,B.z,B.w+1.4,.35,.5,{col:0xe0d4cc,bottom:true});})();
 
 // ---------------------------------------------------------------- the Chapterhouse Court (the pilgrims' square inside the gate)
 // the chapter house's circular forecourt: the curved wall of carved glyph panels on its two arcs (the avenue's axis
@@ -432,8 +673,9 @@ const HELD=(function(){const G=LS.HELD,T=LS.ROCK.top,F=G.fountain,cx=(G.x0+G.x1)
  // the held cherry's petals: in the air under its crown, between the branches and the ground
  const C=G.cherry,pet=[];for(let k=0;k<70;k++){const u=KRAND.unit(KRAND.hash(7301,k,1)),v=KRAND.unit(KRAND.hash(7301,k,2)),w=KRAND.unit(KRAND.hash(7301,k,3));
   pet.push([C.x+(u-.5)*7,T+.6+v*3.4,C.z+(w-.5)*7,KRAND.unit(KRAND.hash(7301,k,4))*6.28]);}
- const gd=new THREE.SphereGeometry(.06,6,4),md=new THREE.MeshStandardMaterial({color:0xcfe6f0,roughness:.05,metalness:0,transparent:true,opacity:.8});
- const im=new THREE.InstancedMesh(gd,md,drops.length),M=new THREE.Matrix4();drops.forEach((p,i)=>{M.makeTranslation(p[0],p[1],p[2]);im.setMatrixAt(i,M);});
+ const gd=new THREE.SphereGeometry(.055,14,10),md=new THREE.MeshStandardMaterial({color:0xd8f0fa,emissive:0x1a3848,emissiveIntensity:.35,roughness:.04,metalness:.08,transparent:true,opacity:.82});
+ const im=new THREE.InstancedMesh(gd,md,drops.length),M=new THREE.Matrix4(),Sd=new THREE.Vector3();
+ drops.forEach((p,i)=>{const s=.72+.52*((i*7)%5)/4;Sd.set(s,s*1.28,s);M.makeScale(Sd.x,Sd.y,Sd.z);M.setPosition(p[0],p[1],p[2]);im.setMatrixAt(i,M);});
  im.userData.host=true;im.userData.arch=true;im.userData.cls='fixture';im.userData.inspectLabel='The held fountain: every drop where it was';scene.add(im);
  const gp=new THREE.PlaneGeometry(.12,.1),mp=new THREE.MeshLambertMaterial({color:0xf4c8d4,side:THREE.DoubleSide});
  const ip=new THREE.InstancedMesh(gp,mp,pet.length),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new THREE.Vector3(1,1,1),V=new THREE.Vector3();

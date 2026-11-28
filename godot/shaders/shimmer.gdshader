@@ -1,10 +1,6 @@
 // Desert heat shimmer & grazing-angle inferior mirage post-pass (krator/shimmer_fx.gd; port of core/atmos/fx/89-atmos-fx-shimmer.js
 // plus grazing-angle inferior mirage over hot desert basins and salt flats).
-//   1. Thermal boil (ATMOS.shimmer): pixels over warm ground (6..180 m, or a KTHERM raster) refract upward with
-//      dual-octave sine-free value noise (kg_vn from lib/kground_kinds.gdshaderinc), guarded against foreground silhouettes.
-//   2. Inferior mirage: when a view ray skims flat low-elevation desert/playa ground (< 1.25 deg grazing angle beyond 160 m),
-//      total internal reflection in the superheated boundary layer bends rays upward, reflecting distant ridges and horizon sky
-//      like sheets of shimmering water.
+//   - Sanitized against `vp.w == 0` and HDR / NaN / Inf `screen_tex` spikes so bloom fireflies can never be generated or spread.
 shader_type spatial;
 render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, blend_mix, fog_disabled, shadows_disabled;
 
@@ -16,6 +12,10 @@ uniform bool has_heat_tex = false;
 uniform sampler2D heat_tex : filter_linear, repeat_disable;
 uniform vec4 heat_box = vec4(0.0, 0.0, 1.0, 1.0);   // (x0, z0, span_x, span_z)
 uniform vec2 heat_dims = vec2(2.0, 2.0);            // (nx, nz)
+uniform bool has_climate_mask = false;
+uniform sampler2D climate_mask_tex : filter_linear, repeat_disable;
+uniform vec4 climate_mask_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec2 climate_mask_dims = vec2(2.0, 2.0);
 
 // shimmer_params: (strength 0..1.5, amp_uv 0.0035, speed 1.2, cell_scale 34.0)
 uniform vec4 shimmer_params = vec4(0.0, 0.0035, 1.2, 34.0);
@@ -29,6 +29,13 @@ void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
 }
 
+vec3 sanitize_hdr(vec3 c, vec3 fb) {
+	if (any(isnan(c)) || any(isinf(c))) {
+		return fb;
+	}
+	return clamp(c, vec3(0.0), vec3(4.5));
+}
+
 vec3 world_from_uv(vec2 uv, mat4 inv_proj, mat4 inv_view, out float dist, out bool is_sky) {
 	float d = texture(depth_tex, uv).x;
 	is_sky = d <= 0.000001;
@@ -38,7 +45,8 @@ vec3 world_from_uv(vec2 uv, mat4 inv_proj, mat4 inv_view, out float dist, out bo
 	vec3 ndc = vec3(uv * 2.0 - 1.0, d);
 #endif
 	vec4 vp = inv_proj * vec4(ndc, 1.0);
-	vec3 vpos = vp.xyz / vp.w;
+	float w_safe = abs(vp.w) > 1e-6 ? vp.w : (vp.w >= 0.0 ? 1e-6 : -1e-6);
+	vec3 vpos = vp.xyz / w_safe;
 	dist = length(vpos);
 	return (inv_view * vec4(vpos, 1.0)).xyz;
 }
@@ -52,10 +60,19 @@ float ground_heat_at(vec3 wp) {
 		g = (g * (heat_dims - 1.0) + 0.5) / heat_dims;
 		return texture(heat_tex, g).r;
 	}
-	// Regional desert thermal profile: strongest in deep low-altitude basins (Bowl < 0 m, Catch floor), tapering off up rock walls
 	float hot_top = shimmer_ramp.z;
 	float low_boost = 1.0 + 0.35 * (1.0 - smoothstep(-1200.0, 200.0, wp.y));
-	return clamp((1.0 - smoothstep(hot_top - 700.0, hot_top + 900.0, wp.y)) * low_boost, 0.0, 1.25);
+	float hk = clamp((1.0 - smoothstep(hot_top - 700.0, hot_top + 900.0, wp.y)) * low_boost, 0.0, 1.25);
+	if (has_climate_mask) {
+		vec2 cg = (wp.xz - climate_mask_box.xy) / max(climate_mask_box.zw, vec2(1e-3));
+		if (cg.x >= 0.0 && cg.y >= 0.0 && cg.x <= 1.0 && cg.y <= 1.0) {
+			cg = (cg * (climate_mask_dims - 1.0) + 0.5) / climate_mask_dims;
+			vec4 cm = texture(climate_mask_tex, cg);
+			float wet_suppress = max(smoothstep(0.45, 0.53, cm.b), smoothstep(800.0, 1200.0, cm.r * 2000.0));
+			hk *= (1.0 - wet_suppress);
+		}
+	}
+	return hk;
 }
 
 void fragment() {
@@ -80,7 +97,6 @@ void fragment() {
 		float graze = (1.0 - smoothstep(0.0015, max(mirage_params.w, 0.003), abs(ray.y)))
 			* smoothstep(mirage_params.y, mirage_params.z, dist)
 			* (1.0 - smoothstep(35000.0, 120000.0, dist));
-		// Suppress mirage if camera is high up looking steeply down
 		float low_eye = 1.0 - smoothstep(80.0, 420.0, max(0.0, cam.y - wp.y));
 		float k_mir = graze * low_eye * clamp(h_k, 0.0, 1.0) * mirage_params.x;
 
@@ -97,18 +113,16 @@ void fragment() {
 			float d2;
 			bool sky2;
 			vec3 wp2 = world_from_uv(uv_boil, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, d2, sky2);
-			// Guard against foreground silhouettes bleeding into far hot ground
-			bool valid_boil = !sky2 && (d2 >= dist * 0.65) && ground_heat_at(wp2) > 0.02;
-			vec3 col = textureLod(screen_tex, valid_boil ? uv_boil : SCREEN_UV, 0.0).rgb;
+			bool valid_boil = !sky2 && (d2 >= dist * 0.65) && (d2 <= dist * 1.65) && ground_heat_at(wp2) > 0.02;
+			vec3 fb_col = clamp(sky_horizon_col, vec3(0.0), vec3(2.0));
+			vec3 col = sanitize_hdr(textureLod(screen_tex, valid_boil ? uv_boil : SCREEN_UV, 0.0).rgb, fb_col);
 
 			if (k_mir > 0.005) {
-				// Shimmering horizontal wavelets + inverted upward reflection of ridge/sky just above the horizon line
 				float wave = kg_vn(vec2(SCREEN_UV.x * aspect * 26.0, SCREEN_UV.y * 95.0 - t * 2.6), 43.0) - 0.5;
 				float lift = clamp((mirage_params.w - abs(ray.y)) * 1.65 + 0.008 + wave * 0.004, 0.003, 0.055);
 				vec2 uv_mir = clamp(vec2(SCREEN_UV.x + nx * 0.0025, SCREEN_UV.y - lift), vec2(0.002), vec2(0.998));
-				vec3 mir_col = textureLod(screen_tex, uv_mir, 1.0).rgb;
-				// Slight silver-sky grazing sheen
-				mir_col = mix(mir_col, max(mir_col, sky_horizon_col), 0.22);
+				vec3 mir_col = sanitize_hdr(textureLod(screen_tex, uv_mir, 1.0).rgb, fb_col);
+				mir_col = mix(mir_col, max(mir_col, fb_col), 0.22);
 				col = mix(col, mir_col, clamp(k_mir * 0.78, 0.0, 0.82));
 			}
 

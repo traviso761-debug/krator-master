@@ -1,0 +1,55 @@
+{
+  "biome": "eastabyss",
+  "station": "bench",
+  "page": "biomes/eastabyss/dist/eastabyss.html",
+  "box": [
+    40,
+    -472,
+    520,
+    8
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      266,
+      8.5,
+      -212
+    ],
+    "target": [
+      304,
+      2.2,
+      -256
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        266,
+        8.5,
+        -212
+      ],
+      "target": [
+        304,
+        2.2,
+        -256
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 18,
+    "instances": 1062,
+    "buckets": 1,
+    "triangles": 160,
+    "materials": 62,
+    "textures": 49,
+    "records": 16,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

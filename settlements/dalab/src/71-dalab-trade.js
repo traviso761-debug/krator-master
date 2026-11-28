@@ -82,7 +82,7 @@ function buildDalabWorkshop(G,o){reseed(8461+(o.v|0));const W=9,D=7,H=3.0;const 
  vnDoor(-1.2,.3,D/2*.94,0,1.1,2.0,'vWood',wood,vC(0x6a5a48));vnWin(2.0,.3+1.2,D/2*.94,0,1.2,.8,'open','vWood',wood,true);dnHearth(2.0,.3+1.2,D/2*.94,0,1.2,.8);
  dnMuralBand(0,.3+H-.7,D/2*.94,0,W-2,.55);
  // salvage lean-to on the +x side: corrugate on poles, the drying racks under it
- for(const z of[-D/2+.4,D/2-.4])vPst('vPost',W/2+3.0,0,z,.08,2.4,wood);vnShedRoof(W/2+1.5,H-.2,0,3.4,D-.6,.9,Math.PI/2,'vCorr',null,.5,.12);
+ for(const z of[-D/2+.4,D/2-.4])vPst('vPost',W/2+3.0,0,z,.08,2.4,wood);vnShedRoof(W/2+1.5,H-.2,0,D-.6,3.4,.9,Math.PI/2,'vCorr',null,.5,.12);
  vnDryingRack(W/2+1.8,0,-1.2,Math.PI/2,3.0);for(let k=0;k<5;k++)vPst('vClayPot',W/2+.9+k*.5,0,D/2-.9,.18,.4,dCol([0x9a5a38,0xa86a44]));
  vnPlanter(-W/2-1.0,0,D/2-1,.7,2.4,0,wood);dnBanner(W/2-1.0,.3+H+.4,D/2*.94+.2,0,.8,1.8,dCol(DPAL.turq));
  dnFolk(0,D/2+3,2,1.2);}
@@ -109,7 +109,7 @@ function buildDalabPotter(G,o){reseed(8476+(o.v|0));const wood=dCol(DPAL.woodGre
  // the kiln: a rammed-earth beehive with a fire mouth, a stone flue
  kput('dEarthDome',[4.5,0,-2.5],null,[2.4,2.6,2.4],dCol(DPAL.earthDark));vB('vDarkB',4.5,.2,-.2,.9,.8,.2,0);dnHearth(4.5,.2,-.15,0,.9,.8);vPst('vPostS',4.5,2.3,-2.5,.3,1.4,dCol(DPAL.stone));
  // pot racks under a thatch lean-to
- for(const z of[1.5,4.5])vPst('vPost',3.8,0,z,.08,2.4,wood);for(const z of[1.5,4.5])vPst('vPost',7.2,0,z,.08,2.0,wood);vnShedRoof(5.5,2.2,3,3.6,3.2,.4,Math.PI/2,'vThatchB',dCol(DPAL.thatch),.4,.26);
+ for(const z of[1.5,4.5])vPst('vPost',3.8,0,z,.08,2.4,wood);for(const z of[1.5,4.5])vPst('vPost',7.2,0,z,.08,2.0,wood);vnShedRoof(5.5,2.2,3,3.2,3.6,.4,Math.PI/2,'vThatchB',dCol(DPAL.thatch),.4,.26);
  for(let sh=0;sh<2;sh++){vB('vWood',5.5,.6+sh*.7,3,3.2,.06,2.8,0,wood);for(let k=0;k<12;k++)vPst('vClayPot',4.2+(k%6)*.55,.66+sh*.7,2.0+Math.floor(k/6)*1.6,rr(.14,.22),rr(.3,.55),dCol([0x9a5a38,0xa86a44,0x7a4a2a,0xb87a54]));}
  dnDrum('dEarthDrum',-5,-.3,4.5,1.6,.35,dCol(DPAL.earthDark));dnDrum('vDarkB',-5,.05,4.5,1.3,.05,null);   // clay pit
  vB('vWood',0,0,4.2,1.2,.7,1.2,0,wood);vPst('vClayPot',0,.7,4.2,.2,.4,dCol([0x9a5a38]));   // the wheel

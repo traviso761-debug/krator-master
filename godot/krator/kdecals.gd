@@ -104,10 +104,23 @@ static func textures(kind: String) -> Dictionary:
 # and the mark's index. A village street is trodden; a link road is rutted.
 static func road_marks(roads: Array, at: Vector3, reach: float) -> Array:
 	var out := []
-	var r2 := (reach + 40.0) * (reach + 40.0)
+	var margin := reach + 40.0
+	var r2 := margin * margin
 	for rd in roads:
 		var pts: Array = rd.get("pts", [])
 		if pts.size() < 2:
+			continue
+		var bbox: PackedFloat32Array
+		if rd.has("_bbox"):
+			bbox = rd["_bbox"]
+		else:
+			var bx0 := INF; var bz0 := INF; var bx1 := -INF; var bz1 := -INF
+			for pt in pts:
+				var px := float(pt[0]); var pz := float(pt[1])
+				bx0 = minf(bx0, px); bz0 = minf(bz0, pz); bx1 = maxf(bx1, px); bz1 = maxf(bz1, pz)
+			bbox = PackedFloat32Array([bx0, bz0, bx1, bz1])
+			rd["_bbox"] = bbox
+		if at.x + margin < bbox[0] or at.x - margin > bbox[2] or at.z + margin < bbox[1] or at.z - margin > bbox[3]:
 			continue
 		var sd := KRand.child(9127, str(rd.get("id", "")))
 		var street := str(rd.get("kind", "")) == "village"

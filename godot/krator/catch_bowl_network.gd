@@ -269,19 +269,37 @@ func _build_stops_and_bothies(meta: Dictionary) -> void:
 	tarn_mat.emission = Color(0.25, 0.58, 0.85)
 	tarn_mat.emission_energy_multiplier = 0.30
 
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = Vector3(420.0, 900.0, 420.0)
+	var box_mesh := CylinderMesh.new()
+	box_mesh.top_radius = 65.0
+	box_mesh.bottom_radius = 165.0
+	box_mesh.height = 520.0
+
+	var tarn_cairn := CylinderMesh.new()
+	tarn_cairn.top_radius = 8.0
+	tarn_cairn.bottom_radius = 42.0
+	tarn_cairn.height = 95.0
 
 	for sp in meta.get("stops", []):
 		if not (sp is Dictionary):
 			continue
-		var p := px_to_world(float(sp["px"]), float(sp["py"]))
+		var skind := String(sp.get("kind", "waystation"))
+		var spx := float(sp["px"])
+		var spy := float(sp["py"])
+		# Offset highland tarn cairns slightly onto the dry shore rather than planting a giant block inside the tarn water!
+		if skind == "tarn" and _water_img != null:
+			for off_v in [Vector2(0.8, 0.6), Vector2(-0.8, 0.6), Vector2(0.8, -0.6), Vector2(-0.8, -0.6), Vector2(1.2, 0.0)]:
+				var tx := clampi(int(round(spx + off_v.x - _box_x0)), 0, _water_img.get_width() - 1)
+				var tz := clampi(int(round(spy + off_v.y - _box_y0)), 0, _water_img.get_height() - 1)
+				if _water_img.get_pixel(tx, tz).r < 0.3:
+					spx += off_v.x
+					spy += off_v.y
+					break
+		var p := px_to_world(spx, spy)
 		var m := MeshInstance3D.new()
 		m.name = String(sp["id"])
-		m.mesh = box_mesh
-		var skind := String(sp.get("kind", "waystation"))
+		m.mesh = tarn_cairn if skind == "tarn" else box_mesh
 		m.material_override = tarn_mat if skind == "tarn" else (kept_mat if bool(sp.get("kept", false)) else setpiece_mat)
-		m.position = Vector3(p.x, p.y + 450.0, p.z)
+		m.position = Vector3(p.x, p.y + (47.5 if skind == "tarn" else 260.0), p.z)
 		stops_node.add_child(m)
 		var lb := Label3D.new()
 		lb.text = String(sp.get("name", sp["id"])).split("(")[0].strip_edges()
@@ -291,7 +309,7 @@ func _build_stops_and_bothies(meta: Dictionary) -> void:
 		lb.outline_size = 12
 		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		lb.no_depth_test = false
-		lb.position = Vector3(p.x, p.y + 1500.0, p.z)
+		lb.position = Vector3(p.x, p.y + (420.0 if skind == "tarn" else 1100.0), p.z)
 		stops_node.add_child(lb)
 
 	# MultiMesh for the 39 unmanned day-march bothies along the Stalker Gate graben trails
@@ -464,14 +482,23 @@ func _process(delta: float) -> void:
 	if not paused:
 		sim_day += delta * sim_speed_days_per_sec
 		_update_caravans(sim_day)
-	# Cull stop/outlaw labels by visibility reach just like site pins
+	# Cull regional map-scale ribbons & giant cones up close so ground-level cameras never see floating 560m map overlays!
 	if cam != null and fx != null:
 		var reach: float = float(fx.row().get("visibility_km", 200.0)) * 1000.0 * 1.4
 		var eye := cam.global_position
-		for grp in [stops_node, outlaws_node]:
+		var g_here: float = float(host.height_at(eye.x, eye.z)) if host != null else 0.0
+		var show_map_ribbons := (eye.y - g_here) >= 450.0
+		if surface_routes_node != null and surface_routes_node.visible:
+			for r_ch in surface_routes_node.get_children():
+				if r_ch is Node3D:
+					(r_ch as Node3D).visible = show_map_ribbons
+		for grp in [stops_node, outlaws_node, caravans_node]:
 			if grp == null or not grp.visible:
 				continue
 			for ch in grp.get_children():
-				if ch is Label3D:
+				if ch is MultiMeshInstance3D:
+					(ch as Node3D).visible = show_map_ribbons
+				elif ch is Node3D:
 					var d := eye.distance_to((ch as Node3D).global_position)
-					(ch as Node3D).visible = d <= reach and d > 1800.0
+					var min_d := 1800.0 if (ch is Label3D) else 3800.0
+					(ch as Node3D).visible = d <= reach and d > min_d

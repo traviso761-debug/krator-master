@@ -1,0 +1,70 @@
+{
+  "biome": "godthrone",
+  "station": "flank",
+  "page": "biomes/godthrone/dist/godthrone-flank.html",
+  "box": [
+    -960,
+    744,
+    -480,
+    1224
+  ],
+  "hero_view": {
+    "name": "Dawn, the flows",
+    "pos": [
+      -839,
+      11090.17,
+      929
+    ],
+    "target": [
+      -519,
+      11054.56,
+      1069
+    ],
+    "agl": 12,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Dawn, the flows",
+      "pos": [
+        -839,
+        11090.17,
+        929
+      ],
+      "target": [
+        -519,
+        11054.56,
+        1069
+      ],
+      "agl": 12,
+      "wet": false
+    },
+    {
+      "name": "The flows",
+      "pos": [
+        -839,
+        11090.17,
+        929
+      ],
+      "target": [
+        -519,
+        11054.56,
+        1069
+      ],
+      "agl": 12,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 6,
+    "instances": 915,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 3,
+    "textures": 3,
+    "records": 3,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

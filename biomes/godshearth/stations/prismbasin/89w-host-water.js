@@ -13,10 +13,31 @@ const LAKE_DRAW=(function(){const R=TERR.R*1.1,box=[-R,-R,Math.min(R,-120),R],se
    shallow:GH_LIN(0x5aa8a0),deep:GH_LIN(0x1e6670)});   /* clear, warm and mineral: blue-green over the bead sand */
   D.mesh.userData.inspectLabel=GH_LAKE.name;D.mesh.userData.probeSkip=true;return D;}
  catch(e){reportErr('lake: '+e.stack);return null;}})();
-// THE TERRACES (44s: GH_TER): WATER.terraces on the spring's mound, the pools hot and blue at the centre, cream at the rims; thin curtains down the risers
-const TER_DRAW=(function(){try{const T=WATER.terraces({name:GH_TER.name,line:[GH_TER.A,GH_TER.B],levels:GH_TER.levels,riser:GH_TER.riser,width:GH_TER.w,speed:.9,spread:2});
-  return WATER.drawTerraces(T,{pool:{color:0xffffff,roughness:.06,metalness:.05,envMapIntensity:.5,renderOrder:1,gradient:{centre:GH_LIN(0x58b4c0).getHex(),rim:GH_LIN(0xe6e2d2).getHex(),power:1.4}},
-   fall:{color:GH_LIN(0xeef2ee),opacity:.8,rowStep:1,cols:8,spray:false,plungeR:4,renderOrder:3}});}catch(e){reportErr('terraces: '+e.stack);return null;}})();
+// THE TERRACES (44s: GH_TER): 18 multi-lobed scalloped crescentic travertine rimstone basins + radial arcuate cascade curtains
+const TER_DRAW=(function(){try{
+  const pools=GH_TER.basins.map((b,i)=>WATER.still({name:GH_TER.name+' pool '+i,level:b.y,poly:b.poly}));
+  const falls=[];
+  const NSEG=56;
+  const rimPt=(b,ang)=>{let u=(ang/TAU)*NSEG;u-=Math.floor(u/NSEG)*NSEG;const i0=Math.floor(u)%NSEG,i1=(i0+1)%NSEG,f=u-Math.floor(u);
+   const r=b.rad[i0]*(1-f)+b.rad[i1]*f;return GH_TER.toXZ(b.cx+Math.cos(ang)*r,b.ca+Math.sin(ang)*r);};
+  // Radial spilling curtains across the convex downslope rimstone arc (-0.52..+0.52 rad) of each main & upper side basin
+  GH_TER.basins.forEach((b,bi)=>{
+   const nextY=b.main?(bi+1<GH_TER.levels.length?GH_TER.levels[bi+1]:GH_LAKE.level):Math.max(GH_LAKE.level,b.y-.85);
+   const drop=Math.max(.35,b.y-nextY);
+   const segs=b.main?3:2,amax=b.main?.54:.38;
+   for(let k=0;k<segs;k++){
+    const a0=-amax+2*amax*k/segs,a1=-amax+2*amax*(k+1)/segs,amid=.5*(a0+a1);
+    const p0=rimPt(b,a0),p1=rimPt(b,a1),pm=rimPt(b,amid);
+    const dirXZ=GH_TER.toXZ(b.cx+Math.cos(amid)*4,b.ca+Math.sin(amid)*4),cXZ=GH_TER.toXZ(b.cx,b.ca);
+    const dx=dirXZ[0]-cXZ[0],dz=dirXZ[1]-cXZ[1],dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl;
+    const run=b.main?2.3:1.8;
+    falls.push(WATER.fall({name:GH_TER.name+' curtain '+bi+'.'+k,lip:[[p0[0],p0[1],b.y],[p1[0],p1[1],b.y]],dir:[ux,uz],speed:.85,drop,
+     foot:[pm[0]+ux*run,pm[1]+uz*run,nextY],fit:true,spread:.65}));
+   }});
+  const P=WATER.drawPools(pools,{name:GH_TER.name,color:0xffffff,roughness:.06,metalness:.05,envMapIntensity:.5,renderOrder:1,pick:true,
+   gradient:{centre:GH_LIN(0x3ba4b4).getHex(),rim:GH_LIN(0xe4ddc8).getHex(),power:1.35}});
+  const F=WATER.drawFalls(falls,{name:GH_TER.name+':falls',color:GH_LIN(0xeef2ee),opacity:.74,rowStep:.4,cols:8,spray:false,plunge:false,renderOrder:3});
+  return{pools:P,falls:F};}catch(e){reportErr('terraces: '+e.stack);return null;}})();
 // THE SPIRES: the vents' sinter chimneys standing up from the bed under the water (Yellowstone Lake's hydrothermal spires), one host mesh, each spire
 // placed by its own hash round the vent; and the scalding water over them, a heat hazard on the one bake (KHAZ), where the water is over 45 degC
 const GH_SPIRES=(function(){const geos=[],U=(i,k)=>KRAND.unit(KRAND.hash(8160,i,k));

@@ -14,6 +14,26 @@ function slFurnList(list){
  for(const e of list)FURNISH(e[0],e[1],e[2],e[3],e[4]==null?0:e[4],e[5]);
 }
 
+const _slDefBuilding=defBuilding;
+defBuilding=function(d){
+ const inner=d.build;
+ if(inner){
+  d.build=function(o){
+   const pc=CURREC?CURREC._slCanopies:null,pf=CURREC?CURREC._slFloors:null;
+   if(CURREC){CURREC._slCanopies=[];CURREC._slFloors=[];}
+   try{inner.call(this,o);}
+   finally{if(CURREC){CURREC._slCanopies=pc;CURREC._slFloors=pf;}}
+  };
+ }
+ return _slDefBuilding(d);
+};
+function slRegFloor(x0,z0,x1,z1,y){
+ if(CURREC&&CURREC._slFloors)CURREC._slFloors.push({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),y});
+}
+function slRegCanopy(x0,z0,x1,z1,fnY){
+ if(CURREC&&CURREC._slCanopies)CURREC._slCanopies.push({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),fnY});
+}
+
 /* Stepped cream-dolomite stylobate with red-porphyry dado course, paved deck at height h, and entrance stone flight on +z. */
 const SL_WKM=new THREE.Matrix4(),SL_WKS=new THREE.Matrix4();
 function slWallBlock(lx,ly,lz,w,h,d){
@@ -31,6 +51,7 @@ function slPlinth(w,d,h,o){
   box(o.topMk||'paving',0,h1+h2,0,w,h3,d,P(o.topCol||'paving'));
  });
  wkPad(0,0,w,d,h);
+ slRegFloor(-w/2-.2,-d/2-.2,w/2+.2,d/2+.2,h);
  if(o.steps!==false){
   const sw=o.stepW==null?2.4:o.stepW,sx=o.stepX==null?0:o.stepX,run=o.stepRun==null?Math.max(.85,h*1.9):o.stepRun;
   const zFoot=d/2+.18+run,zTop=d/2+.18;
@@ -162,11 +183,12 @@ function slHipRoof(cx,y0,cz,w,d,rise,o){
    for(const p of [P0,Q0])cone('gold',p[0],yT+.08,p[2],.09,.24,P('gold'),8);
    if(o.lanterns){
     for(const sx of [-hw+.18,hw-.18])for(const sz of [-hd+.18,hd-.18]){
-     slCocoonLantern(sx,yB-.02,sz,.48,false);
+     slCocoonLantern(sx,yB-.02,sz,.48,false,true);
     }
    }
   });
  });
+ slRegCanopy(cx-hw-.25,cz-hd-.25,cx+hw+.25,cz+hd+.25,()=>y0+.08);
  return y0+.1+rise+.32;
 }
 
@@ -265,6 +287,10 @@ function slVelarium(x0,z0,x1,z1,yTop,sag,col,o){
    });
   });
  });
+ slRegCanopy(x0-.25,z0-.25,x1+.25,z1+.25,(qx,qz)=>{
+  const u=clamp((qx-x0)/Math.max(.1,w),0,1),v=clamp((qz-z0)/Math.max(.1,d),0,1);
+  return yTop-sag*(4*u*(1-u)*.55+4*v*(1-v)*.45);
+ });
 }
 
 /* SL2: Raked vermilion-and-ebony lacquered cedar King-Mast & stone/bronze perimeter mooring bollard. */
@@ -348,20 +374,29 @@ function slHyparCanopy(cx,cz,rx,rz,yFoot,yLow,yHigh,col,o){
    }
   });
  });
+ slRegCanopy(cx-rx-.2,cz-rz-.2,cx+rx+.2,cz+rz+.2,(qx,qz)=>{
+  const u=clamp((qx-cx+rx)/(2*rx),0,1),v=clamp((qz-cz+rz)/(2*rz),0,1);
+  return slSilkMath.hyparY(u,v,yLow,yHigh,sag);
+ });
 }
 
-/* SL3: Open-rafter cedar Hum Spider-Loft Wind-Scoop Tower with acoustic louver slats & colonial spider orb-webs in rafters! */
+/* SL3: Open-rafter cedar Hum Spider-Loft Wind-Scoop Tower with acoustic louver slats & colonial spider orb-webs in rafters!
+   Includes a recessed cedar roof-curb skirt & extended corner posts so lofts seat solidly into sloping hip roofs. */
 function slSpiderLoft(cx,yBase,cz,w,d,h,o){
  o=o||{};
- const hw=w/2-.12,hd=d/2-.12,postH=h-.52;
+ const hw=w/2-.12,hd=d/2-.12,postH=h-.52,skirtH=o.skirtH==null?.92:o.skirtH;
  W(cx,yBase,cz,0,()=>{
   svNoWalk(()=>{
-   /* Curb sill */
+   /* Recessed roof-curb skirt & sill plunging cleanly into the pitched roof below */
+   if(skirtH>.02){
+    for(const sz of [-hd+.03,hd-.03])box('cedar',0,-skirtH,sz,w-.16,skirtH+.02,.12,P('cedarD'));
+    for(const sx of [-hw+.03,hw-.03])box('cedar',sx,-skirtH,0,.12,skirtH+.14,d-.16,P('cedarD'));
+   }
    for(const sz of [-hd,hd])box('cedar',0,0,sz,w-.1,.14,.14,P('cedarD'));
    for(const sx of [-hw,hw])box('cedar',sx,.14,0,.14,.1,d-.1,P('cedarD'));
-   /* 4 corner vermilion-lacquered cedar wind-scoop posts */
+   /* 4 corner vermilion-lacquered cedar wind-scoop posts grounded through the roof slope */
    for(const sx of [-hw,hw])for(const sz of [-hd,hd]){
-    box('lacquer',sx,.24,sz,.13,postH,.13,P('lacquer'));
+    box('lacquer',sx,-skirtH,sz,.13,postH+.24+skirtH,.13,P('lacquer'));
    }
    /* Open acoustic cedar louver slats along front/back wind-scoop mouths */
    const nl=Math.max(2,Math.floor((postH-.3)/.28));
@@ -428,6 +463,10 @@ function slShamiyana(x0,z0,x1,z1,yFoot,yEave,yPeak,col,o){
    });
   });
  });
+ slRegCanopy(x0-.2,z0-.2,x1+.2,z1+.2,(qx,qz)=>{
+  const u=clamp((qx-x0)/Math.max(.1,w),0,1),v=clamp((qz-z0)/Math.max(.1,d),0,1);
+  return yEave+(yPeak-yEave)*Math.sin(PI*u)*Math.sin(PI*v);
+ });
 }
 
 /* SL3: Evaporative vertical overlapping silk wind-veils dipping into a carved dolomite perimeter water-trough! */
@@ -465,12 +504,40 @@ function slWindVeils(x0,z0,x1,z1,yFloor,yTop,o){
  });
 }
 
-/* SL4: Glowing oiled-silk cocoon lantern suspended from (x, yTop, z), lighting canals and colonnades at --night. */
-function slCocoonLantern(x,yTop,z,drop,big){
+/* SL4: Glowing oiled-silk cocoon lantern suspended from (x, yTop, z), lighting canals and colonnades at --night.
+   Automatically ties into overhead canopies/eaves or erects a vermilion-lacquered crook lantern-post when out in open air! */
+function slCocoonLantern(x,yTop,z,drop,big,attached){
  drop=drop==null?.55:drop;
  const r=big?.19:.13,lh=big?.44:.32,yc=yTop-drop;
+ let yCordTop=yTop,needPost=false,yFl=0;
+ if(!attached&&CURREC&&CURREC._slCanopies){
+  let bestY=null;
+  for(const c of CURREC._slCanopies){
+   if(x>=c.x0&&x<=c.x1&&z>=c.z0&&z<=c.z1){
+    const cy=c.fnY(x,z);
+    if(cy>=yTop-.28&&cy<=yTop+2.85&&(bestY===null||cy<bestY))bestY=cy;
+   }
+  }
+  if(bestY!==null)yCordTop=Math.max(yTop,bestY+.02);
+  else{
+   needPost=true;
+   for(const f of (CURREC._slFloors||[])){
+    if(x>=f.x0&&x<=f.x1&&z>=f.z0&&z<=f.z1&&f.y<=yc-.35&&f.y>yFl)yFl=f.y;
+   }
+  }
+ }
  svNoWalk(()=>{
-  pole('rope',[x,yTop,z],[x,yc+lh*.5,z],.008,P('silkGold'),5);
+  if(needPost){
+   const arm=.38,ang=Math.atan2(-x,-z),px=x+Math.sin(ang)*arm,pz=z+Math.cos(ang)*arm;
+   const ph=Math.max(1.2,yTop+.12-yFl);
+   box('dolomite',px,yFl,pz,.24,.16,.24,P('dolomiteD'));
+   cyl('lacquer',px,yFl+.16,pz,.048,ph-.16,P('lacquer'),8);
+   sph('bronze',px,yFl+ph+.02,pz,.062,P('bronze'),.9,8);
+   beam('bronze',[px,yTop+.04,pz],[x,yTop+.02,z],.032,P('bronze'),true,6);
+   beam('cedar',[px,Math.max(yFl+.4,yTop-.34),pz],[lerp(px,x,.68),yTop+.02,lerp(pz,z,.68)],.028,P('cedarD'),true,6);
+   yCordTop=yTop+.02;
+  }
+  pole('rope',[x,yCordTop,z],[x,yc+lh*.5,z],.009,P('silkGold'),5);
   cyl('bronze',x,yc+lh*.46,z,r*.52,.04,P('bronze'),8);
   ellip('cocoon',x,yc,z,r,lh*.5,r,P('cocoonLit'),0,10);
   sph('glow',x,yc,z,r*.58,0xffcf70,1.2,8);
@@ -512,11 +579,12 @@ function slPergola(x0,z0,x1,z1,y0,h,o){
     });
    }
    if(o.lanterns!==false){
-    slCocoonLantern(-hw+.2,h,hd,.48,false);
-    slCocoonLantern(hw-.2,h,hd,.48,false);
+    slCocoonLantern(-hw+.2,h,hd,.48,false,true);
+    slCocoonLantern(hw-.2,h,hd,.48,false,true);
    }
   });
  });
+ slRegCanopy(x0-.2,z0-.2,x1+.2,z1+.2,()=>y0+h);
 }
 
 /* SL4: 15-22 m catenary/hanging dyed spider-silk streamer draped between drying-tower crossbars a and b!

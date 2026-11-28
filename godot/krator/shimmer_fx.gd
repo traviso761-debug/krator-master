@@ -36,7 +36,9 @@ func _init() -> void:
 	q.size = Vector2(2.0, 2.0)
 	mat = ShaderMaterial.new()
 	mat.shader = SHIMMER_SHADER
-	mat.render_priority = 126   # after opaque, water, and dust_slab (125)
+	# Render BEFORE transparent water (priority 0) & dust_slab (125) because screen_tex captures opaque passes only;
+	# drawing after Water overwrote lakes with refracted opaque lakebed!
+	mat.render_priority = -12
 	quad = MeshInstance3D.new()
 	quad.name = "ShimmerQuad"
 	quad.mesh = q
@@ -52,6 +54,17 @@ func bind(c: Camera3D, f: Node = null, s: DirectionalLight3D = null) -> void:
 	cam = c
 	fx = f
 	sun = s
+
+
+# Optional regional climate/water texture (B = smoothed water mask, R = rain_mm / 2000) to suppress desert mirage over lakes & wet forest
+func set_climate_mask(tex: Texture2D, box: Vector4, dims: Vector2) -> void:
+	if tex == null:
+		mat.set_shader_parameter("has_climate_mask", false)
+		return
+	mat.set_shader_parameter("climate_mask_tex", tex)
+	mat.set_shader_parameter("climate_mask_box", box)
+	mat.set_shader_parameter("climate_mask_dims", dims)
+	mat.set_shader_parameter("has_climate_mask", true)
 
 
 # Bind an explicit KTHERM field Dictionary {x0, z0, cell, nx, nz, T (PackedFloat32Array or Array of degC)}

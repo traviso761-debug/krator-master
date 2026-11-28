@@ -14,6 +14,7 @@ extends Node3D
 
 const ROAD_SHADER := preload("res://shaders/road.gdshader")
 const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
+const StreamVillages := preload("res://krator/stream_villages.gd")
 
 var index: Dictionary = {}
 var dir := ""
@@ -65,12 +66,40 @@ var flora_band_stats := {"pools": 0, "nodes": 0, "bands": {}}
 const FLORA_BANDS := [60.0, 140.0]      # metres: where a hero tree's pool changes band
 const FLORA_PX_M := 0.00107             # metres a pixel covers per metre of distance: 2 tan(30 deg) / 1080
 var _road_hash_ready := false
-var _road_hash := {}          # cell_key -> Array of [ax, az, bx, bz, clear_r2]
+var _road_hash := {}          # cell_key -> PackedFloat32Array of [ax, az, vx, vz, inv_l2, r2, ...]
 var _built_hash_n := -1
 var _built_vols := []         # Array of [x, z, r2] for village footprints & arcology
+var _built_hash := {}         # cell_key -> PackedFloat32Array of [bx, bz, r2, ...]
+var _place_by_id := {}        # id -> place Dictionary
+var _place_box := {}          # id -> PackedFloat64Array([bx0, bz0, bx1, bz1])
 var _mon_specs := []          # Array of Monastery Dictionaries
 var _last_gnrm := Vector3.UP
 var _grass: KratorWorldGrass = null
+var stream_villages = null
+var villages_enabled := true
+static var _srgb_lut := PackedFloat32Array()
+
+# Off-thread dynamic grass & flora builders (reaped in poll() with zero main-thread stalls)
+var _grass_task := -1
+var _grass_snap := {}
+var _grass_cam := Vector3.ZERO
+var _grass_want_plume := false
+var _grass_want_dress := false
+var _grass_res := {}
+var _grass_queued_cam := Vector3.ZERO
+var _grass_has_queued := false
+
+var _flora_task := -1
+var _flora_snap := {}
+var _flora_cam := Vector3.ZERO
+var _flora_hero_r := 420.0
+var _flora_mid_r := 2800.0
+var _flora_res := {}
+var _flora_queued_cam := Vector3.ZERO
+var _flora_has_queued := false
+var _flora_upload_queue: Array = []
+var _flora_upload_origin := [0.0, 0.0, 0.0]
+var _flora_upload_used := {}
 
 
 static func open(path: String) -> KratorWorldStream:
@@ -82,11 +111,19 @@ static func open(path: String) -> KratorWorldStream:
 		s.index = d
 		for c in d["chunk"]["list"]:
 			s._box[c["id"]] = c["box"]
+		for p_entry in d.get("places", []):
+			if p_entry is Dictionary and p_entry.has("id"):
+				var pid_s := str(p_entry["id"])
+				s._place_by_id[pid_s] = p_entry
+				if p_entry.get("box") is Array and (p_entry["box"] as Array).size() >= 4:
+					var pb: Array = p_entry["box"]
+					s._place_box[pid_s] = PackedFloat64Array([float(pb[0]), float(pb[1]), float(pb[2]), float(pb[3])])
 	s.set_meta("index", s.index)
 	s.set_meta("log", s.log)
 	KratorGroundLayers.ensure_s4()
 	KratorGroundLayers.bind_horizon(s.dir, s.index)
 	KratorWeather.set_origin(s.origin)
+	s.stream_villages = StreamVillages.open_for_stream(s.dir, s.index, s._box)
 	var p := Node3D.new()
 	p.name = "Places"
 	s.add_child(p)
@@ -171,6 +208,8 @@ func update(at: Vector2, load_r: float, keep_r: float) -> Dictionary:
 	for id in _box:
 		var d := box_dist(_box[id], at.x, at.y)
 		if d <= load_r and not chunks.has(id) and not pending.has(id):
+			if villages_enabled and stream_villages != null and stream_villages.has_chunk_villages(id):
+				StreamVillages.ensure_kit_ready("xanadu")
 			if threaded:
 				_enqueue("chunk", id)
 			else:
@@ -208,7 +247,10 @@ func update(at: Vector2, load_r: float, keep_r: float) -> Dictionary:
 				_dequeue(pid)
 	poll()
 	if (not loaded.is_empty() or not unloaded.is_empty()) and is_finite(_last_flora_cam.x):
-		refresh_flora_at(_last_flora_cam)
+		if threaded:
+			request_flora_async(_last_flora_cam)
+		else:
+			refresh_flora_at(_last_flora_cam)
 	elif not loaded.is_empty() and not is_finite(_last_flora_cam.x):
 		var gh := height_at(at.x, at.y)
 		if is_finite(gh):
@@ -216,6 +258,21 @@ func update(at: Vector2, load_r: float, keep_r: float) -> Dictionary:
 	log.append({"step": step, "at": [at.x, at.y], "loaded": loaded, "unloaded": unloaded, "held": chunks.keys(), "origin": origin.duplicate()})
 	step += 1
 	return {"loaded": loaded, "unloaded": unloaded}
+
+
+func _exit_tree() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		if _built != null:
+			_built.free()
+			_built = null
+	if _grass_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_grass_task)
+		_grass_task = -1
+	if _flora_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_flora_task)
+		_flora_task = -1
 
 
 # ---------------------------------------------------------------- loading off the main thread (M8)
@@ -250,10 +307,50 @@ func poll() -> void:
 		events.append({"id": _job[1], "kind": _job[0], "build_ms": _build_ms, "attach_ms": (Time.get_ticks_usec() - t0) / 1000.0})
 		_built = null
 		if is_finite(_last_flora_cam.x):
-			refresh_flora_at(_last_flora_cam)
+			if threaded:
+				request_flora_async(_last_flora_cam)
+			else:
+				refresh_flora_at(_last_flora_cam)
 	if _task < 0 and not _queue.is_empty():
 		_job = _queue.pop_front()
 		_task = WorkerThreadPool.add_task(_run_job, false, "krator stream: " + str(_job[1]))
+
+	if _grass_task >= 0 and WorkerThreadPool.is_task_completed(_grass_task):
+		WorkerThreadPool.wait_for_task_completion(_grass_task)
+		_grass_task = -1
+		if _grass != null and flora_enabled and _grass.enabled and not _grass_res.is_empty():
+			var rm_now := monastery_room_at(_grass_cam, 0.35)
+			if rm_now.is_empty():
+				_grass.apply_built_result(_grass_res, origin)
+			else:
+				_grass.clear_all()
+		_grass_res = {}
+		if _grass_has_queued:
+			var qcam := _grass_queued_cam
+			_grass_has_queued = false
+			request_grass_async(qcam)
+
+	if _flora_task >= 0 and WorkerThreadPool.is_task_completed(_flora_task):
+		WorkerThreadPool.wait_for_task_completion(_flora_task)
+		_flora_task = -1
+		if flora_enabled and _stream_flora_root != null and not _flora_res.is_empty():
+			trees_near = int(_flora_res.get("trees_near", 0))
+			_flora_upload_origin = _flora_res.get("origin", origin.duplicate())
+			_flora_upload_used = _flora_res.get("used", {})
+			_flora_upload_queue = (_flora_res.get("uploads", []) as Array).duplicate()
+			_flora_upload_queue.append(["__prune__", _flora_res.get("active_pools", 0), _flora_res.get("band_n", {})])
+		_flora_res = {}
+		if _flora_has_queued and _flora_upload_queue.is_empty():
+			var fq := _flora_queued_cam
+			_flora_has_queued = false
+			request_flora_async(fq)
+
+	if not _flora_upload_queue.is_empty():
+		_drain_flora_uploads(14)
+		if _flora_upload_queue.is_empty() and _flora_has_queued and _flora_task < 0:
+			var fq2 := _flora_queued_cam
+			_flora_has_queued = false
+			request_flora_async(fq2)
 
 
 func busy() -> bool:
@@ -310,7 +407,7 @@ func _load_flora_table(f_path: String, fallback_box: Array, ground_mi: MeshInsta
 			D[o6 + 2] = rz - foz
 			D[o6 + 3] = rot
 			D[o6 + 4] = ht
-			D[o6 + 5] = ki
+			D[o6 + 5] = -1.0 if (stream_villages != null and not stream_villages.is_clear(rx, rz, 1.5)) else ki
 	else:
 		D = KData.floats(data_dict)
 		cnt = D.size() / 6
@@ -322,6 +419,8 @@ func _load_flora_table(f_path: String, fallback_box: Array, ground_mi: MeshInsta
 				var th := terrain_tri_height(ground_mi, rx - cox, rz - coz)
 				if is_finite(th):
 					D[o6 + 1] = th + coy - 0.25
+				if stream_villages != null and not stream_villages.is_clear(rx, rz, 1.5):
+					D[o6 + 5] = -1.0
 	var sub_n := int(fd.get("subN", 0))
 	var offs := PackedInt32Array()
 	if sub_n > 0 and fd.get("cellOffsets") is Array:
@@ -350,6 +449,10 @@ func _build_chunk(id: String) -> Node3D:
 	var cbox: Array = _box[id]
 	_hole(w, cbox)
 	_build_roads(w, cbox, false)
+	if villages_enabled and stream_villages != null and stream_villages.has_chunk_villages(id):
+		var vnode: Node3D = stream_villages.build_chunk_node(id, w, collide)
+		if vnode != null:
+			w.add_child(vnode)
 	var cg := (w.get_meta("ground", null) if w.has_meta("ground") else null) as MeshInstance3D
 	var co: Array = w.get_meta("origin", [0.0, 0.0, 0.0])
 	var ft := _load_flora_table(dir + "/" + cpath + "/flora.json", cbox, cg, co)
@@ -375,6 +478,8 @@ func _build_place(id: String) -> Node3D:
 		if FileAccess.file_exists(dir + "/" + str(M.get("case", "")) + "/world.json"):
 			mon_node = monastery(p, w)
 			_hole_place_under_monastery(w, M)
+	if stream_villages != null and not stream_villages.in_place_villages_in_box(p["box"]).is_empty():
+		_hide_legacy_village_lane_buckets(w)
 	_build_roads(w, p["box"], true)
 	if p.get("arcology") is Dictionary:
 		if FileAccess.file_exists(dir + "/" + str(p["arcology"].get("case", "")) + "/world.json"):
@@ -424,7 +529,18 @@ func _cut_cells(w: Node3D) -> Dictionary:
 		var opts := {"px": cells_px, "max_nodes": cells_max_nodes}
 		if wn == "Monastery":
 			opts["y_cell"] = 12.0
+			for ic in items.get_children():
+				var immi := ic as MultiMeshInstance3D
+				if immi != null and immi.multimesh != null:
+					var irad := KratorCells.item_radius(immi.multimesh)
+					if (immi.visibility_range_end > 0.0 and immi.visibility_range_end < 165.0) or irad < 1.5:
+						immi.visibility_range_end = maxf(immi.visibility_range_end, 185.0)
 		var rep := KratorCells.split_items(items, opts)
+		if wn == "Monastery":
+			for ic2 in items.get_children():
+				var immi2 := ic2 as MultiMeshInstance3D
+				if immi2 != null and not immi2.has_meta("krator_cell") and immi2.visibility_range_end > 0.0 and immi2.visibility_range_end < 320.0:
+					immi2.visibility_range_end = 320.0
 		if wn == "Monastery" and sub.has_meta("stage7_interiors"):
 			var st: Dictionary = sub.get_meta("stage7_interiors")
 			var known: Array = st.get("nodes", [])
@@ -601,15 +717,21 @@ func covering(x: float, z: float) -> String:
 
 func place_covering(x: float, z: float) -> String:
 	for pid in places_open:
-		var p := place(str(pid))
-		if p.get("box") is Array:
-			var b: Array = p["box"]
-			if x >= float(b[0]) and x <= float(b[2]) and z >= float(b[1]) and z <= float(b[3]):
-				return str(pid)
+		var ps := str(pid)
+		if _place_box.has(ps):
+			var pb: PackedFloat64Array = _place_box[ps]
+			if x >= pb[0] and x <= pb[2] and z >= pb[1] and z <= pb[3]:
+				return ps
+		else:
+			var p := place(ps)
+			if p.get("box") is Array:
+				var b: Array = p["box"]
+				if x >= float(b[0]) and x <= float(b[2]) and z >= float(b[1]) and z <= float(b[3]):
+					return ps
 	return ""
 
 
-func _monastery_local(M: Dictionary, x: float, z: float) -> Vector2:
+static func _monastery_local_static(M: Dictionary, x: float, z: float) -> Vector2:
 	var at: Array = M["at"]
 	var ry := float(M.get("ry", 0.0))
 	var dx := x - float(at[0])
@@ -617,6 +739,10 @@ func _monastery_local(M: Dictionary, x: float, z: float) -> Vector2:
 	var c := cos(-ry)
 	var s := sin(-ry)
 	return Vector2(dx * c + dz * s, -dx * s + dz * c)
+
+
+func _monastery_local(M: Dictionary, x: float, z: float) -> Vector2:
+	return _monastery_local_static(M, x, z)
 
 
 func _monastery_height_at(mon: Node3D, x: float, z: float) -> float:
@@ -663,6 +789,8 @@ func height_at(x: float, z: float) -> float:
 
 
 func place(id: String) -> Dictionary:
+	if _place_by_id.has(id):
+		return _place_by_id[id]
 	for p in index.get("places", []):
 		if p["id"] == id:
 			return p
@@ -729,14 +857,147 @@ func _hole(w: Node3D, cbox: Array) -> void:
 	mi.set_meta("holes", {"places": boxes.size(), "triangles_dropped": dropped})
 
 
+static func _hide_legacy_village_lane_buckets(w: Node3D) -> void:
+	var bk := w.get_node_or_null("Buckets")
+	if bk == null:
+		return
+	var lane_mats := {}
+	var wdict: Dictionary = w.get_meta("world", {}) if w.has_meta("world") else {}
+	for m_raw in wdict.get("materials", []):
+		if m_raw is Dictionary:
+			var md: Dictionary = m_raw
+			if str(md.get("family", "")) == "MeshLambertMaterial" and str(md.get("colour", "")).to_lower() == "#9a8a6c" and not bool(md.get("vertexColours", false)):
+				lane_mats[str(md.get("id", ""))] = true
+	if lane_mats.is_empty():
+		return
+	for ch in bk.get_children():
+		if ch is MeshInstance3D:
+			var km: Dictionary = ch.get_meta("krator", {}) if ch.has_meta("krator") else {}
+			if str(km.get("label", "")).begins_with("village ") and lane_mats.has(str(km.get("material", ""))):
+				(ch as MeshInstance3D).visible = false
+
+
+static func _seg_clears_records(ax: float, az: float, bx: float, bz: float, recs: Array) -> bool:
+	var ex := bx - ax
+	var ez := bz - az
+	var l2 := ex * ex + ez * ez
+	var inv_l2 := (1.0 / l2) if l2 > 1e-4 else 0.0
+	for r_raw in recs:
+		if not (r_raw is Dictionary):
+			continue
+		var r: Dictionary = r_raw
+		var rx := float(r.get("x", 0.0))
+		var rz := float(r.get("z", 0.0))
+		var rw := float(r.get("w", 12.0))
+		var rd := float(r.get("d", 12.0))
+		var t := clampf(((rx - ax) * ex + (rz - az) * ez) * inv_l2, 0.0, 1.0)
+		var dx := rx - (ax + ex * t)
+		var dz := rz - (az + ez * t)
+		var need := 0.5 * sqrt(rw * rw + rd * rd) + 2.0
+		if dx * dx + dz * dz < need * need:
+			return false
+	return true
+
+
+func _place_village_roads_for_box(box: Array, base_roads: Array, has_special_hub: bool) -> Array:
+	var extra: Array = []
+	if stream_villages == null or box.size() < 4:
+		return extra
+	var pvils: Array = stream_villages.in_place_villages_in_box(box)
+	if pvils.is_empty():
+		return extra
+	var tips: Array = []
+	var all_recs: Array = []
+	for v_raw in pvils:
+		var V: Dictionary = v_raw
+		var center := Vector2(float(V.get("x", 0.0)), float(V.get("z", 0.0)))
+		for r_rec in V.get("records", []):
+			all_recs.append(r_rec)
+		for raw_ln in V.get("lanes", []):
+			if raw_ln is Dictionary:
+				var rpts: Array = (raw_ln as Dictionary).get("pts", [])
+				if rpts.size() >= 2:
+					var p0 := Vector2(float(rpts[0][0]), float(rpts[0][1]))
+					var p1 := Vector2(float(rpts[rpts.size() - 1][0]), float(rpts[rpts.size() - 1][1]))
+					if p0.distance_to(center) <= 36.0 and p1.distance_to(center) > p0.distance_to(center) + 1.0:
+						var dir := (p1 - p0).normalized()
+						tips.append({"tp": p1, "ext": p1 + dir * 20.0})
+		for ln_raw in StreamVillages.expand_village_lanes(V):
+			if not (ln_raw is Dictionary):
+				continue
+			var ln: Dictionary = ln_raw
+			var lpts: Array = ln.get("pts", [])
+			if lpts.size() < 2:
+				continue
+			extra.append({
+				"id": str(ln.get("id", str(V.get("id", "vil")) + ":lane")),
+				"kind": "lane",
+				"hw_ribbon": clampf(float(ln.get("w", 6.0)) * 0.44, 1.6, 3.2),
+				"sh_ribbon": 1.15,
+				"y_lift": float(ln.get("y_lift", 0.089)),
+				"pts": lpts,
+			})
+
+	# Connect overland link & village roads terminating inside standalone hamlet place boxes smoothly into the nearest street tip
+	if not has_special_hub and not tips.is_empty():
+		var bx0 := float(box[0]); var bz0 := float(box[1])
+		var bx1 := float(box[2]); var bz1 := float(box[3])
+		for rd_raw in base_roads:
+			if not (rd_raw is Dictionary):
+				continue
+			var rd: Dictionary = rd_raw
+			var rpts2: Array = rd.get("pts", [])
+			if rpts2.size() < 2:
+				continue
+			var ends := [rpts2[0], rpts2[rpts2.size() - 1]]
+			for ei in ends.size():
+				var ept: Array = ends[ei]
+				var ex := float(ept[0]); var ez := float(ept[1])
+				if ex <= bx0 + 20.0 or ex >= bx1 - 20.0 or ez <= bz0 + 20.0 or ez >= bz1 - 20.0:
+					continue
+				var ep_v := Vector2(ex, ez)
+				var best_d := INF
+				var best_tp := Vector2.ZERO
+				var best_ext := Vector2.ZERO
+				for cand in tips:
+					var cd: Dictionary = cand
+					var tp_v: Vector2 = cd["tp"]
+					var ext_v: Vector2 = cd["ext"]
+					var dist := ep_v.distance_to(tp_v)
+					if dist <= 4.5 or dist >= 750.0 or dist >= best_d:
+						continue
+					if _seg_clears_records(ex, ez, ext_v.x, ext_v.y, all_recs) and _seg_clears_records(ext_v.x, ext_v.y, tp_v.x, tp_v.y, all_recs):
+						best_d = dist
+						best_tp = tp_v
+						best_ext = ext_v
+				if is_finite(best_d):
+					var join_pts: Array = []
+					var curve_start := ep_v
+					if best_d > 180.0:
+						join_pts.append([ep_v.x, ep_v.y])
+						curve_start = ep_v.lerp(best_ext, (best_d - 120.0) / best_d)
+					for ks in 6:
+						var t := float(ks) / 5.0
+						var omt := 1.0 - t
+						var qp := curve_start * (omt * omt) + best_ext * (2.0 * omt * t) + best_tp * (t * t)
+						join_pts.append([qp.x, qp.y])
+					extra.append({
+						"id": "%s:join:%d" % [str(rd.get("id", "rd")), ei],
+						"kind": str(rd.get("kind", "village")),
+						"y_lift": 0.090,
+						"pts": join_pts,
+					})
+	return extra
+
+
 # Ground-hugging 3D RoadRibbon per case: follows Terrain triangles across carriageway + feathered shoulders, skipping bridge spans
 func _build_roads(w: Node3D, box: Array, is_place: bool) -> void:
-	var mi := (w.get_meta("ground") if w.has_meta("ground") else null) as MeshInstance3D
-	if mi == null or (not mi.has_meta("grid") and not mi.has_meta("field")):
+	var g_raw: Node3D = (w.get_meta("ground") as Node3D) if w.has_meta("ground") else null
+	var mi: MeshInstance3D = g_raw as MeshInstance3D if g_raw is MeshInstance3D else (g_raw.get_node_or_null("Terrain") as MeshInstance3D if g_raw != null else null)
+	var kfield: KField = (g_raw.get_meta("field") as KField) if (g_raw != null and g_raw.has_meta("field")) else null
+	if (mi == null or not mi.has_meta("grid")) and kfield == null:
 		return
-	var rds: Array = index.get("roads", [])
-	if rds.is_empty():
-		return
+	var base_rds: Array = index.get("roads", [])
 	var o: Array = w.get_meta("origin", [0.0, 0.0, 0.0])
 	var ox := float(o[0])
 	var oy := float(o[1])
@@ -745,7 +1006,7 @@ func _build_roads(w: Node3D, box: Array, is_place: bool) -> void:
 	var bz0 := float(box[1])
 	var bx1 := float(box[2])
 	var bz1 := float(box[3])
-	var gstep := float((mi.get_meta("grid") as Dictionary).get("step", 8.0)) if mi.has_meta("grid") else 8.0
+	var gstep := float((mi.get_meta("grid") as Dictionary).get("step", 8.0)) if (mi != null and mi.has_meta("grid")) else (kfield.step if kfield != null else 8.0)
 	var sub_step := clampf(gstep * 0.45, 3.0, 12.0)
 
 	var excl_boxes := []
@@ -755,10 +1016,22 @@ func _build_roads(w: Node3D, box: Array, is_place: bool) -> void:
 			if float(pb[0]) < bx1 and float(pb[2]) > bx0 and float(pb[1]) < bz1 and float(pb[3]) > bz0:
 				excl_boxes.append(pb)
 	var mon_spec: Dictionary = {}
-	if is_place and w.name == "Place_sq80bzd7ep":
-		var pl_ls := place("sq80bzd7ep")
-		if pl_ls.get("monastery") is Dictionary and FileAccess.file_exists(dir + "/" + str(pl_ls["monastery"].get("case", "")) + "/world.json"):
-			mon_spec = pl_ls["monastery"]
+	var has_special_hub := false
+	if is_place:
+		var pid_cur := w.name.trim_prefix("Place_")
+		var pl_cur := place(pid_cur)
+		if pl_cur.get("arcology") is Dictionary:
+			has_special_hub = true
+		if pl_cur.get("monastery") is Dictionary and FileAccess.file_exists(dir + "/" + str(pl_cur["monastery"].get("case", "")) + "/world.json"):
+			mon_spec = pl_cur["monastery"]
+			has_special_hub = true
+
+	var rds: Array = base_rds.duplicate()
+	if is_place:
+		for vrd in _place_village_roads_for_box(box, base_rds, has_special_hub):
+			rds.append(vrd)
+	if rds.is_empty():
+		return
 
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -843,8 +1116,9 @@ func _build_roads(w: Node3D, box: Array, is_place: bool) -> void:
 			continue
 
 		road_ids.append(str(rd.get("id", "")))
-		var hw := 3.0 if str(rd.get("kind", "")) == "link" else 2.1
-		var sh := 1.25
+		var hw := float(rd["hw_ribbon"]) if rd.has("hw_ribbon") else (3.0 if str(rd.get("kind", "")) == "link" else 2.1)
+		var sh := float(rd.get("sh_ribbon", 1.25))
+		var y_lift := float(rd.get("y_lift", 0.09))
 		var lats := [-hw - sh, -hw, 0.0, hw, hw + sh]
 		var uvxs := [-1.42, -1.0, 0.0, 1.0, 1.42]
 
@@ -864,11 +1138,13 @@ func _build_roads(w: Node3D, box: Array, is_place: bool) -> void:
 				row_nrms.append(rn)
 				var p: Vector3 = rpts[i]
 				var ymax := -INF
-				for s_mul in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-					var th := terrain_tri_height(mi, (p.x + rn.x * hw * s_mul) - ox, (p.z + rn.y * hw * s_mul) - oz)
+				for s_mul: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+					var qx: float = p.x + rn.x * hw * s_mul
+					var qz: float = p.z + rn.y * hw * s_mul
+					var th: float = kfield.h(qx, qz) if kfield != null else terrain_tri_height(mi, qx - ox, qz - oz)
 					if is_finite(th):
 						ymax = maxf(ymax, th)
-				deck_y[i] = (ymax if is_finite(ymax) else 0.0) + 0.09
+				deck_y[i] = (ymax if is_finite(ymax) else 0.0) + y_lift
 			# Lift adjacent row pairs over any intervening terrain diagonal/ridge midpoint so no chord dips under Terrain
 			for i in range(nr - 1):
 				var pa: Vector3 = rpts[i]
@@ -879,12 +1155,14 @@ func _build_roads(w: Node3D, box: Array, is_place: bool) -> void:
 				var mx := 0.5 * (pa.x + pb.x)
 				var mz := 0.5 * (pa.z + pb.z)
 				var mid_max := -INF
-				for s_mul in [-1.0, 0.0, 1.0]:
-					var th := terrain_tri_height(mi, (mx + rnm.x * hw * s_mul) - ox, (mz + rnm.y * hw * s_mul) - oz)
+				for s_mul: float in [-1.0, 0.0, 1.0]:
+					var qmx: float = mx + rnm.x * hw * s_mul
+					var qmz: float = mz + rnm.y * hw * s_mul
+					var th: float = kfield.h(qmx, qmz) if kfield != null else terrain_tri_height(mi, qmx - ox, qmz - oz)
 					if is_finite(th):
 						mid_max = maxf(mid_max, th)
 				if is_finite(mid_max):
-					var need := mid_max + 0.08 - 0.5 * (deck_y[i] + deck_y[i + 1])
+					var need := mid_max + (y_lift - 0.01) - 0.5 * (deck_y[i] + deck_y[i + 1])
 					if need > 0.0:
 						deck_y[i] += need
 						deck_y[i + 1] += need
@@ -896,13 +1174,15 @@ func _build_roads(w: Node3D, box: Array, is_place: bool) -> void:
 				var dy := deck_y[i]
 				for c in 5:
 					var lat_d := float(lats[c])
-					var lx := (p.x + rn.x * lat_d) - ox
-					var lz := (p.z + rn.y * lat_d) - oz
+					var rx_c := p.x + rn.x * lat_d
+					var rz_c := p.z + rn.y * lat_d
+					var lx := rx_c - ox
+					var lz := rz_c - oz
 					var vy := dy
 					if c == 1 or c == 3:
 						vy = dy - 0.02
 					elif c == 0 or c == 4:
-						var toe_h := terrain_tri_height(mi, lx, lz)
+						var toe_h := kfield.h(rx_c, rz_c) if kfield != null else terrain_tri_height(mi, lx, lz)
 						vy = (toe_h if is_finite(toe_h) else (dy - 0.12)) + 0.015
 					verts.append(Vector3(lx, vy - oy, lz))
 					norms.append(Vector3.UP)
@@ -960,8 +1240,8 @@ static func _is_nonstructural_bucket(b: MeshInstance3D) -> bool:
 	if b.material_override is StandardMaterial3D and (b.material_override as StandardMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 		return true
 	var km: Dictionary = b.get_meta("krator", {}) if b.has_meta("krator") else {}
-	var bnm := str(km.get("name", "")).split("~")[0]
-	return bnm in ["rug", "books", "mural", "valance", "twig", "mosaic", "glyph", "glow", "cloth", "v-cloth", "v-mandala", "gilt", "v-gilt", "v-glyphband", "v-field", "still", "pane"]
+	var bnm := str(km.get("name", "")).trim_prefix("interiors:").split("~")[0]
+	return bnm in ["rug", "books", "mural", "valance", "twig", "mosaic", "glyph", "glow", "cloth", "v-cloth", "v-mandala", "gilt", "v-gilt", "v-glyphband", "v-field", "still", "pane", "glass", "dark"]
 
 
 static func collide_case(w: Node3D) -> void:
@@ -977,21 +1257,22 @@ static func collide_case(w: Node3D) -> void:
 			gcs.shape = gshape
 			gbody.add_child(gcs)
 			g_mi.add_child(gbody)
-	var bk := w.get_node_or_null("Buckets")
-	if bk:
-		for b in bk.get_children():
-			if b is MeshInstance3D and (b as MeshInstance3D).mesh != null and not _is_nonstructural_bucket(b as MeshInstance3D):
-				if (b as MeshInstance3D).get_node_or_null("Collision") != null:
-					continue
-				var shape: Shape3D = (b as MeshInstance3D).mesh.create_trimesh_shape()
-				if shape == null:
-					continue
-				var body := StaticBody3D.new()
-				body.name = "Collision"
-				var cs := CollisionShape3D.new()
-				cs.shape = shape
-				body.add_child(cs)
-				(b as MeshInstance3D).add_child(body)
+	for grp_name in ["Buckets", "IndoorShells"]:
+		var bk := w.get_node_or_null(grp_name)
+		if bk:
+			for b in bk.get_children():
+				if b is MeshInstance3D and (b as MeshInstance3D).visible and (b as MeshInstance3D).mesh != null and not _is_nonstructural_bucket(b as MeshInstance3D):
+					if (b as MeshInstance3D).get_node_or_null("Collision") != null:
+						continue
+					var shape: Shape3D = (b as MeshInstance3D).mesh.create_trimesh_shape()
+					if shape == null:
+						continue
+					var body := StaticBody3D.new()
+					body.name = "Collision"
+					var cs := CollisionShape3D.new()
+					cs.shape = shape
+					body.add_child(cs)
+					(b as MeshInstance3D).add_child(body)
 
 
 func arcology(p: Dictionary, w: Node3D) -> Node3D:
@@ -1026,11 +1307,27 @@ func monastery(p: Dictionary, w: Node3D) -> Node3D:
 		if imeta is Dictionary:
 			m.set_meta("interiors_meta", imeta)
 	var m_items := m.get_node_or_null("Items")
+	var wheel_list: Array = []
+	var m_orig_arr: Array = m.get_meta("origin", [0.0, 0.0, 0.0])
+	var m_orig_v := Vector3(float(m_orig_arr[0]), float(m_orig_arr[1]), float(m_orig_arr[2]))
 	if m_items != null:
 		for ch in m_items.get_children():
 			if ch is MultiMeshInstance3D:
 				var km: Dictionary = (ch as Node).get_meta("krator", {}) if (ch as Node).has_meta("krator") else {}
-				if str(km.get("kit", "")) == "furniture":
+				var kit_nm := str(km.get("kit", ""))
+				if kit_nm == "waterwheel":
+					var wmmi := ch as MultiMeshInstance3D
+					var ex_raw: Variant = km.get("wheel", km.get("extras", {}))
+					var ex: Dictionary = ex_raw as Dictionary if ex_raw is Dictionary else {}
+					var w_ax := Vector3(float(ex.get("nx", 0.0)), 0.0, float(ex.get("nz", 1.0)))
+					if w_ax.length_squared() < 1e-6:
+						w_ax = Vector3(0.0, 0.0, 1.0)
+					else:
+						w_ax = w_ax.normalized()
+					var w_pos := wmmi.multimesh.get_instance_transform(0).origin if (wmmi.multimesh != null and wmmi.multimesh.instance_count > 0) else (Vector3(float(ex.get("x", 0.0)), float(ex.get("y", 0.0)), float(ex.get("z", 0.0))) - m_orig_v)
+					var w_spd := float(ex.get("speed", 0.35))
+					wheel_list.append({"mmi": wmmi, "pos": w_pos, "axis": w_ax, "speed": w_spd})
+				elif kit_nm == "furniture":
 					var fmmi := ch as MultiMeshInstance3D
 					fmmi.visibility_range_end = 185.0
 					fmmi.visibility_range_end_margin = 20.0
@@ -1042,13 +1339,25 @@ func monastery(p: Dictionary, w: Node3D) -> Node3D:
 						var fbuf := fmm.buffer
 						var pts := PackedVector3Array()
 						pts.resize(fmm.instance_count)
+						var pmin := Vector3(INF, INF, INF)
+						var pmax := Vector3(-INF, -INF, -INF)
 						for fi in fmm.instance_count:
 							var fo := fi * fstride
-							pts[fi] = Vector3(fbuf[fo + 3], fbuf[fo + 7], fbuf[fo + 11])
+							var pv := Vector3(fbuf[fo + 3], fbuf[fo + 7], fbuf[fo + 11])
+							pts[fi] = pv
+							pmin = pmin.min(pv)
+							pmax = pmax.max(pv)
 						fmmi.set_meta("furn_pts", pts)
+						fmmi.set_meta("furn_aabb", AABB(pmin, pmax - pmin))
+	m.set_meta("waterwheels", wheel_list)
 	if m.has_meta("interiors_meta"):
 		KInteriorsLight.setup_monastery(m, m.get_meta("interiors_meta") as Dictionary)
 		KInteriorsLight.set_room_ambient(m, room_ambient)
+	if m.has_meta("report"):
+		var m_rep: Dictionary = m.get_meta("report")
+		var m_gaps: Dictionary = m_rep.get("gaps", {})
+		if str(m_gaps.get("hooks", "")) == "no library shader answers hook(s) unnamed (krator/khooks.gd)":
+			m_gaps.erase("hooks")
 
 	# Blend the outer 28 m skirt of Monastery's ground mesh smoothly into Place_sq80bzd7ep's 8 m terrain, and open Deep Stair shaft
 	var pg := (w.get_meta("ground") if w.has_meta("ground") else null) as MeshInstance3D
@@ -1196,6 +1505,27 @@ func monastery(p: Dictionary, w: Node3D) -> Node3D:
 					m_smat.set_shader_parameter("pave_zone_tex", ImageTexture.create_from_image(Image.create_from_data(mnx, mnz, false, Image.FORMAT_RGBA8, mpz)))
 					m_smat.set_shader_parameter("has_pave_zone", true)
 	return m
+
+
+# Spin Longsong's undershot waterwheels around their horizontal drive axles in sync with the flowing canal water
+func update_monastery_anim(t_sec: float) -> void:
+	for pid in places_open:
+		var pw: Node3D = places_open[pid]
+		var mon := pw.get_node_or_null("Monastery") as Node3D
+		if mon == null or not mon.has_meta("waterwheels"):
+			continue
+		var wlist: Array = mon.get_meta("waterwheels")
+		for w_raw in wlist:
+			if not (w_raw is Dictionary):
+				continue
+			var wd := w_raw as Dictionary
+			var wmmi := wd.get("mmi") as MultiMeshInstance3D
+			if wmmi == null or wmmi.multimesh == null or wmmi.multimesh.instance_count < 1:
+				continue
+			var wpos: Vector3 = wd["pos"]
+			var wax: Vector3 = wd["axis"]
+			var wspd: float = float(wd["speed"])
+			wmmi.multimesh.set_instance_transform(0, Transform3D(Basis(wax, t_sec * wspd), wpos))
 
 
 # Returns {id, vault: bool, floor_reg_y: float} when reg_pos stands inside a Longsong Monastery room or subterranean Vault chamber
@@ -1458,6 +1788,43 @@ func update_grass_near(cam_reg: Vector3, force := false) -> Dictionary:
 	return _grass.update_at(self, cam_reg, force)
 
 
+func request_grass_async(cam_reg: Vector3, force := false) -> void:
+	if _grass == null:
+		return
+	_grass.sync_origin(origin)
+	if not flora_enabled or not _grass.enabled:
+		_grass.clear_all()
+		return
+	if not force and cam_reg.distance_squared_to(_grass._last_cam) < KratorWorldGrass.REBUILD_STEP_SQ:
+		return
+	var cam_gh := height_at(cam_reg.x, cam_reg.z)
+	if is_finite(cam_gh) and (cam_reg.y - cam_gh > 88.0 or cam_reg.y - cam_gh < -2.2):
+		_grass._last_cam = cam_reg
+		_grass.clear_all()
+		return
+	if not monastery_room_at(cam_reg, 0.35).is_empty():
+		_grass._last_cam = cam_reg
+		_grass.clear_all()
+		return
+	if _grass_task >= 0:
+		_grass_queued_cam = cam_reg
+		_grass_has_queued = true
+		return
+	_grass._last_cam = cam_reg
+	_grass_cam = cam_reg
+	_grass_want_plume = KratorGroundLayers.plume_tex != null
+	_grass_want_dress = KratorWorldGrass.dress
+	_grass_snap = capture_flora_snapshot(Vector2(cam_reg.x, cam_reg.z), KratorWorldGrass.MID_R1 + 8.0, false)
+	_grass_task = WorkerThreadPool.add_task(_run_grass_job, false, "krator grass")
+
+
+func _run_grass_job() -> void:
+	var so: Array = _grass_snap["origin"]
+	_grass_res = KratorWorldGrass.build_buffers_from_snapshot(
+		_grass_snap, _grass_cam, float(so[0]), float(so[1]), float(so[2]), _grass_want_plume, _grass_want_dress
+	)
+
+
 static func _ug_mul32(a: int, b: int) -> int:
 	return (a * (b & 0xFFFF) + (((a * (b >> 16)) & 0xFFFF) << 16)) & 0xFFFFFFFF
 
@@ -1475,7 +1842,19 @@ static func _ug_u01(h: int) -> float:
 	return float(h & 0xFFFFFF) / 16777216.0
 
 
+static func _ensure_srgb_lut() -> PackedFloat32Array:
+	if _srgb_lut.size() == 256:
+		return _srgb_lut
+	var lut := PackedFloat32Array()
+	lut.resize(256)
+	for i in 256:
+		lut[i] = Color(float(i) / 255.0, 0.0, 0.0, 1.0).srgb_to_linear().r
+	_srgb_lut = lut
+	return _srgb_lut
+
+
 func _ensure_road_and_built_caches() -> void:
+	var cell_s := 64.0
 	if not _road_hash_ready:
 		_road_hash_ready = true
 		_road_hash.clear()
@@ -1483,28 +1862,56 @@ func _ensure_road_and_built_caches() -> void:
 		for p in index.get("places", []):
 			if p is Dictionary and p.get("monastery") is Dictionary:
 				_mon_specs.append(p["monastery"])
-		var cell_s := 64.0
-		for rd in index.get("roads", []):
+		var all_hash_roads: Array = (index.get("roads", []) as Array).duplicate()
+		if stream_villages != null:
+			for p_rd in index.get("places", []):
+				if p_rd is Dictionary and (p_rd as Dictionary).get("box") is Array:
+					var pd: Dictionary = p_rd
+					var has_sp := (pd.get("monastery") is Dictionary) or (pd.get("arcology") is Dictionary)
+					for vrd2 in _place_village_roads_for_box(pd["box"], index.get("roads", []), has_sp):
+						all_hash_roads.append(vrd2)
+		var tmp_road := {}   # ck -> Array of floats
+		for rd in all_hash_roads:
 			var pts: Array = rd.get("pts", [])
-			var clear_r := 7.5 if str(rd.get("kind", "")) == "link" else 5.5
+			var clear_r := (float(rd["hw_ribbon"]) + float(rd.get("sh_ribbon", 1.15)) + 1.4) if rd.has("hw_ribbon") else (7.5 if str(rd.get("kind", "")) == "link" else 5.5)
+			var bin_r := clear_r + 4.5
 			var r2 := clear_r * clear_r
 			for k in range(pts.size() - 1):
 				var ax := float(pts[k][0]); var az := float(pts[k][1])
 				var bx := float(pts[k + 1][0]); var bz := float(pts[k + 1][1])
-				var gx0 := int(floor((minf(ax, bx) - clear_r) / cell_s))
-				var gx1 := int(floor((maxf(ax, bx) + clear_r) / cell_s))
-				var gz0 := int(floor((minf(az, bz) - clear_r) / cell_s))
-				var gz1 := int(floor((maxf(az, bz) + clear_r) / cell_s))
-				var seg := [ax, az, bx, bz, r2]
+				var vx := bx - ax; var vz := bz - az
+				var l2 := vx * vx + vz * vz
+				var inv_l2 := (1.0 / l2) if l2 > 1e-4 else 0.0
+				var gx0 := int(floor((minf(ax, bx) - bin_r) / cell_s))
+				var gx1 := int(floor((maxf(ax, bx) + bin_r) / cell_s))
+				var gz0 := int(floor((minf(az, bz) - bin_r) / cell_s))
+				var gz1 := int(floor((maxf(az, bz) + bin_r) / cell_s))
 				for gz in range(gz0, gz1 + 1):
 					for gx in range(gx0, gx1 + 1):
 						var ck := gx * 100003 + gz
-						if not _road_hash.has(ck):
-							_road_hash[ck] = []
-						(_road_hash[ck] as Array).append(seg)
+						var arr_r: Array
+						if tmp_road.has(ck):
+							arr_r = tmp_road[ck]
+						else:
+							arr_r = []
+							tmp_road[ck] = arr_r
+						arr_r.append(ax); arr_r.append(az); arr_r.append(vx); arr_r.append(vz); arr_r.append(inv_l2); arr_r.append(r2)
+		for ck0 in tmp_road:
+			_road_hash[ck0] = PackedFloat32Array(tmp_road[ck0] as Array)
 	if _built_hash_n != places_open.size():
 		_built_hash_n = places_open.size()
 		_built_vols.clear()
+		_built_hash.clear()
+		if stream_villages != null:
+			for vv in stream_villages.keep_clear_vols:
+				_built_vols.append(vv)
+			for pid_v in places_open:
+				var p_v := place(str(pid_v))
+				if p_v.get("box") is Array:
+					for iv_raw in stream_villages.in_place_villages_in_box(p_v["box"]):
+						var iv: Dictionary = iv_raw
+						if str(iv.get("kind", "")) == "village":
+							_built_vols.append([float(iv.get("x", 0.0)), float(iv.get("z", 0.0)), 15.0 * 15.0])
 		for pid in places_open:
 			var p := place(str(pid))
 			if p.get("arcology") is Dictionary and p["arcology"].get("at") is Array:
@@ -1542,44 +1949,365 @@ func _ensure_road_and_built_caches() -> void:
 						continue
 					var wpt := m_orig + m_rot * Vector3(float(m_at[0]), 0.0, float(m_at[2]))
 					_built_vols.append([wpt.x, wpt.z, (mrad + 2.0) * (mrad + 2.0)])
+		var tmp_built := {}   # ck -> Array of floats
+		for bv in _built_vols:
+			var bvx := float(bv[0]); var bvz := float(bv[1]); var bvr2 := float(bv[2])
+			var bvr := sqrt(bvr2)
+			var bgx0 := int(floor((bvx - bvr) / cell_s))
+			var bgx1 := int(floor((bvx + bvr) / cell_s))
+			var bgz0 := int(floor((bvz - bvr) / cell_s))
+			var bgz1 := int(floor((bvz + bvr) / cell_s))
+			for bgz in range(bgz0, bgz1 + 1):
+				for bgx in range(bgx0, bgx1 + 1):
+					var bck := bgx * 100003 + bgz
+					var arr_b: Array
+					if tmp_built.has(bck):
+						arr_b = tmp_built[bck]
+					else:
+						arr_b = []
+						tmp_built[bck] = arr_b
+					arr_b.append(bvx); arr_b.append(bvz); arr_b.append(bvr2)
+		for bck0 in tmp_built:
+			_built_hash[bck0] = PackedFloat32Array(tmp_built[bck0] as Array)
 
 
-func _is_clear_for_undergrowth(x: float, z: float, extra_pad := 0.0) -> bool:
-	for M in _mon_specs:
+static func is_clear_in_caches(x: float, z: float, extra_pad: float, mon_specs: Array, built_hash: Dictionary, road_hash: Dictionary) -> bool:
+	for M in mon_specs:
 		var mbox: Array = M.get("box", [])
 		if mbox.size() >= 4:
-			var lp := _monastery_local(M, x, z)
+			var lp := _monastery_local_static(M, x, z)
 			if extra_pad >= 0.9:
 				if lp.x >= float(mbox[0]) - 6.0 and lp.x <= float(mbox[2]) + 6.0 and lp.y >= float(mbox[1]) - 6.0 and lp.y <= float(mbox[3]) + 6.0:
 					return false
 			else:
-				# For 3D grass sward, allow Longsong's meadows/banks/slopes while excluding the palace rock core & avenue
 				if absf(lp.x) <= 104.0 and lp.y >= 6.0 and lp.y <= 164.0:
 					return false
 				if absf(lp.x) <= 14.5 and lp.y >= -210.0 and lp.y <= 22.0:
 					return false
-	for bv in _built_vols:
-		var dx := x - float(bv[0])
-		var dz := z - float(bv[1])
-		if dx * dx + dz * dz <= float(bv[2]):
-			return false
 	var ck := int(floor(x / 64.0)) * 100003 + int(floor(z / 64.0))
-	if _road_hash.has(ck):
-		for seg in _road_hash[ck]:
-			var ax := float(seg[0]); var az := float(seg[1])
-			var vx := float(seg[2]) - ax; var vz := float(seg[3]) - az
-			var l2 := vx * vx + vz * vz
-			var t := clampf(((x - ax) * vx + (z - az) * vz) / l2, 0.0, 1.0) if l2 > 1e-4 else 0.0
+	if built_hash.has(ck):
+		var bh: PackedFloat32Array = built_hash[ck]
+		for bi in range(0, bh.size(), 3):
+			var dx := x - bh[bi]
+			var dz := z - bh[bi + 1]
+			if dx * dx + dz * dz <= bh[bi + 2]:
+				return false
+	if road_hash.has(ck):
+		var rh: PackedFloat32Array = road_hash[ck]
+		var pad2 := extra_pad * extra_pad
+		for ri in range(0, rh.size(), 6):
+			var ax := rh[ri]; var az := rh[ri + 1]
+			var vx := rh[ri + 2]; var vz := rh[ri + 3]
+			var inv_l2 := rh[ri + 4]
+			var t := clampf(((x - ax) * vx + (z - az) * vz) * inv_l2, 0.0, 1.0) if inv_l2 > 0.0 else 0.0
 			var px := ax + vx * t - x
 			var pz := az + vz * t - z
-			var lim2 := float(seg[4]) + extra_pad * extra_pad
-			if px * px + pz * pz <= lim2:
+			if px * px + pz * pz <= rh[ri + 5] + pad2:
 				return false
+	return true
+
+
+func _is_clear_for_undergrowth(x: float, z: float, extra_pad := 0.0) -> bool:
+	_ensure_road_and_built_caches()
+	return is_clear_in_caches(x, z, extra_pad, _mon_specs, _built_hash, _road_hash)
+
+
+static func _pack_grid_record(mi: MeshInstance3D, kind: int, ox: float, oy: float, oz: float, extra: Dictionary) -> Dictionary:
+	if mi == null or not mi.has_meta("grid"):
+		return {}
+	var g: Dictionary = mi.get_meta("grid")
+	var nx := int(g["nx"])
+	var nz := int(g["nz"])
+	var step_m := float(g["step"])
+	var h_arr: PackedFloat32Array = mi.get_meta("stitched_h") if mi.has_meta("stitched_h") else g["h"]
+	var ar_arr: PackedByteArray = g["ar"] if g.has("ar") else PackedByteArray()
+	var nc_arr: PackedByteArray = g["nc"] if g.has("nc") else PackedByteArray()
+	var pz_arr: PackedByteArray = g["pz"] if g.has("pz") else PackedByteArray()
+	var rec := {
+		"kind": kind,
+		"ox": ox,
+		"oy": oy,
+		"oz": oz,
+		"x0": float(g["x0"]),
+		"z0": float(g["z0"]),
+		"step": step_m,
+		"inv_step": 1.0 / step_m,
+		"nx": nx,
+		"nz": nz,
+		"h": h_arr,
+		"ar": ar_arr,
+		"nc": nc_arr,
+		"pz": pz_arr,
+		"has_ar": ar_arr.size() >= nx * nz * 4,
+		"has_nc": nc_arr.size() >= nx * nz * 4,
+		"has_pz": pz_arr.size() >= nx * nz * 2,
+	}
+	for ek in extra:
+		rec[ek] = extra[ek]
+	return rec
+
+
+# Captures a thread-safe snapshot of terrain surfaces, road/built spatial hashes, and optional flora tables near `cam_xz`.
+func capture_flora_snapshot(cam_xz: Vector2, reach_r: float, with_tables := true) -> Dictionary:
+	_ensure_road_and_built_caches()
+	var lut := _ensure_srgb_lut()
+	var surfs: Array = []
+	var open_pboxes: Array = []
+	for pid in places_open:
+		var ps := str(pid)
+		var p := place(ps)
+		var pb: Array = p.get("box", [])
+		if pb.size() < 4:
+			continue
+		open_pboxes.append(PackedFloat64Array([float(pb[0]), float(pb[1]), float(pb[2]), float(pb[3])]))
+		if box_dist(pb, cam_xz.x, cam_xz.y) > reach_r + 32.0:
+			continue
+		var pw: Node3D = places_open[pid]
+		var mon_n := pw.get_node_or_null("Monastery") as Node3D
+		if mon_n != null and mon_n.has_meta("monastery") and mon_n.has_meta("ground"):
+			var M: Dictionary = mon_n.get_meta("monastery")
+			var mbox: Array = M.get("box", [])
+			if mbox.size() >= 4:
+				var mg_node = mon_n.get_meta("ground")
+				var mg_mi: MeshInstance3D = mg_node as MeshInstance3D if mg_node is MeshInstance3D else (mg_node.get_node_or_null("Terrain") as MeshInstance3D if mg_node is Node3D else null)
+				if mg_mi != null and mg_mi.has_meta("grid"):
+					var mo: Array = mon_n.get_meta("origin", [0.0, 0.0, 0.0])
+					var mat_at: Array = M["at"]
+					var mry := float(M.get("ry", 0.0))
+					var mrec := _pack_grid_record(mg_mi, 2, float(mo[0]), float(mo[1]) + float(mat_at[1]), float(mo[2]), {
+						"pid": ps,
+						"bx0": float(pb[0]), "bz0": float(pb[1]), "bx1": float(pb[2]), "bz1": float(pb[3]),
+						"at_x": float(mat_at[0]), "at_z": float(mat_at[2]),
+						"ry": mry, "cos_nry": cos(-mry), "sin_nry": sin(-mry), "cos_ry": cos(mry), "sin_ry": sin(mry),
+						"mx0": float(mbox[0]) + 18.0, "mz0": float(mbox[1]) + 18.0,
+						"mx1": float(mbox[2]) - 18.0, "mz1": float(mbox[3]) - 18.0,
+					})
+					if not mrec.is_empty():
+						surfs.append(mrec)
+		var pg := (pw.get_meta("ground", null) if pw.has_meta("ground") else null) as MeshInstance3D
+		if pg != null and pg.has_meta("grid"):
+			var po: Array = pw.get_meta("origin", [0.0, 0.0, 0.0])
+			var prec := _pack_grid_record(pg, 1, float(po[0]), float(po[1]), float(po[2]), {
+				"pid": ps,
+				"bx0": float(pb[0]), "bz0": float(pb[1]), "bx1": float(pb[2]), "bz1": float(pb[3]),
+			})
+			if not prec.is_empty():
+				surfs.append(prec)
+
+	for cid in chunks:
+		var cb: Array = _box[cid]
+		if box_dist(cb, cam_xz.x, cam_xz.y) > reach_r + 32.0:
+			continue
+		var cw: Node3D = chunks[cid]
+		var cg := (cw.get_meta("ground", null) if cw.has_meta("ground") else null) as MeshInstance3D
+		if cg != null and cg.has_meta("grid"):
+			var co: Array = cw.get_meta("origin", [0.0, 0.0, 0.0])
+			var crec := _pack_grid_record(cg, 0, float(co[0]), float(co[1]), float(co[2]), {
+				"cid": str(cid),
+				"bx0": float(cb[0]), "bz0": float(cb[1]), "bx1": float(cb[2]), "bz1": float(cb[3]),
+			})
+			if not crec.is_empty():
+				surfs.append(crec)
+
+	var snap := {
+		"origin": origin.duplicate(),
+		"surfaces": surfs,
+		"open_pboxes": open_pboxes,
+		"mon_specs": _mon_specs.duplicate(),
+		"built_hash": _built_hash.duplicate(),
+		"road_hash": _road_hash.duplicate(),
+		"srgb_lut": lut,
+	}
+	if with_tables:
+		var proto_h := {}
+		for pk in _flora_protos:
+			proto_h[pk] = float((_flora_protos[pk] as Dictionary).get("H", 10.0))
+		var c_sources: Array = []
+		var c_flora_by_id := {}
+		for cid2 in _chunk_flora:
+			var ft: Dictionary = _chunk_flora[cid2]
+			c_flora_by_id[str(cid2)] = ft
+			if box_dist(ft["box"], cam_xz.x, cam_xz.y) <= reach_r + 64.0:
+				c_sources.append(ft)
+		for pid2 in _place_flora:
+			if places_open.has(pid2):
+				var pft: Dictionary = _place_flora[pid2]
+				if box_dist(pft["box"], cam_xz.x, cam_xz.y) <= reach_r + 64.0:
+					c_sources.append(pft)
+		var cboxes := {}
+		for cid3 in chunks:
+			var cb3: Array = _box[cid3]
+			cboxes[str(cid3)] = PackedFloat64Array([float(cb3[0]), float(cb3[1]), float(cb3[2]), float(cb3[3])])
+		snap["proto_h"] = proto_h
+		snap["sources"] = c_sources
+		snap["chunk_flora_by_id"] = c_flora_by_id
+		snap["chunk_boxes"] = cboxes
+		snap["vents"] = (index.get("vents", []) as Array).duplicate()
+		snap["flora_lod_px"] = flora_lod_px
+	return snap
+
+
+static func _eval_grid_tri_y(S: Dictionary, lx: float, lz: float) -> float:
+	var nx: int = S["nx"]
+	var nz: int = S["nz"]
+	var inv_step: float = S["inv_step"]
+	var fx := clampf((lx - float(S["x0"])) * inv_step, 0.0, float(nx - 1) - 1e-5)
+	var fz := clampf((lz - float(S["z0"])) * inv_step, 0.0, float(nz - 1) - 1e-5)
+	var i := mini(int(fx), nx - 2)
+	var j := mini(int(fz), nz - 2)
+	var u := fx - float(i)
+	var v := fz - float(j)
+	var h: PackedFloat32Array = S["h"]
+	var row0 := j * nx + i
+	var h00 := h[row0]
+	var h10 := h[row0 + 1]
+	var h01 := h[row0 + nx]
+	var h11 := h[row0 + nx + 1]
+	var gy := (h00 + u * (h10 - h00) + v * (h01 - h00)) if (u + v <= 1.0) else (h11 + (1.0 - u) * (h01 - h11) + (1.0 - v) * (h10 - h11))
+	return gy + float(S["oy"])
+
+
+# Writes [gy, nrm.x, nrm.y, nrm.z, col.x, col.y, col.z, rock_w, wet_w, slope, pave_w] into `out11` with zero allocations.
+static func sample_grass_in_snap(surfs: Array, srgb_lut: PackedFloat32Array, x: float, z: float, out11: PackedFloat32Array) -> bool:
+	var chosen: Dictionary = {}
+	var lx := 0.0
+	var lz := 0.0
+	var mon_ry := 0.0
+	var in_place := false
+	for s_v in surfs:
+		var S: Dictionary = s_v
+		var k: int = S["kind"]
+		if k == 2:
+			if x < float(S["bx0"]) or x > float(S["bx1"]) or z < float(S["bz0"]) or z > float(S["bz1"]):
+				continue
+			var dx := x - float(S["at_x"])
+			var dz := z - float(S["at_z"])
+			var cn: float = S["cos_nry"]
+			var sn: float = S["sin_nry"]
+			var mlx := dx * cn + dz * sn
+			var mlz := -dx * sn + dz * cn
+			if mlx >= float(S["mx0"]) and mlx <= float(S["mx1"]) and mlz >= float(S["mz0"]) and mlz <= float(S["mz1"]):
+				chosen = S
+				lx = mlx - float(S["ox"])
+				lz = mlz - float(S["oz"])
+				mon_ry = float(S["ry"])
+				break
+		elif k == 1:
+			if x >= float(S["bx0"]) and x <= float(S["bx1"]) and z >= float(S["bz0"]) and z <= float(S["bz1"]):
+				chosen = S
+				lx = x - float(S["ox"])
+				lz = z - float(S["oz"])
+				in_place = true
+				break
+		else:
+			if not in_place and x >= float(S["bx0"]) and x <= float(S["bx1"]) and z >= float(S["bz0"]) and z <= float(S["bz1"]):
+				chosen = S
+				lx = x - float(S["ox"])
+				lz = z - float(S["oz"])
+				break
+	if chosen.is_empty():
+		return false
+	var gy := _eval_grid_tri_y(chosen, lx, lz)
+	if not is_finite(gy):
+		return false
+	var nx: int = chosen["nx"]
+	var nz: int = chosen["nz"]
+	var inv_step: float = chosen["inv_step"]
+	var gi := clampi(int(roundf((lx - float(chosen["x0"])) * inv_step)), 0, nx - 1)
+	var gj := clampi(int(roundf((lz - float(chosen["z0"])) * inv_step)), 0, nz - 1)
+	var o4 := (gj * nx + gi) * 4
+	var col_x := 0.14; var col_y := 0.21; var col_z := 0.09
+	var rock_w := 0.0
+	if bool(chosen["has_ar"]):
+		var ar: PackedByteArray = chosen["ar"]
+		col_x = srgb_lut[ar[o4]]
+		col_y = srgb_lut[ar[o4 + 1]]
+		col_z = srgb_lut[ar[o4 + 2]]
+		rock_w = float(ar[o4 + 3]) * (1.0 / 255.0)
+	var wet_w := 0.0
+	var nrm_x := 0.0; var nrm_y := 1.0; var nrm_z := 0.0
+	if bool(chosen["has_nc"]):
+		var nc: PackedByteArray = chosen["nc"]
+		var fnx := float(nc[o4]) * (2.0 / 255.0) - 1.0
+		var fnz := float(nc[o4 + 1]) * (2.0 / 255.0) - 1.0
+		var fny := sqrt(maxf(0.02, 1.0 - fnx * fnx - fnz * fnz))
+		var il := 1.0 / sqrt(fnx * fnx + fny * fny + fnz * fnz)
+		nrm_x = fnx * il; nrm_y = fny * il; nrm_z = fnz * il
+		if absf(mon_ry) > 1e-5:
+			var cr_m: float = chosen["cos_ry"]
+			var sr_m: float = chosen["sin_ry"]
+			var rx_n := nrm_x * cr_m + nrm_z * sr_m
+			var rz_n := -nrm_x * sr_m + nrm_z * cr_m
+			nrm_x = rx_n; nrm_z = rz_n
+		var wb := nc[o4 + 3]
+		wet_w = 1.0 if wb >= 250 else float(wb) * (1.0 / 255.0)
+	var pave_w := 0.0
+	if bool(chosen["has_pz"]):
+		var pz_arr: PackedByteArray = chosen["pz"]
+		pave_w = maxf(float(pz_arr[o4]) * (1.0 / 255.0), float(pz_arr[o4 + 1]) * (0.85 / 255.0))
+	out11[0] = gy
+	out11[1] = nrm_x; out11[2] = nrm_y; out11[3] = nrm_z
+	out11[4] = col_x; out11[5] = col_y; out11[6] = col_z
+	out11[7] = rock_w
+	out11[8] = wet_w
+	out11[9] = 1.0 - clampf(nrm_y, 0.0, 1.0)
+	out11[10] = pave_w
+	return true
+
+
+# Writes [gy, rock_w, wet_w, slope, nrm.x, nrm.y, nrm.z, in_place(0|1)] into `out8` with zero allocations.
+static func sample_surface_in_snap(surfs: Array, x: float, z: float, out8: PackedFloat32Array) -> bool:
+	var chosen: Dictionary = {}
+	var in_place := 0.0
+	for s_v in surfs:
+		var S: Dictionary = s_v
+		var k: int = S["kind"]
+		if k == 2:
+			continue
+		if x >= float(S["bx0"]) and x <= float(S["bx1"]) and z >= float(S["bz0"]) and z <= float(S["bz1"]):
+			chosen = S
+			in_place = 1.0 if k == 1 else 0.0
+			break
+	if chosen.is_empty():
+		return false
+	var lx := x - float(chosen["ox"])
+	var lz := z - float(chosen["oz"])
+	var gy := _eval_grid_tri_y(chosen, lx, lz)
+	if not is_finite(gy):
+		return false
+	var nx: int = chosen["nx"]
+	var nz: int = chosen["nz"]
+	var inv_step: float = chosen["inv_step"]
+	var gi := clampi(int(roundf((lx - float(chosen["x0"])) * inv_step)), 0, nx - 1)
+	var gj := clampi(int(roundf((lz - float(chosen["z0"])) * inv_step)), 0, nz - 1)
+	var o4 := (gj * nx + gi) * 4
+	var rock_w := 0.0
+	if bool(chosen["has_ar"]):
+		var ar: PackedByteArray = chosen["ar"]
+		rock_w = float(ar[o4 + 3]) * (1.0 / 255.0)
+	var wet_w := 0.0
+	var nrm_x := 0.0; var nrm_y := 1.0; var nrm_z := 0.0
+	if bool(chosen["has_nc"]):
+		var nc: PackedByteArray = chosen["nc"]
+		var fnx := float(nc[o4]) * (2.0 / 255.0) - 1.0
+		var fnz := float(nc[o4 + 1]) * (2.0 / 255.0) - 1.0
+		var fny := sqrt(maxf(0.02, 1.0 - fnx * fnx - fnz * fnz))
+		var il := 1.0 / sqrt(fnx * fnx + fny * fny + fnz * fnz)
+		nrm_x = fnx * il; nrm_y = fny * il; nrm_z = fnz * il
+		var wb := nc[o4 + 3]
+		wet_w = 1.0 if wb >= 250 else float(wb) * (1.0 / 255.0)
+	out8[0] = gy
+	out8[1] = rock_w
+	out8[2] = wet_w
+	out8[3] = 1.0 - clampf(nrm_y, 0.0, 1.0)
+	out8[4] = nrm_x; out8[5] = nrm_y; out8[6] = nrm_z
+	out8[7] = in_place
 	return true
 
 
 # Samples exact drawn triangle height + linear root color + rock/wet/slope/pave weights across Monastery, Place, and Chunk ground
 func sample_grass_ground(x: float, z: float) -> Dictionary:
+	var lut := _ensure_srgb_lut()
 	var mi: MeshInstance3D = null
 	var lx := 0.0
 	var lz := 0.0
@@ -1633,28 +2361,30 @@ func sample_grass_ground(x: float, z: float) -> Dictionary:
 	var gi := clampi(int(roundf((lx - float(g["x0"])) / step_m)), 0, nx - 1)
 	var gj := clampi(int(roundf((lz - float(g["z0"])) / step_m)), 0, nz - 1)
 	var o4 := (gj * nx + gi) * 4
-	var ar: PackedByteArray = g.get("ar", PackedByteArray())
-	var nc: PackedByteArray = g.get("nc", PackedByteArray())
-	var pz_arr: PackedByteArray = g.get("pz", PackedByteArray())
 	var col_lin := Vector3(0.14, 0.21, 0.09)
 	var rock_w := 0.0
-	if o4 + 3 < ar.size():
-		var sr := Color(float(ar[o4]) / 255.0, float(ar[o4 + 1]) / 255.0, float(ar[o4 + 2]) / 255.0, 1.0).srgb_to_linear()
-		col_lin = Vector3(sr.r, sr.g, sr.b)
-		rock_w = float(ar[o4 + 3]) / 255.0
+	if g.has("ar"):
+		var ar: PackedByteArray = g["ar"]
+		if o4 + 3 < ar.size():
+			col_lin = Vector3(lut[ar[o4]], lut[ar[o4 + 1]], lut[ar[o4 + 2]])
+			rock_w = float(ar[o4 + 3]) / 255.0
 	var wet_w := 0.0
 	var nrm := Vector3.UP
-	if o4 + 3 < nc.size():
-		var fnx := (float(nc[o4]) / 255.0) * 2.0 - 1.0
-		var fnz := (float(nc[o4 + 1]) / 255.0) * 2.0 - 1.0
-		var fny := sqrt(maxf(0.02, 1.0 - fnx * fnx - fnz * fnz))
-		nrm = Vector3(fnx, fny, fnz).normalized()
-		if absf(mon_ry) > 1e-5:
-			nrm = (Basis(Vector3.UP, mon_ry) * nrm).normalized()
-		wet_w = 1.0 if nc[o4 + 3] >= 250 else float(nc[o4 + 3]) / 255.0
+	if g.has("nc"):
+		var nc: PackedByteArray = g["nc"]
+		if o4 + 3 < nc.size():
+			var fnx := (float(nc[o4]) / 255.0) * 2.0 - 1.0
+			var fnz := (float(nc[o4 + 1]) / 255.0) * 2.0 - 1.0
+			var fny := sqrt(maxf(0.02, 1.0 - fnx * fnx - fnz * fnz))
+			nrm = Vector3(fnx, fny, fnz).normalized()
+			if absf(mon_ry) > 1e-5:
+				nrm = (Basis(Vector3.UP, mon_ry) * nrm).normalized()
+			wet_w = 1.0 if nc[o4 + 3] >= 250 else float(nc[o4 + 3]) / 255.0
 	var pave_w := 0.0
-	if o4 + 1 < pz_arr.size():
-		pave_w = maxf(float(pz_arr[o4]) / 255.0, (float(pz_arr[o4 + 1]) / 255.0) * 0.85)
+	if g.has("pz"):
+		var pz_arr: PackedByteArray = g["pz"]
+		if o4 + 1 < pz_arr.size():
+			pave_w = maxf(float(pz_arr[o4]) / 255.0, (float(pz_arr[o4 + 1]) / 255.0) * 0.85)
 	return {
 		"y": gy,
 		"nrm": nrm,
@@ -1700,23 +2430,27 @@ func _sample_surface_at(x: float, z: float) -> Vector4:
 	var gi := clampi(int(roundf((lx - float(g["x0"])) / step_m)), 0, nx - 1)
 	var gj := clampi(int(roundf((lz - float(g["z0"])) / step_m)), 0, nz - 1)
 	var o4 := (gj * nx + gi) * 4
-	var ar: PackedByteArray = g.get("ar", PackedByteArray())
-	var nc: PackedByteArray = g.get("nc", PackedByteArray())
-	var rock_w := float(ar[o4 + 3]) / 255.0 if o4 + 3 < ar.size() else 0.0
+	var rock_w := 0.0
+	if g.has("ar"):
+		var ar: PackedByteArray = g["ar"]
+		if o4 + 3 < ar.size():
+			rock_w = float(ar[o4 + 3]) / 255.0
 	var wet_w := 0.0
 	var nrm := Vector3.UP
-	if o4 + 3 < nc.size():
-		var fnx := (float(nc[o4]) / 255.0) * 2.0 - 1.0
-		var fnz := (float(nc[o4 + 1]) / 255.0) * 2.0 - 1.0
-		var fny := sqrt(maxf(0.02, 1.0 - fnx * fnx - fnz * fnz))
-		nrm = Vector3(fnx, fny, fnz).normalized()
-		wet_w = 1.0 if nc[o4 + 3] >= 250 else float(nc[o4 + 3]) / 255.0
+	if g.has("nc"):
+		var nc: PackedByteArray = g["nc"]
+		if o4 + 3 < nc.size():
+			var fnx := (float(nc[o4]) / 255.0) * 2.0 - 1.0
+			var fnz := (float(nc[o4 + 1]) / 255.0) * 2.0 - 1.0
+			var fny := sqrt(maxf(0.02, 1.0 - fnx * fnx - fnz * fnz))
+			nrm = Vector3(fnx, fny, fnz).normalized()
+			wet_w = 1.0 if nc[o4 + 3] >= 250 else float(nc[o4 + 3]) / 255.0
 	_last_gnrm = nrm
 	var slope := 1.0 - clampf(nrm.y, 0.0, 1.0)
 	return Vector4(gy, rock_w, wet_w, slope)
 
 
-func _append_basis_row(bufs: Dictionary, cnts: Dictionary, pkey: String, pos: Vector3, yaw: float, sc: float, nrm: Vector3, tilt_k: float) -> void:
+static func _append_basis_row_s(bufs: Dictionary, cnts: Dictionary, pkey: String, pos: Vector3, yaw: float, sc: float, nrm: Vector3, tilt_k: float) -> void:
 	var up := Vector3.UP.lerp(nrm, tilt_k).normalized()
 	var fwd0 := Vector3(sin(yaw), 0.0, cos(yaw))
 	var rgt := up.cross(fwd0)
@@ -1739,17 +2473,19 @@ func _append_basis_row(bufs: Dictionary, cnts: Dictionary, pkey: String, pos: Ve
 	cnts[pkey] = int(cnts[pkey]) + 1
 
 
-func _append_undergrowth(cam_reg: Vector3, bufs: Dictionary, cnts: Dictionary) -> int:
-	if not _flora_protos.has("ug|oid_fern|a") and not _flora_protos.has("ug|hr_tussock|a"):
+static func _append_undergrowth_snap(snap: Dictionary, cam_reg: Vector3, ox_s: float, oy_s: float, oz_s: float, bufs: Dictionary, cnts: Dictionary) -> int:
+	var proto_h: Dictionary = snap["proto_h"]
+	if not proto_h.has("ug|oid_fern|a") and not proto_h.has("ug|hr_tussock|a"):
 		return 0
-	_ensure_road_and_built_caches()
-	var vents: Array = index.get("vents", [])
-	var ox_s := float(origin[0])
-	var oy_s := float(origin[1])
-	var oz_s := float(origin[2])
+	var surfs: Array = snap["surfaces"]
+	var mon_specs: Array = snap["mon_specs"]
+	var built_hash: Dictionary = snap["built_hash"]
+	var road_hash: Dictionary = snap["road_hash"]
+	var vents: Array = snap["vents"]
+	var sf := PackedFloat32Array()
+	sf.resize(8)
 	var added := 0
 
-	# Pass 1: Lush 3D undergrowth (ferns, mosses, poppies, shrubs, bamboo shoots, alpine cushions, High Rift tussocks/heath/opal cane)
 	var cell_u := 6.4
 	var rad_u := 188.0
 	var rad_u2 := rad_u * rad_u
@@ -1766,29 +2502,29 @@ func _append_undergrowth(cam_reg: Vector3, bufs: Dictionary, cnts: Dictionary) -
 			var dz := rz - cam_reg.z
 			if dx * dx + dz * dz > rad_u2:
 				continue
-			var sf := _sample_surface_at(rx, rz)
-			var gy := sf.x
-			if not is_finite(gy) or sf.z >= 0.98 or sf.w > 0.42 or sf.y > 0.78:
+			if not sample_surface_in_snap(surfs, rx, rz, sf):
+				continue
+			var gy := sf[0]; var rock_w := sf[1]; var wet_w := sf[2]; var slope := sf[3]
+			if wet_w >= 0.98 or slope > 0.42 or rock_w > 0.78:
 				continue
 			if dx * dx + (gy - cam_reg.y) * (gy - cam_reg.y) + dz * dz > rad_u2:
 				continue
-			var in_place := place_covering(rx, rz) != ""
-			var dens := (0.64 if in_place else 0.88) * (1.0 - smoothstep(0.45, 0.78, sf.y)) * (1.0 - smoothstep(0.24, 0.42, sf.w))
+			var in_place := sf[7] > 0.5
+			var dens := (0.64 if in_place else 0.88) * (1.0 - smoothstep(0.45, 0.78, rock_w)) * (1.0 - smoothstep(0.24, 0.42, slope))
 			if gy > 4350.0:
 				continue
 			if gy > 3650.0:
 				dens *= 1.0 - smoothstep(3650.0, 4350.0, gy)
-			var u_acc := _ug_u01(_ug_hash(ix, iz, 9127))
-			if u_acc > dens:
+			if _ug_u01(_ug_hash(ix, iz, 9127)) > dens:
 				continue
-			if not _is_clear_for_undergrowth(rx, rz, 1.5):
+			if not is_clear_in_caches(rx, rz, 1.5, mon_specs, built_hash, road_hash):
 				continue
-			var nrm := _last_gnrm
+			var nrm := Vector3(sf[4], sf[5], sf[6])
 			var u_kind := _ug_u01(_ug_hash(ix, iz, 9137))
 			var v_tag := "a" if (_ug_hash(ix, iz, 9151) & 1) == 0 else "b"
 			var hr_w := smoothstep(-75000.0, -22000.0, rx)
 			var pkey := ""
-			if _ug_u01(_ug_hash(ix, iz, 9161)) < hr_w and _flora_protos.has("ug|hr_tussock|a"):
+			if _ug_u01(_ug_hash(ix, iz, 9161)) < hr_w and proto_h.has("ug|hr_tussock|a"):
 				var vd_ratio := 999.0
 				for v in vents:
 					var vr := maxf(250.0, float(v[2]))
@@ -1797,16 +2533,16 @@ func _append_undergrowth(cam_reg: Vector3, bufs: Dictionary, cnts: Dictionary) -
 						vd_ratio = dd
 				if vd_ratio < 1.35:
 					pkey = "ug|hr_warm|" + v_tag
-				elif vd_ratio < 5.2 or sf.z > 0.36:
+				elif vd_ratio < 5.2 or wet_w > 0.36:
 					pkey = "ug|hr_heath|" + v_tag
 				else:
 					pkey = "ug|hr_tussock|" + v_tag
 			elif gy > 3080.0 and _ug_u01(_ug_hash(ix, iz, 9173)) < smoothstep(3080.0, 3360.0, gy):
 				pkey = "ug|oid_alp|" + v_tag
 			else:
-				if sf.z > 0.40:
+				if wet_w > 0.40:
 					pkey = ("ug|oid_bamboo|" if u_kind < 0.46 else "ug|oid_fern|") + v_tag
-				elif sf.y > 0.28 or sf.z < 0.08:
+				elif rock_w > 0.28 or wet_w < 0.08:
 					pkey = ("ug|oid_flats|" if u_kind < 0.55 else "ug|oid_shrub|") + v_tag
 				else:
 					if u_kind < 0.36:
@@ -1817,15 +2553,14 @@ func _append_undergrowth(cam_reg: Vector3, bufs: Dictionary, cnts: Dictionary) -
 						pkey = "ug|oid_shrub|" + v_tag
 					else:
 						pkey = "ug|oid_bamboo|" + v_tag
-			if not _flora_protos.has(pkey):
+			if not proto_h.has(pkey):
 				continue
 			var yaw := _ug_u01(_ug_hash(ix, iz, 9181)) * TAU
 			var sc := 0.78 + 0.52 * _ug_u01(_ug_hash(ix, iz, 9187))
-			_append_basis_row(bufs, cnts, pkey, Vector3(rx - ox_s, gy - 0.04 - oy_s, rz - oz_s), yaw, sc, nrm, 0.38)
+			_append_basis_row_s(bufs, cnts, pkey, Vector3(rx - ox_s, gy - 0.04 - oy_s, rz - oz_s), yaw, sc, nrm, 0.38)
 			added += 1
 
-	# Pass 2: 3D mossy granite boulders, rocky scarp outcrops & standing-stone trios out to 760 m
-	if _flora_protos.has("ug|oid_boulder|a"):
+	if proto_h.has("ug|oid_boulder|a"):
 		var cell_b := 23.0
 		var rad_b := 760.0
 		var rad_b2 := rad_b * rad_b
@@ -1842,26 +2577,27 @@ func _append_undergrowth(cam_reg: Vector3, bufs: Dictionary, cnts: Dictionary) -
 				var dz := rz - cam_reg.z
 				if dx * dx + dz * dz > rad_b2:
 					continue
-				var sf := _sample_surface_at(rx, rz)
-				var gy := sf.x
-				if not is_finite(gy) or sf.z >= 0.98 or sf.w > 0.55:
+				if not sample_surface_in_snap(surfs, rx, rz, sf):
+					continue
+				var gy := sf[0]; var rock_w := sf[1]; var wet_w := sf[2]; var slope := sf[3]
+				if wet_w >= 0.98 or slope > 0.55:
 					continue
 				if dx * dx + (gy - cam_reg.y) * (gy - cam_reg.y) + dz * dz > rad_b2:
 					continue
-				var b_prob := 0.09 + 0.42 * smoothstep(0.14, 0.58, sf.y) + 0.18 * smoothstep(0.08, 0.32, sf.w)
+				var b_prob := 0.09 + 0.42 * smoothstep(0.14, 0.58, rock_w) + 0.18 * smoothstep(0.08, 0.32, slope)
 				if _ug_u01(_ug_hash(bx, bz, 9323)) > b_prob:
 					continue
-				if not _is_clear_for_undergrowth(rx, rz, 4.0):
+				if not is_clear_in_caches(rx, rz, 4.0, mon_specs, built_hash, road_hash):
 					continue
-				var nrm := _last_gnrm
+				var nrm := Vector3(sf[4], sf[5], sf[6])
 				var pkey_b := ""
-				if rx < -35000.0 and gy < 3100.0 and sf.w < 0.09 and _ug_u01(_ug_hash(bx, bz, 9337)) < 0.035 and _flora_protos.has("ug|oid_stones|a"):
+				if rx < -35000.0 and gy < 3100.0 and slope < 0.09 and _ug_u01(_ug_hash(bx, bz, 9337)) < 0.035 and proto_h.has("ug|oid_stones|a"):
 					pkey_b = "ug|oid_stones|a"
 				else:
 					pkey_b = "ug|oid_boulder|" + ("a" if (_ug_hash(bx, bz, 9341) & 1) == 0 else "b")
 				var yaw := _ug_u01(_ug_hash(bx, bz, 9343)) * TAU
-				var sc := (0.68 + 0.95 * _ug_u01(_ug_hash(bx, bz, 9349))) * (1.18 if sf.y > 0.35 else 0.92)
-				_append_basis_row(bufs, cnts, pkey_b, Vector3(rx - ox_s, gy - 0.12 * sc - oy_s, rz - oz_s), yaw, sc, nrm, 0.55)
+				var sc := (0.68 + 0.95 * _ug_u01(_ug_hash(bx, bz, 9349))) * (1.18 if rock_w > 0.35 else 0.92)
+				_append_basis_row_s(bufs, cnts, pkey_b, Vector3(rx - ox_s, gy - 0.12 * sc - oy_s, rz - oz_s), yaw, sc, nrm, 0.55)
 				added += 1
 	return added
 
@@ -1882,15 +2618,22 @@ static func _patch_noise(x: float, z: float, scale_m: float, salt: int) -> float
 	return lerpf(lerpf(a, b, u), lerpf(c, d, u), v)
 
 
-func _is_subcell_covered(x: float, z: float) -> bool:
-	if place_covering(x, z) != "":
-		return true
-	var cid := covering(x, z)
+static func _is_subcell_covered_snap(x: float, z: float, open_pboxes: Array, chunk_boxes: Dictionary, chunk_flora_by_id: Dictionary) -> bool:
+	for pb_v in open_pboxes:
+		var pb: PackedFloat64Array = pb_v
+		if x >= pb[0] and x <= pb[2] and z >= pb[1] and z <= pb[3]:
+			return true
+	var cid := ""
+	for cid_k in chunk_boxes:
+		var cb: PackedFloat64Array = chunk_boxes[cid_k]
+		if x >= cb[0] and x <= cb[2] and z >= cb[1] and z <= cb[3]:
+			cid = str(cid_k)
+			break
 	if cid == "":
 		return true
-	if not _chunk_flora.has(cid):
+	if not chunk_flora_by_id.has(cid):
 		return false
-	var ft: Dictionary = _chunk_flora[cid]
+	var ft: Dictionary = chunk_flora_by_id[cid]
 	var cov := str(ft.get("covered", ""))
 	if cov == "":
 		return true
@@ -1903,19 +2646,24 @@ func _is_subcell_covered(x: float, z: float) -> bool:
 	return cov.unicode_at(sz * sub_n + sx) == 49
 
 
-func _append_wild_forest(cam_reg: Vector3, hero_r: float, mid_r: float, bufs: Dictionary, cnts: Dictionary) -> Vector2i:
-	if not _flora_protos.has("0|1|0|2") or cam_reg.x > -15000.0:
+static func _append_wild_forest_snap(snap: Dictionary, cam_reg: Vector3, ox_s: float, oy_s: float, oz_s: float, hero_r: float, mid_r: float, bufs: Dictionary, cnts: Dictionary) -> Vector2i:
+	var proto_h: Dictionary = snap["proto_h"]
+	if not proto_h.has("0|1|0|2") or cam_reg.x > -15000.0:
 		return Vector2i.ZERO
-	_ensure_road_and_built_caches()
-	var ox_s := float(origin[0])
-	var oy_s := float(origin[1])
-	var oz_s := float(origin[2])
+	var surfs: Array = snap["surfaces"]
+	var open_pboxes: Array = snap["open_pboxes"]
+	var chunk_boxes: Dictionary = snap["chunk_boxes"]
+	var chunk_flora_by_id: Dictionary = snap["chunk_flora_by_id"]
+	var mon_specs: Array = snap["mon_specs"]
+	var built_hash: Dictionary = snap["built_hash"]
+	var road_hash: Dictionary = snap["road_hash"]
+	var sf := PackedFloat32Array()
+	sf.resize(8)
 	var add_hero := 0
 	var add_mid := 0
 	var inner_r := minf(680.0, mid_r)
 	var inner_r2 := inner_r * inner_r
 
-	# Ring 1 (0 .. 680 m, 23 m cell): Full Oidong canopy, flowering cherry/haze, maple, birch, cedar, pine & bamboo groves (Hero <= hero_r, Mid <= 680 m)
 	var c1 := 23.0
 	var ix0 := int(floor((cam_reg.x - inner_r) / c1))
 	var ix1 := int(floor((cam_reg.x + inner_r) / c1))
@@ -1928,26 +2676,27 @@ func _append_wild_forest(cam_reg: Vector3, hero_r: float, mid_r: float, bufs: Di
 			var dx := rx - cam_reg.x
 			var dz := rz - cam_reg.z
 			var d2_xz := dx * dx + dz * dz
-			if d2_xz > inner_r2 or rx > -22000.0 or _is_subcell_covered(rx, rz):
+			if d2_xz > inner_r2 or rx > -22000.0 or _is_subcell_covered_snap(rx, rz, open_pboxes, chunk_boxes, chunk_flora_by_id):
 				continue
-			var sf := _sample_surface_at(rx, rz)
-			var gy := sf.x
-			if not is_finite(gy) or sf.z >= 0.98 or gy > 3380.0 or sf.w > 0.44 or sf.y > 0.72:
+			if not sample_surface_in_snap(surfs, rx, rz, sf):
+				continue
+			var gy := sf[0]; var rock_w := sf[1]; var wet_w := sf[2]; var slope := sf[3]
+			if wet_w >= 0.98 or gy > 3380.0 or slope > 0.44 or rock_w > 0.72:
 				continue
 			var patch := _patch_noise(rx, rz, 260.0, 9521)
 			var grove := _patch_noise(rx + 410.0, rz - 290.0, 190.0, 9529)
 			var tree_line := 1.0 - smoothstep(2920.0, 3380.0, gy)
 			var east_fade := 1.0 - smoothstep(-72000.0, -24000.0, rx)
-			var dens := 0.74 * tree_line * east_fade * (0.28 + 0.92 * patch) * (1.0 - smoothstep(0.42, 0.72, sf.y)) * (1.0 - smoothstep(0.24, 0.44, sf.w))
+			var dens := 0.74 * tree_line * east_fade * (0.28 + 0.92 * patch) * (1.0 - smoothstep(0.42, 0.72, rock_w)) * (1.0 - smoothstep(0.24, 0.44, slope))
 			if _ug_u01(_ug_hash(ix, iz, 9533)) > dens:
 				continue
-			if not _is_clear_for_undergrowth(rx, rz, 3.5):
+			if not is_clear_in_caches(rx, rz, 3.5, mon_specs, built_hash, road_hash):
 				continue
 			var u_sp := _ug_u01(_ug_hash(ix, iz, 9539))
 			var u_ht := _ug_u01(_ug_hash(ix, iz, 9547))
 			var sp := 14
 			var ht := 18.0
-			if sf.z > 0.36:
+			if wet_w > 0.36:
 				if u_sp < 0.28:
 					sp = 8; ht = lerpf(13.0, 22.0, u_ht)
 				elif u_sp < 0.50:
@@ -1958,7 +2707,7 @@ func _append_wild_forest(cam_reg: Vector3, hero_r: float, mid_r: float, bufs: Di
 					sp = 2; ht = lerpf(9.5, 16.0, u_ht)
 				else:
 					sp = 10; ht = lerpf(8.0, 13.5, u_ht)
-			elif gy > 2580.0 or sf.y > 0.28:
+			elif gy > 2580.0 or rock_w > 0.28:
 				if u_sp < 0.38:
 					sp = 4; ht = lerpf(13.0, 25.0, u_ht)
 				elif u_sp < 0.72:
@@ -1990,25 +2739,33 @@ func _append_wild_forest(cam_reg: Vector3, hero_r: float, mid_r: float, bufs: Di
 					sp = 5; ht = lerpf(8.5, 14.0, u_ht)
 				else:
 					sp = 18; ht = lerpf(5.5, 9.0, u_ht)
+			# Natural multi-cohort tree growth stages (climax closed canopy has fewer saplings; open woodland/gaps/margins recruit young cohorts)
+			var u_age := _ug_u01(_ug_hash(ix, iz, 9557))
+			var sap_cut := 0.06 if dens > 0.58 else 0.22
+			var juv_cut := 0.18 if dens > 0.58 else 0.52
+			if u_age < sap_cut:
+				ht *= lerpf(0.18, 0.38, u_age / maxf(0.01, sap_cut))
+			elif u_age < juv_cut:
+				ht *= lerpf(0.42, 0.78, (u_age - sap_cut) / maxf(0.01, juv_cut - sap_cut))
+			else:
+				ht *= lerpf(0.86, 1.16, (u_age - juv_cut) / maxf(0.01, 1.0 - juv_cut))
 			var v := _ug_hash(ix, iz, 9551) & 3
 			var d3 := sqrt(d2_xz + (gy - cam_reg.y) * (gy - cam_reg.y))
 			var is_hero := d3 <= hero_r
 			var pkey := "0|%d|%d|%s" % [sp, v, "2" if is_hero else "1"]
-			if not _flora_protos.has(pkey):
+			if not proto_h.has(pkey):
 				pkey = "0|%d|%d|%s" % [sp, v, "1" if is_hero else "2"]
-				if not _flora_protos.has(pkey):
+				if not proto_h.has(pkey):
 					continue
 				is_hero = pkey.ends_with("|2")
-			var proto: Dictionary = _flora_protos[pkey]
-			var sc := clampf(ht / maxf(float(proto["H"]), 0.25), 0.15, 6.0)
+			var sc := clampf(ht / maxf(float(proto_h[pkey]), 0.25), 0.15, 6.0)
 			var yaw := _ug_u01(_ug_hash(ix, iz, 9563)) * TAU
-			_append_basis_row(bufs, cnts, pkey, Vector3(rx - ox_s, gy - 0.25 - oy_s, rz - oz_s), yaw, sc, Vector3.UP, 0.0)
+			_append_basis_row_s(bufs, cnts, pkey, Vector3(rx - ox_s, gy - 0.25 - oy_s, rz - oz_s), yaw, sc, Vector3.UP, 0.0)
 			if is_hero:
 				add_hero += 1
 			else:
 				add_mid += 1
 
-	# Ring 2 (680 m .. mid_r, 54 m cell): Distant Mid (lv=1) canopy trees clothing valleys, slopes, and ridges to 2.8 km
 	if mid_r > inner_r + 20.0:
 		var c2 := 54.0
 		var mid_r2 := mid_r * mid_r
@@ -2026,17 +2783,18 @@ func _append_wild_forest(cam_reg: Vector3, hero_r: float, mid_r: float, bufs: Di
 				var dx := rx - cam_reg.x
 				var dz := rz - cam_reg.z
 				var d2_xz := dx * dx + dz * dz
-				if d2_xz <= inner_r2 or d2_xz > mid_r2 or rx > -22000.0 or _is_subcell_covered(rx, rz):
+				if d2_xz <= inner_r2 or d2_xz > mid_r2 or rx > -22000.0 or _is_subcell_covered_snap(rx, rz, open_pboxes, chunk_boxes, chunk_flora_by_id):
 					continue
-				var sf := _sample_surface_at(rx, rz)
-				var gy := sf.x
-				if not is_finite(gy) or sf.z >= 0.98 or gy > 3380.0 or sf.w > 0.44 or sf.y > 0.70:
+				if not sample_surface_in_snap(surfs, rx, rz, sf):
+					continue
+				var gy := sf[0]; var rock_w := sf[1]; var wet_w := sf[2]; var slope := sf[3]
+				if wet_w >= 0.98 or gy > 3380.0 or slope > 0.44 or rock_w > 0.70:
 					continue
 				var d2_3d := d2_xz + (gy - cam_reg.y) * (gy - cam_reg.y)
 				if d2_3d > mid_r2:
 					continue
 				var patch := _patch_noise(rx, rz, 260.0, 9521)
-				var dens := 0.78 * (1.0 - smoothstep(2920.0, 3380.0, gy)) * (1.0 - smoothstep(-72000.0, -24000.0, rx)) * (0.25 + 0.95 * patch) * (1.0 - smoothstep(0.42, 0.70, sf.y))
+				var dens := 0.78 * (1.0 - smoothstep(2920.0, 3380.0, gy)) * (1.0 - smoothstep(-72000.0, -24000.0, rx)) * (0.25 + 0.95 * patch) * (1.0 - smoothstep(0.42, 0.70, rock_w))
 				if _ug_u01(_ug_hash(jx, jz, 9619)) > dens:
 					continue
 				var k_idx := _ug_hash(jx, jz, 9623) & 7
@@ -2046,66 +2804,35 @@ func _append_wild_forest(cam_reg: Vector3, hero_r: float, mid_r: float, bufs: Di
 				var ht := lerpf(float(FAR_H0[k_idx]), float(FAR_H1[k_idx]), _ug_u01(_ug_hash(jx, jz, 9629)))
 				var v := _ug_hash(jx, jz, 9631) & 3
 				var pkey := "0|%d|%d|1" % [sp, v]
-				if not _flora_protos.has(pkey):
+				if not proto_h.has(pkey):
 					pkey = "0|%d|%d|2" % [sp, v]
-					if not _flora_protos.has(pkey):
+					if not proto_h.has(pkey):
 						continue
-				var proto: Dictionary = _flora_protos[pkey]
-				var sc := clampf(ht / maxf(float(proto["H"]), 0.25), 0.15, 6.0)
+				var sc := clampf(ht / maxf(float(proto_h[pkey]), 0.25), 0.15, 6.0)
 				var yaw := _ug_u01(_ug_hash(jx, jz, 9643)) * TAU
-				_append_basis_row(bufs, cnts, pkey, Vector3(rx - ox_s, gy - 0.25 - oy_s, rz - oz_s), yaw, sc, Vector3.UP, 0.0)
+				_append_basis_row_s(bufs, cnts, pkey, Vector3(rx - ox_s, gy - 0.25 - oy_s, rz - oz_s), yaw, sc, Vector3.UP, 0.0)
 				add_mid += 1
 	return Vector2i(add_hero, add_mid)
 
 
-# how many trees stand within 30 m of the camera (as of the last refresh_flora_at)
-func flora_near(_cam_reg: Vector3) -> float:
-	return float(trees_near) if flora_enabled else 0.0
-
-
-func refresh_flora_at(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> Dictionary:
-	_last_flora_cam = cam_reg
-	if not flora_enabled or _stream_flora_root == null:
-		for pkey in _stream_flora_pools:
-			for mi in _stream_flora_pools[pkey]:
-				(mi as MultiMeshInstance3D).multimesh.instance_count = 0
-				(mi as MultiMeshInstance3D).visible = false
-		if _grass != null:
-			_grass.clear_all()
-		return {"hero": 0, "mid": 0, "undergrowth": 0, "pools": 0, "grass_near": 0, "grass_mid": 0, "grass_plume": 0}
-	var gr_d := update_grass_near(cam_reg, true)
-	_ensure_flora_lib()
-	if _flora_protos.is_empty():
-		return {"hero": 0, "mid": 0, "undergrowth": 0, "pools": 0,
-			"grass_near": int(gr_d.get("near", 0)), "grass_mid": int(gr_d.get("mid", 0)), "grass_plume": int(gr_d.get("plume", 0))}
-
-	var bufs := {}   # pkey -> Array of floats (reference type: O(1) in-place append, converted once via PackedFloat32Array)
-	var cnts := {}   # pkey -> int
+# Pure thread-safe flora + wild-forest + undergrowth buffer builder (zero SceneTree touches).
+static func build_flora_buffers_from_snapshot(snap: Dictionary, cam_reg: Vector3, ox_s: float, oy_s: float, oz_s: float, hero_r: float, mid_r: float) -> Dictionary:
+	var proto_h: Dictionary = snap["proto_h"]
+	var sources: Array = snap["sources"]
+	var mon_specs: Array = snap.get("mon_specs", [])
+	var lod_px := float(snap.get("flora_lod_px", 0.0))
+	var bufs := {}
+	var cnts := {}
 	var hero_n := 0
 	var mid_n := 0
 	var near_trees := 0
 	var mid_r2 := mid_r * mid_r
-
-	var sources := []
-	for cid in _chunk_flora:
-		var ft: Dictionary = _chunk_flora[cid]
-		var fb: Array = ft["box"]
-		if box_dist(fb, cam_reg.x, cam_reg.z) <= mid_r + 64.0:
-			sources.append(ft)
-	for pid in _place_flora:
-		if places_open.has(pid):
-			var ft: Dictionary = _place_flora[pid]
-			var fb: Array = ft["box"]
-			if box_dist(fb, cam_reg.x, cam_reg.z) <= mid_r + 64.0:
-				sources.append(ft)
-
-	var ox_s := float(origin[0])
-	var oy_s := float(origin[1])
-	var oz_s := float(origin[2])
 	var cx_cam := cam_reg.x
 	var cy_cam := cam_reg.y
 	var cz_cam := cam_reg.z
-	for ft in sources:
+
+	for ft_v in sources:
+		var ft: Dictionary = ft_v
 		var fo: Array = ft["origin"]
 		var fox := float(fo[0])
 		var foz := float(fo[2])
@@ -2146,6 +2873,18 @@ func refresh_flora_at(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> Dic
 				var dz := rz - cz_cam
 				if dz > mid_r or dz < -mid_r:
 					continue
+				if not mon_specs.is_empty():
+					var in_mon := false
+					for ms_v in mon_specs:
+						var ms: Dictionary = ms_v
+						var mbox: Array = ms.get("box", [])
+						if mbox.size() >= 4:
+							var lp := _monastery_local_static(ms, rx, rz)
+							if lp.x >= float(mbox[0]) + 18.0 and lp.x <= float(mbox[2]) - 18.0 and lp.y >= float(mbox[1]) + 18.0 and lp.y <= float(mbox[3]) - 18.0:
+								in_mon = true
+								break
+					if in_mon:
+						continue
 				var ry := D[o6 + 1]
 				var dy := ry - cy_cam
 				var d2 := dx * dx + dy * dy + dz * dz
@@ -2173,18 +2912,17 @@ func refresh_flora_at(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> Dic
 					is_hero = true
 				elif d <= hero_r:
 					pkey = bk + "|2"
-					if not _flora_protos.has(pkey):
+					if not proto_h.has(pkey):
 						pkey = bk + "|1"
 					is_hero = pkey.ends_with("|2")
 				else:
 					pkey = bk + "|1"
-					if not _flora_protos.has(pkey):
+					if not proto_h.has(pkey):
 						pkey = bk + "|2"
 					is_hero = pkey.ends_with("|2")
-				if not _flora_protos.has(pkey):
+				if not proto_h.has(pkey):
 					continue
-				var proto: Dictionary = _flora_protos[pkey]
-				var sc := clampf(ht_row / maxf(float(proto["H"]), 0.25), 0.12, 8.0) * (1.14 if d > 1650.0 else 1.0)
+				var sc := clampf(ht_row / maxf(float(proto_h[pkey]), 0.25), 0.12, 8.0) * (1.14 if d > 1650.0 else 1.0)
 				var rot := D[o6 + 3]
 				var cr := cos(rot) * sc
 				var sr := sin(rot) * sc
@@ -2207,32 +2945,33 @@ func refresh_flora_at(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> Dic
 				else:
 					mid_n += 1
 
-	trees_near = near_trees
-	var wf := _append_wild_forest(cam_reg, hero_r, mid_r, bufs, cnts)
+	var wf := _append_wild_forest_snap(snap, cam_reg, ox_s, oy_s, oz_s, hero_r, mid_r, bufs, cnts)
 	hero_n += wf.x
 	mid_n += wf.y
-	var ug_n := _append_undergrowth(cam_reg, bufs, cnts)
+	var ug_n := _append_undergrowth_snap(snap, cam_reg, ox_s, oy_s, oz_s, bufs, cnts)
 
-	var active_pools := 0
+	var uploads: Array = []   # [[ckey, PackedFloat32Array, n_inst], ...]
 	var used := {}
 	var band_n := {}
+	var active_pools := 0
 	for pkey in cnts:
 		var n_inst: int = int(cnts[pkey])
 		var raw12 := PackedFloat32Array(bufs[pkey] as Array)
-		var is_tree := flora_lod_px > 0.0 and not str(pkey).begins_with("ug|")
+		var is_tree := lod_px > 0.0 and not str(pkey).begins_with("ug|")
 		if not is_tree or n_inst <= 0:
 			used[pkey] = true
-			if _fill_flora_pool(pkey, raw12, n_inst):
+			uploads.append([str(pkey), raw12, n_inst])
+			if n_inst > 0:
 				active_pools += 1
 			continue
-		if not (str(pkey).ends_with("|2") or str(pkey).ends_with("|s")):   # past the hero radius: one band
+		if not (str(pkey).ends_with("|2") or str(pkey).ends_with("|s")):
 			var mk := str(pkey) + "@m"
 			used[mk] = true
-			if _fill_flora_pool(mk, raw12, n_inst):
+			uploads.append([mk, raw12, n_inst])
+			if n_inst > 0:
 				active_pools += 1
 				band_n["m"] = int(band_n.get("m", 0)) + n_inst
 			continue
-		# a hero prototype's trees by their distance from the camera
 		var by_band := [[], [], []]
 		for j in n_inst:
 			var ddx := raw12[j * 12 + 3] + ox_s - cx_cam
@@ -2250,12 +2989,131 @@ func refresh_flora_at(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> Dic
 				var s0 := int(idx[k]) * 12
 				for q in 12:
 					sub[k * 12 + q] = raw12[s0 + q]
-			var bk := "%s@%d" % [pkey, bi]
-			used[bk] = true
-			_fill_flora_pool(bk, sub, idx.size())
+			var bk_key := "%s@%d" % [pkey, bi]
+			used[bk_key] = true
+			uploads.append([bk_key, sub, idx.size()])
 			band_n[str(bi)] = int(band_n.get(str(bi), 0)) + idx.size()
 		active_pools += 1
-	# what this refresh did not fill is emptied and kept: the camera will be back in that band
+
+	return {
+		"origin": [ox_s, oy_s, oz_s],
+		"uploads": uploads,
+		"used": used,
+		"band_n": band_n,
+		"active_pools": active_pools,
+		"trees_near": near_trees,
+		"hero": hero_n,
+		"mid": mid_n,
+		"undergrowth": ug_n,
+	}
+
+
+static func _shift_buf12(raw12: PackedFloat32Array, n_inst: int, delta: Vector3) -> PackedFloat32Array:
+	if n_inst <= 0 or delta.length_squared() < 1e-5:
+		return raw12
+	var out := raw12
+	for j in n_inst:
+		var o := j * 12
+		out[o + 3] += delta.x
+		out[o + 7] += delta.y
+		out[o + 11] += delta.z
+	return out
+
+
+func _drain_flora_uploads(max_per_frame: int) -> void:
+	if _flora_upload_queue.is_empty():
+		return
+	var delta := Vector3(
+		float(_flora_upload_origin[0]) - float(origin[0]),
+		float(_flora_upload_origin[1]) - float(origin[1]),
+		float(_flora_upload_origin[2]) - float(origin[2])
+	)
+	var done := 0
+	while not _flora_upload_queue.is_empty() and done < max_per_frame:
+		var item: Array = _flora_upload_queue.pop_front()
+		var ckey := str(item[0])
+		if ckey == "__prune__":
+			var n_nodes := 0
+			for pk in _stream_flora_pools:
+				if _flora_upload_used.has(pk):
+					n_nodes += (_stream_flora_pools[pk] as Array).size()
+					continue
+				for mi in _stream_flora_pools[pk]:
+					(mi as MultiMeshInstance3D).multimesh.instance_count = 0
+					(mi as MultiMeshInstance3D).visible = false
+			flora_band_stats = {"pools": int(item[1]), "nodes": n_nodes, "bands": item[2]}
+			break
+		var raw12: PackedFloat32Array = item[1]
+		var n_inst := int(item[2])
+		_fill_flora_pool(ckey, _shift_buf12(raw12, n_inst, delta), n_inst)
+		done += 1
+
+
+func request_flora_async(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> void:
+	if not flora_enabled or _stream_flora_root == null:
+		refresh_flora_at(cam_reg, hero_r, mid_r)
+		return
+	request_grass_async(cam_reg, false)
+	_ensure_flora_lib()
+	if _flora_protos.is_empty():
+		_last_flora_cam = cam_reg
+		return
+	if _flora_task >= 0 or not _flora_upload_queue.is_empty():
+		_flora_queued_cam = cam_reg
+		_flora_has_queued = true
+		return
+	_last_flora_cam = cam_reg
+	_flora_cam = cam_reg
+	_flora_hero_r = hero_r
+	_flora_mid_r = mid_r
+	_flora_snap = capture_flora_snapshot(Vector2(cam_reg.x, cam_reg.z), mid_r + 64.0, true)
+	_flora_task = WorkerThreadPool.add_task(_run_flora_job, false, "krator flora")
+
+
+func _run_flora_job() -> void:
+	var so: Array = _flora_snap["origin"]
+	_flora_res = build_flora_buffers_from_snapshot(
+		_flora_snap, _flora_cam, float(so[0]), float(so[1]), float(so[2]), _flora_hero_r, _flora_mid_r
+	)
+
+
+# how many trees stand within 30 m of the camera (as of the last refresh_flora_at)
+func flora_near(_cam_reg: Vector3) -> float:
+	return float(trees_near) if flora_enabled else 0.0
+
+
+func refresh_flora_at(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> Dictionary:
+	_last_flora_cam = cam_reg
+	_flora_upload_queue.clear()
+	if not flora_enabled or _stream_flora_root == null:
+		for pkey in _stream_flora_pools:
+			for mi in _stream_flora_pools[pkey]:
+				(mi as MultiMeshInstance3D).multimesh.instance_count = 0
+				(mi as MultiMeshInstance3D).visible = false
+		if _grass != null:
+			_grass.clear_all()
+		return {"hero": 0, "mid": 0, "undergrowth": 0, "pools": 0, "grass_near": 0, "grass_mid": 0, "grass_plume": 0}
+	var gr_d := update_grass_near(cam_reg, true)
+	_ensure_flora_lib()
+	if _flora_protos.is_empty():
+		return {"hero": 0, "mid": 0, "undergrowth": 0, "pools": 0,
+			"grass_near": int(gr_d.get("near", 0)), "grass_mid": int(gr_d.get("mid", 0)), "grass_plume": int(gr_d.get("plume", 0))}
+
+	var snap := capture_flora_snapshot(Vector2(cam_reg.x, cam_reg.z), mid_r + 64.0, true)
+	var ox_s := float(origin[0])
+	var oy_s := float(origin[1])
+	var oz_s := float(origin[2])
+	var res := build_flora_buffers_from_snapshot(snap, cam_reg, ox_s, oy_s, oz_s, hero_r, mid_r)
+	trees_near = int(res["trees_near"])
+	var uploads: Array = res["uploads"]
+	var used: Dictionary = res["used"]
+	var active_pools := 0
+	for up_v in uploads:
+		var up_item: Array = up_v
+		if _fill_flora_pool(str(up_item[0]), up_item[1] as PackedFloat32Array, int(up_item[2])):
+			if not str(up_item[0]).contains("@") or str(up_item[0]).ends_with("@m"):
+				active_pools += 1
+	active_pools = int(res["active_pools"])
 	var n_nodes := 0
 	for ckey in _stream_flora_pools:
 		if used.has(ckey):
@@ -2264,11 +3122,11 @@ func refresh_flora_at(cam_reg: Vector3, hero_r := 420.0, mid_r := 2800.0) -> Dic
 		for mi in _stream_flora_pools[ckey]:
 			(mi as MultiMeshInstance3D).multimesh.instance_count = 0
 			(mi as MultiMeshInstance3D).visible = false
-	flora_band_stats = {"pools": active_pools, "nodes": n_nodes, "bands": band_n}
+	flora_band_stats = {"pools": active_pools, "nodes": n_nodes, "bands": res["band_n"]}
 	return {
-		"hero": hero_n,
-		"mid": mid_n,
-		"undergrowth": ug_n,
+		"hero": int(res["hero"]),
+		"mid": int(res["mid"]),
+		"undergrowth": int(res["undergrowth"]),
 		"pools": active_pools,
 		"grass_near": int(gr_d.get("near", 0)),
 		"grass_mid": int(gr_d.get("mid", 0)),

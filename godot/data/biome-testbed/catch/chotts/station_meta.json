@@ -1,0 +1,71 @@
+{
+  "biome": "catch",
+  "station": "chotts",
+  "page": "biomes/catch/dist/catch.html",
+  "box": [
+    -64,
+    -688,
+    416,
+    -208
+  ],
+  "hero_view": {
+    "name": "The sand sea from a star dune",
+    "pos": [
+      388,
+      372.5,
+      -660
+    ],
+    "target": [
+      -962.32,
+      330,
+      644.13
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The sand sea from a star dune",
+      "pos": [
+        388,
+        372.5,
+        -660
+      ],
+      "target": [
+        -962.32,
+        330,
+        644.13
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "Something under the sand",
+      "pos": [
+        193.94,
+        354.56,
+        -253
+      ],
+      "target": [
+        211.94,
+        352.62,
+        -289
+      ],
+      "agl": 2.2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 2,
+    "instances": 125,
+    "buckets": 10,
+    "triangles": 15320,
+    "materials": 17,
+    "textures": 4,
+    "records": 5,
+    "errors": 0,
+    "hazards": 1
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

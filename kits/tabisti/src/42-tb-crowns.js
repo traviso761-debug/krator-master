@@ -435,13 +435,15 @@ function tbPishtaqPortal(x,y0,z,yaw,w,h,o){
  }
 }
 
-/* Catenary silk or canvas sun-velarium awning shading souq alleys & courtyards while allowing hot air to escape! */
+/* Catenary silk or canvas sun-velarium awning shading souq alleys & courtyards while allowing hot air to escape!
+   Supported by 4 slender carved cedar ustun posts on alabaster plinth bases with bronze corner finials and tie-bars. */
 function tbSunVelarium(x0,z0,x1,z1,y0,wSpan,o){
  o=o||{};
  const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);
  if(L<.5)return;
- const yaw=Math.atan2(dx,dz),wid=wSpan==null?3.2:wSpan;
+ const yaw=Math.atan2(dx,dz),wid=wSpan==null?3.2:wSpan,yFoot=o.yFoot==null?0:o.yFoot;
  const mk=o.mk||'silk',col=o.col==null?P(o.pal||'silk'):o.col;
+ const uCol=P('ustun'),aCol=P('alabaster'),bCol=P('bronze');
  W((x0+x1)/2,0,(z0+z1)/2,yaw,()=>{
   svNoWalk(()=>{
    const nSeg=4,sag=.28;
@@ -451,8 +453,18 @@ function tbSunVelarium(x0,z0,x1,z1,y0,wSpan,o){
     const yA=y0-Math.sin(f0*PI)*sag,yB=y0-Math.sin(f1*PI)*sag;
     poly(mk,[[-wid/2,yA,zA],[wid/2,yA,zA],[wid/2,yB,zB],[-wid/2,yB,zB]],col);
    }
+   if(o.posts!==false&&y0-yFoot>.6){
+    const baseH=Math.min(.58,(y0-yFoot)*.25);
+    for(const sx of [-wid/2,wid/2])for(const sz of [-L/2,L/2]){
+     if(o.skipBackPosts&&sz<0)continue;
+     cyl('alabaster',sx,yFoot,sz,.14,baseH,aCol,8);
+     cyl('ustun',sx,yFoot+baseH,sz,.062,y0-yFoot-baseH,uCol,8);
+     cyl('bronze',sx,y0-.08,sz,.085,.08,bCol,8);
+    }
+    for(const sz of [-L/2,L/2])box('bronze',0,y0-.02,sz,wid,.035,.035,bCol);
+   }
    for(const sx of [-wid/2,wid/2])for(const sz of [-L/2,L/2]){
-    sph('bronze',sx,y0+.03,sz,.055,P('bronze'),1,6);
+    sph('bronze',sx,y0+.03,sz,.055,bCol,1,6);
    }
   });
  });

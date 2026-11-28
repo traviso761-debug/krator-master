@@ -8,9 +8,12 @@
 extends RefCounted
 
 const INTERIOR_SHADER := preload("res://shaders/library_interior.gdshader")
+const HELD_WATER_SHADER := preload("res://shaders/held_water.gdshader")
 # L4 (GODOT-LOOK-PLAN.md 6.4): the line the ambient variant is made without (ambient_shader)
 const AMBIENT_OFF_LINE := "render_mode ambient_light_disabled;"
 static var _ambient_shader: Shader = null
+static var _twosided_shader: Shader = null
+static var _twosided_ambient_shader: Shader = null
 const CELL_M := 16.0
 const INDOOR_LAYER := 2
 # a skylight's pool light this far over the eye at most (KROOMLIGHT.pickPool's o.skyFill default)
@@ -71,9 +74,35 @@ static func _build_room_light_tex(rtab: Dictionary) -> Dictionary:
 	}
 
 
+static func twosided_shader(ambient := false) -> Shader:
+	if not ambient:
+		if _twosided_shader == null:
+			_twosided_shader = Shader.new()
+			_twosided_shader.code = INTERIOR_SHADER.code.replace(AMBIENT_OFF_LINE, "render_mode ambient_light_disabled, cull_disabled;\n#define K_INTERIOR_TWOSIDED")
+		return _twosided_shader
+	if _twosided_ambient_shader == null:
+		_twosided_ambient_shader = Shader.new()
+		_twosided_ambient_shader.code = INTERIOR_SHADER.code.replace(AMBIENT_OFF_LINE, "render_mode cull_disabled;\n#define K_ROOM_AMBIENT\n#define K_INTERIOR_TWOSIDED")
+	return _twosided_ambient_shader
+
+
+static func _is_twosided_source(src: Material) -> bool:
+	if src is ShaderMaterial:
+		var sh := (src as ShaderMaterial).shader
+		if sh != null:
+			var rp := sh.resource_path
+			if rp.contains("twosided") or rp.contains("double") or rp.contains("cutout") or sh.code.contains("cull_disabled"):
+				return true
+	elif src is BaseMaterial3D:
+		return (src as BaseMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED
+	return false
+
+
 static func _make_interior_material(src: Material, room_tex: Texture2D, instanced: bool, mat_list: Array) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
-	sm.shader = INTERIOR_SHADER
+	var is_two := _is_twosided_source(src)
+	sm.shader = twosided_shader(false) if is_two else INTERIOR_SHADER
+	sm.set_meta("krator_twosided", is_two)
 	sm.set_shader_parameter("room_light_tex", room_tex)
 	sm.set_shader_parameter("use_instancing_room", instanced)
 	sm.set_shader_parameter("use_corner_ao", true)
@@ -260,6 +289,48 @@ static func _append_shell_tri(
 	out_col.append(Color(cc.r, cc.g, cc.b, ao_c))
 
 
+static func _is_trim_overlay_bucket(bname: String) -> bool:
+	return (
+		bname.begins_with("v-gilt")
+		or bname.begins_with("gilt")
+		or bname.begins_with("v-mandala")
+		or bname.begins_with("mandala")
+		or bname.begins_with("rug")
+		or bname.begins_with("mosaic")
+		or bname.begins_with("mural")
+		or bname.begins_with("glyph")
+		or bname.begins_with("v-glyphband")
+		or bname.begins_with("valance")
+		or bname.begins_with("sign:")
+		or bname.begins_with("ban:")
+		or bname.begins_with("MeshBasicMaterial")
+	)
+
+
+static func _nudge_mesh_along_normals(mi: MeshInstance3D, eps: float) -> void:
+	if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
+		return
+	var arr := mi.mesh.surface_get_arrays(0)
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL] if arr[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
+	if V.is_empty() or N.size() != V.size():
+		return
+	var nv := PackedVector3Array()
+	nv.resize(V.size())
+	for i in V.size():
+		var nrm := N[i]
+		var nlen := nrm.length()
+		nv[i] = V[i] + (nrm / nlen if nlen > 1e-4 else Vector3.UP) * eps
+	var earr := arr.duplicate()
+	earr[Mesh.ARRAY_VERTEX] = nv
+	var nm := ArrayMesh.new()
+	var smat := mi.mesh.surface_get_material(0)
+	nm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, earr)
+	if smat != null:
+		nm.surface_set_material(0, smat)
+	mi.mesh = nm
+
+
 static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var rtab: Dictionary = imeta.get("room_table", {})
@@ -289,6 +360,14 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 	var corner_ao_max := 0.0
 
 	var buckets := mon.get_node_or_null("Buckets")
+	var has_explicit_interiors := false
+	if buckets != null:
+		for ch0 in buckets.get_children():
+			if ch0 is MeshInstance3D and (ch0 as Node).has_meta("krator"):
+				var km0: Dictionary = (ch0 as Node).get_meta("krator", {})
+				if str(km0.get("name", "")).begins_with("interiors:"):
+					has_explicit_interiors = true
+					break
 	if buckets != null:
 		for ch in buckets.get_children():
 			if not (ch is MeshInstance3D):
@@ -298,12 +377,39 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 				continue
 			var km: Dictionary = mi.get_meta("krator", {}) if mi.has_meta("krator") else {}
 			var bname := str(km.get("name", ""))
+			var bclean := bname.trim_prefix("interiors:")
 			var blabel := str(km.get("label", ""))
-			# Skip unlit, additive, signage, or transparent water-droplet buckets
-			if bname.begins_with("pane") or bname.begins_with("glow") or bname.begins_with("v-glyphband") or bname.begins_with("v-field") or bname.begins_with("still") or bname.begins_with("MeshBasicMaterial") or bname.begins_with("awn:") or bname.begins_with("ban:") or bname.begins_with("sign:") or bname.begins_with("em:"):
+			if bclean.begins_with("glass"):
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
-			var pure_indoor := blabel.begins_with("interiors:") or bname.begins_with("v-") or bname.begins_with("furniture:")
-			var mixed_indoor := not pure_indoor and blabel.find("interiors:") >= 0
+			if bclean.begins_with("still"):
+				var hw_mat := ShaderMaterial.new()
+				hw_mat.shader = HELD_WATER_SHADER
+				mi.material_override = hw_mat
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.layers = 1 | INDOOR_LAYER
+				continue
+			# Skip unlit, additive, or signage buckets (nudge flush plaques/glyphbands off walls;
+			# boost glow flame cores so real wicks/lanterns visibly outshine their reflections)
+			if bclean.begins_with("pane") or bclean.begins_with("glow") or bclean.begins_with("v-glyphband") or bclean.begins_with("v-field") or bclean.begins_with("MeshBasicMaterial") or bclean.begins_with("awn:") or bclean.begins_with("ban:") or bclean.begins_with("sign:") or bclean.begins_with("em:"):
+				if _is_trim_overlay_bucket(bclean):
+					_nudge_mesh_along_normals(mi, 0.008)
+				if bclean.begins_with("glow"):
+					var gm_src: Material = mi.material_override if mi.material_override != null else mi.mesh.surface_get_material(0)
+					if gm_src is ShaderMaterial:
+						var gm := (gm_src as ShaderMaterial).duplicate() as ShaderMaterial
+						gm.set_shader_parameter("colour", Vector3(2.1, 1.75, 1.05))
+						gm.set_shader_parameter("unlit", true)
+						mi.material_override = gm
+					elif gm_src is StandardMaterial3D:
+						var sm_g := (gm_src as StandardMaterial3D).duplicate() as StandardMaterial3D
+						sm_g.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+						sm_g.albedo_color = Color(2.1, 1.75, 1.05)
+						mi.material_override = sm_g
+				continue
+			var pure_indoor := bname.begins_with("interiors:") or blabel.begins_with("interiors:") or bname.begins_with("v-") or bname.begins_with("furniture:")
+			# Never steal exterior architecture triangles into IndoorShells when explicit `interiors:*` buckets exist!
+			var mixed_indoor := (not has_explicit_interiors) and (not pure_indoor) and blabel.find("interiors:") >= 0
 			if not pure_indoor and not mixed_indoor:
 				continue
 
@@ -328,7 +434,8 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 			var ext_idx := PackedInt32Array()
 
 			# Subdivide large planar room shell tris 1 pass so corner creases stay crisp and fast (<1.5 s)
-			var subdiv_d := 1 if (bname.begins_with("wall") or bname.begins_with("paving") or bname.begins_with("wood") or bname.begins_with("v-stone") or bname.begins_with("v-paving")) else 0
+			var subdiv_d := 1 if (bclean.begins_with("wall") or bclean.begins_with("paving") or bclean.begins_with("wood") or bclean.begins_with("v-stone") or bclean.begins_with("v-paving")) else 0
+			var trim_eps := 0.008 if _is_trim_overlay_bucket(bclean) else 0.0
 			var empty_b := PackedFloat32Array()
 
 			for t in tri_cnt:
@@ -339,10 +446,14 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 				var na := N[i0] if has_n else Vector3.UP
 				var nb := N[i1] if has_n else Vector3.UP
 				var nc := N[i2] if has_n else Vector3.UP
-				var fn := (na + nb + nc).normalized()
+				var fn_raw := na + nb + nc
+				var fn := fn_raw / fn_raw.length() if fn_raw.length() > 1e-4 else (vb - va).cross(vc - va).normalized()
 				var ctr := (va + vb + vc) * (1.0 / 3.0) + org_v
 				var ri := _match_room(ridx, ctr, fn, pure_indoor)
 				if ri >= 0 or pure_indoor:
+					if trim_eps > 0.0:
+						var dn := fn * trim_eps
+						va += dn; vb += dn; vc += dn
 					var rm_b: PackedFloat32Array = entries[ri]["b"] if ri >= 0 else empty_b
 					var rm_u: float = float(entries[ri]["u"]) if ri >= 0 else fb_u
 					var uva := UV0[i0] if has_uv else Vector2.ZERO
@@ -418,8 +529,8 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 				imi.mesh = imesh
 				imi.material_override = imat
 				imi.layers = INDOOR_LAYER
-				imi.visibility_range_end = 160.0
-				imi.visibility_range_end_margin = 16.0
+				imi.visibility_range_end = 240.0
+				imi.visibility_range_end_margin = 24.0
 				imi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if can_cast else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				imi.set_meta("krator", km)
 				if mi.has_meta("krator_record_ids"):
@@ -428,6 +539,7 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 
 			if ext_idx.is_empty():
 				mi.visible = false
+				mi.set_meta("krator_indoor_consumed", true)
 			elif mixed_indoor:
 				ext_kept_tris += ext_idx.size() / 3
 				var earr := arr.duplicate()
@@ -495,12 +607,16 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 			var fsrc: Material = fmmi.material_override
 			if fsrc == null and fmm.mesh != null and fmm.mesh.get_surface_count() > 0:
 				fsrc = fmm.mesh.surface_get_material(0)
+			var is_glow_furn := str(km_i.get("material", "")).contains(":glow") or str(km_i.get("name", "")).contains("flame") or str(km_i.get("name", "")).contains("wick")
+			var cache_key = str(fsrc.get_instance_id()) + ("|glow" if is_glow_furn else "") if fsrc != null else ("null|glow" if is_glow_furn else "null")
 			var fmat: ShaderMaterial
-			if furn_mat_cache.has(fsrc):
-				fmat = furn_mat_cache[fsrc]
+			if furn_mat_cache.has(cache_key):
+				fmat = furn_mat_cache[cache_key]
 			else:
 				fmat = _make_interior_material(fsrc, room_tex, true, mat_list)
-				furn_mat_cache[fsrc] = fmat
+				if is_glow_furn:
+					fmat.set_shader_parameter("unlit", true)
+				furn_mat_cache[cache_key] = fmat
 
 			# Split out any outdoor Debate Court instances onto a small outdoor sibling MultiMesh
 			if not out_rows.is_empty():
@@ -539,7 +655,7 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 			for ii in in_rows.size():
 				var s0 := in_rows[ii] * fstride
 				var fp_v := Vector3(fbuf[s0 + 3], fbuf[s0 + 7], fbuf[s0 + 11])
-				var fck := Vector3i.ZERO if in_rows.size() <= 350 else Vector3i(int(floor(fp_v.x / 36.0)), int(floor(fp_v.y / 12.0)), int(floor(fp_v.z / 36.0)))
+				var fck := Vector3i.ZERO if in_rows.size() <= 16 else Vector3i(int(floor(fp_v.x / 36.0)), int(floor(fp_v.y / 12.0)), int(floor(fp_v.z / 36.0)))
 				if not f_cells.has(fck):
 					f_cells[fck] = []
 				(f_cells[fck] as Array).append(ii)
@@ -552,6 +668,8 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 				ibuf.resize(cnt_f * dst_stride)
 				var ipts := PackedVector3Array()
 				ipts.resize(cnt_f)
+				var lo_f := Vector3(INF, INF, INF)
+				var hi_f := Vector3(-INF, -INF, -INF)
 				for k_f in cnt_f:
 					var ii_f: int = int(idxs_f[k_f])
 					var s0 := in_rows[ii_f] * fstride
@@ -562,7 +680,11 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 					ibuf[d0 + c_off + 1] = in_fao[ii_f]
 					ibuf[d0 + c_off + 2] = 0.0
 					ibuf[d0 + c_off + 3] = 0.0
-					ipts[k_f] = Vector3(fbuf[s0 + 3], fbuf[s0 + 7], fbuf[s0 + 11])
+					var ipv := Vector3(fbuf[s0 + 3], fbuf[s0 + 7], fbuf[s0 + 11])
+					ipts[k_f] = ipv
+					lo_f = lo_f.min(ipv)
+					hi_f = hi_f.max(ipv)
+				var half_f := (hi_f - lo_f).length() * 0.5
 				var t_mmi: MultiMeshInstance3D
 				var t_mm: MultiMesh
 				if fci == 0:
@@ -587,8 +709,8 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 				t_mm.buffer = ibuf
 				t_mmi.material_override = fmat
 				t_mmi.layers = INDOOR_LAYER
-				t_mmi.visibility_range_end = 62.0
-				t_mmi.visibility_range_end_margin = 10.0
+				t_mmi.visibility_range_end = 185.0 + half_f
+				t_mmi.visibility_range_end_margin = 20.0
 				t_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				t_mmi.set_meta("furn_pts", ipts)
 				indoor_nodes.append(t_mmi)
@@ -636,13 +758,14 @@ static func set_room_ambient(mon: Node3D, on: bool) -> int:
 	if mon == null or not mon.has_meta("stage7_interiors"):
 		return 0
 	var st: Dictionary = mon.get_meta("stage7_interiors")
-	var sh := ambient_shader() if on else INTERIOR_SHADER
 	var n := 0
 	for m in st.get("materials", []):
 		var sm := m as ShaderMaterial
-		if sm != null and (sm.shader == INTERIOR_SHADER or sm.shader == _ambient_shader):
-			sm.shader = sh
-			n += 1
+		if sm != null:
+			var is_two := bool(sm.get_meta("krator_twosided", false))
+			if sm.shader == INTERIOR_SHADER or sm.shader == _ambient_shader or sm.shader == _twosided_shader or sm.shader == _twosided_ambient_shader:
+				sm.shader = twosided_shader(on) if is_two else (ambient_shader() if on else INTERIOR_SHADER)
+				n += 1
 	st["room_ambient"] = on
 	return n
 
@@ -680,12 +803,20 @@ static func pick_pool(
 	var by_id: Dictionary = rtab.get("byId", {})
 	if room_id == "" or not by_id.has(room_id):
 		return []
+	var wide_pool := max_lights > 12
 	var row: Dictionary = by_id[room_id]
 	var allowed := {room_id: 1}
 	for p in row.get("portals", []):
 		var pid := str(p)
 		if not allowed.has(pid):
 			allowed[pid] = 2
+	if wide_pool:
+		for p in row.get("portals", []):
+			var prow: Dictionary = by_id.get(str(p), {})
+			for p2 in prow.get("portals", []):
+				var pid2 := str(p2)
+				if not allowed.has(pid2):
+					allowed[pid2] = 3
 
 	var mat_at: Array = M.get("at", [0.0, 0.0, 0.0])
 	var m_orig := Vector3(float(mat_at[0]), float(mat_at[1]), float(mat_at[2]))
@@ -693,6 +824,7 @@ static func pick_pool(
 	var m_rot := Basis(Vector3.UP, ry)
 	var Ldict: Dictionary = imeta.get("lights", {})
 	var night_k := 1.0 - clampf(sun_up, 0.0, 1.0)
+	var win_reach := 110.0 if wide_pool else 26.0
 
 	var w_cand := []
 	if sun_up > 0.06 and not bool(row.get("vault", false)):
@@ -711,16 +843,20 @@ static func pick_pool(
 			var d2 := wp.distance_squared_to(lp)
 			if sky:
 				var up := maxf(0.0, lp.y - wp.y)
+				if up > 26.0:
+					continue
 				d2 = (wp.x - lp.x) * (wp.x - lp.x) + up * up + (wp.z - lp.z) * (wp.z - lp.z)
 				wp.y = minf(wp.y, lp.y + SKY_FILL)
-			if d2 > 26.0 * 26.0:
+			if d2 > win_reach * win_reach:
 				continue
-			var pen := 1.0 if tier == 1 else 3.2
+			var wd := sqrt(d2)
+			var wfade := (1.0 - smoothstep(85.0, 110.0, wd)) if wide_pool else 1.0
+			var pen := 1.0 if tier == 1 else (3.2 if tier == 2 else 6.0)
 			w_cand.append({
 				"score": d2 * pen,
 				"reg_pos": m_orig + m_rot * wp,
 				"color": Color(0.88, 0.93, 1.0),
-				"energy": 1.25 * sun_up * (1.0 if tier == 1 else 0.55) * ap,
+				"energy": 1.25 * sun_up * (1.0 if tier == 1 else (0.55 if tier == 2 else 0.35)) * ap * wfade,
 				"range": 15.0,
 				"shadow": false,
 				"kind": "window",
@@ -729,11 +865,19 @@ static func pick_pool(
 		w_cand.sort_custom(func(a, b): return float(a["score"]) < float(b["score"]))
 
 	var chosen := []
-	var max_w := mini(4, max_lights / 2)
+	var max_w := mini(12 if wide_pool else 4, max_lights / 2)
 	for wi in mini(max_w, w_cand.size()):
 		chosen.append(w_cand[wi])
 
 	var eff_night := maxf(night_k, clampf(1.0 - float(row.get("daylight", 0.0)) * 4.0, 0.0, 1.0))
+	var crowd_k := 1.0
+	if wide_pool:
+		var room_lamp_n := 0
+		for rl_cnt in Ldict.get("lamps", []):
+			if rl_cnt is Array and (rl_cnt as Array).size() >= 6 and str(rl_cnt[5]) == room_id:
+				room_lamp_n += 1
+		# Normalize per-lamp intensity when 20..71 votive/ceiling lamps in one room are all active together
+		crowd_k = clampf(pow(8.0 / float(maxi(room_lamp_n, 8)), 0.44), 0.36, 1.0)
 	var l_cand := []
 	for rl in Ldict.get("lamps", []):
 		if not (rl is Array) or (rl as Array).size() < 6:
@@ -744,17 +888,28 @@ static func pick_pool(
 		var ltier: int = int(allowed[lr])
 		var rp := Vector3(float(rl[0]), float(rl[1]), float(rl[2]))
 		var ld2 := rp.distance_squared_to(lp)
-		if ld2 > 28.0 * 28.0:
-			continue
+		if not wide_pool:
+			if ld2 > 28.0 * 28.0:
+				continue
+		else:
+			# Whole-room invariant: ALL lamps in the eye's room stay lit together regardless of distance across the hall;
+			# portal-linked adjacent rooms stay visible out to 125 m with a smooth fade past 95 m.
+			if ltier > 1 and ld2 > 125.0 * 125.0:
+				continue
+		var ld := sqrt(ld2)
+		var lfade := 1.0
+		if wide_pool and ltier > 1:
+			lfade = 1.0 - smoothstep(95.0, 125.0, ld)
 		var amp := float(rl[3])
-		var lrng := maxf(7.5, float(rl[4]) * 1.18)
-		var lpen := 0.5 if ltier == 1 else 2.8
+		var lrng := maxf(7.5, float(rl[4]) * (1.06 if wide_pool else 1.18))
+		var lpen := (0.02 if wide_pool else 0.5) if ltier == 1 else (2.8 if ltier == 2 else 5.5)
+		var e_base := (0.54 + 0.82 * eff_night) * (crowd_k if ltier == 1 else 0.65) if wide_pool else (0.78 + 1.15 * eff_night)
 		l_cand.append({
 			"score": ld2 * lpen / maxf(0.35, amp),
 			"in_eye_room": ltier == 1,
 			"reg_pos": m_orig + m_rot * rp,
 			"color": Color(1.0, 0.76, 0.44),
-			"energy": amp * (0.78 + 1.15 * eff_night) * (1.0 if ltier == 1 else 0.6),
+			"energy": amp * e_base * (1.0 if ltier == 1 else (0.60 if ltier == 2 else 0.38)) * lfade,
 			"range": lrng,
 			"shadow": false,
 			"kind": "lamp",

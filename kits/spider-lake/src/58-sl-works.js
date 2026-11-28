@@ -157,7 +157,7 @@ defBuilding({key:'sl_market_stalls',name:'Pergola Silk and Spice Market Row',see
   const py=slPlinth(14.8,8.4,.36,{stepW:3.2,stepRun:.7});
   slPergola(-6.8,-3.6,-.6,3.6,py,3.1,{lanterns:true});
   slPergola(.6,-3.6,6.8,3.6,py,3.1,{lanterns:true});
-  slShamiyana(-3.2,-3.2,3.2,3.2,py+3.25,py+3.85,py+4.45,P('silkCrimson'));
+  slShamiyana(-3.2,-3.2,3.2,3.2,py+3.1,py+3.85,py+4.45,P('silkCrimson'));
   slTarget(0,py,0,'market aisle');
   slFurnList([
    ['generic_trade_stall',-3.8,py,-1.4,0,{setting:'outdoor'}],
@@ -257,7 +257,7 @@ defBuilding({key:'sl_potter_kiln',name:'Celadon and Terracotta Kiln-Yard',seed:7
   });
   haloAt(3.4,py+.55,3.1,0xff8230,true);
   smokeAt(3.4,py+3.6,-2.9,{r:.3,kind:'fire'});
-  slShamiyana(1.4,1.8,5.4,4.5,py+1.4,py+3.2,py+3.7,P('silkSaffron'));
+  slShamiyana(1.4,1.8,5.4,4.5,py,py+3.2,py+3.75,P('silkSaffron'));
   slTarget(-2.7,py,0,'wheel room');
   slTarget(1.4,py,3.4,'kiln yard');
   slFurnList([

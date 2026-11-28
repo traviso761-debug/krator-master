@@ -68,6 +68,434 @@ static func onesided(m: Material) -> Material:
 	return t
 
 
+# A library material's beveled twin on LIB / LIB_TWOSIDED (never LIB_CUTOUT alpha cards or form_uv2 / unlit surfaces).
+static func beveled(m: Material, bevel_m := 0.045) -> Material:
+	var sm := m as ShaderMaterial
+	if sm == null or (sm.shader != LIB and sm.shader != LIB_TWOSIDED):
+		return m
+	if sm.get_shader_parameter("form_uv2") == true or sm.get_shader_parameter("unlit") == true:
+		return m
+	var cur_eb: Variant = sm.get_shader_parameter("edge_bevel")
+	if sm.get_shader_parameter("crease_uv2") == true and (cur_eb is float or cur_eb is int) and is_equal_approx(float(cur_eb), bevel_m):
+		return sm
+	var mk := "krator_bevel_%d" % int(round(bevel_m * 10000.0))
+	if sm.has_meta(mk):
+		return sm.get_meta(mk)
+	var t := sm.duplicate() as ShaderMaterial
+	t.set_shader_parameter("crease_uv2", true)
+	t.set_shader_parameter("edge_bevel", bevel_m)
+	for k in ["krator_twosided", "krator_onesided"]:
+		if t.has_meta(k):
+			t.remove_meta(k)
+	sm.set_meta(mk, t)
+	return t
+
+
+static func _uf_find(uf: PackedInt32Array, x: int) -> int:
+	var r := x
+	while uf[r] != r:
+		r = uf[r]
+	var cur := x
+	while cur != r:
+		var nxt := uf[cur]
+		uf[cur] = r
+		cur = nxt
+	return r
+
+
+# Zero-triangle procedural edge-bevel UV2 baker: groups flat coplanar triangles into architectural faces
+# (boxes, planks, beams, gables, hip wedges, cornices, frames, footings) and assigns normalized [-1..1]^2 face-edge
+# coordinates in UV2 while leaving curved surfaces (domes, spheres, posts, stupas) at (0, 0) so they stay smooth.
+# Never overwrites existing UV2 (such as core/export `form` or `wind` channels).
+static func bake_crease_uv2(arrays: Array, max_verts := 75000) -> bool:
+	if arrays.size() <= Mesh.ARRAY_TEX_UV2 or not (arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array):
+		return false
+	if arrays[Mesh.ARRAY_TEX_UV2] is PackedVector2Array and (arrays[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() > 0:
+		return false
+	var V: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var n_v: int = V.size()
+	if n_v < 3 or n_v != N.size() or n_v > max_verts or n_v > 0xFFFFFE:
+		return false
+	var has_idx: bool = arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() >= 3
+	var IDX: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if has_idx else PackedInt32Array()
+	var n_tri: int = int(IDX.size() / 3) if has_idx else int(n_v / 3)
+	if n_tri <= 0:
+		return false
+
+	var p0: Vector3 = V[0]
+	var pos_map := {}
+	var q_pos := PackedVector3Array()
+	var qv := PackedInt32Array()
+	qv.resize(n_v)
+	for vi in n_v:
+		var p: Vector3 = V[vi]
+		var qx: int = int(round((p.x - p0.x) * 500.0)) & 0x1FFFFF
+		var qy: int = int(round((p.y - p0.y) * 500.0)) & 0x1FFFFF
+		var qz: int = int(round((p.z - p0.z) * 500.0)) & 0x1FFFFF
+		var pkey: int = (qx << 42) | (qy << 21) | qz
+		if pos_map.has(pkey):
+			qv[vi] = int(pos_map[pkey])
+		else:
+			var nid: int = q_pos.size()
+			pos_map[pkey] = nid
+			q_pos.append(p)
+			qv[vi] = nid
+
+	var tri_flat := PackedByteArray()
+	tri_flat.resize(n_tri)
+	var tri_n := PackedVector3Array()
+	tri_n.resize(n_tri)
+	var uf := PackedInt32Array()
+	uf.resize(n_tri)
+	var edge_first := {}
+	var any_flat := false
+
+	for t in n_tri:
+		uf[t] = t
+		var i0: int = IDX[t * 3] if has_idx else t * 3
+		var i1: int = IDX[t * 3 + 1] if has_idx else t * 3 + 1
+		var i2: int = IDX[t * 3 + 2] if has_idx else t * 3 + 2
+		var n0: Vector3 = N[i0]
+		var n1: Vector3 = N[i1]
+		var n2: Vector3 = N[i2]
+		if n0.dot(n1) < 0.992 or n1.dot(n2) < 0.992 or n0.dot(n2) < 0.992:
+			tri_flat[t] = 0
+			continue
+		var fn: Vector3 = (n0 + n1 + n2).normalized()
+		if fn.length_squared() < 0.5:
+			tri_flat[t] = 0
+			continue
+		tri_flat[t] = 1
+		any_flat = true
+		tri_n[t] = fn
+		var q0: int = qv[i0]
+		var q1: int = qv[i1]
+		var q2: int = qv[i2]
+		if q0 != q1:
+			var ek01: int = (mini(q0, q1) << 24) | maxi(q0, q1)
+			if edge_first.has(ek01):
+				var pt01: int = int(edge_first[ek01])
+				if tri_n[pt01].dot(fn) > 0.94:
+					var ra0 := _uf_find(uf, pt01)
+					var rb0 := _uf_find(uf, t)
+					if ra0 != rb0:
+						uf[rb0] = ra0
+			else:
+				edge_first[ek01] = t
+		if q1 != q2:
+			var ek12: int = (mini(q1, q2) << 24) | maxi(q1, q2)
+			if edge_first.has(ek12):
+				var pt12: int = int(edge_first[ek12])
+				if tri_n[pt12].dot(fn) > 0.94:
+					var ra1 := _uf_find(uf, pt12)
+					var rb1 := _uf_find(uf, t)
+					if ra1 != rb1:
+						uf[rb1] = ra1
+			else:
+				edge_first[ek12] = t
+		if q2 != q0:
+			var ek20: int = (mini(q2, q0) << 24) | maxi(q2, q0)
+			if edge_first.has(ek20):
+				var pt20: int = int(edge_first[ek20])
+				if tri_n[pt20].dot(fn) > 0.94:
+					var ra2 := _uf_find(uf, pt20)
+					var rb2 := _uf_find(uf, t)
+					if ra2 != rb2:
+						uf[rb2] = ra2
+			else:
+				edge_first[ek20] = t
+
+	if not any_flat:
+		return false
+
+	var uv2 := PackedVector2Array()
+	uv2.resize(n_v)
+	var patches := {}
+	for t in n_tri:
+		if tri_flat[t] == 0:
+			continue
+		var r := _uf_find(uf, t)
+		var pd: Dictionary
+		if patches.has(r):
+			pd = patches[r]
+		else:
+			pd = {"n": tri_n[t], "v_set": {}, "q_set": {}, "edges": {}}
+			patches[r] = pd
+		var vs: Dictionary = pd["v_set"]
+		var qs: Dictionary = pd["q_set"]
+		var ed: Dictionary = pd["edges"]
+		var i0: int = IDX[t * 3] if has_idx else t * 3
+		var i1: int = IDX[t * 3 + 1] if has_idx else t * 3 + 1
+		var i2: int = IDX[t * 3 + 2] if has_idx else t * 3 + 2
+		vs[i0] = true; vs[i1] = true; vs[i2] = true
+		var q0: int = qv[i0]; var q1: int = qv[i1]; var q2: int = qv[i2]
+		qs[q0] = true; qs[q1] = true; qs[q2] = true
+		if q0 != q1:
+			var pk01: int = (mini(q0, q1) << 24) | maxi(q0, q1)
+			ed[pk01] = int(ed.get(pk01, 0)) + 1
+		if q1 != q2:
+			var pk12: int = (mini(q1, q2) << 24) | maxi(q1, q2)
+			ed[pk12] = int(ed.get(pk12, 0)) + 1
+		if q2 != q0:
+			var pk20: int = (mini(q2, q0) << 24) | maxi(q2, q0)
+			ed[pk20] = int(ed.get(pk20, 0)) + 1
+
+	var wrote_any := false
+	for rk in patches:
+		var pd2: Dictionary = patches[rk]
+		var np: Vector3 = pd2["n"]
+		var qs2: Dictionary = pd2["q_set"]
+		if qs2.size() < 3:
+			continue
+		var ed2: Dictionary = pd2["edges"]
+		var best_dir := Vector3.ZERO
+		var best_len_sq := 0.0
+		for ek_v in ed2:
+			if int(ed2[ek_v]) == 1:
+				var ek_i: int = int(ek_v)
+				var ea: int = (ek_i >> 24) & 0xFFFFFF
+				var eb: int = ek_i & 0xFFFFFF
+				var dv: Vector3 = q_pos[eb] - q_pos[ea]
+				dv -= np * dv.dot(np)
+				var lsq := dv.length_squared()
+				if lsq > best_len_sq:
+					best_len_sq = lsq
+					best_dir = dv
+		if best_len_sq < 1e-6:
+			var up_ref := Vector3.UP if absf(np.y) < 0.9 else Vector3.RIGHT
+			best_dir = up_ref.cross(np)
+			best_len_sq = best_dir.length_squared()
+		if best_len_sq < 1e-6:
+			continue
+		var t1: Vector3 = best_dir.normalized()
+		var t2: Vector3 = np.cross(t1).normalized()
+
+		var q_uv := {}
+		if qs2.size() == 4:
+			var q_list: Array = []
+			for qk in qs2:
+				var qp: Vector3 = q_pos[int(qk)]
+				q_list.append({"q": int(qk), "x": qp.dot(t1), "y": qp.dot(t2)})
+			q_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["y"]) < float(b["y"]))
+			var bot0: Dictionary = q_list[0]
+			var bot1: Dictionary = q_list[1]
+			if float(bot0["x"]) > float(bot1["x"]):
+				var tmp := bot0; bot0 = bot1; bot1 = tmp
+			var top0: Dictionary = q_list[2]
+			var top1: Dictionary = q_list[3]
+			if float(top0["x"]) > float(top1["x"]):
+				var tmp2 := top0; top0 = top1; top1 = tmp2
+			var bot_w := float(bot1["x"]) - float(bot0["x"])
+			var top_w := float(top1["x"]) - float(top0["x"])
+			var max_w := maxf(bot_w, top_w)
+			var min_w := minf(bot_w, top_w)
+			var h_span := 0.5 * (float(top0["y"]) + float(top1["y"])) - 0.5 * (float(bot0["y"]) + float(bot1["y"]))
+			if max_w > 0.02 and h_span > 0.02 and min_w >= 0.14 * max_w:
+				q_uv[int(bot0["q"])] = Vector2(-1.0, -1.0)
+				q_uv[int(bot1["q"])] = Vector2(1.0, -1.0)
+				q_uv[int(top0["q"])] = Vector2(-1.0, 1.0)
+				q_uv[int(top1["q"])] = Vector2(1.0, 1.0)
+
+		var vs2: Dictionary = pd2["v_set"]
+		if not q_uv.is_empty():
+			for vk in vs2:
+				var vi2 := int(vk)
+				var qid := qv[vi2]
+				if q_uv.has(qid):
+					uv2[vi2] = q_uv[qid]
+					wrote_any = true
+		else:
+			var x0 := INF; var x1 := -INF
+			var y0 := INF; var y1 := -INF
+			for qk2 in qs2:
+				var qp2: Vector3 = q_pos[int(qk2)]
+				var px := qp2.dot(t1)
+				var py := qp2.dot(t2)
+				x0 = minf(x0, px); x1 = maxf(x1, px)
+				y0 = minf(y0, py); y1 = maxf(y1, py)
+			var sx := x1 - x0
+			var sy := y1 - y0
+			if sx > 0.02 and sy > 0.02:
+				for vk2 in vs2:
+					var vi3 := int(vk2)
+					var vp3: Vector3 = V[vi3]
+					var u := clampf(-1.0 + 2.0 * (vp3.dot(t1) - x0) / sx, -1.0, 1.0)
+					var v := clampf(-1.0 + 2.0 * (vp3.dot(t2) - y0) / sy, -1.0, 1.0)
+					uv2[vi3] = Vector2(u, v)
+					wrote_any = true
+
+	if not wrote_any:
+		return false
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2
+	return true
+
+
+# Welds smooth normals across gentle rock/landform dihedral angles (`dot(fn_a, fn_b) >= cos_crease`) so curved spires,
+# hoodoos, boulders, and pipes have zero polygonal prism facets, while preserving crisp split normals on structural
+# cleavage faces / basalt columns / block edges AND baking `UV2` procedural bevel coordinates onto every sharp arris!
+static func smooth_and_bevel_rock_mesh(src: ArrayMesh, cos_crease := 0.54) -> ArrayMesh:
+	if src == null or src.get_surface_count() == 0 or src.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+		return src
+	var arr := src.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		return src
+	var in_v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	if in_v.size() < 3:
+		return src
+	var has_idx: bool = arr[Mesh.ARRAY_INDEX] is PackedInt32Array and (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() >= 3
+	var in_idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if has_idx else PackedInt32Array()
+	var n_tri: int = int(in_idx.size() / 3) if has_idx else int(in_v.size() / 3)
+	if n_tri <= 0:
+		return src
+	var has_col: bool = arr[Mesh.ARRAY_COLOR] is PackedColorArray and (arr[Mesh.ARRAY_COLOR] as PackedColorArray).size() == in_v.size()
+	var in_c: PackedColorArray = arr[Mesh.ARRAY_COLOR] if has_col else PackedColorArray()
+	var has_uv: bool = arr[Mesh.ARRAY_TEX_UV] is PackedVector2Array and (arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array).size() == in_v.size()
+	var in_uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if has_uv else PackedVector2Array()
+
+	var out_v := PackedVector3Array(); out_v.resize(n_tri * 3)
+	var out_n := PackedVector3Array(); out_n.resize(n_tri * 3)
+	var out_c := PackedColorArray()
+	if has_col:
+		out_c.resize(n_tri * 3)
+	var out_uv := PackedVector2Array()
+	if has_uv:
+		out_uv.resize(n_tri * 3)
+
+	var p0: Vector3 = in_v[0]
+	var pos_map := {}
+	var pos_tris: Array = []
+	var v_qid := PackedInt32Array(); v_qid.resize(n_tri * 3)
+	var tri_fn := PackedVector3Array(); tri_fn.resize(n_tri)
+	var tri_area_fn := PackedVector3Array(); tri_area_fn.resize(n_tri)
+
+	for t: int in n_tri:
+		var i0: int = in_idx[t * 3] if has_idx else t * 3
+		var i1: int = in_idx[t * 3 + 1] if has_idx else t * 3 + 1
+		var i2: int = in_idx[t * 3 + 2] if has_idx else t * 3 + 2
+		var va := in_v[i0]; var vb := in_v[i1]; var vc := in_v[i2]
+		out_v[t * 3] = va; out_v[t * 3 + 1] = vb; out_v[t * 3 + 2] = vc
+		if has_col:
+			out_c[t * 3] = in_c[i0]; out_c[t * 3 + 1] = in_c[i1]; out_c[t * 3 + 2] = in_c[i2]
+		if has_uv:
+			out_uv[t * 3] = in_uv[i0]; out_uv[t * 3 + 1] = in_uv[i1]; out_uv[t * 3 + 2] = in_uv[i2]
+		# Godot front-face winding (clockwise from front): (vc - va) x (vb - va) points outward
+		var afn := (vc - va).cross(vb - va)
+		var len2 := afn.length_squared()
+		tri_area_fn[t] = afn if len2 > 1e-12 else Vector3.UP
+		tri_fn[t] = (afn / sqrt(len2)) if len2 > 1e-12 else Vector3.UP
+		for k: int in 3:
+			var pv := out_v[t * 3 + k]
+			var qx: int = int(round((pv.x - p0.x) * 500.0)) & 0x1FFFFF
+			var qy: int = int(round((pv.y - p0.y) * 500.0)) & 0x1FFFFF
+			var qz: int = int(round((pv.z - p0.z) * 500.0)) & 0x1FFFFF
+			var pkey: int = (qx << 42) | (qy << 21) | qz
+			var qid: int
+			if pos_map.has(pkey):
+				qid = int(pos_map[pkey])
+			else:
+				qid = pos_tris.size()
+				pos_map[pkey] = qid
+				pos_tris.append(PackedInt32Array())
+			v_qid[t * 3 + k] = qid
+			var tl: PackedInt32Array = pos_tris[qid]
+			tl.append(t)
+			pos_tris[qid] = tl
+
+	for t2: int in n_tri:
+		var fn0 := tri_fn[t2]
+		for k2: int in 3:
+			var vi := t2 * 3 + k2
+			var adj: PackedInt32Array = pos_tris[v_qid[vi]]
+			var sum_n := Vector3.ZERO
+			for at: int in adj:
+				if fn0.dot(tri_fn[at]) >= cos_crease:
+					sum_n += tri_area_fn[at]
+			out_n[vi] = sum_n.normalized() if sum_n.length_squared() > 1e-12 else fn0
+
+	var new_arr := []
+	new_arr.resize(Mesh.ARRAY_MAX)
+	new_arr[Mesh.ARRAY_VERTEX] = out_v
+	new_arr[Mesh.ARRAY_NORMAL] = out_n
+	if has_col:
+		new_arr[Mesh.ARRAY_COLOR] = out_c
+	if has_uv:
+		new_arr[Mesh.ARRAY_TEX_UV] = out_uv
+	if not bake_crease_uv2(new_arr):
+		var zero_uv2 := PackedVector2Array()
+		zero_uv2.resize(out_v.size())
+		new_arr[Mesh.ARRAY_TEX_UV2] = zero_uv2
+	var out_mesh := ArrayMesh.new()
+	out_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, new_arr)
+	var old_mat := src.surface_get_material(0)
+	if old_mat != null:
+		out_mesh.surface_set_material(0, old_mat)
+	return out_mesh
+
+
+# Returns a copy of `mesh` with crease UV2 baked onto eligible triangle surfaces (preserving cooked LODs & shadow_mesh),
+# memoized in `cache` so shared MultiMesh prototypes are baked at most once.
+static func bake_crease_uv2_mesh(mesh: Mesh, cache: Dictionary = {}, max_verts := 75000) -> Mesh:
+	if mesh == null or not (mesh is ArrayMesh):
+		return mesh
+	if cache.has(mesh):
+		return cache[mesh]
+	var src := mesh as ArrayMesh
+	var ns := src.get_surface_count()
+	if ns == 0 or src.get_blend_shape_count() > 0:
+		cache[mesh] = mesh
+		return mesh
+	var needs_any := false
+	for s in ns:
+		if src.surface_get_primitive_type(s) == Mesh.PRIMITIVE_TRIANGLES and (int(src.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TEX_UV2) == 0 and src.surface_get_array_len(s) <= max_verts:
+			needs_any = true
+			break
+	if not needs_any:
+		cache[mesh] = mesh
+		return mesh
+
+	var baked_arrs: Array = []
+	baked_arrs.resize(ns)
+	var changed := false
+	for s in ns:
+		var arr := src.surface_get_arrays(s)
+		if src.surface_get_primitive_type(s) == Mesh.PRIMITIVE_TRIANGLES and (int(src.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TEX_UV2) == 0:
+			if bake_crease_uv2(arr, max_verts):
+				changed = true
+		baked_arrs[s] = arr
+	if not changed:
+		cache[mesh] = mesh
+		return mesh
+
+	var out := ArrayMesh.new()
+	for s in ns:
+		out.add_surface_from_arrays(src.surface_get_primitive_type(s), baked_arrs[s])
+		out.surface_set_name(s, src.surface_get_name(s))
+		var smat := src.surface_get_material(s)
+		if smat != null:
+			out.surface_set_material(s, smat)
+	# Preserve KratorCook LOD index lists and welded shadow_mesh (vertex indices 0..vc-1 are unchanged)
+	var src_surfs = src.get("_surfaces")
+	var out_surfs = out.get("_surfaces")
+	if src_surfs is Array and out_surfs is Array and (src_surfs as Array).size() == (out_surfs as Array).size():
+		var any_lods := false
+		var patched := []
+		for s in (out_surfs as Array).size():
+			var d_out: Dictionary = ((out_surfs as Array)[s] as Dictionary).duplicate()
+			var d_src: Dictionary = (src_surfs as Array)[s]
+			if d_src.has("lods"):
+				d_out["lods"] = d_src["lods"]
+				any_lods = true
+			patched.append(d_out)
+		if any_lods:
+			out.set("_surfaces", patched)
+	if src.shadow_mesh != null and src.shadow_mesh.get_surface_count() == out.get_surface_count():
+		out.shadow_mesh = src.shadow_mesh
+	out.resource_name = src.resource_name
+	cache[mesh] = out
+	return out
+
+
 # does any instance of a MultiMesh mirror its mesh (a negative determinant)? Neither three nor Godot flips the winding of
 # one instance, but the scene export bakes a mirrored InstancedMesh's own matrix into every instance (core/export
 # 10-core-export-scene.js), where three had flipped the whole mesh
@@ -209,6 +637,13 @@ static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
 		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh:
 			mesh = (n as MultiMeshInstance3D).multimesh.mesh
 		if mesh:
+			var bmesh := bake_crease_uv2_mesh(mesh, cache)
+			if bmesh != mesh:
+				if n is MeshInstance3D:
+					(n as MeshInstance3D).mesh = bmesh
+				elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh:
+					(n as MultiMeshInstance3D).multimesh.mesh = bmesh
+				mesh = bmesh
 			for s in mesh.get_surface_count():
 				var m := mesh.surface_get_material(s)
 				if m and swap.has(m):
@@ -231,6 +666,8 @@ static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
 							cache[tkey] = tm
 						nm = cache[tkey]
 						out["tangents"] = out.get("tangents", 0) + 1
+					if (int(mesh.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0 and nm.shader != LIB_CUTOUT:
+						nm = beveled(nm, 0.045) as ShaderMaterial
 					mesh.surface_set_material(s, nm)
 					out["replaced"] += 1
 		for c in n.get_children():

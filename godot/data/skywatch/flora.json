@@ -1,0 +1,554 @@
+{
+  "pack": "nhighlands",
+  "texDir": "biomes/nhighlands/tex",
+  "items": [
+    {
+      "node": "flora_inst_0",
+      "bioItem": "frond",
+      "label": "Sword ferns",
+      "count": 201,
+      "fam": "frond",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_1",
+      "bioItem": "frond",
+      "label": "Sword ferns",
+      "count": 75,
+      "fam": "frond",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_2",
+      "bioItem": "frond",
+      "label": "Sword ferns",
+      "count": 52,
+      "fam": "frond",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_3",
+      "bioItem": "frond",
+      "label": "Sword ferns",
+      "count": 28,
+      "fam": "frond",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_4",
+      "bioItem": "blade",
+      "label": "Grass",
+      "count": 111,
+      "fam": "blade",
+      "kind": "foliage",
+      "alphaTest": 0.4,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_5",
+      "bioItem": "blade",
+      "label": "Grass",
+      "count": 101,
+      "fam": "blade",
+      "kind": "foliage",
+      "alphaTest": 0.4,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_6",
+      "bioItem": "blade",
+      "label": "Grass",
+      "count": 9,
+      "fam": "blade",
+      "kind": "foliage",
+      "alphaTest": 0.4,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_7",
+      "bioItem": "blade",
+      "label": "Grass",
+      "count": 9,
+      "fam": "blade",
+      "kind": "foliage",
+      "alphaTest": 0.4,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_8",
+      "bioItem": "spike",
+      "label": "Spikes",
+      "count": 617,
+      "fam": "spike",
+      "kind": "foliage",
+      "alphaTest": 0.38,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_9",
+      "bioItem": "spike",
+      "label": "Spikes",
+      "count": 620,
+      "fam": "spike",
+      "kind": "foliage",
+      "alphaTest": 0.38,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_10",
+      "bioItem": "spike",
+      "label": "Spikes",
+      "count": 4,
+      "fam": "spike",
+      "kind": "foliage",
+      "alphaTest": 0.38,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_11",
+      "bioItem": "heath",
+      "label": "Heath and bilberry",
+      "count": 294,
+      "fam": "heath",
+      "kind": "foliage",
+      "alphaTest": 0.4,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_12",
+      "bioItem": "heath",
+      "label": "Heath and bilberry",
+      "count": 219,
+      "fam": "heath",
+      "kind": "foliage",
+      "alphaTest": 0.4,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_13",
+      "bioItem": "heath",
+      "label": "Heath and bilberry",
+      "count": 27,
+      "fam": "heath",
+      "kind": "foliage",
+      "alphaTest": 0.4,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_14",
+      "bioItem": "heath",
+      "label": "Heath and bilberry",
+      "count": 23,
+      "fam": "heath",
+      "kind": "foliage",
+      "alphaTest": 0.4,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_15",
+      "bioItem": "mossmat",
+      "label": "Moss",
+      "count": 156,
+      "fam": "moss",
+      "kind": "foliage",
+      "alphaTest": 0.3,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_16",
+      "bioItem": "mossmat",
+      "label": "Moss",
+      "count": 126,
+      "fam": "moss",
+      "kind": "foliage",
+      "alphaTest": 0.3,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_17",
+      "bioItem": "mossmat",
+      "label": "Moss",
+      "count": 32,
+      "fam": "moss",
+      "kind": "foliage",
+      "alphaTest": 0.3,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_18",
+      "bioItem": "mossmat",
+      "label": "Moss",
+      "count": 33,
+      "fam": "moss",
+      "kind": "foliage",
+      "alphaTest": 0.3,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_19",
+      "bioItem": "cushion",
+      "label": "Moss cushions",
+      "count": 13,
+      "fam": "moss",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_20",
+      "bioItem": "cushion",
+      "label": "Moss cushions",
+      "count": 6,
+      "fam": "moss",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_21",
+      "bioItem": "cushion",
+      "label": "Moss cushions",
+      "count": 5,
+      "fam": "moss",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_22",
+      "bioItem": "cushion",
+      "label": "Moss cushions",
+      "count": 1,
+      "fam": "moss",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_23",
+      "bioItem": "disc",
+      "label": "Disc stalks",
+      "count": 156,
+      "fam": "disc",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_24",
+      "bioItem": "disc",
+      "label": "Disc stalks",
+      "count": 86,
+      "fam": "disc",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_25",
+      "bioItem": "disc",
+      "label": "Disc stalks",
+      "count": 12,
+      "fam": "disc",
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_26",
+      "bioItem": "boulderA",
+      "label": "Boulders",
+      "count": 20,
+      "fam": "nrock",
+      "kind": "bark",
+      "alphaTest": 0,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_27",
+      "bioItem": "boulderA",
+      "label": "Boulders",
+      "count": 15,
+      "fam": "nrock",
+      "kind": "bark",
+      "alphaTest": 0,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_28",
+      "bioItem": "boulderA",
+      "label": "Boulders",
+      "count": 10,
+      "fam": "nrock",
+      "kind": "bark",
+      "alphaTest": 0,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_29",
+      "bioItem": "boulderA",
+      "label": "Boulders",
+      "count": 4,
+      "fam": "nrock",
+      "kind": "bark",
+      "alphaTest": 0,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_30",
+      "bioItem": "mushroom",
+      "label": "Mushrooms",
+      "count": 58,
+      "fam": null,
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_31",
+      "bioItem": "mushroom",
+      "label": "Mushrooms",
+      "count": 36,
+      "fam": null,
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_32",
+      "bioItem": "mushroom",
+      "label": "Mushrooms",
+      "count": 2,
+      "fam": null,
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_33",
+      "bioItem": "mushroom",
+      "label": "Mushrooms",
+      "count": 11,
+      "fam": null,
+      "kind": "foliage",
+      "alphaTest": 0.42,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_34",
+      "bioItem": "berry",
+      "label": "Berries",
+      "count": 162,
+      "fam": null,
+      "kind": "bark",
+      "alphaTest": 0,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_35",
+      "bioItem": "berry",
+      "label": "Berries",
+      "count": 222,
+      "fam": null,
+      "kind": "bark",
+      "alphaTest": 0,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_36",
+      "bioItem": "rod",
+      "label": "Twigs and stems",
+      "count": 156,
+      "fam": null,
+      "kind": "bark",
+      "alphaTest": 0,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_37",
+      "bioItem": "rod",
+      "label": "Twigs and stems",
+      "count": 86,
+      "fam": null,
+      "kind": "bark",
+      "alphaTest": 0,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "node": "flora_inst_38",
+      "bioItem": "rod",
+      "label": "Twigs and stems",
+      "count": 12,
+      "fam": null,
+      "kind": "bark",
+      "alphaTest": 0,
+      "color": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "buckets": [],
+  "bytes": 345888
+}

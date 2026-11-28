@@ -162,7 +162,7 @@ func _mount_ui() -> void:
 	ui.name = "HostUI"
 	add_child(ui)
 	ui.set_standalone_mode(true)
-	ui.btn_inspect.visible = false
+	ui.btn_inspect.visible = true
 	ui.btn_poly.visible = false
 	ui.btn_flora.visible = false
 	ui.btn_builds.visible = false
@@ -177,7 +177,13 @@ func _mount_ui() -> void:
 	ui.hour_changed.connect(func(h: float): Atmos.hour = h)
 	ui.clock_rate_selected.connect(func(rv: float): Atmos.hour_rate = rv / 60.0)   # sim minutes a second -> hours a second
 	ui.gi_toggled.connect(func(on: bool): env.sdfgi_enabled = on)
-	ui.tool_changed.connect(func(_t: String): pass)
+	ui.tool_changed.connect(func(t: String):
+		set_meta("_inspect_pinned", false)
+		if t == "inspect":
+			ui.set_detail_text("OBJECT & RECORD INSPECTOR (hover or click)", "Move cursor over any object, building, flora, or terrain to inspect its name, tags & status.")
+		else:
+			ui.hide_tooltip()
+	)
 	ui.pin_action.connect(func(act: String):
 		if act == "fly" and _has_pin:
 			_fly_to(_pin_pos, 60.0)
@@ -359,6 +365,9 @@ func _load_case(name: String) -> Dictionary:
 		"world":   # core/export's krator-world (krator/world_import.gd): the M4 tile, the M5 district, Yuni's records
 			var wv := KratorWorld.build(dir + "world.json")
 			world.add_child(wv)
+			var w_drig := KratorKitDoors.create_rig(world, "CaseDoors")
+			KratorKitDoors.add_world_doors(w_drig, wv, true)
+			world.set_meta("door_rig", w_drig)
 			report = wv.get_meta("report")
 			var wbox: Array = wv.get_meta("krator", {}).get("box", [0, 0, 0, 0])
 			_case_box = wbox.duplicate()
@@ -561,7 +570,35 @@ func _check_all() -> void:
 	get_tree().quit(0 if ok else 1)
 
 
-func _process(_d: float) -> void:
+func _inspect_spike_at(screen_pos: Vector2, pin_it := false) -> Dictionary:
+	if ui == null or cam == null or world == null:
+		return {}
+	var ctx := {
+		"height_fn": Callable(self, "_ground_y"),
+		"ground_label": "Terrain (%s)" % current,
+		"ground_tags": "role:ground · case:%s" % current,
+		"max_dist": 6000.0,
+	}
+	var res := KratorObjectInspector.pick(get_viewport(), cam, screen_pos, [world], ctx)
+	if pin_it:
+		set_meta("_inspect_pinned", bool(res.get("hit", false)))
+	var pinned := bool(get_meta("_inspect_pinned", false))
+	if ui.active_tool == "inspect":
+		ui.set_detail_text(str(res.get("title", "OBJECT INSPECTOR")) + (" [PINNED — Esc to unlock]" if pinned else ""), str(res.get("body", "")), false)
+	if bool(res.get("hit", false)) and (ui.active_tool == "inspect" or Input.is_key_pressed(KEY_ALT)):
+		ui.set_tooltip(str(res.get("tooltip", "")), screen_pos)
+	else:
+		ui.hide_tooltip()
+	return res
+
+
+func _process(dt: float) -> void:
+	if world != null and world.has_meta("door_rig"):
+		KratorKitDoors.tick(world.get_meta("door_rig") as Dictionary, dt)
+	if ui != null and ui.chrome_visible and ((ui.active_tool == "inspect" and not bool(get_meta("_inspect_pinned", false))) or Input.is_key_pressed(KEY_ALT)):
+		_inspect_spike_at(get_viewport().get_mouse_position(), false)
+	elif ui != null:
+		ui.hide_tooltip()
 	var n: float = Atmos.night(Atmos.hour)
 	var B := _stage_base if not _stage_base.is_empty() else {"sun": 1.6, "ambient": 0.8, "fog_density": 0.0012, "fog_colour": Color(0.7, 0.72, 0.74)}
 	sun.light_energy = float(B["sun"]) * lerpf(1.0, 0.025, n) * (1.0 - 0.5 * Atmos.rain) + 4.0 * Atmos.flash   # a strike lights the scene
@@ -612,12 +649,22 @@ func _update_hud() -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if ui and e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT \
-			and ((e as InputEventMouseButton).double_click or ui.active_tool == "pin"):
-		var hit = _ground_hit((e as InputEventMouseButton).position)
-		if hit is Vector3:
-			_set_pin(true, hit)
-		return
+	if ui and e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb_s := e as InputEventMouseButton
+		if mb_s.double_click or ui.active_tool == "pin":
+			var hit = _ground_hit(mb_s.position)
+			if hit is Vector3:
+				_set_pin(true, hit)
+			return
+		var r_pick := KratorObjectInspector.pick(get_viewport(), cam, mb_s.position, [world] if world != null else [], {"max_dist": 500.0})
+		if r_pick.has("door_entry"):
+			KratorKitDoors.toggle_entry(r_pick["door_entry"] as Dictionary, cam.global_position)
+			if ui.active_tool == "inspect":
+				_inspect_spike_at(mb_s.position, false)
+			return
+		if ui.active_tool == "inspect":
+			_inspect_spike_at(mb_s.position, true)
+			return
 	if not (e is InputEventKey and e.pressed and not e.echo):
 		return
 	var k := (e as InputEventKey).keycode
@@ -639,10 +686,19 @@ func _unhandled_input(e: InputEvent) -> void:
 		ui.toggle_minimap()
 	elif ui and k == KEY_C:
 		ui.set_active_tool("" if ui.active_tool == "pin" else "pin")
+	elif ui and k == KEY_I:
+		var nt := "" if ui.active_tool == "inspect" else "inspect"
+		ui.set_active_tool(nt)
+		if nt == "inspect":
+			_inspect_spike_at(get_viewport().get_mouse_position(), false)
+	elif k == KEY_O and world != null and world.has_meta("door_rig"):
+		KratorKitDoors.toggle_nearest(world.get_meta("door_rig") as Dictionary, cam.global_position, 6.0, cam.global_position, -cam.global_transform.basis.z)
 	elif ui and k == KEY_G and _has_pin:
 		_fly_to(_pin_pos, 60.0)
 	elif ui and k == KEY_ESCAPE:
-		if ui.active_tool != "":
+		if bool(get_meta("_inspect_pinned", false)):
+			set_meta("_inspect_pinned", false)
+		elif ui.active_tool != "":
 			ui.set_active_tool("")
 		elif _has_pin:
 			_set_pin(false)

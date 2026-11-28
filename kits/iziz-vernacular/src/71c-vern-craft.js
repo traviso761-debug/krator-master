@@ -74,7 +74,7 @@ function buildVernApothecary(G,o){reseed(8301+(o.v|0));const W=9.6,D=8.4,H1=3.3,
  // vent pipe up the wall and out over the eaves to a capped head above the roof
  {const lx=-W/2-1.5,LW=3.0,LD=5.2;vB('vStone',lx,-.1,-.4,LW+.2,.3,LD,0,vC(0x8a7a6a));
   for(const sz of[-1,1])vPst('vPost',lx-LW/2+.15,.2,-.4+sz*(LD/2-.2),.12,2.6,wood);
-  vnShedRoof(lx-.25,2.8,-.4,LW+.5,LD,.55,-Math.PI/2,'vCorr',null,.35,.12);
+  vnShedRoof(lx-.25,2.8,-.4,LD,LW+.5,.55,-Math.PI/2,'vCorr',null,.35,.12);
   const sx=lx-.2,sz=-1.2;vB('vStone',sx,.2,sz,1.2,.75,1.2,0,vC(0x6a625a));vB('vDarkB',sx,.3,sz+.58,.5,.35,.06,0);vBall('vEmber',sx,.45,sz+.5,.14);
   vPst('vPipeC',sx,.95,sz,.48,.7,copper);kput('vDomeC',[sx,1.65,sz],null,[.48,.42,.48],copper);vPst('vPipeC',sx,2.0,sz,.1,.25,copper);
   const tx=lx-.6,tz=.9;vnBarrel(tx,.2,tz,.38,1.0,wood);for(let k=0;k<3;k++)kput('vHoop',[tx,.7+k*.18,tz],qEuler(Math.PI/2,0,0),[.26,.26,.6],copper);

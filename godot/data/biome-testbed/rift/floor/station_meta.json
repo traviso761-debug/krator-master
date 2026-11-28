@@ -1,0 +1,55 @@
+{
+  "biome": "rift",
+  "station": "floor",
+  "page": "biomes/rift/dist/rift.html",
+  "box": [
+    136,
+    992,
+    616,
+    1472
+  ],
+  "hero_view": {
+    "name": "The frill trees",
+    "pos": [
+      420,
+      14,
+      1360
+    ],
+    "target": [
+      300,
+      80,
+      1020
+    ],
+    "agl": 11.65,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The frill trees",
+      "pos": [
+        420,
+        14,
+        1360
+      ],
+      "target": [
+        300,
+        80,
+        1020
+      ],
+      "agl": 11.65,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 141,
+    "instances": 54470,
+    "buckets": 17,
+    "triangles": 233792,
+    "materials": 59,
+    "textures": 45,
+    "records": 476,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

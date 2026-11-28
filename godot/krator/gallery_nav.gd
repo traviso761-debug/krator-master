@@ -29,6 +29,11 @@ const SECTIONS := [
 		"note": "Architectural kit sheets laying out a culture's buildings, materials, and form studies side by side."
 	},
 	{
+		"key": "vehicle",
+		"title": "Krator Objects",
+		"note": "Placeable Krator world objects: watercraft moored at true waterline, articulated war-walkers & mechs, motor vehicles & rail, cultural carts, fauna, resource nodes, plants, and master catalog props."
+	},
+	{
 		"key": "lab",
 		"title": "Labs & Tools",
 		"note": "Interactive character morphing & animation lab (MPFB2 peoples) and the library surface weathering & lighting Look Lab."
@@ -54,6 +59,14 @@ const CURATED := {
 		"scene": "res://catch_bowl.tscn",
 		"data_dir": "res://data/catch-bowl",
 		"blurb": "Six provinces across 1,284 x 1,058 km (-2,595 m salt pan to +15,527 m Godthrone shoulder): 7 weather modes, 23 surface & lava-tube routes, 7 moving caravan/Ranger rounds, and live ambient hazards."
+	},
+	"native:skywatch": {
+		"name": "Skywatch — Grand Observatory Priory & Caravan Town",
+		"section": "world",
+		"source": "godot/skywatch",
+		"tag": "Godot Native",
+		"scene": "res://skywatch.tscn",
+		"blurb": "Jimjam astrological priory spire (+3,817 m ASL) & outer-gate caravan town: walk-up live moon telescopes, 7 helical minarets, 8 Almanac dates, Longsong-grade PBR interiors & Jamṭōkku block-seal friezes."
 	},
 	"case:world-iziz": {
 		"name": "Iziz — Arcology & Vernacular District",
@@ -176,6 +189,15 @@ const CURATED := {
 		"case_id": "dhelv",
 		"blurb": "The Zeijani cavern capital: carved rooms, walk floors baked to a 3D navmesh with pathfinding agents, and KSim citizens."
 	},
+	"biome:testbed": {
+		"name": "Biome Testbed — All 15 Ported Biomes & Stations",
+		"section": "biome",
+		"source": "godot/tools/export_biome_testbed.py",
+		"tag": "15 Biomes · Walk + Look",
+		"scene": "res://biome_testbed.tscn",
+		"data_dir": "res://data/biome-testbed",
+		"blurb": "Walkable 3D look-dev testbed across all 15 open-world candidate biomes (Bowl / SE Desert through Xanadu) organized A→Z with every biome's stations underneath: 3D wind grass, 5-stage tree cohorts, dense understory, and geological landforms."
+	},
 	"case:world-sedesert": {
 		"name": "SE Desert — Rain-Shadow Pond",
 		"section": "biome",
@@ -238,6 +260,25 @@ const CURATED := {
 		"scene": "res://main.tscn",
 		"case_id": "rift",
 		"blurb": "LOD-chunked Rift biome tile showcasing iridescent bark shaders and far billboard impostors."
+	},
+	"kit:inspector": {
+		"name": "Kits Inspector — All 51 Cultural Building Kits",
+		"section": "kit",
+		"source": "tools/kit_pack.py",
+		"tag": "51 Kits · Walk + Lights",
+		"scene": "res://kits_inspector.tscn",
+		"data_dir": "res://data/kits",
+		"blurb": "Walkable 3D street plaza & interior lighting host for all 51 ported cultural & architectural building kits: live kit browser, 1st/3rd-person collision walk, Day/Dusk/Night sky clock, Electrified vs Flame/Lantern lighting modes, Pin, Inspector, Polygon measure & Minimap."
+	},
+	"vehicle:inspector": {
+		"name": "Krator Objects Inspector — All 624 Placeable Vessels, Mechs, Vehicles, Fauna, Resources & Props",
+		"section": "vehicle",
+		"source": "tools/vehicles_pack.py",
+		"tag": "10 Collections · 624 Objects",
+		"scene": "res://vehicles_inspector.tscn",
+		"data_dir": "res://data/vehicles",
+		"collection_id": "ringsea",
+		"blurb": "Walkable & flyable 3D Harbor Basin, Proving Ground & Menagerie for all 10 Krator Object collections (624 classes, 753 prototypes): Ring Sea & Port ships at y=0 waterline, Mechs & Extraplanar walkers, Motor Vehicles & Rail, Carts & Vardos, 209 Fauna species, 29 Resource Nodes, 48 Master Plants, and 204 Master Catalog Props."
 	},
 	"case:world-pylon": {
 		"name": "Pylon — Vassal Kit Sheet",
@@ -305,12 +346,14 @@ const CURATED := {
 }
 
 const SKIP_DIRS := {
+	"biome-testbed": true,
 	"ground_layers": true,
 	"isle": true,
 	"kits": true,
 	"m1_slice": true,
 	"sky": true,
 	"strongbow": true,
+	"vehicles": true,
 	"world-lod": true,
 }
 
@@ -408,7 +451,40 @@ static func _finalize_entry(id: String, base: Dictionary) -> Dictionary:
 				e["tris"] = int(st.get("triangles", 0))
 				e["records"] = int(st.get("records", 0))
 
-	var info := inspect_data_dir(data_dir) if data_dir != "" else {"exists": true, "ready": true, "mb": 0.1, "pointers": PackedStringArray()}
+	var info := inspect_data_dir(data_dir) if (data_dir != "" and id != "kit:inspector" and id != "vehicle:inspector") else {"exists": true, "ready": true, "mb": 0.1, "pointers": PackedStringArray()}
+	if id == "biome:testbed":
+		var bm_exists := FileAccess.file_exists("res://data/biome-testbed/manifest.json")
+		info["exists"] = bm_exists
+		if bm_exists:
+			var bm = KData.read_json("res://data/biome-testbed/manifest.json")
+			if bm is Dictionary:
+				e["records"] = int((bm as Dictionary).get("station_count", 0))
+		if not bool(info["ready"]):
+			e["lfs_hint"] = "python3 godot/tools/export_biome_testbed.py"
+	if id == "kit:inspector":
+		var km = KData.read_json("res://data/kits/kits-manifest.json") if FileAccess.file_exists("res://data/kits/kits-manifest.json") else null
+		if km is Dictionary:
+			e["records"] = int((km as Dictionary).get("totalPieces", 0))
+		var has_glbs := FileAccess.file_exists("res://data/kits/islanders.glb") and FileAccess.file_exists("res://data/kits/xanadu.glb")
+		info["exists"] = FileAccess.file_exists("res://data/kits/kits-manifest.json")
+		info["ready"] = has_glbs
+		if not has_glbs:
+			e["lfs_hint"] = "python3 tools/kit_pack.py --export-glb --out godot/data/kits"
+	if id == "vehicle:inspector":
+		var vm = KData.read_json("res://data/vehicles/vehicles-manifest.json") if FileAccess.file_exists("res://data/vehicles/vehicles-manifest.json") else null
+		var v_bytes := 0.0
+		if vm is Dictionary:
+			e["records"] = int((vm as Dictionary).get("totalPieces", 0))
+			e["tris"] = int((vm as Dictionary).get("totalTris", 0))
+			var vcols: Dictionary = (vm as Dictionary).get("collections", {})
+			for vcid in vcols:
+				v_bytes += float((vcols[vcid] as Dictionary).get("bytes", 0))
+		var has_v_glbs := FileAccess.file_exists("res://data/vehicles/ringsea.glb") and FileAccess.file_exists("res://data/vehicles/mechs.glb") and FileAccess.file_exists("res://data/vehicles/motor-vehicles.glb")
+		info["exists"] = FileAccess.file_exists("res://data/vehicles/vehicles-manifest.json")
+		info["ready"] = has_v_glbs
+		info["mb"] = v_bytes / (1024.0 * 1024.0) if v_bytes > 0.0 else 0.1
+		if not has_v_glbs:
+			e["lfs_hint"] = "python3 tools/vehicles_pack.py --export-glb --out godot/data/vehicles"
 	# Character lab needs at least one body's pieces (`res://data/characters/mpfb_male` or `pieces/`) not to be LFS pointers
 	if id == "lab:characters":
 		# the bodies' pieces are gitignored (built by make_mpfb.py, copied in by godot/tools/sync_core.py), not LFS
@@ -514,6 +590,95 @@ static func discover_entries() -> Array:
 				"data_dir": pfull2,
 				"blurb": "Standalone 1:1 settlement/hamlet place box from Xanadu-Oidong-Highrift (%s)." % pnm2,
 			}))
+
+	# 4. Auto-discover all ported cultural & architectural building kits in `res://data/kits/kits-manifest.json`
+	if FileAccess.file_exists("res://kits_inspector.tscn") and FileAccess.file_exists("res://data/kits/kits-manifest.json"):
+		var km_raw = KData.read_json("res://data/kits/kits-manifest.json")
+		if km_raw is Dictionary and (km_raw as Dictionary).get("kits") is Dictionary:
+			var kits_map: Dictionary = (km_raw as Dictionary)["kits"]
+			var kit_lighting_script = load("res://krator/kit_lighting.gd")
+			var kid_list: Array = kits_map.keys()
+			kid_list.sort()
+			for kid0 in kid_list:
+				var kid := str(kid0)
+				var kinfo: Dictionary = kits_map[kid]
+				var glb_p := "res://data/kits/%s.glb" % kid
+				var glb_ok := FileAccess.file_exists(glb_p) and not is_lfs_pointer(glb_p)
+				var mb_sz := 0.0
+				if glb_ok:
+					var gf := FileAccess.open(glb_p, FileAccess.READ)
+					if gf != null:
+						mb_sz = float(gf.get_length()) / (1024.0 * 1024.0)
+						gf.close()
+				var pcnt := int(kinfo.get("pieceCount", 0))
+				var tcnt := int(kinfo.get("tradeCount", 0))
+				var lin := str(kinfo.get("lineage", "kit"))
+				var cult := str(kinfo.get("culture", kid))
+				var lmode_lbl := "Lantern/Hearth"
+				if kit_lighting_script != null:
+					var lprof: Dictionary = kit_lighting_script.kit_profile(kid, cult)
+					lmode_lbl = "Electrified" if str(lprof.get("default_mode", "")) == "electrified" else "Flame/Lantern"
+				entries.append({
+					"id": "kit:" + kid,
+					"kit_id": kid,
+					"name": "%s" % str(kinfo.get("name", kid)),
+					"section": "kit",
+					"source": "kits/" + kid,
+					"tag": "%d pcs · %s" % [pcnt, lmode_lbl],
+					"scene": "res://kits_inspector.tscn",
+					"data_dir": "res://data/kits",
+					"records": pcnt,
+					"exists": true,
+					"ready": glb_ok,
+					"mb": mb_sz,
+					"pointers": PackedStringArray(),
+					"lfs_hint": "python3 tools/kit_pack.py --export-glb %s --out godot/data/kits" % kid,
+					"blurb": "Ported %s building kit (%s culture, %s pack): %d walkable prototypes, %d census trade mappings, %s interior lighting." % [
+						lin, cult, str(kinfo.get("pack", "-")), pcnt, tcnt, lmode_lbl.to_lower()
+					],
+				})
+
+	# 5. Auto-discover all ported vessel, mech & vehicle collections in `res://data/vehicles/vehicles-manifest.json`
+	if FileAccess.file_exists("res://vehicles_inspector.tscn") and FileAccess.file_exists("res://data/vehicles/vehicles-manifest.json"):
+		var vm_raw = KData.read_json("res://data/vehicles/vehicles-manifest.json")
+		if vm_raw is Dictionary and (vm_raw as Dictionary).get("collections") is Dictionary:
+			var vcols_map: Dictionary = (vm_raw as Dictionary)["collections"]
+			var vorder: Array = (vm_raw as Dictionary).get("order", vcols_map.keys())
+			for vcid0 in vorder:
+				var vcid := str(vcid0)
+				if not vcols_map.has(vcid):
+					continue
+				var vcinfo: Dictionary = vcols_map[vcid]
+				var vglb_p := "res://data/vehicles/%s.glb" % vcid
+				var vglb_ok := FileAccess.file_exists(vglb_p) and not is_lfs_pointer(vglb_p)
+				var vmb := float(vcinfo.get("bytes", 0)) / (1024.0 * 1024.0)
+				if vglb_ok and vmb <= 0.01:
+					var vgf := FileAccess.open(vglb_p, FileAccess.READ)
+					if vgf != null:
+						vmb = float(vgf.get_length()) / (1024.0 * 1024.0)
+						vgf.close()
+				var vpcnt := int(vcinfo.get("pieceCount", 0))
+				var vprcnt := int(vcinfo.get("protoCount", vpcnt))
+				var vwater := bool(vcinfo.get("waterline", false))
+				var vtag := "%d classes · %s" % [vpcnt, ("Harbor Waterline" if vwater else ("%d protos" % vprcnt))]
+				entries.append({
+					"id": "vehicle:" + vcid,
+					"collection_id": vcid,
+					"name": str(vcinfo.get("name", vcid)),
+					"section": "vehicle",
+					"source": str(vcinfo.get("source", "kits/" + vcid)),
+					"tag": vtag,
+					"scene": "res://vehicles_inspector.tscn",
+					"data_dir": "res://data/vehicles",
+					"records": vpcnt,
+					"tris": int(vcinfo.get("totalTris", 0)),
+					"exists": true,
+					"ready": vglb_ok,
+					"mb": vmb,
+					"pointers": PackedStringArray(),
+					"lfs_hint": "python3 tools/vehicles_pack.py --export-glb %s --out godot/data/vehicles" % vcid,
+					"blurb": str(vcinfo.get("blurb", "Ported vehicle/vessel collection.")),
+				})
 
 	return entries
 

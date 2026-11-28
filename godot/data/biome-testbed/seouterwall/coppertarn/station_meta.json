@@ -1,0 +1,55 @@
+{
+  "biome": "seouterwall",
+  "station": "coppertarn",
+  "page": "biomes/seouterwall/dist/seouterwall-coppertarn.html",
+  "box": [
+    4632,
+    328,
+    5112,
+    808
+  ],
+  "hero_view": {
+    "name": "East to the Stalker Range",
+    "pos": [
+      4660,
+      153.4,
+      356
+    ],
+    "target": [
+      12000,
+      4614.79,
+      1500
+    ],
+    "agl": 10,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "East to the Stalker Range",
+      "pos": [
+        4660,
+        153.4,
+        356
+      ],
+      "target": [
+        12000,
+        4614.79,
+        1500
+      ],
+      "agl": 10,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 0,
+    "instances": 0,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 28,
+    "textures": 24,
+    "records": 0,
+    "errors": 1
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

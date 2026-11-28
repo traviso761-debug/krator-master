@@ -13,8 +13,9 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
  // ---------------------------------------------------------------- the cutaway's units: the buildings, and their floors
  const UNIT_OF={'white-palace':'white-palace','lower-gate':'white-palace','assembly':'white-palace','red-palace':'red-palace','red-wings':'red-palace',
   'hall-of-hours':'red-palace','observatory':'red-palace','eastern-watch':'eastern-watch'};
- // the ward's buildings with rooms (40c, 2026-10-20): a unit each
- const WARD=LS.BUILDINGS.filter(B=>B.base==='ward'&&RM.list.some(r=>r.building===B.id));WARD.forEach(B=>{UNIT_OF[B.id]=B.id;});
+ // every ward and rock-top outbuilding with rooms (40c): a unit each so every building's interior shells & furnishings are built and exported
+ const OUT_BLDS=LS.BUILDINGS.filter(B=>!UNIT_OF[B.id]&&(B.base==='ward'||B.base==='rock')&&RM.list.some(r=>r.building===B.id));
+ OUT_BLDS.forEach(B=>{UNIT_OF[B.id]=B.id;});
  const drawn=r=>r.furnish!=='vault'&&!r.roof&&UNIT_OF[r.building];
  // the open-air rooms (the Debate Court, the loggia, the roof walk) are one group of their own, always drawn: their pieces
  // (the examiner's dais, the benches) stand in the open, and their ground is the court's paving and the roofs already
@@ -27,8 +28,8 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
   '62.5':'the Hall of Stillness, the Abbot, the Council (R3); the wings\' horn players','67':'the Hall of Hours, the Observatory (LR)','71.5':'the Chronicle Hall (R3)','68.86':'the Eastern Watch','82.74':'the roof walk'};
  const UNITS=[{id:'white-palace',name:'The White Palace (and the Lower Gate, the Assembly)',x:0,z:51.5,w:194,d:90},
   {id:'red-palace',name:'The Red Palace (and its wings, the roof\'s drums)',x:0,z:122,w:174,d:60},
-  {id:'eastern-watch',name:'The Eastern Watch',x:96,z:118,r:6.2}].concat(WARD.map(B=>({id:B.id,name:B.name,x:B.x,z:B.z,w:B.w,d:B.d,ward:true})))
-  .map(u=>Object.assign(u,{levels:[...FLOORS[u.id]].sort((a,b)=>a-b).map((y,i)=>({y,name:u.ward?(i?'the upper storey'+(FLOORS[u.id].size>2?' ('+(i+1)+')':''):'the ground floor'):NAMES[String(y)]||''}))}));
+  {id:'eastern-watch',name:'The Eastern Watch',x:96,z:118,r:6.2}].concat(OUT_BLDS.map(B=>({id:B.id,name:B.name,x:B.x,z:B.z,w:B.w,d:B.d,ward:true})))
+  .map(u=>Object.assign(u,{levels:[...(FLOORS[u.id]||[])].sort((a,b)=>a-b).map((y,i)=>({y,name:u.ward?(i?'the upper storey'+((FLOORS[u.id]&&FLOORS[u.id].size>2)?' ('+(i+1)+')':''):'the ground floor'):NAMES[String(y)]||''}))}));
  // ---------------------------------------------------------------- geometry: quads into per-family arrays (ARCH's materials)
  const INDOOR_UNI={uIndoorMask:{value:1},uRoomAmb:{value:new THREE.Vector3(.2,.22,.26)}};
  const FURN_MAT=new Map();
@@ -69,6 +70,18 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
    const ao=doAO?KROOMLIGHT.vertexCornerAO(p[0],p[1],p[2],N[0],N[1],N[2],CUR_BOX,.85):1;
    S.c.push(C[0]*ao,C[1]*ao,C[2]*ao);});}
  function quad(B,f,a,b,c,d,N,C,uv){tri(B,f,a,b,c,N,C,uv&&[uv[0],uv[1],uv[2]]);tri(B,f,a,c,d,N,C,uv&&[uv[0],uv[2],uv[3]]);}
+ // Smooth per-vertex normal triangle & quad emitters (for sculpted metalwork, curved conduits, droplets & ripples)
+ function triS(B,f,a,b,c,Na,Nb,Nc,C,uv){const S=bucket(B,f),ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  const mx=Na[0]+Nb[0]+Nc[0],my=Na[1]+Nb[1]+Nc[1],mz=Na[2]+Nb[2]+Nc[2];
+  if((uy*vz-uz*vy)*mx+(uz*vx-ux*vz)*my+(ux*vy-uy*vx)*mz<0){const t=b;b=c;c=t;const tn=Nb;Nb=Nc;Nc=tn;if(uv)uv=[uv[0],uv[2],uv[1]];}
+  const ns=[Na,Nb,Nc],doAO=!!(CUR_BOX&&f!=='pane'&&f!=='still'&&typeof KROOMLIGHT!=='undefined');
+  [a,b,c].forEach((p,i)=>{const N=ns[i],U=Math.abs(N[1])>.7?[p[0]/2,p[2]/2]:Math.abs(N[0])>.7?[p[2]/2,p[1]/2]:[p[0]/2,p[1]/2];
+   S.p.push(p[0],p[1],p[2]);S.n.push(N[0],N[1],N[2]);S.u.push(...(uv?uv[i]:U));
+   const ao=doAO?KROOMLIGHT.vertexCornerAO(p[0],p[1],p[2],N[0],N[1],N[2],CUR_BOX,.85):1;
+   S.c.push(C[0]*ao,C[1]*ao,C[2]*ao);});}
+ function quadS(B,f,a,b,c,d,Na,Nb,Nc,Nd,C,uv){
+  triS(B,f,a,b,c,Na,Nb,Nc,C,uv&&[uv[0],uv[1],uv[2]]);
+  triS(B,f,a,c,d,Na,Nc,Nd,C,uv&&[uv[0],uv[2],uv[3]]);}
  // a box turned ry about (x, y, z) from local bounds; uvs: per face ('+z' front, '-z', '+x', '-x', 'top') [u0, u1, v0, v1]
  // (u left to right as the face is seen, v up) or its four corners' [u, v], the rest from the world
  function obox(B,f,x,y,z,ry,lx0,lx1,ly0,ly1,lz0,lz1,C,uvs){const cs=Math.cos(ry),sn=Math.sin(ry),T=(a,b,c)=>[x+a*cs+c*sn,y+b,z-a*sn+c*cs],R=(a,c)=>[a*cs+c*sn,0,-a*sn+c*cs];
@@ -96,8 +109,87 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
   return (WIN_OF[r.id]=out);}
  // the daylight behind the panes: one unlit material for every floor, its colour the hour's sky (89x: LSIXD.PANE)
  const PANE=new THREE.MeshBasicMaterial({color:0xdde6f2,toneMapped:false});MAT.pane=PANE;
- // the Room of Slow Water's held water: pale, a little lit from within, half seen through
- MAT.still=indoorMat(new THREE.MeshStandardMaterial({color:0x9ec4d4,emissive:0x2a4a58,roughness:.08,metalness:.1,transparent:true,opacity:.72}),'still');
+ // the Room of Slow Water's held water: refractive pale aqua with smooth specular normals (upgraded to held_water.gdshader in Godot)
+ MAT.still=indoorMat(new THREE.MeshStandardMaterial({color:0xb8e6f4,emissive:0x1a3d4c,emissiveIntensity:.38,roughness:.03,metalness:.08,transparent:true,opacity:.78}),'still');
+ // Precompute stairwell ceiling & floor cutouts so every multi-storey flight and the Deep Stair head are physically walkable!
+ const FLOOR_HOLES={},CEIL_HOLES={};
+ {const ds0=LS.VAULT&&LS.VAULT[0];if(ds0)FLOOR_HOLES['rp.k0.deep-stair']=[{x0:ds0.x0+.12,x1:ds0.x1-.12,z0:ds0.z0+.12,z1:ds0.z0+12.8}];
+  RM.list.forEach(r=>{if(!r.flight)return;const F=r.flight,dx=F.b[0]-F.a[0],dz=F.b[1]-F.a[1],hw=F.w/2+.08;
+   const t0=Math.max(0,Math.min(.55,(r.h-3.05)/Math.max(1,F.rise)));
+   const sx0=F.a[0]+dx*t0,sz0=F.a[1]+dz*t0,sx1=F.b[0],sz1=F.b[1];
+   const boxH=Math.abs(dz)>Math.abs(dx)?{x0:Math.min(sx0,sx1)-hw,x1:Math.max(sx0,sx1)+hw,z0:Math.min(sz0,sz1)-.15,z1:Math.max(sz0,sz1)+.25,head:F.b}
+    :{x0:Math.min(sx0,sx1)-.15,x1:Math.max(sx0,sx1)+.25,z0:Math.min(sz0,sz1)-hw,z1:Math.max(sz0,sz1)+hw,head:F.b};
+   (CEIL_HOLES[r.id]=CEIL_HOLES[r.id]||[]).push(boxH);
+   if(F.to)(FLOOR_HOLES[F.to]=FLOOR_HOLES[F.to]||[]).push(boxH);});}
+ // Subdivide a horizontal rectangular slab [x0..x1, z0..z1] around rectangular holes [{x0,x1,z0,z1}] + 85 cm corner AO creases
+ function hSlab(B,f,x0,x1,z0,z1,y,ny,holes,C){
+  const xs=[...new Set([x0,x1,Math.min(x1,x0+.85),Math.max(x0,x1-.85)].concat(...(holes||[]).map(h=>[Math.max(x0,Math.min(x1,h.x0)),Math.max(x0,Math.min(x1,h.x1))])))].sort((a,b)=>a-b);
+  const zs=[...new Set([z0,z1,Math.min(z1,z0+.85),Math.max(z0,z1-.85)].concat(...(holes||[]).map(h=>[Math.max(z0,Math.min(z1,h.z0)),Math.max(z0,Math.min(z1,h.z1))])))].sort((a,b)=>a-b);
+  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
+   const xa=xs[i-1],xb=xs[i],za=zs[j-1],zb=zs[j];if(xb-xa<.008||zb-za<.008)continue;
+   const xm=(xa+xb)/2,zm=(za+zb)/2;
+   if(holes&&holes.some(h=>xm>h.x0&&xm<h.x1&&zm>h.z0&&zm<h.z1))continue;
+   quad(B,f,[xa,y,za],[xb,y,za],[xb,y,zb],[xa,y,zb],[0,ny,0],C);}}
+ // Analytic smooth per-vertex-normal 3D water droplet / meniscus mesh emitter into bucket `still`
+ function addDrop(B,cx,cy,cz,rx,ry,taper,C){
+  const NA=28,NR=18;
+  const ring=(v)=>{
+   const th=v*Math.PI,st=Math.sin(th),ct=Math.cos(th);
+   // Smooth teardrop profile: fuller lower belly (ct < 0), gently pinched upper tail (ct > 0) when taper > 0
+   const shape=ct>0?Math.pow(st,1+taper*.62):st*(1+.12*(-ct)*taper);
+   const rr=rx*shape,yy=cy+ry*ct;
+   const dydth=-ry*st,drdth=rx*(ct>0?(1+taper*.62)*Math.pow(Math.max(1e-3,st),taper*.62)*ct:ct*(1+.12*(-ct)*taper)-.12*st*st*taper);
+   return {rr,yy,nr:Math.abs(dydth)+1e-5,ny:drdth};
+  };
+  const vN=(R,ca,sa)=>{const nx=ca*R.nr,ny=R.ny,nz=sa*R.nr,nl=Math.hypot(nx,ny,nz)||1;return [nx/nl,ny/nl,nz/nl];};
+  const ZUV=[[0,0],[0,0],[0,0],[0,0]],ZUV3=[[0,0],[0,0],[0,0]];
+  for(let j=0;j<NR;j++){
+   const A=ring(j/NR),D=ring((j+1)/NR);
+   for(let i=0;i<NA;i++){
+    const a0=i/NA*Math.PI*2,a1=(i+1)/NA*Math.PI*2;
+    const ca0=Math.cos(a0),sa0=Math.sin(a0),ca1=Math.cos(a1),sa1=Math.sin(a1);
+    const p00=[cx+ca0*A.rr,A.yy,cz+sa0*A.rr],p10=[cx+ca1*A.rr,A.yy,cz+sa1*A.rr];
+    const p01=[cx+ca0*D.rr,D.yy,cz+sa0*D.rr],p11=[cx+ca1*D.rr,D.yy,cz+sa1*D.rr];
+    const n00=vN(A,ca0,sa0),n10=vN(A,ca1,sa1),n01=vN(D,ca0,sa0),n11=vN(D,ca1,sa1);
+    if(j===0)triS(B,'still',[cx,A.yy,cz],p11,p01,[0,1,0],n11,n01,C,ZUV3);
+    else if(j===NR-1)triS(B,'still',p00,p10,[cx,D.yy,cz],n00,n10,[0,-1,0],C,ZUV3);
+    else quadS(B,'still',p00,p10,p11,p01,n00,n10,n11,n01,C,ZUV);}}}
+ // Smooth swept tubular conduit + optional decorative collar rings along a 3D station curve `pts: [[x,y,z,r], ...]`
+ function sweepTube(B,f,pts,nSeg,C){
+  const M=pts.length;if(M<2)return;
+  const frames=[];
+  let prevU=[1,0,0];
+  for(let k=0;k<M;k++){
+   const pPrev=pts[Math.max(0,k-1)],pNext=pts[Math.min(M-1,k+1)];
+   let tx=pNext[0]-pPrev[0],ty=pNext[1]-pPrev[1],tz=pNext[2]-pPrev[2];
+   const tl=Math.hypot(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;
+   // Parallel-transport perpendicular frame (u, v) so tube never twists at vertical apex/nozzle!
+   let ux=prevU[0]-tx*(prevU[0]*tx+prevU[1]*ty+prevU[2]*tz);
+   let uy=prevU[1]-ty*(prevU[0]*tx+prevU[1]*ty+prevU[2]*tz);
+   let uz=prevU[2]-tz*(prevU[0]*tx+prevU[1]*ty+prevU[2]*tz);
+   let ul=Math.hypot(ux,uy,uz);
+   if(ul<1e-4){ux=1;uy=0;uz=0;ul=1;}
+   ux/=ul;uy/=ul;uz/=ul;prevU=[ux,uy,uz];
+   const vx=ty*uz-tz*uy,vy=tz*ux-tx*uz,vz=tx*uy-ty*ux;
+   // Radial slope term for exact surface normal on flared/tapered bell sections
+   const ds=Math.hypot(pNext[0]-pPrev[0],pNext[1]-pPrev[1],pNext[2]-pPrev[2])||1e-3;
+   const drds=(pNext[3]-pPrev[3])/ds;
+   frames.push({p:pts[k],t:[tx,ty,tz],u:[ux,uy,uz],v:[vx,vy,vz],r:pts[k][3],drds});
+  }
+  const ringPt=(F,ang)=>{
+   const ca=Math.cos(ang),sa=Math.sin(ang);
+   const rx=F.u[0]*ca+F.v[0]*sa,ry=F.u[1]*ca+F.v[1]*sa,rz=F.u[2]*ca+F.v[2]*sa;
+   let nx=rx-F.t[0]*F.drds,ny=ry-F.t[1]*F.drds,nz=rz-F.t[2]*F.drds;
+   const nl=Math.hypot(nx,ny,nz)||1;
+   return {p:[F.p[0]+rx*F.r,F.p[1]+ry*F.r,F.p[2]+rz*F.r],n:[nx/nl,ny/nl,nz/nl]};
+  };
+  for(let k=0;k<M-1;k++){
+   const FA=frames[k],FB=frames[k+1];
+   for(let i=0;i<nSeg;i++){
+    const a0=i/nSeg*Math.PI*2,a1=(i+1)/nSeg*Math.PI*2;
+    const v00=ringPt(FA,a0),v10=ringPt(FA,a1),v11=ringPt(FB,a1),v01=ringPt(FB,a0);
+    quadS(B,f,v00.p,v10.p,v11.p,v01.p,v00.n,v10.n,v11.n,v01.n,C);}}
+ }
  // the colours: lime white for the plain rooms, red ochre for the Red Palace's sacred ones, the floors' boards and flags
  const PAINT=[1,1,1],CASE=cl(0x5e3420),WHITE=cl(0xece6da),RED=cl(0x9a3a2c),OCHRE=cl(0xd8b070),FLAG=cl(0x9a948a),BOARD=cl(0x8a6a4a),CEIL=cl(0x6a4a34),DARK=cl(0x2a1e18),LAC=cl(0x8e2a1e),BLUE=cl(0x2e5a9c);
  function vSpan(B,f,at,s0,s1,va,vb,y0,y1,N,wc){
@@ -109,77 +201,172 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
  function roomShell(B,r){const y0=r.y,y1=r.y+r.h,sacred=r.tier>=4||r.building==='red-palace'&&r.tier>=3,wc=sacred?RED:r.tier>=3?OCHRE:WHITE;
   const P=r.poly,n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cz=P.reduce((s,p)=>s+p[1],0)/n;
   CUR_BOX=r.outdoor?null:[r.x0,y0+.02,r.z0,r.x1,y1,r.z1];
-  // the floor (boards in the fine rooms, flags in the rest) and the ceiling (painted timber), with an 85 cm perimeter crease ring indoors (I4)
   const ff=r.tier>=2&&!r.outdoor?'wood':'paving',fc=ff==='wood'?BOARD:FLAG;
   if(r.outdoor){
    for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];tri(B,ff,[cx,y0+.02,cz],[q[0],y0+.02,q[1]],[p[0],y0+.02,p[1]],[0,1,0],fc);}
    CUR_BOX=null;return;
   }
-  const Q=P.map(p=>{const dx=cx-p[0],dz=cz-p[1],d=Math.hypot(dx,dz),t=d>.05?Math.min(.42,.85/d):0;return [p[0]+dx*t,p[1]+dz*t];});
-  for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],pi=Q[i],qi=Q[(i+1)%n];
-   quad(B,ff,[p[0],y0+.02,p[1]],[pi[0],y0+.02,pi[1]],[qi[0],y0+.02,qi[1]],[q[0],y0+.02,q[1]],[0,1,0],fc);
-   tri(B,ff,[cx,y0+.02,cz],[qi[0],y0+.02,qi[1]],[pi[0],y0+.02,pi[1]],[0,1,0],fc);
-   quad(B,'wood',[p[0],y1,p[1]],[q[0],y1,q[1]],[qi[0],y1,qi[1]],[pi[0],y1,pi[1]],[0,-1,0],CEIL);
-   tri(B,'wood',[cx,y1,cz],[pi[0],y1,pi[1]],[qi[0],y1,qi[1]],[0,-1,0],CEIL);}
-  // the walls' inner faces, with a doorway at each door (an opening 2.4 m high under a lintel, a dark frame round it) and
-  // a window wherever the facade has one (LS_WINS, 62): the opening cut through to the face, its reveal in the wall's
-  // colour, a lattice of dark timber and the daylight pane behind it (PANE: 89x gives it the hour's sky)
+  const fHoles=FLOOR_HOLES[r.id]||null,cHoles=CEIL_HOLES[r.id]||null;
+  if(!r.circle&&n===4&&(fHoles||cHoles)){
+   hSlab(B,ff,r.x0,r.x1,r.z0,r.z1,y0+.02,1,fHoles,fc);
+   hSlab(B,'wood',r.x0,r.x1,r.z0,r.z1,y1,-1,cHoles,CEIL);
+   // Frame stairwell floor openings with a timber kerb & protective rail on the non-exit sides
+   if(fHoles)fHoles.forEach(h=>{
+    const hx0=Math.max(r.x0+.05,h.x0),hx1=Math.min(r.x1-.05,h.x1),hz0=Math.max(r.z0+.05,h.z0),hz1=Math.min(r.z1-.05,h.z1);
+    // Rim fascia down through the 35 cm floor slab so there's zero thin-paper gap around the stairwell
+    quad(B,'wood',[hx0,y0-.33,hz0],[hx1,y0-.33,hz0],[hx1,y0+.02,hz0],[hx0,y0+.02,hz0],[0,0,1],DARK);
+    quad(B,'wood',[hx1,y0-.33,hz1],[hx0,y0-.33,hz1],[hx0,y0+.02,hz1],[hx1,y0+.02,hz1],[0,0,-1],DARK);
+    quad(B,'wood',[hx0,y0-.33,hz1],[hx0,y0-.33,hz0],[hx0,y0+.02,hz0],[hx0,y0+.02,hz1],[1,0,0],DARK);
+    quad(B,'wood',[hx1,y0-.33,hz0],[hx1,y0-.33,hz1],[hx1,y0+.02,hz1],[hx1,y0+.02,hz0],[-1,0,0],DARK);
+   });
+  }else{
+   const Q=P.map(p=>{const dx=cx-p[0],dz=cz-p[1],d=Math.hypot(dx,dz),t=d>.05?Math.min(.42,.85/d):0;return [p[0]+dx*t,p[1]+dz*t];});
+   for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],pi=Q[i],qi=Q[(i+1)%n];
+    quad(B,ff,[p[0],y0+.02,p[1]],[pi[0],y0+.02,pi[1]],[qi[0],y0+.02,qi[1]],[q[0],y0+.02,q[1]],[0,1,0],fc);
+    tri(B,ff,[cx,y0+.02,cz],[qi[0],y0+.02,qi[1]],[pi[0],y0+.02,pi[1]],[0,1,0],fc);
+    quad(B,'wood',[p[0],y1,p[1]],[q[0],y1,q[1]],[qi[0],y1,qi[1]],[pi[0],y1,pi[1]],[0,-1,0],CEIL);
+    tri(B,'wood',[cx,y1,cz],[pi[0],y1,pi[1]],[qi[0],y1,qi[1]],[0,-1,0],CEIL);}
+  }
+  // the walls' inner faces, with walkable doorways (including gap tunnels across thick range walls!) and real transparent
+  // cut-through windows (looking straight out through 62-ls-arch.js's glass panes — NO opaque MAT.pane quad!)
   const W=windowsOf(r);
   for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.01)continue;
    const tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L,holes=[];
-   // the inward normal: toward the room's middle
    let nx=-tz,nz=tx;if(((a[0]+b[0])/2-cx)*nx+((a[1]+b[1])/2-cz)*nz>0){nx=-nx;nz=-nz;}const N=[nx,0,nz];
    const dh=Math.min(2.6,r.h-.3),at=(u,v,d)=>[a[0]+tx*u-nx*(d||0),v,a[1]+tz*u-nz*(d||0)];
-   r.doors.forEach(d=>{const u=(d.x-a[0])*tx+(d.z-a[1])*tz,off=Math.abs(-(d.x-a[0])*tz+(d.z-a[1])*tx);if(off<.7&&u>-.1&&u<L+.1)holes.push({u0:Math.max(0,u-d.w/2),u1:Math.min(L,u+d.w/2),v0:y0,v1:y0+dh,door:true});});
+   r.doors.forEach(d=>{const u=(d.x-a[0])*tx+(d.z-a[1])*tz,off=Math.abs(-(d.x-a[0])*tz+(d.z-a[1])*tx);if(off<.7&&u>-.1&&u<L+.1)holes.push({u0:Math.max(0,u-d.w/2),u1:Math.min(L,u+d.w/2),v0:y0,v1:y0+dh,door:true,rec:d});});
    W.filter(w=>w.edge===i).forEach(w=>{if(!holes.some(h=>h.door&&h.u0<w.u1+.1&&h.u1>w.u0-.1))holes.push(w);});
-   // the solid wall round the holes: strips between every hole's edges + 85 cm corner creases (I4)
    const cuts=[...new Set([0,L,Math.min(L,.85),Math.max(0,L-.85)].concat(...holes.map(h=>[h.u0,h.u1])))].filter(u=>u>=0&&u<=L).sort((p,q)=>p-q);
    for(let k=1;k<cuts.length;k++){const s0=cuts[k-1],s1=cuts[k];if(s1-s0<.01)continue;const m=(s0+s1)/2;
     const cov=holes.filter(h=>h.u0<m&&h.u1>m).sort((p,q)=>p.v0-q.v0);let v=y0;
     cov.forEach(h=>{if(h.v0>v)vSpan(B,'wall',at,s0,s1,v,h.v0,y0,y1,N,wc);v=Math.max(v,h.v1);});
     if(y1>v)vSpan(B,'wall',at,s0,s1,v,y1,y0,y1,N,wc);}
    holes.forEach(h=>{
-    if(h.door){// the frame: two posts and the lintel, lacquered dark, standing proud of the wall by 6 cm
+    if(h.door){
      for(const e of [h.u0,h.u1]){const x=a[0]+tx*e,z=a[1]+tz*e;box(B,'wood',x-.08,x+.08,y0,y0+dh,z-.08,z+.08,DARK);}
      const xm=a[0]+tx*(h.u0+h.u1)/2,zm=a[1]+tz*(h.u0+h.u1)/2,hw=(h.u1-h.u0)/2+.1;
-     box(B,'wood',Math.min(xm-tx*hw,xm+tx*hw)-Math.abs(nx)*.08,Math.max(xm-tx*hw,xm+tx*hw)+Math.abs(nx)*.08,y0+dh,y0+dh+.18,Math.min(zm-tz*hw,zm+tz*hw)-Math.abs(nz)*.08,Math.max(zm-tz*hw,zm+tz*hw)+Math.abs(nz)*.08,DARK);return;}
-    // the window: its reveal through the wall to the face, the pane at the face, the lattice before it
+     box(B,'wood',Math.min(xm-tx*hw,xm+tx*hw)-Math.abs(nx)*.08,Math.max(xm-tx*hw,xm+tx*hw)+Math.abs(nx)*.08,y0+dh,y0+dh+.18,Math.min(zm-tz*hw,zm+tz*hw)-Math.abs(nz)*.08,Math.max(zm-tz*hw,zm+tz*hw)+Math.abs(nz)*.08,DARK);
+     // Bridge thick structural walls between adjacent ranges (`d.gap`) with a finished stone/plaster portal tunnel!
+     if(h.rec&&h.rec.gap&&!h.rec.shared){const gp=h.rec.gap;
+      quad(B,'wall',at(h.u0,y0,0),at(h.u0,y0,gp),at(h.u0,y0+dh,gp),at(h.u0,y0+dh,0),[tx,0,tz],wc);
+      quad(B,'wall',at(h.u1,y0,gp),at(h.u1,y0,0),at(h.u1,y0+dh,0),at(h.u1,y0+dh,gp),[-tx,0,-tz],wc);
+      quad(B,'wood',at(h.u0,y0+dh,gp),at(h.u1,y0+dh,gp),at(h.u1,y0+dh,0),at(h.u0,y0+dh,0),[0,-1,0],DARK);
+      quad(B,ff,at(h.u0,y0+.02,0),at(h.u1,y0+.02,0),at(h.u1,y0+.02,gp),at(h.u0,y0+.02,gp),[0,1,0],fc);}
+     return;}
+    // Window reveal collar & dark timber lattice looking straight through 62-ls-arch.js's real transparent glass!
     const d=h.dd,u0=h.u0,u1=h.u1,v0=h.v0,v1=h.v1;
     quad(B,'wall',at(u0,v0,0),at(u0,v0,d),at(u0,v1,d),at(u0,v1,0),[tx,0,tz],wc);quad(B,'wall',at(u1,v0,d),at(u1,v0,0),at(u1,v1,0),at(u1,v1,d),[-tx,0,-tz],wc);
     quad(B,'wood',at(u0,v0,0),at(u1,v0,0),at(u1,v0,d),at(u0,v0,d),[0,1,0],BOARD);quad(B,'wall',at(u0,v1,d),at(u1,v1,d),at(u1,v1,0),at(u0,v1,0),[0,-1,0],wc);
-    quad(B,'pane',at(u0,v0,d-.02),at(u1,v0,d-.02),at(u1,v1,d-.02),at(u0,v1,d-.02),N,PAINT);
-    const um=(u0+u1)/2,vm=(v0+v1)/2,lt=d-.06,bar=(p0,p1,q0,q1)=>{const A=at(p0,q0,lt),C2=at(p1,q1,lt);
-     box(B,'wood',Math.min(A[0],C2[0])-.03,Math.max(A[0],C2[0])+.03,Math.min(A[1],C2[1]),Math.max(A[1],C2[1]),Math.min(A[2],C2[2])-.03,Math.max(A[2],C2[2])+.03,DARK);};
-    bar(um-.025,um+.025,v0,v1);bar(u0,u1,vm-.025,vm+.025);
-    for(const e of [u0,u1])bar(e-.04,e+.04,v0,v1);bar(u0,u1,v0,v0+.06);bar(u0,u1,v1-.06,v1);});
-   // the painted band under the ceiling (the Order's blue in the sacred rooms, the maroon twig colour elsewhere)
+    const um=(u0+u1)/2,vm=(v0+v1)/2,lt=Math.max(.08,d-.12),bar=(p0,p1,q0,q1)=>{const A=at(p0,q0,lt),C2=at(p1,q1,lt);
+     box(B,'wood',Math.min(A[0],C2[0])-.028,Math.max(A[0],C2[0])+.028,Math.min(A[1],C2[1]),Math.max(A[1],C2[1]),Math.min(A[2],C2[2])-.028,Math.max(A[2],C2[2])+.028,DARK);};
+    bar(um-.022,um+.022,v0,v1);bar(u0,u1,vm-.022,vm+.022);
+    for(const e of [u0,u1])bar(e-.035,e+.035,v0,v1);bar(u0,u1,v0,v0+.055);bar(u0,u1,v1-.055,v1);});
    quad(B,'wall',[a[0]+nx*.01,y1-.5,a[1]+nz*.01],[b[0]+nx*.01,y1-.5,b[1]+nz*.01],[b[0]+nx*.01,y1-.2,b[1]+nz*.01],[a[0]+nx*.01,y1-.2,a[1]+nz*.01],N,sacred?BLUE:LAC);}
-  // the Hall of Pillars' forty columns on a stone foot, painted (the library's column-paint: each face of the shaft its
-  // middle column, the lotus bands and the red lacquer; the bracket the picture's wheel capital)
   const SH=[.43,.6,0,.67],BR=[.33,.69,.67,1],BRs=[.42,.61,.67,1];
   (r.columns||[]).forEach(c=>{const x=c[0],z=c[1];box(B,'ashlar',x-.42,x+.42,y0,y0+.3,z-.42,z+.42,FLAG);
    obox(B,'colpaint',x,y0+.3,z,0,-.26,.26,0,y1-.55-y0-.3,-.26,.26,PAINT,{'+z':SH,'-z':SH,'+x':SH,'-x':SH});
    obox(B,'colpaint',x,y1-.55,z,0,-.55,.55,0,.55,-.3,.3,PAINT,{'+z':BR,'-z':BR,'+x':BRs,'-x':BRs});});
-  // the Cataclysm's chronology (its lecture hall, ROOMS.md: the library's mural-cataclysm), along its longest wall
-  // without a door (not the writing board's, at the north), a metre over the floor, 3:1 as painted
   if(r.subject==='cataclysm'){let best=null;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(Math.abs(a[1]-r.z0)<.01&&Math.abs(b[1]-r.z0)<.01)continue;const door=r.doors.some(d=>Math.abs((b[0]-a[0])*(d.z-a[1])-(b[1]-a[1])*(d.x-a[0]))/L<.7);if(!door&&(!best||L>best.L))best={a,b,L};}
    if(best){const {a,b,L}=best,tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L;let nx=-tz,nz=tx;if(((a[0]+b[0])/2-cx)*nx+((a[1]+b[1])/2-cz)*nz>0){nx=-nx;nz=-nz;}
     const H=Math.min((L-2)/3,r.h-1.5),W=3*H,u0=(L-W)/2,yb=y0+1,Q=(u,yy)=>[a[0]+tx*u+nx*.03,yy,a[1]+tz*u+nz*.03];
-    // seen from inside, the picture's left is at the end the inward normal turned left points to
     const flip=tx*nz-tz*nx<0;quad(B,'mural',Q(u0,yb),Q(u0+W,yb),Q(u0+W,yb+H),Q(u0,yb+H),[nx,0,nz],PAINT,flip?[[1,0],[0,0],[0,1],[1,1]]:[[0,0],[1,0],[1,1],[0,1]]);}}
-  // the Room of Slow Water (the Hall of Forms): a stone basin in the middle, a spout over it on a post, and the water
-  // falling from it held in the air, a column of still drops (a minor relic set in the basin's floor: ROOMS.md 2.2)
-  if(r.feature==='slowwater'){const xm=(r.x0+r.x1)/2,zm=(r.z0+r.z1)/2,bw=Math.min(3.4,(r.x1-r.x0)-3),bd=Math.min(3.4,(r.z1-r.z0)-3);
-   for(const [a0,a1,b0,b1] of [[-bw/2,bw/2,-bd/2,-bd/2+.25],[-bw/2,bw/2,bd/2-.25,bd/2],[-bw/2,-bw/2+.25,-bd/2,bd/2],[bw/2-.25,bw/2,-bd/2,bd/2]])box(B,'ashlar',xm+a0,xm+a1,y0,y0+.55,zm+b0,zm+b1,FLAG);
-   quad(B,'still',[xm-bw/2+.25,y0+.42,zm+bd/2-.25],[xm+bw/2-.25,y0+.42,zm+bd/2-.25],[xm+bw/2-.25,y0+.42,zm-bd/2+.25],[xm-bw/2+.25,y0+.42,zm-bd/2+.25],[0,1,0],PAINT);
-   box(B,'ashlar',xm-.15,xm+.15,y0,y0+3.1,zm+bd/2+.05,zm+bd/2+.35,FLAG);box(B,'bronze',xm-.06,xm+.06,y0+2.8,y0+2.92,zm,zm+bd/2+.1,OCHRE);
-   for(let k=0;k<11;k++){const yy=y0+.6+k*.21,ww=.035+.012*(k%3);box(B,'still',xm-ww,xm+ww,yy,yy+.13,zm-ww,zm+ww,PAINT);}}
-  // a stair room's flight (40c's r.flight: the one 40d's walkers climb), step for step from its foot to the floor over
-  // it; drawn up to this floor's ceiling (the rest of it rises through to the storey over it)
-  if(r.flight){const F=r.flight,dx=(F.b[0]-F.a[0])/F.n,dz=(F.b[1]-F.a[1])/F.n,hw=F.w/2,alongZ=Math.abs(dz)>Math.abs(dx);
-   for(let k=0;k<F.n;k++){const yy=y0+(k+1)*F.rise/F.n;if(yy>y1-.05)break;const x=F.a[0]+dx*k,z=F.a[1]+dz*k;
-    if(alongZ)box(B,'paving',x-hw,x+hw,y0,yy,z,z+dz,FLAG);else box(B,'paving',x,x+dx,y0,yy,z-hw,z+hw,FLAG);}}
+  // ---------------------------------------------------------------- The Room of Slow Water (sculpted 3D held droplets, spout, relic & concentric ripples)
+  if(r.feature==='slowwater'){
+   const xm=(r.x0+r.x1)/2,zm=(r.z0+r.z1)/2,bw=Math.min(3.5,(r.x1-r.x0)-2.8),bd=Math.min(3.5,(r.z1-r.z0)-2.8),wt=.30;
+   const SLATE=cl(0x28363e),GOLD=cl(0xf0c45a),BRONZE=cl(0x8c6838);
+   // Stepped dressed granite plinth & basin walls with Order-blue frieze and chamfered coping
+   box(B,'ashlar',xm-bw/2-.14,xm+bw/2+.14,y0+.02,y0+.18,zm-bd/2-.14,zm+bd/2+.14,FLAG);
+   for(const [a0,a1,b0,b1] of [[-bw/2,bw/2,-bd/2,-bd/2+wt],[-bw/2,bw/2,bd/2-wt,bd/2],[-bw/2,-bw/2+wt,-bd/2+wt,bd/2-wt],[bw/2-wt,bw/2,-bd/2+wt,bd/2-wt]]){
+    box(B,'ashlar',xm+a0,xm+a1,y0+.18,y0+.58,zm+b0,zm+b1,FLAG);
+    box(B,'wall',xm+a0-.02,xm+a1+.02,y0+.36,y0+.46,zm+b0-.02,zm+b1+.02,BLUE);
+    box(B,'ashlar',xm+a0-.03,xm+a1+.03,y0+.58,y0+.64,zm+b0-.03,zm+b1+.03,WHITE);}
+   // Submerged dark slate basin floor & gleaming bronze-and-gold containment relic seal at the center!
+   quad(B,'paving',[xm-bw/2+wt,y0+.14,zm-bd/2+wt],[xm+bw/2-wt,y0+.14,zm-bd/2+wt],[xm+bw/2-wt,y0+.14,zm+bd/2-wt],[xm-bw/2+wt,y0+.14,zm+bd/2-wt],[0,1,0],SLATE);
+   for(let i=0;i<16;i++){const a0=i/16*Math.PI*2,a1=(i+1)/16*Math.PI*2,R1=.42,R2=.26;
+    quad(B,'bronze',[xm+Math.cos(a0)*R2,y0+.165,zm+Math.sin(a0)*R2],[xm+Math.cos(a1)*R2,y0+.165,zm+Math.sin(a1)*R2],[xm+Math.cos(a1)*R1,y0+.16,zm+Math.sin(a1)*R1],[xm+Math.cos(a0)*R1,y0+.16,zm+Math.sin(a0)*R1],[0,1,0],BRONZE);
+    tri(B,'gilt',[xm,y0+.18,zm],[xm+Math.cos(a1)*R2,y0+.165,zm+Math.sin(a1)*R2],[xm+Math.cos(a0)*R2,y0+.165,zm+Math.sin(a0)*R2],[0,1,0],GOLD);}
+   // Four sculpted round bronze butter-lamp bowls on the basin coping
+   for(const sx of [-1,1])for(const sz of [-1,1]){const lx=xm+sx*(bw/2-.15),lz=zm+sz*(bd/2-.15);
+    sweepTube(B,'bronze',[[lx,y0+.64,lz,.065],[lx,y0+.665,lz,.048],[lx,y0+.70,lz,.082],[lx,y0+.745,lz,.094]],16,BRONZE);
+    sweepTube(B,'bronze',[[lx,y0+.74,lz,.094],[lx,y0+.755,lz,.098],[lx,y0+.76,lz,.082]],16,GOLD);}
+   // Carved octagonal granite fountain stele & sculpted cast-bronze gooseneck lotus spout overhanging the basin center
+   const pz=zm+bd/2+.06;
+   const bez3=(P0,P1,P2,P3,t)=>{const u=1-t,u2=u*u,t2=t*t;return [
+    u2*u*P0[0]+3*u2*t*P1[0]+3*u*t2*P2[0]+t2*t*P3[0],
+    u2*u*P0[1]+3*u2*t*P1[1]+3*u*t2*P2[1]+t2*t*P3[1],
+    u2*u*P0[2]+3*u2*t*P1[2]+3*u*t2*P2[2]+t2*t*P3[2]];};
+   // Stepped plinth + chamfered 12-sided stone pillar + Order-blue collar + lotus capital
+   box(B,'ashlar',xm-.28,xm+.28,y0+.02,y0+.26,pz-.24,pz+.26,FLAG);
+   sweepTube(B,'ashlar',[[xm,y0+.26,pz,.24],[xm,y0+.68,pz,.215],[xm,y0+.74,pz,.195]],12,FLAG);
+   sweepTube(B,'ashlar',[[xm,y0+.74,pz,.192],[xm,y0+2.64,pz,.182]],12,WHITE);
+   sweepTube(B,'wall',[[xm,y0+2.64,pz,.192],[xm,y0+2.82,pz,.192]],12,BLUE);
+   sweepTube(B,'ashlar',[[xm,y0+2.82,pz,.184],[xm,y0+3.16,pz,.180],[xm,y0+3.24,pz,.235],[xm,y0+3.34,pz,.255]],12,FLAG);
+   // Cast-bronze makara / lotus wall rosette escutcheon where the gooseneck emerges from the stele (z = pz - 0.175)
+   const zEsc=pz-.172,yEsc=y0+2.73;
+   sweepTube(B,'bronze',[[xm,yEsc,zEsc+.02,.135],[xm,yEsc,zEsc-.015,.128],[xm,yEsc,zEsc-.038,.092],[xm,yEsc,zEsc-.058,.062]],20,GOLD);
+   // Smooth 32-station x 20-segment swept tubular bronze gooseneck arch curving to vertical downward nozzle at (xm, y0 + 2.86, zm)
+   const S0=[xm,yEsc,zEsc-.04],S1=[xm,y0+3.14,zEsc-.55],S2=[xm,y0+3.20,zm],S3=[xm,y0+2.86,zm];
+   const spoutPts=[];
+   for(let s=0;s<=30;s++){
+    const t=s/30,P=bez3(S0,S1,S2,S3,t);
+    const rad=.054-.018*t+.005*Math.sin(t*Math.PI);
+    spoutPts.push([P[0],P[1],P[2],rad]);}
+   sweepTube(B,'bronze',spoutPts,20,BRONZE);
+   // Three decorative gilt-bronze collar moldings along the gooseneck arch
+   for(const tc of [.18,.52,.84]){
+    const Pa=bez3(S0,S1,S2,S3,tc-.016),Pm=bez3(S0,S1,S2,S3,tc),Pb=bez3(S0,S1,S2,S3,tc+.016);
+    const rc=.054-.018*tc+.005*Math.sin(tc*Math.PI);
+    sweepTube(B,'bronze',[[Pa[0],Pa[1],Pa[2],rc*1.02],[Pm[0],Pm[1],Pm[2],rc*1.32],[Pb[0],Pb[1],Pb[2],rc*1.02]],20,GOLD);}
+   // Swept bronze S-scroll bracket strut bracing the arch back to the stone stele
+   const B0=[xm,y0+2.18,zEsc-.02],B1=[xm,y0+2.36,zEsc-.46],B2=[xm,y0+2.88,zEsc-.62],B3=bez3(S0,S1,S2,S3,.44);
+   const strutPts=[];
+   for(let s=0;s<=18;s++){const t=s/18,P=bez3(B0,B1,B2,[B3[0],B3[1]-.035,B3[2]],t);strutPts.push([P[0],P[1],P[2],.028-.006*Math.sin(t*Math.PI)]);}
+   sweepTube(B,'bronze',strutPts,14,BRONZE);
+   // Sculpted flared gilt lotus-bell nozzle & inner bronze drip tip ending cleanly at y0 + 2.745
+   sweepTube(B,'bronze',[
+    [xm,y0+2.875,zm,.042],[xm,y0+2.855,zm,.078],[xm,y0+2.825,zm,.102],
+    [xm,y0+2.795,zm,.086],[xm,y0+2.775,zm,.052]],24,GOLD);
+   sweepTube(B,'bronze',[
+    [xm,y0+2.785,zm,.046],[xm,y0+2.760,zm,.034],[xm,y0+2.742,zm,.028],[xm,y0+2.746,zm,.018]],20,BRONZE);
+   // High-resolution 72x72 smooth-normal concentric ripple water surface in the basin (yw = y0 + 0.46)
+   // Encodes radial basin offset (x - xm, z - zm) in UV with +100 offset flag so held_water.gdshader refines ripples per pixel!
+   const yw=y0+.46,rxB=bw/2-wt,rzB=bd/2-wt,NG=72;
+   const ripH=(x,z)=>{const r2=Math.hypot(x-xm,z-zm),env=Math.exp(-r2*1.45);return (.015*Math.cos(r2*17.5)+.0032*Math.cos(r2*35.0))*env;};
+   const ripN=(x,z)=>{const dx=x-xm,dz=z-zm,r2=Math.hypot(dx,dz);if(r2<1e-4)return [0,1,0];
+    const env=Math.exp(-r2*1.45),dhdr=env*(-.015*17.5*Math.sin(r2*17.5)-.0032*35.0*Math.sin(r2*35.0)-1.45*(.015*Math.cos(r2*17.5)+.0032*Math.cos(r2*35.0)));
+    const dhx=dhdr*(dx/r2),dhz=dhdr*(dz/r2),l=Math.hypot(dhx,1,dhz);return [-dhx/l,1/l,-dhz/l];};
+   const ripV=(i,j)=>{const x=xm-rxB+2*rxB*i/NG,z=zm-rzB+2*rzB*j/NG;return {p:[x,yw+ripH(x,z),z],n:ripN(x,z),uv:[100+(x-xm),100+(z-zm)]};};
+   for(let i=0;i<NG;i++)for(let j=0;j<NG;j++){
+    const v00=ripV(i,j),v10=ripV(i+1,j),v11=ripV(i+1,j+1),v01=ripV(i,j+1);
+    quadS(B,'still',v00.p,v01.p,v11.p,v10.p,v00.n,v01.n,v11.n,v10.n,PAINT,[v00.uv,v01.uv,v11.uv,v10.uv]);}
+   // Frozen splash crown + rebound central Worley jet at (xm, yw, zm)
+   addDrop(B,xm,yw+.052,zm,.026,.048,.22,PAINT);
+   for(let k=0;k<12;k++){const a=k/12*Math.PI*2,rc=.092,bx=xm+Math.cos(a)*rc,bz=zm+Math.sin(a)*rc;
+    addDrop(B,xm+Math.cos(a)*(rc*.74),yw+.030,zm+Math.sin(a)*(rc*.74),.016,.035,.32,PAINT);
+    addDrop(B,bx,yw+.078+.010*(k%2),bz,.014,.019,.48,PAINT);}
+   // Pendant meniscus drop hanging cleanly from the bronze drip tip mouth (top at y0 + 2.742, tip at y0 + 2.634 — zero clipping!)
+   addDrop(B,xm,y0+2.688,zm,.028,.054,1.15,PAINT);
+   // 13 sculpted primary teardrops strictly below the pendant meniscus (yw + 0.14 .. y0 + 2.52) + satellite micro-beads
+   const spanDrop=(y0+2.50)-(yw+.15);
+   for(let k=0;k<13;k++){
+    const u=(k+.45)/13,tSlow=Math.pow(u,1.26); // nonlinear deceleration approaching the relic
+    const yy=yw+.15+tSlow*spanDrop,rad=.030+.016*((k*5)%4)/3;
+    const ox=Math.sin(k*2.3)*.012,oz=Math.cos(k*1.9)*.012;
+    addDrop(B,xm+ox,yy,zm+oz,rad,rad*1.46,1.05,PAINT);
+    if(k%2===0&&k<12){const aS=k*1.85,rS=.052+.032*((k*3)%3)/2;
+     addDrop(B,xm+Math.cos(aS)*rS,yy+.058,zm+Math.sin(aS)*rS,.013+.004*(k%3),.017+.005*(k%3),.35,PAINT);}
+    if(k%3===1){const aS2=k*2.9+1.1,rS2=.070+.026*(k%2);
+     addDrop(B,xm+Math.cos(aS2)*rS2,yy-.042,zm+Math.sin(aS2)*rS2,.011,.014,.25,PAINT);}
+   }
+  }
+  // Physical stair flight: runs ALL THE WAY to y0 + F.rise (the upper room's floor!) on a sloped stringer slab (no ceiling collision!)
+  if(r.flight){const F=r.flight,dx=(F.b[0]-F.a[0])/F.n,dz=(F.b[1]-F.a[1])/F.n,hw=F.w/2,alongZ=Math.abs(dz)>Math.abs(dx),sh=F.rise/F.n;
+   for(let k=0;k<F.n;k++){const yTop=y0+(k+1)*sh,yBot=Math.max(y0,yTop-sh-.22),x=F.a[0]+dx*k,z=F.a[1]+dz*k;
+    const x0s=alongZ?x-hw:Math.min(x,x+dx),x1s=alongZ?x+hw:Math.max(x,x+dx);
+    const z0s=alongZ?Math.min(z,z+dz):z-hw,z1s=alongZ?Math.max(z,z+dz):z+hw;
+    box(B,'paving',x0s,x1s,yBot,yTop,z0s,z1s,FLAG);
+    quad(B,'wood',[x0s,yBot,z0s],[x1s,yBot,z0s],[x1s,yBot,z1s],[x0s,yBot,z1s],[0,-1,0],DARK);}}
   CUR_BOX=null;}
  // ---------------------------------------------------------------- a floor: its rooms' shells and their pieces
  // the rugs and the bookcases are drawn here, from their records, in the library's pictures: a rug the whole rug (its

@@ -258,15 +258,19 @@ func _run() -> void:
 	# L4: the ambient variant is the indoor shader without its ambient_light_disabled line; every indoor material moves
 	# to it and back
 	var amb := KInteriorsLight.ambient_shader()
+	var amb2 := KInteriorsLight.twosided_shader(true)
+	var base2 := KInteriorsLight.twosided_shader(false)
 	var n_mats := (st7.get("materials", []) as Array).size()
 	var n_on := KInteriorsLight.set_room_ambient(mon, true)
 	var all_on := true
 	for m_v in st7.get("materials", []):
-		all_on = all_on and (m_v as ShaderMaterial).shader == amb
+		var sh_on := (m_v as ShaderMaterial).shader
+		all_on = all_on and (sh_on == amb or sh_on == amb2)
 	var n_off := KInteriorsLight.set_room_ambient(mon, false)
 	var all_off := true
 	for m_v in st7.get("materials", []):
-		all_off = all_off and (m_v as ShaderMaterial).shader == KInteriorsLight.INTERIOR_SHADER
+		var sh_off := (m_v as ShaderMaterial).shader
+		all_off = all_off and (sh_off == KInteriorsLight.INTERIOR_SHADER or sh_off == base2)
 	_check(amb != KInteriorsLight.INTERIOR_SHADER and amb.code.contains("#define K_ROOM_AMBIENT") and not amb.code.contains(KInteriorsLight.AMBIENT_OFF_LINE)
 		and KInteriorsLight.INTERIOR_SHADER.code.contains(KInteriorsLight.AMBIENT_OFF_LINE) and n_mats > 10 and n_on == n_mats and n_off == n_mats and all_on and all_off,
 		"L4-room-ambient-variant", "%d indoor materials move to the IRRADIANCE variant and back" % n_mats)

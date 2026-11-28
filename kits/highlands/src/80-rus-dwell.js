@@ -146,7 +146,7 @@ function buildHlRusMidB(G,o){reseed(22111+(o.v|0));const W=9.4,D=6.6,F=.65,H=2.9
   hnForm('hFormT',s*(W/2+.02),F+H+1.9,0,s*Math.PI/2,2,1);}
  hnStoneChimney(1.6,top-1.9,-.3,2.4,.62);
  // woodshed: turf-roofed lean-to at the -x gable
- const x0=-W/2-1.1;for(const v of[-1,1])vPst('vPost',x0-.9,0,v*2.2,.08,2,dark);vnShedRoof(x0,2,0,1.9,4.8,.5,-Math.PI/2,'hTurfB',hC(vPick(HPAL.turf)),.2,.14);
+ const x0=-W/2-1.1;for(const v of[-1,1])vPst('vPost',x0-.9,0,v*2.2,.08,2,dark);vnShedRoof(x0,2,0,4.8,1.9,.5,-Math.PI/2,'hTurfB',hC(vPick(HPAL.turf)),.2,.14);
  hnWoodpile(x0,0,0,Math.PI/2,4,1.6);
  vnFence(0,0,1,W+7,D+8,0,hC(vPick(HPAL.aged)),2.4,1.1);vnFolk(2,D/2+2.6,2,1.5);}
 

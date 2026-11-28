@@ -1,0 +1,85 @@
+{
+  "biome": "godthrone",
+  "station": "gills",
+  "page": "biomes/godthrone/dist/godthrone-gills.html",
+  "box": [
+    -184,
+    -600,
+    296,
+    -120
+  ],
+  "hero_view": {
+    "name": "The Red Gill",
+    "pos": [
+      95,
+      5477.1,
+      -572
+    ],
+    "target": [
+      -10,
+      5199.15,
+      300
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Red Gill",
+      "pos": [
+        95,
+        5477.1,
+        -572
+      ],
+      "target": [
+        -10,
+        5199.15,
+        300
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "The red pipes",
+      "pos": [
+        61.86,
+        5466.32,
+        -272.61
+      ],
+      "target": [
+        33.86,
+        5505.56,
+        -294.61
+      ],
+      "agl": 2.3,
+      "wet": false
+    },
+    {
+      "name": "Night, the gill",
+      "pos": [
+        120,
+        5485.07,
+        -300
+      ],
+      "target": [
+        0,
+        5163.28,
+        200
+      ],
+      "agl": 20,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 16,
+    "instances": 814,
+    "buckets": 8,
+    "triangles": 54788,
+    "materials": 52,
+    "textures": 3,
+    "records": 63,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

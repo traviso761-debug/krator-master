@@ -1,0 +1,100 @@
+{
+  "biome": "godstep",
+  "station": "hearths",
+  "page": "biomes/godstep/dist/godstep-hearths.html",
+  "box": [
+    -688,
+    88,
+    -208,
+    568
+  ],
+  "hero_view": {
+    "name": "The hearth on a winter night",
+    "pos": [
+      -395,
+      2703.44,
+      365
+    ],
+    "target": [
+      -540,
+      2705.6,
+      270
+    ],
+    "agl": 2.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The hearth on a winter night",
+      "pos": [
+        -395,
+        2703.44,
+        365
+      ],
+      "target": [
+        -540,
+        2705.6,
+        270
+      ],
+      "agl": 2.5,
+      "wet": false
+    },
+    {
+      "name": "Noon: the field shut and silver",
+      "pos": [
+        -395,
+        2703.44,
+        365
+      ],
+      "target": [
+        -540,
+        2705.6,
+        270
+      ],
+      "agl": 2.5,
+      "wet": false
+    },
+    {
+      "name": "A hearth tree",
+      "pos": [
+        -450.59,
+        2702.65,
+        322.68
+      ],
+      "target": [
+        -459.59,
+        2703.92,
+        316.68
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "The spring and its moss lawn",
+      "pos": [
+        -515,
+        2702.48,
+        320
+      ],
+      "target": [
+        -455,
+        2700.4,
+        250
+      ],
+      "agl": 1.8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 13,
+    "instances": 24637,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 12,
+    "textures": 3,
+    "records": 966,
+    "errors": 1
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

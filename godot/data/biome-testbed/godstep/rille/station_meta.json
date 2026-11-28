@@ -1,0 +1,55 @@
+{
+  "biome": "godstep",
+  "station": "rille",
+  "page": "biomes/godstep/dist/godstep-rille.html",
+  "box": [
+    -2296,
+    -160,
+    -1816,
+    320
+  ],
+  "hero_view": {
+    "name": "The rille from its rim",
+    "pos": [
+      -2188.77,
+      2909.7,
+      292
+    ],
+    "target": [
+      -1831.78,
+      2893.78,
+      -584.49
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The rille from its rim",
+      "pos": [
+        -2188.77,
+        2909.7,
+        292
+      ],
+      "target": [
+        -1831.78,
+        2893.78,
+        -584.49
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 14,
+    "instances": 1208,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 4,
+    "textures": 3,
+    "records": 5,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

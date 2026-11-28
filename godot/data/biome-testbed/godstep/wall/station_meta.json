@@ -1,0 +1,55 @@
+{
+  "biome": "godstep",
+  "station": "wall",
+  "page": "biomes/godstep/dist/godstep-wall.html",
+  "box": [
+    104,
+    168,
+    584,
+    648
+  ],
+  "hero_view": {
+    "name": "The terraces on the red soil",
+    "pos": [
+      417.36,
+      2171.96,
+      493.92
+    ],
+    "target": [
+      230.16,
+      2168.97,
+      277.2
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The terraces on the red soil",
+      "pos": [
+        417.36,
+        2171.96,
+        493.92
+      ],
+      "target": [
+        230.16,
+        2168.97,
+        277.2
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 2769,
+    "buckets": 1,
+    "triangles": 9960,
+    "materials": 18,
+    "textures": 13,
+    "records": 73,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

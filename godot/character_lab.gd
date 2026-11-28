@@ -21,6 +21,10 @@ var _pitch := -0.12
 var _dist := 4.2
 var _drag := false
 var _target := Vector3(0, 0.95, 0)
+var _inspect_on := false
+var _btn_insp: Button = null
+var _tip_panel: PanelContainer = null
+var _tip_lbl: Label = null
 
 
 func _ready() -> void:
@@ -110,6 +114,23 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 13)
 	title.add_theme_color_override("font_color", Color(0.90, 0.79, 0.52))
 	hdr.add_child(title)
+	_btn_insp = KratorHostUI._make_btn("Inspect (I)", "Hover figure to inspect character body, people, equipment & clip status (I)", true)
+	_btn_insp.toggled.connect(func(on: bool):
+		_inspect_on = on
+		if not on and _tip_panel != null:
+			_tip_panel.visible = false
+	)
+	hdr.add_child(_btn_insp)
+	_tip_panel = PanelContainer.new()
+	_tip_panel.visible = false
+	_tip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip_panel.add_theme_stylebox_override("panel", KratorHostUI._box_style(Color(0.065, 0.062, 0.052, 0.94), Color(0.52, 0.84, 0.96, 0.92), 5, 9, 6))
+	_tip_lbl = Label.new()
+	_tip_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip_lbl.add_theme_font_size_override("font_size", 11)
+	_tip_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 0.98))
+	_tip_panel.add_child(_tip_lbl)
+	layer.add_child(_tip_panel)
 
 	body_opt = _row(v, "Body:")
 	for b in BODIES:
@@ -209,3 +230,37 @@ func _unhandled_input(e: InputEvent) -> void:
 			KratorGalleryNav.return_to_gallery(get_tree())
 		elif k == KEY_R:
 			_roll()
+		elif k == KEY_I:
+			_inspect_on = not _inspect_on
+			if _btn_insp != null:
+				_btn_insp.set_pressed_no_signal(_inspect_on)
+			if not _inspect_on and _tip_panel != null:
+				_tip_panel.visible = false
+
+
+func _process(_dt: float) -> void:
+	if _tip_panel == null or cam == null:
+		return
+	if not (_inspect_on or Input.is_key_pressed(KEY_ALT)) or fig == null:
+		_tip_panel.visible = false
+		return
+	var mpos := get_viewport().get_mouse_position()
+	var ro := cam.project_ray_origin(mpos)
+	var rd := cam.project_ray_normal(mpos)
+	var fbox := AABB(Vector3(-0.55 * fig.size, 0.0, -0.45 * fig.size), Vector3(1.10 * fig.size, 1.95 * fig.size, 0.90 * fig.size))
+	var hit_f: Variant = fbox.intersects_ray(ro, rd)
+	if hit_f is Vector3:
+		var body_s: String = BODIES[maxi(0, body_opt.selected)] if body_opt != null else "mpfb_male"
+		var ppl: Variant = peoples[people_opt.selected] if (people_opt != null and people_opt.selected >= 0 and people_opt.selected < peoples.size()) else null
+		var pname := str((ppl as Dictionary).get("name", "stranger")) if ppl is Dictionary else "stranger"
+		var pid := str((ppl as Dictionary).get("id", "generic")) if ppl is Dictionary else "generic"
+		var cname := clip_opt.get_item_text(clip_opt.selected) if (clip_opt != null and clip_opt.selected >= 0) else "idle"
+		var mesh_n := fig.find_children("*", "MeshInstance3D", true, false).size()
+		_tip_lbl.text = "%s — %s (seed %d)\nTags: class:character · body:%s · people:%s\nStatus: clip:%s · scale:%.2f · %d mesh pieces · %.1f m away" % [
+			pname, body_s, seed_val, body_s, pid, cname, fig.size, mesh_n, ro.distance_to(hit_f as Vector3)
+		]
+		_tip_panel.reset_size()
+		_tip_panel.position = mpos + Vector2(16, 16)
+		_tip_panel.visible = true
+	else:
+		_tip_panel.visible = false

@@ -1,0 +1,71 @@
+{
+  "biome": "godthrone",
+  "station": "summit",
+  "page": "biomes/godthrone/dist/godthrone.html",
+  "box": [
+    -15872,
+    15184,
+    -15392,
+    15664
+  ],
+  "hero_view": {
+    "name": "The summit vent",
+    "pos": [
+      -15655.34,
+      21160.79,
+      15542.21
+    ],
+    "target": [
+      -15591.7,
+      21177.35,
+      15238.15
+    ],
+    "agl": 14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The summit vent",
+      "pos": [
+        -15655.34,
+        21160.79,
+        15542.21
+      ],
+      "target": [
+        -15591.7,
+        21177.35,
+        15238.15
+      ],
+      "agl": 14,
+      "wet": false
+    },
+    {
+      "name": "The throat",
+      "pos": [
+        -15529.72,
+        21198.61,
+        15207.16
+      ],
+      "target": [
+        -15591.7,
+        21132.08,
+        15238.15
+      ],
+      "agl": 9,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 18,
+    "instances": 3837,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 3,
+    "textures": 3,
+    "records": 12,
+    "errors": 0,
+    "hazards": 5
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

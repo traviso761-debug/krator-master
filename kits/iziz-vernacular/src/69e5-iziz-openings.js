@@ -92,8 +92,8 @@ function vnOpening(x,y,z,ry,w,h,kind,c){kind=kind||'win';
  if(kind==='door'){if(cut){const m=loc(x,z,0,-t/2,ry);IZDOOR.leaf(m[0],y,m[1],ry,w*.96,h-.04,.07,c);vnStoop(x,y,z,ry,w,'vStone',null);}
   else{const m=loc(x,z,0,.04,ry);IZDOOR.leaf(m[0],y,m[1],ry,w,h,.08,c,{locked:true});vnStoop(x,y,z,ry,w,'vStone',null);}return;}   /* a locked door on a solid body is stooped too: it stood in the air */
  if(kind==='shut'){const p=loc(x,z,0,.06,ry);for(let k=0;k<Math.max(1,Math.round(h/.3));k++)vB('vWood',p[0],y+k*.3,p[1],w+.06,Math.min(.26,h-k*.3),.08,ry,c);return;}
- if(!cut){const b=loc(x,z,0,.02,ry);vB('vPlaster',b[0],y,b[1],w,h,.04,ry,IZ_ROOMC);}
- const g=loc(x,z,0,cut?-t/2:.06,ry);
+ if(!cut){const b=loc(x,z,0,.032,ry);vB('vPlaster',b[0],y,b[1],w,h,.04,ry,IZ_ROOMC);}
+ const g=loc(x,z,0,cut?-t/2:.084,ry);
  if(kind==='win')vB('vWinClear',g[0],y,g[1],w,h,.04,ry);else if(kind==='glow')vB('vWinLit',g[0],y,g[1],w,h,.04,ry);}
 // a street door's stoop (the owner, 2026-10-20: "fix remaining doors"): a landing level with the sill, 0.9 m out, then steps
 // of at most 0.18 m down to the ground (the builder's own ground, y 0), each a block from the ground; the landing and the
@@ -140,11 +140,11 @@ function vnStoopsDraw(C){const SS=C._stairs||[];for(const D of C._stoops||[]){co
   else vnStoop(x,y,z,ry,w,frameItem==='vStone'?'vStone':'vWood',c);
   if(vLit()){vnLamp(x,y+h+.5,z,ry);}
   if(window.DOORS&&VERN.cur){const C=VERN.cur,sc=C.o.scale||1;const wp=loc(C.x,C.z,x*sc,z*sc,C.ry);DOORS.push({x:wp[0],z:wp[1],ry:ry+C.ry,y:(C.o.y||0)+y*sc,key:C.D.key});}};
- // the window: glass, a glow pane, boards or a hole; a room card behind it on a solid body
+ // the window: glass, a glow pane, boards or a hole; a room card behind it on a solid body (offset cleanly off the wall & glass so zero coplanar Z-fighting occurs)
  vnWin=function(x,y,z,ry,w,h,kind,frameItem,c,shutters){const F=vnOnHollow(x,y,z,ry);
   if(F)F.B.ops.push({face:F.face,u:F.u,w,y0:y-F.B.y,y1:y-F.B.y+h,door:false});
-  const t=F?F.B.t:0,g=loc(x,z,0,F?.05-t/2:.06,ry);
-  if(!F&&kind!=='shut'){const b=loc(x,z,0,.02,ry);vB('vPlaster',b[0],y,b[1],w,h,.04,ry,IZ_ROOMC);}
+  const t=F?F.B.t:0,g=loc(x,z,0,F?.05-t/2:.084,ry);
+  if(!F&&kind!=='shut'){const b=loc(x,z,0,.032,ry);vB('vPlaster',b[0],y,b[1],w,h,.04,ry,IZ_ROOMC);}
   if(kind==='lit')vB('vWinLit',g[0],y,g[1],w,h,.04,ry);else if(kind==='glass')vB('vWinClear',g[0],y,g[1],w,h,.04,ry);
   if(kind==='shut'){const p=loc(x,z,0,.12,ry);for(let k=0;k<Math.round(h/.3);k++)vB('vWood',p[0],y+k*.3,p[1],w+.1,.26,.08,ry,c);}
   frameItem=frameItem||'vWood';const p=loc(x,z,0,.14,ry);
@@ -154,13 +154,13 @@ function vnStoopsDraw(C){const SS=C._stairs||[];for(const D of C._stoops||[]){co
   if(shutters){for(const s of[-1,1]){const q=loc(x,z,s*(w/2+.15+w*.22),.2,ry);kput('vWood',[q[0],y+h/2,q[1]],vQ(ry,0,0).multiply(qEuler(0,-s*.55,0)),[w*.48,h,.05],c||null);}}};
  // the deco strip: a glazed slit through a hollow wall, glass over a room card on a solid one; its fins as before
  vnStrip=function(x,y,z,ry,w,h,frameItem,c){const cut=typeof vnHole==='function'&&vnHole(x,y,z,ry,w,h,false);const F=cut?vnOnHollow(x,y,z,ry):null;
-  if(!cut){const b=loc(x,z,0,.02,ry);vB('vPlaster',b[0],y,b[1],w,h,.04,ry,IZ_ROOMC);}
-  const g=loc(x,z,0,cut?-F.B.t/2:.06,ry);vB('vWinClear',g[0],y,g[1],w,h,.04,ry);
+  if(!cut){const b=loc(x,z,0,.032,ry);vB('vPlaster',b[0],y,b[1],w,h,.04,ry,IZ_ROOMC);}
+  const g=loc(x,z,0,cut?-F.B.t/2:.084,ry);vB('vWinClear',g[0],y,g[1],w,h,.04,ry);
   for(const s of[-1,1]){const p=loc(x,z,s*(w/2+.08),.1,ry);vB(frameItem,p[0],y-.1,p[1],.16,h+.2,.22,ry,c);}
   const n=Math.max(2,Math.round(h/.9));for(let k=1;k<n;k++){const p=loc(x,z,0,.12,ry);vB(frameItem,p[0],y+h*k/n-.05,p[1],w+.1,.1,.26,ry,c);}};
 })();
 // a window a builder draws as a plain plate on a solid mass (a drum's ring, a gable's loft opening, a tower's slit): the
-// room card the plate stood for, inside a glass box a little larger, so the face is glass with the room's colour behind it
-function vnPlate(x,y,z,w,h,d,ry){vB('vPlaster',x,y,z,w,h,d,ry,IZ_ROOMC);vB('vWinClear',x,y-.01,z,w+.02,h+.02,d+.04,ry);}
+// room card the plate stood for, inside a glass box cleanly proud of the backing, so the face is glass with zero Z-fighting
+function vnPlate(x,y,z,w,h,d,ry){vB('vPlaster',x,y,z,w,h,d,ry,IZ_ROOMC);vB('vWinClear',x,y-.015,z,w+.03,h+.03,d+.06,ry);}
 // the same with an electric glow pane in front of the room card (a lit window drawn as a plate)
-function vnGlowPlate(x,y,z,w,h,d,ry){vB('vPlaster',x,y,z,w,h,d,ry,IZ_ROOMC);vB('vWinLit',x,y-.01,z,w+.02,h+.02,d+.04,ry);}
+function vnGlowPlate(x,y,z,w,h,d,ry){vB('vPlaster',x,y,z,w,h,d,ry,IZ_ROOMC);vB('vWinLit',x,y-.015,z,w+.03,h+.03,d+.06,ry);}

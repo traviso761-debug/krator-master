@@ -467,6 +467,23 @@ func populate_from_stream(stream: KratorWorldStream) -> void:
 				var hnm := str(hp.get("name", hp.get("id", "Village")))
 				add_disc(hx, hz, disc_r * 0.65, {"tag": "building", "y": 18.0, "name": hnm})
 
+	if stream.stream_villages != null:
+		for v_raw in stream.stream_villages.all_entries:
+			if not (v_raw is Dictionary):
+				continue
+			var vd: Dictionary = v_raw
+			if bool(vd.get("in_place", false)):
+				continue
+			var vx := float(vd.get("x", 0.0))
+			var vz := float(vd.get("z", 0.0))
+			var vnm := str(vd.get("name", vd.get("id", "Village")))
+			if str(vd.get("kind", "")) == "village":
+				add_disc(vx, vz, disc_r * 0.62, {"tag": "building", "y": 18.0, "name": vnm})
+				var short_lbl := vnm.split(",")[0]
+				add_label(vx, vz - disc_r * 0.95, short_lbl, {"size": 9})
+			elif str(vd.get("focus", "")) == "inn":
+				add_disc(vx, vz, disc_r * 0.36, {"tag": "camp", "y": 14.0, "name": vnm})
+
 	# Zoom in around viewer by default on giant multi-100km regions so local roads/towns read clearly
 	if span > 25000.0:
 		zoom = clampf(span / 12000.0, 2.0, 12.0)

@@ -20,11 +20,14 @@ uniform int family_mode = 0;          // 0 = boulder/breccia/tor, 1 = bedded san
 uniform float skirt_height = 3.5;     // metres of wind-banked sand / talus blend up from ground_y
 uniform float varnish_strength = 0.65;
 uniform vec4 weather_amt = vec4(1.0, 0.85, 0.65, 0.55);
+uniform bool crease_uv2 = false;
+uniform float edge_bevel = 0.11;
 
 varying vec3 v_wpos;
 varying vec3 v_lpos;     // camera-snapped 8192 m local coordinates for float32-safe flutes, joints & hex tiles
 varying vec3 v_wnorm;
 varying vec4 v_ground;   // rgb: local terrain sRGB tint; a: terrain height y in metres (or -1e8 if unset)
+varying vec2 v_crease;
 
 vec3 dr_tame(vec3 d) {
 	float l = dot(d, vec3(0.3333));
@@ -39,6 +42,7 @@ void vertex() {
 	vec3 raw_n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	v_wnorm = length(raw_n) > 1e-5 ? normalize(raw_n) : vec3(0.0, 1.0, 0.0);
 	v_ground = INSTANCE_CUSTOM;
+	v_crease = crease_uv2 ? UV2 : vec2(0.0);
 }
 
 void fragment() {
@@ -55,6 +59,41 @@ void fragment() {
 	float rough = 0.86;
 	float spec = 0.26;
 	float ao = 1.0;
+
+	if (crease_uv2 && edge_bevel > 0.001) {
+		vec3 cr_w = cross(d_lp_dx, d_lp_dy);
+		float area2_w = dot(cr_w, wn);
+		if (abs(area2_w) > 1e-9) {
+			float inv_aw = 1.0 / area2_w;
+			vec3 q1p = cross(d_lp_dy, wn);
+			vec3 q0p = cross(wn, d_lp_dx);
+			vec2 dc_dx = dFdx(v_crease);
+			vec2 dc_dy = dFdy(v_crease);
+			vec3 gu = q1p * (dc_dx.x * inv_aw) + q0p * (dc_dy.x * inv_aw);
+			vec3 gv = q1p * (dc_dx.y * inv_aw) + q0p * (dc_dy.y * inv_aw);
+			float lu = length(gu);
+			float lv = length(gv);
+			float aa_bev = 1.0 - smoothstep(edge_bevel * 0.85, edge_bevel * 3.20, px_3d);
+			if (aa_bev > 0.002 && (lu + lv) > 1e-4) {
+				vec3 w_tilt = vec3(0.0);
+				float bev_wear = 0.0;
+				if (lu > 1e-4) {
+					float r_u = min(edge_bevel, 0.36 / lu);
+					float w_u = smoothstep(r_u, 0.0, max(0.0, 1.0 - abs(v_crease.x)) / lu);
+					w_tilt += (gu / lu) * (sign(v_crease.x) * w_u * 0.76);
+					bev_wear = max(bev_wear, w_u);
+				}
+				if (lv > 1e-4) {
+					float r_v = min(edge_bevel, 0.36 / lv);
+					float w_v = smoothstep(r_v, 0.0, max(0.0, 1.0 - abs(v_crease.y)) / lv);
+					w_tilt += (gv / lv) * (sign(v_crease.y) * w_v * 0.76);
+					bev_wear = max(bev_wear, w_v);
+				}
+				wn = normalize(wn + w_tilt * aa_bev);
+				c *= 1.0 + 0.12 * bev_wear * aa_bev;
+			}
+		}
+	}
 
 	float steep = 1.0 - clamp(abs(wn.y), 0.0, 1.0);
 	float near_str = 1.0 - smoothstep(450.0, 3800.0, dist);

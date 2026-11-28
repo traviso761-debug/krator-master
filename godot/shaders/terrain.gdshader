@@ -15,6 +15,7 @@ render_mode cull_disabled;
 global uniform sampler2DArray kgd_albedo_arr : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform sampler2DArray kgd_nr_arr : filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform vec4 kgd_params;   // (enabled, strength, layer_count, 0)
+global uniform float atm_wet;
 
 uniform vec3 low = vec3(0.16, 0.13, 0.08);
 uniform vec3 high = vec3(0.10, 0.14, 0.06);
@@ -239,16 +240,17 @@ void fragment() {
 	detail_mod *= mix(1.0, 0.91 + 0.18 * n_tuft, mid_w * 0.45);
 	c *= mix(detail_mod, 1.0, pave_w * 0.75);
 
-	// Dipping geological cliff strata + smooth conjugate rock fractures (strictly Nyquist-gated by px_3d)
+	// Dipping geological cliff strata + stepped crag facets + smooth conjugate rock fractures (strictly Nyquist-gated by px_3d)
 	float cliff_ao = 1.0;
-	float rw = rock_w * smoothstep(0.08, 0.32, steepness);
+	float rw = max(rock_w, smoothstep(0.18, 0.42, steepness)) * smoothstep(0.08, 0.28, steepness);
 	if (rw > 0.01) {
 		float warp_y = (kg_vn(rot_p1(v_macro_xz) * 0.0015625, 17.0) - 0.5) * 42.0 + (kg_vn(rot_p2(v_macro_xz) * 0.00625, 23.0) - 0.5) * 11.0;
 		float yy = reg_pos.y + 0.13 * v_macro_xz.x - 0.09 * v_macro_xz.y + warp_y;
 		float bed_major = kg_vn(vec2(yy * 0.032, 2.3), 31.0);
 		float bed_minor = kg_vn(vec2(yy * 0.11, 8.7), 37.0);
 		float w_lam = abs(fract(yy * 0.075) * 2.0 - 1.0);
-		float ledge = (smoothstep(0.35, 0.72, w_lam) - smoothstep(0.72, 1.0, w_lam)) * (1.0 - smoothstep(0.45, 1.65, px_3d));
+		float ledge = (smoothstep(0.30, 0.68, w_lam) - smoothstep(0.68, 1.0, w_lam)) * (1.0 - smoothstep(0.45, 1.85, px_3d));
+		float crag_rib = (1.0 - abs(kg_vn(vec2(rot_p1(v_detail_xz).x * 0.16 + yy * 0.04, yy * 0.15), 43.0) * 2.0 - 1.0)) * (1.0 - smoothstep(0.55, 2.6, px_3d));
 		float parting = (1.0 - smoothstep(0.0, 0.14, abs(fract(yy * 0.045 + bed_major * 0.25) - 0.5))) * (1.0 - smoothstep(0.9, 3.8, px_3d));
 		float j_warp = (n_broad - 0.5) * 0.85 + (n_patch - 0.5) * 0.18;
 		float j1_u = rot_p1(v_macro_xz).x * 0.036 + reg_pos.y * 0.0085 + j_warp;
@@ -257,20 +259,20 @@ void fragment() {
 		float j2 = 1.0 - smoothstep(0.0, 0.075, abs(fract(j2_u) - 0.5));
 		float joint = max(j1, j2 * 0.72) * (0.45 + 0.55 * mid_w) * (1.0 - smoothstep(1.2, 7.5, px_3d));
 
-		vec3 warm_bed = c * vec3(1.22, 1.11, 0.96);
-		vec3 cool_bed = c * vec3(0.74, 0.77, 0.84);
-		vec3 strata_c = mix(cool_bed, warm_bed, smoothstep(0.20, 0.80, bed_major * 0.72 + bed_minor * 0.28));
-		strata_c *= 1.0 - 0.24 * parting * (0.4 + 0.6 * mid_w) - 0.24 * joint;
-		c = mix(c, strata_c, rw * (0.62 + 0.32 * far_w));
-		cliff_ao = 1.0 - rw * (0.24 * parting + 0.25 * joint) * (0.35 + 0.65 * mid_w);
+		vec3 warm_bed = c * vec3(1.24, 1.12, 0.95);
+		vec3 cool_bed = c * vec3(0.72, 0.76, 0.84);
+		vec3 strata_c = mix(cool_bed, warm_bed, smoothstep(0.18, 0.82, bed_major * 0.72 + bed_minor * 0.28));
+		strata_c *= (0.86 + 0.28 * crag_rib) * (1.0 - 0.30 * parting * (0.4 + 0.6 * mid_w) - 0.32 * joint);
+		c = mix(c, strata_c, rw * (0.68 + 0.28 * far_w));
+		cliff_ao = 1.0 - rw * (0.30 * parting + 0.32 * joint + 0.16 * (1.0 - crag_rib)) * (0.35 + 0.65 * mid_w);
 
-		float ny_push = (ledge * 0.22 - parting * 0.18) * rw * (0.35 + 0.65 * mid_w);
-		float lat_push = (joint * 0.22) * rw * (0.40 + 0.60 * mid_w);
+		float ny_push = (ledge * 0.36 - parting * 0.26) * rw * (0.35 + 0.65 * mid_w);
+		float lat_push = (joint * 0.32 - (crag_rib - 0.5) * 0.34) * rw * (0.40 + 0.60 * mid_w);
 		wn = normalize(wn + vec3(lat_push * 0.8, ny_push, lat_push * 0.6));
 	}
 
-	// Wall-plane (ZY / XY) unstretched granite crag facets up to 4.8 km on steep rock faces (> 45 deg)
-	float cliff_wall_w = smoothstep(0.28, 0.58, steepness) * smoothstep(0.28, 0.65, rock_w) * (1.0 - pave_w);
+	// Wall-plane (ZY / XY) unstretched granite crag facets up to 4.8 km on steep rock faces (> 34 deg)
+	float cliff_wall_w = smoothstep(0.17, 0.44, steepness) * max(smoothstep(0.24, 0.60, rock_w), smoothstep(0.28, 0.52, steepness)) * (1.0 - pave_w);
 	vec2 w_lat = pow(abs(wn.xz), vec2(4.0));
 	w_lat /= max(w_lat.x + w_lat.y, 1e-4);
 	float cliff_macro_w = cliff_wall_w * (1.0 - smoothstep(1200.0, 5200.0, dist));

@@ -1,0 +1,55 @@
+{
+  "biome": "riftrim",
+  "station": "barrens",
+  "page": "biomes/riftrim/dist/riftrim-barrens.html",
+  "box": [
+    3168,
+    -88,
+    3648,
+    392
+  ],
+  "hero_view": {
+    "name": "The trough's edge",
+    "pos": [
+      3196,
+      3090.2,
+      0
+    ],
+    "target": [
+      6070.1,
+      1574,
+      400
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The trough's edge",
+      "pos": [
+        3196,
+        3090.2,
+        0
+      ],
+      "target": [
+        6070.1,
+        1574,
+        400
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 0,
+    "instances": 0,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 15,
+    "textures": 12,
+    "records": 0,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

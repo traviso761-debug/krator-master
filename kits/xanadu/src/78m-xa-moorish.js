@@ -135,9 +135,9 @@ function xmColumnPair(x,y,z,ry,h,o){o=o||{};const r=(o.r==null?.13:o.r),d=(o.d==
   vB('xmMarW',p[0],y,p[1],r*2.6,.25,r*2.6,ry,null);vB('xmGold',p[0],y+h-.22,p[1],r*2.2,.14,r*2.2,ry,XM_C.gold);}
  vB(o.impost||'xmYes',x,y+h,z,d+r*3,.35,r*3,ry,XM_C.ochre);}
 // water: an octagonal basin (r), a fountain (a basin, a stem and a bowl, the jet), a rill from a to b (w wide) lined with zellige
-function xmBasin(x,y,z,r){kput('xOctS',[x,y,z],null,[r,.42,r],XM_C.white);kput('xOctT',[x,y+.42,z],null,[r*1.04,.08,r*1.04],xC(XPAL.turquoise));kput('xOctW',[x,y+.06,z],null,[r*.9,.3,r*.9],xC(XPAL.water));}
-function xmFountain(x,y,z,r){xmBasin(x,y,z,r);vPst('xColS',x,y,z,.16,1.0,XM_C.white);kput('xBulbW',[x,y+1.0,z],qEuler(Math.PI,0,0),[.55,.22,.55],XM_C.white);
- kput('xDiscWater',[x,y+.96,z],null,[.48,.05,.48],xC(XPAL.water));vPst('xColS',x,y+1.0,z,.04,.35,xC(XPAL.water));vBall('xGold',x,y+1.4,z,.07,XM_C.gold);}
+function xmBasin(x,y,z,r,noWater){kput('xOctS',[x,y,z],null,[r,.42,r],XM_C.white);kput('xOctT',[x,y+.42,z],null,[r*1.04,.08,r*1.04],xC(XPAL.turquoise));if(!noWater)kput('xOctW',[x,y+.06,z],null,[r*.9,.3,r*.9],xC(XPAL.water));}
+function xmFountain(x,y,z,r){xmBasin(x,y,z,r,true);vPst('xColS',x,y,z,.16,1.0,XM_C.white);kput('xBulbW',[x,y+1.0,z],qEuler(Math.PI,0,0),[.55,.22,.55],XM_C.white);
+ vBall('xGold',x,y+1.06,z,.07,XM_C.gold);xnRegFountain(x,y+.42,z,{r:r*.88,bowlR:.46,bowlY:y+1.02,spoutY:y+1.14,jetH:Math.max(1.2,r*.72),shape:'oct'});}
 // a lamp of the citadel's rooms (78n draws a room's room.lamps; kits/interiors/sets/xanadu-citadel.js places them), its light at
 // (x, y, z), ry its facing into the room, o.top the ceiling a hung lamp's chain rises to:
 //   'lantern'  a pierced brass lantern on a bracket from the wall 0.7 m behind it (a gilt cage round its glass, cap and finial)

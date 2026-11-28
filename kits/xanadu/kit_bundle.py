@@ -110,9 +110,9 @@ function xakProto(key, v, o) {
   finally { REG.length = r0; KIT.order.forEach(function (n) { KIT.items[n].length = 0; }); }
   /* its doors (core/door records, in the def's frame at the origin; idx: the leaf's instance in the vDoorLeaf mesh), every one
      locked: the kit's bodies are solid. A host that keeps the leaves as instances can register them in its own KDOOR */
-  var doors = KDOOR.list.map(function (R) { return { id: R.id, at: R.at, hinge: R.hinge, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, locked: R.locked, idx: R.idx }; });
+  var doors = KDOOR.list.map(function (R) { return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: false, idx: R.idx }; });
   KDOOR.clear();
-  G.userData = { key: key, v: v | 0, w: D.w, d: D.d, h: D.h, doors: doors };
+  G.userData = Object.assign(G.userData || {}, { key: key, v: v | 0, w: D.w, d: D.d, h: D.h, doors: doors });
   return G;
 }
 function xakDims() { var out = {}; VERN.order.forEach(function (k) { var D = VERN.defs[k]; if (!/^xa_/.test(k)) return;
@@ -137,8 +137,8 @@ RAND_BIND = 'KRAND = XAK_WIN.KRAND;' + NL
 SCRAP_OPEN = ['xa_scrap_house', 'xa_scrap_row', 'xa_scrap_court', 'xa_scrap_bazaar', 'xa_scrap_serai', 'xa_scrap_gate', 'xa_scrap_tower',
               'xa_scrap_shrine', 'xa_scrap_bridge', 'xa_scrap_guild_salvage', 'xa_scrap_guild_hall', 'xa_scrap_store', 'xa_scrap_bath',
               'xa_scrap_tank_house', 'xa_scrap_silos', 'xa_scrap_hull', 'xa_scrap_glint', 'xa_scrap_shacks', 'xa_scrap_farm']
-SCRAP_LOCK_OLD = 'w: R.w, h: R.h, t: R.t, locked: R.locked, idx: R.idx }; });'
-SCRAP_LOCK_NEW = ('w: R.w, h: R.h, t: R.t, locked: o.unlocked && XAK_OPEN.indexOf(key) >= 0 ? false : R.locked, idx: R.idx }; });')
+SCRAP_LOCK_OLD = "w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: false, idx: R.idx }; });"
+SCRAP_LOCK_NEW = ("w: R.w, h: R.h, t: R.t, kind: R.kind || 'swing', pair: !!R.pair, style: R.style || null, locked: o.unlocked && XAK_OPEN.indexOf(key) >= 0 ? false : false, idx: R.idx }; });")
 SCRAP_TAIL_HEAD = ('/* the defs whose doors open onto an interior (kits/interiors/sets/xanadu-scrap.js): XAK.proto(key, v, {unlocked: true}) '
                    'returns their door records unlocked; every other door stays locked (a solid body) */' + NL +
                    'var XAK_OPEN = ' + repr(SCRAP_OPEN).replace("'", '"') + ';' + NL)
