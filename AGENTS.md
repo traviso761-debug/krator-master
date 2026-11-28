@@ -128,7 +128,7 @@ The catalog furniture batch keeps indices when a build asks (`KF.batch({indexed:
 | `archive/` | old scratch and exported snippets. Do not build from it |
 | `painting-to-3d-world.skill` | a zip. Read `painting-to-3d-world/SKILL.md` inside it before starting a new build or a large expansion |
 | `.Codex/skills/character-modeling/` | lessons from building the character kit: pipeline choice, the bug catalogue by area (`references/pitfalls.md`), tool setup. Read it before work on `core/charactermodels`. `character-modeling.skill` is the same, zipped for upload: update the folder with what a session learns and rebuild the zip (`README.md`, "Skills") |
-| `.agents/skills/godot-worldbuilding/` | workflow and 13-pitfall reference (`references/pitfalls.md`) for Godot 4.7.2 hybrid settlements, kit porting (`tools/kit_pack.py`), Longsong-grade PBR interiors, canonical Krator script signage, volumetric/snapped-sector/battered geometry, and telescopic sky shaders (`godot/AGENTS.md` holds the always-on `godot/` guardrails) |
+| `.agents/skills/godot-worldbuilding/` | workflow and 17-pitfall reference (`references/pitfalls.md`) for Godot 4.7.2 hybrid settlements, kit/vehicle/biome porting (`tools/kit_pack.py`, `tools/vehicles_pack.py`), Longsong-grade PBR interiors, canonical Krator script signage, volumetric/snapped-sector/battered geometry, and telescopic sky shaders (`godot/AGENTS.md` holds the always-on `godot/` guardrails) |
 
 ## Keep token use down
 

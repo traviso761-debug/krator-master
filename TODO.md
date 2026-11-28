@@ -235,6 +235,17 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
   `kits/resources` ore veins stay textured); swap the order in `27-mat.js` during the `core/engine` `fingerprint.py` pass, fold
   `CROPS.BIOMES` entries for `veiledmountains`, `matronscoast`, `swouterwall`, and `ricochetpeaks` into `kits/crops/src/`, and add
   `"timpar_kuran"` alongside `"hush_kin"` in `core/charactermodels/data/peoples.json`.
+- **Refresh downstream `.html` pages & `PORT-BASELINE.json` for upstream kit/core/world fixes from `catch-bowl-gpu` & `pinnacle-corridors`**
+  (2026-11-28, Godot 4.7.2 All-78 Kits / Skywatch / Biome Testbed & Pinnacle Corridors merge `0ffff25b5`):
+  - Upstream JS architectural & geometry fixes landed in `core/engine/30-geo.js` (`prism`/`cyl` UV/normal hygiene), `core/terrain/37-core-stacks.js`,
+    `core/world/{84-world-nursery,85-world-flora,88s-world-sites}.js` (cross-tile-edge keep-clear), and `20+` building kits (`kits/xanadu`,
+    `kits/highlands`, `kits/iziz-vernacular`, `kits/pylon`, `kits/talia`, `kits/islanders`, `kits/molu-che`, `kits/spider-lake`, `kits/tabisti`,
+    `kits/tents` outward `tnOutFlip` apse normals, `kits/yonni`, `settlements/dalab`, `settlements/locus`, `settlements/longsong`,
+    `settlements/skywatch`, `settlements/tempest`, `settlements/thalaba`, `settlements/xanadu`, including `22` `vnShedRoof`/`vnGableRoof`
+    `90°` double-rotation fixes). Rebuilding in topological order refreshes every consuming `.html` page and `PORT-BASELINE.json`.
+  - After rebuilding `kits/*` or `settlements/*` architectural `src/`, run `python3 tools/kit_pack.py --manifest` (copying `kits/kits-manifest.json`
+    to `godot/data/kits/kits-manifest.json`) and `python3 tools/kit_pack.py --export-glb <changed-kits> --out godot/data/kits` so Godot's
+    prototype libraries stay in lockstep with Web.
 - **Sync `77-sim-6d-decrees.js`, `77-sim-6p-pilgrims.js` & NE-Rim coupled `JJ_TUNE` + `FC_TUNE` in the all-builds pass** (2026-11-28,
   Jimjam `P0`–`P5` & 27-Settlement Economy): register `core/simulation/77-sim-6d-decrees.js` (`SIM.observance`) and
   `core/simulation/77-sim-6p-pilgrims.js` (`SIM.pilgrimage`, `SIM.pilgrimMarket`) in `core/PORT.md` + `godot/tools/sync_core.py` (noting

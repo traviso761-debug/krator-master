@@ -73,3 +73,31 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
 - **Symptom**: A triangular brick/stone wedge slices through the bottom-center of casement windows on inward-tapering towers (`R_bot > R_top`) or battered Tibetan/Xanadu walls, or exterior helical stair soffits clip through mid-wall sills/lintels.
 - **Root Cause**: A vertical `BoxMesh` placed at `r_cone(y_mid)` ends up *inside* the wider lower cone at `y_bot` (`r_cone(y_bot) > r_cone(y_mid)`), plus cylinder chord sagitta eats into shallow frames at the window centerline.
 - **Rule**: Pitch every window and pilaster assembly by the exact wall batter `-atan2(r_bot - r_top, drum_h)` at `r_cone(wy)`, frame it with deep jambs (`>= 0.35 m`) plus projecting sills/lintels so glass stays uniformly `>= 6–11 cm` proud from sill to lintel, and skip bays crossed by exterior staircases.
+
+## 14. Vulkan `pow(0, k)` NaN Bloom Fireflies, `1,000 km` `float32` ULP Ribbons & `KCOAST` Narrow Arms
+- **Symptom**: Giant white HDR bloom balls ("fireflies") on rock/foliage silhouettes, `24 cm` rectangular step ribbons or blue-sky reflection bands on flat salt pans at `1 m` AGL (`x > 500 km`), `2 km` terrain quad diagonal creases, pinched-shut `1–2 px` lake arms, or coastal towns excavated `50+ m` below saved camera heights.
+- **Rule**:
+  - Never compute triplanar weights with `pow(abs(wn), vec3(4.0))` (`log2(0) -> -Inf/NaN` on Vulkan/SPIR-V); use pure multiplication `wn2 = wn * wn; tw = wn2 * wn2`, disable MSAA `ALPHA_ANTIALIASING_EDGE` on constant-UV untextured cutouts (`dot(dtx,dtx)+dot(dty,dty) < 1e-10`), cap `Environment.glow_hdr_luminance_cap = 5.5`, and sanitize `hint_screen_texture` reads (`isnan`/`isinf`).
+  - Pass `8192 m`-snapped camera-relative coordinates (`v_cam_rel`), wrap noise cell integers `mod(i, 4096.0)`, sample `FORMAT_RF` heights via `4×4` `texelFetch` C2 cubic B-splines, differentiate C2 Gaussian Voronoi bisectors for salt ridges, and guard grazing perturbed normals (`dot(n, V) >= 0.14`).
+  - In `KCOAST` (`catch_bowl_coast.gd`), separate `<= 10 px` tarns and `1–2 px` narrow channels (`arm_mask`) from wide Gaussian arcs, and restrict foreshore beveling on elevated dry land (`h_raw >= lv + 1.5`) to `0..160 m`.
+
+## 15. 5-Lineage Kit Material Stamping, `_KP_WIN` Scope & Indoor Layer-2 Splitting (`kit_pack.py`, `kit_lighting.gd`)
+- **Symptom**: Chalk-white untextured kit `.glb`s, `ReferenceError: KNLV / CM / hnRoom is not defined` in sealed bundles, `SyntaxError: Identifier 'TEX' has already been declared`, or black exterior walls when `library_interior.gdshader` (`Layer 2`) is active.
+- **Rule**:
+  - Stamp `m.userData.fam = fk` across every lineage material registry (`MAT`, `_XAK.MAT`, `_KB.MAT`, `HYKB.MAT`, `MP.MAT`, `AV.MAT`, `JMAT` via `JJ_LIB_FAMILY`, `NOMAD.MAT`, `FAMMAT`) *before* `proto()`/`kbake()`, guarded by `try {} catch {}`.
+  - Bind core globals non-destructively (`var X = (typeof X !== "undefined" && X) ? X : _KP_WIN.X;`), omit `24-tex-def.js` whenever `20-textures.js` is loaded, normalize `userData.doors` to an `Array`, and derive stilt `habY0` from vertical wall-area histograms.
+  - Set `SHADOW_CASTING_SETTING_DOUBLE_SIDED` on exterior structural meshes, group per-building `OmniLight3D`s atomically (`BuildingLightSet`), and move only strictly interior triangles (`dist_outer > 0.55 m`) onto sun-masked `Layer 2` so single-ply outer walls stay sunlit outside.
+
+## 16. Vehicles, Vessels & Mechs: Sail Canvas, Color Space, Bind-Pose UVs & Waterlines (`vehicles_pack.py`, `vehicles_loader.gd`)
+- **Symptom**: Muddy purple/green Ring Sea sails missing heraldry, `2–3×` darkened textured hulls, washed-out catalog/canal props, stretched mech knee textures, or ships hovering `2–15 m` above the sea.
+- **Rule**:
+  - Overwrite `rsSail` wind-flutter vertex colors to `1.0` and rasterize 2D `<canvas>` sails/banners/carrier decks to `gen_tex/*.png` (`LIB_CUTOUT`, `tint: false`).
+  - Convert sRGB-authored kits (`KCANAL`, `catalog`, `plants`) via `srgbToLin()`, multiply linear albedo by `1.0 / max(0.05, pow(mean, 2.2))` for greyscale detail packs, and explicitly apply `roughness_k`/`metal` on `mapOnly` packs lacking `nrcMap`/`roughnessMap`.
+  - Compute `SkinnedMesh` box UVs *before* CPU skinning (`sw.array[i*4+k]`), demultiplex `motor-vehicles` `aDetS` & lamp UVs per triangle, rotate `+X`-bow vessels (`ringsea`, `KCANAL`) to `+Z`, and preserve `y = 0` sea-level draft (`waterline: true`).
+
+## 17. Multi-Biome Exports & GDScript 4.7 Value-Type / UI Traps (`export_biome_testbed.py`, `biome_testbed_*.gd`)
+- **Symptom**: Playwright multi-tab export hangs forever on `window._ready`, shrubs spawn inside sloped rivers, grass turns white on snow/sinter, `dict[key].append(x)` loses all elements, or Inspector labels print `"<null>"`.
+- **Rule**:
+  - Launch 1 active tab per separate Chromium browser (`--disable-renderer-backgrounding`) with `init=[harness.STAGE_HOOK]` and station-level `biomes/*/stations/*/tex/pack.json` resolution.
+  - Match `KData._grid` diagonal barycentric heights (`fx + fz <= 1.0`), rasterize `KratorWater` river ribbon meshes into the water mask, clamp ground RGB `<= 0.36` before grass root blending, and convert raw `MultiMesh.buffer` colors via `_srgb_to_lin3()`.
+  - In GDScript 4.7: `Packed*Array` inside a `Dictionary` is returned **by value** (re-assign `dict[k] = arr` after `.append()`!), guard `null` before `str(v)`, cast `JSON.parse_string` numeric arrays with `int()` before `==`, call `remove_child(ch)` before `queue_free()` on single-frame UI refreshes, use `StandardMaterial3D.metallic_specular` (not `.specular`), and avoid self-capturing `Callable` lambda reference cycles.

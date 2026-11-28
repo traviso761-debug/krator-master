@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 75,
-  "totalPieces": 2953,
+  "kitCount": 78,
+  "totalPieces": 3124,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -2652,7 +2652,7 @@
       "pack": "eternian",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 84,
+      "pieceCount": 92,
       "tradeCount": 41,
       "order": [
         "et_sample_piers",
@@ -2738,7 +2738,15 @@
         "et_quay",
         "et_dock",
         "et_lighthouse",
-        "et_factory_quarter"
+        "et_factory_quarter",
+        "et_wood_transit_shed",
+        "et_wood_hex_warehouse",
+        "et_wood_coaling_bunker",
+        "et_wood_boat_shed",
+        "et_wood_net_loft",
+        "et_wood_chandlery",
+        "et_wood_tally_kiosk",
+        "et_wood_crane_stage"
       ],
       "pieces": {
         "et_sample_piers": {
@@ -3735,6 +3743,102 @@
           "wealth": "middle",
           "types": [
             "civic"
+          ]
+        },
+        "et_wood_transit_shed": {
+          "name": "Wooden transit shed",
+          "w": 20.0,
+          "d": 11.0,
+          "h": 9.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "et_wood_hex_warehouse": {
+          "name": "Wooden hex warehouse",
+          "w": 14.0,
+          "d": 14.0,
+          "h": 11.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "et_wood_coaling_bunker": {
+          "name": "Wooden coaling bunker",
+          "w": 18.0,
+          "d": 12.0,
+          "h": 10.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "et_wood_boat_shed": {
+          "name": "Wooden boat shed",
+          "w": 14.0,
+          "d": 18.0,
+          "h": 8.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "et_wood_net_loft": {
+          "name": "Wooden net & curing loft",
+          "w": 16.0,
+          "d": 10.0,
+          "h": 9.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
+        "et_wood_chandlery": {
+          "name": "Wooden harbour chandlery",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 9.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "shop"
+          ]
+        },
+        "et_wood_tally_kiosk": {
+          "name": "Wooden tally kiosk",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 8.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "civic"
+          ]
+        },
+        "et_wood_crane_stage": {
+          "name": "Wooden crane stage",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 11.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "infrastructure"
           ]
         }
       },
@@ -11046,7 +11150,7 @@
       "pack": "hayrant",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 46,
+      "pieceCount": 54,
       "tradeCount": 41,
       "order": [
         "hy_loess_yaodong",
@@ -11066,13 +11170,18 @@
         "hy_tube_relay",
         "hy_talking_head",
         "hy_kuran_legation",
+        "hy_censorate_warden",
+        "hy_grand_cyber_totem",
+        "hy_cyber_totem_obelisk",
         "hy_spring_stepwell",
         "hy_withdrawn_sanctuary",
         "hy_ancestor_barrow",
+        "hy_head_totem_court",
         "hy_nuraghe_fort",
         "hy_pass_gate",
         "hy_wall_segment",
         "hy_beacon_nuraghe",
+        "hy_veilpass_picket",
         "hy_saltpeter_works",
         "hy_ore_adit",
         "hy_stoneware_kiln",
@@ -11080,6 +11189,8 @@
         "hy_larch_flume_yard",
         "hy_iron_smithy",
         "hy_plaid_weaver",
+        "hy_rare_earth_smelter",
+        "hy_charcoal_tar_kiln",
         "hy_millet_bakehouse",
         "hy_smokehouse_butcher",
         "hy_buckwheat_brewery",
@@ -11094,7 +11205,8 @@
         "hy_terrace_farmstead",
         "hy_fell_fold",
         "hy_mushroom_drift",
-        "hy_trench_fishery"
+        "hy_trench_fishery",
+        "hy_pu_chandlery"
       ],
       "pieces": {
         "hy_loess_yaodong": {
@@ -11338,6 +11450,52 @@
           "fw": 21.34,
           "fd": 18.22
         },
+        "hy_censorate_warden": {
+          "name": "Wartan-Hom Censorate Watch and Seal-House",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 12.4,
+          "variants": 1,
+          "family": "prefect",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "military"
+          ],
+          "fw": 14.72,
+          "fd": 12.88
+        },
+        "hy_grand_cyber_totem": {
+          "name": "Grand Central-Square Cyber-Totem Plaza",
+          "w": 16.0,
+          "d": 16.0,
+          "h": 20.5,
+          "variants": 1,
+          "family": "prefect",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "religious",
+            "infrastructure"
+          ],
+          "fw": 14.72,
+          "fd": 14.72
+        },
+        "hy_cyber_totem_obelisk": {
+          "name": "Market-Square Talking-Head Cyber-Totem Monument",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 16.8,
+          "variants": 1,
+          "family": "prefect",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "infrastructure"
+          ],
+          "fw": 11.04,
+          "fd": 11.04
+        },
         "hy_spring_stepwell": {
           "name": "Santa Cristina Spring and Seismic Chime Step-Well",
           "w": 19.8,
@@ -11381,6 +11539,21 @@
           ],
           "fw": 17.11,
           "fd": 16.01
+        },
+        "hy_head_totem_court": {
+          "name": "Sutar-Pira Cyber-Totem Court and Rigging Workshop",
+          "w": 18.0,
+          "d": 16.0,
+          "h": 11.5,
+          "variants": 1,
+          "family": "sanctuary",
+          "wealth": "rich",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 16.56,
+          "fd": 14.72
         },
         "hy_nuraghe_fort": {
           "name": "Trilobate Nuraghe Frontier Garrison Fort",
@@ -11441,6 +11614,21 @@
           ],
           "fw": 12.7,
           "fd": 12.7
+        },
+        "hy_veilpass_picket": {
+          "name": "Veilpass Punitive Muster and Ransom Parley Post",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 10.2,
+          "variants": 1,
+          "family": "hybrid",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "civic"
+          ],
+          "fw": 14.72,
+          "fd": 12.88
         },
         "hy_saltpeter_works": {
           "name": "Mirabilis Saltpeter Leaching and Boiling Works",
@@ -11542,6 +11730,34 @@
           ],
           "fw": 14.72,
           "fd": 12.88
+        },
+        "hy_rare_earth_smelter": {
+          "name": "Mirabilis Rare-Earth Separator and Cupellation Smelter",
+          "w": 16.0,
+          "d": 14.0,
+          "h": 9.8,
+          "variants": 1,
+          "family": "hybrid",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 14.72,
+          "fd": 12.88
+        },
+        "hy_charcoal_tar_kiln": {
+          "name": "Fur-Larch Charcoal Clamp and Birch-Tar Retort Kiln",
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.4,
+          "variants": 1,
+          "family": "bench",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 12.88,
+          "fd": 11.04
         },
         "hy_millet_bakehouse": {
           "name": "Dustmillet and Buckwheat Bakehouse",
@@ -11763,6 +11979,21 @@
           ],
           "fw": 17.3,
           "fd": 14.9
+        },
+        "hy_pu_chandlery": {
+          "name": "Stone-Mushroom Pu Cache Yard and Tallow Chandlery",
+          "w": 14.0,
+          "d": 12.0,
+          "h": 7.8,
+          "variants": 1,
+          "family": "bench",
+          "wealth": "poor",
+          "types": [
+            "shop",
+            "farm"
+          ],
+          "fw": 12.88,
+          "fd": 11.04
         }
       },
       "trades": {
@@ -11780,16 +12011,20 @@
         ],
         "customs officers and clerks": [
           "hy_assay_registry",
-          "hy_pass_gate"
+          "hy_pass_gate",
+          "hy_censorate_warden",
+          "hy_veilpass_picket"
         ],
         "dairymen": [
-          "hy_fell_fold"
+          "hy_fell_fold",
+          "hy_pu_chandlery"
         ],
         "dockers and stevedores": [
           "hy_escarpment_hoist"
         ],
         "envoys and embassy staff": [
-          "hy_kuran_legation"
+          "hy_kuran_legation",
+          "hy_veilpass_picket"
         ],
         "farmhands and ploughmen": [
           "hy_terrace_farmstead"
@@ -11802,10 +12037,12 @@
           "hy_trench_fishery"
         ],
         "granary keepers and millers": [
-          "hy_granary_nuraghe"
+          "hy_granary_nuraghe",
+          "hy_pu_chandlery"
         ],
         "guild officers and clerks": [
-          "hy_assay_registry"
+          "hy_assay_registry",
+          "hy_censorate_warden"
         ],
         "healers and nurses": [
           "hy_healer_bath"
@@ -11818,7 +12055,9 @@
           "hy_saltpeter_works",
           "hy_stoneware_kiln",
           "hy_nephrite_lapidary",
-          "hy_larch_flume_yard"
+          "hy_larch_flume_yard",
+          "hy_rare_earth_smelter",
+          "hy_charcoal_tar_kiln"
         ],
         "innkeepers and grooms": [
           "hy_caravanserai_inn"
@@ -11834,7 +12073,8 @@
         ],
         "miners": [
           "hy_ore_adit",
-          "hy_saltpeter_works"
+          "hy_saltpeter_works",
+          "hy_rare_earth_smelter"
         ],
         "monks and lay brothers": [
           "hy_withdrawn_sanctuary"
@@ -11848,16 +12088,21 @@
         ],
         "palace and canton staffs": [
           "hy_prefect_seat",
-          "hy_clock_observatory"
+          "hy_clock_observatory",
+          "hy_grand_cyber_totem",
+          "hy_cyber_totem_obelisk"
         ],
         "porters and warehousemen": [
           "hy_warehouse_vault"
         ],
         "power-house stokers and engineers": [
-          "hy_tube_relay"
+          "hy_tube_relay",
+          "hy_grand_cyber_totem",
+          "hy_cyber_totem_obelisk"
         ],
         "priests and undertakers": [
-          "hy_ancestor_barrow"
+          "hy_ancestor_barrow",
+          "hy_head_totem_court"
         ],
         "quarrymen and masons": [
           "hy_nephrite_lapidary"
@@ -11871,26 +12116,33 @@
         ],
         "shopkeepers and assistants": [
           "hy_corner_turret_mid",
-          "hy_market_hall"
+          "hy_market_hall",
+          "hy_pu_chandlery"
         ],
         "shrine keepers": [
           "hy_talking_head",
-          "hy_spring_stepwell"
+          "hy_spring_stepwell",
+          "hy_head_totem_court",
+          "hy_grand_cyber_totem",
+          "hy_cyber_totem_obelisk"
         ],
         "smiths and craftsmen": [
           "hy_iron_smithy",
           "hy_stoneware_kiln",
-          "hy_nephrite_lapidary"
+          "hy_nephrite_lapidary",
+          "hy_rare_earth_smelter"
         ],
         "soldiers": [
           "hy_nuraghe_fort",
-          "hy_wall_segment"
+          "hy_wall_segment",
+          "hy_veilpass_picket"
         ],
         "swineherds and duck keepers": [
           "hy_fell_fold"
         ],
         "tanners": [
-          "hy_pelt_tannery"
+          "hy_pelt_tannery",
+          "hy_charcoal_tar_kiln"
         ],
         "teachers and scholars": [
           "hy_examination_school",
@@ -11898,10 +12150,13 @@
         ],
         "temple priests and servants": [
           "hy_spring_stepwell",
-          "hy_ancestor_barrow"
+          "hy_ancestor_barrow",
+          "hy_head_totem_court",
+          "hy_grand_cyber_totem"
         ],
         "town guard": [
-          "hy_pass_gate"
+          "hy_pass_gate",
+          "hy_censorate_warden"
         ],
         "weavers and dyers": [
           "hy_plaid_weaver"
@@ -11945,7 +12200,7 @@
       "pack": "kulanewa",
       "defaultDoorH": 2.3,
       "access": "pile",
-      "pieceCount": 42,
+      "pieceCount": 63,
       "tradeCount": 40,
       "order": [
         "kl_karum_grand_bank",
@@ -11989,7 +12244,28 @@
         "kl_ikki_smith_shophouse",
         "kl_ikki_commune_row",
         "kl_ikki_smelter_hut",
-        "kl_ikki_foundry_tenement"
+        "kl_ikki_foundry_tenement",
+        "kl_suudme_amber_bourse",
+        "kl_suudme_sauna_thermae",
+        "kl_suudme_uktena_bell_shrine",
+        "kl_suudme_pontoon_factor",
+        "kl_suudme_covered_bazaar",
+        "kl_suudme_paktong_braziery",
+        "kl_suudme_glaze_kilnworks",
+        "kl_suudme_compass_atelier",
+        "kl_suudme_silk_dyeworks",
+        "kl_suudme_ziggurat_granary",
+        "kl_suudme_mandarin_court",
+        "kl_suudme_patrician_palazzo",
+        "kl_suudme_sanjhya_villa",
+        "kl_suudme_arcade_insula",
+        "kl_suudme_trestle_cottage",
+        "kl_suudme_quay_tenement",
+        "kl_suudme_tidal_wharf",
+        "kl_suudme_ishtar_watergate",
+        "kl_suudme_caravanserai",
+        "kl_suudme_strategion_keep",
+        "kl_suudme_beacon_frustum"
       ],
       "pieces": {
         "kl_karum_grand_bank": {
@@ -12603,6 +12879,314 @@
           ],
           "fw": 20.24,
           "fd": 17.48
+        },
+        "kl_suudme_amber_bourse": {
+          "name": "Tooka-Suurgild Amber Bourse and Four-Tier Bell-Mondop",
+          "w": 30.0,
+          "d": 24.0,
+          "h": 22.4,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "market"
+          ],
+          "fw": 27.6,
+          "fd": 22.08
+        },
+        "kl_suudme_sauna_thermae": {
+          "name": "Saunakoda-Sala Lotus Peristyle and Steam-Brokerage Court",
+          "w": 26.0,
+          "d": 22.0,
+          "h": 18.8,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "tavern"
+          ],
+          "fw": 23.92,
+          "fd": 20.24
+        },
+        "kl_suudme_uktena_bell_shrine": {
+          "name": "Uktena-Kell Porcelain Prang and Twin Bell Covenant Shrine",
+          "w": 28.0,
+          "d": 22.0,
+          "h": 19.4,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "rich",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 25.76,
+          "fd": 20.24
+        },
+        "kl_suudme_pontoon_factor": {
+          "name": "Tooka-Hoov Amphibious Pontoon Factor and Bell-Pyatthat",
+          "w": 26.0,
+          "d": 20.0,
+          "h": 17.8,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "rich",
+          "types": [
+            "market",
+            "infrastructure"
+          ],
+          "fw": 23.92,
+          "fd": 18.4
+        },
+        "kl_suudme_covered_bazaar": {
+          "name": "Ishtar-Glazed Arcade and Covered Canal-Bridge Souk",
+          "w": 28.0,
+          "d": 22.0,
+          "h": 18.8,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "market",
+            "infrastructure",
+            "shop"
+          ],
+          "fw": 25.76,
+          "fd": 20.24
+        },
+        "kl_suudme_paktong_braziery": {
+          "name": "Valge-Vask Marine Fittings and Uktena Bell-Casting Mill",
+          "w": 26.0,
+          "d": 20.0,
+          "h": 18.2,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 23.92,
+          "fd": 18.4
+        },
+        "kl_suudme_glaze_kilnworks": {
+          "name": "Polychrome Piliika Beehive Glaze-Tile and Celadon Kiln Yard",
+          "w": 24.0,
+          "d": 20.0,
+          "h": 15.8,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 22.08,
+          "fd": 18.4
+        },
+        "kl_suudme_compass_atelier": {
+          "name": "Amber-Seal and Flux-Compass Binnacle Workshop",
+          "w": 22.0,
+          "d": 19.0,
+          "h": 15.8,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 20.24,
+          "fd": 17.48
+        },
+        "kl_suudme_silk_dyeworks": {
+          "name": "Estuary Sea-Byssus and Saffron-Silk Drying Gallery",
+          "w": 24.0,
+          "d": 20.0,
+          "h": 15.8,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 22.08,
+          "fd": 18.4
+        },
+        "kl_suudme_ziggurat_granary": {
+          "name": "Stepped Kura-and-Cobalt Ziggurat Bluff Granary and Assay Vault",
+          "w": 26.0,
+          "d": 20.0,
+          "h": 18.4,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "infrastructure",
+            "farm"
+          ],
+          "fw": 23.92,
+          "fd": 18.4
+        },
+        "kl_suudme_mandarin_court": {
+          "name": "Tooka-Vanem Patrician Peristyle and Ruan-Thai Clan Compound",
+          "w": 28.0,
+          "d": 24.0,
+          "h": 18.4,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 25.76,
+          "fd": 22.08
+        },
+        "kl_suudme_patrician_palazzo": {
+          "name": "Three-Storey Travertine Arcade and Bell-Mondop Syndicate Palazzo",
+          "w": 28.0,
+          "d": 24.0,
+          "h": 20.6,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 25.76,
+          "fd": 22.08
+        },
+        "kl_suudme_sanjhya_villa": {
+          "name": "Raised Ruan-Teak and Carved-Oriel Merchant Villa",
+          "w": 18.0,
+          "d": 20.0,
+          "h": 15.8,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single",
+            "shop"
+          ],
+          "fw": 16.56,
+          "fd": 18.4
+        },
+        "kl_suudme_arcade_insula": {
+          "name": "Arcaded Kaarum-Insula Glazed-Spandrel Apartments",
+          "w": 26.0,
+          "d": 19.0,
+          "h": 16.0,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 23.92,
+          "fd": 17.48
+        },
+        "kl_suudme_trestle_cottage": {
+          "name": "Estuary Boatman Ruan-Trestle Stilt Cottage",
+          "w": 16.0,
+          "d": 18.0,
+          "h": 12.2,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 14.72,
+          "fd": 16.56
+        },
+        "kl_suudme_quay_tenement": {
+          "name": "Stepped Bluff-Foot Stevedore Courtyard Tenement",
+          "w": 22.0,
+          "d": 19.0,
+          "h": 15.2,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 20.24,
+          "fd": 17.48
+        },
+        "kl_suudme_tidal_wharf": {
+          "name": "Kiyomizu-Travertine Macrotidal Bluff Wharf and Cliff-Hoist",
+          "w": 28.0,
+          "d": 22.0,
+          "h": 17.6,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 25.76,
+          "fd": 20.24
+        },
+        "kl_suudme_ishtar_watergate": {
+          "name": "Glazed-Arch and Hooped-Pylon Canal Lock Water-Gate",
+          "w": 28.0,
+          "d": 22.0,
+          "h": 20.6,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "rich",
+          "types": [
+            "infrastructure",
+            "military"
+          ],
+          "fw": 25.76,
+          "fd": 20.24
+        },
+        "kl_suudme_caravanserai": {
+          "name": "Travertine-Peristyle and Kura-Vault Bluff Caravanserai",
+          "w": 28.0,
+          "d": 24.0,
+          "h": 17.8,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "infrastructure",
+            "inn",
+            "tavern"
+          ],
+          "fw": 25.76,
+          "fd": 22.08
+        },
+        "kl_suudme_strategion_keep": {
+          "name": "Maleva-Strategion Glazed-and-Hooped Bluff Keep",
+          "w": 26.0,
+          "d": 22.0,
+          "h": 20.2,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "military"
+          ],
+          "fw": 23.92,
+          "fd": 20.24
+        },
+        "kl_suudme_beacon_frustum": {
+          "name": "Estuary Pyatthat-Kellakoda Signal and Harbour Bastion",
+          "w": 20.0,
+          "d": 20.0,
+          "h": 21.8,
+          "variants": 1,
+          "family": "suudme",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 18.4,
+          "fd": 18.4
         }
       },
       "trades": {
@@ -12610,25 +13194,33 @@
           "kl_karum_mill_bridge",
           "kl_karum_kura_granary",
           "kl_ikki_covered_weir",
-          "kl_ikki_mujinzo_vault"
+          "kl_ikki_mujinzo_vault",
+          "kl_suudme_ziggurat_granary",
+          "kl_suudme_covered_bazaar"
         ],
         "brewers": [
           "kl_karum_caravanserai",
           "kl_karum_guild_thermae",
           "kl_ikki_debtor_cloister",
-          "kl_ikki_pack_depot"
+          "kl_ikki_pack_depot",
+          "kl_suudme_caravanserai",
+          "kl_suudme_sauna_thermae"
         ],
         "butchers": [
           "kl_karum_mill_bridge",
           "kl_karum_silk_exchange",
           "kl_ikki_covered_weir",
-          "kl_ikki_pack_depot"
+          "kl_ikki_pack_depot",
+          "kl_suudme_covered_bazaar",
+          "kl_suudme_caravanserai"
         ],
         "chinampa growers": [
           "kl_karum_trestle_cottage",
           "kl_karum_kura_granary",
           "kl_ikki_mujinzo_vault",
-          "kl_ikki_infirmary_bath"
+          "kl_ikki_infirmary_bath",
+          "kl_suudme_trestle_cottage",
+          "kl_suudme_silk_dyeworks"
         ],
         "coast guard": [
           "kl_karum_chain_boom",
@@ -12636,7 +13228,10 @@
           "kl_karum_crane_quay",
           "kl_ikki_drum_gate",
           "kl_ikki_moat_bastion",
-          "kl_ikki_covered_weir"
+          "kl_ikki_covered_weir",
+          "kl_suudme_ishtar_watergate",
+          "kl_suudme_beacon_frustum",
+          "kl_suudme_tidal_wharf"
         ],
         "customs officers and clerks": [
           "kl_karum_treaty_factor",
@@ -12644,13 +13239,18 @@
           "kl_karum_crane_quay",
           "kl_ikki_drum_gate",
           "kl_ikki_covered_weir",
-          "kl_ikki_pack_depot"
+          "kl_ikki_pack_depot",
+          "kl_suudme_pontoon_factor",
+          "kl_suudme_ishtar_watergate",
+          "kl_suudme_tidal_wharf"
         ],
         "dairymen": [
           "kl_karum_kura_granary",
           "kl_karum_caravanserai",
           "kl_ikki_mujinzo_vault",
-          "kl_ikki_pack_depot"
+          "kl_ikki_pack_depot",
+          "kl_suudme_ziggurat_granary",
+          "kl_suudme_caravanserai"
         ],
         "dockers and stevedores": [
           "kl_karum_crane_quay",
@@ -12658,7 +13258,10 @@
           "kl_karum_chain_boom",
           "kl_ikki_covered_weir",
           "kl_ikki_timber_sawmill",
-          "kl_ikki_pack_depot"
+          "kl_ikki_pack_depot",
+          "kl_suudme_tidal_wharf",
+          "kl_suudme_quay_tenement",
+          "kl_suudme_pontoon_factor"
         ],
         "envoys and embassy staff": [
           "kl_karum_treaty_factor",
@@ -12666,32 +13269,44 @@
           "kl_karum_syndicate_court",
           "kl_ikki_otona_hall",
           "kl_ikki_elder_manor",
-          "kl_ikki_covenant_citadel"
+          "kl_ikki_covenant_citadel",
+          "kl_suudme_pontoon_factor",
+          "kl_suudme_amber_bourse",
+          "kl_suudme_mandarin_court"
         ],
         "farmhands and ploughmen": [
           "kl_karum_kura_granary",
           "kl_karum_trestle_cottage",
           "kl_ikki_mujinzo_vault",
-          "kl_ikki_smelter_hut"
+          "kl_ikki_smelter_hut",
+          "kl_suudme_ziggurat_granary",
+          "kl_suudme_trestle_cottage"
         ],
         "ferrymen": [
           "kl_karum_crane_quay",
           "kl_karum_mill_bridge",
           "kl_karum_trestle_cottage",
           "kl_ikki_covered_weir",
-          "kl_ikki_drum_gate"
+          "kl_ikki_drum_gate",
+          "kl_suudme_pontoon_factor",
+          "kl_suudme_tidal_wharf",
+          "kl_suudme_trestle_cottage"
         ],
         "fishers": [
           "kl_karum_trestle_cottage",
           "kl_karum_crane_quay",
           "kl_ikki_covered_weir",
-          "kl_ikki_smelter_hut"
+          "kl_ikki_smelter_hut",
+          "kl_suudme_trestle_cottage",
+          "kl_suudme_tidal_wharf"
         ],
         "granary keepers and millers": [
           "kl_karum_kura_granary",
           "kl_karum_mill_bridge",
           "kl_ikki_mujinzo_vault",
-          "kl_ikki_covered_weir"
+          "kl_ikki_covered_weir",
+          "kl_suudme_ziggurat_granary",
+          "kl_suudme_paktong_braziery"
         ],
         "guild officers and clerks": [
           "kl_karum_grand_bank",
@@ -12699,13 +13314,18 @@
           "kl_karum_clerk_insula",
           "kl_ikki_otona_hall",
           "kl_ikki_mujinzo_vault",
-          "kl_ikki_brotherhood_hall"
+          "kl_ikki_brotherhood_hall",
+          "kl_suudme_amber_bourse",
+          "kl_suudme_pontoon_factor",
+          "kl_suudme_arcade_insula"
         ],
         "healers and nurses": [
           "kl_karum_guild_thermae",
           "kl_karum_syndicate_court",
           "kl_ikki_infirmary_bath",
-          "kl_ikki_debtor_cloister"
+          "kl_ikki_debtor_cloister",
+          "kl_suudme_sauna_thermae",
+          "kl_suudme_mandarin_court"
         ],
         "household service": [
           "kl_karum_banker_mansion",
@@ -12713,7 +13333,10 @@
           "kl_karum_grand_bank",
           "kl_ikki_elder_manor",
           "kl_ikki_brotherhood_hall",
-          "kl_ikki_covenant_citadel"
+          "kl_ikki_covenant_citadel",
+          "kl_suudme_mandarin_court",
+          "kl_suudme_patrician_palazzo",
+          "kl_suudme_amber_bourse"
         ],
         "industrial workers": [
           "kl_karum_paktong_mint",
@@ -12722,25 +13345,35 @@
           "kl_ikki_hydro_forge",
           "kl_ikki_bell_foundry",
           "kl_ikki_coke_kiln",
-          "kl_ikki_timber_sawmill"
+          "kl_ikki_timber_sawmill",
+          "kl_suudme_paktong_braziery",
+          "kl_suudme_glaze_kilnworks",
+          "kl_suudme_compass_atelier",
+          "kl_suudme_silk_dyeworks"
         ],
         "innkeepers and grooms": [
           "kl_karum_caravanserai",
           "kl_karum_guild_thermae",
           "kl_ikki_pack_depot",
-          "kl_ikki_debtor_cloister"
+          "kl_ikki_debtor_cloister",
+          "kl_suudme_caravanserai",
+          "kl_suudme_sauna_thermae"
         ],
         "innkeepers and servers": [
           "kl_karum_caravanserai",
           "kl_karum_guild_thermae",
           "kl_ikki_debtor_cloister",
-          "kl_ikki_pack_depot"
+          "kl_ikki_pack_depot",
+          "kl_suudme_caravanserai",
+          "kl_suudme_sauna_thermae"
         ],
         "lighthouse keepers": [
           "kl_karum_watch_frustum",
           "kl_karum_chain_boom",
           "kl_ikki_moat_bastion",
-          "kl_ikki_drum_gate"
+          "kl_ikki_drum_gate",
+          "kl_suudme_beacon_frustum",
+          "kl_suudme_ishtar_watergate"
         ],
         "market traders": [
           "kl_karum_silk_exchange",
@@ -12748,27 +13381,36 @@
           "kl_karum_sanjhya_shophouse",
           "kl_ikki_covered_weir",
           "kl_ikki_smith_shophouse",
-          "kl_ikki_mujinzo_vault"
+          "kl_ikki_mujinzo_vault",
+          "kl_suudme_covered_bazaar",
+          "kl_suudme_pontoon_factor",
+          "kl_suudme_sanjhya_villa"
         ],
         "miners": [
           "kl_karum_paktong_mint",
           "kl_karum_glaze_pottery",
           "kl_ikki_coke_kiln",
           "kl_ikki_hydro_forge",
-          "kl_ikki_smelter_hut"
+          "kl_ikki_smelter_hut",
+          "kl_suudme_paktong_braziery",
+          "kl_suudme_glaze_kilnworks"
         ],
         "monks and lay brothers": [
           "kl_karum_clearing_hall",
           "kl_karum_amber_press",
           "kl_ikki_debtor_cloister",
           "kl_ikki_covenant_citadel",
-          "kl_ikki_otona_hall"
+          "kl_ikki_otona_hall",
+          "kl_suudme_uktena_bell_shrine",
+          "kl_suudme_sauna_thermae"
         ],
         "orchardmen": [
           "kl_karum_amber_press",
           "kl_karum_kura_granary",
           "kl_ikki_mujinzo_vault",
-          "kl_ikki_debtor_cloister"
+          "kl_ikki_debtor_cloister",
+          "kl_suudme_ziggurat_granary",
+          "kl_suudme_silk_dyeworks"
         ],
         "palace and canton staffs": [
           "kl_karum_grand_bank",
@@ -12776,7 +13418,10 @@
           "kl_karum_treaty_factor",
           "kl_ikki_covenant_citadel",
           "kl_ikki_otona_hall",
-          "kl_ikki_mujinzo_vault"
+          "kl_ikki_mujinzo_vault",
+          "kl_suudme_amber_bourse",
+          "kl_suudme_mandarin_court",
+          "kl_suudme_patrician_palazzo"
         ],
         "porters and warehousemen": [
           "kl_karum_crane_quay",
@@ -12784,20 +13429,28 @@
           "kl_karum_porter_tenement",
           "kl_ikki_mujinzo_vault",
           "kl_ikki_pack_depot",
-          "kl_ikki_foundry_tenement"
+          "kl_ikki_foundry_tenement",
+          "kl_suudme_tidal_wharf",
+          "kl_suudme_ziggurat_granary",
+          "kl_suudme_quay_tenement"
         ],
         "priests and undertakers": [
           "kl_karum_clearing_hall",
           "kl_karum_treaty_factor",
           "kl_ikki_covenant_citadel",
           "kl_ikki_debtor_cloister",
-          "kl_ikki_infirmary_bath"
+          "kl_ikki_infirmary_bath",
+          "kl_suudme_uktena_bell_shrine",
+          "kl_suudme_sauna_thermae"
         ],
         "quarrymen and masons": [
           "kl_karum_glaze_pottery",
           "kl_karum_kura_granary",
           "kl_ikki_quarry_mason",
-          "kl_ikki_moat_bastion"
+          "kl_ikki_moat_bastion",
+          "kl_suudme_glaze_kilnworks",
+          "kl_suudme_ziggurat_granary",
+          "kl_suudme_strategion_keep"
         ],
         "river bargemen and quay hands": [
           "kl_karum_crane_quay",
@@ -12805,13 +13458,19 @@
           "kl_karum_mill_bridge",
           "kl_ikki_covered_weir",
           "kl_ikki_timber_sawmill",
-          "kl_ikki_drum_gate"
+          "kl_ikki_drum_gate",
+          "kl_suudme_tidal_wharf",
+          "kl_suudme_trestle_cottage",
+          "kl_suudme_pontoon_factor"
         ],
         "shipwrights and boatbuilders": [
           "kl_karum_crane_quay",
           "kl_karum_chain_boom",
           "kl_ikki_timber_sawmill",
-          "kl_ikki_covered_weir"
+          "kl_ikki_covered_weir",
+          "kl_suudme_tidal_wharf",
+          "kl_suudme_pontoon_factor",
+          "kl_suudme_paktong_braziery"
         ],
         "shopkeepers and assistants": [
           "kl_karum_sanjhya_shophouse",
@@ -12819,14 +13478,19 @@
           "kl_karum_mill_bridge",
           "kl_ikki_smith_shophouse",
           "kl_ikki_covered_weir",
-          "kl_ikki_quarry_mason"
+          "kl_ikki_quarry_mason",
+          "kl_suudme_sanjhya_villa",
+          "kl_suudme_covered_bazaar",
+          "kl_suudme_compass_atelier"
         ],
         "shrine keepers": [
           "kl_karum_clearing_hall",
           "kl_karum_banker_mansion",
           "kl_ikki_covenant_citadel",
           "kl_ikki_elder_manor",
-          "kl_ikki_debtor_cloister"
+          "kl_ikki_debtor_cloister",
+          "kl_suudme_uktena_bell_shrine",
+          "kl_suudme_mandarin_court"
         ],
         "smiths and craftsmen": [
           "kl_karum_paktong_mint",
@@ -12834,7 +13498,10 @@
           "kl_karum_amber_press",
           "kl_ikki_hydro_forge",
           "kl_ikki_bell_foundry",
-          "kl_ikki_smith_shophouse"
+          "kl_ikki_smith_shophouse",
+          "kl_suudme_paktong_braziery",
+          "kl_suudme_compass_atelier",
+          "kl_suudme_glaze_kilnworks"
         ],
         "soldiers": [
           "kl_karum_mercenary_keep",
@@ -12843,19 +13510,26 @@
           "kl_ikki_pavise_armoury",
           "kl_ikki_drum_gate",
           "kl_ikki_moat_bastion",
-          "kl_ikki_covenant_citadel"
+          "kl_ikki_covenant_citadel",
+          "kl_suudme_strategion_keep",
+          "kl_suudme_ishtar_watergate",
+          "kl_suudme_beacon_frustum"
         ],
         "swineherds and duck keepers": [
           "kl_karum_trestle_cottage",
           "kl_karum_porter_tenement",
           "kl_ikki_smelter_hut",
-          "kl_ikki_commune_row"
+          "kl_ikki_commune_row",
+          "kl_suudme_trestle_cottage",
+          "kl_suudme_quay_tenement"
         ],
         "tanners": [
           "kl_karum_glaze_pottery",
           "kl_karum_caravanserai",
           "kl_ikki_timber_sawmill",
-          "kl_ikki_pack_depot"
+          "kl_ikki_pack_depot",
+          "kl_suudme_silk_dyeworks",
+          "kl_suudme_caravanserai"
         ],
         "teachers and scholars": [
           "kl_karum_amber_press",
@@ -12863,14 +13537,19 @@
           "kl_karum_treaty_factor",
           "kl_ikki_otona_hall",
           "kl_ikki_debtor_cloister",
-          "kl_ikki_covenant_citadel"
+          "kl_ikki_covenant_citadel",
+          "kl_suudme_compass_atelier",
+          "kl_suudme_amber_bourse",
+          "kl_suudme_pontoon_factor"
         ],
         "temple priests and servants": [
           "kl_karum_clearing_hall",
           "kl_karum_guild_thermae",
           "kl_ikki_covenant_citadel",
           "kl_ikki_debtor_cloister",
-          "kl_ikki_mujinzo_vault"
+          "kl_ikki_mujinzo_vault",
+          "kl_suudme_uktena_bell_shrine",
+          "kl_suudme_sauna_thermae"
         ],
         "town guard": [
           "kl_karum_mercenary_keep",
@@ -12878,13 +13557,18 @@
           "kl_karum_watch_frustum",
           "kl_ikki_drum_gate",
           "kl_ikki_moat_bastion",
-          "kl_ikki_pavise_armoury"
+          "kl_ikki_pavise_armoury",
+          "kl_suudme_strategion_keep",
+          "kl_suudme_ishtar_watergate",
+          "kl_suudme_beacon_frustum"
         ],
         "weavers and dyers": [
           "kl_karum_silk_exchange",
           "kl_karum_sanjhya_shophouse",
           "kl_ikki_smith_shophouse",
-          "kl_ikki_commune_row"
+          "kl_ikki_commune_row",
+          "kl_suudme_silk_dyeworks",
+          "kl_suudme_sanjhya_villa"
         ]
       }
     },
@@ -17341,6 +18025,2598 @@
         ]
       }
     },
+    "painted-men": {
+      "id": "painted-men",
+      "name": "Painted Men (Arnhem Rarrk & Xingu Maloca)",
+      "culture": "painted-men",
+      "lineage": "core_engine",
+      "pack": "painted-men",
+      "defaultDoorH": 2.5,
+      "access": "ground",
+      "pieceCount": 34,
+      "tradeCount": 39,
+      "order": [
+        "pm_alcove_cell_poor",
+        "pm_talus_hut_poor",
+        "pm_bark_shelter_poor",
+        "pm_alcove_house_mid",
+        "pm_hung_ledge_mid",
+        "pm_house_maloca_mid",
+        "pm_terrace_duplex_mid",
+        "pm_alcove_compound_rich",
+        "pm_spring_palace_rich",
+        "pm_chief_maloca_rich",
+        "pm_maloca_warrior_hall",
+        "pm_stone_circle_shrine",
+        "pm_lorrkon_ossuary",
+        "pm_truce_ring_pavilion",
+        "pm_eyrie_watchtower",
+        "pm_ladder_gatehouse",
+        "pm_ledge_parapet",
+        "pm_silk_winch_post",
+        "pm_songline_gallery",
+        "pm_pigment_quarry",
+        "pm_pitch_basket_shed",
+        "pm_woomera_obsidian_shop",
+        "pm_salvage_scrap_forge",
+        "pm_talus_granary",
+        "pm_niche_granary_wall",
+        "pm_amaranth_roast_oven",
+        "pm_smokehouse_jerky",
+        "pm_rattlepod_brew_hut",
+        "pm_bark_dye_court",
+        "pm_paintbrush_healer",
+        "pm_ledge_seep_garden",
+        "pm_pronghorn_corral",
+        "pm_salvage_tank_round",
+        "pm_ochre_cake_press"
+      ],
+      "pieces": {
+        "pm_alcove_cell_poor": {
+          "name": "Poor Seep-Alcove Sandstone Cell",
+          "w": 6.8,
+          "d": 7.6,
+          "h": 4.9,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 6.26,
+          "fd": 6.99
+        },
+        "pm_talus_hut_poor": {
+          "name": "Poor Talus Boulder and Bunchgrass Hut",
+          "w": 7.4,
+          "d": 7.8,
+          "h": 5.2,
+          "variants": 1,
+          "family": "maloca",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 6.81,
+          "fd": 7.18
+        },
+        "pm_bark_shelter_poor": {
+          "name": "Poor Hogback Cured-Bark Multi Shelter",
+          "w": 9.8,
+          "d": 7.6,
+          "h": 4.7,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 9.02,
+          "fd": 6.99
+        },
+        "pm_alcove_house_mid": {
+          "name": "Middle Two-Storey Seep-Alcove House",
+          "w": 9.8,
+          "d": 9.4,
+          "h": 7.6,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 9.02,
+          "fd": 8.65
+        },
+        "pm_hung_ledge_mid": {
+          "name": "Middle Hung Moat-Wall Cantilever House",
+          "w": 9.2,
+          "d": 8.8,
+          "h": 7.8,
+          "variants": 1,
+          "family": "hung",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 8.46,
+          "fd": 8.1
+        },
+        "pm_house_maloca_mid": {
+          "name": "Middle Canyon-Fan Family Maloca",
+          "w": 10.4,
+          "d": 11.6,
+          "h": 6.2,
+          "variants": 1,
+          "family": "maloca",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 9.57,
+          "fd": 10.67
+        },
+        "pm_terrace_duplex_mid": {
+          "name": "Middle Stepped Sandstone Terrace Duplex",
+          "w": 11.6,
+          "d": 9.2,
+          "h": 7.4,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 10.67,
+          "fd": 8.46
+        },
+        "pm_alcove_compound_rich": {
+          "name": "Rich Three-Tier Seep-Alcove Clan Compound",
+          "w": 15.6,
+          "d": 13.8,
+          "h": 11.4,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 14.35,
+          "fd": 12.7
+        },
+        "pm_spring_palace_rich": {
+          "name": "Rich Paramount Seep-Spring Cliff Palace",
+          "w": 16.4,
+          "d": 14.4,
+          "h": 10.4,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single",
+            "civic"
+          ],
+          "fw": 15.09,
+          "fd": 13.25
+        },
+        "pm_chief_maloca_rich": {
+          "name": "Rich Clan-Chief Great Maloca Compound",
+          "w": 14.8,
+          "d": 15.8,
+          "h": 9.6,
+          "variants": 1,
+          "family": "maloca",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi",
+            "civic"
+          ],
+          "fw": 13.62,
+          "fd": 14.54
+        },
+        "pm_maloca_warrior_hall": {
+          "name": "Payntja-Mana Warrior Sparring Maloca Hall",
+          "w": 14.4,
+          "d": 16.2,
+          "h": 9.4,
+          "variants": 1,
+          "family": "maloca",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "civic"
+          ],
+          "fw": 13.25,
+          "fd": 14.9
+        },
+        "pm_stone_circle_shrine": {
+          "name": "Shamanic Danxia Monolith Circle and Smudge Kiva",
+          "w": 15.2,
+          "d": 15.2,
+          "h": 6.2,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "religious",
+            "plaza"
+          ],
+          "fw": 13.98,
+          "fd": 13.98
+        },
+        "pm_lorrkon_ossuary": {
+          "name": "Hollow-Log Lorrkon Cliff Ossuary",
+          "w": 11.2,
+          "d": 9.4,
+          "h": 6.8,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "funerary",
+            "religious"
+          ],
+          "fw": 10.3,
+          "fd": 8.65
+        },
+        "pm_truce_ring_pavilion": {
+          "name": "Superbloom Playa Clan Truce-Ring Pavilion",
+          "w": 13.6,
+          "d": 12.4,
+          "h": 6.4,
+          "variants": 1,
+          "family": "maloca",
+          "wealth": "middle",
+          "types": [
+            "civic",
+            "market",
+            "inn"
+          ],
+          "fw": 12.51,
+          "fd": 11.41
+        },
+        "pm_eyrie_watchtower": {
+          "name": "Danxia Scarp Eyrie Beacon Watchtower",
+          "w": 8.4,
+          "d": 8.8,
+          "h": 9.6,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 7.73,
+          "fd": 8.1
+        },
+        "pm_ladder_gatehouse": {
+          "name": "Retractable-Ladder Cliff-Cleft Gatehouse",
+          "w": 11.8,
+          "d": 9.2,
+          "h": 7.8,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 10.86,
+          "fd": 8.46
+        },
+        "pm_ledge_parapet": {
+          "name": "Danxia Loophole Cliff-Ledge Parapet",
+          "w": 11.6,
+          "d": 6.4,
+          "h": 4.8,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "poor",
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 10.67,
+          "fd": 5.89
+        },
+        "pm_silk_winch_post": {
+          "name": "Korona Wild-Silk Cliff Cargo Winch Post",
+          "w": 9.6,
+          "d": 8.8,
+          "h": 7.6,
+          "variants": 1,
+          "family": "hung",
+          "wealth": "middle",
+          "types": [
+            "infrastructure",
+            "industry"
+          ],
+          "fw": 8.83,
+          "fd": 8.1
+        },
+        "pm_songline_gallery": {
+          "name": "Overhang Songline Rock-Art Gallery and Drone-Pipe Shelter",
+          "w": 14.6,
+          "d": 11.4,
+          "h": 7.8,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 13.43,
+          "fd": 10.49
+        },
+        "pm_pigment_quarry": {
+          "name": "Danxia Ochre and Celadonite Pigment Quarry",
+          "w": 13.8,
+          "d": 11.6,
+          "h": 6.6,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 12.7,
+          "fd": 10.67
+        },
+        "pm_pitch_basket_shed": {
+          "name": "Pinyon-Pitch Tus Basketry and Coolamon Shed",
+          "w": 11.2,
+          "d": 9.4,
+          "h": 5.6,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 10.3,
+          "fd": 8.65
+        },
+        "pm_woomera_obsidian_shop": {
+          "name": "Korona Obsidian and Woomera Knapping Shop",
+          "w": 10.6,
+          "d": 9.2,
+          "h": 5.6,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "shop",
+            "industry"
+          ],
+          "fw": 9.75,
+          "fd": 8.46
+        },
+        "pm_salvage_scrap_forge": {
+          "name": "Rarrk-Painted Ancient Salvage Scrap Forge",
+          "w": 11.4,
+          "d": 9.6,
+          "h": 5.8,
+          "variants": 1,
+          "family": "salvage",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 10.49,
+          "fd": 8.83
+        },
+        "pm_talus_granary": {
+          "name": "Dogon Boulder-Stilt Bunchgrass Talus Granary",
+          "w": 11.6,
+          "d": 9.8,
+          "h": 6.2,
+          "variants": 1,
+          "family": "maloca",
+          "wealth": "middle",
+          "types": [
+            "farm",
+            "infrastructure"
+          ],
+          "fw": 10.67,
+          "fd": 9.02
+        },
+        "pm_niche_granary_wall": {
+          "name": "Cliff-Niche Shuttered Sandstone Granary Wall",
+          "w": 11.8,
+          "d": 8.6,
+          "h": 7.6,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "infrastructure",
+            "farm"
+          ],
+          "fw": 10.86,
+          "fd": 7.91
+        },
+        "pm_amaranth_roast_oven": {
+          "name": "Basin-Amaranth Danxia Slab Roast Oven",
+          "w": 10.6,
+          "d": 9.2,
+          "h": 5.4,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "poor",
+          "types": [
+            "shop",
+            "industry"
+          ],
+          "fw": 9.75,
+          "fd": 8.46
+        },
+        "pm_smokehouse_jerky": {
+          "name": "Juniper-Smoke Pronghorn Jerky Smokehouse",
+          "w": 10.8,
+          "d": 9.2,
+          "h": 5.8,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "poor",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 9.94,
+          "fd": 8.46
+        },
+        "pm_rattlepod_brew_hut": {
+          "name": "Amaranth-Honey and Juniper Brew Maloca",
+          "w": 10.8,
+          "d": 11.4,
+          "h": 6.0,
+          "variants": 1,
+          "family": "maloca",
+          "wealth": "middle",
+          "types": [
+            "tavern",
+            "industry"
+          ],
+          "fw": 9.94,
+          "fd": 10.49
+        },
+        "pm_bark_dye_court": {
+          "name": "Canyon-Oak Bark and Five-Pigment Dye Court",
+          "w": 11.6,
+          "d": 9.8,
+          "h": 5.6,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 10.67,
+          "fd": 9.02
+        },
+        "pm_paintbrush_healer": {
+          "name": "Paintbrush and Sage Smudge Healer Alcove",
+          "w": 10.4,
+          "d": 9.2,
+          "h": 5.8,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "civic",
+            "religious"
+          ],
+          "fw": 9.57,
+          "fd": 8.46
+        },
+        "pm_ledge_seep_garden": {
+          "name": "Seep-Irrigated Amaranth and Murnong Ledge Garden",
+          "w": 14.2,
+          "d": 11.8,
+          "h": 5.6,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ],
+          "fw": 13.06,
+          "fd": 10.86
+        },
+        "pm_pronghorn_corral": {
+          "name": "Danxia and Juniper Plateau Pronghorn Corral",
+          "w": 13.4,
+          "d": 11.2,
+          "h": 5.4,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "poor",
+          "types": [
+            "farm"
+          ],
+          "fw": 12.33,
+          "fd": 10.3
+        },
+        "pm_salvage_tank_round": {
+          "name": "Rarrk-Painted Ancient Salvage Tank Store",
+          "w": 9.6,
+          "d": 9.8,
+          "h": 6.4,
+          "variants": 1,
+          "family": "salvage",
+          "wealth": "middle",
+          "types": [
+            "infrastructure",
+            "shop"
+          ],
+          "fw": 8.83,
+          "fd": 9.02
+        },
+        "pm_ochre_cake_press": {
+          "name": "Mineral Paint-Cake Press and Korona Orchil Shed",
+          "w": 13.6,
+          "d": 11.0,
+          "h": 6.8,
+          "variants": 1,
+          "family": "alcove",
+          "wealth": "middle",
+          "types": [
+            "shop",
+            "industry"
+          ],
+          "fw": 12.51,
+          "fd": 10.12
+        }
+      },
+      "trades": {
+        "bakers": [
+          "pm_amaranth_roast_oven"
+        ],
+        "brewers": [
+          "pm_rattlepod_brew_hut"
+        ],
+        "butchers": [
+          "pm_smokehouse_jerky"
+        ],
+        "chinampa growers": [
+          "pm_ledge_seep_garden"
+        ],
+        "customs officers and clerks": [
+          "pm_ladder_gatehouse",
+          "pm_silk_winch_post"
+        ],
+        "dairymen": [
+          "pm_pronghorn_corral"
+        ],
+        "dockers and stevedores": [
+          "pm_silk_winch_post"
+        ],
+        "envoys and embassy staff": [
+          "pm_truce_ring_pavilion"
+        ],
+        "farmhands and ploughmen": [
+          "pm_ledge_seep_garden"
+        ],
+        "ferrymen": [
+          "pm_silk_winch_post"
+        ],
+        "fishers": [
+          "pm_ledge_seep_garden",
+          "pm_smokehouse_jerky"
+        ],
+        "granary keepers and millers": [
+          "pm_talus_granary",
+          "pm_niche_granary_wall",
+          "pm_amaranth_roast_oven"
+        ],
+        "guild officers and clerks": [
+          "pm_truce_ring_pavilion",
+          "pm_spring_palace_rich"
+        ],
+        "healers and nurses": [
+          "pm_paintbrush_healer",
+          "pm_ochre_cake_press"
+        ],
+        "household service": [
+          "pm_alcove_compound_rich",
+          "pm_spring_palace_rich",
+          "pm_chief_maloca_rich"
+        ],
+        "industrial workers": [
+          "pm_pigment_quarry",
+          "pm_ochre_cake_press",
+          "pm_salvage_scrap_forge",
+          "pm_bark_dye_court"
+        ],
+        "innkeepers and grooms": [
+          "pm_truce_ring_pavilion",
+          "pm_pronghorn_corral"
+        ],
+        "innkeepers and servers": [
+          "pm_rattlepod_brew_hut",
+          "pm_truce_ring_pavilion"
+        ],
+        "lighthouse keepers": [
+          "pm_eyrie_watchtower"
+        ],
+        "market traders": [
+          "pm_truce_ring_pavilion",
+          "pm_ochre_cake_press"
+        ],
+        "miners": [
+          "pm_pigment_quarry"
+        ],
+        "monks and lay brothers": [
+          "pm_songline_gallery",
+          "pm_lorrkon_ossuary"
+        ],
+        "mushroom growers": [
+          "pm_paintbrush_healer",
+          "pm_ledge_seep_garden"
+        ],
+        "orchardmen": [
+          "pm_ledge_seep_garden",
+          "pm_pitch_basket_shed"
+        ],
+        "palace and canton staffs": [
+          "pm_spring_palace_rich",
+          "pm_alcove_compound_rich",
+          "pm_chief_maloca_rich"
+        ],
+        "porters and warehousemen": [
+          "pm_silk_winch_post",
+          "pm_salvage_tank_round",
+          "pm_niche_granary_wall"
+        ],
+        "priests and undertakers": [
+          "pm_lorrkon_ossuary",
+          "pm_stone_circle_shrine"
+        ],
+        "quarrymen and masons": [
+          "pm_pigment_quarry"
+        ],
+        "river bargemen and quay hands": [
+          "pm_silk_winch_post"
+        ],
+        "shopkeepers and assistants": [
+          "pm_ochre_cake_press",
+          "pm_truce_ring_pavilion",
+          "pm_woomera_obsidian_shop",
+          "pm_pitch_basket_shed"
+        ],
+        "shrine keepers": [
+          "pm_songline_gallery",
+          "pm_stone_circle_shrine",
+          "pm_lorrkon_ossuary"
+        ],
+        "smiths and craftsmen": [
+          "pm_salvage_scrap_forge",
+          "pm_woomera_obsidian_shop",
+          "pm_pitch_basket_shed"
+        ],
+        "soldiers": [
+          "pm_maloca_warrior_hall",
+          "pm_ladder_gatehouse",
+          "pm_ledge_parapet",
+          "pm_eyrie_watchtower"
+        ],
+        "swineherds and duck keepers": [
+          "pm_pronghorn_corral"
+        ],
+        "tanners": [
+          "pm_bark_dye_court",
+          "pm_smokehouse_jerky"
+        ],
+        "teachers and scholars": [
+          "pm_songline_gallery",
+          "pm_maloca_warrior_hall"
+        ],
+        "temple priests and servants": [
+          "pm_stone_circle_shrine",
+          "pm_spring_palace_rich"
+        ],
+        "town guard": [
+          "pm_ladder_gatehouse",
+          "pm_eyrie_watchtower"
+        ],
+        "weavers and dyers": [
+          "pm_bark_dye_court",
+          "pm_ochre_cake_press",
+          "pm_pitch_basket_shed"
+        ]
+      }
+    },
+    "shore-kin": {
+      "id": "shore-kin",
+      "name": "Shore-Kin Arch Vernacular & Flood-Socle",
+      "culture": "shore-kin",
+      "lineage": "core_engine",
+      "pack": "shore-kin",
+      "defaultDoorH": 2.4,
+      "access": "ground",
+      "pieceCount": 16,
+      "tradeCount": 40,
+      "order": [
+        "sk_stilt_cot",
+        "sk_boardwalk_shack",
+        "sk_crib_rowhouse",
+        "sk_hex_lime_house",
+        "sk_serpentine_lodge",
+        "sk_compound_house",
+        "sk_byssus_court",
+        "sk_client_hall",
+        "sk_ash_kelp_kiln",
+        "sk_spar_sawpit",
+        "sk_ropewalk_pitch",
+        "sk_paktong_foundry",
+        "sk_fish_saltery",
+        "sk_lime_kiln",
+        "sk_boat_grid_shed",
+        "sk_tide_shrine"
+      ],
+      "pieces": {
+        "sk_stilt_cot": {
+          "name": "Arched-Socle Fisherman Stilt Cot",
+          "w": 13.6,
+          "d": 14.8,
+          "h": 9.6,
+          "variants": 1,
+          "family": "rian-strand",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 12.51,
+          "fd": 13.62
+        },
+        "sk_boardwalk_shack": {
+          "name": "Tarred-Crib Salvage Plank and Paperbark Shack",
+          "w": 13.4,
+          "d": 14.2,
+          "h": 8.4,
+          "variants": 1,
+          "family": "harbour-crib",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 12.33,
+          "fd": 13.06
+        },
+        "sk_crib_rowhouse": {
+          "name": "Yard-Crew Mangrove-Boardwalk Rowhouse",
+          "w": 18.6,
+          "d": 13.8,
+          "h": 9.2,
+          "variants": 1,
+          "family": "harbour-crib",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 17.11,
+          "fd": 12.7
+        },
+        "sk_hex_lime_house": {
+          "name": "Hexagonal Shell-Limewash Artisan House",
+          "w": 14.6,
+          "d": 15.4,
+          "h": 10.4,
+          "variants": 1,
+          "family": "eternian-hex",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 13.43,
+          "fd": 14.17
+        },
+        "sk_serpentine_lodge": {
+          "name": "Battered Serpentinite and Mangrove-Rib Clan Lodge",
+          "w": 17.2,
+          "d": 17.8,
+          "h": 9.6,
+          "variants": 1,
+          "family": "serpentine-ring",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 15.82,
+          "fd": 16.38
+        },
+        "sk_compound_house": {
+          "name": "Shipwright Two-Storey Socle and Tiered-Roof House",
+          "w": 18.4,
+          "d": 17.8,
+          "h": 14.2,
+          "variants": 1,
+          "family": "rian-eternian",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single",
+            "shop"
+          ],
+          "fw": 16.93,
+          "fd": 16.38
+        },
+        "sk_byssus_court": {
+          "name": "Sea-Byssus and Catechu Courtyard House",
+          "w": 20.4,
+          "d": 19.2,
+          "h": 11.4,
+          "variants": 1,
+          "family": "eternian-rian",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi",
+            "shop"
+          ],
+          "fw": 18.77,
+          "fd": 17.66
+        },
+        "sk_client_hall": {
+          "name": "Shore-Kin Client Moot and Paktong Tally Hall",
+          "w": 22.8,
+          "d": 23.6,
+          "h": 15.8,
+          "variants": 1,
+          "family": "caretaker-client",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "market"
+          ],
+          "fw": 20.98,
+          "fd": 21.71
+        },
+        "sk_ash_kelp_kiln": {
+          "name": "Pycnandra Nickel-Ash Clamp and Kelp Kiln",
+          "w": 18.8,
+          "d": 15.4,
+          "h": 8.4,
+          "variants": 1,
+          "family": "hinterland-kiln",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 17.3,
+          "fd": 14.17
+        },
+        "sk_spar_sawpit": {
+          "name": "Araucaria Spar Saw-Pit and Knee Steaming Trough",
+          "w": 20.4,
+          "d": 16.2,
+          "h": 9.4,
+          "variants": 1,
+          "family": "timber-yard",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 18.77,
+          "fd": 14.9
+        },
+        "sk_ropewalk_pitch": {
+          "name": "Coir and Byssus Ropewalk and Bitumen Boiler",
+          "w": 22.4,
+          "d": 14.6,
+          "h": 8.8,
+          "variants": 1,
+          "family": "harbour-crib",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 20.61,
+          "fd": 13.43
+        },
+        "sk_paktong_foundry": {
+          "name": "Paktong Cupola Foundry and Nickel-Ash Roast Yard",
+          "w": 20.6,
+          "d": 17.2,
+          "h": 10.8,
+          "variants": 1,
+          "family": "serpentine-foundry",
+          "wealth": "rich",
+          "types": [
+            "industry"
+          ],
+          "fw": 18.95,
+          "fd": 15.82
+        },
+        "sk_fish_saltery": {
+          "name": "Intertidal Fish Weir, Brucite Salt Pans and Smokehouse",
+          "w": 21.2,
+          "d": 17.6,
+          "h": 9.2,
+          "variants": 1,
+          "family": "rian-strand",
+          "wealth": "poor",
+          "types": [
+            "industry",
+            "farm"
+          ],
+          "fw": 19.5,
+          "fd": 16.19
+        },
+        "sk_lime_kiln": {
+          "name": "Draw-Arch Shell and Limeshelf Travertine Kiln",
+          "w": 17.6,
+          "d": 15.4,
+          "h": 8.8,
+          "variants": 1,
+          "family": "eternian-kiln",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 16.19,
+          "fd": 14.17
+        },
+        "sk_boat_grid_shed": {
+          "name": "Tarred Mangrove-Crib Skiff and Tender Repair Shed",
+          "w": 16.8,
+          "d": 20.4,
+          "h": 10.2,
+          "variants": 1,
+          "family": "harbour-crib",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "infrastructure"
+          ],
+          "fw": 15.46,
+          "fd": 18.77
+        },
+        "sk_tide_shrine": {
+          "name": "Stepped Serpentinite and Paktong Tide-Post Shrine",
+          "w": 16.4,
+          "d": 17.2,
+          "h": 11.6,
+          "variants": 1,
+          "family": "tide-sanctuary",
+          "wealth": "middle",
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 15.09,
+          "fd": 15.82
+        }
+      },
+      "trades": {
+        "bakers": [
+          "sk_serpentine_lodge",
+          "sk_fish_saltery"
+        ],
+        "brewers": [
+          "sk_serpentine_lodge",
+          "sk_client_hall"
+        ],
+        "butchers": [
+          "sk_fish_saltery"
+        ],
+        "chinampa growers": [
+          "sk_stilt_cot"
+        ],
+        "coast guard": [
+          "sk_boat_grid_shed",
+          "sk_tide_shrine"
+        ],
+        "customs officers and clerks": [
+          "sk_client_hall"
+        ],
+        "dairymen": [
+          "sk_serpentine_lodge"
+        ],
+        "dockers and stevedores": [
+          "sk_boat_grid_shed",
+          "sk_crib_rowhouse"
+        ],
+        "envoys and embassy staff": [
+          "sk_client_hall"
+        ],
+        "farmhands and ploughmen": [
+          "sk_serpentine_lodge",
+          "sk_stilt_cot"
+        ],
+        "ferrymen": [
+          "sk_boat_grid_shed",
+          "sk_boardwalk_shack"
+        ],
+        "fishers": [
+          "sk_stilt_cot",
+          "sk_fish_saltery",
+          "sk_crib_rowhouse"
+        ],
+        "granary keepers and millers": [
+          "sk_compound_house",
+          "sk_serpentine_lodge"
+        ],
+        "guild officers and clerks": [
+          "sk_client_hall"
+        ],
+        "healers and nurses": [
+          "sk_hex_lime_house",
+          "sk_serpentine_lodge"
+        ],
+        "household service": [
+          "sk_compound_house",
+          "sk_byssus_court",
+          "sk_client_hall"
+        ],
+        "industrial workers": [
+          "sk_paktong_foundry",
+          "sk_ash_kelp_kiln",
+          "sk_lime_kiln",
+          "sk_ropewalk_pitch"
+        ],
+        "innkeepers and grooms": [
+          "sk_client_hall",
+          "sk_serpentine_lodge"
+        ],
+        "innkeepers and servers": [
+          "sk_client_hall"
+        ],
+        "lighthouse keepers": [
+          "sk_tide_shrine"
+        ],
+        "market traders": [
+          "sk_client_hall",
+          "sk_byssus_court"
+        ],
+        "miners": [
+          "sk_paktong_foundry",
+          "sk_ash_kelp_kiln"
+        ],
+        "monks and lay brothers": [
+          "sk_tide_shrine"
+        ],
+        "orchardmen": [
+          "sk_spar_sawpit",
+          "sk_hex_lime_house"
+        ],
+        "palace and canton staffs": [
+          "sk_client_hall"
+        ],
+        "porters and warehousemen": [
+          "sk_compound_house",
+          "sk_boat_grid_shed"
+        ],
+        "priests and undertakers": [
+          "sk_tide_shrine"
+        ],
+        "quarrymen and masons": [
+          "sk_lime_kiln"
+        ],
+        "river bargemen and quay hands": [
+          "sk_boat_grid_shed",
+          "sk_boardwalk_shack"
+        ],
+        "shipwrights and boatbuilders": [
+          "sk_boat_grid_shed",
+          "sk_spar_sawpit",
+          "sk_compound_house"
+        ],
+        "shopkeepers and assistants": [
+          "sk_compound_house",
+          "sk_byssus_court",
+          "sk_client_hall"
+        ],
+        "shrine keepers": [
+          "sk_tide_shrine"
+        ],
+        "smiths and craftsmen": [
+          "sk_paktong_foundry",
+          "sk_spar_sawpit",
+          "sk_ropewalk_pitch"
+        ],
+        "soldiers": [
+          "sk_client_hall"
+        ],
+        "swineherds and duck keepers": [
+          "sk_stilt_cot",
+          "sk_serpentine_lodge"
+        ],
+        "tanners": [
+          "sk_fish_saltery",
+          "sk_ropewalk_pitch"
+        ],
+        "teachers and scholars": [
+          "sk_client_hall",
+          "sk_tide_shrine"
+        ],
+        "temple priests and servants": [
+          "sk_tide_shrine"
+        ],
+        "town guard": [
+          "sk_client_hall"
+        ],
+        "weavers and dyers": [
+          "sk_hex_lime_house",
+          "sk_byssus_court"
+        ]
+      }
+    },
+    "timpar-kuran": {
+      "id": "timpar-kuran",
+      "name": "Timpar-Kuran Veiled Rainforest Plank-Hall & Crest",
+      "culture": "timpar-kuran",
+      "lineage": "core_engine",
+      "pack": "timpar-kuran",
+      "defaultDoorH": 2.5,
+      "access": "ground",
+      "pieceCount": 38,
+      "tradeCount": 41,
+      "order": [
+        "tk_jomon_pit_poor",
+        "tk_bark_cise_poor",
+        "tk_twin_pit_kin_poor",
+        "tk_plank_cise_mid",
+        "tk_cedar_plank_mid",
+        "tk_spur_stilt_mid",
+        "tk_lineage_longhouse_mid",
+        "tk_timpar_cise_rich",
+        "tk_chieftain_totem_hall",
+        "tk_twin_hearth_clan_rich",
+        "tk_kanopi_shrine",
+        "tk_iomante_bear_court",
+        "tk_nusa_mortuary_row",
+        "tk_potlatch_feast_hall",
+        "tk_shaman_sweat_lodge",
+        "tk_cousin_truce_lodge",
+        "tk_chasi_noow_fort",
+        "tk_trophy_stockade_gate",
+        "tk_rockfall_trap_crib",
+        "tk_raid_mustering_ground",
+        "tk_ransom_stockade",
+        "tk_signal_pyre_tower",
+        "tk_salmon_weir_smokehouse",
+        "tk_dugout_armour_yard",
+        "tk_kaen_firing_court",
+        "tk_attus_chilkat_loom",
+        "tk_copper_cold_forge",
+        "tk_jade_adze_grinder",
+        "tk_spore_flash_apothecary",
+        "tk_kanopi_salvage_yard",
+        "tk_pu_clan_granary",
+        "tk_berry_mead_tavern",
+        "tk_goat_pelt_byre",
+        "tk_barter_crest_post",
+        "tk_camas_earth_oven",
+        "tk_grease_tryworks",
+        "tk_totem_carving_shed",
+        "tk_pony_hound_corral"
+      ],
+      "pieces": {
+        "tk_jomon_pit_poor": {
+          "name": "Jomon Timber-Crib Pit Lodge",
+          "w": 10.6,
+          "d": 11.0,
+          "h": 6.6,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 9.75,
+          "fd": 10.12
+        },
+        "tk_bark_cise_poor": {
+          "name": "Stepped Bark and Reed Cise Lodge",
+          "w": 11.2,
+          "d": 11.6,
+          "h": 6.8,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 10.3,
+          "fd": 10.67
+        },
+        "tk_twin_pit_kin_poor": {
+          "name": "Twin Hunter Kin Pit-Lodges",
+          "w": 16.4,
+          "d": 11.2,
+          "h": 6.6,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 15.09,
+          "fd": 10.3
+        },
+        "tk_plank_cise_mid": {
+          "name": "Split-Cypress and Cise Frieze House",
+          "w": 12.6,
+          "d": 12.8,
+          "h": 7.8,
+          "variants": 1,
+          "family": "plank",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 11.59,
+          "fd": 11.78
+        },
+        "tk_cedar_plank_mid": {
+          "name": "Bear-Crest Split-Cedar Plank Lodge",
+          "w": 15.2,
+          "d": 13.2,
+          "h": 8.2,
+          "variants": 1,
+          "family": "plank",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 13.98,
+          "fd": 12.14
+        },
+        "tk_spur_stilt_mid": {
+          "name": "Valley-Spur Stilt Plank House",
+          "w": 12.8,
+          "d": 14.2,
+          "h": 9.6,
+          "variants": 1,
+          "family": "plank",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 11.78,
+          "fd": 13.06
+        },
+        "tk_lineage_longhouse_mid": {
+          "name": "Extended-Lineage Split-Cypress Longhouse",
+          "w": 17.6,
+          "d": 12.6,
+          "h": 8.4,
+          "variants": 1,
+          "family": "plank",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 16.19,
+          "fd": 11.59
+        },
+        "tk_timpar_cise_rich": {
+          "name": "Timpar-Cise Storm-Bird Clan Great-Hall",
+          "w": 20.4,
+          "d": 16.8,
+          "h": 11.6,
+          "variants": 1,
+          "family": "crest",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 18.77,
+          "fd": 15.46
+        },
+        "tk_chieftain_totem_hall": {
+          "name": "Kuma War-Chief Totem Great-House",
+          "w": 21.2,
+          "d": 17.4,
+          "h": 12.6,
+          "variants": 1,
+          "family": "crest",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 19.5,
+          "fd": 16.01
+        },
+        "tk_twin_hearth_clan_rich": {
+          "name": "Ancestral Hueru-Whale Multi-Lineage Great-Hall",
+          "w": 22.6,
+          "d": 17.8,
+          "h": 12.4,
+          "variants": 1,
+          "family": "crest",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 20.79,
+          "fd": 16.38
+        },
+        "tk_kanopi_shrine": {
+          "name": "Kanopi Canopy-Rib Reliquary Shrine",
+          "w": 15.6,
+          "d": 14.8,
+          "h": 10.4,
+          "variants": 1,
+          "family": "crest",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ],
+          "fw": 14.35,
+          "fd": 13.62
+        },
+        "tk_iomante_bear_court": {
+          "name": "Iomante Sacred Bear-Sending Court",
+          "w": 16.8,
+          "d": 15.4,
+          "h": 9.4,
+          "variants": 1,
+          "family": "crest",
+          "wealth": 0.5,
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 15.46,
+          "fd": 14.17
+        },
+        "tk_nusa_mortuary_row": {
+          "name": "Nusa Skull-Fence and Mortuary Totem Precinct",
+          "w": 17.4,
+          "d": 13.8,
+          "h": 11.2,
+          "variants": 1,
+          "family": "crest",
+          "wealth": 0.5,
+          "types": [
+            "funerary",
+            "religious"
+          ],
+          "fw": 16.01,
+          "fd": 12.7
+        },
+        "tk_potlatch_feast_hall": {
+          "name": "Potlatch Feast and Oral Crest-Council Hall",
+          "w": 21.6,
+          "d": 17.6,
+          "h": 12.2,
+          "variants": 1,
+          "family": "crest",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "tavern"
+          ],
+          "fw": 19.87,
+          "fd": 16.19
+        },
+        "tk_shaman_sweat_lodge": {
+          "name": "Shaman Sweat-Lodge and Cold-Spring Plunge",
+          "w": 14.2,
+          "d": 13.4,
+          "h": 7.2,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": 0.5,
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 13.06,
+          "fd": 12.33
+        },
+        "tk_cousin_truce_lodge": {
+          "name": "Utari-Kuran Veilpass Cousin Truce-Lodge",
+          "w": 16.4,
+          "d": 14.2,
+          "h": 9.6,
+          "variants": 1,
+          "family": "crest",
+          "wealth": "middle",
+          "types": [
+            "civic",
+            "inn"
+          ],
+          "fw": 15.09,
+          "fd": 13.06
+        },
+        "tk_chasi_noow_fort": {
+          "name": "Chasi-Noow Log-Crib Ridge Fort",
+          "w": 22.4,
+          "d": 20.6,
+          "h": 9.8,
+          "variants": 1,
+          "family": "crest",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "civic"
+          ],
+          "fw": 20.61,
+          "fd": 18.95
+        },
+        "tk_trophy_stockade_gate": {
+          "name": "Chasi Trophy Stockade Gatehouse",
+          "w": 16.4,
+          "d": 11.8,
+          "h": 9.4,
+          "variants": 1,
+          "family": "crest",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 15.09,
+          "fd": 10.86
+        },
+        "tk_rockfall_trap_crib": {
+          "name": "Gorge-Pass Megabreccia Deadfall Trap-Crib",
+          "w": 14.6,
+          "d": 12.4,
+          "h": 9.6,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 13.43,
+          "fd": 11.41
+        },
+        "tk_raid_mustering_ground": {
+          "name": "Clan Raid Mustering Ground and War-Drum Hall",
+          "w": 18.4,
+          "d": 15.2,
+          "h": 9.6,
+          "variants": 1,
+          "family": "plank",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "civic"
+          ],
+          "fw": 16.93,
+          "fd": 13.98
+        },
+        "tk_ransom_stockade": {
+          "name": "Lowland Captive Ransom Stockade",
+          "w": 16.8,
+          "d": 15.2,
+          "h": 8.4,
+          "variants": 1,
+          "family": "plank",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "civic"
+          ],
+          "fw": 15.46,
+          "fd": 13.98
+        },
+        "tk_signal_pyre_tower": {
+          "name": "Mist-Pass Lookout and Resin Signal-Pyre Tower",
+          "w": 12.6,
+          "d": 13.4,
+          "h": 11.6,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "military"
+          ],
+          "fw": 11.59,
+          "fd": 12.33
+        },
+        "tk_salmon_weir_smokehouse": {
+          "name": "Mountain Salmon Weir and Alder Smokehouse",
+          "w": 18.2,
+          "d": 15.6,
+          "h": 8.2,
+          "variants": 1,
+          "family": "plank",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 16.74,
+          "fd": 14.35
+        },
+        "tk_dugout_armour_yard": {
+          "name": "Red-Cypress Dugout Canoe and Slat-Armour Yard",
+          "w": 18.6,
+          "d": 15.8,
+          "h": 8.4,
+          "variants": 1,
+          "family": "plank",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 17.11,
+          "fd": 14.54
+        },
+        "tk_kaen_firing_court": {
+          "name": "Kaen-Doki Flame-Ware Open-Pit Firing Court",
+          "w": 16.4,
+          "d": 14.2,
+          "h": 7.8,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 15.09,
+          "fd": 13.06
+        },
+        "tk_attus_chilkat_loom": {
+          "name": "Attus Bark and Chilkat Crest-Blanket Loom-House",
+          "w": 15.4,
+          "d": 13.2,
+          "h": 8.0,
+          "variants": 1,
+          "family": "plank",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 14.17,
+          "fd": 12.14
+        },
+        "tk_copper_cold_forge": {
+          "name": "Native-Copper Tinaa Cold-Forge and Loot Smithy",
+          "w": 15.8,
+          "d": 13.6,
+          "h": 8.4,
+          "variants": 1,
+          "family": "plank",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 14.54,
+          "fd": 12.51
+        },
+        "tk_jade_adze_grinder": {
+          "name": "Jade Adze-Grinder and Megabreccia Quarry Shed",
+          "w": 17.2,
+          "d": 14.6,
+          "h": 8.0,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ],
+          "fw": 15.82,
+          "fd": 13.43
+        },
+        "tk_spore_flash_apothecary": {
+          "name": "Spore-Flash and Nurse-Log Fungus Apothecary",
+          "w": 14.4,
+          "d": 12.8,
+          "h": 7.4,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 13.25,
+          "fd": 11.78
+        },
+        "tk_kanopi_salvage_yard": {
+          "name": "Kanopi Arcology Salvage Delve and Alloy Yard",
+          "w": 16.6,
+          "d": 14.4,
+          "h": 8.8,
+          "variants": 1,
+          "family": "plank",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "infrastructure"
+          ],
+          "fw": 15.27,
+          "fd": 13.25
+        },
+        "tk_pu_clan_granary": {
+          "name": "Rat-Baffled Pu Stilt Granary and Acorn Bakehouse",
+          "w": 16.8,
+          "d": 14.6,
+          "h": 9.4,
+          "variants": 1,
+          "family": "plank",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "infrastructure"
+          ],
+          "fw": 15.46,
+          "fd": 13.43
+        },
+        "tk_berry_mead_tavern": {
+          "name": "Cloudberry-Mash and Grease-Feast Tavern",
+          "w": 16.8,
+          "d": 14.2,
+          "h": 8.6,
+          "variants": 1,
+          "family": "plank",
+          "wealth": "middle",
+          "types": [
+            "tavern",
+            "inn"
+          ],
+          "fw": 15.46,
+          "fd": 13.06
+        },
+        "tk_goat_pelt_byre": {
+          "name": "Mountain-Goat Byre, Tannery and Camas Root-Beds",
+          "w": 17.4,
+          "d": 14.8,
+          "h": 7.8,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": 0.5,
+          "types": [
+            "farm",
+            "industry"
+          ],
+          "fw": 16.01,
+          "fd": 13.62
+        },
+        "tk_barter_crest_post": {
+          "name": "Clan Barter Hall and Tally-Stick Exchange",
+          "w": 16.2,
+          "d": 13.8,
+          "h": 9.2,
+          "variants": 1,
+          "family": "crest",
+          "wealth": "middle",
+          "types": [
+            "market",
+            "shop",
+            "civic"
+          ],
+          "fw": 14.9,
+          "fd": 12.7
+        },
+        "tk_camas_earth_oven": {
+          "name": "Rainforest Camas Croft and Fern-Starch Earth-Oven",
+          "w": 17.2,
+          "d": 14.6,
+          "h": 7.6,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": "poor",
+          "types": [
+            "farm",
+            "shop"
+          ],
+          "fw": 15.82,
+          "fd": 13.43
+        },
+        "tk_grease_tryworks": {
+          "name": "Candlefish and Salmon-Grease Rendering Try-Works",
+          "w": 16.8,
+          "d": 14.4,
+          "h": 8.2,
+          "variants": 1,
+          "family": "plank",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ],
+          "fw": 15.46,
+          "fd": 13.25
+        },
+        "tk_totem_carving_shed": {
+          "name": "Red-Cypress Totem-Pole and War-Visor Carving Shed",
+          "w": 19.2,
+          "d": 14.8,
+          "h": 8.8,
+          "variants": 1,
+          "family": "crest",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 17.66,
+          "fd": 13.62
+        },
+        "tk_pony_hound_corral": {
+          "name": "Veilpass Pack-Pony and Bear-Hound Corral",
+          "w": 18.0,
+          "d": 15.2,
+          "h": 7.6,
+          "variants": 1,
+          "family": "jomon",
+          "wealth": "poor",
+          "types": [
+            "farm",
+            "infrastructure"
+          ],
+          "fw": 16.56,
+          "fd": 13.98
+        }
+      },
+      "trades": {
+        "bakers": [
+          "tk_camas_earth_oven"
+        ],
+        "brewers": [
+          "tk_berry_mead_tavern"
+        ],
+        "butchers": [
+          "tk_salmon_weir_smokehouse",
+          "tk_goat_pelt_byre"
+        ],
+        "chinampa growers": [
+          "tk_camas_earth_oven"
+        ],
+        "customs officers and clerks": [
+          "tk_trophy_stockade_gate",
+          "tk_ransom_stockade"
+        ],
+        "dairymen": [
+          "tk_goat_pelt_byre"
+        ],
+        "dockers and stevedores": [
+          "tk_dugout_armour_yard"
+        ],
+        "envoys and embassy staff": [
+          "tk_cousin_truce_lodge"
+        ],
+        "farmhands and ploughmen": [
+          "tk_camas_earth_oven"
+        ],
+        "ferrymen": [
+          "tk_dugout_armour_yard",
+          "tk_pony_hound_corral"
+        ],
+        "fishers": [
+          "tk_salmon_weir_smokehouse"
+        ],
+        "granary keepers and millers": [
+          "tk_pu_clan_granary"
+        ],
+        "guild officers and clerks": [
+          "tk_barter_crest_post",
+          "tk_potlatch_feast_hall"
+        ],
+        "healers and nurses": [
+          "tk_shaman_sweat_lodge",
+          "tk_spore_flash_apothecary"
+        ],
+        "household service": [
+          "tk_timpar_cise_rich",
+          "tk_chieftain_totem_hall",
+          "tk_twin_hearth_clan_rich"
+        ],
+        "industrial workers": [
+          "tk_grease_tryworks",
+          "tk_kaen_firing_court",
+          "tk_kanopi_salvage_yard",
+          "tk_dugout_armour_yard"
+        ],
+        "innkeepers and grooms": [
+          "tk_pony_hound_corral",
+          "tk_berry_mead_tavern",
+          "tk_cousin_truce_lodge"
+        ],
+        "innkeepers and servers": [
+          "tk_berry_mead_tavern",
+          "tk_potlatch_feast_hall"
+        ],
+        "lighthouse keepers": [
+          "tk_signal_pyre_tower"
+        ],
+        "market traders": [
+          "tk_barter_crest_post"
+        ],
+        "miners": [
+          "tk_copper_cold_forge",
+          "tk_jade_adze_grinder"
+        ],
+        "monks and lay brothers": [
+          "tk_shaman_sweat_lodge",
+          "tk_kanopi_shrine"
+        ],
+        "mushroom growers": [
+          "tk_spore_flash_apothecary"
+        ],
+        "orchardmen": [
+          "tk_camas_earth_oven"
+        ],
+        "palace and canton staffs": [
+          "tk_chieftain_totem_hall",
+          "tk_potlatch_feast_hall"
+        ],
+        "porters and warehousemen": [
+          "tk_pu_clan_granary"
+        ],
+        "power-house stokers and engineers": [
+          "tk_grease_tryworks",
+          "tk_kanopi_salvage_yard"
+        ],
+        "priests and undertakers": [
+          "tk_nusa_mortuary_row",
+          "tk_totem_carving_shed"
+        ],
+        "quarrymen and masons": [
+          "tk_jade_adze_grinder"
+        ],
+        "river bargemen and quay hands": [
+          "tk_dugout_armour_yard",
+          "tk_salmon_weir_smokehouse"
+        ],
+        "shipwrights and boatbuilders": [
+          "tk_dugout_armour_yard"
+        ],
+        "shopkeepers and assistants": [
+          "tk_barter_crest_post"
+        ],
+        "shrine keepers": [
+          "tk_nusa_mortuary_row",
+          "tk_kanopi_shrine"
+        ],
+        "smiths and craftsmen": [
+          "tk_copper_cold_forge",
+          "tk_totem_carving_shed",
+          "tk_dugout_armour_yard",
+          "tk_kaen_firing_court"
+        ],
+        "soldiers": [
+          "tk_chasi_noow_fort",
+          "tk_raid_mustering_ground",
+          "tk_rockfall_trap_crib",
+          "tk_ransom_stockade"
+        ],
+        "swineherds and duck keepers": [
+          "tk_pony_hound_corral",
+          "tk_goat_pelt_byre"
+        ],
+        "tanners": [
+          "tk_goat_pelt_byre"
+        ],
+        "teachers and scholars": [
+          "tk_potlatch_feast_hall"
+        ],
+        "temple priests and servants": [
+          "tk_kanopi_shrine",
+          "tk_iomante_bear_court"
+        ],
+        "town guard": [
+          "tk_trophy_stockade_gate"
+        ],
+        "weavers and dyers": [
+          "tk_attus_chilkat_loom"
+        ]
+      }
+    },
+    "hush-kin": {
+      "id": "hush-kin",
+      "name": "Hush-Kin Silent Vales Milky-Quartz Spire & Handspeak",
+      "culture": "hush-kin",
+      "lineage": "core_engine",
+      "pack": "hush-kin",
+      "defaultDoorH": 2.4,
+      "access": "ground",
+      "pieceCount": 35,
+      "tradeCount": 41,
+      "order": [
+        "hs_slate_cot_poor",
+        "hs_lake_croft_poor",
+        "hs_terrace_pair_poor",
+        "hs_sign_loggia_mid",
+        "hs_quartz_gabled_mid",
+        "hs_courtyard_sign_mid",
+        "hs_arcade_row_mid",
+        "hs_spire_villa_rich",
+        "hs_lithophone_manor_rich",
+        "hs_gallery_house_rich",
+        "hs_handspeak_moot",
+        "hs_heliograph_beacon",
+        "hs_bianzhong_belfry",
+        "hs_hush_pylon_shrine",
+        "hs_sign_academy",
+        "hs_quiet_infirmary",
+        "hs_quartz_ossuary",
+        "hs_palm_gate",
+        "hs_mist_watch_spire",
+        "hs_sanctuary_wall",
+        "hs_quartz_quarry",
+        "hs_lithophone_lapidary",
+        "hs_bell_foundry",
+        "hs_felt_weaver",
+        "hs_silent_ferry",
+        "hs_reed_skiff_shed",
+        "hs_slate_bakehouse",
+        "hs_herb_smokehouse",
+        "hs_birch_brew_cellar",
+        "hs_bark_tannery",
+        "hs_granary_spire",
+        "hs_prism_warehouse",
+        "hs_wayfarer_hospice",
+        "hs_tea_sign_pavilion",
+        "hs_ribbon_terrace_farm"
+      ],
+      "pieces": {
+        "hs_slate_cot_poor": {
+          "name": "High-Divide Granite and Slate Cot",
+          "w": 10.4,
+          "d": 11.6,
+          "h": 6.6,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 9.57,
+          "fd": 10.67
+        },
+        "hs_lake_croft_poor": {
+          "name": "Ribbon-Lake Granite Shore Croft",
+          "w": 11.6,
+          "d": 12.0,
+          "h": 6.8,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": "poor",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 10.67,
+          "fd": 11.04
+        },
+        "hs_terrace_pair_poor": {
+          "name": "Paired Handspeak Stoop Cottages",
+          "w": 16.8,
+          "d": 12.2,
+          "h": 7.0,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": "poor",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 15.46,
+          "fd": 11.22
+        },
+        "hs_sign_loggia_mid": {
+          "name": "Handspeak Sign-Loggia Artisan House",
+          "w": 13.2,
+          "d": 13.2,
+          "h": 8.2,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 12.14,
+          "fd": 12.14
+        },
+        "hs_quartz_gabled_mid": {
+          "name": "White-Quartz Turret-Gabled House",
+          "w": 13.4,
+          "d": 13.0,
+          "h": 12.6,
+          "variants": 1,
+          "family": "spire",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 12.33,
+          "fd": 11.96
+        },
+        "hs_courtyard_sign_mid": {
+          "name": "Courtyard Sightline Sign-House",
+          "w": 15.2,
+          "d": 14.6,
+          "h": 8.4,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 13.98,
+          "fd": 13.43
+        },
+        "hs_arcade_row_mid": {
+          "name": "Two-Storey Handspeak Arcade Row",
+          "w": 18.2,
+          "d": 14.2,
+          "h": 11.2,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 16.74,
+          "fd": 13.06
+        },
+        "hs_spire_villa_rich": {
+          "name": "White-Quartz Heliograph Spire Villa",
+          "w": 17.2,
+          "d": 15.4,
+          "h": 17.6,
+          "variants": 1,
+          "family": "spire",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 15.82,
+          "fd": 14.17
+        },
+        "hs_lithophone_manor_rich": {
+          "name": "Lithophone and Bianzhong Sanctuary Manor",
+          "w": 18.2,
+          "d": 15.8,
+          "h": 15.4,
+          "variants": 1,
+          "family": "spire",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single"
+          ],
+          "fw": 16.74,
+          "fd": 14.54
+        },
+        "hs_gallery_house_rich": {
+          "name": "Double-Wing Handspeak Gallery House",
+          "w": 20.4,
+          "d": 15.6,
+          "h": 14.8,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ],
+          "fw": 18.77,
+          "fd": 14.35
+        },
+        "hs_handspeak_moot": {
+          "name": "Stepped Handspeak Council Moot-Amphitheatre",
+          "w": 19.6,
+          "d": 19.6,
+          "h": 15.2,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": 0.5,
+          "types": [
+            "civic",
+            "plaza"
+          ],
+          "fw": 18.03,
+          "fd": 18.03
+        },
+        "hs_heliograph_beacon": {
+          "name": "Snow-White Quartz Optical Heliograph Beacon",
+          "w": 14.2,
+          "d": 14.8,
+          "h": 21.8,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "civic"
+          ],
+          "fw": 13.06,
+          "fd": 13.62
+        },
+        "hs_bianzhong_belfry": {
+          "name": "Sinusoidal Bianzhong and Nephrite Lithophone Belfry",
+          "w": 15.4,
+          "d": 15.4,
+          "h": 15.8,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "religious",
+            "civic"
+          ],
+          "fw": 14.17,
+          "fd": 14.17
+        },
+        "hs_hush_pylon_shrine": {
+          "name": "Pre-Cataclysm Acoustic Hush-Pylon Sanctuary",
+          "w": 18.6,
+          "d": 18.8,
+          "h": 16.2,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "religious"
+          ],
+          "fw": 17.11,
+          "fd": 17.3
+        },
+        "hs_sign_academy": {
+          "name": "Handspeak Visual Chronicle Academy",
+          "w": 16.4,
+          "d": 14.6,
+          "h": 12.4,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ],
+          "fw": 15.09,
+          "fd": 13.43
+        },
+        "hs_quiet_infirmary": {
+          "name": "Thermal-Stone and Harmonic Sanctuary Infirmary",
+          "w": 16.2,
+          "d": 14.4,
+          "h": 10.8,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": 0.5,
+          "types": [
+            "civic"
+          ],
+          "fw": 14.9,
+          "fd": 13.25
+        },
+        "hs_quartz_ossuary": {
+          "name": "Snow-White Quartz Lantern Columbaria",
+          "w": 14.8,
+          "d": 14.8,
+          "h": 15.4,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "funerary",
+            "religious"
+          ],
+          "fw": 13.62,
+          "fd": 13.62
+        },
+        "hs_palm_gate": {
+          "name": "Open-Palm Southern Hush Border Gate",
+          "w": 18.8,
+          "d": 13.6,
+          "h": 16.8,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 17.3,
+          "fd": 12.51
+        },
+        "hs_mist_watch_spire": {
+          "name": "Mist-Watch Quartz and Bianzhong Sentinel Spire",
+          "w": 12.6,
+          "d": 12.8,
+          "h": 19.2,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ],
+          "fw": 11.59,
+          "fd": 11.78
+        },
+        "hs_sanctuary_wall": {
+          "name": "Granite and Slate Sightline Sanctuary Wall",
+          "w": 18.4,
+          "d": 10.4,
+          "h": 12.6,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": 0.5,
+          "types": [
+            "military",
+            "infrastructure"
+          ],
+          "fw": 16.93,
+          "fd": 9.57
+        },
+        "hs_quartz_quarry": {
+          "name": "Milky-Quartz and Pegmatite Crystal Quarry",
+          "w": 16.4,
+          "d": 14.6,
+          "h": 10.4,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ],
+          "fw": 15.09,
+          "fd": 13.43
+        },
+        "hs_lithophone_lapidary": {
+          "name": "Water-Driven Quartz and Nephrite Lapidary Mill",
+          "w": 16.8,
+          "d": 14.6,
+          "h": 10.6,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ],
+          "fw": 15.46,
+          "fd": 13.43
+        },
+        "hs_bell_foundry": {
+          "name": "Harmonic Bianzhong Bronze Bell Foundry",
+          "w": 16.2,
+          "d": 14.8,
+          "h": 13.8,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ],
+          "fw": 14.9,
+          "fd": 13.62
+        },
+        "hs_felt_weaver": {
+          "name": "Sound-Damping Felt and Linen Loom-House",
+          "w": 15.2,
+          "d": 13.8,
+          "h": 8.8,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": 0.5,
+          "types": [
+            "industry",
+            "shop"
+          ],
+          "fw": 13.98,
+          "fd": 12.7
+        },
+        "hs_silent_ferry": {
+          "name": "Ribbon-Lake Underwater-Cable Silent Ferry Landing",
+          "w": 19.4,
+          "d": 17.8,
+          "h": 15.2,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ],
+          "fw": 17.85,
+          "fd": 16.38
+        },
+        "hs_reed_skiff_shed": {
+          "name": "Scull-Oar Skiff Shed and Net-Drying Pier",
+          "w": 16.4,
+          "d": 15.8,
+          "h": 8.6,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ],
+          "fw": 15.09,
+          "fd": 14.54
+        },
+        "hs_slate_bakehouse": {
+          "name": "Radiant Soapstone and Slate Bakehouse",
+          "w": 13.8,
+          "d": 13.2,
+          "h": 9.6,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": 0.5,
+          "types": [
+            "shop",
+            "industry"
+          ],
+          "fw": 12.7,
+          "fd": 12.14
+        },
+        "hs_herb_smokehouse": {
+          "name": "Alpine Herb and Lake-Char Smokehouse",
+          "w": 13.4,
+          "d": 12.8,
+          "h": 10.2,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ],
+          "fw": 12.33,
+          "fd": 11.78
+        },
+        "hs_birch_brew_cellar": {
+          "name": "Silver-Birch Sap and Vaulted Brew Cellar",
+          "w": 14.2,
+          "d": 13.2,
+          "h": 8.8,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ],
+          "fw": 13.06,
+          "fd": 12.14
+        },
+        "hs_bark_tannery": {
+          "name": "Birch-Bark Soft-Sole Leather Tannery",
+          "w": 14.8,
+          "d": 13.4,
+          "h": 8.6,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": 0.5,
+          "types": [
+            "industry"
+          ],
+          "fw": 13.62,
+          "fd": 12.33
+        },
+        "hs_granary_spire": {
+          "name": "White-Quartz Stilted Granary Spire and Watermill",
+          "w": 16.6,
+          "d": 14.6,
+          "h": 15.2,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "industry"
+          ],
+          "fw": 15.27,
+          "fd": 13.43
+        },
+        "hs_prism_warehouse": {
+          "name": "Sanctuary Prism and Grain Store-Hall",
+          "w": 16.2,
+          "d": 13.8,
+          "h": 9.4,
+          "variants": 1,
+          "family": "gallery",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "shop"
+          ],
+          "fw": 14.9,
+          "fd": 12.7
+        },
+        "hs_wayfarer_hospice": {
+          "name": "Wayfarer Sanctuary Hospice and Sign-Primer Inn",
+          "w": 17.4,
+          "d": 15.2,
+          "h": 13.8,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "inn",
+            "tavern"
+          ],
+          "fw": 16.01,
+          "fd": 13.98
+        },
+        "hs_tea_sign_pavilion": {
+          "name": "Handspeak Tea and Sightline Barter Pavilion",
+          "w": 15.2,
+          "d": 15.2,
+          "h": 13.6,
+          "variants": 1,
+          "family": "spire",
+          "wealth": 0.5,
+          "types": [
+            "tavern",
+            "market",
+            "shop"
+          ],
+          "fw": 13.98,
+          "fd": 13.98
+        },
+        "hs_ribbon_terrace_farm": {
+          "name": "Ribbon-Lake Granite Terrace Farm and Dairy Croft",
+          "w": 18.2,
+          "d": 15.4,
+          "h": 8.4,
+          "variants": 1,
+          "family": "terrace",
+          "wealth": 0.5,
+          "types": [
+            "farm"
+          ],
+          "fw": 16.74,
+          "fd": 14.17
+        }
+      },
+      "trades": {
+        "bakers": [
+          "hs_slate_bakehouse"
+        ],
+        "brewers": [
+          "hs_birch_brew_cellar"
+        ],
+        "butchers": [
+          "hs_herb_smokehouse",
+          "hs_bark_tannery"
+        ],
+        "chinampa growers": [
+          "hs_ribbon_terrace_farm"
+        ],
+        "customs officers and clerks": [
+          "hs_palm_gate",
+          "hs_wayfarer_hospice"
+        ],
+        "dairymen": [
+          "hs_ribbon_terrace_farm"
+        ],
+        "dockers and stevedores": [
+          "hs_silent_ferry",
+          "hs_prism_warehouse"
+        ],
+        "envoys and embassy staff": [
+          "hs_wayfarer_hospice",
+          "hs_handspeak_moot"
+        ],
+        "farmhands and ploughmen": [
+          "hs_ribbon_terrace_farm"
+        ],
+        "ferrymen": [
+          "hs_silent_ferry"
+        ],
+        "fishers": [
+          "hs_reed_skiff_shed"
+        ],
+        "granary keepers and millers": [
+          "hs_granary_spire"
+        ],
+        "guild officers and clerks": [
+          "hs_handspeak_moot",
+          "hs_sign_academy"
+        ],
+        "healers and nurses": [
+          "hs_quiet_infirmary"
+        ],
+        "household service": [
+          "hs_spire_villa_rich",
+          "hs_lithophone_manor_rich",
+          "hs_gallery_house_rich"
+        ],
+        "industrial workers": [
+          "hs_lithophone_lapidary",
+          "hs_bell_foundry",
+          "hs_felt_weaver",
+          "hs_quartz_quarry"
+        ],
+        "innkeepers and grooms": [
+          "hs_wayfarer_hospice"
+        ],
+        "innkeepers and servers": [
+          "hs_tea_sign_pavilion",
+          "hs_wayfarer_hospice"
+        ],
+        "lighthouse keepers": [
+          "hs_heliograph_beacon"
+        ],
+        "market traders": [
+          "hs_tea_sign_pavilion",
+          "hs_handspeak_moot"
+        ],
+        "miners": [
+          "hs_quartz_quarry",
+          "hs_bell_foundry"
+        ],
+        "monks and lay brothers": [
+          "hs_hush_pylon_shrine",
+          "hs_bianzhong_belfry"
+        ],
+        "mushroom growers": [
+          "hs_ribbon_terrace_farm",
+          "hs_birch_brew_cellar"
+        ],
+        "orchardmen": [
+          "hs_ribbon_terrace_farm",
+          "hs_herb_smokehouse"
+        ],
+        "palace and canton staffs": [
+          "hs_handspeak_moot",
+          "hs_lithophone_manor_rich"
+        ],
+        "porters and warehousemen": [
+          "hs_prism_warehouse"
+        ],
+        "power-house stokers and engineers": [
+          "hs_heliograph_beacon",
+          "hs_lithophone_lapidary"
+        ],
+        "priests and undertakers": [
+          "hs_quartz_ossuary"
+        ],
+        "quarrymen and masons": [
+          "hs_quartz_quarry",
+          "hs_lithophone_lapidary"
+        ],
+        "river bargemen and quay hands": [
+          "hs_silent_ferry",
+          "hs_reed_skiff_shed"
+        ],
+        "shipwrights and boatbuilders": [
+          "hs_reed_skiff_shed",
+          "hs_silent_ferry"
+        ],
+        "shopkeepers and assistants": [
+          "hs_tea_sign_pavilion",
+          "hs_prism_warehouse"
+        ],
+        "shrine keepers": [
+          "hs_hush_pylon_shrine",
+          "hs_quartz_ossuary"
+        ],
+        "smiths and craftsmen": [
+          "hs_bell_foundry",
+          "hs_lithophone_lapidary"
+        ],
+        "soldiers": [
+          "hs_mist_watch_spire",
+          "hs_palm_gate",
+          "hs_sanctuary_wall"
+        ],
+        "swineherds and duck keepers": [
+          "hs_ribbon_terrace_farm",
+          "hs_reed_skiff_shed"
+        ],
+        "tanners": [
+          "hs_bark_tannery"
+        ],
+        "teachers and scholars": [
+          "hs_sign_academy"
+        ],
+        "temple priests and servants": [
+          "hs_hush_pylon_shrine",
+          "hs_bianzhong_belfry"
+        ],
+        "town guard": [
+          "hs_palm_gate",
+          "hs_mist_watch_spire",
+          "hs_sanctuary_wall"
+        ],
+        "weavers and dyers": [
+          "hs_felt_weaver"
+        ]
+      }
+    },
     "dzagh-vardzi": {
       "id": "dzagh-vardzi",
       "name": "Dzagh-Vardzi Gorge Watchtower & Cliff-Cut",
@@ -17349,7 +20625,7 @@
       "pack": "dzagh-vardzi",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 57,
+      "pieceCount": 60,
       "tradeCount": 0,
       "order": [
         "dv-aul-cot-shepherd",
@@ -17380,6 +20656,9 @@
         "dv-barracks-retinue",
         "dv-beacon-gorge",
         "dv-ferry-ropeway",
+        "dv-hall-troubadour",
+        "dv-vault-mepe-qvevri",
+        "dv-organ-beacon",
         "dv-flume-keep",
         "dv-flume-forge",
         "dv-flume-trestle",
@@ -17704,7 +20983,7 @@
           ]
         },
         "dv-tower-vovnashki": {
-          "name": "Vovnashki-Dzagh Clustered 5:1 Quartz Watch-Towers",
+          "name": "Vovnashki-Dzagh Clustered 5:1 Slate Watch-Towers",
           "w": 11.6,
           "d": 9.4,
           "h": 18.6,
@@ -17749,6 +21028,45 @@
           "family": "misc",
           "wealth": "middle",
           "types": [
+            "infrastructure"
+          ]
+        },
+        "dv-hall-troubadour": {
+          "name": "Ashugh-Sakhli Hall of Seven Strings & Hero-Troubadour Lodge",
+          "w": 16.8,
+          "d": 14.2,
+          "h": 18.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "tavern"
+          ]
+        },
+        "dv-vault-mepe-qvevri": {
+          "name": "Mepe-Marani Century-Buried Qvevri Elixir Cellar & Tasting Loggia",
+          "w": 14.8,
+          "d": 14.2,
+          "h": 13.4,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "industry",
+            "shop"
+          ]
+        },
+        "dv-organ-beacon": {
+          "name": "Kari-Tsikhe Chasm-Wind Pipe-Organ Raid-Beacon & Gondola Prow",
+          "w": 15.2,
+          "d": 14.8,
+          "h": 16.2,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "military",
             "infrastructure"
           ]
         },
@@ -19163,7 +22481,7 @@
       "pack": "hueru-kuran",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 45,
+      "pieceCount": 48,
       "tradeCount": 40,
       "order": [
         "hk_house_poor_flenser",
@@ -19186,6 +22504,8 @@
         "hk_lore_hall",
         "hk_healer_lodge",
         "hk_ossuary_barrow",
+        "hk_kanopi_shrine",
+        "hk_nautical_totem_quay",
         "hk_jade_sawmill",
         "hk_blubber_tryworks",
         "hk_baleen_loft",
@@ -19202,6 +22522,7 @@
         "hk_warehouse_vault",
         "hk_terrace_croft",
         "hk_jade_quarry",
+        "hk_brine_kelp_pan",
         "hk_wave_splitter",
         "hk_prou_torre",
         "hk_cliff_hoist",
@@ -19459,6 +22780,32 @@
             "religious"
           ]
         },
+        "hk_kanopi_shrine": {
+          "name": "Kanopi Three-Clan Memory Shrine and Truce Hall",
+          "w": 20.6,
+          "d": 17.8,
+          "h": 9.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "religious",
+            "civic"
+          ]
+        },
+        "hk_nautical_totem_quay": {
+          "name": "Hueru-Pira Nautical Totem Court and Carver Loft",
+          "w": 20.0,
+          "d": 16.0,
+          "h": 10.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "religious",
+            "civic"
+          ]
+        },
         "hk_jade_sawmill": {
           "name": "Water-Powered Nephrite Pendulum Wire-Saw Mill",
           "w": 21.6,
@@ -19658,6 +23005,18 @@
             "industry"
           ]
         },
+        "hk_brine_kelp_pan": {
+          "name": "Sea-Spray Brine Evaporation and Kelp-Potash Kiln",
+          "w": 20.2,
+          "d": 16.2,
+          "h": 7.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ]
+        },
         "hk_wave_splitter": {
           "name": "Columnar-Basalt Lagoon Wave-Splitter and Jawbone Arch",
           "w": 16.8,
@@ -19801,7 +23160,8 @@
           "hk_cliff_hoist"
         ],
         "envoys and embassy staff": [
-          "hk_embassy_hayrant"
+          "hk_embassy_hayrant",
+          "hk_kanopi_shrine"
         ],
         "farmhands and ploughmen": [
           "hk_terrace_croft"
@@ -19835,6 +23195,7 @@
           "hk_jade_sawmill",
           "hk_blubber_tryworks",
           "hk_kelp_glassworks",
+          "hk_brine_kelp_pan",
           "hk_cypress_flume_yard"
         ],
         "innkeepers and grooms": [
@@ -19869,11 +23230,13 @@
           "hk_cliff_hoist"
         ],
         "priests and undertakers": [
-          "hk_ossuary_barrow"
+          "hk_ossuary_barrow",
+          "hk_nautical_totem_quay"
         ],
         "quarrymen and masons": [
           "hk_jade_quarry",
-          "hk_jade_sawmill"
+          "hk_jade_sawmill",
+          "hk_brine_kelp_pan"
         ],
         "river bargemen and quay hands": [
           "hk_crater_quay",
@@ -19888,14 +23251,17 @@
         ],
         "shrine keepers": [
           "hk_stepwell_sanctuary",
-          "hk_ossuary_barrow"
+          "hk_ossuary_barrow",
+          "hk_kanopi_shrine",
+          "hk_nautical_totem_quay"
         ],
         "smiths and craftsmen": [
           "hk_harpoon_smithy",
           "hk_jade_sawmill",
           "hk_kaen_kiln",
           "hk_kelp_glassworks",
-          "hk_baleen_loft"
+          "hk_baleen_loft",
+          "hk_nautical_totem_quay"
         ],
         "soldiers": [
           "hk_nuraghe_complesso",
@@ -19913,7 +23279,8 @@
           "hk_lore_hall"
         ],
         "temple priests and servants": [
-          "hk_stepwell_sanctuary"
+          "hk_stepwell_sanctuary",
+          "hk_kanopi_shrine"
         ],
         "town guard": [
           "hk_cliff_gatehouse",
@@ -25635,6 +29002,7 @@
           "hl_rep_hospital"
         ],
         "household service": [
+          "hl_rep_hall_republic",
           "hl_rep_house_rich_a",
           "hl_rep_house_rich_b",
           "hl_rep_house_rich_c"
@@ -25743,7 +29111,7 @@
       "pack": "highlands",
       "defaultDoorH": 2.2,
       "access": "ground",
-      "pieceCount": 73,
+      "pieceCount": 106,
       "tradeCount": 41,
       "order": [
         "hl_rus_house_poor_a",
@@ -25801,6 +29169,32 @@
         "hl_rus_quay",
         "hl_rus_fishdock",
         "hl_rus_ferry",
+        "hl_rus_wynd_house_a",
+        "hl_rus_wynd_house_b",
+        "hl_rus_wynd_house_c",
+        "hl_rus_close_row",
+        "hl_rus_pend_tenement",
+        "hl_rus_tower_house",
+        "hl_rus_marani_tavern",
+        "hl_rus_wynd_armourer",
+        "hl_rus_silk_factor",
+        "hl_rus_cooperage",
+        "hl_rus_saltpeter_mill",
+        "hl_rus_caravan_stables",
+        "hl_rus_apothecary",
+        "hl_rus_plaid_dyer",
+        "hl_rus_clan_koshki",
+        "hl_rus_mercenary_bourse",
+        "hl_rus_law_darbazi",
+        "hl_rus_thing_ring",
+        "hl_rus_bronze_foundry",
+        "hl_rus_burgh_gate",
+        "hl_rus_cobbled_bridge",
+        "hl_rus_burgh_wall",
+        "hl_rus_wall_tower",
+        "hl_rus_wall_bastion",
+        "hl_rus_great_distillery",
+        "hl_rus_capital_distillery",
         "hl_rus_house_poor_a_reclaimed",
         "hl_rus_house_poor_b_reclaimed",
         "hl_rus_house_mid_a_reclaimed",
@@ -25818,7 +29212,14 @@
         "hl_rus_warehouse_reclaimed",
         "hl_rus_orchard_reclaimed",
         "hl_rus_dairy_reclaimed",
-        "hl_rus_mushroom_cellar_reclaimed"
+        "hl_rus_mushroom_cellar_reclaimed",
+        "hl_rus_wynd_house_a_reclaimed",
+        "hl_rus_wynd_house_b_reclaimed",
+        "hl_rus_wynd_house_c_reclaimed",
+        "hl_rus_close_row_reclaimed",
+        "hl_rus_pend_tenement_reclaimed",
+        "hl_rus_tower_house_reclaimed",
+        "hl_rus_clan_koshki_reclaimed"
       ],
       "pieces": {
         "hl_rus_house_poor_a": {
@@ -26501,6 +29902,333 @@
             "infrastructure"
           ]
         },
+        "hl_rus_wynd_house_a": {
+          "name": "Crow-stepped aivani house",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_wynd_house_b": {
+          "name": "Bartizan corner townhouse",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_wynd_house_c": {
+          "name": "Tall forestair double-aivani house",
+          "w": 8.0,
+          "d": 9.0,
+          "h": 15.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_close_row": {
+          "name": "Twin-gabled party-wall close row",
+          "w": 14.0,
+          "d": 9.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "multi-family dwelling"
+          ]
+        },
+        "hl_rus_pend_tenement": {
+          "name": "Pend close tenement",
+          "w": 13.0,
+          "d": 11.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "multi-family dwelling"
+          ]
+        },
+        "hl_rus_tower_house": {
+          "name": "Koshki L-plan tower-house",
+          "w": 13.0,
+          "d": 12.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_marani_tavern": {
+          "name": "Marani cellar and scotch tavern",
+          "w": 13.0,
+          "d": 12.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "tavern",
+            "inn"
+          ]
+        },
+        "hl_rus_wynd_armourer": {
+          "name": "Clan blade and buckler smithy",
+          "w": 12.0,
+          "d": 11.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ]
+        },
+        "hl_rus_silk_factor": {
+          "name": "Silk-Trail factor house",
+          "w": 13.0,
+          "d": 12.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "rich",
+          "types": [
+            "shop",
+            "civic"
+          ]
+        },
+        "hl_rus_cooperage": {
+          "name": "Clan whisky cooperage and char yard",
+          "w": 15.0,
+          "d": 12.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ]
+        },
+        "hl_rus_saltpeter_mill": {
+          "name": "Saltpeter and bronze powder mill",
+          "w": 16.0,
+          "d": 13.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "hl_rus_caravan_stables": {
+          "name": "Mount-drover and caravan stables",
+          "w": 17.0,
+          "d": 14.0,
+          "h": 12.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "inn",
+            "infrastructure"
+          ]
+        },
+        "hl_rus_apothecary": {
+          "name": "Juniper and sky-poppy apothecary",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "shop",
+            "civic"
+          ]
+        },
+        "hl_rus_plaid_dyer": {
+          "name": "Clan tartan loom and woad dyeworks",
+          "w": 13.0,
+          "d": 11.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ]
+        },
+        "hl_rus_clan_koshki": {
+          "name": "Clan koshki keep and lodge",
+          "w": 15.0,
+          "d": 13.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_mercenary_bourse": {
+          "name": "Free-Company Tolbooth bourse",
+          "w": 19.0,
+          "d": 16.0,
+          "h": 23.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "military"
+          ]
+        },
+        "hl_rus_law_darbazi": {
+          "name": "Darbazi Winter Law-Hall",
+          "w": 20.0,
+          "d": 16.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
+        "hl_rus_thing_ring": {
+          "name": "Nine-Stones Thing-Stead",
+          "w": 23.0,
+          "d": 23.0,
+          "h": 8.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "religious"
+          ]
+        },
+        "hl_rus_bronze_foundry": {
+          "name": "Bronze bell and gun foundry",
+          "w": 20.0,
+          "d": 15.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "industry"
+          ]
+        },
+        "hl_rus_burgh_gate": {
+          "name": "Fortified burgh gatehouse",
+          "w": 18.0,
+          "d": 11.0,
+          "h": 19.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "hl_rus_cobbled_bridge": {
+          "name": "Humpback cobbled brig",
+          "w": 15.0,
+          "d": 8.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "civic",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "hl_rus_burgh_wall": {
+          "name": "Burgh machicolated curtain wall",
+          "w": 14.0,
+          "d": 5.0,
+          "h": 10.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
+        "hl_rus_wall_tower": {
+          "name": "Svaneti-Baronial curtain tower",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 20.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "hl_rus_wall_bastion": {
+          "name": "Baronial pepperpot corner bastion",
+          "w": 13.0,
+          "d": 13.0,
+          "h": 21.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "civic",
+          "types": [
+            "military"
+          ]
+        },
+        "hl_rus_great_distillery": {
+          "name": "Great pagoda-kiln scotch distillery",
+          "w": 22.0,
+          "d": 17.0,
+          "h": 20.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "rich",
+          "types": [
+            "industry",
+            "shop"
+          ]
+        },
+        "hl_rus_capital_distillery": {
+          "name": "Capital quadruple-pagoda distillery",
+          "w": 26.0,
+          "d": 19.0,
+          "h": 22.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "rich",
+          "types": [
+            "industry",
+            "civic",
+            "shop"
+          ]
+        },
         "hl_rus_house_poor_a_reclaimed": {
           "name": "Turf-roofed log cabin (reclaimed)",
           "w": 14.0,
@@ -26719,6 +30447,91 @@
           "types": [
             "farm"
           ]
+        },
+        "hl_rus_wynd_house_a_reclaimed": {
+          "name": "Crow-stepped aivani house (reclaimed)",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 11.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_wynd_house_b_reclaimed": {
+          "name": "Bartizan corner townhouse (reclaimed)",
+          "w": 10.0,
+          "d": 10.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_wynd_house_c_reclaimed": {
+          "name": "Tall forestair double-aivani house (reclaimed)",
+          "w": 8.0,
+          "d": 9.0,
+          "h": 15.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_close_row_reclaimed": {
+          "name": "Twin-gabled party-wall close row (reclaimed)",
+          "w": 14.0,
+          "d": 9.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "multi-family dwelling"
+          ]
+        },
+        "hl_rus_pend_tenement_reclaimed": {
+          "name": "Pend close tenement (reclaimed)",
+          "w": 13.0,
+          "d": 11.0,
+          "h": 14.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "middle",
+          "types": [
+            "multi-family dwelling"
+          ]
+        },
+        "hl_rus_tower_house_reclaimed": {
+          "name": "Koshki L-plan tower-house (reclaimed)",
+          "w": 13.0,
+          "d": 12.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "hl_rus_clan_koshki_reclaimed": {
+          "name": "Clan koshki keep and lodge (reclaimed)",
+          "w": 15.0,
+          "d": 13.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "Baronial and clan burgh",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "single-family dwelling"
+          ]
         }
       },
       "trades": {
@@ -26726,7 +30539,9 @@
           "hl_rus_bakehouse"
         ],
         "brewers": [
-          "hl_rus_distillery"
+          "hl_rus_distillery",
+          "hl_rus_great_distillery",
+          "hl_rus_capital_distillery"
         ],
         "butchers": [
           "hl_rus_butcher"
@@ -26735,7 +30550,8 @@
           "hl_rus_patrol_boathouse"
         ],
         "customs officers and clerks": [
-          "hl_rus_tollhouse"
+          "hl_rus_tollhouse",
+          "hl_rus_burgh_gate"
         ],
         "dairymen": [
           "hl_rus_dairy"
@@ -26762,23 +30578,32 @@
         ],
         "guild officers and clerks": [
           "hl_rus_guild_lodge",
+          "hl_rus_mercenary_bourse",
+          "hl_rus_law_darbazi",
           "hl_rus_hall"
         ],
         "healers and nurses": [
-          "hl_rus_healer"
+          "hl_rus_healer",
+          "hl_rus_apothecary"
         ],
         "household service": [
           "hl_rus_house_rich_a",
-          "hl_rus_house_rich_b"
+          "hl_rus_house_rich_b",
+          "hl_rus_tower_house",
+          "hl_rus_clan_koshki"
         ],
         "industrial workers": [
-          "hl_rus_charcoal_works"
+          "hl_rus_bronze_foundry",
+          "hl_rus_charcoal_works",
+          "hl_rus_saltpeter_mill"
         ],
         "innkeepers and grooms": [
-          "hl_rus_inn"
+          "hl_rus_inn",
+          "hl_rus_caravan_stables"
         ],
         "innkeepers and servers": [
           "hl_rus_tavern",
+          "hl_rus_marani_tavern",
           "hl_rus_inn"
         ],
         "lighthouse keepers": [
@@ -26805,7 +30630,8 @@
           "hl_rus_house_rich_b"
         ],
         "porters and warehousemen": [
-          "hl_rus_warehouse"
+          "hl_rus_warehouse",
+          "hl_rus_silk_factor"
         ],
         "power-house stokers and engineers": [
           "hl_rus_generator"
@@ -26824,18 +30650,23 @@
           "hl_rus_hull_naust"
         ],
         "shopkeepers and assistants": [
-          "hl_rus_shops"
+          "hl_rus_shops",
+          "hl_rus_silk_factor",
+          "hl_rus_apothecary"
         ],
         "shrine keepers": [
           "hl_rus_shrine"
         ],
         "smiths and craftsmen": [
           "hl_rus_smithy",
-          "hl_rus_woodcarver"
+          "hl_rus_wynd_armourer",
+          "hl_rus_woodcarver",
+          "hl_rus_cooperage"
         ],
         "soldiers": [
           "hl_rus_barracks",
-          "hl_rus_muster"
+          "hl_rus_muster",
+          "hl_rus_mercenary_bourse"
         ],
         "swineherds and duck keepers": [
           "hl_rus_pens"
@@ -26851,422 +30682,15 @@
         ],
         "town guard": [
           "hl_rus_watchtower",
-          "hl_rus_gate"
+          "hl_rus_gate",
+          "hl_rus_wall_tower",
+          "hl_rus_wall_bastion"
         ],
         "weavers and dyers": [
-          "hl_rus_weaver"
+          "hl_rus_weaver",
+          "hl_rus_plaid_dyer"
         ]
       }
-    },
-    "painted-men": {
-      "id": "painted-men",
-      "name": "Painted Men (Formline Crest & Longhouse)",
-      "culture": "painted-men",
-      "lineage": "vernacular",
-      "pack": "highlands",
-      "defaultDoorH": 2.6,
-      "access": "ground",
-      "pieceCount": 30,
-      "tradeCount": 0,
-      "order": [
-        "hl_tri_small_a",
-        "hl_tri_small_b",
-        "hl_tri_small_c",
-        "hl_tri_large_a",
-        "hl_tri_large_b",
-        "hl_tri_longhouse",
-        "hl_tri_warrior_hall",
-        "hl_tri_shaman",
-        "hl_tri_stone_circle",
-        "hl_tri_farmhouse",
-        "hl_tri_farm",
-        "hl_tri_pen",
-        "hl_tri_granary",
-        "hl_tri_smithy",
-        "hl_tri_cliff_village",
-        "hl_tri_tank_round",
-        "hl_tri_cont_long",
-        "hl_tri_hull_hall",
-        "hl_tri_silo_drum",
-        "hl_tri_scrap_forge",
-        "hl_tri_small_a_reclaimed",
-        "hl_tri_small_b_reclaimed",
-        "hl_tri_small_c_reclaimed",
-        "hl_tri_large_a_reclaimed",
-        "hl_tri_large_b_reclaimed",
-        "hl_tri_farmhouse_reclaimed",
-        "hl_tri_farm_reclaimed",
-        "hl_tri_pen_reclaimed",
-        "hl_tri_granary_reclaimed",
-        "hl_tri_smithy_reclaimed"
-      ],
-      "pieces": {
-        "hl_tri_small_a": {
-          "name": "Painted hut",
-          "w": 9.0,
-          "d": 10.0,
-          "h": 8.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "poor",
-          "types": [
-            "single-family dwelling"
-          ]
-        },
-        "hl_tri_small_b": {
-          "name": "Round bamboo hut",
-          "w": 9.0,
-          "d": 11.0,
-          "h": 9.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "poor",
-          "types": [
-            "single-family dwelling"
-          ]
-        },
-        "hl_tri_small_c": {
-          "name": "Painted earth-lodge",
-          "w": 11.0,
-          "d": 11.0,
-          "h": 7.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "poor",
-          "types": [
-            "single-family dwelling"
-          ]
-        },
-        "hl_tri_large_a": {
-          "name": "Great plank-house",
-          "w": 18.0,
-          "d": 20.0,
-          "h": 15.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "middle",
-          "types": [
-            "multi-family dwelling"
-          ]
-        },
-        "hl_tri_large_b": {
-          "name": "Long-dwelling on stilts",
-          "w": 23.0,
-          "d": 17.0,
-          "h": 9.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "middle",
-          "types": [
-            "multi-family dwelling"
-          ]
-        },
-        "hl_tri_longhouse": {
-          "name": "Village longhouse",
-          "w": 66.0,
-          "d": 40.0,
-          "h": 26.0,
-          "variants": 2,
-          "family": "Halls",
-          "wealth": "civic",
-          "types": [
-            "civic"
-          ]
-        },
-        "hl_tri_warrior_hall": {
-          "name": "Warrior hall",
-          "w": 40.0,
-          "d": 38.0,
-          "h": 13.0,
-          "variants": 2,
-          "family": "Halls",
-          "wealth": "civic",
-          "types": [
-            "military"
-          ]
-        },
-        "hl_tri_shaman": {
-          "name": "Shaman house",
-          "w": 20.0,
-          "d": 20.0,
-          "h": 13.0,
-          "variants": 2,
-          "family": "Halls",
-          "wealth": "middle",
-          "types": [
-            "religious"
-          ]
-        },
-        "hl_tri_stone_circle": {
-          "name": "Stone circle",
-          "w": 24.0,
-          "d": 30.0,
-          "h": 7.0,
-          "variants": 2,
-          "family": "Sacred",
-          "wealth": "civic",
-          "types": [
-            "religious"
-          ]
-        },
-        "hl_tri_farmhouse": {
-          "name": "Tribal farmhouse",
-          "w": 24.0,
-          "d": 16.0,
-          "h": 9.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "farm",
-            "single-family dwelling"
-          ]
-        },
-        "hl_tri_farm": {
-          "name": "Terraced farm",
-          "w": 36.0,
-          "d": 26.0,
-          "h": 5.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "farm"
-          ]
-        },
-        "hl_tri_pen": {
-          "name": "Animal pen",
-          "w": 16.0,
-          "d": 14.0,
-          "h": 4.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "farm"
-          ]
-        },
-        "hl_tri_granary": {
-          "name": "Stilted granary",
-          "w": 12.0,
-          "d": 10.0,
-          "h": 9.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "farm"
-          ]
-        },
-        "hl_tri_smithy": {
-          "name": "Scrap smithy",
-          "w": 16.0,
-          "d": 10.0,
-          "h": 7.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "industry"
-          ]
-        },
-        "hl_tri_cliff_village": {
-          "name": "Cliff settlement",
-          "w": 88.0,
-          "d": 30.0,
-          "h": 48.0,
-          "variants": 2,
-          "family": "Cliff settlement",
-          "wealth": "poor",
-          "types": [
-            "multi-family dwelling"
-          ]
-        },
-        "hl_tri_tank_round": {
-          "name": "Tank roundhouse",
-          "w": 11.0,
-          "d": 16.0,
-          "h": 11.0,
-          "variants": 2,
-          "family": "Salvage",
-          "wealth": "poor",
-          "types": [
-            "single-family dwelling"
-          ]
-        },
-        "hl_tri_cont_long": {
-          "name": "Container longhouse",
-          "w": 18.0,
-          "d": 16.0,
-          "h": 11.0,
-          "variants": 2,
-          "family": "Salvage",
-          "wealth": "middle",
-          "types": [
-            "multi-family dwelling"
-          ]
-        },
-        "hl_tri_hull_hall": {
-          "name": "Hull meeting house",
-          "w": 18.0,
-          "d": 24.0,
-          "h": 11.0,
-          "variants": 2,
-          "family": "Salvage",
-          "wealth": "middle",
-          "types": [
-            "civic"
-          ]
-        },
-        "hl_tri_silo_drum": {
-          "name": "Silo drum-house",
-          "w": 20.0,
-          "d": 18.0,
-          "h": 10.0,
-          "variants": 2,
-          "family": "Salvage",
-          "wealth": "poor",
-          "types": [
-            "single-family dwelling",
-            "farm"
-          ]
-        },
-        "hl_tri_scrap_forge": {
-          "name": "Scrap forge",
-          "w": 18.0,
-          "d": 16.0,
-          "h": 8.0,
-          "variants": 2,
-          "family": "Salvage",
-          "wealth": "poor",
-          "types": [
-            "industry",
-            "market/shop"
-          ]
-        },
-        "hl_tri_small_a_reclaimed": {
-          "name": "Painted hut (reclaimed)",
-          "w": 9.0,
-          "d": 10.0,
-          "h": 8.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "poor",
-          "types": [
-            "single-family dwelling"
-          ]
-        },
-        "hl_tri_small_b_reclaimed": {
-          "name": "Round bamboo hut (reclaimed)",
-          "w": 9.0,
-          "d": 11.0,
-          "h": 9.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "poor",
-          "types": [
-            "single-family dwelling"
-          ]
-        },
-        "hl_tri_small_c_reclaimed": {
-          "name": "Painted earth-lodge (reclaimed)",
-          "w": 11.0,
-          "d": 11.0,
-          "h": 7.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "poor",
-          "types": [
-            "single-family dwelling"
-          ]
-        },
-        "hl_tri_large_a_reclaimed": {
-          "name": "Great plank-house (reclaimed)",
-          "w": 18.0,
-          "d": 20.0,
-          "h": 15.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "middle",
-          "types": [
-            "multi-family dwelling"
-          ]
-        },
-        "hl_tri_large_b_reclaimed": {
-          "name": "Long-dwelling on stilts (reclaimed)",
-          "w": 23.0,
-          "d": 17.0,
-          "h": 9.0,
-          "variants": 2,
-          "family": "Dwellings",
-          "wealth": "middle",
-          "types": [
-            "multi-family dwelling"
-          ]
-        },
-        "hl_tri_farmhouse_reclaimed": {
-          "name": "Tribal farmhouse (reclaimed)",
-          "w": 24.0,
-          "d": 16.0,
-          "h": 9.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "farm",
-            "single-family dwelling"
-          ]
-        },
-        "hl_tri_farm_reclaimed": {
-          "name": "Terraced farm (reclaimed)",
-          "w": 36.0,
-          "d": 26.0,
-          "h": 5.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "farm"
-          ]
-        },
-        "hl_tri_pen_reclaimed": {
-          "name": "Animal pen (reclaimed)",
-          "w": 16.0,
-          "d": 14.0,
-          "h": 4.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "farm"
-          ]
-        },
-        "hl_tri_granary_reclaimed": {
-          "name": "Stilted granary (reclaimed)",
-          "w": 12.0,
-          "d": 10.0,
-          "h": 9.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "farm"
-          ]
-        },
-        "hl_tri_smithy_reclaimed": {
-          "name": "Scrap smithy (reclaimed)",
-          "w": 16.0,
-          "d": 10.0,
-          "h": 7.0,
-          "variants": 2,
-          "family": "Farms and crafts",
-          "wealth": "poor",
-          "types": [
-            "industry"
-          ]
-        }
-      },
-      "trades": {}
     },
     "hykkousoi": {
       "id": "hykkousoi",
@@ -38697,8 +42121,8 @@
       "pack": "jimjam",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 41,
-      "tradeCount": 17,
+      "pieceCount": 43,
+      "tradeCount": 19,
       "order": [
         "jj_house_poor_a",
         "jj_house_poor_b",
@@ -38720,6 +42144,7 @@
         "jj_inn",
         "jj_tavern",
         "jj_caravanserai",
+        "jj_court",
         "jj_library",
         "jj_school",
         "jj_amphitheater",
@@ -38732,6 +42157,7 @@
         "jj_wall_tower",
         "jj_wall_run",
         "jj_wall_gate",
+        "jj_wall_watergate",
         "jj_wall_corner",
         "jj_farm_field",
         "jj_farmhouse_a",
@@ -38994,6 +42420,18 @@
             "market/shop"
           ]
         },
+        "jj_court": {
+          "name": "High Law & Handu Land-Tax Court",
+          "w": 34.0,
+          "d": 26.0,
+          "h": 22.5,
+          "variants": 3,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "civic"
+          ]
+        },
         "jj_library": {
           "name": "Library",
           "w": 45.5,
@@ -39144,6 +42582,19 @@
             "infrastructure"
           ]
         },
+        "jj_wall_watergate": {
+          "name": "Fortified water-gate & iron sluice portal",
+          "w": 24.0,
+          "d": 14.0,
+          "h": 27.0,
+          "variants": 3,
+          "family": "military",
+          "wealth": "civic",
+          "types": [
+            "military",
+            "infrastructure"
+          ]
+        },
         "jj_wall_corner": {
           "name": "Wall corner tower",
           "w": 13.0,
@@ -39273,6 +42724,9 @@
           "jj_granary",
           "jj_windmill"
         ],
+        "healers and nurses": [
+          "jj_shop_alchemy"
+        ],
         "household service": [
           "jj_house_rich_a",
           "jj_house_rich_b",
@@ -39328,6 +42782,9 @@
           "jj_wall_gate",
           "jj_wall_tower",
           "jj_wall_corner"
+        ],
+        "weavers and dyers": [
+          "jj_shop_textiles"
         ]
       }
     },
