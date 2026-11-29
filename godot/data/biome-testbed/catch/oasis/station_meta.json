@@ -1,0 +1,85 @@
+{
+  "biome": "catch",
+  "station": "oasis",
+  "page": "biomes/catch/dist/catch-oasis.html",
+  "box": [
+    -88,
+    -120,
+    392,
+    360
+  ],
+  "hero_view": {
+    "name": "Stair's spring from the Hill's foot",
+    "pos": [
+      330,
+      1020.43,
+      140
+    ],
+    "target": [
+      -140,
+      1001.2,
+      80
+    ],
+    "agl": 12,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Stair's spring from the Hill's foot",
+      "pos": [
+        330,
+        1020.43,
+        140
+      ],
+      "target": [
+        -140,
+        1001.2,
+        80
+      ],
+      "agl": 12,
+      "wet": false
+    },
+    {
+      "name": "The caravans' campground",
+      "pos": [
+        280,
+        1005.21,
+        210
+      ],
+      "target": [
+        110,
+        1001.9,
+        40
+      ],
+      "agl": 6,
+      "wet": false
+    },
+    {
+      "name": "A salt cedar at the fringe",
+      "pos": [
+        -46.45,
+        999.35,
+        278.33
+      ],
+      "target": [
+        -53.91,
+        999.2,
+        268.93
+      ],
+      "agl": 1.6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 33,
+    "instances": 11528,
+    "buckets": 3,
+    "triangles": 53762,
+    "materials": 29,
+    "textures": 19,
+    "records": 193,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

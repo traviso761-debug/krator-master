@@ -1,0 +1,70 @@
+{
+  "biome": "bowl-sedesert",
+  "station": "oasis",
+  "page": "biomes/sedesert/dist/sedesert.html",
+  "box": [
+    352,
+    -160,
+    832,
+    320
+  ],
+  "hero_view": {
+    "name": "The linear oasis",
+    "pos": [
+      400,
+      60.98,
+      -19.2
+    ],
+    "target": [
+      900,
+      5.24,
+      239.31
+    ],
+    "agl": 10,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The linear oasis",
+      "pos": [
+        400,
+        60.98,
+        -19.2
+      ],
+      "target": [
+        900,
+        5.24,
+        239.31
+      ],
+      "agl": 10,
+      "wet": false
+    },
+    {
+      "name": "Sand striders",
+      "pos": [
+        462.99,
+        8.36,
+        211.17
+      ],
+      "target": [
+        486.99,
+        8.03,
+        193.17
+      ],
+      "agl": 2.4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 82,
+    "instances": 18345,
+    "buckets": 10,
+    "triangles": 125441,
+    "materials": 43,
+    "textures": 31,
+    "records": 180,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

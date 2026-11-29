@@ -28,6 +28,10 @@ uniform bool use_an = false;             // o.aN: the clump's own lighting norma
 uniform bool irid = false;               // o.irid: the prism gum's two colours
 uniform float back_light = 0.30;
 uniform bool srgb_vcol = false;          // true when GLTFDocument converted glTF COLOR_0 from linear to sRGB
+uniform bool coupled_tree = false;       // true on 5-stage/understory trees: locks carrier sway 1:1 with bark.gdshader!
+uniform float root_anchor = 0.0;         // >0 on exported crowns over static bark: anchors stem center, flexes outer tips
+uniform vec2 dist_fade = vec2(0.0);      // (fade_start, fade_end) smooth staggered distance taper (0 = off)
+uniform bool thin_turf = false;          // true on fine blade cards (gturf) so far mipmaps never bloat > close-up blades
 uniform vec4 sn_k = vec4(0.0);          // o.season: (drop, k, stagger, 0); 0: no season (lib/season.gdshaderinc)
 uniform vec3 sn_c = vec3(1.0);          // the dry colour (linear)
 uniform vec2 fl_k = vec2(0.0);          // o.season.flush: (k, stagger); 0: no flush
@@ -40,6 +44,7 @@ varying float v_lod;
 varying vec3 v_sn_p;
 varying float v_sn_h;
 varying vec3 v_bn;                        // B1: the leaf's normal in the world, for the back-light's gate
+varying float v_dist_alpha;
 
 // B1 (GRAPHICS-TERRAIN-PROPOSAL 12d, 2026-11-23), the twin of BIO.foliageHook's back-light gate (core/biome/30-core-foliage.js;
 // core/biome/test-graphics-b.js reads both): d = dot(the leaf's normal, the sun). A face turned from the sun glows (0.65), one
@@ -48,29 +53,78 @@ float fol_back_gate(float d) {
 	return clamp(-d * 0.65 + 0.35 * (1.0 - abs(d)), 0.0, 1.0);
 }
 
+vec3 fol_safe_n(vec3 v, vec3 fb) {
+	float l2 = dot(v, v);
+	return l2 > 1e-6 ? v * inversesqrt(l2) : fb;
+}
+
 void vertex() {
 	// MODEL_MATRIX already holds the instance's transform for a MultiMesh
-	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 origin = MODEL_MATRIX[3].xyz;
 	v_sn_p = VERTEX;                          // the season: the unswayed card, and the instance's hash at its root
-	v_sn_h = sn_hash(MODEL_MATRIX[3].xyz);
+	v_sn_h = sn_hash(origin);
+	v_dist_alpha = 1.0;
+
+	vec3 local_v = VERTEX;
+	if (dist_fade.y > 0.0) {
+		float cd = distance(origin, CAMERA_POSITION_WORLD);
+		// Per-instance stagger (+- 24 m) breaks up concentric ring boundaries across all biomes!
+		float stag = (v_sn_h - 0.5) * 48.0;
+		float df = 1.0 - smoothstep(dist_fade.x + stag * 0.6, dist_fade.y + stag, cd);
+		v_dist_alpha = df;
+		local_v *= mix(0.28, 1.0, df);
+		if (df <= 0.002) {
+			local_v = vec3(0.0);
+		}
+	}
+
+	vec3 wp = (MODEL_MATRIX * vec4(local_v, 1.0)).xyz;
 	float sc = length(MODEL_MATRIX[sway_axis].xyz);
-	float wg = sway_c + dot(sway_w, VERTEX);
-	wp += fol_sway(VERTEX, MODEL_MATRIX[3].xyz, sc, wg, atm_time, atm_wind, sway_a);
+	if (coupled_tree) {
+		// Exact deterministic carrier match to bark.gdshader's UV2.y < -0.5 mode -> 0.000 m branch/foliage drift!
+		float root_ph = dot(origin, vec3(0.131, 0.073, 0.117));
+		float on = step(1e-4, length(atm_wind));
+		float wk = mix(1.0, max(0.3, length(atm_wind)), on);
+		float h_u = clamp(VERTEX.y, 0.0, 1.0);
+		float wg_tree = smoothstep(0.14, 0.72, h_u) * (0.35 + 0.65 * h_u);
+		vec3 lean = on * vec3(atm_wind.x, 0.0, atm_wind.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
+		vec3 carrier = vec3(
+			sin(atm_time * 0.9 + root_ph),
+			0.14 * sin(atm_time * 1.6 + root_ph * 0.6),
+			cos(atm_time * 0.7 + root_ph * 1.3)
+		) * wk + lean;
+		float tip_f = smoothstep(0.10, 0.90, clamp(UV.y, 0.0, 1.0));
+		vec3 flutter = vec3(
+			sin(atm_time * 3.1 + root_ph * 2.3 + VERTEX.x * 6.0),
+			0.45 * cos(atm_time * 2.7 + root_ph * 1.7 + VERTEX.z * 6.0),
+			cos(atm_time * 3.4 + root_ph * 1.9 + VERTEX.y * 6.0)
+		) * (tip_f * 0.14 * wk);
+		wp += sc * (wg_tree * carrier + flutter) * sway_a;
+	} else {
+		float wg = sway_c + dot(sway_w, VERTEX);
+		if (root_anchor > 0.0) {
+			// Anchor leaf-clump center to branch tip while allowing outer card tips to flutter gently in wind!
+			float rad_tip = smoothstep(0.08, 0.52, length(VERTEX));
+			wg *= mix(1.0, rad_tip * 0.24, clamp(root_anchor, 0.0, 1.0));
+		}
+		wp += fol_sway(VERTEX, origin, sc, wg, atm_time, atm_wind, sway_a);
+	}
 	v_wp = wp;
 	vec3 n;
 	if (use_an) {
-		n = oct_decode(INSTANCE_CUSTOM.xy);
+		n = fol_safe_n(oct_decode(INSTANCE_CUSTOM.xy), vec3(0.0, 1.0, 0.0));
 	} else {
-		n = fol_card_normal(mat3(MODEL_MATRIX) * NORMAL);
+		vec3 nw = fol_safe_n(mat3(MODEL_MATRIX) * NORMAL, vec3(0.0, 1.0, 0.0));
+		n = fol_safe_n(mix(nw, vec3(0.0, 1.0, 0.0), 0.45), vec3(0.0, 1.0, 0.0));
 	}
 	v_bn = n;
 	v_c2 = vec3(COLOR.a, INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w);
-	v_lod = klod(MODEL_MATRIX[3].xyz, CAMERA_POSITION_WORLD, INSTANCE_ID);
-	if (v_lod > 1.5) {
-		wp = MODEL_MATRIX[3].xyz;   // past its range: every vertex at the origin, nothing rasterized (lib/lod.gdshaderinc)
+	v_lod = klod(origin, CAMERA_POSITION_WORLD, INSTANCE_ID);
+	if (v_lod > 1.5 || v_dist_alpha <= 0.002) {
+		wp = origin;   // past its range: every vertex at the origin, nothing rasterized (lib/lod.gdshaderinc)
 	}
 	VERTEX = (VIEW_MATRIX * vec4(wp, 1.0)).xyz;
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	NORMAL = fol_safe_n((VIEW_MATRIX * vec4(n, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
 	v_depth = -VERTEX.z;
 }
 
@@ -81,13 +135,17 @@ void fragment() {
 	if (klod_drop(v_lod, FRAGCOORD.xy)) {
 		discard;
 	}
+	if (v_dist_alpha < 0.999 && klod_drop(1.0 - v_dist_alpha, FRAGCOORD.xy)) {
+		discard;
+	}
 	vec4 tx = has_tex ? texture(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y)) : vec4(1.0);
-	vec3 vcol = srgb_vcol ? k_s2l(COLOR.rgb) : COLOR.rgb;
+	vec3 col_raw = max(COLOR.rgb, vec3(0.0));
+	vec3 vcol = srgb_vcol ? k_s2l(col_raw) : col_raw;
 	vec3 c = vcol * colour;
 	if (irid) {
-		vec3 V = normalize(CAMERA_POSITION_WORLD - v_wp);
-		vec3 N = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-		c = mix(v_c2 * colour, c, fol_irid(N, V, atm_sun_dir, v_wp, atm_time));
+		vec3 V = fol_safe_n(CAMERA_POSITION_WORLD - v_wp, vec3(0.0, 0.0, 1.0));
+		vec3 N = fol_safe_n((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, vec3(0.0, 1.0, 0.0));
+		c = mix(max(v_c2, vec3(0.0)) * colour, c, fol_irid(N, V, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0)), v_wp, atm_time));
 	}
 	// the season (three: after the ground tint, before the alpha test): the dry colour, the flush colour, the cards gone
 	float dry_k = 0.0;
@@ -101,24 +159,32 @@ void fragment() {
 	if (sn_k.x > 0.0 && sn_discard(v_sn_p, v_sn_h, sn_gone(season_dry, sn_k, v_sn_h))) {
 		discard;
 	}
-	vec3 lin_leaf = k_tex(tx.rgb) * c;
-	ALBEDO = k_albedo(max(lin_leaf, vec3(0.0)));
-	NORMAL = fol_vein_normal(NORMAL, fract(tuv), v_depth);
+	vec3 lin_leaf = clamp(k_tex(max(tx.rgb, vec3(0.0))) * c, vec3(0.0), vec3(8.0));
+	ALBEDO = k_albedo(lin_leaf);
+	vec3 vn_safe = fol_safe_n(NORMAL, vec3(0.0, 0.0, 1.0));
+	NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
 	ROUGHNESS = mix(0.52, 0.72, dry_k);
 	SPECULAR = mix(0.22, 0.14, dry_k);
 	AO = fol_crown_ao(v_sn_p);
 	AO_LIGHT_AFFECT = 0.48;
 	// far cards keep more of their cut-out (three: diffuseColor.a *= 1 + clamp(d/650, 0, 1.1))
-	ALPHA = fol_far_alpha(tx.a, v_depth);
-	ALPHA_SCISSOR_THRESHOLD = alpha_test;
+	if (thin_turf) {
+		// Prevent reverse-LOD on fine-stroke turf tufts: boost close-up thin blades while capping distant mipmap bloat!
+		float near_boost = mix(1.48, 0.92, smoothstep(10.0, 85.0, v_depth));
+		ALPHA = tx.a * near_boost;
+		ALPHA_SCISSOR_THRESHOLD = mix(0.24, alpha_test, smoothstep(12.0, 75.0, v_depth));
+	} else {
+		ALPHA = fol_far_alpha(tx.a, v_depth);
+		ALPHA_SCISSOR_THRESHOLD = alpha_test;
+	}
 	// alpha to coverage under the project's MSAA: guard untextured / constant-UV solid twigs & petals so calc_mip_level never evaluates log2(0.0) -> NaN
 	bool flat_uv = !has_tex || (dot(dtx, dtx) + dot(dty, dty) < 1e-10);
 	ALPHA_ANTIALIASING_EDGE = flat_uv ? 0.0 : 0.25;
 	ALPHA_TEXTURE_COORDINATE = flat_uv ? (v_wp.xz * 16.0 + vec2(v_wp.y * 8.0)) : tuv * vec2(textureSize(albedo_tex, 0));
 	// B1: gated by the leaf's normal: the clump's own (use_an), else the card's turned to the face drawn (as the page does)
-	vec3 bn = normalize(v_bn);
+	vec3 bn = fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0));
 	if (!use_an && !FRONT_FACING) {
 		bn = -bn;
 	}
-	BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, atm_sun_dir));
+	BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0))));
 }

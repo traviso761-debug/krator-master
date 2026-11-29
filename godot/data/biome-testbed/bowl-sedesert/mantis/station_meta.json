@@ -1,0 +1,55 @@
+{
+  "biome": "bowl-sedesert",
+  "station": "mantis",
+  "page": "biomes/sedesert/dist/sedesert-mantis.html",
+  "box": [
+    -2568,
+    1368,
+    -2088,
+    1848
+  ],
+  "hero_view": {
+    "name": "The edge of Mantis",
+    "pos": [
+      -2295.81,
+      -942.3,
+      1585.31
+    ],
+    "target": [
+      -2373.81,
+      -943.82,
+      1648.31
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The edge of Mantis",
+      "pos": [
+        -2295.81,
+        -942.3,
+        1585.31
+      ],
+      "target": [
+        -2373.81,
+        -943.82,
+        1648.31
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 29,
+    "instances": 22009,
+    "buckets": 5,
+    "triangles": 116159,
+    "materials": 37,
+    "textures": 28,
+    "records": 84,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

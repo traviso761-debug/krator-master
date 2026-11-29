@@ -13,6 +13,10 @@ extends Node3D
 const DEFAULT_CASE := "res://data/world-oidong-highrift/index.json"
 const KratorSky := preload("res://krator/sky.gd")
 const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
+const KratorUnderwaterFx := preload("res://krator/underwater_fx.gd")
+const KratorInteractPrompt := preload("res://krator/interact_prompt.gd")
+const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 var case_index := DEFAULT_CASE
 var W: KratorWorldWalk
 var ui: KratorHostUI
@@ -28,10 +32,10 @@ var _no_ui := false
 var _collide := true
 var traffic: KratorValleyTraffic
 var carts: MultiMeshInstance3D
-var minute := 17.2 * 60.0    # sim minutes into the week (17:12 summer afternoon: sun 25° high, giant & rings lit in NNE)
+var minute := 10.5 * 60.0    # sim minutes into the week (10:30 sunlit daytime: crisp morning light on Longsong & giant)
 var season_day := 75.0       # summer season offset so sun stands above the ring plane and high over 62°S Longsong
-var rate := 60.0             # sim minutes a real second
-var _saved_rate := 60.0
+var rate := 1.0              # clock speed multiplier (1.0 = 1x calm real-time breeze; 60.0 = 60x; 0.0 = Hold)
+var _saved_rate := 1.0
 var _shown := 0
 var _tt := 0.0
 var _indoors := false
@@ -43,12 +47,18 @@ var _ls_lights: Array = []
 var _ls_light_regs: Array = []
 var _ls_light_timer := 0.0
 
+@export var enable_placeholder_crowd := true
+
 # Mouse drag & click tracking
 var _rmb_down := false
 var _lmb_down := false
 var _mmb_down := false
 var _lmb_press_pos := Vector2.ZERO
 var _lmb_dragged := false
+var _mouse_captured_for_drag := false
+var _drag_saved_mouse_pos := Vector2.ZERO
+var _cached_door_rigs: Array = []
+var _door_rigs_dirty := true
 
 # Layer & tool state
 var _flora_vis := true
@@ -71,6 +81,18 @@ var _hover_timer := 0.0
 var _map_events_n := -1      # stream events seen when the minimap's relief was last redrawn
 var _map_relief_t := 0.0
 var _map_tt := 0.0
+var _cli_cam := ""
+var _cli_walk_at := ""
+var _has_cli_at := false
+var _shot_path := ""
+var _shot_frames := 0
+var _shot_batch: Array = []
+var _shot_batch_idx := -1
+var _underwater_fx: Node
+var _uw_time := 0.0
+var _interact_hud: CanvasLayer
+var _sim_crowd: Node3D
+var _npc_talk: CanvasLayer
 
 
 func _parse_args() -> void:
@@ -81,6 +103,23 @@ func _parse_args() -> void:
 				case_index = v if v.begins_with("res://") else "res://" + v.trim_prefix("/")
 			else:
 				case_index = "res://data/%s/index.json" % v.trim_suffix("/")
+		elif a.begins_with("--cam="):
+			_cli_cam = a.trim_prefix("--cam=").strip_edges()
+		elif a.begins_with("--walk-at="):
+			_cli_walk_at = a.trim_prefix("--walk-at=").strip_edges()
+		elif a.begins_with("--at="):
+			_has_cli_at = true
+		elif a.begins_with("--shot="):
+			_shot_path = a.trim_prefix("--shot=").strip_edges()
+		elif a.begins_with("--shot-batch="):
+			var bp := a.trim_prefix("--shot-batch=").strip_edges()
+			var bdata = KData.read_json(bp)
+			if bdata is Array:
+				_shot_batch = bdata
+				_shot_batch_idx = 0
+		elif a.begins_with("--hour="):
+			minute = fposmod(float(a.trim_prefix("--hour=")), 24.0) * 60.0
+			rate = 0.0
 		elif a == "--gi":
 			_gi_on = true
 		elif a == "--fly":
@@ -91,6 +130,8 @@ func _parse_args() -> void:
 			_collide = false
 		elif a == "--no-flora":
 			_flora_vis = false
+		elif a == "--no-crowd":
+			enable_placeholder_crowd = false
 
 
 func _ready() -> void:
@@ -127,6 +168,15 @@ func _ready() -> void:
 	_wire_ui()
 	if _no_ui:
 		ui.set_chrome_visible(false)
+
+	_interact_hud = KratorInteractPrompt.new()
+	_interact_hud.suppressed = _no_ui
+	add_child(_interact_hud)
+
+	if enable_placeholder_crowd:
+		_npc_talk = KratorNpcTalk.new()
+		_npc_talk.suppressed = _no_ui
+		add_child(_npc_talk)
 
 	var pend := KratorGalleryNav.pending_entry
 	if not pend.is_empty() and str(pend.get("case_path", "")) != "":
@@ -192,6 +242,8 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	_inspect_locked = false
 	_last_event_n = -1
 	_last_places_n = -1
+	_cached_door_rigs.clear()
+	_door_rigs_dirty = true
 
 	W = KratorWorldWalk.make(case_index, _collide)
 	KratorLook.apply_stream(look, W.stream)
@@ -200,6 +252,8 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	W.interactive = true
 	add_child(W)
 	W.cam.current = true
+	_underwater_fx = KratorUnderwaterFx.new()
+	W.cam.add_child(_underwater_fx)
 	W.stream.rebased.connect(_on_stream_rebased)
 	var rframe = W.stream.index.get("frame")
 	if rframe is Dictionary and rframe.get("origin_px") is Array and (rframe["origin_px"] as Array).size() >= 2:
@@ -213,9 +267,42 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	_build_overlays()
 
 	var at := _start(use_cmdline_at)
+	if use_cmdline_at and _cli_cam != "":
+		var cp := _cli_cam.split(",", false)
+		if cp.size() >= 3:
+			at = Vector2(float(cp[0]), float(cp[2]))
+	elif use_cmdline_at and _cli_walk_at != "":
+		var wp0 := _cli_walk_at.split(",", false)
+		if wp0.size() >= 2:
+			at = Vector2(float(wp0[0]), float(wp0[1]))
 	W.start_at(at.x, at.y)
+	if not (use_cmdline_at and (_has_cli_at or _cli_cam != "" or _cli_walk_at != "")) and str(W.stream.index.get("region", "")) == "oidong-highrift":
+		W._yaw = deg_to_rad(173.3)
+		W._pitch = deg_to_rad(5.8)
+		W._follow(true)
+		_pin_reg = Vector3(-154000.2, 2075.0, -26337.9)
+		_has_pin = false
+		if _pin_node != null:
+			_pin_node.visible = false
 	if _start_fly and use_cmdline_at:
 		W.set_walk_mode(false)
+	if use_cmdline_at and _cli_walk_at != "":
+		var wp := _cli_walk_at.split(",", false)
+		if wp.size() >= 4:
+			W._yaw = deg_to_rad(float(wp[2]))
+			W._pitch = deg_to_rad(float(wp[3]))
+		if wp.size() >= 5 and int(wp[4]) == 1:
+			W.first_person = true
+		W.walk_at(at.x, at.y, W._yaw)
+		W._follow(true)
+	if use_cmdline_at and _cli_cam != "":
+		var cp2 := _cli_cam.split(",", false)
+		if cp2.size() >= 5:
+			var eye_r := Vector3(float(cp2[0]), float(cp2[1]), float(cp2[2]))
+			var yr := deg_to_rad(float(cp2[3]))
+			var pr := deg_to_rad(float(cp2[4]))
+			var fwd_r := Vector3(-cos(pr) * sin(yr), sin(pr), -cos(pr) * cos(yr)).normalized()
+			W.set_view_region(eye_r, eye_r + fwd_r * 100.0, false, true)
 
 	var sim_path := case_index.get_base_dir() + "/sim.json"
 	if FileAccess.file_exists(sim_path):
@@ -225,6 +312,16 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 			carts = MultiMeshInstance3D.new()
 			carts.name = "Carts"
 			W.stream.add_child(carts)
+
+	_sim_crowd = null
+	if _npc_talk != null:
+		_npc_talk.close_talk()
+	if enable_placeholder_crowd and str(W.stream.index.get("region", "")) == "oidong-highrift":
+		_sim_crowd = KratorSimCrowdScript.make_oidong(W.stream)
+		W.stream.add_child(_sim_crowd)
+	if _npc_talk != null:
+		var wmesh_n: Node3D = W.get("body_mesh") as Node3D if "body_mesh" in W else null
+		_npc_talk.setup(_sim_crowd, W.cam, wmesh_n)
 
 	ui.populate_cases(case_index)
 	ui.refresh_pois(W.stream, null)
@@ -304,7 +401,8 @@ func _build_overlays() -> void:
 	_ls_lights.clear()
 	_ls_light_regs.clear()
 	var is_compat_l := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	for li in 10:
+	var pool_n := 16 if is_compat_l else 128
+	for li in pool_n:
 		var ol := OmniLight3D.new()
 		ol.name = "LongsongLamp_%d" % li
 		ol.visible = false
@@ -314,7 +412,9 @@ func _build_overlays() -> void:
 		ol.shadow_normal_bias = 1.15
 		ol.shadow_blur = 1.25
 		ol.light_cull_mask = KInteriorsLight.INDOOR_LAYER
-		ol.omni_attenuation = 1.3
+		ol.light_specular = 0.08
+		ol.light_size = 0.32
+		ol.omni_attenuation = 1.55
 		_overlays.add_child(ol)
 		_ls_lights.append(ol)
 		_ls_light_regs.append(Vector3.ZERO)
@@ -351,9 +451,15 @@ func _start(use_cmdline_at := true) -> Vector2:
 				for pl in I.get("places", []):
 					if str(pl.get("name", "")).to_lower().find(v.to_lower()) >= 0 and pl.has("pin"):
 						return Vector2(float(pl["pin"][0]), float(pl["pin"][1]))
+				if W.stream.stream_villages != null:
+					var fv: Dictionary = W.stream.stream_villages.find_village(v)
+					if not fv.is_empty():
+						return Vector2(float(fv["x"]), float(fv["z"]))
 				var xz := v.split(",")
 				if xz.size() == 2:
 					return Vector2(float(xz[0]), float(xz[1]))
+	if str(I.get("region", "")) == "oidong-highrift":
+		return Vector2(-154000.2, -26337.9)
 	var r := _road(Vector2.ZERO)
 	if r.size() > 0:
 		return Vector2(r[0][0], r[0][1])
@@ -566,9 +672,21 @@ func _copy_xz() -> void:
 func _apply_layers() -> void:
 	if W == null:
 		return
+	_door_rigs_dirty = true
 	W.stream.set_flora_visible(_flora_vis)
+	for cid in W.stream.chunks:
+		var cw: Node3D = W.stream.chunks[cid]
+		var vnode := cw.get_node_or_null("Villages") as Node3D
+		if vnode != null:
+			vnode.visible = _builds_vis
 	for pid in W.stream.places_open:
 		var pw: Node3D = W.stream.places_open[pid]
+		if not pw.has_meta("door_rig"):
+			var prig := KratorKitDoors.create_rig(pw, "PlaceDoors")
+			KratorKitDoors.add_world_doors(prig, pw, true)
+			pw.set_meta("door_rig", prig)
+		elif pw.has_node("PlaceDoors"):
+			(pw.get_node("PlaceDoors") as Node3D).visible = _builds_vis
 		var items := pw.get_node_or_null("Items")
 		if items != null:
 			for it in items.get_children():
@@ -597,8 +715,14 @@ func _apply_layers() -> void:
 			if m_bk != null:
 				for b in m_bk.get_children():
 					if b is MeshInstance3D:
-						var is_bfl := KratorWorldStream._is_foliage_bucket(b as MeshInstance3D)
-						(b as MeshInstance3D).visible = _flora_vis if is_bfl else _builds_vis
+						if (b as Node).get_meta("krator_indoor_consumed", false):
+							(b as MeshInstance3D).visible = false
+						else:
+							var is_bfl := KratorWorldStream._is_foliage_bucket(b as MeshInstance3D)
+							(b as MeshInstance3D).visible = _flora_vis if is_bfl else _builds_vis
+			var m_sh := mon.get_node_or_null("IndoorShells") as Node3D
+			if m_sh != null:
+				m_sh.visible = _builds_vis
 			var m_gnd := mon.get_node_or_null("Terrain") as Node3D
 			if m_gnd != null:
 				m_gnd.visible = true
@@ -663,9 +787,14 @@ func _raycast_world(screen_pos: Vector2) -> Dictionary:
 	return {}
 
 
-# Picks MultiMesh instances (trees, bridges, camp items, Monastery furniture) as well as solid Buckets & Terrain for the Inspector
+# Picks interactive doors, MultiMesh instances (trees, bridges, camp items, Monastery furniture) & solid Buckets / Terrain for the Inspector
 func _inspect_at(screen_pos: Vector2) -> String:
 	var hit := _raycast_world(screen_pos)
+	var hit_col: Object = hit.get("collider", null)
+	if hit_col is Node and (hit_col as Node).has_meta("krator_door_entry"):
+		var dent: Dictionary = (hit_col as Node).get_meta("krator_door_entry")
+		var d_res := KratorObjectInspector._build_door_result(dent, hit["region"] as Vector3, float(hit.get("dist", 0.0)))
+		return str(d_res.get("body", ""))
 	var ro := W.cam.project_ray_origin(screen_pos)
 	var rd := W.cam.project_ray_normal(screen_pos)
 	var best_t: float = float(hit.get("dist", 4000.0))
@@ -741,6 +870,24 @@ func _inspect_at(screen_pos: Vector2) -> String:
 	var reg: Vector3 = hit["region"]
 	var dist := float(hit["dist"])
 	var col = hit.get("collider")
+	if col is Node and (col as Node).has_meta("krator_village_shapes"):
+		var shapes_arr: Array = (col as Node).get_meta("krator_village_shapes")
+		var best_vi := {}
+		var best_vd := INF
+		for vi_raw in shapes_arr:
+			if vi_raw is Dictionary and (vi_raw as Dictionary).get("pos") is Vector3:
+				var vp: Vector3 = (vi_raw as Dictionary)["pos"]
+				var d2 := Vector2(vp.x - reg.x, vp.z - reg.z).length()
+				if d2 < best_vd:
+					best_vd = d2
+					best_vi = vi_raw
+		if not best_vi.is_empty():
+			var lines_v := PackedStringArray()
+			lines_v.append("Building: %s  (%s, %.1f m away)" % [str(best_vi.get("key", "?")), str(best_vi.get("role", "house")), dist])
+			lines_v.append("Village:  %s  (%s, pop %d)" % [str(best_vi.get("village", "?")), str(best_vi.get("culture", "xanadu")), int(best_vi.get("pop", 0))])
+			lines_v.append("Coords:   x %.1f   y %.1f   z %.1f   id=%s" % [reg.x, reg.y, reg.z, str(best_vi.get("id", "?"))])
+			lines_v.append("Shader:   library.gdshader (kits/xanadu)")
+			return "\n".join(lines_v)
 	var parent_mi := (col as Node).get_parent() as MeshInstance3D if col is Node else null
 	if parent_mi != null and parent_mi.name.begins_with("bucket_"):
 		var pw := parent_mi.get_parent().get_parent()
@@ -834,31 +981,49 @@ func _refresh_longsong_lights(force: bool, dt := 0.0) -> void:
 		if mn != null and mn.has_meta("interiors_meta") and mn.has_meta("monastery"):
 			mon = mn
 			break
-	if mon == null:
-		for ol in _ls_lights:
-			var l0 := ol as OmniLight3D
-			l0.visible = false
-			l0.shadow_enabled = false
-		return
 	var sun_up := clampf((-sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0) if sun != null else 1.0
 	var night_k := 1.0 - sun_up
-	KInteriorsLight.update_uniforms(mon, sun_up, 0.72 + 1.05 * night_k, _mask_indoor_sun, _use_corner_ao)
-	var M: Dictionary = mon.get_meta("monastery")
-	var imeta: Dictionary = mon.get_meta("interiors_meta")
-	var mat_at: Array = M.get("at", [0.0, 0.0, 0.0])
-	var m_orig := Vector3(float(mat_at[0]), float(mat_at[1]), float(mat_at[2]))
-	var ry := float(M.get("ry", 0.0))
-	var m_rot := Basis(Vector3.UP, ry)
 	var cr := W.cam_region()
-	var lp := Basis(Vector3.UP, -ry) * (cr - m_orig)
-	if absf(lp.x) > 360.0 or absf(lp.z) > 320.0:
-		for ol in _ls_lights:
-			var l1 := ol as OmniLight3D
-			l1.visible = false
-			l1.shadow_enabled = false
-		return
 	var is_compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	var max_l := mini(6 if is_compat else 10, _ls_lights.size())
+	var max_l := mini(16 if is_compat else 128, _ls_lights.size())
+	var in_mon_reach := false
+	var M: Dictionary = {}
+	var imeta: Dictionary = {}
+	var m_orig := Vector3.ZERO
+	var ry := 0.0
+	var m_rot := Basis.IDENTITY
+	var lp := Vector3.ZERO
+	if mon != null:
+		KInteriorsLight.update_uniforms(mon, sun_up, 0.72 + 1.05 * night_k, _mask_indoor_sun, _use_corner_ao)
+		M = mon.get_meta("monastery")
+		imeta = mon.get_meta("interiors_meta")
+		var mat_at: Array = M.get("at", [0.0, 0.0, 0.0])
+		m_orig = Vector3(float(mat_at[0]), float(mat_at[1]), float(mat_at[2]))
+		ry = float(M.get("ry", 0.0))
+		m_rot = Basis(Vector3.UP, ry)
+		lp = Basis(Vector3.UP, -ry) * (cr - m_orig)
+		in_mon_reach = absf(lp.x) <= 420.0 and absf(lp.z) <= 380.0
+	if not in_mon_reach:
+		var v_chosen := _pick_stream_village_lights(cr, sun_up, mini(32, max_l))
+		for i in _ls_lights.size():
+			var ol_v := _ls_lights[i] as OmniLight3D
+			if i < v_chosen.size():
+				var vc: Dictionary = v_chosen[i]
+				var vrp: Vector3 = vc["reg_pos"]
+				_ls_light_regs[i] = vrp
+				ol_v.position = W.stream.local(vrp.x, vrp.y, vrp.z)
+				ol_v.light_cull_mask = 1
+				ol_v.light_color = vc["color"]
+				ol_v.light_energy = float(vc["energy"]) * (1.25 if is_compat else 1.0)
+				ol_v.omni_range = float(vc["range"])
+				ol_v.omni_attenuation = 1.45
+				ol_v.light_specular = 0.08
+				ol_v.shadow_enabled = false
+				ol_v.visible = true
+			else:
+				ol_v.visible = false
+				ol_v.shadow_enabled = false
+		return
 	var chosen := []   # Array of Dictionaries {reg_pos, color, energy, range, shadow}
 	if _in_vault or lp.y < -1.5:
 		var Ldict: Dictionary = imeta.get("lights", {})
@@ -871,11 +1036,12 @@ func _refresh_longsong_lights(force: bool, dt := 0.0) -> void:
 			var d_eye := vp.distance_to(lp)
 			var d_lk := vp.distance_to(lk_lp)
 			var d_eff := minf(d_eye, d_lk * 0.85)
-			if d_eff <= 96.0:
+			if d_eff <= 185.0:
 				var col := KData.colour(str(vl[3]), true)
 				var raw_k := float(vl[4])
 				var raw_r := float(vl[5])
-				var en := raw_k * 3.4 * (pulse if vp.y < -30.0 else 1.0)
+				var vfade := 1.0 - smoothstep(140.0, 185.0, d_eff)
+				var en := raw_k * 2.55 * (pulse if vp.y < -30.0 else 1.0) * vfade
 				var rng := maxf(11.0, raw_r * 1.4)
 				var sort_key := (d_eff + 3.5) / maxf(0.35, raw_k * (raw_r / 11.0))
 				v_cand.append({"score": sort_key, "reg_pos": m_orig + m_rot * vp, "color": col, "energy": en, "range": rng, "shadow": false})
@@ -887,22 +1053,68 @@ func _refresh_longsong_lights(force: bool, dt := 0.0) -> void:
 			chosen.append(vd)
 	elif _indoors and _indoor_room_id != "":
 		chosen = KInteriorsLight.pick_pool(imeta, M, lp, _indoor_room_id, sun_up, max_l, 2)
+	else:
+		# Standing outdoors on courtyards/avenues: keep interior lamps within 115 m visible through open doorways/windows
+		var Ldict_o: Dictionary = imeta.get("lights", {})
+		var o_cand := []
+		for rl in Ldict_o.get("lamps", []):
+			if not (rl is Array) or (rl as Array).size() < 6:
+				continue
+			var rp := Vector3(float(rl[0]), float(rl[1]), float(rl[2]))
+			var ld2 := rp.distance_squared_to(lp)
+			if ld2 > 115.0 * 115.0:
+				continue
+			var ld := sqrt(ld2)
+			var ofade := 1.0 - smoothstep(85.0, 115.0, ld)
+			var amp := float(rl[3])
+			o_cand.append({
+				"score": ld2 / maxf(0.35, amp),
+				"reg_pos": m_orig + m_rot * rp,
+				"color": Color(1.0, 0.76, 0.44),
+				"energy": amp * (0.65 + 1.05 * night_k) * ofade,
+				"range": maxf(7.5, float(rl[4]) * 1.15),
+				"shadow": false,
+			})
+		o_cand.sort_custom(func(a, b): return float(a["score"]) < float(b["score"]))
+		for oi in mini(max_l / 2, o_cand.size()):
+			chosen.append(o_cand[oi])
 	var m_items := mon.get_node_or_null("Items")
 	if m_items != null and _builds_vis:
-		var near_xz2 := 46.0 * 46.0 if _indoors else 195.0 * 195.0
-		var near_y := 8.5 if _indoors else 140.0
-		for ch in m_items.get_children():
-			if ch is MultiMeshInstance3D and (ch as Node).has_meta("furn_pts"):
-				var pts: PackedVector3Array = (ch as Node).get_meta("furn_pts")
-				var show_f := false
-				for fp in pts:
-					if absf(fp.y - lp.y) <= near_y:
-						var dx := fp.x - lp.x
-						var dz := fp.z - lp.z
-						if dx * dx + dz * dz <= near_xz2:
-							show_f = true
-							break
-				(ch as MultiMeshInstance3D).visible = show_f
+		var furn_cache: Array
+		if mon.has_meta("_furn_cell_cache"):
+			furn_cache = mon.get_meta("_furn_cell_cache") as Array
+		else:
+			furn_cache = []
+			for ch in m_items.get_children():
+				var fmmi := ch as MultiMeshInstance3D
+				if fmmi == null or not fmmi.has_meta("furn_pts"):
+					continue
+				fmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var pts_c: PackedVector3Array = fmmi.get_meta("furn_pts")
+				if pts_c.is_empty():
+					continue
+				var lo_p := pts_c[0]
+				var hi_p := pts_c[0]
+				for fp_i in pts_c:
+					lo_p = lo_p.min(fp_i)
+					hi_p = hi_p.max(fp_i)
+				var ctr := (lo_p + hi_p) * 0.5
+				var ext := (hi_p - lo_p) * 0.5
+				furn_cache.append([fmmi, ctr.x, ctr.y, ctr.z, Vector2(ext.x, ext.z).length(), ext.y])
+			mon.set_meta("_furn_cell_cache", furn_cache)
+		var near_xz := 95.0 if _indoors else 85.0
+		var near_y := 28.0 if _indoors else 26.0
+		for fc_raw in furn_cache:
+			var fc: Array = fc_raw
+			var fmmi_c := fc[0] as MultiMeshInstance3D
+			var dy_f := absf(float(fc[2]) - lp.y) - float(fc[5])
+			if dy_f > near_y:
+				fmmi_c.visible = false
+				continue
+			var dx_f := float(fc[1]) - lp.x
+			var dz_f := float(fc[3]) - lp.z
+			var r_lim := near_xz + float(fc[4])
+			fmmi_c.visible = (dx_f * dx_f + dz_f * dz_f) <= r_lim * r_lim
 	for i in _ls_lights.size():
 		var ol := _ls_lights[i] as OmniLight3D
 		if i < mini(max_l, chosen.size()):
@@ -910,10 +1122,13 @@ func _refresh_longsong_lights(force: bool, dt := 0.0) -> void:
 			var rpos: Vector3 = c_entry["reg_pos"]
 			_ls_light_regs[i] = rpos
 			ol.position = W.stream.local(rpos.x, rpos.y, rpos.z)
+			ol.light_cull_mask = KInteriorsLight.INDOOR_LAYER
 			ol.light_color = c_entry["color"]
 			ol.light_energy = float(c_entry["energy"]) * (1.25 if is_compat else 1.0)
 			ol.omni_range = float(c_entry["range"])
-			ol.omni_attenuation = 0.72 if _in_vault else 1.25
+			ol.omni_attenuation = 0.92 if _in_vault else 1.55
+			var def_spec := 0.14 if _in_vault else 0.025
+			ol.light_specular = float(c_entry.get("specular", def_spec))
 			ol.shadow_enabled = bool(c_entry.get("shadow", false))
 			ol.visible = true
 		else:
@@ -922,14 +1137,61 @@ func _refresh_longsong_lights(force: bool, dt := 0.0) -> void:
 			ol.light_energy = 0.0
 
 
+func _pick_stream_village_lights(cr: Vector3, sun_up: float, max_l: int) -> Array:
+	if W == null or not _builds_vis or sun_up > 0.78:
+		return []
+	var night_w := 1.0 - smoothstep(0.18, 0.76, sun_up)
+	if night_w <= 0.01:
+		return []
+	var reach := 220.0
+	var reach2 := reach * reach
+	var cands := []
+	for cid in W.stream.chunks:
+		var cw: Node3D = W.stream.chunks[cid]
+		if not cw.has_meta("village_lamps"):
+			continue
+		var cbox := W.stream.chunk_box(str(cid))
+		if cbox.size() >= 4 and KratorWorldStream.box_dist(cbox, cr.x, cr.z) > reach + 60.0:
+			continue
+		var ldata: PackedFloat32Array = cw.get_meta("village_lamps")
+		var nl := ldata.size() / 5
+		for k in nl:
+			var o5 := k * 5
+			var lx := ldata[o5]; var ly := ldata[o5 + 1]; var lz := ldata[o5 + 2]
+			var dx := lx - cr.x; var dy := ly - cr.y; var dz := lz - cr.z
+			var d2 := dx * dx + dy * dy + dz * dz
+			if d2 > reach2:
+				continue
+			var d := sqrt(d2)
+			var fade := 1.0 - smoothstep(155.0, reach, d)
+			var amp := ldata[o5 + 3]
+			cands.append({
+				"score": d2 / maxf(0.35, amp),
+				"reg_pos": Vector3(lx, ly, lz),
+				"color": Color(1.0, 0.73, 0.39),
+				"energy": amp * 1.45 * night_w * fade,
+				"range": ldata[o5 + 4],
+			})
+	if cands.is_empty():
+		return []
+	cands.sort_custom(func(a, b): return float(a["score"]) < float(b["score"]))
+	return cands.slice(0, mini(max_l, cands.size()))
+
+
 func _update_sun_and_ambience(dt: float, snap: bool) -> void:
 	var hr := fmod(minute, 1440.0) / 60.0
 	var day_idx := floorf(minute / 1440.0)
 	if W != null:
 		_indoors = _check_indoors()
 	if sky_node != null:
+		var wind_mult := 0.0
 		if rate > 0.0:
-			sky_node._t += dt
+			wind_mult = rate if rate <= 2.0 else minf(6.5, 1.0 + 0.92 * log(rate))
+		sky_node._t += dt * wind_mult
+		var atm_sync = get_node_or_null("/root/Atmos")
+		if atm_sync != null:
+			atm_sync.paused = true
+			atm_sync.t = sky_node._t
 		sky_node.hour = hr
 		sky_node.day = season_day + day_idx
 		var base_y := 0.0
@@ -966,6 +1228,71 @@ func _update_sun_and_ambience(dt: float, snap: bool) -> void:
 	_refresh_longsong_lights(snap, dt)
 
 
+func _set_drag_mouse_capture(active: bool) -> void:
+	if active:
+		if not _mouse_captured_for_drag and DisplayServer.get_name() != "headless":
+			_drag_saved_mouse_pos = get_viewport().get_mouse_position()
+			_mouse_captured_for_drag = true
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		if _mouse_captured_for_drag:
+			_mouse_captured_for_drag = false
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			if DisplayServer.get_name() != "headless":
+				get_viewport().warp_mouse(_drag_saved_mouse_pos)
+
+
+func _release_ui_focus_for_3d() -> void:
+	var fo: Control = get_viewport().gui_get_focus_owner()
+	if fo != null and not (fo is LineEdit or fo is TextEdit):
+		fo.release_focus()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_rmb_down = false
+		_mmb_down = false
+		_lmb_down = false
+		_lmb_dragged = false
+		_set_drag_mouse_capture(false)
+
+
+func _input(ev: InputEvent) -> void:
+	if W == null:
+		return
+	if ev is InputEventMouseButton:
+		var mb := ev as InputEventMouseButton
+		if not mb.pressed:
+			if mb.button_index == MOUSE_BUTTON_RIGHT and _rmb_down:
+				_rmb_down = false
+				if not _mmb_down and not (_lmb_down and _lmb_dragged):
+					_set_drag_mouse_capture(false)
+			elif mb.button_index == MOUSE_BUTTON_MIDDLE and _mmb_down:
+				_mmb_down = false
+				if not _rmb_down and not (_lmb_down and _lmb_dragged):
+					_set_drag_mouse_capture(false)
+			elif mb.button_index == MOUSE_BUTTON_LEFT and _lmb_down:
+				var was_dragged := _lmb_dragged
+				_lmb_down = false
+				_lmb_dragged = false
+				if not _rmb_down and not _mmb_down:
+					_set_drag_mouse_capture(false)
+				if not was_dragged:
+					_handle_viewport_click(mb.position)
+	elif ev is InputEventMouseMotion:
+		var mm := ev as InputEventMouseMotion
+		if _lmb_down and not _lmb_dragged and mm.position.distance_to(_lmb_press_pos) > 5.0:
+			_lmb_dragged = true
+			_release_ui_focus_for_3d()
+			_set_drag_mouse_capture(true)
+		if _mmb_down or (_rmb_down and mm.shift_pressed and not W.walk_mode):
+			W.pan_drag(mm.relative.x, mm.relative.y)
+			get_viewport().set_input_as_handled()
+		elif _rmb_down or (_lmb_down and _lmb_dragged):
+			W.look_drag(mm.relative.x * 0.0042, mm.relative.y * 0.0042)
+			get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if W == null:
 		return
@@ -977,36 +1304,40 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			var h_out := _raycast_world(mb.position)
 			W.dolly_wheel(h_out.get("local"), false, mb.shift_pressed)
-		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			_rmb_down = mb.pressed
-		elif mb.button_index == MOUSE_BUTTON_MIDDLE:
-			_mmb_down = mb.pressed
-		elif mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed:
-				if mb.double_click:
-					var dhit := _raycast_world(mb.position)
-					if not dhit.is_empty():
-						var rpt: Vector3 = dhit["region"]
+		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			_rmb_down = true
+			_release_ui_focus_for_3d()
+			_set_drag_mouse_capture(true)
+		elif mb.button_index == MOUSE_BUTTON_MIDDLE and mb.pressed:
+			_mmb_down = true
+			_release_ui_focus_for_3d()
+			_set_drag_mouse_capture(true)
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			_release_ui_focus_for_3d()
+			if mb.double_click:
+				var dhit := _raycast_world(mb.position)
+				if not dhit.is_empty():
+					var dcol: Object = dhit.get("collider", null)
+					var rpt: Vector3 = dhit["region"]
+					if dcol is Node and (dcol as Node).has_meta("krator_talk_npc") and _npc_talk != null:
+						var vw_p := W.walker.global_position if W.walk_mode else W.cam.global_position
+						_npc_talk.talk_to_id(str((dcol as Node).get_meta("krator_talk_npc")), vw_p)
+					elif dcol is Node and (dcol as Node).has_meta("krator_wayside_shrine"):
+						var ws_d := W.stream.find_wayside_shrine_near(rpt, 8.0)
+						if not ws_d.is_empty():
+							W.stream.spin_wayside_shrine(ws_d)
+							if _interact_hud != null:
+								_interact_hud.show_toast(str(ws_d.get("title", "Wayside Shrine")), str(ws_d.get("inscription", "")), 5.2)
+					else:
 						_place_pin(rpt)
 						if mb.shift_pressed:
 							W.walk_at(rpt.x, rpt.z)
-					_lmb_down = false
-				else:
-					_lmb_down = true
-					_lmb_press_pos = mb.position
-					_lmb_dragged = false
-			else:
-				if _lmb_down and not _lmb_dragged:
-					_handle_viewport_click(mb.position)
 				_lmb_down = false
-	elif ev is InputEventMouseMotion:
-		var mm := ev as InputEventMouseMotion
-		if _lmb_down and mm.position.distance_to(_lmb_press_pos) > 5.0:
-			_lmb_dragged = true
-		if _mmb_down or (_rmb_down and mm.shift_pressed and not W.walk_mode):
-			W.pan_drag(mm.relative.x, mm.relative.y)
-		elif _rmb_down or (_lmb_down and _lmb_dragged):
-			W.look_drag(mm.relative.x * 0.0042, mm.relative.y * 0.0042)
+				_lmb_dragged = false
+			else:
+				_lmb_down = true
+				_lmb_press_pos = mb.position
+				_lmb_dragged = false
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		var kc := (ev as InputEventKey).keycode
 		if kc == KEY_H or kc == KEY_F1:
@@ -1042,6 +1373,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_on_poly_action("undo")
 		elif kc == KEY_R:
 			_toggle_ride_road()
+		elif kc == KEY_O:
+			_toggle_nearest_world_door()
+		elif kc == KEY_E and W != null and W.walk_mode:
+			_interact_at_player()
 		elif kc == KEY_ESCAPE:
 			if W.driving:
 				W.driving = false
@@ -1064,7 +1399,210 @@ func _unhandled_input(ev: InputEvent) -> void:
 			rate = 1.0 if rate <= 0.0 else minf(3840.0, rate * 2.0)
 
 
+func _collect_door_rigs() -> Array:
+	if W == null:
+		return []
+	if not _door_rigs_dirty:
+		return _cached_door_rigs
+	_door_rigs_dirty = false
+	_cached_door_rigs.clear()
+	for cid in W.stream.chunks:
+		var cw: Node3D = W.stream.chunks[cid]
+		var vn := cw.get_node_or_null("Villages")
+		if vn != null and vn.has_meta("door_rig"):
+			_cached_door_rigs.append(vn.get_meta("door_rig"))
+	for pid in W.stream.places_open:
+		var pw: Node3D = W.stream.places_open[pid]
+		if pw != null and pw.has_meta("door_rig"):
+			_cached_door_rigs.append(pw.get_meta("door_rig"))
+	return _cached_door_rigs
+
+
+func _find_nearest_world_door(max_dist := 4.6) -> Dictionary:
+	if W == null:
+		return {}
+	var vpos := W.walker.global_position + Vector3(0.0, 0.9, 0.0) if W.walk_mode else W.cam.global_position
+	var ro := W.cam.global_position
+	var rd := -W.cam.global_transform.basis.z
+	var best: Dictionary = {}
+	var best_d := INF
+	for rig_v: Variant in _collect_door_rigs():
+		var rig := rig_v as Dictionary
+		var cand := KratorKitDoors.find_nearest(rig, vpos, max_dist, ro, rd)
+		if not cand.is_empty():
+			var d := vpos.distance_to(KratorKitDoors.door_world_pos(cand))
+			if d < best_d:
+				best_d = d
+				best = cand
+	return best
+
+
+func _toggle_nearest_world_door() -> bool:
+	if W == null:
+		return false
+	var vpos := W.walker.global_position + Vector3(0.0, 0.9, 0.0) if W.walk_mode else W.cam.global_position
+	var best := _find_nearest_world_door(5.2)
+	if not best.is_empty():
+		KratorKitDoors.toggle_entry(best, vpos)
+		return true
+	return false
+
+
+func _pick_best_e_interaction() -> Dictionary:
+	if W == null or W.cam == null:
+		return {}
+	var viewer_w := W.walker.global_position if W.walk_mode else W.cam.global_position
+	var rd := -W.cam.global_transform.basis.z
+	var fwd_xz := Vector2(rd.x, rd.z).normalized() if Vector2(rd.x, rd.z).length_squared() > 1e-4 else Vector2.ZERO
+
+	var best: Dictionary = {}
+	var best_score := INF
+
+	var vp_sz := get_viewport().get_visible_rect().size
+	var center_hit := _raycast_world(vp_sz * 0.5) if vp_sz.x > 8.0 else {}
+	var center_col: Object = center_hit.get("collider", null)
+	var center_dist := float(center_hit.get("dist", INF))
+
+	# 1. Door candidate
+	if center_col is Node and (center_col as Node).has_meta("krator_door_entry") and center_dist <= 4.2:
+		var d_hit_ent: Dictionary = (center_col as Node).get_meta("krator_door_entry")
+		var d_sc_hit := center_dist - 1.55
+		if d_sc_hit < best_score:
+			best_score = d_sc_hit
+			best = {"kind": "door", "door": d_hit_ent}
+	else:
+		var dent := _find_nearest_world_door(3.9)
+		if not dent.is_empty():
+			var dp := KratorKitDoors.door_world_pos(dent)
+			if absf(dp.y - (viewer_w.y + 0.9)) <= 2.7:
+				var to_d := Vector2(dp.x - viewer_w.x, dp.z - viewer_w.z)
+				var d_door := to_d.length()
+				if d_door <= 3.9:
+					var dot_d := (to_d / d_door).dot(fwd_xz) if (d_door > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
+					if dot_d > 0.12 or d_door < 1.35:
+						var d_sc := d_door - 1.35 * maxf(0.0, dot_d)
+						if d_sc < best_score:
+							best_score = d_sc
+							best = {"kind": "door", "door": dent}
+
+	# 2. Wayside Shrine candidate
+	if W.walk_mode:
+		var wa: Array = W.stream.region(W.walker.position)
+		var w_reg := Vector3(float(wa[0]), float(wa[1]), float(wa[2]))
+		var ws := W.stream.find_wayside_shrine_near(w_reg, 4.4)
+		if not ws.is_empty():
+			var s_pos := ws.get("pos", w_reg) as Vector3
+			var to_s := Vector2(s_pos.x - w_reg.x, s_pos.z - w_reg.z)
+			var d_shr := to_s.length()
+			var dot_s := (to_s / d_shr).dot(fwd_xz) if (d_shr > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
+			var hit_shr_bonus := -1.55 if (center_col is Node and (center_col as Node).has_meta("krator_wayside_shrine") and center_dist <= 4.6) else 0.0
+			if dot_s > 0.05 or d_shr < 1.85 or hit_shr_bonus < 0.0:
+				var s_sc := d_shr - 1.15 * maxf(0.0, dot_s) + hit_shr_bonus
+				if s_sc < best_score:
+					best_score = s_sc
+					best = {"kind": "shrine", "shrine": ws}
+
+	# 3. Talkable NPC candidate (requires forward look cone or direct center-ray hit)
+	if _npc_talk != null:
+		if center_col is Node and (center_col as Node).has_meta("krator_talk_npc") and center_dist <= 4.0:
+			var npc_id_hit := str((center_col as Node).get_meta("krator_talk_npc"))
+			var npc_hit_e: Dictionary = _npc_talk.get_npc_by_id(npc_id_hit)
+			if not npc_hit_e.is_empty():
+				var n_sc_hit := center_dist - 1.45
+				if n_sc_hit < best_score:
+					best_score = n_sc_hit
+					best = {"kind": "npc", "npc": npc_hit_e}
+		else:
+			var near_npc: Dictionary = _npc_talk.find_nearest_talkable(viewer_w, 3.4, rd, 0.40)
+			if not near_npc.is_empty():
+				var n_actor := near_npc.get("actor") as Node3D
+				if n_actor != null and is_instance_valid(n_actor):
+					var ap := n_actor.global_position
+					var to_n := Vector2(ap.x - viewer_w.x, ap.z - viewer_w.z)
+					var d_npc := to_n.length()
+					var dot_n := (to_n / d_npc).dot(fwd_xz) if (d_npc > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
+					var n_sc := d_npc - 0.75 * maxf(0.0, dot_n) + 0.38
+					if n_sc < best_score:
+						best_score = n_sc
+						best = {"kind": "npc", "npc": near_npc}
+
+	return best
+
+
+func _interact_at_player() -> bool:
+	if W == null:
+		return false
+	var viewer_w := W.walker.global_position if W.walk_mode else W.cam.global_position
+	var pick := _pick_best_e_interaction()
+	var kind := str(pick.get("kind", ""))
+	if kind == "door":
+		var dent: Dictionary = pick["door"]
+		KratorKitDoors.toggle_entry(dent, viewer_w + Vector3(0.0, 0.9, 0.0))
+		return true
+	elif kind == "shrine":
+		var ws: Dictionary = pick["shrine"]
+		W.stream.spin_wayside_shrine(ws)
+		if _interact_hud != null:
+			_interact_hud.show_toast(str(ws.get("title", "Wayside Shrine")), str(ws.get("inscription", "")), 5.2)
+		return true
+	elif kind == "npc" and _npc_talk != null:
+		var ne: Dictionary = pick["npc"]
+		return _npc_talk.talk_to_id(str(ne.get("id", "")), viewer_w)
+	return false
+
+
+func _update_interact_prompt() -> void:
+	if _interact_hud == null or W == null:
+		return
+	var hide_chr := _no_ui or (ui != null and not ui.chrome_visible)
+	_interact_hud.suppressed = hide_chr
+	if _npc_talk != null:
+		_npc_talk.suppressed = hide_chr
+		if _npc_talk.is_open():
+			_interact_hud.set_prompt("")
+			return
+	if hide_chr or not W.walk_mode:
+		_interact_hud.set_prompt("")
+		return
+	var pick := _pick_best_e_interaction()
+	var kind := str(pick.get("kind", ""))
+	if kind == "door":
+		var dent: Dictionary = pick["door"]
+		var is_open := float(dent.get("target", 0.0)) > 0.5
+		var bname := str(dent.get("building_name", "")).replace("_", " ")
+		_interact_hud.set_prompt("Close Door" if is_open else "Open Door", bname)
+	elif kind == "shrine":
+		var ws: Dictionary = pick["shrine"]
+		_interact_hud.set_prompt("Spin Prayer Wheels & Read Stele", str(ws.get("title", "")))
+	elif kind == "npc":
+		var near_npc: Dictionary = pick["npc"]
+		_interact_hud.set_prompt("Talk to %s" % str(near_npc.get("talk_name", near_npc.get("label", "Traveler"))), str(near_npc.get("label", "")))
+	else:
+		_interact_hud.set_prompt("")
+
+
+func _compact_tooltip_from_body(txt: String) -> String:
+	if txt == "" or txt.begins_with("Sky /"):
+		return ""
+	var lines := txt.split("\n", false)
+	var keep := PackedStringArray()
+	for i: int in mini(3, lines.size()):
+		keep.append(lines[i].strip_edges())
+	return "\n".join(keep)
+
+
 func _handle_viewport_click(screen_pos: Vector2) -> void:
+	var click_hit := _raycast_world(screen_pos)
+	var click_col: Object = click_hit.get("collider", null)
+	if ui.active_tool != "pin" and ui.active_tool != "poly" and click_col is Node and (click_col as Node).has_meta("krator_door_entry"):
+		var dent: Dictionary = (click_col as Node).get_meta("krator_door_entry")
+		var vfrom := W.walker.global_position if W.walk_mode else W.cam.global_position
+		KratorKitDoors.toggle_entry(dent, vfrom)
+		if ui.active_tool == "inspect":
+			var btxt := _inspect_at(screen_pos)
+			ui.set_detail_text("INTERACTIVE DOOR", btxt, false)
+			ui.set_tooltip(_compact_tooltip_from_body(btxt), screen_pos)
+		return
 	if ui.active_tool == "pin":
 		var hit := _raycast_world(screen_pos)
 		if not hit.is_empty():
@@ -1089,13 +1627,18 @@ func _handle_viewport_click(screen_pos: Vector2) -> void:
 func _process(dt: float) -> void:
 	if W == null:
 		return
+	if _mouse_captured_for_drag and not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)):
+		_rmb_down = false
+		_mmb_down = false
+		_lmb_down = false
+		_lmb_dragged = false
+		_set_drag_mouse_capture(false)
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	W.keyboard_enabled = not (focus_owner is LineEdit or focus_owner is TextEdit)
 	if W.walk_mode and W.keyboard_enabled:
 		if Input.is_key_pressed(KEY_Q):
 			W.turn(1.5 * dt)
-		if Input.is_key_pressed(KEY_E):
-			W.turn(-1.5 * dt)
+	_update_interact_prompt()
 	if not W.driving:
 		W.speed = 6.0
 
@@ -1105,23 +1648,135 @@ func _process(dt: float) -> void:
 		_apply_layers()
 
 	minute = fmod(minute + rate * dt, 10080.0)
+	_uw_time += dt
 	_update_sun_and_ambience(dt, false)
+	if _underwater_fx != null:
+		var cr_uw := W.cam_region()
+		var wy_reg := NAN if _in_vault else W.stream.water_height_at(cr_uw.x, cr_uw.z, cr_uw.y)
+		var wy_loc := W.stream.local(cr_uw.x, wy_reg, cr_uw.z).y if is_finite(wy_reg) else NAN
+		var sday := clampf((-sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0) if sun != null else 1.0
+		var org_arr: Array = W.stream.origin
+		_underwater_fx.update_state(W.cam.global_position.y, wy_loc, _uw_time, sday, Vector2(fposmod(float(org_arr[0]), 512.0), fposmod(float(org_arr[2]), 512.0)))
 
 	_tt += dt
 	if traffic and _tt >= 0.1:
 		_tt = 0.0
 		_shown = traffic.draw(W.stream, carts, minute, W.focus_region_xz(), 20000.0)
 
-	if ui.active_tool == "inspect" and not _inspect_locked and ui.chrome_visible:
+	for rig_v: Variant in _collect_door_rigs():
+		KratorKitDoors.tick(rig_v as Dictionary, dt)
+
+	if (ui.active_tool == "inspect" and not _inspect_locked or Input.is_key_pressed(KEY_ALT)) and ui.chrome_visible:
 		_hover_timer += dt
 		if _hover_timer >= 0.08:
 			_hover_timer = 0.0
-			ui.set_detail_text("OBJECT & RECORD INSPECTOR (hover or click)", _inspect_at(get_viewport().get_mouse_position()), false)
+			var mpos := get_viewport().get_mouse_position()
+			var itxt := _inspect_at(mpos)
+			if ui.active_tool == "inspect":
+				ui.set_detail_text("OBJECT & RECORD INSPECTOR (hover or click)", itxt, false)
+			ui.set_tooltip(_compact_tooltip_from_body(itxt), mpos)
+	else:
+		ui.hide_tooltip()
 
 	var reg := str(W.stream.index.get("region", "?"))
 	ui.sync_state(W, reg, minute, rate, _gi_on, _has_pin)
 	ui.coords_lbl.text = KratorHostUI.format_coords(W, _indoors, _pin_reg if _has_pin else null, _shown)
 	_update_minimap(dt)
+	if _shot_batch_idx >= 0 and _shot_batch_idx < _shot_batch.size():
+		if _shot_frames == 0:
+			var item: Dictionary = _shot_batch[_shot_batch_idx]
+			if item.has("show_ui"):
+				var su := bool(item["show_ui"])
+				_no_ui = not su
+				if ui != null:
+					ui.set_chrome_visible(su)
+			if item.has("hour"):
+				minute = fposmod(float(item["hour"]), 24.0) * 60.0
+				rate = 0.0
+			if item.has("dress"):
+				KratorWorldGrass.dress = bool(item["dress"])
+			else:
+				KratorWorldGrass.dress = false
+			if bool(item.get("default", false)):
+				W.first_person = false
+				W.walk_at(-154000.2, -26337.9, deg_to_rad(173.3))
+				W._pitch = deg_to_rad(5.8)
+				W._follow(true)
+				_pin_reg = Vector3(-154000.2, 2075.0, -26337.9)
+				_has_pin = false
+				if _pin_node != null:
+					_pin_node.visible = false
+			elif item.has("walk_at"):
+				var wp := str(item["walk_at"]).split(",", false)
+				if wp.size() >= 4:
+					W.first_person = wp.size() >= 5 and int(wp[4]) == 1
+					W._pitch = deg_to_rad(float(wp[3]))
+					W.walk_at(float(wp[0]), float(wp[1]), deg_to_rad(float(wp[2])))
+					W._follow(true)
+			elif item.has("cam"):
+				var cp := str(item["cam"]).split(",", false)
+				if cp.size() >= 5:
+					var eye_r := Vector3(float(cp[0]), float(cp[1]), float(cp[2]))
+					var yr := deg_to_rad(float(cp[3]))
+					var pr := deg_to_rad(float(cp[4]))
+					var fwd_r := Vector3(-cos(pr) * sin(yr), sin(pr), -cos(pr) * cos(yr)).normalized()
+					W.set_view_region(eye_r, eye_r + fwd_r * 100.0, false, true)
+			_update_sun_and_ambience(0.0, true)
+			if W.stream._grass != null:
+				W.stream._grass.update_at(W.stream, W.cam_region(), true)
+			if _underwater_fx != null:
+				var cr_b := W.cam_region()
+				var wy_b := NAN if _in_vault else W.stream.water_height_at(cr_b.x, cr_b.z, cr_b.y)
+				var wy_lb := W.stream.local(cr_b.x, wy_b, cr_b.z).y if is_finite(wy_b) else NAN
+				var sday_b := clampf((-sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0) if sun != null else 1.0
+				var oa_b: Array = W.stream.origin
+				_underwater_fx.update_state(W.cam.global_position.y, wy_lb, _uw_time, sday_b, Vector2(fposmod(float(oa_b[0]), 512.0), fposmod(float(oa_b[2]), 512.0)))
+		_shot_frames += 1
+		if _shot_frames == 4:
+			var item_fx: Dictionary = _shot_batch[_shot_batch_idx]
+			if _npc_talk != null:
+				_npc_talk.close_talk()
+				if item_fx.has("talk_to") and str(item_fx["talk_to"]) != "":
+					if _sim_crowd != null and _sim_crowd.has_method("flush_spawns"):
+						_sim_crowd.call("flush_spawns")
+					var vw_b := W.walker.global_position if W.walk_mode else W.cam.global_position
+					_npc_talk.talk_to_id(str(item_fx["talk_to"]), vw_b, true)
+					var t_steps := int(item_fx.get("talk_step", 0))
+					for _tsi in t_steps:
+						_npc_talk.advance_or_close()
+			if bool(item_fx.get("spin_shrine", false)):
+				var ws_b := W.stream.find_wayside_shrine_near(W.cam_region(), 24.0)
+				if not ws_b.is_empty():
+					W.stream.spin_wayside_shrine(ws_b)
+					if _interact_hud != null:
+						_interact_hud.show_toast(str(ws_b.get("title", "Wayside Shrine")), str(ws_b.get("inscription", "")), 5.2)
+		if _shot_frames == 5 and W.stream._grass != null:
+			W.stream._grass.update_at(W.stream, W.cam_region(), true)
+		var item_w: Dictionary = _shot_batch[_shot_batch_idx]
+		var wait_f := int(item_w.get("wait", 18 if (_shot_batch_idx == 0 or _shot_batch_idx == 18) else 10))
+		if _shot_frames >= wait_f:
+			var item_s: Dictionary = _shot_batch[_shot_batch_idx]
+			var out_p := str(item_s.get("out", ""))
+			var bimg := get_viewport().get_texture().get_image()
+			if bimg != null and out_p != "":
+				DirAccess.make_dir_recursive_absolute(out_p.get_base_dir())
+				bimg.save_png(out_p)
+				print("WROTE_BATCH_SHOT [%d/%d] %s" % [_shot_batch_idx + 1, _shot_batch.size(), out_p])
+			_shot_batch_idx += 1
+			_shot_frames = 0
+			if _shot_batch_idx >= _shot_batch.size():
+				get_tree().quit(0)
+	elif _shot_path != "":
+		_shot_frames += 1
+		if _shot_frames >= 18:
+			var img := get_viewport().get_texture().get_image()
+			if img != null:
+				var abs_p := ProjectSettings.globalize_path(_shot_path) if _shot_path.begins_with("res://") else _shot_path
+				DirAccess.make_dir_recursive_absolute(abs_p.get_base_dir())
+				img.save_png(abs_p)
+				print("WROTE_SHOT " + abs_p)
+			_shot_path = ""
+			get_tree().quit(0)
 
 
 func _update_minimap(dt: float) -> void:

@@ -1,0 +1,520 @@
+# Biome Testbed Geological Landform, Outcrop, Talus Scree & Glacial Serac Pass (`godot/krator/biome_testbed_landforms.gd`).
+# Places watertight, outward-wound geological formations with buried plinths (-0.55*H) and 4-corner slope seating on
+# `catch_bowl_rock.gdshader` (+ crystalline glacial serac material for Copper Glacier) across both the core station box
+# and mid-distance `far_terrain` (out to 1,100 m) so horizons and foregrounds read with crisp geological character.
+extends Node3D
+
+const ROCK_SHADER := preload("res://shaders/catch_bowl_rock.gdshader")
+const KRand := preload("res://tests/rand/krand.gd")
+const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
+
+const OUTCROP_SHAPES := ["boulder", "basalt_column", "hoodoo", "mesa_rib", "breccia_crag", "karst_spire", "gills_pipe", "sinter_bench", "ice_serac"]
+
+var sampler: RefCounted
+var _proto_ready := false
+var _mmis := {}        # key -> MultiMeshInstance3D
+var _mats := {}        # family key -> Material
+var landform_counts := {"outcrops": 0, "boulders": 0, "total": 0}
+
+
+func _ready() -> void:
+	KratorGroundLayers.ensure_s4()
+	_ensure_prototypes()
+
+
+func bind(smp: RefCounted, center_pos: Vector3) -> void:
+	_ensure_prototypes()
+	sampler = smp
+	rebuild_for_station(center_pos)
+
+
+func _clear_all() -> void:
+	for k: String in _mmis:
+		var mmi: MultiMeshInstance3D = _mmis[k]
+		if mmi != null and mmi.multimesh != null:
+			mmi.multimesh.instance_count = 0
+			mmi.visible = false
+	landform_counts = {"outcrops": 0, "boulders": 0, "total": 0}
+
+
+func rebuild_for_station(center_pos: Vector3) -> void:
+	_clear_all()
+	if sampler == null:
+		return
+
+	var bid: String = str(sampler.get("biome_id"))
+	var lkind: String = str(sampler.get("landform_kind"))
+	var bufs := {}
+	for k: String in _mmis:
+		bufs[k] = PackedFloat32Array()
+
+	var n_outcrops := 0
+	var n_boulders := 0
+
+	# 1. Major & Medium Landform Outcrops (18..980 m from station center — adds foreground crags + mid-ground horizon relief!)
+	var out_step := 34.0
+	var out_r := 920.0
+	var oi0 := int(floor((center_pos.x - out_r) / out_step))
+	var oi1 := int(ceil((center_pos.x + out_r) / out_step))
+	var oj0 := int(floor((center_pos.z - out_r) / out_step))
+	var oj1 := int(ceil((center_pos.z + out_r) / out_step))
+
+	for j: int in range(oj0, oj1 + 1):
+		for i: int in range(oi0, oi1 + 1):
+			var wx := (float(i) + (SamplerScript.hash01(i, j, 2011) - 0.5) * 0.82) * out_step
+			var wz := (float(j) + (SamplerScript.hash01(i, j, 2053) - 0.5) * 0.82) * out_step
+			var dist := Vector2(wx - center_pos.x, wz - center_pos.z).length()
+			if dist < 16.0 or dist > out_r:
+				continue
+			var gh: float = float(sampler.call("terrain_h", wx, wz))
+			var wh: float = float(sampler.call("water_h", wx, wz))
+			if wh > gh + 0.15:
+				continue
+			var sl: float = float(sampler.call("slope", wx, wz))
+			if sl > 0.72:
+				continue
+			var ridge_n := SamplerScript.vnoise2(wx * 0.016, wz * 0.016, 2099)
+			# Prefer slope breaks, ridges, steep bluffs, and mid-ground framing while keeping flat core interiors open
+			var p_out := 0.11 + 0.34 * sl + 0.14 * smoothstep(0.52, 0.85, ridge_n)
+			if dist > 250.0:
+				p_out *= 1.35 # Enrich far_terrain transition zone
+			if SamplerScript.hash01(i, j, 2137) > p_out:
+				continue
+
+			var u_sz := SamplerScript.hash01(i, j, 2179)
+			var yaw := SamplerScript.hash01(i, j, 2213) * TAU
+			var key := _pick_outcrop_key(bid, lkind, SamplerScript.hash01(i, j, 2251))
+			var sxz := lerpf(2.8, 7.6, u_sz) * (1.35 if dist > 260.0 else 1.0)
+			var sy := lerpf(3.4, 12.5, u_sz) * (1.45 if dist > 260.0 else 1.0)
+			if key in ["sinter_bench", "mesa_rib"]:
+				sxz *= 1.45
+				sy *= 0.52
+			elif key in ["hoodoo", "karst_spire", "gills_pipe", "basalt_column"]:
+				sxz *= 0.72
+				sy *= 1.22
+
+			# 4-point perimeter check + deep slope embedment on steep valley walls
+			var min_h := _min_perimeter_h(sampler, wx, wz, sxz * 0.42, gh)
+			if gh - min_h > sy * 0.78:
+				continue
+			var snrm: Vector3 = sampler.call("terrain_normal", wx, wz, 2.2)
+			var embed_xz := Vector3(-snrm.x, 0.0, -snrm.z) * (sxz * 0.28 * smoothstep(0.25, 0.65, sl))
+			var up_tilt := Vector3(snrm.x * 0.22, 1.0, snrm.z * 0.22).normalized()
+			var gcol_lin: Color = sampler.call("ground_color_linear", wx, wz)
+			var gcol_srgb := gcol_lin.linear_to_srgb()
+			var rcol := _rock_color_srgb(bid, lkind, key, gcol_srgb, SamplerScript.hash01(i, j, 2293))
+			var custom := Color(gcol_srgb.r, gcol_srgb.g, gcol_srgb.b, min_h)
+			_append_rock_inst(bufs[key], up_tilt, yaw, sxz, sy, Vector3(wx + embed_xz.x, lerpf(min_h, gh, 0.35) - 0.18, wz + embed_xz.z), rcol, custom)
+			n_outcrops += 1
+
+	# 1B. Steep-Slope Cliff Buttresses, Stepped Rock Ribs & Escarpment Crags (6..310 m — gives steep valley walls true 3D relief!)
+	var c_step := 11.5
+	var c_rad := 310.0
+	var ci0 := int(floor((center_pos.x - c_rad) / c_step))
+	var ci1 := int(ceil((center_pos.x + c_rad) / c_step))
+	var cj0 := int(floor((center_pos.z - c_rad) / c_step))
+	var cj1 := int(ceil((center_pos.z + c_rad) / c_step))
+
+	for j: int in range(cj0, cj1 + 1):
+		for i: int in range(ci0, ci1 + 1):
+			var wx := (float(i) + (SamplerScript.hash01(i, j, 2711) - 0.5) * 0.86) * c_step
+			var wz := (float(j) + (SamplerScript.hash01(i, j, 2753) - 0.5) * 0.86) * c_step
+			var dist_c := Vector2(wx - center_pos.x, wz - center_pos.z).length()
+			if dist_c < 5.0 or dist_c > c_rad:
+				continue
+			var gh_c: float = float(sampler.call("terrain_h", wx, wz))
+			var wh_c: float = float(sampler.call("water_h", wx, wz))
+			if wh_c > gh_c - 0.25:
+				continue
+			var sl_c: float = float(sampler.call("slope", wx, wz))
+			if sl_c < 0.26 or sl_c > 0.94:
+				continue
+			var band_n := SamplerScript.vnoise2(wx * 0.045 + gh_c * 0.03, wz * 0.045 - gh_c * 0.02, 2797)
+			var p_cliff := smoothstep(0.26, 0.52, sl_c) * (0.34 + 0.52 * band_n)
+			if SamplerScript.hash01(i, j, 2833) > p_cliff:
+				continue
+			var cnrm: Vector3 = sampler.call("terrain_normal", wx, wz, 2.0)
+			var strike_yaw := atan2(cnrm.x, cnrm.z) + PI * 0.5 + (SamplerScript.hash01(i, j, 2879) - 0.5) * 0.55
+			var u_csz := SamplerScript.hash01(i, j, 2909)
+			var r_ck := SamplerScript.hash01(i, j, 2953)
+			var ckey := "mesa_rib" if r_ck < 0.46 else ("breccia_crag" if r_ck < 0.84 else _pick_outcrop_key(bid, lkind, r_ck))
+			if bid == "copperglacier" and r_ck > 0.60:
+				ckey = "ice_serac"
+			var csxz := lerpf(2.6, 6.8, u_csz)
+			var csy := lerpf(2.2, 6.4, SamplerScript.hash01(i, j, 2999))
+			if ckey == "mesa_rib":
+				csxz *= 1.30
+				csy *= 0.62
+			# Seat deep into the cliff face along -cnrm.xz so back half anchors inside rock and front ledge juts out cleanly!
+			var into_wall := Vector3(-cnrm.x, 0.0, -cnrm.z)
+			if into_wall.length_squared() > 1e-4:
+				into_wall = into_wall.normalized()
+			var seat_pos := Vector3(wx, gh_c - csy * 0.28, wz) + into_wall * (csxz * 0.34)
+			var lean_up := Vector3(cnrm.x * 0.32, 1.0, cnrm.z * 0.32).normalized()
+			var cg_lin: Color = sampler.call("ground_color_linear", wx, wz)
+			var cg_srgb := cg_lin.linear_to_srgb()
+			var crcol := _rock_color_srgb(bid, lkind, ckey, cg_srgb, SamplerScript.hash01(i, j, 3037))
+			var ccustom := Color(cg_srgb.r, cg_srgb.g, cg_srgb.b, gh_c - csy * 0.35)
+			_append_rock_inst(bufs[ckey], lean_up, strike_yaw, csxz, csy, seat_pos, crcol, ccustom)
+			n_outcrops += 1
+
+	# 2. Foreground Talus / Scree / Moraine Boulders (4..190 m around station center — grounds cliffs, shores & slopes!)
+	var b_step := 7.2
+	var b_rad := 185.0
+	var bi0 := int(floor((center_pos.x - b_rad) / b_step))
+	var bi1 := int(ceil((center_pos.x + b_rad) / b_step))
+	var bj0 := int(floor((center_pos.z - b_rad) / b_step))
+	var bj1 := int(ceil((center_pos.z + b_rad) / b_step))
+
+	for j: int in range(bj0, bj1 + 1):
+		for i: int in range(bi0, bi1 + 1):
+			var wx := (float(i) + (SamplerScript.hash01(i, j, 2339) - 0.5) * 0.88) * b_step
+			var wz := (float(j) + (SamplerScript.hash01(i, j, 2381) - 0.5) * 0.88) * b_step
+			var dist2 := (wx - center_pos.x) * (wx - center_pos.x) + (wz - center_pos.z) * (wz - center_pos.z)
+			if dist2 < 16.0 or dist2 > b_rad * b_rad:
+				continue
+			var gh: float = float(sampler.call("terrain_h", wx, wz))
+			var wh: float = float(sampler.call("water_h", wx, wz))
+			if wh > gh + 0.08:
+				continue
+			var sl: float = float(sampler.call("slope", wx, wz))
+			if sl > 0.78:
+				continue
+			var moist: float = float(sampler.call("shore_moisture", wx, wz))
+			var cl_n := SamplerScript.vnoise2(wx * 0.065, wz * 0.065, 2423)
+			# Concentrate talus boulders near slope toes, steep scree chutes, rocky patches, and river/lake boulder bars
+			var p_b := (0.06 + 0.56 * sl + 0.22 * moist) * smoothstep(0.34, 0.74, cl_n)
+			if bid in ["copperglacier", "godthrone", "eastabyss", "seouterwall", "stalker-gate", "ebadlands"]:
+				p_b *= 1.65
+			if SamplerScript.hash01(i, j, 2467) > p_b:
+				continue
+
+			var u_b := SamplerScript.hash01(i, j, 2503)
+			var sxz := lerpf(0.55, 2.45, u_b * u_b)
+			var sy := sxz * lerpf(0.54, 0.96, SamplerScript.hash01(i, j, 2543))
+			var min_h := _min_perimeter_h(sampler, wx, wz, sxz * 0.36, gh)
+			var nrm: Vector3 = sampler.call("terrain_normal", wx, wz, 1.5)
+			var into_b := Vector3(-nrm.x, 0.0, -nrm.z) * (sxz * 0.25 * smoothstep(0.24, 0.65, sl))
+			nrm = Vector3(nrm.x * 0.55, 1.0, nrm.z * 0.55).normalized()
+			var yaw := SamplerScript.hash01(i, j, 2579) * TAU
+			var gcol_lin: Color = sampler.call("ground_color_linear", wx, wz)
+			var gcol_srgb := gcol_lin.linear_to_srgb()
+			var bkey := "ice_serac" if (bid == "copperglacier" and SamplerScript.hash01(i, j, 2609) < 0.36) else "boulder"
+			var rcol := _rock_color_srgb(bid, lkind, bkey, gcol_srgb, SamplerScript.hash01(i, j, 2647))
+			var seat_y := lerpf(min_h, gh, smoothstep(0.30, 0.70, sl) * 0.55) - 0.08
+			var custom := Color(gcol_srgb.r, gcol_srgb.g, gcol_srgb.b, seat_y)
+			_append_rock_inst(bufs[bkey], nrm, yaw, sxz, sy, Vector3(wx + into_b.x, seat_y, wz + into_b.z), rcol, custom)
+			n_boulders += 1
+
+	for k: String in _mmis:
+		var b: PackedFloat32Array = bufs[k]
+		var cnt := int(b.size() / 20)
+		var mmi: MultiMeshInstance3D = _mmis[k]
+		mmi.multimesh.instance_count = cnt
+		if cnt > 0:
+			mmi.multimesh.buffer = b
+		mmi.visible = cnt > 0
+
+	landform_counts = {
+		"outcrops": n_outcrops,
+		"boulders": n_boulders,
+		"total": n_outcrops + n_boulders,
+	}
+
+
+static func _min_perimeter_h(smp: RefCounted, wx: float, wz: float, rad: float, center_h: float) -> float:
+	var m := center_h
+	m = minf(m, float(smp.call("terrain_h", wx + rad, wz)))
+	m = minf(m, float(smp.call("terrain_h", wx - rad, wz)))
+	m = minf(m, float(smp.call("terrain_h", wx, wz + rad)))
+	m = minf(m, float(smp.call("terrain_h", wx, wz - rad)))
+	return m
+
+
+static func _pick_outcrop_key(bid: String, lkind: String, r: float) -> String:
+	if lkind == "copper_glacier" or bid == "copperglacier":
+		return "ice_serac" if r < 0.56 else "breccia_crag"
+	if lkind == "gills":
+		return "gills_pipe" if r < 0.72 else "karst_spire"
+	if lkind == "hydrothermal":
+		return "sinter_bench" if r < 0.65 else ("basalt_column" if bid in ["godshearth", "highrift", "godstep"] else "karst_spire")
+	if lkind == "basalt":
+		return "basalt_column" if r < 0.68 else "breccia_crag"
+	if lkind == "hoodoo":
+		return "hoodoo" if r < 0.65 else "mesa_rib"
+	if lkind in ["mesa", "pedestal"]:
+		return "mesa_rib" if r < 0.64 else "hoodoo"
+	if lkind in ["karst", "evaporite"]:
+		return "karst_spire" if r < 0.68 else "mesa_rib"
+	return "breccia_crag"
+
+
+static func _rock_color_srgb(bid: String, lkind: String, key: String, gcol_srgb: Color, r: float) -> Color:
+	if key == "ice_serac":
+		return Color(0.68 + 0.12 * r, 0.86 + 0.08 * r, 0.96, 1.0)
+	if bid == "copperglacier":
+		# Porphyry-skarn erratics stained with malachite green, azurite blue, and cuprite rust!
+		if r < 0.34:
+			return Color(0.20, 0.56, 0.42, 1.0) # malachite skarn
+		elif r < 0.58:
+			return Color(0.20, 0.34, 0.64, 1.0) # azurite rib
+		elif r < 0.76:
+			return Color(0.56, 0.30, 0.24, 1.0) # cuprite / chalcopyrite gossan
+		return Color(0.46, 0.48, 0.52, 1.0)
+	if key == "gills_pipe":
+		if bid == "godthrone":
+			return Color(0.84, 0.78, 0.38, 1.0) # sulphur chimney
+		return Color(0.88, 0.87, 0.82, 1.0)     # brucite-aragonite White Gill
+	if key == "sinter_bench":
+		return Color(0.84, 0.80, 0.72, 1.0).lerp(Color(0.82, 0.62, 0.38, 1.0), r * 0.35)
+	if bid in ["godthrone", "godstep", "highrift"] and key == "basalt_column":
+		return Color(0.26 + 0.08 * r, 0.26 + 0.07 * r, 0.28 + 0.07 * r, 1.0)
+	if bid in ["ebadlands", "bowl-sedesert"]:
+		return gcol_srgb.lerp(Color(0.72, 0.52, 0.38, 1.0), 0.45 + 0.25 * r)
+	if lkind == "evaporite":
+		return gcol_srgb.lerp(Color(0.82, 0.80, 0.75, 1.0), 0.55)
+	var base := gcol_srgb.lerp(Color(0.50, 0.48, 0.45, 1.0), 0.52)
+	var v := 0.88 + 0.24 * r
+	return Color(clampf(base.r * v, 0.12, 0.95), clampf(base.g * v, 0.12, 0.95), clampf(base.b * v, 0.12, 0.95), 1.0)
+
+
+static func _append_rock_inst(buf: PackedFloat32Array, up_n: Vector3, yaw: float, sxz: float, sy: float, pos: Vector3, col: Color, custom: Color) -> void:
+	var up := up_n.normalized()
+	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	var right := up.cross(fwd)
+	if right.length_squared() < 1e-5:
+		right = Vector3.RIGHT
+	else:
+		right = right.normalized()
+	fwd = right.cross(up).normalized()
+	var bx := right * sxz
+	var by := up * sy
+	var bz := fwd * sxz
+	buf.append_array(PackedFloat32Array([
+		bx.x, by.x, bz.x, pos.x,
+		bx.y, by.y, bz.y, pos.y,
+		bx.z, by.z, bz.z, pos.z,
+		col.r, col.g, col.b, col.a,
+		custom.r, custom.g, custom.b, custom.a,
+	]))
+
+
+func _make_rock_mat(fmode: int, skirt_h: float, varnish: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = ROCK_SHADER
+	mat.set_shader_parameter("family_mode", fmode)
+	mat.set_shader_parameter("has_height_tex", false)
+	mat.set_shader_parameter("skirt_height", skirt_h)
+	mat.set_shader_parameter("varnish_strength", varnish)
+	mat.set_shader_parameter("crease_uv2", true)
+	mat.set_shader_parameter("edge_bevel", 0.12)
+	if KratorGroundLayers.albedo_arr != null and KratorGroundLayers.nr_arr != null:
+		mat.set_shader_parameter("has_layers", true)
+		mat.set_shader_parameter("gl_albedo", KratorGroundLayers.albedo_arr)
+		mat.set_shader_parameter("gl_nr", KratorGroundLayers.nr_arr)
+	return mat
+
+
+func _ensure_prototypes() -> void:
+	if _proto_ready:
+		return
+	_proto_ready = true
+
+	_mats["frac"] = _make_rock_mat(0, 1.1, 0.35)
+	_mats["strata"] = _make_rock_mat(1, 1.6, 0.55)
+	_mats["karst"] = _make_rock_mat(2, 1.4, 0.12)
+	_mats["gills"] = _make_rock_mat(3, 1.2, 0.0)
+
+	var ice_mat := StandardMaterial3D.new()
+	ice_mat.vertex_color_use_as_albedo = true
+	ice_mat.albedo_color = Color(0.84, 0.94, 1.0, 1.0)
+	ice_mat.roughness = 0.18
+	ice_mat.metallic = 0.04
+	ice_mat.emission_enabled = true
+	ice_mat.emission = Color(0.08, 0.24, 0.36)
+	ice_mat.emission_energy_multiplier = 0.32
+	ice_mat.rim_enabled = true
+	ice_mat.rim = 0.45
+	ice_mat.rim_tint = 0.35
+	_mats["ice"] = ice_mat
+
+	var shape_mat := {
+		"boulder": "frac",
+		"basalt_column": "frac",
+		"breccia_crag": "frac",
+		"hoodoo": "strata",
+		"mesa_rib": "strata",
+		"karst_spire": "karst",
+		"sinter_bench": "karst",
+		"gills_pipe": "gills",
+		"ice_serac": "ice",
+	}
+
+	for sh: String in OUTCROP_SHAPES:
+		var mesh := _build_outcrop_mesh(sh)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = mesh
+		mm.instance_count = 0
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Landform_" + sh
+		mmi.multimesh = mm
+		mmi.material_override = _mats[shape_mat[sh]]
+		mmi.visibility_range_end = 260.0 if sh == "boulder" else 1350.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mmi.visible = false
+		add_child(mmi)
+		_mmis[sh] = mmi
+
+
+static func _emit_outward_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ctr: Vector3) -> void:
+	var fn := (a - c).cross(a - b)
+	var mid := (a + b + c) * 0.333333
+	st.set_color(Color.WHITE)
+	if fn.dot(mid - ctr) < 0.0:
+		st.add_vertex(a); st.add_vertex(c); st.add_vertex(b)
+	else:
+		st.add_vertex(a); st.add_vertex(b); st.add_vertex(c)
+
+
+static func _add_lofted_pillar(st: SurfaceTool, offset: Vector3, sides: int, profile: Array, twist: float, seed_i: int) -> void:
+	# profile: Array of [y, radius] from bottom plinth (-0.55) to top (1.0)
+	var rings: Array = []
+	var ctrs: Array[Vector3] = []
+	for p_idx: int in profile.size():
+		var py := float(profile[p_idx][0])
+		var pr := float(profile[p_idx][1])
+		var ctr := offset + Vector3(0, py, 0)
+		ctrs.append(ctr)
+		var ring: Array[Vector3] = []
+		for s: int in sides:
+			var ang := TAU * float(s) / float(sides) + twist * maxf(0.0, py)
+			var wob := 1.0 + 0.14 * sin(ang * 3.0 + float(seed_i) * 1.7 + py * 4.0)
+			if sides == 6:
+				wob = 1.0 + 0.03 * cos(ang * 2.0) # Crisp hexagonal basalt column facets!
+			ring.append(ctr + Vector3(cos(ang) * pr * wob, 0.0, sin(ang) * pr * wob))
+		rings.append(ring)
+
+	var mid_ctr := offset + Vector3(0, 0.25, 0)
+	for r: int in profile.size() - 1:
+		var ra: Array = rings[r]
+		var rb: Array = rings[r + 1]
+		var seg_ctr := 0.5 * (ctrs[r] + ctrs[r + 1])
+		for s: int in sides:
+			var ns := (s + 1) % sides
+			_emit_outward_tri(st, ra[s], ra[ns], rb[ns], seg_ctr)
+			_emit_outward_tri(st, ra[s], rb[ns], rb[s], seg_ctr)
+
+	# Cap top & bottom so solid is 100% watertight
+	var top_ring: Array = rings[rings.size() - 1]
+	var top_apex := ctrs[ctrs.size() - 1] + Vector3(0, 0.06, 0)
+	for s: int in sides:
+		_emit_outward_tri(st, top_ring[s], top_ring[(s + 1) % sides], top_apex, mid_ctr)
+	var bot_ring: Array = rings[0]
+	var bot_apex := ctrs[0] - Vector3(0, 0.04, 0)
+	for s: int in sides:
+		_emit_outward_tri(st, bot_ring[(s + 1) % sides], bot_ring[s], bot_apex, mid_ctr)
+
+
+static func _mid_ico(verts: Array[Vector3], cache: Dictionary, a: int, b: int) -> int:
+	var key := (mini(a, b) << 16) | maxi(a, b)
+	if cache.has(key):
+		return int(cache[key])
+	var idx := verts.size()
+	verts.append((verts[a] + verts[b]).normalized())
+	cache[key] = idx
+	return idx
+
+
+static func _build_icoboulder_mesh(seed_i: int) -> ArrayMesh:
+	var tg := (1.0 + sqrt(5.0)) * 0.5
+	var bv: Array[Vector3] = [
+		Vector3(-1,  tg, 0).normalized(), Vector3( 1,  tg, 0).normalized(),
+		Vector3(-1, -tg, 0).normalized(), Vector3( 1, -tg, 0).normalized(),
+		Vector3(0, -1,  tg).normalized(), Vector3(0,  1,  tg).normalized(),
+		Vector3(0, -1, -tg).normalized(), Vector3(0,  1, -tg).normalized(),
+		Vector3( tg, 0, -1).normalized(), Vector3( tg, 0,  1).normalized(),
+		Vector3(-tg, 0, -1).normalized(), Vector3(-tg, 0,  1).normalized(),
+	]
+	var tris: Array[Vector3i] = [
+		Vector3i(0, 11, 5), Vector3i(0, 5, 1), Vector3i(0, 1, 7), Vector3i(0, 7, 10), Vector3i(0, 10, 11),
+		Vector3i(1, 5, 9), Vector3i(5, 11, 4), Vector3i(11, 10, 2), Vector3i(10, 7, 6), Vector3i(7, 1, 8),
+		Vector3i(3, 9, 4), Vector3i(3, 4, 2), Vector3i(3, 2, 6), Vector3i(3, 6, 8), Vector3i(3, 8, 9),
+		Vector3i(4, 9, 5), Vector3i(2, 4, 11), Vector3i(6, 2, 10), Vector3i(8, 6, 7), Vector3i(9, 8, 1),
+	]
+	for _s: int in 2:
+		var mc := {}
+		var nt: Array[Vector3i] = []
+		for tri: Vector3i in tris:
+			var mab := _mid_ico(bv, mc, tri.x, tri.y)
+			var mbc := _mid_ico(bv, mc, tri.y, tri.z)
+			var mca := _mid_ico(bv, mc, tri.z, tri.x)
+			nt.append(Vector3i(tri.x, mab, mca))
+			nt.append(Vector3i(tri.y, mbc, mab))
+			nt.append(Vector3i(tri.z, mca, mbc))
+			nt.append(Vector3i(mab, mbc, mca))
+		tris = nt
+	var planes: Array[Vector4] = []
+	for p_i: int in 4:
+		var hp := KRand.cell(991 + seed_i * 71, p_i, 13)
+		var pa := KRand.unit(hp) * TAU
+		var py := (KRand.unit(KRand.mix32(hp + 1)) - 0.2) * 1.1
+		var pn := Vector3(cos(pa), py, sin(pa)).normalized()
+		planes.append(Vector4(pn.x, pn.y, pn.z, 0.44 + 0.12 * KRand.unit(KRand.mix32(hp + 2))))
+	var dv := PackedVector3Array(); dv.resize(bv.size())
+	for i: int in bv.size():
+		var d := bv[i]
+		var r := 0.52 + 0.11 * sin(d.x * 3.7 + float(seed_i)) * cos(d.z * 3.3 - d.y * 2.1)
+		for pl: Vector4 in planes:
+			var proj := d.dot(Vector3(pl.x, pl.y, pl.z))
+			if proj > 0.18:
+				r = minf(r, pl.w / maxf(proj, 0.38))
+		var vy := d.y * r * 0.82 + 0.24
+		if d.y < -0.12:
+			vy -= (-d.y - 0.12) * 0.45
+		dv[i] = Vector3(d.x * r, vy, d.z * r * 0.94)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ctr := Vector3(0.0, 0.20, 0.0)
+	for tri2: Vector3i in tris:
+		_emit_outward_tri(st, dv[tri2.x], dv[tri2.y], dv[tri2.z], ctr)
+	st.generate_normals()
+	return KratorKmat.smooth_and_bevel_rock_mesh(st.commit(), 0.42)
+
+
+static func _build_outcrop_mesh(sh: String) -> ArrayMesh:
+	if sh == "boulder":
+		return _build_icoboulder_mesh(3)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cos_crease := 0.46
+	if sh == "basalt_column":
+		# Clustered 3-column hexagonal basalt colonnade with crisp beveled hexagonal arrises!
+		cos_crease = 0.78
+		_add_lofted_pillar(st, Vector3(0.0, 0.0, 0.0), 6, [[-0.55, 0.30], [0.91, 0.28], [0.96, 0.24]], 0.0, 7)
+		_add_lofted_pillar(st, Vector3(0.28, 0.0, 0.16), 6, [[-0.55, 0.26], [0.69, 0.25], [0.73, 0.21]], 0.0, 11)
+		_add_lofted_pillar(st, Vector3(-0.24, 0.0, 0.20), 6, [[-0.55, 0.24], [0.51, 0.23], [0.55, 0.19]], 0.0, 17)
+	elif sh == "hoodoo":
+		# Stratified spire with narrow neck and wider beveled overhanging caprock!
+		_add_lofted_pillar(st, Vector3.ZERO, 16, [[-0.55, 0.56], [0.0, 0.46], [0.42, 0.28], [0.68, 0.22], [0.78, 0.36], [0.84, 0.39], [0.93, 0.35], [0.97, 0.26]], 0.08, 23)
+	elif sh == "mesa_rib":
+		_add_lofted_pillar(st, Vector3.ZERO, 16, [[-0.55, 0.64], [0.0, 0.56], [0.46, 0.46], [0.54, 0.49], [0.88, 0.43], [0.95, 0.34]], 0.04, 31)
+	elif sh == "karst_spire":
+		_add_lofted_pillar(st, Vector3.ZERO, 16, [[-0.55, 0.50], [0.0, 0.45], [0.55, 0.34], [0.88, 0.21], [0.97, 0.12]], 0.18, 41)
+	elif sh == "gills_pipe":
+		# Flared White Gills breath-pipe chimney
+		_add_lofted_pillar(st, Vector3.ZERO, 16, [[-0.55, 0.48], [0.0, 0.36], [0.50, 0.24], [0.85, 0.28], [0.95, 0.25], [0.99, 0.18]], 0.05, 53)
+	elif sh == "sinter_bench":
+		# Stepped rimstone travertine / silica sinter terrace with rounded sinter lips
+		_add_lofted_pillar(st, Vector3.ZERO, 18, [[-0.55, 0.65], [0.20, 0.59], [0.25, 0.53], [0.30, 0.46], [0.58, 0.44], [0.63, 0.37], [0.68, 0.30], [0.93, 0.28], [0.97, 0.21]], 0.02, 61)
+	elif sh == "ice_serac":
+		cos_crease = 0.68
+		_add_lofted_pillar(st, Vector3(0.04, 0.0, -0.02), 10, [[-0.50, 0.52], [0.15, 0.46], [0.65, 0.30], [0.98, 0.09]], 0.26, 71)
+	else: # breccia_crag
+		_add_lofted_pillar(st, Vector3.ZERO, 14, [[-0.55, 0.58], [0.10, 0.52], [0.58, 0.38], [0.90, 0.23], [0.97, 0.14]], 0.22, 83)
+		_add_lofted_pillar(st, Vector3(0.28, 0.0, -0.18), 12, [[-0.55, 0.36], [0.48, 0.26], [0.68, 0.12]], -0.15, 89)
+	st.generate_normals()
+	return KratorKmat.smooth_and_bevel_rock_mesh(st.commit(), cos_crease)

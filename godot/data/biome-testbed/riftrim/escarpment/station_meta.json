@@ -1,0 +1,100 @@
+{
+  "biome": "riftrim",
+  "station": "escarpment",
+  "page": "biomes/riftrim/dist/riftrim.html",
+  "box": [
+    552,
+    -2832,
+    1032,
+    -2352
+  ],
+  "hero_view": {
+    "name": "Mist frills in the cloud belt",
+    "pos": [
+      784.97,
+      2739.98,
+      -2585.46
+    ],
+    "target": [
+      801.45,
+      2743.72,
+      -2608.1
+    ],
+    "agl": 10.7,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Mist frills in the cloud belt",
+      "pos": [
+        784.97,
+        2739.98,
+        -2585.46
+      ],
+      "target": [
+        801.45,
+        2743.72,
+        -2608.1
+      ],
+      "agl": 10.7,
+      "wet": false
+    },
+    {
+      "name": "Veil thread on a mist frill",
+      "pos": [
+        805.53,
+        2738.98,
+        -2600.07
+      ],
+      "target": [
+        801.45,
+        2743.72,
+        -2608.1
+      ],
+      "agl": 4.78,
+      "wet": false
+    },
+    {
+      "name": "Lobe larches",
+      "pos": [
+        843.29,
+        2740.37,
+        -2590.87
+      ],
+      "target": [
+        815.23,
+        2746.99,
+        -2610.07
+      ],
+      "agl": 10.17,
+      "wet": false
+    },
+    {
+      "name": "Mist cups and moor sponge",
+      "pos": [
+        936,
+        2737.36,
+        -2590
+      ],
+      "target": [
+        960,
+        2738.89,
+        -2606
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 19,
+    "instances": 24579,
+    "buckets": 4,
+    "triangles": 102434,
+    "materials": 34,
+    "textures": 28,
+    "records": 384,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

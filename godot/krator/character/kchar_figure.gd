@@ -151,12 +151,18 @@ static func _gsh(path: String) -> Dictionary:
 static func _build(glb: String) -> Array:
 	if _cache.has(glb):
 		return _cache[glb]
-	var g := _gsh(glb.trim_suffix(".glb") + ".gshapes.bin")
-	var H: Dictionary = g["h"]
-	var B: PackedByteArray = g["b"]
-	var o0: int = g["base"]
+	var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
+	var H: Dictionary = {"meshes": {}, "whole": false}
+	var B := PackedByteArray()
+	var o0: int = 0
+	if FileAccess.file_exists(gsh_path):
+		var g := _gsh(gsh_path)
+		H = g["h"]
+		B = g["b"]
+		o0 = g["base"]
 	var scene := _scene(glb)
-	var gen: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
+	var sks := scene.find_children("*", "Skeleton3D", true, false)
+	var gen: Skeleton3D = sks[0] if not sks.is_empty() else null
 	var built := []
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		var src: Mesh = mi.mesh
@@ -191,7 +197,7 @@ static func _build(glb: String) -> Array:
 			var nm := mat.resource_name if mat else ""
 			var mine := []
 			for sf in info["surfaces"]:
-				if sf["material"] == nm:
+				if sf["material"] == nm and (sf.has("keep") or int(sf.get("n", -1)) == arrays[Mesh.ARRAY_VERTEX].size()):
 					mine.append(sf)
 			if mine.is_empty():
 				mine.append({"n": arrays[Mesh.ARRAY_VERTEX].size(), "region": null, "pos": []})
@@ -201,6 +207,21 @@ static func _build(glb: String) -> Array:
 					var keep := B.slice(o0 + int(sf["keep"]), o0 + int(sf["keep"]) + 4 * int(sf["n"])).to_int32_array()
 					var tris := B.slice(o0 + int(sf["tris"][0]), o0 + int(sf["tris"][0]) + 4 * int(sf["tris"][1])).to_int32_array()
 					arr = _subset(arrays, keep, tris)
+				var nrm_delta: PackedVector3Array = PackedVector3Array()
+				var is_outfit_glb: bool = (not bool(sf.has("keep"))) and (not String(glb).ends_with("/base.glb"))
+				if is_outfit_glb and mat is BaseMaterial3D:
+					var bmat := mat as BaseMaterial3D
+					if bmat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+						is_outfit_glb = false
+				if is_outfit_glb and arr[Mesh.ARRAY_NORMAL] != null:
+					arr = arr.duplicate()
+					var old_n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+					var bev_n := _bevel_surface_normals(arr[Mesh.ARRAY_VERTEX], old_n, arr[Mesh.ARRAY_INDEX])
+					arr[Mesh.ARRAY_NORMAL] = bev_n
+					if whole and shapes.size() > 0:
+						nrm_delta.resize(old_n.size())
+						for qi in old_n.size():
+							nrm_delta[qi] = bev_n[qi] - old_n[qi]
 				var bs := []
 				for k in shapes.size():
 					var sh := []
@@ -216,7 +237,12 @@ static func _build(glb: String) -> Array:
 						sh[Mesh.ARRAY_VERTEX] = zero
 					if whole and k < sf.get("nrm", []).size():
 						var offn: int = o0 + int(sf["nrm"][k])
-						sh[Mesh.ARRAY_NORMAL] = B.slice(offn, offn + 12 * int(sf["n"])).to_vector3_array()
+						var snrm := B.slice(offn, offn + 12 * int(sf["n"])).to_vector3_array()
+						if nrm_delta.size() == snrm.size():
+							for qi in snrm.size():
+								var adj_n := snrm[qi] + nrm_delta[qi]
+								snrm[qi] = adj_n.normalized() if adj_n.length_squared() > 1e-8 else snrm[qi]
+						sh[Mesh.ARRAY_NORMAL] = snrm
 					else:
 						# the base's own normal: no turn either way (RELATIVE adds weight * normal before normalising)
 						sh[Mesh.ARRAY_NORMAL] = arr[Mesh.ARRAY_NORMAL]
@@ -288,7 +314,7 @@ static func _build(glb: String) -> Array:
 		if skin:
 			for k in skin.get_bind_count():
 				var bn := skin.get_bind_name(k)
-				if bn == "":
+				if bn == "" and gen != null:
 					bn = gen.get_bone_name(skin.get_bind_bone(k))
 				skin.set_bind_name(k, bn.trim_prefix("mixamorig:").trim_prefix("mixamorig_"))
 		var ground = null                 # the skin's mesh carries the ground
@@ -4916,3 +4942,83 @@ func _process(dt: float) -> void:
 	# the clip writes the hips where the base body's are; the morph moves them
 	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
 	_after_clip(dt)
+
+
+# Fast C++ skeletal animation + leg-capsule garment push for ambient crowd NPCs (skips heavy combat/cloth Verlet IK)
+func step_crowd_lod(dt: float) -> void:
+	if _clip == "":
+		return
+	_unshift()
+	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
+	player.advance(dt * cadence)
+	_pose_fade += dt * cadence
+	if not player.is_playing() and _clip != looping:
+		play(looping)
+		return
+	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
+	_grip()
+	_leg_caps()
+	if not _hangs.is_empty():
+		_hang(dt)
+	if not _tassel_map.is_empty():
+		_tassels(dt)
+
+
+# Welds coincident 0.25 mm vertices on procedural low-poly outfit meshes (`nv <= 10000`) to round off sharp 90° edges & facet seams
+# without bleeding across opposite 180° faces of thin two-sided hems (`dot > -0.35`), skipping dense 100k+ Meshy sculpts.
+static func _bevel_surface_normals(verts: PackedVector3Array, norms: PackedVector3Array, indices: Variant) -> PackedVector3Array:
+	var nv := verts.size()
+	if nv == 0 or nv > 10000 or norms.size() != nv:
+		return norms
+	var weights := PackedFloat32Array()
+	weights.resize(nv)
+	weights.fill(1e-5)
+	if indices is PackedInt32Array and (indices as PackedInt32Array).size() >= 3:
+		var ix: PackedInt32Array = indices
+		var nt := ix.size() / 3
+		for t in nt:
+			var i0 := ix[t * 3]
+			var i1 := ix[t * 3 + 1]
+			var i2 := ix[t * 3 + 2]
+			var w := (verts[i1] - verts[i0]).cross(verts[i2] - verts[i0]).length()
+			weights[i0] += w
+			weights[i1] += w
+			weights[i2] += w
+	else:
+		var nt2 := nv / 3
+		for t in nt2:
+			var j0 := t * 3
+			var w2 := (verts[j0 + 1] - verts[j0]).cross(verts[j0 + 2] - verts[j0]).length()
+			weights[j0] += w2
+			weights[j0 + 1] += w2
+			weights[j0 + 2] += w2
+
+	var buckets := {}
+	for i in nv:
+		var v := verts[i]
+		var key := Vector3i(int(roundf(v.x * 4000.0)), int(roundf(v.y * 4000.0)), int(roundf(v.z * 4000.0)))
+		if buckets.has(key):
+			(buckets[key] as Array).append(i)
+		else:
+			buckets[key] = [i]
+
+	var out := norms.duplicate()
+	for key in buckets:
+		var grp: Array = buckets[key]
+		if grp.size() <= 1:
+			continue
+		for a_raw in grp:
+			var a_idx: int = int(a_raw)
+			var n0 := norms[a_idx]
+			var acc := Vector3.ZERO
+			for b_raw in grp:
+				var b_idx: int = int(b_raw)
+				var nb := norms[b_idx]
+				var d := n0.dot(nb)
+				if d > -0.35:
+					var k_ang := smoothstep(-0.35, 0.55, d)
+					acc += nb * (weights[b_idx] * k_ang)
+			if acc.length_squared() > 1e-10:
+				var n_bev := acc.normalized()
+				out[a_idx] = n0.lerp(n_bev, 0.80).normalized()
+	return out

@@ -24,33 +24,80 @@ float wk_noise_p(vec2 p, float per) {
 }
 
 // ---- FLOW: ripples advected along the current (the flow-map trick), rougher on the rapids
+// Upgraded with derivative-based Gaussian Nyquist anti-aliasing (fwidth), rotated multi-octave organic wavelets,
+// and filtered slope-variance output for LEAN/Toksvig roughness compensation — eliminating sinusoidal Moiré rings!
 uniform int wk_rip_n = 0;
 uniform vec4 wk_rip[4];                          // (slope, 2 pi / wavelength, cos a, sin a): a turned from the current
 uniform vec4 wk_flow_t = vec4(0.25, 4.0, 1.147, 1.891);   // (phases per second, seconds per phase, 0.37 l0, 0.61 l0)
 uniform vec4 wk_flow_r = vec4(0.012, 0.07, 2.4, 1.6);     // (rapids from, rapids to, rapids gain, edge m)
 uniform vec2 wk_flow_f = vec2(0.75, 0.45);                 // foam: (rapids, edge)
 
-vec2 wk_rip_g(vec2 q, vec2 c) {
+vec2 wk_noise_grad(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+	float a = wk_hash(i);
+	float b = wk_hash(i + vec2(1.0, 0.0));
+	float c = wk_hash(i + vec2(0.0, 1.0));
+	float d = wk_hash(i + vec2(1.0, 1.0));
+	float k0 = b - a;
+	float k1 = c - a;
+	float k2 = a - b - c + d;
+	return 2.0 * du * vec2(k0 + k2 * u.y, k1 + k2 * u.x);
+}
+
+// Returns vec3(grad.x, grad.y, filtered_slope_variance)
+vec3 wk_rip_g_aa(vec2 q, vec2 c) {
 	vec2 g = vec2(0.0);
+	float var_lost = 0.0;
+	// Organic domain warp breaks planar wavefront collinearity across wide rivers
+	vec2 warp = vec2(wk_noise(q * 0.11 + 3.1) - 0.5, wk_noise(q * 0.11 + vec2(17.4, 9.2)) - 0.5) * 1.35;
+	vec2 qw = q + warp;
 	for (int i = 0; i < 4; i++) {
 		if (i >= wk_rip_n) break;
 		vec2 d = vec2(c.x * wk_rip[i].z - c.y * wk_rip[i].w, c.y * wk_rip[i].z + c.x * wk_rip[i].w);
-		g += cos((q.x * d.x + q.y * d.y) * wk_rip[i].y) * wk_rip[i].x * d;
+		float ph_lin = (q.x * d.x + q.y * d.y) * wk_rip[i].y;
+		float fw = fwidth(ph_lin);
+		// Attenuate well before Nyquist (pi rad/px) so zero sinusoidal Moiré aliases ever form
+		float atten = exp(-0.85 * fw * fw);
+		float amp = wk_rip[i].x;
+		float ph = (qw.x * d.x + qw.y * d.y) * wk_rip[i].y;
+		g += cos(ph) * (amp * atten) * d;
+		var_lost += 0.5 * amp * amp * (1.0 - atten * atten);
 	}
-	return g;
+	// Multi-octave rotated non-periodic capillary wavelets for natural water texture close-up
+	const mat2 R = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
+	vec2 qp = q * 0.42;
+	float f_amp = 0.042;
+	for (int j = 0; j < 3; j++) {
+		float fw_n = max(length(dFdx(qp)), length(dFdy(qp)));
+		float att_n = exp(-2.4 * fw_n * fw_n);
+		g += wk_noise_grad(qp) * (f_amp * att_n);
+		var_lost += 0.5 * f_amp * f_amp * (1.0 - att_n * att_n);
+		qp = R * qp * 2.13 + vec2(11.7, 5.3);
+		f_amp *= 0.55;
+	}
+	return vec3(g, var_lost);
 }
-vec3 wk_flow_n(vec2 p, vec2 v, float slope) {
+
+vec4 wk_flow_n_aa(vec2 p, vec2 v, float slope) {
 	float p0 = fract(atm_wave_t * wk_flow_t.x);
 	float p1 = fract(p0 + 0.5);
 	float T = wk_flow_t.y;
 	float sp = length(v);
 	vec2 c = sp > 1.0e-6 ? v / sp : vec2(1.0, 0.0);
-	vec2 g0 = wk_rip_g(p - v * p0 * T, c);
-	vec2 g1 = wk_rip_g(p - v * p1 * T + wk_flow_t.zw, c);
+	vec3 g0 = wk_rip_g_aa(p - v * p0 * T, c);
+	vec3 g1 = wk_rip_g_aa(p - v * p1 * T + wk_flow_t.zw, c);
 	float w0 = 1.0 - abs(2.0 * p0 - 1.0);
 	float k = 1.0 + wk_flow_r.z * smoothstep(wk_flow_r.x, wk_flow_r.y, slope);
-	vec2 s = (g0 * w0 + g1 * (1.0 - w0)) * k;
-	return normalize(vec3(-s.x, 1.0, -s.y));
+	vec2 s = (g0.xy * w0 + g1.xy * (1.0 - w0)) * k;
+	float v_lost = (g0.z * w0 + g1.z * (1.0 - w0)) * (k * k);
+	return vec4(normalize(vec3(-s.x, 1.0, -s.y)), v_lost);
+}
+
+vec3 wk_flow_n(vec2 p, vec2 v, float slope) {
+	return wk_flow_n_aa(p, v, slope).xyz;
 }
 float wk_flow_foam(float slope, float bank) {
 	return max(wk_flow_f.x * smoothstep(wk_flow_r.x, wk_flow_r.y, slope), wk_flow_f.y * (1.0 - smoothstep(0.0, wk_flow_r.w, bank)));
@@ -85,21 +132,44 @@ uniform vec4 wk_still_d[4];                      // (cos a, sin a, 0, 0)
 uniform vec4 wk_fountain = vec4(0.0, 0.0, 0.0, 0.0);      // (x, z, on, 0)
 uniform vec4 wk_fountain_k = vec4(1.667, 0.7, 0.333, 0.0); // (1 / ring wavelength, cycles per second, 1 / decay r, 0)
 
-vec3 wk_still_n(vec2 p) {
+vec4 wk_still_n_aa(vec2 p) {
 	vec2 s = vec2(0.0);
+	float var_lost = 0.0;
+	// Strong multi-scale organic domain warp breaks planar corduroy striping on calm rimstone pools & tarns
+	vec2 warp = vec2(
+		wk_noise(p * 0.23 + 5.7) - 0.5 + 0.55 * (wk_noise(p * 0.61 + 19.3) - 0.5),
+		wk_noise(p * 0.23 + vec2(13.2, 4.9)) - 0.5 + 0.55 * (wk_noise(p * 0.61 + vec2(7.1, 23.8)) - 0.5)
+	) * 1.65;
+	vec2 pw = p + warp;
 	for (int i = 0; i < 4; i++) {
 		if (i >= wk_still_count) break;
-		float c = cos(6.283185307 * (fract(p.x * wk_still[i].y) + fract(p.y * wk_still[i].z) - fract(atm_wave_t * wk_still[i].w))) * wk_still[i].x;
+		float ph_lin = 6.283185307 * (p.x * wk_still[i].y + p.y * wk_still[i].z);
+		float fw = fwidth(ph_lin);
+		float atten = exp(-1.65 * fw * fw);
+		float amp = wk_still[i].x * 0.38;
+		float c = cos(6.283185307 * (pw.x * wk_still[i].y + pw.y * wk_still[i].z - fract(atm_wave_t * wk_still[i].w))) * (amp * atten);
 		s += c * wk_still_d[i].xy;
+		var_lost += 0.5 * amp * amp * (1.0 - atten * atten);
 	}
+	// Subtle non-directional capillary wavelet shimmer
+	vec2 qp = p * 0.55 + vec2(atm_wave_t * 0.08, -atm_wave_t * 0.06);
+	float fw_n = max(length(dFdx(qp)), length(dFdy(qp)));
+	float att_n = exp(-2.8 * fw_n * fw_n);
+	s += wk_noise_grad(qp) * (0.008 * att_n);
 	if (wk_fountain.z > 0.5) {
 		vec2 dv = p - wk_fountain.xy;
 		float r = length(dv);
 		if (r > 1.0e-6) {
-			float c = cos(6.283185307 * (fract(r * wk_fountain_k.x) - fract(atm_wave_t * wk_fountain_k.y))) * 0.06 * exp(-r * wk_fountain_k.z);
+			float fw_f = fwidth(r * wk_fountain_k.x * 6.283185307);
+			float att_f = exp(-1.2 * fw_f * fw_f);
+			float c = cos(6.283185307 * (fract(r * wk_fountain_k.x) - fract(atm_wave_t * wk_fountain_k.y))) * 0.045 * att_f * exp(-r * wk_fountain_k.z);
 			s += c * dv / r;
 		}
 	}
-	return normalize(vec3(-s.x, 1.0, -s.y));
+	return vec4(normalize(vec3(-s.x, 1.0, -s.y)), var_lost);
+}
+
+vec3 wk_still_n(vec2 p) {
+	return wk_still_n_aa(p).xyz;
 }
 #endif

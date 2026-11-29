@@ -45,13 +45,17 @@ function buildXaWall(G,o){reseed(31411+(o.v|0));const V=xV(o),L=24,H=V===2?5.5:8
 function buildXaGate(G,o){reseed(31421+(o.v|0));const V=xV(o),TH=V===2?17:13,GW=11,GH=10,GD=7;
  const stone=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash)),tile=xC(xPick(XPAL.tile)),tim=xC(xPick(XPAL.dark)),gold=xC(xPick(XPAL.gold));
  vnReg('City gate',0,0,12,TH+6);
- for(const s of[-1,1]){if(V===1){xnWall(s*(GW/2+3.6),0,0,7,TH,7,0,stone,'dressed');xnCrenel(s*(GW/2+3.6),TH,0,6.2,6.2,0,1.2,stone,{item:'vStone',pointed:true});xnGiltRoof(s*(GW/2+3.6),TH+.5,0,3.6,3.6,0,{frame:1.2,over:.7});}   // v1: square towers with gilt roofs
-  else xnXETower(s*(GW/2+3.4),0,0,3.8,TH,stone,tile);}
+ for(const s of[-1,1]){if(V===1){xnWall(s*(GW/2+3.6),0,0,7,TH,7,0,stone,'dressed');xnCrenel(s*(GW/2+3.6),TH,0,6.2,6.2,0,1.2,stone,{item:'vStone',pointed:true});xnGiltRoof(s*(GW/2+3.6),TH+.1,0,4.2,4.2,0,{frame:3.15,over:.75,noStair:true});}   // v1: square towers with gilt roofs
+  else xnXETower(s*(GW/2+3.4),0,0,3.8,TH,stone,tile);
+  vnDoor(s*(GW/2+3.5),0,-3.5,Math.PI,1.1,2.2,'vStone',stone,tim,false);}
  xnWall(0,0,0,GW,GH,GD,0,wash,'wash');xnIwan(0,0,GD/2,0,8.4,GH-.6,1.5,wash,{guldasta:true});
  xnDoorway(0,0,-GD/2,Math.PI,5.4,7);kput('xArchS',[0,0,-GD/2-.2],qEuler(0,Math.PI,0),[7.4,8.4,.4],stone);
  for(const s of[-1,1])kput('vWood',[s*1.5,0+3.2,GD/2+1.0],qEuler(0,s*.5,0),[2.6,6.2,.14],tim);for(let k=0;k<4;k++)vB('vIron',0,1+k*1.6,GD/2+1.1,5.2,.08,.04,0,xC(0x2e2a26));
  xnFlatRoof(0,GH,0,GW,GD,0,wash,{band:true,gold:true,parapet:false});xnCrenel(0,GH+.3,0,GW+.2,GD+.2,0,1.2,wash,{pointed:true});
- if(V===2)xnDome(0,GH+.5,0,2.8,'T',{drum:1.6,c:tile,fin:1.4});else xnGiltRoof(0,GH+.5,0,5.6,3.6,0,{frame:1.8,over:.9});xnRoundel(0,GH-1.0,GD/2+1.52,0,1.4);
+ if(V===2)xnDome(0,GH+.5,0,2.8,'T',{drum:1.6,c:tile,fin:1.4});else xnGiltRoof(0,GH+.35,0,5.6,3.6,0,{frame:3.15,over:.9,noStair:true});xnRoundel(0,GH-1.0,GD/2+1.52,0,1.4);
+ /* rear stone guard stair up to the gatehouse wall-walk & tower doors */
+ {const nSt=Math.round((GH+.3)/.22),tr=.28;for(let k=0;k<nSt;k++)vB('vStone',GW/2+1.2,-0,-GD/2-.9-k*tr,1.6,(GH+.3)*(nSt-k)/nSt,tr+.02,0,stone);
+  for(const s of[-1,1])vnDoor(s*(GW/2+.2),GH+.35,0,-s*Math.PI/2,1.0,2.1,'vStone',stone,tim,false);}
  for(const s of[-1,1])xnFlagpole(s*4.6,GH+.4,-1.6,4,xC(XPAL.saffron));
  xnPennants([-(GW/2+3.4),TH+3.6,0],[GW/2+3.4,TH+3.6,0],10);
  // a stub of wall each side, the road through, lamps on the towers
@@ -80,7 +84,7 @@ function buildXaFortress(G,o){reseed(31431+(o.v|0));const V=xV(o),RH=4,CW=42,CD=
  xnCrenel(0,RH+UT,-12.5,7.2,7.2,0,1.3,stone,{item:'vStone',pointed:true});xnGiltRoof(0,RH+UT+.4,-12.5,4.4,4.4,0,{frame:1.4,over:.8});
  // the bailey: a well, stables against the wall, spear racks, pennants from the tower
  xnPave(0,RH,8,20,10,0,stone,2.4);vPst('vPostS',-8,RH,6,.8,.8,stone);vB('vDarkB',-8,RH+.8,6,1,.03,1,0);
- vB('xWashB',-14,RH,-4,6,3.2,14,0,wash);vnShedRoof(-14,RH+3.2,-4,6.4,14.4,1,-Math.PI/2,'xTilesB',tile,.4);for(const z of[-8,-4,0])vnDoor(-11,RH,-4+z,Math.PI/2,1.4,2.2,'vWood',tim,tim,false);
+ vB('xWashB',-14,RH,-4,6,3.2,14,0,wash);vnShedRoof(-14,RH+3.2,-4,14.4,6.4,1,Math.PI/2,'xTilesB',tile,.4);for(const z of[-8,-4,0])vnDoor(-11,RH,-4+z,Math.PI/2,1.4,2.2,'vWood',tim,tim,false);
  for(const s of[-1,1])xnXGSpears(s*5,RH,10,0,7);for(const s of[-1,1]){xnPennants([0,RH+UT+2,-12.5],[s*(cx-1),RH+CH+2.6,cz-1.6],14);}
  if(xLit()){for(const s of[-1,1])vnLampPost(s*4,RH,cz-4,3.4);}xnFolk(0,RH,8,4,3);vnFolk(0,CD/2+6,3,2);}
 // ---------------------------------------------------------------- the city watch

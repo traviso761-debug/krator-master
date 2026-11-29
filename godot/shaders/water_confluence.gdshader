@@ -3,7 +3,7 @@
 // the bank distance, foam from the slope and the bank, the ripples advected by wk_flow_n along its blended current), its alpha times the disc's
 // weight, a faint churn where the currents meet. CUSTOM0 = (vx, vz, slope, bank), CUSTOM1 = (fade, meet).
 shader_type spatial;
-render_mode blend_mix, cull_back, depth_draw_opaque;
+render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water_kinds.gdshaderinc"
@@ -44,5 +44,6 @@ void fragment() {
 	if (bk_on) {
 		n = wb_breakup_f(n, v_w, v);
 	}
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	vec3 vn_c = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	NORMAL = FRONT_FACING ? vn_c : -vn_c;
 }

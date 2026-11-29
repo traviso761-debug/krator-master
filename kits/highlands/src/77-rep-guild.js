@@ -71,7 +71,7 @@ function buildHlRepGuildAlch(G,o){reseed(21011+(o.v|0));const LX=-12,LZ=3,W=20,D
  for(const x of[LX-3,LX+3]){vnChimney(x,y3+1,LZ+2.6,6.4,.24,true);kput('vConeI',[x,y3+7.5,LZ+2.6],null,[.5,.5,.5]);}
  rod(LX-W/2-.4,top-.6,LZ,3);rod(LX+W/2+.4,top-.6,LZ,3);
  // acid shed on the west end: salvage roof, carboys and barrels
- vnFrame(LX-W/2-2,0,LZ,3.6,2.8,D-1,0,tar,.12);vnShedRoof(LX-W/2-2,2.8,LZ,4,D,.8,-Math.PI/2,'vCorr',null,.3,.1);
+ vnFrame(LX-W/2-2,0,LZ,3.6,2.8,D-1,0,tar,.12);vnShedRoof(LX-W/2-2,2.8,LZ,D,4,.8,-Math.PI/2,'vCorr',null,.3,.1);
  for(let i=0;i<5;i++){hnBarrel(LX-W/2-1.2-rr(0,1.6),0,LZ-3+i*1.3,.32,.85,hC(vPick([0x6a5a48,0x8a3a2a,0x3a5a4a])));}
  hlRngSkip(6);FURNISH('hl_rep_carboys',LX-W/2-2.85,0,LZ-1.1,0,{v:0});   // six carboys in their crates (6 colours)
  // the magazines: bermed cells, stone portals, iron doors, blast walls, lightning masts, a fence with pennants

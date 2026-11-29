@@ -1,0 +1,70 @@
+{
+  "biome": "oidong",
+  "station": "passes",
+  "page": "biomes/oidong/dist/oidong-passes.html",
+  "box": [
+    -344,
+    -56,
+    136,
+    424
+  ],
+  "hero_view": {
+    "name": "The pass",
+    "pos": [
+      -260,
+      5048.24,
+      180.19
+    ],
+    "target": [
+      140,
+      5043.33,
+      196.44
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The pass",
+      "pos": [
+        -260,
+        5048.24,
+        180.19
+      ],
+      "target": [
+        140,
+        5043.33,
+        196.44
+      ],
+      "agl": 6,
+      "wet": false
+    },
+    {
+      "name": "Cairns at the saddle",
+      "pos": [
+        70,
+        5043.1,
+        213.32
+      ],
+      "target": [
+        120,
+        5042.31,
+        195.2
+      ],
+      "agl": 2.2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 5,
+    "instances": 7785,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 4,
+    "textures": 2,
+    "records": 9,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

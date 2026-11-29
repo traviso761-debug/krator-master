@@ -50,6 +50,7 @@ static func build(sec: Dictionary, box = null, atm: Object = null, spacing := 2.
 		rep["surfaces"] += 1
 		if r.get("kind") in ["flow", "fall", "still"]:
 			var k := KWater.from_record(r, sec, atm)
+			k.set_meta("raw", r)
 			by_id[k.id] = k
 			var knodes := _kind_nodes(k, opts)
 			for mi in knodes:
@@ -440,10 +441,21 @@ static func _kind_nodes(k: KWater, opts := {}) -> Array:
 		if idx.is_empty():
 			return out
 		var mi: MeshInstance3D = mk.call(_mesh(v, idx, null, null, null, false, true), SHADERS["still"], "")
+		var smat := mi.material_override as ShaderMaterial
 		if L.has("colour"):
-			(mi.material_override as ShaderMaterial).set_shader_parameter("colour", _lin(L["colour"]))
+			smat.set_shader_parameter("colour", _lin(L["colour"]))
+		var raw_d: Dictionary = k.get_meta("raw", {}) if k.has_meta("raw") and k.get_meta("raw") is Dictionary else {}
+		if raw_d.get("thermal") is Dictionary:
+			var th: Dictionary = raw_d["thermal"]
+			var tk := str(th.get("kind", "pool"))
+			var tx0 := float(th.get("x", 0.0)) - ox
+			var tz0 := float(th.get("z", 0.0)) - oz
+			var tr0 := maxf(float(th.get("r", 6.0)), 1.0)
+			var t_temp := clampf(float(th.get("temp", 0.65)), 0.0, 1.0)
+			smat.set_shader_parameter("thermal_mode", 2 if (tk == "prismatic" or tr0 >= 18.0) else 1)
+			smat.set_shader_parameter("thermal_center", Vector4(tx0, tz0, tr0, t_temp))
 		if opts.get("breakup"):
-			_breakup_on(mi.material_override as ShaderMaterial, opts["breakup"], false, k.period)
+			_breakup_on(smat, opts["breakup"], false, k.period)
 		mi.set_meta("krator", {"id": k.id, "name": k.name, "kind": "still", "level": y})
 		out.append(mi)
 	return out

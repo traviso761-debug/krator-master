@@ -1,7 +1,7 @@
 {
   "format": "krator-kits-golden",
   "version": 1,
-  "kitCount": 28,
+  "kitCount": 51,
   "keyCases": [
     {
       "in": [
@@ -96,7 +96,9 @@
         "variants": 2,
         "wealth": "poor",
         "family": "misc",
-        "types": [],
+        "types": [
+          "dwelling-single"
+        ],
         "doorH": 3.2,
         "access": "ground",
         "tier": 2
@@ -127,7 +129,7 @@
     }
   ],
   "candidates": {
-    "harbourPoorCount": 2,
+    "harbourPoorCount": 15,
     "harbourPoorFirst5": [
       {
         "qkey": "dilihan:dil_house_poor_dogtrot",
@@ -136,9 +138,21 @@
       {
         "qkey": "dilihan:dil_house_poor_yard",
         "weight": 0.07143
+      },
+      {
+        "qkey": "islanders:iw-hut-scrap",
+        "weight": 0.00258
+      },
+      {
+        "qkey": "islanders:iw-hut-fisher",
+        "weight": 0.00258
+      },
+      {
+        "qkey": "islanders:iw-house-shared",
+        "weight": 0.00258
       }
     ],
-    "giantCount": 43,
+    "giantCount": 34,
     "giantAllYeti": true,
     "pinnedCands": [
       "xanadu:xa_poor_a"

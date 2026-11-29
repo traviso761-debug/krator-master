@@ -60,7 +60,7 @@ const XPALOPO_WALL=new Set(['xWashB','xEarthB','vPlaster','vWood@wall','vStone@w
 const _xaKputPalopo=kput;
 kput=function(name,p,q,s,c){const C=VERN.cur;if(!C||!C.o.palopo||C.palBusy)return _xaKputPalopo(name,p,q,s,c);const P=C.pal;
  const bigBox=(name==='vWood'||name==='vStone')&&Array.isArray(s)&&s[0]>=6&&s[1]>=2.6&&s[2]>=6;   // the board and brick storeys of the Turkish houses
- if(XPALOPO_WALL.has(name)||bigBox){const S=Array.isArray(s)?s:[s,s,s];if(S[0]>=2.4&&S[1]>=2.0&&S[2]>=1.2)C.walls.push({name,p,q,s:S});return _xaKputPalopo(name,p,q,s,P.base);}
+ if(XPALOPO_WALL.has(name)||bigBox){const S=Array.isArray(s)?s:[s,s,s];if(!C.inBay&&S[0]>=2.4&&S[1]>=2.0&&S[2]>=1.2)C.walls.push({name,p,q,s:S});return _xaKputPalopo(name,p,q,s,P.base);}
  if((name==='vWinLit'||name==='vWinGlass'||name==='vDarkB'||name==='vWinClear'||name==='vDoorLeaf'||name==='xStainedB')&&Array.isArray(s)&&s[0]>.35&&s[1]>.35)C.opens.push({p,q,s});   // an opening: the mural fitting avoids it
  if(name==='xPaint'&&c&&(c.r>.03||c.g>.03||c.b>.03))return _xaKputPalopo(name,p,q,s,P.trim);          // painted trim goes orange / yellow; the black surrounds stay black
  if(name==='vWood'&&Array.isArray(s)&&s[1]<.4&&Math.max(s[0],s[2])>1)return _xaKputPalopo(name,p,q,s,P.trim);   // lintels, sills, head beams
@@ -76,16 +76,20 @@ function xaPalopoPaint(C){C.palBusy=true;const P=C.pal;let i=0;
    const tilt=Math.atan2((1-kz)*half,H);const qf=q.clone().multiply(qEuler(0,Math.atan2(f[0],f[2]),0)).multiply(qEuler(-tilt,0,0));
    const n=new THREE.Vector3(f[0],0,f[2]).applyQuaternion(q);const off=half*(1+kz)/2+.07;
    const c=[wl.p[0]+n.x*off,cy,wl.p[2]+n.z*off];
-   const up=new THREE.Vector3(0,1,0).applyQuaternion(qf);const at=(dy,dz)=>[c[0]+up.x*dy+n.x*dz,c[1]+up.y*dy,c[2]+up.z*dy+n.z*dz];
-   _xaKputPalopo(i%2?'xPalBand':'xPalZig',at(H*.5-.55,0),qf,[len-.5,.6,1],null);
-   if(H>2.6)_xaKputPalopo(i%2?'xPalZig':'xPalBand',at(-H*.5+.7,0),qf,[len-.5,.6,1],null);
-   if(H>2.6&&len>3.2){const m0=Math.min(len*.62,H*.86);const right=new THREE.Vector3(1,0,0).applyQuaternion(qf);
-    // FITTING: obstacles are the openings on or near this face and anything standing in front of it (a cumba, a
-    // jharokha, a portico), projected into the face frame (u along, v up); a motif is placed at the clear spot
-    // nearest its preferred position, shrinking through four sizes before giving up.
-    const obs=[];const proj=(o,front)=>{const d=[o.p[0]-c[0],o.p[1]-c[1],o.p[2]-c[2]];const dep=d[0]*n.x+d[2]*n.z;if(dep<-.6||dep>(front?3.5:1.6))return;
-     obs.push({u:d[0]*right.x+d[2]*right.z,v:d[1],hu:Math.max(o.s[0],o.s[2])/2+.1,hv:o.s[1]/2+.1});};
-    for(const o of C.opens)proj(o,false);for(const o of C.walls)if(o!==wl){const dd=[o.p[0]-c[0],o.p[2]-c[2]];if(dd[0]*n.x+dd[1]*n.z>.3)proj({p:[o.p[0],o.p[1]+(o.name.startsWith('xBat')||o.name.startsWith('xWall')?o.s[1]/2:0),o.p[2]],s:o.s},true);}
+   const up=new THREE.Vector3(0,1,0).applyQuaternion(qf),right=new THREE.Vector3(1,0,0).applyQuaternion(qf);
+   const at=(dy,dz)=>[c[0]+up.x*dy+n.x*dz,c[1]+up.y*dy,c[2]+up.z*dy+n.z*dz];
+   const obs=[];const proj=(o,front)=>{const d=[o.p[0]-c[0],o.p[1]-c[1],o.p[2]-c[2]];const dep=d[0]*n.x+d[2]*n.z;if(dep<-.6||dep>(front?3.5:1.6))return;
+    obs.push({u:d[0]*right.x+d[2]*right.z,v:d[1],hu:Math.max(o.s[0],o.s[2])/2+.12,hv:o.s[1]/2+.12});};
+   for(const o of C.opens)proj(o,false);for(const o of C.walls)if(o!==wl){const dd=[o.p[0]-c[0],o.p[2]-c[2]];if(dd[0]*n.x+dd[1]*n.z>.3)proj({p:[o.p[0],o.p[1]+(o.name.startsWith('xBat')||o.name.startsWith('xWall')?o.s[1]/2:0),o.p[2]],s:o.s},true);}
+   const putBand=(bItem,bv)=>{
+    const cuts=obs.filter(o=>Math.abs(o.v-bv)<o.hv+.32).map(o=>[o.u-o.hu,o.u+o.hu]).sort((a,b)=>a[0]-b[0]);
+    let cu=-len/2+.25;const uEnd=len/2-.25;
+    for(const [ca,cb] of cuts){if(ca-cu>=.8){const uc=(cu+Math.min(uEnd,ca))/2,uw=Math.min(uEnd,ca)-cu,bp=at(bv,0);_xaKputPalopo(bItem,[bp[0]+right.x*uc,bp[1],bp[2]+right.z*uc],qf,[uw,.6,1],null);}cu=Math.max(cu,cb);}
+    if(uEnd-cu>=.8){const uc=(cu+uEnd)/2,uw=uEnd-cu,bp=at(bv,0);_xaKputPalopo(bItem,[bp[0]+right.x*uc,bp[1],bp[2]+right.z*uc],qf,[uw,.6,1],null);}
+   };
+   putBand(i%2?'xPalBand':'xPalZig',H*.5-.55);
+   if(H>2.6)putBand(i%2?'xPalZig':'xPalBand',-H*.5+.7);
+   if(H>2.6&&len>3.2){const m0=Math.min(len*.62,H*.86);
     const clear=(u,v,h)=>!obs.some(o=>Math.abs(o.u-u)<o.hu+h&&Math.abs(o.v-v)<o.hv+h);
     const want=len>9?[-len/4,len/4]:[0];let placed=0;
     for(let j=0;j<want.length;j++){let best=null;

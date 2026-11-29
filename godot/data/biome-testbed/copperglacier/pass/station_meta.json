@@ -1,0 +1,56 @@
+{
+  "biome": "copperglacier",
+  "station": "pass",
+  "page": "biomes/copperglacier/dist/copperglacier-pass.html",
+  "box": [
+    -912,
+    144,
+    -432,
+    624
+  ],
+  "hero_view": {
+    "name": "Crevasses",
+    "pos": [
+      -685.16,
+      3722.88,
+      370.41
+    ],
+    "target": [
+      -645.16,
+      3716.32,
+      400.41
+    ],
+    "agl": 14.07,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Crevasses",
+      "pos": [
+        -685.16,
+        3722.88,
+        370.41
+      ],
+      "target": [
+        -645.16,
+        3716.32,
+        400.41
+      ],
+      "agl": 14.07,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 7,
+    "instances": 1377,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 12,
+    "textures": 10,
+    "records": 76,
+    "errors": 0,
+    "hazards": 69
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

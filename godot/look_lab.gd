@@ -28,6 +28,10 @@ var swatches: Array = []      # [{id, lib, cls, tris}]
 var bench: Node3D             # the swatches and the eye, turned so the sun rakes the walls at the first hour
 var _debug := 0
 var _shot_frames := 0
+var _inspect_on := false
+var _tip_panel: PanelContainer = null
+var _tip_lbl: Label = null
+var _btn_insp: Button = null
 
 
 func _ready() -> void:
@@ -78,6 +82,26 @@ func _ready() -> void:
 		bg.position = Vector2(-12, 10)
 		bg.pressed.connect(func(): KratorGalleryNav.return_to_gallery(get_tree()))
 		layer.add_child(bg)
+		_btn_insp = KratorHostUI._make_btn("Inspect (I)", "Hover swatches to inspect material ID, weathering class & shader status (I)", true)
+		_btn_insp.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		_btn_insp.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_btn_insp.position = Vector2(-132, 10)
+		_btn_insp.toggled.connect(func(on: bool):
+			_inspect_on = on
+			if not on and _tip_panel != null:
+				_tip_panel.visible = false
+		)
+		layer.add_child(_btn_insp)
+		_tip_panel = PanelContainer.new()
+		_tip_panel.visible = false
+		_tip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tip_panel.add_theme_stylebox_override("panel", KratorHostUI._box_style(Color(0.065, 0.062, 0.052, 0.94), Color(0.52, 0.84, 0.96, 0.92), 5, 9, 6))
+		_tip_lbl = Label.new()
+		_tip_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tip_lbl.add_theme_font_size_override("font_size", 11)
+		_tip_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 0.98))
+		_tip_panel.add_child(_tip_lbl)
+		layer.add_child(_tip_panel)
 
 	var floor_mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -170,6 +194,7 @@ func _swatch(k: int, src: ShaderMaterial, lib: String, cls: String, tris: int) -
 	mi.mesh = st.commit()
 	mi.material_override = mat
 	mi.position = at
+	mi.set_meta("swatch_idx", k)
 	bench.add_child(mi)
 	var ball := MeshInstance3D.new()
 	var sp := SphereMesh.new()
@@ -180,6 +205,7 @@ func _swatch(k: int, src: ShaderMaterial, lib: String, cls: String, tris: int) -
 	bmat.set_shader_parameter("uv_scale", Vector3(2.83 / tile.x, 1.41 / tile.y, 1.0))   # the ball's girth and half girth, in tiles
 	ball.material_override = bmat
 	ball.position = at + Vector3(3.9, 1.75, 0.5)
+	ball.set_meta("swatch_idx", k)
 	bench.add_child(ball)
 	var lab := Label3D.new()
 	var amt := KratorWeather.amounts(lib if lib.contains(".") or lib.contains("/") else null, lib)
@@ -252,6 +278,38 @@ func _process(dt: float) -> void:
 		v.y -= 1.0
 	if v != Vector3.ZERO:
 		cam.position += (cam.transform.basis * Vector3(v.x, 0, v.z) + Vector3(0, v.y, 0)) * 6.0 * dt
+	if _tip_panel != null and (_inspect_on or Input.is_key_pressed(KEY_ALT)):
+		var mpos := get_viewport().get_mouse_position()
+		var ro := cam.project_ray_origin(mpos)
+		var rd := cam.project_ray_normal(mpos)
+		var best_k := -1
+		var best_d := 1e9
+		for ch: Node in bench.get_children():
+			if ch is MeshInstance3D and ch.has_meta("swatch_idx"):
+				var smi := ch as MeshInstance3D
+				if smi.mesh == null:
+					continue
+				var inv := smi.global_transform.affine_inverse()
+				var hb: Variant = smi.mesh.get_aabb().intersects_ray(inv * ro, (inv.basis * rd).normalized())
+				if hb is Vector3:
+					var dp := ro.distance_to(smi.global_transform * (hb as Vector3))
+					if dp < best_d:
+						best_d = dp
+						best_k = int(smi.get_meta("swatch_idx"))
+		if best_k >= 0 and best_k < swatches.size():
+			var sw: Dictionary = swatches[best_k]
+			_tip_lbl.text = "%s  (id: %s)\nTags: class:%s · tier:%s · weather:%.2f · detail:%.2f\nStatus: %d tris · %.1f m away · view:%s" % [
+				str(sw["lib"]), str(sw["id"]), str(sw["cls"]), str(look.get("tier", "high")),
+				float(look.get("weather", 0.0)), float(look.get("detail", 0.0)),
+				int(sw["tris"]), best_d, DEBUG_NAMES[_debug],
+			]
+			_tip_panel.reset_size()
+			_tip_panel.position = mpos + Vector2(16, 16)
+			_tip_panel.visible = true
+		else:
+			_tip_panel.visible = false
+	elif _tip_panel != null:
+		_tip_panel.visible = false
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
@@ -291,6 +349,11 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 			look["aridity"] = 0.5 if ar < 0.25 else (1.0 if ar < 0.75 else 0.0)
 		KEY_V:
 			_debug = (_debug + 1) % DEBUG_VIEWS.size()
+		KEY_I:
+			_inspect_on = not _inspect_on
+			if _btn_insp != null:
+				_btn_insp.set_pressed_no_signal(_inspect_on)
+			return
 		_:
 			return
 	_apply()

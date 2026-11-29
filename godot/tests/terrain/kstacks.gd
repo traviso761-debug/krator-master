@@ -976,31 +976,41 @@ static func chimney(o: Dictionary, seed: int) -> Dictionary:
 	var bedH := maxf(float(_chp(o, F, "bed", H / 12)), 1.5)
 	var ctx := {"H": H, "wall": wall, "I": I, "LG": LG, "LW": LW, "bedH": bedH, "se": se, "ry": ry, "lob": lob, "ns": ns}
 	var radAt := func(u): return _rad_at(R0, taper, fl, u)
-	var FBLEND := minf(0.12, maxf(0.03, (cut - fork) * 0.45))
-	var NECK := 0.52 if mouths == 2 else 0.64
-	var NBLEND := minf(0.3, fork * 0.6)
-	var radTrunk: Callable = (func(u): return radAt.call(u) * (1.0 - (1.0 - NECK) * sm(fork - NBLEND, fork, u))) if mouths > 1 else radAt
+	var FBLEND := minf(0.18, maxf(0.05, (cut - fork) * 0.5))
+	var u0b := maxf(0.0, fork - FBLEND)
+	var NECK := 0.38 if mouths == 2 else 0.34
+	var off0 := tan(lean) * H
+	var trunkC := func(u): return [x + cos(la) * off0 * u, z + sin(la) * off0 * u]
+	var radTrunk: Callable = (func(u): return radAt.call(u) * (1.0 - (1.0 - NECK) * sm(u0b, fork, u))) if mouths > 1 else radAt
 	var u1: float = fork if mouths > 1 else cut
-	_ch_column(beds, ctx, 0, x, z, gC, 0, u1, radTrunk, lean, la, 0)
+	_ch_column(beds, ctx, 0, gC, 0, u1, trunkC, radTrunk, 0, minf(bedH, 1.5) if mouths > 1 else bedH)
 	if mouths > 1:
-		var blend := FBLEND
-		var u0b := maxf(0.0, fork - blend)
 		var yF := gC + u0b * H
-		var ox := cos(la) * tan(lean) * u0b * H
-		var oz := sin(la) * tan(lean) * u0b * H
 		var sp: float = _chp(o, F, "spread", 0.3)
 		var base := KRand.unit(_h(seed, [0, 842])) * TAU
+		var ru0: float = radAt.call(u0b)
+		var rfork: float = radAt.call(fork)
+		var span := maxf(1e-6, cut - u0b)
 		for m in mouths:
 			var az := base + m * TAU / mouths
-			var rf: float = radAt.call(fork) * (0.68 if mouths == 2 else 0.58)
-			var q: float = radAt.call(fork) * 0.42
-			var rfork: float = radAt.call(fork)
-			var swell := 1.08
+			var rf: float = rfork * (0.68 if mouths == 2 else 0.58)
+			var rFoot: float = ru0 * (0.60 if mouths == 2 else 0.54)
+			var q0: float = ru0 * 0.08
+			var qFork: float = rfork * (0.18 if mouths == 2 else 0.17)
+			var spM := sp * (0.8 + 0.4 * KRand.unit(_h(seed, [m, 843])))
+			var offM := tan(spM) * H
 			var RF := func(u):
-				var t := _clamp((u - u0b) / maxf(1e-6, blend * 1.8), 0.0, 1.0)
-				var sw := 1.0 + (swell - 1.0) * (1.0 - t) * (1.0 - t)
-				return maxf(rf * (radAt.call(u) / rfork) * sw, wall + 0.05)
-			_ch_column(beds, ctx, m + 1, x + ox + cos(az) * q, z + oz + sin(az) * q, yF, u0b, cut, RF, sp * (0.8 + 0.4 * KRand.unit(_h(seed, [m, 843]))), az, m + 1)
+				var sf := sm(u0b, fork, u)
+				var rb: float = rf * (radAt.call(u) / rfork)
+				return maxf(rFoot + (rb - rFoot) * sf, wall + 0.05)
+			var Cf := func(u):
+				var tc0: Array = trunkC.call(u)
+				var sf := sm(u0b, fork, u)
+				var ts := _clamp((u - u0b) / span, 0.0, 1.0)
+				var tc := ts * ts * ts * (1.4 - 0.4 * ts)
+				var q := q0 + (qFork - q0) * sf + offM * span * tc
+				return [tc0[0] + cos(az) * q, tc0[1] + sin(az) * q]
+			_ch_column(beds, ctx, m + 1, yF, u0b, cut, Cf, RF, m + 1, minf(bedH, 1.25))
 	var feet := [0]
 	if gr is Callable and state != "fallen":
 		_set_foot(beds[0], gr, sink, float(beds[0].y) + float(beds[0].h))
@@ -1086,9 +1096,9 @@ static func chimney(o: Dictionary, seed: int) -> Dictionary:
 	return rec
 
 
-static func _ch_column(beds: Array, X: Dictionary, col: int, x0: float, z0: float, y0: float, u0: float, u1: float, Rf: Callable, ln: float, az: float, tier: int) -> void:
+static func _ch_column(beds: Array, X: Dictionary, col: int, y0: float, u0: float, u1: float, Cf: Callable, Rf: Callable, tier: int, bStep: float) -> void:
 	var H: float = X.H
-	var n := maxi(2, int(jround((u1 - u0) * H / X.bedH)))
+	var n := maxi(6 if col > 0 else 2, int(jround((u1 - u0) * H / bStep)))
 	var I = X.I
 	for i in n:
 		var a := u0 + (u1 - u0) * i / n
@@ -1104,13 +1114,14 @@ static func _ch_column(beds: Array, X: Dictionary, col: int, x0: float, z0: floa
 		var th: float = float(_opt(I, "thick", 0.3)) if I != null else 0.0
 		var oa := maxf(ra - step, X.wall * 0.5 + 0.02) + th * t
 		var ob := maxf(rb - step, X.wall * 0.5 + 0.02) + th * t2
-		var off := tan(ln) * H
+		var ca: Array = Cf.call(a)
+		var cb: Array = Cf.call(b)
 		var y := y0 + (a - u0) * H
 		var h := (b - a) * H
-		var B := bed(beds.size(), y, h, x0 + cos(az) * off * (a - u0), z0 + sin(az) * off * (a - u0), oa * X.se, oa / X.se, X.ry, 0, 0, X.lob, X.ns, tier)
+		var B := bed(beds.size(), y, h, ca[0], ca[1], oa * X.se, oa / X.se, X.ry, 0, 0, X.lob, X.ns, tier)
 		B.tp = ob / oa
-		B.tx = cos(az) * off * (b - a)
-		B.tz = sin(az) * off * (b - a)
+		B.tx = float(cb[0]) - float(ca[0])
+		B.tz = float(cb[1]) - float(ca[1])
 		B.col = col
 		B.rg = 0.12
 		B.ot = 1
@@ -2103,7 +2114,7 @@ static func _chimney_mesh(B: Dictionary, opt: Dictionary, M: _Mesh, TH: Callable
 		var t1 := t_at(b, 1)
 		var c1 := c_at(b, 1)
 		var seg := maxi(10, mini(SMAX, int(jround(TAU * maxf(b.rx, b.rz) * maxf(1, t1) / step))))
-		var hollow: bool = b.get("bo") != null and b.col < 50
+		var hollow: bool = b.get("bo") != null and b.col < 50 and not (b.col == 0 and int(B.get("cols", 1)) > 1 and last)
 		var arc := [0.0]
 		for s in range(1, seg + 1):
 			var a0 := _ang(s - 1, seg)

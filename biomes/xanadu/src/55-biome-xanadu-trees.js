@@ -158,30 +158,62 @@ B[1]=function(T,st,lv){const S=SP[1],H=T.H,rb=T.rb,ti=T.seed%3;
 // from the arms. The tallest trumpet crowns the bole.
 B[2]=function(T,st,lv){const S=SP[2],H=T.H,rb=T.rb,ti=T.seed%3,nR=S.ribs;
  const rAt=u=>rb*(1-.45*u)*(1+.55*Math.exp(-u*H/2.2));
- const hB=H*rr(.34,.44),top=bole(T,S,hB,rAt,{fam:'xbarkT',flutes:7,fluteA:.10,twist:.05,buttress:.6,bh:1.6,nb:7,vs:4});
+ const hB=H*rr(.34,.42),top=bole(T,S,hB,rAt,{fam:'xbarkT',flutes:7,fluteA:.10,twist:.05,buttress:.6,bh:1.6,nb:7,vs:4});
  const fr=[C(pick(PAL.comp)),C(pick([0xff60b0,0xf080c0,0xff9ad0,0xe050a0,0xffc0e0]))];
  const leafC=vary(pick(S.leaf),.02,.06,.05);
+ const cups=[];
+ function cupClear(x,y0,y1,rOuter){
+  for(let i=0;i<cups.length;i++){const q=cups[i],hd=Math.hypot(x-q.x,y0*0-0+(0),0);void hd;
+   const dxz=Math.hypot(x-q.x,arguments[4]-q.z);
+   if(dxz<rOuter+q.r+.45&&y0<q.y1+.55&&y1>q.y0-.55)return false;}
+  return true;}
+ function ptHitsCup(px,py,pz,pad){
+  for(let i=0;i<cups.length;i++){const q=cups[i];
+   if(py>=q.y0-.35&&py<=q.y1+.45&&Math.hypot(px-q.x,pz-q.z)<q.r+pad)return true;}
+  return false;}
  function trumpet(p,R,depth,lvl){   // the cup: a ribbed funnel from the arm's tip, the rim turned out, a floor closing it
   const rings=[],n=lv===2?9:5,ph=rr(0,TAU);
   for(let i=0;i<=n;i++){const u=i/n,f=Math.pow(u,2.2),r=lerp(R*.08,R,f),yy=depth*u;rings.push({x:p.x,y:p.y+yy,z:p.z,r:r,yy:yy*3,col:barkCol(S,ti).lerp(bright(leafC,1.1),smooth(.2,.8,u))});}
   rings.push({x:p.x,y:p.y+depth+R*.04,z:p.z,r:R*1.06,yy:depth*3+1,col:bright(leafC,1.25)},{x:p.x,y:p.y+depth-R*.12,z:p.z,r:R*.8,yy:depth*3+2,col:shade(leafC,-.2)},{x:p.x,y:p.y+depth-R*.18,z:p.z,r:.05,yy:depth*3+3,col:shade(leafC,-.35)});
   st.trunk+=BIO.lathe('xbarkT',rings,lv===2?20:12,Math.max(1,Math.round(TAU*R/3)),3,(Rg,ang)=>Rg.r*(1+.06*Math.cos(nR*ang+ph)),(Rg,ang)=>.82+.18*Math.cos(nR*ang+ph));
-  // the fringe: lotus flowers standing round the rim
   const nf=lv===2?Math.round(TAU*R/.9):lv===1?Math.round(TAU*R/2):0,ph2=rr(0,TAU);
   for(let k=0;k<nf;k++){const a=ph2+k/nf*TAU,rr2=R*rr(.98,1.08),x=p.x+Math.cos(a)*rr2,z=p.z+Math.sin(a)*rr2,y=p.y+depth+rr(.1,.35);
    BIO.put('lotus',[x,y,z],qEuler(rr(-.2,.2),-a,rr(.8,1.2)),rr(.75,1.05)*Math.min(1.3,R/2.5),bright(vary(fr[k%2],.02,.08,.05),1.15),{c2:bright(C(0xfff0f4),1.05)});st.blooms++;}
-  if(lv===2&&rng()<.6){const cc=bright(C(pick(PAL.comp)),1.1);for(let k=0,m=ri(2,4);k<m;k++){const a=rr(0,TAU),d=R*rr(.2,.6);BIO.put('cup',[p.x+Math.cos(a)*d,p.y+depth-R*.08,p.z+Math.sin(a)*d],qEuler(rr(-.1,.1),rr(0,TAU),rr(-.1,.1)),rr(.5,.8),cc);st.blooms++;}}}
- const nA=lv===2?ri(S.arms[0],S.arms[1]):ri(3,5),a0=rr(0,TAU);let spread=T.crownR;
- for(let k=0;k<nA;k++){const a=a0+k*GOLD+rr(-.3,.3),reach=rr(2.5,T.crownR*1.9),rise=H*rr(.25,.6)-hB*.2,R=rr(1.6,3.2)*Math.min(1.3,H/15);
-  const o=[top.x+Math.cos(a)*rAt(hB/H)*.5,top.y-rr(.3,1.5),top.z+Math.sin(a)*rAt(hB/H)*.5],e=[T.x+Math.cos(a)*reach,T.y0+hB+rise,T.z+Math.sin(a)*reach];
-  const c=[mix(o[0],e[0],.75),mix(o[1],e[1],.15),mix(o[2],e[2],.75)];
-  const pts=arc(o,c,e,rAt(hB/H)*.38,.3,5);if(!limbOk(pts,R*.6))continue;
+  if(lv===2&&rng()<.6){const cc=bright(C(pick(PAL.comp)),1.1);for(let k=0,m=ri(2,4);k<m;k++){const a=rr(0,TAU),d=R*rr(.2,.6);BIO.put('cup',[p.x+Math.cos(a)*d,p.y+depth-R*.08,p.z+Math.sin(a)*d],qEuler(rr(-.1,.1),rr(0,TAU),rr(-.1,.1)),rr(.5,.8),cc);st.blooms++;}}
+  cups.push({x:p.x,z:p.z,y0:p.y-.15,y1:p.y+depth+R*.12,r:R*1.12});}
+ // 1. Place the tallest crown trumpet FIRST on a central stem ending cleanly at the funnel's narrow base (never piercing its saucer)
+ const Rc=rr(2.5,3.7)*Math.min(1.25,H/15),dc=Rc*rr(.58,.72),yc=top.y+H*rr(.46,.56);
+ const rStem0=rAt(hB/H)*.46,rStem1=Math.max(.14,Rc*.085);
+ if(lv===2){const sPts=[];for(let i=0;i<=4;i++){const t=i/4;sPts.push({x:top.x,y:lerp(top.y-.35,yc+.06,t),z:top.z,r:lerp(rStem0,rStem1,t)});}
+  limb(S,sPts,st,{fam:'xbarkT',seg:7,flutes:6,fluteA:.08,twist:.25});}
+ else BIO.beam('rod',[top.x,top.y-.35,top.z],[top.x,yc+.06,top.z],rStem0,rStem1,barkCol(S,1));
+ trumpet({x:top.x,y:yc,z:top.z},Rc,dc,0);
+ // 2. Splay outer arms outward at staggered lower tiers so zero arms pierce the central saucer and zero cups overlap
+ const nA=lv===2?ri(S.arms[0],S.arms[1]):ri(3,5),a0=rr(0,TAU);let spread=Math.max(T.crownR,Rc*1.15);
+ const armPtsList=[];
+ for(let k=0;k<nA;k++){const a=a0+k*GOLD+rr(-.22,.22),tier=(k+.5)/nA;
+  const R=rr(1.5,2.8)*Math.min(1.22,H/15),dep=R*rr(.55,.76);
+  const yTip=lerp(top.y+H*.05,yc-dep-1.15,tier)+rr(-.25,.25);
+  const minReach=Rc*.48+R*1.16+.85,reach=Math.max(minReach,lerp(T.crownR*1.55,T.crownR*.95,tier)*rr(.92,1.22));
+  const ex=T.x+Math.cos(a)*reach,ez=T.z+Math.sin(a)*reach;
+  if(!cupClear(ex,yTip-.15,yTip+dep+R*.12,R*1.12,ez))continue;
+  const rArm0=rAt(hB/H)*.36,o=[top.x+Math.cos(a)*rAt(hB/H)*.55,top.y-rr(.25,1.1),top.z+Math.sin(a)*rAt(hB/H)*.55],e=[ex,yTip+.05,ez];
+  const c=[mix(o[0],e[0],.68),mix(o[1],e[1],.16),mix(o[2],e[2],.68)];
+  const pts=arc(o,c,e,rArm0,Math.max(.12,R*.08),5);
+  if(!limbOk(pts,R*.6))continue;
+  let armHits=false;for(let i=1;i<pts.length-1;i++)if(ptHitsCup(pts[i].x,pts[i].y,pts[i].z,pts[i].r+.25)){armHits=true;break;}
+  if(armHits)continue;
   limb(S,pts,st,{fam:'xbarkT',seg:lv===2?7:5,flutes:6,fluteA:.08,twist:.3});
-  trumpet({x:e[0],y:e[1],z:e[2]},R,R*rr(.55,.8),1);
-  if(lv===2)for(let i=1;i<4;i++)if(rng()<.55){const p=pts[i];BIO.put('strand',[p.x,p.y-p.r,p.z],qEuler(0,rr(0,TAU),0),[rr(.3,.6),Math.max(1,p.y-T.y0-rr(0,2)),1],bright(vary(0x8a7a58,.02,.06,.06),1.05));}
+  trumpet({x:ex,y:yTip,z:ez},R,dep,1);
+  armPtsList.push(pts);
   spread=Math.max(spread,reach+R);}
- trumpet({x:top.x,y:top.y+rr(1,H*.3),z:top.z},rr(2.8,4.2)*Math.min(1.3,H/15),rr(2,3),0);
- BIO.beam('rod',[top.x,top.y-1,top.z],[top.x,top.y+H*.2,top.z],rAt(hB/H)*.5,rAt(hB/H)*.3,barkCol(S,1));
+ // 3. Hang aerial root strands only where their vertical drop clears all lower cups
+ if(lv===2)for(let ai=0;ai<armPtsList.length;ai++){const pts=armPtsList[ai];
+  for(let i=2;i<4;i++)if(rng()<.50){const p=pts[i];
+   let floorY=T.y0+rr(.2,1.6),blocked=false;
+   for(let ci=0;ci<cups.length;ci++){const q=cups[ci];if(q.y1<p.y+.2&&Math.hypot(p.x-q.x,p.z-q.z)<q.r+.45){blocked=true;break;}}
+   if(blocked||p.y-floorY<1.2)continue;
+   BIO.put('strand',[p.x,p.y-p.r,p.z],qEuler(0,rr(0,TAU),0),[rr(.28,.52),p.y-floorY,1],bright(vary(0x8a7a58,.02,.06,.06),1.05));}}
  T.spread=spread;reg(S,T,spread);};
 // 3 the CLOUD PINE: a bonsai nobody trimmed. A whorled trunk in an S, level boughs, and on every tip a flat pad of needles; a pad crowns the top
 B[3]=function(T,st,lv){const S=SP[3],H=T.H,rb=T.rb,wind=T.wind||0,la=T.lean!=null?T.lean:rr(0,TAU);

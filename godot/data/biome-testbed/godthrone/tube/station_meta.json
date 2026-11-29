@@ -1,0 +1,70 @@
+{
+  "biome": "godthrone",
+  "station": "tube",
+  "page": "biomes/godthrone/dist/godthrone-tube.html",
+  "box": [
+    -408,
+    -144,
+    72,
+    336
+  ],
+  "hero_view": {
+    "name": "The shield over the vault",
+    "pos": [
+      -260,
+      12205.5,
+      308
+    ],
+    "target": [
+      -22.25,
+      12087.31,
+      -900
+    ],
+    "agl": 30,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The shield over the vault",
+      "pos": [
+        -260,
+        12205.5,
+        308
+      ],
+      "target": [
+        -22.25,
+        12087.31,
+        -900
+      ],
+      "agl": 30,
+      "wet": false
+    },
+    {
+      "name": "Night on the shield",
+      "pos": [
+        -200,
+        12195.19,
+        300
+      ],
+      "target": [
+        0,
+        12039.27,
+        -1500
+      ],
+      "agl": 20,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 4,
+    "instances": 383,
+    "buckets": 252,
+    "triangles": 134504,
+    "materials": 629,
+    "textures": 1,
+    "records": 7,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

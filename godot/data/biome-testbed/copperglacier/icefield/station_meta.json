@@ -1,0 +1,56 @@
+{
+  "biome": "copperglacier",
+  "station": "icefield",
+  "page": "biomes/copperglacier/dist/copperglacier-icefield.html",
+  "box": [
+    1792,
+    -1208,
+    2272,
+    -728
+  ],
+  "hero_view": {
+    "name": "Crevasses",
+    "pos": [
+      2015.36,
+      6458.2,
+      -980.32
+    ],
+    "target": [
+      2055.36,
+      6445.77,
+      -950.32
+    ],
+    "agl": 14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Crevasses",
+      "pos": [
+        2015.36,
+        6458.2,
+        -980.32
+      ],
+      "target": [
+        2055.36,
+        6445.77,
+        -950.32
+      ],
+      "agl": 14,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 0,
+    "instances": 0,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 6,
+    "textures": 5,
+    "records": 33,
+    "errors": 0,
+    "hazards": 33
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

@@ -204,6 +204,13 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 
 ## Ride along with the next all-builds rebuild
 
+- **Build approved Wave 1–3 missing cultural & economic kit buildings (`KIT-RIDE-ALONG-BUILDINGS.md`)** (2026-11-28, owner-approved):
+  - Build the **~118 targeted ride-along buildings** specified in `KIT-RIDE-ALONG-BUILDINGS.md` across Waves 1–3 before running the final topological rebuild:
+    - **Wave 1 (Critical Continental Scope):** `dalab` (`dalab_biogel_vat`, `dalab_crucible_works`, `dalab_cryo_sanctum`, `dalab_funerary_court` + 12 `DALAB_TRADES` closures), `xanadu` (fold `extra/` first + `xa_lacquer_works`, `xa_moonglass_furnace`, `xa_paper_mill` + `XA_TRADES` closures), `yuni`/`locus`/`eastern-abyssal` (`ind_rare_earth_separator`, `ind_crucible_retort_works`, `ind_cableway_head`, `YU_TRADES`/`MUNGO_TRADES` closures, and fix `settlements/locus` `check_trades.py` failure), `highlands-republican` (`hl_rep_clockwork_optics`, `hl_rep_glassworks`, `hl_rep_nauen_boatyard`/`hl_rep_lake_quay`, 4 urban trades, `hl_rep_magistrate_gaol`), plus surgical additions to `eternian` (`et_lacquer_works`, `et_rare_earth_works`, `et_quarantine_fondaco`), `ria` (`ra_superconductor_delve`, `ra_pioneer_dynamo_lodge`, `ra_black_tally_cellar`), `iziz-vernacular` (`vern_brick_tile_kiln`, `vern_crucible_works`, `vern_cable_oil_rig`, `vern_magistrate_gaol`, `vern_clearinghouse`, `vern_funerary_columbarium`), and `voth` (`voth_crucible_kiln`, `voth_paper_mill`, `voth_artificer_vault`, `voth_magistrate_gaol`).
+    - **Wave 2 (Regional Completeness):** `hykkousoi` (`YS_TRADES` + *Sideros* smelter), `zeijani` (`ZT_TRADES` + `zj_beetle_pen`), `pylon`/`talia`/`dilihan` systemic venues, `kimr` (`1 -> 7` pieces + `materials.json`), `tungang` (3 pieces), `yeti` (`YT_TRADES` + `yt_prohibition_gate` for `Whitelake`), `beast-riders` (3 Ruling pieces), `lizardmen` (`lz-calamine-foundry`).
+    - **Wave 3 (Frontier/Nomad/Swamp/Pirate):** texture-split `ash-nomads`/`desert-nomads` first, then shared nomad tents (`scyvoi`/`ash-nomads`/`desert-nomads`), `dasri`/`shade` (+ `ds_jabal_mezcal_still`, `ds_salt_pan_works`), `screamers` (`scr_hypertree_rite_altar`, `scr_talk_good_lodge`, `scr_raider_barge_slip`, etc.), `reedlake`, `noahs-regret` (`nr_rum_still`), and `port` (`pk_quarantine_lock`).
+  - After building, verify `python3 tools/check_trades.py --all` (`0` failures), run `python3 tools/kit_pack.py --manifest` (sync to `godot/data/kits/kits-manifest.json`), and run `python3 tools/kit_pack.py --export-glb <changed-kits> --out godot/data/kits`.
+
 - **Promote macrotidal, floating-ward & multikit skirt-stripping extensions** (2026-11-27, Floating City V3 & Arcoforte P0–P7):
   - Fold `{stripBelowGrade: 0.045}` (`stripBelowGradeFaces` from `settlements/floating-city/src/85-fc-world-scene.js`: strips
     horizontal `max(y0,y1,y2) <= 0.045 m` foundation skirt/bottom caps that z-fight flat pontoon decks, stone dykes and plinths)
@@ -235,6 +242,17 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
   `kits/resources` ore veins stay textured); swap the order in `27-mat.js` during the `core/engine` `fingerprint.py` pass, fold
   `CROPS.BIOMES` entries for `veiledmountains`, `matronscoast`, `swouterwall`, and `ricochetpeaks` into `kits/crops/src/`, and add
   `"timpar_kuran"` alongside `"hush_kin"` in `core/charactermodels/data/peoples.json`.
+- **Refresh downstream `.html` pages & `PORT-BASELINE.json` for upstream kit/core/world fixes from `catch-bowl-gpu` & `pinnacle-corridors`**
+  (2026-11-28, Godot 4.7.2 All-78 Kits / Skywatch / Biome Testbed & Pinnacle Corridors merge `0ffff25b5`):
+  - Upstream JS architectural & geometry fixes landed in `core/engine/30-geo.js` (`prism`/`cyl` UV/normal hygiene), `core/terrain/37-core-stacks.js`,
+    `core/world/{84-world-nursery,85-world-flora,88s-world-sites}.js` (cross-tile-edge keep-clear), and `20+` building kits (`kits/xanadu`,
+    `kits/highlands`, `kits/iziz-vernacular`, `kits/pylon`, `kits/talia`, `kits/islanders`, `kits/molu-che`, `kits/spider-lake`, `kits/tabisti`,
+    `kits/tents` outward `tnOutFlip` apse normals, `kits/yonni`, `settlements/dalab`, `settlements/locus`, `settlements/longsong`,
+    `settlements/skywatch`, `settlements/tempest`, `settlements/thalaba`, `settlements/xanadu`, including `22` `vnShedRoof`/`vnGableRoof`
+    `90°` double-rotation fixes). Rebuilding in topological order refreshes every consuming `.html` page and `PORT-BASELINE.json`.
+  - After rebuilding `kits/*` or `settlements/*` architectural `src/`, run `python3 tools/kit_pack.py --manifest` (copying `kits/kits-manifest.json`
+    to `godot/data/kits/kits-manifest.json`) and `python3 tools/kit_pack.py --export-glb <changed-kits> --out godot/data/kits` so Godot's
+    prototype libraries stay in lockstep with Web.
 - **Sync `77-sim-6d-decrees.js`, `77-sim-6p-pilgrims.js` & NE-Rim coupled `JJ_TUNE` + `FC_TUNE` in the all-builds pass** (2026-11-28,
   Jimjam `P0`–`P5` & 27-Settlement Economy): register `core/simulation/77-sim-6d-decrees.js` (`SIM.observance`) and
   `core/simulation/77-sim-6p-pilgrims.js` (`SIM.pilgrimage`, `SIM.pilgrimMarket`) in `core/PORT.md` + `godot/tools/sync_core.py` (noting

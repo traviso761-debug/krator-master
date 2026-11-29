@@ -149,7 +149,7 @@ function buildHlRusTavern(G,o){reseed(22231+(o.v|0));const W=14,D=11,H1=3,H2=2.8
  for(let k=0;k<5;k++)hnBarrel(-W/2-.6+(k%2)*.1,0,D/2-1-k*.8,.34,.9);hnBarrel(-W/2-.62,.9,D/2-1.4,.34,.9);
  // stable lean-to at +x: board back wall, posts, shed roof, a horse and hay
  const sx=W/2+2;vB('hRUBoardV',W/2+.05,0,-1,.1,2.8,D-2,0,dk);for(const z of[-5,-1,3])vPst('vPost',sx+1.4,0,z,.1,2.3,log);
- vnShedRoof(sx,2.3,-1,3.2,D-1,1,-Math.PI/2,'vShingleB',sh,.25,.12);vB('vWood',sx+1.4,1.1,-1,.1,.12,8,0,log);
+ vnShedRoof(sx,2.3,-1,D-1,3.2,1,Math.PI/2,'vShingleB',sh,.25,.12);vB('vWood',sx+1.4,1.1,-1,.1,.12,8,0,log);
  hnRUBeast(sx,.8,Math.PI/2,'horse');hnRUBeast(sx,-3,-Math.PI/2,'horse');FURNISH('hl_tri_haycock',sx-.2,0,-4.4,0,{v:0});
  hnStoneChimney(-2.5,top-2,-2,2.4,.8);vnFolk(0,D/2+4,4,3);}
 // Scrap smithy: an open-sided forge shed on posts under a shingle gable, a stone hearth with its ember and hood

@@ -8,7 +8,7 @@
 //       native `SHADOW_DUAL_PARABOLOID` shadows on the 2 brightest hero lamps) shade indoor surfaces & cast shadows.
 //   I4: Applies per-vertex analytic dihedral/trihedral corner darkening baked into `COLOR.a` via `AO` and `EMISSION`.
 shader_type spatial;
-render_mode ambient_light_disabled;
+render_mode ambient_light_disabled, cull_disabled;
 
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/breakup.gdshaderinc"
@@ -91,7 +91,12 @@ void fragment() {
 	vec2 uv = v_uv;
 	vec3 q0 = dFdx(VERTEX), q1 = dFdy(VERTEX);
 	vec2 st0 = dFdx(uv), st1 = dFdy(uv);
+#ifdef K_INTERIOR_TWOSIDED
+	vec3 N_geom = normalize(FRONT_FACING ? NORMAL : -NORMAL);
+	NORMAL = N_geom;
+#else
 	vec3 N_geom = normalize(NORMAL);
+#endif
 	vec3 q1perp = cross(q1, N_geom), q0perp = cross(N_geom, q0);
 	vec3 T_vs = q1perp * st0.x + q0perp * st1.x;
 	vec3 B_vs = q1perp * st0.y + q0perp * st1.y;
@@ -122,6 +127,9 @@ void fragment() {
 		}
 	}
 
+	// Keep non-metallic timber floors & painted walls softly matte/satin so lamp reflections never outshine the flames themselves
+	ROUGHNESS = mix(max(ROUGHNESS, 0.68), ROUGHNESS, metal);
+
 	vec4 rl0 = texture(room_light_tex, vec2(clamp(v_room_u, 0.0, 1.0), 0.25));
 	vec4 rl1 = texture(room_light_tex, vec2(clamp(v_room_u, 0.0, 1.0), 0.75));
 	float n_lift = 0.88 + 0.12 * clamp(v_on.y, -1.0, 1.0);
@@ -130,20 +138,13 @@ void fragment() {
 	AO = ao_comb;
 	AO_LIGHT_AFFECT = 0.45;
 #ifdef K_ROOM_AMBIENT
-	// L4 (GODOT-LOOK-PLAN.md 6.4; krator/kinteriors_light.gd ambient_shader makes this variant, with the render mode
-	// above taken off): the room's light is the surface's own diffuse ambient, in place of the sky's. The engine then
-	// multiplies it by the albedo and AO as it does outdoors, so SSAO reaches indoors. Alpha 1: none of the sky's comes in.
-	// The specular half is held back: a room table is one colour, and one colour as the whole environment lays a grey
-	// veil over every rough surface (tried 2026-11-23: the assembly hall's mean value rose from 38 to 66 of 255 and its
-	// reds went pink). Only metals take it, tinted by their own colour, where they took a quarter of the diffuse term
-	// before; a probe a room cluster (the plan's L3) is what the rest wait for
 	IRRADIANCE = vec4(room_irr, 1.0);
 	RADIANCE = vec4(unlit ? vec3(0.0) : room_irr * metal * 0.6, 1.0);
-	EMISSION = unlit ? c : emission;
+	EMISSION = unlit ? (c * 1.95) : emission;
 #else
-	EMISSION = unlit ? c : (emission + alb * room_irr * ao_comb * (1.0 - metal * 0.75));
+	EMISSION = unlit ? (c * 1.95) : (emission + alb * room_irr * ao_comb * (1.0 - metal * 0.75));
 #endif
 
 	METALLIC = metal;
-	SPECULAR = specular_k;
+	SPECULAR = specular_k * mix(0.32, 1.0, metal);
 }

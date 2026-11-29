@@ -1,0 +1,55 @@
+{
+  "biome": "bowl-sedesert",
+  "station": "bowl",
+  "page": "biomes/sedesert/dist/sedesert-bowl.html",
+  "box": [
+    416,
+    -1584,
+    896,
+    -1104
+  ],
+  "hero_view": {
+    "name": "The shore at the delta",
+    "pos": [
+      740,
+      -981,
+      -1132
+    ],
+    "target": [
+      520,
+      -990,
+      -1840.73
+    ],
+    "agl": 9,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The shore at the delta",
+      "pos": [
+        740,
+        -981,
+        -1132
+      ],
+      "target": [
+        520,
+        -990,
+        -1840.73
+      ],
+      "agl": 9,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 8,
+    "instances": 257,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 37,
+    "textures": 28,
+    "records": 9,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

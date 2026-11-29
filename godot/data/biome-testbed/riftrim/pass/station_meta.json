@@ -1,0 +1,55 @@
+{
+  "biome": "riftrim",
+  "station": "pass",
+  "page": "biomes/riftrim/dist/riftrim-pass.html",
+  "box": [
+    192,
+    -1800,
+    672,
+    -1320
+  ],
+  "hero_view": {
+    "name": "The road down from the portal",
+    "pos": [
+      460,
+      7571.7,
+      -1772
+    ],
+    "target": [
+      380,
+      7067.81,
+      -570
+    ],
+    "agl": 8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The road down from the portal",
+      "pos": [
+        460,
+        7571.7,
+        -1772
+      ],
+      "target": [
+        380,
+        7067.81,
+        -570
+      ],
+      "agl": 8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 0,
+    "instances": 0,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 11,
+    "textures": 9,
+    "records": 0,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

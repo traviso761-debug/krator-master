@@ -1,0 +1,55 @@
+{
+  "biome": "bowl-sedesert",
+  "station": "steppe",
+  "page": "biomes/sedesert/dist/sedesert-steppe.html",
+  "box": [
+    -2240,
+    -2064,
+    -1760,
+    -1584
+  ],
+  "hero_view": {
+    "name": "The desert's edge",
+    "pos": [
+      -1788,
+      681.4,
+      -1612
+    ],
+    "target": [
+      -2500,
+      708.16,
+      -2350
+    ],
+    "agl": 8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The desert's edge",
+      "pos": [
+        -1788,
+        681.4,
+        -1612
+      ],
+      "target": [
+        -2500,
+        708.16,
+        -2350
+      ],
+      "agl": 8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 22,
+    "instances": 1146,
+    "buckets": 3,
+    "triangles": 5970,
+    "materials": 27,
+    "textures": 20,
+    "records": 40,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

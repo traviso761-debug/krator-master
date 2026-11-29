@@ -292,16 +292,26 @@ defBuilding({key:'sl_house_rich_clan',name:'Ham-Tsek Guildmaster Clan Manor',see
   slColonnade(-6.6,5.2,6.6,5.2,py,h1,{n:5});
   const st=svStair(-4.8,.8,py,y2,PI,{w:1.1,mk:'cedar',col:P('cedar'),rail:'right'});
   svWell('floor',0,py+h1,-1.7,11.8,.24,6.4,P('floor'),st);
+  /* Walkable upper veranda deck over the front colonnade + gallery door + cedar balustrade */
+  svNoWalk(()=>{
+   box('floor',0,py+h1,3.5,13.0,.24,3.5,P('floor'));
+   for(const sx of [-6.4,6.4])box('cedar',sx,y2,3.5,.12,.82,3.4,P('cedarD'));
+   box('cedar',0,y2,5.16,12.92,.14,.14,P('cedarD'));
+   box('lacquer',0,y2+.74,5.16,12.92,.09,.14,P('lacquer'));
+   for(let i=-6;i<=6;i++)box('cedar',i*1.02,y2+.14,5.16,.07,.6,.07,P('cedar'));
+  });
+  wkPad(0,3.5,12.8,3.4,y2);
+  slRegFloor(-6.5,1.8,6.5,5.25,y2);
   slWallRing(-6.2,-5.2,6.2,1.8,y2,h2,{mk:'cedar',postMk:'lacquer',holes:{
-   s:[{at:6.2,w:1.5,y:.8,h:1.15},{at:2.4,w:1.2,y:.8,h:1.1},{at:10.0,w:1.2,y:.8,h:1.1}]
+   s:[{at:6.2,w:1.5,h:2.15},{at:2.4,w:1.2,y:.8,h:1.1},{at:10.0,w:1.2,y:.8,h:1.1}]
   }});
-  slWindow(0,y2+.8,1.8,0,1.5,1.15);
+  slDoor(0,y2,1.8,0,1.5,2.15,{frameMk:'lacquer',leafMk:'cedar',ajar:.55,name:'veranda'});
   slWindow(-3.8,y2+.8,1.8,0,1.2,1.1);
   slWindow(3.8,y2+.8,1.8,0,1.2,1.1);
   slHipRoof(0,y2+h2+.22,-1.7,13.0,7.6,1.35,{mk:'celadon',over:.58,lanterns:true});
   slSpiderLoft(-3.6,y2+h2+1.45,-1.7,2.6,2.2,2.1,{roofMk:'celadon'});
   slSpiderLoft(3.6,y2+h2+1.45,-1.7,2.6,2.2,2.1,{roofMk:'celadon'});
-  slShamiyana(-5.4,2.5,5.4,5.1,py+h1+.42,py+h1+2.1,py+h1+2.65,P('silkCrimson'));
+  slShamiyana(-5.4,2.1,5.4,5.0,y2,y2+2.55,y2+3.15,P('silkCrimson'));
   slTarget(0,py,-1.5,'ground hall');
   slTarget(1.2,y2,-1.5,'upper clan gallery');
   slFurnList([

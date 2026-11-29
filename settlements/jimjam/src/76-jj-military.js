@@ -44,9 +44,9 @@ function jjMilArchHalfW(jjW,jjS,jjY){if(jjY<=jjS)return jjW/2;const jjR=.8*jjW,j
 function jjMilSlabGeo(jjWs,jjH,jjW,jjS,jjDepth){const jjK=['slab',jjWs,jjH,jjW,jjS,jjDepth].join('_');if(JJ_MIL_GEO[jjK])return JJ_MIL_GEO[jjK];
  const jjSh=new THREE.Shape();jjSh.moveTo(-jjWs/2,0);jjSh.lineTo(-jjW/2,0);for(const jjP of jjMilArchPts(jjW,jjS,14))jjSh.lineTo(jjP[0],jjP[1]);jjSh.lineTo(jjW/2,0);jjSh.lineTo(jjWs/2,0);jjSh.lineTo(jjWs/2,jjH);jjSh.lineTo(-jjWs/2,jjH);jjSh.closePath();
  const jjG=new THREE.ExtrudeGeometry(jjSh,{depth:jjDepth,bevelEnabled:false});jjG.translate(0,0,-jjDepth/2);return JJ_MIL_GEO[jjK]=jjG;}
-// a marble archivolt with its jambs: the band between the opening and a line jjF outside it
+// a marble archivolt with its jambs: proud inner intrados (-2.5 cm) so pointed arch soffit never Z-fights!
 function jjMilArchRingGeo(jjW,jjS,jjF,jjDepth){const jjK=['ring',jjW,jjS,jjF,jjDepth].join('_');if(JJ_MIL_GEO[jjK])return JJ_MIL_GEO[jjK];
- const jjSh=new THREE.Shape();jjSh.moveTo(-jjW/2-jjF,0);for(const jjP of jjMilArchPts(jjW,jjS,14,jjF))jjSh.lineTo(jjP[0],jjP[1]);jjSh.lineTo(jjW/2+jjF,0);jjSh.lineTo(jjW/2,0);for(const jjP of jjMilArchPts(jjW,jjS,14).reverse())jjSh.lineTo(jjP[0],jjP[1]);jjSh.lineTo(-jjW/2,0);jjSh.closePath();
+ const iw=Math.max(.16,jjW-.05),jjSh=new THREE.Shape();jjSh.moveTo(-jjW/2-jjF,0);for(const jjP of jjMilArchPts(jjW,jjS,14,jjF))jjSh.lineTo(jjP[0],jjP[1]);jjSh.lineTo(jjW/2+jjF,0);jjSh.lineTo(iw/2,0);for(const jjP of jjMilArchPts(iw,jjS,14).reverse())jjSh.lineTo(jjP[0],jjP[1]);jjSh.lineTo(-iw/2,0);jjSh.closePath();
  const jjG=new THREE.ExtrudeGeometry(jjSh,{depth:jjDepth,bevelEnabled:false});jjG.translate(0,0,-jjDepth/2);return JJ_MIL_GEO[jjK]=jjG;}
 
 // sock() ignores JJ.frame (it reads only CM), so a banner inside jjWithYaw lands unrotated: carry the
@@ -248,7 +248,7 @@ function jjMilBarrackBlock(jjX,jjZ,jjLen,jjRy){jjWithYaw(jjX,0,jjZ,jjRy,()=>{con
  for(let jjI=0;jjI<=jjN;jjI++){const jjXx=jjX-jjLen/2+jjI*jjBay;jjBox(jjXx,2.25,jjF+2.3,.75,3.5,.75,'brick');jjBox(jjXx,.62,jjF+2.3,.95,.24,.95,'brickYellow');jjBox(jjXx,3.95,jjF+2.3,.95,.2,.95,'brickYellow');}
  jjBox(jjX,4.25,jjF+1.4,jjLen+.8,.4,2.9,'brick');jjBox(jjX,4.5,jjF+2.85,jjLen+.9,.14,.3,'marble');jjBox(jjX,5.0,jjF+2.72,jjLen+.8,.9,.24,'brick');jjBox(jjX,5.5,jjF+2.72,jjLen+.9,.1,.36,'marble');
  for(let jjI=0;jjI<jjN;jjI++){const jjXx=jjX-jjLen/2+(jjI+.5)*jjBay;jjDoor(jjXx,.5,jjF,1.2,2.4,0,{mat:'dark'});jjWindow(jjXx,6.4,jjF,1.0,1.5,0,{lit:true,shutter:true});jjWindow(jjXx,6.4,jjZ-jjD/2-.02,.7,1,Math.PI,{});}
- for(const jjXx of [-jjLen*.3,0,jjLen*.3]){jjBox(jjX+jjXx,9.6,jjZ-1.5,1,2.2,1,'brick');jjBox(jjX+jjXx,10.75,jjZ-1.5,1.25,.2,1.25,'brickYellow');}
+ for(const jjXx of [-jjLen*.3,0,jjLen*.3]){jjBox(jjX+jjXx,9.6,jjZ-1.5,1,2.2,1,'brick');jjBox(jjX+jjXx,10.75,jjZ-1.5,1.25,.2,1.25,'brickYellow');jjRegFlue(jjX+jjXx,10.85,jjZ-1.5,'hearth_chimney');}
  jjReg('Barrack block',jjX,jjZ,jjLen/2,9,{part:'barrack block'});});}
 function buildJjMilBarracks(jjG,jjO){reseed(9510+(jjO.v|0));const jjWx=31,jjFz=23,jjBz=-26;
  jjBox(0,.08,-1.5,62,.16,49,'jjMilSand');

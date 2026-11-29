@@ -1,0 +1,55 @@
+{
+  "biome": "ebadlands",
+  "station": "tundra",
+  "page": "biomes/ebadlands/dist/ebadlands-tundra.html",
+  "box": [
+    -952,
+    -1784,
+    -472,
+    -1304
+  ],
+  "hero_view": {
+    "name": "The treeline, krummholz and bristlecones",
+    "pos": [
+      -723.46,
+      1464.33,
+      -1546.64
+    ],
+    "target": [
+      -702.19,
+      1464.75,
+      -1541.02
+    ],
+    "agl": 4.32,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The treeline, krummholz and bristlecones",
+      "pos": [
+        -723.46,
+        1464.33,
+        -1546.64
+      ],
+      "target": [
+        -702.19,
+        1464.75,
+        -1541.02
+      ],
+      "agl": 4.32,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 19,
+    "instances": 81148,
+    "buckets": 5,
+    "triangles": 64852,
+    "materials": 17,
+    "textures": 14,
+    "records": 440,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

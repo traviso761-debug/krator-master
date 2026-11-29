@@ -317,10 +317,10 @@ defBuilding({
   tbPorticoPlinth(18.4,15.4,y1,{stepW:3.0,stepRun:1.2});
 
   /* Forecourt dye-rinsing pool + fluttering dyed silk banners! */
-  tbShadirvanPool(-4.8,4.8,4.2,2.8,y1+.28,.44,{});
+  tbShadirvanPool(-4.8,4.8,4.2,2.8,y1+.28,.44,{jet:true});
   tbBanner(5.2,y1,5.6,4.8,{pal:'silk'});
   tbBanner(7.0,y1,5.6,4.8,{pal:'silkRose'});
-  tbSunVelarium(-6.0,5.2,2.0,5.2,y1+3.5,2.2,{pal:'silkSaffron'});
+  tbSunVelarium(-7.15,4.8,2.0,4.8,y1+3.5,3.2,{pal:'silkSaffron',yFoot:y1});
 
   /* Loom hall [-8.6..8.6, -6.8..1.8] + open upper breeze-drying ustun gallery! */
   tbWallRing(-8.6,-6.8,8.6,1.8,y1,h1,{

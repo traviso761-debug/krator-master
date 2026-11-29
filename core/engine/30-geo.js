@@ -139,7 +139,7 @@ function emit(mk,geo,lm,col,uvm){if(GABLE_ALT&&GABLE_ALT_K[mk])mk=GABLE_ALT_K[mk
   if(b.f){if(CLOTHW){_lp.fromBufferAttribute(Pa,i);if(lm)_lp.applyMatrix4(lm);CLOTHW(_lp,_fl);_fl.applyMatrix3(_cm3);b.f.push(_fl.x,_fl.y,_fl.z);}else b.f.push(0,0,0);}
   if(b.k)b.k.push(CUTC[0],CUTC[1],CUTC[2],CUTC[3]);
   if(b.w)b.w.push(a1);
-  if(uvm&&Ua){b.u.push(Ua.getX(i)*uvm.su,Ua.getY(i)*uvm.sv);}
+  if(uvm&&Ua){if(uvm.cylCap&&Math.abs(Na.getY(i))>.5)b.u.push(_v.x*ts,_v.z*ts);else b.u.push(Ua.getX(i)*uvm.su,Ua.getY(i)*uvm.sv);}
   else{const ax=Math.abs(_n.x),ay=Math.abs(_n.y),az=Math.abs(_n.z);if(ay>=ax&&ay>=az)b.u.push(_v.x*ts,_v.z*ts);else if(ax>az)b.u.push(_v.z*ts,_v.y*ts);else b.u.push(_v.x*ts,_v.y*ts);}
   if(FORM_ROOT){_fv.copy(_v).applyMatrix4(FORM_ROOT.inv);if(b.x)b.x.push(_fv.y,1,geo.userData&&geo.userData.arris?1:0);
    if(FORM.jitter){const hy=Math.max(0,_fv.y);
@@ -216,9 +216,9 @@ function cyl(mk,x,y,z,r,h,col,seg,rt,wrap){
  if(!wrap&&(rt==null||rt===r)&&h>=.12&&h>=1.2*r&&aoKey(mk)&&aoGrounded(x,y,z)){const B=BASE_AO.band;   /* a grounded post: see box() */
   if(h>B*1.5){aoRun(()=>cylRaw(mk,x,y,z,r,B,col,seg));cylRaw(mk,x,y+B,z,r,h-B,col,seg);}else aoRun(()=>cylRaw(mk,x,y,z,r,h,col,seg));return;}
  cylRaw(mk,x,y,z,r,h,col,seg,rt,wrap);}
-function cylRaw(mk,x,y,z,r,h,col,seg,rt,wrap){seg=seg||14;const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(r,h,r));const tl=TILE[mk]||1;const uv=wrap?{su:TAU*r/tl,sv:h/tl}:undefined;
+function cylRaw(mk,x,y,z,r,h,col,seg,rt,wrap){seg=seg||14;const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(r,h,r));const tl=TILE[mk]||1;const rm=(rt!==undefined&&rt!==null)?(r+rt)*.5:r;const uv=wrap?{su:TAU*r/tl,sv:h/tl}:{su:Math.max(.02,TAU*rm/tl),sv:Math.max(.02,h/tl),cylCap:true};
  if(rt!==undefined&&rt!==null&&rt!==r)emit(mk,gfrus(seg,rt/r),m,col,uv);else emit(mk,gcyl(seg),m,col,uv);}
-function cone(mk,x,y,z,r,h,col,seg){const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(r,h,r));emit(mk,gcone(seg||14),m,col);}
+function cone(mk,x,y,z,r,h,col,seg){const tl=TILE[mk]||1;const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(r,h,r));emit(mk,gcone(seg||14),m,col,{su:Math.max(.02,TAU*r*.5/tl),sv:Math.max(.02,h/tl),cylCap:true});}
 function sph(mk,x,y,z,r,col,sy,seg){const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(r,r*(sy||1),r));emit(mk,gsph(seg),m,col);}
 function ellip(mk,x,y,z,rx,ry_,rz,col,yaw,seg){const m=TF(x,y,z,yaw||0);m.scale(new THREE.Vector3(rx,ry_,rz));emit(mk,gsph(seg),m,col);}
 function ring(mk,x,y,z,R,t,col,ry,rx,rz,ts){emit(mk,gtor(R,t,6,ts||Math.max(10,Math.round(R*28))),TF(x,y,z,ry,rx,rz),col);}
@@ -260,11 +260,12 @@ function poly(mk,pts,col,dbl){const a=pts[0],b=pts[1],c=pts[2];const n=new THREE
  const pos=[],nor=[],idx=[];for(const p of pts){pos.push(p[0],p[1],p[2]);nor.push(n.x,n.y,n.z);}for(let i=1;i<pts.length-1;i++)idx.push(0,i,i+1);
  emit(mk,fixWind(mkGeo(pos,nor,null,idx)),null,col);if(dbl)poly(mk,pts.slice().reverse(),col,false);}
 // prism from a convex outline (x,z points, ccw seen from above) extruded from y0 to y1
-function prism(mk,pts,y0,y1,col){const n=pts.length;const pos=[],nor=[],idx=[];
+function prism(mk,pts,y0,y1,col){const n=pts.length,tl=TILE[mk]||1;const pos=[],nor=[],uv=[],idx=[];let arc=0;
  for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];const dx=b[0]-a[0],dz=b[1]-a[1];const L=Math.hypot(dx,dz)||1;const nx=dz/L,nz=-dx/L;const s=pos.length/3;
-  pos.push(a[0],y0,a[1],b[0],y0,b[1],b[0],y1,b[1],a[0],y1,a[1]);for(let k=0;k<4;k++)nor.push(nx,0,nz);idx.push(s,s+2,s+1,s,s+3,s+2);}
- for(const [y,ny] of [[y1,1],[y0,-1]]){const s=pos.length/3;for(const p of pts){pos.push(p[0],y,p[1]);nor.push(0,ny,0);}for(let i=1;i<n-1;i++){if(ny>0)idx.push(s,s+i+1,s+i);else idx.push(s,s+i,s+i+1);}}
- emit(mk,fixWind(mkGeo(pos,nor,null,idx)),null,col);}
+  pos.push(a[0],y0,a[1],b[0],y0,b[1],b[0],y1,b[1],a[0],y1,a[1]);for(let k=0;k<4;k++)nor.push(nx,0,nz);
+  const u0=arc/tl,u1=(arc+L)/tl,v0=y0/tl,v1=y1/tl;uv.push(u0,v0,u1,v0,u1,v1,u0,v1);arc+=L;idx.push(s,s+2,s+1,s,s+3,s+2);}
+ for(const [y,ny] of [[y1,1],[y0,-1]]){const s=pos.length/3;for(const p of pts){pos.push(p[0],y,p[1]);nor.push(0,ny,0);uv.push(p[0]/tl,p[1]/tl);}for(let i=1;i<n-1;i++){if(ny>0)idx.push(s,s+i+1,s+i);else idx.push(s,s+i,s+i+1);}}
+ emit(mk,fixWind(mkGeo(pos,nor,uv,idx)),null,col,{su:1,sv:1});}
 // curved wall: a sector of a ring about (cx,cz), radii r0<r1, angles a0..a1 (x=cos a, z=sin a), y0..y1. Own UVs: u = arc length, v = height.
 function sector(mk,cx,cz,r0,r1,a0,a1,y0,y1,col,seg){seg=seg||Math.max(2,Math.ceil(Math.abs(a1-a0)/(PI/18)));const tl=TILE[mk]||1;
  const pos=[],nor=[],uv=[],idx=[];const pt=(r,a,y)=>[cx+Math.cos(a)*r,y,cz+Math.sin(a)*r];

@@ -72,7 +72,8 @@ function treeGrow(o,d,len,r0,r1,n,curve,wig){let sx=-d[2],sz=d[0];const sl=Math.
   pts.push({x:o.x+d[0]*len*t+sx*w,y:o.y+d[1]*len*t+curve*len*t*t,z:o.z+d[2]*len*t+sz*w,r:mix(r0,r1,Math.pow(t,.8))});}
  return pts;}
 function arc(a,c,b,r0,r1,n){const pts=[];for(let k=0;k<=n;k++){const t=k/n,u=1-t;pts.push({x:u*u*a[0]+2*u*t*c[0]+t*t*b[0],y:u*u*a[1]+2*u*t*c[1]+t*t*b[1],z:u*u*a[2]+2*u*t*c[2]+t*t*b[2],r:mix(r0,r1,t)});}return pts;}
-const clear3=(x,y,z,rad,vr)=>BIO.clearOf3(x,y,z,rad,vr);
+let SPECIMEN_MODE=false;
+const clear3=(x,y,z,rad,vr)=>SPECIMEN_MODE?true:BIO.clearOf3(x,y,z,rad,vr);
 const dirOf=(a,el)=>[Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el)];
 const P3=p=>[p.x,p.y,p.z];
 function along(pts,u){const f=clamp(u,0,1)*(pts.length-1),i=Math.min(pts.length-2,Math.floor(f)),t=f-i,a=pts[i],b=pts[i+1];return{x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),z:mix(a.z,b.z,t),r:mix(a.r,b.r,t)};}
@@ -225,28 +226,32 @@ B[4]=function(T,st,lv){const S=SP[T.sp],H=T.H,rb=T.rb,wind=T.wind||0,la=T.lean!=
  if(lv===2&&rng()<.4)mossAt(pts[1].x,pts[1].y+pts[1].r*.6,pts[1].z,rr(.4,.8));
  regTree(T,S,spread,H+1);};
 
-// 5 the CUSHION TREE: braided branching stems that fork into every cushion dome (zero floating puffs!)
+// 5 the CUSHION TREE: solid rooted base trunk collar + braided branching stems that fork cleanly deep into every sculpted 3D cushion dome (zero flat pale cards peeking through, zero disconnected base limbs!)
 B[5]=function(T,st,lv){const S=SP[T.sp],H=T.H,rb=T.rb,sc=Math.min(1.3,H/9),Rd=T.crownR*.74,dcY=T.y0+H*.68;
  const hc=vary(pick(S.leaf),.02,.05,.04),a0=rr(0,TAU);let nC=0;
- const cushion=(x,y,z,R,up)=>{const c=bright(vary(hc,.015,.05,.04),lerp(1.0,1.28,up));
-  BIO.put('cushion',[x,y,z],qEuler(rr(-.14,.14),rr(0,TAU),rr(-.14,.14)),[R,R*rr(.70,.84),R],c);nC++;
-  const nf=lv===2?3:1;for(let f=0;f<nf;f++){const a=rr(0,TAU);clumpAt('small',x+Math.cos(a)*R*.72,y+rr(-.15,.35)*R,z+Math.sin(a)*R*.72,R*rr(.55,.82),.58,c,x,y-R*.4,z,R,R*.6,null);st.clumps++;}};
- const nPrimary=lv===2?ri(6,9):5,forks=[];
+ const cushion=(x,y,z,R,up)=>{const c=bright(vary(hc,.015,.05,.04),lerp(1.0,1.26,up));
+  BIO.put('cushion',[x,y,z],qEuler(rr(-.12,.12),rr(0,TAU),rr(-.12,.12)),[R,R*rr(.72,.86),R],c);nC++;
+  const nf=lv===2?3:2;for(let f=0;f<nf;f++){const a=f/nf*TAU+rr(-.35,.35),cr=R*rr(.46,.62),s2=R*rr(.42,.56);
+   BIO.put('cushion',[x+Math.cos(a)*cr,y+rr(-.08,.18)*R,z+Math.sin(a)*cr],qEuler(rr(-.14,.14),rr(0,TAU),rr(-.14,.14)),[s2,s2*rr(.68,.84),s2],bright(vary(hc,.015,.04,.04),lerp(.96,1.24,up)));nC++;}};
+ // Rooted unified trunk bole from T.y0 - 0.45 up to H * 0.22 so every braided stem emerges from one grounded collar
+ const hCollar=H*.22,rCollar=u=>rb*1.32*(1-.28*u)*(1+.55*Math.exp(-u*5));
+ bole(T,S,hCollar,rCollar,{buttress:.45,bh:1.2,nb:5,vs:3,seg:lv===2?10:7,spire:false});
+ const yFork=T.y0+hCollar*.78,pR0=rCollar(.78),nPrimary=lv===2?ri(6,9):5,forks=[];
  for(let k=0;k<nPrimary;k++){const a=a0+k/nPrimary*TAU+rr(-.22,.22),isInner=k%3===0;
-  const reach=Rd*(isInner?rr(.18,.42):rr(.58,.92)),topY=dcY+Rd*(isInner?rr(.28,.52):rr(-.08,.22)),hh=topY-T.y0;
-  const pts=[],n=6,tw=rr(1.2,2.4)*(k%2?1:-1);
-  for(let i=0;i<=n;i++){const t=i/n,r=rb*(1-.58*t)*(1+.75*Math.exp(-t*6)),w=Math.sin(t*Math.PI)*.38,aa=a+tw*t*.3;
-   pts.push({x:T.x+Math.cos(aa)*(reach*Math.pow(t,1.25)+.18)+Math.cos(a+1.57)*w,y:T.y0-.2+hh*t,z:T.z+Math.sin(aa)*(reach*Math.pow(t,1.25)+.18)+Math.sin(a+1.57)*w,r});}
-  limb(S,pts,st,{seg:6,lv,join:false});
+  const reach=Rd*(isInner?rr(.18,.42):rr(.58,.90)),topY=dcY+Rd*(isInner?rr(.28,.52):rr(-.06,.22)),hh=topY-yFork;
+  const pts=[],n=6,tw=rr(1.0,2.1)*(k%2?1:-1);
+  for(let i=0;i<=n;i++){const t=i/n,r=rb*.76*(1-.52*t)*(1+.35*Math.exp(-t*4)),w=Math.sin(t*Math.PI)*.32*t,aa=a+tw*t*.28;
+   pts.push({x:T.x+Math.cos(aa)*(reach*Math.pow(t,1.18))+Math.cos(a+1.57)*w,y:yFork+hh*t,z:T.z+Math.sin(aa)*(reach*Math.pow(t,1.18))+Math.sin(a+1.57)*w,r});}
+  limb(S,pts,st,{seg:6,lv,parentR:pR0});
   const tip=pts[n],R0=rr(1.35,2.05)*sc*(isInner?1.08:.92);
-  cushion(tip.x,tip.y+R0*.22,tip.z,R0,isInner?.9:.45);
-  forks.push({m:along(pts,.62),a,isInner});}
+  cushion(tip.x,tip.y+R0*.12,tip.z,R0,isInner?.9:.45);
+  forks.push({m:along(pts,.58),a,isInner});}
  forks.forEach(fk=>{const nf=lv===2?2:1;
-  for(let q=0;q<nf;q++){const sa=fk.a+(q===0?1:-1)*rr(.55,1.05),L=Rd*rr(.28,.48),el=fk.isInner?rr(.45,.85):rr(.18,.58);
-   const sub=treeGrow({x:fk.m.x,y:fk.m.y,z:fk.m.z},dirOf(sa,el),L,fk.m.r*.68,Math.max(.04,fk.m.r*.32),4,.05,.1);
+  for(let q=0;q<nf;q++){const sa=fk.a+(q===0?1:-1)*rr(.55,1.02),L=Rd*rr(.26,.45),el=fk.isInner?rr(.45,.85):rr(.22,.58);
+   const sub=treeGrow({x:fk.m.x,y:fk.m.y,z:fk.m.z},dirOf(sa,el),L,fk.m.r*.68,Math.max(.045,fk.m.r*.34),4,.04,.08);
    limb(S,sub,st,{seg:5,lv,parentR:fk.m.r});
-   const e=sub[4],Rs=rr(1.1,1.7)*sc;
-   cushion(e.x,e.y+Rs*.2,e.z,Rs,clamp((e.y-dcY)/Rd+.5,0,1));}});
+   const e=sub[4],Rs=rr(1.1,1.68)*sc;
+   cushion(e.x,e.y+Rs*.10,e.z,Rs,clamp((e.y-dcY)/Rd+.5,0,1));}});
  st.cushions+=nC;regTree(T,S,T.crownR,H+1);};
 
 // 6 the HAZE BLOSSOM: gnarled low trunk, forked boughs, rich iridescent blossom canopy
@@ -370,8 +375,8 @@ B[12]=function(T,st,lv){const S=SP[T.sp],H=T.H,rb=T.rb,R=T.crownR,balls=[];let r
  fork({x:T.x,y:T.y0-.3,z:T.z},dirOf(rr(0,TAU),rr(1.2,1.5)),H*.4,rb,0,rb);
  balls.forEach(b=>{const c=bright(vary(hc,.015,.05,.04),rr(1.05,1.25));
   BIO.put('mossdome',[b.x,b.y,b.z],qEuler(rr(-.2,.2),rr(0,TAU),rr(-.2,.2)),[b.R,b.R*rr(.82,.96),b.R],c);st.balls++;
-  const nf=lv===2?3:1;for(let f=0;f<nf;f++){const a=rr(0,TAU);
-   clumpAt('small',b.x+Math.cos(a)*b.R*.74,b.y+rr(-.15,.35)*b.R,b.z+Math.sin(a)*b.R*.74,b.R*rr(.55,.82),.58,c,b.x,b.y-b.R*.4,b.z,b.R,b.R*.6,null);st.clumps++;}});
+  const nf=lv===2?3:2;for(let f=0;f<nf;f++){const a=f/nf*TAU+rr(-.35,.35),cr=b.R*rr(.46,.62),s2=b.R*rr(.42,.56);
+   BIO.put('mossdome',[b.x+Math.cos(a)*cr,b.y+rr(-.10,.18)*b.R,b.z+Math.sin(a)*cr],qEuler(rr(-.2,.2),rr(0,TAU),rr(-.2,.2)),[s2,s2*rr(.78,.92),s2],bright(vary(hc,.015,.05,.04),rr(.98,1.22)));st.balls++;}});
  regTree(T,S,reach,top-T.y0+1);};
 
 // 13 the PAPER MAPLE: slender leaning bole, forked tiered boughs, rich coral & peach palmate tiers
@@ -480,23 +485,28 @@ B[18]=function(T,st,lv){const S=SP[T.sp],H=T.H,rb=T.rb,R=T.crownR,hc=vary(pick(S
   BIO.put('cone',[p[0],g+h*.86,p[1]],qUp([0,1,0]),[h*.08,h*.22,h*.08],shade(C(hc.getHex()),-.1));st.cushions++;});
  regTree(T,S,R+.5,H+.5);};
 
-// 19 the LATTICE TREE
+// 19 the LATTICE TREE: braided helical bole converging into a fused bark crown collar, sweeping forked limbs & textured foliage tiers
 B[19]=function(T,st,lv){const S=SP[T.sp],H=T.H,rb=T.rb,R=T.crownR,la=rr(0,TAU),lean=rr(.16,.26),fy=H*.5;
  const ax=u=>({x:T.x+Math.cos(la)*lean*fy*u*u*1.6,y:T.y0+fy*u,z:T.z+Math.sin(la)*lean*fy*u*u*1.6});
  const nS=lv===2?7:5,tw=rr(1.0,1.4)*Math.PI,php=rr(0,TAU);
  for(let s=0;s<nS;s++){const ph=php+s/nS*TAU,dir=s%2?1:-1,pts=[];
-  for(let i=0;i<=10;i++){const u=i/10,c=ax(u),r=rb*(1.25-.5*u+.35*Math.exp(-u*7)),a=ph+dir*tw*u;
-   pts.push({x:c.x+Math.cos(a)*r,y:c.y-(i?0:.4),z:c.z+Math.sin(a)*r,r:rb*(.15-.04*u)*(1+.5*Math.exp(-u*7))});}
+  for(let i=0;i<=12;i++){const u=i/12,c=ax(u),pinch=1-.74*smooth(.76,1.0,u),r=rb*(1.25-.42*u+.35*Math.exp(-u*7))*pinch,a=ph+dir*tw*u;
+   pts.push({x:c.x+Math.cos(a)*r,y:c.y-(i?0:.4),z:c.z+Math.sin(a)*r,r:rb*(.15-.03*u)*(1+.5*Math.exp(-u*7))*(1+.28*smooth(.82,1.0,u))});}
   limb(S,pts,st,{seg:6,lv,join:false});}
- const F=ax(1),grn=[S.leaf[0],S.leaf[2]],blu=[S.leaf[1],S.leaf[3],0x98b4d8],vio=[0xb89ad8,0xc4a8e0,0xa890d0],cups=[];let reach=R*.6;
+ // Fused bark crown junction collar uniting the braided lattice strands seamlessly with the diverging upper boughs
+ {const c0=ax(.86),c1=ax(.95),c2=ax(1.03);
+  limb(S,[{x:c0.x,y:c0.y,z:c0.z,r:rb*.68},{x:c1.x,y:c1.y,z:c1.z,r:rb*.76},{x:c2.x,y:c2.y,z:c2.z,r:rb*.54}],st,{seg:lv===2?9:7,lv,join:false});}
+ const F=ax(1),grn=[S.leaf[0],S.leaf[2]],blu=[S.leaf[1],S.leaf[3],0x98b4d8],vio=[0xb89ad8,0xc4a8e0,0xa890d0],hc=vary(pick(grn),.02,.05,.04),cy=T.y0+H*.78,cups=[];let reach=R*.6;
  const nL=lv===2?ri(5,7):5;
  for(let k=0;k<nL;k++){const a=la+k/nL*TAU+rr(-.3,.3)+(k%2?.0:.2),L=R*rr(.55,1.0),e=[F.x+Math.cos(a)*L,F.y+H*rr(.18,.45),F.z+Math.sin(a)*L];
-  const c=[F.x+Math.cos(a)*L*.35,F.y+H*.3,F.z+Math.sin(a)*L*.35],pts=arc([F.x,F.y,F.z],c,e,rb*.42,.14,8);
-  limb(S,pts,st,{seg:6,lv,parentR:rb*.6});
+  const o0=[F.x+Math.cos(a)*rb*.28,F.y-rb*.18,F.z+Math.sin(a)*rb*.28],c=[F.x+Math.cos(a)*L*.35,F.y+H*.3,F.z+Math.sin(a)*L*.35],pts=arc(o0,c,e,rb*.46,.14,8);
+  limb(S,pts,st,{seg:6,lv,parentR:rb*.68});
   cups.push({x:e[0],y:e[1],z:e[2],R:rr(1.5,2.5)});reach=Math.max(reach,L+2.5);
   if(lv===2&&rng()<.7){const m=along(pts,.55),b2=rr(-1.2,1.2)+a,l2=L*rr(.3,.45),e2=[m.x+Math.cos(b2)*l2,m.y+rr(.6,1.8),m.z+Math.sin(b2)*l2];
    limb(S,arc([m.x,m.y,m.z],[(m.x+e2[0])/2,e2[1],(m.z+e2[2])/2],e2,m.r*.7,.1,5),st,{seg:5,lv,parentR:m.r});cups.push({x:e2[0],y:e2[1],z:e2[2],R:rr(1.0,1.7)});}}
  cups.forEach(cp=>{BIO.put('saucer',[cp.x,cp.y,cp.z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[cp.R,cp.R,cp.R],leafCol(grn,1.35,.02,.05,.05));
+  const nl=lv===2?4:2;for(let l=0;l<nl;l++){const la2=l/nl*TAU+rr(-.28,.28),ld=cp.R*rr(.42,.74);
+   clumpAt('small',cp.x+Math.cos(la2)*ld,cp.y+rr(.04,.28),cp.z+Math.sin(la2)*ld,cp.R*rr(.62,.92),.44,hc,T.x,cy,T.z,R+1.5,H*.28,null);st.clumps++;}
   const nu=lv===2?ri(5,8):3;for(let i=0;i<nu;i++){const a=rr(0,TAU),d=cp.R*.62*Math.sqrt(rng()),h=rr(.5,.95)*Math.min(1.2,cp.R*.5);
    BIO.put('umbrella',[cp.x+Math.cos(a)*d,cp.y+.05,cp.z+Math.sin(a)*d],qEuler(rr(-.22,.22),rr(0,TAU),rr(-.22,.22)),[h*1.5,h,h*1.5],leafCol(blu,1.1,.02,.05,.05));}
   if(lv===2)for(let j=0,nv=ri(1,2);j<nv;j++){const a=rr(0,TAU),d=cp.R*rr(.3,.7);for(let b=0;b<3;b++)BIO.put('ball',[cp.x+Math.cos(a)*d+rr(-.12,.12),cp.y+rr(.35,.6),cp.z+Math.sin(a)*d+rr(-.12,.12)],qEuler(0,0,0),rr(.1,.16),leafCol(vio,1.1,.02,.05,.05));}
@@ -635,4 +645,15 @@ OIDONG.make=function(sp,x,y,z){const S=SP[sp],seed=ri(0,999999);
  return{x:x,z:z,y0:y-.35,sp:sp,H:rr(S.H[0],S.H[1]),rb:rr(S.rb[0],S.rb[1]),crownR:rr(S.crownR[0],S.crownR[1]),seed,wet:BIO.field('wet',x,z)};};
 OIDONG.grow=function(T,lv){means();const st=newStats();
  T.lv=lv;if(lv===0){if(!SP[T.sp].far)return null;buildFar(T,T.seed%7,st);}else B[T.sp](T,st,lv);return st;};
+OIDONG.plantSpecimens=function(list){if(!list||!list.length)return 0;
+ means();const prevCur=BIO.cur,R0=BIO.host.register;BIO.cur='oidong/trees';SPECIMEN_MODE=true;BIO.host.register=()=>{};
+ let n=0;
+ try{
+  for(let i=0;i<list.length;i++){const q=list[i];if(!q||!B[q.sp])continue;
+   const S=SP[q.sp],sd=q.seed==null?(91001+i*37):q.seed;reseed(KRAND.hash(77193,q.sp,sd));
+   const T={x:q.x,z:q.z,y0:q.y-.30,sp:q.sp,H:q.H||lerp(S.H[0],S.H[1],.45),rb:q.rb||lerp(S.rb[0],S.rb[1],.45),
+    crownR:q.crownR||lerp(S.crownR[0],S.crownR[1],.45),seed:sd,wet:q.wet==null?.3:q.wet,lv:q.lv||2};
+   B[q.sp](T,newStats(),T.lv);OIDONG.TREES.push(T);n++;}
+ }finally{SPECIMEN_MODE=false;BIO.cur=prevCur;BIO.host.register=R0;}
+ return n;};
 })();

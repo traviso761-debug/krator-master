@@ -1,0 +1,55 @@
+{
+  "biome": "xanadu",
+  "station": "steppe",
+  "page": "biomes/xanadu/dist/xanadu.html",
+  "box": [
+    -2296,
+    -488,
+    -1816,
+    -8
+  ],
+  "hero_view": {
+    "name": "A fairy ring",
+    "pos": [
+      -2043.94,
+      105.1,
+      -89.17
+    ],
+    "target": [
+      -2066.9,
+      100.74,
+      -108.5
+    ],
+    "agl": 7,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A fairy ring",
+      "pos": [
+        -2043.94,
+        105.1,
+        -89.17
+      ],
+      "target": [
+        -2066.9,
+        100.74,
+        -108.5
+      ],
+      "agl": 7,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 50,
+    "instances": 48098,
+    "buckets": 11,
+    "triangles": 179201,
+    "materials": 60,
+    "textures": 50,
+    "records": 544,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

@@ -70,7 +70,7 @@ kput=function(name,p,q,s,c){const C=VERN.cur;if(_hlSalvBusy||!C||!C.o.salvage)re
 function hnSalvDress(D){
  // a salvage lean-to against the +x side: pipe posts, corrugate walls and a rusted shed roof
  {const lx=D.w/2-1.3,lz=-D.d*.1,lw=2.2,ld=Math.min(4.2,D.d*.45),lh=2.3;for(const sz of[-1,1])vPst('vPipeR',lx+lw/2,0,lz+sz*ld/2,.07,lh,null);
-  vB('vCorr',lx+lw/2,0,lz,.06,lh,ld,0,null);vB('vRustB',lx,0,lz-ld/2,lw,lh,.06,0,null);vnShedRoof(lx,lh,lz,lw,ld,.45,Math.PI/2,'vCorr',null,.25,.08);
+  vB('vCorr',lx+lw/2,0,lz,.06,lh,ld,0,null);vB('vRustB',lx,0,lz-ld/2,lw,lh,.06,0,null);vnShedRoof(lx,lh,lz,ld,lw,.45,Math.PI/2,'vCorr',null,.25,.08);
   vnPatch(lx+lw/2+.02,0,lz,Math.PI/2,ld,lh,2);vnChimney(lx+.3,0,lz-ld/2+.5,lh+1.6,.12,true);}   // the lean-to stove, its pipe through the roof
  const x=-D.w/2+1.4,z=-D.d/2+1.2;
  for(let k=0;k<7;k++){const a=h3(k,D.w,1),b=h3(k,D.d,2);kput(['vPlate','vSheet','vPlateW'][k%3],[x+(a-.5)*1.8,.25+k*.04,z+(b-.5)*1.4],qEuler(-Math.PI/2+(a-.5)*.5,a*3,(b-.5)*.4),[rr(1,1.8),rr(.8,1.4),1],null);}

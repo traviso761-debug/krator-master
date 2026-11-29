@@ -21,6 +21,7 @@ function mcCourtyardStair(xStair,zFoot,zTop,yCourt,yBench,xWingEdge,o){
   }));
  }
  wkPad((xA+xB)/2,zLand,Math.abs(xB-xA)+1.5,2.2,yBench);
+ mcRecordRimGap(Math.min(xStair-.75,xWingEdge-.48),Math.max(xStair+.75,xWingEdge+.48),Math.min(zTop,zLand)-.95,Math.max(zTop,zLand)+.95,yBench);
 }
 
 /* 1. Grand 4-Wing Clan-Chief Dikengyuan, Ancestor Hearth-Vault & Seismic Drum-Court */

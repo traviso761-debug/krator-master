@@ -1,0 +1,70 @@
+{
+  "biome": "godshearth",
+  "station": "ventgrove",
+  "page": "biomes/godshearth/dist/godshearth.html",
+  "box": [
+    344,
+    -600,
+    824,
+    -120
+  ],
+  "hero_view": {
+    "name": "The hearth grove on the vent line",
+    "pos": [
+      508.28,
+      20.28,
+      -294.38
+    ],
+    "target": [
+      700,
+      12.34,
+      -470
+    ],
+    "agl": 14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The hearth grove on the vent line",
+      "pos": [
+        508.28,
+        20.28,
+        -294.38
+      ],
+      "target": [
+        700,
+        12.34,
+        -470
+      ],
+      "agl": 14,
+      "wet": false
+    },
+    {
+      "name": "A hearth tree",
+      "pos": [
+        698.56,
+        10.23,
+        -447.85
+      ],
+      "target": [
+        689.56,
+        12.82,
+        -454.85
+      ],
+      "agl": 2.02,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 25931,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 13,
+    "textures": 3,
+    "records": 734,
+    "errors": 1
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

@@ -1128,6 +1128,61 @@ check request here, with its negative control.
   placement by `BIO.lodD` but leaves `BIO.range == null`, baking all instances into `key = ''` (`frustumCulled = false`, `1.1M` unculled triangles on
   `swbay`). Warn or optionally bind `BIO.range` when `BIO.grid` receives `{range}` / `{lod}` with `BIO.LOD.chunk > 0`.
 
+## Survey of 2026-11-28d: Godot 4.7.2 All-78 Kits, 10 Vehicle Collections, 15-Biome Testbed, Catch-Bowl Coast/Flora & Native Skywatch (tips, pitfalls & bugs)
+
+- **`vnShedRoof` / `vnGableRoof` `90°` double-rotation lint (`kits/iziz-vernacular/src/69c-vern-helpers.js`, `22` call sites across `11` kits):**
+  `vnShedRoof(x, y, z, w, d, rise, ry, ...)` always places `w` along local eave (`X`) and `d` along local slope (`Z`, high at `-z`, low at `+z`),
+  then rotates by `R_y(ry) * R_x(a)`. Callers passing `(alongZ ? D : L, alongZ ? L : D)` together with `ry = ±Math.PI/2` rotated `(L, D)` twice,
+  turning shed and cross-gable roofs `90°` sideways into courtyards or sloping into back walls (`xanadu`, `highlands`, `dalab`, `pylon`, `iziz-vernacular`,
+  `tempest`, `thalaba`, `skywatch`). Add a static/runtime footprint check warning when a lean-to roof extends `> 1.2 m` outside its parent wall AABB.
+- **5-Lineage `kit_pack.py` material family stamping, `_KP_WIN` binding & `KRATOR_KITS` contracts (`tools/kit_pack.py`, `tools/skipped_kits_sealers.py`):**
+  1. `THREE.GLTFExporter` (`embedImages: false`) strips procedural `CanvasTexture`s; every sealer must stamp `m.userData.fam = fk` across all lineage
+     material tables (`MAT`, `_XAK.MAT`, `_KB.MAT`, `HYKB.MAT`, `MP.MAT`, `AV.MAT`, `JMAT` via `JJ_LIB_FAMILY`, `NOMAD.MAT`, `FAMMAT`) *before* `proto()`
+     or `kbake()` runs (wrapped in `try {} catch {}` for Temporal Dead Zone safety) so `KratorKmat.apply()` binds PBR packs instead of chalk-white meshes.
+  2. Never overwrite local `var` modules (`var KNLV = (function(){...})()`) with unconditional `var X = _KP_WIN.X;`; emit
+     `var X = (typeof X !== "undefined" && X) ? X : _KP_WIN.X;` immediately after each core module, keep multi-file single expressions
+     (`89d..89d3-arcube*.js`) contiguous, and omit `24-tex-def.js` whenever `20-textures.js` (`const TEX`) is present.
+  3. Normalize `userData.doors` to an `Array` (`tabisti` and `kit_bundle.py` kits stored integer `doorCount` on `userData.doors` and arrays under
+     `userData.fixtures.doors`), compute stilt/pile habitable floor `habY0` from vertical wall-area histograms rather than `bounds.minY`, and separate
+     alcove shadow cards (`jj_caravanserai` `2.88 × 3.95 m`) from actual door portals (`1.1 × 2.3 m`).
+- **Vehicles, Vessels, Mechs & Props color-space, skinning & waterline traps (`tools/vehicles_pack.py`, `godot/krator/vehicles_loader.gd`):**
+  1. `kits/ringsea` `rsSail` packs wind-flutter vectors `(0.5 + 0.5 * D)` into `attributes.color` (not vertex tint!); reset sail vertex colors to `1.0`
+     and rasterize 2D `<canvas>` faction heraldry / Iziz Mech banners / carrier deck markings to `gen_tex/*.png` (`LIB_CUTOUT`, `tint: false`).
+  2. Convert sRGB-authored kits (`KCANAL`, `catalog`, `plants`) via `srgbToLin()`, apply detail-pack luminance gain `1 / max(0.05, mean^2.2)` so greyscale
+     detail textures do not darken hulls `2–3x`, and explicitly preserve `roughness_k` / `metal` on `mapOnly` packs lacking `nrcMap`/`roughnessMap`.
+  3. On `SkinnedMesh` (`mechs`, `extraplanar`), compute triplanar `bindUV` *before* CPU skinning (`API.update` + `sw.array[i*4+k]`; Three.js r128 lacks
+     `BufferAttribute.getComponent`), demultiplex `motor-vehicles` `aDetS` slots + lamp UVs per triangle, rotate `+X`-bow vessels (`ringsea`, `KCANAL`)
+     to `+Z`, and preserve `y = 0` sea-level draft (`waterline: true`) instead of grounding `minY -> 0`.
+- **Vulkan/SPIR-V `pow(0, k)` NaN bloom fireflies, `500–1,280 km` `float32` ULP ribbons & `KCOAST` narrow-arm preservation (`catch_bowl_*.gdshader`, `catch_bowl_coast.gd`):**
+  1. `pow(abs(wn), vec3(4.0))` compiles to `exp2(4.0 * log2(abs(wn)))` on Vulkan, emitting `-Inf`/`NaN` on silhouette axis-aligned normals that explode
+     through HDR glow mipmaps into giant white bloom balls; compute triplanar weights via pure multiplication `wn2 = wn * wn; tw = wn2 * wn2`, guard
+     constant-UV cutouts in `foliage.gdshader` (`dot(dtx,dtx)+dot(dty,dty) < 1e-10 -> ALPHA_ANTIALIASING_EDGE = 0.0`), and sanitize `hint_screen_texture`
+     reads (`isnan`/`isinf` + `glow_hdr_luminance_cap = 5.5`).
+  2. At `500–1,280 km` world coordinates (`6.25 cm` `float32` ULP), pass camera-relative `v_cam_rel` (`8192 m` snapped origin), wrap hash cell indices
+     `mod(i, 4096.0)`, sample `FORMAT_RF` heights via `4x4` `texelFetch` C2 cubic B-splines (eliminating `2 km` quad diagonal creases), differentiate smooth
+     Gaussian Voronoi bisector heights for salt-pan ridges, and clamp grazing perturbed normals (`dot(n, V) >= 0.14`) to prevent Schlick blue-sky inversions.
+  3. In `KCOAST` (`catch_bowl_coast.gd`), separate `<= 10 px` alpine tarns and `1–2 px` narrow lake arms (`arm_mask`) from wide `[-6000, +6000 m]` Gaussian
+     arcs so narrow arms never pinch shut, and restrict foreshore beveling on already-elevated dry bluffs (`h_raw >= lv + 1.5`) to `0..160 m` so riverside
+     towns (`Mantis`) are never excavated `59 m` downward.
+- **Multi-Biome Playwright export & Godot 4.7.2 terrain/UI/GDScript traps (`export_biome_testbed.py`, `biome_testbed_*.gd`, `kits_inspector.gd`):**
+  1. Chromium throttles `requestAnimationFrame` in non-active tabs of a shared browser window (hanging `window._ready`); launch 1 active tab per separate
+     Playwright browser instance with `--disable-renderer-backgrounding`, include `biomes/*/stations/*/tex/pack.json` in pack lookup, and inject
+     `harness.STAGE_HOOK` before page load so `KSTAGE` captures ground/sky.
+  2. Match `KData._grid`'s `(1,0)-(0,1)` triangle split (`fx + fz <= 1.0`) rather than bilinear interpolation, rasterize sloped `KratorWater` river ribbon
+     triangles into the water mask, clamp bright snow/sinter ground RGB (`<= 0.36`) before grass root tinting, and convert raw `MultiMesh.buffer` colors
+     with `_srgb_to_lin3()`.
+  3. In GDScript 4.7: `Packed*Array` values inside a `Dictionary` are returned **by value** (`dict[k].append(x)` silently mutates a copy and drops data!);
+     `str(null)` evaluates to `"<null>"`; `JSON.parse_string` returns `Array[float]` (`Array[int] == Array[float]` is `false`); `queue_free()` needs
+     `remove_child()` first when rebuilding UI lists in one frame; self-referencing `Callable` lambdas leak `ObjectDB` instances at exit; and indoor
+     `Layer 2` sun-masking (`library_interior.gdshader`) must never split outer perimeter single-ply walls (`dist_outer <= 0.55 m`) or exterior facades
+     turn black in daylight.
+- **Godot-Native settlement geometry, volumetric colliders & telescopic sky shaders (`godot/skywatch/*`):**
+  Snap circular decks and curved stair landings to the exact same `N`-gon angular grid (`u = k * TAU / 56`, `0.000 mm` chord gap & `0` z-fight); use hollow
+  annuli above open vaults, volumetric `BoxShape3D`/`CylinderShape3D` wall/pilaster colliders + point-to-triangle-AABB portal carving (never centroid
+  distance!), and cone-batter-tilted windows (`-atan2(r_bot - r_top, drum_h)`); normalize Godot `BoxMesh`'s `3x2` face UV atlas (`fract(UV * vec2(3, 2))`);
+  and in `35x–49x` telescopic planet shaders (`sw_sky.gdshader`), never multiply unbounded `uDayCount` by a function of `latitude` (use rigid `mod` rotation +
+  bounded Rossby waves + 32-bit quintic gradient noise so clouds never wind up into barber-pole stripes).
+
 ## Order of work this suggests
 
 1. **Now, tools only, no page moves** (an afternoon or two each):

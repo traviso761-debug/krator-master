@@ -1,0 +1,85 @@
+{
+  "biome": "ebadlands",
+  "station": "canyons",
+  "page": "biomes/ebadlands/dist/ebadlands-canyons.html",
+  "box": [
+    -1912,
+    -440,
+    -1432,
+    40
+  ],
+  "hero_view": {
+    "name": "The green valley",
+    "pos": [
+      -1884,
+      274.8,
+      -269.93
+    ],
+    "target": [
+      -1300,
+      259.13,
+      -95.04
+    ],
+    "agl": 14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The green valley",
+      "pos": [
+        -1884,
+        274.8,
+        -269.93
+      ],
+      "target": [
+        -1300,
+        259.13,
+        -95.04
+      ],
+      "agl": 14,
+      "wet": false
+    },
+    {
+      "name": "The green valley",
+      "pos": [
+        -1900,
+        265.81,
+        -269.93
+      ],
+      "target": [
+        -1300,
+        259.13,
+        -95.04
+      ],
+      "agl": 14,
+      "wet": false
+    },
+    {
+      "name": "Cottonwoods on the floor",
+      "pos": [
+        -1509.47,
+        259.74,
+        -24.33
+      ],
+      "target": [
+        -1499.25,
+        265.8,
+        -68.15
+      ],
+      "agl": 2.23,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 34,
+    "instances": 31841,
+    "buckets": 4,
+    "triangles": 158266,
+    "materials": 28,
+    "textures": 23,
+    "records": 285,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

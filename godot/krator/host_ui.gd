@@ -6,6 +6,8 @@
 class_name KratorHostUI
 extends CanvasLayer
 
+const KratorSelectionStatusScript := preload("res://krator/selection_status.gd")
+
 signal case_selected(index_path: String)
 signal poi_selected(poi: Dictionary)
 signal walk_toggled(on: bool)
@@ -66,7 +68,12 @@ var btn_copy_xz: Button
 var detail_panel: PanelContainer
 var detail_title: Label
 var detail_lbl: Label
+var btn_copy_detail: Button
 var poly_bar: HBoxContainer
+var status_window: PanelContainer = null
+
+var tooltip_panel: PanelContainer
+var tooltip_lbl: Label
 
 var minimap_panel: PanelContainer
 var minimap_title: Label
@@ -438,11 +445,24 @@ func _build_ui() -> void:
 	dv.add_theme_constant_override("separation", 5)
 	detail_panel.add_child(dv)
 
+	var dhdr := HBoxContainer.new()
+	dhdr.add_theme_constant_override("separation", 6)
+	dv.add_child(dhdr)
+
 	detail_title = Label.new()
 	detail_title.text = "INSPECTOR"
+	detail_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_title.add_theme_font_size_override("font_size", 12)
 	detail_title.add_theme_color_override("font_color", Color(0.62, 0.91, 1.0))
-	dv.add_child(detail_title)
+	dhdr.add_child(detail_title)
+
+	btn_copy_detail = _make_btn("Copy Info", "Copy inspected object name, tags & status to clipboard")
+	btn_copy_detail.pressed.connect(func():
+		if detail_lbl != null and detail_lbl.text != "":
+			DisplayServer.clipboard_set(detail_title.text + "\n" + detail_lbl.text)
+			flash_copied("Copied Info!")
+	)
+	dhdr.add_child(btn_copy_detail)
 
 	detail_lbl = Label.new()
 	detail_lbl.custom_minimum_size = Vector2(380, 0)
@@ -467,6 +487,10 @@ func _build_ui() -> void:
 	var b_cp := _make_btn("Copy Poly JSON", "Copy [[x, z], ...] polygon coordinates to clipboard")
 	b_cp.pressed.connect(func(): poly_action.emit("copy"))
 	poly_bar.add_child(b_cp)
+
+	# ---------------- Lower-left Selected Object & NPC Status Window
+	status_window = KratorSelectionStatusScript.new()
+	add_child(status_window)
 
 	# ---------------- Bottom-right Minimap dock (core/minimap twin)
 	minimap_panel = PanelContainer.new()
@@ -539,16 +563,36 @@ func _build_ui() -> void:
 	show_pill.pressed.connect(func(): set_chrome_visible(true))
 	add_child(show_pill)
 
+	# ---------------- Floating Cursor Inspector Tooltip
+	tooltip_panel = PanelContainer.new()
+	tooltip_panel.name = "InspectorTooltip"
+	tooltip_panel.visible = false
+	tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tooltip_panel.add_theme_stylebox_override("panel", _box_style(Color(0.065, 0.062, 0.052, 0.94), Color(0.52, 0.84, 0.96, 0.92), 5, 9, 6))
+	add_child(tooltip_panel)
+
+	tooltip_lbl = Label.new()
+	tooltip_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tooltip_lbl.custom_minimum_size = Vector2(220, 0)
+	tooltip_lbl.add_theme_font_size_override("font_size", 11)
+	tooltip_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 0.98))
+	tooltip_panel.add_child(tooltip_lbl)
+
 
 func _place_minimap() -> void:
-	if minimap_panel == null:
-		return
-	minimap_panel.reset_size()
 	var vp := get_viewport()
 	if vp == null:
 		return
 	var vs := vp.get_visible_rect().size
-	minimap_panel.position = vs - minimap_panel.size - Vector2(12, 12)
+	if minimap_panel != null:
+		minimap_panel.reset_size()
+		minimap_panel.position = vs - minimap_panel.size - Vector2(12, 12)
+	if status_window != null and status_window.has_method("place_bottom_left"):
+		status_window.call("place_bottom_left")
+	if detail_panel != null:
+		detail_panel.reset_size()
+		var dsz := detail_panel.get_combined_minimum_size()
+		detail_panel.position = Vector2(12.0, maxf(12.0, vs.y - maxf(detail_panel.size.y, dsz.y) - 12.0))
 
 
 func set_minimap_open(on: bool) -> void:
@@ -580,10 +624,41 @@ func set_chrome_visible(vis: bool) -> void:
 	chrome_visible = vis
 	left_panel.visible = vis
 	right_panel.visible = vis
-	detail_panel.visible = vis and (active_tool == "inspect" or active_tool == "poly")
+	var sw_active: bool = status_window != null and bool(status_window.get("has_selection")) and active_tool != "poly"
+	detail_panel.visible = vis and (active_tool == "poly" or (active_tool == "inspect" and not sw_active))
+	if status_window != null:
+		status_window.visible = vis and sw_active
+	if tooltip_panel != null and not vis:
+		tooltip_panel.visible = false
 	if minimap_panel != null:
 		minimap_panel.visible = vis and minimap_open
 	show_pill.visible = not vis
+
+
+func set_tooltip(text: String, screen_pos: Vector2) -> void:
+	if tooltip_panel == null or tooltip_lbl == null:
+		return
+	if not chrome_visible or text.strip_edges() == "":
+		tooltip_panel.visible = false
+		return
+	tooltip_lbl.text = text
+	tooltip_panel.reset_size()
+	tooltip_panel.visible = true
+	var vp := get_viewport()
+	var pos := screen_pos + Vector2(18.0, 18.0)
+	if vp != null:
+		var vs := vp.get_visible_rect().size
+		var sz := tooltip_panel.size
+		if pos.x + sz.x > vs.x - 10.0:
+			pos.x = maxf(10.0, screen_pos.x - sz.x - 14.0)
+		if pos.y + sz.y > vs.y - 10.0:
+			pos.y = maxf(10.0, screen_pos.y - sz.y - 14.0)
+	tooltip_panel.position = pos
+
+
+func hide_tooltip() -> void:
+	if tooltip_panel != null:
+		tooltip_panel.visible = false
 
 
 # Fly-only scenes (spike.gd, catch_bowl.gd): hide the walker's buttons.
@@ -639,7 +714,12 @@ func _set_tool_ui(t: String, emit_sig := true) -> void:
 	btn_poly.button_pressed = (t == "poly")
 	_syncing = false
 	poly_bar.visible = (t == "poly")
-	detail_panel.visible = chrome_visible and (t == "inspect" or t == "poly")
+	var sw_on: bool = status_window != null and bool(status_window.get("has_selection")) and t != "poly"
+	detail_panel.visible = chrome_visible and (t == "poly" or (t == "inspect" and not sw_on))
+	if status_window != null:
+		status_window.visible = chrome_visible and sw_on
+	if t != "inspect":
+		hide_tooltip()
 	if t == "inspect":
 		detail_title.text = "OBJECT & RECORD INSPECTOR (hover or click)"
 	elif t == "poly":
@@ -903,7 +983,8 @@ static func build_pois(stream: KratorWorldStream, pin_reg = null) -> Array:
 				var mat: Array = M.get("at", [px, py, pz])
 				var m_orig := Vector3(float(mat[0]), float(mat[1]), float(mat[2]))
 				var m_rot := Basis(Vector3.UP, float(M.get("ry", 0.0)))
-				var gate_w := m_orig + m_rot * Vector3(0.0, 0.0, -212.0)
+				var gate_w := m_orig + m_rot * Vector3(0.0, 0.0, -218.0)
+				var bridge_w := m_orig + m_rot * Vector3(0.0, 0.0, -274.0)
 				list.append({
 					"label": "[Overlook] %s (%s)" % [pname, pid],
 					"kind": "place_overlook",
@@ -913,9 +994,17 @@ static func build_pois(stream: KratorWorldStream, pin_reg = null) -> Array:
 					"walk": false
 				})
 				list.append({
-					"label": "[Monastery] %s — Mirror Gate" % pname,
+					"label": "[Walk] %s — The Great Gate (Front Entrance)" % pname,
 					"kind": "place_walk",
-					"eye": gate_w + m_rot * Vector3(0.0, 4.0, -22.0),
+					"eye": gate_w + m_rot * Vector3(0.0, 3.2, -16.0),
+					"target": m_orig + m_rot * Vector3(0.0, 2.0, -196.0),
+					"grounded": true,
+					"walk": true
+				})
+				list.append({
+					"label": "[Walk] %s — Causeway Foot (South Bank)" % pname,
+					"kind": "place_walk",
+					"eye": bridge_w + m_rot * Vector3(0.0, 3.2, -14.0),
 					"target": gate_w,
 					"grounded": true,
 					"walk": true
@@ -1011,7 +1100,42 @@ static func build_pois(stream: KratorWorldStream, pin_reg = null) -> Array:
 					"walk": false
 				})
 
-	# 4. Camp & Village POIs from roads (e.g. all 9 Beast-Rider camps in Pinnacle, village approaches in High Rift)
+	# 4. Streamed Outlying Villages (all 17 Oidong & High Rift villages outside 1:1 place boxes)
+	if stream.stream_villages != null:
+		for v_raw in stream.stream_villages.villages_only:
+			var vd: Dictionary = v_raw
+			if bool(vd.get("in_place", false)):
+				continue
+			var vx := float(vd.get("x", 0.0))
+			var vz := float(vd.get("z", 0.0))
+			var end_pt: Array = vd.get("end", [vx, vz])
+			var ex := float(end_pt[0]) if end_pt.size() >= 2 else vx
+			var ez := float(end_pt[1]) if end_pt.size() >= 2 else vz
+			seen_pts.append(Vector2(vx, vz))
+			seen_pts.append(Vector2(ex, ez))
+			var vy_raw := stream.height_at(vx, vz)
+			var vy_ok := is_finite(vy_raw)
+			var vy := vy_raw if vy_ok else 0.0
+			var approach := Vector2(ex - vx, ez - vz)
+			if approach.length() < 8.0:
+				approach = Vector2(0.55, 0.83)
+			else:
+				approach = approach.normalized()
+			var vname := str(vd.get("name", vd.get("id", "Village")))
+			var focus_s := str(vd.get("focus", "farming"))
+			var tag_v := "Camp" if focus_s == "mine" else "Village"
+			list.append({
+				"label": "[%s] %s" % [tag_v, vname],
+				"kind": "village",
+				"eye": Vector3(vx + approach.x * 135.0, vy + 46.0, vz + approach.y * 135.0),
+				"target": Vector3(vx, vy + 6.0, vz),
+				"rel_eye_y": 46.0,
+				"rel_target_y": 6.0,
+				"grounded": vy_ok,
+				"walk": false
+			})
+
+	# 5. Camp & Village POIs from roads (e.g. all 9 Beast-Rider camps in Pinnacle)
 	for rd in I.get("roads", []):
 		var rkind := str(rd.get("kind", ""))
 		if not (rkind in ["camp", "village", "hamlet"]):
