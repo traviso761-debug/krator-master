@@ -22,6 +22,7 @@ class_name KCharFigure
 extends Node3D
 
 const EYE_SHADER := preload("res://krator/character/kchar_eye.gdshader")
+const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 const SKIN_SHADER := preload("res://krator/character/kchar_skin.gdshader")
 const PATTERN_SHADER := preload("res://krator/character/kchar_pattern.gdshader")
 # a frog's pattern kinds (kit item pattern, record pattern; KP_KIND in 50-figure.js)
@@ -54,7 +55,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 	dir = data_dir
 	body = body_id
 	skel = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [dir, body]))
-	kit = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [dir, body]))
+	kit = KCharNativeKits.merge_kit(dir, body, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [dir, body])))
 	skeleton = Skeleton3D.new()
 	skeleton.name = "Skeleton3D"
 	add_child(skeleton)
@@ -90,12 +91,14 @@ func load_body(data_dir: String, body_id: String) -> void:
 	if FileAccess.file_exists(dir + "/props.json"):
 		for p in JSON.parse_string(FileAccess.get_file_as_string(dir + "/props.json"))["props"]:
 			props[p["id"]] = p
+	KCharNativeKits.merge_props_map(dir, props)
 	if FileAccess.file_exists(dir + "/clips.json"):
 		var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/clips.json"))
 		for c in cj.get("clips", []):
 			clip_data[c["key"]] = c
 		var fcs: Dictionary = cj.get("faces", {})
 		faces = fcs.get(kit.get("body", ""), fcs.get("mpfb_male", {}))
+		all_faces = fcs
 		look = cj.get("look", {})
 	if FileAccess.file_exists(dir + "/fur.json"):
 		fur = JSON.parse_string(FileAccess.get_file_as_string(dir + "/fur.json"))
@@ -152,6 +155,10 @@ static func _build(glb: String) -> Array:
 	if _cache.has(glb):
 		return _cache[glb]
 	var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
+	if glb.ends_with("/base.glb"):
+		var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
+		if FileAccess.file_exists(nat_gsh):
+			gsh_path = nat_gsh
 	var H: Dictionary = {"meshes": {}, "whole": false}
 	var B := PackedByteArray()
 	var o0: int = 0
@@ -457,6 +464,12 @@ func _live_meshes(part: Dictionary) -> Array:
 
 func apply(rec: Dictionary) -> void:
 	record = rec
+	var base_sc := float(kit.get("scale", 1.0))
+	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
+	size = base_sc * rec_sc
+	cadence = 1.0 / sqrt(maxf(0.1, size))
+	skeleton.scale = Vector3.ONE * size
+	_face_off.clear()
 	_push_mats.clear()
 	_eye_mats.clear()
 	_look_chest = null
@@ -701,6 +714,7 @@ var held := {"R": null, "L": null, "R2": null, "L2": null, "both": false}
 var props := {}                          # data/props.json by id
 var clip_data := {}                      # data/clips.json clips by key: hold, two_hands, face, nock, lead_left
 var faces := {}                          # data/clips.json faces for this body (the man's for a body without its own)
+var all_faces := {}                      # full data/clips.json faces dict (includes mod_head_lizard snout overrides)
 var face_w := 0.0                        # how far _to_face took the clip's hand to the face (0..1)
 var blade_need: Array = []               # _blade_clear: how deep the blade was in, per pass (tools, tests)
 var stock_need: Array = []               # _blade_clear: how deep a gun's stock was in the upper arms, per pass
@@ -1633,9 +1647,13 @@ func _slide() -> void:
 # the face's points (data/clips.json faces, metres from the head joint in the skeleton's frame at rest): turned with
 # the head. Returns [point, radius] (the radius 0 when the entry has none), or [] for a point the body lacks
 func _face_point(nm: String) -> Array:
-	if not faces.has(nm) or _head < 0:
+	if _head < 0:
 		return []
-	var o: Array = faces[nm]
+	var r_mods: Array = record.get("mods", []) if record is Dictionary else []
+	var lz_faces: Dictionary = all_faces.get("mod_head_lizard", {}) if r_mods.has("mod_head_lizard") else {}
+	var o = lz_faces.get(nm) if lz_faces.has(nm) else faces.get(nm)
+	if o == null:
+		return []
 	if not _face_off.has(nm):
 		_face_off[nm] = skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse() * Vector3(o[0], o[1], o[2])
 	var h := _gp(_head)
@@ -3346,6 +3364,17 @@ func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary) -> ShaderMa
 		pm.set_shader_parameter("nscale", m2.normal_scale)
 	pm.set_shader_parameter("rough", m2.roughness)
 	pm.set_shader_parameter("metal", m2.metallic)
+	var orm_t: Texture2D = m2.orm_texture if m2 is ORMMaterial3D else m2.roughness_texture
+	if orm_t == null and m2 is StandardMaterial3D:
+		orm_t = m2.metallic_texture
+	if orm_t != null:
+		pm.set_shader_parameter("has_orm", true)
+		pm.set_shader_parameter("orm_tex", orm_t)
+	if m2.emission_enabled:
+		pm.set_shader_parameter("has_emissive", true)
+		if m2.emission_texture != null:
+			pm.set_shader_parameter("etex", m2.emission_texture)
+		pm.set_shader_parameter("emissive_col", Vector3(m2.emission.r, m2.emission.g, m2.emission.b) * m2.emission_energy_multiplier)
 	var loose := _is_loose(part)
 	var ip0: Array = _item_of(part).get("cloth", {}).get("parts", [])
 	pm.set_shader_parameter("kcL", 1.0 if loose else (0.25 if not ip0.is_empty() and int(ip0[0].get("layer", 0)) >= 4 else 0.0))
@@ -4066,9 +4095,9 @@ func _body_fix() -> void:
 	_bf_clip = {}
 	for nm in _bf_kept:
 		var bi := skeleton.find_bone(nm)
-		_bf_clip[nm] = skeleton.get_bone_pose_rotation(bi)
-		_bf_kept[nm] = (_bf_kept[nm] as Quaternion).slerp(Quaternion(), relax)
-		skeleton.set_bone_pose_rotation(bi, (_bf_clip[nm] as Quaternion) * (_bf_kept[nm] as Quaternion))
+		_bf_clip[nm] = skeleton.get_bone_pose_rotation(bi).normalized()
+		_bf_kept[nm] = (_bf_kept[nm] as Quaternion).normalized().slerp(Quaternion(), relax)
+		skeleton.set_bone_pose_rotation(bi, ((_bf_clip[nm] as Quaternion) * (_bf_kept[nm] as Quaternion)).normalized())
 	var trunk := []
 	var legs := []
 	var chest = null
@@ -4249,12 +4278,12 @@ func _body_fix() -> void:
 	# what this frame turned, kept for the next (a thigh's at most LEGSWING, an arm's BFARM)
 	for nm in _bf_clip:
 		var bi := skeleton.find_bone(nm)
-		var k: Quaternion = (_bf_clip[nm] as Quaternion).inverse() * skeleton.get_bone_pose_rotation(bi)
+		var k: Quaternion = ((_bf_clip[nm] as Quaternion).normalized().inverse() * skeleton.get_bone_pose_rotation(bi).normalized()).normalized()
 		var lim := LEGSWING if String(nm).ends_with("UpLeg") else BFARM
 		var ang := 2.0 * acos(minf(1.0, absf(k.w)))
 		if ang > lim:
-			k = k.slerp(Quaternion(), 1.0 - lim / ang)
-			skeleton.set_bone_pose_rotation(bi, (_bf_clip[nm] as Quaternion) * k)
+			k = k.slerp(Quaternion(), 1.0 - lim / ang).normalized()
+			skeleton.set_bone_pose_rotation(bi, ((_bf_clip[nm] as Quaternion) * k).normalized())
 		_bf_kept[nm] = k
 
 
@@ -4958,6 +4987,10 @@ func step_crowd_lod(dt: float) -> void:
 	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
 	_grip()
 	_leg_caps()
+	if held["R"] != null or held["L"] != null:
+		_two_hands(dt)
+		_to_face()
+		_stand_up()
 	if not _hangs.is_empty():
 		_hang(dt)
 	if not _tassel_map.is_empty():

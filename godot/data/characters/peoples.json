@@ -16752,7 +16752,8 @@
   {
    "id": "sasquatch",
    "name": "Sasquatch",
-   "note": "Isolationist giant-stature furred hominids of the high NW Outer Wall crags above the Yeti Kingdom (LORE.md §6.18; Ruling #61): shaggy dark-umber to chestnut body pelt (coat: pelt) and heavy tall build",
+   "note": "Isolationist giant-stature (scale: 1.35) furred hominids of the high NW Outer Wall tarn-crags above Leng and Skywatch (LORE.md S6.18; Ruling #61): shaggy dark-umber to chestnut 24-layer body pelt (coat: 'pelt'), bare snow-adapted plantigrade feet (feet: null), open-chest hide harnesses and qiviut shoulder drapes displaying their torso coat, and heavy larch-framed qiviut bales and white truce-quartz tallies brought to the NW Silent Moot (4 symmetric M+F tiers = 40 pieces; tools/garments/cultures/sasquatch.py).",
+   "scale": 1.35,
    "coat": "pelt",
    "ancestry": {
     "african": [
@@ -16811,7 +16812,133 @@
      "braid01"
     ]
    },
-   "style_share": 1
+   "style_share": 1,
+   "tiers": [
+    [
+     "frost_jaw_forager",
+     0.3
+    ],
+    [
+     "bone_larch_elder",
+     0.22
+    ],
+    [
+     "hoar_wind_packer",
+     0.3
+    ],
+    [
+     "scree_tooth_panner",
+     0.18
+    ]
+   ],
+   "tier_labels": {
+    "frost_jaw_forager": "Frost-Jaw Tarn Crag Forager & Pitch-Gatherer",
+    "bone_larch_elder": "Bone-Larch Truce-Quartz & Tally Clan-Elder",
+    "hoar_wind_packer": "Hoar-Wind High-Pass Qiviut Bale Packer",
+    "scree_tooth_panner": "Scree-Tooth Glacial Stream Placer-Panner"
+   },
+   "outfits": {
+    "male": {
+     "frost_jaw_forager": {
+      "head": "sq_m_brow_thong",
+      "torso": "sq_m_open_hide_harness",
+      "gloves": "sq_m_wrist_cordage",
+      "legs": "sq_m_muskox_kilt",
+      "feet": null,
+      "back": "sq_m_birchtar_larch_frame",
+      "region": "nw_tarn_crags",
+      "hold": {
+       "R": "msh_khaayken_spear"
+      }
+     },
+     "bone_larch_elder": {
+      "head": "sq_m_amber_antler_band",
+      "torso": "sq_m_qiviut_shoulder_drape",
+      "gloves": "sq_m_bone_tally_cuffs",
+      "legs": "sq_m_braided_pelt_wrap",
+      "feet": null,
+      "back": "sq_m_quartz_tally_pack",
+      "region": "silent_moot",
+      "hold": {
+       "R": "cairn_truce_clapper"
+      }
+     },
+     "hoar_wind_packer": {
+      "head": "sq_m_hoar_wind_band",
+      "torso": "sq_m_crossed_wallhemp_sling",
+      "gloves": "sq_m_hide_bracers",
+      "legs": "sq_m_tarn_hide_breeches",
+      "feet": null,
+      "back": "sq_m_giant_qiviut_bale_frame",
+      "region": "frontier_pass",
+      "hold": {
+       "L": "feedbag"
+      }
+     },
+     "scree_tooth_panner": {
+      "head": "sq_m_amber_bead_cord",
+      "torso": "sq_m_open_leather_vest",
+      "gloves": "sq_m_pitch_wraps",
+      "legs": "sq_m_caribou_apron_kilt",
+      "feet": null,
+      "back": "sq_m_placer_pan_creel",
+      "region": "glacial_tarn",
+      "hold": {
+       "R": "sack"
+      }
+     }
+    },
+    "female": {
+     "frost_jaw_forager": {
+      "head": "sq_f_brow_thong",
+      "torso": "sq_f_open_hide_harness",
+      "gloves": "sq_f_wrist_cordage",
+      "legs": "sq_f_muskox_kilt",
+      "feet": null,
+      "back": "sq_f_birchtar_larch_frame",
+      "region": "nw_tarn_crags",
+      "hold": {
+       "R": "msh_khaayken_spear"
+      }
+     },
+     "bone_larch_elder": {
+      "head": "sq_f_amber_antler_band",
+      "torso": "sq_f_qiviut_shoulder_drape",
+      "gloves": "sq_f_bone_tally_cuffs",
+      "legs": "sq_f_braided_pelt_wrap",
+      "feet": null,
+      "back": "sq_f_quartz_tally_pack",
+      "region": "silent_moot",
+      "hold": {
+       "R": "cairn_truce_clapper"
+      }
+     },
+     "hoar_wind_packer": {
+      "head": "sq_f_hoar_wind_band",
+      "torso": "sq_f_crossed_wallhemp_sling",
+      "gloves": "sq_f_hide_bracers",
+      "legs": "sq_f_tarn_hide_breeches",
+      "feet": null,
+      "back": "sq_f_giant_qiviut_bale_frame",
+      "region": "frontier_pass",
+      "hold": {
+       "L": "feedbag"
+      }
+     },
+     "scree_tooth_panner": {
+      "head": "sq_f_amber_bead_cord",
+      "torso": "sq_f_open_leather_vest",
+      "gloves": "sq_f_pitch_wraps",
+      "legs": "sq_f_caribou_apron_kilt",
+      "feet": null,
+      "back": "sq_f_placer_pan_creel",
+      "region": "glacial_tarn",
+      "hold": {
+       "R": "sack"
+      }
+     }
+    }
+   }
   },
   {
    "id": "talovolci",
@@ -18462,6 +18589,396 @@
       "label": "Cousin-Network Veilpass Contraband Runner (PC)",
       "hold": {
        "L": "msh_hayrant_larch_bow"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "northern_pass_caravaneers",
+   "name": "Northern Rim & Skywatch Caravaneers",
+   "note": "Polyglot high-pass caravaneer guilds, Crown subsidy pursers, Cempu yak-teamsters, Roketstad optics factors, Ardent Free-Clan silk escorts, Boatmurder (Matok) hull-rivet salvage drovers, Serai soda-lake factors, Leng qiviut outlanders, Silent-Moot truce brokers, Pioneer line couriers, and Cut scree smugglers converging on Skywatch (+3,817 m) and the Northern Rim passes (10 symmetric M+F tiers = 120 pieces; tools/garments/cultures/northern_caravaneers.py).",
+   "ancestry": {
+    "african": [
+     0.1,
+     0.32
+    ],
+    "asian": [
+     0.35,
+     0.72
+    ],
+    "caucasian": [
+     0.2,
+     0.55
+    ]
+   },
+   "skin": [
+    "#d9b698",
+    "#c49a76",
+    "#a87b58",
+    "#8c6142",
+    "#6e4a32"
+   ],
+   "hair": [
+    "#14100e",
+    "#221a15",
+    "#34261d",
+    "#4a3525"
+   ],
+   "eyes": [
+    "#2e1f14",
+    "#46301e",
+    "#5c4228",
+    "#3c4a4e"
+   ],
+   "grey": 0.5,
+   "beard": 0.45,
+   "morph": {
+    "muscle": [
+     0.15,
+     0.65
+    ],
+    "weight": [
+     -0.1,
+     0.45
+    ],
+    "height": [
+     -0.15,
+     0.35
+    ]
+   },
+   "styles": {
+    "male": [
+     "short02",
+     "long01",
+     "ponytail01",
+     "braid01",
+     "Low_Fade"
+    ],
+    "female": [
+     "braid01",
+     "long01",
+     "ponytail01",
+     "elvs_braid_bun",
+     "fourstrandbraid"
+    ]
+   },
+   "tiers": [
+    [
+     "royal_subsidy_purser",
+     0.12
+    ],
+    [
+     "cempu_yak_teamster",
+     0.16
+    ],
+    [
+     "roketstad_optics_factor",
+     0.1
+    ],
+    [
+     "ardent_silk_guard",
+     0.12
+    ],
+    [
+     "matok_salvage_drover",
+     0.11
+    ],
+    [
+     "serai_soda_factor",
+     0.1
+    ],
+    [
+     "leng_qiviut_outlander",
+     0.09
+    ],
+    [
+     "silent_moot_broker",
+     0.07
+    ],
+    [
+     "pioneer_line_courier",
+     0.07
+    ],
+    [
+     "cut_contraband_smuggler",
+     0.06
+    ]
+   ],
+   "tier_labels": {
+    "royal_subsidy_purser": "Raja's Royal Subsidy & Palm-Folio Purser",
+    "cempu_yak_teamster": "Cempu Highland Yak-Wagon & Draft Teamster",
+    "roketstad_optics_factor": "Roketstad Precision Lens & Clockwork Guild Factor",
+    "ardent_silk_guard": "Ardent Free-Clan Brigandine Convoy Escort",
+    "matok_salvage_drover": "Boatmurder (Matok) Alloy & Hull-Rivet Salvage Drover",
+    "serai_soda_factor": "Serai Soda-Lake Silk & Evaporite Salt Factor",
+    "leng_qiviut_outlander": "Leng Birch-Tar & Qiviut Whiteout Pass Outlander",
+    "silent_moot_broker": "NW Silent-Moot Truce-Quartz & Salt-Slab Broker",
+    "pioneer_line_courier": "Pioneer Beacon-Line & Dynamo Relay Courier",
+    "cut_contraband_smuggler": "Cut & Scree-Pass Night Contraband Smuggler"
+   },
+   "outfits": {
+    "male": {
+     "royal_subsidy_purser": {
+      "head": "npc_m_subsidy_pagri",
+      "torso": "npc_m_subsidy_postin",
+      "gloves": "npc_m_seal_cuffs",
+      "legs": "npc_m_pass_churidar",
+      "feet": "npc_m_brass_mojri_boots",
+      "back": "npc_m_folio_strongbox",
+      "region": "skywatch_pass",
+      "hold": {
+       "L": "abacus_ledger",
+       "R": "lantern"
+      }
+     },
+     "cempu_yak_teamster": {
+      "head": "npc_m_yakfelt_cap",
+      "torso": "npc_m_oiled_choga",
+      "gloves": "npc_m_trace_mitts",
+      "legs": "npc_m_puttee_trousers",
+      "feet": "npc_m_hobnail_klompen",
+      "back": "npc_m_yoke_coil_pack",
+      "region": "cempu_upland",
+      "hold": {
+       "R": "goad",
+       "L": "feedbag"
+      }
+     },
+     "roketstad_optics_factor": {
+      "head": "npc_m_optics_tricorne",
+      "torso": "npc_m_vardo_surtout",
+      "gloves": "npc_m_chamois_gloves",
+      "legs": "npc_m_republic_breeches",
+      "feet": "npc_m_gaiter_boots",
+      "back": "npc_m_lens_spring_crate",
+      "region": "southern_guild_highway",
+      "hold": {
+       "R": "brass_spyglass",
+       "L": "abacus_ledger"
+      }
+     },
+     "ardent_silk_guard": {
+      "head": "npc_m_koshki_burgonet",
+      "torso": "npc_m_falu_brigandine",
+      "gloves": "npc_m_bronze_vambraces",
+      "legs": "npc_m_ardent_trews",
+      "feet": "npc_m_crampon_boots",
+      "back": "npc_m_targe_bedroll",
+      "region": "ardent_pass",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "ardent_bronze_horn"
+      }
+     },
+     "matok_salvage_drover": {
+      "head": "npc_m_hull_bascinet_hat",
+      "torso": "npc_m_polymer_duster",
+      "gloves": "npc_m_riveter_gloves",
+      "legs": "npc_m_canvas_dungarees",
+      "feet": "npc_m_steelplate_boots",
+      "back": "npc_m_salvage_rig_pack",
+      "region": "boatmurder_trail",
+      "hold": {
+       "R": "msh_bandit_hullcutter_boarding_axe",
+       "L": "rivet_token_ring"
+      }
+     },
+     "serai_soda_factor": {
+      "head": "npc_m_alkali_turban",
+      "torso": "npc_m_gossamer_kaftan",
+      "gloves": "npc_m_silk_wraps",
+      "legs": "npc_m_steppe_shalwar",
+      "feet": "npc_m_camel_riding_boots",
+      "back": "npc_m_silk_bale_caddy",
+      "region": "serai_soda_route",
+      "hold": {
+       "L": "salt_assay_scale",
+       "R": "goad"
+      }
+     },
+     "leng_qiviut_outlander": {
+      "head": "npc_m_slit_goggle_hood",
+      "torso": "npc_m_birchtar_parka",
+      "gloves": "npc_m_muskox_mitts",
+      "legs": "npc_m_fur_leggings",
+      "feet": "npc_m_crampon_mukluks",
+      "back": "npc_m_tea_qiviut_frame",
+      "region": "leng_frontier",
+      "hold": {
+       "R": "msh_khaayken_spear",
+       "L": "lantern"
+      }
+     },
+     "silent_moot_broker": {
+      "head": "npc_m_cairn_felt_hat",
+      "torso": "npc_m_truce_mantle",
+      "gloves": "npc_m_linen_cuffs",
+      "legs": "npc_m_alpine_breeches",
+      "feet": "npc_m_felt_snowboots",
+      "back": "npc_m_salt_slab_hod",
+      "region": "silent_moot",
+      "hold": {
+       "R": "cairn_truce_clapper",
+       "L": "salt_assay_scale"
+      }
+     },
+     "pioneer_line_courier": {
+      "head": "npc_m_lineman_cap",
+      "torso": "npc_m_insulated_jerkin",
+      "gloves": "npc_m_insulator_gloves",
+      "legs": "npc_m_courier_jodhpurs",
+      "feet": "npc_m_climber_boots",
+      "back": "npc_m_wire_spool_dynamo",
+      "region": "pioneer_beacon_line",
+      "hold": {
+       "R": "lantern",
+       "L": "scroll"
+      }
+     },
+     "cut_contraband_smuggler": {
+      "head": "npc_m_night_cowl",
+      "torso": "npc_m_false_lining_coat",
+      "gloves": "npc_m_grip_wraps",
+      "legs": "npc_m_scree_trousers",
+      "feet": "npc_m_muffled_boots",
+      "back": "npc_m_false_grain_cask",
+      "region": "cut_border_scree",
+      "hold": {
+       "R": "goad",
+       "L": "sack"
+      }
+     }
+    },
+    "female": {
+     "royal_subsidy_purser": {
+      "head": "npc_f_subsidy_pagri",
+      "torso": "npc_f_subsidy_postin",
+      "gloves": "npc_f_seal_cuffs",
+      "legs": "npc_f_pass_churidar",
+      "feet": "npc_f_brass_mojri_boots",
+      "back": "npc_f_folio_strongbox",
+      "region": "skywatch_pass",
+      "hold": {
+       "L": "abacus_ledger",
+       "R": "lantern"
+      }
+     },
+     "cempu_yak_teamster": {
+      "head": "npc_f_yakfelt_cap",
+      "torso": "npc_f_oiled_choga",
+      "gloves": "npc_f_trace_mitts",
+      "legs": "npc_f_puttee_trousers",
+      "feet": "npc_f_hobnail_klompen",
+      "back": "npc_f_yoke_coil_pack",
+      "region": "cempu_upland",
+      "hold": {
+       "R": "goad",
+       "L": "feedbag"
+      }
+     },
+     "roketstad_optics_factor": {
+      "head": "npc_f_optics_tricorne",
+      "torso": "npc_f_vardo_surtout",
+      "gloves": "npc_f_chamois_gloves",
+      "legs": "npc_f_republic_breeches",
+      "feet": "npc_f_gaiter_boots",
+      "back": "npc_f_lens_spring_crate",
+      "region": "southern_guild_highway",
+      "hold": {
+       "R": "brass_spyglass",
+       "L": "abacus_ledger"
+      }
+     },
+     "ardent_silk_guard": {
+      "head": "npc_f_koshki_burgonet",
+      "torso": "npc_f_falu_brigandine",
+      "gloves": "npc_f_bronze_vambraces",
+      "legs": "npc_f_ardent_trews",
+      "feet": "npc_f_crampon_boots",
+      "back": "npc_f_targe_bedroll",
+      "region": "ardent_pass",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "ardent_bronze_horn"
+      }
+     },
+     "matok_salvage_drover": {
+      "head": "npc_f_hull_bascinet_hat",
+      "torso": "npc_f_polymer_duster",
+      "gloves": "npc_f_riveter_gloves",
+      "legs": "npc_f_canvas_dungarees",
+      "feet": "npc_f_steelplate_boots",
+      "back": "npc_f_salvage_rig_pack",
+      "region": "boatmurder_trail",
+      "hold": {
+       "R": "msh_bandit_hullcutter_boarding_axe",
+       "L": "rivet_token_ring"
+      }
+     },
+     "serai_soda_factor": {
+      "head": "npc_f_alkali_turban",
+      "torso": "npc_f_gossamer_kaftan",
+      "gloves": "npc_f_silk_wraps",
+      "legs": "npc_f_steppe_shalwar",
+      "feet": "npc_f_camel_riding_boots",
+      "back": "npc_f_silk_bale_caddy",
+      "region": "serai_soda_route",
+      "hold": {
+       "L": "salt_assay_scale",
+       "R": "goad"
+      }
+     },
+     "leng_qiviut_outlander": {
+      "head": "npc_f_slit_goggle_hood",
+      "torso": "npc_f_birchtar_parka",
+      "gloves": "npc_f_muskox_mitts",
+      "legs": "npc_f_fur_leggings",
+      "feet": "npc_f_crampon_mukluks",
+      "back": "npc_f_tea_qiviut_frame",
+      "region": "leng_frontier",
+      "hold": {
+       "R": "msh_khaayken_spear",
+       "L": "lantern"
+      }
+     },
+     "silent_moot_broker": {
+      "head": "npc_f_cairn_felt_hat",
+      "torso": "npc_f_truce_mantle",
+      "gloves": "npc_f_linen_cuffs",
+      "legs": "npc_f_alpine_breeches",
+      "feet": "npc_f_felt_snowboots",
+      "back": "npc_f_salt_slab_hod",
+      "region": "silent_moot",
+      "hold": {
+       "R": "cairn_truce_clapper",
+       "L": "salt_assay_scale"
+      }
+     },
+     "pioneer_line_courier": {
+      "head": "npc_f_lineman_cap",
+      "torso": "npc_f_insulated_jerkin",
+      "gloves": "npc_f_insulator_gloves",
+      "legs": "npc_f_courier_jodhpurs",
+      "feet": "npc_f_climber_boots",
+      "back": "npc_f_wire_spool_dynamo",
+      "region": "pioneer_beacon_line",
+      "hold": {
+       "R": "lantern",
+       "L": "scroll"
+      }
+     },
+     "cut_contraband_smuggler": {
+      "head": "npc_f_night_cowl",
+      "torso": "npc_f_false_lining_coat",
+      "gloves": "npc_f_grip_wraps",
+      "legs": "npc_f_scree_trousers",
+      "feet": "npc_f_muffled_boots",
+      "back": "npc_f_false_grain_cask",
+      "region": "cut_border_scree",
+      "hold": {
+       "R": "goad",
+       "L": "sack"
       }
      }
     }

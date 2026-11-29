@@ -11,7 +11,8 @@
     "arcane": "combat_idle",
     "thorax_4arm": "combat_idle",
     "dorsal_4arm": "combat_idle",
-    "arthropod": "arthro_idle"
+    "arthropod": "arthro_idle",
+    "stalker": "idle"
   },
   "rules": {
     "default_attack_slots": 2,
@@ -3053,6 +3054,85 @@
           "followup": "ual_get_up"
         }
       }
+    },
+    {
+      "attack": "stalker_harpoon_reel",
+      "clip": "attack",
+      "label": "Stalker Barbed Harpoon & Winch Reel",
+      "short": "Harpoon Reel",
+      "style": "stalker",
+      "ranged": true,
+      "grapple": true,
+      "dist_m": 6.5,
+      "pull_dist_m": 1.35,
+      "hit_t": 0.42,
+      "hit_y": 1.15,
+      "base_dmg": 34,
+      "poise_dmg": 46,
+      "dmg_type": "pierce",
+      "target_zone": "chest",
+      "outcomes": {
+        "dodge": {
+          "clips": [
+            "dodge_step",
+            "ual_roll"
+          ],
+          "lead_s": 0.16
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.1
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "hit_body"
+          ],
+          "lead_s": 0.04
+        }
+      }
+    },
+    {
+      "attack": "stalker_twin_scythe",
+      "clip": "attack",
+      "label": "Stalker Twin-Scythe Cross Lunge",
+      "short": "Twin Scythe",
+      "style": "stalker",
+      "ranged": false,
+      "lunge": true,
+      "dist_m": 1.45,
+      "hit_t": 0.38,
+      "hit_y": 1.25,
+      "base_dmg": 42,
+      "poise_dmg": 38,
+      "dmg_type": "cut",
+      "target_zone": "chest",
+      "outcomes": {
+        "dodge": {
+          "clips": [
+            "dodge_back",
+            "dodge_step"
+          ],
+          "lead_s": 0.14
+        },
+        "block": {
+          "clips": [
+            "parry_2h",
+            "block_2"
+          ],
+          "lead_s": 0.1
+        },
+        "hit": {
+          "clips": [
+            "hit_body",
+            "ual_hit_chest"
+          ],
+          "lead_s": 0.04
+        }
+      }
     }
   ],
   "fighters": [
@@ -4765,6 +4845,41 @@
         "muscle": 0.58,
         "weight": 0.05
       }
+    },
+    {
+      "id": "stalker_harpooner",
+      "label": "Ancient Stalker Harpooner (st_harpooner)",
+      "species": "aidol",
+      "style": "stalker",
+      "melee_atk": 68,
+      "melee_def": 62,
+      "ranged": 78,
+      "dodge": 48,
+      "toughness": 75,
+      "strength": 76,
+      "dexterity": 64,
+      "armor_cut": 0.72,
+      "armor_pierce": 0.65,
+      "armor_blunt": 0.48,
+      "armor_weight_kg": 32.0,
+      "hold": {}
+    },
+    {
+      "id": "stalker_blade",
+      "label": "Ancient Stalker Scythe-Hunter (st_blade)",
+      "species": "aidol",
+      "style": "stalker",
+      "melee_atk": 82,
+      "melee_def": 74,
+      "dodge": 70,
+      "toughness": 72,
+      "strength": 78,
+      "dexterity": 80,
+      "armor_cut": 0.68,
+      "armor_pierce": 0.6,
+      "armor_blunt": 0.44,
+      "armor_weight_kg": 26.0,
+      "hold": {}
     }
   ],
   "choreography": [

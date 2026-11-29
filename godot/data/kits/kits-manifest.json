@@ -42700,9 +42700,9 @@
         },
         "jj_furn_market_stall": {
           "name": "Jimjam market stall frame",
-          "w": 4.5,
-          "d": 2.2,
-          "h": 2.4,
+          "w": 4.6,
+          "d": 2.3,
+          "h": 2.65,
           "variants": 3,
           "family": "market",
           "wealth": 0.4,
@@ -47416,7 +47416,7 @@
         "ls_drum_halls": {
           "name": "Longsong — Assembly Drum, Hall of Hours & Observatory",
           "w": 159.7,
-          "d": 69.1,
+          "d": 68.0,
           "h": 49.5,
           "variants": 1,
           "family": "monastery",

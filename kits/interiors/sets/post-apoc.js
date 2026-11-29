@@ -43,6 +43,19 @@
     return { id: 'storey' + s, poly: span(-0.2, ttX1(s), ttZ0(s), ttZ1(s)), y: ttU(s), levels: [{ h: 2.7 }], wall: 0.1, roof: s === 4 ? 'gable' : 'flat',
       doors: [s === 0 ? { at: [2.7, ttZ1(0)], w: 1.0 } : { at: [ttX1(s), s % 2 ? -1.1 : 3.9], w: 1.0 }], program: ['cottage', 'cottage'] };
   };
+  if (!IX.CULTURE_FAMILY.fellgang) IX.CULTURE_FAMILY.fellgang = ['tungang', 'post-apoc', 'scrap', 'generic'];
+  const SEATS = IX.SEAT_TYPES, SURFACE = IX.SURFACE_GROUP;
+  const fgKind = function (k, spec, alias, w) { if (!IX.PROGRAMS[k]) { IX.PROGRAMS[k] = spec; IX.KIND_ALIAS[k] = alias; IX.KIND_WEIGHT[k] = w || 1.4; } };
+  fgKind('fg_bigun_hall', {
+    require: [{ need: 'bigun seat', types: ['chair', 'seating'], n: 1 }, { need: 'feast board', types: ['table'], n: 1 }, { need: 'benches', types: SEATS, n: 2 }],
+    optional: [{ types: ['shrine', 'monument'], max: 2 }, { types: ['banner', 'art', 'board'], max: 4 }, { types: ['rack', 'weapon'], max: 3 }, { types: ['brazier', 'lamp'], max: 2 }, { types: ['storage'], max: 2 }, SURFACE],
+    extra: 5
+  }, ['hall', 'court', 'barracks', 'office', 'shrine'], 1.8);
+  fgKind('fg_trade_works', {
+    require: [{ need: 'workbenches', types: ['workstation', 'loom'], n: 2 }, { need: 'waymarks and pegs', types: ['rack'], n: 1 }],
+    optional: [{ types: ['workstation', 'loom'], max: 2 }, { types: ['storage', 'shelf', 'vessel', 'stack'], max: 3 }, { types: ['board', 'art'], max: 2 }, { types: SEATS, max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['workshop', 'smithy', 'store', 'storage', 'office', 'guard', 'yard', 'kitchen'], 1.6);
 
   IX.sets.add({ set: 'post-apoc', title: 'Post-Apoc: reclaimed and recycled', culture: 'scrap', items: [
     /* ---------- small dwellings (40-dw-small.js) */
@@ -129,8 +142,8 @@
         box('wingWR', CL40, -8.4, -6.1, 0, [{ at: [-7.18, -6.1], w: 1.0 }], ['dormitory'], { alongZ: true }),
         box('wingWF', CL40, -8.4, 6.1, 0, [{ at: [-7.18, 6.1], w: 1.0 }], ['store'], { alongZ: true }),
         box('wingER', CL40, 8.4, -6.1, 0, [{ at: [7.18, -6.1], w: 1.0 }], ['dormitory'], { alongZ: true }),
-        box('wingEF', CL40, 8.4, 6.1, 0, [{ at: [7.18, 6.1], w: 1.0 }], ['workshop'], { alongZ: true })],
-      rooms: [{ id: 'throne', kind: 'hall', poly: rect(8.0, 4.6, 0, -1.95), y: 4.3, h: 3.8, doors: [{ at: [0, 0.35], w: 4.0, swing: 'none' }] }],
+        box('wingEF', CL40, 8.4, 6.1, 0, [{ at: [7.18, 6.1], w: 1.0 }], ['fg_trade_works'], { alongZ: true, extra: { culture: 'fellgang' } })],
+      rooms: [{ id: 'throne', kind: 'fg_bigun_hall', culture: 'fellgang', poly: rect(8.0, 4.6, 0, -1.95), y: 4.3, h: 3.8, doors: [{ at: [0, 0.35], w: 4.0, swing: 'none' }] }],
       note: 'the two-storey rear hall behind the bulkhead (the great doorway and the back door; a planned inside stair, the builder draws none; its upper side doors open on stairless decks), the open-fronted throne bay on its deck (the throne is not a fixture), the ground boxes of both wings (retainers, stores, a workshop) and the rear tower\'s ground box. Upper wing and tower boxes and the annexes have no door: not planned' },
     { key: 'shaman', name: 'Shaman hut', culture: 'scrap', wealth: 0.3, types: ['religious'], lot: [13, 13],
       rooms: [{ id: 'dome', kind: 'shrine', poly: shamanDome, y: 0, h: 2.0, doors: [{ at: edge(shamanDome, 0, 2.1), w: 1.0, swing: 'none' }] }],

@@ -7825,7 +7825,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu & Prismarchy Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Qiblai Copper-Gilt Sound-Grid Hand Mani Wheel"
   },
   {
    "id": "glazier_opal_click_wheel",
@@ -7842,7 +7843,8 @@
    "people": "glaziers",
    "culture_label": "Laitwal Glaziers",
    "subset": "Mara Glassguild & Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Laitwal Mara Opal-Inlaid Ratchet Click-Wheel & Silica Chimes"
   },
   {
    "id": "azure_hooded_keeper_lamp",
@@ -7859,7 +7861,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu & Prismarchy Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Order of Azure Dream Downward-Shaded Blue-Moonglass Vigil Lamp"
   },
   {
    "id": "azure_wax_tablet_diptych",
@@ -7876,7 +7879,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu & Prismarchy Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Azure Dream Hinged Walnut & Blue-Beeswax Sound-Grid Diptych"
   },
   {
    "id": "soundgrid_stylus",
@@ -7888,7 +7892,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu & Prismarchy Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Turned Bone & Gilt-Brass Sound-Grid Wax Stylus"
   },
   {
    "id": "iridescent_opal_prism",
@@ -7905,7 +7910,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu & Prismarchy Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Iridescent Order Gilt-Fork Crystal-Opal Dispersion Prism"
   },
   {
    "id": "crimson_speculum_spyglass",
@@ -7917,7 +7923,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu & Prismarchy Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Crimson Order 3-Draw Brass Spyglass & Sun-Flash Speculum Mirror"
   },
   {
    "id": "white_lily_nushtar_lancet",
@@ -7929,7 +7936,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu & Prismarchy Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Order of the White Lily 4-Bladed Sky-Poppy Nushtar Lancet"
   },
   {
    "id": "poppy_sap_bowl",
@@ -7949,7 +7957,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu & Prismarchy Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Kirstabal Hammered Copper Sky-Poppy Sap Bowl & Raw White Latex"
   },
   {
    "id": "hist_cham_phurba",
@@ -7965,7 +7974,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Monastic & Cham Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Longsong Cham Triple-Edged Bronze & Gilt Makara Ritual Phurba"
   },
   {
    "id": "hist_cham_damaru",
@@ -7977,7 +7987,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Monastic & Cham Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Longsong Cham Hourglass Brocade Damaru Clapper-Drum"
   },
   {
    "id": "hist_woodblock_matrix",
@@ -7994,7 +8005,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Scholarly & Printing Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Longsong Shol Carved Pearwood Pecha Printing Matrix"
   },
   {
    "id": "hist_ink_brayer",
@@ -8006,7 +8018,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Scholarly & Printing Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Longsong Shol Turned Hardwood & Horsehair Ink Brayer"
   },
   {
    "id": "hist_pecha_sutra_bundle",
@@ -8023,7 +8036,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Scholarly & Printing Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Longsong Cinnabar-Board & Saffron-Wrapped Dar-ling Pecha Sutra"
   },
   {
    "id": "hist_lead_relic_caddy",
@@ -8040,7 +8054,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Scholarly & Printing Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Longsong Quiet-Cells Octagonal Lead LS-nnn Relic Containment Caddy"
   },
   {
    "id": "hist_acoustic_ear_horn",
@@ -8052,7 +8067,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Scholarly & Printing Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Singing Gjar Spun-Brass & High-Rift Quartz Acoustic Ear-Horn"
   },
   {
    "id": "hist_courier_seal_baton",
@@ -8064,7 +8080,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Scholarly & Printing Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Oidong Relay Order-Blue Lacquered Dispatch Baton & Pass-Bell"
   },
   {
    "id": "hist_gimbal_hourglass",
@@ -8081,7 +8098,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Scholarly & Printing Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Hall of Hours Gimballed Brass Escapement Sand-Chronometer"
   },
   {
    "id": "hist_courtyard_broom",
@@ -8101,7 +8119,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Longsong Scholarly & Printing Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Longsong Bound Mountain-Bamboo Courtyard Whisk Broom"
   },
   {
    "id": "xan_santur_mallets",
@@ -8113,7 +8132,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu Court, Mint & Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Pleasure Dome Curved Walnut & Abalone Santur Mezrab Mallets"
   },
   {
    "id": "xan_rabab_lute",
@@ -8125,7 +8145,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu Court, Mint & Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Xanadui Carved Mulberry, Goatskin & Abalone-Nacre Rabab Lute"
   },
   {
    "id": "xan_vizier_decree_seal",
@@ -8142,7 +8163,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu Court, Mint & Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Divan of Xanadu Gold, Lapis & Fire-Opal Imperial Decree Seal"
   },
   {
    "id": "xan_mint_assay_balance",
@@ -8163,7 +8185,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu Court, Mint & Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Gihon Mint Precision Brass Assay Balance with Gold Bullion & Qud Coins"
   },
   {
    "id": "xan_qud_die_hammer",
@@ -8175,7 +8198,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu Court, Mint & Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Gihon Mint Damascened Octagonal Coin-Striking Hammer & Qud Die"
   },
   {
    "id": "xan_batea_gold_pan",
@@ -8200,7 +8224,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu Court, Mint & Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Kold-Lod & Golden Tears Conical Copper-Hardwood Batea Gold Pan"
   },
   {
    "id": "glazier_potch_wire_saw",
@@ -8212,7 +8237,8 @@
    "people": "glaziers",
    "culture_label": "Laitwal Glaziers",
    "subset": "Mara Glassguild & Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Laitwal Mara Wet-Abrasive Copper & Birch Potch-Opal Wire Saw"
   },
   {
    "id": "moonglass_pane",
@@ -8229,7 +8255,8 @@
    "people": "glaziers",
    "culture_label": "Laitwal Glaziers",
    "subset": "Mara Glassguild & Ritual Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Laitwal Bevel-Cut Milky Potch-Opal & Copper-Came Moonglass Pane"
   },
   {
    "id": "twins_glyptodont_goad",
@@ -8249,7 +8276,8 @@
    "people": "catch_twins_caravaneers",
    "culture_label": "Caravaneers of the Catch & The Twins",
    "subset": "Twins Crossing & Caravan Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Brotherhood of Two Horns Basalt-and-Bronze Glyptodont Carapace Goad"
   },
   {
    "id": "split_tally_stick",
@@ -8261,7 +8289,8 @@
    "people": "catch_twins_caravaneers",
    "culture_label": "Caravaneers of the Catch & The Twins",
    "subset": "Twins Crossing & Caravan Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Sinter-Gate Notched 4%-Bond Split Wooden Tally Stick"
   },
   {
    "id": "viridian_tea_tray",
@@ -8288,7 +8317,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu Court, Mint & Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Order of Viridian Thought Lotus Lacquer Tray with Celadon Teapot & Bowls"
   },
   {
    "id": "pleasure_banquet_tray",
@@ -8315,7 +8345,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu Court, Mint & Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Pleasure Dome Nero-Marble & Gold Tray with Sorbet, Spiced Cacao & Cake"
   },
   {
    "id": "strongbow_porter_yoke",
@@ -8339,7 +8370,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Xanadu Court, Mint & Trade Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Strongbow Curved Ash Shoulder Porter Yoke with Tea-Brick & Paper Bales"
   },
   {
    "id": "oidong_butter_tea_bowl",
@@ -8370,7 +8402,8 @@
    "people": "historians",
    "culture_label": "Order of Historians",
    "subset": "Oidong & Xanadu Edible & Drinkable Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Oidong Silver-Lined Burl-Walnut Pora Bowl of Yak-Butter Tea"
   },
   {
    "id": "celadon_tea_bowl",
@@ -8401,7 +8434,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Oidong & Xanadu Edible & Drinkable Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Viridian Misty-Green Crackle Celadon Chawan of Spring-Flush Tea"
   },
   {
    "id": "azure_lotus_dream_cup",
@@ -8432,7 +8466,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Oidong & Xanadu Edible & Drinkable Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Gret-Ail Cobalt-Glazed Sacrament Cup of Honeyed Milk & Blue Lotus"
   },
   {
    "id": "pleasure_sorbet_goblet",
@@ -8463,7 +8498,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Oidong & Xanadu Edible & Drinkable Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Pleasure Dome Gilt Coupe of Caves-of-Ice Saffron & Pomegranate Sorbet"
   },
   {
    "id": "pher_spiced_cacao_cup",
@@ -8494,7 +8530,8 @@
    "people": "xanadu",
    "culture_label": "Xanadu",
    "subset": "Oidong & Xanadu Edible & Drinkable Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Pher Fair Terracotta & Gold Cup of Foaming Spiced Cacao"
   },
   {
    "id": "pher_cacao_cake_wedge",
@@ -8515,7 +8552,8 @@
    "people": "xanadu_expats",
    "culture_label": "Xanadu Expats & Dalab Caravan",
    "subset": "Oidong & Xanadu Edible & Drinkable Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Pher Stamped Grooved Spiced Cacaocake Slab"
   },
   {
    "id": "tungang_bait_tin_open",
@@ -8541,7 +8579,8 @@
    "people": "glaziers",
    "culture_label": "Laitwal Glaziers",
    "subset": "Oidong & Xanadu Edible & Drinkable Props",
-   "src": "procedural_pbr_xanadu_oidong"
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Tungang & Mara Hinged Enamel Miners Bait Tin & Crimped Fungus Pasty"
   },
   {
    "id": "jj_palm_pothi_bundle",
@@ -8561,7 +8600,8 @@
    ],
    "slots": {
     "Slot_Stylus_0": "jj_iron_stylus"
-   }
+   },
+   "name": "Jamtokku Rosewood-Clamped Palm-Leaf Pothi Manuscript & Iron Stylus"
   },
   {
    "id": "jj_iron_stylus",
@@ -8573,7 +8613,8 @@
    "people": "jimjam",
    "culture_label": "Jimjam",
    "subset": "Jimjam Schools & Lowland Props",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "Jamtokku Forged Steel & Three-Wheel Brass Palm-Leaf Stylus"
   },
   {
    "id": "jj_three_wheel_escapement",
@@ -8590,7 +8631,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "School of the Thirteen-Wheel Interlocking Brass Escapement & Caliper"
   },
   {
    "id": "jj_emerald_collimator_loupe",
@@ -8602,7 +8644,8 @@
    "people": "jimjam",
    "culture_label": "Jimjam",
    "subset": "Jimjam Schools & Lowland Props",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "School of the Eye Brass & Cempu-Emerald Binary-Star Collimator Loupe"
   },
   {
    "id": "jj_new_fire_lotus_torch",
@@ -8619,7 +8662,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "Jamtokku Fluted Brass Whorl-Olive & Double-Dark Ember Cage Torch"
   },
   {
    "id": "jj_sibyl_alabaster_censer",
@@ -8636,7 +8680,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "Ruby Zenana Pierced Vellai-Kal Alabaster Dream-Censer"
   },
   {
    "id": "jj_raja_concordance_sceptre",
@@ -8653,7 +8698,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "Raja of Concordance Gold & Cut-Marble Three-Wheel Gnomon Sceptre"
   },
   {
    "id": "jj_kulam_lotus_hook",
@@ -8676,7 +8722,8 @@
    ],
    "slots": {
     "Slot_Harvest_0": "jj_lotus_rhizome"
-   }
+   },
+   "name": "Kulam Step-Tank Bronze Lotus-Harvesting Pole & Rhizome"
   },
   {
    "id": "jj_kalamkari_dye_tray",
@@ -8702,7 +8749,8 @@
    "slots": {
     "Slot_Block_0": "carved_lotus_stamp",
     "Slot_Cloth_0": "sunboll_swatch"
-   }
+   },
+   "name": "Jamtokku Teak Mordant Tray with Lotus Woodblock & Sunboll Swatch"
   },
   {
    "id": "jj_clinker_brick_mould",
@@ -8722,7 +8770,8 @@
    ],
    "slots": {
     "Slot_Brick_0": "red_silt_brick"
-   }
+   },
+   "name": "Jamtokku Iron-Strapped Double Silt-Brick Mould & Stamped Brick"
   },
   {
    "id": "jj_banana_leaf_rice_thali",
@@ -8753,7 +8802,8 @@
      "Bite_1",
      "Bite_2"
     ]
-   }
+   },
+   "name": "Lowland Jamtokku Banana-Leaf Meal of Bamboo-Rice, Lotus Curry & Ironplum"
   },
   {
    "id": "jj_palm_arrack_gourd",
@@ -8784,7 +8834,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Lowland Jamtokku Glazed Terracotta & Brass Spiced Arrack Vessel"
   },
   {
    "id": "msh_clan_cindzal_dagger",
@@ -8800,7 +8851,8 @@
    "blade": [
     0.07,
     0.39
-   ]
+   ],
+   "name": "Ardent Tolbooth First-Blood Stag-Antler & Bronze Cindzal Dagger"
   },
   {
    "id": "msh_clan_bronze_buckler",
@@ -8813,7 +8865,8 @@
    "culture_label": "Free Clans & Ardent",
    "subset": "Ardent Cast-Bronze Panoply",
    "src": "procedural_pbr_frontier_ardent_jimjam",
-   "low_turn": 90
+   "low_turn": 90,
+   "name": "Nine-Clan Bossed Cast Bell-Bronze Urnes Target-Buckler"
   },
   {
    "id": "msh_clan_jarl_broadsword",
@@ -8837,7 +8890,8 @@
     0.0,
     -0.09,
     0.0
-   ]
+   ],
+   "name": "Nine-Clan Jarl Cast-Bronze Basket-Hilted Highland Broadsword"
   },
   {
    "id": "ard_lawspeaker_oath_gavel",
@@ -8849,7 +8903,8 @@
    "people": "rustic_clansmen",
    "culture_label": "Free Clans & Ardent",
    "subset": "Ardent Cast-Bronze Panoply",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "Clanthing Lawspeaker Bell-Bronze Oath-Anvil Gavel & Antler Rune-Wand"
   },
   {
    "id": "ard_skald_clarsach_harp",
@@ -8866,7 +8921,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "Free-Clan Wire-Strung Pinewood & Bell-Bronze Skald Clarsach Harp"
   },
   {
    "id": "ard_bellfounder_crucible",
@@ -8886,7 +8942,8 @@
    ],
    "slots": {
     "Slot_Ingot_0": "bronze_bell_slug"
-   }
+   },
+   "name": "Kopparberg Iron-Shanked Molten Tin-Bronze Crucible & Bell-Slug"
   },
   {
    "id": "ard_peat_flachter_spade",
@@ -8909,7 +8966,8 @@
    ],
    "slots": {
     "Slot_Peat_0": "heather_peat_brick"
-   }
+   },
+   "name": "Ardent Crofter Winged Turf-Cutting Flachter Spade & Heather Peat Brick"
   },
   {
    "id": "ard_drover_pike_goad",
@@ -8929,7 +8987,8 @@
     0.0,
     0.55,
     0.0
-   ]
+   ],
+   "name": "Koppardal & Jarnhold Cast-Bronze Timber-Pike & Drover Lash"
   },
   {
    "id": "ard_excise_valinch_thief",
@@ -8946,7 +9005,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "Ardent Hammered-Copper Whisky Cask Valinch & Brass Proof-Hydrometer"
   },
   {
    "id": "ard_cooper_croze_and_hoop",
@@ -8958,7 +9018,8 @@
    "people": "rustic_clansmen",
    "culture_label": "Free Clans & Ardent",
    "subset": "Ardent Cast-Bronze Panoply",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "Ardent Oak Stave-Plane Croze & Riveted Tin-Bronze Hogshead Hoop"
   },
   {
    "id": "ard_bronze_whisky_quaich",
@@ -8989,7 +9050,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Ardent Two-Lugged Cast Tin-Bronze Hearth-Peat Whisky Quaich"
   },
   {
    "id": "ard_kantsi_feast_horn",
@@ -9020,7 +9082,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Ardent Marani Nielloed Bell-Bronze & Ram-Horn Supra Kantsi"
   },
   {
    "id": "ard_frostoat_bannock_cheese",
@@ -9041,7 +9104,8 @@
      "Bite_1",
      "Bite_2"
     ]
-   }
+   },
+   "name": "Ardent Griddle-Toasted Frostoat Quarter-Bannock & Smoked Koliba Cheese"
   },
   {
    "id": "dil_aidol_caliper_lockplate",
@@ -9061,7 +9125,8 @@
    ],
    "slots": {
     "Slot_Part_0": "aidol_lock_sear"
-   }
+   },
+   "name": "Aidol Gunsmith Republican Lockplate & Brass Vernier Gauge"
   },
   {
    "id": "dil_zeer_porous_cooler_jar",
@@ -9092,7 +9157,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Dilihan Wet-Linen Wrapped Evaporative Zeer Water Jar"
   },
   {
    "id": "cut_measure_melon_half",
@@ -9113,7 +9179,8 @@
      "Bite_1",
      "Bite_2"
     ]
-   }
+   },
+   "name": "The Cut Seal-Stamped Quantized Measure-Melon Half"
   },
   {
    "id": "cut_circle_lichen_scraper",
@@ -9125,7 +9192,8 @@
    "people": "geomancers",
    "culture_label": "Geomancers",
    "subset": "Dilihan & Cut Border Props",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "Cut Tin-Bronze Mirror-Rock Chisel & Circlelichen Harvester Pouch"
   },
   {
    "id": "cut_hyperbamboo_billhook",
@@ -9149,7 +9217,8 @@
     0.0,
     0.14,
     0.0
-   ]
+   ],
+   "name": "The Cut Bronze-Socketed Kolkrika-Steel Hyperbamboo Billhook"
   },
   {
    "id": "clan_turned_bronze_disc",
@@ -9161,7 +9230,8 @@
    "people": "bandits",
    "culture_label": "Outlaws & Bandits",
    "subset": "Dilihan & Cut Border Props",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "MC-06 / BF-04 Reversible Cast-Bronze Company & Turned-Disc Medallion"
   },
   {
    "id": "msh_scyvoi_fire_lance_hook",
@@ -9185,7 +9255,8 @@
     0.0,
     0.68,
     0.0
-   ]
+   ],
+   "name": "Scyvoi Bone-and-Iron Salamander-Rider Fire-Fruit Goad-Lance"
   },
   {
    "id": "scyvoi_kumis_horn_flask",
@@ -9216,7 +9287,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Scyvoi Brass-Mounted Tamga-Branded Kumis Horn Flask"
   },
   {
    "id": "car_two_horns_split_tally",
@@ -9236,7 +9308,8 @@
    ],
    "slots": {
     "Slot_Half_0": "tally_counterfoil"
-   }
+   },
+   "name": "Brotherhood of the Two Horns Notched Juniper Split-Tally & Ibex Whistle"
   },
   {
    "id": "car_lung_salt_chunk",
@@ -9257,7 +9330,8 @@
      "Bite_1",
      "Bite_2"
     ]
-   }
+   },
+   "name": "White Gills Translucent Brucite Lag-Solt (Lung-Salt) Hypoxia Crystal"
   },
   {
    "id": "hist_gills_brucite_corer",
@@ -9280,7 +9354,8 @@
    ],
    "slots": {
     "Slot_Core_0": "brucite_thin_year_core"
-   }
+   },
+   "name": "Order of Historians Tubular Brass Brucite Corer & Thin-Yir Core"
   },
   {
    "id": "car_bore_diver_lamp_hook",
@@ -9292,7 +9367,8 @@
    "people": "catch_twins_caravaneers",
    "culture_label": "Catch & Twins Caravaneers",
    "subset": "Catch, Bowl & Stalker Frontier Props",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "Stair Bore-Diver Ancient Cold-Cell Glow-Cage & Insulated Pry-Hook"
   },
   {
    "id": "dasri_halite_adze",
@@ -9308,7 +9384,8 @@
    "blade": [
     0.32,
     0.44
-   ]
+   ],
+   "name": "Solta & Jabal Rawhide-Lashed Salt-Crust Quarrying Adze"
   },
   {
    "id": "dasri_halite_slab",
@@ -9320,7 +9397,8 @@
    "people": "dasri",
    "culture_label": "Dasri",
    "subset": "Catch, Bowl & Stalker Frontier Props",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "Train of Jabal Corded Pink-White Crystalline Solta Halite Slab"
   },
   {
    "id": "dasri_mantis_resin_knife",
@@ -9336,7 +9414,8 @@
    "blade": [
     0.07,
     0.24
-   ]
+   ],
+   "name": "Mantis Minqab Horn-Hilted Dragon-Blood & Frankincense Bark-Scraper"
   },
   {
    "id": "dasri_resin_tear_basket",
@@ -9356,7 +9435,8 @@
    ],
    "slots": {
     "Slot_Resin_0": "dragons_blood_tears"
-   }
+   },
+   "name": "Mantis Coiled Palm Basket of Crimson Dragon-Blood & Frankincense Tears"
   },
   {
    "id": "dasri_qishr_jebena_pot",
@@ -9373,7 +9453,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "Jabal Hammered Tinned-Copper & Brass Spiced Qishr Coffee Ewer"
   },
   {
    "id": "dasri_qishr_cup",
@@ -9404,7 +9485,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Jabal Carved Gypsum-Alabaster Cup of Spiced Ginger Qishr"
   },
   {
    "id": "dasri_agave_mezcal_flask",
@@ -9435,7 +9517,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Jabal & Arfwai Rawhide-Laced Copper & Clay Agave Mezcal Flask"
   },
   {
    "id": "bowl_brinelamp_gourd",
@@ -9466,7 +9549,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Bowl Salt-Crusted Calabash Canteen of Brinelamp Leaf Bitters"
   },
   {
    "id": "geo_seismic_blasting_charge",
@@ -9478,7 +9562,8 @@
    "people": "catch_twins_caravaneers",
    "culture_label": "Catch & Twins Caravaneers",
    "subset": "Catch, Bowl & Stalker Frontier Props",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "Geomancer Bundled Fireclay-Sulfur Anti-Stalker Petard & Brass Plunger"
   },
   {
    "id": "bdt_tin_skull_wax_pot",
@@ -9495,7 +9580,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "BF-07 Tin-Skulls Machine-Wax Tin & Riveted Stalker Faceplate Trophy"
   },
   {
    "id": "msh_stalker_salvaged_hook_blade",
@@ -9511,7 +9597,8 @@
    "blade": [
     0.09,
     0.78
-   ]
+   ],
+   "name": "White-Blade Watch Hafted Stalker White-Enamel & Cyan Hook-Blade"
   },
   {
    "id": "yuni_ranger_stencil_tally",
@@ -9528,7 +9615,8 @@
     1,
     0,
     0
-   ]
+   ],
+   "name": "Yuni Kept-Wayhouse Zinc Stencil-Plate, Ochre Brush & Tank Dip-Gauge"
   },
   {
    "id": "bdt_naphtha_fire_pot",
@@ -9545,7 +9633,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "BF-06 Glass-Eaters Cracked Fireclay Alembic Naphtha Grenade"
   },
   {
    "id": "siphon_machine_wax_ingot",
@@ -9557,7 +9646,8 @@
    "people": "geomancers",
    "culture_label": "Geomancers",
    "subset": "Catch, Bowl & Stalker Frontier Props",
-   "src": "procedural_pbr_frontier_ardent_jimjam"
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "Siphon Pits Stamped 4-kg Amber Machine-Wax Ingot Block"
   },
   {
    "id": "siphon_flensing_spade",
@@ -9581,7 +9671,8 @@
     0.0,
     0.26,
     0.0
-   ]
+   ],
+   "name": "Pit-Head 04 Steel & Brass Woolly-Siphon Pelt Flensing Spade"
   },
   {
    "id": "siphon_roasted_maar_yam",
@@ -9602,7 +9693,8 @@
      "Bite_1",
      "Bite_2"
     ]
-   }
+   },
+   "name": "Slabfields & Ostrukh Fumewort-Wrapped Charred Purple Maar Yam"
   },
   {
    "id": "coy_turquoise_contour_tablet",
@@ -9619,7 +9711,8 @@
     1,
     0,
     0
-   ]
+   ],
+   "name": "Coyote-Man Great Chasm Hum-Contour Stone Tablet & Turquoise Pouch"
   },
   {
    "id": "geo_amethyst_geode_hammer",
@@ -9635,7 +9728,8 @@
    "blade": [
     0.22,
     0.3
-   ]
+   ],
+   "name": "Loom-Chasms Geomancer Steel Pick-Hammer & Split Amethyst Geode"
   },
   {
    "id": "yuni_billy_tea_tin",
@@ -9666,7 +9760,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Yuni Range Smoke-Blackened Campfire Billycan of Spiced Bush Tea"
   },
   {
    "id": "liz_oracle_bone_stylus_slab",
@@ -9686,7 +9781,8 @@
    ],
    "slots": {
     "Slot_Seal_0": "liz_leiwen_stamp_seal"
-   }
+   },
+   "name": "Tender Caste Oxblood-Lacquered Hexapod Plastron Tablet, Bone Stylus & Leiwen Bronze Stamp"
   },
   {
    "id": "liz_bronze_salt_rake_adze",
@@ -9706,7 +9802,8 @@
     0.0,
     0.42,
     0.0
-   ]
+   ],
+   "name": "Skink Tender 7-Tooth Patinated Bronze Halite-Pan Rake & Salt Adze"
   },
   {
    "id": "liz_barbed_bronze_harpoon",
@@ -9730,7 +9827,8 @@
    "blade": [
     0.85,
     1.82
-   ]
+   ],
+   "name": "Iguana & Basilisk Lacquered Cane 3-Barbed Shang Leiwen Toggle Harpoon"
   },
   {
    "id": "liz_crucible_bronze_ingot_tongs",
@@ -9745,7 +9843,8 @@
    "src": "procedural_pbr_rift_dalab_fell_kimr",
    "slots": {
     "Slot_Ingot_0": "liz_copper_tin_ingot"
-   }
+   },
+   "name": "Maker Caste Cast-Bronze Crucible Jaw Tongs & Verdigris Cupro-Tin Oxhide Ingot"
   },
   {
    "id": "liz_gila_sledge_venom_goad",
@@ -9768,7 +9867,8 @@
    ],
    "slots": {
     "Slot_Pod_0": "liz_caustic_spore_gourd"
-   }
+   },
+   "name": "Drover Caste Gila-Lacquered Hexapod Sledge Prod & Caustic Spore-Venom Gourd"
   },
   {
    "id": "liz_tuatara_coil_bell_staff",
@@ -9788,7 +9888,8 @@
     0.0,
     0.76,
     0.0
-   ]
+   ],
+   "name": "Tuatara Interpreter 7-Turn Leiwen Bronze Coil Staff & Clapperless Bianzhong Chime"
   },
   {
    "id": "liz_lakecake_reed_platter",
@@ -9809,7 +9910,8 @@
    "slots": {
     "Slot_Cake_0": "liz_pressed_lakecake_stack",
     "Slot_Vessel_0": "liz_spore_sauce_cup"
-   }
+   },
+   "name": "Allotment Rhombic Oxblood-Lacquered Reed Platter, Algal Lakecakes & Bronze Sauce Gui"
   },
   {
    "id": "liz_shang_jue_spore_cup",
@@ -9840,7 +9942,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Archaic Shang 3-Legged Bronze Jue Tripod Vessel of Warm Spore-Yam Broth"
   },
   {
    "id": "liz_pressed_lakecake_skewer",
@@ -9866,7 +9969,8 @@
      "Bite_1",
      "Bite_2"
     ]
-   }
+   },
+   "name": "Snout-Safe Carved Hexapod-Bone Skewer of Pressed Algal Lakecake & Pink Frillpod Coins"
   },
   {
    "id": "dalab_tiwanaku_eye_shield",
@@ -9879,7 +9983,8 @@
    "culture_label": "Dalab",
    "subset": "Dalab Sacred & Civic Props",
    "src": "procedural_pbr_rift_dalab_fell_kimr",
-   "low_turn": 90
+   "low_turn": 90,
+   "name": "Dalab & Temple-Giant Stepped Tiwanaku Boiled-Hide & Bronze Eye Shield"
   },
   {
    "id": "dalab_solar_eye_staff",
@@ -9900,7 +10005,8 @@
     0.74,
     0.0
    ],
-   "lit": true
+   "lit": true,
+   "name": "Dalab Genepriest Gilt-Bronze Rayed Sun-Halo & Godteal Eye Staff"
   },
   {
    "id": "dalab_gene_splicer_lancet",
@@ -9913,7 +10019,8 @@
    "culture_label": "Dalab",
    "subset": "Dalab Sacred & Civic Props",
    "src": "procedural_pbr_rift_dalab_fell_kimr",
-   "lit": true
+   "lit": true,
+   "name": "Hall of Reformation Ancient White-Ceramic & Gold Godteal Gene-Splicer Lancet"
   },
   {
    "id": "dalab_specimen_cryo_caddy",
@@ -9940,7 +10047,8 @@
     "Slot_Vial_0": "dalab_godteal_gene_vial",
     "Slot_Seed_0": "dalab_hearthseed_pod"
    },
-   "lit": true
+   "lit": true,
+   "name": "Arch-Biologist Ancient White-Alloy Godteal Gene-Vial & Hearthseed Cryo-Caddy"
   },
   {
    "id": "dalab_trader_steelyard_tablet",
@@ -9960,7 +10068,8 @@
    ],
    "slots": {
     "Slot_Pouch_0": "dalab_turq_bead_pouch"
-   }
+   },
+   "name": "Dalab Trader Monospace Tally Tablet, Brass Steelyard & Turquoise Bead Pouch"
   },
   {
    "id": "dalab_lizard_drover_hook",
@@ -9980,7 +10089,8 @@
     0.0,
     0.44,
     0.0
-   ]
+   ],
+   "name": "Daranch Sprawl-Oak Lizard-Herding Crook with Repousse Copper Collar & Rattlepods"
   },
   {
    "id": "dalab_rammed_earth_tamper",
@@ -10000,7 +10110,8 @@
     0.0,
     0.46,
     0.0
-   ]
+   ],
+   "name": "Cahokian Dressed-Andesite Stepped Rammed-Earth Wall Tamper & Bronze Mound-Hoe"
   },
   {
    "id": "dalab_rattle_coffee_gourd",
@@ -10031,7 +10142,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Dalab Stepped-Fret Terracotta Kero Mug of Dark Roasted Rattlepod Coffee"
   },
   {
    "id": "dalab_acorn_flamecake_wedge",
@@ -10057,7 +10169,8 @@
      "Bite_1",
      "Bite_2"
     ]
-   }
+   },
+   "name": "Sprawl-Oak Leached Acorn Solar Flatbread Glazed with Crimson Flame-Parasol"
   },
   {
    "id": "fg_stairman_rope_gin_hook",
@@ -10080,7 +10193,8 @@
    ],
    "slots": {
     "Slot_Coil_0": "fg_hemp_vote_coil"
-   }
+   },
+   "name": "Blakhed Chimes-Gorge Stairman Tyre-Brake Gin Hook & Hemp Vote-Rope Coil"
   },
   {
    "id": "fg_glacier_ice_saw_tongs",
@@ -10095,7 +10209,8 @@
    "src": "procedural_pbr_rift_dalab_fell_kimr",
    "slots": {
     "Slot_Ice_0": "fg_glacier_ice_block"
-   }
+   },
+   "name": "Fowler-Icecutter Scissor Bog-Iron Ice-Saw Tongs & 12 kg Glacier Ice Block"
   },
   {
    "id": "fg_fowler_ash_egg_creel",
@@ -10121,7 +10236,8 @@
    "slots": {
     "Slot_Egg_0": "fg_cliff_flyer_eggs",
     "Slot_Crock_0": "fg_wall_honey_crock"
-   }
+   },
+   "name": "Blakhed Cliff-Fowler Plaited Willow Ash-Bedded Egg Creel & Wall-Honey Crock"
   },
   {
    "id": "fg_slate_splitting_maul_crook",
@@ -10141,7 +10257,8 @@
     0.0,
     0.54,
     0.0
-   ]
+   ],
+   "name": "Slatebank Quarry Splitting Chisel-Maul & Copper-Bound Fell-Drover Crook"
   },
   {
    "id": "fg_malachite_cold_planish_hammer",
@@ -10156,7 +10273,8 @@
    "src": "procedural_pbr_rift_dalab_fell_kimr",
    "slots": {
     "Slot_Plate_0": "fg_hammered_copper_sheet"
-   }
+   },
+   "name": "Copper-Glacier Cold-Work Planishing Hammer & Malachite-Rimmed Copper Dish"
   },
   {
    "id": "fg_traveller_tinsmith_wares",
@@ -10182,7 +10300,8 @@
    "slots": {
     "Slot_Kettle_0": "fg_mended_copper_kettle",
     "Slot_Lamp_0": "fg_lobelia_tin_lamp"
-   }
+   },
+   "name": "Winterings Traveller Harlequin Vardo Tinsmith Yoke, Mended Kettle & Lobelia Lamp"
   },
   {
    "id": "fg_kradz_fungus_lamp_and_map",
@@ -10208,7 +10327,8 @@
    "slots": {
     "Slot_Map_0": "fg_scratched_enamel_waymap"
    },
-   "lit": true
+   "lit": true,
+   "name": "Kradz Blind-Caver Bone & Cybercyan Glow-Fungus Cage-Lantern with Scratched Enamel Waymap"
   },
   {
    "id": "fg_wildcat_boast_aurochs_horn",
@@ -10239,7 +10359,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Wildcat Roadsign-Banded (`NO SKABS`) Aurochs Horn of Alecap Boast-Draught"
   },
   {
    "id": "fg_bellseed_starberry_bannock",
@@ -10265,7 +10386,8 @@
      "Bite_1",
      "Bite_2"
     ]
-   }
+   },
+   "name": "Fellgang Griddle-Baked Bellfir-Seed & Frostoat Bannock with Violet-Teal Starberry Compote"
   },
   {
    "id": "kimr_mammoth_ivory_greatsword",
@@ -10289,7 +10411,8 @@
    "blade": [
     0.18,
     1.38
-   ]
+   ],
+   "name": "Hawrog Canon Bleid Split Mammoth-Ivory & Obsidian-Toothed Greatsword"
   },
   {
    "id": "kimr_ivory_crossbar_megafauna_spear",
@@ -10313,7 +10436,8 @@
    "blade": [
     1.55,
     2.35
-   ]
+   ],
+   "name": "Kimr Keeper Peeled-Larch, Aurochs-Horn Crossbar & Obsidian Megafauna Spear"
   },
   {
    "id": "kimr_doedicurus_tail_mace",
@@ -10337,7 +10461,8 @@
    "blade": [
     0.48,
     0.92
-   ]
+   ],
+   "name": "Bogi Mammoth-Femur & Spiked Doedicurus Osteoderm Tail-Club Mace"
   },
   {
    "id": "kimr_sabretooth_canine_dagger",
@@ -10353,7 +10478,8 @@
    "blade": [
     0.07,
     0.36
-   ]
+   ],
+   "name": "Hemr Berserker Ivory-Hilted Smilodon (`Semr`) Sabre-Canine Dagger"
   },
   {
    "id": "kimr_glyptodont_rosette_shield",
@@ -10366,7 +10492,8 @@
    "culture_label": "Kimr",
    "subset": "Kimr Zero-Metal Megafauna Panoply",
    "src": "procedural_pbr_rift_dalab_fell_kimr",
-   "low_turn": 90
+   "low_turn": 90,
+   "name": "Kimr Glib Glyptodont-Osteoderm Dome Shield with 7-Ring Tapu'at Labyrinth & Awrog Emblem"
   },
   {
    "id": "kimr_counter_turquoise_tally_staff",
@@ -10386,7 +10513,8 @@
     0.0,
     0.76,
     0.0
-   ]
+   ],
+   "name": "First-Keeper Kaolin Tally Staff with Copper-Glacier Turquoise & Sacred Hall-Metal Strip"
   },
   {
    "id": "kimr_teller_osteoderm_rattle_dol",
@@ -10401,7 +10529,8 @@
    "src": "procedural_pbr_rift_dalab_fell_kimr",
    "slots": {
     "Slot_Charm_0": "kimr_ivory_memory_sliver"
-   }
+   },
+   "name": "Telyn Bard Glyptodont-Osteoderm & Elk-Hoof Rattle with Mammoth-Ivory Memory Sliver"
   },
   {
    "id": "kimr_hirw_ancestor_doll",
@@ -10418,7 +10547,8 @@
     0,
     1,
     0
-   ]
+   ],
+   "name": "Carved Poplar-Root Kaolin & Ochre `Dol Hirw` Ancestor Doll with Miniature Aurochs Horns"
   },
   {
    "id": "kimr_mimbres_killhole_offering_bowl",
@@ -10439,7 +10569,8 @@
    "slots": {
     "Slot_Cup_0": "kimr_mini_horn_libation_cup",
     "Slot_Melon_0": "kimr_saffron_melyn_slice"
-   }
+   },
+   "name": "Kimr Mimbres Black-on-Kaolin Ceremonial Kill-Hole Bowl with Horn Cup & Saffron Melyn"
   },
   {
    "id": "kimr_melyn_horn_cup",
@@ -10470,7 +10601,8 @@
      "Sip_1",
      "Sip_2"
     ]
-   }
+   },
+   "name": "Kimr Etched Aurochs Horn Cup Foaming with Saffron Fermented `Melyn Brw` Melon Beer"
   },
   {
    "id": "kimr_wild_melyn_wedge",
@@ -10496,7 +10628,73 @@
      "Bite_1",
      "Bite_2"
     ]
-   }
+   },
+   "name": "Labyrinth Ribbed Green-Rind Crescent Wedge of Giant Saffron `Melyn` Melon"
+  },
+  {
+   "id": "rivet_token_ring",
+   "label": "Boatmurder BF-01 Red-Primer & Oiled-Iron Hull-Rivet Safe-Conduct Tally Ring",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/rivet_token_ring.glb",
+   "grip": "fist",
+   "people": "northern_pass_caravaneers",
+   "culture_label": "Northern Rim Caravaneers",
+   "subset": "Northern Pass Trade Props",
+   "src": "procedural_pbr_northern_caravaneer_props",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "name": "Boatmurder BF-01 Red-Primer & Oiled-Iron Hull-Rivet Safe-Conduct Tally Ring"
+  },
+  {
+   "id": "salt_assay_scale",
+   "label": "Skywatch Folding Calamine-Brass Halite Assay Scale & Standard Jamtokku Weight",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/salt_assay_scale.glb",
+   "grip": "pinch",
+   "people": "northern_pass_caravaneers",
+   "culture_label": "Northern Rim Caravaneers",
+   "subset": "Northern Pass Trade Props",
+   "src": "procedural_pbr_northern_caravaneer_props",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "slots": {
+    "Slot_Sample_0": "dasri_halite_slab"
+   },
+   "name": "Skywatch Folding Calamine-Brass Halite Assay Scale & Standard Jamtokku Weight"
+  },
+  {
+   "id": "ardent_bronze_horn",
+   "label": "Ardent Free-Clan Cast-Bronze Convoy Signal & Fog Horn (Verdigris Urnes Bell)",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/ardent_bronze_horn.glb",
+   "grip": "fist",
+   "people": "northern_pass_caravaneers",
+   "culture_label": "Northern Rim Caravaneers",
+   "subset": "Northern Pass Trade Props",
+   "src": "procedural_pbr_northern_caravaneer_props",
+   "name": "Ardent Free-Clan Cast-Bronze Convoy Signal & Fog Horn (Verdigris Urnes Bell)"
+  },
+  {
+   "id": "cairn_truce_clapper",
+   "label": "NW Silent-Moot Carved Cedar & Inlaid White Truce-Quartz Split Clapper",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/cairn_truce_clapper.glb",
+   "grip": "fist",
+   "people": "northern_pass_caravaneers",
+   "culture_label": "Northern Rim Caravaneers",
+   "subset": "Northern Pass Trade Props",
+   "src": "procedural_pbr_northern_caravaneer_props",
+   "name": "NW Silent-Moot Carved Cedar & Inlaid White Truce-Quartz Split Clapper"
   }
  ]
 }

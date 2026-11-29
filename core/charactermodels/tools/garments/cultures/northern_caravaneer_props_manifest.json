@@ -1,0 +1,66 @@
+{
+  "culture": "northern_pass_caravaneers",
+  "props": [
+    {
+      "id": "rivet_token_ring",
+      "label": "Boatmurder BF-01 Red-Primer & Oiled-Iron Hull-Rivet Safe-Conduct Tally Ring",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/rivet_token_ring.glb",
+      "grip": "fist",
+      "people": "northern_pass_caravaneers",
+      "culture_label": "Northern Rim Caravaneers",
+      "subset": "Northern Pass Trade Props",
+      "src": "procedural_pbr_northern_caravaneer_props",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "salt_assay_scale",
+      "label": "Skywatch Folding Calamine-Brass Halite Assay Scale & Standard Jamtokku Weight",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/salt_assay_scale.glb",
+      "grip": "pinch",
+      "people": "northern_pass_caravaneers",
+      "culture_label": "Northern Rim Caravaneers",
+      "subset": "Northern Pass Trade Props",
+      "src": "procedural_pbr_northern_caravaneer_props",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "slots": {
+        "Slot_Sample_0": "halite_assay_crystal"
+      }
+    },
+    {
+      "id": "ardent_bronze_horn",
+      "label": "Ardent Free-Clan Cast-Bronze Convoy Signal & Fog Horn (Verdigris Urnes Bell)",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/ardent_bronze_horn.glb",
+      "grip": "fist",
+      "people": "northern_pass_caravaneers",
+      "culture_label": "Northern Rim Caravaneers",
+      "subset": "Northern Pass Trade Props",
+      "src": "procedural_pbr_northern_caravaneer_props"
+    },
+    {
+      "id": "cairn_truce_clapper",
+      "label": "NW Silent-Moot Carved Cedar & Inlaid White Truce-Quartz Split Clapper",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/cairn_truce_clapper.glb",
+      "grip": "fist",
+      "people": "northern_pass_caravaneers",
+      "culture_label": "Northern Rim Caravaneers",
+      "subset": "Northern Pass Trade Props",
+      "src": "procedural_pbr_northern_caravaneer_props"
+    }
+  ]
+}

@@ -17,11 +17,11 @@
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-ashnomad.js": "a1de7072b49bd28778387bb1bb5d7a8fbd53679248133027d948a12723dbd47a",
     "kits/catalog/krator-master-furniture-beast-rider.js": "647d5bbb08106d9f689f189e063b19b68b8267338068327563dc34f0ddfc0bb9",
-    "kits/catalog/krator-master-furniture-dalab.js": "a59054a3b4bc3d7425d1a047ff10418b2bbb0319c37936329952ce74349f0681",
+    "kits/catalog/krator-master-furniture-dalab.js": "a29da3c37b6dd8789d78b870cc68c952473eec2c4aef7913665c595006b5ada9",
     "kits/catalog/krator-master-furniture-dasri.js": "d10a163c9502a3aa44bf25fb685c1c11a39451713b76463b1beede0e8e543945",
     "kits/catalog/krator-master-furniture-eastabyss.js": "c954ea72a5a724eda8543e81d2d49a6aed07bbc58e3e4ee7953c187e7a1fa5f1",
     "kits/catalog/krator-master-furniture-eternian.js": "bbbea71651baf5596b2d3ab3206e4d39383779ee44fc8de53755d7246473df07",
-    "kits/catalog/krator-master-furniture-fellgang.js": "7d5ff91a3c67cd6888d8748b5fcbe51957b6dd363b6007428c003b117fd07919",
+    "kits/catalog/krator-master-furniture-fellgang.js": "39e817476f614ebda8b9f9e4631b899afa0630b36e67be086f32d1b7c033be34",
     "kits/catalog/krator-master-furniture-generic-fruit.js": "858ded98e076a6c6f96b5350718a514da4ecf5b161bcaed0805b837999b5dba5",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
@@ -33,7 +33,8 @@
     "kits/catalog/krator-master-furniture-jimjam.js": "63643021f4e6c5e73d31ddec0525ef2a88e2e3236b8e6e0073fc870cb14f39f0",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-khaayken.js": "fe3eac86a5d17ee4e5777f863107f0585e9c0a4357ada7e37317a7dc7cc54a1e",
-    "kits/catalog/krator-master-furniture-lizardmen.js": "bdd8097b606d8db4ab79324b8c322e4ec3125bad412714ca48b101bd3a632a0d",
+    "kits/catalog/krator-master-furniture-kimr.js": "430de9fe081f8477c517dab413566391f510c05615f1a535ea6aed4a7091a498",
+    "kits/catalog/krator-master-furniture-lizardmen.js": "bdcbc3c23b8f8d21e216a872d7dcd8c196616f69ced89a7480760222709ec69e",
     "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
     "kits/catalog/krator-master-furniture-painted.js": "6810a6cd1e728f29058492ea3deee534daece6092d93552322567dc565734127",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
@@ -62,17 +63,17 @@
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "kits/catalog": "822b0b1f84cd4358f99acf27a2bec7355cae4cd4396f53f3fc6ffc10f7205beb",
+    "kits/catalog": "4db2ba6cc2b9c7ce443ee9cb56f626da25f6c9c89d58da4a9124d82fcb6d2afe",
     "kits/catalog/src": "7b25856ff7f3f488ee7348c0e2d05df7e2a5925a636a1919d057a19556b47bb2"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/catalog/build-manifest.json": "37089d8cc7035d8836be63d5895999607acea539c42e362db0e93843c676ff94",
-    "kits/catalog/dist/catalog.html": "d0f0dbfc0357837740d5f8e70aa7fc3d6e6665c57207ea947af5434b2dcd743f"
+    "kits/catalog/build-manifest.json": "1818fd35afff771541761dd4a6ae64706bda892386dfc223d8546f4cd479d81b",
+    "kits/catalog/dist/catalog.html": "eebaceb2b5a97deac531f5a0311a2aa788c1d391b1a29d67538eb3c686ed27df"
    },
    "outputs_raw": {
-    "kits/catalog/build-manifest.json": "682b213be36e7ab61835846979a257b05be6a9e039605948b1f35d0b8250deea",
-    "kits/catalog/dist/catalog.html": "d0f0dbfc0357837740d5f8e70aa7fc3d6e6665c57207ea947af5434b2dcd743f"
+    "kits/catalog/build-manifest.json": "ffcc849d3f51ca0cf706624bc817ed4f02cb14a974a8f7ba33564512a0285dc8",
+    "kits/catalog/dist/catalog.html": "eebaceb2b5a97deac531f5a0311a2aa788c1d391b1a29d67538eb3c686ed27df"
    }
   }
  }

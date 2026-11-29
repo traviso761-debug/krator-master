@@ -92,35 +92,40 @@ def catmull_rom_chain(pts, n_samples):
 
 
 # ---------------------------------------------------------------------------
-# 4x4 Procedural + Library PBR Texture Atlas (16 Tiles, Safe Gutter)
+# 4x5 Procedural + Library PBR Texture Atlas (20 Tiles, Safe Gutter)
 # ---------------------------------------------------------------------------
 TILES = {
     # Row 0: Original 4 draft coats
-    'yak_fur':         (0.00, 0.00, 0.25, 0.25),
-    'mule_bay':        (0.25, 0.00, 0.50, 0.25),
-    'donkey_dun':      (0.50, 0.00, 0.75, 0.25),
-    'camel_wool':      (0.75, 0.00, 1.00, 0.25),
+    'yak_fur':          (0.00, 0.00, 0.25, 0.20),
+    'mule_bay':         (0.25, 0.00, 0.50, 0.20),
+    'donkey_dun':       (0.50, 0.00, 0.75, 0.20),
+    'camel_wool':       (0.75, 0.00, 1.00, 0.20),
     # Row 1: Original 4 shared horn/leather/textile/brass+eye tiles
-    'horn_hoof':       (0.00, 0.25, 0.25, 0.50),
-    'leather':         (0.25, 0.25, 0.50, 0.50),
-    'textile':         (0.50, 0.25, 0.75, 0.50),
-    'brass_eye':       (0.75, 0.25, 1.00, 0.50),
-    # Row 2: New Wave-2 fauna coats & osteoderm carapace
-    'glypt_shell':     (0.00, 0.50, 0.25, 0.75),
-    'glypt_wool_skin': (0.25, 0.50, 0.50, 0.75),
-    'buffalo_hide':    (0.50, 0.50, 0.75, 0.75),
-    'horse_coat':      (0.75, 0.50, 1.00, 0.75),
+    'horn_hoof':        (0.00, 0.20, 0.25, 0.40),
+    'leather':          (0.25, 0.20, 0.50, 0.40),
+    'textile':          (0.50, 0.20, 0.75, 0.40),
+    'brass_eye':        (0.75, 0.20, 1.00, 0.40),
+    # Row 2: Wave-2 fauna coats & osteoderm carapace
+    'glypt_shell':      (0.00, 0.40, 0.25, 0.60),
+    'glypt_wool_skin':  (0.25, 0.40, 0.50, 0.60),
+    'buffalo_hide':     (0.50, 0.40, 0.75, 0.60),
+    'horse_coat':       (0.75, 0.40, 1.00, 0.60),
     # Row 3: Regional Xanadu / Oidong / Tempest / Dairy / Strongwall tack materials
-    'brocade_tempest': (0.00, 0.75, 0.25, 1.00),
-    'wood_bamboo':     (0.25, 0.75, 0.50, 1.00),
-    'metal_lead_cop':  (0.50, 0.75, 0.75, 1.00),
-    'cargo_garland':   (0.75, 0.75, 1.00, 1.00),
+    'brocade_tempest':  (0.00, 0.60, 0.25, 0.80),
+    'wood_bamboo':      (0.25, 0.60, 0.50, 0.80),
+    'metal_lead_cop':   (0.50, 0.60, 0.75, 0.80),
+    'cargo_garland':    (0.75, 0.60, 1.00, 0.80),
+    # Row 4: Tier-3 Fellgang / Traveller / Wildcat zero-duplication tack materials
+    'traveller_vardo':  (0.00, 0.80, 0.25, 1.00),
+    'fell_maud_plaid':  (0.25, 0.80, 0.50, 1.00),
+    'wildcat_roadsign': (0.50, 0.80, 0.75, 1.00),
+    'halite_javelin':   (0.75, 0.80, 1.00, 1.00),
 }
 
 
 def map_uv(tile_name, u, v, sub_v=(0.0, 1.0)):
     u0, v0, u1, v1 = TILES[tile_name]
-    pad_u, pad_v = 0.009, 0.009
+    pad_u, pad_v = 0.009, 0.0072
     au0, au1 = u0 + pad_u, u1 - pad_u
     av0, av1 = v0 + pad_v, v1 - pad_v
     sv0 = av0 + (av1 - av0) * sub_v[0]
@@ -207,9 +212,10 @@ def _voronoi_rosette(th, tw, n_cells=28, seed=808):
 
 
 def build_pbr_atlas(size=800):
-    """Synthesize crisp 800x800 (16 x 200x200 tiles) Albedo, Normal, and MetallicRoughness maps."""
-    H = W = size
-    tw, th = W // 4, H // 4
+    """Synthesize crisp 800x1000 (20 x 200x200 tiles) Albedo, Normal, and MetallicRoughness maps."""
+    W = size
+    tw = th = W // 4
+    H = th * 5
     albedo = np.zeros((H, W, 3), dtype=np.float64)
     height_map = np.zeros((H, W), dtype=np.float64)
     rough = np.full((H, W), 0.78, dtype=np.float64)
@@ -487,6 +493,85 @@ def build_pbr_atlas(size=800):
              0.7 * petals_m * w_top + 0.4 * weave * w_mid + 0.6 * f_cg * w_bot,
              0.82 * w_top + 0.74 * w_mid + (0.84 * (1.0 - gold_speck) + 0.22 * gold_speck) * w_bot,
              0.88 * gold_speck * w_bot)
+
+    # --- ROW 4: Tier-3 Fellgang / Traveller / Wildcat Tack Tiles ---
+    # (0,4) traveller_vardo: Top (0..0.54) Harlequin crimson/teal/repochre painted scroll harness; Bot (0.54..1.0) brass terret hardware
+    tv_im = Image.new('RGB', (tw, th), (158, 28, 30))
+    tvd = ImageDraw.Draw(tv_im)
+    ym_tv = int(th * 0.54)
+    tvd.rectangle([0, 0, tw, ym_tv], fill=(158, 28, 30))
+    tvd.rectangle([0, int(th * 0.14), tw, int(th * 0.40)], fill=(26, 112, 114))
+    tvd.rectangle([0, int(th * 0.10), tw, int(th * 0.14)], fill=(218, 162, 38))
+    tvd.rectangle([0, int(th * 0.40), tw, int(th * 0.44)], fill=(218, 162, 38))
+    step_tv = max(20, tw // 5)
+    for dx in range(0, tw + step_tv, step_tv):
+        cx_t, cy_t = dx + step_tv // 2, int(th * 0.27)
+        tvd.polygon([(cx_t, cy_t - 16), (cx_t + 16, cy_t), (cx_t, cy_t + 16), (cx_t - 16, cy_t)],
+                    fill=(218, 162, 38), outline=(244, 236, 210))
+        tvd.polygon([(cx_t, cy_t - 9), (cx_t + 9, cy_t), (cx_t, cy_t + 9), (cx_t - 9, cy_t)],
+                    fill=(158, 28, 30))
+    tvd.rectangle([0, ym_tv, tw, th], fill=(218, 174, 58))
+    for dx in range(16, tw, 32):
+        tvd.ellipse([dx - 8, int(th * 0.72), dx + 8, int(th * 0.88)], fill=(242, 206, 98), outline=(140, 98, 22), width=2)
+    tv_arr = np.asarray(tv_im, dtype=np.float64) / 255.0
+    w_tv_br = smoothstep(0.52, 0.56, yy)
+    tv_gilt = ((tv_arr[..., 0] > 0.78) & (tv_arr[..., 1] > 0.58)).astype(np.float64)
+    put_tile(0, 4,
+             tv_arr * (0.88 + 0.18 * f_lth[:, :, None]),
+             0.38 * f_lth * (1.0 - w_tv_br) + 0.30 * tv_gilt,
+             0.34 * (1.0 - w_tv_br) + 0.20 * w_tv_br,
+             0.88 * np.maximum(w_tv_br, 0.65 * tv_gilt))
+
+    # (1,4) fell_maud_plaid: Top (0..0.55) Greased slate-wool maud plaid check; Bot (0.55..1.0) plaited willow/ash creel basketry
+    md_im = Image.new('RGB', (tw, th), (62, 68, 74))
+    mdd = ImageDraw.Draw(md_im)
+    ym_md = int(th * 0.55)
+    for px in range(0, tw, 24):
+        mdd.rectangle([px, 0, px + 10, ym_md], fill=(38, 42, 48))
+        mdd.line([(px + 17, 0), (px + 17, ym_md)], fill=(216, 208, 188), width=2)
+    for py in range(0, ym_md, 20):
+        mdd.rectangle([0, py, tw, py + 8], fill=(42, 46, 52))
+        mdd.line([(0, py + 14), (tw, py + 14)], fill=(154, 48, 38), width=2)
+    md_arr = (np.asarray(md_im, dtype=np.float64) / 255.0) * (0.86 + 0.22 * weave[:, :, None])
+    plait = 0.5 + 0.5 * np.sin(xx * 2.0 * math.pi * 12.0 + 0.6 * np.sin(yy * 2.0 * math.pi * 18.0))
+    creel_c = np.array([0.55, 0.43, 0.26])[None, None, :] * (0.74 + 0.42 * (0.65 * plait + 0.35 * f_wd))[:, :, None]
+    w_crl = smoothstep(0.53, 0.57, yy)
+    put_tile(1, 4,
+             md_arr * (1.0 - w_crl)[:, :, None] + creel_c * w_crl[:, :, None],
+             0.55 * weave * (1.0 - w_crl) + 0.80 * plait * w_crl,
+             0.82 * (1.0 - w_crl) + 0.68 * w_crl)
+
+    # (2,4) wildcat_roadsign: Top (0..0.54) Sheared yellow/red highway sign + Wildcat white boast squares; Bot (0.54..1.0) truck tyre rubber
+    wc_im = Image.new('RGB', (tw, th), (216, 160, 28))
+    wcd = ImageDraw.Draw(wc_im)
+    ym_wc = int(th * 0.54)
+    for k_c in range(-4, 10):
+        x0 = k_c * 28
+        wcd.polygon([(x0, 0), (x0 + 14, 0), (x0 - 8, 22), (x0 - 22, 22)], fill=(28, 26, 24))
+    wcd.rectangle([0, 24, tw, 58], fill=(178, 36, 28))
+    for bx in range(14, tw - 18, 34):
+        wcd.rectangle([bx, 66, bx + 20, 86], fill=(242, 240, 232), outline=(28, 26, 24), width=2)
+    wc_arr = np.asarray(wc_im, dtype=np.float64) / 255.0
+    chip_w = (f_mt > 0.76).astype(np.float64) * 0.55
+    wc_sign = wc_arr * (1.0 - chip_w[:, :, None]) + np.array([0.34, 0.33, 0.32])[None, None, :] * chip_w[:, :, None]
+    tread = 0.5 + 0.5 * np.cos(2.0 * math.pi * (yy * 14.0 + np.abs(xx - 0.5) * 6.0))
+    tyre_c = np.array([0.12, 0.12, 0.13])[None, None, :] * (0.78 + 0.34 * tread[:, :, None])
+    w_tyr = smoothstep(0.52, 0.56, yy)
+    put_tile(2, 4,
+             wc_sign * (1.0 - w_tyr)[:, :, None] + tyre_c * w_tyr[:, :, None],
+             0.35 * chip_w * (1.0 - w_tyr) + 0.75 * tread * w_tyr,
+             (0.36 + 0.28 * chip_w) * (1.0 - w_tyr) + 0.84 * w_tyr,
+             (0.22 + 0.65 * chip_w) * (1.0 - w_tyr) + 0.03 * w_tyr)
+
+    # (3,4) halite_javelin: Top (0..0.52) Crystalline white/rose Fellgang salt blocks; Bot (0.52..1.0) peeled ash javelin shafts & fletching
+    cryst_s = 0.5 + 0.5 * np.sin(xx * 28.0 + 3.2 * f_cg) * np.cos(yy * 28.0 - 2.8 * f_cg)
+    salt_c = np.array([0.90, 0.87, 0.85])[None, None, :] * (0.86 + 0.18 * cryst_s[:, :, None])
+    ash_c = np.array([0.74, 0.64, 0.45])[None, None, :] * (0.82 + 0.28 * grain_w[:, :, None])
+    w_jav = smoothstep(0.50, 0.55, yy)
+    put_tile(3, 4,
+             salt_c * (1.0 - w_jav)[:, :, None] + ash_c * w_jav[:, :, None],
+             0.65 * cryst_s * (1.0 - w_jav) + 0.45 * grain_w * w_jav,
+             0.30 * (1.0 - w_jav) + 0.52 * w_jav)
 
     # Tangent-space normal map from height_map
     dh_dx = np.roll(height_map, -1, axis=1) - np.roll(height_map, 1, axis=1)
@@ -1405,7 +1490,13 @@ def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
     )
 
     graze_ang = (1.24, 0.65, -0.22) if not is_donkey else (1.17, 0.60, -0.22)
-    tack = {'Slot_Tack_OreTrain': _build_donkey_ore_tack(S, L_scale, bw_mul)} if is_donkey else {}
+    if is_donkey:
+        tack = {'Slot_Tack_OreTrain': _build_donkey_ore_tack(S, L_scale, bw_mul)}
+    else:
+        tack = {
+            'Slot_Tack_TravellerVardo': _build_equid_tack_traveller_vardo(is_horse=False),
+            'Slot_Tack_FellDrover':     _build_equid_tack_fell_drover(is_horse=False),
+        }
     return {
         'name': name,
         'jpos': jpos,
@@ -1417,6 +1508,164 @@ def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
         'lift_h': 0.12 if not is_donkey else 0.10,
         'walk_speed': 1.15,
     }
+
+
+def _build_equid_tack_traveller_vardo(is_horse=False):
+    """Slot_Tack_TravellerVardo: Blakhed Winterings Traveller painted crimson/teal/repochre vardo harness,
+    peaked wooden hames shaft-collar, 3 polished brass terrets, studded blinkers, and breeching straps."""
+    t = MeshAcc()
+    if is_horse:
+        y_sp, rx_sp, ry_sp = 1.23, 0.295, 0.312
+        y_col, rx_col, ry_col, z_col = 1.28, 0.240, 0.295, 0.50
+        y_rump, rx_rump, z_rump = 1.38, 0.275, -0.66
+        y_brow, z_brow, rx_brow = 1.77, 1.03, 0.090
+        y_eye, z_eye, x_eye = 1.73, 1.02, 0.104
+        y_bit, z_bit, x_bit = 1.56, 1.25, 0.074
+        w_body = lambda p: _horse_spatial_weights(p, 0.35)
+        w_rein = lambda u: (lambda a, pt: _horse_spatial_weights(pt, 0.90 - 0.52 * u))
+    else:
+        y_sp, rx_sp, ry_sp = 1.03, 0.265, 0.265
+        y_col, rx_col, ry_col, z_col = 1.04, 0.228, 0.255, 0.44
+        y_rump, rx_rump, z_rump = 1.18, 0.238, -0.60
+        y_brow, z_brow, rx_brow = 1.47, 0.90, 0.078
+        y_eye, z_eye, x_eye = 1.44, 0.96, 0.098
+        y_bit, z_bit, x_bit = 1.27, 1.16, 0.068
+        body_b = ['Pelvis', 'Spine', 'Chest', 'Neck1', 'Neck2', 'Head', 'Head']
+        w_body = lambda p: {'Spine': 0.72, 'Chest': 0.28}
+        w_rein = lambda u: chain_weights(0.88 - 0.46 * u, body_b)
+
+    w_col = {'Chest': 0.74, 'Neck1': 0.26}
+    w_sad = {'Spine': 0.70, 'Chest': 0.30}
+    w_cru = {'Pelvis': 0.80, 'Spine': 0.20}
+
+    # 1. Painted crimson/teal/repochre harness saddle-pad & shaft back-band
+    zs = np.linspace(-0.22, 0.18, 7)
+    us = np.linspace(-1.0, 1.0, 11)
+    def vardo_pad(z, u, sz):
+        ang = u * 1.18
+        pt = np.array([rx_sp * math.sin(ang), y_sp + ry_sp * math.cos(ang), z])
+        return pt, normalize([math.sin(ang), math.cos(ang), 0.0])
+    t.add_drape_sheet(zs, us, vardo_pad, 0.020, w_body, 'traveller_vardo', sub_v=(0.02, 0.50))
+    t.add_harness_band(
+        lambda a: [(rx_sp + 0.012) * math.sin(a), y_sp + (ry_sp + 0.012) * math.cos(a), -0.02],
+        width=0.078, thick=0.018, weight_fn=lambda a, p: w_sad, tile='leather', sub_v=(0.06, 0.54), n_u=14,
+    )
+
+    # 3 Polished brass terret rings on harness saddle + 2 heavy iron/brass vardo shaft tug-loops!
+    y_top_sad = y_sp + ry_sp + 0.048
+    t.add_torus_ring([0.0, y_top_sad + 0.015, -0.02], [0.0, 0.0, 1.0], 0.036, 0.008, w_sad,
+                     tile='traveller_vardo', sub_v=(0.56, 0.96), n_maj=10, n_min=5)
+    for s in (-1.0, 1.0):
+        t.add_torus_ring([s * rx_sp * 0.62, y_sp + ry_sp * 0.82, 0.00], [0.0, 0.0, 1.0], 0.030, 0.007, w_sad,
+                         tile='traveller_vardo', sub_v=(0.56, 0.96), n_maj=10, n_min=5)
+        t.add_torus_ring([s * (rx_sp + 0.028), y_sp + 0.02, -0.02], [0.0, 0.0, 1.0], 0.046, 0.011, w_sad,
+                         tile='traveller_vardo', sub_v=(0.56, 0.96), n_maj=10, n_min=5)
+
+    # 2. Padded draught shaft-collar + peaked harlequin-painted wooden hames & brass hame finials!
+    us_c = np.linspace(0.0, 2.0 * math.pi, 17); us_c[-1] = 0.0
+    col_pts = [[rx_col * math.sin(a), y_col + ry_col * math.cos(a), z_col + 0.08 * (1.0 - math.cos(a))] for a in us_c]
+    t.add_tube(col_pts, [[0.044, 0.052]] * len(us_c), lambda _: w_col, 'leather', sub_v=(0.06, 0.54),
+               n_seg=8, cap_start=False, cap_end=False)
+    for s in (-1.0, 1.0):
+        hame_pts = catmull_rom_chain([
+            [s * 0.05, y_col - ry_col - 0.02, z_col + 0.16],
+            [s * (rx_col + 0.025), y_col - 0.02, z_col + 0.09],
+            [s * (rx_col * 0.78), y_col + ry_col * 0.72, z_col + 0.02],
+            [s * 0.065, y_col + ry_col + 0.09, z_col - 0.01],
+        ], 9)
+        t.add_tube(hame_pts, [[0.020, 0.026]] * 9, lambda _: w_col, 'traveller_vardo', sub_v=(0.02, 0.50), n_seg=6)
+        t.add_lathe([s * 0.065, y_col + ry_col + 0.08, z_col - 0.01], [s * 0.18, 1.0, 0.0],
+                    [0.0, 0.04, 0.08], [0.016, 0.030, 0.010], w_col, 'traveller_vardo', sub_v=(0.56, 0.96), n_seg=8)
+        t.add_torus_ring([s * (rx_col + 0.032), y_col + 0.02, z_col + 0.08], [1.0, 0.0, 0.0], 0.034, 0.0085, w_col,
+                         tile='traveller_vardo', sub_v=(0.56, 0.96), n_maj=10, n_min=5)
+
+    # 3. Painted harlequin breeching band & crupper over hindquarters with brass medallions
+    br_pts = catmull_rom_chain([
+        [-rx_sp * 0.92, y_sp + 0.02, -0.06],
+        [-rx_rump * 1.02, y_rump - 0.12, z_rump * 0.72],
+        [0.0, y_rump - 0.14, z_rump - 0.14],
+        [rx_rump * 1.02, y_rump - 0.12, z_rump * 0.72],
+        [rx_sp * 0.92, y_sp + 0.02, -0.06],
+    ], 11)
+    t.add_tube(br_pts, [[0.014, 0.028]] * 11, lambda u: w_cru if 0.2 < u < 0.8 else w_sad,
+               'traveller_vardo', sub_v=(0.02, 0.50), n_seg=6)
+    t.add_tube([[0.0, y_sp + ry_sp + 0.01, -0.18], [0.0, y_rump + 0.14, z_rump - 0.08]],
+               [[0.016, 0.012], [0.016, 0.012]], lambda _: w_cru, 'traveller_vardo', sub_v=(0.02, 0.50), n_seg=6)
+
+    # 4. Bridle browband, brass-bossed leather blinkers & reins running through collar terrets
+    t.add_harness_band(
+        lambda a: [rx_brow * math.sin(a), y_brow + (rx_brow * 1.06) * math.cos(a), z_brow],
+        width=0.026, thick=0.009, weight_fn=lambda a, p: {'Head': 1.0}, tile='traveller_vardo', sub_v=(0.02, 0.50), n_u=10,
+    )
+    for s in (-1.0, 1.0):
+        t.add_box([s * x_eye, y_eye, z_eye - 0.02], [0.008, 0.046, 0.048], rot_y(s * 0.22),
+                  {'Head': 1.0}, 'leather', sub_v=(0.06, 0.54), bevel=0.18)
+        t.add_torus_ring([s * x_bit, y_bit, z_bit], [1.0, 0.0, 0.0], 0.026, 0.007, {'Head': 1.0},
+                         tile='traveller_vardo', sub_v=(0.56, 0.96), n_maj=8, n_min=5)
+        r_pts = catmull_rom_chain([
+            [s * x_bit, y_bit, z_bit],
+            [s * (rx_col * 0.82), y_col + ry_col * 0.65, z_col + 0.04],
+            [s * (rx_sp * 0.62), y_sp + ry_sp * 0.82, 0.00],
+            [s * 0.10, y_top_sad + 0.04, -0.26],
+        ], 11)
+        t.add_tube(r_pts, [[0.009, 0.009]] * 11, w_rein, 'leather', sub_v=(0.06, 0.54), n_seg=5)
+    return t.finalize()
+
+
+def _build_equid_tack_fell_drover(is_horse=False):
+    """Slot_Tack_FellDrover: Greased West-Highland slate-plaid maud saddle-pad, ash cross-tree frame,
+    twin plaited willow salt-block creels, rolled oilcloth cape, and Copper-Glacier drover bell."""
+    t = MeshAcc()
+    if is_horse:
+        y_sp, rx_sp, ry_sp = 1.23, 0.295, 0.312
+        y_bell, z_bell = 1.12, 0.64
+        w_body = lambda p: _horse_spatial_weights(p, 0.35)
+    else:
+        y_sp, rx_sp, ry_sp = 1.03, 0.265, 0.265
+        y_bell, z_bell = 0.88, 0.56
+        w_body = lambda p: {'Spine': 0.72, 'Chest': 0.28}
+    w_sad = {'Spine': 0.72, 'Chest': 0.28}
+    w_col = {'Chest': 0.65, 'Neck1': 0.35}
+
+    # 1. Folded greased slate-wool maud plaid blanket draped generously over Spine/Chest
+    zs = np.linspace(-0.44, 0.28, 9)
+    us = np.linspace(-1.0, 1.0, 13)
+    def maud_surf(z, u, sz):
+        ang = u * 1.28
+        pt = np.array([(rx_sp + 0.015) * math.sin(ang), y_sp + (ry_sp + 0.015) * math.cos(ang), z])
+        return pt, normalize([math.sin(ang), math.cos(ang), 0.0])
+    t.add_drape_sheet(zs, us, maud_surf, 0.024, w_body, 'fell_maud_plaid', sub_v=(0.02, 0.52))
+
+    # 2. Seasoned ash-wood cross-tree pack-frame + tarred hemp belly girth
+    for zc in (-0.30, 0.16):
+        for s in (-1.0, 1.0):
+            t.add_tube([[s * rx_sp * 0.88, y_sp + ry_sp * 0.35, zc], [-s * 0.06, y_sp + ry_sp + 0.16, zc]],
+                       [[0.022, 0.020], [0.020, 0.018]], lambda _: w_sad, 'wood_bamboo', sub_v=(0.05, 0.46), n_seg=6)
+    t.add_harness_band(
+        lambda a: [(rx_sp + 0.018) * math.sin(a), y_sp + (ry_sp + 0.018) * math.cos(a), -0.07],
+        width=0.068, thick=0.016, weight_fn=lambda a, p: w_sad, tile='leather', sub_v=(0.64, 0.96), n_u=14,
+    )
+
+    # 3. Twin plaited willow/ash Fellgang kreel panniers packed with crystalline salt-blocks!
+    for s in (-1.0, 1.0):
+        cx = s * (rx_sp + 0.13)
+        cy = y_sp - 0.02
+        cz = -0.08
+        t.add_box([cx, cy, cz], [0.115, 0.175, 0.24], rot_z(-s * 0.12), w_sad,
+                  'fell_maud_plaid', sub_v=(0.58, 0.98), bevel=0.22)
+        t.add_torus_ring([cx + s * 0.02, cy + 0.165, cz], [s * 0.12, 1.0, 0.0], 0.135, 0.016, w_sad,
+                         tile='leather', sub_v=(0.64, 0.96), n_maj=12, n_min=5)
+        # 2 Corded crystalline Fellgang salt-blocks protruding cleanly above creel rim
+        for dz_s, tilt_x in ((-0.09, -0.06), (0.09, 0.06)):
+            t.add_box([cx + s * 0.01, cy + 0.20, cz + dz_s], [0.078, 0.085, 0.075],
+                      rot_z(-s * 0.12) @ rot_x(tilt_x), w_sad, 'halite_javelin', sub_v=(0.02, 0.48), bevel=0.10)
+
+    # 4. Rolled slate-plaid/oilcloth drover cape across top ridge + cold-planished copper throat bell
+    t.add_tube([[-0.22, y_sp + ry_sp + 0.10, -0.07], [0.22, y_sp + ry_sp + 0.10, -0.07]],
+               [[0.065, 0.065], [0.065, 0.065]], lambda _: w_sad, 'fell_maud_plaid', sub_v=(0.02, 0.52), n_seg=8)
+    t.add_lathe([0.0, y_bell, z_bell], [0.0, 1.0, 0.0], [0.0, 0.055, 0.095], [0.044, 0.034, 0.014],
+                w_col, 'metal_lead_cop', sub_v=(0.52, 0.96), n_seg=8)
+    return t.finalize()
 
 
 def build_bactrian_camel():
@@ -1736,6 +1985,69 @@ def _build_glyptodont_tack_howdah():
     return t.finalize()
 
 
+def _build_glyptodont_tack_wildcat_salvage():
+    """Slot_Tack_WildcatSalvage: Wildcat Fellgang war-band vulcanized truck-tyre carapace straps,
+    riveted highway-sign dorsal water cistern with brass spigot, and twin 7-javelin flank pannier racks!"""
+    t = MeshAcc()
+    w_sh = {'Spine': 0.88, 'Chest': 0.06, 'Pelvis': 0.06}
+
+    # 1. Three heavy vulcanized truck-tyre tread straps hugging the 1.65 m carapace dome
+    for z_st in (-0.38, -0.04, 0.30):
+        th_est = math.acos(float(np.clip((z_st + 0.09) / 0.96, -0.95, 0.95)))
+        us = np.linspace(-0.98, 0.98, 17)
+        prof = [(-0.5, -0.1), (-0.5, 1.0), (0.5, 1.0), (0.5, -0.1), (-0.5, -0.1)]
+        P = np.zeros((len(us), len(prof), 3), dtype=np.float64)
+        UV = np.zeros((len(us), len(prof), 2), dtype=np.float64)
+        Wg = []
+        for i, u_lat in enumerate(us):
+            p_surf = _glypt_carapace_point(th_est, u_lat * 0.54 * math.pi)
+            out_n = normalize([p_surf[0], max(0.25, p_surf[1] - 0.60), (p_surf[2] + 0.09) * 0.25])
+            Wg.append([_glypt_shell_weights(p_surf)] * len(prof))
+            for j, (sw, st) in enumerate(prof):
+                P[i, j] = p_surf + np.array([0.0, 0.0, sw * 0.11]) + out_n * (st * 0.026)
+                UV[i, j] = map_uv('wildcat_roadsign', abs(u_lat), sw + 0.5, sub_v=(0.56, 0.98))
+        t.add_grid(P, UV, Wg, closed_u=False, flip=True)
+
+    # 2. Dorsal crown riveted yellow/red highway-sign expedition water cistern + iron cradle & rear spigot!
+    t.add_box([0.0, 1.63, -0.05], [0.38, 0.045, 0.46], np.eye(3), w_sh, 'metal_lead_cop', sub_v=(0.05, 0.44), bevel=0.12)
+    t.add_lathe([0.0, 1.88, -0.44], [0.0, 0.0, 1.0],
+                [0.0, 0.06, 0.40, 0.74, 0.80],
+                [0.24, 0.28, 0.29, 0.28, 0.24],
+                w_sh, 'wildcat_roadsign', sub_v=(0.02, 0.50), n_seg=8, rx_scale=1.14)
+    for hz in (-0.30, -0.04, 0.22):
+        t.add_torus_ring([0.0, 1.88, hz], [0.0, 0.0, 1.0], 0.305, 0.016, w_sh,
+                         tile='wildcat_roadsign', sub_v=(0.56, 0.98), n_maj=12, n_min=5)
+    # Top filler screw-cap & rear brass draw-spigot + tin ration mug
+    t.add_lathe([0.0, 2.15, -0.04], [0.0, 1.0, 0.0], [0.0, 0.05, 0.08], [0.095, 0.095, 0.070],
+                w_sh, 'brass_eye', sub_v=(0.05, 0.48), n_seg=8)
+    t.add_tube([[0.0, 1.78, -0.44], [0.0, 1.76, -0.56], [0.0, 1.69, -0.58]],
+               [[0.024, 0.024], [0.020, 0.020], [0.016, 0.016]], lambda _: w_sh, 'brass_eye', sub_v=(0.05, 0.48), n_seg=6)
+
+    # 3. Twin flank Wildcat javelin pannier racks + octagonal roadsign shield-plates + 7 heavy war-javelins per side!
+    for s in (-1.0, 1.0):
+        # Welded salvage-iron & tyre-rubber javelin quiver-trough angled forward-upward along carapace flank
+        p_rack = np.array([s * 0.81, 1.08, -0.08])
+        r_jav = rot_z(-s * 0.16) @ rot_x(0.38)
+        t.add_box(p_rack, [0.10, 0.16, 0.36], r_jav, w_sh, 'wildcat_roadsign', sub_v=(0.56, 0.98), bevel=0.14)
+        # Bolted octagonal yellow/red roadsign buckler plate protecting outer pannier flank
+        t.add_lathe([s * 0.92, 1.08, -0.08], [s, 0.16, 0.0], [0.0, 0.024], [0.22, 0.20],
+                    w_sh, 'wildcat_roadsign', sub_v=(0.02, 0.50), n_seg=8)
+        # 7 Racked heavy Fellgang war-javelins (ash shafts + forged bog-iron leaf heads)
+        j_dir = normalize([0.0, 0.44, 0.90])
+        for k_j in range(7):
+            dz_off = (k_j - 3.0) * 0.085
+            dx_off = s * (0.025 if (k_j % 2 == 0) else -0.020)
+            jb0 = np.array([s * 0.81 + dx_off, 0.94 - 0.18 * dz_off, -0.26 + dz_off * 0.75])
+            jb1 = jb0 + j_dir * 1.18
+            jb_tip = jb0 + j_dir * 1.40
+            t.add_tube([jb0, jb1], [[0.013, 0.013], [0.011, 0.011]], lambda _: w_sh,
+                       'halite_javelin', sub_v=(0.55, 0.96), n_seg=6)
+            t.add_tube([jb1, jb1 + j_dir * 0.08, jb_tip],
+                       [[0.014, 0.014], [0.028, 0.010], [0.004, 0.004]], lambda _: w_sh,
+                       'metal_lead_cop', sub_v=(0.05, 0.44), n_seg=6)
+    return t.finalize()
+
+
 def build_pack_glyptodont():
     """Domesticated Xanadui & Twins-Pass Pack-Glyptodont (LORE.md §6.13):
     3.20 m L (z in [-1.65, +1.55]), 1.52 m W, 1.65 m carapace apex, y = 0.000 m clawed feet."""
@@ -1925,8 +2237,9 @@ def build_pack_glyptodont():
         'jpos': jpos,
         'mesh': acc.finalize(),
         'tack_slots': {
-            'Slot_Tack_TwoHorns': _build_glyptodont_tack_twohorns(),
-            'Slot_Tack_Howdah':   _build_glyptodont_tack_howdah(),
+            'Slot_Tack_TwoHorns':       _build_glyptodont_tack_twohorns(),
+            'Slot_Tack_Howdah':         _build_glyptodont_tack_howdah(),
+            'Slot_Tack_WildcatSalvage': _build_glyptodont_tack_wildcat_salvage(),
         },
         'hitch': [0.0, 1.18, 0.78],
         'graze_angles': (0.24, 0.19, 0.09),
@@ -2401,7 +2714,11 @@ def build_horse():
         'name': 'horse',
         'jpos': jpos,
         'mesh': acc.finalize(),
-        'tack_slots': {'Slot_Tack_Tempest': _build_horse_tack_tempest()},
+        'tack_slots': {
+            'Slot_Tack_Tempest':        _build_horse_tack_tempest(),
+            'Slot_Tack_TravellerVardo': _build_equid_tack_traveller_vardo(is_horse=True),
+            'Slot_Tack_FellDrover':     _build_equid_tack_fell_drover(is_horse=True),
+        },
         'hitch': [0.0, 1.48, 0.48],
         'graze_angles': (1.36, 0.76, -0.22),
         'stride_half': 0.34,
@@ -2759,12 +3076,43 @@ def make_idle_graze_clip(species_list):
 # glTF 2.0 Assembly & Telemetry Verification
 # ---------------------------------------------------------------------------
 
+def _compute_lengyel_tangents(P, N, UV, TRI):
+    tan1 = np.zeros_like(P, dtype=np.float64)
+    tan2 = np.zeros_like(P, dtype=np.float64)
+    tris = TRI.reshape(-1, 3)
+    i0, i1, i2 = tris[:, 0], tris[:, 1], tris[:, 2]
+    e1 = P[i1].astype(np.float64) - P[i0].astype(np.float64)
+    e2 = P[i2].astype(np.float64) - P[i0].astype(np.float64)
+    duv1 = UV[i1].astype(np.float64) - UV[i0].astype(np.float64)
+    duv2 = UV[i2].astype(np.float64) - UV[i0].astype(np.float64)
+    denom = duv1[:, 0] * duv2[:, 1] - duv2[:, 0] * duv1[:, 1]
+    valid = np.abs(denom) > 1e-8
+    r = np.where(valid, 1.0 / np.where(valid, denom, 1.0), 0.0)[:, None]
+    sdir = (duv2[:, 1:2] * e1 - duv1[:, 1:2] * e2) * r
+    tdir = (duv1[:, 0:1] * e2 - duv2[:, 0:1] * e1) * r
+    np.add.at(tan1, i0, sdir); np.add.at(tan1, i1, sdir); np.add.at(tan1, i2, sdir)
+    np.add.at(tan2, i0, tdir); np.add.at(tan2, i1, tdir); np.add.at(tan2, i2, tdir)
+    n64 = N.astype(np.float64)
+    t_ortho = tan1 - n64 * np.einsum('ij,ij->i', n64, tan1)[:, None]
+    t_len = np.linalg.norm(t_ortho, axis=-1)
+    fb_ref = np.where(np.abs(n64[:, 1:2]) < 0.9, [0.0, 1.0, 0.0], [1.0, 0.0, 0.0])
+    fallback = np.cross(n64, fb_ref)
+    fallback /= np.maximum(np.linalg.norm(fallback, axis=-1, keepdims=True), 1e-8)
+    t_unit = np.where((t_len > 1e-5)[:, None], t_ortho / np.maximum(t_len, 1e-5)[:, None], fallback)
+    handed = np.where(np.einsum('ij,ij->i', np.cross(n64, t_unit), tan2) < 0.0, -1.0, 1.0)
+    T = np.column_stack([t_unit, handed]).astype(np.float32)
+    assert np.all(np.isfinite(T)), "Non-finite Lengyel tangent!"
+    return T
+
+
 def _emit_skinned_mesh(g, meshes, mname, mesh_tuple):
     P, N, UV, JT, WT, TRI = mesh_tuple
+    T = _compute_lengyel_tangents(P, N, UV, TRI)
     idx_dt = np.uint16 if len(P) < 65536 else np.uint32
     attrs = {
         'POSITION':   g.acc(P, 'VEC3', 34962, minmax=True),
         'NORMAL':     g.acc(N, 'VEC3', 34962),
+        'TANGENT':    g.acc(T, 'VEC4', 34962),
         'TEXCOORD_0': g.acc(UV, 'VEC2', 34962),
         'JOINTS_0':   g.acc(JT, 'VEC4', 34962),
         'WEIGHTS_0':  g.acc(WT, 'VEC4', 34962, normalized=True),

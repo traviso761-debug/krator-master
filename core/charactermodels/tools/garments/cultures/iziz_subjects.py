@@ -174,6 +174,56 @@ SUBJ_CUSTOM_MOTIFS = {
 }
 
 
+def _srgb(hex_str):
+    """Convert `#RRGGBB` sRGB hex directly into linear RGB tuple for `paint.py`."""
+    h = hex_str.lstrip('#')
+    return tuple((int(h[i:i + 2], 16) / 255.0) ** 2.2 for i in (0, 2, 4))
+
+
+def _srgb_metal(hex_str):
+    """Convert target sRGB metal hex into pre-specular linear RGB tuple (compensating `paint_strip` metal sheen)."""
+    r, g, b = _srgb(hex_str)
+    return (max(0.015, r * 0.78), max(0.015, g * 0.78), max(0.012, b * 0.76))
+
+
+# Weapon- & shield-coordinated linear RGB swatches (`audit_iziz_colors.py` 1:1 baked texture match)
+MARR_PARMA_VERM = _srgb('#b4510d')          # Classiarius `legion_parma` `#b4510d` warm vermilion-orange
+MARR_PARMA_GOLD = _srgb_metal('#987320')    # Classiarius `legion_parma` `#94701e` & `hasta` `#8c6124` antique gold-bronze
+MARR_SEA_BRONZE = _srgb_metal('#876428')    # Burnished maritime sea-bronze (replacing pastel mint-cyan!)
+MARR_STORM_TEAL = _srgb('#263840')          # Dark storm-indigo/slate-teal naval wool & leather
+MARR_CORSAIR_VERM = _srgb('#c75a2a')        # Corsair `talia_buckler` `#cd632f` warm coral-vermilion (zero pink!)
+MARR_CORSAIR_BRASS = _srgb_metal('#ad804b') # Corsair `talia_buckler` `#ad804b` & `gladius` `#b69966` antique brass-gold
+
+TAL_BLUED_STEEL = _srgb_metal('#2d2f32')    # Dark charcoal-blued gunmetal steel (zero powder-blue!)
+TAL_BLUED_MAT = _srgb('#26282b')            # Niello damascene ground
+TAL_HIGHLAND_STEEL = _srgb_metal('#827d70') # Highland `talia_gladius` `#b2aa95` warm brushed steel
+TAL_GOLD = _srgb_metal('#ab8245')           # Talia `scutum`/`tower_shield`/`oval_shield` `#a38148`–`#af8144` damascened bronze-gold
+TAL_GOLD_MAT = _srgb('#b88d4c')             # Non-metal gold motif highlight
+TAL_VERMILION = _srgb('#ba592d')            # Talia `scutum`/`tower_shield` `#b95b31`–`#c5612b` warm Talia vermilion (R > G > B!)
+TAL_RUSSET = _srgb('#823219')               # Talia `spatha` `#613222` deep russet-madder velvet (replacing cool plum `wine`!)
+
+PYL_SIENNA_PLATE = _srgb('#a74e15')         # Decurion `hexagonal_shield` `#a74e15` burnt-sienna salvage plate
+PYL_OCHRE_PLATE = _srgb('#b56b1b')          # Warm sun-ochre/burnt-sienna road-sign plate
+PYL_BRASS = _srgb_metal('#916f27')          # Hexagonal & parma shields `#8c6c29` / `#94701e` antique brass
+PYL_IRON = _srgb_metal('#595651')           # Weathered oiled salvage iron (`#595551`)
+PYL_UMBER_PAD = _srgb('#3b2f24')            # Dark charcoal-umber quilted padding (replacing salmon-pink `rustred`!)
+
+SHL_SLAB_IRON = _srgb_metal('#36383b')      # Dark parkerized Uruk slab-iron
+SHL_SLAB_TRIM = _srgb_metal('#595c63')      #Corvus pike `#757b88` sea-slate iron
+SHL_BRONZE = _srgb_metal('#a38148')         # Tower shield `#a38148` & clipeus `#a97e42` forged antique bronze
+SHL_OXBLOOD = _srgb('#a6361e')              # Corvus pike `#a12e1c` & tower shield `#b95b31` oxblood-vermilion
+SHL_ENF_VERM = _srgb('#c45e2c')             # Enforcer `talia_clipeus` `#c96633` burnt-vermilion
+
+DIL_ECRU_LINO = _srgb('#dcd0b6')            # Warm cream-ecru pleated linothorax (replacing stark bleached white!)
+DIL_BRONZE = _srgb_metal('#9c6e2f')         # `xiphos` `#ac762b` & `thureos_shield` `#856037` burnished Aegean bronze
+DIL_SIENNA = _srgb('#704127')               # `thureos_shield` `#704127` & `xiphos` `#794914` cuir-bouilli sienna leather
+DIL_SLATE_BLUE = _srgb('#3b6f93')           # `thureos_shield` `#3b6f93` & `xiphos` `#488ca4` Aegean slate-blue
+DIL_OCHRE = _srgb('#c48f36')                # Warm Aegean bronze-ochre highlight
+DIL_TEAK = _srgb('#5b2e18')                 # Voltigeur musket `#5b2e18` dark teak leather
+DIL_MUSKET_BRASS = _srgb_metal('#aa8745')   # Voltigeur musket `#aa8745` antique brass-bronze
+DIL_MUSKET_IRON = _srgb_metal('#595959')    # Voltigeur musket `#595959` gunmetal iron
+
+
 def _subj_custom_motif(style, w, h, fg, bg, aspect=1.0):
     ww = max(w, 1)
     hh = max(h, 1)
@@ -205,7 +255,7 @@ def _subj_custom_motif(style, w, h, fg, bg, aspect=1.0):
         fg_a = np.asarray(fg, dtype=np.float64)
         bg_a = np.asarray(bg, dtype=np.float64)
         soot_c = np.asarray(C['soot'], dtype=np.float64)
-        silver_c = np.asarray(C['silver'], dtype=np.float64)
+        silver_c = np.asarray(_srgb('#b8b09e'), dtype=np.float64)
         niello = 0.76 * bg_a + 0.24 * soot_c
         tex = sample_cultural_tex('tex.talia_damascene_niello', max(1, ww // 2), max(1, hh // 2), fg_a, niello, pal_blend=0.82)
         tex_tiled = np.resize(np.repeat(np.repeat(tex, 2, axis=0), 2, axis=1), (hh, ww, 3))
@@ -325,7 +375,7 @@ def _subj_custom_motif(style, w, h, fg, bg, aspect=1.0):
         ny = max(3.0, round(4.0 / max(aspect, 0.5)))
         lv = (v * ny) % 1.0
         stud = np.hypot((lu - 0.5) * 2.2, (lv - 0.5) * 2.2) < 0.22
-        img[stud] = C['bronze']
+        img[stud] = 0.72 * np.asarray(fg, dtype=np.float64) + 0.28 * np.asarray(C['bronze'], dtype=np.float64)
 
     return np.clip(img, 0.0, 1.0)
 
@@ -426,14 +476,13 @@ def _dense_surface_pts(host_parts):
     return np.vstack(chunks) if chunks else None
 
 
-def _subj_skullcap_crown(name, paint, f_brow=0.61, f_low=-0.08, high=1.14, ease=0.019, rows=15, n=38, bulge=0.0):
-    """Open-brow skullcap/hat/helm bowl sweeping smoothly down the rear occiput & nape (`f_low=-0.08`)
-    so `covers_hair=True` headgear never leaves a bald rear skull while keeping front brow >= 0.60 above eyeline."""
-    a, b, up, bk, left = head_frame()
-    H = float(np.linalg.norm(b - a))
-    high_use = max(float(high), 1.13)
-    ease_use = max(float(ease), 0.018)
-    f_brow_use = max(float(f_brow), 0.60)
+def _subj_skullcap_crown(name, paint, f_brow=0.61, f_low=-0.08, high=1.14, ease=0.018, rows=16, n=38, bulge=0.0):
+    """Open-brow skullcap/hat/helm bowl using fixed mid-cranium spherical outside-in raycasts (`~18-22 mm` above
+    bare skull crown on both male & female, zero apex plug, `f_low=-0.08` rear occipital coverage)."""
+    a, b, up, bk, left, f_nose, f_eyes, _, _, _ = head_landmarks_exact()
+    H = max(0.16, float(np.linalg.norm(b - a)))
+    ease_use = max(float(ease), 0.0175)
+    f_brow_use = max(float(f_brow), float(f_eyes) + 0.09, 0.60)
     angles = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
     ds = [bk * math.cos(an) + left * math.sin(an) for an in angles]
     f_rim = np.full(n, float(f_low), dtype=np.float64)
@@ -443,34 +492,65 @@ def _subj_skullcap_crown(name, paint, f_brow=0.61, f_low=-0.08, high=1.14, ease=
         if af < half_span:
             w = 0.5 + 0.5 * math.cos(math.pi * af / half_span)
             f_rim[j] = f_low + (f_brow_use - f_low) * (w ** 0.78)
-    c_eq = a + (b - a) * 0.58
+
+    c_dome = a + up * (max(f_brow_use, 0.58) * H)
     r_eq = np.zeros(n, dtype=np.float64)
     for j, d in enumerate(ds):
-        h_eq = first_hit(c_eq, d)
-        r_eq[j] = (float(h_eq) if (h_eq is not None and 0.045 < h_eq < 0.145) else 0.095) + ease_use
+        t_eq = first_hit(c_dome + d * 0.24, -d, maxd=0.24, bvh=core.BVH)
+        rh_eq = (0.24 - float(t_eq)) if t_eq is not None else None
+        r_eq[j] = float(rh_eq) if (rh_eq is not None and 0.035 < rh_eq < 0.185) else 0.088
+
+    R_raw = np.zeros((rows, n), dtype=np.float64)
+    valid_m = np.zeros((rows, n), dtype=bool)
+    C_orig = np.zeros((rows, n, 3), dtype=np.float64)
+    D_dir = np.zeros((rows, n, 3), dtype=np.float64)
+
+    for i in range(rows):
+        v = i / float(max(rows - 1, 1))
+        for j, d in enumerate(ds):
+            if v <= 0.28:
+                u_low = v / 0.28
+                c_row = (1.0 - u_low) * (a + up * (float(f_rim[j]) * H)) + u_low * c_dome
+                ray_d = d
+            else:
+                c_row = c_dome
+                elev = ((v - 0.28) / 0.72) * (0.5 * math.pi)
+                ray_d = math.cos(elev) * d + math.sin(elev) * up
+            ray_d = ray_d / max(float(np.linalg.norm(ray_d)), 1e-9)
+            t_in = first_hit(c_row + ray_d * 0.24, -ray_d, maxd=0.24, bvh=core.BVH)
+            r_hit = (0.24 - float(t_in)) if t_in is not None else None
+            if r_hit is not None and 0.025 < r_hit < 0.190:
+                R_raw[i, j] = float(r_hit)
+                valid_m[i, j] = True
+            else:
+                R_raw[i, j] = r_eq[j] * (0.92 if v <= 0.28 else 0.85)
+            C_orig[i, j] = c_row
+            D_dir[i, j] = ray_d
+
+        if not valid_m[i].all() and valid_m[i].any():
+            vi = np.nonzero(valid_m[i])[0]
+            ang_ext = np.concatenate([angles[vi] - 2.0 * math.pi, angles[vi], angles[vi] + 2.0 * math.pi])
+            R_raw[i] = np.interp(angles, ang_ext, np.tile(R_raw[i, vi], 3))
+
+    R_grid = R_raw.copy()
+    for _ in range(3):
+        R_sm = 0.50 * R_grid + 0.25 * (np.roll(R_grid, 1, axis=1) + np.roll(R_grid, -1, axis=1))
+        R_sm[1:-1, :] = 0.50 * R_sm[1:-1, :] + 0.25 * (R_sm[:-2, :] + R_sm[2:, :])
+        R_grid = np.maximum(R_raw, R_sm)
+
+    t_zen = first_hit(c_dome + up * 0.24, -up, maxd=0.24, bvh=core.BVH)
+    r_zen = float(0.24 - t_zen) if (t_zen is not None and 0.03 < (0.24 - t_zen) < 0.16) else float(R_grid[-1].mean())
+    r_zen = max(r_zen, float(R_grid[-1].mean()))
+
     Q = np.zeros((rows, n, 3), dtype=np.float64)
     for i in range(rows):
-        u = i / float(max(rows - 1, 1))
-        crown_swell = float(bulge) * (math.sin(math.pi * min(1.0, max(0.0, (u - 0.16) / 0.74))) ** 0.85)
+        v = i / float(max(rows - 1, 1))
+        crown_swell = float(bulge) * (math.sin(math.pi * min(1.0, max(0.0, (v - 0.14) / 0.80))) ** 0.85)
         for j, d in enumerate(ds):
-            f_ij = float(f_rim[j]) + (high_use - float(f_rim[j])) * u
-            c_pos = a + (b - a) * f_ij
-            if f_ij <= 0.74:
-                c_ray = a + (b - a) * max(f_ij, 0.18)
-                h_hit = first_hit(c_ray, d)
-                base_r = (float(h_hit) if (h_hit is not None and 0.045 < h_hit < 0.145) else (r_eq[j] - ease_use)) + ease_use
-                sw_w = min(1.0, max(0.0, (f_ij - 0.52) / 0.22))
-                r_ij = base_r + crown_swell * sw_w
+            if i == rows - 1:
+                Q[i, j] = c_dome + up * (r_zen + ease_use + float(bulge) * 0.35) + d * 0.0020
             else:
-                u_top = min(1.0, (f_ij - 0.74) / max(0.08, high_use - 0.74))
-                r_ij = (r_eq[j] + crown_swell) * max(0.04, math.sqrt(max(0.0, 1.0 - u_top ** 1.68)))
-                if f_ij <= 0.96:
-                    h_hit = first_hit(c_pos, d)
-                    if h_hit is not None and 0.020 < h_hit < 0.145:
-                        r_ij = max(r_ij, float(h_hit) + ease_use)
-            Q[i, j] = c_pos + d * r_ij
-    apex = b + up * max(0.030, (high_use - 1.0) * H + ease_use * 0.6)
-    Q[-1] = apex + (Q[-1] - apex) * 0.04
+                Q[i, j] = C_orig[i, j] + D_dir[i, j] * (R_grid[i, j] + ease_use + crown_swell)
     return Part(name, Q, True, ['body'] * rows, paint, rigid_joint='Head')
 
 
@@ -1606,19 +1686,26 @@ def _build_marr_navigator(sex):
 
 def _build_marr_classiarius(sex):
     entries = []
-    p_bronze = P('verdigris', 0.03, [
-        B('top', 0.0, 0.020, 'solid', 'brass'),
-        B('bottom', 0.0, 0.046, 'subj_marr_compass', 'brass', 'deepsea'),
-    ], fabric='metal.bronze.verdigris')
-    p_brass = P('brass', 0.03, [B('bottom', 0.0, 0.022, 'subj_marr_compass', 'gold', 'brass')], fabric='metal.bronze')
-    p_shirt = P('cream', 0.05, [], [PN(0.0, 1.0, 'subj_marr_stripe', 'deepsea', 'cream', 0.18)], fabric='cloth.slops.abaca_stripe')
-    p_kilt = leathery(P('deepsea', 0.05, [B('bottom', 0.0, 0.024, 'solid', 'brass')],
-                        [PN(0.0, 1.0, 'subj_pteruges_strip', 'brass', 'deepsea', 0.16)], fabric='leather.pteruges.studded'))
-    p_leather = leathery(P('umber', 0.05, [B('bottom', 0.0, 0.020, 'subj_marr_compass', 'brass', 'umber')], fabric='leather.cuir_bouilli'))
-    p_navy = P('deepsea', 0.04, [B('bottom', 0.0, 0.044, 'subj_marr_compass', 'brass', 'deepsea')], fabric=WOOL)
-    p_breech = P('deepsea', 0.04, fabric=WOOL)
+    # Coordinated 1:1 with `msh_izani_legion_hasta` (`#8c6124/#737476`) & `msh_izani_legion_parma` (`#b4510d` vermilion-orange, `#94701e` antique gold)
+    p_bronze = P(MARR_SEA_BRONZE, 0.03, [
+        B('top', 0.0, 0.020, 'solid', MARR_PARMA_GOLD),
+        B('bottom', 0.0, 0.046, 'subj_marr_compass', MARR_PARMA_VERM, MARR_STORM_TEAL),
+    ], fabric='metal.bronze')
+    p_brass = P(MARR_PARMA_GOLD, 0.03, [B('bottom', 0.0, 0.022, 'subj_marr_compass', MARR_PARMA_VERM, MARR_PARMA_GOLD)], fabric='metal.bronze')
+    p_shirt = P('cream', 0.05, [B('bottom', 0.0, 0.024, 'solid', MARR_PARMA_VERM)],
+                [PN(0.0, 1.0, 'subj_marr_stripe', MARR_STORM_TEAL, 'cream', 0.18)], fabric='cloth.slops.abaca_stripe')
+    p_kilt = leathery(P(MARR_STORM_TEAL, 0.05, [
+        B('bottom', 0.0, 0.028, 'solid', MARR_PARMA_VERM),
+        B('top', 0.0, 0.016, 'solid', MARR_PARMA_GOLD),
+    ], [PN(0.0, 1.0, 'subj_pteruges_strip', MARR_PARMA_GOLD, MARR_STORM_TEAL, 0.16)], fabric='leather.pteruges.studded'))
+    p_leather = leathery(P('umber', 0.05, [B('bottom', 0.0, 0.020, 'subj_marr_compass', MARR_PARMA_VERM, 'umber')], fabric='leather.cuir_bouilli'))
+    p_navy = P(MARR_STORM_TEAL, 0.04, [
+        B('bottom', 0.0, 0.048, 'subj_marr_compass', MARR_PARMA_VERM, MARR_STORM_TEAL),
+        B('top', 0.0, 0.020, 'solid', MARR_PARMA_GOLD),
+    ], fabric=WOOL)
+    p_breech = P(MARR_STORM_TEAL, 0.04, [B('bottom', 0.0, 0.022, 'solid', MARR_PARMA_VERM)], fabric=WOOL)
 
-    # 1. HEAD: Cocked brass-comb morion-tricorn with solid hinged scalloped bronze cheek-guards & lobster-tail nape guard
+    # 1. HEAD: Cocked sea-bronze morion-tricorn with antique-gold comb, solid hinged scalloped cheek-guards & lobster-tail nape guard
     gid = f'marr_{sex}_classiarius_helm'
     entries.append(_subj_assemble(
         gid, 'Porta Marr Classiarius Bronze Morion-Tricorn', 'head',
@@ -1626,7 +1713,7 @@ def _build_marr_classiarius(sex):
         covers_hair=True,
     ))
 
-    # 2. TORSO: Verdigris-brass & cuir-bouilli musculata cuirass + plackart over striped naval sleeves + brass gorget + 3-lame pauldrons + compass belt
+    # 2. TORSO: Burnished sea-bronze & storm-teal musculata cuirass + plackart over striped naval sleeves + brass gorget + 3-lame pauldrons + compass belt
     gid = f'marr_{sex}_classiarius_lorica'
     trunk, build_ov = forged_cuirass(gid, p_bronze, trim_paint=p_brass, style='musculata', z_bot=core.WAIST - 0.058, plackart=True, rivets=True)
     slvs = _subj_sleeves(gid, 'elbow', p_shirt, ease=0.017, ease_end=0.012, n=26)
@@ -1636,13 +1723,13 @@ def _build_marr_classiarius(sex):
     pauld_parts = forged_pauldrons(gid, p_bronze, trim_paint=p_brass, lames=3, haute_piece=False, besagew=True)
     belt_parts = _proud_belt(f'{gid}_belt', p_leather, [trunk, *ov_parts, gorget_parts[-1]], clearance=0.0095, pouch_paint=p_brass)
     parts_t = [trunk, *ov_parts, *gorget_parts, *pauld_parts, *belt_parts, *slvs]
-    entries.append(_subj_assemble(gid, 'Porta Marr Classiarius Verdigris-Brass Half-Lorica', 'torso', parts_t))
+    entries.append(_subj_assemble(gid, 'Porta Marr Classiarius Sea-Bronze Half-Lorica', 'torso', parts_t))
 
-    # 3. GLOVES: Forged verdigris-brass forearm vambraces & solid winged elbow couters
+    # 3. GLOVES: Forged sea-bronze & antique-gold forearm vambraces & solid winged elbow couters
     gid = f'marr_{sex}_classiarius_vambraces'
-    entries.append(_subj_assemble(gid, 'Porta Marr Classiarius Verdigris Vambraces', 'gloves', forged_vambraces(gid, p_bronze, trim_paint=p_brass, couter=True)))
+    entries.append(_subj_assemble(gid, 'Porta Marr Classiarius Sea-Bronze Vambraces', 'gloves', forged_vambraces(gid, p_bronze, trim_paint=p_brass, couter=True)))
 
-    # 4. LEGS: Sculpted 16-strap naval pteruges war-kilt over navy breeches
+    # 4. LEGS: Sculpted 16-strap storm-teal & vermilion-orange naval pteruges war-kilt over storm-teal breeches
     gid = f'marr_{sex}_classiarius_kilt'
     entries.append(_subj_assemble(
         gid, 'Porta Marr Classiarius Naval Pteruges Kilt', 'legs',
@@ -1650,17 +1737,17 @@ def _build_marr_classiarius(sex):
         legged=True,
     ))
 
-    # 5. FEET: Verdigris-brass shin ocreae greaves over oiled sea-boots
+    # 5. FEET: Burnished sea-bronze shin ocreae greaves over oiled sea-boots
     gid = f'marr_{sex}_classiarius_caligae'
     entries.append(_subj_assemble(
         gid, 'Porta Marr Classiarius Deck Caligae & Brass Ocreae', 'feet',
         forged_greaves_and_sabatons(gid, p_bronze, trim_paint=p_brass, boot_leather_paint=p_leather, poleyn=False, sabatons=False),
     ))
 
-    # 6. BACK: Coat-clearing navy sagum cloak
+    # 6. BACK: Coat-clearing storm-indigo & vermilion-orange sagum cloak
     gid = f'marr_{sex}_classiarius_sagum'
     entries.append(_subj_assemble(
-        gid, 'Porta Marr Classiarius Navy Sagum Cloak', 'back',
+        gid, 'Porta Marr Classiarius Storm-Teal Sagum Cloak', 'back',
         [_proud_back_cape(gid, core.KNEE + 0.05, p_navy, torso_parts=parts_t)],
     ))
     return entries
@@ -1668,58 +1755,59 @@ def _build_marr_classiarius(sex):
 
 def _build_marr_corsair(sex):
     entries = []
-    p_black = P('repblack', 0.04, [B('bottom', 0.0, 0.026, 'subj_marr_hooked_sun', 'gold', 'repblack')], fabric='cloth.velvet.cut')
+    # Coordinated 1:1 with `msh_iziz_talia_gladius` (`#b69966/#682f1e`) & `msh_iziz_talia_buckler` (`#cd632f` coral-vermilion, `#ad804b` antique brass-gold)
+    p_black = P('repblack', 0.04, [B('bottom', 0.0, 0.026, 'subj_marr_hooked_sun', MARR_CORSAIR_BRASS, 'repblack')], fabric='cloth.velvet.cut')
     p_bolero_single = P('repblack', 0.04, [
-        B('top', 0.0, 0.022, 'solid', 'gold'),
+        B('top', 0.0, 0.022, 'solid', MARR_CORSAIR_BRASS),
         B('bottom', 0.0, 0.055, 'solid', 'cream'),
-        B('bottom', 0.055, 0.082, 'subj_marr_hooked_sun', 'gold', 'repblack'),
+        B('bottom', 0.055, 0.082, 'subj_marr_hooked_sun', MARR_CORSAIR_BRASS, MARR_CORSAIR_VERM),
     ], [
         PN(0.43, 0.57, 'solid', 'cream', 'cream', 1.0),
-        PN(0.41, 0.43, 'solid', 'gold', 'repblack', 1.0),
-        PN(0.57, 0.59, 'solid', 'gold', 'repblack', 1.0),
+        PN(0.41, 0.43, 'solid', MARR_CORSAIR_BRASS, 'repblack', 1.0),
+        PN(0.57, 0.59, 'solid', MARR_CORSAIR_BRASS, 'repblack', 1.0),
     ], fabric='cloth.velvet.cut')
-    p_gold = P('gold', 0.02, fabric='metal.gold')
-    p_brass_emb = P('brass', 0.03, [B('bottom', 0.0, 0.026, 'subj_marr_hooked_sun', 'gold', 'repblack')], fabric='metal.bronze')
-    p_crimson = P('crimson', 0.04, [B('bottom', 0.0, 0.026, 'solid', 'gold')], fabric='cloth.silk')
+    p_gold = P(MARR_CORSAIR_BRASS, 0.02, fabric='metal.gold')
+    p_brass_emb = P(MARR_CORSAIR_BRASS, 0.03, [B('bottom', 0.0, 0.026, 'subj_marr_hooked_sun', MARR_CORSAIR_VERM, 'repblack')], fabric='metal.bronze')
+    p_vermilion = P(MARR_CORSAIR_VERM, 0.04, [B('bottom', 0.0, 0.026, 'solid', MARR_CORSAIR_BRASS)], fabric='cloth.silk')
     p_shirt = P('cream', 0.04, fabric='cloth.linen.sea')
-    p_leather = leathery(P('umber', 0.05, [B('bottom', 0.0, 0.018, 'solid', 'gold')], fabric='leather.polished'))
+    p_leather = leathery(P(_srgb('#682f1e'), 0.05, [B('bottom', 0.0, 0.018, 'solid', MARR_CORSAIR_BRASS)], fabric='leather.polished'))
     p_breech = P('charcoal', 0.04, fabric=WOOL)
 
     # 1. HEAD: Plumed swashbuckler hat (`f_low=-0.08`, `covers_hair=True`)
     gid = f'marr_{sex}_corsair_hat'
     entries.append(_subj_assemble(
         gid, 'Hooked-Sun Corsair Plumed Swashbuckler Hat', 'head',
-        _cocked_hat(gid, p_black, p_black, p_gold, style='swash', plume_paint=p_crimson), covers_hair=True,
+        _cocked_hat(gid, p_black, p_black, p_gold, style='swash', plume_paint=p_vermilion), covers_hair=True,
     ))
 
-    # 2. TORSO: Embroidered bolero & sea-linen shirt + asymmetric left solid 2-lame brass pauldron & besagew + pistol-brace + crimson sash
+    # 2. TORSO: Embroidered bolero & sea-linen shirt + asymmetric left solid 2-lame brass pauldron & besagew + pistol-brace + vermilion sash
     gid = f'marr_{sex}_corsair_bolero'
     trunk = torso_tube(f'{gid}_trunk', core.TOP - 0.004, core.WAIST - 0.058, ease=0.022, paint=p_bolero_single, n=44)
     slvs = _subj_sleeves(gid, 'wrist', p_shirt, ease=0.0165, ease_end=0.0082, n=28)
     _pre_tuck_and_expand_armscye(trunk, slvs)
     pauld_l = forged_pauldrons(gid, p_brass_emb, trim_paint=p_gold, sides=(L,), lames=2, haute_piece=False, besagew=True)
     brace = _proud_crossed_sash(f'{gid}_pistol_brace', p_leather, [trunk], width=0.062, clearance=0.0095)
-    sash_parts = _proud_belt(f'{gid}_sash', p_crimson, [trunk, brace], clearance=0.0092)
+    sash_parts = _proud_belt(f'{gid}_sash', p_vermilion, [trunk, brace], clearance=0.0092)
     boss_parts = _forged_pectoral_boss(gid, [trunk, brace], p_gold, p_black, radius=0.034)
     parts_t = [trunk, _stand_collar(gid, p_shirt), *pauld_l, brace, *sash_parts, *boss_parts, *slvs]
     entries.append(_subj_assemble(gid, 'Hooked-Sun Corsair Embroidered Bolero & Brass Pauldron', 'torso', parts_t))
 
-    # 3. GLOVES: Embossed brass cuff-vambraces
+    # 3. GLOVES: Embossed antique-brass cuff-vambraces
     gid = f'marr_{sex}_corsair_cuffs'
     entries.append(_subj_assemble(gid, 'Hooked-Sun Corsair Embossed Brass Vambraces', 'gloves', forged_vambraces(gid, p_brass_emb, trim_paint=p_gold, couter=False)))
 
     # 4. LEGS: Tailored dark breeches
     gid = f'marr_{sex}_corsair_breeches'
-    entries.append(_subj_assemble(gid, 'Hooked-Sun Corsair Crimson-Sash Breeches', 'legs', _subj_trousers(gid, p_breech, ease=0.010, ease_end=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Hooked-Sun Corsair Vermilion-Sash Breeches', 'legs', _subj_trousers(gid, p_breech, ease=0.010, ease_end=0.008), legged=True))
 
     # 5. FEET: Turned-cuff swashbuckler boots
     gid = f'marr_{sex}_corsair_boots'
     entries.append(_subj_assemble(
         gid, 'Hooked-Sun Corsair Turned-Cuff Boots', 'feet',
-        boots(gid, leathery(P('soot', 0.04, fabric='leather.polished')), p_leather, top=0.46, cuff_paint=p_crimson, ease_top=0.016),
+        boots(gid, leathery(P('soot', 0.04, fabric='leather.polished')), p_leather, top=0.46, cuff_paint=p_vermilion, ease_top=0.016),
     ))
 
-    # 6. BACK: Coat-clearing black & gold corsair cape
+    # 6. BACK: Coat-clearing black & antique-gold corsair cape
     gid = f'marr_{sex}_corsair_cape'
     entries.append(_subj_assemble(
         gid, 'Hooked-Sun Corsair Black & Gold Half-Cape', 'back',
@@ -1861,19 +1949,23 @@ def _build_tal_toll_baron(sex):
 
 def _build_tal_pass_guard(sex):
     entries = []
-    p_blued = P('deepsea', 0.03, [
-        B('top', 0.0, 0.020, 'solid', 'gold'),
-        B('bottom', 0.0, 0.044, 'subj_talia_loros', 'gold', 'wine'),
-    ], [PN(0.0, 1.0, 'subj_talia_damascene', 'gold', 'deepsea', 0.22)], fabric='metal.steel')
-    p_gold = P('gold', 0.02, fabric='metal.gold')
-    p_plume = P('sunorange', 0.04, [B('top', 0.0, 0.032, 'solid', 'cream')], fabric='plumage.feathers.raptor')
-    p_burg = P('wine', 0.04, [B('bottom', 0.0, 0.030, 'subj_talia_loros', 'gold', 'wine')], fabric='cloth.velvet.cut')
-    p_kilt = leathery(P('wine', 0.04, [B('bottom', 0.0, 0.028, 'solid', 'gold')],
-                        [PN(0.0, 1.0, 'subj_pteruges_strip', 'gold', 'wine', 0.16)], fabric='leather.pteruges.studded'))
+    # Coordinated 1:1 with `msh_iziz_talia_spatha` (`#a2804e/#b0ab9b/#613222`) & `msh_iziz_talia_scutum` (`#c5612b` Talia vermilion, `#ab8245` bronze-gold)
+    p_blued = P(TAL_BLUED_STEEL, 0.028, [
+        B('top', 0.0, 0.020, 'solid', TAL_GOLD),
+        B('bottom', 0.0, 0.044, 'subj_talia_loros', TAL_GOLD_MAT, TAL_VERMILION),
+    ], [PN(0.0, 1.0, 'subj_talia_damascene', TAL_GOLD_MAT, TAL_BLUED_MAT, 0.22)], fabric='metal.steel')
+    p_gold = P(TAL_GOLD, 0.02, fabric='metal.gold')
+    p_plume = P(TAL_VERMILION, 0.04, [
+        B('top', 0.0, 0.026, 'solid', 'cream'),
+        B('bottom', 0.0, 0.016, 'solid', TAL_GOLD_MAT),
+    ], fabric='plumage.feathers.raptor')
+    p_verm = P(TAL_VERMILION, 0.04, [B('bottom', 0.0, 0.032, 'subj_talia_loros', TAL_GOLD_MAT, TAL_VERMILION)], fabric='cloth.velvet.cut')
+    p_kilt = leathery(P(TAL_VERMILION, 0.04, [B('bottom', 0.0, 0.028, 'solid', TAL_GOLD_MAT)],
+                        [PN(0.0, 1.0, 'subj_pteruges_strip', TAL_GOLD_MAT, TAL_VERMILION, 0.16)], fabric='leather.pteruges.studded'))
     p_cream = P('cream', 0.04, fabric=WOOL)
-    p_boot = leathery(P('wine', 0.04, fabric='leather.polished'))
+    p_boot = leathery(P(TAL_RUSSET, 0.04, [B('top', 0.0, 0.018, 'solid', TAL_GOLD_MAT)], fabric='leather.polished'))
 
-    # 1. HEAD: Blued-steel & gilded Attic galea w/ solid bucculae, lobster-tail nape guard, scrolled brow peak & plume
+    # 1. HEAD: Charcoal-blued & damascened bronze-gold Attic galea w/ solid bucculae, lobster-tail nape guard, scrolled brow peak & Talia vermilion plume
     gid = f'tal_{sex}_pass_galea'
     entries.append(_subj_assemble(
         gid, 'Talia Pass-Guard Blued-Steel Attic Galea', 'head',
@@ -1881,10 +1973,10 @@ def _build_tal_pass_guard(sex):
         covers_hair=True,
     ))
 
-    # 2. TORSO: Globose fluted blued-steel cuirass + cusped plackart + gilded gorget + 4-lame pauldrons/haute-piece/besagew + belt + Sun & Giant boss
+    # 2. TORSO: Globose fluted charcoal-blued cuirass + cusped plackart + gilded gorget + 4-lame pauldrons/haute-piece/besagew + belt + Sun & Giant boss
     gid = f'tal_{sex}_pass_squamata'
     trunk, build_ov = forged_cuirass(gid, p_blued, trim_paint=p_gold, style='talia_plate', z_bot=core.WAIST - 0.058, plackart=True, rivets=True)
-    slvs = _subj_sleeves(gid, 'wrist', p_burg, ease=0.0165, ease_end=0.0082, n=28)
+    slvs = _subj_sleeves(gid, 'wrist', p_verm, ease=0.0165, ease_end=0.0082, n=28)
     _pre_tuck_and_expand_armscye(trunk, slvs)
     ov_parts = build_ov(trunk)
     gorget_parts = forged_gorget(f'{gid}_gorget', p_gold, p_blued, [trunk, *ov_parts], width=0.116, drop=0.086)
@@ -1898,13 +1990,13 @@ def _build_tal_pass_guard(sex):
     gid = f'tal_{sex}_pass_vambraces'
     entries.append(_subj_assemble(
         gid, 'Talia Pass-Guard Gilded Plate Gauntlets', 'gloves',
-        forged_plate_gauntlets(gid, p_blued, p_gold, finger_paint=p_burg, couter=True),
+        forged_plate_gauntlets(gid, p_blued, p_gold, finger_paint=p_verm, couter=True),
     ))
 
-    # 4. LEGS: 3D burgundy velvet 16-strap pteruges + solid 3-lame blued/gold thigh tassets
+    # 4. LEGS: 3D Talia vermilion 16-strap pteruges + solid 3-lame charcoal-blued/gold thigh tassets over cream hose
     gid = f'tal_{sex}_pass_pteruges'
     entries.append(_subj_assemble(
-        gid, 'Talia Pass-Guard Velvet Pteruges & Blued Tassets', 'legs',
+        gid, 'Talia Pass-Guard Vermilion Pteruges & Blued Tassets', 'legs',
         forged_pteruges_skirt(gid, p_kilt, p_cream, metal_trim_paint=p_gold, n_straps=16, with_tassets=True, tasset_paint=p_blued),
         legged=True,
     ))
@@ -1916,69 +2008,73 @@ def _build_tal_pass_guard(sex):
         forged_greaves_and_sabatons(gid, p_blued, trim_paint=p_gold, boot_leather_paint=p_boot, poleyn=True, sabatons=True),
     ))
 
-    # 6. BACK: Coat-clearing burgundy pass-guard cloak
+    # 6. BACK: Coat-clearing Talia vermilion & gold pass-guard cloak
     gid = f'tal_{sex}_pass_cloak'
     entries.append(_subj_assemble(
-        gid, 'Talia Pass-Guard Burgundy Cloak', 'back',
-        [_proud_back_cape(gid, core.KNEE + 0.04, p_burg, torso_parts=parts_t)],
+        gid, 'Talia Pass-Guard Vermilion & Gold Cloak', 'back',
+        [_proud_back_cape(gid, core.KNEE + 0.04, p_verm, torso_parts=parts_t)],
     ))
     return entries
 
 
 def _build_tal_highland_auxilia(sex):
     entries = []
-    p_steel = P('steel', 0.03, [
-        B('top', 0.0, 0.020, 'solid', 'silver'),
-        B('bottom', 0.0, 0.052, 'subj_talia_loros', 'silver', 'loden'),
-    ], [PN(0.0, 1.0, 'subj_talia_damascene', 'silver', 'steel', 0.20)], fabric='metal.steel.brushed')
-    p_silver = P('silver', 0.02, fabric='metal.steel.brushed')
+    # Coordinated 1:1 with `msh_iziz_talia_gladius` (`#b69966/#682f1e/#b2aa95`) & `msh_iziz_talia_oval_shield` (`#b35a2f` vermilion, `#af8144` bronze-gold)
+    p_steel = P(TAL_HIGHLAND_STEEL, 0.03, [
+        B('top', 0.0, 0.020, 'solid', TAL_GOLD),
+        B('bottom', 0.0, 0.050, 'subj_talia_loros', TAL_GOLD_MAT, TAL_VERMILION),
+    ], [PN(0.0, 1.0, 'subj_talia_damascene', TAL_GOLD_MAT, _srgb('#45433e'), 0.20)], fabric='metal.steel.brushed')
+    p_gold = P(TAL_GOLD, 0.02, fabric='metal.bronze')
     p_wolf = P('fur', 0.06, fabric='fur.wolf')
-    p_ram = P('snowleopard', 0.06, [B('bottom', 0.0, 0.030, 'subj_talia_loros', 'gold', 'snowleopard')], fabric='fur.wolf')
-    p_coat = P('loden', 0.05, [B('bottom', 0.0, 0.028, 'subj_talia_loros', 'silver', 'loden')], fabric='cloth.quilted.diamond')
-    p_braccae = P('heather', 0.05, fabric='cloth.wool.fulled')
-    p_boot = leathery(P('umber', 0.05, fabric='leather.cuir_bouilli'))
+    p_ram = P('snowleopard', 0.06, [B('bottom', 0.0, 0.038, 'subj_talia_loros', TAL_GOLD_MAT, TAL_VERMILION)], fabric='fur.wolf')
+    p_coat = P('loden', 0.05, [
+        B('bottom', 0.0, 0.030, 'subj_talia_loros', TAL_GOLD_MAT, TAL_VERMILION),
+        B('top', 0.0, 0.018, 'solid', TAL_VERMILION),
+    ], fabric='cloth.quilted.diamond')
+    p_braccae = P(_srgb('#5c4b3c'), 0.05, [B('bottom', 0.0, 0.022, 'solid', TAL_VERMILION)], fabric='cloth.wool.fulled')
+    p_boot = leathery(P(_srgb('#5c341e'), 0.05, [B('top', 0.0, 0.018, 'solid', TAL_GOLD_MAT)], fabric='leather.cuir_bouilli'))
 
-    # 1. HEAD: Silver-inlaid fur-trimmed forged spangenhelm (`f_low=-0.09`, `covers_hair=True`)
+    # 1. HEAD: Bronze-gold inlaid fur-trimmed forged spangenhelm (`f_low=-0.09`, `covers_hair=True`)
     gid = f'tal_{sex}_auxilia_spangenhelm'
     entries.append(_subj_assemble(
         gid, 'Talia Highland Auxilia Fur-Trimmed Spangenhelm', 'head',
-        forged_galea(gid, p_steel, p_silver, crest_paint=None, cheek_guards=True, neck_guard=True, fur_band_paint=p_wolf),
+        forged_galea(gid, p_steel, p_gold, crest_paint=None, cheek_guards=True, neck_guard=True, fur_band_paint=p_wolf),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Forged steel/silver musculata cuirass + quilted loden sleeves + wolf-fur capelet + 3-lame pauldrons + belt + silver boss
+    # 2. TORSO: Warm brushed-steel & bronze-gold musculata cuirass + quilted loden/vermilion sleeves + wolf-fur capelet + 3-lame pauldrons + belt + boss
     gid = f'tal_{sex}_auxilia_coat'
-    trunk, build_ov = forged_cuirass(gid, p_steel, trim_paint=p_silver, style='musculata', z_bot=core.WAIST - 0.058, plackart=False, rivets=True)
+    trunk, build_ov = forged_cuirass(gid, p_steel, trim_paint=p_gold, style='musculata', z_bot=core.WAIST - 0.058, plackart=False, rivets=True)
     slvs = _subj_sleeves(gid, 'wrist', p_coat, ease=0.0165, ease_end=0.0082, n=28)
     _pre_tuck_and_expand_armscye(trunk, slvs)
     ov_parts = build_ov(trunk)
     pelt = _proud_capelet(f'{gid}_wolf_collar', p_wolf, [trunk, *ov_parts], width=0.114, drop=0.078, clearance=0.0100)
-    pauld_parts = forged_pauldrons(gid, p_steel, trim_paint=p_silver, lames=3, haute_piece=True, besagew=False)
-    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk, *ov_parts, pelt], clearance=0.0095, pouch_paint=p_silver)
-    boss_parts = _forged_pectoral_boss(gid, [trunk, *ov_parts, pelt], p_silver, p_steel, radius=0.044)
+    pauld_parts = forged_pauldrons(gid, p_steel, trim_paint=p_gold, lames=3, haute_piece=True, besagew=False)
+    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk, *ov_parts, pelt], clearance=0.0095, pouch_paint=p_gold)
+    boss_parts = _forged_pectoral_boss(gid, [trunk, *ov_parts, pelt], p_gold, p_steel, radius=0.044)
     parts_t = [trunk, _stand_collar(gid, p_coat), *ov_parts, pelt, *pauld_parts, *belt_parts, *boss_parts, *slvs]
     entries.append(_subj_assemble(gid, 'Talia Highland Auxilia Damascened Mirror-Pectoral & Coat', 'torso', parts_t))
 
-    # 3. GLOVES: Forged steel & silver-inlaid forearm vambraces w/ solid winged elbow couters
+    # 3. GLOVES: Warm brushed-steel & bronze-gold forearm vambraces w/ solid winged elbow couters
     gid = f'tal_{sex}_auxilia_bracers'
-    entries.append(_subj_assemble(gid, 'Talia Highland Auxilia Damascened Vambraces', 'gloves', forged_vambraces(gid, p_steel, trim_paint=p_silver, couter=True)))
+    entries.append(_subj_assemble(gid, 'Talia Highland Auxilia Damascened Vambraces', 'gloves', forged_vambraces(gid, p_steel, trim_paint=p_gold, couter=True)))
 
-    # 4. LEGS: Highland wool braccae + solid 2-lame steel/silver thigh tassets
+    # 4. LEGS: Highland wool braccae + solid 2-lame steel/bronze-gold thigh tassets
     gid = f'tal_{sex}_auxilia_braccae'
     parts_l = [
         *_subj_trousers(gid, p_braccae, ease=0.010, ease_end=0.008),
-        *forged_tassets(gid, p_steel, trim_paint=p_silver, lames=2, ease=0.024),
+        *forged_tassets(gid, p_steel, trim_paint=p_gold, lames=2, ease=0.024),
     ]
     entries.append(_subj_assemble(gid, 'Talia Highland Wool Braccae & Tassets', 'legs', parts_l, legged=True))
 
-    # 5. FEET: Forged steel shin greaves & knee poleyns over mountain leather boots
+    # 5. FEET: Forged steel/bronze-gold shin greaves & knee poleyns over mountain leather boots
     gid = f'tal_{sex}_auxilia_boots'
     entries.append(_subj_assemble(
         gid, 'Talia Highland Greaves & Mountain Boots', 'feet',
-        forged_greaves_and_sabatons(gid, p_steel, trim_paint=p_silver, boot_leather_paint=p_boot, poleyn=True, sabatons=False),
+        forged_greaves_and_sabatons(gid, p_steel, trim_paint=p_gold, boot_leather_paint=p_boot, poleyn=True, sabatons=False),
     ))
 
-    # 6. BACK: Coat-clearing ram-pelt highland sagum
+    # 6. BACK: Coat-clearing vermilion-bordered ram-pelt highland sagum
     gid = f'tal_{sex}_auxilia_sagum'
     entries.append(_subj_assemble(
         gid, 'Talia Highland Ram-Pelt Sagum', 'back',
@@ -1989,20 +2085,24 @@ def _build_tal_highland_auxilia(sex):
 
 def _build_tal_cataphract(sex):
     entries = []
-    p_blued = P('charcoal', 0.025, [
-        B('top', 0.0, 0.022, 'solid', 'gold'),
-        B('bottom', 0.0, 0.046, 'subj_talia_loros', 'gold', 'deepsea'),
-    ], [PN(0.0, 1.0, 'subj_talia_damascene', 'gold', 'deepsea', 0.24)], fabric='metal.steel')
-    p_gold = P('gold', 0.02, fabric='metal.gold')
-    p_gold_dam = P('gold', 0.02, [B('bottom', 0.0, 0.028, 'subj_talia_damascene', 'gold', 'charcoal')], fabric='metal.gold')
-    p_plume = P('sunorange', 0.04, [B('top', 0.0, 0.036, 'solid', 'cream')], fabric='plumage.feathers.raptor')
-    p_burg = P('wine', 0.04, [B('bottom', 0.0, 0.040, 'subj_talia_loros', 'gold', 'wine')], fabric='cloth.velvet.cut')
-    p_kilt = leathery(P('wine', 0.04, [B('bottom', 0.0, 0.030, 'solid', 'gold')],
-                        [PN(0.0, 1.0, 'subj_pteruges_strip', 'gold', 'wine', 0.16)], fabric='leather.pteruges.studded'))
+    # Coordinated 1:1 with `msh_iziz_talia_spatha` (`#a2804e/#b0ab9b`) & `msh_iziz_talia_tower_shield` (`#b95b31` Talia vermilion, `#a38148` bronze-gold)
+    p_blued = P(TAL_BLUED_STEEL, 0.025, [
+        B('top', 0.0, 0.022, 'solid', TAL_GOLD),
+        B('bottom', 0.0, 0.046, 'subj_talia_loros', TAL_GOLD_MAT, TAL_VERMILION),
+    ], [PN(0.0, 1.0, 'subj_talia_damascene', TAL_GOLD_MAT, TAL_BLUED_MAT, 0.24)], fabric='metal.steel')
+    p_gold = P(TAL_GOLD, 0.02, fabric='metal.gold')
+    p_gold_dam = P(TAL_GOLD, 0.02, [B('bottom', 0.0, 0.028, 'subj_talia_damascene', TAL_GOLD_MAT, TAL_BLUED_MAT)], fabric='metal.gold')
+    p_plume = P(TAL_VERMILION, 0.04, [
+        B('top', 0.0, 0.028, 'solid', 'cream'),
+        B('bottom', 0.0, 0.016, 'solid', TAL_GOLD_MAT),
+    ], fabric='plumage.feathers.raptor')
+    p_verm = P(TAL_VERMILION, 0.04, [B('bottom', 0.0, 0.042, 'subj_talia_loros', TAL_GOLD_MAT, TAL_VERMILION)], fabric='cloth.velvet.cut')
+    p_kilt = leathery(P(TAL_RUSSET, 0.04, [B('bottom', 0.0, 0.030, 'solid', TAL_GOLD_MAT)],
+                        [PN(0.0, 1.0, 'subj_pteruges_strip', TAL_GOLD_MAT, TAL_VERMILION, 0.16)], fabric='leather.pteruges.studded'))
     p_cream = P('cream', 0.04, fabric=WOOL)
-    p_boot = leathery(P('wine', 0.04, fabric='leather.polished'))
+    p_boot = leathery(P(TAL_RUSSET, 0.04, [B('top', 0.0, 0.018, 'solid', TAL_GOLD_MAT)], fabric='leather.polished'))
 
-    # 1. HEAD: Enclosed houndskull-armet bellows visor inlaid in gold + lobster-tail nape guard + tall sun-orange/cream plume
+    # 1. HEAD: Enclosed houndskull-armet bellows visor inlaid in bronze-gold + lobster-tail nape guard + sweeping Talia vermilion/cream plume
     gid = f'tal_{sex}_cataphract_armet'
     entries.append(_subj_assemble(
         gid, 'Talia Cataphract Damascened Bellows-Visor Armet', 'head',
@@ -2011,11 +2111,11 @@ def _build_tal_cataphract(sex):
         covers_hair=True, covers_face=True,
     ))
 
-    # 2. TORSO: Keel-fluted blued-niello & gold talia_plate cuirass + cusped plackart + gilded gorget + 5-piece pauldrons/haute-piece/besagews + Sun & Giant boss
+    # 2. TORSO: Keel-fluted charcoal-blued & bronze-gold talia_plate cuirass + cusped plackart + gilded gorget + 5-piece pauldrons + Sun & Giant boss
     gid = f'tal_{sex}_cataphract_cuirass'
     trunk, build_ov = forged_cuirass(gid, p_blued, trim_paint=p_gold, style='talia_plate',
                                      z_bot=core.WAIST - 0.058, keel=0.020, plackart=True, rivets=True)
-    slvs = _subj_sleeves(gid, 'wrist', p_burg, ease=0.0165, ease_end=0.0082, n=28)
+    slvs = _subj_sleeves(gid, 'wrist', p_verm, ease=0.0165, ease_end=0.0082, n=28)
     _pre_tuck_and_expand_armscye(trunk, slvs)
     ov_parts = build_ov(trunk)
     gorget_parts = forged_gorget(f'{gid}_gorget', p_gold, p_blued, [trunk, *ov_parts], width=0.118, drop=0.088)
@@ -2025,33 +2125,33 @@ def _build_tal_cataphract(sex):
     parts_t = [trunk, *ov_parts, *gorget_parts, *pauld_parts, *belt_parts, *boss_parts, *slvs]
     entries.append(_subj_assemble(gid, 'Talia Cataphract Damascened Full-Plate Cuirass', 'torso', parts_t))
 
-    # 3. GLOVES: Gilded & blued articulated plate gauntlets w/ knuckle gadlings & solid winged elbow couters
+    # 3. GLOVES: Damascened bronze-gold & charcoal-blued articulated plate gauntlets w/ knuckle gadlings & solid winged elbow couters
     gid = f'tal_{sex}_cataphract_gauntlets'
     entries.append(_subj_assemble(
         gid, 'Talia Cataphract Gilded Plate Gauntlets', 'gloves',
-        forged_plate_gauntlets(gid, p_gold, p_blued, finger_paint=p_burg, couter=True),
+        forged_plate_gauntlets(gid, p_gold, p_blued, finger_paint=p_verm, couter=True),
     ))
 
-    # 4. LEGS: Heavy gilded-and-blued fluted thigh tassets over 16-strap burgundy velvet pteruges & cream hose
+    # 4. LEGS: Heavy gilded-and-blued fluted thigh tassets over 16-strap Talia vermilion pteruges & cream hose
     gid = f'tal_{sex}_cataphract_tassets'
     entries.append(_subj_assemble(
-        gid, 'Talia Cataphract Gilded Tassets & Velvet Pteruges', 'legs',
+        gid, 'Talia Cataphract Gilded Tassets & Vermilion Pteruges', 'legs',
         forged_pteruges_skirt(gid, p_kilt, p_cream, metal_trim_paint=p_blued, n_straps=16, with_tassets=True, tasset_paint=p_gold_dam),
         legged=True,
     ))
 
-    # 5. FEET: Full gilded anatomical greaves, solid winged knee poleyns & articulated steel sabatons
+    # 5. FEET: Full antique-gold anatomical greaves, solid winged knee poleyns & articulated sabatons
     gid = f'tal_{sex}_cataphract_sabatons'
     entries.append(_subj_assemble(
         gid, 'Talia Cataphract Gilded Greaves & Sabatons', 'feet',
         forged_greaves_and_sabatons(gid, p_gold, trim_paint=p_blued, boot_leather_paint=p_boot, poleyn=True, sabatons=True),
     ))
 
-    # 6. BACK: Coat-clearing burgundy velvet & gold loros cataphract mantle
+    # 6. BACK: Coat-clearing Talia vermilion & gold loros cataphract mantle
     gid = f'tal_{sex}_cataphract_mantle'
     entries.append(_subj_assemble(
-        gid, 'Talia Cataphract Burgundy Velvet Mantle', 'back',
-        [_proud_back_cape(gid, core.KNEE - 0.02, p_burg, torso_parts=parts_t)],
+        gid, 'Talia Cataphract Vermilion & Gold Mantle', 'back',
+        [_proud_back_cape(gid, core.KNEE - 0.02, p_verm, torso_parts=parts_t)],
     ))
     return entries
 
@@ -2185,87 +2285,99 @@ def _build_pyl_conduit_warden(sex):
 
 def _build_pyl_decurion_guard(sex):
     entries = []
-    p_sign = P('sunorange', 0.04, [
-        B('top', 0.0, 0.020, 'solid', 'iron'),
-        B('bottom', 0.0, 0.046, 'solid', 'rustred'),
-    ], [PN(0.0, 1.0, 'subj_pylon_caution', 'cream', 'sunorange', 0.18)], fabric='armor.salvage.tread_plate')
-    p_tread = P('iron', 0.04, [B('bottom', 0.0, 0.024, 'solid', 'sunorange')],
-                [PN(0.0, 1.0, 'subj_pylon_tread', 'silver', 'iron', 0.18)], fabric='armor.salvage.tread_plate')
-    p_rust = P('rustred', 0.05, [B('bottom', 0.0, 0.020, 'solid', 'brass')], fabric='metal.iron')
-    p_iron = P('iron', 0.04, fabric='metal.iron')
+    # Coordinated 1:1 with `msh_centurion_sword` (`#957d5b` antique bronze-gold) & `legion_hexagonal_shield` (`#a74e15` burnt-sienna, `#8c6c29` antique brass)
+    p_sign = P(PYL_OCHRE_PLATE, 0.04, [
+        B('top', 0.0, 0.020, 'solid', PYL_BRASS),
+        B('bottom', 0.0, 0.046, 'solid', PYL_SIENNA_PLATE),
+    ], [PN(0.0, 1.0, 'subj_pylon_caution', 'cream', PYL_SIENNA_PLATE, 0.18)], fabric='armor.salvage.tread_plate')
+    p_tread = P(PYL_IRON, 0.04, [B('bottom', 0.0, 0.024, 'solid', PYL_SIENNA_PLATE)],
+                [PN(0.0, 1.0, 'subj_pylon_tread', _srgb('#9e998e'), _srgb('#45433f'), 0.18)], fabric='armor.salvage.tread_plate')
+    p_helm = P(PYL_IRON, 0.04, [
+        B('bottom', 0.0, 0.036, 'solid', PYL_SIENNA_PLATE),
+        B('top', 0.0, 0.020, 'solid', PYL_BRASS),
+    ], fabric='metal.iron')
+    p_comb = P(_srgb_metal('#a14b16'), 0.04, [B('top', 0.0, 0.026, 'solid', PYL_BRASS)], fabric='metal.bronze')
+    p_brass = P(PYL_BRASS, 0.03, fabric='metal.bronze')
+    p_iron = P(PYL_IRON, 0.04, fabric='metal.iron')
     p_amber = P('amber', 0.02, fabric='glass.moonglass.leaded')
-    p_tire = leathery(P('charcoal', 0.06, [B('bottom', 0.0, 0.022, 'solid', 'sunorange')],
-                        [PN(0.0, 1.0, 'subj_pteruges_strip', 'sunorange', 'charcoal', 0.16)], fabric='rubber.tyre'))
-    p_sub = P('rustred', 0.05, fabric='cloth.quilted.diamond')
-    p_wrap = P('dunesand', 0.05, fabric=COTTON)
-    p_boot = leathery(P('umber', 0.05, fabric='rubber.tyre'))
+    p_tire = leathery(P('charcoal', 0.06, [B('bottom', 0.0, 0.024, 'solid', PYL_SIENNA_PLATE)],
+                        [PN(0.0, 1.0, 'subj_pteruges_strip', _srgb('#9c7a2c'), 'charcoal', 0.16)], fabric='rubber.tyre'))
+    # Dark charcoal-umber quilted padding with burnt-sienna & brass cuff trim (zero salmon-pink!)
+    p_sub = P(PYL_UMBER_PAD, 0.05, [
+        B('bottom', 0.0, 0.028, 'solid', PYL_SIENNA_PLATE),
+        B('top', 0.0, 0.016, 'solid', _srgb('#9c7a2c')),
+    ], fabric='cloth.quilted.diamond')
+    p_wrap = P('dunesand', 0.05, [B('bottom', 0.0, 0.022, 'solid', PYL_SIENNA_PLATE)], fabric=COTTON)
+    p_boot = leathery(P('umber', 0.05, [B('top', 0.0, 0.018, 'solid', _srgb('#9c7a2c'))], fabric='rubber.tyre'))
 
-    # 1. HEAD: Forged scrap-iron galea w/ amber welding goggles, solid cheek-plates, lobster-tail nape guard & cog-iron crest
+    # 1. HEAD: Weathered iron & burnt-sienna galea w/ antique-brass trim, amber welding goggles & sienna-bronze cog comb
     gid = f'pyl_{sex}_decurion_galea'
     entries.append(_subj_assemble(
         gid, 'Pylon Decurion Guard Welder Galea', 'head',
-        forged_galea(gid, p_rust, p_iron, crest_paint=p_iron, cheek_guards=True, squared_cheeks=True,
+        forged_galea(gid, p_helm, p_brass, crest_paint=p_comb, cheek_guards=True, squared_cheeks=True,
                      neck_guard=True, brow_peak=False, goggles_lens_paint=p_amber),
         covers_hair=True,
     ))
 
-    # 2. TORSO: 7-hoop 3D stepped highway-sign & red-oxide segmentata cuirass + sports-pad sleeves + riveted scrap gorget + 3-lame treadplate pauldrons + pouch belt
+    # 2. TORSO: 7-hoop 3D stepped sun-ochre & burnt-sienna segmentata cuirass + charcoal-umber quilted sleeves + antique-brass gorget + treadplate pauldrons + pouch belt
     gid = f'pyl_{sex}_decurion_lorica'
-    trunk, build_ov = forged_cuirass(gid, p_sign, trim_paint=p_iron, style='segmentata', z_bot=core.WAIST - 0.058, plackart=False, rivets=True)
+    trunk, build_ov = forged_cuirass(gid, p_sign, trim_paint=p_brass, style='segmentata', z_bot=core.WAIST - 0.058, plackart=False, rivets=True)
     slvs = _subj_sleeves(gid, 'wrist', p_sub, ease=0.0165, ease_end=0.0082, n=28)
     _pre_tuck_and_expand_armscye(trunk, slvs)
     ov_parts = build_ov(trunk)
-    gorget_parts = forged_gorget(f'{gid}_gorget', p_iron, p_rust, [trunk, *ov_parts], width=0.114, drop=0.084)
-    pauld_parts = forged_pauldrons(gid, p_tread, trim_paint=p_sign, lames=3, haute_piece=True, besagew=False)
-    belt_parts = _proud_belt(f'{gid}_belt', p_tire, [trunk, *ov_parts, gorget_parts[-1]], clearance=0.0095, pouch_paint=p_iron)
+    gorget_parts = forged_gorget(f'{gid}_gorget', p_iron, p_brass, [trunk, *ov_parts], width=0.114, drop=0.084)
+    pauld_parts = forged_pauldrons(gid, p_tread, trim_paint=p_brass, lames=3, haute_piece=True, besagew=False)
+    belt_parts = _proud_belt(f'{gid}_belt', p_tire, [trunk, *ov_parts, gorget_parts[-1]], clearance=0.0095, pouch_paint=p_brass)
     parts_t = [trunk, *ov_parts, *gorget_parts, *pauld_parts, *belt_parts, *slvs]
     entries.append(_subj_assemble(gid, 'Pylon Decurion Highway-Sign Lorica Segmentata', 'torso', parts_t))
 
-    # 3. GLOVES: Laminated Roman manica forearm cannons & solid winged elbow couters
+    # 3. GLOVES: Laminated weathered-iron & antique-brass Roman manica forearm cannons & solid winged elbow couters
     gid = f'pyl_{sex}_decurion_gauntlets'
     entries.append(_subj_assemble(
         gid, 'Pylon Decurion Laminated Manica Vambraces', 'gloves',
-        forged_vambraces(gid, p_iron, trim_paint=p_rust, couter=True, laminated_manica=True),
+        forged_vambraces(gid, p_iron, trim_paint=p_brass, couter=True, laminated_manica=True),
     ))
 
-    # 4. LEGS: Tire-tread 14-strap pteruges + salvaged road-sign solid 3-lame thigh tassets
+    # 4. LEGS: Tire-tread 14-strap pteruges + salvaged burnt-sienna/ochre solid 3-lame thigh tassets
     gid = f'pyl_{sex}_decurion_pteruges'
     entries.append(_subj_assemble(
         gid, 'Pylon Decurion Tire-Tread Pteruges & Sign Tassets', 'legs',
-        forged_pteruges_skirt(gid, p_tire, p_wrap, metal_trim_paint=p_iron, n_straps=14, with_tassets=True, tasset_paint=p_sign),
+        forged_pteruges_skirt(gid, p_tire, p_wrap, metal_trim_paint=p_brass, n_straps=14, with_tassets=True, tasset_paint=p_sign),
         legged=True,
     ))
 
-    # 5. FEET: Scrap-steel shin greaves & knee poleyns over tire-soled boots
+    # 5. FEET: Weathered-iron & antique-brass shin greaves & knee poleyns over tire-soled boots
     gid = f'pyl_{sex}_decurion_caligae'
     entries.append(_subj_assemble(
         gid, 'Pylon Decurion Scrap-Steel Greaves & Tire Boots', 'feet',
-        forged_greaves_and_sabatons(gid, p_iron, trim_paint=p_rust, boot_leather_paint=p_boot, poleyn=True, sabatons=False),
+        forged_greaves_and_sabatons(gid, p_iron, trim_paint=p_brass, boot_leather_paint=p_boot, poleyn=True, sabatons=False),
     ))
 
     # 6. BACK: Salvage legionary marching pack on `_dorsal_pad` (`clearance=0.052`)
     gid = f'pyl_{sex}_decurion_pack'
     entries.append(_subj_assemble(
         gid, 'Pylon Decurion Salvage Marching Pack', 'back',
-        _dorsal_pack(gid, p_sign, p_iron, p_tire, size=(0.185, 0.082, 0.21), bedroll_paint=p_wrap),
+        _dorsal_pack(gid, p_sign, p_brass, p_tire, size=(0.185, 0.082, 0.21), bedroll_paint=p_wrap),
     ))
     return entries
 
 
 def _build_pyl_dust_vexillarius(sex):
     entries = []
+    # Coordinated 1:1 with `msh_izani_legion_plumbata` (`#7f551f/#595551`) & `msh_izani_legion_parma` (`#b4510d` vermilion-orange, `#94701e` antique gold)
     p_hide = P('sand', 0.06, fabric='fur.wolf')
-    p_bronze = P('bronze', 0.04, fabric='metal.bronze')
+    p_bronze = P(PYL_BRASS, 0.035, fabric='metal.bronze')
     p_amber = P('amber', 0.02, fabric='glass.moonglass.leaded')
-    p_grille = P('iron', 0.04, [
-        B('top', 0.0, 0.020, 'solid', 'bronze'),
-        B('bottom', 0.0, 0.050, 'subj_pylon_caution', 'cream', 'ochre'),
-    ], [PN(0.0, 1.0, 'subj_pylon_hex_grille', 'bronze', 'iron', 0.16)], fabric='armor.salvage.tread_plate')
-    p_ochre = P('ochre', 0.05, [B('bottom', 0.0, 0.024, 'subj_pylon_caution', 'cream', 'ochre')], fabric=COTTON)
-    p_leather = leathery(P('saddle', 0.05, fabric='leather.cuir_bouilli'))
-    p_iron = P('iron', 0.04, fabric='metal.iron')
+    p_grille = P(PYL_IRON, 0.04, [
+        B('top', 0.0, 0.020, 'solid', PYL_BRASS),
+        B('bottom', 0.0, 0.050, 'subj_pylon_caution', 'cream', MARR_PARMA_VERM),
+    ], [PN(0.0, 1.0, 'subj_pylon_hex_grille', _srgb('#9c7a2c'), _srgb('#47443f'), 0.16)], fabric='armor.salvage.tread_plate')
+    p_ochre = P(_srgb('#b07822'), 0.05, [B('bottom', 0.0, 0.028, 'subj_pylon_caution', 'cream', MARR_PARMA_VERM)], fabric=COTTON)
+    p_banner = P(MARR_PARMA_VERM, 0.05, [B('bottom', 0.0, 0.028, 'subj_pylon_caution', 'cream', _srgb('#b07822'))], fabric=COTTON)
+    p_leather = leathery(P(_srgb('#6b441d'), 0.05, [B('bottom', 0.0, 0.018, 'solid', _srgb('#9c7a2c'))], fabric='leather.cuir_bouilli'))
+    p_iron = P(PYL_IRON, 0.04, fabric='metal.iron')
 
-    # 1. HEAD: Amber-goggle desert forged galea w/ hide fur band, solid scrap-bronze cheek-guards & nape guard
+    # 1. HEAD: Amber-goggle desert forged galea w/ hide fur band, solid antique-brass cheek-guards & nape guard
     gid = f'pyl_{sex}_vexil_helm'
     entries.append(_subj_assemble(
         gid, 'Pylon Dust-Vexillarius Hide-Hooded Galea', 'head',
@@ -2274,7 +2386,7 @@ def _build_pyl_dust_vexillarius(sex):
         covers_hair=True,
     ))
 
-    # 2. TORSO: Faceted ancient_hex salvage cuirass + solid 2-lame scrap pauldrons + hydration bandolier + belt
+    # 2. TORSO: Faceted ancient_hex salvage cuirass + solid 2-lame antique-brass pauldrons + hydration bandolier + belt
     gid = f'pyl_{sex}_vexil_harness'
     trunk, build_ov = forged_cuirass(gid, p_grille, trim_paint=p_bronze, style='ancient_hex', z_bot=core.WAIST - 0.058, plackart=False, rivets=True)
     slvs = _subj_sleeves(gid, 'wrist', p_ochre, ease=0.0165, ease_end=0.0082, n=28)
@@ -2286,7 +2398,7 @@ def _build_pyl_dust_vexillarius(sex):
     parts_t = [trunk, _stand_collar(gid, p_ochre), *ov_parts, *pauld_parts, bandolier, *belt_parts, *slvs]
     entries.append(_subj_assemble(gid, 'Pylon Dust-Vexillarius Hex-Grille Harness', 'torso', parts_t))
 
-    # 3. GLOVES: Forged scrap-bronze forearm vambraces & solid couters
+    # 3. GLOVES: Forged antique-brass & weathered-iron forearm vambraces & solid couters
     gid = f'pyl_{sex}_vexil_bracers'
     entries.append(_subj_assemble(
         gid, 'Pylon Dust-Vexillarius Scrap-Bronze Bracers', 'gloves',
@@ -2297,14 +2409,14 @@ def _build_pyl_dust_vexillarius(sex):
     gid = f'pyl_{sex}_vexil_trousers'
     entries.append(_subj_assemble(gid, 'Pylon Dust-Vexillarius Desert Trousers', 'legs', _subj_trousers(gid, p_ochre, ease=0.010, ease_end=0.008), legged=True))
 
-    # 5. FEET: Scrap-bronze shin greaves over dust-wrapped outrider boots
+    # 5. FEET: Antique-brass shin greaves over dust-wrapped outrider boots
     gid = f'pyl_{sex}_vexil_boots'
     entries.append(_subj_assemble(
         gid, 'Pylon Dust-Vexillarius Outrider Greave-Boots', 'feet',
         forged_greaves_and_sabatons(gid, p_bronze, trim_paint=p_iron, boot_leather_paint=p_leather, poleyn=False, sabatons=False),
     ))
 
-    # 6. BACK: Dorsal rebar/cogwheel Sun vexillum standard seated flush on `_dorsal_pad` (`clearance=0.055`)
+    # 6. BACK: Dorsal rebar/cogwheel Sun vexillum standard w/ vermilion-orange & ochre parma-matching banner
     gid = f'pyl_{sex}_vexil_standard'
     rgt = np.array([-1.0, 0.0, 0.0], dtype=np.float64)
     up = np.array([0.0, 0.0, 1.0], dtype=np.float64)
@@ -2322,7 +2434,7 @@ def _build_pyl_dust_vexillarius(sex):
         tube(f'{gid}_shaft', [pole_b, 0.5 * (pole_b + pole_t), pole_t], 0.012, p_iron, n=10, rigid_joint='Spine2'),
         tube(f'{gid}_crossbar', [cross_c - rgt * 0.13, cross_c, cross_c + rgt * 0.13], 0.009, p_bronze, n=8, rigid_joint='Spine2'),
         rosette(f'{gid}_cog_sun', pole_t, BACK_DIR, rgt, radius=0.046, paint=p_bronze, n=14, thick=0.012, rigid_joint='Spine2'),
-        Part(f'{gid}_banner', Q_ban, False, ['body'] * 5, p_ochre, rigid_joint='Spine2'),
+        Part(f'{gid}_banner', Q_ban, False, ['body'] * 5, p_banner, rigid_joint='Spine2'),
     ])
     entries.append(_subj_assemble(gid, 'Pylon Dust-Vexillarius Cogwheel Sun Vexillum', 'back', parts_b))
     return entries
@@ -2397,120 +2509,134 @@ def _build_shl_foundry_worker(sex):
 
 def _build_shl_enforcer(sex):
     entries = []
-    p_iron = P('charcoal', 0.04, [
-        B('top', 0.0, 0.020, 'solid', 'holyred'),
-        B('bottom', 0.0, 0.048, 'subj_shell_foundry_mark', 'holyred', 'charcoal'),
-    ], [PN(0.0, 1.0, 'subj_shell_slab_iron', 'iron', 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
-    p_red = P('holyred', 0.04, fabric='metal.iron')
-    p_leather = leathery(P('repblack', 0.05, [B('bottom', 0.0, 0.020, 'solid', 'iron')], fabric='leather.foundry.pigskin'))
-    p_breech = P('charcoal', 0.04, fabric=WOOL)
+    # Coordinated 1:1 with `msh_iziz_talia_pugio` (`#a48146/#74361d`) & `msh_iziz_talia_clipeus` (`#c96633` burnt-vermilion, `#a97e42` antique bronze)
+    p_iron = P(SHL_SLAB_IRON, 0.04, [
+        B('top', 0.0, 0.020, 'solid', SHL_BRONZE),
+        B('bottom', 0.0, 0.048, 'subj_shell_foundry_mark', SHL_ENF_VERM, 'charcoal'),
+    ], [PN(0.0, 1.0, 'subj_shell_slab_iron', _srgb('#585a5e'), 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
+    p_bronze = P(SHL_BRONZE, 0.03, fabric='metal.bronze')
+    p_verm_metal = P(_srgb_metal('#b85226'), 0.04, fabric='metal.bronze')
+    p_leather = leathery(P(_srgb('#382218'), 0.05, [B('bottom', 0.0, 0.022, 'solid', SHL_ENF_VERM)], fabric='leather.foundry.pigskin'))
+    p_breech = P('charcoal', 0.04, [B('bottom', 0.0, 0.022, 'solid', SHL_ENF_VERM)], fabric=WOOL)
 
-    # 1. HEAD: Blackened angular forged galea w/ squared cheek-plates & brow-peak deflector (`covers_hair=True`)
+    # 1. HEAD: Blackened angular forged galea w/ antique-bronze squared cheek-plates & brow-peak deflector (`covers_hair=True`)
     gid = f'shl_{sex}_enforcer_galea'
     entries.append(_subj_assemble(
         gid, 'Shell Enforcer Blackened Kettle-Galea', 'head',
-        forged_galea(gid, p_iron, p_red, crest_paint=None, cheek_guards=True, squared_cheeks=True,
+        forged_galea(gid, p_iron, p_bronze, crest_paint=None, cheek_guards=True, squared_cheeks=True,
                      neck_guard=True, brow_peak=True, brow_f=0.62),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Parkerized 7-hoop segmentata cuirass + iron gorget + solid 3-lame pauldrons + manacle belt
+    # 2. TORSO: Parkerized 7-hoop segmentata cuirass + antique-bronze & burnt-vermilion trim + gorget + solid 3-lame pauldrons + manacle belt
     gid = f'shl_{sex}_enforcer_lorica'
-    trunk, build_ov = forged_cuirass(gid, p_iron, trim_paint=p_red, style='segmentata', z_bot=core.WAIST - 0.058, plackart=False, rivets=True)
+    trunk, build_ov = forged_cuirass(gid, p_iron, trim_paint=p_bronze, style='segmentata', z_bot=core.WAIST - 0.058, plackart=False, rivets=True)
     slvs = _subj_sleeves(gid, 'wrist', p_leather, ease=0.0165, ease_end=0.0082, n=28)
     _pre_tuck_and_expand_armscye(trunk, slvs)
     ov_parts = build_ov(trunk)
-    gorget_parts = forged_gorget(f'{gid}_gorget', p_iron, p_red, [trunk, *ov_parts], width=0.114, drop=0.082)
-    pauld_parts = forged_pauldrons(gid, p_iron, trim_paint=p_red, lames=3, haute_piece=True, besagew=False)
-    belt_parts = _proud_belt(f'{gid}_belt', p_leather, [trunk, *ov_parts, gorget_parts[-1]], clearance=0.0095, pouch_paint=p_iron)
+    gorget_parts = forged_gorget(f'{gid}_gorget', p_iron, p_bronze, [trunk, *ov_parts], width=0.114, drop=0.082)
+    pauld_parts = forged_pauldrons(gid, p_iron, trim_paint=p_bronze, lames=3, haute_piece=True, besagew=False)
+    belt_parts = _proud_belt(f'{gid}_belt', p_leather, [trunk, *ov_parts, gorget_parts[-1]], clearance=0.0095, pouch_paint=p_bronze)
     parts_t = [trunk, *ov_parts, *gorget_parts, *pauld_parts, *belt_parts, *slvs]
     entries.append(_subj_assemble(gid, 'Shell Enforcer Parkerized Segmentata Lorica', 'torso', parts_t))
 
-    # 3. GLOVES: Forged parkerized iron forearm vambraces & solid couters
+    # 3. GLOVES: Forged parkerized iron & antique-bronze forearm vambraces & solid couters
     gid = f'shl_{sex}_enforcer_bracers'
-    entries.append(_subj_assemble(gid, 'Shell Enforcer Parkerized Iron Vambraces', 'gloves', forged_vambraces(gid, p_iron, trim_paint=p_red, couter=True)))
+    entries.append(_subj_assemble(gid, 'Shell Enforcer Parkerized Iron Vambraces', 'gloves', forged_vambraces(gid, p_iron, trim_paint=p_bronze, couter=True)))
 
-    # 4. LEGS: Dark soot breeches
+    # 4. LEGS: Dark soot breeches w/ burnt-vermilion trim
     gid = f'shl_{sex}_enforcer_breeches'
     entries.append(_subj_assemble(gid, 'Shell Enforcer Dark Breeches', 'legs', _subj_trousers(gid, p_breech, ease=0.010, ease_end=0.008), legged=True))
 
-    # 5. FEET: Parkerized iron shin greaves & knee poleyns over heavy foundry boots
+    # 5. FEET: Parkerized iron & antique-bronze shin greaves & knee poleyns over heavy foundry boots
     gid = f'shl_{sex}_enforcer_boots'
     entries.append(_subj_assemble(
         gid, 'Shell Enforcer Greaves & Heavy Boots', 'feet',
-        forged_greaves_and_sabatons(gid, p_iron, trim_paint=p_red, boot_leather_paint=p_leather, poleyn=True, sabatons=False),
+        forged_greaves_and_sabatons(gid, p_iron, trim_paint=p_bronze, boot_leather_paint=p_leather, poleyn=True, sabatons=False),
     ))
 
     # 6. BACK: Catch-chain & manacle pack on `_dorsal_pad` (`clearance=0.052`)
     gid = f'shl_{sex}_enforcer_pack'
     entries.append(_subj_assemble(
         gid, 'Shell Enforcer Catch-Chain Pack', 'back',
-        _dorsal_pack(gid, p_iron, p_red, p_leather, size=(0.18, 0.082, 0.21), canisters=True),
+        _dorsal_pack(gid, p_iron, p_verm_metal, p_leather, size=(0.18, 0.082, 0.21), canisters=True),
     ))
     return entries
 
 
 def _build_shl_siege_guard(sex):
     entries = []
-    p_slab = P('charcoal', 0.04, [
-        B('top', 0.0, 0.020, 'solid', 'iron'),
-        B('bottom', 0.0, 0.048, 'subj_shell_foundry_mark', 'ash', 'charcoal'),
-    ], [PN(0.0, 1.0, 'subj_shell_slab_iron', 'ash', 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
-    p_iron = P('iron', 0.04, fabric='metal.iron')
-    p_ash = P('repgreyd', 0.05, fabric=WOOL)
-    p_kilt = leathery(P('repblack', 0.06, [B('bottom', 0.0, 0.028, 'subj_shell_foundry_mark', 'ash', 'repblack')],
-                        [PN(0.0, 1.0, 'subj_pteruges_strip', 'iron', 'repblack', 0.16)], fabric='leather.foundry.pigskin'))
-    p_cloak = P('charcoal', 0.05, [B('bottom', 0.0, 0.042, 'subj_shell_foundry_mark', 'holyred', 'charcoal')], fabric=WOOL)
-    p_boot = leathery(P('soot', 0.05, fabric='leather.foundry.pigskin'))
+    # Coordinated 1:1 with `corvus_pike` (`#a12e1c` oxblood-vermilion, `#757b88` sea-slate) & `talia_tower_shield` (`#b95b31` vermilion, `#a38148` antique bronze)
+    p_slab = P(SHL_SLAB_IRON, 0.04, [
+        B('top', 0.0, 0.022, 'solid', SHL_BRONZE),
+        B('bottom', 0.0, 0.048, 'subj_shell_foundry_mark', SHL_OXBLOOD, 'charcoal'),
+    ], [PN(0.0, 1.0, 'subj_shell_slab_iron', _srgb('#6b707a'), 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
+    p_bronze = P(SHL_BRONZE, 0.03, fabric='metal.bronze')
+    p_iron = P(SHL_SLAB_TRIM, 0.04, fabric='metal.iron')
+    p_crest = P(SHL_OXBLOOD, 0.04, [
+        B('top', 0.0, 0.022, 'solid', TAL_GOLD_MAT),
+        B('bottom', 0.0, 0.016, 'solid', TAL_GOLD_MAT),
+    ], fabric='plumage.feathers.raptor')
+    p_ash = P(_srgb('#3e4145'), 0.05, [B('bottom', 0.0, 0.022, 'solid', SHL_OXBLOOD)], fabric=WOOL)
+    p_kilt = leathery(P(SHL_OXBLOOD, 0.05, [
+        B('bottom', 0.0, 0.028, 'subj_shell_foundry_mark', TAL_GOLD_MAT, SHL_OXBLOOD),
+        B('top', 0.0, 0.016, 'solid', TAL_GOLD_MAT),
+    ], [PN(0.0, 1.0, 'subj_pteruges_strip', TAL_GOLD_MAT, SHL_OXBLOOD, 0.16)], fabric='leather.foundry.pigskin'))
+    p_cloak = P(_srgb('#2b2c2f'), 0.05, [
+        B('bottom', 0.0, 0.052, 'subj_shell_foundry_mark', SHL_OXBLOOD, _srgb('#2b2c2f')),
+        B('top', 0.0, 0.020, 'solid', TAL_GOLD_MAT),
+    ], fabric=WOOL)
+    p_boot = leathery(P(_srgb('#3b2219'), 0.05, [B('top', 0.0, 0.018, 'solid', TAL_GOLD_MAT)], fabric='leather.foundry.pigskin'))
 
-    # 1. HEAD: Angular flat-planed brutalist siege helm w/ ocular T-slit visor, notched iron comb & nape guard (`covers_face=True`)
+    # 1. HEAD: Brutalist Uruk slab-iron siege helm w/ antique-bronze trim, ocular T-slit visor & sweeping oxblood-vermilion crest (`covers_face=True`)
     gid = f'shl_{sex}_siege_galea'
     entries.append(_subj_assemble(
         gid, 'Shell Siege Guard Brutalist Slab-Iron Galea', 'head',
-        forged_galea(gid, p_slab, p_iron, crest_paint=p_iron, squared_cheeks=True,
+        forged_galea(gid, p_slab, p_bronze, crest_paint=p_crest, squared_cheeks=True,
                      visor_style='siege_slit', visor_paint=p_slab, neck_guard=True),
         covers_hair=True, covers_face=True,
     ))
 
-    # 2. TORSO: Octagonal boiler-plate uruk_slab cuirass + square-riveted lap plackart + blackened gorget + 4-lame slab pauldrons + belt
+    # 2. TORSO: Octagonal uruk_slab cuirass w/ antique-bronze borders + plackart + gorget + 4-lame slab/bronze pauldrons + Uruk Sun boss + belt
     gid = f'shl_{sex}_siege_lorica'
-    trunk, build_ov = forged_cuirass(gid, p_slab, trim_paint=p_iron, style='uruk_slab',
+    trunk, build_ov = forged_cuirass(gid, p_slab, trim_paint=p_bronze, style='uruk_slab',
                                      z_bot=core.WAIST - 0.058, keel=0.019, plackart=True, rivets=True)
     slvs = _subj_sleeves(gid, 'wrist', p_cloak, ease=0.0165, ease_end=0.0082, n=28)
     _pre_tuck_and_expand_armscye(trunk, slvs)
     ov_parts = build_ov(trunk)
-    gorget_parts = forged_gorget(f'{gid}_gorget', p_slab, p_iron, [trunk, *ov_parts], width=0.116, drop=0.086)
-    pauld_parts = forged_pauldrons(gid, p_slab, trim_paint=p_iron, lames=4, haute_piece=True, besagew=False)
-    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk, *ov_parts, gorget_parts[-1]], clearance=0.0095, pouch_paint=p_iron)
-    parts_t = [trunk, *ov_parts, *gorget_parts, *pauld_parts, *belt_parts, *slvs]
-    entries.append(_subj_assemble(gid, 'Shell Siege Guard Slab-Iron Lorica', 'torso', parts_t))
+    gorget_parts = forged_gorget(f'{gid}_gorget', p_slab, p_bronze, [trunk, *ov_parts], width=0.116, drop=0.086)
+    pauld_parts = forged_pauldrons(gid, p_slab, trim_paint=p_bronze, lames=4, haute_piece=True, besagew=False)
+    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk, *ov_parts, gorget_parts[-1]], clearance=0.0095, pouch_paint=p_bronze)
+    boss_parts = _forged_pectoral_boss(gid, [trunk, *ov_parts, gorget_parts[-1]], p_bronze, p_iron, radius=0.044)
+    parts_t = [trunk, *ov_parts, *gorget_parts, *pauld_parts, *belt_parts, *boss_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Shell Siege Guard Slab-Iron & Bronze Lorica', 'torso', parts_t))
 
-    # 3. GLOVES: Articulated slab-iron plate gauntlets & solid winged elbow couters
+    # 3. GLOVES: Articulated slab-iron & antique-bronze plate gauntlets & solid winged elbow couters
     gid = f'shl_{sex}_siege_gauntlets'
     entries.append(_subj_assemble(
         gid, 'Shell Siege Guard Slab-Iron Gauntlets', 'gloves',
-        forged_plate_gauntlets(gid, p_slab, p_iron, finger_paint=p_boot, couter=True),
+        forged_plate_gauntlets(gid, p_slab, p_bronze, finger_paint=p_boot, couter=True),
     ))
 
-    # 4. LEGS: Soot pigskin 14-strap pteruges + solid 3-lame slab-iron thigh tassets
+    # 4. LEGS: Deep oxblood-vermilion & bronze 14-strap pteruges + solid 3-lame slab-iron/bronze thigh tassets
     gid = f'shl_{sex}_siege_kilt'
     entries.append(_subj_assemble(
-        gid, 'Shell Siege Guard Foundry Kilt & Slab Tassets', 'legs',
-        forged_pteruges_skirt(gid, p_kilt, p_ash, metal_trim_paint=p_iron, n_straps=14, with_tassets=True, tasset_paint=p_slab),
+        gid, 'Shell Siege Guard Oxblood Kilt & Slab Tassets', 'legs',
+        forged_pteruges_skirt(gid, p_kilt, p_ash, metal_trim_paint=p_bronze, n_straps=14, with_tassets=True, tasset_paint=p_slab),
         legged=True,
     ))
 
-    # 5. FEET: Slab-iron anatomical greaves, solid knee poleyns & laminated siege sabatons
+    # 5. FEET: Slab-iron & antique-bronze anatomical greaves, solid knee poleyns & laminated siege sabatons
     gid = f'shl_{sex}_siege_sabatons'
     entries.append(_subj_assemble(
         gid, 'Shell Siege Guard Slab-Iron Sabatons & Greaves', 'feet',
-        forged_greaves_and_sabatons(gid, p_slab, trim_paint=p_iron, boot_leather_paint=p_boot, poleyn=True, sabatons=True),
+        forged_greaves_and_sabatons(gid, p_slab, trim_paint=p_bronze, boot_leather_paint=p_boot, poleyn=True, sabatons=True),
     ))
 
-    # 6. BACK: Coat-clearing dark soot siege cloak
+    # 6. BACK: Coat-clearing dark soot & oxblood-vermilion siege cloak
     gid = f'shl_{sex}_siege_cloak'
     entries.append(_subj_assemble(
-        gid, 'Shell Siege Guard Soot Cloak', 'back',
+        gid, 'Shell Siege Guard Soot & Oxblood Cloak', 'back',
         [_proud_back_cape(gid, core.KNEE + 0.04, p_cloak, torso_parts=parts_t)],
     ))
     return entries
@@ -2518,14 +2644,16 @@ def _build_shl_siege_guard(sex):
 
 def _build_shl_chain_snapper(sex):
     entries = []
-    p_band = P('crimson', 0.05, [B('bottom', 0.0, 0.018, 'solid', 'ash')], fabric=COTTON)
-    p_iron = P('iron', 0.04, fabric='metal.iron')
+    # Coordinated with `msh_dalab_falx` (`#6d1b11` blood-rust, `#9e7045` bronze, `#666767` iron)
+    rebel_red = _srgb('#8a2617')
+    p_band = P(rebel_red, 0.05, [B('bottom', 0.0, 0.018, 'solid', 'oat')], fabric=COTTON)
+    p_iron = P(SHL_SLAB_TRIM, 0.04, fabric='metal.iron')
     p_slab_defaced = P('charcoal', 0.04, [
-        B('top', 0.0, 0.020, 'solid', 'iron'),
-        B('bottom', 0.0, 0.048, 'subj_shell_foundry_mark', 'crimson', 'charcoal'),
-    ], [PN(0.0, 1.0, 'subj_shell_crossed_sun', 'crimson', 'charcoal', 0.22)], fabric='armor.uruk.slab_iron')
-    p_slab = P('charcoal', 0.04, [B('bottom', 0.0, 0.020, 'solid', 'iron')],
-               [PN(0.0, 1.0, 'subj_shell_slab_iron', 'iron', 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
+        B('top', 0.0, 0.020, 'solid', SHL_BRONZE),
+        B('bottom', 0.0, 0.048, 'subj_shell_foundry_mark', rebel_red, 'charcoal'),
+    ], [PN(0.0, 1.0, 'subj_shell_crossed_sun', rebel_red, 'charcoal', 0.22)], fabric='armor.uruk.slab_iron')
+    p_slab = P('charcoal', 0.04, [B('bottom', 0.0, 0.020, 'solid', SHL_BRONZE)],
+               [PN(0.0, 1.0, 'subj_shell_slab_iron', _srgb('#585a5e'), 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
     p_shirt = P('repgreyd', 0.06, fabric=COTTON)
     p_trous = P('charcoal', 0.05, fabric=COTTON)
     p_boot = leathery(P('umber', 0.05, fabric='leather.cuir_bouilli'))
@@ -2698,29 +2826,38 @@ def _build_dil_hykk_envoy(sex):
 
 def _build_dil_cut_guard(sex):
     entries = []
-    p_bronze = P('bronze', 0.03, [B('bottom', 0.0, 0.022, 'subj_dil_ys_meander', 'nacre', 'bronze')], fabric='metal.bronze')
-    p_nacre = P('nacre', 0.02, fabric='shell.nacre')
-    p_crest = P('teal', 0.04, [B('top', 0.0, 0.032, 'solid', 'saffron')], fabric='plumage.feathers.raptor')
-    p_lino = P('sealinen', 0.04, [
-        B('top', 0.0, 0.022, 'solid', 'bronze'),
-        B('bottom', 0.0, 0.046, 'subj_dil_ys_meander', 'bronze', 'sealinen'),
-    ], [PN(0.0, 1.0, 'subj_dil_linothorax', 'bronze', 'sealinen', 0.16)], fabric='armor.linothorax.twill')
-    p_sash = P('pomegranate', 0.04, [B('bottom', 0.0, 0.028, 'subj_dil_aegean_silk', 'saffron', 'pomegranate')], fabric='cloth.silk.shot')
-    p_kilt = P('sealinen', 0.04, [B('bottom', 0.0, 0.028, 'subj_dil_ys_meander', 'bronze', 'sealinen')],
-               [PN(0.0, 1.0, 'subj_pteruges_strip', 'bronze', 'sealinen', 0.16)], fabric='cloth.linen.sea')
-    p_linen = P('sealinen', 0.04, fabric='cloth.linen.sea')
-    p_chlamys = P('teal', 0.04, [B('bottom', 0.0, 0.048, 'subj_dil_aegean_silk', 'saffron', 'teal')], fabric='cloth.silk')
-    p_boot = leathery(P('saddle', 0.04, fabric='leather.cuir_bouilli'))
+    # Coordinated 1:1 with `msh_hykkousoi_xiphos` (`#ac762b/#794914/#488ca4`) & `msh_hykkousoi_thureos_shield` (`#704127` sienna, `#856037` bronze, `#3b6f93` Aegean slate-blue)
+    p_bronze = P(DIL_BRONZE, 0.03, [B('bottom', 0.0, 0.022, 'subj_dil_ys_meander', DIL_OCHRE, DIL_SIENNA)], fabric='metal.bronze')
+    p_sienna_trim = P(_srgb_metal('#856037'), 0.03, fabric='metal.bronze')
+    p_crest = P(DIL_SLATE_BLUE, 0.04, [
+        B('top', 0.0, 0.026, 'solid', DIL_OCHRE),
+        B('bottom', 0.0, 0.016, 'solid', DIL_OCHRE),
+    ], fabric='plumage.feathers.raptor')
+    p_lino = P(DIL_ECRU_LINO, 0.04, [
+        B('top', 0.0, 0.022, 'solid', DIL_SIENNA),
+        B('bottom', 0.0, 0.046, 'subj_dil_ys_meander', DIL_SLATE_BLUE, DIL_ECRU_LINO),
+    ], [PN(0.0, 1.0, 'subj_dil_linothorax', _srgb('#9c7034'), DIL_ECRU_LINO, 0.16)], fabric='armor.linothorax.twill')
+    p_sash = P(DIL_SLATE_BLUE, 0.04, [B('bottom', 0.0, 0.028, 'subj_dil_aegean_silk', DIL_OCHRE, DIL_SLATE_BLUE)], fabric='cloth.silk.shot')
+    p_kilt = leathery(P(DIL_ECRU_LINO, 0.04, [
+        B('bottom', 0.0, 0.030, 'subj_dil_ys_meander', DIL_OCHRE, DIL_SIENNA),
+        B('top', 0.0, 0.018, 'solid', DIL_SIENNA),
+    ], [PN(0.0, 1.0, 'subj_pteruges_strip', DIL_SIENNA, DIL_ECRU_LINO, 0.16)], fabric='leather.pteruges.studded'))
+    p_linen = P(DIL_ECRU_LINO, 0.04, [B('bottom', 0.0, 0.022, 'solid', DIL_SLATE_BLUE)], fabric='cloth.linen.sea')
+    p_chlamys = P(DIL_SLATE_BLUE, 0.04, [
+        B('bottom', 0.0, 0.048, 'subj_dil_aegean_silk', DIL_OCHRE, DIL_SLATE_BLUE),
+        B('top', 0.0, 0.020, 'solid', DIL_OCHRE),
+    ], fabric='cloth.silk')
+    p_boot = leathery(P(DIL_SIENNA, 0.04, [B('top', 0.0, 0.018, 'solid', DIL_OCHRE)], fabric='leather.cuir_bouilli'))
 
-    # 1. HEAD: Polished bronze & abalone-inlaid Italic-Corinthian forged galea w/ high teal/saffron crest
+    # 1. HEAD: Burnished Aegean bronze Italic-Corinthian forged galea w/ deep Aegean slate-blue & ochre horsehair crest
     gid = f'dil_{sex}_guard_galea'
     entries.append(_subj_assemble(
-        gid, 'Dilihan Cut Guard Bronze & Nacre Aegean Galea', 'head',
-        forged_galea(gid, p_bronze, p_nacre, crest_paint=p_crest, cheek_guards=True, neck_guard=True, brow_peak=True),
+        gid, 'Dilihan Cut Guard Bronze & Aegean Slate-Blue Galea', 'head',
+        forged_galea(gid, p_bronze, p_sienna_trim, crest_paint=p_crest, cheek_guards=True, neck_guard=True, brow_peak=True),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Quilted white sea-linen linothorax trunk + bronze Sun-Octopus pectoral plackart + bronze/nacre gorget + 3-lame bronze pauldrons/besagews + shot-silk sash
+    # 2. TORSO: Warm cream-ecru pleated linothorax + burnished Aegean bronze plackart + gorget + 3-lame bronze pauldrons/besagews + Aegean slate-blue sash
     gid = f'dil_{sex}_guard_linothorax'
     trunk, build_ov = forged_cuirass(gid, p_lino, trim_paint=p_bronze, style='musculata', z_bot=core.WAIST - 0.058, plackart=True, rivets=True)
     slvs = _subj_sleeves(gid, 'elbow', p_linen, ease=0.017, ease_end=0.012, n=26)
@@ -2729,36 +2866,36 @@ def _build_dil_cut_guard(sex):
     for pt_ov in ov_parts:
         if '_plackart' in getattr(pt_ov, 'name', ''):
             pt_ov.paint = p_bronze
-    gorget_parts = forged_gorget(f'{gid}_gorget', p_bronze, p_nacre, [trunk, *ov_parts], width=0.114, drop=0.084)
-    pauld_parts = forged_pauldrons(gid, p_bronze, trim_paint=p_nacre, lames=3, haute_piece=False, besagew=True)
+    gorget_parts = forged_gorget(f'{gid}_gorget', p_bronze, p_sienna_trim, [trunk, *ov_parts], width=0.114, drop=0.084)
+    pauld_parts = forged_pauldrons(gid, p_bronze, trim_paint=p_sienna_trim, lames=3, haute_piece=False, besagew=True)
     sash_parts = _proud_belt(f'{gid}_sash', p_sash, [trunk, *ov_parts, gorget_parts[-1]], clearance=0.0095)
-    boss_parts = _forged_pectoral_boss(gid, [trunk, *ov_parts, gorget_parts[-1]], p_bronze, p_nacre, radius=0.044)
+    boss_parts = _forged_pectoral_boss(gid, [trunk, *ov_parts, gorget_parts[-1]], p_bronze, p_sienna_trim, radius=0.044)
     parts_t = [trunk, *ov_parts, *gorget_parts, *pauld_parts, *sash_parts, *boss_parts, *slvs]
-    entries.append(_subj_assemble(gid, 'Dilihan Cut Guard Sea-Linen Linothorax & Bronze Plackart', 'torso', parts_t))
+    entries.append(_subj_assemble(gid, 'Dilihan Cut Guard Ecru Linothorax & Bronze Plackart', 'torso', parts_t))
 
-    # 3. GLOVES: Forged bronze & nacre forearm vambraces & solid winged elbow couters
+    # 3. GLOVES: Forged Aegean bronze forearm vambraces & solid winged elbow couters
     gid = f'dil_{sex}_guard_vambraces'
-    entries.append(_subj_assemble(gid, 'Dilihan Cut Guard Bronze Vambraces', 'gloves', forged_vambraces(gid, p_bronze, trim_paint=p_nacre, couter=True)))
+    entries.append(_subj_assemble(gid, 'Dilihan Cut Guard Bronze Vambraces', 'gloves', forged_vambraces(gid, p_bronze, trim_paint=p_sienna_trim, couter=True)))
 
-    # 4. LEGS: Pleated white sea-linen 18-strap pteruges + solid 3-lame bronze/nacre thigh tassets
+    # 4. LEGS: Warm ecru & cuir-bouilli sienna 18-strap pteruges + solid 3-lame Aegean bronze thigh tassets
     gid = f'dil_{sex}_guard_kilt'
     entries.append(_subj_assemble(
-        gid, 'Dilihan Cut Guard Sea-Linen Pteruges & Bronze Tassets', 'legs',
-        forged_pteruges_skirt(gid, p_kilt, p_linen, metal_trim_paint=p_nacre, n_straps=18, with_tassets=True, tasset_paint=p_bronze),
+        gid, 'Dilihan Cut Guard Linothorax Pteruges & Bronze Tassets', 'legs',
+        forged_pteruges_skirt(gid, p_kilt, p_linen, metal_trim_paint=p_sienna_trim, n_straps=18, with_tassets=True, tasset_paint=p_bronze),
         legged=True,
     ))
 
-    # 5. FEET: Anatomical Greek bronze knemides shin greaves & solid knee poleyns
+    # 5. FEET: Anatomical Greek bronze knemides shin greaves & solid knee poleyns over cuir-bouilli sienna leather
     gid = f'dil_{sex}_guard_greaves'
     entries.append(_subj_assemble(
         gid, 'Dilihan Cut Guard Bronze Knemides Greaves', 'feet',
-        forged_greaves_and_sabatons(gid, p_bronze, trim_paint=p_nacre, boot_leather_paint=p_boot, poleyn=True, sabatons=False),
+        forged_greaves_and_sabatons(gid, p_bronze, trim_paint=p_sienna_trim, boot_leather_paint=p_boot, poleyn=True, sabatons=False),
     ))
 
-    # 6. BACK: Coat-clearing teal & saffron Aegean chlamys
+    # 6. BACK: Coat-clearing Aegean slate-blue & ochre chlamys
     gid = f'dil_{sex}_guard_chlamys'
     entries.append(_subj_assemble(
-        gid, 'Dilihan Cut Guard Teal & Saffron Chlamys', 'back',
+        gid, 'Dilihan Cut Guard Aegean Slate-Blue Chlamys', 'back',
         [_proud_back_cape(gid, core.KNEE + 0.05, p_chlamys, torso_parts=parts_t)],
     ))
     return entries
@@ -2766,26 +2903,28 @@ def _build_dil_cut_guard(sex):
 
 def _build_dil_aidol_voltigeur(sex):
     entries = []
-    p_cork = P('khaki', 0.05, [B('bottom', 0.0, 0.024, 'solid', 'pomegranate')], fabric='armor.linothorax.twill')
-    p_pugaree = P('pomegranate', 0.04, [B('bottom', 0.0, 0.018, 'solid', 'saffron')], fabric='cloth.silk.shot')
-    p_bronze = P('bronze', 0.03, fabric='metal.bronze')
-    p_lino = P('sealinen', 0.04, [
-        B('top', 0.0, 0.020, 'solid', 'bronze'),
-        B('bottom', 0.0, 0.052, 'solid', 'oat'),
-        B('bottom', 0.052, 0.076, 'solid', 'bronze'),
-    ], [PN(0.0, 1.0, 'subj_dil_linothorax', 'bronze', 'sealinen', 0.16)], fabric='armor.linothorax.twill')
-    p_shirt = P('oat', 0.04, fabric='cloth.linen.sea')
-    p_trous = P('khaki', 0.04, fabric='cloth.linen.sea')
-    p_teak = leathery(P('saddle', 0.05, [B('bottom', 0.0, 0.018, 'solid', 'bronze')], fabric='leather.cuir_bouilli'))
+    # Coordinated 1:1 with `msh_izani_aidol_voltigeur_musket` (`#5b2e18` dark teak, `#aa8745` antique brass-bronze, `#595959` gunmetal)
+    p_cork = P(_srgb('#b8ab8a'), 0.05, [B('bottom', 0.0, 0.024, 'solid', DIL_SIENNA)], fabric='armor.linothorax.twill')
+    p_pugaree = P(DIL_SLATE_BLUE, 0.04, [B('bottom', 0.0, 0.020, 'solid', DIL_OCHRE)], fabric='cloth.silk.shot')
+    p_bronze = P(DIL_MUSKET_BRASS, 0.03, fabric='metal.bronze')
+    p_iron = P(DIL_MUSKET_IRON, 0.035, fabric='metal.iron')
+    p_lino = P(DIL_ECRU_LINO, 0.04, [
+        B('top', 0.0, 0.020, 'solid', DIL_SIENNA),
+        B('bottom', 0.0, 0.052, 'solid', DIL_SLATE_BLUE),
+        B('bottom', 0.052, 0.076, 'solid', DIL_OCHRE),
+    ], [PN(0.0, 1.0, 'subj_dil_linothorax', _srgb('#aa8745'), DIL_ECRU_LINO, 0.16)], fabric='armor.linothorax.twill')
+    p_shirt = P('oat', 0.04, [B('bottom', 0.0, 0.020, 'solid', DIL_SIENNA)], fabric='cloth.linen.sea')
+    p_trous = P(_srgb('#a89b7c'), 0.04, [B('bottom', 0.0, 0.022, 'solid', DIL_SIENNA)], fabric='cloth.linen.sea')
+    p_teak = leathery(P(DIL_TEAK, 0.05, [B('bottom', 0.0, 0.018, 'solid', _srgb('#aa8745'))], fabric='leather.cuir_bouilli'))
 
-    # 1. HEAD: Visored bronze/linen rifleman forged galea (`brim_w=0.048`) & shot-silk pugaree (`covers_hair=True`)
+    # 1. HEAD: Visored antique-brass/linen rifleman forged galea (`brim_w=0.048`) & Aegean slate-blue/ochre pugaree (`covers_hair=True`)
     gid = f'dil_{sex}_voltigeur_galea'
     parts_h = forged_galea(gid, p_cork, p_bronze, crest_paint=None, cheek_guards=False,
                            neck_guard=True, brow_peak=False, brow_f=0.62, brim_w=0.048)
     parts_h.append(crown_band(f'{gid}_pugaree', p_pugaree, 0.63, 0.72, ease=0.024, flare=0.004, rows=4, n=42))
     entries.append(_subj_assemble(gid, 'Aidol Voltigeur Bronze-Visored Linen Galea & Pugaree', 'head', parts_h, covers_hair=True))
 
-    # 2. TORSO: Cropped linothorax & bronze breastplate + X-pattern cartridge cross-baldrics + asymmetric left solid 2-lame rifle-rest pauldron + belt
+    # 2. TORSO: Cropped ecru linothorax & antique-brass breastplate + dark-teak X-pattern cartridge cross-baldrics + left 2-lame rifle-rest pauldron + belt
     gid = f'dil_{sex}_voltigeur_corslet'
     trunk, build_ov = forged_cuirass(gid, p_lino, trim_paint=p_bronze, style='musculata', z_bot=core.WAIST - 0.058, plackart=True, rivets=True)
     slvs = _subj_sleeves(gid, 'wrist', p_shirt, ease=0.0165, ease_end=0.0082, n=28)
@@ -2794,25 +2933,25 @@ def _build_dil_aidol_voltigeur(sex):
     for pt_ov in ov_parts:
         if '_plackart' in getattr(pt_ov, 'name', ''):
             pt_ov.paint = p_bronze
-    pauld_l = forged_pauldrons(gid, p_bronze, trim_paint=p_bronze, sides=(L,), lames=2, haute_piece=True, besagew=False)
+    pauld_l = forged_pauldrons(gid, p_bronze, trim_paint=p_iron, sides=(L,), lames=2, haute_piece=True, besagew=False)
     baldric_1 = _proud_crossed_sash(f'{gid}_baldric_a', p_teak, [trunk, *ov_parts], width=0.054, clearance=0.0086)
     baldric_2 = _mirrored_crossed_baldric(f'{gid}_baldric_b', p_teak, [trunk, *ov_parts], baldric_1, clearance=0.0046)
     belt_parts = _proud_belt(f'{gid}_belt', p_teak, [trunk, *ov_parts, baldric_1, baldric_2], clearance=0.0068, pouch_paint=p_bronze)
     parts_t = [trunk, _stand_collar(gid, p_shirt), *ov_parts, *pauld_l, baldric_1, baldric_2, *belt_parts, *slvs]
     entries.append(_subj_assemble(gid, 'Aidol Voltigeur Linothorax Corslet & Cross-Baldrics', 'torso', parts_t))
 
-    # 3. GLOVES: Forged bronze rifleman bracers
+    # 3. GLOVES: Forged antique-brass & gunmetal rifleman bracers
     gid = f'dil_{sex}_voltigeur_gloves'
     entries.append(_subj_assemble(
         gid, 'Aidol Voltigeur Forged Bronze Bracers', 'gloves',
-        forged_vambraces(gid, p_bronze, trim_paint=p_teak, couter=False),
+        forged_vambraces(gid, p_bronze, trim_paint=p_iron, couter=False),
     ))
 
     # 4. LEGS: Light frontier linen trousers
     gid = f'dil_{sex}_voltigeur_trousers'
     entries.append(_subj_assemble(gid, 'Aidol Voltigeur Frontier Trousers', 'legs', _subj_trousers(gid, p_trous, ease=0.010, ease_end=0.008), legged=True))
 
-    # 5. FEET: Frontier leather ankle boots
+    # 5. FEET: Dark-teak frontier leather ankle boots
     gid = f'dil_{sex}_voltigeur_boots'
     entries.append(_subj_assemble(
         gid, 'Aidol Voltigeur Frontier Ankle Boots', 'feet',

@@ -104,6 +104,44 @@ const SURNAMES: Array[String] = [
 	"Pāsu", "Kiḷnu", "Nāḍu", "Sundar", "Vēlu", "Tārā", "Qiblai", "Kalam",
 ]
 
+const CART_DROVER_OUTFIT_ROSTER: Array[Dictionary] = [
+	{"people": "northern_pass_caravaneers", "tier": "royal_subsidy_purser", "role": "Royal Subsidy Dock Purser", "hold": {"L": "abacus_ledger", "R": "lantern"}, "col": Color(0.74, 0.20, 0.18)},
+	{"people": "northern_pass_caravaneers", "tier": "roketstad_optics_factor", "role": "Roketstad Bonded Optics Factor", "hold": {"R": "brass_spyglass", "L": "abacus_ledger"}, "col": Color(0.22, 0.34, 0.56)},
+	{"people": "northern_pass_caravaneers", "tier": "cempu_yak_teamster", "role": "Cempu Granary Yak-Teamster", "hold": {"R": "goad", "L": "feedbag"}, "col": Color(0.38, 0.42, 0.28)},
+	{"people": "northern_pass_caravaneers", "tier": "serai_soda_factor", "role": "Serai Soda-Pan Silk Factor", "hold": {"L": "salt_assay_scale", "R": "goad"}, "col": Color(0.20, 0.54, 0.62)},
+	{"people": "northern_pass_caravaneers", "tier": "pioneer_line_courier", "role": "Pioneer Undercroft Relay Drover", "hold": {"R": "lantern", "L": "scroll"}, "col": Color(0.72, 0.52, 0.24)},
+	{"people": "northern_pass_caravaneers", "tier": "cempu_yak_teamster", "role": "Tithe Granary Draft Teamster", "hold": {"R": "goad", "L": "feedbag"}, "col": Color(0.42, 0.46, 0.30)},
+	{"people": "northern_pass_caravaneers", "tier": "ardent_silk_guard", "role": "Ardent Customs Convoy Drover", "hold": {"R": "msh_fell_lochaber_axe", "L": "ardent_bronze_horn"}, "col": Color(0.64, 0.24, 0.20)},
+	{"people": "northern_pass_caravaneers", "tier": "silent_moot_broker", "role": "Silent-Moot Salt & Truce Broker", "hold": {"R": "cairn_truce_clapper", "L": "salt_assay_scale"}, "col": Color(0.78, 0.80, 0.82)},
+	{"people": "northern_pass_caravaneers", "tier": "matok_salvage_drover", "role": "Boatmurder Alloy Freight Drover", "hold": {"R": "msh_bandit_hullcutter_boarding_axe", "L": "rivet_token_ring"}, "col": Color(0.58, 0.26, 0.22)},
+	{"people": "northern_pass_caravaneers", "tier": "leng_qiviut_outlander", "role": "Leng Qiviut Bale Carrier", "hold": {"R": "msh_khaayken_spear", "L": "lantern"}, "col": Color(0.76, 0.72, 0.62)},
+	{"people": "northern_pass_caravaneers", "tier": "cut_contraband_smuggler", "role": "Night-Pass Bonded Cask Runner", "hold": {"R": "goad", "L": "sack"}, "col": Color(0.28, 0.28, 0.30)},
+	{"people": "sasquatch", "tier": "scree_tooth_panner", "role": "Sasquatch Tarn-Clan Trade Porter", "hold": {"R": "sack"}, "scale": 1.35, "col": Color(0.42, 0.30, 0.22)},
+]
+
+const CARAVAN_ESCORT_OUTFIT_ROSTER: Dictionary = {
+	"royal_subsidy": [
+		{"people": "northern_pass_caravaneers", "tier": "royal_subsidy_purser", "role": "Raja's Crown Subsidy Purser", "hold": {"L": "abacus_ledger", "R": "lantern"}, "col": Color(0.84, 0.26, 0.22)},
+		{"people": "northern_pass_caravaneers", "tier": "cempu_yak_teamster", "role": "Cempu Royal Stipend Teamster", "hold": {"R": "goad", "L": "feedbag"}, "col": Color(0.52, 0.44, 0.28)},
+		{"people": "northern_pass_caravaneers", "tier": "serai_soda_factor", "role": "Serai Salt & Folio Factor", "hold": {"L": "salt_assay_scale", "R": "goad"}, "col": Color(0.22, 0.58, 0.64)},
+	],
+	"precision_guild": [
+		{"people": "northern_pass_caravaneers", "tier": "roketstad_optics_factor", "role": "Roketstad Precision Optics Factor", "hold": {"R": "brass_spyglass", "L": "abacus_ledger"}, "col": Color(0.24, 0.42, 0.70)},
+		{"people": "northern_pass_caravaneers", "tier": "ardent_silk_guard", "role": "Ardent Free-Clan Brigandine Escort", "hold": {"R": "msh_fell_lochaber_axe", "L": "ardent_bronze_horn"}, "col": Color(0.68, 0.24, 0.20)},
+		{"people": "northern_pass_caravaneers", "tier": "pioneer_line_courier", "role": "Pioneer Beacon-Line Courier", "hold": {"R": "lantern", "L": "scroll"}, "col": Color(0.74, 0.54, 0.24)},
+	],
+	"north_frontier": [
+		{"people": "northern_pass_caravaneers", "tier": "leng_qiviut_outlander", "role": "Leng Qiviut Pass Outlander", "hold": {"R": "msh_khaayken_spear", "L": "lantern"}, "col": Color(0.78, 0.74, 0.64)},
+		{"people": "northern_pass_caravaneers", "tier": "matok_salvage_drover", "role": "Boatmurder Hull-Rivet Salvage Drover", "hold": {"R": "msh_bandit_hullcutter_boarding_axe", "L": "rivet_token_ring"}, "col": Color(0.62, 0.26, 0.20)},
+		{"people": "sasquatch", "tier": "hoar_wind_packer", "role": "Sasquatch Tarn-Clan Qiviut Packer", "hold": {"L": "feedbag"}, "scale": 1.35, "col": Color(0.46, 0.33, 0.22)},
+	],
+	"silent_moot": [
+		{"people": "northern_pass_caravaneers", "tier": "silent_moot_broker", "role": "Silent-Moot Truce-Quartz Broker", "hold": {"R": "cairn_truce_clapper", "L": "salt_assay_scale"}, "col": Color(0.82, 0.82, 0.84)},
+		{"people": "sasquatch", "tier": "bone_larch_elder", "role": "Sasquatch Bone-Larch Truce Elder", "hold": {"R": "cairn_truce_clapper"}, "scale": 1.35, "col": Color(0.76, 0.70, 0.58)},
+		{"people": "sasquatch", "tier": "frost_jaw_forager", "role": "Sasquatch Frost-Jaw Tarn Escort", "hold": {"R": "msh_khaayken_spear"}, "scale": 1.35, "col": Color(0.38, 0.26, 0.18)},
+	],
+}
+
 var terrain: RefCounted = null
 var citadel: RefCounted = null
 var town: RefCounted = null
@@ -961,9 +999,9 @@ func _register_all_places() -> void:
 		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX", "BUY"],
 		"shop": ["rice", "spiced_chai", "flatbread", "frostoat", "cloth", "fine_tools", "brass_optics", "almanacs", "qiviut_wool"],
 		"posts": [
-			{"role": "Caravan Sarai Factor", "count": 5, "shift": "market", "tier": "spice_merchant", "people": "jimjam"},
-			{"role": "Qiblai Silk Factor", "count": 4, "shift": "market", "tier": "guild", "people": "xanadu"},
-			{"role": "Convoy Muleteer", "count": 4, "shift": "early", "tier": "pass_muleteer", "people": "jimjam"},
+			{"role": "Caravan Sarai Factor", "count": 5, "shift": "market", "tier": "serai_soda_factor", "people": "northern_pass_caravaneers"},
+			{"role": "Qiblai Silk Factor", "count": 4, "shift": "market", "tier": "ardent_silk_guard", "people": "northern_pass_caravaneers"},
+			{"role": "Convoy Muleteer", "count": 4, "shift": "early", "tier": "cempu_yak_teamster", "people": "northern_pass_caravaneers"},
 		],
 	})
 	_add_place({
@@ -1003,7 +1041,7 @@ func _register_all_places() -> void:
 		"spots": [Vector3(64.0, y0, 285.5), Vector3(71.0, y0, 285.5), Vector3(67.5, y0, 283.5)],
 		"activities": ["WORK", "SLEEP", "BUY"],
 		"shop": ["rice", "frostoat", "flour", "cloth", "fine_tools", "brass_optics"],
-		"posts": [{"role": "Customs Warehouse Factor", "count": 4, "shift": "day", "tier": "spice_merchant", "people": "jimjam"}],
+		"posts": [{"role": "Customs Warehouse Factor", "count": 4, "shift": "day", "tier": "royal_subsidy_purser", "people": "northern_pass_caravaneers"}],
 	})
 	_add_place({
 		"id": "sw_town_granary", "name": "Bonded Caravan Granary", "kind": "warehouse",
@@ -1168,7 +1206,10 @@ func _register_all_places() -> void:
 		"pos": Vector3(-76.0, 2.45, 145.0), "door": Vector3(-72.0, 2.45, 144.0), "nav_id": "port_nw_forest",
 		"spots": _make_ring_spots(Vector3(-76.0, 2.45, 145.0), 5.5, 6, true),
 		"activities": ["WORK", "RELAX"],
-		"posts": [{"role": "Cedar Woodcutter", "count": 5, "shift": "early", "tier": "pass_muleteer", "people": "jimjam"}],
+		"posts": [
+			{"role": "Cedar Woodcutter", "count": 3, "shift": "early", "tier": "silent_moot_broker", "people": "northern_pass_caravaneers"},
+			{"role": "Silent-Moot Tarn Barterer", "count": 2, "shift": "early", "tier": "bone_larch_elder", "people": "sasquatch"},
+		],
 		"recipe": {"in": {}, "out": {"charcoal_fuel": 0.22}, "per_hr": 1.0},
 	})
 
@@ -2280,10 +2321,17 @@ func _spawn_economy_carts_and_caravans() -> void:
 	for ci: int in range(NUM_CARTS):
 		var wh_id: String = home_whs[ci % home_whs.size()]
 		var wp: Vector3 = (places[wh_id] as Dictionary)["door"] as Vector3
+		var drover_spec: Dictionary = CART_DROVER_OUTFIT_ROSTER[ci % CART_DROVER_OUTFIT_ROSTER.size()]
 		carts.append({
 			"id": "cart_%02d" % ci,
 			"name": "Guild Hauling Handcart #%d" % (ci + 1),
 			"home_wh": wh_id,
+			"drover_people": str(drover_spec.get("people", "northern_pass_caravaneers")),
+			"drover_tier": str(drover_spec.get("tier", "cempu_yak_teamster")),
+			"drover_role": str(drover_spec.get("role", "Cempu Yak-Teamster")),
+			"drover_hold": (drover_spec.get("hold", {}) as Dictionary).duplicate(true),
+			"drover_scale": float(drover_spec.get("scale", 1.0)),
+			"drover_col": drover_spec.get("col", Color(0.72, 0.58, 0.34)) as Color,
 			"state": "idle",
 			"good": "",
 			"qty": 0.0,
@@ -2316,10 +2364,18 @@ func _spawn_economy_carts_and_caravans() -> void:
 		var cd: Array = cv_defs[k_i] as Array
 		var port_id: String = str(cd[3])
 		var port_p: Vector3 = (places[port_id] as Dictionary)["door"] as Vector3
+		var c_kind_s: String = str(cd[2])
+		var esc_roster: Array = CARAVAN_ESCORT_OUTFIT_ROSTER.get(c_kind_s, CARAVAN_ESCORT_OUTFIT_ROSTER["royal_subsidy"]) as Array
+		var esc_summary := PackedStringArray()
+		for es_v: Variant in esc_roster:
+			var es_d: Dictionary = es_v as Dictionary
+			esc_summary.append("%s (%s)" % [str(es_d.get("role", "")), str(es_d.get("tier", ""))])
 		caravans.append({
 			"id": str(cd[0]),
 			"name": str(cd[1]),
-			"convoy_kind": str(cd[2]),
+			"convoy_kind": c_kind_s,
+			"escort_roster": esc_roster.duplicate(true),
+			"escort_labels": ", ".join(esc_summary),
 			"port_id": port_id,
 			"depot_id": str(cd[4]),
 			"state": "away",
@@ -4068,7 +4124,7 @@ func _build_embodiment_multimeshes() -> void:
 				"name": "%s — %s" % [str(cv["name"]), str(us[2])],
 				"key": str(us[0]),
 				"family": "Royal Pass Trade Caravan",
-				"culture": "jimjam" if vi == 0 else ("iron_republic" if vi == 1 else "frontier"),
+				"culture": str(((cv.get("escort_roster", []) as Array)[ui % maxi(1, (cv.get("escort_roster", []) as Array).size())] as Dictionary).get("people", "northern_pass_caravaneers")) if (cv.get("escort_roster", []) is Array and not (cv.get("escort_roster", []) as Array).is_empty()) else "northern_pass_caravaneers",
 				"sim_caravan_idx": vi,
 			}
 			unit_nodes.append(_spawn_vehicle_proto_node(vehicles_root, "SimCaravan_%d_%d" % [vi, ui], str(us[0]), int(us[1]), cv_rec))
@@ -4194,8 +4250,10 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				d_pos.y = float(terrain.height_at(d_pos.x, d_pos.z))
 			var dbob: float = absf(sin(walk_phase_base + float(ki) * 1.1)) * 0.055 if is_mv else 0.0
 			var loaded: bool = float(ct["qty"]) > 0.1
-			var col_c := Color(0.88, 0.72, 0.36) if loaded else Color(0.58, 0.48, 0.38)
-			cmm.set_instance_transform(cw_i, Transform3D(Basis(Vector3.UP, cyaw_c), d_pos + Vector3(0.0, dbob, 0.0)))
+			var base_dcol: Color = ct.get("drover_col", Color(0.88, 0.72, 0.36)) as Color
+			var col_c: Color = base_dcol if loaded else base_dcol.darkened(0.24)
+			var d_sc: float = float(ct.get("drover_scale", 1.0))
+			cmm.set_instance_transform(cw_i, Transform3D(Basis(Vector3.UP, cyaw_c).scaled(Vector3.ONE * d_sc), d_pos + Vector3(0.0, dbob, 0.0)))
 			cmm.set_instance_color(cw_i, col_c)
 			_mmi_to_cart_idx[cw_i] = ki
 			cw_i += 1
@@ -4213,6 +4271,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			var fwd_v := Vector3(sin(vyaw), 0.0, cos(vyaw))
 			var side_v := Vector3(cos(vyaw), 0.0, -sin(vyaw))
 			var is_cv_mv: bool = bool(cv["moving"])
+			var esc_arr: Array = cv.get("escort_roster", []) as Array
 			var wagon_goods: Array = (
 				["rice", "palm_paper", "tea_leaves"] if vi == 0
 				else (["lens_blanks", "precision_parts", "bronze_ingots"] if vi == 1 else ["qiviut_wool", "ancient_salvage", "salt"])
@@ -4228,12 +4287,14 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 					var wg_show: String = str(cv["good"]) if str(cv["state"]) == "outbound" else str(wagon_goods[wagon_k])
 					_sync_vehicle_cargo_prop(wn, wg_show, float(cv["qty"]))
 				if cw_i < cmm.instance_count:
+					var es_spec: Dictionary = (esc_arr[wagon_k % esc_arr.size()] as Dictionary) if not esc_arr.is_empty() else {}
 					var escort_p: Vector3 = w_p + side_v * (1.85 if wagon_k % 2 == 0 else -1.85) + fwd_v * 1.6
 					if terrain != null and escort_p.y < 12.0 and not (escort_p.x > -28.0 and escort_p.x < -12.0 and escort_p.z < 83.0):
 						escort_p.y = float(terrain.height_at(escort_p.x, escort_p.z))
 					var ebob: float = absf(sin(walk_phase_base + float(vi * 5 + wagon_k))) * 0.055 if is_cv_mv else 0.0
-					var esc_col := Color(0.84, 0.30, 0.22) if vi == 0 else (Color(0.26, 0.50, 0.76) if vi == 1 else Color(0.68, 0.52, 0.30))
-					cmm.set_instance_transform(cw_i, Transform3D(Basis(Vector3.UP, vyaw), escort_p + Vector3(0.0, ebob, 0.0)))
+					var esc_col: Color = es_spec.get("col", Color(0.84, 0.30, 0.22) if vi == 0 else (Color(0.26, 0.50, 0.76) if vi == 1 else Color(0.68, 0.52, 0.30))) as Color
+					var esc_sc: float = float(es_spec.get("scale", 1.0))
+					cmm.set_instance_transform(cw_i, Transform3D(Basis(Vector3.UP, vyaw).scaled(Vector3.ONE * esc_sc), escort_p + Vector3(0.0, ebob, 0.0)))
 					cmm.set_instance_color(cw_i, esc_col)
 					_mmi_to_cart_idx[cw_i] = 100 + vi
 					cw_i += 1
@@ -4733,6 +4794,7 @@ func _format_cart_status_data(cart_idx: int) -> Dictionary:
 		"name": str(ct["name"]),
 		"subtitle": "%s · %s" % [str(ct.get("proto_label", "Timber Cart")), str(ct["state"]).to_upper()],
 		"properties": [
+			["Drover", "%s (%s · %s)" % [str(ct.get("drover_role", "Cart Drover")), str(ct.get("drover_people", "northern_pass_caravaneers")), str(ct.get("drover_tier", "cempu_yak_teamster"))]],
 			["State", "Hauling Cargo" if str(ct["state"]) == "to_dropoff" else ("En Route to Pickup" if str(ct["state"]) == "to_pickup" else "Parked at Depot")],
 			["Origin", src_nm],
 			["Destination", dst_nm],
@@ -4766,6 +4828,7 @@ func _format_caravan_status_data(cv_idx: int) -> Dictionary:
 			["Depot", depot_nm],
 			["Lead Cargo", "%s (%.0f u · %.0f kg · %.2f m³)" % [str(GOOD_LABELS.get(cg, cg)), cq, float(mv["mass_kg"]), float(mv["vol_m3"])]],
 			["Vehicles", str(cv.get("unit_labels", "Camel Cart, Supply Wagon, Hawdaj"))],
+			["Escorts", str(cv.get("escort_labels", "Northern Pass Caravaneers & Sasquatch"))],
 		],
 		"bars": [
 			{"label": "Mass kg", "cur": roundf(float(mv["mass_kg"])), "max": CARAVAN_CAP_KG, "color": Color(0.30, 0.74, 0.86)},

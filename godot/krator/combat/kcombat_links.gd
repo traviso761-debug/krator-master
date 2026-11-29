@@ -96,6 +96,8 @@ const CLIP_FALLBACKS := {
 	"hornet_mandible_maul": ["claw_swipe", "slash_right", "attack"],
 	"crab_pincer_guillotine": ["axe_chop", "slash_charged", "ual_sword_heavy", "attack"],
 	"crab_twin_vice_slam": ["ual_shield_bash", "blunt_swing", "ual_sword_heavy", "attack"],
+	"stalker_harpoon_reel": ["attack", "spear_thrust", "bow_shot"],
+	"stalker_twin_scythe": ["attack", "slash_right", "ual_sword_a"],
 }
 
 # Martial Arts move skill thresholds matching Proposal Section 2:
@@ -377,6 +379,7 @@ var style_idles := {
 	"thorax_4arm": "combat_idle",
 	"dorsal_4arm": "combat_idle",
 	"arthropod": "arthro_idle",
+	"stalker": "idle",
 }
 var rules := DEFAULT_RULES.duplicate(true)
 var fighters: Array = []
@@ -535,6 +538,7 @@ static func _normalize_link(raw: Dictionary) -> Dictionary:
 		"hit_t": hit_t,
 		"hit_y": hit_y,
 		"dist_m": dist_m,
+		"pull_dist_m": float(raw.get("pull_dist_m", 1.35)),
 		"base_dmg": base_dmg,
 		"poise_dmg": poise_dmg,
 		"dmg_type": dmg_type,

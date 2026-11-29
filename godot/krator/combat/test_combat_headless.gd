@@ -6,6 +6,7 @@ extends SceneTree
 const KCombatAudioScript = preload("res://krator/combat/kcombat_audio.gd")
 const KCombatFourArmsScript = preload("res://krator/combat/kcombat_fourarms.gd")
 const KCombatArthropodScript = preload("res://krator/combat/kcombat_arthropod.gd")
+const KCombatStalkerScript = preload("res://krator/combat/kcombat_stalker.gd")
 
 var passed := 0
 var failed := 0
@@ -38,6 +39,7 @@ func _init() -> void:
 	_test_7_combat_audio_cues_and_streams()
 	_test_8_four_arm_thorax_and_dorsal_moves()
 	_test_9_giant_arthropod_combat_anims()
+	_test_10_stalker_ambush_and_plate_mitigation()
 
 	print("---------------------------------------------------")
 	print("Combat Headless Summary: %d passed, %d failed" % [passed, failed])
@@ -903,6 +905,108 @@ func _test_9_giant_arthropod_combat_anims() -> void:
 		"Crab 7-limb trauma maps right_arm -> Right Cheliped (armR/pincerR) and left_leg -> 4 Left Walking Legs (leg0L..leg3L)")
 
 	dir.free()
+
+
+# 10. KCombatStalker (BURIED -> RISING -> ACTIVE + HarpoonTether_L 75% reel-in & stagger) + Forged Plate Mitigation
+func _test_10_stalker_ambush_and_plate_mitigation() -> void:
+	print("\n[Suite 10] KCombatStalker 3-state proximity ambush, HarpoonTether_L reel-in & Forged Plate mitigation")
+	var links := KCombatLinks.new()
+	check(links.has_link("stalker_harpoon_reel") and links.has_link("stalker_twin_scythe"),
+		"Loaded Stalker combat links (stalker_harpoon_reel & stalker_twin_scythe)")
+
+	var dir := KCombatDirector.new(links)
+	root.add_child(dir)
+
+	# Forged plate vs cloth limb mitigation check (`KCombatStats.configure_from_kchar`)
+	var cataphract_stats := KCombatStats.new("human")
+	cataphract_stats.configure_from_kchar({
+		"people": "izani",
+		"tier": "tal_cataphract",
+		"armour": {
+			"head": "tal_m_cataphract_cassis",
+			"torso": "tal_m_cataphract_cuirass",
+			"gloves": "tal_m_cataphract_manica",
+			"legs": "tal_m_cataphract_feminalia",
+			"feet": "tal_m_cataphract_greaves",
+		},
+	})
+	var peasant_stats := KCombatStats.new("human")
+	peasant_stats.configure_from_kchar({
+		"people": "izani",
+		"tier": "peasant",
+		"armour": {"torso": "iz_m_peasant_tunica", "legs": "iz_m_peasant_braccae"},
+	})
+	check(float(cataphract_stats.limbs["chest"]["armor_cut"]) >= 0.70
+		and float(cataphract_stats.limbs["head"]["armor_pierce"]) >= 0.60
+		and cataphract_stats.armor_weight_kg >= 20.0
+		and cataphract_stats.max_poise > peasant_stats.max_poise + 8.0,
+		"Talia Cataphract plate grants heavy 7-limb mitigation (cut=%.2f, pierce=%.2f, %.1f kg, poise=%.1f vs peasant %.1f)" % [
+			float(cataphract_stats.limbs["chest"]["armor_cut"]),
+			float(cataphract_stats.limbs["head"]["armor_pierce"]),
+			cataphract_stats.armor_weight_kg,
+			cataphract_stats.max_poise,
+			peasant_stats.max_poise,
+		])
+
+	var r_cat := cataphract_stats.apply_limb_damage("chest", 40.0, "cut", false)
+	var r_peas := peasant_stats.apply_limb_damage("chest", 40.0, "cut", false)
+	check(float(r_cat["damage"]) < float(r_peas["damage"]) * 0.45,
+		"Cataphract chest plate mitigates 40 cut damage down to %.1f (vs peasant %.1f)" % [
+			float(r_cat["damage"]), float(r_peas["damage"]),
+		])
+
+	# KCombatStalker 3-state proximity ambush & HarpoonTether_L 75% reel-in pull
+	var stalker = KCombatStalkerScript.make("st_harpooner", dir, links)
+	dir.add_child(stalker)
+	stalker.position = Vector3.ZERO
+	check(stalker.phase == KCombatStalkerScript.AmbushPhase.BURIED
+		and not stalker.hud_marker_visible
+		and not stalker.has_meta("krator_piece_record")
+		and stalker.brain.stats.species == "aidol"
+		and is_zero_approx(float(stalker.brain.stats.apply_limb_damage("chest", 20.0, "cut", false)["bleed_rate"])),
+		"st_harpooner starts BURIED with zero HUD/inspector marker and robotic zero-bleed stats")
+
+	# Far target (15 m > 9.5 m): stays BURIED
+	stalker.check_proximity_and_step(0.1, Vector3(0.0, 0.0, 15.0))
+	check(stalker.phase == KCombatStalkerScript.AmbushPhase.BURIED,
+		"Walker at 15.0 m (> 9.5 m ambush_radius_m) leaves Stalker BURIED")
+
+	# Close target (7.0 m <= 9.5 m): triggers RISING (`ambush_rise` 1.10 s) -> ACTIVE
+	stalker.check_proximity_and_step(0.05, Vector3(0.0, 0.0, 7.0))
+	check(stalker.phase == KCombatStalkerScript.AmbushPhase.RISING and stalker.hud_marker_visible,
+		"Walker entering 7.0 m triggers RISING ('ambush_rise') & reveals inspector metadata")
+	for _i in 13:
+		stalker.check_proximity_and_step(0.1, Vector3(0.0, 0.0, 7.0))
+	check(stalker.phase == KCombatStalkerScript.AmbushPhase.ACTIVE and dir._fighters.has(stalker.brain),
+		"After 1.10 s hydraulic rise, Stalker enters ACTIVE and registers KCombatBrain with KCombatDirector")
+
+	# Harpoon reel-in pull + STAGGER verification
+	var ranger_actor := Node3D.new()
+	dir.add_child(ranger_actor)
+	ranger_actor.position = Vector3(0.0, 0.0, 5.35)
+	var ranger_brain := KCombatBrain.new().setup("yuni_ranger", KCombatStats.new("human"), links, dir)
+	ranger_brain.actor_3d = ranger_actor
+	dir.add_child(ranger_brain)
+	dir.register_fighter(ranger_brain)
+
+	var reel_ex := dir.begin_exchange(stalker.brain, ranger_brain, "stalker_harpoon_reel", "hit")
+	for _i in 15:
+		dir.tick(0.05)
+		stalker.check_proximity_and_step(0.05, ranger_actor.position)
+	for _i in 14:
+		stalker.check_proximity_and_step(0.05, ranger_actor.position)
+	var pulled_z := ranger_actor.position.z
+	check(not reel_ex.is_empty() and pulled_z < 3.0 and pulled_z > 1.2,
+		"stalker_harpoon_reel winches defender 75%% inward from z=5.35 m -> z=%.2f m & staggers" % pulled_z)
+
+	var blade_stalker = KCombatStalkerScript.make("st_blade", dir, links)
+	dir.add_child(blade_stalker)
+	check(blade_stalker.rig_variant == "st_blade" and is_equal_approx(blade_stalker.ambush_radius_m, 6.5)
+		and blade_stalker.preferred_attack_key(1.2) == "stalker_twin_scythe",
+		"st_blade configures 6.5 m close-ambush radius and stalker_twin_scythe melee lunge")
+
+	dir.free()
+
 
 
 

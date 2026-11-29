@@ -280,18 +280,31 @@ static func _mix(x: String, y: String, k: float) -> String:
 	return _tohex([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k])
 
 
-static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45) -> Dictionary:
+static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, region = "") -> Dictionary:
 	var r = KRand.Stream.new(sd)
 	var rec := blank(kit)
 	var P: Dictionary = people if people != null else {}
+	var reg_str: String = String(region) if region != null else ""
 	var styles = P.get("styles", {}).get(String(kit["body"]).trim_prefix("mpfb_"))
-	# a people with its own clothes dresses a stranger in one tier's outfit (as KCHAR.stranger)
+	# a people with its own clothes dresses a stranger in one tier's outfit (as KCHAR.stranger; optional `region` filters outfits[t].region)
 	var outfits = P.get("outfits", {}).get(String(kit["body"]).trim_prefix("mpfb_"))
 	var outfit = null
 	if outfits != null and P.has("tiers"):
-		var x: float = r.next()
-		var acc := 0.0
 		var tiers: Array = P["tiers"]
+		var t_sum := 1.0
+		if reg_str != "":
+			var reg_tiers := []
+			var rs := 0.0
+			for tw in tiers:
+				var o_cand = outfits.get(tw[0])
+				if o_cand is Dictionary and String(o_cand.get("region", "")) == reg_str and float(tw[1]) > 0.0:
+					reg_tiers.append(tw)
+					rs += float(tw[1])
+			if reg_tiers.size() > 0:
+				tiers = reg_tiers
+				t_sum = rs if rs > 0.0 else 1.0
+		var x: float = r.next() * t_sum
+		var acc := 0.0
 		for t in tiers.size():
 			acc += float(tiers[t][1])
 			if x < acc or t == tiers.size() - 1:
@@ -378,6 +391,16 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45) ->
 		rec["coat"] = P["coat"]
 	if outfit != null and outfit.get("hold") != null:
 		rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
+	if P.get("godot_native", false):
+		var sc_spec = outfit.get("scale") if (outfit is Dictionary and outfit.has("scale")) else P.get("scale")
+		if sc_spec is Array and (sc_spec as Array).size() >= 2:
+			rec["scale"] = _round((float(sc_spec[0]) + (float(sc_spec[1]) - float(sc_spec[0])) * r.next()) * 100.0) / 100.0
+		elif sc_spec is float or sc_spec is int:
+			rec["scale"] = float(sc_spec)
+		if outfit is Dictionary and outfit.get("skin") is Array and (outfit["skin"] as Array).size() > 0:
+			rec["skin"] = along(outfit["skin"], r.next())
+		if outfit is Dictionary and outfit.get("facepaint") != null:
+			rec["facepaint"] = (outfit["facepaint"] as Dictionary).duplicate(true)
 	rec["people"] = P.get("id")
 	return rec
 
@@ -430,19 +453,31 @@ static func activity(table: Dictionary, act: String, ctx: Dictionary = {}) -> Di
 	if e == null:
 		id = table.get("fallback", "IDLE")
 		e = A.get(id, {"clips": ["idle"]})
-	var o = _act_over(e.get("by_furniture"), ctx.get("furniture"))
-	if o == null:
-		o = _act_over(e.get("by_trade"), ctx.get("trade"))
-	if o == null:
-		o = _act_over(e.get("by_role"), ctx.get("role"))
-	if o == null:
-		o = {}
-	var clips: Array = o.get("clips", e.get("clips", ["idle"]))
+	var layers: Array = []
+	for cand in [
+		_act_over(e.get("by_furniture"), ctx.get("furniture")),
+		_act_over(e.get("by_trade"), ctx.get("trade")),
+		_act_over(e.get("by_role"), ctx.get("role")),
+		_act_over(e.get("by_people"), ctx.get("people")),
+		e,
+	]:
+		if cand is Dictionary:
+			layers.append(cand)
+	var clips: Array = ["idle"]
+	for lay in layers:
+		if (lay as Dictionary).has("clips"):
+			clips = lay["clips"]
+			break
 	var seed := int(ctx.get("seed", 0)) if ctx.get("seed") != null else 0
 	var clip: String = clips[0]
 	if clips.size() > 1:
 		clip = clips[floori(KRand.unit(KRand.hash_ints(seed, [act_salt(id)])) * clips.size())]
 	var out := {"act": id, "clip": clip, "gap": e.get("gap"), "mapped": mapped}
 	for k in ["prop", "enter", "exit"]:
-		out[k] = o[k] if o.has(k) else e.get(k)
+		var val = null
+		for lay in layers:
+			if (lay as Dictionary).has(k):
+				val = lay[k]
+				break
+		out[k] = val
 	return out

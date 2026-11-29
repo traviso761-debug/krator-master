@@ -20,6 +20,25 @@
   const SH = IX.sets.shape, rect = SH.rect;
   const r3 = function (v) { return Math.round(v * 1000) / 1000; };
   const POOR = 0.2, MID = 0.5;
+  const SEATS = IX.SEAT_TYPES, SURFACE = IX.SURFACE_GROUP;
+  if (!IX.PROGRAMS.xa_tea_floor) {
+    IX.PROGRAMS.xa_tea_floor = {
+      require: [{ need: 'rolling table', types: ['workstation'], n: 1 }, { need: 'withering rack', types: ['rack', 'shelf'], n: 1 }, { need: 'tasting table', types: ['table'], n: 1 }],
+      optional: [{ types: ['workstation'], max: 2 }, { types: ['rack', 'storage', 'stack', 'vessel'], max: 3 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+      extra: 5
+    };
+    IX.KIND_ALIAS.xa_tea_floor = ['rolling hall', 'withering loft', 'tasting', 'workshop', 'shop', 'store'];
+    IX.KIND_WEIGHT.xa_tea_floor = 1.6;
+  }
+  if (!IX.PROGRAMS.xa_lake_store) {
+    IX.PROGRAMS.xa_lake_store = {
+      require: [{ need: 'lake stores', types: ['storage', 'rack', 'stack', 'vessel'], n: 2 }],
+      optional: [{ types: ['rack', 'storage', 'stack', 'vessel'], max: 4 }, { types: ['workstation', 'table'], max: 1 }, SURFACE],
+      extra: 4
+    };
+    IX.KIND_ALIAS.xa_lake_store = ['smokehouse', 'fish shed', 'store', 'kitchen', 'workshop'];
+    IX.KIND_WEIGHT.xa_lake_store = 1.0;
+  }
   /* sets/xanadu.js batK: the top of a battered w x h x d block is k times its base */
   function batK(w, h, d) { const want = 1 - 2 * h * 0.088 / Math.min(w, d); return want > 0.94 ? 0.96 : want > 0.89 ? 0.92 : want > 0.83 ? 0.86 : 0.8; }
   /* a body planned on P = [x0, x1, z0, z1] (inside the builder's blocks), its doors moved in onto it (sets/xanadu.js inset) */
@@ -48,18 +67,18 @@
     inset(front, 'front', { y: 0.35, hs: SH2, doors: [{ at: [0, 20], w: 3.2 }, { at: [0, 13], w: 3.2 }, { at: [-8, 13], w: 1.2 }, { at: [8, 13], w: 1.2 }],
       program: [['hall', 'tavern', 'kitchen'], ['dormitory', 'bedroom']] }),
     inset(back, 'back', { y: 0.35, hs: SH2, doors: [{ at: [-8, -13], w: 1.6 }, { at: [0, -13], w: 1.6 }, { at: [8, -13], w: 1.6 }],
-      program: [['store', 'shop', 'store'], ['dormitory', 'dormitory']] }),
+      program: [['xa_lake_store', 'shop', 'store'], ['dormitory', 'dormitory']] }),
     inset(west, 'west', { y: 0.35, hs: SH2, doors: [{ at: [-13, -5], w: 2.4 }, { at: [-13, 5], w: 2.4 }], program: [['stable', 'stable'], ['bedroom', 'bedroom']] }),
-    inset(east, 'east', { y: 0.35, hs: SH2, doors: [{ at: [13, -5], w: 2.4 }, { at: [13, 5], w: 2.4 }], program: [['stable', 'store'], ['bedroom', 'study']] })];
+    inset(east, 'east', { y: 0.35, hs: SH2, doors: [{ at: [13, -5], w: 2.4 }, { at: [13, 5], w: 2.4 }], program: [['stable', 'xa_lake_store'], ['bedroom', 'study']] })];
   IX.sets.add({ set: 'xanadu-lake', title: "Xanadu: the lake's trades (kits/xanadu 87k)", culture: 'xanadu', items: [
     { key: 'xa_serai', name: 'Caravanserai', culture: 'xanadu', wealth: MID, types: ['tavern/inn', 'market/shop'], lot: [46, 46], bodies: serai,
       note: 'the gate hall through the front range; every range opens on the court; the corner towers stay solid' },
     { key: 'xa_tea_factory', name: 'Tea factory', culture: 'xanadu', wealth: POOR, types: ['industry'], lot: [30, 28],
       bodies: [inset(topOf(0, -2, 26, 11, [3.2]), 'floor', { y: 0.35, hs: [3.2], doors: [{ at: [-8.667, 3.5], w: 2.2 }, { at: [0, 3.5], w: 2.2 }, { at: [8.667, 3.5], w: 2.2 }],
-        program: ['workshop', 'workshop', 'store'] })],
+        program: ['xa_tea_floor', 'workshop', 'xa_lake_store'] })],
       note: 'the ground storey under the withering lofts; the lofts are louvred, open' },
     { key: 'xa_latex_house', name: 'Latex house', culture: 'xanadu', wealth: MID, types: ['industry', 'religious'], lot: [42, 38],
-      bodies: [inset(topOf(0, -12.8, 12, 6.6, [3.4]), 'sealing', { y: 0.3, hs: [3.4], doors: [{ at: [0, -9.5], w: 1.3 }], program: ['workshop', 'store'] })],
+      bodies: [inset(topOf(0, -12.8, 12, 6.6, [3.4]), 'sealing', { y: 0.3, hs: [3.4], doors: [{ at: [0, -9.5], w: 1.3 }], program: ['workshop', 'xa_lake_store'] })],
       note: 'the sealing room; the drying halls are open-sided sheds round the court' },
     { key: 'xa_fermentary', name: 'Cacao fermentary', types: ['industry'], skip: 'an open shed of sweat boxes and the drying floors' },
     { key: 'xa_fish_racks', name: 'Fish racks and smokehouse', types: ['industry'], skip: 'racks in the open and a smoke hut too small to plan' }] });

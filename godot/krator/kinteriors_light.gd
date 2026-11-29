@@ -10,7 +10,7 @@ extends RefCounted
 const INTERIOR_SHADER := preload("res://shaders/library_interior.gdshader")
 const HELD_WATER_SHADER := preload("res://shaders/held_water.gdshader")
 # L4 (GODOT-LOOK-PLAN.md 6.4): the line the ambient variant is made without (ambient_shader)
-const AMBIENT_OFF_LINE := "render_mode ambient_light_disabled;"
+const AMBIENT_OFF_LINE := "render_mode ambient_light_disabled, cull_disabled;"
 static var _ambient_shader: Shader = null
 static var _twosided_shader: Shader = null
 static var _twosided_ambient_shader: Shader = null
@@ -1095,7 +1095,7 @@ static func ambient_shader() -> Shader:
 		var code := INTERIOR_SHADER.code
 		if code.contains(AMBIENT_OFF_LINE) and code.contains("#ifdef K_ROOM_AMBIENT"):
 			_ambient_shader = Shader.new()
-			_ambient_shader.code = code.replace(AMBIENT_OFF_LINE, "#define K_ROOM_AMBIENT")
+			_ambient_shader.code = code.replace(AMBIENT_OFF_LINE, "render_mode cull_disabled;\n#define K_ROOM_AMBIENT")
 		else:
 			_ambient_shader = INTERIOR_SHADER
 	return _ambient_shader

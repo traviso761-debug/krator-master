@@ -70,6 +70,38 @@
       }
     });
   }
+  /* Wave D1: Iziz vassal palace, signal, kitchen, map & lockup room programs (shared across iziz, talia, pylon) */
+  const vasKind = function (k, spec, alias, w) { if (!IX.PROGRAMS[k]) { IX.PROGRAMS[k] = spec; IX.KIND_ALIAS[k] = alias; IX.KIND_WEIGHT[k] = w || 1.4; } };
+  vasKind('iz_vassal_hall', {
+    require: [{ need: 'governor seat', types: ['chair', 'seating'], n: 1 }, { need: 'council table', types: ['table'], n: 1 }],
+    optional: [{ types: ['desk'], max: 1 }, { types: ['shrine', 'altar'], max: 2 }, { types: ['statue', 'banner', 'art'], max: 4 }, { types: SEATS, max: 4 }, { types: ['lamp', 'brazier'], max: 3 }, { types: ['storage', 'shelf'], max: 2 }, SURFACE],
+    extra: 6
+  }, ['hall', 'audience', 'antechamber'], 1.8);
+  vasKind('iz_vassal_court', {
+    require: [{ need: 'impluvium', types: ['fountain'], n: 1 }],
+    optional: [{ types: SEATS, max: 3 }, { types: ['statue', 'planter', 'banner'], max: 3 }, { types: ['lamp'], max: 2 }],
+    extra: 6
+  }, ['court', 'bath', 'antechamber', 'garden'], 1.2);
+  vasKind('iz_vassal_signals', {
+    require: [{ need: 'desk', types: ['desk'], n: 1 }, { need: 'signal gear', types: ['workstation', 'tool'], n: 1 }],
+    optional: [{ types: ['tool', 'workstation'], max: 2 }, { types: ['storage', 'shelf'], max: 2 }, { types: ['chair', 'table'], max: 2 }, { types: ['statue', 'banner'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['study', 'signals', 'rooftop', 'workshop', 'hall'], 1.1);
+  vasKind('iz_vassal_kitchen', {
+    require: [{ need: 'hearth and spit', types: ['stove'], n: 2 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+    optional: [{ types: ['stove'], max: 1 }, { types: ['storage', 'shelf', 'rack', 'stack'], max: 3 }, { types: ['table'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['kitchen', 'yard'], 1.2);
+  vasKind('iz_vassal_lockup', {
+    require: [{ need: 'cell grate', types: ['screen'], n: 1 }, { need: 'manacles', types: ['tool'], n: 1 }],
+    optional: [{ types: ['bed'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 2 }, { types: SEATS, max: 1 }, { types: ['lamp'], max: 1 }],
+    extra: 5
+  }, ['cell', 'guard', 'barracks', 'store'], 1.0);
+  vasKind('iz_vassal_map', {
+    require: [{ need: 'map table', types: ['table'], n: 1 }, { need: 'shelves', types: ['shelf'], n: 1 }],
+    optional: [{ types: ['desk'], max: 2 }, { types: ['statue', 'tool', 'storage'], max: 3 }, { types: ['lamp'], max: 2 }, SURFACE],
+    extra: 5
+  }, ['library', 'study', 'hall'], 1.5);
 
   /* ================================================================ dwellings (70-vern-dwellings.js) */
   add({ key: 'vern_house_poor_a', name: 'Stilt hut', wealth: POOR, types: SF, lot: [8, 10],
@@ -242,7 +274,7 @@
     bodies: [{ id: 'palace', poly: [[-15, -14], [15, -14], [15, 0], [5.5, 0], [5.5, 4.4], [-5.5, 4.4], [-5.5, 0], [-15, 0]], y: 1.63,
       levels: [{ h: 5.22 }, { h: 4.2 }], wall: 0.5, roof: 'hip', pitch: pt(3.4 / 6.8),
       doors: [{ at: [0, 4.4], w: 2.2 }, { at: [15, -10], w: 1.4 }],
-      program: [['antechamber', 'hall', 'hall', 'study', 'kitchen', 'store', 'store'], ['hall', 'living', 'bedroom', 'bedroom', 'study', 'library', 'bedroom']] },
+      program: [['antechamber', 'iz_vassal_hall', 'iz_vassal_court', 'iz_vassal_signals', 'iz_vassal_kitchen', 'store', 'iz_vassal_lockup'], ['hall', 'living', 'bedroom', 'bedroom', 'study', 'iz_vassal_map', 'shrine']] },
       { id: 'lodge', poly: rect(4, 3.6, -15.5, 12.6), y: 0, levels: [{ h: 3.0 }], wall: 0.4, roof: 'hip', pitch: pt(1.6 / 2),
         doors: [{ at: [-13.5, 12.6], w: 1.0 }], program: ['antechamber'] }],
     note: 'the main block and its front pavilion as one T-plan body on the podium: the entrance hall in the pavilion, the hall and ' +
@@ -252,14 +284,14 @@
       'is its own body' });
   add({ key: 'vern_guard_tower', name: 'Guard tower and barracks', wealth: CIVIC, types: ['military', 'civic'], lot: [26, 20],
     bodies: [{ id: 'tower', poly: rect(9, 9, -6.5, -1), y: 0.6, levels: [{ h: 3.55 }, { h: 3.55 }, { h: 3.55 }], wall: 0.6, roof: 'flat',
-      doors: [{ at: [-6.5, 3.5], w: 1.6 }], program: [['antechamber', 'store'], ['barracks'], ['study']] },
+      doors: [{ at: [-6.5, 3.5], w: 1.6 }], program: [['antechamber', 'iz_vassal_lockup'], ['barracks'], ['iz_vassal_signals']] },
       { id: 'barracks', poly: rect(13, 7, 4.5, -1.5), y: 0.5, levels: [{ h: 3.47 }, { h: 3.0 }], wall: 0.35, roof: 'hip', pitch: pt(2.3 / 3.5),
         doors: [{ at: [1.2, 2], w: 1.2 }, { at: [7.8, 2], w: 1.2 }], program: [['barracks', 'hall', 'kitchen'], ['barracks', 'barracks']] }],
     note: 'the three-storey tower (the guard room and armoury, a barrack floor, the officers\' room; the roof platform is open and its ' +
       'stair kiosk stands over the plan\'s stair) and the two-storey barrack block beside it' });
   add({ key: 'vern_watch_house', name: 'Watch house', wealth: CIVIC, types: ['civic', 'military'], lot: [10, 9],
     bodies: [{ id: 'post', poly: rect(6.4, 5.6, 0, -0.8), y: 0.4, levels: [{ h: 3.27 }, { h: 2.8 }], wall: 0.4, roof: 'hip', pitch: pt(2.6 / 2.8),
-      doors: [{ at: [-1.4, 2], w: 1.1 }], program: [['antechamber', 'store'], ['barracks']] }],
+      doors: [{ at: [-1.4, 2], w: 1.1 }], program: [['antechamber', 'iz_vassal_lockup'], ['barracks']] }],
     note: 'the watch room and a lock-up below, the watchmen\'s bunks above' });
   add({ key: 'vern_toll_house', name: 'Toll house', wealth: CIVIC, types: ['civic', 'infrastructure'], lot: [14, 10],
     bodies: [{ id: 'house', poly: rect(7.5, 6.5, -0.3, 0), y: 0.4, levels: [{ h: 3.27 }, { h: 2.8 }], wall: 0.4, roof: 'hip', pitch: pt(2.2 / 3.25),

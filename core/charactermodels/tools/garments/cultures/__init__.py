@@ -53,6 +53,8 @@ from .valley_mutants import build_valley_mutants_kit
 from .timpar_kuran import build_timpar_kuran_kit
 from .hueru_kuran import build_hueru_kuran_kit
 from .hayrant import build_hayrant_kit
+from .northern_caravaneers import build_northern_caravaneers_kit
+from .sasquatch import build_sasquatch_kit
 
 # Culture-indexed registry of outfit builder functions
 CULTURE_BUILDERS = {
@@ -186,6 +188,12 @@ CULTURE_BUILDERS = {
     ],
     'hayrant': [
         build_hayrant_kit,
+    ],
+    'northern_pass_caravaneers': [
+        build_northern_caravaneers_kit,
+    ],
+    'sasquatch': [
+        build_sasquatch_kit,
     ],
 }
 

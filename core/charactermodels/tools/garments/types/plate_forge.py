@@ -704,15 +704,20 @@ def forged_pteruges_skirt(gid, kilt_paint, under_paint, metal_trim_paint=None,
     for s_pt in sub:
         if getattr(s_pt, 'P', None) is not None and s_pt.P.ndim == 3 and s_pt.P.shape[0] >= 2:
             if s_pt is sub[0]:
-                s_pt.P[0, :, 2] = np.maximum(s_pt.P[0, :, 2], z_top)
+                # Keep pelvic seat tucked inside the pteruges hip cone; prevent core.py Check #5
+                # from treating short `sub[0]` (z0 >= CROTCH - 0.04) as an overskirt outside `kilt`!
+                s_pt.paint = kilt_paint
+                s_pt.no_conform = True
+                s_pt.P[0, :, 2] = np.maximum(s_pt.P[0, :, 2], z_top - 0.004)
             for ri in range(s_pt.P.shape[0]):
                 z_mean = float(s_pt.P[ri, :, 2].mean())
-                if z_mean > z_bot + 0.022:
-                    t_in = min(1.0, (z_mean - (z_bot + 0.022)) / 0.055)
+                if s_pt is sub[0] or z_mean > z_bot + 0.022:
+                    t_in = 1.0 if s_pt is sub[0] else min(1.0, (z_mean - (z_bot + 0.022)) / 0.055)
+                    inward = 0.0050 if s_pt is sub[0] else (0.0030 * t_in)
                     ctr = s_pt.P[ri].mean(axis=0)
                     d_v = s_pt.P[ri] - ctr
                     rn = np.linalg.norm(d_v, axis=1, keepdims=True)
-                    s_pt.P[ri] = ctr + d_v * (np.maximum(rn - 0.0030 * t_in, 0.015) / np.maximum(rn, 1e-6))
+                    s_pt.P[ri] = ctr + d_v * (np.maximum(rn - inward, 0.015) / np.maximum(rn, 1e-6))
 
     # High-resolution 64-col sculpted 3D pteruges skirt with physical strap channels & scalloped hem
     C_k = max(48, int(n_straps) * 4)
@@ -855,10 +860,11 @@ def _skull_basis():
     return hc, fwd, rgt, up, z_bot, z_top, a, b
 
 
-def forged_skull_bowl(name, paint, f_brow=0.62, f_low=-0.09, high=1.15, ease=0.019,
-                      rows=18, n=42, medial_comb=0.0045):
-    """Forged helmet skull-bowl with full occipital coverage (`f_low=-0.09`), clean sightline
-    (`f_brow >= 0.62`), rolled rim bevel, and subtle forged sagittal comb ridge."""
+def forged_skull_bowl(name, paint, f_brow=0.62, f_low=-0.09, high=1.15, ease=0.0175,
+                      rows=18, n=42, medial_comb=0.0032):
+    """Forged hemispherical helmet skull-bowl (`~18-20 mm` above bare skull crown, zero apex bulb/spire)
+    with full occipital coverage (`f_low=-0.09`), clean sightline (`f_brow >= 0.62`), rolled rim bevel,
+    and subtle low-profile forged sagittal comb ridge."""
     hc, fwd, rgt, up, z_bot, z_top, a, b = _skull_basis()
     h_span = max(0.16, z_top - z_bot)
     angs = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
@@ -867,27 +873,78 @@ def forged_skull_bowl(name, paint, f_brow=0.62, f_low=-0.09, high=1.15, ease=0.0
     back_m = np.clip(-np.sin(angs), 0.0, 1.0)
     f_rim = f_brow * (front_m ** 1.25) + 0.36 * (1.0 - front_m) * (1.0 - back_m) + f_low * (back_m ** 1.15)
 
+    # Fixed mid-cranium spherical center so upper hemisphere rays sweep 0 -> pi/2 without climbing above skull
+    c_dome = a + up * (max(float(f_brow), 0.58) * h_span)
+    comb_amp = min(float(medial_comb), 0.0040)
+
+    # Reference equatorial skull radii at c_dome (100% hit rate around full cranium)
+    r_dome_eq = np.zeros(n, dtype=np.float64)
+    for cj, aj in enumerate(angs):
+        d_h = math.cos(aj) * rgt + math.sin(aj) * fwd
+        t_eq = first_hit(c_dome + d_h * 0.24, -d_h, maxd=0.24, bvh=core.BVH)
+        r_eq = (0.24 - float(t_eq)) if t_eq is not None else None
+        r_dome_eq[cj] = float(r_eq) if (r_eq is not None and 0.035 < r_eq < 0.185) else 0.088
+
+    R_raw = np.zeros((rows, n), dtype=np.float64)
+    valid_m = np.zeros((rows, n), dtype=bool)
+    C_orig = np.zeros((rows, n, 3), dtype=np.float64)
+    D_dir = np.zeros((rows, n, 3), dtype=np.float64)
+
+    for ri in range(rows):
+        v = ri / float(rows - 1)  # 0 at lower rim -> 1 at crown zenith
+        for cj, aj in enumerate(angs):
+            d_h = math.cos(aj) * rgt + math.sin(aj) * fwd
+            if v <= 0.28:
+                u_low = v / 0.28
+                c_rim = a + up * (float(f_rim[cj]) * h_span)
+                c_row = (1.0 - u_low) * c_rim + u_low * c_dome
+                ray_d = d_h
+            else:
+                c_row = c_dome
+                elev = ((v - 0.28) / 0.72) * (0.5 * math.pi)
+                ray_d = math.cos(elev) * d_h + math.sin(elev) * up
+            ray_d = ray_d / max(float(np.linalg.norm(ray_d)), 1e-9)
+            t_in = first_hit(c_row + ray_d * 0.24, -ray_d, maxd=0.24, bvh=core.BVH)
+            r_hit = (0.24 - float(t_in)) if t_in is not None else None
+            if r_hit is not None and 0.025 < r_hit < 0.190:
+                R_raw[ri, cj] = float(r_hit)
+                valid_m[ri, cj] = True
+            else:
+                R_raw[ri, cj] = r_dome_eq[cj] * (0.92 if v <= 0.28 else 0.85)
+            C_orig[ri, cj] = c_row
+            D_dir[ri, cj] = ray_d
+
+        # Interpolate any grazed temple/cheek ray on lower skirt smoothly from valid circular neighbors
+        if not valid_m[ri].all() and valid_m[ri].any():
+            v_idx = np.nonzero(valid_m[ri])[0]
+            v_ang = angs[v_idx]
+            v_val = R_raw[ri, v_idx]
+            ang_ext = np.concatenate([v_ang - 2.0 * math.pi, v_ang, v_ang + 2.0 * math.pi])
+            val_ext = np.tile(v_val, 3)
+            R_raw[ri] = np.interp(angs, ang_ext, val_ext)
+
+    # Gently smooth R_grid across rows & columns while never dipping below bare-skull R_raw
+    R_grid = R_raw.copy()
+    for _ in range(3):
+        R_sm = 0.50 * R_grid + 0.25 * (np.roll(R_grid, 1, axis=1) + np.roll(R_grid, -1, axis=1))
+        R_sm[1:-1, :] = 0.50 * R_sm[1:-1, :] + 0.25 * (R_sm[:-2, :] + R_sm[2:, :])
+        R_grid = np.maximum(R_raw, R_sm)
+
+    t_zen = first_hit(c_dome + up * 0.24, -up, maxd=0.24, bvh=core.BVH)
+    r_zenith = float(0.24 - t_zen) if (t_zen is not None and 0.03 < (0.24 - t_zen) < 0.16) else float(R_grid[-1].mean())
+    r_zenith = max(r_zenith, float(R_grid[-1].mean()))
+
     Q = np.zeros((rows, n, 3), dtype=np.float64)
     for ri in range(rows):
-        v = ri / float(rows - 1)  # 0 at lower rim -> 1 at crown apex
+        v = ri / float(rows - 1)
+        lip = 0.0030 if ri == 0 else (0.0014 if ri == 1 else 0.0)
         for cj, aj in enumerate(angs):
-            f_cur = float(f_rim[cj]) * (1.0 - v) + float(high) * v
-            z_q = z_bot + f_cur * h_span
-            c_axis = a + up * ((z_q - z_bot))
             d_h = math.cos(aj) * rgt + math.sin(aj) * fwd
-            if v < 0.92:
-                elev = (v ** 1.55) * 0.48 * math.pi
-                ray_d = math.cos(elev) * d_h + math.sin(elev) * up
-                hit = first_hit(c_axis, ray_d, maxd=0.22, bvh=core.BVH)
-                r_hit = float(hit) if (hit is not None and 0.04 < hit < 0.16) else 0.098
-                comb = medial_comb * math.sin(v * math.pi) * (abs(math.sin(aj)) ** 5.0)
-                lip = 0.0038 if ri == 0 else (0.0018 if ri == 1 else 0.0)
-                Q[ri, cj] = c_axis + ray_d * (r_hit + ease + comb + lip)
+            if ri == rows - 1:
+                Q[ri, cj] = c_dome + up * (r_zenith + ease) + d_h * 0.0020
             else:
-                top_hit = first_hit(a + up * (0.65 * h_span), up, maxd=0.22, bvh=core.BVH)
-                z_apex = (a + up * (0.65 * h_span + (float(top_hit) if top_hit else 0.11) + ease + medial_comb))
-                r_cap = 0.018 * (1.0 - (v - 0.92) / 0.08) + 0.0015
-                Q[ri, cj] = z_apex + d_h * r_cap
+                comb = comb_amp * math.sin(v * math.pi) * (abs(math.sin(aj)) ** 5.0) * (1.0 - 0.35 * v)
+                Q[ri, cj] = C_orig[ri, cj] + D_dir[ri, cj] * (R_grid[ri, cj] + ease + comb + lip)
 
     return Part(name, Q, True, ['body'] * rows, ensure_armor_metal(paint), rigid_joint='Head')
 
@@ -909,8 +966,8 @@ def forged_galea(gid, bowl_paint, trim_paint, crest_paint=None, transverse=False
     h_span = max(0.16, z_top - z_bot)
 
     bowl = forged_skull_bowl(f'{gid}_bowl', bp_m, f_brow=bf, f_low=f_low, high=1.15,
-                             ease=0.019, rows=18, n=42, medial_comb=0.0055 if brim_w > 0 else 0.0040)
-    brow_rib = crown_band(f'{gid}_brow_rib', tp_m, bf, bf + 0.072, ease=0.0225,
+                             ease=0.0175, rows=18, n=42, medial_comb=0.0036 if brim_w > 0 else 0.0028)
+    brow_rib = crown_band(f'{gid}_brow_rib', tp_m, bf, bf + 0.072, ease=0.0215,
                           flare=0.011 if squared_cheeks else 0.0065, rows=4, n=42)
     parts = [bowl, brow_rib]
 
@@ -1085,22 +1142,73 @@ def forged_galea(gid, bowl_paint, trim_paint, crest_paint=None, transverse=False
             parts.append(rosette(f'{gid}_gog_rim_{tag}', p_g + out_g * 0.004, out_g, s_g, radius=0.018, paint=tp_m, n=12, thick=0.008, rigid_joint='Head'))
             parts.append(rosette(f'{gid}_gog_lens_{tag}', p_g + out_g * 0.008, out_g, s_g, radius=0.013, paint=goggles_lens_paint, n=12, thick=0.006, rigid_joint='Head'))
 
-    # 5. Seated sagittal or transverse centurion/legatus crest (`Gate 2F` seated `-2.5mm` into bowl)
+    # 5. Seated sagittal or transverse centurion/legatus crest (`Gate 2F` seated `-2.0mm` into bowl)
     if crest_paint is not None:
         if transverse:
-            top_pts = bowl.P.reshape(-1, 3)
-            crown_p = top_pts[int(np.argmax(top_pts @ up))].copy()
-            parts.append(blob(f'{gid}_crest_box', crown_p + up * 0.003, (0.052, 0.028, 0.024), tp_m, out=fwd, rigid_joint='Head'))
-            parts.append(fan(
-                f'{gid}_tcrest', r0=0.008, r1=0.095, spread=2.35, paint=crest_paint,
-                rows=9, cols=20, tilt=0.04, back=0.0, curl=0.06, stiff=0.85,
-                center=crown_p + up * 0.006, up_vec=up, side_vec=rgt, rigid_joint='Head',
-            ))
+            hp = bowl.P
+            Rh, Ch = hp.shape[:2]
+            htris = []
+            hverts = hp.reshape(-1, 3)
+            for i_r in range(Rh - 1):
+                for j_c in range(Ch):
+                    j0, j1 = j_c, (j_c + 1) % Ch
+                    v00, v10 = i_r * Ch + j0, (i_r + 1) * Ch + j0
+                    v11, v01 = (i_r + 1) * Ch + j1, i_r * Ch + j1
+                    htris.extend([(v00, v10, v11), (v00, v11, v01)])
+            bowl_bvh = core.FastBVH(hverts, np.array(htris, dtype=np.int32))
+            c_cr = a + up * (max(bf, 0.58) * h_span)
+            r_zen_bowl = float(np.max((hp[-1] - c_cr) @ up))
+
+            def _trans_arc(part_name, cols_t, n_arch_t, phi_root_max, phi_tip_max, h_max, half_th, p_mat):
+                mid_t = n_arch_t // 2
+                roots = []
+                for j in range(cols_t):
+                    u_j = (j / float(max(cols_t - 1, 1))) * 2.0 - 1.0
+                    phi_r = u_j * phi_root_max
+                    d_r = up * math.cos(phi_r) + rgt * math.sin(phi_r)
+                    d_r /= max(float(np.linalg.norm(d_r)), 1e-9)
+                    # Offset ray origin 3.5mm forward of exact zenith ring hole (`r_cap = 2mm`) so center column hits cleanly
+                    t_b = bowl_bvh.ray_cast(c_cr + fwd * 0.0035 + d_r * 0.30, -d_r, maxd=0.28)
+                    r_b = (0.30 - float(t_b) - 0.0020) if t_b is not None else (r_zen_bowl - 0.0020)
+                    roots.append(c_cr + d_r * r_b)
+                Q_t = np.zeros((n_arch_t, cols_t, 3), dtype=np.float64)
+                for i_a in range(n_arch_t):
+                    if i_a <= mid_t:
+                        sgn_fb = 1.0
+                        v_a = i_a / float(max(mid_t, 1))
+                    else:
+                        sgn_fb = -1.0
+                        v_a = (n_arch_t - 1 - i_a) / float(max(mid_t, 1))
+                    fb_off = sgn_fb * half_th * ((1.0 - 0.82 * (v_a ** 1.4)) if i_a != mid_t else 0.0)
+                    for j in range(cols_t):
+                        u_j = (j / float(max(cols_t - 1, 1))) * 2.0 - 1.0
+                        phi_tip = u_j * phi_tip_max
+                        d_tip = up * math.cos(phi_tip) + rgt * math.sin(phi_tip)
+                        d_tip /= max(float(np.linalg.norm(d_tip)), 1e-9)
+                        h_j = h_max * (0.76 + 0.24 * math.cos(u_j * 0.5 * math.pi))
+                        Q_t[i_a, j] = roots[j] + d_tip * (h_j * v_a) + fwd * fb_off
+                return Part(part_name, Q_t, False, ['body'] * n_arch_t, p_mat, rigid_joint='Head')
+
+            parts.append(_trans_arc(f'{gid}_crista_rail', 19, 7, 0.44, 0.48, 0.012, 0.0080, tp_m))
+            parts.append(_trans_arc(f'{gid}_tcrest', 23, 13, 0.46, 0.94, 0.060, 0.0065, crest_paint))
         else:
-            parts.append(crest(
-                f'{gid}_crest', height=0.072, paint=crest_paint,
-                rows=9, cols=18, sweep=0.048, a0=-0.50, a1=0.82,
-                base_ease=0.018, thick=0.016, host_part=bowl,
-            ))
+            cr_fab = (crest_paint.get('fabric') or '').lower() if isinstance(crest_paint, dict) else ''
+            if cr_fab.startswith(('metal.', 'armor.')):
+                parts.append(crest(
+                    f'{gid}_crest', height=0.042, paint=crest_paint,
+                    rows=7, cols=20, sweep=0.012, a0=-0.34, a1=0.92,
+                    base_ease=0.017, thick=0.010, host_part=bowl,
+                ))
+            else:
+                parts.append(crest(
+                    f'{gid}_crista_rail', height=0.013, paint=tp_m,
+                    rows=4, cols=18, sweep=0.006, a0=-0.33, a1=0.93,
+                    base_ease=0.017, thick=0.015, host_part=bowl,
+                ))
+                parts.append(crest(
+                    f'{gid}_crest', height=0.060, paint=crest_paint,
+                    rows=8, cols=22, sweep=0.020, a0=-0.35, a1=0.95,
+                    base_ease=0.018, thick=0.012, host_part=bowl,
+                ))
 
     return parts

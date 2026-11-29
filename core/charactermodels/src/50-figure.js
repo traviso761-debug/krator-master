@@ -1127,6 +1127,7 @@ function KCharFigure(body, sliders, load){
     return Promise.all([ready].concat(parts.map(function(p){ return need(p.key); }), parts.map(function(p){ return needMorph(p.key); }))).then(function(){
       if(my !== token) return;              // a newer record came while this one loaded
       self.record = rec;
+      fOff = {};
       var want = {};
       return Promise.all(parts.map(function(p){ return Promise.all([need(p.key), needMorph(p.key)]).then(function(r){
           meshes(p, r[0]).forEach(function(m){
@@ -1727,7 +1728,8 @@ function KCharFigure(body, sliders, load){
   var fOff = {}, fH = V(), fQ = Q(), fT = V(), fP = V(), fU = V(), fE = V(), fHv = V();
   this.facePoint = function(name, out){ return facePoint(name, out); };       // verify.py, tools
   function facePoint(name, out){
-    var F = KCharFigure.faces || {}, o = (F[kit.body] || F.mpfb_male || {})[name];
+    var F = KCharFigure.faces || {}, rMods = (self.record && self.record.mods) || [];
+    var o = (rMods.indexOf('mod_head_lizard') >= 0 && F.mod_head_lizard && F.mod_head_lizard[name]) || (F[kit.body] || F.mpfb_male || {})[name];
     if(!o) return null;
     if(!fOff[name]) fOff[name] = V().fromArray(o).applyQuaternion(Q().copy(pRest[byName.Head]).invert());
     var u = self.group.getWorldScale(cS).x * SCALE;

@@ -47,6 +47,7 @@ const TALK_STEP_CLIPS := [
 
 # Shared per-body data cache so spawning 30+ KCharFigures parses kit.json & anims.glb only ONCE per sex!
 static var _peoples_by_id: Dictionary = {}
+static var _activities_table: Dictionary = {}
 static var _body_templates: Dictionary = {} # body_id -> Dictionary
 
 var mode := "skywatch"                      # "skywatch" | "oidong"
@@ -55,6 +56,8 @@ var ground_fn: Callable = Callable()
 var stream: KratorWorldStream = null
 
 var npcs: Array[Dictionary] = []
+var palanquin_parties: Array[Dictionary] = []
+var _deposited_props_root: Node3D = null
 var spawn_specs: Array[Dictionary] = []
 var _spawn_cursor: int = 0
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build
@@ -151,6 +154,11 @@ func on_rebased(_delta: Vector3 = Vector3.ZERO) -> void:
 		if actor != null and actor.visible:
 			var rp: Vector3 = e["reg_pos"]
 			actor.position = stream.local(rp.x, rp.y, rp.z)
+	for pp in palanquin_parties:
+		var root_n := pp.get("root") as Node3D
+		if root_n != null and root_n.visible:
+			var rp_p: Vector3 = pp["reg_pos"]
+			root_n.position = stream.local(rp_p.x, rp_p.y, rp_p.z)
 
 
 func _process(dt: float) -> void:
@@ -391,6 +399,9 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 				far_acc = 0.0
 			e["pose_acc"] = far_acc
 
+	if not palanquin_parties.is_empty():
+		_step_palanquin_parties(step_dt, cam_pos)
+
 
 # ---------------------------------------------------------------------------
 # Waypoint Schedule Stepping & Elevation Resolution
@@ -480,6 +491,8 @@ func _snap_npc_to_route(e: Dictionary, route: Array) -> void:
 	e["moving"] = moving
 	e["dwell"] = dwell
 	e["idle_clip"] = _pick_idle_clip(e, wp0)
+	if not moving:
+		_apply_waypoint_handoff(e, wp0)
 
 
 func _advance_npc_motion(e: Dictionary, dt: float) -> void:
@@ -540,6 +553,7 @@ func _advance_npc_motion(e: Dictionary, dt: float) -> void:
 			e["moving"] = false
 			e["dwell"] = dwell_s * (0.82 + 0.36 * fmod(float(e["seed"]) * 0.19 + _sim_clock_sec * 0.07, 1.0))
 			e["idle_clip"] = _pick_idle_clip(e, wp)
+			_apply_waypoint_handoff(e, wp)
 			if wp.has("look_at"):
 				var lk2: Vector3 = wp["look_at"]
 				var dl2 := lk2 - pos
@@ -756,6 +770,21 @@ func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 	if wp.has("clip") and String(wp["clip"]) != "":
 		return String(wp["clip"])
 	var act := String(wp.get("act", e.get("role_act", "idle")))
+	var act_upper := act.to_upper()
+	if not _activities_table.is_empty() and _activities_table.has(act_upper):
+		var act_ctx := {
+			"seed": int(abs(int(e.get("seed", 1)) * 13 + int(_sim_clock_sec * 0.25))),
+			"people": String(e.get("people", "")),
+			"role": String(wp.get("role", e.get("tier", ""))),
+			"trade": String(wp.get("trade", e.get("trade", ""))),
+			"furniture": String(wp.get("furniture", "")),
+		}
+		var res := KChar.activity(_activities_table, act_upper, act_ctx)
+		if not bool(e.get("lock_hold", false)) and res.get("prop") is Dictionary and e.get("fig") != null:
+			_equip_valid_hold(e["fig"], res["prop"] as Dictionary, e)
+		var rclip := String(res.get("clip", ""))
+		if rclip != "":
+			return rclip
 	var pool: Array = IDLE_GESTURE_CLIPS
 	match act:
 		"observe":
@@ -768,6 +797,56 @@ func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 			pool = MONK_CONTEMPLATE_CLIPS
 	var idx := int(abs(int(e["seed"]) * 13 + int(_sim_clock_sec * 0.25))) % pool.size()
 	return String(pool[idx])
+
+
+static func _equip_valid_hold(fig: Variant, hold_spec: Dictionary, entry: Dictionary = {}) -> void:
+	if fig == null or not fig.has_method("hold") or hold_spec.is_empty():
+		return
+	var clean_hold := {}
+	for side in ["R", "L"]:
+		var pid = hold_spec.get(side)
+		if pid != null and FileAccess.file_exists("%s/pieces/props/%s.glb" % [CHAR_DIR, String(pid)]):
+			clean_hold[side] = pid
+	if hold_spec.has("both"):
+		clean_hold["both"] = bool(hold_spec["both"])
+	elif clean_hold.get("R") != null and clean_hold.get("L") == null and String(clean_hold["R"]).contains("spear"):
+		clean_hold["both"] = true
+	if clean_hold.is_empty():
+		return
+	var sig := JSON.stringify(clean_hold)
+	if not entry.is_empty() and String(entry.get("last_hold_sig", "")) == sig:
+		return
+	if not entry.is_empty():
+		entry["last_hold_sig"] = sig
+	fig.call("hold", clean_hold)
+
+
+func _apply_waypoint_handoff(e: Dictionary, wp: Dictionary) -> void:
+	var fig = e.get("fig")
+	if fig == null:
+		return
+	if bool(wp.get("pickup_slots", false)) and fig.has_method("reset_prop_slots"):
+		var p_side := String(wp.get("slot_side", "R"))
+		fig.call("reset_prop_slots", p_side)
+	if wp.has("deposit_slot") and fig.has_method("detach_prop_slot"):
+		var d_side := String(wp.get("slot_side", "R"))
+		var d_slot := String(wp["deposit_slot"])
+		var item_id := String(fig.call("detach_prop_slot", d_side, d_slot))
+		if item_id != "":
+			var anchor: Node3D = wp.get("deposit_anchor", null) as Node3D
+			if anchor == null:
+				if _deposited_props_root == null:
+					_deposited_props_root = Node3D.new()
+					_deposited_props_root.name = "DepositedProps"
+					add_child(_deposited_props_root)
+				anchor = Node3D.new()
+				var dp: Vector3 = wp.get("deposit_pos", wp.get("pos", Vector3.ZERO))
+				anchor.position = stream.local(dp.x, dp.y, dp.z) if (mode == "oidong" and stream != null) else dp
+				_deposited_props_root.add_child(anchor)
+			var spawned := KratorItemCatalog.shared().instantiate_item_prop(item_id, 1.0)
+			if anchor.get_child_count() >= 6:
+				anchor.get_child(0).free()
+			anchor.add_child(spawned)
 
 
 class HeroGlbFigure extends Node3D:
@@ -864,7 +943,15 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 # Fast Cached KCharFigure Spawner (Zero-Lag Shared Kit + AnimationLibrary)
 # ---------------------------------------------------------------------------
 
+const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
+
 static func _ensure_peoples() -> void:
+	if _activities_table.is_empty():
+		var apath := CHAR_DIR + "/activities.json"
+		if FileAccess.file_exists(apath):
+			var aj = JSON.parse_string(FileAccess.get_file_as_string(apath))
+			if aj is Dictionary:
+				_activities_table = aj
 	if not _peoples_by_id.is_empty():
 		return
 	var ppath := CHAR_DIR + "/peoples.json"
@@ -874,6 +961,7 @@ static func _ensure_peoples() -> void:
 			for p in pj.get("peoples", []):
 				if p is Dictionary and p.has("id"):
 					_peoples_by_id[String(p["id"])] = p
+	KCharNativeKits.merge_peoples_map(CHAR_DIR, _peoples_by_id)
 
 
 static func _get_body_template(body_id: String) -> Dictionary:
@@ -881,7 +969,7 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		return _body_templates[body_id]
 
 	var skel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [CHAR_DIR, body_id]))
-	var kit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [CHAR_DIR, body_id]))
+	var kit: Dictionary = KCharNativeKits.merge_kit(CHAR_DIR, body_id, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [CHAR_DIR, body_id])))
 	var bone_set := {}
 	for j in skel["joints"]:
 		bone_set[String(j["name"])] = true
@@ -917,16 +1005,18 @@ static func _get_body_template(body_id: String) -> Dictionary:
 	if FileAccess.file_exists(CHAR_DIR + "/props.json"):
 		for p in JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/props.json"))["props"]:
 			props_map[p["id"]] = p
+	KCharNativeKits.merge_props_map(CHAR_DIR, props_map)
 
 	var clip_data_map := {}
 	var faces_map := {}
+	var all_faces_map := {}
 	var look_map := {}
 	if FileAccess.file_exists(CHAR_DIR + "/clips.json"):
 		var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/clips.json"))
 		for c in cj.get("clips", []):
 			clip_data_map[c["key"]] = c
-		var fcs: Dictionary = cj.get("faces", {})
-		faces_map = fcs.get(kit.get("body", ""), fcs.get("mpfb_male", {}))
+		all_faces_map = cj.get("faces", {})
+		faces_map = all_faces_map.get(kit.get("body", ""), all_faces_map.get("mpfb_male", {}))
 		look_map = cj.get("look", {})
 
 	var fur_map := {}
@@ -958,6 +1048,7 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		"props": props_map,
 		"clip_data": clip_data_map,
 		"faces": faces_map,
+		"all_faces": all_faces_map,
 		"look": look_map,
 		"fur": fur_map,
 		"posture": posture_map,
@@ -1001,6 +1092,7 @@ static func create_cached_figure(body_id: String) -> KCharFigure:
 	fig.props = tpl["props"]
 	fig.clip_data = tpl["clip_data"]
 	fig.faces = tpl["faces"]
+	fig.all_faces = tpl["all_faces"]
 	fig.look = tpl["look"]
 	fig.fur = tpl["fur"]
 	fig.posture = tpl["posture"]
@@ -1011,10 +1103,15 @@ static func create_cached_figure(body_id: String) -> KCharFigure:
 	return fig
 
 
-static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: String, tier_override: String = "") -> Dictionary:
+static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: String, tier_override: String = "", region_override: Variant = null) -> Dictionary:
 	_ensure_peoples()
 	var people: Dictionary = _peoples_by_id.get(people_id, {})
-	var rec := KChar.stranger(seed_val, kit, people if not people.is_empty() else null, 0.48)
+	var reg_arg: Variant = null
+	if region_override is Array and not (region_override as Array).is_empty():
+		reg_arg = region_override
+	elif region_override is String and String(region_override) != "":
+		reg_arg = String(region_override)
+	var rec := KChar.stranger(seed_val, kit, people if not people.is_empty() else null, 0.48, reg_arg)
 	var sex := String(kit.get("body", "mpfb_male")).trim_prefix("mpfb_")
 
 	# Apply explicit cultural tier outfit while keeping randomized facial/body morphs, age/height/build, and skin/hair!
@@ -1111,7 +1208,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		var kfig := create_cached_figure(body_id)
 		holder.add_child(kfig)
 		kfig.set_process(false)
-		rec = build_cultural_record(sd, kfig.kit, people_id, tier_id)
+		rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
 		kfig.apply(rec)
 		kfig.set_process(false)
 		fig = kfig
@@ -1237,6 +1334,170 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 
 	npcs.append(entry)
 	return entry
+
+
+# ---------------------------------------------------------------------------
+# 4-Bearer Xanadu Palanquin Party Formation (`res://data/vehicles/xanadu_palanquin.glb`)
+# ---------------------------------------------------------------------------
+
+func spawn_palanquin_party(route_pts: Array, noble_spec: Dictionary = {}) -> Dictionary:
+	_ensure_peoples()
+	var pal_path := "res://data/vehicles/xanadu_palanquin.glb"
+	var root := Node3D.new()
+	root.name = String(noble_spec.get("id", "XanaduPalanquin_%02d" % palanquin_parties.size())).validate_node_name()
+	add_child(root)
+
+	var pal_node: Node3D = null
+	var pal_anim: AnimationPlayer = null
+	var grip_offsets := {
+		"FL": Vector3(-0.46, 0.0, 1.45),
+		"FR": Vector3(0.46, 0.0, 1.45),
+		"RL": Vector3(-0.46, 0.0, -1.45),
+		"RR": Vector3(0.46, 0.0, -1.45),
+	}
+	if FileAccess.file_exists(pal_path):
+		var doc := GLTFDocument.new()
+		var st := GLTFState.new()
+		if doc.append_from_file(ProjectSettings.globalize_path(pal_path), st) == OK:
+			pal_node = doc.generate_scene(st) as Node3D
+	if pal_node != null:
+		root.add_child(pal_node)
+		var aps := pal_node.find_children("*", "AnimationPlayer", true, false)
+		if not aps.is_empty():
+			pal_anim = aps[0] as AnimationPlayer
+			pal_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			for lb_name in pal_anim.get_animation_library_list():
+				var lb := pal_anim.get_animation_library(lb_name)
+				for an_name in lb.get_animation_list():
+					var anim := lb.get_animation(an_name)
+					if anim != null:
+						anim.loop_mode = Animation.LOOP_LINEAR
+			if pal_anim.has_animation("carry_sway"):
+				pal_anim.play("carry_sway")
+				pal_anim.advance(0.0)
+		for gk: String in ["FL", "FR", "RL", "RR"]:
+			var gn := pal_node.find_child("BearerGrip_" + gk, true, false) as Node3D
+			if gn != null:
+				var lp := gn.position
+				var cur_p: Node = gn.get_parent()
+				while cur_p != null and cur_p != pal_node:
+					if cur_p is Node3D:
+						lp = (cur_p as Node3D).transform * lp
+					cur_p = cur_p.get_parent()
+				grip_offsets[gk] = Vector3(lp.x, 0.0, lp.z)
+
+	var porters: Array = []
+	var base_seed := int(noble_spec.get("seed", 7700 + palanquin_parties.size() * 41))
+	var porter_people := String(noble_spec.get("porter_people", "xanadu"))
+	var porter_tier := String(noble_spec.get("porter_tier", ""))
+	if has_character_pieces():
+		var idx_g := 0
+		for gk: String in ["FL", "FR", "RL", "RR"]:
+			var pfig := create_cached_figure("mpfb_male")
+			pfig.name = "Porter_" + gk
+			pfig.position = grip_offsets[gk]
+			root.add_child(pfig)
+			var prec := build_cultural_record(base_seed + idx_g * 13, pfig.kit, porter_people, porter_tier)
+			pfig.apply(prec)
+			var init_c := _resolve_anim(pfig, "walk_carry")
+			pfig.play(init_c)
+			pfig.cloth = false
+			pfig.step_crowd_lod(0.1 * float(idx_g + 1))
+			porters.append({"key": gk, "fig": pfig, "playing": init_c})
+			idx_g += 1
+
+		if bool(noble_spec.get("spawn_rider", true)):
+			var nbody := String(noble_spec.get("body", "mpfb_female" if (base_seed % 2 == 1) else "mpfb_male"))
+			var nfig := create_cached_figure(nbody)
+			nfig.name = "NobleRider"
+			nfig.position = Vector3(0.0, float(noble_spec.get("seat_y", 0.52)), 0.0)
+			root.add_child(nfig)
+			var nrec := build_cultural_record(base_seed + 99, nfig.kit, String(noble_spec.get("people", "xanadu")), String(noble_spec.get("tier", "vizier")))
+			nfig.apply(nrec)
+			var sc := _resolve_anim(nfig, "sit")
+			nfig.play(sc)
+			nfig.cloth = false
+			nfig.step_crowd_lod(0.15)
+			porters.append({"key": "RIDER", "fig": nfig, "playing": sc, "rider": true})
+
+	var pts: Array[Vector3] = []
+	for p_v in route_pts:
+		if p_v is Vector3:
+			pts.append(p_v)
+	if pts.is_empty():
+		pts.append(Vector3.ZERO)
+
+	var p0: Vector3 = pts[0]
+	var party := {
+		"id": root.name,
+		"root": root,
+		"pal_node": pal_node,
+		"pal_anim": pal_anim,
+		"porters": porters,
+		"route": pts,
+		"wp_idx": 1 if pts.size() >= 2 else 0,
+		"world_pos": p0,
+		"reg_pos": p0,
+		"yaw": 0.0,
+		"speed": float(noble_spec.get("speed", 1.15)),
+		"moving": pts.size() >= 2,
+	}
+	root.position = stream.local(p0.x, p0.y, p0.z) if (mode == "oidong" and stream != null) else p0
+	palanquin_parties.append(party)
+	return party
+
+
+func _step_palanquin_parties(dt: float, cam_pos: Vector3) -> void:
+	for pp: Dictionary in palanquin_parties:
+		var root_n := pp.get("root") as Node3D
+		if root_n == null:
+			continue
+		var pts: Array = pp.get("route", [])
+		var pos: Vector3 = pp["reg_pos"] if mode == "oidong" else pp["world_pos"]
+		var moving := pts.size() >= 2
+		if moving and dt > 0.0:
+			var idx := clampi(int(pp["wp_idx"]), 0, pts.size() - 1)
+			var tgt: Vector3 = pts[idx]
+			var to_t := Vector3(tgt.x - pos.x, 0.0, tgt.z - pos.z)
+			var dist := to_t.length()
+			var step_l := float(pp["speed"]) * dt
+			if dist <= maxf(0.20, step_l):
+				pos.x = tgt.x
+				pos.z = tgt.z
+				pp["wp_idx"] = (idx + 1) % pts.size()
+			else:
+				var dir_xz := to_t / dist
+				pos.x += dir_xz.x * step_l
+				pos.z += dir_xz.z * step_l
+				pp["yaw"] = lerp_angle(float(pp["yaw"]), atan2(dir_xz.x, dir_xz.z), clampf(dt * 5.0, 0.0, 1.0))
+			pos = _sanitize_oidong_pos(pos)
+			pos.y = _resolve_elevation(pos, true, pos.y)
+			if mode == "oidong":
+				pp["reg_pos"] = pos
+			else:
+				pp["world_pos"] = pos
+
+		var cam_d := pos.distance_to(cam_pos)
+		if cam_d >= CULL_DIST:
+			root_n.visible = false
+			continue
+		root_n.visible = true
+		root_n.position = stream.local(pos.x, pos.y, pos.z) if (mode == "oidong" and stream != null) else pos
+		root_n.rotation.y = float(pp["yaw"])
+		var pa := pp.get("pal_anim") as AnimationPlayer
+		if pa != null and moving:
+			pa.advance(dt)
+		for pe: Dictionary in pp.get("porters", []):
+			var pfig = pe.get("fig")
+			if pfig == null:
+				continue
+			var is_rider := bool(pe.get("rider", false))
+			var want_c := "sit" if is_rider else ("walk_carry" if moving else "idle")
+			var res_c := _resolve_anim(pfig, want_c)
+			if String(pe.get("playing", "")) != res_c:
+				pfig.play(res_c)
+				pe["playing"] = res_c
+			pfig.step_crowd_lod(dt)
 
 
 # ---------------------------------------------------------------------------

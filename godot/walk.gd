@@ -17,6 +17,9 @@ const KratorUnderwaterFx := preload("res://krator/underwater_fx.gd")
 const KratorInteractPrompt := preload("res://krator/interact_prompt.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KratorNpcTalk := preload("res://krator/npc_talk.gd")
+const KratorTrailsideSetpiecesScript := preload("res://krator/trailside_setpieces.gd")
+const KratorHeroStationRigScript := preload("res://krator/hero_station_rig.gd")
+const WHAZ := preload("res://tests/world_plan/whaz.gd")
 var case_index := DEFAULT_CASE
 var W: KratorWorldWalk
 var ui: KratorHostUI
@@ -93,6 +96,12 @@ var _uw_time := 0.0
 var _interact_hud: CanvasLayer
 var _sim_crowd: Node3D
 var _npc_talk: CanvasLayer
+var _trailside_setpieces: Node3D
+var _world_stations_root: Node3D
+var _world_stations: Array = []
+var _broken_crusts: Dictionary = {}
+var _last_hazard_toast_id := ""
+var _hazard_tick_accum := 0.0
 
 
 func _parse_args() -> void:
@@ -323,6 +332,30 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 		var wmesh_n: Node3D = W.get("body_mesh") as Node3D if "body_mesh" in W else null
 		_npc_talk.setup(_sim_crowd, W.cam, wmesh_n)
 
+	_trailside_setpieces = KratorTrailsideSetpiecesScript.new()
+	_trailside_setpieces.name = "TrailsideSetpieces"
+	W.stream.add_child(_trailside_setpieces)
+	_trailside_setpieces.populate_from_stream(W.stream)
+	_world_stations.clear()
+	_world_stations_root = Node3D.new()
+	_world_stations_root.name = "WorldHeroStations"
+	W.stream.add_child(_world_stations_root)
+	var station_world_id := str(W.stream.index.get("region", ""))
+	if station_world_id == "":
+		station_world_id = case_index
+	_world_stations = KratorHeroStationRigScript.place_world_stations(
+		_world_stations_root,
+		station_world_id,
+		func(gx: float, gz: float) -> float: return W.stream.height_at(gx, gz)
+	)
+	for st_v: Variant in _world_stations:
+		var st_n := st_v as Node3D
+		if st_n != null:
+			st_n.set_process(false)
+	_broken_crusts.clear()
+	_last_hazard_toast_id = ""
+	_hazard_tick_accum = 0.0
+
 	ui.populate_cases(case_index)
 	ui.refresh_pois(W.stream, null)
 	ui.minimap.populate_from_stream(W.stream)
@@ -430,6 +463,12 @@ func _on_stream_rebased(_delta: Vector3) -> void:
 		if ol != null and ol.visible and li < _ls_light_regs.size():
 			var rp: Vector3 = _ls_light_regs[li]
 			ol.position = W.stream.local(rp.x, rp.y, rp.z)
+	if not _world_stations.is_empty() and W != null and W.stream != null:
+		KratorHeroStationRigScript.sync_world_stations_to_stream(
+			_world_stations,
+			W.stream,
+			func(gx: float, gz: float) -> float: return W.stream.height_at(gx, gz)
+		)
 
 
 func _start(use_cmdline_at := true) -> Vector2:
@@ -870,6 +909,17 @@ func _inspect_at(screen_pos: Vector2) -> String:
 	var reg: Vector3 = hit["region"]
 	var dist := float(hit["dist"])
 	var col = hit.get("collider")
+	if col is Node and (col as Node).has_meta("krator_station_rig"):
+		var st_hit := (col as Node).get_meta("krator_station_rig") as Node3D
+		if st_hit != null and is_instance_valid(st_hit):
+			var lines_st := PackedStringArray()
+			lines_st.append("Station:  %s  (%.1f m away)" % [str(st_hit.get("title")), dist])
+			var lmk := str(st_hit.get_meta("landmark", ""))
+			if lmk != "":
+				lines_st.append("Landmark: %s  (id=%s)" % [lmk, str(st_hit.get("station_id"))])
+			lines_st.append("Action:   [E] %s" % str(st_hit.get("prompt")))
+			lines_st.append("Coords:   x %.1f   y %.1f   z %.1f" % [reg.x, reg.y, reg.z])
+			return "\n".join(lines_st)
 	if col is Node and (col as Node).has_meta("krator_village_shapes"):
 		var shapes_arr: Array = (col as Node).get_meta("krator_village_shapes")
 		var best_vi := {}
@@ -1501,6 +1551,38 @@ func _pick_best_e_interaction() -> Dictionary:
 				if s_sc < best_score:
 					best_score = s_sc
 					best = {"kind": "shrine", "shrine": ws}
+		if _trailside_setpieces != null:
+			var ts_near: Dictionary = _trailside_setpieces.find_nearest_interactable(viewer_w, 4.3)
+			if not ts_near.is_empty():
+				var ts_node := ts_near.get("node") as Node3D
+				var ts_pos := ts_node.global_position if (ts_node != null and ts_node.is_inside_tree()) else viewer_w
+				var to_ts := Vector2(ts_pos.x - viewer_w.x, ts_pos.z - viewer_w.z)
+				var d_ts := to_ts.length()
+				var dot_ts := (to_ts / d_ts).dot(fwd_xz) if (d_ts > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
+				if dot_ts > 0.05 or d_ts < 1.9:
+					var ts_sc := d_ts - 1.15 * maxf(0.0, dot_ts)
+					if ts_sc < best_score:
+						best_score = ts_sc
+						best = {"kind": "trailside", "entry": ts_near}
+		if not _world_stations.is_empty():
+			if center_col is Node and (center_col as Node).has_meta("krator_station_rig") and center_dist <= 4.6:
+				var st_ray := (center_col as Node).get_meta("krator_station_rig") as Node3D
+				if st_ray != null and is_instance_valid(st_ray):
+					var st_sc_hit := center_dist - 1.50
+					if st_sc_hit < best_score:
+						best_score = st_sc_hit
+						best = {"kind": "station", "station": st_ray}
+			else:
+				var st_near := KratorHeroStationRigScript.find_nearest_interactable(_world_stations, viewer_w, 4.2, fwd_xz)
+				if st_near != null:
+					var st_pos := st_near.global_position
+					var to_st := Vector2(st_pos.x - viewer_w.x, st_pos.z - viewer_w.z)
+					var d_st := to_st.length()
+					var dot_st := (to_st / d_st).dot(fwd_xz) if (d_st > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
+					var st_sc := d_st - 1.15 * maxf(0.0, dot_st)
+					if st_sc < best_score:
+						best_score = st_sc
+						best = {"kind": "station", "station": st_near}
 
 	# 3. Talkable NPC candidate (requires forward look cone or direct center-ray hit)
 	if _npc_talk != null:
@@ -1545,6 +1627,15 @@ func _interact_at_player() -> bool:
 		if _interact_hud != null:
 			_interact_hud.show_toast(str(ws.get("title", "Wayside Shrine")), str(ws.get("inscription", "")), 5.2)
 		return true
+	elif kind == "trailside" and _trailside_setpieces != null:
+		var tse: Dictionary = pick["entry"]
+		_trailside_setpieces.trigger_interaction(tse, _interact_hud)
+		return true
+	elif kind == "station":
+		var st_rig := pick.get("station") as Node3D
+		if st_rig != null and is_instance_valid(st_rig) and st_rig.has_method("trigger_interaction"):
+			st_rig.call("trigger_interaction", _interact_hud)
+			return true
 	elif kind == "npc" and _npc_talk != null:
 		var ne: Dictionary = pick["npc"]
 		return _npc_talk.talk_to_id(str(ne.get("id", "")), viewer_w)
@@ -1574,6 +1665,13 @@ func _update_interact_prompt() -> void:
 	elif kind == "shrine":
 		var ws: Dictionary = pick["shrine"]
 		_interact_hud.set_prompt("Spin Prayer Wheels & Read Stele", str(ws.get("title", "")))
+	elif kind == "trailside":
+		var tse2: Dictionary = pick["entry"]
+		_interact_hud.set_prompt(str(tse2.get("prompt", "Inspect Wayside Landmark")), str(tse2.get("title", "")))
+	elif kind == "station":
+		var st_rig2 := pick.get("station") as Node3D
+		if st_rig2 != null and is_instance_valid(st_rig2):
+			_interact_hud.set_prompt(str(st_rig2.get("prompt")), str(st_rig2.get("title")))
 	elif kind == "npc":
 		var near_npc: Dictionary = pick["npc"]
 		_interact_hud.set_prompt("Talk to %s" % str(near_npc.get("talk_name", near_npc.get("label", "Traveler"))), str(near_npc.get("label", "")))
@@ -1665,6 +1763,12 @@ func _process(dt: float) -> void:
 
 	for rig_v: Variant in _collect_door_rigs():
 		KratorKitDoors.tick(rig_v as Dictionary, dt)
+	for st_v2: Variant in _world_stations:
+		var st_tick := st_v2 as Node3D
+		if st_tick != null and is_instance_valid(st_tick) and st_tick.has_method("step_station"):
+			st_tick.call("step_station", dt)
+
+	_tick_world_hazards(dt)
 
 	if (ui.active_tool == "inspect" and not _inspect_locked or Input.is_key_pressed(KEY_ALT)) and ui.chrome_visible:
 		_hover_timer += dt
@@ -1799,3 +1903,46 @@ func _update_minimap(dt: float) -> void:
 		_map_relief_t = 0.0
 		_map_events_n = W.stream.events.size()
 		ui.minimap.refresh_stream_relief(W.stream)
+
+
+func _tick_world_hazards(dt: float) -> void:
+	if W == null or W.stream == null or not W.walk_mode:
+		return
+	_hazard_tick_accum += dt
+	if _hazard_tick_accum < 0.25:
+		return
+	_hazard_tick_accum = 0.0
+	var plan: Dictionary = W.stream.index
+	if not plan.has("hazards") or not (plan["hazards"] is Array) or (plan["hazards"] as Array).is_empty():
+		return
+	var wa: Array = W.stream.region(W.walker.position)
+	var wx := float(wa[0])
+	var wy := float(wa[1])
+	var wz := float(wa[2])
+	var yd := WHAZ.year_day(season_day + minute / 1440.0)
+	var hits := WHAZ.at(plan, wx, wz, {
+		"y": wy,
+		"yearDay": yd,
+		"excludeHunter": true,
+		"brokenCrusts": _broken_crusts,
+	})
+	if hits.is_empty():
+		_last_hazard_toast_id = ""
+		return
+	for h_v in hits:
+		var hd: Dictionary = h_v
+		var rec_d: Dictionary = hd.get("rec", {})
+		var haz_d: Dictionary = rec_d.get("hazard", {})
+		if str(haz_d.get("stateFn", "")) == "KHAZ.crust" and str(hd.get("state", "")) == "intact" and float(hd.get("f", 0.0)) > 0.25:
+			var cid := str(hd.get("id", ""))
+			if cid != "":
+				_broken_crusts[cid] = true
+				if _interact_hud != null:
+					_interact_hud.show_toast("Sinter Crust Collapsed!", "Hollow travertine apron gave way underfoot — scald plume venting!", 4.5)
+	var top_h: Dictionary = hits[0]
+	var top_id := str(top_h.get("id", ""))
+	if float(top_h.get("effDanger", 0.0)) >= 0.15 and top_id != "" and top_id != _last_hazard_toast_id:
+		_last_hazard_toast_id = top_id
+		if _interact_hud != null:
+			var k_lbl := str(top_h.get("kind", "hazard")).capitalize()
+			_interact_hud.show_toast("%s Hazard Zone" % k_lbl, "Active %s exposure (danger %.2f)" % [k_lbl.to_lower(), float(top_h["effDanger"])], 4.2)

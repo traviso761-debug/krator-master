@@ -1,0 +1,890 @@
+# Multi-Pack Rigged Fauna, Cultural `Slot_Tack_*` & Articulated Caravan Trailer Spawner (`KratorCaravanSpawner`)
+# Indexes all 25 rigged fauna species across:
+#   - `res://data/vehicles/fauna_rigged.glb` (7 draft/pack mounts & livestock)
+#   - `res://data/vehicles/frontier_endemic_fauna_rigged.glb` (14 frontier mounts & wild biome species)
+#   - `res://data/vehicles/rift_labyrinth_fauna_rigged.glb` (4 Rift & Labyrinth megafauna)
+# Plus all 7 cultural land trailers/wagons/sledges across:
+#   - `res://data/vehicles/frontier_barges_wagons_artillery.glb` (5 wagons, drays, howdah cart & mountain gun)
+#   - `res://data/vehicles/fellgang_sledges_and_vardos.glb` (2 Fellgang bowtop vardo & ice sledge)
+# Converts runtime `*-convcolonly` meshes on trailers into `StaticBody3D` convex shapes, enforces mutually-exclusive
+# `Slot_Tack_*` / `Slot_*` visibility, and articulates `HitchSocket` drawbars + rolling `Pivot_Wheel_*` axles along 3D polylines.
+class_name KratorCaravanSpawner
+extends Node3D
+
+const FAUNA_PACK_CORE := "res://data/vehicles/fauna_rigged.glb"
+const FAUNA_PACK_FRONTIER := "res://data/vehicles/frontier_endemic_fauna_rigged.glb"
+const FAUNA_PACK_RIFT := "res://data/vehicles/rift_labyrinth_fauna_rigged.glb"
+
+const TRAILER_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
+const TRAILER_PACK_FELLGANG := "res://data/vehicles/fellgang_sledges_and_vardos.glb"
+
+const FAUNA_SPECS: Dictionary = {
+	# --- Pack 1: `fauna_rigged.glb` (7) ---
+	"yak": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "yak",
+		"tack_slots": ["Slot_Tack_Oidong"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.35,
+	},
+	"mule": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "mule",
+		"tack_slots": ["Slot_Tack_TravellerVardo", "Slot_Tack_FellDrover"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.55,
+	},
+	"donkey": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "donkey",
+		"tack_slots": ["Slot_Tack_OreTrain"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.35,
+	},
+	"bactrian-camel": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "bactrian-camel",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.65,
+	},
+	"pack-glyptodont": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "pack-glyptodont",
+		"tack_slots": ["Slot_Tack_TwoHorns", "Slot_Tack_Howdah", "Slot_Tack_WildcatSalvage"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.05,
+	},
+	"water-buffalo": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "water-buffalo",
+		"tack_slots": ["Slot_Tack_Dairy", "Slot_Tack_Plough"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.25,
+	},
+	"horse": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "horse",
+		"tack_slots": ["Slot_Tack_Tempest", "Slot_Tack_TravellerVardo", "Slot_Tack_FellDrover"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.80,
+	},
+
+	# --- Pack 2: `frontier_endemic_fauna_rigged.glb` (14) ---
+	"fc_jarnhold_highland_garron": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "fc_jarnhold_highland_garron",
+		"tack_slots": ["Slot_Tack_FreeClans"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.60,
+	},
+	"dasri_train_salt_dromedary": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "dasri_train_salt_dromedary",
+		"tack_slots": ["Slot_Tack_SaltTrain"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.65,
+	},
+	"strongbow_basalt_mule": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "strongbow_basalt_mule",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.50,
+	},
+	"chamber_climber": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "chamber_climber",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.10,
+	},
+	"lodestar_moth": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "lodestar_moth",
+		"tack_slots": [],
+		"move_clip": "fly",
+		"idle_clip": "fly",
+		"flying": true,
+		"stride_mps": 2.20,
+	},
+	"rust_crab": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "rust_crab",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle",
+		"flying": false,
+		"stride_mps": 0.85,
+	},
+	"silt_skipper": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "silt_skipper",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
+	"scree_runner": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "scree_runner",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.75,
+	},
+	"slot_glider": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "slot_glider",
+		"tack_slots": [],
+		"move_clip": "fly",
+		"idle_clip": "idle",
+		"flying": true,
+		"stride_mps": 2.80,
+	},
+	"vapora_wader": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "vapora_wader",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.05,
+	},
+	"gills_salt_licker": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "gills_salt_licker",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.25,
+	},
+	"crater_caribou": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "crater_caribou",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.65,
+	},
+	"suevite_lynx": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "suevite_lynx",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle",
+		"flying": false,
+		"stride_mps": 1.60,
+	},
+	"thermal_macaque": {
+		"glb_path": FAUNA_PACK_FRONTIER,
+		"node_name": "thermal_macaque",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle",
+		"flying": false,
+		"stride_mps": 1.20,
+	},
+
+	# --- Pack 3: `rift_labyrinth_fauna_rigged.glb` (4) ---
+	"dalab-lizard": {
+		"glb_path": FAUNA_PACK_RIFT,
+		"node_name": "dalab-lizard",
+		"tack_slots": ["Slot_Tack_DalabPack", "Slot_Tack_DalabDraft"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.35,
+	},
+	"rift-pack-hexapod": {
+		"glb_path": FAUNA_PACK_RIFT,
+		"node_name": "rift-pack-hexapod",
+		"tack_slots": ["Slot_Tack_LizBronzeCradle"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.25,
+	},
+	"great-aurochs": {
+		"glb_path": FAUNA_PACK_RIFT,
+		"node_name": "great-aurochs",
+		"tack_slots": ["Slot_Paint_RiteHunt"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.45,
+	},
+	"two-snout-mammoth": {
+		"glb_path": FAUNA_PACK_RIFT,
+		"node_name": "two-snout-mammoth",
+		"tack_slots": ["Slot_Ochre_FuneralPaint"],
+		"move_clip": "walk",
+		"idle_clip": "idle_trunk_weave",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
+}
+
+const TRAILER_SPECS: Dictionary = {
+	# --- `frontier_barges_wagons_artillery.glb` (5 land vehicles) ---
+	"jj_royal_state_howdah_cart": {
+		"glb_path": TRAILER_PACK_FRONTIER,
+		"node_name": "jj_royal_state_howdah_cart",
+		"hitch_node": "DraftYokeHitch",
+		"wheelbase_m": 3.35,
+		"wheel_radius": 0.78,
+		"yaw_offset": 0.0,
+		"slots": [],
+	},
+	"ard_wheeled_bronze_mountain_gun": {
+		"glb_path": TRAILER_PACK_FRONTIER,
+		"node_name": "ard_wheeled_bronze_mountain_gun",
+		"hitch_node": "Pivot_LimberPin",
+		"wheelbase_m": 1.75,
+		"wheel_radius": 0.53,
+		"yaw_offset": PI,
+		"slots": [],
+	},
+	"fc_narrow_wynd_cask_dray": {
+		"glb_path": TRAILER_PACK_FRONTIER,
+		"node_name": "fc_narrow_wynd_cask_dray",
+		"hitch_node": "",
+		"wheelbase_m": 2.25,
+		"wheel_radius": 0.46,
+		"yaw_offset": 0.0,
+		"slots": [],
+	},
+	"yuni_high_wheel_caravan_wagon": {
+		"glb_path": TRAILER_PACK_FRONTIER,
+		"node_name": "yuni_high_wheel_caravan_wagon",
+		"hitch_node": "DraftHitch",
+		"wheelbase_m": 3.85,
+		"wheel_radius": 0.75,
+		"yaw_offset": 0.0,
+		"slots": [],
+	},
+	"cut_marble_coal_sledge_dray": {
+		"glb_path": TRAILER_PACK_FRONTIER,
+		"node_name": "cut_marble_coal_sledge_dray",
+		"hitch_node": "",
+		"wheelbase_m": 2.65,
+		"wheel_radius": 0.28,
+		"yaw_offset": 0.0,
+		"slots": ["Slot_Load_Marble", "Slot_Load_Coal"],
+	},
+
+	# --- `fellgang_sledges_and_vardos.glb` (2 Fellgang vehicles) ---
+	"fg_traveller_bowtop_vardo": {
+		"glb_path": TRAILER_PACK_FELLGANG,
+		"node_name": "fg_traveller_bowtop_vardo",
+		"hitch_node": "HitchSocket",
+		"wheelbase_m": 2.75,
+		"wheel_radius": 0.62,
+		"yaw_offset": 0.0,
+		"slots": ["Slot_WinterTyreRunners", "Slot_Variant_Kradz"],
+	},
+	"fg_tyre_runner_ice_sledge": {
+		"glb_path": TRAILER_PACK_FELLGANG,
+		"node_name": "fg_tyre_runner_ice_sledge",
+		"hitch_node": "HitchSocket",
+		"wheelbase_m": 2.40,
+		"wheel_radius": 0.35,
+		"yaw_offset": 0.0,
+		"slots": ["Slot_Cargo_IceBlocks", "Slot_Cargo_SaltSacks"],
+	},
+}
+
+const CORRIDOR_PRESETS: Dictionary = {
+	"oidong_yak": {
+		"fauna": "yak",
+		"tack": ["Slot_Tack_Oidong"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"jimjam_royal_howdah": {
+		"fauna": "pack-glyptodont",
+		"tack": ["Slot_Tack_Howdah"],
+		"trailer": "jj_royal_state_howdah_cart",
+		"trailer_slots": [],
+	},
+	"ardent_cask_dray": {
+		"fauna": "fc_jarnhold_highland_garron",
+		"tack": ["Slot_Tack_FreeClans"],
+		"trailer": "fc_narrow_wynd_cask_dray",
+		"trailer_slots": [],
+	},
+	"ardent_mountain_gun": {
+		"fauna": "fc_jarnhold_highland_garron",
+		"tack": ["Slot_Tack_FreeClans"],
+		"trailer": "ard_wheeled_bronze_mountain_gun",
+		"trailer_slots": [],
+	},
+	"dasri_salt_train": {
+		"fauna": "dasri_train_salt_dromedary",
+		"tack": ["Slot_Tack_SaltTrain"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"yuni_high_wagon": {
+		"fauna": "bactrian-camel",
+		"tack": [],
+		"trailer": "yuni_high_wheel_caravan_wagon",
+		"trailer_slots": [],
+	},
+	"cut_ore_sledge": {
+		"fauna": "donkey",
+		"tack": ["Slot_Tack_OreTrain"],
+		"trailer": "cut_marble_coal_sledge_dray",
+		"trailer_slots": ["Slot_Load_Marble"],
+	},
+	"fellgang_vardo": {
+		"fauna": "horse",
+		"tack": ["Slot_Tack_TravellerVardo"],
+		"trailer": "fg_traveller_bowtop_vardo",
+		"trailer_slots": [],
+	},
+	"fellgang_ice_sledge": {
+		"fauna": "mule",
+		"tack": ["Slot_Tack_FellDrover"],
+		"trailer": "fg_tyre_runner_ice_sledge",
+		"trailer_slots": ["Slot_Cargo_IceBlocks"],
+	},
+	"fellgang_drover": {
+		"fauna": "mule",
+		"tack": ["Slot_Tack_FellDrover"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"wildcat_glyptodont": {
+		"fauna": "pack-glyptodont",
+		"tack": ["Slot_Tack_WildcatSalvage"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"dalab_lizard_pack": {
+		"fauna": "dalab-lizard",
+		"tack": ["Slot_Tack_DalabPack"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"lizardmen_hexapod_pack": {
+		"fauna": "rift-pack-hexapod",
+		"tack": ["Slot_Tack_LizBronzeCradle"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"kimr_mammoth": {
+		"fauna": "two-snout-mammoth",
+		"tack": ["Slot_Ochre_FuneralPaint"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"kimr_aurochs": {
+		"fauna": "great-aurochs",
+		"tack": ["Slot_Paint_RiteHunt"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+}
+
+static var _pack_cache: Dictionary = {}    # glb_path -> raw full Node3D scene
+static var _proto_cache: Dictionary = {}   # "<glb_path>::<node_name>" -> pruned Node3D prototype
+
+var active_rigs: Array = []
+
+
+static func make() -> Node3D:
+	var spawner := new()
+	spawner.name = "CaravanSpawner"
+	return spawner
+
+
+static func clear_cache() -> void:
+	for k_v: Variant in _proto_cache.keys():
+		var n: Variant = _proto_cache[k_v]
+		if n is Node and is_instance_valid(n):
+			(n as Node).free()
+	_proto_cache.clear()
+	for p_v: Variant in _pack_cache.keys():
+		var pn: Variant = _pack_cache[p_v]
+		if pn is Node and is_instance_valid(pn):
+			(pn as Node).free()
+	_pack_cache.clear()
+
+
+static func _get_pack_scene(glb_path: String) -> Node3D:
+	if glb_path == "" or not FileAccess.file_exists(glb_path) or KratorGalleryNav.is_lfs_pointer(glb_path):
+		return null
+	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]):
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), state) != OK:
+			return null
+		var sc := doc.generate_scene(state) as Node3D
+		if sc == null:
+			return null
+		_pack_cache[glb_path] = sc
+	return _pack_cache[glb_path] as Node3D
+
+
+static func _accum_local_transform(ancestor: Node3D, leaf: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var cur: Node = leaf
+	while cur != null and cur != ancestor:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
+static func _is_collider_name(nm: String) -> bool:
+	var low := nm.to_lower()
+	return low.ends_with("-convcolonly") or low.contains("collider")
+
+
+static func _convert_colliders_to_static_bodies(root: Node3D, piece_rec: Dictionary) -> int:
+	var to_convert: Array[MeshInstance3D] = []
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi != null and _is_collider_name(mi.name):
+			to_convert.append(mi)
+	var cnt := 0
+	for mi: MeshInstance3D in to_convert:
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var shape := mi.mesh.create_convex_shape()
+			if shape != null:
+				var sb := StaticBody3D.new()
+				sb.name = "TrailerCollider_%d" % cnt
+				sb.transform = _accum_local_transform(root, mi)
+				sb.set_meta("krator_piece_record", piece_rec)
+				var cs := CollisionShape3D.new()
+				cs.shape = shape
+				sb.add_child(cs)
+				root.add_child(sb)
+				cnt += 1
+		if mi.get_parent() != null:
+			mi.get_parent().remove_child(mi)
+		mi.free()
+	return cnt
+
+
+static func _instantiate_named_entry(glb_path: String, node_name: String, convert_colliders: bool, piece_rec: Dictionary) -> Node3D:
+	var cache_key := "%s::%s" % [glb_path, node_name]
+	if not _proto_cache.has(cache_key) or not is_instance_valid(_proto_cache[cache_key]):
+		var pack := _get_pack_scene(glb_path)
+		if pack == null:
+			return null
+		var dup_scene := pack.duplicate() as Node3D
+		if dup_scene == null:
+			return null
+		var target := dup_scene.find_child(node_name, false, false) as Node3D
+		if target == null:
+			target = dup_scene.find_child(node_name.validate_node_name(), false, false) as Node3D
+		if target == null:
+			target = dup_scene.find_child(node_name, true, false) as Node3D
+		if target == null:
+			dup_scene.free()
+			return null
+		var keep_root_name := target.name
+
+		# Remove all sibling roots except `target` and `AnimationPlayer`
+		var to_prune: Array[Node] = []
+		for ch: Node in dup_scene.get_children():
+			if ch != target and not (ch is AnimationPlayer):
+				to_prune.append(ch)
+		for pr: Node in to_prune:
+			dup_scene.remove_child(pr)
+			pr.free()
+
+		# Slice `AnimationPlayer` tracks so ONLY tracks belonging to `keep_root_name` remain (0 dangling warnings!)
+		var aps := dup_scene.find_children("*", "AnimationPlayer", true, false)
+		if not aps.is_empty():
+			var ap := aps[0] as AnimationPlayer
+			var prefix_slash := keep_root_name + "/"
+			var prefix_colon := keep_root_name + ":"
+			for lib_nm: StringName in ap.get_animation_library_list():
+				var src_lib := ap.get_animation_library(lib_nm)
+				var dst_lib := AnimationLibrary.new()
+				for anim_nm: StringName in src_lib.get_animation_list():
+					var src_anim := src_lib.get_animation(anim_nm)
+					if src_anim == null:
+						continue
+					var new_anim := Animation.new()
+					new_anim.length = src_anim.length
+					new_anim.step = src_anim.step
+					var an_low := str(anim_nm).to_lower()
+					var is_loop := an_low in ["walk", "idle_graze", "idle", "trot", "fly", "idle_trunk_weave", "roll_road_loop"] or an_low.ends_with("_loop")
+					new_anim.loop_mode = Animation.LOOP_LINEAR if is_loop else Animation.LOOP_NONE
+					var kept_tracks := 0
+					for ti: int in range(src_anim.get_track_count()):
+						var p_str := str(src_anim.track_get_path(ti))
+						if p_str == keep_root_name or p_str.begins_with(prefix_slash) or p_str.begins_with(prefix_colon):
+							src_anim.copy_track(ti, new_anim)
+							kept_tracks += 1
+					if kept_tracks > 0:
+						dst_lib.add_animation(anim_nm, new_anim)
+				ap.remove_animation_library(lib_nm)
+				if dst_lib.get_animation_list().size() > 0:
+					ap.add_animation_library(lib_nm, dst_lib)
+
+		if convert_colliders:
+			_convert_colliders_to_static_bodies(dup_scene, piece_rec)
+		dup_scene.name = ("Proto_" + node_name).validate_node_name()
+		_proto_cache[cache_key] = dup_scene
+
+	var inst := (_proto_cache[cache_key] as Node3D).duplicate() as Node3D
+	if inst != null:
+		inst.set_meta("krator_piece_record", piece_rec)
+		for n: Node in inst.find_children("*", "Node3D", true, false):
+			n.set_meta("krator_piece_record", piece_rec)
+	return inst
+
+
+static func apply_slot_visibility(root: Node3D, active_slots: Array) -> void:
+	if root == null:
+		return
+	var wanted := {}
+	for s_v: Variant in active_slots:
+		var s := str(s_v).strip_edges()
+		if s != "":
+			wanted[s] = true
+	for n: Node in root.find_children("*", "Node3D", true, false):
+		var n3 := n as Node3D
+		if n3 != null and n3.name.begins_with("Slot_"):
+			n3.visible = wanted.has(n3.name)
+
+
+func spawn_fauna(species_key: String, active_slots: Array = []) -> Dictionary:
+	if not FAUNA_SPECS.has(species_key):
+		push_warning("KratorCaravanSpawner: unknown fauna species '%s'" % species_key)
+		return {}
+	var fspec := FAUNA_SPECS[species_key] as Dictionary
+	var piece_rec := {
+		"id": species_key,
+		"name": species_key,
+		"key": species_key,
+		"family": "Rigged Fauna",
+	}
+	var root := _instantiate_named_entry(str(fspec["glb_path"]), str(fspec["node_name"]), true, piece_rec)
+	if root == null:
+		return {}
+	root.name = ("Fauna_" + species_key).validate_node_name()
+	apply_slot_visibility(root, active_slots)
+
+	var ap: AnimationPlayer = null
+	var aps := root.find_children("*", "AnimationPlayer", true, false)
+	if not aps.is_empty():
+		ap = aps[0] as AnimationPlayer
+		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+
+	var hitch := root.find_child("HitchSocket", true, false) as Node3D
+	var idle_clip := str(fspec.get("idle_clip", "idle_graze"))
+	var move_clip := str(fspec.get("move_clip", "walk"))
+	if ap != null:
+		if not ap.has_animation(idle_clip):
+			if ap.has_animation("idle_graze"):
+				idle_clip = "idle_graze"
+			elif ap.has_animation("idle"):
+				idle_clip = "idle"
+			elif ap.get_animation_list().size() > 0:
+				idle_clip = ap.get_animation_list()[0]
+		if not ap.has_animation(move_clip) and ap.get_animation_list().size() > 0:
+			move_clip = ap.get_animation_list()[0]
+		if idle_clip != "" and ap.has_animation(idle_clip):
+			ap.play(idle_clip)
+			ap.advance(0.0)
+
+	return {
+		"species": species_key,
+		"root": root,
+		"anim_player": ap,
+		"hitch_socket": hitch,
+		"flying": bool(fspec.get("flying", false)),
+		"move_clip": move_clip,
+		"idle_clip": idle_clip,
+		"stride_mps": maxf(0.25, float(fspec.get("stride_mps", 1.4))),
+		"current_clip": idle_clip,
+	}
+
+
+func spawn_trailer(trailer_key: String, active_slots: Array = []) -> Dictionary:
+	if trailer_key == "" or not TRAILER_SPECS.has(trailer_key):
+		if trailer_key != "":
+			push_warning("KratorCaravanSpawner: unknown trailer '%s'" % trailer_key)
+		return {}
+	var tspec := TRAILER_SPECS[trailer_key] as Dictionary
+	var piece_rec := {
+		"id": trailer_key,
+		"name": trailer_key,
+		"key": trailer_key,
+		"family": "Caravan Trailer",
+	}
+	var root := _instantiate_named_entry(str(tspec["glb_path"]), str(tspec["node_name"]), true, piece_rec)
+	if root == null:
+		return {}
+	root.name = ("Trailer_" + trailer_key).validate_node_name()
+	apply_slot_visibility(root, active_slots)
+
+	var ap: AnimationPlayer = null
+	var aps := root.find_children("*", "AnimationPlayer", true, false)
+	if not aps.is_empty():
+		ap = aps[0] as AnimationPlayer
+		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+
+	var h_nm := str(tspec.get("hitch_node", ""))
+	var hitch_node: Node3D = root.find_child(h_nm, true, false) as Node3D if h_nm != "" else null
+
+	var wheels: Array[Node3D] = []
+	for n: Node in root.find_children("*", "Node3D", true, false):
+		var n3 := n as Node3D
+		if n3 == null:
+			continue
+		if n3.name.begins_with("Pivot_Wheel_"):
+			wheels.append(n3)
+	if wheels.is_empty():
+		var axle := root.find_child("Pivot_Wheels", true, false) as Node3D
+		if axle != null:
+			wheels.append(axle)
+
+	var collider_bodies := root.find_children("*", "StaticBody3D", true, false)
+	return {
+		"trailer": trailer_key,
+		"root": root,
+		"anim_player": ap,
+		"hitch_node": hitch_node,
+		"wheels": wheels,
+		"wheelbase_m": float(tspec.get("wheelbase_m", 2.6)),
+		"wheel_radius": maxf(0.12, float(tspec.get("wheel_radius", 0.55))),
+		"yaw_offset": float(tspec.get("yaw_offset", 0.0)),
+		"collider_count": collider_bodies.size(),
+	}
+
+
+func spawn_hitched_rig(preset_or_spec: Variant) -> Dictionary:
+	var cfg: Dictionary = {}
+	var preset_name := ""
+	if preset_or_spec is String:
+		preset_name = str(preset_or_spec).strip_edges()
+		if CORRIDOR_PRESETS.has(preset_name):
+			cfg = (CORRIDOR_PRESETS[preset_name] as Dictionary).duplicate(true)
+		elif FAUNA_SPECS.has(preset_name):
+			cfg = {"fauna": preset_name, "tack": [], "trailer": "", "trailer_slots": []}
+		else:
+			push_warning("KratorCaravanSpawner: unknown preset '%s'" % preset_name)
+			return {}
+	elif preset_or_spec is Dictionary:
+		cfg = (preset_or_spec as Dictionary).duplicate(true)
+		preset_name = str(cfg.get("preset", cfg.get("fauna", "custom")))
+	else:
+		return {}
+
+	var fauna_key := str(cfg.get("fauna", ""))
+	var tack: Array = cfg.get("tack", []) as Array if cfg.get("tack") is Array else []
+	var trailer_key := str(cfg.get("trailer", ""))
+	var trailer_slots: Array = cfg.get("trailer_slots", []) as Array if cfg.get("trailer_slots") is Array else []
+
+	var beast := spawn_fauna(fauna_key, tack)
+	if beast.is_empty():
+		return {}
+
+	var rig_node := Node3D.new()
+	rig_node.name = ("Rig_" + preset_name).validate_node_name()
+	add_child(rig_node)
+
+	var beast_root := beast["root"] as Node3D
+	rig_node.add_child(beast_root)
+
+	var trl := spawn_trailer(trailer_key, trailer_slots) if trailer_key != "" else {}
+	var trl_root: Node3D = null
+	if not trl.is_empty():
+		trl_root = trl["root"] as Node3D
+		rig_node.add_child(trl_root)
+
+	var rig := {
+		"preset": preset_name,
+		"container": rig_node,
+		"beast": beast,
+		"beast_root": beast_root,
+		"trailer": trl,
+		"trailer_root": trl_root,
+		"loop": bool(cfg.get("loop", false)),
+	}
+	active_rigs.append(rig)
+	return rig
+
+
+static func _sample_polyline(pts: PackedVector3Array, dist_s: float, loop_path: bool = false) -> Dictionary:
+	var n := pts.size()
+	if n == 0:
+		return {"pos": Vector3.ZERO, "tan": Vector3(0.0, 0.0, 1.0)}
+	if n == 1:
+		return {"pos": pts[0], "tan": Vector3(0.0, 0.0, 1.0)}
+
+	var total := 0.0
+	var seg_lens := PackedFloat32Array()
+	seg_lens.resize(n - 1)
+	for i: int in range(n - 1):
+		var d := pts[i].distance_to(pts[i + 1])
+		seg_lens[i] = d
+		total += d
+	if total <= 1e-5:
+		return {"pos": pts[0], "tan": Vector3(0.0, 0.0, 1.0)}
+
+	var s := fposmod(dist_s, total) if loop_path else clampf(dist_s, 0.0, total)
+	var acc := 0.0
+	for i: int in range(n - 1):
+		var sl := seg_lens[i]
+		if sl <= 1e-6:
+			continue
+		if s <= acc + sl or i == n - 2:
+			var u := clampf((s - acc) / sl, 0.0, 1.0)
+			var p := pts[i].lerp(pts[i + 1], u)
+			var dir := (pts[i + 1] - pts[i]) / sl
+			return {"pos": p, "tan": dir}
+		acc += sl
+	var last_dir := (pts[n - 1] - pts[n - 2]).normalized()
+	if last_dir.length_squared() < 0.25:
+		last_dir = Vector3(0.0, 0.0, 1.0)
+	return {"pos": pts[n - 1], "tan": last_dir}
+
+
+static func _set_node_world_or_local(n: Node3D, xf: Transform3D) -> void:
+	if n == null:
+		return
+	if n.is_inside_tree():
+		n.global_transform = xf
+	else:
+		var p := n.get_parent()
+		if p is Node3D:
+			n.transform = (p as Node3D).transform.affine_inverse() * xf
+		else:
+			n.transform = xf
+
+
+static func _get_node_world_or_local_pos(n: Node3D, stop_at: Node3D = null) -> Vector3:
+	if n == null:
+		return Vector3.ZERO
+	if n.is_inside_tree():
+		return n.global_position
+	var xf := Transform3D.IDENTITY
+	var cur: Node = n
+	while cur != null and cur != stop_at:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf.origin
+
+
+func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: float, speed_mps: float, dt: float) -> void:
+	if rig.is_empty() or pts_3d.is_empty():
+		return
+	var beast: Dictionary = rig.get("beast", {}) as Dictionary
+	var beast_root := rig.get("beast_root") as Node3D
+	if beast_root == null or not is_instance_valid(beast_root):
+		return
+
+	var loop_path := bool(rig.get("loop", false))
+	var b_sample := _sample_polyline(pts_3d, dist_s, loop_path)
+	var b_pos := b_sample["pos"] as Vector3
+	var b_tan := b_sample["tan"] as Vector3
+	var horiz_len := Vector2(b_tan.x, b_tan.z).length()
+	var b_yaw := atan2(b_tan.x, b_tan.z) if horiz_len > 1e-5 else 0.0
+	var b_pitch := atan2(b_tan.y, maxf(horiz_len, 1e-4))
+	var b_basis := Basis(Vector3.UP, b_yaw) * Basis(Vector3.RIGHT, -b_pitch)
+	_set_node_world_or_local(beast_root, Transform3D(b_basis, b_pos))
+
+	# Advance rigged fauna AnimationPlayer manually (`walk` / `fly` / `idle_graze`)
+	var ap := beast.get("anim_player") as AnimationPlayer
+	if ap != null and is_instance_valid(ap):
+		var moving := absf(speed_mps) >= 0.05
+		var flying := bool(beast.get("flying", false))
+		var target_clip := "fly" if (flying and ap.has_animation("fly")) else (str(beast.get("move_clip", "walk")) if moving else str(beast.get("idle_clip", "idle_graze")))
+		if str(beast.get("current_clip", "")) != target_clip and target_clip != "" and ap.has_animation(target_clip):
+			ap.play(target_clip, 0.20)
+			beast["current_clip"] = target_clip
+		elif not ap.is_playing() and target_clip != "" and ap.has_animation(target_clip):
+			ap.play(target_clip)
+			beast["current_clip"] = target_clip
+		var stride := maxf(0.25, float(beast.get("stride_mps", 1.4)))
+		var anim_rate := clampf(absf(speed_mps) / stride, 0.55, 2.25) if moving else 1.0
+		if dt > 0.0:
+			ap.advance(dt * anim_rate)
+
+	# Articulate hitched trailer toward `HitchSocket` and roll `Pivot_Wheel_*`
+	var trl_root := rig.get("trailer_root") as Node3D
+	var trl: Dictionary = rig.get("trailer", {}) as Dictionary
+	if trl_root == null or not is_instance_valid(trl_root) or trl.is_empty():
+		return
+
+	var wb := maxf(0.8, float(trl.get("wheelbase_m", 2.6)))
+	var t_sample := _sample_polyline(pts_3d, dist_s - wb, loop_path)
+	var t_pos := t_sample["pos"] as Vector3
+
+	var hitch_sock := beast.get("hitch_socket") as Node3D
+	var container := rig.get("container") as Node3D
+	var hitch_world := _get_node_world_or_local_pos(hitch_sock, container) if hitch_sock != null else (b_pos + b_basis.z * 0.45 + Vector3(0.0, 1.15, 0.0))
+
+	# Anchor ground height at `t_pos`, yawing horizontally toward `hitch_world` and pitching drawbar mildly toward terrain/yoke slope
+	var to_hitch := hitch_world - t_pos
+	var h_xz := Vector2(to_hitch.x, to_hitch.z).length()
+	var t_yaw := atan2(to_hitch.x, to_hitch.z) if h_xz > 1e-4 else b_yaw
+	var t_tan := t_sample["tan"] as Vector3
+	var t_horiz := Vector2(t_tan.x, t_tan.z).length()
+	var road_pitch := atan2(t_tan.y, maxf(t_horiz, 1e-4))
+	# Couple drawbar pitch subtly toward the beast hitch elevation delta relative to nominal yoke height
+	var hitch_local_y := 0.85
+	var trl_hitch := trl.get("hitch_node") as Node3D
+	if trl_hitch != null:
+		hitch_local_y = trl_hitch.position.y
+	var dy_drawbar := (hitch_world.y - (t_pos.y + hitch_local_y))
+	var drawbar_pitch := clampf(atan2(dy_drawbar, maxf(h_xz, 0.8)), -0.35, 0.35)
+	var final_pitch := lerpf(road_pitch, road_pitch + drawbar_pitch * 0.45, 1.0)
+	var yaw_off := float(trl.get("yaw_offset", 0.0))
+	var pitch_sign := -1.0 if absf(yaw_off) < 1.5 else 1.0
+	var t_basis := Basis(Vector3.UP, t_yaw + yaw_off) * Basis(Vector3.RIGHT, pitch_sign * final_pitch)
+	_set_node_world_or_local(trl_root, Transform3D(t_basis, t_pos))
+
+	# Spin trailer wheels by `ds / wheel_radius`
+	var ds := speed_mps * dt
+	if absf(ds) > 1e-6:
+		var w_rad := maxf(0.12, float(trl.get("wheel_radius", 0.55)))
+		var spin_sign := 1.0 if absf(yaw_off) < 1.5 else -1.0
+		var d_theta := spin_sign * (ds / w_rad)
+		var wheels: Array = trl.get("wheels", []) as Array
+		for w_v: Variant in wheels:
+			var wn := w_v as Node3D
+			if wn != null and is_instance_valid(wn):
+				wn.rotation.x = wrapf(wn.rotation.x + d_theta, -PI, PI)
+
+	var t_ap := trl.get("anim_player") as AnimationPlayer
+	if t_ap != null and is_instance_valid(t_ap) and dt > 0.0 and absf(speed_mps) >= 0.05:
+		if t_ap.has_animation("roll_road_loop") and not t_ap.is_playing():
+			t_ap.play("roll_road_loop")
+		if t_ap.is_playing():
+			t_ap.advance(dt)

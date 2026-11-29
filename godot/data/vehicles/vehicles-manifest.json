@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 10,
-  "totalPieces": 624,
-  "totalPrototypes": 753,
-  "totalTris": 3718913,
+  "totalPieces": 634,
+  "totalPrototypes": 763,
+  "totalTris": 3756545,
   "order": [
     "ringsea",
     "port-ships",
@@ -13274,16 +13274,17 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 204,
-      "protoCount": 204,
-      "totalTris": 228360,
-      "bytes": 13680192,
+      "pieceCount": 214,
+      "protoCount": 214,
+      "totalTris": 265992,
+      "bytes": 15271532,
       "cultures": [
         "ancient",
         "ancients-salvage",
         "ashnomad",
         "beast-rider",
         "dalab",
+        "dasri",
         "eastabyss",
         "eternian",
         "fellgang",
@@ -13293,6 +13294,7 @@
         "iziz",
         "jimjam",
         "khaayken",
+        "kimr",
         "lizardmen",
         "nomad",
         "order",
@@ -13338,11 +13340,16 @@
         "br_h_viewing_stand",
         "br_h_nest",
         "br_h_guard_shelter",
+        "dalab_common_lizard_stall_trough",
+        "dalab_trade_stall",
+        "dalab_works_hull_stocks",
         "dalab_court_reformation_couch",
-        "dalab_common_counter",
-        "dalab_court_stone_bed",
-        "dalab_poor_metate",
-        "dalab_court_cabinet_bank",
+        "dalab_trade_kiln",
+        "dasri_halite_tally_scale",
+        "dasri_tannur_double_oven",
+        "dasri_incense_sorting_table",
+        "dasri_mafraj_diwan",
+        "dasri_gypsum_cupboard",
         "abyss_umbrella_canopy",
         "eastabyss_tent_rug",
         "abyss_crystal_ring",
@@ -13353,11 +13360,11 @@
         "eternian_common_bunk",
         "eternian_common_arms_rack",
         "eternian_common_weighing_scale",
+        "fellgang_common_ropewalk_frame",
         "fellgang_common_tanning_frame",
         "fellgang_common_felt_loom",
-        "fellgang_common_count_board",
-        "fellgang_common_mealing_bins",
-        "fellgang_common_bed",
+        "fellgang_common_icehouse_saw_block",
+        "fellgang_common_malachite_cold_bench",
         "generic_trade_stall",
         "generic_trade_kiln",
         "generic_trade_forge",
@@ -13397,16 +13404,21 @@
         "iziz_common_lift_platform",
         "iziz_shield_emitter",
         "iziz_statue",
+        "jimjam_common_almanac_press",
+        "jimjam_court_bath_pool",
+        "jimjam_common_paper_vat",
+        "jimjam_court_telescope",
         "jimjam_common_brick_mould",
-        "jimjam_common_bed",
-        "jimjam_court_gaddi",
-        "jimjam_court_jhula",
-        "jimjam_court_jharokha_seat",
         "khaayken_common_loom",
         "khaayken_common_comb_stand",
         "khaayken_poor_robes",
         "khaayken_court_high_seat",
         "khaayken_court_clan_bench",
+        "kimr_poor_drying_rack",
+        "kimr_court_tally_hide_frame",
+        "kimr_poor_mealing_metate",
+        "kimr_court_hawrog_skull_throne",
+        "kimr_court_funeral_bier",
         "lizardmen_trade_stall",
         "lizardmen_works_hull_stocks",
         "lizardmen_trade_kiln",
@@ -13432,11 +13444,11 @@
         "post-apoc_trade_forge",
         "post-apoc_trade_press",
         "post-apoc_trade_vat",
+        "pylon_council_table",
+        "pylon_assay_scale",
         "pylon_court_platform_bed",
         "pylon_common_weapon_rack",
         "pylon_common_hearth_block",
-        "pylon_common_banquette",
-        "pylon_common_armour_stand",
         "reedlake_court_bed",
         "reedlake_court_carpet",
         "reedlake_court_hearth",
@@ -13501,7 +13513,7 @@
         "xanadu_court_council_table",
         "xanadu_court_peacock_throne",
         "xanadu_court_state_bed",
-        "xanadu_court_hammam_slab",
+        "xanadu_court_great_wheel",
         "job_bales",
         "yuni_common_kilim",
         "yuni_common_tavern_table",
@@ -14084,6 +14096,90 @@
             1.06
           ]
         },
+        "dalab_common_lizard_stall_trough": {
+          "key": "dalab_common_lizard_stall_trough",
+          "name": "Daranch oak lizard-stall partition and stone manger",
+          "culture": "dalab",
+          "family": "pen",
+          "role": "trade: herding",
+          "blurb": "Daranch oak lizard-stall partition and stone manger (dalab, herding).",
+          "w": 2.36,
+          "d": 2.58,
+          "h": 1.54,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.54,
+          "tris": 884,
+          "bounds": [
+            -1.18,
+            0,
+            -1.29,
+            1.18,
+            1.54,
+            1.29
+          ]
+        },
+        "dalab_trade_stall": {
+          "key": "dalab_trade_stall",
+          "name": "Lizard stall",
+          "culture": "dalab",
+          "family": "pen",
+          "role": "trade: trading",
+          "blurb": "Lizard stall (dalab, trading).",
+          "w": 2.22,
+          "d": 2.79,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 408,
+          "bounds": [
+            -1.11,
+            0,
+            -1.395,
+            1.11,
+            1.6,
+            1.395
+          ]
+        },
+        "dalab_works_hull_stocks": {
+          "key": "dalab_works_hull_stocks",
+          "name": "Lake barge on its stocks",
+          "culture": "dalab",
+          "family": "workstation",
+          "role": "trade: shipwrighting",
+          "blurb": "Lake barge on its stocks (dalab, shipwrighting).",
+          "w": 3.464,
+          "d": 1.559,
+          "h": 1.443,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.443,
+          "tris": 628,
+          "bounds": [
+            -1.732,
+            0,
+            -0.78,
+            1.732,
+            1.443,
+            0.78
+          ]
+        },
         "dalab_court_reformation_couch": {
           "key": "dalab_court_reformation_couch",
           "name": "Genepriest's couch of Reformation",
@@ -14112,16 +14208,16 @@
             0.425
           ]
         },
-        "dalab_common_counter": {
-          "key": "dalab_common_counter",
-          "name": "Trader's counter and scales",
+        "dalab_trade_kiln": {
+          "key": "dalab_trade_kiln",
+          "name": "Terracotta beehive kiln",
           "culture": "dalab",
-          "family": "counter",
-          "role": "trade: trading",
-          "blurb": "Trader's counter and scales (dalab, trading).",
-          "w": 2,
-          "d": 0.7,
-          "h": 1.38,
+          "family": "stove",
+          "role": "trade: pottery",
+          "blurb": "Terracotta beehive kiln (dalab, pottery).",
+          "w": 1.36,
+          "d": 1.36,
+          "h": 2,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -14129,55 +14225,27 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 1.38,
-          "tris": 556,
+          "airH": 2,
+          "tris": 448,
           "bounds": [
-            -1,
+            -0.68,
             0,
-            -0.35,
-            1,
-            1.38,
-            0.35
+            -0.68,
+            0.68,
+            2,
+            0.68
           ]
         },
-        "dalab_court_stone_bed": {
-          "key": "dalab_court_stone_bed",
-          "name": "Noble's stone bed",
-          "culture": "dalab",
-          "family": "bed",
-          "role": "bed",
-          "blurb": "Noble's stone bed (dalab).",
-          "w": 1.7,
-          "d": 2.215,
-          "h": 1.41,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 1.41,
-          "tris": 520,
-          "bounds": [
-            -0.85,
-            0,
-            -1.108,
-            0.85,
-            1.41,
-            1.107
-          ]
-        },
-        "dalab_poor_metate": {
-          "key": "dalab_poor_metate",
-          "name": "Metate and mano",
-          "culture": "dalab",
+        "dasri_halite_tally_scale": {
+          "key": "dasri_halite_tally_scale",
+          "name": "Train of Jabal halite slab steelyard and split-tallies",
+          "culture": "dasri",
           "family": "workstation",
-          "role": "trade: milling",
-          "blurb": "Metate and mano (dalab, milling).",
-          "w": 0.9,
-          "d": 0.7,
-          "h": 0.249,
+          "role": "trade: salt",
+          "blurb": "Train of Jabal halite slab steelyard and split-tallies (dasri, salt).",
+          "w": 1.68,
+          "d": 0.9,
+          "h": 1.77,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -14185,27 +14253,27 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 0.249,
-          "tris": 328,
+          "airH": 1.77,
+          "tris": 746,
           "bounds": [
-            -0.45,
+            -0.84,
             0,
-            -0.35,
-            0.45,
-            0.249,
-            0.35
+            -0.45,
+            0.84,
+            1.77,
+            0.45
           ]
         },
-        "dalab_court_cabinet_bank": {
-          "key": "dalab_court_cabinet_bank",
-          "name": "The God's cabinet bank",
-          "culture": "dalab",
-          "family": "shrine",
-          "role": "shrine",
-          "blurb": "The God's cabinet bank (dalab).",
-          "w": 2.4,
-          "d": 0.8,
-          "h": 2.3,
+        "dasri_tannur_double_oven": {
+          "key": "dasri_tannur_double_oven",
+          "name": "Whitewashed qadad double tannur bread oven",
+          "culture": "dasri",
+          "family": "stove",
+          "role": "trade: baking",
+          "blurb": "Whitewashed qadad double tannur bread oven (dasri, baking).",
+          "w": 1.92,
+          "d": 1.015,
+          "h": 1.24,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -14213,15 +14281,99 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 2.3,
-          "tris": 1384,
+          "airH": 1.24,
+          "tris": 1798,
           "bounds": [
-            -1.2,
+            -0.96,
             0,
-            -0.4,
-            1.2,
-            2.3,
-            0.4
+            -0.507,
+            0.96,
+            1.24,
+            0.507
+          ]
+        },
+        "dasri_incense_sorting_table": {
+          "key": "dasri_incense_sorting_table",
+          "name": "Carved cedar mantis-resin and incense sorting table",
+          "culture": "dasri",
+          "family": "workstation",
+          "role": "trade: trading",
+          "blurb": "Carved cedar mantis-resin and incense sorting table (dasri, trading).",
+          "w": 1.66,
+          "d": 0.88,
+          "h": 0.926,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.926,
+          "tris": 4742,
+          "bounds": [
+            -0.83,
+            0,
+            -0.44,
+            0.83,
+            0.926,
+            0.44
+          ]
+        },
+        "dasri_mafraj_diwan": {
+          "key": "dasri_mafraj_diwan",
+          "name": "Mafraj belvedere diwan and qamariya panel",
+          "culture": "dasri",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Mafraj belvedere diwan and qamariya panel (dasri).",
+          "w": 2.35,
+          "d": 1.045,
+          "h": 1.86,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.86,
+          "tris": 7304,
+          "bounds": [
+            -1.175,
+            0,
+            -0.523,
+            1.175,
+            1.86,
+            0.522
+          ]
+        },
+        "dasri_gypsum_cupboard": {
+          "key": "dasri_gypsum_cupboard",
+          "name": "Carved juss gypsum and cedar wall cupboard",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Carved juss gypsum and cedar wall cupboard (dasri).",
+          "w": 1.28,
+          "d": 0.467,
+          "h": 1.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.96,
+          "tris": 1524,
+          "bounds": [
+            -0.64,
+            0,
+            -0.234,
+            0.64,
+            1.96,
+            0.234
           ]
         },
         "abyss_umbrella_canopy": {
@@ -14504,6 +14656,34 @@
             0.4
           ]
         },
+        "fellgang_common_ropewalk_frame": {
+          "key": "fellgang_common_ropewalk_frame",
+          "name": "Blakhed ropewalk strand-twister jack and laying top",
+          "culture": "fellgang",
+          "family": "workstation",
+          "role": "trade: ropemaking",
+          "blurb": "Blakhed ropewalk strand-twister jack and laying top (fellgang, ropemaking).",
+          "w": 2.257,
+          "d": 0.718,
+          "h": 1.35,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.35,
+          "tris": 1268,
+          "bounds": [
+            -1.128,
+            0,
+            -0.359,
+            1.128,
+            1.35,
+            0.359
+          ]
+        },
         "fellgang_common_tanning_frame": {
           "key": "fellgang_common_tanning_frame",
           "name": "Tanning frame",
@@ -14560,44 +14740,16 @@
             0.282
           ]
         },
-        "fellgang_common_count_board": {
-          "key": "fellgang_common_count_board",
-          "name": "The count board: the tolls tallied",
-          "culture": "fellgang",
-          "family": "board",
-          "role": "trade: customs",
-          "blurb": "The count board: the tolls tallied (fellgang, customs).",
-          "w": 1.8,
-          "d": 0.2,
-          "h": 1.82,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 1.82,
-          "tris": 968,
-          "bounds": [
-            -0.9,
-            0,
-            -0.088,
-            0.9,
-            1.82,
-            0.088
-          ]
-        },
-        "fellgang_common_mealing_bins": {
-          "key": "fellgang_common_mealing_bins",
-          "name": "Mealing bins with their grinding slabs",
+        "fellgang_common_icehouse_saw_block": {
+          "key": "fellgang_common_icehouse_saw_block",
+          "name": "Chimes-Gorge glacier ice sawbuck, tongs and coal-moss chest",
           "culture": "fellgang",
           "family": "workstation",
-          "role": "trade: milling",
-          "blurb": "Mealing bins with their grinding slabs (fellgang, milling).",
-          "w": 1.571,
-          "d": 0.58,
-          "h": 0.42,
+          "role": "trade: warehousing",
+          "blurb": "Chimes-Gorge glacier ice sawbuck, tongs and coal-moss chest (fellgang, warehousing).",
+          "w": 1.516,
+          "d": 0.85,
+          "h": 1.165,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -14605,27 +14757,27 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 0.42,
-          "tris": 1056,
+          "airH": 1.165,
+          "tris": 204,
           "bounds": [
-            -0.786,
+            -0.758,
             0,
-            -0.29,
-            0.785,
-            0.42,
-            0.29
+            -0.425,
+            0.758,
+            1.165,
+            0.425
           ]
         },
-        "fellgang_common_bed": {
-          "key": "fellgang_common_bed",
-          "name": "Raised bed with a bone headboard",
+        "fellgang_common_malachite_cold_bench": {
+          "key": "fellgang_common_malachite_cold_bench",
+          "name": "Copper-Glacier malachite cold-smithing bench and stake anvil",
           "culture": "fellgang",
-          "family": "bed",
-          "role": "bed",
-          "blurb": "Raised bed with a bone headboard (fellgang).",
-          "w": 1.4,
-          "d": 2.07,
-          "h": 1.2,
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Copper-Glacier malachite cold-smithing bench and stake anvil (fellgang, smithing).",
+          "w": 1.76,
+          "d": 0.767,
+          "h": 1.21,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -14633,15 +14785,15 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 1.2,
-          "tris": 288,
+          "airH": 1.21,
+          "tris": 1688,
           "bounds": [
-            -0.7,
+            -0.88,
             0,
-            -1.035,
-            0.7,
-            1.2,
-            1.035
+            -0.384,
+            0.88,
+            1.21,
+            0.384
           ]
         },
         "generic_trade_stall": {
@@ -15736,6 +15888,118 @@
             2.91
           ]
         },
+        "jimjam_common_almanac_press": {
+          "key": "jimjam_common_almanac_press",
+          "name": "Royal Almanac woodblock screw press",
+          "culture": "jimjam",
+          "family": "workstation",
+          "role": "trade: scribing",
+          "blurb": "Royal Almanac woodblock screw press (jimjam, scribing).",
+          "w": 1.38,
+          "d": 0.99,
+          "h": 1.91,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.91,
+          "tris": 646,
+          "bounds": [
+            -0.69,
+            0,
+            -0.495,
+            0.69,
+            1.91,
+            0.495
+          ]
+        },
+        "jimjam_court_bath_pool": {
+          "key": "jimjam_court_bath_pool",
+          "name": "Stepped brick-and-marble lotus bath basin",
+          "culture": "jimjam",
+          "family": "fountain",
+          "role": "fountain",
+          "blurb": "Stepped brick-and-marble lotus bath basin (jimjam).",
+          "w": 2.84,
+          "d": 2.24,
+          "h": 0.675,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.675,
+          "tris": 1316,
+          "bounds": [
+            -1.42,
+            0,
+            -1.12,
+            1.42,
+            0.675,
+            1.12
+          ]
+        },
+        "jimjam_common_paper_vat": {
+          "key": "jimjam_common_paper_vat",
+          "name": "Monsoon rag-pulp vat and bamboo deckles",
+          "culture": "jimjam",
+          "family": "workstation",
+          "role": "trade: scribing",
+          "blurb": "Monsoon rag-pulp vat and bamboo deckles (jimjam, scribing).",
+          "w": 1.65,
+          "d": 1.056,
+          "h": 0.955,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.955,
+          "tris": 372,
+          "bounds": [
+            -0.825,
+            0,
+            -0.528,
+            0.825,
+            0.955,
+            0.528
+          ]
+        },
+        "jimjam_court_telescope": {
+          "key": "jimjam_court_telescope",
+          "name": "The Raja's Eye brass and emerald refractor",
+          "culture": "jimjam",
+          "family": "monument",
+          "role": "monument",
+          "blurb": "The Raja's Eye brass and emerald refractor (jimjam).",
+          "w": 1.32,
+          "d": 2.272,
+          "h": 2.381,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.381,
+          "tris": 1164,
+          "bounds": [
+            -0.66,
+            0,
+            -1.136,
+            0.66,
+            2.381,
+            1.136
+          ]
+        },
         "jimjam_common_brick_mould": {
           "key": "jimjam_common_brick_mould",
           "name": "Brick-moulding table",
@@ -15762,118 +16026,6 @@
             0.86,
             0.95,
             0.4
-          ]
-        },
-        "jimjam_common_bed": {
-          "key": "jimjam_common_bed",
-          "name": "Teak bed with a turquoise canopy",
-          "culture": "jimjam",
-          "family": "bed",
-          "role": "bed",
-          "blurb": "Teak bed with a turquoise canopy (jimjam).",
-          "w": 1.517,
-          "d": 2.091,
-          "h": 2.15,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 2.15,
-          "tris": 2236,
-          "bounds": [
-            -0.758,
-            0,
-            -1.046,
-            0.758,
-            2.15,
-            1.046
-          ]
-        },
-        "jimjam_court_gaddi": {
-          "key": "jimjam_court_gaddi",
-          "name": "Gilded gaddi with its bolsters",
-          "culture": "jimjam",
-          "family": "chair",
-          "role": "chair",
-          "blurb": "Gilded gaddi with its bolsters (jimjam).",
-          "w": 2,
-          "d": 1.411,
-          "h": 1.58,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 1.58,
-          "tris": 2378,
-          "bounds": [
-            -1,
-            0,
-            -0.706,
-            1,
-            1.58,
-            0.706
-          ]
-        },
-        "jimjam_court_jhula": {
-          "key": "jimjam_court_jhula",
-          "name": "Gilt jhula swing",
-          "culture": "jimjam",
-          "family": "seating",
-          "role": "seating",
-          "blurb": "Gilt jhula swing (jimjam).",
-          "w": 2,
-          "d": 0.9,
-          "h": 2.39,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 2.39,
-          "tris": 1644,
-          "bounds": [
-            -1,
-            0,
-            -0.45,
-            1,
-            2.39,
-            0.45
-          ]
-        },
-        "jimjam_court_jharokha_seat": {
-          "key": "jimjam_court_jharokha_seat",
-          "name": "Jharokha window seat",
-          "culture": "jimjam",
-          "family": "seating",
-          "role": "seating",
-          "blurb": "Jharokha window seat (jimjam).",
-          "w": 1.6,
-          "d": 0.9,
-          "h": 2.45,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 2.45,
-          "tris": 1396,
-          "bounds": [
-            -0.8,
-            0,
-            -0.45,
-            0.8,
-            2.45,
-            0.45
           ]
         },
         "khaayken_common_loom": {
@@ -16016,13 +16168,153 @@
             0.3
           ]
         },
+        "kimr_poor_drying_rack": {
+          "key": "kimr_poor_drying_rack",
+          "name": "Larch and mammoth-rib jerky and hide rack",
+          "culture": "kimr",
+          "family": "rack",
+          "role": "trade: tanning",
+          "blurb": "Larch and mammoth-rib jerky and hide rack (kimr, tanning).",
+          "w": 1.767,
+          "d": 0.614,
+          "h": 1.884,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.884,
+          "tris": 366,
+          "bounds": [
+            -0.883,
+            0,
+            -0.307,
+            0.883,
+            1.884,
+            0.307
+          ]
+        },
+        "kimr_court_tally_hide_frame": {
+          "key": "kimr_court_tally_hide_frame",
+          "name": "Spring Count stretched hide frame with strokes-of-five tallies",
+          "culture": "kimr",
+          "family": "board",
+          "role": "trade: herding",
+          "blurb": "Spring Count stretched hide frame with strokes-of-five tallies (kimr, herding).",
+          "w": 1.8,
+          "d": 0.2,
+          "h": 1.75,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.75,
+          "tris": 558,
+          "bounds": [
+            -0.9,
+            0,
+            -0.038,
+            0.9,
+            1.75,
+            0.038
+          ]
+        },
+        "kimr_poor_mealing_metate": {
+          "key": "kimr_poor_mealing_metate",
+          "name": "Chaos-stone slab metate and seed tray",
+          "culture": "kimr",
+          "family": "workstation",
+          "role": "trade: milling",
+          "blurb": "Chaos-stone slab metate and seed tray (kimr, milling).",
+          "w": 1,
+          "d": 0.725,
+          "h": 0.34,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.34,
+          "tris": 534,
+          "bounds": [
+            -0.5,
+            0,
+            -0.362,
+            0.5,
+            0.34,
+            0.363
+          ]
+        },
+        "kimr_court_hawrog_skull_throne": {
+          "key": "kimr_court_hawrog_skull_throne",
+          "name": "Hawrog war-king throne of mammoth tusks and Awrog skull",
+          "culture": "kimr",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Hawrog war-king throne of mammoth tusks and Awrog skull (kimr).",
+          "w": 1.589,
+          "d": 1,
+          "h": 2.429,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.429,
+          "tris": 1490,
+          "bounds": [
+            -0.794,
+            0,
+            -0.5,
+            0.794,
+            2.429,
+            0.5
+          ]
+        },
+        "kimr_court_funeral_bier": {
+          "key": "kimr_court_funeral_bier",
+          "name": "Go Awd mammoth-pole and tusker-hide funeral bier",
+          "culture": "kimr",
+          "family": "tomb",
+          "role": "tomb",
+          "blurb": "Go Awd mammoth-pole and tusker-hide funeral bier (kimr).",
+          "w": 1.101,
+          "d": 2.44,
+          "h": 0.882,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.882,
+          "tris": 1784,
+          "bounds": [
+            -0.55,
+            0,
+            -1.22,
+            0.55,
+            0.882,
+            1.22
+          ]
+        },
         "lizardmen_trade_stall": {
           "key": "lizardmen_trade_stall",
-          "name": "Beast pen",
+          "name": "Hexapod and lizard pen",
           "culture": "lizardmen",
           "family": "pen",
           "role": "trade: trading",
-          "blurb": "Beast pen (lizardmen, trading).",
+          "blurb": "Hexapod and lizard pen (lizardmen, trading).",
           "w": 2.22,
           "d": 2.79,
           "h": 1.606,
@@ -16046,11 +16338,11 @@
         },
         "lizardmen_works_hull_stocks": {
           "key": "lizardmen_works_hull_stocks",
-          "name": "Dugout on its stocks",
+          "name": "Eleven-rib reed barge on stocks",
           "culture": "lizardmen",
           "family": "workstation",
           "role": "trade: shipwrighting",
-          "blurb": "Dugout on its stocks (lizardmen, shipwrighting).",
+          "blurb": "Eleven-rib reed barge on stocks (lizardmen, shipwrighting).",
           "w": 3.464,
           "d": 1.559,
           "h": 1.443,
@@ -16074,11 +16366,11 @@
         },
         "lizardmen_trade_kiln": {
           "key": "lizardmen_trade_kiln",
-          "name": "Clay kiln",
+          "name": "Mohenjo-daro brick kiln",
           "culture": "lizardmen",
           "family": "stove",
           "role": "trade: pottery",
-          "blurb": "Clay kiln (lizardmen, pottery).",
+          "blurb": "Mohenjo-daro brick kiln (lizardmen, pottery).",
           "w": 1.36,
           "d": 1.36,
           "h": 2,
@@ -16102,11 +16394,11 @@
         },
         "lizardmen_works_bread_oven": {
           "key": "lizardmen_works_bread_oven",
-          "name": "Clay oven",
+          "name": "Baked-brick yam oven",
           "culture": "lizardmen",
           "family": "stove",
           "role": "trade: baking",
-          "blurb": "Clay oven (lizardmen, baking).",
+          "blurb": "Baked-brick yam oven (lizardmen, baking).",
           "w": 1.433,
           "d": 1.424,
           "h": 2,
@@ -16130,11 +16422,11 @@
         },
         "lizardmen_trade_forge": {
           "key": "lizardmen_trade_forge",
-          "name": "Basalt forge",
+          "name": "Bronze-casting hearth",
           "culture": "lizardmen",
           "family": "stove",
           "role": "trade: smithing",
-          "blurb": "Basalt forge (lizardmen, smithing).",
+          "blurb": "Bronze-casting hearth (lizardmen, smithing).",
           "w": 1.5,
           "d": 1,
           "h": 2.2,
@@ -16716,6 +17008,62 @@
             0.58
           ]
         },
+        "pylon_council_table": {
+          "key": "pylon_council_table",
+          "name": "Guild masters' concrete-and-walnut council table",
+          "culture": "pylon",
+          "family": "table",
+          "role": "table",
+          "blurb": "Guild masters' concrete-and-walnut council table (pylon).",
+          "w": 3.26,
+          "d": 1.663,
+          "h": 0.88,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.88,
+          "tris": 12664,
+          "bounds": [
+            -1.63,
+            0,
+            -0.831,
+            1.63,
+            0.88,
+            0.831
+          ]
+        },
+        "pylon_assay_scale": {
+          "key": "pylon_assay_scale",
+          "name": "Salvage tithe steel beam balance",
+          "culture": "pylon",
+          "family": "workstation",
+          "role": "trade: customs",
+          "blurb": "Salvage tithe steel beam balance (pylon, customs).",
+          "w": 1.44,
+          "d": 0.72,
+          "h": 1.54,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.54,
+          "tris": 1006,
+          "bounds": [
+            -0.72,
+            0,
+            -0.36,
+            0.72,
+            1.54,
+            0.36
+          ]
+        },
         "pylon_court_platform_bed": {
           "key": "pylon_court_platform_bed",
           "name": "Walnut platform bed",
@@ -16798,62 +17146,6 @@
             0.9,
             1.5,
             0.46
-          ]
-        },
-        "pylon_common_banquette": {
-          "key": "pylon_common_banquette",
-          "name": "Leather banquette",
-          "culture": "pylon",
-          "family": "bench",
-          "role": "bench",
-          "blurb": "Leather banquette (pylon).",
-          "w": 2.4,
-          "d": 0.75,
-          "h": 0.85,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 0.85,
-          "tris": 60,
-          "bounds": [
-            -1.2,
-            0,
-            -0.375,
-            1.2,
-            0.85,
-            0.375
-          ]
-        },
-        "pylon_common_armour_stand": {
-          "key": "pylon_common_armour_stand",
-          "name": "Pylon armour on a stand",
-          "culture": "pylon",
-          "family": "rack",
-          "role": "rack",
-          "blurb": "Pylon armour on a stand (pylon).",
-          "w": 0.7,
-          "d": 0.46,
-          "h": 1.8,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 1.8,
-          "tris": 1108,
-          "bounds": [
-            -0.35,
-            0,
-            -0.23,
-            0.35,
-            1.8,
-            0.23
           ]
         },
         "reedlake_court_bed": {
@@ -18648,16 +18940,16 @@
             1.9
           ]
         },
-        "xanadu_court_hammam_slab": {
-          "key": "xanadu_court_hammam_slab",
-          "name": "The hot stone (göbektaşı) of the hammam",
+        "xanadu_court_great_wheel": {
+          "key": "xanadu_court_great_wheel",
+          "name": "The Great Wheel (three men high, water-turned)",
           "culture": "xanadu",
-          "family": "fountain",
-          "role": "fountain",
-          "blurb": "The hot stone (göbektaşı) of the hammam (xanadu).",
-          "w": 3.4,
-          "d": 3.4,
-          "h": 0.592,
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "The Great Wheel (three men high, water-turned) (xanadu).",
+          "w": 2.76,
+          "d": 2.76,
+          "h": 5.37,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -18665,15 +18957,15 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 0.592,
-          "tris": 284,
+          "airH": 5.37,
+          "tris": 8296,
           "bounds": [
-            -1.7,
+            -1.38,
             0,
-            -1.7,
-            1.7,
-            0.592,
-            1.7
+            -1.38,
+            1.38,
+            5.37,
+            1.38
           ]
         },
         "job_bales": {

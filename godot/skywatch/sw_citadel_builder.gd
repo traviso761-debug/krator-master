@@ -1317,6 +1317,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 					interiors.build_cane_mora(grp, Vector3(0.0, 24.36, 4.85))
 					loaded_rajas_glb = true
 
+	var coude_m: Node3D = grp.find_child("CoudeEyepieceMarker", true, false) as Node3D if loaded_rajas_glb else null
 	if not loaded_rajas_glb:
 		# Fallback procedural pier, barrel & Coudé console if GLB is unavailable
 		_add_cyl(grp, Vector3(0.0, 24.62, 0.0), 2.55, 2.85, 0.52, 20, "marble", true)
@@ -1341,6 +1342,11 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 		grp.add_child(coude)
 		_add_cyl(coude, Vector3(0.0, 0.52, 0.0), 0.28, 0.38, 1.04, 12, "marble", true)
 		interiors.build_cane_mora(grp, Vector3(0.0, 24.36, 4.65))
+	if coude_m == null:
+		coude_m = Node3D.new()
+		coude_m.name = "CoudeEyepieceMarker"
+		coude_m.position = Vector3(0.0, 24.36 + 1.50, 4.05)
+		grp.add_child(coude_m)
 
 	# Longsong-Grade Observatory Chamber Furnishings (Ephemeris Bookcases, Star-Atlas Tables, Brass Diya Lamps & Wall-Davit Chained Chandeliers!)
 	for sgn_f: float in [-1.0, 1.0]:
@@ -1364,6 +1370,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 		"dome_pivot": dome_piv,
 		"barrel_pivot": barrel_piv,
 		"eyepiece_node": ep_main,
+		"coude_marker": coude_m,
 		"walk_station_pos": Vector3(0.0, base_y + 24.38, 4.8),
 		"target_kind": "visible_moons",
 		"default_az": 66.0,

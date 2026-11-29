@@ -180,7 +180,84 @@
      "exit": "ual_sit_up"
     }
    },
-   "gap": "eating seated at a table (spoon or hands to the mouth while sitting)"
+   "gap": "eating seated at a table (spoon or hands to the mouth while sitting)",
+   "by_people": {
+    "jimjam": {
+     "prop": {
+      "L": "jj_banana_leaf_rice_thali",
+      "R": "chai_glass"
+     }
+    },
+    "rustic_clansmen": {
+     "prop": {
+      "L": "ard_frostoat_bannock_cheese",
+      "R": "ard_bronze_whisky_quaich"
+     }
+    },
+    "xanadu": {
+     "prop": {
+      "R": "pleasure_sorbet_goblet",
+      "L": "pleasure_banquet_tray"
+     }
+    },
+    "xanadu_expats": {
+     "prop": {
+      "R": "pher_spiced_cacao_cup",
+      "L": "pher_cacao_cake_wedge"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "oidong_butter_tea_bowl"
+     }
+    },
+    "izani": {
+     "prop": {
+      "L": "cut_measure_melon_half"
+     }
+    },
+    "catch_twins_caravaneers": {
+     "prop": {
+      "L": "siphon_roasted_maar_yam",
+      "R": "bowl_brinelamp_gourd"
+     }
+    },
+    "dasri": {
+     "prop": {
+      "R": "dasri_qishr_jebena_pot",
+      "L": "dasri_qishr_cup"
+     }
+    },
+    "lizardmen": {
+     "prop": {
+      "R": "liz_shang_jue_spore_cup",
+      "L": "liz_pressed_lakecake_skewer"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "dalab_rattle_coffee_gourd",
+      "L": "dalab_acorn_flamecake_wedge"
+     }
+    },
+    "fellgangs": {
+     "prop": {
+      "R": "fg_wildcat_boast_aurochs_horn",
+      "L": "fg_bellseed_starberry_bannock"
+     }
+    },
+    "kimr": {
+     "prop": {
+      "R": "kimr_melyn_horn_cup",
+      "L": "kimr_wild_melyn_wedge"
+     }
+    },
+    "tungang": {
+     "prop": {
+      "L": "tungang_bait_tin_open"
+     }
+    }
+   }
   },
   "DRINK": {
    "clips": [
@@ -212,6 +289,86 @@
       "L": "cup"
      }
     }
+   },
+   "by_people": {
+    "jimjam": {
+     "prop": {
+      "R": "jj_palm_arrack_gourd"
+     }
+    },
+    "rustic_clansmen": {
+     "prop": {
+      "R": "ard_kantsi_feast_horn"
+     }
+    },
+    "xanadu": {
+     "prop": {
+      "R": "celadon_tea_bowl",
+      "L": "viridian_tea_tray"
+     }
+    },
+    "xanadu_expats": {
+     "prop": {
+      "R": "pher_spiced_cacao_cup"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "oidong_butter_tea_bowl"
+     }
+    },
+    "dasri": {
+     "prop": {
+      "R": "dasri_agave_mezcal_flask",
+      "L": "dasri_qishr_cup"
+     }
+    },
+    "yuni": {
+     "prop": {
+      "R": "yuni_billy_tea_tin"
+     }
+    },
+    "scyvoi": {
+     "prop": {
+      "R": "scyvoi_kumis_horn_flask"
+     }
+    },
+    "beast_riders": {
+     "prop": {
+      "R": "scyvoi_kumis_horn_flask"
+     }
+    },
+    "izani": {
+     "prop": {
+      "L": "dil_zeer_porous_cooler_jar"
+     }
+    },
+    "catch_twins_caravaneers": {
+     "prop": {
+      "R": "bowl_brinelamp_gourd",
+      "L": "car_lung_salt_chunk"
+     }
+    },
+    "lizardmen": {
+     "prop": {
+      "R": "liz_shang_jue_spore_cup"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "dalab_rattle_coffee_gourd"
+     }
+    },
+    "fellgangs": {
+     "prop": {
+      "R": "fg_wildcat_boast_aurochs_horn"
+     }
+    },
+    "kimr": {
+     "prop": {
+      "R": "kimr_melyn_horn_cup"
+     }
+    }
    }
   },
   "TEA": {
@@ -222,7 +379,47 @@
     "L": "cup"
    },
    "enter": "sit_down",
-   "exit": "stand_up"
+   "exit": "stand_up",
+   "by_people": {
+    "jimjam": {
+     "prop": {
+      "R": "chai_glass",
+      "L": "serving_tray"
+     }
+    },
+    "xanadu": {
+     "prop": {
+      "R": "celadon_tea_bowl",
+      "L": "viridian_tea_tray"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "oidong_butter_tea_bowl"
+     }
+    },
+    "dasri": {
+     "prop": {
+      "R": "dasri_qishr_jebena_pot",
+      "L": "dasri_qishr_cup"
+     }
+    },
+    "yuni": {
+     "prop": {
+      "R": "yuni_billy_tea_tin"
+     }
+    },
+    "rustic_clansmen": {
+     "prop": {
+      "R": "ard_bronze_whisky_quaich"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "dalab_rattle_coffee_gourd"
+     }
+    }
+   }
   },
   "SOCIALIZE": {
    "clips": [
@@ -336,7 +533,66 @@
     "push",
     "ual_push"
    ],
-   "gap": "pulling a handcart"
+   "gap": "pulling a handcart",
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "strongbow_porter_yoke"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "hist_lead_relic_caddy",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "jimjam": {
+     "prop": {
+      "L": "jj_clinker_brick_mould"
+     }
+    },
+    "rustic_clansmen": {
+     "prop": {
+      "R": "ard_bellfounder_crucible",
+      "L": "ard_cooper_croze_and_hoop"
+     }
+    },
+    "dasri": {
+     "prop": {
+      "R": "dasri_halite_adze",
+      "L": "dasri_halite_slab"
+     }
+    },
+    "catch_twins_caravaneers": {
+     "prop": {
+      "R": "twins_glyptodont_goad",
+      "L": "car_two_horns_split_tally"
+     }
+    },
+    "lizardmen": {
+     "prop": {
+      "R": "liz_bronze_salt_rake_adze",
+      "L": "liz_lakecake_reed_platter"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "dalab_lizard_drover_hook",
+      "L": "dalab_specimen_cryo_caddy"
+     }
+    },
+    "fellgangs": {
+     "prop": {
+      "R": "fg_stairman_rope_gin_hook",
+      "L": "fg_fowler_ash_egg_creel"
+     }
+    },
+    "kimr": {
+     "prop": {
+      "L": "kimr_mimbres_killhole_offering_bowl"
+     }
+    }
+   }
   },
   "LOAD": {
    "clips": [
@@ -650,6 +906,68 @@
       "R": "torch"
      }
     }
+   },
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "xan_qud_die_hammer",
+      "L": "xan_mint_assay_balance"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "hist_ink_brayer",
+      "L": "hist_woodblock_matrix"
+     }
+    },
+    "jimjam": {
+     "prop": {
+      "R": "jj_three_wheel_escapement",
+      "L": "jj_kalamkari_dye_tray"
+     }
+    },
+    "rustic_clansmen": {
+     "prop": {
+      "R": "ard_peat_flachter_spade",
+      "L": "ard_cooper_croze_and_hoop"
+     }
+    },
+    "dasri": {
+     "prop": {
+      "R": "dasri_mantis_resin_knife",
+      "L": "dasri_resin_tear_basket"
+     }
+    },
+    "catch_twins_caravaneers": {
+     "prop": {
+      "R": "car_bore_diver_lamp_hook",
+      "L": "siphon_machine_wax_ingot"
+     }
+    },
+    "lizardmen": {
+     "prop": {
+      "R": "liz_bronze_salt_rake_adze",
+      "L": "liz_crucible_bronze_ingot_tongs"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "dalab_rammed_earth_tamper",
+      "L": "dalab_trader_steelyard_tablet"
+     }
+    },
+    "fellgangs": {
+     "prop": {
+      "R": "fg_malachite_cold_planish_hammer",
+      "L": "fg_glacier_ice_saw_tongs"
+     }
+    },
+    "kimr": {
+     "prop": {
+      "R": "kimr_ivory_crossbar_megafauna_spear",
+      "L": "kimr_glyptodont_rosette_shield"
+     }
+    }
    }
   },
   "REPAIR": {
@@ -715,6 +1033,57 @@
      "enter": "sit_down",
      "exit": "stand_up"
     }
+   },
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "soundgrid_stylus",
+      "L": "azure_wax_tablet_diptych"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "hist_ink_brayer",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "jimjam": {
+     "prop": {
+      "R": "jj_iron_stylus",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "izani": {
+     "prop": {
+      "L": "dil_aidol_caliper_lockplate"
+     }
+    },
+    "yuni": {
+     "prop": {
+      "L": "yuni_ranger_stencil_tally"
+     }
+    },
+    "coyote_men": {
+     "prop": {
+      "L": "coy_turquoise_contour_tablet"
+     }
+    },
+    "lizardmen": {
+     "prop": {
+      "L": "liz_oracle_bone_stylus_slab"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "dalab_gene_splicer_lancet",
+      "L": "dalab_trader_steelyard_tablet"
+     }
+    },
+    "kimr": {
+     "prop": {
+      "R": "kimr_counter_turquoise_tally_staff"
+     }
+    }
    }
   },
   "STUDY_IN": {
@@ -742,7 +1111,50 @@
     "idle_5"
    ],
    "enter": "bow_formal",
-   "gap": "prostration; raised arms"
+   "gap": "prostration; raised arms",
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "xan_hand_mani_wheel",
+      "L": "azure_wax_tablet_diptych"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "hist_cham_phurba",
+      "L": "hist_cham_damaru"
+     }
+    },
+    "jimjam": {
+     "prop": {
+      "R": "jj_sibyl_alabaster_censer",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "rustic_clansmen": {
+     "prop": {
+      "R": "ard_lawspeaker_oath_gavel",
+      "L": "ard_skald_clarsach_harp"
+     }
+    },
+    "lizardmen": {
+     "prop": {
+      "R": "liz_tuatara_coil_bell_staff",
+      "L": "liz_lakecake_reed_platter"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "dalab_solar_eye_staff"
+     }
+    },
+    "kimr": {
+     "prop": {
+      "R": "kimr_teller_osteoderm_rattle_dol",
+      "L": "kimr_hirw_ancestor_doll"
+     }
+    }
+   }
   },
   "PRAY": {
    "alias": "WORSHIP"

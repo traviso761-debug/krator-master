@@ -36,7 +36,7 @@ var golden = { bodies:{} };
 });
 // activities (data/activities.json): every id, an unknown one, under no context and under each override kind, two seeds
 var AT = J('activities.json'), ctxs = [{}, { furniture:'anvil' }, { furniture:'bed' }, { trade:'farmhands and ploughmen' }, { trade:'soldiers' },
-  { role:'operative' }, { furniture:'chair', trade:'smiths and craftsmen' }];
+  { role:'operative' }, { furniture:'chair', trade:'smiths and craftsmen' }, { people:'jimjam', furniture:'table' }, { people:'lizardmen' }, { people:'kimr' }];
 golden.activities = [];
 Object.keys(AT.activities).concat(['NO_SUCH_ACT', '']).forEach(function(id, i){
   ctxs.forEach(function(cx, k){

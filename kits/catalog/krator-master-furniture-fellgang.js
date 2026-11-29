@@ -18,7 +18,10 @@ FURN_CULTURE('fellgang', { name: 'Fellgangs', pack: null, influences: 'the Tunga
     paintWhite: 0xd8d0bc, bloodRed: 0x7a1e18, ochre: 0xb07a3a, soot: 0x1e1c1a, stone: 0x7a7670, stoneDark: 0x58544e,
     flame: 0xffa040, ember: 0xd9762c, waxBone: 0xe8dcb4, meat: 0x8a3a30, labberGreen: 0x5a7a4a, lizardScale: 0x4a5a3a,
     /* the pueblo's (2026-11-11, Wildcat and Barricade): fired clay, the bell-seed meal, mist-frill felt, ivory */
-    clay: 0x9a6a46, clayDark: 0x6e4a32, seed: 0xc8a050, meal: 0xd8c8a0, felt: 0x8a7a64, feltRed: 0x8a3a2a, ivory: 0xe8dcc0
+    clay: 0x9a6a46, clayDark: 0x6e4a32, seed: 0xc8a050, meal: 0xd8c8a0, felt: 0x8a7a64, feltRed: 0x8a3a2a, ivory: 0xe8dcc0,
+    /* Copper-Glacier cold-smiths, Blakhed Icegarth & Kradz cavers (Tier 4, 2026-11-29) */
+    copperCold: 0xc46e3c, malachite: 0x2f8e68, azurite: 0x285a9e, glacierIce: 0xc8e8f4, coalMoss: 0x283028,
+    enamelWhite: 0xeae6dc, signOchre: 0xd48c28, kradzCyan: 0x64eed8
   } });
 /* END PALETTE */
 
@@ -622,5 +625,139 @@ FURN({
     for (let i = 0; i < 6; i++) F.rod(-0.5 + i * 0.18, 0.45, -0.2, -0.45 + i * 0.18, 0.62, 0.15, 0.02, F.col(i % 2 ? 'scrap' : 'bolt'), 'metal');   /* pipe offcuts */
     F.box(0.25, 0.5, 0, 0.5, 0.04, 0.4, 0.3, F.col('scrapDark'), 'metal');
     F.cyl(-0.3, 0.5, 0.05, 0.16, 0.08, 0, F.col('rustBlack'), 'metal');                                  /* a coil of cable */
+  }
+});
+
+/* ---------------------------------------------------------------- Tier 4 specialist Fellgang trades (Copper-Glacier cold-smiths, Blakhed ropewalk & Icegarth, Kradz cavers) */
+FURN({
+  key: 'fellgang_common_malachite_cold_bench', name: 'Copper-Glacier malachite cold-smithing bench and stake anvil', culture: 'fellgang', tier: 'common', type: 'workstation', role: 'workbench', job: 'smithing', setting: 'both',
+  rooms: ['smithy', 'workshop', 'yard'], anchor: 'wall', clearance: { front: 0.85 },
+  materials: ['timber', 'stone', 'metal', 'rustSteel', 'bronze', 'jade'], w: 1.78, d: 0.76, h: 1.24, variants: 1,
+  build: function (F) {
+    /* Heavy bell-fir & bolted highway-sign bench of the Copper-Glacier "smiths of the cold work": stone stake-block, hammered copper sheet & malachite/azurite ore bin */
+    for (const sx of [-0.78, 0.78]) {
+      F.box(sx, 0, -0.26, 0.10, 0.76, 0.10, 0, F.col('timberGrey'), 'wood');
+      F.box(sx, 0, 0.26, 0.10, 0.76, 0.10, 0, F.col('timberGrey'), 'wood');
+    }
+    F.box(0, 0.76, 0, 1.76, 0.07, 0.74, 0, F.col('timberBlack'), 'wood');
+    F.box(0, 0.58, 0.365, 1.66, 0.18, 0.02, 0, F.col('signOchre'), 'metal');
+    for (let i = 0; i < 6; i++) F.ball(-0.70 + i * 0.28, 0.67, 0.38, 0.016, F.col('bolt'), 'metal');
+    /* Fell-granite stake block + polished bog-iron raising horn + hammered copper cauldron half-raised */
+    F.frustum(-0.42, 0.83, -0.02, 0.18, 0.15, 0.16, 0, F.col('stoneDark'), 'stone', 6);
+    F.beam(-0.56, 1.03, -0.02, -0.24, 1.05, -0.02, 0.06, 0.07, F.col('scrap'), 'metal');
+    F.lathe(0.06, 0.83, 0.04, [[0.11, 0], [0.19, 0.08], [0.17, 0.17]], 0, F.col('copperCold'), 'bronze', { nu: 16, lobes: { n: 12, amp: 0.03 } });
+    /* Cold-planishing hammer, plate shears & riveted copper sheet */
+    F.rod(-0.18, 0.85, 0.20, -0.02, 0.85, 0.14, 0.012, F.col('timberGrey'), 'wood');
+    F.box(-0.02, 0.84, 0.14, 0.04, 0.04, 0.10, 0.3, F.col('bolt'), 'metal');
+    F.box(0.46, 0.83, 0.12, 0.32, 0.02, 0.24, -0.1, F.col('copperCold'), 'bronze');
+    /* Back tool-board + floor ore box heaped with raw green malachite & blue azurite nodules */
+    F.box(0, 0.83, -0.34, 1.70, 0.38, 0.04, 0, F.col('rust'), 'rust');
+    for (let k = 0; k < 5; k++) F.rod(-0.60 + k * 0.30, 0.90, -0.31, -0.60 + k * 0.30, 1.14, -0.31, 0.012, F.col('scrap'), 'metal');
+    F.box(0.44, 0, 0.04, 0.52, 0.34, 0.44, 0, F.col('scrapDark'), 'metal');
+    for (let m = 0; m < 7; m++) {
+      const a = m * 1.1;
+      F.blob(0.44 + Math.cos(a) * 0.13, 0.36, 0.04 + Math.sin(a) * 0.10, 0.065, 0.07, a, F.col(m % 3 === 0 ? 'azurite' : 'malachite'), 'jade');
+    }
+  }
+});
+
+FURN({
+  key: 'fellgang_common_ropewalk_frame', name: 'Blakhed ropewalk strand-twister jack and laying top', culture: 'fellgang', tier: 'common', type: 'workstation', job: 'ropemaking', setting: 'both',
+  rooms: ['workshop', 'yard', 'store'], anchor: 'floor', clearance: { front: 0.75, back: 0.75 },
+  materials: ['timber', 'metal', 'rustSteel', 'rope'], w: 2.36, d: 0.78, h: 1.38, variants: 1,
+  build: function (F) {
+    /* Bell-fir trestle bed, riveted highway-sign headstock with 3 planetary strand hooks, sliding 4-grooved wooden laying-top cone & coiled hemp hawser */
+    for (const sx of [-0.98, 0.98]) {
+      F.beam(sx, 0, -0.32, sx, 0.86, -0.10, 0.08, 0.08, F.col('timberGrey'), 'wood');
+      F.beam(sx, 0, 0.32, sx, 0.86, 0.10, 0.08, 0.08, F.col('timberGrey'), 'wood');
+      F.box(sx, 0.84, 0, 0.12, 0.08, 0.48, 0, F.col('timberBlack'), 'wood');
+    }
+    for (const sz of [-0.14, 0.14]) F.box(0, 0.82, sz, 2.16, 0.06, 0.07, 0, F.col('timberGrey'), 'wood');
+    /* Left headstock gear housing cut from yellow hazard roadsign plate + iron crank & 3 strand hooks */
+    F.box(-0.98, 0.92, 0, 0.14, 0.42, 0.44, 0, F.col('signOchre'), 'metal');
+    F.cyl(-1.06, 1.08, 0, 0.12, 0.03, 0, F.col('rust'), 'rust');
+    F.rod(-1.14, 1.10, 0, -1.14, 0.92, 0.14, 0.016, F.col('scrapDark'), 'metal');
+    /* Three stretched hemp strands converging into the grooved wooden laying-top cone, emerging as a thick tarred hawser */
+    const hooks = [[0.14, 1.24], [-0.14, 1.24], [0, 1.02]];
+    for (const [hz, hy] of hooks) {
+      F.rod(-0.90, hy, hz, -0.80, hy, hz, 0.012, F.col('bolt'), 'metal');
+      F.rod(-0.80, hy, hz, 0.18, 1.12, hz * 0.22, 0.011, F.col('woolDun'), 'rope');
+    }
+    F.lathe(0.24, 1.02, 0, [[0.035, 0], [0.095, 0.08], [0.085, 0.18]], F.TAU / 4, F.col('timberBlack'), 'wood', { nu: 12, flute: { n: 4, amp: 0.08 } });
+    F.rod(0.24, 1.12, 0, 0.98, 1.12, 0, 0.024, F.col('hideDark'), 'rope');
+    /* Coiled family "vote-rope" hawser under the bed */
+    for (let c = 0; c < 4; c++) {
+      const ring = [];
+      for (let i = 0; i <= 16; i++) { const a = i * F.TAU / 16; ring.push([0.36 + Math.cos(a) * (0.22 - c * 0.015), 0.03 + c * 0.042, Math.sin(a) * (0.22 - c * 0.015)]); }
+      F.tube(ring, 0.022, F.col(c % 2 ? 'woolDun' : 'hideDark'), 'rope', { seg: 6 });
+    }
+  }
+});
+
+FURN({
+  key: 'fellgang_common_icehouse_saw_block', name: 'Chimes-Gorge glacier ice sawbuck, tongs and coal-moss chest', culture: 'fellgang', tier: 'common', type: 'workstation', role: 'cold', job: 'warehousing', setting: 'both',
+  rooms: ['store', 'workshop', 'yard', 'kitchen'], anchor: 'floor', clearance: { front: 0.8 },
+  materials: ['timber', 'metal', 'rustSteel', 'glass', 'foliage', 'stone'], w: 1.72, d: 0.86, h: 1.16, variants: 1,
+  build: function (F) {
+    /* Slate-and-plate insulated coal-moss cold bin ("the Cold is owed") + heavy timber sawbuck clamping a translucent glacier ice block under a toothed bog-iron saw */
+    F.box(-0.38, 0, 0, 0.86, 0.62, 0.78, 0, F.col('stoneDark'), 'stone');
+    F.box(-0.38, 0, 0.395, 0.82, 0.56, 0.02, 0, F.col('rust'), 'rust');
+    F.box(-0.38, 0.56, 0, 0.78, 0.05, 0.70, 0, F.col('coalMoss'), 'plant');
+    for (const dx of [-0.54, -0.22]) F.box(dx, 0.60, 0, 0.28, 0.22, 0.44, 0.04, F.col('glacierIce'), 'glass');
+    /* Crossed bell-fir sawbuck on the right with a translucent 12 kg glacier ice block half-sawn */
+    for (const dz of [-0.28, 0.28]) {
+      F.beam(0.24, 0, dz, 0.68, 0.72, dz, 0.06, 0.06, F.col('timberGrey'), 'wood');
+      F.beam(0.68, 0, dz, 0.24, 0.72, dz, 0.06, 0.06, F.col('timberGrey'), 'wood');
+    }
+    F.box(0.46, 0.54, 0, 0.42, 0.30, 0.52, 0, F.col('glacierIce'), 'glass');
+    /* Long toothed bog-iron ice-saw biting into the kerf + scissor-hinged iron ice tongs */
+    F.box(0.46, 0.82, 0.04, 0.015, 0.12, 0.76, 0, F.col('scrap'), 'metal');
+    F.rod(0.46, 0.80, 0.42, 0.46, 0.98, 0.44, 0.020, F.col('timberBlack'), 'wood');
+    for (const sx of [-1, 1]) {
+      F.tube([[0.12 + sx * 0.08, 0.88, -0.18], [0.12 + sx * 0.14, 1.02, -0.18], [0.12, 1.14, -0.18]], 0.012, F.col('scrapDark'), 'metal', { seg: 6 });
+    }
+  }
+});
+
+FURN({
+  key: 'fellgang_common_kradz_waymark_rack', name: 'Kradz cavern-porter enamel waymap rack and fungus lamps', culture: 'fellgang', tier: 'common', type: 'rack', setting: 'indoor',
+  rooms: ['hall', 'barracks', 'store', 'study', 'workshop', 'guard'], anchor: 'wall', clearance: { front: 0.65 },
+  materials: ['timber', 'metal', 'rustSteel', 'bone', 'rope', 'emissive'], w: 1.56, d: 0.38, h: 1.84, variants: 1,
+  build: function (F) {
+    /* Dark-clan Kradz shaft-porter wall rack: scratched white-enamel cavern map plates with chalk turn-tallies, abseil coils, and cybercyan glow-fungus bone lanterns */
+    for (const sx of [-0.70, 0.70]) F.rod(sx, 0, -0.10, sx, 1.80, -0.10, 0.024, F.col('scrapDark'), 'metal');
+    for (const y of [0.36, 1.18, 1.72]) F.box(0, y, -0.06, 1.50, 0.06, 0.18, 0, F.col('timberBlack'), 'wood');
+    /* Scratched white-enamel Kradz cavern-branch map plate with chalk directional arrows & bad-air cross marks */
+    const ew = F.css(F.col('enamelWhite')), st = F.css(F.col('soot')), rd = F.css(F.col('bloodRed')), cy = F.css(F.col('kradzCyan'));
+    F.box(-0.24, 0.52, -0.13, 0.84, 0.58, 0.02, 0, F.col('enamelWhite'), 'metal');
+    F.decal(-0.24, 0.54, -0.115, 0.78, 0.54, 0, 'fell-kradz-waymap', function (g, W, H) {
+      g.fillStyle = ew; g.fillRect(0, 0, W, H);
+      g.strokeStyle = st; g.lineWidth = 3; g.strokeRect(4, 4, W - 8, H - 8);
+      /* Branching shaft & cavern gallery lines + turn-tally strokes */
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(W * 0.14, H * 0.18); g.lineTo(W * 0.48, H * 0.48); g.lineTo(W * 0.86, H * 0.30);
+      g.moveTo(W * 0.48, H * 0.48); g.lineTo(W * 0.48, H * 0.84); g.lineTo(W * 0.78, H * 0.84);
+      g.stroke();
+      /* Bad-air red cross warning on blind branch + cyan safe-vent ring */
+      g.strokeStyle = rd; g.beginPath();
+      g.moveTo(W * 0.78, H * 0.22); g.lineTo(W * 0.90, H * 0.38);
+      g.moveTo(W * 0.90, H * 0.22); g.lineTo(W * 0.78, H * 0.38); g.stroke();
+      g.strokeStyle = cy; g.beginPath(); g.arc(W * 0.22, H * 0.74, H * 0.12, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = st; g.lineWidth = 2.5;
+      for (let t = 0; t < 5; t++) { g.beginPath(); g.moveTo(W * (0.12 + t * 0.04), H * 0.42); g.lineTo(W * (0.12 + t * 0.04), H * 0.56); g.stroke(); }
+    }, 'metal');
+    /* Coiled abseil hemp line on iron peg + 2 cave-bone & pierced-tin cage lanterns glowing pale cybercyan fungus light */
+    for (let k = 0; k < 3; k++) F.cyl(0.44, 0.74 + k * 0.03, -0.02, 0.14 - k * 0.015, 0.028, 0, F.col('woolDun'), 'rope');
+    for (const x of [-0.44, 0.36]) {
+      F.rod(x, 1.56, 0.04, x, 1.72, 0.04, 0.008, F.col('scrap'), 'metal');
+      F.frustum(x, 1.34, 0.04, 0.08, 0.10, 0.22, 0, F.col('rust'), 'rust', 8);
+      for (let r = 0; r < 4; r++) {
+        const a = r * F.TAU / 4;
+        F.rod(x + Math.cos(a) * 0.085, 1.34, 0.04 + Math.sin(a) * 0.085, x + Math.cos(a) * 0.095, 1.55, 0.04 + Math.sin(a) * 0.095, 0.009, F.col('bone'), 'bone');
+      }
+      F.ball(x, 1.44, 0.04, 0.055, F.col('kradzCyan'), 'glow');
+    }
+    F.lamp(0, 1.46, 0.12, 0.5, 4);
   }
 });
