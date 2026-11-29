@@ -1031,7 +1031,7 @@ def _hkr_dorsal_cape(name, paint, host_torso=None, z_bot=None):
 
     glute_m = (np.abs(core.CO[:, 0]) <= 0.14) & (np.abs(core.CO[:, 2] - z_cr) <= 0.045) & (core.CO[:, 1] > 0.04)
     y_glute = float(core.CO[glute_m, 1].max()) if glute_m.any() else 0.140
-    y_target_cr = y_glute + 0.082
+    y_target_cr = y_glute + 0.106
     if tb_pts is not None:
         cr_tb = tb_pts[(np.abs(tb_pts[:, 0]) <= 0.14) & (np.abs(tb_pts[:, 2] - z_cr) <= 0.035)]
         if len(cr_tb):
@@ -1048,12 +1048,12 @@ def _hkr_dorsal_cape(name, paint, host_torso=None, z_bot=None):
         z_r = float(pt.P[k, :, 2].mean())
         if z_r >= z_cr:
             t_mid = float(np.clip((z_anchor - z_r) / max(z_anchor - z_cr, 1e-6), 0.0, 1.0))
-            y_ramp = y_anchor + np.maximum(0.026, y_target_cr - y_anchor) * (t_mid ** 1.12)
+            y_ramp = y_anchor + np.maximum(0.028, y_target_cr - y_anchor) * (t_mid ** 1.05)
             pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_ramp)
         else:
             t_low = min(1.0, (z_cr - z_r) / 0.55)
             y_cr_row = np.maximum(pt.P[k - 1, :, 1], y_target_cr)
-            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.022 * t_low)
+            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.024 * t_low)
         if tb_pts is not None:
             for j in range(C_p):
                 px, py, pz = float(pt.P[k, j, 0]), float(pt.P[k, j, 1]), float(pt.P[k, j, 2])
@@ -1065,7 +1065,7 @@ def _hkr_dorsal_cape(name, paint, host_torso=None, z_bot=None):
         z_r = float(pt.P[k, :, 2].mean())
         if z_r <= core.SHOULDER - 0.045:
             dz_row = max(0.01, float(pt.P[k - 1, :, 2].mean() - z_r))
-            max_step = 0.030 * (dz_row / 0.060)
+            max_step = 0.034 * (dz_row / 0.060)
             if z_r >= z_sh_lo:
                 min_step = np.where(np.abs(pt.P[k, :, 0]) <= 0.085, -0.0075 * (dz_row / 0.060), -0.034)
             else:

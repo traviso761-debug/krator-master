@@ -1,0 +1,320 @@
+{
+  "props": [
+    {
+      "id": "msh_frog_trident_gig",
+      "label": "Frogman Bronze Barbed Fen Trident-Gig",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_frog_trident_gig.glb",
+      "grip": "fist",
+      "people": "frogmen",
+      "culture_label": "Frogmen",
+      "subset": "Fen & Thunderdome Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.72,
+        0.0
+      ],
+      "blade": [
+        0.8,
+        1.26
+      ]
+    },
+    {
+      "id": "msh_frog_thunderdome_sawclub",
+      "label": "Frogman Thunderdome Sawblade & Jawbone Club",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/msh_frog_thunderdome_sawclub.glb",
+      "grip": "fist",
+      "people": "frogmen",
+      "culture_label": "Frogmen",
+      "subset": "Fen & Thunderdome Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.32,
+        0.0
+      ],
+      "blade": [
+        0.36,
+        0.7
+      ]
+    },
+    {
+      "id": "msh_frog_lilypad_shield",
+      "label": "Frogman Carapace & Lilypad Notched Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_frog_lilypad_shield.glb",
+      "grip": "fist",
+      "people": "frogmen",
+      "culture_label": "Frogmen",
+      "subset": "Fen & Thunderdome Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_kimr_aurochs_labrys",
+      "label": "Kimr Aurochs-Crowned Bronze Labrys Axe",
+      "hand": "R",
+      "kind": "axe",
+      "glb": "pieces/props/msh_kimr_aurochs_labrys.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Labyrinth Canyon Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.4,
+        0.0
+      ],
+      "blade": [
+        0.44,
+        0.78
+      ]
+    },
+    {
+      "id": "msh_kimr_labyrinth_shield",
+      "label": "Kimr Aurochs-Horn Labyrinth Oxhide Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_kimr_labyrinth_shield.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Labyrinth Canyon Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_fell_lochaber_axe",
+      "label": "Fellgang Copper-Bronze Lochaber Pole-Axe",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_fell_lochaber_axe.glb",
+      "grip": "fist",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Blakhed Rift Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.64,
+        0.0
+      ],
+      "blade": [
+        0.68,
+        1.28
+      ]
+    },
+    {
+      "id": "msh_fell_slate_targe",
+      "label": "Fellgang Verdigris-Copper & Slate Spiked Targe",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_fell_slate_targe.glb",
+      "grip": "fist",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Blakhed Rift Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_yusar_shumar_notched_blade",
+      "label": "Shumari Sword-Caste Crimson-Notched Blade",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/msh_yusar_shumar_notched_blade.glb",
+      "grip": "fist",
+      "people": "yusar",
+      "culture_label": "Yusar & Shumar",
+      "subset": "Carcosa & Shumari Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "blade": [
+        0.08,
+        0.84
+      ]
+    },
+    {
+      "id": "msh_yusar_carcosa_halberd",
+      "label": "Carcosan Pale-Gold & Obsidian Crescent Halberd",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_yusar_carcosa_halberd.glb",
+      "grip": "fist",
+      "people": "yusar",
+      "culture_label": "Yusar & Shumar",
+      "subset": "Carcosa & Shumari Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.72,
+        0.0
+      ],
+      "blade": [
+        0.78,
+        1.32
+      ]
+    },
+    {
+      "id": "msh_yusar_pallid_aegis",
+      "label": "Carcosan Obsidian & Pallid-Mask Tower Aegis",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_yusar_pallid_aegis.glb",
+      "grip": "fist",
+      "people": "yusar",
+      "culture_label": "Yusar & Shumar",
+      "subset": "Carcosa & Shumari Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_arena_retiarius_trident",
+      "label": "Arena Hill Retiarius Bronze Fuscina Trident",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_arena_retiarius_trident.glb",
+      "grip": "fist",
+      "people": "captives_and_arena",
+      "culture_label": "Captives & Arena",
+      "subset": "Gladiator Panoply",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.72,
+        0.0
+      ],
+      "blade": [
+        0.82,
+        1.28
+      ]
+    },
+    {
+      "id": "msh_arena_span_bone_gladius",
+      "label": "Span Arena Megafauna-Bone & Copper Gladius",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/msh_arena_span_bone_gladius.glb",
+      "grip": "fist",
+      "people": "captives_and_arena",
+      "culture_label": "Captives & Arena",
+      "subset": "Gladiator Panoply",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "blade": [
+        0.08,
+        0.7
+      ]
+    },
+    {
+      "id": "msh_mariner_boarding_cutlass",
+      "label": "Ring Sea Mariner Brass-Basket Boarding Cutlass",
+      "hand": "R",
+      "kind": "scimitar",
+      "glb": "pieces/props/msh_mariner_boarding_cutlass.glb",
+      "grip": "fist",
+      "people": "ring_sea_mariners",
+      "culture_label": "Ring Sea Mariners",
+      "subset": "Corsair Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "blade": [
+        0.065,
+        0.75
+      ]
+    },
+    {
+      "id": "msh_screamer_megaphone_maul",
+      "label": "Screamer Hexahedron Megaphone War-Maul",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/msh_screamer_megaphone_maul.glb",
+      "grip": "fist",
+      "people": "screamers",
+      "culture_label": "Screamers",
+      "subset": "Hexahedron & Ruin Cult Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.42,
+        0.0
+      ],
+      "blade": [
+        0.48,
+        0.76
+      ]
+    },
+    {
+      "id": "msh_mutant_biogel_cleaver",
+      "label": "Valley Mutant Osteoderm & Biogel Vat-Cleaver",
+      "hand": "R",
+      "kind": "axe",
+      "glb": "pieces/props/msh_mutant_biogel_cleaver.glb",
+      "grip": "fist",
+      "people": "valley_mutants",
+      "culture_label": "Valley Mutants & Cults",
+      "subset": "Hexahedron & Ruin Cult Arms",
+      "src": "build_cultural_arms_wave_b.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.3,
+        0.0
+      ],
+      "blade": [
+        0.34,
+        0.74
+      ]
+    }
+  ]
+}

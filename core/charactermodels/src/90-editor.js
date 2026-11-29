@@ -1043,19 +1043,24 @@
     timpar_kuran: ['timpar_kuran', 'khaayken'],
     hueru_kuran: ['hueru_kuran', 'khaayken'],
     hayrant: ['hayrant', 'eternian'],
-    kimr: ['talovolci', 'eternian'],
-    fellgangs: ['talovolci'],
+    kimr: ['kimr', 'talovolci', 'eternian'],
+    fellgangs: ['fellgangs', 'talovolci'],
     giants: ['dalabites', 'izani'],
     free_giants: ['dalabites', 'talovolci'],
-    voth_arcologies: ['chichani', 'scyvoi', 'hykkousoi'],
+    voth_arcologies: ['voth_arcologies', 'chichani', 'scyvoi', 'hykkousoi'],
     beast_riders: ['scyvoi', 'xanadu', 'chichani'],
-    dasri: ['xanadu', 'tabisti'],
+    dasri: ['dasri', 'xanadu', 'tabisti'],
     xanadu_expats: ['xanadu', 'coyote_men', 'yuni'],
-    frogmen: ['lizardmen', 'chichani', 'tabisti'],
-    screamers: ['chichani', 'eternian', 'khaayken'],
-    islanders: ['hykkousoi', 'tabisti', 'chichani'],
-    ring_sea_mariners: ['hykkousoi', 'izani', 'xanadu'],
-    captives_and_arena: ['izani', 'dalabites', 'chichani']
+    frogmen: ['frogmen', 'lizardmen', 'chichani', 'tabisti'],
+    screamers: ['screamers', 'chichani', 'eternian', 'khaayken'],
+    islanders: ['islanders', 'hykkousoi', 'tabisti', 'chichani'],
+    ring_sea_mariners: ['ring_sea_mariners', 'hykkousoi', 'izani', 'xanadu'],
+    captives_and_arena: ['captives_and_arena', 'izani', 'dalabites', 'chichani'],
+    historians: ['historians', 'eternian'],
+    jimjam: ['jimjam', 'xanadu'],
+    geomancers: ['geomancers', 'yuni'],
+    yusar: ['yusar', 'eternian'],
+    valley_mutants: ['valley_mutants', 'yuni']
   };
   function handChips(gear){
     var all = D.props || [];

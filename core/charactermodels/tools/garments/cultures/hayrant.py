@@ -1093,7 +1093,7 @@ def _hyr_state_mantle(name, paint, host_torso=None, z_bot=None):
 
     glute_m = (np.abs(core.CO[:, 0]) <= 0.14) & (np.abs(core.CO[:, 2] - z_cr) <= 0.045) & (core.CO[:, 1] > 0.04)
     y_glute = float(core.CO[glute_m, 1].max()) if glute_m.any() else 0.140
-    y_target_cr = y_glute + 0.080
+    y_target_cr = y_glute + 0.106
 
     k_anchor = 0
     for k in range(R_p):
@@ -1106,19 +1106,19 @@ def _hyr_state_mantle(name, paint, host_torso=None, z_bot=None):
         z_r = float(pt.P[k, :, 2].mean())
         if z_r >= z_cr:
             t_mid = float(np.clip((z_anchor - z_r) / max(z_anchor - z_cr, 1e-6), 0.0, 1.0))
-            t_s = t_mid ** 1.12
-            y_ramp = y_anchor + np.maximum(0.024, y_target_cr - y_anchor) * t_s
+            t_s = t_mid ** 1.05
+            y_ramp = y_anchor + np.maximum(0.028, y_target_cr - y_anchor) * t_s
             pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_ramp)
         else:
             t_low = min(1.0, (z_cr - z_r) / 0.65)
             y_cr_row = np.maximum(pt.P[k - 1, :, 1], y_target_cr)
-            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.016 * t_low)
+            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.022 * t_low)
 
     for k in range(2, R_p):
         z_r = float(pt.P[k, :, 2].mean())
         if z_r <= core.SHOULDER - 0.045:
             dz_row = max(0.01, float(pt.P[k - 1, :, 2].mean() - z_r))
-            max_step = 0.030 * (dz_row / 0.060)
+            max_step = 0.034 * (dz_row / 0.060)
             if z_r >= z_sh_lo:
                 min_step = np.where(np.abs(pt.P[k, :, 0]) <= 0.085, -0.004 * (dz_row / 0.060), -0.030)
             else:

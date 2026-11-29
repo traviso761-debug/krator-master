@@ -144,7 +144,19 @@
     yuni: 'yuni',
     timpar_kuran: 'timpar_kuran',
     hueru_kuran: 'hueru_kuran',
-    hayrant: 'hayrant'
+    hayrant: 'hayrant',
+    voth_arcologies: 'voth_arcologies',
+    historians: 'historians',
+    jimjam: 'jimjam',
+    geomancers: 'geomancers',
+    frogmen: 'frogmen',
+    kimr: 'kimr',
+    fellgangs: 'fellgangs',
+    yusar: 'yusar',
+    captives_and_arena: 'captives_and_arena',
+    ring_sea_mariners: 'ring_sea_mariners',
+    screamers: 'screamers',
+    valley_mutants: 'valley_mutants'
   };
 
   var PEOPLES_BY_ID = {};
@@ -543,11 +555,13 @@
   /* ---- Cultural Arms Catalog & Thumbnails ---- */
   var activeCulture = 'all';
   var CULTURE_ORDER = [
-    'chichani', 'izani', 'andaru', 'zeijani', 'iron_republic', 'lizardmen',
+    'chichani', 'voth_arcologies', 'izani', 'andaru', 'zeijani', 'iron_republic', 'lizardmen',
     'hykkousoi', 'talovolci', 'eternian', 'tabisti', 'coyote_men', 'dalabites',
     'khaayken', 'korona', 'tungang', 'islanders', 'xanadu', 'painted_men',
     'timpar_kuran', 'hueru_kuran', 'hayrant',
-    'dasri', 'shumar', 'screamer', 'salvagers', 'yuni', 'general'
+    'dasri', 'historians', 'jimjam', 'geomancers', 'frogmen', 'kimr', 'fellgangs',
+    'yusar', 'shumar', 'captives_and_arena', 'ring_sea_mariners', 'screamers', 'valley_mutants',
+    'screamer', 'salvagers', 'yuni', 'general'
   ];
 
   function initCulturePills(){

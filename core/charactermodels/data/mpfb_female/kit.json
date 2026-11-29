@@ -600185,7 +600185,7 @@
   },
   {
    "id": "tk_f_kamuy_bear_casque",
-   "name": "Open-Eyed Kim-un-kamuy Bear Casque & Slat Battle-Collar",
+   "name": "Wide-Brim Crest War-Hat & Cylindrical Bentwood Battle-Collar",
    "slot": "head",
    "glb": "pieces/mpfb_female/tk_f_kamuy_bear_casque.glb",
    "culture": "timpar_kuran",
@@ -604478,8 +604478,9 @@
       "pts": [
        615,
        691,
-       843,
-       1071,
+       805,
+       919,
+       1109,
        1299
       ],
       "bw": [
@@ -604502,11 +604503,17 @@
        [
         [
          "Hips",
-         0.9465
+         0.7148
         ],
         [
          "Spine",
-         0.0535
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
         ]
        ],
        [
@@ -604528,8 +604535,9 @@
       "pts": [
        623,
        699,
-       851,
-       1079,
+       813,
+       927,
+       1117,
        1307
       ],
       "bw": [
@@ -604552,11 +604560,17 @@
        [
         [
          "Hips",
-         0.9465
+         0.7148
         ],
         [
          "Spine",
-         0.0535
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
         ]
        ],
        [
@@ -604578,8 +604592,9 @@
       "pts": [
        630,
        706,
-       858,
-       1086,
+       820,
+       934,
+       1124,
        1314
       ],
       "bw": [
@@ -604602,11 +604617,17 @@
        [
         [
          "Hips",
-         0.9464
+         0.7148
         ],
         [
          "Spine",
-         0.0536
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
         ]
        ],
        [
@@ -604628,8 +604649,9 @@
       "pts": [
        638,
        714,
-       866,
-       1094,
+       828,
+       942,
+       1132,
        1322
       ],
       "bw": [
@@ -604652,11 +604674,17 @@
        [
         [
          "Hips",
-         0.9466
+         0.7148
         ],
         [
          "Spine",
-         0.0534
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
         ]
        ],
        [
@@ -620686,8 +620714,9 @@
       "pts": [
        615,
        691,
-       843,
-       1071,
+       805,
+       919,
+       1109,
        1299
       ],
       "bw": [
@@ -620710,11 +620739,17 @@
        [
         [
          "Hips",
-         0.9459
+         0.7147
         ],
         [
          "Spine",
-         0.0541
+         0.2853
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
         ]
        ],
        [
@@ -620736,8 +620771,9 @@
       "pts": [
        623,
        699,
-       851,
-       1079,
+       813,
+       927,
+       1117,
        1307
       ],
       "bw": [
@@ -620760,11 +620796,17 @@
        [
         [
          "Hips",
-         0.9457
+         0.7147
         ],
         [
          "Spine",
-         0.0543
+         0.2853
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
         ]
        ],
        [
@@ -620786,8 +620828,9 @@
       "pts": [
        630,
        706,
-       858,
-       1086,
+       820,
+       934,
+       1124,
        1314
       ],
       "bw": [
@@ -620810,11 +620853,17 @@
        [
         [
          "Hips",
-         0.9441
+         0.7143
         ],
         [
          "Spine",
-         0.0559
+         0.2857
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
         ]
        ],
        [
@@ -620836,8 +620885,9 @@
       "pts": [
        638,
        714,
-       866,
-       1094,
+       828,
+       942,
+       1132,
        1322
       ],
       "bw": [
@@ -620860,11 +620910,17 @@
        [
         [
          "Hips",
-         0.9466
+         0.7148
         ],
         [
          "Spine",
-         0.0534
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
         ]
        ],
        [
@@ -622314,6 +622370,1366 @@
    "slot": "back",
    "glb": "pieces/mpfb_female/hyr_f_pc_fence_pack.glb",
    "culture": "hayrant",
+   "made_by": "garments"
+  },
+  {
+   "id": "tk_f_snarling_slat_casque",
+   "name": "Snarling Bear-Bristle Flared War-Casque & Sea-Otter-Tooth Battle-Collar",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/tk_f_snarling_slat_casque.glb",
+   "culture": "timpar_kuran",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.lips"
+   ],
+   "made_by": "garments",
+   "covers_face": true
+  },
+  {
+   "id": "tk_f_heavy_slat_coat",
+   "name": "Heavy Stepped-V Vertical-Slat Cuirass over Formline Elk-Hide War-Coat",
+   "slot": "torso",
+   "glb": "pieces/mpfb_female/tk_f_heavy_slat_coat.glb",
+   "culture": "timpar_kuran",
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Hips",
+      "pts": [
+       1170,
+       1305,
+       1485,
+       1755
+      ],
+      "bw": [
+       [
+        [
+         "LeftUpLeg",
+         0.6428
+        ],
+        [
+         "Hips",
+         0.3572
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.5363
+        ],
+        [
+         "Hips",
+         0.3386
+        ],
+        [
+         "RightUpLeg",
+         0.125
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.3429
+        ],
+        [
+         "LeftUpLeg",
+         0.2671
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       1173,
+       1308,
+       1488,
+       1758
+      ],
+      "bw": [
+       [
+        [
+         "LeftUpLeg",
+         0.6428
+        ],
+        [
+         "Hips",
+         0.3572
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.741
+        ],
+        [
+         "RightUpLeg",
+         0.1727
+        ],
+        [
+         "Hips",
+         0.0863
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       861,
+       951,
+       1086,
+       1266,
+       1491,
+       1761
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6245
+        ],
+        [
+         "Hips",
+         0.3653
+        ],
+        [
+         "LeftUpLeg",
+         0.0102
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9457
+        ],
+        [
+         "LeftUpLeg",
+         0.0543
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.525
+        ],
+        [
+         "Hips",
+         0.475
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7512
+        ],
+        [
+         "Hips",
+         0.1523
+        ],
+        [
+         "RightUpLeg",
+         0.0965
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       864,
+       954,
+       1089,
+       1269,
+       1494,
+       1764
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6169
+        ],
+        [
+         "Hips",
+         0.3699
+        ],
+        [
+         "LeftUpLeg",
+         0.0131
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9308
+        ],
+        [
+         "LeftUpLeg",
+         0.0692
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.6052
+        ],
+        [
+         "Hips",
+         0.3948
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8384
+        ],
+        [
+         "RightUpLeg",
+         0.1077
+        ],
+        [
+         "Hips",
+         0.0539
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.6063
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0037
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       868,
+       958,
+       1093,
+       1273,
+       1498,
+       1768
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.629
+        ],
+        [
+         "Hips",
+         0.3597
+        ],
+        [
+         "LeftUpLeg",
+         0.0113
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7056
+        ],
+        [
+         "Spine",
+         0.2584
+        ],
+        [
+         "LeftUpLeg",
+         0.036
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7472
+        ],
+        [
+         "LeftUpLeg",
+         0.2528
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8393
+        ],
+        [
+         "RightUpLeg",
+         0.1072
+        ],
+        [
+         "Hips",
+         0.0536
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.5961
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0139
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.315
+        ],
+        [
+         "LeftUpLeg",
+         0.295
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       871,
+       961,
+       1096,
+       1276,
+       1501,
+       1771
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5694
+        ],
+        [
+         "Hips",
+         0.4188
+        ],
+        [
+         "LeftUpLeg",
+         0.0117
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.944
+        ],
+        [
+         "LeftUpLeg",
+         0.056
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7472
+        ],
+        [
+         "LeftUpLeg",
+         0.2528
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8416
+        ],
+        [
+         "RightUpLeg",
+         0.1056
+        ],
+        [
+         "Hips",
+         0.0528
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.6066
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0034
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.4344
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "LeftLeg",
+         0.1756
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       874,
+       964,
+       1099,
+       1279,
+       1504,
+       1774
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6107
+        ],
+        [
+         "Hips",
+         0.3829
+        ],
+        [
+         "LeftUpLeg",
+         0.0063
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9696
+        ],
+        [
+         "LeftUpLeg",
+         0.0304
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6734
+        ],
+        [
+         "LeftUpLeg",
+         0.3266
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8385
+        ],
+        [
+         "RightUpLeg",
+         0.1077
+        ],
+        [
+         "Hips",
+         0.0538
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.4963
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.1138
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       877,
+       967,
+       1102,
+       1282,
+       1507,
+       1777
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5496
+        ],
+        [
+         "Hips",
+         0.4504
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9943
+        ],
+        [
+         "LeftUpLeg",
+         0.0033
+        ],
+        [
+         "RightUpLeg",
+         0.0025
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9322
+        ],
+        [
+         "LeftUpLeg",
+         0.0377
+        ],
+        [
+         "RightUpLeg",
+         0.0301
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8385
+        ],
+        [
+         "RightUpLeg",
+         0.1077
+        ],
+        [
+         "Hips",
+         0.0538
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.5469
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0631
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       880,
+       970,
+       1105,
+       1285,
+       1510,
+       1780
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6045
+        ],
+        [
+         "Hips",
+         0.3891
+        ],
+        [
+         "RightUpLeg",
+         0.0064
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.985
+        ],
+        [
+         "RightUpLeg",
+         0.015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7154
+        ],
+        [
+         "RightUpLeg",
+         0.2846
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8385
+        ],
+        [
+         "LeftUpLeg",
+         0.1077
+        ],
+        [
+         "Hips",
+         0.0538
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5098
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.1002
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       883,
+       973,
+       1108,
+       1288,
+       1513,
+       1783
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6118
+        ],
+        [
+         "Hips",
+         0.3757
+        ],
+        [
+         "RightUpLeg",
+         0.0126
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9613
+        ],
+        [
+         "RightUpLeg",
+         0.0387
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7406
+        ],
+        [
+         "RightUpLeg",
+         0.2594
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8423
+        ],
+        [
+         "LeftUpLeg",
+         0.1052
+        ],
+        [
+         "Hips",
+         0.0526
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.6078
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0022
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.4409
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightLeg",
+         0.1691
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       886,
+       976,
+       1111,
+       1291,
+       1516,
+       1786
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6191
+        ],
+        [
+         "Hips",
+         0.369
+        ],
+        [
+         "RightUpLeg",
+         0.0118
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7587
+        ],
+        [
+         "Spine",
+         0.212
+        ],
+        [
+         "RightUpLeg",
+         0.0293
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7406
+        ],
+        [
+         "RightUpLeg",
+         0.2594
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8393
+        ],
+        [
+         "LeftUpLeg",
+         0.1071
+        ],
+        [
+         "Hips",
+         0.0536
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5965
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0135
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.3166
+        ],
+        [
+         "RightUpLeg",
+         0.2934
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       890,
+       980,
+       1115,
+       1295,
+       1520,
+       1790
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6226
+        ],
+        [
+         "Hips",
+         0.365
+        ],
+        [
+         "RightUpLeg",
+         0.0125
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.926
+        ],
+        [
+         "RightUpLeg",
+         0.074
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.6292
+        ],
+        [
+         "Hips",
+         0.3708
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8384
+        ],
+        [
+         "LeftUpLeg",
+         0.1077
+        ],
+        [
+         "Hips",
+         0.0539
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.6063
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0037
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       893,
+       983,
+       1118,
+       1298,
+       1523,
+       1793
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6111
+        ],
+        [
+         "Hips",
+         0.3782
+        ],
+        [
+         "RightUpLeg",
+         0.0107
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.943
+        ],
+        [
+         "RightUpLeg",
+         0.057
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.58
+        ],
+        [
+         "Hips",
+         0.42
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7961
+        ],
+        [
+         "LeftUpLeg",
+         0.1023
+        ],
+        [
+         "Hips",
+         0.1017
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       1211,
+       1346,
+       1526,
+       1796
+      ],
+      "bw": [
+       [
+        [
+         "RightUpLeg",
+         0.6494
+        ],
+        [
+         "Hips",
+         0.3506
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.741
+        ],
+        [
+         "LeftUpLeg",
+         0.1727
+        ],
+        [
+         "Hips",
+         0.0863
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.3427
+        ],
+        [
+         "RightUpLeg",
+         0.2673
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": true,
+      "chains": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13
+      ],
+      "stiff": 0.12,
+      "layer": 1
+     }
+    ]
+   },
+   "tucks": true,
+   "loose": true,
+   "long": true,
+   "hem": 0.559,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////8//////8AAAAAAAAAAwD/M88D/z////+D//////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA//////////////////////////////////////////////////////////////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAP////8DAAAAAAAAAAAAAAD/////AwAA/////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P//AwDw////P/8AAAAAAAAAAAAAAAAAAPD///////////////////////////////////////////////////////////////////////////////////8v/wP/gwwwAAj8//////////P/////zzDDDA8A/////////////8P/8MAD/AMM7/Dw8PAzMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8A8AAADwDwAAAAAAAAAAAAAA/AMAAPw/AAAAAAAA/P8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////8//////8AAAAAAAAAA8A/zPPD//P//D/3/////////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8//////////////////////////////////////////////////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAA8P///z8AAAAAAAAAAAAAAPz///8PAAD8////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8PAMD//////AMAAAAAAAAAAAAAAAAAwP/////////////////////////////////////////////////////////////////////////////+/////////////f///3/8D/wPMcAAEPD//////////////P////////8zzDDDD/z/A/////////////////8//A8PPMA/wPANDw8PPzMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwDAAAA/AMAAAAAAAAAAAAAAP8AAAD/DwAAAAAAAP//AAAAAAAAAADwMw==",
+   "hides": 4752,
+   "hide_by": "rays",
+   "hide_parts": [
+    "Human.nipple"
+   ],
+   "made_by": "garments"
+  },
+  {
+   "id": "tk_f_heavy_slat_vambraces",
+   "name": "Spruce-Twined Heavy Vertical-Slat Forearm Guards",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_female/tk_f_heavy_slat_vambraces.glb",
+   "culture": "timpar_kuran",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAwAAM8zf8///H////////////////////////////////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/AwDw//D/MMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxAAA8Dzz+/zP//v///////////////////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P8PAMD/w//DMAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 618,
+   "hide_by": "rays",
+   "made_by": "garments"
+  },
+  {
+   "id": "tk_f_buckskin_war_leggings",
+   "name": "Smoked Fringed Buckskin Heavy-Armour War-Leggings",
+   "slot": "legs",
+   "glb": "pieces/mpfb_female/tk_f_buckskin_war_leggings.glb",
+   "culture": "timpar_kuran",
+   "legged": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/Q/8/PwAAAQMAAAAAA8wDAP////////8D/D8A8P///////////////////////////////////////////////////8//PwAAAMD/////////////////////////////////////////////////////////////////////////////////////////////////////AADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P+D/z8/AAACAwAAAMAA8wDA////////P8D/AwD////////////////////////////////////////////////////////////////////////////P/////wMAAAD8//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAAD///8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 3008,
+   "hide_by": "rays",
+   "made_by": "garments"
+  },
+  {
+   "id": "tk_f_moccasin_warboots",
+   "name": "Sinew-Lashed Smoked-Buckskin Moccasin War-Boots",
+   "slot": "feet",
+   "glb": "pieces/mpfb_female/tk_f_moccasin_warboots.glb",
+   "culture": "timpar_kuran",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMxAM//////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////PwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8/AAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDADwgD0/////////z/8/////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////z8//////////////////////////////////////////////P//////////////////////////////8////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAA///////////////////////////////////////////////////////////////////////////////////////////4DwAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4220,
+   "hide_by": "rays",
+   "made_by": "garments"
+  },
+  {
+   "id": "tk_f_totem_war_trophy_rack",
+   "name": "Carved Totem Crest-Board & Inverted Eternian Trophy Rack",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/tk_f_totem_war_trophy_rack.glb",
+   "culture": "timpar_kuran",
    "made_by": "garments"
   }
  ],

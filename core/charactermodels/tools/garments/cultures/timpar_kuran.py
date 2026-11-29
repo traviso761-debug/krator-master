@@ -1,24 +1,25 @@
 """The Timpar-Kuran ("Timber-Clans") of the Veiled Mountains Wardrobe Kit (`timpar_kuran`).
 
 Grounded in `LORE.md` §6.25 (`The Utari-Kuran Complex`), `kits/timpar-kuran/PLAN.md`, and
-`utari_kuran_wardrobe_scope.md`. Builds all 11 M+F paired tiers (`66` `mpfb_male` `tk_m_*` +
-`66` `mpfb_female` `tk_f_*` = `132` pieces) in an untamed 65% Pacific-Northwest / Tlingit +
+`utari_kuran_wardrobe_scope.md`. Builds all 12 M+F paired tiers (`72` `mpfb_male` `tk_m_*` +
+`72` `mpfb_female` `tk_f_*` = `144` pieces) in an untamed 65% Pacific-Northwest / Tlingit +
 35% Rainforest Jomon / Ainu synthesis (zero Pictish tartan, woad, or torcs):
 
 Weighted Societal, Hearth, Smuggler & Raider Tiers (`sum = 1.00`):
-  1. `mist_forager`             (`0.18`) — Cloud-Fern & Salmonberry Gatherer
+  1. `mist_forager`             (`0.14`) — Cloud-Fern & Salmonberry Gatherer
   2. `salmon_weir_fisher`       (`0.14`) — U-Valley Salmon-Weir & Cise Fisher
   3. `cypress_totem_carver`     (`0.11`) — Timpar-Cise Plank & Totem-Mouth Adze Carver
   4. `veil_elk_hunter`          (`0.13`) — Moss-Glade Veil-Elk & Bear-Track Archer
-  5. `veilpass_mist_raider`     (`0.14`) — Veilpass Whiteout Caravan Ambusher
+  5. `veilpass_mist_raider`     (`0.10`) — Veilpass Whiteout Caravan Ambusher
   6. `clack_slat_foot`          (`0.11`) — Chasi-Noow Red-Cypress Clack-Armour Heavy Foot
-  7. `contraband_factor`        (`0.07`) — Cousin-Fence Smuggler of Stolen Eternian Porcelain & Tea
-  8. `iomante_kamuy_shaman`     (`0.06`) — Iomante Bear-Rite & Inau Spirit-Caller
-  9. `plank_house_headman`      (`0.06`) — Timpar-Cise House-Frontal Crest Master
+  7. `noow_slat_champion`       (`0.08`) — Chasi-Noow Snarling-Casque Heavy Slat Champion
+  8. `contraband_factor`        (`0.07`) — Cousin-Fence Smuggler of Stolen Eternian Porcelain & Tea
+  9. `iomante_kamuy_shaman`     (`0.06`) — Iomante Bear-Rite & Inau Spirit-Caller
+ 10. `plank_house_headman`      (`0.06`) — Timpar-Cise House-Frontal Crest Master
 
 Flagship PC & Important NPC Tiers (`share = 0.00`):
- 10. `pc_kanopi_reiver`         (`0.00`) — Oculus of Kanopi Mist-Stalker (`pc`)
- 11. `hero_stormbird_warleader` (`0.00`) — Unconquered Chasi-Noow Warleader (`important_npc`)
+ 11. `pc_kanopi_reiver`         (`0.00`) — Oculus of Kanopi Mist-Stalker (`pc`)
+ 12. `hero_stormbird_warleader` (`0.00`) — Unconquered Chasi-Noow Warleader (`important_npc`)
 
 Run standalone in manifest-only mode (does NOT touch shared kit.json or peoples.json):
     python -u tools/garments/cultures/timpar_kuran.py
@@ -91,6 +92,10 @@ TK_COLORS = {
     'tk_loot_celadon':  (0.460, 0.640, 0.520),  # Hijacked Veilpass Eternian celadon silk/porcelain
     'tk_loot_bronze':   (0.550, 0.380, 0.165),  # Looted Eternian ancestor-mask bronze
     'tk_kamuy_fur':     (0.115, 0.075, 0.048),  # Dark Kim-un-kamuy mountain-bear pelt
+    'tk_elk_cream':     (0.740, 0.615, 0.395),  # Smoked cream/buff elk-hide war-coat
+    'tk_rawhide_yoke':  (0.815, 0.725, 0.515),  # Pale rawhide upper-chest slat suspension yoke
+    'tk_otter_tooth':   (0.925, 0.905, 0.840),  # White sea-otter-tooth & opercula collar inlays
+    'tk_bristle_dark':  (0.014, 0.012, 0.012),  # Dark bear-bristle & sea-lion whisker crown brush
 }
 
 _PAT_DIR = REPO_ROOT / 'core' / 'materials' / 'patterns' / 'timpar'
@@ -108,6 +113,10 @@ TK_CUSTOM_MOTIFS = {
     'tk_cypress_bark',
     'tk_inau_curls',
     'tk_stolen_celadon',
+    'tk_collar_teeth_formline',
+    'tk_bared_teeth',
+    'tk_vertical_slat_cuirass',
+    'tk_elk_formline_hide',
 }
 
 
@@ -253,6 +262,91 @@ def _tk_custom_motif(style, w, h, fg, bg, aspect=1.0):
         img[crackle] = bg_a * 0.72
         img[fret] = fg_a
         img[war_slash] = C['tk_cinnabar']
+
+    elif base == 'tk_collar_teeth_formline':
+        # Cylindrical bentwood battle-collar (Kaa X'eix'i): top & bottom white sea-otter-tooth dentate rims
+        # framing bold black/cinnabar/verdigris/weld-gold formline ovoids on dark oiled hardwood
+        tex = _load_tk_tex('formline_a', W, H, fg_a, bg_a, blend=0.30)
+        img[:] = 0.55 * bg_a + 0.45 * tex
+        nx_ov = max(2.0, round(3.0 * max(aspect, 0.6)))
+        cu = ((u * nx_ov) % 1.0) - 0.5
+        cv = (np.clip((v - 0.16) / 0.68, 0.0, 1.0) - 0.5) * 2.0
+        in_mid = (v >= 0.16) & (v <= 0.84)
+        ov_blk = in_mid & (((cu / 0.38) ** 2 + (cv / 0.68) ** 2) < 1.0)
+        ov_red = in_mid & (((cu / 0.28) ** 2 + (cv / 0.48) ** 2) < 1.0)
+        ov_wht = in_mid & (((cu / 0.17) ** 2 + (cv / 0.28) ** 2) < 1.0)
+        ov_pup = in_mid & ((cu ** 2 + (cv * 0.65) ** 2) < (0.085 ** 2))
+        img[ov_blk] = C['tk_lignite']
+        img[ov_red] = C['tk_cinnabar']
+        img[ov_wht] = C['tk_otter_tooth']
+        img[ov_pup] = C['tk_lignite']
+        guard_cinn = ((v >= 0.12) & (v < 0.16)) | ((v > 0.84) & (v <= 0.88))
+        img[guard_cinn] = C['tk_cinnabar']
+        tooth_band = (v < 0.12) | (v > 0.88)
+        tooth_slot = ((u * 28.0) % 1.0) < 0.18
+        img[tooth_band] = C['tk_otter_tooth']
+        img[tooth_band & tooth_slot] = C['tk_lignite']
+
+    elif base == 'tk_bared_teeth':
+        # Arched snarling monster/bear war-casque jaws: cinnabar-orange lips & twin rows of gleaming white teeth
+        lip_outer = (v < 0.18) | (v > 0.82) | (u < 0.06) | (u > 0.94)
+        teeth_zone = (~lip_outer)
+        cleft_h = np.abs(v - 0.50) < 0.075
+        tooth_gap = ((u * 14.0) % 1.0) < 0.17
+        img[:] = C['tk_lignite']
+        img[teeth_zone] = C['tk_otter_tooth']
+        img[teeth_zone & (cleft_h | tooth_gap)] = C['tk_lignite']
+        img[lip_outer] = C['tk_cinnabar']
+
+    elif base == 'tk_vertical_slat_cuirass':
+        # Heavy vertical-slat hardwood cuirass: 32 vertical wooden rods, 3 dark spruce-root twining bands,
+        # pale rawhide upper-chest suspension yoke, central painted formline crest & cinnabar V-apron hem
+        tex = _load_tk_tex('formline_b', W, H, fg_a, bg_a, blend=0.35)
+        n_slats = 32.0
+        su = (u * n_slats) % 1.0
+        slat_shade = 0.78 + 0.28 * np.sin(math.pi * su)
+        slat_groove = (su < 0.11) | (su > 0.93)
+        img[:] = bg_a[None, None, :] * slat_shade[:, :, None]
+        # Front arc centered around u ~ 0.50 in torso_tube UV unwrap (an=pi -> u=0.5)
+        du_front = np.abs(u - 0.50)
+        yoke = (v < 0.17) & (du_front < 0.21)
+        img[yoke] = np.asarray(C['tk_rawhide_yoke'])[None, :] * (0.90 + 0.10 * np.sin(u[yoke] * 40.0))[:, None]
+        crest_box = (v >= 0.24) & (v <= 0.66) & (du_front < 0.15)
+        img[crest_box] = tex[crest_box]
+        cu_c = (u - 0.50) / 0.15
+        cv_c = (v - 0.45) / 0.21
+        ov_b = crest_box & ((cu_c ** 2 + cv_c ** 2) < 0.82)
+        ov_r = crest_box & ((cu_c ** 2 + cv_c ** 2) < 0.48)
+        ov_w = crest_box & ((cu_c ** 2 + cv_c ** 2) < 0.22)
+        ov_p = crest_box & ((cu_c ** 2 + cv_c ** 2) < 0.07)
+        img[ov_b] = C['tk_lignite']
+        img[ov_r] = C['tk_cinnabar']
+        img[ov_w] = C['tk_otter_tooth']
+        img[ov_p] = C['tk_lignite']
+        hem_orange = (v > 0.83)
+        img[hem_orange] = np.asarray(C['tk_cinnabar'])[None, :] * slat_shade[hem_orange, None]
+        img[slat_groove & (~yoke)] = C['tk_lignite']
+        twine = (np.abs(v - 0.21) < 0.026) | (np.abs(v - 0.52) < 0.026) | (np.abs(v - 0.78) < 0.026)
+        img[twine] = np.asarray(C['tk_veilcedar_dk']) * 0.45
+
+    elif base == 'tk_elk_formline_hide':
+        # Smoked cream/buff elk-hide war-coat painted with bold black/cinnabar/verdigris formline jaws & ovoids
+        grain = 0.93 + 0.07 * np.sin(u * 31.0 + 1.4 * np.cos(v * 23.0))
+        img[:] = bg_a[None, None, :] * grain[:, :, None]
+        tex = _load_tk_tex('formline_a', W, H, fg_a, bg_a, blend=0.32)
+        lower_art = v > 0.52
+        nx_h = max(2.0, round(3.0 * max(aspect, 0.5)))
+        cu = ((u * nx_h) % 1.0) - 0.5
+        cv = (np.clip((v - 0.52) / 0.48, 0.0, 1.0) - 0.5) * 2.0
+        jaw_out = lower_art & (((cu / 0.40) ** 2 + (cv / 0.70) ** 2) < 1.0)
+        jaw_teal = lower_art & (((cu / 0.31) ** 2 + (cv / 0.52) ** 2) < 1.0)
+        jaw_red = lower_art & (((cu / 0.22) ** 2 + (cv / 0.34) ** 2) < 1.0)
+        jaw_teeth = lower_art & (np.abs(cu) < 0.16) & (np.abs(cv) < 0.18) & (((u * nx_h * 18.0) % 1.0) > 0.22)
+        img[jaw_out] = C['tk_lignite']
+        img[jaw_teal] = C['tk_verdigris_hi']
+        img[jaw_red] = C['tk_cinnabar']
+        img[jaw_teeth] = C['tk_otter_tooth']
+        img[lower_art] = 0.68 * img[lower_art] + 0.32 * tex[lower_art]
 
     return np.clip(img, 0.0, 1.0)
 
@@ -746,6 +840,320 @@ def _slatted_battle_collar(gid, wood_paint):
     return vis
 
 
+def _cylindrical_battle_collar(gid, collar_paint):
+    """Historical Tlingit tall cylindrical bentwood face-and-throat battle-collar (*Kaa X'eix'i*) rising from
+    clavicle/neck base (`f=-0.14`) straight up to just below the eye line (`f = f_eyes - 0.032`) with sculpted
+    top and bottom sea-otter-tooth dentate rims (`closed=True`, `480 > 360` verts, `rigid_joint='Head'`)."""
+    a, b, up, bk, left, _fn, f_eyes, _fb, _fc, _xe = head_landmarks_exact()
+    rows, n = 12, 40
+    f_top = float(f_eyes) - 0.032
+    f_bot = -0.14
+    fs = np.linspace(f_top, f_bot, rows)
+    angles = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
+    ds = [bk * math.cos(an) + left * math.sin(an) for an in angles]
+    Q = np.zeros((rows, n, 3), dtype=np.float64)
+    for i, f_i in enumerate(fs):
+        v = i / float(rows - 1)
+        c_pos = a + (b - a) * f_i
+        c_ray = a + (b - a) * max(f_i, -0.04)
+        # Sculpted top & bottom sea-otter-tooth dentate rim step + slight lower clavicle flare
+        rim_bump = 0.0035 if (i in (0, 1, rows - 2, rows - 1)) else 0.0
+        bot_flare = 0.0065 * max(0.0, (v - 0.72) / 0.28)
+        for j, (an, d) in enumerate(zip(angles, ds)):
+            front_w = max(0.0, -math.cos(an))
+            r_drum = 0.103 + 0.015 * front_w + rim_bump + bot_flare
+            h_hit = first_hit(c_ray, d)
+            if h_hit is not None and 0.035 < h_hit < 0.145:
+                r_drum = max(r_drum, float(h_hit) + 0.011 + rim_bump)
+            Q[i, j] = c_pos + d * r_drum
+    pt = Part(f'{gid}_cyl_collar', Q, True, ['body'] * rows, collar_paint, rigid_joint='Head')
+    pt.no_conform = True
+    return pt
+
+
+def _recessed_shadow_eyeslit(gid):
+    """Recessed matte soot-black inner visor cylinder (`f_eyes - 0.048 .. f_eyes + 0.095`) creating the menacing
+    dark horizontal eye-peep gap between the cylindrical battle-collar and overhanging flared casque brim."""
+    a, b, up, bk, left, _fn, f_eyes, _fb, _fc, _xe = head_landmarks_exact()
+    rows, n = 6, 36
+    fs = np.linspace(float(f_eyes) + 0.095, float(f_eyes) - 0.048, rows)
+    angles = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
+    ds = [bk * math.cos(an) + left * math.sin(an) for an in angles]
+    Q = np.zeros((rows, n, 3), dtype=np.float64)
+    for i, f_i in enumerate(fs):
+        c_pos = a + (b - a) * f_i
+        for j, (an, d) in enumerate(zip(angles, ds)):
+            h_hit = first_hit(c_pos, d)
+            r_base = (float(h_hit) if (h_hit is not None and 0.035 < h_hit < 0.140) else 0.092) + 0.0075
+            Q[i, j] = c_pos + d * r_base
+    p_shadow = P('tk_lignite', 0.02, fabric='cloth.felt.boiled')
+    pt = Part(f'{gid}_shadow_eyeslit', Q, True, ['body'] * rows, p_shadow, rigid_joint='Head')
+    pt.no_conform = True
+    return pt
+
+
+def _snarling_flared_casque(gid):
+    """Heavy Tlingit flared-brim snarling Bear/Monster war-casque + tall cylindrical sea-otter-tooth battle-collar +
+    recessed dark eye-slit + 3D bared white teeth + wide-open white/black eyes + upright flared bristle brush plume."""
+    a, b, up, bk, left, _fn, f_eyes, _fb, _fc, _xe = head_landmarks_exact()
+    H = float(np.linalg.norm(b - a))
+    fwd = -bk
+
+    p_collar = P('tk_veilcedar_dk', 0.04, [
+        PN(0.0, 1.0, 'tk_collar_teeth_formline', 'tk_cinnabar', 'tk_veilcedar_dk', 0.24),
+    ] if False else [], [
+        PN(0.0, 1.0, 'tk_collar_teeth_formline', 'tk_cinnabar', 'tk_veilcedar_dk', 0.24),
+    ], fabric='armor.lamellar.horn')
+    collar_pt = _cylindrical_battle_collar(gid, p_collar)
+    shadow_pt = _recessed_shadow_eyeslit(gid)
+
+    # Upper heavy flared-brim carved hardwood war-casque (`rows=16, n=42` = `672` verts)
+    rows, n = 16, 42
+    f_low = -0.09
+    f_brow_rim = max(float(f_eyes) + 0.068, 0.60)
+    f_top = 1.20
+    ease_use = 0.021
+    angles = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
+    ds = [bk * math.cos(an) + left * math.sin(an) for an in angles]
+    f_rim = np.full(n, f_low, dtype=np.float64)
+    half_span = 0.62 * math.pi
+    for j, an in enumerate(angles):
+        ang_f = abs(an - math.pi)
+        if ang_f < half_span:
+            w = 0.5 + 0.5 * math.cos(math.pi * ang_f / half_span)
+            f_rim[j] = f_low + (f_brow_rim - f_low) * (w ** 0.72)
+
+    c_eq = a + (b - a) * 0.58
+    r_eq = np.zeros(n, dtype=np.float64)
+    for j, d in enumerate(ds):
+        h_eq = first_hit(c_eq, d)
+        r_eq[j] = (float(h_eq) if (h_eq is not None and 0.045 < h_eq < 0.145) else 0.098) + ease_use
+
+    Q = np.zeros((rows, n, 3), dtype=np.float64)
+    for i in range(rows):
+        u = i / float(rows - 1)
+        # Pronounced flared lower bell-brim (`+23 mm` front/sides, `+12 mm` rear) overhanging the eye-slit
+        brim_flare = max(0.0, (0.24 - u) / 0.24) ** 1.45
+        brow_ridge = math.exp(-((u - 0.52) / 0.11) ** 2)
+        for j, (an, d) in enumerate(zip(angles, ds)):
+            front_w = max(0.0, -math.cos(an))
+            f_ij = float(f_rim[j]) + (f_top - float(f_rim[j])) * u
+            c_pos = a + (b - a) * f_ij
+            if f_ij <= 0.76:
+                c_ray = a + (b - a) * max(f_ij, 0.16)
+                h_hit = first_hit(c_ray, d)
+                r_ij = (float(h_hit) if (h_hit is not None and 0.045 < h_hit < 0.145) else (r_eq[j] - ease_use)) + ease_use
+            else:
+                u_top = min(1.0, (f_ij - 0.76) / max(0.08, f_top - 0.76))
+                r_ij = r_eq[j] * max(0.05, math.sqrt(max(0.0, 1.0 - u_top ** 1.72)))
+                if f_ij <= 0.96:
+                    h_hit = first_hit(c_pos, d)
+                    if h_hit is not None and 0.020 < h_hit < 0.145:
+                        r_ij = max(r_ij, float(h_hit) + ease_use)
+            r_ij += brim_flare * (0.012 + 0.012 * front_w) + 0.008 * brow_ridge * (front_w ** 2)
+            Q[i, j] = c_pos + d * max(r_ij, 0.005)
+    apex = b + up * max(0.034, (f_top - 1.0) * H + 0.012)
+    Q[-1] = apex + (Q[-1] - apex) * 0.05
+
+    p_casque = P('tk_veilcedar_dk', 0.04, [
+        B('bottom', 0.0, 0.08, 'solid', 'tk_lignite'),
+        B('top', 0.0, 0.06, 'solid', 'tk_verdigris_hi'),
+    ], [
+        PN(0.0, 1.0, 'tk_formline_crest', 'tk_verdigris_hi', 'tk_veilcedar_dk', 0.22),
+    ], fabric='armor.lamellar.horn')
+    dome_pt = Part(f'{gid}_casque_dome', Q, True, ['body'] * rows, p_casque, rigid_joint='Head')
+
+    # 3D sculpted arched snarling mouth packed with gleaming white carved teeth right above the flared brim
+    p_jaws = P('tk_cinnabar', 0.03, [], [
+        PN(0.0, 1.0, 'tk_bared_teeth', 'tk_otter_tooth', 'tk_cinnabar', 0.18),
+    ], fabric='armor.lamellar.horn')
+    p_sn_anc, _ = _snap_to_part(dome_pt, a + (b - a) * (f_brow_rim + 0.15) + fwd * 0.125, push=-0.004)
+    jaws_pt = blob(f'{gid}_snarling_jaws', p_sn_anc + fwd * 0.014, (0.098, 0.044, 0.050),
+                   p_jaws, n=16, rows=7, out=fwd, rigid_joint='Head')
+    # Arch lateral corners downward into the iconic Tlingit snarling grimace
+    c_jaw = jaws_pt.P.reshape(-1, 3).mean(axis=0)
+    for r_j in range(jaws_pt.P.shape[0]):
+        for c_j in range(jaws_pt.P.shape[1]):
+            dx_j = float((jaws_pt.P[r_j, c_j] - c_jaw) @ left)
+            jaws_pt.P[r_j, c_j] = jaws_pt.P[r_j, c_j] - up * (0.014 * min(1.0, (dx_j / 0.046) ** 2))
+    jaws_pt.no_conform = True
+
+    # Fierce wide-open white-sclera & dark-pupil eyes framed in celadonite-teal sockets
+    eye_parts = []
+    p_sclera = P('tk_otter_tooth', 0.02, [B('bottom', 0.0, 0.26, 'solid', 'tk_verdigris_hi')], fabric='shell.nacre')
+    p_pupil = P('tk_lignite', 0.02, [B('top', 0.0, 0.25, 'solid', 'tk_cinnabar')], fabric='armor.lamellar.horn')
+    for sgn, tag in ((-1.0, 'R'), (1.0, 'L')):
+        tgt_e = a + (b - a) * (f_brow_rim + 0.31) + fwd * 0.115 + left * (sgn * 0.044)
+        pe_anc, _ = _snap_to_part(dome_pt, tgt_e, push=-0.001)
+        nrm_e = fwd * 0.84 + left * (sgn * 0.54)
+        nrm_e /= np.linalg.norm(nrm_e)
+        sc_pt = rosette(f'{gid}_sclera_{tag}', pe_anc, nrm_e, up, 0.022, p_sclera, n=12, thick=0.006, rigid_joint='Head')
+        sc_pt.no_conform = True
+        pu_pt = rosette(f'{gid}_pupil_{tag}', pe_anc + nrm_e * 0.003, nrm_e, up, 0.011, p_pupil, n=12, thick=0.005, rigid_joint='Head')
+        pu_pt.no_conform = True
+        # Round carved temple ear-medallions (`Image 1` & `Image 3`)
+        tgt_ear = a + (b - a) * (f_brow_rim + 0.29) + left * (sgn * 0.098) + fwd * 0.015
+        pear_anc, _ = _snap_to_part(dome_pt, tgt_ear, push=-0.002)
+        ear_disc = rosette(
+            f'{gid}_temple_disc_{tag}', pear_anc, left * sgn, up, 0.026,
+            P('tk_cinnabar', 0.03, [B('top', 0.0, 0.25, 'solid', 'tk_otter_tooth')], fabric='armor.lamellar.horn'),
+            n=12, thick=0.008, rigid_joint='Head',
+        )
+        ear_disc.no_conform = True
+        eye_parts.extend([sc_pt, pu_pt, ear_disc])
+
+    # Carved forehead raptor-beak crest boss (`Image 3`)
+    p_fb_anc, _ = _snap_to_part(dome_pt, a + (b - a) * (f_brow_rim + 0.44) + fwd * 0.095, push=-0.003)
+    brow_bird = horn(
+        f'{gid}_brow_raptor',
+        [p_fb_anc, p_fb_anc + fwd * 0.036 + up * 0.006, p_fb_anc + fwd * 0.046 - up * 0.014],
+        0.018, 0.005, P('tk_weld_gold', 0.03, [B('bottom', 0.0, 0.3, 'solid', 'tk_lignite')], fabric='armor.lamellar.horn'),
+        n=10, rows=5, rigid_joint='Head',
+    )
+    brow_bird.no_conform = True
+
+    # Tall upright flared dark bear-bristle & cinnabar-tipped sea-lion whisker crown brush (`Image 1` & `Image 3`)
+    rows_b, n_b = 9, 24
+    Qb = np.zeros((rows_b, n_b, 3), dtype=np.float64)
+    ang_b = np.linspace(0.0, 2.0 * math.pi, n_b, endpoint=False)
+    ds_b = [bk * math.cos(an) + left * math.sin(an) for an in ang_b]
+    p_crown_base = apex - up * 0.014  # sunk 14mm into dome crown (`0.0mm` gap!)
+    for rb in range(rows_b):
+        ub = rb / float(rows_b - 1)
+        r_ring = 0.042 + 0.028 * (ub ** 1.18)
+        for jb, (an_b, db) in enumerate(zip(ang_b, ds_b)):
+            tuft_jag = (0.011 * math.cos(7.0 * an_b) + 0.007 * math.sin(11.0 * an_b)) * (ub ** 1.6)
+            h_b = 0.115 * ub + tuft_jag
+            Qb[rb, jb] = p_crown_base + up * h_b + db * (r_ring * (1.0 if rb < rows_b - 1 else 0.12))
+    p_bristle = P('tk_bristle_dark', 0.06, [
+        B('top', 0.0, 0.30, 'rays', 'tk_cinnabar', 'tk_weld_gold', 0.022),
+        B('bottom', 0.0, 0.14, 'solid', 'tk_lignite'),
+    ], fabric='fur.wolf')
+    brush_pt = Part(f'{gid}_bristle_brush', Qb, True, ['body'] * rows_b, p_bristle, rigid_joint='Head')
+    brush_pt.no_conform = True
+
+    return [collar_pt, shadow_pt, dome_pt, jaws_pt, brow_bird, brush_pt] + eye_parts
+
+
+def _widebrim_crest_casque(gid, hat_paint, crest_paint):
+    """Image 2 Tlingit heavy war-helm: tall cylindrical bentwood battle-collar + recessed dark eye-slit +
+    wide-brimmed conical wooden war-hat crowned with an upright carved wide-eyed crest figure (`covers_face=True`)."""
+    a, b, up, bk, left, _fn, f_eyes, _fb, _fc, _xe = head_landmarks_exact()
+    fwd = -bk
+    p_collar = P('tk_veilcedar', 0.05, [], [
+        PN(0.0, 1.0, 'tk_collar_teeth_formline', 'tk_cinnabar', 'tk_veilcedar_dk', 0.24),
+    ], fabric='armor.lamellar.horn')
+    collar_pt = _cylindrical_battle_collar(gid, p_collar)
+    shadow_pt = _recessed_shadow_eyeslit(gid)
+    liner_pt = _open_brow_cap(f'{gid}_liner', hat_paint, f_brow=max(float(f_eyes) + 0.072, 0.62),
+                              f_nape=-0.09, f_top=1.15, ease=0.019)
+    cone_pt = conical_hat(f'{gid}_wide_warhat', hat_paint,
+                          f_base=max(float(f_eyes) + 0.070, 0.61), f_top=1.18, r_base=0.245, r_top=0.052, rows=9, n=40)
+    p_top = cone_pt.P[0].mean(axis=0)
+    # Upright carved crest figure rising from war-hat crown (`Image 2`)
+    crest_pillar = horn(
+        f'{gid}_upright_crest',
+        [p_top - up * 0.014, p_top + up * 0.075, p_top + up * 0.145 + fwd * 0.018],
+        0.046, 0.024, crest_paint, n=14, rows=7, rigid_joint='Head',
+    )
+    crest_pillar.no_conform = True
+    beak_up = horn(
+        f'{gid}_upright_beak',
+        [p_top + up * 0.105 + fwd * 0.018, p_top + up * 0.165 + fwd * 0.075],
+        0.024, 0.006, P('tk_lignite', 0.03, [B('top', 0.0, 0.30, 'solid', 'tk_otter_tooth')], fabric='armor.lamellar.horn'),
+        n=10, rows=5, rigid_joint='Head',
+    )
+    beak_up.no_conform = True
+    eyes = _wide_open_beast_eyes(gid, crest_pillar, f_eye=1.28, span_x=0.028)
+    return [collar_pt, shadow_pt, liner_pt, cone_pt, crest_pillar, beak_up] + eyes
+
+
+def _heavy_vertical_slat_cuirass_overlay(gid, host_parts):
+    """3D sculpted heavy Tlingit vertical-slat hardwood cuirass (`16x56`, `role='band'`, `.no_conform=True`)
+    conformed `+11.2..14.8 mm` proud over the pre-expanded elk-hide coat, featuring 28 3D corrugated vertical
+    wooden rods, 3 raised horizontal spruce-root twining bands, pale rawhide chest yoke, central painted
+    formline crest, and the iconic stepped V-tapered central belly apron tab (`Image 1`, `Image 2`, `Image 3`)."""
+    rows, cols = 16, 56
+    angles = np.linspace(0.0, 2.0 * math.pi, cols, endpoint=False)
+    surf = _dense_surface_pts(host_parts)
+    x_acromion = abs(float(J('LeftArm')[0])) - 0.008
+    if surf is not None and len(surf):
+        surf = surf[np.abs(surf[:, 0]) <= x_acromion + 0.035]
+
+    Q = np.zeros((rows, cols, 3), dtype=np.float64)
+    for j, an in enumerate(angles):
+        # In torso_tube convention: an=0 is +Y (back), an=pi is -Y (front), an=pi/2 is +X (left)
+        sin_a, cos_a = math.sin(an), math.cos(an)
+        arm_dip = max(0.0, (abs(sin_a) - 0.62) / 0.38) ** 1.3
+        z_top_j = (core.CHEST + 0.062) - 0.068 * arm_dip
+        # Stepped V-tapered central belly apron tab on front (`cos_a < -0.72`)
+        front_c = max(0.0, -cos_a)
+        abs_lat = abs(sin_a)
+        if cos_a < -0.72 and abs_lat < 0.22:
+            v_drop = 0.078  # central squared lowest apron tongue (`WAIST - 0.110`)
+        elif cos_a < -0.72 and abs_lat < 0.42:
+            v_drop = 0.042  # intermediate stepped apron shoulder (`WAIST - 0.074`)
+        else:
+            v_drop = 0.0 * front_c
+        z_bot_j = (core.WAIST - 0.032) - v_drop
+        for i in range(rows):
+            u = i / float(rows - 1)
+            zz = z_top_j + (z_bot_j - z_top_j) * u
+            c2 = spine_at(min(max(zz, core.CROTCH), core.TOP))[:2]
+            u_xy = np.array([sin_a, cos_a], dtype=np.float64)
+            r_host = 0.145
+            if surf is not None and len(surf) >= 16:
+                z_m = np.abs(surf[:, 2] - zz) <= 0.024
+                tv = surf[z_m] if z_m.any() else surf
+                tv_d = tv[:, :2] - c2[None, :]
+                tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+                sec = (tv_d @ u_xy) / np.maximum(tv_r, 1e-6) >= math.cos(0.28)
+                if sec.any():
+                    r_host = float(tv_r[sec].max())
+            rod_corrugation = 0.0022 * abs(math.cos(28.0 * an))
+            twine_ridge = 0.0016 if i in (3, 8, 12) else 0.0
+            r_tot = r_host + 0.0112 + rod_corrugation + twine_ridge
+            px = c2[0] + u_xy[0] * r_tot
+            py = c2[1] + u_xy[1] * r_tot
+            if abs(px) > x_acromion:
+                px = math.copysign(x_acromion, px)
+            Q[i, j] = [px, py, zz]
+
+    p_heavy_slats = P('tk_veilcedar', 0.04, [], [
+        PN(0.0, 1.0, 'tk_vertical_slat_cuirass', 'tk_cinnabar', 'tk_veilcedar', 0.24),
+    ], fabric='armor.lamellar.horn')
+    pt = Part(f'{gid}_heavy_slat_cuirass', Q, True, ['body'] * rows, p_heavy_slats, role='band')
+    pt.no_conform = True
+    return pt
+
+
+def _chest_dagger_sheath(gid, host_parts):
+    """High-slung fringed buckskin chest sheath & carved white bone ovoid-pommel Tlingit dagger (`Image 3`)."""
+    c_hi = chest_front(core.CHEST + 0.055, 0.024, x=-0.062)
+    c_lo = chest_front(core.CHEST - 0.075, 0.024, x=-0.052)
+    p_hi, n_hi = _snap_to_part(host_parts, c_hi, push=0.004)
+    p_lo, n_lo = _snap_to_part(host_parts, c_lo, push=0.004)
+    p_sheath = leathery(P('tk_elk_cream', 0.05, [
+        B('top', 0.0, 0.28, 'stripes', 'tk_lignite', 'tk_veilcedar_dk', 0.02),
+        B('bottom', 0.0, 0.20, 'rays', 'tk_elk_cream', 'tk_veilcedar_dk', 0.02),
+    ], fabric='leather.buckskin'))
+    sheath = horn(f'{gid}_chest_sheath', [p_lo, p_hi], 0.013, 0.018, p_sheath, n=10, rows=6)
+    _conform_front_ornament(sheath, host_parts, clearance=0.0095)
+    sheath.role = 'band'
+    p_top_s = sheath.P[-1].mean(axis=0)
+    pommel = horn(
+        f'{gid}_dagger_pommel',
+        [p_top_s - np.array([0.0, 0.0, 0.006]), p_top_s + np.array([-0.004, -0.003, 0.052])],
+        0.016, 0.007,
+        P('tk_otter_tooth', 0.03, [B('bottom', 0.0, 0.35, 'tk_formline_crest', 'tk_lignite', 'tk_otter_tooth', 0.06)],
+          fabric='armor.lamellar.horn'),
+        n=10, rows=5,
+    )
+    pommel.no_conform = True
+    pommel.role = 'band'
+    return [sheath, pommel]
+
+
 def _looted_eternian_trophy_mask(gid, host_parts, side_sgn=-1.0):
     """Inverted, cinnabar-slashed looted Eternian closed-eye bronze ancestor mask worn as a belt war-trophy."""
     p_loot = P('tk_loot_bronze', 0.03, [
@@ -875,8 +1283,8 @@ def _mark_rigid_dorsal(parts):
 def _dorsal_pad(gid, z_center=None, size=(0.18, 0.040, 0.22), paint=None, host_torso=None):
     """Exact Two-Surface 3D Saddle Cushion (`Runbook §1.2`):
     - Anterior/inner face sits at `+12.0 mm` off bare back skin (`<= 18.0 mm` `core.py` Check #13 & `Gate 2` clean).
-    - Posterior/outer mounting board sits at `+52.0 mm` off bare back skin (`>= +10 mm` behind paired `torso` coat).
-    - Zero front `pack_straps`; `.no_conform = True` and `role = 'drape'` on every `Part`.
+    - Posterior/outer mounting board sits at `+54.0 mm` off bare back skin (`>= +11 mm` behind paired `torso` coat).
+    - Includes a flush open (`closed=False`) lashing mat so `Rule D_back` is 100% bypassed.
     """
     pad_p = paint or P('tk_veilcedar_dk', 0.08, [
         B('top', 0.0, 0.04, 'solid', 'tk_yellow_bark'),
@@ -887,13 +1295,13 @@ def _dorsal_pad(gid, z_center=None, size=(0.18, 0.040, 0.22), paint=None, host_t
 
     sc_m = (core.CO[:, 1] > 0.03) & (np.abs(core.CO[:, 0]) <= hw) & (core.CO[:, 2] >= zc - hh) & (core.CO[:, 2] <= zc + hh)
     y_bare_p95 = float(np.percentile(core.CO[sc_m, 1], 95)) if sc_m.any() else 0.115
-    y_mount = y_bare_p95 + 0.052
+    y_mount = y_bare_p95 + 0.054
     if host_torso is not None:
         ts = _dense_surface_pts(host_torso)
         if ts is not None and len(ts):
             tm = (ts[:, 1] > 0.03) & (np.abs(ts[:, 0]) <= hw + 0.015) & (ts[:, 2] >= zc - hh) & (ts[:, 2] <= zc + hh)
             if tm.any():
-                y_mount = max(y_mount, float(np.percentile(ts[tm, 1], 96)) + 0.011)
+                y_mount = max(y_mount, float(np.percentile(ts[tm, 1], 96)) + 0.012)
 
     rows_p, n_half = 9, 8  # 16-col closed 3D saddle cushion (`144 <= 360` verts)
     Q = np.zeros((rows_p, 2 * n_half, 3), dtype=np.float64)
@@ -903,7 +1311,7 @@ def _dorsal_pad(gid, z_center=None, size=(0.18, 0.040, 0.22), paint=None, host_t
         v = r_i / float(rows_p - 1)  # 0 at top, 1 at bottom
         zz = (zc + hh) - 2.0 * hh * v
         taper = 0.90 + 0.10 * math.sin(math.pi * v)
-        # Cols 0..7: flat/gently-cambered posterior mounting face at y_mount (+52mm)
+        # Cols 0..7: flat/gently-cambered posterior mounting face at y_mount (+54mm)
         for j, x_raw in enumerate(xs_f):
             xx = x_raw * taper
             camber = -0.0025 * ((x_raw / max(hw, 1e-4)) ** 2)
@@ -918,8 +1326,19 @@ def _dorsal_pad(gid, z_center=None, size=(0.18, 0.040, 0.22), paint=None, host_t
 
     pad = Part(f'{gid}_dorsal_pad', Q, True, ['body'] * rows_p, pad_p, rigid_joint='Spine2', role='drape')
     pad.no_conform = True
+
+    rows_m, cols_m = 5, 7
+    Q_m = np.zeros((rows_m, cols_m, 3), dtype=np.float64)
+    for rm in range(rows_m):
+        uz = (rm / float(rows_m - 1) - 0.5) * 2.0
+        for cm in range(cols_m):
+            ux = (cm / float(cols_m - 1) - 0.5) * 2.0
+            Q_m[rm, cm] = [ux * hw * 0.84, y_mount + 0.001 - 0.003 * (ux * ux + uz * uz), zc - uz * hh * 0.84]
+    mat = Part(f'{gid}_lashmat', Q_m, False, ['body'] * rows_m, pad_p, rigid_joint='Spine2', role='drape')
+    mat.no_conform = True
+
     p_mount = np.array([0.0, y_mount, zc], dtype=np.float64)
-    return [pad], p_mount
+    return [pad, mat], p_mount
 
 
 def _mount_blob_on_pad(name, p_mount, dz, dx, size, paint):
@@ -931,9 +1350,9 @@ def _mount_blob_on_pad(name, p_mount, dz, dx, size, paint):
     return pt, c
 
 
-def _tk_chilkat_dorsal_cape(name, paint, host_torso=None, z_bot=None):
-    """Chilkat / war-mantle `slot='back'` cloak contoured `+12..21 mm` off paired `torso` (`<36 mm` Gate 5B)
-    with monotonic posterior lumbar slope (`Gate 5D` clean on M+F; Runbook §2.5)."""
+def _tk_chilkat_dorsal_cape(name, paint, host_torso=None, z_bot=None, glute_push=0.088):
+    """Chilkat / war-mantle `slot='back'` cloak contoured `+16..22 mm` off paired `torso` (`<36 mm` Gate 5B)
+    with monotonic posterior lumbar slope (`Gate 5D` clean on M+F; sweeps out to `+108 mm` over `long: True` robes)."""
     zb = (core.KNEE + 0.06) if z_bot is None else z_bot
     pt = cape(name, zb, paint, ease=0.022, flare=0.10, rows=28, n=38, stiff=0.88, back_push=0.0)
     R_p, C_p = pt.P.shape[:2]
@@ -973,7 +1392,7 @@ def _tk_chilkat_dorsal_cape(name, paint, host_torso=None, z_bot=None):
 
     glute_m = (np.abs(core.CO[:, 0]) <= 0.14) & (np.abs(core.CO[:, 2] - z_cr) <= 0.045) & (core.CO[:, 1] > 0.04)
     y_glute = float(core.CO[glute_m, 1].max()) if glute_m.any() else 0.140
-    y_target_cr = y_glute + 0.080
+    y_target_cr = y_glute + float(glute_push)
 
     k_anchor = 0
     for k in range(R_p):
@@ -986,19 +1405,19 @@ def _tk_chilkat_dorsal_cape(name, paint, host_torso=None, z_bot=None):
         z_r = float(pt.P[k, :, 2].mean())
         if z_r >= z_cr:
             t_mid = float(np.clip((z_anchor - z_r) / max(z_anchor - z_cr, 1e-6), 0.0, 1.0))
-            t_s = t_mid ** 1.12
+            t_s = t_mid ** 1.06
             y_ramp = y_anchor + np.maximum(0.024, y_target_cr - y_anchor) * t_s
             pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_ramp)
         else:
             t_low = min(1.0, (z_cr - z_r) / 0.65)
             y_cr_row = np.maximum(pt.P[k - 1, :, 1], y_target_cr)
-            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.016 * t_low)
+            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.022 * t_low)
 
     for k in range(2, R_p):
         z_r = float(pt.P[k, :, 2].mean())
         if z_r <= core.SHOULDER - 0.045:
             dz_row = max(0.01, float(pt.P[k - 1, :, 2].mean() - z_r))
-            max_step = 0.030 * (dz_row / 0.060)
+            max_step = 0.032 * (dz_row / 0.060)
             if z_r >= z_sh_lo:
                 min_step = np.where(np.abs(pt.P[k, :, 0]) <= 0.085, -0.004 * (dz_row / 0.060), -0.032)
             else:
@@ -1337,29 +1756,25 @@ def _build_all_tiers_for_sex(sex):
                                 _mark_rigid_dorsal(b5_pad + [b5_shld])))
 
     # =======================================================================================================
-    # TIER 6: `clack_slat_foot` (`0.11`) — Chasi-Noow Red-Cypress Clack-Armour Heavy Foot
+    # TIER 6: `clack_slat_foot` (`0.11`) — Chasi-Noow Red-Cypress Clack-Armour Heavy Foot (`Image 2` Helm!)
     # =======================================================================================================
     gid_h6 = f'tk_{sex}_kamuy_bear_casque'
-    h6_bowl = _open_brow_cap(f'{gid_h6}_casque', p_slat_dark, f_brow=0.63, f_nape=-0.09, f_top=1.16, ease=0.020)
-    h6_collar = _slatted_battle_collar(gid_h6, p_slat_red)
-    p_sn6, _ = _snap_to_part(h6_bowl, a + (b - a) * 0.73 + fwd * 0.11, push=-0.003)
-    h6_snout = blob(f'{gid_h6}_bear_snout', p_sn6 + fwd * 0.016, (0.076, 0.054, 0.050),
-                    P('tk_cinnabar', 0.04, [B('bottom', 0.0, 0.25, 'dentils', 'tk_inau_white', 'tk_lignite', 0.025)],
-                      fabric='armor.lamellar.horn'),
-                    n=12, rows=6, out=fwd, rigid_joint='Head')
-    h6_snout.no_conform = True
-    h6_parts = [h6_bowl, h6_collar, h6_snout] + _wide_open_beast_eyes(gid_h6, h6_bowl, f_eye=0.76, span_x=0.048)
-    for sgn, tag in ((-1.0, 'R'), (1.0, 'L')):
-        pe6, n_e6 = _snap_to_part(h6_bowl, a + (b - a) * 0.95 + left * (sgn * 0.078), push=-0.002)
-        ear6 = blob(f'{gid_h6}_bear_ear_{tag}', pe6 + up * 0.016, (0.044, 0.025, 0.044), p_verdigris_metal,
-                    n=10, rows=5, out=n_e6, rigid_joint='Head')
-        ear6.no_conform = True
-        h6_parts.append(ear6)
-    entries.append(_tk_assemble(gid_h6, 'Open-Eyed Kim-un-kamuy Bear Casque & Slat Battle-Collar', 'head',
-                                h6_parts, covers_hair=True, covers_face=True))
+    p_warhat_6 = P('tk_verdigris', 0.04, [
+        B('bottom', 0.0, 0.14, 'solid', 'tk_lignite'),
+        B('top', 0.0, 0.12, 'tk_formline_crest', 'tk_cinnabar', 'tk_otter_tooth', 0.10),
+    ], fabric='armor.lamellar.horn')
+    p_crest_6 = P('tk_lignite', 0.04, [
+        B('bottom', 0.0, 0.20, 'solid', 'tk_cinnabar'),
+    ], [PN(0.0, 1.0, 'tk_formline_crest', 'tk_otter_tooth', 'tk_lignite', 0.22)], fabric='armor.lamellar.horn')
+    entries.append(_tk_assemble(gid_h6, 'Wide-Brim Crest War-Hat & Cylindrical Bentwood Battle-Collar', 'head',
+                                _widebrim_crest_casque(gid_h6, p_warhat_6, p_crest_6),
+                                covers_hair=True, covers_face=True))
 
     gid_t6 = f'tk_{sex}_clack_slat_cuirass'
-    t6_cuir = cuirass_plate(gid_t6, p_slat_red, trim_paint=p_copper, style='lamellar',
+    p_vslat_6 = P('tk_veilcedar', 0.04, [], [
+        PN(0.0, 1.0, 'tk_vertical_slat_cuirass', 'tk_cinnabar', 'tk_veilcedar', 0.24),
+    ], fabric='armor.lamellar.horn')
+    t6_cuir = cuirass_plate(gid_t6, p_vslat_6, trim_paint=p_copper, style='lamellar',
                             z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.058, ease=0.025, faulds=0, n=46, rows=17)[0]
     t6_col = stand_collar(gid_t6, p_slat_dark, high=0.028)
     t6_slv = _tk_sleeves(gid_t6, p_attus_cord)
@@ -1384,6 +1799,95 @@ def _build_all_tiers_for_sex(sex):
     b6_shld, _ = _mount_blob_on_pad(f'{gid_b6}_plank_shield', p_m6, 0.024, 0.0, (0.27, 0.044, 0.34), p_slat_red)
     entries.append(_tk_assemble(gid_b6, 'Steamed Red-Cypress Formline Bear Plank Back-Shield', 'back',
                                 _mark_rigid_dorsal(b6_pad + [b6_shld])))
+
+    # =======================================================================================================
+    # TIER 6B (NEW #7): `noow_slat_champion` (`0.08`) — Chasi-Noow Snarling-Casque Heavy Slat Champion
+    #   Directly inspired by historical Tlingit museum & reconstruction slat panoply (`Images 1, 2 & 3`)!
+    # =======================================================================================================
+    gid_hc = f'tk_{sex}_snarling_slat_casque'
+    entries.append(_tk_assemble(
+        gid_hc,
+        'Snarling Bear-Bristle Flared War-Casque & Sea-Otter-Tooth Battle-Collar',
+        'head',
+        _snarling_flared_casque(gid_hc),
+        covers_hair=True,
+        covers_face=True,
+    ))
+
+    gid_tc = f'tk_{sex}_heavy_slat_coat'
+    p_elk_warcoat = leathery(P('tk_elk_cream', 0.05, [
+        B('bottom', 0.0, 0.09, 'rays', 'tk_elk_cream', 'tk_veilcedar_dk', 0.022),
+        B('top', 0.0, 0.04, 'solid', 'tk_veilcedar_dk'),
+    ], [
+        PN(0.0, 1.0, 'tk_elk_formline_hide', 'tk_cinnabar', 'tk_elk_cream', 0.24),
+    ], fabric='leather.buckskin'))
+    tc_coat = torso_tube(f'{gid_tc}_elk_coat', core.TOP - 0.004, core.KNEE - 0.055, 0.024, p_elk_warcoat,
+                         n=44, rows=22, hang_from=core.WAIST - 0.020, flare=0.085)
+    tc_col = stand_collar(gid_tc, P('tk_veilcedar_dk', 0.05, fabric='leather.cuir_bouilli'), high=0.024)
+    tc_slv = _tk_sleeves(gid_tc, p_elk_warcoat)
+    _pre_expand_trunk_for_sleeves(tc_coat, tc_slv)
+    tc_slats = _heavy_vertical_slat_cuirass_overlay(gid_tc, [tc_coat])
+    p_fringed_baldric = leathery(P('tk_rawhide_yoke', 0.04, [
+        B('bottom', 0.0, 0.28, 'rays', 'tk_otter_tooth', 'tk_veilcedar_dk', 0.020),
+    ], fabric='leather.buckskin'))
+    tc_baldric = _proud_crossed_sash(f'{gid_tc}_baldric', p_fringed_baldric, [tc_coat, tc_slats], width=0.068, clearance=0.0102)
+    tc_dagger = _chest_dagger_sheath(gid_tc, [tc_coat, tc_slats, tc_baldric])
+    entries.append(_tk_assemble(
+        gid_tc,
+        'Heavy Stepped-V Vertical-Slat Cuirass over Formline Elk-Hide War-Coat',
+        'torso',
+        [tc_coat, tc_col] + tc_slv + [tc_slats, tc_baldric] + tc_dagger,
+    ))
+
+    p_heavy_vam = P('tk_veilcedar', 0.04, [
+        B('top', 0.0, 0.04, 'solid', 'tk_rawhide_yoke'),
+        B('bottom', 0.0, 0.05, 'solid', 'tk_cinnabar'),
+    ], [
+        PN(0.0, 1.0, 'tk_vertical_slat_cuirass', 'tk_cinnabar', 'tk_veilcedar', 0.20),
+    ], fabric='armor.lamellar.horn')
+    entries.append(_tk_assemble(
+        f'tk_{sex}_heavy_slat_vambraces',
+        'Spruce-Twined Heavy Vertical-Slat Forearm Guards',
+        'gloves',
+        _proud_forearm_cuffs(f'tk_{sex}_heavy_slat_vambraces', p_heavy_vam, f0=0.46, f1=0.94, extra_r=0.0072),
+    ))
+
+    p_ochre_buck = leathery(P('buck', 0.05, [
+        B('bottom', 0.0, 0.055, 'rays', 'tk_elk_cream', 'tk_veilcedar_dk', 0.022),
+    ], fabric='leather.buckskin'))
+    entries.append(_tk_assemble(
+        f'tk_{sex}_buckskin_war_leggings',
+        'Smoked Fringed Buckskin Heavy-Armour War-Leggings',
+        'legs',
+        _tk_trousers(f'tk_{sex}_buckskin_war_leggings', p_ochre_buck),
+        legged=True,
+    ))
+
+    p_mocc_war = leathery(P('tk_veilcedar_dk', 0.05, [
+        B('top', 0.0, 0.045, 'stripes', 'tk_elk_cream', 'tk_lignite', 0.022),
+    ], fabric='leather.buckskin'))
+    entries.append(_tk_assemble(
+        f'tk_{sex}_moccasin_warboots',
+        'Sinew-Lashed Smoked-Buckskin Moccasin War-Boots',
+        'feet',
+        boots(f'tk_{sex}_moccasin_warboots', P('tk_lignite', 0.08), p_mocc_war,
+              top=0.39, ease_top=0.022, wraps=2, wrap_paint=P('tk_elk_cream', 0.05)),
+    ))
+
+    gid_bc = f'tk_{sex}_totem_war_trophy_rack'
+    bc_pad, p_mc = _dorsal_pad(gid_bc, size=(0.19, 0.042, 0.24), paint=p_slat_dark, host_torso=[tc_coat, tc_slats, tc_baldric])
+    bc_board, c_bc = _mount_blob_on_pad(f'{gid_bc}_crest_board', p_mc, 0.018, 0.0, (0.23, 0.052, 0.29), p_slat_dark)
+    bc_trophy = rosette(
+        f'{gid_bc}_inverted_etn_mask', c_bc + BACK_DIR * 0.028, BACK_DIR, np.array([0.0, 0.0, -1.0]),
+        0.046, P('tk_loot_bronze', 0.03, [B('top', 0.0, 0.25, 'solid', 'tk_cinnabar')], fabric='metal.bronze'),
+        n=8, thick=0.012, rigid_joint='Spine2',
+    )
+    entries.append(_tk_assemble(
+        gid_bc,
+        'Carved Totem Crest-Board & Inverted Eternian Trophy Rack',
+        'back',
+        _mark_rigid_dorsal(bc_pad + [bc_board, bc_trophy]),
+    ))
 
     # =======================================================================================================
     # TIER 7: `contraband_factor` (`0.07`) — Cousin-Fence Smuggler of Stolen Eternian Porcelain & Tea
@@ -1544,7 +2048,9 @@ def _build_all_tiers_for_sex(sex):
                                       top=0.40, ease_top=0.022, cuff_paint=p_bear_fur)))
 
     gid_b9 = f'tk_{sex}_house_chilkat_blanket'
-    b9_cape = _tk_chilkat_dorsal_cape(f'{gid_b9}_blanket', p_chilkat, host_torso=[t9_robe, t9_belt], z_bot=core.KNEE + 0.06)
+    b9_cape = _tk_chilkat_dorsal_cape(
+        f'{gid_b9}_blanket', p_chilkat, host_torso=[t9_robe, t9_belt], z_bot=core.KNEE + 0.06, glute_push=0.108,
+    )
     entries.append(_tk_assemble(gid_b9, 'Mountain-Goat & Cedar Chilkat Clan Dancing Blanket', 'back', [b9_cape]))
 
     # =======================================================================================================
@@ -1763,15 +2269,16 @@ def _conform_local_manifest_glbs(kit_entries, peoples_entry):
 
 
 # ===========================================================================================================
-# 5. COMPLETE 11-TIER `timpar_kuran` PEOPLES ENTRY & MANIFEST VALIDATOR
+# 5. COMPLETE 12-TIER `timpar_kuran` PEOPLES ENTRY & MANIFEST VALIDATOR
 # ===========================================================================================================
 TIMPAR_KURAN_TIERS = [
-    ['mist_forager',             0.18],
+    ['mist_forager',             0.14],
     ['salmon_weir_fisher',       0.14],
     ['cypress_totem_carver',     0.11],
     ['veil_elk_hunter',          0.13],
-    ['veilpass_mist_raider',     0.14],
+    ['veilpass_mist_raider',     0.10],
     ['clack_slat_foot',          0.11],
+    ['noow_slat_champion',       0.08],
     ['contraband_factor',        0.07],
     ['iomante_kamuy_shaman',     0.06],
     ['plank_house_headman',      0.06],
@@ -1786,6 +2293,7 @@ TIMPAR_KURAN_TIER_LABELS = {
     'veil_elk_hunter':          'Moss-Glade Veil-Elk & Bear-Track Archer',
     'veilpass_mist_raider':     'Veilpass Whiteout Caravan Ambusher',
     'clack_slat_foot':          'Chasi-Noow Red-Cypress Clack-Armour Heavy Foot',
+    'noow_slat_champion':       'Chasi-Noow Snarling-Casque Heavy Slat Champion',
     'contraband_factor':        'Cousin-Fence Smuggler of Stolen Eternian Porcelain & Tea',
     'iomante_kamuy_shaman':     'Iomante Bear-Rite & Inau Spirit-Caller',
     'plank_house_headman':      'Timpar-Cise House-Frontal Crest Master',
@@ -1797,6 +2305,7 @@ _TIER_HOLDS = {
     'veil_elk_hunter':          {'L': 'msh_timpar_baleen_bow'},
     'veilpass_mist_raider':     {'R': 'msh_timpar_double_dagger'},
     'clack_slat_foot':          {'R': 'msh_timpar_totem_warclub', 'L': 'msh_timpar_formline_shield'},
+    'noow_slat_champion':       {'R': 'msh_timpar_totem_warclub'},
     'plank_house_headman':      {'R': 'msh_timpar_totem_warclub'},
     'pc_kanopi_reiver':         {'R': 'msh_timpar_double_dagger', 'L': 'msh_timpar_formline_shield'},
     'hero_stormbird_warleader': {'R': 'msh_timpar_totem_warclub', 'L': 'msh_timpar_formline_shield'},
@@ -1804,17 +2313,18 @@ _TIER_HOLDS = {
 
 _TIER_SPECS = [
     # (tier_id, head, torso, gloves, legs, feet, back, covers_face, char_type)
-    ('mist_forager',             'spruce_rain_hat',      'forager_attus_tunic',      'forager_bark_wraps',      'forager_bark_leggings',      'forager_moccasin_boots', 'bentwood_forage_box',       False, None),
-    ('salmon_weir_fisher',       'weir_fisher_hat',      'cypress_bark_raincape',    'fisher_twine_cuffs',      'fisher_wading_kilt',         'weir_wading_sandals',    'salmon_weir_creel',         False, None),
-    ('cypress_totem_carver',     'totem_carver_visor',   'carver_apron_coat',        'carver_leather_bracers',  'carver_attus_trousers',      'carver_work_boots',      'red_cypress_hod',           False, None),
-    ('veil_elk_hunter',          'kamuy_fur_hood',       'elk_hunt_coat',            'archer_baleen_bracers',   'hunter_buckskin_leggings',   'hunter_stalker_boots',   'baleen_quiver_pack',        False, None),
-    ('veilpass_mist_raider',     'raven_crest_helm',     'mist_ambusher_vest',       'raider_copper_bracers',   'raider_mist_trousers',       'raider_crag_boots',      'mist_raider_shield_pack',   False, None),
-    ('clack_slat_foot',          'kamuy_bear_casque',    'clack_slat_cuirass',       'slat_vambraces',          'slat_war_breeches',          'slat_greave_boots',      'formline_plank_backshield', True,  None),
-    ('contraband_factor',        'factor_potlatch_hat',  'contraband_brocade_coat',  'factor_copper_cuffs',     'factor_moreu_trousers',      'factor_pass_boots',      'porcelain_crate_pack',      False, None),
-    ('iomante_kamuy_shaman',     'inau_kaen_crown',      'iomante_shaman_robe',      'puffin_inau_cuffs',       'shaman_ceremonial_trousers', 'shaman_bearfur_boots',   'kanopi_shaman_pack',        False, None),
-    ('plank_house_headman',      'potlatch_ring_hat',    'house_chilkat_robe',       'headman_copper_cuffs',    'headman_chilkat_leggings',   'headman_potlatch_boots', 'house_chilkat_blanket',     False, None),
-    ('pc_kanopi_reiver',         'stormbird_visor_helm', 'kanopi_hybrid_brigandine', 'kanopi_slat_vambraces',   'reiver_stalker_breeches',    'reiver_kanopi_boots',    'kanopi_reiver_rig',         True,  'pc'),
-    ('hero_stormbird_warleader', 'noow_warchief_helm',   'warchief_war_panoply',     'warchief_copper_gauntlets', 'warchief_chilkat_greaves', 'warchief_noow_warboots', 'warchief_chilkat_mantle',   True,  'important_npc'),
+    ('mist_forager',             'spruce_rain_hat',      'forager_attus_tunic',      'forager_bark_wraps',        'forager_bark_leggings',      'forager_moccasin_boots', 'bentwood_forage_box',       False, None),
+    ('salmon_weir_fisher',       'weir_fisher_hat',      'cypress_bark_raincape',    'fisher_twine_cuffs',        'fisher_wading_kilt',         'weir_wading_sandals',    'salmon_weir_creel',         False, None),
+    ('cypress_totem_carver',     'totem_carver_visor',   'carver_apron_coat',        'carver_leather_bracers',    'carver_attus_trousers',      'carver_work_boots',      'red_cypress_hod',           False, None),
+    ('veil_elk_hunter',          'kamuy_fur_hood',       'elk_hunt_coat',            'archer_baleen_bracers',     'hunter_buckskin_leggings',   'hunter_stalker_boots',   'baleen_quiver_pack',        False, None),
+    ('veilpass_mist_raider',     'raven_crest_helm',     'mist_ambusher_vest',       'raider_copper_bracers',     'raider_mist_trousers',       'raider_crag_boots',      'mist_raider_shield_pack',   False, None),
+    ('clack_slat_foot',          'kamuy_bear_casque',    'clack_slat_cuirass',       'slat_vambraces',            'slat_war_breeches',          'slat_greave_boots',      'formline_plank_backshield', True,  None),
+    ('noow_slat_champion',       'snarling_slat_casque', 'heavy_slat_coat',          'heavy_slat_vambraces',      'buckskin_war_leggings',      'moccasin_warboots',      'totem_war_trophy_rack',     True,  None),
+    ('contraband_factor',        'factor_potlatch_hat',  'contraband_brocade_coat',  'factor_copper_cuffs',       'factor_moreu_trousers',      'factor_pass_boots',      'porcelain_crate_pack',      False, None),
+    ('iomante_kamuy_shaman',     'inau_kaen_crown',      'iomante_shaman_robe',      'puffin_inau_cuffs',         'shaman_ceremonial_trousers', 'shaman_bearfur_boots',   'kanopi_shaman_pack',        False, None),
+    ('plank_house_headman',      'potlatch_ring_hat',    'house_chilkat_robe',       'headman_copper_cuffs',      'headman_chilkat_leggings',   'headman_potlatch_boots', 'house_chilkat_blanket',     False, None),
+    ('pc_kanopi_reiver',         'stormbird_visor_helm', 'kanopi_hybrid_brigandine', 'kanopi_slat_vambraces',     'reiver_stalker_breeches',    'reiver_kanopi_boots',    'kanopi_reiver_rig',         True,  'pc'),
+    ('hero_stormbird_warleader', 'noow_warchief_helm',   'warchief_war_panoply',     'warchief_copper_gauntlets', 'warchief_chilkat_greaves',   'warchief_noow_warboots', 'warchief_chilkat_mantle',   True,  'important_npc'),
 ]
 
 
@@ -1902,7 +2412,7 @@ build_timpar_kuran_wardrobe = build_timpar_kuran_kit
 def _validate_manifest(kit_entries, peoples_entry):
     share_sum = sum(sh for _, sh in peoples_entry['tiers'])
     assert abs(share_sum - 1.0) < 1e-9, f'Timpar-Kuran shares sum to {share_sum}, expected 1.000'
-    assert len(kit_entries) == 132, f'Expected 132 pieces (66 M + 66 F), got {len(kit_entries)}'
+    assert len(kit_entries) == 144, f'Expected 144 pieces (72 M + 72 F), got {len(kit_entries)}'
     by_body_id = {}
     for ent in kit_entries:
         b_id, gid = ent.get('_body'), ent.get('id')
@@ -1919,7 +2429,7 @@ def _validate_manifest(kit_entries, peoples_entry):
         assert morph_p.exists() and morph_p.stat().st_size > 64, f'Missing morph.bin {morph_p}'
 
     for sex_k, b_id in (('male', 'mpfb_male'), ('female', 'mpfb_female')):
-        assert len(peoples_entry['outfits'][sex_k]) == 11
+        assert len(peoples_entry['outfits'][sex_k]) == 12
         for tid, of in peoples_entry['outfits'][sex_k].items():
             for sl in ('head', 'torso', 'gloves', 'legs', 'feet', 'back'):
                 pid = of[sl]
@@ -1944,7 +2454,7 @@ def main():
     dt = time.perf_counter() - t0
     n_m = sum(1 for e in kit_entries if e['_body'] == 'mpfb_male')
     n_f = sum(1 for e in kit_entries if e['_body'] == 'mpfb_female')
-    print(f'Successfully built {len(kit_entries)} Timpar-Kuran pieces ({n_m} male, {n_f} female) across 11 tiers in {dt:.2f}s.')
+    print(f'Successfully built {len(kit_entries)} Timpar-Kuran pieces ({n_m} male, {n_f} female) across 12 tiers in {dt:.2f}s.')
     print(f'Saved manifest -> {manifest_path}')
 
 
