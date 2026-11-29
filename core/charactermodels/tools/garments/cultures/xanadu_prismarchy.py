@@ -51,27 +51,37 @@ Prismarchy of Qiblai** plus shared reinforced monastic/Rift-scarp breeches acros
    apothecary drawer chest; quiet `lilywhite` & `celadon` hospital slippers.
 """
 import math
+import sys
+from pathlib import Path
 import numpy as np
 
-from .. import core
-from ..core import (
+CULTURES_DIR = Path(__file__).resolve().parent
+ROOT = CULTURES_DIR.parents[2]
+if str(ROOT / 'tools') not in sys.path:
+    sys.path.insert(0, str(ROOT / 'tools'))
+
+from garments import core
+from garments.core import (
     Part, J, L, R, FRONT, set_body, spine_at, first_hit, head_frame,
     surface_out, chest_front, assemble_garment
 )
-from ..paint import P, B, PN, COTTON, WOOL
-from ..types.torso import (
+from garments.paint import P, B, PN, COTTON, WOOL
+from garments.types.torso import (
     torso_tube, stand_collar, collar_disc, tabard, band, pauldron
 )
-from ..types.limbs import limb_tube, sleeve, sleeves, trousers
-from ..types.footwear import boots, sandal
-from ..types.headgear import (
+from garments.types.limbs import limb_tube, sleeve, sleeves, trousers
+from garments.types.footwear import boots, sandal
+from garments.types.headgear import (
     head_rings, sculpted_faceplate, hood, brim, tower_hat, crown_band, horn
 )
-from ..types.accoutrements import (
+from garments.types.accoutrements import (
     blob, pouch_belt, pendants, tube, rosette, eye_disc
 )
-from .xanadu import (
-    _dorsal_pad, _push_outside_parts, _conform_to_surface, _smooth_sleeve_shoulders
+from garments.cultures.xanadu import (
+    _dorsal_pad, _mark_pack_no_conform, _push_outside_parts, _conform_to_surface,
+    _smooth_sleeve_shoulders, _pre_tuck_and_expand_coat, _open_brow_kulah,
+    _low_nape_turban, _mukut_kulah, _host_anchor, _proud_tabard,
+    _proud_crossed_sash, _proud_belt, _expand_cuffs
 )
 
 
@@ -80,7 +90,7 @@ def _physician_gloves(gid, palm_paint, cuff_paint):
     parts = []
     for s in (L, R):
         parts.append(sleeve(f'{gid}_cuff_{s[0]}', s, cuff_paint,
-                            f0=0.72, f1=0.98, ease=0.013, flare=0.004, rows=5, n=20))
+                            f0=0.72, f1=0.98, ease=0.016, flare=0.004, rows=5, n=20))
         w_pt = J(s + 'Hand')
         idx1, pnk1 = J(s + 'HandIndex1'), J(s + 'HandPinky1')
         knuckles = 0.25 * (idx1 + J(s + 'HandMiddle1') + J(s + 'HandRing1') + pnk1)
@@ -100,7 +110,7 @@ def _physician_gloves(gid, palm_paint, cuff_paint):
                     palm_paint, rigid_joint=s + 'Hand', role='cuff', side=s[0])
         palm.is_arm = True
         parts.append(palm)
-    return parts
+    return _expand_cuffs(parts, extra=0.0060)
 
 
 # ===============================================================================================================
@@ -233,11 +243,6 @@ def _build_monk_crimson_for_sex(sex, body_id):
     robe_pt = torso_tube(gid_t + '_robe', TOP, KNEE + 0.04, 0.016, robe_paint,
                          n=48, rows=20, hang_from=WAIST - 0.02, flare=0.13,
                          group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
-    parts_t.append(robe_pt)
-    parts_t.append(stand_collar(gid_t, P('holyred', 0.04, [
-        B('top', 0.0, 0.010, 'solid', 'cream'),
-        B('bottom', 0.0, 0.010, 'solid', 'gold'),
-    ], fabric=WOOL), high=0.036))
 
     sl_paint = P('basalt', 0.05, [
         B('bottom', 0.0, 0.020, 'solid', 'cream'),
@@ -245,9 +250,14 @@ def _build_monk_crimson_for_sex(sex, body_id):
         B('bottom', 0.048, 0.062, 'solid', 'gold'),
     ], fabric=WOOL)
     sl_flash = sleeves(gid_t, 'wrist', 0.017, sl_paint, ease_end=0.024, rows=10)
-    _smooth_sleeve_shoulders(robe_pt, sl_flash)
+    _pre_tuck_and_expand_coat(robe_pt, sl_flash)
+    parts_t.append(robe_pt)
+    parts_t.append(stand_collar(gid_t, P('holyred', 0.04, [
+        B('top', 0.0, 0.010, 'solid', 'cream'),
+        B('bottom', 0.0, 0.010, 'solid', 'gold'),
+    ], fabric=WOOL), high=0.036))
 
-    # Central crimson chest/skirt tabard conformed flush onto the robe chest/waist (no 30-70mm floating!)
+    # Central crimson chest/skirt tabard on 33-col proud grid
     tab_paint = P('holyred', 0.04, [
         B('top', 0.0, 0.018, 'solid', 'gold'),
         B('bottom', 0.0, 0.022, 'solid', 'cream'),
@@ -256,12 +266,10 @@ def _build_monk_crimson_for_sex(sex, body_id):
         PN(0.0, 0.12, 'solid', 'cream', 'holyred', 1.0),
         PN(0.88, 1.0, 'solid', 'cream', 'holyred', 1.0),
     ], fabric='cloth.silk')
-    tab_parts = tabard(gid_t + '_tabard', KNEE + 0.06, CHEST + 0.01, tab_paint, width=0.19, ease=0.021, front=True)
-    for tp in tab_parts:
-        _conform_to_surface(tp, [robe_pt], target_gap=0.0055, max_gap=0.009, z_min=WAIST - 0.04, z_max=CHEST + 0.03, front_only=True, smooth_iters=2)
+    tab_parts = _proud_tabard(gid_t + '_tabard', KNEE + 0.05, CHEST + 0.01, tab_paint, [robe_pt], width=0.20, clearance=0.0130)
     parts_t.extend(tab_parts)
 
-    p_pect = chest_front(CHEST - 0.018, 0.024, x=0.0)
+    p_pect = _host_anchor(tab_parts[0], chest_front(CHEST - 0.018, 0.034, x=0.0)) + FRONT * 0.006
     pect_eye = eye_disc(
         gid_t + '_pectoral_eye', p_pect, FRONT, 0.078,
         P('speculum', 0.02, [B('bottom', 0.0, 0.008, 'solid', 'gold')], fabric='metal.bronze'),
@@ -269,6 +277,7 @@ def _build_monk_crimson_for_sex(sex, body_id):
     )
     for pt in pect_eye:
         pt.rigid_joint = 'Spine2'
+        pt.no_conform = True
     parts_t.extend(pect_eye)
 
     # Contoured basalt leather pauldrons cleanly outside sleeves & robe
@@ -283,37 +292,41 @@ def _build_monk_crimson_for_sex(sex, body_id):
     parts_t.append(pl_L)
     parts_t.append(pl_R)
 
-    # Diagonal scout bandolier seated flush onto robe & tabard in front (zero floating, zero shoulder clipping)
+    # Diagonal scout bandolier seated +9.5mm proud on 64-col grid
     band_p = P('omaroon', 0.05, [
         B('top', 0.0, 0.008, 'solid', 'gold'),
         B('bottom', 0.0, 0.008, 'solid', 'cream'),
     ], fabric='leather.polished')
-    band_pt = band(gid_t + '_bandolier', WAIST + 0.01, SHOULDER + 0.02, 0.046, 0.023,
-                   band_p, high=math.pi * 0.45, rows=5)
-    _push_outside_parts(band_pt, [robe_pt, pl_L, pl_R] + tab_parts + sl_flash, margin=0.006, z_lift=0.008, smooth_iters=2)
-    _conform_to_surface(band_pt, [robe_pt] + tab_parts, target_gap=0.0055, max_gap=0.009, z_min=WAIST - 0.02, z_max=CHEST + 0.06, front_only=True, smooth_iters=2)
+    band_pt = _proud_crossed_sash(gid_t + '_bandolier', band_p, [robe_pt, pl_L, pl_R] + tab_parts + sl_flash, width=0.048, clearance=0.0095)
     parts_t.append(band_pt)
 
-    p_spy = chest_front(CHEST - 0.058, 0.025, x=0.052)
+    p_spy = _host_anchor(band_pt, chest_front(CHEST - 0.058, 0.036, x=0.052)) + FRONT * 0.008
     spy_dir = np.array([0.52, -0.05, -0.85])
     spy_dir /= np.linalg.norm(spy_dir)
-    parts_t.append(tube(gid_t + '_spyglass_body',
-                        [p_spy - spy_dir * 0.048, p_spy + spy_dir * 0.026],
-                        0.016,
-                        P('brass', 0.02, [B('top', 0.0, 0.014, 'solid', 'leather'),
-                                          B('bottom', 0.0, 0.012, 'solid', 'gold')], fabric='metal.bronze'),
-                        n=12, rigid_joint='Spine2'))
-    parts_t.append(tube(gid_t + '_spyglass_draw',
-                        [p_spy + spy_dir * 0.024, p_spy + spy_dir * 0.062],
-                        0.011, P('gold', 0.02, fabric='metal.gold'), n=10, rigid_joint='Spine2'))
+    spy_b = tube(gid_t + '_spyglass_body',
+                 [p_spy - spy_dir * 0.048, p_spy + spy_dir * 0.026],
+                 0.016,
+                 P('brass', 0.02, [B('top', 0.0, 0.014, 'solid', 'leather'),
+                                   B('bottom', 0.0, 0.012, 'solid', 'gold')], fabric='metal.bronze'),
+                 n=12, rigid_joint='Spine2')
+    spy_d = tube(gid_t + '_spyglass_draw',
+                 [p_spy + spy_dir * 0.024, p_spy + spy_dir * 0.062],
+                 0.011, P('gold', 0.02, fabric='metal.gold'), n=10, rigid_joint='Spine2')
+    spy_b.no_conform = True
+    spy_d.no_conform = True
+    parts_t.extend([spy_b, spy_d])
 
     # Conformed omaroon scout pouch belt + hip-hung circular speculum flash-mirror on 3D bracket
-    parts_t.extend(pouch_belt(
+    scout_belt_p = P('omaroon', 0.05, [B('top', 0.0, 0.008, 'solid', 'gold'), B('bottom', 0.0, 0.008, 'solid', 'cream')], fabric='leather.polished')
+    pb_scout = pouch_belt(
         gid_t + '_scout',
-        P('omaroon', 0.05, [B('top', 0.0, 0.008, 'solid', 'gold'), B('bottom', 0.0, 0.008, 'solid', 'cream')], fabric='leather.polished'),
+        scout_belt_p,
         P('basalt', 0.06, [B('top', 0.0, 0.015, 'solid', 'holyred')], fabric='leather.polished'),
         ease=0.022
-    ))
+    )
+    pb_scout[0] = _proud_belt(gid_t + '_scout_belt', WAIST - 0.046, WAIST + 0.024, scout_belt_p, [robe_pt, band_pt] + tab_parts)
+    parts_t.extend(pb_scout)
+
     d_mir = np.array([-0.78, -0.62, 0.0])
     d_mir /= np.linalg.norm(d_mir)
     p_mir_in = surface_out(spine_at(WAIST - 0.005), d_mir, 0.018, bvh=core.BVH_T)
@@ -332,12 +345,11 @@ def _build_monk_crimson_for_sex(sex, body_id):
     gid_b = f'xan_{sex}_flashing_heliograph'
     parts_b = []
     d_bk = np.array([0.0, 1.0, 0.0])
-    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.020, bvh=core.BVH_T)
+    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.048, bvh=core.BVH_T)
     parts_b.append(blob(gid_b + '_harness_pad', p_bk + d_bk * 0.016, (0.20, 0.040, 0.24),
                         P('basalt', 0.06, [B('top', 0.0, 0.015, 'solid', 'omaroon')], fabric='leather.polished'),
                         n=14, rows=6, out=d_bk, rigid_joint='Spine2'))
 
-    # Three bundled collapsible wooden/brass tripod staves
     stave_p = P('yakbrown', 0.05, [
         B('top', 0.0, 0.032, 'solid', 'brass'),
         B('bottom', 0.0, 0.032, 'solid', 'brass'),
@@ -348,7 +360,6 @@ def _build_monk_crimson_for_sex(sex, body_id):
                              p_bk + d_bk * 0.038 + np.array([x_st + 0.012, 0.0, 0.19])],
                             0.013, stave_p, n=10, rigid_joint='Spine2'))
 
-    # Circular speculum-bronze Heliograph Relay Mirror in a brass gimbal ring
     mir_c = p_bk + d_bk * 0.066 + np.array([0.032, 0.0, 0.035])
     parts_b.append(rosette(gid_b + '_heliograph_mirror', mir_c, d_bk, np.array([1.0, 0.0, 0.0]),
                            0.118,
@@ -369,7 +380,6 @@ def _build_monk_crimson_for_sex(sex, body_id):
         parts_b.append(tube(f'{gid_b}_trunnion_{s_tag}', [p_tr - d_bk * 0.048, p_tr], 0.010,
                             P('brass', 0.02, fabric='metal.bronze'), n=8, rigid_joint='Spine2'))
 
-    # Coiled Rift-scarp climbing rope loop at base of pack
     rope_c = p_bk + d_bk * 0.048 + np.array([0.025, 0.0, -0.125])
     rope_pts = [
         rope_c + np.array([math.cos(an) * 0.072, math.sin(an) * 0.012, math.sin(an) * 0.052])
@@ -378,7 +388,9 @@ def _build_monk_crimson_for_sex(sex, body_id):
     parts_b.append(horn(gid_b + '_climbing_rope', rope_pts, 0.020, 0.020,
                         P('bamboo', 0.07, [B('top', 0.0, 0.02, 'stripes', 'cream', 'bamboo', 0.02)], fabric='straw.reed.plaited'),
                         n=10, rows=15, rigid_joint='Spine2'))
-    parts_b.extend(_dorsal_pad(gid_b, P('slate', 0.05, [B('top', 0.0, 0.008, 'solid', 'brass')], fabric='leather.polished')))
+    parts_b.extend(_dorsal_pad(gid_b, P('slate', 0.05, [B('top', 0.0, 0.008, 'solid', 'brass')], fabric='leather.polished'),
+                               clearance=0.045))
+    _mark_pack_no_conform(parts_b)
     entries.append(assemble_garment(gid_b, 'Flashing-Eye Heliograph Mirror, Tripod & Rope Rig', 'back', 'xanadu', parts_b))
 
     # --- 4. FEET: Silent Basalt-Soled Rift-Scarp Climbing Boots (`xan_m/f_flashing_boots`) ---
@@ -416,25 +428,25 @@ def _build_monk_beacon_for_sex(sex, body_id):
     ], [
         PN(0.0, 1.0, 'xanadu_sun_wheel', 'gold', 'saffron', 0.16),
     ], fabric='cloth.silk')
-    parts_h.append(tower_hat(gid_h + '_crown', 0.145, lambda s: 1.02 * (1.0 - 0.46 * (s ** 2.1)),
-                             cap_p, f=0.52, ease=0.020, rows=10, n=36))
+    crown_pt = _mukut_kulah(gid_h + '_crown', cap_p, extra_h=0.135, ease=0.020, f_brow=0.60, f_low=0.14,
+                            profile_fn=lambda s: 1.02 * (1.0 - 0.46 * (s ** 2.1)))
+    parts_h.append(crown_pt)
 
     flap_p = P('saffron', 0.04, [
         B('bottom', 0.0, 0.012, 'solid', 'gold'),
         B('top', 0.0, 0.010, 'solid', 'omaroon'),
     ], fabric='cloth.silk')
-    brim_pt = brim(gid_h + '_earflaps', 0.50, 0.042, flap_p, ease=0.019, rows=5, n=40, droop=0.026, scallop=0.08)
+    brim_pt = brim(gid_h + '_earflaps', 0.60, 0.040, flap_p, ease=0.020, rows=5, n=40, droop=0.022, scallop=0.08)
     brim_pt.rigid_joint = 'Head'
     parts_h.append(brim_pt)
 
-    # Pivoting brass smoked glare-goggles perched on the brow (blob lenses + horn strap)
     c_gog = a + (b - a) * 0.66
     strap_pts = []
     for an in np.linspace(-0.82 * math.pi, 0.82 * math.pi, 15):
         d_s = -bk * math.cos(an) + left * math.sin(an)
         d_s /= np.linalg.norm(d_s)
-        h_s = first_hit(c_gog, d_s) or 0.098
-        strap_pts.append(c_gog + d_s * (h_s + 0.026))
+        p_s = _host_anchor(crown_pt, c_gog + d_s * 0.12)
+        strap_pts.append(p_s + d_s * 0.004)
     parts_h.append(horn(gid_h + '_goggle_strap', strap_pts, 0.008, 0.008,
                         P('charcoal', 0.05, [B('top', 0.0, 0.004, 'solid', 'brass')], fabric='leather.polished'),
                         n=8, rows=15, rigid_joint='Head'))
@@ -442,8 +454,7 @@ def _build_monk_beacon_for_sex(sex, body_id):
     for idx_g, sx in enumerate((-1.0, 1.0)):
         d_g = -bk * 0.92 + left * (0.34 * sx)
         d_g /= np.linalg.norm(d_g)
-        h_g = first_hit(c_gog, d_g) or 0.098
-        p_bezel = c_gog + d_g * (h_g + 0.028)
+        p_bezel = _host_anchor(crown_pt, c_gog + d_g * 0.12) + d_g * 0.008
         parts_h.append(blob(f'{gid_h}_goggle_rim_{idx_g}', p_bezel, (0.054, 0.024, 0.046),
                             P('brass', 0.02, fabric='metal.gold'),
                             n=14, rows=5, out=d_g, rigid_joint='Head'))
@@ -463,15 +474,24 @@ def _build_monk_beacon_for_sex(sex, body_id):
     ], [
         PN(0.0, 1.0, 'diamond_quilt', 'gold', 'saffron', 0.16),
     ], fabric='cloth.quilted.diamond')
-    parts_t.append(torso_tube(gid_t + '_coat', TOP, KNEE + 0.03, 0.017, coat_p,
-                              n=48, rows=20, hang_from=WAIST - 0.02, flare=0.13,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    coat_pt = torso_tube(gid_t + '_coat', TOP, KNEE + 0.03, 0.017, coat_p,
+                         n=48, rows=20, hang_from=WAIST - 0.02, flare=0.13,
+                         group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    sl_p = P('saffron', 0.05, [
+        B('bottom', 0.0, 0.065, 'solid', 'charcoal'),
+        B('bottom', 0.065, 0.082, 'solid', 'brass'),
+    ], [
+        PN(0.0, 1.0, 'diamond_quilt', 'gold', 'saffron', 0.12),
+    ], fabric='cloth.quilted.diamond')
+    sl_beacon = sleeves(gid_t, 'wrist', 0.017, sl_p, ease_end=0.025, rows=10)
+    _pre_tuck_and_expand_coat(coat_pt, sl_beacon)
+    parts_t.append(coat_pt)
     parts_t.append(stand_collar(gid_t, P('charcoal', 0.04, [
         B('top', 0.0, 0.010, 'solid', 'gold'),
         B('bottom', 0.0, 0.010, 'solid', 'saffron'),
     ], fabric='leather.polished'), high=0.036))
 
-    # Oil-proof charcoal leather chest/skirt work-apron
+    # Oil-proof charcoal leather chest/skirt work-apron on dense 37-col proud grid
     apron_p = P('charcoal', 0.04, [
         B('top', 0.0, 0.018, 'beads', 'brass', 'charcoal', 0.03),
         B('bottom', 0.0, 0.024, 'solid', 'brass'),
@@ -479,27 +499,27 @@ def _build_monk_beacon_for_sex(sex, body_id):
         PN(0.0, 0.09, 'solid', 'brass', 'charcoal', 1.0),
         PN(0.91, 1.0, 'solid', 'brass', 'charcoal', 1.0),
     ], fabric='leather.polished')
-    parts_t.extend(tabard(gid_t + '_apron', KNEE + 0.05, core.SHOULDER - 0.022, apron_p, width=0.36, ease=0.028, front=True))
+    apron_parts = _proud_tabard(gid_t + '_apron', KNEE + 0.04, core.SHOULDER - 0.024, apron_p,
+                                [coat_pt], width=0.33, clearance=0.0135, rows=30, cols=37)
+    parts_t.extend(apron_parts)
 
-    # 3D brass rayed-wheel sternum badge seated cleanly in front of the leather work-apron
-    p_badge = chest_front(CHEST - 0.018, 0.044, x=0.0)
-    parts_t.append(rosette(gid_t + '_rayed_wheel', p_badge, FRONT, np.array([1.0, 0.0, 0.0]), 0.038,
-                           P('brass', 0.02, [
-                               B('bottom', 0.0, 0.008, 'solid', 'amber'),
-                           ], [
-                               PN(0.0, 1.0, 'sun', 'gold', 'omaroon', 0.09),
-                           ], fabric='metal.gold'),
-                           n=12, thick=0.010, rigid_joint='Spine2'))
+    p_badge = _host_anchor(apron_parts[0], chest_front(CHEST - 0.018, 0.040, x=0.0)) + FRONT * 0.006
+    badge_pt = rosette(gid_t + '_rayed_wheel', p_badge, FRONT, np.array([1.0, 0.0, 0.0]), 0.038,
+                       P('brass', 0.02, [
+                           B('bottom', 0.0, 0.008, 'solid', 'amber'),
+                       ], [
+                           PN(0.0, 1.0, 'sun', 'gold', 'omaroon', 0.09),
+                       ], fabric='metal.gold'),
+                       n=12, thick=0.010, rigid_joint='Spine2')
+    badge_pt.no_conform = True
+    parts_t.append(badge_pt)
 
-    # Conformed engineer belt with brass generator key-ring (left hip) & oil flask (right hip)
     belt_p = P('charcoal', 0.05, [
         B('top', 0.0, 0.008, 'solid', 'brass'),
         B('bottom', 0.0, 0.008, 'solid', 'brass'),
     ], fabric='leather.polished')
-    parts_t.append(torso_tube(gid_t + '_belt', WAIST + 0.035, WAIST - 0.035, 0.021, belt_p,
-                              rows=4, n=42, hull_from=WAIST + 0.08, role='belt'))
+    parts_t.append(_proud_belt(gid_t + '_belt', WAIST - 0.038, WAIST + 0.038, belt_p, [coat_pt] + apron_parts))
 
-    # Left hip (+X): brass generator key-ring & keys at 0.023 ease
     d_key = np.array([0.78, -0.62, 0.0])
     d_key /= np.linalg.norm(d_key)
     p_key_in = surface_out(spine_at(WAIST - 0.005), d_key, 0.018, bvh=core.BVH_T)
@@ -513,7 +533,6 @@ def _build_monk_beacon_for_sex(sex, body_id):
         parts_t.append(tube(f'{gid_t}_gen_key_{ik}', [k_top, k_top - np.array([0.0, 0.0, 0.048])], 0.006,
                             P('gold', 0.02, fabric='metal.gold'), n=8, rigid_joint='Hips'))
 
-    # Right hip (-X): brass lamp-oil flask at 0.023 ease
     d_oil = np.array([-0.78, -0.62, 0.0])
     d_oil /= np.linalg.norm(d_oil)
     p_oil_in = surface_out(spine_at(WAIST - 0.005), d_oil, 0.018, bvh=core.BVH_T)
@@ -527,26 +546,19 @@ def _build_monk_beacon_for_sex(sex, body_id):
     parts_t.append(tube(gid_t + '_oil_spout', [p_oil + np.array([0.0, 0.0, 0.002]), p_oil + np.array([0.0, 0.0, 0.028])],
                         0.011, P('gold', 0.02, fabric='metal.gold'), n=10, rigid_joint='Hips'))
 
-    sl_p = P('saffron', 0.05, [
-        B('bottom', 0.0, 0.065, 'solid', 'charcoal'),
-        B('bottom', 0.065, 0.082, 'solid', 'brass'),
-    ], [
-        PN(0.0, 1.0, 'diamond_quilt', 'gold', 'saffron', 0.12),
-    ], fabric='cloth.quilted.diamond')
-    parts_t.extend(sleeves(gid_t, 'wrist', 0.017, sl_p, ease_end=0.025, rows=10))
+    parts_t.extend(sl_beacon)
     entries.append(assemble_garment(gid_t, 'Chiraghan Quilted Coat, Oil-Proof Apron & Oil Flask', 'torso', 'xanadu', parts_t))
 
     # --- 3. BACK: Dorsal Brass Shutter-Vane Signal Lantern & Tocharian Codebook (`xan_m/f_beacon_pack`) ---
     gid_b = f'xan_{sex}_beacon_pack'
     parts_b = []
     d_bk = np.array([0.0, 1.0, 0.0])
-    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.020, bvh=core.BVH_T)
-    parts_b.append(blob(gid_b + '_cradle', p_bk + d_bk * 0.018, (0.21, 0.042, 0.25),
+    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.046, bvh=core.BVH_T)
+    parts_b.append(blob(gid_b + '_cradle', p_bk + d_bk * 0.016, (0.21, 0.042, 0.25),
                         P('charcoal', 0.05, [B('top', 0.0, 0.016, 'solid', 'brass')], fabric='leather.polished'),
                         n=14, rows=6, out=d_bk, rigid_joint='Spine2'))
 
-    # Brass shutter-vane signal lantern cylinder + glowing glass core + gold dome cap
-    lan_c = p_bk + d_bk * 0.072 + np.array([-0.038, 0.0, 0.015])
+    lan_c = p_bk + d_bk * 0.068 + np.array([-0.038, 0.0, 0.015])
     shutter_p = P('brass', 0.02, [
         B('top', 0.0, 0.022, 'solid', 'gold'),
         B('bottom', 0.0, 0.024, 'solid', 'gold'),
@@ -563,8 +575,7 @@ def _build_monk_beacon_for_sex(sex, body_id):
                         P('gold', 0.02, [B('bottom', 0.0, 0.015, 'dentils', 'amber', 'gold', 0.02)], fabric='metal.gold'),
                         n=16, rows=6, out=np.array([0.0, 0.0, 1.0]), rigid_joint='Spine2'))
 
-    # Strapped omaroon/gold Tocharian sound-grid codebook tome
-    tome_c = p_bk + d_bk * 0.052 + np.array([0.068, 0.0, -0.015])
+    tome_c = p_bk + d_bk * 0.050 + np.array([0.068, 0.0, -0.015])
     tome_p = P('omaroon', 0.04, [
         B('top', 0.0, 0.016, 'solid', 'gold'),
         B('bottom', 0.0, 0.016, 'solid', 'gold'),
@@ -573,7 +584,9 @@ def _build_monk_beacon_for_sex(sex, body_id):
     ], fabric='leather.polished')
     parts_b.append(blob(gid_b + '_codebook_tome', tome_c, (0.115, 0.054, 0.175), tome_p,
                         n=14, rows=6, out=d_bk, rigid_joint='Spine2'))
-    parts_b.extend(_dorsal_pad(gid_b, P('charcoal', 0.05, [B('top', 0.0, 0.008, 'solid', 'brass')], fabric='leather.polished')))
+    parts_b.extend(_dorsal_pad(gid_b, P('charcoal', 0.05, [B('top', 0.0, 0.008, 'solid', 'brass')], fabric='leather.polished'),
+                               clearance=0.045))
+    _mark_pack_no_conform(parts_b)
     entries.append(assemble_garment(gid_b, 'Chiraghan Shutter-Vane Signal Lantern & Tocharian Codebook', 'back', 'xanadu', parts_b))
 
     # --- 4. FEET: Oil-Proof Charcoal Leather & Gold-Piped Engineer Boots (`xan_m/f_beacon_boots`) ---
@@ -607,13 +620,14 @@ def _build_monk_viridian_for_sex(sex, body_id):
     crown_p = P('bamboo', 0.07, [
         B('top', 0.0, 0.022, 'solid', 'pine'),
     ], fabric='straw.reed.plaited')
-    parts_h.append(head_rings(gid_h + '_crown', 0.58, 1.02, 0.016, crown_p, n=36, rows=7, apex=True))
+    crown_pt = _open_brow_kulah(gid_h + '_crown', crown_p, f_brow=0.60, f_low=0.14, high=1.14, ease=0.018)
+    parts_h.append(crown_pt)
 
     brim_p = P('bamboo', 0.07, [
         B('bottom', 0.0, 0.018, 'solid', 'viridian'),
         B('top', 0.0, 0.020, 'stripes', 'viridian', 'bamboo', 0.02),
     ], fabric='straw.reed.plaited')
-    brim_pt = brim(gid_h + '_brim', 0.62, 0.148, brim_p, ease=0.016, rows=6, n=44, droop=0.052, lift=0.008)
+    brim_pt = brim(gid_h + '_brim', 0.61, 0.148, brim_p, ease=0.019, rows=6, n=44, droop=0.048, lift=0.008)
     brim_pt.rigid_joint = 'Head'
     parts_h.append(brim_pt)
 
@@ -621,17 +635,17 @@ def _build_monk_viridian_for_sex(sex, body_id):
         B('top', 0.0, 0.006, 'solid', 'gold'),
         B('bottom', 0.0, 0.006, 'solid', 'celadon'),
     ], fabric='cloth.silk')
-    parts_h.append(crown_band(gid_h + '_silk_band', band_p, f0=0.58, f1=0.72, ease=0.020, flare=0.005, rows=5, n=36))
+    band_h = crown_band(gid_h + '_silk_band', band_p, f0=0.59, f1=0.72, ease=0.022, flare=0.005, rows=5, n=38)
+    parts_h.append(band_h)
 
-    c_pin = a + (b - a) * 0.66
     d_pin = -bk * 0.88 + left * 0.46
     d_pin /= np.linalg.norm(d_pin)
-    h_pin = first_hit(c_pin, d_pin) or 0.098
-    parts_h.append(blob(gid_h + '_tealeaf_pin', c_pin + d_pin * (h_pin + 0.026), (0.028, 0.014, 0.054),
+    p_pin = _host_anchor(band_h, a + (b - a) * 0.66 + d_pin * 0.12) + d_pin * 0.006
+    parts_h.append(blob(gid_h + '_tealeaf_pin', p_pin, (0.028, 0.014, 0.054),
                         P('bronze', 0.02, [B('top', 0.0, 0.012, 'solid', 'viridian')], fabric='metal.bronze'),
                         n=12, rows=5, out=d_pin, rigid_joint='Head'))
     entries.append(assemble_garment(gid_h, 'Mist-Gardan Woven Bamboo Hat & Bronze Tea-Leaf Pin', 'head', 'xanadu',
-                                    parts_h, covers_hair=False, covers_face=False))
+                                    parts_h, covers_hair=True, covers_face=False))
 
     # --- 2. TORSO: Viridian & Pine Chuba, Pine Shawl, Celadon Tea-Bowl & Herb Pouches (`xan_m/f_viridian_robe`) ---
     gid_t = f'xan_{sex}_viridian_robe'
@@ -647,30 +661,34 @@ def _build_monk_viridian_for_sex(sex, body_id):
         PN(0.42, 0.44, 'solid', 'cream', 'viridian', 1.0, down=0.46),
         PN(0.56, 0.58, 'solid', 'saffron', 'viridian', 1.0, down=0.46),
     ], fabric=WOOL)
-    parts_t.append(torso_tube(gid_t + '_chuba', TOP, KNEE - 0.06, 0.016, chuba_p,
-                              n=48, rows=22, hang_from=WAIST - 0.02, flare=0.15,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    chuba_pt = torso_tube(gid_t + '_chuba', TOP, KNEE - 0.06, 0.016, chuba_p,
+                          n=48, rows=22, hang_from=WAIST - 0.02, flare=0.15,
+                          group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    sl_p = P('viridian', 0.05, [
+        B('bottom', 0.0, 0.038, 'solid', 'celadon'),
+        B('bottom', 0.038, 0.058, 'solid', 'cream'),
+    ], fabric=WOOL)
+    sl_vir = sleeves(gid_t, 'wrist', 0.017, sl_p, ease_end=0.027, rows=10)
+    _pre_tuck_and_expand_coat(chuba_pt, sl_vir)
+    parts_t.append(chuba_pt)
     parts_t.append(stand_collar(gid_t, P('celadon', 0.03, [
         B('top', 0.0, 0.010, 'solid', 'cream'),
         B('bottom', 0.0, 0.010, 'solid', 'pine'),
     ], fabric='cloth.silk'), high=0.036))
 
-    # Shoulder-draped pine shawl
     shawl_p = P('pine', 0.05, [
         B('bottom', 0.0, 0.020, 'cholet_pangden', 'celadon', 'cream', 0.045),
         B('top', 0.0, 0.014, 'solid', 'celadon'),
     ], fabric=WOOL)
     parts_t.append(collar_disc(gid_t + '_shawl', 0.076, shawl_p, drop=0.064, rows=6, scallop=0.05, ease=0.019))
 
-    # Conformed belt with 3D celadon tea-bowl & 6 bamboo/cream simples herb pouches
     sash_p = P('cream', 0.04, [
         B('top', 0.0, 0.010, 'solid', 'viridian'),
         B('bottom', 0.0, 0.010, 'solid', 'pine'),
     ], [
         PN(0.0, 1.0, 'cholet_pangden', 'viridian', 'cream', 0.05),
     ], fabric=WOOL)
-    parts_t.append(torso_tube(gid_t + '_sash', WAIST + 0.035, WAIST - 0.035, 0.020, sash_p,
-                              rows=5, n=42, hull_from=WAIST + 0.08, role='band'))
+    parts_t.append(_proud_belt(gid_t + '_sash', WAIST - 0.035, WAIST + 0.035, sash_p, [chuba_pt]))
 
     d_bowl = np.array([-0.74, -0.67, 0.0])
     d_bowl /= np.linalg.norm(d_bowl)
@@ -690,23 +708,19 @@ def _build_monk_viridian_for_sex(sex, body_id):
     ], fabric=COTTON)
     parts_t.extend(pendants(gid_t + '_simples_', WAIST - 0.018, herb_angles, (0.042, 0.030, 0.052), herb_p, ease=0.020))
 
-    sl_p = P('viridian', 0.05, [
-        B('bottom', 0.0, 0.038, 'solid', 'celadon'),
-        B('bottom', 0.038, 0.058, 'solid', 'cream'),
-    ], fabric=WOOL)
-    parts_t.extend(sleeves(gid_t, 'wrist', 0.017, sl_p, ease_end=0.027, rows=10))
+    parts_t.extend(sl_vir)
     entries.append(assemble_garment(gid_t, 'Viridian Thought Chuba, Pine Shawl & Celadon Tea-Bowl', 'torso', 'xanadu', parts_t))
 
     # --- 3. BACK: Woven Bamboo Tea-Plucker's Creel & Copper Apothecary Mortar (`xan_m/f_viridian_creel`) ---
     gid_b = f'xan_{sex}_viridian_creel'
     parts_b = []
     d_bk = np.array([0.0, 1.0, 0.0])
-    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.020, bvh=core.BVH_T)
+    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.046, bvh=core.BVH_T)
     parts_b.append(blob(gid_b + '_woven_pad', p_bk + d_bk * 0.016, (0.18, 0.036, 0.22),
                         P('pine', 0.06, fabric=WOOL), n=12, rows=5, out=d_bk, rigid_joint='Spine2'))
 
-    creel_bot = p_bk + d_bk * 0.082 + np.array([-0.015, 0.0, -0.13])
-    creel_top = p_bk + d_bk * 0.098 + np.array([-0.015, 0.0, 0.11])
+    creel_bot = p_bk + d_bk * 0.078 + np.array([-0.015, 0.0, -0.13])
+    creel_top = p_bk + d_bk * 0.094 + np.array([-0.015, 0.0, 0.11])
     creel_p = P('bamboo', 0.07, [
         B('top', 0.0, 0.024, 'solid', 'pine'),
         B('bottom', 0.0, 0.024, 'solid', 'pine'),
@@ -721,8 +735,7 @@ def _build_monk_viridian_for_sex(sex, body_id):
                         ], fabric=COTTON),
                         n=16, rows=6, out=np.array([0.0, 0.0, 1.0]), rigid_joint='Spine2'))
 
-    # Strapped copper apothecary mortar & pestle
-    mor_c = p_bk + d_bk * 0.056 + np.array([0.098, 0.0, -0.055])
+    mor_c = p_bk + d_bk * 0.054 + np.array([0.098, 0.0, -0.055])
     parts_b.append(tube(gid_b + '_copper_mortar',
                         [mor_c - np.array([0.0, 0.0, 0.045]), mor_c + np.array([0.0, 0.0, 0.045])],
                         0.032,
@@ -732,7 +745,9 @@ def _build_monk_viridian_for_sex(sex, body_id):
     parts_b.append(horn(gid_b + '_bronze_pestle',
                         [mor_c + np.array([0.0, 0.0, 0.020]), mor_c + np.array([0.022, 0.010, 0.095])],
                         0.010, 0.015, P('bronze', 0.02, fabric='metal.bronze'), n=10, rows=6, rigid_joint='Spine2'))
-    parts_b.extend(_dorsal_pad(gid_b, P('bamboo', 0.06, [B('top', 0.0, 0.008, 'solid', 'pine')], fabric='straw.reed.plaited')))
+    parts_b.extend(_dorsal_pad(gid_b, P('bamboo', 0.06, [B('top', 0.0, 0.008, 'solid', 'pine')], fabric='straw.reed.plaited'),
+                               clearance=0.045))
+    _mark_pack_no_conform(parts_b)
     entries.append(assemble_garment(gid_b, 'Mist-Gardan Bamboo Tea-Creel & Copper Mortar', 'back', 'xanadu', parts_b))
 
     # --- 4. LEGS: Pine Wool Mist-Scarp Trousers (`xan_m/f_viridian_trousers`) ---
@@ -777,8 +792,9 @@ def _build_monk_iridescent_for_sex(sex, body_id):
     ], [
         PN(0.0, 1.0, 'xanadu_sun_wheel', 'gold', 'turq', 0.16),
     ], fabric='cloth.silk')
-    parts_h.append(tower_hat(gid_h + '_mitre', 0.168, lambda s: 0.98 * (1.0 - 0.54 * (s ** 2.1)),
-                             mitre_p, f=0.52, ease=0.021, rows=10, n=36))
+    mitre_pt = _mukut_kulah(gid_h + '_mitre', mitre_p, extra_h=0.160, ease=0.020, f_brow=0.60, f_low=0.14,
+                            profile_fn=lambda s: 0.98 * (1.0 - 0.54 * (s ** 2.1)))
+    parts_h.append(mitre_pt)
 
     diadem_p = P('gold', 0.02, [
         B('bottom', 0.0, 0.012, 'beads', 'violet', 'gold', 0.02),
@@ -786,16 +802,15 @@ def _build_monk_iridescent_for_sex(sex, body_id):
     ], [
         PN(0.25, 0.75, 'moonglass_opal', 'cybercyan', 'violet', 0.08),
     ], fabric='metal.gold')
-    parts_h.append(crown_band(gid_h + '_diadem_band', diadem_p, f0=0.48, f1=0.78, ease=0.024, flare=0.012, rows=6, n=40))
+    diadem_pt = crown_band(gid_h + '_diadem_band', diadem_p, f0=0.58, f1=0.78, ease=0.024, flare=0.012, rows=6, n=40)
+    parts_h.append(diadem_pt)
 
-    # 7 radially fanned crystal-opal prisms across the brow in leaded moonglass
     c_crown = a + (b - a) * 0.68
     prism_tints = ('violet', 'lacrose', 'saffron', 'cybercyan', 'saffron', 'lacrose', 'violet')
     for idx_p, (ang_p, tint_c) in enumerate(zip(np.linspace(-0.44 * math.pi, 0.44 * math.pi, 7), prism_tints)):
         d_p = -bk * math.cos(ang_p) + left * math.sin(ang_p)
         d_p /= np.linalg.norm(d_p)
-        h_p = first_hit(c_crown, d_p) or 0.098
-        p_root = c_crown + d_p * (h_p + 0.026)
+        p_root = _host_anchor(diadem_pt, c_crown + d_p * 0.125) + d_p * 0.005
         u_mid = 1.0 - abs(idx_p - 3) / 3.5
         len_p = 0.060 + 0.044 * u_mid
         dir_spire = up * 0.86 + d_p * 0.51
@@ -826,42 +841,48 @@ def _build_monk_iridescent_for_sex(sex, body_id):
         PN(0.60, 0.64, 'solid', 'gold', 'gold', 1.0),
         PN(0.40, 0.60, 'moonglass_opal', 'cybercyan', 'violet', 0.20),
     ], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_robe', TOP, ANKLE + 0.04, 0.016, robe_p,
-                              n=50, rows=22, hang_from=WAIST - 0.02, flare=0.18,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    robe_pt = torso_tube(gid_t + '_robe', TOP, ANKLE + 0.04, 0.016, robe_p,
+                         n=50, rows=22, hang_from=WAIST - 0.02, flare=0.18,
+                         group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    sl_p = P('turq', 0.03, [
+        B('bottom', 0.0, 0.024, 'solid', 'gold'),
+        B('bottom', 0.024, 0.090, 'moonglass_opal', 'cybercyan', 'violet', 0.055),
+    ], fabric='cloth.silk')
+    sl_irid = sleeves(gid_t, 'wrist', 0.018, sl_p, ease_end=0.028, rows=10)
+    _pre_tuck_and_expand_coat(robe_pt, sl_irid)
+    parts_t.append(robe_pt)
 
-    # Leaded moonglass-opal central front stole panel
     opal_panel_p = P('cybercyan', 0.02, [
         B('top', 0.0, 0.018, 'solid', 'gold'),
         B('bottom', 0.0, 0.024, 'solid', 'gold'),
     ], [
         PN(0.0, 1.0, 'moonglass_opal', 'cybercyan', 'violet', 0.16),
     ], fabric='glass.moonglass.leaded')
-    parts_t.extend(tabard(gid_t + '_opal_panel', KNEE - 0.04, CHEST + 0.01, opal_panel_p, width=0.18, ease=0.023, front=True))
+    opal_parts = _proud_tabard(gid_t + '_opal_panel', KNEE - 0.04, CHEST + 0.01, opal_panel_p, [robe_pt], width=0.18, clearance=0.0130)
+    parts_t.extend(opal_parts)
 
-    # Semicircular prism collar_disc in gold & moonglass_opal
     collar_p = P('gold', 0.02, [
         B('bottom', 0.0, 0.022, 'dentils', 'cybercyan', 'gold', 0.025),
         B('top', 0.0, 0.014, 'solid', 'violet'),
     ], [
         PN(0.0, 1.0, 'moonglass_opal', 'cybercyan', 'gold', 0.08),
     ], fabric='glass.moonglass.leaded')
-    parts_t.append(collar_disc(gid_t + '_prism_collar', 0.078, collar_p, drop=0.066, rows=6, scallop=0.07, ease=0.019))
+    parts_t.append(collar_disc(gid_t + '_prism_collar', 0.078, collar_p, drop=0.066, rows=6, scallop=0.07, ease=0.020))
 
-    p_gem = chest_front(CHEST - 0.012, 0.026, x=0.0)
-    parts_t.append(rosette(gid_t + '_prism_cabochon', p_gem, FRONT, np.array([1.0, 0.0, 0.0]), 0.032,
-                           P('cybercyan', 0.02, [B('bottom', 0.0, 0.008, 'solid', 'gold')], fabric='glass.moonglass.leaded'),
-                           n=12, thick=0.010, rigid_joint='Spine2'))
+    p_gem = _host_anchor(opal_parts[0], chest_front(CHEST - 0.012, 0.034, x=0.0)) + FRONT * 0.006
+    gem_pt = rosette(gid_t + '_prism_cabochon', p_gem, FRONT, np.array([1.0, 0.0, 0.0]), 0.032,
+                     P('cybercyan', 0.02, [B('bottom', 0.0, 0.008, 'solid', 'gold')], fabric='glass.moonglass.leaded'),
+                     n=12, thick=0.010, rigid_joint='Spine2')
+    gem_pt.no_conform = True
+    parts_t.append(gem_pt)
 
-    # Violet & gold sash with 7 iridescent opal-drop pendants
     sash_p = P('violet', 0.03, [
         B('top', 0.0, 0.010, 'solid', 'gold'),
         B('bottom', 0.0, 0.010, 'solid', 'gold'),
     ], [
         PN(0.0, 1.0, 'diamonds', 'gold', 'violet', 0.04),
     ], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_sash', WAIST + 0.04, WAIST - 0.035, 0.020, sash_p,
-                              rows=5, n=42, hull_from=WAIST + 0.08, role='band'))
+    parts_t.append(_proud_belt(gid_t + '_sash', WAIST - 0.035, WAIST + 0.040, sash_p, [robe_pt] + opal_parts))
 
     drop_angles = [math.pi + a_off for a_off in np.linspace(-1.25, 1.25, 7)]
     drop_p = P('cybercyan', 0.02, [
@@ -869,13 +890,9 @@ def _build_monk_iridescent_for_sex(sex, body_id):
     ], [
         PN(0.0, 1.0, 'moonglass_opal', 'cybercyan', 'lacrose', 0.05),
     ], fabric='glass.moonglass.leaded')
-    parts_t.extend(pendants(gid_t + '_opal_drop_', WAIST - 0.022, drop_angles, (0.028, 0.022, 0.048), drop_p, ease=0.020))
+    parts_t.extend(pendants(gid_t + '_opal_drop_', WAIST - 0.022, drop_angles, (0.028, 0.022, 0.048), drop_p, ease=0.022))
 
-    sl_p = P('turq', 0.03, [
-        B('bottom', 0.0, 0.024, 'solid', 'gold'),
-        B('bottom', 0.024, 0.090, 'moonglass_opal', 'cybercyan', 'violet', 0.055),
-    ], fabric='cloth.silk')
-    parts_t.extend(sleeves(gid_t, 'wrist', 0.018, sl_p, ease_end=0.028, rows=10))
+    parts_t.extend(sl_irid)
     entries.append(assemble_garment(gid_t, 'Iridescent Order Peacock Silk & Moonglass-Opal Robe', 'torso', 'xanadu', parts_t))
 
     # --- 3. FEET: Peacock & Gold Rainbow-Piped Boots (`xan_m/f_iridescent_boots`) ---
@@ -922,7 +939,6 @@ def _build_monk_azure_for_sex(sex, body_id):
                               P('azure', 0.04, [B('bottom', 0.0, 0.008, 'solid', 'cream')], fabric='cloth.felt.boiled'),
                               f0=0.58, f1=0.70, ease=0.021, flare=0.004, rows=5, n=36))
 
-    # Gold & cybercyan blue-lotus crescent brow badge
     c_brow = a + (b - a) * 0.65
     h_brow = first_hit(c_brow, -bk) or 0.100
     p_badge = c_brow - bk * (h_brow + 0.030)
@@ -947,26 +963,29 @@ def _build_monk_azure_for_sex(sex, body_id):
         PN(0.62, 1.0, 'diamond_quilt', 'azure', 'midnight', 0.14),
         PN(0.38, 0.62, 'fluted', 'midnight', 'azure', 0.07),
     ], fabric='cloth.felt.boiled')
-    parts_t.append(torso_tube(gid_t + '_robe', TOP, ANKLE + 0.04, 0.017, robe_p,
-                              n=48, rows=22, hang_from=WAIST - 0.02, flare=0.17,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    robe_pt = torso_tube(gid_t + '_robe', TOP, ANKLE + 0.04, 0.017, robe_p,
+                         n=48, rows=22, hang_from=WAIST - 0.02, flare=0.17,
+                         group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    sl_p = P('azure', 0.05, [
+        B('bottom', 0.0, 0.018, 'solid', 'cream'),
+        B('bottom', 0.018, 0.052, 'stripes', 'cybercyan', 'midnight', 0.012),
+    ], fabric='cloth.felt.boiled')
+    sl_az = sleeves(gid_t, 'wrist', 0.018, sl_p, ease_end=0.026, rows=10)
+    _pre_tuck_and_expand_coat(robe_pt, sl_az)
+    parts_t.append(robe_pt)
 
-    # Soft cream felt collar_disc
     collar_p = P('cream', 0.05, [
         B('bottom', 0.0, 0.018, 'solid', 'azure'),
         B('top', 0.0, 0.012, 'solid', 'cybercyan'),
     ], fabric='cloth.felt.boiled')
     parts_t.append(collar_disc(gid_t + '_felt_collar', 0.072, collar_p, drop=0.060, rows=6, scallop=0.05, ease=0.019))
 
-    # Conformed cream felt sash
     sash_p = P('cream', 0.05, [
         B('top', 0.0, 0.010, 'solid', 'azure'),
         B('bottom', 0.0, 0.010, 'solid', 'cybercyan'),
     ], fabric='cloth.felt.boiled')
-    parts_t.append(torso_tube(gid_t + '_sash', WAIST + 0.04, WAIST - 0.035, 0.020, sash_p,
-                              rows=5, n=42, hull_from=WAIST + 0.08, role='band'))
+    parts_t.append(_proud_belt(gid_t + '_sash', WAIST - 0.035, WAIST + 0.040, sash_p, [robe_pt]))
 
-    # Left hip (+X): Dream-recording wax-tablet & brass stylus at 0.022 ease
     d_tab = np.array([0.78, -0.62, 0.0])
     d_tab /= np.linalg.norm(d_tab)
     p_tab_in = surface_out(spine_at(WAIST - 0.005), d_tab, 0.018, bvh=core.BVH_T)
@@ -982,7 +1001,6 @@ def _build_monk_azure_for_sex(sex, body_id):
                          p_tab + d_tab * 0.012 + np.array([0.018, 0.0, -0.078])],
                         0.006, P('brass', 0.02, fabric='metal.gold'), n=8, rigid_joint='Hips'))
 
-    # Right hip (-X): Hooded cybercyan blue-glass vigil lamp on brass bracket
     d_lmp = np.array([-0.78, -0.62, 0.0])
     d_lmp /= np.linalg.norm(d_lmp)
     p_lmp_in = surface_out(spine_at(WAIST - 0.005), d_lmp, 0.018, bvh=core.BVH_T)
@@ -999,23 +1017,17 @@ def _build_monk_azure_for_sex(sex, body_id):
                         P('midnight', 0.03, [B('bottom', 0.0, 0.010, 'solid', 'brass')], fabric='metal.gold'),
                         n=12, rows=5, out=np.array([0.0, 0.0, 1.0]), rigid_joint='Hips'))
 
-    # Sleeves with sacred cybercyan wrist-thread cuff bands
-    sl_p = P('azure', 0.05, [
-        B('bottom', 0.0, 0.018, 'solid', 'cream'),
-        B('bottom', 0.018, 0.052, 'stripes', 'cybercyan', 'midnight', 0.012),
-    ], fabric='cloth.felt.boiled')
-    parts_t.extend(sleeves(gid_t, 'wrist', 0.018, sl_p, ease_end=0.026, rows=10))
+    parts_t.extend(sl_az)
     entries.append(assemble_garment(gid_t, 'Azure Dream Soundless Felt Robe, Wax-Tablet & Vigil Lamp', 'torso', 'xanadu', parts_t))
 
     # --- 3. BACK: Trapezoidal Wooden Santur Dulcimer & Silver Dream Cup Flask (`xan_m/f_azure_dulcimer`) ---
     gid_b = f'xan_{sex}_azure_dulcimer'
     parts_b = []
     d_bk = np.array([0.0, 1.0, 0.0])
-    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.020, bvh=core.BVH_T)
+    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.048, bvh=core.BVH_T)
     parts_b.append(blob(gid_b + '_felt_pad', p_bk + d_bk * 0.016, (0.20, 0.036, 0.22),
                         P('cream', 0.05, fabric='cloth.felt.boiled'), n=12, rows=5, out=d_bk, rigid_joint='Spine2'))
 
-    # Trapezoidal santur box-dulcimer soundboard + angled rails + gold strings
     san_c = p_bk + d_bk * 0.042 + np.array([-0.020, 0.0, 0.0])
     san_p = P('saddle', 0.04, [
         B('top', 0.0, 0.020, 'solid', 'gold'),
@@ -1027,7 +1039,6 @@ def _build_monk_azure_for_sex(sex, body_id):
     parts_b.append(blob(gid_b + '_santur_soundboard', san_c, (0.23, 0.052, 0.26), san_p,
                         n=16, rows=7, out=d_bk, rigid_joint='Spine2'))
 
-    # Crisp trapezoidal side & bridge rails around the soundboard
     rail_p = P('yakbrown', 0.04, [B('top', 0.0, 0.02, 'solid', 'gold')], fabric='leather.polished')
     tl = san_c + np.array([0.082, 0.012, 0.125])
     tr = san_c + np.array([-0.082, 0.012, 0.125])
@@ -1036,7 +1047,6 @@ def _build_monk_azure_for_sex(sex, body_id):
     for r_tag, p0, p1 in (('top', tl, tr), ('bot', bl, br), ('left', bl, tl), ('right', br, tr)):
         parts_b.append(tube(f'{gid_b}_santur_rail_{r_tag}', [p0, p1], 0.011, rail_p, n=10, rigid_joint='Spine2'))
 
-    # Silver milk-and-honey Dream Cup flask strapped beside the santur
     flk_c = p_bk + d_bk * 0.048 + np.array([0.125, 0.0, 0.025])
     parts_b.append(tube(gid_b + '_dream_cup_flask',
                         [flk_c - np.array([0.0, 0.0, 0.068]), flk_c + np.array([0.0, 0.0, 0.068])],
@@ -1047,7 +1057,9 @@ def _build_monk_azure_for_sex(sex, body_id):
     parts_b.append(blob(gid_b + '_dream_cup_cap', flk_c + np.array([0.0, 0.0, 0.080]), (0.042, 0.042, 0.036),
                         P('cybercyan', 0.02, [B('bottom', 0.0, 0.010, 'solid', 'silver')], fabric='metal.iron'),
                         n=12, rows=5, out=np.array([0.0, 0.0, 1.0]), rigid_joint='Spine2'))
-    parts_b.extend(_dorsal_pad(gid_b, P('cream', 0.05, [B('top', 0.0, 0.008, 'solid', 'azure')], fabric='cloth.felt.boiled')))
+    parts_b.extend(_dorsal_pad(gid_b, P('cream', 0.05, [B('top', 0.0, 0.008, 'solid', 'azure')], fabric='cloth.felt.boiled'),
+                               clearance=0.045))
+    _mark_pack_no_conform(parts_b)
     entries.append(assemble_garment(gid_b, 'Azure Dream Santur Box-Dulcimer & Silver Dream-Cup Flask', 'back', 'xanadu', parts_b))
 
     # --- 4. LEGS: Soft Midnight Felt Vigil Trousers (`xan_m/f_azure_trousers`) ---
@@ -1094,87 +1106,85 @@ def _build_monk_violet_storm_for_sex(sex, body_id):
     ], [
         PN(0.0, 1.0, 'chahar_aina', 'gold', 'steel', 0.08),
     ], fabric='metal.iron')
-    parts_h.append(head_rings(gid_h + '_bowl', 0.56, 1.02, 0.016, bowl_p, n=36, rows=8, apex=True))
+    bowl_pt = _open_brow_kulah(gid_h + '_bowl', bowl_p, f_brow=0.59, f_low=0.14, high=1.12, ease=0.018)
+    parts_h.append(bowl_pt)
 
-    # Thick violet & gold monastic turban-fold wrapped around the lower rim
     turban_fold_p = P('violet', 0.04, [
         B('top', 0.0, 0.010, 'solid', 'gold'),
         B('bottom', 0.0, 0.010, 'solid', 'saffron'),
     ], [
         PN(0.0, 1.0, 'stripes', 'gold', 'violet', 0.03),
     ], fabric='cloth.silk')
-    parts_h.append(crown_band(gid_h + '_turban_fold', turban_fold_p, f0=0.46, f1=0.76, ease=0.026, flare=0.016, rows=7, n=40))
+    fold_pt = crown_band(gid_h + '_turban_fold', turban_fold_p, f0=0.56, f1=0.76, ease=0.025, flare=0.014, rows=7, n=40)
+    parts_h.append(fold_pt)
 
-    c_torus = a + (b - a) * 0.58
+    c_torus = a + (b - a) * 0.62
     torus_pts = []
     for an in np.linspace(0.0, 2.0 * math.pi, 25):
         d_t = -bk * math.cos(an) + left * math.sin(an)
         d_t /= np.linalg.norm(d_t)
-        h_t = first_hit(c_torus, d_t) or 0.098
-        torus_pts.append(c_torus + d_t * (h_t + 0.034) + up * (0.005 * math.sin(3.0 * an)))
-    parts_h.append(horn(gid_h + '_turban_twist', torus_pts, 0.016, 0.016,
+        p_t = _host_anchor(fold_pt, c_torus + d_t * 0.13)
+        torus_pts.append(p_t + d_t * 0.008 + up * (0.004 * math.sin(3.0 * an)))
+    parts_h.append(horn(gid_h + '_turban_twist', torus_pts, 0.015, 0.015,
                         P('violet', 0.04, [B('top', 0.0, 0.012, 'stripes', 'gold', 'violet', 0.025)], fabric='cloth.silk'),
                         n=10, rows=25, rigid_joint='Head'))
 
-    # Gilded storm-wheel brow boss & apex spike
-    c_brow = a + (b - a) * 0.62
-    h_brow = first_hit(c_brow, -bk) or 0.100
-    parts_h.append(rosette(gid_h + '_storm_wheel_boss', c_brow - bk * (h_brow + 0.044), -bk, up, 0.030,
+    p_boss_h = _host_anchor(fold_pt, a + (b - a) * 0.66 - bk * 0.14) - bk * 0.010
+    parts_h.append(rosette(gid_h + '_storm_wheel_boss', p_boss_h, -bk, up, 0.030,
                            P('gold', 0.02, [B('bottom', 0.0, 0.008, 'solid', 'violet')], fabric='metal.gold'),
                            n=10, thick=0.010, rigid_joint='Head'))
-    c_apex = a + (b - a) * 1.02 + up * 0.012
-    parts_h.append(horn(gid_h + '_apex_spike', [c_apex, c_apex + up * 0.105], 0.022, 0.003,
+    c_apex = bowl_pt.P[-1].mean(axis=0)
+    parts_h.append(horn(gid_h + '_apex_spike', [c_apex - up * 0.004, c_apex + up * 0.100], 0.022, 0.003,
                         P('gold', 0.02, [B('bottom', 0.0, 0.024, 'solid', 'violet')], fabric='metal.gold'),
                         n=12, rows=6, rigid_joint='Head'))
     entries.append(assemble_garment(gid_h, 'Violet Storm Kulah-Khud Helm & Monastic Turban-Fold', 'head', 'xanadu',
                                     parts_h, covers_hair=True, covers_face=False))
 
-    # --- 2. TORSO: Violet Diamond-Quilt Cavalry Coat, Chahar-Aina Cuirass & Zen Sash (`xan_m/f_tempest_coat`) ---
+    # --- 2. TORSO: Single-Wall Collar-Yoked Chahar-Aina Cavalry Cuirass, Coat Skirt & Zen Sash (`xan_m/f_tempest_coat`) ---
     gid_t = f'xan_{sex}_tempest_coat'
     parts_t = []
-    coat_p = P('violet', 0.05, [
+    cuirass_p = P('steel', 0.03, [
         B('top', 0.0, 0.024, 'solid', 'gold'),
+        B('top', 0.024, 0.088, 'diamond_quilt', 'violet', 'purple', 0.12),
+        B('top', 0.088, 0.102, 'solid', 'gold'),
+        B('bottom', 0.0, 0.016, 'solid', 'gold'),
+    ], [
+        PN(0.0, 1.0, 'chahar_aina', 'gold', 'steel', 0.18),
+    ], fabric='metal.iron')
+    cuirass_vest = torso_tube(gid_t + '_cuirass_vest', TOP, WAIST - 0.012, 0.024, cuirass_p,
+                              n=44, rows=14, hull_from=CHEST + 0.02)
+
+    coat_p = P('violet', 0.05, [
         B('bottom', 0.0, 0.026, 'solid', 'gold'),
         B('bottom', 0.026, 0.090, 'xanadu_sun_wheel', 'gold', 'purple', 0.065),
     ], [
         PN(0.0, 1.0, 'diamond_quilt', 'violet', 'purple', 0.15),
     ], fabric='cloth.quilted.diamond')
-    coat_pt = torso_tube(gid_t + '_coat', TOP, KNEE + 0.02, 0.017, coat_p,
-                         n=48, rows=20, hang_from=WAIST - 0.02, flare=0.14,
-                         group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
-    parts_t.append(coat_pt)
-    parts_t.append(stand_collar(gid_t, P('purple', 0.04, [
-        B('top', 0.0, 0.010, 'solid', 'gold'),
-        B('bottom', 0.0, 0.010, 'solid', 'saffron'),
-    ], fabric='cloth.quilted.diamond'), high=0.036))
+    coat_skirt = torso_tube(gid_t + '_coat_skirt', WAIST + 0.022, KNEE + 0.02, 0.017, coat_p,
+                            n=44, rows=15, hang_from=WAIST - 0.02, flare=0.14,
+                            group_below=CROTCH + 0.02, hull_from=WAIST + 0.02)
 
-    # Chahar-Aina four-mirror cuirass band strictly below armpits (z_top = CHEST + 0.012 <= CHEST + 0.015)
-    mirror_p = P('steel', 0.03, [
-        B('top', 0.0, 0.014, 'solid', 'gold'),
-        B('bottom', 0.0, 0.014, 'solid', 'gold'),
-    ], [
-        PN(0.12, 0.88, 'chahar_aina', 'gold', 'steel', 0.18),
-    ], fabric='metal.iron')
-    cuirass_pt = torso_tube(gid_t + '_cuirass_band', CHEST + 0.012, WAIST + 0.04, 0.021, mirror_p,
-                            n=44, rows=7, hull_from=CHEST + 0.02, role='band')
-    _push_outside_parts(cuirass_pt, [coat_pt], margin=0.005, z_lift=0.0, smooth_iters=1)
-    parts_t.append(cuirass_pt)
-
-    # Gilded storm-wheel chest boss
-    p_boss = chest_front(CHEST - 0.038, 0.031, x=0.0)
-    parts_t.append(rosette(gid_t + '_storm_boss', p_boss, FRONT, np.array([1.0, 0.0, 0.0]), 0.040,
-                           P('gold', 0.02, [B('bottom', 0.0, 0.010, 'solid', 'violet')], fabric='metal.gold'),
-                           n=10, thick=0.011, rigid_joint='Spine2'))
-
-    # Sleeves with chahar_aina archer's bazuband forearm cuffs
     sl_p = P('violet', 0.05, [
         B('bottom', 0.0, 0.155, 'chahar_aina', 'gold', 'steel', 0.045),
         B('bottom', 0.155, 0.175, 'solid', 'gold'),
     ], fabric='cloth.quilted.diamond')
     sl_tempest = sleeves(gid_t, 'wrist', 0.017, sl_p, ease_end=0.024, rows=10)
-    _smooth_sleeve_shoulders(coat_pt, sl_tempest)
+    _pre_tuck_and_expand_coat(cuirass_vest, sl_tempest)
 
-    # Contoured steel/gold pauldrons cleanly outside sleeves & coat
+    parts_t.append(cuirass_vest)
+    parts_t.append(coat_skirt)
+    parts_t.append(stand_collar(gid_t, P('purple', 0.04, [
+        B('top', 0.0, 0.010, 'solid', 'gold'),
+        B('bottom', 0.0, 0.010, 'solid', 'saffron'),
+    ], fabric='cloth.quilted.diamond'), high=0.036))
+
+    p_boss = _host_anchor(cuirass_vest, chest_front(CHEST - 0.038, 0.033, x=0.0)) + FRONT * 0.006
+    boss_pt = rosette(gid_t + '_storm_boss', p_boss, FRONT, np.array([1.0, 0.0, 0.0]), 0.040,
+                      P('gold', 0.02, [B('bottom', 0.0, 0.010, 'solid', 'violet')], fabric='metal.gold'),
+                      n=10, thick=0.011, rigid_joint='Spine2')
+    boss_pt.no_conform = True
+    parts_t.append(boss_pt)
+
     pauld_p = P('steel', 0.03, [
         B('bottom', 0.0, 0.022, 'dentils', 'gold', 'violet', 0.03),
         B('top', 0.0, 0.014, 'solid', 'gold'),
@@ -1183,28 +1193,26 @@ def _build_monk_violet_storm_for_sex(sex, body_id):
     ], fabric='metal.iron')
     pl_L = pauldron(gid_t + '_pauld_L', L, pauld_p, reach=0.35, ease=0.025, flare_end=0.98)
     pl_R = pauldron(gid_t + '_pauld_R', R, pauld_p, reach=0.35, ease=0.025, flare_end=0.98)
-    _push_outside_parts(pl_L, [sl_tempest[0], coat_pt], margin=0.007, z_lift=0.006, smooth_iters=2, axis_mode='arm', arm_side=L)
-    _push_outside_parts(pl_R, [sl_tempest[1], coat_pt], margin=0.007, z_lift=0.006, smooth_iters=2, axis_mode='arm', arm_side=R)
+    _push_outside_parts(pl_L, [sl_tempest[0], cuirass_vest], margin=0.007, z_lift=0.006, smooth_iters=2, axis_mode='arm', arm_side=L)
+    _push_outside_parts(pl_R, [sl_tempest[1], cuirass_vest], margin=0.007, z_lift=0.006, smooth_iters=2, axis_mode='arm', arm_side=R)
     parts_t.append(pl_L)
     parts_t.append(pl_R)
 
-    belt_pt = torso_tube(gid_t + '_belt', WAIST + 0.035, WAIST - 0.035, 0.021,
-                         P('purple', 0.04, [B('top', 0.0, 0.010, 'solid', 'gold'),
-                                            B('bottom', 0.0, 0.010, 'solid', 'gold')], fabric='leather.polished'),
-                         rows=4, n=42, hull_from=WAIST + 0.08, role='belt')
-
-    # Diagonal saffron monastic zen sash pushed cleanly (+10mm) outside coat, cuirass, pauldrons & sleeves
     zen_p = P('saffron', 0.04, [
         B('top', 0.0, 0.008, 'solid', 'gold'),
         B('bottom', 0.0, 0.008, 'solid', 'gold'),
     ], [
         PN(0.0, 1.0, 'saffron_kesa', 'gold', 'saffron', 0.08),
     ], fabric='cloth.silk')
-    zen_sash = band(gid_t + '_zen_sash', WAIST + 0.01, SHOULDER + 0.02, 0.052, 0.034,
-                    zen_p, high=math.pi * 0.45, rows=5)
-    _push_outside_parts(zen_sash, [coat_pt, cuirass_pt, belt_pt, pl_L, pl_R] + sl_tempest,
-                        margin=0.010, z_lift=0.010, smooth_iters=2)
+    zen_sash = _proud_crossed_sash(gid_t + '_zen_sash', zen_p,
+                                   [cuirass_vest, coat_skirt, pl_L, pl_R] + sl_tempest,
+                                   width=0.056, clearance=0.0095)
     parts_t.append(zen_sash)
+
+    belt_pt = _proud_belt(gid_t + '_belt', WAIST - 0.042, WAIST + 0.042,
+                          P('purple', 0.04, [B('top', 0.0, 0.010, 'solid', 'gold'),
+                                             B('bottom', 0.0, 0.010, 'solid', 'gold')], fabric='leather.polished'),
+                          [cuirass_vest, coat_skirt, zen_sash])
     parts_t.append(belt_pt)
 
     parts_t.extend(sl_tempest)
@@ -1218,17 +1226,17 @@ def _build_monk_violet_storm_for_sex(sex, body_id):
         fa, hnd = J(s + 'ForeArm'), J(s + 'Hand')
         p_b0 = fa + (hnd - fa) * 0.22
         p_b1 = fa + (hnd - fa) * 0.88
-        parts_t.append(limb_tube(f'{gid_t}_bazuband_{s[0]}', p_b0, p_b1, 0.022, bazu_p,
-                                 n=18, rows=5, ease_end=0.025, bvh=core.BVH_A, rmax=0.11, role='cuff', side=s[0]))
+        parts_t.append(_expand_cuffs(limb_tube(f'{gid_t}_bazuband_{s[0]}', p_b0, p_b1, 0.022, bazu_p,
+                                               n=18, rows=5, ease_end=0.025, bvh=core.BVH_A, rmax=0.11, role='cuff', side=s[0]),
+                                     extra=0.0055))
     entries.append(assemble_garment(gid_t, 'Violet Storm Cavalry Coat, Chahar-Aina Cuirass & Bazubands', 'torso', 'xanadu', parts_t))
 
     # --- 3. BACK: Gorytos Bow-Case with Curved Horn Bow & Peacock-Fletched Quiver (`xan_m/f_tempest_bowpack`) ---
     gid_b = f'xan_{sex}_tempest_bowpack'
     parts_b = []
     d_bk = np.array([0.0, 1.0, 0.0])
-    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.020, bvh=core.BVH_T)
+    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.048, bvh=core.BVH_T)
 
-    # Violet & gold xanadu_sun_wheel brocade gorytos bow-case + curved composite horn bow tip
     gor_c = p_bk + d_bk * 0.038 + np.array([-0.052, 0.0, -0.025])
     gor_p = P('violet', 0.04, [
         B('top', 0.0, 0.024, 'solid', 'gold'),
@@ -1251,7 +1259,6 @@ def _build_monk_violet_storm_for_sex(sex, body_id):
                                          B('top', 0.0, 0.025, 'solid', 'gold')], fabric='leather.polished'),
                         n=10, rows=9, rigid_joint='Spine2'))
 
-    # Peacock-fletched arrow quiver
     qv_bot = p_bk + d_bk * 0.052 + np.array([-0.010, 0.0, -0.135])
     qv_top = p_bk + d_bk * 0.058 + np.array([0.088, 0.0, 0.125])
     qv_dir = (qv_top - qv_bot) / np.linalg.norm(qv_top - qv_bot)
@@ -1269,7 +1276,9 @@ def _build_monk_violet_storm_for_sex(sex, body_id):
         parts_b.append(horn(f'{gid_b}_arrow_fletch_{ia}', [f_base, f_base + qv_dir * 0.075], 0.006, 0.013,
                             P(col_f, 0.03, [B('bottom', 0.0, 0.015, 'solid', 'gold')], fabric='cloth.silk'),
                             n=8, rows=5, rigid_joint='Spine2'))
-    parts_b.extend(_dorsal_pad(gid_b, P('purple', 0.04, [B('top', 0.0, 0.008, 'solid', 'gold')], fabric='leather.polished')))
+    parts_b.extend(_dorsal_pad(gid_b, P('purple', 0.04, [B('top', 0.0, 0.008, 'solid', 'gold')], fabric='leather.polished'),
+                               clearance=0.045))
+    _mark_pack_no_conform(parts_b)
     entries.append(assemble_garment(gid_b, 'Violet Storm Gorytos Horn-Bow & Peacock-Fletched Quiver', 'back', 'xanadu', parts_b))
 
     # --- 4. LEGS: Reinforced Violet & Gold Cavalry Riding Breeches (`xan_m/f_tempest_breeches`) ---
@@ -1317,11 +1326,13 @@ def _build_monk_white_lily_for_sex(sex, body_id):
     gid_h = f'xan_{sex}_lily_turban'
     parts_h = []
     dome_p = P('lilywhite', 0.03, [
+        B('bottom', 0.0, 0.025, 'stripes', 'cream', 'celadon', 0.024),
         B('top', 0.0, 0.022, 'solid', 'celadon'),
     ], [
         PN(0.0, 1.0, 'fluted', 'cream', 'lilywhite', 0.06),
     ], fabric='cloth.silk')
-    parts_h.append(head_rings(gid_h + '_dome', 0.54, 1.04, 0.018, dome_p, n=36, rows=8, apex=True))
+    turb_pt = _low_nape_turban(gid_h + '_dome', dome_p, bulge=0.038, high=1.13, ease=0.018, f_brow=0.60, f_low=0.14)
+    parts_h.append(turb_pt)
 
     fold1_p = P('lilywhite', 0.03, [
         B('top', 0.0, 0.008, 'solid', 'celadon'),
@@ -1329,20 +1340,15 @@ def _build_monk_white_lily_for_sex(sex, body_id):
     ], [
         PN(0.0, 1.0, 'stripes', 'cream', 'lilywhite', 0.028),
     ], fabric='cloth.silk')
-    parts_h.append(crown_band(gid_h + '_wrap_low', fold1_p, f0=0.48, f1=0.78, ease=0.024, flare=0.014, rows=6, n=40))
-    parts_h.append(crown_band(gid_h + '_wrap_high',
-                              P('lilywhite', 0.03, [B('bottom', 0.0, 0.008, 'solid', 'celadon')], fabric='cloth.silk'),
-                              f0=0.64, f1=0.92, ease=0.026, flare=0.010, rows=5, n=38))
+    wrap_low = crown_band(gid_h + '_wrap_low', fold1_p, f0=0.58, f1=0.78, ease=0.024, flare=0.012, rows=6, n=40)
+    parts_h.append(wrap_low)
 
-    # Gilded Eight-Spoke Wheel & White-Lily petal brooch
-    c_brow = a + (b - a) * 0.65
-    h_brow = first_hit(c_brow, -bk) or 0.100
-    p_brooch = c_brow - bk * (h_brow + 0.036)
+    p_brooch = _host_anchor(wrap_low, a + (b - a) * 0.66 - bk * 0.13) - bk * 0.006
     parts_h.append(rosette(gid_h + '_wheel_brooch', p_brooch, -bk, up, 0.028,
                            P('gold', 0.02, [B('bottom', 0.0, 0.007, 'solid', 'celadon')], fabric='metal.gold'),
                            n=8, thick=0.009, rigid_joint='Head'))
     for idx_pt, (dx_l, dz_l, h_pet) in enumerate(((-0.016, 0.014, 0.036), (0.0, 0.022, 0.046), (0.016, 0.014, 0.036))):
-        p_pet = p_brooch - bk * 0.008 + left * dx_l + up * dz_l
+        p_pet = p_brooch - bk * 0.006 + left * dx_l + up * dz_l
         parts_h.append(blob(f'{gid_h}_lily_petal_{idx_pt}', p_pet, (0.020, 0.014, h_pet),
                             P('white', 0.02, [B('bottom', 0.0, 0.008, 'solid', 'gold')], fabric='cloth.silk'),
                             n=10, rows=5, out=-bk, rigid_joint='Head'))
@@ -1359,9 +1365,16 @@ def _build_monk_white_lily_for_sex(sex, body_id):
     ], [
         PN(0.46, 0.54, 'solid', 'celadon', 'lilywhite', 1.0, down=0.38),
     ], fabric=COTTON)
-    parts_t.append(torso_tube(gid_t + '_robe', TOP, ANKLE + 0.04, 0.016, robe_p,
-                              n=48, rows=22, hang_from=WAIST - 0.02, flare=0.16,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    robe_pt = torso_tube(gid_t + '_robe', TOP, ANKLE + 0.04, 0.016, robe_p,
+                         n=48, rows=22, hang_from=WAIST - 0.02, flare=0.16,
+                         group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    sl_p = P('lilywhite', 0.04, [
+        B('bottom', 0.0, 0.032, 'solid', 'celadon'),
+        B('bottom', 0.032, 0.046, 'solid', 'gold'),
+    ], fabric=COTTON)
+    sl_lily = sleeves(gid_t, 'wrist', 0.016, sl_p, ease_end=0.013, rows=10)
+    _pre_tuck_and_expand_coat(robe_pt, sl_lily)
+    parts_t.append(robe_pt)
     parts_t.append(stand_collar(gid_t, P('celadon', 0.03, [
         B('top', 0.0, 0.010, 'solid', 'lilywhite'),
         B('bottom', 0.0, 0.010, 'solid', 'gold'),
@@ -1374,7 +1387,6 @@ def _build_monk_white_lily_for_sex(sex, body_id):
     ], fabric=COTTON)
     parts_t.append(collar_disc(gid_t + '_capelet', 0.106, capelet_p, drop=0.092, rows=10, n=52, scallop=0.024, ease=0.021))
 
-    # Waxed cream Kirstabal surgical half-apron in cloth.oiled
     apron_p = P('cream', 0.03, [
         B('top', 0.0, 0.018, 'solid', 'celadon'),
         B('bottom', 0.0, 0.022, 'solid', 'celadon'),
@@ -1382,15 +1394,15 @@ def _build_monk_white_lily_for_sex(sex, body_id):
         PN(0.0, 0.08, 'solid', 'lilywhite', 'cream', 1.0),
         PN(0.92, 1.0, 'solid', 'lilywhite', 'cream', 1.0),
     ], fabric='cloth.canvas.oiled')
-    parts_t.extend(tabard(gid_t + '_half_apron', KNEE + 0.03, WAIST + 0.025, apron_p, width=0.25, ease=0.023, front=True))
+    apron_parts = _proud_tabard(gid_t + '_half_apron', KNEE + 0.03, WAIST + 0.025, apron_p,
+                                [robe_pt], width=0.25, clearance=0.0130, rows=26, cols=33)
+    parts_t.extend(apron_parts)
 
-    # Celadon & gold sash fitted flush (0.022 ease) with 4 ivory alabaster salve-pots & brass poppy-scoring knife case
     sash_p = P('celadon', 0.03, [
         B('top', 0.0, 0.010, 'solid', 'gold'),
         B('bottom', 0.0, 0.010, 'solid', 'gold'),
     ], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_sash', WAIST + 0.04, WAIST - 0.035, 0.020, sash_p,
-                              rows=5, n=42, hull_from=WAIST + 0.08, role='band'))
+    parts_t.append(_proud_belt(gid_t + '_sash', WAIST - 0.038, WAIST + 0.042, sash_p, [robe_pt] + apron_parts))
 
     salve_p = P('ivory', 0.02, [
         B('top', 0.0, 0.012, 'solid', 'gold'),
@@ -1400,7 +1412,7 @@ def _build_monk_white_lily_for_sex(sex, body_id):
         d_s = np.array([math.sin(ang_s), -math.cos(ang_s), 0.0])
         d_s /= np.linalg.norm(d_s)
         p_in = surface_out(spine_at(WAIST - 0.005), d_s, 0.018, bvh=core.BVH_T)
-        p_pot = surface_out(spine_at(WAIST - 0.005), d_s, 0.022, bvh=core.BVH_T)
+        p_pot = surface_out(spine_at(WAIST - 0.005), d_s, 0.024, bvh=core.BVH_T)
         parts_t.append(tube(f'{gid_t}_pot_loop_{idx_s}', [p_in, p_pot], 0.007,
                             P('gold', 0.02, fabric='metal.gold'), n=8, rigid_joint='Hips'))
         parts_t.append(blob(f'{gid_t}_salve_pot_{idx_s}', p_pot - np.array([0.0, 0.0, 0.022]), (0.038, 0.032, 0.048),
@@ -1409,7 +1421,7 @@ def _build_monk_white_lily_for_sex(sex, body_id):
     d_kn = np.array([-0.92, -0.38, 0.0])
     d_kn /= np.linalg.norm(d_kn)
     p_kn_in = surface_out(spine_at(WAIST - 0.005), d_kn, 0.018, bvh=core.BVH_T)
-    p_kn = surface_out(spine_at(WAIST - 0.005), d_kn, 0.022, bvh=core.BVH_T)
+    p_kn = surface_out(spine_at(WAIST - 0.005), d_kn, 0.024, bvh=core.BVH_T)
     parts_t.append(tube(gid_t + '_knife_loop', [p_kn_in, p_kn], 0.008,
                         P('brass', 0.02, fabric='metal.gold'), n=8, rigid_joint='Hips'))
     parts_t.append(tube(gid_t + '_poppy_knife_case',
@@ -1419,11 +1431,7 @@ def _build_monk_white_lily_for_sex(sex, body_id):
                                           B('bottom', 0.0, 0.016, 'solid', 'celadon')], fabric='metal.gold'),
                         n=10, rigid_joint='Hips'))
 
-    sl_p = P('lilywhite', 0.04, [
-        B('bottom', 0.0, 0.032, 'solid', 'celadon'),
-        B('bottom', 0.032, 0.046, 'solid', 'gold'),
-    ], fabric=COTTON)
-    parts_t.extend(sleeves(gid_t, 'wrist', 0.016, sl_p, ease_end=0.021, rows=10))
+    parts_t.extend(sl_lily)
     entries.append(assemble_garment(gid_t, 'White Lily Hospitaler Robe, Waxed Apron & Salve-Pots', 'torso', 'xanadu', parts_t))
 
     # --- 3. GLOVES: Clean Celadon & Waxed Lilywhite Physician's Cuffs & Gloves (`xan_m/f_lily_gloves`) ---
@@ -1442,9 +1450,9 @@ def _build_monk_white_lily_for_sex(sex, body_id):
     gid_b = f'xan_{sex}_lily_chest'
     parts_b = []
     d_bk = np.array([0.0, 1.0, 0.0])
-    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.020, bvh=core.BVH_T)
+    p_bk = surface_out(spine_at(CHEST - 0.02), d_bk, 0.050, bvh=core.BVH_T)
 
-    chest_c = p_bk + d_bk * 0.042
+    chest_c = p_bk + d_bk * 0.054
     chest_p = P('saddle', 0.04, [
         B('top', 0.0, 0.022, 'solid', 'brass'),
         B('bottom', 0.0, 0.022, 'solid', 'brass'),
@@ -1454,20 +1462,17 @@ def _build_monk_white_lily_for_sex(sex, body_id):
     parts_b.append(blob(gid_b + '_cedar_chest', chest_c, (0.23, 0.105, 0.28), chest_p,
                         n=18, rows=8, out=d_bk, rigid_joint='Spine2'))
 
-    # Brass corner reinforcement rails
     for s_tag, sx in (('L', 0.105), ('R', -0.105)):
         parts_b.append(tube(f'{gid_b}_brass_corner_{s_tag}',
                             [chest_c + np.array([sx, 0.032, -0.125]), chest_c + np.array([sx, 0.032, 0.125])],
                             0.010, P('brass', 0.02, fabric='metal.gold'), n=8, rigid_joint='Spine2'))
 
-    # 6 small brass apothecary drawer pulls
     for ir, dz_d in enumerate((-0.075, 0.0, 0.075)):
         for ic, dx_d in enumerate((-0.048, 0.048)):
             p_pull = chest_c + d_bk * 0.052 + np.array([dx_d, 0.0, dz_d])
             parts_b.append(blob(f'{gid_b}_drawer_pull_{ir}_{ic}', p_pull, (0.024, 0.016, 0.018),
                                 P('brass', 0.02, fabric='metal.gold'), n=8, rows=4, out=d_bk, rigid_joint='Spine2'))
 
-    # Rolled clean surgical linen bandage roll strapped atop the cedar chest
     roll_y = chest_c[1] + 0.008
     roll_z = chest_c[2] + 0.152
     parts_b.append(tube(gid_b + '_bandage_roll',
@@ -1476,7 +1481,9 @@ def _build_monk_white_lily_for_sex(sex, body_id):
                         P('lilywhite', 0.04, [B('top', 0.0, 0.028, 'solid', 'celadon'),
                                               B('bottom', 0.0, 0.028, 'solid', 'celadon')], fabric=COTTON),
                         n=14, rigid_joint='Spine2'))
-    parts_b.extend(_dorsal_pad(gid_b, P('yakbrown', 0.04, [B('top', 0.0, 0.008, 'solid', 'brass')], fabric='leather.polished')))
+    parts_b.extend(_dorsal_pad(gid_b, P('yakbrown', 0.04, [B('top', 0.0, 0.008, 'solid', 'brass')], fabric='leather.polished'),
+                               clearance=0.045))
+    _mark_pack_no_conform(parts_b)
     entries.append(assemble_garment(gid_b, 'White Lily Cedar & Brass Apothecary Drawer Chest', 'back', 'xanadu', parts_b))
 
     # --- 5. FEET: Quiet Lilywhite & Celadon Hospital Slippers (`xan_m/f_lily_slippers`) ---
