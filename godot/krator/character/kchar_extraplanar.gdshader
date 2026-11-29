@@ -579,17 +579,49 @@ void fragment() {
 		EMISSION = col;
 		ALPHA = a;
 	} else if (kx_mode == 27) {
-		// Prismatic square-spiral hologram glyphs (`hologram_fracture` — `tesseract_weaver`)
+		// Shifting, rotating 4D Schlegel Prismatic Tesseracts (`hologram_fracture` — `tesseract_weaver`)
 		vec2 p = (UV - 0.5) * 2.0;
-		float box = max(abs(p.x), abs(p.y));
-		if (box > 1.0) { discard; }
-		float rim = smoothstep(0.82, 0.90, box) * (1.0 - smoothstep(0.95, 1.0, box)) + smoothstep(0.42, 0.50, box) * (1.0 - smoothstep(0.56, 0.62, box));
-		vec3 col = kx_spectrum(fract(kx_time * 0.15 + p.x * 0.35)) * rim;
-		float a = clamp(rim * 0.42, 0.0, 0.45);
-		if (a < 0.004) { discard; }
+		if (length(p) > 1.0) { discard; }
+		float a_xw = kx_time * 0.74;
+		float a_zw = kx_time * 0.51 + 1.1;
+		float r_y  = kx_time * 0.36;
+		float c1 = cos(a_xw), s1 = sin(a_xw), c2 = cos(a_zw), s2 = sin(a_zw);
+		float cy = cos(r_y), sy = sin(r_y), cx = cos(0.46), sx = sin(0.46);
+		vec2 v2[16];
+		float w4[16];
+		for (int m = 0; m < 16; m++) {
+			vec4 v = vec4((m & 1) != 0 ? 1.0 : -1.0, (m & 2) != 0 ? 1.0 : -1.0, (m & 4) != 0 ? 1.0 : -1.0, (m & 8) != 0 ? 1.0 : -1.0);
+			v.xw = mat2(vec2(c1, s1), vec2(-s1, c1)) * v.xw;
+			v.zw = mat2(vec2(c2, s2), vec2(-s2, c2)) * v.zw;
+			v.xz = mat2(vec2(cy, sy), vec2(-sy, cy)) * v.xz;
+			v.yz = mat2(vec2(cx, sx), vec2(-sx, cx)) * v.yz;
+			w4[m] = v.w;
+			vec3 p3 = v.xyz * (1.28 / (2.58 - v.w));
+			v2[m] = p3.xy * (1.0 / max(1.35 - p3.z * 0.35, 0.5));
+		}
+		float glow = 0.0;
+		float w_acc = 0.0;
+		for (int m0 = 0; m0 < 16; m0++) {
+			for (int b = 0; b < 4; b++) {
+				int m1 = m0 ^ (1 << b);
+				if (m0 < m1) {
+					vec2 pa = v2[m0], pb = v2[m1];
+					vec2 ba = pb - pa;
+					float h = clamp(dot(p - pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
+					float wm = mix(w4[m0], w4[m1], h);
+					float rad = 0.034 * (1.58 / (2.58 - wm));
+					float d = length((p - pa) - ba * h);
+					float tube = smoothstep(rad, rad * 0.18, d);
+					if (tube > glow) { glow = tube; w_acc = wm; }
+				}
+			}
+		}
+		if (glow < 0.01) { discard; }
+		vec3 prism = kx_spectrum(fract(kx_time * 0.10 + w_acc * 0.24 + p.x * 0.2));
+		vec3 col = mix(vec3(0.30, 0.58, 0.98), prism, 0.58) * (0.45 + 0.65 * glow) + vec3(0.85, 0.94, 1.0) * pow(glow, 3.0) * 0.55;
 		ALBEDO = col;
-		EMISSION = col * 0.85;
-		ALPHA = a;
+		EMISSION = col * 0.92;
+		ALPHA = clamp(glow * 0.88, 0.0, 0.92);
 	} else if (kx_mode == 28) {
 		// Twin swirling golden-violet wormhole portals (`twin_wormholes` — `chained_wormhole`)
 		vec2 p = (UV - 0.5) * 2.0;
@@ -614,19 +646,34 @@ void fragment() {
 		EMISSION = vec3(1.0, 0.96, 0.88) * g;
 		ALPHA = clamp(g, 0.0, 0.36);
 	} else if (kx_mode == 30) {
-		// Roaring translucent solar corona (`solar_corona` — `solar_eclipse`)
+		// Roaring full-body solar aura & magnetic prominence loops (`solar_corona` & `eclipse_head_corona` — `solar_eclipse`)
 		vec2 p = (UV - 0.5) * 2.0;
 		float r = length(p);
 		if (r > 1.0) { discard; }
-		vec2 sp = p - vec2(0.08, 0.24);
-		float sr = length(sp);
-		float prom = kx_fbm2(vec2(atan(sp.y, sp.x) * 3.2, sr * 4.5 - kx_time * 1.35));
-		float g = (smoothstep(0.78, 0.14, sr + (prom - 0.5) * 0.48) * 0.42 + exp(-abs(sr - 0.22) * 14.0) * 0.55) * (1.0 - smoothstep(0.72, 1.0, r));
+		float ang = atan(p.y, p.x);
+		float prom = kx_fbm2(vec2(ang * 4.2, r * 6.0 - kx_time * 1.45));
+		float loops = 0.0;
+		for (int i = 0; i < 8; i++) {
+			float fi = float(i);
+			float a_l = fi * 0.7854 + 0.2 * sin(kx_time * 0.5 + fi);
+			vec2 q = mat2(vec2(cos(a_l), -sin(a_l)), vec2(sin(a_l), cos(a_l))) * p;
+			float u = clamp(q.y / 0.14, -1.1, 1.1);
+			if (q.x > 0.16 && abs(u) < 1.02) {
+				float rt = 0.21 + (0.14 + 0.10 * sin(kx_time * 0.8 + fi * 1.7)) * max(0.0, 1.0 - u * u);
+				loops += exp(-abs(length(q) - rt) * 52.0) * (0.65 + 0.35 * sin(u * 7.0 - kx_time * 4.0 + fi));
+			}
+		}
+		float g = (smoothstep(0.82, 0.16, r + (prom - 0.5) * 0.42) * 0.48 + exp(-abs(r - 0.21) * 28.0) * 0.75 + loops * 0.95) * (1.0 - smoothstep(0.74, 1.0, r));
 		if (g < 0.004) { discard; }
-		vec3 col = mix(vec3(1.0, 0.56, 0.10), vec3(1.0, 0.96, 0.72), clamp(g * 1.4, 0.0, 1.0));
+		vec3 col = mix(vec3(1.0, 0.38, 0.06), vec3(1.0, 0.95, 0.72), clamp(g * 1.15, 0.0, 1.0));
 		ALBEDO = col;
-		EMISSION = col * g;
-		ALPHA = clamp(g, 0.0, 0.42);
+		EMISSION = col * g * 1.15;
+		ALPHA = clamp(g, 0.0, 0.65);
+	} else if (kx_mode == 31) {
+		// Total-eclipse umbral void & volcanic magma veins (`eclipse_void` / `solar_veins`)
+		float limb = pow(1.0 - ndv, 4.8);
+		ALBEDO = vec3(0.003, 0.002, 0.004);
+		EMISSION = vec3(1.0, 0.78, 0.32) * limb * kx_gain;
 	} else if (kx_mode == 24) {
 		// Thin-film liquid rainbow & baroque gold filigree / neon hex endoskeleton (`psychedelic_surface`)
 		float swirl = kx_fbm2(UV * 6.5 + vec2(kx_time * 0.12, -kx_time * 0.09));

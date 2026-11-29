@@ -109,6 +109,13 @@ def check_motif_sources():
         'captives_and_arena.py': 'captives_and_arena',
         'hazmat_and_trades.py': 'hazmat_and_trades',
         'valley_mutants.py': 'valley_mutants',
+        'dalabites.py': 'dalabites',
+        'hykkousoi.py': 'hykkousoi',
+        'iziz_subjects.py': 'izani',
+        'vothic.py': 'chichani',
+        'timpar_kuran.py': 'timpar_kuran',
+        'hueru_kuran.py': 'hueru_kuran',
+        'hayrant.py': 'hayrant',
     }
     for py_path in sorted(cult_dir.glob('*.py')):
         tree = ast.parse(py_path.read_text(encoding='utf-8'), filename=str(py_path))

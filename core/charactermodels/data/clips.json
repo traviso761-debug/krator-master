@@ -1100,7 +1100,9 @@
    "loop": true,
    "hold": {
     "R": [
-     "cup"
+     "cup",
+     "chai_glass",
+     "copper_lota"
     ]
    },
    "face": {
@@ -1138,7 +1140,9 @@
    "loop": false,
    "hold": {
     "L": [
-     "cup"
+     "cup",
+     "chai_glass",
+     "copper_lota"
     ]
    },
    "face": {
@@ -1489,10 +1493,13 @@
    "loop": false,
    "hold": {
     "R": [
-     "bowl"
+     "bowl",
+     "serving_tray"
     ],
     "L": [
-     "bread"
+     "bread",
+     "tandoori_naan",
+     "apricot_laddoo"
     ]
    },
    "face": {
@@ -2979,7 +2986,10 @@
    "loop": false,
    "hold": {
     "R": [
-     "purse"
+     "purse",
+     "chai_glass",
+     "tandoori_naan",
+     "apricot_laddoo"
     ]
    }
   },
@@ -2994,7 +3004,10 @@
    "loop": false,
    "hold": {
     "R": [
-     "purse"
+     "purse",
+     "chai_glass",
+     "tandoori_naan",
+     "apricot_laddoo"
     ]
    }
   },
@@ -3372,6 +3385,116 @@
    "fist": [
     "R"
    ]
+  },
+  {
+   "key": "peer_eyepiece",
+   "derive": {
+    "trade": "peer_eyepiece",
+    "from": "idle"
+   },
+   "label": "Peer into telescope eyepiece",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "hold_astrolabe_sight",
+   "derive": {
+    "trade": "hold_astrolabe_sight",
+    "from": "idle"
+   },
+   "label": "Sight stars with astrolabe",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "L": [
+     "brass_astrolabe"
+    ],
+    "R": [
+     "quill"
+    ]
+   },
+   "no_upright": [
+    "L"
+   ]
+  },
+  {
+   "key": "crank_windlass",
+   "derive": {
+    "trade": "crank_windlass",
+    "from": "idle"
+   },
+   "label": "Crank well windlass",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "pull_handcart",
+   "derive": {
+    "trade": "pull_handcart",
+    "from": "walk"
+   },
+   "label": "Pull two-shaft handcart",
+   "group": "move",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "pour_high_chai",
+   "derive": {
+    "trade": "pour_high_chai",
+    "from": "idle"
+   },
+   "label": "Pull high masala chai",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R"
+   ],
+   "hold": {
+    "R": [
+     "chai_kettle"
+    ],
+    "L": [
+     "chai_glass",
+     "cup"
+    ]
+   },
+   "hang_aim": [
+    [0.0, 0.0, -1.0, 0.0, 1.0],
+    [0.14, -0.28, -0.96, -0.03, 1.0],
+    [0.25, -0.644, -0.765, -0.077, 1.0],
+    [0.48, -0.674, -0.738, -0.081, 1.0],
+    [0.72, -0.659, -0.752, -0.079, 1.0],
+    [0.86, -0.25, -0.968, -0.03, 1.0],
+    [1.0, 0.0, -1.0, 0.0, 1.0]
+   ]
+  },
+  {
+   "key": "knead_tandoor_slap",
+   "derive": {
+    "trade": "knead_tandoor_slap",
+    "from": "idle"
+   },
+   "label": "Knead dough & slap into tandoor",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "grind_lens_rotary",
+   "derive": {
+    "trade": "grind_lens_rotary",
+    "from": "idle"
+   },
+   "label": "Polish optical lens on rotary lap",
+   "group": "work",
+   "loop": true
   }
  ],
  "faces": {

@@ -1,0 +1,262 @@
+{
+  "props": [
+    {
+      "id": "msh_painted_woomera_dart",
+      "label": "Painted Men Rarrk Woomera & Willow Dart",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_painted_woomera_dart.glb",
+      "grip": "fist",
+      "people": "painted_men",
+      "culture_label": "Painted Men",
+      "subset": "Payntja-Mana Arms",
+      "src": "build_utari_painted_arms.py",
+      "support": [
+        0.0,
+        0.18,
+        0.025,
+        0.0,
+        0.48,
+        0.025
+      ],
+      "blade": [
+        0.55,
+        0.85
+      ]
+    },
+    {
+      "id": "msh_painted_rarrk_club",
+      "label": "Painted Men Rarrk Lil-Lil War-Club",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/msh_painted_rarrk_club.glb",
+      "grip": "fist",
+      "people": "painted_men",
+      "culture_label": "Painted Men",
+      "subset": "Payntja-Mana Arms",
+      "src": "build_utari_painted_arms.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.34,
+        0.0
+      ],
+      "blade": [
+        0.38,
+        0.64
+      ]
+    },
+    {
+      "id": "msh_painted_bark_shield",
+      "label": "Painted Men Stencilled-Hand Bark Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_painted_bark_shield.glb",
+      "grip": "fist",
+      "people": "painted_men",
+      "culture_label": "Painted Men",
+      "subset": "Payntja-Mana Arms",
+      "src": "build_utari_painted_arms.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_timpar_double_dagger",
+      "label": "Timpar-Kuran Double-Bladed Crest Dagger",
+      "hand": "R",
+      "kind": "dagger",
+      "glb": "pieces/props/msh_timpar_double_dagger.glb",
+      "grip": "fist",
+      "people": "timpar_kuran",
+      "culture_label": "Timpar-Kuran",
+      "subset": "Timpar-Kuran Arms",
+      "src": "build_utari_painted_arms.py",
+      "blade": [
+        0.06,
+        0.42
+      ]
+    },
+    {
+      "id": "msh_timpar_totem_warclub",
+      "label": "Timpar-Kuran Formline Nephrite War-Club",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/msh_timpar_totem_warclub.glb",
+      "grip": "fist",
+      "people": "timpar_kuran",
+      "culture_label": "Timpar-Kuran",
+      "subset": "Timpar-Kuran Arms",
+      "src": "build_utari_painted_arms.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.38,
+        0.0
+      ],
+      "blade": [
+        0.44,
+        0.7
+      ]
+    },
+    {
+      "id": "msh_timpar_baleen_bow",
+      "label": "Timpar-Kuran Baleen-Backed Recurve Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_timpar_baleen_bow.glb",
+      "grip": "fist",
+      "people": "timpar_kuran",
+      "culture_label": "Timpar-Kuran",
+      "subset": "Timpar-Kuran Arms",
+      "src": "build_utari_painted_arms.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.652,
+        -0.09,
+        0.0,
+        -0.652,
+        -0.09
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_timpar_formline_shield",
+      "label": "Timpar-Kuran Storm-Bird Formline Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_timpar_formline_shield.glb",
+      "grip": "fist",
+      "people": "timpar_kuran",
+      "culture_label": "Timpar-Kuran",
+      "subset": "Timpar-Kuran Arms",
+      "src": "build_utari_painted_arms.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_hueru_toggle_harpoon",
+      "label": "Hueru-Kuran Nephrite Toggle Harpoon",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_hueru_toggle_harpoon.glb",
+      "grip": "fist",
+      "people": "hueru_kuran",
+      "culture_label": "Hueru-Kuran",
+      "subset": "Hueru-Kuran Arms",
+      "src": "build_utari_painted_arms.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.74,
+        0.0
+      ],
+      "blade": [
+        0.86,
+        1.268
+      ]
+    },
+    {
+      "id": "msh_hueru_whalebone_club",
+      "label": "Hueru-Kuran Leviathan Jawbone Patu Club",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/msh_hueru_whalebone_club.glb",
+      "grip": "fist",
+      "people": "hueru_kuran",
+      "culture_label": "Hueru-Kuran",
+      "subset": "Hueru-Kuran Arms",
+      "src": "build_utari_painted_arms.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.28,
+        0.0
+      ],
+      "blade": [
+        0.24,
+        0.63
+      ]
+    },
+    {
+      "id": "msh_hueru_nephrite_shield",
+      "label": "Hueru-Kuran Baleen-Nephrite Buckler",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_hueru_nephrite_shield.glb",
+      "grip": "fist",
+      "people": "hueru_kuran",
+      "culture_label": "Hueru-Kuran",
+      "subset": "Hueru-Kuran Arms",
+      "src": "build_utari_painted_arms.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_hayrant_insulator_staff",
+      "label": "Hayrant Mirabilis Insulator Shock-Staff",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_hayrant_insulator_staff.glb",
+      "grip": "fist",
+      "people": "hayrant",
+      "culture_label": "Hayrant",
+      "subset": "Hayrant Arms",
+      "src": "build_utari_painted_arms.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.68,
+        0.0
+      ],
+      "blade": [
+        0.74,
+        1.235
+      ]
+    },
+    {
+      "id": "msh_hayrant_makiri_sword",
+      "label": "Hayrant Silver-Applique Makiri Backsword",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/msh_hayrant_makiri_sword.glb",
+      "grip": "fist",
+      "people": "hayrant",
+      "culture_label": "Hayrant",
+      "subset": "Hayrant Arms",
+      "src": "build_utari_painted_arms.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "blade": [
+        0.075,
+        0.74
+      ]
+    },
+    {
+      "id": "msh_hayrant_cyber_tate",
+      "label": "Hayrant Cyber-Formline Highland Tate Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_hayrant_cyber_tate.glb",
+      "grip": "fist",
+      "people": "hayrant",
+      "culture_label": "Hayrant",
+      "subset": "Hayrant Arms",
+      "src": "build_utari_painted_arms.py",
+      "low_turn": 90
+    }
+  ]
+}

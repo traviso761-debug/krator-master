@@ -1,0 +1,478 @@
+{
+  "props": [
+    {
+      "id": "msh_clan_ardent_yew_bow",
+      "label": "Free Clans Ardent Self-Yew Longbow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_clan_ardent_yew_bow.glb",
+      "grip": "fist",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans (Rustic Clansmen)",
+      "subset": "Free Clans Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.775,
+        -0.108,
+        0.0,
+        -0.775,
+        -0.108
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_hayrant_larch_bow",
+      "label": "Hayrant Birch-Wrapped Larch Ku Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_hayrant_larch_bow.glb",
+      "grip": "fist",
+      "people": "hayrant",
+      "culture_label": "Hayrant",
+      "subset": "Hayrant Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.668,
+        -0.1,
+        0.0,
+        -0.668,
+        -0.1
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_timpar_throwing_harpoon_dart",
+      "label": "Timpar-Kuran Copper Throwing Harpoon-Javelin",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_timpar_throwing_harpoon_dart.glb",
+      "grip": "fist",
+      "people": "timpar_kuran",
+      "culture_label": "Timpar-Kuran",
+      "subset": "Timpar-Kuran Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "support": [
+        0.0,
+        0.16,
+        0.0,
+        0.0,
+        0.46,
+        0.0
+      ],
+      "blade": [
+        0.58,
+        0.9
+      ]
+    },
+    {
+      "id": "msh_hueru_baleen_recurve_bow",
+      "label": "Hueru-Kuran Sinew-Cable Baleen Recurve Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_hueru_baleen_recurve_bow.glb",
+      "grip": "fist",
+      "people": "hueru_kuran",
+      "culture_label": "Hueru-Kuran",
+      "subset": "Hueru-Kuran Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.61,
+        -0.098,
+        0.0,
+        -0.61,
+        -0.098
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_painted_returning_kylies",
+      "label": "Painted Men Rarrk War-Kylie Boomerang",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/msh_painted_returning_kylies.glb",
+      "grip": "fist",
+      "people": "painted_men",
+      "culture_label": "Painted Men",
+      "subset": "Payntja-Mana Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "support": [
+        0.0,
+        -0.08,
+        0.0,
+        0.0,
+        0.18,
+        0.06
+      ],
+      "blade": [
+        0.16,
+        0.56
+      ]
+    },
+    {
+      "id": "msh_dasri_jabal_reflex_bow",
+      "label": "Dasri Jabal Horn-and-Sinew Reflex Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_dasri_jabal_reflex_bow.glb",
+      "grip": "fist",
+      "people": "dasri",
+      "culture_label": "Dasri Confederacy",
+      "subset": "Dasri Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.598,
+        -0.107,
+        0.0,
+        -0.598,
+        -0.107
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_jimjam_chakram_bow",
+      "label": "Jimjam Brass Chakram-Guard Steel Kaman Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_jimjam_chakram_bow.glb",
+      "grip": "fist",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Concordance Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.628,
+        -0.101,
+        0.0,
+        -0.628,
+        -0.101
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_hykkousoi_toxotes_horn_bow",
+      "label": "Hykkousoi Toxotes Ibex-Horn Composite Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_hykkousoi_toxotes_horn_bow.glb",
+      "grip": "fist",
+      "people": "hykkousoi",
+      "culture_label": "Hykkousoi",
+      "subset": "Hykkousoi Panoply",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.593,
+        -0.105,
+        0.0,
+        -0.593,
+        -0.105
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_isl_stingray_longbow",
+      "label": "Ring Sea Black-Palm & Nacre Longbow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_isl_stingray_longbow.glb",
+      "grip": "fist",
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.742,
+        -0.098,
+        0.0,
+        -0.742,
+        -0.098
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_khaayken_whale_harpoon",
+      "label": "Khaayken Mammoth-Ivory & Meteoric Harpoon",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_khaayken_whale_harpoon.glb",
+      "grip": "fist",
+      "people": "khaayken",
+      "culture_label": "Khaayken",
+      "subset": "Khaayken Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.72,
+        0.0
+      ],
+      "blade": [
+        0.84,
+        1.268
+      ]
+    },
+    {
+      "id": "msh_geo_quartz_sling_staff",
+      "label": "Geomancer Brass-Forked Piezo-Quartz Staff-Sling",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_geo_quartz_sling_staff.glb",
+      "grip": "fist",
+      "people": "geomancers",
+      "culture_label": "Geomancers",
+      "subset": "Lithomancer Guild Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "support": [
+        0.0,
+        0.22,
+        0.0,
+        0.0,
+        0.65,
+        0.0
+      ],
+      "blade": [
+        0.86,
+        1.1
+      ]
+    },
+    {
+      "id": "msh_caravan_desert_bow",
+      "label": "Caravaneer Tamarisk & Horn Outrider Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_caravan_desert_bow.glb",
+      "grip": "fist",
+      "people": "catch_twins_caravaneers",
+      "culture_label": "Caravaneers of the Catch & The Twins",
+      "subset": "Caravaneer Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.62,
+        -0.1,
+        0.0,
+        -0.62,
+        -0.1
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_kimr_aurochs_horn_bow",
+      "label": "Kimr Twin Aurochs-Horn Labyrinth Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_kimr_aurochs_horn_bow.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr (Labyrinth Canyon)",
+      "subset": "Kimr Labyrinth Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.625,
+        -0.107,
+        0.0,
+        -0.625,
+        -0.107
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_lizardman_jade_atlatl_dart",
+      "label": "Lizardman Feathered-Serpent Jade Atlatl & Obsidian Dart",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_lizardman_jade_atlatl_dart.glb",
+      "grip": "fist",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "support": [
+        0.0,
+        0.14,
+        0.029,
+        0.0,
+        0.34,
+        0.029
+      ],
+      "blade": [
+        0.38,
+        0.56
+      ]
+    },
+    {
+      "id": "msh_frog_fen_venom_blowgun",
+      "label": "Frogmen Amber-Mouthpiece Fen Venom Blowgun",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_frog_fen_venom_blowgun.glb",
+      "grip": "fist",
+      "people": "frogmen",
+      "culture_label": "Frogmen",
+      "subset": "Frogmen Fen Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "support": [
+        0.0,
+        0.18,
+        0.0,
+        0.0,
+        0.55,
+        0.0
+      ],
+      "blade": [
+        0.85,
+        1.2
+      ]
+    },
+    {
+      "id": "msh_screamer_whistling_staff_sling",
+      "label": "Screamer Brass Resonance Whistling Staff-Sling",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_screamer_whistling_staff_sling.glb",
+      "grip": "fist",
+      "people": "screamers",
+      "culture_label": "Screamers of the Hexahedron",
+      "subset": "Screamer Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "support": [
+        0.0,
+        0.22,
+        0.0,
+        0.0,
+        0.65,
+        0.0
+      ],
+      "blade": [
+        0.85,
+        1.12
+      ]
+    },
+    {
+      "id": "msh_arena_lead_sling",
+      "label": "Arena Braided Balearic Lead-Glans War-Sling",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/msh_arena_lead_sling.glb",
+      "grip": "fist",
+      "people": "captives_and_arena",
+      "culture_label": "Captives, Gladiators & Manhunters",
+      "subset": "Arena & Manhunter Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "blade": [
+        0.1,
+        0.48
+      ]
+    },
+    {
+      "id": "msh_beast_canopy_blowgun_bow",
+      "label": "Beast Rider Chitin-and-Liana Canopy Saddle-Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_beast_canopy_blowgun_bow.glb",
+      "grip": "fist",
+      "people": "beast_riders",
+      "culture_label": "Beast Riders",
+      "subset": "Beast Rider Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.618,
+        -0.102,
+        0.0,
+        -0.618,
+        -0.102
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_dalab_boulder_staff_sling",
+      "label": "Dalab Iron-Shod Ash Fustibalus Boulder Staff-Sling",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_dalab_boulder_staff_sling.glb",
+      "grip": "fist",
+      "people": "dalabites",
+      "culture_label": "Dalabites",
+      "subset": "Dalab Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "support": [
+        0.0,
+        0.24,
+        0.0,
+        0.0,
+        0.68,
+        0.0
+      ],
+      "blade": [
+        0.9,
+        1.14
+      ]
+    },
+    {
+      "id": "msh_glazier_obsidian_shard_sling",
+      "label": "Laitwal Glazier Obsidian & Turquoise Cullet Staff-Sling",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_glazier_obsidian_shard_sling.glb",
+      "grip": "fist",
+      "people": "glaziers",
+      "culture_label": "Laitwal Glaziers",
+      "subset": "Glazier Arms",
+      "src": "build_arsenal_bows_projectiles.py",
+      "support": [
+        0.0,
+        0.2,
+        0.0,
+        0.0,
+        0.6,
+        0.0
+      ],
+      "blade": [
+        0.79,
+        1.02
+      ]
+    },
+    {
+      "id": "msh_extraplanar_astral_chord_bow",
+      "label": "Extraplanar Obsidian & Molten-Gold Singularity Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_extraplanar_astral_chord_bow.glb",
+      "grip": "fist",
+      "people": "extraplanar",
+      "culture_label": "Extraplanar Entities",
+      "subset": "Extraplanar Relics",
+      "src": "build_arsenal_bows_projectiles.py",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.705,
+        -0.112,
+        0.0,
+        -0.705,
+        -0.112
+      ],
+      "arrow": "arrow"
+    }
+  ]
+}

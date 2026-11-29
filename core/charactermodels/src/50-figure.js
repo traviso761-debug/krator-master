@@ -1268,7 +1268,9 @@ function KCharFigure(body, sliders, load){
      trigger, wide): their local rotation becomes the rest one times the curl, every frame after the clip (a clip's own
      finger motion gives way to the grip). With both, the left hand takes hold of the right's prop too (twoHands); a
      prop with a string (the bow) gets it drawn live, and an arrow while the right hand draws it (bowString) */
-  var held = { R:null, L:null, R2:null, L2:null, sheath:null, both:false }, holders = {}, sheathHolder = null, hangs = {}, propCache = {}, curlQ = new THREE.Quaternion();
+  var held = { R:null, L:null, R2:null, L2:null, sheath:null, both:false }, holders = {}, sheathHolder = null, hangs = {}, tasselMap = {}, propCache = {}, curlQ = new THREE.Quaternion();
+  var _edibleState = {}, _slotMask = {};
+  this.autoEdible = true;
   // every hand the skeleton has a grip for: R and L, and a giant's lower pair R2 and L2 (hidden with its arms)
   var HANDS = ['R', 'L', 'R2', 'L2'].filter(function(sd){ return skel.hands && skel.hands[sd]; });
   function prop(id){ return (id && KCharFigure.props[id]) || {}; }
@@ -1308,12 +1310,25 @@ function KCharFigure(body, sliders, load){
       while(g.children.length) g.remove(g.children[0]);
       if(side === 'L'){ if(bow && bow.handArrow && bow.handArrow.parent) bow.handArrow.parent.remove(bow.handArrow); bow = null; }
       delete hangs[side];
+      delete tasselMap[side];
+      delete _slotMask[side];
+      _edibleState[side] = { step:0, wasAtMouth:false, lastT:-1, clip:null };
       if(!id) return null;
       return propScene(id).then(function(scene){
         if(held[side] !== id) return;
         var m = scene.clone(true);
-        m.traverse(function(o){ if(o.isMesh){ o.castShadow = true; o.frustumCulled = false; } });
+        var tsRoot = null, tsTip = null;
+        m.traverse(function(o){
+          if(o.isMesh){ o.castShadow = true; o.frustumCulled = false; }
+          if(o.name === 'Tassel_0') tsRoot = o;
+          else if(o.name === 'Tassel_0_tip') tsTip = o;
+        });
         g.add(m);
+        if(tsRoot){
+          var l1 = (tsTip && tsTip.position.z > 0.01) ? tsTip.position.z : 0.132;
+          var l2 = (tsRoot.userData && tsRoot.userData.l2) ? tsRoot.userData.l2 : 0.205;
+          tasselMap[side] = { root:tsRoot, tip:tsTip, l1:l1, l2:l2, init:false, p0:new THREE.Vector3(), w1:new THREE.Vector3(), p1:new THREE.Vector3(), w2:new THREE.Vector3(), p2:new THREE.Vector3() };
+        }
         var p = prop(id);
         // a prop that hangs (a bucket, a lantern) or stands level (a bowl) turns on a pivot at the grip (hang())
         if(p.hang && side.length === 1){
@@ -1326,6 +1341,21 @@ function KCharFigure(body, sliders, load){
         // in a lower hand (the forearm held forward in its guard) a prop with low_turn turns about its handle: the
         // shield stands up and faces outward instead of lying flat like a tray
         if(side.length > 1 && p.low_turn) m.rotation.y = (side.charAt(0) === 'L' ? 1 : -1) * p.low_turn * Math.PI / 180;
+        else if(side.length === 1 && p.kind === 'shield'){
+          var shSgn = side === 'L' ? 1 : -1;
+          m.rotation.set(0, shSgn * 0.36, -shSgn * 0.20);
+          m.position.x = -0.015 * shSgn;
+        }
+        else if(side.charAt(0) === 'L' && p.upright && p.upright[1] !== 0){
+          m.rotation.x = Math.PI;
+        }
+        if(_slotMask[side]){
+          Object.keys(_slotMask[side]).forEach(function(sn){
+            m.traverse(function(o){ if(o.name === sn) o.visible = _slotMask[side][sn]; });
+          });
+        }
+        _edibleState[side] = { step:0, wasAtMouth:false, lastT:-1, clip:null };
+        applyEdibleStep(side, 0);
         if(side === 'L' && p.string) return makeBow(g, p);
       });
     });
@@ -1350,6 +1380,94 @@ function KCharFigure(body, sliders, load){
   };
   this.holders = holders;
   this.held = held;
+
+  /* ---- detachable carrier slots (Slot_*) & progressive bite/sip edibles (Bite_*, Sip_*; twin in kchar_figure.gd) ----
+     - For 'food' (stages = ['Bite_0', 'Bite_1', 'Bite_2'], N = stages.length): eaten = clamp(round((1 - fraction) * N), 0, N);
+       stages[0 .. eaten-1] are hidden and stages[eaten .. N-1] stay visible (1.0 whole -> 0.0 completely eaten).
+     - For 'drink' (stages = ['Sip_0', 'Sip_1', 'Sip_2'], N = stages.length): drunk = clamp(round((1 - fraction) * N), 0, N);
+       ONLY stages[drunk] is visible when drunk < N, and ALL stages are hidden when drunk === N, eliminating internal
+       liquid-meniscus Z-fighting while stepping cleanly from full -> mid -> low -> empty glass. */
+  function edibleSpec(side){
+    var id = held[side], p = id && prop(id);
+    if(p && p.edible && p.edible.stages && p.edible.stages.length) return p.edible;
+    var g = holders[side];
+    if(!g) return null;
+    var sips = [], bites = [];
+    g.traverse(function(o){
+      if(/^Sip_\d+$/.test(o.name) && sips.indexOf(o.name) < 0) sips.push(o.name);
+      else if(/^Bite_\d+$/.test(o.name) && bites.indexOf(o.name) < 0) bites.push(o.name);
+    });
+    var numSort = function(a, b){ return parseInt(a.split('_')[1], 10) - parseInt(b.split('_')[1], 10); };
+    if(sips.length) return { kind:'drink', stages:sips.sort(numSort) };
+    if(bites.length) return { kind:'food', stages:bites.sort(numSort) };
+    return null;
+  }
+  function applyEdibleStep(side, step){
+    var ed = edibleSpec(side), g = holders[side];
+    if(!ed || !g || !ed.stages || !ed.stages.length) return;
+    var stages = ed.stages, N = stages.length, k = Math.max(0, Math.min(N, step | 0));
+    var isDrink = ed.kind === 'drink';
+    g.traverse(function(o){
+      var idx = stages.indexOf(o.name);
+      if(idx < 0) return;
+      o.visible = isDrink ? (k < N && idx === k) : (idx >= k);
+    });
+  }
+  this.setPropSlot = function(side, slotName, visible){
+    if(!side || !slotName) return;
+    var vis = !!visible;
+    (_slotMask[side] = _slotMask[side] || {})[slotName] = vis;
+    var g = holders[side];
+    if(g) g.traverse(function(o){ if(o.name === slotName) o.visible = vis; });
+  };
+  this.detachPropSlot = function(side, slotName){
+    if(!side || !slotName) return null;
+    (_slotMask[side] = _slotMask[side] || {})[slotName] = false;
+    var g = holders[side], found = null;
+    if(g) g.traverse(function(o){ if(o.name === slotName){ o.visible = false; if(!found) found = o; } });
+    var id = held[side], p = id ? prop(id) : null;
+    return (p && p.slots && p.slots[slotName]) || (found && found.userData && found.userData.prop_id) || null;
+  };
+  this.resetPropSlots = function(side){
+    if(!side) return;
+    delete _slotMask[side];
+    var g = holders[side];
+    if(g) g.traverse(function(o){ if(o.name && o.name.indexOf('Slot_') === 0) o.visible = true; });
+  };
+  this.setPropEdible = function(side, fraction){
+    var ed = edibleSpec(side);
+    if(!ed || !ed.stages || !ed.stages.length) return;
+    var N = ed.stages.length, f = THREE.MathUtils.clamp(Number(fraction), 0, 1);
+    var step = Math.max(0, Math.min(N, Math.round((1 - f) * N)));
+    var st = _edibleState[side] || (_edibleState[side] = { step:0, wasAtMouth:false, lastT:-1, clip:null });
+    st.step = step;
+    applyEdibleStep(side, step);
+  };
+  function updateAutoEdible(side, w, c){
+    var ed = edibleSpec(side);
+    if(!ed || !ed.stages || !ed.stages.length || !c) return;
+    var N = ed.stages.length, clipName = self.action ? self.action.getClip().name : null;
+    var isLoop = !!(c.info && c.info.loop);
+    var st = _edibleState[side] || (_edibleState[side] = { step:0, wasAtMouth:false, lastT:-1, clip:null });
+    if(st.clip !== clipName){
+      st.clip = clipName;
+      st.wasAtMouth = false;
+      st.lastT = c.t;
+    } else {
+      if(isLoop && st.lastT >= 0 && c.t < st.lastT - 0.05){
+        st.wasAtMouth = false;
+        if(st.step > N){ st.step = 0; applyEdibleStep(side, 0); }
+      }
+      st.lastT = c.t;
+    }
+    if(!st.wasAtMouth && w >= 0.78){
+      st.wasAtMouth = true;
+    } else if(st.wasAtMouth && w < 0.45){
+      st.wasAtMouth = false;
+      st.step = isLoop ? Math.min(st.step + 1, N + 1) : Math.min(st.step + 1, N);
+      applyEdibleStep(side, Math.min(st.step, N));
+    }
+  }
   // the playing clip's data/clips.json entry (KCharFigure.clipData, the page fills it) and its time
   function clipNow(){ var a = self.action; return a ? { info:KCharFigure.clipData[a.getClip().name] || {}, t:a.time, dur:a.getClip().duration } : null; }
   function grip(){
@@ -1825,8 +1943,10 @@ function KCharFigure(body, sliders, load){
     var u = self.group.getWorldScale(cS).x * SCALE;
     if(facePoint(fc.at, fT) === null) return;
     var g = holder(fc.hand);              // an empty hand too: a bow's string hand
-    fP.fromArray(fc.point || [0, 0, 0]).applyMatrix4(g.matrixWorld);
+    var fpt = fc.point || [0, 0, 0], flipL = fc.hand === 'L' && held.L && prop(held.L).upright && prop(held.L).upright[1] !== 0;
+    fP.set(fpt[0], flipL ? -fpt[1] : fpt[1], fpt[2]).applyMatrix4(g.matrixWorld);
     var w = self.faceW = faceWeight(fc, c, fP.distanceTo(fT), u);
+    if(self.autoEdible) updateAutoEdible(fc.hand, w, c);
     if(!(w > 0)) return;
     var hand = bones[h.arm[2]];
     hand.getWorldPosition(fH).addScaledVector(fU.subVectors(fT, fP), w);
@@ -1925,14 +2045,15 @@ function KCharFigure(body, sliders, load){
   var uQ = Q(), uA = V(), uU = V(0, 1, 0), uF = V(), uE = V();
   function standUp(){
     carry();
-    var c = clipNow(), fc = c && c.info.face;
+    var c = clipNow(), fc = c && c.info.face, noUp = c && c.info.no_upright;
     ['R', 'L'].forEach(function(side){
+      if(noUp && noUp.indexOf(side) >= 0) return;
       var id = held[side], up = id && prop(id).upright, g = holders[side];
       if(!up || !g) return;
       var w = 1 - (fc && fc.hand === side ? self.faceW : 0);
       if(!(w > 0)) return;
       self.group.updateMatrixWorld(true);
-      uA.fromArray(up).normalize().applyQuaternion(g.getWorldQuaternion(uQ));
+      uA.set(up[0], side === 'L' ? -up[1] : up[1], up[2]).normalize().applyQuaternion(g.getWorldQuaternion(uQ));
       uQ.setFromUnitVectors(uA, uU.set(0, 1, 0));
       if(w < 1) uQ.slerp(bQ0.identity(), 1 - w);
       turnWorld(bones[skel.hands[side].bone], uQ);
@@ -2088,6 +2209,71 @@ function KCharFigure(body, sliders, load){
       self.hangNeed = Math.max(self.hangNeed, need);
       h.last = h.tot;
       h.push = (h.push || Q()).copy(h.q0).invert().multiply(up.quaternion);
+    });
+  }
+
+  /* tassels: articulated 2-segment weapon tassels (`Tassel_0` -> `Tassel_0_tip`, e.g. msh_lizardman_spear) swing in
+     world space under gravity and weapon motion (Verlet integration + shaft cylinder keep-out so they wrap around the haft) */
+  var tsZ = new THREE.Vector3(0, 0, 1), tsP0 = V(), tsS = V(), tsO = V(), tsX = V(), tsD = V(), tsV = V(), tsR = V(), tsQ = Q(), tsQI = Q();
+  function tassels(dt){
+    var sides = Object.keys(tasselMap); if(!sides.length) return;
+    self.group.updateMatrixWorld(true);
+    var u = self.group.getWorldScale(cS).x * SCALE;
+    sides.forEach(function(side){
+      var ts = tasselMap[side], g = holders[side];
+      if(!ts || !g || !ts.root || !ts.root.parent) return;
+      ts.root.parent.updateMatrixWorld(true);
+      tsP0.copy(ts.root.position).applyMatrix4(ts.root.parent.matrixWorld);
+      tsS.setFromMatrixColumn(g.matrixWorld, 1).normalize();
+      tsO.setFromMatrixPosition(g.matrixWorld);
+      var L1 = ts.l1 * u, L2 = ts.l2 * u, rKeep = 0.032 * u;
+      if(!ts.init || tsP0.distanceTo(ts.p0) > 0.8 * u){
+        tsX.subVectors(tsP0, tsO); tsX.addScaledVector(tsS, -tsX.dot(tsS));
+        if(tsX.lengthSq() < 1e-8) tsX.set(0, 0, 1); else tsX.normalize();
+        tsD.set(0, -1, 0).addScaledVector(tsX, 0.25).normalize();
+        ts.w1.copy(tsP0).addScaledVector(tsD, L1); ts.p1.copy(ts.w1);
+        ts.w2.copy(ts.w1).addScaledVector(tsD, L2); ts.p2.copy(ts.w2);
+        ts.p0.copy(tsP0); ts.init = true;
+      } else if(dt > 0){
+        var sdt = Math.min(dt, 0.05), damp = Math.pow(0.94, sdt * 60), grav = 9.8 * u * sdt * sdt;
+        tsV.subVectors(ts.w1, ts.p1).multiplyScalar(damp); ts.p1.copy(ts.w1); ts.w1.add(tsV); ts.w1.y -= grav;
+        tsV.subVectors(ts.w2, ts.p2).multiplyScalar(damp); ts.p2.copy(ts.w2); ts.w2.add(tsV); ts.w2.y -= grav;
+        ts.p0.copy(tsP0);
+      }
+      for(var it = 0; it < 3; it++){
+        tsD.subVectors(ts.w1, tsP0);
+        if(tsD.lengthSq() < 1e-10) tsD.set(0, -1, 0);
+        ts.w1.copy(tsP0).addScaledVector(tsD.normalize(), L1);
+        tsR.subVectors(ts.w1, tsO); tsR.addScaledVector(tsS, -tsR.dot(tsS));
+        var d1 = tsR.length();
+        if(d1 < rKeep){
+          if(d1 < 1e-6) tsR.set(1, 0, 0); else tsR.divideScalar(d1);
+          ts.w1.addScaledVector(tsR, rKeep - d1);
+          tsD.subVectors(ts.w1, tsP0).normalize();
+          ts.w1.copy(tsP0).addScaledVector(tsD, L1);
+        }
+        tsD.subVectors(ts.w2, ts.w1);
+        if(tsD.lengthSq() < 1e-10) tsD.set(0, -1, 0);
+        ts.w2.copy(ts.w1).addScaledVector(tsD.normalize(), L2);
+        tsR.subVectors(ts.w2, tsO); tsR.addScaledVector(tsS, -tsR.dot(tsS));
+        var d2 = tsR.length();
+        if(d2 < rKeep){
+          if(d2 < 1e-6) tsR.set(1, 0, 0); else tsR.divideScalar(d2);
+          ts.w2.addScaledVector(tsR, rKeep - d2);
+          tsD.subVectors(ts.w2, ts.w1).normalize();
+          ts.w2.copy(ts.w1).addScaledVector(tsD, L2);
+        }
+      }
+      ts.root.parent.getWorldQuaternion(tsQ);
+      tsD.subVectors(ts.w1, tsP0).normalize().applyQuaternion(tsQI.copy(tsQ).invert());
+      ts.root.quaternion.setFromUnitVectors(tsZ, tsD);
+      ts.root.updateMatrixWorld(true);
+      if(ts.tip){
+        ts.root.getWorldQuaternion(tsQ);
+        tsD.subVectors(ts.w2, ts.w1).normalize().applyQuaternion(tsQI.copy(tsQ).invert());
+        ts.tip.quaternion.setFromUnitVectors(tsZ, tsD);
+        ts.tip.updateMatrixWorld(true);
+      }
     });
   }
 
@@ -3593,7 +3779,7 @@ function KCharFigure(body, sliders, load){
     });
   }
 
-  function afterClip(dt){ posture(); look(dt); arms2(dt); bodyFix(); toesFlat(); grip(); bladeClear(dt); stockArm(dt); onGround(); twoHands(dt); offHand(dt); toFace(); standUp(); nhT += dt || 0; digitigrade(dt); tail(dt); jaw(); clothStep(dt); legCaps(); bowString(dt); hang(dt); }
+  function afterClip(dt){ posture(); look(dt); arms2(dt); bodyFix(); toesFlat(); grip(); bladeClear(dt); stockArm(dt); onGround(); twoHands(dt); offHand(dt); toFace(); standUp(); nhT += dt || 0; digitigrade(dt); tail(dt); jaw(); clothStep(dt); legCaps(); bowString(dt); hang(dt); tassels(dt); }
 
   /* arms2: the lower arms of a body with a second pair (a mod, tools/mods.py: Left2Arm..., copies of the upper pair's
      joints hung lower on the ribs, on every skeleton). No clip

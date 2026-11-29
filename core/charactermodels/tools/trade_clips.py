@@ -50,6 +50,49 @@ class _Pose:
     def turn(self, loc, j, R):
         self.rig.turn(loc, self.J[j], R)
 
+    def arm_len(self, S):
+        J, jpos = self.J, self.c.jpos
+        up, fore, hand = J[S + 'Arm'], J[S + 'ForeArm'], J[S + 'Hand']
+        return float(np.linalg.norm(jpos[fore] - jpos[up]) + np.linalg.norm(jpos[hand] - jpos[fore]))
+
+    def _soft_clamp_wrist(self, loc, S, W, max_frac=0.92):
+        _, P = self.rig.fk(loc)
+        sh = P[self.J[S + 'Arm']]
+        d_vec = np.asarray(W, float) - sh
+        d = float(np.linalg.norm(d_vec))
+        if d < 1e-8:
+            return np.asarray(W, float)
+        lim = max_frac * self.arm_len(S)
+        t0 = 0.82 * lim
+        if d <= t0:
+            return np.asarray(W, float)
+        span = lim - t0
+        d_clamped = t0 + span * math.tanh((d - t0) / span)
+        return sh + d_vec * (d_clamped / d)
+
+    def reach_clamped(self, loc, S, T, pole, max_frac=0.92):
+        self.reach(loc, S, self._soft_clamp_wrist(loc, S, T, max_frac), pole)
+
+    def grip_clamped(self, loc, S, T, Y, Z, pole, max_frac=0.92):
+        Yv = np.asarray(Y, float)
+        Yv = Yv / np.linalg.norm(Yv)
+        Zv = np.asarray(Z, float)
+        Zv = Zv - Yv * Yv.dot(Zv)
+        Zv = Zv / np.linalg.norm(Zv)
+        grip = self.grips[S]
+        Hw = np.stack([np.cross(Yv, Zv), Yv, Zv], 1) @ grip.T
+        hand = self.J[S + 'Hand']
+        G = mp.grip_frame(self.c, S)
+        o = self.c.jrot[hand].T @ (G[:3, 3] - self.c.jpos[hand])
+        W_safe = self._soft_clamp_wrist(loc, S, np.asarray(T, float) - Hw @ o, max_frac)
+        self.grip(loc, S, W_safe + Hw @ o, Yv, Zv, pole)
+
+    def flat_clamped(self, loc, S, T, pole, max_frac=0.92):
+        s = self.sd if S == 'Right' else -self.sd
+        Z = np.array([-s * 0.3, -0.15, 1.0])
+        X = np.array([0.0, -1.0, 0.0])
+        self.grip_clamped(loc, S, T, np.cross(Z, X), Z, pole, max_frac)
+
 
 def _loop(cycle):
     return np.arange(0, cycle + 1e-6, 1.0 / mp.FPS)
@@ -476,9 +519,320 @@ def beat_rug(c, clip, cycle=1.2):
     return _done(p, times, out)
 
 
+def _with_curls(c, base_names, *curls):
+    extra = sorted({i for cm in curls for i in cm if c.joints[i] not in base_names})
+    return {nm: [] for nm in list(base_names) + [c.joints[i] for i in extra]}
+
+
+def _apply_curl(c, loc, curl_map, w=1.0):
+    if w <= 0.0:
+        return
+    for i, R in curl_map.items():
+        rest = c.jrot[c.parents[i]].T @ c.jrot[i]
+        if w >= 0.999:
+            loc[i] = rest @ R
+        else:
+            qa = np.array(mp.glbio.mat_quat(loc[i]))
+            qb = np.array(mp.glbio.mat_quat(rest @ R))
+            loc[i] = mp._qm(mp._slerp(qa, qb, w))
+
+
+def peer_eyepiece(c, clip, cycle=3.2):
+    """peering into a telescope eyepiece, standing: torso pitched ~15 deg forward, head subtly scanning/focusing at
+    the ocular, both hands raised forward turning twin focus knobs with small opposing wrist twists"""
+    p = _Pose(c, clip)
+    sd = p.sd
+    sh_y = 0.5 * (float(p.shR[1]) + float(p.shL[1]))
+    k_arm = p.arm_len('Right') / 0.537
+    curlR = mp._curl(c, 'Right', 'trigger')
+    curlL = mp._curl(c, 'Left', 'trigger')
+    times = _loop(cycle)
+    out = _with_curls(c, p.rig.names, curlR, curlL)
+    z_knob = 0.36 * min(1.0, 0.35 + 0.65 * k_arm)
+    x_knob = 0.15 * min(1.0, 0.30 + 0.70 * k_arm)
+    for t in times:
+        loc = list(p.rig.loc0)
+        a = 2 * math.pi * t / cycle
+        a2 = 2 * math.pi * 2 * t / cycle
+        # pitch ~15 deg forward and square idle torso yaw toward the optical tube
+        p.turn(loc, 'Spine', mp._Ry(-sd * 0.12) @ mp._Rx(0.16 + 0.015 * math.sin(a)))
+        p.turn(loc, 'Spine1', mp._Rx(0.10))
+        p.turn(loc, 'Head', mp._Ry(-sd * 0.04 + 0.025 * math.cos(a)) @ mp._Rx(-0.08 + 0.03 * math.sin(a)))
+        twR = 0.24 * math.sin(a2)
+        twL = -0.20 * math.sin(a2 + 0.6)
+        R_pos = [sd * x_knob, sh_y - 0.06 + 0.008 * math.sin(a2), z_knob + 0.010 * math.cos(a)]
+        L_pos = [-sd * x_knob, sh_y - 0.06 - 0.008 * math.sin(a2), z_knob - 0.008 * math.cos(a)]
+        # palms inward toward the brass focuser barrel, knuckles twisting up/down on the knurled focus wheels
+        XR = np.array([-sd * 0.92, -0.15, -0.35])
+        ZR = np.array([0.0, math.sin(twR), math.cos(twR)])
+        XL = np.array([sd * 0.92, -0.15, -0.35])
+        ZL = np.array([0.0, math.sin(twL), math.cos(twL)])
+        p.grip_clamped(loc, 'Right', R_pos, np.cross(ZR, XR), ZR, p.poleR(0.75, -1.0, -0.25))
+        p.grip_clamped(loc, 'Left', L_pos, np.cross(ZL, XL), ZL, p.poleL(0.75, -1.0, -0.25))
+        _apply_curl(c, loc, curlR, 0.72)
+        _apply_curl(c, loc, curlL, 0.72)
+        p.rig.quats(loc, out)
+    return _done(p, times, out)
+
+
+def hold_astrolabe_sight(c, clip, cycle=3.6):
+    """sighting stars with a planispheric astrolabe: left hand holds brass_astrolabe high and forward oriented
+    vertically facing the sighting eye, head pitched -25 deg gazing up along the sightline, right hand delicately
+    rotating the alidade rule"""
+    p = _Pose(c, clip)
+    sd = p.sd
+    sh_y = 0.5 * (float(p.shR[1]) + float(p.shL[1]))
+    k_arm = p.arm_len('Right') / 0.537
+    times, out = _loop(cycle), {nm: [] for nm in p.rig.names}
+    z_ast = 0.38 * min(1.0, 0.35 + 0.65 * k_arm)
+    for t in times:
+        loc = list(p.rig.loc0)
+        a = 2 * math.pi * t / cycle
+        a2 = 2 * math.pi * 2 * t / cycle
+        breath = 0.010 * math.sin(a)
+        # square shoulders toward the sightline with gentle celestial-gaze chest lift
+        p.turn(loc, 'Spine', mp._Ry(-sd * 0.14) @ mp._Rx(-0.04 + 0.012 * math.sin(a)))
+        p.turn(loc, 'Spine1', mp._Rx(-0.04))
+        p.turn(loc, 'Head', mp._Ry(sd * 0.06) @ mp._Rx(-0.42 + 0.025 * math.sin(a)))
+        L_pos = [-sd * 0.06, sh_y + 0.14 * k_arm + breath, z_ast]
+        # brass_astrolabe: +Z (kursi suspension ring) up-back perpendicular to sightline, +X (rete & alidade face)
+        # angled back-and-right toward the astronomer's sighting eye and right hand
+        XL = np.array([sd * 0.72, -0.24, -0.65])
+        ZL = np.array([0.0, 0.94, -0.34])
+        XL = XL - ZL * (XL.dot(ZL) / ZL.dot(ZL))
+        p.grip_clamped(loc, 'Left', L_pos, np.cross(ZL, XL), ZL, p.poleL(0.65, -1.0, 0.15))
+        # right hand rises to touch and finely rotate the alidade rule along the disc face
+        rule_arc = 0.022 * math.sin(a2)
+        R_pos = [sd * 0.03 * k_arm, sh_y + 0.12 * k_arm + breath + rule_arc, z_ast - 0.02 - 0.012 * math.cos(a2)]
+        XR = np.array([-sd * 0.75, -0.20, 0.63])
+        ZR = np.array([-sd * 0.45, 0.55 + 0.14 * math.sin(a2), 0.70])
+        p.grip_clamped(loc, 'Right', R_pos, np.cross(ZR, XR), ZR, p.poleR(0.75, -1.0, 0.10))
+        p.rig.quats(loc, out)
+    return _done(p, times, out)
+
+
+def crank_windlass(c, clip, cycle=2.0):
+    """cranking a well windlass: right hand drives a smooth vertical crank circle in the (y, z) plane while torso rocks
+    and twists into the heavy haul; left hand braces the upright well post"""
+    p = _Pose(c, clip)
+    sd = p.sd
+    sh_y = 0.5 * (float(p.shR[1]) + float(p.shL[1]))
+    k_arm = p.arm_len('Right') / 0.537
+    r = 0.20 * min(1.0, k_arm * 1.04)
+    z_c = 0.44 * min(1.0, 0.30 + 0.70 * k_arm)
+    times, out = _loop(cycle), {nm: [] for nm in p.rig.names}
+    for t in times:
+        loc = list(p.rig.loc0)
+        a = 2 * math.pi * t / cycle
+        reach_f = math.cos(a)                                     # +1 at far front of crank, -1 pulling into chest
+        lift_f = math.sin(a)                                      # +1 at top of crank, -1 at bottom
+        p.turn(loc, 'Spine', mp._Ry(-sd * (0.14 + 0.10 * reach_f)) @ mp._Rx(0.10 + 0.07 * math.sin(a + 1.2)))
+        p.turn(loc, 'Spine1', mp._Ry(-sd * 0.06 * reach_f) @ mp._Rx(0.06 + 0.05 * reach_f))
+        p.turn(loc, 'Head', mp._Ry(sd * 0.08 * reach_f) @ mp._Rx(0.14 - 0.04 * lift_f))
+        R_pos = [sd * 0.24 * k_arm, sh_y - 0.04 + r * lift_f, z_c + r * reach_f]
+        # right fist wraps horizontal crank pin (+Y inward toward drum), palm rotating smoothly around crank
+        YR = np.array([-sd, 0.0, 0.0])
+        ZR = np.array([0.0, -0.35 + 0.25 * lift_f, 0.94])
+        p.grip_clamped(loc, 'Right', R_pos, YR, ZR, p.poleR(0.85, -0.9, -0.35))
+        # left hand braces upright timber windlass post
+        L_pos = [-sd * 0.24 * k_arm, sh_y - 0.14, 0.40 * k_arm]
+        XL = np.array([-sd * 0.85, 0.0, -0.52])
+        ZL = np.array([-sd * 0.52, 0.10, 0.85])
+        p.grip_clamped(loc, 'Left', L_pos, np.cross(ZL, XL), ZL, p.poleL(0.80, -1.0, -0.25))
+        p.rig.quats(loc, out)
+    return _done(p, times, out)
+
+
+def pull_handcart(c, clip):
+    """pulling a two-shaft handcart, walking: full walking leg cycle preserved, spine leaned ~9 deg forward into the
+    haul, both hands extended slightly down and back gripping twin pull-shafts behind the hips with stride damping"""
+    times, rots, hips = clip
+    n = len(times)
+    out = {nm: [] for nm in rots}
+    hy_mean = float(np.mean(hips[:, 1]))
+    hz_mean = float(np.mean(hips[:, 2]))
+    p0 = _Pose(c, clip, 0)
+    k_arm = p0.arm_len('Right') / 0.537
+    x_shaft = 0.29 * min(1.0, 0.25 + 0.75 * k_arm)
+    for f in range(n):
+        p = _Pose(c, clip, f)
+        sd = p.sd
+        loc = list(p.rig.loc0)
+        # lean ~9 deg forward (0.16 rad) shared across Spine/Spine1, keeping head level looking ahead along the road
+        p.turn(loc, 'Spine', mp._Rx(0.10))
+        p.turn(loc, 'Spine1', mp._Rx(0.06))
+        p.turn(loc, 'Head', mp._Rx(-0.12))
+        # slight clavicle depression under load so hands reach comfortably behind the hips
+        if 'RightShoulder' in p.J:
+            p.turn(loc, 'RightShoulder', mp._Rx(0.04))
+        if 'LeftShoulder' in p.J:
+            p.turn(loc, 'LeftShoulder', mp._Rx(0.04))
+        # stride counter-damping: blend 30% of live hip bob with 70% steady shaft height/fore-aft
+        hy_d = 0.70 * hy_mean + 0.30 * float(hips[f, 1])
+        hz_d = 0.70 * hz_mean + 0.30 * float(hips[f, 2])
+        y_grip = hy_d - 0.10 * k_arm
+        z_grip = hz_d - 0.16 * k_arm
+        for S, sgn in (('Right', sd), ('Left', -sd)):
+            T_pos = [sgn * x_shaft, y_grip, z_grip]
+            # palms inward toward the thighs, knuckles down-and-slightly-forward around the wooden pull-shafts
+            X_palm = np.array([-sgn * 0.96, -0.25, 0.0])
+            Z_knuck = np.array([0.0, -0.97, 0.24])
+            pole = np.array([sgn * 0.65, -0.35, -1.0])
+            p.grip_clamped(loc, S, T_pos, np.cross(Z_knuck, X_palm), Z_knuck, pole)
+        p.rig.quats(loc, out)
+    return times, {nm: np.array(v) for nm, v in out.items()}, hips
+
+
+def pour_high_chai(c, clip, cycle=3.4):
+    """Jamtokku pulled-chai ('meter-chai') high arc: left hand holds chai_glass steady in front while right hand lifts
+    chai_kettle from counter height up above shoulder height, tilting ~42 deg to pour a long aerated stream (0.25..0.72
+    of cycle), then lowers cleanly while head follows the stream"""
+    p = _Pose(c, clip)
+    sd, hy = p.sd, p.hy
+    sh_y = 0.5 * (float(p.shR[1]) + float(p.shL[1]))
+    k_arm = p.arm_len('Right') / 0.537
+    T = lambda f: f * cycle
+    # [ry_off_from_hy, rz, tilt_rad, cup_drop, head_rx]
+    hi_dy = (sh_y + 0.06 * k_arm) - hy
+    lo_dy = 0.08 * k_arm
+    z_lo = 0.38 * min(1.0, 0.35 + 0.65 * k_arm)
+    z_hi = 0.40 * min(1.0, 0.35 + 0.65 * k_arm)
+    keys = [
+        (0.0,     [lo_dy,              z_lo, 0.00,  0.00,  0.22], ''),
+        (T(0.25), [hi_dy * 0.92,       z_hi, 0.70,  0.01,  0.02], 'io'),
+        (T(0.48), [hi_dy,              z_hi, 0.74,  0.03,  0.12], 'io'),
+        (T(0.72), [hi_dy * 0.88,       z_hi, 0.72,  0.02,  0.24], 'io'),
+        (cycle,   [lo_dy,              z_lo, 0.00,  0.00,  0.22], 'io'),
+    ]
+    times, out = _loop(cycle), {nm: [] for nm in p.rig.names}
+    z_cup = 0.40 * min(1.0, 0.35 + 0.65 * k_arm)
+    for t in times:
+        loc = list(p.rig.loc0)
+        dy_r, rz, tilt, cup_drop, h_rx = _k(keys, t)
+        lift_w = max(0.0, min(1.0, (dy_r - lo_dy) / max(1e-4, hi_dy - lo_dy)))
+        # square shoulders and lean back a hair as the high kettle rises
+        p.turn(loc, 'Spine', mp._Ry(-sd * (0.12 + 0.06 * lift_w)) @ mp._Rx(0.06 - 0.05 * lift_w))
+        p.turn(loc, 'Spine1', mp._Rx(0.04 - 0.04 * lift_w))
+        p.turn(loc, 'Head', mp._Ry(sd * 0.06 * (1.0 - lift_w)) @ mp._Rx(h_rx))
+        # right hand: chai_kettle spout (+Y) aimed inward toward the left cup, tilting ~42 deg (0.733 rad)
+        R_pos = [sd * 0.16 * k_arm, hy + dy_r, rz]
+        ct, st = math.cos(tilt), math.sin(tilt)
+        YR = np.array([-sd * ct, -st, 0.12 * ct])
+        ZR = np.array([sd * st, -ct, -0.12 * st])
+        p.grip_clamped(loc, 'Right', R_pos, YR, ZR, p.poleR(0.85, -0.85, -0.25))
+        # left hand: holds chai_glass / cup steady beneath the stream (standUp keeps upright=[0,1,0] level)
+        L_pos = [-sd * 0.12 * k_arm, hy - 0.03 - cup_drop, z_cup]
+        XL = np.array([sd * 0.78, 0.45, -0.42])
+        ZL = np.array([sd * 0.55, -0.10, 0.83])
+        p.grip_clamped(loc, 'Left', L_pos, np.cross(ZL, XL), ZL, p.poleL(0.80, -1.0, -0.25))
+        p.rig.quats(loc, out)
+    return _done(p, times, out)
+
+
+def knead_tandoor_slap(c, clip, cycle=3.8):
+    """two-phase tandoor baker loop: 0.0..2.2 s two rhythmic two-handed dough presses on the counter; 2.2..3.8 s torso
+    leans forward, left hand braces the clay tandoor rim while right hand reaches forward-down into the tandoor mouth to
+    slap the stretched flatbread onto the hot inner wall and withdraws cleanly"""
+    p = _Pose(c, clip)
+    sd, hy = p.sd, p.hy
+    k_arm = p.arm_len('Right') / 0.537
+    curlR = mp._curl(c, 'Right', 'wide')
+    curlL = mp._curl(c, 'Left', 'wide')
+    times = _loop(cycle)
+    out = _with_curls(c, p.rig.names, curlR, curlL)
+    z_cnt = 0.42 * k_arm
+    z_rim = 0.44 * k_arm
+    z_mouth = 0.54 * k_arm
+    T = lambda f: f * cycle
+    # Phase 2 right-hand trajectory (2.2..3.8 s = 0.579..1.0 of cycle): lift dough -> dive into tandoor -> slap wall -> withdraw
+    slap_keys = [
+        (2.20, [sd * 0.12 * k_arm, hy - 0.04, z_cnt,          0.18, 0.00, 0.0], ''),
+        (2.58, [sd * 0.07 * k_arm, hy + 0.06, z_cnt + 0.02,   0.15, 0.06, 0.35], 'io'),
+        (3.00, [0.0,               hy - 0.14 * k_arm, z_mouth, 0.34, 0.16, 1.0], 'io'),
+        (3.20, [-sd * 0.02,        hy - 0.15 * k_arm, z_mouth, 0.35, 0.18, 1.0], 'io'),
+        (3.54, [sd * 0.08 * k_arm, hy + 0.04, z_cnt + 0.01,   0.18, 0.05, 0.25], 'io'),
+        (cycle,[sd * 0.12 * k_arm, hy - 0.04, z_cnt,          0.18, 0.00, 0.0], 'io'),
+    ]
+    X0 = np.array([0.0, -1.0, 0.0])
+    Z0 = np.array([-sd * 0.3, -0.15, 1.0])
+    for t in times:
+        loc = list(p.rig.loc0)
+        if t <= 2.20:
+            # two rhythmic two-handed dough presses over 0..2.20 s
+            ph = 2 * math.pi * 2 * (t / 2.20)
+            press = 0.5 * (1.0 - math.cos(ph))                    # 0 -> 1 -> 0 twice
+            gather = math.sin(ph)
+            lean = 0.18 + 0.07 * press
+            p.turn(loc, 'Spine', mp._Ry(-sd * 0.10) @ mp._Rx(lean * 0.65))
+            p.turn(loc, 'Spine1', mp._Rx(lean * 0.35))
+            p.turn(loc, 'Head', mp._Rx(0.36 + 0.04 * press))
+            y_h = hy - 0.04 - 0.035 * press
+            z_h = z_cnt + 0.025 * press
+            x_h = (0.12 - 0.02 * press + 0.012 * gather) * k_arm
+            p.flat_clamped(loc, 'Right', [sd * x_h, y_h, z_h], p.poleR(0.85, -1.0, -0.3))
+            p.flat_clamped(loc, 'Left', [-sd * x_h, y_h, z_h], p.poleL(0.85, -1.0, -0.3))
+            _apply_curl(c, loc, curlR, 0.35 * (1.0 - press))
+            _apply_curl(c, loc, curlL, 0.35 * (1.0 - press))
+        else:
+            rx_p, ry_p, rz_p, lean, twist, slap_w = _k(slap_keys, t)
+            brace_w = 0.5 * (1.0 - math.cos(2 * math.pi * min(1.0, max(0.0, (t - 2.20) / (cycle - 2.20)))))
+            p.turn(loc, 'Spine', mp._Ry(-sd * (0.10 + twist)) @ mp._Rx(lean * 0.65))
+            p.turn(loc, 'Spine1', mp._Ry(-sd * 0.08 * slap_w) @ mp._Rx(lean * 0.35))
+            p.turn(loc, 'Head', mp._Ry(sd * 0.10 * slap_w) @ mp._Rx(0.36 + 0.08 * slap_w))
+            # left hand shifts smoothly to brace the tandoor rim and back
+            L_cnt = np.array([-sd * 0.12 * k_arm, hy - 0.04, z_cnt])
+            L_rim = np.array([-sd * 0.18 * k_arm, hy + 0.04 * k_arm, z_rim])
+            p.flat_clamped(loc, 'Left', L_cnt + (L_rim - L_cnt) * brace_w, p.poleL(0.85, -1.0, -0.3))
+            # right hand rotates smoothly from flat palm-down to palm-outward slapping the curved inner tandoor wall
+            R_slap = mp._Ry(-sd * 0.65 * slap_w) @ mp._Rx(0.55 * slap_w)
+            XR = R_slap @ X0
+            ZR = R_slap @ Z0
+            p.grip_clamped(loc, 'Right', [rx_p, ry_p, rz_p], np.cross(ZR, XR), ZR, p.poleR(0.85, -1.0, -0.3))
+            _apply_curl(c, loc, curlR, 0.35 * (1.0 - slap_w))
+            _apply_curl(c, loc, curlL, 0.35)
+        p.rig.quats(loc, out)
+    return _done(p, times, out)
+
+
+def grind_lens_rotary(c, clip, cycle=2.4):
+    """polishing an optical lens blank on a rotary lapidary table: bent slightly over the lap, both hands overlapped on
+    the brass lens dop driving a smooth horizontal circular polishing orbit (2 orbits per 2.4 s) with coupled torso sway"""
+    p = _Pose(c, clip)
+    sd, hy = p.sd, p.hy
+    k_arm = p.arm_len('Right') / 0.537
+    curlR = mp._curl(c, 'Right', 'wide')
+    curlL = mp._curl(c, 'Left', 'wide')
+    times = _loop(cycle)
+    out = _with_curls(c, p.rig.names, curlR, curlL)
+    r_orb = 0.15 * min(1.0, k_arm * 1.02)
+    z_lap = 0.40 * k_arm
+    y_lap = hy - 0.02 * k_arm
+    for t in times:
+        loc = list(p.rig.loc0)
+        a = 2 * math.pi * 2 * t / cycle                           # 2 smooth horizontal orbits per 2.4 s cycle
+        ox = r_orb * math.cos(a)
+        oz = r_orb * math.sin(a)
+        # coupled shoulder and spine sway leaning into the far arc of the polishing stroke
+        p.turn(loc, 'Spine', mp._Ry(-sd * 0.10 - 0.08 * math.cos(a)) @ mp._Rx(0.18 + 0.045 * math.sin(a)))
+        p.turn(loc, 'Spine1', mp._Rx(0.08 + 0.025 * math.sin(a)))
+        p.turn(loc, 'Head', mp._Ry(-0.06 * math.cos(a)) @ mp._Rx(0.36 + 0.03 * math.sin(a)))
+        # left hand guides the lens blank on the lap; right hand overlaps cleanly just above/beside it on the dop knob
+        L_pos = [ox - sd * 0.032, y_lap, z_lap + oz]
+        R_pos = [ox + sd * 0.032, y_lap + 0.024, z_lap + oz - 0.012]
+        p.flat_clamped(loc, 'Left', L_pos, p.poleL(0.85, -1.0, -0.3))
+        p.flat_clamped(loc, 'Right', R_pos, p.poleR(0.85, -1.0, -0.3))
+        _apply_curl(c, loc, curlL, 0.42)
+        _apply_curl(c, loc, curlR, 0.52)
+        p.rig.quats(loc, out)
+    return _done(p, times, out)
+
+
 KINDS = {'cook': cook, 'walk_sack': walk_sack, 'give': give, 'take': take, 'write': write, 'read': read,
          'kneel_pray': kneel_pray, 'row': row, 'paddle': paddle, 'sweep': sweep, 'saw': saw, 'weave': weave,
-         'cast_net': cast_net, 'feed': feed, 'walk_lead': walk_lead, 'milk': milk, 'fish_rod': fish_rod, 'beat_rug': beat_rug}
+         'cast_net': cast_net, 'feed': feed, 'walk_lead': walk_lead, 'milk': milk, 'fish_rod': fish_rod, 'beat_rug': beat_rug,
+         'peer_eyepiece': peer_eyepiece, 'hold_astrolabe_sight': hold_astrolabe_sight, 'crank_windlass': crank_windlass,
+         'pull_handcart': pull_handcart, 'pour_high_chai': pour_high_chai, 'knead_tandoor_slap': knead_tandoor_slap,
+         'grind_lens_rotary': grind_lens_rotary}
 
 
 def make(c, kind, clip):

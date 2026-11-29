@@ -89,21 +89,23 @@ EXT6_COLORS = {
     'ext6_halo_gold':     (0.940, 0.760, 0.320),
     'ext6_ashen_skin':    (0.680, 0.690, 0.660),
     # 3. Tesseract Weaver (Pic 5)
-    'ext6_holo_white':    (0.930, 0.920, 0.960),
-    'ext6_amethyst_dk':   (0.160, 0.085, 0.260),
-    'ext6_amethyst_md':   (0.420, 0.240, 0.640),
-    'ext6_prism_cyan':    (0.450, 0.920, 1.000),
+    'ext6_holo_white':      (0.935, 0.935, 0.975),
+    'ext6_porcelain_line':  (0.460, 0.780, 0.980),
+    'ext6_amethyst_dk':     (0.125, 0.065, 0.225),
+    'ext6_amethyst_md':     (0.380, 0.220, 0.640),
+    'ext6_prism_cyan':      (0.420, 0.880, 1.000),
     # 4. Chained Wormhole (Pic 6)
-    'ext6_chain_gold':    (0.980, 0.780, 0.240),
-    'ext6_nebula_purple': (0.480, 0.120, 0.880),
-    'ext6_cosmos_void':   (0.015, 0.010, 0.032),
+    'ext6_chain_gold':      (0.980, 0.780, 0.240),
+    'ext6_nebula_purple':   (0.480, 0.120, 0.880),
+    'ext6_cosmos_void':     (0.015, 0.010, 0.032),
     # 5. Alabaster Eidolon (Pic 7)
-    'ext6_alabaster':     (0.950, 0.940, 0.920),
-    'ext6_halo_ivory':    (1.000, 0.950, 0.820),
+    'ext6_alabaster':       (0.950, 0.940, 0.920),
+    'ext6_halo_ivory':      (1.000, 0.950, 0.820),
     # 6. Solar Eclipse (Pic 8)
-    'ext6_char_obsidian': (0.042, 0.026, 0.018),
-    'ext6_solar_gold':    (1.000, 0.780, 0.220),
-    'ext6_solar_white':   (1.000, 0.960, 0.780),
+    'ext6_char_obsidian':   (0.028, 0.018, 0.014),
+    'ext6_solar_amber':     (0.980, 0.380, 0.055),
+    'ext6_solar_gold':      (1.000, 0.760, 0.180),
+    'ext6_solar_white':     (1.000, 0.965, 0.800),
 }
 for _k, _v in EXT6_COLORS.items():
     C.setdefault(_k, _v)
@@ -113,6 +115,9 @@ EXT6_MOTIFS = {
     'ext6_sage_pleats',
     'ext6_alabaster_rift',
     'ext6_solar_fissure',
+    'ext6_solar_limb_fissure',
+    'ext6_tesseract_porcelain',
+    'ext6_tesseract_amethyst',
 }
 
 
@@ -170,19 +175,52 @@ def _ext6_custom_motif(style, w, h, fg, bg, aspect=1.0):
         img[rift] = C['ext6_ink_void']
         return np.clip(img, 0.0, 1.0)
 
-    elif style == 'ext6_solar_fissure':
-        # Cracked dark charcoal-obsidian veined with glowing solar-gold plasma cracks & bright upper collar flare (Pic 8!)
-        img[:] = C['ext6_char_obsidian']
-        f1 = np.sin(u * 26.0 + 2.6 * np.sin(v * 17.0 + u * 9.0))
-        f2 = np.cos(v * 22.0 - 2.4 * np.cos(u * 19.0))
-        vein = np.abs(f1 * f2) < 0.085
-        hot = np.abs(f1 * f2) < 0.032
-        img[vein] = C['ext6_solar_gold']
-        img[hot] = C['ext6_solar_white']
-        # Blazing white-gold upper shoulder/collarbone corona wash (`v < 0.22`)
-        top_flare = np.clip((0.24 - v) / 0.24 + 0.08 * np.sin(u * 18.0), 0.0, 1.0)
-        mask_top = top_flare > 0.35
-        img[mask_top] = C['ext6_solar_white']
+    elif style in ('ext6_solar_fissure', 'ext6_solar_limb_fissure'):
+        # Cracked volcanic basalt-obsidian plates veined with glowing amber -> solar-gold -> white-hot magma fissures!
+        rock_var = 0.82 + 0.32 * (0.5 + 0.5 * np.sin(u * 19.0 + 1.8 * np.cos(v * 15.0)))
+        img[:] = np.asarray(C['ext6_char_obsidian'])[None, None, :] * rock_var[:, :, None]
+        # Multi-scale tectonic fracture network (no abrupt horizontal bands!)
+        f1 = np.sin(u * 25.1327 + 2.35 * np.sin(v * 18.8495 + u * 12.566))
+        f2 = np.cos(v * 21.9911 - 2.25 * np.cos(u * 18.8495 - v * 6.283))
+        f3 = np.sin((u + v) * 31.4159 + 1.6 * np.sin((u - v) * 25.1327))
+        crack_d = np.minimum(np.abs(f1 * f2), 0.72 * np.abs(f2 * f3) + 0.035)
+        ember_halo = np.clip((0.155 - crack_d) / 0.155, 0.0, 1.0) ** 1.8
+        gold_vein  = np.clip((0.068 - crack_d) / 0.068, 0.0, 1.0) ** 1.35
+        white_core = np.clip((0.024 - crack_d) / 0.024, 0.0, 1.0)
+        img = img * (1.0 - 0.85 * ember_halo[:, :, None]) + np.asarray(C['ext6_solar_amber'])[None, None, :] * (ember_halo * 0.95)[:, :, None]
+        img = img * (1.0 - gold_vein[:, :, None]) + np.asarray(C['ext6_solar_gold'])[None, None, :] * gold_vein[:, :, None]
+        img = img * (1.0 - white_core[:, :, None]) + np.asarray(C['ext6_solar_white'])[None, None, :] * white_core[:, :, None]
+        if style == 'ext6_solar_fissure':
+            # Smooth exponential solar-corona heat wash ONLY at very top neckline rim (`v < 0.09`, zero hard cutoff)
+            neck_glow = np.exp(-np.maximum(v, 0.0) * 26.0) * (0.78 + 0.22 * np.sin(u * 25.1327))
+            img = img * (1.0 - neck_glow[:, :, None]) + np.asarray(C['ext6_solar_gold'])[None, None, :] * neck_glow[:, :, None]
+        return np.clip(img, 0.0, 1.0)
+
+    elif style == 'ext6_tesseract_porcelain':
+        # Architectural matte-white porcelain inlaid with crisp 4D Schlegel hypercube / orthoplex sacred-geometry lines!
+        shimmer = 0.96 + 0.04 * np.cos(u * 25.1327) * np.sin(v * 25.1327)
+        img[:] = np.asarray(C['ext6_holo_white'])[None, None, :] * shimmer[:, :, None]
+        gu = (u * 6.0) % 1.0 - 0.5
+        gv = (v * 6.0) % 1.0 - 0.5
+        cheb_out = np.maximum(np.abs(gu), np.abs(gv))
+        cheb_in  = cheb_out
+        diag = np.minimum(np.abs(np.abs(gu) - np.abs(gv)), 1.0)
+        strut_out = (cheb_out > 0.42) & (cheb_out < 0.465)
+        strut_in  = (cheb_in > 0.19) & (cheb_in < 0.235)
+        strut_dg  = (diag < 0.028) & (cheb_out >= 0.20) & (cheb_out <= 0.45)
+        inlay = strut_out | strut_in | strut_dg
+        img[inlay] = C['ext6_porcelain_line']
+        img[strut_in] = C['ext6_amethyst_md']
+        return np.clip(img, 0.0, 1.0)
+
+    elif style == 'ext6_tesseract_amethyst':
+        # Faceted deep-amethyst geometric chassis grid with subtle violet-cyan hypercube bevel lines
+        gu = (u * 10.0) % 1.0 - 0.5
+        gv = (v * 10.0) % 1.0 - 0.5
+        facet = 0.78 + 0.34 * np.clip(gu * 1.4 - gv * 1.1 + 0.15, -0.4, 0.6)
+        img[:] = np.asarray(C['ext6_amethyst_dk'])[None, None, :] * facet[:, :, None]
+        edge = (np.maximum(np.abs(gu), np.abs(gv)) > 0.455) | (np.abs(np.abs(gu) - np.abs(gv)) < 0.022)
+        img[edge] = (0.28, 0.18, 0.48)
         return np.clip(img, 0.0, 1.0)
 
     return np.clip(img, 0.0, 1.0)
@@ -565,139 +603,236 @@ def _build_vesper_carillon(sex):
 
 
 # ===============================================================================================================
-# 3. TESSERACT WEAVER (`tesseract_weaver` — Ref Pic 5, Prismatic Square-Spiral Hologram Automaton, Hovering)
+# 3. TESSERACT WEAVER (`tesseract_weaver` — Ref Pic 5, Prismatic 4D Hypercube Hologram Automaton, Hovering)
 # ===============================================================================================================
+def _schlegel_tesseract_parts(prefix, center, axes_xyz, r_outer, r_inner, r_tube, paint_out, paint_in, rigid_joint, vfx=None):
+    """Build all 32 3D tubular struts of a 4D Schlegel-projected Tesseract (outer cube + inner cube + 8 4D struts)."""
+    ax_x, ax_y, ax_z = axes_xyz
+    c = np.asarray(center, dtype=np.float64)
+    signs = [
+        ((i & 1) * 2 - 1, ((i >> 1) & 1) * 2 - 1, ((i >> 2) & 1) * 2 - 1)
+        for i in range(8)
+    ]
+    v_out = [c + ax_x * (sx * r_outer) + ax_y * (sy * r_outer) + ax_z * (sz * r_outer) for sx, sy, sz in signs]
+    v_in  = [c + ax_x * (sx * r_inner) + ax_y * (sy * r_inner) + ax_z * (sz * r_inner) for sx, sy, sz in signs]
+    out_parts = []
+    e_idx = 0
+    for i in range(8):
+        for bit in (1, 2, 4):
+            j = i ^ bit
+            if i < j:
+                out_parts.append(sweep_tube(
+                    f'{prefix}_out_{e_idx}', [v_out[i], v_out[j]], r_tube,
+                    paint_out, n=6, rigid_joint=rigid_joint, cap_ends=False, vfx=vfx
+                ))
+                out_parts.append(sweep_tube(
+                    f'{prefix}_in_{e_idx}', [v_in[i], v_in[j]], r_tube * 0.76,
+                    paint_in, n=6, rigid_joint=rigid_joint, cap_ends=False, vfx=vfx
+                ))
+                e_idx += 1
+        out_parts.append(sweep_tube(
+            f'{prefix}_w_{i}', [v_in[i], v_out[i]], [r_tube * 0.78, r_tube * 0.96],
+            paint_out, n=6, rigid_joint=rigid_joint, cap_ends=False, vfx=vfx
+        ))
+    return out_parts
+
+
 def _build_tesseract_weaver(sex):
     entries = []
-    white_p  = _mp('ext6_holo_white', 'ceramic.mask.porcelain', grain=0.005)
-    am_dk    = _mp('ext6_amethyst_dk', 'ceramic.mask.porcelain', grain=0.006)
-    am_md    = _mp('ext6_amethyst_md', 'ceramic.mask.porcelain', grain=0.006)
+    porc_p   = _mp('ext6_holo_white', 'ceramic.mask.porcelain', 'ext6_tesseract_porcelain', 'ext6_porcelain_line', grain=0.004)
+    white_p  = _mp('ext6_holo_white', 'ceramic.mask.porcelain', grain=0.004)
+    am_grid  = _mp('ext6_amethyst_dk', 'ceramic.mask.porcelain', 'ext6_tesseract_amethyst', 'ext6_amethyst_md', grain=0.005)
+    am_dk    = _mp('ext6_amethyst_dk', 'ceramic.mask.porcelain', grain=0.005)
+    am_md    = _mp('ext6_amethyst_md', 'ceramic.mask.porcelain', grain=0.005)
     void_p   = _mp('ext6_ink_void', 'ceramic.mask.porcelain', grain=0.0)
     cyan_p   = _mp('ext6_prism_cyan', 'ceramic.mask.porcelain', grain=0.0)
 
     a_hd, b_hd, up_h, bk_h, left_h = head_frame()
-    fwd = np.array([0.0, -1.0, 0.0])
 
-    holo_vfx  = {'kind': 'psychedelic_surface', 'sub_mode': 0.0, 'gain': 1.28, 'scale': 1.35, 'trim_color': '#e8d8ff'}
-    eye_blaze = {'kind': 'emissive_blaze', 'color': '#ffffff', 'gain': 2.60, 'pulse': 0.08}
+    holo_vfx  = {'kind': 'psychedelic_surface', 'sub_mode': 0.0, 'gain': 1.24, 'scale': 1.30, 'trim_color': '#d8ecff'}
+    void_vfx  = {'kind': 'eclipse_void', 'rim_color': '#6cf4ff', 'rim_gain': 0.95}
+    eye_blaze = {'kind': 'emissive_blaze', 'color': '#e8ffff', 'gain': 2.35, 'pulse': 0.08}
 
-    # --- 3A. HEAD: ext6_{s}_tesseract_frame (Nested 45-Deg Square-Spiral Hologram Head Around Void & Slanted White Eyes — Pic 5!) ---
+    # --- 3A. HEAD: ext6_{s}_tesseract_frame (3D Schlegel Tesseract Hypercube Cage Around Pitch-Black Void & Slanted Eyes!) ---
     gid_h = f'ext6_{sex}_tesseract_frame'
     parts_h = []
-    hc = np.array([0.0, float(a_hd[1]) - 0.008, float(a_hd[2]) + 0.095])
+    nk = J('Neck')
+    hc = np.array([0.0, float(a_hd[1]) - 0.006, float(a_hd[2]) + 0.072])
 
-    # Central Diamond-Tilted Pitch-Black Void Cube + Two Sharp Slanted White Eyes (`Pic 5`!)
+    # Faceted Amethyst Geometric Neck Column sealing neckline cleanly
+    parts_h.append(sweep_tube(
+        gid_h + '_neck_col', [nk - np.array([0.0, 0.0, 0.032]), hc - up_h * 0.045],
+        [0.056, 0.046], am_grid, n=8, rigid_joint='Neck'
+    ))
+
+    # Central Pitch-Black Void Octa-Core + Two Sharp Slanted Cyan-White Eyes
     parts_h.append(crystal_prism(
-        gid_h + '_void_core', hc, bk_h, 0.115, 0.098, void_p, 'Head', sides=4
+        gid_h + '_void_core', hc, up_h, 0.145, 0.082, void_p, 'Head', sides=4, vfx=void_vfx
     ))
     for sgn, tag in ((-1.0, 'R'), (1.0, 'L')):
-        ec = hc + left_h * (sgn * 0.028) - bk_h * 0.062 - up_h * 0.008
+        ec = hc + left_h * (sgn * 0.026) - bk_h * 0.068 + up_h * 0.004
         parts_h.append(sweep_tube(
             f'{gid_h}_slit_eye_{tag}',
-            [ec - left_h * (sgn * 0.014) - up_h * 0.006, ec + left_h * (sgn * 0.014) + up_h * 0.008],
-            [0.004, 0.0065, 0.003], white_p, n=6, rigid_joint='Head', vfx=eye_blaze
+            [ec - left_h * (sgn * 0.015) - up_h * 0.005, ec + left_h * (sgn * 0.015) + up_h * 0.008],
+            [0.0035, 0.0060, 0.0030], white_p, n=6, rigid_joint='Head', vfx=eye_blaze
         ))
 
-    # 3 Concentric Diamond-Rotated Prismatic Square-Meander Frames around the Void Core (`Pic 5`!)
-    for fi, (rad_f, dy_f) in enumerate(((0.125, -0.025), (0.165, 0.0), (0.205, 0.025))):
-        parts_h.append(torus_ring(
-            f'{gid_h}_sq_frame_{fi}', hc + bk_h * dy_f, bk_h, rad_f, 0.015, 0.016,
-            am_md if fi == 0 else cyan_p, 'Head', n_major=4, n_minor=6, vfx=holo_vfx
-        ))
+    # Poised 3D Schlegel-Projected Prismatic Tesseract Hypercube Head-Cage (tilted slightly to reveal all 32 4D struts!)
+    c_yaw, s_yaw = math.cos(0.32), math.sin(0.32)
+    c_pit, s_pit = math.cos(0.22), math.sin(0.22)
+    tx0 = left_h * c_yaw + bk_h * s_yaw
+    ty0 = -left_h * s_yaw + bk_h * c_yaw
+    tz1 = up_h * c_pit - ty0 * s_pit
+    ty1 = up_h * s_pit + ty0 * c_pit
+    parts_h.extend(_schlegel_tesseract_parts(
+        gid_h + '_hcage', hc, (tx0, ty1, tz1),
+        r_outer=0.112, r_inner=0.062, r_tube=0.0078,
+        paint_out=cyan_p, paint_in=am_md, rigid_joint='Head', vfx=holo_vfx
+    ))
 
-    # 3 Smaller Floating Holographic Square Satellites hovering above & beside the head (`Pic 5`!)
-    for si, off_s in enumerate(((-0.14, 0.19, 0.02), (0.04, 0.26, 0.03), (0.17, 0.16, 0.01))):
+    # 2 Floating Kinetic Mini-Tesseract Satellites hovering above the temples
+    for si, off_s in enumerate(((-0.16, 0.17, 0.02), (0.16, 0.19, 0.02))):
         sc = hc + left_h * off_s[0] + up_h * off_s[1] + bk_h * off_s[2]
-        kin_s = {'bone': 'Head', 'motion': 'bob', 'speed': 1.75, 'amp': 0.012, 'phase': si * 1.4, 'center_gl': bl_to_gl_pt(sc)}
-        parts_h.append(torus_ring(
-            f'{gid_h}_sat_sq_{si}', sc, bk_h, 0.052 - 0.008 * si, 0.008, 0.008, cyan_p, 'Head',
-            n_major=4, n_minor=6, vfx=dict(holo_vfx, kinetic=kin_s)
+        kin_s = {'bone': 'Head', 'motion': 'crystal_float', 'speed': 1.65, 'amp': 0.014, 'phase': si * 2.4, 'center_gl': bl_to_gl_pt(sc)}
+        parts_h.extend(_schlegel_tesseract_parts(
+            f'{gid_h}_sat_{si}', sc, (left_h, bk_h, up_h),
+            r_outer=0.032, r_inner=0.017, r_tube=0.0032,
+            paint_out=cyan_p, paint_in=white_p, rigid_joint='Head',
+            vfx=dict(holo_vfx, kinetic=kin_s)
         ))
 
     ent_h = assemble_garment(
-        gid_h, 'Tesseract Weaver Square-Spiral Hologram Frame Head', 'head', parts_h,
+        gid_h, 'Tesseract Weaver 4D Hypercube Hologram Frame Head', 'head', parts_h,
         covers_hair=True, covers_face=True
     )
     ent_h['hide_parts'] = list(FULL_HEAD_HIDE_PARTS)
     apply_custom_hide(ent_h, select_body_tris(('Head', 'Neck'), weight_thresh=0.20, mode='any'))
     entries.append(ent_h)
 
-    # --- 3B. TORSO: ext6_{s}_tesseract_chassis (Faceted White-Porcelain & Amethyst Chassis, Jutting Prism Pauldrons + `hologram_fracture`!) ---
+    # --- 3B. TORSO: ext6_{s}_tesseract_chassis (Seamless Faceted Amethyst-Porcelain Chassis, Pauldrons + 4D Tesseract Aura!) ---
     gid_t = f'ext6_{sex}_tesseract_chassis'
     parts_t = []
+    # Continuous amethyst-grid under-chassis extending 7.2 cm below WAIST (zero waist air-gap!)
+    under_t = torso_tube(
+        gid_t + '_under', core.TOP + 0.010, core.WAIST - 0.072, ease=0.010,
+        paint=am_grid, n=48, rows=20
+    )
+    under_t.no_conform = True
+    parts_t.append(under_t)
+
+    # Architectural Hypercube-Inlaid Porcelain Cuirass + Articulated Faulds
     cuir_t = cuirass_plate(
-        gid_t + '_plate', white_p, trim_paint=am_dk, style='gothic',
-        z_top=core.TOP - 0.008, z_bot=core.WAIST + 0.005, ease=0.016, keel=0.026, faulds=0
+        gid_t + '_plate', porc_p, trim_paint=am_md, style='gothic',
+        z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.036, ease=0.019, keel=0.024, faulds=3
     )
     for cp in cuir_t:
         cp.no_conform = True
     parts_t.extend(cuir_t)
 
-    slv_t = sleeves(gid_t + '_arms', 'elbow', 0.008, am_dk, ease_end=0.010, rows=7, n=12)
+    # Proud 52-Col Prismatic Hologram Geometric Waist Girdle
+    girdle_t = torso_tube(
+        gid_t + '_girdle', core.WAIST + 0.010, core.WAIST - 0.036, ease=0.026,
+        paint=cyan_p, n=52, rows=4
+    )
+    girdle_t.no_conform = True
+    girdle_t.vfx = dict(holo_vfx)
+    parts_t.append(girdle_t)
+
+    # Tapered bicep sleeves tucking cleanly inside the sculpted vambraces
+    slv_t = sleeves(gid_t + '_arms', 'elbow', 0.012, am_grid, ease_end=0.0065, rows=9, n=20)
     for sp in slv_t:
         sp.no_conform = True
     parts_t.extend(slv_t)
 
-    # Asymmetric Angular Prismatic Shard Pauldrons (`Pic 5` large rainbow-faceted left pauldron!)
-    for sgn, side, tag, sc_p in ((1.0, 'Left', 'L', 1.25), (-1.0, 'Right', 'R', 0.90)):
+    # Asymmetric Angular Prismatic Polyhedral Pauldrons
+    for sgn, side, tag, sc_p in ((1.0, 'Left', 'L', 1.18), (-1.0, 'Right', 'R', 0.92)):
         sh = J(side + 'Arm')
-        p_dir = np.array([sgn * 0.78, -0.10, 0.62])
+        p_dir = np.array([sgn * 0.78, -0.08, 0.62])
         parts_t.append(crystal_prism(
-            f'{gid_t}_pauldron_{tag}', sh + np.array([sgn * 0.065, 0.0, 0.045]),
-            p_dir, 0.24 * sc_p, 0.058 * sc_p, cyan_p, 'Spine2', sides=4, vfx=holo_vfx
+            f'{gid_t}_pauldron_{tag}', sh + np.array([sgn * 0.058, 0.008, 0.038]),
+            p_dir, 0.22 * sc_p, 0.054 * sc_p, cyan_p, 'Spine2', sides=4, vfx=holo_vfx
+        ))
+        parts_t.append(crystal_prism(
+            f'{gid_t}_pauldron_sub_{tag}', sh + np.array([sgn * 0.042, 0.018, 0.002]),
+            np.array([sgn * 0.92, 0.05, 0.38]), 0.14 * sc_p, 0.038 * sc_p, porc_p, 'Spine2', sides=4
         ))
 
     ent_t = assemble_garment(
         gid_t, 'Tesseract Weaver Faceted Porcelain-Amethyst Chassis', 'torso', parts_t,
-        auras=[{'kind': 'hologram_fracture', 'bone': 'Spine2', 'offset': [0.0, 0.06, 0.0], 'scale': 1.48}]
+        auras=[{'kind': 'hologram_fracture', 'bone': 'Spine1', 'offset': [0.0, 0.06, 0.0], 'scale': 1.54}]
     )
     hide_full_body(ent_t)
     entries.append(ent_t)
 
-    # --- 3C. BACK: ext6_{s}_tesseract_wings (Floating Holographic Rainbow-Glass Square-Spiral Wings — Pic 5!) ---
+    # --- 3C. BACK: ext6_{s}_tesseract_wings (Floating 3D Schlegel Prismatic Tesseract Wing-Lattices!) ---
     gid_b = f'ext6_{sex}_tesseract_wings'
     parts_b = []
     for sgn, tag in ((1.0, 'L'), (-1.0, 'R')):
-        wc = np.array([sgn * 0.34, 0.13, core.SHOULDER + 0.03])
-        kin_w = {'bone': 'Spine2', 'motion': 'bob', 'speed': 1.50, 'amp': 0.016, 'phase': 0.0 if sgn > 0 else 1.6, 'center_gl': bl_to_gl_pt(wc)}
-        for ri, r_sq in enumerate((0.18, 0.11)):
-            parts_b.append(torus_ring(
-                f'{gid_b}_wing_sq_{tag}_{ri}', wc + np.array([sgn * 0.04 * ri, 0.01 * ri, 0.02 * ri]),
-                np.array([sgn * 0.22, -0.97, 0.0]), r_sq, 0.013, 0.012, cyan_p, 'Spine2',
-                n_major=4, n_minor=6, vfx=dict(holo_vfx, kinetic=kin_w)
-            ))
-    entries.append(assemble_garment(gid_b, 'Tesseract Weaver Floating Square-Spiral Hologram Wings', 'back', parts_b))
+        wc = np.array([sgn * 0.29, 0.15, core.SHOULDER + 0.04])
+        kin_w = {'bone': 'Spine2', 'motion': 'crystal_float', 'speed': 1.35, 'amp': 0.016, 'phase': 0.0 if sgn > 0 else 2.2, 'center_gl': bl_to_gl_pt(wc)}
+        wx = np.array([0.88, -sgn * 0.46, 0.10])
+        wx = wx / np.linalg.norm(wx)
+        wy = np.array([sgn * 0.46, 0.88, 0.0])
+        wy = wy / np.linalg.norm(wy)
+        wz = np.cross(wx, wy)
+        parts_b.extend(_schlegel_tesseract_parts(
+            f'{gid_b}_wing_{tag}', wc, (wx, wy, wz),
+            r_outer=0.105, r_inner=0.056, r_tube=0.0075,
+            paint_out=cyan_p, paint_in=porc_p, rigid_joint='Spine2',
+            vfx=dict(holo_vfx, kinetic=kin_w)
+        ))
+    entries.append(assemble_garment(gid_b, 'Tesseract Weaver Floating 4D Hypercube Wings', 'back', parts_b))
 
-    # --- 3D. GLOVES: ext6_{s}_tesseract_gauntlets (Angular Amethyst Vambraces + Forearm Prismatic Hologram Bow — Pic 5!) ---
+    # --- 3D. GLOVES: ext6_{s}_tesseract_gauntlets (Porcelain-Amethyst Vambraces + Forearm Prismatic Hologram Arc-Bow!) ---
     gid_g = f'ext6_{sex}_tesseract_gauntlets'
-    parts_g = list(full_gloves(gid_g, am_dk, am_md, am_dk, f0=0.18, ease=0.008))
-    parts_g.extend(sculpted_vambraces(gid_g + '_vamb', am_dk, trim_paint=white_p, couter=True, ease=0.014))
-    # Prismatic Geometric Arc-Bow mounted cleanly on Left ForeArm (`Pic 5`!)
-    el_l, wr_l = J('LeftForeArm'), J('LeftHand')
-    bow_c = wr_l + np.array([0.045, -0.035, 0.0])
+    parts_g = list(full_gloves(gid_g, am_grid, am_md, cyan_p, f0=0.16, ease=0.009))
+    for gp in parts_g:
+        gp.no_conform = True
+    vamb_g = sculpted_vambraces(gid_g + '_vamb', porc_p, trim_paint=am_md, couter=True, ease=0.016)
+    for vp in vamb_g:
+        vp.no_conform = True
+    parts_g.extend(vamb_g)
+
+    # Prismatic Geometric Arc-Bow + Nocked Light-Lance mounted cleanly on Left ForeArm
+    wr_l = J('LeftHand')
+    bow_c = wr_l + np.array([0.046, -0.032, 0.0])
     bow_pts = catmull_spline([
-        bow_c + np.array([0.02, -0.26, 0.24]),
-        bow_c + np.array([0.05, -0.06, 0.06]),
-        bow_c + np.array([0.05, -0.06, -0.06]),
-        bow_c + np.array([0.02, -0.26, -0.24]),
-    ], 11)
-    parts_g.append(sweep_tube(gid_g + '_prism_bow', bow_pts, [0.010, 0.022, 0.022, 0.010], cyan_p, n=4, rigid_joint='LeftForeArm', vfx=holo_vfx))
+        bow_c + np.array([0.018, -0.27, 0.25]),
+        bow_c + np.array([0.052, -0.06, 0.065]),
+        bow_c + np.array([0.052, -0.06, -0.065]),
+        bow_c + np.array([0.018, -0.27, -0.25]),
+    ], 13)
+    parts_g.append(sweep_tube(gid_g + '_prism_bow', bow_pts, [0.008, 0.020, 0.020, 0.008], cyan_p, n=6, rigid_joint='LeftForeArm', vfx=holo_vfx))
     parts_g.append(sweep_tube(
-        gid_g + '_bow_string', [bow_pts[0], bow_pts[-1]], 0.0028, white_p, n=5, rigid_joint='LeftForeArm', vfx=eye_blaze
+        gid_g + '_bow_string', [bow_pts[0], bow_pts[-1]], 0.0026, white_p, n=6, rigid_joint='LeftForeArm', vfx=eye_blaze
     ))
-    ent_g = assemble_garment(gid_g, 'Tesseract Weaver Amethyst Gauntlets & Prismatic Arc-Bow', 'gloves', parts_g)
+    str_mid = 0.5 * (bow_pts[0] + bow_pts[-1])
+    parts_g.append(sweep_tube(
+        gid_g + '_light_lance', [str_mid + np.array([0.0, 0.08, 0.0]), bow_c + np.array([0.055, -0.24, 0.0])],
+        [0.003, 0.0055, 0.0015], cyan_p, n=6, rigid_joint='LeftForeArm', vfx=eye_blaze
+    ))
+    ent_g = assemble_garment(gid_g, 'Tesseract Weaver Porcelain-Amethyst Gauntlets & Prismatic Arc-Bow', 'gloves', parts_g)
     ent_g['hide_parts'] = ['Human.fingernails']
     entries.append(ent_g)
 
-    # --- 3E. LEGS: ext6_{s}_tesseract_spires (Sculpted White-Porcelain & Pointed Amethyst Hovering Spire-Legs — Pic 5!) ---
+    # --- 3E. LEGS: ext6_{s}_tesseract_spires (Contoured Amethyst-Grid Chassis & Faceted Porcelain Spire-Legs!) ---
     gid_l = f'ext6_{sex}_tesseract_spires'
-    parts_l = list(trousers(gid_l + '_base', am_dk, ease=0.008, cuff=core.ANKLE + 0.06, bag=0.002))
-    parts_l.extend(sculpted_greaves(gid_l + '_plates', white_p, trim_paint=am_md, poleyn=True, ease=0.016))
-    for side, tag in (('Left', 'L'), ('Right', 'R')):
+    parts_l = list(trousers(gid_l + '_base', am_grid, ease=0.009, cuff=core.ANKLE + 0.08, bag=0.0))
+    for lp in parts_l:
+        lp.no_conform = True
+    grv_l = sculpted_greaves(gid_l + '_plates', porc_p, trim_paint=cyan_p, poleyn=True, ease=0.018)
+    for gp in grv_l:
+        gp.no_conform = True
+    parts_l.extend(grv_l)
+    for sgn, side, tag in ((1.0, 'Left', 'L'), (-1.0, 'Right', 'R')):
         kn, ak = J(side + 'Leg'), J(side + 'Foot')
         parts_l.append(sweep_tube(
-            f'{gid_l}_spire_{tag}', [kn, ak, ak - np.array([0.0, 0.0, 0.16])],
-            [0.052, 0.032, 0.003], am_dk, n=4, rigid_joint=side + 'Leg'
+            f'{gid_l}_spire_{tag}', [kn - np.array([0.0, 0.0, 0.04]), ak, ak - np.array([0.0, 0.0, 0.18])],
+            [0.054, 0.035, 0.003], porc_p, n=8, rigid_joint=side + 'Leg'
+        ))
+        parts_l.append(torus_ring(
+            f'{gid_l}_anklet_{tag}', ak + np.array([0.0, 0.0, 0.02]), np.array([0.0, 0.0, 1.0]),
+            0.052, 0.006, 0.006, cyan_p, side + 'Leg', n_major=4, n_minor=6, vfx=holo_vfx
         ))
     ent_l = assemble_garment(gid_l, 'Tesseract Weaver Faceted Porcelain & Amethyst Spire-Legs', 'legs', parts_l, legged=True)
     hide_full_body(ent_l)
@@ -1018,126 +1153,223 @@ def _build_alabaster_eidolon(sex):
 
 
 # ===============================================================================================================
-# 6. SOLAR ECLIPSE COLOSSUS (`solar_eclipse` — Ref Pic 8, Total Solar Eclipse Sphere & Fissured Body, Bipedal)
+# 6. SOLAR ECLIPSE COLOSSUS (`solar_eclipse` — Ref Pic 8, Total Eclipse Head Corona & Full-Body Solar Prominence Aura)
 # ===============================================================================================================
 def _build_solar_eclipse(sex):
     entries = []
-    fiss_p  = _mp('ext6_char_obsidian', 'ceramic.mask.porcelain', 'ext6_solar_fissure', 'ext6_solar_gold', grain=0.010)
-    void_p  = _mp('ext6_ink_void', 'ceramic.mask.porcelain', grain=0.0)
-    gold_p  = _mp('ext6_solar_gold', 'ceramic.mask.porcelain', grain=0.0)
-    white_p = _mp('ext6_solar_white', 'ceramic.mask.porcelain', grain=0.0)
+    fiss_p      = _mp('ext6_char_obsidian', 'ceramic.mask.porcelain', 'ext6_solar_fissure', 'ext6_solar_gold', grain=0.008)
+    fiss_limb_p = _mp('ext6_char_obsidian', 'ceramic.mask.porcelain', 'ext6_solar_limb_fissure', 'ext6_solar_gold', grain=0.008)
+    void_p      = _mp('ext6_ink_void', 'ceramic.mask.porcelain', grain=0.0)
+    amber_p     = _mp('ext6_solar_amber', 'ceramic.mask.porcelain', grain=0.0)
+    gold_p      = _mp('ext6_solar_gold', 'ceramic.mask.porcelain', grain=0.0)
+    white_p     = _mp('ext6_solar_white', 'ceramic.mask.porcelain', grain=0.0)
 
     a_hd, b_hd, up_h, bk_h, left_h = head_frame()
     up_w = np.array([0.0, 0.0, 1.0])
 
-    corona_blaze = {'kind': 'emissive_blaze', 'color': '#ffea88', 'gain': 2.25, 'pulse': 0.16}
-    hand_blaze   = {'kind': 'emissive_blaze', 'color': '#fff4a8', 'gain': 1.95, 'pulse': 0.14}
+    eclipse_void_vfx = {'kind': 'eclipse_void', 'rim_color': '#ffd668', 'rim_gain': 1.85}
+    magma_vfx        = {'kind': 'solar_veins', 'gain': 1.45}
+    corona_blaze     = {'kind': 'emissive_blaze', 'color': '#ffdd68', 'gain': 2.05, 'pulse': 0.18}
+    amber_blaze      = {'kind': 'emissive_blaze', 'color': '#ff7818', 'gain': 1.75, 'pulse': 0.22}
+    hand_blaze       = {'kind': 'emissive_blaze', 'color': '#ffc854', 'gain': 1.38, 'pulse': 0.15}
 
-    # --- 6A. HEAD: ext6_{s}_eclipse_disc (Total Solar Eclipse Void Sphere & Roaring Coronal Prominence Rim — Pic 8!) ---
+    # --- 6A. HEAD: ext6_{s}_eclipse_disc (Total Solar Eclipse Void Sphere + 3D Prominence Loops + Head Corona Aura!) ---
     gid_h = f'ext6_{sex}_eclipse_disc'
     parts_h = []
     nk = J('Neck')
-    hc = np.array([0.0, float(a_hd[1]) - 0.004, float(a_hd[2]) + 0.092])
+    hc = np.array([0.0, float(a_hd[1]) - 0.005, float(a_hd[2]) + 0.072])
 
-    # Blazing White-Gold Solar Plasma Neck Column (`Pic 8`!)
+    # Solar-Fissured Volcanic Neck Column crowned with Chromosphere Collar Ring
     parts_h.append(sweep_tube(
-        gid_h + '_plasma_neck', [nk - up_w * 0.03, hc - up_h * 0.05], [0.068, 0.056],
-        white_p, n=14, rigid_joint='Neck', vfx=corona_blaze
+        gid_h + '_plasma_neck', [nk - up_w * 0.036, hc - up_h * 0.048], [0.060, 0.048],
+        fiss_limb_p, n=16, rigid_joint='Neck', vfx=magma_vfx
     ))
-    # Perfect Pitch-Black Total Eclipse Sphere (`Pic 8`!)
-    parts_h.append(ellipsoid_part(
-        gid_h + '_eclipse_void', hc, (0.118, 0.118, 0.118), void_p, 'Head',
-        axes=(left_h, bk_h, up_h), n=22, rows=14
-    ))
-    # Blazing Golden-White Coronal Ring + 14 Asymmetric Wind-Swept Solar Prominence Tongues (`Pic 8`!)
     parts_h.append(torus_ring(
-        gid_h + '_corona_ring', hc + bk_h * 0.052, bk_h, 0.130, 0.018, 0.014, white_p, 'Head',
-        n_major=28, n_minor=7, vfx=corona_blaze
+        gid_h + '_neck_flare', nk + up_w * 0.008, up_w, 0.064, 0.011, 0.010, gold_p, 'Neck',
+        n_major=20, n_minor=6, vfx=corona_blaze
     ))
-    for pi in range(14):
-        ang = (pi / 14.0) * 2.0 * math.pi
+
+    # Pure Pitch-Black Light-Swallowing Total Solar Eclipse Void Sphere
+    parts_h.append(ellipsoid_part(
+        gid_h + '_eclipse_void', hc, (0.120, 0.120, 0.120), void_p, 'Head',
+        axes=(left_h, bk_h, up_h), n=28, rows=18, vfx=eclipse_void_vfx
+    ))
+
+    # Blazing Golden-White Chromosphere Ring + 8 Arched Magnetic Solar Prominence Loops + 12 Coronal Streamers
+    parts_h.append(torus_ring(
+        gid_h + '_corona_ring', hc + bk_h * 0.022, bk_h, 0.124, 0.014, 0.012, white_p, 'Head',
+        n_major=32, n_minor=7, vfx=corona_blaze
+    ))
+    for li in range(8):
+        ang0 = (li / 8.0) * 2.0 * math.pi + 0.18
+        span_a = 0.42 + 0.14 * (li % 2)
+        ang1 = ang0 + span_a
+        amid = 0.5 * (ang0 + ang1)
+        d0 = left_h * math.cos(ang0) + up_h * math.sin(ang0)
+        d1 = left_h * math.cos(ang1) + up_h * math.sin(ang1)
+        dm = left_h * math.cos(amid) + up_h * math.sin(amid)
+        arch_h = 0.185 + 0.045 * (li % 3)
+        loop_pts = catmull_spline([
+            hc + bk_h * 0.024 + d0 * 0.116,
+            hc + bk_h * 0.028 + (0.65 * d0 + 0.35 * dm) * (0.116 + 0.65 * (arch_h - 0.116)),
+            hc + bk_h * 0.032 + dm * arch_h,
+            hc + bk_h * 0.028 + (0.65 * d1 + 0.35 * dm) * (0.116 + 0.65 * (arch_h - 0.116)),
+            hc + bk_h * 0.024 + d1 * 0.116,
+        ], 11)
+        parts_h.append(sweep_tube(
+            f'{gid_h}_mag_loop_{li}', loop_pts, [0.008, 0.012, 0.014, 0.012, 0.008],
+            white_p if li % 2 == 0 else amber_p, n=6, rigid_joint='Head',
+            vfx=corona_blaze if li % 2 == 0 else amber_blaze
+        ))
+
+    for pi in range(12):
+        ang = (pi / 12.0) * 2.0 * math.pi + 0.11
         r_dir = left_h * math.cos(ang) + up_h * math.sin(ang)
-        drift = left_h * 0.05 + up_h * 0.06
-        p_len = 0.105 + 0.085 * (0.5 + 0.5 * math.sin(ang + 0.8))
+        tang_d = -left_h * math.sin(ang) + up_h * math.cos(ang)
+        p_len = 0.095 + 0.075 * (0.5 + 0.5 * math.cos(ang * 2.0 - 0.6))
         f_pts = catmull_spline([
-            hc + bk_h * 0.055 + r_dir * 0.124,
-            hc + bk_h * 0.060 + r_dir * (0.124 + 0.5 * p_len) + drift * 0.4,
-            hc + bk_h * 0.065 + r_dir * (0.124 + p_len) + drift,
+            hc + bk_h * 0.034 + r_dir * 0.118,
+            hc + bk_h * 0.042 + r_dir * (0.118 + 0.52 * p_len) + tang_d * 0.022,
+            hc + bk_h * 0.050 + r_dir * (0.118 + p_len) + tang_d * 0.048,
         ], 8)
         parts_h.append(sweep_tube(
-            f'{gid_h}_prominence_{pi}', f_pts, [0.020, 0.012, 0.002],
-            white_p if pi % 2 == 0 else gold_p, n=6, rigid_joint='Head', vfx=corona_blaze
+            f'{gid_h}_prominence_{pi}', f_pts, [0.015, 0.009, 0.0018],
+            gold_p if pi % 2 == 0 else white_p, n=6, rigid_joint='Head', vfx=corona_blaze
         ))
 
     ent_h = assemble_garment(
-        gid_h, 'Solar Eclipse Pitch-Black Void Sphere & Coronal Prominences', 'head', parts_h,
-        covers_hair=True, covers_face=True
+        gid_h, 'Solar Eclipse Void Sphere, Magnetic Prominence Loops & Head Corona', 'head', parts_h,
+        covers_hair=True, covers_face=True,
+        auras=[{'kind': 'eclipse_head_corona', 'bone': 'Head', 'offset': [0.0, 0.072, 0.0], 'scale': 0.58}]
     )
     ent_h['hide_parts'] = list(FULL_HEAD_HIDE_PARTS)
     apply_custom_hide(ent_h, select_body_tris(('Head', 'Neck'), weight_thresh=0.20, mode='any'))
     entries.append(ent_h)
 
-    # --- 6B. TORSO: ext6_{s}_eclipse_mantle (Solar-Fissured Obsidian Body + `solar_corona` Aura!) ---
+    # --- 6B. TORSO: ext6_{s}_eclipse_mantle (Volcanic Tectonic Obsidian Cuirass + Full-Body Solar Prominence Aura!) ---
     gid_t = f'ext6_{sex}_eclipse_mantle'
     parts_t = []
+    # Continuous magma-veined obsidian body down to WAIST - 0.072 (8.5 cm trouser overlap — zero waist gap!)
     sb = torso_tube(
-        gid_t + '_fissure_torso', core.TOP + 0.010, core.WAIST - 0.014, ease=0.008,
-        paint=fiss_p, n=36, rows=14
+        gid_t + '_fissure_torso', core.TOP + 0.012, core.WAIST - 0.072, ease=0.010,
+        paint=fiss_p, n=48, rows=20
     )
     sb.no_conform = True
+    sb.vfx = dict(magma_vfx)
     parts_t.append(sb)
 
-    ss = sleeves(gid_t + '_fissure_arms', 'elbow', 0.007, fiss_p, ease_end=0.009, rows=8, n=16)
+    # Sculpted Volcanic Tectonic Breastplate & Faulds with Solar-Gold Rim
+    cuir_e = cuirass_plate(
+        gid_t + '_tectonic_plate', fiss_p, trim_paint=gold_p, style='gothic',
+        z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.036, ease=0.019, keel=0.022, faulds=2
+    )
+    for cp in cuir_e:
+        cp.no_conform = True
+        cp.vfx = dict(magma_vfx)
+    parts_t.extend(cuir_e)
+
+    # Proud 52-Col Volcanic Magma-Rimmed Waist Girdle
+    belt_e = torso_tube(
+        gid_t + '_solar_girdle', core.WAIST + 0.010, core.WAIST - 0.036, ease=0.026,
+        paint=fiss_limb_p, n=52, rows=4
+    )
+    belt_e.no_conform = True
+    belt_e.vfx = dict(magma_vfx)
+    parts_t.append(belt_e)
+
+    # Sculpted Volcanic Spaulders + Erupting Shoulder Prominence Ridges
+    for sgn, side, tag in ((1.0, 'Left', 'L'), (-1.0, 'Right', 'R')):
+        sh = J(side + 'Arm')
+        parts_t.append(ellipsoid_part(
+            f'{gid_t}_spaulder_{tag}', sh + np.array([sgn * 0.032, 0.004, 0.022]),
+            (0.088, 0.078, 0.052), fiss_limb_p, 'Spine2', n=18, rows=10, vfx=magma_vfx
+        ))
+        arch_sh = catmull_spline([
+            sh + np.array([-sgn * 0.02, 0.005, 0.048]),
+            sh + np.array([sgn * 0.055, 0.012, 0.105]),
+            sh + np.array([sgn * 0.115, 0.010, 0.036]),
+        ], 9)
+        parts_t.append(sweep_tube(
+            f'{gid_t}_sh_prom_{tag}', arch_sh, [0.009, 0.014, 0.007],
+            gold_p, n=6, rigid_joint='Spine2', vfx=corona_blaze
+        ))
+
+    # Tapered bicep sleeves tucking cleanly inside forearm vambraces
+    ss = sleeves(gid_t + '_fissure_arms', 'elbow', 0.012, fiss_limb_p, ease_end=0.0065, rows=9, n=20)
     for sp in ss:
         sp.no_conform = True
+        sp.vfx = dict(magma_vfx)
     parts_t.extend(ss)
 
     ent_t = assemble_garment(
-        gid_t, 'Solar Eclipse Fissured Obsidian Body & Solar Corona', 'torso', parts_t,
-        auras=[{'kind': 'solar_corona', 'bone': 'Spine2', 'offset': [0.0, 0.12, 0.0], 'scale': 1.48}]
+        gid_t, 'Solar Eclipse Tectonic Obsidian Body & Full-Body Solar Prominence Aura', 'torso', parts_t,
+        auras=[{'kind': 'solar_corona', 'bone': 'Spine1', 'offset': [0.0, 0.02, 0.0], 'scale': 1.62}]
     )
     hide_full_body(ent_t)
     entries.append(ent_t)
 
-    # --- 6C. BACK: ext6_{s}_eclipse_flares (Sweeping Solar Prominence Shoulder Streamers — Pic 8!) ---
+    # --- 6C. BACK: ext6_{s}_eclipse_flares (Dorsal Magnetic Solar Prominence Arches & Coronal Streamers!) ---
     gid_b = f'ext6_{sex}_eclipse_flares'
     parts_b = []
     for sgn, tag in ((1.0, 'L'), (-1.0, 'R')):
         sh = J(('Left' if sgn > 0 else 'Right') + 'Arm')
+        # Large Sweeping Magnetic Prominence Arch Loop from shoulder blade down to dorsal ribs
+        p_top = sh + np.array([sgn * 0.01, 0.065, 0.035])
+        p_bot = np.array([sgn * 0.08, 0.115, core.WAIST + 0.12])
+        p_mid = np.array([sgn * 0.34, 0.165, 0.5 * (p_top[2] + p_bot[2]) + 0.12])
+        loop_b = catmull_spline([p_top, 0.55 * p_top + 0.45 * p_mid + np.array([0, 0, 0.06]), p_mid, 0.55 * p_bot + 0.45 * p_mid, p_bot], 13)
+        kin_loop = {'bone': 'Spine2', 'motion': 'chorus_wave', 'speed': 1.85, 'amp': 0.014, 'phase': 0.0 if sgn > 0 else 1.5, 'center_gl': bl_to_gl_pt(p_top)}
+        parts_b.append(sweep_tube(
+            f'{gid_b}_prom_loop_{tag}', loop_b, [0.012, 0.018, 0.020, 0.015, 0.010],
+            amber_p, n=7, rigid_joint='Spine2', vfx=dict(amber_blaze, kinetic=kin_loop)
+        ))
         for fi in range(3):
-            p0 = sh + np.array([sgn * 0.02, 0.05, 0.02 - 0.04 * fi])
+            p0 = sh + np.array([sgn * 0.02, 0.065, 0.025 - 0.045 * fi])
             f_pts = catmull_spline([
                 p0,
-                p0 + np.array([sgn * (0.16 + 0.05 * fi), 0.04, 0.14 - 0.04 * fi]),
-                p0 + np.array([sgn * (0.30 + 0.06 * fi), 0.06, 0.28 - 0.06 * fi]),
+                p0 + np.array([sgn * (0.17 + 0.05 * fi), 0.05, 0.14 - 0.04 * fi]),
+                p0 + np.array([sgn * (0.33 + 0.07 * fi), 0.08, 0.28 - 0.06 * fi]),
             ], 9)
-            kin_f = {'bone': 'Spine2', 'motion': 'chorus_wave', 'speed': 2.2, 'amp': 0.016, 'phase': fi + (0.0 if sgn > 0 else 1.4), 'center_gl': bl_to_gl_pt(p0)}
+            kin_f = {'bone': 'Spine2', 'motion': 'chorus_wave', 'speed': 2.25, 'amp': 0.016, 'phase': fi + (0.0 if sgn > 0 else 1.4), 'center_gl': bl_to_gl_pt(p0)}
             parts_b.append(sweep_tube(
-                f'{gid_b}_flare_{tag}_{fi}', f_pts, [0.018, 0.012, 0.002],
+                f'{gid_b}_flare_{tag}_{fi}', f_pts, [0.017, 0.011, 0.002],
                 white_p if fi == 0 else gold_p, n=6, rigid_joint='Spine2', vfx=dict(corona_blaze, kinetic=kin_f)
             ))
-    entries.append(assemble_garment(gid_b, 'Solar Eclipse Prominence Streamers', 'back', parts_b))
+    entries.append(assemble_garment(gid_b, 'Solar Eclipse Dorsal Prominence Loops & Streamers', 'back', parts_b))
 
-    # --- 6D. GLOVES: ext6_{s}_eclipse_hands (Blazing White-Gold Solar Plasma Forearms & Hands — Pic 8!) ---
+    # --- 6D. GLOVES: ext6_{s}_eclipse_hands (Volcanic Magma Vambraces & Incandescent Golden-Plasma Hands!) ---
     gid_g = f'ext6_{sex}_eclipse_hands'
-    parts_g = list(full_gloves(gid_g, white_p, white_p, gold_p, f0=0.22, ease=0.007))
+    parts_g = list(full_gloves(gid_g, gold_p, white_p, amber_p, f0=0.16, ease=0.009))
     tag_vfx(parts_g, hand_blaze, no_conform=True)
-    ent_g = assemble_garment(gid_g, 'Solar Eclipse Incandescent Plasma Hands', 'gloves', parts_g)
+    vamb_e = sculpted_vambraces(gid_g + '_vamb', fiss_limb_p, trim_paint=gold_p, couter=True, ease=0.016)
+    for vp in vamb_e:
+        vp.no_conform = True
+        vp.vfx = dict(magma_vfx)
+    parts_g.extend(vamb_e)
+    ent_g = assemble_garment(gid_g, 'Solar Eclipse Volcanic Vambraces & Plasma Hands', 'gloves', parts_g)
     ent_g['hide_parts'] = ['Human.fingernails']
     entries.append(ent_g)
 
-    # --- 6E. LEGS & 6F. FEET ---
+    # --- 6E. LEGS & 6F. FEET (Zero-Diaper Volcanic Magma Greaves & Solar-Rimmed Obsidian Sabatons!) ---
     gid_l = f'ext6_{sex}_eclipse_legs'
-    parts_l = list(trousers(gid_l, fiss_p, ease=0.008, cuff=core.ANKLE + 0.04, bag=0.003))
+    parts_l = list(trousers(gid_l, fiss_limb_p, ease=0.009, cuff=core.ANKLE + 0.09, bag=0.001))
     for lp in parts_l:
         lp.no_conform = True
-    ent_l = assemble_garment(gid_l, 'Solar Eclipse Fissured Obsidian Legs', 'legs', parts_l, legged=True)
+        lp.vfx = dict(magma_vfx)
+    grv_e = sculpted_greaves(gid_l + '_greaves', fiss_limb_p, trim_paint=gold_p, poleyn=True, ease=0.017)
+    for gp in grv_e:
+        gp.no_conform = True
+        gp.vfx = dict(magma_vfx)
+    parts_l.extend(grv_e)
+    ent_l = assemble_garment(gid_l, 'Solar Eclipse Tectonic Obsidian Legs & Greaves', 'legs', parts_l, legged=True)
     hide_full_body(ent_l)
     entries.append(ent_l)
 
     gid_f = f'ext6_{sex}_eclipse_steps'
-    parts_f = boots(gid_f, fiss_p, gold_p, top=0.22, wraps=1, wrap_paint=white_p, ease_top=0.012)
-    entries.append(assemble_garment(gid_f, 'Solar Eclipse Plasma-Rimmed Steps', 'feet', parts_f))
+    parts_f = boots(gid_f, fiss_limb_p, gold_p, top=0.25, wraps=0, ease_top=0.024)
+    for fp in parts_f:
+        fp.vfx = dict(magma_vfx)
+    entries.append(assemble_garment(gid_f, 'Solar Eclipse Obsidian & Solar-Gold Sabatons', 'feet', parts_f))
     return entries
 
 

@@ -9,9 +9,14 @@ Run standalone to compile all `.glb` + `.morph.bin` pieces and emit `dasri_manif
     python tools/garments/cultures/dasri.py
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+os.environ.setdefault('MKL_NUM_THREADS', '1')
+os.environ.setdefault('OMP_NUM_THREADS', '1')
 
 CULTURES_DIR = Path(__file__).resolve().parent
 ROOT = CULTURES_DIR.parents[2]  # core/charactermodels

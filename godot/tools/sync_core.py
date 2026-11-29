@@ -55,6 +55,10 @@ for _b in _BODIES:
     if os.path.isdir(_pd):
         PAIRS += [(f"{_CH}/pieces/{_b}/{f}", f"godot/data/characters/pieces/{_b}/{f}")
                   for f in sorted(os.listdir(_pd)) if f.endswith(".glb") or f.endswith(".gshapes.bin")]
+for _src, _dst in ((f"{_CH}/pieces/phil.glb", "godot/data/characters/phil.glb"),
+                   (f"{_CH}/pieces/vehicles/fauna_rigged.glb", "godot/data/vehicles/fauna_rigged.glb")):
+    if os.path.exists(os.path.join(REPO, _src)):
+        PAIRS.append((_src, _dst))
 
 drift = [(a, b) for a, b in PAIRS if not os.path.exists(os.path.join(REPO, b))
          or not filecmp.cmp(os.path.join(REPO, a), os.path.join(REPO, b), shallow=False)]

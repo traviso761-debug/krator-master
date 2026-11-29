@@ -2044,19 +2044,19 @@
    "src": "Meshy_AI_lizardman_crossbow_20261106_texture_6b2e2e5a",
    "support": [
     0.0,
-    0.075,
-    0.1,
+    0.045,
+    0.08,
     0.0,
-    0.075,
-    0.3
+    0.045,
+    0.24
    ],
    "stock": [
     0.0,
-    0.04,
-    -0.13,
+    0.02,
+    -0.1,
     0.0,
-    0.04,
-    -0.27,
+    0.02,
+    -0.34,
     0.035,
     0.0175,
     0.045
@@ -3297,6 +3297,4518 @@
    "culture_label": "Chichani (Voth)",
    "subset": "Tzintzun",
    "kind": "shield"
+  },
+  {
+   "id": "msh_painted_woomera_dart",
+   "label": "Painted Men Rarrk Woomera & Willow Dart",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_painted_woomera_dart.glb",
+   "grip": "fist",
+   "people": "painted_men",
+   "culture_label": "Painted Men",
+   "subset": "Payntja-Mana Arms",
+   "src": "build_utari_painted_arms.py",
+   "support": [
+    0.0,
+    0.18,
+    0.025,
+    0.0,
+    0.48,
+    0.025
+   ],
+   "blade": [
+    0.55,
+    0.85
+   ]
+  },
+  {
+   "id": "msh_painted_rarrk_club",
+   "label": "Painted Men Rarrk Lil-Lil War-Club",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_painted_rarrk_club.glb",
+   "grip": "fist",
+   "people": "painted_men",
+   "culture_label": "Painted Men",
+   "subset": "Payntja-Mana Arms",
+   "src": "build_utari_painted_arms.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.34,
+    0.0
+   ],
+   "blade": [
+    0.38,
+    0.64
+   ]
+  },
+  {
+   "id": "msh_painted_bark_shield",
+   "label": "Painted Men Stencilled-Hand Bark Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_painted_bark_shield.glb",
+   "grip": "fist",
+   "people": "painted_men",
+   "culture_label": "Painted Men",
+   "subset": "Payntja-Mana Arms",
+   "src": "build_utari_painted_arms.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_timpar_double_dagger",
+   "label": "Timpar-Kuran Double-Bladed Crest Dagger",
+   "hand": "R",
+   "kind": "dagger",
+   "glb": "pieces/props/msh_timpar_double_dagger.glb",
+   "grip": "fist",
+   "people": "timpar_kuran",
+   "culture_label": "Timpar-Kuran",
+   "subset": "Timpar-Kuran Arms",
+   "src": "build_utari_painted_arms.py",
+   "blade": [
+    0.06,
+    0.42
+   ]
+  },
+  {
+   "id": "msh_timpar_totem_warclub",
+   "label": "Timpar-Kuran Formline Nephrite War-Club",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_timpar_totem_warclub.glb",
+   "grip": "fist",
+   "people": "timpar_kuran",
+   "culture_label": "Timpar-Kuran",
+   "subset": "Timpar-Kuran Arms",
+   "src": "build_utari_painted_arms.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.38,
+    0.0
+   ],
+   "blade": [
+    0.44,
+    0.7
+   ]
+  },
+  {
+   "id": "msh_timpar_baleen_bow",
+   "label": "Timpar-Kuran Baleen-Backed Recurve Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_timpar_baleen_bow.glb",
+   "grip": "fist",
+   "people": "timpar_kuran",
+   "culture_label": "Timpar-Kuran",
+   "subset": "Timpar-Kuran Arms",
+   "src": "build_utari_painted_arms.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.652,
+    -0.09,
+    0.0,
+    -0.652,
+    -0.09
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_timpar_formline_shield",
+   "label": "Timpar-Kuran Storm-Bird Formline Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_timpar_formline_shield.glb",
+   "grip": "fist",
+   "people": "timpar_kuran",
+   "culture_label": "Timpar-Kuran",
+   "subset": "Timpar-Kuran Arms",
+   "src": "build_utari_painted_arms.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_hueru_toggle_harpoon",
+   "label": "Hueru-Kuran Nephrite Toggle Harpoon",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_hueru_toggle_harpoon.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Hueru-Kuran",
+   "subset": "Hueru-Kuran Arms",
+   "src": "build_utari_painted_arms.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.74,
+    0.0
+   ],
+   "blade": [
+    0.86,
+    1.268
+   ]
+  },
+  {
+   "id": "msh_hueru_whalebone_club",
+   "label": "Hueru-Kuran Leviathan Jawbone Patu Club",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_hueru_whalebone_club.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Hueru-Kuran",
+   "subset": "Hueru-Kuran Arms",
+   "src": "build_utari_painted_arms.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.28,
+    0.0
+   ],
+   "blade": [
+    0.24,
+    0.63
+   ]
+  },
+  {
+   "id": "msh_hueru_nephrite_shield",
+   "label": "Hueru-Kuran Baleen-Nephrite Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_hueru_nephrite_shield.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Hueru-Kuran",
+   "subset": "Hueru-Kuran Arms",
+   "src": "build_utari_painted_arms.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_hayrant_insulator_staff",
+   "label": "Hayrant Mirabilis Insulator Shock-Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_hayrant_insulator_staff.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_utari_painted_arms.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.68,
+    0.0
+   ],
+   "blade": [
+    0.74,
+    1.235
+   ]
+  },
+  {
+   "id": "msh_hayrant_makiri_sword",
+   "label": "Hayrant Silver-Applique Makiri Backsword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_hayrant_makiri_sword.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_utari_painted_arms.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.075,
+    0.74
+   ]
+  },
+  {
+   "id": "msh_hayrant_cyber_tate",
+   "label": "Hayrant Cyber-Formline Highland Tate Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_hayrant_cyber_tate.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_utari_painted_arms.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_iziz_talia_scutum",
+   "label": "Iziz Talia Scutum",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_scutum.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_scutum_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_iziz_talia_oval_shield",
+   "label": "Iziz Talia Oval Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_oval_shield.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_oval_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_iziz_talia_clipeus",
+   "label": "Iziz Talia Clipeus",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_clipeus.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_clipeus_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_iziz_talia_buckler",
+   "label": "Iziz Talia Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_buckler.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_buckler_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_iziz_talia_baton",
+   "label": "Iziz Talia Baton",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_iziz_talia_baton.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_baton_20261129_texture_remesh_tri.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.392,
+    0.0
+   ],
+   "blade": [
+    0.49,
+    0.625
+   ]
+  },
+  {
+   "id": "msh_iziz_talia_pugio",
+   "label": "Iziz Talia Pugio",
+   "hand": "R",
+   "kind": "dagger",
+   "glb": "pieces/props/msh_iziz_talia_pugio.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_pugio_20261129_texture_remesh_tri.glb",
+   "sheath": "msh_iziz_talia_pugio_scabbard",
+   "blade": [
+    0.05,
+    0.345
+   ]
+  },
+  {
+   "id": "msh_iziz_talia_pugio_scabbard",
+   "label": "Iziz Talia Pugio Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_iziz_talia_pugio_scabbard.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_pugio_scabbard_20261129_texture_remesh_tri.glb",
+   "for_weapon": "msh_iziz_talia_pugio"
+  },
+  {
+   "id": "msh_iziz_talia_spatha_scabbard",
+   "label": "Iziz Talia Spatha Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_iziz_talia_spatha_scabbard.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_spatha_scabbard_20261129_texture_remesh_tri.glb",
+   "for_weapon": "msh_iziz_talia_spatha"
+  },
+  {
+   "id": "msh_iziz_talia_pilum",
+   "label": "Iziz Talia Pilum",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_iziz_talia_pilum.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_pilum_20261129_texture_remesh_tri.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.784,
+    0.0
+   ],
+   "blade": [
+    0.923,
+    1.268
+   ]
+  },
+  {
+   "id": "msh_voth_drum_rail_sword",
+   "label": "Voth Drum Rail Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_voth_drum_rail_sword.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "Meshy_AI_voth_drum_rail_sword_base_20261129_image-to-3d-texture.glb",
+   "sheath": "msh_voth_drum_rail_sword_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.059,
+    0.815
+   ]
+  },
+  {
+   "id": "msh_voth_drum_rail_sword_scabbard",
+   "label": "Voth Drum Rail Sword Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_voth_drum_rail_sword_scabbard.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "Meshy_AI_voth_drum_rail_sword_scabbard_base_20261129_image-to-3d-texture.glb",
+   "for_weapon": "msh_voth_drum_rail_sword"
+  },
+  {
+   "id": "msh_voth_drum_barrel_shield",
+   "label": "Voth Drum Barrel Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_drum_barrel_shield.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "Meshy_AI_voth_drum_barrel_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_drum_panel_shield",
+   "label": "Voth Drum Panel Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_drum_panel_shield.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "Meshy_AI_voth_drum_panel_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_drum_tower_panel_shield",
+   "label": "Voth Drum Tower Panel Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_drum_tower_panel_shield.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "Meshy_AI_voth_drum_tower_panel_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_drum_door_shield",
+   "label": "Voth Drum Door Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_drum_door_shield.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "Meshy_AI_voth_drum_door_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_drum_hubcap_shield",
+   "label": "Voth Drum Hubcap Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_drum_hubcap_shield.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "Meshy_AI_voth_drum_hubcap_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_elegant_kilij",
+   "label": "Voth Elegant Kilij",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/msh_voth_elegant_kilij.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "Meshy_AI_voth_elegant_kilij_20261129_texture_remesh_tri.glb",
+   "sheath": "msh_voth_elegant_kilij_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.05,
+    0.868
+   ]
+  },
+  {
+   "id": "msh_voth_elegant_kilij_scabbard",
+   "label": "Voth Elegant Kilij Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_voth_elegant_kilij_scabbard.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "Meshy_AI_voth_elegant_kilij_scabbard_20261129_texture_remesh_tri.glb",
+   "for_weapon": "msh_voth_elegant_kilij"
+  },
+  {
+   "id": "msh_voth_elegant_sword",
+   "label": "Voth Elegant Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_voth_elegant_sword.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "Meshy_AI_voth_elegant_sword_base_20261129_image-to-3d-texture.glb",
+   "sheath": "msh_voth_elegant_sword_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.059,
+    0.86
+   ]
+  },
+  {
+   "id": "msh_voth_elegant_sword_scabbard",
+   "label": "Voth Elegant Sword Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_voth_elegant_sword_scabbard.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "Meshy_AI_voth_elegant_sword_scabbard_base_20261129_image-to-3d-texture.glb",
+   "for_weapon": "msh_voth_elegant_sword"
+  },
+  {
+   "id": "msh_voth_elegant_spear",
+   "label": "Voth Elegant Spear",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_voth_elegant_spear.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "Meshy_AI_voth_elegant_spear_base_20261129_image-to-3d-texture.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.589,
+    0.0
+   ],
+   "blade": [
+    0.693,
+    1.287
+   ]
+  },
+  {
+   "id": "msh_voth_elegant_composite_bow",
+   "label": "Voth Elegant Composite Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_voth_elegant_composite_bow.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "Meshy_AI_voth_elegant_composite_bow_base_20261129_image-to-3d-texture.glb",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.659,
+    -0.119,
+    0.0,
+    -0.659,
+    -0.119
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_voth_elegant_rectangular_shield",
+   "label": "Voth Elegant Rectangular Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_elegant_rectangular_shield.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "Meshy_AI_voth_elegant_rectangu_1129112415_texture.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_elegant_oval_shield",
+   "label": "Voth Elegant Oval Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_elegant_oval_shield.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "voth_elegant_oval_shi.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_elegant_kalkan",
+   "label": "Voth Elegant Kalkan",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_elegant_kalkan.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "voth_elegant_kalkan.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_isl_tebutebu_sword",
+   "label": "Islander Tebutebu Shark-Tooth Greatsword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_isl_tebutebu_sword.glb",
+   "grip": "fist",
+   "people": "islanders",
+   "culture_label": "Ring Sea Islanders",
+   "subset": "Islander Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.08,
+    0.84
+   ]
+  },
+  {
+   "id": "msh_isl_valapo_war_paddle",
+   "label": "Islander Hinggi-Ikat Valapo War-Paddle Spear",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_isl_valapo_war_paddle.glb",
+   "grip": "fist",
+   "people": "islanders",
+   "culture_label": "Ring Sea Islanders",
+   "subset": "Islander Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.45,
+    0.0
+   ],
+   "blade": [
+    0.48,
+    1.22
+   ]
+  },
+  {
+   "id": "msh_isl_kapkap_shield",
+   "label": "Islander Kapkap Sunburst Rattan Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_isl_kapkap_shield.glb",
+   "grip": "fist",
+   "people": "islanders",
+   "culture_label": "Ring Sea Islanders",
+   "subset": "Islander Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_dasri_nimcha_sabre",
+   "label": "Dasri Silver-Niello Nimcha Sabre",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/msh_dasri_nimcha_sabre.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Dasri Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.068,
+    0.83
+   ]
+  },
+  {
+   "id": "msh_dasri_jezail_musket",
+   "label": "Dasri Pearl-Inlaid Jezail Flintlock Musket",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_dasri_jezail_musket.glb",
+   "grip": "trigger",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Dasri Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_dasri_oryx_buckler",
+   "label": "Dasri Boiled-Oryx & Sadu Round Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_dasri_oryx_buckler.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Dasri Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_hist_procrastinator_staff",
+   "label": "Historian Procrastinator Chronometer Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_hist_procrastinator_staff.glb",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Longsong Monastic Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.7,
+    0.0
+   ],
+   "blade": [
+    0.8,
+    1.25
+   ]
+  },
+  {
+   "id": "msh_hist_ink_hook_sword",
+   "label": "Historian Blued-Steel Monastic Hook-Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_hist_ink_hook_sword.glb",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Longsong Monastic Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.08,
+    0.75
+   ]
+  },
+  {
+   "id": "msh_hist_mandala_buckler",
+   "label": "Historian Dharma-Gear Mandala Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_hist_mandala_buckler.glb",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Longsong Monastic Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_jimjam_katar_dagger",
+   "label": "Jimjam Koftgari Horological Katar Dagger",
+   "hand": "R",
+   "kind": "dagger",
+   "glb": "pieces/props/msh_jimjam_katar_dagger.glb",
+   "grip": "fist",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Jimjam Concordance Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "blade": [
+    0.06,
+    0.36
+   ]
+  },
+  {
+   "id": "msh_jimjam_talwar_sabre",
+   "label": "Jimjam Teal-Enamel Gear Talwar Sabre",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/msh_jimjam_talwar_sabre.glb",
+   "grip": "fist",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Jimjam Concordance Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.065,
+    0.82
+   ]
+  },
+  {
+   "id": "msh_jimjam_dhal_shield",
+   "label": "Jimjam Black-Lacquer Optical-Lens Dhal Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_jimjam_dhal_shield.glb",
+   "grip": "fist",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Jimjam Concordance Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_geo_tuning_fork_staff",
+   "label": "Geomancer Opal-Geode Tuning-Fork Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_geo_tuning_fork_staff.glb",
+   "grip": "fist",
+   "people": "geomancers",
+   "culture_label": "Geomancers",
+   "subset": "Lithomancer Guild Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.7,
+    0.0
+   ],
+   "blade": [
+    0.82,
+    1.26
+   ]
+  },
+  {
+   "id": "msh_geo_strata_pick_hammer",
+   "label": "Geomancer Contour-Basalt Strata Pick-Hammer",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/msh_geo_strata_pick_hammer.glb",
+   "grip": "fist",
+   "people": "geomancers",
+   "culture_label": "Geomancers",
+   "subset": "Lithomancer Guild Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.42,
+    0.0
+   ],
+   "blade": [
+    0.5,
+    0.73
+   ]
+  },
+  {
+   "id": "msh_geo_astrolabe_shield",
+   "label": "Geomancer Contour-Basalt Astrolabe Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_geo_astrolabe_shield.glb",
+   "grip": "fist",
+   "people": "geomancers",
+   "culture_label": "Geomancers",
+   "subset": "Lithomancer Guild Arms",
+   "src": "build_cultural_arms_wave_a.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_frog_trident_gig",
+   "label": "Frogman Bronze Barbed Fen Trident-Gig",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_frog_trident_gig.glb",
+   "grip": "fist",
+   "people": "frogmen",
+   "culture_label": "Frogmen",
+   "subset": "Fen & Thunderdome Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.72,
+    0.0
+   ],
+   "blade": [
+    0.8,
+    1.26
+   ]
+  },
+  {
+   "id": "msh_frog_thunderdome_sawclub",
+   "label": "Frogman Thunderdome Sawblade & Jawbone Club",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_frog_thunderdome_sawclub.glb",
+   "grip": "fist",
+   "people": "frogmen",
+   "culture_label": "Frogmen",
+   "subset": "Fen & Thunderdome Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.32,
+    0.0
+   ],
+   "blade": [
+    0.36,
+    0.7
+   ]
+  },
+  {
+   "id": "msh_frog_lilypad_shield",
+   "label": "Frogman Carapace & Lilypad Notched Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_frog_lilypad_shield.glb",
+   "grip": "fist",
+   "people": "frogmen",
+   "culture_label": "Frogmen",
+   "subset": "Fen & Thunderdome Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_kimr_aurochs_labrys",
+   "label": "Kimr Aurochs-Crowned Bronze Labrys Axe",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/msh_kimr_aurochs_labrys.glb",
+   "grip": "fist",
+   "people": "kimr",
+   "culture_label": "Kimr",
+   "subset": "Labyrinth Canyon Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.4,
+    0.0
+   ],
+   "blade": [
+    0.44,
+    0.78
+   ]
+  },
+  {
+   "id": "msh_kimr_labyrinth_shield",
+   "label": "Kimr Aurochs-Horn Labyrinth Oxhide Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_kimr_labyrinth_shield.glb",
+   "grip": "fist",
+   "people": "kimr",
+   "culture_label": "Kimr",
+   "subset": "Labyrinth Canyon Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_fell_lochaber_axe",
+   "label": "Fellgang Copper-Bronze Lochaber Pole-Axe",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_fell_lochaber_axe.glb",
+   "grip": "fist",
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.64,
+    0.0
+   ],
+   "blade": [
+    0.68,
+    1.28
+   ]
+  },
+  {
+   "id": "msh_fell_slate_targe",
+   "label": "Fellgang Verdigris-Copper & Slate Spiked Targe",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_fell_slate_targe.glb",
+   "grip": "fist",
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_yusar_shumar_notched_blade",
+   "label": "Shumari Sword-Caste Crimson-Notched Blade",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_yusar_shumar_notched_blade.glb",
+   "grip": "fist",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.08,
+    0.84
+   ]
+  },
+  {
+   "id": "msh_yusar_carcosa_halberd",
+   "label": "Carcosan Pale-Gold & Obsidian Crescent Halberd",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_yusar_carcosa_halberd.glb",
+   "grip": "fist",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.72,
+    0.0
+   ],
+   "blade": [
+    0.78,
+    1.32
+   ]
+  },
+  {
+   "id": "msh_yusar_pallid_aegis",
+   "label": "Carcosan Obsidian & Pallid-Mask Tower Aegis",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_yusar_pallid_aegis.glb",
+   "grip": "fist",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_arena_retiarius_trident",
+   "label": "Arena Hill Retiarius Bronze Fuscina Trident",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_arena_retiarius_trident.glb",
+   "grip": "fist",
+   "people": "captives_and_arena",
+   "culture_label": "Captives & Arena",
+   "subset": "Gladiator Panoply",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.72,
+    0.0
+   ],
+   "blade": [
+    0.82,
+    1.28
+   ]
+  },
+  {
+   "id": "msh_arena_span_bone_gladius",
+   "label": "Span Arena Megafauna-Bone & Copper Gladius",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_arena_span_bone_gladius.glb",
+   "grip": "fist",
+   "people": "captives_and_arena",
+   "culture_label": "Captives & Arena",
+   "subset": "Gladiator Panoply",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.08,
+    0.7
+   ]
+  },
+  {
+   "id": "msh_mariner_boarding_cutlass",
+   "label": "Ring Sea Mariner Brass-Basket Boarding Cutlass",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/msh_mariner_boarding_cutlass.glb",
+   "grip": "fist",
+   "people": "ring_sea_mariners",
+   "culture_label": "Ring Sea Mariners",
+   "subset": "Corsair Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.065,
+    0.75
+   ]
+  },
+  {
+   "id": "msh_screamer_megaphone_maul",
+   "label": "Screamer Hexahedron Megaphone War-Maul",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_screamer_megaphone_maul.glb",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.42,
+    0.0
+   ],
+   "blade": [
+    0.48,
+    0.76
+   ]
+  },
+  {
+   "id": "msh_mutant_biogel_cleaver",
+   "label": "Valley Mutant Osteoderm & Biogel Vat-Cleaver",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/msh_mutant_biogel_cleaver.glb",
+   "grip": "fist",
+   "people": "valley_mutants",
+   "culture_label": "Valley Mutants & Cults",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.3,
+    0.0
+   ],
+   "blade": [
+    0.34,
+    0.74
+   ]
+  },
+  {
+   "id": "msh_iziz_talia_spatha",
+   "label": "Iziz Talia Spatha",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_iziz_talia_spatha.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_spatha_20261129_texture_remesh_tri.glb",
+   "sheath": "msh_iziz_talia_spatha_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.058,
+    0.825
+   ]
+  },
+  {
+   "id": "msh_iziz_talia_gladius",
+   "label": "Iziz Talia Gladius",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_iziz_talia_gladius.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_gladius_20261129_texture_remesh_tri.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.05,
+    0.655
+   ]
+  },
+  {
+   "id": "msh_iziz_talia_tower_shield",
+   "label": "Iziz Talia Tower Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_tower_shield.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_tower_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_elegant_buckler",
+   "label": "Voth Elegant Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_elegant_buckler.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "Meshy_AI_voth_elegant_buckler_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_elegant_tower_shield",
+   "label": "Voth Elegant Tower Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_voth_elegant_tower_shield.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "Meshy_AI_voth_elegant_tower_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_voth_drum_curved_blade",
+   "label": "Voth Drum Curved Blade",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/msh_voth_drum_curved_blade.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "Meshy_AI_voth_drum_curved_blade_20261129_texture_remesh_tri.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.056,
+    0.884
+   ]
+  },
+  {
+   "id": "msh_voth_drum_signpost_staff",
+   "label": "Voth Drum Signpost Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_voth_drum_signpost_staff.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "Meshy_AI_voth_drum_signpost_staff_20261129_texture_remesh_tri.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.666,
+    0.0
+   ],
+   "blade": [
+    0.783,
+    1.248
+   ]
+  },
+  {
+   "id": "msh_ash_nomad_crescent_blade",
+   "label": "Ash-Nomad Crescent Blade",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/msh_ash_nomad_crescent_blade.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "Meshy_AI_ash_nomads_crescent_blade_20261129_texture.glb",
+   "sheath": "msh_ash_nomad_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.055,
+    0.635
+   ]
+  },
+  {
+   "id": "msh_ash_nomad_obsidian_blade",
+   "label": "Ash-Nomad Obsidian Blade",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_ash_nomad_obsidian_blade.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "Meshy_AI_ash_nomads_obsidian_blade_20261129_texture.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.056,
+    0.7
+   ]
+  },
+  {
+   "id": "msh_ash_nomad_hatchet",
+   "label": "Ash-Nomad Hatchet",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/msh_ash_nomad_hatchet.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "Meshy_AI_ash_nomads_ash_hatchet_20261129_texture.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.452,
+    0.0
+   ],
+   "blade": [
+    0.565,
+    0.665
+   ]
+  },
+  {
+   "id": "msh_ash_nomad_herding_staff",
+   "label": "Ash-Nomad Herding Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_ash_nomad_herding_staff.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_herding_st.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.761,
+    0.0
+   ],
+   "blade": [
+    0.895,
+    1.235
+   ]
+  },
+  {
+   "id": "msh_ash_nomad_scabbard",
+   "label": "Ash-Nomad Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_ash_nomad_scabbard.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_scabbard.glb",
+   "for_weapon": "msh_ash_nomad_crescent_blade"
+  },
+  {
+   "id": "msh_ash_nomad_curved_shield",
+   "label": "Ash-Nomad Scarab Curved Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_ash_nomad_curved_shield.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_curved_shi.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_ash_nomad_oval_shell_shield",
+   "label": "Ash-Nomad Oval Shell Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_ash_nomad_oval_shell_shield.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_oval_shell.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_ash_nomad_round_shield",
+   "label": "Ash-Nomad Round Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_ash_nomad_round_shield.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_round_shie.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_ash_nomad_buckler",
+   "label": "Ash-Nomad Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_ash_nomad_buckler.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_buckler.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_ash_nomad_tall_panel_shield",
+   "label": "Ash-Nomad Tall Panel Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_ash_nomad_tall_panel_shield.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru (Throne Ash-Nomads)",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_tall_panel.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_jungle_straight_sword",
+   "label": "Hyperjungle Vine-Hilt Straight Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_jungle_straight_sword.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_straight_prop.glb",
+   "sheath": "msh_jungle_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.055,
+    0.865
+   ]
+  },
+  {
+   "id": "msh_jungle_scabbard",
+   "label": "Hyperjungle Woven Bark Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_jungle_scabbard.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_scabbard.glb",
+   "for_weapon": "msh_jungle_straight_sword"
+  },
+  {
+   "id": "msh_jungle_machete",
+   "label": "Hyperjungle Canopy Machete",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/msh_jungle_machete.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_machete_prop.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.05,
+    0.771
+   ]
+  },
+  {
+   "id": "msh_jungle_hatchet",
+   "label": "Hyperjungle Vine-Lashed Hatchet",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/msh_jungle_hatchet.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_hatchet_prop.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.455,
+    0.0
+   ],
+   "blade": [
+    0.568,
+    0.668
+   ]
+  },
+  {
+   "id": "msh_jungle_baton",
+   "label": "Hyperjungle Ironwood Baton",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_jungle_baton.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_baton.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.38,
+    0.0
+   ],
+   "blade": [
+    0.351,
+    0.64
+   ]
+  },
+  {
+   "id": "msh_jungle_staff",
+   "label": "Hyperjungle Canopy Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_jungle_staff.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_staff.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.697,
+    0.0
+   ],
+   "blade": [
+    0.82,
+    1.235
+   ]
+  },
+  {
+   "id": "msh_jungle_woven_shield",
+   "label": "Hyperjungle Woven Rattan Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_jungle_woven_shield.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_woven_shield.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_jungle_bark_shield",
+   "label": "Hyperjungle Bark & Frond Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_jungle_bark_shield.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_bark_shield.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_jungle_curved_shield",
+   "label": "Hyperjungle Curved Parrying Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_jungle_curved_shield.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_curved_shield.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_jungle_leaf_panel_shield",
+   "label": "Hyperjungle Leaf-Panel Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_jungle_leaf_panel_shield.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Hyperjungle)",
+   "subset": "Hyperjungle Canopy Arms",
+   "src": "jungle_leaf_panel_shi.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_chevron_composite_bow",
+   "label": "Dasri Juss-Chevron Composite Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_chevron_composite_bow.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_composite_bow.glb",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.642,
+    -0.128,
+    0.0,
+    -0.642,
+    -0.128
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_chevron_mace",
+   "label": "Dasri Juss-Chevron Flanged Mace",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_chevron_mace.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_mace.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.404,
+    0.0
+   ],
+   "blade": [
+    0.505,
+    0.61
+   ]
+  },
+  {
+   "id": "msh_chevron_spear",
+   "label": "Dasri Juss-Chevron Spear",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_chevron_spear.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_spear.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.749,
+    0.0
+   ],
+   "blade": [
+    0.881,
+    1.261
+   ]
+  },
+  {
+   "id": "msh_chevron_straight_sword",
+   "label": "Dasri Juss-Chevron Straight Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_chevron_straight_sword.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_straight_swor.glb",
+   "sheath": "msh_chevron_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.058,
+    0.81
+   ]
+  },
+  {
+   "id": "msh_chevron_scabbard",
+   "label": "Dasri Juss-Chevron Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_chevron_scabbard.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_scabbard.glb",
+   "for_weapon": "msh_chevron_straight_sword"
+  },
+  {
+   "id": "msh_chevron_curved_saber",
+   "label": "Dasri Juss-Chevron Curved Saber",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/msh_chevron_curved_saber.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_curved_saber.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.057,
+    0.89
+   ]
+  },
+  {
+   "id": "msh_tungang_drill_hub_shield",
+   "label": "Tungang Drill-Hub Buckler Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_tungang_drill_hub_shield.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Tungang Line Salvage",
+   "src": "tungangs_drill_hub_sh.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_tungang_mesh_shield",
+   "label": "Tungang Wire-Mesh Viewport Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_tungang_mesh_shield.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Tungang Line Salvage",
+   "src": "tungangs_mesh_shield.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_tungang_mine_door_shield",
+   "label": "Tungang Mine-Door Pavise Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_tungang_mine_door_shield.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Tungang Line Salvage",
+   "src": "tungangs_mine_door_sh.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_tungang_timber_rail_shield",
+   "label": "Tungang Timber-Rail Mantlet Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_tungang_timber_rail_shield.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Tungang Line Salvage",
+   "src": "tungangs_timber_rail_.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_tungang_mining_pick",
+   "label": "Tungang Heavy Line-Mining Pickaxe",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/msh_tungang_mining_pick.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Tungang Line Salvage",
+   "src": "tungangs_mining_pick.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.489,
+    0.0
+   ],
+   "blade": [
+    0.611,
+    0.731
+   ]
+  },
+  {
+   "id": "msh_tungang_mining_hammer",
+   "label": "Tungang Sledge & Ballast Hammer",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_tungang_mining_hammer.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Tungang Line Salvage",
+   "src": "tungangs_mining_hamme.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.492,
+    0.0
+   ],
+   "blade": [
+    0.614,
+    0.714
+   ]
+  },
+  {
+   "id": "msh_tungang_splitting_wedge",
+   "label": "Tungang Rock-Splitting Gad Club",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_tungang_splitting_wedge.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Tungang Line Salvage",
+   "src": "tungangs_wedge.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.31,
+    0.0
+   ],
+   "blade": [
+    0.388,
+    0.568
+   ]
+  },
+  {
+   "id": "msh_tungang_pry_bar",
+   "label": "Tungang Heavy Track-Wrecking Prybar",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_tungang_pry_bar.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Tungang Line Salvage",
+   "src": "tungangs_pry_bar.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.554,
+    0.0
+   ],
+   "blade": [
+    0.693,
+    0.793
+   ]
+  },
+  {
+   "id": "msh_tungang_lamp_staff",
+   "label": "Tungang Caged Tunnel-Lamp Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_tungang_lamp_staff.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Tungang Line Salvage",
+   "src": "tungangs_lamp_staff.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.881,
+    0.0
+   ],
+   "blade": [
+    1.037,
+    1.222
+   ]
+  },
+  {
+   "id": "msh_rep_roketstad_rifled_musket",
+   "label": "Roketstad Rifled Bayonet Musket",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_rep_roketstad_rifled_musket.glb",
+   "grip": "trigger",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "subset": "Republic Firearms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_clan_salpetervik_bronze_arquebus",
+   "label": "Salpetervik Cast-Bronze Matchlock Arquebus",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_clan_salpetervik_bronze_arquebus.glb",
+   "grip": "trigger",
+   "people": "rustic_clansmen",
+   "culture_label": "Free Clans",
+   "subset": "Free Clans Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_izani_aidol_voltigeur_musket",
+   "label": "Aidol Voltigeur Brass-Lock Rifle",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_izani_aidol_voltigeur_musket.glb",
+   "grip": "trigger",
+   "people": "izani",
+   "culture_label": "Izani",
+   "subset": "Imperial & March Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_izani_legion_manuballista",
+   "label": "Izani Legion Torsion Manuballista",
+   "hand": "R",
+   "kind": "crossbow",
+   "glb": "pieces/props/msh_izani_legion_manuballista.glb",
+   "grip": "trigger",
+   "people": "izani",
+   "culture_label": "Izani",
+   "subset": "Imperial & March Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.055,
+    0.1,
+    0.0,
+    0.055,
+    0.28
+   ],
+   "stock": [
+    0.0,
+    0.035,
+    -0.11,
+    0.0,
+    0.035,
+    -0.33,
+    0.035,
+    0.0175,
+    0.045
+   ]
+  },
+  {
+   "id": "msh_voth_janissary_solar_tufek",
+   "label": "Vothic Janissary Gilded Solar Tufek",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_voth_janissary_solar_tufek.glb",
+   "grip": "trigger",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Firearms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_voth_drum_boiler_blunderbuss",
+   "label": "Drum Boiler-Pipe Bell Blunderbuss",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_voth_drum_boiler_blunderbuss.glb",
+   "grip": "trigger",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Arcology Salvage Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_voth_torus_leafspring_arbalest",
+   "label": "Torus Truck Leaf-Spring Arbalest",
+   "hand": "R",
+   "kind": "crossbow",
+   "glb": "pieces/props/msh_voth_torus_leafspring_arbalest.glb",
+   "grip": "trigger",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Arcology Salvage Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.055,
+    0.1,
+    0.0,
+    0.055,
+    0.28
+   ],
+   "stock": [
+    0.0,
+    0.035,
+    -0.11,
+    0.0,
+    0.035,
+    -0.33,
+    0.035,
+    0.0175,
+    0.045
+   ]
+  },
+  {
+   "id": "msh_xanadu_concession_toradar",
+   "label": "Xanadu Lotus-Muzzle Concession Toradar",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_xanadu_concession_toradar.glb",
+   "grip": "trigger",
+   "people": "xanadu",
+   "culture_label": "Xanadu",
+   "subset": "Xanadu Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_eternian_sanctum_tanegashima",
+   "label": "Eternian Urushi & Celadon Tanegashima",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_eternian_sanctum_tanegashima.glb",
+   "grip": "trigger",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_hayrant_kep_saltpeter_musket",
+   "label": "Kep-Kotan Porcelain-Spark Wall Musket",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_hayrant_kep_saltpeter_musket.glb",
+   "grip": "trigger",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_tabisti_verge_arquebus",
+   "label": "Tabisti Zellige-Inlaid Verge Arquebus",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_tabisti_verge_arquebus.glb",
+   "grip": "trigger",
+   "people": "tabisti",
+   "culture_label": "Tabisti",
+   "subset": "Tabisti Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_jimjam_horological_wheellock",
+   "label": "Jimjam Scoped Horological Wheellock Rifle",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_jimjam_horological_wheellock.glb",
+   "grip": "trigger",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Jimjam Concordance Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_yuni_butte_compound_arbalest",
+   "label": "Yuni Butte Eccentric-Cam Compound Arbalest",
+   "hand": "R",
+   "kind": "crossbow",
+   "glb": "pieces/props/msh_yuni_butte_compound_arbalest.glb",
+   "grip": "trigger",
+   "people": "yuni",
+   "culture_label": "Yuni",
+   "subset": "Yuni Butte Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.055,
+    0.1,
+    0.0,
+    0.055,
+    0.28
+   ],
+   "stock": [
+    0.0,
+    0.035,
+    -0.11,
+    0.0,
+    0.035,
+    -0.33,
+    0.035,
+    0.0175,
+    0.045
+   ]
+  },
+  {
+   "id": "msh_yusar_voltaic_ley_rifle",
+   "label": "Carcosa Leyden-Jar Voltaic Discharge Rifle",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_yusar_voltaic_ley_rifle.glb",
+   "grip": "trigger",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_hist_longsong_repeating_crossbow",
+   "label": "Longsong Monastic Repeating Crossbow",
+   "hand": "R",
+   "kind": "crossbow",
+   "glb": "pieces/props/msh_hist_longsong_repeating_crossbow.glb",
+   "grip": "trigger",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Longsong Monastic Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.055,
+    0.1,
+    0.0,
+    0.055,
+    0.28
+   ],
+   "stock": [
+    0.0,
+    0.035,
+    -0.11,
+    0.0,
+    0.035,
+    -0.33,
+    0.035,
+    0.0175,
+    0.045
+   ]
+  },
+  {
+   "id": "msh_tungang_pneumatic_bolt_driver",
+   "label": "Tungang Pneumatic Rail-Spike Driver",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_tungang_pneumatic_bolt_driver.glb",
+   "grip": "trigger",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Line Tunnel Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_caravan_brass_blunderbuss",
+   "label": "Caravan Brass Trumpet-Muzzle Blunderbuss",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_caravan_brass_blunderbuss.glb",
+   "grip": "trigger",
+   "people": "catch_twins_caravaneers",
+   "culture_label": "Catch & Twins Caravaneers",
+   "subset": "Caravan Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_fell_blakhed_cliff_crossbow",
+   "label": "Blakhed Whalebone & Copper Cliff Crossbow",
+   "hand": "R",
+   "kind": "crossbow",
+   "glb": "pieces/props/msh_fell_blakhed_cliff_crossbow.glb",
+   "grip": "trigger",
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.055,
+    0.1,
+    0.0,
+    0.055,
+    0.28
+   ],
+   "stock": [
+    0.0,
+    0.035,
+    -0.11,
+    0.0,
+    0.035,
+    -0.33,
+    0.035,
+    0.0175,
+    0.045
+   ]
+  },
+  {
+   "id": "msh_bandit_camel_jezail",
+   "label": "Outlaw Coin-Studded Camel Jezail",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_bandit_camel_jezail.glb",
+   "grip": "trigger",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_bandit_salvage_arbalest",
+   "label": "Shipbreaker Hull-Plate Salvage Arbalest",
+   "hand": "R",
+   "kind": "crossbow",
+   "glb": "pieces/props/msh_bandit_salvage_arbalest.glb",
+   "grip": "trigger",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.055,
+    0.1,
+    0.0,
+    0.055,
+    0.28
+   ],
+   "stock": [
+    0.0,
+    0.035,
+    -0.11,
+    0.0,
+    0.035,
+    -0.33,
+    0.035,
+    0.0175,
+    0.045
+   ]
+  },
+  {
+   "id": "msh_mariner_dragon_lantaka",
+   "label": "Corsair Sea-Dragon Bronze Lantaka",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_mariner_dragon_lantaka.glb",
+   "grip": "trigger",
+   "people": "ring_sea_mariners",
+   "culture_label": "Ring Sea Mariners",
+   "subset": "Corsair Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_mariner_flintlock_sea_pistol",
+   "label": "Corsair Brass-Mounted Flintlock Sea-Pistol",
+   "hand": "R",
+   "kind": "pistol",
+   "glb": "pieces/props/msh_mariner_flintlock_sea_pistol.glb",
+   "grip": "trigger",
+   "people": "ring_sea_mariners",
+   "culture_label": "Ring Sea Mariners",
+   "subset": "Corsair Arms",
+   "src": "build_arsenal_gunpowder_ranged.py"
+  },
+  {
+   "id": "msh_bounty_revolving_pepperbox_carbine",
+   "label": "Manhunter Six-Barrel Pepperbox Carbine",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_bounty_revolving_pepperbox_carbine.glb",
+   "grip": "trigger",
+   "people": "captives_and_arena",
+   "culture_label": "Captives & Arena",
+   "subset": "Manhunter & Arena Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_hazmat_quarantine_flare_pistol",
+   "label": "Quarantine Cast-Brass Signal Flare Pistol",
+   "hand": "R",
+   "kind": "pistol",
+   "glb": "pieces/props/msh_hazmat_quarantine_flare_pistol.glb",
+   "grip": "trigger",
+   "people": "hazmat_and_trades",
+   "culture_label": "Hazmat & Trades",
+   "subset": "Quarantine & Delver Arms",
+   "src": "build_arsenal_gunpowder_ranged.py"
+  },
+  {
+   "id": "msh_mutant_biogel_spine_lobber",
+   "label": "Mutant Bio-Vat Pneumatic Spine-Lobber",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_mutant_biogel_spine_lobber.glb",
+   "grip": "trigger",
+   "people": "valley_mutants",
+   "culture_label": "Valley Mutants & Cults",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_ancient_pneumatic_harpoon_rifle",
+   "label": "Ancient Titanium Pneumatic Harpoon Rifle",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_ancient_pneumatic_harpoon_rifle.glb",
+   "grip": "trigger",
+   "people": "cyber_liches",
+   "culture_label": "Ancients & Cyber-Liches",
+   "subset": "Ancient Relic Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "id": "msh_clan_ardent_yew_bow",
+   "label": "Free Clans Ardent Self-Yew Longbow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_clan_ardent_yew_bow.glb",
+   "grip": "fist",
+   "people": "rustic_clansmen",
+   "culture_label": "Free Clans (Rustic Clansmen)",
+   "subset": "Free Clans Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.775,
+    -0.108,
+    0.0,
+    -0.775,
+    -0.108
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_hayrant_larch_bow",
+   "label": "Hayrant Birch-Wrapped Larch Ku Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_hayrant_larch_bow.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.668,
+    -0.1,
+    0.0,
+    -0.668,
+    -0.1
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_timpar_throwing_harpoon_dart",
+   "label": "Timpar-Kuran Copper Throwing Harpoon-Javelin",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_timpar_throwing_harpoon_dart.glb",
+   "grip": "fist",
+   "people": "timpar_kuran",
+   "culture_label": "Timpar-Kuran",
+   "subset": "Timpar-Kuran Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "support": [
+    0.0,
+    0.16,
+    0.0,
+    0.0,
+    0.46,
+    0.0
+   ],
+   "blade": [
+    0.58,
+    0.9
+   ]
+  },
+  {
+   "id": "msh_hueru_baleen_recurve_bow",
+   "label": "Hueru-Kuran Sinew-Cable Baleen Recurve Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_hueru_baleen_recurve_bow.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Hueru-Kuran",
+   "subset": "Hueru-Kuran Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.61,
+    -0.098,
+    0.0,
+    -0.61,
+    -0.098
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_painted_returning_kylies",
+   "label": "Painted Men Rarrk War-Kylie Boomerang",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_painted_returning_kylies.glb",
+   "grip": "fist",
+   "people": "painted_men",
+   "culture_label": "Painted Men",
+   "subset": "Payntja-Mana Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "support": [
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    0.18,
+    0.06
+   ],
+   "blade": [
+    0.16,
+    0.56
+   ]
+  },
+  {
+   "id": "msh_dasri_jabal_reflex_bow",
+   "label": "Dasri Jabal Horn-and-Sinew Reflex Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_dasri_jabal_reflex_bow.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Dasri Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.598,
+    -0.107,
+    0.0,
+    -0.598,
+    -0.107
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_jimjam_chakram_bow",
+   "label": "Jimjam Brass Chakram-Guard Steel Kaman Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_jimjam_chakram_bow.glb",
+   "grip": "fist",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Jimjam Concordance Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.628,
+    -0.101,
+    0.0,
+    -0.628,
+    -0.101
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_hykkousoi_toxotes_horn_bow",
+   "label": "Hykkousoi Toxotes Ibex-Horn Composite Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_hykkousoi_toxotes_horn_bow.glb",
+   "grip": "fist",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Panoply",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.593,
+    -0.105,
+    0.0,
+    -0.593,
+    -0.105
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_isl_stingray_longbow",
+   "label": "Ring Sea Black-Palm & Nacre Longbow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_isl_stingray_longbow.glb",
+   "grip": "fist",
+   "people": "islanders",
+   "culture_label": "Ring Sea Islanders",
+   "subset": "Islander Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.742,
+    -0.098,
+    0.0,
+    -0.742,
+    -0.098
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_khaayken_whale_harpoon",
+   "label": "Khaayken Mammoth-Ivory & Meteoric Harpoon",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_khaayken_whale_harpoon.glb",
+   "grip": "fist",
+   "people": "khaayken",
+   "culture_label": "Khaayken",
+   "subset": "Khaayken Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.72,
+    0.0
+   ],
+   "blade": [
+    0.84,
+    1.268
+   ]
+  },
+  {
+   "id": "msh_geo_quartz_sling_staff",
+   "label": "Geomancer Brass-Forked Piezo-Quartz Staff-Sling",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_geo_quartz_sling_staff.glb",
+   "grip": "fist",
+   "people": "geomancers",
+   "culture_label": "Geomancers",
+   "subset": "Lithomancer Guild Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.65,
+    0.0
+   ],
+   "blade": [
+    0.86,
+    1.1
+   ]
+  },
+  {
+   "id": "msh_caravan_desert_bow",
+   "label": "Caravaneer Tamarisk & Horn Outrider Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_caravan_desert_bow.glb",
+   "grip": "fist",
+   "people": "catch_twins_caravaneers",
+   "culture_label": "Caravaneers of the Catch & The Twins",
+   "subset": "Caravaneer Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.62,
+    -0.1,
+    0.0,
+    -0.62,
+    -0.1
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_kimr_aurochs_horn_bow",
+   "label": "Kimr Twin Aurochs-Horn Labyrinth Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_kimr_aurochs_horn_bow.glb",
+   "grip": "fist",
+   "people": "kimr",
+   "culture_label": "Kimr (Labyrinth Canyon)",
+   "subset": "Kimr Labyrinth Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.625,
+    -0.107,
+    0.0,
+    -0.625,
+    -0.107
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_lizardman_jade_atlatl_dart",
+   "label": "Lizardman Feathered-Serpent Jade Atlatl & Obsidian Dart",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_lizardman_jade_atlatl_dart.glb",
+   "grip": "fist",
+   "people": "lizardmen",
+   "culture_label": "Lizardmen",
+   "subset": "Lizardmen Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "support": [
+    0.0,
+    0.14,
+    0.029,
+    0.0,
+    0.34,
+    0.029
+   ],
+   "blade": [
+    0.38,
+    0.56
+   ]
+  },
+  {
+   "id": "msh_frog_fen_venom_blowgun",
+   "label": "Frogmen Amber-Mouthpiece Fen Venom Blowgun",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_frog_fen_venom_blowgun.glb",
+   "grip": "fist",
+   "people": "frogmen",
+   "culture_label": "Frogmen",
+   "subset": "Frogmen Fen Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "support": [
+    0.0,
+    0.18,
+    0.0,
+    0.0,
+    0.55,
+    0.0
+   ],
+   "blade": [
+    0.85,
+    1.2
+   ]
+  },
+  {
+   "id": "msh_screamer_whistling_staff_sling",
+   "label": "Screamer Brass Resonance Whistling Staff-Sling",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_screamer_whistling_staff_sling.glb",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers of the Hexahedron",
+   "subset": "Screamer Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.65,
+    0.0
+   ],
+   "blade": [
+    0.85,
+    1.12
+   ]
+  },
+  {
+   "id": "msh_arena_lead_sling",
+   "label": "Arena Braided Balearic Lead-Glans War-Sling",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_arena_lead_sling.glb",
+   "grip": "fist",
+   "people": "captives_and_arena",
+   "culture_label": "Captives, Gladiators & Manhunters",
+   "subset": "Arena & Manhunter Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "blade": [
+    0.1,
+    0.48
+   ]
+  },
+  {
+   "id": "msh_beast_canopy_blowgun_bow",
+   "label": "Beast Rider Chitin-and-Liana Canopy Saddle-Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_beast_canopy_blowgun_bow.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders",
+   "subset": "Beast Rider Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.618,
+    -0.102,
+    0.0,
+    -0.618,
+    -0.102
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_dalab_boulder_staff_sling",
+   "label": "Dalab Iron-Shod Ash Fustibalus Boulder Staff-Sling",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_dalab_boulder_staff_sling.glb",
+   "grip": "fist",
+   "people": "dalabites",
+   "culture_label": "Dalabites",
+   "subset": "Dalab Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.68,
+    0.0
+   ],
+   "blade": [
+    0.9,
+    1.14
+   ]
+  },
+  {
+   "id": "msh_glazier_obsidian_shard_sling",
+   "label": "Laitwal Glazier Obsidian & Turquoise Cullet Staff-Sling",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_glazier_obsidian_shard_sling.glb",
+   "grip": "fist",
+   "people": "glaziers",
+   "culture_label": "Laitwal Glaziers",
+   "subset": "Glazier Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "support": [
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.6,
+    0.0
+   ],
+   "blade": [
+    0.79,
+    1.02
+   ]
+  },
+  {
+   "id": "msh_extraplanar_astral_chord_bow",
+   "label": "Extraplanar Obsidian & Molten-Gold Singularity Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_extraplanar_astral_chord_bow.glb",
+   "grip": "fist",
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Relics",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.705,
+    -0.112,
+    0.0,
+    -0.705,
+    -0.112
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_rep_foundry_spontoon_halberd",
+   "label": "Republic Foundry NCO Spontoon-Halberd",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_rep_foundry_spontoon_halberd.glb",
+   "grip": "fist",
+   "people": "iron_republic",
+   "culture_label": "Iron Republic",
+   "subset": "Republic Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.76,
+    1.36
+   ]
+  },
+  {
+   "id": "msh_clan_ardent_lochaber_claymore",
+   "label": "Free-Clan Ardent Quatrefoil Claymore",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_clan_ardent_lochaber_claymore.glb",
+   "grip": "fist",
+   "people": "rustic_clansmen",
+   "culture_label": "Free Clans",
+   "subset": "Free Clan Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.16,
+    0.0,
+    0.0,
+    -0.16,
+    0.0
+   ],
+   "blade": [
+    0.07,
+    1.14
+   ]
+  },
+  {
+   "id": "msh_izani_crab_boarding_corvus_pike",
+   "label": "Izani Land-Crab Boarding Corvus Pike",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_izani_crab_boarding_corvus_pike.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Iziz Ornate",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.79,
+    1.33
+   ]
+  },
+  {
+   "id": "msh_voth_azoth_macahuitl_greatsword",
+   "label": "Vothic Azoth Obsidian Macahuitl Greatsword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_voth_azoth_macahuitl_greatsword.glb",
+   "grip": "fist",
+   "people": "chichani",
+   "culture_label": "Chichani (Voth)",
+   "subset": "Vothic Court Panoply",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.15,
+    0.0,
+    0.0,
+    -0.15,
+    0.0
+   ],
+   "blade": [
+    0.08,
+    1.04
+   ]
+  },
+  {
+   "id": "msh_voth_drum_rivet_flail_maul",
+   "label": "Drum Hoist-Chain Rivet & Gear Flail-Maul",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_voth_drum_rivet_flail_maul.glb",
+   "grip": "fist",
+   "people": "voth_arcologies",
+   "culture_label": "Drum & Torus Arcologies",
+   "subset": "Drum Scrap-Vothic Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.15,
+    0.0,
+    0.0,
+    0.26,
+    0.0
+   ],
+   "blade": [
+    0.52,
+    0.74
+   ]
+  },
+  {
+   "id": "msh_xanadu_prism_zulfiqar_glaive",
+   "label": "Xanadu Prismarchy Zulfiqar Forked Glaive",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_xanadu_prism_zulfiqar_glaive.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu",
+   "subset": "Xanadu Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.48,
+    0.0
+   ],
+   "blade": [
+    0.62,
+    1.28
+   ]
+  },
+  {
+   "id": "msh_eternian_porcelain_monk_spade",
+   "label": "Eternian Celadon & Bronze Quarantine Monk-Spade",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_eternian_porcelain_monk_spade.glb",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.94,
+    1.22
+   ]
+  },
+  {
+   "id": "msh_hayrant_yeti_boar_spear",
+   "label": "Hayrant Winged Bronze Yeti-Stopping Boar-Spear",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_hayrant_yeti_boar_spear.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.87,
+    1.32
+   ]
+  },
+  {
+   "id": "msh_timpar_copper_war_spear",
+   "label": "Timpar-Kuran Veilcedar & Native-Copper War Spear",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_timpar_copper_war_spear.glb",
+   "grip": "fist",
+   "people": "timpar_kuran",
+   "culture_label": "Timpar-Kuran",
+   "subset": "Timpar-Kuran Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.3
+   ]
+  },
+  {
+   "id": "msh_hueru_flensing_pole_cleaver",
+   "label": "Hueru-Kuran Nephrite & Bronze Whale-Flensing Naginata",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_hueru_flensing_pole_cleaver.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Hueru-Kuran",
+   "subset": "Hueru-Kuran Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.52,
+    0.0
+   ],
+   "blade": [
+    0.68,
+    1.26
+   ]
+  },
+  {
+   "id": "msh_painted_bullroarer_lance",
+   "label": "Payntja-Mana Quartz-Barbed Bullroarer Lance",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_painted_bullroarer_lance.glb",
+   "grip": "fist",
+   "people": "painted_men",
+   "culture_label": "Painted Men",
+   "subset": "Payntja-Mana Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.32
+   ]
+  },
+  {
+   "id": "msh_dasri_camel_lance",
+   "label": "Dasri Bamboo-Nodule & Ostrich-Plume Camel Lance",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_dasri_camel_lance.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Dasri Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.26,
+    0.0,
+    0.0,
+    0.62,
+    0.0
+   ],
+   "blade": [
+    1.02,
+    1.38
+   ]
+  },
+  {
+   "id": "msh_tabisti_champi_halberd",
+   "label": "Tabisti Turquoise-Inlaid Bronze Champi Halberd",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_tabisti_champi_halberd.glb",
+   "grip": "fist",
+   "people": "tabisti",
+   "culture_label": "Tabisti",
+   "subset": "Tabisti Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.85,
+    1.26
+   ]
+  },
+  {
+   "id": "msh_jimjam_pata_gauntlet_sword",
+   "label": "Jimjam Koftgari Lion-Hood Pata Gauntlet-Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_jimjam_pata_gauntlet_sword.glb",
+   "grip": "fist",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Jimjam Concordance Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "blade": [
+    0.08,
+    0.86
+   ]
+  },
+  {
+   "id": "msh_hykkousoi_boarding_drepane",
+   "label": "Hykkousoi Bronze & Nacre Boarding Drepane",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_hykkousoi_boarding_drepane.glb",
+   "grip": "fist",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Panoply",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.54,
+    0.0
+   ],
+   "blade": [
+    0.84,
+    1.2
+   ]
+  },
+  {
+   "id": "msh_isl_shark_knuckle_trident",
+   "label": "Islander Shark-Tooth & Pearl Boarding Trident",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_isl_shark_knuckle_trident.glb",
+   "grip": "fist",
+   "people": "islanders",
+   "culture_label": "Ring Sea Islanders",
+   "subset": "Islander Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.82,
+    1.26
+   ]
+  },
+  {
+   "id": "msh_yuni_thermal_breach_lance",
+   "label": "Yuni Ceramic-Insulated Thermal Breach Lance",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_yuni_thermal_breach_lance.glb",
+   "grip": "fist",
+   "people": "yuni",
+   "culture_label": "Yuni & Relics",
+   "subset": "Relic Firearms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.86,
+    1.24
+   ]
+  },
+  {
+   "id": "msh_yusar_surgical_bone_saw_whip",
+   "label": "Carcosa Cyber-Surgeon Cranial Bone-Saw Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_yusar_surgical_bone_saw_whip.glb",
+   "grip": "fist",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.07,
+    0.86
+   ]
+  },
+  {
+   "id": "msh_hist_scripture_iron_scroll_mace",
+   "label": "Longsong Gold-Scripture Iron Scroll-Mace",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_hist_scripture_iron_scroll_mace.glb",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Order of Historians",
+   "subset": "Longsong Monastic Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.14,
+    0.0,
+    0.0,
+    0.12,
+    0.0
+   ],
+   "blade": [
+    0.25,
+    0.86
+   ]
+  },
+  {
+   "id": "msh_khaayken_glacier_maul",
+   "label": "Khaayken Mammoth-Ivory & Meteoric-Iron Glacier Maul",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_khaayken_glacier_maul.glb",
+   "grip": "fist",
+   "people": "khaayken",
+   "culture_label": "Khaayken",
+   "subset": "Khaayken Shields",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.18,
+    0.0,
+    0.0,
+    0.42,
+    0.0
+   ],
+   "blade": [
+    0.76,
+    1.0
+   ]
+  },
+  {
+   "id": "msh_coyoteman_impactite_macana",
+   "label": "Coyote-Man Impactite-Glass & Turquoise Macana",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_coyoteman_impactite_macana.glb",
+   "grip": "fist",
+   "people": "coyote_men",
+   "culture_label": "Coyote Men",
+   "subset": "Coyote Ornate",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.14,
+    0.74
+   ]
+  },
+  {
+   "id": "msh_geo_tectonic_plumb_flail",
+   "label": "Lithomancer Surveyed Basalt Plumb-Bob Flail",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_geo_tectonic_plumb_flail.glb",
+   "grip": "fist",
+   "people": "geomancers",
+   "culture_label": "Geomancers",
+   "subset": "Lithomancer Guild Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.14,
+    0.0,
+    0.0,
+    0.24,
+    0.0
+   ],
+   "blade": [
+    0.56,
+    0.72
+   ]
+  },
+  {
+   "id": "msh_tungang_third_rail_wrench_pike",
+   "label": "Tungang Insulated Lamp & Third-Rail Wrench Pike",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_tungang_third_rail_wrench_pike.glb",
+   "grip": "fist",
+   "people": "tungang",
+   "culture_label": "Tungangs",
+   "subset": "Line Tunnel Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.84,
+    1.2
+   ]
+  },
+  {
+   "id": "msh_caravan_packhook_partisane",
+   "label": "Caravaneer Brass-Studded Packhook Partisane",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_caravan_packhook_partisane.glb",
+   "grip": "fist",
+   "people": "catch_twins_caravaneers",
+   "culture_label": "Catch & Twins Caravaneers",
+   "subset": "Caravaneer Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.8,
+    1.26
+   ]
+  },
+  {
+   "id": "msh_kimr_bronze_horned_cestus_spear",
+   "label": "Kimr Aurochs-Horned Bronze Labyrinth Dory",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_kimr_bronze_horned_cestus_spear.glb",
+   "grip": "fist",
+   "people": "kimr",
+   "culture_label": "Kimr",
+   "subset": "Labyrinth Canyon Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.83,
+    1.26
+   ]
+  },
+  {
+   "id": "msh_fell_icecutter_war_pick",
+   "label": "Fellgang Bog-Iron & Copper Icecutter War-Pick",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/msh_fell_icecutter_war_pick.glb",
+   "grip": "fist",
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "subset": "Blakhed Rift Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.15,
+    0.0,
+    0.0,
+    0.34,
+    0.0
+   ],
+   "blade": [
+    0.53,
+    0.76
+   ]
+  },
+  {
+   "id": "msh_lizardman_fang_macuahuitl",
+   "label": "Lizardman Shang-Bronze & Obsidian-Fang Macuahuitl",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_lizardman_fang_macuahuitl.glb",
+   "grip": "fist",
+   "people": "lizardmen",
+   "culture_label": "Lizardmen",
+   "subset": "Lizardmen Meshy",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.15,
+    0.0,
+    0.0,
+    -0.15,
+    0.0
+   ],
+   "blade": [
+    0.09,
+    1.0
+   ]
+  },
+  {
+   "id": "msh_frog_tongue_grapnel_whip",
+   "label": "Frogman Bone-Totem & Bronze Tongue-Grapnel Whip",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_frog_tongue_grapnel_whip.glb",
+   "grip": "fist",
+   "people": "frogmen",
+   "culture_label": "Frogmen",
+   "subset": "Fen & Thunderdome Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.14,
+    0.0,
+    0.0,
+    0.22,
+    0.0
+   ],
+   "blade": [
+    0.56,
+    0.72
+   ]
+  },
+  {
+   "id": "msh_bandit_hullcutter_boarding_axe",
+   "label": "Aral Shipbreaker Rivet-Buster Boarding Axe",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/msh_bandit_hullcutter_boarding_axe.glb",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Aral & Desert Outlaw Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.16,
+    0.0,
+    0.0,
+    0.36,
+    0.0
+   ],
+   "blade": [
+    0.48,
+    0.84
+   ]
+  },
+  {
+   "id": "msh_mariner_grapnel_boarding_pike",
+   "label": "Ring-Sea Corsair Three-Fluke Grapnel Boarding Pike",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_mariner_grapnel_boarding_pike.glb",
+   "grip": "fist",
+   "people": "ring_sea_mariners",
+   "culture_label": "Ring Sea Mariners",
+   "subset": "Corsair Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.28
+   ]
+  },
+  {
+   "id": "msh_screamer_tuning_fork_man_catcher",
+   "label": "Hexahedron Acoustic Tuning-Fork Man-Catcher",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_screamer_tuning_fork_man_catcher.glb",
+   "grip": "fist",
+   "people": "screamers",
+   "culture_label": "Screamers",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.87,
+    1.24
+   ]
+  },
+  {
+   "id": "msh_slave_catcher_man_catcher",
+   "label": "Manhunter Sprung-Iron Sasumata Collar-Catcher",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_slave_catcher_man_catcher.glb",
+   "grip": "fist",
+   "people": "captives_and_arena",
+   "culture_label": "Captives & Arena",
+   "subset": "Gladiator Panoply",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.26
+   ]
+  },
+  {
+   "id": "msh_hazmat_cauterizing_fumarole_lance",
+   "label": "Quarantine Cauterizing Fumarole Purge Lance",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_hazmat_cauterizing_fumarole_lance.glb",
+   "grip": "fist",
+   "people": "hazmat_and_trades",
+   "culture_label": "Hazmat & Civic Trades",
+   "subset": "Quarantine & Delver Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.48,
+    0.0
+   ],
+   "blade": [
+    0.84,
+    1.22
+   ]
+  },
+  {
+   "id": "msh_mutant_rc6_starlight_censer_staff",
+   "label": "RC-6 Dish-Horn & Cherenkov Censer Zealot Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_mutant_rc6_starlight_censer_staff.glb",
+   "grip": "fist",
+   "people": "valley_mutants",
+   "culture_label": "Valley Mutants & Cults",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.24
+   ]
+  },
+  {
+   "id": "msh_lich_voltaic_phylactery_crozier",
+   "label": "Cyber-Lich Cranial-Phylactery Busbar Crozier",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_lich_voltaic_phylactery_crozier.glb",
+   "grip": "fist",
+   "people": "cyber_liches",
+   "culture_label": "Ancients & Cyber-Liches",
+   "subset": "Cyber-Lich Hierophant Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.86,
+    1.26
+   ]
+  },
+  {
+   "id": "msh_extraplanar_eclipse_corona_glaive",
+   "label": "Extraplanar Void-Obsidian Eclipse Corona Glaive",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_extraplanar_eclipse_corona_glaive.glb",
+   "grip": "fist",
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.82,
+    1.32
+   ]
+  },
+  {
+   "id": "msh_beast_goad_hook_lance",
+   "label": "Beast-Rider Chitin & Bone Megafauna Goad-Lance",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_beast_goad_hook_lance.glb",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders",
+   "subset": "Hyperjungle Beast Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.83,
+    1.34
+   ]
+  },
+  {
+   "id": "msh_dalab_rhomphaia_breaker",
+   "label": "Dalabite Forward-Curved Iron Rhomphaia Breaker",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_dalab_rhomphaia_breaker.glb",
+   "grip": "fist",
+   "people": "dalabites",
+   "culture_label": "Dalabites",
+   "subset": "Dalab Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.18,
+    0.0,
+    0.0,
+    -0.18,
+    0.0
+   ],
+   "blade": [
+    0.09,
+    1.02
+   ]
+  },
+  {
+   "id": "msh_glazier_blowpipe_punt_lance",
+   "label": "Laitwal Glazier Molten-Gather Blowpipe Punt-Lance",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_glazier_blowpipe_punt_lance.glb",
+   "grip": "fist",
+   "people": "glaziers",
+   "culture_label": "Laitwal Glaziers",
+   "subset": "Mara Glassguild Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.95,
+    1.26
+   ]
+  },
+  {
+   "id": "brass_astrolabe",
+   "label": "Jamtokku Calamine-Brass Planispheric Astrolabe",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/brass_astrolabe.glb",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "brass_spyglass",
+   "label": "Jamtokku Collapsible Leather-Bound Brass Spyglass",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/brass_spyglass.glb",
+   "grip": "fist",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "chai_kettle",
+   "label": "Jamtokku Fluted Copper-and-Brass Masala Chai Kettle",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/chai_kettle.glb",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.095,
+    0.06,
+    0.22
+   ],
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "serving_tray",
+   "label": "Jamtokku Engraved Brass Thali Tray with Chai & Naan",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/serving_tray.glb",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "carry": [
+    -0.14,
+    0.02,
+    0.28
+   ],
+   "slots": {
+    "Slot_Cup_0": "chai_glass",
+    "Slot_Cup_1": "chai_glass",
+    "Slot_Food_0": "tandoori_naan",
+    "Slot_Food_1": "tandoori_naan"
+   },
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "smith_tongs",
+   "label": "Jamtokku Crucible Tongs with Glowing Calamine Lens Blank",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/smith_tongs.glb",
+   "grip": "fist",
+   "slots": {
+    "Slot_Workpiece_0": "calamine_lens_blank"
+   },
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "baker_peel",
+   "label": "Jamtokku Tandoor Ash-Wood Baker's Peel & Flatbread",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/baker_peel.glb",
+   "grip": "fist",
+   "support": [
+    0,
+    -0.34,
+    0,
+    0,
+    0.54,
+    0
+   ],
+   "slots": {
+    "Slot_Food_0": "tandoori_naan"
+   },
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "mortar_pestle",
+   "label": "Cempu Greenstone Apothecary Mortar & Brass Pestle",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/mortar_pestle.glb",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "slots": {
+    "Slot_Tool_0": "brass_pestle",
+    "Slot_Contents_0": "goldroot_paste"
+   },
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "abacus_ledger",
+   "label": "Jamtokku Walnut Abacus & Stamped Customs Tally Ledger",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/abacus_ledger.glb",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "copper_lota",
+   "label": "Jamtokku Hammered Copper-and-Brass Lota Water Pot",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/copper_lota.glb",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "edible": {
+    "kind": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "pruning_shears",
+   "label": "Jamtokku Bronze-and-Steel Apricot Orchard Secateurs",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/pruning_shears.glb",
+   "grip": "trigger",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "chai_glass",
+   "label": "Jamtokku Fluted Masala-Chai Cutting Glass",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/chai_glass.glb",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "edible": {
+    "kind": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "tandoori_naan",
+   "label": "Jamtokku Folded Blistered Tandoori Naan Wedge",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/tandoori_naan.glb",
+   "grip": "wide",
+   "edible": {
+    "kind": "food",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
+  },
+  {
+   "id": "apricot_laddoo",
+   "label": "Cempu Glazed Apricot, Frostoat & Pistachio Laddoo Bun",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/apricot_laddoo.glb",
+   "grip": "wide",
+   "edible": {
+    "kind": "food",
+    "stages": [
+     "Bite_0",
+     "Bite_1"
+    ]
+   },
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades"
   }
  ]
 }

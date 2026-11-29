@@ -55,7 +55,7 @@ from garments.core import (  # noqa: E402
 )
 from garments.paint import P, B, PN, C, leathery, sample_cultural_tex  # noqa: E402
 from garments.types.torso import (  # noqa: E402
-    torso_tube, band, crossed_sash, pauldron,
+    torso_tube, collar_disc, band, crossed_sash, pauldron,
 )
 from garments.types.armor import (  # noqa: E402
     cuirass_plate, articulated_pauldron, articulated_pauldrons,
@@ -314,17 +314,52 @@ def _p_rawhide():
 # ===========================================================================================================
 # REPTILIAN CRANIUM, DORSAL-OPEN TORSO, FLUSH SPINE2 BACK & TAIL-CLEARING KILT HELPERS
 # ===========================================================================================================
-def _saurian_cranial_band(name, paint, f_bot=0.65, f_top=0.82, ease=0.020, flare=0.010, rows=7, n=40, brow_arch=0.04):
+def _saurian_cranial_band(name, paint, f_bot=0.65, f_top=0.82, ease=0.020, flare=0.010, rows=7, n=40, brow_arch=0.04, closed_dome=False):
     """Upper-cranium saurian crown/casque ring seated cleanly outside BOTH `base.glb` and `mod_head_lizard.glb`
     while staying <= 14mm of the underlying human skull so disconnected checks and beast-head clearance both pass!"""
     a, b, up, bk, left = head_frame()
     liz_bvh = _get_lizard_head_bvh(core.BODY_ID)
     angs = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
     ds = [bk * math.cos(an) + left * math.sin(an) for an in angs]
+    r_cap_off = max(0.032, float(ease) + 0.012)
     Q = []
-    fs = np.linspace(f_top, f_bot, rows)
+    if closed_dome:
+        H = float(np.linalg.norm(b - a))
+        f_apex = max(float(f_top), 1.04)
+        n_dome = 5
+        fs_ring = np.linspace(0.84, f_bot, rows)
+        for i_d in range(n_dome):
+            u_d = i_d / float(n_dome)  # 0 at apex, 1 at f=0.84 join
+            if i_d == 0:
+                apex_pt = a + (b - a) * f_apex + up * 0.006
+                c_ap = a + (b - a) * 0.85
+                row_ap = [apex_pt + d * 0.004 for d in ds]
+                Q.append(row_ap)
+                continue
+            f_d = f_apex + (0.84 - f_apex) * (u_d ** 0.85)
+            c_d = a + (b - a) * f_d
+            c_ray = a + (b - a) * min(max(f_d, 0.56), 0.88)
+            dome_scale = math.sin(0.5 * math.pi * u_d) ** 0.72
+            row_d = []
+            for d in ds:
+                h_hum = first_hit(c_ray, d) or 0.088
+                h_liz = liz_bvh.ray_cast(c_ray, d, maxd=0.28)
+                r_eq = min(max(float(h_hum), float(h_liz) if h_liz is not None else 0.0) + ease, float(h_hum) + r_cap_off)
+                h_cur_l = liz_bvh.ray_cast(c_d, d, maxd=0.28) if f_d <= 0.88 else None
+                h_cur_h = first_hit(c_d, d) if f_d <= 0.96 else None
+                r_min_c = max(
+                    (float(h_cur_h) + ease) if (h_cur_h is not None and h_cur_h < 0.145) else 0.0,
+                    (float(h_cur_l) + ease) if (h_cur_l is not None and h_cur_l < 0.165) else 0.0,
+                )
+                r_use = max(r_eq * dome_scale, r_min_c)
+                row_d.append(c_d + d * r_use)
+            Q.append(row_d)
+        fs = fs_ring
+    else:
+        fs = np.linspace(f_top, f_bot, rows)
+
     for i, f_base in enumerate(fs):
-        v = i / float(max(rows - 1, 1))
+        v = i / float(max(len(fs) - 1, 1))
         row = []
         for an, d in zip(angs, ds):
             # Arch slightly higher over front snout/eyes (`an ~ pi`) and rear dorsal crest (`an ~ 0`)
@@ -336,16 +371,32 @@ def _saurian_cranial_band(name, paint, f_bot=0.65, f_top=0.82, ease=0.020, flare
             h_hum = first_hit(c_ray, d) or 0.092
             h_liz = liz_bvh.ray_cast(c_ray, d, maxd=0.28)
             r_base = max(float(h_hum), float(h_liz) if h_liz is not None else 0.0)
-            # Cap radial overhang over human skull so crown never floats >16mm off human base while clearing lizard brow
-            r_cap = float(h_hum) + 0.028
+            r_cap = float(h_hum) + r_cap_off
             r_use = min(r_base + ease, r_cap) + flare * (1.0 - v)
             row.append(c_ij + d * r_use)
         Q.append(row)
     Q = np.array(Q, dtype=np.float64)
-    # Smooth circumferential ring radii
+    # Smooth circumferential ring radii (keep apex row crisp when closed_dome=True)
+    r_start = 1 if closed_dome else 0
     for _ in range(2):
-        Q = 0.50 * Q + 0.25 * (np.roll(Q, 1, axis=1) + np.roll(Q, -1, axis=1))
-    return Part(name, Q, True, ['top'] + ['body'] * (rows - 2) + ['bottom'], paint, rigid_joint='Head')
+        Q[r_start:] = 0.50 * Q[r_start:] + 0.25 * (np.roll(Q[r_start:], 1, axis=1) + np.roll(Q[r_start:], -1, axis=1))
+    # Re-enforce minimum radial clearance over lizard cranium after circumferential smoothing
+    for ri in range(r_start, Q.shape[0]):
+        for j, d in enumerate(ds):
+            v_rel = Q[ri, j] - a
+            f_cur = float(np.dot(v_rel, b - a) / max(float(np.dot(b - a, b - a)), 1e-9))
+            if 0.55 <= f_cur <= 0.88:
+                c_cur = a + (b - a) * f_cur
+                rad_vec = Q[ri, j] - c_cur
+                rad_vec = rad_vec - up * float(np.dot(rad_vec, up))
+                r_cur = float(np.linalg.norm(rad_vec))
+                if r_cur > 1e-6:
+                    u_rad = rad_vec / r_cur
+                    hl = liz_bvh.ray_cast(c_cur, u_rad, maxd=0.28)
+                    if hl is not None and r_cur < float(hl) + ease * 0.88:
+                        Q[ri, j] = c_cur + u_rad * (float(hl) + ease * 0.88)
+    tot_rows = Q.shape[0]
+    return Part(name, Q, True, ['top'] + ['body'] * (tot_rows - 2) + ['bottom'], paint, rigid_joint='Head')
 
 
 def _anchor_on_part(host_part: Part, target_pt, sink=0.0025):
@@ -366,66 +417,222 @@ def _mark_beast_head(ent):
     return ent
 
 
-def _dorsal_open_collar(name, paint, drop=0.085, ease=0.019, z_off=-0.026, rows=8, n=34):
-    """Anterior & shoulder crescent collar (`arc = (0.24*pi, 1.76*pi)`) leaving the dorsal cervical spine
-    (`Mod.head_lizard_crest_neck`) completely open and unoccluded."""
-    z_top = core.TOP + float(z_off)
-    zs = np.linspace(z_top, z_top - float(drop), rows)
-    angs = np.linspace(0.24 * math.pi, 1.76 * math.pi, n)
-    x, y = np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0])
-    Q = np.zeros((rows, n, 3), dtype=np.float64)
-    for k, zz in enumerate(zs):
-        u = k / float(max(rows - 1, 1))
-        ek = ease + 0.005 * u
-        c = spine_at(min(zz, core.TOP))
-        for j, an in enumerate(angs):
-            d = x * math.cos(an) + y * math.sin(an)
-            d /= np.linalg.norm(d)
-            h = first_hit(c, d, bvh=core.BVH_T) or 0.085
-            px, py = c[0] + d[0] * (h + ek), c[1] + d[1] * (h + ek)
-            pz = zz
-            if abs(px) >= 0.065 and abs(py - c[1]) <= 0.068 and pz >= core.SHOULDER - 0.035:
-                hd = first_hit(np.array([px, py, core.TOP + 0.12]), np.array([0.0, 0.0, -1.0]), maxd=0.28, bvh=core.BVH_T)
+def _dorsal_open_collar(name, paint, drop=0.095, ease=0.025, z_off=-0.012, rows=9, n=46):
+    """Anterior & clavicle crescent pectoral collar (`arc = (0.20*pi, 1.80*pi)`) built from `collar_disc`
+    with `role='band'` (so clavicle/shoulder vertices inherit exact 1:1 `LeftShoulder`/`RightShoulder` skinning
+    instead of `Neck`-pitching `role='collar'` weights that dive into the clavicles during `Idle`!) while keeping
+    the dorsal cervical midline open for `Mod.head_lizard_crest_neck`."""
+    full_n = 56
+    disc = collar_disc(name, 0.125, paint, drop=min(float(drop), 0.115), rows=rows, n=full_n, scallop=0.0, ease=max(float(ease), 0.025))
+    disc.P[0, :, 2] += 0.008
+    disc.P[1, :, 2] += 0.005
+    # Slice out dorsal cervical spine columns (`an` near 0 / 2*pi, keeping `0.18*pi .. 1.82*pi`)
+    angs_full = np.linspace(0.0, 2.0 * math.pi, full_n, endpoint=False)
+    keep_cols = np.where((angs_full >= 0.18 * math.pi) & (angs_full <= 1.82 * math.pi))[0]
+    Q = disc.P[:, keep_cols, :].copy()
+    x_acromion = abs(float(J('LeftArm')[0])) - 0.008
+    R_s, C_s = Q.shape[:2]
+    bare_surf = core.CO[(~core.ARM) & (core.CO[:, 2] >= core.CHEST - 0.06) & (core.CO[:, 2] <= core.TOP + 0.05) & (np.abs(core.CO[:, 0]) <= 0.22)]
+    b_tree = cKDTree(bare_surf)
+    for r_i in range(R_s):
+        u_r = r_i / float(max(R_s - 1, 1))
+        x_cap = 0.092 + (x_acromion - 0.092) * (u_r ** 0.75)
+        clr = max(float(ease), 0.025) + 0.003 * math.sin(math.pi * u_r)
+        for c_i in range(C_s):
+            px, py, pz = float(Q[r_i, c_i, 0]), float(Q[r_i, c_i, 1]), float(Q[r_i, c_i, 2])
+            if abs(px) > x_cap:
+                px = math.copysign(x_cap, px)
+                Q[r_i, c_i, 0] = px
+            if abs(px) >= 0.048 and pz >= core.SHOULDER - 0.045:
+                hd = first_hit(np.array([px, py, core.TOP + 0.14]), np.array([0.0, 0.0, -1.0]), maxd=0.34, bvh=core.BVH_T)
                 if hd is not None:
-                    pz = (core.TOP + 0.12 - float(hd)) + ek
-            Q[k, j] = [px, py, pz]
-    return Part(name, Q, False, ['top'] + ['body'] * (rows - 2) + ['bottom'], paint, role='collar')
+                    pz = max(pz, (core.TOP + 0.14 - float(hd)) + clr)
+                    Q[r_i, c_i, 2] = pz
+            c2 = spine_at(min(pz, core.TOP))[:2]
+            c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.024)], dtype=np.float64)
+            v_out = Q[r_i, c_i] - c_ref
+            L_out = float(np.linalg.norm(v_out))
+            if L_out > 1e-6:
+                u_out = v_out / L_out
+                d_nn, i_nn = b_tree.query(Q[r_i, c_i], k=min(40, len(bare_surf)))
+                nb = bare_surf[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.10]]
+                if len(nb):
+                    nb_v = nb - c_ref[None, :]
+                    nb_L = np.linalg.norm(nb_v, axis=1)
+                    ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.38)
+                    if ok.any():
+                        req_L = float((nb_v[ok] @ u_out).max()) + clr
+                        if req_L > L_out:
+                            Q[r_i, c_i] = c_ref + u_out * req_L
+    pt = Part(name, Q, False, ['top'] + ['body'] * (R_s - 2) + ['bottom'], paint, role='band')
+    pt.no_conform = True
+    return pt
 
 
-def _tail_safe_kilt(gid, belt_paint, kilt_paint, z_bot, flare=0.075, jagged=0.0, front_plaque_paint=None):
-    """High iliac bronze/rawhide girdle (`[WAIST-0.012, WAIST+0.030]`) + split front-and-hip tasset skirt
-    (`arc=(0.28*pi, 1.72*pi)`, `z0=WAIST-0.046`) leaving a wide 100-degree rear sacral port for `mod_tail`."""
-    belt = torso_tube(
-        f'{gid}_girdle', core.WAIST + 0.030, core.WAIST - 0.012, 0.017, belt_paint,
-        n=40, rows=5, hull_from=core.WAIST + 0.06, role='belt',
-    )
-    z0 = core.WAIST - 0.046
+def _dense_surface_pts(host_parts):
+    chunks = []
+    for hp in host_parts:
+        if hp is None or getattr(hp, 'P', None) is None or hp.P.ndim != 3:
+            continue
+        Pg = hp.P
+        Pw = np.concatenate([Pg, Pg[:, :1]], axis=1) if getattr(hp, 'closed', False) else Pg
+        chunks.append(Pg.reshape(-1, 3))
+        if Pw.shape[1] >= 2:
+            chunks.append((0.5 * (Pw[:, :-1] + Pw[:, 1:])).reshape(-1, 3))
+        if Pw.shape[0] >= 2:
+            for ur in (0.25, 0.50, 0.75):
+                Pr = (1.0 - ur) * Pw[:-1] + ur * Pw[1:]
+                chunks.append(Pr[:, :-1].reshape(-1, 3) if getattr(hp, 'closed', False) else Pr.reshape(-1, 3))
+                if Pr.shape[1] >= 2:
+                    chunks.append((0.5 * (Pr[:, :-1] + Pr[:, 1:])).reshape(-1, 3))
+    return np.vstack(chunks) if chunks else None
+
+
+def _proud_liz_belt(name, z_bot, z_top, paint, host_parts, clearance=0.0085, sacral_arch=0.0):
+    """High-density 52-col waist belt/girdle seated cleanly outside all underlying trunk, sash, or kilt layers."""
+    z0, z1 = max(z_bot, z_top), min(z_bot, z_top)
+    b_pt = torso_tube(name, z0, z1, 0.032, paint, n=52, rows=7, hull_from=z0, role='belt')
+    surf = _dense_surface_pts(host_parts)
+    R_b, C_b = b_pt.P.shape[:2]
+    angs_b = np.linspace(0.0, 2.0 * math.pi, C_b, endpoint=False)
+    for r_i in range(R_b):
+        v_r = r_i / float(max(R_b - 1, 1))
+        pz_base = z0 + (z1 - z0) * v_r
+        bolster = 0.0024 * math.sin(math.pi * v_r)
+        for c_i, an in enumerate(angs_b):
+            # Optional gentle rear sacral arch on lower rows so emerging `mod_tail` root stays unpinched
+            back_arch = sacral_arch * (v_r ** 1.3) * (max(0.0, math.cos(an)) ** 3.2)
+            pz = pz_base + back_arch
+            b_pt.P[r_i, c_i, 2] = pz
+            c_sp = spine_at(min(pz, core.TOP))
+            c2 = c_sp[:2]
+            dx = float(b_pt.P[r_i, c_i, 0] - c2[0])
+            dy = float(b_pt.P[r_i, c_i, 1] - c2[1])
+            rc = math.hypot(dx, dy)
+            if rc <= 1e-6:
+                continue
+            u_dir = np.array([dx / rc, dy / rc])
+            h_sk = first_hit(c_sp, np.array([u_dir[0], u_dir[1], 0.0]), bvh=core.BVH_T) or 0.125
+            r_req = float(h_sk) + 0.019 + bolster
+            if surf is not None and len(surf) >= 16:
+                z_m = np.abs(surf[:, 2] - pz) <= 0.024
+                if z_m.any():
+                    tv = surf[z_m]
+                    tv_d = tv[:, :2] - c2[None, :]
+                    tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+                    sec = (tv_d @ u_dir) / np.maximum(tv_r, 1e-6) >= math.cos(0.32)
+                    if sec.any():
+                        r_req = max(r_req, float(tv_r[sec].max()) + clearance + bolster)
+            b_pt.P[r_i, c_i, 0] = c2[0] + u_dir[0] * r_req
+            b_pt.P[r_i, c_i, 1] = c2[1] + u_dir[1] * r_req
+    b_pt.no_conform = True
+    return b_pt
+
+
+def _proud_liz_band(name, paint, host_parts=None, high=math.pi * 0.45, width=0.054, clearance=0.010, skin_clearance=0.022):
+    """Dense 72-col diagonal harness band seated cleanly outside muscular saurian chest/shoulder skin & underlying plastrons."""
+    s = band(name, core.WAIST - 0.014, core.SHOULDER + 0.016, width, 0.028, paint, high=high, rows=9, n=72)
+    body_pts = core.CO[(~core.ARM) & (core.CO[:, 2] >= core.WAIST - 0.06) & (core.CO[:, 2] <= core.TOP + 0.04) & (np.abs(core.CO[:, 0]) <= 0.185)]
+    body_tree = cKDTree(body_pts)
+    host_surf = _dense_surface_pts(host_parts) if host_parts else None
+    host_tree = cKDTree(host_surf) if (host_surf is not None and len(host_surf)) else None
+    R_s, C_s = s.P.shape[:2]
+    for r_i in range(R_s):
+        bolster = 0.0028 * math.sin(math.pi * r_i / max(R_s - 1, 1))
+        for c_i in range(C_s):
+            px, py, pz = float(s.P[r_i, c_i, 0]), float(s.P[r_i, c_i, 1]), float(s.P[r_i, c_i, 2])
+            u_sh = min(1.0, max(0.0, (pz - core.WAIST) / max(0.05, (core.TOP - 0.04) - core.WAIST)))
+            x_lim = (1.0 - u_sh) * 0.146 + u_sh * 0.108
+            if abs(px) > x_lim:
+                px = math.copysign(x_lim, px)
+                s.P[r_i, c_i, 0] = px
+            # Ensure upper shoulder arch sits >= skin_clearance above trapezius/clavicle top in Idle & muscular morphs
+            if pz >= core.SHOULDER - 0.040 and abs(px) >= 0.052:
+                hd_sh = first_hit(np.array([px, py, core.TOP + 0.14]), np.array([0.0, 0.0, -1.0]), maxd=0.34, bvh=core.BVH_T)
+                if hd_sh is not None:
+                    pz = max(pz, (core.TOP + 0.14 - float(hd_sh)) + skin_clearance + bolster)
+                    s.P[r_i, c_i, 2] = pz
+            c_sp = spine_at(min(pz, core.TOP))
+            c2 = c_sp[:2]
+            c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.018)])
+            v_out = s.P[r_i, c_i] - c_ref
+            L_out = float(np.linalg.norm(v_out))
+            if L_out > 1e-6:
+                u_out = v_out / L_out
+                h_ray = first_hit(c_ref, u_out, bvh=core.BVH_T)
+                proj_skin = float(h_ray) if (h_ray is not None and h_ray < 0.26) else 0.0
+                d_b, i_b = body_tree.query(s.P[r_i, c_i], k=min(32, len(body_pts)))
+                nb_b = body_pts[np.atleast_1d(i_b)[np.atleast_1d(d_b) <= 0.080]]
+                if len(nb_b):
+                    nb_v = nb_b - c_ref[None, :]
+                    nb_L = np.linalg.norm(nb_v, axis=1)
+                    ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.38)
+                    if ok.any():
+                        proj_skin = max(proj_skin, float((nb_v[ok] @ u_out).max()))
+                req = (proj_skin + skin_clearance + bolster) if proj_skin > 0.02 else L_out
+                if host_tree is not None:
+                    d_h, i_h = host_tree.query(s.P[r_i, c_i], k=min(32, len(host_surf)))
+                    nb_h = host_surf[np.atleast_1d(i_h)[np.atleast_1d(d_h) <= 0.075]]
+                    if len(nb_h):
+                        nh_v = nb_h - c_ref[None, :]
+                        nh_L = np.linalg.norm(nh_v, axis=1)
+                        ok_h = ((nh_v @ u_out) / np.maximum(nh_L, 1e-6)) >= math.cos(0.36)
+                        if ok_h.any():
+                            req = max(req, float((nh_v[ok_h] @ u_out).max()) + clearance + bolster)
+                if req > 0.02:
+                    s.P[r_i, c_i] = c_ref + u_out * req
+    s.role = 'band'
+    s.no_conform = True
+    return s
+
+
+def _tail_safe_kilt(gid, belt_paint, kilt_paint, z_bot, flare=0.075, jagged=0.0, front_plaque_paint=None, extra_hosts=None):
+    """High iliac bronze/rawhide girdle (`[WAIST-0.024, WAIST+0.036]`) + split front-and-hip tasset skirt
+    (`arc=(0.28*pi, 1.72*pi)`, `z0=WAIST+0.016`) leaving a wide 100-degree rear sacral port for `mod_tail`
+    while providing >= 4.0 cm belt-to-kilt overlap with zero bare-skin waist gap."""
+    z0 = core.WAIST + 0.016
     kilt = torso_tube(
-        f'{gid}_split_kilt', z0, z_bot, 0.025, kilt_paint,
-        n=34, rows=16, arc=(0.28 * math.pi, 1.72 * math.pi),
-        hang_from=z0, flare=flare, jagged=jagged,
+        f'{gid}_split_kilt', z0, z_bot, 0.022, kilt_paint,
+        n=44, rows=18, arc=(0.28 * math.pi, 1.72 * math.pi),
+        hang_from=core.WAIST - 0.02, flare=flare, jagged=jagged,
         group_below=core.CROTCH + 0.02, hull_from=z0, stiff=0.16,
+    )
+    hosts = [kilt] + (list(extra_hosts) if extra_hosts else [])
+    belt = _proud_liz_belt(
+        f'{gid}_girdle', core.WAIST - 0.024, core.WAIST + 0.036, belt_paint,
+        hosts, clearance=0.0080, sacral_arch=0.020,
     )
     parts = [belt, kilt]
     if front_plaque_paint is not None:
-        anch, out_v = _anchor_on_part(belt, chest_front(core.WAIST + 0.008, 0.018), sink=0.002)
+        anch, out_v = _anchor_on_part(belt, chest_front(core.WAIST + 0.008, 0.032), sink=0.002)
         parts.append(blob(f'{gid}_buckle_boss', anch, (0.068, 0.024, 0.062), front_plaque_paint, n=14, rows=6, out=out_v, role='trinket'))
     return parts
 
 
-def _dorsal_spine2_frame(gid, pad_paint, w_pad=0.15, h_pad=0.18, z_off=0.0):
+def _dorsal_spine2_frame(gid, pad_paint, w_pad=0.15, h_pad=0.18, z_off=0.0, clearance=0.028):
     """Flush dorsal mounting pad (`blob` weighted rigidly to `Spine2`, zero `pack_straps`) above `WAIST + 0.08`."""
     z_ctr = 0.5 * (core.CHEST + core.SHOULDER) - 0.02 + z_off
     c_sp = spine_at(z_ctr)
     d_bk = np.array([0.0, 1.0, 0.0])
-    h_bk = first_hit(c_sp, d_bk, maxd=0.28, bvh=core.BVH_T)
-    y_surf = float(c_sp[1]) + (float(h_bk) if h_bk is not None else 0.105)
-    pad_ctr = np.array([float(c_sp[0]), y_surf + 0.022, z_ctr], dtype=np.float64)
-    pad = blob(f'{gid}_dorsal_pad', pad_ctr, (w_pad, 0.032, h_pad), pad_paint, n=18, rows=8, out=d_bk, rigid_joint='Spine2')
+    bk_pts = core.CO[
+        (~core.ARM)
+        & (core.CO[:, 2] >= z_ctr - 0.55 * h_pad)
+        & (core.CO[:, 2] <= z_ctr + 0.55 * h_pad)
+        & (np.abs(core.CO[:, 0]) <= 0.55 * w_pad)
+        & (core.CO[:, 1] > 0.02)
+    ]
+    if len(bk_pts):
+        y_surf = float(bk_pts[:, 1].max())
+    else:
+        h_bk = first_hit(c_sp, d_bk, maxd=0.28, bvh=core.BVH_T)
+        y_surf = float(c_sp[1]) + (float(h_bk) if h_bk is not None else 0.105)
+    pad_ctr = np.array([float(c_sp[0]), y_surf + float(clearance), z_ctr], dtype=np.float64)
+    pad = blob(f'{gid}_dorsal_pad', pad_ctr, (w_pad, 0.032, h_pad), pad_paint, n=18, rows=8, out=d_bk, rigid_joint='Spine2', role='drape')
+    pad.no_conform = True
     return pad, pad_ctr, d_bk
 
 
-def _claw_cuffs(gid, paint, boss_paint=None, f0=0.45, f1=0.91, ease=0.011):
+def _claw_cuffs(gid, paint, boss_paint=None, f0=0.45, f1=0.91, ease=0.016):
     """Paired forearm bracers/vambraces stopping at `f1 <= 0.92` so reptile claws stay completely exposed."""
     out = []
     for side in (L, R):
@@ -460,14 +667,15 @@ def _build_skink_forager(p):
         [band_h, cr_h, boss_h], covers_hair=True, covers_face=False,
     )))
 
-    # Torso: Throat crescent + diagonal rawhide band + spiral bronze tally disc
-    col = _dorsal_open_collar(f'{p}_skink_collar', _p_marsh_reed('liz_castbronze'), drop=0.082, ease=0.018, z_off=-0.028)
-    sash = crossed_sash(f'{p}_skink_sash', _p_rawhide(), width=0.048, ease=0.020)
-    anch_t, out_t = _anchor_on_part(sash, chest_front(core.CHEST - 0.01, 0.020), sink=0.002)
+    # Torso: Throat crescent + diagonal rawhide band + spiral bronze tally disc + waist belt overlapping kilt
+    col = _dorsal_open_collar(f'{p}_skink_collar', _p_marsh_reed('liz_castbronze'), drop=0.095, ease=0.024, z_off=-0.016)
+    sash = _proud_liz_band(f'{p}_skink_sash', _p_rawhide(), host_parts=[col], high=math.pi * 0.45, width=0.050, clearance=0.0085)
+    w_belt = _proud_liz_belt(f'{p}_skink_waist_cinch', core.WAIST - 0.020, core.WAIST + 0.024, _p_rawhide(), [sash], clearance=0.0080, sacral_arch=0.016)
+    anch_t, out_t = _anchor_on_part(sash, chest_front(core.CHEST - 0.01, 0.028), sink=0.002)
     tally = blob(f'{p}_skink_tally_disc', anch_t, (0.068, 0.022, 0.068), _p_shang_bronze(), n=16, rows=6, out=out_t, role='trinket')
     entries.append(assemble_garment(
         f'{p}_skink_tally_collar', 'Tender Reed Throat-Crescent & Spiral Bronze Tally', 'torso', 'lizardmen',
-        [col, sash, tally], open_torso=True,
+        [col, sash, w_belt, tally], open_torso=True,
     ))
 
     # Gloves: Plaited marsh-reed forearm cuffs
@@ -489,7 +697,7 @@ def _build_skink_forager(p):
     ))
 
     # Back: Woven marsh-reed hatchery egg/relic cradle on flush Spine2 pad
-    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_skink_cradle', _p_rawhide(), w_pad=0.15, h_pad=0.17)
+    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_skink_cradle', _p_rawhide(), w_pad=0.15, h_pad=0.17, clearance=0.028)
     n_b, rows_b = 22, 16
     angs_b = np.linspace(0.0, 2.0 * math.pi, n_b, endpoint=False)
     Q_b = np.zeros((rows_b, n_b, 3), dtype=np.float64)
@@ -501,9 +709,11 @@ def _build_skink_forager(p):
         y_i = p_ctr[1] + 0.048 - 0.010 * v
         for j, an in enumerate(angs_b):
             Q_b[i, j] = [p_ctr[0] + math.cos(an) * rx, y_i + math.sin(an) * ry, z_i]
-    basket = Part(f'{p}_skink_cradle_basket', Q_b, True, ['body'] * rows_b, _p_marsh_reed('liz_oxblood'), rigid_joint='Spine2')
+    basket = Part(f'{p}_skink_cradle_basket', Q_b, True, ['body'] * rows_b, _p_marsh_reed('liz_oxblood'), rigid_joint='Spine2', role='drape')
+    basket.no_conform = True
     egg_anch, _ = _anchor_on_part(basket, [p_ctr[0], p_ctr[1] + 0.05, p_ctr[2] + 0.095], sink=0.008)
-    relic = blob(f'{p}_skink_cradle_relic', egg_anch, (0.095, 0.068, 0.075), _p_shang_bronze(), n=14, rows=6, out=np.array([0.0, 0.3, 1.0]), rigid_joint='Spine2')
+    relic = blob(f'{p}_skink_cradle_relic', egg_anch, (0.095, 0.068, 0.075), _p_shang_bronze(), n=14, rows=6, out=np.array([0.0, 0.3, 1.0]), rigid_joint='Spine2', role='drape')
+    relic.no_conform = True
     entries.append(assemble_garment(
         f'{p}_skink_egg_cradle', 'Tender Marsh-Reed Hatchery Relic Cradle', 'back', 'lizardmen',
         [pad, basket, relic],
@@ -524,18 +734,41 @@ def _build_iguana_fisher(p):
         [band_h, cr_h], covers_hair=True, covers_face=False,
     )))
 
-    # Torso: Oxblood-lacquered chitin chest-shield + crossed foundry/harpoon bands
-    sash1 = band(f'{p}_iguana_band_l', core.WAIST + 0.01, core.SHOULDER + 0.012, 0.052, 0.020, _p_rawhide(), high=math.pi * 0.45, rows=5)
-    sash2 = band(f'{p}_iguana_band_r', core.WAIST + 0.01, core.SHOULDER + 0.012, 0.052, 0.020, _p_rawhide(), high=-math.pi * 0.45, rows=5)
-    plaque = torso_tube(
-        f'{p}_iguana_pectoral', core.CHEST + 0.065, core.WAIST + 0.035, 0.024, _p_oxblood_chitin(),
-        n=22, rows=8, arc=(0.66 * math.pi, 1.34 * math.pi),
-    )
-    anch_p, out_p = _anchor_on_part(plaque, chest_front(core.CHEST + 0.01, 0.026), sink=0.002)
-    whorl = blob(f'{p}_iguana_whorl', anch_p, (0.072, 0.024, 0.072), _p_shang_bronze(), n=16, rows=6, out=out_p, role='trinket')
+    # Torso: Oxblood-lacquered chitin chest-shield (+10.5mm proud across dense 18x44 grid, no_conform=True) + crossed bands + waist belt
+    rows_pl, cols_pl = 18, 44
+    zs_pl = np.linspace(core.CHEST + 0.068, core.WAIST + 0.008, rows_pl)
+    angs_pl = np.linspace(0.64 * math.pi, 1.36 * math.pi, cols_pl)
+    x_ax, y_ax = np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0])
+    chest_dense = core.CO[(~core.ARM) & (core.CO[:, 2] >= core.WAIST - 0.02) & (core.CO[:, 2] <= core.TOP) & (core.CO[:, 1] < 0.04) & (np.abs(core.CO[:, 0]) <= 0.175)]
+    Q_pl = np.zeros((rows_pl, cols_pl, 3), dtype=np.float64)
+    for r_i, zz in enumerate(zs_pl):
+        c_sp = spine_at(zz)
+        sub_c = chest_dense[np.abs(chest_dense[:, 2] - zz) <= 0.022]
+        for c_i, an in enumerate(angs_pl):
+            d_u = x_ax * math.cos(an) + y_ax * math.sin(an)
+            d_u /= np.linalg.norm(d_u)
+            h_ray = first_hit(c_sp, d_u, bvh=core.BVH_T) or 0.135
+            r_skin = float(h_ray)
+            if len(sub_c):
+                dv_c = sub_c[:, :2] - c_sp[:2][None, :]
+                rv_c = np.hypot(dv_c[:, 0], dv_c[:, 1])
+                sec_c = ((dv_c[:, 0] * d_u[0] + dv_c[:, 1] * d_u[1]) / np.maximum(rv_c, 1e-6)) >= math.cos(0.14)
+                if sec_c.any():
+                    r_skin = max(r_skin, float(rv_c[sec_c].max()))
+            # +19.5mm proud of bare chest skin across all rows/cols (+3mm central pectoral dome) so 0 chest pixels ever poke in Idle/muscle
+            dome_p = 0.0030 * math.sin(math.pi * (c_i / float(cols_pl - 1)))
+            r_pl = r_skin + 0.0195 + dome_p
+            Q_pl[r_i, c_i] = [c_sp[0] + d_u[0] * r_pl, c_sp[1] + d_u[1] * r_pl, zz]
+    plaque = Part(f'{p}_iguana_pectoral', Q_pl, False, ['top'] + ['body'] * (rows_pl - 2) + ['bottom'], _p_oxblood_chitin(), role='band')
+    plaque.no_conform = True
+    sash1 = _proud_liz_band(f'{p}_iguana_band_l', _p_rawhide(), host_parts=[plaque], high=math.pi * 0.45, width=0.052, clearance=0.0110)
+    sash2 = _proud_liz_band(f'{p}_iguana_band_r', _p_rawhide(), host_parts=[plaque, sash1], high=-math.pi * 0.45, width=0.052, clearance=0.0115)
+    w_belt_ig = _proud_liz_belt(f'{p}_iguana_waist_belt', core.WAIST - 0.020, core.WAIST + 0.026, _p_rawhide(), [plaque, sash1, sash2], clearance=0.0080, sacral_arch=0.016)
+    anch_p, out_p = _anchor_on_part(plaque, chest_front(core.CHEST + 0.01, 0.032), sink=0.002)
+    whorl = blob(f'{p}_iguana_whorl', anch_p + out_p * 0.006, (0.072, 0.024, 0.072), _p_shang_bronze(), n=16, rows=6, out=out_p, role='trinket')
     entries.append(assemble_garment(
         f'{p}_iguana_carapace_harness', 'Maker Oxblood-Chitin Carapace & Bronze Whorl Harness', 'torso', 'lizardmen',
-        [sash1, sash2, plaque, whorl], open_torso=True,
+        [plaque, sash1, sash2, w_belt_ig, whorl], open_torso=True,
     ))
 
     # Gloves: Oxblood chitin foundry/harpoon bracers
@@ -557,7 +790,7 @@ def _build_iguana_fisher(p):
     ))
 
     # Back: Bundled-reed fish-creel & cast-bronze ingot rack on Spine2 pad
-    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_iguana_creel', _p_oxblood_chitin(), w_pad=0.16, h_pad=0.19)
+    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_iguana_creel', _p_oxblood_chitin(), w_pad=0.16, h_pad=0.19, clearance=0.028)
     n_c, rows_c = 22, 16
     angs_c = np.linspace(0.0, 2.0 * math.pi, n_c, endpoint=False)
     Q_c = np.zeros((rows_c, n_c, 3), dtype=np.float64)
@@ -565,11 +798,16 @@ def _build_iguana_fisher(p):
         v = i / float(rows_c - 1)
         taper = 0.20 if i in (0, rows_c - 1) else 1.0
         Q_c[i] = [[p_ctr[0] + math.cos(an) * 0.082 * taper, p_ctr[1] + 0.050 + math.sin(an) * 0.052 * taper, p_ctr[2] + 0.12 - 0.24 * v] for an in angs_c]
-    creel = Part(f'{p}_iguana_creel_body', Q_c, True, ['body'] * rows_c, _p_marsh_reed('liz_verdigris'), rigid_joint='Spine2')
+    creel = Part(f'{p}_iguana_creel_body', Q_c, True, ['body'] * rows_c, _p_marsh_reed('liz_verdigris'), rigid_joint='Spine2', role='drape')
+    creel.no_conform = True
     ing_l, _ = _anchor_on_part(creel, [p_ctr[0] - 0.065, p_ctr[1] + 0.055, p_ctr[2]], sink=0.004)
     ing_r, _ = _anchor_on_part(creel, [p_ctr[0] + 0.065, p_ctr[1] + 0.055, p_ctr[2]], sink=0.004)
     tongs_l = tube(f'{p}_iguana_ingot_l', [ing_l + np.array([0, 0, -0.09]), ing_l + np.array([0, 0, 0.11])], 0.018, _p_shang_bronze(), n=10, rigid_joint='Spine2')
     tongs_r = tube(f'{p}_iguana_ingot_r', [ing_r + np.array([0, 0, -0.09]), ing_r + np.array([0, 0, 0.11])], 0.018, _p_shang_bronze(), n=10, rigid_joint='Spine2')
+    tongs_l.no_conform = True
+    tongs_r.no_conform = True
+    tongs_l.role = 'drape'
+    tongs_r.role = 'drape'
     entries.append(assemble_garment(
         f'{p}_iguana_ingot_creel', 'Maker Reed Fish-Creel & Cast-Bronze Ingot Rack', 'back', 'lizardmen',
         [pad, creel, tongs_l, tongs_r],
@@ -599,21 +837,22 @@ def _build_gila_venom_spitter(p):
         parts_h, covers_hair=True, covers_face=False,
     )))
 
-    # Torso: Heavy bone & Gila-lacquered sledge-drover harness + bronze whorl boss
-    col = _dorsal_open_collar(f'{p}_gila_yoke_col', _p_gila_lacquer(), drop=0.090, ease=0.020, z_off=-0.025)
-    b_l = band(f'{p}_gila_sledge_l', core.WAIST + 0.005, core.SHOULDER + 0.014, 0.058, 0.021, _p_gila_lacquer(), high=math.pi * 0.45, rows=5)
-    b_r = band(f'{p}_gila_sledge_r', core.WAIST + 0.005, core.SHOULDER + 0.014, 0.058, 0.021, _p_gila_lacquer(), high=-math.pi * 0.45, rows=5)
-    anch_c, out_c = _anchor_on_part(b_l, chest_front(core.CHEST, 0.022), sink=0.002)
+    # Torso: Heavy bone & Gila-lacquered sledge-drover harness + bronze whorl boss + waist belt overlapping kilt
+    col = _dorsal_open_collar(f'{p}_gila_yoke_col', _p_gila_lacquer(), drop=0.100, ease=0.025, z_off=-0.015)
+    b_l = _proud_liz_band(f'{p}_gila_sledge_l', _p_gila_lacquer(), host_parts=[col], high=math.pi * 0.45, width=0.056, clearance=0.0085)
+    b_r = _proud_liz_band(f'{p}_gila_sledge_r', _p_gila_lacquer(), host_parts=[col, b_l], high=-math.pi * 0.45, width=0.056, clearance=0.0092)
+    w_belt_g = _proud_liz_belt(f'{p}_gila_waist_belt', core.WAIST - 0.020, core.WAIST + 0.024, _p_gila_lacquer(), [b_l, b_r], clearance=0.0080, sacral_arch=0.016)
+    anch_c, out_c = _anchor_on_part(b_r, chest_front(core.CHEST, 0.030), sink=0.002)
     boss_c = blob(f'{p}_gila_whorl_boss', anch_c, (0.082, 0.026, 0.082), _p_taotie_bronze(), n=16, rows=6, out=out_c, role='trinket')
     entries.append(assemble_garment(
         f'{p}_gila_yoke_harness', 'Drover Gila-Lacquer Sledge Yoke & Bronze Whorl Harness', 'torso', 'lizardmen',
-        [col, b_l, b_r, boss_c], open_torso=True,
+        [col, b_l, b_r, w_belt_g, boss_c], open_torso=True,
     ))
 
     # Gloves: Aposematic Gila-banded venom-nozzle bracers
     entries.append(assemble_garment(
         f'{p}_gila_venom_bracers', 'Drover Gila-Banded Chitin Venom Bracers', 'gloves', 'lizardmen',
-        _claw_cuffs(f'{p}_gila_bracer', _p_gila_lacquer(), boss_paint=_p_shang_bronze(), f0=0.40, f1=0.92, ease=0.012),
+        _claw_cuffs(f'{p}_gila_bracer', _p_gila_lacquer(), boss_paint=_p_shang_bronze(), f0=0.40, f1=0.92, ease=0.016),
     ))
 
     # Legs: Gila-mosaic split battle-kilt
@@ -629,7 +868,7 @@ def _build_gila_venom_spitter(p):
     ))
 
     # Back: Sealed venom-gourds & clapperless bronze tally-bell frame on Spine2 pad
-    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_gila_rack', _p_gila_lacquer(), w_pad=0.17, h_pad=0.19)
+    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_gila_rack', _p_gila_lacquer(), w_pad=0.17, h_pad=0.19, clearance=0.028)
     n_f, rows_f = 20, 16
     angs_f = np.linspace(0.0, 2.0 * math.pi, n_f, endpoint=False)
     Q_f = np.zeros((rows_f, n_f, 3), dtype=np.float64)
@@ -638,9 +877,11 @@ def _build_gila_venom_spitter(p):
         swell = 1.0 + 0.25 * math.sin(v * math.pi * 2.0)
         taper = 0.22 if i in (0, rows_f - 1) else swell
         Q_f[i] = [[p_ctr[0] + math.cos(an) * 0.075 * taper, p_ctr[1] + 0.052 + math.sin(an) * 0.048 * taper, p_ctr[2] + 0.12 - 0.23 * v] for an in angs_f]
-    gourd = Part(f'{p}_gila_venom_vessel', Q_f, True, ['body'] * rows_f, _p_gila_lacquer(), rigid_joint='Spine2')
+    gourd = Part(f'{p}_gila_venom_vessel', Q_f, True, ['body'] * rows_f, _p_gila_lacquer(), rigid_joint='Spine2', role='drape')
+    gourd.no_conform = True
     b_anch, _ = _anchor_on_part(gourd, [p_ctr[0], p_ctr[1] + 0.088, p_ctr[2] - 0.04], sink=0.004)
-    bell = blob(f'{p}_gila_tally_bell', b_anch, (0.068, 0.052, 0.085), _p_shang_bronze(), n=14, rows=6, out=d_bk, rigid_joint='Spine2')
+    bell = blob(f'{p}_gila_tally_bell', b_anch, (0.068, 0.052, 0.085), _p_shang_bronze(), n=14, rows=6, out=d_bk, rigid_joint='Spine2', role='drape')
+    bell.no_conform = True
     entries.append(assemble_garment(
         f'{p}_gila_gourd_bell_rack', 'Drover Sealed Venom-Vessel & Clapperless Bronze Bell', 'back', 'lizardmen',
         [pad, gourd, bell],
@@ -678,7 +919,7 @@ def _build_tuatara_crest_priest(p):
         parts_h, covers_hair=True, covers_face=False,
     )))
 
-    # Torso: 7-ring concentric Shang bronze & oxblood collar-pectoral + oracle chest-stela
+    # Torso: 7-ring concentric Shang bronze & oxblood collar-pectoral + oracle chest-stela + waist belt overlapping kilt
     col = _dorsal_open_collar(
         f'{p}_tuatara_pectoral',
         P('liz_verdigris', 0.04, [
@@ -687,15 +928,16 @@ def _build_tuatara_crest_priest(p):
             B('body', 0.42, 0.58, 'liz_leiwen_whorl', 'liz_verdigris', 'liz_castbronze'),
             B('bottom', 0.0, 0.18, 'liz_taotie_lacquer', 'liz_giltbronze', 'liz_oxblood'),
         ], fabric='metal.bronze.verdigris'),
-        drop=0.125, ease=0.020, z_off=-0.022, rows=10, n=36,
+        drop=0.125, ease=0.025, z_off=-0.014, rows=11, n=42,
     )
-    b_l = band(f'{p}_tuatara_stole_l', core.WAIST + 0.01, core.SHOULDER + 0.014, 0.056, 0.021, _p_oxblood_chitin(), high=math.pi * 0.45, rows=5)
-    b_r = band(f'{p}_tuatara_stole_r', core.WAIST + 0.01, core.SHOULDER + 0.014, 0.056, 0.021, _p_oxblood_chitin(), high=-math.pi * 0.45, rows=5)
-    anch_st, out_st = _anchor_on_part(b_l, chest_front(core.CHEST - 0.015, 0.023), sink=0.002)
+    b_l = _proud_liz_band(f'{p}_tuatara_stole_l', _p_oxblood_chitin(), host_parts=[col], high=math.pi * 0.45, width=0.056, clearance=0.0085)
+    b_r = _proud_liz_band(f'{p}_tuatara_stole_r', _p_oxblood_chitin(), host_parts=[col, b_l], high=-math.pi * 0.45, width=0.056, clearance=0.0092)
+    w_belt_t = _proud_liz_belt(f'{p}_tuatara_waist_belt', core.WAIST - 0.020, core.WAIST + 0.024, _p_oxblood_chitin(), [b_l, b_r], clearance=0.0080, sacral_arch=0.016)
+    anch_st, out_st = _anchor_on_part(b_r, chest_front(core.CHEST - 0.015, 0.030), sink=0.002)
     oracle = blob(f'{p}_tuatara_oracle_disc', anch_st, (0.088, 0.026, 0.095), _p_taotie_bronze('liz_giltbronze', 'liz_verdigris'), n=16, rows=6, out=out_st, role='trinket')
     entries.append(assemble_garment(
         f'{p}_tuatara_seven_pectoral', 'Interpreter Seven-Ring Shang Bronze & Oxblood Pectoral', 'torso', 'lizardmen',
-        [col, b_l, b_r, oracle], open_torso=True,
+        [col, b_l, b_r, w_belt_t, oracle], open_torso=True,
     ))
 
     # Gloves: Coiled 7-turn spiral bronze & nephrite cuffs
@@ -717,22 +959,25 @@ def _build_tuatara_crest_priest(p):
     ))
 
     # Back: Horned taotie bronze dorsal arch suspending 3 clapperless bianzhong bells on flush Spine2 pad
-    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_tuatara_arch', _p_taotie_bronze(), w_pad=0.18, h_pad=0.19)
+    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_tuatara_arch', _p_taotie_bronze(), w_pad=0.18, h_pad=0.19, clearance=0.050)
     arch_path = [
-        p_ctr + np.array([-0.145, 0.018, -0.04]),
-        p_ctr + np.array([-0.125, 0.042, 0.08]),
-        p_ctr + np.array([0.0, 0.056, 0.135]),
-        p_ctr + np.array([0.125, 0.042, 0.08]),
-        p_ctr + np.array([0.145, 0.018, -0.04]),
+        p_ctr + np.array([-0.085, 0.012, -0.04]),
+        p_ctr + np.array([-0.125, 0.040, 0.08]),
+        p_ctr + np.array([0.0, 0.054, 0.135]),
+        p_ctr + np.array([0.125, 0.040, 0.08]),
+        p_ctr + np.array([0.085, 0.012, -0.04]),
     ]
-    arch = horn(f'{p}_tuatara_arch_beam', arch_path, 0.024, 0.024, _p_shang_bronze('liz_giltbronze', 'liz_verdigris'), n=20, rows=18, rigid_joint='Spine2')
+    arch = horn(f'{p}_tuatara_arch_beam', arch_path, 0.024, 0.024, _p_shang_bronze('liz_giltbronze', 'liz_verdigris'), n=20, rows=18, rigid_joint='Spine2', role='drape')
+    arch.no_conform = True
     parts_bk = [pad, arch]
     for kb, (r_idx, b_sz) in enumerate(((4, 0.068), (8, 0.082), (13, 0.068))):
         b_top = arch.P[r_idx].mean(axis=0)
-        parts_bk.append(blob(
+        bl_pt = blob(
             f'{p}_tuatara_bell_{kb}', b_top + np.array([0.0, 0.008, -0.048]),
-            (b_sz * 0.78, b_sz * 0.58, b_sz * 1.15), _p_shang_bronze(), n=14, rows=6, out=d_bk, rigid_joint='Spine2',
-        ))
+            (b_sz * 0.78, b_sz * 0.58, b_sz * 1.15), _p_shang_bronze(), n=14, rows=6, out=d_bk, rigid_joint='Spine2', role='drape',
+        )
+        bl_pt.no_conform = True
+        parts_bk.append(bl_pt)
     entries.append(assemble_garment(
         f'{p}_tuatara_bell_arch', 'Interpreter Three-Bell Taotie Bronze Arch', 'back', 'lizardmen',
         parts_bk,
@@ -746,38 +991,45 @@ def _build_tuatara_crest_priest(p):
 def _build_basilisk_stalker(p):
     entries = []
     # Head: Streamlined verdigris-bronze & moss-chitin casque with tall swept basilisk sail-fin crest
-    band_h = _saurian_cranial_band(f'{p}_basilisk_casque_bowl', _p_moss_chitin(), f_bot=0.64, f_top=0.84, ease=0.020)
+    band_h = _saurian_cranial_band(f'{p}_basilisk_casque_bowl', _p_moss_chitin(), f_bot=0.64, f_top=0.84, ease=0.022)
     cr_h = crest(f'{p}_basilisk_sail_crest', 0.125, _p_shang_bronze(), rows=6, cols=19, sweep=0.095, a0=-0.75, a1=1.65, thick=0.010, host_part=band_h)
     entries.append(_mark_beast_head(assemble_garment(
         f'{p}_basilisk_fin_casque', 'Basilisk Sail-Fin Chitin & Bronze Casque', 'head', 'lizardmen',
         [band_h, cr_h], covers_hair=True, covers_face=False,
     )))
 
-    # Torso: Sculpted laminar cast-bronze breastplate + asymmetric right articulated taotie pauldron (open_torso=True, tail & neck-crest clear)
+    # Torso: Sculpted laminar cast-bronze breastplate down to WAIST-0.058 + proud 52-col waist belt + right taotie pauldron
     cuir_b = cuirass_plate(
         f'{p}_basilisk_cuir', _p_shang_bronze('liz_castbronze', 'liz_verdigris'),
         trim_paint=_p_taotie_bronze(), style='laminar',
-        z_top=core.TOP - 0.042, z_bot=core.WAIST + 0.018,
-        ease=0.020, keel=0.014, faulds=0, open_torso=True,
+        z_top=core.TOP - 0.028, z_bot=core.WAIST - 0.058,
+        ease=0.029, keel=0.014, faulds=0, open_torso=True,
+    )
+    for r_sh in range(min(4, cuir_b[0].P.shape[0])):
+        sh_m = np.abs(cuir_b[0].P[r_sh, :, 0]) >= 0.055
+        cuir_b[0].P[r_sh, sh_m, 2] += 0.012 * (1.0 - 0.22 * r_sh)
+    belt_b = _proud_liz_belt(
+        f'{p}_basilisk_waist_belt', core.WAIST - 0.045, core.WAIST + 0.024,
+        _p_taotie_bronze(), cuir_b, clearance=0.0085, sacral_arch=0.018,
     )
     pld_r = articulated_pauldron(
         f'{p}_basilisk_pld', R, _p_taotie_bronze(),
-        trim_paint=_p_shang_bronze(), lames=3, haute_piece=False, ease=0.014,
+        trim_paint=_p_shang_bronze(), lames=3, haute_piece=False, ease=0.024,
     )
-    anch_b, out_b = _anchor_on_part(cuir_b[0], chest_front(core.CHEST + 0.015, 0.026), sink=0.002)
+    anch_b, out_b = _anchor_on_part(cuir_b[0], chest_front(core.CHEST + 0.015, 0.028), sink=0.002)
     boss_b = blob(f'{p}_basilisk_taotie_boss', anch_b, (0.076, 0.024, 0.074), _p_shang_bronze('liz_giltbronze', 'liz_verdigris'), n=14, rows=6, out=out_b, role='trinket')
     entries.append(assemble_garment(
         f'{p}_basilisk_stalker_harness', 'Basilisk Laminar Cast-Bronze & Taotie Skirmisher Harness', 'torso', 'lizardmen',
-        cuir_b + pld_r + [boss_b], open_torso=True,
+        cuir_b + [belt_b] + pld_r + [boss_b], open_torso=True,
     ))
 
     # Gloves: Sculpted fluted cast-bronze vambraces & winged elbow couters (claws exposed)
     entries.append(assemble_garment(
         f'{p}_basilisk_fin_vambraces', 'Basilisk Sculpted Bronze Fluted Vambraces', 'gloves', 'lizardmen',
-        sculpted_vambraces(f'{p}_basilisk_vambrace', _p_shang_bronze(), trim_paint=_p_taotie_bronze(), couter=True, ease=0.014),
+        sculpted_vambraces(f'{p}_basilisk_vambrace', _p_shang_bronze(), trim_paint=_p_taotie_bronze(), couter=True, ease=0.018),
     ))
 
-    # Legs: Laced moss-chitin & verdigris-bronze skirmisher pteruges
+    # Legs: Laced moss-chitin & verdigris-bronze skirmisher pteruges (kilt up to WAIST+0.016)
     entries.append(assemble_garment(
         f'{p}_basilisk_pteruges', 'Basilisk Chitin & Bronze Split Pteruges', 'legs', 'lizardmen',
         _tail_safe_kilt(f'{p}_basilisk_kilt', _p_shang_bronze(), _p_moss_chitin(), core.CROTCH - 0.15, flare=0.080, jagged=0.06, front_plaque_paint=_p_shang_bronze()),
@@ -790,17 +1042,20 @@ def _build_basilisk_stalker(p):
         + sculpted_greaves(f'{p}_basilisk_sgrv', _p_shang_bronze(), trim_paint=_p_taotie_bronze(), poleyn=True, ease=0.014),
     ))
 
-    # Back: Lacquered carapace war-quiver holding 3 barbed bronze harpoon-javelins on Spine2 pad
-    pad, p_ctr, _ = _dorsal_spine2_frame(f'{p}_basilisk_quiver', _p_moss_chitin(), w_pad=0.15, h_pad=0.19)
-    q_bot = p_ctr + np.array([-0.035, 0.042, -0.12])
-    q_top = p_ctr + np.array([0.045, 0.048, 0.14])
-    quiv = horn(f'{p}_basilisk_quiver_case', [q_bot, 0.5 * (q_bot + q_top), q_top], 0.040, 0.052, _p_moss_chitin(), n=20, rows=16, rigid_joint='Spine2')
+    # Back: Lacquered carapace war-quiver holding 3 barbed bronze harpoon-javelins on Spine2 pad (clearance=0.048, no_conform=True)
+    pad, p_ctr, _ = _dorsal_spine2_frame(f'{p}_basilisk_quiver', _p_moss_chitin(), w_pad=0.15, h_pad=0.19, clearance=0.048)
+    q_bot = p_ctr + np.array([-0.035, 0.048, -0.12])
+    q_top = p_ctr + np.array([0.045, 0.056, 0.14])
+    quiv = horn(f'{p}_basilisk_quiver_case', [q_bot, 0.5 * (q_bot + q_top), q_top], 0.040, 0.050, _p_moss_chitin(), n=20, rows=16, rigid_joint='Spine2', role='drape')
+    quiv.no_conform = True
     parts_q = [pad, quiv]
     q_dir = (q_top - q_bot) / np.linalg.norm(q_top - q_bot)
     for kj, dx_j in enumerate((-0.018, 0.0, 0.018)):
         j_start = q_top - q_dir * 0.05 + np.array([dx_j, 0.0, 0.0])
         j_end = q_top + q_dir * 0.16 + np.array([dx_j * 1.2, 0.004, 0.0])
-        parts_q.append(horn(f'{p}_basilisk_jav_{kj}', [j_start, j_end], 0.008, 0.004, _p_shang_bronze('liz_giltbronze', 'liz_verdigris'), n=8, rows=6, rigid_joint='Spine2'))
+        jav_pt = horn(f'{p}_basilisk_jav_{kj}', [j_start, j_end], 0.008, 0.004, _p_shang_bronze('liz_giltbronze', 'liz_verdigris'), n=8, rows=6, rigid_joint='Spine2', role='drape')
+        jav_pt.no_conform = True
+        parts_q.append(jav_pt)
     entries.append(assemble_garment(
         f'{p}_basilisk_war_quiver', 'Basilisk Chitin Harpoon-Javelin War Quiver', 'back', 'lizardmen',
         parts_q,
@@ -813,13 +1068,13 @@ def _build_basilisk_stalker(p):
 # ===========================================================================================================
 def _build_komodo_juggernaut(p):
     entries = []
-    # Head: Cyclopean horned Shang taotie cast-bronze war-casque + oxblood crest
-    band_h = _saurian_cranial_band(f'{p}_komodo_casque_bowl', _p_taotie_bronze(), f_bot=0.63, f_top=0.85, ease=0.022, flare=0.012)
+    # Head: Cyclopean horned Shang taotie cast-bronze war-casque (+5mm crown/brow clearance + closed domed crown) + oxblood crest
+    band_h = _saurian_cranial_band(f'{p}_komodo_casque_bowl', _p_taotie_bronze(), f_bot=0.63, f_top=1.04, ease=0.027, flare=0.012, closed_dome=True)
     cr_h = crest(f'{p}_komodo_casque_crest', 0.095, _p_oxblood_chitin(), rows=5, cols=17, sweep=0.065, a0=-0.65, a1=1.55, thick=0.012, host_part=band_h)
     a, b, up, bk, left = head_frame()
     parts_h = [band_h, cr_h]
     for sgn, tag, col_idx in ((1.0, 'L', 10), (-1.0, 'R', 30)):
-        anch_hn, _ = _anchor_on_part(band_h, band_h.P[2, col_idx % band_h.P.shape[1]], sink=0.003)
+        anch_hn, _ = _anchor_on_part(band_h, band_h.P[6, col_idx % band_h.P.shape[1]], sink=0.003)
         h_path = [
             anch_hn,
             anch_hn + left * (0.055 * sgn) + up * 0.035 + bk * 0.015,
@@ -832,35 +1087,42 @@ def _build_komodo_juggernaut(p):
         parts_h, covers_hair=True, covers_face=False,
     )))
 
-    # Torso: Sculpted 3D Shang lamellar cast-bronze cuirass + paired articulated taotie pauldrons
-    # (open_torso=True, z_top=TOP-0.040 keeps Mod.head_lizard_crest_neck clear, faulds=0 keeps mod_tail sacral zone clear)
+    # Torso: Sculpted 3D Shang lamellar cast-bronze cuirass down to WAIST-0.058 + proud 52-col waist belt + paired pauldrons
     cuir_k = cuirass_plate(
         f'{p}_komodo_cuir', _p_shang_bronze(), trim_paint=_p_taotie_bronze('liz_giltbronze', 'liz_oxblood'),
-        style='lamellar', z_top=core.TOP - 0.040, z_bot=core.WAIST + 0.012,
-        ease=0.022, keel=0.018, faulds=0, open_torso=True,
+        style='lamellar', z_top=core.TOP - 0.028, z_bot=core.WAIST - 0.058,
+        ease=0.030, keel=0.018, faulds=0, open_torso=True,
+    )
+    for r_sh in range(min(4, cuir_k[0].P.shape[0])):
+        sh_m = np.abs(cuir_k[0].P[r_sh, :, 0]) >= 0.055
+        cuir_k[0].P[r_sh, sh_m, 2] += 0.012 * (1.0 - 0.22 * r_sh)
+    belt_k = _proud_liz_belt(
+        f'{p}_komodo_waist_belt', core.WAIST - 0.045, core.WAIST + 0.024,
+        _p_taotie_bronze('liz_giltbronze', 'liz_oxblood'), cuir_k, clearance=0.0085, sacral_arch=0.018,
     )
     plds_k = articulated_pauldrons(
         f'{p}_komodo_pld', _p_taotie_bronze(), trim_paint=_p_shang_bronze('liz_giltbronze', 'liz_verdigris'),
-        lames=3, haute_piece=True, ease=0.014,
+        lames=3, haute_piece=True, ease=0.025,
     )
-    anch_t, out_t = _anchor_on_part(cuir_k[0], chest_front(core.CHEST + 0.015, 0.032), sink=0.002)
+    anch_t, out_t = _anchor_on_part(cuir_k[0], chest_front(core.CHEST + 0.015, 0.034), sink=0.002)
     mask_boss = blob(f'{p}_komodo_chest_taotie', anch_t, (0.096, 0.028, 0.092), _p_taotie_bronze('liz_giltbronze', 'liz_oxblood'), n=16, rows=6, out=out_t, role='trinket')
     entries.append(assemble_garment(
         f'{p}_komodo_bronze_lamellar', 'Bulwark Shang Cast-Bronze & Oxblood Lamellar Cuirass', 'torso', 'lizardmen',
-        cuir_k + plds_k + [mask_boss], open_torso=True,
+        cuir_k + [belt_k] + plds_k + [mask_boss], open_torso=True,
     ))
 
     # Gloves: Sculpted fluted cast-bronze cestus vambraces & winged couters (claws exposed)
     entries.append(assemble_garment(
         f'{p}_komodo_bronze_cestus', 'Bulwark Sculpted Cast-Bronze Leiwen Cestus Vambraces', 'gloves', 'lizardmen',
-        sculpted_vambraces(f'{p}_komodo_cestus', _p_shang_bronze(), trim_paint=_p_taotie_bronze('liz_giltbronze', 'liz_oxblood'), couter=True, ease=0.014),
+        sculpted_vambraces(f'{p}_komodo_cestus', _p_shang_bronze(), trim_paint=_p_taotie_bronze('liz_giltbronze', 'liz_oxblood'), couter=True, ease=0.018),
     ))
 
-    # Legs: Heavy verdigris-bronze hinged thigh tassets over tail-safe split bronze apron
+    # Legs: Heavy verdigris-bronze hinged thigh tassets over tail-safe split bronze apron (kilt up to WAIST+0.016)
+    htass_k = hinged_tassets(f'{p}_komodo_htass', _p_taotie_bronze(), trim_paint=_p_shang_bronze('liz_giltbronze', 'liz_verdigris'), lames=3, ease=0.028)
     entries.append(assemble_garment(
         f'{p}_komodo_bronze_tassets', 'Bulwark Cast-Bronze Hinged Tassets & Split Apron', 'legs', 'lizardmen',
-        _tail_safe_kilt(f'{p}_komodo_tassets', _p_taotie_bronze(), _p_shang_bronze(), core.KNEE + 0.035, flare=0.092, front_plaque_paint=_p_taotie_bronze('liz_giltbronze', 'liz_verdigris'))
-        + hinged_tassets(f'{p}_komodo_htass', _p_taotie_bronze(), trim_paint=_p_shang_bronze('liz_giltbronze', 'liz_verdigris'), lames=3, ease=0.028),
+        _tail_safe_kilt(f'{p}_komodo_tassets', _p_taotie_bronze(), _p_shang_bronze(), core.KNEE + 0.035, flare=0.092, front_plaque_paint=_p_taotie_bronze('liz_giltbronze', 'liz_verdigris'), extra_hosts=htass_k)
+        + htass_k,
     ))
 
     # Feet: Sculpted cast-bronze anterior-keel shin-greaves & winged knee poleyns over open-clawed sandals
@@ -871,23 +1133,26 @@ def _build_komodo_juggernaut(p):
     ))
 
     # Back: Cyclopean cast-bronze taotie war-totem & twin megafauna horn-rack on Spine2 pad
-    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_komodo_rack', _p_taotie_bronze(), w_pad=0.19, h_pad=0.21)
+    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_komodo_rack', _p_taotie_bronze(), w_pad=0.19, h_pad=0.21, clearance=0.048)
     n_s, rows_s = 22, 16
     angs_s = np.linspace(0.0, 2.0 * math.pi, n_s, endpoint=False)
     Q_s = np.zeros((rows_s, n_s, 3), dtype=np.float64)
     for i in range(rows_s):
         v = i / float(rows_s - 1)
         taper = 0.22 if i in (0, rows_s - 1) else (1.0 - 0.15 * v)
-        Q_s[i] = [[p_ctr[0] + math.cos(an) * 0.115 * taper, p_ctr[1] + 0.046 + math.sin(an) * 0.032 * taper, p_ctr[2] + 0.13 - 0.25 * v] for an in angs_s]
-    shield_totem = Part(f'{p}_komodo_totem_shield', Q_s, True, ['body'] * rows_s, _p_taotie_bronze(), rigid_joint='Spine2')
+        Q_s[i] = [[p_ctr[0] + math.cos(an) * 0.115 * taper, p_ctr[1] + 0.048 + math.sin(an) * 0.032 * taper, p_ctr[2] + 0.13 - 0.25 * v] for an in angs_s]
+    shield_totem = Part(f'{p}_komodo_totem_shield', Q_s, True, ['body'] * rows_s, _p_taotie_bronze(), rigid_joint='Spine2', role='drape')
+    shield_totem.no_conform = True
     parts_bk = [pad, shield_totem]
     for sgn, tag in ((-1.0, 'R'), (1.0, 'L')):
-        anch_rk, _ = _anchor_on_part(shield_totem, [p_ctr[0] + 0.095 * sgn, p_ctr[1] + 0.050, p_ctr[2] + 0.08], sink=0.004)
-        parts_bk.append(horn(
+        anch_rk, _ = _anchor_on_part(shield_totem, [p_ctr[0] + 0.095 * sgn, p_ctr[1] + 0.052, p_ctr[2] + 0.08], sink=0.004)
+        hn_pt = horn(
             f'{p}_komodo_totem_horn_{tag}',
             [anch_rk, anch_rk + np.array([0.055 * sgn, 0.015, 0.065]), anch_rk + np.array([0.085 * sgn, 0.025, 0.145])],
-            0.020, 0.005, _p_carved_bone(), n=10, rows=8, rigid_joint='Spine2',
-        ))
+            0.020, 0.005, _p_carved_bone(), n=10, rows=8, rigid_joint='Spine2', role='drape',
+        )
+        hn_pt.no_conform = True
+        parts_bk.append(hn_pt)
     entries.append(assemble_garment(
         f'{p}_komodo_horn_rack', 'Bulwark Taotie Bronze War-Totem & Horn Rack', 'back', 'lizardmen',
         parts_bk,
@@ -920,6 +1185,9 @@ def build_lizardmen_kit():
             entries.extend(_build_tuatara_crest_priest(pref))
             entries.extend(_build_basilisk_stalker(pref))
             entries.extend(_build_komodo_juggernaut(pref))
+    for ent in entries:
+        if ent.get('slot') == 'torso' and not ent.get('hide'):
+            ent['open_torso'] = True
     return entries
 
 

@@ -685,6 +685,9 @@ var drawn := false                       # the bow string is pulled
 var _holders := {}
 var _bow := {}
 var _hangs := {}                         # side -> {pivot, axis}: a prop that hangs or stands level (_hang)
+var _tassel_map := {}                    # side -> dynamic 2-segment weapon tassel state (_tassels)
+var auto_edible := true                  # live mouth-contact bite/sip progression in _to_face
+var _edible_state := {}                  # side -> {step, was_at_mouth, last_t, clip}
 var _blade_kept := {}                    # side -> the wrist's turn kept from the frame before (_blade_clear)
 var _face_off := {}                      # face point -> its offset in the head joint's frame
 var _saved: Array[Quaternion] = []
@@ -732,9 +735,19 @@ func hold(want: Dictionary) -> void:
 				(_bow["hand_arrow"] as Node3D).get_parent().remove_child(_bow["hand_arrow"])
 			_bow = {}
 		_hangs.erase(side)
+		_tassel_map.erase(side)
+		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
 		if id != null:
 			var m := _scene("%s/pieces/props/%s.glb" % [dir, id])
 			holder.add_child(m)
+			var ts_root := m.find_child("Tassel_0", true, false) as Node3D if m != null else null
+			var ts_tip := m.find_child("Tassel_0_tip", true, false) as Node3D if m != null else null
+			if ts_root != null:
+				var l1_v := ts_tip.position.z if (ts_tip != null and ts_tip.position.z > 0.01) else 0.132
+				var l2_v := 0.205
+				if ts_root.has_meta("extras") and typeof(ts_root.get_meta("extras")) == TYPE_DICTIONARY and ts_root.get_meta("extras").has("l2"):
+					l2_v = float(ts_root.get_meta("extras")["l2"])
+				_tassel_map[side] = {"root": ts_root, "tip": ts_tip, "l1": l1_v, "l2": l2_v, "init": false, "p0": Vector3.ZERO, "w1": Vector3.ZERO, "p1": Vector3.ZERO, "w2": Vector3.ZERO, "p2": Vector3.ZERO}
 			# a prop that hangs (a bucket, a lantern) or stands level (a bowl) turns on a pivot at the grip (_hang)
 			var hg = props.get(id, {}).get("hang")
 			if hg != null and side.length() == 1 and m is Node3D:
@@ -752,9 +765,167 @@ func hold(want: Dictionary) -> void:
 			var turn := float(props.get(id, {}).get("low_turn", 0))
 			if side.length() > 1 and turn != 0.0 and m is Node3D:
 				(m as Node3D).rotation.y = (1.0 if side[0] == "L" else -1.0) * deg_to_rad(turn)
+			elif side.length() == 1 and String(props.get(id, {}).get("kind", "")) == "shield" and m is Node3D:
+				var sh_sgn := 1.0 if side == "L" else -1.0
+				(m as Node3D).rotation_order = EULER_ORDER_XYZ
+				(m as Node3D).rotation = Vector3(0.0, sh_sgn * 0.36, -sh_sgn * 0.20)
+				(m as Node3D).position.x = -0.015 * sh_sgn
+			elif side[0] == "L" and props.get(id, {}).get("upright") != null and float(props[id]["upright"][1]) != 0.0 and m is Node3D:
+				(m as Node3D).rotation.x = PI
+			_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
+			_apply_edible_step(side, 0)
 			if side == "L" and props.get(id, {}).has("string"):
 				_make_bow(holder, props[id])
 	_after_clip(-1.0)
+
+
+# ---- detachable carrier slots (Slot_*) & progressive bite/sip edibles (Bite_*, Sip_*; twin of 50-figure.js) ----
+# - For "food" (stages = ["Bite_0", "Bite_1", "Bite_2"], N = stages.size()): eaten = clampi(roundi((1.0 - fraction) * N), 0, N);
+#   stages[0 .. eaten-1] are hidden and stages[eaten .. N-1] stay visible (1.0 whole -> 0.0 completely eaten).
+# - For "drink" (stages = ["Sip_0", "Sip_1", "Sip_2"], N = stages.size()): drunk = clampi(roundi((1.0 - fraction) * N), 0, N);
+#   ONLY stages[drunk] is visible when drunk < N, and ALL stages are hidden when drunk == N, eliminating internal
+#   liquid-meniscus Z-fighting while stepping cleanly from full -> mid -> low -> empty glass.
+func _walk_prop_nodes(root: Node, out: Array) -> void:
+	if root == null:
+		return
+	for ch in root.get_children():
+		if ch is Node3D:
+			out.append(ch)
+		_walk_prop_nodes(ch, out)
+
+
+func set_prop_slot(side: String, slot_name: String, vis: bool) -> void:
+	if not _holders.has(side) or slot_name == "":
+		return
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	for nd in nodes:
+		if String((nd as Node3D).name) == slot_name:
+			(nd as Node3D).visible = vis
+
+
+func detach_prop_slot(side: String, slot_name: String) -> String:
+	var found: Node3D = null
+	if _holders.has(side) and slot_name != "":
+		var nodes: Array = []
+		_walk_prop_nodes(_holders[side], nodes)
+		for nd in nodes:
+			if String((nd as Node3D).name) == slot_name:
+				(nd as Node3D).visible = false
+				if found == null:
+					found = nd as Node3D
+	var id = held.get(side)
+	var mapped := ""
+	if id != null and props.has(id):
+		var slots = props[id].get("slots", {})
+		if slots is Dictionary:
+			mapped = String(slots.get(slot_name, ""))
+	if mapped == "" and found != null and found.has_meta("extras") and typeof(found.get_meta("extras")) == TYPE_DICTIONARY:
+		mapped = String((found.get_meta("extras") as Dictionary).get("prop_id", ""))
+	return mapped
+
+
+func reset_prop_slots(side: String) -> void:
+	if not _holders.has(side):
+		return
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	for nd in nodes:
+		if String((nd as Node3D).name).begins_with("Slot_"):
+			(nd as Node3D).visible = true
+
+
+func _edible_spec(side: String) -> Dictionary:
+	var id = held.get(side)
+	if id != null and props.has(id):
+		var ed = props[id].get("edible")
+		if ed is Dictionary and ed.get("stages") is Array and not (ed["stages"] as Array).is_empty():
+			return ed
+	if not _holders.has(side):
+		return {}
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	var sips: Array = []
+	var bites: Array = []
+	for nd in nodes:
+		var nm := String((nd as Node3D).name)
+		if nm.begins_with("Sip_") and nm.substr(4).is_valid_int() and not (nm in sips):
+			sips.append(nm)
+		elif nm.begins_with("Bite_") and nm.substr(5).is_valid_int() and not (nm in bites):
+			bites.append(nm)
+	if not sips.is_empty():
+		sips.sort_custom(func(a: String, b: String) -> bool: return int(a.substr(4)) < int(b.substr(4)))
+		return {"kind": "drink", "stages": sips}
+	if not bites.is_empty():
+		bites.sort_custom(func(a: String, b: String) -> bool: return int(a.substr(5)) < int(b.substr(5)))
+		return {"kind": "food", "stages": bites}
+	return {}
+
+
+func _apply_edible_step(side: String, step: int) -> void:
+	if not _holders.has(side):
+		return
+	var ed := _edible_spec(side)
+	var stages: Array = ed.get("stages", [])
+	var n := stages.size()
+	if n == 0:
+		return
+	var k := clampi(step, 0, n)
+	var is_drink := String(ed.get("kind", "")) == "drink"
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	for nd in nodes:
+		var idx := stages.find(String((nd as Node3D).name))
+		if idx >= 0:
+			(nd as Node3D).visible = (k < n and idx == k) if is_drink else (idx >= k)
+
+
+func set_prop_edible(side: String, fraction: float) -> void:
+	var ed := _edible_spec(side)
+	var stages: Array = ed.get("stages", [])
+	var n := stages.size()
+	if n == 0:
+		return
+	var f := clampf(fraction, 0.0, 1.0)
+	var step := clampi(roundi((1.0 - f) * float(n)), 0, n)
+	if not _edible_state.has(side):
+		_edible_state[side] = {"step": step, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
+	else:
+		_edible_state[side]["step"] = step
+	_apply_edible_step(side, step)
+
+
+func _update_auto_edible(side: String, w: float) -> void:
+	var ed := _edible_spec(side)
+	var stages: Array = ed.get("stages", [])
+	var n := stages.size()
+	if n == 0 or player == null or _clip == "":
+		return
+	var is_loop := bool(_clip_info().get("loop", false))
+	var cur_t := player.current_animation_position
+	if not _edible_state.has(side):
+		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": cur_t, "clip": _clip}
+	var st: Dictionary = _edible_state[side]
+	if String(st.get("clip", "")) != _clip:
+		st["clip"] = _clip
+		st["was_at_mouth"] = false
+		st["last_t"] = cur_t
+	else:
+		var prev_t := float(st.get("last_t", -1.0))
+		if is_loop and prev_t >= 0.0 and cur_t < prev_t - 0.05:
+			st["was_at_mouth"] = false
+			if int(st.get("step", 0)) > n:
+				st["step"] = 0
+				_apply_edible_step(side, 0)
+		st["last_t"] = cur_t
+	var was_m := bool(st.get("was_at_mouth", false))
+	if not was_m and w >= 0.78:
+		st["was_at_mouth"] = true
+	elif was_m and w < 0.45:
+		st["was_at_mouth"] = false
+		var cur_step := int(st.get("step", 0))
+		st["step"] = mini(cur_step + 1, n + 1) if is_loop else mini(cur_step + 1, n)
+		_apply_edible_step(side, mini(int(st["step"]), n))
 
 
 # posture (50-figure.js posture): after each clip Spine, Spine1, Spine2, Neck and Head are pitched (degrees in the
@@ -928,6 +1099,7 @@ func _after_clip(dt: float) -> void:
 	_leg_caps()
 	_bow_string(dt)
 	_hang(dt)
+	_tassels(dt)
 
 
 # twin of look in 50-figure.js: the head and the eyes turned toward a target ahead (clips.json look): look.ahead metres
@@ -1750,10 +1922,13 @@ func _to_face() -> void:
 	if fp.is_empty():
 		return
 	var pt: Array = fc.get("point", [0, 0, 0])
-	var P := (_gp(int(h["bone"])) * _grip_t(fc["hand"])) * Vector3(pt[0], pt[1], pt[2])
+	var flip_l := String(fc["hand"]) == "L" and held.get("L") != null and props.get(held["L"], {}).get("upright") != null and float(props[held["L"]]["upright"][1]) != 0.0
+	var P := (_gp(int(h["bone"])) * _grip_t(fc["hand"])) * Vector3(pt[0], -float(pt[1]) if flip_l else float(pt[1]), pt[2])
 	var T: Vector3 = fp[0]
 	var w := _face_weight(fc, player.current_animation_position, player.current_animation_length, P.distance_to(T))
 	face_w = w
+	if auto_edible:
+		_update_auto_edible(String(fc["hand"]), w)
 	if w <= 0.0:
 		return
 	var arm: Array = h["arm"]
@@ -1845,8 +2020,12 @@ func _carry() -> void:
 # up, as far as the hand is not at the face (_to_face's weight); first a carried prop's arm (_carry)
 func _stand_up() -> void:
 	_carry()
-	var fc = _clip_info().get("face")
+	var ci := _clip_info()
+	var fc = ci.get("face")
+	var no_up = ci.get("no_upright")
 	for side in ["R", "L"]:
+		if no_up is Array and side in (no_up as Array):
+			continue
 		var id = held[side]
 		var up = props.get(id, {}).get("upright") if id != null else null
 		if up == null or not _holders.has(side):
@@ -1855,7 +2034,7 @@ func _stand_up() -> void:
 		if w <= 0.0:
 			continue
 		var gq := (_gp(int(skel["hands"][side]["bone"])) * _grip_t(side)).basis.get_rotation_quaternion()
-		var q := Quaternion(gq * Vector3(up[0], up[1], up[2]).normalized(), Vector3.UP)
+		var q := Quaternion(gq * Vector3(up[0], -float(up[1]) if side == "L" else float(up[1]), up[2]).normalized(), Vector3.UP)
 		if w < 1.0:
 			q = Quaternion().slerp(q, w)
 		_turn(int(skel["hands"][side]["bone"]), q)
@@ -2041,6 +2220,85 @@ func _hang(dt: float) -> void:
 		hang_need = maxf(hang_need, need)
 		h["last"] = h.get("tot", 0.0)
 		h["push"] = ((h["q0"] as Quaternion).inverse() * skeleton.get_bone_pose_rotation(up)).normalized()
+
+
+# twin of tassels: articulated 2-segment weapon tassels (`Tassel_0` -> `Tassel_0_tip`) swing under gravity and weapon motion
+func _tassels(dt: float) -> void:
+	if _tassel_map.is_empty():
+		return
+	var u: float = global_transform.basis.x.length() * size
+	for side in _tassel_map:
+		var ts: Dictionary = _tassel_map[side]
+		var holder: Node3D = _holders.get(side)
+		var root_n: Node3D = ts.get("root")
+		if holder == null or root_n == null or root_n.get_parent() == null:
+			continue
+		var par_n := root_n.get_parent() as Node3D
+		var p0 := par_n.global_transform * root_n.position
+		var s_ax := holder.global_transform.basis.y.normalized()
+		var s_org := holder.global_transform.origin
+		var l1: float = float(ts["l1"]) * u
+		var l2: float = float(ts["l2"]) * u
+		var r_keep: float = 0.032 * u
+		var w1: Vector3 = ts["w1"]
+		var p1: Vector3 = ts["p1"]
+		var w2: Vector3 = ts["w2"]
+		var p2: Vector3 = ts["p2"]
+		if not bool(ts["init"]) or p0.distance_to(ts["p0"]) > 0.8 * u:
+			var rx := p0 - s_org
+			rx -= s_ax * rx.dot(s_ax)
+			rx = Vector3(0.0, 0.0, 1.0) if rx.length_squared() < 1e-8 else rx.normalized()
+			var d0 := (Vector3(0.0, -1.0, 0.0) + rx * 0.25).normalized()
+			w1 = p0 + d0 * l1
+			p1 = w1
+			w2 = w1 + d0 * l2
+			p2 = w2
+			ts["p0"] = p0
+			ts["init"] = true
+		elif dt > 0.0:
+			var sdt := minf(dt, 0.05)
+			var damp := pow(0.94, sdt * 60.0)
+			var grav: float = 9.8 * u * sdt * sdt
+			var v1 := (w1 - p1) * damp
+			p1 = w1
+			w1 += v1 + Vector3(0.0, -grav, 0.0)
+			var v2 := (w2 - p2) * damp
+			p2 = w2
+			w2 += v2 + Vector3(0.0, -grav, 0.0)
+			ts["p0"] = p0
+		for _it in 3:
+			var d_1 := w1 - p0
+			d_1 = Vector3(0.0, -1.0, 0.0) if d_1.length_squared() < 1e-10 else d_1.normalized()
+			w1 = p0 + d_1 * l1
+			var r1 := w1 - s_org
+			r1 -= s_ax * r1.dot(s_ax)
+			var rl1 := r1.length()
+			if rl1 < r_keep:
+				r1 = Vector3(1.0, 0.0, 0.0) if rl1 < 1e-6 else (r1 / rl1)
+				w1 += r1 * (r_keep - rl1)
+				w1 = p0 + (w1 - p0).normalized() * l1
+			var d_2 := w2 - w1
+			d_2 = Vector3(0.0, -1.0, 0.0) if d_2.length_squared() < 1e-10 else d_2.normalized()
+			w2 = w1 + d_2 * l2
+			var r2 := w2 - s_org
+			r2 -= s_ax * r2.dot(s_ax)
+			var rl2 := r2.length()
+			if rl2 < r_keep:
+				r2 = Vector3(1.0, 0.0, 0.0) if rl2 < 1e-6 else (r2 / rl2)
+				w2 += r2 * (r_keep - rl2)
+				w2 = w1 + (w2 - w1).normalized() * l2
+		ts["w1"] = w1
+		ts["p1"] = p1
+		ts["w2"] = w2
+		ts["p2"] = p2
+		var par_q := par_n.global_transform.basis.get_rotation_quaternion()
+		var loc_d1 := (par_q.inverse() * (w1 - p0).normalized()).normalized()
+		root_n.quaternion = Quaternion(Vector3(0.0, 0.0, 1.0), loc_d1)
+		var tip_n: Node3D = ts.get("tip")
+		if tip_n != null:
+			var root_q := root_n.global_transform.basis.get_rotation_quaternion()
+			var loc_d2 := (root_q.inverse() * (w2 - w1).normalized()).normalized()
+			tip_n.quaternion = Quaternion(Vector3(0.0, 0.0, 1.0), loc_d2)
 
 
 # twin of bowString: the string between the bow's limb tips through the drawing hand while it is behind the bow, the
