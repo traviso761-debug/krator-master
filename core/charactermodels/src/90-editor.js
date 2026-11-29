@@ -468,7 +468,10 @@
     frogmen: 'Frogmen',
     captives_and_arena: 'Captives & Arena',
     hazmat_and_trades: 'Hazmat & Trades',
-    valley_mutants: 'Mutants & Cults'
+    valley_mutants: 'Mutants & Cults',
+    timpar_kuran: 'Timpar-Kuran',
+    hueru_kuran: 'Hueru-Kuran',
+    hayrant: 'Hayrant'
   };
   function escHtml(s){
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1036,7 +1039,10 @@
   var HAND_LABEL = { R:'Right hand', L:'Left hand', R2:'Lower right hand', L2:'Lower left hand' }, showAllProps = false;
   var WARDROBE_PROP_CULTURES = {
     rustic_clansmen: ['talovolci', 'dalabites'],
-    painted_men: ['talovolci'],
+    painted_men: ['painted_men', 'coyote_men'],
+    timpar_kuran: ['timpar_kuran', 'khaayken'],
+    hueru_kuran: ['hueru_kuran', 'khaayken'],
+    hayrant: ['hayrant', 'eternian'],
     kimr: ['talovolci', 'eternian'],
     fellgangs: ['talovolci'],
     giants: ['dalabites', 'izani'],
@@ -1335,12 +1341,20 @@
         morph:{ height:0.28, muscle:0.48 } },
       { id:'jrrmiah_chorus_lord', name:'Chorus-Lord of Jrrmiah (Frogmen)', char_type:'important_npc', people:'frogmen', tier:'hero_jrrmiah_chorus_lord', body:'mpfb_male', seed:367,
         morph:{ height:0.10, weight:0.30 } },
+      { id:'stormbird_warleader', name:'Chasi-Noow Storm-Bird Warleader (Timpar-Kuran)', char_type:'important_npc', people:'timpar_kuran', tier:'hero_stormbird_warleader', body:'mpfb_male', seed:368,
+        morph:{ height:0.30, muscle:0.56 } },
 
       // Recruitable PCs
       { id:'pc_izani_legatus', name:'Aurelius (Izani Solar Legatus)', char_type:'pc', people:'izani', tier:'pc_legatus', body:'mpfb_male', seed:408,
         morph:{ height:0.26, muscle:0.46, age:-0.05 } },
-      { id:'pc_raven_reiver', name:'Kaa-Tl\'aaw (Painted Men Raven Reiver)', char_type:'pc', people:'painted_men', tier:'pc_raven_reiver', body:'mpfb_female', seed:409,
+      { id:'pc_raven_reiver', name:'Kaa-Payntja (Payntja-Mana Cliff Reiver)', char_type:'pc', people:'painted_men', tier:'pc_raven_reiver', body:'mpfb_female', seed:409,
         morph:{ height:0.20, muscle:0.45, age:-0.08 } },
+      { id:'pc_kanopi_reiver', name:'Kamuy-K\'apac (Kanopi Mist-Stalker · Timpar-Kuran)', char_type:'pc', people:'timpar_kuran', tier:'pc_kanopi_reiver', body:'mpfb_female', seed:411,
+        morph:{ height:0.22, muscle:0.46, age:-0.06 } },
+      { id:'pc_whalebone_corsair', name:'Ukor-Mina (Crookshore Harpoon-Captain · Hueru-Kuran)', char_type:'pc', people:'hueru_kuran', tier:'pc_whalebone_corsair', body:'mpfb_male', seed:412,
+        morph:{ height:0.24, muscle:0.50 } },
+      { id:'pc_veilpass_fence', name:'Sutar-Rik (Veilpass Contraband Runner · Hayrant)', char_type:'pc', people:'hayrant', tier:'pc_veilpass_fence', body:'mpfb_female', seed:413,
+        morph:{ height:0.18, muscle:0.36, age:-0.10 } },
       { id:'pc_thunderdome_frog', name:'Krrk-Tlan (Thunderdome Brave · Frogmen)', char_type:'pc', people:'frogmen', tier:'pc_thunderdome_champion', body:'mpfb_male', seed:410,
         morph:{ height:0.15, muscle:0.55 } },
       { id:'pc_floral_envoy', name:'Sora (Xanadu Peony Envoy)', char_type:'pc', people:'xanadu', tier:'pc_floral_envoy', body:'mpfb_female', seed:401,

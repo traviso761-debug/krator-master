@@ -50,6 +50,9 @@ from .frogmen import build_frogmen_kit
 from .captives_and_arena import build_captives_and_arena_kit
 from .hazmat_and_trades import build_hazmat_and_trades_kit
 from .valley_mutants import build_valley_mutants_kit
+from .timpar_kuran import build_timpar_kuran_kit
+from .hueru_kuran import build_hueru_kuran_kit
+from .hayrant import build_hayrant_kit
 
 # Culture-indexed registry of outfit builder functions
 CULTURE_BUILDERS = {
@@ -174,6 +177,15 @@ CULTURE_BUILDERS = {
     ],
     'valley_mutants': [
         build_valley_mutants_kit,
+    ],
+    'timpar_kuran': [
+        build_timpar_kuran_kit,
+    ],
+    'hueru_kuran': [
+        build_hueru_kuran_kit,
+    ],
+    'hayrant': [
+        build_hayrant_kit,
     ],
 }
 

@@ -141,7 +141,10 @@
     shumar: 'yusar',
     screamer: 'jimjam',
     salvagers: 'rustic_clansmen',
-    yuni: 'yuni'
+    yuni: 'yuni',
+    timpar_kuran: 'timpar_kuran',
+    hueru_kuran: 'hueru_kuran',
+    hayrant: 'hayrant'
   };
 
   var PEOPLES_BY_ID = {};
@@ -543,6 +546,7 @@
     'chichani', 'izani', 'andaru', 'zeijani', 'iron_republic', 'lizardmen',
     'hykkousoi', 'talovolci', 'eternian', 'tabisti', 'coyote_men', 'dalabites',
     'khaayken', 'korona', 'tungang', 'islanders', 'xanadu', 'painted_men',
+    'timpar_kuran', 'hueru_kuran', 'hayrant',
     'dasri', 'shumar', 'screamer', 'salvagers', 'yuni', 'general'
   ];
 
