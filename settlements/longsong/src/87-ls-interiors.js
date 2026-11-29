@@ -88,24 +88,26 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
   const F=(k,p,N)=>{const q=uvs&&uvs[k];quad(B,f,p[0],p[1],p[2],p[3],N,C,q&&(Array.isArray(q[0])?q:[[q[0],q[2]],[q[1],q[2]],[q[1],q[3]],[q[0],q[3]]]));};
   F('+z',[T(lx0,ly0,lz1),T(lx1,ly0,lz1),T(lx1,ly1,lz1),T(lx0,ly1,lz1)],R(0,1));F('-z',[T(lx1,ly0,lz0),T(lx0,ly0,lz0),T(lx0,ly1,lz0),T(lx1,ly1,lz0)],R(0,-1));
   F('+x',[T(lx1,ly0,lz1),T(lx1,ly0,lz0),T(lx1,ly1,lz0),T(lx1,ly1,lz1)],R(1,0));F('-x',[T(lx0,ly0,lz0),T(lx0,ly0,lz1),T(lx0,ly1,lz1),T(lx0,ly1,lz0)],R(-1,0));
-  F('top',[T(lx0,ly1,lz1),T(lx1,ly1,lz1),T(lx1,ly1,lz0),T(lx0,ly1,lz0)],[0,1,0]);}
- function box(B,f,x0,x1,y0,y1,z0,z1,C){
+  F('top',[T(lx0,ly1,lz1),T(lx1,ly1,lz1),T(lx1,ly1,lz0),T(lx0,ly1,lz0)],[0,1,0]);
+  if(ly0>.04)F('bot',[T(lx0,ly0,lz0),T(lx1,ly0,lz0),T(lx1,ly0,lz1),T(lx0,ly0,lz1)],[0,-1,0]);}
+ function box(B,f,x0,x1,y0,y1,z0,z1,C,withBot){
   quad(B,f,[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[0,1,0],C);
+  if(withBot!==false)quad(B,f,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],C);
   quad(B,f,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],C);quad(B,f,[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],C);
   quad(B,f,[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],C);quad(B,f,[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],C);}
  // ---------------------------------------------------------------- the windows a room's walls stand behind
  // LS_WINS (62: every window ARCH drew on a facade) matched to a room's edges: facing out the way the edge faces, its
  // face within 4 m out of the edge (the wall's thickness, the batter), along it with room to spare, its height inside the
- // room's below the painted band. windowsOf(r) -> [{edge, u0, u1, v0, v1, dd (the depth to the face), x, y, z, nx, nz}]
+ // room's below the painted band. windowsOf(r) -> [{edge, u0, u1, v0, v1, dd (the depth to the face), x, y, z, nx, nz, round}]
  const WIN_OF={};
  function windowsOf(r){if(WIN_OF[r.id])return WIN_OF[r.id];const out=[];if(r.outdoor||!r.poly)return (WIN_OF[r.id]=out);
-  const P=r.poly,n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cz=P.reduce((s,p)=>s+p[1],0)/n,y0=r.y,y1=r.y+r.h;
+  const P=r.poly,n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cz=P.reduce((s,p)=>s+p[1],0)/n,y0=r.y,y1=r.id==='wp.assembly'?66.8:r.y+r.h;
   for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L;
    let nx=-tz,nz=tx;if(((a[0]+b[0])/2-cx)*nx+((a[1]+b[1])/2-cz)*nz>0){nx=-nx;nz=-nz;}
    for(const w of LS_WINS){if(w[3]*-nx+w[4]*-nz<.9||w[1]<y0+.25||w[1]+w[6]>y1-.55)continue;
     const dd=(w[0]-a[0])*-nx+(w[2]-a[1])*-nz,u=(w[0]-a[0])*tx+(w[2]-a[1])*tz,hw=w[5];
-    if(dd<.05||dd>4||u<hw+.15||u>L-hw-.15)continue;
-    out.push({edge:i,u0:u-hw,u1:u+hw,v0:w[1],v1:w[1]+w[6],dd,x:a[0]+tx*u,y:w[1]+w[6]/2,z:a[1]+tz*u,nx,nz});}}
+    if(dd<.05||dd>4||u<hw+.12||u>L-hw-.12)continue;
+    out.push({edge:i,u0:u-hw,u1:u+hw,v0:w[1],v1:w[1]+w[6],dd,x:a[0]+tx*u,y:w[1]+w[6]/2,z:a[1]+tz*u,nx,nz,round:w[7]||0});}}
   return (WIN_OF[r.id]=out);}
  // the daylight behind the panes: one unlit material for every floor, its colour the hour's sky (89x: LSIXD.PANE)
  const PANE=new THREE.MeshBasicMaterial({color:0xdde6f2,toneMapped:false});MAT.pane=PANE;
@@ -192,28 +194,40 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
  }
  // the colours: lime white for the plain rooms, red ochre for the Red Palace's sacred ones, the floors' boards and flags
  const PAINT=[1,1,1],CASE=cl(0x5e3420),WHITE=cl(0xece6da),RED=cl(0x9a3a2c),OCHRE=cl(0xd8b070),FLAG=cl(0x9a948a),BOARD=cl(0x8a6a4a),CEIL=cl(0x6a4a34),DARK=cl(0x2a1e18),LAC=cl(0x8e2a1e),BLUE=cl(0x2e5a9c);
- function vSpan(B,f,at,s0,s1,va,vb,y0,y1,N,wc){
-  const pts=[va];
-  if(y0+.85>va+.02&&y0+.85<vb-.02)pts.push(y0+.85);
-  if(y1-.85>pts[pts.length-1]+.02&&y1-.85<vb-.02)pts.push(y1-.85);
-  pts.push(vb);
-  for(let j=1;j<pts.length;j++)quad(B,f,at(s0,pts[j-1]),at(s1,pts[j-1]),at(s1,pts[j]),at(s0,pts[j]),N,wc);}
- function roomShell(B,r){const y0=r.y,y1=r.y+r.h,sacred=r.tier>=4||r.building==='red-palace'&&r.tier>=3,wc=sacred?RED:r.tier>=3?OCHRE:WHITE;
-  const P=r.poly,n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cz=P.reduce((s,p)=>s+p[1],0)/n;
-  CUR_BOX=r.outdoor?null:[r.x0,y0+.02,r.z0,r.x1,y1,r.z1];
+ const WALL_IN=0.045;
+ let DOOR_SEEN=new Set();
+ function insetPoly(P0,cx,cz,ins){
+  const n=P0.length,en=[];
+  for(let i=0;i<n;i++){const a=P0[i],b=P0[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+   let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;if(((a[0]+b[0])/2-cx)*nx+((a[1]+b[1])/2-cz)*nz>0){nx=-nx;nz=-nz;}en.push([nx,nz]);}
+  return P0.map((p,i)=>{const nA=en[(i+n-1)%n],nB=en[i];let mx=nA[0]+nB[0],mz=nA[1]+nB[1],ml=Math.hypot(mx,mz);
+   if(ml<1e-4){mx=nB[0];mz=nB[1];ml=1;}else{mx/=ml;mz/=ml;}
+   const sc=ins/Math.max(.45,mx*nB[0]+mz*nB[1]);return [p[0]+mx*sc,p[1]+mz*sc];});}
+ function vSpan(B,f,at,s0,s1,va,vb,y0,y1,N,wc,friezeCol){
+  const fb0=y1-.50,fb1=y1-.20,raw=[va,vb];
+  for(const c of [y0+.85,y1-.85,fb0,fb1])if(c>va+.015&&c<vb-.015)raw.push(c);
+  const pts=[...new Set(raw.map(v=>Math.round(v*1000)/1000))].sort((a,b)=>a-b);
+  for(let j=1;j<pts.length;j++){const v0=pts[j-1],v1=pts[j];if(v1-v0<.005)continue;
+   const vm=(v0+v1)*.5,col=(friezeCol&&vm>fb0-.002&&vm<fb1+.002)?friezeCol:wc;
+   quad(B,f,at(s0,v0),at(s1,v0),at(s1,v1),at(s0,v1),N,col);}}
+ function roomShell(B,r){const y0=r.y,y1=r.y+r.h,isAsm=r.id==='wp.assembly',yWall1=isAsm?66.8:y1;
+  const openCone=isAsm||r.id==='lr.hours'||r.id==='lr.observatory'||r.id==='lr.watch';
+  const sacred=r.tier>=4||r.building==='red-palace'&&r.tier>=3,wc=sacred?RED:r.tier>=3?OCHRE:WHITE,friezeCol=sacred?BLUE:LAC;
+  const P0=r.poly,n=P0.length,cx=P0.reduce((s,p)=>s+p[0],0)/n,cz=P0.reduce((s,p)=>s+p[1],0)/n;
+  CUR_BOX=r.outdoor?null:[r.x0,y0+.02,r.z0,r.x1,yWall1,r.z1];
   const ff=r.tier>=2&&!r.outdoor?'wood':'paving',fc=ff==='wood'?BOARD:FLAG;
   if(r.outdoor){
-   for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];tri(B,ff,[cx,y0+.02,cz],[q[0],y0+.02,q[1]],[p[0],y0+.02,p[1]],[0,1,0],fc);}
+   for(let i=0;i<n;i++){const p=P0[i],q=P0[(i+1)%n];tri(B,ff,[cx,y0+.02,cz],[q[0],y0+.02,q[1]],[p[0],y0+.02,p[1]],[0,1,0],fc);}
    CUR_BOX=null;return;
   }
+  const P=insetPoly(P0,cx,cz,WALL_IN);
   const fHoles=FLOOR_HOLES[r.id]||null,cHoles=CEIL_HOLES[r.id]||null;
   if(!r.circle&&n===4&&(fHoles||cHoles)){
-   hSlab(B,ff,r.x0,r.x1,r.z0,r.z1,y0+.02,1,fHoles,fc);
-   hSlab(B,'wood',r.x0,r.x1,r.z0,r.z1,y1,-1,cHoles,CEIL);
+   hSlab(B,ff,r.x0+WALL_IN,r.x1-WALL_IN,r.z0+WALL_IN,r.z1-WALL_IN,y0+.02,1,fHoles,fc);
+   if(!openCone)hSlab(B,'wood',r.x0+WALL_IN,r.x1-WALL_IN,r.z0+WALL_IN,r.z1-WALL_IN,y1,-1,cHoles,CEIL);
    // Frame stairwell floor openings with a timber kerb & protective rail on the non-exit sides
    if(fHoles)fHoles.forEach(h=>{
-    const hx0=Math.max(r.x0+.05,h.x0),hx1=Math.min(r.x1-.05,h.x1),hz0=Math.max(r.z0+.05,h.z0),hz1=Math.min(r.z1-.05,h.z1);
-    // Rim fascia down through the 35 cm floor slab so there's zero thin-paper gap around the stairwell
+    const hx0=Math.max(r.x0+.08,h.x0),hx1=Math.min(r.x1-.08,h.x1),hz0=Math.max(r.z0+.08,h.z0),hz1=Math.min(r.z1-.08,h.z1);
     quad(B,'wood',[hx0,y0-.33,hz0],[hx1,y0-.33,hz0],[hx1,y0+.02,hz0],[hx0,y0+.02,hz0],[0,0,1],DARK);
     quad(B,'wood',[hx1,y0-.33,hz1],[hx0,y0-.33,hz1],[hx0,y0+.02,hz1],[hx1,y0+.02,hz1],[0,0,-1],DARK);
     quad(B,'wood',[hx0,y0-.33,hz1],[hx0,y0-.33,hz0],[hx0,y0+.02,hz0],[hx0,y0+.02,hz1],[1,0,0],DARK);
@@ -224,52 +238,101 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
    for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],pi=Q[i],qi=Q[(i+1)%n];
     quad(B,ff,[p[0],y0+.02,p[1]],[pi[0],y0+.02,pi[1]],[qi[0],y0+.02,qi[1]],[q[0],y0+.02,q[1]],[0,1,0],fc);
     tri(B,ff,[cx,y0+.02,cz],[qi[0],y0+.02,qi[1]],[pi[0],y0+.02,pi[1]],[0,1,0],fc);
-    quad(B,'wood',[p[0],y1,p[1]],[q[0],y1,q[1]],[qi[0],y1,qi[1]],[pi[0],y1,pi[1]],[0,-1,0],CEIL);
-    tri(B,'wood',[cx,y1,cz],[pi[0],y1,pi[1]],[qi[0],y1,qi[1]],[0,-1,0],CEIL);}
+    if(!openCone){
+     quad(B,'wood',[p[0],y1,p[1]],[q[0],y1,q[1]],[qi[0],y1,qi[1]],[pi[0],y1,pi[1]],[0,-1,0],CEIL);
+     tri(B,'wood',[cx,y1,cz],[pi[0],y1,pi[1]],[qi[0],y1,qi[1]],[0,-1,0],CEIL);}}
+   // Great Assembly Hall: coffered lacquered lantern collar resting cleanly ABOVE the 12 skylight column capitals (y = 49.04..49.42), open in the center to the roof lantern!
+   if(isAsm&&r.circle){
+    const rIn=6.55,rOut=r.circle.r-.35,yc0=y1+.04,yc1=y1+.42;
+    for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+1)/n*Math.PI*2,ca0=Math.cos(a0),sa0=Math.sin(a0),ca1=Math.cos(a1),sa1=Math.sin(a1);
+     const i0=[cx+ca0*rIn,yc0,cz+sa0*rIn],i1=[cx+ca1*rIn,yc0,cz+sa1*rIn],o0=[cx+ca0*rOut,yc0,cz+sa0*rOut],o1=[cx+ca1*rOut,yc0,cz+sa1*rOut];
+     const it0=[cx+ca0*rIn,yc1,cz+sa0*rIn],it1=[cx+ca1*rIn,yc1,cz+sa1*rIn],ot0=[cx+ca0*rOut,yc1,cz+sa0*rOut],ot1=[cx+ca1*rOut,yc1,cz+sa1*rOut];
+     quad(B,'wood',o0,o1,i1,i0,[0,-1,0],CEIL);
+     quad(B,'wood',i0,i1,o1,o0,[0,1,0],DARK);
+     quad(B,'wood',i1,i0,it0,it1,[-(ca0+ca1)*.5,0,-(sa0+sa1)*.5],LAC);}
+   }
   }
-  // the walls' inner faces, with walkable doorways (including gap tunnels across thick range walls!) and real transparent
-  // cut-through windows (looking straight out through 62-ls-arch.js's glass panes — NO opaque MAT.pane quad!)
+  // the walls' inner faces (inset by WALL_IN = 4.5 cm so back-to-back partitions have 9 cm thickness and zero Z-fighting!)
   const W=windowsOf(r);
   for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.01)continue;
+   const aOrig=P0[i],bOrig=P0[(i+1)%n],LOrig=Math.hypot(bOrig[0]-aOrig[0],bOrig[1]-aOrig[1])||L;
+   const uShift=(LOrig-L)*.5;
    const tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L,holes=[];
    let nx=-tz,nz=tx;if(((a[0]+b[0])/2-cx)*nx+((a[1]+b[1])/2-cz)*nz>0){nx=-nx;nz=-nz;}const N=[nx,0,nz];
-   const dh=Math.min(2.6,r.h-.3),at=(u,v,d)=>[a[0]+tx*u-nx*(d||0),v,a[1]+tz*u-nz*(d||0)];
-   r.doors.forEach(d=>{const u=(d.x-a[0])*tx+(d.z-a[1])*tz,off=Math.abs(-(d.x-a[0])*tz+(d.z-a[1])*tx);if(off<.7&&u>-.1&&u<L+.1)holes.push({u0:Math.max(0,u-d.w/2),u1:Math.min(L,u+d.w/2),v0:y0,v1:y0+dh,door:true,rec:d});});
-   W.filter(w=>w.edge===i).forEach(w=>{if(!holes.some(h=>h.door&&h.u0<w.u1+.1&&h.u1>w.u0-.1))holes.push(w);});
+   const dh=isAsm?4.1:Math.min(2.6,r.h-.3),at=(u,v,d)=>[a[0]+tx*u-nx*(d||0),v,a[1]+tz*u-nz*(d||0)];
+   r.doors.forEach(d=>{const u=(d.x-a[0])*tx+(d.z-a[1])*tz,off=Math.abs(-(d.x-a[0])*tz+(d.z-a[1])*tx);
+    const dhh=(isAsm&&d.out&&d.z<r.circle.z)?4.35:Math.min(2.6,r.h-.3);
+    if(off<.78&&u>-.1&&u<L+.1)holes.push({u0:Math.max(0,u-d.w/2),u1:Math.min(L,u+d.w/2),v0:y0,v1:y0+dhh,door:true,rec:d,dh:dhh});});
+   W.filter(w=>w.edge===i).forEach(w=>{const wu0=Math.max(.04,w.u0-uShift),wu1=Math.min(L-.04,w.u1-uShift);
+    if(wu1-wu0>.12&&!holes.some(h=>h.door&&h.u0<wu1+.1&&h.u1>wu0-.1))holes.push({u0:wu0,u1:wu1,v0:w.v0,v1:w.v1,dd:w.dd+WALL_IN,round:w.round});});
    const cuts=[...new Set([0,L,Math.min(L,.85),Math.max(0,L-.85)].concat(...holes.map(h=>[h.u0,h.u1])))].filter(u=>u>=0&&u<=L).sort((p,q)=>p-q);
    for(let k=1;k<cuts.length;k++){const s0=cuts[k-1],s1=cuts[k];if(s1-s0<.01)continue;const m=(s0+s1)/2;
     const cov=holes.filter(h=>h.u0<m&&h.u1>m).sort((p,q)=>p.v0-q.v0);let v=y0;
-    cov.forEach(h=>{if(h.v0>v)vSpan(B,'wall',at,s0,s1,v,h.v0,y0,y1,N,wc);v=Math.max(v,h.v1);});
-    if(y1>v)vSpan(B,'wall',at,s0,s1,v,y1,y0,y1,N,wc);}
+    cov.forEach(h=>{if(h.v0>v)vSpan(B,'wall',at,s0,s1,v,h.v0,y0,yWall1,N,wc,friezeCol);v=Math.max(v,h.v1);});
+    if(yWall1>v)vSpan(B,'wall',at,s0,s1,v,yWall1,y0,yWall1,N,wc,friezeCol);}
    holes.forEach(h=>{
     if(h.door){
-     for(const e of [h.u0,h.u1]){const x=a[0]+tx*e,z=a[1]+tz*e;box(B,'wood',x-.08,x+.08,y0,y0+dh,z-.08,z+.08,DARK);}
-     const xm=a[0]+tx*(h.u0+h.u1)/2,zm=a[1]+tz*(h.u0+h.u1)/2,hw=(h.u1-h.u0)/2+.1;
-     box(B,'wood',Math.min(xm-tx*hw,xm+tx*hw)-Math.abs(nx)*.08,Math.max(xm-tx*hw,xm+tx*hw)+Math.abs(nx)*.08,y0+dh,y0+dh+.18,Math.min(zm-tz*hw,zm+tz*hw)-Math.abs(nz)*.08,Math.max(zm-tz*hw,zm+tz*hw)+Math.abs(nz)*.08,DARK);
-     // Bridge thick structural walls between adjacent ranges (`d.gap`) with a finished stone/plaster portal tunnel!
-     if(h.rec&&h.rec.gap&&!h.rec.shared){const gp=h.rec.gap;
-      quad(B,'wall',at(h.u0,y0,0),at(h.u0,y0,gp),at(h.u0,y0+dh,gp),at(h.u0,y0+dh,0),[tx,0,tz],wc);
-      quad(B,'wall',at(h.u1,y0,gp),at(h.u1,y0,0),at(h.u1,y0+dh,0),at(h.u1,y0+dh,gp),[-tx,0,-tz],wc);
-      quad(B,'wood',at(h.u0,y0+dh,gp),at(h.u1,y0+dh,gp),at(h.u1,y0+dh,0),at(h.u0,y0+dh,0),[0,-1,0],DARK);
+     const dhh=h.dh||dh,xm=a[0]+tx*(h.u0+h.u1)/2,zm=a[1]+tz*(h.u0+h.u1)/2;
+     const dkey=Math.round((h.rec?h.rec.x:xm)*5)+':'+Math.round(y0*5)+':'+Math.round((h.rec?h.rec.z:zm)*5);
+     if(!DOOR_SEEN.has(dkey)){
+      DOOR_SEEN.add(dkey);
+      const pTh=(h.rec&&!h.rec.out&&!h.rec.gap)?WALL_IN*2:0,jPad=.065+pTh*.5,cOff=pTh*.5;
+      for(const e of [h.u0,h.u1]){const x=a[0]+tx*e-nx*cOff,z=a[1]+tz*e-nz*cOff;box(B,'wood',x-jPad,x+jPad,y0+.025,y0+dhh,z-jPad,z+jPad,DARK,false);}
+      const hw=(h.u1-h.u0)/2+.09,xc=xm-nx*cOff,zc=zm-nz*cOff;
+      box(B,'wood',Math.min(xc-tx*hw,xc+tx*hw)-Math.abs(nx)*jPad,Math.max(xc-tx*hw,xc+tx*hw)+Math.abs(nx)*jPad,y0+dhh,y0+dhh+.16,Math.min(zc-tz*hw,zc+tz*hw)-Math.abs(nz)*jPad,Math.max(zc-tz*hw,zc+tz*hw)+Math.abs(nz)*jPad,DARK,true);
+      if(pTh>0)quad(B,ff,at(h.u0,y0+.02,0),at(h.u1,y0+.02,0),at(h.u1,y0+.02,pTh),at(h.u0,y0+.02,pTh),[0,1,0],fc);
+     }
+     if(h.rec&&h.rec.gap&&!h.rec.shared){const gp=h.rec.gap+WALL_IN*2;
+      quad(B,'wall',at(h.u0,y0,0),at(h.u0,y0,gp),at(h.u0,y0+dhh,gp),at(h.u0,y0+dhh,0),[tx,0,tz],wc);
+      quad(B,'wall',at(h.u1,y0,gp),at(h.u1,y0,0),at(h.u1,y0+dhh,0),at(h.u1,y0+dhh,gp),[-tx,0,-tz],wc);
+      quad(B,'wood',at(h.u0,y0+dhh,gp),at(h.u1,y0+dhh,gp),at(h.u1,y0+dhh,0),at(h.u0,y0+dhh,0),[0,-1,0],DARK);
       quad(B,ff,at(h.u0,y0+.02,0),at(h.u1,y0+.02,0),at(h.u1,y0+.02,gp),at(h.u0,y0+.02,gp),[0,1,0],fc);}
      return;}
-    // Window reveal collar & dark timber lattice looking straight through 62-ls-arch.js's real transparent glass!
-    const d=h.dd,u0=h.u0,u1=h.u1,v0=h.v0,v1=h.v1;
+    // Window reveal collar: parabolic arch (2), circular spandrel + barrel (1), or rectangular timber casement (0)!
+    const d=h.dd,u0=h.u0,u1=h.u1,v0=h.v0,v1=h.v1,um=(u0+u1)/2,vm=(v0+v1)/2;
+    if(h.round===2){
+     const hwU=(u1-u0)/2,vSpring=v0+.85,rise=Math.max(.2,v1-vSpring),NP=10,dRev=Math.max(.12,d-.20);
+     const archV=s=>vSpring+rise*(1-Math.pow(Math.min(1,Math.abs(s)),1.8));
+     quad(B,'wall',at(u0,v0,0),at(u0,v0,dRev),at(u0,vSpring,dRev),at(u0,vSpring,0),[tx,0,tz],wc);
+     quad(B,'wall',at(u1,v0,dRev),at(u1,v0,0),at(u1,vSpring,0),at(u1,vSpring,dRev),[-tx,0,-tz],wc);
+     quad(B,'wood',at(u0,v0,0),at(u1,v0,0),at(u1,v0,dRev),at(u0,v0,dRev),[0,1,0],BOARD);
+     for(let k=0;k<NP;k++){
+      const s0=-1+2*k/NP,s1=-1+2*(k+1)/NP,xa=um+s0*hwU,xb=um+s1*hwU,ya=archV(s0),yb=archV(s1);
+      if(v1>Math.min(ya,yb)+.004)quad(B,'wall',at(xa,ya,0),at(xb,yb,0),at(xb,v1,0),at(xa,v1,0),N,wc);
+      quad(B,'wall',at(xa,ya,dRev),at(xb,yb,dRev),at(xb,yb,0),at(xa,ya,0),[0,-1,0],wc);
+     }
+     return;}
+    if(h.round){
+     const hwU=(u1-u0)/2,hhV=(v1-v0)/2,rW=Math.min(hwU,hhV),NW=14;
+     for(let k=0;k<NW;k++){
+      const a0=k/NW*Math.PI*2,a1=(k+1)/NW*Math.PI*2,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+      const sx0=Math.abs(c0)>=Math.abs(s0)?Math.sign(c0)*hwU:c0/Math.abs(s0)*hwU;
+      const sy0=Math.abs(s0)>=Math.abs(c0)?Math.sign(s0)*hhV:s0/Math.abs(c0)*hhV;
+      const sx1=Math.abs(c1)>=Math.abs(s1)?Math.sign(c1)*hwU:c1/Math.abs(s1)*hwU;
+      const sy1=Math.abs(s1)>=Math.abs(c1)?Math.sign(s1)*hhV:s1/Math.abs(c1)*hhV;
+      // Circular interior spandrel flush on the room's inner wall plane
+      quad(B,'wall',at(um+c0*rW,vm+s0*rW,0),at(um+c1*rW,vm+s1*rW,0),at(um+sx1,vm+sy1,0),at(um+sx0,vm+sy0,0),N,wc);
+      // Cylindrical interior reveal barrel out to exterior round frame
+      const nIn=[-tx*(c0+c1)*.5,-(s0+s1)*.5,-tz*(c0+c1)*.5],nl=Math.hypot(nIn[0],nIn[1],nIn[2])||1;
+      quad(B,'wall',at(um+c0*rW,vm+s0*rW,0),at(um+c0*rW,vm+s0*rW,d),at(um+c1*rW,vm+s1*rW,d),at(um+c1*rW,vm+s1*rW,0),[nIn[0]/nl,nIn[1]/nl,nIn[2]/nl],wc);
+      // Carved lacquered interior ring trim
+      quad(B,'wood',at(um+c1*rW*1.08,vm+s1*rW*1.08,-.018),at(um+c0*rW*1.08,vm+s0*rW*1.08,-.018),at(um+c0*rW*.98,vm+s0*rW*.98,-.018),at(um+c1*rW*.98,vm+s1*rW*.98,-.018),N,DARK);
+     }
+     return;}
     quad(B,'wall',at(u0,v0,0),at(u0,v0,d),at(u0,v1,d),at(u0,v1,0),[tx,0,tz],wc);quad(B,'wall',at(u1,v0,d),at(u1,v0,0),at(u1,v1,0),at(u1,v1,d),[-tx,0,-tz],wc);
     quad(B,'wood',at(u0,v0,0),at(u1,v0,0),at(u1,v0,d),at(u0,v0,d),[0,1,0],BOARD);quad(B,'wall',at(u0,v1,d),at(u1,v1,d),at(u1,v1,0),at(u0,v1,0),[0,-1,0],wc);
-    const um=(u0+u1)/2,vm=(v0+v1)/2,lt=Math.max(.08,d-.12),bar=(p0,p1,q0,q1)=>{const A=at(p0,q0,lt),C2=at(p1,q1,lt);
+    const lt=Math.max(.08,d-.12),bar=(p0,p1,q0,q1)=>{const A=at(p0,q0,lt),C2=at(p1,q1,lt);
      box(B,'wood',Math.min(A[0],C2[0])-.028,Math.max(A[0],C2[0])+.028,Math.min(A[1],C2[1]),Math.max(A[1],C2[1]),Math.min(A[2],C2[2])-.028,Math.max(A[2],C2[2])+.028,DARK);};
     bar(um-.022,um+.022,v0,v1);bar(u0,u1,vm-.022,vm+.022);
-    for(const e of [u0,u1])bar(e-.035,e+.035,v0,v1);bar(u0,u1,v0,v0+.055);bar(u0,u1,v1-.055,v1);});
-   quad(B,'wall',[a[0]+nx*.01,y1-.5,a[1]+nz*.01],[b[0]+nx*.01,y1-.5,b[1]+nz*.01],[b[0]+nx*.01,y1-.2,b[1]+nz*.01],[a[0]+nx*.01,y1-.2,a[1]+nz*.01],N,sacred?BLUE:LAC);}
+    for(const e of [u0,u1])bar(e-.035,e+.035,v0,v1);bar(u0,u1,v0,v0+.055);bar(u0,u1,v1-.055,v1);});}
   const SH=[.43,.6,0,.67],BR=[.33,.69,.67,1],BRs=[.42,.61,.67,1];
-  (r.columns||[]).forEach(c=>{const x=c[0],z=c[1];box(B,'ashlar',x-.42,x+.42,y0,y0+.3,z-.42,z+.42,FLAG);
+  (r.columns||[]).forEach(c=>{const x=c[0],z=c[1];box(B,'ashlar',x-.42,x+.42,y0+.025,y0+.3,z-.42,z+.42,FLAG,false);
    obox(B,'colpaint',x,y0+.3,z,0,-.26,.26,0,y1-.55-y0-.3,-.26,.26,PAINT,{'+z':SH,'-z':SH,'+x':SH,'-x':SH});
-   obox(B,'colpaint',x,y1-.55,z,0,-.55,.55,0,.55,-.3,.3,PAINT,{'+z':BR,'-z':BR,'+x':BRs,'-x':BRs});});
+   obox(B,'colpaint',x,y1-.55,z,0,-.55,.55,0,.54,-.3,.3,PAINT,{'+z':BR,'-z':BR,'+x':BRs,'-x':BRs});});
   if(r.subject==='cataclysm'){let best=null;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    if(Math.abs(a[1]-r.z0)<.01&&Math.abs(b[1]-r.z0)<.01)continue;const door=r.doors.some(d=>Math.abs((b[0]-a[0])*(d.z-a[1])-(b[1]-a[1])*(d.x-a[0]))/L<.7);if(!door&&(!best||L>best.L))best={a,b,L};}
+    if(Math.abs(a[1]-r.z0)<.1&&Math.abs(b[1]-r.z0)<.1)continue;const door=r.doors.some(d=>Math.abs((b[0]-a[0])*(d.z-a[1])-(b[1]-a[1])*(d.x-a[0]))/L<.8);if(!door&&(!best||L>best.L))best={a,b,L};}
    if(best){const {a,b,L}=best,tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L;let nx=-tz,nz=tx;if(((a[0]+b[0])/2-cx)*nx+((a[1]+b[1])/2-cz)*nz>0){nx=-nx;nz=-nz;}
-    const H=Math.min((L-2)/3,r.h-1.5),W=3*H,u0=(L-W)/2,yb=y0+1,Q=(u,yy)=>[a[0]+tx*u+nx*.03,yy,a[1]+tz*u+nz*.03];
+    const H=Math.min((L-2)/3,r.h-1.5),W=3*H,u0=(L-W)/2,yb=y0+1,Q=(u,yy)=>[a[0]+tx*u+nx*.035,yy,a[1]+tz*u+nz*.035];
     const flip=tx*nz-tz*nx<0;quad(B,'mural',Q(u0,yb),Q(u0+W,yb),Q(u0+W,yb+H),Q(u0,yb+H),[nx,0,nz],PAINT,flip?[[1,0],[0,0],[0,1],[1,1]]:[[0,0],[1,0],[1,1],[0,1]]);}}
   // ---------------------------------------------------------------- The Room of Slow Water (sculpted 3D held droplets, spout, relic & concentric ripples)
   if(r.feature==='slowwater'){
@@ -382,13 +445,14 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
   obox(B,'books',p.x,p.y,p.z,p.ry,-w/2+.03,w/2-.03,.06,h-.08,-d/2,d/2-.05,PAINT,{'+z':[0,(w-.06)/tw,0,(h-.14)/tw]});}
  let shellsOnly=false;
  function build(key){const [uid,ys]=key.split('@'),y=+ys,t0=performance.now(),open=key===OPEN;
+  DOOR_SEEN=new Set();
   const rooms=RM.list.filter(r=>drawn(r)&&(open?r.outdoor:!r.outdoor&&UNIT_OF[r.building]===uid&&Math.abs(r.y-y)<.05));
   const grp=new THREE.Group();grp.name='interiors:'+key;grp.userData.interiors=true;
   const B={};if(!open)rooms.forEach(r=>{if(r.layout==='pillars'&&!r.columns)LSIX.record(r.id);roomShell(B,r);});
   let pieces=0;
   if(LSIX.on){const bt=shellsOnly?null:KratorFurniture.batch({indexed:true});
-   rooms.forEach(r=>{const R=LSIX.record(r.id);if(!R)return;R.pieces.forEach(p=>{pieces++;if(RUGS[p.key]||CASES[p.key]){if(!open)ownPiece(B,p);return;}
-    if(bt)bt.place(p.key,p.x,p.y,p.z,p.ry,{variant:p.v,seed:p.seed,wealth:r.wealth,building:r.building,room:r.id,setting:'indoor'});});});
+   rooms.forEach(r=>{const R=LSIX.record(r.id),yLift=r.outdoor?.10:.02;if(!R)return;R.pieces.forEach(p=>{pieces++;if(RUGS[p.key]||CASES[p.key]){if(!open)ownPiece(B,p);return;}
+    if(bt)bt.place(p.key,p.x,p.y+yLift,p.z,p.ry,{variant:p.v,seed:p.seed,wealth:r.wealth,building:r.building,room:r.id,setting:r.outdoor?'outdoor':'indoor'});});});
    const fg=bt?bt.flush(grp):null;if(fg)fg.traverse(o=>{if(o.isMesh){o.userData.interiors=true;o.userData.inspectLabel=o.userData.inspectLabel||'The rooms\' furniture (kits/catalog)';
     if(!open&&o.material){const wrapM=mm=>{let im=FURN_MAT.get(mm);if(!im){im=indoorMat(mm.clone(),'furn-'+FURN_MAT.size);FURN_MAT.set(mm,im);}return im;};
      o.material=Array.isArray(o.material)?o.material.map(wrapM):wrapM(o.material);}}});}

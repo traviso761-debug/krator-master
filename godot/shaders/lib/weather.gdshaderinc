@@ -92,10 +92,10 @@ void kw_weather(vec3 wp, vec3 wn, vec4 amt, inout vec3 c, inout float rough) {
 	float lee = clamp(dot(wn.xz, w_dir), 0.0, 1.0) * steep * arid;
 	float sits = max(smoothstep(0.15, 0.7, up), (0.22 + 0.28 * lee) * steep * smoothstep(0.55, 0.8, n1.a));
 	float deposit = patch * sits * mix(amt.z, max(amt.z, 0.55 * amt.w + 0.25 * amt.x), arid) * k;
-	vec3 moss_c = mix(vec3(0.040, 0.062, 0.018), vec3(0.150, 0.160, 0.105), smoothstep(0.35, 0.75, n2.a));
+	vec3 moss_tint = c * mix(vec3(0.56, 0.72, 0.42), vec3(0.84, 0.86, 0.74), smoothstep(0.35, 0.75, n2.a));
 	vec3 sand_c = mix(vec3(0.290, 0.215, 0.125), vec3(0.455, 0.355, 0.220), smoothstep(0.30, 0.75, n2.a));
-	c = mix(c, mix(moss_c, sand_c, arid), clamp(deposit, 0.0, 0.85));
-	rough = mix(rough, mix(0.96, 0.98, arid), clamp(deposit, 0.0, 1.0));
+	c = mix(c, mix(moss_tint, mix(c * 0.90, sand_c, 0.65), arid), clamp(deposit, 0.0, 0.58));
+	rough = mix(rough, mix(0.92, 0.97, arid), clamp(deposit, 0.0, 0.75));
 
 	// wet: darker and glossier (as core/atmos wets the ground and the plants), less where rain does not reach
 	float wet = clamp(k_weather.y, 0.0, 1.0) * (1.0 - 0.7 * under) * min(k, 1.0);

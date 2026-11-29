@@ -45,7 +45,8 @@ function buildXaPoorB(G,o){reseed(30111+(o.v|0));const V=xV(o),U=V===3?[[-5,5,6.
  // a shared stair up the side of the tallest unit to its roof, sheets and a stovepipe
  xnFlight(8.4,0,3.2,Math.PI/2,1.0,2.9,'vStone',xC(xPick(XPAL.rubble)));vnLadder(8.4,2.9,-1,Math.PI/2,4.2,aged);
  vnChimney(1.2,7.9,-1.5,1.6,.12,true);vnPatch(0,.4,3.4,0,4.4,4.5,2);
- xnPennants([-2.5,7.9,3.2],[2.5,10.2,3.3],8);vnDryingRack(-6,0,5.6,0,3.6);vnWaterButt(3.4,0,4.6,.4,.9);vnFolk(0,5.8,3,2);}
+ vPst('vPost',-2.3,5.4,2.8,.055,2.7,aged);vPst('vPost',2.3,7.9,2.9,.055,2.5,aged);
+ xnPennants([-2.3,7.95,2.8],[2.3,10.25,2.9],8);vnDryingRack(-6,0,5.6,0,3.6);vnWaterButt(3.4,0,4.6,.4,.9);vnFolk(0,5.8,3,2);}
 // C — the timber shack on a stone footing: board walls in a pole frame, a lean-to, a cloth awning, a rooftop shelter
 function buildXaPoorC(G,o){reseed(30121+(o.v|0));const V=xV(o),W=6.4,D=5.2,F=V===4?1.6:.6,H=2.5,LS=V===1?-1:1;
  const aged=xC(xPick(XPAL.aged)).multiplyScalar(rr(.9,1.1)),cloth=xC(xPick(XPAL.cloth)),rub=xC(xPick(XPAL.rubble));
@@ -88,7 +89,8 @@ function buildXaMidA(G,o){reseed(30201+(o.v|0));const V=xV(o),W=9.4,D=8.8,P=.6;
  if(V===4)for(const u of[-2.6,0,2.6])xnTibWin(u,P+3.2+3.0+1.0,D/2*.96*.96-.06,0,.85,1.15,'glass',trim);
  const top=xnFlatRoof(0,YT,0,S.w,S.d,0,wash,{eave:true,eaveC:tim,parapet:.6,corner:V===4?'gold':'pinnacle'});
  if(V!==2)xnPavilion(-S.w/2+2.4,top-.6,-S.d/2+2.2,3,2.6,2.4,0,{c:xC(XPAL.red)});else xnFodder(0,top-.6,-S.d/2+.4,S.w-1.4,0);
- xnPennants([S.w/2-.3,top+.2,S.d/2-.3],[-S.w/2+.3,top+1.6,S.d/2-.3],10);
+ vPst('vPost',-S.w/2+.35,top-.55,S.d/2-.35,.055,2.3,tim);vPst('vPost',S.w/2-.35,top-.55,S.d/2-.35,.055,1.0,tim);
+ xnPennants([S.w/2-.35,top+.35,S.d/2-.35],[-S.w/2+.35,top+1.65,S.d/2-.35],10);
  vnPlanter(W/2+1,0,D/2-1.2,1.6,.6,0,tim);vnBarrel(-W/2-.7,0,D/2-1,.35,.9,tim);vnFolk(1.5,D/2+3,2,1.6);}
 // B — the courtyard house: an ochre-washed house at the back of a walled court, a jharokha over the court, a gate
 // under a little tiled roof, a pool and a fruit tree inside
@@ -140,7 +142,8 @@ function buildXaMidC(G,o){reseed(30221+(o.v|0));const V=xV(o),W=13,D=10,H1=3.6;
  const tx=S.w/2-1.6,tz=-S.d/2+1.6;xnWall(tx,RY,tz,2.8,3.2,2.8,0,wash,'wash');vnDoor(tx,RY+.3,tz+1.4,0,.8,1.8,'vWood',tim,tim,false);
  kput('xBulbT',[tx,RY+3.2,tz],null,[1.7,1.9,1.7],tile);vBall('xGold',tx,RY+5.2,tz,.14,xC(XPAL.gold[0]));
  vnDryingRack(-2,top-.7,-1,0,5);vnDryingRack(1,top-.7,2,Math.PI/2,4);
- xnPennants([S.w/2-.4,top+.1,S.d/2-.4],[-S.w/2+.4,top+1.8,S.d/2-.4],12);vnFolk(0,D/2+3.4,4,3);}
+ vPst('vPost',-S.w/2+.45,top-.65,S.d/2-.45,.06,2.55,tim);vPst('vPost',S.w/2-.45,top-.65,S.d/2-.45,.06,1.15,tim);
+ xnPennants([S.w/2-.45,top+.38,S.d/2-.45],[-S.w/2+.45,top+1.8,S.d/2-.45],12);vnFolk(0,D/2+3.4,4,3);}
 
 // ---------------------------------------------------------------- RICH
 // A — the manor: a dressed plinth, three storeys of whitewash, the maroon band with gold roundels, a corbel eave,

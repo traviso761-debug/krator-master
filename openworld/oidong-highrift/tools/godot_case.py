@@ -603,6 +603,7 @@ async def _export_monastery_async(M, out_root):
             await pg.wait_for_function('!window._texPending', timeout=180000)
             injected = await H.inject_export(pg)
             prep = await pg.evaluate('() => { window.requestAnimationFrame = () => 0; const p = window.LONGSONG_EXPORT.prepareFullInteriors(); return { prep: p, meta: window.LONGSONG_EXPORT.metadata() }; }')
+            await pg.wait_for_function('!(window.KratorFurniture && window.KratorFurniture.textureInfo && window.KratorFurniture.textureInfo().pending)', timeout=60000)
             opt = {'box': list(M['box']), 'sections': ['items', 'buckets', 'materials', 'textures', 'registry', 'terrain', 'water']}
             res = await H.evaluate_big(pg, H.EXPORT_JS, [opt, True])
             await pg.close()

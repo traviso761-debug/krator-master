@@ -2177,8 +2177,8 @@ function _dedupePartCoplanar(pt) {
 function upgradeProtoOpeningsAndGlass(THREE, key, g, flat, packKey, pInfo, kitMeta, matCache, packFamilies) {
   const ud = (g && g.userData) || {};
   const fam = String((pInfo && pInfo.family) || '');
-  const NON_BLDG_RX = /^(node-|res[_-]|tr_miter_lock|tr_twin_lock|tr_cart_bridge|tr_stone_aqueduct|tr_canal_quay|tr_wharf_crane|tr_intake_weir|at_highway_|at_grade_crossing)|(\b|_|-)(fence|wall_seg|palisade|barricade|road|bridge|weir|quay|pier|jetty|crane|statue|obelisk|totem|cairn|well|cistern|field|paddy|garden|orchard|corral|pen|kraal|rack|drying|pyre|altar_open|rubble)(\b|_|-)/i;
-  const isNonBuilding = NON_BLDG_RX.test(key) || NON_BLDG_RX.test(fam);
+  const NON_BLDG_RX = /^(node-|res[_-]|tr_miter_lock|tr_twin_lock|tr_cart_bridge|tr_stone_aqueduct|tr_canal_quay|tr_wharf_crane|tr_intake_weir|at_highway_|at_grade_crossing)|(?:^|[_#-])(fence|wall_seg|wall_run|wall_gate|wall_watergate|palisade|barricade|road|bridge|weir|quay|pier|jetty|crane|statue|obelisk|totem|cairn|well|cistern|field|paddy|garden|orchard|corral|pen|kraal|rack|drying|pyre|altar_open|rubble|granary|plaza|market_stall)(?:$|[_#-])/i;
+  const isNonBuilding = NON_BLDG_RX.test(key) || NON_BLDG_RX.test(fam) || !!ud.noAutoDoor;
 
   for (const pt of flat.parts) {
     _dedupePartCoplanar(pt);
@@ -2909,10 +2909,12 @@ function r3(n) {
 
 function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
   const ud = (g && g.userData) || {};
+  const childGrp = (g && Array.isArray(g.children)) ? g.children.find(c => c && c.userData && (c.userData.flues || c.userData.fixtures)) : null;
+  const childUd = (childGrp && childGrp.userData) || ((g && g.children && g.children[0] && g.children[0].userData) || {});
   const fam = String((pInfo && pInfo.family) || '');
   const access = (pInfo && pInfo.access) || (kitMeta && kitMeta.access) || 'ground';
-  const NON_BLDG_RX = /^(node-|res[_-]|tr_miter_lock|tr_twin_lock|tr_cart_bridge|tr_stone_aqueduct|tr_canal_quay|tr_wharf_crane|tr_intake_weir|at_highway_|at_grade_crossing)|(\b|_|-)(fence|wall_seg|palisade|barricade|road|bridge|weir|quay|pier|jetty|crane|statue|obelisk|totem|cairn|well|cistern|field|paddy|garden|orchard|corral|pen|kraal|rack|drying|pyre|altar_open|rubble)(\b|_|-)/i;
-  const isNonBuilding = NON_BLDG_RX.test(key) || NON_BLDG_RX.test(fam);
+  const NON_BLDG_RX = /^(node-|res[_-]|tr_miter_lock|tr_twin_lock|tr_cart_bridge|tr_stone_aqueduct|tr_canal_quay|tr_wharf_crane|tr_intake_weir|at_highway_|at_grade_crossing)|(?:^|[_#-])(fence|wall_seg|wall_run|wall_gate|wall_watergate|palisade|barricade|road|bridge|weir|quay|pier|jetty|crane|statue|obelisk|totem|cairn|well|cistern|field|paddy|garden|orchard|corral|pen|kraal|rack|drying|pyre|altar_open|rubble|granary|plaza|market_stall)(?:$|[_#-])/i;
+  const isNonBuilding = NON_BLDG_RX.test(key) || NON_BLDG_RX.test(fam) || !!ud.noAutoDoor || !!childUd.noAutoDoor;
 
   let minX = Infinity, minY = Infinity, minZ = Infinity;
   let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
@@ -3019,7 +3021,11 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
 
   const fixtures = [];
   const fObj = (ud.fixtures && !Array.isArray(ud.fixtures) && typeof ud.fixtures === 'object') ? ud.fixtures : null;
-  const rawLamps = [].concat(Array.isArray(ud.fixtures) ? ud.fixtures : (fObj && fObj.lamps) || [], ud.lamps || []);
+  const rawLamps = [].concat(
+    Array.isArray(ud.fixtures) ? ud.fixtures : (fObj && fObj.lamps) || [],
+    Array.isArray(childUd.fixtures) ? childUd.fixtures : [],
+    ud.lamps || []
+  );
   for (const rl of rawLamps) {
     if (!rl || fixtures.length >= 8) break;
     let lx, ly, lz, amp = 1.0, rng = 7.0, kind = 'lamp';
@@ -3090,7 +3096,7 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
   const portals = [];
   const rawDoors = [].concat(Array.isArray(ud.doors) ? ud.doors : [], (fObj && fObj.doors) || []);
   for (const rd of rawDoors) {
-    if (!rd || portals.length >= 16) break;
+    if (!rd || portals.length >= 96) break;
     const at = rd.at || rd.pos || null;
     const dx = at ? +at[0] : (rd.x != null ? +rd.x : NaN);
     const dy = at ? +at[1] : (rd.y != null ? +rd.y : habY0);
@@ -3124,8 +3130,10 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
     });
   }
   const rawWins = [].concat(Array.isArray(ud.windows) ? ud.windows : [], (fObj && fObj.windows) || []);
+  let winCount = 0;
   for (const rw of rawWins) {
-    if (!rw || portals.length >= 8) break;
+    if (!rw || winCount >= 24 || portals.length >= 120) break;
+    winCount++;
     const wx = Array.isArray(rw) ? +rw[0] : +rw.x;
     const wy = Array.isArray(rw) ? +rw[1] : +rw.y;
     const wz = Array.isArray(rw) ? +rw[2] : +rw.z;
@@ -3138,7 +3146,7 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
       kind: 'window'
     });
   }
-  if (enclosed && !portals.some(p => p.kind === 'door')) {
+  if (!isNonBuilding && enclosed && !portals.some(p => p.kind === 'door')) {
     portals.unshift({
       pos: [r3((ix0 + ix1) * 0.5), r3(habY0), r3(maxZ)],
       yaw: 0,
@@ -3157,7 +3165,8 @@ function computeProtoLighting(key, g, flat, partSummaries, pInfo, kitMeta) {
     interiorBox: [r3(ix0), r3(iy0), r3(iz0), r3(ix1), r3(iy1), r3(iz1)],
     fixtures,
     portals,
-    fountains: Array.isArray(ud.fountains) ? ud.fountains : []
+    fountains: Array.isArray(ud.fountains) ? ud.fountains : [],
+    flues: Array.isArray(ud.flues) ? ud.flues : (Array.isArray(childUd.flues) ? childUd.flues : [])
   };
 }
 
@@ -3571,7 +3580,9 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1):
         if res.returncode != 0:
             raise RuntimeError('GLB export runner failed on %s:\n%s' % (ids, res.stderr[-3000:] or res.stdout[-3000:]))
         summary = json.loads(res.stdout)
-        import anchor_kit_lighting as AKL
+        _akl_spec = importlib.util.spec_from_file_location('anchor_kit_lighting', os.path.join(HERE, 'anchor_kit_lighting.py'))
+        AKL = importlib.util.module_from_spec(_akl_spec)
+        _akl_spec.loader.exec_module(AKL)
         for it in items:
             gjson = validate_glb_bytes(open(it['glbOut'], 'rb').read())
             summary[it['id']]['gltfNodes'] = len(gjson.get('nodes', []))

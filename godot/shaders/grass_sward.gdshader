@@ -54,11 +54,11 @@ void vertex() {
 	v_melt = far_melt ? smoothstep(fade_start - 18.0, fade_end, cam_d) : 0.0;
 	VERTEX *= dist_scale;
 
-	// Traveling wind wave + per-clump flutter, quadratic with blade height so roots stay planted
+	// Serene traveling wind wave + gentle harmonic, quadratic with blade height so roots stay planted (synced to clock speed via atm_time)
 	vec2 wdir = length(atm_wind) > 1e-3 ? normalize(atm_wind) : vec2(0.85, 0.35);
-	float wave_p = dot(reg_pos.xz, wdir) * 0.14 - atm_time * 2.15 + phase;
-	float gust = 0.55 + 0.45 * sin(dot(reg_pos.xz, wdir) * 0.035 - atm_time * 0.85);
-	float sway = (sin(wave_p) * 0.13 + 0.05 * sin(wave_p * 2.3 + v_var * 5.0)) * (0.65 + 0.7 * atm_gust_amp * gust);
+	float wave_p = dot(reg_pos.xz, wdir) * 0.11 - atm_time * 0.62 + phase;
+	float gust = 0.55 + 0.45 * sin(dot(reg_pos.xz, wdir) * 0.032 - atm_time * 0.28);
+	float sway = (sin(wave_p) * 0.075 + 0.024 * sin(wave_p * 1.65 + v_var * 5.0)) * (0.60 + 0.55 * atm_gust_amp * gust);
 	float bend = v_h * v_h * sway * dist_scale;
 	VERTEX.xz += wdir * bend;
 	VERTEX.y -= abs(bend) * 0.22 * v_h;

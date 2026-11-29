@@ -17,6 +17,7 @@ import glob
 import json
 import math
 import os
+import re
 import struct
 import sys
 import numpy as np
@@ -24,11 +25,13 @@ import numpy as np
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 KITS_DIR = os.path.join(ROOT, 'godot', 'data', 'kits')
 
-NON_BLDG_RX_TOKS = (
-    'fence', 'wall_seg', 'palisade', 'barricade', 'road', 'bridge', 'weir', 'quay',
-    'pier', 'jetty', 'crane', 'statue', 'obelisk', 'totem', 'cairn', 'well', 'cistern',
-    'field', 'paddy', 'garden', 'orchard', 'corral', 'pen', 'kraal', 'rack', 'drying',
-    'pyre', 'altar_open', 'rubble', 'crop', 'pond', 'canal'
+NON_BLDG_RX = re.compile(
+    r'^(node-|res[_-]|tr_miter_lock|tr_twin_lock|tr_cart_bridge|tr_stone_aqueduct|tr_canal_quay|'
+    r'tr_wharf_crane|tr_intake_weir|at_highway_|at_grade_crossing)|'
+    r'(?:^|[_#-])(fence|wall_seg|wall_run|wall_gate|wall_watergate|palisade|barricade|road|bridge|'
+    r'weir|quay|pier|jetty|crane|statue|obelisk|totem|cairn|well|cistern|field|paddy|garden|orchard|'
+    r'corral|pen|kraal|rack|drying|pyre|altar_open|rubble|crop|pond|canal|granary|plaza|market_stall)(?:$|[_#-])',
+    re.IGNORECASE,
 )
 
 
@@ -37,13 +40,7 @@ def r3(v):
 
 
 def is_non_building_key(key):
-    kl = key.lower()
-    if kl.startswith(('node-', 'res_', 'res-', 'tr_miter_lock', 'tr_twin_lock', 'tr_cart_bridge',
-                      'tr_stone_aqueduct', 'tr_canal_quay', 'tr_wharf_crane', 'tr_intake_weir',
-                      'at_highway_', 'at_grade_crossing')):
-        return True
-    parts = kl.replace('-', '_').split('_')
-    return any(tok in parts for tok in NON_BLDG_RX_TOKS)
+    return bool(NON_BLDG_RX.search(str(key or '')))
 
 
 def load_glb_primitives(glb_path):
@@ -280,6 +277,7 @@ def anchor_proto_lighting(pkey, pmeta, prims):
             'fixtures': [],
             'portals': [],
             'fountains': old_l.get('fountains', []),
+            'flues': old_l.get('flues', []),
         }
 
     T = np.vstack(struct_tris)  # N x 3 x 3
@@ -307,6 +305,7 @@ def anchor_proto_lighting(pkey, pmeta, prims):
             'fixtures': [],
             'portals': [],
             'fountains': old_l.get('fountains', []),
+            'flues': old_l.get('flues', []),
         }
 
     # Triangle normals & areas
@@ -591,6 +590,7 @@ def anchor_proto_lighting(pkey, pmeta, prims):
         'fixtures': anchored_fixtures,
         'portals': portals,
         'fountains': old_l.get('fountains', []),
+        'flues': old_l.get('flues', []),
     }
 
 

@@ -98,6 +98,7 @@ static func create_rig(parent: Node3D, rig_name := "KitDoors") -> Dictionary:
 	var rig := {
 		"root": root,
 		"doors": [],
+		"active": [],
 		"open_all": false,
 	}
 	root.set_meta("krator_door_rig", rig)
@@ -109,6 +110,8 @@ static func clear_rig(rig: Dictionary) -> void:
 		return
 	var doors_arr: Array = rig.get("doors", [])
 	doors_arr.clear()
+	if rig.has("active") and rig["active"] is Array:
+		(rig["active"] as Array).clear()
 	var root: Node3D = rig.get("root") as Node3D
 	if root != null and is_instance_valid(root):
 		for ch: Node in root.get_children():
@@ -211,7 +214,9 @@ static func _spawn_door_node(rig: Dictionary, rec: Dictionary, meta_info: Dictio
 		mi.layers = 3
 		mi.mesh = _unit_box
 		mi.material_override = leaf_mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mi.visibility_range_end = 340.0
+		mi.visibility_range_end_margin = 24.0
 		if is_glazed:
 			var g := MeshInstance3D.new()
 			g.name = "glass"
@@ -220,6 +225,8 @@ static func _spawn_door_node(rig: Dictionary, rec: Dictionary, meta_info: Dictio
 			g.position = Vector3(0.0, 0.20, 0.0)
 			g.material_override = glass_mat
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			g.visibility_range_end = 125.0
+			g.visibility_range_end_margin = 12.0
 			mi.add_child(g)
 		if has_hw:
 			var hw := MeshInstance3D.new()
@@ -229,6 +236,8 @@ static func _spawn_door_node(rig: Dictionary, rec: Dictionary, meta_info: Dictio
 			hw.position = Vector3(0.0, -0.28, 0.0)
 			hw.material_override = hw_mat
 			hw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			hw.visibility_range_end = 55.0
+			hw.visibility_range_end_margin = 8.0
 			mi.add_child(hw)
 			var hnd := MeshInstance3D.new()
 			hnd.name = "handle"
@@ -240,6 +249,8 @@ static func _spawn_door_node(rig: Dictionary, rec: Dictionary, meta_info: Dictio
 			hnd.position = Vector3(latch_x, -0.04, 0.0)
 			hnd.material_override = hw_mat
 			hnd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			hnd.visibility_range_end = 55.0
+			hnd.visibility_range_end_margin = 8.0
 			mi.add_child(hnd)
 		dn.add_child(mi)
 		leaf_nodes.append(mi)
@@ -260,6 +271,8 @@ static func _spawn_door_node(rig: Dictionary, rec: Dictionary, meta_info: Dictio
 		dn.add_child(sb)
 
 	var init_open := clampf(float(rec.get("open", 0.0)), 0.0, 1.0)
+	if not rig.has("active"):
+		rig["active"] = []
 	var entry := {
 		"id": str(rec.get("id", "")),
 		"node": dn,
@@ -275,6 +288,8 @@ static func _spawn_door_node(rig: Dictionary, rec: Dictionary, meta_info: Dictio
 		"piece_key": str(meta_info.get("piece_key", "")),
 		"building_name": str(meta_info.get("building_name", meta_info.get("piece_key", ""))),
 		"glazed": is_glazed,
+		"active_list": rig["active"],
+		"_in_active": false,
 	}
 	dn.set_meta("krator_door_entry", entry)
 	if sb != null:
@@ -417,17 +432,21 @@ static func toggle_entry(entry: Dictionary, viewer_world_pos: Variant = null) ->
 		var to_viewer := (viewer_world_pos as Vector3) - door_world_pos(entry)
 		entry["dir"] = -1.0 if to_viewer.dot(n_w) > 0.0 else 1.0
 	entry["target"] = next_t
+	if not bool(entry.get("_in_active", false)) and entry.get("active_list") is Array:
+		entry["_in_active"] = true
+		(entry["active_list"] as Array).append(entry)
 	return next_t > 0.5
 
 
-static func toggle_nearest(rig: Dictionary, viewer_world_pos: Vector3, max_dist := 4.6, aim_origin: Variant = null, aim_dir: Variant = null) -> Dictionary:
+static func find_nearest(rig: Dictionary, viewer_world_pos: Vector3, max_dist := 4.6, aim_origin: Variant = null, aim_dir: Variant = null) -> Dictionary:
 	if rig.is_empty():
 		return {}
 	var doors_arr: Array = rig.get("doors", [])
 	var best_entry: Dictionary = {}
 	var best_score := INF
 
-	# 1. Prefer a door directly aimed at within 8.5 m
+	# 1. Prefer a door directly aimed at within aim_cap
+	var aim_cap := 8.5 if max_dist <= 0.01 else maxf(max_dist + 1.4, 5.2)
 	if aim_origin is Vector3 and aim_dir is Vector3:
 		var ro := aim_origin as Vector3
 		var rd := (aim_dir as Vector3).normalized()
@@ -436,7 +455,7 @@ static func toggle_nearest(rig: Dictionary, viewer_world_pos: Vector3, max_dist 
 			var dp := door_world_pos(ent)
 			var to_d := dp - ro
 			var t := to_d.dot(rd)
-			if t > 0.15 and t <= 8.5:
+			if t > 0.15 and t <= aim_cap and (max_dist <= 0.01 or viewer_world_pos.distance_to(dp) <= maxf(max_dist + 1.2, 5.0)):
 				var perp := (ro + rd * t).distance_to(dp)
 				var rec: Dictionary = ent["rec"]
 				var hit_r := maxf(0.85, maxf(float(rec.get("w", 1.1)), float(rec.get("h", 2.1))) * 0.58)
@@ -453,7 +472,11 @@ static func toggle_nearest(rig: Dictionary, viewer_world_pos: Vector3, max_dist 
 			if d < best_d:
 				best_d = d
 				best_entry = ent2
+	return best_entry
 
+
+static func toggle_nearest(rig: Dictionary, viewer_world_pos: Vector3, max_dist := 4.6, aim_origin: Variant = null, aim_dir: Variant = null) -> Dictionary:
+	var best_entry := find_nearest(rig, viewer_world_pos, max_dist, aim_origin, aim_dir)
 	if not best_entry.is_empty():
 		toggle_entry(best_entry, viewer_world_pos)
 	return best_entry
@@ -465,34 +488,63 @@ static func set_all_open(rig: Dictionary, open_target: float, instant := false) 
 	var tgt := clampf(open_target, 0.0, 1.0)
 	rig["open_all"] = tgt > 0.5
 	var doors_arr: Array = rig.get("doors", [])
+	var act_arr: Array = rig.get("active", []) if rig.get("active") is Array else []
+	if instant:
+		act_arr.clear()
 	for e_v: Variant in doors_arr:
 		var ent := e_v as Dictionary
 		ent["target"] = tgt
 		if instant:
 			ent["open"] = tgt
+			ent["_in_active"] = false
 			_pose_entry(ent)
+		elif not bool(ent.get("_in_active", false)):
+			ent["_in_active"] = true
+			act_arr.append(ent)
 	return doors_arr.size()
 
 
 static func tick(rig: Dictionary, dt: float) -> int:
 	if rig.is_empty():
 		return 0
-	var moving := 0
-	var step := clampf(dt * OPEN_SPEED, 0.0, 1.0)
+	if rig.get("active") is Array:
+		var act: Array = rig["active"]
+		if act.is_empty():
+			return 0
+		var moving := 0
+		var step := clampf(dt * OPEN_SPEED, 0.0, 1.0)
+		for idx in range(act.size() - 1, -1, -1):
+			var ent := act[idx] as Dictionary
+			var cur := float(ent.get("open", 0.0))
+			var tgt := float(ent.get("target", 0.0))
+			if absf(tgt - cur) > 1e-4:
+				if absf(tgt - cur) <= step:
+					cur = tgt
+				else:
+					cur += step if tgt > cur else -step
+				ent["open"] = cur
+				_pose_entry(ent)
+				moving += 1
+				if absf(tgt - cur) <= 1e-4:
+					ent["_in_active"] = false
+					act.remove_at(idx)
+			else:
+				ent["_in_active"] = false
+				act.remove_at(idx)
+		return moving
+	var moving_fb := 0
+	var step_fb := clampf(dt * OPEN_SPEED, 0.0, 1.0)
 	var doors_arr: Array = rig.get("doors", [])
 	for e_v: Variant in doors_arr:
-		var ent := e_v as Dictionary
-		var cur := float(ent.get("open", 0.0))
-		var tgt := float(ent.get("target", 0.0))
-		if absf(tgt - cur) > 1e-4:
-			if absf(tgt - cur) <= step:
-				cur = tgt
-			else:
-				cur += step if tgt > cur else -step
-			ent["open"] = cur
-			_pose_entry(ent)
-			moving += 1
-	return moving
+		var ent2 := e_v as Dictionary
+		var cur2 := float(ent2.get("open", 0.0))
+		var tgt2 := float(ent2.get("target", 0.0))
+		if absf(tgt2 - cur2) > 1e-4:
+			cur2 = tgt2 if absf(tgt2 - cur2) <= step_fb else (cur2 + (step_fb if tgt2 > cur2 else -step_fb))
+			ent2["open"] = cur2
+			_pose_entry(ent2)
+			moving_fb += 1
+	return moving_fb
 
 
 static func count_open(rig: Dictionary) -> int:

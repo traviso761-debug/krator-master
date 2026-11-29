@@ -16,8 +16,8 @@ const KRand := preload("res://tests/rand/krand.gd")
 #       thinned it between the patches left the lawn barer than before: withdrawn)
 #   P7  what lies underfoot: stones, twigs, leaf litter and flowers within UNDER_R of the camera
 static var dress := false
-const UNDER_R := 15.5
-const UNDER_STEP := 0.66
+const UNDER_R := 28.0
+const UNDER_STEP := 0.72
 const UNDER_KINDS := ["stone", "twig", "litter", "flower"]
 
 const NEAR_R := 44.0
@@ -27,7 +27,7 @@ const MID_R1 := 90.0
 const MID_STEP := 1.24
 const PLUME_R := 52.0
 const PLUME_STEP := 2.40
-const REBUILD_STEP_SQ := 12.25   # 3.5 m (< 4.5 m zero-scale shader margin -> zero popping!)
+const REBUILD_STEP_SQ := 4.0   # 2.0 m (<< 6.0 m zero-scale shader margin -> zero popping even when sprinting!)
 
 var near_mmi: MultiMeshInstance3D
 var mid_mmi: MultiMeshInstance3D
@@ -83,9 +83,9 @@ func _init() -> void:
 	for kind in UNDER_KINDS:
 		var um := ShaderMaterial.new()
 		um.shader = UNDER_SHADER
-		um.set_shader_parameter("fade_start", UNDER_R - 6.5)
-		um.set_shader_parameter("fade_end", UNDER_R - 4.0)
-		um.set_shader_parameter("rough", 0.6 if kind == "stone" else 0.9)
+		um.set_shader_parameter("fade_start", UNDER_R - 12.5)
+		um.set_shader_parameter("fade_end", UNDER_R - 6.5)
+		um.set_shader_parameter("rough", 0.78 if kind == "stone" else 0.9)
 		under[kind] = _make_mmi("Under_" + kind, under_mesh(kind), um)
 		add_child(under[kind])
 
@@ -492,7 +492,7 @@ static func _populate_ring_snap(snap: Dictionary, cam_reg: Vector3, ox: float, o
 				dens *= 0.72 + 0.28 * patch
 			if _gu01(_ghash(ix, iz, salt + 23)) > dens:
 				continue
-			if not KratorWorldStream.is_clear_in_caches(rx, rz, 0.45, mon_specs, built_hash, road_hash):
+			if not KratorWorldStream.is_clear_in_caches(rx, rz, 0.0, mon_specs, built_hash, road_hash):
 				continue
 
 			var nrm := Vector3(gs[1], gs[2], gs[3])
@@ -564,33 +564,34 @@ static func _populate_under_snap(snap: Dictionary, cam_reg: Vector3, ox: float, 
 				continue
 			if not KratorWorldStream.sample_grass_in_snap(surfs, srgb_lut, rx, rz, gs):
 				continue
-			if gs[8] >= 0.95 or gs[10] > 0.25 or gs[9] > 0.5:
-				continue
-			if not KratorWorldStream.is_clear_in_caches(rx, rz, 0.2, mon_specs, built_hash, road_hash):
+			if gs[8] >= 0.92 or gs[10] > 0.25 or gs[9] > 0.45:
 				continue
 			var rock := gs[7]
+			if gs[8] > 0.35 and rock < 0.25:
+				continue
+			if not KratorWorldStream.is_clear_in_caches(rx, rz, 0.15, mon_specs, built_hash, road_hash):
+				continue
 			var lush := _gpatch(rx, rz, 12.5, 7103 + 17)
 			var kind := "litter"
-			if u3 < 0.18 + 0.6 * rock:
+			if u3 < 0.12 + 0.55 * rock:
 				kind = "stone"
 			elif u3 > 0.86 and lush > 0.55 and rock < 0.3:
 				kind = "flower"
 			elif u3 > 0.62:
 				kind = "twig"
 			var col := Vector3(gs[4], gs[5], gs[6])
-			var tint := Vector3(0.25, 0.24, 0.22) * (0.7 + 0.6 * u1)
+			var tint := col * (0.80 + 0.28 * u1)
 			if kind == "twig":
 				tint = Vector3(0.20, 0.15, 0.10) * (0.7 + 0.5 * u1)
 			elif kind == "litter":
 				tint = Vector3(0.30, 0.22, 0.10).lerp(Vector3(0.20, 0.24, 0.08), u1)
 			elif kind == "flower":
 				tint = PAL[int(u1 * 3.999)]
-			else:
-				tint = tint.lerp(col * 1.1, 0.5)
 			var nrm := Vector3(gs[1], gs[2], gs[3])
 			var yaw := u2 * TAU
-			var sc := (1.0 + 1.6 * u1 * u1) * (1.8 if kind == "stone" and u2 > 0.8 else 1.0)
-			var up := Vector3.UP.lerp(nrm, 0.9 if kind != "flower" else 0.3).normalized()
+			var sc := (0.44 + 0.52 * u1 * u1) if kind == "stone" else (0.85 + 0.95 * u1 * u1)
+			var y_sink := -0.016 * sc if kind == "stone" else 0.0
+			var up := Vector3.UP.lerp(nrm, 0.92 if kind != "flower" else 0.3).normalized()
 			var fwd0 := Vector3(sin(yaw), 0.0, cos(yaw))
 			var rgt := up.cross(fwd0)
 			rgt = Vector3.RIGHT if rgt.length_squared() < 1e-5 else rgt.normalized()
@@ -602,7 +603,7 @@ static func _populate_under_snap(snap: Dictionary, cam_reg: Vector3, ox: float, 
 				arr = []
 				lists[kind] = arr
 			arr.append(rgt.x * sc); arr.append(up.x * sc); arr.append(fwd.x * sc); arr.append(rx - ox)
-			arr.append(rgt.y * sc); arr.append(up.y * sc); arr.append(fwd.y * sc); arr.append(gs[0] - oy)
+			arr.append(rgt.y * sc); arr.append(up.y * sc); arr.append(fwd.y * sc); arr.append(gs[0] + y_sink - oy)
 			arr.append(rgt.z * sc); arr.append(up.z * sc); arr.append(fwd.z * sc); arr.append(rz - oz)
 			arr.append(tint.x); arr.append(tint.y); arr.append(tint.z); arr.append(u3)
 	var out := {}

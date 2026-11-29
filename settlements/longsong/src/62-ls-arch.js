@@ -43,13 +43,15 @@ const ARCH=(function(){
  function face(k,p,q,r,s,out,C){const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=r[0]-p[0],vy=r[1]-p[1],vz=r[2]-p[2];
   const d=(uy*vz-uz*vy)*out[0]+(uz*vx-ux*vz)*out[1]+(ux*vy-uy*vx)*out[2];if(d<0)quad(k,p,s,r,q,C);else quad(k,p,q,r,s,C);}
  // Subdivided battered planar face from bottom segment (bA->bB at y0) to top segment (tA->tB at y0+H), minus rectangular holes [{u0,u1,v0,v1}]
- // where u runs 0..L along the bottom edge and v runs y0..y0+H. Also splits spans > 14 m so triangles stay compact.
+ // where u runs 0..L as PLUMB WORLD METRES from bottom-left (clamped to battered top span), so cutouts stay strictly vertical on battered facades!
  function perforatedFace(k,bA,bB,tA,tB,y0,H,holes,outN,C){
-  const L=Math.hypot(bB[0]-bA[0],bB[2]-bA[2]);if(L<.01||H<.01)return;
-  const pt=(u,v)=>{const su=Math.max(0,Math.min(1,u/L)),sv=Math.max(0,Math.min(1,(v-y0)/H));
-   const bx=bA[0]+(bB[0]-bA[0])*su,bz=bA[2]+(bB[2]-bA[2])*su;
-   const tx=tA[0]+(tB[0]-tA[0])*su,tz=tA[2]+(tB[2]-tA[2])*su;
-   return [bx+(tx-bx)*sv,v,bz+(tz-bz)*sv];};
+  const dx0=bB[0]-bA[0],dz0=bB[2]-bA[2],L=Math.hypot(dx0,dz0);if(L<.01||H<.01)return;
+  const tx=dx0/L,tz=dz0/L,Ltop=Math.hypot(tB[0]-tA[0],tB[2]-tA[2]);
+  const bMx=(bA[0]+bB[0])*.5,bMz=(bA[2]+bB[2])*.5,tMx=(tA[0]+tB[0])*.5,tMz=(tA[2]+tB[2])*.5;
+  const pt=(u,v)=>{const sv=Math.max(0,Math.min(1,(v-y0)/H));
+   const halfLv=Math.max(.02,(L+(Ltop-L)*sv)*.5);
+   const du=Math.max(-halfLv,Math.min(halfLv,u-L*.5));
+   return [bMx+(tMx-bMx)*sv+tx*du,v,bMz+(tMz-bMz)*sv+tz*du];};
   const raw=[0,L];
   for(let s=14;s<L-.5;s+=14)raw.push(s);
   if(holes&&holes.length)holes.forEach(h=>{if(h.u1>0.01&&h.u0<L-0.01){raw.push(Math.max(0,h.u0),Math.min(L,h.u1));}});
@@ -78,19 +80,22 @@ const ARCH=(function(){
   if(sides.indexOf('s')>=0){if(holes&&holes.s&&holes.s.length||w>18)perforatedFace(k,b3,b2,t3,t2,y,h,holes&&holes.s,N(0,1),C);else quad(k,b3,b2,t2,t3,C);}
   if(sides.indexOf('w')>=0){if(holes&&holes.w&&holes.w.length||d>18)perforatedFace(k,b0,b3,t0,t3,y,h,holes&&holes.w,N(-1,0),C);else quad(k,b0,b3,t3,t0,C);}
   if(o.top!==false)quad(k,t0,t3,t2,t1,o.topCol!=null?o.topCol:C);
-  if(o.bottom)quad(k,b0,b1,b2,b3,o.botCol!=null?o.botCol:C);}
+  if(o.bottom!==false&&!o.inside)quad(k,b0,b1,b2,b3,o.botCol!=null?o.botCol:C);}
  function cyl(k,x,y,z,r0,r1,h,o){o=o||{};const C=col(o.col==null?WHITE:o.col),n=(o.seg==null?16:o.seg),a0=(o.a0==null?0:o.a0),a1=o.a1==null?Math.PI*2:o.a1,full=o.a1==null;
   const P=(a,r,yy)=>[x+Math.cos(a)*r,yy,z+Math.sin(a)*r],holes=o.holes||null;
+  const isConeTile=k==='terra'&&Math.abs(r0-r1)>.3&&!holes&&!o.inside;
+  const coneSlope=Math.hypot(r0-r1,h),coneRepU=Math.max(2,Math.round(2*Math.PI*Math.max(r0,r1)*.62/1.6)),coneRepV=Math.max(1,coneSlope/1.6);
   for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n,b=a0+(a1-a0)*(i+1)/n,am=(a+b)/2;
    const nx=Math.cos(am)*(o.inside?-1:1),nz=Math.sin(am)*(o.inside?-1:1);
    if(holes&&holes.length){
-    // Map angular sector [a, b] against angular/vertical holes [{a0, a1, v0, v1}]
+    // Map angular sector [a, b] against angular/vertical holes [{a, hw/da, v0, v1}]
     const segArc=Math.max(.01,(b-a)*(r0+r1)*.5),sh=[];
     for(const h0 of holes){
      let dA=((h0.a-am)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
-     const ha=h0.hw/Math.max(1,(r0+r1)*.5);
+     const ha=h0.da!=null?h0.da:h0.hw/Math.max(1,(r0+r1)*.5);
      if(Math.abs(dA)<(b-a)/2+ha){
-      const u0=Math.max(0,((dA-ha)/(b-a)+.5)*segArc),u1=Math.min(segArc,((dA+ha)/(b-a)+.5)*segArc);
+      const sA=o.inside?dA:-dA;
+      const u0=Math.max(0,((sA-ha)/(b-a)+.5)*segArc),u1=Math.min(segArc,((sA+ha)/(b-a)+.5)*segArc);
       if(u1-u0>.01)sh.push({u0,u1,v0:h0.v0,v1:h0.v1});
      }
     }
@@ -100,11 +105,14 @@ const ARCH=(function(){
     }else{
      if(o.inside)quad(k,P(a,r0,y),P(b,r0,y),P(b,r1,y+h),P(a,r1,y+h),C);else quad(k,P(b,r0,y),P(a,r0,y),P(a,r1,y+h),P(b,r1,y+h),C);
     }
+   }else if(isConeTile){
+    const uA=coneRepU*i/n,uB=coneRepU*(i+1)/n;
+    quadUV(k,P(b,r0,y),P(a,r0,y),P(a,r1,y+h),P(b,r1,y+h),[uB,0],[uA,0],[uA,coneRepV],[uB,coneRepV],C);
    }else{
     if(o.inside)quad(k,P(a,r0,y),P(b,r0,y),P(b,r1,y+h),P(a,r1,y+h),C);else quad(k,P(b,r0,y),P(a,r0,y),P(a,r1,y+h),P(b,r1,y+h),C);
    }
    if(o.top!==false&&r1>0&&full)tri(k,[x,y+h,z],P(b,r1,y+h),P(a,r1,y+h),o.topCol!=null?col(o.topCol):C);
-   if(o.bottom&&full)tri(k,[x,y,z],P(a,r0,y),P(b,r0,y),o.botCol!=null?col(o.botCol):C);}}
+   if(o.bottom!==false&&r0>0&&full&&!o.inside)tri(k,[x,y,z],P(a,r0,y),P(b,r0,y),o.botCol!=null?col(o.botCol):C);}}
  function ring(k,x,y,z,R,t,h,o){o=o||{};cyl(k,x,y,z,R+t,R+t,h,Object.assign({top:false},o));
   cyl(k,x,y+h,z,R+t,R,0.001,Object.assign({top:false},o));cyl(k,x,y,z,R,R+t,0.001,Object.assign({top:false},o));}
  function dome(k,x,y,z,r,o){o=o||{};const C=col(o.col==null?WHITE:o.col),n=(o.seg==null?18:o.seg),m=(o.rows==null?7:o.rows),kh=(o.k==null?1:o.k);
@@ -126,9 +134,9 @@ const ARCH=(function(){
  const MATS={brick:()=>stdMat('brick',{rough:.85}),terra:()=>stdMat('terra',{rough:.6}),glyph:()=>stdMat('glyph',{rough:.85,ns:1}),
   mosaic:()=>stdMat('mosaic',{rough:.35}),colpaint:()=>stdMat('colpaint',{rough:.55}),mural:()=>stdMat('mural',{rough:.85,ns:.4}),rug:()=>stdMat('rug',{rough:.95}),books:()=>stdMat('books',{rough:.8,ns:1}),valance:()=>stdMat('valance',{side:THREE.DoubleSide}),redwash:()=>stdMat('redwash'),mani:()=>stdMat('mani',{ns:1}),drystone:()=>stdMat('drystone',{ns:1}),slat:()=>stdMat('slat',{rough:.7}),
   wall:()=>stdMat('wall'),ashlar:()=>stdMat('ashlar'),slate:()=>stdMat('slate',{rough:.55}),gilt:()=>stdMat('gilt',{rough:.32,metal:.55}),
-  twig:()=>stdMat('twig'),wood:()=>stdMat('wood',{rough:.6}),paving:()=>stdMat('paving'),bronze:()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.6}),
+  twig:()=>stdMat('twig'),wood:()=>stdMat('wood',{rough:.6}),paving:()=>stdMat('paving'),bronze:()=>stdMat('gilt',{rough:.42,metal:.62,ns:.45}),
   glass:()=>new THREE.MeshStandardMaterial({vertexColors:true,color:0xdcecf6,roughness:.07,metalness:.14,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}),
-  dark:()=>new THREE.MeshLambertMaterial({vertexColors:true}),cloth:()=>new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),
+  dark:()=>stdMat('wood',{rough:.84,ns:.45}),cloth:()=>stdMat('rug',{rough:.88,side:THREE.DoubleSide}),
   glow:()=>new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})};
  let done=null;
  function finish(){if(done)return done;done=[];
@@ -184,7 +192,7 @@ function lsFindOutDoorsOnFace(ax,az,bx,bz,nx,nz,y0,H){
 
 // Compute window apertures along face `(ax,az)->(bx,bz)` BEFORE cutting the wall, returning holes for `perforatedFace`
 function lsPlanWindows(ax,az,bx,bz,nx,nz,y0,floors,storey,o,doorHoles){
- o=o||{};const L=Math.hypot(bx-ax,bz-az),sp=o.spacing||4.2;
+ o=o||{};const L=Math.hypot(bx-ax,bz-az),sp=o.spacing||4.2,bt=o.batter||0;
  const n=Math.max(1,Math.floor((L-2)/sp)),H=floors*storey,items=[];
  for(let f=(o.from||0);f<floors;f++){
   const yb=y0+f*storey+storey*.32,ww=(o.w||1.3)*(f===floors-1&&o.topWide?1.4:1),wh=storey*.42;
@@ -195,7 +203,8 @@ function lsPlanWindows(ax,az,bx,bz,nx,nz,y0,floors,storey,o,doorHoles){
    const r=wh*.55,yc=yb+wh*.5;
    const u0=isRound?(s-r):(s-ww*.42),u1=isRound?(s+r):(s+ww*.42);
    const v0=isRound?(yc-r):yb,v1=isRound?(yc+r):(yb+wh);
-   if(u0<.18||u1>L-.18)continue;
+   const leanTop=H>0?bt*((v1+.35-y0)/H):0,edgePad=leanTop+(isRound?r*.42+.28:ww*.32+.28);
+   if(u0<edgePad||u1>L-edgePad)continue;
    if(doorHoles&&doorHoles.some(dh=>u0<dh.u1+.35&&u1>dh.u0-.35&&v0<dh.v1+.35&&v1>dh.v0-.25))continue;
    items.push({f,i,s,yb,ww,wh,isRound,r,yc,u0,u1,v0,v1});
   }
@@ -210,12 +219,14 @@ function lsWindows(ax,az,bx,bz,nx,nz,y0,floors,storey,o,planned){
  const tx=(bx-ax)/L,tz=(bz-az)/L,bt=o.batter||0,H=floors*storey;
  const items=planned||lsPlanWindows(ax,az,bx,bz,nx,nz,y0,floors,storey,o,null);
  const fam=o.wallFam||'wall',wallCol=o.wallCol||LSP.white,revD=o.revealDepth==null?.88:o.revealDepth;
+ const leanAt=v=>H>0?bt*((v-y0)/H):0;
  for(const it of items){
   const {f,i,s,yb,ww,wh,isRound,r,yc}=it;
-  const lean=bt*((yb+wh/2-y0)/H),off=.03-lean,cx=ax+tx*s+nx*off,cz=az+tz*s+nz*off;
-  const P=(u,v,d)=>[cx+tx*u+nx*(d||0),v,cz+tz*u+nz*(d||0)];
+  const lean=leanAt(yb+wh*.5),off=.03-lean,cx=ax+tx*s+nx*off,cz=az+tz*s+nz*off;
+  const cx0=ax+tx*s+nx*.03,cz0=az+tz*s+nz*.03;
+  const P=(u,v,d)=>[cx0+tx*u+nx*((d||0)-leanAt(v)),v,cz0+tz*u+nz*((d||0)-leanAt(v))];
   if(isRound){
-   LS_WINS.push([cx,yc-r*.82,cz,nx,nz,r*.82,r*1.64]);
+   LS_WINS.push([cx,yc-r*.92,cz,nx,nz,r*.92,r*1.84,1]);
    const N=14;
    // Fill the 4 spandrel corners between the square wall cutout [-r..r, yc-r..yc+r] and the stone circle
    for(let k=0;k<N;k++){
@@ -467,7 +478,7 @@ function lsDrum(x,y,z,R,o){
  // Draw round relief-ringed windows with real transparent glass & inward ashlar reveals
  for(const ws of winSpecs){
   const {a,r,yc,rw}=ws,ca=Math.cos(a),sa=Math.sin(a),cx=x+ca*(rw+.04),cz=z+sa*(rw+.04),tx=-sa,tz=ca,N=12,revD=.92;
-  LS_WINS.push([cx,yc-r*.8,cz,ca,sa,r*.8,r*1.6]);
+  LS_WINS.push([cx,yc-r*.88,cz,ca,sa,r*.88,r*1.76,1]);
   const P=(u,v,d)=>[cx+tx*u+ca*d,yc+v,cz+tz*u+sa*d];
   for(let k=0;k<N;k++){
    const t0=k/N*Math.PI*2,t1=(k+1)/N*Math.PI*2;

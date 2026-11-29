@@ -430,7 +430,7 @@ static func _mat(id: Variant, mats: Dictionary, tex: Dictionary, texrec: Diction
 				# Buckets bake world/case positions into VERTEX (e.g. y = -1320 m or +3400 m), so height-proportional swayW must not multiply VERTEX.y
 				if bm.shader == KratorBiome.FOLIAGE:
 					bm.set_shader_parameter("sway_w", Vector3.ZERO)
-					bm.set_shader_parameter("sway_c", 0.55)
+					bm.set_shader_parameter("sway_c", 0.16)
 				elif bm.shader == KratorBiome.BARK:
 					var m_mode = bm.get_shader_parameter("mode")
 					if (m_mode is int or m_mode is float) and int(m_mode) == 5:

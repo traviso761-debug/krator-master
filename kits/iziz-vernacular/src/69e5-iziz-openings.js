@@ -140,18 +140,18 @@ function vnStoopsDraw(C){const SS=C._stairs||[];for(const D of C._stoops||[]){co
   else vnStoop(x,y,z,ry,w,frameItem==='vStone'?'vStone':'vWood',c);
   if(vLit()){vnLamp(x,y+h+.5,z,ry);}
   if(window.DOORS&&VERN.cur){const C=VERN.cur,sc=C.o.scale||1;const wp=loc(C.x,C.z,x*sc,z*sc,C.ry);DOORS.push({x:wp[0],z:wp[1],ry:ry+C.ry,y:(C.o.y||0)+y*sc,key:C.D.key});}};
- // the window: glass, a glow pane, boards or a hole; a room card behind it on a solid body (offset cleanly off the wall & glass so zero coplanar Z-fighting occurs)
+ // the window: glass, a glow pane, boards or a hole; a room card behind it on a solid body (layered cleanly off battered/vertical walls so zero coplanar Z-fighting occurs)
  vnWin=function(x,y,z,ry,w,h,kind,frameItem,c,shutters){const F=vnOnHollow(x,y,z,ry);
   if(F)F.B.ops.push({face:F.face,u:F.u,w,y0:y-F.B.y,y1:y-F.B.y+h,door:false});
-  const t=F?F.B.t:0,g=loc(x,z,0,F?.05-t/2:.084,ry);
-  if(!F&&kind!=='shut'){const b=loc(x,z,0,.032,ry);vB('vPlaster',b[0],y,b[1],w,h,.04,ry,IZ_ROOMC);}
-  if(kind==='lit')vB('vWinLit',g[0],y,g[1],w,h,.04,ry);else if(kind==='glass')vB('vWinClear',g[0],y,g[1],w,h,.04,ry);
+  const t=F?F.B.t:0,g=loc(x,z,0,F?.05-t/2:.098,ry);
+  if(!F&&kind!=='shut'){const b=loc(x,z,0,.056,ry);vB('vPlaster',b[0],y,b[1],w,h,.032,ry,IZ_ROOMC);}
+  if(kind==='lit')vB('vWinLit',g[0],y,g[1],w,h,.024,ry);else if(kind==='glass')vB('vWinClear',g[0],y,g[1],w,h,.024,ry);
   if(kind==='shut'){const p=loc(x,z,0,.12,ry);for(let k=0;k<Math.round(h/.3);k++)vB('vWood',p[0],y+k*.3,p[1],w+.1,.26,.08,ry,c);}
-  frameItem=frameItem||'vWood';const p=loc(x,z,0,.14,ry);
-  for(const s of[-1,1]){const q=loc(x,z,s*(w/2+.07),.14,ry);vB(frameItem,q[0],y-.08,q[1],.14,h+.16,.16,ry,c);}
-  vB(frameItem,p[0],y+h,p[1],w+.3,.14,.18,ry,c);vB(frameItem,p[0],y-.12,p[1],w+.34,.12,.28,ry,c);
-  if(kind==='glass'||kind==='lit'){vB(frameItem,g[0],y,g[1],.06,h,.08,ry,c);vB(frameItem,g[0],y+h*.5,g[1],w,.06,.08,ry,c);}
-  if(shutters){for(const s of[-1,1]){const q=loc(x,z,s*(w/2+.15+w*.22),.2,ry);kput('vWood',[q[0],y+h/2,q[1]],vQ(ry,0,0).multiply(qEuler(0,-s*.55,0)),[w*.48,h,.05],c||null);}}};
+  frameItem=frameItem||'vWood';const p=loc(x,z,0,.148,ry),ph=loc(x,z,0,.156,ry),ps=loc(x,z,0,.164,ry);
+  for(const s of[-1,1]){const q=loc(x,z,s*(w/2+.07),.148,ry);vB(frameItem,q[0],y-.08,q[1],.14,h+.16,.145,ry,c);}
+  vB(frameItem,ph[0],y+h,ph[1],w+.3,.14,.165,ry,c);vB(frameItem,ps[0],y-.12,ps[1],w+.34,.12,.25,ry,c);
+  if(kind==='glass'||kind==='lit'){const mv=loc(x,z,0,F?.05-t/2:.112,ry),mh=loc(x,z,0,F?.05-t/2:.110,ry);vB(frameItem,mv[0],y,mv[1],.06,h,.046,ry,c);vB(frameItem,mh[0],y+h*.5,mh[1],w,.06,.038,ry,c);}
+  if(shutters){for(const s of[-1,1]){const q=loc(x,z,s*(w/2+.15+w*.22),.21,ry);kput('vWood',[q[0],y+h/2,q[1]],vQ(ry,0,0).multiply(qEuler(0,-s*.55,0)),[w*.48,h,.05],c||null);}}};
  // the deco strip: a glazed slit through a hollow wall, glass over a room card on a solid one; its fins as before
  vnStrip=function(x,y,z,ry,w,h,frameItem,c){const cut=typeof vnHole==='function'&&vnHole(x,y,z,ry,w,h,false);const F=cut?vnOnHollow(x,y,z,ry):null;
   if(!cut){const b=loc(x,z,0,.032,ry);vB('vPlaster',b[0],y,b[1],w,h,.04,ry,IZ_ROOMC);}

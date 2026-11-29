@@ -6,7 +6,7 @@
 // host's own function: the ribbon fades out where other water lies); cf_n discs (x, z, r, feather) fading the ribbon out inside each
 // confluence it belongs to (WATER.fadeRibbons; twin KWater.confluence_ribbon_fade); the breakup with the current (lib/water_breakup).
 shader_type spatial;
-render_mode blend_mix, cull_back, depth_draw_opaque;
+render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water_kinds.gdshaderinc"
@@ -59,6 +59,19 @@ void fragment() {
 		n = wb_breakup_f(n, v_p, v);
 	}
 	vec3 vn = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	if (!FRONT_FACING) {
+		vn = -vn;
+		NORMAL = vn;
+		float ndv_u = clamp(dot(vn, VIEW), 0.0, 1.0);
+		float snell = smoothstep(0.56, 0.74, ndv_u);
+		vec3 sky_thr = textureLod(screen_tex, clamp(SCREEN_UV + vn.xz * 0.025, vec2(0.002), vec2(0.998)), 0.4).rgb;
+		vec3 tir_col = mix(deep * 1.4, shallow * 1.6 + vec3(0.04, 0.14, 0.18), 0.55);
+		ALBEDO = k_albedo(mix(tir_col, sky_thr * vec3(0.72, 0.92, 0.98), snell * 0.85));
+		ALPHA = clamp(mix(0.94, 0.52, snell) * smoothstep(-margin, 0.25, v_f.w) * k, 0.0, 1.0);
+		ROUGHNESS = 0.08;
+		METALLIC = 0.05;
+		SPECULAR = 0.9;
+	} else {
 	NORMAL = vn;
 
 	// Advected organic foam on rapids and bank eddies
@@ -111,4 +124,5 @@ void fragment() {
 	ROUGHNESS = mix(rough_aa, 0.82, fk);
 	METALLIC = metal * (1.0 - fk * 0.8);
 	SPECULAR = mix(0.52, 0.92, fresnel) * (1.0 - fk * 0.6);
+	}
 }

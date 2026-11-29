@@ -331,6 +331,136 @@ static func _nudge_mesh_along_normals(mi: MeshInstance3D, eps: float) -> void:
 	mi.mesh = nm
 
 
+static var _bath_water_shader: Shader = null
+static var _flame_halo_shader: Shader = null
+static var _flame_halo_quad: QuadMesh = null
+
+
+static func _ensure_flame_halo_assets() -> void:
+	if _flame_halo_shader == null:
+		_flame_halo_shader = Shader.new()
+		_flame_halo_shader.code = """
+shader_type spatial;
+render_mode blend_add, depth_draw_never, cull_disabled, unshaded, ambient_light_disabled;
+
+void vertex() {
+	vec3 world_o = MODEL_MATRIX[3].xyz;
+	vec3 cam_r = normalize(INV_VIEW_MATRIX[0].xyz);
+	vec3 cam_u = normalize(INV_VIEW_MATRIX[1].xyz);
+	float r = length(MODEL_MATRIX[0].xyz);
+	vec3 wp = world_o + (cam_r * VERTEX.x + cam_u * VERTEX.y) * r;
+	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(wp, 1.0));
+}
+
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float d = length(p);
+	if (d >= 1.0) {
+		discard;
+	}
+	float core = exp(-d * d * 9.5);
+	float soft = pow(max(0.0, 1.0 - d), 2.8) * 0.42;
+	vec3 col = mix(vec3(1.0, 0.56, 0.16), vec3(1.0, 0.92, 0.68), core);
+	ALBEDO = col * (core * 1.15 + soft);
+	ALPHA = clamp(core * 0.85 + soft, 0.0, 1.0);
+}
+"""
+	if _flame_halo_quad == null:
+		_flame_halo_quad = QuadMesh.new()
+		_flame_halo_quad.size = Vector2(2.0, 2.0)
+
+
+static func _get_bath_water_shader() -> Shader:
+	if _bath_water_shader == null:
+		_bath_water_shader = Shader.new()
+		_bath_water_shader.code = """shader_type spatial;
+render_mode blend_mix, depth_draw_always, cull_disabled, specular_schlick_ggx;
+
+uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+uniform vec3 water_tint = vec3(0.36, 0.62, 0.60);
+
+varying vec3 v_wp;
+
+void vertex() {
+	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	float t = TIME * 0.45;
+	vec2 p1 = v_wp.xz * 4.2 + vec2(t * 0.35, -t * 0.28);
+	vec2 p2 = v_wp.xz * 7.8 + vec2(-t * 0.24, t * 0.41);
+	vec2 grad = vec2(
+		sin(p1.x) * cos(p1.y) + 0.55 * cos(p2.x + p2.y),
+		cos(p1.x) * sin(p1.y) - 0.55 * sin(p2.x - p2.y)
+	) * 0.022;
+	vec3 wn = normalize(vec3(grad.x, 1.0, grad.y));
+	vec3 vn = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+	NORMAL = vn;
+
+	vec2 refr_uv = clamp(SCREEN_UV + vn.xy * 0.018, vec2(0.002), vec2(0.998));
+	float raw_d = texture(depth_tex, refr_uv).r;
+	vec4 upos = INV_PROJECTION_MATRIX * vec4(refr_uv * 2.0 - 1.0, raw_d, 1.0);
+	float scene_z = -upos.z / max(1e-5, upos.w);
+	float frag_z = -VERTEX.z;
+	if (scene_z < frag_z - 0.02) {
+		refr_uv = SCREEN_UV;
+		raw_d = texture(depth_tex, SCREEN_UV).r;
+		upos = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw_d, 1.0);
+		scene_z = -upos.z / max(1e-5, upos.w);
+	}
+	float depth_m = clamp(scene_z - frag_z, 0.02, 0.85);
+	vec3 bg = textureLod(screen_tex, refr_uv, 0.4).rgb;
+	vec3 body = mix(bg * vec3(0.84, 0.95, 0.94), bg * water_tint, clamp(depth_m * 1.45, 0.12, 0.68));
+	float ndv = clamp(dot(vn, VIEW), 0.0, 1.0);
+	float fresnel = 0.02 + 0.22 * pow(1.0 - ndv, 4.0);
+	ALBEDO = mix(body, water_tint * 0.55, fresnel);
+	ROUGHNESS = 0.20;
+	METALLIC = 0.0;
+	SPECULAR = 0.22;
+	ALPHA = 0.92;
+}
+"""
+	return _bath_water_shader
+
+
+# Trim coplanar vertical overlap & stagger Z on 3-rail drying rack cloth panels so upper/lower cloths never Z-fight
+static func _fix_drying_rack_cloth_mesh(src_mesh: Mesh) -> ArrayMesh:
+	if src_mesh == null or src_mesh.get_surface_count() == 0:
+		return null
+	var arr := src_mesh.surface_get_arrays(0)
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	if V.is_empty() or (V.size() % 24) != 0:
+		return null
+	var nv := V.duplicate()
+	var n_boxes := nv.size() / 24
+	for bi in n_boxes:
+		var b0 := bi * 24
+		var ymin := INF
+		var ymax := -INF
+		for k in 24:
+			ymin = minf(ymin, nv[b0 + k].y)
+			ymax = maxf(ymax, nv[b0 + k].y)
+		if ymax - ymin < 0.45:
+			continue
+		var tier := 0 if ymax < 0.92 else (1 if ymax < 1.45 else 2)
+		var dz := float(tier - 1) * 0.012
+		for k in 24:
+			var p := nv[b0 + k]
+			if p.y < ymin + 0.04:
+				p.y += 0.065
+			p.z += dz
+			nv[b0 + k] = p
+	var earr := arr.duplicate()
+	earr[Mesh.ARRAY_VERTEX] = nv
+	var out_m := ArrayMesh.new()
+	var smat := src_mesh.surface_get_material(0)
+	out_m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, earr)
+	if smat != null:
+		out_m.surface_set_material(0, smat)
+	return out_m
+
+
 static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var rtab: Dictionary = imeta.get("room_table", {})
@@ -553,6 +683,18 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 	for sc in shells_root.get_children():
 		indoor_nodes.append(sc)
 
+	# Pre-index room windows so horizontal pennants/banners mount cleanly OVER window lintels instead of across the glass
+	var room_wins := {}
+	var L_init: Dictionary = imeta.get("lights", {})
+	for wl_r in L_init.get("windows", []):
+		if wl_r is Array and (wl_r as Array).size() >= 4:
+			var wr_id := str(wl_r[3])
+			if not room_wins.has(wr_id):
+				room_wins[wr_id] = []
+			(room_wins[wr_id] as Array).append(Vector3(float(wl_r[0]), float(wl_r[1]), float(wl_r[2])))
+	var glow_tips_by_room := {}
+	var flame_halo_tips: Array[Vector4] = []
+
 	# Upgrade indoor furniture MultiMeshes directly via fmm.buffer (works identically in headless & GPU servers)
 	var furn_indoor_inst := 0
 	var furn_outdoor_inst := 0
@@ -569,11 +711,28 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 			var fmm := fmmi.multimesh
 			if fmm == null or fmm.instance_count <= 0:
 				continue
+			var id_i := str(km_i.get("id", ""))
+			if id_i.contains("xanadu_common_drying_rack|1|") and (id_i.ends_with(":1") or id_i.ends_with(":2")) and fmm.mesh != null:
+				var fixed_rack := _fix_drying_rack_cloth_mesh(fmm.mesh)
+				if fixed_rack != null:
+					fmm.mesh = fixed_rack
+			var is_bath_water := (id_i.contains("xanadu_court_bath_pool|") or id_i.contains("xanadu_common_bath_basin|")) and id_i.ends_with(":1")
+			var is_pennant_item := id_i.contains("xanadu_common_pennants|")
+			var is_wall_hang_item := (not is_pennant_item) and (id_i.contains("_banner|") or id_i.contains("_scroll|") or id_i.contains("_art|"))
+			var is_glow_item := str(km_i.get("material", "")).contains(":glow") or str(km_i.get("name", "")).contains("flame") or str(km_i.get("name", "")).contains("wick")
+			var glow_local_tip := Vector3.ZERO
+			var glow_y_lift := 0.0
+			if is_glow_item and fmm.mesh != null and not id_i.contains("tea_copper"):
+				var gab := fmm.mesh.get_aabb()
+				glow_local_tip = Vector3(gab.position.x + gab.size.x * 0.5, gab.position.y + gab.size.y * 0.88, gab.position.z + gab.size.z * 0.5)
+				if id_i.contains("candle") or id_i.contains("_lamp|") or id_i.contains("poor_lamp"):
+					glow_y_lift = 0.035
+
 			var n_inst := fmm.instance_count
 			var had_col := fmm.use_colors
 			var had_cus := fmm.use_custom_data
 			var fstride := 12 + (4 if had_col else 0) + (4 if had_cus else 0)
-			var fbuf := fmm.buffer
+			var fbuf := fmm.buffer.duplicate()
 			if fbuf.size() < n_inst * fstride:
 				continue
 
@@ -581,6 +740,7 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 			var in_ru := PackedFloat32Array()
 			var in_fao := PackedFloat32Array()
 			var out_rows := PackedInt32Array()
+			var buf_mutated := false
 			for i in n_inst:
 				var fo := i * fstride
 				var pos := Vector3(fbuf[fo + 3], fbuf[fo + 7], fbuf[fo + 11])
@@ -589,8 +749,89 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 				if ri_f < 0:
 					ri_f = _match_room(ridx, pos + org_v - Vector3(0.0, 0.25, 0.0), Vector3.ZERO, false)
 				if ri_f >= 0:
-					var rb: PackedFloat32Array = entries[ri_f]["b"]
-					var ru := float(entries[ri_f]["u"])
+					var r_ent: Dictionary = entries[ri_f]
+					var rb: PackedFloat32Array = r_ent["b"]
+					var rid_s := str(r_ent["id"])
+					var wpos := pos + org_v
+					if is_pennant_item:
+						# Mount horizontal 7-pennant valances right along the upper ceiling frieze, cleanly ABOVE window lintels & proud of wall plaster
+						var target_wy := maxf(rb[1] + 3.32, rb[4] - 0.26)
+						var rwins: Array = room_wins.get(rid_s, [])
+						var best_w := Vector3(INF, INF, INF)
+						var best_wd := 2.25
+						for wv_raw in rwins:
+							var wv: Vector3 = wv_raw
+							var on_ns := (absf(wpos.z - rb[2]) < 0.45 and absf(wv.z - rb[2]) < 1.75) or (absf(wpos.z - rb[5]) < 0.45 and absf(wv.z - rb[5]) < 1.75)
+							var on_ew := (absf(wpos.x - rb[0]) < 0.45 and absf(wv.x - rb[0]) < 1.75) or (absf(wpos.x - rb[3]) < 0.45 and absf(wv.x - rb[3]) < 1.75)
+							if on_ns:
+								var d_tan := absf(wv.x - wpos.x)
+								if d_tan < best_wd:
+									best_wd = d_tan
+									best_w = Vector3(clampf(wv.x, rb[0] + 1.28, rb[3] - 1.28), wv.y, wpos.z)
+							elif on_ew:
+								var d_tan2 := absf(wv.z - wpos.z)
+								if d_tan2 < best_wd:
+									best_wd = d_tan2
+									best_w = Vector3(wpos.x, wv.y, clampf(wv.z, rb[2] + 1.28, rb[5] - 1.28))
+						if is_finite(best_w.x):
+							wpos.x = best_w.x
+							wpos.z = best_w.z
+							target_wy = clampf(maxf(target_wy, best_w.y + 1.32), rb[1] + 3.15, rb[4] - 0.22)
+						if absf(wpos.z - rb[2]) < 0.35:
+							wpos.z = maxf(wpos.z, rb[2] + 0.06)
+						elif absf(wpos.z - rb[5]) < 0.35:
+							wpos.z = minf(wpos.z, rb[5] - 0.06)
+						if absf(wpos.x - rb[0]) < 0.35:
+							wpos.x = maxf(wpos.x, rb[0] + 0.06)
+						elif absf(wpos.x - rb[3]) < 0.35:
+							wpos.x = minf(wpos.x, rb[3] - 0.06)
+						wpos.y = target_wy
+						pos = wpos - org_v
+						fbuf[fo + 3] = pos.x; fbuf[fo + 7] = pos.y; fbuf[fo + 11] = pos.z
+						buf_mutated = true
+					elif is_wall_hang_item and room_wins.has(rid_s):
+						# Keep vertical banners/scrolls/paintings clear of cut-through window openings
+						for wv_raw2 in room_wins[rid_s]:
+							var wv2: Vector3 = wv_raw2
+							if absf(wpos.z - wv2.z) < 1.55 and (absf(wpos.z - rb[2]) < 0.45 or absf(wpos.z - rb[5]) < 0.45) and absf(wpos.x - wv2.x) < 0.95:
+								var dir_s := 1.0 if (wpos.x >= wv2.x and wv2.x + 1.25 <= rb[3] - 0.55) else (-1.0 if wv2.x - 1.25 >= rb[0] + 0.55 else 1.0)
+								wpos.x = clampf(wv2.x + dir_s * 1.25, rb[0] + 0.55, rb[3] - 0.55)
+								pos = wpos - org_v
+								fbuf[fo + 3] = pos.x
+								buf_mutated = true
+								break
+							elif absf(wpos.x - wv2.x) < 1.55 and (absf(wpos.x - rb[0]) < 0.45 or absf(wpos.x - rb[3]) < 0.45) and absf(wpos.z - wv2.z) < 0.95:
+								var dir_z := 1.0 if (wpos.z >= wv2.z and wv2.z + 1.25 <= rb[5] - 0.55) else (-1.0 if wv2.z - 1.25 >= rb[2] + 0.55 else 1.0)
+								wpos.z = clampf(wv2.z + dir_z * 1.25, rb[2] + 0.55, rb[5] - 0.55)
+								pos = wpos - org_v
+								fbuf[fo + 11] = pos.z
+								buf_mutated = true
+								break
+					if rid_s.begins_with("ward.servants.k0.home-"):
+						# Clear the central z=-128 doorway passage in servants' homes by grouping the dining table/seats/candle in the north hearth bay
+						if (id_i.contains("xanadu_common_table|") or id_i.contains("xanadu_common_chair|") or id_i.contains("xanadu_common_stool|") or id_i.contains("xanadu_common_candle|")) and absf(wpos.z - (-128.0)) < 1.25:
+							wpos.z -= 3.10
+							pos = wpos - org_v
+							fbuf[fo + 11] = pos.z
+							buf_mutated = true
+						elif id_i.contains("armour_stand"):
+							for q_z in 12:
+								if q_z != 3 and q_z != 7 and q_z != 11:
+									fbuf[fo + q_z] = 0.0
+							buf_mutated = true
+					if is_glow_item and not id_i.contains("tea_copper"):
+						var tip_m := Vector3(
+							fbuf[fo] * glow_local_tip.x + fbuf[fo + 1] * glow_local_tip.y + fbuf[fo + 2] * glow_local_tip.z + fbuf[fo + 3],
+							fbuf[fo + 4] * glow_local_tip.x + fbuf[fo + 5] * glow_local_tip.y + fbuf[fo + 6] * glow_local_tip.z + fbuf[fo + 7],
+							fbuf[fo + 8] * glow_local_tip.x + fbuf[fo + 9] * glow_local_tip.y + fbuf[fo + 10] * glow_local_tip.z + fbuf[fo + 11]
+						) + org_v + Vector3(0.0, glow_y_lift, 0.0)
+						if not glow_tips_by_room.has(rid_s):
+							glow_tips_by_room[rid_s] = []
+						(glow_tips_by_room[rid_s] as Array).append(tip_m)
+						if id_i.contains("candle") or id_i.contains("_lamp|") or id_i.contains("poor_lamp"):
+							var halo_r := 0.13 if id_i.contains("candle") else 0.17
+							flame_halo_tips.append(Vector4(tip_m.x - org_v.x, tip_m.y - org_v.y - glow_y_lift * 0.45, tip_m.z - org_v.z, halo_r))
+					var ru := float(r_ent["u"])
 					var fao := vertex_corner_ao(pos + org_v + Vector3(0.0, 0.25, 0.0), Vector3(0.0, 0.4, 0.0), rb, 0.85)
 					in_rows.append(i)
 					in_ru.append(ru)
@@ -604,9 +845,35 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 			furn_indoor_inst += in_rows.size()
 			furn_outdoor_inst += out_rows.size()
 
+			if is_bath_water:
+				if buf_mutated:
+					fmm.buffer = fbuf
+				var bw_mat := ShaderMaterial.new()
+				bw_mat.shader = _get_bath_water_shader()
+				fmmi.material_override = bw_mat
+				fmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				fmmi.layers = INDOOR_LAYER
+				indoor_nodes.append(fmmi)
+				continue
+
 			var fsrc: Material = fmmi.material_override
 			if fsrc == null and fmm.mesh != null and fmm.mesh.get_surface_count() > 0:
 				fsrc = fmm.mesh.surface_get_material(0)
+			if fsrc is StandardMaterial3D and (fsrc as StandardMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				if buf_mutated:
+					fmm.buffer = fbuf
+				var gst := (fsrc as StandardMaterial3D).duplicate() as StandardMaterial3D
+				gst.albedo_color = Color(gst.albedo_color.r, gst.albedo_color.g, gst.albedo_color.b, clampf(gst.albedo_color.a, 0.16, 0.28))
+				gst.roughness = minf(gst.roughness, 0.07)
+				gst.metallic = clampf(gst.metallic, 0.08, 0.18)
+				gst.metallic_specular = 0.85
+				gst.cull_mode = BaseMaterial3D.CULL_DISABLED
+				gst.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+				fmmi.material_override = gst
+				fmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				fmmi.layers = INDOOR_LAYER
+				indoor_nodes.append(fmmi)
+				continue
 			var is_glow_furn := str(km_i.get("material", "")).contains(":glow") or str(km_i.get("name", "")).contains("flame") or str(km_i.get("name", "")).contains("wick")
 			var cache_key = str(fsrc.get_instance_id()) + ("|glow" if is_glow_furn else "") if fsrc != null else ("null|glow" if is_glow_furn else "null")
 			var fmat: ShaderMaterial
@@ -616,6 +883,8 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 				fmat = _make_interior_material(fsrc, room_tex, true, mat_list)
 				if is_glow_furn:
 					fmat.set_shader_parameter("unlit", true)
+					fmat.set_shader_parameter("colour", Vector3(1.0, 0.92, 0.68))
+					fmat.set_shader_parameter("emission", Vector3(3.6, 2.2, 0.82))
 				furn_mat_cache[cache_key] = fmat
 
 			# Split out any outdoor Debate Court instances onto a small outdoor sibling MultiMesh
@@ -715,6 +984,86 @@ static func setup_monastery(mon: Node3D, imeta: Dictionary) -> Dictionary:
 				t_mmi.set_meta("furn_pts", ipts)
 				indoor_nodes.append(t_mmi)
 				fci += 1
+
+	# Snap exported lamp positions in imeta["lights"]["lamps"] to exact 3D flame tips of candles, floor lamps & hanging lanterns
+	var lamps_arr: Array = L_init.get("lamps", [])
+	var snapped_lamps := 0
+	for li in lamps_arr.size():
+		var rl_e = lamps_arr[li]
+		if not (rl_e is Array) or (rl_e as Array).size() < 6:
+			continue
+		var l_arr := rl_e as Array
+		var l_room := str(l_arr[5])
+		if l_room.begins_with("ward.servants.k0.home-") and absf(float(l_arr[2]) - (-128.0)) < 1.25:
+			l_arr[2] = float(l_arr[2]) - 3.10
+		if not glow_tips_by_room.has(l_room):
+			continue
+		var lp_cur := Vector3(float(l_arr[0]), float(l_arr[1]), float(l_arr[2]))
+		var tips: Array = glow_tips_by_room[l_room]
+		var best_tip := lp_cur
+		var best_d2 := 1.35 * 1.35
+		for tv_raw in tips:
+			var tv: Vector3 = tv_raw
+			var dx_t := tv.x - lp_cur.x
+			var dz_t := tv.z - lp_cur.z
+			var dy_t := tv.y - lp_cur.y
+			if absf(dy_t) > 2.2:
+				continue
+			var d2_xz := dx_t * dx_t + dz_t * dz_t + (dy_t * 0.25) * (dy_t * 0.25)
+			if d2_xz < best_d2:
+				best_d2 = d2_xz
+				best_tip = tv
+		if best_tip != lp_cur:
+			l_arr[0] = snappedf(best_tip.x, 0.001)
+			l_arr[1] = snappedf(best_tip.y, 0.001)
+			l_arr[2] = snappedf(best_tip.z, 0.001)
+			snapped_lamps += 1
+
+	if not flame_halo_tips.is_empty() and m_items != null:
+		_ensure_flame_halo_assets()
+		var hmm := MultiMesh.new()
+		hmm.transform_format = MultiMesh.TRANSFORM_3D
+		hmm.mesh = _flame_halo_quad
+		hmm.instance_count = flame_halo_tips.size()
+		var hbuf := PackedFloat32Array()
+		hbuf.resize(flame_halo_tips.size() * 12)
+		var hpts := PackedVector3Array()
+		hpts.resize(flame_halo_tips.size())
+		var h_lo := Vector3(INF, INF, INF)
+		var h_hi := Vector3(-INF, -INF, -INF)
+		for hi_f in flame_halo_tips.size():
+			var hv: Vector4 = flame_halo_tips[hi_f]
+			var ho := hi_f * 12
+			var hr := hv.w
+			hbuf[ho + 0] = hr; hbuf[ho + 3] = hv.x
+			hbuf[ho + 5] = hr; hbuf[ho + 7] = hv.y
+			hbuf[ho + 10] = hr; hbuf[ho + 11] = hv.z
+			var hpv := Vector3(hv.x, hv.y, hv.z)
+			hpts[hi_f] = hpv
+			h_lo = h_lo.min(hpv)
+			h_hi = h_hi.max(hpv)
+		hmm.buffer = hbuf
+		var hmmi := MultiMeshInstance3D.new()
+		hmmi.name = "FlameTipHalos"
+		hmmi.multimesh = hmm
+		var hmat := ShaderMaterial.new()
+		hmat.shader = _flame_halo_shader
+		hmmi.material_override = hmat
+		hmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hmmi.layers = INDOOR_LAYER
+		hmmi.visibility_range_end = 55.0
+		hmmi.visibility_range_end_margin = 10.0
+		hmmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		hmmi.set_meta("furn_pts", hpts)
+		hmmi.set_meta("furn_aabb", AABB(h_lo, h_hi - h_lo))
+		m_items.add_child(hmmi)
+		indoor_nodes.append(hmmi)
+
+	var room_ceil_map := {}
+	for e_c in entries:
+		var bc_arr: PackedFloat32Array = e_c["b"]
+		room_ceil_map[str(e_c["id"])] = bc_arr[4]
+	imeta["_room_ceil_by_id"] = room_ceil_map
 
 	var ms := (Time.get_ticks_usec() - t0) / 1000.0
 	var st := {
@@ -859,6 +1208,7 @@ static func pick_pool(
 				"energy": 1.25 * sun_up * (1.0 if tier == 1 else (0.55 if tier == 2 else 0.35)) * ap * wfade,
 				"range": 15.0,
 				"shadow": false,
+				"specular": 0.0,
 				"kind": "window",
 				"room": wr,
 			})
@@ -907,23 +1257,29 @@ static func pick_pool(
 		l_cand.append({
 			"score": ld2 * lpen / maxf(0.35, amp),
 			"in_eye_room": ltier == 1,
+			"local_y": rp.y,
 			"reg_pos": m_orig + m_rot * rp,
 			"color": Color(1.0, 0.76, 0.44),
 			"energy": amp * e_base * (1.0 if ltier == 1 else (0.60 if ltier == 2 else 0.38)) * lfade,
 			"range": lrng,
 			"shadow": false,
+			"specular": 0.03 if ltier == 1 else 0.0,
 			"kind": "lamp",
 			"room": lr,
 		})
 	l_cand.sort_custom(func(a, b): return float(a["score"]) < float(b["score"]))
 
+	var ceil_map: Dictionary = imeta.get("_room_ceil_by_id", {})
 	var rem := maxi(0, max_lights - chosen.size())
 	var shad_left := hero_shadows
 	for qi in mini(rem, l_cand.size()):
 		var pick: Dictionary = l_cand[qi]
 		if bool(pick["in_eye_room"]) and shad_left > 0:
 			pick["shadow"] = true
-			pick["reg_pos"] = (pick["reg_pos"] as Vector3) - Vector3(0.0, 0.24, 0.0)
+			var r_ceil := float(ceil_map.get(str(pick["room"]), 1e9))
+			if float(pick.get("local_y", -1e9)) > r_ceil - 0.28:
+				var drop := float(pick["local_y"]) - (r_ceil - 0.30)
+				pick["reg_pos"] = (pick["reg_pos"] as Vector3) - Vector3(0.0, drop, 0.0)
 			shad_left -= 1
 		chosen.append(pick)
 	return chosen

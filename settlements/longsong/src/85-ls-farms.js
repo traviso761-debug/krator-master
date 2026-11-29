@@ -98,50 +98,28 @@ const FARMDRAW=(function(){const F=LS.FARMS,SEED=KRAND.child(5150,'longsong-farm
     const y=BL?BL.y:o.kind==='pools'?poolLevel(s)-.05:terrainH(x,z)+base;
     cross(x,y-.05,z,h*1.2*(.85+.3*u(gi,s.i,k,3)),h*(.85+.3*u(gi,s.i,k,4)),u(gi,s.i,k,5)*Math.PI,cell,.82+.18*u(gi,s.i,k,6));}});});
  CURC=0;
- // the trees: orchards and groves (branching trunks & boughs with layered foliage clusters; bamboo drawn as multi-tiered canes below)
- const TREES=[];
- const limbBox=(x0,y0,z0,x1,y1,z1,r,col)=>{const dx=x1-x0,dy=y1-y0,dz=z1-z0,hz=Math.hypot(dx,dz)||1e-4,L=Math.hypot(hz,dy);if(L<.05)return;
-  const n=Math.max(2,Math.ceil(L/.85));for(let s=0;s<n;s++){const t=(s+.5)/n,rt=r*(1-.45*t);
-   ARCH.cyl('wood',x0+dx*t,y0+dy*(s/n),z0+dz*t,rt,rt*.82,Math.max(.22,Math.abs(dy)/n+.28),{seg:5,col});}};
- F.GROUPS.forEach(o=>{if(o.kind!=='orchard'&&o.kind!=='grove')return;F.trees(o).forEach((t,k)=>{
-  // Keep orchard & willow trees clear of the waterwheels, canal raceways, and the tsampa millhouse
+ // the trees, shrubs & bamboo: grown as REAL 3D Oidong biome species (fluted trunks, forked boughs & wind-animated 3D foliage via OIDONG.plantSpecimens)
+ const SPEC=[];window.LS_SPECIMENS=SPEC;
+ const CROP_SP={cherry:2,apricot:6,crabapple:2,persimmon:10,mulberry:13,willow:7,bamboo:11,juniper:14,camphor:15};
+ F.GROUPS.forEach((o,gi)=>{if(o.kind!=='orchard'&&o.kind!=='grove')return;F.trees(o).forEach((t,k)=>{
   if(F.WHEELS.some(w=>Math.hypot(t.x-w.x,t.z-w.z)<7.5)||Math.hypot(t.x-F.MILL.x,t.z-F.MILL.z)<8.5)return;
-  if(t.crop==='bamboo'){TREES.push(t);return;}const cell=cellOf(t.crop);if(cell<0)return;
-  const y=terrainH(t.x,t.z),weep=t.crop==='willow',big=weep?1.35:1.05,H=4.8*t.s*big,W=4.2*t.s*big,wc=weep?0x584434:0x4e3a2c;
-  const hTrunk=H*(weep?.42:.38),r0=.2*t.s*big;
-  ARCH.cyl('wood',t.x,y-.25,t.z,r0*1.25,r0*.72,hTrunk+.25,{seg:7,col:wc});
-  const nb=weep?6:5,a0=u(9,t.x|0,t.z|0)*Math.PI*2,kk=.84+.16*u(10,t.x|0,t.z|0);
-  for(let b=0;b<nb;b++){const a=a0+b/nb*Math.PI*2+(u(11,k,b,1)-.5)*.45,reach=W*(.32+.18*u(11,k,b,2)),topY=y+hTrunk+H*(weep?.26:.22)+H*.12*u(11,k,b,3);
-   const bx=t.x+Math.cos(a)*reach,bz=t.z+Math.sin(a)*reach;
-   limbBox(t.x,y+hTrunk*.88,t.z,bx,topY,bz,r0*.45,wc);
-   if(weep){const hangH=H*(.46+.16*u(11,k,b,4));
-    cross(bx,topY-hangH*.88,bz,W*.34,hangH,a+.3,cell,kk*(.92+.1*u(11,k,b,5)),2);
-    cross(t.x+Math.cos(a)*reach*.55,topY-hangH*.62,t.z+Math.sin(a)*reach*.55,W*.3,hangH*.78,a+1.1,cell,kk,2);}
-   else{cross(bx,topY-H*.16,bz,W*.46,H*.42,a+.4,cell,kk*(.9+.12*u(11,k,b,5)),3);}}
-  cross(t.x,y+hTrunk+(weep?H*.02:H*.1),t.z,W*(weep?.42:.54),H*(weep?.52:.48),a0+.7,cell,kk*1.04,3);});});
- // the chorten garden's junipers and incense cedars, between the rows of chortens
- {const G=LS.CHORTEN_GARDEN,cell=cellOf('juniper');if(cell>=0)for(let k=0;k<28;k++){const x=lerp(G.x0+4,G.x1-4,u(31,k,1)),z=lerp(G.z0+4,G.z1-4,u(31,k,2));
+  const sp=CROP_SP[t.crop]!=null?CROP_SP[t.crop]:2,y=terrainH(t.x,t.z),sd=KRAND.hash(SEED,81,gi,k)&0x7fffff;
+  if(t.crop==='bamboo'){
+   SPEC.push({sp:11,x:t.x,y,z:t.z,H:(9.5+3.5*u(41,k,1,3))*t.s,crownR:2.4*t.s,rb:.09*t.s,seed:sd,lv:2});
+   return;}
+  const weep=t.crop==='willow',sc=t.s*(weep?1.15:.95);
+  SPEC.push({sp,x:t.x,y,z:t.z,H:(weep?9.2:6.4)*sc,crownR:(weep?4.6:3.3)*sc,rb:(weep?.28:.20)*sc,seed:sd,lv:2});});});
+ // the chorten garden's incense cedars & cloud pines (real 3D Oidong conifers between the rows of chortens)
+ {const G=LS.CHORTEN_GARDEN;for(let k=0;k<28;k++){const x=lerp(G.x0+4,G.x1-4,u(31,k,1)),z=lerp(G.z0+4,G.z1-4,u(31,k,2));
    const rowZ=r=>G.z0+10+r*(G.z1-G.z0-20)/(G.rows-1);let near=false;for(let r=0;r<G.rows;r++)if(Math.abs(z-rowZ(r))<3.2)near=true;if(near)continue;
-   const y=terrainH(x,z),s=.85+.65*u(31,k,3),a0=u(31,k,4)*Math.PI;
-   ARCH.cyl('wood',x,y-.2,z,.14*s,.05*s,3.4*s,{seg:6,col:0x4a3628});
-   for(let tier=0;tier<3;tier++){const f=tier/2,tw=(2.4-1.0*f)*s,th=(2.1-.45*f)*s;cross(x,y+(.25+1.15*tier)*s,z,tw,th,a0+tier*.9,cell,1.35+.12*tier,3);}}}
- // the held cherry's crown (64's Garden of Held Water)
- {const Hc=LS.HELD.cherry,cell=cellOf('cherry');if(cell>=0){const a0=.3;
-  for(let b=0;b<5;b++){const a=a0+b/5*Math.PI*2;cross(Hc.x+Math.cos(a)*1.6,LS.ROCK.top+1.9,Hc.z+Math.sin(a)*1.6,3.2,2.8,a,cell,1.02,3);}
-  cross(Hc.x,LS.ROCK.top+2.6,Hc.z,3.8,3.2,.8,cell,1.06,3);}}
- // the field shrines' juniper sprigs
- F.SHRINES.forEach((S,k)=>{const cell=cellOf('juniper');if(cell>=0)cross(S.x,terrainH(S.x,S.z)+2.3,S.z,1.3,1.5,k,cell,1.4,3);});
- // the bamboo: dense canes in clumps (instanced), with multi-tiered foliage sprays from mid-culm to tip
- let canes=null;
- if(TREES.length){const P=[],cell=cellOf('willow');TREES.forEach((t,k)=>{const y=terrainH(t.x,t.z);for(let q=0;q<9;q++){const a=u(41,k,q,1)*6.28,r=u(41,k,q,2)*1.05,H=(8.5+5.5*u(41,k,q,3))*t.s;
-   const cx=t.x+Math.cos(a)*r,cz=t.z+Math.sin(a)*r,lean=(u(41,k,q,4)-.5)*.14;
-   P.push([cx,y-.2,cz,H,lean]);
-   if(cell>=0&&q%2===0){for(let tr=0;tr<3;tr++){const yf=y+H*(.46+.2*tr);cross(cx+lean*H*(.5+.2*tr),yf-1.1*t.s,cz+lean*.7*H*(.5+.2*tr),1.9*t.s,2.3*t.s,a+tr*1.1,cell,.82+.08*tr,2);}}}
-  if(cell>=0)cross(t.x,y+5.2*t.s,t.z,2.8*t.s,3.6*t.s,u(41,k,9)*Math.PI,cell,.88,3);});
-  const cg=new THREE.CylinderGeometry(.032,.055,1,6,1);cg.translate(0,.5,0);const cm=new THREE.MeshLambertMaterial({color:0x8ab07a});
-  canes=new THREE.InstancedMesh(cg,cm,P.length);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new THREE.Vector3(),V=new THREE.Vector3();
-  P.forEach((p,i)=>{E.set(p[4],0,p[4]*.7);Q.setFromEuler(E);S.set(1,p[3],1);V.set(p[0],p[1],p[2]);M.compose(V,Q,S);canes.setMatrixAt(i,M);});
-  canes.userData.host=true;canes.userData.arch=true;canes.userData.cls='flora';canes.userData.inspectLabel='The bamboo grove (the paper mill\'s canes)';scene.add(canes);}
+   const y=terrainH(x,z),s=.78+.48*u(31,k,3),sp=k%3===0?4:14;
+   SPEC.push({sp,x,y,z,H:(sp===14?8.5:6.8)*s,crownR:(sp===14?2.4:2.8)*s,rb:.22*s,seed:KRAND.hash(SEED,82,k)&0x7fffff,lv:2});}}
+ // the held cherry in the Garden of Held Water (real 3D Oidong blossoming cherry over the frozen petals!)
+ {const Hc=LS.HELD.cherry;SPEC.push({sp:2,x:Hc.x,y:LS.ROCK.top,z:Hc.z,H:6.8,crownR:3.8,rb:.28,seed:73011,lv:2});}
+ // the field shrines' gnarled cloud pines & cedars beside each shrine
+ F.SHRINES.forEach((S,k)=>{const a=k*1.9+.6,px=S.x+Math.cos(a)*2.3,pz=S.z+Math.sin(a)*2.3;
+  SPEC.push({sp:k%2?4:14,x:px,y:terrainH(px,pz),z:pz,H:4.4,crownR:2.1,rb:.16,seed:KRAND.hash(SEED,83,k)&0x7fffff,lv:2});});
+ const canes=null;
  let cardMesh=null;
  if(cards.pos.length){const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cards.pos,3));cg.setAttribute('normal',new THREE.Float32BufferAttribute(cards.nor,3));
   cg.setAttribute('uv',new THREE.Float32BufferAttribute(cards.uv,2));cg.setAttribute('color',new THREE.Float32BufferAttribute(cards.col,3));

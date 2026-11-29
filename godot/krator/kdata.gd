@@ -65,7 +65,13 @@ static func texture_from_data_url(url: String) -> ImageTexture:
 		return null
 	var bytes := Marshalls.base64_to_raw(url.substr(comma + 1))
 	var img := Image.new()
-	var err := img.load_png_from_buffer(bytes) if url.begins_with("data:image/png") else img.load_jpg_from_buffer(bytes)
+	var err: Error = ERR_INVALID_DATA
+	if url.begins_with("data:image/png"):
+		err = img.load_png_from_buffer(bytes)
+	elif url.begins_with("data:image/webp"):
+		err = img.load_webp_from_buffer(bytes)
+	else:
+		err = img.load_jpg_from_buffer(bytes)
 	if err != OK:
 		push_warning("krator: texture decode failed (%d)" % err)
 		return null

@@ -425,15 +425,31 @@ func build_scholar_reading_table(parent: Node3D, pos: Vector3, yaw_r: float, w: 
 		# Brass inkpot beside folio
 		_cyl(tb, Vector3(fx + 0.40, top_y + 0.06, fz_s - 0.12), 0.032, 0.042, 0.065, 10, "brass")
 
-	# Central Articulated Brass Armillary Celestial Globe on Lathe Stand
+	# Central Articulated Brass Armillary Celestial Globe on Lathe Stand (connected spindle + gimbal trunnions!)
 	var glb_root := Node3D.new()
 	glb_root.position = Vector3(0.0, top_y + 0.03, 0.0)
 	tb.add_child(glb_root)
 	_cyl(glb_root, Vector3(0.0, 0.03, 0.0), 0.18, 0.22, 0.06, 14, "timber_dark")
-	_cyl(glb_root, Vector3(0.0, 0.20, 0.0), 0.036, 0.055, 0.30, 12, "brass_dark")
-	_torus(glb_root, Vector3(0.0, 0.52, 0.0), 0.30, 0.33, "brass", Vector3(0.0, 0.3, PI * 0.5))
-	_torus(glb_root, Vector3(0.0, 0.52, 0.0), 0.31, 0.34, "brass_dark", Vector3(0.38, 0.0, 0.22))
-	_sphere(glb_root, Vector3(0.0, 0.52, 0.0), 0.24, "orrery_giant" if seed_i % 2 == 0 else "gilt_bronze")
+	_cyl(glb_root, Vector3(0.0, 0.125, 0.0), 0.034, 0.058, 0.14, 12, "brass_dark")
+	_cyl(glb_root, Vector3(0.0, 0.20, 0.0), 0.044, 0.038, 0.035, 12, "gilt_bronze")
+	var arm_frame := Node3D.new()
+	arm_frame.position = Vector3(0.0, 0.52, 0.0)
+	arm_frame.rotation.y = 0.30
+	glb_root.add_child(arm_frame)
+	# Outer vertical meridian ring (`r = 0.31..0.34` -> poles at `y_rel = ±0.325`)
+	_torus(arm_frame, Vector3.ZERO, 0.31, 0.34, "brass", Vector3(0.0, 0.0, PI * 0.5))
+	# Continuous polar axis spindle through South Pole, central globe, and North Pole finial
+	_cyl(arm_frame, Vector3(0.0, 0.02, 0.0), 0.013, 0.015, 0.70, 10, "brass_dark")
+	_sphere(arm_frame, Vector3(0.0, 0.375, 0.0), 0.024, "gilt_bronze")
+	# Tilted ecliptic ring (`r = 0.265..0.295`) + opposing brass trunnion pins bridging solidly to the meridian ring!
+	var eq_sub := Node3D.new()
+	eq_sub.rotation.z = 0.38
+	arm_frame.add_child(eq_sub)
+	_torus(eq_sub, Vector3.ZERO, 0.265, 0.295, "brass_dark")
+	_cyl(eq_sub, Vector3(0.0, 0.0, 0.0), 0.011, 0.011, 0.65, 8, "gilt_bronze", Vector3(PI * 0.5, 0.0, 0.0))
+	_sphere(arm_frame, Vector3.ZERO, 0.22, "orrery_giant" if seed_i % 2 == 0 else "gilt_bronze")
+	_cyl(arm_frame, Vector3(0.0, 0.225, 0.0), 0.032, 0.042, 0.024, 10, "gilt_bronze")
+	_cyl(arm_frame, Vector3(0.0, -0.225, 0.0), 0.042, 0.032, 0.024, 10, "gilt_bronze")
 
 	# Stacked leather-bound reference books + glowing brass oil lamp at table corners
 	_box(tb, Vector3(-w * 0.38, top_y + 0.06, 0.32), Vector3(0.28, 0.06, 0.22), "robe_crimson", false, Vector3(0.0, 0.18, 0.0))
@@ -890,8 +906,11 @@ func build_brass_chandelier(
 	ol.omni_range = 20.0
 	ol.omni_attenuation = 1.15
 	ol.light_energy = energy
-	if with_shadow:
-		ol.shadow_enabled = true
+	ol.shadow_enabled = false
+	ol.distance_fade_enabled = true
+	ol.distance_fade_begin = 65.0
+	ol.distance_fade_length = 25.0
+	var _unused_sh := with_shadow
 	ch.add_child(ol)
 	interior_lights.append({"light": ol, "base_energy": energy})
 	return ch

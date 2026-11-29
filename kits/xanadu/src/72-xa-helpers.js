@@ -226,10 +226,10 @@ function xnEave(x,y,z,w,d,ry,c,out){out=out||.5;c=c||xC(xPick(XPAL.timber));
 // pleated valance hung from it. (x,z) ON the face, ry outward. kind as vnWin. o: {valC, shutters, noVal}
 function xnTibWin(x,y,z,ry,w,h,kind,frameC,o){o=o||{};frameC=frameC||xC(xPick(XPAL.trim));const N=xRot(ry,[0,0,1]),blk=xC(XPAL.black);
  vnWin(x,y,z,ry,w,h,kind||'glass','xPaint',frameC,!!o.shutters);
- for(const s of[-1,1]){const a=xnOn(x,y-.25,z,ry,s*(w/2+.42),.05),b=xnOn(x,y+h+.15,z,ry,s*(w/2+.22),.05);xnMember('xPaint',a,b,.3,.06,N,blk);}
- const hp=loc(x,z,0,.06,ry);vB('xPaint',hp[0],y+h+.15,hp[1],w+.9,.26,.06,ry,blk);vB('xPaint',hp[0],y-.32,hp[1],w+1.0,.12,.1,ry,blk);
- const lp=loc(x,z,0,.16,ry);vB('vWood',lp[0],y+h+.41,lp[1],w+1.1,.16,.3,ry,xC(xPick(XPAL.timber)));xnCorbels(x,y+h+.41,z,ry,w+.5,Math.max(2,Math.round((w+.5)/.45)),xC(xPick(XPAL.timber)),.5);
- if(!o.noVal){const v=loc(x,z,0,.3,ry);kput('xValance',[v[0],y+h+.16,v[1]],qEuler(0,ry,0),[w+1.0,.5,1],o.valC||xC(xPick([XPAL.white,XPAL.white,XPAL.saffron,XPAL.red,XPAL.blue])));}}
+ for(const s of[-1,1]){const a=xnOn(x,y-.25,z,ry,s*(w/2+.42),.076),b=xnOn(x,y+h+.15,z,ry,s*(w/2+.22),.076);xnMember('xPaint',a,b,.3,.05,N,blk);}
+ const hp=loc(x,z,0,.084,ry),sp=loc(x,z,0,.088,ry);vB('xPaint',hp[0],y+h+.15,hp[1],w+.9,.26,.056,ry,blk);vB('xPaint',sp[0],y-.32,sp[1],w+1.0,.12,.09,ry,blk);
+ const lp=loc(x,z,0,.18,ry);vB('vWood',lp[0],y+h+.41,lp[1],w+1.1,.16,.3,ry,xC(xPick(XPAL.timber)));xnCorbels(x,y+h+.41,z,ry,w+.5,Math.max(2,Math.round((w+.5)/.45)),xC(xPick(XPAL.timber)),.5);
+ if(!o.noVal){const v=loc(x,z,0,.32,ry);kput('xValance',[v[0],y+h+.16,v[1]],qEuler(0,ry,0),[w+1.0,.5,1],o.valC||xC(xPick([XPAL.white,XPAL.white,XPAL.saffron,XPAL.red,XPAL.blue])));}}
 // a painted timber column with the Tibetan bow-shaped bracket capital. r = half-width.
 function xnCol(x,y,z,h,r,ry,c,capC){c=c||xC(xPick(XPAL.red));capC=capC||xC(xPick([XPAL.blue,XPAL.turquoise,XPAL.saffron]));r=r||.18;ry=ry||0;
  vB('vStone',x,y-.05,z,r*3,.16,r*3,ry,xC(xPick(XPAL.stone)));vB('xPaint',x,y+.1,z,r*2,h-.72,r*2,ry,c);
@@ -408,12 +408,12 @@ function xnCrenel(x,y,z,w,d,ry,h,c,o){o=o||{};h=h||1.2;const t=.5,item=o.item||'
  for(let j=1;j<nz;j++)for(const s of[-1,1])put(s*(w/2-t/2),-d/2+t/2+(d-t)*j/nz);}
 
 // ---------------------------------------------------------------- footings, terraces, gardens, water
-// battered rubble footing under a plot, from y=-drop up to y=0 (the slope siting rule, see XA.def)
-function xnFooting(x,z,w,d,ry,drop,c){c=c||xC(xPick(XPAL.rubble));kput('xBatS92',[x,-drop,z],ry?qEuler(0,ry,0):null,[w+drop*.3,drop,d+drop*.3],c);
- vB('vStone',x,-.16,z,w*.92+drop*.14+.2,.16,d*.92+drop*.14+.2,ry,xC(xPick(XPAL.stone)));}
+// battered rubble footing under a plot, from y=-drop up to y=0 (the slope siting rule, see XA.def; stepped 2 cm under y=0 so podium cap & walls never Z-fight)
+function xnFooting(x,z,w,d,ry,drop,c){c=c||xC(xPick(XPAL.rubble));const bh=Math.max(.06,drop-.18);kput('xBatS92',[x,-drop,z],ry?qEuler(0,ry,0):null,[w+drop*.3,bh,d+drop*.3],c);
+ vB('vStone',x,-.18,z,w*.92+drop*.14+.2,.16,d*.92+drop*.14+.2,ry,xC(xPick(XPAL.stone)));}
 // a terrace: a retaining wall of rubble with an earth top; (x,z) the centre, w x d, h high
-function xnTerrace(x,y,z,w,d,ry,h,c,topC){kput('xBatS92',[x,y,z],ry?qEuler(0,ry,0):null,[w,h,d],c||xC(xPick(XPAL.rubble)));vB('xEarthB',x,y+h-.06,z,w*.94,.1,d*.94,ry,topC||xC(0x8a7a56));
- vB('vStone',x,y+h-.14,z,w*.96+.1,.14,d*.96+.1,ry,xC(xPick(XPAL.stone)));}
+function xnTerrace(x,y,z,w,d,ry,h,c,topC){kput('xBatS92',[x,y,z],ry?qEuler(0,ry,0):null,[w,Math.max(.08,h-.14),d],c||xC(xPick(XPAL.rubble)));vB('vStone',x,y+h-.14,z,w*.96+.1,.11,d*.96+.1,ry,xC(xPick(XPAL.stone)));
+ vB('xEarthB',x,y+h-.03,z,w*.94,.03,d*.94,ry,topC||xC(0x8a7a56));}
 // the crown room (2026-11-10): how far a plant at the builder-local (x,z) may spread before it leaves the def's lot (w x d,
 // the footprint layouts place by: README.md, "Footprints"); Infinity outside a def. A crown is fitted to it (xaPlant, the
 // fallbacks below), so a canopy never hangs over the lot line however near its trunk stands; .3 m at least, so a trunk

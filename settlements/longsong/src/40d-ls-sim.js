@@ -35,7 +35,8 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
   const Ct=P.COURT,W=P.WARD,wardB=FOOT.filter((f,i)=>B[i].base==='ward');
   const arcWall=(x,z)=>{const dx=x-Ct.x,dz=z-Ct.z,r=Math.hypot(dx,dz);if(Math.abs(r-Ct.r)>1.6)return false;const a=Math.atan2(dz,dx);
    return Ct.arcs.some(([a0,a1])=>{let u=a;while(u<a0)u+=Math.PI*2;while(u>a0+Math.PI*2)u-=Math.PI*2;return u<=a1;});};
-  const free=(x,z)=>!wardB.some(f=>inFoot(f,x,z,1))&&!inTent(x,z)&&!Ct.pools.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.8)&&!arcWall(x,z);
+  const inChorten=(x,z)=>(P.CHORTENS||[]).some(c=>Math.abs(x-c.x)<3.8*c.s+.8&&Math.abs(z-c.z)<3.8*c.s+.8);
+  const free=(x,z)=>!wardB.some(f=>inFoot(f,x,z,1))&&!inTent(x,z)&&!inChorten(x,z)&&!Ct.pools.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.8)&&!arcWall(x,z);
   const I=Math.floor((W.x1-W.x0-8)/C),J=Math.floor((-12-(W.z0+6))/C),wid=(i,j)=>'w'+i+'_'+j,X=i=>W.x0+4+i*C,Z=j=>W.z0+6+j*C;
   for(let i=0;i<=I;i++)for(let j=0;j<=J;j++){const x=X(i),z=Z(j);if(free(x,z))node(wid(i,j),x,P.wardY(z),z,'ward');}
   const avenue=x=>x>P.AVENUE.x0&&x<P.AVENUE.x1;

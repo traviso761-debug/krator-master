@@ -163,9 +163,10 @@ def _interiors():
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
     import furniture_bundle, kit_bundle, hashlib, json
-    bundle = furniture_bundle.bundle(FURN_CULTURES, harvested=True) + kit_bundle.bundle([])
+    hash_bundle = furniture_bundle.bundle(FURN_CULTURES, harvested=True) + kit_bundle.bundle([])
+    bundle = furniture_bundle.bundle(FURN_CULTURES, harvested=True, tex=True, side=SIDE) + kit_bundle.bundle([])
     src = ''.join(open(os.path.join(SRC, f), encoding='utf-8').read() for f in ('40c-ls-rooms.js', '57a-ls-interiors.js'))
-    kit = hashlib.sha1((bundle + src).replace('\r\n', '\n').encode()).hexdigest()[:12]
+    kit = hashlib.sha1((hash_bundle + src).replace('\r\n', '\n').encode()).hexdigest()[:12]
     bake = None
     if os.path.isfile(BAKE):
         with open(BAKE, encoding='utf-8') as fh:

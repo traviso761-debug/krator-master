@@ -6,6 +6,7 @@ extends SceneTree
 
 const SkywatchCelestial := preload("res://skywatch/sw_celestial.gd")
 const SkywatchCitadelBuilder := preload("res://skywatch/sw_citadel_builder.gd")
+const SkywatchItemCatalog := preload("res://skywatch/sw_item_catalog.gd")
 
 const REQUIRED_FILES: Array[String] = [
 	"res://skywatch.tscn",
@@ -16,6 +17,8 @@ const REQUIRED_FILES: Array[String] = [
 	"res://skywatch/sw_interiors.gd",
 	"res://skywatch/sw_citadel_builder.gd",
 	"res://skywatch/sw_town_builder.gd",
+	"res://skywatch/sw_item_catalog.gd",
+	"res://skywatch/sw_sim_layer.gd",
 	"res://skywatch/sw_eyepiece_canvas.gd",
 ]
 
@@ -57,6 +60,8 @@ func _physics_process(_dt: float) -> bool:
 		_check_minarets_telescopes_and_sightlines()
 		_check_astrological_dates_and_doors_lighting()
 		_run_full_physics_walk_audit_and_walkup_telescope()
+		_check_smart_e_and_batching()
+		_check_village_sim_layer_and_embodiment()
 		_done = true
 		return false
 	return false
@@ -188,9 +193,15 @@ func _check_town_and_program_wings() -> void:
 	var has_lib: bool = false
 	var has_sanc: bool = false
 	var has_serai: bool = false
+	var wall_corners: int = 0
+	var wall_gates: int = 0
+	var water_gates: int = 0
+	var cliff_bastions: int = 0
+	var has_hwy_watchtower: bool = false
 	for lv: Variant in lots:
 		var ld: Dictionary = lv as Dictionary
 		var lid: String = str(ld.get("id", ""))
+		var lkey: String = str(ld.get("key", ""))
 		if lid == "sw_scholars_residence":
 			has_sch_res = true
 		elif lid == "sw_visitor_residence":
@@ -201,12 +212,32 @@ func _check_town_and_program_wings() -> void:
 			has_sanc = true
 		elif lid == "sw_caravanserai":
 			has_serai = true
+		elif lid == "sw_highway_watchtower":
+			has_hwy_watchtower = true
+		elif lid.begins_with("sw_cliff_bastion_"):
+			cliff_bastions += 1
+		if lkey == "jj_wall_corner":
+			wall_corners += 1
+		elif lkey == "jj_wall_gate":
+			wall_gates += 1
+		elif lkey == "jj_wall_watergate":
+			water_gates += 1
 
 	var kit_tris: int = int(st.get("kit_tris", 0))
 	ok("Authentic Jimjam Kit Caravan Town (jimjam.glb) + 5 walkable Longsong-grade Priory halls on natural Mesa",
-		has_sch_res and has_vis_res and has_lib and has_sanc and has_serai and int(st.get("town_buildings", 0)) >= 22 and kit_tris > 250000 and int(st.get("bazaar_stalls", 0)) >= 12 and int(st.get("walkable_chambers", 0)) >= 5 and wa_arr.size() == 6 and moon_pivs.size() == 6,
+		has_sch_res and has_vis_res and has_lib and has_sanc and has_serai and int(st.get("town_buildings", 0)) >= 40 and kit_tris > 450000 and int(st.get("bazaar_stalls", 0)) >= 16 and int(st.get("walkable_chambers", 0)) >= 5 and wa_arr.size() == 6 and moon_pivs.size() == 6,
 		"town_bldgs=%d jimjam_kit_tris=%d stalls=%d chambers=%d" % [
 			int(st.get("town_buildings", 0)), kit_tris, int(st.get("bazaar_stalls", 0)), int(st.get("walkable_chambers", 0))
+		])
+
+	var wall_pcs: int = int(st.get("wall_pieces", 0))
+	var farmsteads_cnt: int = int(st.get("farmsteads", 0))
+	var fields_cnt: int = int(st.get("farm_fields", 0))
+	var crops_cnt: int = int(st.get("crop_clumps", 0))
+	ok("Unified defensive perimeter enclosing Karavan-Peṭ AND Mesa Entrance (4 corners, 4 gates, 2 stream water-gates, 2 cliff bastions, 80+ wall pcs) + farms",
+		wall_corners == 4 and wall_gates == 4 and water_gates == 2 and cliff_bastions == 2 and wall_pcs >= 80 and has_hwy_watchtower and farmsteads_cnt >= 6 and fields_cnt >= 15 and crops_cnt >= 3500,
+		"corners=%d gates=%d watergates=%d cliff_bastions=%d wall_pcs=%d farmsteads=%d fields=%d crops=%d" % [
+			wall_corners, wall_gates, water_gates, cliff_bastions, wall_pcs, farmsteads_cnt, fields_cnt, crops_cnt
 		])
 
 
@@ -396,17 +427,32 @@ func _run_full_physics_walk_audit_and_walkup_telescope() -> void:
 	_sw.call("set_all_doors_open", true, true)
 	var wlk: CharacterBody3D = _sw.get("walker") as CharacterBody3D
 
-	# 1. Outer Caravan Gate -> Bazaar Street -> Inside Authentic `jj_caravanserai#0` Courtyard!
+	# 1. Royal Pass Highway -> Through South Twin-Spire Gate (`z = 336`) -> Bazaar Street -> Inside `jj_caravanserai#0` Courtyard!
 	var r1: Dictionary = _simulate_walk_path(wlk, [
-		Vector3(0.0, 2.8, 288.0),
+		Vector3(24.0, -0.6, 420.0),
+		Vector3(6.5, 1.8, 366.0),
+		Vector3(0.0, 2.8, 344.0),
+		Vector3(0.0, 2.8, 324.0),
+		Vector3(0.0, 2.8, 276.0),
 		Vector3(0.0, 2.8, 234.0),
 		Vector3(13.5, 2.8, 234.0),
 		Vector3(35.5, 2.90, 234.0),
+	], 2.2)
+	var r1_west_gate: Dictionary = _simulate_walk_path(wlk, [
+		Vector3(-78.0, 2.8, 276.0),
+		Vector3(-96.0, 2.8, 276.0),
+		Vector3(-124.0, 2.2, 276.0),
 	])
-	ok("Walk Audit 1: Outer Caravan Gate -> Jimjam Kit Bazaar Highway -> Inside jj_caravanserai Courtyard",
-		bool(r1["ok"]), "pos=%s hit=%s" % [str(r1["pos"]), str(r1.get("hit", "none"))])
+	var r1_east_gate: Dictionary = _simulate_walk_path(wlk, [
+		Vector3(78.0, 2.8, 276.0),
+		Vector3(96.0, 2.8, 276.0),
+		Vector3(124.0, 2.0, 276.0),
+	])
+	ok("Walk Audit 1: Royal Pass Highway -> South Gate -> Bazaar -> Caravanserai + West & East Farm Gates",
+		bool(r1["ok"]) and bool(r1_west_gate["ok"]) and bool(r1_east_gate["ok"]),
+		"serai=%s w_farm=%s e_farm=%s hit=%s" % [str(r1["pos"]), str(r1_west_gate["pos"]), str(r1_east_gate["pos"]), str(r1.get("hit", "none"))])
 
-	# 2. Caravan Town -> Under Natural Arch -> Across Stream Bridge -> Through Priory Gate -> Hearth Forecourt!
+	# 2. Caravan Town -> Open Bailey Throat -> Natural Arch -> Stream Bridge -> Priory Gate -> Hearth Forecourt + NW Forest Gate!
 	var r2: Dictionary = _simulate_walk_path(wlk, [
 		Vector3(0.0, 2.8, 205.0),
 		Vector3(0.0, 2.8, 166.0),
@@ -415,8 +461,21 @@ func _run_full_physics_walk_audit_and_walkup_telescope() -> void:
 		Vector3(0.0, 4.50, 103.5),
 		Vector3(9.0, 4.62, 91.0),
 	])
-	ok("Walk Audit 2: Caravan Town -> Natural Arch -> Stream Bridge -> Priory Gate -> Sacred Hearth",
-		bool(r2["ok"]), "pos=%s hit=%s" % [str(r2["pos"]), str(r2.get("hit", "none"))])
+	var r2_nw_gate: Dictionary = _simulate_walk_path(wlk, [
+		Vector3(-72.0, 2.8, 176.0),
+		Vector3(-72.0, 2.8, 168.0),
+		Vector3(-72.0, 2.5, 150.0),
+	])
+	# Verify extended `x = -48` Mesa-Approach Curtain Wall solidly stops an intruder walking in from open meadow `(-55, 2.15, 138)`!
+	wlk.global_position = Vector3(-55.0, 2.15, 138.0)
+	wlk.velocity = Vector3.ZERO
+	for _cw: int in range(60):
+		wlk.velocity = Vector3(9.0, -4.0, 0.0)
+		wlk.move_and_slide()
+	var curtain_stopped: bool = wlk.global_position.x < -50.2
+	ok("Walk Audit 2: Unified Town-to-Mesa Bailey Interior Walk + NW Priory Gate + Impenetrable Mesa Curtain Wall",
+		bool(r2["ok"]) and bool(r2_nw_gate["ok"]) and curtain_stopped,
+		"hearth=%s nw_gate=%s curtain_stop_x=%.2f" % [str(r2["pos"]), str(r2_nw_gate["pos"]), wlk.global_position.x])
 
 	# 3. Forecourt -> Rock-Cut South Canyon Stairway -> Broad Natural Mesa (`y = 28 m`) -> Inside Residence Halls!
 	var r3a: Dictionary = _simulate_walk_path(wlk, [
@@ -473,16 +532,54 @@ func _run_full_physics_walk_audit_and_walkup_telescope() -> void:
 		bool(r5_tel_walk["ok"]) and near_idx >= 0 and entered_tel and ep_fov <= 52.0 and ep_day_fov < 10.0 and vis_in_ep.size() >= 4 and still_walking,
 		"near_idx=%d cluster_fov=%.1f moon_fov=%.1f moons_in_view=%d walk_preserved=%s" % [near_idx, ep_fov, ep_day_fov, vis_in_ep.size(), str(still_walking)])
 
-	# 6. Natural Mesa Rim -> Across Flying Skybridge onto Minaret of the Six Moons Plinth (`spur_r = 118 m`)!
+	# 6. Natural Mesa Rim -> Across Flying Skybridge -> Helical Staircase ALL THE WAY onto Minaret Summit Alidade Deck (verified across ALL 7 Minarets)!
 	var b_az: float = deg_to_rad(112.0)
 	var b_dir := Vector2(sin(b_az), -cos(b_az))
 	var r6_bridge: Dictionary = _simulate_walk_path(wlk, [
 		Vector3(b_dir.x * 58.5, 28.05, b_dir.y * 58.5),
 		Vector3(b_dir.x * 86.0, 29.2, b_dir.y * 86.0),
-		Vector3(b_dir.x * 112.5, 29.0, b_dir.y * 112.5),
-	], 2.0)
-	ok("Walk Audit 6: Natural Mesa Rim -> Across Flying Skybridge onto Minaret of the Six Moons",
-		bool(r6_bridge["ok"]), "minaret_plinth_pos=%s hit=%s" % [str(r6_bridge["pos"]), str(r6_bridge.get("hit", "none"))])
+		Vector3(b_dir.x * 112.5, 29.9, b_dir.y * 112.5),
+	], 2.2)
+
+	var cel_min: RefCounted = _sw.get("celestial") as RefCounted
+	var all_mins: Array = cel_min.get("minarets") as Array
+	var summits_reached: int = 0
+	var failed_minarets := PackedStringArray()
+	var moons_alidade_entered: bool = false
+	for mi_i: int in all_mins.size():
+		var md_m: Dictionary = all_mins[mi_i] as Dictionary
+		var m_base: Vector3 = md_m["base_pos"] as Vector3
+		var a_s0: float = float(md_m["stair_start_ang"])
+		var a_s1: float = float(md_m["stair_land_ang"])
+		var top_y_l: float = float(md_m["top_y_loc"])
+		var w_spot: Vector3 = md_m["walk_station_pos"] as Vector3
+		var top_gate_a: float = a_s1 + 3.0 * (TAU / 56.0)
+		var m_pts: Array[Vector3] = [
+			m_base + Vector3(sin(a_s0 - 0.14) * 3.58, 0.92, cos(a_s0 - 0.14) * 3.58),
+		]
+		var stair_steps: int = 56
+		for st_i: int in range(stair_steps + 1):
+			var ft: float = float(st_i) / float(stair_steps)
+			var ua_m: float = lerpf(a_s0, a_s1, ft)
+			var rm_m: float = lerpf(3.52, 3.38, ft)
+			var ym_m: float = lerpf(0.92, top_y_l + 0.04, ft)
+			m_pts.append(m_base + Vector3(sin(ua_m) * rm_m, ym_m, cos(ua_m) * rm_m))
+		m_pts.append(m_base + Vector3(sin(top_gate_a) * 3.32, top_y_l + 0.06, cos(top_gate_a) * 3.32))
+		m_pts.append(w_spot)
+		var r_m_climb: Dictionary = _simulate_walk_path(wlk, m_pts, 1.8)
+		if bool(r_m_climb["ok"]):
+			summits_reached += 1
+			if mi_i == 2:
+				moons_alidade_entered = bool(_sw.call("enter_nearest_walkup_telescope", 3.5))
+				_sw.call("exit_eyepiece")
+		else:
+			failed_minarets.append("%s(hit=%s,pos=%s)" % [str(md_m["id"]), str(r_m_climb.get("hit", "none")), str(r_m_climb["pos"])])
+
+	ok("Walk Audit 6: Natural Mesa Rim -> Skybridge -> Helical Stair -> ALL 7 Minaret Summits & Brass Alidades Walk-Reachable",
+		bool(r6_bridge["ok"]) and summits_reached == 7 and moons_alidade_entered,
+		"bridge_ok=%s summits=%d/7 alidade_entered=%s failed=%s" % [
+			str(r6_bridge["ok"]), summits_reached, str(moons_alidade_entered), str(failed_minarets)
+		])
 
 	# 7. Mesa Court -> Orrery (+31.2m) -> Meridian (+53.0m) -> Summit Catwalk (+77.13m) -> Through Signed Portal INSIDE Raja's Eye Dome (+77.16m) + Sister Planet Views!
 	var r7_orr: Dictionary = _simulate_walk_path(wlk, [
@@ -597,4 +694,342 @@ func _run_full_physics_walk_audit_and_walkup_telescope() -> void:
 		pilaster_stop_r > 14.95 and drum_stop_r > 15.10 and seam_misses == 0 and drum_win_checked >= 18 and drum_win_intruded == 0,
 		"pilaster_stop_r=%.2f m drum_stop_r=%.2f m landing_seam_misses=%d drum_wins=%d intruded=%d" % [
 			pilaster_stop_r, drum_stop_r, seam_misses, drum_win_checked, drum_win_intruded
+		])
+
+	# 9. Continuous Walk Through Ground-Level Cart Freight Spur -> Mesa Cliff-Foot Portal -> Lower Vault -> Porter Ramp -> Sub-Observatory Vault -> Up onto Mesa Crown!
+	var r9_basement: Dictionary = _simulate_walk_path(wlk, [
+		Vector3(0.0, 4.52, 97.2),
+		Vector3(-18.5, 4.52, 97.2),
+		Vector3(-20.0, 4.54, 81.8),
+		Vector3(-20.0, 4.54, 60.0),
+		Vector3(-20.0, 4.54, 44.0),
+		Vector3(-20.0, 16.54, 20.5),
+		Vector3(-16.0, 16.54, 14.5),
+		Vector3(16.0, 16.54, 14.5),
+		Vector3(26.0, 16.54, 19.0),
+		Vector3(26.0, 16.54, 21.0),
+		Vector3(26.0, 28.04, 41.2),
+		Vector3(22.5, 28.04, 41.2),
+	], 1.8)
+	ok("Walk Audit 9: Ground-Level Cart Dock (+4.5 m) -> Mesa Basement Freight Vault -> Porter Ramp -> Sub-Observatory Vaults (+16.5 m) -> East Stair onto Mesa (+28 m)",
+		bool(r9_basement["ok"]),
+		"end=%s hit=%s" % [str(r9_basement["pos"]), str(r9_basement.get("hit", "none"))])
+
+
+func _check_smart_e_and_batching() -> void:
+	var crowd_n: Node3D = _sw.get("sim_crowd") as Node3D
+	if crowd_n != null and crowd_n.has_method("flush_spawns"):
+		crowd_n.call("flush_spawns")
+	var wlk: CharacterBody3D = _sw.get("walker") as CharacterBody3D
+	var cam_n: Camera3D = _sw.get("cam") as Camera3D
+	_sw.set("walk_mode", true)
+	_sw.set("eyepiece_idx", -1)
+	wlk.global_position = Vector3(0.0, 77.14, 12.65)
+	cam_n.global_position = Vector3(0.0, 78.76, 12.65)
+	# Set clock to afternoon priestly & Chai-House shift (`Day 45, 15:24`) AFTER positioning Walker at Summit so Ambro is within `sim_crowd` active radius!
+	_sw.call("apply_clock_preset", 45.0, 15.4)
+	_sw.call("_process", 0.02)
+	cam_n.look_at(Vector3(0.0, 78.5, 9.0), Vector3.UP)
+	var pick_door: Dictionary = _sw.call("_pick_best_e_interaction") as Dictionary
+	cam_n.look_at(Vector3(-1.65, 78.5, 13.45), Vector3.UP)
+	var pick_priest: Dictionary = _sw.call("_pick_best_e_interaction") as Dictionary
+	var sum_tel_glb: Node3D = _sw.find_child("RajasEyeGreatRefractor", true, false) as Node3D
+	ok("Smart [E] discretion at Summit + Slotted `rajas_eye_telescope.glb` Great Refractor: facing door selects 'door', turning to Ambro selects 'npc'",
+		str(pick_door.get("kind", "")) == "door" and str(pick_priest.get("kind", "")) == "npc" and sum_tel_glb != null,
+		"facing_door='%s' facing_priest='%s' rajas_eye_glb=%s" % [str(pick_door.get("kind", "")), str(pick_priest.get("kind", "")), str(sum_tel_glb != null)])
+
+	var cit_r: Node3D = _sw.get("citadel_root") as Node3D
+	var min_r: Node3D = _sw.get("minarets_root") as Node3D
+	var door_r: Node3D = (_sw.get("door_rig") as Dictionary).get("root", null) as Node3D
+	var n_cit_mi: int = cit_r.find_children("*", "MeshInstance3D", true, false).size() if cit_r != null else 0
+	var n_min_mi: int = min_r.find_children("*", "MeshInstance3D", true, false).size() if min_r != null else 0
+	var n_door_mi: int = door_r.find_children("*", "MeshInstance3D", true, false).size() if door_r != null else 0
+	var total_arch_mi: int = n_cit_mi + n_min_mi + n_door_mi
+	ok("Static architecture & PBR door joinery mesh batching keeps Citadel+Minarets+Doors under 1,600 MeshInstance3Ds (down from >13,400)",
+		total_arch_mi > 100 and total_arch_mi < 1600,
+		"citadel_mi=%d minarets_mi=%d doors_mi=%d total=%d" % [n_cit_mi, n_min_mi, n_door_mi, total_arch_mi])
+
+	# Verify custom ArrayMeshes (SpireStairways landings & Summit Dome Tambour rings), smooth every-frame Wind-Astrolabes,
+	# Activity-driven Chimney Smoke, suppressed Granary bogus doors, and interactive Chai Barista behind the Chai House counter!
+	var stair_grp: Node3D = cit_r.find_child("SpirePilgrimStairways", true, false) as Node3D if cit_r != null else null
+	var stair_array_cnt: int = 0
+	if stair_grp != null:
+		for ch_st: Node in stair_grp.find_children("*", "MeshInstance3D", true, false):
+			var mi_st := ch_st as MeshInstance3D
+			if mi_st.visible and mi_st.mesh is ArrayMesh:
+				stair_array_cnt += 1
+	var cel_w: RefCounted = _sw.get("celestial") as RefCounted
+	var wa0: Dictionary = (cel_w.get("wind_astrolabes") as Array)[0] as Dictionary
+	var wa_wheel: Node3D = wa0["wheel_a"] as Node3D
+	_sw.set("clock_rate", 1.0)
+	var r0_w: float = wa_wheel.rotation.z
+	_sw.call("_process", 0.02)
+	var dr_w1: float = absf(wa_wheel.rotation.z - r0_w)
+	_sw.set("clock_rate", 0.0)
+	var r1_w: float = wa_wheel.rotation.z
+	_sw.call("_process", 0.02)
+	var dr_w_hold: float = absf(wa_wheel.rotation.z - r1_w)
+	_sw.set("clock_rate", 1.0)
+
+	var tb_ref: RefCounted = _sw.get("town_builder") as RefCounted
+	var s_rig: Dictionary = tb_ref.get("town_smoke_rig") as Dictionary if tb_ref != null else {}
+	var plumes_arr: Array = s_rig.get("plumes", []) as Array
+	var active_morn: int = KratorChimneySmoke.update_rig(s_rig, 8.5, 0.35, false)
+	var active_2am: int = KratorChimneySmoke.update_rig(s_rig, 2.5, -0.5, false)
+
+	var bad_doors := PackedStringArray()
+	for dv_c: Variant in ((_sw.get("door_rig") as Dictionary).get("doors", []) as Array):
+		var dd_c: Dictionary = dv_c as Dictionary
+		var did_s: String = str(dd_c.get("id", ""))
+		var b_key: String = str(dd_c.get("piece_key", ""))
+		if did_s.contains(".fd") or b_key == "jj_granary":
+			bad_doors.append(did_s)
+
+	wlk.global_position = Vector3(-33.70, 3.43, 216.85)
+	cam_n.global_position = Vector3(-33.70, 5.05, 216.85)
+	_sw.call("_process", 0.02)
+	cam_n.look_at(Vector3(-33.70, 4.85, 218.76), Vector3.UP)
+	var pick_barista: Dictionary = _sw.call("_pick_best_e_interaction") as Dictionary
+	var barista_npc_id: String = str((pick_barista.get("npc", {}) as Dictionary).get("id", ""))
+
+	ok("Preserved stair landing ArrayMeshes, smooth per-frame wind-astrolabes, activity chimney smoke, 0 granary doors & interactive Chai Barista",
+		stair_array_cnt >= 5 and dr_w1 > 0.002 and dr_w1 < 0.25 and dr_w_hold > 0.001 and plumes_arr.size() >= 8 and active_morn > active_2am and bad_doors.is_empty() and barista_npc_id == "sw_chai_barista",
+		"stair_arrays=%d dr_1x=%.4f dr_hold=%.4f plumes=%d morn=%d 2am=%d bad_doors=%s barista='%s'" % [
+			stair_array_cnt, dr_w1, dr_w_hold, plumes_arr.size(), active_morn, active_2am, str(bad_doors), barista_npc_id
+		])
+
+	# Verify fully connected Grand Mechanical Orrery (polar spindle, gimbal trunnions, spoked Giant ring, 7 nested collars/arms/riser stems) & Phil playing idle_11!
+	var orig_c: Dictionary = cel_w.get("orrery_rig") as Dictionary
+	var eq_gim: Node3D = orig_c.get("eq_gimbal", null) as Node3D
+	var eq_rng: Node3D = orig_c.get("eq_ring", null) as Node3D
+	var g_arm_n: Node3D = orig_c.get("giant_arm", null) as Node3D
+	var k_arm_n: Node3D = orig_c.get("krator_arm", null) as Node3D
+	var mp_arr: Array = orig_c.get("moon_pivots", []) as Array
+	var moons_connected: int = 0
+	for mp_v: Variant in mp_arr:
+		var mp_n := mp_v as Node3D
+		if mp_n != null and mp_n.get_child_count() >= 6:
+			moons_connected += 1
+	var phil_anim: String = ""
+	var phil_has_idle11: bool = false
+	if crowd_n != null and "npcs" in crowd_n:
+		for npc_v: Variant in (crowd_n.get("npcs") as Array):
+			var npc_d := npc_v as Dictionary
+			if str(npc_d.get("id", "")) == "sw_phil_spawn":
+				phil_anim = str(npc_d.get("playing_clip", ""))
+				var pfig: Object = npc_d.get("fig", null) as Object
+				if pfig != null and "player" in pfig and pfig.get("player") != null:
+					var pap := pfig.get("player") as AnimationPlayer
+					phil_has_idle11 = pap.has_animation("idle_11") and pap.current_animation == "idle_11"
+	ok("Grand Mechanical Orrery parts physically connected end-to-end (spindle, gimbal trunnions, 6 moon & Krator collar-arm-riser assemblies) and Phil plays idle_11",
+		eq_gim != null and eq_rng != null and eq_rng.get_parent() == eq_gim and g_arm_n != null and g_arm_n.get_child_count() >= 10 and k_arm_n != null and k_arm_n.get_child_count() >= 6 and moons_connected == 6 and phil_anim == "idle_11" and phil_has_idle11,
+		"eq_gimbal=%s g_arm_ch=%d k_arm_ch=%d moons_connected=%d/6 phil_clip='%s' phil_idle11=%s" % [
+			str(eq_gim != null), g_arm_n.get_child_count() if g_arm_n != null else 0, k_arm_n.get_child_count() if k_arm_n != null else 0, moons_connected, phil_anim, str(phil_has_idle11)
+		])
+
+
+func _check_village_sim_layer_and_embodiment() -> void:
+	var sim_n: Node3D = _sw.get("sim_layer") as Node3D
+	ok("SkywatchSimLayer instantiated with 300..500 citizens (420), 0 homeless & 100% connected NAV graph",
+		sim_n != null and int((sim_n.get("metrics") as Dictionary).get("population", 0)) == 420 and int((sim_n.get("metrics") as Dictionary).get("homeless", 99)) == 0 and int((sim_n.get("metrics") as Dictionary).get("route_failures", 99)) == 0 and int((sim_n.get("metrics") as Dictionary).get("workers", 0)) >= 340,
+		"pop=%d workers=%d route_fail=%d" % [
+			int((sim_n.get("metrics") as Dictionary).get("population", 0)) if sim_n != null else 0,
+			int((sim_n.get("metrics") as Dictionary).get("workers", 0)) if sim_n != null else 0,
+			int((sim_n.get("metrics") as Dictionary).get("route_failures", -1)) if sim_n != null else -1,
+		])
+	if sim_n == null:
+		return
+
+	# Step 24 full simulated hours (`1,440` minutes) across morning, afternoon, supper & night shifts!
+	_sw.call("apply_clock_preset", 45.0, 7.0)
+	sim_n.call("jump_to_clock", 45.0, 7.0)
+	for _qtr: int in range(8):
+		sim_n.call("step_minutes", 180.0)
+	# Set to bustling afternoon (`15:24`) and update open-world 3D embodiment from Bazaar center
+	sim_n.call("jump_to_clock", 46.0, 15.4)
+	sim_n.call("step_minutes", 45.0)
+	sim_n.call("_update_embodiment", Vector3(0.0, 4.5, 224.0), 0.5, true)
+
+	var met: Dictionary = sim_n.get("metrics") as Dictionary
+	var meals_cnt: int = int(met.get("meals_eaten", 0))
+	var cooked_cnt: int = int(met.get("cooked_meals", 0))
+	var drinks_cnt: int = int(met.get("drinks_had", 0))
+	var errands_cnt: int = int(met.get("errands_completed", 0))
+	var prod_tot: float = float(met.get("goods_produced", 0.0))
+	var cart_deliv: int = int(met.get("cart_deliveries", 0))
+	var caravan_tr: int = int(met.get("caravan_trades", 0))
+	var mean_hap: float = float(met.get("mean_happiness", 0.0))
+
+	ok("24-hour Village Sim cycle: citizens work, cook 2-food meals, drink at wells, run BUY errands & haul goods",
+		meals_cnt >= 450 and cooked_cnt >= 180 and drinks_cnt >= 50 and errands_cnt >= 15 and prod_tot >= 150.0 and cart_deliv >= 8 and caravan_tr >= 1 and mean_hap >= 65.0,
+		"meals=%d(cooked=%d) drinks=%d errands=%d produced=%.0f cart_hauls=%d caravans=%d mean_hap=%.1f" % [
+			meals_cnt, cooked_cnt, drinks_cnt, errands_cnt, prod_tot, cart_deliv, caravan_tr, mean_hap
+		])
+
+	var act_out: int = int(met.get("active_outdoor", 0))
+	var emb_rig: int = int(met.get("embodied_rigged", 0))
+	var emb_mmi: int = int(met.get("embodied_multimesh", 0))
+	var c_mmi: MultiMeshInstance3D = sim_n.get("citizens_mmi") as MultiMeshInstance3D
+	var v_mmi: MultiMeshInstance3D = sim_n.get("carts_mmi") as MultiMeshInstance3D
+	var card0: Dictionary = sim_n.call("format_citizen_inspector_card", 0) as Dictionary
+	var hud_txt: String = str(sim_n.call("format_sim_hud_text", 46.0, 15.4))
+
+	ok("100% open-world 3D embodiment (close KCharFigure pool + full-village MultiMesh + 12+ carts) & live Sim HUD/Inspector",
+		act_out >= 180 and (emb_rig + emb_mmi) == act_out and emb_rig >= 15 and emb_mmi >= 120 and c_mmi != null and v_mmi != null and v_mmi.multimesh.visible_instance_count >= 12 and str(card0.get("body", "")).contains("Needs") and hud_txt.contains("Frostoat"),
+		"outdoor=%d rigged=%d mmi=%d carts_vis=%d" % [
+			act_out, emb_rig, emb_mmi, v_mmi.multimesh.visible_instance_count if v_mmi != null else 0
+		])
+
+	# Verify Hero Sim Citizens (`Phil`, `Ambro`, `Ustad Chotu`), Authentic `carts-sleds.glb` Vehicles & Lower-Left Status Window!
+	var cits_arr: Array = sim_n.get("citizens") as Array
+	var phil_c: Dictionary = cits_arr[0] as Dictionary
+	var ambro_c: Dictionary = cits_arr[1] as Dictionary
+	var chotu_c: Dictionary = cits_arr[2] as Dictionary
+	var phil_venues: Dictionary = phil_c.get("venues_visited", {}) as Dictionary
+	var ambro_venues: Dictionary = ambro_c.get("venues_visited", {}) as Dictionary
+	var phil_needs_met: int = int(phil_c.get("meals_count", 0)) + int(phil_c.get("drinks_count", 0)) + int(phil_c.get("sleeps_count", 0))
+	var ambro_needs_met: int = int(ambro_c.get("meals_count", 0)) + int(ambro_c.get("drinks_count", 0)) + int(ambro_c.get("sleeps_count", 0))
+	var chotu_needs_met: int = int(chotu_c.get("meals_count", 0)) + int(chotu_c.get("drinks_count", 0)) + int(chotu_c.get("sleeps_count", 0))
+
+	# Check Ambro's daytime Priory duty (`Day 45, 09:00` Sanctuary) vs Spawn Night (`Day 44, 23:30`) & Double Dark night greetings!
+	_sw.call("apply_clock_preset", 45.0, 9.0)
+	var ambro_day_place: String = str((cits_arr[1] as Dictionary)["place_id"])
+	var chotu_day_pos: Vector3 = (cits_arr[2] as Dictionary)["pos"] as Vector3
+	_sw.call("apply_clock_preset", 45.0, 22.8)
+	var chotu_offshift_pos: Vector3 = (cits_arr[2] as Dictionary)["pos"] as Vector3
+
+	_sw.call("apply_clock_preset", 44.0, 23.5)
+	var ambro_spawn_pos: Vector3 = (cits_arr[1] as Dictionary)["pos"] as Vector3
+	var ambro_spawn_lines: Array = sim_n.call("build_citizen_dialogue", cits_arr[1] as Dictionary) as Array
+	var spawn_explains: bool = ambro_spawn_lines.size() >= 3 and str(ambro_spawn_lines[0]).contains("Ambro") and str(ambro_spawn_lines[1]).contains("tidally locked")
+
+	_sw.call("apply_astrological_date_by_id", "double_dark")
+	var ambro_dd_lines: Array = sim_n.call("build_citizen_dialogue", cits_arr[1] as Dictionary) as Array
+	var dd_explains: bool = ambro_dd_lines.size() >= 3 and str(ambro_dd_lines[0]).contains("Ḍabal Ḍārkku")
+
+	ok("Hero Sim Citizens (`Phil`, `Ambro`, `Ustad Chotu`): meet basic needs, Phil roams bars/taverns, Ambro serves Priory by day & explains special astrological nights",
+		phil_venues.size() >= 3 and (phil_venues.has("sw_chai_tavern") or phil_venues.has("sw_pilgrim_inn") or phil_venues.has("sw_caravanserai"))
+		and ambro_venues.size() >= 3 and phil_needs_met >= 2 and ambro_needs_met >= 2 and chotu_needs_met >= 2
+		and ambro_day_place == "sw_ceremonial_sanctuary" and ambro_spawn_pos.distance_to(Vector3(-2.60, 4.66, 102.50)) < 4.2
+		and spawn_explains and dd_explains and chotu_day_pos.distance_to(chotu_offshift_pos) > 3.0,
+		"phil_venues=%d needs=(%d,%d,%d) ambro_day='%s' spawn_ok=%s dd_ok=%s chotu_shift_move=%.1fm" % [
+			phil_venues.size(), phil_needs_met, ambro_needs_met, chotu_needs_met, ambro_day_place, str(spawn_explains), str(dd_explains), chotu_day_pos.distance_to(chotu_offshift_pos)
+		])
+
+	var veh_root: Node3D = sim_n.get("vehicles_root") as Node3D
+	var cart_nodes_a: Array = sim_n.get("_cart_nodes") as Array
+	var cv_nodes_a: Array = sim_n.get("_caravan_wagon_nodes") as Array
+	var hui: Object = _sw.get("host_ui") as Object
+	var swin: PanelContainer = hui.get("status_window") as PanelContainer if hui != null else null
+	var sel_ambro_ok: bool = bool(_sw.call("select_citizen", 1))
+	var ambro_sdata: Dictionary = swin.get("current_data") as Dictionary if swin != null else {}
+	var npc_bars_ok: bool = (
+		swin != null and swin.visible
+		and (ambro_sdata.get("combat_bars", []) as Array).size() == 4
+		and (ambro_sdata.get("limbs", []) as Array).size() == 7
+		and (ambro_sdata.get("need_bars", []) as Array).size() == 6
+		and str(ambro_sdata.get("disposition_label", "")).contains("+")
+		and str(ambro_sdata.get("activity_text", "")) != ""
+	)
+	var sel_obj_ok: bool = bool(_sw.call("select_place", "sw_chai_tavern"))
+	var obj_sdata: Dictionary = swin.get("current_data") as Dictionary if swin != null else {}
+	var obj_props_ok: bool = sel_obj_ok and str(obj_sdata.get("kind", "")) == "object" and (obj_sdata.get("properties", []) as Array).size() >= 3
+
+	var talk_ui: CanvasLayer = _sw.get("_npc_talk") as CanvasLayer
+	var talk_role_ok: bool = false
+	if talk_ui != null:
+		sim_n.call("_update_embodiment", Vector3(-2.6, 4.66, 102.5), 0.02, true)
+		var opened_t: bool = bool(talk_ui.call("talk_to_id", "sw_priest_summit", Vector3(-2.6, 4.66, 102.5), true))
+		var rlbl: Label = talk_ui.get("_role_lbl") as Label
+		var wlbl: Label = talk_ui.get("_who_lbl") as Label
+		talk_role_ok = opened_t and wlbl != null and rlbl != null and wlbl.text == "AMBRO" and rlbl.text.contains("Astronomer-Priest")
+		talk_ui.call("close_talk")
+
+	ok("Authentic `carts-sleds.glb` Cart & Caravan PBR models + Lower-Left Status Window & Dialogue Speaker Job Title",
+		veh_root != null and cart_nodes_a.size() == 12 and cv_nodes_a.size() == 3 and sel_ambro_ok and npc_bars_ok and obj_props_ok and talk_role_ok,
+		"carts=%d caravans=%d npc_bars_ok=%s obj_props_ok=%s talk_role_ok=%s" % [
+			cart_nodes_a.size(), cv_nodes_a.size(), str(npc_bars_ok), str(obj_props_ok), str(talk_role_ok)
+		])
+
+	# Verify 100% Physical 3D Item Props (37/37 items), Mass/Volume/Density Storage Budgets, Mesa Porters, Royal Subsidy & True Import Dependence!
+	var icat: RefCounted = sim_n.get("item_catalog") as RefCounted
+	var all_rep_cnt: int = 0
+	var phys_metrics_ok: bool = true
+	if icat != null:
+		for ik_s: String in SkywatchItemCatalog.ITEM_SPECS.keys():
+			if bool(icat.call("has_physical_representation", ik_s)):
+				all_rep_cnt += 1
+			if SkywatchItemCatalog.get_item_unit_kg(ik_s) <= 0.0 or SkywatchItemCatalog.get_item_density_kg_m3(ik_s) < 100.0 or SkywatchItemCatalog.get_item_unit_m3(ik_s) <= 0.0:
+				phys_metrics_ok = false
+		for tk_s: String in SkywatchItemCatalog.TOOL_ITEM_SPECS.keys():
+			if bool(icat.call("has_physical_representation", tk_s)):
+				all_rep_cnt += 1
+			if SkywatchItemCatalog.get_item_unit_kg(tk_s) <= 0.0 or SkywatchItemCatalog.get_item_unit_m3(tk_s) <= 0.0:
+				phys_metrics_ok = false
+
+	var st_list: Array = sim_n.get("storage_containers") as Array
+	var closed_hidden_cnt: int = 0
+	var open_shown_cnt: int = 0
+	var sealed_sample_idx: int = -1
+	sim_n.call("set_selected_storage", -1)
+	sim_n.call("_sync_all_storage_containers", Vector3(0.0, 4.5, 234.0), true)
+	for sti: int in range(st_list.size()):
+		var ste: Dictionary = st_list[sti] as Dictionary
+		var stn: Node3D = ste.get("node", null) as Node3D
+		var sc_node: Node3D = stn.get_node_or_null("StoredContents") as Node3D if stn != null else null
+		if sc_node == null:
+			continue
+		if not bool(ste["always_open"]):
+			if not sc_node.visible:
+				closed_hidden_cnt += 1
+				if sealed_sample_idx < 0 and sc_node.get_child_count() > 0:
+					sealed_sample_idx = sti
+		elif sc_node.visible:
+			open_shown_cnt += 1
+
+	var inspect_revealed: bool = false
+	if sealed_sample_idx >= 0:
+		var sel_st_ok: bool = bool(_sw.call("select_storage_container", sealed_sample_idx))
+		var st_sdata: Dictionary = swin.get("current_data") as Dictionary if swin != null else {}
+		var sc_sel_node: Node3D = (st_list[sealed_sample_idx]["node"] as Node3D).get_node_or_null("StoredContents") as Node3D
+		inspect_revealed = sel_st_ok and sc_sel_node != null and sc_sel_node.visible and str(st_sdata.get("badge", "")) == "STORAGE CONTAINER"
+		_sw.call("clear_selected_target")
+
+	var s_budget_rep: Dictionary = sim_n.call("get_city_storage_budget_report") as Dictionary
+	ok("1:1 Physical 3D Props (37/37 goods, coins & tools), Mass/Volume/Density Storage Budgets (0 overflows) & Hidden-Until-Opened Containers",
+		all_rep_cnt == 37 and phys_metrics_ok and st_list.size() >= 65 and closed_hidden_cnt >= 35 and open_shown_cnt >= 10
+		and inspect_revealed and int(s_budget_rep.get("overflow_places", 99)) == 0 and float(s_budget_rep.get("mesa_basement_cap_m3", 0.0)) > 80.0,
+		"props=%d/37 containers=%d closed_hidden=%d open_shown=%d inspect_reveal=%s overflows=%d mesa_cap=%.1fm3" % [
+			all_rep_cnt, st_list.size(), closed_hidden_cnt, open_shown_cnt, str(inspect_revealed),
+			int(s_budget_rep.get("overflow_places", -1)), float(s_budget_rep.get("mesa_basement_cap_m3", 0.0))
+		])
+
+	# Verify Royal Subsidy + Precision Guild + Northern Frontier Convoys, Porter Hauls, Zero-Residual Ledger & Non-Self-Sufficiency!
+	var lrep_before: Dictionary = sim_n.call("get_ledger_report") as Dictionary
+	var met_now: Dictionary = sim_n.get("metrics") as Dictionary
+	var sub_cv: int = int(met_now.get("royal_subsidy_convoys", 0))
+	var prc_cv: int = int(met_now.get("precision_guild_convoys", 0))
+	var frt_cv: int = int(met_now.get("frontier_convoys", 0))
+	var prt_hauls: int = int(met_now.get("porter_hauls", 0))
+
+	# Blockade pass imports -> deplete local ~20h buffers of `lens_blanks` & `palm_paper` -> verify `0.00` conjured `brass_optics` & `almanacs`!
+	sim_n.call("set_external_imports_enabled", false)
+	sim_n.call("jump_to_clock", 47.0, 7.0)
+	for _blk: int in range(12):
+		sim_n.call("step_minutes", 180.0) # 36 hours without convoys depletes imported blanks & palm-paper
+	var made_pre_check: Dictionary = ((sim_n.get("ledger") as Dictionary)["made"] as Dictionary).duplicate()
+	sim_n.call("step_minutes", 360.0) # 6 daytime work hours after imported buffers ran dry
+	var made_post_check: Dictionary = (sim_n.get("ledger") as Dictionary)["made"] as Dictionary
+	var stalled_optics: float = float(made_post_check.get("brass_optics", 0.0)) - float(made_pre_check.get("brass_optics", 0.0))
+	var stalled_almanacs: float = float(made_post_check.get("almanacs", 0.0)) - float(made_pre_check.get("almanacs", 0.0))
+	var lrep_after: Dictionary = sim_n.call("get_ledger_report") as Dictionary
+	sim_n.call("set_external_imports_enabled", true)
+
+	ok("Royal Subsidy + Roketstad Precision + Frontier Convoys, Mesa Porters, 0.00 Ledger/Money Residual & Non-Self-Sufficiency Under Blockade",
+		bool(lrep_before.get("ok", false)) and bool(lrep_after.get("ok", false))
+		and sub_cv >= 1 and prc_cv >= 1 and frt_cv >= 1 and prt_hauls >= 4
+		and stalled_optics < 0.05 and stalled_almanacs < 0.05,
+		"ledger_res=(%.5f, %.5f) money_res=%.5f convoys=(sub:%d,prec:%d,front:%d) porters=%d blockade_out=(opt:%.2f,alm:%.2f)" % [
+			float(lrep_before.get("max_abs_residual", 99.0)), float(lrep_after.get("max_abs_residual", 99.0)),
+			float(lrep_after.get("money_residual", 99.0)), sub_cv, prc_cv, frt_cv, prt_hauls, stalled_optics, stalled_almanacs
 		])

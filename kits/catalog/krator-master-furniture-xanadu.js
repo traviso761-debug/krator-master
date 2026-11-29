@@ -320,7 +320,7 @@ FURN({
 });
 FURN({
   key: 'xanadu_common_tea_copper', name: 'Great tea copper on its hearth', culture: 'xanadu', tier: 'common', type: 'stove', setting: 'indoor',
-  rooms: ['kitchen', 'hall'], anchor: 'wall', clearance: { front: 1.2 },
+  rooms: ['kitchen', 'hall'], anchor: 'floor', clearance: { front: 1.2 },
   materials: ['ceramic', 'metal', 'emissive', 'timber'],
   w: 1.6, d: 1.3, h: 1.9, variants: 1,
   build: function (F) {
@@ -357,9 +357,26 @@ FURN({
     F.frustum(0, 0, 0, 0.24, 0.34, 0.5, 0, F.col('clayCeladon'), 'ceramic', 14);
     F.cyl(0, 0.46, 0, 0.36, 0.06, 0, F.col('turquoiseStone'), 'ceramic');
     F.cyl(0, 0.5, 0, 0.32, 0.02, 0, F.col('soil'), 'plant');
-    if (F.variant) { for (let k = 0; k < 5; k++) { const a = k * F.TAU / 5 + F.rr(0, 0.4); F.rod(0, 0.5, 0, Math.cos(a) * 0.12, 1.25, Math.sin(a) * 0.12, 0.015, F.col('leafDark'), 'plant');
-        F.ell(Math.cos(a) * 0.16, 1.05, Math.sin(a) * 0.16, 0.1, 0.18, 0.08, a, F.col('leaf'), 'plant'); } }
-    else F.blob(0, 0.5, 0, 0.38, 0.6, 0, F.col('leaf'), 'plant');
+    if (F.variant) {
+      for (let k = 0; k < 7; k++) {
+        const a = k * F.TAU / 7 + F.rr(0, 0.35), r = 0.05 + 0.12 * (k % 3) / 2, hTop = 1.05 + 0.26 * ((k * 3) % 4) / 3;
+        F.rod(Math.cos(a) * r * 0.4, 0.5, Math.sin(a) * r * 0.4, Math.cos(a) * r, hTop, Math.sin(a) * r, 0.014, F.col('leafDark'), 'plant');
+        for (let t = 0; t < 3; t++) {
+          const fy = 0.72 + t * (hTop - 0.68) / 2.2, fa = a + (t - 1) * 0.7;
+          F.ell(Math.cos(a) * r + Math.cos(fa) * 0.09, fy, Math.sin(a) * r + Math.sin(fa) * 0.09, 0.13, 0.035, 0.055, fa, F.col(t % 2 ? 'leaf' : 'leafDark'), 'plant');
+        }
+      }
+    } else {
+      // Sculpted gnarled Oidong cloud-pine bonsai with woody trunk, forked limbs & flat needle pads (never a dummy sphere blob!)
+      F.rod(0, 0.49, 0, 0.05, 0.74, -0.03, 0.042, F.col('woodDark'), 'timber');
+      const boughs = [[0.05, 0.72, -0.03, -0.18, 0.94, 0.10, 0.22], [0.05, 0.74, -0.03, 0.19, 1.04, -0.08, 0.20], [0.03, 0.68, -0.02, 0.02, 0.86, -0.20, 0.18], [0.04, 0.74, -0.03, -0.04, 1.18, 0.03, 0.21]];
+      for (let b = 0; b < boughs.length; b++) {
+        const q = boughs[b];
+        F.rod(q[0], q[1], q[2], q[3], q[4], q[5], 0.022, F.col('woodDark'), 'timber');
+        F.ell(q[3], q[4] + 0.03, q[5], q[6], 0.065, q[6] * 0.88, b * 0.8, F.col(b % 2 ? 'leaf' : 'leafDark'), 'plant');
+        F.ell(q[3] * 0.85, q[4] + 0.075, q[5] * 0.85, q[6] * 0.68, 0.05, q[6] * 0.65, b * 1.1, F.col('leaf'), 'plant');
+      }
+    }
   }
 });
 FURN({
@@ -511,7 +528,7 @@ FURN({
     for (const y of ys) F.rod(-0.95, y, 0, 0.95, y, 0, 0.022, F.shade(wood, 0.08), 'wood');
     if (F.variant === 0) for (const y of ys) for (let i = 0; i < 6; i++) F.box(-0.75 + i * 0.3, y - 0.36, 0, 0.26, 0.34, 0.006, 0, F.shade(F.col('paper'), (i % 3) * 0.03), 'cloth');
     if (F.variant === 1) { const c = F.cols(['clothSaffron', 'clothMaroon', 'clothIvory']);
-      for (let r = 0; r < 3; r++) for (let i = 0; i < 2; i++) F.box(-0.45 + i * 0.9, ys[r] - 0.55, 0, 0.82, 0.54, 0.01, 0, c[(r + i) % 3], 'cloth'); }
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 2; i++) F.box(-0.45 + i * 0.9, ys[r] - 0.48, (r - 1) * 0.012, 0.82, 0.47, 0.008, 0, c[(r + i) % 3], 'cloth'); }
     if (F.variant === 2) for (const y of ys) for (let i = 0; i < 7; i++) { const x = -0.78 + i * 0.26; F.rod(x, y, 0, x, y - 0.12, 0, 0.008, F.col('clothGoldBand'), 'rope');
       F.cone(x, y - 0.42, 0, 0.07, 0.3, 0, F.shade(F.col('leaf'), (i % 3) * 0.06 - 0.06), 'plant'); }
   }

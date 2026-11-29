@@ -89,9 +89,65 @@ func _ensure_stream_at(x: float, z: float) -> void:
 		stream.threaded = was
 
 
+func _bridge_deck_y_at(x: float, z: float) -> float:
+	if stream == null:
+		return NAN
+	var best_y := NAN
+	var groups: Array = [stream.places_open.values(), stream.chunks.values()]
+	for grp in groups:
+		for w_raw in grp:
+			var w := w_raw as Node3D
+			if w == null:
+				continue
+			var d_mi := w.get_node_or_null("Buckets/BridgeDeck") as MeshInstance3D
+			if d_mi == null or d_mi.mesh == null:
+				continue
+			var p_loc := stream.local(x, 0.0, z) - w.position - d_mi.position
+			var ab := d_mi.get_aabb()
+			if p_loc.x < ab.position.x - 0.25 or p_loc.x > ab.end.x + 0.25 or p_loc.z < ab.position.z - 0.25 or p_loc.z > ab.end.z + 0.25:
+				continue
+			var faces := d_mi.mesh.get_faces()
+			var nf := faces.size()
+			var i := 0
+			while i + 2 < nf:
+				var a := faces[i]
+				var b := faces[i + 1]
+				var c := faces[i + 2]
+				i += 3
+				var min_x := minf(a.x, minf(b.x, c.x)) - 0.04
+				var max_x := maxf(a.x, maxf(b.x, c.x)) + 0.04
+				if p_loc.x < min_x or p_loc.x > max_x:
+					continue
+				var min_z := minf(a.z, minf(b.z, c.z)) - 0.04
+				var max_z := maxf(a.z, maxf(b.z, c.z)) + 0.04
+				if p_loc.z < min_z or p_loc.z > max_z:
+					continue
+				var nrm := (b - a).cross(c - a)
+				if absf(nrm.y) < 0.25 * nrm.length():
+					continue
+				var v0 := Vector2(c.x - a.x, c.z - a.z)
+				var v1 := Vector2(b.x - a.x, b.z - a.z)
+				var v2 := Vector2(p_loc.x - a.x, p_loc.z - a.z)
+				var den := v0.x * v1.y - v1.x * v0.y
+				if absf(den) < 1e-5:
+					continue
+				var inv_d := 1.0 / den
+				var u := (v2.x * v1.y - v1.x * v2.y) * inv_d
+				var v := (v0.x * v2.y - v2.x * v0.y) * inv_d
+				if u >= -0.02 and v >= -0.02 and (u + v) <= 1.02:
+					var hit_y_loc := a.y + u * (c.y - a.y) + v * (b.y - a.y) + w.position.y + d_mi.position.y
+					var reg_y := float(stream.region(Vector3(p_loc.x, hit_y_loc, p_loc.z))[1])
+					if not is_finite(best_y) or reg_y > best_y:
+						best_y = reg_y
+	return best_y
+
+
 func _surface_y_at(x: float, z: float) -> float:
 	var h := stream.height_at(x, z)
 	var base_y := h if is_finite(h) else 0.0
+	var bdeck_y := _bridge_deck_y_at(x, z)
+	if is_finite(bdeck_y) and bdeck_y > base_y + 0.05:
+		return bdeck_y
 	if is_inside_tree() and get_world_3d() != null:
 		var sp := get_world_3d().direct_space_state
 		# First probe near ground height (base_y + 5.2 m) so archways & gatehouses overhead never kidnap ground spawns!
@@ -120,8 +176,8 @@ func start_at(x: float, z: float) -> void:
 	stream.threaded = false
 	stream.update(Vector2(x, z), LOAD_R, KEEP_R)
 	stream.threaded = was
-	var h := stream.height_at(x, z)
-	walker.position = stream.local(x, (h if is_finite(h) else 0.0) + HEIGHT, z)
+	var sy := _surface_y_at(x, z)
+	walker.position = stream.local(x, (sy if is_finite(sy) else 0.0) + HEIGHT * 0.5 + 0.08, z)
 	walker.velocity = Vector3.ZERO
 	_follow(true)
 	stream.refresh_flora_at(cam_region())
@@ -392,7 +448,7 @@ func _physics_process(dt: float) -> void:
 	_anim_t += dt
 	stream.update_monastery_anim(_anim_t)
 	_grass_t += dt
-	if _grass_t >= 0.10:
+	if _grass_t >= 0.25:
 		_grass_t = 0.0
 		if stream.threaded:
 			stream.request_grass_async(cam_region())

@@ -2,7 +2,7 @@
 // flat mesh at the level), drawn as WATER.drawStill draws it (core/water/51-core-water-kinds.js): the sky in it (the
 // WorldEnvironment's), a faint ripple and a fountain's rings (wk_still_n; twin WATER.stillNormal).
 shader_type spatial;
-render_mode blend_mix, cull_back, depth_draw_opaque;
+render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water_kinds.gdshaderinc"
@@ -34,6 +34,7 @@ void fragment() {
 	vec3 n = n4.xyz;
 	if (bk_on) n = wb_breakup(n, v_p);
 	vec3 vn = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	if (!FRONT_FACING) vn = -vn;
 	NORMAL = vn;
 	float ndv = clamp(dot(vn, VIEW), 0.0, 1.0);
 	float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);

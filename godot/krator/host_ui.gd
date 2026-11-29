@@ -6,6 +6,8 @@
 class_name KratorHostUI
 extends CanvasLayer
 
+const KratorSelectionStatusScript := preload("res://krator/selection_status.gd")
+
 signal case_selected(index_path: String)
 signal poi_selected(poi: Dictionary)
 signal walk_toggled(on: bool)
@@ -68,6 +70,7 @@ var detail_title: Label
 var detail_lbl: Label
 var btn_copy_detail: Button
 var poly_bar: HBoxContainer
+var status_window: PanelContainer = null
 
 var tooltip_panel: PanelContainer
 var tooltip_lbl: Label
@@ -485,6 +488,10 @@ func _build_ui() -> void:
 	b_cp.pressed.connect(func(): poly_action.emit("copy"))
 	poly_bar.add_child(b_cp)
 
+	# ---------------- Lower-left Selected Object & NPC Status Window
+	status_window = KratorSelectionStatusScript.new()
+	add_child(status_window)
+
 	# ---------------- Bottom-right Minimap dock (core/minimap twin)
 	minimap_panel = PanelContainer.new()
 	minimap_panel.name = "MinimapPanel"
@@ -573,14 +580,19 @@ func _build_ui() -> void:
 
 
 func _place_minimap() -> void:
-	if minimap_panel == null:
-		return
-	minimap_panel.reset_size()
 	var vp := get_viewport()
 	if vp == null:
 		return
 	var vs := vp.get_visible_rect().size
-	minimap_panel.position = vs - minimap_panel.size - Vector2(12, 12)
+	if minimap_panel != null:
+		minimap_panel.reset_size()
+		minimap_panel.position = vs - minimap_panel.size - Vector2(12, 12)
+	if status_window != null and status_window.has_method("place_bottom_left"):
+		status_window.call("place_bottom_left")
+	if detail_panel != null:
+		detail_panel.reset_size()
+		var dsz := detail_panel.get_combined_minimum_size()
+		detail_panel.position = Vector2(12.0, maxf(12.0, vs.y - maxf(detail_panel.size.y, dsz.y) - 12.0))
 
 
 func set_minimap_open(on: bool) -> void:
@@ -612,7 +624,10 @@ func set_chrome_visible(vis: bool) -> void:
 	chrome_visible = vis
 	left_panel.visible = vis
 	right_panel.visible = vis
-	detail_panel.visible = vis and (active_tool == "inspect" or active_tool == "poly")
+	var sw_active: bool = status_window != null and bool(status_window.get("has_selection")) and active_tool != "poly"
+	detail_panel.visible = vis and (active_tool == "poly" or (active_tool == "inspect" and not sw_active))
+	if status_window != null:
+		status_window.visible = vis and sw_active
 	if tooltip_panel != null and not vis:
 		tooltip_panel.visible = false
 	if minimap_panel != null:
@@ -699,7 +714,10 @@ func _set_tool_ui(t: String, emit_sig := true) -> void:
 	btn_poly.button_pressed = (t == "poly")
 	_syncing = false
 	poly_bar.visible = (t == "poly")
-	detail_panel.visible = chrome_visible and (t == "inspect" or t == "poly")
+	var sw_on: bool = status_window != null and bool(status_window.get("has_selection")) and t != "poly"
+	detail_panel.visible = chrome_visible and (t == "poly" or (t == "inspect" and not sw_on))
+	if status_window != null:
+		status_window.visible = chrome_visible and sw_on
 	if t != "inspect":
 		hide_tooltip()
 	if t == "inspect":

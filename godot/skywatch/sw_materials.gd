@@ -134,7 +134,7 @@ func build_all(repo_root: String) -> void:
 	mats["brass"] = _make_pbr_metal(Color(0.88, 0.68, 0.28), 0.92, 0.22)
 	mats["brass_dark"] = _make_pbr_metal(Color(0.54, 0.40, 0.18), 0.86, 0.34)
 	mats["copper_tube"] = _make_pbr_metal(Color(0.76, 0.44, 0.26), 0.88, 0.26)
-	mats["iron_rail"] = _make_pbr_metal(Color(0.18, 0.20, 0.23), 0.78, 0.42)
+	mats["iron_rail"] = _make_pbr_metal(Color(0.34, 0.37, 0.42), 0.42, 0.48)
 	mats["cane_wicker"] = _make_pbr_metal(Color(0.76, 0.62, 0.36), 0.0, 0.78)
 	mats["palm_paper"] = _make_pbr_metal(Color(0.88, 0.80, 0.58), 0.0, 0.74)
 	mats["cotton_cream"] = _make_pbr_metal(Color(0.93, 0.89, 0.81), 0.0, 0.84)
@@ -341,7 +341,8 @@ void fragment() {
 		vec3 dp_loc = vec3(0.0, -nx.y, nx.x * sign(ln.x)) * bw.x
 		            + vec3(ny.x, 0.0, ny.y) * bw.y
 		            + vec3(nz.x * sign(ln.z), -nz.y, 0.0) * bw.z;
-		vec3 dp_view = mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * dp_loc;
+		mat3 m_rot = mat3(normalize(MODEL_MATRIX[0].xyz), normalize(MODEL_MATRIX[1].xyz), normalize(MODEL_MATRIX[2].xyz));
+		vec3 dp_view = mat3(VIEW_MATRIX) * m_rot * dp_loc;
 		NORMAL = normalize(NORMAL + dp_view * 0.55);
 	}
 }
@@ -1215,14 +1216,32 @@ void fragment() {
 
 	float road_k = clamp(v_col.r, 0.0, 1.0);
 	float wet_k = clamp(v_col.g, 0.0, 1.0);
+	float field_k = clamp(v_col.b, 0.0, 1.0);
 
 	vec3 surf = mix(cliff_col, lush_grass, moss_ledge);
-	vec3 path_col = mix(vec3(0.46, 0.38, 0.30), vec3(0.58, 0.48, 0.38), n_det) * mix(0.88, 1.12, rt.r);
+	// Ploughed alpine farm terraces: rich dark loam furrows alternating with golden frostoat & emerald tuber strips!
+	float patch_id = hash2(floor((v_wp.xz + vec2(6.0, 3.0)) / vec2(26.0, 18.0)));
+	float furrow = 0.5 + 0.5 * sin((patch_id > 0.5 ? v_wp.z : v_wp.x) * 6.8 + n_det * 1.1);
+	vec3 loam_dark = vec3(0.16, 0.11, 0.075);
+	vec3 crop_gold = vec3(0.42, 0.34, 0.13);
+	vec3 crop_herb = vec3(0.17, 0.34, 0.11);
+	vec3 ridge_tint = patch_id > 0.62 ? crop_gold : (patch_id > 0.28 ? crop_herb : mix(loam_dark * 1.45, crop_gold, 0.45));
+	vec3 field_col = mix(loam_dark, ridge_tint, smoothstep(0.28, 0.82, furrow));
+	surf = mix(surf, field_col, field_k * moss_ledge);
+
+	// Dressed mountain-pass highway cobbles & warm sandstone border kerbs
+	vec2 cob_uv = v_wp.xz * vec2(1.45, 1.15);
+	vec2 cob_f = abs(fract(cob_uv + vec2(fract(floor(cob_uv.y) * 0.5), 0.0)) - 0.5);
+	float mortar = smoothstep(0.41, 0.48, max(cob_f.x, cob_f.y));
+	float kerb_band = smoothstep(0.18, 0.42, road_k) * (1.0 - smoothstep(0.55, 0.80, road_k));
+	vec3 path_col = mix(vec3(0.46, 0.38, 0.30), vec3(0.59, 0.49, 0.39), n_det) * mix(0.88, 1.12, rt.r);
+	path_col = mix(path_col, vec3(0.26, 0.21, 0.17), mortar * 0.42);
+	path_col = mix(path_col, vec3(0.66, 0.55, 0.42), kerb_band * 0.55);
 	surf = mix(surf, path_col, road_k);
 	surf = mix(surf, surf * vec3(0.42, 0.48, 0.50), wet_k * 0.75);
 
 	ALBEDO = surf;
-	ROUGHNESS = mix(mix(0.86, 0.78, moss_ledge), 0.22, wet_k);
+	ROUGHNESS = mix(mix(mix(0.86, 0.78, moss_ledge), 0.92, field_k), 0.22, wet_k);
 	SPECULAR = mix(0.35, 0.65, wet_k);
 }
 """

@@ -124,15 +124,21 @@ static func road_marks(roads: Array, at: Vector3, reach: float) -> Array:
 			continue
 		var sd := KRand.child(9127, str(rd.get("id", "")))
 		var street := str(rd.get("kind", "")) == "village"
+		var spans: Array = rd.get("spans", [])
 		var carry := 0.0
 		var mark_i := 0
 		for i in pts.size() - 1:
+			var on_bridge := false
+			for sp in spans:
+				if sp is Array and sp.size() >= 2 and i >= int(sp[0]) - 1 and i <= int(sp[1]):
+					on_bridge = true
+					break
 			var a := Vector3(float(pts[i][0]), float(pts[i][2]), float(pts[i][1]))
 			var b := Vector3(float(pts[i + 1][0]), float(pts[i + 1][2]), float(pts[i + 1][1]))
 			var seg := a.distance_to(b)
 			if seg < 0.01:
 				continue
-			var near := Vector2(a.x - at.x, a.z - at.z).length_squared() < r2 or Vector2(b.x - at.x, b.z - at.z).length_squared() < r2
+			var near := (not on_bridge) and (Vector2(a.x - at.x, a.z - at.z).length_squared() < r2 or Vector2(b.x - at.x, b.z - at.z).length_squared() < r2)
 			var t := ROAD_STEP - carry
 			while t <= seg:
 				if near:

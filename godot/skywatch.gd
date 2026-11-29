@@ -16,6 +16,11 @@ const SkywatchTerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
 const SkywatchCitadelBuilder := preload("res://skywatch/sw_citadel_builder.gd")
 const SkywatchTownBuilder := preload("res://skywatch/sw_town_builder.gd")
 const SkywatchEyepieceCanvas := preload("res://skywatch/sw_eyepiece_canvas.gd")
+const KratorUnderwaterFx := preload("res://krator/underwater_fx.gd")
+const KratorInteractPrompt := preload("res://krator/interact_prompt.gd")
+const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KratorNpcTalk := preload("res://krator/npc_talk.gd")
+const SkywatchSimLayerScript := preload("res://skywatch/sw_sim_layer.gd")
 
 const LIGHTING_CYCLE: Array[String] = ["auto", "electrified", "traditional", "off"]
 
@@ -50,15 +55,26 @@ var buildings_visible: bool = true
 var minarets_visible: bool = true
 var placards_visible: bool = false
 var sdfgi_on: bool = false
-var clock_rate: float = 0.0
+var clock_rate: float = 1.0
+@export var enable_placeholder_crowd: bool = true
+
 var _atm_clock: float = 0.0
 var _active_lights_count: int = 0
+var _underwater_fx: Node = null
+var _interact_hud: CanvasLayer = null
+var sim_crowd: Node3D = null
+var sim_layer: Node3D = null
+var _npc_talk: CanvasLayer = null
+var _last_sky_update_h: float = -999.0
+var _last_sky_update_d: float = -99999.0
+var _cached_planets: Array = []
+var _cached_moon_rep: Dictionary = {}
 
 # Walker & Camera
 var walker: CharacterBody3D = null
 var walker_mesh: MeshInstance3D = null
 var cam: Camera3D = null
-var walk_mode: bool = false
+var walk_mode: bool = true
 var first_person: bool = true
 var speed_mult: float = 1.0
 var yaw: float = 0.0
@@ -67,6 +83,9 @@ var tp_dist: float = 5.5
 var _vel_y: float = 0.0
 var _dragging_look: bool = false
 var _dragging_pan: bool = false
+var _lmb_down_look: bool = false
+var _mouse_captured_for_drag: bool = false
+var _drag_saved_mouse_pos: Vector2 = Vector2.ZERO
 var _press_pos: Vector2 = Vector2.ZERO
 var _walk_target_active: bool = false
 var _walk_target_xz: Vector2 = Vector2.ZERO
@@ -88,7 +107,7 @@ var walkup_prompt_btn: Button = null
 var almanac_opt: OptionButton = null
 var almanac_readout_lbl: Label = null
 
-# Cursor Pin, Inspector & Polygon Measure
+# Cursor Pin, Selection Status Window, Inspector & Polygon Measure
 var has_pin: bool = false
 var pin_pos: Vector3 = Vector3.ZERO
 var pin_node: Node3D = null
@@ -96,6 +115,9 @@ var poly_pts: Array[Vector3] = []
 var poly_node: Node3D = null
 var _inspect_locked: bool = false
 var _last_inspect: Dictionary = {}
+var _selected_target: Dictionary = {}
+var _selection_ring: MeshInstance3D = null
+var _status_refresh_acc: float = 99.0
 
 # UI Buttons
 var btn_eyepiece: Button = null
@@ -105,6 +127,11 @@ var btn_door_near: Button = null
 var btn_light_mode: Button = null
 var btn_minarets: Button = null
 var btn_placards: Button = null
+var btn_sim_hud: Button = null
+var sim_hud_panel: PanelContainer = null
+var sim_hud_lbl: Label = null
+var sim_hud_open: bool = false
+var _sim_ui_acc: float = 99.0
 var status_line_lbl: Label = null
 
 # CLI / Batch Screenshot State
@@ -165,6 +192,14 @@ func _ready() -> void:
 	_register_pois_and_eyepieces()
 	_setup_ui()
 	_setup_reticle_overlay()
+	_interact_hud = KratorInteractPrompt.new()
+	_interact_hud.suppressed = _cli_hide_ui
+	add_child(_interact_hud)
+	if enable_placeholder_crowd and sim_crowd != null:
+		_npc_talk = KratorNpcTalk.new()
+		_npc_talk.suppressed = _cli_hide_ui
+		add_child(_npc_talk)
+		_npc_talk.setup(sim_crowd, cam, walker_mesh)
 	_apply_initial_view_and_cli()
 
 
@@ -205,6 +240,8 @@ func _parse_cli_args() -> void:
 			_cli_day = float(a.substr(6))
 		elif a == "--hide-ui":
 			_cli_hide_ui = true
+		elif a == "--no-crowd":
+			enable_placeholder_crowd = false
 		elif a.begins_with("--lighting="):
 			_cli_lighting = a.substr(11).strip_edges().to_lower()
 		elif a.begins_with("--doors="):
@@ -231,9 +268,9 @@ func _setup_sky() -> void:
 	sky.name = "KratorSky"
 	sky.site_px = SkywatchCelestial.SITE_PX
 	sky.pressure = 0.994
-	sky.cover = 0.16
-	sky.hour = 15.2
-	sky.day = 45.0
+	sky.cover = 0.12
+	sky.hour = 23.5
+	sky.day = 44.0
 	sky.running = false
 	add_child(sky)
 
@@ -260,7 +297,7 @@ func _setup_sky() -> void:
 		env.glow_bloom = 0.08
 	if sky.sun != null:
 		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-		sky.sun.directional_shadow_max_distance = 1200.0
+		sky.sun.directional_shadow_max_distance = 420.0
 		sky.sun.shadow_bias = 0.03
 
 
@@ -315,6 +352,22 @@ func _setup_world() -> void:
 	town_builder = SkywatchTownBuilder.new()
 	town_builder.build_town(town_root, people_root, placards_root, citadel_builder, mat_lib)
 	citadel_builder.upgrade_all_doors_to_jimjam_pbr()
+	citadel_builder.batch_static_architecture(citadel_root, minarets_root)
+	if enable_placeholder_crowd:
+		sim_crowd = KratorSimCrowdScript.make_skywatch(Callable(self, "height_at"))
+		people_root.add_child(sim_crowd)
+	var st_init: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
+	sim_layer = SkywatchSimLayerScript.new()
+	people_root.add_child(sim_layer)
+	sim_layer.call("setup_simulation", terrain_builder, citadel_builder, town_builder, celestial, sim_crowd, sky.day, sky.hour, st_init)
+	# Keep `Chai Karavan Hausu` & `Mesa Basement Freight Portal` doorways open during active hours so Chotu, Phil, carts & porters pass freely!
+	for d_v: Variant in (door_rig.get("doors", []) as Array):
+		var d_ent: Dictionary = d_v as Dictionary
+		var d_id_s: String = str(d_ent.get("id", ""))
+		if str(d_ent.get("building_name", "")).contains("Chai Karavan") or d_id_s.contains("jj_tavern") or d_id_s.contains("mesa_basement_cart_door"):
+			d_ent["target"] = 1.0
+			d_ent["open"] = 1.0
+			KratorKitDoors.tick(door_rig, 0.05)
 	placed_lots = citadel_builder.placed_records
 
 	for k_t: String in terrain_builder.stats.keys():
@@ -323,9 +376,9 @@ func _setup_world() -> void:
 		stats[k_c] = citadel_builder.stats[k_c]
 	for k_tw: String in town_builder.stats.keys():
 		stats[k_tw] = town_builder.stats[k_tw]
+	stats["sim_population"] = int((sim_layer.get("metrics") as Dictionary).get("population", 0))
 
 	# Initial celestial mechanism sync
-	var st_init: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
 	celestial.update_all(st_init, 0.0, 1.0)
 	var sa0: float = _current_sun_alt_rad()
 	mat_lib.update_time_of_day(sa0, false)
@@ -365,6 +418,8 @@ func _setup_walker_and_camera() -> void:
 	cam.far = 36000.0
 	cam.current = true
 	add_child(cam)
+	_underwater_fx = KratorUnderwaterFx.new()
+	cam.add_child(_underwater_fx)
 
 	pin_node = Node3D.new()
 	pin_node.name = "CursorPin"
@@ -384,6 +439,22 @@ func _setup_walker_and_camera() -> void:
 	poly_node.name = "PolyTool3D"
 	add_child(poly_node)
 
+	_selection_ring = MeshInstance3D.new()
+	_selection_ring.name = "SelectionRing3D"
+	_selection_ring.visible = false
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.56
+	torus.outer_radius = 0.68
+	torus.rings = 28
+	torus.ring_segments = 8
+	_selection_ring.mesh = torus
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.albedo_color = Color(0.98, 0.80, 0.32, 0.92)
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_selection_ring.material_override = ring_mat
+	add_child(_selection_ring)
+
 
 func _register_pois_and_eyepieces() -> void:
 	poi_list.clear()
@@ -395,6 +466,18 @@ func _register_pois_and_eyepieces() -> void:
 	var mn_al: Dictionary = celestial.alignments["moons"] as Dictionary
 
 	var canonical_views: Array = [
+		{
+			"label": "[Walk] Six-Moon Night at the Sacred Hearth & Grand Stairs",
+			"raw_name": "Sacred Hearth Spawn",
+			"walk": true,
+			"walk_pos": Vector3(-2.6, 4.66, 102.5),
+			"yaw_deg": -4.5,
+			"pitch_deg": 26.5,
+			"eye": Vector3(-2.6, 6.28, 102.5),
+			"target": Vector3(6.0, 56.0, 0.0),
+			"day": 44.0,
+			"hour": 23.5,
+		},
 		{
 			"label": "[View] Cosmo-Mesa & Jimjam Caravan Town Hero Vista",
 			"raw_name": "Overview",
@@ -418,6 +501,30 @@ func _register_pois_and_eyepieces() -> void:
 			"target": Vector3(44.0, 11.5, 234.0),
 			"day": 45.0,
 			"hour": 15.6,
+		},
+		{
+			"label": "[View] Walled Karavan-Peṭ, Four Gates & Outlying Farms",
+			"raw_name": "Walled Town Overview",
+			"eye": Vector3(-168.0, 112.0, 418.0),
+			"target": Vector3(8.0, 6.0, 258.0),
+			"day": 45.0,
+			"hour": 15.6,
+		},
+		{
+			"label": "[View] Mesa-Entrance Defensive Perimeter & Stream Water-Gates",
+			"raw_name": "Mesa Perimeter",
+			"eye": Vector3(-108.0, 58.0, 188.0),
+			"target": Vector3(-8.0, 12.0, 96.0),
+			"day": 45.0,
+			"hour": 15.4,
+		},
+		{
+			"label": "[View] Royal Jimjam Pass Highway & Terraced Crop Fields",
+			"raw_name": "Pass Highway",
+			"eye": Vector3(-24.0, 32.0, 448.0),
+			"target": Vector3(8.0, 6.0, 324.0),
+			"day": 45.0,
+			"hour": 16.0,
 		},
 		{
 			"label": "[View] Natural Mesa Crown — Residence Halls & Central Tower",
@@ -606,6 +713,8 @@ func _setup_ui() -> void:
 	host_ui.minimap_picked.connect(_on_minimap_picked)
 	host_ui.btn_copy_cam.pressed.connect(_copy_view_json)
 	host_ui.btn_copy_xz.pressed.connect(_copy_xz_json)
+	if host_ui.status_window != null and host_ui.status_window.has_signal("closed"):
+		host_ui.status_window.connect("closed", func() -> void: clear_selected_target())
 
 	# Row 1: Observatory Native Controls (Eyepiece `T`, Sightlines `B`, Doors `O`/`E`, Lighting `L`, Minarets, Labels)
 	var r_obs := HBoxContainer.new()
@@ -648,6 +757,37 @@ func _setup_ui() -> void:
 		placards_root.visible = on
 	)
 	r_obs.add_child(btn_placards)
+
+	btn_sim_hud = KratorHostUI._make_btn("Sim: 420 (N)", "Show / hide live 420-Citizen Village Sim, Needs, Carts & Warehouse Stocks (N)", true)
+	btn_sim_hud.button_pressed = false
+	btn_sim_hud.toggled.connect(func(on: bool) -> void: set_sim_hud_open(on))
+	r_obs.add_child(btn_sim_hud)
+
+	sim_hud_panel = PanelContainer.new()
+	sim_hud_panel.name = "VillageSimHudPanel"
+	sim_hud_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	sim_hud_panel.offset_left = -660.0
+	sim_hud_panel.offset_right = -14.0
+	sim_hud_panel.offset_top = 150.0
+	sim_hud_panel.offset_bottom = 336.0
+	sim_hud_panel.visible = false
+	var sim_sb := StyleBoxFlat.new()
+	sim_sb.bg_color = Color(0.07, 0.06, 0.05, 0.92)
+	sim_sb.border_color = Color(0.88, 0.70, 0.30, 0.90)
+	sim_sb.set_border_width_all(1)
+	sim_sb.set_corner_radius_all(6)
+	sim_sb.content_margin_left = 12
+	sim_sb.content_margin_right = 12
+	sim_sb.content_margin_top = 8
+	sim_sb.content_margin_bottom = 8
+	sim_hud_panel.add_theme_stylebox_override("panel", sim_sb)
+	host_ui.add_child(sim_hud_panel)
+
+	sim_hud_lbl = Label.new()
+	sim_hud_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sim_hud_lbl.add_theme_font_size_override("font_size", 11)
+	sim_hud_lbl.add_theme_color_override("font_color", Color(0.95, 0.89, 0.74))
+	sim_hud_panel.add_child(sim_hud_lbl)
 
 	# Row 2: Jimjam Astrological Almanac & Sacred Celestial Date Setter!
 	var r_alm := HBoxContainer.new()
@@ -866,29 +1006,49 @@ func _populate_minimap() -> void:
 	mm.clear()
 	if host_ui.minimap_title != null:
 		host_ui.minimap_title.text = "SKYWATCH SUMMIT (+3,817.3 m)"
-	mm.set_frame(-220.0, 220.0, -180.0, 315.0)
+	mm.set_frame(-250.0, 250.0, -180.0, 515.0)
 
 	# Summit elevation backdrop
-	var gsz: int = 96
+	var gsz: int = 104
 	var simg := Image.create(gsz, gsz, false, Image.FORMAT_RGBA8)
 	for iy: int in range(gsz):
-		var wz: float = lerpf(-180.0, 315.0, (float(iy) + 0.5) / float(gsz))
+		var wz: float = lerpf(-180.0, 515.0, (float(iy) + 0.5) / float(gsz))
 		for ix: int in range(gsz):
-			var wx: float = lerpf(-220.0, 220.0, (float(ix) + 0.5) / float(gsz))
+			var wx: float = lerpf(-250.0, 250.0, (float(ix) + 0.5) / float(gsz))
 			var h: float = height_at(wx, wz)
 			var t: float = clampf((h + 24.0) / 115.0, 0.0, 1.0)
 			var c := Color(0.14, 0.26, 0.14).lerp(Color(0.56, 0.36, 0.24), pow(t, 0.75))
+			if terrain_builder != null and terrain_builder.field_mask_at(wx, wz) > 0.25:
+				c = c.lerp(Color(0.46, 0.40, 0.18), 0.55)
 			if int(floorf(h / 12.0)) % 2 == 0:
 				c = c.lightened(0.05)
 			simg.set_pixel(ix, iy, c)
 	mm.relief_img = simg
 	mm.relief_tex = ImageTexture.create_from_image(simg)
-	mm.relief_frame = [-220.0, 220.0, -180.0, 315.0]
+	mm.relief_frame = [-250.0, 250.0, -180.0, 515.0]
 
-	# Main Processional & Caravan Highway
-	mm.add_strip(Vector2(0.0, 62.0), Vector2(0.0, 300.0), 10.0, {"tag": "road", "name": "Royal Processional & Caravan Highway", "y": 2.0})
-	mm.add_strip(Vector2(-48.0, 204.0), Vector2(48.0, 204.0), 6.0, {"tag": "road", "name": "North Bazaar Cross-Lane", "y": 2.0})
-	mm.add_strip(Vector2(-48.0, 246.0), Vector2(48.0, 246.0), 6.0, {"tag": "road", "name": "South Bazaar Cross-Lane", "y": 2.0})
+	# Main Processional, Bazaar & Sweeping Royal Jimjam Pass Highway (`z = 62..510 m`)
+	mm.add_strip(Vector2(0.0, 62.0), Vector2(0.0, 344.0), 10.0, {"tag": "road", "name": "Royal Processional & Bazaar Highway", "y": 2.0})
+	for hi: int in range(16):
+		var hz0: float = lerpf(344.0, 510.0, float(hi) / 16.0)
+		var hz1: float = lerpf(344.0, 510.0, float(hi + 1) / 16.0)
+		mm.add_strip(
+			Vector2(SkywatchTerrainFlora.highway_center_x(hz0), hz0),
+			Vector2(SkywatchTerrainFlora.highway_center_x(hz1), hz1),
+			9.0, {"tag": "road", "name": "Royal Jimjam Pass Highway", "y": 1.5}
+		)
+	mm.add_strip(Vector2(-220.0, 276.0), Vector2(220.0, 276.0), 7.5, {"tag": "road", "name": "West-East Gate & Farmstead Avenue", "y": 2.0})
+	mm.add_strip(Vector2(-86.0, 204.0), Vector2(86.0, 204.0), 5.5, {"tag": "road", "name": "North Bazaar Cross-Lane", "y": 2.0})
+	mm.add_strip(Vector2(-86.0, 314.0), Vector2(86.0, 314.0), 5.5, {"tag": "road", "name": "South Ward Cross-Lane", "y": 2.0})
+
+	# Unified Defensive Perimeter enclosing `Karavan-Peṭ` (`x = -96..+96, z = 168..336`) AND the Mesa Entrance (`x = ±48, z = 48..168`)!
+	mm.add_strip(Vector2(-96.0, 168.0), Vector2(-48.0, 168.0), 5.5, {"tag": "building", "name": "NW Shoulder Wall & Priory Forest Gate", "y": 4.2})
+	mm.add_strip(Vector2(48.0, 168.0), Vector2(96.0, 168.0), 5.5, {"tag": "building", "name": "NE Shoulder Curtain Wall", "y": 4.2})
+	mm.add_strip(Vector2(-48.0, 168.0), Vector2(-48.0, 48.0), 5.5, {"tag": "building", "name": "West Mesa-Entrance Curtain & Water-Gate", "y": 4.5})
+	mm.add_strip(Vector2(48.0, 168.0), Vector2(48.0, 48.0), 5.5, {"tag": "building", "name": "East Mesa-Entrance Curtain & Water-Gate", "y": 4.5})
+	mm.add_strip(Vector2(-96.0, 336.0), Vector2(96.0, 336.0), 5.5, {"tag": "building", "name": "South Town Wall & Royal Highway Gate", "y": 4.2})
+	mm.add_strip(Vector2(-96.0, 168.0), Vector2(-96.0, 336.0), 5.5, {"tag": "building", "name": "West Town Wall & Goldroot Gate", "y": 4.2})
+	mm.add_strip(Vector2(96.0, 168.0), Vector2(96.0, 336.0), 5.5, {"tag": "building", "name": "East Town Wall & Orchard Gate", "y": 4.2})
 
 	# Summit-Spring Stream & Plunge Pools
 	for i: int in range(24):
@@ -911,10 +1071,16 @@ func _populate_minimap() -> void:
 	mm.add_disc(0.0, 0.0, 18.0, {"tag": "arcology", "name": "Raja's Eye Summit Observatory", "y": 8.0})
 	mm.add_disc(0.0, 81.5, 22.0, {"tag": "floor", "name": "Pilgrim Forecourt & Sacred Hearth", "y": 3.0})
 
-	# Outer-Gate Caravan & Service Town (`Kāravān-Pēt`)
-	mm.add_disc(34.0, 228.0, 15.0, {"tag": "arcology", "name": "Royal Pass Caravanserai", "y": 3.5})
-	for tw_b: Array in [[-24.0, 218.0, "Chai & Caravan Inn"], [23.0, 184.0, "Brass & Optics Guild"], [-22.0, 184.0, "Goldroot Apothecary"], [31.0, 268.0, "Bonded Granary"], [-26.0, 258.0, "Artesian Hammam"]]:
-		mm.add_disc(float(tw_b[0]), float(tw_b[1]), 7.5, {"tag": "building", "name": str(tw_b[2]), "y": 3.2})
+	# Walled Caravan Town (`Karavan-Peṭ`) & Outlying Farmsteads
+	mm.add_disc(53.0, 234.0, 18.0, {"tag": "arcology", "name": "Royal Pass Caravanserai", "y": 3.5})
+	for tw_b: Array in [
+		[-26.5, 214.0, "Chai & Caravan Inn"], [23.0, 183.0, "Brass & Optics Guild"],
+		[-18.5, 176.5, "Goldroot Apothecary"], [-34.0, 308.0, "Pilgrim Coaching Inn"],
+		[31.0, 304.0, "Magistrate's Kacheri"], [68.0, 299.0, "Bonded Customs Warehouse"],
+		[-132.0, 254.0, "West Goldroot Farmstead"], [132.0, 254.0, "East Orchard Farmstead"],
+		[-2.0, 376.0, "South Pass Homestead"],
+	]:
+		mm.add_disc(float(tw_b[0]), float(tw_b[1]), 8.0, {"tag": "building", "name": str(tw_b[2]), "y": 3.2})
 
 	# 7 Skybridges & 7 Aligned Observation-Minarets!
 	for min_v: Variant in celestial.minarets:
@@ -928,7 +1094,10 @@ func _populate_minimap() -> void:
 	mm.add_label(0.0, 26.0, "Sanctuary", {"col": Color(1.0, 0.88, 0.55), "size": 8})
 	mm.add_label(0.0, 82.0, "Hearth Court", {"col": Color(0.95, 0.85, 0.72), "size": 9})
 	mm.add_label(0.0, 154.0, "Natural Arch", {"col": Color(0.78, 0.92, 0.78), "size": 9})
-	mm.add_label(0.0, 226.0, "Karavan-Pet Town", {"col": Color(1.0, 0.86, 0.62), "size": 9})
+	mm.add_label(0.0, 246.0, "Walled Karavan-Pet", {"col": Color(1.0, 0.86, 0.62), "size": 9})
+	mm.add_label(-162.0, 232.0, "West Farms", {"col": Color(0.86, 0.94, 0.66), "size": 8})
+	mm.add_label(162.0, 232.0, "East Farms", {"col": Color(0.86, 0.94, 0.66), "size": 8})
+	mm.add_label(22.0, 415.0, "Royal Pass Hwy", {"col": Color(0.95, 0.84, 0.68), "size": 8})
 	mm.reset_view()
 
 
@@ -987,9 +1156,24 @@ func jump_to_poi_by_name(query: String) -> bool:
 
 func jump_to_poi_dict(pd: Dictionary) -> void:
 	exit_eyepiece()
-	var eye: Vector3 = pd.get("eye", Vector3(-26.0, 14.5, 208.0)) as Vector3
-	var target: Vector3 = pd.get("target", Vector3(0.0, 62.0, 0.0)) as Vector3
-	_pose_camera_look(eye, target)
+	if bool(pd.get("walk", false)):
+		var wp: Vector3 = pd.get("walk_pos", Vector3(4.8, 4.66, 102.5)) as Vector3
+		walk_mode = true
+		if host_ui != null and host_ui.btn_walk != null:
+			host_ui.btn_walk.set_pressed_no_signal(true)
+		var sy: float = _raycast_floor_y(wp.x, wp.z, wp.y + 8.0)
+		walker.global_position = Vector3(wp.x, (sy if is_finite(sy) else wp.y) + 0.12, wp.z)
+		walker.velocity = Vector3.ZERO
+		_vel_y = 0.0
+		walker_mesh.visible = not first_person
+		yaw = deg_to_rad(float(pd.get("yaw_deg", 2.8)))
+		pitch = deg_to_rad(float(pd.get("pitch_deg", 25.5)))
+		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+		cam.rotation = Vector3(pitch, yaw, 0.0)
+	else:
+		var eye: Vector3 = pd.get("eye", Vector3(-26.0, 14.5, 208.0)) as Vector3
+		var target: Vector3 = pd.get("target", Vector3(0.0, 62.0, 0.0)) as Vector3
+		_pose_camera_look(eye, target)
 	if pd.has("day") and _cli_day < -9000.0:
 		sky.day = float(pd["day"])
 	if pd.has("hour") and _cli_hour < 0.0:
@@ -1004,6 +1188,12 @@ func apply_clock_preset(day_val: float, hour_val: float) -> void:
 	sky._update()
 	var st_now: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
 	celestial.update_all(st_now, _atm_clock, 1.0)
+	if sim_layer != null:
+		sim_layer.call("sync_sky_context", day_val, sky.hour, st_now)
+		sim_layer.call("jump_to_clock", day_val, sky.hour)
+		var vw_now: Vector3 = walker.global_position if (walk_mode and walker != null) else (cam.global_position if cam != null else Vector3.ZERO)
+		sim_layer.call("_update_embodiment", vw_now, 0.02, true)
+	_refresh_selection_status_window(true)
 	_refresh_status_line()
 
 
@@ -1231,9 +1421,11 @@ func set_all_doors_open(open_on: bool, instant: bool = false) -> void:
 	_refresh_status_line()
 
 
-func toggle_nearest_door(max_dist: float = 12.0) -> Dictionary:
-	var ref_pos: Vector3 = walker.global_position + Vector3(0.0, 1.1, 0.0) if walk_mode else cam.global_position
-	var toggled: Dictionary = KratorKitDoors.toggle_nearest(door_rig, ref_pos, max_dist)
+func toggle_nearest_door(max_dist: float = 5.2) -> Dictionary:
+	var ref_pos: Vector3 = walker.global_position + Vector3(0.0, 1.0, 0.0) if walk_mode else cam.global_position
+	var ro: Vector3 = cam.global_position
+	var rd: Vector3 = -cam.global_transform.basis.z
+	var toggled: Dictionary = KratorKitDoors.toggle_nearest(door_rig, ref_pos, max_dist, ro, rd)
 	_refresh_status_line()
 	return toggled
 
@@ -1257,7 +1449,8 @@ func set_lighting_mode(mode_name: String) -> void:
 	var sa: float = _current_sun_alt_rad()
 	mat_lib.update_time_of_day(sa, lighting_mode == "off")
 	var cpos_l: Vector3 = cam.global_position if cam != null else Vector3(0.0, 12.0, 220.0)
-	_active_lights_count = citadel_builder.update_lighting(sa, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_l, sa, lighting_mode, _atm_clock)
+	var cur_h_l: float = float(sky.hour) if sky != null else 23.5
+	_active_lights_count = citadel_builder.update_lighting(sa, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_l, sa, lighting_mode, _atm_clock, cur_h_l)
 	_refresh_status_line()
 
 
@@ -1266,16 +1459,27 @@ func cycle_lighting_mode() -> void:
 	set_lighting_mode(LIGHTING_CYCLE[(idx + 1) % LIGHTING_CYCLE.size()])
 
 
+func set_sim_hud_open(on: bool) -> void:
+	sim_hud_open = on
+	if btn_sim_hud != null:
+		btn_sim_hud.set_pressed_no_signal(on)
+	if sim_hud_panel != null:
+		sim_hud_panel.visible = on and (not _cli_hide_ui) and (host_ui == null or host_ui.chrome_visible)
+	if on and sim_hud_lbl != null and sim_layer != null:
+		sim_hud_lbl.text = str(sim_layer.call("format_sim_hud_text", sky.day, sky.hour))
+
+
 func _refresh_status_line() -> void:
 	if status_line_lbl == null:
 		return
-	status_line_lbl.text = "Summit: +%.1f m ASL | %d Walkable Halls | %d Town Bldgs | %d Telescopes | %d Minarets | %d Priests & Folk" % [
+	var pop_n: int = int(stats.get("sim_population", int(stats["priests_and_scholars"]) + int(stats["townsfolk"])))
+	status_line_lbl.text = "Summit: +%.1f m ASL | %d Walkable Halls | %d Town Bldgs | %d Telescopes | %d Minarets | %d Embodied Sim Citizens (N)" % [
 		SkywatchCelestial.SUMMIT_DATUM_ASL,
 		int(stats["walkable_chambers"]),
 		int(stats["town_buildings"]),
 		int(stats["telescopes"]),
 		int(stats["minarets"]),
-		int(stats["priests_and_scholars"]) + int(stats["townsfolk"]),
+		pop_n,
 	]
 
 
@@ -1363,7 +1567,7 @@ func _drop_to_ground() -> void:
 func _raycast_floor_y(x: float, z: float, from_y: float) -> float:
 	var w3d: World3D = get_world_3d()
 	if w3d != null:
-		var q := PhysicsRayQueryParameters3D.create(Vector3(x, maxf(from_y, 145.0), z), Vector3(x, -60.0, z))
+		var q := PhysicsRayQueryParameters3D.create(Vector3(x, from_y, z), Vector3(x, -60.0, z))
 		q.exclude = [walker.get_rid()]
 		var hit: Dictionary = w3d.direct_space_state.intersect_ray(q)
 		if not hit.is_empty():
@@ -1494,6 +1698,176 @@ func _refresh_detail_panel() -> void:
 		host_ui.detail_panel.visible = false
 
 
+func _set_drag_mouse_capture(active: bool) -> void:
+	if active:
+		if not _mouse_captured_for_drag and DisplayServer.get_name() != "headless":
+			_drag_saved_mouse_pos = get_viewport().get_mouse_position()
+			_mouse_captured_for_drag = true
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		if _mouse_captured_for_drag:
+			_mouse_captured_for_drag = false
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			if DisplayServer.get_name() != "headless":
+				get_viewport().warp_mouse(_drag_saved_mouse_pos)
+
+
+func _release_ui_focus_for_3d() -> void:
+	var fo: Control = get_viewport().gui_get_focus_owner()
+	if fo != null and not (fo is LineEdit or fo is TextEdit):
+		fo.release_focus()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_dragging_look = false
+		_dragging_pan = false
+		_lmb_down_look = false
+		_set_drag_mouse_capture(false)
+
+
+func _pick_best_e_interaction() -> Dictionary:
+	if cam == null:
+		return {}
+	var viewer_p: Vector3 = walker.global_position if (walk_mode and walker != null) else cam.global_position
+	var ro: Vector3 = cam.global_position
+	var rd: Vector3 = -cam.global_transform.basis.z
+	var fwd_xz: Vector2 = Vector2(rd.x, rd.z).normalized() if Vector2(rd.x, rd.z).length_squared() > 1e-4 else Vector2.ZERO
+
+	var best: Dictionary = {}
+	var best_score: float = INF
+
+	var vp_sz: Vector2 = get_viewport().get_visible_rect().size
+	var center_hit: Dictionary = _raycast_screen(vp_sz * 0.5) if vp_sz.x > 8.0 else {}
+	var center_col: Object = center_hit.get("collider", null)
+	var center_dist: float = ro.distance_to(center_hit["position"] as Vector3) if not center_hit.is_empty() else INF
+
+	# 1. Door candidate (direct center-ray hit OR forward/close proximity)
+	if center_col is Node and (center_col as Node).has_meta("krator_door_entry") and center_dist <= 3.9:
+		var d_hit_ent: Dictionary = (center_col as Node).get_meta("krator_door_entry")
+		var d_sc_hit: float = center_dist - 1.55
+		if d_sc_hit < best_score:
+			best_score = d_sc_hit
+			best = {"kind": "door", "door": d_hit_ent}
+	else:
+		var near_d: Dictionary = KratorKitDoors.find_nearest(door_rig, viewer_p + Vector3(0.0, 1.0, 0.0), 3.8, ro, rd)
+		if not near_d.is_empty():
+			var dp: Vector3 = KratorKitDoors.door_world_pos(near_d)
+			if absf(dp.y - (viewer_p.y + 1.0)) <= 2.7:
+				var to_d := Vector2(dp.x - viewer_p.x, dp.z - viewer_p.z)
+				var d_door := to_d.length()
+				if d_door <= 3.8:
+					var dot_d := (to_d / d_door).dot(fwd_xz) if (d_door > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
+					if dot_d > 0.12 or d_door < 1.35:
+						var behind_pen: float = 1.25 if dot_d < -0.15 else 0.0
+						var d_sc := d_door - 1.35 * maxf(0.0, dot_d) + behind_pen
+						if d_sc < best_score:
+							best_score = d_sc
+							best = {"kind": "door", "door": near_d}
+
+	# 2. Walk-up Telescope candidate
+	if walk_mode:
+		var t_idx: int = find_nearest_telescope_station(viewer_p, 3.8, 3.2)
+		if t_idx >= 0:
+			var twp: Vector3 = (eyepiece_stations[t_idx] as Dictionary).get("walk_pos", Vector3.ZERO) as Vector3
+			var to_t := Vector2(twp.x - viewer_p.x, twp.z - viewer_p.z)
+			var d_tel := to_t.length()
+			var dot_t := (to_t / d_tel).dot(fwd_xz) if (d_tel > 0.35 and fwd_xz != Vector2.ZERO) else 1.0
+			if dot_t > 0.08 or d_tel < 1.45:
+				var t_sc := d_tel - 1.15 * maxf(0.0, dot_t)
+				if t_sc < best_score:
+					best_score = t_sc
+					best = {"kind": "telescope", "station_idx": t_idx}
+
+	# 3. Talkable NPC candidate (requires looking toward NPC within ~65 deg cone, or direct center-ray hit)
+	if _npc_talk != null:
+		if center_col is Node and (center_col as Node).has_meta("krator_talk_npc") and center_dist <= 3.7:
+			var npc_id_hit: String = str((center_col as Node).get_meta("krator_talk_npc"))
+			var npc_hit_e: Dictionary = _npc_talk.get_npc_by_id(npc_id_hit)
+			if not npc_hit_e.is_empty():
+				var n_sc_hit: float = center_dist - 1.45
+				if n_sc_hit < best_score:
+					best_score = n_sc_hit
+					best = {"kind": "npc", "npc": npc_hit_e}
+		else:
+			var near_npc: Dictionary = _npc_talk.find_nearest_talkable(viewer_p, 3.2, rd, 0.42)
+			if not near_npc.is_empty():
+				var n_actor := near_npc.get("actor") as Node3D
+				if n_actor != null and is_instance_valid(n_actor):
+					var ap: Vector3 = n_actor.global_position
+					var to_n := Vector2(ap.x - viewer_p.x, ap.z - viewer_p.z)
+					var d_npc := to_n.length()
+					var dot_n := (to_n / d_npc).dot(fwd_xz) if (d_npc > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
+					var n_sc := d_npc - 0.75 * maxf(0.0, dot_n) + 0.40
+					if n_sc < best_score:
+						best_score = n_sc
+						best = {"kind": "npc", "npc": near_npc}
+
+	return best
+
+
+func _execute_best_e_interaction() -> bool:
+	var pick: Dictionary = _pick_best_e_interaction()
+	var kind: String = str(pick.get("kind", ""))
+	var viewer_p: Vector3 = walker.global_position if (walk_mode and walker != null) else cam.global_position
+	if kind == "door":
+		var dent: Dictionary = pick["door"] as Dictionary
+		KratorKitDoors.toggle_entry(dent, viewer_p + Vector3(0.0, 1.0, 0.0))
+		_refresh_status_line()
+		return true
+	elif kind == "telescope":
+		return enter_telescope_station(int(pick["station_idx"]), walk_mode)
+	elif kind == "npc" and _npc_talk != null:
+		var ne: Dictionary = pick["npc"] as Dictionary
+		var nid_s: String = str(ne.get("id", ""))
+		_select_npc_by_id(nid_s)
+		return _npc_talk.talk_to_id(nid_s, viewer_p)
+	return false
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if not mb.pressed:
+			if mb.button_index == MOUSE_BUTTON_RIGHT and _dragging_look and not _lmb_down_look:
+				_dragging_look = false
+				if not _dragging_pan:
+					_set_drag_mouse_capture(false)
+			elif mb.button_index == MOUSE_BUTTON_MIDDLE and _dragging_pan:
+				_dragging_pan = false
+				if not _dragging_look:
+					_set_drag_mouse_capture(false)
+			elif mb.button_index == MOUSE_BUTTON_LEFT and _lmb_down_look:
+				var was_captured: bool = _mouse_captured_for_drag
+				_lmb_down_look = false
+				if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+					_dragging_look = false
+					if not _dragging_pan:
+						_set_drag_mouse_capture(false)
+				if not was_captured and mb.position.distance_to(_press_pos) < 5.0:
+					_handle_short_left_click(mb.position)
+	elif event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		if _lmb_down_look and not _mouse_captured_for_drag and mm.position.distance_to(_press_pos) > 5.0:
+			_dragging_look = true
+			_release_ui_focus_for_3d()
+			_set_drag_mouse_capture(true)
+		if _dragging_look and eyepiece_idx >= 0:
+			var slew_scale: float = (_ep_zoom_fov / 66.0) * 0.16
+			_ep_pan_az = wrapf(_ep_pan_az + mm.relative.x * slew_scale, -180.0, 180.0)
+			_ep_pan_alt = clampf(_ep_pan_alt - mm.relative.y * slew_scale, -45.0, 45.0)
+			get_viewport().set_input_as_handled()
+		elif _dragging_look and eyepiece_idx < 0:
+			yaw -= mm.relative.x * 0.0032
+			pitch = clampf(pitch - mm.relative.y * 0.0032, -1.50, 1.50)
+			get_viewport().set_input_as_handled()
+		elif _dragging_pan and not walk_mode and eyepiece_idx < 0:
+			var r_v: Vector3 = cam.global_transform.basis.x
+			var u_v: Vector3 = cam.global_transform.basis.y
+			cam.global_position += (-r_v * mm.relative.x + u_v * mm.relative.y) * (0.16 * speed_mult)
+			get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var ke := event as InputEventKey
@@ -1516,6 +1890,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_ESCAPE:
 					if eyepiece_idx >= 0:
 						exit_eyepiece()
+					elif not _selected_target.is_empty():
+						clear_selected_target()
 				KEY_B:
 					set_sightlines_visible(not celestial.sightlines_visible)
 				KEY_O:
@@ -1523,10 +1899,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_E:
 					if eyepiece_idx >= 0:
 						exit_eyepiece()
-					elif walk_mode and enter_nearest_walkup_telescope():
-						pass
-					elif not Input.is_key_pressed(KEY_W) and not Input.is_key_pressed(KEY_S):
-						toggle_nearest_door()
+					elif walk_mode or (not Input.is_key_pressed(KEY_W) and not Input.is_key_pressed(KEY_S)):
+						_execute_best_e_interaction()
 				KEY_BRACKETLEFT:
 					step_calendar_days(-1.0)
 				KEY_BRACKETRIGHT:
@@ -1548,32 +1922,42 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_M:
 					if host_ui != null:
 						host_ui.toggle_minimap()
+				KEY_N:
+					set_sim_hud_open(not sim_hud_open)
 
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_RIGHT:
-			_dragging_look = mb.pressed
-		elif mb.button_index == MOUSE_BUTTON_MIDDLE:
-			_dragging_pan = mb.pressed
-		elif mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed:
-				_press_pos = mb.position
-				if mb.double_click:
-					var hit_d: Dictionary = _raycast_screen(mb.position)
-					if not hit_d.is_empty():
-						var hp: Vector3 = hit_d["position"] as Vector3
+		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			_dragging_look = true
+			_release_ui_focus_for_3d()
+			_set_drag_mouse_capture(true)
+		elif mb.button_index == MOUSE_BUTTON_MIDDLE and mb.pressed:
+			_dragging_pan = true
+			_release_ui_focus_for_3d()
+			_set_drag_mouse_capture(true)
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			_press_pos = mb.position
+			_release_ui_focus_for_3d()
+			if mb.double_click:
+				_lmb_down_look = false
+				var hit_d: Dictionary = _raycast_screen(mb.position)
+				if not hit_d.is_empty():
+					var dcol: Object = hit_d.get("collider", null)
+					var hp: Vector3 = hit_d["position"] as Vector3
+					if dcol is Node and (dcol as Node).has_meta("krator_talk_npc") and _npc_talk != null:
+						var vw_p: Vector3 = walker.global_position if walk_mode else cam.global_position
+						var talk_id_d: String = str((dcol as Node).get_meta("krator_talk_npc"))
+						_select_npc_by_id(talk_id_d)
+						_npc_talk.talk_to_id(talk_id_d, vw_p)
+					else:
 						_place_pin(hp)
 						if mb.shift_pressed:
 							if not walk_mode:
 								_set_walk_mode(true)
 							_walk_target_xz = Vector2(hp.x, hp.z)
 							_walk_target_active = true
-				else:
-					_dragging_look = true
 			else:
-				_dragging_look = false
-				if mb.position.distance_to(_press_pos) < 5.0:
-					_handle_short_left_click(mb.position)
+				_lmb_down_look = true
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			if eyepiece_idx >= 0:
 				_ep_zoom_fov = clampf(_ep_zoom_fov * 0.84, 1.0, 52.0)
@@ -1589,57 +1973,48 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif not walk_mode and eyepiece_idx < 0:
 				cam.global_position -= (-cam.global_transform.basis.z) * (8.0 * speed_mult)
 
-	elif event is InputEventMouseMotion:
-		var mm := event as InputEventMouseMotion
-		if _dragging_look and eyepiece_idx >= 0:
-			var slew_scale: float = (_ep_zoom_fov / 66.0) * 0.16
-			_ep_pan_az = wrapf(_ep_pan_az + mm.relative.x * slew_scale, -180.0, 180.0)
-			_ep_pan_alt = clampf(_ep_pan_alt - mm.relative.y * slew_scale, -45.0, 45.0)
-		elif _dragging_look and eyepiece_idx < 0:
-			yaw -= mm.relative.x * 0.0032
-			pitch = clampf(pitch - mm.relative.y * 0.0032, -1.50, 1.50)
-		elif _dragging_pan and not walk_mode and eyepiece_idx < 0:
-			var r_v: Vector3 = cam.global_transform.basis.x
-			var u_v: Vector3 = cam.global_transform.basis.y
-			cam.global_position += (-r_v * mm.relative.x + u_v * mm.relative.y) * (0.16 * speed_mult)
-
 
 func _handle_short_left_click(screen_pos: Vector2) -> void:
-	if cam != null and eyepiece_idx < 0:
-		# Allow clicking a walk-up telescope directly to peer through it!
-		var click_hit: Dictionary = _raycast_screen(screen_pos)
-		if not click_hit.is_empty():
-			var hp_tel: Vector3 = click_hit["position"] as Vector3
-			var near_hit_tel: int = find_nearest_telescope_station(hp_tel, 3.2, 4.2)
-			if near_hit_tel >= 0:
-				var ref_viewer: Vector3 = walker.global_position if walk_mode else cam.global_position
-				if ref_viewer.distance_to(hp_tel) < 11.0:
-					enter_telescope_station(near_hit_tel, walk_mode)
-					return
-		var ro: Vector3 = cam.project_ray_origin(screen_pos)
-		var rd: Vector3 = cam.project_ray_normal(screen_pos)
-		var hit_door: Dictionary = KratorKitDoors.toggle_nearest(door_rig, cam.global_position, 0.0, ro, rd)
-		if not hit_door.is_empty():
-			_refresh_status_line()
-			return
-	if host_ui == null:
-		return
-	if host_ui.active_tool == "pin":
+	if host_ui != null and host_ui.active_tool == "pin":
 		var h: Dictionary = _raycast_screen(screen_pos)
 		if not h.is_empty():
 			_place_pin(h["position"] as Vector3)
-	elif host_ui.active_tool == "poly":
+		return
+	elif host_ui != null and host_ui.active_tool == "poly":
 		var h2: Dictionary = _raycast_screen(screen_pos)
 		if not h2.is_empty():
 			poly_pts.append(h2["position"] as Vector3)
 			_rebuild_poly_visuals()
 			_refresh_detail_panel()
-	elif host_ui.active_tool == "inspect":
-		var pick_res: Dictionary = _run_inspector_pick(screen_pos)
-		if bool(pick_res.get("hit", false)):
-			_last_inspect = pick_res
-			_inspect_locked = true
-			_refresh_detail_panel()
+		return
+
+	if cam != null and eyepiece_idx < 0:
+		var ref_viewer: Vector3 = walker.global_position if walk_mode else cam.global_position
+		var click_hit: Dictionary = _raycast_screen(screen_pos)
+		if not click_hit.is_empty():
+			var hit_col: Object = click_hit.get("collider", null)
+			# Direct hit on an NPC TalkHitbox -> select that NPC in the Lower-Left Status Window!
+			if hit_col is Node and (hit_col as Node).has_meta("krator_piece_record"):
+				var hrec: Dictionary = (hit_col as Node).get_meta("krator_piece_record") as Dictionary
+				if hrec.has("sim_citizen_idx"):
+					select_citizen(int(hrec["sim_citizen_idx"]))
+					return
+			if hit_col is Node and (hit_col as Node).has_meta("krator_talk_npc"):
+				if _select_npc_by_id(str((hit_col as Node).get_meta("krator_talk_npc"))):
+					return
+			var hp_tel: Vector3 = click_hit["position"] as Vector3
+			var near_hit_tel: int = find_nearest_telescope_station(hp_tel, 2.8, 3.8)
+			if near_hit_tel >= 0 and ref_viewer.distance_to(hp_tel) < 7.5:
+				enter_telescope_station(near_hit_tel, walk_mode)
+				return
+		var ro: Vector3 = cam.project_ray_origin(screen_pos)
+		var rd: Vector3 = cam.project_ray_normal(screen_pos)
+		var hit_door: Dictionary = KratorKitDoors.toggle_nearest(door_rig, ref_viewer + Vector3(0.0, 1.0, 0.0), 6.5, ro, rd)
+		if not hit_door.is_empty():
+			_refresh_status_line()
+			return
+
+	select_at_screen_pos(screen_pos)
 
 
 func _raycast_screen(screen_pos: Vector2) -> Dictionary:
@@ -1653,12 +2028,12 @@ func _raycast_screen(screen_pos: Vector2) -> Dictionary:
 	return w3d.direct_space_state.intersect_ray(q)
 
 
-func _run_inspector_pick(screen_pos: Vector2) -> Dictionary:
+func _run_base_inspector_pick(screen_pos: Vector2) -> Dictionary:
 	return KratorObjectInspector.pick(
 		get_viewport(),
 		cam,
 		screen_pos,
-		[citadel_root, town_root, minarets_root, terrain_root, flora_root, water_root],
+		[citadel_root, town_root, minarets_root, people_root, terrain_root, flora_root, water_root],
 		{
 			"exclude_rids": [walker.get_rid()],
 			"placed_lots": placed_lots,
@@ -1667,6 +2042,183 @@ func _run_inspector_pick(screen_pos: Vector2) -> Dictionary:
 			"ground_tags": "role:summit · polity:Jimjam · pin:772.4,468.0 · 360deg-negative-horizon",
 		}
 	)
+
+
+func _run_inspector_pick(screen_pos: Vector2) -> Dictionary:
+	var base_pick: Dictionary = _run_base_inspector_pick(screen_pos)
+	if sim_layer != null and sim_layer.has_method("enrich_inspect_pick"):
+		return sim_layer.call("enrich_inspect_pick", base_pick) as Dictionary
+	return base_pick
+
+
+func clear_selected_target() -> void:
+	_selected_target = {}
+	if sim_layer != null and sim_layer.has_method("set_selected_storage"):
+		sim_layer.call("set_selected_storage", -1)
+	if _selection_ring != null:
+		_selection_ring.visible = false
+	if host_ui != null and host_ui.status_window != null:
+		host_ui.status_window.call("clear_selection")
+
+
+func _select_npc_by_id(npc_id: String) -> bool:
+	if sim_layer != null:
+		var cits: Array = sim_layer.get("citizens") as Array
+		for i: int in range(cits.size()):
+			if str((cits[i] as Dictionary).get("id", "")) == npc_id:
+				return select_citizen(i)
+		if sim_crowd != null and "npcs" in sim_crowd:
+			var npcs_a: Array = sim_crowd.get("npcs") as Array
+			var s2c: Dictionary = sim_layer.get("_slot_to_citizen") as Dictionary
+			for si: int in range(npcs_a.size()):
+				if str((npcs_a[si] as Dictionary).get("id", "")) == npc_id and s2c.has(si):
+					return select_citizen(int(s2c[si]))
+	return false
+
+
+func select_citizen(cit_idx: int) -> bool:
+	if sim_layer == null:
+		return false
+	var d: Dictionary = sim_layer.call("get_citizen_status_data", cit_idx) as Dictionary
+	if d.is_empty():
+		return false
+	_selected_target = {"type": "citizen", "idx": cit_idx}
+	_refresh_selection_status_window(true)
+	return true
+
+
+func select_cart(cart_idx: int) -> bool:
+	if sim_layer == null:
+		return false
+	var d: Dictionary = sim_layer.call("_format_cart_status_data", cart_idx) as Dictionary
+	if d.is_empty():
+		return false
+	_selected_target = {"type": "cart", "idx": cart_idx}
+	_refresh_selection_status_window(true)
+	return true
+
+
+func select_caravan(cv_idx: int) -> bool:
+	if sim_layer == null:
+		return false
+	var d: Dictionary = sim_layer.call("_format_caravan_status_data", cv_idx) as Dictionary
+	if d.is_empty():
+		return false
+	_selected_target = {"type": "caravan", "idx": cv_idx}
+	_refresh_selection_status_window(true)
+	return true
+
+
+func select_place(place_id: String) -> bool:
+	if sim_layer == null:
+		return false
+	var pls: Dictionary = sim_layer.get("places") as Dictionary
+	if not pls.has(place_id):
+		return false
+	if sim_layer.has_method("set_selected_storage"):
+		sim_layer.call("set_selected_storage", -1)
+	_selected_target = {"type": "place", "id": place_id}
+	_refresh_selection_status_window(true)
+	return true
+
+
+func select_storage_container(st_idx: int) -> bool:
+	if sim_layer == null or not sim_layer.has_method("_format_storage_status_data"):
+		return false
+	var d: Dictionary = sim_layer.call("_format_storage_status_data", st_idx) as Dictionary
+	if d.is_empty():
+		return false
+	if sim_layer.has_method("set_selected_storage"):
+		sim_layer.call("set_selected_storage", st_idx)
+	_selected_target = {"type": "storage", "idx": st_idx}
+	_refresh_selection_status_window(true)
+	return true
+
+
+func select_at_screen_pos(screen_pos: Vector2) -> Dictionary:
+	var base_pick: Dictionary = _run_base_inspector_pick(screen_pos)
+	if not bool(base_pick.get("hit", false)):
+		return {}
+	if host_ui != null and host_ui.active_tool == "inspect":
+		_last_inspect = sim_layer.call("enrich_inspect_pick", base_pick) as Dictionary if sim_layer != null else base_pick
+		_inspect_locked = true
+	var sdata: Dictionary = sim_layer.call("get_object_status_data", base_pick) as Dictionary if sim_layer != null else {}
+	if sdata.is_empty():
+		return {}
+	if sim_layer != null and sim_layer.has_method("set_selected_storage"):
+		sim_layer.call("set_selected_storage", int(sdata["sim_storage_idx"]) if sdata.has("sim_storage_idx") else -1)
+	if sdata.has("citizen_idx"):
+		_selected_target = {"type": "citizen", "idx": int(sdata["citizen_idx"])}
+	elif sdata.has("sim_storage_idx"):
+		_selected_target = {"type": "storage", "idx": int(sdata["sim_storage_idx"])}
+	elif sdata.has("sim_cart_idx"):
+		_selected_target = {"type": "cart", "idx": int(sdata["sim_cart_idx"])}
+	elif sdata.has("sim_caravan_idx"):
+		_selected_target = {"type": "caravan", "idx": int(sdata["sim_caravan_idx"])}
+	elif sdata.has("place_id"):
+		_selected_target = {"type": "place", "id": str(sdata["place_id"])}
+	else:
+		_selected_target = {"type": "object", "data": sdata, "pos": base_pick.get("pos", null)}
+	_refresh_selection_status_window(true)
+	return sdata
+
+
+func _refresh_selection_status_window(force_now: bool = false) -> void:
+	if host_ui == null or host_ui.status_window == null:
+		return
+	if _selected_target.is_empty() or sim_layer == null:
+		host_ui.status_window.visible = false
+		if _selection_ring != null:
+			_selection_ring.visible = false
+		return
+	var stype: String = str(_selected_target.get("type", ""))
+	var sdata: Dictionary = {}
+	var ring_pos: Variant = null
+	if stype == "citizen":
+		var ci: int = int(_selected_target["idx"])
+		sdata = sim_layer.call("get_citizen_status_data", ci) as Dictionary
+		var cits: Array = sim_layer.get("citizens") as Array
+		if ci >= 0 and ci < cits.size():
+			ring_pos = (cits[ci] as Dictionary).get("pos", null)
+	elif stype == "storage":
+		var sti: int = int(_selected_target["idx"])
+		sdata = sim_layer.call("_format_storage_status_data", sti) as Dictionary
+		var st_arr: Array = sim_layer.get("storage_containers") as Array
+		if sti >= 0 and sti < st_arr.size():
+			ring_pos = (st_arr[sti] as Dictionary).get("pos", null)
+	elif stype == "cart":
+		var ki: int = int(_selected_target["idx"])
+		sdata = sim_layer.call("_format_cart_status_data", ki) as Dictionary
+		var cts: Array = sim_layer.get("carts") as Array
+		if ki >= 0 and ki < cts.size():
+			ring_pos = (cts[ki] as Dictionary).get("pos", null)
+	elif stype == "caravan":
+		var vi: int = int(_selected_target["idx"])
+		sdata = sim_layer.call("_format_caravan_status_data", vi) as Dictionary
+		var cvs: Array = sim_layer.get("caravans") as Array
+		if vi >= 0 and vi < cvs.size() and bool((cvs[vi] as Dictionary).get("visible", false)):
+			ring_pos = (cvs[vi] as Dictionary).get("pos", null)
+	elif stype == "place":
+		sdata = sim_layer.call("_format_place_status_data", str(_selected_target["id"])) as Dictionary
+	elif stype == "object":
+		if not force_now and bool(host_ui.status_window.get("has_selection")):
+			sdata = host_ui.status_window.get("current_data") as Dictionary
+		else:
+			sdata = _selected_target.get("data", {}) as Dictionary
+		ring_pos = _selected_target.get("pos", null)
+
+	if _selection_ring != null:
+		if ring_pos is Vector3 and eyepiece_idx < 0:
+			_selection_ring.global_position = (ring_pos as Vector3) + Vector3(0.0, 0.06, 0.0)
+			_selection_ring.visible = not _cli_hide_ui
+		else:
+			_selection_ring.visible = false
+
+	var show_vis: bool = (not _cli_hide_ui) and host_ui.chrome_visible and host_ui.active_tool != "poly" and eyepiece_idx < 0
+	var vp_w: float = get_viewport().get_visible_rect().size.x if get_viewport() != null else 1920.0
+	var talk_open: bool = _npc_talk != null and _npc_talk.is_open()
+	host_ui.status_window.set("bottom_margin", 182.0 if (talk_open and vp_w < 1520.0) else 12.0)
+	host_ui.status_window.call("show_status", sdata, show_vis)
 
 
 func _current_sun_alt_rad() -> float:
@@ -1733,19 +2285,61 @@ func _physics_process(dt: float) -> void:
 
 
 func _process(dt: float) -> void:
-	_atm_clock += dt
+	# Sync wind & grass motion cleanly to clock speed (gentle breeze on Hold, 1x = real-time breeze, >1x = smooth time-lapse)
+	var wind_mult := 0.55
+	if clock_rate > 0.0:
+		wind_mult = clock_rate if clock_rate <= 2.0 else minf(6.5, 1.0 + 0.92 * log(clock_rate))
+	_atm_clock += dt * wind_mult
+	var atm_autoload := get_node_or_null("/root/Atmos")
+	if atm_autoload != null:
+		atm_autoload.paused = true
+		atm_autoload.t = _atm_clock
 
-	if clock_rate > 0.0 and sky != null:
-		sky.hour = fposmod(sky.hour + (clock_rate * dt) / 3600.0, 24.0)
-		sky._update()
+	if _mouse_captured_for_drag and not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)):
+		_dragging_look = false
+		_dragging_pan = false
+		_lmb_down_look = false
+		_set_drag_mouse_capture(false)
 
-	# Step live celestial tracking, Sister Planets, Four-Day dynamic clouds, Mechanical Orrery, Doors & Lighting!
+	if sky != null:
+		sky._t = _atm_clock
+		if clock_rate > 0.0:
+			sky.hour = fposmod(sky.hour + (clock_rate * dt) / 3600.0, 24.0)
+		var need_sky_sync: bool = _cached_moon_rep.is_empty() or eyepiece_idx >= 0 or absf(sky.hour - _last_sky_update_h) > 0.0004 or absf(sky.day - _last_sky_update_d) > 0.0001
+		if need_sky_sync:
+			_last_sky_update_h = sky.hour
+			_last_sky_update_d = sky.day
+			sky._update()
+			var st_s: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
+			_cached_planets = _sync_sky_planets_and_fourday()
+			celestial.update_all(st_s, _atm_clock, 1.0)
+			_cached_moon_rep = celestial.get_visible_moons_report(st_s)
+		elif sky.mat != null:
+			sky.mat.set_shader_parameter("uTime", _atm_clock)
+		var st_live: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
+		celestial.tick_wind_and_orrery(st_live, _atm_clock, 1.0)
+
 	var st: Dictionary = sky.get("state") as Dictionary if (sky != null and sky.get("state") is Dictionary) else {}
-	var live_planets: Array = _sync_sky_planets_and_fourday()
-	celestial.update_all(st, _atm_clock, 1.0)
+	var live_planets: Array = _cached_planets
 	KratorKitDoors.tick(door_rig, dt)
 
-	var moon_rep: Dictionary = celestial.get_visible_moons_report(st)
+	if sim_layer != null:
+		var vw_sim: Vector3 = walker.global_position if (walk_mode and walker != null) else (cam.global_position if cam != null else Vector3.ZERO)
+		sim_layer.call("tick_frame", dt, sky.day, sky.hour, clock_rate, vw_sim, st)
+		if not _selected_target.is_empty():
+			_status_refresh_acc += dt
+			if _status_refresh_acc >= 0.15:
+				_status_refresh_acc = 0.0
+				_refresh_selection_status_window(false)
+		if sim_hud_panel != null:
+			sim_hud_panel.visible = sim_hud_open and (not _cli_hide_ui) and (host_ui == null or host_ui.chrome_visible)
+			if sim_hud_panel.visible and sim_hud_lbl != null:
+				_sim_ui_acc += dt
+				if _sim_ui_acc >= 0.25:
+					_sim_ui_acc = 0.0
+					sim_hud_lbl.text = str(sim_layer.call("format_sim_hud_text", sky.day, sky.hour))
+
+	var moon_rep: Dictionary = _cached_moon_rep if not _cached_moon_rep.is_empty() else celestial.get_visible_moons_report(st)
 	var vis_moons: Array = moon_rep["visible"] as Array
 	if almanac_readout_lbl != null and sky != null:
 		almanac_readout_lbl.text = "Jamṭōkku Almanac: %s  |  %s" % [
@@ -1756,24 +2350,42 @@ func _process(dt: float) -> void:
 	var sun_alt: float = _current_sun_alt_rad()
 	mat_lib.update_time_of_day(sun_alt, lighting_mode == "off")
 	var cpos_tick: Vector3 = cam.global_position if cam != null else Vector3(0.0, 12.0, 220.0)
-	_active_lights_count = citadel_builder.update_lighting(sun_alt, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_tick, sun_alt, lighting_mode, _atm_clock)
+	var cur_h_tick: float = float(sky.hour) if sky != null else 23.5
+	_active_lights_count = citadel_builder.update_lighting(sun_alt, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_tick, sun_alt, lighting_mode, _atm_clock, cur_h_tick)
 
-	# Walk-up telescope proximity check!
-	if walk_mode and eyepiece_idx < 0 and walker != null:
-		_near_telescope_idx = find_nearest_telescope_station(walker.global_position, 5.2, 3.6)
-		if walkup_prompt_panel != null:
-			var show_p: bool = (_near_telescope_idx >= 0) and (not _cli_hide_ui) and (host_ui == null or host_ui.chrome_visible)
-			walkup_prompt_panel.visible = show_p
-			if show_p and walkup_prompt_btn != null:
-				var stn_d: Dictionary = eyepiece_stations[_near_telescope_idx] as Dictionary
-				walkup_prompt_btn.text = "🔭 [Press E or Click] Look through %s\n%s" % [
-					str(stn_d["name"]),
-					str(moon_rep["summary"]),
-				]
+	# Walk-up NPC talk, telescope & nearest door [E] interaction prompt (unified directional + distance discretion)!
+	var suppress_hud: bool = _cli_hide_ui or (host_ui != null and not host_ui.chrome_visible) or eyepiece_idx >= 0
+	if walkup_prompt_panel != null:
+		walkup_prompt_panel.visible = false
+	if _interact_hud != null:
+		_interact_hud.suppressed = suppress_hud
+	if _npc_talk != null:
+		_npc_talk.suppressed = suppress_hud
+	if _npc_talk != null and _npc_talk.is_open():
+		if _interact_hud != null:
+			_interact_hud.set_prompt("")
+	elif walk_mode and eyepiece_idx < 0 and walker != null:
+		_near_telescope_idx = find_nearest_telescope_station(walker.global_position, 3.8, 3.2)
+		if _interact_hud != null and not suppress_hud:
+			var best_e: Dictionary = _pick_best_e_interaction()
+			var ekind: String = str(best_e.get("kind", ""))
+			if ekind == "door":
+				var near_d: Dictionary = best_e["door"] as Dictionary
+				var is_open_d: bool = float(near_d.get("target", 0.0)) > 0.5
+				var b_nm: String = str(near_d.get("building_name", "")).replace("_", " ")
+				_interact_hud.set_prompt("Close Door" if is_open_d else "Open Door", b_nm)
+			elif ekind == "telescope":
+				var stn_d: Dictionary = eyepiece_stations[int(best_e["station_idx"])] as Dictionary
+				_interact_hud.set_prompt("Look through %s" % str(stn_d["name"]), str(moon_rep["summary"]))
+			elif ekind == "npc":
+				var near_npc_sw: Dictionary = best_e["npc"] as Dictionary
+				_interact_hud.set_prompt("Talk to %s" % str(near_npc_sw.get("talk_name", near_npc_sw.get("label", "Astrologer"))), str(near_npc_sw.get("label", "")))
+			else:
+				_interact_hud.set_prompt("")
 	else:
 		_near_telescope_idx = -1
-		if walkup_prompt_panel != null:
-			walkup_prompt_panel.visible = false
+		if _interact_hud != null:
+			_interact_hud.set_prompt("")
 
 	# Camera update: Optical Eyepiece Mode vs Walk Mode vs Free-Fly Mode
 	if eyepiece_idx >= 0 and eyepiece_idx < eyepiece_stations.size():
@@ -1850,6 +2462,12 @@ func _process(dt: float) -> void:
 			cam.global_position += fly.normalized() * (40.0 * speed_mult * boost * dt)
 		cam.rotation = Vector3(pitch, yaw, 0.0)
 
+	# Standing underwater FX check (Stepwell Kund, Spring Pool, Gorge Plunge Pool & Canyon Stream)
+	if _underwater_fx != null and cam != null:
+		var wy_sw: float = _water_surface_y_at(cam.global_position.x, cam.global_position.z)
+		var sday_sw: float = clampf((sin(sun_alt) + 0.06) / 0.28, 0.18, 1.0)
+		_underwater_fx.update_state(cam.global_position.y, wy_sw, _atm_clock, sday_sw, Vector2.ZERO)
+
 	# Host UI Telemetry & Minimap sync
 	if host_ui != null:
 		host_ui.sync_standalone_state("SKYWATCH PRIORY (+3,817 m)", sky.hour, clock_rate, sdfgi_on, has_pin)
@@ -1881,15 +2499,35 @@ func _process(dt: float) -> void:
 
 	if _shot_path != "" or _batch_idx >= 0:
 		_shot_frames += 1
-		if _shot_frames >= 8:
+		var wait_sw: int = int((_batch_jobs[_batch_idx] as Dictionary).get("wait", 14)) if (_batch_idx >= 0 and _batch_idx < _batch_jobs.size()) else 14
+		if _shot_frames >= wait_sw:
 			_capture_current_shot()
+
+
+func _water_surface_y_at(x: float, z: float) -> float:
+	if Vector2(x - 38.0, z - 98.5).length() <= 4.25:
+		return 3.32
+	if Vector2(x - 38.0, z - 107.8).length() <= 6.45:
+		return 0.78
+	var rz_east: float = SkywatchTerrainFlora.river_center_z(176.0)
+	if Vector2(x - 186.0, z - rz_east).length() <= 12.05:
+		return -14.15
+	if x >= -188.0 and x <= 176.5:
+		var u_r: float = clampf((x + 188.0) / 364.5, 0.04, 0.90)
+		var hw_r: float = 13.5 * sin(u_r * PI * 0.65)
+		if absf(z - SkywatchTerrainFlora.river_center_z(x)) <= hw_r:
+			return 0.75
+	return NAN
 
 
 func _apply_batch_job(job: Dictionary) -> void:
 	_shot_frames = 0
 	exit_eyepiece()
 	if job.has("hide_ui"):
-		host_ui.set_chrome_visible(not bool(job["hide_ui"]))
+		_cli_hide_ui = bool(job["hide_ui"])
+		host_ui.set_chrome_visible(not _cli_hide_ui)
+	if bool(job.get("default", false)):
+		jump_to_poi_dict(poi_list[0] as Dictionary)
 	if job.has("poi"):
 		jump_to_poi_by_name(str(job["poi"]))
 	if job.has("eye") and job.has("at") and job["eye"] is Array and job["at"] is Array:
@@ -1913,7 +2551,8 @@ func _apply_batch_job(job: Dictionary) -> void:
 	else:
 		var sa_j: float = _current_sun_alt_rad()
 		mat_lib.update_time_of_day(sa_j, lighting_mode == "off")
-		_active_lights_count = citadel_builder.update_lighting(sa_j, _atm_clock, lighting_mode)
+		var cpos_j: Vector3 = cam.global_position if cam != null else Vector3(0.0, 12.0, 220.0)
+		_active_lights_count = citadel_builder.update_lighting(sa_j, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_j, sa_j, lighting_mode, _atm_clock, float(sky.hour))
 	if job.has("doors"):
 		set_all_doors_open(str(job["doors"]) == "open", true)
 	if job.has("sightlines"):
@@ -1931,6 +2570,61 @@ func _apply_batch_job(job: Dictionary) -> void:
 	if job.has("placards"):
 		placards_visible = bool(job["placards"])
 		placards_root.visible = placards_visible
+	if job.has("walk_pos") and job["walk_pos"] is Array:
+		var wpa: Array = job["walk_pos"] as Array
+		if wpa.size() >= 3:
+			jump_to_poi_dict({
+				"walk": true,
+				"walk_pos": Vector3(float(wpa[0]), float(wpa[1]), float(wpa[2])),
+				"yaw_deg": float(job.get("yaw_deg", 0.0)),
+				"pitch_deg": float(job.get("pitch_deg", 0.0)),
+			})
+	if bool(job.get("flush_crowd", false)) and sim_crowd != null and sim_crowd.has_method("flush_spawns"):
+		sim_crowd.call("flush_spawns")
+	if sim_layer != null:
+		var vw_batch: Vector3 = walker.global_position if walk_mode else cam.global_position
+		sim_layer.call("sync_sky_context", sky.day, sky.hour, st_j)
+		sim_layer.call("jump_to_clock", sky.day, sky.hour)
+		sim_layer.call("_update_embodiment", vw_batch, 0.02, true)
+	clear_selected_target()
+	if _npc_talk != null:
+		_npc_talk.close_talk()
+		if job.has("talk_to") and str(job["talk_to"]) != "":
+			if sim_crowd != null and sim_crowd.has_method("flush_spawns"):
+				sim_crowd.call("flush_spawns")
+				if sim_layer != null:
+					sim_layer.call("_update_embodiment", walker.global_position if walk_mode else cam.global_position, 0.02, true)
+			var vw_j: Vector3 = walker.global_position if walk_mode else cam.global_position
+			var tid_j: String = str(job["talk_to"])
+			_select_npc_by_id(tid_j)
+			_npc_talk.talk_to_id(tid_j, vw_j, true)
+			var t_steps_j: int = int(job.get("talk_step", 0))
+			for _tsj in t_steps_j:
+				_npc_talk.advance_or_close()
+	if job.has("sim_hud"):
+		set_sim_hud_open(bool(job["sim_hud"]))
+	if job.has("select_citizen"):
+		select_citizen(int(job["select_citizen"]))
+	elif job.has("select_cart"):
+		select_cart(int(job["select_cart"]))
+	elif job.has("select_caravan"):
+		var cvi_b: int = int(job["select_caravan"])
+		select_caravan(cvi_b)
+		if bool(job.get("focus_caravan", false)) and sim_layer != null:
+			var cvs_b: Array = sim_layer.get("caravans") as Array
+			if cvi_b >= 0 and cvi_b < cvs_b.size():
+				var cv_b: Dictionary = cvs_b[cvi_b] as Dictionary
+				var cv_p: Vector3 = cv_b.get("pos", Vector3(6.0, 2.6, 336.0)) as Vector3
+				var cv_y: float = float(cv_b.get("yaw", 0.0))
+				var fwd_b := Vector3(sin(cv_y), 0.0, cos(cv_y))
+				var side_b := Vector3(cos(cv_y), 0.0, -sin(cv_y))
+				_pose_camera_look(cv_p + fwd_b * 10.5 + side_b * 7.5 + Vector3(0.0, 4.6, 0.0), cv_p - fwd_b * 4.5 + Vector3(0.0, 1.5, 0.0))
+	elif job.has("select_place"):
+		select_place(str(job["select_place"]))
+	elif job.has("select_storage"):
+		select_storage_container(int(job["select_storage"]))
+	elif job.has("inspect_citizen"):
+		select_citizen(int(job["inspect_citizen"]))
 
 
 func _capture_current_shot() -> void:

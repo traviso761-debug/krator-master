@@ -216,8 +216,8 @@ void fragment() {
 	// Stage 3 (S1 + S5): Dozier-Frew sky visibility V in fragment(), horizon + cloud sun shadow in light()
 	float sky_vis = khz_evaluate(reg_pos).y;
 
-	float near_w = (1.0 - smoothstep(45.0, 235.0, dist)) * micro_strength;
-	float close_w = (1.0 - smoothstep(18.0, 72.0, dist)) * micro_strength;
+	float near_w = (1.0 - smoothstep(mix(45.0, 95.0, pave_w), mix(235.0, 320.0, pave_w), dist)) * micro_strength;
+	float close_w = (1.0 - smoothstep(mix(18.0, 48.0, pave_w), mix(72.0, 165.0, pave_w), dist)) * micro_strength;
 	float mid_w = 1.0 - smoothstep(180.0, 1600.0, dist);
 	float far_w = 1.0 - smoothstep(1600.0, 12000.0, dist);
 
@@ -366,19 +366,38 @@ void fragment() {
 		}
 
 		// Mean-preserving detail ratio keeps 100% seamless macro color match at 235 m while resolving crisp blades & clasts close-up
-		vec3 det_ratio = clamp(s4_alb / max(s4_mean, vec3(0.035)), vec3(0.36), vec3(2.35));
+		vec3 det_ratio = clamp(s4_alb / max(s4_mean, vec3(0.035)), vec3(0.28), vec3(2.45));
 		float lum_centered = s4_nr.a * 1.50 + 0.35;
-		vec3 c_mod = c * mix(vec3(lum_centered), det_ratio, 0.58);
-		c_mod = mix(c_mod, mix(c_mod, s4_alb * (0.72 + 0.45 * detail_mod), 0.32), close_w * (1.0 - rock_w * 0.4));
+		float ratio_mix = mix(0.58, 0.88, pave_w);
+		vec3 c_mod = c * mix(vec3(lum_centered), det_ratio, ratio_mix);
+		if (pave_w > 0.25) {
+			// Crisp carved flagstone mortar courses & subtle stone-to-stone tonal variation along paved avenues & courts
+			vec2 fp = v_detail_xz;
+			float row_idx = floor(fp.y / 0.85);
+			float col_ofs = mod(row_idx, 2.0) * 0.62 + floor(sin(row_idx * 12.9898) * 43758.5453 - floor(sin(row_idx * 12.9898) * 43758.5453)) * 0.35;
+			float col_idx = floor((fp.x + col_ofs) / 1.24);
+			float cell_h = fract(sin(col_idx * 127.1 + row_idx * 311.7) * 43758.5453);
+			float u_in = fract((fp.x + col_ofs) / 1.24);
+			float v_in = fract(fp.y / 0.85);
+			float j_w = max(0.022, px_m * 0.65);
+			float gx = min(u_in, 1.0 - u_in) * 1.24;
+			float gy = min(v_in, 1.0 - v_in) * 0.85;
+			float seam = (1.0 - smoothstep(0.008, j_w + 0.018, min(gx, gy))) * (1.0 - smoothstep(0.35, 1.35, px_m));
+			float pv_k = smoothstep(0.25, 0.75, pave_w) * near_w;
+			c_mod *= mix(1.0, (0.91 + 0.17 * cell_h) * (1.0 - 0.34 * seam), pv_k);
+			micro_ao *= mix(1.0, 1.0 - 0.36 * seam, pv_k);
+		}
+		c_mod = mix(c_mod, mix(c_mod, s4_alb * (0.76 + 0.42 * detail_mod), mix(0.32, 0.56, pave_w)), close_w * (1.0 - rock_w * 0.4));
 		c = mix(c, c_mod, near_w * kgd_params.y);
 
 		// Perturb world normal: horizontal XZ tangent frame on ground, full 3D strike/dip frame on sheer cliffs
-		vec2 t_nrm = (s4_nr.rg * 2.0 - 1.0) * (1.15 * near_w * kgd_params.y);
+		float nrm_amp = mix(1.15, 1.65, pave_w) * near_w * kgd_params.y;
+		vec2 t_nrm = (s4_nr.rg * 2.0 - 1.0) * nrm_amp;
 		vec3 n_flat = vec3(t_nrm.x, 0.0, t_nrm.y);
 		vec3 n_cliff = vec3(t_nrm.x * w_lat.y, t_nrm.y, t_nrm.x * w_lat.x);
 		wn = normalize(wn + mix(n_flat, n_cliff, cliff_wall_w));
-		rough_dry = mix(rough_dry, clamp(s4_nr.b * 1.04, 0.28, 0.98), near_w * 0.85);
-		micro_ao = mix(1.0, clamp(0.68 + 0.55 * s4_nr.a, 0.66, 1.04), near_w * 0.75);
+		rough_dry = mix(rough_dry, clamp(s4_nr.b * mix(1.04, 0.92, pave_w), 0.28, 0.98), near_w * 0.85);
+		micro_ao *= mix(1.0, clamp(0.66 + 0.56 * s4_nr.a, 0.62, 1.04), near_w * mix(0.75, 0.92, pave_w));
 	}
 
 	// High-altitude (> 4,150 m) slope- & broad-couloir-gated alpine snow / neve (leaves sheer 60-85 deg crags bare!)

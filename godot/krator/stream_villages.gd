@@ -35,6 +35,7 @@ static func _tri_height(mi: MeshInstance3D, lx: float, lz: float) -> float:
 	return h11 + (1.0 - u) * (h01 - h11) + (1.0 - v) * (h10 - h11)
 
 static var _shared_city: KratorMultikitCity = null
+static var _proto_mesh_cache := {}
 static var _footing_mesh: BoxMesh = null
 static var _footing_mat: Material = null
 static var _adit_stone_mat: Material = null
@@ -67,6 +68,19 @@ static func ensure_kit_ready(kit_id := "xanadu") -> void:
 		_shared_city.enable_lighting = false
 	if not _shared_city.loaded_kits.has(kit_id):
 		_shared_city.ensure_kit(kit_id)
+	for pk_c in _shared_city.protos:
+		if not str(pk_c).begins_with(kit_id + ":"):
+			continue
+		var surfs_c: Array = (_shared_city.protos[pk_c] as Dictionary).get("surfaces", [])
+		for si_c in surfs_c.size():
+			var mkey := "%s|%d" % [str(pk_c), si_c]
+			if not _proto_mesh_cache.has(mkey):
+				var sc_d: Dictionary = surfs_c[si_c]
+				var am := ArrayMesh.new()
+				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sc_d["arrays"])
+				if sc_d.get("material") != null:
+					am.surface_set_material(0, sc_d["material"])
+				_proto_mesh_cache[mkey] = am
 	if _footing_mesh == null:
 		var bm := BoxMesh.new()
 		bm.size = Vector3.ONE
@@ -376,7 +390,6 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 	root.name = "Villages"
 	var v_door_rig := KratorKitDoors.create_rig(root, "VillageDoors")
 
-	var way_items: Array = []
 	var col_boxes: Array = []      # Array[{xf: Transform3D, size: Vector3, info: Dictionary}]
 	var lamp_data := PackedFloat32Array()   # [wx, wy, wz, amp, range] in region metres
 	var all_lanes: Array = []
@@ -385,14 +398,14 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 
 	# Group each village under its own centered Node3D so Godot's visibility_range & frustum culling measure from the village itself (never the 16 km chunk center!)
 	var groups: Array = []
+	var way_idx := 0
 	for v_raw in vlist:
 		var vd: Dictionary = v_raw
 		if str(vd.get("kind", "")) == "village":
-			groups.append({"name": "Village_" + str(vd.get("short_id", "vil")).validate_node_name(), "cx": float(vd.get("x", cox)), "cz": float(vd.get("z", coz)), "entries": [vd], "vis_end": 6800.0})
+			groups.append({"name": "Village_" + str(vd.get("short_id", "vil")).validate_node_name(), "cx": float(vd.get("x", cox)), "cz": float(vd.get("z", coz)), "entries": [vd], "vis_end": 3600.0})
 		else:
-			way_items.append(vd)
-	if not way_items.is_empty():
-		groups.append({"name": "Waystations", "cx": cox, "cz": coz, "entries": way_items, "vis_end": 0.0})
+			way_idx += 1
+			groups.append({"name": ("Way_" + str(vd.get("short_id", str(way_idx)))).validate_node_name(), "cx": float(vd.get("x", cox)), "cz": float(vd.get("z", coz)), "entries": [vd], "vis_end": 2800.0})
 
 	for grp_raw in groups:
 		var grp: Dictionary = grp_raw
@@ -625,10 +638,13 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 				rec_infos[i] = (insts[i] as Dictionary)["info"]
 			for si in surfs.size():
 				var surf: Dictionary = surfs[si]
-				var smesh := ArrayMesh.new()
-				smesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf["arrays"])
-				if surf["material"] != null:
-					smesh.surface_set_material(0, surf["material"])
+				var mkey_s := "%s|%d" % [str(pid), si]
+				var smesh: ArrayMesh = _proto_mesh_cache.get(mkey_s, null) as ArrayMesh
+				if smesh == null:
+					smesh = ArrayMesh.new()
+					smesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf["arrays"])
+					if surf["material"] != null:
+						smesh.surface_set_material(0, surf["material"])
 				var mm := MultiMesh.new()
 				mm.transform_format = MultiMesh.TRANSFORM_3D
 				mm.mesh = smesh
@@ -641,11 +657,14 @@ func build_chunk_node(cid: String, chunk_w: Node3D, with_collision: bool) -> Nod
 				if surf["material"] != null:
 					mmi.material_override = surf["material"]
 				var non_struct := bool(surf.get("non_structural", false))
-				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if non_struct else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-				if g_vis_end > 0.0:
-					mmi.visibility_range_end = g_vis_end
-					mmi.visibility_range_end_margin = 400.0
-					mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+				var sname := str(surf.get("name", ""))
+				var is_indoor_furn := sname.begins_with("ind_")
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if (non_struct or is_indoor_furn) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				var surf_vis := 90.0 if is_indoor_furn else (220.0 if non_struct else g_vis_end)
+				if surf_vis > 0.0:
+					mmi.visibility_range_end = surf_vis
+					mmi.visibility_range_end_margin = minf(260.0, surf_vis * 0.12)
+					mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if surf_vis >= 600.0 else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 				mmi.set_meta("krator", {"kit": "village_kit", "proto": pid, "count": n_inst, "label": pid})
 				mmi.set_meta("krator_village_records", rec_infos)
 				gnode.add_child(mmi)

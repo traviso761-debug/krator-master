@@ -203,7 +203,7 @@ P.topY=o=>P.baseY(o)+o.floors*o.storey;
 
 // ---------------------------------------------------------------- the sacred furniture of the grounds
 // chortens (white stupas, gilt finials): at the gate, at the stair's foot, at the kora's corners
-P.CHORTENS=[{x:-26,z:-185,s:1},{x:26,z:-185,s:1},{x:-20,z:-17,s:1.4},{x:20,z:-17,s:1.4},{x:-215,z:-160,s:.9},{x:215,z:-160,s:.9},{x:-232,z:240,s:1.1},{x:150,z:255,s:1.1},{x:0,z:-150,s:2.2,name:'The Great Chorten (the Order\'s founders\' first relics)'}];
+P.CHORTENS=[{x:-26,z:-185,s:1},{x:26,z:-185,s:1},{x:-20,z:-17,s:1.4},{x:20,z:-17,s:1.4},{x:-215,z:-160,s:.9},{x:215,z:-160,s:.9},{x:-232,z:240,s:1.1},{x:150,z:255,s:1.1},{x:42,z:-135,s:2.2,name:'The Great Chorten (the Order\'s founders\' first relics)'}];
 // prayer-wheel galleries: the drum rows along the avenue and round the rock's foot (the kora's inner edge)
 // each wheel's turning (rad/s; 0: nobody has passed it lately): a third stand still, the rest turn clockwise seen from
 // above (as the pilgrims walk) at their own pace; seeded per wheel (core/rand), so a row built alone turns the same

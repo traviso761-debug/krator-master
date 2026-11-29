@@ -1,35 +1,57 @@
 extends RefCounted
-## Builds Skywatch's Outer-Gate Service & Caravan Town (`Karavan-Peṭ`, z = +166..+296 m, y = +2.8 m)
+## Builds Skywatch's Expanded, Fully-Walled Caravan Town (`Karavan-Peṭ`, `192 x 168 m`, `x = -96..+96, z = +168..+336 m`),
+## the Sweeping Royal Jimjam Pass Highway (`z = +336..+530 m`), and Outlying Irrigated Alpine Farms & Orchards
 ## using AUTHENTIC PACKED JIMJAM KIT BUILDINGS (`res://data/kits/jimjam.glb` via `KratorMultikitCity` + `KratorKmat`):
-## - Monumental 57x72 m Jimjam Courtyard Caravanserai (`jj_caravanserai#0`, 149k tris, 16 operable doors + courtyard furnishings!)
-## - Multi-storey Jimjam Chai & Caravan Inn (`jj_tavern#0`), Bonded Granary (`jj_granary#0`), & Grain Windmill (`jj_windmill#0`)
-## - Full Bazaar Row of 8 bespoke Jimjam Trade Shops (`jj_shop_alchemy`, `spice`, `textiles`, `food`, `general`, `weapons`, `armor`, `jeweler`)
-## - Walkable Calamine Brass & Telescope-Optics Wind-Furnace Guild (`Birāsu Giḷāsu Kiḷnu.`)
-## - Authentic Jimjam Havelis & Townhouses (`jj_house_rich_b`, `jj_house_mid_a/b/c`, `jj_house_poor_a/b/c`)
-## - Outer Caravan Gatehouse flanked by genuine `jj_wall_tower` & `jj_wall_seg` fortifications + 12 `jj_furn_market_stall` stalls!
+## - Complete 4-Sided Modular Town Wall (`4` `jj_wall_corner`s, `4` walkable twin-spire `jj_wall_gate`s, `8` `jj_wall_tower`s, `52` `jj_wall_seg`s)
+## - Monumental 57x72 m Jimjam Courtyard Caravanserai (`jj_caravanserai#0`), Coaching Inn (`jj_inn#0`), Customs Warehouse (`jj_warehouse_a#0`), & Kacheri Court (`jj_court#0`)
+## - Multi-storey Chai & Caravan Inn (`jj_tavern#0`), Bonded Granaries (`jj_granary#0`), & 3 Grain Windmills (`jj_windmill#0`)
+## - Full Bazaar Row of 8 bespoke Jimjam Trade Shops + Walkable Calamine Brass & Telescope-Optics Wind-Furnace Guild (`Birāsu Giḷāsu Kiḷnu.`)
+## - Grand Courtyard Havelis (`jj_house_rich_a/b/c`) & Townhouses (`jj_house_mid_a/b/c`, `jj_house_poor_a/b/c`) + 16 `jj_furn_market_stall` stalls
+## - Outlying West, East & South-Highway Farmsteads (`6` `jj_farmhouse_a/b`s + `15` irrigated `jj_farm_field` plots) planted with MultiMesh Frostoat, Goldroot & Snowpotato crops!
 
 const KitLighting := preload("res://krator/kit_lighting.gd")
+const SkywatchTerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
 
 var citadel: RefCounted = null
 var mat_lib: RefCounted = null
 var interiors: RefCounted = null
 var kit_builder: KratorMultikitCity = null
 var town_light_rig: Dictionary = {}
+var town_smoke_rig: Dictionary = {}
+var _proto_build_cache: Dictionary = {}
+var _mmi_batches: Dictionary = {}
+
+const BATCHED_KIT_KEYS: Array[String] = [
+	"jj_wall_seg", "jj_wall_tower", "jj_wall_corner", "jj_wall_gate", "jj_wall_watergate",
+	"jj_farm_field", "jj_furn_market_stall",
+]
 
 var stats: Dictionary = {
 	"town_buildings": 0,
+	"wall_pieces": 0,
 	"bazaar_stalls": 0,
+	"farmsteads": 0,
+	"farm_fields": 0,
+	"crop_clumps": 0,
 	"townsfolk": 0,
 	"kit_tris": 0,
 }
 
+const WALL_X_W := -96.0
+const WALL_X_E := 96.0
+const WALL_Z_N := 168.0
+const WALL_Z_S := 336.0
+const WALL_SEG := 12.0
 
 const NEEDED_PROTOS: Array[String] = [
-	"jj_wall_tower", "jj_wall_seg", "jj_caravanserai", "jj_shop_jeweler", "jj_granary",
-	"jj_shop_alchemy", "jj_shop_spice", "jj_shop_textiles", "jj_tavern", "jj_shop_food",
-	"jj_shop_general", "jj_shop_weapons", "jj_shop_armor", "jj_house_rich_b", "jj_house_mid_a",
-	"jj_house_mid_b", "jj_house_mid_c", "jj_house_poor_a", "jj_house_poor_b", "jj_house_poor_c",
-	"jj_windmill", "jj_furn_market_stall",
+	"jj_wall_corner", "jj_wall_gate", "jj_wall_tower", "jj_wall_seg", "jj_wall_watergate",
+	"jj_caravanserai", "jj_inn", "jj_warehouse_a", "jj_court",
+	"jj_shop_jeweler", "jj_granary", "jj_shop_alchemy", "jj_shop_spice",
+	"jj_shop_textiles", "jj_tavern", "jj_shop_food", "jj_shop_general",
+	"jj_shop_weapons", "jj_shop_armor", "jj_house_rich_a", "jj_house_rich_b",
+	"jj_house_rich_c", "jj_house_mid_a", "jj_house_mid_b", "jj_house_mid_c",
+	"jj_house_poor_a", "jj_house_poor_b", "jj_house_poor_c", "jj_windmill",
+	"jj_farmhouse_a", "jj_farmhouse_b", "jj_farm_field", "jj_furn_market_stall",
 ]
 
 
@@ -76,6 +98,14 @@ func _load_selected_jimjam_protos() -> void:
 					var mat: Material = msh.surface_get_material(si)
 					if mi.material_override != null:
 						mat = mi.material_override
+					var m_rname: String = mat.resource_name.to_lower() if mat != null else ""
+					# Skip legacy baked sphere-puff smoke meshes (`jimjam.mat` BLEND); replaced by `KratorChimneySmoke` shader!
+					if m_rname.ends_with(".mat") or m_rname.contains("smoke"):
+						s_idx += 1
+						continue
+					if (pkey == "jj_shop_food#0" or pkey == "jj_shop_alchemy#0") and bool(s_meta.get("glass", false)) and s_meta.get("fam", null) == null:
+						s_idx += 1
+						continue
 					var arrays: Array = msh.surface_get_arrays(si)
 					if mat is ShaderMaterial and (mat as ShaderMaterial).has_meta("srgb_vcol") and arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
 						var cols: PackedColorArray = (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
@@ -118,27 +148,13 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 
 	_load_selected_jimjam_protos()
 	town_light_rig = KitLighting.create_rig(town_root, "TownKitLights")
+	town_smoke_rig = KratorChimneySmoke.create_rig(town_root, "TownChimneySmoke")
 
-	# 1. Southern Outer Caravan Gate (`z = +294 m`): Wide `10.0 m` open highway arch with Jamṭōkku frieze,
-	# flanked by genuine 25 m `jj_wall_tower` bastions & `jj_wall_seg` curtain walls!
-	var gate: Node3D = citadel._make_record_group(town_root, "sw_town_caravan_gate", "Karavan Mirkeṭṭu Gēṭṭu (Outer Caravan Gate)", "jj_caravan_gate", Vector3(0.0, y0, 294.0), 22.0, 8.0, 14.0, 0, true) as Node3D
-	citadel._add_box(gate, Vector3(-7.6, 5.4, 0.0), Vector3(4.8, 10.8, 5.8), "band_brick", true)
-	citadel._add_box(gate, Vector3(7.6, 5.4, 0.0), Vector3(4.8, 10.8, 5.8), "band_brick", true)
-	citadel._add_box(gate, Vector3(0.0, 9.5, 0.0), Vector3(20.4, 2.6, 6.0), "brick_deep", true)
-	citadel._add_box(gate, Vector3(0.0, 11.0, 0.0), Vector3(21.4, 0.60, 6.6), "marble", true)
-	citadel._add_dome(gate, Vector3(-7.6, 11.3, 0.0), 2.1, 2.5, "domeTerracotta")
-	citadel._add_dome(gate, Vector3(7.6, 11.3, 0.0), 2.1, 2.5, "domeTerracotta")
-	citadel._spawn_sign_board(gate, "Karavan Mirkeṭṭu Gēṭṭu.", Vector3(0.0, 8.9, 3.15), 0.0)
-	citadel._spawn_lantern(gate, Vector3(-4.8, 4.2, 3.1), true)
-	citadel._spawn_lantern(gate, Vector3(4.8, 4.2, 3.1), true)
-	stats["town_buildings"] = int(stats["town_buildings"]) + 1
-
-	_spawn_jimjam_kit_piece(town_root, "sw_gate_tower_w", "West Gate Bastion Tower", "jj_wall_tower", Vector3(-15.5, y0, 294.0), 0.0, false)
-	_spawn_jimjam_kit_piece(town_root, "sw_gate_tower_e", "East Gate Bastion Tower", "jj_wall_tower", Vector3(15.5, y0, 294.0), 0.0, false)
-	_spawn_jimjam_kit_piece(town_root, "sw_gate_wall_w1", "West Caravan Curtain Wall", "jj_wall_seg", Vector3(-26.5, y0, 294.0), 0.0, false)
-	_spawn_jimjam_kit_piece(town_root, "sw_gate_wall_w2", "Outer West Curtain Wall", "jj_wall_seg", Vector3(-38.5, y0, 294.0), 0.0, false)
-	_spawn_jimjam_kit_piece(town_root, "sw_gate_wall_e1", "East Caravan Curtain Wall", "jj_wall_seg", Vector3(26.5, y0, 294.0), 0.0, false)
-	_spawn_jimjam_kit_piece(town_root, "sw_gate_wall_e2", "Outer East Curtain Wall", "jj_wall_seg", Vector3(38.5, y0, 294.0), 0.0, false)
+	# 1. Complete 4-Sided Modular Town Wall (`192 x 168 m`, `x = -96..+96, z = +168..+336`) + 4 Walkable Twin-Spire Gates!
+	var wall_grp := Node3D.new()
+	wall_grp.name = "TownFortifications"
+	town_root.add_child(wall_grp)
+	_build_full_perimeter_walls(wall_grp, placards_root, y0)
 
 	# 2. Authentic 57x72 m Jimjam Courtyard Caravanserai (`jj_caravanserai#0`, 149k tris!) on East Side of Bazaar Avenue!
 	# Rotated `-PI * 0.5` so `+Z` front portal (`+37.3 m` local -> `x = 53.0 - 37.3 = +15.7 m`) opens straight West onto the Bazaar Highway!
@@ -154,7 +170,6 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 	)
 	if serai_node != null:
 		citadel._spawn_sign_board(serai_node, "Raja-Pāsu Karavan-Hōḷ.", Vector3(0.0, 7.6, 37.45), 0.0)
-		# Furnish the sunlit central courtyard (`local z ~ +6.5`) with woven rugs, takht divans & water jars!
 		interiors.add_bordered_rug(serai_node, Vector3(-8.5, 0.08, 6.5), 2.8, 4.4, 0.0, "rug_crimson")
 		interiors.add_bordered_rug(serai_node, Vector3(8.5, 0.08, 6.5), 2.8, 4.4, 0.0, "rug_saffron")
 		interiors.build_takht_divan(serai_node, Vector3(-8.5, 0.08, 6.5), PI * 0.5)
@@ -162,83 +177,594 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 		interiors.build_water_jars_stand(serai_node, Vector3(-6.0, 0.08, 18.0), 0.0)
 	citadel._spawn_placard(placards_root, "Raja-Pāsu Karavan-Hōḷ", "Authentic Jimjam Courtyard Caravanserai", Vector3(46.0, y0 + 25.5, 234.0))
 
-	# 3. Walkable Calamine Brass & Telescope-Optics Wind-Furnace Guild (`Birāsu Giḷāsu Kiḷnu.`) + East Trade Buildings!
-	_build_optics_smithy(town_root, Vector3(23.0, y0, 182.0))
-	_spawn_jimjam_kit_piece(town_root, "sw_shop_jeweler", "Astrolabe & Precision Brass Jeweler", "jj_shop_jeweler", Vector3(19.5, y0, 196.5), -PI * 0.5, false)
-	_spawn_jimjam_kit_piece(town_root, "sw_town_granary", "Bonded Caravan Granary", "jj_granary", Vector3(25.5, y0, 278.0), -PI * 0.5, false)
+	# 3. East-North Optics Guild & Mansion Ward + East-South Magistracy & Customs Warehouse Ward (`z = 276` East Gate Avenue kept wide open!)
+	_build_optics_smithy(town_root, Vector3(23.0, y0, 183.0))
+	_spawn_jimjam_kit_piece(town_root, "sw_shop_jeweler", "Astrolabe & Precision Brass Jeweler", "jj_shop_jeweler", Vector3(19.5, y0, 197.0), -PI * 0.5, false)
+	var court_node: Node3D = _spawn_jimjam_kit_piece(town_root, "sw_magistrate_court", "Pass-Magistrate's Kacheri Court", "jj_court", Vector3(31.0, y0, 304.0), -PI * 0.5, true)
+	if court_node != null:
+		citadel._spawn_sign_board(court_node, "Raja-Pāsu Kachēri.", Vector3(0.0, 6.4, 13.2), 0.0)
+	_spawn_jimjam_kit_piece(town_root, "sw_customs_warehouse", "Royal Pass Bonded Customs Warehouse", "jj_warehouse_a", Vector3(68.0, y0, 299.0), PI, false)
 
-	# 4. West Side of Main Bazaar Avenue (`facing +PI * 0.5` East onto the cobbled street!):
-	# Full Row of Authentic Jimjam Kit Bazaar Shops + Multi-Storey Domed Chai Tavern (`jj_tavern#0`)!
+	# 4. West Side of Main Bazaar Avenue (`facing +PI * 0.5` East onto the cobbled street; `z = 264..288` kept wide open for West Gate Avenue!):
 	var west_avenue_lots: Array = [
-		["sw_apothecary", "Goḷḍu-Rūṭṭu Hausu (Goldroot Apothecary)", "jj_shop_alchemy", Vector3(-18.5, y0, 173.5), PI * 0.5],
-		["sw_shop_spice", "Saffron & Star-Anise Spice Vault", "jj_shop_spice", Vector3(-18.5, y0, 184.5), PI * 0.5],
-		["sw_shop_textiles", "Silk & Dome-Velvet Weavers", "jj_shop_textiles", Vector3(-19.0, y0, 196.0), PI * 0.5],
+		["sw_apothecary", "Goḷḍu-Rūṭṭu Hausu (Goldroot Apothecary)", "jj_shop_alchemy", Vector3(-18.5, y0, 176.5), PI * 0.5],
+		["sw_shop_spice", "Saffron & Star-Anise Spice Vault", "jj_shop_spice", Vector3(-18.5, y0, 187.0), PI * 0.5],
+		["sw_shop_textiles", "Silk & Dome-Velvet Weavers", "jj_shop_textiles", Vector3(-19.0, y0, 197.5), PI * 0.5],
 		["sw_chai_tavern", "Chai Karavan Hausu (Chai & Caravan Inn)", "jj_tavern", Vector3(-26.5, y0, 214.0), PI * 0.5],
-		["sw_shop_food", "Tandoor Flatbread & Chai Kitchen", "jj_shop_food", Vector3(-19.0, y0, 233.5), PI * 0.5],
-		["sw_shop_general", "High-Pass Expedition Provisioner", "jj_shop_general", Vector3(-19.0, y0, 245.5), PI * 0.5],
-		["sw_shop_weapons", "Caravan Escort Bladesmith", "jj_shop_weapons", Vector3(-19.0, y0, 257.5), PI * 0.5],
-		["sw_shop_armor", "Calamine Brass & Leather Outfitter", "jj_shop_armor", Vector3(-19.0, y0, 270.0), PI * 0.5],
+		["sw_shop_food", "Tandoor Flatbread & Chai Kitchen", "jj_shop_food", Vector3(-19.0, y0, 232.5), PI * 0.5],
+		["sw_shop_general", "High-Pass Expedition Provisioner", "jj_shop_general", Vector3(-19.0, y0, 244.0), PI * 0.5],
+		["sw_shop_weapons", "Caravan Escort Bladesmith", "jj_shop_weapons", Vector3(-19.0, y0, 256.5), PI * 0.5],
+		["sw_shop_armor", "Calamine Brass & Leather Outfitter", "jj_shop_armor", Vector3(-42.0, y0, 260.5), 0.0],
+		["sw_pilgrim_inn", "Sēvan-Sṭār Coaching Inn & Pilgrim Hostel", "jj_inn", Vector3(-34.0, y0, 308.0), PI * 0.5],
 	]
 	for wl_v: Variant in west_avenue_lots:
 		var wl: Array = wl_v as Array
 		var w_id: String = str(wl[0])
-		var w_node: Node3D = _spawn_jimjam_kit_piece(town_root, w_id, str(wl[1]), str(wl[2]), wl[3] as Vector3, float(wl[4]), w_id == "sw_chai_tavern")
+		var w_node: Node3D = _spawn_jimjam_kit_piece(town_root, w_id, str(wl[1]), str(wl[2]), wl[3] as Vector3, float(wl[4]), w_id == "sw_chai_tavern" or w_id == "sw_pilgrim_inn")
 		if w_node != null and w_id == "sw_chai_tavern":
 			citadel._spawn_sign_board(w_node, "Chai Karavan Hausu.", Vector3(0.0, 5.2, 8.2), 0.0)
 		elif w_node != null and w_id == "sw_apothecary":
 			citadel._spawn_sign_board(w_node, "Goḷḍu-Rūṭṭu Hausu.", Vector3(0.0, 4.4, 4.2), 0.0)
+		elif w_node != null and w_id == "sw_pilgrim_inn":
+			citadel._spawn_sign_board(w_node, "Sēvan-Sṭār Hōṭṭaḷ.", Vector3(0.0, 6.2, 18.8), 0.0)
 
-	# 5. Authentic Jimjam Havelis, Tower-Houses, Artisan Cottages & Grain Windmill along the Outer Residential Lanes!
+	# 5. Expanded Residential Wards: Grand Courtyard Havelis, Tower-Houses, Granary & Town Windmill!
 	var residential_lots: Array = [
-		["sw_townhouse_0", "Chief Ephemeris-Factor's Haveli", "jj_house_rich_b", Vector3(-50.0, y0, 200.0), PI * 0.5],
-		["sw_townhouse_1", "Master Lens-Grinder's House", "jj_house_mid_c", Vector3(-43.0, y0, 176.0), PI * 0.5],
-		["sw_townhouse_2", "Synodical Scribe's Townhouse", "jj_house_mid_a", Vector3(-43.0, y0, 228.0), PI * 0.5],
-		["sw_townhouse_3", "Caravan Dragoman's Tower-House", "jj_house_mid_b", Vector3(-42.0, y0, 244.0), PI * 0.5],
-		["sw_townhouse_4", "Copper-Brazier Artisan House", "jj_house_mid_a", Vector3(-42.0, y0, 260.0), PI * 0.5],
-		["sw_townhouse_5", "Muleteer's Ochre Cottage", "jj_house_poor_a", Vector3(-40.0, y0, 275.0), PI * 0.5],
-		["sw_townhouse_6", "Mountain Guide's Dwelling", "jj_house_poor_b", Vector3(-20.0, y0, 282.0), 0.0],
-		["sw_townhouse_7", "Spring-Keeper's Terracotta House", "jj_house_poor_c", Vector3(40.0, y0, 176.0), -PI * 0.5],
-		["sw_townhouse_8", "Lamp-Oil & Wax Chandler's House", "jj_house_mid_b", Vector3(42.0, y0, 191.0), -PI * 0.5],
-		["sw_town_windmill", "Karavan-Peṭ Grain Windmill", "jj_windmill", Vector3(-66.0, y0, 242.0), 0.35],
+		["sw_haveli_west", "Lord High Astrologer's Town Haveli", "jj_house_rich_a", Vector3(-72.0, y0, 192.0), PI * 0.5],
+		["sw_haveli_east", "Royal Factor's Turret Haveli", "jj_house_rich_c", Vector3(70.0, y0, 190.0), -PI * 0.5],
+		["sw_townhouse_0", "Chief Ephemeris-Factor's Haveli", "jj_house_rich_b", Vector3(-49.0, y0, 200.0), PI * 0.5],
+		["sw_townhouse_1", "Master Lens-Grinder's House", "jj_house_mid_c", Vector3(-44.0, y0, 180.0), PI * 0.5],
+		["sw_townhouse_2", "Synodical Scribe's Townhouse", "jj_house_mid_a", Vector3(-45.0, y0, 224.0), PI * 0.5],
+		["sw_townhouse_3", "Caravan Dragoman's Tower-House", "jj_house_mid_b", Vector3(-45.0, y0, 240.0), PI * 0.5],
+		["sw_townhouse_4", "Copper-Brazier Artisan House", "jj_house_mid_a", Vector3(-72.0, y0, 248.0), 0.0],
+		["sw_townhouse_5", "Muleteer's Ochre Cottage", "jj_house_poor_a", Vector3(-58.0, y0, 260.5), 0.0],
+		["sw_town_granary", "Bonded Caravan Granary", "jj_granary", Vector3(-70.0, y0, 297.0), PI],
+		["sw_townhouse_6", "Mountain Guide's Dwelling", "jj_house_poor_b", Vector3(-76.0, y0, 318.0), PI * 0.5],
+		["sw_townhouse_9", "Convoy Farrier's House", "jj_house_mid_c", Vector3(-60.0, y0, 318.0), 0.0],
+		["sw_townhouse_7", "Spring-Keeper's Terracotta House", "jj_house_poor_c", Vector3(42.0, y0, 181.0), -PI * 0.5],
+		["sw_townhouse_8", "Lamp-Oil & Wax Chandler's House", "jj_house_mid_b", Vector3(43.0, y0, 195.0), -PI * 0.5],
+		["sw_townhouse_10", "Customs Clerk's Cottage", "jj_house_poor_a", Vector3(60.0, y0, 321.5), PI],
+		["sw_townhouse_11", "Toll-Guard's Terracotta House", "jj_house_poor_c", Vector3(76.0, y0, 321.5), PI],
+		["sw_town_windmill", "Karavan-Peṭ Grain Windmill", "jj_windmill", Vector3(-72.0, y0, 224.0), 0.35],
 	]
 	for rl_v: Variant in residential_lots:
 		var rl: Array = rl_v as Array
 		_spawn_jimjam_kit_piece(town_root, str(rl[0]), str(rl[1]), str(rl[2]), rl[3] as Vector3, float(rl[4]), false)
 
-	# 6. Twelve Authentic Jimjam Kit Market Stalls (`jj_furn_market_stall#0`) along both sides (`z = 234` Caravanserai forecourt kept wide open!)
-	var west_stall_zs: Array = [174.0, 190.0, 206.0, 232.0, 250.0, 270.0]
-	var east_stall_zs: Array = [172.0, 192.0, 206.0, 217.0, 256.0, 272.0]
-	for si: int in 6:
+	# 6. Sixteen Authentic Jimjam Kit Market Stalls (`jj_furn_market_stall#0`) along both sides (`z = 234` Caravanserai & `z = 276` Gate Avenue kept clear!)
+	var west_stall_zs: Array = [178.0, 192.0, 206.0, 232.0, 250.0, 262.5, 290.0, 310.0]
+	var east_stall_zs: Array = [178.0, 192.0, 206.0, 217.0, 256.0, 263.5, 292.0, 312.0]
+	for si: int in west_stall_zs.size():
 		_build_bazaar_stall(town_root, Vector3(-8.8, y0, float(west_stall_zs[si])), PI * 0.5, si % 2 == 0, si)
-		_build_bazaar_stall(town_root, Vector3(8.8, y0, float(east_stall_zs[si])), -PI * 0.5, si % 2 == 1, si + 3)
+		_build_bazaar_stall(town_root, Vector3(8.8, y0, float(east_stall_zs[si])), -PI * 0.5, si % 2 == 1, si + 8)
 
-	# 7. Warm Bazaar Street Lanterns & Strolling Merchants / Caravan Drovers
-	for lz: float in [168.0, 188.0, 208.0, 228.0, 248.0, 268.0, 284.0]:
-		citadel._spawn_lantern(town_root, Vector3(-6.4, y0, lz), lz == 188.0 or lz == 228.0 or lz == 268.0)
-		citadel._spawn_lantern(town_root, Vector3(6.4, y0, lz), lz == 208.0 or lz == 248.0)
+	# 7. Public Masonry Town Wells (`DRINK` water sources) + Warm Bazaar & Cross-Avenue Street Lanterns
+	_build_public_well(town_root, "sw_well_north", "North Bazaar Windlass Well", Vector3(-10.5, y0, 221.5))
+	_build_public_well(town_root, "sw_well_south", "South Crossroads Public Well", Vector3(11.5, y0, 282.5))
+	for lz: float in [176.0, 194.0, 212.0, 230.0, 248.0, 266.0, 286.0, 306.0, 326.0]:
+		citadel._spawn_lantern(town_root, Vector3(-6.6, y0, lz), int(lz) % 36 == 14 or lz == 230.0 or lz == 286.0)
+		citadel._spawn_lantern(town_root, Vector3(6.6, y0, lz), lz == 212.0 or lz == 266.0 or lz == 326.0)
+	for lx_ew: float in [-82.0, -54.0, -26.0, 26.0, 54.0, 82.0]:
+		citadel._spawn_lantern(town_root, Vector3(lx_ew, y0, 271.2), absf(lx_ew) > 60.0)
 
-	var folk_spots: Array = [
-		[Vector3(-2.5, y0, 178.0), 0.2, "robe_saffron"],
-		[Vector3(2.8, y0, 194.0), 3.1, "robe_ivory"],
-		[Vector3(-3.2, y0, 214.0), 1.4, "robe_indigo"],
-		[Vector3(1.8, y0, 234.0), -1.5, "robe_crimson"],
-		[Vector3(-1.5, y0, 248.0), 0.0, "robe_saffron"],
-		[Vector3(3.4, y0, 266.0), 2.8, "robe_ivory"],
-		[Vector3(-7.4, y0, 192.0), 1.6, "robe_indigo"],
-		[Vector3(7.4, y0, 238.0), -1.6, "robe_saffron"],
-		[Vector3(42.0, y0, 234.0), 0.8, "robe_ivory"],
-		[Vector3(48.0, y0, 230.0), -2.1, "robe_crimson"],
+	# 8. Outlying Royal Jimjam Pass Highway (`z = 340..525 m`), Farmsteads, Irrigated Fields & MultiMesh Alpine Crops!
+	var rural_grp := Node3D.new()
+	rural_grp.name = "OutlyingFarmsAndHighway"
+	town_root.add_child(rural_grp)
+	_build_highway_and_outlying_farms(rural_grp, people_root, placards_root)
+
+	_flush_batched_kit_multimeshes(town_root)
+	KitLighting.update_rig(town_light_rig, Vector3(0.0, 12.0, 250.0), 0.35, KitLighting.MODE_AUTO, 0.0)
+	citadel._spawn_placard(placards_root, "Karavan-Peṭ · Mirkeṭṭu-Mārkeṭṭu", "Walled Jimjam Caravan Town, Mesa-Entrance Perimeter & Bazaar", Vector3(0.0, y0 + 18.0, 246.0))
+
+
+func _build_public_well(parent: Node3D, well_id: String, title_s: String, pos: Vector3) -> void:
+	var grp: Node3D = citadel._make_record_group(parent, well_id, title_s, "jj_well", pos, 3.4, 3.4, 3.6, 0, false) as Node3D
+	citadel._add_cyl(grp, Vector3(0.0, 0.14, 0.0), 1.65, 1.75, 0.28, 12, "interior_paving", true)
+	citadel._add_cyl(grp, Vector3(0.0, 0.62, 0.0), 1.08, 1.16, 0.82, 10, "band_brick", true)
+	citadel._add_cyl(grp, Vector3(0.0, 1.06, 0.0), 1.18, 1.18, 0.12, 10, "marble", true)
+	citadel._add_cyl(grp, Vector3(0.0, 0.88, 0.0), 0.82, 0.82, 0.06, 12, "lens_glass", false)
+	for sx: float in [-0.94, 0.94]:
+		citadel._add_cyl(grp, Vector3(sx, 2.02, 0.0), 0.09, 0.10, 1.90, 8, "timber_dark", false)
+	var axle: MeshInstance3D = citadel._add_cyl(grp, Vector3(0.0, 2.55, 0.0), 0.11, 0.11, 1.96, 10, "timber_warm", false) as MeshInstance3D
+	axle.rotation.z = PI * 0.5
+	citadel._add_cyl(grp, Vector3(0.0, 1.72, 0.0), 0.18, 0.14, 0.30, 10, "brass", false)
+	var roof_l: MeshInstance3D = citadel._add_box(grp, Vector3(0.0, 3.18, -0.46), Vector3(2.45, 0.10, 1.22), "awning_teal", false) as MeshInstance3D
+	roof_l.rotation.x = 0.42
+	var roof_r: MeshInstance3D = citadel._add_box(grp, Vector3(0.0, 3.18, 0.46), Vector3(2.45, 0.10, 1.22), "awning_teal", false) as MeshInstance3D
+	roof_r.rotation.x = -0.42
+
+
+func _build_full_perimeter_walls(wall_grp: Node3D, placards_root: Node3D, y0: float) -> void:
+	# 1. Four Outer Town Corner Bastions (`jj_wall_corner` on exact corner joints)
+	var corners: Array = [
+		["sw_wall_corner_se", "SE Corner Bastion", Vector3(WALL_X_E, y0, WALL_Z_S), 0.0],
+		["sw_wall_corner_ne", "NE Corner Bastion", Vector3(WALL_X_E, y0, WALL_Z_N), PI * 0.5],
+		["sw_wall_corner_nw", "NW Corner Bastion", Vector3(WALL_X_W, y0, WALL_Z_N), PI],
+		["sw_wall_corner_sw", "SW Corner Bastion", Vector3(WALL_X_W, y0, WALL_Z_S), -PI * 0.5],
 	]
-	for fs_v: Variant in folk_spots:
-		var fs: Array = fs_v as Array
-		citadel._spawn_priest_figure(people_root, fs[0] as Vector3, float(fs[1]), str(fs[2]), false)
-		stats["townsfolk"] = int(stats["townsfolk"]) + 1
+	for c_v: Variant in corners:
+		var ca: Array = c_v as Array
+		_spawn_jimjam_kit_piece(wall_grp, str(ca[0]), str(ca[1]), "jj_wall_corner", ca[2] as Vector3, float(ca[3]), false)
 
-	KitLighting.update_rig(town_light_rig, Vector3(0.0, 12.0, 220.0), 0.35, KitLighting.MODE_AUTO, 0.0)
-	citadel._spawn_placard(placards_root, "Karavan-Peṭ · Mirkeṭṭu-Mārkeṭṭu", "Jimjam Kit Caravanserai, Bazaar & Optics Guilds", Vector3(0.0, y0 + 16.0, 222.0))
+	# 2. Four Walkable Twin-Spire City Gates (`jj_wall_gate`, `24 m` = 2 slots; sunk `-0.08 m` so `0.12 m` sill is `+0.04 m` proud!)
+	# Note: `sw_wall_gate_north` opens on the NW shoulder (`x = -72, z = 168`), while `x = -48..+48` extends northward
+	# to tie directly into the `+28 m` Mesa sandstone cliffs, enclosing the Mesa Stair-Cleft Entrance inside the defensive perimeter!
+	var gate_tunnel_clears: Array = [
+		[Vector3(0.0, 0.0, -4.6), 6.4, 2.52],
+		[Vector3(0.0, 0.0, -1.5), 6.4, 2.52],
+		[Vector3(0.0, 0.0, 1.5), 6.4, 2.52],
+		[Vector3(0.0, 0.0, 4.6), 6.4, 2.52],
+	]
+	var gates: Array = [
+		["sw_wall_gate_north", "Vāṉ-Kāval Gēṭṭu (NW Cedar & Priory Gate)", Vector3(-72.0, y0 - 0.08, WALL_Z_N), PI, "Vāṉ-Kāval Gēṭṭu."],
+		["sw_town_caravan_gate", "Karavan Mirkeṭṭu Gēṭṭu (South Royal Highway Gate)", Vector3(0.0, y0 - 0.08, WALL_Z_S), 0.0, "Karavan Mirkeṭṭu Gēṭṭu."],
+		["sw_wall_gate_west", "Goḷḍu-Rūṭṭu Gēṭṭu (West Farmstead Gate)", Vector3(WALL_X_W, y0 - 0.08, 276.0), -PI * 0.5, "Goḷḍu-Rūṭṭu Gēṭṭu."],
+		["sw_wall_gate_east", "Sērai Pāsu Gēṭṭu (East Orchard Gate)", Vector3(WALL_X_E, y0 - 0.08, 276.0), PI * 0.5, "Sērai Pāsu Gēṭṭu."],
+	]
+	for g_v: Variant in gates:
+		var ga: Array = g_v as Array
+		var g_node: Node3D = _spawn_jimjam_kit_piece(wall_grp, str(ga[0]), str(ga[1]), "jj_wall_gate", ga[2] as Vector3, float(ga[3]), true, gate_tunnel_clears)
+		if g_node != null:
+			citadel._spawn_sign_board(g_node, str(ga[4]), Vector3(0.0, 11.4, 5.28), 0.0)
+			citadel._spawn_lantern(g_node, Vector3(-3.3, 4.2, 4.45), true)
+			citadel._spawn_lantern(g_node, Vector3(3.3, 4.2, 4.45), true)
+	citadel._spawn_placard(placards_root, "Karavan Mirkeṭṭu Gēṭṭu", "South Twin-Spire Gate onto the Royal Jimjam Pass Highway", Vector3(0.0, y0 + 27.0, WALL_Z_S))
+
+	# 3. North Shoulder (`z = 168`, `i_ns in [0, 3, 12..15]`; `x = -48..+48` OPEN into Mesa Bailey!) & South (`z = 336`, `ry = 0.0`) Curtain Runs
+	for i_ns: int in range(16):
+		var wx: float = WALL_X_W + (float(i_ns) + 0.5) * WALL_SEG
+		# North shoulders only outside `|x| > 48` (with NW Gate occupying slots `1, 2` at `x = -84..-60`)
+		if i_ns == 0 or i_ns == 3 or i_ns >= 12:
+			_spawn_jimjam_kit_piece(wall_grp, "sw_wall_n_%d" % i_ns, "North Shoulder Curtain Wall", "jj_wall_seg", Vector3(wx, y0, WALL_Z_N), PI, false)
+		# Full South Town Wall (`16` slots with South Caravan Gate occupying slots `7, 8`)
+		if i_ns != 7 and i_ns != 8:
+			_spawn_jimjam_kit_piece(wall_grp, "sw_wall_s_%d" % i_ns, "South Curtain Wall", "jj_wall_seg", Vector3(wx, y0, WALL_Z_S), 0.0, false)
+	for tx_b: float in [-48.0, 48.0]:
+		var tag_x: String = "w" if tx_b < 0.0 else "e"
+		_spawn_jimjam_kit_piece(wall_grp, "sw_wall_tower_n_" + tag_x, "Mesa-Bailey Neck Bastion", "jj_wall_tower", Vector3(tx_b, y0, WALL_Z_N), PI, false)
+		_spawn_jimjam_kit_piece(wall_grp, "sw_wall_tower_s_" + tag_x, "South Wall Bastion Tower", "jj_wall_tower", Vector3(tx_b, y0, WALL_Z_S), 0.0, false)
+
+	# 4. West (`x = -96`, `ry = -PI/2`) & East (`x = +96`, `ry = +PI/2`) Lower-Town Curtain Runs (`14` x `12 m` slots; slots `8, 9` = Gate!)
+	for j_we: int in range(14):
+		if j_we == 8 or j_we == 9:
+			continue
+		var wz: float = WALL_Z_N + (float(j_we) + 0.5) * WALL_SEG
+		_spawn_jimjam_kit_piece(wall_grp, "sw_wall_w_%d" % j_we, "West Curtain Wall", "jj_wall_seg", Vector3(WALL_X_W, y0, wz), -PI * 0.5, false)
+		_spawn_jimjam_kit_piece(wall_grp, "sw_wall_e_%d" % j_we, "East Curtain Wall", "jj_wall_seg", Vector3(WALL_X_E, y0, wz), PI * 0.5, false)
+	for tz_b: float in [216.0, 312.0]:
+		var tag_z: String = "n" if tz_b < 260.0 else "s"
+		_spawn_jimjam_kit_piece(wall_grp, "sw_wall_tower_w_" + tag_z, "West Wall Bastion Tower", "jj_wall_tower", Vector3(WALL_X_W, y0, tz_b), -PI * 0.5, false)
+		_spawn_jimjam_kit_piece(wall_grp, "sw_wall_tower_e_" + tag_z, "East Wall Bastion Tower", "jj_wall_tower", Vector3(WALL_X_E, y0, tz_b), PI * 0.5, false)
+
+	# 5. Extended Northern Mesa-Entrance Defensive Salients (`x = ±48.0, z = 168 -> 48 m`)!
+	# Ties the town's fortifications across the Emerald Stream via two `jj_wall_watergate`s (`z = 120` West, `z = 144` East)
+	# directly into the sheer `+28 m` southern sandstone cliffs of the Mesa, enclosing the Natural Arch, Stepwell Kund,
+	# Sacred Hearth, and Rock-Cut Mesa Stairway inside one unbroken defensive perimeter!
+	_spawn_jimjam_kit_piece(wall_grp, "sw_watergate_west", "West Emerald-Stream Fortified Water-Gate", "jj_wall_watergate", Vector3(-48.0, 1.65, 120.0), -PI * 0.5, true)
+	_spawn_jimjam_kit_piece(wall_grp, "sw_watergate_east", "East Emerald-Stream Fortified Water-Gate", "jj_wall_watergate", Vector3(48.0, 1.65, 144.0), PI * 0.5, true)
+	citadel._spawn_placard(placards_root, "Kāval-Āṟu Water-Gates & Mesa Curtain", "Extended Defensive Walls Enclosing the Stream & Mesa Entrance", Vector3(-48.0, 26.0, 120.0))
+
+	for k_m: int in range(10):
+		var mz: float = WALL_Z_N - (float(k_m) + 0.5) * WALL_SEG
+		var seg_y: float = (y0 if k_m == 0 else (1.65 if k_m <= 5 else (4.50 if k_m <= 8 else 6.20))) - 0.35
+		# West Mesa Curtain (`x = -48.0`, `ry = -PI * 0.5`; slots `3, 4` occupied by `sw_watergate_west` at `z = 120`)
+		if k_m != 3 and k_m != 4:
+			_spawn_jimjam_kit_piece(wall_grp, "sw_wall_mw_%d" % k_m, "West Mesa-Entrance Curtain Wall", "jj_wall_seg", Vector3(-48.0, seg_y, mz), -PI * 0.5, false)
+		# East Mesa Curtain (`x = +48.0`, `ry = +PI * 0.5`; slots `1, 2` occupied by `sw_watergate_east` at `z = 144`)
+		if k_m != 1 and k_m != 2:
+			_spawn_jimjam_kit_piece(wall_grp, "sw_wall_me_%d" % k_m, "East Mesa-Entrance Curtain Wall", "jj_wall_seg", Vector3(48.0, seg_y, mz), PI * 0.5, false)
+
+	# Step-joint & Mesa-Cliff Anchor Bastion Towers (`z = 156`, `z = 96`, and `z = 48` fused directly into the Mesa cliff!)
+	for side_m: Array in [[-48.0, -PI * 0.5, "w"], [48.0, PI * 0.5, "e"]]:
+		var mx_b: float = float(side_m[0])
+		var myaw_b: float = float(side_m[1])
+		var mtag: String = str(side_m[2])
+		_spawn_jimjam_kit_piece(wall_grp, "sw_wall_tower_m%s_s" % mtag, "Stream-Bank Curtain Bastion", "jj_wall_tower", Vector3(mx_b, 2.20, 156.0), myaw_b, false)
+		_spawn_jimjam_kit_piece(wall_grp, "sw_wall_tower_m%s_n" % mtag, "Sanctuary-Forecourt Curtain Bastion", "jj_wall_tower", Vector3(mx_b, 3.10, 96.0), myaw_b, false)
+		_spawn_jimjam_kit_piece(wall_grp, "sw_cliff_bastion_%s" % mtag, "Mesa-Cliff Anchor Bastion Tower", "jj_wall_tower", Vector3(mx_b, 7.50, 48.0), myaw_b, true)
 
 
-func update_lighting(cam_pos: Vector3, sun_alt_rad: float, lighting_mode: String, clock_sec: float) -> int:
+func _build_highway_and_outlying_farms(rural_grp: Node3D, people_root: Node3D, placards_root: Node3D) -> void:
+	# 1. Outlying Farmsteads, Windmills & Tithe Granary across West (`y = 2.2`), East (`y = 2.0`) & South-Highway (`y = 1.2 / -1.2`) Terraces
+	var hx_378: float = SkywatchTerrainFlora.highway_center_x(378.0)
+	var hx_430: float = SkywatchTerrainFlora.highway_center_x(430.0)
+
+	var farm_buildings: Array = [
+		["sw_west_windmill", "West Terrace Grain Windmill", "jj_windmill", Vector3(-154.0, 2.8, 196.0), 0.45],
+		["sw_farmhouse_w1", "Goldroot Terrace Courtyard Farmhouse", "jj_farmhouse_a", Vector3(-132.0, 2.2, 254.0), 0.0],
+		["sw_farmhouse_w2", "West Frostoat Domed Farmhouse", "jj_farmhouse_b", Vector3(-178.0, 2.2, 256.0), 0.0],
+		["sw_farmhouse_e1", "East Orchard Courtyard Farmhouse", "jj_farmhouse_a", Vector3(132.0, 2.0, 254.0), 0.0],
+		["sw_east_granary", "Priory Tithe Granary", "jj_granary", Vector3(176.0, 2.0, 256.0), 0.0],
+		["sw_farmhouse_e2", "Apricot Terrace Domed Farmhouse", "jj_farmhouse_b", Vector3(132.0, 2.0, 298.0), PI],
+		["sw_farmhouse_s1", "Upper Pass Highway Homestead", "jj_farmhouse_a", Vector3(hx_378 - 34.0, 1.2, 376.0), PI * 0.5],
+		["sw_south_windmill", "Royal Pass Ridge Windmill", "jj_windmill", Vector3(hx_378 + 104.0, 1.2, 378.0), -0.35],
+		["sw_farmhouse_s2", "Lower Saddle Terrace Farmhouse", "jj_farmhouse_b", Vector3(hx_430 + 32.0, -1.2, 430.0), -PI * 0.5],
+	]
+	for fb_v: Variant in farm_buildings:
+		var fba: Array = fb_v as Array
+		_spawn_jimjam_kit_piece(rural_grp, str(fba[0]), str(fba[1]), str(fba[2]), fba[3] as Vector3, float(fba[4]), false)
+
+	# 2. Fifteen Walled Irrigated Field Plots (`jj_farm_field#0`, 28 x 22 m with brick cisterns, sluices & soil ridges!)
+	var field_specs: Array = [
+		["sw_field_w1", Vector3(-128.0, 2.2, 220.0), 0.0, 0],
+		["sw_field_w2", Vector3(-182.0, 2.2, 222.0), 0.0, 1],
+		["sw_field_w3", Vector3(-130.0, 2.2, 300.0), PI, 2],
+		["sw_field_w4", Vector3(-176.0, 2.2, 300.0), PI, 0],
+		["sw_field_w5", Vector3(-210.0, 2.2, 300.0), PI, 1],
+		["sw_field_e1", Vector3(130.0, 2.0, 220.0), 0.0, 0],
+		["sw_field_e2", Vector3(176.0, 2.0, 220.0), 0.0, 2],
+		["sw_field_e3", Vector3(174.0, 2.0, 300.0), PI, 0],
+		["sw_field_e4", Vector3(210.0, 2.0, 300.0), PI, 1],
+		["sw_field_e5", Vector3(130.0, 2.0, 192.0), 0.0, 2],
+		["sw_field_s1", Vector3(hx_378 - 68.0, 1.2, 376.0), PI * 0.5, 0],
+		["sw_field_s2", Vector3(hx_378 + 36.0, 1.2, 376.0), -PI * 0.5, 1],
+		["sw_field_s3", Vector3(hx_378 + 72.0, 1.2, 376.0), -PI * 0.5, 0],
+		["sw_field_s4", Vector3(hx_430 - 36.0, -1.2, 430.0), PI * 0.5, 2],
+		["sw_field_s5", Vector3(hx_430 + 66.0, -1.2, 430.0), -PI * 0.5, 0],
+	]
+	for fl_v: Variant in field_specs:
+		var fla: Array = fl_v as Array
+		_spawn_jimjam_kit_piece(rural_grp, str(fla[0]), "Irrigated Alpine Crop Plot", "jj_farm_field", fla[1] as Vector3, float(fla[2]), false)
+
+	# 3. Royal Jimjam Pass Highway Infrastructure (`z = 344..524 m`): Milestones, Guide Lanterns, Kerbs & Roadside Watchtower!
+	var wt_z: float = 474.0
+	var wt_x: float = SkywatchTerrainFlora.highway_center_x(wt_z) - 15.0
+	var wt_y: float = SkywatchTerrainFlora.highway_elevation(wt_z)
+	var wt_node: Node3D = _spawn_jimjam_kit_piece(rural_grp, "sw_highway_watchtower", "Royal Pass Convoy Watchtower", "jj_wall_tower", Vector3(wt_x, wt_y, wt_z), PI * 0.5, true)
+	if wt_node != null:
+		citadel._spawn_sign_board(wt_node, "Raja-Pāsu · Jimjam.", Vector3(0.0, 5.2, 5.15), 0.0)
+	citadel._spawn_placard(placards_root, "Raja-Pāsu · Royal Jimjam Highway", "High-Pass Caravan Road & Outlying Frostoat Terraces", Vector3(hx_378, 16.5, 386.0))
+	citadel._spawn_placard(placards_root, "Goḷḍu-Rūṭṭu Farm Terraces", "Irrigated Frostoat, Goldroot & Snowpotato Fields", Vector3(-156.0, 16.0, 260.0))
+
+	var hwy_props := Node3D.new()
+	hwy_props.name = "PassHighwayMilestones"
+	rural_grp.add_child(hwy_props)
+	var mi_idx: int = 0
+	for mz: float in [352.0, 384.0, 416.0, 448.0, 482.0, 514.0]:
+		var mhx: float = SkywatchTerrainFlora.highway_center_x(mz)
+		var m_side: float = -1.0 if (mi_idx % 2 == 0) else 1.0
+		var mx: float = mhx + m_side * 6.8
+		var my: float = citadel.terrain.height_at(mx, mz) if citadel.terrain != null else SkywatchTerrainFlora.highway_elevation(mz)
+		# Carved sandstone milestone stele with brass distance boss + guide lantern opposite!
+		citadel._add_box(hwy_props, Vector3(mx, my + 0.25, mz), Vector3(0.92, 0.50, 0.92), "basalt_plinth", true)
+		citadel._add_box(hwy_props, Vector3(mx, my + 1.15, mz), Vector3(0.56, 1.35, 0.42), "marble_warm", true)
+		citadel._add_dome(hwy_props, Vector3(mx, my + 1.83, mz), 0.28, 0.30, "brass")
+		var lx_op: float = mhx - m_side * 6.6
+		var ly_op: float = citadel.terrain.height_at(lx_op, mz) if citadel.terrain != null else my
+		citadel._spawn_lantern(hwy_props, Vector3(lx_op, ly_op, mz), mi_idx % 2 == 0)
+		mi_idx += 1
+
+	# Low masonry roadside parapet blocks along the steeper lower pass curves (`z = 456..520`)
+	for kz_i: int in range(9):
+		var kz: float = 456.0 + float(kz_i) * 8.0
+		var khx: float = SkywatchTerrainFlora.highway_center_x(kz)
+		var khx_n: float = SkywatchTerrainFlora.highway_center_x(kz + 4.0)
+		var kyaw: float = atan2(khx_n - khx, 4.0)
+		for ks: float in [-1.0, 1.0]:
+			if ks < 0.0 and absf(kz - wt_z) < 12.0:
+				continue
+			var kx: float = khx + ks * 6.9
+			var ky: float = citadel.terrain.height_at(kx, kz) if citadel.terrain != null else SkywatchTerrainFlora.highway_elevation(kz)
+			var kblk: MeshInstance3D = citadel._add_box(hwy_props, Vector3(kx, ky + 0.38, kz), Vector3(0.58, 0.76, 5.6), "band_brick", true) as MeshInstance3D
+			kblk.rotation.y = kyaw
+
+	# 4. Batched MultiMesh Alpine Crops (`frostoat`, `goldroot`, `snowpotato`), Open Contour Rows, Hayricks & Split-Rail Fences!
+	_build_farm_crops_and_rural_props(rural_grp, field_specs)
+	var _unused_pr := people_root
+
+
+func _build_farm_crops_and_rural_props(rural_grp: Node3D, field_specs: Array) -> void:
+	var crops_grp := Node3D.new()
+	crops_grp.name = "TownFarmCrops"
+	rural_grp.add_child(crops_grp)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9604421
+
+	var oat_xfs: Array[Transform3D] = []
+	var oat_cols := PackedColorArray()
+	var herb_xfs: Array[Transform3D] = []
+	var herb_cols := PackedColorArray()
+
+	# A. Plant exact ridge spots inside all 15 `jj_farm_field` plots (`local y = 0.47 m`, 4 irrigation beds!)
+	var beds: Array = [[-8.0, -3.0], [-3.0, 2.0], [2.0, 7.0], [7.0, 10.7]]
+	for fl_v: Variant in field_specs:
+		var fla: Array = fl_v as Array
+		var fpos: Vector3 = fla[1] as Vector3
+		var fyaw: float = float(fla[2])
+		var crop_kind: int = int(fla[3]) # 0 = golden frostoat, 1 = flowering goldroot, 2 = emerald snowpotato
+		var f_xf := Transform3D(Basis(Vector3.UP, fyaw), fpos)
+		var bed_i: int = 0
+		for b_v: Variant in beds:
+			var ba: Array = b_v as Array
+			var z_cur: float = float(ba[0]) + 0.9
+			var z_lim: float = float(ba[1]) - 0.45
+			var sub_kind: int = (crop_kind + (1 if bed_i == 3 else 0)) % 3
+			while z_cur < z_lim:
+				var x_cur: float = 1.6
+				while x_cur < 13.4:
+					for sgn: float in [-1.0, 1.0]:
+						var jx: float = sgn * x_cur + rng.randf_range(-0.14, 0.14)
+						var jz: float = z_cur + rng.randf_range(-0.12, 0.12)
+						var wp: Vector3 = f_xf * Vector3(jx, 0.47, jz)
+						var csc: float = rng.randf_range(0.84, 1.22)
+						var c_xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(csc, csc * rng.randf_range(0.90, 1.18), csc)), wp)
+						var cv: float = rng.randf()
+						if sub_kind == 0:
+							oat_xfs.append(c_xf)
+							oat_cols.append(Color(lerpf(0.76, 0.94, cv), lerpf(0.62, 0.78, cv), lerpf(0.20, 0.32, cv), 1.0))
+						elif sub_kind == 1:
+							herb_xfs.append(c_xf)
+							herb_cols.append(Color(lerpf(0.78, 0.96, cv), lerpf(0.52, 0.70, cv), lerpf(0.14, 0.24, cv), 1.0))
+						else:
+							herb_xfs.append(c_xf)
+							herb_cols.append(Color(lerpf(0.16, 0.28, cv), lerpf(0.42, 0.58, cv), lerpf(0.12, 0.20, cv), 1.0))
+					x_cur += 1.45
+				z_cur += 1.0
+			bed_i += 1
+
+	# B. Plant open contour strips on surrounding ploughed patches (`West`, `East`, `South` terraces, clear of buildings & walled plots)
+	var open_strips: Array = [
+		Rect2(-224.0, 244.0, 26.0, 24.0),
+		Rect2(-224.0, 200.0, 16.0, 34.0),
+		Rect2(-162.0, 212.0, 16.0, 22.0),
+		Rect2(198.0, 248.0, 24.0, 20.0),
+		Rect2(150.0, 290.0, 14.0, 24.0),
+		Rect2(SkywatchTerrainFlora.highway_center_x(376.0) - 106.0, 364.0, 22.0, 24.0),
+		Rect2(SkywatchTerrainFlora.highway_center_x(430.0) - 76.0, 418.0, 22.0, 24.0),
+	]
+	var strip_idx: int = 0
+	for sr_v: Variant in open_strips:
+		var sr: Rect2 = sr_v as Rect2
+		var sx: float = sr.position.x
+		while sx <= sr.end.x:
+			var sz: float = sr.position.y
+			while sz <= sr.end.y:
+				if citadel.terrain != null and float(citadel.terrain.road_mask_at(sx, sz)) < 0.12:
+					var sy: float = float(citadel.terrain.height_at(sx, sz))
+					var osc: float = rng.randf_range(0.85, 1.25)
+					var oxf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(osc, osc, osc)), Vector3(sx + rng.randf_range(-0.2, 0.2), sy - 0.03, sz + rng.randf_range(-0.2, 0.2)))
+					var ov: float = rng.randf()
+					if strip_idx % 2 == 0:
+						oat_xfs.append(oxf)
+						oat_cols.append(Color(lerpf(0.72, 0.90, ov), lerpf(0.58, 0.75, ov), lerpf(0.18, 0.30, ov), 1.0))
+					else:
+						herb_xfs.append(oxf)
+						herb_cols.append(Color(lerpf(0.18, 0.32, ov), lerpf(0.44, 0.60, ov), lerpf(0.12, 0.22, ov), 1.0))
+				sz += 1.65
+			sx += 1.65
+		strip_idx += 1
+
+	# C. Golden Domed Harvest Hayricks & Split-Rail Timber Fences beside the Outlying Farmsteads!
+	var hay_xfs: Array[Transform3D] = []
+	var hay_cols := PackedColorArray()
+	var hay_spots: Array = [
+		Vector3(-116.0, 2.2, 250.0), Vector3(-114.0, 2.2, 255.0), Vector3(-148.0, 2.2, 250.0),
+		Vector3(-192.0, 2.2, 254.0), Vector3(-195.0, 2.2, 259.0), Vector3(-144.0, 2.8, 202.0),
+		Vector3(116.0, 2.0, 250.0), Vector3(114.0, 2.0, 256.0), Vector3(148.0, 2.0, 252.0),
+		Vector3(160.0, 2.0, 254.0), Vector3(148.0, 2.0, 298.0), Vector3(192.0, 2.0, 256.0),
+		Vector3(SkywatchTerrainFlora.highway_center_x(376.0) - 18.0, 1.2, 372.0),
+		Vector3(SkywatchTerrainFlora.highway_center_x(376.0) - 18.0, 1.2, 379.0),
+		Vector3(SkywatchTerrainFlora.highway_center_x(376.0) + 92.0, 1.2, 376.0),
+		Vector3(SkywatchTerrainFlora.highway_center_x(430.0) + 18.0, -1.2, 428.0),
+	]
+	for hp_v: Variant in hay_spots:
+		var hp: Vector3 = hp_v as Vector3
+		if citadel.terrain != null:
+			hp.y = float(citadel.terrain.height_at(hp.x, hp.z))
+		var hsc: float = rng.randf_range(0.90, 1.22)
+		hay_xfs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(hsc, hsc * rng.randf_range(0.95, 1.15), hsc)), hp))
+		var hv: float = rng.randf()
+		hay_cols.append(Color(lerpf(0.76, 0.88, hv), lerpf(0.60, 0.72, hv), lerpf(0.24, 0.34, hv), 1.0))
+
+	var fence_xfs: Array[Transform3D] = []
+	var fence_cols := PackedColorArray()
+	var fence_runs: Array = [
+		[Vector3(-196.0, 2.2, 270.0), Vector3(-114.0, 2.2, 270.0)],
+		[Vector3(-196.0, 2.2, 282.0), Vector3(-114.0, 2.2, 282.0)],
+		[Vector3(114.0, 2.0, 270.0), Vector3(196.0, 2.0, 270.0)],
+		[Vector3(114.0, 2.0, 282.0), Vector3(196.0, 2.0, 282.0)],
+	]
+	for fr_v: Variant in fence_runs:
+		var fra: Array = fr_v as Array
+		var p_a: Vector3 = fra[0] as Vector3
+		var p_b: Vector3 = fra[1] as Vector3
+		var flen: float = p_a.distance_to(p_b)
+		var n_seg: int = maxi(1, int(round(flen / 3.2)))
+		var fyaw_r: float = atan2(p_b.z - p_a.z, p_b.x - p_a.x)
+		for fi: int in range(n_seg):
+			var mid_f: Vector3 = p_a.lerp(p_b, (float(fi) + 0.5) / float(n_seg))
+			if absf(absf(mid_f.x) - 152.0) < 4.8:
+				continue # Leave open farm-track crossings at `x = ±152`!
+			if citadel.terrain != null:
+				mid_f.y = float(citadel.terrain.height_at(mid_f.x, mid_f.z))
+			fence_xfs.append(Transform3D(Basis(Vector3.UP, -fyaw_r), mid_f))
+			fence_cols.append(Color(0.46, 0.32, 0.19, 1.0))
+
+	var crop_mat := StandardMaterial3D.new()
+	crop_mat.vertex_color_use_as_albedo = true
+	crop_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	crop_mat.roughness = 0.78
+	crop_mat.backlight_enabled = true
+	crop_mat.backlight = Color(0.36, 0.34, 0.14)
+
+	var solid_rural_mat := StandardMaterial3D.new()
+	solid_rural_mat.vertex_color_use_as_albedo = true
+	solid_rural_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	solid_rural_mat.roughness = 0.88
+
+	SkywatchTerrainFlora._spawn_mmi_colored(crops_grp, "FrostoatSheafRows", _build_frostoat_sheaf_mesh(), crop_mat, oat_xfs, oat_cols)
+	SkywatchTerrainFlora._spawn_mmi_colored(crops_grp, "GoldrootAndTuberRows", _build_alpine_herb_mound_mesh(), crop_mat, herb_xfs, herb_cols)
+	SkywatchTerrainFlora._spawn_mmi_colored(crops_grp, "HarvestHayricks", _build_hayrick_mesh(), solid_rural_mat, hay_xfs, hay_cols)
+	SkywatchTerrainFlora._spawn_mmi_colored(crops_grp, "SplitRailPastureFences", _build_split_rail_fence_mesh(), solid_rural_mat, fence_xfs, fence_cols)
+
+	stats["crop_clumps"] = oat_xfs.size() + herb_xfs.size()
+
+
+static func _build_frostoat_sheaf_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var stalks: int = 6
+	for si: int in range(stalks):
+		var ang: float = TAU * float(si) / float(stalks) + 0.25
+		var bx: float = cos(ang) * 0.16
+		var bz: float = sin(ang) * 0.16
+		var tx: float = cos(ang) * 0.34
+		var tz: float = sin(ang) * 0.34
+		var tang := Vector3(-sin(ang) * 0.055, 0.0, cos(ang) * 0.055)
+		var b0 := Vector3(bx, 0.0, bz) - tang
+		var b1 := Vector3(bx, 0.0, bz) + tang
+		var m0 := Vector3(lerpf(bx, tx, 0.65), 0.58, lerpf(bz, tz, 0.65)) - tang * 1.25
+		var m1 := Vector3(lerpf(bx, tx, 0.65), 0.58, lerpf(bz, tz, 0.65)) + tang * 1.25
+		var tip := Vector3(tx * 1.15, 0.88, tz * 1.15)
+		var nm := Vector3(cos(ang), 0.6, sin(ang)).normalized()
+		for tri: Array in [[b0, m0, m1], [b0, m1, b1], [m0, tip, m1]]:
+			for li: int in 3:
+				var v: Vector3 = tri[li] as Vector3
+				st.set_normal(nm)
+				st.set_color(Color(0.68, 0.72, 0.58) if v.y < 0.2 else (Color(1.16, 1.08, 0.82) if v.y > 0.6 else Color.WHITE))
+				st.add_vertex(v)
+	return st.commit()
+
+
+static func _build_alpine_herb_mound_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var leaves: int = 7
+	for li: int in range(leaves):
+		var ang: float = TAU * float(li) / float(leaves)
+		var fwd := Vector3(cos(ang), 0.62, sin(ang)).normalized()
+		var sde := Vector3(-sin(ang), 0.0, cos(ang)) * 0.18
+		var p0: Vector3 = -sde * 0.45 + Vector3(0.0, 0.02, 0.0)
+		var p1: Vector3 = sde * 0.45 + Vector3(0.0, 0.02, 0.0)
+		var p2: Vector3 = fwd * 0.48 - sde * 0.85
+		var p3: Vector3 = fwd * 0.48 + sde * 0.85
+		for v: Vector3 in [p0, p2, p3, p0, p3, p1]:
+			st.set_normal(Vector3.UP)
+			st.set_color(Color(0.65, 0.72, 0.60) if v.y < 0.12 else Color(1.12, 1.12, 1.04))
+			st.add_vertex(v)
+	# Central flower/bud crown
+	for ci: int in range(4):
+		var ca: float = PI * 0.5 * float(ci) + 0.4
+		var cr := Vector3(cos(ca) * 0.14, 0.0, sin(ca) * 0.14)
+		for v2: Vector3 in [Vector3(0.0, 0.18, 0.0) - cr, Vector3(0.0, 0.50, 0.0), Vector3(0.0, 0.18, 0.0) + cr]:
+			st.set_normal(Vector3.UP)
+			st.set_color(Color(1.25, 1.12, 0.86))
+			st.add_vertex(v2)
+	return st.commit()
+
+
+static func _build_hayrick_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs: int = 12
+	var rings: Array = [
+		[0.0, 1.25, Color(0.68, 0.62, 0.48)],
+		[0.95, 1.38, Color(0.95, 0.92, 0.82)],
+		[1.75, 0.96, Color(1.06, 1.02, 0.92)],
+		[2.32, 0.16, Color(1.12, 1.08, 0.96)],
+	]
+	for ri: int in range(rings.size() - 1):
+		var r_a: Array = rings[ri] as Array
+		var r_b: Array = rings[ri + 1] as Array
+		var ya: float = float(r_a[0])
+		var ra: float = float(r_a[1])
+		var ca: Color = r_a[2] as Color
+		var yb: float = float(r_b[0])
+		var rb: float = float(r_b[1])
+		var cb: Color = r_b[2] as Color
+		for si: int in range(segs):
+			var a0: float = TAU * float(si) / float(segs)
+			var a1: float = TAU * float(si + 1) / float(segs)
+			var p00 := Vector3(cos(a0) * ra, ya, sin(a0) * ra)
+			var p01 := Vector3(cos(a1) * ra, ya, sin(a1) * ra)
+			var p10 := Vector3(cos(a0) * rb, yb, sin(a0) * rb)
+			var p11 := Vector3(cos(a1) * rb, yb, sin(a1) * rb)
+			var nm := Vector3(cos((a0 + a1) * 0.5), 0.42, sin((a0 + a1) * 0.5)).normalized()
+			for it: Array in [[p00, ca], [p10, cb], [p11, cb], [p00, ca], [p11, cb], [p01, ca]]:
+				st.set_normal(nm)
+				st.set_color(it[1] as Color)
+				st.add_vertex(it[0] as Vector3)
+	# Timber center pole tip
+	for pi: int in range(6):
+		var pa0: float = TAU * float(pi) / 6.0
+		var pa1: float = TAU * float(pi + 1) / 6.0
+		var pr: float = 0.08
+		var q00 := Vector3(cos(pa0) * pr, 2.15, sin(pa0) * pr)
+		var q01 := Vector3(cos(pa1) * pr, 2.15, sin(pa1) * pr)
+		var q10 := Vector3(cos(pa0) * pr * 0.7, 2.78, sin(pa0) * pr * 0.7)
+		var q11 := Vector3(cos(pa1) * pr * 0.7, 2.78, sin(pa1) * pr * 0.7)
+		var pnm := Vector3(cos((pa0 + pa1) * 0.5), 0.1, sin((pa0 + pa1) * 0.5)).normalized()
+		for pv: Vector3 in [q00, q10, q11, q00, q11, q01]:
+			st.set_normal(pnm)
+			st.set_color(Color(0.45, 0.34, 0.24))
+			st.add_vertex(pv)
+	return st.commit()
+
+
+static func _build_split_rail_fence_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bm := BoxMesh.new()
+	# Two end posts (`x = ±1.55`) + two horizontal rails (`y = 0.48, 0.96`) across `3.2 m` span
+	var parts: Array = [
+		[Vector3(-1.55, 0.60, 0.0), Vector3(0.14, 1.20, 0.14)],
+		[Vector3(1.55, 0.60, 0.0), Vector3(0.14, 1.20, 0.14)],
+		[Vector3(0.0, 0.48, 0.0), Vector3(3.24, 0.09, 0.07)],
+		[Vector3(0.0, 0.96, 0.0), Vector3(3.24, 0.09, 0.07)],
+	]
+	for pt_v: Variant in parts:
+		var pta: Array = pt_v as Array
+		var off: Vector3 = pta[0] as Vector3
+		bm.size = pta[1] as Vector3
+		var arr: Array = bm.surface_get_arrays(0)
+		var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		for idx: int in ii:
+			st.set_normal(nn[idx])
+			st.set_color(Color.WHITE)
+			st.add_vertex(vv[idx] + off)
+	return st.commit()
+
+
+func _flush_batched_kit_multimeshes(town_root: Node3D) -> void:
+	if _mmi_batches.is_empty():
+		return
+	var batch_grp := Node3D.new()
+	batch_grp.name = "BatchedTownKitMeshes"
+	town_root.add_child(batch_grp)
+	for bkey_v: Variant in _mmi_batches.keys():
+		var bkey: String = str(bkey_v)
+		var bd: Dictionary = _mmi_batches[bkey] as Dictionary
+		var pkey: String = str(bd["piece_key"])
+		var xfs: Array = bd["xfs"] as Array
+		var slist: Array = bd["surfs"] as Array
+		if xfs.is_empty():
+			continue
+		for si: int in slist.size():
+			var sd: Dictionary = slist[si] as Dictionary
+			var em: ArrayMesh = sd["ext"] as ArrayMesh
+			var non_st: bool = bool(sd["non_struct"])
+			if em == null or em.get_surface_count() == 0:
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = em
+			mm.instance_count = xfs.size()
+			for li: int in xfs.size():
+				mm.set_instance_transform(li, xfs[li] as Transform3D)
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = ("%s_s%d" % [pkey, si]).validate_node_name()
+			mmi.multimesh = mm
+			mmi.layers = 1
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if non_st else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			batch_grp.add_child(mmi)
+
+
+func update_lighting(cam_pos: Vector3, sun_alt_rad: float, lighting_mode: String, clock_sec: float, hour_24: float = 23.5) -> int:
+	KratorChimneySmoke.update_rig(town_smoke_rig, hour_24, sun_alt_rad, lighting_mode == "off")
 	if town_light_rig.is_empty():
 		return 0
 	var rep: Dictionary = KitLighting.update_rig(town_light_rig, cam_pos, sun_alt_rad, lighting_mode, clock_sec)
@@ -273,12 +799,18 @@ func _spawn_jimjam_kit_piece(
 	lot_node.transform = lot_xf
 	parent.add_child(lot_node)
 
+	var fam_label: String = "Caravan Town (Jimjam Kit)"
+	if piece_key.begins_with("jj_wall_"):
+		fam_label = "Town Fortifications (Jimjam Kit)"
+	elif piece_key.begins_with("jj_farm"):
+		fam_label = "Outlying Alpine Farms (Jimjam Kit)"
+
 	var rec: Dictionary = {
 		"id": lot_id,
 		"name": display_name,
 		"key": piece_key,
 		"kit_id": "jimjam",
-		"family": "Caravan Town (Jimjam Kit)",
+		"family": fam_label,
 		"culture": "jimjam",
 		"landmark": is_landmark,
 		"tier": 0,
@@ -290,48 +822,103 @@ func _spawn_jimjam_kit_piece(
 	lot_node.set_meta("krator_piece_record", rec)
 	citadel.placed_records.append(rec)
 
-	var col_faces := PackedVector3Array()
-	var tri_sum: int = 0
-	for si: int in surfs.size():
-		var surf: Dictionary = surfs[si] as Dictionary
-		tri_sum += int(surf.get("tris", 0))
-		var split: Dictionary = KitLighting.split_indoor_surface(surf, lmeta, town_light_rig, false)
-		var ext_m: ArrayMesh = split.get("exterior_mesh", null) as ArrayMesh
-		var ind_m: ArrayMesh = split.get("indoor_mesh", null) as ArrayMesh
-		var non_struct: bool = bool(surf.get("non_structural", false))
-		var fam_str: String = str(surf.get("fam", ""))
+	var cache_key: String = "%s|%d" % [piece_key, extra_gate_clears.size()]
+	if not _proto_build_cache.has(cache_key):
+		var c_faces := PackedVector3Array()
+		var t_sum: int = 0
+		var split_surfs: Array = []
+		for si: int in surfs.size():
+			var surf: Dictionary = surfs[si] as Dictionary
+			t_sum += int(surf.get("tris", 0))
+			var split: Dictionary = KitLighting.split_indoor_surface(surf, lmeta, town_light_rig, false)
+			var ext_m: ArrayMesh = split.get("exterior_mesh", null) as ArrayMesh
+			var ind_m: ArrayMesh = split.get("indoor_mesh", null) as ArrayMesh
+			var non_struct: bool = bool(surf.get("non_structural", false))
+			var fam_str: String = str(surf.get("fam", ""))
+			split_surfs.append({"ext": ext_m, "ind": ind_m, "non_struct": non_struct})
 
-		if ext_m != null and ext_m.get_surface_count() > 0:
-			var mi := MeshInstance3D.new()
-			mi.name = "ext_%d" % si
-			mi.layers = 1
-			mi.mesh = ext_m
-			if not non_struct:
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-			lot_node.add_child(mi)
+			var fam_low: String = fam_str.to_lower()
+			var skip_col: bool = non_struct or fam_low.contains("door") or fam_low.contains("water") or fam_low.contains("valance") or fam_low.contains("curtain") or fam_low.contains("rope")
+			if not skip_col:
+				_append_kit_collision_faces(c_faces, surf.get("arrays", []) as Array, lmeta, extra_gate_clears)
 
-		if ind_m != null and ind_m.get_surface_count() > 0:
-			var imi := MeshInstance3D.new()
-			imi.name = "ind_%d" % si
-			imi.layers = KitLighting.INDOOR_LAYER
-			imi.mesh = ind_m
-			imi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			lot_node.add_child(imi)
+		var shared_shape: ConcavePolygonShape3D = null
+		if c_faces.size() >= 3:
+			shared_shape = ConcavePolygonShape3D.new()
+			shared_shape.backface_collision = true
+			shared_shape.set_faces(c_faces)
+		_proto_build_cache[cache_key] = {
+			"surfs": split_surfs,
+			"shape": shared_shape,
+			"tris": t_sum,
+		}
 
-		var fam_low: String = fam_str.to_lower()
-		var skip_col: bool = non_struct or fam_low.contains("door") or fam_low.contains("water") or fam_low.contains("valance") or fam_low.contains("curtain") or fam_low.contains("rope")
-		if not skip_col:
-			_append_kit_collision_faces(col_faces, surf.get("arrays", []) as Array, lmeta, extra_gate_clears)
+	var cached: Dictionary = _proto_build_cache[cache_key] as Dictionary
+	var split_list: Array = cached["surfs"] as Array
+	var tri_sum: int = int(cached["tris"])
+	var use_mmi_batch: bool = piece_key in BATCHED_KIT_KEYS
+	if use_mmi_batch:
+		if not _mmi_batches.has(cache_key):
+			_mmi_batches[cache_key] = {"piece_key": piece_key, "surfs": split_list, "xfs": []}
+		(_mmi_batches[cache_key]["xfs"] as Array).append(lot_xf)
+	else:
+		for si2: int in split_list.size():
+			var sd: Dictionary = split_list[si2] as Dictionary
+			var ext_m2: ArrayMesh = sd["ext"] as ArrayMesh
+			var ind_m2: ArrayMesh = sd["ind"] as ArrayMesh
+			var non_struct2: bool = bool(sd["non_struct"])
+			if ext_m2 != null and ext_m2.get_surface_count() > 0:
+				var mi := MeshInstance3D.new()
+				mi.name = "ext_%d" % si2
+				mi.layers = 1
+				mi.mesh = ext_m2
+				if non_struct2:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 185.0
+					mi.visibility_range_end_margin = 18.0
+				else:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				lot_node.add_child(mi)
+			if ind_m2 != null and ind_m2.get_surface_count() > 0:
+				var imi := MeshInstance3D.new()
+				imi.name = "ind_%d" % si2
+				imi.layers = KitLighting.INDOOR_LAYER
+				imi.mesh = ind_m2
+				imi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				imi.visibility_range_end = 105.0
+				imi.visibility_range_end_margin = 12.0
+				lot_node.add_child(imi)
 
-	if col_faces.size() >= 3:
+	var col_shape: Shape3D = cached["shape"] as Shape3D
+	if piece_key == "jj_wall_seg":
+		var bsh := BoxShape3D.new()
+		bsh.size = Vector3(12.0, 12.2, 5.4)
+		var sb_w := StaticBody3D.new()
+		sb_w.name = "Body"
+		sb_w.set_meta("krator_piece_record", rec)
+		var cs_w := CollisionShape3D.new()
+		cs_w.shape = bsh
+		cs_w.position = Vector3(0.0, 6.1, 0.0)
+		sb_w.add_child(cs_w)
+		lot_node.add_child(sb_w)
+	elif piece_key == "jj_wall_tower" or piece_key == "jj_wall_corner":
+		var csh := CylinderShape3D.new()
+		csh.radius = 4.75 if piece_key == "jj_wall_tower" else 5.75
+		csh.height = 24.0
+		var sb_t := StaticBody3D.new()
+		sb_t.name = "Body"
+		sb_t.set_meta("krator_piece_record", rec)
+		var cs_t := CollisionShape3D.new()
+		cs_t.shape = csh
+		cs_t.position = Vector3(0.0, 12.0, 0.0)
+		sb_t.add_child(cs_t)
+		lot_node.add_child(sb_t)
+	elif col_shape != null:
 		var sb := StaticBody3D.new()
 		sb.name = "Body"
 		sb.set_meta("krator_piece_record", rec)
 		var cs := CollisionShape3D.new()
-		var shape := ConcavePolygonShape3D.new()
-		shape.backface_collision = true
-		shape.set_faces(col_faces)
-		cs.shape = shape
+		cs.shape = col_shape
 		sb.add_child(cs)
 		lot_node.add_child(sb)
 
@@ -340,6 +927,43 @@ func _spawn_jimjam_kit_piece(
 		var fnt_node: Node3D = KratorKitFountains.build_fountains_for_proto(fnt_list, 150.0)
 		if fnt_node != null:
 			lot_node.add_child(fnt_node)
+
+	var flue_list: Array = lmeta.get("flues", []) as Array if lmeta.get("flues") is Array else []
+	for fl_v: Variant in flue_list:
+		var fld: Dictionary = fl_v as Dictionary if fl_v is Dictionary else {}
+		var fl_pos: Array = fld.get("pos", []) as Array if fld.get("pos") is Array else []
+		if fl_pos.size() >= 3:
+			var fl_kind: String = str(fld.get("kind", "hearth_chimney"))
+			var s_role: String = "hearth"
+			var s_h: float = 3.8
+			var s_r0: float = 0.20
+			var s_r1: float = 0.98
+			var s_emb: float = 0.38
+			if piece_key == "jj_shop_food" or fl_kind == "bread_oven":
+				s_role = "bakery"
+				s_h = 4.6
+				s_r0 = 0.24
+				s_r1 = 1.28
+				s_emb = 0.58
+			elif piece_key == "jj_shop_alchemy" or fl_kind == "alembic_flue":
+				s_role = "apothecary"
+				s_h = 3.8
+				s_r0 = 0.19
+				s_r1 = 0.92
+				s_emb = 0.30
+			elif piece_key == "jj_shop_weapons":
+				s_role = "kiln"
+				s_h = 4.6
+				s_r0 = 0.28
+				s_r1 = 1.30
+				s_emb = 0.65
+			elif piece_key == "jj_tavern" or piece_key == "jj_inn":
+				s_role = "tavern"
+				s_h = 4.8
+				s_r0 = 0.28
+				s_r1 = 1.32
+				s_emb = 0.48
+			KratorChimneySmoke.add_plume(town_smoke_rig, lot_node, Vector3(float(fl_pos[0]), float(fl_pos[1]), float(fl_pos[2])), s_role, s_h, s_r0, s_r1, s_emb)
 
 	if not lmeta.is_empty() and ((lmeta.get("fixtures", []) as Array).size() > 0 or bool(lmeta.get("enclosed", false))):
 		KitLighting.add_building_lights(town_light_rig, {
@@ -351,36 +975,48 @@ func _spawn_jimjam_kit_piece(
 			"lighting": lmeta,
 		})
 
-	if not lmeta.is_empty() and citadel.door_rig != null and not citadel.door_rig.is_empty():
-		var door_lmeta: Dictionary = lmeta.duplicate(true)
-		if door_lmeta.get("portals") is Array:
-			var fixed_portals: Array = []
-			for pv: Variant in (door_lmeta["portals"] as Array):
-				if pv is Dictionary:
-					var pd_fix: Dictionary = (pv as Dictionary).duplicate(true)
-					# In `jj_caravanserai`, `kit_pack` captured the 2.88x3.95 m cell alcove card instead of `jjDoor(..., 1.1, 2.3)`!
-					if piece_key == "jj_caravanserai" and float(pd_fix.get("w", 1.1)) > 2.0:
-						var pos_a: Array = pd_fix.get("pos", [0.0, 0.0, 0.0]) as Array
-						var pyaw: float = float(pd_fix.get("yaw", 0.0))
-						var pu := Vector3(cos(pyaw), 0.0, -sin(pyaw))
-						pd_fix["w"] = 1.12
-						pd_fix["h"] = 2.32
-						pd_fix["pair"] = false
-						pd_fix["hinge"] = [float(pos_a[0]) - pu.x * 0.56, float(pos_a[1]), float(pos_a[2]) - pu.z * 0.56]
-					fixed_portals.append(pd_fix)
-			door_lmeta["portals"] = fixed_portals
-		var added_d: Array = KratorKitDoors.add_building_doors(citadel.door_rig, {
-			"id": lot_id,
-			"kit_id": "jimjam",
-			"culture": "jimjam",
-			"piece_key": piece_key,
-			"building_name": display_name,
-			"transform": lot_xf,
-			"lighting": door_lmeta,
-		}, true)
-		citadel.stats["doors"] = int(citadel.stats.get("doors", 0)) + added_d.size()
+	# Spawn operable PBR joinery doors on ground-level street & courtyard portals (skip `10 m` parapet doors on `jj_wall_*` & `jj_granary`!)
+	var skip_doors: bool = piece_key == "jj_granary" or piece_key == "jj_farm_field" or piece_key.begins_with("jj_wall_")
+	if not lmeta.is_empty() and citadel.door_rig != null and not citadel.door_rig.is_empty() and not skip_doors:
+		var cap_ground_only: bool = piece_key.begins_with("jj_house_") or piece_key in ["jj_inn", "jj_court", "jj_warehouse_a", "jj_farmhouse_a", "jj_farmhouse_b"]
+		var max_portals: int = 3 if piece_key in ["jj_inn", "jj_court"] else (2 if cap_ground_only else 24)
+		var clean_portals: Array = []
+		for pv_d: Variant in (lmeta.get("portals", []) as Array):
+			var pd_d: Dictionary = pv_d as Dictionary
+			var pid_s: String = str(pd_d.get("id", ""))
+			if pid_s == "" or pid_s == "<null>" or pid_s.contains(".fd"):
+				continue
+			if cap_ground_only:
+				var p_arr: Array = pd_d.get("pos", []) as Array
+				if p_arr.size() >= 2 and float(p_arr[1]) > 1.35:
+					continue
+			clean_portals.append(pd_d)
+			if clean_portals.size() >= max_portals:
+				break
+		if not clean_portals.is_empty():
+			var d_lmeta: Dictionary = lmeta.duplicate()
+			d_lmeta["portals"] = clean_portals
+			var added_d: Array = KratorKitDoors.add_building_doors(citadel.door_rig, {
+				"id": lot_id,
+				"kit_id": "jimjam",
+				"culture": "jimjam",
+				"piece_key": piece_key,
+				"building_name": display_name,
+				"transform": lot_xf,
+				"lighting": d_lmeta,
+			}, true)
+			citadel.stats["doors"] = int(citadel.stats.get("doors", 0)) + added_d.size()
 
-	stats["town_buildings"] = int(stats["town_buildings"]) + 1
+	if piece_key.begins_with("jj_wall_"):
+		stats["wall_pieces"] = int(stats["wall_pieces"]) + 1
+		if piece_key == "jj_wall_gate" or lot_id == "sw_highway_watchtower":
+			stats["town_buildings"] = int(stats["town_buildings"]) + 1
+	elif piece_key == "jj_farm_field":
+		stats["farm_fields"] = int(stats["farm_fields"]) + 1
+	else:
+		stats["town_buildings"] = int(stats["town_buildings"]) + 1
+		if piece_key.begins_with("jj_farmhouse_"):
+			stats["farmsteads"] = int(stats["farmsteads"]) + 1
 	stats["kit_tris"] = int(stats["kit_tris"]) + tri_sum
 	return lot_node
 
@@ -391,7 +1027,7 @@ static func _append_kit_collision_faces(out_faces: PackedVector3Array, arrays: A
 	var V: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 	var IDX: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] as PackedInt32Array if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
 	var n_tri: int = int(IDX.size() / 3) if IDX.size() > 0 else int(V.size() / 3)
-	if n_tri <= 0 or n_tri > 45000:
+	if n_tri <= 0 or n_tri > 95000:
 		return
 
 	var doors: Array = []
@@ -404,6 +1040,9 @@ static func _append_kit_collision_faces(out_faces: PackedVector3Array, arrays: A
 	for ec_v: Variant in extra_clears:
 		if ec_v is Vector3:
 			doors.append([ec_v as Vector3, 6.5, 4.2, true])
+		elif ec_v is Array and (ec_v as Array).size() >= 3:
+			var eca: Array = ec_v as Array
+			doors.append([eca[0] as Vector3, float(eca[1]), float(eca[2]), true])
 
 	for ti: int in n_tri:
 		var i0: int = IDX[ti * 3] if IDX.size() > 0 else ti * 3
@@ -466,6 +1105,8 @@ func _build_optics_smithy(parent: Node3D, pos: Vector3) -> void:
 	citadel._add_box(grp, Vector3(0.0, 5.8, 0.0), Vector3(12.6, 0.45, 11.6), "marble", true)
 	citadel._add_cyl(grp, Vector3(3.4, 8.2, -2.4), 0.62, 0.95, 5.2, 12, "band_brick", true)
 	citadel._add_cyl(grp, Vector3(3.4, 8.2, 2.4), 0.62, 0.95, 5.2, 12, "band_brick", true)
+	KratorChimneySmoke.add_plume(town_smoke_rig, grp, Vector3(3.4, 10.8, -2.4), "kiln", 5.2, 0.34, 1.42, 0.72)
+	KratorChimneySmoke.add_plume(town_smoke_rig, grp, Vector3(3.4, 10.8, 2.4), "kiln", 4.8, 0.32, 1.35, 0.68)
 
 	interiors.build_banded_brick_hearth(grp, Vector3(4.5, 0.20, -1.8), -PI * 0.5, 5.4, citadel.dynamic_fire_lights)
 	interiors._box(grp, Vector3(0.6, 0.96, 2.4), Vector3(3.2, 0.08, 1.2), "timber_warm", true)
@@ -483,7 +1124,6 @@ func _build_optics_smithy(parent: Node3D, pos: Vector3) -> void:
 
 
 func _build_bazaar_stall(parent: Node3D, pos: Vector3, yaw_r: float, red_stripe: bool, seed_i: int) -> void:
-	# Uses the genuine packed `jj_furn_market_stall#0` Jimjam kit market stall (`jimjam.glb`), stocked with Priestly & Caravan wares!
 	var st: Node3D = _spawn_jimjam_kit_piece(parent, "sw_stall_%d" % seed_i, "Jimjam Bazaar Stall", "jj_furn_market_stall", pos, yaw_r, false)
 	if st == null:
 		st = Node3D.new()
@@ -493,21 +1133,13 @@ func _build_bazaar_stall(parent: Node3D, pos: Vector3, yaw_r: float, red_stripe:
 		citadel._add_box(st, Vector3(0.0, 0.86, 0.0), Vector3(4.2, 0.07, 1.55), "timber_warm", true)
 		var roof: MeshInstance3D = citadel._add_box(st, Vector3(0.0, 2.88, 0.05), Vector3(4.5, 0.10, 2.4), "awning_red" if red_stripe else "awning_teal", false) as MeshInstance3D
 		roof.rotation.x = 0.19
-	else:
-		# Don't double-count market stalls as full buildings
-		stats["town_buildings"] = int(stats["town_buildings"]) - 1
-
-	# Stock counter with Palm-Leaf Almanacs, Brass Astrolabes, Saffron Spice Bowls & Silk Bolts!
-	if seed_i % 3 == 0:
 		for ax: float in [-1.1, -0.35, 0.35, 1.1]:
-			interiors._box(st, Vector3(ax, 0.96, 0.0), Vector3(0.36, 0.08, 0.28), "palm_paper")
-	elif seed_i % 3 == 1:
-		for bx: float in [-1.0, 0.0, 1.0]:
-			interiors._cyl(st, Vector3(bx, 0.98, 0.0), 0.20, 0.13, 0.12, 12, "terracotta_pot")
-			interiors._sphere(st, Vector3(bx, 1.06, 0.0), 0.16, "robe_saffron" if bx <= 0.0 else "robe_crimson", Vector3(1.0, 0.55, 1.0))
+			interiors._box(st, Vector3(ax, 0.94, 0.0), Vector3(0.36, 0.08, 0.28), "palm_paper")
 	else:
-		interiors._torus(st, Vector3(-0.85, 1.12, 0.0), 0.15, 0.18, "brass", Vector3(0.0, 0.3, PI * 0.5))
-		interiors._box(st, Vector3(0.4, 0.98, 0.0), Vector3(0.80, 0.12, 0.50), "silk_turquoise")
-		interiors._box(st, Vector3(1.15, 0.98, 0.0), Vector3(0.60, 0.12, 0.50), "silk_rose")
+		stats["town_buildings"] = int(stats["town_buildings"]) - 1
+		if seed_i % 3 == 0:
+			interiors._box(st, Vector3(-1.48, 0.96, 0.36), Vector3(0.34, 0.08, 0.26), "palm_paper")
+		elif seed_i % 3 == 2:
+			interiors._torus(st, Vector3(-1.48, 1.08, 0.36), 0.13, 0.16, "brass", Vector3(0.0, 0.3, PI * 0.5))
 
 	stats["bazaar_stalls"] = int(stats["bazaar_stalls"]) + 1

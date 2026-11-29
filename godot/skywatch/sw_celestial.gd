@@ -897,7 +897,7 @@ func resolve_live_target_dir(kind: String, sky_state: Dictionary) -> Dictionary:
 	return {"dir": def_al.get("dir", Vector3(0.0, 0.6, 0.8)), "desc": "Celestial Meridian"}
 
 
-func update_all(sky_state: Dictionary, clock_sec: float, wind_speed: float = 1.0) -> void:
+func tick_wind_and_orrery(sky_state: Dictionary, clock_sec: float, wind_speed: float = 1.0) -> void:
 	for wa_v: Variant in wind_astrolabes:
 		var wa: Dictionary = wa_v as Dictionary
 		var spd: float = float(wa.get("speed", 1.0)) * maxf(0.45, wind_speed)
@@ -916,6 +916,7 @@ func update_all(sky_state: Dictionary, clock_sec: float, wind_speed: float = 1.0
 		var lst_val: float = float(sky_state.get("lst", 0.0))
 		var t_days: float = float(sky_state.get("t", 0.0))
 		var outer_r: Node3D = orrery_rig.get("outer_ring", null) as Node3D
+		var eq_g: Node3D = orrery_rig.get("eq_gimbal", null) as Node3D
 		var eq_r: Node3D = orrery_rig.get("eq_ring", null) as Node3D
 		var g_arm: Node3D = orrery_rig.get("giant_arm", null) as Node3D
 		var g_body: Node3D = orrery_rig.get("giant_body", null) as Node3D
@@ -926,7 +927,12 @@ func update_all(sky_state: Dictionary, clock_sec: float, wind_speed: float = 1.0
 			sun_orb.rotation.y = clock_sec * 0.35
 		if outer_r != null:
 			outer_r.rotation.y = lst_val * 0.5 + clock_sec * 0.08
-		if eq_r != null:
+		if eq_g != null:
+			# Tilts around the ±X brass trunnion axles anchored into `outer_ring`!
+			eq_g.rotation.x = deg_to_rad(23.4) + sin(clock_sec * 0.22) * 0.05
+			if eq_r != null:
+				eq_r.rotation.y = -clock_sec * 0.11
+		elif eq_r != null:
 			eq_r.rotation.z = deg_to_rad(23.4) + sin(clock_sec * 0.22) * 0.05
 			eq_r.rotation.y = -clock_sec * 0.11
 		if g_arm != null:
@@ -944,6 +950,10 @@ func update_all(sky_state: Dictionary, clock_sec: float, wind_speed: float = 1.0
 			if mp != null:
 				var along_rad: float = deg_to_rad(float(md.get("along", 0.0)))
 				mp.rotation.y = along_rad + clock_sec * (0.14 + float(mi) * 0.05)
+
+
+func update_all(sky_state: Dictionary, clock_sec: float, wind_speed: float = 1.0) -> void:
+	tick_wind_and_orrery(sky_state, clock_sec, wind_speed)
 
 	for tel_v: Variant in telescopes:
 		var tel: Dictionary = tel_v as Dictionary

@@ -362,10 +362,12 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
  if(B.clock)lsDecal(SIGNS.DIAL,B.x,y+H*.56,B.z-R*.98-.2,R*.9,R*.9,0,-1,{label:'The dial of the Hall of Hours: twelve bells round the water clock'});
  if(B.id==='hall-of-hours'||B.id==='observatory')lsDoor(B.x,y,B.z-R-.05,0,-1,B.id==='hall-of-hours'?1.6:1.4,2.6,{curtain:LSP.saffron});
  if(B.id==='assembly'){lsDoor(B.x,y,B.z-R-.05,0,-1,3.4,4.4,{curtain:LSP.saffron});
-  // the porch at the court's head: brick piers under a parabolic head, closed ceiling soffit back to the drum, and gilt roof
+  // the porch at the court's head: brick piers & side cheek walls extending cleanly back into the R = 14 drum (no V-pocket corner trap!)
   lsParabolicBay(B.x-6.2,B.z-R-3.5,B.x+6.2,B.z-R-3.5,y,6,{depth:4.6,pier:1.1,spring:.45});ARCH.box('brick',B.x+6.2,y,B.z-R-3.5,1.1,6,4.7,{col:0xf2ece6});
-  ARCH.box('wood',B.x,y+5.85,B.z-R-2.2,12.8,.35,5.2,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
-  lsGiltRoof(B.x,y+6.2,B.z-R-3.5,12.8,5.2,1.6);
+  for(const sx of [-1,1])ARCH.box('brick',B.x+sx*6.2,y,B.z-R+.1,1.1,6,3.0,{col:0xf2ece6});
+  ARCH.box('paving',B.x,y-.35,B.z-R-2.2,13.4,.37,7.8,{col:LSP.granite});
+  ARCH.box('wood',B.x,y+5.85,B.z-R-1.4,13.4,.35,6.8,{col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
+  lsGiltRoof(B.x,y+6.2,B.z-R-1.8,13.4,6.4,1.6);
   // Enclosed brick passage connecting the Assembly south door (x = 5, z = 92.22) straight into the Red Vestibule (x = 5, z = 96)
   ARCH.box('paving',5,y-.35,93.9,4.2,.37,5.2,{col:LSP.granite});
   for(const sx of [-1,1])ARCH.box('brick',5+sx*1.85,y-.2,93.9,.5,3.8,4.8,{col:0xf2ece6});
@@ -541,7 +543,7 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
 // ---------------------------------------------------------------- the Order's own in the ward: the Printing House (a small Archive), the Hall of Forms
 (function(){const B=LS.building('printing-house'),y=LS.baseY(B),H=B.floors*B.storey,a=B.a,b=B.b,yg=minG(B.x,B.z,B.w,B.d);
  ARCH.box('ashlar',B.x,yg-1,B.z,2*a+1.2,y-yg+1.4,2*b+1.2,{col:LSP.granite,top:false,faceHoles:{e:[{u0:b-.5,u1:b+1.9,v0:y-.05,v1:y+1.5}]}});
- ARCH.box('paving',B.x,y-.1,B.z,2*a,.2,2*b,{col:LSP.granite,sides:''});
+ ARCH.box('paving',B.x,y-.22,B.z,2*a,.2,2*b,{col:LSP.granite,sides:''});
  const per=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))),n=Math.round(per/2.2),E=t=>[B.x+Math.cos(t)*a,B.z+Math.sin(t)*b];
  for(let i=0;i<n;i++){const t0=i/n*Math.PI*2,t1=(i+1)/n*Math.PI*2,tm=(t0+t1)/2,p=E(t0),q=E(t1),nrm=Math.atan2(Math.sin(t0)*a,Math.cos(t0)*b);
   ARCH.box('brick',p[0]+Math.cos(nrm)*.5,y,p[1]+Math.sin(nrm)*.5,1.5,H+.6,.42,{ry:-nrm,col:0xf2ece6});
@@ -566,52 +568,80 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
    if(i%2===0)ARCH.box('brick',p[0],y+H+1.6,p[1],.35,1.8,.35,{col:0xf2ece6});}}
  lsWavyRoof(B.x,y+H+3.5,B.z,a*.5+1.6,b*.55+1.6,.7,5,{thick:.35,rise:.6});
  lsDoor(B.x+a+.3,y,B.z,1,0,2.6,3.4,{curtain:LSP.saffron});})();
-// THE SCHOOL (ROOMS.md section 1, the Hall of Forms): undulating brick walls on a whitewashed dado, real cut-through parabolic
-// windows glazed in transparent glass, walkable north & west portals, and a warped conoid roof with a timber slat soffit
+// THE SCHOOL (ROOMS.md section 1, the Hall of Forms): undulating brick walls on a whitewashed dado, symmetric convex-bay parabolic
+// windows glazed in recessed glass, walkable north & west portals, and a smooth conoid roof meeting the undulating wall top seamlessly!
 (function(){const B=LS.building('hall-of-forms'),y=LS.baseY(B),H=B.storey,hw=B.w/2,hd=B.d/2,yg=minG(B.x,B.z,B.w,B.d),amp=.55,wl=5.6;
+ const yR=y+H+2.4,eaveY=x=>y+H+.35+.55*Math.sin((x-(B.x-hw))/wl*Math.PI*2);
+ const roofUnderAt=(x,z)=>{const t=Math.min(1,Math.abs(z-B.z)/(hd+.9));return lerp(yR-.12,eaveY(x)-.12,t);};
  const nDoorZ=LS.ROOMS.byId['ward.hall-of-forms.hall']?LS.ROOMS.byId['ward.hall-of-forms.hall'].doors[1].x-B.x:5;
  ARCH.box('ashlar',B.x,yg-1,B.z,B.w+1.6,y-yg+1.2,B.d+1.6,{col:LSP.granite,top:false,
   faceHoles:{n:[{u0:(hw+.8)-nDoorZ-1.4,u1:(hw+.8)-nDoorZ+1.4,v0:y-.05,v1:y+1.3}],w:[{u0:hd+.8-1.0,u1:hd+.8+1.0,v0:y-.05,v1:y+1.3}]}});
- const wall=(ax,az,bx,bz,nx,nz,doors)=>{const L=Math.hypot(bx-ax,bz-az),N=Math.ceil(L/.55),tx=(bx-ax)/L,tz=(bz-az)/L;
-  const off=u=>amp*Math.sin(u/wl*Math.PI*2)*Math.min(1,u/2,(L-u)/2);
-  const wins=[];for(let c=wl/2;c<L-1.2;c+=wl)if(!doors.some(d=>Math.abs(c-d[0])<d[1]+1.2))wins.push(c);
-  for(let i=0;i<N;i++){const u0=i*L/N,u1=(i+1)*L/N,um=(u0+u1)/2,P=(u,yy,d)=>[ax+tx*u+nx*(off(u)+(d||0)),yy,az+tz*u+nz*(off(u)+(d||0))];
-   const dr=doors.find(d=>Math.abs(um-d[0])<d[1]);
-   const wn=wins.find(c=>Math.abs(um-c)<.75);
+ const wall=(ax,az,bx,bz,nx,nz,doors)=>{const L=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/L,tz=(bz-az)/L,hwW=.68,ySill=y+1.45,ySpring=y+2.30;
+  // Negate sine when running east->west (north wall) so convex crests align with roof crests; place windows on outward convex crests!
+  const sgnW=(tx<0||tz<0)?-1:1;
+  const off=u=>amp*sgnW*Math.sin(u/wl*Math.PI*2)*Math.min(1,u/2.2,(L-u)/2.2);
+  const wins=[];
+  for(let k=0;k<Math.ceil(L/wl)+1;k++){const c=wl*(k+(sgnW>0?.25:.75));
+   if(c<2.1||c>L-2.1)continue;
+   if(off(c)<amp*.55)continue;
+   if(!doors.some(d=>Math.abs(c-d[0])<d[1]+hwW+.95))wins.push(c);}
+  const raw=[0,L];
+  for(let s=.28;s<L-.05;s+=.28)raw.push(s);
+  doors.forEach(d=>raw.push(Math.max(0,d[0]-d[1]),Math.min(L,d[0]+d[1])));
+  wins.forEach(c=>{for(let j=-4;j<=4;j++)raw.push(c+hwW*(j/4));});
+  const cuts=[...new Set(raw.map(v=>Math.round(Math.max(0,Math.min(L,v))*1000)/1000))].sort((a,b)=>a-b);
+  const archAt=s=>ySpring+1.55*(1-Math.pow(Math.min(1,Math.abs(s)),1.8));
+  const P=(u,yy,d)=>{const o=off(u)+(d||0);return [ax+tx*u+nx*o,yy,az+tz*u+nz*o];};
+  const wallTopAt=u=>{const p=P(u,0,0);return roofUnderAt(p[0],p[2])+.06;};
+  for(let i=1;i<cuts.length;i++){const u0=cuts[i-1],u1=cuts[i];if(u1-u0<.006)continue;
+   const um=(u0+u1)/2,yT0=wallTopAt(u0),yT1=wallTopAt(u1);
+   const dr=doors.find(d=>um>d[0]-d[1]+.002&&um<d[0]+d[1]-.002);
+   const wn=wins.find(c=>um>c-hwW+.002&&um<c+hwW-.002);
    if(dr){
-    // Open walkable portal up to y + 3.1, brick spandrel above
-    ARCH.face('brick',P(u0,y+3.1),P(u1,y+3.1),P(u1,y+H),P(u0,y+H),[nx,0,nz],0xf2ece6);
+    ARCH.face('brick',P(u0,y+3.1),P(u1,y+3.1),P(u1,yT1),P(u0,yT0),[nx,0,nz],0xf2ece6);
    }else if(wn!=null){
-    const s0=(u0-wn)/.75,s1=(u1-wn)/.75;
-    const h0=y+2.2+(1-Math.pow(Math.min(1,Math.abs(s0)),1.6))*1.8+1.4,h1=y+2.2+(1-Math.pow(Math.min(1,Math.abs(s1)),1.6))*1.8+1.4,hm=Math.min(h0,h1);
+    const s0=(u0-wn)/hwW,s1=(u1-wn)/hwW,h0=archAt(s0),h1=archAt(s1);
     ARCH.face('wall',P(u0,y),P(u1,y),P(u1,y+1.3),P(u0,y+1.3),[nx,0,nz],LSP.white);
-    ARCH.face('brick',P(u0,y+1.3),P(u1,y+1.3),P(u1,y+2.2),P(u0,y+2.2),[nx,0,nz],0xf2ece6);
-    ARCH.quad('glass',P(u0,y+2.2,-.02),P(u1,y+2.2,-.02),P(u1,h1,-.02),P(u0,h0,-.02),0xdcecf6);
-    ARCH.face('brick',P(u0,h0),P(u1,h1),P(u1,y+H),P(u0,y+H),[nx,0,nz],0xf2ece6);
-    ARCH.face('wood',P(u0,y+2.2,.03),P(u1,y+2.2,.03),P(u1,y+2.2,-.7),P(u0,y+2.2,-.7),[0,1,0],LSP.woodDark);
-    ARCH.face('brick',P(u0,h0,-.7),P(u1,h1,-.7),P(u1,h1,.03),P(u0,h0,.03),[0,-1,0],0xe8dfd6);
-    void hm;
+    ARCH.face('brick',P(u0,y+1.3),P(u1,y+1.3),P(u1,ySill),P(u0,ySill),[nx,0,nz],0xf2ece6);
+    // Recessed smooth parabolic window glass & deep ashlar/brick reveal collar (never protruding!)
+    ARCH.face('glass',P(u0,ySill,-.14),P(u1,ySill,-.14),P(u1,h1,-.14),P(u0,h0,-.14),[nx,0,nz],0xdcecf6);
+    ARCH.face('brick',P(u0,h0),P(u1,h1),P(u1,yT1),P(u0,yT0),[nx,0,nz],0xf2ece6);
+    ARCH.face('ashlar',P(u0,ySill,.04),P(u1,ySill,.04),P(u1,ySill,-.56),P(u0,ySill,-.56),[0,1,0],LSP.granite);
+    ARCH.face('brick',P(u0,h0,-.56),P(u1,h1,-.56),P(u1,h1,.03),P(u0,h0,.03),[0,-1,0],0xe8dfd6);
+    // Curved bronze horizontal transom bar nestled right inside the glass plane
+    ARCH.face('bronze',P(u0,ySpring-.025,-.11),P(u1,ySpring-.025,-.11),P(u1,ySpring+.025,-.11),P(u0,ySpring+.025,-.11),[nx,0,nz],0x5a4630);
+    ARCH.face('bronze',P(u1,ySpring-.025,-.17),P(u0,ySpring-.025,-.17),P(u0,ySpring+.025,-.17),P(u1,ySpring+.025,-.17),[-nx,0,-nz],0x5a4630);
    }else{
     ARCH.face('wall',P(u0,y),P(u1,y),P(u1,y+1.3),P(u0,y+1.3),[nx,0,nz],LSP.white);
-    ARCH.face('brick',P(u0,y+1.3),P(u1,y+1.3),P(u1,y+H),P(u0,y+H),[nx,0,nz],0xf2ece6);
+    ARCH.face('brick',P(u0,y+1.3),P(u1,y+1.3),P(u1,yT1),P(u0,yT0),[nx,0,nz],0xf2ece6);
    }}
-  for(const c of wins){const cx=ax+tx*c+nx*off(c),cz=az+tz*c+nz*off(c);
-   LS_WINS.push([cx,y+2.2,cz,nx,nz,.72,2.8]);
-   ARCH.box('bronze',cx,y+2.2,cz,.05,3.15,.07,{ry:Math.atan2(-tz,tx),col:0x5a4630});
-   ARCH.box('bronze',cx,y+3.55,cz,1.46,.05,.07,{ry:Math.atan2(-tz,tx),col:0x5a4630});}
+  for(const c of wins){
+   // Vertical jamb cheeks at u = c - hwW and u = c + hwW
+   ARCH.face('brick',P(c-hwW,ySill,.03),P(c-hwW,ySill,-.56),P(c-hwW,ySpring,-.56),P(c-hwW,ySpring,.03),[tx,0,tz],0xe8dfd6);
+   ARCH.face('brick',P(c+hwW,ySill,-.56),P(c+hwW,ySill,.03),P(c+hwW,ySpring,.03),P(c+hwW,ySpring,-.56),[-tx,0,-tz],0xe8dfd6);
+   const cx=ax+tx*c+nx*(off(c)-.13),cz=az+tz*c+nz*(off(c)-.13);
+   ARCH.box('bronze',cx,ySill,cz,.045,archAt(0)-ySill-.02,.055,{ry:Math.atan2(-tz,tx),col:0x5a4630});
+   const wx=ax+tx*c+nx*off(c),wz=az+tz*c+nz*off(c);
+   LS_WINS.push([wx,ySill,wz,nx,nz,hwW,archAt(0)-ySill,2]);}
   for(const d of doors){const cx=ax+tx*d[0]+nx*(off(d[0])+.05),cz=az+tz*d[0]+nz*(off(d[0])+.05);
    lsDoorReveal(ax,az,bx,bz,nx,nz,{u0:d[0]-d[1],u1:d[0]+d[1],v0:y,v1:y+3.1,ry:y,depth:1.5},'brick',0xf2ece6);
    lsDoor(cx,y,cz,nx,nz,d[1]*2,3.1,{curtain:LSP.saffron});}
   return off;};
  wall(B.x+hw,B.z-hd,B.x-hw,B.z-hd,0,-1,[[hw-nDoorZ,1.25]]);wall(B.x-hw,B.z+hd,B.x+hw,B.z+hd,0,1,[]);
  wall(B.x+hw,B.z+hd,B.x+hw,B.z-hd,1,0,[]);wall(B.x-hw,B.z-hd,B.x-hw,B.z+hd,-1,0,[[hd,.85]]);
- // the conoid roof: terracotta tiles above + warm timber slat soffit underneath so looking up shows rafters, never sky!
- const NX=Math.ceil(B.w/1),yR=y+H+2.2;
- for(const sz of [-1,1])for(let i=0;i<NX;i++){const x0=B.x-hw-.6+i*(B.w+1.2)/NX,x1=x0+(B.w+1.2)/NX,ew=u=>y+H+.2+.9*Math.sin((u-(B.x-hw))/wl*Math.PI*2);
-  const a0=[x0,yR,B.z],a1=[x1,yR,B.z],e0=[x0,ew(x0),B.z+sz*(hd+.9)],e1=[x1,ew(x1),B.z+sz*(hd+.9)];
-  ARCH.face('terra',a0,e0,e1,a1,[0,1,sz*.35],0xffffff);
-  ARCH.face('wood',[a0[0],a0[1]-.12,a0[2]],[e0[0],e0[1]-.12,e0[2]],[e1[0],e1[1]-.12,e1[2]],[a1[0],a1[1]-.12,a1[2]],[0,-1,-sz*.35],LSP.wood);}
- for(const sx of [-1,1]){const xe=B.x+sx*(hw+.3),a=[xe,y+H,B.z-hd-.9],b=[xe,y+H,B.z+hd+.9],c=[xe,yR,B.z],K=ARCH.col(0xf2ece6);ARCH.tri('brick',a,b,c,K);ARCH.tri('brick',b,a,c,K);}
+ // the conoid roof: finely subdivided smooth terracotta surface above + warm timber slat soffit underneath + solid eave fascia!
+ const NX=Math.ceil(B.w*3),NZ=8;
+ for(const sz of [-1,1])for(let i=0;i<NX;i++){
+  const x0=B.x-hw-.6+i*(B.w+1.2)/NX,x1=x0+(B.w+1.2)/NX,ey0=eaveY(x0),ey1=eaveY(x1),ez=B.z+sz*(hd+.9);
+  for(let j=0;j<NZ;j++){const t0=j/NZ,t1=(j+1)/NZ;
+   const p00=[x0,lerp(yR,ey0,t0),lerp(B.z,ez,t0)],p10=[x1,lerp(yR,ey1,t0),lerp(B.z,ez,t0)];
+   const p01=[x0,lerp(yR,ey0,t1),lerp(B.z,ez,t1)],p11=[x1,lerp(yR,ey1,t1),lerp(B.z,ez,t1)];
+   const u0=(x0-(B.x-hw))/1.6,u1=(x1-(B.x-hw))/1.6,v0=t0*(hd+.9)/1.5,v1=t1*(hd+.9)/1.5;
+   if(sz>0)ARCH.quadUV('terra',p00,p01,p11,p10,[u0,v0],[u0,v1],[u1,v1],[u1,v0],0xffffff);
+   else ARCH.quadUV('terra',p10,p11,p01,p00,[u1,v0],[u1,v1],[u0,v1],[u0,v0],0xffffff);
+   ARCH.face('wood',[p00[0],p00[1]-.12,p00[2]],[p01[0],p01[1]-.12,p01[2]],[p11[0],p11[1]-.12,p11[2]],[p10[0],p10[1]-.12,p10[2]],[0,-1,-sz*.35],LSP.wood);}
+  ARCH.face('wood',[x0,ey0-.12,ez],[x1,ey1-.12,ez],[x1,ey1,ez],[x0,ey0,ez],[0,0,sz],LSP.woodDark);}
+ for(const sx of [-1,1]){const xe=B.x+sx*(hw+.3),ey=eaveY(xe),a=[xe,ey-.12,B.z-hd-.9],b=[xe,ey-.12,B.z+hd+.9],c=[xe,yR,B.z],K=ARCH.col(0xf2ece6);ARCH.tri('brick',a,b,c,K);ARCH.tri('brick',b,a,c,K);}
  ARCH.box('brick',B.x,yR-.1,B.z,B.w+1.4,.35,.5,{col:0xe0d4cc,bottom:true});})();
 
 // ---------------------------------------------------------------- the Chapterhouse Court (the pilgrims' square inside the gate)
@@ -620,11 +650,14 @@ LS.BUILDINGS.filter(B=>B.kind==='drum').forEach(B=>{const y=LS.baseY(B),R=B.r,H=
 (function(){const C=LS.COURT,y=LS.wardY(C.z),R=C.r;
  ARCH.cyl('paving',C.x,y-.4,C.z,R+1.2,R+1.2,.5,{seg:48,col:LSP.granite});
  for(const [a0,a1] of C.arcs){const N=Math.ceil((a1-a0)*R/1.4);for(let i=0;i<N;i++){const t0=a0+(a1-a0)*i/N,t1=a0+(a1-a0)*(i+1)/N;
-   const P=(t,r,yy)=>[C.x+Math.cos(t)*r,yy,C.z+Math.sin(t)*r],L=(t1-t0)*R/4.4,u0=(t0-a0)*R/4.4;
-   // the inner face (to the court) and the outer, both carved; the coping; the mosaic over the inner face
+   const P=(t,r,yy)=>[C.x+Math.cos(t)*r,yy,C.z+Math.sin(t)*r],L=(t1-t0)*R/4.4,u0=(t0-a0)*R/4.4,Lo=(t1-t0)*(R+.8)/4.4,u0o=(t0-a0)*(R+.8)/4.4;
+   // the inner face (to the court) and the outer, both carved; the solid 25 cm granite coping (top, bottom soffit, edges); the mosaic over the inner face
    ARCH.quadUV('glyph',P(t0,R,y),P(t1,R,y),P(t1,R,y+C.wallH),P(t0,R,y+C.wallH),[u0,.5],[u0+L,.5],[u0+L,.5+C.wallH/4.36],[u0,.5+C.wallH/4.36],0xffffff);
-   ARCH.quadUV('glyph',P(t1,R+.8,y),P(t0,R+.8,y),P(t0,R+.8,y+C.wallH),P(t1,R+.8,y+C.wallH),[u0+L,.5],[u0,.5],[u0,.5+C.wallH/4.36],[u0,.5+C.wallH/4.36],0xffffff);
-   ARCH.quad('ashlar',P(t0,R-.15,y+C.wallH),P(t1,R-.15,y+C.wallH),P(t1,R+.95,y+C.wallH+.25),P(t0,R+.95,y+C.wallH+.25),LSP.granite);
+   ARCH.quadUV('glyph',P(t1,R+.8,y),P(t0,R+.8,y),P(t0,R+.8,y+C.wallH),P(t1,R+.8,y+C.wallH),[u0o+Lo,.5],[u0o,.5],[u0o,.5+C.wallH/4.36],[u0o+Lo,.5+C.wallH/4.36],0xffffff);
+   ARCH.quad('ashlar',P(t0,R-.15,y+C.wallH+.25),P(t1,R-.15,y+C.wallH+.25),P(t1,R+.95,y+C.wallH+.25),P(t0,R+.95,y+C.wallH+.25),LSP.granite);
+   ARCH.quad('ashlar',P(t1,R-.15,y+C.wallH),P(t0,R-.15,y+C.wallH),P(t0,R+.95,y+C.wallH),P(t1,R+.95,y+C.wallH),LSP.granite2);
+   ARCH.quad('ashlar',P(t0,R-.15,y+C.wallH),P(t1,R-.15,y+C.wallH),P(t1,R-.15,y+C.wallH+.25),P(t0,R-.15,y+C.wallH+.25),LSP.granite);
+   ARCH.quad('ashlar',P(t1,R+.95,y+C.wallH),P(t0,R+.95,y+C.wallH),P(t0,R+.95,y+C.wallH+.25),P(t1,R+.95,y+C.wallH+.25),LSP.granite);
    ARCH.quadUV('mosaic',P(t0,R-.02,y+C.wallH-.62),P(t1,R-.02,y+C.wallH-.62),P(t1,R-.02,y+C.wallH),P(t0,R-.02,y+C.wallH),[i*(t1-t0)*R/1.08,0],[(i+1)*(t1-t0)*R/1.08,0],[(i+1)*(t1-t0)*R/1.08,1],[i*(t1-t0)*R/1.08,1],0xffffff);}
   // the wall's ends: granite piers
   for(const t of [a0,a1])ARCH.box('ashlar',C.x+Math.cos(t)*(R+.4),y,C.z+Math.sin(t)*(R+.4),1.3,C.wallH+.6,1.3,{col:LSP.granite,ry:-t});}
@@ -681,8 +714,7 @@ const HELD=(function(){const G=LS.HELD,T=LS.ROCK.top,F=G.fountain,cx=(G.x0+G.x1)
  const ip=new THREE.InstancedMesh(gp,mp,pet.length),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new THREE.Vector3(1,1,1),V=new THREE.Vector3();
  pet.forEach((p,i)=>{E.set(p[3],p[3]*1.7,p[3]*.4);Q.setFromEuler(E);V.set(p[0],p[1],p[2]);M.compose(V,Q,S);ip.setMatrixAt(i,M);});
  ip.userData.host=true;ip.userData.arch=true;ip.userData.cls='fixture';ip.userData.inspectLabel='The held cherry\'s petals, stopped as they fell';scene.add(ip);
- // the held cherry's trunk and limbs (its crown is a card of the farms' atlas: 85-ls-farms.js)
- ARCH.cyl('wood',C.x,T,C.z,.32,.2,2.6,{seg:7,col:0x4a3428});for(let k=0;k<4;k++){const a=k*1.7;ARCH.cyl('wood',C.x+Math.cos(a)*.6,T+2.4,C.z+Math.sin(a)*.6,.14,.07,1.8,{seg:5,col:0x4a3428});}
+ // the held cherry is grown as a real 3D Oidong cherry specimen (sp: 2) via LS.SPECIMEN_TREES (85-ls-farms.js / 55-biome-oidong-trees.js)
  REGISTER({name:G.name+': the held fountain and the held cherry',cls:'feature',kind:'garden',key:'longsong_held_garden',x:cx,z:cz,y:T-1,r:Math.hypot(G.x1-G.x0,G.z1-G.z0)/2,h:9,tags:{culture:'order',types:['park','religious']}});
  return {drops:drops.length,petals:pet.length,cherry:C};})();
 
@@ -694,18 +726,38 @@ REGISTER({name:'The Order\'s electric lamps along the avenue (the salvaged gener
 
 // ---------------------------------------------------------------- the prayer-wheel rows: one instanced drum, turning
 // Each wheel turns about its own axis in the vertex shader at its own pace (aSpin); a third stand still (nobody has
-// passed). The galleries are a lacquered rail and a little roof over the row.
-const WHEELS=(function(){const pos=[],rot=[];
- LS.WHEELS.forEach(W=>{const L=Math.hypot(W.x1-W.x0,W.z1-W.z0),n=Math.floor(L/.75),tx=(W.x1-W.x0)/L,tz=(W.z1-W.z0)/L;
-  // each wheel on its axle between a bottom and a top rail (2026-10-19: they hung in the air)
-  for(let i=0;i<n;i++){const x=W.x0+tx*(i+.5)*L/n,z=W.z0+tz*(i+.5)*L/n,y=gY(x,z);pos.push([x,y,z]);ARCH.cyl('bronze',x,y+.5,z,.03,.03,1.1,{seg:4,col:0x6a5232,top:false});}
-  // the gallery: a rail and a roof
-  for(let s=0;s<L;s+=6){const s1=Math.min(L,s+6),x=W.x0+tx*(s+s1)/2,z=W.z0+tz*(s+s1)/2,y=gY(x,z),ry=Math.atan2(-tz,tx);
-   ARCH.box('wood',x,y+2.6,z,s1-s+.05,.3,1.4,{ry,col:LSP.woodDark});ARCH.box('slate',x,y+2.9,z,s1-s+.05,.25,1.8,{ry,col:0x5a2a22});
-   ARCH.cyl('wood',x+tx*(s1-s)/2,y,z+tz*(s1-s)/2,.1,.1,2.6,{seg:5,col:LSP.wood});
-   ARCH.box('ashlar',x,y-.2,z,s1-s+.05,.62,.7,{ry,col:LSP.granite});            // the stone sill
-   ARCH.box('wood',x,y+.42,z,s1-s+.05,.1,.55,{ry,col:LSP.woodDark});            // the bottom rail
-   ARCH.box('wood',x,y+1.5,z,s1-s+.05,.1,.55,{ry,col:LSP.woodDark});}});        // the top rail
+// passed). The galleries break cleanly at the ward's processional terrace steps so no bay cantilevers into thin air,
+// with posts grounded at both ends and solid lacquered timber & slate undersides!
+const WHEELS=(function(){const pos=[];
+ const stepZs=LS.WARD.terraces.slice(0,-1).map(T=>T.z1);
+ const buildSeg=(x0,z0,x1,z1)=>{
+  const L=Math.hypot(x1-x0,z1-z0);if(L<2.2)return;
+  const n=Math.max(1,Math.floor(L/.75)),tx=(x1-x0)/L,tz=(z1-z0)/L,ry=Math.atan2(-tz,tx);
+  for(let i=0;i<n;i++){const x=x0+tx*(i+.5)*L/n,z=z0+tz*(i+.5)*L/n,y=gY(x,z);pos.push([x,y,z]);ARCH.cyl('bronze',x,y+.5,z,.03,.03,1.1,{seg:4,col:0x6a5232,top:false});}
+  const nb=Math.max(1,Math.ceil(L/6));
+  for(let b=0;b<nb;b++){const s0=b*L/nb,s1=(b+1)*L/nb,x=x0+tx*(s0+s1)/2,z=z0+tz*(s0+s1)/2;
+   const xA=x0+tx*s0,zA=z0+tz*s0,xB=x0+tx*s1,zB=z0+tz*s1;
+   const y=Math.max(gY(x,z),Math.min(gY(xA,zA),gY(xB,zB))),gMin=Math.min(y,gY(xA,zA),gY(xB,zB));
+   ARCH.box('wood',x,y+2.6,z,s1-s0+.08,.3,1.4,{ry,col:LSP.woodDark,bottom:true,botCol:LSP.woodDark});
+   ARCH.box('slate',x,y+2.9,z,s1-s0+.12,.25,1.8,{ry,col:0x5a2a22,bottom:true,botCol:LSP.wood});
+   if(b===0){const gA=Math.min(y,gY(xA,zA));ARCH.cyl('wood',xA,gA-.3,zA,.11,.10,y+2.65-(gA-.3),{seg:6,col:LSP.wood});}
+   {const gB=Math.min(y,gY(xB,zB));ARCH.cyl('wood',xB,gB-.3,zB,.11,.10,y+2.65-(gB-.3),{seg:6,col:LSP.wood});}
+   ARCH.box('ashlar',x,gMin-.35,z,s1-s0+.06,y+.42-(gMin-.35),.7,{ry,col:LSP.granite,bottom:true});
+   ARCH.box('wood',x,y+.42,z,s1-s0+.05,.1,.55,{ry,col:LSP.woodDark,bottom:true});
+   ARCH.box('wood',x,y+1.5,z,s1-s0+.05,.1,.55,{ry,col:LSP.woodDark,bottom:true});}
+ };
+ LS.WHEELS.forEach(W=>{
+  if(Math.abs(W.x0-W.x1)<.1&&Math.abs(W.x0)<20){
+   // Split avenue rows cleanly around each terrace retaining step [sz - 5.0 .. sz + 5.0]
+   const loZ=Math.min(W.z0,W.z1),hiZ=Math.max(W.z0,W.z1);
+   let cur=loZ;
+   for(const sz of stepZs){
+    if(sz-5.0>cur+2.2&&sz-5.0<hiZ)buildSeg(W.x0,cur,W.x1,sz-5.0);
+    if(sz+5.0>cur)cur=Math.min(hiZ,sz+5.0);
+   }
+   if(hiZ-cur>2.2)buildSeg(W.x0,cur,W.x1,hiZ);
+  }else buildSeg(W.x0,W.z0,W.x1,W.z1);
+ });
  const g=new THREE.CylinderGeometry(.24,.24,.8,14,1);g.translate(0,1.05,0);
  // the painted band: a gold ring top and bottom, the mantra in the Order's blue on red
  const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#8e2f24';x.fillRect(0,0,256,64);

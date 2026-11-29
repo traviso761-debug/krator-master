@@ -39,18 +39,19 @@ function jjCultGrain(jjG,jjW,jjH,jjN,jjSeed){let jjS=jjSeed;const jjR=()=>{jjS=(
 function jjCultAwnMat(jjScheme){return jjCultMat('awn_'+jjScheme,()=>{const jjC=JJ_CULT_AWN[jjScheme]||JJ_CULT_AWN.red;
  const jjM=jjCultClothMat(jjCanvasEl(64,32,(jjG,jjW,jjH)=>{jjG.fillStyle=jjC[0];jjG.fillRect(0,0,jjW/2,jjH);jjG.fillStyle=jjC[1];jjG.fillRect(jjW/2,0,jjW/2,jjH);
   jjG.fillStyle='rgba(0,0,0,.12)';jjG.fillRect(jjW/2-1,0,2,jjH);jjG.fillRect(jjW-1,0,1,jjH);jjCultGrain(jjG,jjW,jjH,60,jjScheme.length*31+7);}),{repeat:true});
+ jjM.userData.fam=jjScheme==='turq'?'clothR':'courtBrocade';
  return jjWorldUV(jjM,1/JJ_CULT_STRIPE);});}
-function jjCultBannerMat(jjRatio){return jjCultMat('ban_'+jjRatio,()=>{const jjW=96,jjH=Math.round(96*jjRatio);return jjCultClothMat(jjCanvasEl(jjW,jjH,(jjG)=>{const C=JJ_CULT_COL,jjTail=Math.min(jjH*.16,jjW*.42);
+function jjCultBannerMat(jjRatio){return jjCultMat('ban_'+jjRatio,()=>{const jjW=96,jjH=Math.round(96*jjRatio);const jjM=jjCultClothMat(jjCanvasEl(jjW,jjH,(jjG)=>{const C=JJ_CULT_COL,jjTail=Math.min(jjH*.16,jjW*.42);
  jjG.fillStyle=C.red;jjG.fillRect(0,0,jjW,jjH);jjG.fillStyle=C.deep;jjG.fillRect(0,0,jjW*.08,jjH);jjG.fillRect(jjW*.92,0,jjW*.08,jjH);
  jjG.fillStyle=C.gold;jjG.fillRect(jjW*.1,0,jjW*.03,jjH);jjG.fillRect(jjW*.87,0,jjW*.03,jjH);jjG.fillRect(0,0,jjW,jjW*.07);jjG.fillRect(0,jjW*.1,jjW,jjW*.02);
  const jjCy=jjW*.62;jjCultSun(jjG,jjW/2,jjCy,jjW*.36,C.gold,C.red);
  for(let jjK=0;jjK<3;jjK++)jjG.fillRect(jjW*.24,jjCy+jjW*.52+jjK*jjW*.09,jjW*.52,jjW*.03);
  for(let jjY=jjCy+jjW*.9;jjY<jjH-jjTail-jjW*.12;jjY+=jjW*.22){jjG.beginPath();jjG.moveTo(jjW/2,jjY);jjG.lineTo(jjW*.6,jjY+jjW*.09);jjG.lineTo(jjW/2,jjY+jjW*.18);jjG.lineTo(jjW*.4,jjY+jjW*.09);jjG.closePath();jjG.fill();}
  jjG.fillRect(0,jjH-jjTail-jjW*.06,jjW,jjW*.03);jjCultGrain(jjG,jjW,jjH,90,jjH);
- jjG.globalCompositeOperation='destination-out';jjG.beginPath();jjG.moveTo(jjW*.12,jjH+1);jjG.lineTo(jjW/2,jjH-jjTail);jjG.lineTo(jjW*.88,jjH+1);jjG.closePath();jjG.fill();jjG.globalCompositeOperation='source-over';}),{alpha:true});});}
-function jjCultFlagMat(){return jjCultMat('flag',()=>jjCultClothMat(jjCanvasEl(128,80,(jjG,jjW,jjH)=>{const C=JJ_CULT_COL;jjG.fillStyle=C.red;jjG.fillRect(0,0,jjW,jjH);jjG.fillStyle=C.gold;jjG.fillRect(0,0,jjW,5);jjG.fillRect(0,jjH-5,jjW,5);jjG.fillRect(0,0,6,jjH);
- jjCultSun(jjG,jjW*.38,jjH/2,jjH*.38,C.gold,C.red);jjCultGrain(jjG,jjW,jjH,70,41);jjG.globalCompositeOperation='destination-out';jjG.beginPath();jjG.moveTo(jjW+1,jjH*.12);jjG.lineTo(jjW*.8,jjH/2);jjG.lineTo(jjW+1,jjH*.88);jjG.closePath();jjG.fill();jjG.globalCompositeOperation='source-over';}),{alpha:true}));}
-function jjCultEmblemMat(){return jjCultMat('emblem',()=>jjCultClothMat(jjCanvasEl(128,128,(jjG,jjW,jjH)=>{jjG.clearRect(0,0,jjW,jjH);jjCultSun(jjG,jjW/2,jjH/2,jjW*.48,JJ_CULT_COL.gold,JJ_CULT_COL.red);}),{alpha:true,rough:.35,metal:.6}));}
+ jjG.globalCompositeOperation='destination-out';jjG.beginPath();jjG.moveTo(jjW*.12,jjH+1);jjG.lineTo(jjW/2,jjH-jjTail);jjG.lineTo(jjW*.88,jjH+1);jjG.closePath();jjG.fill();jjG.globalCompositeOperation='source-over';}),{alpha:true});jjM.userData.fam='courtBrocade';return jjWorldUV(jjM,1.0);});}
+function jjCultFlagMat(){return jjCultMat('flag',()=>{const jjM=jjCultClothMat(jjCanvasEl(128,80,(jjG,jjW,jjH)=>{const C=JJ_CULT_COL;jjG.fillStyle=C.red;jjG.fillRect(0,0,jjW,jjH);jjG.fillStyle=C.gold;jjG.fillRect(0,0,jjW,5);jjG.fillRect(0,jjH-5,jjW,5);jjG.fillRect(0,0,6,jjH);
+ jjCultSun(jjG,jjW*.38,jjH/2,jjH*.38,C.gold,C.red);jjCultGrain(jjG,jjW,jjH,70,41);jjG.globalCompositeOperation='destination-out';jjG.beginPath();jjG.moveTo(jjW+1,jjH*.12);jjG.lineTo(jjW*.8,jjH/2);jjG.lineTo(jjW+1,jjH*.88);jjG.closePath();jjG.fill();jjG.globalCompositeOperation='source-over';}),{alpha:true});jjM.userData.fam='courtBrocade';return jjWorldUV(jjM,1.0);});}
+function jjCultEmblemMat(){return jjCultMat('emblem',()=>{const jjM=jjCultClothMat(jjCanvasEl(128,128,(jjG,jjW,jjH)=>{jjG.clearRect(0,0,jjW,jjH);jjCultSun(jjG,jjW/2,jjH/2,jjW*.48,JJ_CULT_COL.gold,JJ_CULT_COL.red);}),{alpha:true,rough:.35,metal:.6});jjM.color=jjColor(JPAL.gold);jjM.userData.fam='gold';return jjM;});}
 // ---- sign pictographs this pack adds (same signature as 80's SIGN_ICONS: (g,cx,cy,s,fg))
 const JJ_CULT_ICONS={
  ALCHEMY:(g,cx,cy,s,fg)=>{g.fillStyle=fg;g.beginPath();g.arc(cx,cy+s*.16,s*.3,0,TAU);g.fill();g.fillRect(cx-s*.09,cy-s*.36,s*.18,s*.3);g.fillRect(cx-s*.14,cy-s*.42,s*.28,s*.08);
@@ -67,10 +68,10 @@ const JJ_CULT_ICONS={
 let jjCultIconsMerged=false;
 function jjCultIcon(jjTrade){if(!jjCultIconsMerged&&typeof SIGN_ICONS!=='undefined'){for(const jjK in JJ_CULT_ICONS)if(!SIGN_ICONS[jjK])SIGN_ICONS[jjK]=JJ_CULT_ICONS[jjK];jjCultIconsMerged=true;}
  return JJ_CULT_ICONS[jjTrade]||(typeof SIGN_ICONS!=='undefined'?SIGN_ICONS[jjTrade]:null);}
-function jjCultSignMat(jjTrade){return jjCultMat('sign_'+jjTrade,()=>jjCultClothMat(jjCanvasEl(256,128,(jjG,jjW,jjH)=>{const C=JJ_CULT_COL;jjG.fillStyle=C.deep;jjG.fillRect(0,0,jjW,jjH);jjCultGrain(jjG,jjW,jjH,160,jjTrade.length*13+5);
+function jjCultSignMat(jjTrade){return jjCultMat('sign_'+jjTrade,()=>{const jjM=jjCultClothMat(jjCanvasEl(256,128,(jjG,jjW,jjH)=>{const C=JJ_CULT_COL;jjG.fillStyle=C.deep;jjG.fillRect(0,0,jjW,jjH);jjCultGrain(jjG,jjW,jjH,160,jjTrade.length*13+5);
  jjG.strokeStyle=C.gold;jjG.lineWidth=5;jjG.strokeRect(7,7,jjW-14,jjH-14);jjG.lineWidth=2;jjG.strokeRect(15,15,jjW-30,jjH-30);
  jjCultSun(jjG,40,jjH/2,22,C.gold,C.deep);jjCultSun(jjG,jjW-40,jjH/2,22,C.gold,C.deep);
- const jjIc=jjCultIcon(jjTrade);if(jjIc)jjIc(jjG,jjW/2,jjH/2+2,92,C.gold);else{jjG.fillStyle=C.gold;jjG.beginPath();jjG.arc(jjW/2,jjH/2,24,0,TAU);jjG.fill();}}),{rough:.7}));}
+ const jjIc=jjCultIcon(jjTrade);if(jjIc)jjIc(jjG,jjW/2,jjH/2+2,92,C.gold);else{jjG.fillStyle=C.gold;jjG.beginPath();jjG.arc(jjW/2,jjH/2,24,0,TAU);jjG.fill();}}),{rough:.7});jjM.userData.fam='courtMarquetry';return jjWorldUV(jjM,1.0);});}
 // ---- drawing in the socket frame: instanced pieces, so the whole sheet's awnings cost one draw call per scheme
 const JJ_CULT_GEO={};
 function jjCultGeo(jjK){if(JJ_CULT_GEO[jjK])return JJ_CULT_GEO[jjK];let jjG;if(jjK==='box')jjG=JJGEO.box;else if(jjK==='cyl')jjG=new THREE.CylinderGeometry(1,1,1,10);else if(jjK==='ball')jjG=new THREE.SphereGeometry(1,10,7);return JJ_CULT_GEO[jjK]=jjG;}

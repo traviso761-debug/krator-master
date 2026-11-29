@@ -6,7 +6,7 @@
 // waves finer than it can carry are faded out of the displacement and kept in the shading, as on the CDLOD mesh. The sky
 // in the water is the WorldEnvironment's (WATER.draw's skylight capture is [G native] here).
 shader_type spatial;
-render_mode blend_mix, cull_back, depth_draw_opaque;
+render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water.gdshaderinc"
@@ -81,5 +81,6 @@ void fragment() {
 	ALPHA = a;
 	ROUGHNESS = mix(roughness, 0.85, fk);
 	METALLIC = metal * (1.0 - fk);
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	vec3 vn_out = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	NORMAL = FRONT_FACING ? vn_out : -vn_out;
 }

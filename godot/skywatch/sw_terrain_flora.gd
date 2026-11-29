@@ -58,10 +58,10 @@ const REG_DM := [
 ]
 
 var spurs: Array = [] # [{xz: Vector2, top_y: float, radius: float}]
-var _near_nx: int = 240
-var _near_nz: int = 240
+var _near_nx: int = 270
+var _near_nz: int = 270
 var _near_half: float = 540.0
-var _near_step: float = 4.5
+var _near_step: float = 4.0
 var _near_h: PackedFloat32Array = PackedFloat32Array()
 
 var stats: Dictionary = {
@@ -146,6 +146,19 @@ static func river_center_z(x: float) -> float:
 	return 126.0 + sin(x * 0.015) * 16.0 + cos(x * 0.007) * 7.0
 
 
+static func highway_center_x(z: float) -> float:
+	if z <= 344.0:
+		return 0.0
+	var dz: float = z - 344.0
+	return sin(dz * 0.017) * 24.0 + (1.0 - cos(dz * 0.0085)) * 10.0
+
+
+static func highway_elevation(z: float) -> float:
+	if z <= 346.0:
+		return 2.8
+	return lerpf(2.8, -8.6, smoothstep(346.0, 532.0, z))
+
+
 const MESA_TOP_Y := 28.0
 const TOWER_KNOLL_Y := 31.15
 
@@ -209,17 +222,87 @@ func raw_height_at(x: float, z: float) -> float:
 			mesa_y = lerpf(mesa_y, stair_bed_y, cleft_w)
 		h = maxf(h, mesa_y)
 
-	# Outer-Gate Service & Caravan Town Bench (`Karavan-Peṭ`, z = +160..+302, |x| < 94, at y = +2.8 m)
-	var tw_dx: float = absf(x) / 94.0
-	var tw_dz: float = absf(z - 231.0) / 71.0
+	# Expanded Fully-Walled Town Bench (`Karavan-Peṭ`, x = -96..+96, z = +168..+336, level at y = +2.8 m)
+	var tw_dx: float = absf(x) / 108.0
+	var tw_dz: float = absf(z - 252.0) / 94.0
 	var tw_d: float = maxf(tw_dx, tw_dz)
-	if tw_d < 1.25:
-		var tw_w: float = 1.0 - smoothstep(0.90, 1.25, tw_d)
+	if tw_d < 1.18:
+		var tw_w: float = 1.0 - smoothstep(0.95, 1.18, tw_d)
 		h = lerpf(h, 2.8, tw_w)
 
-	# Smooth gentle approach ramp between Stream Bridge south end (z=143, y=4.3) and Natural Arch / Town North Plaza (z=166, y=2.8)
-	if absf(x) < 16.0 and z >= 140.0 and z <= 168.0:
-		var rt_b: float = clampf((z - 142.0) / 22.0, 0.0, 1.0)
+	# Northern Mesa-Approach Curtain Wall Footings (`x = ±48.0, z = 54..168`) & NW Gate Trail (`x = -72, z = 136..170`)
+	var d_curtain_x: float = absf(absf(x) - 48.0)
+	if d_curtain_x < 12.5 and z >= 52.0 and z <= 169.0:
+		var cw_w: float = 1.0 - smoothstep(6.8, 12.5, d_curtain_x)
+		var target_cy: float = 2.8
+		if z < 158.0 and z >= 101.0:
+			target_cy = lerpf(1.65, 2.8, smoothstep(152.0, 158.0, z))
+		elif z < 101.0 and z >= 93.0:
+			target_cy = lerpf(4.5, 1.65, smoothstep(93.0, 101.0, z))
+		elif z < 93.0:
+			target_cy = maxf(h, 4.5)
+		h = lerpf(h, target_cy, cw_w)
+	if absf(x + 72.0) < 11.0 and z >= 134.0 and z <= 170.0:
+		var nwg_w: float = 1.0 - smoothstep(5.5, 11.0, absf(x + 72.0))
+		var nwg_y: float = lerpf(2.4, 2.8, smoothstep(136.0, 164.0, z))
+		h = lerpf(h, nwg_y, nwg_w)
+
+	# Outlying West Agricultural Terrace (`x = -236..-108, z = 180..338`, level at `y = +2.2 m` + Windmill Knoll at `(-154, 196)`)
+	var wf_dx: float = absf(x + 172.0) / 64.0
+	var wf_dz: float = absf(z - 259.0) / 79.0
+	var wf_d: float = maxf(wf_dx, wf_dz)
+	if wf_d < 1.18:
+		var wf_w: float = 1.0 - smoothstep(0.92, 1.18, wf_d)
+		h = lerpf(h, 2.2, wf_w)
+	var d_wm_w: float = Vector2(x + 154.0, z - 196.0).length()
+	if d_wm_w < 19.0:
+		h = lerpf(h, 2.8, 1.0 - smoothstep(11.0, 19.0, d_wm_w))
+	if x >= -116.0 and x <= -94.0 and absf(z - 276.0) < 14.0:
+		var rw_t: float = clampf((-x - 98.0) / 16.0, 0.0, 1.0)
+		var rw_w: float = 1.0 - smoothstep(7.5, 14.0, absf(z - 276.0))
+		h = lerpf(h, lerpf(2.8, 2.2, rw_t), rw_w)
+
+	# Outlying East Agricultural Terrace (`x = +108..+236, z = 180..338`, level at `y = +2.0 m`)
+	var ef_dx: float = absf(x - 172.0) / 64.0
+	var ef_dz: float = absf(z - 259.0) / 79.0
+	var ef_d: float = maxf(ef_dx, ef_dz)
+	if ef_d < 1.18:
+		var ef_w: float = 1.0 - smoothstep(0.92, 1.18, ef_d)
+		h = lerpf(h, 2.0, ef_w)
+	if x >= 94.0 and x <= 116.0 and absf(z - 276.0) < 14.0:
+		var re_t: float = clampf((x - 98.0) / 16.0, 0.0, 1.0)
+		var re_w: float = 1.0 - smoothstep(7.5, 14.0, absf(z - 276.0))
+		h = lerpf(h, lerpf(2.8, 2.0, re_t), re_w)
+
+	# Southern Royal Jimjam Pass Highway (`z = 340..535`) & Stepped South-Highway Farm Benches
+	if z >= 344.0 and z <= 536.0:
+		var hx_s: float = highway_center_x(z)
+		var hy_s: float = highway_elevation(z)
+		# Upper South Farm Bench (`z = 350..408`, flanking both sides of the highway at `y = +1.2 m` with wide natural shoulder)
+		var sf1_dx: float = absf(x - hx_s) / 138.0
+		var sf1_dz: float = absf(z - 379.0) / 31.0
+		var sf1_d: float = maxf(sf1_dx, sf1_dz)
+		if sf1_d < 1.24:
+			h = lerpf(h, 1.2, 1.0 - smoothstep(0.88, 1.24, sf1_d))
+		# Lower South Farm Bench (`z = 404..458`, flanking both sides of the highway at `y = -1.2 m`)
+		var sf2_dx: float = absf(x - hx_s) / 112.0
+		var sf2_dz: float = absf(z - 431.0) / 28.0
+		var sf2_d: float = maxf(sf2_dx, sf2_dz)
+		if sf2_d < 1.24:
+			h = lerpf(h, -1.2, 1.0 - smoothstep(0.88, 1.24, sf2_d))
+		# Roadside Watchtower & Convoy Staging Apron at `z = 474`
+		var d_wt_s: float = Vector2(x - (hx_s - 15.0), z - 474.0).length()
+		if d_wt_s < 18.0:
+			h = lerpf(h, highway_elevation(474.0), 1.0 - smoothstep(11.0, 18.0, d_wt_s))
+		# Smoothly graded Royal Pass Highway causeway
+		var d_hwy: float = absf(x - hx_s)
+		if d_hwy < 16.5:
+			var hw_w: float = 1.0 - smoothstep(8.2, 16.5, d_hwy)
+			h = lerpf(h, hy_s, hw_w)
+
+	# Smooth gentle approach ramp between Stream Bridge south end (z=142, y=4.2) and Natural Arch / North Town Gate (z=162, y=2.8)
+	if absf(x) < 16.0 and z >= 140.0 and z <= 165.0:
+		var rt_b: float = clampf((z - 142.0) / 20.0, 0.0, 1.0)
 		var ramp_w: float = 1.0 - smoothstep(8.0, 16.0, absf(x))
 		h = lerpf(h, lerpf(4.2, 2.8, rt_b), ramp_w)
 
@@ -254,7 +337,7 @@ func raw_height_at(x: float, z: float) -> float:
 	var rz: float = river_center_z(x)
 	var dr_river: float = absf(z - rz)
 	if dr_river < 20.0 and x > -205.0 and x < 182.0 and r0 > 74.0:
-		var rk: float = (1.0 - smoothstep(6.5, 19.0, dr_river)) * (1.0 - smoothstep(-205.0, -165.0, -absf(minf(x, 0.0))))
+		var rk: float = (1.0 - smoothstep(6.8, 18.5, dr_river)) * smoothstep(-205.0, -172.0, x)
 		h = lerpf(h, -1.35, rk)
 
 	# 3. Eastern Outer-Rim Gorge Drop (`x > 172 m` along `rz`): Stream spills naturally DOWNWARD off the mountain rim (`+0.7 m -> -15.5 m`)!
@@ -285,22 +368,76 @@ func road_mask_at(x: float, z: float) -> float:
 		m = maxf(m, 1.0 - smoothstep(9.0, 12.5, d_lib_c))
 		var d_sanc_c: float = Vector2(x - 25.5, z + 22.5).length()
 		m = maxf(m, 1.0 - smoothstep(9.0, 12.5, d_sanc_c))
-	# Main North-South Processional & Caravan Highway (straight through Arch, Bridge & Bazaar Street!)
-	if z > 52.0 and z < 340.0:
-		var road_x: float = 0.0 if z < 295.0 else sin((z - 295.0) * 0.025) * 8.0
-		var half_rw: float = 6.2 if (z > 162.0 and z < 292.0) else 4.6
+	# Main North-South Processional, Bazaar & Royal Jimjam Pass Highway (`z = 52..536 m`!)
+	if z > 52.0 and z < 536.0:
+		var road_x: float = highway_center_x(z)
+		var half_rw: float = 6.4 if (z > 164.0 and z < 338.0) else (5.4 if z >= 338.0 else 4.8)
 		var dx: float = absf(x - road_x)
-		m = maxf(m, 1.0 - smoothstep(half_rw, half_rw + 2.8, dx))
-	# Caravan Town East-West Cross-Streets & Caravanserai Forecourt
-	if z > 196.0 and z < 258.0 and absf(x) < 52.0:
-		var d_cross: float = minf(absf(z - 204.0), absf(z - 246.0))
-		m = maxf(m, 1.0 - smoothstep(3.4, 5.6, d_cross))
+		m = maxf(m, 1.0 - smoothstep(half_rw, half_rw + 2.6, dx))
+	# Gate-to-Gate East-West Farm & Caravan Avenue (`z = 276.0`, `x = -224..+224 m`)
+	if absf(x) < 226.0 and absf(z - 276.0) < 7.2:
+		var ew_hw: float = 4.8 if absf(x) < 98.0 else 4.0
+		m = maxf(m, 1.0 - smoothstep(ew_hw, ew_hw + 2.2, absf(z - 276.0)))
+	# Walled Town Internal Cross-Streets (`z = 204` & `z = 314`), Pomerium Ring Lane & Caravanserai Forecourt
+	if z > 172.0 and z < 332.0 and absf(x) < 90.0:
+		var d_cross: float = minf(absf(z - 204.0), absf(z - 314.0))
+		m = maxf(m, (1.0 - smoothstep(3.2, 5.2, d_cross)) * 0.92)
+		var d_pom_x: float = absf(absf(x) - 84.0)
+		var d_pom_z: float = minf(absf(z - 175.5), absf(z - 328.5))
+		var d_pom: float = minf(d_pom_x, d_pom_z)
+		if absf(x) <= 86.5 and z >= 173.5 and z <= 330.5:
+			m = maxf(m, (1.0 - smoothstep(2.4, 4.2, d_pom)) * 0.78)
 	if x > 14.0 and x < 54.0 and z > 210.0 and z < 244.0:
 		m = maxf(m, 0.85)
-	# Forecourt plaza stone paving (`z ~ 92 m`)
+	# Outlying West & East Farmstead Spur Tracks (`x = ±152`, `z = 194..326`) + South Highway Farm Tracks (`z = 380, 430`)
+	if z > 192.0 and z < 328.0:
+		var d_fspur: float = minf(absf(x + 152.0), absf(x - 152.0))
+		m = maxf(m, (1.0 - smoothstep(2.4, 4.2, d_fspur)) * 0.75)
+	if z > 372.0 and z < 438.0:
+		var hx_f: float = highway_center_x(z)
+		if absf(x - hx_f) < 108.0:
+			var d_sfspur: float = minf(absf(z - 380.0), absf(z - 430.0))
+			m = maxf(m, (1.0 - smoothstep(2.4, 4.2, d_sfspur)) * 0.75)
+	# Forecourt plaza stone paving (`z ~ 92 m`) + Ground-Level Mesa Basement Cart Spur (`x = -20, z = 76..99`) + NW Priory Forest Gate trail (`x = -72, z = 136..176`)
 	var d_fc: float = Vector2(x * 0.85, z - 91.5).length()
 	m = maxf(m, 1.0 - smoothstep(20.0, 27.0, d_fc))
+	if z > 93.0 and z < 101.5 and x > -23.5 and x < 2.0:
+		m = maxf(m, (1.0 - smoothstep(2.8, 4.4, absf(z - 97.2))) * 0.92)
+	if z > 76.0 and z < 99.5 and absf(x + 20.0) < 5.8:
+		m = maxf(m, (1.0 - smoothstep(3.4, 5.6, absf(x + 20.0))) * 0.94)
+	if z > 136.0 and z < 176.0 and absf(x + 72.0) < 6.4:
+		m = maxf(m, (1.0 - smoothstep(3.8, 6.2, absf(x + 72.0))) * 0.88)
 	return clampf(m, 0.0, 1.0)
+
+
+static func is_mesa_basement_portal_quad(cx_m: float, cz_m: float) -> bool:
+	# 1. Ground-Level South Cliff-Foot Cart & Porter Freight Portal (`x = -24..-16 m, z = 68..84 m`, floor `y = +4.52 m`)
+	if cx_m > -24.0 and cx_m < -16.0 and cz_m > 68.0 and cz_m < 84.0:
+		return true
+	# 2. Upper Mesa Cloister Basement Stairwell (`x = +24..+28 m, z = +20..+40 m`, descending from `y = +28.02 m` to `+16.52 m`)
+	if cx_m > 24.0 and cx_m < 28.0 and cz_m > 20.0 and cz_m < 40.0:
+		return true
+	return false
+
+
+func field_mask_at(x: float, z: float) -> float:
+	if road_mask_at(x, z) > 0.16:
+		return 0.0
+	var f: float = 0.0
+	# West & East Agricultural Terrace ploughed contour strips outside walled `jj_farm_field` plots
+	if absf(x) > 112.0 and absf(x) < 228.0 and z > 186.0 and z < 332.0:
+		var wx: float = 1.0 - smoothstep(52.0, 58.0, absf(absf(x) - 170.0))
+		var wz: float = 1.0 - smoothstep(66.0, 73.0, absf(z - 259.0))
+		f = maxf(f, wx * wz)
+	# South-Highway Upper & Lower Farm Terrace ploughed strips
+	if z > 356.0 and z < 450.0:
+		var hx: float = highway_center_x(z)
+		var dx_h: float = absf(x - hx)
+		if dx_h > 15.0 and dx_h < 116.0:
+			var wsx: float = (1.0 - smoothstep(104.0, 116.0, dx_h)) * smoothstep(14.0, 19.0, dx_h)
+			var wsz: float = 1.0 - smoothstep(41.0, 47.0, absf(z - 403.0))
+			f = maxf(f, wsx * wsz)
+	return clampf(f, 0.0, 1.0)
 
 
 func height_at(x: float, z: float) -> float:
@@ -349,8 +486,9 @@ func _build_near_and_far_terrain(terrain_root: Node3D, mat_lib: RefCounted) -> v
 			_near_h[vi] = y
 			pos[vi] = Vector3(x, y, z)
 			var rmask: float = road_mask_at(x, z)
+			var fmask: float = field_mask_at(x, z)
 			var wet: float = clampf(1.0 - absf(y - 0.8) / 2.2, 0.0, 1.0) if Vector2(x, z).length() < 210.0 else 0.0
-			col[vi] = Color(rmask, wet, 0.0, 1.0)
+			col[vi] = Color(rmask, wet, fmask, 1.0)
 
 	var nrm := PackedVector3Array()
 	nrm.resize(nv)
@@ -405,9 +543,14 @@ func _build_near_and_far_terrain(terrain_root: Node3D, mat_lib: RefCounted) -> v
 					var d: int = a + 1
 					var b: int = a + scols
 					var c: int = b + 1
+					var qcx: float = 0.5 * (c_pos[a].x + c_pos[d].x)
+					var qcz: float = 0.5 * (c_pos[a].z + c_pos[b].z)
+					if is_mesa_basement_portal_quad(qcx, qcz):
+						continue
 					c_idx[k] = a; c_idx[k + 1] = d; c_idx[k + 2] = b
 					c_idx[k + 3] = b; c_idx[k + 4] = d; c_idx[k + 5] = c
 					k += 6
+			c_idx.resize(k)
 
 			var arr := []
 			arr.resize(Mesh.ARRAY_MAX)
@@ -494,10 +637,10 @@ func _build_natural_canyon_arch(terrain_root: Node3D, mat_lib: RefCounted) -> vo
 
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segs: int = 22
-	var ring_sides: int = 10
-	var span_x: float = 42.0
-	var clear_h: float = 19.5
+	var segs: int = 32
+	var ring_sides: int = 18
+	var span_x: float = 26.5
+	var clear_h: float = 18.2
 	var center_z: float = 154.0
 
 	var rings: Array = []
@@ -511,17 +654,18 @@ func _build_natural_canyon_arch(terrain_root: Node3D, mat_lib: RefCounted) -> vo
 		var n_up: Vector3 = tang.cross(Vector3.BACK).normalized()
 		var n_z := Vector3(0.0, 0.0, 1.0)
 
-		var thick_y: float = lerpf(6.8, 3.6, sin(u * PI))
-		var thick_z: float = lerpf(9.0, 5.2, sin(u * PI))
+		var thick_y: float = lerpf(5.2, 3.4, sin(u * PI))
+		var thick_z: float = lerpf(7.6, 4.8, sin(u * PI))
 		var ring_pts: Array = []
 		for ri: int in range(ring_sides):
 			var th: float = TAU * float(ri) / float(ring_sides)
-			var jag: float = 1.0 + 0.16 * sin(th * 3.0 + float(si) * 0.9) + 0.09 * cos(th * 5.0)
+			var jag: float = 1.0 + 0.14 * sin(th * 3.0 + float(si) * 0.65) + 0.08 * cos(th * 5.0)
 			var pt: Vector3 = Vector3(cx, cy, cz) + (n_up * (cos(th) * thick_y) + n_z * (sin(th) * thick_z)) * jag
 			var nm: Vector3 = (n_up * cos(th) + n_z * sin(th)).normalized()
 			ring_pts.append([pt, nm, Color(0.0, 0.0, 0.0, 1.0)])
 		rings.append(ring_pts)
 
+	# Outward CW triangle winding in Godot Vulkan (`((v1 - v0).cross(v2 - v0)).dot(outward_N) < 0`)!
 	for si2: int in range(segs):
 		var r0: Array = rings[si2] as Array
 		var r1: Array = rings[si2 + 1] as Array
@@ -531,7 +675,7 @@ func _build_natural_canyon_arch(terrain_root: Node3D, mat_lib: RefCounted) -> vo
 			var p01: Array = r0[r_next] as Array
 			var p10: Array = r1[ri2] as Array
 			var p11: Array = r1[r_next] as Array
-			for tri_p: Array in [[p00, p10, p11], [p00, p11, p01]]:
+			for tri_p: Array in [[p00, p11, p10], [p00, p01, p11]]:
 				for v_it: Variant in tri_p:
 					var vd: Array = v_it as Array
 					st.set_normal(vd[1] as Vector3)
@@ -558,7 +702,9 @@ func _build_natural_canyon_arch(terrain_root: Node3D, mat_lib: RefCounted) -> vo
 		"w": 92.0, "d": 18.0, "h": 21.0,
 	})
 	var cs := CollisionShape3D.new()
-	cs.shape = arch_mesh.create_trimesh_shape()
+	var tri_sh := arch_mesh.create_trimesh_shape()
+	tri_sh.backface_collision = true
+	cs.shape = tri_sh
 	sb.add_child(cs)
 	arch_mi.add_child(sb)
 
@@ -782,15 +928,23 @@ func _build_lush_flora_and_grass(flora_root: Node3D, repo_root: String) -> void:
 	rng.seed = 8921470
 
 	# 1. Lush Valley Groves around the foot of the Mesa (`rad > 88 m`) + Open Mesa-Rim Cedar/Cherry Pocket Groves!
-	for _i: int in range(620):
+	for _i: int in range(680):
 		var ang: float = rng.randf() * TAU
-		var rad: float = rng.randf_range(88.0, 290.0)
+		var rad: float = rng.randf_range(88.0, 360.0)
 		var tx: float = cos(ang) * rad
 		var tz: float = sin(ang) * rad
-		if road_mask_at(tx, tz) > 0.15:
+		if road_mask_at(tx, tz) > 0.12 or field_mask_at(tx, tz) > 0.08:
 			continue
-		# Keep Outer-Gate Caravan Town footprint & Mesa-Foot Contact-Spring Kund clear of wild forest trees
-		if absf(tx) < 92.0 and tz > 158.0 and tz < 302.0:
+		# Keep Expanded Walled Town (`[-105..+105, 160..345]`), Mesa-Entrance Curtain Walls (`x = ±48, z = 44..170`), Farm Terraces & Stepwell clear
+		if absf(tx) < 105.0 and tz > 158.0 and tz < 346.0:
+			continue
+		if absf(absf(tx) - 48.0) < 9.5 and tz > 44.0 and tz < 170.0:
+			continue
+		if absf(tx + 72.0) < 9.0 and tz > 132.0 and tz < 170.0:
+			continue
+		if absf(tx) >= 105.0 and absf(tx) < 234.0 and tz > 178.0 and tz < 340.0:
+			continue
+		if tz >= 346.0 and tz < 485.0 and absf(tx - highway_center_x(tz)) < 124.0:
 			continue
 		if Vector2(tx - 38.8, tz - 101.5).length() < 12.5:
 			continue
@@ -809,6 +963,16 @@ func _build_lush_flora_and_grass(flora_root: Node3D, repo_root: String) -> void:
 			cherry_xfs.append(xf)
 		else:
 			cedar_xfs.append(xf)
+
+	# 1b. Cultivated Blossoming Apricot/Cherry Orchards bordering the West & East Outlying Farm Terraces!
+	for side_s: float in [-1.0, 1.0]:
+		for ox_off: float in [206.0, 215.0, 224.0]:
+			for oz_i: int in range(6):
+				var ox: float = side_s * ox_off
+				var oz: float = 192.0 + float(oz_i) * 8.6
+				var oy: float = height_at(ox, oz)
+				var osc: float = rng.randf_range(0.82, 1.04)
+				cherry_xfs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(osc, osc * 0.96, osc)), Vector3(ox, oy - 0.12, oz)))
 
 	# 2. Formal Mesa-Crown Cloister Cypresses & Blossom Trees solidly grounded on the `y = +28.0 m` Mesa & Forecourt!
 	var terrace_spots: Array = [
@@ -832,9 +996,17 @@ func _build_lush_flora_and_grass(flora_root: Node3D, repo_root: String) -> void:
 		var a_f: float = rng.randf() * TAU
 		var fx: float = cos(a_f) * r_f
 		var fz: float = sin(a_f) * r_f
-		if road_mask_at(fx, fz) > 0.20:
+		if road_mask_at(fx, fz) > 0.18 or field_mask_at(fx, fz) > 0.12:
 			continue
-		if absf(fx) < 90.0 and fz > 160.0 and fz < 300.0:
+		if absf(fx) < 104.0 and fz > 160.0 and fz < 344.0:
+			continue
+		if absf(absf(fx) - 48.0) < 8.0 and fz > 44.0 and fz < 170.0:
+			continue
+		if absf(fx + 72.0) < 7.5 and fz > 134.0 and fz < 170.0:
+			continue
+		if absf(fx) >= 104.0 and absf(fx) < 230.0 and fz > 180.0 and fz < 338.0:
+			continue
+		if fz >= 348.0 and fz < 460.0 and absf(fx - highway_center_x(fz)) < 118.0:
 			continue
 		var fy: float = height_at(fx, fz)
 		if on_mesa_f and absf(fy - MESA_TOP_Y) > 0.25:
@@ -871,7 +1043,7 @@ func _build_lush_flora_and_grass(flora_root: Node3D, repo_root: String) -> void:
 		var gz: float = sin(ag) * rg
 		if road_mask_at(gx, gz) > 0.18:
 			continue
-		# Exclude Mesa outbuilding footprints so grass never pokes inside indoor halls!
+		# Exclude Mesa outbuilding & basement stairwell footprints so grass never pokes inside indoor halls!
 		if on_mesa_g:
 			if absf(gx + 40.5) < 8.5 and absf(gz - 8.0) < 11.5:
 				continue
@@ -881,7 +1053,15 @@ func _build_lush_flora_and_grass(flora_root: Node3D, repo_root: String) -> void:
 				continue
 			if Vector2(gx - 30.5, gz + 26.5).length() < 12.0:
 				continue
-		if absf(gx) < 88.0 and gz > 160.0 and gz < 298.0:
+			if gx > 22.5 and gx < 29.5 and gz > 18.0 and gz < 41.5:
+				continue
+		if gx > -27.5 and gx < -12.5 and gz > 66.0 and gz < 86.5:
+			continue
+		if absf(gx) < 104.0 and gz > 160.0 and gz < 344.0:
+			continue
+		if absf(absf(gx) - 48.0) < 7.5 and gz > 44.0 and gz < 170.0:
+			continue
+		if field_mask_at(gx, gz) > 0.20:
 			continue
 		if absf(gz - river_center_z(gx)) < 15.0 and absf(gx) < 190.0:
 			continue

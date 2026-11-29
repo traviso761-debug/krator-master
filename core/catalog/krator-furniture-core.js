@@ -613,7 +613,10 @@ function furnAnchorY(A, variant, at) {
   const hung = furnWallHung(A);
   if (hung) {
     const h = entryDims(A, variant).h, top = at.ceilingY != null ? at.ceilingY - 0.15 : floorY + 2.6;
-    const y = floorY + (hung === 'eye' ? Math.max(1.6 - h / 2, FURN_HEM) : Math.max(2.7, h + FURN_HEM) - h);
+    const isFriezeBand = A.role === 'pennants' || A.role === 'frieze';
+    const y = isFriezeBand && at.ceilingY != null
+      ? Math.max(floorY + Math.max(2.7, h + FURN_HEM) - h, top - 0.12 - h)
+      : floorY + (hung === 'eye' ? Math.max(1.6 - h / 2, FURN_HEM) : Math.max(2.7, h + FURN_HEM) - h);
     return Math.max(floorY, Math.min(y, top - h));
   }
   if (A.anchor === 'ceiling' && at.ceilingY != null) return at.ceilingY - entryDims(A, variant).h;

@@ -6,6 +6,7 @@ extends RefCounted
 
 static var pending_entry: Dictionary = {}
 static var opened_from_gallery := false
+static var opened_from_demo_hub := false
 
 const SECTIONS := [
 	{
@@ -696,7 +697,12 @@ static func return_to_gallery(tree: SceneTree) -> int:
 	if tree == null:
 		return ERR_INVALID_PARAMETER
 	pending_entry = {}
+	if opened_from_demo_hub and FileAccess.file_exists("res://demo_launcher.tscn"):
+		opened_from_gallery = false
+		return tree.change_scene_to_file("res://demo_launcher.tscn")
 	opened_from_gallery = false
+	if FileAccess.file_exists("res://demo_launcher.tscn") and str(ProjectSettings.get_setting("application/run/main_scene", "")) == "res://demo_launcher.tscn":
+		return tree.change_scene_to_file("res://demo_launcher.tscn")
 	if FileAccess.file_exists("res://gallery.tscn"):
 		return tree.change_scene_to_file("res://gallery.tscn")
 	return ERR_FILE_NOT_FOUND
