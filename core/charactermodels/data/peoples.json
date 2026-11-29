@@ -3514,11 +3514,7 @@
       "gloves": "dsr_m_raider_bracers",
       "legs": "dsr_m_raider_sirwal",
       "feet": "dsr_m_raider_boots",
-      "back": "dsr_m_raider_buckler",
-      "hold": {
-       "R": "msh_xanadu_shamshir",
-       "L": "msh_tabisti_adarga"
-      }
+      "back": "dsr_m_raider_buckler"
      },
      "canyon_warden": {
       "head": "dsr_m_warden_helm",
@@ -3526,11 +3522,7 @@
       "gloves": "dsr_m_warden_gauntlets",
       "legs": "dsr_m_warden_tassets",
       "feet": "dsr_m_warden_greaves",
-      "back": "dsr_m_warden_cape",
-      "hold": {
-       "R": "msh_tabisti_takouba_sword",
-       "L": "msh_tabisti_tuareg_arer"
-      }
+      "back": "dsr_m_warden_cape"
      },
      "horse_outrider": {
       "head": "dsr_m_outrider_headband",
@@ -3538,10 +3530,7 @@
       "gloves": "dsr_m_outrider_bracers",
       "legs": "dsr_m_outrider_breeches",
       "feet": "dsr_m_outrider_boots",
-      "back": "dsr_m_outrider_quiver",
-      "hold": {
-       "L": "msh_xanadu_composite_bow"
-      }
+      "back": "dsr_m_outrider_quiver"
      },
      "aquifer_warden": {
       "head": "dsr_m_aquifer_hood",
@@ -3549,11 +3538,7 @@
       "gloves": "dsr_m_aquifer_cuffs",
       "legs": "dsr_m_aquifer_sirwal",
       "feet": "dsr_m_aquifer_moccasins",
-      "back": "dsr_m_aquifer_amphora",
-      "hold": {
-       "R": "msh_xanadu_spear",
-       "L": "msh_xanadu_round_shield"
-      }
+      "back": "dsr_m_aquifer_amphora"
      },
      "oracle": {
       "head": "dsr_m_oracle_crown",
@@ -3589,11 +3574,7 @@
       "feet": "dsr_m_pc_corsair_boots",
       "back": "dsr_m_pc_corsair_pack",
       "type": "pc",
-      "label": "Crimson Bisht & Buckskin Desert-Stalker (PC Hero)",
-      "hold": {
-       "R": "msh_xanadu_shamshir",
-       "L": "msh_xanadu_sipar"
-      }
+      "label": "Crimson Bisht & Buckskin Desert-Stalker (PC Hero)"
      }
     },
     "female": {
@@ -3667,11 +3648,7 @@
       "gloves": "dsr_f_raider_bracers",
       "legs": "dsr_f_raider_sirwal",
       "feet": "dsr_f_raider_boots",
-      "back": "dsr_f_raider_buckler",
-      "hold": {
-       "R": "msh_xanadu_shamshir",
-       "L": "msh_tabisti_adarga"
-      }
+      "back": "dsr_f_raider_buckler"
      },
      "canyon_warden": {
       "head": "dsr_f_warden_helm",
@@ -3679,11 +3656,7 @@
       "gloves": "dsr_f_warden_gauntlets",
       "legs": "dsr_f_warden_tassets",
       "feet": "dsr_f_warden_greaves",
-      "back": "dsr_f_warden_cape",
-      "hold": {
-       "R": "msh_tabisti_takouba_sword",
-       "L": "msh_tabisti_tuareg_arer"
-      }
+      "back": "dsr_f_warden_cape"
      },
      "horse_outrider": {
       "head": "dsr_f_outrider_headband",
@@ -3691,10 +3664,7 @@
       "gloves": "dsr_f_outrider_bracers",
       "legs": "dsr_f_outrider_breeches",
       "feet": "dsr_f_outrider_boots",
-      "back": "dsr_f_outrider_quiver",
-      "hold": {
-       "L": "msh_xanadu_composite_bow"
-      }
+      "back": "dsr_f_outrider_quiver"
      },
      "aquifer_warden": {
       "head": "dsr_f_aquifer_hood",
@@ -3702,11 +3672,7 @@
       "gloves": "dsr_f_aquifer_cuffs",
       "legs": "dsr_f_aquifer_sirwal",
       "feet": "dsr_f_aquifer_moccasins",
-      "back": "dsr_f_aquifer_amphora",
-      "hold": {
-       "R": "msh_xanadu_spear",
-       "L": "msh_xanadu_round_shield"
-      }
+      "back": "dsr_f_aquifer_amphora"
      },
      "oracle": {
       "head": "dsr_f_oracle_crown",
@@ -3742,11 +3708,7 @@
       "feet": "dsr_f_pc_corsair_boots",
       "back": "dsr_f_pc_corsair_pack",
       "type": "pc",
-      "label": "Crimson Bisht & Buckskin Desert-Stalker (PC Hero)",
-      "hold": {
-       "R": "msh_xanadu_shamshir",
-       "L": "msh_xanadu_sipar"
-      }
+      "label": "Crimson Bisht & Buckskin Desert-Stalker (PC Hero)"
      }
     }
    }
@@ -3942,11 +3904,7 @@
       "gloves": "tab_m_slinger_bracers",
       "legs": "tab_m_slinger_breeches",
       "feet": "tab_m_slinger_boots",
-      "back": "tab_m_slinger_buckler",
-      "hold": {
-       "R": "msh_tabisti_waraka_sling",
-       "L": "msh_tabisti_round_hide_shield"
-      }
+      "back": "tab_m_slinger_buckler"
      },
      "palisade_halberdier": {
       "head": "tab_m_halberdier_cabasset",
@@ -3954,11 +3912,7 @@
       "gloves": "tab_m_halberdier_gauntlets",
       "legs": "tab_m_halberdier_trousers",
       "feet": "tab_m_halberdier_boots",
-      "back": "tab_m_halberdier_badge",
-      "hold": {
-       "R": "msh_tabisti_copper_axe",
-       "L": "msh_tabisti_inka_square_shield"
-      }
+      "back": "tab_m_halberdier_badge"
      },
      "lizard_lancer": {
       "head": "tab_m_lancer_tagelmust",
@@ -3966,11 +3920,7 @@
       "gloves": "tab_m_lancer_gauntlets",
       "legs": "tab_m_lancer_serouel",
       "feet": "tab_m_lancer_boots",
-      "back": "tab_m_lancer_quiver",
-      "hold": {
-       "R": "msh_tabisti_takouba_sword",
-       "L": "msh_tabisti_tuareg_arer"
-      }
+      "back": "tab_m_lancer_quiver"
      },
      "altar_priest": {
       "head": "tab_m_priest_mitre",
@@ -4015,11 +3965,7 @@
       "feet": "tab_m_pc_emir_boots",
       "back": "tab_m_pc_emir_pack",
       "type": "pc",
-      "label": "Indigo Tagelmust & Tocapu-Mirror Envoy (PC)",
-      "hold": {
-       "R": "msh_tabisti_takouba_sword",
-       "L": "msh_tabisti_adarga"
-      }
+      "label": "Indigo Tagelmust & Tocapu-Mirror Envoy (PC)"
      },
      "pc_scarp_warden": {
       "head": "tab_m_pc_warden_helm",
@@ -4029,11 +3975,7 @@
       "feet": "tab_m_pc_warden_boots",
       "back": "tab_m_pc_warden_buckler",
       "type": "pc",
-      "label": "Atlas-Burnous & Uncu Cliff-Champion (PC)",
-      "hold": {
-       "R": "msh_tabisti_star_mace",
-       "L": "msh_tabisti_fusion_shield"
-      }
+      "label": "Atlas-Burnous & Uncu Cliff-Champion (PC)"
      }
     },
     "female": {
@@ -4088,11 +4030,7 @@
       "gloves": "tab_f_slinger_bracers",
       "legs": "tab_f_slinger_breeches",
       "feet": "tab_f_slinger_boots",
-      "back": "tab_f_slinger_buckler",
-      "hold": {
-       "R": "msh_tabisti_waraka_sling",
-       "L": "msh_tabisti_round_hide_shield"
-      }
+      "back": "tab_f_slinger_buckler"
      },
      "palisade_halberdier": {
       "head": "tab_f_halberdier_cabasset",
@@ -4100,11 +4038,7 @@
       "gloves": "tab_f_halberdier_gauntlets",
       "legs": "tab_f_halberdier_trousers",
       "feet": "tab_f_halberdier_boots",
-      "back": "tab_f_halberdier_badge",
-      "hold": {
-       "R": "msh_tabisti_copper_axe",
-       "L": "msh_tabisti_inka_square_shield"
-      }
+      "back": "tab_f_halberdier_badge"
      },
      "lizard_lancer": {
       "head": "tab_f_lancer_tagelmust",
@@ -4112,11 +4046,7 @@
       "gloves": "tab_f_lancer_gauntlets",
       "legs": "tab_f_lancer_serouel",
       "feet": "tab_f_lancer_boots",
-      "back": "tab_f_lancer_quiver",
-      "hold": {
-       "R": "msh_tabisti_takouba_sword",
-       "L": "msh_tabisti_tuareg_arer"
-      }
+      "back": "tab_f_lancer_quiver"
      },
      "altar_priest": {
       "head": "tab_f_priest_mitre",
@@ -4161,11 +4091,7 @@
       "feet": "tab_f_pc_emir_boots",
       "back": "tab_f_pc_emir_pack",
       "type": "pc",
-      "label": "Indigo Tagelmust & Tocapu-Mirror Envoy (PC)",
-      "hold": {
-       "R": "msh_tabisti_takouba_sword",
-       "L": "msh_tabisti_adarga"
-      }
+      "label": "Indigo Tagelmust & Tocapu-Mirror Envoy (PC)"
      },
      "pc_scarp_warden": {
       "head": "tab_f_pc_warden_helm",
@@ -4175,11 +4101,7 @@
       "feet": "tab_f_pc_warden_boots",
       "back": "tab_f_pc_warden_buckler",
       "type": "pc",
-      "label": "Atlas-Burnous & Uncu Cliff-Champion (PC)",
-      "hold": {
-       "R": "msh_tabisti_star_mace",
-       "L": "msh_tabisti_fusion_shield"
-      }
+      "label": "Atlas-Burnous & Uncu Cliff-Champion (PC)"
      }
     }
    }
@@ -5297,7 +5219,7 @@
    "mods": [
     "mod_gills"
    ],
-   "note": "Seafarers of Ys; Greek and Polynesian references (proposal); rib gills (mods.py). Clothes: Greek and Roman with a Moebius line (tools/make_garments.py)",
+   "note": "Seafarers of Ys; Greek and Polynesian references (proposal); rib gills (mods.py). Clothes: Greek and Roman with a Moebius line (tools/garments/cultures/hykkousoi.py)",
    "ancestry": {
     "african": [
      0.1,
@@ -6138,6 +6060,7 @@
      "sentinel": {
       "head": "yuni_m_sentinel_helm",
       "torso": "yuni_m_sentinel_mantle",
+      "gloves": "yuni_m_sentinel_gloves",
       "legs": "yuni_m_trooper_breeches",
       "feet": "yuni_m_trooper_puttees",
       "hold": {
@@ -6147,6 +6070,7 @@
      "breacher": {
       "head": "yuni_m_breacher_collar",
       "torso": "yuni_m_breacher_coat",
+      "gloves": "yuni_m_breacher_gloves",
       "legs": "yuni_m_trooper_breeches",
       "feet": "yuni_m_breacher_boots"
      },
@@ -6260,6 +6184,23 @@
       "feet": "yuni_f_noble_slippers",
       "head": "yuni_f_noble_hyperboloid",
       "type": "important_npc"
+     },
+     "sentinel": {
+      "head": "yuni_f_sentinel_helm",
+      "torso": "yuni_f_sentinel_mantle",
+      "gloves": "yuni_f_sentinel_gloves",
+      "legs": "yuni_f_trooper_breeches",
+      "feet": "yuni_f_trooper_puttees",
+      "hold": {
+       "R": "relic_ornate_assault_rifle"
+      }
+     },
+     "breacher": {
+      "head": "yuni_f_breacher_collar",
+      "torso": "yuni_f_breacher_coat",
+      "gloves": "yuni_f_breacher_gloves",
+      "legs": "yuni_f_trooper_breeches",
+      "feet": "yuni_f_breacher_boots"
      },
      "yuni_outback_scout": {
       "head": "yuni_f_scout_slouch_hat",
@@ -6541,8 +6482,7 @@
     "glazier_mason": "Alabaster & Bronze-Tracery Master Glazier",
     "farside_kelper": "Farside Kelp-Forester & Lung-Octopus Fisher",
     "hayrant_highlander": "Hayrant Outer-Wall Alpine Highlander",
-    "matok_broker": "Matok Dam-Basin & Portage Toll-Broker",
-    "gilded_sentinel": "Imperial Gilded Sun-Guard Sentinel"
+    "matok_broker": "Matok Dam-Basin & Portage Toll-Broker"
    },
    "outfits": {
     "male": {
@@ -6800,17 +6740,6 @@
       "legs": "etn_m_matok_breeches",
       "feet": "etn_m_matok_boots",
       "region": "corpus_matok"
-     },
-     "gilded_sentinel": {
-      "head": "eternian_m_gilded_sentinel_helm",
-      "torso": "eternian_m_gilded_sentinel_cuirass",
-      "gloves": "eternian_m_gilded_sentinel_gauntlets",
-      "legs": "eternian_m_gilded_sentinel_greaves",
-      "feet": "eternian_m_gilded_sentinel_sabatons",
-      "hold": {
-       "R": "msh_eternian_naginata",
-       "L": "msh_eternian_crest_tate"
-      }
      }
     },
     "female": {
@@ -7068,17 +6997,6 @@
       "legs": "etn_f_matok_breeches",
       "feet": "etn_f_matok_boots",
       "region": "corpus_matok"
-     },
-     "gilded_sentinel": {
-      "head": "eternian_f_gilded_sentinel_helm",
-      "torso": "eternian_f_gilded_sentinel_cuirass",
-      "gloves": "eternian_f_gilded_sentinel_gauntlets",
-      "legs": "eternian_f_gilded_sentinel_greaves",
-      "feet": "eternian_f_gilded_sentinel_sabatons",
-      "hold": {
-       "R": "msh_eternian_naginata",
-       "L": "msh_eternian_crest_tate"
-      }
      }
     }
    }
@@ -8570,7 +8488,7 @@
   {
    "id": "coyote_men",
    "name": "Coyote Men",
-   "note": "The Five Hum-Speaking Therian Nations of the SW Outer Rim Outlands (Ham-Hau, Tong-Hau, Si-Hau, Kam-Hau, Lok-Hau; LORE.md S6.18, S10; biomes/outlands/PLAN.md S6; kits/coyote/PLAN.md): canid-headed, brush-furred, tailed therians (`coat: \"coyote\"`, `mods: [\"mod_head_coyote\", \"mod_tail_coyote\"]`) wearing ear-clear `fits_beast` crowns, tail-cleared kilim split-kilts, paw-open stirrups/greaves, cast Outlands bronze, black crater-impactite glass, turquoise mosaic, warrior ostrich plumes, and priest-only roadrunner feathers (strictly zero gold; 12 tiers at 100% M+F parity; tools/garments/cultures/coyote_men.py).",
+   "note": "The Five Hum-Speaking Therian Nations of the SW Outer Rim Outlands (Ham-Hau, Tong-Hau, Si-Hau, Kam-Hau, Lok-Hau; LORE.md S6.18, S10; biomes/outlands/PLAN.md S6; kits/coyote/PLAN.md): canid-headed, brush-furred, digitigrade tailed therians (`coat: \"coyote\"`, `mods: [\"mod_head_coyote\", \"mod_tail_coyote\", \"mod_legs_coyote\"]`) wearing ear-clear `fits_beast` crowns, Din\u00e9/Mesoamerican tail-cleared split-kilts, paw-open stirrups/greaves, cast Outlands bronze, black crater-impactite glass, turquoise mosaic, warrior ostrich plumes, and priest-only roadrunner feathers (strictly zero gold; 12 tiers at 100% M+F parity; tools/garments/cultures/coyote_men.py).",
    "coat": "coyote",
    "mods": [
     "mod_head_coyote",
@@ -8760,11 +8678,7 @@
       "legs": "coy_m_tasset_breechclout",
       "feet": "coy_m_rawhide_greaves",
       "back": "coy_m_twin_ostrich_standards",
-      "region": "tong_hau",
-      "hold": {
-       "R": "msh_coyoteman_lance",
-       "L": "msh_coyoteman_painted_rawhide_shield"
-      }
+      "region": "tong_hau"
      },
      "impactite_glass_duelist": {
       "head": "coy_m_impactite_crest_helm",
@@ -8773,11 +8687,7 @@
       "legs": "coy_m_jasper_war_kilt",
       "feet": "coy_m_hock_guards",
       "back": "coy_m_macuahuitl_scabbard",
-      "region": "si_hau",
-      "hold": {
-       "R": "msh_voth_obsidian_moonblade",
-       "L": "coyote_ornate_shield"
-      }
+      "region": "si_hau"
      },
      "lok_tierhound_gate_warden": {
       "head": "coy_m_tierhound_bronze_helm",
@@ -8786,11 +8696,7 @@
       "legs": "coy_m_bronze_pteruges",
       "feet": "coy_m_bronze_hock_greaves",
       "back": "coy_m_gate_warden_capelet",
-      "region": "lok_hau",
-      "hold": {
-       "R": "msh_coyoteman_lance",
-       "L": "msh_coyoteman_buffalo_hide_shield"
-      }
+      "region": "lok_hau"
      },
      "outlands_rifle_scout": {
       "head": "coy_m_scout_brimmed_hat",
@@ -8799,10 +8705,7 @@
       "legs": "coy_m_fringed_hip_leggings",
       "feet": "coy_m_canyon_stirrups",
       "back": "coy_m_powder_horn_pack",
-      "region": "si_hau",
-      "hold": {
-       "R": "msh_coyoteman_trade_rifle"
-      }
+      "region": "si_hau"
      },
      "hum_contour_singer_priest": {
       "head": "coy_m_runner_feather_crown",
@@ -8820,10 +8723,7 @@
       "legs": "coy_m_council_war_kilt",
       "feet": "coy_m_turquoise_bronze_greaves",
       "back": "coy_m_great_ostrich_crest",
-      "region": "five_fires",
-      "hold": {
-       "L": "msh_coyoteman_dine_bow_arrows"
-      }
+      "region": "five_fires"
      }
     },
     "female": {
@@ -8888,11 +8788,7 @@
       "legs": "coy_f_tasset_breechclout",
       "feet": "coy_f_rawhide_greaves",
       "back": "coy_f_twin_ostrich_standards",
-      "region": "tong_hau",
-      "hold": {
-       "R": "msh_coyoteman_lance",
-       "L": "msh_coyoteman_painted_rawhide_shield"
-      }
+      "region": "tong_hau"
      },
      "impactite_glass_duelist": {
       "head": "coy_f_impactite_crest_helm",
@@ -8901,11 +8797,7 @@
       "legs": "coy_f_jasper_war_kilt",
       "feet": "coy_f_hock_guards",
       "back": "coy_f_macuahuitl_scabbard",
-      "region": "si_hau",
-      "hold": {
-       "R": "msh_voth_obsidian_moonblade",
-       "L": "coyote_ornate_shield"
-      }
+      "region": "si_hau"
      },
      "lok_tierhound_gate_warden": {
       "head": "coy_f_tierhound_bronze_helm",
@@ -8914,11 +8806,7 @@
       "legs": "coy_f_bronze_pteruges",
       "feet": "coy_f_bronze_hock_greaves",
       "back": "coy_f_gate_warden_capelet",
-      "region": "lok_hau",
-      "hold": {
-       "R": "msh_coyoteman_lance",
-       "L": "msh_coyoteman_buffalo_hide_shield"
-      }
+      "region": "lok_hau"
      },
      "outlands_rifle_scout": {
       "head": "coy_f_scout_brimmed_hat",
@@ -8927,10 +8815,7 @@
       "legs": "coy_f_fringed_hip_leggings",
       "feet": "coy_f_canyon_stirrups",
       "back": "coy_f_powder_horn_pack",
-      "region": "si_hau",
-      "hold": {
-       "R": "msh_coyoteman_trade_rifle"
-      }
+      "region": "si_hau"
      },
      "hum_contour_singer_priest": {
       "head": "coy_f_runner_feather_crown",
@@ -8948,10 +8833,7 @@
       "legs": "coy_f_council_war_kilt",
       "feet": "coy_f_turquoise_bronze_greaves",
       "back": "coy_f_great_ostrich_crest",
-      "region": "five_fires",
-      "hold": {
-       "L": "msh_coyoteman_dine_bow_arrows"
-      }
+      "region": "five_fires"
      }
     }
    }
@@ -11033,11 +10915,7 @@
       "back": "fg_m_barricade_buckler",
       "gloves": "fg_m_tyre_bracers",
       "legs": "fg_m_scrap_greaves_legs",
-      "feet": "fg_m_tyre_boots",
-      "hold": {
-       "R": "msh_talovolci_gaesum",
-       "L": "msh_talovolci_round_shield"
-      }
+      "feet": "fg_m_tyre_boots"
      },
      "wildcat_boast_hero": {
       "head": "fell_m_wildcat_mask",
@@ -11045,10 +10923,7 @@
       "back": "fg_m_wildcat_trophy_rack",
       "gloves": "fg_m_spiked_vambraces",
       "legs": "fg_m_wildcat_kilt_tassets",
-      "feet": "fg_m_tyre_boots",
-      "hold": {
-       "R": "msh_talovolci_la_tene_long_sword"
-      }
+      "feet": "fg_m_tyre_boots"
      },
      "kradz_caver": {
       "head": "fg_m_kradz_jaw_coif",
@@ -11106,11 +10981,7 @@
       "back": "fg_f_barricade_buckler",
       "gloves": "fg_f_tyre_bracers",
       "legs": "fg_f_scrap_greaves_legs",
-      "feet": "fg_f_tyre_boots",
-      "hold": {
-       "R": "msh_talovolci_gaesum",
-       "L": "msh_talovolci_round_shield"
-      }
+      "feet": "fg_f_tyre_boots"
      },
      "wildcat_boast_hero": {
       "head": "fell_f_wildcat_mask",
@@ -11118,10 +10989,7 @@
       "back": "fg_f_wildcat_trophy_rack",
       "gloves": "fg_f_spiked_vambraces",
       "legs": "fg_f_wildcat_kilt_tassets",
-      "feet": "fg_f_tyre_boots",
-      "hold": {
-       "R": "msh_talovolci_la_tene_long_sword"
-      }
+      "feet": "fg_f_tyre_boots"
      },
      "kradz_caver": {
       "head": "fg_f_kradz_jaw_coif",
@@ -13463,8 +13331,7 @@
    "scale": 1.25,
    "mods": [
     "mod_head_lizard",
-    "mod_tail",
-    "mod_legs_lizard"
+    "mod_tail"
    ],
    "ancestry": {
     "african": [
@@ -13582,10 +13449,7 @@
       "gloves": "liz_m_gila_venom_bracers",
       "legs": "liz_m_gila_sledge_kilt",
       "feet": "liz_m_gila_shin_greaves",
-      "back": "liz_m_gila_gourd_bell_rack",
-      "hold": {
-       "R": "msh_lizardman_crossbow"
-      }
+      "back": "liz_m_gila_gourd_bell_rack"
      },
      "tuatara_crest_priest": {
       "head": "liz_m_tuatara_coil_crown",
@@ -13593,10 +13457,7 @@
       "gloves": "liz_m_tuatara_spiral_cuffs",
       "legs": "liz_m_tuatara_stela_apron",
       "feet": "liz_m_tuatara_gilt_talons",
-      "back": "liz_m_tuatara_bell_arch",
-      "hold": {
-       "R": "msh_lizardman_jian_sword"
-      }
+      "back": "liz_m_tuatara_bell_arch"
      },
      "basilisk_stalker": {
       "head": "liz_m_basilisk_fin_casque",
@@ -13604,11 +13465,7 @@
       "gloves": "liz_m_basilisk_fin_vambraces",
       "legs": "liz_m_basilisk_pteruges",
       "feet": "liz_m_basilisk_fen_greaves",
-      "back": "liz_m_basilisk_war_quiver",
-      "hold": {
-       "R": "msh_lizardman_spear",
-       "L": "msh_lizardman_narrow_shield"
-      }
+      "back": "liz_m_basilisk_war_quiver"
      },
      "komodo_juggernaut": {
       "head": "liz_m_komodo_taotie_casque",
@@ -13616,11 +13473,7 @@
       "gloves": "liz_m_komodo_bronze_cestus",
       "legs": "liz_m_komodo_bronze_tassets",
       "feet": "liz_m_komodo_digi_greaves",
-      "back": "liz_m_komodo_horn_rack",
-      "hold": {
-       "R": "msh_lizardman_ge_dagger_axe",
-       "L": "msh_lizardman_standing_shield"
-      }
+      "back": "liz_m_komodo_horn_rack"
      }
     },
     "female": {
@@ -13646,10 +13499,7 @@
       "gloves": "liz_f_gila_venom_bracers",
       "legs": "liz_f_gila_sledge_kilt",
       "feet": "liz_f_gila_shin_greaves",
-      "back": "liz_f_gila_gourd_bell_rack",
-      "hold": {
-       "R": "msh_lizardman_crossbow"
-      }
+      "back": "liz_f_gila_gourd_bell_rack"
      },
      "tuatara_crest_priest": {
       "head": "liz_f_tuatara_coil_crown",
@@ -13657,10 +13507,7 @@
       "gloves": "liz_f_tuatara_spiral_cuffs",
       "legs": "liz_f_tuatara_stela_apron",
       "feet": "liz_f_tuatara_gilt_talons",
-      "back": "liz_f_tuatara_bell_arch",
-      "hold": {
-       "R": "msh_lizardman_jian_sword"
-      }
+      "back": "liz_f_tuatara_bell_arch"
      },
      "basilisk_stalker": {
       "head": "liz_f_basilisk_fin_casque",
@@ -13668,11 +13515,7 @@
       "gloves": "liz_f_basilisk_fin_vambraces",
       "legs": "liz_f_basilisk_pteruges",
       "feet": "liz_f_basilisk_fen_greaves",
-      "back": "liz_f_basilisk_war_quiver",
-      "hold": {
-       "R": "msh_lizardman_spear",
-       "L": "msh_lizardman_narrow_shield"
-      }
+      "back": "liz_f_basilisk_war_quiver"
      },
      "komodo_juggernaut": {
       "head": "liz_f_komodo_taotie_casque",
@@ -13680,11 +13523,7 @@
       "gloves": "liz_f_komodo_bronze_cestus",
       "legs": "liz_f_komodo_bronze_tassets",
       "feet": "liz_f_komodo_digi_greaves",
-      "back": "liz_f_komodo_horn_rack",
-      "hold": {
-       "R": "msh_lizardman_ge_dagger_axe",
-       "L": "msh_lizardman_standing_shield"
-      }
+      "back": "liz_f_komodo_horn_rack"
      }
     }
    }

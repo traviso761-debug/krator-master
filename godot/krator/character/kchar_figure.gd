@@ -685,6 +685,7 @@ var drawn := false                       # the bow string is pulled
 var _holders := {}
 var _bow := {}
 var _hangs := {}                         # side -> {pivot, axis}: a prop that hangs or stands level (_hang)
+var _tassel_map := {}                    # side -> dynamic 2-segment weapon tassel state (_tassels)
 var _blade_kept := {}                    # side -> the wrist's turn kept from the frame before (_blade_clear)
 var _face_off := {}                      # face point -> its offset in the head joint's frame
 var _saved: Array[Quaternion] = []
@@ -732,9 +733,18 @@ func hold(want: Dictionary) -> void:
 				(_bow["hand_arrow"] as Node3D).get_parent().remove_child(_bow["hand_arrow"])
 			_bow = {}
 		_hangs.erase(side)
+		_tassel_map.erase(side)
 		if id != null:
 			var m := _scene("%s/pieces/props/%s.glb" % [dir, id])
 			holder.add_child(m)
+			var ts_root := m.find_child("Tassel_0", true, false) as Node3D if m != null else null
+			var ts_tip := m.find_child("Tassel_0_tip", true, false) as Node3D if m != null else null
+			if ts_root != null:
+				var l1_v := ts_tip.position.z if (ts_tip != null and ts_tip.position.z > 0.01) else 0.132
+				var l2_v := 0.205
+				if ts_root.has_meta("extras") and typeof(ts_root.get_meta("extras")) == TYPE_DICTIONARY and ts_root.get_meta("extras").has("l2"):
+					l2_v = float(ts_root.get_meta("extras")["l2"])
+				_tassel_map[side] = {"root": ts_root, "tip": ts_tip, "l1": l1_v, "l2": l2_v, "init": false, "p0": Vector3.ZERO, "w1": Vector3.ZERO, "p1": Vector3.ZERO, "w2": Vector3.ZERO, "p2": Vector3.ZERO}
 			# a prop that hangs (a bucket, a lantern) or stands level (a bowl) turns on a pivot at the grip (_hang)
 			var hg = props.get(id, {}).get("hang")
 			if hg != null and side.length() == 1 and m is Node3D:
@@ -752,6 +762,11 @@ func hold(want: Dictionary) -> void:
 			var turn := float(props.get(id, {}).get("low_turn", 0))
 			if side.length() > 1 and turn != 0.0 and m is Node3D:
 				(m as Node3D).rotation.y = (1.0 if side[0] == "L" else -1.0) * deg_to_rad(turn)
+			elif side.length() == 1 and String(props.get(id, {}).get("kind", "")) == "shield" and m is Node3D:
+				var sh_sgn := 1.0 if side == "L" else -1.0
+				(m as Node3D).rotation_order = EULER_ORDER_XYZ
+				(m as Node3D).rotation = Vector3(0.0, sh_sgn * 0.36, -sh_sgn * 0.20)
+				(m as Node3D).position.x = -0.015 * sh_sgn
 			if side == "L" and props.get(id, {}).has("string"):
 				_make_bow(holder, props[id])
 	_after_clip(-1.0)
@@ -928,6 +943,7 @@ func _after_clip(dt: float) -> void:
 	_leg_caps()
 	_bow_string(dt)
 	_hang(dt)
+	_tassels(dt)
 
 
 # twin of look in 50-figure.js: the head and the eyes turned toward a target ahead (clips.json look): look.ahead metres
@@ -2041,6 +2057,85 @@ func _hang(dt: float) -> void:
 		hang_need = maxf(hang_need, need)
 		h["last"] = h.get("tot", 0.0)
 		h["push"] = ((h["q0"] as Quaternion).inverse() * skeleton.get_bone_pose_rotation(up)).normalized()
+
+
+# twin of tassels: articulated 2-segment weapon tassels (`Tassel_0` -> `Tassel_0_tip`) swing under gravity and weapon motion
+func _tassels(dt: float) -> void:
+	if _tassel_map.is_empty():
+		return
+	var u: float = global_transform.basis.x.length() * size
+	for side in _tassel_map:
+		var ts: Dictionary = _tassel_map[side]
+		var holder: Node3D = _holders.get(side)
+		var root_n: Node3D = ts.get("root")
+		if holder == null or root_n == null or root_n.get_parent() == null:
+			continue
+		var par_n := root_n.get_parent() as Node3D
+		var p0 := par_n.global_transform * root_n.position
+		var s_ax := holder.global_transform.basis.y.normalized()
+		var s_org := holder.global_transform.origin
+		var l1: float = float(ts["l1"]) * u
+		var l2: float = float(ts["l2"]) * u
+		var r_keep: float = 0.032 * u
+		var w1: Vector3 = ts["w1"]
+		var p1: Vector3 = ts["p1"]
+		var w2: Vector3 = ts["w2"]
+		var p2: Vector3 = ts["p2"]
+		if not bool(ts["init"]) or p0.distance_to(ts["p0"]) > 0.8 * u:
+			var rx := p0 - s_org
+			rx -= s_ax * rx.dot(s_ax)
+			rx = Vector3(0.0, 0.0, 1.0) if rx.length_squared() < 1e-8 else rx.normalized()
+			var d0 := (Vector3(0.0, -1.0, 0.0) + rx * 0.25).normalized()
+			w1 = p0 + d0 * l1
+			p1 = w1
+			w2 = w1 + d0 * l2
+			p2 = w2
+			ts["p0"] = p0
+			ts["init"] = true
+		elif dt > 0.0:
+			var sdt := minf(dt, 0.05)
+			var damp := pow(0.94, sdt * 60.0)
+			var grav: float = 9.8 * u * sdt * sdt
+			var v1 := (w1 - p1) * damp
+			p1 = w1
+			w1 += v1 + Vector3(0.0, -grav, 0.0)
+			var v2 := (w2 - p2) * damp
+			p2 = w2
+			w2 += v2 + Vector3(0.0, -grav, 0.0)
+			ts["p0"] = p0
+		for _it in 3:
+			var d_1 := w1 - p0
+			d_1 = Vector3(0.0, -1.0, 0.0) if d_1.length_squared() < 1e-10 else d_1.normalized()
+			w1 = p0 + d_1 * l1
+			var r1 := w1 - s_org
+			r1 -= s_ax * r1.dot(s_ax)
+			var rl1 := r1.length()
+			if rl1 < r_keep:
+				r1 = Vector3(1.0, 0.0, 0.0) if rl1 < 1e-6 else (r1 / rl1)
+				w1 += r1 * (r_keep - rl1)
+				w1 = p0 + (w1 - p0).normalized() * l1
+			var d_2 := w2 - w1
+			d_2 = Vector3(0.0, -1.0, 0.0) if d_2.length_squared() < 1e-10 else d_2.normalized()
+			w2 = w1 + d_2 * l2
+			var r2 := w2 - s_org
+			r2 -= s_ax * r2.dot(s_ax)
+			var rl2 := r2.length()
+			if rl2 < r_keep:
+				r2 = Vector3(1.0, 0.0, 0.0) if rl2 < 1e-6 else (r2 / rl2)
+				w2 += r2 * (r_keep - rl2)
+				w2 = w1 + (w2 - w1).normalized() * l2
+		ts["w1"] = w1
+		ts["p1"] = p1
+		ts["w2"] = w2
+		ts["p2"] = p2
+		var par_q := par_n.global_transform.basis.get_rotation_quaternion()
+		var loc_d1 := (par_q.inverse() * (w1 - p0).normalized()).normalized()
+		root_n.quaternion = Quaternion(Vector3(0.0, 0.0, 1.0), loc_d1)
+		var tip_n: Node3D = ts.get("tip")
+		if tip_n != null:
+			var root_q := root_n.global_transform.basis.get_rotation_quaternion()
+			var loc_d2 := (root_q.inverse() * (w2 - w1).normalized()).normalized()
+			tip_n.quaternion = Quaternion(Vector3(0.0, 0.0, 1.0), loc_d2)
 
 
 # twin of bowString: the string between the bow's limb tips through the drawing hand while it is behind the bow, the

@@ -55,7 +55,7 @@ from garments.core import (  # noqa: E402
 )
 from garments.paint import P, B, PN, C, leathery, sample_cultural_tex  # noqa: E402
 from garments.types.torso import (  # noqa: E402
-    torso_tube, band, crossed_sash, pauldron,
+    torso_tube, collar_disc, band, crossed_sash, pauldron,
 )
 from garments.types.armor import (  # noqa: E402
     cuirass_plate, articulated_pauldron, articulated_pauldrons,
@@ -417,30 +417,56 @@ def _mark_beast_head(ent):
     return ent
 
 
-def _dorsal_open_collar(name, paint, drop=0.085, ease=0.019, z_off=-0.026, rows=8, n=34):
-    """Anterior & shoulder crescent collar (`arc = (0.24*pi, 1.76*pi)`) leaving the dorsal cervical spine
-    (`Mod.head_lizard_crest_neck`) completely open and unoccluded."""
-    z_top = core.TOP + float(z_off)
-    zs = np.linspace(z_top, z_top - float(drop), rows)
-    angs = np.linspace(0.24 * math.pi, 1.76 * math.pi, n)
-    x, y = np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0])
-    Q = np.zeros((rows, n, 3), dtype=np.float64)
-    for k, zz in enumerate(zs):
-        u = k / float(max(rows - 1, 1))
-        ek = ease + 0.005 * u
-        c = spine_at(min(zz, core.TOP))
-        for j, an in enumerate(angs):
-            d = x * math.cos(an) + y * math.sin(an)
-            d /= np.linalg.norm(d)
-            h = first_hit(c, d, bvh=core.BVH_T) or 0.085
-            px, py = c[0] + d[0] * (h + ek), c[1] + d[1] * (h + ek)
-            pz = zz
-            if abs(px) >= 0.065 and abs(py - c[1]) <= 0.068 and pz >= core.SHOULDER - 0.035:
-                hd = first_hit(np.array([px, py, core.TOP + 0.12]), np.array([0.0, 0.0, -1.0]), maxd=0.28, bvh=core.BVH_T)
+def _dorsal_open_collar(name, paint, drop=0.095, ease=0.025, z_off=-0.012, rows=9, n=46):
+    """Anterior & clavicle crescent pectoral collar (`arc = (0.20*pi, 1.80*pi)`) built from `collar_disc`
+    with `role='band'` (so clavicle/shoulder vertices inherit exact 1:1 `LeftShoulder`/`RightShoulder` skinning
+    instead of `Neck`-pitching `role='collar'` weights that dive into the clavicles during `Idle`!) while keeping
+    the dorsal cervical midline open for `Mod.head_lizard_crest_neck`."""
+    full_n = 56
+    disc = collar_disc(name, 0.125, paint, drop=min(float(drop), 0.115), rows=rows, n=full_n, scallop=0.0, ease=max(float(ease), 0.025))
+    disc.P[0, :, 2] += 0.008
+    disc.P[1, :, 2] += 0.005
+    # Slice out dorsal cervical spine columns (`an` near 0 / 2*pi, keeping `0.18*pi .. 1.82*pi`)
+    angs_full = np.linspace(0.0, 2.0 * math.pi, full_n, endpoint=False)
+    keep_cols = np.where((angs_full >= 0.18 * math.pi) & (angs_full <= 1.82 * math.pi))[0]
+    Q = disc.P[:, keep_cols, :].copy()
+    x_acromion = abs(float(J('LeftArm')[0])) - 0.008
+    R_s, C_s = Q.shape[:2]
+    bare_surf = core.CO[(~core.ARM) & (core.CO[:, 2] >= core.CHEST - 0.06) & (core.CO[:, 2] <= core.TOP + 0.05) & (np.abs(core.CO[:, 0]) <= 0.22)]
+    b_tree = cKDTree(bare_surf)
+    for r_i in range(R_s):
+        u_r = r_i / float(max(R_s - 1, 1))
+        x_cap = 0.092 + (x_acromion - 0.092) * (u_r ** 0.75)
+        clr = max(float(ease), 0.025) + 0.003 * math.sin(math.pi * u_r)
+        for c_i in range(C_s):
+            px, py, pz = float(Q[r_i, c_i, 0]), float(Q[r_i, c_i, 1]), float(Q[r_i, c_i, 2])
+            if abs(px) > x_cap:
+                px = math.copysign(x_cap, px)
+                Q[r_i, c_i, 0] = px
+            if abs(px) >= 0.048 and pz >= core.SHOULDER - 0.045:
+                hd = first_hit(np.array([px, py, core.TOP + 0.14]), np.array([0.0, 0.0, -1.0]), maxd=0.34, bvh=core.BVH_T)
                 if hd is not None:
-                    pz = (core.TOP + 0.12 - float(hd)) + ek
-            Q[k, j] = [px, py, pz]
-    return Part(name, Q, False, ['top'] + ['body'] * (rows - 2) + ['bottom'], paint, role='collar')
+                    pz = max(pz, (core.TOP + 0.14 - float(hd)) + clr)
+                    Q[r_i, c_i, 2] = pz
+            c2 = spine_at(min(pz, core.TOP))[:2]
+            c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.024)], dtype=np.float64)
+            v_out = Q[r_i, c_i] - c_ref
+            L_out = float(np.linalg.norm(v_out))
+            if L_out > 1e-6:
+                u_out = v_out / L_out
+                d_nn, i_nn = b_tree.query(Q[r_i, c_i], k=min(40, len(bare_surf)))
+                nb = bare_surf[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.10]]
+                if len(nb):
+                    nb_v = nb - c_ref[None, :]
+                    nb_L = np.linalg.norm(nb_v, axis=1)
+                    ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.38)
+                    if ok.any():
+                        req_L = float((nb_v[ok] @ u_out).max()) + clr
+                        if req_L > L_out:
+                            Q[r_i, c_i] = c_ref + u_out * req_L
+    pt = Part(name, Q, False, ['top'] + ['body'] * (R_s - 2) + ['bottom'], paint, role='band')
+    pt.no_conform = True
+    return pt
 
 
 def _dense_surface_pts(host_parts):
@@ -503,41 +529,59 @@ def _proud_liz_belt(name, z_bot, z_top, paint, host_parts, clearance=0.0085, sac
     return b_pt
 
 
-def _proud_liz_band(name, paint, host_parts=None, high=math.pi * 0.45, width=0.054, clearance=0.010):
-    """Dense 60-col diagonal harness band seated cleanly outside chest skin & underlying plastrons."""
-    s = band(name, core.WAIST - 0.014, core.SHOULDER + 0.014, width, 0.026, paint, high=high, rows=7, n=60)
-    body_pts = core.CO[(~core.ARM) & (core.CO[:, 2] >= core.WAIST - 0.06) & (core.CO[:, 2] <= core.TOP + 0.04) & (np.abs(core.CO[:, 0]) <= 0.18)]
-    surf = np.vstack([body_pts, _dense_surface_pts(host_parts)]) if host_parts else body_pts
-    tree = cKDTree(surf)
+def _proud_liz_band(name, paint, host_parts=None, high=math.pi * 0.45, width=0.054, clearance=0.010, skin_clearance=0.022):
+    """Dense 72-col diagonal harness band seated cleanly outside muscular saurian chest/shoulder skin & underlying plastrons."""
+    s = band(name, core.WAIST - 0.014, core.SHOULDER + 0.016, width, 0.028, paint, high=high, rows=9, n=72)
+    body_pts = core.CO[(~core.ARM) & (core.CO[:, 2] >= core.WAIST - 0.06) & (core.CO[:, 2] <= core.TOP + 0.04) & (np.abs(core.CO[:, 0]) <= 0.185)]
+    body_tree = cKDTree(body_pts)
+    host_surf = _dense_surface_pts(host_parts) if host_parts else None
+    host_tree = cKDTree(host_surf) if (host_surf is not None and len(host_surf)) else None
     R_s, C_s = s.P.shape[:2]
     for r_i in range(R_s):
-        bolster = 0.0024 * math.sin(math.pi * r_i / max(R_s - 1, 1))
+        bolster = 0.0028 * math.sin(math.pi * r_i / max(R_s - 1, 1))
         for c_i in range(C_s):
             px, py, pz = float(s.P[r_i, c_i, 0]), float(s.P[r_i, c_i, 1]), float(s.P[r_i, c_i, 2])
             u_sh = min(1.0, max(0.0, (pz - core.WAIST) / max(0.05, (core.TOP - 0.04) - core.WAIST)))
-            x_lim = (1.0 - u_sh) * 0.144 + u_sh * 0.106
+            x_lim = (1.0 - u_sh) * 0.146 + u_sh * 0.108
             if abs(px) > x_lim:
                 px = math.copysign(x_lim, px)
                 s.P[r_i, c_i, 0] = px
+            # Ensure upper shoulder arch sits >= skin_clearance above trapezius/clavicle top in Idle & muscular morphs
+            if pz >= core.SHOULDER - 0.040 and abs(px) >= 0.052:
+                hd_sh = first_hit(np.array([px, py, core.TOP + 0.14]), np.array([0.0, 0.0, -1.0]), maxd=0.34, bvh=core.BVH_T)
+                if hd_sh is not None:
+                    pz = max(pz, (core.TOP + 0.14 - float(hd_sh)) + skin_clearance + bolster)
+                    s.P[r_i, c_i, 2] = pz
             c_sp = spine_at(min(pz, core.TOP))
             c2 = c_sp[:2]
-            c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.020)])
+            c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.018)])
             v_out = s.P[r_i, c_i] - c_ref
             L_out = float(np.linalg.norm(v_out))
             if L_out > 1e-6:
                 u_out = v_out / L_out
                 h_ray = first_hit(c_ref, u_out, bvh=core.BVH_T)
-                proj = float(h_ray) if (h_ray is not None and h_ray < 0.25) else 0.0
-                d_nn, i_nn = tree.query(s.P[r_i, c_i], k=min(32, len(surf)))
-                nb = surf[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.075]]
-                if len(nb):
-                    nb_v = nb - c_ref[None, :]
+                proj_skin = float(h_ray) if (h_ray is not None and h_ray < 0.26) else 0.0
+                d_b, i_b = body_tree.query(s.P[r_i, c_i], k=min(32, len(body_pts)))
+                nb_b = body_pts[np.atleast_1d(i_b)[np.atleast_1d(d_b) <= 0.080]]
+                if len(nb_b):
+                    nb_v = nb_b - c_ref[None, :]
                     nb_L = np.linalg.norm(nb_v, axis=1)
                     ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.38)
                     if ok.any():
-                        proj = max(proj, float((nb_v[ok] @ u_out).max()))
-                if proj > 0.02:
-                    s.P[r_i, c_i] = c_ref + u_out * (proj + clearance + bolster)
+                        proj_skin = max(proj_skin, float((nb_v[ok] @ u_out).max()))
+                req = (proj_skin + skin_clearance + bolster) if proj_skin > 0.02 else L_out
+                if host_tree is not None:
+                    d_h, i_h = host_tree.query(s.P[r_i, c_i], k=min(32, len(host_surf)))
+                    nb_h = host_surf[np.atleast_1d(i_h)[np.atleast_1d(d_h) <= 0.075]]
+                    if len(nb_h):
+                        nh_v = nb_h - c_ref[None, :]
+                        nh_L = np.linalg.norm(nh_v, axis=1)
+                        ok_h = ((nh_v @ u_out) / np.maximum(nh_L, 1e-6)) >= math.cos(0.36)
+                        if ok_h.any():
+                            req = max(req, float((nh_v[ok_h] @ u_out).max()) + clearance + bolster)
+                if req > 0.02:
+                    s.P[r_i, c_i] = c_ref + u_out * req
+    s.role = 'band'
     s.no_conform = True
     return s
 
@@ -588,7 +632,7 @@ def _dorsal_spine2_frame(gid, pad_paint, w_pad=0.15, h_pad=0.18, z_off=0.0, clea
     return pad, pad_ctr, d_bk
 
 
-def _claw_cuffs(gid, paint, boss_paint=None, f0=0.45, f1=0.91, ease=0.011):
+def _claw_cuffs(gid, paint, boss_paint=None, f0=0.45, f1=0.91, ease=0.016):
     """Paired forearm bracers/vambraces stopping at `f1 <= 0.92` so reptile claws stay completely exposed."""
     out = []
     for side in (L, R):
@@ -624,7 +668,7 @@ def _build_skink_forager(p):
     )))
 
     # Torso: Throat crescent + diagonal rawhide band + spiral bronze tally disc + waist belt overlapping kilt
-    col = _dorsal_open_collar(f'{p}_skink_collar', _p_marsh_reed('liz_castbronze'), drop=0.082, ease=0.018, z_off=-0.028)
+    col = _dorsal_open_collar(f'{p}_skink_collar', _p_marsh_reed('liz_castbronze'), drop=0.095, ease=0.024, z_off=-0.016)
     sash = _proud_liz_band(f'{p}_skink_sash', _p_rawhide(), host_parts=[col], high=math.pi * 0.45, width=0.050, clearance=0.0085)
     w_belt = _proud_liz_belt(f'{p}_skink_waist_cinch', core.WAIST - 0.020, core.WAIST + 0.024, _p_rawhide(), [sash], clearance=0.0080, sacral_arch=0.016)
     anch_t, out_t = _anchor_on_part(sash, chest_front(core.CHEST - 0.01, 0.028), sink=0.002)
@@ -711,14 +755,14 @@ def _build_iguana_fisher(p):
                 sec_c = ((dv_c[:, 0] * d_u[0] + dv_c[:, 1] * d_u[1]) / np.maximum(rv_c, 1e-6)) >= math.cos(0.14)
                 if sec_c.any():
                     r_skin = max(r_skin, float(rv_c[sec_c].max()))
-            # +10.5mm proud of bare chest skin across all rows/cols (+2mm central pectoral dome) so 0 chest pixels ever poke
-            dome_p = 0.0020 * math.sin(math.pi * (c_i / float(cols_pl - 1)))
-            r_pl = r_skin + 0.0105 + dome_p
+            # +19.5mm proud of bare chest skin across all rows/cols (+3mm central pectoral dome) so 0 chest pixels ever poke in Idle/muscle
+            dome_p = 0.0030 * math.sin(math.pi * (c_i / float(cols_pl - 1)))
+            r_pl = r_skin + 0.0195 + dome_p
             Q_pl[r_i, c_i] = [c_sp[0] + d_u[0] * r_pl, c_sp[1] + d_u[1] * r_pl, zz]
-    plaque = Part(f'{p}_iguana_pectoral', Q_pl, False, ['top'] + ['body'] * (rows_pl - 2) + ['bottom'], _p_oxblood_chitin(), role='drape')
+    plaque = Part(f'{p}_iguana_pectoral', Q_pl, False, ['top'] + ['body'] * (rows_pl - 2) + ['bottom'], _p_oxblood_chitin(), role='band')
     plaque.no_conform = True
-    sash1 = _proud_liz_band(f'{p}_iguana_band_l', _p_rawhide(), host_parts=[plaque], high=math.pi * 0.45, width=0.052, clearance=0.0075)
-    sash2 = _proud_liz_band(f'{p}_iguana_band_r', _p_rawhide(), host_parts=[plaque, sash1], high=-math.pi * 0.45, width=0.052, clearance=0.0082)
+    sash1 = _proud_liz_band(f'{p}_iguana_band_l', _p_rawhide(), host_parts=[plaque], high=math.pi * 0.45, width=0.052, clearance=0.0110)
+    sash2 = _proud_liz_band(f'{p}_iguana_band_r', _p_rawhide(), host_parts=[plaque, sash1], high=-math.pi * 0.45, width=0.052, clearance=0.0115)
     w_belt_ig = _proud_liz_belt(f'{p}_iguana_waist_belt', core.WAIST - 0.020, core.WAIST + 0.026, _p_rawhide(), [plaque, sash1, sash2], clearance=0.0080, sacral_arch=0.016)
     anch_p, out_p = _anchor_on_part(plaque, chest_front(core.CHEST + 0.01, 0.032), sink=0.002)
     whorl = blob(f'{p}_iguana_whorl', anch_p + out_p * 0.006, (0.072, 0.024, 0.072), _p_shang_bronze(), n=16, rows=6, out=out_p, role='trinket')
@@ -794,7 +838,7 @@ def _build_gila_venom_spitter(p):
     )))
 
     # Torso: Heavy bone & Gila-lacquered sledge-drover harness + bronze whorl boss + waist belt overlapping kilt
-    col = _dorsal_open_collar(f'{p}_gila_yoke_col', _p_gila_lacquer(), drop=0.090, ease=0.020, z_off=-0.025)
+    col = _dorsal_open_collar(f'{p}_gila_yoke_col', _p_gila_lacquer(), drop=0.100, ease=0.025, z_off=-0.015)
     b_l = _proud_liz_band(f'{p}_gila_sledge_l', _p_gila_lacquer(), host_parts=[col], high=math.pi * 0.45, width=0.056, clearance=0.0085)
     b_r = _proud_liz_band(f'{p}_gila_sledge_r', _p_gila_lacquer(), host_parts=[col, b_l], high=-math.pi * 0.45, width=0.056, clearance=0.0092)
     w_belt_g = _proud_liz_belt(f'{p}_gila_waist_belt', core.WAIST - 0.020, core.WAIST + 0.024, _p_gila_lacquer(), [b_l, b_r], clearance=0.0080, sacral_arch=0.016)
@@ -808,7 +852,7 @@ def _build_gila_venom_spitter(p):
     # Gloves: Aposematic Gila-banded venom-nozzle bracers
     entries.append(assemble_garment(
         f'{p}_gila_venom_bracers', 'Drover Gila-Banded Chitin Venom Bracers', 'gloves', 'lizardmen',
-        _claw_cuffs(f'{p}_gila_bracer', _p_gila_lacquer(), boss_paint=_p_shang_bronze(), f0=0.40, f1=0.92, ease=0.012),
+        _claw_cuffs(f'{p}_gila_bracer', _p_gila_lacquer(), boss_paint=_p_shang_bronze(), f0=0.40, f1=0.92, ease=0.016),
     ))
 
     # Legs: Gila-mosaic split battle-kilt
@@ -884,7 +928,7 @@ def _build_tuatara_crest_priest(p):
             B('body', 0.42, 0.58, 'liz_leiwen_whorl', 'liz_verdigris', 'liz_castbronze'),
             B('bottom', 0.0, 0.18, 'liz_taotie_lacquer', 'liz_giltbronze', 'liz_oxblood'),
         ], fabric='metal.bronze.verdigris'),
-        drop=0.125, ease=0.020, z_off=-0.022, rows=10, n=36,
+        drop=0.125, ease=0.025, z_off=-0.014, rows=11, n=42,
     )
     b_l = _proud_liz_band(f'{p}_tuatara_stole_l', _p_oxblood_chitin(), host_parts=[col], high=math.pi * 0.45, width=0.056, clearance=0.0085)
     b_r = _proud_liz_band(f'{p}_tuatara_stole_r', _p_oxblood_chitin(), host_parts=[col, b_l], high=-math.pi * 0.45, width=0.056, clearance=0.0092)
@@ -915,7 +959,7 @@ def _build_tuatara_crest_priest(p):
     ))
 
     # Back: Horned taotie bronze dorsal arch suspending 3 clapperless bianzhong bells on flush Spine2 pad
-    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_tuatara_arch', _p_taotie_bronze(), w_pad=0.18, h_pad=0.19, clearance=0.028)
+    pad, p_ctr, d_bk = _dorsal_spine2_frame(f'{p}_tuatara_arch', _p_taotie_bronze(), w_pad=0.18, h_pad=0.19, clearance=0.050)
     arch_path = [
         p_ctr + np.array([-0.085, 0.012, -0.04]),
         p_ctr + np.array([-0.125, 0.040, 0.08]),
@@ -958,16 +1002,19 @@ def _build_basilisk_stalker(p):
     cuir_b = cuirass_plate(
         f'{p}_basilisk_cuir', _p_shang_bronze('liz_castbronze', 'liz_verdigris'),
         trim_paint=_p_taotie_bronze(), style='laminar',
-        z_top=core.TOP - 0.042, z_bot=core.WAIST - 0.058,
-        ease=0.022, keel=0.014, faulds=0, open_torso=True,
+        z_top=core.TOP - 0.028, z_bot=core.WAIST - 0.058,
+        ease=0.029, keel=0.014, faulds=0, open_torso=True,
     )
+    for r_sh in range(min(4, cuir_b[0].P.shape[0])):
+        sh_m = np.abs(cuir_b[0].P[r_sh, :, 0]) >= 0.055
+        cuir_b[0].P[r_sh, sh_m, 2] += 0.012 * (1.0 - 0.22 * r_sh)
     belt_b = _proud_liz_belt(
         f'{p}_basilisk_waist_belt', core.WAIST - 0.045, core.WAIST + 0.024,
         _p_taotie_bronze(), cuir_b, clearance=0.0085, sacral_arch=0.018,
     )
     pld_r = articulated_pauldron(
         f'{p}_basilisk_pld', R, _p_taotie_bronze(),
-        trim_paint=_p_shang_bronze(), lames=3, haute_piece=False, ease=0.014,
+        trim_paint=_p_shang_bronze(), lames=3, haute_piece=False, ease=0.024,
     )
     anch_b, out_b = _anchor_on_part(cuir_b[0], chest_front(core.CHEST + 0.015, 0.028), sink=0.002)
     boss_b = blob(f'{p}_basilisk_taotie_boss', anch_b, (0.076, 0.024, 0.074), _p_shang_bronze('liz_giltbronze', 'liz_verdigris'), n=14, rows=6, out=out_b, role='trinket')
@@ -979,7 +1026,7 @@ def _build_basilisk_stalker(p):
     # Gloves: Sculpted fluted cast-bronze vambraces & winged elbow couters (claws exposed)
     entries.append(assemble_garment(
         f'{p}_basilisk_fin_vambraces', 'Basilisk Sculpted Bronze Fluted Vambraces', 'gloves', 'lizardmen',
-        sculpted_vambraces(f'{p}_basilisk_vambrace', _p_shang_bronze(), trim_paint=_p_taotie_bronze(), couter=True, ease=0.014),
+        sculpted_vambraces(f'{p}_basilisk_vambrace', _p_shang_bronze(), trim_paint=_p_taotie_bronze(), couter=True, ease=0.018),
     ))
 
     # Legs: Laced moss-chitin & verdigris-bronze skirmisher pteruges (kilt up to WAIST+0.016)
@@ -1043,16 +1090,19 @@ def _build_komodo_juggernaut(p):
     # Torso: Sculpted 3D Shang lamellar cast-bronze cuirass down to WAIST-0.058 + proud 52-col waist belt + paired pauldrons
     cuir_k = cuirass_plate(
         f'{p}_komodo_cuir', _p_shang_bronze(), trim_paint=_p_taotie_bronze('liz_giltbronze', 'liz_oxblood'),
-        style='lamellar', z_top=core.TOP - 0.040, z_bot=core.WAIST - 0.058,
-        ease=0.024, keel=0.018, faulds=0, open_torso=True,
+        style='lamellar', z_top=core.TOP - 0.028, z_bot=core.WAIST - 0.058,
+        ease=0.030, keel=0.018, faulds=0, open_torso=True,
     )
+    for r_sh in range(min(4, cuir_k[0].P.shape[0])):
+        sh_m = np.abs(cuir_k[0].P[r_sh, :, 0]) >= 0.055
+        cuir_k[0].P[r_sh, sh_m, 2] += 0.012 * (1.0 - 0.22 * r_sh)
     belt_k = _proud_liz_belt(
         f'{p}_komodo_waist_belt', core.WAIST - 0.045, core.WAIST + 0.024,
         _p_taotie_bronze('liz_giltbronze', 'liz_oxblood'), cuir_k, clearance=0.0085, sacral_arch=0.018,
     )
     plds_k = articulated_pauldrons(
         f'{p}_komodo_pld', _p_taotie_bronze(), trim_paint=_p_shang_bronze('liz_giltbronze', 'liz_verdigris'),
-        lames=3, haute_piece=True, ease=0.014,
+        lames=3, haute_piece=True, ease=0.025,
     )
     anch_t, out_t = _anchor_on_part(cuir_k[0], chest_front(core.CHEST + 0.015, 0.034), sink=0.002)
     mask_boss = blob(f'{p}_komodo_chest_taotie', anch_t, (0.096, 0.028, 0.092), _p_taotie_bronze('liz_giltbronze', 'liz_oxblood'), n=16, rows=6, out=out_t, role='trinket')
@@ -1064,7 +1114,7 @@ def _build_komodo_juggernaut(p):
     # Gloves: Sculpted fluted cast-bronze cestus vambraces & winged couters (claws exposed)
     entries.append(assemble_garment(
         f'{p}_komodo_bronze_cestus', 'Bulwark Sculpted Cast-Bronze Leiwen Cestus Vambraces', 'gloves', 'lizardmen',
-        sculpted_vambraces(f'{p}_komodo_cestus', _p_shang_bronze(), trim_paint=_p_taotie_bronze('liz_giltbronze', 'liz_oxblood'), couter=True, ease=0.014),
+        sculpted_vambraces(f'{p}_komodo_cestus', _p_shang_bronze(), trim_paint=_p_taotie_bronze('liz_giltbronze', 'liz_oxblood'), couter=True, ease=0.018),
     ))
 
     # Legs: Heavy verdigris-bronze hinged thigh tassets over tail-safe split bronze apron (kilt up to WAIST+0.016)
@@ -1135,6 +1185,9 @@ def build_lizardmen_kit():
             entries.extend(_build_tuatara_crest_priest(pref))
             entries.extend(_build_basilisk_stalker(pref))
             entries.extend(_build_komodo_juggernaut(pref))
+    for ent in entries:
+        if ent.get('slot') == 'torso' and not ent.get('hide'):
+            ent['open_torso'] = True
     return entries
 
 

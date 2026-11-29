@@ -1268,7 +1268,7 @@ function KCharFigure(body, sliders, load){
      trigger, wide): their local rotation becomes the rest one times the curl, every frame after the clip (a clip's own
      finger motion gives way to the grip). With both, the left hand takes hold of the right's prop too (twoHands); a
      prop with a string (the bow) gets it drawn live, and an arrow while the right hand draws it (bowString) */
-  var held = { R:null, L:null, R2:null, L2:null, sheath:null, both:false }, holders = {}, sheathHolder = null, hangs = {}, propCache = {}, curlQ = new THREE.Quaternion();
+  var held = { R:null, L:null, R2:null, L2:null, sheath:null, both:false }, holders = {}, sheathHolder = null, hangs = {}, tasselMap = {}, propCache = {}, curlQ = new THREE.Quaternion();
   // every hand the skeleton has a grip for: R and L, and a giant's lower pair R2 and L2 (hidden with its arms)
   var HANDS = ['R', 'L', 'R2', 'L2'].filter(function(sd){ return skel.hands && skel.hands[sd]; });
   function prop(id){ return (id && KCharFigure.props[id]) || {}; }
@@ -1308,12 +1308,23 @@ function KCharFigure(body, sliders, load){
       while(g.children.length) g.remove(g.children[0]);
       if(side === 'L'){ if(bow && bow.handArrow && bow.handArrow.parent) bow.handArrow.parent.remove(bow.handArrow); bow = null; }
       delete hangs[side];
+      delete tasselMap[side];
       if(!id) return null;
       return propScene(id).then(function(scene){
         if(held[side] !== id) return;
         var m = scene.clone(true);
-        m.traverse(function(o){ if(o.isMesh){ o.castShadow = true; o.frustumCulled = false; } });
+        var tsRoot = null, tsTip = null;
+        m.traverse(function(o){
+          if(o.isMesh){ o.castShadow = true; o.frustumCulled = false; }
+          if(o.name === 'Tassel_0') tsRoot = o;
+          else if(o.name === 'Tassel_0_tip') tsTip = o;
+        });
         g.add(m);
+        if(tsRoot){
+          var l1 = (tsTip && tsTip.position.z > 0.01) ? tsTip.position.z : 0.132;
+          var l2 = (tsRoot.userData && tsRoot.userData.l2) ? tsRoot.userData.l2 : 0.205;
+          tasselMap[side] = { root:tsRoot, tip:tsTip, l1:l1, l2:l2, init:false, p0:new THREE.Vector3(), w1:new THREE.Vector3(), p1:new THREE.Vector3(), w2:new THREE.Vector3(), p2:new THREE.Vector3() };
+        }
         var p = prop(id);
         // a prop that hangs (a bucket, a lantern) or stands level (a bowl) turns on a pivot at the grip (hang())
         if(p.hang && side.length === 1){
@@ -1326,6 +1337,11 @@ function KCharFigure(body, sliders, load){
         // in a lower hand (the forearm held forward in its guard) a prop with low_turn turns about its handle: the
         // shield stands up and faces outward instead of lying flat like a tray
         if(side.length > 1 && p.low_turn) m.rotation.y = (side.charAt(0) === 'L' ? 1 : -1) * p.low_turn * Math.PI / 180;
+        else if(side.length === 1 && p.kind === 'shield'){
+          var shSgn = side === 'L' ? 1 : -1;
+          m.rotation.set(0, shSgn * 0.36, -shSgn * 0.20);
+          m.position.x = -0.015 * shSgn;
+        }
         if(side === 'L' && p.string) return makeBow(g, p);
       });
     });
@@ -2088,6 +2104,71 @@ function KCharFigure(body, sliders, load){
       self.hangNeed = Math.max(self.hangNeed, need);
       h.last = h.tot;
       h.push = (h.push || Q()).copy(h.q0).invert().multiply(up.quaternion);
+    });
+  }
+
+  /* tassels: articulated 2-segment weapon tassels (`Tassel_0` -> `Tassel_0_tip`, e.g. msh_lizardman_spear) swing in
+     world space under gravity and weapon motion (Verlet integration + shaft cylinder keep-out so they wrap around the haft) */
+  var tsZ = new THREE.Vector3(0, 0, 1), tsP0 = V(), tsS = V(), tsO = V(), tsX = V(), tsD = V(), tsV = V(), tsR = V(), tsQ = Q(), tsQI = Q();
+  function tassels(dt){
+    var sides = Object.keys(tasselMap); if(!sides.length) return;
+    self.group.updateMatrixWorld(true);
+    var u = self.group.getWorldScale(cS).x * SCALE;
+    sides.forEach(function(side){
+      var ts = tasselMap[side], g = holders[side];
+      if(!ts || !g || !ts.root || !ts.root.parent) return;
+      ts.root.parent.updateMatrixWorld(true);
+      tsP0.copy(ts.root.position).applyMatrix4(ts.root.parent.matrixWorld);
+      tsS.setFromMatrixColumn(g.matrixWorld, 1).normalize();
+      tsO.setFromMatrixPosition(g.matrixWorld);
+      var L1 = ts.l1 * u, L2 = ts.l2 * u, rKeep = 0.032 * u;
+      if(!ts.init || tsP0.distanceTo(ts.p0) > 0.8 * u){
+        tsX.subVectors(tsP0, tsO); tsX.addScaledVector(tsS, -tsX.dot(tsS));
+        if(tsX.lengthSq() < 1e-8) tsX.set(0, 0, 1); else tsX.normalize();
+        tsD.set(0, -1, 0).addScaledVector(tsX, 0.25).normalize();
+        ts.w1.copy(tsP0).addScaledVector(tsD, L1); ts.p1.copy(ts.w1);
+        ts.w2.copy(ts.w1).addScaledVector(tsD, L2); ts.p2.copy(ts.w2);
+        ts.p0.copy(tsP0); ts.init = true;
+      } else if(dt > 0){
+        var sdt = Math.min(dt, 0.05), damp = Math.pow(0.94, sdt * 60), grav = 9.8 * u * sdt * sdt;
+        tsV.subVectors(ts.w1, ts.p1).multiplyScalar(damp); ts.p1.copy(ts.w1); ts.w1.add(tsV); ts.w1.y -= grav;
+        tsV.subVectors(ts.w2, ts.p2).multiplyScalar(damp); ts.p2.copy(ts.w2); ts.w2.add(tsV); ts.w2.y -= grav;
+        ts.p0.copy(tsP0);
+      }
+      for(var it = 0; it < 3; it++){
+        tsD.subVectors(ts.w1, tsP0);
+        if(tsD.lengthSq() < 1e-10) tsD.set(0, -1, 0);
+        ts.w1.copy(tsP0).addScaledVector(tsD.normalize(), L1);
+        tsR.subVectors(ts.w1, tsO); tsR.addScaledVector(tsS, -tsR.dot(tsS));
+        var d1 = tsR.length();
+        if(d1 < rKeep){
+          if(d1 < 1e-6) tsR.set(1, 0, 0); else tsR.divideScalar(d1);
+          ts.w1.addScaledVector(tsR, rKeep - d1);
+          tsD.subVectors(ts.w1, tsP0).normalize();
+          ts.w1.copy(tsP0).addScaledVector(tsD, L1);
+        }
+        tsD.subVectors(ts.w2, ts.w1);
+        if(tsD.lengthSq() < 1e-10) tsD.set(0, -1, 0);
+        ts.w2.copy(ts.w1).addScaledVector(tsD.normalize(), L2);
+        tsR.subVectors(ts.w2, tsO); tsR.addScaledVector(tsS, -tsR.dot(tsS));
+        var d2 = tsR.length();
+        if(d2 < rKeep){
+          if(d2 < 1e-6) tsR.set(1, 0, 0); else tsR.divideScalar(d2);
+          ts.w2.addScaledVector(tsR, rKeep - d2);
+          tsD.subVectors(ts.w2, ts.w1).normalize();
+          ts.w2.copy(ts.w1).addScaledVector(tsD, L2);
+        }
+      }
+      ts.root.parent.getWorldQuaternion(tsQ);
+      tsD.subVectors(ts.w1, tsP0).normalize().applyQuaternion(tsQI.copy(tsQ).invert());
+      ts.root.quaternion.setFromUnitVectors(tsZ, tsD);
+      ts.root.updateMatrixWorld(true);
+      if(ts.tip){
+        ts.root.getWorldQuaternion(tsQ);
+        tsD.subVectors(ts.w2, ts.w1).normalize().applyQuaternion(tsQI.copy(tsQ).invert());
+        ts.tip.quaternion.setFromUnitVectors(tsZ, tsD);
+        ts.tip.updateMatrixWorld(true);
+      }
     });
   }
 
@@ -3593,7 +3674,7 @@ function KCharFigure(body, sliders, load){
     });
   }
 
-  function afterClip(dt){ posture(); look(dt); arms2(dt); bodyFix(); toesFlat(); grip(); bladeClear(dt); stockArm(dt); onGround(); twoHands(dt); offHand(dt); toFace(); standUp(); nhT += dt || 0; digitigrade(dt); tail(dt); jaw(); clothStep(dt); legCaps(); bowString(dt); hang(dt); }
+  function afterClip(dt){ posture(); look(dt); arms2(dt); bodyFix(); toesFlat(); grip(); bladeClear(dt); stockArm(dt); onGround(); twoHands(dt); offHand(dt); toFace(); standUp(); nhT += dt || 0; digitigrade(dt); tail(dt); jaw(); clothStep(dt); legCaps(); bowString(dt); hang(dt); tassels(dt); }
 
   /* arms2: the lower arms of a body with a second pair (a mod, tools/mods.py: Left2Arm..., copies of the upper pair's
      joints hung lower on the ribs, on every skeleton). No clip

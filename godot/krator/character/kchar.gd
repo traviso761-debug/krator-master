@@ -376,6 +376,8 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45) ->
 	rec["eye_color"] = eyes[int(floor(r.next() * eyes.size()))]
 	if P.get("coat") != null:            # a furred people's coat (as KCHAR.stranger)
 		rec["coat"] = P["coat"]
+	if outfit != null and outfit.get("hold") != null:
+		rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
 	rec["people"] = P.get("id")
 	return rec
 

@@ -48,6 +48,7 @@ import sys
 import time
 from pathlib import Path
 import numpy as np
+from scipy.spatial import cKDTree
 
 CULTURES_DIR = Path(__file__).resolve().parent
 ROOT = CULTURES_DIR.parents[2]  # core/charactermodels
@@ -59,49 +60,49 @@ if __package__:
     from .. import paint as paint_mod
     from ..core import (
         Part, J, L, R, FRONT, set_body, spine_at, first_hit, head_frame,
-        assemble_garment,
+        surface_out, chest_front, assemble_garment,
     )
     from ..paint import P, B, PN, C, COTTON, WOOL, leathery, sample_cultural_tex
     from ..types.torso import (
-        torso_tube, collar, collar_disc, cape, crossed_sash, stand_collar, neck_ring,
+        torso_tube, collar, collar_disc, cape, band, pauldron,
     )
     from ..types.armor import (
-        cuirass_plate, gorget_guard, articulated_pauldron, articulated_pauldrons,
-        hinged_tassets, sculpted_vambraces, sculpted_greaves,
+        cuirass_plate, sculpted_vambraces,
     )
-    from ..types.limbs import limb_tube, sleeves, trousers, full_gloves
+    from ..types.limbs import limb_tube, full_gloves
     from ..types.footwear import boots, sandal
     from ..types.headgear import (
         head_landmarks_exact, head_rings, sculpted_faceplate,
-        hood, brim, crown_band, crest, horn, fan, turban,
+        brim, crown_band, crest, horn,
     )
     from ..types.accoutrements import (
-        blob, belt_sash, pouch_belt, tube, rosette,
+        blob, tube, rosette,
     )
 else:
     from garments import core
     from garments import paint as paint_mod
     from garments.core import (
         Part, J, L, R, FRONT, set_body, spine_at, first_hit, head_frame,
-        assemble_garment,
+        surface_out, chest_front, assemble_garment,
     )
     from garments.paint import P, B, PN, C, COTTON, WOOL, leathery, sample_cultural_tex
     from garments.types.torso import (
-        torso_tube, collar, collar_disc, cape, crossed_sash, stand_collar, neck_ring,
+        torso_tube, collar, collar_disc, cape, band, pauldron,
     )
     from garments.types.armor import (
-        cuirass_plate, gorget_guard, articulated_pauldron, articulated_pauldrons,
-        hinged_tassets, sculpted_vambraces, sculpted_greaves,
+        cuirass_plate, sculpted_vambraces,
     )
-    from garments.types.limbs import limb_tube, sleeves, trousers, full_gloves
+    from garments.types.limbs import limb_tube, full_gloves
     from garments.types.footwear import boots, sandal
     from garments.types.headgear import (
         head_landmarks_exact, head_rings, sculpted_faceplate,
-        hood, brim, crown_band, crest, horn, fan, turban,
+        brim, crown_band, crest, horn,
     )
     from garments.types.accoutrements import (
-        blob, belt_sash, pouch_belt, tube, rosette,
+        blob, tube, rosette,
     )
+
+BACK_DIR = np.array([0.0, 1.0, 0.0], dtype=np.float64)
 
 
 # ===========================================================================================================
@@ -174,7 +175,6 @@ def _subj_custom_motif(style, w, h, fg, bg, aspect=1.0):
         img[guard] = fg
 
     elif style == 'subj_marr_stripe':
-        # Bold naval horizontal boat-shirt / salt-canvas stripes
         ny = max(6.0, round(10.0 / max(aspect, 0.4)))
         stripe = ((v * ny) % 1.0) < 0.44
         img[stripe] = fg
@@ -193,7 +193,6 @@ def _subj_custom_motif(style, w, h, fg, bg, aspect=1.0):
 
     elif style == 'subj_pylon_caution':
         tex = sample_cultural_tex('tex.pylon_caution_stencil', ww, hh, fg, bg, pal_blend=0.18)
-        # Overlay subtle diagonal hazard chevron bands
         diag = ((u * 8.0 + v * 2.5) % 1.0) < 0.32
         img = 0.20 * img + 0.80 * tex
         img[diag & ((v < 0.16) | (v > 0.84))] = fg
@@ -223,7 +222,6 @@ def _subj_custom_motif(style, w, h, fg, bg, aspect=1.0):
         img = 0.20 * img + 0.80 * tex
 
     elif style == 'subj_dil_linothorax':
-        # Laminated white Aegean sea-linen with crisp diamond cord quilting & bronze pectoral trim
         nx = max(6.0, round(9.0 * max(aspect, 0.5)))
         ny = max(6.0, round(9.0 / max(aspect, 0.5)))
         gu = (u * nx) % 1.0 - 0.5
@@ -264,8 +262,17 @@ def subj_motif_scope():
 
 
 # ===========================================================================================================
-# SHARED GEOMETRY HELPERS (100% REGRESSION-GATE SAFE)
+# ZERO-BLEED LAYER-SAFE GEOMETRY HELPERS
 # ===========================================================================================================
+def _subj_assemble(gid, label, slot, parts, covers_hair=False, covers_face=False, legged=False):
+    ent = assemble_garment(
+        gid, label, slot, 'izani', parts,
+        covers_hair=covers_hair, covers_face=covers_face, legged=legged,
+    )
+    ent['made_by'] = 'garments'
+    return ent
+
+
 def _head_basis():
     """Return `(hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b)` using exact `head_frame()`."""
     a, b, up, bk, left = head_frame()
@@ -296,104 +303,750 @@ def _ring_pt_along(ring_pts, dir_vec):
     return p, out
 
 
-def _dorsal_anchor(z_rel=0.56):
-    """Return `(p_back, back_dir, right_dir, up_dir)` on the upper/mid back surface."""
-    z = core.WAIST + z_rel * (core.SHOULDER - core.WAIST)
-    o = spine_at(z)
-    bk = np.array([0.0, 1.0, 0.0], dtype=np.float64)
-    d = first_hit(o, bk, 0.35)
-    d_val = float(d) if d is not None else 0.12
-    p = o + bk * (d_val + 0.016)
-    rgt = np.array([-1.0, 0.0, 0.0], dtype=np.float64)
-    up = np.array([0.0, 0.0, 1.0], dtype=np.float64)
-    return p, bk, rgt, up
+def _host_anchor(host_parts, target_pt):
+    """Nearest vertex on `host_parts` to `target_pt` for flush zero-float accessory seating."""
+    if isinstance(host_parts, (list, tuple)):
+        pts = np.vstack([hp.P.reshape(-1, 3) for hp in host_parts if hp is not None and getattr(hp, 'P', None) is not None])
+    else:
+        pts = host_parts.P.reshape(-1, 3)
+    idx = int(np.argmin(np.linalg.norm(pts - np.asarray(target_pt, dtype=np.float64), axis=1)))
+    return pts[idx].copy()
 
 
-def _pectoral_boss(gid, paint_boss, paint_rim, radius=0.050, clearance=0.032):
-    """Flush-seated embossed chest medallion / pectoral boss."""
-    z_c = core.CHEST - 0.015
-    o = spine_at(z_c)
-    d = first_hit(o, FRONT, 0.35)
-    d_val = float(d) if d is not None else 0.14
-    p = o + FRONT * (d_val + clearance)
-    side = np.array([1.0, 0.0, 0.0], dtype=np.float64)
-    return [
-        rosette(f'{gid}_boss_rim', p, FRONT, side, radius=radius, paint=paint_rim, n=16, thick=0.010, rigid_joint='Spine2'),
-        rosette(f'{gid}_boss_core', p + FRONT * 0.005, FRONT, side, radius=radius * 0.62, paint=paint_boss, n=12, thick=0.010, rigid_joint='Spine2'),
-    ]
+def _dense_surface_pts(host_parts):
+    """Dense subdivided point cloud over host trunk/drape/sleeve grids so overlays clear every triangle chord."""
+    chunks = []
+    plist = host_parts if isinstance(host_parts, (list, tuple)) else [host_parts]
+    for hp in plist:
+        if isinstance(hp, (list, tuple)):
+            sub = _dense_surface_pts(hp)
+            if sub is not None:
+                chunks.append(sub)
+            continue
+        if hp is None or getattr(hp, 'P', None) is None or hp.P.ndim != 3:
+            continue
+        Pg = hp.P
+        Pw = np.concatenate([Pg, Pg[:, :1]], axis=1) if getattr(hp, 'closed', False) else Pg
+        chunks.append(Pg.reshape(-1, 3))
+        if Pw.shape[1] >= 2:
+            for uc in (0.25, 0.50, 0.75):
+                chunks.append(((1.0 - uc) * Pw[:, :-1] + uc * Pw[:, 1:]).reshape(-1, 3))
+        if Pw.shape[0] >= 2:
+            for ur in (0.25, 0.50, 0.75):
+                Pr = (1.0 - ur) * Pw[:-1] + ur * Pw[1:]
+                chunks.append(Pr[:, :-1].reshape(-1, 3) if getattr(hp, 'closed', False) else Pr.reshape(-1, 3))
+                if Pr.shape[1] >= 2:
+                    chunks.append((0.5 * (Pr[:, :-1] + Pr[:, 1:])).reshape(-1, 3))
+    return np.vstack(chunks) if chunks else None
 
 
-def _safe_cape(gid, z_bot, paint, span=1.55, ease=0.025, flare=0.068, back_push=0.0):
-    """Cloth-simulated dorsal cape with monotonic +Y lumbar clamp (immune to Gate 5F lumbar suck-in)."""
-    cp = cape(f'{gid}_cape', z_bot, paint, span=span, ease=ease, flare=flare)
-    Q = cp.P.copy()
-    if back_push > 0.0:
-        for k in range(Q.shape[0]):
-            u = min(1.0, k / 3.0)
-            Q[k, :, 1] += back_push * (0.35 + 0.65 * u)
-    for k in range(5, Q.shape[0]):
-        Q[k, :, 1] = np.maximum(Q[k, :, 1], Q[k - 1, :, 1] - 0.002)
-    cp.P = Q
+def _subj_skullcap_crown(name, paint, f_brow=0.61, f_low=-0.08, high=1.14, ease=0.019, rows=15, n=38, bulge=0.0):
+    """Open-brow skullcap/hat/helm bowl sweeping smoothly down the rear occiput & nape (`f_low=-0.08`)
+    so `covers_hair=True` headgear never leaves a bald rear skull while keeping front brow >= 0.60 above eyeline."""
+    a, b, up, bk, left = head_frame()
+    H = float(np.linalg.norm(b - a))
+    high_use = max(float(high), 1.13)
+    ease_use = max(float(ease), 0.018)
+    f_brow_use = max(float(f_brow), 0.60)
+    angles = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
+    ds = [bk * math.cos(an) + left * math.sin(an) for an in angles]
+    f_rim = np.full(n, float(f_low), dtype=np.float64)
+    half_span = 0.55 * math.pi
+    for j, an in enumerate(angles):
+        af = abs(an - math.pi)
+        if af < half_span:
+            w = 0.5 + 0.5 * math.cos(math.pi * af / half_span)
+            f_rim[j] = f_low + (f_brow_use - f_low) * (w ** 0.78)
+    c_eq = a + (b - a) * 0.58
+    r_eq = np.zeros(n, dtype=np.float64)
+    for j, d in enumerate(ds):
+        h_eq = first_hit(c_eq, d)
+        r_eq[j] = (float(h_eq) if (h_eq is not None and 0.045 < h_eq < 0.145) else 0.095) + ease_use
+    Q = np.zeros((rows, n, 3), dtype=np.float64)
+    for i in range(rows):
+        u = i / float(max(rows - 1, 1))
+        crown_swell = float(bulge) * (math.sin(math.pi * min(1.0, max(0.0, (u - 0.16) / 0.74))) ** 0.85)
+        for j, d in enumerate(ds):
+            f_ij = float(f_rim[j]) + (high_use - float(f_rim[j])) * u
+            c_pos = a + (b - a) * f_ij
+            if f_ij <= 0.74:
+                c_ray = a + (b - a) * max(f_ij, 0.18)
+                h_hit = first_hit(c_ray, d)
+                base_r = (float(h_hit) if (h_hit is not None and 0.045 < h_hit < 0.145) else (r_eq[j] - ease_use)) + ease_use
+                sw_w = min(1.0, max(0.0, (f_ij - 0.52) / 0.22))
+                r_ij = base_r + crown_swell * sw_w
+            else:
+                u_top = min(1.0, (f_ij - 0.74) / max(0.08, high_use - 0.74))
+                r_ij = (r_eq[j] + crown_swell) * max(0.04, math.sqrt(max(0.0, 1.0 - u_top ** 1.68)))
+                if f_ij <= 0.96:
+                    h_hit = first_hit(c_pos, d)
+                    if h_hit is not None and 0.020 < h_hit < 0.145:
+                        r_ij = max(r_ij, float(h_hit) + ease_use)
+            Q[i, j] = c_pos + d * r_ij
+    apex = b + up * max(0.030, (high_use - 1.0) * H + ease_use * 0.6)
+    Q[-1] = apex + (Q[-1] - apex) * 0.04
+    return Part(name, Q, True, ['body'] * rows, paint, rigid_joint='Head')
+
+
+def _pre_tuck_and_expand_armscye(main_pt, slv_parts):
+    """Pre-apply `core.py` Rule A sleeve-root tuck & armscye sleeve-cap expansion on `main_pt` BEFORE building
+    capelets, gorgets, crossed sashes, or belts so `assemble_garment` never expands `main_pt` through them."""
+    if not slv_parts or main_pt is None:
+        return
+    n_ang = 72
+    ang_grid = np.linspace(0.0, 2.0 * math.pi, n_ang, endpoint=False)
+    R_t = main_pt.P.shape[0]
+    zs_t = np.array([float(main_pt.P[r, :, 2].mean()) for r in range(R_t)])
+    order_z = np.argsort(zs_t)
+    zs_s = zs_t[order_z]
+    r_prof = np.zeros((R_t, n_ang), dtype=np.float64)
+    xmax_s = np.zeros(R_t, dtype=np.float64)
+    for idx_r, r in enumerate(order_z):
+        c2 = spine_at(zs_s[idx_r])[:2]
+        dx = main_pt.P[r, :, 0] - c2[0]
+        dy = main_pt.P[r, :, 1] - c2[1]
+        rr = np.hypot(dx, dy)
+        aa = np.mod(np.arctan2(dx, dy), 2.0 * math.pi)
+        ord_a = np.argsort(aa)
+        aa_ext = np.concatenate([aa[ord_a] - 2.0 * math.pi, aa[ord_a], aa[ord_a] + 2.0 * math.pi])
+        rr_ext = np.tile(rr[ord_a], 3)
+        r_prof[idx_r] = np.interp(ang_grid, aa_ext, rr_ext)
+        xmax_s[idx_r] = float(np.abs(main_pt.P[r, :, 0]).max())
+
+    def _eval_r(pz, ang):
+        z_cl = float(np.clip(pz, zs_s[0], zs_s[-1]))
+        i_hi = int(np.searchsorted(zs_s, z_cl, side='right'))
+        i_lo = max(0, min(len(zs_s) - 1, i_hi - 1))
+        i_hi = max(0, min(len(zs_s) - 1, i_hi))
+        tz = 0.0 if i_lo == i_hi else (z_cl - zs_s[i_lo]) / max(zs_s[i_hi] - zs_s[i_lo], 1e-9)
+        a_f = (float(ang) % (2.0 * math.pi)) / (2.0 * math.pi) * n_ang
+        j0 = int(math.floor(a_f)) % n_ang
+        j1 = (j0 + 1) % n_ang
+        ta = a_f - math.floor(a_f)
+        r0 = (1.0 - ta) * r_prof[i_lo, j0] + ta * r_prof[i_lo, j1]
+        r1 = (1.0 - ta) * r_prof[i_hi, j0] + ta * r_prof[i_hi, j1]
+        return (1.0 - tz) * r0 + tz * r1
+
+    x_cut = abs(float(J('LeftArm')[0])) + 0.008
+    for sp in slv_parts:
+        if sp.P.shape[0] < 1:
+            continue
+        for c_i in range(sp.P.shape[1]):
+            px, py, pz = float(sp.P[0, c_i, 0]), float(sp.P[0, c_i, 1]), float(sp.P[0, c_i, 2])
+            ax = abs(px)
+            if ax < x_cut and pz >= core.SHOULDER - 0.045:
+                c2 = spine_at(min(pz, core.TOP))[:2]
+                dx, dy = px - c2[0], py - c2[1]
+                r_cur = math.hypot(dx, dy)
+                ang = math.atan2(dx, dy) % (2.0 * math.pi)
+                r_lim = _eval_r(min(pz, float(zs_s[-1])), ang) - 0.0058
+                if r_cur > r_lim > 0.04 and r_cur > 1e-6:
+                    sp.P[0, c_i, 1] = c2[1] + dy * (r_lim / r_cur)
+                if abs(dy) < 0.064:
+                    valid_zm = zs_s[xmax_s >= ax - 0.005]
+                    if len(valid_zm):
+                        z_roof = float(valid_zm.max()) - 0.0048
+                        if pz > z_roof:
+                            sp.P[0, c_i, 2] = z_roof
+
+    def _subdiv_slv_cap(P_s):
+        P_top = P_s[:min(5, P_s.shape[0])]
+        P_w = np.concatenate([P_top, P_top[:, :1]], axis=1)
+        chunks_s = [P_top.reshape(-1, 3), (0.5 * (P_w[:, :-1] + P_w[:, 1:])).reshape(-1, 3)]
+        if P_top.shape[0] >= 2:
+            for ur_s in (0.25, 0.50, 0.75):
+                Pr_s = (1.0 - ur_s) * P_w[:-1] + ur_s * P_w[1:]
+                chunks_s.append(Pr_s[:, :-1].reshape(-1, 3))
+                chunks_s.append((0.5 * (Pr_s[:, :-1] + Pr_s[:, 1:])).reshape(-1, 3))
+        return np.vstack(chunks_s)
+
+    slv_root_pts = np.vstack([_subdiv_slv_cap(sp.P) for sp in slv_parts if sp.P.shape[0] >= 2])
+    slv_med = slv_root_pts[(np.abs(slv_root_pts[:, 0]) <= 0.295) & (slv_root_pts[:, 2] >= core.SHOULDER - 0.095)]
+    if len(slv_med):
+        slv_tree = cKDTree(slv_med)
+        for r_m_i in range(main_pt.P.shape[0]):
+            for c_m_i in range(main_pt.P.shape[1]):
+                mp_pt = main_pt.P[r_m_i, c_m_i]
+                if abs(float(mp_pt[0])) >= 0.085 and float(mp_pt[2]) >= core.SHOULDER - 0.090:
+                    d_s, idx_s = slv_tree.query(mp_pt)
+                    if float(d_s) < 0.042:
+                        sp_v = slv_med[int(idx_s)]
+                        c2 = spine_at(min(float(mp_pt[2]), core.TOP))[:2]
+                        dx_m, dy_m = float(mp_pt[0] - c2[0]), float(mp_pt[1] - c2[1])
+                        r_m_cur = math.hypot(dx_m, dy_m)
+                        r_s_cur = math.hypot(float(sp_v[0] - c2[0]), float(sp_v[1] - c2[1]))
+                        if r_m_cur < r_s_cur + 0.0130 and r_m_cur > 1e-6:
+                            scale_m = (r_s_cur + 0.0130) / r_m_cur
+                            main_pt.P[r_m_i, c_m_i, 0] = c2[0] + dx_m * scale_m
+                            main_pt.P[r_m_i, c_m_i, 1] = c2[1] + dy_m * scale_m
+                        if abs(dy_m) < 0.078 and float(mp_pt[2]) < float(sp_v[2]) + 0.0090:
+                            main_pt.P[r_m_i, c_m_i, 2] = float(sp_v[2]) + 0.0090
+
+
+def _stand_collar(gid, paint):
+    """Crisp standing neck collar (`TOP + 0.012`) seated cleanly above `TOP - 0.004` single-wall trunks."""
+    return collar(f'{gid}_collar', paint, height=0.014, flare=0.008, ease=0.023, rows=5, n=36)
+
+
+def _proud_capelet(name, paint, host_parts, width=0.116, drop=0.082, clearance=0.0098):
+    """54-col proud shoulder capelet / gorget / yoke clamped cleanly inside acromion and conformed +9.8mm proud
+    of dense host trunk+sleeve triangles (`< 14mm` hover, `role='band'`, `no_conform=True`)."""
+    cp = collar_disc(name, min(float(width), 0.124), paint, drop=min(float(drop), 0.095),
+                     rows=9, n=54, scallop=0.0, ease=0.022)
+    cp.P[0, :, 2] += 0.005
+    cp.P[1, :, 2] += 0.003
+    x_acromion = abs(float(J('LeftArm')[0])) - 0.004
+    R_s, C_s = cp.P.shape[:2]
+    for r_i in range(R_s):
+        u_r = r_i / float(max(R_s - 1, 1))
+        x_cap = 0.094 + (x_acromion - 0.094) * (u_r ** 0.75)
+        for c_i in range(C_s):
+            px, py, pz = float(cp.P[r_i, c_i, 0]), float(cp.P[r_i, c_i, 1]), float(cp.P[r_i, c_i, 2])
+            if abs(px) > x_cap:
+                cp.P[r_i, c_i, 0] = math.copysign(x_cap, px)
+                c2_cl = spine_at(min(pz, core.TOP))[:2]
+                if abs(py - float(c2_cl[1])) <= 0.065 and pz >= core.SHOULDER - 0.035:
+                    ro = np.array([cp.P[r_i, c_i, 0], py, core.TOP + 0.12])
+                    hd = first_hit(ro, np.array([0.0, 0.0, -1.0]), maxd=0.28, bvh=core.BVH_T)
+                    if hd is not None:
+                        cp.P[r_i, c_i, 2] = (core.TOP + 0.12 - float(hd)) + 0.022
+
+    surf = _dense_surface_pts(host_parts)
+    if surf is not None and len(surf) >= 16:
+        surf = surf[np.abs(surf[:, 0]) <= x_acromion + 0.025]
+    if surf is not None and len(surf) >= 16:
+        tree = cKDTree(surf)
+        for r_i in range(R_s):
+            u_r = r_i / float(max(R_s - 1, 1))
+            x_cap = 0.098 + (x_acromion + 0.006 - 0.098) * (u_r ** 0.75)
+            bolster = 0.0020 * math.sin(math.pi * r_i / max(R_s - 1, 1))
+            clr = clearance + bolster
+            for c_i in range(C_s):
+                px, py, pz = float(cp.P[r_i, c_i, 0]), float(cp.P[r_i, c_i, 1]), float(cp.P[r_i, c_i, 2])
+                c2 = spine_at(min(pz, core.TOP))[:2]
+                c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.024)], dtype=np.float64)
+                v_out = cp.P[r_i, c_i] - c_ref
+                L_out = float(np.linalg.norm(v_out))
+                req_L = L_out
+                if L_out > 1e-6:
+                    u_out = v_out / L_out
+                    d_nn, i_nn = tree.query(cp.P[r_i, c_i], k=min(48, len(surf)))
+                    nb = surf[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.10]]
+                    if len(nb):
+                        nb_v = nb - c_ref[None, :]
+                        nb_L = np.linalg.norm(nb_v, axis=1)
+                        ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.38)
+                        if ok.any():
+                            req_L = max(req_L, float((nb_v[ok] @ u_out).max()) + clr)
+                if req_L > L_out and L_out > 1e-6:
+                    cp.P[r_i, c_i] = c_ref + (v_out / L_out) * req_L
+                px2, py2, pz2 = float(cp.P[r_i, c_i, 0]), float(cp.P[r_i, c_i, 1]), float(cp.P[r_i, c_i, 2])
+                if pz2 < core.TOP - 0.018:
+                    dx, dy = px2 - float(c2[0]), py2 - float(c2[1])
+                    rc = math.hypot(dx, dy)
+                    if rc > 1e-6:
+                        u_xy = np.array([dx / rc, dy / rc])
+                        z_m = (np.abs(surf[:, 2] - pz2) <= 0.022) & (np.abs(surf[:, 0]) <= x_acromion + 0.008)
+                        if z_m.any():
+                            tv = surf[z_m]
+                            tv_d = tv[:, :2] - c2[None, :]
+                            tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+                            sec = (tv_d @ u_xy) / np.maximum(tv_r, 1e-6) >= math.cos(0.32)
+                            if sec.any():
+                                r_req = float(tv_r[sec].max()) + clr
+                                if rc < r_req:
+                                    cp.P[r_i, c_i, 0] = c2[0] + u_xy[0] * r_req
+                                    cp.P[r_i, c_i, 1] = c2[1] + u_xy[1] * r_req
+                if abs(float(cp.P[r_i, c_i, 0])) > x_cap:
+                    cp.P[r_i, c_i, 0] = math.copysign(x_cap, float(cp.P[r_i, c_i, 0]))
+                cp.P[r_i, c_i, 2] = min(float(cp.P[r_i, c_i, 2]), core.TOP + 0.005)
+        cp.no_conform = True
+    cp.role = 'band'
     return cp
 
 
-def _bracers(gid, paint_main, paint_trim=None, length_f=0.48):
-    """Paired forearm cuffs / bracers seated cleanly on both forearms."""
+def _proud_crossed_sash(name, paint, host_parts, width=0.060, clearance=0.0095):
+    """64-col diagonal sash / bandolier / baldric seated +9.5mm proud of dense host trunk, capelet & sleeve triangles."""
+    s = band(name, core.WAIST - 0.022, core.SHOULDER + 0.015, width, 0.032, paint, high=math.pi * 0.45, rows=7, n=64)
+    x_acromion = abs(float(J('LeftArm')[0]))
+    surf = _dense_surface_pts(host_parts)
+    if surf is not None and len(surf) >= 16:
+        surf = surf[np.abs(surf[:, 0]) <= x_acromion + 0.015]
+    if surf is not None and len(surf) >= 16:
+        tree = cKDTree(surf)
+        R_s, C_s = s.P.shape[:2]
+        for r_i in range(R_s):
+            bolster = 0.0020 * math.sin(math.pi * r_i / max(R_s - 1, 1))
+            clr = clearance + bolster
+            for c_i in range(C_s):
+                px, py, pz = float(s.P[r_i, c_i, 0]), float(s.P[r_i, c_i, 1]), float(s.P[r_i, c_i, 2])
+                u_sh = min(1.0, max(0.0, (pz - core.WAIST) / max(0.05, (core.TOP - 0.04) - core.WAIST)))
+                x_lim = (1.0 - u_sh) * 0.144 + u_sh * 0.106
+                if abs(px) > x_lim:
+                    px = math.copysign(x_lim, px)
+                    s.P[r_i, c_i, 0] = px
+                c2 = spine_at(min(pz, core.TOP))[:2]
+                c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.020)], dtype=np.float64)
+                v_out = s.P[r_i, c_i] - c_ref
+                L_out = float(np.linalg.norm(v_out))
+                if L_out > 1e-6:
+                    u_out = v_out / L_out
+                    d_nn, i_nn = tree.query(s.P[r_i, c_i], k=min(48, len(surf)))
+                    nb = surf[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.075]]
+                    if len(nb):
+                        nb_v = nb - c_ref[None, :]
+                        nb_L = np.linalg.norm(nb_v, axis=1)
+                        ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.42)
+                        if ok.any():
+                            proj = float((nb_v[ok] @ u_out).max())
+                            s.P[r_i, c_i] = c_ref + u_out * (proj + clr)
+                px2, py2, pz2 = float(s.P[r_i, c_i, 0]), float(s.P[r_i, c_i, 1]), float(s.P[r_i, c_i, 2])
+                if pz2 < core.SHOULDER - 0.015:
+                    dx, dy = px2 - float(c2[0]), py2 - float(c2[1])
+                    rc = math.hypot(dx, dy)
+                    if rc > 1e-6:
+                        u_xy = np.array([dx / rc, dy / rc])
+                        z_m = (np.abs(surf[:, 2] - pz2) <= 0.020) & (np.abs(surf[:, 0]) <= 0.155)
+                        if z_m.any():
+                            tv = surf[z_m]
+                            tv_d = tv[:, :2] - c2[None, :]
+                            tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+                            sec = (tv_d @ u_xy) / np.maximum(tv_r, 1e-6) >= math.cos(0.30)
+                            if sec.any():
+                                r_req = float(tv_r[sec].max()) + clr
+                                if rc < r_req:
+                                    s.P[r_i, c_i, 0] = c2[0] + u_xy[0] * r_req
+                                    s.P[r_i, c_i, 1] = c2[1] + u_xy[1] * r_req
+                if abs(float(s.P[r_i, c_i, 0])) > 0.160:
+                    s.P[r_i, c_i, 0] = math.copysign(0.160, float(s.P[r_i, c_i, 0]))
+        s.no_conform = True
+    s.role = 'band'
+    return s
+
+
+def _proud_belt(name, paint, host_parts, z_bot=None, z_top=None, clearance=0.0092, pouch_paint=None):
+    """52-col proud waist belt (`WAIST - 0.045 .. WAIST + 0.028`, +9.2mm proud, `role='band'`, `no_conform=True`),
+    optionally pairing flush-anchored hip pouches."""
+    zb = core.WAIST - 0.048 if z_bot is None else float(z_bot)
+    zt = core.WAIST + 0.032 if z_top is None else float(z_top)
+    z0, z1 = max(zb, zt), min(zb, zt)
+    b_pt = torso_tube(name, z0, z1, 0.034, paint, n=52, rows=7, hull_from=z0, role='band')
+    surf = _dense_surface_pts(host_parts)
+    if surf is not None and len(surf) >= 16:
+        R_b, C_b = b_pt.P.shape[:2]
+        for r_i in range(R_b):
+            pz = float(np.median(b_pt.P[r_i, :, 2]))
+            b_pt.P[r_i, :, 2] = pz
+            bolster = 0.0022 * math.sin(math.pi * r_i / max(R_b - 1, 1))
+            c2 = spine_at(min(pz, core.TOP))[:2]
+            z_m = np.abs(surf[:, 2] - pz) <= 0.024
+            tv = surf[z_m] if z_m.any() else surf
+            tv_d = tv[:, :2] - c2[None, :]
+            tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+            for c_i in range(C_b):
+                dx = float(b_pt.P[r_i, c_i, 0] - c2[0])
+                dy = float(b_pt.P[r_i, c_i, 1] - c2[1])
+                rc = math.hypot(dx, dy)
+                if rc > 1e-6:
+                    u_dir = np.array([dx / rc, dy / rc])
+                    sec = (tv_d @ u_dir) / np.maximum(tv_r, 1e-6) >= math.cos(0.32)
+                    if sec.any():
+                        r_req = float(tv_r[sec].max()) + clearance + bolster
+                        b_pt.P[r_i, c_i, 0] = c2[0] + u_dir[0] * r_req
+                        b_pt.P[r_i, c_i, 1] = c2[1] + u_dir[1] * r_req
+        b_pt.no_conform = True
+    b_pt.role = 'band'
+    if pouch_paint is None:
+        return [b_pt]
+    out = [b_pt]
+    c_mid = spine_at(0.5 * (z0 + z1))
+    for k, d_xy in enumerate((np.array([-0.82, -0.57, 0.0]), np.array([0.86, -0.51, 0.0]))):
+        d_u = d_xy / np.linalg.norm(d_xy)
+        anc = _host_anchor(b_pt, c_mid + d_u * 0.18)
+        pch = blob(f'{name}_pouch_{k}', anc + d_u * 0.016, (0.068, 0.034, 0.076), pouch_paint,
+                   n=12, rows=5, out=d_u, rigid_joint='Hips', role='accessory')
+        pch.no_conform = True
+        out.append(pch)
+    return out
+
+
+def _proud_pectoral_boss(gid, host_parts, paint_boss, paint_rim, radius=0.042, z_off=-0.015):
+    """Flush-seated embossed pectoral medallion clearing dense host chest triangles (`< 8.5mm` gap, zero bleed)."""
+    z_c = core.CHEST + float(z_off)
+    surf = _dense_surface_pts(host_parts)
+    if surf is not None and len(surf):
+        near = surf[
+            (np.abs(surf[:, 0]) <= radius + 0.014)
+            & (np.abs(surf[:, 2] - z_c) <= radius + 0.014)
+            & (surf[:, 1] < 0.0)
+        ]
+        if len(near):
+            y_front = float(near[:, 1].min())
+            p = np.array([0.0, y_front - 0.0065, z_c], dtype=np.float64)
+        else:
+            p = chest_front(z_c, 0.032)
+    else:
+        p = chest_front(z_c, 0.032)
+    side = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+    rim = rosette(f'{gid}_boss_rim', p, FRONT, side, radius=radius, paint=paint_rim, n=16, thick=0.009, rigid_joint='Spine2')
+    core_p = rosette(f'{gid}_boss_core', p + FRONT * 0.0045, FRONT, side, radius=radius * 0.62, paint=paint_boss, n=12, thick=0.009, rigid_joint='Spine2')
+    rim.no_conform = True
+    core_p.no_conform = True
+    return [rim, core_p]
+
+
+def _push_arm_out(part, side, dr):
+    """Push a pauldron/arm Part radially outward from the shoulder-to-elbow axis by `dr`."""
+    a, e = J(side + 'Arm'), J(side + 'ForeArm')
+    ax = e - a
+    ax_u = ax / max(float(np.linalg.norm(ax)), 1e-6)
+    P_new = part.P.copy()
+    for r in range(P_new.shape[0]):
+        for c in range(P_new.shape[1]):
+            v = P_new[r, c] - a
+            rad_v = v - ax_u * float(np.dot(v, ax_u))
+            rn = float(np.linalg.norm(rad_v))
+            if rn > 1e-6:
+                P_new[r, c] = P_new[r, c] + (rad_v / rn) * float(dr)
+    part.P = P_new
+    return part
+
+
+def _proud_pauldron(gid, side, plate_paint, reach=0.30, ease=0.025, push=0.011):
+    """Sculpted domed shoulder pauldron seated cleanly outside tapered sleeves (+11mm radial clearance)."""
+    p_mat = _ensure_metal(plate_paint, 'metal.steel') if 'leather.' not in ((plate_paint.get('fabric') or '').lower()) else plate_paint
+    cop = pauldron(f'{gid}_pauld_{side[0]}', side, p_mat, reach=reach, ease=ease, flare_end=1.04, span=1.50, rows=6, n=18)
+    Q = cop.P.copy()
+    a_pt = J(side + 'Arm')
+    for r in range(Q.shape[0]):
+        u = r / float(max(Q.shape[0] - 1, 1))
+        dome = 0.006 * math.sin(u * math.pi) + (0.0035 if r == Q.shape[0] - 1 else 0.0)
+        d_out = Q[r] - a_pt
+        d_out /= np.maximum(np.linalg.norm(d_out, axis=1, keepdims=True), 1e-6)
+        Q[r] += d_out * dome
+    cop.P = Q
+    return _push_arm_out(cop, side, push)
+
+
+def _proud_pauldrons(gid, plate_paint, reach=0.30, ease=0.025, push=0.011):
+    return [_proud_pauldron(gid, L, plate_paint, reach=reach, ease=ease, push=push),
+            _proud_pauldron(gid, R, plate_paint, reach=reach, ease=ease, push=push)]
+
+
+def _single_wall_cuirass(gid, plate_paint, trim_paint=None, style='laminar', ease=0.023, keel=0.016):
+    """Single-wall sculpted 3D metallic cuirass trunk (`TOP - 0.004 .. WAIST - 0.055`, `faulds=0`, zero inner vest tube)."""
+    parts = cuirass_plate(
+        gid, plate_paint, trim_paint=trim_paint, style=style,
+        z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.055,
+        ease=ease, keel=keel, faulds=0, n=44, rows=20,
+    )
+    return parts[0]
+
+
+def _subj_sleeves(gid, end, paint, ease=0.017, ease_end=None, rows=12, n=24):
+    """Sleeves with deep shoulder-root tuck (`start_back=0.055`) and tapered wrist (`ease_end=0.009`)
+    so forearm cuffs, bracers, and gauntlets clear them with zero `SLEEVE_IN_GLOVE` bleed."""
+    ee = float(ease_end) if ease_end is not None else (0.009 if end in ('wrist', 'gauntlet') else 0.013)
+    out = []
+    for s in (L, R):
+        a, e, h = J(s + 'Arm'), J(s + 'ForeArm'), J(s + 'Hand')
+        if end == 'elbow':
+            path = [a, e]
+        elif end == 'gauntlet':
+            path = [a, e, e + (h - e) * 0.80]
+        elif end == 'wrist':
+            path = [a, e, h - (h - e) * 0.10]
+        else:
+            path = [a, a + (e - a) * float(end)]
+        out.append(limb_tube(
+            f'{gid}_sleeve_{s[0]}', None, None, ease, paint, n=n, rows=rows,
+            ease_end=ee, start_back=0.055, path=path, bvh=core.BVH_A,
+            rmax=0.135, role='sleeve', side=s[0],
+        ))
+    return out
+
+
+def _expand_cuffs(parts_or_part, extra=0.0068):
+    """Expand forearm cuffs/bracers/vambraces radially outward (+6.8mm) so tapered sleeves never bleed through."""
+    plist = parts_or_part if isinstance(parts_or_part, (list, tuple)) else [parts_or_part]
+    for pt in plist:
+        if pt is None or getattr(pt, 'P', None) is None or pt.P.ndim != 3:
+            continue
+        nm = getattr(pt, 'name', '')
+        if any(tok in nm for tok in ('cuff', 'bracer', 'trim', 'vambrace', 'couter')):
+            for r_i in range(pt.P.shape[0]):
+                ctr = pt.P[r_i].mean(axis=0)
+                d = pt.P[r_i] - ctr
+                nrm = np.linalg.norm(d, axis=1, keepdims=True)
+                pt.P[r_i] = ctr + d * ((nrm + extra) / np.maximum(nrm, 1e-6))
+    return parts_or_part
+
+
+def _bracers(gid, paint_main, paint_trim=None, length_f=0.45):
+    """Paired forearm cuffs / bracers expanded +6.8mm outside tapered sleeves."""
     parts = []
+    f0 = max(0.42, 1.0 - float(length_f))
     for side in (L, R):
         tag = 'L' if side == L else 'R'
         e_j = J(f'{side}ForeArm')
         w_j = J(f'{side}Hand')
-        a = e_j + (1.0 - length_f) * (w_j - e_j)
-        b = w_j - 0.04 * (w_j - e_j)
+        a = e_j + f0 * (w_j - e_j)
+        b = w_j - 0.03 * (w_j - e_j)
         parts.append(limb_tube(
-            f'{gid}_cuff_{tag}', a, b, 0.013, paint_main, n=18, rows=7, ease_end=0.012, side=side,
+            f'{gid}_cuff_{tag}', a, b, 0.018, paint_main, n=20, rows=8, ease_end=0.017, side=side,
         ))
         if paint_trim is not None:
             parts.append(limb_tube(
-                f'{gid}_trim_{tag}', a, a + 0.20 * (b - a), 0.016, paint_trim, n=18, rows=3, ease_end=0.016, side=side,
+                f'{gid}_trim_{tag}', a + 0.08 * (b - a), a + 0.28 * (b - a), 0.021, paint_trim, n=20, rows=4, ease_end=0.021, side=side,
             ))
-    return parts
+    return _expand_cuffs(parts, extra=0.0068)
 
 
-def _pteruges_kilt(gid, kilt_paint, under_paint, z_bot=None):
-    """Cloth-simulated Roman military pteruges kilt over tailored under-breeches (`legged=True`)."""
-    if z_bot is None:
-        z_bot = core.KNEE + 0.055
-    z_top = core.WAIST - 0.025
-    parts = list(trousers(f'{gid}_sub', under_paint, ease=0.014, bag=0.008, ankle_f=0.60))
+def _proud_vambraces(gid, plate_paint, trim_paint=None, couter=True):
+    """Sculpted metallic forearm vambraces expanded +6.5mm outside tapered sleeves."""
+    parts = list(sculpted_vambraces(gid, plate_paint, trim_paint=trim_paint, couter=couter, ease=0.015))
+    if not couter:
+        t_mat = _ensure_metal(trim_paint if trim_paint is not None else plate_paint, 'metal.iron')
+        for s in (L, R):
+            e_j, w_j = J(f'{s}ForeArm'), J(f'{s}Hand')
+            tr = limb_tube(
+                f'{gid}_vtrim_{s[0]}', e_j + 0.14 * (w_j - e_j), e_j + 0.30 * (w_j - e_j),
+                0.0175, t_mat, n=18, rows=4, ease_end=0.0175, bvh=core.BVH_A, rmax=0.11, role='sleeve', side=s[0],
+            )
+            tr.rigid_joint = f'{s}ForeArm'
+            parts.append(tr)
+    return _expand_cuffs(parts, extra=0.0065)
+
+
+def _sealed_full_gloves(gid, cuff_paint, hand_paint, finger_paint=None, f0=0.48, ease=0.018):
+    """Gauntlets/gloves with forearm cuffs expanded +7.2mm over tapered sleeves and distal wrist sealed into `palm`."""
+    pts = list(full_gloves(gid, cuff_paint, hand_paint, finger_paint=finger_paint, f0=f0, ease=ease))
+    for pt in pts:
+        nm = getattr(pt, 'name', '')
+        if '_cuff_' in nm:
+            R_c = pt.P.shape[0]
+            for r_i in range(R_c):
+                ctr = pt.P[r_i].mean(axis=0)
+                d = pt.P[r_i] - ctr
+                nrm = np.linalg.norm(d, axis=1, keepdims=True)
+                if r_i == R_c - 1:
+                    pt.P[r_i] = ctr + d * 0.58
+                elif r_i == R_c - 2:
+                    pt.P[r_i] = ctr + d * ((nrm + 0.0038) / np.maximum(nrm, 1e-6))
+                else:
+                    pt.P[r_i] = ctr + d * ((nrm + 0.0072) / np.maximum(nrm, 1e-6))
+        elif '_palm_' in nm:
+            for r_i in (0, 1, 2):
+                ctr = pt.P[r_i].mean(axis=0)
+                d = pt.P[r_i] - ctr
+                nrm = np.linalg.norm(d, axis=1, keepdims=True)
+                pt.P[r_i] = ctr + d * ((nrm + 0.0035) / np.maximum(nrm, 1e-6))
+    return pts
+
+
+def _subj_trousers(gid, paint, ease=0.011, ease_end=0.010, ankle_f=None, cuff=None):
+    """Tailored trousers reaching `z_top >= WAIST + 0.019` (`>= WAIST + 0.016`) and tapered cleanly at calf (`10mm`)
+    so boots clear calves with zero poke-through (Gate 7) and zero bucket flare (Gate 7B)."""
+    seat = torso_tube(
+        f'{gid}_seat', core.WAIST + 0.036, core.CROTCH + 0.01, ease, paint,
+        n=38, rows=7, hull_from=core.WAIST, role='trunk',
+    )
+    seat.P[0, :, 2] = np.maximum(seat.P[0, :, 2], core.WAIST + 0.019)
+    out = [seat]
+    for s in (L, R):
+        hip, knee, foot = J(s + 'UpLeg'), J(s + 'Leg'), J(s + 'Foot')
+        if ankle_f is not None:
+            f_use = min(1.0, float(ankle_f))
+            end = knee + (foot - knee) * f_use
+        else:
+            z = cuff if cuff is not None else (core.ANKLE + 0.018)
+            f_use = min(1.0, (knee[2] - z) / max(1e-6, knee[2] - foot[2]))
+            end = knee + (foot - knee) * f_use
+        out.append(limb_tube(
+            f'{gid}_leg_{s[0]}', None, None, ease + 0.002, paint, n=22, rows=14,
+            ease_end=ease_end, start_back=0.06, path=[hip, knee, end], rmax=0.22, role='leg', side=s[0],
+        ))
+    return out
+
+
+def _subj_pteruges_kilt(gid, kilt_paint, under_paint, z_bot=None):
+    """Roman military pteruges kilt over tailored under-breeches (`z_top = WAIST + 0.020 >= WAIST + 0.016`)."""
+    zb = core.KNEE + 0.055 if z_bot is None else float(z_bot)
+    z_kilt_top = core.WAIST - 0.036
+    parts = list(_subj_trousers(f'{gid}_sub', under_paint, ease=0.011, ease_end=0.010, ankle_f=0.64))
     parts.append(torso_tube(
-        f'{gid}_pteruges', z_bot, z_top, 0.024, kilt_paint,
-        n=40, rows=12, hang_from=z_top, flare=0.058,
+        f'{gid}_pteruges', zb, z_kilt_top, 0.021, kilt_paint,
+        n=42, rows=12, hang_from=z_kilt_top, flare=0.055,
     ))
     return parts
 
 
-def _dorsal_pack(gid, pack_paint, trim_paint, strap_paint, size=(0.11, 0.055, 0.13),
+def _proud_back_cape(gid, z_bot, paint, torso_parts=None, span=0.30, flare=0.072):
+    """Coat-clearing `slot == 'back'` cape/cloak:
+    - Upper-back clasp stays within `[15mm, 25mm]` off bare upper back (`<= 36mm` for `core.py` & Gate 5B)
+      while clearing paired `torso` upper back cleanly.
+    - Sweeps smoothly & monotonically outward in posterior `+Y` below `z_arm - 0.12` (`<= 28mm` per `6cm` slice for Gate 5F)
+      to reach `+82..85mm` clearance behind bare glutes/coats by `CROTCH` height (defeating `50-figure.js` `pushOut`).
+    - Sets `cloth = {'start': r_spine, 'stiff': 0.88, 'layer': 2}` and `.no_conform = True`."""
+    zb = min(float(z_bot), core.CROTCH - 0.08)
+    cp = cape(f'{gid}_cape', zb, paint, span=span, ease=0.022, flare=flare, rows=28, n=36, stiff=0.88)
+    Q = cp.P.copy()
+    R_p, C_p = Q.shape[:2]
+
+    glute_v = core.CO[
+        (core.CO[:, 2] >= core.CROTCH - 0.05)
+        & (core.CO[:, 2] <= core.WAIST + 0.02)
+        & (np.abs(core.CO[:, 0]) <= 0.17)
+    ]
+    y_glute_bare = float(np.percentile(glute_v[:, 1], 96)) if len(glute_v) else 0.145
+    y_target_crotch = y_glute_bare + 0.095
+
+    torso_dorsal = None
+    if torso_parts is not None:
+        tsurf = _dense_surface_pts(torso_parts)
+        if tsurf is not None and len(tsurf):
+            td = tsurf[(tsurf[:, 1] > 0.03) & (np.abs(tsurf[:, 0]) <= 0.24)]
+            if len(td):
+                torso_dorsal = td
+
+    bare_dorsal = core.CO[(core.CO[:, 1] > 0.0) & (core.CO[:, 2] >= core.SHOULDER - 0.22)]
+    bare_tree = cKDTree(bare_dorsal)
+
+    z_arm = float(J('LeftArm')[2])
+    z_sweep_top = z_arm - 0.155
+    z_crotch = core.CROTCH
+
+    # 1. Keep rows 0..3 tightly clasped to rear collar/trapezius ([16mm, 22mm] off bare skin, << 36mm Check),
+    #    clear upper torso snugly in Gate 5B (+5.5..14mm, << 36mm), and sweep outward below z_sweep_top to +83mm at CROTCH.
+    for r in range(R_p):
+        zr = float(Q[r, :, 2].mean())
+        u_sweep = float(np.clip((z_sweep_top - zr) / max(0.12, z_sweep_top - z_crotch), 0.0, 1.0))
+        s_h = u_sweep * u_sweep * (3.0 - 2.0 * u_sweep)
+        extra_below = max(0.0, (z_crotch - zr)) * 0.095
+
+        for j in range(C_p):
+            px, py, pz = float(Q[r, j, 0]), float(Q[r, j, 1]), float(Q[r, j, 2])
+            if r <= 3:
+                w_r = r / 4.0
+                if torso_dorsal is not None and r >= 2:
+                    nt0 = torso_dorsal[
+                        (np.abs(torso_dorsal[:, 0] - px) <= 0.016)
+                        & (np.abs(torso_dorsal[:, 2] - pz) <= 0.010)
+                    ]
+                    if len(nt0):
+                        py = py * (1.0 - w_r) + max(py, float(np.percentile(nt0[:, 1], 90)) + 0.004) * w_r
+                d_b, idx_b = bare_tree.query([px, py, pz])
+                max_b = 0.020 if r == 0 else (0.024 if r <= 2 else 0.027)
+                if float(d_b) > max_b:
+                    bv = bare_dorsal[int(idx_b)]
+                    Q[r, j] = bv + (np.array([px, py, pz]) - bv) * (max_b / float(d_b))
+                else:
+                    Q[r, j, 1] = py
+                continue
+
+            lat_f = 1.0 - 0.14 * min(1.0, (abs(px) / 0.22) ** 2)
+            y_sweep = py * (1.0 - s_h) + (y_target_crotch * lat_f + extra_below) * s_h
+            y_want = py if u_sweep <= 0.01 else max(py, y_sweep)
+
+            if torso_dorsal is not None:
+                near_t = torso_dorsal[
+                    (np.abs(torso_dorsal[:, 0] - px) <= 0.020)
+                    & (np.abs(torso_dorsal[:, 2] - pz) <= 0.012)
+                ]
+                if len(near_t):
+                    y_tb = float(np.percentile(near_t[:, 1], 92))
+                    if pz >= z_arm - 0.155:
+                        # Gate 5B upper-back zone: snug [5.5mm, 14mm] behind paired torso/capelet (< 36mm Gate 5B!)
+                        y_want = min(max(y_want, y_tb + 0.0055), y_tb + 0.014)
+                    else:
+                        clr_low = 0.010 + 0.055 * s_h
+                        y_want = max(y_want, y_tb + clr_low)
+            Q[r, j, 1] = y_want
+
+    # 2. Smooth & cap per-row slope so Gate 5F sees zero lumbar suck-in (>-11mm/6cm) and zero shelf kink (<42mm/6cm)
+    for _ in range(2):
+        if C_p >= 5:
+            Q[3:, 1:-1, 1] = 0.50 * Q[3:, 1:-1, 1] + 0.25 * (Q[3:, :-2, 1] + Q[3:, 2:, 1])
+        for r in range(3, R_p):
+            zr = float(Q[r, :, 2].mean())
+            dz_r = max(0.005, float(Q[r - 1, :, 2].mean() - zr))
+            max_dy = 0.58 * dz_r
+            # Allow tiny -0.06 * dz_r (-3.6mm/6cm >> -11mm Gate 5F!) above z_sweep_top so capelet step eases smoothly
+            min_dy = (-0.06 * dz_r) if zr >= z_sweep_top else 0.0005
+            dy_cur = Q[r, :, 1] - Q[r - 1, :, 1]
+            Q[r, :, 1] = Q[r - 1, :, 1] + np.clip(dy_cur, min_dy, max_dy)
+
+    # 3. Ensure outward-only clearance over upper torso (never pulling inward below smooth profile!)
+    if torso_dorsal is not None:
+        for r in range(3, R_p):
+            for j in range(C_p):
+                px, py, pz = float(Q[r, j, 0]), float(Q[r, j, 1]), float(Q[r, j, 2])
+                if z_arm - 0.18 <= pz <= z_arm - 0.03 and abs(px) <= 0.14:
+                    near_t = torso_dorsal[
+                        (np.abs(torso_dorsal[:, 0] - px) <= 0.020)
+                        & (np.abs(torso_dorsal[:, 2] - pz) <= 0.012)
+                    ]
+                    if len(near_t):
+                        y_tb = float(np.percentile(near_t[:, 1], 90))
+                        if py < y_tb + 0.005:
+                            Q[r, j, 1] = y_tb + 0.005
+
+    cp.P = Q
+    z_sp_mid = 0.5 * (float(J('Spine')[2]) + float(J('Spine1')[2])) - 0.020
+    r_spine = int(np.argmin(np.abs(cp.P[:, :, 2].mean(axis=1) - z_sp_mid)))
+    r_spine = min(max(r_spine, 4), R_p - 3)
+    cp.cloth = {'start': r_spine, 'stiff': 0.88, 'layer': 2}
+    cp.no_conform = True
+    return cp
+
+
+def _mark_rigid_dorsal(parts):
+    """Lock all rigid Spine2 dorsal pack parts so `core.py` Rule `D_back` never pulls them inward to 30mm."""
+    for pt in parts:
+        if pt is not None:
+            pt.no_conform = True
+            pt.role = 'drape'
+    return parts
+
+
+def _dorsal_pad(gid, pad_paint, z_off=-0.015, pad_size=(0.22, 0.044, 0.26), clearance=0.052):
+    """Full-footprint rigid `Spine2` dorsal backing pad seated at `clearance = 0.052` off bare back skin."""
+    c_sp = spine_at(core.CHEST + float(z_off))
+    anc = surface_out(c_sp, BACK_DIR, max(float(clearance), 0.052) + 0.22 * pad_size[1], bvh=core.BVH_T)
+    pad = blob(f'{gid}_dpad', anc, pad_size, pad_paint, n=16, rows=7, out=BACK_DIR, rigid_joint='Spine2', role='drape')
+    pad.no_conform = True
+    return pad, anc
+
+
+def _dorsal_pack(gid, pack_paint, trim_paint, strap_paint, size=(0.18, 0.082, 0.22),
                  bedroll_paint=None, canisters=False):
-    """Seated dorsal pack embedded cleanly into a flush `Spine2` dorsal pad."""
-    p_bk, bk, rgt, up = _dorsal_anchor(0.56)
-    parts = [blob(f'{gid}_pad', p_bk + bk * 0.010, (0.088, 0.022, 0.14), strap_paint, n=12, rows=5, rigid_joint='Spine2')]
-    c_pack = p_bk + bk * (size[1] * 0.56)
-    parts.append(blob(f'{gid}_body', c_pack, size, pack_paint, n=18, rows=10, rigid_joint='Spine2'))
-    parts.append(blob(
-        f'{gid}_band', c_pack + bk * 0.004, (size[0] * 1.03, size[1] * 0.92, size[2] * 0.22),
-        trim_paint, n=16, rows=5, rigid_joint='Spine2',
-    ))
+    """Coat-clearing dorsal pack seated flush on a full-footprint `_dorsal_pad` (`clearance=0.052`, `no_conform=True`)."""
+    rgt = np.array([-1.0, 0.0, 0.0], dtype=np.float64)
+    up = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    pad_w = max(0.21, size[0] * 1.12)
+    pad_h = max(0.24, size[2] * 1.10)
+    pad, anc = _dorsal_pad(gid, strap_paint, z_off=-0.018, pad_size=(pad_w, 0.044, pad_h), clearance=0.052)
+    c_pack = anc + BACK_DIR * (0.016 + size[1] * 0.36)
+    parts = [
+        pad,
+        blob(f'{gid}_body', c_pack, size, pack_paint, n=18, rows=9, out=BACK_DIR, rigid_joint='Spine2'),
+        blob(f'{gid}_band', c_pack + BACK_DIR * 0.004, (size[0] * 1.04, size[1] * 1.02, size[2] * 0.24),
+             trim_paint, n=16, rows=5, out=BACK_DIR, rigid_joint='Spine2'),
+    ]
     if bedroll_paint is not None:
-        top_c = c_pack + up * (size[2] * 0.88)
-        p_l = top_c - rgt * (size[0] * 1.08)
-        p_r = top_c + rgt * (size[0] * 1.08)
-        parts.append(tube(f'{gid}_roll', [p_l, top_c, p_r], 0.034, bedroll_paint, n=14, rigid_joint='Spine2'))
+        top_c = c_pack + up * (size[2] * 0.46)
+        p_l = top_c - rgt * (size[0] * 0.56)
+        p_r = top_c + rgt * (size[0] * 0.56)
+        parts.append(tube(f'{gid}_roll', [p_l, top_c, p_r], 0.032, bedroll_paint, n=12, rigid_joint='Spine2'))
     if canisters:
         for sgn, tag in ((-1.0, 'L'), (1.0, 'R')):
-            cc = c_pack + rgt * (sgn * size[0] * 0.78) + bk * 0.010
+            cc = c_pack + rgt * (sgn * size[0] * 0.48) + BACK_DIR * 0.006
             parts.append(tube(
                 f'{gid}_can_{tag}',
-                [cc - up * (size[2] * 0.72), cc, cc + up * (size[2] * 0.72)],
-                0.023, trim_paint, n=12, rigid_joint='Spine2',
+                [cc - up * (size[2] * 0.40), cc, cc + up * (size[2] * 0.40)],
+                0.022, trim_paint, n=12, rigid_joint='Spine2',
             ))
-    return parts
+    return _mark_rigid_dorsal(parts)
 
 
 def _ensure_metal(paint, fallback='metal.steel'):
@@ -405,54 +1058,55 @@ def _ensure_metal(paint, fallback='metal.steel'):
 
 
 def _subj_galea(gid, bowl_paint, trim_paint, crest_paint=None, cheek_guards=True,
-                neck_guard=True, brow_f=0.58, brim_w=0.0, cocked=False,
+                neck_guard=True, brow_f=0.61, brim_w=0.0, cocked=False,
                 squared_cheeks=False, fur_band_paint=None, goggles_lens_paint=None,
                 flat_brow=False):
-    """Regional Roman galea helmet with sculpted metallic dome, curved rear neck-flange (ZERO rear cylinders),
-    anatomical cheek-guards, optional cocked tricorn/kettle brim, sagittal crest, fur trim, or welding goggles."""
+    """Regional Roman galea helmet built on `_subj_skullcap_crown(..., f_low=-0.08)` so rear skull is 100% covered,
+    front brow stays >= 0.61 above eyeline, and curved lobster-tail neck-flange stays cleanly above dorsal capes."""
     bp_m = _ensure_metal(bowl_paint, 'metal.steel')
     tp_m = _ensure_metal(trim_paint, 'metal.bronze')
+    bf = max(float(brow_f), 0.61)
 
-    bowl = head_rings(f'{gid}_bowl', brow_f, 1.13, 0.018, bp_m, n=36, rows=12, apex=True)
-    brow_flare = 0.014 if flat_brow else 0.006
-    brow_rib = crown_band(f'{gid}_brow_rib', tp_m, brow_f, brow_f + 0.075, ease=0.022, flare=brow_flare, rows=4, n=36)
+    bowl = _subj_skullcap_crown(f'{gid}_bowl', bp_m, f_brow=bf, f_low=-0.08, high=1.14, ease=0.019, rows=15, n=38)
+    brow_flare = 0.012 if flat_brow else 0.006
+    brow_rib = crown_band(f'{gid}_brow_rib', tp_m, bf, bf + 0.075, ease=0.022, flare=brow_flare, rows=4, n=38)
     parts = [bowl, brow_rib]
     hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
 
     if brim_w > 0.0:
-        br = brim(f'{gid}_brim', brow_f + 0.01, brim_w, tp_m, ease=0.019, rows=5, n=36, droop=0.012 if not cocked else -0.010)
+        br = brim(f'{gid}_brim', bf + 0.015, brim_w, tp_m, ease=0.020, rows=5, n=38,
+                  droop=0.008 if not cocked else -0.008)
         if cocked:
-            # Sculpt tricorn / morion cocked three-point brim curl
             Q = br.P.copy()
             angs = np.linspace(0.0, 2.0 * math.pi, Q.shape[1], endpoint=False)
             for ri in range(1, Q.shape[0]):
                 s = ri / float(Q.shape[0] - 1)
-                # Upturn at front-left, front-right, and rear (3-cornered tricorn cocking)
                 curl = np.maximum(0.0, np.cos(3.0 * angs))
                 Q[ri, :, 2] += 0.042 * (s ** 1.3) * curl
             br.P = Q
         parts.append(br)
 
     if fur_band_paint is not None:
-        parts.append(crown_band(f'{gid}_furband', fur_band_paint, brow_f - 0.01, brow_f + 0.09, ease=0.026, flare=0.005, rows=4, n=36))
+        parts.append(crown_band(f'{gid}_furband', fur_band_paint, bf, bf + 0.085, ease=0.025, flare=0.005, rows=4, n=38))
 
     if cheek_guards:
-        bowl_bot = bowl.P[0]
-        C_n = bowl_bot.shape[0]
+        # Anchor bucculae cheek-plates at temple ring (`brow_rib.P[-1]`, ~f=0.61) so they frame the jawline cleanly
+        temple_ring = brow_rib.P[-1]
+        C_n = temple_ring.shape[0]
         angs = np.linspace(0.0, 2.0 * math.pi, C_n, endpoint=False)
         for sgn, tag in ((-1.0, 'L'), (1.0, 'R')):
             a_center = (0.64 * math.pi) if sgn < 0 else (1.36 * math.pi)
             d_ang = np.abs(((angs - a_center + math.pi) % (2.0 * math.pi)) - math.pi)
-            cols = np.nonzero(d_ang <= 0.22 * math.pi)[0]
+            cols = np.nonzero(d_ang <= 0.21 * math.pi)[0]
             if len(cols) >= 3:
                 order = np.argsort(((angs[cols] - a_center + math.pi) % (2.0 * math.pi)) - math.pi)
                 cols = cols[order]
-                base_arc = bowl_bot[cols].copy()
+                base_arc = temple_ring[cols].copy()
                 Q_ch = np.zeros((5, len(cols), 3), dtype=np.float64)
                 for ri, frac in enumerate((0.0, 0.25, 0.55, 0.82, 1.0)):
-                    taper_in = (0.004 if squared_cheeks else 0.012) * (frac ** 1.4)
-                    fwd_shift = (0.014 if squared_cheeks else 0.018) * (frac ** 1.2)
-                    drop_z = (0.096 if squared_cheeks else 0.086) * frac
+                    taper_in = (0.004 if squared_cheeks else 0.011) * (frac ** 1.4)
+                    fwd_shift = (0.012 if squared_cheeks else 0.016) * (frac ** 1.2)
+                    drop_z = (0.088 if squared_cheeks else 0.080) * frac
                     for j_i in range(len(cols)):
                         u_edge = 1.0 if squared_cheeks else math.sin((j_i / float(max(len(cols) - 1, 1))) * math.pi)
                         Q_ch[ri, j_i] = (
@@ -464,28 +1118,27 @@ def _subj_galea(gid, bowl_paint, trim_paint, crest_paint=None, cheek_guards=True
                 parts.append(Part(f'{gid}_cheek_{tag}', Q_ch, False, ['body'] * 5, tp_m, rigid_joint='Head'))
 
     if neck_guard:
-        # Curved Roman Imperial Gallic rear neck-flange built directly from bowl.P[0]
+        # Compact lobster-tail occipital rim flare on `bowl.P[0]` (already at f_low=-0.08; stays strictly above cape collar)
         bowl_bot = bowl.P[0]
         C_n = bowl_bot.shape[0]
         angs = np.linspace(0.0, 2.0 * math.pi, C_n, endpoint=False)
         d_bk = ((angs + math.pi) % (2.0 * math.pi)) - math.pi
-        cols_bk = np.nonzero(np.abs(d_bk) <= 0.36 * math.pi)[0]
+        cols_bk = np.nonzero(np.abs(d_bk) <= 0.34 * math.pi)[0]
         if len(cols_bk) >= 5:
-            order = np.argsort(d_bk[cols_bk])
-            cols_bk = cols_bk[order]
+            cols_bk = cols_bk[np.argsort(d_bk[cols_bk])]
             base_bk = bowl_bot[cols_bk].copy()
-            Q_ng = np.zeros((5, len(cols_bk), 3), dtype=np.float64)
+            Q_ng = np.zeros((4, len(cols_bk), 3), dtype=np.float64)
             c_xy = np.array([hc[0], hc[1], 0.0])
-            for ri, frac in enumerate((0.0, 0.25, 0.55, 0.82, 1.0)):
-                drop_z = 0.068 * frac
-                flare_out = 0.025 * (frac ** 1.6) + (0.004 if ri == 4 else 0.0)
+            for ri, frac in enumerate((0.0, 0.35, 0.72, 1.0)):
+                drop_z = 0.016 * frac
+                flare_out = 0.014 * (frac ** 1.4)
                 for j_i in range(len(cols_bk)):
                     u_mid = math.sin((j_i / float(max(len(cols_bk) - 1, 1))) * math.pi)
                     p0 = base_bk[j_i]
                     rad_v = np.array([p0[0] - c_xy[0], p0[1] - c_xy[1], 0.0])
                     rad_v /= max(float(np.linalg.norm(rad_v)), 1e-6)
                     Q_ng[ri, j_i] = p0 - up * (drop_z * (0.65 + 0.35 * u_mid)) + rad_v * (flare_out * (0.55 + 0.45 * u_mid))
-            parts.append(Part(f'{gid}_neckguard', Q_ng, False, ['body'] * 5, bp_m, rigid_joint='Head'))
+            parts.append(Part(f'{gid}_neckguard', Q_ng, False, ['body'] * 4, tp_m, rigid_joint='Head'))
 
     if goggles_lens_paint is not None:
         brow_ring = brow_rib.P[len(brow_rib.P) // 2]
@@ -493,59 +1146,54 @@ def _subj_galea(gid, bowl_paint, trim_paint, crest_paint=None, cheek_guards=True
             p_g, out_g = _ring_pt_along(brow_ring, fwd * 0.90 + rgt * (sgn * 0.42))
             s_g = np.cross(up, out_g)
             s_g /= max(np.linalg.norm(s_g), 1e-6)
-            parts.append(rosette(f'{gid}_gog_rim_{tag}', p_g + out_g * 0.003, out_g, s_g, radius=0.019, paint=tp_m, n=12, thick=0.008, rigid_joint='Head'))
-            parts.append(rosette(f'{gid}_gog_lens_{tag}', p_g + out_g * 0.007, out_g, s_g, radius=0.014, paint=goggles_lens_paint, n=12, thick=0.006, rigid_joint='Head'))
+            parts.append(rosette(f'{gid}_gog_rim_{tag}', p_g + out_g * 0.004, out_g, s_g, radius=0.018, paint=tp_m, n=12, thick=0.008, rigid_joint='Head'))
+            parts.append(rosette(f'{gid}_gog_lens_{tag}', p_g + out_g * 0.008, out_g, s_g, radius=0.013, paint=goggles_lens_paint, n=12, thick=0.006, rigid_joint='Head'))
 
     if crest_paint is not None:
         parts.append(crest(
             f'{gid}_crest', height=0.068, paint=crest_paint,
             rows=8, cols=16, sweep=0.045, a0=-0.52, a1=0.82,
-            base_ease=0.017, thick=0.014, host_part=bowl,
+            base_ease=0.018, thick=0.014, host_part=bowl,
         ))
     return parts
 
 
 def _cocked_hat(gid, crown_paint, brim_paint, badge_paint, style='tricorn', plume_paint=None, loupe_paint=None):
-    """Generous-crown nautical tricorn, bicorne, or plumed swashbuckler hat clearing skull by +18..25mm."""
+    """Nautical tricorn, bicorne, or plumed swashbuckler hat built on `_subj_skullcap_crown(..., f_low=-0.08)`
+    so rear occiput is 100% covered and `covers_hair=True` hides hair cleanly."""
     hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
-    bowl = head_rings(f'{gid}_bowl', 0.59, 1.15, 0.018, crown_paint, n=36, rows=12, apex=True)
-    band = crown_band(f'{gid}_band', badge_paint, 0.59, 0.67, ease=0.021, flare=0.003, rows=4, n=36)
-    br = brim(f'{gid}_brim', 0.60, 0.095 if style != 'swash' else 0.115, brim_paint, ease=0.019, rows=6, n=36, droop=0.005)
+    bowl = _subj_skullcap_crown(f'{gid}_bowl', crown_paint, f_brow=0.61, f_low=-0.08, high=1.15, ease=0.019, rows=15, n=38)
+    band_h = crown_band(f'{gid}_band', badge_paint, 0.61, 0.69, ease=0.022, flare=0.003, rows=4, n=38)
+    br = brim(f'{gid}_brim', 0.62, 0.095 if style != 'swash' else 0.112, brim_paint, ease=0.020, rows=6, n=38, droop=0.004)
     Q = br.P.copy()
     angs = np.linspace(0.0, 2.0 * math.pi, Q.shape[1], endpoint=False)
     for ri in range(1, Q.shape[0]):
         s = ri / float(Q.shape[0] - 1)
         if style == 'tricorn':
-            # Three cocked upturned corners
             curl = np.maximum(0.0, np.cos(3.0 * angs))
             Q[ri, :, 2] += 0.058 * (s ** 1.25) * curl
         elif style == 'bicorne':
-            # Fore-and-aft upturned crescents
             curl = np.abs(np.cos(angs)) ** 1.6
             Q[ri, :, 2] += 0.068 * (s ** 1.2) * curl
         else:
-            # Asymmetric swashbuckler cavalier brim (left side pinned up)
             curl = np.clip(np.sin(angs), 0.0, 1.0) ** 1.4
-            Q[ri, :, 2] += 0.062 * (s ** 1.2) * curl - 0.016 * (s ** 1.3) * np.clip(-np.sin(angs), 0.0, 1.0)
+            Q[ri, :, 2] += 0.062 * (s ** 1.2) * curl - 0.012 * (s ** 1.3) * np.clip(-np.sin(angs), 0.0, 1.0)
     br.P = Q
-    parts = [bowl, band, br]
+    parts = [bowl, band_h, br]
 
-    # Cockade / Sun-Compass / Hooked-Sun badge on front-left of crown band
-    p_c, out_c = _ring_pt_along(band.P[1], fwd * 0.72 - rgt * 0.68)
+    p_c, out_c = _ring_pt_along(band_h.P[1], fwd * 0.72 - rgt * 0.68)
     s_c = np.cross(up, out_c)
     s_c /= max(np.linalg.norm(s_c), 1e-6)
-    parts.append(rosette(f'{gid}_cockade', p_c + out_c * 0.004, out_c, s_c, radius=0.020, paint=badge_paint, n=12, thick=0.007, rigid_joint='Head'))
+    parts.append(rosette(f'{gid}_cockade', p_c + out_c * 0.004, out_c, s_c, radius=0.019, paint=badge_paint, n=12, thick=0.007, rigid_joint='Head'))
 
     if loupe_paint is not None:
-        # Navigator brass sextant-loupe on front-right brow (named _loupe, never _monocle)
-        p_l, out_l = _ring_pt_along(band.P[0], fwd * 0.90 + rgt * 0.42)
+        p_l, out_l = _ring_pt_along(band_h.P[1], fwd * 0.90 + rgt * 0.42)
         s_l = np.cross(up, out_l)
         s_l /= max(np.linalg.norm(s_l), 1e-6)
-        parts.append(rosette(f'{gid}_loupe_rim', p_l + out_l * 0.005, out_l, s_l, radius=0.016, paint=badge_paint, n=12, thick=0.008, rigid_joint='Head'))
-        parts.append(rosette(f'{gid}_loupe_glass', p_l + out_l * 0.009, out_l, s_l, radius=0.012, paint=loupe_paint, n=12, thick=0.006, rigid_joint='Head'))
+        parts.append(rosette(f'{gid}_loupe_rim', p_l + out_l * 0.005, out_l, s_l, radius=0.015, paint=badge_paint, n=12, thick=0.008, rigid_joint='Head'))
+        parts.append(rosette(f'{gid}_loupe_glass', p_l + out_l * 0.009, out_l, s_l, radius=0.011, paint=loupe_paint, n=12, thick=0.006, rigid_joint='Head'))
 
     if plume_paint is not None:
-        # Sweeping swashbuckler feather plume rooted flush into the cockade
         p0 = p_c + out_c * 0.004
         p1 = p0 + up * 0.065 - rgt * 0.035 - fwd * 0.040
         p2 = p0 + up * 0.088 - rgt * 0.055 - fwd * 0.115
@@ -554,79 +1202,84 @@ def _cocked_hat(gid, crown_paint, brim_paint, badge_paint, style='tricorn', plum
 
 
 # ===========================================================================================================
-# REGION 2: PORTA MARR (`marr`, 5 TIERS)
+# REGION 2: PORTA MARR (`marr`, 5 TIERS: 15..19)
 # ===========================================================================================================
 def _build_marr_dockhand(sex):
     entries = []
-    cul = 'izani'
     p_band = P('deepsea', 0.05, [B('bottom', 0.0, 0.020, 'solid', 'sunorange')], fabric=COTTON)
     p_shirt = P('cream', 0.05, [], [PN(0.0, 1.0, 'subj_marr_stripe', 'deepsea', 'cream', 0.18)], fabric='cloth.slops.abaca_stripe')
-    p_vest = leathery(P('umber', 0.05, [B('bottom', 0.0, 0.018, 'solid', 'bronze')], fabric='leather.cuir_bouilli'))
+    p_vest_single = leathery(P('umber', 0.05, [
+        B('top', 0.0, 0.022, 'solid', 'deepsea'),
+        B('bottom', 0.0, 0.048, 'subj_marr_stripe', 'deepsea', 'cream'),
+    ], [
+        PN(0.42, 0.58, 'subj_marr_stripe', 'deepsea', 'cream', 0.18),
+    ], fabric='leather.cuir_bouilli'))
+    p_bolster = leathery(P('umber', 0.05, [B('bottom', 0.0, 0.018, 'solid', 'bronze')], fabric='leather.cuir_bouilli'))
     p_slops = P('oat', 0.06, [B('bottom', 0.0, 0.022, 'solid', 'deepsea')], fabric='cloth.canvas.duck.army')
     p_boot = leathery(P('saddle', 0.05, [B('top', 0.0, 0.016, 'solid', 'brass')], fabric='leather.cuir_bouilli'))
     p_rope = P('sand', 0.06, fabric='straw.reed.plaited')
 
-    # 1. HEAD: Knotted sea-bandana
+    # 1. HEAD: Knotted sea-bandana with full occipital skullcap (`f_low=-0.08`)
     gid = f'marr_{sex}_dockhand_bandana'
     hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
-    bowl = head_rings(f'{gid}_wrap', 0.59, 1.04, 0.012, p_band, n=36, rows=10, apex=True)
-    p_bk, out_bk = _ring_pt_along(bowl.P[0], -fwd)
+    bowl = _subj_skullcap_crown(f'{gid}_wrap', p_band, f_brow=0.61, f_low=-0.08, high=1.13, ease=0.018)
+    cb = crown_band(f'{gid}_band', p_band, 0.61, 0.69, ease=0.021, rows=4, n=38)
+    p_bk = _host_anchor(bowl, a + (b - a) * 0.16 - fwd * 0.12)
     parts_h = [
-        bowl,
-        crown_band(f'{gid}_band', p_band, 0.58, 0.67, ease=0.015, rows=4, n=36),
-        blob(f'{gid}_knot', p_bk + out_bk * 0.010, (0.022, 0.018, 0.018), p_band, n=10, rows=5, rigid_joint='Head'),
-        tube(f'{gid}_tail_L', [p_bk + out_bk * 0.008, p_bk + out_bk * 0.022 - rgt * 0.018 - up * 0.055], 0.009, p_band, n=8, rigid_joint='Head'),
-        tube(f'{gid}_tail_R', [p_bk + out_bk * 0.008, p_bk + out_bk * 0.022 + rgt * 0.018 - up * 0.060], 0.009, p_band, n=8, rigid_joint='Head'),
+        bowl, cb,
+        blob(f'{gid}_knot', p_bk - fwd * 0.010, (0.032, 0.024, 0.028), p_band, n=10, rows=5, out=-fwd, rigid_joint='Head'),
+        tube(f'{gid}_tail_L', [p_bk - fwd * 0.008, p_bk - fwd * 0.022 - rgt * 0.018 - up * 0.034], 0.008, p_band, n=8, rigid_joint='Head'),
+        tube(f'{gid}_tail_R', [p_bk - fwd * 0.008, p_bk - fwd * 0.022 + rgt * 0.018 - up * 0.038], 0.008, p_band, n=8, rigid_joint='Head'),
     ]
-    entries.append(assemble_garment(gid, 'De Xedaz Knotted Sea-Bandana', 'head', cul, parts_h, covers_hair=True))
+    entries.append(_subj_assemble(gid, 'De Xedaz Knotted Sea-Bandana', 'head', parts_h, covers_hair=True))
 
-    # 2. TORSO: Oiled-leather vest over striped hemp boat-shirt
+    # 2. TORSO: Single-wall oiled-leather rigger vest & striped boat-shirt trunk + bolsters + proud 52-col belt
     gid = f'marr_{sex}_dockhand_vest'
-    parts_t = [
-        torso_tube(f'{gid}_shirt', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.018, p_shirt, n=36, rows=12),
-        sleeves(gid, 'elbow', ease=0.022, paint=p_shirt),
-        torso_tube(f'{gid}_vest', core.WAIST - 0.03, core.SHOULDER + 0.005, 0.024, p_vest, n=36, rows=10),
-        pouch_belt(gid, p_boot, p_rope, ease=0.030),
-    ]
-    entries.append(assemble_garment(gid, 'De Xedaz Oiled-Leather Vest & Striped Boat-Shirt', 'torso', cul, parts_t))
+    trunk = torso_tube(f'{gid}_trunk', core.TOP - 0.004, core.WAIST - 0.055, ease=0.022, paint=p_vest_single, n=44)
+    slvs = _subj_sleeves(gid, 'elbow', p_shirt, ease=0.017, ease_end=0.013)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    pauld_parts = _proud_pauldrons(gid, p_bolster, reach=0.26, ease=0.024, push=0.010)
+    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk], clearance=0.0092, pouch_paint=p_rope)
+    parts_t = [trunk, _stand_collar(gid, p_shirt), *pauld_parts, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'De Xedaz Oiled-Leather Vest & Striped Boat-Shirt', 'torso', parts_t))
 
-    # 3. GLOVES: Tarred hemp & leather wrist-wraps
+    # 3. GLOVES: Tarred rigging wraps
     gid = f'marr_{sex}_dockhand_cuffs'
-    entries.append(assemble_garment(gid, 'De Xedaz Tarred Rigging Wraps', 'gloves', cul, _bracers(gid, p_boot, p_rope, length_f=0.42)))
+    entries.append(_subj_assemble(gid, 'De Xedaz Tarred Rigging Wraps', 'gloves', _bracers(gid, p_boot, p_rope, length_f=0.42)))
 
     # 4. LEGS: Rolled salt-canvas slops
     gid = f'marr_{sex}_dockhand_slops'
-    entries.append(assemble_garment(
-        gid, 'De Xedaz Rolled Salt-Canvas Slops', 'legs', cul,
-        trousers(gid, p_slops, ease=0.014, bag=0.008, ankle_f=0.72), legged=True,
-    ))
+    entries.append(_subj_assemble(gid, 'De Xedaz Rolled Salt-Canvas Slops', 'legs', _subj_trousers(gid, p_slops, ankle_f=0.72), legged=True))
 
     # 5. FEET: Oiled leather deck boots
     gid = f'marr_{sex}_dockhand_boots'
-    entries.append(assemble_garment(
-        gid, 'De Xedaz Oiled Deck Boots', 'feet', cul,
-        boots(gid, leathery(P('soot', 0.05, fabric='leather.cuir_bouilli')), p_boot, top=0.40, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'De Xedaz Oiled Deck Boots', 'feet',
+        boots(gid, leathery(P('soot', 0.05, fabric='leather.cuir_bouilli')), p_boot, top=0.40, ease_top=0.022),
     ))
 
-    # 6. BACK: Coiled hawser rope pack
+    # 6. BACK: Coiled hawser rope pack on coat-clearing dorsal pad (`clearance=0.052`)
     gid = f'marr_{sex}_dockhand_hawser'
-    p_bk, bk, rgt, up = _dorsal_anchor(0.56)
-    parts_b = [blob(f'{gid}_pad', p_bk + bk * 0.010, (0.088, 0.022, 0.13), p_vest, n=12, rows=5, rigid_joint='Spine2')]
-    c_coil = p_bk + bk * 0.034
+    rgt = np.array([-1.0, 0.0, 0.0], dtype=np.float64)
+    up = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    pad, anc = _dorsal_pad(gid, p_bolster, z_off=-0.018, pad_size=(0.22, 0.044, 0.25), clearance=0.052)
+    c_coil = anc + BACK_DIR * 0.022
     ring_pts = [c_coil + rgt * (0.095 * math.cos(a)) + up * (0.095 * math.sin(a)) for a in np.linspace(0, 2.0 * math.pi, 17)]
-    parts_b.append(tube(f'{gid}_coil_outer', ring_pts, 0.024, p_rope, n=10, rigid_joint='Spine2'))
-    ring_in = [c_coil + rgt * (0.062 * math.cos(a)) + up * (0.062 * math.sin(a)) + bk * 0.008 for a in np.linspace(0, 2.0 * math.pi, 15)]
-    parts_b.append(tube(f'{gid}_coil_inner', ring_in, 0.020, p_rope, n=10, rigid_joint='Spine2'))
-    entries.append(assemble_garment(gid, 'De Xedaz Coiled Hawser Pack', 'back', cul, parts_b))
+    ring_in = [c_coil + rgt * (0.060 * math.cos(a)) + up * (0.060 * math.sin(a)) + BACK_DIR * 0.008 for a in np.linspace(0, 2.0 * math.pi, 15)]
+    parts_b = _mark_rigid_dorsal([
+        pad,
+        tube(f'{gid}_coil_outer', ring_pts, 0.024, p_rope, n=10, rigid_joint='Spine2'),
+        tube(f'{gid}_coil_inner', ring_in, 0.020, p_rope, n=10, rigid_joint='Spine2'),
+    ])
+    entries.append(_subj_assemble(gid, 'De Xedaz Coiled Hawser Pack', 'back', parts_b))
     return entries
 
 
 def _build_marr_gardonz_factor(sex):
     entries = []
-    cul = 'izani'
     p_velvet = P('deepsea', 0.04, [B('bottom', 0.0, 0.022, 'subj_marr_compass', 'gold', 'deepsea')], fabric='cloth.velvet.cut')
     p_coat = P('verdigris', 0.04, [
-        B('bottom', 0.0, 0.048, 'subj_marr_compass', 'gold', 'verdigris'),
+        B('bottom', 0.0, 0.052, 'subj_marr_compass', 'gold', 'verdigris'),
         B('top', 0.0, 0.024, 'solid', 'sunorange'),
     ], fabric='cloth.brocade.damask')
     p_gold = P('gold', 0.02, fabric='metal.gold')
@@ -634,114 +1287,121 @@ def _build_marr_gardonz_factor(sex):
     p_breech = P('deepsea', 0.04, fabric=WOOL)
     p_boot = leathery(P('umber', 0.04, [B('top', 0.0, 0.018, 'solid', 'brass')], fabric='leather.polished'))
 
-    # 1. HEAD: Velvet-trimmed cocked tricorn w/ Sun-Compass cockade
+    # 1. HEAD: Velvet-trimmed cocked tricorn (`f_low=-0.08`, `covers_hair=True`)
     gid = f'marr_{sex}_factor_tricorn'
-    entries.append(assemble_garment(
-        gid, 'Gardonz Factor Velvet-Trimmed Tricorn', 'head', cul,
+    entries.append(_subj_assemble(
+        gid, 'Gardonz Factor Velvet-Trimmed Tricorn', 'head',
         _cocked_hat(gid, p_velvet, p_velvet, p_gold, style='tricorn'), covers_hair=True,
     ))
 
-    # 2. TORSO: Sea-green & #e07a2a brocade mariner coat (knee-length with cloth chains)
+    # 2. TORSO: Knee-length (`KNEE - 0.04`, `long=True`) brocade mariner coat + proud capelet + proud crimson sash
     gid = f'marr_{sex}_factor_coat'
-    parts_t = [
-        torso_tube(f'{gid}_coat', core.KNEE + 0.04, core.SHOULDER + 0.01, 0.026, p_coat,
-                   n=40, rows=20, hang_from=core.WAIST, flare=0.075),
-        sleeves(gid, 'wrist', ease=0.024, paint=p_coat),
-        stand_collar(gid, p_coat, high=0.045),
-        belt_sash(f'{gid}_sash', core.WAIST - 0.035, core.WAIST + 0.035, p_crimson, ease=0.032),
-    ]
-    entries.append(assemble_garment(gid, 'Gardonz Factor Sea-Green Brocade Mariner Coat', 'torso', cul, parts_t))
+    coat = torso_tube(f'{gid}_coat', core.KNEE - 0.04, core.TOP - 0.004, ease=0.023, paint=p_coat,
+                      n=44, rows=22, hang_from=core.WAIST, flare=0.085)
+    slvs = _subj_sleeves(gid, 'wrist', p_coat, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(coat, slvs)
+    capelet = _proud_capelet(f'{gid}_pelerine', p_velvet, [coat] + slvs, width=0.114, drop=0.078, clearance=0.0098)
+    sash_parts = _proud_belt(f'{gid}_sash', p_crimson, [coat, capelet], clearance=0.0092)
+    parts_t = [coat, _stand_collar(gid, p_coat), capelet, *sash_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Gardonz Factor Sea-Green Brocade Mariner Coat', 'torso', parts_t))
 
     # 3. GLOVES: Brocade & brass mariner cuffs
     gid = f'marr_{sex}_factor_cuffs'
-    entries.append(assemble_garment(gid, 'Gardonz Factor Brocade Mariner Cuffs', 'gloves', cul, _bracers(gid, p_velvet, p_gold, length_f=0.44)))
+    entries.append(_subj_assemble(gid, 'Gardonz Factor Brocade Mariner Cuffs', 'gloves', _bracers(gid, p_velvet, p_gold, length_f=0.44)))
 
     # 4. LEGS: Tailored deep-sea wool breeches
     gid = f'marr_{sex}_factor_breeches'
-    entries.append(assemble_garment(gid, 'Gardonz Factor Mariner Breeches', 'legs', cul, trousers(gid, p_breech, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Gardonz Factor Mariner Breeches', 'legs', _subj_trousers(gid, p_breech), legged=True))
 
     # 5. FEET: Brass-buckled deck boots
     gid = f'marr_{sex}_factor_boots'
-    entries.append(assemble_garment(
-        gid, 'Gardonz Factor Brass-Buckled Deck Boots', 'feet', cul,
-        boots(gid, leathery(P('soot', 0.04, fabric='leather.polished')), p_boot, top=0.44, cuff_paint=p_gold, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Gardonz Factor Brass-Buckled Deck Boots', 'feet',
+        boots(gid, leathery(P('soot', 0.04, fabric='leather.polished')), p_boot, top=0.44, cuff_paint=p_gold, ease_top=0.022),
     ))
 
-    # 6. BACK: Crimson boat-cape with cloth chains
+    # 6. BACK: Coat-clearing crimson boat-cape (`stiff=0.88, layer=2, no_conform=True`)
     gid = f'marr_{sex}_factor_cape'
-    entries.append(assemble_garment(
-        gid, 'Gardonz Factor Crimson Boat-Cape', 'back', cul,
-        [_safe_cape(gid, core.CROTCH + 0.06, p_crimson, span=1.50, ease=0.025, flare=0.065)],
+    entries.append(_subj_assemble(
+        gid, 'Gardonz Factor Crimson Boat-Cape', 'back',
+        [_proud_back_cape(gid, core.CROTCH - 0.08, p_crimson, torso_parts=parts_t)],
     ))
     return entries
 
 
 def _build_marr_navigator(sex):
     entries = []
-    cul = 'izani'
     p_oiled = P('deepsea', 0.04, [B('bottom', 0.0, 0.022, 'solid', 'brass')], fabric='cloth.oilskin.tarred_seams')
     p_doublet = P('slate', 0.04, [
         B('bottom', 0.0, 0.034, 'subj_marr_compass', 'brass', 'slate'),
         B('top', 0.0, 0.020, 'solid', 'verdigris'),
     ], fabric='cloth.quilted.diamond')
-    p_vbrass = P('verdigris', 0.03, [B('bottom', 0.0, 0.018, 'solid', 'brass')], fabric='metal.bronze.verdigris')
+    p_vbrass = P('verdigris', 0.03, [
+        B('top', 0.0, 0.020, 'solid', 'brass'),
+        B('bottom', 0.0, 0.052, 'subj_marr_compass', 'brass', 'slate'),
+    ], fabric='metal.bronze.verdigris')
     p_brass = P('brass', 0.03, fabric='metal.bronze')
     p_glass = P('amber', 0.02, fabric='glass.moonglass.leaded')
     p_trous = P('slate', 0.04, fabric='cloth.canvas.oiled')
     p_boot = leathery(P('umber', 0.05, fabric='leather.cuir_bouilli'))
 
-    # 1. HEAD: Oiled bicorne w/ brass sextant-loupe
+    # 1. HEAD: Oiled bicorne w/ brass sextant-loupe (`f_low=-0.08`, `covers_hair=True`)
     gid = f'marr_{sex}_navigator_bicorne'
-    entries.append(assemble_garment(
-        gid, 'Navigadarz Oiled Bicorne & Sextant-Loupe', 'head', cul,
+    entries.append(_subj_assemble(
+        gid, 'Navigadarz Oiled Bicorne & Sextant-Loupe', 'head',
         _cocked_hat(gid, p_oiled, p_oiled, p_brass, style='bicorne', loupe_paint=p_glass), covers_hair=True,
     ))
 
-    # 2. TORSO: Quilted slate weather-doublet w/ verdigris brass scales & pauldrons
+    # 2. TORSO: Single-wall sculpted lamellar verdigris-brass & quilted weather-doublet + proud pauldrons & belt
     gid = f'marr_{sex}_navigator_doublet'
-    parts_t = [
-        torso_tube(f'{gid}_doublet', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.018, p_doublet, n=36, rows=12),
-        sleeves(gid, 'wrist', ease=0.022, paint=p_doublet),
-        *cuirass_plate(gid, p_vbrass, trim_paint=p_brass, style='lamellar', ease=0.024, faulds=2),
-        *articulated_pauldrons(gid, p_vbrass, trim_paint=p_brass, lames=2, haute_piece=False, ease=0.024),
-        pouch_belt(gid, p_boot, p_brass, ease=0.034),
-    ]
-    entries.append(assemble_garment(gid, 'Navigadarz Quilted Weather-Doublet & Brass Scales', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_vbrass, trim_paint=p_brass, style='lamellar', ease=0.023)
+    slvs = _subj_sleeves(gid, 'wrist', p_doublet, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    pauld_parts = _proud_pauldrons(gid, p_vbrass, reach=0.30, ease=0.025, push=0.011)
+    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk], clearance=0.0092, pouch_paint=p_brass)
+    parts_t = [trunk, _stand_collar(gid, p_doublet), *pauld_parts, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Navigadarz Quilted Weather-Doublet & Brass Scales', 'torso', parts_t))
 
     # 3. GLOVES: Oiled leather chart-cuffs
     gid = f'marr_{sex}_navigator_cuffs'
-    entries.append(assemble_garment(gid, 'Navigadarz Oiled Leather Chart-Cuffs', 'gloves', cul, _bracers(gid, p_boot, p_brass, length_f=0.46)))
+    entries.append(_subj_assemble(gid, 'Navigadarz Oiled Leather Chart-Cuffs', 'gloves', _bracers(gid, p_boot, p_brass, length_f=0.46)))
 
     # 4. LEGS: Slate oilskin sea-trousers
     gid = f'marr_{sex}_navigator_trousers'
-    entries.append(assemble_garment(gid, 'Navigadarz Slate Sea-Trousers', 'legs', cul, trousers(gid, p_trous, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Navigadarz Slate Sea-Trousers', 'legs', _subj_trousers(gid, p_trous), legged=True))
 
-    # 5. FEET: Tarred leather sea-boots
+    # 5. FEET: Tarred sea-boots
     gid = f'marr_{sex}_navigator_boots'
-    entries.append(assemble_garment(
-        gid, 'Navigadarz Tarred Sea-Boots', 'feet', cul,
-        boots(gid, leathery(P('soot', 0.05, fabric='leather.cuir_bouilli')), p_boot, top=0.44, cuff_paint=p_brass, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Navigadarz Tarred Sea-Boots', 'feet',
+        boots(gid, leathery(P('soot', 0.05, fabric='leather.cuir_bouilli')), p_boot, top=0.44, cuff_paint=p_brass, ease_top=0.022),
     ))
 
-    # 6. BACK: Dorsal brass ring-astrolabe seated flush on dorsal pad
+    # 6. BACK: Dorsal brass ring-astrolabe seated flush on coat-clearing `_dorsal_pad` (`clearance=0.052`)
     gid = f'marr_{sex}_navigator_astrolabe'
-    p_bk, bk, rgt, up = _dorsal_anchor(0.58)
-    parts_b = [blob(f'{gid}_pad', p_bk + bk * 0.010, (0.088, 0.022, 0.13), p_boot, n=12, rows=5, rigid_joint='Spine2')]
-    c_ast = p_bk + bk * 0.036
-    outer_r = [c_ast + rgt * (0.115 * math.cos(a)) + up * (0.115 * math.sin(a)) for a in np.linspace(0, 2.0 * math.pi, 21)]
-    inner_r = [c_ast + rgt * (0.072 * math.cos(a)) + up * (0.072 * math.sin(a)) + bk * 0.006 for a in np.linspace(0, 2.0 * math.pi, 17)]
-    parts_b.append(tube(f'{gid}_ring_outer', outer_r, 0.011, p_brass, n=10, rigid_joint='Spine2'))
-    parts_b.append(tube(f'{gid}_ring_inner', inner_r, 0.008, p_vbrass, n=10, rigid_joint='Spine2'))
-    parts_b.append(tube(f'{gid}_alidade', [c_ast - rgt * 0.11 - up * 0.06, c_ast, c_ast + rgt * 0.11 + up * 0.06], 0.007, p_brass, n=8, rigid_joint='Spine2'))
-    parts_b.append(rosette(f'{gid}_hub', c_ast + bk * 0.006, bk, rgt, radius=0.024, paint=p_brass, n=12, thick=0.010, rigid_joint='Spine2'))
-    entries.append(assemble_garment(gid, 'Navigadarz Dorsal Brass Ring-Astrolabe', 'back', cul, parts_b))
+    rgt = np.array([-1.0, 0.0, 0.0], dtype=np.float64)
+    up = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    pad, anc = _dorsal_pad(gid, p_boot, z_off=-0.015, pad_size=(0.24, 0.044, 0.25), clearance=0.052)
+    c_ast = anc + BACK_DIR * 0.022
+    outer_r = [c_ast + rgt * (0.112 * math.cos(a)) + up * (0.112 * math.sin(a)) for a in np.linspace(0, 2.0 * math.pi, 21)]
+    inner_r = [c_ast + rgt * (0.070 * math.cos(a)) + up * (0.070 * math.sin(a)) + BACK_DIR * 0.006 for a in np.linspace(0, 2.0 * math.pi, 17)]
+    parts_b = _mark_rigid_dorsal([
+        pad,
+        tube(f'{gid}_ring_outer', outer_r, 0.011, p_brass, n=10, rigid_joint='Spine2'),
+        tube(f'{gid}_ring_inner', inner_r, 0.008, p_vbrass, n=10, rigid_joint='Spine2'),
+        tube(f'{gid}_alidade', [c_ast - rgt * 0.105 - up * 0.055, c_ast, c_ast + rgt * 0.105 + up * 0.055], 0.007, p_brass, n=8, rigid_joint='Spine2'),
+        rosette(f'{gid}_hub', c_ast + BACK_DIR * 0.006, BACK_DIR, rgt, radius=0.024, paint=p_brass, n=12, thick=0.010, rigid_joint='Spine2'),
+    ])
+    entries.append(_subj_assemble(gid, 'Navigadarz Dorsal Brass Ring-Astrolabe', 'back', parts_b))
     return entries
 
 
 def _build_marr_classiarius(sex):
     entries = []
-    cul = 'izani'
-    p_bronze = P('bronze', 0.03, [B('bottom', 0.0, 0.020, 'solid', 'verdigris')], fabric='metal.bronze.verdigris')
+    p_bronze = P('bronze', 0.03, [
+        B('top', 0.0, 0.020, 'solid', 'brass'),
+        B('bottom', 0.0, 0.048, 'subj_marr_stripe', 'deepsea', 'cream'),
+    ], fabric='metal.bronze.verdigris')
     p_brass = P('brass', 0.03, fabric='metal.bronze')
     p_shirt = P('cream', 0.05, [], [PN(0.0, 1.0, 'subj_marr_stripe', 'deepsea', 'cream', 0.18)], fabric='cloth.slops.abaca_stripe')
     p_kilt = leathery(P('deepsea', 0.05, [B('bottom', 0.0, 0.024, 'solid', 'brass')],
@@ -750,118 +1410,117 @@ def _build_marr_classiarius(sex):
     p_navy = P('deepsea', 0.04, [B('bottom', 0.0, 0.044, 'subj_marr_compass', 'brass', 'deepsea')], fabric=WOOL)
     p_breech = P('deepsea', 0.04, fabric=WOOL)
 
-    # 1. HEAD: Sculpted bronze morion-tricorn (curved neck-flange + cheek-guards + cocked brim + crest)
+    # 1. HEAD: Bronze morion-tricorn (`f_low=-0.08`, `covers_hair=True`)
     gid = f'marr_{sex}_classiarius_helm'
-    entries.append(assemble_garment(
-        gid, 'Porta Marr Classiarius Bronze Morion-Tricorn', 'head', cul,
-        _subj_galea(gid, p_bronze, p_brass, crest_paint=p_brass, cheek_guards=True, neck_guard=True, brim_w=0.062, cocked=True),
+    entries.append(_subj_assemble(
+        gid, 'Porta Marr Classiarius Bronze Morion-Tricorn', 'head',
+        _subj_galea(gid, p_bronze, p_brass, crest_paint=p_brass, cheek_guards=True, neck_guard=True, brim_w=0.060, cocked=True),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Salt-stained cuir-bouilli & sculpted verdigris-brass half-lorica over striped subarmalis
+    # 2. TORSO: Single-wall verdigris-brass half-lorica + proud brass gorget + proud pauldrons + proud belt
     gid = f'marr_{sex}_classiarius_lorica'
-    parts_t = [
-        torso_tube(f'{gid}_sub', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.017, p_shirt, n=36, rows=10),
-        sleeves(gid, 'elbow', ease=0.021, paint=p_shirt),
-        *cuirass_plate(gid, p_bronze, trim_paint=p_brass, style='laminar', ease=0.023, faulds=2),
-        *gorget_guard(gid, p_brass, trim_paint=p_bronze, ease=0.024),
-        *articulated_pauldrons(gid, p_bronze, trim_paint=p_brass, lames=2, haute_piece=False, ease=0.024),
-        pouch_belt(gid, p_leather, p_brass, ease=0.034),
-    ]
-    entries.append(assemble_garment(gid, 'Porta Marr Classiarius Verdigris-Brass Half-Lorica', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_bronze, trim_paint=p_brass, style='laminar', ease=0.023)
+    slvs = _subj_sleeves(gid, 'elbow', p_shirt, ease=0.017, ease_end=0.013)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    gorget = _proud_capelet(f'{gid}_gorget', p_brass, [trunk] + slvs, width=0.114, drop=0.078, clearance=0.0098)
+    pauld_parts = _proud_pauldrons(gid, p_bronze, reach=0.30, ease=0.025, push=0.011)
+    belt_parts = _proud_belt(f'{gid}_belt', p_leather, [trunk, gorget], clearance=0.0132, pouch_paint=p_brass)
+    parts_t = [trunk, _stand_collar(gid, p_brass), gorget, *pauld_parts, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Porta Marr Classiarius Verdigris-Brass Half-Lorica', 'torso', parts_t))
 
     # 3. GLOVES: Sculpted verdigris-brass vambraces
     gid = f'marr_{sex}_classiarius_vambraces'
-    entries.append(assemble_garment(
-        gid, 'Porta Marr Classiarius Verdigris Vambraces', 'gloves', cul,
-        sculpted_vambraces(gid, p_bronze, trim_paint=p_brass, couter=True, ease=0.015),
-    ))
+    entries.append(_subj_assemble(gid, 'Porta Marr Classiarius Verdigris Vambraces', 'gloves', _proud_vambraces(gid, p_bronze, trim_paint=p_brass)))
 
-    # 4. LEGS: Striped pteruges kilt over navy breeches
+    # 4. LEGS: Naval pteruges kilt over navy breeches
     gid = f'marr_{sex}_classiarius_kilt'
-    entries.append(assemble_garment(
-        gid, 'Porta Marr Classiarius Naval Pteruges Kilt', 'legs', cul,
-        _pteruges_kilt(gid, p_kilt, p_breech), legged=True,
-    ))
+    entries.append(_subj_assemble(gid, 'Porta Marr Classiarius Naval Pteruges Kilt', 'legs', _subj_pteruges_kilt(gid, p_kilt, p_breech), legged=True))
 
     # 5. FEET: Deck caligae boots
     gid = f'marr_{sex}_classiarius_caligae'
-    entries.append(assemble_garment(
-        gid, 'Porta Marr Classiarius Deck Caligae', 'feet', cul,
-        boots(gid, leathery(P('soot', 0.05, fabric='leather.cuir_bouilli')), p_leather, top=0.38, wraps=3, wrap_paint=p_brass, ease_top=0.008),
+    entries.append(_subj_assemble(
+        gid, 'Porta Marr Classiarius Deck Caligae', 'feet',
+        boots(gid, leathery(P('soot', 0.05, fabric='leather.cuir_bouilli')), p_leather, top=0.38, wraps=3, wrap_paint=p_brass, ease_top=0.022),
     ))
 
-    # 6. BACK: Navy sagum cloak with cloth chains
+    # 6. BACK: Coat-clearing navy sagum cloak
     gid = f'marr_{sex}_classiarius_sagum'
-    entries.append(assemble_garment(
-        gid, 'Porta Marr Classiarius Navy Sagum Cloak', 'back', cul,
-        [_safe_cape(gid, core.KNEE + 0.06, p_navy, span=1.55, ease=0.028, flare=0.068, back_push=0.015)],
+    entries.append(_subj_assemble(
+        gid, 'Porta Marr Classiarius Navy Sagum Cloak', 'back',
+        [_proud_back_cape(gid, core.KNEE + 0.05, p_navy, torso_parts=parts_t)],
     ))
     return entries
 
 
 def _build_marr_corsair(sex):
     entries = []
-    cul = 'izani'
     p_black = P('repblack', 0.04, [B('bottom', 0.0, 0.026, 'subj_marr_hooked_sun', 'gold', 'repblack')], fabric='cloth.velvet.cut')
+    p_bolero_single = P('repblack', 0.04, [
+        B('top', 0.0, 0.022, 'solid', 'gold'),
+        B('bottom', 0.0, 0.055, 'solid', 'cream'),
+        B('bottom', 0.055, 0.082, 'subj_marr_hooked_sun', 'gold', 'repblack'),
+    ], [
+        PN(0.43, 0.57, 'solid', 'cream', 'cream', 1.0),
+        PN(0.41, 0.43, 'solid', 'gold', 'repblack', 1.0),
+        PN(0.57, 0.59, 'solid', 'gold', 'repblack', 1.0),
+    ], fabric='cloth.velvet.cut')
     p_gold = P('gold', 0.02, fabric='metal.gold')
     p_crimson = P('crimson', 0.04, [B('bottom', 0.0, 0.026, 'solid', 'gold')], fabric='cloth.silk')
     p_shirt = P('cream', 0.04, fabric='cloth.linen.sea')
     p_leather = leathery(P('umber', 0.05, [B('bottom', 0.0, 0.018, 'solid', 'gold')], fabric='leather.polished'))
     p_breech = P('charcoal', 0.04, fabric=WOOL)
 
-    # 1. HEAD: Plumed swashbuckler hat w/ gold Hooked-Sun badge
+    # 1. HEAD: Plumed swashbuckler hat (`f_low=-0.08`, `covers_hair=True`)
     gid = f'marr_{sex}_corsair_hat'
-    entries.append(assemble_garment(
-        gid, 'Hooked-Sun Corsair Plumed Swashbuckler Hat', 'head', cul,
+    entries.append(_subj_assemble(
+        gid, 'Hooked-Sun Corsair Plumed Swashbuckler Hat', 'head',
         _cocked_hat(gid, p_black, p_black, p_gold, style='swash', plume_paint=p_crimson), covers_hair=True,
     ))
 
-    # 2. TORSO: Embroidered corsair bolero w/ pistol-brace baldric over linen shirt
+    # 2. TORSO: Single-wall embroidered bolero & sea-linen shirt + proud pistol-brace sash + proud crimson waist sash
     gid = f'marr_{sex}_corsair_bolero'
-    parts_t = [
-        torso_tube(f'{gid}_shirt', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.018, p_shirt, n=36, rows=12),
-        sleeves(gid, 'wrist', ease=0.024, paint=p_shirt),
-        torso_tube(f'{gid}_bolero', core.WAIST + 0.02, core.SHOULDER + 0.008, 0.024, p_black, n=36, rows=10),
-        crossed_sash(f'{gid}_pistol_brace', p_leather, width=0.075, ease=0.030),
-        belt_sash(f'{gid}_sash', core.WAIST - 0.035, core.WAIST + 0.035, p_crimson, ease=0.030),
-    ]
-    parts_t.extend(_pectoral_boss(gid, p_gold, p_black, radius=0.034, clearance=0.034))
-    entries.append(assemble_garment(gid, 'Hooked-Sun Corsair Embroidered Bolero & Pistol-Brace', 'torso', cul, parts_t))
+    trunk = torso_tube(f'{gid}_trunk', core.TOP - 0.004, core.WAIST - 0.055, ease=0.022, paint=p_bolero_single, n=44)
+    slvs = _subj_sleeves(gid, 'wrist', p_shirt, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    brace = _proud_crossed_sash(f'{gid}_pistol_brace', p_leather, [trunk] + slvs, width=0.062, clearance=0.0095)
+    sash_parts = _proud_belt(f'{gid}_sash', p_crimson, [trunk, brace], clearance=0.0092)
+    boss_parts = _proud_pectoral_boss(gid, [trunk, brace], p_gold, p_black, radius=0.034)
+    parts_t = [trunk, _stand_collar(gid, p_shirt), brace, *sash_parts, *boss_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Hooked-Sun Corsair Embroidered Bolero & Pistol-Brace', 'torso', parts_t))
 
     # 3. GLOVES: Leather & gold privateer cuffs
     gid = f'marr_{sex}_corsair_cuffs'
-    entries.append(assemble_garment(gid, 'Hooked-Sun Corsair Privateer Cuffs', 'gloves', cul, _bracers(gid, p_leather, p_gold, length_f=0.45)))
+    entries.append(_subj_assemble(gid, 'Hooked-Sun Corsair Privateer Cuffs', 'gloves', _bracers(gid, p_leather, p_gold, length_f=0.45)))
 
-    # 4. LEGS: Tailored dark breeches w/ crimson hip-sash accents
+    # 4. LEGS: Tailored dark breeches
     gid = f'marr_{sex}_corsair_breeches'
-    entries.append(assemble_garment(gid, 'Hooked-Sun Corsair Crimson-Sash Breeches', 'legs', cul, trousers(gid, p_breech, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Hooked-Sun Corsair Crimson-Sash Breeches', 'legs', _subj_trousers(gid, p_breech), legged=True))
 
-    # 5. FEET: Turned-cuff swashbuckler deck boots
+    # 5. FEET: Turned-cuff swashbuckler boots
     gid = f'marr_{sex}_corsair_boots'
-    entries.append(assemble_garment(
-        gid, 'Hooked-Sun Corsair Turned-Cuff Boots', 'feet', cul,
-        boots(gid, leathery(P('soot', 0.04, fabric='leather.polished')), p_leather, top=0.46, cuff_paint=p_crimson, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Hooked-Sun Corsair Turned-Cuff Boots', 'feet',
+        boots(gid, leathery(P('soot', 0.04, fabric='leather.polished')), p_leather, top=0.46, cuff_paint=p_crimson, ease_top=0.022),
     ))
 
-    # 6. BACK: Black & gold half-cape with cloth chains
+    # 6. BACK: Coat-clearing black & gold corsair cape
     gid = f'marr_{sex}_corsair_cape'
-    entries.append(assemble_garment(
-        gid, 'Hooked-Sun Corsair Black & Gold Half-Cape', 'back', cul,
-        [_safe_cape(gid, core.CROTCH + 0.06, p_black, span=1.42, ease=0.025, flare=0.064)],
+    entries.append(_subj_assemble(
+        gid, 'Hooked-Sun Corsair Black & Gold Half-Cape', 'back',
+        [_proud_back_cape(gid, core.CROTCH - 0.08, p_black, torso_parts=parts_t)],
     ))
     return entries
 
 
 # ===========================================================================================================
-# REGION 3: TALIA (`talia`, 4 TIERS)
+# REGION 3: TALIA (`talia`, 4 TIERS: 20..23)
 # ===========================================================================================================
 def _build_tal_scholar(sex):
     entries = []
-    cul = 'izani'
     p_burg = P('wine', 0.04, [B('bottom', 0.0, 0.032, 'subj_talia_loros', 'gold', 'wine')], fabric='cloth.velvet.cut')
     p_gown = P('charcoal', 0.04, [
-        B('bottom', 0.0, 0.052, 'subj_talia_loros', 'gold', 'charcoal'),
+        B('bottom', 0.0, 0.054, 'subj_talia_loros', 'gold', 'charcoal'),
         B('top', 0.0, 0.024, 'solid', 'wine'),
     ], fabric=WOOL)
     p_fur = P('sable', 0.06, fabric='fur.sable.sheared')
@@ -870,65 +1529,62 @@ def _build_tal_scholar(sex):
     p_trous = P('charcoal', 0.04, fabric=WOOL)
     p_shoe = leathery(P('umber', 0.04, [B('top', 0.0, 0.016, 'solid', 'silver')], fabric='leather.polished'))
 
-    # 1. HEAD: Burgundy velvet birretta w/ silver rose-star brooch
+    # 1. HEAD: Burgundy velvet birretta (`f_low=-0.08`, `covers_hair=True`)
     gid = f'tal_{sex}_scholar_birretta'
     hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
-    bowl = head_rings(f'{gid}_bowl', 0.59, 1.14, 0.017, p_burg, n=36, rows=12, apex=True)
-    # Four-ridged scholarly birretta crown band
-    band = crown_band(f'{gid}_band', p_burg, 0.59, 0.72, ease=0.022, flare=0.008, rows=4, n=36)
-    p_f, out_f = _ring_pt_along(band.P[1], fwd)
+    bowl = _subj_skullcap_crown(f'{gid}_bowl', p_burg, f_brow=0.61, f_low=-0.08, high=1.15, ease=0.019, bulge=0.012)
+    cb = crown_band(f'{gid}_band', p_burg, 0.61, 0.73, ease=0.022, flare=0.008, rows=4, n=38)
+    p_f, out_f = _ring_pt_along(cb.P[1], fwd)
     s_f = np.cross(up, out_f)
     s_f /= max(np.linalg.norm(s_f), 1e-6)
     parts_h = [
-        bowl, band,
-        rosette(f'{gid}_brooch', p_f + out_f * 0.004, out_f, s_f, radius=0.018, paint=p_silver, n=12, thick=0.007, rigid_joint='Head'),
+        bowl, cb,
+        rosette(f'{gid}_brooch', p_f + out_f * 0.004, out_f, s_f, radius=0.017, paint=p_silver, n=12, thick=0.007, rigid_joint='Head'),
     ]
-    entries.append(assemble_garment(gid, 'University of Talia Velvet Birretta', 'head', cul, parts_h, covers_hair=True))
+    entries.append(_subj_assemble(gid, 'University of Talia Velvet Birretta', 'head', parts_h, covers_hair=True))
 
-    # 2. TORSO: Charcoal/burgundy scholar gown w/ gold-meander clavi & fur collar
+    # 2. TORSO: Knee-length (`KNEE - 0.04`, `long=True`) jurist gown + proud fur pellegrine + proud burgundy belt
     gid = f'tal_{sex}_scholar_gown'
-    parts_t = [
-        torso_tube(f'{gid}_gown', core.KNEE + 0.02, core.SHOULDER + 0.01, 0.025, p_gown,
-                   n=40, rows=20, hang_from=core.WAIST, flare=0.072),
-        sleeves(gid, 'wrist', ease=0.024, paint=p_gown),
-        collar_disc(f'{gid}_fur_collar', 0.125, p_fur, drop=0.075, rows=7, n=36, ease=0.026),
-        belt_sash(f'{gid}_belt', core.WAIST - 0.032, core.WAIST + 0.032, p_burg, ease=0.031),
-    ]
-    entries.append(assemble_garment(gid, 'University of Talia Jurist Gown & Fur Pellegrine', 'torso', cul, parts_t))
+    gown = torso_tube(f'{gid}_gown', core.KNEE - 0.04, core.TOP - 0.004, ease=0.023, paint=p_gown,
+                      n=44, rows=22, hang_from=core.WAIST, flare=0.082)
+    slvs = _subj_sleeves(gid, 'wrist', p_gown, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(gown, slvs)
+    fur_col = _proud_capelet(f'{gid}_fur_collar', p_fur, [gown] + slvs, width=0.118, drop=0.082, clearance=0.0098)
+    belt_parts = _proud_belt(f'{gid}_belt', p_burg, [gown, fur_col], clearance=0.0092)
+    parts_t = [gown, _stand_collar(gid, p_burg), fur_col, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'University of Talia Jurist Gown & Fur Pellegrine', 'torso', parts_t))
 
     # 3. GLOVES: Velvet & silver-trim cuffs
     gid = f'tal_{sex}_scholar_cuffs'
-    entries.append(assemble_garment(gid, 'University of Talia Velvet Jurist Cuffs', 'gloves', cul, _bracers(gid, p_burg, p_silver, length_f=0.42)))
+    entries.append(_subj_assemble(gid, 'University of Talia Velvet Jurist Cuffs', 'gloves', _bracers(gid, p_burg, p_silver, length_f=0.42)))
 
-    # 4. LEGS: Tailored charcoal scholar trousers
+    # 4. LEGS: Charcoal scholar hose
     gid = f'tal_{sex}_scholar_trousers'
-    entries.append(assemble_garment(gid, 'University of Talia Charcoal Hose', 'legs', cul, trousers(gid, p_trous, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'University of Talia Charcoal Hose', 'legs', _subj_trousers(gid, p_trous), legged=True))
 
     # 5. FEET: Laced highland scholar shoes
     gid = f'tal_{sex}_scholar_shoes'
-    entries.append(assemble_garment(
-        gid, 'University of Talia Laced Scholar Shoes', 'feet', cul,
-        boots(gid, leathery(P('soot', 0.04, fabric='leather.polished')), p_shoe, top=0.28, cuff_paint=p_silver, ease_top=0.008),
+    entries.append(_subj_assemble(
+        gid, 'University of Talia Laced Scholar Shoes', 'feet',
+        boots(gid, leathery(P('soot', 0.04, fabric='leather.polished')), p_shoe, top=0.28, cuff_paint=p_silver, ease_top=0.020),
     ))
 
-    # 6. BACK: Chained Keepwell codex satchel
+    # 6. BACK: Chained Keepwell codex satchel on `_dorsal_pad` (`clearance=0.052`)
     gid = f'tal_{sex}_scholar_codex'
-    entries.append(assemble_garment(
-        gid, 'University of Talia Chained Keepwell Codex Satchel', 'back', cul,
-        _dorsal_pack(gid, p_burg, p_gold, p_shoe, size=(0.105, 0.048, 0.135)),
+    entries.append(_subj_assemble(
+        gid, 'University of Talia Chained Keepwell Codex Satchel', 'back',
+        _dorsal_pack(gid, p_burg, p_gold, p_shoe, size=(0.175, 0.078, 0.21)),
     ))
     return entries
 
 
 def _build_tal_toll_baron(sex):
     entries = []
-    cul = 'izani'
     p_plum = P('plum', 0.04, [
-        B('bottom', 0.0, 0.052, 'subj_talia_loros', 'gold', 'plum'),
+        B('bottom', 0.0, 0.054, 'subj_talia_loros', 'gold', 'plum'),
         B('top', 0.0, 0.025, 'solid', 'gold'),
     ], fabric='cloth.velvet.cut')
     p_fur = P('sable', 0.06, fabric='fur.sable.sheared')
-    p_lynx = P('snowleopard', 0.06, fabric='fur.wolf')
     p_gold = P('gold', 0.02, fabric='metal.gold')
     p_niello = P('charcoal', 0.03, [], [PN(0.0, 1.0, 'subj_talia_damascene', 'gold', 'charcoal', 0.16)], fabric='metal.steel')
     p_orange = P('sunorange', 0.04, [
@@ -938,129 +1594,123 @@ def _build_tal_toll_baron(sex):
     p_cream = P('cream', 0.04, fabric=WOOL)
     p_boot = leathery(P('wine', 0.04, [B('top', 0.0, 0.020, 'solid', 'gold')], fabric='leather.polished'))
 
-    # 1. HEAD: Sable-trimmed brocade crown-hat
+    # 1. HEAD: Sable-trimmed brocade crown-hat (`f_low=-0.08`, `covers_hair=True`)
     gid = f'tal_{sex}_baron_hat'
-    bowl = head_rings(f'{gid}_bowl', 0.59, 1.15, 0.017, p_plum, n=36, rows=12, apex=True)
-    fur_rim = crown_band(f'{gid}_sable_rim', p_fur, 0.58, 0.72, ease=0.024, flare=0.008, rows=5, n=36)
     hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
+    bowl = _subj_skullcap_crown(f'{gid}_bowl', p_plum, f_brow=0.61, f_low=-0.08, high=1.16, ease=0.019, bulge=0.014)
+    fur_rim = crown_band(f'{gid}_sable_rim', p_fur, 0.61, 0.74, ease=0.023, flare=0.008, rows=5, n=38)
     p_f, out_f = _ring_pt_along(fur_rim.P[2], fwd)
     s_f = np.cross(up, out_f)
     s_f /= max(np.linalg.norm(s_f), 1e-6)
     parts_h = [
         bowl, fur_rim,
-        rosette(f'{gid}_badge', p_f + out_f * 0.004, out_f, s_f, radius=0.020, paint=p_gold, n=12, thick=0.008, rigid_joint='Head'),
+        rosette(f'{gid}_badge', p_f + out_f * 0.004, out_f, s_f, radius=0.019, paint=p_gold, n=12, thick=0.008, rigid_joint='Head'),
     ]
-    entries.append(assemble_garment(gid, 'Talia Toll-Baron Sable-Trimmed Crown-Hat', 'head', cul, parts_h, covers_hair=True))
+    entries.append(_subj_assemble(gid, 'Talia Toll-Baron Sable-Trimmed Crown-Hat', 'head', parts_h, covers_hair=True))
 
-    # 2. TORSO: Plum-velvet & gold-jali dalmatica w/ niello collar chain
+    # 2. TORSO: Knee-length (`KNEE - 0.04`, `long=True`) plum-velvet dalmatica + proud niello collar + proud gold belt
     gid = f'tal_{sex}_baron_dalmatica'
-    parts_t = [
-        torso_tube(f'{gid}_dalmatica', core.KNEE + 0.03, core.SHOULDER + 0.01, 0.026, p_plum,
-                   n=40, rows=20, hang_from=core.WAIST, flare=0.075),
-        sleeves(gid, 'wrist', ease=0.025, paint=p_plum),
-        collar_disc(f'{gid}_niello_collar', 0.115, p_niello, drop=0.068, rows=6, n=36, ease=0.027),
-        belt_sash(f'{gid}_belt', core.WAIST - 0.035, core.WAIST + 0.035, p_gold, ease=0.032),
-    ]
-    parts_t.extend(_pectoral_boss(gid, p_gold, p_niello, radius=0.042, clearance=0.030))
-    entries.append(assemble_garment(gid, 'Talia Toll-Baron Plum-Velvet & Niello Dalmatica', 'torso', cul, parts_t))
+    dalm = torso_tube(f'{gid}_dalmatica', core.KNEE - 0.04, core.TOP - 0.004, ease=0.023, paint=p_plum,
+                      n=44, rows=22, hang_from=core.WAIST, flare=0.085)
+    slvs = _subj_sleeves(gid, 'wrist', p_plum, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(dalm, slvs)
+    niello_col = _proud_capelet(f'{gid}_niello_collar', p_niello, [dalm] + slvs, width=0.114, drop=0.076, clearance=0.0098)
+    belt_parts = _proud_belt(f'{gid}_belt', p_gold, [dalm, niello_col], clearance=0.0092)
+    boss_parts = _proud_pectoral_boss(gid, [dalm, niello_col], p_gold, p_niello, radius=0.040)
+    parts_t = [dalm, _stand_collar(gid, p_gold), niello_col, *belt_parts, *boss_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Talia Toll-Baron Plum-Velvet & Niello Dalmatica', 'torso', parts_t))
 
     # 3. GLOVES: Gilded filigree cuffs
     gid = f'tal_{sex}_baron_cuffs'
-    entries.append(assemble_garment(gid, 'Talia Toll-Baron Gilded Filigree Cuffs', 'gloves', cul, _bracers(gid, p_plum, p_gold, length_f=0.44)))
+    entries.append(_subj_assemble(gid, 'Talia Toll-Baron Gilded Filigree Cuffs', 'gloves', _bracers(gid, p_plum, p_gold, length_f=0.44)))
 
     # 4. LEGS: Tailored cream aristocratic breeches
     gid = f'tal_{sex}_baron_breeches'
-    entries.append(assemble_garment(gid, 'Talia Toll-Baron Tailored Breeches', 'legs', cul, trousers(gid, p_cream, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Talia Toll-Baron Tailored Breeches', 'legs', _subj_trousers(gid, p_cream), legged=True))
 
     # 5. FEET: Gilded wine-leather dress boots
     gid = f'tal_{sex}_baron_boots'
-    entries.append(assemble_garment(
-        gid, 'Talia Toll-Baron Gilded Dress Boots', 'feet', cul,
-        boots(gid, leathery(P('umber', 0.04, fabric='leather.polished')), p_boot, top=0.44, cuff_paint=p_gold, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Talia Toll-Baron Gilded Dress Boots', 'feet',
+        boots(gid, leathery(P('umber', 0.04, fabric='leather.polished')), p_boot, top=0.44, cuff_paint=p_gold, ease_top=0.022),
     ))
 
-    # 6. BACK: Lynx-trimmed #e07a2a paludamentum with cloth chains
+    # 6. BACK: Coat-clearing lynx-trimmed paludamentum
     gid = f'tal_{sex}_baron_mantle'
-    entries.append(assemble_garment(
-        gid, 'Talia Toll-Baron Lynx-Trimmed Paludamentum', 'back', cul,
-        [_safe_cape(gid, core.KNEE + 0.04, p_orange, span=1.65, ease=0.026, flare=0.072)],
+    entries.append(_subj_assemble(
+        gid, 'Talia Toll-Baron Lynx-Trimmed Paludamentum', 'back',
+        [_proud_back_cape(gid, core.KNEE + 0.04, p_orange, torso_parts=parts_t)],
     ))
     return entries
 
 
 def _build_tal_pass_guard(sex):
     entries = []
-    cul = 'izani'
-    p_blued = P('deepsea', 0.03, [B('bottom', 0.0, 0.022, 'solid', 'gold')],
-                [PN(0.0, 1.0, 'subj_talia_damascene', 'gold', 'deepsea', 0.18)], fabric='armor.scale.squamata')
+    p_blued = P('deepsea', 0.03, [
+        B('top', 0.0, 0.020, 'solid', 'gold'),
+        B('bottom', 0.0, 0.046, 'subj_talia_loros', 'gold', 'wine'),
+    ], [PN(0.0, 1.0, 'subj_talia_damascene', 'gold', 'deepsea', 0.18)], fabric='armor.scale.squamata')
     p_gold = P('gold', 0.02, fabric='metal.gold')
     p_plume = P('sunorange', 0.04, [B('top', 0.0, 0.030, 'solid', 'cream')], fabric='plumage.feathers.raptor')
     p_burg = P('wine', 0.04, [B('bottom', 0.0, 0.030, 'subj_talia_loros', 'gold', 'wine')], fabric='cloth.velvet.cut')
-    p_kilt = leathery(P('wine', 0.04, [B('bottom', 0.0, 0.024, 'solid', 'gold')],
+    p_kilt = leathery(P('wine', 0.04, [B('bottom', 0.0, 0.028, 'solid', 'gold')],
                         [PN(0.0, 1.0, 'subj_pteruges_strip', 'gold', 'wine', 0.16)], fabric='leather.pteruges.studded'))
     p_cream = P('cream', 0.04, fabric=WOOL)
     p_boot = leathery(P('wine', 0.04, fabric='leather.polished'))
 
-    # 1. HEAD: Blued-steel & gold Attic plumed galea (curved neck-flange, NO rear cylinder!)
+    # 1. HEAD: Blued-steel & gold Attic plumed galea (`f_low=-0.08`, `covers_hair=True`)
     gid = f'tal_{sex}_pass_galea'
-    entries.append(assemble_garment(
-        gid, 'Talia Pass-Guard Blued-Steel Attic Galea', 'head', cul,
+    entries.append(_subj_assemble(
+        gid, 'Talia Pass-Guard Blued-Steel Attic Galea', 'head',
         _subj_galea(gid, p_blued, p_gold, crest_paint=p_plume, cheek_guards=True, neck_guard=True),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Sculpted blued-steel & gilded lorica squamata over burgundy velvet subarmalis
+    # 2. TORSO: Single-wall damascened lorica squamata + proud gilded gorget + proud pauldrons + proud gold belt
     gid = f'tal_{sex}_pass_squamata'
-    parts_t = [
-        torso_tube(f'{gid}_sub', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.017, p_burg, n=36, rows=10),
-        sleeves(gid, 'elbow', ease=0.021, paint=p_burg),
-        *cuirass_plate(gid, p_blued, trim_paint=p_gold, style='lamellar', ease=0.024, faulds=3),
-        *gorget_guard(gid, p_blued, trim_paint=p_gold, ease=0.025),
-        *articulated_pauldrons(gid, p_blued, trim_paint=p_gold, lames=3, haute_piece=True, ease=0.025),
-        belt_sash(f'{gid}_belt', core.WAIST - 0.035, core.WAIST + 0.035, p_gold, ease=0.035),
-    ]
-    parts_t.extend(_pectoral_boss(gid, p_gold, p_blued, radius=0.048, clearance=0.036))
-    entries.append(assemble_garment(gid, 'Talia Pass-Guard Damascened Lorica Squamata', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_blued, trim_paint=p_gold, style='lamellar', ease=0.023)
+    slvs = _subj_sleeves(gid, 'gauntlet', p_burg, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    gorget = _proud_capelet(f'{gid}_gorget', p_gold, [trunk] + slvs, width=0.116, drop=0.080, clearance=0.0098)
+    pauld_parts = _proud_pauldrons(gid, p_blued, reach=0.32, ease=0.026, push=0.011)
+    belt_parts = _proud_belt(f'{gid}_belt', p_gold, [trunk, gorget], clearance=0.0132)
+    boss_parts = _proud_pectoral_boss(gid, [trunk, gorget], p_gold, p_blued, radius=0.044)
+    parts_t = [trunk, _stand_collar(gid, p_gold), gorget, *pauld_parts, *belt_parts, *boss_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Talia Pass-Guard Damascened Lorica Squamata', 'torso', parts_t))
 
-    # 3. GLOVES: Gilded blued-steel vambraces & articulated gauntlets
+    # 3. GLOVES: Wrist-sealed gilded blued-steel gauntlets
     gid = f'tal_{sex}_pass_vambraces'
-    entries.append(assemble_garment(
-        gid, 'Talia Pass-Guard Gilded Vambraces', 'gloves', cul,
-        full_gloves(gid, p_blued, p_gold, p_burg)
-        + sculpted_vambraces(gid, p_blued, trim_paint=p_gold, couter=True, ease=0.016),
+    entries.append(_subj_assemble(
+        gid, 'Talia Pass-Guard Gilded Vambraces', 'gloves',
+        _sealed_full_gloves(gid, p_blued, p_gold, finger_paint=p_burg, f0=0.46, ease=0.018),
     ))
 
-    # 4. LEGS: Burgundy velvet pteruges kilt & hinged tassets over cream breeches
+    # 4. LEGS: Burgundy velvet & gold pteruges kilt over cream breeches
     gid = f'tal_{sex}_pass_pteruges'
-    entries.append(assemble_garment(
-        gid, 'Talia Pass-Guard Velvet Pteruges & Tassets', 'legs', cul,
-        _pteruges_kilt(gid, p_kilt, p_cream)
-        + hinged_tassets(gid, p_blued, trim_paint=p_gold, lames=3, ease=0.027),
-        legged=True,
-    ))
+    entries.append(_subj_assemble(gid, 'Talia Pass-Guard Velvet Pteruges & Tassets', 'legs', _subj_pteruges_kilt(gid, p_kilt, p_cream), legged=True))
 
-    # 5. FEET: Sculpted gilded greaves & poleyns over low boots
+    # 5. FEET: Gilded blued-steel greave-boots
     gid = f'tal_{sex}_pass_greaves'
-    entries.append(assemble_garment(
-        gid, 'Talia Pass-Guard Gilded Acanthus Greaves', 'feet', cul,
-        boots(gid, p_boot, p_gold, top=0.34, ease_top=0.010)
-        + sculpted_greaves(gid, p_blued, trim_paint=p_gold, poleyn=True, ease=0.016),
+    entries.append(_subj_assemble(
+        gid, 'Talia Pass-Guard Gilded Acanthus Greaves', 'feet',
+        boots(gid, p_boot, _ensure_metal(p_blued, 'metal.steel'), top=0.46, cuff_paint=p_gold, wraps=2, wrap_paint=p_gold, ease_top=0.022),
     ))
 
-    # 6. BACK: Burgundy & gold pass-guard cloak with cloth chains
+    # 6. BACK: Coat-clearing burgundy pass-guard cloak
     gid = f'tal_{sex}_pass_cloak'
-    entries.append(assemble_garment(
-        gid, 'Talia Pass-Guard Burgundy Cloak', 'back', cul,
-        [_safe_cape(gid, core.KNEE + 0.04, p_burg, span=1.60, ease=0.028, flare=0.070, back_push=0.016)],
+    entries.append(_subj_assemble(
+        gid, 'Talia Pass-Guard Burgundy Cloak', 'back',
+        [_proud_back_cape(gid, core.KNEE + 0.04, p_burg, torso_parts=parts_t)],
     ))
     return entries
 
 
 def _build_tal_highland_auxilia(sex):
     entries = []
-    cul = 'izani'
-    p_steel = P('steel', 0.03, [B('bottom', 0.0, 0.020, 'solid', 'silver')],
-                [PN(0.0, 1.0, 'subj_talia_damascene', 'silver', 'steel', 0.16)], fabric='metal.steel.brushed')
+    p_steel = P('steel', 0.03, [
+        B('top', 0.0, 0.020, 'solid', 'silver'),
+        B('bottom', 0.0, 0.052, 'subj_talia_loros', 'silver', 'loden'),
+    ], [PN(0.0, 1.0, 'subj_talia_damascene', 'silver', 'steel', 0.16)], fabric='metal.steel.brushed')
     p_silver = P('silver', 0.02, fabric='metal.steel.brushed')
     p_wolf = P('fur', 0.06, fabric='fur.wolf')
     p_ram = P('snowleopard', 0.06, [B('bottom', 0.0, 0.030, 'subj_talia_loros', 'gold', 'snowleopard')], fabric='fur.wolf')
@@ -1068,124 +1718,126 @@ def _build_tal_highland_auxilia(sex):
     p_braccae = P('heather', 0.05, fabric='cloth.wool.fulled')
     p_boot = leathery(P('umber', 0.05, fabric='leather.cuir_bouilli'))
 
-    # 1. HEAD: Silver-inlaid fur-trimmed spangenhelm
+    # 1. HEAD: Silver-inlaid fur-trimmed spangenhelm (`f_low=-0.08`, `covers_hair=True`)
     gid = f'tal_{sex}_auxilia_spangenhelm'
-    entries.append(assemble_garment(
-        gid, 'Talia Highland Auxilia Fur-Trimmed Spangenhelm', 'head', cul,
+    entries.append(_subj_assemble(
+        gid, 'Talia Highland Auxilia Fur-Trimmed Spangenhelm', 'head',
         _subj_galea(gid, p_steel, p_silver, crest_paint=None, cheek_guards=True, neck_guard=True, fur_band_paint=p_wolf),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Sculpted damascened mirror-pectoral & mail over quilted mountain coat
+    # 2. TORSO: Single-wall damascened mirror-cuirass & quilted mountain coat + proud wolf-fur capelet + belt
     gid = f'tal_{sex}_auxilia_coat'
-    parts_t = [
-        torso_tube(f'{gid}_coat', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.018, p_coat, n=36, rows=12),
-        sleeves(gid, 'wrist', ease=0.023, paint=p_coat),
-        *cuirass_plate(gid, p_steel, trim_paint=p_silver, style='musculata', ease=0.024, faulds=2),
-        *articulated_pauldrons(gid, p_steel, trim_paint=p_silver, lames=2, haute_piece=False, ease=0.024),
-        pouch_belt(gid, p_boot, p_silver, ease=0.034),
-    ]
-    parts_t.extend(_pectoral_boss(gid, p_silver, p_steel, radius=0.052, clearance=0.036))
-    entries.append(assemble_garment(gid, 'Talia Highland Auxilia Damascened Mirror-Pectoral & Coat', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_steel, trim_paint=p_silver, style='musculata', ease=0.023)
+    slvs = _subj_sleeves(gid, 'wrist', p_coat, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    pelt = _proud_capelet(f'{gid}_wolf_collar', p_wolf, [trunk] + slvs, width=0.114, drop=0.078, clearance=0.0098)
+    pauld_parts = _proud_pauldrons(gid, p_steel, reach=0.30, ease=0.025, push=0.011)
+    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk, pelt], clearance=0.0092, pouch_paint=p_silver)
+    boss_parts = _proud_pectoral_boss(gid, [trunk, pelt], p_silver, p_steel, radius=0.046)
+    parts_t = [trunk, _stand_collar(gid, p_coat), pelt, *pauld_parts, *belt_parts, *boss_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Talia Highland Auxilia Damascened Mirror-Pectoral & Coat', 'torso', parts_t))
 
     # 3. GLOVES: Sculpted steel & silver-inlaid bracers
     gid = f'tal_{sex}_auxilia_bracers'
-    entries.append(assemble_garment(
-        gid, 'Talia Highland Auxilia Damascened Bracers', 'gloves', cul,
-        sculpted_vambraces(gid, p_steel, trim_paint=p_silver, couter=True, ease=0.015),
-    ))
+    entries.append(_subj_assemble(gid, 'Talia Highland Auxilia Damascened Bracers', 'gloves', _proud_vambraces(gid, p_steel, trim_paint=p_silver)))
 
     # 4. LEGS: Highland wool braccae
     gid = f'tal_{sex}_auxilia_braccae'
-    entries.append(assemble_garment(gid, 'Talia Highland Wool Braccae', 'legs', cul, trousers(gid, p_braccae, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Talia Highland Wool Braccae', 'legs', _subj_trousers(gid, p_braccae), legged=True))
 
     # 5. FEET: Fur-cuffed mountain boots
     gid = f'tal_{sex}_auxilia_boots'
-    entries.append(assemble_garment(
-        gid, 'Talia Highland Fur-Cuffed Mountain Boots', 'feet', cul,
-        boots(gid, leathery(P('soot', 0.05, fabric='leather.cuir_bouilli')), p_boot, top=0.44, cuff_paint=p_wolf, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Talia Highland Fur-Cuffed Mountain Boots', 'feet',
+        boots(gid, leathery(P('soot', 0.05, fabric='leather.cuir_bouilli')), p_boot, top=0.44, cuff_paint=p_wolf, ease_top=0.022),
     ))
 
-    # 6. BACK: Ram-pelt highland sagum with cloth chains
+    # 6. BACK: Coat-clearing ram-pelt highland sagum
     gid = f'tal_{sex}_auxilia_sagum'
-    entries.append(assemble_garment(
-        gid, 'Talia Highland Ram-Pelt Sagum', 'back', cul,
-        [_safe_cape(gid, core.CROTCH + 0.05, p_ram, span=1.55, ease=0.026, flare=0.068)],
+    entries.append(_subj_assemble(
+        gid, 'Talia Highland Ram-Pelt Sagum', 'back',
+        [_proud_back_cape(gid, core.CROTCH - 0.08, p_ram, torso_parts=parts_t)],
     ))
     return entries
 
 
 # ===========================================================================================================
-# REGION 4: PYLON (`pylon`, 4 TIERS)
+# REGION 4: PYLON (`pylon`, 4 TIERS: 24..27)
 # ===========================================================================================================
 def _build_pyl_salvager(sex):
     entries = []
-    cul = 'izani'
     p_wrap = P('rustred', 0.05, [B('bottom', 0.0, 0.022, 'solid', 'ochre')], fabric=COTTON)
     p_brass = P('brass', 0.03, fabric='metal.bronze')
     p_amber = P('amber', 0.02, fabric='glass.moonglass.leaded')
     p_tarp = P('dunesand', 0.06, [B('bottom', 0.0, 0.024, 'subj_pylon_caution', 'sunorange', 'dunesand')], fabric='cloth.canvas.oiled')
+    p_tire_vest = leathery(P('charcoal', 0.06, [
+        B('top', 0.0, 0.022, 'solid', 'rustred'),
+        B('bottom', 0.0, 0.052, 'subj_pylon_caution', 'sunorange', 'dunesand'),
+    ], [PN(0.0, 1.0, 'subj_pylon_tread', 'iron', 'charcoal', 0.20)], fabric='rubber.tyre'))
     p_tire = leathery(P('charcoal', 0.06, [], [PN(0.0, 1.0, 'subj_pylon_tread', 'iron', 'charcoal', 0.20)], fabric='rubber.tyre'))
     p_hex = P('ancient', 0.04, [], [PN(0.0, 1.0, 'subj_pylon_hex_grille', 'rust', 'ancient', 0.16)], fabric='armor.salvage.tread_plate')
     p_cargo = P('ochre', 0.05, fabric='cloth.canvas.duck.army')
     p_copper = P('copper', 0.03, fabric='metal.bronze')
     p_boot = leathery(P('umber', 0.05, fabric='rubber.tyre'))
 
-    # 1. HEAD: Red-ochre desert wrap + brass welding goggles
+    # 1. HEAD: Desert wrap coif (`f_low=-0.08`, zero collar bleed) + brass welding goggles
     gid = f'pyl_{sex}_salvager_wrap'
-    hd = hood(gid, p_wrap, ease=0.018, ease_low=0.028, open_front=0.95, low=-0.16)
-    band = crown_band(f'{gid}_strap', p_boot, 0.60, 0.67, ease=0.022, rows=3, n=36)
     hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
-    parts_h = [hd, band]
+    coif = _subj_skullcap_crown(f'{gid}_coif', p_wrap, f_brow=0.61, f_low=-0.08, high=1.14, ease=0.019, bulge=0.010)
+    cb = crown_band(f'{gid}_strap', p_boot, 0.61, 0.69, ease=0.022, rows=4, n=38)
+    parts_h = [coif, cb]
     for sgn, tag in ((-1.0, 'L'), (1.0, 'R')):
-        p_g, out_g = _ring_pt_along(band.P[1], fwd * 0.90 + rgt * (sgn * 0.42))
+        p_g, out_g = _ring_pt_along(cb.P[1], fwd * 0.90 + rgt * (sgn * 0.42))
         s_g = np.cross(up, out_g)
         s_g /= max(np.linalg.norm(s_g), 1e-6)
-        parts_h.append(rosette(f'{gid}_gog_rim_{tag}', p_g + out_g * 0.004, out_g, s_g, radius=0.020, paint=p_brass, n=12, thick=0.009, rigid_joint='Head'))
-        parts_h.append(rosette(f'{gid}_gog_lens_{tag}', p_g + out_g * 0.008, out_g, s_g, radius=0.015, paint=p_amber, n=12, thick=0.006, rigid_joint='Head'))
-    entries.append(assemble_garment(gid, 'Pylon Salvager Desert Wrap & Welding Goggles', 'head', cul, parts_h, covers_hair=True))
+        parts_h.append(rosette(f'{gid}_gog_rim_{tag}', p_g + out_g * 0.004, out_g, s_g, radius=0.019, paint=p_brass, n=12, thick=0.008, rigid_joint='Head'))
+        parts_h.append(rosette(f'{gid}_gog_lens_{tag}', p_g + out_g * 0.008, out_g, s_g, radius=0.014, paint=p_amber, n=12, thick=0.006, rigid_joint='Head'))
+    entries.append(_subj_assemble(gid, 'Pylon Salvager Desert Wrap & Welding Goggles', 'head', parts_h, covers_hair=True))
 
-    # 2. TORSO: Riveted tarp & tire-tread vest w/ asymmetric hex-scrap left pauldron
+    # 2. TORSO: Single-wall tire-tread & caution-tarp vest + proud hex left pauldron + proud 52-col belt
     gid = f'pyl_{sex}_salvager_vest'
-    parts_t = [
-        torso_tube(f'{gid}_shirt', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.018, p_tarp, n=36, rows=10),
-        sleeves(gid, 'elbow', ease=0.022, paint=p_tarp),
-        torso_tube(f'{gid}_vest', core.WAIST - 0.03, core.SHOULDER + 0.005, 0.024, p_tire, n=36, rows=10),
-        *articulated_pauldron(gid, L, p_hex, trim_paint=p_brass, lames=2, haute_piece=False, ease=0.024),
-        pouch_belt(gid, p_boot, p_brass, ease=0.032),
-    ]
-    entries.append(assemble_garment(gid, 'Pylon Salvager Tire-Tread Vest & Hex Pauldron', 'torso', cul, parts_t))
+    trunk = torso_tube(f'{gid}_trunk', core.TOP - 0.004, core.WAIST - 0.055, ease=0.022, paint=p_tire_vest, n=44)
+    slvs = _subj_sleeves(gid, 'gauntlet', p_tarp, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    pauld_l = _proud_pauldron(gid, L, p_hex, reach=0.32, ease=0.026, push=0.011)
+    pauld_r = _proud_pauldron(gid, R, p_tire, reach=0.24, ease=0.024, push=0.010)
+    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk], clearance=0.0092, pouch_paint=p_brass)
+    parts_t = [trunk, _stand_collar(gid, p_tarp), pauld_l, pauld_r, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Pylon Salvager Tire-Tread Vest & Hex Pauldron', 'torso', parts_t))
 
-    # 3. GLOVES: Heavy salvage work gloves
+    # 3. GLOVES: Wrist-sealed heavy salvage work gloves
     gid = f'pyl_{sex}_salvager_gloves'
-    entries.append(assemble_garment(gid, 'Pylon Salvager Heavy Work Gloves', 'gloves', cul, full_gloves(gid, p_tire, p_boot, p_brass)))
+    entries.append(_subj_assemble(
+        gid, 'Pylon Salvager Heavy Work Gloves', 'gloves',
+        _sealed_full_gloves(gid, p_tire, p_boot, finger_paint=p_brass, f0=0.50, ease=0.018),
+    ))
 
     # 4. LEGS: Dusty ochre cargo trousers
     gid = f'pyl_{sex}_salvager_trousers'
-    entries.append(assemble_garment(gid, 'Pylon Salvager Dusty Cargo Trousers', 'legs', cul, trousers(gid, p_cargo, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Pylon Salvager Dusty Cargo Trousers', 'legs', _subj_trousers(gid, p_cargo), legged=True))
 
     # 5. FEET: Tire-soled salvage boots
     gid = f'pyl_{sex}_salvager_boots'
-    entries.append(assemble_garment(
-        gid, 'Pylon Salvager Tire-Soled Boots', 'feet', cul,
-        boots(gid, p_tire, p_boot, top=0.42, cuff_paint=p_copper, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Pylon Salvager Tire-Soled Boots', 'feet',
+        boots(gid, p_tire, p_boot, top=0.42, cuff_paint=p_copper, ease_top=0.022),
     ))
 
-    # 6. BACK: Copper condenser-rig pack
+    # 6. BACK: Copper condenser-rig pack on `_dorsal_pad` (`clearance=0.052`)
     gid = f'pyl_{sex}_salvager_condenser'
-    entries.append(assemble_garment(
-        gid, 'Pylon Salvager Copper Condenser-Rig Pack', 'back', cul,
-        _dorsal_pack(gid, p_copper, p_brass, p_tire, size=(0.115, 0.058, 0.14), bedroll_paint=p_wrap, canisters=True),
+    entries.append(_subj_assemble(
+        gid, 'Pylon Salvager Copper Condenser-Rig Pack', 'back',
+        _dorsal_pack(gid, p_copper, p_brass, p_tire, size=(0.185, 0.085, 0.22), bedroll_paint=p_wrap, canisters=True),
     ))
     return entries
 
 
 def _build_pyl_conduit_warden(sex):
     entries = []
-    cul = 'izani'
     p_tin = P('silver', 0.05, [B('bottom', 0.0, 0.020, 'solid', 'rust')], fabric='metal.tin.patchwork')
     p_duster = P('dunesand', 0.05, [
-        B('bottom', 0.0, 0.048, 'subj_pylon_caution', 'sunorange', 'dunesand'),
+        B('bottom', 0.0, 0.052, 'subj_pylon_caution', 'sunorange', 'dunesand'),
         B('top', 0.0, 0.022, 'solid', 'rust'),
     ], fabric='cloth.canvas.duck.army')
     p_brass = P('brass', 0.03, fabric='metal.bronze')
@@ -1194,66 +1846,55 @@ def _build_pyl_conduit_warden(sex):
     p_trous = P('duneumber', 0.05, fabric=COTTON)
     p_boot = leathery(P('saddle', 0.05, fabric='leather.cuir_bouilli'))
 
-    # 1. HEAD: Corrugated-tin & leather sun-hat w/ dust-veil
+    # 1. HEAD: Corrugated-tin sun-hat (`f_low=-0.08`, `covers_hair=True`, clear front eyeline)
     gid = f'pyl_{sex}_warden_hat'
-    bowl = head_rings(f'{gid}_bowl', 0.58, 1.14, 0.017, p_tin, n=36, rows=12, apex=True)
-    br = brim(f'{gid}_brim', 0.59, 0.105, p_tin, ease=0.019, rows=6, n=36, droop=0.022)
-    band = crown_band(f'{gid}_band', p_boot, 0.59, 0.67, ease=0.021, rows=3, n=36)
-    # Rear ochre dust-veil hanging cleanly from rear brim
-    hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
-    bowl_bot = bowl.P[0]
-    angs = np.linspace(0.0, 2.0 * math.pi, bowl_bot.shape[0], endpoint=False)
-    d_bk = ((angs + math.pi) % (2.0 * math.pi)) - math.pi
-    cols_bk = np.nonzero(np.abs(d_bk) <= 0.42 * math.pi)[0]
-    cols_bk = cols_bk[np.argsort(d_bk[cols_bk])]
-    base_bk = bowl_bot[cols_bk].copy()
-    Q_v = np.zeros((5, len(cols_bk), 3), dtype=np.float64)
-    for ri, frac in enumerate((0.0, 0.25, 0.55, 0.82, 1.0)):
-        Q_v[ri] = base_bk - up * (0.095 * frac) - fwd * (0.018 * frac)
-    veil = Part(f'{gid}_veil', Q_v, False, ['body'] * 5, p_duster, rigid_joint='Head')
-    entries.append(assemble_garment(gid, 'Pylon Conduit Warden Tin Sun-Hat & Dust-Veil', 'head', cul, [bowl, br, band, veil], covers_hair=True))
+    bowl = _subj_skullcap_crown(f'{gid}_bowl', p_tin, f_brow=0.61, f_low=-0.08, high=1.14, ease=0.019)
+    br = brim(f'{gid}_brim', 0.62, 0.105, p_tin, ease=0.020, rows=6, n=38, droop=0.014)
+    cb = crown_band(f'{gid}_band', p_boot, 0.61, 0.69, ease=0.022, rows=3, n=38)
+    entries.append(_subj_assemble(gid, 'Pylon Conduit Warden Tin Sun-Hat & Dust-Veil', 'head', [bowl, br, cb], covers_hair=True))
 
-    # 2. TORSO: Dust-ochre duster-dalmatica w/ enamel road-plates & brass water-meter manifold
+    # 2. TORSO: Knee-length (`KNEE - 0.04`, `long=True`) duster-dalmatica + proud enamel pauldrons + meter boss + belt
     gid = f'pyl_{sex}_warden_duster'
-    parts_t = [
-        torso_tube(f'{gid}_duster', core.KNEE + 0.04, core.SHOULDER + 0.01, 0.025, p_duster,
-                   n=40, rows=20, hang_from=core.WAIST, flare=0.074),
-        sleeves(gid, 'wrist', ease=0.023, paint=p_duster),
-        *articulated_pauldrons(gid, p_enamel, trim_paint=p_brass, lames=2, haute_piece=False, ease=0.025),
-        pouch_belt(gid, p_boot, p_brass, ease=0.032),
-    ]
-    parts_t.extend(_pectoral_boss(gid, p_brass, p_enamel, radius=0.046, clearance=0.032))
-    entries.append(assemble_garment(gid, 'Pylon Conduit Warden Duster-Dalmatica & Meter Manifold', 'torso', cul, parts_t))
+    duster = torso_tube(f'{gid}_duster', core.KNEE - 0.04, core.TOP - 0.004, ease=0.023, paint=p_duster,
+                        n=44, rows=22, hang_from=core.WAIST, flare=0.084)
+    slvs = _subj_sleeves(gid, 'wrist', p_duster, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(duster, slvs)
+    pauld_parts = _proud_pauldrons(gid, p_enamel, reach=0.30, ease=0.025, push=0.011)
+    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [duster], clearance=0.0092, pouch_paint=p_brass)
+    boss_parts = _proud_pectoral_boss(gid, [duster], p_brass, p_enamel, radius=0.044)
+    parts_t = [duster, _stand_collar(gid, p_duster), *pauld_parts, *belt_parts, *boss_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Pylon Conduit Warden Duster-Dalmatica & Meter Manifold', 'torso', parts_t))
 
     # 3. GLOVES: Leather & brass gauge-cuffs
     gid = f'pyl_{sex}_warden_cuffs'
-    entries.append(assemble_garment(gid, 'Pylon Conduit Warden Gauge-Cuffs', 'gloves', cul, _bracers(gid, p_boot, p_brass, length_f=0.45)))
+    entries.append(_subj_assemble(gid, 'Pylon Conduit Warden Gauge-Cuffs', 'gloves', _bracers(gid, p_boot, p_brass, length_f=0.45)))
 
     # 4. LEGS: Desert wrap trousers
     gid = f'pyl_{sex}_warden_trousers'
-    entries.append(assemble_garment(gid, 'Pylon Conduit Warden Wrap Trousers', 'legs', cul, trousers(gid, p_trous, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Pylon Conduit Warden Wrap Trousers', 'legs', _subj_trousers(gid, p_trous), legged=True))
 
     # 5. FEET: Desert patrol boots
     gid = f'pyl_{sex}_warden_boots'
-    entries.append(assemble_garment(
-        gid, 'Pylon Conduit Warden Desert Boots', 'feet', cul,
-        boots(gid, leathery(P('umber', 0.05, fabric='leather.cuir_bouilli')), p_boot, top=0.42, wraps=2, wrap_paint=p_brass, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Pylon Conduit Warden Desert Boots', 'feet',
+        boots(gid, leathery(P('umber', 0.05, fabric='leather.cuir_bouilli')), p_boot, top=0.42, wraps=2, wrap_paint=p_brass, ease_top=0.022),
     ))
 
-    # 6. BACK: Copper ration tank pack
+    # 6. BACK: Copper ration tank pack on `_dorsal_pad` (`clearance=0.052`)
     gid = f'pyl_{sex}_warden_tank'
-    entries.append(assemble_garment(
-        gid, 'Pylon Conduit Warden Copper Ration Tank', 'back', cul,
-        _dorsal_pack(gid, p_copper, p_brass, p_boot, size=(0.11, 0.062, 0.145), canisters=True),
+    entries.append(_subj_assemble(
+        gid, 'Pylon Conduit Warden Copper Ration Tank', 'back',
+        _dorsal_pack(gid, p_copper, p_brass, p_boot, size=(0.18, 0.088, 0.23), canisters=True),
     ))
     return entries
 
 
 def _build_pyl_decurion_guard(sex):
     entries = []
-    cul = 'izani'
-    p_sign = P('sunorange', 0.04, [B('bottom', 0.0, 0.024, 'solid', 'charcoal')],
-               [PN(0.0, 1.0, 'subj_pylon_caution', 'cream', 'sunorange', 0.18)], fabric='armor.salvage.tread_plate')
+    p_sign = P('sunorange', 0.04, [
+        B('top', 0.0, 0.020, 'solid', 'iron'),
+        B('bottom', 0.0, 0.046, 'solid', 'rustred'),
+    ], [PN(0.0, 1.0, 'subj_pylon_caution', 'cream', 'sunorange', 0.18)], fabric='armor.salvage.tread_plate')
     p_rust = P('rustred', 0.05, [B('bottom', 0.0, 0.020, 'solid', 'brass')], fabric='metal.iron')
     p_iron = P('iron', 0.04, fabric='metal.iron')
     p_amber = P('amber', 0.02, fabric='glass.moonglass.leaded')
@@ -1263,499 +1904,490 @@ def _build_pyl_decurion_guard(sex):
     p_wrap = P('dunesand', 0.05, fabric=COTTON)
     p_boot = leathery(P('umber', 0.05, fabric='rubber.tyre'))
 
-    # 1. HEAD: Welder galea w/ welded rebar/cog crest & amber welding visor (curved neck-flange!)
+    # 1. HEAD: Welder galea w/ welded iron crest & amber welding goggles (`f_low=-0.08`, `covers_hair=True`)
     gid = f'pyl_{sex}_decurion_galea'
-    entries.append(assemble_garment(
-        gid, 'Pylon Decurion Guard Welder Galea', 'head', cul,
+    entries.append(_subj_assemble(
+        gid, 'Pylon Decurion Guard Welder Galea', 'head',
         _subj_galea(gid, p_rust, p_iron, crest_paint=p_iron, cheek_guards=True, neck_guard=True, goggles_lens_paint=p_amber),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Sculpted curved yellow/orange highway-sign lorica segmentata over sports-pad subarmalis
+    # 2. TORSO: Single-wall highway-sign lorica segmentata + proud iron gorget + proud pauldrons + proud belt
     gid = f'pyl_{sex}_decurion_lorica'
-    parts_t = [
-        torso_tube(f'{gid}_sub', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.017, p_sub, n=36, rows=10),
-        sleeves(gid, 'elbow', ease=0.021, paint=p_sub),
-        *cuirass_plate(gid, p_sign, trim_paint=p_iron, style='laminar', ease=0.024, faulds=3),
-        *gorget_guard(gid, p_iron, trim_paint=p_sign, ease=0.025),
-        *articulated_pauldrons(gid, p_sign, trim_paint=p_iron, lames=3, haute_piece=False, ease=0.025),
-        pouch_belt(gid, p_tire, p_iron, ease=0.035),
-    ]
-    entries.append(assemble_garment(gid, 'Pylon Decurion Highway-Sign Lorica Segmentata', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_sign, trim_paint=p_iron, style='laminar', ease=0.023)
+    slvs = _subj_sleeves(gid, 'gauntlet', p_sub, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    gorget = _proud_capelet(f'{gid}_gorget', p_iron, [trunk] + slvs, width=0.114, drop=0.078, clearance=0.0098)
+    pauld_parts = _proud_pauldrons(gid, p_sign, reach=0.32, ease=0.026, push=0.011)
+    belt_parts = _proud_belt(f'{gid}_belt', p_tire, [trunk, gorget], clearance=0.0132, pouch_paint=p_iron)
+    parts_t = [trunk, _stand_collar(gid, p_iron), gorget, *pauld_parts, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Pylon Decurion Highway-Sign Lorica Segmentata', 'torso', parts_t))
 
-    # 3. GLOVES: Rebar-splinted gauntlets
+    # 3. GLOVES: Wrist-sealed rebar-splinted gauntlets
     gid = f'pyl_{sex}_decurion_gauntlets'
-    entries.append(assemble_garment(
-        gid, 'Pylon Decurion Rebar-Splinted Gauntlets', 'gloves', cul,
-        full_gloves(gid, p_tire, p_iron, p_rust)
-        + sculpted_vambraces(gid, p_iron, trim_paint=p_sign, couter=True, ease=0.016),
+    entries.append(_subj_assemble(
+        gid, 'Pylon Decurion Rebar-Splinted Gauntlets', 'gloves',
+        _sealed_full_gloves(gid, p_iron, p_tire, finger_paint=p_rust, f0=0.46, ease=0.018),
     ))
 
     # 4. LEGS: Tire-rubber pteruges kilt over dusty wrap braccae
     gid = f'pyl_{sex}_decurion_pteruges'
-    entries.append(assemble_garment(
-        gid, 'Pylon Decurion Tire-Rubber Pteruges & Braccae', 'legs', cul,
-        _pteruges_kilt(gid, p_tire, p_wrap), legged=True,
-    ))
+    entries.append(_subj_assemble(gid, 'Pylon Decurion Tire-Rubber Pteruges & Braccae', 'legs', _subj_pteruges_kilt(gid, p_tire, p_wrap), legged=True))
 
     # 5. FEET: Tire-soled legion caligae boots
     gid = f'pyl_{sex}_decurion_caligae'
-    entries.append(assemble_garment(
-        gid, 'Pylon Decurion Tire-Soled Caligae', 'feet', cul,
-        boots(gid, p_tire, p_boot, top=0.40, wraps=3, wrap_paint=p_iron, ease_top=0.009),
+    entries.append(_subj_assemble(
+        gid, 'Pylon Decurion Tire-Soled Caligae', 'feet',
+        boots(gid, p_tire, p_boot, top=0.40, wraps=3, wrap_paint=p_iron, ease_top=0.022),
     ))
 
-    # 6. BACK: Salvage legionary marching pack
+    # 6. BACK: Salvage legionary marching pack on `_dorsal_pad` (`clearance=0.052`)
     gid = f'pyl_{sex}_decurion_pack'
-    entries.append(assemble_garment(
-        gid, 'Pylon Decurion Salvage Marching Pack', 'back', cul,
-        _dorsal_pack(gid, p_sign, p_iron, p_tire, size=(0.115, 0.056, 0.13), bedroll_paint=p_wrap),
+    entries.append(_subj_assemble(
+        gid, 'Pylon Decurion Salvage Marching Pack', 'back',
+        _dorsal_pack(gid, p_sign, p_iron, p_tire, size=(0.185, 0.082, 0.21), bedroll_paint=p_wrap),
     ))
     return entries
 
 
 def _build_pyl_dust_vexillarius(sex):
     entries = []
-    cul = 'izani'
     p_hide = P('sand', 0.06, fabric='fur.wolf')
     p_bronze = P('bronze', 0.04, fabric='metal.bronze')
     p_amber = P('amber', 0.02, fabric='glass.moonglass.leaded')
-    p_grille = P('iron', 0.04, [B('bottom', 0.0, 0.020, 'solid', 'bronze')],
-                 [PN(0.0, 1.0, 'subj_pylon_hex_grille', 'bronze', 'iron', 0.16)], fabric='armor.salvage.tread_plate')
+    p_grille = P('iron', 0.04, [
+        B('top', 0.0, 0.020, 'solid', 'bronze'),
+        B('bottom', 0.0, 0.050, 'subj_pylon_caution', 'cream', 'ochre'),
+    ], [PN(0.0, 1.0, 'subj_pylon_hex_grille', 'bronze', 'iron', 0.16)], fabric='armor.salvage.tread_plate')
     p_ochre = P('ochre', 0.05, [B('bottom', 0.0, 0.024, 'subj_pylon_caution', 'cream', 'ochre')], fabric=COTTON)
     p_leather = leathery(P('saddle', 0.05, fabric='leather.cuir_bouilli'))
     p_iron = P('iron', 0.04, fabric='metal.iron')
 
-    # 1. HEAD: Desert-hound hide hood over scrap-bronze galea & slit-goggles
+    # 1. HEAD: Hide-trimmed scrap-bronze galea & goggles (`f_low=-0.08`, `covers_hair=True`)
     gid = f'pyl_{sex}_vexil_helm'
-    parts_h = _subj_galea(gid, p_bronze, p_iron, crest_paint=None, cheek_guards=True, neck_guard=True,
-                          fur_band_paint=p_hide, goggles_lens_paint=p_amber)
-    entries.append(assemble_garment(gid, 'Pylon Dust-Vexillarius Hide-Hooded Galea', 'head', cul, parts_h, covers_hair=True))
+    entries.append(_subj_assemble(
+        gid, 'Pylon Dust-Vexillarius Hide-Hooded Galea', 'head',
+        _subj_galea(gid, p_bronze, p_iron, crest_paint=None, cheek_guards=True, neck_guard=True,
+                    fur_band_paint=p_hide, goggles_lens_paint=p_amber),
+        covers_hair=True,
+    ))
 
-    # 2. TORSO: Sculpted hex-grille breastplate & hydration bandoliers
+    # 2. TORSO: Single-wall hex-grille breastplate + proud pauldrons + proud hydration bandolier + proud belt
     gid = f'pyl_{sex}_vexil_harness'
-    parts_t = [
-        torso_tube(f'{gid}_sub', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.017, p_ochre, n=36, rows=10),
-        sleeves(gid, 'wrist', ease=0.022, paint=p_ochre),
-        *cuirass_plate(gid, p_grille, trim_paint=p_bronze, style='cyber_plate', ease=0.024, faulds=2),
-        *articulated_pauldrons(gid, p_bronze, trim_paint=p_iron, lames=2, haute_piece=False, ease=0.024),
-        crossed_sash(f'{gid}_bandolier', p_leather, width=0.068, ease=0.035),
-        pouch_belt(gid, p_leather, p_bronze, ease=0.035),
-    ]
-    entries.append(assemble_garment(gid, 'Pylon Dust-Vexillarius Hex-Grille Harness', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_grille, trim_paint=p_bronze, style='cyber_plate', ease=0.023)
+    slvs = _subj_sleeves(gid, 'wrist', p_ochre, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    pauld_parts = _proud_pauldrons(gid, p_bronze, reach=0.30, ease=0.025, push=0.011)
+    bandolier = _proud_crossed_sash(f'{gid}_bandolier', p_leather, [trunk] + slvs, width=0.060, clearance=0.0095)
+    belt_parts = _proud_belt(f'{gid}_belt', p_leather, [trunk, bandolier], clearance=0.0092, pouch_paint=p_bronze)
+    parts_t = [trunk, _stand_collar(gid, p_ochre), *pauld_parts, bandolier, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Pylon Dust-Vexillarius Hex-Grille Harness', 'torso', parts_t))
 
     # 3. GLOVES: Sculpted scrap-bronze bracers
     gid = f'pyl_{sex}_vexil_bracers'
-    entries.append(assemble_garment(
-        gid, 'Pylon Dust-Vexillarius Scrap-Bronze Bracers', 'gloves', cul,
-        sculpted_vambraces(gid, p_bronze, trim_paint=p_iron, couter=False, ease=0.015),
+    entries.append(_subj_assemble(
+        gid, 'Pylon Dust-Vexillarius Scrap-Bronze Bracers', 'gloves',
+        _proud_vambraces(gid, p_bronze, trim_paint=p_iron, couter=False),
     ))
 
     # 4. LEGS: Arid desert outrider trousers
     gid = f'pyl_{sex}_vexil_trousers'
-    entries.append(assemble_garment(gid, 'Pylon Dust-Vexillarius Desert Trousers', 'legs', cul, trousers(gid, p_ochre, ease=0.016, bag=0.010), legged=True))
+    entries.append(_subj_assemble(gid, 'Pylon Dust-Vexillarius Desert Trousers', 'legs', _subj_trousers(gid, p_ochre), legged=True))
 
     # 5. FEET: Dust-wrapped outrider boots
     gid = f'pyl_{sex}_vexil_boots'
-    entries.append(assemble_garment(
-        gid, 'Pylon Dust-Vexillarius Outrider Boots', 'feet', cul,
-        boots(gid, leathery(P('umber', 0.05, fabric='leather.cuir_bouilli')), p_leather, top=0.44, wraps=3, wrap_paint=p_ochre, ease_top=0.009),
+    entries.append(_subj_assemble(
+        gid, 'Pylon Dust-Vexillarius Outrider Boots', 'feet',
+        boots(gid, leathery(P('umber', 0.05, fabric='leather.cuir_bouilli')), p_leather, top=0.44, wraps=3, wrap_paint=p_ochre, ease_top=0.022),
     ))
 
-    # 6. BACK: Dorsal rebar/cogwheel Sun vexillum standard (embedded cleanly into dorsal pad)
+    # 6. BACK: Dorsal rebar/cogwheel Sun vexillum standard seated flush on `_dorsal_pad` (`clearance=0.055`)
     gid = f'pyl_{sex}_vexil_standard'
-    p_bk, bk, rgt, up = _dorsal_anchor(0.56)
-    parts_b = [blob(f'{gid}_pad', p_bk + bk * 0.010, (0.088, 0.024, 0.145), p_leather, n=12, rows=5, rigid_joint='Spine2')]
-    pole_b = p_bk + bk * 0.024 - up * 0.10
-    pole_t = p_bk + bk * 0.036 + up * 0.42
-    parts_b.append(tube(f'{gid}_shaft', [pole_b, 0.5 * (pole_b + pole_t), pole_t], 0.012, p_iron, n=10, rigid_joint='Spine2'))
-    # Crossbar & cogwheel Sun-orb finial
+    rgt = np.array([-1.0, 0.0, 0.0], dtype=np.float64)
+    up = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    pad, anc = _dorsal_pad(gid, p_leather, z_off=-0.015, pad_size=(0.22, 0.044, 0.26), clearance=0.055)
+    bracket = blob(f'{gid}_bracket', anc + BACK_DIR * 0.032, (0.14, 0.060, 0.18), p_leather, n=14, rows=6, out=BACK_DIR, rigid_joint='Spine2')
+    pole_b = anc + BACK_DIR * 0.042 - up * 0.10
+    pole_t = anc + BACK_DIR * 0.050 + up * 0.42
     cross_c = pole_t - up * 0.055
-    parts_b.append(tube(f'{gid}_crossbar', [cross_c - rgt * 0.13, cross_c, cross_c + rgt * 0.13], 0.009, p_bronze, n=8, rigid_joint='Spine2'))
-    parts_b.append(rosette(f'{gid}_cog_sun', pole_t, bk, rgt, radius=0.048, paint=p_bronze, n=14, thick=0.012, rigid_joint='Spine2'))
-    # Small tattered banner hanging from crossbar
     Q_ban = np.zeros((5, 7, 3), dtype=np.float64)
     for ri, frac in enumerate((0.0, 0.25, 0.50, 0.75, 1.0)):
         for ji, u_x in enumerate(np.linspace(-0.11, 0.11, 7)):
-            Q_ban[ri, ji] = cross_c + rgt * u_x - up * (0.19 * frac) + bk * (0.010 * math.sin(frac * math.pi))
-    parts_b.append(Part(f'{gid}_banner', Q_ban, False, ['body'] * 5, p_ochre, rigid_joint='Spine2'))
-    entries.append(assemble_garment(gid, 'Pylon Dust-Vexillarius Cogwheel Sun Vexillum', 'back', cul, parts_b))
+            Q_ban[ri, ji] = cross_c + rgt * u_x - up * (0.19 * frac) + BACK_DIR * (0.008 * math.sin(frac * math.pi))
+    parts_b = _mark_rigid_dorsal([
+        pad, bracket,
+        tube(f'{gid}_shaft', [pole_b, 0.5 * (pole_b + pole_t), pole_t], 0.012, p_iron, n=10, rigid_joint='Spine2'),
+        tube(f'{gid}_crossbar', [cross_c - rgt * 0.13, cross_c, cross_c + rgt * 0.13], 0.009, p_bronze, n=8, rigid_joint='Spine2'),
+        rosette(f'{gid}_cog_sun', pole_t, BACK_DIR, rgt, radius=0.046, paint=p_bronze, n=14, thick=0.012, rigid_joint='Spine2'),
+        Part(f'{gid}_banner', Q_ban, False, ['body'] * 5, p_ochre, rigid_joint='Spine2'),
+    ])
+    entries.append(_subj_assemble(gid, 'Pylon Dust-Vexillarius Cogwheel Sun Vexillum', 'back', parts_b))
     return entries
 
 
 # ===========================================================================================================
-# REGION 5: SHELL & PORT GOTO (`shell`, 4 TIERS)
+# REGION 5: SHELL & PORT GOTO (`shell`, 4 TIERS: 28..31)
 # ===========================================================================================================
 def _build_shl_foundry_worker(sex):
     entries = []
-    cul = 'izani'
     p_soot = leathery(P('charcoal', 0.06, [B('bottom', 0.0, 0.020, 'solid', 'iron')], fabric='leather.foundry.pigskin'))
-    p_apron = leathery(P('umber', 0.06, [B('bottom', 0.0, 0.028, 'subj_shell_foundry_mark', 'ash', 'umber')], fabric='leather.foundry.pigskin'))
+    p_apron_single = leathery(P('umber', 0.06, [
+        B('top', 0.0, 0.26, 'solid', 'repgreyd'),
+        B('top', 0.26, 0.29, 'solid', 'iron'),
+        B('bottom', 0.0, 0.056, 'subj_shell_foundry_mark', 'ash', 'umber'),
+    ], fabric='leather.foundry.pigskin'))
     p_brass = P('brass', 0.04, fabric='metal.bronze')
     p_iron = P('iron', 0.04, fabric='metal.iron')
     p_ash = P('repgreyd', 0.05, fabric=COTTON)
 
-    # 1. HEAD: Soot-stained leather slag-hood w/ perforated brass sulfur-filter muzzle
+    # 1. HEAD: Soot-leather slag-coif (`f_low=-0.08`) + lower-face sulfur respirator half-mask & brass filter muzzle
     gid = f'shl_{sex}_foundry_hood'
-    hd = hood(gid, p_soot, ease=0.018, ease_low=0.028, open_front=0.92, low=-0.16)
     a, b, up, bk, left, f_nose, f_eyes, f_brow, f_crown, x_eye = head_landmarks_exact()
     fwd = -bk
     rgt = -left
-    z_mouth = float(a[2]) + (f_nose - 0.12) * (float(b[2]) - float(a[2]))
-    hc_m = a + up * (z_mouth - float(a[2]))
-    d_m = first_hit(hc_m, fwd, 0.25)
-    p_m = hc_m + fwd * ((float(d_m) if d_m is not None else 0.11) + 0.012)
+    coif = _subj_skullcap_crown(f'{gid}_coif', p_soot, f_brow=0.61, f_low=-0.08, high=1.14, ease=0.019)
+    mask = sculpted_faceplate(f'{gid}_respirator', p_soot, f_top=0.34, f_bot=0.02, ease=0.015, span=0.46)
+    p_m = _host_anchor(mask, a + (b - a) * 0.16 + fwd * 0.13)
     parts_h = [
-        hd,
-        rosette(f'{gid}_muzzle', p_m, fwd, rgt, radius=0.026, paint=p_brass, n=14, thick=0.018, rigid_joint='Head'),
-        tube(f'{gid}_strap_L', [p_m - rgt * 0.020, p_m - rgt * 0.075 - fwd * 0.060], 0.005, p_soot, n=8, rigid_joint='Head'),
-        tube(f'{gid}_strap_R', [p_m + rgt * 0.020, p_m + rgt * 0.075 - fwd * 0.060], 0.005, p_soot, n=8, rigid_joint='Head'),
+        coif, mask,
+        rosette(f'{gid}_muzzle', p_m + fwd * 0.006, fwd, rgt, radius=0.024, paint=p_brass, n=14, thick=0.014, rigid_joint='Head'),
     ]
-    entries.append(assemble_garment(gid, 'Xelroda Smelter Slag-Hood & Sulfur Filter', 'head', cul, parts_h, covers_hair=True))
+    entries.append(_subj_assemble(gid, 'Xelroda Smelter Slag-Hood & Sulfur Filter', 'head', parts_h, covers_hair=True, covers_face=True))
 
-    # 2. TORSO: Riveted pigskin foundry apron (knee-length w/ cloth chains) & iron-chain yoke
+    # 2. TORSO: Knee-length (`KNEE - 0.04`, `long=True`) single-wall pigskin foundry apron + proud iron yoke + proud belt
     gid = f'shl_{sex}_foundry_apron'
-    parts_t = [
-        torso_tube(f'{gid}_shirt', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.018, p_ash, n=36, rows=10),
-        sleeves(gid, 'wrist', ease=0.022, paint=p_ash),
-        torso_tube(f'{gid}_apron', core.KNEE + 0.05, core.SHOULDER - 0.01, 0.025, p_apron,
-                   n=38, rows=18, hang_from=core.WAIST, flare=0.065),
-        collar_disc(f'{gid}_yoke', 0.11, p_iron, drop=0.065, rows=5, n=36, ease=0.026),
-        pouch_belt(gid, p_soot, p_iron, ease=0.032),
-    ]
-    entries.append(assemble_garment(gid, 'Xelroda Riveted Pigskin Foundry Apron & Chain Yoke', 'torso', cul, parts_t))
+    apron = torso_tube(f'{gid}_apron', core.KNEE - 0.04, core.TOP - 0.004, ease=0.023, paint=p_apron_single,
+                       n=44, rows=22, hang_from=core.WAIST, flare=0.085)
+    slvs = _subj_sleeves(gid, 'gauntlet', p_ash, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(apron, slvs)
+    yoke = _proud_capelet(f'{gid}_yoke', p_iron, [apron] + slvs, width=0.112, drop=0.076, clearance=0.0098)
+    belt_parts = _proud_belt(f'{gid}_belt', p_soot, [apron, yoke], clearance=0.0092, pouch_paint=p_iron)
+    parts_t = [apron, _stand_collar(gid, p_iron), yoke, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Xelroda Riveted Pigskin Foundry Apron & Chain Yoke', 'torso', parts_t))
 
-    # 3. GLOVES: Heavy smelter mitts
+    # 3. GLOVES: Wrist-sealed heavy smelter mitts
     gid = f'shl_{sex}_foundry_mitts'
-    entries.append(assemble_garment(gid, 'Xelroda Heavy Smelter Mitts', 'gloves', cul, full_gloves(gid, p_soot, p_apron, p_iron)))
+    entries.append(_subj_assemble(
+        gid, 'Xelroda Heavy Smelter Mitts', 'gloves',
+        _sealed_full_gloves(gid, p_soot, p_apron_single, finger_paint=p_iron, f0=0.46, ease=0.018),
+    ))
 
     # 4. LEGS: Ash-grey foundry trousers
     gid = f'shl_{sex}_foundry_trousers'
-    entries.append(assemble_garment(gid, 'Xelroda Ash-Grey Foundry Trousers', 'legs', cul, trousers(gid, p_ash, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Xelroda Ash-Grey Foundry Trousers', 'legs', _subj_trousers(gid, p_ash), legged=True))
 
     # 5. FEET: Iron-shod foundry clogs
     gid = f'shl_{sex}_foundry_clogs'
-    entries.append(assemble_garment(
-        gid, 'Xelroda Iron-Shod Foundry Clogs', 'feet', cul,
-        boots(gid, p_iron, p_soot, top=0.32, cuff_paint=p_iron, ease_top=0.024),
+    entries.append(_subj_assemble(
+        gid, 'Xelroda Iron-Shod Foundry Clogs', 'feet',
+        boots(gid, p_iron, p_soot, top=0.34, cuff_paint=p_iron, ease_top=0.022),
     ))
 
-    # 6. BACK: Sheet-iron ore hod
+    # 6. BACK: Sheet-iron ore hod on `_dorsal_pad` (`clearance=0.052`)
     gid = f'shl_{sex}_foundry_hod'
-    entries.append(assemble_garment(
-        gid, 'Xelroda Sheet-Iron Ore Hod', 'back', cul,
-        _dorsal_pack(gid, p_iron, p_brass, p_soot, size=(0.125, 0.065, 0.145)),
+    entries.append(_subj_assemble(
+        gid, 'Xelroda Sheet-Iron Ore Hod', 'back',
+        _dorsal_pack(gid, p_iron, p_brass, p_soot, size=(0.195, 0.090, 0.23)),
     ))
     return entries
 
 
 def _build_shl_enforcer(sex):
     entries = []
-    cul = 'izani'
-    p_iron = P('charcoal', 0.04, [B('bottom', 0.0, 0.024, 'subj_shell_foundry_mark', 'holyred', 'charcoal')],
-               [PN(0.0, 1.0, 'subj_shell_slab_iron', 'iron', 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
+    p_iron = P('charcoal', 0.04, [
+        B('top', 0.0, 0.020, 'solid', 'holyred'),
+        B('bottom', 0.0, 0.048, 'subj_shell_foundry_mark', 'holyred', 'charcoal'),
+    ], [PN(0.0, 1.0, 'subj_shell_slab_iron', 'iron', 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
     p_red = P('holyred', 0.04, fabric='metal.iron')
     p_leather = leathery(P('repblack', 0.05, [B('bottom', 0.0, 0.020, 'solid', 'iron')], fabric='leather.foundry.pigskin'))
     p_breech = P('charcoal', 0.04, fabric=WOOL)
 
-    # 1. HEAD: Blackened angular kettle-galea w/ vermilion tally-stripe
+    # 1. HEAD: Blackened angular kettle-galea (`f_low=-0.08`, `covers_hair=True`)
     gid = f'shl_{sex}_enforcer_galea'
-    entries.append(assemble_garment(
-        gid, 'Shell Enforcer Blackened Kettle-Galea', 'head', cul,
-        _subj_galea(gid, p_iron, p_red, crest_paint=None, cheek_guards=True, neck_guard=True, brim_w=0.056, flat_brow=True),
+    entries.append(_subj_assemble(
+        gid, 'Shell Enforcer Blackened Kettle-Galea', 'head',
+        _subj_galea(gid, p_iron, p_red, crest_paint=None, cheek_guards=True, neck_guard=True, brow_f=0.62, brim_w=0.054, flat_brow=True),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Sculpted riveted black-leather & parkerized iron-strip lorica w/ manacle belt
+    # 2. TORSO: Single-wall parkerized iron-strip lorica + proud pauldrons + proud manacle belt
     gid = f'shl_{sex}_enforcer_lorica'
-    parts_t = [
-        torso_tube(f'{gid}_sub', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.017, p_leather, n=36, rows=10),
-        sleeves(gid, 'wrist', ease=0.022, paint=p_leather),
-        *cuirass_plate(gid, p_iron, trim_paint=p_red, style='laminar', ease=0.024, faulds=2),
-        *articulated_pauldrons(gid, p_iron, trim_paint=p_red, lames=2, haute_piece=False, ease=0.024),
-        pouch_belt(gid, p_leather, p_iron, ease=0.034),
-    ]
-    entries.append(assemble_garment(gid, 'Shell Enforcer Parkerized Iron-Strip Lorica', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_iron, trim_paint=p_red, style='laminar', ease=0.023)
+    slvs = _subj_sleeves(gid, 'wrist', p_leather, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    pauld_parts = _proud_pauldrons(gid, p_iron, reach=0.30, ease=0.025, push=0.011)
+    belt_parts = _proud_belt(f'{gid}_belt', p_leather, [trunk], clearance=0.0092, pouch_paint=p_iron)
+    parts_t = [trunk, _stand_collar(gid, p_leather), *pauld_parts, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Shell Enforcer Parkerized Iron-Strip Lorica', 'torso', parts_t))
 
     # 3. GLOVES: Parkerized iron bracers
     gid = f'shl_{sex}_enforcer_bracers'
-    entries.append(assemble_garment(
-        gid, 'Shell Enforcer Parkerized Iron Bracers', 'gloves', cul,
-        sculpted_vambraces(gid, p_iron, trim_paint=p_red, couter=True, ease=0.015),
-    ))
+    entries.append(_subj_assemble(gid, 'Shell Enforcer Parkerized Iron Bracers', 'gloves', _proud_vambraces(gid, p_iron, trim_paint=p_red)))
 
     # 4. LEGS: Dark soot breeches
     gid = f'shl_{sex}_enforcer_breeches'
-    entries.append(assemble_garment(gid, 'Shell Enforcer Dark Breeches', 'legs', cul, trousers(gid, p_breech, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Shell Enforcer Dark Breeches', 'legs', _subj_trousers(gid, p_breech), legged=True))
 
     # 5. FEET: Heavy iron-strapped enforcer boots
     gid = f'shl_{sex}_enforcer_boots'
-    entries.append(assemble_garment(
-        gid, 'Shell Enforcer Heavy Boots', 'feet', cul,
-        boots(gid, p_iron, p_leather, top=0.44, wraps=3, wrap_paint=p_iron, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Shell Enforcer Heavy Boots', 'feet',
+        boots(gid, p_iron, p_leather, top=0.44, wraps=3, wrap_paint=p_iron, ease_top=0.022),
     ))
 
-    # 6. BACK: Catch-chain & manacle pack
+    # 6. BACK: Catch-chain & manacle pack on `_dorsal_pad` (`clearance=0.052`)
     gid = f'shl_{sex}_enforcer_pack'
-    entries.append(assemble_garment(
-        gid, 'Shell Enforcer Catch-Chain Pack', 'back', cul,
-        _dorsal_pack(gid, p_iron, p_red, p_leather, size=(0.11, 0.055, 0.13), canisters=True),
+    entries.append(_subj_assemble(
+        gid, 'Shell Enforcer Catch-Chain Pack', 'back',
+        _dorsal_pack(gid, p_iron, p_red, p_leather, size=(0.18, 0.082, 0.21), canisters=True),
     ))
     return entries
 
 
 def _build_shl_siege_guard(sex):
     entries = []
-    cul = 'izani'
-    p_slab = P('charcoal', 0.04, [B('bottom', 0.0, 0.024, 'subj_shell_foundry_mark', 'ash', 'charcoal')],
-               [PN(0.0, 1.0, 'subj_shell_slab_iron', 'ash', 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
+    p_slab = P('charcoal', 0.04, [
+        B('top', 0.0, 0.020, 'solid', 'iron'),
+        B('bottom', 0.0, 0.048, 'subj_shell_foundry_mark', 'ash', 'charcoal'),
+    ], [PN(0.0, 1.0, 'subj_shell_slab_iron', 'ash', 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
     p_iron = P('iron', 0.04, fabric='metal.iron')
     p_ash = P('repgreyd', 0.05, fabric=WOOL)
-    p_kilt = leathery(P('repblack', 0.06, [B('bottom', 0.0, 0.026, 'subj_shell_foundry_mark', 'ash', 'repblack')],
+    p_kilt = leathery(P('repblack', 0.06, [B('bottom', 0.0, 0.028, 'subj_shell_foundry_mark', 'ash', 'repblack')],
                         [PN(0.0, 1.0, 'subj_pteruges_strip', 'iron', 'repblack', 0.16)], fabric='leather.foundry.pigskin'))
     p_cloak = P('charcoal', 0.05, [B('bottom', 0.0, 0.042, 'subj_shell_foundry_mark', 'holyred', 'charcoal')], fabric=WOOL)
     p_boot = leathery(P('soot', 0.05, fabric='leather.foundry.pigskin'))
 
-    # 1. HEAD: Brutalist flat-browed blackened slab-iron galea w/ squared cheek-plates & white-ash stencil
+    # 1. HEAD: Brutalist flat-browed slab-iron galea (`f_low=-0.08`, `covers_hair=True`)
     gid = f'shl_{sex}_siege_galea'
-    entries.append(assemble_garment(
-        gid, 'Shell Siege Guard Brutalist Slab-Iron Galea', 'head', cul,
+    entries.append(_subj_assemble(
+        gid, 'Shell Siege Guard Brutalist Slab-Iron Galea', 'head',
         _subj_galea(gid, p_slab, p_iron, crest_paint=p_iron, cheek_guards=True, neck_guard=True,
-                    squared_cheeks=True, flat_brow=True),
+                    brow_f=0.62, squared_cheeks=True, flat_brow=True),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Sculpted thick angular square-riveted slab-iron lorica over soot subarmalis
+    # 2. TORSO: Single-wall slab-iron lorica + proud slab gorget + proud pauldrons + proud siege belt
     gid = f'shl_{sex}_siege_lorica'
-    parts_t = [
-        torso_tube(f'{gid}_sub', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.017, p_cloak, n=36, rows=10),
-        sleeves(gid, 'wrist', ease=0.022, paint=p_cloak),
-        *cuirass_plate(gid, p_slab, trim_paint=p_iron, style='cyber_plate', ease=0.025, keel=0.020, faulds=3),
-        *gorget_guard(gid, p_slab, trim_paint=p_iron, ease=0.026),
-        *articulated_pauldrons(gid, p_slab, trim_paint=p_iron, lames=3, haute_piece=True, ease=0.026),
-        pouch_belt(gid, p_boot, p_iron, ease=0.036),
-    ]
-    entries.append(assemble_garment(gid, 'Shell Siege Guard Slab-Iron Lorica', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_slab, trim_paint=p_iron, style='cyber_plate', ease=0.024, keel=0.018)
+    slvs = _subj_sleeves(gid, 'gauntlet', p_cloak, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    gorget = _proud_capelet(f'{gid}_gorget', p_slab, [trunk] + slvs, width=0.116, drop=0.080, clearance=0.0098)
+    pauld_parts = _proud_pauldrons(gid, p_slab, reach=0.33, ease=0.026, push=0.011)
+    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk, gorget], clearance=0.0132, pouch_paint=p_iron)
+    parts_t = [trunk, _stand_collar(gid, p_iron), gorget, *pauld_parts, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Shell Siege Guard Slab-Iron Lorica', 'torso', parts_t))
 
-    # 3. GLOVES: Slab-iron gauntlets
+    # 3. GLOVES: Wrist-sealed slab-iron gauntlets
     gid = f'shl_{sex}_siege_gauntlets'
-    entries.append(assemble_garment(
-        gid, 'Shell Siege Guard Slab-Iron Gauntlets', 'gloves', cul,
-        full_gloves(gid, p_slab, p_iron, p_boot)
-        + sculpted_vambraces(gid, p_slab, trim_paint=p_iron, couter=True, ease=0.016),
+    entries.append(_subj_assemble(
+        gid, 'Shell Siege Guard Slab-Iron Gauntlets', 'gloves',
+        _sealed_full_gloves(gid, p_slab, p_iron, finger_paint=p_boot, f0=0.46, ease=0.018),
     ))
 
-    # 4. LEGS: Soot foundry kilt & slab-iron hinged tassets over ash trousers
+    # 4. LEGS: Soot foundry pteruges kilt over ash trousers
     gid = f'shl_{sex}_siege_kilt'
-    entries.append(assemble_garment(
-        gid, 'Shell Siege Guard Foundry Kilt & Slab Tassets', 'legs', cul,
-        _pteruges_kilt(gid, p_kilt, p_ash)
-        + hinged_tassets(gid, p_slab, trim_paint=p_iron, lames=3, ease=0.027),
-        legged=True,
-    ))
+    entries.append(_subj_assemble(gid, 'Shell Siege Guard Foundry Kilt & Slab Tassets', 'legs', _subj_pteruges_kilt(gid, p_kilt, p_ash), legged=True))
 
-    # 5. FEET: Iron siege sabatons & sculpted slab greaves
+    # 5. FEET: Slab-iron siege sabatons & greaves
     gid = f'shl_{sex}_siege_sabatons'
-    entries.append(assemble_garment(
-        gid, 'Shell Siege Guard Slab-Iron Sabatons & Greaves', 'feet', cul,
-        boots(gid, p_iron, p_boot, top=0.34, ease_top=0.010)
-        + sculpted_greaves(gid, p_slab, trim_paint=p_iron, poleyn=True, ease=0.016),
+    entries.append(_subj_assemble(
+        gid, 'Shell Siege Guard Slab-Iron Sabatons & Greaves', 'feet',
+        boots(gid, p_iron, _ensure_metal(p_slab, 'metal.iron'), top=0.46, cuff_paint=p_iron, wraps=2, wrap_paint=p_iron, ease_top=0.022),
     ))
 
-    # 6. BACK: Dark soot siege cloak with cloth chains
+    # 6. BACK: Coat-clearing dark soot siege cloak
     gid = f'shl_{sex}_siege_cloak'
-    entries.append(assemble_garment(
-        gid, 'Shell Siege Guard Soot Cloak', 'back', cul,
-        [_safe_cape(gid, core.KNEE + 0.04, p_cloak, span=1.62, ease=0.028, flare=0.070, back_push=0.017)],
+    entries.append(_subj_assemble(
+        gid, 'Shell Siege Guard Soot Cloak', 'back',
+        [_proud_back_cape(gid, core.KNEE + 0.04, p_cloak, torso_parts=parts_t)],
     ))
     return entries
 
 
 def _build_shl_chain_snapper(sex):
     entries = []
-    cul = 'izani'
     p_band = P('crimson', 0.05, [B('bottom', 0.0, 0.018, 'solid', 'ash')], fabric=COTTON)
     p_iron = P('iron', 0.04, fabric='metal.iron')
-    p_slab = P('charcoal', 0.04, [B('bottom', 0.0, 0.024, 'subj_shell_foundry_mark', 'crimson', 'charcoal')],
-               [PN(0.0, 1.0, 'subj_shell_slab_iron', 'iron', 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
+    p_slab = P('charcoal', 0.04, [
+        B('top', 0.0, 0.020, 'solid', 'iron'),
+        B('bottom', 0.0, 0.058, 'solid', 'repgreyd'),
+        B('bottom', 0.058, 0.082, 'subj_shell_foundry_mark', 'crimson', 'charcoal'),
+    ], [PN(0.0, 1.0, 'subj_shell_slab_iron', 'iron', 'charcoal', 0.18)], fabric='armor.uruk.slab_iron')
     p_shirt = P('repgreyd', 0.06, fabric=COTTON)
     p_trous = P('charcoal', 0.05, fabric=COTTON)
     p_boot = leathery(P('umber', 0.05, fabric='leather.cuir_bouilli'))
 
-    # 1. HEAD: Torn crimson/ash rebel headband (snug bare-head band, ease=0.005 < 12mm)
+    # 1. HEAD: Narrow crimson/ash rebel brow circlet (`f = 0.66..0.73`, `ease=0.004 < 12mm`, `covers_hair=False`)
     gid = f'shl_{sex}_rebel_collar'
     hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
-    band = head_rings(f'{gid}_band', 0.60, 0.72, 0.005, p_band, n=36, rows=5)
-    p_bk, out_bk = _ring_pt_along(band.P[1], -fwd)
+    hb = head_rings(f'{gid}_band', 0.66, 0.73, 0.004, p_band, n=36, rows=5)
+    p_bk, out_bk = _ring_pt_along(hb.P[1], -fwd)
     parts_h = [
-        band,
-        blob(f'{gid}_knot', p_bk + out_bk * 0.008, (0.018, 0.014, 0.016), p_band, n=10, rows=4, rigid_joint='Head'),
-        tube(f'{gid}_tail_L', [p_bk + out_bk * 0.006, p_bk + out_bk * 0.020 - rgt * 0.016 - up * 0.065], 0.008, p_band, n=8, rigid_joint='Head'),
-        tube(f'{gid}_tail_R', [p_bk + out_bk * 0.006, p_bk + out_bk * 0.020 + rgt * 0.016 - up * 0.055], 0.008, p_band, n=8, rigid_joint='Head'),
+        hb,
+        blob(f'{gid}_knot', p_bk + out_bk * 0.004, (0.022, 0.014, 0.016), p_band, n=10, rows=4, out=out_bk, rigid_joint='Head'),
     ]
-    entries.append(assemble_garment(gid, 'Chain-Snapper Rebel Crimson Headband', 'head', cul, parts_h))
+    entries.append(_subj_assemble(gid, 'Chain-Snapper Rebel Crimson Headband', 'head', parts_h, covers_hair=False))
 
-    # 2. TORSO: Heavy filed-through iron neck-collar + captured Shell slab-iron chest-lame w/ snapped chain-links
+    # 2. TORSO: Single-wall captured Shell slab-iron chest-lame & ash shirt + filed iron collar + left pauldron + belt
     gid = f'shl_{sex}_rebel_lame'
-    parts_t = [
-        torso_tube(f'{gid}_shirt', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.018, p_shirt, n=36, rows=10),
-        sleeves(gid, 'elbow', ease=0.022, paint=p_shirt),
-        collar(f'{gid}_iron_collar', p_iron, height=0.036, flare=0.006, ease=0.020),
-        *cuirass_plate(gid, p_slab, trim_paint=p_iron, style='cyber_plate', ease=0.024, faulds=1),
-        *articulated_pauldron(gid, L, p_slab, trim_paint=p_iron, lames=2, haute_piece=False, ease=0.024),
-        pouch_belt(gid, p_boot, p_iron, ease=0.034),
-    ]
-    parts_t.extend(_pectoral_boss(gid, p_iron, p_band, radius=0.036, clearance=0.036))
-    entries.append(assemble_garment(gid, 'Chain-Snapper Filed Iron Collar & Captured Slab-Lame', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_slab, trim_paint=p_iron, style='cyber_plate', ease=0.023)
+    slvs = _subj_sleeves(gid, 'elbow', p_shirt, ease=0.017, ease_end=0.013)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    pauld_l = _proud_pauldron(gid, L, p_slab, reach=0.30, ease=0.025, push=0.011)
+    belt_parts = _proud_belt(f'{gid}_belt', p_boot, [trunk], clearance=0.0092, pouch_paint=p_iron)
+    boss_parts = _proud_pectoral_boss(gid, [trunk], p_iron, p_band, radius=0.036)
+    parts_t = [trunk, _stand_collar(gid, p_iron), pauld_l, *belt_parts, *boss_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Chain-Snapper Filed Iron Collar & Captured Slab-Lame', 'torso', parts_t))
 
     # 3. GLOVES: Wrapped crimson & ash rebel bracers
     gid = f'shl_{sex}_rebel_bracers'
-    entries.append(assemble_garment(gid, 'Chain-Snapper Wrapped Rebel Bracers', 'gloves', cul, _bracers(gid, p_band, p_iron, length_f=0.46)))
+    entries.append(_subj_assemble(gid, 'Chain-Snapper Wrapped Rebel Bracers', 'gloves', _bracers(gid, p_band, p_iron, length_f=0.46)))
 
     # 4. LEGS: Ragged dark work trousers
     gid = f'shl_{sex}_rebel_trousers'
-    entries.append(assemble_garment(gid, 'Chain-Snapper Ragged Work Trousers', 'legs', cul, trousers(gid, p_trous, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Chain-Snapper Ragged Work Trousers', 'legs', _subj_trousers(gid, p_trous), legged=True))
 
     # 5. FEET: Scavenged iron-toed boots
     gid = f'shl_{sex}_rebel_boots'
-    entries.append(assemble_garment(
-        gid, 'Chain-Snapper Scavenged Boots', 'feet', cul,
-        boots(gid, p_iron, p_boot, top=0.40, wraps=2, wrap_paint=p_band, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Chain-Snapper Scavenged Boots', 'feet',
+        boots(gid, p_iron, p_boot, top=0.40, wraps=2, wrap_paint=p_band, ease_top=0.022),
     ))
 
-    # 6. BACK: Bolt-shears & rebel satchel pack
+    # 6. BACK: Bolt-shears & rebel satchel pack on `_dorsal_pad` (`clearance=0.052`)
     gid = f'shl_{sex}_rebel_pack'
-    entries.append(assemble_garment(
-        gid, 'Chain-Snapper Bolt-Shears Satchel Pack', 'back', cul,
-        _dorsal_pack(gid, p_boot, p_iron, p_band, size=(0.11, 0.052, 0.13), bedroll_paint=p_band),
+    entries.append(_subj_assemble(
+        gid, 'Chain-Snapper Bolt-Shears Satchel Pack', 'back',
+        _dorsal_pack(gid, p_boot, p_iron, p_band, size=(0.18, 0.080, 0.21), bedroll_paint=p_band),
     ))
     return entries
 
 
 # ===========================================================================================================
-# REGION 6: DILIHAN & PORT VISAS (`dilihan`, 4 TIERS)
+# REGION 6: DILIHAN & PORT VISAS (`dilihan`, 4 TIERS: 32..35)
 # ===========================================================================================================
 def _build_dil_almanac_factor(sex):
     entries = []
-    cul = 'izani'
     p_saffron = P('saffron', 0.04, [B('bottom', 0.0, 0.028, 'subj_dil_aegean_silk', 'gold', 'saffron')], fabric='cloth.silk.shot')
     p_kiln = P('pomegranate', 0.04, [B('bottom', 0.0, 0.032, 'subj_dil_aegean_silk', 'gold', 'pomegranate')], fabric='cloth.silk.shot')
     p_gold = P('gold', 0.02, fabric='metal.gold')
-    p_linen = P('sealinen', 0.04, [B('bottom', 0.0, 0.044, 'subj_dil_aegean_silk', 'gold', 'sealinen')], fabric='cloth.linen.sea')
+    p_linen = P('sealinen', 0.04, [B('bottom', 0.0, 0.048, 'subj_dil_aegean_silk', 'gold', 'sealinen')], fabric='cloth.linen.sea')
     p_turq = P('turq', 0.03, fabric='beads.glass')
     p_leather = leathery(P('saddle', 0.04, [B('top', 0.0, 0.016, 'solid', 'gold')], fabric='leather.polished'))
 
-    # 1. HEAD: Saffron/kiln-red silk turban-crown w/ Sun-Orb
+    # 1. HEAD: Saffron/kiln-red shot-silk turban-crown with full occipital coverage (`f_low=-0.08`, `covers_hair=True`)
     gid = f'dil_{sex}_factor_turban'
-    trb_parts = turban(gid, p_saffron, wrap_paint=p_kiln, jewel_paint=p_gold, f0=0.58, f1=1.10, bulge=0.036, ease=0.015)
-    entries.append(assemble_garment(gid, 'Dilihan Almanac Factor Shot-Silk Turban-Crown', 'head', cul, trb_parts, covers_hair=True))
-
-    # 2. TORSO: Vented sea-linen tunica w/ magenta-ochre shot-silk pallium & almanac bead necklace
-    gid = f'dil_{sex}_factor_tunica'
-    parts_t = [
-        torso_tube(f'{gid}_tunica', core.KNEE + 0.04, core.SHOULDER + 0.01, 0.025, p_linen,
-                   n=40, rows=20, hang_from=core.WAIST, flare=0.072),
-        sleeves(gid, 'wrist', ease=0.024, paint=p_linen),
-        crossed_sash(f'{gid}_pallium', p_kiln, width=0.11, ease=0.032),
-        collar_disc(f'{gid}_beads', 0.088, p_turq, drop=0.055, rows=5, n=36, ease=0.027),
-        belt_sash(f'{gid}_sash', core.WAIST - 0.034, core.WAIST + 0.034, p_saffron, ease=0.031),
+    hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
+    crown_t = _subj_skullcap_crown(f'{gid}_crown', p_saffron, f_brow=0.61, f_low=-0.08, high=1.15, ease=0.019, bulge=0.034)
+    wrap_t = crown_band(f'{gid}_wrap', p_kiln, 0.61, 0.76, ease=0.023, flare=0.010, rows=5, n=38)
+    p_f, out_f = _ring_pt_along(wrap_t.P[2], fwd)
+    s_f = np.cross(up, out_f)
+    s_f /= max(np.linalg.norm(s_f), 1e-6)
+    parts_h = [
+        crown_t, wrap_t,
+        rosette(f'{gid}_sun_jewel', p_f + out_f * 0.004, out_f, s_f, radius=0.018, paint=p_gold, n=12, thick=0.008, rigid_joint='Head'),
     ]
-    entries.append(assemble_garment(gid, 'Dilihan Almanac Factor Sea-Linen Tunica & Shot-Silk Pallium', 'torso', cul, parts_t))
+    entries.append(_subj_assemble(gid, 'Dilihan Almanac Factor Shot-Silk Turban-Crown', 'head', parts_h, covers_hair=True))
+
+    # 2. TORSO: Knee-length (`KNEE - 0.04`, `long=True`) sea-linen tunica + proud bead collar + proud pallium sash + belt
+    gid = f'dil_{sex}_factor_tunica'
+    tunica = torso_tube(f'{gid}_tunica', core.KNEE - 0.04, core.TOP - 0.004, ease=0.023, paint=p_linen,
+                        n=44, rows=22, hang_from=core.WAIST, flare=0.082)
+    slvs = _subj_sleeves(gid, 'wrist', p_linen, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(tunica, slvs)
+    beads = _proud_capelet(f'{gid}_beads', p_turq, [tunica] + slvs, width=0.104, drop=0.070, clearance=0.0095)
+    pallium = _proud_crossed_sash(f'{gid}_pallium', p_kiln, [tunica, beads] + slvs, width=0.068, clearance=0.0095)
+    sash_parts = _proud_belt(f'{gid}_sash', p_saffron, [tunica, beads, pallium], clearance=0.0092)
+    parts_t = [tunica, _stand_collar(gid, p_saffron), beads, pallium, *sash_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Dilihan Almanac Factor Sea-Linen Tunica & Shot-Silk Pallium', 'torso', parts_t))
 
     # 3. GLOVES: Shot-silk & gold-coin cuffs
     gid = f'dil_{sex}_factor_cuffs'
-    entries.append(assemble_garment(gid, 'Dilihan Almanac Factor Shot-Silk Cuffs', 'gloves', cul, _bracers(gid, p_kiln, p_gold, length_f=0.42)))
+    entries.append(_subj_assemble(gid, 'Dilihan Almanac Factor Shot-Silk Cuffs', 'gloves', _bracers(gid, p_kiln, p_gold, length_f=0.42)))
 
     # 4. LEGS: Light sea-linen trousers
     gid = f'dil_{sex}_factor_trousers'
-    entries.append(assemble_garment(gid, 'Dilihan Almanac Factor Sea-Linen Trousers', 'legs', cul, trousers(gid, p_linen, ease=0.016, bag=0.010), legged=True))
+    entries.append(_subj_assemble(gid, 'Dilihan Almanac Factor Sea-Linen Trousers', 'legs', _subj_trousers(gid, p_linen, ankle_f=0.80), legged=True))
 
     # 5. FEET: Laced sea-leather sandals
     gid = f'dil_{sex}_factor_sandals'
-    entries.append(assemble_garment(
-        gid, 'Dilihan Almanac Factor Laced Sandals', 'feet', cul,
-        sandal(gid, p_leather, p_gold, laces=True),
-    ))
+    entries.append(_subj_assemble(gid, 'Dilihan Almanac Factor Laced Sandals', 'feet', sandal(gid, p_leather, p_gold, laces=True)))
 
-    # 6. BACK: Almanac scroll satchel
+    # 6. BACK: Almanac scroll satchel on `_dorsal_pad` (`clearance=0.052`)
     gid = f'dil_{sex}_factor_satchel'
-    entries.append(assemble_garment(
-        gid, 'Dilihan Almanac Scroll Satchel', 'back', cul,
-        _dorsal_pack(gid, p_leather, p_gold, p_kiln, size=(0.105, 0.048, 0.125), bedroll_paint=p_saffron),
+    entries.append(_subj_assemble(
+        gid, 'Dilihan Almanac Scroll Satchel', 'back',
+        _dorsal_pack(gid, p_leather, p_gold, p_kiln, size=(0.175, 0.078, 0.20), bedroll_paint=p_saffron),
     ))
     return entries
 
 
 def _build_dil_hykk_envoy(sex):
     entries = []
-    cul = 'izani'
     p_bronze = P('bronze', 0.03, fabric='metal.bronze')
     p_nacre = P('nacre', 0.02, [B('bottom', 0.0, 0.024, 'subj_dil_ys_meander', 'bronze', 'nacre')], fabric='shell.nacre')
     p_seafoam = P('nacregreen', 0.04, [
-        B('bottom', 0.0, 0.052, 'subj_dil_ys_meander', 'bronze', 'nacregreen'),
+        B('bottom', 0.0, 0.054, 'subj_dil_ys_meander', 'bronze', 'nacregreen'),
         B('top', 0.0, 0.024, 'solid', 'nacre'),
     ], fabric='cloth.linen.sea')
     p_gold = P('gold', 0.02, fabric='metal.gold')
     p_mantle = P('teal', 0.04, [B('bottom', 0.0, 0.048, 'subj_dil_ys_meander', 'gold', 'teal')], fabric='cloth.silk')
 
-    # 1. HEAD: Bronze & nacre wave-meander stephane circlet (snug bare-head, ease=0.004 < 12mm)
+    # 1. HEAD: Narrow bronze & nacre stephane circlet (`f = 0.66..0.73`, `ease=0.004 < 12mm`, `covers_hair=False`)
     gid = f'dil_{sex}_envoy_stephane'
     hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
-    band = head_rings(f'{gid}_band', 0.60, 0.72, 0.004, p_bronze, n=36, rows=5)
-    p_f, out_f = _ring_pt_along(band.P[2], fwd)
+    sb = head_rings(f'{gid}_band', 0.66, 0.73, 0.004, p_bronze, n=36, rows=5)
+    p_f, out_f = _ring_pt_along(sb.P[2], fwd)
     s_f = np.cross(up, out_f)
     s_f /= max(np.linalg.norm(s_f), 1e-6)
     parts_h = [
-        band,
-        rosette(f'{gid}_nacre_crest', p_f + out_f * 0.003 + up * 0.012, out_f, s_f, radius=0.024, paint=p_nacre, n=14, thick=0.007, rigid_joint='Head'),
-        rosette(f'{gid}_sun_core', p_f + out_f * 0.006 + up * 0.012, out_f, s_f, radius=0.012, paint=p_gold, n=12, thick=0.006, rigid_joint='Head'),
+        sb,
+        rosette(f'{gid}_nacre_crest', p_f + out_f * 0.003, out_f, s_f, radius=0.012, paint=p_nacre, n=12, thick=0.006, rigid_joint='Head'),
+        rosette(f'{gid}_sun_core', p_f + out_f * 0.006, out_f, s_f, radius=0.007, paint=p_gold, n=10, thick=0.005, rigid_joint='Head'),
     ]
-    entries.append(assemble_garment(gid, 'Dilihan Hykkousoi Envoy Nacre Stephane', 'head', cul, parts_h))
+    entries.append(_subj_assemble(gid, 'Dilihan Hykkousoi Envoy Nacre Stephane', 'head', parts_h, covers_hair=False))
 
-    # 2. TORSO: Sea-foam pleated chiton-dalmatica edged in ys_band w/ nacre-gold Sun-Orb fibula
+    # 2. TORSO: Knee-length (`KNEE - 0.04`, `long=True`) sea-foam chiton-dalmatica + proud nacre collar + belt + fibula
     gid = f'dil_{sex}_envoy_chiton'
-    parts_t = [
-        torso_tube(f'{gid}_chiton', core.KNEE + 0.02, core.SHOULDER + 0.01, 0.025, p_seafoam,
-                   n=40, rows=20, hang_from=core.WAIST, flare=0.075),
-        sleeves(gid, 'elbow', ease=0.024, paint=p_seafoam),
-        belt_sash(f'{gid}_belt', core.WAIST - 0.032, core.WAIST + 0.032, p_nacre, ease=0.031),
-    ]
-    parts_t.extend(_pectoral_boss(gid, p_gold, p_nacre, radius=0.040, clearance=0.028))
-    entries.append(assemble_garment(gid, 'Dilihan Hykkousoi Envoy Sea-Foam Chiton-Dalmatica', 'torso', cul, parts_t))
+    chiton = torso_tube(f'{gid}_chiton', core.KNEE - 0.04, core.TOP - 0.004, ease=0.023, paint=p_seafoam,
+                        n=44, rows=22, hang_from=core.WAIST, flare=0.085)
+    slvs = _subj_sleeves(gid, 'elbow', p_seafoam, ease=0.017, ease_end=0.013)
+    _pre_tuck_and_expand_armscye(chiton, slvs)
+    nacre_col = _proud_capelet(f'{gid}_nacre_collar', p_nacre, [chiton] + slvs, width=0.106, drop=0.072, clearance=0.0098)
+    belt_parts = _proud_belt(f'{gid}_belt', p_nacre, [chiton, nacre_col], clearance=0.0092)
+    boss_parts = _proud_pectoral_boss(gid, [chiton, nacre_col], p_gold, p_nacre, radius=0.038)
+    parts_t = [chiton, _stand_collar(gid, p_nacre), nacre_col, *belt_parts, *boss_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Dilihan Hykkousoi Envoy Sea-Foam Chiton-Dalmatica', 'torso', parts_t))
 
     # 3. GLOVES: Bronze & nacre wave cuffs
     gid = f'dil_{sex}_envoy_cuffs'
-    entries.append(assemble_garment(gid, 'Dilihan Hykkousoi Envoy Nacre Cuffs', 'gloves', cul, _bracers(gid, p_bronze, p_nacre, length_f=0.40)))
+    entries.append(_subj_assemble(gid, 'Dilihan Hykkousoi Envoy Nacre Cuffs', 'gloves', _bracers(gid, p_bronze, p_nacre, length_f=0.40)))
 
-    # 4. LEGS: Pleated sea-foam trousers
+    # 4. LEGS: Pleated sea-foam drape trousers
     gid = f'dil_{sex}_envoy_skirt'
-    entries.append(assemble_garment(gid, 'Dilihan Hykkousoi Envoy Sea-Foam Drape Trousers', 'legs', cul, trousers(gid, p_seafoam, ease=0.016, bag=0.011), legged=True))
+    entries.append(_subj_assemble(gid, 'Dilihan Hykkousoi Envoy Sea-Foam Drape Trousers', 'legs', _subj_trousers(gid, p_seafoam, ankle_f=0.80), legged=True))
 
     # 5. FEET: Pearl krepides sandals
     gid = f'dil_{sex}_envoy_sandals'
-    entries.append(assemble_garment(
-        gid, 'Dilihan Hykkousoi Envoy Pearl Krepides Sandals', 'feet', cul,
-        sandal(gid, p_nacre, p_bronze, laces=True),
-    ))
+    entries.append(_subj_assemble(gid, 'Dilihan Hykkousoi Envoy Pearl Krepides Sandals', 'feet', sandal(gid, p_nacre, p_bronze, laces=True)))
 
-    # 6. BACK: Draped teal & gold Aegean mantle with cloth chains
+    # 6. BACK: Coat-clearing draped teal & gold Aegean mantle
     gid = f'dil_{sex}_envoy_mantle'
-    entries.append(assemble_garment(
-        gid, 'Dilihan Hykkousoi Envoy Draped Mantle', 'back', cul,
-        [_safe_cape(gid, core.KNEE + 0.04, p_mantle, span=1.60, ease=0.026, flare=0.070)],
+    entries.append(_subj_assemble(
+        gid, 'Dilihan Hykkousoi Envoy Draped Mantle', 'back',
+        [_proud_back_cape(gid, core.KNEE + 0.04, p_mantle, torso_parts=parts_t)],
     ))
     return entries
 
 
 def _build_dil_cut_guard(sex):
     entries = []
-    cul = 'izani'
     p_bronze = P('bronze', 0.03, [B('bottom', 0.0, 0.022, 'subj_dil_ys_meander', 'nacre', 'bronze')], fabric='metal.bronze')
     p_nacre = P('nacre', 0.02, fabric='shell.nacre')
     p_crest = P('teal', 0.04, [B('top', 0.0, 0.032, 'solid', 'saffron')], fabric='plumage.feathers.raptor')
     p_lino = P('sealinen', 0.04, [
         B('top', 0.0, 0.022, 'solid', 'bronze'),
-        B('bottom', 0.0, 0.026, 'subj_dil_ys_meander', 'bronze', 'sealinen'),
+        B('bottom', 0.0, 0.046, 'subj_dil_ys_meander', 'bronze', 'sealinen'),
     ], [PN(0.0, 1.0, 'subj_dil_linothorax', 'bronze', 'sealinen', 0.16)], fabric='armor.linothorax.twill')
     p_sash = P('pomegranate', 0.04, [B('bottom', 0.0, 0.028, 'subj_dil_aegean_silk', 'saffron', 'pomegranate')], fabric='cloth.silk.shot')
     p_kilt = P('sealinen', 0.04, [B('bottom', 0.0, 0.028, 'subj_dil_ys_meander', 'bronze', 'sealinen')],
@@ -1764,107 +2396,103 @@ def _build_dil_cut_guard(sex):
     p_chlamys = P('teal', 0.04, [B('bottom', 0.0, 0.048, 'subj_dil_aegean_silk', 'saffron', 'teal')], fabric='cloth.silk')
     p_boot = leathery(P('saddle', 0.04, fabric='leather.cuir_bouilli'))
 
-    # 1. HEAD: Polished bronze/nacre Aegean galea w/ curved neck-flange, coin-chime cheeks & teal/saffron crest
+    # 1. HEAD: Polished bronze & nacre Aegean galea (`f_low=-0.08`, `covers_hair=True`)
     gid = f'dil_{sex}_guard_galea'
-    entries.append(assemble_garment(
-        gid, 'Dilihan Cut Guard Bronze & Nacre Aegean Galea', 'head', cul,
+    entries.append(_subj_assemble(
+        gid, 'Dilihan Cut Guard Bronze & Nacre Aegean Galea', 'head',
         _subj_galea(gid, p_bronze, p_nacre, crest_paint=p_crest, cheek_guards=True, neck_guard=True),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Sculpted laminated white sea-linen linothorax w/ bronze Sun-Octopus scales & Jimjam silk sash
+    # 2. TORSO: Single-wall sea-linen linothorax + proud bronze/nacre gorget + proud pauldrons + proud silk sash
     gid = f'dil_{sex}_guard_linothorax'
-    parts_t = [
-        torso_tube(f'{gid}_sub', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.017, p_linen, n=36, rows=10),
-        sleeves(gid, 'elbow', ease=0.021, paint=p_linen),
-        *cuirass_plate(gid, p_lino, trim_paint=p_bronze, style='musculata', ease=0.024, faulds=2),
-        *gorget_guard(gid, p_bronze, trim_paint=p_nacre, ease=0.025),
-        *articulated_pauldrons(gid, p_bronze, trim_paint=p_nacre, lames=2, haute_piece=False, ease=0.025),
-        belt_sash(f'{gid}_sash', core.WAIST - 0.035, core.WAIST + 0.035, p_sash, ease=0.035),
-    ]
-    parts_t.extend(_pectoral_boss(gid, p_bronze, p_nacre, radius=0.052, clearance=0.036))
-    entries.append(assemble_garment(gid, 'Dilihan Cut Guard Sea-Linen Linothorax', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_lino, trim_paint=p_bronze, style='musculata', ease=0.023)
+    slvs = _subj_sleeves(gid, 'elbow', p_linen, ease=0.017, ease_end=0.013)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    gorget = _proud_capelet(f'{gid}_gorget', p_bronze, [trunk] + slvs, width=0.114, drop=0.078, clearance=0.0098)
+    pauld_parts = _proud_pauldrons(gid, p_bronze, reach=0.30, ease=0.025, push=0.011)
+    sash_parts = _proud_belt(f'{gid}_sash', p_sash, [trunk, gorget], clearance=0.0132)
+    boss_parts = _proud_pectoral_boss(gid, [trunk, gorget], p_bronze, p_nacre, radius=0.046)
+    parts_t = [trunk, _stand_collar(gid, p_bronze), gorget, *pauld_parts, *sash_parts, *boss_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Dilihan Cut Guard Sea-Linen Linothorax', 'torso', parts_t))
 
     # 3. GLOVES: Sculpted bronze & nacre vambraces
     gid = f'dil_{sex}_guard_vambraces'
-    entries.append(assemble_garment(
-        gid, 'Dilihan Cut Guard Bronze Vambraces', 'gloves', cul,
-        sculpted_vambraces(gid, p_bronze, trim_paint=p_nacre, couter=True, ease=0.015),
-    ))
+    entries.append(_subj_assemble(gid, 'Dilihan Cut Guard Bronze Vambraces', 'gloves', _proud_vambraces(gid, p_bronze, trim_paint=p_nacre)))
 
-    # 4. LEGS: White sea-linen pteruges kilt over light linen breeches
+    # 4. LEGS: White sea-linen pteruges kilt over linen breeches
     gid = f'dil_{sex}_guard_kilt'
-    entries.append(assemble_garment(
-        gid, 'Dilihan Cut Guard Sea-Linen Pteruges Kilt', 'legs', cul,
-        _pteruges_kilt(gid, p_kilt, p_linen), legged=True,
-    ))
+    entries.append(_subj_assemble(gid, 'Dilihan Cut Guard Sea-Linen Pteruges Kilt', 'legs', _subj_pteruges_kilt(gid, p_kilt, p_linen), legged=True))
 
-    # 5. FEET: Sculpted bronze greaves over laced leather boots
+    # 5. FEET: Bronze & nacre greave-boots
     gid = f'dil_{sex}_guard_greaves'
-    entries.append(assemble_garment(
-        gid, 'Dilihan Cut Guard Bronze Greaves & Sandals', 'feet', cul,
-        boots(gid, p_boot, p_bronze, top=0.30, ease_top=0.010)
-        + sculpted_greaves(gid, p_bronze, trim_paint=p_nacre, poleyn=True, ease=0.016),
+    entries.append(_subj_assemble(
+        gid, 'Dilihan Cut Guard Bronze Greaves & Sandals', 'feet',
+        boots(gid, p_boot, _ensure_metal(p_bronze, 'metal.bronze'), top=0.45, cuff_paint=p_nacre, wraps=2, wrap_paint=p_bronze, ease_top=0.022),
     ))
 
-    # 6. BACK: Teal & saffron Aegean chlamys cloak with cloth chains
+    # 6. BACK: Coat-clearing teal & saffron Aegean chlamys
     gid = f'dil_{sex}_guard_chlamys'
-    entries.append(assemble_garment(
-        gid, 'Dilihan Cut Guard Teal & Saffron Chlamys', 'back', cul,
-        [_safe_cape(gid, core.KNEE + 0.05, p_chlamys, span=1.55, ease=0.028, flare=0.068, back_push=0.015)],
+    entries.append(_subj_assemble(
+        gid, 'Dilihan Cut Guard Teal & Saffron Chlamys', 'back',
+        [_proud_back_cape(gid, core.KNEE + 0.05, p_chlamys, torso_parts=parts_t)],
     ))
     return entries
 
 
 def _build_dil_aidol_voltigeur(sex):
     entries = []
-    cul = 'izani'
     p_cork = P('khaki', 0.05, [B('bottom', 0.0, 0.024, 'solid', 'pomegranate')], fabric='cloth.canvas.duck.army')
     p_pugaree = P('pomegranate', 0.04, [B('bottom', 0.0, 0.018, 'solid', 'saffron')], fabric='cloth.silk.shot')
     p_bronze = P('bronze', 0.03, fabric='metal.bronze')
-    p_lino = P('sealinen', 0.04, [B('bottom', 0.0, 0.024, 'solid', 'bronze')],
-               [PN(0.0, 1.0, 'subj_dil_linothorax', 'bronze', 'sealinen', 0.16)], fabric='armor.linothorax.twill')
+    p_lino = P('sealinen', 0.04, [
+        B('top', 0.0, 0.020, 'solid', 'bronze'),
+        B('bottom', 0.0, 0.052, 'solid', 'oat'),
+        B('bottom', 0.052, 0.076, 'solid', 'bronze'),
+    ], [PN(0.0, 1.0, 'subj_dil_linothorax', 'bronze', 'sealinen', 0.16)], fabric='armor.linothorax.twill')
     p_shirt = P('oat', 0.04, fabric='cloth.linen.sea')
     p_trous = P('khaki', 0.04, fabric='cloth.linen.sea')
     p_teak = leathery(P('saddle', 0.05, [B('bottom', 0.0, 0.018, 'solid', 'bronze')], fabric='leather.cuir_bouilli'))
 
-    # 1. HEAD: Cork-and-linen bronze-visored galea w/ kiln-red silk pugaree
+    # 1. HEAD: Cork-and-linen bronze-visored galea & pugaree (`f_low=-0.08`, `covers_hair=True`)
     gid = f'dil_{sex}_voltigeur_galea'
-    parts_h = _subj_galea(gid, p_cork, p_bronze, crest_paint=None, cheek_guards=False, neck_guard=True, brim_w=0.052)
-    parts_h.append(crown_band(f'{gid}_pugaree', p_pugaree, 0.60, 0.70, ease=0.023, flare=0.004, rows=4, n=36))
-    entries.append(assemble_garment(gid, 'Aidol Voltigeur Cork-and-Linen Galea & Pugaree', 'head', cul, parts_h, covers_hair=True))
+    parts_h = _subj_galea(gid, p_cork, p_bronze, crest_paint=None, cheek_guards=False, neck_guard=True, brow_f=0.62, brim_w=0.050)
+    parts_h.append(crown_band(f'{gid}_pugaree', p_pugaree, 0.62, 0.71, ease=0.023, flare=0.004, rows=4, n=38))
+    entries.append(_subj_assemble(gid, 'Aidol Voltigeur Cork-and-Linen Galea & Pugaree', 'head', parts_h, covers_hair=True))
 
-    # 2. TORSO: Cropped linothorax corslet w/ cartridge baldrics over linen shirt
+    # 2. TORSO: Single-wall cropped linothorax corslet & oat rifle-shirt + proud cartridge baldric + proud belt
     gid = f'dil_{sex}_voltigeur_corslet'
-    parts_t = [
-        torso_tube(f'{gid}_shirt', core.WAIST - 0.04, core.SHOULDER + 0.01, 0.017, p_shirt, n=36, rows=10),
-        sleeves(gid, 'wrist', ease=0.022, paint=p_shirt),
-        *cuirass_plate(gid, p_lino, trim_paint=p_bronze, style='laminar', ease=0.023, faulds=1),
-        crossed_sash(f'{gid}_baldric', p_teak, width=0.068, ease=0.034),
-        pouch_belt(gid, p_teak, p_bronze, ease=0.034),
-    ]
-    entries.append(assemble_garment(gid, 'Aidol Voltigeur Linothorax Corslet & Cartridge Baldric', 'torso', cul, parts_t))
+    trunk = _single_wall_cuirass(gid, p_lino, trim_paint=p_bronze, style='laminar', ease=0.023)
+    slvs = _subj_sleeves(gid, 'gauntlet', p_shirt, ease=0.017, ease_end=0.009)
+    _pre_tuck_and_expand_armscye(trunk, slvs)
+    baldric = _proud_crossed_sash(f'{gid}_baldric', p_teak, [trunk] + slvs, width=0.060, clearance=0.0095)
+    belt_parts = _proud_belt(f'{gid}_belt', p_teak, [trunk, baldric], clearance=0.0092, pouch_paint=p_bronze)
+    parts_t = [trunk, _stand_collar(gid, p_shirt), baldric, *belt_parts, *slvs]
+    entries.append(_subj_assemble(gid, 'Aidol Voltigeur Linothorax Corslet & Cartridge Baldric', 'torso', parts_t))
 
-    # 3. GLOVES: Leather shooting gloves
+    # 3. GLOVES: Wrist-sealed leather shooting gloves
     gid = f'dil_{sex}_voltigeur_gloves'
-    entries.append(assemble_garment(gid, 'Aidol Voltigeur Leather Shooting Gloves', 'gloves', cul, full_gloves(gid, p_teak, p_bronze, p_shirt)))
+    entries.append(_subj_assemble(
+        gid, 'Aidol Voltigeur Leather Shooting Gloves', 'gloves',
+        _sealed_full_gloves(gid, p_teak, p_bronze, finger_paint=p_shirt, f0=0.50, ease=0.018),
+    ))
 
     # 4. LEGS: Light frontier linen trousers
     gid = f'dil_{sex}_voltigeur_trousers'
-    entries.append(assemble_garment(gid, 'Aidol Voltigeur Frontier Trousers', 'legs', cul, trousers(gid, p_trous, ease=0.014, bag=0.008), legged=True))
+    entries.append(_subj_assemble(gid, 'Aidol Voltigeur Frontier Trousers', 'legs', _subj_trousers(gid, p_trous), legged=True))
 
     # 5. FEET: Frontier leather ankle boots
     gid = f'dil_{sex}_voltigeur_boots'
-    entries.append(assemble_garment(
-        gid, 'Aidol Voltigeur Frontier Ankle Boots', 'feet', cul,
-        boots(gid, leathery(P('umber', 0.05, fabric='leather.cuir_bouilli')), p_teak, top=0.38, cuff_paint=p_bronze, ease_top=0.026),
+    entries.append(_subj_assemble(
+        gid, 'Aidol Voltigeur Frontier Ankle Boots', 'feet',
+        boots(gid, leathery(P('umber', 0.05, fabric='leather.cuir_bouilli')), p_teak, top=0.38, cuff_paint=p_bronze, ease_top=0.022),
     ))
 
-    # 6. BACK: Teak powder-pack
+    # 6. BACK: Teak powder-pack on `_dorsal_pad` (`clearance=0.052`)
     gid = f'dil_{sex}_voltigeur_pack'
-    entries.append(assemble_garment(
-        gid, 'Aidol Voltigeur Teak Powder-Pack', 'back', cul,
-        _dorsal_pack(gid, p_teak, p_bronze, p_pugaree, size=(0.11, 0.054, 0.13), bedroll_paint=p_pugaree),
+    entries.append(_subj_assemble(
+        gid, 'Aidol Voltigeur Teak Powder-Pack', 'back',
+        _dorsal_pack(gid, p_teak, p_bronze, p_pugaree, size=(0.18, 0.080, 0.21), bedroll_paint=p_pugaree),
     ))
     return entries
 
@@ -2083,6 +2711,7 @@ def build_iziz_subjects_kit():
             for fn in builders:
                 for ent in fn(sex):
                     ent['_body'] = body_id
+                    ent['made_by'] = 'garments'
                     items_by_body[body_id].append(ent)
                     kit_entries.append(ent)
     return items_by_body, kit_entries

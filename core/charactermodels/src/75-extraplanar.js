@@ -583,6 +583,92 @@
       return matLA;
     }
 
+    if(kind === 'eclipse_void'){
+      var cEvRim  = colOf(z.rim_color, '#ffd668');
+      var evGain  = z.rim_gain == null ? 1.75 : +z.rim_gain;
+      var matEV = new THREE.ShaderMaterial({
+        side: THREE.FrontSide,
+        skinning: !!skinned,
+        uniforms: {
+          kxTime: uTime,
+          kxRim:  { value: cEvRim },
+          kxGain: { value: evGain }
+        },
+        vertexShader: [
+          '#include <common>',
+          '#include <skinning_pars_vertex>',
+          'varying vec3 vEvNrm;',
+          'varying vec3 vEvMv;',
+          'void main(){',
+          '  #include <beginnormal_vertex>',
+          '  #include <skinbase_vertex>',
+          '  #include <skinnormal_vertex>',
+          '  #include <begin_vertex>',
+          '  #include <skinning_vertex>',
+          '  vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);',
+          '  vEvMv = -mvPosition.xyz;',
+          '  vEvNrm = normalize(normalMatrix * objectNormal);',
+          '  gl_Position = projectionMatrix * mvPosition;',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'uniform float kxTime, kxGain;',
+          'uniform vec3 kxRim;',
+          'varying vec3 vEvNrm;',
+          'varying vec3 vEvMv;',
+          'void main(){',
+          '  vec3 N = normalize(vEvNrm);',
+          '  vec3 V = normalize(vEvMv);',
+          '  float ndv = clamp(dot(N, V), 0.0, 1.0);',
+          '  // Pure light-swallowing total-eclipse umbral void ringed by razor-thin chromosphere limb',
+          '  float limb = pow(1.0 - ndv, 5.2) * (0.88 + 0.12 * sin(kxTime * 4.2));',
+          '  vec3 col = vec3(0.003, 0.002, 0.004) + mix(vec3(1.0, 0.42, 0.06), kxRim, pow(1.0 - ndv, 2.0)) * limb * kxGain;',
+          '  gl_FragColor = vec4(col, 1.0);',
+          '}'
+        ].join('\n')
+      });
+      return matEV;
+    }
+
+    if(kind === 'solar_veins'){
+      var svGain = z.gain == null ? 1.42 : +z.gain;
+      var matSV = new THREE.MeshStandardMaterial({
+        map: srcMat ? srcMat.map : null,
+        color: 0xffffff,
+        roughness: 0.62,
+        metalness: 0.24,
+        side: THREE.DoubleSide,
+        skinning: !!skinned
+      });
+      matSV.defines = { USE_UV: '' };
+      matSV.onBeforeCompile = function(sh, r){
+        if(prevHook) prevHook(sh, r);
+        sh.uniforms.kxTime = uTime;
+        sh.uniforms.kxGain = { value: svGain };
+        sh.vertexShader = 'varying vec3 vKxFig;\n' +
+          sh.vertexShader.replace('#include <project_vertex>', '\tvKxFig = transformed;\n#include <project_vertex>');
+        sh.fragmentShader = 'varying vec3 vKxFig;\nuniform float kxTime, kxGain;\n' + GLSL_NOISE +
+          sh.fragmentShader.replace('#include <dithering_fragment>', [
+            '\tvec3 Vf = normalize(vViewPosition);',
+            '\tvec3 Nf = normalize(normal) * (gl_FrontFacing ? 1.0 : -1.0);',
+            '\tfloat ndv = clamp(abs(dot(Nf, Vf)), 0.0, 1.0);',
+            '\tvec4 rawT = vec4(0.03, 0.02, 0.015, 1.0);',
+            '\t#ifdef USE_MAP',
+            '\t  rawT = texture2D(map, vUv);',
+            '\t#endif',
+            '\tfloat veinLum = max(rawT.r, max(rawT.g, rawT.b));',
+            '\tfloat isCrack = smoothstep(0.08, 0.38, veinLum);',
+            '\tfloat surge = 0.78 + 0.28 * sin(kxTime * 3.2 - vKxFig.y * 9.5 + kxNoise2(vUv * 10.0 - vec2(0.0, kxTime * 0.7)) * 4.5);',
+            '\tvec3 rockRgb = gl_FragColor.rgb * 0.52 + vec3(0.42, 0.12, 0.02) * pow(1.0 - ndv, 3.0) * 0.36;',
+            '\tvec3 magmaRgb = mix(vec3(0.88, 0.28, 0.03), vec3(1.0, 0.78, 0.26), smoothstep(0.38, 0.92, veinLum)) * (0.95 * surge);',
+            '\tgl_FragColor = vec4(mix(rockRgb, magmaRgb, isCrack), opacity);',
+            '#include <dithering_fragment>'
+          ].join('\n'));
+      };
+      matSV.customProgramCacheKey = function(){ return 'kx-solarveins-v2-' + (skinned ? 'sk' : 'rg'); };
+      return matSV;
+    }
+
     var clone = srcMat ? srcMat.clone() : new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, skinning: !!skinned });
     clone.skinning = !!skinned;
     return clone;
@@ -2235,53 +2321,298 @@
       holder.add(birdMesh);
 
     } else if(kind === 'hologram_fracture'){
-      // 17. Tesseract Weaver (Ref Pic 5): Crisp Translucent Square-Spiral / Greek-Key Prismatic Vector Hologram Glyphs!
-      var holoGeo = makeBillboardCloudGeo(16, function(i, n){
-        var seed = ((i * 0.6180339887) % 1.0);
-        var rad = 0.26 + 0.54 * ((i * 0.381966) % 1.0);
-        var y0 = -0.56 + 1.36 * ((i * 0.7548776) % 1.0);
-        var sz = 0.12 + 0.11 * seed;
-        return { a: [(i / n) * 6.2831853, rad, y0, sz], b: [seed, 0.24 + 0.18 * seed, (i % 2 === 0 ? 1.0 : -1.0), i % 3] };
-      });
-      var holoMat = makePureLightMaterial({ kxTime: state.uTime }, [
-        'attribute vec4 aAura0, aAura1;',
-        'uniform float kxTime;',
-        'varying vec2 vUvH;',
-        'varying float vHue, vLife;',
+      // 17. Tesseract Weaver: True 3D Shifting, Rotating 4D Schlegel Prismatic Tesseracts (Hypercubes)!
+      var makeTesseractSwarmGeo = function(specs){
+        var nInst = specs.length;
+        var nSides = 6;
+        var vertsPerTess = 32 * (nSides * 2) + 16 * 6; // 384 strut verts + 96 corner octa-cap verts = 480
+        var idxPerTess   = 32 * (nSides * 6) + 16 * 24; // 1152 strut indices + 384 cap indices = 1536
+        var pos   = new Float32Array(nInst * vertsPerTess * 3);
+        var endA  = new Float32Array(nInst * vertsPerTess * 4);
+        var endB  = new Float32Array(nInst * vertsPerTess * 4);
+        var tube  = new Float32Array(nInst * vertsPerTess * 4);
+        var inst0 = new Float32Array(nInst * vertsPerTess * 4);
+        var inst1 = new Float32Array(nInst * vertsPerTess * 4);
+        var idx   = new Uint16Array(nInst * idxPerTess);
+
+        var v4List = [];
+        for(var m = 0; m < 16; m++){
+          v4List.push([(m & 1) ? 1 : -1, (m & 2) ? 1 : -1, (m & 4) ? 1 : -1, (m & 8) ? 1 : -1]);
+        }
+        var edges = [];
+        for(var m0 = 0; m0 < 16; m0++){
+          for(var b = 0; b < 4; b++){
+            var m1 = m0 ^ (1 << b);
+            if(m0 < m1) edges.push([m0, m1]);
+          }
+        }
+        var octDirs = [[1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1]];
+        var octFaces = [
+          [0,2,4], [4,2,1], [1,2,5], [5,2,0],
+          [4,3,0], [1,3,4], [5,3,1], [0,3,5]
+        ];
+
+        var vPtr = 0, iPtr = 0;
+        for(var ti = 0; ti < nInst; ti++){
+          var sp = specs[ti];
+          var rTube = sp.rTube || 0.082;
+          // 32 tubular struts
+          for(var ei = 0; ei < 32; ei++){
+            var va = v4List[edges[ei][0]], vb = v4List[edges[ei][1]];
+            var baseV = vPtr;
+            for(var ring = 0; ring < 2; ring++){
+              for(var s = 0; s < nSides; s++){
+                var phi = (s / nSides) * 6.2831853;
+                endA[4 * vPtr] = va[0]; endA[4 * vPtr + 1] = va[1]; endA[4 * vPtr + 2] = va[2]; endA[4 * vPtr + 3] = va[3];
+                endB[4 * vPtr] = vb[0]; endB[4 * vPtr + 1] = vb[1]; endB[4 * vPtr + 2] = vb[2]; endB[4 * vPtr + 3] = vb[3];
+                tube[4 * vPtr] = ring; tube[4 * vPtr + 1] = Math.cos(phi); tube[4 * vPtr + 2] = Math.sin(phi); tube[4 * vPtr + 3] = rTube;
+                inst0[4 * vPtr] = sp.ang0; inst0[4 * vPtr + 1] = sp.rad; inst0[4 * vPtr + 2] = sp.y0; inst0[4 * vPtr + 3] = sp.scale;
+                inst1[4 * vPtr] = sp.wSpeed; inst1[4 * vPtr + 1] = sp.phase; inst1[4 * vPtr + 2] = sp.orbSpeed; inst1[4 * vPtr + 3] = sp.hue;
+                vPtr++;
+              }
+            }
+            for(var s2 = 0; s2 < nSides; s2++){
+              var sn = (s2 + 1) % nSides;
+              var a00 = baseV + s2, a01 = baseV + sn;
+              var a10 = baseV + nSides + s2, a11 = baseV + nSides + sn;
+              idx[iPtr++] = a00; idx[iPtr++] = a10; idx[iPtr++] = a11;
+              idx[iPtr++] = a00; idx[iPtr++] = a11; idx[iPtr++] = a01;
+            }
+          }
+          // 16 bevelled corner joints sealing every 4-strut intersection
+          for(var vi = 0; vi < 16; vi++){
+            var vc = v4List[vi];
+            var baseC = vPtr;
+            for(var oi = 0; oi < 6; oi++){
+              var od = octDirs[oi];
+              endA[4 * vPtr] = vc[0]; endA[4 * vPtr + 1] = vc[1]; endA[4 * vPtr + 2] = vc[2]; endA[4 * vPtr + 3] = vc[3];
+              endB[4 * vPtr] = vc[0]; endB[4 * vPtr + 1] = vc[1]; endB[4 * vPtr + 2] = vc[2]; endB[4 * vPtr + 3] = vc[3];
+              tube[4 * vPtr] = od[0]; tube[4 * vPtr + 1] = od[1]; tube[4 * vPtr + 2] = od[2]; tube[4 * vPtr + 3] = -rTube * 1.12;
+              inst0[4 * vPtr] = sp.ang0; inst0[4 * vPtr + 1] = sp.rad; inst0[4 * vPtr + 2] = sp.y0; inst0[4 * vPtr + 3] = sp.scale;
+              inst1[4 * vPtr] = sp.wSpeed; inst1[4 * vPtr + 1] = sp.phase; inst1[4 * vPtr + 2] = sp.orbSpeed; inst1[4 * vPtr + 3] = sp.hue;
+              vPtr++;
+            }
+            for(var fi = 0; fi < 8; fi++){
+              idx[iPtr++] = baseC + octFaces[fi][0];
+              idx[iPtr++] = baseC + octFaces[fi][1];
+              idx[iPtr++] = baseC + octFaces[fi][2];
+            }
+          }
+        }
+        var g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        g.setAttribute('aEndA',  new THREE.BufferAttribute(endA, 4));
+        g.setAttribute('aEndB',  new THREE.BufferAttribute(endB, 4));
+        g.setAttribute('aTube',  new THREE.BufferAttribute(tube, 4));
+        g.setAttribute('aInst0', new THREE.BufferAttribute(inst0, 4));
+        g.setAttribute('aInst1', new THREE.BufferAttribute(inst1, 4));
+        g.setIndex(new THREE.BufferAttribute(idx, 1));
+        return g;
+      };
+
+      var TESS_VS = [
+        'attribute vec4 aEndA, aEndB, aTube, aInst0, aInst1;',
+        'uniform float kxTime, kxZBias;',
+        'varying vec3 vNrmV, vMvPos;',
+        'varying float vW4, vHue;',
+        'vec3 kxProj4D(vec4 v, float t, vec4 ib, out float wOut){',
+        '  // Continuous SO(4) Clifford/double rotation in XW, ZW, YW -> inside-out hypercube inversion!',
+        '  float aXW = t * ib.x + ib.y;',
+        '  float aZW = t * (ib.x * 0.68) + ib.y * 1.73;',
+        '  float aYW = sin(t * 0.52 + ib.y) * 0.58;',
+        '  float c1 = cos(aXW), s1 = sin(aXW);',
+        '  v.xw = mat2(c1, -s1, s1, c1) * v.xw;',
+        '  float c2 = cos(aZW), s2 = sin(aZW);',
+        '  v.zw = mat2(c2, -s2, s2, c2) * v.zw;',
+        '  float c3 = cos(aYW), s3 = sin(aYW);',
+        '  v.yw = mat2(c3, -s3, s3, c3) * v.yw;',
+        '  // 3D poise tumble so inner cube, 8 diagonal perspective struts, and outer cube read clearly',
+        '  float rY = t * 0.36 * sign(ib.z + 0.001) + ib.w * 6.2831853;',
+        '  float rX = 0.44 + 0.24 * sin(t * 0.43 + ib.y);',
+        '  float cy = cos(rY), sy = sin(rY), cx = cos(rX), sx = sin(rX);',
+        '  v.xz = mat2(cy, -sy, sy, cy) * v.xz;',
+        '  v.yz = mat2(cx, -sx, sx, cx) * v.yz;',
+        '  wOut = v.w;',
+        '  return v.xyz * (1.58 / (2.58 - v.w));',
+        '}',
         'void main(){',
-        '  float age = fract(aAura1.x + kxTime * aAura1.y * 0.65);',
-        '  float ang = aAura0.x + kxTime * 0.18 * aAura1.z;',
-        '  vec3 cPos = vec3(cos(ang) * aAura0.y, aAura0.z + sin(kxTime * 1.5 + aAura1.x * 6.28) * 0.06, sin(ang) * aAura0.y * 0.55);',
-        '  vec4 mv = modelViewMatrix * vec4(cPos, 1.0);',
-        '  float rot = 0.785398 + 0.18 * sin(kxTime * 1.1 + aAura1.x * 6.28);',
-        '  vec2 c = (uv - 0.5) * 2.0 * aAura0.w;',
-        '  mv.xy += mat2(cos(rot), -sin(rot), sin(rot), cos(rot)) * c;',
-        '  vUvH = uv; vHue = fract(aAura1.x + kxTime * 0.15);',
-        '  vLife = 0.55 + 0.45 * sin(age * 6.2831853);',
+        '  float wA, wB, wMid;',
+        '  vec3 pA = kxProj4D(aEndA, kxTime, aInst1, wA);',
+        '  vec3 localPos, localNrm;',
+        '  if(aTube.w > 0.0){',
+        '    vec3 pB = kxProj4D(aEndB, kxTime, aInst1, wB);',
+        '    wMid = mix(wA, wB, aTube.x);',
+        '    float perspR = aTube.w * (1.58 / (2.58 - wMid));',
+        '    vec3 seg = pB - pA;',
+        '    float segL = length(seg);',
+        '    vec3 T = segL > 1e-5 ? (seg / segL) : vec3(0.0, 1.0, 0.0);',
+        '    vec3 upR = abs(T.y) < 0.88 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);',
+        '    vec3 N = normalize(cross(upR, T));',
+        '    vec3 B = cross(T, N);',
+        '    localNrm = normalize(N * aTube.y + B * aTube.z);',
+        '    localPos = (mix(pA, pB, aTube.x) + localNrm * perspR) * aInst0.w;',
+        '  } else {',
+        '    wMid = wA;',
+        '    float perspR = (-aTube.w) * (1.58 / (2.58 - wA));',
+        '    localNrm = normalize(aTube.xyz);',
+        '    localPos = (pA + localNrm * perspR) * aInst0.w;',
+        '  }',
+        '  float orbAng = aInst0.x + kxTime * aInst1.z;',
+        '  float bobY = aInst0.z + sin(kxTime * 1.45 + aInst1.y * 2.0) * 0.045;',
+        '  vec3 center3 = vec3(cos(orbAng) * aInst0.y, bobY, sin(orbAng) * aInst0.y * 0.78 + kxZBias);',
+        '  vec4 mv = modelViewMatrix * vec4(center3 + localPos, 1.0);',
+        '  vMvPos = mv.xyz;',
+        '  vNrmV = normalize(normalMatrix * localNrm);',
+        '  vW4 = wMid;',
+        '  vHue = fract(aInst1.w + kxTime * 0.09);',
         '  gl_Position = projectionMatrix * mv;',
         '}'
-      ].join('\n'), [
-        'varying vec2 vUvH;',
-        'varying float vHue, vLife;',
-        'vec3 kxHSpec(float h){ return 0.62 + 0.38 * cos(6.2831853 * (h + vec3(0.0, 0.3333, 0.6667))); }',
+      ].join('\n');
+
+      // 17a. 7 Jewel-Sharp 3D-Lit Shifting Prismatic Tesseracts orbiting around the Weaver's flanks!
+      var satSpecs = [
+        { ang0:  0.18, rad: 0.56, y0:  0.50, scale: 0.088, rTube: 0.092, wSpeed: 0.78, phase: 0.0, orbSpeed:  0.22, hue: 0.00 },
+        { ang0:  2.96, rad: 0.58, y0:  0.46, scale: 0.092, rTube: 0.092, wSpeed: 0.86, phase: 1.3, orbSpeed: -0.20, hue: 0.18 },
+        { ang0:  0.52, rad: 0.62, y0:  0.04, scale: 0.102, rTube: 0.088, wSpeed: 0.68, phase: 2.5, orbSpeed: -0.18, hue: 0.35 },
+        { ang0:  2.62, rad: 0.60, y0: -0.02, scale: 0.096, rTube: 0.088, wSpeed: 0.92, phase: 3.7, orbSpeed:  0.21, hue: 0.52 },
+        { ang0: -0.35, rad: 0.52, y0: -0.44, scale: 0.082, rTube: 0.092, wSpeed: 0.74, phase: 4.9, orbSpeed:  0.24, hue: 0.68 },
+        { ang0:  3.48, rad: 0.52, y0: -0.48, scale: 0.080, rTube: 0.092, wSpeed: 0.82, phase: 5.8, orbSpeed: -0.23, hue: 0.84 },
+        { ang0:  1.57, rad: 0.44, y0:  0.66, scale: 0.074, rTube: 0.095, wSpeed: 0.96, phase: 2.1, orbSpeed:  0.19, hue: 0.42 }
+      ];
+      var satTessMat = new THREE.ShaderMaterial({
+        transparent: false,
+        depthWrite: true,
+        depthTest: true,
+        side: THREE.FrontSide,
+        uniforms: {
+          kxTime: state.uTime,
+          kxZBias: { value: -0.08 }
+        },
+        vertexShader: TESS_VS,
+        fragmentShader: [
+          'varying vec3 vNrmV, vMvPos;',
+          'varying float vW4, vHue;',
+          'vec3 kxCelestialPrism(float h){',
+          '  // Cool sapphire -> ice-cyan -> amethyst-violet -> orchid-magenta -> opal-silver dispersion!',
+          '  float t = fract(h);',
+          '  vec3 c0 = vec3(0.24, 0.52, 0.98);',
+          '  vec3 c1 = vec3(0.32, 0.86, 1.00);',
+          '  vec3 c2 = vec3(0.56, 0.34, 0.98);',
+          '  vec3 c3 = vec3(0.88, 0.44, 0.96);',
+          '  if(t < 0.25) return mix(c0, c1, t * 4.0);',
+          '  if(t < 0.50) return mix(c1, c2, (t - 0.25) * 4.0);',
+          '  if(t < 0.75) return mix(c2, c3, (t - 0.50) * 4.0);',
+          '  return mix(c3, c0, (t - 0.75) * 4.0);',
+          '}',
+          'void main(){',
+          '  vec3 N = normalize(vNrmV);',
+          '  vec3 V = normalize(-vMvPos);',
+          '  float ndv = clamp(dot(N, V), 0.0, 1.0);',
+          '  vec3 L1 = normalize(vec3(0.42, 0.74, 0.86));',
+          '  vec3 L2 = normalize(vec3(-0.65, -0.28, 0.52));',
+          '  float diff = 0.28 + 0.56 * max(dot(N, L1), 0.0) + 0.24 * max(dot(N, L2), 0.0);',
+          '  float spec = pow(max(dot(reflect(-L1, N), V), 0.0), 34.0) * 1.15 + pow(max(dot(reflect(-L2, N), V), 0.0), 18.0) * 0.38;',
+          '  float fres = pow(1.0 - ndv, 2.2);',
+          '  // Glossy bevelled sapphire-cobalt hypercube struts shifting smoothly through celestial prism tones as w4 inverts!',
+          '  vec3 cobaltBase = vec3(0.28, 0.54, 0.94);',
+          '  vec3 prismShift = kxCelestialPrism(vHue + vW4 * 0.20 + (1.0 - ndv) * 0.36);',
+          '  vec3 bodyC = mix(cobaltBase, prismShift, 0.46 + 0.38 * fres);',
+          '  vec3 col = bodyC * diff + mix(prismShift, vec3(1.0), 0.72) * spec + prismShift * fres * 0.42;',
+          '  gl_FragColor = vec4(col, 1.0);',
+          '}'
+        ].join('\n')
+      });
+      var satTessMesh = new THREE.Mesh(makeTesseractSwarmGeo(satSpecs), satTessMat);
+      satTessMesh.frustumCulled = false; satTessMesh.renderOrder = 4;
+      holder.add(satTessMesh);
+
+      // 17b. Delicate Translucent Backdrop Master-Tesseract behind the shoulders (`PremultOver`, subtle `0.34` alpha)
+      var masterSpecs = [{
+        ang0: 0.0, rad: 0.0, y0: 0.14, scale: 0.34, rTube: 0.042,
+        wSpeed: 0.52, phase: 0.6, orbSpeed: 0.12, hue: 0.15
+      }];
+      var masterTessMat = makePremultOverMaterial({
+        kxTime: state.uTime,
+        kxZBias: { value: -0.32 }
+      }, TESS_VS, [
+        'varying vec3 vNrmV, vMvPos;',
+        'varying float vW4, vHue;',
         'void main(){',
-        '  vec2 p = (vUvH - 0.5) * 2.0;',
-        '  float box = max(abs(p.x), abs(p.y));',
-        '  if(box > 1.0) discard;',
-        '  // Nested concentric square-spiral / meander holographic ribbons (Pic 5!)',
-        '  float outerRim = smoothstep(0.82, 0.90, box) * (1.0 - smoothstep(0.95, 1.0, box));',
-        '  float innerRim = smoothstep(0.42, 0.50, box) * (1.0 - smoothstep(0.56, 0.62, box));',
-        '  float gapCut = step(0.0, p.x * p.y + 0.15);',
-        '  float glassFill = (1.0 - smoothstep(0.45, 0.95, box)) * 0.10;',
-        '  float g = outerRim + innerRim * gapCut + glassFill;',
-        '  vec3 col = kxHSpec(vHue + p.x * 0.35 - p.y * 0.25) * g * vLife * 0.68;',
-        '  if(max(col.r, max(col.g, col.b)) < 0.003) discard;',
-        '  gl_FragColor = vec4(col, 1.0);',
+        '  vec3 N = normalize(vNrmV);',
+        '  vec3 V = normalize(-vMvPos);',
+        '  float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);',
+        '  float spec = pow(ndv, 3.0) * 0.55;',
+        '  vec3 c = mix(vec3(0.32, 0.64, 1.0), vec3(0.68, 0.45, 1.0), 0.5 + 0.5 * sin(vW4 * 1.8 + vHue * 6.283)) + vec3(spec);',
+        '  float a = 0.34;',
+        '  gl_FragColor = vec4(c * a, a);',
         '}'
       ].join('\n'));
-      var holoMesh = new THREE.Mesh(holoGeo, holoMat);
-      holoMesh.frustumCulled = false; holoMesh.renderOrder = 4;
-      holder.add(holoMesh);
+      var masterTessMesh = new THREE.Mesh(makeTesseractSwarmGeo(masterSpecs), masterTessMat);
+      masterTessMesh.frustumCulled = false; masterTessMesh.renderOrder = 2;
+      holder.add(masterTessMesh);
+
+    } else if(kind === 'eclipse_head_corona'){
+      // 20a. Dedicated Total-Solar-Eclipse Head Corona (`PremultOver` — vivid on both light & dark stages!):
+      //      Chromosphere Diamond-Ring, Radial K-Corona Helmet Streamers & 7 Magnetic Solar Prominence Loops!
+      var headCorMat = makePremultOverMaterial({
+        kxTime: state.uTime,
+        kxScale: { value: spec.scale == null ? 0.58 : +spec.scale },
+        kxZOff: { value: -0.025 }
+      }, VS_VIEW_HALO, [
+        'uniform float kxTime;',
+        'varying vec2 vUvA;',
+        GLSL_NOISE,
+        'float kxHeadPromArch(vec2 p, float a0, float span, float hMax, float t, float ph, float turb){',
+        '  float c = cos(a0), s = sin(a0);',
+        '  vec2 q = mat2(c, s, -s, c) * p;',
+        '  if(q.x < 0.16) return 0.0;',
+        '  float u = clamp(q.y / max(span, 0.02), -1.2, 1.2);',
+        '  if(abs(u) > 1.05) return 0.0;',
+        '  float rTarget = 0.206 + (hMax + 0.035 * (turb - 0.5)) * max(0.0, 1.0 - u * u);',
+        '  float d = abs(length(q) - rTarget);',
+        '  float flow = 0.62 + 0.38 * sin(u * 8.5 - t * 4.2 + ph + turb * 3.0);',
+        '  return exp(-d * (48.0 + 26.0 * abs(u))) * (1.0 - smoothstep(0.84, 1.05, abs(u))) * flow;',
+        '}',
+        'void main(){',
+        '  vec2 p = (vUvA - 0.5) * 2.0;',
+        '  float r = length(p);',
+        '  if(r > 1.0 || r < 0.175) discard;',
+        '  float ang = atan(p.y, p.x);',
+        '  float n1 = kxFbm2(vec2(ang * 4.5, r * 6.5 - kxTime * 1.45));',
+        '  float n2 = kxFbm2(vec2(ang * 9.0 + 3.1, r * 10.0 - kxTime * 2.1));',
+        '  // Subtle dark eclipse-sky umbral halo behind the golden streamers so corona pops on light stages too!',
+        '  float skyDim = exp(-max(0.0, r - 0.20) * 3.6) * (1.0 - smoothstep(0.68, 0.98, r)) * 0.38;',
+        '  // 1. Razor-crisp inner chromosphere fire + Baily\'s-bead diamond-ring glint at r = 0.208',
+        '  float chromo = exp(-abs(r - 0.208) * 48.0) * (0.88 + 0.32 * n1);',
+        '  float bailyAng = ang - kxTime * 0.28;',
+        '  float diamond = exp(-pow((r - 0.208) * 42.0, 2.0)) * pow(max(0.0, cos(bailyAng - 0.65)), 26.0) * 1.45;',
+        '  // 2. Radial K-corona helmet streamers & fine polar magnetic plumes',
+        '  float streamerMod = 0.52 + 0.48 * pow(0.5 + 0.5 * cos(ang * 7.0 + sin(ang * 3.0) * 1.4 + n1 * 1.6), 2.4);',
+        '  float fineRays = 0.68 + 0.32 * sin(ang * 36.0 + n2 * 3.2);',
+        '  float kCorona = exp(-max(0.0, r - 0.206) * (3.8 - 1.35 * streamerMod)) * streamerMod * fineRays * smoothstep(0.19, 0.212, r);',
+        '  // 3. 7 arched magnetic solar prominence loops erupting around the eclipse limb!',
+        '  float loops = 0.0;',
+        '  for(int i = 0; i < 7; i++){',
+        '    float fi = float(i);',
+        '    float aL = fi * 0.8976 + 0.22 * sin(kxTime * 0.45 + fi * 2.1);',
+        '    float hL = 0.11 + 0.13 * (0.5 + 0.5 * sin(kxTime * 0.85 + fi * 1.7));',
+        '    loops += kxHeadPromArch(p, aL, 0.11 + 0.03 * mod(fi, 2.0), hL, kxTime, fi * 1.9, n2);',
+        '  }',
+        '  float vig = 1.0 - smoothstep(0.74, 1.0, r);',
+        '  float fireMask = clamp((chromo * 1.05 + kCorona * 0.68 + diamond + loops * 1.15) * vig, 0.0, 1.0);',
+        '  float a = clamp(max(skyDim * vig, fireMask * 0.92), 0.0, 0.95);',
+        '  if(a < 0.006) discard;',
+        '  vec3 colFire = mix(vec3(0.98, 0.34, 0.04), vec3(1.0, 0.84, 0.28), clamp(kCorona * 0.9 + chromo * 0.7, 0.0, 1.0));',
+        '  colFire = mix(colFire, vec3(1.0, 0.98, 0.86), clamp(chromo * 0.75 + diamond, 0.0, 1.0));',
+        '  vec3 colProm = mix(vec3(0.96, 0.20, 0.04), vec3(1.0, 0.86, 0.34), clamp(loops * 0.85, 0.0, 1.0));',
+        '  vec3 litCol = mix(colFire, colProm, clamp(loops / max(fireMask, 0.05), 0.0, 0.75));',
+        '  vec3 col = mix(vec3(0.06, 0.03, 0.01), litCol, clamp(fireMask * 1.25, 0.0, 1.0));',
+        '  gl_FragColor = vec4(col * a, a);',
+        '}'
+      ].join('\n'));
+      var headCorMesh = new THREE.Mesh(makeBackdropDiscGeo(1.0), headCorMat);
+      headCorMesh.frustumCulled = false; headCorMesh.renderOrder = 3;
+      holder.add(headCorMesh);
 
     } else if(kind === 'twin_wormholes'){
       // 18. Chained Wormhole Titan (Ref Pic 6): Twin Swirling Golden-Violet Event-Horizon Portals Flanking Shoulders + Star-Flare!
@@ -2355,75 +2686,161 @@
       holder.add(veilMesh);
 
     } else if(kind === 'solar_corona'){
-      // 20. Solar Eclipse Colossus (Ref Pic 8): Roaring Translucent Golden-White Solar Corona, Prominence Loops & Solar-Wind Embers!
-      var solMat = makePureLightMaterial({
+      // 20b. Solar Eclipse Colossus Full-Body Solar Aura (`PremultOver` — fiery orange-gold prominences on any backdrop!):
+      var bodyScale = spec.scale == null ? 1.62 : +spec.scale;
+      var solMat = makePremultOverMaterial({
         kxTime: state.uTime,
-        kxScale: { value: spec.scale == null ? 1.46 : +spec.scale },
-        kxZOff: { value: -0.12 }
-      }, VS_VIEW_HALO, [
+        kxScale: { value: bodyScale },
+        kxZOff: { value: -0.18 }
+      }, [
+        'uniform float kxScale, kxZOff;',
+        'varying vec2 vUvA;',
+        'void main(){',
+        '  vUvA = uv;',
+        '  vec4 mvOrigin = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);',
+        '  mvOrigin.xy += (uv - 0.5) * 2.0 * vec2(kxScale * 0.82, kxScale * 1.12);',
+        '  mvOrigin.z += kxZOff;',
+        '  gl_Position = projectionMatrix * mvOrigin;',
+        '}'
+      ].join('\n'), [
         'uniform float kxTime;',
         'varying vec2 vUvA;',
         GLSL_NOISE,
+        'float kxBodyPromLoop(vec2 p, vec2 root, vec2 outDir, float spanY, float archOut, float t, float ph, float turb){',
+        '  vec2 tang = vec2(-outDir.y, outDir.x);',
+        '  vec2 rel = p - root;',
+        '  float u = dot(rel, tang) / max(spanY, 0.03);',
+        '  float h = dot(rel, outDir);',
+        '  if(abs(u) > 1.08 || h < -0.02) return 0.0;',
+        '  float wantH = (archOut + 0.045 * (turb - 0.5)) * max(0.0, 1.0 - u * u);',
+        '  float d = abs(h - wantH);',
+        '  float surge = 0.58 + 0.42 * sin(u * 8.5 - t * 4.4 + ph + turb * 3.5);',
+        '  return exp(-d * (34.0 + 28.0 * abs(u))) * (1.0 - smoothstep(0.82, 1.08, abs(u))) * surge;',
+        '}',
         'void main(){',
         '  vec2 p = (vUvA - 0.5) * 2.0;',
-        '  float r = length(p);',
-        '  if(r > 1.0) discard;',
-        '  // Asymmetric wind-swept solar prominence corona centered around upper chest & eclipse head (Pic 8!)',
-        '  vec2 sp = p - vec2(0.08, 0.24);',
-        '  float sr = length(sp);',
-        '  float sAng = atan(sp.y, sp.x);',
-        '  float prom = kxFbm2(vec2(sAng * 3.2, sr * 4.5 - kxTime * 1.35));',
-        '  float wind = 0.65 + 0.45 * clamp((sp.x * 0.6 + sp.y * 0.8) + 0.35, 0.0, 1.2);',
-        '  float corona = smoothstep(0.78, 0.14, sr + (prom - 0.5) * 0.48) * wind;',
-        '  float rimFire = exp(-abs(sr - 0.22) * 14.0) * (0.75 + 0.45 * prom);',
-        '  float vig = 1.0 - smoothstep(0.72, 1.0, r);',
-        '  float intensity = (corona * 0.42 + rimFire * 0.55) * vig;',
-        '  vec3 col = mix(vec3(1.0, 0.56, 0.10), vec3(1.0, 0.96, 0.72), clamp(intensity * 1.4, 0.0, 1.0)) * intensity * 0.92;',
-        '  if(max(col.r, max(col.g, col.b)) < 0.003) discard;',
-        '  gl_FragColor = vec4(col, 1.0);',
+        '  if(length(p) > 1.0) discard;',
+        '  float yClamped = clamp(p.y + 0.05, -0.46, 0.36);',
+        '  float shoulderW = 0.21 + 0.07 * smoothstep(-0.10, 0.28, p.y);',
+        '  vec2 dVec = vec2(max(0.0, abs(p.x) - shoulderW * 0.66), p.y + 0.05 - yClamped);',
+        '  float dBody = length(vec2(dVec.x * 1.38, dVec.y * 1.15));',
+        '  float ang = atan(p.y + 0.02, p.x);',
+        '  float n1 = kxFbm2(vec2(ang * 4.2, dBody * 6.8 - kxTime * 1.55));',
+        '  float n2 = kxFbm2(vec2(p.x * 5.2, p.y * 4.8 - kxTime * 1.85));',
+        '  // Subtle warm umbral contrast moat + roaring solar chromosphere sheath & flare tongues',
+        '  float contrastMoat = exp(-max(0.0, dBody - 0.04) * 3.8) * (1.0 - smoothstep(0.58, 0.92, dBody)) * 0.28;',
+        '  float sheath = exp(-max(0.0, dBody - 0.02) * 6.8) * (0.76 + 0.44 * n1);',
+        '  float tongues = smoothstep(0.46, 0.05, dBody + (n1 - 0.5) * 0.32 + (n2 - 0.5) * 0.18) * 0.48;',
+        '  // 10 Dynamic Magnetic Solar Prominence Loops arching off shoulders, ribs, flanks & thighs!',
+        '  float prom = 0.0;',
+        '  for(int i = 0; i < 10; i++){',
+        '    float fi = float(i);',
+        '    float side = mod(fi, 2.0) < 0.5 ? -1.0 : 1.0;',
+        '    float row = floor(fi * 0.5);',
+        '    float ry = -0.36 + row * 0.185 + 0.03 * sin(kxTime * 0.9 + fi);',
+        '    float rx = side * (0.16 + 0.07 * smoothstep(-0.15, 0.28, ry));',
+        '    vec2 oDir = normalize(vec2(side * 0.94, 0.18 + 0.14 * (row - 2.0)));',
+        '    float aOut = 0.15 + 0.14 * (0.5 + 0.5 * sin(kxTime * 0.82 + fi * 1.9));',
+        '    prom += kxBodyPromLoop(p, vec2(rx, ry), oDir, 0.12 + 0.025 * mod(row, 2.0), aOut, kxTime, fi * 2.1, n2);',
+        '  }',
+        '  float vig = 1.0 - smoothstep(0.74, 1.0, length(p));',
+        '  float fireMask = clamp((sheath * 0.65 + tongues * 0.48 + prom * 1.15) * vig, 0.0, 1.0);',
+        '  float a = clamp(max(contrastMoat * vig, fireMask * 0.84), 0.0, 0.90);',
+        '  if(a < 0.006) discard;',
+        '  vec3 cSheath = mix(vec3(0.96, 0.34, 0.04), vec3(1.0, 0.86, 0.32), clamp(sheath * 0.85, 0.0, 1.0));',
+        '  vec3 cLoops  = mix(vec3(0.98, 0.22, 0.03), vec3(1.0, 0.92, 0.48), clamp(prom * 0.85, 0.0, 1.0));',
+        '  vec3 fireCol = mix(cSheath, cLoops, clamp(prom / max(fireMask, 0.05), 0.0, 0.80));',
+        '  vec3 col = mix(vec3(0.08, 0.03, 0.01), fireCol, clamp(fireMask * 1.30, 0.0, 1.0));',
+        '  gl_FragColor = vec4(col * a, a);',
         '}'
       ].join('\n'));
       var solMesh = new THREE.Mesh(makeBackdropDiscGeo(1.0), solMat);
-      solMesh.frustumCulled = false; solMesh.renderOrder = 3;
+      solMesh.frustumCulled = false; solMesh.renderOrder = 2;
       holder.add(solMesh);
 
-      // 22 Drifting Solar-Wind Plasma Sparks streaming upward & right (Pic 8!)
-      var spkGeo = makeBillboardCloudGeo(22, function(i, n){
+      // 24 3D-Orbiting Flanking Solar Prominence Arcs & Flare Embers (`PremultOver`, clear of chest front!)
+      var spkGeo = makeBillboardCloudGeo(24, function(i, n){
         var seed = ((i * 0.6180339887) % 1.0);
-        var x0 = -0.35 + 0.75 * ((i * 0.381966) % 1.0);
-        var y0 = -0.55 + 1.25 * ((i * 0.7548776) % 1.0);
-        var sz = 0.035 + 0.045 * seed;
-        return { a: [x0, y0, -0.05, sz], b: [seed, 0.42 + 0.28 * seed, 0, 0] };
+        var rad = 0.28 + 0.22 * ((i * 0.381966) % 1.0);
+        var y0 = -0.74 + 1.40 * ((i * 0.7548776) % 1.0);
+        var sz = 0.12 + 0.10 * seed;
+        var isLoop = (i < 14) ? 1.0 : 0.0;
+        return { a: [(i / n) * 6.2831853, rad, y0, sz], b: [seed, 0.30 + 0.22 * seed, (i % 2 === 0 ? 1.0 : -1.0), isLoop] };
       });
-      var spkMat = makePureLightMaterial({ kxTime: state.uTime }, [
+      var spkMat = makePremultOverMaterial({ kxTime: state.uTime }, [
         'attribute vec4 aAura0, aAura1;',
         'uniform float kxTime;',
         'varying vec2 vUvS;',
-        'varying float vLife;',
+        'varying float vLife, vKind, vSeed;',
         'void main(){',
         '  float age = fract(aAura1.x + kxTime * aAura1.y);',
-        '  vec3 cPos = vec3(aAura0.x + age * 0.36, aAura0.y + age * 0.52, aAura0.z);',
+        '  float ang = aAura0.x + kxTime * 0.26 * aAura1.z;',
+        '  float rOut = aAura0.y + (aAura1.w > 0.5 ? 0.04 * sin(age * 3.14159) : age * 0.20);',
+        '  vec3 cPos = vec3(cos(ang) * rOut, aAura0.z + (aAura1.w > 0.5 ? 0.03 * sin(age * 6.283) : age * 0.38), sin(ang) * rOut * 0.65 - 0.08);',
         '  vec4 mv = modelViewMatrix * vec4(cPos, 1.0);',
-        '  vec2 c = (uv - 0.5) * 2.0 * vec2(2.1, 0.65) * aAura0.w;',
-        '  mv.xy += mat2(0.76, 0.65, -0.65, 0.76) * c;',
-        '  vUvS = uv; vLife = smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.60, 1.0, age));',
+        '  float rot = atan(cPos.y * 0.25, cPos.x) + (aAura1.w > 0.5 ? 0.0 : 0.65);',
+        '  vec2 c = (uv - 0.5) * 2.0 * aAura0.w * (aAura1.w > 0.5 ? vec2(1.10, 1.30) : vec2(1.65, 0.50));',
+        '  mv.xy += mat2(cos(rot), -sin(rot), sin(rot), cos(rot)) * c;',
+        '  vUvS = uv; vKind = aAura1.w; vSeed = aAura1.x;',
+        '  vLife = smoothstep(0.0, 0.18, age) * (1.0 - smoothstep(0.62, 1.0, age));',
         '  gl_Position = projectionMatrix * mv;',
         '}'
       ].join('\n'), [
+        'uniform float kxTime;',
         'varying vec2 vUvS;',
-        'varying float vLife;',
+        'varying float vLife, vKind, vSeed;',
         'void main(){',
         '  vec2 p = (vUvS - 0.5) * 2.0;',
-        '  float d = length(p);',
-        '  if(d > 1.0) discard;',
-        '  vec3 col = vec3(1.0, 0.86, 0.42) * exp(-d * 4.0) * vLife * 0.95;',
-        '  if(max(col.r, max(col.g, col.b)) < 0.004) discard;',
-        '  gl_FragColor = vec4(col, 1.0);',
+        '  if(length(p) > 1.0) discard;',
+        '  float g;',
+        '  vec3 col;',
+        '  if(vKind > 0.5){',
+        '    float archX = 0.55 * (1.0 - p.y * p.y) - 0.15;',
+        '    float d = abs(p.x - archX);',
+        '    float knot = 0.65 + 0.35 * sin(p.y * 6.5 - kxTime * 4.5 + vSeed * 12.0);',
+        '    g = exp(-d * 10.5) * (1.0 - smoothstep(0.75, 1.0, abs(p.y))) * knot * vLife * 0.78;',
+        '    col = mix(vec3(0.98, 0.28, 0.04), vec3(1.0, 0.88, 0.38), clamp(g * 1.4, 0.0, 1.0));',
+        '  } else {',
+        '    float d = length(vec2(p.x * 0.75, p.y * 1.65));',
+        '    g = exp(-d * 4.2) * vLife * 0.82;',
+        '    col = vec3(1.0, 0.78, 0.24);',
+        '  }',
+        '  if(g < 0.006) discard;',
+        '  gl_FragColor = vec4(col * g, g);',
         '}'
       ].join('\n'));
       var spkMesh = new THREE.Mesh(spkGeo, spkMat);
-      spkMesh.frustumCulled = false; spkMesh.renderOrder = 5;
+      spkMesh.frustumCulled = false; spkMesh.renderOrder = 4;
       holder.add(spkMesh);
+
+      // Solar-corona ground radiance ring beneath the Colossus's steps (`PremultOver`)
+      var solGroundGeo = new THREE.PlaneGeometry(2.1, 2.1, 1, 1);
+      solGroundGeo.rotateX(-Math.PI * 0.5);
+      var solGroundMat = makePremultOverMaterial({ kxTime: state.uTime }, [
+        'varying vec2 vUvG;',
+        'void main(){ vUvG = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }'
+      ].join('\n'), [
+        'uniform float kxTime;',
+        'varying vec2 vUvG;',
+        GLSL_NOISE,
+        'void main(){',
+        '  vec2 p = (vUvG - 0.5) * 2.0;',
+        '  float r = length(p);',
+        '  if(r > 1.0) discard;',
+        '  float ang = atan(p.y, p.x);',
+        '  float n = kxFbm2(vec2(ang * 4.0, r * 5.0 - kxTime * 1.2));',
+        '  float ring = exp(-pow((r - 0.50) * 7.5, 2.0)) * (0.65 + 0.45 * n) + exp(-r * 3.8) * 0.18;',
+        '  float a = clamp(ring * (1.0 - smoothstep(0.75, 1.0, r)) * 0.62, 0.0, 0.72);',
+        '  if(a < 0.006) discard;',
+        '  vec3 col = mix(vec3(0.96, 0.36, 0.04), vec3(1.0, 0.86, 0.36), clamp(ring, 0.0, 1.0));',
+        '  gl_FragColor = vec4(col * a, a);',
+        '}'
+      ].join('\n'));
+      var solGroundMesh = new THREE.Mesh(solGroundGeo, solGroundMat);
+      solGroundMesh.position.set(0, -0.92, 0);
+      solGroundMesh.frustumCulled = false; solGroundMesh.renderOrder = 1;
+      holder.add(solGroundMesh);
+      groundMeshRef = solGroundMesh;
 
     } else if(kind === 'brimstone_aura'){
       // 6a. Dark Sulfurous Crimson-Soot Brimstone Shroud (`makePremultOverMaterial`)

@@ -2210,7 +2210,11 @@
     KCharFigure.props = PROP;
     Array.prototype.forEach.call(document.querySelectorAll('[data-clip]'), function(b){
       b.addEventListener('click', function(){
-        fig.play(b.dataset.clip || null);
+        var ck = b.dataset.clip || null;
+        if(fig && fig.held){
+          fig.held.both = wantTwoHandsClip(fig.held.R, fig.held.L, ck);
+        }
+        fig.play(ck);
         Array.prototype.forEach.call(document.querySelectorAll('[data-clip]'), function(o){ o.setAttribute('aria-pressed', o === b); });
       });
     });
@@ -2271,6 +2275,23 @@
 
   function note(t){ $('note').textContent = t; }
 
+  function currentClipKey(){
+    var btn = document.querySelector('[data-clip][aria-pressed="true"]');
+    return btn ? (btn.dataset.clip || null) : 'idle';
+  }
+
+  function wantTwoHandsClip(rId, lId, clipKey){
+    if(!rId || lId || !clipKey) return false;
+    var propsById = KCharFigure.props || {};
+    var rKind = propsById[rId] && propsById[rId].kind;
+    var info = KCharFigure.clipData && KCharFigure.clipData[clipKey];
+    var th = info && info.two_hands;
+    if(!th) return false;
+    return th.indexOf(rId) >= 0 || (rKind && th.indexOf(rKind) >= 0) ||
+      (rKind === 'scimitar' && th.indexOf('sword') >= 0) ||
+      (rKind === 'crossbow' && th.indexOf('rifle') >= 0);
+  }
+
   function apply(){
     syncPanel();
     return fig.apply(rec).then(function(){
@@ -2280,13 +2301,12 @@
       if(lPropId && propsById[lPropId] && propsById[lPropId].kind === 'bow' && !rPropId){
         rPropId = propsById[lPropId].arrow || 'arrow';
       }
-      var rKind = rPropId && propsById[rPropId] && propsById[rPropId].kind;
       return fig.hold({
         R: rPropId,
         L: lPropId,
         R2: h.R2 || null,
         L2: h.L2 || null,
-        both: !!(rPropId && !lPropId && (rKind === 'rifle' || rKind === 'crossbow'))
+        both: wantTwoHandsClip(rPropId, lPropId, currentClipKey())
       }).then(function(){
         var p = fig.pose, n = Object.keys(fig.live).filter(function(k){ return fig.live[k].visible; }).length;
         if(p.stature){

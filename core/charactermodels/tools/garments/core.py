@@ -2412,7 +2412,7 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
             entry['hide'] = make_mpfb.bits(len(BT), tris)
             entry['hides'] = int(len(tris))
             entry['hide_by'] = 'rays'
-        entry['hide_parts'] = ['Human.nipple']
+            entry['hide_parts'] = ['Human.nipple']
     elif slot == 'legs':
         if not legged:
             if cloth_out or P_arr[:, 1].min() < float(RIG.jpos[RIG.J['Hips']][1]) - 0.04:
