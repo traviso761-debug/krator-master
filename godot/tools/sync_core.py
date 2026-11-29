@@ -56,7 +56,8 @@ for _b in _BODIES:
         PAIRS += [(f"{_CH}/pieces/{_b}/{f}", f"godot/data/characters/pieces/{_b}/{f}")
                   for f in sorted(os.listdir(_pd)) if f.endswith(".glb") or f.endswith(".gshapes.bin")]
 for _src, _dst in ((f"{_CH}/pieces/phil.glb", "godot/data/characters/phil.glb"),
-                   (f"{_CH}/pieces/vehicles/fauna_rigged.glb", "godot/data/vehicles/fauna_rigged.glb")):
+                   (f"{_CH}/pieces/vehicles/fauna_rigged.glb", "godot/data/vehicles/fauna_rigged.glb"),
+                   (f"{_CH}/pieces/vehicles/xanadu_palanquin.glb", "godot/data/vehicles/xanadu_palanquin.glb")):
     if os.path.exists(os.path.join(REPO, _src)):
         PAIRS.append((_src, _dst))
 

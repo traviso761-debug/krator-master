@@ -60,6 +60,12 @@ if __package__:
         cuirass_plate, articulated_pauldron,
         hinged_tassets, sculpted_vambraces, sculpted_greaves,
     )
+    from ..types.plate_forge import (
+        solidify_plate_grid, forged_cuirass, forged_gorget, forged_pauldrons,
+        forged_vambraces, forged_plate_gauntlets, forged_tassets,
+        forged_pteruges_skirt, forged_greaves_and_sabatons,
+        forged_skull_bowl, forged_galea,
+    )
     from ..types.limbs import limb_tube, trousers, full_gloves
     from ..types.footwear import boots, sandal
     from ..types.headgear import (
@@ -83,6 +89,12 @@ else:
     from garments.types.armor import (
         cuirass_plate, articulated_pauldron,
         hinged_tassets, sculpted_vambraces, sculpted_greaves,
+    )
+    from garments.types.plate_forge import (
+        solidify_plate_grid, forged_cuirass, forged_gorget, forged_pauldrons,
+        forged_vambraces, forged_plate_gauntlets, forged_tassets,
+        forged_pteruges_skirt, forged_greaves_and_sabatons,
+        forged_skull_bowl, forged_galea,
     )
     from garments.types.limbs import limb_tube, trousers, full_gloves
     from garments.types.footwear import boots, sandal
@@ -144,6 +156,7 @@ IZIZ_CUSTOM_MOTIFS = {
     'iziz_lorica_lame',
     'iziz_hex_relic',
     'iziz_pteruges_strip',
+    'iziz_lamellar_watch',
     'iziz_mosaic_brocade',
     'iziz_chitin_scale',
 }
@@ -179,45 +192,112 @@ def _iziz_custom_motif(style, w, h, fg, bg, aspect=1.0):
         img = 0.45 * img + 0.55 * clav_tex
 
     elif style == 'iziz_lorica_lame':
-        ny = max(4.0, round(5.5 / max(aspect, 0.4)))
+        # Planished Roman steel girth-hoop micro-banding with lobate riveted brass hinge straps & embossed studs
+        ny = max(6.0, round(7.5 / max(aspect, 0.4)))
         lv = (v * ny) % 1.0
-        img[:] = bg
-        img[lv < 0.12] = np.clip(np.asarray(bg) * 1.15, 0.0, 1.0)
-        img[lv > 0.86] = np.clip(np.asarray(bg) * 0.55, 0.0, 1.0)
-        nx = max(3.0, round(4.0 * max(aspect, 0.4)))
+        bg_arr = np.asarray(bg, dtype=np.float64)
+        fg_arr = np.asarray(fg, dtype=np.float64)
+        # Subtle planished steel curvature shading across each girth hoop
+        planish = 1.0 + 0.11 * np.sin(lv * math.pi) + 0.03 * np.sin(u * 42.0 * math.pi)
+        img = np.clip(bg_arr[None, None, :] * planish[:, :, None], 0.0, 1.0)
+        # Crisp top bevel specular lip & deep overlap shadow groove under each stepped lame
+        img[lv < 0.10] = np.clip(bg_arr * 1.24, 0.0, 1.0)
+        img[(lv >= 0.10) & (lv < 0.16)] = 0.65 * bg_arr + 0.35 * fg_arr
+        img[lv > 0.88] = np.clip(bg_arr * 0.44, 0.0, 1.0)
+        # Articulated vertical brass hinge-straps with paired lobate terminals and embossed bronze/gold rivets
+        nx = max(4.0, round(6.0 * max(aspect, 0.4)))
         lu = (u * nx) % 1.0
-        hinge = (np.abs(lu - 0.5) < 0.08) & (lv > 0.20) & (lv < 0.80)
-        rivet = np.hypot((lu - 0.5) * 3.0, (lv - 0.5) * 2.0) < 0.18
-        img[hinge] = fg
-        img[rivet] = C['gold']
+        du = np.abs(lu - 0.5)
+        strap_body = (du < 0.055) & (lv >= 0.14) & (lv <= 0.86)
+        lobe_top = np.hypot(du * 2.2, (lv - 0.26) * 1.8) < 0.19
+        lobe_bot = np.hypot(du * 2.2, (lv - 0.74) * 1.8) < 0.19
+        hinge_pin = (du < 0.085) & (np.abs(lv - 0.50) < 0.055)
+        img[strap_body | lobe_top | lobe_bot] = fg_arr
+        img[hinge_pin] = np.clip(fg_arr * 0.72, 0.0, 1.0)
+        riv_top = np.hypot(du * 2.6, (lv - 0.26) * 2.1)
+        riv_bot = np.hypot(du * 2.6, (lv - 0.74) * 2.1)
+        riv = np.minimum(riv_top, riv_bot)
+        img[riv < 0.14] = np.asarray(C['bronze']) * 0.60
+        img[riv < 0.10] = C['gold']
 
     elif style == 'iziz_hex_relic':
-        img[:] = C['ancient']
-        nx = max(3.0, round(6.0 * max(aspect, 0.5)))
-        ny = max(3.0, round(6.0 / max(aspect, 0.5)))
+        # ~3.5 cm Ancient ceramic-titanium micro-hex tesserae with thin bronze bevel seams & subtle turquoise capacitor nodes
+        nx = max(14.0, round(18.0 * max(aspect, 0.5)))
+        ny = max(10.0, round(14.0 / max(aspect, 0.5)))
         gx = u * nx
         gy = v * ny
         row = np.floor(gy).astype(int)
+        col = np.floor(gx + 0.5 * (row % 2)).astype(int)
         gx_off = (gx + 0.5 * (row % 2)) % 1.0 - 0.5
         gy_off = (gy % 1.0) - 0.5
-        d_hex = np.maximum(np.abs(gx_off) * 1.15 + np.abs(gy_off) * 0.55, np.abs(gy_off) * 1.08)
-        seam = d_hex > 0.43
-        node = np.hypot(gx_off, gy_off) < 0.12
-        img[seam] = fg
-        img[node & ((row % 3) == 0)] = C['turq']
+        d_hex = np.maximum(np.abs(gx_off) * 1.1547 + np.abs(gy_off) * 0.5774, np.abs(gy_off) * 1.1547)
+        anc_arr = np.asarray(C['ancient'], dtype=np.float64)
+        fg_arr = np.asarray(fg, dtype=np.float64)
+        facet_var = 1.0 + 0.045 * (((row * 7 + col * 13) % 5) - 2.0) / 2.0 - 0.07 * (d_hex ** 2)
+        img = np.clip(anc_arr[None, None, :] * facet_var[:, :, None], 0.0, 1.0)
+        bevel_hi = (d_hex > 0.38) & (d_hex <= 0.445) & ((gx_off + gy_off) < 0.0)
+        bevel_lo = (d_hex > 0.38) & (d_hex <= 0.445) & ((gx_off + gy_off) >= 0.0)
+        img[bevel_hi] = np.clip(anc_arr * 1.10, 0.0, 1.0)
+        img[bevel_lo] = np.clip(anc_arr * 0.86, 0.0, 1.0)
+        seam = d_hex > 0.445
+        img[seam] = 0.78 * fg_arr + 0.22 * anc_arr
+        r_nd = np.hypot(gx_off, gy_off)
+        cap_cell = ((row % 4) == 0) & ((col % 4) == ((row // 4) * 2 % 4))
+        img[(r_nd >= 0.11) & (r_nd < 0.165) & cap_cell] = fg_arr
+        img[(r_nd < 0.11) & cap_cell] = C['turq']
 
     elif style == 'iziz_pteruges_strip':
-        nx = max(6.0, round(10.0 * max(aspect, 0.5)))
+        # Channeled Roman leather/brocade pteruges straps with double saddle-stitch rails & embossed bronze studs
+        nx = max(12.0, round(16.0 * max(aspect, 0.5)))
         lu = (u * nx) % 1.0
-        img[:] = bg
-        gap = (lu < 0.09) | (lu > 0.91)
-        stitch = ((lu >= 0.14) & (lu < 0.19)) | ((lu > 0.81) & (lu <= 0.86))
+        bg_arr = np.asarray(bg, dtype=np.float64)
+        fg_arr = np.asarray(fg, dtype=np.float64)
+        strap_crown = 0.90 + 0.16 * np.sin(np.clip((lu - 0.08) / 0.84, 0.0, 1.0) * math.pi)
+        img = np.clip(bg_arr[None, None, :] * strap_crown[:, :, None], 0.0, 1.0)
+        gap = (lu < 0.08) | (lu > 0.92)
+        bevel = ((lu >= 0.08) & (lu < 0.12)) | ((lu > 0.88) & (lu <= 0.92))
+        stitch = (((lu >= 0.14) & (lu < 0.175)) | ((lu > 0.825) & (lu <= 0.86))) & (((v * 36.0) % 1.0) < 0.68)
         img[gap] = C['soot']
-        img[stitch] = fg
-        ny = max(3.0, round(4.0 / max(aspect, 0.5)))
+        img[bevel] = np.clip(bg_arr * 0.62, 0.0, 1.0)
+        img[stitch] = fg_arr
+        # Upper lappet overlap shadow at v ~ 0.43 + embossed bronze stud bosses with specular centers
+        img[(v > 0.42) & (v < 0.46) & (~gap)] = np.clip(bg_arr * 0.52, 0.0, 1.0)
+        ny = max(4.0, round(5.5 / max(aspect, 0.5)))
         lv = (v * ny) % 1.0
-        stud = np.hypot((lu - 0.5) * 2.2, (lv - 0.5) * 2.2) < 0.24
-        img[stud] = C['bronze']
+        r_st = np.hypot((lu - 0.5) * 2.4, (lv - 0.5) * 2.4)
+        img[(r_st >= 0.22) & (r_st < 0.29)] = np.clip(bg_arr * 0.50, 0.0, 1.0)
+        img[r_st < 0.22] = C['bronze']
+        img[r_st < 0.11] = fg_arr
+
+    elif style == 'iziz_lamellar_watch':
+        # MC-02 Watch salvage copper & Ancient-hex imbricated lamellar plates with rawhide lacing & bronze rivets
+        nx = max(10.0, round(15.0 * max(aspect, 0.5)))
+        ny = max(7.0, round(9.5 / max(aspect, 0.5)))
+        gy = v * ny
+        row = np.floor(gy).astype(int)
+        gx = u * nx + 0.5 * (row % 2)
+        col = np.floor(gx).astype(int)
+        lu = (gx % 1.0) - 0.5
+        lv = gy % 1.0
+        bg_arr = np.asarray(bg, dtype=np.float64)
+        fg_arr = np.asarray(fg, dtype=np.float64)
+        # Occasional salvaged Ancient ceramic-titanium replacement lame (~1 in 6 plates)
+        is_salvage = ((row * 5 + col * 11) % 7) == 0
+        plate_col = np.where(is_salvage[:, :, None], fg_arr[None, None, :], bg_arr[None, None, :])
+        shade = 0.88 + 0.20 * np.sin(lv * math.pi) - 0.18 * (lu ** 2)
+        img = np.clip(plate_col * shade[:, :, None], 0.0, 1.0)
+        # Rounded scale arch top bevel, vertical plate seam & lower overlap shadow
+        arch_d = np.hypot(lu * 1.85, (lv - 0.55) * 1.35)
+        seam_v = (np.abs(lu) > 0.44) | (lv > 0.88)
+        bevel_top = (lv < 0.12) & (np.abs(lu) <= 0.42)
+        img[bevel_top] = np.clip(plate_col[bevel_top] * 1.22, 0.0, 1.0)
+        img[seam_v | (arch_d > 1.02)] = np.clip(bg_arr * 0.38, 0.0, 1.0)
+        # Twin lacing thongs + central embossed bronze rivet stud
+        lace = (np.abs(np.abs(lu) - 0.24) < 0.045) & ((lv < 0.24) | (lv > 0.74))
+        img[lace] = C['umber']
+        r_rv = np.hypot(lu * 2.6, (lv - 0.46) * 2.6)
+        img[r_rv < 0.18] = C['bronze']
+        img[r_rv < 0.09] = C['gold']
 
     elif style == 'iziz_mosaic_brocade':
         img[:] = bg
@@ -287,11 +367,11 @@ def _p_clavus_robe(base='cream', accent='sunorange', fabric='cloth.silk'):
 
 
 def _p_lorica(base='steel', trim='bronze', fabric='metal.steel'):
-    return P(base, 0.04, [
+    return P(base, 0.03, [
         B('top', 0.0, 0.022, 'solid', trim),
         B('bottom', 0.0, 0.026, 'solid', trim),
     ], [
-        PN(0.0, 1.0, 'iziz_lorica_lame', trim, base, 0.18),
+        PN(0.0, 1.0, 'iziz_lorica_lame', trim, base, 0.36),
     ], fabric=fabric)
 
 
@@ -300,8 +380,8 @@ def _p_hex_relic(base='ancient', trim='bronze'):
         B('top', 0.0, 0.022, 'solid', trim),
         B('bottom', 0.0, 0.024, 'solid', trim),
     ], [
-        PN(0.0, 1.0, 'iziz_hex_relic', trim, base, 0.14),
-    ], fabric='metal.chrome')
+        PN(0.0, 1.0, 'iziz_hex_relic', trim, base, 0.36),
+    ], fabric='armor.ancient.hex_weave')
 
 
 def _p_pteruges(base='crimson', trim='gold'):
@@ -309,16 +389,16 @@ def _p_pteruges(base='crimson', trim='gold'):
         B('bottom', 0.0, 0.025, 'solid', trim),
         B('top', 0.0, 0.016, 'solid', 'bronze'),
     ], [
-        PN(0.0, 1.0, 'iziz_pteruges_strip', trim, base, 0.16),
+        PN(0.0, 1.0, 'iziz_pteruges_strip', trim, base, 0.32),
     ], fabric='leather.pteruges.studded'))
 
 
 def _p_watch_lamellar():
-    return P('copper', 0.04, [
+    return P('copper', 0.03, [
         B('top', 0.0, 0.020, 'solid', 'ancient'),
         B('bottom', 0.0, 0.022, 'solid', 'bronze'),
     ], [
-        PN(0.0, 1.0, 'iziz_lamellar_watch', 'ancient', 'copper', 0.20),
+        PN(0.0, 1.0, 'iziz_lamellar_watch', 'ancient', 'copper', 0.34),
     ], fabric='metal.bronze')
 
 
@@ -880,16 +960,17 @@ def _iziz_cape(name, z_bot, paint, flare=0.12, host_torso=None):
     z_sh_lo = core.SHOULDER - 0.180
     z_cr = core.CROTCH
 
-    # 1. Conform scapular rows (`SHOULDER - 0.180 <= z <= SHOULDER - 0.030`) to +10mm behind paired `torso` dorsal surface
+    # 1. Conform scapular rows (`SHOULDER - 0.180 <= z <= SHOULDER - 0.030`) to +8mm behind paired `torso` dorsal surface
     #    while keeping the top collar clasp (`k <= 3`, `z > SHOULDER - 0.015`) close (<24mm off bare collar for core.py Check)!
     if host_torso is not None:
-        t_surf = _dense_surface_pts(host_torso)
+        dorsal_hosts = [hp for hp in host_torso if getattr(hp, 'role', None) != 'pauldron']
+        t_surf = _dense_surface_pts(dorsal_hosts)
         if t_surf is not None and len(t_surf):
-            tb_pts = t_surf[(t_surf[:, 1] > 0.035) & (np.abs(t_surf[:, 0]) <= 0.175)]
+            tb_pts = t_surf[(t_surf[:, 1] > 0.035) & (np.abs(t_surf[:, 0]) <= 0.155)]
             if len(tb_pts):
                 for k in range(R_p):
                     z_r = float(pt.P[k, :, 2].mean())
-                    w_top_keep = float(np.clip((core.SHOULDER - 0.012 - z_r) / 0.036, 0.0, 1.0))
+                    w_top_keep = float(np.clip((core.SHOULDER - 0.014 - z_r) / 0.014, 0.0, 1.0))
                     if w_top_keep > 0.02 and z_r >= z_sh_lo - 0.015:
                         w_lo = 1.0 if z_r >= z_sh_lo else max(0.0, (z_r - (z_sh_lo - 0.015)) / 0.015)
                         w_u = w_top_keep * w_lo
@@ -897,20 +978,32 @@ def _iziz_cape(name, z_bot, paint, flare=0.12, host_torso=None):
                         for j in range(C_p):
                             px, py, pz = float(pt.P[k, j, 0]), float(pt.P[k, j, 1]), float(pt.P[k, j, 2])
                             near_tb = tb_pts[
-                                (np.abs(tb_pts[:, 0] - px) <= 0.026)
-                                & (np.abs(tb_pts[:, 2] - pz) <= 0.026)
+                                (np.abs(tb_pts[:, 0] - px) <= 0.020)
+                                & (np.abs(tb_pts[:, 2] - pz) <= 0.016)
                             ]
                             if len(near_tb):
-                                y_tb = float(np.percentile(near_tb[:, 1], 92))
-                                y_want = max(py, y_tb + 0.010)
+                                y_tb = float(np.percentile(near_tb[:, 1], 95))
+                                y_want = y_tb + 0.0085
                                 y_row[j] = (1.0 - w_u) * py + w_u * y_want
                         if C_p >= 6:
                             y_sm = y_row.copy()
-                            y_sm[1:-1] = 0.50 * y_row[1:-1] + 0.25 * (y_row[:-2] + y_row[2:])
-                            y_row = np.maximum(y_row, y_sm)
+                            y_sm[1:-1] = 0.60 * y_row[1:-1] + 0.20 * (y_row[:-2] + y_row[2:])
+                            y_row = y_sm
                         pt.P[k, :, 1] = y_row
 
-    # 2. Below Gate 5B window (`z < SHOULDER - 0.180`), sweep smoothly outward in +Y to reach >= +84mm behind bare glutes by CROTCH
+    # 2. Enforce Gate 5D midline smoothness (`|x| <= 0.085`: max `-8.7mm` per 6cm > `-11mm`, normalized by row dz)
+    for k in range(2, R_p):
+        z_r = float(pt.P[k, :, 2].mean())
+        if z_sh_lo < z_r <= core.SHOULDER - 0.040:
+            dz_k = max(0.015, float(pt.P[k - 1, :, 2].mean()) - z_r)
+            mid_step = 0.145 * dz_k
+            for j in range(C_p):
+                ax = abs(float(pt.P[k, j, 0]))
+                max_in = mid_step if ax <= 0.082 else (mid_step + 0.012 * min(1.0, (ax - 0.082) / 0.040))
+                if pt.P[k, j, 1] < pt.P[k - 1, j, 1] - max_in:
+                    pt.P[k, j, 1] = pt.P[k - 1, j, 1] - max_in
+
+    # 3. Below Gate 5B window (`z < SHOULDER - 0.180`), sweep smoothly outward in +Y to reach >= +84mm behind bare glutes by CROTCH
     glute_m = (np.abs(core.CO[:, 0]) <= 0.14) & (np.abs(core.CO[:, 2] - z_cr) <= 0.045) & (core.CO[:, 1] > 0.04)
     y_glute = float(core.CO[glute_m, 1].max()) if glute_m.any() else 0.140
     y_target_cr = y_glute + 0.086
@@ -933,12 +1026,7 @@ def _iziz_cape(name, z_bot, paint, flare=0.12, host_torso=None):
             t_low = min(1.0, (z_cr - z_r) / 0.65)
             y_cr_row = np.maximum(pt.P[k - 1, :, 1], y_target_cr)
             pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.018 * t_low)
-
-    # 3. Guarantee monotonic non-dipping posterior drape (`dz_step >= 0`) from shoulder blades to hem
-    for k in range(2, R_p):
-        z_r = float(pt.P[k, :, 2].mean())
-        if z_r <= core.SHOULDER - 0.045:
-            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], pt.P[k - 1, :, 1] + 0.0010)
+        pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], pt.P[k - 1, :, 1] + 0.0010)
 
     z_lim = float(core.J('Spine1')[2]) - 0.030
     r_spine = int(np.argmin(np.abs(pt.P[:, :, 2].mean(axis=1) - z_lim)))
@@ -1807,32 +1895,33 @@ def _build_skirmisher(sex):
         covers_hair=False,
     ))
 
-    # 2. TORSO: Single-wall cropped subarmalis + stand collar + proud bronze gorget + proud mirror-harness + proud belt + left pauldron + Solar boss
+    # 2. TORSO: Cropped linen subarmalis + elbow sleeves + forged bronze gorget + proud leather mirror-harness + proud belt + left 3-lame pauldron w/ besagew + Solar boss
     gid = f'iziz_{sex}_skirmisher_harness'
-    sub = torso_tube(f'{gid}_subarmalis', core.WAIST - 0.045, core.TOP - 0.004, 0.022, p_sub, n=44, rows=16)
+    sub = torso_tube(f'{gid}_subarmalis', core.WAIST - 0.048, core.TOP - 0.004, 0.023, p_sub, n=44, rows=16)
     slvs = _iziz_sleeves(gid, 'elbow', p_sub)
     _pre_expand_trunk_for_sleeves(sub, slvs)
-    gorget = _proud_shawl(f'{gid}_gorget', 0.112, p_bronze, [sub] + slvs, drop=0.082, v_point=True, clearance=0.0098)
-    harness = _proud_crossed_sash(f'{gid}_harness', p_leather, [sub, gorget] + slvs, width=0.062, clearance=0.0098)
+    gorget_pts = forged_gorget(f'{gid}_gorget', p_bronze, p_gold, [sub], width=0.112, drop=0.082, v_point=True)
+    harness = _proud_crossed_sash(f'{gid}_harness', p_leather, [sub, gorget_pts[1]], width=0.062, clearance=0.0098)
     belt = _proud_belt(f'{gid}_belt', core.WAIST - 0.045, core.WAIST + 0.026, p_leather, [sub, harness],
                        clearance=0.0092, extra_kilt_ease=0.028)
-    pauld_l = _iziz_pauldrons(gid, p_bronze, trim_paint=p_gold, sides=(L,), lames=2, ease=0.024, dr=0.011)
-    boss = _solar_pectoral_boss(gid, p_gold, p_bronze, [sub, gorget, harness], radius=0.058)
-    parts_t = [sub, stand_collar(gid, p_bronze, high=0.028), *slvs, gorget, harness, belt, *pauld_l, *boss]
+    pauld_l = forged_pauldrons(gid, p_bronze, trim_paint=p_gold, sides=(L,), lames=3, haute_piece=False, besagew=True)
+    boss = _solar_pectoral_boss(gid, p_gold, p_bronze, [sub, gorget_pts[1], harness], radius=0.058)
+    parts_t = [sub, *slvs, *gorget_pts, harness, belt, *pauld_l, *boss]
     entries.append(_assemble(gid, 'Sun-Spear Skirmisher Solar-Mirror Harness', 'torso', parts_t))
 
-    # 3. GLOVES: Sculpted bronze & gold javelin vambraces expanded +7.0mm
+    # 3. GLOVES: Forged bronze & gold javelin vambraces
     gid = f'iziz_{sex}_skirmisher_vambraces'
     entries.append(_assemble(
         gid, 'Sun-Spear Skirmisher Bronze Vambraces', 'gloves',
-        _iziz_vambraces(gid, p_bronze, trim_paint=p_gold, couter=False),
+        forged_vambraces(gid, p_bronze, trim_paint=p_gold, couter=False),
     ))
 
-    # 4. LEGS: Crimson studded pteruges war-kilt (`z_top = WAIST + 0.018`)
+    # 4. LEGS: Sculpted 3D 16-strap crimson & gold pteruges war-kilt over linen feminalia
     gid = f'iziz_{sex}_skirmisher_kilt'
     entries.append(_assemble(
         gid, 'Sun-Spear Skirmisher Crimson Pteruges Kilt', 'legs',
-        _iziz_pteruges_kilt(gid, p_kilt, under_paint=p_sub), legged=True,
+        forged_pteruges_skirt(gid, p_kilt, under_paint=p_sub, metal_trim_paint=p_gold, n_straps=16, with_tassets=False),
+        legged=True,
     ))
 
     # 5. FEET: Open laced Roman caligae sandals
@@ -1873,45 +1962,54 @@ def _build_legionary(sex):
     p_leather = _p_leather('saddle', 'bronze')
     p_roll = P('oat', 0.05, fabric='cloth.canvas.duck.army')
 
-    # 1. HEAD: Imperial Gallic galea (`f_low=-0.10`) with sagittal sun-orange crest
+    # 1. HEAD: Forged Imperial Gallic galea with solid double-sided bucculae, stepped lobster-tail neckguard, scrolled brow peak & sagittal crest
     gid = f'iziz_{sex}_legion_galea'
     entries.append(_assemble(
         gid, 'Imperial Legionary Gallic Galea', 'head',
-        _iziz_galea(gid, p_steel, p_bronze, crest_paint=p_orange, transverse=False, cheek_guards=True, neck_guard=True),
+        forged_galea(
+            gid, bowl_paint=p_steel, trim_paint=p_bronze, crest_paint=p_orange,
+            transverse=False, cheek_guards=True, neck_guard=True, brow_peak=True, f_low=-0.10,
+        ),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Single-wall laminar lorica segmentata (`faulds=0`) + crimson stand collar & sleeves + proud gorget + pauldrons + proud cingulum
+    # 2. TORSO: 7-hoop forged lorica segmentata w/ 3 brass chest-hasps + crimson elbow sleeves + forged gorget + 4-lame pauldrons + proud pouch belt
     gid = f'iziz_{sex}_legion_segmentata'
-    cuirass = cuirass_plate(gid, p_steel, trim_paint=p_bronze, style='laminar',
-                            z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.045, ease=0.023, faulds=0)[0]
+    cuirass, build_ov = forged_cuirass(
+        gid, p_steel, trim_paint=p_bronze, style='segmentata', plackart=False, rivets=True,
+    )
     slvs = _iziz_sleeves(gid, 'elbow', p_crimson)
     _pre_expand_trunk_for_sleeves(cuirass, slvs)
-    gorget = _proud_shawl(f'{gid}_gorget', 0.115, p_steel, [cuirass] + slvs, drop=0.084, v_point=True, clearance=0.0098)
-    paulds = _iziz_pauldrons(gid, p_steel, trim_paint=p_bronze, lames=3, ease=0.024, dr=0.011)
-    belt_pts = _proud_pouch_belt(gid, p_leather, p_bronze, [cuirass], clearance=0.0092, extra_kilt_ease=0.028)
-    parts_t = [cuirass, stand_collar(gid, p_crimson, high=0.030), *slvs, gorget, *paulds, *belt_pts]
+    ov_pts = build_ov(cuirass)
+    gorget_pts = forged_gorget(f'{gid}_gorget', p_steel, p_bronze, [cuirass], width=0.115, drop=0.082, v_point=True)
+    paulds = forged_pauldrons(gid, p_steel, trim_paint=p_bronze, lames=4, haute_piece=False, besagew=False)
+    belt_pts = _proud_pouch_belt(gid, p_leather, p_bronze, [cuirass, *ov_pts], clearance=0.0092, extra_kilt_ease=0.028)
+    parts_t = [cuirass, *slvs, *ov_pts, *gorget_pts, *paulds, *belt_pts]
     entries.append(_assemble(gid, 'Imperial Legionary Lorica Segmentata', 'torso', parts_t))
 
-    # 3. GLOVES: Sculpted laminated steel-and-bronze manica forearm guards & couters
+    # 3. GLOVES: 5-hoop laminated Roman manica forearm cannons + solid winged elbow couters
     gid = f'iziz_{sex}_legion_manica'
     entries.append(_assemble(
         gid, 'Imperial Legionary Laminated Manica', 'gloves',
-        _iziz_vambraces(gid, p_steel, trim_paint=p_bronze, couter=True),
+        forged_vambraces(gid, p_steel, trim_paint=p_bronze, couter=True, laminated_manica=True),
     ))
 
-    # 4. LEGS: Studded leather pteruges (`z_top = WAIST + 0.018`) over crimson feminalia knee-breeches
+    # 4. LEGS: 3D channeled & scalloped 16-strap studded leather pteruges over crimson feminalia
     gid = f'iziz_{sex}_legion_pteruges'
     entries.append(_assemble(
         gid, 'Imperial Legionary Pteruges & Feminalia', 'legs',
-        _iziz_pteruges_kilt(gid, p_pteruges, under_paint=p_crimson), legged=True,
+        forged_pteruges_skirt(gid, p_pteruges, under_paint=p_crimson, metal_trim_paint=p_bronze, n_straps=16, with_tassets=False),
+        legged=True,
     ))
 
-    # 5. FEET: Hobnailed legionary caligae boots
+    # 5. FEET: Hobnailed caligae boots + sculpted bronze shin ocreae
     gid = f'iziz_{sex}_legion_caligae'
     entries.append(_assemble(
-        gid, 'Imperial Legionary Hobnailed Caligae', 'feet',
-        boots(gid, _p_leather('umber', 'bronze'), p_leather, top=0.38, wraps=3, wrap_paint=p_bronze, ease_top=0.008),
+        gid, 'Imperial Legionary Hobnailed Caligae & Ocreae', 'feet',
+        forged_greaves_and_sabatons(
+            gid, p_bronze, trim_paint=p_steel,
+            boot_leather_paint=_p_leather('umber', 'bronze'), poleyn=False, sabatons=False,
+        ),
     ))
 
     # 6. BACK: Legionary marching sarcina pack with bedroll on coat-clearing dorsal pad
@@ -1923,59 +2021,143 @@ def _build_legionary(sex):
     return entries
 
 
+def _outer_skull_hit(c_ax, d_r):
+    """Outside-in raycast (`+0.30m` inward along `-d_r`) so internal oral/nasal cavity submeshes never false-trigger."""
+    d_u = d_r / max(float(np.linalg.norm(d_r)), 1e-6)
+    h_in = first_hit(c_ax + d_u * 0.30, -d_u, maxd=0.30, bvh=core.BVH)
+    if h_in is not None and 0.08 < float(h_in) < 0.265:
+        return 0.30 - float(h_in)
+    h_out = first_hit(c_ax, d_u, maxd=0.24, bvh=core.BVH)
+    if h_out is not None and 0.035 < float(h_out) < 0.185:
+        return float(h_out)
+    return 0.118
+
+
+def _resculpt_outer_visor(parts, gid, visor_paint, brow_f=0.62):
+    """Ensure `forged_galea(..., visor_style='praetorian_mask')` clears outer nose-tip, lips, chin & cheeks by >= +16mm
+    using outside-in raycasts (preventing MakeHuman's internal mouth/throat cavity at r~0.043m from collapsing the mask)."""
+    hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
+    h_span = max(0.16, z_top - z_bot)
+    R_v, C_v = 14, 25
+    f_v_top = max(float(brow_f), 0.62) + 0.045
+    f_v_bot = -0.06
+    az_vals = np.linspace(-0.46 * math.pi, 0.46 * math.pi, C_v)
+
+    R_raw = np.zeros((R_v, C_v), dtype=np.float64)
+    for ri in range(R_v):
+        v_f = ri / float(R_v - 1)
+        f_cur = f_v_top * (1.0 - v_f) + f_v_bot * v_f
+        c_ax = a + up * (f_cur * h_span)
+        for cj, az in enumerate(az_vals):
+            d_r = math.cos(az) * fwd + math.sin(az) * rgt
+            R_raw[ri, cj] = _outer_skull_hit(c_ax, d_r)
+
+    # Smooth while strictly preserving outer skin envelope (never dipping inside R_raw!)
+    R_env = R_raw.copy()
+    for _ in range(2):
+        R_sm = R_env.copy()
+        R_sm[1:-1, :] = 0.50 * R_env[1:-1, :] + 0.25 * (R_env[:-2, :] + R_env[2:, :])
+        R_sm[:, 1:-1] = 0.50 * R_sm[:, 1:-1] + 0.25 * (R_sm[:, :-2] + R_sm[:, 2:])
+        R_env = np.maximum(R_raw, R_sm)
+
+    Q_vis = np.zeros((R_v, C_v, 3), dtype=np.float64)
+    for ri in range(R_v):
+        v_f = ri / float(R_v - 1)
+        f_cur = f_v_top * (1.0 - v_f) + f_v_bot * v_f
+        c_ax = a + up * (f_cur * h_span)
+        for cj, az in enumerate(az_vals):
+            d_r = math.cos(az) * fwd + math.sin(az) * rgt
+            u_mid = math.cos(az) ** 2.2
+            brow_m = 0.006 * math.exp(-(((v_f - 0.18) / 0.08) ** 2)) * u_mid
+            nose_m = 0.008 * math.exp(-(((v_f - 0.46) / 0.16) ** 2)) * (math.cos(az) ** 5.0)
+            # +20.5mm outer offset -> >= +16.3mm inner wall clearance after 4.2mm solidify_plate_grid!
+            r_req = R_env[ri, cj] + 0.0205 + brow_m + nose_m
+            Q_vis[ri, cj] = c_ax + d_r * r_req
+
+    vis_solid = solidify_plate_grid(
+        f'{gid}_visor', Q_vis, visor_paint, ref_origin=hc,
+        thick=0.0042, rim_lip=0.0018, rigid_joint='Head',
+    )
+    p_slit = P('soot', 0.02)
+    r_eye = 3
+    slit_parts = []
+    for sgn, tag in ((-1, 'L'), (1, 'R')):
+        c_idx = [int(round((0.5 + sgn * u) * (C_v - 1))) for u in (0.10, 0.24, 0.38)]
+        e_pts = [Q_vis[r_eye, ci] + fwd * 0.0052 for ci in c_idx]
+        slit_parts.append(tube(f'{gid}_eyeslit_{tag}', e_pts, 0.0042, p_slit, n=6, rigid_joint='Head'))
+
+    drop_names = {f'{gid}_visor', f'{gid}_eyeslit_L', f'{gid}_eyeslit_R'}
+    kept = [pt for pt in parts if getattr(pt, 'name', '') not in drop_names]
+    return kept + [vis_solid, *slit_parts]
+
+
 def _build_praetorian(sex):
     entries = []
     p_hex = _p_hex_relic('ancient', 'bronze')
     p_bronze = _p_bronze()
     p_gold = _p_gold()
     p_crimson = P('crimson', 0.04, [B('bottom', 0.0, 0.030, 'iziz_sun_clavus', 'gold', 'crimson')], fabric=WOOL)
+    p_pter_crim = _p_pteruges('crimson', 'gold')
     p_orange = _p_paludamentum('sunorange', 'gold')
     p_cream = P('cream', 0.04, fabric=WOOL)
 
-    # 1. HEAD: Closed Ancient-hex & bronze visor galea (`f_low=-0.10`) with transverse sun-orange crest
+    # 1. HEAD: Forged Ancient-hex galea with nose-safe Sol Invictus bronze visage mask & transverse sun-orange crest
     gid = f'iziz_{sex}_praetorian_helm'
+    helm_pts = _resculpt_outer_visor(
+        forged_galea(
+            gid, p_hex, p_bronze, crest_paint=p_orange,
+            transverse=True, visor_style='praetorian_mask', visor_paint=p_bronze, neck_guard=True,
+        ),
+        gid, p_bronze,
+    )
     entries.append(_assemble(
         gid, 'Relic-Guard Praetorian Hex-Visor Galea', 'head',
-        _iziz_galea(gid, p_hex, p_bronze, crest_paint=p_orange, transverse=True, visor_paint=p_bronze, cheek_guards=False, neck_guard=True),
-        covers_hair=True, covers_face=True,
+        helm_pts, covers_hair=True, covers_face=True,
     ))
 
-    # 2. TORSO: Single-wall ghost-white hex musculata cuirass (`faulds=0`) + crimson collar & tapered sleeves + proud gorget + pauldrons + proud belt + boss
+    # 2. TORSO: Monobloc faceted hex cuirass + cusped bronze/hex plackart + crimson wrist sleeves + forged gorget + 4-lame haute-piece/besagew pauldrons + belt + turq boss
     gid = f'iziz_{sex}_praetorian_lorica'
-    cuirass = cuirass_plate(gid, p_hex, trim_paint=p_bronze, style='musculata',
-                            z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.045, ease=0.023, faulds=0)[0]
+    cuirass, build_ov = forged_cuirass(
+        gid, p_hex, trim_paint=p_bronze, style='ancient_hex', plackart=True, rivets=True,
+    )
     slvs = _iziz_sleeves(gid, 'wrist', p_crimson)
     _pre_expand_trunk_for_sleeves(cuirass, slvs)
-    gorget = _proud_shawl(f'{gid}_gorget', 0.115, p_bronze, [cuirass] + slvs, drop=0.085, v_point=True, clearance=0.0098)
-    paulds = _iziz_pauldrons(gid, p_hex, trim_paint=p_bronze, lames=3, ease=0.024, dr=0.011)
-    belt = _proud_belt(f'{gid}_belt', core.WAIST - 0.045, core.WAIST + 0.026, p_bronze, [cuirass],
-                       clearance=0.0092, extra_kilt_ease=0.026)
-    boss = _solar_pectoral_boss(gid, P('turq', 0.02, fabric='glass.moonglass.leaded'), p_gold, [cuirass, gorget], radius=0.050)
-    parts_t = [cuirass, stand_collar(gid, p_crimson, high=0.030), *slvs, gorget, *paulds, belt, *boss]
+    ov_pts = build_ov(cuirass)
+    gorget_pts = forged_gorget(f'{gid}_gorget', p_bronze, p_gold, [cuirass], width=0.115, drop=0.072, v_point=True)
+    paulds = forged_pauldrons(gid, p_hex, trim_paint=p_bronze, lames=4, haute_piece=True, besagew=True)
+    belt = _proud_belt(f'{gid}_belt', core.WAIST - 0.045, core.WAIST + 0.026, p_bronze, [cuirass, *ov_pts],
+                       clearance=0.0092, extra_kilt_ease=0.030)
+    boss = _solar_pectoral_boss(gid, P('turq', 0.02, fabric='glass.moonglass.leaded'), p_gold,
+                                [cuirass, *ov_pts, gorget_pts[1]], radius=0.050)
+    parts_t = [cuirass, *slvs, *ov_pts, *gorget_pts, *paulds, belt, *boss]
     entries.append(_assemble(gid, 'Relic-Guard Praetorian Ancient-Hex Lorica', 'torso', parts_t))
 
-    # 3. GLOVES: Articulated hex-plate & bronze manica gauntlets (wrist-sealed +7.5mm over tapered sleeves)
+    # 3. GLOVES: Flared hourglass hex/bronze plate gauntlets with knuckle gadlings & solid winged elbow couters
     gid = f'iziz_{sex}_praetorian_manica'
     entries.append(_assemble(
         gid, 'Relic-Guard Praetorian Hex-Plate Manica Gauntlets', 'gloves',
-        _sealed_full_gloves(gid, p_hex, p_bronze, finger_paint=p_crimson, f0=0.46, ease=0.019),
+        forged_plate_gauntlets(gid, p_hex, p_bronze, finger_paint=p_crimson, couter=True),
     ))
 
-    # 4. LEGS: Articulated hex-plate hinged tassets over tailored cream braccae
+    # 4. LEGS: Crimson/gold 3D pteruges + solid 3-lame hex-plate thigh tassets over cream braccae
     gid = f'iziz_{sex}_praetorian_tassets'
     entries.append(_assemble(
         gid, 'Relic-Guard Praetorian Pteruges Tassets & Braccae', 'legs',
-        _iziz_trousers(f'{gid}_sub', p_cream, cuff=core.ANKLE + 0.030)
-        + hinged_tassets(gid, p_hex, trim_paint=p_bronze, lames=4, ease=0.025),
+        forged_pteruges_skirt(
+            gid, p_pter_crim, under_paint=p_cream, metal_trim_paint=p_bronze,
+            with_tassets=True, tasset_paint=p_hex,
+        ),
         legged=True,
     ))
 
-    # 5. FEET: Sculpted fluted bronze greaves & knee poleyns over crimson boots
+    # 5. FEET: Fluted bronze greaves, solid winged knee poleyns & articulated sabatons
     gid = f'iziz_{sex}_praetorian_greaves'
     entries.append(_assemble(
-        gid, 'Relic-Guard Praetorian Fluted Bronze Greaves', 'feet',
-        boots(gid, _p_leather('crimson', 'gold'), p_bronze, top=0.36, ease_top=0.009)
-        + sculpted_greaves(gid, p_bronze, trim_paint=p_gold, poleyn=True, ease=0.016),
+        gid, 'Relic-Guard Praetorian Fluted Bronze Greaves & Sabatons', 'feet',
+        forged_greaves_and_sabatons(
+            gid, p_bronze, trim_paint=p_gold,
+            boot_leather_paint=_p_leather('crimson', 'gold'), poleyn=True, sabatons=True,
+        ),
     ))
 
     # 6. BACK: Imperial sun-orange paludamentum sweeping +82mm clear behind tassets
@@ -1997,51 +2179,51 @@ def _build_forgemaster_pilot(sex):
     p_leather = _p_leather('umber', 'copper')
     p_turq = P('turq', 0.02, fabric='glass.moonglass.leaded')
 
-    # 1. HEAD: Walker pilot Roman casque (`f_low=-0.10`) with twin ruby flight goggles welded onto brow rib
+    # 1. HEAD: Forged walker-pilot Roman casque with solid copper bucculae, neckguard & twin ruby flight goggles
     gid = f'iziz_{sex}_pilot_casque'
-    parts_h = _iziz_galea(gid, p_bronze, p_copper, crest_paint=None, cheek_guards=True, neck_guard=True, brow_f=0.61)
-    brow_ring = parts_h[1].P[len(parts_h[1].P) // 2]
-    hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
-    for sgn, tag in ((-1.0, 'L'), (1.0, 'R')):
-        p_g, out_g = _ring_pt_along(brow_ring, fwd * 0.90 + rgt * (sgn * 0.42))
-        s_g = np.cross(up, out_g)
-        s_g /= max(np.linalg.norm(s_g), 1e-6)
-        parts_h.append(rosette(f'{gid}_gog_rim_{tag}', p_g + out_g * 0.003, out_g, s_g, radius=0.018, paint=p_copper, n=12, thick=0.008, rigid_joint='Head'))
-        parts_h.append(rosette(f'{gid}_gog_lens_{tag}', p_g + out_g * 0.007, out_g, s_g, radius=0.013, paint=p_ruby, n=12, thick=0.006, rigid_joint='Head'))
+    parts_h = forged_galea(
+        gid, p_bronze, p_copper, crest_paint=None, cheek_guards=True,
+        neck_guard=True, brow_peak=False, goggles_lens_paint=p_ruby, f_low=-0.10,
+    )
     entries.append(_assemble(gid, 'Forgemaster Pilot Ruby-Goggle Roman Casque', 'head', parts_h, covers_hair=True))
 
-    # 2. TORSO: Single-wall cyber-plate hex/copper cuirass (`faulds=0`) + slate collar & tapered sleeves + proud gorget + pauldrons + proud belt + boss
+    # 2. TORSO: Faceted ancient-hex cuirass + copper plackart + slate wrist sleeves + copper gorget + 3-lame haute-piece pauldrons + pouch belt + turq boss
     gid = f'iziz_{sex}_pilot_harness'
-    cuirass = cuirass_plate(gid, p_hex, trim_paint=p_copper, style='cyber_plate',
-                            z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.045, ease=0.023, keel=0.015, faulds=0)[0]
+    cuirass, build_ov = forged_cuirass(
+        gid, p_hex, trim_paint=p_copper, style='ancient_hex', plackart=True, rivets=True,
+    )
     slvs = _iziz_sleeves(gid, 'wrist', p_slate)
     _pre_expand_trunk_for_sleeves(cuirass, slvs)
-    gorget = _proud_shawl(f'{gid}_gorget', 0.112, p_copper, [cuirass] + slvs, drop=0.082, v_point=True, clearance=0.0098)
-    paulds = _iziz_pauldrons(gid, p_copper, trim_paint=p_bronze, lames=2, ease=0.024, dr=0.011)
-    belt_pts = _proud_pouch_belt(gid, p_leather, p_copper, [cuirass], clearance=0.0092)
-    boss = _solar_pectoral_boss(gid, p_turq, p_copper, [cuirass, gorget], radius=0.044)
-    parts_t = [cuirass, stand_collar(gid, p_slate, high=0.032), *slvs, gorget, *paulds, *belt_pts, *boss]
+    ov_pts = build_ov(cuirass)
+    gorget_pts = forged_gorget(f'{gid}_gorget', p_copper, p_bronze, [cuirass], width=0.112, drop=0.082, v_point=True)
+    paulds = forged_pauldrons(gid, p_copper, trim_paint=p_bronze, lames=3, haute_piece=True, besagew=False)
+    belt_pts = _proud_pouch_belt(gid, p_leather, p_copper, [cuirass, *ov_pts], clearance=0.0092)
+    boss = _solar_pectoral_boss(gid, p_turq, p_copper, [cuirass, *ov_pts, gorget_pts[1]], radius=0.044)
+    parts_t = [cuirass, *slvs, *ov_pts, *gorget_pts, *paulds, *belt_pts, *boss]
     entries.append(_assemble(gid, 'Forgemaster Pilot Hydraulic-Port Lorica & Coveralls', 'torso', parts_t))
 
-    # 3. GLOVES: Copper & insulated leather hydraulic control gauntlets (wrist-sealed +7.5mm over tapered sleeves)
+    # 3. GLOVES: Forged copper & leather hydraulic control plate gauntlets with solid winged elbow couters
     gid = f'iziz_{sex}_pilot_gauntlets'
     entries.append(_assemble(
         gid, 'Forgemaster Pilot Hydraulic Control Gauntlets', 'gloves',
-        _sealed_full_gloves(gid, p_copper, p_leather, finger_paint=p_slate, f0=0.46, ease=0.019),
+        forged_plate_gauntlets(gid, p_copper, p_leather, finger_paint=p_slate, couter=True),
     ))
 
-    # 4. LEGS: Tailored quilted slate walker-pilot breeches
+    # 4. LEGS: Tailored quilted slate walker-pilot breeches (tapered ankle for sabaton/greave clearance)
     gid = f'iziz_{sex}_pilot_breeches'
     entries.append(_assemble(
         gid, 'Forgemaster Pilot Quilted Slate Breeches', 'legs',
-        _iziz_trousers(gid, p_slate), legged=True,
+        _iziz_trousers(gid, p_slate, ease=0.010, ease_end=0.008), legged=True,
     ))
 
-    # 5. FEET: Bronze-toed heavy hydraulic pedal boots (`ease_top=0.010`, Gate 7 & 7B clean)
+    # 5. FEET: Forged copper greaves, bronze winged poleyns & articulated hydraulic pedal sabatons
     gid = f'iziz_{sex}_pilot_boots'
     entries.append(_assemble(
-        gid, 'Forgemaster Pilot Bronze-Toed Walker Boots', 'feet',
-        boots(gid, p_copper, p_leather, top=0.56, cuff_paint=p_copper, ease_top=0.010),
+        gid, 'Forgemaster Pilot Copper Greaves & Sabatons', 'feet',
+        forged_greaves_and_sabatons(
+            gid, p_copper, trim_paint=p_bronze,
+            boot_leather_paint=p_leather, poleyn=True, sabatons=True,
+        ),
     ))
 
     # 6. BACK: Dorsal Ancient-hex Aegis capacitor pack with copper coils on coat-clearing dorsal pad
@@ -2066,51 +2248,87 @@ def _build_watch(sex):
     p_trous = P('umber', 0.05, fabric=WOOL)
     p_boot = _p_leather('umber', 'copper')
 
-    # 1. HEAD: Copper Watch kettle-sallet with full occipital skullcap (`f_low=-0.10`), flared brim & Ancient-white nasal bar
+    # 1. HEAD: Forged copper kettle-sallet bowl (`f_low=-0.10`) + wide sloped copper brim (`0.056m`) + solid double-sided Ancient-hex nasal guard (`>= +15mm` clear of nose tip)
     gid = f'iziz_{sex}_watch_sallet'
     hc, fwd, rgt, up, z_bot, z_top, rx, ry, a, b = _head_basis()
-    bowl = _iziz_skullcap_crown(f'{gid}_bowl', p_copper, f_brow=0.61, f_low=-0.10, high=1.14, ease=0.019)
-    sal_brim = brim(f'{gid}_brim', 0.62, 0.054, p_copper, ease=0.020, rows=5, n=38, droop=0.012)
-    p_f = _host_anchor(bowl, a + (b - a) * 0.62 + fwd * 0.12)
-    parts_h = [
-        bowl,
-        sal_brim,
-        strap(f'{gid}_nasal', [p_f + up * 0.016, p_f + fwd * 0.010 - up * 0.024, p_f + fwd * 0.010 - up * 0.054],
-              0.018, p_hex, rigid_joint='Head'),
-    ]
+    h_span = max(0.16, z_top - z_bot)
+    bowl = forged_skull_bowl(f'{gid}_bowl', p_copper, f_brow=0.62, f_low=-0.10, high=1.15, ease=0.019, rows=18, n=42)
+    brow_rib = crown_band(f'{gid}_brow_rib', p_hex, 0.62, 0.68, ease=0.0215, flare=0.005, rows=4, n=42)
+    sal_brim = brim(f'{gid}_brim', 0.62, 0.056, p_copper, ease=0.020, rows=5, n=42, droop=0.012)
+
+    # Measure max outer nose-tip protrusion via outside-in raycast (`_outer_skull_hit`) so inner face clears nose tip by >= +17mm on both M & F
+    max_nose_r = 0.115
+    for f_scan in np.linspace(0.24, 0.62, 14):
+        c_sc = a + up * (f_scan * h_span)
+        for az_sc in (-0.06, 0.0, 0.06):
+            d_sc = math.cos(az_sc) * fwd + math.sin(az_sc) * rgt
+            max_nose_r = max(max_nose_r, _outer_skull_hit(c_sc, d_sc))
+
+    R_n, C_n = 8, 7
+    Q_nas = np.zeros((R_n, C_n, 3), dtype=np.float64)
+    f_n_top, f_n_bot = 0.635, 0.25
+    for ri in range(R_n):
+        v_n = ri / float(R_n - 1)
+        f_cur = f_n_top * (1.0 - v_n) + f_n_bot * v_n
+        c_ax = a + up * (f_cur * h_span)
+        # Spatulate Ancient-hex nasal guard widening slightly toward nasal tip
+        half_w = 0.011 + 0.004 * (v_n ** 1.2)
+        r_skin = _outer_skull_hit(c_ax, fwd)
+        if ri == 0:
+            r_bar = r_skin + 0.022  # Welded cleanly into brow_rib / brim root
+        else:
+            ramp = min(1.0, v_n / 0.50)
+            r_bar = max(r_skin + 0.022, (1.0 - ramp) * (r_skin + 0.022) + ramp * (max_nose_r + 0.022))
+        for cj in range(C_n):
+            u_c = (cj / float(C_n - 1)) * 2.0 - 1.0  # -1..+1 across width
+            keel = 0.0028 * (1.0 - u_c ** 2)
+            Q_nas[ri, cj] = c_ax + fwd * (r_bar + keel) + rgt * (u_c * half_w)
+
+    nasal_solid = solidify_plate_grid(
+        f'{gid}_nasal', Q_nas, p_hex, ref_origin=hc,
+        thick=0.0042, rim_lip=0.0015, rigid_joint='Head',
+    )
+    parts_h = [bowl, brow_rib, sal_brim, nasal_solid]
     entries.append(_assemble(gid, 'Watch Auxilia Copper Kettle-Sallet & Nasal Guard', 'head', parts_h, covers_hair=True))
 
-    # 2. TORSO: Single-wall copper & hex lamellar cuirass (`faulds=0`) + drab collar & tapered sleeves + proud gorget + pauldrons + proud belt
+    # 2. TORSO: Forged copper/hex lamellar cuirass + plackart + drab quilted wrist sleeves + copper gorget + 3-lame haute-piece pauldrons + pouch belt
     gid = f'iziz_{sex}_watch_cuirass'
-    cuirass = cuirass_plate(gid, p_lam, trim_paint=p_copper, style='lamellar',
-                            z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.045, ease=0.023, faulds=0)[0]
+    cuirass, build_ov = forged_cuirass(
+        gid, p_lam, trim_paint=p_copper, style='lamellar', plackart=True, rivets=True,
+    )
     slvs = _iziz_sleeves(gid, 'wrist', p_gamb)
     _pre_expand_trunk_for_sleeves(cuirass, slvs)
-    gorget = _proud_shawl(f'{gid}_gorget', 0.112, p_copper, [cuirass] + slvs, drop=0.084, v_point=True, clearance=0.0098)
-    paulds = _iziz_pauldrons(gid, p_lam, trim_paint=p_copper, lames=3, ease=0.024, dr=0.011)
-    belt_pts = _proud_pouch_belt(gid, p_boot, p_copper, [cuirass], clearance=0.0092)
-    parts_t = [cuirass, stand_collar(gid, p_gamb, high=0.032), *slvs, gorget, *paulds, *belt_pts]
+    ov_pts = build_ov(cuirass)
+    gorget_pts = forged_gorget(f'{gid}_gorget', p_copper, p_hex, [cuirass], width=0.112, drop=0.084, v_point=True)
+    paulds = forged_pauldrons(gid, p_lam, trim_paint=p_copper, lames=3, haute_piece=True, besagew=False)
+    belt_pts = _proud_pouch_belt(gid, p_boot, p_copper, [cuirass, *ov_pts], clearance=0.0092, extra_kilt_ease=0.026)
+    parts_t = [cuirass, *slvs, *ov_pts, *gorget_pts, *paulds, *belt_pts]
     entries.append(_assemble(gid, 'Watch Auxilia Copper & Hex Salvage Lamellar', 'torso', parts_t))
 
-    # 3. GLOVES: Sculpted riveted copper & hex patrol vambraces expanded +7.0mm over tapered sleeves
+    # 3. GLOVES: Forged riveted copper & hex patrol vambraces + solid winged elbow couters
     gid = f'iziz_{sex}_watch_bracers'
     entries.append(_assemble(
         gid, 'Watch Auxilia Riveted Copper Patrol Bracers', 'gloves',
-        _iziz_vambraces(gid, p_copper, trim_paint=p_hex, couter=True),
+        forged_vambraces(gid, p_copper, trim_paint=p_hex, couter=True),
     ))
 
-    # 4. LEGS: Tailored waxed patrol trousers
+    # 4. LEGS: Tailored waxed patrol braccae + solid 2-lame copper/hex thigh tassets
     gid = f'iziz_{sex}_watch_trousers'
     entries.append(_assemble(
-        gid, 'Watch Auxilia Waxed Patrol Braccae', 'legs',
-        _iziz_trousers(gid, p_trous), legged=True,
+        gid, 'Watch Auxilia Patrol Braccae & Copper Tassets', 'legs',
+        _iziz_trousers(gid, p_trous, ease=0.010, ease_end=0.008)
+        + forged_tassets(gid, p_copper, trim_paint=p_hex, lames=2, ease=0.024),
+        legged=True,
     ))
 
-    # 5. FEET: Hobnailed Watch patrol boots (`ease_top=0.010`, Gate 7 & 7B clean)
+    # 5. FEET: Hobnailed patrol boots + sculpted copper shin greaves & Ancient-hex winged knee poleyns
     gid = f'iziz_{sex}_watch_boots'
     entries.append(_assemble(
-        gid, 'Watch Auxilia Hobnailed Patrol Boots', 'feet',
-        boots(gid, _p_leather('soot', 'copper'), p_boot, top=0.56, cuff_paint=p_copper, ease_top=0.010),
+        gid, 'Watch Auxilia Copper Greaves & Patrol Boots', 'feet',
+        forged_greaves_and_sabatons(
+            gid, p_copper, trim_paint=p_hex,
+            boot_leather_paint=p_boot, poleyn=True, sabatons=False,
+        ),
     ))
 
     # 6. BACK: Mercenary grapple-coil & manacle patrol pack on coat-clearing dorsal pad
@@ -2131,39 +2349,42 @@ def _build_crab_marine(sex):
     p_leather = _p_leather('saddle', 'verdigris')
     p_net = P('oat', 0.06, fabric='straw.reed.plaited')
 
-    # 1. HEAD: Chitin-carapace & verdigris-brass coastal galea (`f_low=-0.10`)
+    # 1. HEAD: Forged chitin-carapace & verdigris-bronze coastal galea with solid cheek-guards, neckguard & crest
     gid = f'iziz_{sex}_crab_galea'
     entries.append(_assemble(
         gid, 'Land-Crab Marine Chitin-Carapace Galea', 'head',
-        _iziz_galea(gid, p_chitin, p_verd, crest_paint=p_chitin, transverse=False, cheek_guards=True, neck_guard=True),
+        forged_galea(gid, p_chitin, p_verd, crest_paint=p_chitin, cheek_guards=True, neck_guard=True, f_low=-0.10),
         covers_hair=True,
     ))
 
-    # 2. TORSO: Single-wall chitin-carapace coastal lorica (`faulds=0`) + sea-linen collar & sleeves + proud gorget + pauldrons + proud belt
+    # 2. TORSO: Forged chitin-carapace lamellar lorica + sea-linen elbow sleeves + verdigris gorget + 4-lame haute-piece chitin pauldrons + belt
     gid = f'iziz_{sex}_crab_lorica'
-    cuirass = cuirass_plate(gid, p_chitin, trim_paint=p_verd, style='lamellar',
-                            z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.045, ease=0.023, faulds=0)[0]
+    cuirass, build_ov = forged_cuirass(
+        gid, p_chitin, trim_paint=p_verd, style='lamellar', plackart=False, rivets=True,
+    )
     slvs = _iziz_sleeves(gid, 'elbow', p_linen)
     _pre_expand_trunk_for_sleeves(cuirass, slvs)
-    gorget = _proud_shawl(f'{gid}_gorget', 0.115, p_verd, [cuirass] + slvs, drop=0.084, v_point=True, clearance=0.0098)
-    paulds = _iziz_pauldrons(gid, p_chitin, trim_paint=p_verd, lames=3, ease=0.024, dr=0.011)
-    belt = _proud_belt(f'{gid}_belt', core.WAIST - 0.045, core.WAIST + 0.026, p_verd, [cuirass],
+    ov_pts = build_ov(cuirass)
+    gorget_pts = forged_gorget(f'{gid}_gorget', p_verd, p_chitin, [cuirass], width=0.115, drop=0.084, v_point=True)
+    paulds = forged_pauldrons(gid, p_chitin, trim_paint=p_verd, lames=4, haute_piece=True, besagew=False)
+    belt = _proud_belt(f'{gid}_belt', core.WAIST - 0.045, core.WAIST + 0.026, p_verd, [cuirass, *ov_pts],
                        clearance=0.0092, extra_kilt_ease=0.028)
-    parts_t = [cuirass, stand_collar(gid, p_linen, high=0.030), *slvs, gorget, *paulds, belt]
+    parts_t = [cuirass, *slvs, *ov_pts, *gorget_pts, *paulds, belt]
     entries.append(_assemble(gid, 'Land-Crab Marine Chitin-Carapace Lorica', 'torso', parts_t))
 
-    # 3. GLOVES: Segmented chitin marine boarding gauntlets
+    # 3. GLOVES: Forged chitin & verdigris marine boarding plate gauntlets with solid winged elbow couters
     gid = f'iziz_{sex}_crab_claws'
     entries.append(_assemble(
         gid, 'Land-Crab Marine Chitin Claw-Gauntlets', 'gloves',
-        _sealed_full_gloves(gid, p_chitin, p_verd, finger_paint=p_leather, f0=0.48, ease=0.019),
+        forged_plate_gauntlets(gid, p_chitin, p_verd, finger_paint=p_leather, couter=True),
     ))
 
-    # 4. LEGS: Verdigris & bronze coastal pteruges kilt (`z_top = WAIST + 0.018`)
+    # 4. LEGS: 14-strap sculpted 3D verdigris & bronze coastal pteruges skirt over sea-linen breeches
     gid = f'iziz_{sex}_crab_kilt'
     entries.append(_assemble(
         gid, 'Land-Crab Marine Verdigris Coastal Kilt', 'legs',
-        _iziz_pteruges_kilt(gid, p_kilt, under_paint=p_linen), legged=True,
+        forged_pteruges_skirt(gid, p_kilt, under_paint=p_linen, metal_trim_paint=p_verd, n_straps=14, with_tassets=False),
+        legged=True,
     ))
 
     # 5. FEET: Cord-laced marine deck caligae sandals
@@ -2188,53 +2409,66 @@ def _build_pc_legatus(sex):
     p_bronze = _p_bronze()
     p_hex = _p_hex_relic('ancient', 'gold')
     p_crimson = _p_clavus_robe('crimson', 'gold', fabric='cloth.silk')
+    p_pter_crim = _p_pteruges('crimson', 'gold')
     p_orange = _p_paludamentum('sunorange', 'gold')
     p_cream = P('cream', 0.03, fabric='cloth.silk')
 
-    # 1. HEAD: Closed gilded bronze Legatus galea (`f_low=-0.10`) with sun-halo visor & transverse sun-orange crest
+    # 1. HEAD: Forged bronze & gold Legatus galea with nose-safe Sol Invictus gold visage mask & transverse sun-orange crest
     gid = f'iziz_{sex}_pc_legatus_helm'
+    helm_pts = _resculpt_outer_visor(
+        forged_galea(
+            gid, p_bronze, p_gold, crest_paint=p_orange,
+            transverse=True, visor_style='praetorian_mask', visor_paint=p_gold, neck_guard=True,
+        ),
+        gid, p_gold,
+    )
     entries.append(_assemble(
         gid, 'Imperial Solar Legatus Sun-Visor Galea', 'head',
-        _iziz_galea(gid, p_bronze, p_gold, crest_paint=p_orange, transverse=True, visor_paint=p_gold, cheek_guards=False, neck_guard=True),
-        covers_hair=True, covers_face=True,
+        helm_pts, covers_hair=True, covers_face=True,
     ))
 
-    # 2. TORSO: Single-wall ghost-white hex musculata cuirass (`faulds=0`) + crimson collar & tapered sleeves + proud gorget + pauldrons + proud cingulum + boss
+    # 2. TORSO: Forged Ancient-hex musculata cuirass + gold plackart + crimson silk wrist sleeves + gilded gorget + 4-lame gilded haute-piece/besagew pauldrons + gilded belt & boss
     gid = f'iziz_{sex}_pc_legatus_cuirass'
-    cuirass = cuirass_plate(gid, p_hex, trim_paint=p_gold, style='musculata',
-                            z_top=core.TOP - 0.004, z_bot=core.WAIST - 0.045, ease=0.023, faulds=0)[0]
+    cuirass, build_ov = forged_cuirass(
+        gid, p_hex, trim_paint=p_gold, style='musculata', plackart=True, rivets=True,
+    )
     slvs = _iziz_sleeves(gid, 'wrist', p_crimson)
     _pre_expand_trunk_for_sleeves(cuirass, slvs)
-    gorget = _proud_shawl(f'{gid}_gorget', 0.115, p_gold, [cuirass] + slvs, drop=0.085, v_point=True, clearance=0.0098)
-    paulds = _iziz_pauldrons(gid, p_gold, trim_paint=p_bronze, lames=3, ease=0.024, dr=0.011)
-    cingulum = _proud_belt(f'{gid}_cingulum', core.WAIST - 0.045, core.WAIST + 0.026, p_gold, [cuirass],
-                           clearance=0.0092, extra_kilt_ease=0.026)
-    boss = _solar_pectoral_boss(gid, p_gold, p_orange, [cuirass, gorget], radius=0.054)
-    parts_t = [cuirass, stand_collar(gid, p_crimson, high=0.030), *slvs, gorget, *paulds, cingulum, *boss]
+    ov_pts = build_ov(cuirass)
+    gorget_pts = forged_gorget(f'{gid}_gorget', p_gold, p_bronze, [cuirass], width=0.115, drop=0.072, v_point=True)
+    paulds = forged_pauldrons(gid, p_gold, trim_paint=p_bronze, lames=4, haute_piece=True, besagew=True)
+    cingulum = _proud_belt(f'{gid}_cingulum', core.WAIST - 0.045, core.WAIST + 0.026, p_gold, [cuirass, *ov_pts],
+                           clearance=0.0092, extra_kilt_ease=0.030)
+    boss = _solar_pectoral_boss(gid, p_gold, p_orange, [cuirass, *ov_pts, gorget_pts[1]], radius=0.054)
+    parts_t = [cuirass, *slvs, *ov_pts, *gorget_pts, *paulds, cingulum, *boss]
     entries.append(_assemble(gid, 'Imperial Solar Legatus Hex-Plate & Bronze Lorica', 'torso', parts_t))
 
-    # 3. GLOVES: Articulated gilded bronze manica gauntlets (wrist-sealed +7.5mm over tapered sleeves)
+    # 3. GLOVES: Forged gilded & bronze plate gauntlets with knuckle gadlings & solid winged elbow couters
     gid = f'iziz_{sex}_pc_legatus_gauntlets'
     entries.append(_assemble(
         gid, 'Imperial Solar Legatus Gilded Manica Gauntlets', 'gloves',
-        _sealed_full_gloves(gid, p_gold, p_bronze, finger_paint=p_crimson, f0=0.46, ease=0.019),
+        forged_plate_gauntlets(gid, p_gold, p_bronze, finger_paint=p_crimson, couter=True),
     ))
 
-    # 4. LEGS: Articulated gilded bronze hinged tassets over tailored cream silk braccae
+    # 4. LEGS: Crimson/gold 3D pteruges + solid 3-lame gilded thigh tassets over cream silk braccae
     gid = f'iziz_{sex}_pc_legatus_tassets'
     entries.append(_assemble(
-        gid, 'Imperial Solar Legatus Pteruges & Cream Braccae', 'legs',
-        _iziz_trousers(f'{gid}_sub', p_cream, cuff=core.ANKLE + 0.030)
-        + hinged_tassets(gid, p_gold, trim_paint=p_bronze, lames=4, ease=0.025),
+        gid, 'Imperial Solar Legatus Pteruges & Gilded Tassets', 'legs',
+        forged_pteruges_skirt(
+            gid, p_pter_crim, under_paint=p_cream, metal_trim_paint=p_gold,
+            with_tassets=True, tasset_paint=p_gold,
+        ),
         legged=True,
     ))
 
-    # 5. FEET: Sculpted fluted gilded bronze greaves & poleyns over crimson caligae
+    # 5. FEET: Forged gilded greaves, bronze winged poleyns & articulated sabatons over crimson/gold leather
     gid = f'iziz_{sex}_pc_legatus_greaves'
     entries.append(_assemble(
-        gid, 'Imperial Solar Legatus Fluted Gilded Greaves', 'feet',
-        boots(gid, _p_leather('crimson', 'gold'), p_gold, top=0.36, ease_top=0.009)
-        + sculpted_greaves(gid, p_gold, trim_paint=p_bronze, poleyn=True, ease=0.016),
+        gid, 'Imperial Solar Legatus Fluted Gilded Greaves & Sabatons', 'feet',
+        forged_greaves_and_sabatons(
+            gid, p_gold, trim_paint=p_bronze,
+            boot_leather_paint=_p_leather('crimson', 'gold'), poleyn=True, sabatons=True,
+        ),
     ))
 
     # 6. BACK: Imperial sun-orange paludamentum + dorsal gilded Sun-Orb vexillum standard seated +18mm behind upper cape
@@ -2252,10 +2486,10 @@ def _build_pc_legatus(sex):
     z_p1 = core.TOP - 0.012
     z_p2 = core.TOP + 0.255
     z_pm = 0.5 * (z_p0 + z_p1)
-    y_p0 = _cape_back_y(z_p0) + 0.020
-    y_pm = _cape_back_y(z_pm) + 0.020
-    y_p1 = _cape_back_y(z_p1) + 0.020
-    y_p2 = max(y_p0, y_pm, y_p1) + 0.006
+    y_p0 = _cape_back_y(z_p0) + 0.022
+    y_pm = _cape_back_y(z_pm) + 0.024
+    y_p1 = max(_cape_back_y(z_p1) + 0.026, 0.148)
+    y_p2 = max(y_p0, y_pm, y_p1) + 0.008
     pole_pts = [
         np.array([0.0, y_p0, z_p0]),
         np.array([0.0, y_pm, z_pm]),
@@ -2281,6 +2515,30 @@ def _build_pc_legatus(sex):
 # OUTFIT MAP & PEOPLES.JSON ENTRY BUILDER
 # ===========================================================================================================
 def _outfits_for_sex(sex):
+    praetorian_spec = {
+        'region': 'core',
+        'head': f'iziz_{sex}_praetorian_helm',
+        'torso': f'iziz_{sex}_praetorian_lorica',
+        'gloves': f'iziz_{sex}_praetorian_manica',
+        'legs': f'iziz_{sex}_praetorian_tassets',
+        'feet': f'iziz_{sex}_praetorian_greaves',
+        'back': f'iziz_{sex}_praetorian_cape',
+    }
+    pc_legatus_spec = {
+        'region': 'core',
+        'head': f'iziz_{sex}_pc_legatus_helm',
+        'torso': f'iziz_{sex}_pc_legatus_cuirass',
+        'gloves': f'iziz_{sex}_pc_legatus_gauntlets',
+        'legs': f'iziz_{sex}_pc_legatus_tassets',
+        'feet': f'iziz_{sex}_pc_legatus_greaves',
+        'back': f'iziz_{sex}_pc_legatus_vexillum',
+        'type': 'pc',
+        'label': 'Imperial Solar Legatus (PC Hero)',
+    }
+    if sex == 'm':
+        praetorian_spec['beard'] = None
+        pc_legatus_spec['beard'] = None
+
     return {
         'peasant': {
             'region': 'core',
@@ -2364,15 +2622,7 @@ def _outfits_for_sex(sex):
             'feet': f'iziz_{sex}_legion_caligae',
             'back': f'iziz_{sex}_legion_sarcina',
         },
-        'praetorian': {
-            'region': 'core',
-            'head': f'iziz_{sex}_praetorian_helm',
-            'torso': f'iziz_{sex}_praetorian_lorica',
-            'gloves': f'iziz_{sex}_praetorian_manica',
-            'legs': f'iziz_{sex}_praetorian_tassets',
-            'feet': f'iziz_{sex}_praetorian_greaves',
-            'back': f'iziz_{sex}_praetorian_cape',
-        },
+        'praetorian': praetorian_spec,
         'forgemaster_pilot': {
             'region': 'core',
             'head': f'iziz_{sex}_pilot_casque',
@@ -2400,17 +2650,7 @@ def _outfits_for_sex(sex):
             'feet': f'iziz_{sex}_crab_sandals',
             'back': f'iziz_{sex}_crab_net_pack',
         },
-        'pc_legatus': {
-            'region': 'core',
-            'head': f'iziz_{sex}_pc_legatus_helm',
-            'torso': f'iziz_{sex}_pc_legatus_cuirass',
-            'gloves': f'iziz_{sex}_pc_legatus_gauntlets',
-            'legs': f'iziz_{sex}_pc_legatus_tassets',
-            'feet': f'iziz_{sex}_pc_legatus_greaves',
-            'back': f'iziz_{sex}_pc_legatus_vexillum',
-            'type': 'pc',
-            'label': 'Imperial Solar Legatus (PC Hero)',
-        },
+        'pc_legatus': pc_legatus_spec,
     }
 
 

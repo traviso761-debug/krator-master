@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Build rigged 4-legged draft fauna GLB (core/charactermodels/pieces/vehicles/fauna_rigged.glb
+"""Build rigged 4-legged draft & mount fauna GLB (core/charactermodels/pieces/vehicles/fauna_rigged.glb
 and godot/data/vehicles/fauna_rigged.glb).
 
-Contains 4 top-level named root Node3Ds at origin (+Z forward, +Y up, hooves on y = 0.000 m):
-  - yak            (humped shoulders 1.28 m, HitchSocket y = 1.24 m)
-  - mule           (withers 1.32 m, HitchSocket y = 1.24 m)
-  - donkey         (withers 1.08 m, HitchSocket y = 1.02 m)
-  - bactrian-camel (twin humps 1.78 m, HitchSocket y = 1.48 m)
+Contains 7 top-level named root Node3Ds at origin (+Z forward, +Y up, hooves/feet on y = 0.000 m):
+  - yak              (humped shoulders 1.28 m, HitchSocket y = 1.24 m + Slot_Tack_Oidong)
+  - mule             (withers 1.32 m, HitchSocket y = 1.24 m)
+  - donkey           (withers 1.08 m, HitchSocket y = 1.02 m + Slot_Tack_OreTrain)
+  - bactrian-camel   (twin humps 1.78 m, HitchSocket y = 1.48 m)
+  - pack-glyptodont  (3.20 m L, 1.52 m W, 1.65 m carapace apex + Slot_Tack_TwoHorns, Slot_Tack_Howdah)
+  - water-buffalo    (2.65 m L, 1.42 m shoulder, 1.15 m horn span + Slot_Tack_Dairy, Slot_Tack_Plough)
+  - horse            (2.45 m L, 1.58 m withers charger + Slot_Tack_Tempest)
 
-Each species has its own 23-joint Skeleton3D skin, smooth multi-bone skinned MeshInstance3D
-(2,400-3,600 tris), 512x512 PBR atlas (albedo, normal, metallic-roughness), and HitchSocket node.
-Includes 2 seamless glTF animations driving all 4 species:
-  - walk       (1.10 s loop tuned to 1.15 m/s 4-beat quadruped stride)
-  - idle_graze (4.00 s loop with breathing sway, ear/tail flick, and neck graze dip to y = 0.12 m)
+Each species has its own 23-joint Skeleton3D skin, smooth Hermite multi-bone skinned MeshInstance3D,
+optional detachable skinned Slot_Tack_* child MeshInstance3Ds, shared 4x4 PBR atlas (albedo, normal,
+metallic-roughness), and HitchSocket node.
+Includes 3 seamless glTF animations driving all 7 species:
+  - walk       (1.10 s loop tuned to 4-beat quadruped stride)
+  - idle_graze (4.00 s loop with breathing sway, ear/tail flick, and smooth neck graze dip)
+  - trot       (0.72 s crisp diagonal 2-beat trot tuned to 2.80 m/s Tempest cavalry warhorse)
 """
 import io
 import json
@@ -27,6 +32,8 @@ from PIL import Image, ImageDraw
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 CHAR_DIR = os.path.dirname(TOOLS_DIR)
 REPO_ROOT = os.path.dirname(os.path.dirname(CHAR_DIR))
+MAT_LIB_DIR = os.path.join(REPO_ROOT, 'core', 'materials', 'library')
+MAT_PAT_DIR = os.path.join(REPO_ROOT, 'core', 'materials', 'patterns')
 
 sys.path.insert(0, TOOLS_DIR)
 import glbio
@@ -85,24 +92,35 @@ def catmull_rom_chain(pts, n_samples):
 
 
 # ---------------------------------------------------------------------------
-# 512x512 Procedural PBR Texture Atlas (8 Tiles in 4x2 Grid, 128x256 each)
+# 4x4 Procedural + Library PBR Texture Atlas (16 Tiles, Safe Gutter)
 # ---------------------------------------------------------------------------
-# Tile UV rects: (u0, v0, u1, v1) with safe inner margin so mipmaps never bleed.
 TILES = {
-    'yak_fur':    (0.00, 0.00, 0.25, 0.50),
-    'mule_bay':   (0.25, 0.00, 0.50, 0.50),
-    'donkey_dun': (0.50, 0.00, 0.75, 0.50),
-    'camel_wool': (0.75, 0.00, 1.00, 0.50),
-    'horn_hoof':  (0.00, 0.50, 0.25, 1.00),
-    'leather':    (0.25, 0.50, 0.50, 1.00),
-    'textile':    (0.50, 0.50, 0.75, 1.00),
-    'brass_eye':  (0.75, 0.50, 1.00, 1.00),
+    # Row 0: Original 4 draft coats
+    'yak_fur':         (0.00, 0.00, 0.25, 0.25),
+    'mule_bay':        (0.25, 0.00, 0.50, 0.25),
+    'donkey_dun':      (0.50, 0.00, 0.75, 0.25),
+    'camel_wool':      (0.75, 0.00, 1.00, 0.25),
+    # Row 1: Original 4 shared horn/leather/textile/brass+eye tiles
+    'horn_hoof':       (0.00, 0.25, 0.25, 0.50),
+    'leather':         (0.25, 0.25, 0.50, 0.50),
+    'textile':         (0.50, 0.25, 0.75, 0.50),
+    'brass_eye':       (0.75, 0.25, 1.00, 0.50),
+    # Row 2: New Wave-2 fauna coats & osteoderm carapace
+    'glypt_shell':     (0.00, 0.50, 0.25, 0.75),
+    'glypt_wool_skin': (0.25, 0.50, 0.50, 0.75),
+    'buffalo_hide':    (0.50, 0.50, 0.75, 0.75),
+    'horse_coat':      (0.75, 0.50, 1.00, 0.75),
+    # Row 3: Regional Xanadu / Oidong / Tempest / Dairy / Strongwall tack materials
+    'brocade_tempest': (0.00, 0.75, 0.25, 1.00),
+    'wood_bamboo':     (0.25, 0.75, 0.50, 1.00),
+    'metal_lead_cop':  (0.50, 0.75, 0.75, 1.00),
+    'cargo_garland':   (0.75, 0.75, 1.00, 1.00),
 }
 
 
 def map_uv(tile_name, u, v, sub_v=(0.0, 1.0)):
     u0, v0, u1, v1 = TILES[tile_name]
-    pad_u, pad_v = 0.014, 0.014
+    pad_u, pad_v = 0.009, 0.009
     au0, au1 = u0 + pad_u, u1 - pad_u
     av0, av1 = v0 + pad_v, v1 - pad_v
     sv0 = av0 + (av1 - av0) * sub_v[0]
@@ -121,7 +139,6 @@ def _fbm(h, w, freqs, seed):
     for fy, fx, amp in freqs:
         gh, gw = max(2, int(fy)), max(2, int(fx))
         grid = rng.random((gh, gw))
-        # Periodic bilinear upsample
         yi = yy * gh
         xi = xx * gw
         y0 = np.floor(yi).astype(int) % gh
@@ -141,10 +158,58 @@ def _fbm(h, w, freqs, seed):
     return acc / max(total, 1e-9)
 
 
-def build_pbr_atlas(size=512):
-    """Synthesize rich 512x512 Albedo (RGB), Normal (RGB), and MetallicRoughness (RGB: G=rough, B=metal)."""
+def _load_verified_rgb(rel_dir, tw, th):
+    """Load real library/pattern texture with strict >2048 byte Git-LFS guard; returns float64 [0..1] or None."""
+    for root in (MAT_LIB_DIR, MAT_PAT_DIR):
+        d = os.path.join(root, rel_dir)
+        if os.path.isdir(d):
+            for fn in ('albedo.jpg', 'albedo.png', 'color.jpg', 'color.png'):
+                fp = os.path.join(d, fn)
+                if os.path.isfile(fp) and os.path.getsize(fp) > 2048:
+                    with Image.open(fp) as im:
+                        arr = np.asarray(im.convert('RGB').resize((tw, th), Image.Resampling.LANCZOS), dtype=np.float64)
+                        return arr / 255.0
+    return None
+
+
+def _voronoi_rosette(th, tw, n_cells=28, seed=808):
+    """Procedural glyptodont polygonal rosette-osteoderm mosaic (fallback & height enhancer)."""
+    rng = np.random.default_rng(seed)
+    pts = rng.random((n_cells, 2))
+    yy = np.linspace(0.0, 1.0, th, endpoint=False)[:, None]
+    xx = np.linspace(0.0, 1.0, tw, endpoint=False)[None, :]
+    d1 = np.full((th, tw), 1e9, dtype=np.float64)
+    d2 = np.full((th, tw), 1e9, dtype=np.float64)
+    ang_nearest = np.zeros((th, tw), dtype=np.float64)
+    cell_id = np.zeros((th, tw), dtype=np.int32)
+    for idx, (cy, cx) in enumerate(pts):
+        dy = yy - cy
+        dy -= np.round(dy)
+        dx = xx - cx
+        dx -= np.round(dx)
+        dist = np.sqrt(dx * dx + dy * dy)
+        m1 = dist < d1
+        d2 = np.where(m1, d1, np.minimum(d2, dist))
+        d1 = np.where(m1, dist, d1)
+        ang_nearest = np.where(m1, np.arctan2(dy, dx), ang_nearest)
+        cell_id = np.where(m1, idx, cell_id)
+    edge = d2 - d1  # 0 at polygonal suture boundary
+    suture = smoothstep(0.004, 0.026, edge)
+    # Central boss + radial 9-petal rosette grooves inside each osteoderm polygon!
+    r_norm = d1 / np.maximum(d1 + edge, 1e-6)
+    central_boss = 1.0 - smoothstep(0.28, 0.44, r_norm)
+    ring_groove = 1.0 - 0.55 * np.exp(-(((r_norm - 0.40) / 0.07) ** 2))
+    petals = 0.5 + 0.5 * np.cos(9.0 * ang_nearest + (cell_id % 7) * 0.9)
+    radial_grooves = 1.0 - 0.35 * (1.0 - petals) * smoothstep(0.36, 0.48, r_norm) * suture
+    rosette_h = suture * ring_groove * radial_grooves * (0.76 + 0.24 * central_boss)
+    cell_tint = ((cell_id * 37) % 19) / 19.0
+    return rosette_h, suture, central_boss, cell_tint
+
+
+def build_pbr_atlas(size=800):
+    """Synthesize crisp 800x800 (16 x 200x200 tiles) Albedo, Normal, and MetallicRoughness maps."""
     H = W = size
-    tw, th = W // 4, H // 2
+    tw, th = W // 4, H // 4
     albedo = np.zeros((H, W, 3), dtype=np.float64)
     height_map = np.zeros((H, W), dtype=np.float64)
     rough = np.full((H, W), 0.78, dtype=np.float64)
@@ -153,18 +218,24 @@ def build_pbr_atlas(size=512):
     yy = np.linspace(0.0, 1.0, th)[:, None]
     xx = np.linspace(0.0, 1.0, tw)[None, :]
 
-    # 0. Yak Fur (dark espresso-charcoal shaggy strands, darker tips)
+    def put_tile(col, row, alb_t, h_t, r_t, m_t=None):
+        y0, x0 = row * th, col * tw
+        albedo[y0:y0 + th, x0:x0 + tw] = np.clip(alb_t, 0.01, 0.99)
+        height_map[y0:y0 + th, x0:x0 + tw] = h_t
+        rough[y0:y0 + th, x0:x0 + tw] = np.clip(r_t, 0.04, 0.99)
+        if m_t is not None:
+            metal[y0:y0 + th, x0:x0 + tw] = np.clip(m_t, 0.0, 1.0)
+
+    # --- ROW 0: Original 4 Species Coats ---
+    # (0,0) Yak Fur
     f_yak = _fbm(th, tw, [(10, 42, 0.55), (22, 84, 0.35), (6, 14, 0.25)], 101)
     clump = 0.5 + 0.5 * np.sin(xx * 2.0 * math.pi * 14.0 + 2.2 * f_yak)
     shade = 0.65 + 0.55 * f_yak * (0.7 + 0.3 * clump)
     yak_base = np.array([0.165, 0.125, 0.102])[None, None, :] * shade[:, :, None]
-    # Slightly warmer brown highlights along mid-coat, near-black skirt hem at bottom
     hem_dark = 1.0 - 0.28 * smoothstep(0.65, 1.0, yy)[:, :, None]
-    albedo[0:th, 0:tw] = np.clip(yak_base * hem_dark, 0.03, 0.35)
-    height_map[0:th, 0:tw] = 0.65 * f_yak + 0.35 * clump
-    rough[0:th, 0:tw] = 0.88 - 0.06 * clump
+    put_tile(0, 0, np.clip(yak_base * hem_dark, 0.03, 0.35), 0.65 * f_yak + 0.35 * clump, 0.88 - 0.06 * clump)
 
-    # 1. Mule Bay Coat (v: 0..0.68 rich bay brown, 0.68..0.86 tan muzzle/belly, 0.86..1.0 dark points/stripe)
+    # (1,0) Mule Bay Coat
     f_mule = _fbm(th, tw, [(16, 48, 0.6), (32, 96, 0.4), (6, 8, 0.25)], 202)
     bay = np.array([0.46, 0.285, 0.165])
     tan = np.array([0.68, 0.53, 0.38])
@@ -176,11 +247,9 @@ def build_pbr_atlas(size=512):
         + tan[None, None, :] * w_tan[:, :, None]
         + dark_pt[None, None, :] * w_dark[:, :, None]
     )
-    albedo[0:th, tw:2*tw] = np.clip(c_mule * (0.84 + 0.30 * f_mule[:, :, None]), 0.03, 0.95)
-    height_map[0:th, tw:2*tw] = 0.35 * f_mule
-    rough[0:th, tw:2*tw] = 0.66 + 0.08 * f_mule
+    put_tile(1, 0, c_mule * (0.84 + 0.30 * f_mule[:, :, None]), 0.35 * f_mule, 0.66 + 0.08 * f_mule)
 
-    # 2. Donkey Grey-Dun Coat (v: 0..0.62 slate-dun, 0.62..0.84 cream pangare belly/muzzle, 0.84..1.0 dark shoulder cross)
+    # (2,0) Donkey Grey-Dun Coat
     f_donk = _fbm(th, tw, [(14, 44, 0.55), (28, 88, 0.35), (8, 12, 0.3)], 303)
     dun = np.array([0.53, 0.505, 0.465])
     cream = np.array([0.87, 0.84, 0.78])
@@ -192,22 +261,20 @@ def build_pbr_atlas(size=512):
         + cream[None, None, :] * w_crm[:, :, None]
         + cross_c[None, None, :] * w_crs[:, :, None]
     )
-    albedo[0:th, 2*tw:3*tw] = np.clip(c_donk * (0.86 + 0.26 * f_donk[:, :, None]), 0.04, 0.96)
-    height_map[0:th, 2*tw:3*tw] = 0.45 * f_donk
-    rough[0:th, 2*tw:3*tw] = 0.77 + 0.07 * f_donk
+    put_tile(2, 0, c_donk * (0.86 + 0.26 * f_donk[:, :, None]), 0.45 * f_donk, 0.77 + 0.07 * f_donk)
 
-    # 3. Bactrian Camel Wool (v: 0..0.65 warm golden-cinnamon wool, 0.65..1.0 deep umber shaggy mane/hump wool)
+    # (3,0) Bactrian Camel Wool
     f_cam = _fbm(th, tw, [(18, 22, 0.5), (36, 44, 0.35), (8, 10, 0.35)], 404)
     curls = 0.5 + 0.5 * np.sin(xx * 20.0 + yy * 28.0 + 4.5 * f_cam)
     sandy = np.array([0.67, 0.49, 0.31])
     umber = np.array([0.35, 0.23, 0.145])
     w_umb = smoothstep(0.60, 0.76, yy)
     c_cam = sandy[None, None, :] * (1.0 - w_umb)[:, :, None] + umber[None, None, :] * w_umb[:, :, None]
-    albedo[0:th, 3*tw:4*tw] = np.clip(c_cam * (0.80 + 0.34 * (0.65 * f_cam + 0.35 * curls))[:, :, None], 0.04, 0.95)
-    height_map[0:th, 3*tw:4*tw] = 0.6 * f_cam + 0.4 * curls
-    rough[0:th, 3*tw:4*tw] = 0.90 - 0.05 * curls
+    put_tile(3, 0, c_cam * (0.80 + 0.34 * (0.65 * f_cam + 0.35 * curls))[:, :, None],
+             0.6 * f_cam + 0.4 * curls, 0.90 - 0.05 * curls)
 
-    # 4. Horn & Hoof (v: 0..0.55 pale weathered yak horn -> dark tip; v: 0.55..1.0 dark keratin hoof wall)
+    # --- ROW 1: Original 4 Shared Tiles ---
+    # (0,1) Horn & Hoof
     f_horn = _fbm(th, tw, [(28, 12, 0.5), (8, 48, 0.5)], 505)
     rings = 0.5 + 0.5 * np.sin(yy * 2.0 * math.pi * 24.0 + 1.5 * f_horn)
     ivory = np.array([0.82, 0.78, 0.68])
@@ -219,11 +286,9 @@ def build_pbr_atlas(size=512):
         (ivory * (1.0 - t_tip)[:, :, None] + horn_tip * t_tip[:, :, None]) * (1.0 - w_hoof)[:, :, None]
         + hoof_col[None, None, :] * w_hoof[:, :, None]
     )
-    albedo[th:2*th, 0:tw] = np.clip(c_hh * (0.86 + 0.22 * rings[:, :, None]), 0.03, 0.95)
-    height_map[th:2*th, 0:tw] = 0.55 * rings + 0.35 * f_horn
-    rough[th:2*th, 0:tw] = 0.42 + 0.14 * f_horn
+    put_tile(0, 1, c_hh * (0.86 + 0.22 * rings[:, :, None]), 0.55 * rings + 0.35 * f_horn, 0.42 + 0.14 * f_horn)
 
-    # 5. Oiled Leather & Braided Hemp Rope (v: 0..0.60 dark russet leather, v: 0.60..1.0 braided natural rope)
+    # (1,1) Oiled Leather & Braided Hemp Rope
     f_lth = _fbm(th, tw, [(24, 24, 0.6), (48, 48, 0.4)], 606)
     braid = 0.5 + 0.5 * np.sin((xx * 12.0 + yy * 26.0) * 2.0 * math.pi)
     russet = np.array([0.29, 0.155, 0.092])
@@ -233,59 +298,200 @@ def build_pbr_atlas(size=512):
         russet[None, None, :] * (0.86 + 0.24 * f_lth[:, :, None]) * (1.0 - w_rope)[:, :, None]
         + hemp[None, None, :] * (0.78 + 0.34 * braid[:, :, None]) * w_rope[:, :, None]
     )
-    albedo[th:2*th, tw:2*tw] = np.clip(c_lr, 0.03, 0.95)
-    height_map[th:2*th, tw:2*tw] = (1.0 - w_rope) * (0.35 * f_lth) + w_rope * (0.75 * braid + 0.25 * f_lth)
-    rough[th:2*th, tw:2*tw] = 0.48 * (1.0 - w_rope) + 0.84 * w_rope
+    put_tile(1, 1, c_lr,
+             (1.0 - w_rope) * (0.35 * f_lth) + w_rope * (0.75 * braid + 0.25 * f_lth),
+             0.48 * (1.0 - w_rope) + 0.84 * w_rope)
 
-    # 6. Woven Kullu (v: 0..0.5) & Sadu (v: 0.5..1.0) Polychrome Tapestry
+    # (2,1) Woven Kullu & Sadu Tapestry
     tex_im = Image.new('RGB', (tw, th), (148, 36, 32))
     dr = ImageDraw.Draw(tex_im)
-    # Upper half (Kullu yak collar: indigo, saffron, cream, crimson diamonds)
     dr.rectangle([0, 0, tw, th // 2], fill=(34, 48, 82))
-    dr.rectangle([0, 8, tw, 22], fill=(176, 42, 34))
-    dr.rectangle([0, th // 2 - 22, tw, th // 2 - 8], fill=(176, 42, 34))
-    dr.rectangle([0, 22, tw, 28], fill=(224, 164, 44))
-    dr.rectangle([0, th // 2 - 28, tw, th // 2 - 22], fill=(224, 164, 44))
+    dr.rectangle([0, int(th * 0.03), tw, int(th * 0.09)], fill=(176, 42, 34))
+    dr.rectangle([0, th // 2 - int(th * 0.09), tw, th // 2 - int(th * 0.03)], fill=(176, 42, 34))
+    dr.rectangle([0, int(th * 0.09), tw, int(th * 0.12)], fill=(224, 164, 44))
+    dr.rectangle([0, th // 2 - int(th * 0.12), tw, th // 2 - int(th * 0.09)], fill=(224, 164, 44))
     cy_k = th // 4
-    for dx in range(-8, tw + 16, 24):
-        dr.polygon([(dx, cy_k - 22), (dx + 12, cy_k), (dx, cy_k + 22), (dx - 12, cy_k)], fill=(235, 224, 198))
-        dr.polygon([(dx, cy_k - 12), (dx + 6, cy_k), (dx, cy_k + 12), (dx - 6, cy_k)], fill=(186, 44, 36))
-    # Lower half (Sadu camel harness: deep madder crimson, charcoal-black, ivory chevrons & mustard stripes)
+    step_k = max(16, tw // 6)
+    for dx in range(-8, tw + step_k, step_k):
+        r_out, r_in = int(th * 0.085), int(th * 0.045)
+        dr.polygon([(dx, cy_k - r_out), (dx + step_k // 2, cy_k), (dx, cy_k + r_out), (dx - step_k // 2, cy_k)], fill=(235, 224, 198))
+        dr.polygon([(dx, cy_k - r_in), (dx + step_k // 4, cy_k), (dx, cy_k + r_in), (dx - step_k // 4, cy_k)], fill=(186, 44, 36))
     y_s0 = th // 2
     dr.rectangle([0, y_s0, tw, th], fill=(154, 32, 28))
-    dr.rectangle([0, y_s0 + 10, tw, y_s0 + 24], fill=(28, 25, 24))
-    dr.rectangle([0, th - 24, tw, th - 10], fill=(28, 25, 24))
-    dr.rectangle([0, y_s0 + 24, tw, y_s0 + 30], fill=(236, 226, 204))
-    dr.rectangle([0, th - 30, tw, th - 24], fill=(236, 226, 204))
+    dr.rectangle([0, y_s0 + int(th * 0.04), tw, y_s0 + int(th * 0.095)], fill=(28, 25, 24))
+    dr.rectangle([0, th - int(th * 0.095), tw, th - int(th * 0.04)], fill=(28, 25, 24))
+    dr.rectangle([0, y_s0 + int(th * 0.095), tw, y_s0 + int(th * 0.12)], fill=(236, 226, 204))
+    dr.rectangle([0, th - int(th * 0.12), tw, th - int(th * 0.095)], fill=(236, 226, 204))
     cy_s = y_s0 + th // 4
-    for dx in range(0, tw + 16, 16):
-        dr.polygon([(dx - 8, cy_s + 14), (dx, cy_s - 14), (dx + 8, cy_s + 14)], fill=(236, 226, 204))
-        dr.polygon([(dx - 4, cy_s + 14), (dx, cy_s - 2), (dx + 4, cy_s + 14)], fill=(28, 25, 24))
+    step_s = max(14, tw // 8)
+    for dx in range(0, tw + step_s, step_s):
+        dr.polygon([(dx - step_s // 2, cy_s + int(th * 0.055)), (dx, cy_s - int(th * 0.055)), (dx + step_s // 2, cy_s + int(th * 0.055))], fill=(236, 226, 204))
+        dr.polygon([(dx - step_s // 4, cy_s + int(th * 0.055)), (dx, cy_s - int(th * 0.01)), (dx + step_s // 4, cy_s + int(th * 0.055))], fill=(28, 25, 24))
     weave = 0.5 + 0.25 * np.sin(xx * 2.0 * math.pi * 32.0) + 0.25 * np.sin(yy * 2.0 * math.pi * 64.0)
     tex_arr = (np.asarray(tex_im, dtype=np.float64) / 255.0) * (0.86 + 0.22 * weave[:, :, None])
-    albedo[th:2*th, 2*tw:3*tw] = np.clip(tex_arr, 0.02, 0.98)
-    height_map[th:2*th, 2*tw:3*tw] = 0.65 * weave
-    rough[th:2*th, 2*tw:3*tw] = 0.83
+    put_tile(2, 1, tex_arr, 0.65 * weave, np.full((th, tw), 0.83))
 
-    # 7. Brass Hardware (v: 0..0.55) & Glossy Dark Eye (v: 0.55..1.0)
+    # (3,1) Brass Hardware & Glossy Dark Eye
     f_br = _fbm(th, tw, [(14, 14, 0.6), (32, 32, 0.4)], 707)
     brass = np.array([0.85, 0.66, 0.24])[None, None, :] * (0.88 + 0.20 * f_br[:, :, None])
-    # Eye sub-tile: dark espresso iris with deep pupil center
     ey = (yy - 0.78) / 0.18
     ex = (xx - 0.50) / 0.36
     er = np.sqrt(ex * ex + ey * ey)
     pupil = 1.0 - smoothstep(0.28, 0.45, er)
     iris = np.array([0.20, 0.125, 0.065])[None, None, :] * (1.0 - 0.82 * pupil[:, :, None])
     w_eye = smoothstep(0.53, 0.58, yy)
-    albedo[th:2*th, 3*tw:4*tw] = np.clip(brass * (1.0 - w_eye)[:, :, None] + iris * w_eye[:, :, None], 0.01, 0.98)
-    height_map[th:2*th, 3*tw:4*tw] = (1.0 - w_eye) * 0.22 * f_br
-    rough[th:2*th, 3*tw:4*tw] = 0.26 * (1.0 - w_eye) + 0.08 * w_eye
-    metal[th:2*th, 3*tw:4*tw] = 0.92 * (1.0 - w_eye)
+    put_tile(3, 1,
+             brass * (1.0 - w_eye)[:, :, None] + iris * w_eye[:, :, None],
+             (1.0 - w_eye) * 0.22 * f_br,
+             0.26 * (1.0 - w_eye) + 0.08 * w_eye,
+             0.92 * (1.0 - w_eye))
+
+    # --- ROW 2: New Fauna Coats & Osteoderm Mosaic ---
+    # (0,2) Pack-Glyptodont Polygonal Rosette-Osteoderm Mosaic Carapace (fine ~10 cm fossil rosette scale!)
+    ros_h, suture, boss, cell_t = _voronoi_rosette(th, tw, n_cells=78, seed=808)
+    lib_scute_half = _load_verified_rgb('armor.osteoderm.scute', tw // 2, th // 2)
+    if lib_scute_half is not None:
+        lib_scute = np.tile(lib_scute_half, (2, 2, 1))[:th, :tw, :]
+        lum_s = 0.299 * lib_scute[..., 0] + 0.587 * lib_scute[..., 1] + 0.114 * lib_scute[..., 2]
+        lum_s = np.clip((lum_s - lum_s.mean()) * 1.85 + 0.54, 0.06, 0.98)
+        scute_h = 0.58 * lum_s + 0.42 * ros_h
+        suture_mask = smoothstep(0.24, 0.44, lum_s) * (0.45 + 0.55 * suture)
+    else:
+        scute_h = ros_h
+        suture_mask = suture
+    ochre_amber = np.array([0.66, 0.45, 0.22])
+    horn_brown = np.array([0.38, 0.24, 0.13])
+    suture_dark = np.array([0.11, 0.075, 0.05])
+    scute_col = ochre_amber[None, None, :] * (0.45 + 0.55 * cell_t[:, :, None]) + horn_brown[None, None, :] * (0.55 - 0.55 * cell_t[:, :, None])
+    scute_col = scute_col * (0.72 + 0.48 * scute_h[:, :, None])
+    glypt_alb = suture_dark[None, None, :] * (1.0 - suture_mask[:, :, None]) + scute_col * suture_mask[:, :, None]
+    glypt_rgh = 0.88 * (1.0 - suture_mask) + (0.46 + 0.18 * (1.0 - scute_h)) * suture_mask
+    put_tile(0, 2, glypt_alb, scute_h * 1.25, glypt_rgh)
+
+    # (1,2) Glyptodont Pebbled Skin/Tail-Rings (v: 0..0.52) & Frost-Hardy Woolly Belly Fringe (v: 0.52..1.0)
+    f_gskin = _fbm(th, tw, [(26, 26, 0.6), (52, 52, 0.4)], 818)
+    pebbles = 0.5 + 0.5 * np.sin(xx * 2.0 * math.pi * 18.0 + f_gskin * 3.0) * np.sin(yy * 2.0 * math.pi * 18.0)
+    skin_col = np.array([0.33, 0.26, 0.20])[None, None, :] * (0.75 + 0.42 * (0.6 * f_gskin + 0.4 * pebbles))[:, :, None]
+    wool_strands = 0.5 + 0.5 * np.sin(xx * 2.0 * math.pi * 16.0 + 2.6 * f_gskin)
+    wool_col = np.array([0.62, 0.51, 0.36])[None, None, :] * (0.76 + 0.36 * (0.55 * f_gskin + 0.45 * wool_strands))[:, :, None]
+    w_wool = smoothstep(0.50, 0.57, yy)
+    put_tile(1, 2,
+             skin_col * (1.0 - w_wool)[:, :, None] + wool_col * w_wool[:, :, None],
+             (1.0 - w_wool) * (0.55 * pebbles + 0.45 * f_gskin) + w_wool * (0.55 * wool_strands + 0.45 * f_gskin),
+             0.62 * (1.0 - w_wool) + 0.90 * w_wool)
+
+    # (2,2) Water-Buffalo Dark Slate-Grey Wet-Hide Sheen
+    f_buf = _fbm(th, tw, [(16, 36, 0.55), (36, 72, 0.30), (6, 10, 0.25)], 829)
+    wrinkles = 0.5 + 0.5 * np.sin(xx * 2.0 * math.pi * 10.0 + 2.0 * f_buf)
+    slate_wet = np.array([0.165, 0.175, 0.195])
+    dewlap_slate = np.array([0.25, 0.23, 0.24])
+    tuft_black = np.array([0.07, 0.07, 0.08])
+    w_dew = smoothstep(0.64, 0.72, yy) * (1.0 - smoothstep(0.84, 0.90, yy))
+    w_tft = smoothstep(0.85, 0.91, yy)
+    c_buf = (
+        slate_wet[None, None, :] * (1.0 - w_dew - w_tft)[:, :, None]
+        + dewlap_slate[None, None, :] * w_dew[:, :, None]
+        + tuft_black[None, None, :] * w_tft[:, :, None]
+    )
+    # Wet paddy sheen: lower roughness (~0.36) on upper hide!
+    put_tile(2, 2, c_buf * (0.82 + 0.34 * f_buf[:, :, None]),
+             0.35 * f_buf + 0.20 * wrinkles,
+             (0.36 + 0.12 * f_buf) * (1.0 - w_tft) + 0.84 * w_tft)
+
+    # (3,2) Tempest Highland Warhorse Coat (glossy dappled dark-bay/mahogany + pale star + black silk mane/tail)
+    f_hrs = _fbm(th, tw, [(14, 28, 0.55), (28, 56, 0.30), (7, 9, 0.35)], 839)
+    dapples = 0.5 + 0.5 * np.sin(xx * 22.0 + 3.5 * f_hrs) * np.cos(yy * 22.0 - 3.0 * f_hrs)
+    charger_bay = np.array([0.34, 0.175, 0.105])
+    muzzle_velvet = np.array([0.22, 0.16, 0.14])
+    black_mane = np.array([0.055, 0.050, 0.058])
+    w_muz = smoothstep(0.62, 0.70, yy) * (1.0 - smoothstep(0.79, 0.85, yy))
+    w_mane = smoothstep(0.81, 0.87, yy)
+    silk_hair = 0.5 + 0.5 * np.sin(xx * 2.0 * math.pi * 24.0 + 1.4 * f_hrs)
+    c_hrs = (
+        charger_bay[None, None, :] * (0.84 + 0.28 * (0.7 * f_hrs + 0.3 * dapples))[:, :, None] * (1.0 - w_muz - w_mane)[:, :, None]
+        + muzzle_velvet[None, None, :] * (0.88 + 0.20 * f_hrs[:, :, None]) * w_muz[:, :, None]
+        + black_mane[None, None, :] * (0.75 + 0.45 * silk_hair[:, :, None]) * w_mane[:, :, None]
+    )
+    put_tile(3, 2, c_hrs,
+             (1.0 - w_mane) * 0.28 * f_hrs + w_mane * 0.65 * silk_hair,
+             (0.42 + 0.08 * f_hrs) * (1.0 - w_mane) + 0.52 * w_mane)
+
+    # --- ROW 3: Regional Tack & Cargo Tiles ---
+    # (0,3) Brocade Tempest (v: 0..0.50 Violet Storm quilted gold silk; v: 0.50..1.0 Golden Tears maroon & Two-Horns brocade)
+    br_im = Image.new('RGB', (tw, th), (62, 26, 98))
+    bdr = ImageDraw.Draw(br_im)
+    # Top half: Royal Violet Storm shabrack with gold diamond quilting & gold border stripe
+    bdr.rectangle([0, 0, tw, th // 2], fill=(66, 28, 108))
+    step_q = max(14, tw // 8)
+    for d in range(-th, tw + th, step_q):
+        bdr.line([(d, 0), (d + th // 2, th // 2)], fill=(216, 174, 58), width=2)
+        bdr.line([(d, th // 2), (d + th // 2, 0)], fill=(216, 174, 58), width=2)
+    bdr.rectangle([0, th // 2 - int(th * 0.075), tw, th // 2 - int(th * 0.025)], fill=(224, 180, 56))
+    # Bottom half: Sultanate / Golden Tears deep maroon-crimson & gold brocade
+    ym0 = th // 2
+    bdr.rectangle([0, ym0, tw, th], fill=(124, 22, 32))
+    bdr.rectangle([0, ym0 + int(th * 0.03), tw, ym0 + int(th * 0.07)], fill=(224, 178, 54))
+    bdr.rectangle([0, th - int(th * 0.07), tw, th - int(th * 0.03)], fill=(224, 178, 54))
+    ym_c = ym0 + th // 4
+    for dx in range(step_q // 2, tw, step_q * 2):
+        r_w = int(th * 0.08)
+        bdr.ellipse([dx - r_w, ym_c - r_w, dx + r_w, ym_c + r_w], outline=(230, 186, 62), width=2)
+        for sp_i in range(8):
+            ang_s = sp_i * math.pi / 4.0
+            bdr.line([(dx, ym_c), (dx + int(r_w * math.cos(ang_s)), ym_c + int(r_w * math.sin(ang_s)))], fill=(230, 186, 62), width=1)
+    br_arr = np.asarray(br_im, dtype=np.float64) / 255.0
+    gold_mask = ((br_arr[..., 0] > 0.72) & (br_arr[..., 1] > 0.55)).astype(np.float64)
+    put_tile(0, 3, br_arr * (0.90 + 0.16 * weave[:, :, None]),
+             0.55 * weave + 0.35 * gold_mask,
+             0.62 * (1.0 - gold_mask) + 0.30 * gold_mask,
+             0.78 * gold_mask)
+
+    # (1,3) Highland Wood & Jade-Bamboo (v: 0..0.52 carved walnut/ash timber; v: 0.52..1.0 bamboo & cask staves)
+    f_wd = _fbm(th, tw, [(8, 42, 0.65), (18, 84, 0.35)], 851)
+    grain_w = 0.5 + 0.5 * np.sin(xx * 2.0 * math.pi * 9.0 + 3.0 * f_wd)
+    walnut = np.array([0.38, 0.23, 0.12])[None, None, :] * (0.78 + 0.38 * grain_w[:, :, None])
+    staves = 0.5 + 0.5 * np.cos(xx * 2.0 * math.pi * 12.0)
+    bamboo = np.array([0.58, 0.46, 0.25])[None, None, :] * (0.78 + 0.32 * (0.65 * staves + 0.35 * f_wd))[:, :, None]
+    w_bam = smoothstep(0.50, 0.55, yy)
+    put_tile(1, 3,
+             walnut * (1.0 - w_bam)[:, :, None] + bamboo * w_bam[:, :, None],
+             (1.0 - w_bam) * 0.5 * grain_w + w_bam * 0.65 * staves,
+             0.56 * (1.0 - w_bam) + 0.50 * w_bam)
+
+    # (2,3) Dull Lead/Iron (v: 0..0.48 LS-nnn lead crate & pickhead) & Hammered Qiblai Copper (v: 0.48..1.0)
+    f_mt = _fbm(th, tw, [(20, 20, 0.6), (44, 44, 0.4)], 863)
+    lead_c = np.array([0.30, 0.32, 0.35])[None, None, :] * (0.84 + 0.28 * f_mt[:, :, None])
+    copper_c = np.array([0.82, 0.44, 0.25])[None, None, :] * (0.86 + 0.24 * f_mt[:, :, None])
+    w_cop = smoothstep(0.46, 0.52, yy)
+    put_tile(2, 3,
+             lead_c * (1.0 - w_cop)[:, :, None] + copper_c * w_cop[:, :, None],
+             0.45 * f_mt,
+             0.56 * (1.0 - w_cop) + 0.28 * w_cop,
+             0.76 * (1.0 - w_cop) + 0.90 * w_cop)
+
+    # (3,3) Marigold Garland (0..0.34), Silk & Dar-ling Paper Bales (0.34..0.68), Gold-Ore Canvas & Fletching (0.68..1.0)
+    f_cg = _fbm(th, tw, [(24, 24, 0.6), (48, 48, 0.4)], 877)
+    petals_m = 0.5 + 0.5 * np.sin(xx * 2.0 * math.pi * 14.0) * np.sin(yy * 2.0 * math.pi * 18.0)
+    marigold = (np.array([0.96, 0.60, 0.07]) * petals_m[:, :, None] + np.array([0.88, 0.24, 0.06]) * (1.0 - petals_m[:, :, None]))
+    # Mid band: left/top cream Dar-ling paper + turquoise/crimson silk bales
+    w_silk_stripe = 0.5 + 0.5 * np.sin(yy * 2.0 * math.pi * 16.0)
+    paper_silk = np.array([0.88, 0.83, 0.71])[None, None, :] * (1.0 - 0.55 * w_silk_stripe[:, :, None]) + np.array([0.14, 0.54, 0.56])[None, None, :] * (0.55 * w_silk_stripe[:, :, None])
+    # Bottom band: dusty canvas + glinting gold-quartz ore specks!
+    gold_speck = smoothstep(0.74, 0.86, f_cg) * smoothstep(0.80, 0.88, yy)
+    canvas_ore = np.array([0.64, 0.58, 0.46])[None, None, :] * (0.82 + 0.30 * f_cg[:, :, None]) * (1.0 - gold_speck[:, :, None]) + np.array([0.95, 0.78, 0.22])[None, None, :] * gold_speck[:, :, None]
+    w_mid = smoothstep(0.32, 0.37, yy) * (1.0 - smoothstep(0.66, 0.71, yy))
+    w_bot = smoothstep(0.68, 0.73, yy)
+    w_top = np.clip(1.0 - w_mid - w_bot, 0.0, 1.0)
+    put_tile(3, 3,
+             marigold * w_top[:, :, None] + paper_silk * w_mid[:, :, None] + canvas_ore * w_bot[:, :, None],
+             0.7 * petals_m * w_top + 0.4 * weave * w_mid + 0.6 * f_cg * w_bot,
+             0.82 * w_top + 0.74 * w_mid + (0.84 * (1.0 - gold_speck) + 0.22 * gold_speck) * w_bot,
+             0.88 * gold_speck * w_bot)
 
     # Tangent-space normal map from height_map
     dh_dx = np.roll(height_map, -1, axis=1) - np.roll(height_map, 1, axis=1)
     dh_dy = np.roll(height_map, -1, axis=0) - np.roll(height_map, 1, axis=0)
-    strength = 2.4
+    strength = 2.6
     nx = -dh_dx * strength
     ny = -dh_dy * strength
     nz = np.ones_like(nx)
@@ -407,19 +613,16 @@ class MeshAcc:
         self.v_count = 0
 
     def add_grid(self, P, UV, weights_grid, closed_u=False, flip=False):
-        """Add a ( nr, nc, 3 ) surface grid with smooth area-weighted vertex normals.
-        When closed_u=True, column nc-1 wraps to column 0 (seam shares positions/normals, distinct UVs)."""
+        """Add a ( nr, nc, 3 ) surface grid with smooth area-weighted vertex normals."""
         nr, nc, _ = P.shape
         base = self.v_count
         self.v_count += nr * nc
-        # Compute smooth normals on the grid
         dP_dr = np.zeros_like(P)
         dP_dc = np.zeros_like(P)
         dP_dr[1:-1] = P[2:] - P[:-2]
         dP_dr[0] = P[1] - P[0]
         dP_dr[-1] = P[-1] - P[-2]
         if closed_u:
-            # Columns 0..nc-2 are unique around ring; column nc-1 duplicates column 0
             ring = P[:, :-1, :]
             d_ring = np.roll(ring, -1, axis=1) - np.roll(ring, 1, axis=1)
             dP_dc[:, :-1, :] = d_ring
@@ -434,7 +637,6 @@ class MeshAcc:
         if flip:
             N = -N
         nlen = np.linalg.norm(N, axis=-1, keepdims=True)
-        # Fallback for pole rings where radius -> 0
         pole_mask = (nlen[..., 0] < 1e-9)
         if np.any(pole_mask):
             for r in range(nr):
@@ -465,7 +667,6 @@ class MeshAcc:
 
         tris = []
         for r in range(nr - 1):
-            # Skip degenerate pole-to-pole triangles if needed
             for c in range(nc - 1):
                 i00 = base + r * nc + c
                 i01 = base + r * nc + (c + 1)
@@ -486,7 +687,6 @@ class MeshAcc:
         radii_xy = np.asarray(radii_xy, dtype=np.float64)
         m = len(centers)
 
-        # Build parallel-transport frames so bent necks/horns/limbs NEVER twist or pinch!
         tangents = np.zeros_like(centers)
         tangents[1:-1] = centers[2:] - centers[:-2]
         tangents[0] = centers[1] - centers[0]
@@ -515,7 +715,6 @@ class MeshAcc:
                 n_cur = n_prev * c_a + np.cross(k, n_prev) * s_a + k * np.dot(k, n_prev) * (1.0 - c_a)
             else:
                 n_cur = normals[i - 1]
-            # Gently stabilize roll toward symmetry plane if tangent lies in YZ plane
             if abs(t_cur[0]) < 1e-4 and abs(up_hint[0]) < 1e-4:
                 b_sym = np.array([1.0 if b0[0] >= 0 else -1.0, 0.0, 0.0])
                 n_cur = normalize(np.cross(t_cur, b_sym))
@@ -582,20 +781,17 @@ class MeshAcc:
     def add_hoof_tube(self, joints_xyz, radii_xz, foot_len, cloven, weight_top, leg_bones,
                       coat_tile, coat_sub_v, hoof_sub_v=(0.58, 0.96), n_seg=10):
         """Build a continuous multi-ring vertical leg + hoof resting flush on y = 0.000 m."""
-        # Sample dense vertical rings along Upper -> Lower -> Fetlock -> Coronet -> Sole (y=0.0)
         p_hip, p_mid, p_fet = [np.asarray(p, dtype=np.float64) for p in joints_xyz]
         r_hip, r_mid, r_fet, r_hoof = radii_xz
-        # Limb segments: 5 rings upper, 5 rings lower, 3 rings pastern/hoof down to y=0.000 + flat sole cap
         ring_specs = []
         for k in range(5):
             u = k / 4.0
             c = p_hip * (1.0 - u) + p_mid * u
-            # Subtle muscle swell in upper segment
             swell = 1.0 + 0.14 * math.sin(math.pi * u)
             rx = (r_hip[0] * (1 - u) + r_mid[0] * u) * swell
             rz = (r_hip[1] * (1 - u) + r_mid[1] * u) * swell
             if k == 4:
-                rx *= 1.06; rz *= 1.06  # knee/hock joint contour
+                rx *= 1.06; rz *= 1.06
             w_top = max(0.0, 0.42 * (1.0 - u / 0.45))
             w_low = max(0.0, (u - 0.72) / 0.56)
             w_up = 1.0 - w_top - w_low
@@ -613,7 +809,6 @@ class MeshAcc:
             wd = {leg_bones[0]: w_up, leg_bones[1]: w_lo, leg_bones[2]: w_hf}
             ring_specs.append((c, rx, rz, 0.0, wd, False))
 
-        # Hoof / foot pad from fetlock down to exact y = 0.000 m
         coronet = np.array([p_fet[0], max(0.045, p_fet[1] * 0.48), p_fet[2] + foot_len * 0.22])
         sole = np.array([p_fet[0], 0.0, p_fet[2] + foot_len * 0.42])
         ring_specs.append((coronet, r_hoof[0] * 0.92, r_hoof[1] * 0.90, 0.0, {leg_bones[1]: 0.2, leg_bones[2]: 0.8}, True))
@@ -621,7 +816,6 @@ class MeshAcc:
         ring_specs.append((sole, r_hoof[0] * 1.02, r_hoof[1] * 1.06, foot_len * 0.12, {leg_bones[2]: 1.0}, True))
         ring_specs.append((sole, 0.002, 0.002, foot_len * 0.10, {leg_bones[2]: 1.0}, True))
 
-        # Split coat vs hoof at coronet so UVs never stretch across tile boundary!
         nc = n_seg + 1
         angs = np.linspace(0.0, 2.0 * math.pi, nc)
         angs[-1] = 0.0
@@ -639,10 +833,9 @@ class MeshAcc:
                 row_w = []
                 for c_i in range(nc):
                     a = angs[c_i]
-                    sa, ca = math.sin(a), math.cos(a)  # ca=+1 is front (+Z)
+                    sa, ca = math.sin(a), math.cos(a)
                     cleft = 1.0
                     if cloven and part_is_hoof and ca > 0.35 and r_i < nr - 1:
-                        # Subtle cloven cleft indentation at front center of hoof/pad
                         cleft = 1.0 - 0.24 * math.exp(-((sa / 0.28) ** 2))
                     P[r_i, c_i] = np.array([
                         ctr[0] + rx * sa,
@@ -652,9 +845,6 @@ class MeshAcc:
                     UV[r_i, c_i] = map_uv(tile, u_ring[c_i], vv, sub_v=sub_v)
                     row_w.append(wd)
                 Wg.append(row_w)
-            # With angs from 0 (+Z) -> pi/2 (+X), cross(d_col, d_row_downward) points INWARD unless flipped;
-            # let's check: d_col at a=0 is (+X, 0, 0), d_row is (0, -Y, 0); (+X) x (-Y) = (0, 0, -Z), opposite (+Z)!
-            # So flip=True gives outward normals (+Z at a=0)!
             self.add_grid(P, UV, Wg, closed_u=True, flip=True)
 
     def add_torus_ring(self, center, normal_axis, major_r, minor_r, bone_weights, tile='brass_eye',
@@ -686,7 +876,6 @@ class MeshAcc:
         """Closed 3D collar/strap band hugging body cross-section."""
         us = np.linspace(0.0, 2.0 * math.pi, n_u + 1)
         us[-1] = 0.0
-        # 5 cross-section corners around the strap so both outer face & edges catch light cleanly
         prof = [(-0.5, -0.2), (-0.5, 1.0), (0.5, 1.0), (0.5, -0.2), (-0.5, -0.2)]
         nr, nc = n_u + 1, len(prof)
         P = np.zeros((nr, nc, 3), dtype=np.float64)
@@ -698,7 +887,6 @@ class MeshAcc:
         for i in range(nr):
             t_vec = normalize(tang[i])
             p0 = pts[i]
-            # Outward normal from strap center
             out_n = normalize(np.array([math.sin(us[i]), math.cos(us[i]) * 0.7, 0.25]))
             out_n = normalize(out_n - t_vec * np.dot(out_n, t_vec))
             side_b = normalize(np.cross(t_vec, out_n))
@@ -736,6 +924,71 @@ class MeshAcc:
             flip = (side_sign > 0) ^ face
             self.add_grid(P, UV, Wg, closed_u=False, flip=flip)
 
+    def add_box(self, center, half_xyz, rot3, bone_weights, tile, sub_v=(0.05, 0.95), bevel=0.08):
+        """Beveled 3D box (crates, paper bales, timbers, saddle cantles) with clean outward normals."""
+        ctr = np.asarray(center, dtype=np.float64)
+        hx, hy, hz = half_xyz
+        R = np.asarray(rot3, dtype=np.float64)
+        # Loft 4 vertical levels x 8 rounded-rectangle perimeter corners so edges catch crisp specular highlights!
+        b = min(bevel, 0.42)
+        c_pts = [
+            (-1 + b, 1), (1 - b, 1), (1, 1 - b), (1, -1 + b),
+            (1 - b, -1), (-1 + b, -1), (-1, -1 + b), (-1, 1 - b), (-1 + b, 1),
+        ]
+        y_levels = [(-1.0, 0.02), (-1.0 + b, 1.0), (1.0 - b, 1.0), (1.0, 0.02)]
+        # Add cap poles + body
+        rows_y = [(-1.0, 0.002), (-0.98, 0.90), (-1.0 + b * 0.7, 1.0), (1.0 - b * 0.7, 1.0), (0.98, 0.90), (1.0, 0.002)]
+        nr, nc = len(rows_y), len(c_pts)
+        P = np.zeros((nr, nc, 3), dtype=np.float64)
+        UV = np.zeros((nr, nc, 2), dtype=np.float64)
+        Wg = []
+        for r_i, (yf, sf) in enumerate(rows_y):
+            vv = (yf + 1.0) * 0.5
+            row_w = []
+            for c_i, (xf, zf) in enumerate(c_pts):
+                lp = np.array([xf * hx * sf, yf * hy, zf * hz * sf])
+                wp = ctr + R @ lp
+                P[r_i, c_i] = wp
+                UV[r_i, c_i] = map_uv(tile, c_i / float(nc - 1), vv, sub_v=sub_v)
+                row_w.append(bone_weights(wp) if callable(bone_weights) else bone_weights)
+            Wg.append(row_w)
+        self.add_grid(P, UV, Wg, closed_u=True, flip=False)
+
+    def add_lathe(self, base_pos, axis_dir, hs, rs, bone_weights, tile, sub_v=(0.05, 0.95), n_seg=12, rx_scale=1.0):
+        """Turned 3D vessel/canister/finial along axis_dir with profile heights `hs` and radii `rs`."""
+        p0 = np.asarray(base_pos, dtype=np.float64)
+        ax = normalize(axis_dir)
+        centers = [p0 + ax * h for h in hs]
+        rads = [[max(0.002, r * rx_scale), max(0.002, r)] for r in rs]
+        self.add_tube(
+            centers, rads,
+            lambda s: (lambda a, pt: bone_weights(pt) if callable(bone_weights) else bone_weights),
+            tile, sub_v=sub_v, n_seg=n_seg, cap_start=True, cap_end=True,
+        )
+
+    def add_drape_sheet(self, z_vals, u_vals, surf_fn, thick, weight_fn, tile, sub_v=(0.04, 0.48)):
+        """Thickened 3D saddlecloth / shabrack / pad draping over both flanks from spine (-1..+1 across arch)."""
+        nz, nu = len(z_vals), len(u_vals)
+        # Top surface + bottom surface so cloth has real thickness and zero backface culling gaps!
+        for is_bot in (False, True):
+            P = np.zeros((nz, nu, 3), dtype=np.float64)
+            UV = np.zeros((nz, nu, 2), dtype=np.float64)
+            Wg = []
+            for i, z in enumerate(z_vals):
+                sz = i / max(1.0, float(nz - 1))
+                row_w = []
+                for j, u in enumerate(u_vals):
+                    pt, out_n = surf_fn(z, u, sz)
+                    off = -thick if is_bot else 0.0
+                    p_fin = pt + out_n * off
+                    P[i, j] = p_fin
+                    UV[i, j] = map_uv(tile, abs(u), sz, sub_v=sub_v)
+                    row_w.append(weight_fn(p_fin))
+                Wg.append(row_w)
+            # Check orientation: d_col goes from u=-1 (-X) to u=+1 (+X), d_row goes from z0 (-Z) to z1 (+Z)
+            # (+X) x (+Z) = (0, -1, 0) downward! So flip=True gives (+0, +1, 0) upward on top face!
+            self.add_grid(P, UV, Wg, closed_u=False, flip=(not is_bot))
+
     def finalize(self):
         return (
             np.concatenate(self.pos, axis=0).astype(np.float32),
@@ -748,7 +1001,7 @@ class MeshAcc:
 
 
 # ---------------------------------------------------------------------------
-# Species Builders (Exact Metric Proportions, Silhouettes, Collars & HitchSockets)
+# Species Builders (Exact Metric Proportions, Silhouettes, Collars & Tack Slots)
 # ---------------------------------------------------------------------------
 
 def add_eyes_and_ears(acc, head_eye_pos, eye_r, ear_piv_L, ear_len, ear_rad, ear_tilt_z, ear_tile, ear_sub_v):
@@ -762,7 +1015,6 @@ def add_eyes_and_ears(acc, head_eye_pos, eye_r, ear_piv_L, ear_len, ear_rad, ear
         acc.add_tube(e_pts, [[eye_r * 0.65, eye_r * 0.85], [eye_r * 0.75, eye_r * 0.95], [eye_r * 0.65, eye_r * 0.85]],
                      lambda _: {'Head': 1.0}, 'brass_eye', sub_v=(0.60, 0.96), n_seg=8)
 
-        # Sculpted cupped ear along ear bone
         px, py, pz = s * ear_piv_L[0], ear_piv_L[1], ear_piv_L[2]
         dir_vec = normalize([s * math.sin(ear_tilt_z), math.cos(ear_tilt_z), 0.08])
         e_curve = [
@@ -784,8 +1036,104 @@ def add_eyes_and_ears(acc, head_eye_pos, eye_r, ear_piv_L, ear_len, ear_rad, ear
         )
 
 
+def _build_yak_oidong_tack():
+    """Slot_Tack_Oidong: Longsong / Singing Gjar timber cross-tree pack-saddle, LS-nnn lead crystal crate,
+    Dar-ling handmade paper bales, and crimson yak-tail bell-tassels."""
+    t = MeshAcc()
+    w_sad = {'Spine': 0.72, 'Chest': 0.28}
+    # Felt/woven saddle blanket over yak back (z = -0.46 .. +0.26)
+    zs = np.linspace(-0.46, 0.26, 9)
+    us = np.linspace(-1.0, 1.0, 11)
+    def yak_pad_surf(z, u, sz):
+        ang = u * 1.25
+        pt = np.array([0.41 * math.sin(ang), 0.93 + 0.36 * math.cos(ang), z])
+        n = normalize([math.sin(ang), math.cos(ang), 0.0])
+        return pt, n
+    t.add_drape_sheet(zs, us, yak_pad_surf, 0.022, lambda p: w_sad, 'textile', sub_v=(0.04, 0.46))
+
+    # Timber X-frame cross-tree arches (front z=+0.18, rear z=-0.38) + longitudinal side bars
+    for zc in (-0.38, 0.18):
+        for s in (-1.0, 1.0):
+            p_bot = [s * 0.36, 1.04, zc]
+            p_top = [-s * 0.08, 1.42, zc]
+            t.add_tube([p_bot, p_top], [[0.026, 0.022], [0.024, 0.020]], lambda _: w_sad, 'wood_bamboo', sub_v=(0.04, 0.48), n_seg=6)
+    for s in (-1.0, 1.0):
+        t.add_tube([[s * 0.32, 1.18, -0.44], [s * 0.32, 1.18, 0.24]], [[0.024, 0.024], [0.024, 0.024]],
+                   lambda _: w_sad, 'wood_bamboo', sub_v=(0.04, 0.48), n_seg=6)
+    # Leather belly girth strap
+    t.add_harness_band(
+        lambda a: [0.405 * math.sin(a), 0.92 + 0.365 * math.cos(a), -0.10],
+        width=0.075, thick=0.018, weight_fn=lambda a, p: w_sad, tile='leather', sub_v=(0.06, 0.54), n_u=14,
+    )
+
+    # Left (+X) load: Octagonal dull-lead LS-nnn temporal crystal containment crate + wax/brass seal!
+    t.add_lathe([0.48, 0.90, -0.10], [0.0, 1.0, 0.0], [0.0, 0.04, 0.36, 0.40], [0.15, 0.17, 0.17, 0.14],
+                w_sad, 'metal_lead_cop', sub_v=(0.05, 0.44), n_seg=8, rx_scale=0.88)
+    t.add_torus_ring([0.62, 1.12, -0.10], [1.0, 0.0, 0.0], 0.042, 0.010, w_sad, tile='brass_eye', sub_v=(0.05, 0.48), n_maj=8, n_min=5)
+
+    # Right (-X) load: Twin corded Dar-ling handmade pecha paper bales + top rolled map case!
+    for dy, dz in ((0.98, -0.10), (1.20, -0.10)):
+        t.add_box([-0.48, dy, dz], [0.12, 0.10, 0.24], rot_z(0.18), w_sad, 'cargo_garland', sub_v=(0.38, 0.66))
+        for z_r in (-0.24, 0.04):
+            t.add_torus_ring([-0.48, dy, z_r], [0.0, 0.0, 1.0], 0.13, 0.009, w_sad, tile='leather', sub_v=(0.64, 0.95), n_maj=10, n_min=5)
+    t.add_tube([[0.0, 1.35, -0.36], [0.0, 1.35, 0.18]], [[0.065, 0.065], [0.065, 0.065]],
+               lambda _: w_sad, 'leather', sub_v=(0.06, 0.54), n_seg=8)
+
+    # Crimson yak-tail bell-tassels & brass kora bell at chest collar!
+    w_col = {'Chest': 0.55, 'Neck1': 0.45}
+    t.add_lathe([0.0, 0.50, 0.66], [0.0, 1.0, 0.0], [0.0, 0.06, 0.11], [0.052, 0.040, 0.018],
+                w_col, 'brass_eye', sub_v=(0.05, 0.48), n_seg=10)
+    for s in (-1.0, 1.0):
+        t.add_lathe([s * 0.26, 0.68, 0.62], [0.0, 1.0, 0.0], [0.0, 0.10, 0.18, 0.22], [0.018, 0.050, 0.036, 0.015],
+                    w_col, 'brocade_tempest', sub_v=(0.55, 0.92), n_seg=8)
+    return t.finalize()
+
+
+def _build_donkey_ore_tack(S, L_scale, bw_mul):
+    """Slot_Tack_OreTrain: Strongwall / Kold-Lod heavy canvas-and-rawhide gold-ore saddlebags + miner's pickaxe."""
+    t = MeshAcc()
+    w_sad = {'Spine': 0.68, 'Chest': 0.32}
+    # Rawhide saddle pad & twin cinch straps
+    zs = np.linspace(-0.36 * L_scale, 0.18 * L_scale, 8)
+    us = np.linspace(-1.0, 1.0, 11)
+    def donk_pad(z, u, sz):
+        ang = u * 1.30
+        pt = np.array([0.275 * S * bw_mul * math.sin(ang), 1.03 * S + 0.265 * S * math.cos(ang), z])
+        return pt, normalize([math.sin(ang), math.cos(ang), 0.0])
+    t.add_drape_sheet(zs, us, donk_pad, 0.018, lambda p: w_sad, 'leather', sub_v=(0.06, 0.54))
+
+    # Bulging canvas-and-rawhide gold-ore pannier sacks on both flanks (+X and -X)
+    for s in (-1.0, 1.0):
+        bx = s * 0.29 * S * bw_mul
+        by = 0.93 * S
+        bz = -0.09 * L_scale
+        t.add_box([bx, by, bz], [0.105, 0.165, 0.21], rot_z(-s * 0.14), w_sad, 'cargo_garland', sub_v=(0.72, 0.96), bevel=0.26)
+        # Rawhide rim collar + glinting gold-quartz ore mound at sack mouth!
+        t.add_torus_ring([bx + s * 0.01, by + 0.15, bz], [s * 0.14, 1.0, 0.0], 0.115, 0.016, w_sad,
+                         tile='leather', sub_v=(0.06, 0.54), n_maj=12, n_min=5)
+        t.add_lathe([bx + s * 0.01, by + 0.13, bz], [0.0, 1.0, 0.0], [0.0, 0.055, 0.09], [0.095, 0.075, 0.02],
+                    w_sad, 'cargo_garland', sub_v=(0.78, 0.98), n_seg=8, rx_scale=0.72)
+
+    # Strapped Strongwall miner's pickaxe lengthwise across top ridge!
+    helve_y = 1.16 * S
+    t.add_tube([[0.0, helve_y, -0.38 * L_scale], [0.0, helve_y + 0.02, 0.24 * L_scale]],
+               [[0.018, 0.018], [0.020, 0.020]], lambda _: w_sad, 'wood_bamboo', sub_v=(0.05, 0.46), n_seg=8)
+    # Curved forged iron double-pointed pickhead at z = +0.16 * L_scale
+    pk_pts = catmull_rom_chain([
+        [-0.21, helve_y - 0.035, 0.14 * L_scale],
+        [-0.08, helve_y + 0.015, 0.16 * L_scale],
+        [ 0.00, helve_y + 0.022, 0.16 * L_scale],
+        [ 0.08, helve_y + 0.015, 0.16 * L_scale],
+        [ 0.21, helve_y - 0.035, 0.14 * L_scale],
+    ], 9)
+    pk_rads = [[0.006, 0.006], [0.016, 0.018], [0.024, 0.026], [0.028, 0.028], [0.030, 0.030],
+               [0.028, 0.028], [0.024, 0.026], [0.016, 0.018], [0.006, 0.006]]
+    t.add_tube(pk_pts, pk_rads, lambda _: w_sad, 'metal_lead_cop', sub_v=(0.05, 0.44), n_seg=8)
+    return t.finalize()
+
+
 def build_yak():
-    """Shaggy Cempu highland yak: shoulders 1.28 m, HitchSocket at y = 1.24 m."""
+    """Shaggy Cempu / Oidong highland yak: shoulders 1.28 m, HitchSocket at y = 1.24 m + Slot_Tack_Oidong."""
     jpos = np.zeros((len(BONE_NAMES), 3), dtype=np.float64)
     jpos[BONE_IDX['Pelvis']] = [0.0, 0.96, -0.58]
     jpos[BONE_IDX['Spine']]  = [0.0, 0.99, -0.05]
@@ -808,14 +1156,12 @@ def build_yak():
         jpos[BONE_IDX[pre + '_Hoof']]  = [s * 0.21, 0.14, -0.61]
 
     acc = MeshAcc()
-    # Continuous trunk -> shoulder hump (peaking at y = 1.28 m!) -> thick low neck -> broad yak skull -> muzzle
-    # Knot format: [x, y_center, z, rx, ry]
     knots = [
         [0.0, 0.96, -0.92, 0.16, 0.18],
         [0.0, 0.95, -0.72, 0.31, 0.30],
         [0.0, 0.93, -0.35, 0.38, 0.34],
         [0.0, 0.92,  0.08, 0.40, 0.36],
-        [0.0, 0.95,  0.44, 0.36, 0.33],  # Shoulder hump adds +0.16 on dorsal side -> 0.95 + 0.33 = 1.28 m!
+        [0.0, 0.95,  0.44, 0.36, 0.33],
         [0.0, 0.94,  0.72, 0.27, 0.29],
         [0.0, 0.93,  0.96, 0.20, 0.23],
         [0.0, 0.93,  1.12, 0.17, 0.18],
@@ -826,13 +1172,11 @@ def build_yak():
     sp = catmull_rom_chain(knots, 22)
 
     def yak_profile(s, a, dx, dy):
-        # Sculpt unmistakable thoracic wither-hump peaking at y = 1.28 m around z = 0.42 m
         ca = math.cos(a)
         hump_env = math.exp(-(((s - 0.43) / 0.13) ** 2))
         if ca > 0.0:
             dy += 0.085 * hump_env * (ca ** 1.6)
         else:
-            # Deep shaggy brisket under chest/neck
             brisket = math.exp(-(((s - 0.56) / 0.16) ** 2))
             dy -= 0.075 * brisket * ((-ca) ** 1.5)
         return dx, dy
@@ -841,7 +1185,6 @@ def build_yak():
     acc.add_tube(sp[:, :3], sp[:, 3:5], lambda s: chain_weights(s, body_bones),
                  'yak_fur', sub_v=(0.05, 0.85), n_seg=16, profile_fn=yak_profile)
 
-    # Shaggy yak skirt fringe down both flanks (tucked cleanly into lower belly curve so top seam blends organically)
     for s_sign in (-1.0, 1.0):
         acc.add_skirt_curtain(
             s_sign, -0.72, 0.62,
@@ -852,7 +1195,6 @@ def build_yak():
             weight_fn=lambda u, w, pt: chain_weights(u, ['Pelvis', 'Spine', 'Chest']),
             tile='yak_fur', sub_v=(0.35, 0.98), nz=11, ny=3,
         )
-    # Shaggy throat / dewlap fringe under neck (follows Neck1 -> Neck2 -> Head smoothly during graze)
     for s_sign in (-1.0, 1.0):
         acc.add_skirt_curtain(
             s_sign, 0.68, 1.18,
@@ -864,7 +1206,6 @@ def build_yak():
             tile='yak_fur', sub_v=(0.45, 0.98), nz=5, ny=3,
         )
 
-    # Wide sweeping curved highland yak horns (outward, forward, upward, inward tips)
     for s in (-1.0, 1.0):
         h_pts = catmull_rom_chain([
             [s * 0.11, 1.03, 1.10],
@@ -877,14 +1218,11 @@ def build_yak():
         acc.add_tube(h_pts, h_rads, lambda _: {'Head': 1.0}, 'horn_hoof', sub_v=(0.04, 0.52),
                      n_seg=8, cap_start=False, cap_end=True)
 
-    # Eyes & furry yak ears
     add_eyes_and_ears(acc, (0.145, 0.93, 1.20), 0.024, (0.14, 0.98, 1.10),
                       0.14, (0.042, 0.022), 1.18, 'yak_fur', (0.15, 0.70))
 
-    # Gleaming brass nose-ring at muzzle septum
     acc.add_torus_ring([0.0, 0.65, 1.53], [0.0, 0.25, 1.0], 0.042, 0.009, {'Head': 1.0}, n_maj=10, n_min=5)
 
-    # Bushy broom tail
     t_pts = catmull_rom_chain([
         [0.0, 1.05, -0.92, 0.045, 0.045],
         [0.0, 0.90, -1.01, 0.075, 0.070],
@@ -895,7 +1233,6 @@ def build_yak():
     acc.add_tube(t_pts[:, :3], t_pts[:, 3:5], lambda s: chain_weights(s, ['Tail1', 'Tail2', 'Tail3']),
                  'yak_fur', sub_v=(0.30, 0.98), n_seg=8)
 
-    # 4 sturdy cloven-hoofed legs
     for s, pre in ((1.0, 'FrontL'), (-1.0, 'FrontR')):
         acc.add_hoof_tube(
             [jpos[BONE_IDX[pre + '_Upper']], jpos[BONE_IDX[pre + '_Lower']], jpos[BONE_IDX[pre + '_Hoof']]],
@@ -913,7 +1250,6 @@ def build_yak():
             coat_tile='yak_fur', coat_sub_v=(0.20, 0.90), n_seg=8,
         )
 
-    # Woven Kullu polychrome pack-collar wrapping cleanly over shoulders/neck up to brass hitch ring at y = 1.24 m!
     acc.add_harness_band(
         lambda a: [0.33 * math.sin(a), 0.94 + 0.31 * math.cos(a), 0.56 - 0.08 * math.cos(a)],
         width=0.115, thick=0.026,
@@ -928,16 +1264,18 @@ def build_yak():
         'name': 'yak',
         'jpos': jpos,
         'mesh': acc.finalize(),
+        'tack_slots': {'Slot_Tack_Oidong': _build_yak_oidong_tack()},
         'hitch': [0.0, 1.24, 0.50],
-        'graze_angles': (0.38, 0.28, 0.06),  # (Neck1, Neck2, Head) rad downward to reach y ~ 0.12 m
+        'graze_angles': (0.38, 0.28, 0.06),
         'stride_half': 0.28,
         'lift_h': 0.11,
+        'walk_speed': 1.15,
     }
 
 
 def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
-    """Build sturdy Royal Pass pack-mule (withers 1.32 m, hitch 1.24 m) or Jamtokku donkey (withers 1.08 m, hitch 1.02 m)."""
-    S = withers_y / 1.32  # 1.00 for mule, 0.8182 for donkey
+    """Build sturdy Royal Pass pack-mule (withers 1.32 m) or Strongwall donkey (withers 1.08 m + Slot_Tack_OreTrain)."""
+    S = withers_y / 1.32
     L_scale = 1.00 if not is_donkey else 0.83
 
     jpos = np.zeros((len(BONE_NAMES), 3), dtype=np.float64)
@@ -962,25 +1300,24 @@ def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
         jpos[BONE_IDX[pre + '_Hoof']]  = [s * 0.160 * S, 0.15 * S, -0.56 * L_scale]
 
     acc = MeshAcc()
-    bw_mul = 1.06 if is_donkey else 1.0  # Donkey is slightly compact/stockier relative to height
+    bw_mul = 1.06 if is_donkey else 1.0
     knots = [
         [0.0, 1.06 * S, -0.78 * L_scale, 0.12 * S * bw_mul, 0.14 * S],
-        [0.0, 1.07 * S, -0.60 * L_scale, 0.23 * S * bw_mul, 0.23 * S],  # Croup
-        [0.0, 1.03 * S, -0.22 * L_scale, 0.26 * S * bw_mul, 0.25 * S],  # Barrel
-        [0.0, 1.02 * S,  0.16 * L_scale, 0.25 * S * bw_mul, 0.26 * S],  # Heart girth
-        [0.0, 1.06 * S,  0.44 * L_scale, 0.21 * S * bw_mul, 0.26 * S],  # Withers: 1.06 + 0.26 = 1.32*S (exact 1.32m / 1.08m!)
-        [0.0, 1.20 * S,  0.60 * L_scale, 0.14 * S * bw_mul, 0.20 * S],  # Neck base
-        [0.0, 1.38 * S,  0.75 * L_scale, 0.10 * S * bw_mul, 0.14 * S],  # Upper neck
-        [0.0, 1.50 * S,  0.85 * L_scale, 0.105 * S * bw_mul, 0.12 * S], # Poll / cranium
-        [0.0, 1.41 * S,  0.99 * L_scale, 0.090 * S * bw_mul, 0.105 * S],# Forehead / cheek
-        [0.0, 1.30 * S,  1.13 * L_scale, 0.068 * S * bw_mul, 0.078 * S],# Bridge of nose
-        [0.0, 1.22 * S,  1.23 * L_scale, 0.056 * S * bw_mul, 0.062 * S],# Muzzle / nostrils
+        [0.0, 1.07 * S, -0.60 * L_scale, 0.23 * S * bw_mul, 0.23 * S],
+        [0.0, 1.03 * S, -0.22 * L_scale, 0.26 * S * bw_mul, 0.25 * S],
+        [0.0, 1.02 * S,  0.16 * L_scale, 0.25 * S * bw_mul, 0.26 * S],
+        [0.0, 1.06 * S,  0.44 * L_scale, 0.21 * S * bw_mul, 0.26 * S],
+        [0.0, 1.20 * S,  0.60 * L_scale, 0.14 * S * bw_mul, 0.20 * S],
+        [0.0, 1.38 * S,  0.75 * L_scale, 0.10 * S * bw_mul, 0.14 * S],
+        [0.0, 1.50 * S,  0.85 * L_scale, 0.105 * S * bw_mul, 0.12 * S],
+        [0.0, 1.41 * S,  0.99 * L_scale, 0.090 * S * bw_mul, 0.105 * S],
+        [0.0, 1.30 * S,  1.13 * L_scale, 0.068 * S * bw_mul, 0.078 * S],
+        [0.0, 1.22 * S,  1.23 * L_scale, 0.056 * S * bw_mul, 0.062 * S],
     ]
     sp = catmull_rom_chain(knots, 22)
 
     def equid_v(s, a, pt):
         ca = math.cos(a)
-        # Smooth dorsal stripe & Jamtokku donkey shoulder cross
         dorsal = float(smoothstep(0.84, 0.96, ca)) * float(1.0 - smoothstep(0.68, 0.78, s))
         cross_w = 0.0
         if is_donkey:
@@ -996,7 +1333,6 @@ def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
     acc.add_tube(sp[:, :3], sp[:, 3:5], lambda s: chain_weights(s, body_bones),
                  coat_tile, sub_v=(0.02, 0.98), n_seg=16, v_fn=equid_v)
 
-    # Upright roached crest mane along neck (weighted identically to neck skin s in 0.42..0.82 so it curves together!)
     mane_pts = catmull_rom_chain([
         [0.0, 1.30 * S, 0.44 * L_scale, 0.018 * S, 0.042 * S],
         [0.0, 1.41 * S, 0.61 * L_scale, 0.020 * S, 0.052 * S],
@@ -1007,13 +1343,11 @@ def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
                  lambda s: chain_weights(0.42 + 0.42 * s, body_bones),
                  coat_tile, sub_v=(0.88, 0.98), n_seg=6)
 
-    # Long upright mule / donkey ears (signature silhouette feature!)
     ear_len = 0.25 if is_donkey else 0.24
     add_eyes_and_ears(acc, (0.092 * S * bw_mul, 1.45 * S, 0.95 * L_scale), 0.020 * S,
                       (0.066 * S, 1.56 * S, 0.83 * L_scale), ear_len, (0.036, 0.020),
                       0.26, coat_tile, (0.12, 0.55))
 
-    # Whip-and-switch tail (dark tassel tip)
     t_pts = catmull_rom_chain([
         [0.0, 1.12 * S, -0.78 * L_scale, 0.034 * S, 0.034 * S],
         [0.0, 0.94 * S, -0.87 * L_scale, 0.030 * S, 0.030 * S],
@@ -1024,7 +1358,6 @@ def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
     acc.add_tube(t_pts[:, :3], t_pts[:, 3:5], lambda s: chain_weights(s, ['Tail1', 'Tail2', 'Tail3']),
                  coat_tile, sub_v=(0.86, 0.98), n_seg=8)
 
-    # 4 clean solid-hoofed equid legs (darker lower cannon points on bay mule)
     coat_leg_sub = (0.35, 0.95) if not is_donkey else (0.15, 0.55)
     for s, pre in ((1.0, 'FrontL'), (-1.0, 'FrontR')):
         acc.add_hoof_tube(
@@ -1043,8 +1376,7 @@ def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
             coat_tile=coat_tile, coat_sub_v=coat_leg_sub, n_seg=8,
         )
 
-    # Draft collar wrapping from front brisket up to exact hitch_y (1.24 m mule / 1.02 m donkey), plus girth & brass rings!
-    strap_sub = (0.62, 0.96) if is_donkey else (0.06, 0.54)  # Braided rope for donkey, russet leather for mule
+    strap_sub = (0.62, 0.96) if is_donkey else (0.06, 0.54)
     hitch_z = 0.44 * L_scale
     chest_low_y = 0.80 * S
     collar_mid_y = 0.5 * (hitch_y + chest_low_y)
@@ -1055,14 +1387,12 @@ def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
         weight_fn=lambda a, p: {'Chest': 0.78, 'Neck1': 0.22},
         tile='leather', sub_v=strap_sub, n_u=14,
     )
-    # Girth / surcingle band wrapping cleanly around barrel
     acc.add_harness_band(
         lambda a: [0.268 * S * bw_mul * math.sin(a), 1.03 * S + 0.268 * S * math.cos(a), 0.16 * L_scale],
         width=0.072 * S, thick=0.018 * S,
         weight_fn=lambda a, p: {'Chest': 0.7, 'Spine': 0.3},
         tile='leather', sub_v=(0.06, 0.54), n_u=14,
     )
-    # Top hitch ring at exact hitch_y + side trace rings + bridle noseband
     acc.add_torus_ring([0.0, hitch_y, hitch_z], [0.0, 0.0, 1.0], 0.038 * S, 0.009 * S, {'Chest': 0.78, 'Neck1': 0.22}, n_maj=10, n_min=5)
     for s in (-1.0, 1.0):
         acc.add_torus_ring([s * 0.23 * S * bw_mul, collar_mid_y, hitch_z + 0.09], [1.0, 0.0, 0.0],
@@ -1074,16 +1404,18 @@ def build_equid(name, withers_y, hitch_y, coat_tile, is_donkey):
         tile='leather', sub_v=(0.06, 0.54), n_u=10,
     )
 
-    # Graze pitch angles calibrated so muzzle descends cleanly to y ~ 0.12 m!
     graze_ang = (1.24, 0.65, -0.22) if not is_donkey else (1.17, 0.60, -0.22)
+    tack = {'Slot_Tack_OreTrain': _build_donkey_ore_tack(S, L_scale, bw_mul)} if is_donkey else {}
     return {
         'name': name,
         'jpos': jpos,
         'mesh': acc.finalize(),
+        'tack_slots': tack,
         'hitch': [0.0, hitch_y, round(float(hitch_z), 4)],
         'graze_angles': graze_ang,
         'stride_half': 0.30 if not is_donkey else 0.26,
         'lift_h': 0.12 if not is_donkey else 0.10,
+        'walk_speed': 1.15,
     }
 
 
@@ -1093,7 +1425,7 @@ def build_bactrian_camel():
     jpos[BONE_IDX['Pelvis']] = [0.0, 1.24, -0.62]
     jpos[BONE_IDX['Spine']]  = [0.0, 1.28, -0.02]
     jpos[BONE_IDX['Chest']]  = [0.0, 1.22,  0.46]
-    jpos[BONE_IDX['Neck1']]  = [0.0, 1.08,  0.56]  # Deep inside chest brisket (ball-and-socket pivot like mule/donkey!)
+    jpos[BONE_IDX['Neck1']]  = [0.0, 1.08,  0.56]
     jpos[BONE_IDX['Neck2']]  = [0.0, 1.26,  0.94]
     jpos[BONE_IDX['Head']]   = [0.0, 1.78,  1.18]
     jpos[BONE_IDX['EarL']]   = [0.095, 1.88, 1.15]
@@ -1111,26 +1443,24 @@ def build_bactrian_camel():
         jpos[BONE_IDX[pre + '_Hoof']]  = [s * 0.20, 0.16, -0.64]
 
     acc = MeshAcc()
-    # Continuous trunk + smooth chest-welded U-curved camelid neck + Roman-nosed cleft-lip head
     knots = [
         [0.0, 1.24, -0.92, 0.14, 0.16],
         [0.0, 1.26, -0.68, 0.27, 0.27],
-        [0.0, 1.26, -0.34, 0.30, 0.30],  # Hind hump (+0.22 dorsal -> 1.78 m)
-        [0.0, 1.22,  0.00, 0.31, 0.27],  # Inter-hump saddle valley (~1.49 m dorsal)
-        [0.0, 1.25,  0.36, 0.30, 0.31],  # Fore hump (+0.22 dorsal -> 1.78 m)
-        [0.0, 1.17,  0.62, 0.24, 0.27],  # Broad chest / brisket root enclosing Neck1 pivot
-        [0.0, 1.13,  0.84, 0.17, 0.22],  # Smooth U-dip emerging from brisket
-        [0.0, 1.34,  1.04, 0.135, 0.18], # Ascending mid-neck
-        [0.0, 1.64,  1.15, 0.12, 0.14],  # Upper neck / throat latch
-        [0.0, 1.80,  1.20, 0.12, 0.13],  # Cranium / brow
+        [0.0, 1.26, -0.34, 0.30, 0.30],
+        [0.0, 1.22,  0.00, 0.31, 0.27],
+        [0.0, 1.25,  0.36, 0.30, 0.31],
+        [0.0, 1.17,  0.62, 0.24, 0.27],
+        [0.0, 1.13,  0.84, 0.17, 0.22],
+        [0.0, 1.34,  1.04, 0.135, 0.18],
+        [0.0, 1.64,  1.15, 0.12, 0.14],
+        [0.0, 1.80,  1.20, 0.12, 0.13],
         [0.0, 1.76,  1.36, 0.095, 0.105],
-        [0.0, 1.70,  1.50, 0.075, 0.085],# Split upper lip / muzzle
+        [0.0, 1.70,  1.50, 0.075, 0.085],
     ]
     sp = catmull_rom_chain(knots, 30)
 
     def camel_profile(s, a, dx, dy):
         ca = math.cos(a)
-        # Twin woolly humps peaking cleanly at y = 1.78 m (s ~ 0.19 hind hump, s ~ 0.40 fore hump)
         h1 = math.exp(-(((s - 0.195) / 0.072) ** 2))
         h2 = math.exp(-(((s - 0.405) / 0.075) ** 2))
         if ca > 0.0:
@@ -1151,7 +1481,6 @@ def build_bactrian_camel():
         return (0.14 + 0.38 * s) * (1.0 - dark_w) + 0.84 * dark_w
 
     def camel_spatial_weights(pt, s_hint=0.5):
-        """Unified 3D spatial blend field shared by trunk, neck, and throat-mane curtain so zero seam can ever open."""
         z, y = float(pt[2]), float(pt[1])
         if z < -0.35:
             u = float(smoothstep(-0.82, -0.35, z))
@@ -1161,14 +1490,11 @@ def build_bactrian_camel():
             return {'Spine': 1.0 - u, 'Chest': u}
         if z < 0.50:
             return {'Chest': 1.0}
-        # Wide, organic chest -> Neck1 -> Neck2 -> Head falloff along cervical arc
         if z < 0.88 and s_hint < 0.72:
             u = float(smoothstep(0.50, 0.88, z))
-            # Keep upper shoulder/fore-hump slope anchored slightly more to Chest
             if y > 1.34 and z < 0.74:
                 u *= float(smoothstep(1.48, 1.28, y))
             return {'Chest': 1.0 - u, 'Neck1': u}
-        # Along ascending neck & head, blend by arc-progress + height
         if y < 1.68 and z < 1.24 and s_hint < 0.84:
             u2 = float(smoothstep(0.84, 1.08, z)) * 0.6 + float(smoothstep(1.18, 1.56, y)) * 0.4
             u2 = float(np.clip(u2, 0.0, 1.0))
@@ -1182,8 +1508,6 @@ def build_bactrian_camel():
         'camel_wool', sub_v=(0.02, 0.96), n_seg=16, profile_fn=camel_profile, v_fn=camel_v,
     )
 
-    # Thick hanging Bactrian throat & lower-neck wool mane welded deep into chest (z = 0.54..1.16)
-    # and sharing the EXACT same camel_spatial_weights(pt) field so it never separates from the chest!
     for s_sign in (-1.0, 1.0):
         acc.add_skirt_curtain(
             s_sign, 0.54, 1.16,
@@ -1195,11 +1519,9 @@ def build_bactrian_camel():
             tile='camel_wool', sub_v=(0.66, 0.96), nz=8, ny=3,
         )
 
-    # Small rounded furry camel ears & prominent brow eyes
     add_eyes_and_ears(acc, (0.11, 1.81, 1.29), 0.024, (0.095, 1.88, 1.15),
                       0.10, (0.036, 0.024), 0.55, 'camel_wool', (0.65, 0.95))
 
-    # Woolly brush tail
     t_pts = catmull_rom_chain([
         [0.0, 1.28, -0.92, 0.038, 0.038],
         [0.0, 1.08, -0.99, 0.045, 0.042],
@@ -1209,7 +1531,6 @@ def build_bactrian_camel():
     acc.add_tube(t_pts[:, :3], t_pts[:, 3:5], lambda s: chain_weights(s, ['Tail1', 'Tail2', 'Tail3']),
                  'camel_wool', sub_v=(0.65, 0.96), n_seg=8)
 
-    # 4 long camelid legs with broad cloven cushioned desert foot-pads flat on y = 0.000 m!
     for s, pre in ((1.0, 'FrontL'), (-1.0, 'FrontR')):
         acc.add_hoof_tube(
             [jpos[BONE_IDX[pre + '_Upper']], jpos[BONE_IDX[pre + '_Lower']], jpos[BONE_IDX[pre + '_Hoof']]],
@@ -1227,7 +1548,6 @@ def build_bactrian_camel():
             coat_tile='camel_wool', coat_sub_v=(0.15, 0.80), hoof_sub_v=(0.60, 0.92), n_seg=8,
         )
 
-    # Sadu-woven caravan saddle blanket draping cleanly OVER the inter-hump valley (y = 1.50 m) + chest draft harness!
     acc.add_harness_band(
         lambda a: [0.33 * math.sin(a), 1.23 + 0.29 * math.cos(a), 0.00],
         width=0.23, thick=0.026,
@@ -1240,7 +1560,6 @@ def build_bactrian_camel():
         weight_fn=lambda a, p: {'Chest': 0.78, 'Neck1': 0.22},
         tile='textile', sub_v=(0.54, 0.96), n_u=14,
     )
-    # Brass draft hitch saddle-ring at exact y = 1.48 m!
     acc.add_torus_ring([0.0, 1.48, 0.56], [0.0, 0.2, 1.0], 0.046, 0.011, {'Chest': 0.78, 'Neck1': 0.22}, n_maj=10, n_min=5)
     acc.add_torus_ring([0.0, 1.53, 0.00], [0.0, 1.0, 0.0], 0.046, 0.011, {'Spine': 0.8, 'Chest': 0.2}, n_maj=10, n_min=5)
 
@@ -1248,44 +1567,872 @@ def build_bactrian_camel():
         'name': 'bactrian-camel',
         'jpos': jpos,
         'mesh': acc.finalize(),
+        'tack_slots': {},
         'hitch': [0.0, 1.48, 0.56],
-        # Balanced 2-joint cervical graze arc from deep chest pivot -> muzzle at y ~ 0.12 m with zero crease!
         'graze_angles': (0.88, 0.66, -0.18),
         'stride_half': 0.32,
         'lift_h': 0.13,
+        'walk_speed': 1.15,
     }
 
 
 # ---------------------------------------------------------------------------
-# Analytical Quadruped IK & Seamless Animation Synthesis (walk & idle_graze)
+# New Wave 2 Species #5: Domesticated Xanadui Pack-Glyptodont
+# ---------------------------------------------------------------------------
+
+def _glypt_carapace_point(theta, phi):
+    """Parametric great domed glyptodont carapace:
+    theta in [0.04*pi .. 0.96*pi] (front +Z nuchal arch -> rear -Z caudal arch),
+    phi in [-0.54*pi .. +0.54*pi] (right skirt -> dorsal crown -> left skirt).
+    Exact envelope: z in [-1.04, +0.86], x in [-0.76, +0.76] (1.52 m W!), y apex = 1.650 m!"""
+    st = math.sin(theta)
+    ct = math.cos(theta)
+    z = -0.09 + 0.96 * ct
+    # Width swells across mid-shell to exact +/-0.760 m (1.52 m W!)
+    w_x = 0.760 * (st ** 0.76)
+    x = w_x * math.sin(phi / 1.08 * (math.pi * 0.5) / (math.pi * 0.54))
+    # Wait: normalize phi_u in [-1, 1] cleanly
+    u_lat = phi / (0.54 * math.pi)  # -1 .. +1
+    x = w_x * math.sin(u_lat * math.pi * 0.5)
+    # Skirt hem rises at front nuchal arch (for neck) and rear caudal arch (for tail)!
+    arch_front = 0.26 * (max(0.0, ct) ** 2.4) * (1.0 - 0.55 * (u_lat ** 2))
+    arch_rear = 0.20 * (max(0.0, -ct) ** 2.6) * (1.0 - 0.60 * (u_lat ** 2))
+    y_skirt = 0.54 + arch_front + arch_rear
+    # Scalloped marginal osteoderm lobes along lower skirt rim!
+    scallop = 0.022 * math.cos(theta * 14.0) * (abs(u_lat) ** 3.0)
+    # Transverse osteoderm band flutes
+    band_flute = 0.008 * math.cos(theta * 18.0) * (1.0 - 0.4 * abs(u_lat))
+    # Crown height peaks at 1.650 m near theta = pi/2, u_lat = 0:
+    dome_rise = 1.112 * (st ** 0.82) * (math.cos(u_lat * math.pi * 0.5) ** 0.86)
+    y = y_skirt + dome_rise + scallop + band_flute
+    return np.array([x, y, z], dtype=np.float64)
+
+
+def _glypt_shell_weights(pt):
+    z = float(pt[2])
+    w_fr = float(smoothstep(0.32, 0.84, z)) * 0.22
+    w_rr = float(smoothstep(-0.35, -0.98, z)) * 0.22
+    return {'Spine': 1.0 - w_fr - w_rr, 'Chest': w_fr, 'Pelvis': w_rr}
+
+
+def _build_glyptodont_tack_twohorns():
+    """Slot_Tack_TwoHorns: Brotherhood of the Two Horns heavy leather girth-straps + twin timber/bamboo
+    cargo panniers loaded with Xanadui silk bales, corded Lag-Solt casks, and a brass frost-lantern!"""
+    t = MeshAcc()
+    # 3 heavy oiled-leather carapace straps arching over the 1.65 m dome + chest/rump breast-bands
+    for z_st in (-0.42, -0.06, 0.30):
+        th_est = math.acos(float(np.clip((z_st + 0.09) / 0.96, -0.95, 0.95)))
+        us = np.linspace(-0.98, 0.98, 17)
+        prof = [(-0.5, -0.1), (-0.5, 1.0), (0.5, 1.0), (0.5, -0.1), (-0.5, -0.1)]
+        P = np.zeros((len(us), len(prof), 3), dtype=np.float64)
+        UV = np.zeros((len(us), len(prof), 2), dtype=np.float64)
+        Wg = []
+        for i, u_lat in enumerate(us):
+            p_surf = _glypt_carapace_point(th_est, u_lat * 0.54 * math.pi)
+            out_n = normalize([p_surf[0], max(0.25, p_surf[1] - 0.60), (p_surf[2] + 0.09) * 0.25])
+            Wg.append([_glypt_shell_weights(p_surf)] * len(prof))
+            for j, (sw, st) in enumerate(prof):
+                P[i, j] = p_surf + np.array([0.0, 0.0, sw * 0.095]) + out_n * (st * 0.024)
+                UV[i, j] = map_uv('leather', abs(u_lat), sw + 0.5, sub_v=(0.06, 0.54))
+        t.add_grid(P, UV, Wg, closed_u=False, flip=True)
+
+    # Twin timber & jade-bamboo cargo pannier cradles slung on left (+X) & right (-X) carapace flanks!
+    for s in (-1.0, 1.0):
+        w_p = {'Spine': 0.88, 'Chest': 0.06, 'Pelvis': 0.06}
+        # Curved bamboo/timber cradle rails
+        for y_r, rx_r in ((0.88, 0.78), (1.16, 0.73)):
+            t.add_tube([[s * rx_r, y_r, -0.52], [s * (rx_r + 0.16), y_r, -0.52],
+                        [s * (rx_r + 0.18), y_r, 0.36], [s * rx_r, y_r, 0.36]],
+                       [[0.024, 0.024]] * 4, lambda _: w_p, 'wood_bamboo', sub_v=(0.54, 0.96), n_seg=6)
+        for z_post in (-0.48, -0.08, 0.32):
+            t.add_tube([[s * 0.76, 0.84, z_post], [s * 0.93, 0.86, z_post], [s * 0.89, 1.24, z_post]],
+                       [[0.022, 0.022]] * 3, lambda _: w_p, 'wood_bamboo', sub_v=(0.05, 0.46), n_seg=6)
+
+        # Bound Xanadui silk bales (Two-Horns brocade + turquoise/cream silk) seated inside pannier!
+        t.add_box([s * 0.82, 1.06, 0.12], [0.11, 0.14, 0.20], rot_z(-s * 0.18), w_p,
+                  'brocade_tempest', sub_v=(0.54, 0.96), bevel=0.22)
+        t.add_box([s * 0.79, 1.26, 0.10], [0.095, 0.095, 0.18], rot_z(-s * 0.22), w_p,
+                  'cargo_garland', sub_v=(0.38, 0.66), bevel=0.24)
+
+        # Corded wooden Lag-Solt cask strapped aft in each pannier!
+        cask_base = [s * 0.82, 1.04, -0.46]
+        t.add_lathe(cask_base, [0.0, 0.12, 1.0], [0.0, 0.08, 0.20, 0.32, 0.40],
+                    [0.105, 0.132, 0.142, 0.132, 0.105], w_p, 'wood_bamboo', sub_v=(0.55, 0.96), n_seg=10)
+        for hz in (0.07, 0.33):
+            t.add_torus_ring([s * 0.82, 1.04 + 0.12 * hz, -0.46 + hz], [0.0, 0.12, 1.0],
+                             0.134, 0.011, w_p, tile='leather', sub_v=(0.64, 0.95), n_maj=10, n_min=5)
+
+    # Dorsal ridge Two-Horns brocade roll + overhanging brass frost-lantern on front-right (-X) bracket!
+    t.add_tube([[-0.28, 1.66, -0.10], [0.0, 1.71, -0.10], [0.28, 1.66, -0.10]],
+               [[0.085, 0.085], [0.095, 0.095], [0.085, 0.085]],
+               lambda _: {'Spine': 1.0}, 'brocade_tempest', sub_v=(0.54, 0.96), n_seg=8)
+    w_lan = {'Spine': 0.65, 'Chest': 0.35}
+    t.add_tube([[-0.56, 1.24, 0.44], [-0.78, 1.38, 0.64], [-0.84, 1.34, 0.72]],
+               [[0.020, 0.020], [0.018, 0.018], [0.014, 0.014]], lambda _: w_lan, 'brass_eye', sub_v=(0.05, 0.48), n_seg=6)
+    # Brass frost-lantern hanging from [-0.84, 1.32, 0.72] down to y = 1.02 m
+    t.add_torus_ring([-0.84, 1.31, 0.72], [1.0, 0.0, 0.0], 0.032, 0.007, w_lan, tile='brass_eye', sub_v=(0.05, 0.48), n_maj=8, n_min=5)
+    t.add_lathe([-0.84, 1.02, 0.72], [0.0, 1.0, 0.0],
+                [0.0, 0.04, 0.05, 0.19, 0.21, 0.26, 0.29],
+                [0.055, 0.072, 0.062, 0.068, 0.092, 0.038, 0.012],
+                w_lan, 'metal_lead_cop', sub_v=(0.54, 0.96), n_seg=6)
+    return t.finalize()
+
+
+def _build_glyptodont_tack_howdah():
+    """Slot_Tack_Howdah: Sultanate / House of the Golden Tears gilt-bronze & maroon-brocade expedition
+    shell-howdah frame with 8-spoke wheel crest!"""
+    t = MeshAcc()
+    w_h = {'Spine': 0.92, 'Chest': 0.04, 'Pelvis': 0.04}
+    # Wide maroon-and-gold brocade girth bands anchoring the howdah cradle to the carapace
+    for z_st in (-0.34, 0.22):
+        th_est = math.acos(float(np.clip((z_st + 0.09) / 0.96, -0.95, 0.95)))
+        us = np.linspace(-0.96, 0.96, 17)
+        prof = [(-0.5, -0.1), (-0.5, 1.0), (0.5, 1.0), (0.5, -0.1), (-0.5, -0.1)]
+        P = np.zeros((len(us), len(prof), 3), dtype=np.float64)
+        UV = np.zeros((len(us), len(prof), 2), dtype=np.float64)
+        Wg = []
+        for i, u_lat in enumerate(us):
+            p_surf = _glypt_carapace_point(th_est, u_lat * 0.54 * math.pi)
+            out_n = normalize([p_surf[0], max(0.25, p_surf[1] - 0.60), 0.0])
+            Wg.append([w_h] * len(prof))
+            for j, (sw, st) in enumerate(prof):
+                P[i, j] = p_surf + np.array([0.0, 0.0, sw * 0.13]) + out_n * (st * 0.022)
+                UV[i, j] = map_uv('brocade_tempest', abs(u_lat), sw + 0.5, sub_v=(0.54, 0.96))
+        t.add_grid(P, UV, Wg, closed_u=False, flip=True)
+
+    # Contoured carved hardwood & gilt-bronze howdah deck atop the carapace crown (y = 1.56..1.68 m)
+    t.add_box([0.0, 1.61, -0.06], [0.42, 0.065, 0.48], np.eye(3), w_h, 'wood_bamboo', sub_v=(0.05, 0.46), bevel=0.14)
+    t.add_box([0.0, 1.68, -0.06], [0.44, 0.025, 0.50], np.eye(3), w_h, 'brass_eye', sub_v=(0.05, 0.48), bevel=0.15)
+    # Plush maroon-silk expedition seat bolster cushions inside howdah!
+    t.add_box([0.0, 1.74, -0.14], [0.34, 0.055, 0.34], np.eye(3), w_h, 'brocade_tempest', sub_v=(0.54, 0.96), bevel=0.35)
+    t.add_box([0.0, 1.84, -0.44], [0.34, 0.10, 0.07], np.eye(3), w_h, 'brocade_tempest', sub_v=(0.54, 0.96), bevel=0.35)
+
+    # Low gilt-bronze balustrade rails around left, right, and back of howdah box
+    for sx in (-1.0, 1.0):
+        t.add_tube([[sx * 0.40, 1.88, -0.50], [sx * 0.40, 1.88, 0.38]], [[0.020, 0.020]] * 2,
+                   lambda _: w_h, 'brass_eye', sub_v=(0.05, 0.48), n_seg=6)
+    t.add_tube([[-0.40, 1.88, -0.50], [0.40, 1.88, -0.50]], [[0.020, 0.020]] * 2,
+               lambda _: w_h, 'brass_eye', sub_v=(0.05, 0.48), n_seg=6)
+
+    # 4 slender turned gilt-bronze canopy posts + domed maroon-and-gold baldachin shell roof!
+    for sx in (-1.0, 1.0):
+        for sz in (-0.48, 0.38):
+            t.add_lathe([sx * 0.39, 1.69, sz], [0.0, 1.0, 0.0],
+                        [0.0, 0.18, 0.36, 0.54], [0.026, 0.018, 0.022, 0.026],
+                        w_h, 'brass_eye', sub_v=(0.05, 0.48), n_seg=8)
+    # Domed canopy roof + spire finial (y = 2.22..2.46 m)
+    t.add_box([0.0, 2.25, -0.05], [0.46, 0.045, 0.52], np.eye(3), w_h, 'brocade_tempest', sub_v=(0.54, 0.96), bevel=0.28)
+    t.add_lathe([0.0, 2.28, -0.05], [0.0, 1.0, 0.0], [0.0, 0.08, 0.15, 0.22], [0.36, 0.22, 0.06, 0.015],
+                w_h, 'brass_eye', sub_v=(0.05, 0.48), n_seg=12, rx_scale=0.88)
+
+    # Front gilt 8-spoked Wheel crest proudly mounted on the howdah brow (z = +0.49 m)!
+    wheel_c = np.array([0.0, 1.88, 0.48])
+    t.add_torus_ring(wheel_c, [0.0, 0.0, 1.0], 0.145, 0.018, w_h, tile='brass_eye', sub_v=(0.05, 0.48), n_maj=16, n_min=6)
+    t.add_torus_ring(wheel_c, [0.0, 0.0, 1.0], 0.036, 0.016, w_h, tile='brass_eye', sub_v=(0.05, 0.48), n_maj=10, n_min=5)
+    for k in range(8):
+        ang = k * math.pi / 4.0
+        p_out = wheel_c + np.array([0.145 * math.cos(ang), 0.145 * math.sin(ang), 0.0])
+        t.add_tube([wheel_c, p_out], [[0.011, 0.011], [0.011, 0.011]], lambda _: w_h, 'brass_eye', sub_v=(0.05, 0.48), n_seg=5)
+    return t.finalize()
+
+
+def build_pack_glyptodont():
+    """Domesticated Xanadui & Twins-Pass Pack-Glyptodont (LORE.md §6.13):
+    3.20 m L (z in [-1.65, +1.55]), 1.52 m W, 1.65 m carapace apex, y = 0.000 m clawed feet."""
+    jpos = np.zeros((len(BONE_NAMES), 3), dtype=np.float64)
+    jpos[BONE_IDX['Pelvis']] = [0.0, 0.74, -0.58]
+    jpos[BONE_IDX['Spine']]  = [0.0, 0.90, -0.04]
+    jpos[BONE_IDX['Chest']]  = [0.0, 0.74,  0.58]
+    jpos[BONE_IDX['Neck1']]  = [0.0, 0.68,  0.80]
+    jpos[BONE_IDX['Neck2']]  = [0.0, 0.64,  1.00]
+    jpos[BONE_IDX['Head']]   = [0.0, 0.60,  1.18]
+    jpos[BONE_IDX['EarL']]   = [0.14, 0.73, 1.15]
+    jpos[BONE_IDX['EarR']]   = [-0.14, 0.73, 1.15]
+    jpos[BONE_IDX['Tail1']]  = [0.0, 0.62, -0.96]
+    jpos[BONE_IDX['Tail2']]  = [0.0, 0.48, -1.28]
+    jpos[BONE_IDX['Tail3']]  = [0.0, 0.38, -1.50]
+    for s, pre in ((1.0, 'FrontL'), (-1.0, 'FrontR')):
+        jpos[BONE_IDX[pre + '_Upper']] = [s * 0.38, 0.56, 0.52]
+        jpos[BONE_IDX[pre + '_Lower']] = [s * 0.40, 0.28, 0.54]
+        jpos[BONE_IDX[pre + '_Hoof']]  = [s * 0.40, 0.11, 0.57]
+    for s, pre in ((1.0, 'BackL'), (-1.0, 'BackR')):
+        jpos[BONE_IDX[pre + '_Upper']] = [s * 0.42, 0.60, -0.50]
+        jpos[BONE_IDX[pre + '_Lower']] = [s * 0.43, 0.30, -0.55]
+        jpos[BONE_IDX[pre + '_Hoof']]  = [s * 0.43, 0.11, -0.51]
+
+    acc = MeshAcc()
+
+    # 1. Great Domed Polygonal Rosette-Osteoderm Mosaic Carapace (thick 5.5 cm double-walled rimmed shell!)
+    thetas = np.linspace(0.05 * math.pi, 0.95 * math.pi, 17)
+    phis = np.linspace(-0.54 * math.pi, 0.54 * math.pi, 21)
+    # Build outer dome + rim turn + inner underside dome so shell has true bony thickness from every view!
+    P_out = np.zeros((len(thetas), len(phis), 3), dtype=np.float64)
+    P_in = np.zeros((len(thetas), len(phis), 3), dtype=np.float64)
+    UV_sh = np.zeros((len(thetas), len(phis), 2), dtype=np.float64)
+    Wg_sh = []
+    for i, th in enumerate(thetas):
+        vv = i / float(len(thetas) - 1)
+        row_w = []
+        for j, ph in enumerate(phis):
+            uu = j / float(len(phis) - 1)
+            pt = _glypt_carapace_point(th, ph)
+            inw = normalize([pt[0], max(0.25, pt[1] - 0.50), (pt[2] + 0.09) * 0.35])
+            P_out[i, j] = pt
+            P_in[i, j] = pt - inw * 0.055
+            UV_sh[i, j] = map_uv('glypt_shell', uu, vv, sub_v=(0.02, 0.98))
+            row_w.append(_glypt_shell_weights(pt))
+        Wg_sh.append(row_w)
+    # Verify outer normal direction: d_col (-X -> +X), d_row (+Z -> -Z): (+X) x (-Z) = (0, +1, 0)! So flip=False is outward!
+    acc.add_grid(P_out, UV_sh, Wg_sh, closed_u=False, flip=False)
+    acc.add_grid(P_in, UV_sh, Wg_sh, closed_u=False, flip=True)
+    # Stitch all 4 perimeter edges (left skirt, right skirt, front nuchal arch, rear caudal arch) so shell is 100% watertight!
+    for edge_out, edge_in, flp in (
+        (P_out[:, -1, :], P_in[:, -1, :], False),
+        (P_out[:, 0, :],  P_in[:, 0, :],  True),
+        (P_out[0, :, :],  P_in[0, :, :],  True),
+        (P_out[-1, :, :], P_in[-1, :, :], False),
+    ):
+        Pe = np.stack([edge_out, edge_in], axis=0)
+        UVe = np.zeros((2, len(edge_out), 2), dtype=np.float64)
+        Wge = [[_glypt_shell_weights(p) for p in edge_out], [_glypt_shell_weights(p) for p in edge_in]]
+        for k in range(len(edge_out)):
+            UVe[0, k] = map_uv('glypt_shell', k / max(1.0, float(len(edge_out) - 1)), 0.15)
+            UVe[1, k] = map_uv('glypt_shell', k / max(1.0, float(len(edge_out) - 1)), 0.05)
+        acc.add_grid(Pe, UVe, Wge, closed_u=False, flip=flp)
+
+    # 2. Continuous Inner Trunk + Smooth Hermite Neck + Blunt Armored Snout reaching exact z = +1.55 m!
+    body_knots = [
+        [0.0, 0.66, -0.98, 0.24, 0.22],
+        [0.0, 0.72, -0.58, 0.50, 0.34],
+        [0.0, 0.74,  0.00, 0.56, 0.38],
+        [0.0, 0.70,  0.56, 0.46, 0.32],
+        [0.0, 0.67,  0.84, 0.28, 0.25],  # Deep inside front nuchal arch -> zero neck gap!
+        [0.0, 0.63,  1.06, 0.23, 0.22],
+        [0.0, 0.60,  1.24, 0.21, 0.21],  # Broad cranium
+        [0.0, 0.52,  1.40, 0.16, 0.16],  # Blunt armored muzzle
+        [0.0, 0.46,  1.495, 0.11, 0.11], # Snout tip -> exact z = +1.55 m!
+    ]
+    sp_b = catmull_rom_chain(body_knots, 20)
+
+    def glypt_body_weights(pt):
+        z = float(pt[2])
+        if z < -0.30:
+            u = float(smoothstep(-0.90, -0.30, z))
+            return {'Pelvis': 1.0 - u, 'Spine': u}
+        if z < 0.35:
+            u = float(smoothstep(-0.30, 0.35, z))
+            return {'Spine': 1.0 - u, 'Chest': u}
+        if z < 0.68:
+            return {'Chest': 1.0}
+        if z < 0.92:
+            u = float(smoothstep(0.68, 0.92, z))
+            return {'Chest': 1.0 - u, 'Neck1': u}
+        if z < 1.12:
+            u = float(smoothstep(0.92, 1.12, z))
+            return {'Neck1': 1.0 - u, 'Neck2': u}
+        u = float(smoothstep(1.12, 1.24, z))
+        return {'Neck2': 1.0 - u, 'Head': u}
+
+    acc.add_tube(sp_b[:, :3], sp_b[:, 3:5], lambda s: (lambda a, pt: glypt_body_weights(pt)),
+                 'glypt_wool_skin', sub_v=(0.04, 0.48), n_seg=14)
+
+    # Armored polygonal cephalic head-shield crowning skull & brow!
+    sh_z = np.linspace(1.12, 1.47, 7)
+    sh_u = np.linspace(-1.0, 1.0, 9)
+    def head_shield_surf(z, u, sz):
+        w_h = 0.19 * (1.0 - 0.48 * sz)
+        y_b = 0.79 - 0.21 * (sz ** 1.15)
+        ang = u * 1.05
+        pt = np.array([w_h * math.sin(ang), y_b + 0.045 * math.cos(ang), z])
+        return pt, normalize([0.4 * math.sin(ang), 1.0, 0.25])
+    acc.add_drape_sheet(sh_z, sh_u, head_shield_surf, 0.025, lambda p: {'Head': 1.0}, 'glypt_shell', sub_v=(0.20, 0.80))
+
+    # Eyes, short armoured ears, and brass halter cheek-rings + draft noseband
+    add_eyes_and_ears(acc, (0.175, 0.60, 1.28), 0.024, (0.15, 0.73, 1.15),
+                      0.11, (0.038, 0.022), 0.88, 'glypt_wool_skin', (0.08, 0.46))
+    acc.add_harness_band(
+        lambda a: [0.15 * math.sin(a), 0.51 + 0.15 * math.cos(a), 1.42],
+        width=0.032, thick=0.012, weight_fn=lambda a, p: {'Head': 1.0}, tile='leather', sub_v=(0.06, 0.54), n_u=10,
+    )
+    for s in (-1.0, 1.0):
+        acc.add_torus_ring([s * 0.16, 0.52, 1.40], [1.0, 0.0, 0.0], 0.032, 0.008, {'Head': 1.0}, n_maj=8, n_min=5)
+    acc.add_torus_ring([0.0, 1.18, 0.78], [0.0, 0.35, 1.0], 0.048, 0.012, {'Spine': 0.75, 'Chest': 0.25}, n_maj=10, n_min=5)
+
+    # 3. Frost-Hardy Woolly Belly Fringe along both flanks for the +4,680 m Twins Col!
+    for s_sign in (-1.0, 1.0):
+        acc.add_skirt_curtain(
+            s_sign, -0.78, 0.68,
+            y_top_fn=lambda u, z: 0.56 + 0.04 * math.sin(math.pi * u),
+            y_hem_fn=lambda u, z: 0.22 + 0.06 * ((2.0 * u - 1.0) ** 2),
+            x_top_fn=lambda u, z: 0.54 + 0.14 * math.sin(math.pi * np.clip(u, 0.0, 1.0)),
+            x_flare=0.065,
+            weight_fn=lambda u, w, pt: chain_weights(u, ['Pelvis', 'Spine', 'Chest']),
+            tile='glypt_wool_skin', sub_v=(0.56, 0.96), nz=11, ny=3,
+        )
+
+    # 4. Heavy Concentric Ringed Tail + Osteoderm Tail-Club extending to exact z = -1.65 m!
+    t_knots = [
+        [0.0, 0.64, -0.92, 0.17, 0.15],
+        [0.0, 0.55, -1.12, 0.14, 0.13],
+        [0.0, 0.46, -1.32, 0.11, 0.10],
+        [0.0, 0.40, -1.48, 0.14, 0.12],  # Heavy osteoderm tail-club!
+        [0.0, 0.38, -1.61, 0.09, 0.08],  # Club tip + cap_end -> z = -1.65 m!
+    ]
+    sp_t = catmull_rom_chain(t_knots, 13)
+    def tail_ring_profile(s, a, dx, dy):
+        # Stepped armored caudal rings + knobbed tail-club bosses
+        ring_wave = 1.0 + 0.13 * math.cos(s * 5.0 * 2.0 * math.pi) * (1.0 - smoothstep(0.68, 0.80, s))
+        club_knobs = 1.0 + 0.18 * smoothstep(0.68, 0.80, s) * max(0.0, math.cos(a * 4.0))
+        return dx * ring_wave * club_knobs, dy * ring_wave * club_knobs
+    acc.add_tube(sp_t[:, :3], sp_t[:, 3:5], lambda s: chain_weights(s, ['Tail1', 'Tail2', 'Tail3']),
+                 'glypt_shell', sub_v=(0.15, 0.88), n_seg=10, profile_fn=tail_ring_profile)
+
+    # 5. Four Broad Clawed Elephantine Feet flush on y = 0.000 m!
+    for s, pre in ((1.0, 'FrontL'), (-1.0, 'FrontR')):
+        acc.add_hoof_tube(
+            [jpos[BONE_IDX[pre + '_Upper']], jpos[BONE_IDX[pre + '_Lower']], jpos[BONE_IDX[pre + '_Hoof']]],
+            [(0.165, 0.175), (0.125, 0.130), (0.110, 0.115), (0.128, 0.135)],
+            foot_len=0.075, cloven=False, weight_top='Chest',
+            leg_bones=[pre + '_Upper', pre + '_Lower', pre + '_Hoof'],
+            coat_tile='glypt_wool_skin', coat_sub_v=(0.06, 0.48), n_seg=10,
+        )
+        # 4 heavy blunt digging claws per fore-foot resting at y >= 0.004 m!
+        hf_p = jpos[BONE_IDX[pre + '_Hoof']]
+        for cl_a in (-0.52, -0.18, 0.18, 0.52):
+            cx = hf_p[0] + 0.115 * math.sin(cl_a)
+            cz = hf_p[2] + 0.03 + 0.125 * math.cos(cl_a)
+            acc.add_tube([[cx, 0.055, cz - 0.02], [cx + 0.01 * math.sin(cl_a), 0.018, cz + 0.065]],
+                         [[0.024, 0.022], [0.008, 0.008]], lambda _, b=pre + '_Hoof': {b: 1.0},
+                         'horn_hoof', sub_v=(0.08, 0.50), n_seg=6)
+    for s, pre in ((1.0, 'BackL'), (-1.0, 'BackR')):
+        acc.add_hoof_tube(
+            [jpos[BONE_IDX[pre + '_Upper']], jpos[BONE_IDX[pre + '_Lower']], jpos[BONE_IDX[pre + '_Hoof']]],
+            [(0.185, 0.195), (0.135, 0.140), (0.118, 0.122), (0.135, 0.142)],
+            foot_len=0.075, cloven=False, weight_top='Pelvis',
+            leg_bones=[pre + '_Upper', pre + '_Lower', pre + '_Hoof'],
+            coat_tile='glypt_wool_skin', coat_sub_v=(0.06, 0.48), n_seg=10,
+        )
+        hf_p = jpos[BONE_IDX[pre + '_Hoof']]
+        for cl_a in (-0.50, -0.17, 0.17, 0.50):
+            cx = hf_p[0] + 0.122 * math.sin(cl_a)
+            cz = hf_p[2] + 0.03 + 0.130 * math.cos(cl_a)
+            acc.add_tube([[cx, 0.055, cz - 0.02], [cx + 0.01 * math.sin(cl_a), 0.018, cz + 0.065]],
+                         [[0.025, 0.022], [0.008, 0.008]], lambda _, b=pre + '_Hoof': {b: 1.0},
+                         'horn_hoof', sub_v=(0.08, 0.50), n_seg=6)
+
+    return {
+        'name': 'pack-glyptodont',
+        'jpos': jpos,
+        'mesh': acc.finalize(),
+        'tack_slots': {
+            'Slot_Tack_TwoHorns': _build_glyptodont_tack_twohorns(),
+            'Slot_Tack_Howdah':   _build_glyptodont_tack_howdah(),
+        },
+        'hitch': [0.0, 1.18, 0.78],
+        'graze_angles': (0.24, 0.19, 0.09),
+        'stride_half': 0.22,
+        'lift_h': 0.085,
+        'walk_speed': 0.75,
+    }
+
+
+# ---------------------------------------------------------------------------
+# New Wave 2 Species #6: Qiblai Dairy & Erehwon Paddy Water-Buffalo
+# ---------------------------------------------------------------------------
+
+def _build_buffalo_tack_dairy(horn_tips):
+    """Slot_Tack_Dairy: Gilt-brass horn-tips, saffron/marigold sacred kora neck-garland,
+    and twin slung copper sacrament milk-cans (24 Qiblai dairy estates!)."""
+    t = MeshAcc()
+    # 1. Conical gilt-brass horn-tip finials locked to Head bone!
+    for tip_p, tip_dir in horn_tips:
+        t.add_lathe(tip_p - tip_dir * 0.11, tip_dir, [0.0, 0.08, 0.14, 0.18],
+                    [0.030, 0.022, 0.026, 0.008], {'Head': 1.0}, 'brass_eye', sub_v=(0.05, 0.48), n_seg=8)
+
+    # 2. Lush saffron/marigold sacred kora neck-garland + brass temple bell!
+    w_gar = lambda a, p: {'Chest': 0.45, 'Neck1': 0.40, 'Neck2': 0.15}
+    us = np.linspace(0.0, 2.0 * math.pi, 19); us[-1] = 0.0
+    g_pts = [[0.26 * math.sin(a), 1.02 + 0.30 * math.cos(a), 0.68 - 0.10 * math.cos(a)] for a in us]
+    g_rads = [[0.048 * (0.85 + 0.30 * abs(math.sin(a * 6.0))), 0.048 * (0.85 + 0.30 * abs(math.sin(a * 6.0)))] for a in us]
+    t.add_tube(g_pts, g_rads, lambda s: (lambda a, pt: w_gar(0.0, pt)),
+               'cargo_garland', sub_v=(0.02, 0.32), n_seg=8, cap_start=False, cap_end=False)
+    t.add_lathe([0.0, 0.58, 0.78], [0.0, 1.0, 0.0], [0.0, 0.06, 0.11], [0.048, 0.036, 0.016],
+                {'Chest': 0.45, 'Neck1': 0.55}, 'brass_eye', sub_v=(0.05, 0.48), n_seg=10)
+
+    # 3. Woven Kullu/Qiblai saddle-strap + twin slung hammered-copper sacrament milk-cans!
+    w_can = {'Spine': 0.65, 'Chest': 0.35}
+    zs = np.linspace(-0.26, 0.20, 7)
+    u_sh = np.linspace(-1.0, 1.0, 11)
+    def buf_pad(z, u, sz):
+        ang = u * 1.25
+        pt = np.array([0.41 * math.sin(ang), 1.02 + 0.35 * math.cos(ang), z])
+        return pt, normalize([math.sin(ang), math.cos(ang), 0.0])
+    t.add_drape_sheet(zs, u_sh, buf_pad, 0.020, lambda p: w_can, 'textile', sub_v=(0.04, 0.46))
+    for s in (-1.0, 1.0):
+        cx = s * 0.46
+        t.add_lathe([cx, 0.76, -0.03], [s * 0.14, 1.0, 0.0],
+                    [0.0, 0.03, 0.24, 0.33, 0.40, 0.44, 0.48],
+                    [0.125, 0.145, 0.150, 0.105, 0.115, 0.120, 0.045],
+                    w_can, 'metal_lead_cop', sub_v=(0.52, 0.96), n_seg=12)
+        t.add_torus_ring([cx + s * 0.06, 1.15, -0.03], [0.0, 0.0, 1.0], 0.118, 0.012, w_can,
+                         tile='brass_eye', sub_v=(0.05, 0.48), n_maj=10, n_min=5)
+    return t.finalize()
+
+
+def _build_buffalo_tack_plough():
+    """Slot_Tack_Plough: Carved hardwood paddy shoulder-yoke with throat-bow & braided rope traces."""
+    t = MeshAcc()
+    w_yk = {'Chest': 0.72, 'Neck1': 0.28}
+    # Curved carved hardwood cross-yoke beam resting ahead of the 1.42 m shoulder hump (z = +0.58 m)
+    yk_pts = catmull_rom_chain([
+        [-0.48, 1.32, 0.56],
+        [-0.24, 1.43, 0.58],
+        [ 0.00, 1.40, 0.59],
+        [ 0.24, 1.43, 0.58],
+        [ 0.48, 1.32, 0.56],
+    ], 11)
+    yk_rads = [[0.032, 0.036] if 1 < i < 9 else [0.026, 0.028] for i in range(11)]
+    t.add_tube(yk_pts, yk_rads, lambda _: w_yk, 'wood_bamboo', sub_v=(0.05, 0.46), n_seg=8)
+    # Curved wooden under-throat bow pins + rope lashing
+    bow_pts = catmull_rom_chain([
+        [-0.25, 1.44, 0.58],
+        [-0.27, 1.02, 0.62],
+        [ 0.00, 0.78, 0.65],
+        [ 0.27, 1.02, 0.62],
+        [ 0.25, 1.44, 0.58],
+    ], 11)
+    t.add_tube(bow_pts, [[0.018, 0.018]] * 11, lambda _: w_yk, 'wood_bamboo', sub_v=(0.54, 0.96), n_seg=6)
+    # Twin braided hemp rope traces sweeping cleanly down both flanks to rear hitch rings!
+    for s in (-1.0, 1.0):
+        tr_pts = catmull_rom_chain([
+            [s * 0.44, 1.32,  0.56],
+            [s * 0.43, 1.08,  0.08],
+            [s * 0.41, 0.88, -0.45],
+            [s * 0.36, 0.74, -0.92],
+        ], 9)
+        t.add_tube(tr_pts, [[0.016, 0.016]] * 9,
+                   lambda u: chain_weights(1.0 - u, ['Pelvis', 'Spine', 'Chest']),
+                   'leather', sub_v=(0.64, 0.96), n_seg=6)
+        t.add_torus_ring([s * 0.44, 1.32, 0.56], [0.0, 0.0, 1.0], 0.038, 0.010, w_yk, tile='brass_eye', sub_v=(0.05, 0.48), n_maj=8, n_min=5)
+    return t.finalize()
+
+
+def build_water_buffalo():
+    """Qiblai Temple-Estate Dairy & Erehwon Paddy Water-Buffalo:
+    2.65 m L (z in [-1.25, +1.40]), 1.42 m shoulder height, 1.15 m crescent ribbed horn span."""
+    jpos = np.zeros((len(BONE_NAMES), 3), dtype=np.float64)
+    jpos[BONE_IDX['Pelvis']] = [0.0, 1.02, -0.66]
+    jpos[BONE_IDX['Spine']]  = [0.0, 1.05, -0.08]
+    jpos[BONE_IDX['Chest']]  = [0.0, 1.04,  0.46]
+    jpos[BONE_IDX['Neck1']]  = [0.0, 0.98,  0.64]
+    jpos[BONE_IDX['Neck2']]  = [0.0, 0.98,  0.86]
+    jpos[BONE_IDX['Head']]   = [0.0, 0.98,  1.04]
+    jpos[BONE_IDX['EarL']]   = [0.15, 0.99, 1.02]
+    jpos[BONE_IDX['EarR']]   = [-0.15, 0.99, 1.02]
+    jpos[BONE_IDX['Tail1']]  = [0.0, 1.06, -1.04]
+    jpos[BONE_IDX['Tail2']]  = [0.0, 0.80, -1.16]
+    jpos[BONE_IDX['Tail3']]  = [0.0, 0.52, -1.19]
+    for s, pre in ((1.0, 'FrontL'), (-1.0, 'FrontR')):
+        jpos[BONE_IDX[pre + '_Upper']] = [s * 0.22, 0.84, 0.48]
+        jpos[BONE_IDX[pre + '_Lower']] = [s * 0.21, 0.43, 0.46]
+        jpos[BONE_IDX[pre + '_Hoof']]  = [s * 0.21, 0.14, 0.49]
+    for s, pre in ((1.0, 'BackL'), (-1.0, 'BackR')):
+        jpos[BONE_IDX[pre + '_Upper']] = [s * 0.23, 0.88, -0.64]
+        jpos[BONE_IDX[pre + '_Lower']] = [s * 0.22, 0.45, -0.74]
+        jpos[BONE_IDX[pre + '_Hoof']]  = [s * 0.22, 0.14, -0.68]
+
+    acc = MeshAcc()
+    # Heavy barrel-chested river buffalo silhouette: shoulders peaking at exact y = 1.42 m, total L = 2.65 m (-1.24 .. +1.41)
+    knots = [
+        [0.0, 1.02, -1.06, 0.17, 0.18],
+        [0.0, 1.04, -0.78, 0.34, 0.31],  # Broad sloping croup
+        [0.0, 1.02, -0.34, 0.41, 0.36],  # Deep paddy-barrel belly
+        [0.0, 1.03,  0.14, 0.40, 0.36],
+        [0.0, 1.06,  0.46, 0.35, 0.31],  # +0.05 dorsal shoulder ridge -> 1.06 + 0.31 + 0.05 = 1.420 m!
+        [0.0, 1.01,  0.70, 0.26, 0.27],
+        [0.0, 0.99,  0.90, 0.20, 0.22],
+        [0.0, 1.00,  1.06, 0.18, 0.18],  # Broad flat buffalo forehead
+        [0.0, 0.90,  1.22, 0.14, 0.14],
+        [0.0, 0.82,  1.36, 0.115, 0.10], # Wide wet slate muzzle (cap_end -> z = +1.405 m!)
+    ]
+    sp = catmull_rom_chain(knots, 22)
+
+    def buf_profile(s, a, dx, dy):
+        ca = math.cos(a)
+        sh_env = math.exp(-(((s - 0.44) / 0.12) ** 2))
+        if ca > 0.0:
+            dy += 0.052 * sh_env * (ca ** 1.6)
+        return dx, dy
+
+    body_bones = ['Pelvis', 'Spine', 'Chest', 'Neck1', 'Neck2', 'Head', 'Head']
+    acc.add_tube(sp[:, :3], sp[:, 3:5], lambda s: chain_weights(s, body_bones),
+                 'buffalo_hide', sub_v=(0.04, 0.68), n_seg=16, profile_fn=buf_profile)
+
+    # Pendulous throat & brisket dewlap fold under neck
+    for s_sign in (-1.0, 1.0):
+        acc.add_skirt_curtain(
+            s_sign, 0.50, 1.14,
+            y_top_fn=lambda u, z: 0.86 - 0.02 * u,
+            y_hem_fn=lambda u, z: 0.58 + 0.12 * ((2.0 * u - 0.9) ** 2),
+            x_top_fn=lambda u, z: 0.065 * (1.0 - 0.3 * u),
+            x_flare=0.018,
+            weight_fn=lambda u, w, pt: chain_weights(u, ['Chest', 'Neck1', 'Neck2', 'Head']),
+            tile='buffalo_hide', sub_v=(0.66, 0.84), nz=7, ny=3,
+        )
+
+    # Signature wide sweeping crescent ribbed horns (exact 1.15 m span: x reaches +/-0.575 m!)
+    horn_tips = []
+    for s in (-1.0, 1.0):
+        h_pts = catmull_rom_chain([
+            [s * 0.12, 1.07, 1.04],
+            [s * 0.34, 1.05, 0.96],
+            [s * 0.530, 1.09, 0.82],
+            [s * 0.515, 1.21, 0.68],
+            [s * 0.40, 1.34, 0.62],
+        ], 11)
+        h_rads = [[0.062 * (1.0 - 0.78 * (i / 10.0)), 0.046 * (1.0 - 0.78 * (i / 10.0))] for i in range(11)]
+        def horn_ribs(u_s, a, dx, dy):
+            rib = 1.0 + 0.09 * math.sin(u_s * 14.0 * 2.0 * math.pi) * (1.0 - u_s * 0.7)
+            return dx * rib, dy * rib
+        acc.add_tube(h_pts, h_rads, lambda _: {'Head': 1.0}, 'horn_hoof', sub_v=(0.18, 0.54),
+                     n_seg=8, cap_start=False, cap_end=True, profile_fn=horn_ribs)
+        horn_tips.append((h_pts[-1], normalize(h_pts[-1] - h_pts[-2])))
+
+    # Horizontal cupped ears below horns + dark glossy eyes + brass septum nose-ring
+    add_eyes_and_ears(acc, (0.145, 0.98, 1.14), 0.023, (0.15, 0.98, 1.01),
+                      0.17, (0.044, 0.022), 1.38, 'buffalo_hide', (0.12, 0.62))
+    acc.add_torus_ring([0.0, 0.79, 1.40], [0.0, 0.25, 1.0], 0.040, 0.0085, {'Head': 1.0}, n_maj=10, n_min=5)
+
+    # Tufted switch tail extending to z = -1.24 m (giving exact 2.65 m total nose-to-tail length!)
+    t_pts = catmull_rom_chain([
+        [0.0, 1.06, -1.04, 0.036, 0.036],
+        [0.0, 0.88, -1.16, 0.028, 0.028],
+        [0.0, 0.66, -1.21, 0.025, 0.025],
+        [0.0, 0.48, -1.20, 0.056, 0.052],
+        [0.0, 0.35, -1.18, 0.016, 0.016],
+    ], 9)
+    acc.add_tube(t_pts[:, :3], t_pts[:, 3:5], lambda s: chain_weights(s, ['Tail1', 'Tail2', 'Tail3']),
+                 'buffalo_hide', sub_v=(0.84, 0.98), n_seg=8)
+
+    # 4 sturdy splayed cloven paddy hooves flat on y = 0.000 m
+    for s, pre in ((1.0, 'FrontL'), (-1.0, 'FrontR')):
+        acc.add_hoof_tube(
+            [jpos[BONE_IDX[pre + '_Upper']], jpos[BONE_IDX[pre + '_Lower']], jpos[BONE_IDX[pre + '_Hoof']]],
+            [(0.130, 0.150), (0.070, 0.076), (0.058, 0.062), (0.074, 0.082)],
+            foot_len=0.065, cloven=True, weight_top='Chest',
+            leg_bones=[pre + '_Upper', pre + '_Lower', pre + '_Hoof'],
+            coat_tile='buffalo_hide', coat_sub_v=(0.10, 0.62), n_seg=8,
+        )
+    for s, pre in ((1.0, 'BackL'), (-1.0, 'BackR')):
+        acc.add_hoof_tube(
+            [jpos[BONE_IDX[pre + '_Upper']], jpos[BONE_IDX[pre + '_Lower']], jpos[BONE_IDX[pre + '_Hoof']]],
+            [(0.150, 0.180), (0.074, 0.086), (0.058, 0.064), (0.074, 0.082)],
+            foot_len=0.065, cloven=True, weight_top='Pelvis',
+            leg_bones=[pre + '_Upper', pre + '_Lower', pre + '_Hoof'],
+            coat_tile='buffalo_hide', coat_sub_v=(0.10, 0.62), n_seg=8,
+        )
+
+    # Simple braided hemp halter collar + HitchSocket ring at y = 1.36 m
+    acc.add_harness_band(
+        lambda a: [0.34 * math.sin(a), 1.02 + 0.32 * math.cos(a), 0.50],
+        width=0.070, thick=0.020, weight_fn=lambda a, p: {'Chest': 0.75, 'Neck1': 0.25},
+        tile='leather', sub_v=(0.64, 0.96), n_u=14,
+    )
+    acc.add_torus_ring([0.0, 1.36, 0.48], [0.0, 0.0, 1.0], 0.040, 0.009, {'Chest': 0.75, 'Neck1': 0.25}, n_maj=10, n_min=5)
+
+    return {
+        'name': 'water-buffalo',
+        'jpos': jpos,
+        'mesh': acc.finalize(),
+        'tack_slots': {
+            'Slot_Tack_Dairy':  _build_buffalo_tack_dairy(horn_tips),
+            'Slot_Tack_Plough': _build_buffalo_tack_plough(),
+        },
+        'hitch': [0.0, 1.36, 0.48],
+        'graze_angles': (0.58, 0.42, 0.10),
+        'stride_half': 0.29,
+        'lift_h': 0.11,
+        'walk_speed': 1.05,
+    }
+
+
+# ---------------------------------------------------------------------------
+# New Wave 2 Species #7: Order of the Violet Storm / Tempest Cavalry Warhorse
+# ---------------------------------------------------------------------------
+
+def _horse_spatial_weights(pt, s_hint=0.5):
+    """Smooth Hermite 3D spatial blend field across Pelvis -> Spine -> Chest -> Neck1 -> Neck2 -> Head
+    so idle_graze AND trot have zero neck gap or crease!"""
+    z, y = float(pt[2]), float(pt[1])
+    if z < -0.32:
+        u = float(smoothstep(-0.88, -0.32, z))
+        return {'Pelvis': 1.0 - u, 'Spine': u}
+    if z < 0.20:
+        u = float(smoothstep(-0.32, 0.20, z))
+        return {'Spine': 1.0 - u, 'Chest': u}
+    if z < 0.46:
+        return {'Chest': 1.0}
+    if z < 0.72 and s_hint < 0.70:
+        u = float(smoothstep(0.46, 0.72, z))
+        if y > 1.44 and z < 0.62:
+            u *= float(smoothstep(1.58, 1.36, y))
+        return {'Chest': 1.0 - u, 'Neck1': u}
+    if y < 1.72 and z < 0.96 and s_hint < 0.82:
+        u2 = float(smoothstep(0.68, 0.88, z)) * 0.5 + float(smoothstep(1.32, 1.68, y)) * 0.5
+        return {'Neck1': 1.0 - float(np.clip(u2, 0.0, 1.0)), 'Neck2': float(np.clip(u2, 0.0, 1.0))}
+    uh = float(smoothstep(1.68, 1.80, y) if z < 0.98 else 1.0)
+    return {'Neck2': 1.0 - uh, 'Head': uh}
+
+
+def _build_horse_tack_tempest():
+    """Slot_Tack_Tempest: Order of the Violet Storm quilted violet-and-gold silk shabrack saddlecloth,
+    high-cantled Tibetan/Persian cavalry saddle, tooled leather composite bow-case (gorytos) on left (+X) flank,
+    and feathered arrow quiver on right (-X) flank!"""
+    t = MeshAcc()
+    w_sad = lambda p: _horse_spatial_weights(p, 0.35)
+
+    # 1. Quilted Violet-and-Gold Silk Shabrack Saddlecloth (z = -0.52 .. +0.34)
+    zs = np.linspace(-0.52, 0.34, 11)
+    us = np.linspace(-1.0, 1.0, 13)
+    def shabrack_surf(z, u, sz):
+        # Swept back pointed cavalry shabrack corners!
+        sweep_z = z - 0.10 * (abs(u) ** 1.8) * (1.0 - sz)
+        ang = u * 1.42
+        rx = 0.295 + 0.025 * math.sin(math.pi * sz)
+        ry = 0.315
+        pt = np.array([rx * math.sin(ang), 1.24 + ry * math.cos(ang), sweep_z])
+        return pt, normalize([math.sin(ang), math.cos(ang), 0.0])
+    t.add_drape_sheet(zs, us, shabrack_surf, 0.018, w_sad, 'brocade_tempest', sub_v=(0.02, 0.48))
+
+    # 2. High-Cantled Tibetan/Persian Cavalry Saddle (tooled leather seat + gilt-trimmed pommel & cantle arches!)
+    w_seat = {'Spine': 0.72, 'Chest': 0.28}
+    t.add_box([0.0, 1.56, -0.06], [0.17, 0.038, 0.23], np.eye(3), w_seat, 'leather', sub_v=(0.06, 0.54), bevel=0.30)
+    # High forward pommel arch (z = +0.16) & swept rear cantle arch (z = -0.27) with gilt-bronze binding
+    for z_a, tilt_x, h_a in ((0.16, -0.22, 0.13), (-0.27, 0.34, 0.14)):
+        arch_pts = catmull_rom_chain([
+            [-0.16, 1.53, z_a],
+            [-0.10, 1.56 + h_a * 0.85, z_a - tilt_x * 0.12],
+            [ 0.00, 1.56 + h_a,        z_a - tilt_x * 0.16],
+            [ 0.10, 1.56 + h_a * 0.85, z_a - tilt_x * 0.12],
+            [ 0.16, 1.53, z_a],
+        ], 9)
+        t.add_tube(arch_pts, [[0.028, 0.034]] * 9, lambda _: w_seat, 'wood_bamboo', sub_v=(0.05, 0.46), n_seg=8)
+        t.add_tube(arch_pts + np.array([0.0, 0.016, 0.0]), [[0.014, 0.016]] * 9,
+                   lambda _: w_seat, 'brass_eye', sub_v=(0.05, 0.48), n_seg=6)
+
+    # Stirrup leathers + cast brass cavalry stirrup irons on both flanks!
+    for s in (-1.0, 1.0):
+        t.add_tube([[s * 0.26, 1.48, -0.02], [s * 0.31, 1.00, -0.02]],
+                   [[0.016, 0.008], [0.014, 0.007]], lambda _: w_seat, 'leather', sub_v=(0.06, 0.54), n_seg=6)
+        t.add_torus_ring([s * 0.31, 0.95, -0.02], [0.0, 0.0, 1.0], 0.052, 0.010, w_seat,
+                         tile='brass_eye', sub_v=(0.05, 0.48), n_maj=10, n_min=5)
+
+    # Cavalry breastplate & crupper straps with gilt Tempest medallions + bridle browband & reins!
+    bp_pts = catmull_rom_chain([
+        [-0.24, 1.42, 0.18], [-0.24, 1.24, 0.54], [0.0, 1.18, 0.64], [0.24, 1.24, 0.54], [0.24, 1.42, 0.18],
+    ], 9)
+    t.add_tube(bp_pts, [[0.022, 0.012]] * 9, lambda _: {'Chest': 0.85, 'Spine': 0.15}, 'leather', sub_v=(0.06, 0.54), n_seg=6)
+    t.add_lathe([0.0, 1.18, 0.64], [0.0, 0.0, 1.0], [0.0, 0.018], [0.048, 0.020],
+                {'Chest': 0.9, 'Neck1': 0.1}, 'brass_eye', sub_v=(0.05, 0.48), n_seg=8)
+
+    # Violet-and-gold bridle browband, noseband, cheek-bits & looped reins
+    t.add_harness_band(
+        lambda a: [0.088 * math.sin(a), 1.78 + 0.095 * math.cos(a), 1.04],
+        width=0.026, thick=0.009, weight_fn=lambda a, p: {'Head': 1.0}, tile='brocade_tempest', sub_v=(0.04, 0.46), n_u=10,
+    )
+    for s in (-1.0, 1.0):
+        t.add_torus_ring([s * 0.072, 1.56, 1.26], [1.0, 0.0, 0.0], 0.028, 0.007, {'Head': 1.0}, n_maj=8, n_min=5)
+        rein_pts = catmull_rom_chain([
+            [s * 0.078, 1.55, 1.25],
+            [s * 0.165, 1.48, 0.86],
+            [s * 0.145, 1.55, 0.48],
+            [0.0,       1.64, 0.18],
+        ], 11)
+        t.add_tube(rein_pts, [[0.009, 0.009]] * 11,
+                   lambda u: (lambda a, pt: _horse_spatial_weights(pt, 0.92 - 0.54 * u)),
+                   'leather', sub_v=(0.06, 0.54), n_seg=5)
+
+    # 3. Left Flank (+X): Tooled Leather Composite Bow-Case (gorytos) + Recurve Horn Bow Tip!
+    w_gor = {'Spine': 0.68, 'Pelvis': 0.32}
+    gor_pts = catmull_rom_chain([
+        [0.31, 1.08,  0.04],
+        [0.33, 1.20, -0.14],
+        [0.32, 1.34, -0.34],
+        [0.30, 1.46, -0.48],
+    ], 9)
+    gor_rads = [[0.025, 0.055], [0.032, 0.095], [0.035, 0.115], [0.036, 0.120], [0.036, 0.115],
+                [0.034, 0.105], [0.032, 0.095], [0.030, 0.085], [0.028, 0.075]]
+    t.add_tube(gor_pts, gor_rads, lambda _: w_gor, 'leather', sub_v=(0.06, 0.54), n_seg=8)
+    # Gilt throat trim on gorytos + curved composite horn-bow siyah peeking out!
+    t.add_torus_ring([0.30, 1.45, -0.47], [0.1, 0.65, -0.75], 0.068, 0.010, w_gor, tile='brass_eye', sub_v=(0.05, 0.48), n_maj=10, n_min=5)
+    bow_tip = catmull_rom_chain([
+        [0.31, 1.38, -0.38], [0.31, 1.52, -0.54], [0.30, 1.64, -0.60], [0.29, 1.71, -0.55],
+    ], 7)
+    t.add_tube(bow_tip, [[0.016, 0.022], [0.015, 0.020], [0.014, 0.018], [0.012, 0.016],
+                         [0.011, 0.014], [0.009, 0.011], [0.006, 0.007]],
+               lambda _: w_gor, 'horn_hoof', sub_v=(0.06, 0.50), n_seg=6)
+
+    # 4. Right Flank (-X): Tooled Leather & Brass Arrow Quiver + 6 Feathered Arrows!
+    qv_base = np.array([-0.31, 1.06, 0.02])
+    qv_dir = normalize([-0.04, 0.58, -0.81])
+    t.add_lathe(qv_base, qv_dir, [0.0, 0.22, 0.44, 0.48], [0.052, 0.058, 0.070, 0.074],
+                w_gor, 'leather', sub_v=(0.06, 0.54), n_seg=10, rx_scale=0.68)
+    t.add_torus_ring(qv_base + qv_dir * 0.47, qv_dir, 0.064, 0.009, w_gor, tile='brass_eye', sub_v=(0.05, 0.48), n_maj=10, n_min=5)
+    # 6 arrows protruding from quiver mouth with crisp pale fletching vanes!
+    u_ax = np.array([1.0, 0.0, 0.0])
+    v_ax = normalize(np.cross(qv_dir, u_ax))
+    for k in range(6):
+        ang = k * 2.0 * math.pi / 6.0
+        off = 0.028 * (0.7 * math.cos(ang) * u_ax + math.sin(ang) * v_ax)
+        p_a0 = qv_base + qv_dir * 0.40 + off
+        p_a1 = qv_base + qv_dir * 0.66 + off * 1.18
+        t.add_tube([p_a0, p_a1], [[0.005, 0.005], [0.005, 0.005]], lambda _: w_gor, 'wood_bamboo', sub_v=(0.54, 0.94), n_seg=5)
+        p_f0 = qv_base + qv_dir * 0.55 + off * 1.12
+        t.add_tube([p_f0, p_a1], [[0.015, 0.006], [0.012, 0.005]], lambda _: w_gor, 'cargo_garland', sub_v=(0.38, 0.52), n_seg=5)
+    return t.finalize()
+
+
+def build_horse():
+    """Order of the Violet Storm / Tempest Cavalry & Pher Fair Warhorse:
+    2.45 m L (z in [-1.12, +1.33]), 1.58 m withers height, smooth Hermite neck + Slot_Tack_Tempest."""
+    jpos = np.zeros((len(BONE_NAMES), 3), dtype=np.float64)
+    jpos[BONE_IDX['Pelvis']] = [0.0, 1.24, -0.58]
+    jpos[BONE_IDX['Spine']]  = [0.0, 1.23, -0.04]
+    jpos[BONE_IDX['Chest']]  = [0.0, 1.21,  0.42]
+    jpos[BONE_IDX['Neck1']]  = [0.0, 1.14,  0.52]  # Deep brisket ball-pivot -> zero neck crease!
+    jpos[BONE_IDX['Neck2']]  = [0.0, 1.48,  0.72]
+    jpos[BONE_IDX['Head']]   = [0.0, 1.78,  0.90]
+    jpos[BONE_IDX['EarL']]   = [0.072, 1.90, 0.89]
+    jpos[BONE_IDX['EarR']]   = [-0.072, 1.90, 0.89]
+    jpos[BONE_IDX['Tail1']]  = [0.0, 1.32, -0.86]
+    jpos[BONE_IDX['Tail2']]  = [0.0, 1.04, -1.00]
+    jpos[BONE_IDX['Tail3']]  = [0.0, 0.68, -1.04]
+    for s, pre in ((1.0, 'FrontL'), (-1.0, 'FrontR')):
+        jpos[BONE_IDX[pre + '_Upper']] = [s * 0.175, 1.04, 0.46]
+        jpos[BONE_IDX[pre + '_Lower']] = [s * 0.165, 0.54, 0.45]
+        jpos[BONE_IDX[pre + '_Hoof']]  = [s * 0.165, 0.16, 0.47]
+    for s, pre in ((1.0, 'BackL'), (-1.0, 'BackR')):
+        jpos[BONE_IDX[pre + '_Upper']] = [s * 0.185, 1.08, -0.56]
+        jpos[BONE_IDX[pre + '_Lower']] = [s * 0.175, 0.56, -0.68]
+        jpos[BONE_IDX[pre + '_Hoof']]  = [s * 0.175, 0.16, -0.61]
+
+    acc = MeshAcc()
+    # Athletic highland charger silhouette: withers at exact y = 1.58 m (z = +0.44), muzzle to +1.33 m!
+    knots = [
+        [0.0, 1.25, -0.88, 0.14, 0.16],
+        [0.0, 1.27, -0.66, 0.27, 0.28],  # Powerful muscular croup (1.55 m)
+        [0.0, 1.23, -0.24, 0.29, 0.29],  # Athletic ribcage barrel
+        [0.0, 1.22,  0.18, 0.28, 0.31],  # Deep heart girth
+        [0.0, 1.27,  0.44, 0.23, 0.31],  # Withers: 1.27 + 0.31 = 1.580 m!
+        [0.0, 1.42,  0.62, 0.16, 0.24],  # Arched muscular charger neck base
+        [0.0, 1.66,  0.79, 0.12, 0.17],  # Cresty mid/upper neck
+        [0.0, 1.81,  0.90, 0.115, 0.135],# Poll / brow
+        [0.0, 1.70,  1.06, 0.098, 0.115],# Chiseled cheek / dish
+        [0.0, 1.58,  1.20, 0.072, 0.082],# Bridge of nose
+        [0.0, 1.50,  1.30, 0.062, 0.068],# Flared nostrils / muzzle (+0.03 cap -> +1.33 m!)
+    ]
+    sp = catmull_rom_chain(knots, 24)
+
+    def horse_v(s, a, pt):
+        muz = float(smoothstep(0.84, 0.93, s))
+        return (0.12 + 0.44 * s) * (1.0 - muz) + 0.72 * muz
+
+    acc.add_tube(
+        sp[:, :3], sp[:, 3:5],
+        lambda s: (lambda a, pt, sh=s: _horse_spatial_weights(pt, sh)),
+        'horse_coat', sub_v=(0.02, 0.96), n_seg=16, v_fn=horse_v,
+    )
+
+    # Proud sculpted Tang/Tibetan warhorse silk mane crest + forelock sharing exact spatial neck weights!
+    mane_pts = catmull_rom_chain([
+        [0.010, 1.54, 0.40, 0.030, 0.065],
+        [0.016, 1.68, 0.59, 0.038, 0.088],
+        [0.016, 1.85, 0.77, 0.035, 0.082],
+        [0.010, 1.93, 0.89, 0.026, 0.055],
+        [0.000, 1.86, 1.00, 0.020, 0.032],
+    ], 16)
+    acc.add_tube(
+        mane_pts[:, :3], mane_pts[:, 3:5],
+        lambda s: (lambda a, pt, sh=0.42 + 0.42 * s: _horse_spatial_weights(pt, sh)),
+        'horse_coat', sub_v=(0.86, 0.98), n_seg=8,
+    )
+
+    # Alert pricked horse ears (0.15 m — distinctly shorter & trimmer than mule/donkey!) + expressive dark eyes
+    add_eyes_and_ears(acc, (0.098, 1.74, 1.01), 0.022, (0.072, 1.89, 0.89),
+                      0.15, (0.030, 0.018), 0.20, 'horse_coat', (0.12, 0.55))
+
+    # Full flowing cascading silk warhorse tail extending to z = -1.12 m (exact 2.45 m total length!)
+    t_pts = catmull_rom_chain([
+        [0.0, 1.32, -0.86, 0.045, 0.045],
+        [0.0, 1.16, -0.96, 0.078, 0.072],
+        [0.0, 0.88, -1.03, 0.090, 0.082],
+        [0.0, 0.60, -1.04, 0.076, 0.068],
+        [0.0, 0.38, -1.02, 0.024, 0.024],
+    ], 10)
+    acc.add_tube(t_pts[:, :3], t_pts[:, 3:5], lambda s: chain_weights(s, ['Tail1', 'Tail2', 'Tail3']),
+                 'horse_coat', sub_v=(0.84, 0.98), n_seg=8)
+
+    # 4 long clean-sculpted warhorse limbs with dark stockings & solid hooves flat on y = 0.000 m!
+    for s, pre in ((1.0, 'FrontL'), (-1.0, 'FrontR')):
+        acc.add_hoof_tube(
+            [jpos[BONE_IDX[pre + '_Upper']], jpos[BONE_IDX[pre + '_Lower']], jpos[BONE_IDX[pre + '_Hoof']]],
+            [(0.110, 0.135), (0.054, 0.062), (0.044, 0.048), (0.054, 0.060)],
+            foot_len=0.056, cloven=False, weight_top='Chest',
+            leg_bones=[pre + '_Upper', pre + '_Lower', pre + '_Hoof'],
+            coat_tile='horse_coat', coat_sub_v=(0.25, 0.92), n_seg=8,
+        )
+    for s, pre in ((1.0, 'BackL'), (-1.0, 'BackR')):
+        acc.add_hoof_tube(
+            [jpos[BONE_IDX[pre + '_Upper']], jpos[BONE_IDX[pre + '_Lower']], jpos[BONE_IDX[pre + '_Hoof']]],
+            [(0.135, 0.168), (0.058, 0.070), (0.044, 0.050), (0.054, 0.060)],
+            foot_len=0.056, cloven=False, weight_top='Pelvis',
+            leg_bones=[pre + '_Upper', pre + '_Lower', pre + '_Hoof'],
+            coat_tile='horse_coat', coat_sub_v=(0.25, 0.92), n_seg=8,
+        )
+
+    # Base leather halter noseband + withers HitchSocket ring at y = 1.48 m
+    acc.add_harness_band(
+        lambda a: [0.068 * math.sin(a), 1.56 + 0.074 * math.cos(a), 1.22],
+        width=0.024, thick=0.008, weight_fn=lambda a, p: {'Head': 1.0}, tile='leather', sub_v=(0.06, 0.54), n_u=10,
+    )
+    acc.add_torus_ring([0.0, 1.48, 0.48], [0.0, 0.25, 1.0], 0.036, 0.008, {'Chest': 0.8, 'Neck1': 0.2}, n_maj=10, n_min=5)
+
+    return {
+        'name': 'horse',
+        'jpos': jpos,
+        'mesh': acc.finalize(),
+        'tack_slots': {'Slot_Tack_Tempest': _build_horse_tack_tempest()},
+        'hitch': [0.0, 1.48, 0.48],
+        'graze_angles': (1.36, 0.76, -0.22),
+        'stride_half': 0.34,
+        'lift_h': 0.14,
+        'walk_speed': 1.35,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Analytical Quadruped IK & Seamless Animation Synthesis (walk, idle_graze, trot)
 # ---------------------------------------------------------------------------
 
 def solve_leg_sagittal(p_hip_rest, p_mid_rest, p_hoof_rest, hip_world, hoof_target, is_front, foot_pitch=0.0):
-    """Exact 2-bone sagittal (YZ) quadruped IK from rest joint positions.
-    Returns local 3x3 rotations (R_upper, R_lower, R_hoof) in identity bind-orientation frame."""
-    v1_0 = p_mid_rest[1:] - p_hip_rest[1:]   # (dy, dz) in rest
-    v2_0 = p_hoof_rest[1:] - p_mid_rest[1:]  # (dy, dz) in rest
+    """Exact 2-bone sagittal (YZ) quadruped IK from rest joint positions."""
+    v1_0 = p_mid_rest[1:] - p_hip_rest[1:]
+    v2_0 = p_hoof_rest[1:] - p_mid_rest[1:]
     L1 = float(np.linalg.norm(v1_0))
     L2 = float(np.linalg.norm(v2_0))
-    ang1_rest = math.atan2(v1_0[1], -v1_0[0])  # angle from -Y toward +Z
+    ang1_rest = math.atan2(v1_0[1], -v1_0[0])
     ang2_rest = math.atan2(v2_0[1], -v2_0[0])
 
-    d = hoof_target[1:] - hip_world[1:]        # (dy, dz)
+    d = hoof_target[1:] - hip_world[1:]
     dist = float(np.linalg.norm(d))
     max_reach = 0.996 * (L1 + L2)
     min_reach = abs(L1 - L2) + 0.02
     dist_c = float(np.clip(dist, min_reach, max_reach))
 
-    base_ang = math.atan2(d[1], -d[0])         # angle from -Y toward +Z
+    base_ang = math.atan2(d[1], -d[0])
     cos_a = float(np.clip((L1 * L1 + dist_c * dist_c - L2 * L2) / (2.0 * L1 * dist_c), -1.0, 1.0))
     alpha = math.acos(cos_a)
 
-    # Quadruped anatomy:
-    # - Front leg carpus/knee bends BACKWARD (upper limb angles forward +alpha, lower limb angles back) -> mid joint forward of chord?
-    #   Wait: when a horse/yak lifts its foreleg, the knee (carpus) goes FORWARD (+Z) and the cannon folds BACKWARD (-Z)!
-    #   So upper segment tilts MORE toward +Z (+alpha), and lower segment tilts toward -Z!
-    # - Hind leg hock bends BACKWARD (-Z): femur/tibia tilts forward or hock sits behind (-Z) and cannon comes forward!
-    #   Wait: p_mid_rest for Back leg is at z = -0.66 while hip is -0.58 and hoof is -0.61 -> hock is at -Z (-alpha)!
     sign = 1.0 if is_front else -1.0
     ang1 = base_ang + sign * alpha
 
@@ -1294,9 +2441,6 @@ def solve_leg_sagittal(p_hip_rest, p_mid_rest, p_hoof_rest, hip_world, hoof_targ
     v2 = target_yz - mid_yz
     ang2 = math.atan2(v2[1], -v2[0])
 
-    # In right-handed (+X left, +Y up, +Z forward): rot_x(theta) maps (0, -1, 0) -> (0, -cos(theta), -sin(theta))!
-    # Wait: check rot_x(theta) @ [0, -1, 0]:
-    #   y' = -cos(theta), z' = -sin(theta)! So z' > 0 (+Z forward) requires theta = -ang!
     th1_world = -(ang1 - ang1_rest)
     th2_world = -(ang2 - ang2_rest)
     th_local_1 = th1_world
@@ -1306,13 +2450,12 @@ def solve_leg_sagittal(p_hip_rest, p_mid_rest, p_hoof_rest, hip_world, hoof_targ
 
 
 def make_walk_clip(species_list):
-    """1.10 s seamless 4-beat lateral walk cycle tuned to 1.15 m/s forward speed."""
+    """1.10 s seamless 4-beat lateral walk cycle."""
     dur = 1.10
     n_frames = 34
     times = np.linspace(0.0, dur, n_frames)
-    duty = 0.62  # Realistic quadruped walk stance duty factor (~62% ground contact, 2-3 legs grounded at all times)
+    duty = 0.62
 
-    # 4-beat walk phases across [FrontL, FrontR, BackL, BackR]: [0.0, 0.50, 0.25, 0.75]
     leg_phases = {
         'FrontL': (0.00, True),
         'FrontR': (0.50, True),
@@ -1325,17 +2468,17 @@ def make_walk_clip(species_list):
         jpos = sp['jpos']
         sh = sp['stride_half']
         lh = sp['lift_h']
+        is_glypt = (sp['name'] == 'pack-glyptodont')
         rots = {nm: [] for nm in BONE_NAMES}
         pelvis_tr = []
 
-        for f_idx, t in enumerate(times):
+        for t in times:
             u_cyc = (t / dur) % 1.0
-            ang2 = 2.0 * math.pi * (2.0 * u_cyc)  # 2-cycle bob per stride
+            ang2 = 2.0 * math.pi * (2.0 * u_cyc)
             ang1 = 2.0 * math.pi * u_cyc
 
-            # Subtle root bounce & hip sway
-            bob_y = 0.014 * math.cos(ang2)
-            sway_x = 0.010 * math.sin(ang1)
+            bob_y = (0.010 if is_glypt else 0.014) * math.cos(ang2)
+            sway_x = (0.016 if is_glypt else 0.010) * math.sin(ang1)
             p_pos = jpos[0] + np.array([sway_x, bob_y, 0.0])
             pelvis_tr.append(p_pos)
 
@@ -1344,23 +2487,26 @@ def make_walk_clip(species_list):
             P_world = {0: p_pos}
 
             R_local['Pelvis'] = rot_z(0.022 * math.sin(ang1)) @ rot_x(0.014 * math.sin(ang2))
-            R_local['Spine']  = rot_y(-0.020 * math.sin(ang1)) @ rot_x(-0.012 * math.sin(ang2))
-            R_local['Chest']  = rot_z(-0.024 * math.sin(ang1)) @ rot_x(0.010 * math.cos(ang2))
+            R_local['Spine']  = rot_y((-0.010 if is_glypt else -0.020) * math.sin(ang1)) @ rot_x(-0.010 * math.sin(ang2))
+            R_local['Chest']  = rot_z(-0.022 * math.sin(ang1)) @ rot_x(0.010 * math.cos(ang2))
 
-            # Natural 2-beat counterbalance head-bob
-            hbob = 0.045 * math.sin(ang2 - 0.6)
+            hbob = (0.028 if is_glypt else 0.045) * math.sin(ang2 - 0.6)
             R_local['Neck1']  = rot_x(hbob * 0.55) @ rot_y(0.018 * math.cos(ang1))
             R_local['Neck2']  = rot_x(hbob * 0.35)
             R_local['Head']   = rot_x(-hbob * 0.45)
             R_local['EarL']   = rot_z(0.05 * math.sin(ang2 + 0.4))
             R_local['EarR']   = rot_z(-0.05 * math.sin(ang2 + 0.9))
 
-            # Travelling S-wave tail sway
-            R_local['Tail1']  = rot_z(0.11 * math.sin(ang1)) @ rot_x(0.06 + 0.04 * math.cos(ang2))
-            R_local['Tail2']  = rot_z(0.14 * math.sin(ang1 - 0.8))
-            R_local['Tail3']  = rot_z(0.16 * math.sin(ang1 - 1.5))
+            # Heavy pendulum sway for glyptodont tail-club around Y & Z; S-wave for hair tails
+            if is_glypt:
+                R_local['Tail1'] = rot_y(0.12 * math.sin(ang1)) @ rot_x(0.03 * math.cos(ang2))
+                R_local['Tail2'] = rot_y(0.15 * math.sin(ang1 - 0.7))
+                R_local['Tail3'] = rot_y(0.10 * math.sin(ang1 - 1.2))
+            else:
+                R_local['Tail1'] = rot_z(0.11 * math.sin(ang1)) @ rot_x(0.06 + 0.04 * math.cos(ang2))
+                R_local['Tail2'] = rot_z(0.14 * math.sin(ang1 - 0.8))
+                R_local['Tail3'] = rot_z(0.16 * math.sin(ang1 - 1.5))
 
-            # Forward kinematics for body trunk so leg hips/shoulders know their exact moved world positions!
             for bi in range(11):
                 nm = BONE_NAMES[bi]
                 pa = BONE_PARENTS[bi]
@@ -1368,7 +2514,6 @@ def make_walk_clip(species_list):
                 if bi > 0:
                     P_world[bi] = P_world[pa] + R_world[pa] @ (jpos[bi] - jpos[pa])
 
-            # Solve all 4 legs with exact ground-planted stance & flexed swing!
             for pre, (ph0, is_front) in leg_phases.items():
                 ph = (u_cyc + ph0) % 1.0
                 b_up = BONE_IDX[pre + '_Upper']
@@ -1379,22 +2524,18 @@ def make_walk_clip(species_list):
                 hoof_rest = jpos[b_hf]
 
                 if ph < duty:
-                    # Stance phase: flat hoof sweeps linearly from +sh to -sh at exact y = hoof_rest[1] (sole y = 0.000 m!)
                     s_st = ph / duty
                     dz = sh * (1.0 - 2.0 * s_st)
                     dy = 0.0
                     foot_pitch = 0.0
                 else:
-                    # Swing phase: smooth forward return with carpal/hock lift & natural toe droop
                     s_sw = (ph - duty) / (1.0 - duty)
                     dz = -sh + 2.0 * sh * smoothstep(0.0, 1.0, s_sw)
                     dy = lh * (math.sin(math.pi * s_sw) ** 1.15)
-                    # Toe droops backward/down (+rot_x) mid-swing, levels cleanly for heel-strike
-                    foot_pitch = 0.34 * math.sin(math.pi * s_sw)
+                    foot_pitch = (0.18 if is_glypt else 0.34) * math.sin(math.pi * s_sw)
 
                 target = np.array([hoof_rest[0], hoof_rest[1] + dy, hoof_rest[2] + dz])
                 Ru, Rl, Rh = solve_leg_sagittal(jpos[b_up], jpos[b_lo], jpos[b_hf], hip_w, target, is_front, foot_pitch)
-                # Convert Upper world rotation relative to moving Chest/Pelvis parent
                 R_local[pre + '_Upper'] = R_world[pa].T @ Ru
                 R_local[pre + '_Lower'] = Rl
                 R_local[pre + '_Hoof']  = Rh
@@ -1405,7 +2546,118 @@ def make_walk_clip(species_list):
                     q = -q
                 rots[nm].append(q)
 
-        # Guarantee exact loop endpoint equality
+        for nm in BONE_NAMES:
+            rots[nm][-1] = rots[nm][0].copy() if np.dot(rots[nm][-1], rots[nm][0]) >= 0 else -rots[nm][0].copy()
+        pelvis_tr[-1] = pelvis_tr[0].copy()
+        tracks_by_sp[sp['name']] = (
+            {nm: np.array(v, dtype=np.float32) for nm, v in rots.items()},
+            np.array(pelvis_tr, dtype=np.float32),
+        )
+    return times.astype(np.float32), tracks_by_sp
+
+
+def make_trot_clip(species_list):
+    """0.72 s crisp diagonal 2-beat cavalry trot cycle (2.80 m/s warhorse reference speed!).
+    Diagonal pairs: (FrontL + BackR) @ phase 0.00, (FrontR + BackL) @ phase 0.50, duty = 0.44."""
+    dur = 0.72
+    n_frames = 25
+    times = np.linspace(0.0, dur, n_frames)
+    duty = 0.44  # Crisp athletic suspension moment between diagonal 2-beat footfalls!
+
+    diag_phases = {
+        'FrontL': (0.00, True),
+        'BackR':  (0.00, False),
+        'FrontR': (0.50, True),
+        'BackL':  (0.50, False),
+    }
+
+    tracks_by_sp = {}
+    for sp in species_list:
+        jpos = sp['jpos']
+        is_glypt = (sp['name'] == 'pack-glyptodont')
+        is_horse = (sp['name'] == 'horse')
+        sh = sp['stride_half'] * (1.32 if is_horse else (0.95 if is_glypt else 1.18))
+        lh = sp['lift_h'] * (1.45 if is_horse else (1.05 if is_glypt else 1.25))
+        rots = {nm: [] for nm in BONE_NAMES}
+        pelvis_tr = []
+
+        for t in times:
+            u_cyc = (t / dur) % 1.0
+            ang2 = 2.0 * math.pi * (2.0 * u_cyc)  # 2 vertical suspension impulses per cycle!
+            ang1 = 2.0 * math.pi * u_cyc
+
+            # Energetic 2-beat suspension bounce
+            bob_y = (0.032 if is_horse else (0.012 if is_glypt else 0.022)) * math.sin(ang2 - 0.35)
+            p_pos = jpos[0] + np.array([0.006 * math.sin(ang1), bob_y, 0.0])
+            pelvis_tr.append(p_pos)
+
+            R_world = {}
+            R_local = {}
+            P_world = {0: p_pos}
+
+            R_local['Pelvis'] = rot_x(0.026 * math.cos(ang2)) @ rot_z(0.016 * math.sin(ang1))
+            R_local['Spine']  = rot_x(-0.022 * math.cos(ang2))
+            R_local['Chest']  = rot_x(0.024 * math.cos(ang2)) @ rot_z(-0.016 * math.sin(ang1))
+
+            # Collected proud arched neck carriage on Tempest warhorse!
+            collect = -0.06 if is_horse else 0.0
+            hbob = 0.038 * math.sin(ang2 + 0.5)
+            R_local['Neck1']  = rot_x(collect + hbob * 0.50)
+            R_local['Neck2']  = rot_x(-collect * 0.5 + hbob * 0.35)
+            R_local['Head']   = rot_x(0.08 * (1.0 if is_horse else 0.0) - hbob * 0.45)
+            R_local['EarL']   = rot_z(0.07 * math.sin(ang2 + 0.3))
+            R_local['EarR']   = rot_z(-0.07 * math.sin(ang2 + 0.3))
+
+            if is_glypt:
+                R_local['Tail1'] = rot_y(0.14 * math.sin(ang1))
+                R_local['Tail2'] = rot_y(0.16 * math.sin(ang1 - 0.6))
+                R_local['Tail3'] = rot_y(0.12 * math.sin(ang1 - 1.1))
+            else:
+                # Proudly elevated streaming tail during trot!
+                lift_tail = -0.26 if is_horse else -0.14
+                R_local['Tail1'] = rot_x(lift_tail + 0.08 * math.sin(ang2 - 0.4)) @ rot_z(0.08 * math.sin(ang1))
+                R_local['Tail2'] = rot_x(0.12 + 0.10 * math.sin(ang2 - 1.1)) @ rot_z(0.10 * math.sin(ang1 - 0.7))
+                R_local['Tail3'] = rot_x(0.10 * math.sin(ang2 - 1.8)) @ rot_z(0.12 * math.sin(ang1 - 1.3))
+
+            for bi in range(11):
+                nm = BONE_NAMES[bi]
+                pa = BONE_PARENTS[bi]
+                R_world[bi] = R_local[nm] if pa < 0 else (R_world[pa] @ R_local[nm])
+                if bi > 0:
+                    P_world[bi] = P_world[pa] + R_world[pa] @ (jpos[bi] - jpos[pa])
+
+            for pre, (ph0, is_front) in diag_phases.items():
+                ph = (u_cyc + ph0) % 1.0
+                b_up = BONE_IDX[pre + '_Upper']
+                b_lo = BONE_IDX[pre + '_Lower']
+                b_hf = BONE_IDX[pre + '_Hoof']
+                pa = BONE_PARENTS[b_up]
+                hip_w = P_world[pa] + R_world[pa] @ (jpos[b_up] - jpos[pa])
+                hoof_rest = jpos[b_hf]
+
+                if ph < duty:
+                    s_st = ph / duty
+                    dz = sh * (1.0 - 2.0 * s_st)
+                    dy = 0.0
+                    foot_pitch = 0.0
+                else:
+                    s_sw = (ph - duty) / (1.0 - duty)
+                    dz = -sh + 2.0 * sh * smoothstep(0.0, 1.0, s_sw)
+                    dy = lh * (math.sin(math.pi * s_sw) ** 1.05)
+                    foot_pitch = (0.20 if is_glypt else 0.44) * math.sin(math.pi * s_sw)
+
+                target = np.array([hoof_rest[0], hoof_rest[1] + dy, hoof_rest[2] + dz])
+                Ru, Rl, Rh = solve_leg_sagittal(jpos[b_up], jpos[b_lo], jpos[b_hf], hip_w, target, is_front, foot_pitch)
+                R_local[pre + '_Upper'] = R_world[pa].T @ Ru
+                R_local[pre + '_Lower'] = Rl
+                R_local[pre + '_Hoof']  = Rh
+
+            for nm in BONE_NAMES:
+                q = glbio.mat_quat(R_local[nm])
+                if rots[nm] and np.dot(rots[nm][-1], q) < 0:
+                    q = -q
+                rots[nm].append(q)
+
         for nm in BONE_NAMES:
             rots[nm][-1] = rots[nm][0].copy() if np.dot(rots[nm][-1], rots[nm][0]) >= 0 else -rots[nm][0].copy()
         pelvis_tr[-1] = pelvis_tr[0].copy()
@@ -1417,7 +2669,7 @@ def make_walk_clip(species_list):
 
 
 def make_idle_graze_clip(species_list):
-    """4.00 s seamless idle_graze loop: calm breathing, ear/tail flicks, smooth neck graze dip to y ~ 0.12 m."""
+    """4.00 s seamless idle_graze loop: calm breathing, ear/tail flicks, smooth neck graze dip to y ~ 0.10 m."""
     dur = 4.00
     n_frames = 81
     times = np.linspace(0.0, dur, n_frames)
@@ -1426,19 +2678,18 @@ def make_idle_graze_clip(species_list):
     for sp in species_list:
         jpos = sp['jpos']
         g_n1, g_n2, g_hd = sp['graze_angles']
+        is_glypt = (sp['name'] == 'pack-glyptodont')
         rots = {nm: [] for nm in BONE_NAMES}
         pelvis_tr = []
 
         for t in times:
             u = (t / dur) % 1.0
             breath = math.sin(2.0 * math.pi * u)
-            # Smooth graze envelope: descend 0.25..0.95s, nibble 0.95..2.75s, rise 2.75..3.55s
             down_w = float(smoothstep(0.22, 0.95, t) * (1.0 - smoothstep(2.75, 3.55, t)))
             nibble = down_w * 0.07 * math.sin(2.0 * math.pi * (t - 0.95) / 0.85)
             side_browse = down_w * 0.12 * math.sin(2.0 * math.pi * (t - 0.95) / 1.70)
 
-            # Slight forequarter dip during deep graze (helps tall animals reach grass naturally while hooves stay planted!)
-            fore_dip = -0.035 * down_w if sp['name'] == 'bactrian-camel' else -0.015 * down_w
+            fore_dip = -0.035 * down_w if sp['name'] in ('bactrian-camel', 'horse') else -0.015 * down_w
             p_pos = jpos[0] + np.array([0.005 * math.sin(2.0 * math.pi * u), 0.006 * breath + 0.5 * fore_dip, 0.0])
             pelvis_tr.append(p_pos)
 
@@ -1447,25 +2698,28 @@ def make_idle_graze_clip(species_list):
             P_world = {0: p_pos}
 
             R_local['Pelvis'] = rot_x(0.025 * down_w + 0.008 * breath)
-            R_local['Spine']  = rot_x(0.035 * down_w - 0.010 * breath)
-            R_local['Chest']  = rot_x(0.045 * down_w + 0.012 * breath)
+            R_local['Spine']  = rot_x((0.018 if is_glypt else 0.035) * down_w - 0.010 * breath)
+            R_local['Chest']  = rot_x((0.025 if is_glypt else 0.045) * down_w + 0.012 * breath)
 
-            # In right-handed (+X left, +Y up, +Z forward), rot_x(+angle) pitches +Z DOWNWARD (-Y)!
             R_local['Neck1']  = rot_y(side_browse * 0.6) @ rot_x((g_n1 * down_w + nibble * 0.5) - 0.015 * breath)
             R_local['Neck2']  = rot_y(side_browse * 0.4) @ rot_x(g_n2 * down_w + nibble * 0.5)
             R_local['Head']   = rot_x(g_hd * down_w - nibble * 0.7)
 
-            # Crisp ear flicks around t=0.65s and t=3.1s
             ef1 = math.exp(-(((t - 0.65) / 0.14) ** 2)) * math.sin(28.0 * (t - 0.65))
             ef2 = math.exp(-(((t - 3.15) / 0.15) ** 2)) * math.sin(26.0 * (t - 3.15))
             R_local['EarL']   = rot_z(0.28 * ef1) @ rot_y(0.18 * down_w)
             R_local['EarR']   = rot_z(-0.28 * ef2) @ rot_y(-0.18 * down_w)
 
-            # Tail swish around t=1.95s
             tsw = math.exp(-(((t - 1.95) / 0.32) ** 2)) * math.sin(11.0 * (t - 1.95))
-            R_local['Tail1']  = rot_z(0.26 * tsw + 0.04 * breath) @ rot_x(0.05)
-            R_local['Tail2']  = rot_z(0.34 * tsw)
-            R_local['Tail3']  = rot_z(0.38 * tsw)
+            if is_glypt:
+                gsw = 0.14 * math.sin(2.0 * math.pi * u * 2.0)
+                R_local['Tail1'] = rot_y(gsw + 0.10 * tsw)
+                R_local['Tail2'] = rot_y(gsw * 1.2 + 0.14 * tsw)
+                R_local['Tail3'] = rot_y(gsw * 0.8 + 0.12 * tsw)
+            else:
+                R_local['Tail1'] = rot_z(0.26 * tsw + 0.04 * breath) @ rot_x(0.05)
+                R_local['Tail2'] = rot_z(0.34 * tsw)
+                R_local['Tail3'] = rot_z(0.38 * tsw)
 
             for bi in range(11):
                 nm = BONE_NAMES[bi]
@@ -1474,7 +2728,6 @@ def make_idle_graze_clip(species_list):
                 if bi > 0:
                     P_world[bi] = P_world[pa] + R_world[pa] @ (jpos[bi] - jpos[pa])
 
-            # Keep all 4 hooves locked rock-solid on y = 0.000 m despite breathing/grazing spine pitch!
             for pre, is_front in (('FrontL', True), ('FrontR', True), ('BackL', False), ('BackR', False)):
                 b_up = BONE_IDX[pre + '_Upper']
                 b_lo = BONE_IDX[pre + '_Lower']
@@ -1506,19 +2759,43 @@ def make_idle_graze_clip(species_list):
 # glTF 2.0 Assembly & Telemetry Verification
 # ---------------------------------------------------------------------------
 
+def _emit_skinned_mesh(g, meshes, mname, mesh_tuple):
+    P, N, UV, JT, WT, TRI = mesh_tuple
+    idx_dt = np.uint16 if len(P) < 65536 else np.uint32
+    attrs = {
+        'POSITION':   g.acc(P, 'VEC3', 34962, minmax=True),
+        'NORMAL':     g.acc(N, 'VEC3', 34962),
+        'TEXCOORD_0': g.acc(UV, 'VEC2', 34962),
+        'JOINTS_0':   g.acc(JT, 'VEC4', 34962),
+        'WEIGHTS_0':  g.acc(WT, 'VEC4', 34962, normalized=True),
+    }
+    mesh_idx = len(meshes)
+    meshes.append({
+        'name': mname,
+        'primitives': [{
+            'attributes': attrs,
+            'indices': g.acc(TRI.reshape(-1).astype(idx_dt), 'SCALAR', 34963),
+            'material': 0,
+        }],
+    })
+    return mesh_idx
+
+
 def build():
-    albedo_png, normal_png, mr_png = build_pbr_atlas(512)
+    albedo_png, normal_png, mr_png = build_pbr_atlas(800)
     species_list = [
         build_yak(),
         build_equid('mule', withers_y=1.32, hitch_y=1.24, coat_tile='mule_bay', is_donkey=False),
         build_equid('donkey', withers_y=1.08, hitch_y=1.02, coat_tile='donkey_dun', is_donkey=True),
         build_bactrian_camel(),
+        build_pack_glyptodont(),
+        build_water_buffalo(),
+        build_horse(),
     ]
 
     g = glbio.GlbWriter()
     g.j['asset']['generator'] = 'core/charactermodels/tools/build_fauna_rigged.py'
 
-    # Shared 512x512 PBR textures & material
     g.j['images'] = [
         {'bufferView': g.view(albedo_png), 'mimeType': 'image/png', 'name': 'fauna_albedo'},
         {'bufferView': g.view(normal_png), 'mimeType': 'image/png', 'name': 'fauna_normal'},
@@ -1546,22 +2823,22 @@ def build():
     meshes = []
     skins = []
     root_indices = []
-    bone_node_map = {}  # (species_name, bone_name) -> glTF node index
+    bone_node_map = {}
 
-    print("Building 4-species rigged draft fauna GLB:")
+    print("Building 7-species rigged draft & mount fauna GLB:")
     for sp in species_list:
         sname = sp['name']
         jpos = sp['jpos']
         P, N, UV, JT, WT, TRI = sp['mesh']
         n_tris = len(TRI)
-        assert 2200 <= n_tris <= 3800, f"{sname}: triangle count {n_tris} outside [2200, 3800]!"
+        assert 2200 <= n_tris <= 5500, f"{sname}: triangle count {n_tris} outside [2200, 5500]!"
+        bmin, bmax = P.min(axis=0), P.max(axis=0)
+        assert abs(bmin[1]) < 1e-4, f"{sname}: hooves/feet not flush on y=0.000 (bmin.y={bmin[1]:.5f})!"
 
-        # Top-level species root Node3D at exact origin [0, 0, 0]
         sp_root_idx = len(nodes)
         root_indices.append(sp_root_idx)
         nodes.append({'name': sname, 'translation': [0.0, 0.0, 0.0], 'children': []})
 
-        # Create 23 skeleton joint nodes under sp_root_idx
         joint_node_indices = []
         for bi, bname in enumerate(BONE_NAMES):
             pa = BONE_PARENTS[bi]
@@ -1580,12 +2857,11 @@ def build():
             else:
                 nodes[joint_node_indices[pa]].setdefault('children', []).append(joint_node_indices[bi])
 
-        # Inverse bind matrices (identity rotation, -jpos translation -> column-major MAT4 for glTF)
         ibm = np.zeros((len(BONE_NAMES), 4, 4), dtype=np.float32)
         for bi in range(len(BONE_NAMES)):
             m4 = np.eye(4, dtype=np.float32)
             m4[:3, 3] = -jpos[bi].astype(np.float32)
-            ibm[bi] = m4.T  # glTF column-major storage
+            ibm[bi] = m4.T
         skin_idx = len(skins)
         skins.append({
             'name': f"{sname}_Skeleton",
@@ -1594,29 +2870,25 @@ def build():
             'inverseBindMatrices': g.acc(ibm.reshape(-1, 16), 'MAT4'),
         })
 
-        # Mesh primitive
-        idx_dt = np.uint16 if len(P) < 65536 else np.uint32
-        attrs = {
-            'POSITION':   g.acc(P, 'VEC3', 34962, minmax=True),
-            'NORMAL':     g.acc(N, 'VEC3', 34962),
-            'TEXCOORD_0': g.acc(UV, 'VEC2', 34962),
-            'JOINTS_0':   g.acc(JT, 'VEC4', 34962),
-            'WEIGHTS_0':  g.acc(WT, 'VEC4', 34962, normalized=True),
-        }
-        mesh_idx = len(meshes)
-        meshes.append({
-            'name': f"{sname}_Mesh",
-            'primitives': [{
-                'attributes': attrs,
-                'indices': g.acc(TRI.reshape(-1).astype(idx_dt), 'SCALAR', 34963),
-                'material': 0,
-            }],
-        })
+        mesh_idx = _emit_skinned_mesh(g, meshes, f"{sname}_Mesh", sp['mesh'])
         mesh_node_idx = len(nodes)
         nodes.append({'name': f"{sname}_Mesh", 'mesh': mesh_idx, 'skin': skin_idx})
         nodes[sp_root_idx]['children'].append(mesh_node_idx)
 
-        # HitchSocket child Node3D directly under species root at exact metric hitch height!
+        # Emit detachable regional Slot_Tack_* skinned child meshes sharing exact same Skeleton3D!
+        tack_info = []
+        for tack_name, tack_tuple in sp.get('tack_slots', {}).items():
+            t_mesh_idx = _emit_skinned_mesh(g, meshes, tack_name, tack_tuple)
+            t_node_idx = len(nodes)
+            nodes.append({
+                'name': tack_name,
+                'mesh': t_mesh_idx,
+                'skin': skin_idx,
+                'extras': {'tack_slot': True, 'species': sname},
+            })
+            nodes[sp_root_idx]['children'].append(t_node_idx)
+            tack_info.append(f"{tack_name}({len(tack_tuple[5])}t)")
+
         hitch_node_idx = len(nodes)
         nodes.append({
             'name': 'HitchSocket',
@@ -1625,16 +2897,16 @@ def build():
         })
         nodes[sp_root_idx]['children'].append(hitch_node_idx)
 
-        bmin, bmax = P.min(axis=0), P.max(axis=0)
+        t_str = (" | tack: " + ", ".join(tack_info)) if tack_info else ""
         print(f"  {sname:16s} | {n_tris:4d} tris ({len(P):4d} verts) | "
-              f"y=[{bmin[1]:+.4f}..{bmax[1]:+.3f}]m | z=[{bmin[2]:+.2f}..{bmax[2]:+.2f}]m | "
-              f"HitchSocket={sp['hitch']}")
+              f"x=[{bmin[0]:+.2f}..{bmax[0]:+.2f}]m | y=[{bmin[1]:+.4f}..{bmax[1]:+.3f}]m | "
+              f"z=[{bmin[2]:+.2f}..{bmax[2]:+.2f}]m ({bmax[2]-bmin[2]:.2f}m L){t_str}")
 
-    # Author walk & idle_graze animations across all 4 species
+    # Author walk, idle_graze, and trot animations across all 7 species
     walk_t, walk_tracks = make_walk_clip(species_list)
     graze_t, graze_tracks = make_idle_graze_clip(species_list)
+    trot_t, trot_tracks = make_trot_clip(species_list)
 
-    # Verify graze muzzle height for every species at mid-graze (t ~ 1.8 s)
     mid_f = int(np.argmin(np.abs(graze_t - 1.80)))
     for sp in species_list:
         sname = sp['name']
@@ -1649,7 +2921,6 @@ def build():
             rloc = glbio.quat_mat(rots_g[bname][mid_f])
             Rw[bi] = rloc if pa < 0 else (Rw[pa] @ rloc)
             Pw[bi] = ptr_g[mid_f] if pa < 0 else (Pw[pa] + Rw[pa] @ (jpos[bi] - jpos[pa]))
-        # Deform head/muzzle vertices (weighted > 0.5 to Head)
         head_bi = BONE_IDX['Head']
         h_mask = np.any((JT == head_bi) & (WT > 0.35), axis=1)
         Vh = P_rest[h_mask]
@@ -1664,11 +2935,19 @@ def build():
         print(f"  {sname:16s} | idle_graze muzzle min_y at t=1.80s: {Vdef[:, 1].min():.3f} m")
 
     animations = []
-    for anim_name, anim_t, anim_tracks in (('walk', walk_t, walk_tracks), ('idle_graze', graze_t, graze_tracks)):
+    anim_specs = [
+        ('walk',       walk_t,  walk_tracks,  1.15),
+        ('idle_graze', graze_t, graze_tracks, 0.0),
+        ('trot',       trot_t,  trot_tracks,  2.80),
+    ]
+    for anim_name, anim_t, anim_tracks, spd in anim_specs:
         t_acc = g.acc(anim_t, 'SCALAR', minmax=True)
         samplers, channels = [], []
+        sp_speeds = {}
         for sp in species_list:
             sname = sp['name']
+            if anim_name == 'walk':
+                sp_speeds[sname] = sp.get('walk_speed', 1.15)
             rots_map, pelvis_tr = anim_tracks[sname]
             p_acc = g.acc(pelvis_tr, 'VEC3', minmax=True)
             samplers.append({'input': t_acc, 'output': p_acc, 'interpolation': 'LINEAR'})
@@ -1677,11 +2956,14 @@ def build():
                 q_acc = g.acc(rots_map[bname], 'VEC4')
                 samplers.append({'input': t_acc, 'output': q_acc, 'interpolation': 'LINEAR'})
                 channels.append({'sampler': len(samplers) - 1, 'target': {'node': bone_node_map[(sname, bname)], 'path': 'rotation'}})
+        ext = {'loop': True, 'speed_mps': spd}
+        if sp_speeds:
+            ext['species_speed_mps'] = sp_speeds
         animations.append({
             'name': anim_name,
             'channels': channels,
             'samplers': samplers,
-            'extras': {'loop': True, 'speed_mps': 1.15 if anim_name == 'walk' else 0.0},
+            'extras': ext,
         })
 
     g.j['nodes'] = nodes
@@ -1692,13 +2974,14 @@ def build():
     g.j['scene'] = 0
 
     glb_bytes = g.bytes()
+    assert len(glb_bytes) <= 5 * 1024 * 1024, f"fauna_rigged.glb size {len(glb_bytes)} exceeds 5.0 MiB!"
     out_pieces = os.path.join(CHAR_DIR, 'pieces', 'vehicles', 'fauna_rigged.glb')
     out_godot = os.path.join(REPO_ROOT, 'godot', 'data', 'vehicles', 'fauna_rigged.glb')
     for p in (out_pieces, out_godot):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, 'wb') as fh:
             fh.write(glb_bytes)
-    print(f"Wrote {out_pieces} and {out_godot} ({len(glb_bytes) / 1e6:.2f} MB, {len(animations)} animations).")
+    print(f"Wrote {out_pieces} and {out_godot} ({len(glb_bytes) / (1024*1024):.2f} MiB, {len(animations)} animations).")
 
 
 if __name__ == '__main__':

@@ -63,16 +63,32 @@ const TN_DRESS={
   cover:{key:'ripstop',cols:[0xc8a860,0xbc9c58]},alt:[0x1c1a18],pattern:'border',band:'patEter',lining:'patEter',
   valance:{cols:[0x1c1a18,0x24201c],tassels:0xd8b060},pole:{key:'wood',col:0x2a2420},finial:{kind:'ball',key:'brass',col:0xd8b060},
   emblem:'scroll',field:'#1c1a18',ink:'#d8b060',ink2:'#c8a860',door:'tieback',rope:0x6a5a40,stake:{key:'iron',col:0x3a3632},floor:{key:'rug',col:0x5a3a28},
-  wear:{new:3,worn:2,patched:0,ragged:0}}
+  wear:{new:3,worn:2,patched:0,ragged:0}},
+ jimjam:{name:'Jimjam (monsoon cotton)',culture:'jimjam',furn:'xanadu',
+  cover:{key:'stripe',cols:[0xe0902a,0xd88824]},alt:[0x2a3a6a],pattern:'stripes',band:'patIziz',lining:null,
+  valance:{cols:[0x3aa6a0,0x2f8f8a],tassels:0xd9a520},pole:{key:'carved',col:0x5a3a24},finial:{kind:'ball',key:'brass',col:0xc89a3a},
+  emblem:'wheel',field:'#a8322a',ink:'#d9a520',ink2:'#3aa6a0',door:'tieback',rope:0xb8a070,stake:{key:'bamboo',col:null},floor:{key:'mat',col:0xc8a868},
+  wear:{new:2,worn:3,patched:1,ragged:0}},
+ freeclans:{name:'Free Clans (greased wool and tartan)',culture:'rustic',furn:'republican',
+  cover:{key:'felt',cols:[0xd8d0b8,0xcfc6ac,0xe0d8c2]},alt:[0x8a2a2a,0x3a5a3a],pattern:'border',band:'patFelt',lining:null,
+  valance:{cols:[0x8a2a2a,0x3a5a3a],tassels:0xc88c38},pole:{key:'wood',col:0x5a402c},finial:{kind:'spear',key:'brass',col:0xc88c38},
+  emblem:'fir',field:'#3a5a3a',ink:'#c88c38',ink2:'#8a2a2a',door:'flap',rope:0x6a5438,stake:{key:'iron',col:0x3a3632},floor:{key:'rug',col:0x8a2a2a},
+  wear:{new:1,worn:3,patched:2,ragged:0}},
+ yuni:{name:'Yuni Rangers (ochre oilskin)',culture:'yuni',furn:'nomad',
+  cover:{key:'tarp',cols:[0xc89848,0xbc8c3e,0xd2a252]},alt:[0x24201c],pattern:'border',band:'patFret',lining:'patFret',
+  valance:{cols:[0x24201c,0xebe4d4],tassels:0xb8522a},pole:{key:'wood',col:0x4a3828},finial:{kind:'spear',key:'iron',col:0x3a3632},
+  emblem:'hyperboloid',field:'#c89848',ink:'#1e1c1a',ink2:'#f0ece0',door:'roll',rope:0x8a7454,stake:{key:'iron',col:0x3a3632},floor:{key:'mat',col:0xb89868},
+  wear:{new:2,worn:3,patched:1,ragged:0}}
 };
 for(const k in TN_DRESS)TN_DRESS[k].key=k;
 /* culture keys (core/tags, the catalog, core/sockets packs, core/camp) that name a preset */
 const TN_DRESS_ALIAS={nomad:'desert','desert-nomad':'desert','desert-nomads':'desert',ashnomad:'ash','ash-nomad':'ash','ash-nomads':'ash',
  republic:'republican',highlands:'republican',rustic:'republican','ringsea-islander':'islander',islanders:'islander',hykkousoi:'islander',
  'post-apoc':'postapoc',scrap:'postapoc',screamer:'postapoc','beast-riders':'beast-rider',beastriders:'beast-rider',lizardmen:'beast-rider',
- izani:'iziz',talia:'iziz',pylon:'iziz',eternians:'eternian',sultanate:'xanadu'};
+ izani:'iziz',talia:'iziz',pylon:'iziz',eternians:'eternian',sultanate:'xanadu',
+ 'jim-jam':'jimjam','free-clans':'freeclans',ardent:'freeclans',sahelian:'yuni',geomancer:'yuni',order:'yuni'};
 /* the order the sheet's dress row shows them */
-const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','islander','postapoc','eternian'];
+const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','islander','postapoc','eternian','jimjam','freeclans','yuni'];
 function tnDress(c){if(c&&typeof c==='object')return c;const k=c==null?'generic':String(c);
  if(TN_DRESS[k])return TN_DRESS[k];if(TN_DRESS_ALIAS[k])return TN_DRESS[TN_DRESS_ALIAS[k]];
  return Object.assign({},TN_DRESS.generic,{fallback:k});}

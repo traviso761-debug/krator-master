@@ -18,7 +18,8 @@ FURN_CULTURE('jimjam', { name: 'Jimjam', pack: null, influences: 'Indo-Saracenic
     canvasCream: 0xe8d7b1, canvasRed: 0xa83a30, turquoise: 0x3aa6a0, ink: 0x282321, slate: 0x2f3440,
     teak: 0x5a3a24, teakLight: 0x8a5a34, rosewood: 0x4a2418, cane: 0xc8a868, ropeJute: 0xb8a070, brass: 0xc89a3a,
     cotton: 0xf0e8d8, silkSaffron: 0xe0902a, silkIndigo: 0x2a3a6a, silkRose: 0xc04a5a, paperPalm: 0xd8c48a, pearl: 0xe8e4dc,
-    flame: 0xffb04a, ember: 0xff641c, ghee: 0xf0d890, water: 0x378d94, rice: 0xf0ead8
+    flame: 0xffb04a, ember: 0xff641c, ghee: 0xf0d890, water: 0x378d94, rice: 0xf0ead8,
+    emerald: 0x249664, alabaster: 0xf4eee0, electricWarm: 0xffeba8, bronzeArdent: 0xb87c2c, pulpWhite: 0xebe4d4, bambooGold: 0xc4a25a
   } });
 /* END PALETTE */
 /* the city's emblem, three interlocking wheels (the sun's, the Week's and the Thirteen's), painted on a canvas */
@@ -385,5 +386,541 @@ FURN({
       JIMJAM_FX.wheels(g, W, H, W / 2, H * 0.45, W * 0.42, gold, W * 0.022);
       g.fillStyle = gold; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(W * (0.38 + i * 0.12), H * 0.82, W * 0.03, 0, Math.PI * 2); g.fill(); }   /* the three small wheels that end a sentence */
     }, 'cloth');
+  }
+});
+
+/* ---------------------------------------------------------------- landmarks, palace and observatories (FURNITURE.md NEW) */
+function jjJamtokkuGrid(g, x0, y0, w, h, cols, rows, col, lw) {
+  g.strokeStyle = col; g.lineWidth = lw;
+  const cw = w / cols, ch = h / rows;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const bx = x0 + c * cw + cw * 0.12, by = y0 + r * ch + ch * 0.12, bw = cw * 0.76, bh = ch * 0.76;
+    g.strokeRect(bx, by, bw, bh);
+    g.beginPath();
+    g.arc(bx + bw * 0.5, by + bh * 0.5, Math.min(bw, bh) * 0.26, 0.3, 4.9);
+    g.stroke();
+  }
+}
+
+FURN({
+  key: 'jimjam_common_desk', name: 'Sloped Jamtokku reckoning desk', culture: 'jimjam', tier: 'common', type: 'desk', role: 'desk', setting: 'indoor',
+  rooms: ['study', 'library', 'school', 'hall', 'living'], anchor: 'floor', clearance: { front: 0.7 },
+  materials: ['timber', 'bronze', 'cloth', 'rope'], w: 1.15, d: 0.65, h: 0.82, variants: 1,
+  build: function (F) {
+    /* turned teak legs, mortised stretcher rails, pigeonhole gallery, sloped reckoning lid, palm-leaf ola bundle & brass inkwell */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      F.lathe(sx * 0.50, 0, sz * 0.25, [[0.042, 0], [0.028, 0.09], [0.044, 0.28], [0.032, 0.48], [0.042, 0.54]], 0, F.col('teak'), 'wood', { nu: 10 });
+    }
+    for (const sx of [-1, 1]) F.rod(sx * 0.50, 0.14, -0.25, sx * 0.50, 0.14, 0.25, 0.018, F.col('teakLight'), 'wood');
+    F.rod(-0.50, 0.14, 0, 0.50, 0.14, 0, 0.020, F.col('teakLight'), 'wood');
+    F.box(0, 0.54, 0, 1.12, 0.12, 0.60, 0, F.col('teak'), 'wood');
+    const rw = F.css(F.col('rosewood')), br = F.css(F.col('brass')), tq = F.css(F.col('turquoise'));
+    F.decal(0, 0.555, 0.304, 0.86, 0.09, 0, 'jj-desk-apron-wheels', function (g, W, H) {
+      g.fillStyle = rw; g.fillRect(0, 0, W, H);
+      g.strokeStyle = tq; g.lineWidth = 2; g.strokeRect(3, 3, W - 6, H - 6);
+      JIMJAM_FX.wheels(g, W, H, W * 0.5, H * 0.52, H * 0.36, br, 1.8);
+    }, 'wood');
+    F.box(0, 0.66, -0.20, 1.14, 0.12, 0.22, 0, F.col('rosewood'), 'wood');
+    for (let p = -2; p <= 2; p++) F.box(p * 0.21, 0.67, -0.18, 0.018, 0.10, 0.18, 0, F.col('teakLight'), 'wood');
+    F.beam(0, 0.74, -0.09, 0, 0.66, 0.29, 1.12, 0.036, F.col('teakLight'), 'wood');
+    F.box(0, 0.665, 0.285, 1.12, 0.024, 0.02, 0, F.col('brass'), 'bronze');
+    /* corded palm-leaf almanac bundle, brass inkpot and stylus */
+    F.box(-0.16, 0.71, 0.08, 0.50, 0.032, 0.18, 0.04, F.col('paperPalm'), 'cloth');
+    F.box(-0.16, 0.742, 0.08, 0.51, 0.012, 0.02, 0.04, F.col('canvasRed'), 'rope');
+    F.lathe(0.38, 0.78, -0.20, [[0.036, 0], [0.042, 0.025], [0.026, 0.04]], 0, F.col('brass'), 'bronze', { nu: 10 });
+    F.rod(0.24, 0.785, -0.18, 0.44, 0.815, -0.15, 0.006, F.col('brass'), 'bronze');
+  }
+});
+FURN({
+  key: 'jimjam_common_counter', name: 'Banded-brick and marble assay counter', culture: 'jimjam', tier: 'common', type: 'counter', role: 'counter', setting: 'both',
+  rooms: ['shop', 'market', 'hall', 'store'], anchor: 'floor', clearance: { front: 0.9, back: 0.8 },
+  materials: ['stone', 'timber', 'bronze'], w: 2.2, d: 0.76, h: 1.04, variants: 1,
+  build: function (F) {
+    /* stepped Cut-marble plinth, Tudor/Indo-Saracenic banded flood-brick body, cusped marble arch panels, coin board & brass assay balance */
+    F.box(0, 0, 0, 2.18, 0.08, 0.74, 0, F.col('marbleVein'), 'stone');
+    F.box(0, 0.08, 0, 2.12, 0.80, 0.68, 0, F.col('brickRed'), 'stone');
+    for (let k = 0; k < 4; k++) F.box(0, 0.16 + k * 0.19, 0, 2.14, 0.042, 0.70, 0, F.col('brickYellow'), 'stone');
+    F.box(0, 0.88, 0, 2.20, 0.065, 0.76, 0, F.col('marble'), 'stone');
+    const mrb = F.css(F.col('marble')), brk = F.css(F.col('brickDeep')), brs = F.css(F.col('brass'));
+    for (let i = 0; i < 5; i++) {
+      const x = -0.80 + i * 0.40;
+      F.box(x, 0.24, 0.344, 0.24, 0.46, 0.016, 0, F.col('marble'), 'stone');
+    }
+    F.decal(0, 0.28, 0.355, 0.20, 0.38, 0, 'jj-assay-counter-seal', function (g, W, H) {
+      g.fillStyle = mrb; g.fillRect(0, 0, W, H);
+      g.strokeStyle = brk; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(6, H - 6); g.lineTo(6, H * 0.38); g.quadraticCurveTo(W * 0.5, 6, W - 6, H * 0.38); g.lineTo(W - 6, H - 6); g.closePath(); g.stroke();
+      JIMJAM_FX.wheels(g, W, H, W * 0.5, H * 0.58, W * 0.26, brs, 2.2);
+    }, 'stone');
+    /* grooved teak coin-reckoning board, stacked brass weights & two-pan balance */
+    F.box(-0.56, 0.945, 0.02, 0.46, 0.03, 0.30, 0, F.col('teak'), 'wood');
+    for (let c = 0; c < 4; c++) F.cyl(-0.70 + c * 0.09, 0.975, 0.02, 0.022, 0.02, 0, F.col('brass'), 'bronze');
+    F.lathe(0.56, 0.945, 0, [[0.055, 0], [0.02, 0.03], [0.014, 0.09]], 0, F.col('brass'), 'bronze', { nu: 12 });
+    F.rod(0.38, 1.03, 0, 0.74, 1.03, 0, 0.008, F.col('brass'), 'bronze');
+    for (const sx of [0.38, 0.74]) F.cyl(sx, 0.975, 0, 0.06, 0.015, 0, F.col('brass'), 'bronze');
+  }
+});
+FURN({
+  key: 'jimjam_common_table', name: 'Carved monsoon-timber dining table', culture: 'jimjam', tier: 'common', type: 'table', role: 'table', setting: 'both',
+  rooms: ['living', 'hall', 'kitchen', 'tavern', 'study'], anchor: 'floor', clearance: { front: 0.7, back: 0.7, left: 0.6, right: 0.6 },
+  materials: ['timber', 'bronze', 'stone'], w: 1.9, d: 0.96, h: 0.78, variants: 1,
+  build: function (F) {
+    /* fluted turned monsoon-teak legs with brass collars, carved lotus-frieze rosewood apron, marble hot-trivet & fluted brass lota */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const lx = sx * 0.82, lz = sz * 0.38;
+      F.cyl(lx, 0, lz, 0.052, 0.05, 0, F.col('brass'), 'bronze');
+      F.lathe(lx, 0.05, lz, [[0.058, 0], [0.038, 0.12], [0.066, 0.32], [0.044, 0.52], [0.06, 0.65]], 0, F.col('teak'), 'wood', { nu: 14, flute: { n: 8, amp: 0.04 } });
+      F.box(sx * 0.92, 0.715, sz * 0.45, 0.065, 0.055, 0.065, 0, F.col('brass'), 'bronze');
+    }
+    F.box(0, 0.62, 0, 1.72, 0.09, 0.82, 0, F.col('rosewood'), 'wood');
+    const rw = F.css(F.col('rosewood')), tk = F.css(F.col('teakLight')), br = F.css(F.col('brass'));
+    F.decal(0, 0.63, 0.414, 1.56, 0.07, 0, 'jj-dining-lotus-apron', function (g, W, H) {
+      g.fillStyle = rw; g.fillRect(0, 0, W, H);
+      g.strokeStyle = tk; g.lineWidth = 2;
+      for (let x = 16; x < W - 16; x += 26) { g.beginPath(); g.arc(x, H * 0.65, H * 0.42, Math.PI, 0); g.stroke(); }
+      g.fillStyle = br; for (let x = 16; x < W - 16; x += 52) { g.beginPath(); g.arc(x, H * 0.45, 3, 0, Math.PI * 2); g.fill(); }
+    }, 'wood');
+    F.box(0, 0.71, 0, 1.90, 0.065, 0.96, 0, F.col('teakLight'), 'wood');
+    F.box(0, 0.772, 0, 0.96, 0.008, 0.28, 0, F.col('marble'), 'stone');
+  }
+});
+FURN({
+  key: 'jimjam_common_electric_lamp', name: 'Caged brass vault electric lamp', culture: 'jimjam', tier: 'common', type: 'lamp', role: 'lamp', setting: 'indoor',
+  rooms: ['study', 'library', 'store', 'hall'], anchor: 'floor', clearance: { front: 0.4 },
+  materials: ['bronze', 'stone', 'glass', 'emissive', 'metal'], w: 0.46, d: 0.46, h: 1.56, variants: 1,
+  build: function (F) {
+    /* stepped Cut-marble & brass foot, turned standard with rotary switch box, 6-rib wire cage, quartz cylinder & scalloped shade */
+    F.box(0, 0, 0, 0.42, 0.07, 0.42, 0, F.col('marble'), 'stone');
+    F.box(0, 0.07, 0, 0.32, 0.03, 0.32, 0, F.col('marbleVein'), 'stone');
+    F.lathe(0, 0.10, 0, [[0.14, 0], [0.08, 0.09], [0.032, 0.20], [0.028, 1.08], [0.095, 1.15]], 0, F.col('brass'), 'bronze', { nu: 14 });
+    F.box(0, 0.92, 0.035, 0.06, 0.08, 0.04, 0, F.col('slate'), 'metal');
+    F.cyl(0, 1.25, 0, 0.075, 0.20, 0, F.col('electricWarm'), 'glow');
+    F.cyl(0, 1.24, 0, 0.095, 0.22, 0, F.col('pearl'), 'glass');
+    for (const ry of [1.25, 1.45]) {
+      const ring = [];
+      for (let i = 0; i <= 16; i++) { const a = i * F.TAU / 16; ring.push([Math.cos(a) * 0.125, ry, Math.sin(a) * 0.125]); }
+      F.tube(ring, 0.006, F.col('brass'), 'bronze', { seg: 6 });
+    }
+    for (let k = 0; k < 6; k++) {
+      const a = k * F.TAU / 6;
+      F.rod(Math.cos(a) * 0.125, 1.24, Math.sin(a) * 0.125, Math.cos(a) * 0.125, 1.47, Math.sin(a) * 0.125, 0.006, F.col('brass'), 'bronze');
+    }
+    F.lathe(0, 1.46, 0, [[0.19, 0], [0.13, 0.05], [0.04, 0.09], [0.02, 0.10]], 0, F.col('brass'), 'bronze', { nu: 16, lobes: { n: 8, amp: 0.04 } });
+    F.lamp(0, 1.35, 0, 0.75, 7);
+  }
+});
+FURN({
+  key: 'jimjam_common_paper_vat', name: 'Monsoon rag-pulp vat and bamboo deckles', culture: 'jimjam', tier: 'common', type: 'workstation', setting: 'both', job: 'scribing',
+  rooms: ['workshop', 'yard', 'court'], anchor: 'floor', clearance: { front: 0.9 },
+  materials: ['stone', 'timber', 'bamboo', 'cloth', 'bronze'], w: 1.65, d: 1.05, h: 0.96, variants: 1,
+  build: function (F) {
+    /* banded flood-brick maceration vat with bronze drain cock, teak coping, milky rag-pulp bath, bamboo deckle & couched paper post */
+    F.box(0, 0, 0, 1.58, 0.74, 0.98, 0, F.col('brickRed'), 'stone');
+    for (const by of [0.20, 0.48]) F.box(0, by, 0, 1.60, 0.045, 1.00, 0, F.col('brickYellow'), 'stone');
+    F.rod(0, 0.18, 0.48, 0, 0.16, 0.52, 0.024, F.col('brass'), 'bronze');
+    F.box(0, 0.74, 0, 1.65, 0.065, 1.05, 0, F.col('teak'), 'wood');
+    F.box(0, 0.72, 0, 1.40, 0.06, 0.80, 0, F.col('pulpWhite'), 'cloth');
+    F.rod(-0.56, 0.76, -0.34, -0.18, 0.92, 0.12, 0.018, F.col('teakLight'), 'wood');
+    /* bamboo laid-mould deckle resting on bridge slats + felt-interleaved kauntavan stack under marble stone */
+    F.box(-0.22, 0.805, 0, 0.12, 0.025, 1.02, 0, F.col('teakLight'), 'wood');
+    F.box(-0.22, 0.83, 0, 0.54, 0.045, 0.42, 0.08, F.col('bambooGold'), 'bamboo');
+    for (let s = -3; s <= 3; s++) F.rod(-0.44, 0.86, s * 0.05, 0.0, 0.86, s * 0.05 + 0.03, 0.005, F.col('bambooGold'), 'bamboo');
+    F.box(-0.22, 0.875, 0, 0.44, 0.016, 0.34, 0.08, F.col('cotton'), 'cloth');
+    for (let p = 0; p < 4; p++) {
+      F.box(0.48, 0.805 + p * 0.03, 0, 0.44, 0.022, 0.62, 0, F.col(p % 2 ? 'canvasRed' : 'paperPalm'), 'cloth');
+    }
+    F.box(0.48, 0.925, 0, 0.24, 0.03, 0.34, 0, F.col('marble'), 'stone');
+  }
+});
+FURN({
+  key: 'jimjam_common_almanac_press', name: 'Royal Almanac woodblock screw press', culture: 'jimjam', tier: 'common', type: 'workstation', setting: 'indoor', job: 'scribing',
+  rooms: ['workshop', 'study', 'library', 'temple'], anchor: 'floor', clearance: { front: 1.0, left: 0.5, right: 0.5 },
+  materials: ['timber', 'bronze', 'stone', 'cloth'], w: 1.45, d: 1.05, h: 1.92, variants: 1,
+  build: function (F) {
+    /* mortised teak press cheeks with winter-stay braces, rosewood coffin bed, Cut-marble stone, inked Jamtokku block & bronze screw */
+    for (const sx of [-1, 1]) {
+      F.box(sx * 0.56, 0, 0, 0.14, 0.10, 0.98, 0, F.col('teak'), 'wood');
+      F.box(sx * 0.56, 0.10, -0.06, 0.13, 1.72, 0.15, 0, F.col('teak'), 'wood');
+      F.beam(sx * 0.56, 0.10, 0.38, sx * 0.56, 0.72, -0.02, 0.08, 0.08, F.col('teakLight'), 'wood');
+    }
+    F.box(0, 0.74, 0.04, 1.34, 0.08, 0.92, 0, F.col('rosewood'), 'wood');
+    F.box(-0.08, 0.82, 0.08, 0.74, 0.05, 0.54, 0, F.col('marble'), 'stone');
+    F.box(-0.08, 0.87, 0.08, 0.60, 0.03, 0.42, 0, F.col('paperPalm'), 'cloth');
+    /* carved Jamtokku woodblock & थ्री-व्हील्स banner header on crosshead */
+    const tk = F.css(F.col('teak')), gd = F.css(F.col('gold')), pm = F.css(F.col('paperPalm'));
+    F.box(0, 1.70, -0.06, 1.38, 0.15, 0.22, 0, F.col('teak'), 'wood');
+    F.box(0, 1.85, -0.06, 0.84, 0.06, 0.24, 0, F.col('rosewood'), 'wood');
+    F.decal(0, 1.715, 0.054, 0.92, 0.12, 0, 'jj-almanac-press-head', function (g, W, H) {
+      g.fillStyle = tk; g.fillRect(0, 0, W, H);
+      jjJamtokkuGrid(g, W * 0.08, H * 0.12, W * 0.34, H * 0.76, 4, 1, pm, 2);
+      JIMJAM_FX.wheels(g, W, H, W * 0.5, H * 0.52, H * 0.38, gd, 2);
+      jjJamtokkuGrid(g, W * 0.58, H * 0.12, W * 0.34, H * 0.76, 4, 1, pm, 2);
+    }, 'wood');
+    F.lathe(0, 1.12, -0.06, [[0.065, 0], [0.048, 0.12], [0.062, 0.24], [0.048, 0.36], [0.062, 0.48], [0.055, 0.58]], 0, F.col('brass'), 'bronze', { nu: 14 });
+    F.box(0, 1.06, -0.06, 0.68, 0.06, 0.50, 0, F.col('teakLight'), 'wood');
+    F.rod(-0.62, 1.34, -0.18, 0.62, 1.34, 0.18, 0.022, F.col('brass'), 'bronze');
+    for (const sx of [-1, 1]) F.ball(sx * 0.62, 1.34, sx * 0.18, 0.048, F.col('brass'), 'bronze');
+    /* ink brayer & freshly pulled almanac sheets */
+    F.rod(0.46, 0.84, 0.18, 0.46, 0.84, 0.36, 0.028, F.col('ink'), 'cloth');
+    F.box(0.46, 0.24, 0.06, 0.34, 0.16, 0.44, 0, F.col('paperPalm'), 'cloth');
+  }
+});
+FURN({
+  key: 'jimjam_court_strongbox', name: 'Double-keyed teak and brass treasury strongbox', culture: 'jimjam', tier: 'court', type: 'storage', role: 'strongbox', setting: 'indoor',
+  rooms: ['store', 'study', 'hall'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['timber', 'bronze', 'metal', 'gold'], w: 1.18, d: 0.64, h: 0.72, variants: 1,
+  build: function (F) {
+    /* forged iron corner feet, rosewood chest bound in 5 riveted slate-iron straps, brass handles & twin-keyed Three-Wheels lockplate */
+    for (const sx of [-0.50, 0.50]) for (const sz of [-0.24, 0.24]) F.box(sx, 0, sz, 0.14, 0.08, 0.14, 0, F.col('slate'), 'metal');
+    F.box(0, 0.08, -0.01, 1.12, 0.53, 0.60, 0, F.col('rosewood'), 'wood');
+    F.box(0, 0.61, -0.01, 1.16, 0.09, 0.62, 0, F.col('teak'), 'wood');
+    for (const x of [-0.48, -0.24, 0, 0.24, 0.48]) {
+      F.box(x, 0.08, -0.01, 0.042, 0.63, 0.625, 0, F.col('slate'), 'metal');
+      for (let r = 0; r < 4; r++) F.ball(x, 0.15 + r * 0.13, 0.305, 0.012, F.col('brass'), 'bronze');
+    }
+    for (const sx of [-1, 1]) {
+      const hnd = [];
+      for (let i = 0; i <= 12; i++) { const a = i * F.TAU / 12; hnd.push([sx * 0.57, 0.36 + Math.sin(a) * 0.06, Math.cos(a) * 0.06]); }
+      F.tube(hnd, 0.012, F.col('brass'), 'bronze', { seg: 6 });
+    }
+    const br = F.css(F.col('brass')), gd = F.css(F.col('gold')), sl = F.css(F.col('slate'));
+    F.box(0, 0.30, 0.295, 0.42, 0.24, 0.02, 0, F.col('brass'), 'bronze');
+    F.decal(0, 0.31, 0.308, 0.38, 0.22, 0, 'jj-strongbox-double-lock', function (g, W, H) {
+      g.fillStyle = br; g.fillRect(0, 0, W, H);
+      g.strokeStyle = gd; g.lineWidth = 3; g.strokeRect(4, 4, W - 8, H - 8);
+      JIMJAM_FX.wheels(g, W, H, W * 0.5, H * 0.52, H * 0.30, gd, 2.2);
+      g.fillStyle = sl;
+      for (const kx of [0.22, 0.78]) {
+        g.beginPath(); g.arc(W * kx, H * 0.44, 5, 0, Math.PI * 2); g.fill();
+        g.fillRect(W * kx - 2.5, H * 0.44, 5, 12);
+      }
+    }, 'bronze');
+  }
+});
+FURN({
+  key: 'jimjam_court_dream_jali', name: 'Pierced Vellai-kal alabaster whispering jali', culture: 'jimjam', tier: 'court', type: 'screen', setting: 'indoor',
+  rooms: ['shrine', 'temple', 'hall', 'court'], anchor: 'floor', clearance: { front: 0.6, back: 0.6 },
+  materials: ['stone', 'gold', 'timber', 'bronze'], w: 2.1, d: 0.38, h: 2.28, variants: 1,
+  build: function (F) {
+    /* Cut-marble plinth, fluted rosewood piers, gilded Indo-Saracenic chhajja cornice & twin pierced alabaster whispering jali panels */
+    F.box(0, 0, 0, 2.08, 0.16, 0.36, 0, F.col('marble'), 'stone');
+    F.box(0, 0.16, 0, 2.00, 0.04, 0.30, 0, F.col('gold'), 'gold');
+    for (const sx of [-0.96, 0, 0.96]) {
+      F.box(sx, 0.20, 0, 0.12, 1.88, 0.16, 0, F.col('rosewood'), 'wood');
+      F.lathe(sx, 1.96, 0, [[0.08, 0], [0.11, 0.07], [0.09, 0.12]], 0, F.col('gold'), 'gold', { nu: 12 });
+    }
+    F.box(0, 2.08, 0, 2.10, 0.10, 0.28, 0, F.col('gold'), 'gold');
+    for (const kx of [-0.90, 0, 0.90]) F.lathe(kx, 2.18, 0, [[0.04, 0], [0.055, 0.04], [0.015, 0.10]], 0, F.col('gold'), 'gold', { nu: 10 });
+    const alb = F.css(F.col('alabaster')), drk = F.css(F.col('brickDark')), gld = F.css(F.col('gold'));
+    for (const sx of [-0.48, 0.48]) {
+      F.box(sx, 0.20, 0, 0.82, 1.86, 0.045, 0, F.col('alabaster'), 'stone');
+      for (const fz of [-1, 1]) {
+        F.decal(sx, 0.24, fz * 0.026, 0.76, 1.78, fz < 0 ? Math.PI : 0, 'jj-dream-jali-lattice', function (g, W, H) {
+          g.fillStyle = alb; g.fillRect(0, 0, W, H);
+          /* scalloped Mughal arch head & pierced octagonal star jali */
+          g.strokeStyle = gld; g.lineWidth = 4; g.strokeRect(6, 6, W - 12, H - 12);
+          g.fillStyle = drk;
+          for (let r = 0; r < 7; r++) for (let c = 0; c < 4; c++) {
+            const cx = W * (0.17 + c * 0.22), cy = H * (0.12 + r * 0.125);
+            if (Math.hypot(cx - W * 0.5, cy - H * 0.52) < W * 0.18) continue;
+            g.beginPath();
+            for (let k = 0; k < 8; k++) {
+              const a = k * Math.PI / 4, rad = k % 2 ? W * 0.042 : W * 0.075;
+              if (k === 0) g.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+              else g.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+            }
+            g.closePath(); g.fill();
+          }
+        }, 'stone');
+      }
+      /* brass whispering-aperture bezel at chest height */
+      F.cyl(sx, 1.16, 0, 0.11, 0.065, Math.PI / 2, F.col('brass'), 'bronze');
+    }
+  }
+});
+FURN({
+  key: 'jimjam_court_armillary', name: 'Brass and emerald Kauntavan armillary sphere', culture: 'jimjam', tier: 'court', type: 'monument', setting: 'both',
+  rooms: ['study', 'library', 'temple', 'hall', 'court'], anchor: 'floor', clearance: { front: 0.7, back: 0.7, left: 0.7, right: 0.7 },
+  materials: ['stone', 'bronze', 'gold', 'jade'], w: 1.05, d: 1.05, h: 1.86, variants: 1,
+  build: function (F) {
+    /* stepped marble & gold plinth, fluted baluster column, 4 scrolled horizon brackets, graduated celestial rings & emerald Kauntavan globe */
+    F.box(0, 0, 0, 0.80, 0.12, 0.80, 0, F.col('marble'), 'stone');
+    F.box(0, 0.12, 0, 0.64, 0.05, 0.64, 0, F.col('gold'), 'gold');
+    F.lathe(0, 0.17, 0, [[0.26, 0], [0.16, 0.14], [0.12, 0.58], [0.22, 0.72]], 0, F.col('marbleVein'), 'stone', { nu: 16, flute: { n: 12, amp: 0.03 } });
+    const cy = 1.34, R = 0.41;
+    for (let b = 0; b < 4; b++) {
+      const a = b * F.TAU / 4;
+      F.tube([[Math.cos(a) * 0.16, 0.89, Math.sin(a) * 0.16], [Math.cos(a) * 0.36, 1.06, Math.sin(a) * 0.36], [Math.cos(a) * (R + 0.06), cy, Math.sin(a) * (R + 0.06)]], 0.016, F.col('bronzeArdent'), 'bronze', { seg: 6 });
+    }
+    const eq = [];
+    for (let i = 0; i <= 28; i++) { const a = i * F.TAU / 28; eq.push([Math.cos(a) * (R + 0.06), cy, Math.sin(a) * (R + 0.06)]); }
+    F.tube(eq, 0.020, F.col('brass'), 'bronze', { seg: 6 });
+    for (let m = 0; m < 4; m++) {
+      const pts = [], tilt = m * 0.48, rad = m === 3 ? R * 0.72 : R;
+      for (let i = 0; i <= 24; i++) {
+        const a = i * F.TAU / 24, x0 = Math.cos(a) * rad, y0 = Math.sin(a) * rad;
+        pts.push([x0 * Math.cos(tilt), cy + y0 * (m === 3 ? 0.82 : 1), x0 * Math.sin(tilt)]);
+      }
+      F.tube(pts, m === 0 ? 0.018 : 0.013, m === 0 ? F.col('gold') : F.col('brass'), m === 0 ? 'gold' : 'bronze', { seg: 6 });
+    }
+    F.rod(-0.24, cy - 0.36, 0, 0.24, cy + 0.47, 0, 0.012, F.col('gold'), 'gold');
+    F.ball(0.24, cy + 0.47, 0, 0.032, F.col('gold'), 'gold');
+    F.ball(0, cy, 0, 0.085, F.col('emerald'), 'jade');
+  }
+});
+FURN({
+  key: 'jimjam_court_map_table', name: 'Inlaid stone table of the handu land grid', culture: 'jimjam', tier: 'court', type: 'table', setting: 'indoor',
+  rooms: ['study', 'library', 'hall', 'court'], anchor: 'floor', clearance: { front: 0.8, back: 0.8, left: 0.7, right: 0.7 },
+  materials: ['stone', 'timber', 'bronze', 'gold', 'ceramic'], w: 2.2, d: 1.35, h: 0.88, variants: 1,
+  build: function (F) {
+    /* fluted rosewood legs on marble shoes, carved teak frieze, Cut-marble top inlaid with turquoise Lake, brass handu grid & gold landmarks */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const lx = sx * 0.92, lz = sz * 0.50;
+      F.box(lx, 0, lz, 0.20, 0.08, 0.20, 0, F.col('marble'), 'stone');
+      F.lathe(lx, 0.08, lz, [[0.085, 0], [0.06, 0.16], [0.082, 0.38], [0.065, 0.58], [0.09, 0.62]], 0, F.col('rosewood'), 'wood', { nu: 14, flute: { n: 8, amp: 0.04 } });
+    }
+    F.box(0, 0.68, 0, 2.08, 0.10, 1.24, 0, F.col('teak'), 'wood');
+    const tk = F.css(F.col('teak')), gd = F.css(F.col('gold')), tq = F.css(F.col('turquoise'));
+    F.decal(0, 0.69, 0.624, 1.84, 0.08, 0, 'jj-handu-frieze', function (g, W, H) {
+      g.fillStyle = tk; g.fillRect(0, 0, W, H);
+      g.strokeStyle = gd; g.lineWidth = 2; g.strokeRect(4, 4, W - 8, H - 8);
+      jjJamtokkuGrid(g, W * 0.08, H * 0.12, W * 0.84, H * 0.76, 12, 1, tq, 1.8);
+    }, 'wood');
+    F.box(0, 0.78, 0, 2.20, 0.065, 1.35, 0, F.col('marble'), 'stone');
+    F.box(-0.38, 0.845, 0, 1.10, 0.015, 0.98, 0, F.col('turquoise'), 'ceramic');
+    F.box(0.54, 0.845, 0, 0.76, 0.018, 0.98, 0, F.col('ochreWash'), 'stone');
+    for (let gx = -3; gx <= 3; gx++) F.box(gx * 0.28, 0.862, 0, 0.016, 0.01, 1.08, 0, F.col('brass'), 'bronze');
+    for (let gz = -2; gz <= 2; gz++) F.box(0, 0.862, gz * 0.24, 1.98, 0.01, 0.016, 0, F.col('brass'), 'bronze');
+    for (const [px, pz] of [[0.42, 0.12], [0.68, -0.18], [-0.14, 0.24]]) {
+      F.cone(px, 0.865, pz, 0.028, 0.015, 0, F.col('gold'), 'gold');
+    }
+    F.rod(-0.82, 0.868, -0.44, -0.42, 0.868, -0.36, 0.012, F.col('brass'), 'bronze');
+  }
+});
+FURN({
+  key: 'jimjam_court_gnomon_pillar', name: 'Cut-marble meridian gnomon and shadow-scale', culture: 'jimjam', tier: 'court', type: 'monument', setting: 'both',
+  rooms: ['plaza', 'court', 'temple', 'rooftop'], anchor: 'floor', clearance: { front: 0.9, back: 0.9 },
+  materials: ['stone', 'bronze', 'gold'], w: 1.1, d: 2.4, h: 2.65, variants: 1,
+  build: function (F) {
+    /* Cut-marble meridian shadow-bed with brass rule & 13 ticks, banded-brick pedestal w/ Jamtokku plaque, tapered marble obelisk & pierced gold sphere */
+    F.box(0, 0, 0, 1.06, 0.16, 2.36, 0, F.col('marble'), 'stone');
+    F.box(0, 0.16, 0.20, 0.36, 0.05, 1.88, 0, F.col('marbleVein'), 'stone');
+    F.box(0, 0.21, 0.20, 0.03, 0.012, 1.82, 0, F.col('brass'), 'bronze');
+    for (let i = 0; i < 13; i++) F.box(0, 0.21, -0.66 + i * 0.145, i % 3 === 0 ? 0.28 : 0.18, 0.012, 0.016, 0, F.col(i === 6 ? 'gold' : 'brass'), i === 6 ? 'gold' : 'bronze');
+    F.box(0, 0.16, -0.82, 0.66, 0.36, 0.66, 0, F.col('brickRed'), 'stone');
+    F.box(0, 0.32, -0.82, 0.68, 0.05, 0.68, 0, F.col('brickYellow'), 'stone');
+    const br = F.css(F.col('brass')), gd = F.css(F.col('gold')), ik = F.css(F.col('ink'));
+    F.decal(0, 0.19, -0.485, 0.46, 0.26, 0, 'jj-gnomon-ephemeris-plate', function (g, W, H) {
+      g.fillStyle = br; g.fillRect(0, 0, W, H);
+      g.strokeStyle = gd; g.lineWidth = 3; g.strokeRect(4, 4, W - 8, H - 8);
+      jjJamtokkuGrid(g, W * 0.10, H * 0.16, W * 0.80, H * 0.68, 5, 2, ik, 2);
+    }, 'bronze');
+    F.frustum(0, 0.52, -0.82, 0.24, 0.14, 1.80, 0, F.col('marble'), 'stone', 8);
+    F.lathe(0, 2.32, -0.82, [[0.18, 0], [0.13, 0.06], [0.16, 0.10]], 0, F.col('gold'), 'gold', { nu: 14, lobes: { n: 8, amp: 0.05 } });
+    const ring = [];
+    for (let i = 0; i <= 20; i++) { const a = i * F.TAU / 20; ring.push([Math.cos(a) * 0.11, 2.53 + Math.sin(a) * 0.11, -0.82]); }
+    F.tube(ring, 0.016, F.col('gold'), 'gold', { seg: 6 });
+    F.rod(-0.12, 2.53, -0.82, 0.12, 2.53, -0.82, 0.008, F.col('brass'), 'bronze');
+  }
+});
+FURN({
+  key: 'jimjam_court_bath_pool', name: 'Stepped brick-and-marble lotus bath basin', culture: 'jimjam', tier: 'court', type: 'fountain', setting: 'both',
+  rooms: ['bath', 'court', 'garden', 'hall'], anchor: 'floor', clearance: { front: 0.9, back: 0.6, left: 0.6, right: 0.6 },
+  materials: ['stone', 'glass', 'foliage', 'gold', 'bronze'], w: 2.8, d: 2.2, h: 0.68, variants: 1,
+  build: function (F) {
+    /* banded red/yellow brick & Cut-marble ghat tank, 4 gold kalasha corner finials, submerged steps, bronze makara spout & floating lotuses */
+    for (const sx of [-1, 1]) {
+      F.box(sx * 1.24, 0, 0, 0.32, 0.52, 2.20, 0, F.col('brickRed'), 'stone');
+      F.box(sx * 1.24, 0.26, 0, 0.33, 0.05, 2.21, 0, F.col('brickYellow'), 'stone');
+      F.box(sx * 1.24, 0.52, 0, 0.36, 0.07, 2.20, 0, F.col('marble'), 'stone');
+    }
+    for (const sz of [-1, 1]) {
+      F.box(0, 0, sz * 0.94, 2.16, 0.52, 0.32, 0, F.col('brickRed'), 'stone');
+      F.box(0, 0.26, sz * 0.94, 2.17, 0.05, 0.33, 0, F.col('brickYellow'), 'stone');
+      F.box(0, 0.52, sz * 0.94, 2.80, 0.07, 0.36, 0, F.col('marble'), 'stone');
+    }
+    for (const sx of [-1.24, 1.24]) for (const sz of [-0.94, 0.94]) {
+      F.lathe(sx, 0.59, sz, [[0.05, 0], [0.065, 0.04], [0.02, 0.085]], 0, F.col('gold'), 'gold', { nu: 12 });
+    }
+    F.box(0, 0.12, 0.52, 2.02, 0.14, 0.34, 0, F.col('marbleVein'), 'stone');
+    F.box(0, 0.26, 0.66, 2.02, 0.10, 0.18, 0, F.col('marble'), 'stone');
+    F.box(0, 0.38, 0, 2.14, 0.06, 1.54, 0, F.col('water'), 'glass');
+    F.tube([[0, 0.59, -0.94], [0, 0.64, -0.82], [0, 0.52, -0.68]], 0.032, F.col('brass'), 'bronze', { seg: 8 });
+    for (const [lx, lz] of [[-0.56, -0.18], [0.48, -0.12], [-0.12, 0.22]]) {
+      F.cyl(lx, 0.44, lz, 0.13, 0.016, 0, F.col('turquoise'), 'leafy');
+      F.lathe(lx, 0.455, lz, [[0.02, 0], [0.065, 0.035], [0.03, 0.06]], 0, F.col('silkRose'), 'leafy', { nu: 10, lobes: { n: 8, amp: 0.15 } });
+    }
+  }
+});
+FURN({
+  key: 'jimjam_court_chronograph', name: 'Electric-regulated quartz astronomical chronograph', culture: 'jimjam', tier: 'court', type: 'workstation', setting: 'indoor',
+  rooms: ['study', 'library', 'hall'], anchor: 'wall', clearance: { front: 0.8 },
+  materials: ['timber', 'bronze', 'glass', 'emissive', 'stone', 'gold'], w: 0.96, d: 0.54, h: 1.98, variants: 1,
+  build: function (F) {
+    /* Cut-marble foot, rosewood regulator case, 13-hour Companion & Three-Wheels astronomical dial decal, gridiron pendulum & quartz coil */
+    F.box(0, 0, -0.02, 0.94, 0.16, 0.50, 0, F.col('marble'), 'stone');
+    F.box(0, 0.16, -0.04, 0.86, 1.66, 0.44, 0, F.col('rosewood'), 'wood');
+    for (const sx of [-0.40, 0.40]) F.lathe(sx, 0.20, 0.18, [[0.035, 0], [0.028, 1.56], [0.04, 1.60]], 0, F.col('teakLight'), 'wood', { nu: 10 });
+    /* lower pendulum chamber: quartz impulse solenoid, brass gridiron rods, bob & glass door */
+    F.box(0, 0.24, 0.02, 0.24, 0.08, 0.14, 0, F.col('brass'), 'bronze');
+    for (const rx of [-0.025, 0, 0.025]) F.rod(rx, 1.18, 0.02, rx + 0.04, 0.44, 0.02, 0.006, F.col('brass'), 'bronze');
+    F.ell(0.04, 0.42, 0.02, 0.095, 0.095, 0.024, 0, F.col('gold'), 'gold');
+    F.box(0, 0.26, 0.19, 0.64, 0.88, 0.015, 0, F.col('pearl'), 'glass');
+    /* upper 13-division Jamtokku astronomical dial */
+    const alb = F.css(F.col('alabaster')), brs = F.css(F.col('brass')), gld = F.css(F.col('gold')),
+      idg = F.css(F.col('silkIndigo')), tq = F.css(F.col('turquoise'));
+    F.decal(0, 1.22, 0.19, 0.56, 0.54, 0, 'jj-chronograph-13-dial', function (g, W, H) {
+      g.fillStyle = idg; g.fillRect(0, 0, W, H);
+      const cx = W * 0.5, cy = H * 0.5, R = W * 0.44;
+      g.fillStyle = alb; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = brs; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+      for (let h = 0; h < 13; h++) {
+        const a = -Math.PI / 2 + h * Math.PI * 2 / 13;
+        g.beginPath(); g.moveTo(cx + Math.cos(a) * R * 0.78, cy + Math.sin(a) * R * 0.78);
+        g.lineTo(cx + Math.cos(a) * R * 0.95, cy + Math.sin(a) * R * 0.95); g.stroke();
+      }
+      g.fillStyle = tq; g.beginPath(); g.arc(cx, cy, R * 0.52, 0, Math.PI * 2); g.fill();
+      JIMJAM_FX.wheels(g, W, H, cx, cy, R * 0.36, gld, 2.2);
+      g.strokeStyle = idg; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R * 0.62, cy - R * 0.28); g.stroke();
+    }, 'stone');
+    F.box(0, 1.82, -0.02, 0.96, 0.09, 0.52, 0, F.col('teak'), 'wood');
+    F.ball(0, 1.935, -0.02, 0.042, F.col('electricWarm'), 'glow');
+    F.lamp(0, 1.90, 0.18, 0.55, 4);
+  }
+});
+FURN({
+  key: 'jimjam_court_telescope', name: "The Raja's Eye brass and emerald refractor", culture: 'jimjam', tier: 'court', type: 'monument', setting: 'indoor',
+  rooms: ['study', 'library', 'rooftop'], anchor: 'floor', clearance: { front: 1.2, back: 1.2, left: 1.0, right: 1.0 },
+  materials: ['stone', 'bronze', 'gold', 'jade'], w: 1.8, d: 2.35, h: 2.38, variants: 1,
+  build: function (F) {
+    /* stepped Cut-marble pier, octagonal Ardent-bronze equatorial mount, fork cradle, graduated gold setting circles, counterweight & emerald doublet refractor */
+    F.cyl(0, 0, 0, 0.66, 0.14, 0, F.col('marble'), 'stone');
+    F.cyl(0, 0.14, 0, 0.54, 0.06, 0, F.col('marbleVein'), 'stone');
+    F.frustum(0, 0.20, 0, 0.40, 0.25, 1.04, 0, F.col('bronzeArdent'), 'bronze', 8);
+    const ra = [];
+    for (let i = 0; i <= 20; i++) { const a = i * F.TAU / 20; ra.push([Math.cos(a) * 0.32, 1.25, Math.sin(a) * 0.32]); }
+    F.tube(ra, 0.016, F.col('gold'), 'gold', { seg: 6 });
+    for (const sx of [-0.23, 0.23]) F.box(sx, 1.24, 0, 0.09, 0.48, 0.28, 0, F.col('bronzeArdent'), 'bronze');
+    const dec = [];
+    for (let i = 0; i <= 20; i++) { const a = i * F.TAU / 20; dec.push([0.28, 1.56 + Math.sin(a) * 0.26, Math.cos(a) * 0.26]); }
+    F.tube(dec, 0.015, F.col('gold'), 'gold', { seg: 6 });
+    /* counterweight shaft & Ardent-bronze disc weight */
+    F.rod(0, 1.56, 0, -0.58, 1.18, 0, 0.022, F.col('brass'), 'bronze');
+    F.rod(-0.46, 1.26, 0, -0.38, 1.31, 0, 0.11, F.col('bronzeArdent'), 'bronze');
+    /* main brass optical tube, tube cradle rings, micrometer eyepiece, gold finder scope & emerald objective lens */
+    F.rod(0, 1.12, -1.00, 0, 2.22, 0.96, 0.135, F.col('brass'), 'bronze');
+    F.rod(0, 2.08, 0.71, 0, 2.25, 1.01, 0.15, F.col('bronzeArdent'), 'bronze');
+    F.rod(0, 1.12, -1.00, 0, 1.04, -1.12, 0.055, F.col('gold'), 'gold');
+    for (const [ty, tz] of [[1.44, -0.43], [1.72, 0.07]]) F.rod(0, ty - 0.02, tz - 0.035, 0, ty + 0.02, tz + 0.035, 0.152, F.col('gold'), 'gold');
+    F.rod(0.18, 1.32, -0.68, 0.18, 1.92, 0.42, 0.032, F.col('gold'), 'gold');
+    F.ball(0, 2.24, 1.00, 0.125, F.col('emerald'), 'jade');
+  }
+});
+FURN({
+  key: 'jimjam_court_bell_wheel', name: '13-hour Companion bronze gong-wheel and clepsydra', culture: 'jimjam', tier: 'court', type: 'monument', setting: 'indoor',
+  rooms: ['temple', 'hall', 'court'], anchor: 'floor', clearance: { front: 1.0, back: 0.8 },
+  materials: ['stone', 'timber', 'bronze', 'gold', 'glass'], w: 1.95, d: 1.15, h: 2.48, variants: 1,
+  build: function (F) {
+    /* Cut-marble plinth, carved teak temple standards with lotus corbels, 13-spoked bronze wheel of 13 tuned bells & brass clepsydra float-clock */
+    F.box(0, 0, 0, 1.92, 0.18, 1.12, 0, F.col('marble'), 'stone');
+    for (const sx of [-0.68, 0.68]) {
+      F.box(sx, 0.18, -0.04, 0.14, 2.10, 0.22, 0, F.col('teak'), 'wood');
+      F.beam(sx, 0.18, 0.32, sx, 0.66, 0.04, 0.09, 0.09, F.col('rosewood'), 'wood');
+      F.lathe(sx, 2.16, -0.04, [[0.10, 0], [0.14, 0.08], [0.11, 0.12]], 0, F.col('gold'), 'gold', { nu: 12 });
+    }
+    F.box(0, 2.28, -0.04, 1.68, 0.14, 0.28, 0, F.col('rosewood'), 'wood');
+    F.lathe(0, 2.42, -0.04, [[0.05, 0], [0.06, 0.03], [0.015, 0.06]], 0, F.col('gold'), 'gold', { nu: 10 });
+    const cy = 1.42, R = 0.56, ring = [], inner = [];
+    for (let i = 0; i <= 26; i++) {
+      const a = i * F.TAU / 26;
+      ring.push([Math.cos(a) * R, cy + Math.sin(a) * R, -0.04]);
+      inner.push([Math.cos(a) * 0.22, cy + Math.sin(a) * 0.22, -0.04]);
+    }
+    F.tube(ring, 0.030, F.col('bronzeArdent'), 'bronze', { seg: 8 });
+    F.tube(inner, 0.016, F.col('gold'), 'gold', { seg: 6 });
+    F.cyl(0, cy, -0.04, 0.09, 0.14, Math.PI / 2, F.col('gold'), 'gold');
+    for (let k = 0; k < 13; k++) {
+      const a = k * F.TAU / 13, x = Math.cos(a) * R, y = cy + Math.sin(a) * R;
+      F.rod(0, cy, -0.04, x, y, -0.04, 0.011, F.col('brass'), 'bronze');
+      F.lathe(x, y - 0.09, 0.05, [[0.052, 0], [0.04, 0.05], [0.018, 0.09]], 0, F.col('gold'), 'gold', { nu: 10 });
+    }
+    /* fluted brass clepsydra water-vessel & float rack driving the escapement */
+    F.lathe(0.66, 0.18, 0.30, [[0.18, 0], [0.23, 0.18], [0.21, 0.46], [0.24, 0.54]], 0, F.col('brass'), 'bronze', { nu: 16, flute: { n: 12, amp: 0.03 } });
+    F.cyl(0.66, 0.68, 0.30, 0.20, 0.025, 0, F.col('water'), 'glass');
+    F.rod(0.66, 0.68, 0.30, 0.56, 1.42, 0.02, 0.010, F.col('gold'), 'gold');
+  }
+});
+FURN({
+  key: 'jimjam_heretic_wheel_81', name: '81-count heresy wheel and hooded Second-Fire lamp', culture: 'jimjam', tier: 'common', type: 'shrine', setting: 'indoor',
+  rooms: ['shrine', 'study', 'store'], anchor: 'floor', clearance: { front: 0.9 },
+  materials: ['stone', 'timber', 'bronze', 'emissive', 'cloth'], w: 1.55, d: 0.72, h: 1.88, variants: 1,
+  build: function (F) {
+    /* dark clinker-brick plinth, mortised teak frame w/ red veil cloth, 9x9 (81-count) concentric bronze heresy wheel & hooded Second-Fire lamp */
+    F.box(0, 0, 0, 1.52, 0.18, 0.68, 0, F.col('brickDark'), 'stone');
+    for (const sx of [-0.58, 0.58]) F.box(sx, 0.18, -0.06, 0.10, 1.52, 0.12, 0, F.col('teak'), 'wood');
+    F.box(0, 1.66, -0.06, 1.32, 0.08, 0.16, 0, F.col('teak'), 'wood');
+    F.box(0, 0.24, -0.14, 1.04, 1.38, 0.02, 0, F.col('canvasRed'), 'cloth');
+    const red = F.css(F.col('canvasRed')), brs = F.css(F.col('brass')), ink = F.css(F.col('ink'));
+    F.decal(0, 0.30, -0.125, 0.92, 0.34, 0, 'jj-heretic-81-cipher', function (g, W, H) {
+      g.fillStyle = red; g.fillRect(0, 0, W, H);
+      jjJamtokkuGrid(g, W * 0.06, H * 0.12, W * 0.88, H * 0.76, 9, 3, brs, 1.8);
+      g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(3, 3, W - 6, H - 6);
+    }, 'cloth');
+    const cy = 1.12;
+    for (const [R, col, w] of [[0.51, 'brass', 0.022], [0.35, 'bronzeArdent', 0.016], [0.19, 'brass', 0.014]]) {
+      const pts = [];
+      for (let i = 0; i <= 27; i++) { const a = i * F.TAU / 27; pts.push([Math.cos(a) * R, cy + Math.sin(a) * R, -0.02]); }
+      F.tube(pts, w, F.col(col), 'bronze', { seg: 6 });
+    }
+    for (let k = 0; k < 9; k++) {
+      const a = k * F.TAU / 9;
+      F.rod(0, cy, -0.02, Math.cos(a) * 0.51, cy + Math.sin(a) * 0.51, -0.02, 0.010, F.col('brass'), 'bronze');
+    }
+    for (let n = 0; n < 27; n++) {
+      const a = n * F.TAU / 27;
+      F.ball(Math.cos(a) * 0.51, cy + Math.sin(a) * 0.51, 0.008, 0.014, F.col('bronzeArdent'), 'bronze');
+    }
+    /* hooded clinker-brick Second-Fire oil lamp */
+    F.lathe(0.46, 0.18, 0.16, [[0.13, 0], [0.15, 0.14], [0.10, 0.34], [0.12, 0.40]], 0, F.col('brickDark'), 'stone', { nu: 12 });
+    F.cone(0.46, 0.58, 0.16, 0.045, 0.12, 0, F.col('ember'), 'glow');
+    F.lamp(0.46, 0.62, 0.18, 0.45, 3);
+  }
+});
+FURN({
+  key: 'jimjam_republic_collimator', name: 'Iron Republic Guild battery collimator bench', culture: 'jimjam', tier: 'court', type: 'workstation', setting: 'indoor',
+  rooms: ['study', 'library', 'workshop'], anchor: 'floor', clearance: { front: 0.9 },
+  materials: ['timber', 'metal', 'bronze', 'emissive', 'cloth', 'glass'], w: 1.75, d: 0.82, h: 1.42, variants: 1,
+  build: function (F) {
+    /* riveted slate-iron Guild leg frames, teak worktop, 2 lead-acid accumulator cells w/ braided bus cables, optical collimator rail & voltmeter decal */
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) F.box(sx * 0.78, 0, sz * 0.34, 0.075, 0.78, 0.075, 0, F.col('slate'), 'metal');
+      F.box(sx * 0.78, 0.16, 0, 0.06, 0.05, 0.62, 0, F.col('slate'), 'metal');
+    }
+    F.box(0, 0.16, -0.26, 1.50, 0.05, 0.05, 0, F.col('slate'), 'metal');
+    F.box(0, 0.78, 0, 1.74, 0.06, 0.80, 0, F.col('teak'), 'wood');
+    for (const bx of [-0.52, -0.20]) {
+      F.box(bx, 0.18, -0.06, 0.24, 0.32, 0.34, 0, F.col('slate'), 'metal');
+      for (const tz of [-0.08, 0.08]) F.cyl(bx, 0.50, -0.06 + tz, 0.024, 0.045, 0, F.col('brass'), 'bronze');
+    }
+    F.tube([[-0.52, 0.54, 0.02], [-0.36, 0.60, 0.02], [-0.20, 0.54, 0.02], [-0.64, 0.72, -0.08], [-0.66, 1.06, -0.10]], 0.011, F.col('brass'), 'bronze', { seg: 6 });
+    /* machined optical rail, 3 adjustable brass lens carriers, glowing arc-lamp house & voltmeter instrument box */
+    F.box(-0.18, 0.84, -0.10, 1.12, 0.055, 0.16, 0, F.col('slate'), 'metal');
+    F.rod(-0.68, 1.14, -0.10, 0.34, 1.14, -0.10, 0.052, F.col('brass'), 'bronze');
+    for (const lx of [-0.52, -0.16, 0.20]) {
+      F.box(lx, 0.895, -0.10, 0.055, 0.22, 0.10, 0, F.col('brass'), 'bronze');
+      F.cyl(lx, 1.14, -0.10, 0.064, 0.025, Math.PI / 2, F.col('bronzeArdent'), 'bronze');
+    }
+    F.ell(0.34, 1.14, -0.10, 0.015, 0.05, 0.05, 0, F.col('pearl'), 'glass');
+    F.ball(-0.70, 1.14, -0.10, 0.046, F.col('electricWarm'), 'glow');
+    F.box(0.56, 0.84, -0.18, 0.32, 0.24, 0.18, 0, F.col('slate'), 'metal');
+    const sl = F.css(F.col('slate')), cr = F.css(F.col('cotton')), rd = F.css(F.col('canvasRed'));
+    F.decal(0.56, 0.87, -0.085, 0.26, 0.18, 0, 'jj-republic-voltmeter', function (g, W, H) {
+      g.fillStyle = sl; g.fillRect(0, 0, W, H);
+      g.fillStyle = cr; g.beginPath(); g.arc(W * 0.5, H * 0.78, W * 0.38, Math.PI, 0); g.closePath(); g.fill();
+      g.strokeStyle = rd; g.lineWidth = 2.5; g.beginPath(); g.moveTo(W * 0.5, H * 0.78); g.lineTo(W * 0.68, H * 0.34); g.stroke();
+    }, 'metal');
+    F.box(0.54, 0.84, 0.16, 0.38, 0.05, 0.28, 0.08, F.col('canvasRed'), 'cloth');
+    F.lamp(-0.70, 1.16, -0.08, 0.65, 5);
   }
 });

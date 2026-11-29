@@ -1991,6 +1991,11 @@ def build_hayrant_peoples_entry():
     }
 
 
+def build_hayrant_kit():
+    with hayrant_motif_scope():
+        return build_hayrant_body(core.BODY_ID or 'mpfb_male')
+
+
 def main():
     t0 = time.time()
     all_entries = []
