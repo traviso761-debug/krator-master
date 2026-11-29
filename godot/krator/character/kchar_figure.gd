@@ -686,6 +686,8 @@ var _holders := {}
 var _bow := {}
 var _hangs := {}                         # side -> {pivot, axis}: a prop that hangs or stands level (_hang)
 var _tassel_map := {}                    # side -> dynamic 2-segment weapon tassel state (_tassels)
+var auto_edible := true                  # live mouth-contact bite/sip progression in _to_face
+var _edible_state := {}                  # side -> {step, was_at_mouth, last_t, clip}
 var _blade_kept := {}                    # side -> the wrist's turn kept from the frame before (_blade_clear)
 var _face_off := {}                      # face point -> its offset in the head joint's frame
 var _saved: Array[Quaternion] = []
@@ -734,6 +736,7 @@ func hold(want: Dictionary) -> void:
 			_bow = {}
 		_hangs.erase(side)
 		_tassel_map.erase(side)
+		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
 		if id != null:
 			var m := _scene("%s/pieces/props/%s.glb" % [dir, id])
 			holder.add_child(m)
@@ -767,9 +770,162 @@ func hold(want: Dictionary) -> void:
 				(m as Node3D).rotation_order = EULER_ORDER_XYZ
 				(m as Node3D).rotation = Vector3(0.0, sh_sgn * 0.36, -sh_sgn * 0.20)
 				(m as Node3D).position.x = -0.015 * sh_sgn
+			elif side[0] == "L" and props.get(id, {}).get("upright") != null and float(props[id]["upright"][1]) != 0.0 and m is Node3D:
+				(m as Node3D).rotation.x = PI
+			_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
+			_apply_edible_step(side, 0)
 			if side == "L" and props.get(id, {}).has("string"):
 				_make_bow(holder, props[id])
 	_after_clip(-1.0)
+
+
+# ---- detachable carrier slots (Slot_*) & progressive bite/sip edibles (Bite_*, Sip_*; twin of 50-figure.js) ----
+# - For "food" (stages = ["Bite_0", "Bite_1", "Bite_2"], N = stages.size()): eaten = clampi(roundi((1.0 - fraction) * N), 0, N);
+#   stages[0 .. eaten-1] are hidden and stages[eaten .. N-1] stay visible (1.0 whole -> 0.0 completely eaten).
+# - For "drink" (stages = ["Sip_0", "Sip_1", "Sip_2"], N = stages.size()): drunk = clampi(roundi((1.0 - fraction) * N), 0, N);
+#   ONLY stages[drunk] is visible when drunk < N, and ALL stages are hidden when drunk == N, eliminating internal
+#   liquid-meniscus Z-fighting while stepping cleanly from full -> mid -> low -> empty glass.
+func _walk_prop_nodes(root: Node, out: Array) -> void:
+	if root == null:
+		return
+	for ch in root.get_children():
+		if ch is Node3D:
+			out.append(ch)
+		_walk_prop_nodes(ch, out)
+
+
+func set_prop_slot(side: String, slot_name: String, vis: bool) -> void:
+	if not _holders.has(side) or slot_name == "":
+		return
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	for nd in nodes:
+		if String((nd as Node3D).name) == slot_name:
+			(nd as Node3D).visible = vis
+
+
+func detach_prop_slot(side: String, slot_name: String) -> String:
+	var found: Node3D = null
+	if _holders.has(side) and slot_name != "":
+		var nodes: Array = []
+		_walk_prop_nodes(_holders[side], nodes)
+		for nd in nodes:
+			if String((nd as Node3D).name) == slot_name:
+				(nd as Node3D).visible = false
+				if found == null:
+					found = nd as Node3D
+	var id = held.get(side)
+	var mapped := ""
+	if id != null and props.has(id):
+		var slots = props[id].get("slots", {})
+		if slots is Dictionary:
+			mapped = String(slots.get(slot_name, ""))
+	if mapped == "" and found != null and found.has_meta("extras") and typeof(found.get_meta("extras")) == TYPE_DICTIONARY:
+		mapped = String((found.get_meta("extras") as Dictionary).get("prop_id", ""))
+	return mapped
+
+
+func reset_prop_slots(side: String) -> void:
+	if not _holders.has(side):
+		return
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	for nd in nodes:
+		if String((nd as Node3D).name).begins_with("Slot_"):
+			(nd as Node3D).visible = true
+
+
+func _edible_spec(side: String) -> Dictionary:
+	var id = held.get(side)
+	if id != null and props.has(id):
+		var ed = props[id].get("edible")
+		if ed is Dictionary and ed.get("stages") is Array and not (ed["stages"] as Array).is_empty():
+			return ed
+	if not _holders.has(side):
+		return {}
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	var sips: Array = []
+	var bites: Array = []
+	for nd in nodes:
+		var nm := String((nd as Node3D).name)
+		if nm.begins_with("Sip_") and nm.substr(4).is_valid_int() and not (nm in sips):
+			sips.append(nm)
+		elif nm.begins_with("Bite_") and nm.substr(5).is_valid_int() and not (nm in bites):
+			bites.append(nm)
+	if not sips.is_empty():
+		sips.sort_custom(func(a: String, b: String) -> bool: return int(a.substr(4)) < int(b.substr(4)))
+		return {"kind": "drink", "stages": sips}
+	if not bites.is_empty():
+		bites.sort_custom(func(a: String, b: String) -> bool: return int(a.substr(5)) < int(b.substr(5)))
+		return {"kind": "food", "stages": bites}
+	return {}
+
+
+func _apply_edible_step(side: String, step: int) -> void:
+	if not _holders.has(side):
+		return
+	var ed := _edible_spec(side)
+	var stages: Array = ed.get("stages", [])
+	var n := stages.size()
+	if n == 0:
+		return
+	var k := clampi(step, 0, n)
+	var is_drink := String(ed.get("kind", "")) == "drink"
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	for nd in nodes:
+		var idx := stages.find(String((nd as Node3D).name))
+		if idx >= 0:
+			(nd as Node3D).visible = (k < n and idx == k) if is_drink else (idx >= k)
+
+
+func set_prop_edible(side: String, fraction: float) -> void:
+	var ed := _edible_spec(side)
+	var stages: Array = ed.get("stages", [])
+	var n := stages.size()
+	if n == 0:
+		return
+	var f := clampf(fraction, 0.0, 1.0)
+	var step := clampi(roundi((1.0 - f) * float(n)), 0, n)
+	if not _edible_state.has(side):
+		_edible_state[side] = {"step": step, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
+	else:
+		_edible_state[side]["step"] = step
+	_apply_edible_step(side, step)
+
+
+func _update_auto_edible(side: String, w: float) -> void:
+	var ed := _edible_spec(side)
+	var stages: Array = ed.get("stages", [])
+	var n := stages.size()
+	if n == 0 or player == null or _clip == "":
+		return
+	var is_loop := bool(_clip_info().get("loop", false))
+	var cur_t := player.current_animation_position
+	if not _edible_state.has(side):
+		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": cur_t, "clip": _clip}
+	var st: Dictionary = _edible_state[side]
+	if String(st.get("clip", "")) != _clip:
+		st["clip"] = _clip
+		st["was_at_mouth"] = false
+		st["last_t"] = cur_t
+	else:
+		var prev_t := float(st.get("last_t", -1.0))
+		if is_loop and prev_t >= 0.0 and cur_t < prev_t - 0.05:
+			st["was_at_mouth"] = false
+			if int(st.get("step", 0)) > n:
+				st["step"] = 0
+				_apply_edible_step(side, 0)
+		st["last_t"] = cur_t
+	var was_m := bool(st.get("was_at_mouth", false))
+	if not was_m and w >= 0.78:
+		st["was_at_mouth"] = true
+	elif was_m and w < 0.45:
+		st["was_at_mouth"] = false
+		var cur_step := int(st.get("step", 0))
+		st["step"] = mini(cur_step + 1, n + 1) if is_loop else mini(cur_step + 1, n)
+		_apply_edible_step(side, mini(int(st["step"]), n))
 
 
 # posture (50-figure.js posture): after each clip Spine, Spine1, Spine2, Neck and Head are pitched (degrees in the
@@ -1766,10 +1922,13 @@ func _to_face() -> void:
 	if fp.is_empty():
 		return
 	var pt: Array = fc.get("point", [0, 0, 0])
-	var P := (_gp(int(h["bone"])) * _grip_t(fc["hand"])) * Vector3(pt[0], pt[1], pt[2])
+	var flip_l := String(fc["hand"]) == "L" and held.get("L") != null and props.get(held["L"], {}).get("upright") != null and float(props[held["L"]]["upright"][1]) != 0.0
+	var P := (_gp(int(h["bone"])) * _grip_t(fc["hand"])) * Vector3(pt[0], -float(pt[1]) if flip_l else float(pt[1]), pt[2])
 	var T: Vector3 = fp[0]
 	var w := _face_weight(fc, player.current_animation_position, player.current_animation_length, P.distance_to(T))
 	face_w = w
+	if auto_edible:
+		_update_auto_edible(String(fc["hand"]), w)
 	if w <= 0.0:
 		return
 	var arm: Array = h["arm"]
@@ -1861,8 +2020,12 @@ func _carry() -> void:
 # up, as far as the hand is not at the face (_to_face's weight); first a carried prop's arm (_carry)
 func _stand_up() -> void:
 	_carry()
-	var fc = _clip_info().get("face")
+	var ci := _clip_info()
+	var fc = ci.get("face")
+	var no_up = ci.get("no_upright")
 	for side in ["R", "L"]:
+		if no_up is Array and side in (no_up as Array):
+			continue
 		var id = held[side]
 		var up = props.get(id, {}).get("upright") if id != null else null
 		if up == null or not _holders.has(side):
@@ -1871,7 +2034,7 @@ func _stand_up() -> void:
 		if w <= 0.0:
 			continue
 		var gq := (_gp(int(skel["hands"][side]["bone"])) * _grip_t(side)).basis.get_rotation_quaternion()
-		var q := Quaternion(gq * Vector3(up[0], up[1], up[2]).normalized(), Vector3.UP)
+		var q := Quaternion(gq * Vector3(up[0], -float(up[1]) if side == "L" else float(up[1]), up[2]).normalized(), Vector3.UP)
 		if w < 1.0:
 			q = Quaternion().slerp(q, w)
 		_turn(int(skel["hands"][side]["bone"]), q)

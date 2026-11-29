@@ -3389,6 +3389,55 @@
    "group": "work",
    "seconds": 1.2,
    "loop": true
+  },
+  {
+   "name": "peer_eyepiece",
+   "label": "Peer into telescope eyepiece",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "hold_astrolabe_sight",
+   "label": "Sight stars with astrolabe",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "crank_windlass",
+   "label": "Crank well windlass",
+   "group": "work",
+   "seconds": 2.0,
+   "loop": true
+  },
+  {
+   "name": "pull_handcart",
+   "label": "Pull two-shaft handcart",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true
+  },
+  {
+   "name": "pour_high_chai",
+   "label": "Pull high masala chai",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "knead_tandoor_slap",
+   "label": "Knead dough & slap into tandoor",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "grind_lens_rotary",
+   "label": "Polish optical lens on rotary lap",
+   "group": "work",
+   "seconds": 2.4,
+   "loop": true
   }
  ],
  "hands": {

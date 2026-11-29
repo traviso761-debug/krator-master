@@ -156,7 +156,15 @@
     captives_and_arena: 'captives_and_arena',
     ring_sea_mariners: 'ring_sea_mariners',
     screamers: 'screamers',
-    valley_mutants: 'valley_mutants'
+    valley_mutants: 'valley_mutants',
+    rustic_clansmen: 'rustic_clansmen',
+    beast_riders: 'beast_riders',
+    catch_twins_caravaneers: 'catch_twins_caravaneers',
+    bandits: 'bandits',
+    hazmat_and_trades: 'hazmat_and_trades',
+    cyber_liches: 'cyber_liches',
+    glaziers: 'glaziers',
+    extraplanar: 'extraplanar'
   };
 
   var PEOPLES_BY_ID = {};
@@ -216,7 +224,7 @@
     if(namedIdx !== '' && D.named_characters && D.named_characters[+namedIdx]){
       var nc = D.named_characters[+namedIdx];
       var ncSet = nc.outfit || nc.armour || {};
-      ['head', 'torso', 'back', 'legs', 'feet'].forEach(function(sl){
+      ['head', 'torso', 'gloves', 'back', 'legs', 'feet'].forEach(function(sl){
         r.armour[sl] = ncSet[sl] && kit.items.some(function(it){ return it.id === ncSet[sl]; }) ? ncSet[sl] : null;
       });
       if(nc.skin) r.skin = nc.skin;
@@ -230,7 +238,7 @@
       var set = p && p.outfits && p.outfits[sexKey] && p.outfits[sexKey][tid];
       if(!set && p && p.outfits && p.outfits.male && p.outfits.male[tid]) set = p.outfits.male[tid];
       if(set){
-        ['head', 'torso', 'back', 'legs', 'feet'].forEach(function(sl){
+        ['head', 'torso', 'gloves', 'back', 'legs', 'feet'].forEach(function(sl){
           r.armour[sl] = set[sl] && kit.items.some(function(it){ return it.id === set[sl]; }) ? set[sl] : null;
         });
         $('outfit-meta').textContent = (p.name || pid) + ' · T' + tid;
@@ -555,13 +563,16 @@
   /* ---- Cultural Arms Catalog & Thumbnails ---- */
   var activeCulture = 'all';
   var CULTURE_ORDER = [
-    'chichani', 'voth_arcologies', 'izani', 'andaru', 'zeijani', 'iron_republic', 'lizardmen',
-    'hykkousoi', 'talovolci', 'eternian', 'tabisti', 'coyote_men', 'dalabites',
-    'khaayken', 'korona', 'tungang', 'islanders', 'xanadu', 'painted_men',
-    'timpar_kuran', 'hueru_kuran', 'hayrant',
-    'dasri', 'historians', 'jimjam', 'geomancers', 'frogmen', 'kimr', 'fellgangs',
-    'yusar', 'shumar', 'captives_and_arena', 'ring_sea_mariners', 'screamers', 'valley_mutants',
-    'screamer', 'salvagers', 'yuni', 'general'
+    'chichani', 'voth_arcologies', 'beast_riders', 'izani', 'andaru', 'zeijani',
+    'iron_republic', 'rustic_clansmen', 'talovolci', 'dalabites',
+    'eternian', 'hayrant', 'timpar_kuran', 'hueru_kuran', 'painted_men',
+    'xanadu', 'dasri', 'catch_twins_caravaneers', 'glaziers', 'tabisti',
+    'jimjam', 'historians', 'hykkousoi', 'islanders', 'ring_sea_mariners',
+    'yuni', 'yusar', 'shumar', 'geomancers', 'khaayken', 'coyote_men',
+    'tungang', 'kimr', 'fellgangs', 'lizardmen', 'frogmen', 'korona',
+    'bandits', 'captives_and_arena', 'hazmat_and_trades', 'screamers',
+    'valley_mutants', 'cyber_liches', 'extraplanar',
+    'scyvoi', 'screamer', 'salvagers', 'general'
   ];
 
   function initCulturePills(){

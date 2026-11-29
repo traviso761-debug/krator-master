@@ -861,10 +861,16 @@ def _cylindrical_battle_collar(gid, collar_paint):
         bot_flare = 0.0065 * max(0.0, (v - 0.72) / 0.28)
         for j, (an, d) in enumerate(zip(angles, ds)):
             front_w = max(0.0, -math.cos(an))
-            r_drum = 0.103 + 0.015 * front_w + rim_bump + bot_flare
+            r_drum = 0.106 + 0.022 * front_w + rim_bump + bot_flare
             h_hit = first_hit(c_ray, d)
-            if h_hit is not None and 0.035 < h_hit < 0.145:
-                r_drum = max(r_drum, float(h_hit) + 0.011 + rim_bump)
+            if h_hit is not None and 0.035 < h_hit < 0.185:
+                r_drum = max(r_drum, float(h_hit) + 0.015 + rim_bump)
+            # Also sample nose-tip & chin peak across nearby facial slices so cylindrical drum never clips nose tip
+            if front_w > 0.35:
+                for df_n in (-0.04, 0.0, 0.04, 0.08):
+                    hn = first_hit(a + (b - a) * min(max(f_i + df_n, -0.04), float(f_eyes) - 0.01), d)
+                    if hn is not None and 0.035 < hn < 0.185:
+                        r_drum = max(r_drum, float(hn) + 0.015 + rim_bump)
             Q[i, j] = c_pos + d * r_drum
     pt = Part(f'{gid}_cyl_collar', Q, True, ['body'] * rows, collar_paint, rigid_joint='Head')
     pt.no_conform = True
@@ -884,7 +890,7 @@ def _recessed_shadow_eyeslit(gid):
         c_pos = a + (b - a) * f_i
         for j, (an, d) in enumerate(zip(angles, ds)):
             h_hit = first_hit(c_pos, d)
-            r_base = (float(h_hit) if (h_hit is not None and 0.035 < h_hit < 0.140) else 0.092) + 0.0075
+            r_base = (float(h_hit) if (h_hit is not None and 0.035 < h_hit < 0.185) else 0.098) + 0.0115
             Q[i, j] = c_pos + d * r_base
     p_shadow = P('tk_lignite', 0.02, fabric='cloth.felt.boiled')
     pt = Part(f'{gid}_shadow_eyeslit', Q, True, ['body'] * rows, p_shadow, rigid_joint='Head')

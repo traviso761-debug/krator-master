@@ -1038,7 +1038,7 @@
      character; the Animation Lab picks props by clip instead (data/clips.json hold) */
   var HAND_LABEL = { R:'Right hand', L:'Left hand', R2:'Lower right hand', L2:'Lower left hand' }, showAllProps = false;
   var WARDROBE_PROP_CULTURES = {
-    rustic_clansmen: ['talovolci', 'dalabites'],
+    rustic_clansmen: ['rustic_clansmen', 'talovolci', 'dalabites'],
     painted_men: ['painted_men', 'coyote_men'],
     timpar_kuran: ['timpar_kuran', 'khaayken'],
     hueru_kuran: ['hueru_kuran', 'khaayken'],
@@ -1048,9 +1048,9 @@
     giants: ['dalabites', 'izani'],
     free_giants: ['dalabites', 'talovolci'],
     voth_arcologies: ['voth_arcologies', 'chichani', 'scyvoi', 'hykkousoi'],
-    beast_riders: ['scyvoi', 'xanadu', 'chichani'],
-    dasri: ['dasri', 'xanadu', 'tabisti'],
-    xanadu_expats: ['xanadu', 'coyote_men', 'yuni'],
+    beast_riders: ['beast_riders', 'zeijani', 'scyvoi', 'xanadu', 'chichani'],
+    dasri: ['dasri', 'andaru', 'xanadu', 'tabisti'],
+    xanadu_expats: ['xanadu', 'coyote_men', 'yuni', 'iron_republic'],
     frogmen: ['frogmen', 'lizardmen', 'chichani', 'tabisti'],
     screamers: ['screamers', 'chichani', 'eternian', 'khaayken'],
     islanders: ['islanders', 'hykkousoi', 'tabisti', 'chichani'],
@@ -1059,8 +1059,17 @@
     historians: ['historians', 'eternian'],
     jimjam: ['jimjam', 'xanadu'],
     geomancers: ['geomancers', 'yuni'],
-    yusar: ['yusar', 'eternian'],
-    valley_mutants: ['valley_mutants', 'yuni']
+    yusar: ['yusar', 'shumar', 'eternian'],
+    valley_mutants: ['valley_mutants', 'cyber_liches', 'yuni'],
+    tungang: ['tungang', 'iron_republic'],
+    catch_twins_caravaneers: ['catch_twins_caravaneers', 'dasri', 'andaru', 'xanadu'],
+    bandits: ['bandits', 'dasri', 'andaru', 'voth_arcologies', 'coyote_men'],
+    hazmat_and_trades: ['hazmat_and_trades', 'iron_republic', 'eternian'],
+    cyber_liches: ['cyber_liches', 'yuni', 'yusar'],
+    cyberliches: ['cyber_liches', 'yuni', 'yusar'],
+    ancients_valley: ['cyber_liches', 'yuni', 'valley_mutants'],
+    glaziers: ['glaziers', 'dasri', 'xanadu'],
+    extraplanar: ['extraplanar', 'cyber_liches', 'eternian']
   };
   function handChips(gear){
     var all = D.props || [];

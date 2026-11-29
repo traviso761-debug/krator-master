@@ -195,7 +195,7 @@
       "region": "heartland",
       "hold": {
        "R": "msh_voth_elegant_spear",
-       "L": "msh_voth_elegant_rectangular_shield"
+       "L": "msh_voth_elegant_tower_shield"
       }
      },
      "azoth_march_warden": {
@@ -207,8 +207,7 @@
       "back": "vth_m_azoth_javelin_chimalli",
       "region": "heartland",
       "hold": {
-       "R": "msh_voth_jaguar_claw_axe",
-       "L": "msh_voth_jaguar_fang_shield"
+       "R": "msh_voth_azoth_macahuitl_greatsword"
       }
      },
      "heartland_fire_cantor": {
@@ -297,8 +296,7 @@
       "back": "vth_m_janissary_tug_pennon",
       "region": "temple_core",
       "hold": {
-       "R": "msh_voth_sun_eater_glaive",
-       "L": "msh_voth_sunstep_tower_shield"
+       "R": "msh_voth_janissary_solar_tufek"
       }
      },
      "temple_ordinator": {
@@ -385,7 +383,7 @@
       "region": "heartland",
       "hold": {
        "R": "msh_voth_elegant_spear",
-       "L": "msh_voth_elegant_rectangular_shield"
+       "L": "msh_voth_elegant_tower_shield"
       }
      },
      "azoth_march_warden": {
@@ -397,8 +395,7 @@
       "back": "vth_f_azoth_javelin_chimalli",
       "region": "heartland",
       "hold": {
-       "R": "msh_voth_jaguar_claw_axe",
-       "L": "msh_voth_jaguar_fang_shield"
+       "R": "msh_voth_azoth_macahuitl_greatsword"
       }
      },
      "heartland_fire_cantor": {
@@ -487,8 +484,7 @@
       "back": "vth_f_janissary_tug_pennon",
       "region": "temple_core",
       "hold": {
-       "R": "msh_voth_sun_eater_glaive",
-       "L": "msh_voth_sunstep_tower_shield"
+       "R": "msh_voth_janissary_solar_tufek"
       }
      },
      "temple_ordinator": {
@@ -682,8 +678,8 @@
       "feet": "beast_m_peasant_moccasins",
       "head": "beast_m_stalker_crest",
       "hold": {
-       "R": "msh_voth_obsidian_moonblade",
-       "L": "msh_voth_jaguar_fang_shield"
+       "R": "msh_jungle_machete",
+       "L": "msh_jungle_woven_shield"
       }
      },
      "stalker": {
@@ -692,7 +688,7 @@
       "feet": "beast_m_peasant_moccasins",
       "head": "beast_m_stalker_crest",
       "hold": {
-       "L": "msh_xanadu_composite_bow"
+       "L": "msh_beast_canopy_blowgun_bow"
       }
      },
      "lancer": {
@@ -701,8 +697,8 @@
       "feet": "beast_m_trade_boots",
       "head": "beast_m_lancer_casque",
       "hold": {
-       "R": "msh_xanadu_spear",
-       "L": "msh_scyvoi_round_shield"
+       "R": "msh_beast_goad_hook_lance",
+       "L": "msh_jungle_bark_shield"
       }
      },
      "cataphract": {
@@ -711,8 +707,8 @@
       "feet": "beast_m_cataphract_boots",
       "head": "beast_m_cataphract_helm",
       "hold": {
-       "R": "msh_xanadu_mace",
-       "L": "msh_scyvoi_round_shield"
+       "R": "msh_jungle_straight_sword",
+       "L": "msh_jungle_curved_shield"
       }
      }
     },
@@ -742,8 +738,8 @@
       "head": "beast_f_amazon_torc",
       "hair": "braided_curly_beads4",
       "hold": {
-       "R": "msh_voth_obsidian_moonblade",
-       "L": "msh_voth_jaguar_fang_shield"
+       "R": "msh_jungle_machete",
+       "L": "msh_jungle_woven_shield"
       }
      }
     }
@@ -1057,8 +1053,7 @@
       "feet": "iziz_m_skirmisher_caligae",
       "back": "iziz_m_skirmisher_quiver",
       "hold": {
-       "R": "msh_izani_pilum",
-       "L": "msh_izani_legion_oval_shield"
+       "R": "msh_izani_legion_manuballista"
       }
      },
      "legionary": {
@@ -1118,8 +1113,7 @@
       "feet": "iziz_m_crab_sandals",
       "back": "iziz_m_crab_net_pack",
       "hold": {
-       "R": "msh_izani_gladius",
-       "L": "msh_izani_legion_clipeus"
+       "R": "msh_izani_crab_boarding_corvus_pike"
       }
      },
      "pc_legatus": {
@@ -1199,7 +1193,7 @@
       "back": "marr_m_corsair_cape",
       "region": "marr",
       "hold": {
-       "R": "msh_izani_gladius",
+       "R": "msh_iziz_talia_gladius",
        "L": "msh_iziz_talia_buckler"
       }
      },
@@ -1230,7 +1224,7 @@
       "back": "tal_m_pass_cloak",
       "region": "talia",
       "hold": {
-       "R": "msh_iziz_talia_baton",
+       "R": "msh_iziz_talia_spatha",
        "L": "msh_iziz_talia_scutum"
       }
      },
@@ -1243,7 +1237,7 @@
       "back": "tal_m_auxilia_sagum",
       "region": "talia",
       "hold": {
-       "R": "msh_iziz_talia_pilum",
+       "R": "msh_iziz_talia_gladius",
        "L": "msh_iziz_talia_oval_shield"
       }
      },
@@ -1322,8 +1316,8 @@
       "back": "shl_m_siege_cloak",
       "region": "shell",
       "hold": {
-       "R": "msh_dalab_axe",
-       "L": "msh_izani_legion_scutum"
+       "R": "msh_izani_crab_boarding_corvus_pike",
+       "L": "msh_iziz_talia_tower_shield"
       }
      },
      "shl_chain_snapper": {
@@ -1378,7 +1372,7 @@
       "back": "dil_m_voltigeur_pack",
       "region": "dilihan",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_izani_aidol_voltigeur_musket"
       }
      }
     },
@@ -1456,8 +1450,7 @@
       "feet": "iziz_f_skirmisher_caligae",
       "back": "iziz_f_skirmisher_quiver",
       "hold": {
-       "R": "msh_izani_pilum",
-       "L": "msh_izani_legion_oval_shield"
+       "R": "msh_izani_legion_manuballista"
       }
      },
      "legionary": {
@@ -1517,8 +1510,7 @@
       "feet": "iziz_f_crab_sandals",
       "back": "iziz_f_crab_net_pack",
       "hold": {
-       "R": "msh_izani_gladius",
-       "L": "msh_izani_legion_clipeus"
+       "R": "msh_izani_crab_boarding_corvus_pike"
       }
      },
      "pc_legatus": {
@@ -1598,7 +1590,7 @@
       "back": "marr_f_corsair_cape",
       "region": "marr",
       "hold": {
-       "R": "msh_izani_gladius",
+       "R": "msh_iziz_talia_gladius",
        "L": "msh_iziz_talia_buckler"
       }
      },
@@ -1629,7 +1621,7 @@
       "back": "tal_f_pass_cloak",
       "region": "talia",
       "hold": {
-       "R": "msh_iziz_talia_baton",
+       "R": "msh_iziz_talia_spatha",
        "L": "msh_iziz_talia_scutum"
       }
      },
@@ -1642,7 +1634,7 @@
       "back": "tal_f_auxilia_sagum",
       "region": "talia",
       "hold": {
-       "R": "msh_iziz_talia_pilum",
+       "R": "msh_iziz_talia_gladius",
        "L": "msh_iziz_talia_oval_shield"
       }
      },
@@ -1721,8 +1713,8 @@
       "back": "shl_f_siege_cloak",
       "region": "shell",
       "hold": {
-       "R": "msh_dalab_axe",
-       "L": "msh_izani_legion_scutum"
+       "R": "msh_izani_crab_boarding_corvus_pike",
+       "L": "msh_iziz_talia_tower_shield"
       }
      },
      "shl_chain_snapper": {
@@ -1777,7 +1769,7 @@
       "back": "dil_f_voltigeur_pack",
       "region": "dilihan",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_izani_aidol_voltigeur_musket"
       }
      }
     }
@@ -1851,7 +1843,10 @@
      "peasant": {
       "torso": "dalab_m_peasant_sash",
       "legs": "dalab_m_peasant_kilt",
-      "feet": "dalab_m_sandals"
+      "feet": "dalab_m_sandals",
+      "hold": {
+       "R": "msh_dalab_boulder_staff_sling"
+      }
      },
      "trade": {
       "torso": "dalab_m_trade_tabard",
@@ -1863,7 +1858,10 @@
       "torso": "dalab_m_noble_robe",
       "feet": "dalab_m_noble_sandals",
       "head": "dalab_m_noble_mitre",
-      "type": "important_npc"
+      "type": "important_npc",
+      "hold": {
+       "R": "msh_dalab_rhomphaia_breaker"
+      }
      },
      "arch_biologist": {
       "hair": null,
@@ -1880,7 +1878,10 @@
      "peasant": {
       "torso": "dalab_f_peasant_sash",
       "legs": "dalab_f_peasant_kilt",
-      "feet": "dalab_f_sandals"
+      "feet": "dalab_f_sandals",
+      "hold": {
+       "R": "msh_dalab_boulder_staff_sling"
+      }
      },
      "trade": {
       "torso": "dalab_f_trade_tabard",
@@ -1892,7 +1893,10 @@
       "torso": "dalab_f_noble_robe",
       "feet": "dalab_f_noble_sandals",
       "head": "dalab_f_noble_mitre",
-      "type": "important_npc"
+      "type": "important_npc",
+      "hold": {
+       "R": "msh_dalab_rhomphaia_breaker"
+      }
      },
      "arch_biologist": {
       "hair": null,
@@ -2191,7 +2195,7 @@
        "all"
       ],
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_rep_roketstad_rifled_musket"
       }
      },
      "streltsy_halberdier": {
@@ -2208,7 +2212,7 @@
        "R6"
       ],
       "hold": {
-       "R": "msh_izani_legion_hasta"
+       "R": "msh_rep_foundry_spontoon_halberd"
       }
      },
      "cuirassier": {
@@ -2450,7 +2454,7 @@
        "all"
       ],
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_rep_roketstad_rifled_musket"
       }
      },
      "streltsy_halberdier": {
@@ -2467,7 +2471,7 @@
        "R6"
       ],
       "hold": {
-       "R": "msh_izani_legion_hasta"
+       "R": "msh_rep_foundry_spontoon_halberd"
       }
      },
      "cuirassier": {
@@ -2751,8 +2755,7 @@
       "feet": "ard_m_warden_boots",
       "region": "upper_cut",
       "hold": {
-       "R": "msh_talovolci_gallic_spear",
-       "L": "msh_talovolci_oblong_shield"
+       "L": "msh_clan_ardent_yew_bow"
       }
      },
      "ardent_axeman": {
@@ -2764,8 +2767,7 @@
       "feet": "ard_m_axeman_boots",
       "region": "nine_clans",
       "hold": {
-       "R": "msh_dalab_axe",
-       "L": "msh_talovolci_hexagonal_shield"
+       "R": "msh_clan_ardent_lochaber_claymore"
       }
      },
      "bronze_gunner": {
@@ -2777,7 +2779,7 @@
       "feet": "ard_m_gunner_boots",
       "region": "mercenary",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_clan_salpetervik_bronze_arquebus"
       }
      },
      "stave_skald_envoy": {
@@ -2807,8 +2809,7 @@
       "feet": "ard_m_jarl_boots",
       "region": "nine_clans",
       "hold": {
-       "R": "msh_talovolci_la_tene_long_sword",
-       "L": "msh_talovolci_long_oval_shield"
+       "R": "msh_clan_ardent_lochaber_claymore"
       }
      },
      "high_pass_drover": {
@@ -2857,8 +2858,7 @@
       "feet": "ard_f_warden_boots",
       "region": "upper_cut",
       "hold": {
-       "R": "msh_talovolci_gallic_spear",
-       "L": "msh_talovolci_oblong_shield"
+       "L": "msh_clan_ardent_yew_bow"
       }
      },
      "ardent_axeman": {
@@ -2870,8 +2870,7 @@
       "feet": "ard_f_axeman_boots",
       "region": "nine_clans",
       "hold": {
-       "R": "msh_dalab_axe",
-       "L": "msh_talovolci_hexagonal_shield"
+       "R": "msh_clan_ardent_lochaber_claymore"
       }
      },
      "bronze_gunner": {
@@ -2883,7 +2882,7 @@
       "feet": "ard_f_gunner_boots",
       "region": "mercenary",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_clan_salpetervik_bronze_arquebus"
       }
      },
      "stave_skald_envoy": {
@@ -2913,8 +2912,7 @@
       "feet": "ard_f_jarl_boots",
       "region": "nine_clans",
       "hold": {
-       "R": "msh_talovolci_la_tene_long_sword",
-       "L": "msh_talovolci_long_oval_shield"
+       "R": "msh_clan_ardent_lochaber_claymore"
       }
      },
      "high_pass_drover": {
@@ -3117,7 +3115,7 @@
       "feet": "pmn_m_scout_crag_boots",
       "back": "pmn_m_scout_bark_shield",
       "hold": {
-       "L": "msh_coyoteman_short_bow_arrows"
+       "R": "msh_painted_returning_kylies"
       }
      },
      "slat_warrior": {
@@ -3140,7 +3138,7 @@
       "feet": "pmn_m_warden_fur_warboots",
       "back": "pmn_m_warden_lorrkon_standard",
       "hold": {
-       "R": "msh_painted_rarrk_club",
+       "R": "msh_painted_bullroarer_lance",
        "L": "msh_painted_bark_shield"
       }
      },
@@ -3194,7 +3192,7 @@
       "back": "pmn_m_warchief_pukamani_shield",
       "type": "important_npc",
       "hold": {
-       "R": "msh_painted_rarrk_club",
+       "R": "msh_painted_bullroarer_lance",
        "L": "msh_painted_bark_shield"
       }
      },
@@ -3252,7 +3250,7 @@
       "feet": "pmn_f_scout_crag_boots",
       "back": "pmn_f_scout_bark_shield",
       "hold": {
-       "L": "msh_coyoteman_short_bow_arrows"
+       "R": "msh_painted_returning_kylies"
       }
      },
      "slat_warrior": {
@@ -3275,7 +3273,7 @@
       "feet": "pmn_f_warden_fur_warboots",
       "back": "pmn_f_warden_lorrkon_standard",
       "hold": {
-       "R": "msh_painted_rarrk_club",
+       "R": "msh_painted_bullroarer_lance",
        "L": "msh_painted_bark_shield"
       }
      },
@@ -3329,7 +3327,7 @@
       "back": "pmn_f_warchief_pukamani_shield",
       "type": "important_npc",
       "hold": {
-       "R": "msh_painted_rarrk_club",
+       "R": "msh_painted_bullroarer_lance",
        "L": "msh_painted_bark_shield"
       }
      },
@@ -3536,7 +3534,11 @@
       "gloves": "dsr_m_herder_cuffs",
       "legs": "dsr_m_herder_clout",
       "feet": "dsr_m_herder_boots",
-      "back": "dsr_m_herder_waterskin"
+      "back": "dsr_m_herder_waterskin",
+      "hold": {
+       "R": "msh_ash_nomad_herding_staff",
+       "L": "msh_ash_nomad_round_shield"
+      }
      },
      "walker": {
       "head": "dsr_m_walker_litham",
@@ -3552,7 +3554,10 @@
       "gloves": "dsr_m_prospector_cuffs",
       "legs": "dsr_m_prospector_trousers",
       "feet": "dsr_m_prospector_boots",
-      "back": "dsr_m_prospector_panpack"
+      "back": "dsr_m_prospector_panpack",
+      "hold": {
+       "L": "msh_chevron_composite_bow"
+      }
      },
      "dune_raider": {
       "head": "dsr_m_raider_headband",
@@ -3573,8 +3578,8 @@
       "feet": "dsr_m_warden_greaves",
       "back": "dsr_m_warden_cape",
       "hold": {
-       "R": "msh_dasri_nimcha_sabre",
-       "L": "msh_dasri_oryx_buckler"
+       "R": "msh_chevron_straight_sword",
+       "L": "msh_ash_nomad_curved_shield"
       }
      },
      "horse_outrider": {
@@ -3583,7 +3588,11 @@
       "gloves": "dsr_m_outrider_bracers",
       "legs": "dsr_m_outrider_breeches",
       "feet": "dsr_m_outrider_boots",
-      "back": "dsr_m_outrider_quiver"
+      "back": "dsr_m_outrider_quiver",
+      "hold": {
+       "R": "msh_dasri_camel_lance",
+       "L": "msh_dasri_oryx_buckler"
+      }
      },
      "aquifer_warden": {
       "head": "dsr_m_aquifer_hood",
@@ -3593,7 +3602,7 @@
       "feet": "dsr_m_aquifer_moccasins",
       "back": "dsr_m_aquifer_amphora",
       "hold": {
-       "R": "msh_dasri_nimcha_sabre",
+       "R": "msh_ash_nomad_crescent_blade",
        "L": "msh_dasri_oryx_buckler"
       }
      },
@@ -3685,7 +3694,11 @@
       "gloves": "dsr_f_herder_cuffs",
       "legs": "dsr_f_herder_clout",
       "feet": "dsr_f_herder_boots",
-      "back": "dsr_f_herder_waterskin"
+      "back": "dsr_f_herder_waterskin",
+      "hold": {
+       "R": "msh_ash_nomad_herding_staff",
+       "L": "msh_ash_nomad_round_shield"
+      }
      },
      "walker": {
       "head": "dsr_f_walker_litham",
@@ -3701,7 +3714,10 @@
       "gloves": "dsr_f_prospector_cuffs",
       "legs": "dsr_f_prospector_trousers",
       "feet": "dsr_f_prospector_boots",
-      "back": "dsr_f_prospector_panpack"
+      "back": "dsr_f_prospector_panpack",
+      "hold": {
+       "L": "msh_chevron_composite_bow"
+      }
      },
      "dune_raider": {
       "head": "dsr_f_raider_headband",
@@ -3722,8 +3738,8 @@
       "feet": "dsr_f_warden_greaves",
       "back": "dsr_f_warden_cape",
       "hold": {
-       "R": "msh_dasri_nimcha_sabre",
-       "L": "msh_dasri_oryx_buckler"
+       "R": "msh_chevron_straight_sword",
+       "L": "msh_ash_nomad_curved_shield"
       }
      },
      "horse_outrider": {
@@ -3732,7 +3748,11 @@
       "gloves": "dsr_f_outrider_bracers",
       "legs": "dsr_f_outrider_breeches",
       "feet": "dsr_f_outrider_boots",
-      "back": "dsr_f_outrider_quiver"
+      "back": "dsr_f_outrider_quiver",
+      "hold": {
+       "R": "msh_dasri_camel_lance",
+       "L": "msh_dasri_oryx_buckler"
+      }
      },
      "aquifer_warden": {
       "head": "dsr_f_aquifer_hood",
@@ -3742,7 +3762,7 @@
       "feet": "dsr_f_aquifer_moccasins",
       "back": "dsr_f_aquifer_amphora",
       "hold": {
-       "R": "msh_dasri_nimcha_sabre",
+       "R": "msh_ash_nomad_crescent_blade",
        "L": "msh_dasri_oryx_buckler"
       }
      },
@@ -3980,7 +4000,10 @@
       "gloves": "tab_m_slinger_bracers",
       "legs": "tab_m_slinger_breeches",
       "feet": "tab_m_slinger_boots",
-      "back": "tab_m_slinger_buckler"
+      "back": "tab_m_slinger_buckler",
+      "hold": {
+       "R": "msh_tabisti_verge_arquebus"
+      }
      },
      "palisade_halberdier": {
       "head": "tab_m_halberdier_cabasset",
@@ -3988,7 +4011,10 @@
       "gloves": "tab_m_halberdier_gauntlets",
       "legs": "tab_m_halberdier_trousers",
       "feet": "tab_m_halberdier_boots",
-      "back": "tab_m_halberdier_badge"
+      "back": "tab_m_halberdier_badge",
+      "hold": {
+       "R": "msh_tabisti_champi_halberd"
+      }
      },
      "lizard_lancer": {
       "head": "tab_m_lancer_tagelmust",
@@ -3996,7 +4022,10 @@
       "gloves": "tab_m_lancer_gauntlets",
       "legs": "tab_m_lancer_serouel",
       "feet": "tab_m_lancer_boots",
-      "back": "tab_m_lancer_quiver"
+      "back": "tab_m_lancer_quiver",
+      "hold": {
+       "R": "msh_tabisti_champi_halberd"
+      }
      },
      "altar_priest": {
       "head": "tab_m_priest_mitre",
@@ -4106,7 +4135,10 @@
       "gloves": "tab_f_slinger_bracers",
       "legs": "tab_f_slinger_breeches",
       "feet": "tab_f_slinger_boots",
-      "back": "tab_f_slinger_buckler"
+      "back": "tab_f_slinger_buckler",
+      "hold": {
+       "R": "msh_tabisti_verge_arquebus"
+      }
      },
      "palisade_halberdier": {
       "head": "tab_f_halberdier_cabasset",
@@ -4114,7 +4146,10 @@
       "gloves": "tab_f_halberdier_gauntlets",
       "legs": "tab_f_halberdier_trousers",
       "feet": "tab_f_halberdier_boots",
-      "back": "tab_f_halberdier_badge"
+      "back": "tab_f_halberdier_badge",
+      "hold": {
+       "R": "msh_tabisti_champi_halberd"
+      }
      },
      "lizard_lancer": {
       "head": "tab_f_lancer_tagelmust",
@@ -4122,7 +4157,10 @@
       "gloves": "tab_f_lancer_gauntlets",
       "legs": "tab_f_lancer_serouel",
       "feet": "tab_f_lancer_boots",
-      "back": "tab_f_lancer_quiver"
+      "back": "tab_f_lancer_quiver",
+      "hold": {
+       "R": "msh_tabisti_champi_halberd"
+      }
      },
      "altar_priest": {
       "head": "tab_f_priest_mitre",
@@ -4415,8 +4453,7 @@
       "feet": "xan_m_askari_greaves",
       "head": "xan_m_askari_helm",
       "hold": {
-       "R": "msh_xanadu_shamshir",
-       "L": "msh_xanadu_sipar"
+       "R": "msh_xanadu_prism_zulfiqar_glaive"
       }
      },
      "icewarden": {
@@ -4540,7 +4577,7 @@
       "legs": "xan_m_musketeer_breeches",
       "feet": "xan_m_musketeer_boots",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_xanadu_concession_toradar"
       }
      },
      "glazier_mara": {
@@ -4615,8 +4652,7 @@
       "feet": "xan_f_askari_greaves",
       "head": "xan_f_askari_helm",
       "hold": {
-       "R": "msh_xanadu_shamshir",
-       "L": "msh_xanadu_sipar"
+       "R": "msh_xanadu_prism_zulfiqar_glaive"
       }
      },
      "icewarden": {
@@ -4740,7 +4776,7 @@
       "legs": "xan_f_musketeer_breeches",
       "feet": "xan_f_musketeer_boots",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_xanadu_concession_toradar"
       }
      },
      "glazier_mara": {
@@ -4901,6 +4937,34 @@
     [
      "raja_concordance",
      0.0
+    ],
+    [
+     "cempu_villager",
+     0.06
+    ],
+    [
+     "chai_wallah",
+     0.06
+    ],
+    [
+     "highland_farmer",
+     0.06
+    ],
+    [
+     "tandoor_baker",
+     0.06
+    ],
+    [
+     "calamine_smith",
+     0.06
+    ],
+    [
+     "goldroot_apothecary",
+     0.06
+    ],
+    [
+     "pass_muleteer",
+     0.06
     ]
    ],
    "tier_labels": {
@@ -4924,7 +4988,14 @@
     "lotus_weaver": "Sunboll Muslin & Kalamkari Lotus Bazaar Weaver / Draper",
     "spice_merchant": "T\u0101marai-\u0101\u1e5fu Emerald-Sadri Spice, Tea & Arrack Guild Factor",
     "lotus_gardener": "Ku\u1e37am Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist",
-    "cempu_townsfolk": "Cempu-Malai & Skywatch Upland Wool-Pheran & Kullu-Topi Townsfolk"
+    "cempu_townsfolk": "Cempu-Malai & Skywatch Upland Wool-Pheran & Kullu-Topi Townsfolk",
+    "cempu_villager": "Cempu Upland Wool-Pheran Villager",
+    "chai_wallah": "Karavan-Pe\u1e6d Chai-Wallah & Inn Hosteler",
+    "highland_farmer": "Cempu Terrace Frostoat & Apricot Yeoman",
+    "tandoor_baker": "Tandoor Bread-Baker & Windmill Miller",
+    "calamine_smith": "Bir\u0101su Gi\u1e37\u0101su Calamine Brass & Lens-Kiln Smith",
+    "goldroot_apothecary": "Go\u1e37\u1e0du-R\u016b\u1e6d\u1e6du Herbalist & Apothecary",
+    "pass_muleteer": "Royal Jimjam Pass Convoy Drover & Woodcutter"
    },
    "outfits": {
     "male": {
@@ -4966,7 +5037,10 @@
       "gloves": "jjm_m_scribe_cuffs",
       "legs": "jjm_m_marl_shalwar",
       "feet": "jjm_m_work_jutti",
-      "back": "jjm_m_wheel_clepsydra"
+      "back": "jjm_m_wheel_clepsydra",
+      "hold": {
+       "R": "msh_jimjam_horological_wheellock"
+      }
      },
      "oracle_attendant": {
       "head": "jjm_m_watcher_fillet",
@@ -4992,7 +5066,7 @@
       "feet": "jjm_m_work_jutti",
       "back": "jjm_m_corsair_dartpack",
       "hold": {
-       "R": "msh_jimjam_talwar_sabre",
+       "R": "msh_jimjam_pata_gauntlet_sword",
        "L": "msh_jimjam_dhal_shield"
       }
      },
@@ -5044,7 +5118,10 @@
       "gloves": "jjm_m_qiviut_mitts",
       "legs": "jjm_m_twilight_churidar",
       "feet": "jjm_m_qiviut_boots",
-      "back": "jjm_m_royal_eye_telescope"
+      "back": "jjm_m_royal_eye_telescope",
+      "hold": {
+       "L": "msh_jimjam_chakram_bow"
+      }
      },
      "skywatch_ephemerist": {
       "head": "jjm_m_ephemerist_taj",
@@ -5109,6 +5186,86 @@
       "legs": "jjm_m_upland_shalwar",
       "feet": "jjm_m_work_jutti",
       "back": "jjm_m_upland_samovar"
+     },
+     "cempu_villager": {
+      "head": "jjm_m_villager_topi",
+      "torso": "jjm_m_villager_pheran",
+      "gloves": "jjm_m_wool_cuffs",
+      "legs": "jjm_m_upland_shalwar",
+      "feet": "jjm_m_work_jutti",
+      "back": "jjm_m_villager_shawl"
+     },
+     "chai_wallah": {
+      "head": "jjm_m_chai_topi",
+      "torso": "jjm_m_chai_waistcoat_apron",
+      "gloves": "jjm_m_scribe_cuffs",
+      "legs": "jjm_m_upland_shalwar",
+      "feet": "jjm_m_court_mojri",
+      "back": "jjm_m_upland_samovar",
+      "hold": {
+       "R": "chai_kettle",
+       "L": "cup"
+      }
+     },
+     "highland_farmer": {
+      "head": "jjm_m_terrace_felt_hat",
+      "torso": "jjm_m_terrace_quilted_vest",
+      "gloves": "jjm_m_hide_wraps",
+      "legs": "jjm_m_puttee_breeches",
+      "feet": "jjm_m_highland_boots",
+      "back": "jjm_m_terrace_pannier",
+      "hold": {
+       "R": "sickle",
+       "L": "basket"
+      }
+     },
+     "tandoor_baker": {
+      "head": "jjm_m_baker_pagri",
+      "torso": "jjm_m_baker_flour_apron",
+      "gloves": "jjm_m_oven_mitts",
+      "legs": "jjm_m_marl_shalwar",
+      "feet": "jjm_m_work_jutti",
+      "back": "jjm_m_flour_sack_pack",
+      "hold": {
+       "R": "baker_peel",
+       "both": true
+      }
+     },
+     "calamine_smith": {
+      "head": "jjm_m_kiln_mica_goggles",
+      "torso": "jjm_m_kiln_leather_apron",
+      "gloves": "jjm_m_crucible_gauntlets",
+      "legs": "jjm_m_foundry_trousers",
+      "feet": "jjm_m_clinker_boots",
+      "back": "jjm_m_crucible_rack",
+      "hold": {
+       "R": "hammer",
+       "L": "smith_tongs"
+      }
+     },
+     "goldroot_apothecary": {
+      "head": "jjm_m_herbalist_turban",
+      "torso": "jjm_m_apothecary_coat",
+      "gloves": "jjm_m_scribe_cuffs",
+      "legs": "jjm_m_veil_churidar",
+      "feet": "jjm_m_court_mojri",
+      "back": "jjm_m_herb_chest_pack",
+      "hold": {
+       "L": "mortar_pestle",
+       "R": "sickle"
+      }
+     },
+     "pass_muleteer": {
+      "head": "jjm_m_drover_earflap_cap",
+      "torso": "jjm_m_oilskin_choga",
+      "gloves": "jjm_m_qiviut_mitts",
+      "legs": "jjm_m_trek_breeches",
+      "feet": "jjm_m_hobnail_boots",
+      "back": "jjm_m_drover_rope_bedroll",
+      "hold": {
+       "R": "goad",
+       "L": "lantern"
+      }
      }
     },
     "female": {
@@ -5150,7 +5307,10 @@
       "gloves": "jjm_f_scribe_cuffs",
       "legs": "jjm_f_marl_shalwar",
       "feet": "jjm_f_work_jutti",
-      "back": "jjm_f_wheel_clepsydra"
+      "back": "jjm_f_wheel_clepsydra",
+      "hold": {
+       "R": "msh_jimjam_horological_wheellock"
+      }
      },
      "oracle_attendant": {
       "head": "jjm_f_watcher_fillet",
@@ -5176,7 +5336,7 @@
       "feet": "jjm_f_work_jutti",
       "back": "jjm_f_corsair_dartpack",
       "hold": {
-       "R": "msh_jimjam_talwar_sabre",
+       "R": "msh_jimjam_pata_gauntlet_sword",
        "L": "msh_jimjam_dhal_shield"
       }
      },
@@ -5228,7 +5388,10 @@
       "gloves": "jjm_f_qiviut_mitts",
       "legs": "jjm_f_twilight_churidar",
       "feet": "jjm_f_qiviut_boots",
-      "back": "jjm_f_royal_eye_telescope"
+      "back": "jjm_f_royal_eye_telescope",
+      "hold": {
+       "L": "msh_jimjam_chakram_bow"
+      }
      },
      "skywatch_ephemerist": {
       "head": "jjm_f_ephemerist_taj",
@@ -5293,6 +5456,86 @@
       "legs": "jjm_f_upland_shalwar",
       "feet": "jjm_f_work_jutti",
       "back": "jjm_f_upland_samovar"
+     },
+     "cempu_villager": {
+      "head": "jjm_f_villager_topi",
+      "torso": "jjm_f_villager_pheran",
+      "gloves": "jjm_f_wool_cuffs",
+      "legs": "jjm_f_upland_shalwar",
+      "feet": "jjm_f_work_jutti",
+      "back": "jjm_f_villager_shawl"
+     },
+     "chai_wallah": {
+      "head": "jjm_f_chai_topi",
+      "torso": "jjm_f_chai_waistcoat_apron",
+      "gloves": "jjm_f_scribe_cuffs",
+      "legs": "jjm_f_upland_shalwar",
+      "feet": "jjm_f_court_mojri",
+      "back": "jjm_f_upland_samovar",
+      "hold": {
+       "R": "chai_kettle",
+       "L": "cup"
+      }
+     },
+     "highland_farmer": {
+      "head": "jjm_f_terrace_felt_hat",
+      "torso": "jjm_f_terrace_quilted_vest",
+      "gloves": "jjm_f_hide_wraps",
+      "legs": "jjm_f_puttee_breeches",
+      "feet": "jjm_f_highland_boots",
+      "back": "jjm_f_terrace_pannier",
+      "hold": {
+       "R": "sickle",
+       "L": "basket"
+      }
+     },
+     "tandoor_baker": {
+      "head": "jjm_f_baker_pagri",
+      "torso": "jjm_f_baker_flour_apron",
+      "gloves": "jjm_f_oven_mitts",
+      "legs": "jjm_f_marl_shalwar",
+      "feet": "jjm_f_work_jutti",
+      "back": "jjm_f_flour_sack_pack",
+      "hold": {
+       "R": "baker_peel",
+       "both": true
+      }
+     },
+     "calamine_smith": {
+      "head": "jjm_f_kiln_mica_goggles",
+      "torso": "jjm_f_kiln_leather_apron",
+      "gloves": "jjm_f_crucible_gauntlets",
+      "legs": "jjm_f_foundry_trousers",
+      "feet": "jjm_f_clinker_boots",
+      "back": "jjm_f_crucible_rack",
+      "hold": {
+       "R": "hammer",
+       "L": "smith_tongs"
+      }
+     },
+     "goldroot_apothecary": {
+      "head": "jjm_f_herbalist_turban",
+      "torso": "jjm_f_apothecary_coat",
+      "gloves": "jjm_f_scribe_cuffs",
+      "legs": "jjm_f_veil_churidar",
+      "feet": "jjm_f_court_mojri",
+      "back": "jjm_f_herb_chest_pack",
+      "hold": {
+       "L": "mortar_pestle",
+       "R": "sickle"
+      }
+     },
+     "pass_muleteer": {
+      "head": "jjm_f_drover_earflap_cap",
+      "torso": "jjm_f_oilskin_choga",
+      "gloves": "jjm_f_qiviut_mitts",
+      "legs": "jjm_f_trek_breeches",
+      "feet": "jjm_f_hobnail_boots",
+      "back": "jjm_f_drover_rope_bedroll",
+      "hold": {
+       "R": "goad",
+       "L": "lantern"
+      }
      }
     }
    }
@@ -5378,7 +5621,10 @@
      "peasant": {
       "torso": "hykk_m_peasant_exomis",
       "feet": "hykk_m_sandals",
-      "head": "hykk_m_peasant_hat"
+      "head": "hykk_m_peasant_hat",
+      "hold": {
+       "L": "msh_hykkousoi_toxotes_horn_bow"
+      }
      },
      "trade": {
       "torso": "hykk_m_trade_lorica",
@@ -5386,8 +5632,8 @@
       "feet": "hykk_m_trade_greaves",
       "head": "hykk_m_trade_helm",
       "hold": {
-       "R": "msh_hykkousoi_xiphos",
-       "L": "msh_hykkousoi_aspis_shield"
+       "R": "msh_hykkousoi_boarding_drepane",
+       "L": "msh_hykkousoi_pelta_shield"
       }
      },
      "noble": {
@@ -5400,7 +5646,10 @@
      "peasant": {
       "torso": "hykk_f_peasant_exomis",
       "feet": "hykk_f_sandals",
-      "head": "hykk_f_peasant_hat"
+      "head": "hykk_f_peasant_hat",
+      "hold": {
+       "L": "msh_hykkousoi_toxotes_horn_bow"
+      }
      },
      "trade": {
       "torso": "hykk_f_trade_lorica",
@@ -5408,8 +5657,8 @@
       "feet": "hykk_f_trade_greaves",
       "head": "hykk_f_trade_helm",
       "hold": {
-       "R": "msh_hykkousoi_xiphos",
-       "L": "msh_hykkousoi_aspis_shield"
+       "R": "msh_hykkousoi_boarding_drepane",
+       "L": "msh_hykkousoi_pelta_shield"
       }
      },
      "noble": {
@@ -5675,7 +5924,7 @@
       "back": "isl_m_marine_quiver",
       "region": "west_isles",
       "hold": {
-       "R": "msh_isl_valapo_war_paddle",
+       "R": "msh_isl_shark_knuckle_trident",
        "L": "msh_isl_kapkap_shield"
       }
      },
@@ -5707,8 +5956,7 @@
       "region": "hetanini",
       "beard": null,
       "hold": {
-       "R": "msh_tabisti_flyssa_dagger",
-       "L": "msh_tabisti_round_hide_shield"
+       "L": "msh_isl_stingray_longbow"
       }
      },
      "huk_salvage_wright": {
@@ -5866,7 +6114,7 @@
       "back": "isl_f_marine_quiver",
       "region": "west_isles",
       "hold": {
-       "R": "msh_isl_valapo_war_paddle",
+       "R": "msh_isl_shark_knuckle_trident",
        "L": "msh_isl_kapkap_shield"
       }
      },
@@ -5898,8 +6146,7 @@
       "region": "hetanini",
       "beard": null,
       "hold": {
-       "R": "msh_tabisti_flyssa_dagger",
-       "L": "msh_tabisti_round_hide_shield"
+       "L": "msh_isl_stingray_longbow"
       }
      },
      "huk_salvage_wright": {
@@ -6162,7 +6409,10 @@
       "torso": "yuni_m_breacher_coat",
       "gloves": "yuni_m_breacher_gloves",
       "legs": "yuni_m_trooper_breeches",
-      "feet": "yuni_m_breacher_boots"
+      "feet": "yuni_m_breacher_boots",
+      "hold": {
+       "R": "msh_yuni_thermal_breach_lance"
+      }
      },
      "yuni_outback_scout": {
       "head": "yuni_m_scout_slouch_hat",
@@ -6173,7 +6423,7 @@
       "gloves": "yuni_m_scout_gloves",
       "label": "Yuni Outback Desert Scout",
       "hold": {
-       "R": "relic_sniper_rifle"
+       "R": "msh_yuni_butte_compound_arbalest"
       }
      },
      "yuni_tassel_heavy": {
@@ -6290,7 +6540,10 @@
       "torso": "yuni_f_breacher_coat",
       "gloves": "yuni_f_breacher_gloves",
       "legs": "yuni_f_trooper_breeches",
-      "feet": "yuni_f_breacher_boots"
+      "feet": "yuni_f_breacher_boots",
+      "hold": {
+       "R": "msh_yuni_thermal_breach_lance"
+      }
      },
      "yuni_outback_scout": {
       "head": "yuni_f_scout_slouch_hat",
@@ -6301,7 +6554,7 @@
       "gloves": "yuni_f_scout_gloves",
       "label": "Yuni Outback Desert Scout",
       "hold": {
-       "R": "relic_sniper_rifle"
+       "R": "msh_yuni_butte_compound_arbalest"
       }
      },
      "yuni_tassel_heavy": {
@@ -6670,7 +6923,10 @@
       "back": "etn_m_censor_ledger_case",
       "legs": "etn_m_ministry_trousers",
       "feet": "etn_m_ministry_boots",
-      "region": "ministries"
+      "region": "ministries",
+      "hold": {
+       "R": "msh_eternian_sanctum_tanegashima"
+      }
      },
      "clock_auditor": {
       "head": "etn_m_clock_mitre",
@@ -6728,8 +6984,7 @@
       "feet": "etn_m_valley_boots",
       "region": "valley_cordon",
       "hold": {
-       "R": "msh_eternian_yari",
-       "L": "msh_eternian_rounded_top_tate"
+       "R": "msh_eternian_porcelain_monk_spade"
       }
      },
      "hayrant_soldier": {
@@ -6927,7 +7182,10 @@
       "back": "etn_f_censor_ledger_case",
       "legs": "etn_f_ministry_trousers",
       "feet": "etn_f_ministry_boots",
-      "region": "ministries"
+      "region": "ministries",
+      "hold": {
+       "R": "msh_eternian_sanctum_tanegashima"
+      }
      },
      "clock_auditor": {
       "head": "etn_f_clock_mitre",
@@ -6985,8 +7243,7 @@
       "feet": "etn_f_valley_boots",
       "region": "valley_cordon",
       "hold": {
-       "R": "msh_eternian_yari",
-       "L": "msh_eternian_rounded_top_tate"
+       "R": "msh_eternian_porcelain_monk_spade"
       }
      },
      "hayrant_soldier": {
@@ -7241,7 +7498,10 @@
       "gloves": "ysr_m_splice_gloves",
       "legs": "ysr_m_arcology_slacks",
       "feet": "ysr_m_terrace_boots",
-      "back": "ysr_m_surg_rig"
+      "back": "ysr_m_surg_rig",
+      "hold": {
+       "R": "msh_yusar_surgical_bone_saw_whip"
+      }
      },
      "spek_stak_caller": {
       "head": "ysr_m_caller_headset",
@@ -7281,7 +7541,10 @@
       "gloves": "ysr_m_node_gauntlets",
       "legs": "ysr_m_conduit_trousers",
       "feet": "ysr_m_insulator_boots",
-      "back": "ysr_m_electropriest_coils"
+      "back": "ysr_m_electropriest_coils",
+      "hold": {
+       "R": "msh_yusar_voltaic_ley_rifle"
+      }
      },
      "electromonk": {
       "head": "ysr_m_electromonk_mask",
@@ -7360,7 +7623,10 @@
       "gloves": "ysr_f_splice_gloves",
       "legs": "ysr_f_arcology_slacks",
       "feet": "ysr_f_terrace_boots",
-      "back": "ysr_f_surg_rig"
+      "back": "ysr_f_surg_rig",
+      "hold": {
+       "R": "msh_yusar_surgical_bone_saw_whip"
+      }
      },
      "spek_stak_caller": {
       "head": "ysr_f_caller_headset",
@@ -7400,7 +7666,10 @@
       "gloves": "ysr_f_node_gauntlets",
       "legs": "ysr_f_conduit_trousers",
       "feet": "ysr_f_insulator_boots",
-      "back": "ysr_f_electropriest_coils"
+      "back": "ysr_f_electropriest_coils",
+      "hold": {
+       "R": "msh_yusar_voltaic_ley_rifle"
+      }
      },
      "electromonk": {
       "head": "ysr_f_electromonk_mask",
@@ -7916,7 +8185,7 @@
       "feet": "order_m_warden_boots",
       "head": "order_m_warden_helm",
       "hold": {
-       "R": "msh_hist_ink_hook_sword",
+       "R": "msh_hist_scripture_iron_scroll_mace",
        "L": "msh_hist_mandala_buckler"
       }
      },
@@ -7925,7 +8194,7 @@
       "feet": "order_m_warden_boots",
       "head": "order_m_cham_hat",
       "hold": {
-       "R": "msh_hist_procrastinator_staff",
+       "R": "msh_hist_ink_hook_sword",
        "L": "msh_hist_mandala_buckler"
       }
      },
@@ -7975,7 +8244,7 @@
       "legs": "order_m_warden_trousers",
       "feet": "order_m_keeper_boots",
       "hold": {
-       "R": "relic_futuristic_gun"
+       "R": "msh_hist_longsong_repeating_crossbow"
       }
      },
      "puna_excavator": {
@@ -8113,7 +8382,7 @@
       "feet": "order_f_warden_boots",
       "head": "order_f_warden_helm",
       "hold": {
-       "R": "msh_hist_ink_hook_sword",
+       "R": "msh_hist_scripture_iron_scroll_mace",
        "L": "msh_hist_mandala_buckler"
       }
      },
@@ -8122,7 +8391,7 @@
       "feet": "order_f_warden_boots",
       "head": "order_f_cham_hat",
       "hold": {
-       "R": "msh_hist_procrastinator_staff",
+       "R": "msh_hist_ink_hook_sword",
        "L": "msh_hist_mandala_buckler"
       }
      },
@@ -8172,7 +8441,7 @@
       "legs": "order_f_warden_trousers",
       "feet": "order_f_keeper_boots",
       "hold": {
-       "R": "relic_futuristic_gun"
+       "R": "msh_hist_longsong_repeating_crossbow"
       }
      },
      "puna_excavator": {
@@ -8407,7 +8676,7 @@
       "feet": "yeti_m_crampon_boots",
       "back": "yeti_m_float_harpoon_pack",
       "hold": {
-       "R": "msh_khaayken_spear"
+       "R": "msh_khaayken_whale_harpoon"
       }
      },
      "qiviut_weaver_artisan": {
@@ -8464,8 +8733,7 @@
       "feet": "yeti_m_trophy_crampons",
       "back": "yeti_m_trophy_statue_rack",
       "hold": {
-       "R": "msh_khaayken_axe",
-       "L": "msh_khaayken_standing_shield"
+       "R": "msh_khaayken_glacier_maul"
       }
      },
      "soapstone_lamp_keeper": {
@@ -8520,7 +8788,7 @@
       "feet": "yeti_f_crampon_boots",
       "back": "yeti_f_float_harpoon_pack",
       "hold": {
-       "R": "msh_khaayken_spear"
+       "R": "msh_khaayken_whale_harpoon"
       }
      },
      "qiviut_weaver_artisan": {
@@ -8577,8 +8845,7 @@
       "feet": "yeti_f_trophy_crampons",
       "back": "yeti_f_trophy_statue_rack",
       "hold": {
-       "R": "msh_khaayken_axe",
-       "L": "msh_khaayken_standing_shield"
+       "R": "msh_khaayken_glacier_maul"
       }
      },
      "soapstone_lamp_keeper": {
@@ -8813,7 +9080,10 @@
       "legs": "coy_m_jasper_war_kilt",
       "feet": "coy_m_hock_guards",
       "back": "coy_m_macuahuitl_scabbard",
-      "region": "si_hau"
+      "region": "si_hau",
+      "hold": {
+       "R": "msh_coyoteman_impactite_macana"
+      }
      },
      "lok_tierhound_gate_warden": {
       "head": "coy_m_tierhound_bronze_helm",
@@ -8923,7 +9193,10 @@
       "legs": "coy_f_jasper_war_kilt",
       "feet": "coy_f_hock_guards",
       "back": "coy_f_macuahuitl_scabbard",
-      "region": "si_hau"
+      "region": "si_hau",
+      "hold": {
+       "R": "msh_coyoteman_impactite_macana"
+      }
      },
      "lok_tierhound_gate_warden": {
       "head": "coy_f_tierhound_bronze_helm",
@@ -9157,7 +9430,7 @@
       "feet": "geo_05_dune_chevalier_feet",
       "beard": null,
       "hold": {
-       "R": "msh_geo_strata_pick_hammer",
+       "R": "msh_geo_tectonic_plumb_flail",
        "L": "msh_geo_astrolabe_shield"
       }
      },
@@ -9261,7 +9534,10 @@
       "torso": "geo_23_aether_scout_torso",
       "back": "geo_23_aether_scout_back",
       "legs": "geo_23_aether_scout_legs",
-      "feet": "geo_23_aether_scout_feet"
+      "feet": "geo_23_aether_scout_feet",
+      "hold": {
+       "R": "msh_geo_quartz_sling_staff"
+      }
      },
      "geo_24_jade_resonance_sage": {
       "type": "geomancer",
@@ -9329,7 +9605,7 @@
       "legs": "geo_05_dune_chevalier_legs",
       "feet": "geo_05_dune_chevalier_feet",
       "hold": {
-       "R": "msh_geo_strata_pick_hammer",
+       "R": "msh_geo_tectonic_plumb_flail",
        "L": "msh_geo_astrolabe_shield"
       }
      },
@@ -9429,7 +9705,10 @@
       "torso": "geo_23_aether_scout_torso",
       "back": "geo_23_aether_scout_back",
       "legs": "geo_23_aether_scout_legs",
-      "feet": "geo_23_aether_scout_feet"
+      "feet": "geo_23_aether_scout_feet",
+      "hold": {
+       "R": "msh_geo_quartz_sling_staff"
+      }
      },
      "geo_24_jade_resonance_sage": {
       "type": "geomancer",
@@ -9571,21 +9850,32 @@
       "legs": "tungang_m_trousers",
       "feet": "tungang_m_boots",
       "head": "tungang_m_hood_goggles_up",
-      "gloves": "tungang_m_fingerless"
+      "gloves": "tungang_m_fingerless",
+      "hold": {
+       "R": "msh_tungang_mining_pick",
+       "L": "msh_tungang_drill_hub_shield"
+      }
      },
      "crew_surface": {
       "torso": "tungang_m_crew_layers",
       "legs": "tungang_m_trousers",
       "feet": "tungang_m_boots",
       "head": "tungang_m_hood_goggles_down",
-      "gloves": "tungang_m_fingerless"
+      "gloves": "tungang_m_fingerless",
+      "hold": {
+       "R": "msh_tungang_pneumatic_bolt_driver"
+      }
      },
      "fixer": {
       "torso": "tungang_m_fixer_coveralls",
       "legs": "tungang_m_fixer_legs",
       "feet": "tungang_m_boots",
       "head": "tungang_m_goggles_up",
-      "gloves": "tungang_m_fingerless"
+      "gloves": "tungang_m_fingerless",
+      "hold": {
+       "R": "msh_tungang_third_rail_wrench_pike",
+       "L": "msh_tungang_mesh_shield"
+      }
      },
      "steward": {
       "torso": "tungang_m_steward_tabard",
@@ -9607,7 +9897,11 @@
       "torso": "fell_m_wildcat_cuirass",
       "gloves": "fell_m_wildcat_gauntlets",
       "legs": "fell_m_wildcat_breeches",
-      "feet": "fell_m_wildcat_boots"
+      "feet": "fell_m_wildcat_boots",
+      "hold": {
+       "R": "msh_tungang_mining_hammer",
+       "L": "msh_tungang_mine_door_shield"
+      }
      }
     },
     "female": {
@@ -9616,21 +9910,32 @@
       "legs": "tungang_f_trousers",
       "feet": "tungang_f_boots",
       "head": "tungang_f_hood_goggles_up",
-      "gloves": "tungang_f_fingerless"
+      "gloves": "tungang_f_fingerless",
+      "hold": {
+       "R": "msh_tungang_mining_pick",
+       "L": "msh_tungang_drill_hub_shield"
+      }
      },
      "crew_surface": {
       "torso": "tungang_f_crew_layers",
       "legs": "tungang_f_trousers",
       "feet": "tungang_f_boots",
       "head": "tungang_f_hood_goggles_down",
-      "gloves": "tungang_f_fingerless"
+      "gloves": "tungang_f_fingerless",
+      "hold": {
+       "R": "msh_tungang_pneumatic_bolt_driver"
+      }
      },
      "fixer": {
       "torso": "tungang_f_fixer_coveralls",
       "legs": "tungang_f_fixer_legs",
       "feet": "tungang_f_boots",
       "head": "tungang_f_goggles_up",
-      "gloves": "tungang_f_fingerless"
+      "gloves": "tungang_f_fingerless",
+      "hold": {
+       "R": "msh_tungang_third_rail_wrench_pike",
+       "L": "msh_tungang_mesh_shield"
+      }
      },
      "steward": {
       "torso": "tungang_f_steward_tabard",
@@ -9652,7 +9957,11 @@
       "torso": "fell_f_wildcat_cuirass",
       "gloves": "fell_f_wildcat_gauntlets",
       "legs": "fell_f_wildcat_breeches",
-      "feet": "fell_f_wildcat_boots"
+      "feet": "fell_f_wildcat_boots",
+      "hold": {
+       "R": "msh_tungang_mining_hammer",
+       "L": "msh_tungang_mine_door_shield"
+      }
      }
     }
    },
@@ -9813,7 +10122,10 @@
       "gloves": "car_m_packmaster_gauntlets",
       "legs": "car_m_packmaster_breeches",
       "feet": "car_m_packmaster_boots",
-      "back": "car_m_packmaster_pannier"
+      "back": "car_m_packmaster_pannier",
+      "hold": {
+       "R": "msh_caravan_packhook_partisane"
+      }
      },
      "catch_outrider": {
       "head": "car_m_outrider_casque",
@@ -9822,7 +10134,10 @@
       "legs": "car_m_outrider_breeches",
       "feet": "car_m_outrider_boots",
       "back": "car_m_outrider_arsenal",
-      "beard": null
+      "beard": null,
+      "hold": {
+       "L": "msh_caravan_desert_bow"
+      }
      },
      "yuni_wagon_factor": {
       "head": "car_m_wagon_hat",
@@ -9830,7 +10145,10 @@
       "gloves": "car_m_wagon_gauntlets",
       "legs": "car_m_wagon_trousers",
       "feet": "car_m_wagon_boots",
-      "back": "car_m_wagon_trunk"
+      "back": "car_m_wagon_trunk",
+      "hold": {
+       "R": "msh_caravan_brass_blunderbuss"
+      }
      },
      "geo_convoy_blaster": {
       "head": "car_m_blaster_hood",
@@ -9899,7 +10217,10 @@
       "gloves": "car_f_packmaster_gauntlets",
       "legs": "car_f_packmaster_breeches",
       "feet": "car_f_packmaster_boots",
-      "back": "car_f_packmaster_pannier"
+      "back": "car_f_packmaster_pannier",
+      "hold": {
+       "R": "msh_caravan_packhook_partisane"
+      }
      },
      "catch_outrider": {
       "head": "car_f_outrider_casque",
@@ -9908,7 +10229,10 @@
       "legs": "car_f_outrider_breeches",
       "feet": "car_f_outrider_boots",
       "back": "car_f_outrider_arsenal",
-      "beard": null
+      "beard": null,
+      "hold": {
+       "L": "msh_caravan_desert_bow"
+      }
      },
      "yuni_wagon_factor": {
       "head": "car_f_wagon_hat",
@@ -9916,7 +10240,10 @@
       "gloves": "car_f_wagon_gauntlets",
       "legs": "car_f_wagon_trousers",
       "feet": "car_f_wagon_boots",
-      "back": "car_f_wagon_trunk"
+      "back": "car_f_wagon_trunk",
+      "hold": {
+       "R": "msh_caravan_brass_blunderbuss"
+      }
      },
      "geo_convoy_blaster": {
       "head": "car_f_blaster_hood",
@@ -10054,7 +10381,10 @@
       "gloves": "xexp_m_gsteward_gloves",
       "legs": "xexp_m_gsteward_trousers",
       "feet": "xexp_m_gsteward_boots",
-      "back": "xexp_m_gsteward_satchel"
+      "back": "xexp_m_gsteward_satchel",
+      "hold": {
+       "R": "msh_glazier_obsidian_shard_sling"
+      }
      },
      "xan_glazier_cutter": {
       "head": "xexp_m_gcutter_turban",
@@ -10063,7 +10393,10 @@
       "legs": "xexp_m_gcutter_trousers",
       "feet": "xexp_m_gcutter_boots",
       "back": "xexp_m_gcutter_cradle",
-      "beard": null
+      "beard": null,
+      "hold": {
+       "R": "msh_glazier_blowpipe_punt_lance"
+      }
      }
     },
     "female": {
@@ -10073,7 +10406,10 @@
       "gloves": "xexp_f_gsteward_gloves",
       "legs": "xexp_f_gsteward_trousers",
       "feet": "xexp_f_gsteward_boots",
-      "back": "xexp_f_gsteward_satchel"
+      "back": "xexp_f_gsteward_satchel",
+      "hold": {
+       "R": "msh_glazier_obsidian_shard_sling"
+      }
      },
      "xan_glazier_cutter": {
       "head": "xexp_f_gcutter_turban",
@@ -10082,7 +10418,10 @@
       "legs": "xexp_f_gcutter_trousers",
       "feet": "xexp_f_gcutter_boots",
       "back": "xexp_f_gcutter_cradle",
-      "beard": null
+      "beard": null,
+      "hold": {
+       "R": "msh_glazier_blowpipe_punt_lance"
+      }
      }
     }
    }
@@ -10231,7 +10570,7 @@
       "feet": "xexp_m_musket_boots",
       "back": "xexp_m_musket_pack",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_xanadu_concession_toradar"
       }
      },
      "xan_dalab_envoy": {
@@ -10320,7 +10659,7 @@
       "feet": "xexp_f_musket_boots",
       "back": "xexp_f_musket_pack",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_xanadu_concession_toradar"
       }
      },
      "xan_dalab_envoy": {
@@ -10464,7 +10803,10 @@
       "torso": "valley_m_revenant_chassis",
       "gloves": "valley_m_revenant_talons",
       "legs": "valley_m_revenant_cyberlegs",
-      "feet": "valley_m_revenant_cyberfeet"
+      "feet": "valley_m_revenant_cyberfeet",
+      "hold": {
+       "R": "msh_ancient_pneumatic_harpoon_rifle"
+      }
      }
     },
     "female": {
@@ -10488,7 +10830,10 @@
       "torso": "valley_f_revenant_chassis",
       "gloves": "valley_f_revenant_talons",
       "legs": "valley_f_revenant_cyberlegs",
-      "feet": "valley_f_revenant_cyberfeet"
+      "feet": "valley_f_revenant_cyberfeet",
+      "hold": {
+       "R": "msh_ancient_pneumatic_harpoon_rifle"
+      }
      }
     }
    }
@@ -10648,7 +10993,7 @@
       "legs": "kimr_m_bogi_kilt",
       "feet": "kimr_m_dance_moccasins",
       "hold": {
-       "R": "msh_eternian_kanabo"
+       "L": "msh_kimr_aurochs_horn_bow"
       }
      },
      "hawrog": {
@@ -10659,7 +11004,7 @@
       "legs": "kimr_m_hawrog_tassets",
       "feet": "kimr_m_warden_boots",
       "hold": {
-       "R": "msh_kimr_aurochs_labrys",
+       "R": "msh_kimr_bronze_horned_cestus_spear",
        "L": "msh_kimr_labyrinth_shield"
       }
      }
@@ -10722,7 +11067,7 @@
       "legs": "kimr_f_bogi_kilt",
       "feet": "kimr_f_dance_moccasins",
       "hold": {
-       "R": "msh_eternian_kanabo"
+       "L": "msh_kimr_aurochs_horn_bow"
       }
      },
      "hawrog": {
@@ -10733,7 +11078,7 @@
       "legs": "kimr_f_hawrog_tassets",
       "feet": "kimr_f_warden_boots",
       "hold": {
-       "R": "msh_kimr_aurochs_labrys",
+       "R": "msh_kimr_bronze_horned_cestus_spear",
        "L": "msh_kimr_labyrinth_shield"
       }
      }
@@ -10835,7 +11180,10 @@
       "gloves": "clich_m_voltaic_gauntlets",
       "legs": "clich_m_voltaic_greaves",
       "feet": "clich_m_voltaic_boots",
-      "beard": null
+      "beard": null,
+      "hold": {
+       "R": "msh_ancient_pneumatic_harpoon_rifle"
+      }
      },
      "reliquary_lich": {
       "head": "clich_m_reliquary_headdress",
@@ -10846,7 +11194,7 @@
       "feet": "clich_m_reliquary_boots",
       "beard": null,
       "hold": {
-       "R": "msh_voth_obsidian_moonblade"
+       "R": "msh_lich_voltaic_phylactery_crozier"
       }
      },
      "alchemical_lich": {
@@ -10885,7 +11233,10 @@
       "gloves": "clich_f_voltaic_gauntlets",
       "legs": "clich_f_voltaic_greaves",
       "feet": "clich_f_voltaic_boots",
-      "beard": null
+      "beard": null,
+      "hold": {
+       "R": "msh_ancient_pneumatic_harpoon_rifle"
+      }
      },
      "reliquary_lich": {
       "head": "clich_f_reliquary_headdress",
@@ -10896,7 +11247,7 @@
       "feet": "clich_f_reliquary_boots",
       "beard": null,
       "hold": {
-       "R": "msh_voth_obsidian_moonblade"
+       "R": "msh_lich_voltaic_phylactery_crozier"
       }
      },
      "alchemical_lich": {
@@ -11044,7 +11395,10 @@
       "back": "fg_m_ice_hook_coil",
       "gloves": "fg_m_tallow_mitts",
       "legs": "fg_m_oiled_overtrousers",
-      "feet": "fg_m_crampon_boots"
+      "feet": "fg_m_crampon_boots",
+      "hold": {
+       "R": "msh_fell_blakhed_cliff_crossbow"
+      }
      },
      "drover_slate": {
       "head": "fg_m_drover_brim",
@@ -11078,7 +11432,7 @@
       "legs": "fg_m_scrap_greaves_legs",
       "feet": "fg_m_tyre_boots",
       "hold": {
-       "R": "msh_fell_lochaber_axe",
+       "R": "msh_fell_icecutter_war_pick",
        "L": "msh_fell_slate_targe"
       }
      },
@@ -11118,7 +11472,10 @@
       "back": "fg_f_ice_hook_coil",
       "gloves": "fg_f_tallow_mitts",
       "legs": "fg_f_oiled_overtrousers",
-      "feet": "fg_f_crampon_boots"
+      "feet": "fg_f_crampon_boots",
+      "hold": {
+       "R": "msh_fell_blakhed_cliff_crossbow"
+      }
      },
      "drover_slate": {
       "head": "fg_f_drover_brim",
@@ -11152,7 +11509,7 @@
       "legs": "fg_f_scrap_greaves_legs",
       "feet": "fg_f_tyre_boots",
       "hold": {
-       "R": "msh_fell_lochaber_axe",
+       "R": "msh_fell_icecutter_war_pick",
        "L": "msh_fell_slate_targe"
       }
      },
@@ -11370,7 +11727,10 @@
       "legs": null,
       "feet": null,
       "hair": null,
-      "beard": null
+      "beard": null,
+      "hold": {
+       "L": "msh_extraplanar_astral_chord_bow"
+      }
      },
      "censer_revenant": {
       "head": "ext_m_revenant_gorget",
@@ -11600,7 +11960,10 @@
       "legs": "ext6_m_eclipse_legs",
       "feet": "ext6_m_eclipse_steps",
       "hair": null,
-      "beard": null
+      "beard": null,
+      "hold": {
+       "R": "msh_extraplanar_eclipse_corona_glaive"
+      }
      }
     },
     "female": {
@@ -11612,7 +11975,10 @@
       "legs": null,
       "feet": null,
       "hair": null,
-      "beard": null
+      "beard": null,
+      "hold": {
+       "L": "msh_extraplanar_astral_chord_bow"
+      }
      },
      "censer_revenant": {
       "head": "ext_f_revenant_gorget",
@@ -11842,7 +12208,10 @@
       "legs": "ext6_f_eclipse_legs",
       "feet": "ext6_f_eclipse_steps",
       "hair": null,
-      "beard": null
+      "beard": null,
+      "hold": {
+       "R": "msh_extraplanar_eclipse_corona_glaive"
+      }
      }
     }
    }
@@ -11963,7 +12332,10 @@
       "legs": "arc_m_rigger_trousers",
       "feet": "arc_m_rigger_boots",
       "back": "arc_m_rigger_cable_rig",
-      "region": "arcology_civilian"
+      "region": "arcology_civilian",
+      "hold": {
+       "R": "msh_voth_drum_signpost_staff"
+      }
      },
      "torus_ring_terracer": {
       "head": "arc_m_terracer_sunhat",
@@ -11972,7 +12344,10 @@
       "legs": "arc_m_terracer_breeches",
       "feet": "arc_m_terracer_clogs",
       "back": "arc_m_terracer_basket",
-      "region": "arcology_civilian"
+      "region": "arcology_civilian",
+      "hold": {
+       "R": "msh_voth_torus_leafspring_arbalest"
+      }
      },
      "arcology_client_chief": {
       "head": "arc_m_chief_circlet",
@@ -11983,7 +12358,7 @@
       "back": "arc_m_chief_louver_mantle",
       "region": "arcology_civilian",
       "hold": {
-       "R": "msh_voth_elegant_kilij",
+       "R": "msh_voth_drum_curved_blade",
        "L": "msh_voth_drum_hubcap_shield"
       }
      },
@@ -11997,8 +12372,7 @@
       "beard": null,
       "region": "scrap_vothic",
       "hold": {
-       "R": "msh_voth_drum_rail_sword",
-       "L": "msh_voth_drum_barrel_shield"
+       "R": "msh_voth_drum_boiler_blunderbuss"
       }
      },
      "scrap_vothic_enforcer": {
@@ -12011,7 +12385,7 @@
       "beard": null,
       "region": "scrap_vothic",
       "hold": {
-       "R": "msh_voth_drum_rail_sword",
+       "R": "msh_voth_drum_rivet_flail_maul",
        "L": "msh_voth_drum_tower_panel_shield"
       }
      },
@@ -12050,7 +12424,10 @@
       "legs": "arc_f_rigger_trousers",
       "feet": "arc_f_rigger_boots",
       "back": "arc_f_rigger_cable_rig",
-      "region": "arcology_civilian"
+      "region": "arcology_civilian",
+      "hold": {
+       "R": "msh_voth_drum_signpost_staff"
+      }
      },
      "torus_ring_terracer": {
       "head": "arc_f_terracer_sunhat",
@@ -12059,7 +12436,10 @@
       "legs": "arc_f_terracer_breeches",
       "feet": "arc_f_terracer_clogs",
       "back": "arc_f_terracer_basket",
-      "region": "arcology_civilian"
+      "region": "arcology_civilian",
+      "hold": {
+       "R": "msh_voth_torus_leafspring_arbalest"
+      }
      },
      "arcology_client_chief": {
       "head": "arc_f_chief_circlet",
@@ -12070,7 +12450,7 @@
       "back": "arc_f_chief_louver_mantle",
       "region": "arcology_civilian",
       "hold": {
-       "R": "msh_voth_elegant_kilij",
+       "R": "msh_voth_drum_curved_blade",
        "L": "msh_voth_drum_hubcap_shield"
       }
      },
@@ -12084,8 +12464,7 @@
       "beard": null,
       "region": "scrap_vothic",
       "hold": {
-       "R": "msh_voth_drum_rail_sword",
-       "L": "msh_voth_drum_barrel_shield"
+       "R": "msh_voth_drum_boiler_blunderbuss"
       }
      },
      "scrap_vothic_enforcer": {
@@ -12098,7 +12477,7 @@
       "beard": null,
       "region": "scrap_vothic",
       "hold": {
-       "R": "msh_voth_drum_rail_sword",
+       "R": "msh_voth_drum_rivet_flail_maul",
        "L": "msh_voth_drum_tower_panel_shield"
       }
      },
@@ -12295,7 +12674,11 @@
       "gloves": "bdt_m_rigger_wraps",
       "legs": "bdt_m_bilge_trousers",
       "feet": "bdt_m_tyre_boots",
-      "back": "bdt_m_prybar_coil_pack"
+      "back": "bdt_m_prybar_coil_pack",
+      "hold": {
+       "R": "msh_bandit_hullcutter_boarding_axe",
+       "L": "msh_tungang_timber_rail_shield"
+      }
      },
      "db_aral_salt_stalker": {
       "region": "dam_basins",
@@ -12304,7 +12687,10 @@
       "gloves": "bdt_m_rigger_wraps",
       "legs": "bdt_m_alkali_breeches",
       "feet": "bdt_m_tyre_boots",
-      "back": "bdt_m_salvage_canteen"
+      "back": "bdt_m_salvage_canteen",
+      "hold": {
+       "R": "msh_bandit_salvage_arbalest"
+      }
      },
      "db_matok_wrecker_boss": {
       "region": "dam_basins",
@@ -12337,7 +12723,7 @@
       "feet": "bdt_m_desert_boots",
       "back": "bdt_m_powder_fork_pack",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_bandit_camel_jezail"
       }
      },
      "ac_oasis_emir_renegade": {
@@ -12460,7 +12846,11 @@
       "gloves": "bdt_f_rigger_wraps",
       "legs": "bdt_f_bilge_trousers",
       "feet": "bdt_f_tyre_boots",
-      "back": "bdt_f_prybar_coil_pack"
+      "back": "bdt_f_prybar_coil_pack",
+      "hold": {
+       "R": "msh_bandit_hullcutter_boarding_axe",
+       "L": "msh_tungang_timber_rail_shield"
+      }
      },
      "db_aral_salt_stalker": {
       "region": "dam_basins",
@@ -12469,7 +12859,10 @@
       "gloves": "bdt_f_rigger_wraps",
       "legs": "bdt_f_alkali_breeches",
       "feet": "bdt_f_tyre_boots",
-      "back": "bdt_f_salvage_canteen"
+      "back": "bdt_f_salvage_canteen",
+      "hold": {
+       "R": "msh_bandit_salvage_arbalest"
+      }
      },
      "db_matok_wrecker_boss": {
       "region": "dam_basins",
@@ -12502,7 +12895,7 @@
       "feet": "bdt_f_desert_boots",
       "back": "bdt_f_powder_fork_pack",
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_bandit_camel_jezail"
       }
      },
      "ac_oasis_emir_renegade": {
@@ -12960,8 +13353,7 @@
       "feet": "rsm_m_sea_jackboots",
       "back": "rsm_m_brd_grapnel_rig",
       "hold": {
-       "R": "msh_mariner_boarding_cutlass",
-       "L": "msh_iziz_talia_buckler"
+       "R": "msh_mariner_grapnel_boarding_pike"
       }
      },
      "pir_lantaka_gunner": {
@@ -12971,7 +13363,10 @@
       "gloves": "rsm_m_boarding_gauntlets",
       "legs": "rsm_m_deck_slops",
       "feet": "rsm_m_deck_sandals",
-      "back": "rsm_m_gun_powder_rig"
+      "back": "rsm_m_gun_powder_rig",
+      "hold": {
+       "R": "msh_mariner_dragon_lantaka"
+      }
      },
      "pir_press_bosun": {
       "region": "noahs_regret_hook",
@@ -12989,7 +13384,10 @@
       "gloves": "rsm_m_sharkskin_bracers",
       "legs": "rsm_m_imperial_breeches",
       "feet": "rsm_m_sea_jackboots",
-      "back": "rsm_m_qm_cape"
+      "back": "rsm_m_qm_cape",
+      "hold": {
+       "R": "msh_mariner_flintlock_sea_pistol"
+      }
      },
      "pir_emperor_captain": {
       "region": "iron_court_heirs",
@@ -13162,8 +13560,7 @@
       "feet": "rsm_f_sea_jackboots",
       "back": "rsm_f_brd_grapnel_rig",
       "hold": {
-       "R": "msh_mariner_boarding_cutlass",
-       "L": "msh_iziz_talia_buckler"
+       "R": "msh_mariner_grapnel_boarding_pike"
       }
      },
      "pir_lantaka_gunner": {
@@ -13173,7 +13570,10 @@
       "gloves": "rsm_f_boarding_gauntlets",
       "legs": "rsm_f_deck_slops",
       "feet": "rsm_f_deck_sandals",
-      "back": "rsm_f_gun_powder_rig"
+      "back": "rsm_f_gun_powder_rig",
+      "hold": {
+       "R": "msh_mariner_dragon_lantaka"
+      }
      },
      "pir_press_bosun": {
       "region": "noahs_regret_hook",
@@ -13191,7 +13591,10 @@
       "gloves": "rsm_f_sharkskin_bracers",
       "legs": "rsm_f_imperial_breeches",
       "feet": "rsm_f_sea_jackboots",
-      "back": "rsm_f_qm_cape"
+      "back": "rsm_f_qm_cape",
+      "hold": {
+       "R": "msh_mariner_flintlock_sea_pistol"
+      }
      },
      "pir_emperor_captain": {
       "region": "iron_court_heirs",
@@ -13382,7 +13785,10 @@
       "gloves": "scr_m_bamboo_bracers",
       "legs": "scr_m_stalker_wraps",
       "feet": "scr_m_liana_sandals",
-      "back": "scr_m_capture_net_coil"
+      "back": "scr_m_capture_net_coil",
+      "hold": {
+       "R": "msh_screamer_tuning_fork_man_catcher"
+      }
      },
      "rs_megaphone_brute": {
       "brood": "rust_skull",
@@ -13416,7 +13822,10 @@
       "gloves": "scr_m_scald_mitts",
       "legs": "scr_m_scrap_tassets",
       "feet": "scr_m_tyre_greaves",
-      "back": "scr_m_steam_pot_pack"
+      "back": "scr_m_steam_pot_pack",
+      "hold": {
+       "R": "msh_screamer_whistling_staff_sling"
+      }
      },
      "sm_fumarole_stalker": {
       "brood": "scald_mist",
@@ -13467,7 +13876,10 @@
       "gloves": "scr_f_bamboo_bracers",
       "legs": "scr_f_stalker_wraps",
       "feet": "scr_f_liana_sandals",
-      "back": "scr_f_capture_net_coil"
+      "back": "scr_f_capture_net_coil",
+      "hold": {
+       "R": "msh_screamer_tuning_fork_man_catcher"
+      }
      },
      "rs_megaphone_brute": {
       "brood": "rust_skull",
@@ -13501,7 +13913,10 @@
       "gloves": "scr_f_scald_mitts",
       "legs": "scr_f_scrap_tassets",
       "feet": "scr_f_tyre_greaves",
-      "back": "scr_f_steam_pot_pack"
+      "back": "scr_f_steam_pot_pack",
+      "hold": {
+       "R": "msh_screamer_whistling_staff_sling"
+      }
      },
      "sm_fumarole_stalker": {
       "brood": "scald_mist",
@@ -13624,7 +14039,10 @@
       "gloves": "liz_m_skink_reed_cuffs",
       "legs": "liz_m_skink_reed_apron",
       "feet": "liz_m_skink_anklets",
-      "back": "liz_m_skink_egg_cradle"
+      "back": "liz_m_skink_egg_cradle",
+      "hold": {
+       "R": "msh_lizardman_jade_atlatl_dart"
+      }
      },
      "iguana_fisher": {
       "head": "liz_m_iguana_spine_crown",
@@ -13664,7 +14082,10 @@
       "gloves": "liz_m_komodo_bronze_cestus",
       "legs": "liz_m_komodo_bronze_tassets",
       "feet": "liz_m_komodo_digi_greaves",
-      "back": "liz_m_komodo_horn_rack"
+      "back": "liz_m_komodo_horn_rack",
+      "hold": {
+       "R": "msh_lizardman_fang_macuahuitl"
+      }
      }
     },
     "female": {
@@ -13674,7 +14095,10 @@
       "gloves": "liz_f_skink_reed_cuffs",
       "legs": "liz_f_skink_reed_apron",
       "feet": "liz_f_skink_anklets",
-      "back": "liz_f_skink_egg_cradle"
+      "back": "liz_f_skink_egg_cradle",
+      "hold": {
+       "R": "msh_lizardman_jade_atlatl_dart"
+      }
      },
      "iguana_fisher": {
       "head": "liz_f_iguana_spine_crown",
@@ -13714,7 +14138,10 @@
       "gloves": "liz_f_komodo_bronze_cestus",
       "legs": "liz_f_komodo_bronze_tassets",
       "feet": "liz_f_komodo_digi_greaves",
-      "back": "liz_f_komodo_horn_rack"
+      "back": "liz_f_komodo_horn_rack",
+      "hold": {
+       "R": "msh_lizardman_fang_macuahuitl"
+      }
      }
     }
    }
@@ -13910,7 +14337,7 @@
       "feet": "frg_m_thunderdome_greaves",
       "back": "frg_m_brave_targe_back",
       "hold": {
-       "R": "msh_frog_thunderdome_sawclub",
+       "R": "msh_frog_tongue_grapnel_whip",
        "L": "msh_frog_lilypad_shield"
       }
      },
@@ -13944,7 +14371,10 @@
       "gloves": "frg_m_ambusher_bark_bracers",
       "legs": "frg_m_ambusher_ghillie_kilt",
       "feet": "frg_m_sedge_bog_spats",
-      "back": "frg_m_ambusher_blowpipe_quiver"
+      "back": "frg_m_ambusher_blowpipe_quiver",
+      "hold": {
+       "R": "msh_frog_fen_venom_blowgun"
+      }
      },
      "torpor_warden": {
       "head": "frg_m_torpor_shaman_crown",
@@ -14041,7 +14471,7 @@
       "feet": "frg_f_thunderdome_greaves",
       "back": "frg_f_brave_targe_back",
       "hold": {
-       "R": "msh_frog_thunderdome_sawclub",
+       "R": "msh_frog_tongue_grapnel_whip",
        "L": "msh_frog_lilypad_shield"
       }
      },
@@ -14075,7 +14505,10 @@
       "gloves": "frg_f_ambusher_bark_bracers",
       "legs": "frg_f_ambusher_ghillie_kilt",
       "feet": "frg_f_sedge_bog_spats",
-      "back": "frg_f_ambusher_blowpipe_quiver"
+      "back": "frg_f_ambusher_blowpipe_quiver",
+      "hold": {
+       "R": "msh_frog_fen_venom_blowgun"
+      }
      },
      "torpor_warden": {
       "head": "frg_f_torpor_shaman_crown",
@@ -14256,7 +14689,10 @@
       "gloves": "cap_m_nazar_iron_manacles",
       "legs": "cap_m_nazar_convict_trousers",
       "feet": "cap_m_nazar_fetter_sandals",
-      "back": "cap_m_nazar_slag_hod"
+      "back": "cap_m_nazar_slag_hod",
+      "hold": {
+       "R": "msh_arena_lead_sling"
+      }
      },
      "solstice_altar_captive": {
       "head": "cap_m_solstice_garland_wreath",
@@ -14330,7 +14766,10 @@
       "gloves": "cap_m_catcher_whip_gauntlets",
       "legs": "cap_m_catcher_trail_trousers",
       "feet": "cap_m_catcher_mud_boots",
-      "back": "cap_m_catcher_shackle_rack"
+      "back": "cap_m_catcher_shackle_rack",
+      "hold": {
+       "R": "msh_slave_catcher_man_catcher"
+      }
      },
      "licensed_bounty_hunter": {
       "head": "cap_m_bounty_sallet_helm",
@@ -14341,7 +14780,7 @@
       "back": "cap_m_bounty_warrant_pack",
       "beard": null,
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_bounty_revolving_pepperbox_carbine"
       }
      }
     },
@@ -14360,7 +14799,10 @@
       "gloves": "cap_f_nazar_iron_manacles",
       "legs": "cap_f_nazar_convict_trousers",
       "feet": "cap_f_nazar_fetter_sandals",
-      "back": "cap_f_nazar_slag_hod"
+      "back": "cap_f_nazar_slag_hod",
+      "hold": {
+       "R": "msh_arena_lead_sling"
+      }
      },
      "solstice_altar_captive": {
       "head": "cap_f_solstice_garland_wreath",
@@ -14434,7 +14876,10 @@
       "gloves": "cap_f_catcher_whip_gauntlets",
       "legs": "cap_f_catcher_trail_trousers",
       "feet": "cap_f_catcher_mud_boots",
-      "back": "cap_f_catcher_shackle_rack"
+      "back": "cap_f_catcher_shackle_rack",
+      "hold": {
+       "R": "msh_slave_catcher_man_catcher"
+      }
      },
      "licensed_bounty_hunter": {
       "head": "cap_f_bounty_sallet_helm",
@@ -14445,7 +14890,7 @@
       "back": "cap_f_bounty_warrant_pack",
       "beard": null,
       "hold": {
-       "R": "msh_coyoteman_trade_rifle"
+       "R": "msh_bounty_revolving_pepperbox_carbine"
       }
      }
     }
@@ -14590,7 +15035,10 @@
       "legs": "hzm_m_hypobaric_trousers",
       "feet": "hzm_m_hypobaric_crampon_boots",
       "back": "hzm_m_hypobaric_bellows_pack",
-      "beard": null
+      "beard": null,
+      "hold": {
+       "R": "msh_hazmat_quarantine_flare_pistol"
+      }
      },
      "valley_rad_delver": {
       "head": "hzm_m_rad_delver_hood",
@@ -14617,7 +15065,10 @@
       "legs": "hzm_m_plague_wax_breeches",
       "feet": "hzm_m_plague_buckle_boots",
       "back": "hzm_m_plague_censer_rig",
-      "beard": null
+      "beard": null,
+      "hold": {
+       "R": "msh_hazmat_cauterizing_fumarole_lance"
+      }
      },
      "copper_hardhat_diver": {
       "head": "hzm_m_copper_diver_helmet",
@@ -14708,7 +15159,10 @@
       "gloves": "hzm_f_hypobaric_gauntlets",
       "legs": "hzm_f_hypobaric_trousers",
       "feet": "hzm_f_hypobaric_crampon_boots",
-      "back": "hzm_f_hypobaric_bellows_pack"
+      "back": "hzm_f_hypobaric_bellows_pack",
+      "hold": {
+       "R": "msh_hazmat_quarantine_flare_pistol"
+      }
      },
      "valley_rad_delver": {
       "head": "hzm_f_rad_delver_hood",
@@ -14732,7 +15186,10 @@
       "gloves": "hzm_f_plague_wax_gauntlets",
       "legs": "hzm_f_plague_wax_breeches",
       "feet": "hzm_f_plague_buckle_boots",
-      "back": "hzm_f_plague_censer_rig"
+      "back": "hzm_f_plague_censer_rig",
+      "hold": {
+       "R": "msh_hazmat_cauterizing_fumarole_lance"
+      }
      },
      "copper_hardhat_diver": {
       "head": "hzm_f_copper_diver_helmet",
@@ -14925,7 +15382,7 @@
       "feet": "mut_m_vat_ankle_irons",
       "back": "mut_m_vat_spine_tank",
       "hold": {
-       "R": "msh_mutant_biogel_cleaver"
+       "R": "msh_mutant_biogel_spine_lobber"
       }
      },
      "spore_husk_shambler": {
@@ -14958,7 +15415,10 @@
       "gloves": "mut_m_call_wire_gloves",
       "legs": "mut_m_call_indigo_trousers",
       "feet": "mut_m_call_felt_boots",
-      "back": "mut_m_call_parabolic_dish"
+      "back": "mut_m_call_parabolic_dish",
+      "hold": {
+       "R": "msh_mutant_rc6_starlight_censer_staff"
+      }
      },
      "stilled_ground_touched": {
       "head": "mut_m_stilled_calcified_veil",
@@ -14994,7 +15454,7 @@
       "feet": "mut_f_vat_ankle_irons",
       "back": "mut_f_vat_spine_tank",
       "hold": {
-       "R": "msh_mutant_biogel_cleaver"
+       "R": "msh_mutant_biogel_spine_lobber"
       }
      },
      "spore_husk_shambler": {
@@ -15027,7 +15487,10 @@
       "gloves": "mut_f_call_wire_gloves",
       "legs": "mut_f_call_indigo_trousers",
       "feet": "mut_f_call_felt_boots",
-      "back": "mut_f_call_parabolic_dish"
+      "back": "mut_f_call_parabolic_dish",
+      "hold": {
+       "R": "msh_mutant_rc6_starlight_censer_staff"
+      }
      },
      "stilled_ground_touched": {
       "head": "mut_f_stilled_calcified_veil",
@@ -15776,7 +16239,10 @@
       "gloves": "tk_m_fisher_twine_cuffs",
       "legs": "tk_m_fisher_wading_kilt",
       "feet": "tk_m_weir_wading_sandals",
-      "back": "tk_m_salmon_weir_creel"
+      "back": "tk_m_salmon_weir_creel",
+      "hold": {
+       "R": "msh_timpar_throwing_harpoon_dart"
+      }
      },
      "cypress_totem_carver": {
       "head": "tk_m_totem_carver_visor",
@@ -15817,7 +16283,7 @@
       "back": "tk_m_formline_plank_backshield",
       "beard": null,
       "hold": {
-       "R": "msh_timpar_totem_warclub",
+       "R": "msh_timpar_copper_war_spear",
        "L": "msh_timpar_formline_shield"
       }
      },
@@ -15830,7 +16296,8 @@
       "back": "tk_m_totem_war_trophy_rack",
       "beard": null,
       "hold": {
-       "R": "msh_timpar_totem_warclub"
+       "R": "msh_timpar_copper_war_spear",
+       "L": "msh_timpar_formline_shield"
       }
      },
      "contraband_factor": {
@@ -15904,7 +16371,10 @@
       "gloves": "tk_f_fisher_twine_cuffs",
       "legs": "tk_f_fisher_wading_kilt",
       "feet": "tk_f_weir_wading_sandals",
-      "back": "tk_f_salmon_weir_creel"
+      "back": "tk_f_salmon_weir_creel",
+      "hold": {
+       "R": "msh_timpar_throwing_harpoon_dart"
+      }
      },
      "cypress_totem_carver": {
       "head": "tk_f_totem_carver_visor",
@@ -15945,7 +16415,7 @@
       "back": "tk_f_formline_plank_backshield",
       "beard": null,
       "hold": {
-       "R": "msh_timpar_totem_warclub",
+       "R": "msh_timpar_copper_war_spear",
        "L": "msh_timpar_formline_shield"
       }
      },
@@ -15958,7 +16428,8 @@
       "back": "tk_f_totem_war_trophy_rack",
       "beard": null,
       "hold": {
-       "R": "msh_timpar_totem_warclub"
+       "R": "msh_timpar_copper_war_spear",
+       "L": "msh_timpar_formline_shield"
       }
      },
      "contraband_factor": {
@@ -16206,7 +16677,7 @@
       "region": "crookshore",
       "beard": null,
       "hold": {
-       "R": "msh_hueru_toggle_harpoon"
+       "L": "msh_hueru_baleen_recurve_bow"
       }
      },
      "pelagic_harpooner": {
@@ -16317,7 +16788,7 @@
       "region": "crookshore",
       "beard": null,
       "hold": {
-       "R": "msh_hueru_toggle_harpoon"
+       "L": "msh_hueru_baleen_recurve_bow"
       }
      },
      "pelagic_harpooner": {
@@ -16554,7 +17025,10 @@
       "back": "hyr_m_miner_pannier",
       "legs": "hyr_m_miner_breeches",
       "feet": "hyr_m_miner_boots",
-      "region": "kep_kotan"
+      "region": "kep_kotan",
+      "hold": {
+       "R": "msh_hayrant_kep_saltpeter_musket"
+      }
      },
      "sheritu_flume_logger": {
       "head": "hyr_m_logger_cap",
@@ -16618,8 +17092,7 @@
       "feet": "hyr_m_picket_boots",
       "region": "veilpass",
       "hold": {
-       "R": "msh_hayrant_makiri_sword",
-       "L": "msh_hayrant_cyber_tate"
+       "R": "msh_hayrant_kep_saltpeter_musket"
       },
       "beard": null
      },
@@ -16646,8 +17119,7 @@
       "type": "pc",
       "label": "Cousin-Network Veilpass Contraband Runner (PC)",
       "hold": {
-       "R": "msh_hayrant_makiri_sword",
-       "L": "msh_hayrant_cyber_tate"
+       "L": "msh_hayrant_larch_bow"
       }
      }
     },
@@ -16668,7 +17140,10 @@
       "back": "hyr_f_miner_pannier",
       "legs": "hyr_f_miner_breeches",
       "feet": "hyr_f_miner_boots",
-      "region": "kep_kotan"
+      "region": "kep_kotan",
+      "hold": {
+       "R": "msh_hayrant_kep_saltpeter_musket"
+      }
      },
      "sheritu_flume_logger": {
       "head": "hyr_f_logger_cap",
@@ -16730,8 +17205,7 @@
       "feet": "hyr_f_picket_boots",
       "region": "veilpass",
       "hold": {
-       "R": "msh_hayrant_makiri_sword",
-       "L": "msh_hayrant_cyber_tate"
+       "R": "msh_hayrant_kep_saltpeter_musket"
       }
      },
      "kuran_legation_elder": {
@@ -16757,8 +17231,7 @@
       "type": "pc",
       "label": "Cousin-Network Veilpass Contraband Runner (PC)",
       "hold": {
-       "R": "msh_hayrant_makiri_sword",
-       "L": "msh_hayrant_cyber_tate"
+       "L": "msh_hayrant_larch_bow"
       }
      }
     }
