@@ -59,11 +59,17 @@ from garments.types.accoutrements import (
     blob, belt_sash, pouch_belt, button_row, tube, rosette,
 )
 
-from jimjam import (
+from garments.cultures.jimjam import (
     BACK_DIR,
     JJM_COLORS,
     _jjm_motif_ctx,
     _open_brow_kulah,
+    _low_nape_turban,
+    _mukut_kulah,
+    _proud_crossed_sash,
+    _proud_belt,
+    _court_mantle,
+    _expand_cuffs,
     _dorsal_pad,
     _host_anchor,
 )
@@ -236,8 +242,8 @@ def _build_wave_shared(sex):
     ], [PN(0.0, 1.0, 'jjm_three_wheels', 'jjm_crown', 'jjm_veil', 0.18)], fabric='cloth.silk')
     entries.append(assemble_garment(
         f'jjm_{sex}_priest_dhoti', 'Solstice Sanctuary Saffron & Alabaster-White Silk Temple Dhoti', 'legs', 'jimjam',
-        [torso_tube(f'jjm_{sex}_priest_dhoti', core.WAIST - 0.044, core.ANKLE + 0.06, 0.025, p_pr_dh,
-                    n=42, rows=20, hang_from=core.WAIST - 0.044, flare=0.11)],
+        [torso_tube(f'jjm_{sex}_priest_dhoti', core.WAIST + 0.015, core.ANKLE + 0.06, 0.025, p_pr_dh,
+                    n=42, rows=21, hang_from=core.WAIST - 0.035, flare=0.095)],
         legged=False,
     ))
 
@@ -248,8 +254,8 @@ def _build_wave_shared(sex):
     ], [PN(0.0, 1.0, 'jjm_kalamkari_lotus', 'indigo', 'jjm_veil', 0.18)], fabric='cloth.cotton.muslin')
     entries.append(assemble_garment(
         f'jjm_{sex}_kalamkari_skirt', 'Block-Printed Kalamkari Lotus & Indigo Sunboll Wrap-Skirt', 'legs', 'jimjam',
-        [torso_tube(f'jjm_{sex}_kalamkari_skirt', core.WAIST - 0.044, core.ANKLE + 0.08, 0.025, p_kal_sk,
-                    n=42, rows=19, hang_from=core.WAIST - 0.044, flare=0.12)],
+        [torso_tube(f'jjm_{sex}_kalamkari_skirt', core.WAIST + 0.015, core.ANKLE + 0.08, 0.025, p_kal_sk,
+                    n=42, rows=20, hang_from=core.WAIST - 0.035, flare=0.10)],
         legged=False,
     ))
 
@@ -260,8 +266,8 @@ def _build_wave_shared(sex):
     ], [PN(0.0, 1.0, 'jjm_lungi_check', 'jjm_veil', 'jjm_frost', 0.16)], fabric='cloth.cotton.muslin')
     entries.append(assemble_garment(
         f'jjm_{sex}_lotus_lungi', 'Kuḷam Step-Tank Turquoise & Citron Checked Cotton Lungi', 'legs', 'jimjam',
-        [torso_tube(f'jjm_{sex}_lotus_lungi', core.WAIST - 0.044, core.KNEE - 0.04, 0.025, p_gar_lu,
-                    n=40, rows=15, hang_from=core.WAIST - 0.044, flare=0.08)],
+        [torso_tube(f'jjm_{sex}_lotus_lungi', core.WAIST + 0.015, core.KNEE - 0.04, 0.025, p_gar_lu,
+                    n=42, rows=16, hang_from=core.WAIST - 0.035, flare=0.072)],
         legged=False,
     ))
 
@@ -282,8 +288,11 @@ def _build_wave_shared(sex):
     ], fabric='leather.polished')
     entries.append(assemble_garment(
         f'jjm_{sex}_qiviut_mitts', 'Skywatch Qiviut-Fur Cuffed & Brass-Splinted Observatory Gloves', 'gloves', 'jimjam',
-        full_gloves(f'jjm_{sex}_qiviut_mitts', p_qglv, P('jjm_ash', 0.04, fabric='leather.polished'),
-                    f0=0.52, ease=0.014, knuckle_paint=P('jjm_skarn_brass', 0.02, fabric='metal.gold')),
+        _expand_cuffs(
+            full_gloves(f'jjm_{sex}_qiviut_mitts', p_qglv, P('jjm_ash', 0.04, fabric='leather.polished'),
+                        f0=0.55, ease=0.018, knuckle_paint=P('jjm_skarn_brass', 0.02, fabric='metal.gold')),
+            extra=0.0065,
+        ),
     ))
 
     # 10. Civilian Lacquer, Glass & Copper Bazaar Wrist-Bangles (`gloves`)
@@ -293,8 +302,10 @@ def _build_wave_shared(sex):
     ], fabric='ceramic.mask.porcelain')
     entries.append(assemble_garment(
         f'jjm_{sex}_bazaar_lac_bangles', 'Jamṭōkku Polychrome Lacquer & Turquoise Glass Bazaar Bangles', 'gloves', 'jimjam',
-        [sleeve(f'jjm_{sex}_lac_L', L, p_lac, f0=0.66, f1=0.95, ease=0.013, flare=0.003, rows=6, n=18),
-         sleeve(f'jjm_{sex}_lac_R', R, p_lac, f0=0.66, f1=0.95, ease=0.013, flare=0.003, rows=6, n=18)],
+        _expand_cuffs([
+            sleeve(f'jjm_{sex}_lac_L', L, p_lac, f0=0.66, f1=0.95, ease=0.019, flare=0.005, rows=6, n=20),
+            sleeve(f'jjm_{sex}_lac_R', R, p_lac, f0=0.66, f1=0.95, ease=0.019, flare=0.005, rows=6, n=20),
+        ], extra=0.0065),
     ))
 
     # 11. Visiting Monk Quilted Order-Blue & Brass Scholar Bracers (`gloves`)
@@ -304,8 +315,10 @@ def _build_wave_shared(sex):
     ], fabric=WOOL)
     entries.append(assemble_garment(
         f'jjm_{sex}_monk_bracers', 'Order of Historians Quilted Ink-Scribe Forearm Cuffs', 'gloves', 'jimjam',
-        [sleeve(f'jjm_{sex}_mbrc_L', L, p_mbrc, f0=0.56, f1=0.95, ease=0.014, flare=0.003, rows=6, n=18),
-         sleeve(f'jjm_{sex}_mbrc_R', R, p_mbrc, f0=0.56, f1=0.95, ease=0.014, flare=0.003, rows=6, n=18)],
+        _expand_cuffs([
+            sleeve(f'jjm_{sex}_mbrc_L', L, p_mbrc, f0=0.56, f1=0.95, ease=0.019, flare=0.005, rows=6, n=20),
+            sleeve(f'jjm_{sex}_mbrc_R', R, p_mbrc, f0=0.56, f1=0.95, ease=0.019, flare=0.005, rows=6, n=20),
+        ], extra=0.0065),
     ))
 
     return entries
@@ -331,10 +344,9 @@ def _build_wave_tiers(sex):
     re_turb_p = P('jjm_twilight', 0.03, [
         B('bottom', 0.0, 0.06, 'solid', 'jjm_skarn_brass'),
     ], [PN(0.0, 1.0, 'jjm_star_ephemeris', 'jjm_skarn_brass', 'jjm_twilight', 0.20)], fabric='cloth.silk')
-    re_turb = turban(f'{gid_h}_pagri', re_turb_p, f0=0.58, f1=1.14, bulge=0.040, ease=0.016)
+    re_turb = _low_nape_turban(f'{gid_h}_pagri', re_turb_p, bulge=0.040, high=1.14, ease=0.018)
     p_crest = _host_anchor(re_turb, a + (b - a) * 0.80 + fwd * 0.11)
     re_sarpech = rosette(f'{gid_h}_sarpech', p_crest + fwd * 0.005, fwd, left, 0.028, brass_p, n=14, thick=0.014, rigid_joint='Head')
-    # Articulated Hinged Skywatch-Brass & Barada-Emerald Dual-Stage Vernier Refractor Loupe over Right Eye!
     parts_re_h = [re_turb, re_sarpech]
     p_br = _host_anchor(re_turb, a + (b - a) * 0.60 - left * 0.034 + fwd * 0.10)
     c_re_eye = a + (b - a) * 0.365
@@ -350,23 +362,26 @@ def _build_wave_tiers(sex):
         B('bottom', 0.0, 0.09, 'jjm_three_wheels', 'jjm_skarn_brass', 'jjm_rust', 0.12),
         B('top', 0.0, 0.04, 'solid', 'jjm_skarn_brass'),
     ], [PN(0.0, 1.0, 'jjm_star_ephemeris', 'jjm_skarn_brass', 'jjm_twilight', 0.22)], fabric='cloth.brocade.damask')
-    re_coat = torso_tube(f'{gid_t}_postin', core.TOP, core.KNEE + 0.03, 0.026, re_coat_p, n=44, rows=21, hang_from=core.WAIST, flare=0.065)
+    re_coat = torso_tube(f'{gid_t}_postin', core.TOP, core.KNEE + 0.03, 0.025, re_coat_p, n=44, rows=21, hang_from=core.WAIST, flare=0.062)
     re_qiv_col = collar_disc(f'{gid_t}_qiviut_shawl', 0.102, qiviut_p, drop=0.076, ease=0.024)
-    re_sash = crossed_sash(f'{gid_t}_wanderer_baldric',
-                           P('jjm_rust', 0.03, [], [PN(0.0, 1.0, 'jjm_five_wanderers', 'jjm_skarn_brass', 'jjm_rust', 0.20)], fabric='cloth.silk'),
-                           width=0.080, ease=0.035)
+    re_slv = sleeves(gid_t, 'wrist', 0.017, re_coat_p, ease_end=0.010, rows=10)
+    re_sash = _proud_crossed_sash(f'{gid_t}_wanderer_baldric',
+                                  P('jjm_rust', 0.03, [], [PN(0.0, 1.0, 'jjm_five_wanderers', 'jjm_skarn_brass', 'jjm_rust', 0.20)], fabric='cloth.silk'),
+                                  [re_coat, re_qiv_col] + re_slv, width=0.080)
     re_btns = button_row(gid_t, core.CHEST + 0.04, core.WAIST + 0.02, n_buttons=5, paint=emerald_p, ease=0.032)
     entries.append(assemble_garment(gid_t, "Raja's Eye Qiviut-Collared Star-Postin & Five-Wanderer Baldric", 'torso', 'jimjam',
-                                    [re_coat, re_qiv_col, sleeves(gid_t, 'wrist', 0.020, re_coat_p), re_sash] + re_btns))
+                                    [re_coat, re_qiv_col, re_slv, re_sash] + re_btns))
 
     gid_b = f'jjm_{sex}_royal_eye_telescope'
-    pad, anc = _dorsal_pad(gid_b, P('jjm_rust', 0.04, fabric='leather.polished'), clearance=0.033)
+    pad, anc = _dorsal_pad(gid_b, P('jjm_rust', 0.04, fabric='leather.polished'), clearance=0.044)
     tele_tube = horn(f'{gid_b}_refractor_tube',
                      [anc - left * 0.07 - up * 0.16 + BACK_DIR * 0.024, anc + left * 0.08 + up * 0.22 + BACK_DIR * 0.028],
                      0.036, 0.048, brass_p, n=16, rows=8, rigid_joint='Spine2')
     tele_lens = rosette(f'{gid_b}_obj_lens', anc + left * 0.08 + up * 0.22 + BACK_DIR * 0.030, up, left, 0.046,
                         emerald_p, n=14, thick=0.014, rigid_joint='Spine2')
     arc_ring = rosette(f'{gid_b}_vernier_arc', anc + BACK_DIR * 0.022, BACK_DIR, left, 0.095, brass_p, n=18, thick=0.016, rigid_joint='Spine2')
+    for _p in (tele_tube, tele_lens, arc_ring):
+        _p.no_conform = True
     entries.append(assemble_garment(gid_b, "Skywatch Brass Refractor Telescope & Zenith Vernier Cradle", 'back', 'jimjam',
                                     [pad, tele_tube, tele_lens, arc_ring]))
 
@@ -378,7 +393,7 @@ def _build_wave_tiers(sex):
         B('bottom', 0.0, 0.08, 'jjm_three_wheels', 'jjm_skarn_brass', 'jjm_twilight', 0.12),
     ], [PN(0.0, 1.0, 'jjm_star_ephemeris', 'jjm_skarn_brass', 'jjm_frost', 0.18)], fabric='cloth.brocade.damask')
     ep_kulah = _open_brow_kulah(f'{gid_h}_kulah_taj', ep_taj_p, f_brow=0.60, f_low=0.14, high=1.24, ease=0.018)
-    ep_rim = crown_band(f'{gid_h}_brass_diadem', brass_p, f0=0.59, f1=0.71, ease=0.021, flare=0.008)
+    ep_rim = crown_band(f'{gid_h}_brass_diadem', brass_p, f0=0.59, f1=0.71, ease=0.022, flare=0.008)
     p_ep_b = _host_anchor(ep_rim, a + (b - a) * 0.65 + fwd * 0.11)
     ep_brooch = rosette(f'{gid_h}_companion_brooch', p_ep_b + fwd * 0.005, fwd, left, 0.024, emerald_p, n=12, thick=0.012, rigid_joint='Head')
     entries.append(assemble_garment(gid_h, 'Royal Skywatch Fluted Frost-Teal Kulah-Taj & Companion Brooch', 'head', 'jimjam',
@@ -389,16 +404,16 @@ def _build_wave_tiers(sex):
         B('bottom', 0.0, 0.10, 'brocade_skirt', 'jjm_skarn_brass', 'jjm_twilight', 0.12),
         B('top', 0.0, 0.04, 'solid', 'jjm_crown'),
     ], [PN(0.0, 1.0, 'jjm_star_ephemeris', 'jjm_skarn_brass', 'jjm_frost', 0.20)], fabric='cloth.silk.shot')
-    ep_robe = torso_tube(f'{gid_t}_angarkha', core.TOP, core.KNEE + 0.04, 0.026, ep_ang_p, n=44, rows=21, hang_from=core.WAIST, flare=0.065)
+    ep_robe = torso_tube(f'{gid_t}_angarkha', core.TOP, core.KNEE + 0.04, 0.025, ep_ang_p, n=44, rows=21, hang_from=core.WAIST, flare=0.062)
     ep_col = collar_disc(f'{gid_t}_astrolabe_collar', 0.096, brass_p, drop=0.072, ease=0.022)
-    ep_belt = belt_sash(f'{gid_t}_kamarband', core.WAIST - 0.012, core.WAIST + 0.034,
-                        P('jjm_rust', 0.03, [B('top', 0.0, 0.02, 'solid', 'jjm_skarn_brass')], fabric='cloth.silk'), ease=0.032)
+    ep_belt = _proud_belt(f'{gid_t}_kamarband', core.WAIST - 0.018, core.WAIST + 0.032,
+                          P('jjm_rust', 0.03, [B('top', 0.0, 0.02, 'solid', 'jjm_skarn_brass')], fabric='cloth.silk'), [ep_robe])
     entries.append(assemble_garment(gid_t, 'Royal Skywatch Frost-Teal Star-Chart Angarkha & Brass Astrolabe Epaulettes', 'torso', 'jimjam',
-                                    [ep_robe, ep_col, sleeves(gid_t, 'wrist', 0.019, ep_ang_p), ep_belt,
+                                    [ep_robe, ep_col, sleeves(gid_t, 'wrist', 0.017, ep_ang_p, ease_end=0.010, rows=10), ep_belt,
                                      pauldron(f'{gid_t}_pL', L, brass_p), pauldron(f'{gid_t}_pR', R, brass_p)]))
 
     gid_b = f'jjm_{sex}_ephemerist_planisphere'
-    pad, anc = _dorsal_pad(gid_b, P('jjm_twilight', 0.04), clearance=0.033)
+    pad, anc = _dorsal_pad(gid_b, P('jjm_twilight', 0.04), clearance=0.042)
     plani = rosette(f'{gid_b}_planisphere', anc + up * 0.04 + BACK_DIR * 0.022, BACK_DIR, left, 0.145,
                     P('jjm_frost', 0.02, [B('top', 0.0, 0.05, 'solid', 'jjm_skarn_brass')],
                       [PN(0.0, 1.0, 'jjm_star_ephemeris', 'jjm_skarn_brass', 'jjm_frost', 0.25)], fabric='metal.gold'),
@@ -409,6 +424,8 @@ def _build_wave_tiers(sex):
     sc_r = horn(f'{gid_b}_scroll_R', [anc + left * 0.11 - up * 0.10 + BACK_DIR * 0.016, anc + left * 0.11 + up * 0.16 + BACK_DIR * 0.016],
                 0.022, 0.022, P('jjm_rust', 0.03, [B('top', 0.0, 0.08, 'solid', 'jjm_skarn_brass')], fabric='leather.polished'),
                 n=10, rows=5, rigid_joint='Spine2')
+    for _p in (plani, sc_l, sc_r):
+        _p.no_conform = True
     entries.append(assemble_garment(gid_b, 'Gilded Skywatch Celestial Planisphere & Star-Atlas Scroll Cylinders', 'back', 'jimjam',
                                     [pad, plani, sc_l, sc_r]))
 
@@ -420,7 +437,6 @@ def _build_wave_tiers(sex):
                               P('jjm_ash', 0.03, [B('bottom', 0.0, 0.05, 'solid', 'jjm_ruby')],
                                 [PN(0.0, 1.0, 'jjm_three_wheels', 'jjm_skarn_brass', 'jjm_ash', 0.16)], fabric='cloth.brocade.damask'),
                               f_brow=0.59, f_low=0.12, high=1.15, ease=0.018)
-    # Hinged Skarn-Brass & Smoked-Mica Solar Glare-Visor Bar across the eyes for Solstice sunrise & mirror flashes!
     c_eye_v = a + (b - a) * 0.39
     d_vis = (first_hit(c_eye_v, fwd) or 0.105) + 0.012
     vis_pts = [
@@ -440,25 +456,28 @@ def _build_wave_tiers(sex):
     hg_choga_p = P('jjm_ash', 0.03, [
         B('bottom', 0.0, 0.09, 'jjm_three_wheels', 'jjm_skarn_brass', 'jjm_ruby', 0.12),
     ], [PN(0.0, 1.0, 'diamond_quilt', 'jjm_ruby', 'jjm_ash', 0.18)], fabric='cloth.quilted.diamond')
-    hg_coat = torso_tube(f'{gid_t}_choga', core.TOP, core.KNEE + 0.02, 0.026, hg_choga_p, n=42, rows=20, hang_from=core.WAIST, flare=0.060)
+    hg_coat = torso_tube(f'{gid_t}_choga', core.TOP, core.KNEE + 0.02, 0.025, hg_choga_p, n=42, rows=20, hang_from=core.WAIST, flare=0.060)
     hg_waistcoat = tabard(f'{gid_t}_saffron_vest', core.WAIST - 0.02, core.TOP - 0.01,
                           P('jjm_crown', 0.03, [B('bottom', 0.0, 0.06, 'solid', 'jjm_skarn_brass')],
                             [PN(0.0, 1.0, 'jjm_sun_wheel_liturgy', 'jjm_skarn_brass', 'jjm_crown', 0.20)], fabric='cloth.silk'),
-                          width=0.19, front=True, back=False, ease=0.032)
-    hg_belt = belt_sash(f'{gid_t}_kamarband', core.WAIST - 0.018, core.WAIST + 0.028,
-                        P('jjm_ruby', 0.03, [B('top', 0.0, 0.16, 'solid', 'jjm_skarn_brass')], fabric='cloth.silk'), ease=0.034)
+                          width=0.19, front=True, back=False, ease=0.033)
+    hg_belt = _proud_belt(f'{gid_t}_kamarband', core.WAIST - 0.022, core.WAIST + 0.028,
+                          P('jjm_ruby', 0.03, [B('top', 0.0, 0.16, 'solid', 'jjm_skarn_brass')], fabric='cloth.silk'),
+                          [hg_coat, hg_waistcoat])
     hg_ret = rosette(f'{gid_t}_sun_reticule', chest_front(core.CHEST + 0.02, 0.044), np.array([0.0, -1.0, 0.0]), left,
                      0.046, brass_p, n=16, thick=0.014, rigid_joint='Spine2')
     entries.append(assemble_garment(gid_t, 'Royal Skywatch Ash-and-Ruby Quilted Choga, Saffron Vest & Qiviut Shoulders', 'torso', 'jimjam',
-                                    [hg_coat, hg_waistcoat, hg_belt, hg_ret, sleeves(gid_t, 'wrist', 0.020, hg_choga_p),
+                                    [hg_coat, hg_waistcoat, hg_belt, hg_ret, sleeves(gid_t, 'wrist', 0.017, hg_choga_p, ease_end=0.010, rows=10),
                                      pauldron(f'{gid_t}_qL', L, qiviut_p), pauldron(f'{gid_t}_qR', R, qiviut_p)]))
 
     gid_b = f'jjm_{sex}_heliograph_mirror'
-    pad, anc = _dorsal_pad(gid_b, brass_p, clearance=0.033)
+    pad, anc = _dorsal_pad(gid_b, brass_p, clearance=0.042)
     h_mir = rosette(f'{gid_b}_shutter_mirror', anc + up * 0.05 + BACK_DIR * 0.024, BACK_DIR, left, 0.135,
                     brass_p, n=20, thick=0.020, rigid_joint='Spine2')
     stave = horn(f'{gid_b}_tripod_staves', [anc + left * 0.10 - up * 0.16 + BACK_DIR * 0.018, anc + left * 0.10 + up * 0.18 + BACK_DIR * 0.018],
                  0.020, 0.016, P('leather', 0.05), n=8, rows=5, rigid_joint='Spine2')
+    for _p in (h_mir, stave):
+        _p.no_conform = True
     entries.append(assemble_garment(gid_b, 'Skywatch Polished Brass Signal-Heliograph Mirror & Tripod Staves', 'back', 'jimjam',
                                     [pad, h_mir, stave]))
 
@@ -470,7 +489,7 @@ def _build_wave_tiers(sex):
         B('bottom', 0.0, 0.10, 'solid', 'jjm_skarn_brass'),
         B('top', 0.0, 0.12, 'solid', 'jjm_skarn_brass'),
     ], [PN(0.0, 1.0, 'jjm_jali_tracery', 'jjm_skarn_brass', 'jjm_veil', 0.16)], fabric='ceramic.mask.porcelain')
-    pr_mukut = tower_hat(f'{gid_h}_mukut', 0.23, lambda s: 1.04 - 0.62 * (s ** 1.20), pr_mk_p, f=0.59, ease=0.015, rows=12, n=36)
+    pr_mukut = _mukut_kulah(f'{gid_h}_mukut', pr_mk_p, extra_h=0.21, taper=0.56, ease=0.019)
     p_halo = _host_anchor(pr_mukut, a + (b - a) * 0.95 - fwd * 0.02)
     sun_disc = rosette(f'{gid_h}_sun_halo', p_halo - fwd * 0.010 + up * 0.04, fwd, left, 0.092,
                        brass_p, n=20, thick=0.012, rigid_joint='Head')
@@ -483,23 +502,24 @@ def _build_wave_tiers(sex):
     pr_v_p = P('jjm_crown', 0.03, [
         B('bottom', 0.0, 0.06, 'solid', 'jjm_rust'),
     ], [PN(0.0, 1.0, 'jjm_sun_wheel_liturgy', 'jjm_veil', 'jjm_crown', 0.20)], fabric='cloth.silk')
-    pr_bod = torso_tube(f'{gid_t}_tunic', core.TOP, core.WAIST - 0.014, 0.020, pr_v_p, n=40, rows=11)
+    pr_bod = torso_tube(f'{gid_t}_tunic', core.TOP, core.WAIST - 0.068, 0.019, pr_v_p, n=42, rows=13)
+    pr_slv = sleeves(gid_t, 'elbow', 0.017, pr_v_p)
     pr_pect = collar_disc(f'{gid_t}_alabaster_pectoral', 0.106,
                           P('jjm_veil', 0.02, [B('bottom', 0.0, 0.05, 'solid', 'jjm_skarn_brass')],
                             [PN(0.0, 1.0, 'jjm_jali_tracery', 'jjm_skarn_brass', 'jjm_veil', 0.16)], fabric='ceramic.mask.porcelain'),
                           drop=0.078, scallop=0.05, ease=0.023)
-    pr_sash = crossed_sash(f'{gid_t}_sacred_cord',
-                           P('jjm_veil', 0.02, [], [PN(0.0, 1.0, 'jjm_five_wanderers', 'jjm_skarn_brass', 'jjm_veil', 0.18)], fabric='cloth.silk'),
-                           width=0.076, ease=0.028)
-    pr_belt = belt_sash(f'{gid_t}_kamarband', core.WAIST - 0.048, core.WAIST + 0.028, brass_p, ease=0.027)
+    pr_sash = _proud_crossed_sash(f'{gid_t}_sacred_cord',
+                                  P('jjm_veil', 0.02, [], [PN(0.0, 1.0, 'jjm_five_wanderers', 'jjm_skarn_brass', 'jjm_veil', 0.18)], fabric='cloth.silk'),
+                                  [pr_bod, pr_pect] + pr_slv, width=0.076)
+    pr_belt = _proud_belt(f'{gid_t}_kamarband', core.WAIST - 0.052, core.WAIST + 0.026, brass_p, [pr_bod, pr_sash])
     entries.append(assemble_garment(gid_t, 'Astronomer-Priest Saffron Sun-Wheel Vestment & Alabaster Pectoral', 'torso', 'jimjam',
-                                    [pr_bod, pr_pect, sleeves(gid_t, 'elbow', 0.019, pr_v_p), pr_sash, pr_belt]))
+                                    [pr_bod, pr_pect, pr_slv, pr_sash, pr_belt]))
 
     gid_b = f'jjm_{sex}_priest_mantle'
-    pr_cape = cape(f'{gid_b}_uttariya_cape', core.CROTCH + 0.05,
-                   P('jjm_veil', 0.02, [B('bottom', 0.0, 0.08, 'jjm_sun_wheel_liturgy', 'jjm_skarn_brass', 'jjm_rust', 0.12)],
-                     [PN(0.0, 1.0, 'jjm_three_wheels', 'jjm_skarn_brass', 'jjm_veil', 0.18)], fabric='cloth.silk'),
-                   ease=0.026, flare=0.10, stiff=0.35, back_push=0.048)
+    pr_cape = _court_mantle(f'{gid_b}_uttariya_cape', core.CROTCH + 0.05,
+                            P('jjm_veil', 0.02, [B('bottom', 0.0, 0.08, 'jjm_sun_wheel_liturgy', 'jjm_skarn_brass', 'jjm_rust', 0.12)],
+                              [PN(0.0, 1.0, 'jjm_three_wheels', 'jjm_skarn_brass', 'jjm_veil', 0.18)], fabric='cloth.silk'),
+                            flare=0.12)
     entries.append(assemble_garment(gid_b, 'Solstice Sanctuary Veḷḷai-White & Three-Wheel Gold Liturgical Mantle', 'back', 'jimjam', [pr_cape]))
 
     # ===========================================================================================================
@@ -510,10 +530,9 @@ def _build_wave_tiers(sex):
         B('bottom', 0.0, 0.16, 'solid', 'osaffron'),
         B('top', 0.0, 0.10, 'solid', 'omaroon'),
     ], fabric=WOOL)
-    pan_cap = _open_brow_kulah(f'{gid_h}_pandita', pan_p, f_brow=0.61, f_low=0.22, high=1.18, ease=0.017)
+    pan_cap = _open_brow_kulah(f'{gid_h}_pandita', pan_p, f_brow=0.61, f_low=0.16, high=1.18, ease=0.018)
     p_mbadge = _host_anchor(pan_cap, a + (b - a) * 0.67 + fwd * 0.10)
     m_badge = rosette(f'{gid_h}_hourglass_badge', p_mbadge + fwd * 0.004, fwd, left, 0.019, brass_p, n=12, thick=0.010, rigid_joint='Head')
-    # Brass-rimmed Godteal-tinted Scholar's Reading Spectacles seated cleanly on the nose & ears!
     parts_mk_h = [pan_cap, m_badge]
     lens_p = P('godteal', 0.01, [B('top', 0.0, 0.12, 'solid', 'jjm_skarn_brass')], fabric='ceramic.mask.porcelain')
     c_ey = a + (b - a) * 0.37
@@ -544,17 +563,18 @@ def _build_wave_tiers(sex):
     ], [PN(0.0, 1.0, 'jjm_monk_kesa_pleats', 'osaffron', 'omaroon', 0.22)], fabric=WOOL)
     mk_robe = torso_tube(f'{gid_t}_chuba', core.TOP, core.KNEE + 0.02, 0.025, kesa_p, n=42, rows=20, hang_from=core.WAIST, flare=0.058)
     mk_col = stand_collar(f'{gid_t}_collar', P('orderblue', 0.04, [B('top', 0.0, 0.18, 'solid', 'osaffron')], fabric=COTTON), high=0.055)
-    # Gifted Jimjam Five-Wanderer Silk Envoy Stole worn over the History Monk's Maroon/Saffron Kesa!
-    mk_stole = crossed_sash(f'{gid_t}_guest_stole',
-                            P('osaffron', 0.03, [], [PN(0.0, 1.0, 'jjm_five_wanderers', 'jjm_skarn_brass', 'osaffron', 0.20)], fabric='cloth.silk'),
-                            width=0.082, ease=0.035)
-    mk_belt = pouch_belt(f'{gid_t}_chronobelt', P('leather', 0.05), brass_p, ease=0.032)
+    mk_slv = sleeves(gid_t, 'wrist', 0.017, P('osaffron', 0.04, fabric=COTTON), ease_end=0.010, rows=10)
+    mk_stole = _proud_crossed_sash(f'{gid_t}_guest_stole',
+                                   P('osaffron', 0.03, [], [PN(0.0, 1.0, 'jjm_five_wanderers', 'jjm_skarn_brass', 'osaffron', 0.20)], fabric='cloth.silk'),
+                                   [mk_robe] + mk_slv, width=0.082)
+    mk_belt = _proud_belt(f'{gid_t}_chronobelt', core.WAIST - 0.038, core.WAIST + 0.022, P('leather', 0.05), [mk_robe, mk_stole])
+    mk_pouch = rosette(f'{gid_t}_chronometer', chest_front(core.WAIST - 0.008, 0.048, x=0.065), np.array([0.35, -0.94, 0.0]), left,
+                       0.030, brass_p, n=14, thick=0.016, rigid_joint='Spine1')
     entries.append(assemble_garment(gid_t, 'Visiting History Monk Maroon-Saffron Kesa, Five-Wanderer Guest Stole & Chronometer Belt',
-                                    'torso', 'jimjam', [mk_robe, mk_col, sleeves(gid_t, 'wrist', 0.019, P('osaffron', 0.04, fabric=COTTON)), mk_stole] + mk_belt))
+                                    'torso', 'jimjam', [mk_robe, mk_col, mk_slv, mk_stole, mk_belt, mk_pouch]))
 
     gid_b = f'jjm_{sex}_monk_bookpack'
-    pad, anc = _dorsal_pad(gid_b, P('bamboo', 0.04, fabric='straw.reed.plaited'), pad_size=(0.19, 0.045, 0.25), clearance=0.033)
-    # Stacked Longsong Leather Codex + Cloth-Wrapped Jamṭōkku Palm-Leaf Pothi + Brass Telescope Scroll Tube!
+    pad, anc = _dorsal_pad(gid_b, P('bamboo', 0.04, fabric='straw.reed.plaited'), pad_size=(0.19, 0.045, 0.25), clearance=0.044)
     codex1 = blob(f'{gid_b}_codex_low', anc - up * 0.05 + BACK_DIR * 0.030, (0.21, 0.055, 0.11),
                   P('orderblue', 0.04, [B('top', 0.0, 0.10, 'solid', 'jjm_skarn_brass')], fabric='leather.polished'),
                   n=12, rows=6, out=BACK_DIR, rigid_joint='Spine2')
@@ -564,6 +584,8 @@ def _build_wave_tiers(sex):
     scroll_top = horn(f'{gid_b}_star_scroll',
                       [anc - left * 0.11 + up * 0.14 + BACK_DIR * 0.024, anc + left * 0.11 + up * 0.14 + BACK_DIR * 0.024],
                       0.024, 0.024, brass_p, n=10, rows=5, rigid_joint='Spine2')
+    for _p in (codex1, codex2, scroll_top):
+        _p.no_conform = True
     entries.append(assemble_garment(gid_b, 'Bamboo Travelling Scholar Book-Rack with Longsong Codices & Palm-Leaf Pothis',
                                     'back', 'jimjam', [pad, codex1, codex2, scroll_top]))
 
@@ -572,13 +594,13 @@ def _build_wave_tiers(sex):
     # ===========================================================================================================
     gid_h = f'jjm_{sex}_weaver_headwrap'
     if sex == 'm':
-        wv_h = turban(f'{gid_h}_pagri',
-                      P('indigo', 0.03, [B('bottom', 0.0, 0.06, 'solid', 'jjm_lotus_pink')],
-                        [PN(0.0, 1.0, 'jjm_kalamkari_lotus', 'jjm_veil', 'indigo', 0.18)], fabric='cloth.cotton.muslin'),
-                      f0=0.59, f1=1.12, bulge=0.034, ease=0.017)
+        wv_h = _low_nape_turban(f'{gid_h}_pagri',
+                                P('indigo', 0.03, [B('bottom', 0.0, 0.06, 'solid', 'jjm_lotus_pink')],
+                                  [PN(0.0, 1.0, 'jjm_kalamkari_lotus', 'jjm_veil', 'indigo', 0.18)], fabric='cloth.cotton.muslin'),
+                                bulge=0.034, high=1.12, ease=0.018)
         entries.append(assemble_garment(gid_h, 'Kalamkari Block-Printed Indigo Dyer Pagri', 'head', 'jimjam', [wv_h], covers_hair=True))
     else:
-        wv_fil = head_rings(f'{gid_h}_fillet', 0.60, 0.72, 0.004,
+        wv_fil = head_rings(f'{gid_h}_fillet', 0.60, 0.72, 0.005,
                             P('jjm_lotus_pink', 0.03, [B('bottom', 0.0, 0.15, 'solid', 'jjm_crown')], fabric='cloth.silk'), n=36, rows=5)
         entries.append(assemble_garment(gid_h, 'Lotus-Pink & Saffron Silk Weaver Braid-Fillet', 'head', 'jimjam', [wv_fil], covers_hair=False))
 
@@ -586,34 +608,37 @@ def _build_wave_tiers(sex):
     wv_p = P('jjm_veil', 0.03, [
         B('bottom', 0.0, 0.06, 'solid', 'indigo'),
     ], [PN(0.0, 1.0, 'jjm_kalamkari_lotus', 'indigo', 'jjm_veil', 0.18)], fabric='cloth.cotton.muslin')
-    wv_bod = torso_tube(f'{gid_t}_kurti', core.TOP, core.WAIST - 0.014, 0.020, wv_p, n=40, rows=11)
-    wv_dup = crossed_sash(f'{gid_t}_dupatta',
-                          P('jjm_lotus_pink', 0.03, [B('bottom', 0.0, 0.08, 'solid', 'jjm_crown')], fabric='cloth.cotton.muslin'),
-                          width=0.082, ease=0.028)
-    wv_belt = belt_sash(f'{gid_t}_waist', core.WAIST - 0.048, core.WAIST + 0.026, P('indigo', 0.04, fabric=COTTON), ease=0.027)
+    wv_bod = torso_tube(f'{gid_t}_kurti', core.TOP, core.WAIST - 0.068, 0.019, wv_p, n=42, rows=13)
+    wv_slv = sleeves(gid_t, 'elbow', 0.017, wv_p)
+    wv_dup = _proud_crossed_sash(f'{gid_t}_dupatta',
+                                 P('jjm_lotus_pink', 0.03, [B('bottom', 0.0, 0.08, 'solid', 'jjm_crown')], fabric='cloth.cotton.muslin'),
+                                 [wv_bod] + wv_slv, width=0.082)
+    wv_belt = _proud_belt(f'{gid_t}_waist', core.WAIST - 0.052, core.WAIST + 0.026, P('indigo', 0.04, fabric=COTTON), [wv_bod, wv_dup])
     entries.append(assemble_garment(gid_t, 'Block-Printed Kalamkari Sunboll-Muslin Kurta & Lotus-Pink Dupatta', 'torso', 'jimjam',
-                                    [wv_bod, sleeves(gid_t, 'elbow', 0.018, wv_p), wv_dup, wv_belt]))
+                                    [wv_bod, wv_slv, wv_dup, wv_belt]))
 
     gid_b = f'jjm_{sex}_weaver_bolts'
-    pad, anc = _dorsal_pad(gid_b, P('bamboo', 0.04), clearance=0.025)
+    pad, anc = _dorsal_pad(gid_b, P('bamboo', 0.04), clearance=0.044)
     bolts = [pad]
     for bi, (dz_b, col_b) in enumerate(((-0.06, 'indigo'), (0.02, 'jjm_crown'), (0.10, 'jjm_lotus_pink'))):
-        bolts.append(horn(
+        hb = horn(
             f'{gid_b}_bolt_{bi}',
             [anc - left * 0.13 + up * dz_b + BACK_DIR * 0.022, anc + left * 0.13 + up * dz_b + BACK_DIR * 0.022],
             0.032, 0.032, P(col_b, 0.03, [B('top', 0.0, 0.10, 'solid', 'jjm_veil')], fabric='cloth.cotton.muslin'),
             n=12, rows=5, rigid_joint='Spine2'
-        ))
+        )
+        hb.no_conform = True
+        bolts.append(hb)
     entries.append(assemble_garment(gid_b, 'Draper Rack of Rolled Indigo, Saffron & Lotus-Pink Sunboll Muslin Bolts', 'back', 'jimjam', bolts))
 
     # ===========================================================================================================
     # 7. `spice_merchant` — Tāmarai-āṟu Spice, Tea & Arrack Guild Factor (Civilian 2)
     # ===========================================================================================================
     gid_h = f'jjm_{sex}_merchant_pagri'
-    mr_t = turban(f'{gid_h}_pagri',
-                  P('jjm_crown', 0.03, [B('bottom', 0.0, 0.07, 'solid', 'jjm_emerald')],
-                    [PN(0.0, 1.0, 'star_stole', 'jjm_emerald', 'jjm_crown', 0.16)], fabric='cloth.silk'),
-                  f0=0.59, f1=1.12, bulge=0.038, ease=0.016)
+    mr_t = _low_nape_turban(f'{gid_h}_pagri',
+                            P('jjm_crown', 0.03, [B('bottom', 0.0, 0.07, 'solid', 'jjm_emerald')],
+                              [PN(0.0, 1.0, 'star_stole', 'jjm_emerald', 'jjm_crown', 0.16)], fabric='cloth.silk'),
+                            bulge=0.038, high=1.13, ease=0.018)
     p_mc = _host_anchor(mr_t, a + (b - a) * 0.76 + left * 0.025 + fwd * 0.105)
     mr_pin = rosette(f'{gid_h}_guild_coin', p_mc + fwd * 0.004, fwd, left, 0.018, alab_p, n=12, thick=0.010, rigid_joint='Head')
     entries.append(assemble_garment(gid_h, 'Saffron & Barada-Emerald Silk Guild Factor Pagri', 'head', 'jimjam', [mr_t, mr_pin], covers_hair=True))
@@ -623,25 +648,29 @@ def _build_wave_tiers(sex):
         B('bottom', 0.0, 0.14, 'brocade_skirt', 'jjm_skarn_brass', 'jjm_rust', 0.12),
     ], [PN(0.0, 1.0, 'star_stole', 'jjm_crown', 'jjm_veil', 0.16)], fabric='cloth.cotton.muslin')
     mr_sadri_p = P('jjm_emerald', 0.03, [
+        B('top', 0.0, 0.05, 'solid', 'jjm_veil'),
+        B('top', 0.05, 0.09, 'solid', 'jjm_skarn_brass'),
         B('bottom', 0.0, 0.06, 'solid', 'jjm_skarn_brass'),
-        B('top', 0.0, 0.05, 'solid', 'jjm_skarn_brass'),
-    ], [PN(0.0, 1.0, 'jjm_three_wheels', 'jjm_skarn_brass', 'jjm_emerald', 0.18)], fabric='cloth.brocade.damask')
-    mr_ang = torso_tube(f'{gid_t}_jama', core.TOP, core.KNEE - 0.04, 0.023, mr_shirt_p, n=42, rows=19, hang_from=core.WAIST, flare=0.055)
-    mr_vest = torso_tube(f'{gid_t}_sadri_vest', core.TOP - 0.004, core.WAIST - 0.018, 0.029, mr_sadri_p, n=42, rows=11)
-    mr_patka = belt_sash(f'{gid_t}_patka', core.WAIST - 0.024, core.WAIST + 0.028,
-                         P('jjm_rust', 0.03, [B('top', 0.0, 0.15, 'solid', 'jjm_skarn_brass')], fabric='cloth.silk'), ease=0.032)
-    mr_btns = button_row(gid_t, core.CHEST + 0.05, core.WAIST + 0.03, n_buttons=5, paint=alab_p, ease=0.032)
+    ], [PN(0.09, 0.94, 'jjm_three_wheels', 'jjm_skarn_brass', 'jjm_emerald', 0.18)], fabric='cloth.brocade.damask')
+    mr_vest = torso_tube(f'{gid_t}_sadri_vest', core.TOP, core.WAIST - 0.028, 0.025, mr_sadri_p, n=42, rows=13)
+    mr_skirt = torso_tube(f'{gid_t}_jama_skirt', core.WAIST + 0.008, core.KNEE - 0.04, 0.023, mr_shirt_p, n=42, rows=14, hang_from=core.WAIST - 0.025, flare=0.056)
+    mr_patka = _proud_belt(f'{gid_t}_patka', core.WAIST - 0.044, core.WAIST + 0.024,
+                           P('jjm_rust', 0.03, [B('top', 0.0, 0.15, 'solid', 'jjm_skarn_brass')], fabric='cloth.silk'),
+                           [mr_vest, mr_skirt])
+    mr_btns = button_row(gid_t, core.CHEST + 0.05, core.WAIST + 0.03, n_buttons=5, paint=alab_p, ease=0.030)
     entries.append(assemble_garment(gid_t, 'Emerald-Brocade Sadri Waistcoat over White Sunboll Jama & Crimson Patka', 'torso', 'jimjam',
-                                    [mr_ang, mr_vest, sleeves(gid_t, 'wrist', 0.018, mr_shirt_p), mr_patka] + mr_btns))
+                                    [mr_vest, mr_skirt, sleeves(gid_t, 'wrist', 0.017, mr_shirt_p, ease_end=0.010, rows=10), mr_patka] + mr_btns))
 
     gid_b = f'jjm_{sex}_merchant_chest'
-    pad, anc = _dorsal_pad(gid_b, P('leather', 0.05), clearance=0.033)
+    pad, anc = _dorsal_pad(gid_b, P('leather', 0.05), clearance=0.044)
     coffer = blob(f'{gid_b}_spice_coffer', anc + BACK_DIR * 0.026, (0.21, 0.055, 0.16),
                   P('jjm_rust', 0.03, [B('top', 0.0, 0.10, 'solid', 'jjm_skarn_brass')], fabric='leather.polished'),
                   n=12, rows=6, out=BACK_DIR, rigid_joint='Spine2')
     scale_bar = horn(f'{gid_b}_balance_beam',
                      [anc - left * 0.12 + up * 0.11 + BACK_DIR * 0.024, anc + left * 0.12 + up * 0.11 + BACK_DIR * 0.024],
                      0.012, 0.012, brass_p, n=8, rows=5, rigid_joint='Spine2')
+    coffer.no_conform = True
+    scale_bar.no_conform = True
     entries.append(assemble_garment(gid_b, 'Brass-Bound Spice & Saffron Sample Coffer with Balance Beam', 'back', 'jimjam',
                                     [pad, coffer, scale_bar]))
 
@@ -650,24 +679,25 @@ def _build_wave_tiers(sex):
     # ===========================================================================================================
     gid_h = f'jjm_{sex}_gardener_hat'
     reed_p = P('totorareed', 0.05, [B('bottom', 0.0, 0.10, 'solid', 'jjm_frost')], fabric='straw.reed.plaited')
-    gh_crown = tower_hat(f'{gid_h}_crown', 0.10, lambda s: 1.0 - 0.55 * (s ** 1.3), reed_p, f=0.60, ease=0.015, rows=8, n=36)
-    gh_brim = brim(f'{gid_h}_brim', 0.60, 0.125, reed_p, ease=0.015, rows=5, n=40, droop=0.032)
+    gh_crown = _open_brow_kulah(f'{gid_h}_crown', reed_p, f_brow=0.60, f_low=0.16, high=1.15, ease=0.019)
+    gh_brim = brim(f'{gid_h}_brim', 0.60, 0.125, reed_p, ease=0.020, rows=5, n=40, droop=0.032)
     entries.append(assemble_garment(gid_h, 'Wide Plaited Mat-Reed Monsoon Sun-Hat with Turquoise Band', 'head', 'jimjam',
-                                    [gh_crown, gh_brim], covers_hair=False))
+                                    [gh_crown, gh_brim], covers_hair=True))
 
     gid_t = f'jjm_{sex}_gardener_vest'
     gv_shirt_p = P('jjm_veil', 0.04, [B('bottom', 0.0, 0.05, 'solid', 'jjm_citron_yel')], fabric='cloth.cotton.muslin')
     gv_vest_p  = P('jjm_rust', 0.04, [
+        B('top', 0.0, 0.07, 'solid', 'jjm_veil'),
         B('bottom', 0.0, 0.08, 'solid', 'jjm_citron_yel'),
-    ], [PN(0.0, 1.0, 'jjm_brick_ogee', 'jjm_citron_yel', 'jjm_rust', 0.16)], fabric=COTTON)
-    gv_sh = torso_tube(f'{gid_t}_shirt', core.TOP, core.WAIST - 0.014, 0.019, gv_shirt_p, n=38, rows=11)
-    gv_vs = torso_tube(f'{gid_t}_vest', core.CHEST + 0.06, core.WAIST - 0.016, 0.026, gv_vest_p, n=38, rows=9)
-    gv_blt = belt_sash(f'{gid_t}_cord', core.WAIST - 0.048, core.WAIST + 0.024, P('totorareed', 0.05, fabric='straw.reed.plaited'), ease=0.027)
+    ], [PN(0.07, 0.92, 'jjm_brick_ogee', 'jjm_citron_yel', 'jjm_rust', 0.16)], fabric=COTTON)
+    gv_vs = torso_tube(f'{gid_t}_vest', core.TOP, core.WAIST - 0.068, 0.022, gv_vest_p, n=42, rows=14)
+    gv_blt = _proud_belt(f'{gid_t}_cord', core.WAIST - 0.054, core.WAIST + 0.024,
+                         P('totorareed', 0.05, fabric='straw.reed.plaited'), [gv_vs])
     entries.append(assemble_garment(gid_t, 'Kuḷam Lotus-Tender Terracotta Work-Vest over Rolled Sunboll Shirt', 'torso', 'jimjam',
-                                    [gv_sh, gv_vs, sleeves(gid_t, 'elbow', 0.017, gv_shirt_p), gv_blt]))
+                                    [gv_vs, sleeves(gid_t, 'elbow', 0.017, gv_shirt_p), gv_blt]))
 
     gid_b = f'jjm_{sex}_gardener_basket'
-    pad, anc = _dorsal_pad(gid_b, P('bamboo', 0.05), clearance=0.025)
+    pad, anc = _dorsal_pad(gid_b, P('bamboo', 0.05), clearance=0.044)
     creel = horn(f'{gid_b}_creel', [anc - up * 0.12 + BACK_DIR * 0.020, anc + up * 0.11 + BACK_DIR * 0.038],
                  0.064, 0.098, P('bamboo', 0.05, [B('top', 0.0, 0.08, 'solid', 'jjm_frost')], fabric='straw.reed.plaited'),
                  n=16, rows=8, rigid_joint='Spine2')
@@ -675,6 +705,8 @@ def _build_wave_tiers(sex):
                   P('jjm_lotus_pink', 0.03, fabric='ceramic.mask.porcelain'), n=10, rows=5, out=up, rigid_joint='Spine2')
     citron1 = blob(f'{gid_b}_citron', anc + left * 0.04 + up * 0.12 + BACK_DIR * 0.036, (0.040, 0.038, 0.040),
                    P('jjm_citron_yel', 0.03, fabric='ceramic.mask.porcelain'), n=10, rows=5, out=up, rigid_joint='Spine2')
+    for _p in (creel, lotus1, citron1):
+        _p.no_conform = True
     entries.append(assemble_garment(gid_b, 'Woven Bamboo Harvest Creel with Lotus Pods & Citron Fruit', 'back', 'jimjam',
                                     [pad, creel, lotus1, citron1]))
 
@@ -685,9 +717,9 @@ def _build_wave_tiers(sex):
     ut_p = P('jjm_ash', 0.04, [
         B('bottom', 0.0, 0.42, 'jjm_kullu_border', 'jjm_falu_red', 'jjm_ash', 0.12),
     ], fabric=WOOL)
-    ut_cap = tower_hat(f'{gid_h}_kullu_topi', 0.098, lambda s: 1.0 + 0.03 * s, ut_p, f=0.61, ease=0.014, rows=8, n=36)
+    ut_cap = _open_brow_kulah(f'{gid_h}_kullu_topi', ut_p, f_brow=0.60, f_low=0.15, high=1.15, ease=0.019)
     entries.append(assemble_garment(gid_h, 'Cempu-Malai Highland Wool Pillbox Kullu-Topi', 'head', 'jimjam',
-                                    [ut_cap], covers_hair=False))
+                                    [ut_cap], covers_hair=True))
 
     gid_t = f'jjm_{sex}_upland_pheran'
     up_ph_p = P('jjm_falu_red', 0.05, [
@@ -695,18 +727,19 @@ def _build_wave_tiers(sex):
         B('top', 0.0, 0.06, 'jjm_kullu_border', 'jjm_frost', 'jjm_falu_red', 0.12),
     ], fabric=WOOL)
     up_ph = torso_tube(f'{gid_t}_pheran', core.TOP, core.KNEE - 0.03, 0.025, up_ph_p, n=42, rows=19, hang_from=core.WAIST, flare=0.058)
-    up_shawl = crossed_sash(f'{gid_t}_wool_shawl',
-                            P('jjm_veil', 0.05, [B('bottom', 0.0, 0.12, 'solid', 'jjm_frost')],
-                              [PN(0.0, 1.0, 'jjm_kullu_border', 'jjm_falu_red', 'jjm_veil', 0.16)], fabric=WOOL),
-                            width=0.092, ease=0.035)
+    up_slv = sleeves(gid_t, 'wrist', 0.017, up_ph_p, ease_end=0.010, rows=10)
+    up_shawl = _proud_crossed_sash(f'{gid_t}_wool_shawl',
+                                   P('jjm_veil', 0.05, [B('bottom', 0.0, 0.12, 'solid', 'jjm_frost')],
+                                     [PN(0.0, 1.0, 'jjm_kullu_border', 'jjm_falu_red', 'jjm_veil', 0.16)], fabric=WOOL),
+                                   [up_ph] + up_slv, width=0.092)
     cop_p = P('jjm_copper_warm', 0.03, fabric='metal.bronze')
-    brooch = rosette(f'{gid_t}_copper_brooch', chest_front(core.CHEST + 0.04, 0.037, x=-0.04), np.array([0.0, -1.0, 0.0]), left,
+    brooch = rosette(f'{gid_t}_copper_brooch', chest_front(core.CHEST + 0.04, 0.042, x=-0.04), np.array([0.0, -1.0, 0.0]), left,
                      0.028, cop_p, n=14, thick=0.012, rigid_joint='Spine2')
     entries.append(assemble_garment(gid_t, 'Cempu-Malai Falu-Red Woollen Pheran, Kullu Shawl & Copper Brooch', 'torso', 'jimjam',
-                                    [up_ph, sleeves(gid_t, 'wrist', 0.020, up_ph_p), up_shawl, brooch]))
+                                    [up_ph, up_slv, up_shawl, brooch]))
 
     gid_b = f'jjm_{sex}_upland_samovar'
-    pad, anc = _dorsal_pad(gid_b, P('leather', 0.05), clearance=0.032)
+    pad, anc = _dorsal_pad(gid_b, P('leather', 0.05), clearance=0.044)
     samovar = horn(f'{gid_b}_copper_kettle',
                    [anc - up * 0.10 + BACK_DIR * 0.022, anc + up * 0.12 + BACK_DIR * 0.024],
                    0.046, 0.058, P('jjm_copper_warm', 0.02, [B('top', 0.0, 0.12, 'solid', 'jjm_skarn_brass')], fabric='metal.bronze'),
@@ -715,6 +748,8 @@ def _build_wave_tiers(sex):
                 [anc + left * 0.09 - up * 0.08 + BACK_DIR * 0.020, anc + left * 0.09 + up * 0.13 + BACK_DIR * 0.020],
                 0.026, 0.034, P('jjm_frost', 0.05, [B('top', 0.0, 0.25, 'solid', 'jjm_lotus_pink')], fabric='straw.reed.plaited'),
                 n=10, rows=5, rigid_joint='Spine2')
+    samovar.no_conform = True
+    herb.no_conform = True
     entries.append(assemble_garment(gid_b, 'Hammered Cempu-Malai Copper Tea-Samovar & Ivanchai Herb Bundle', 'back', 'jimjam',
                                     [pad, samovar, herb]))
 
@@ -821,6 +856,9 @@ def build_wave_kit():
                 e['_body'] = body_id
             entries.extend(b_ents)
     return entries
+
+
+build_jimjam_skywatch_wave_kit = build_wave_kit
 
 
 def main():
