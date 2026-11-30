@@ -13,11 +13,56 @@ extends Node3D
 ##   (hidden inside sealed storage when closed; visible on stalls, open docks, loaded carts/caravans, hands & when selected!).
 
 const SkywatchTerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
+const SkywatchCelestial := preload("res://skywatch/sw_celestial.gd")
 const SkywatchItemCatalogScript := preload("res://skywatch/sw_item_catalog.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
+const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 
-const TARGET_POPULATION := 420
-const NUM_CARTS := 12
+# Regional Caravaneer & Pass-Teamster Outfit Roster (`peoples.json` -> `[people_id, tier_id, title, body_id, hold_spec]`).
+const CART_DROVER_OUTFIT_ROSTER: Array = [
+	["northern_pass_caravaneers", "royal_subsidy_purser", "Royal Subsidy Dock Purser", "mpfb_male", {"L": "abacus_ledger", "R": "lantern"}],
+	["northern_pass_caravaneers", "cempu_yak_teamster", "Cempu Granary Yak-Teamster", "mpfb_male", {"R": "goad", "L": "feedbag"}],
+	["northern_pass_caravaneers", "roketstad_optics_factor", "Roketstad Bonded Optics Factor", "mpfb_female", {"R": "brass_spyglass", "L": "abacus_ledger"}],
+	["northern_pass_caravaneers", "serai_soda_factor", "Serai Soda-Pan Silk Factor", "mpfb_female", {"L": "salt_assay_scale", "R": "goad"}],
+	["northern_pass_caravaneers", "pioneer_line_courier", "Pioneer Undercroft Relay Drover", "mpfb_male", {"R": "lantern", "L": "scroll"}],
+	["northern_pass_caravaneers", "ardent_silk_guard", "Ardent Customs Convoy Drover", "mpfb_male", {"R": "msh_fell_lochaber_axe", "L": "ardent_bronze_horn"}],
+	["northern_pass_caravaneers", "silent_moot_broker", "Silent-Moot Salt & Truce Broker", "mpfb_female", {"R": "cairn_truce_clapper", "L": "salt_assay_scale"}],
+	["northern_pass_caravaneers", "matok_salvage_drover", "Boatmurder Alloy Freight Drover", "mpfb_male", {"R": "msh_bandit_hullcutter_boarding_axe", "L": "rivet_token_ring"}],
+	["northern_pass_caravaneers", "leng_qiviut_outlander", "Leng Qiviut Bale Carrier", "mpfb_female", {"R": "msh_khaayken_spear", "L": "lantern"}],
+	["northern_pass_caravaneers", "cut_contraband_smuggler", "Night-Pass Bonded Cask Runner", "mpfb_male", {"R": "goad", "L": "sack"}],
+	["sasquatch", "scree_tooth_panner", "Sasquatch Tarn-Clan Trade Porter", "mpfb_male", {"R": "sack"}],
+]
+const CARAVAN_ESCORT_OUTFIT_ROSTER: Array = [
+	[
+		["northern_pass_caravaneers", "royal_subsidy_purser", "Raja's Crown Subsidy Purser", "mpfb_male", {"L": "abacus_ledger", "R": "lantern"}],
+		["northern_pass_caravaneers", "cempu_yak_teamster", "Cempu Royal Stipend Teamster", "mpfb_female", {"R": "goad", "L": "feedbag"}],
+		["northern_pass_caravaneers", "serai_soda_factor", "Serai Salt & Folio Factor", "mpfb_male", {"L": "salt_assay_scale", "R": "goad"}],
+	],
+	[
+		["northern_pass_caravaneers", "roketstad_optics_factor", "Roketstad Precision Optics Factor", "mpfb_male", {"R": "brass_spyglass", "L": "abacus_ledger"}],
+		["northern_pass_caravaneers", "ardent_silk_guard", "Ardent Free-Clan Brigandine Escort", "mpfb_female", {"R": "msh_fell_lochaber_axe", "L": "ardent_bronze_horn"}],
+		["northern_pass_caravaneers", "pioneer_line_courier", "Pioneer Beacon-Line Courier", "mpfb_male", {"R": "lantern", "L": "scroll"}],
+	],
+	[
+		["northern_pass_caravaneers", "leng_qiviut_outlander", "Leng Qiviut Pass Outlander", "mpfb_female", {"R": "msh_khaayken_spear", "L": "lantern"}],
+		["northern_pass_caravaneers", "matok_salvage_drover", "Boatmurder Hull-Rivet Salvage Drover", "mpfb_male", {"R": "msh_bandit_hullcutter_boarding_axe", "L": "rivet_token_ring"}],
+		["sasquatch", "hoar_wind_packer", "Sasquatch Tarn-Clan Qiviut Packer", "mpfb_male", {"L": "feedbag"}],
+	],
+	[
+		["northern_pass_caravaneers", "serai_soda_factor", "Izani & Serai Spice Factor", "mpfb_male", {"L": "salt_assay_scale", "R": "goad"}],
+		["catch_twins_caravaneers", "two_horns_guide", "Two-Horns Silk Pass-Master", "mpfb_female", {"R": "goad", "L": "lantern"}],
+		["northern_pass_caravaneers", "cut_contraband_smuggler", "Erewhon Night-Pass Teamster", "mpfb_male", {"R": "goad", "L": "sack"}],
+	],
+	[
+		["historians", "skywatch_visiting_scholar", "Oidong Nine-Stage Almanac Envoy", "mpfb_female", {"L": "abacus_ledger", "R": "scroll"}],
+		["northern_pass_caravaneers", "silent_moot_broker", "Silent-Moot Truce-Quartz Broker", "mpfb_male", {"R": "cairn_truce_clapper", "L": "salt_assay_scale"}],
+		["sasquatch", "bone_larch_elder", "Sasquatch Bone-Larch Truce Elder", "mpfb_male", {"R": "cairn_truce_clapper"}],
+	],
+]
+
+const TARGET_POPULATION := 720
+const NUM_CARTS := 22
+const MAX_TIES_PER_CITIZEN := 14
 const WALK_M_PER_MIN := 80.0
 const CART_M_PER_MIN := 66.0
 const CART_CAP_M3 := 0.85
@@ -27,8 +72,12 @@ const CARAVAN_CAP_KG := 1650.0
 
 const PHIL_ENTERTAINMENT_PLACES: Array[String] = [
 	"sw_chai_tavern",
+	"sw_rivet_yak_tavern",
 	"sw_pilgrim_inn",
+	"sw_north_teamster_serai",
+	"sw_south_wayfarer_inn",
 	"sw_caravanserai",
+	"sw_spring_hammam",
 	"sw_forecourt_plaza",
 	"sw_shop_food",
 	"sw_shop_spice",
@@ -54,12 +103,12 @@ const NEED_RATES_PER_MIN: Dictionary = {
 }
 
 const FOOD_GOODS: Array[String] = [
-	"rice", "frostoat", "snowpotato", "apricot", "flour", "flatbread", "spiced_chai",
+	"rice", "frostoat", "snowpotato", "apricot", "flour", "flatbread", "spiced_chai", "ivanchai",
 ]
 const ALL_GOODS: Array[String] = [
 	"rice", "salt", "tea_leaves", "charcoal_fuel", "cotton_bale", "palm_paper",
 	"lens_blanks", "precision_parts", "fine_tools", "bronze_ingots",
-	"qiviut_wool", "ancient_salvage",
+	"qiviut_wool", "ancient_salvage", "birch_tar", "ivanchai", "amber", "placer_gold", "spirits",
 	"frostoat", "snowpotato", "apricot", "goldroot",
 	"flour", "flatbread", "spiced_chai", "cloth", "poultice", "brass_optics", "almanacs",
 ]
@@ -76,6 +125,11 @@ const GOOD_LABELS: Dictionary = {
 	"bronze_ingots": "Cast Bronze Ingots",
 	"qiviut_wool": "Qiviut Musk-Wool",
 	"ancient_salvage": "Dam-Breach Salvage",
+	"birch_tar": "Distilled Birch-Tar",
+	"ivanchai": "Roasted Ivanchai",
+	"amber": "Fossil Pine-Amber",
+	"placer_gold": "Placer Gold Dust",
+	"spirits": "Spiced Arrack & Spirits",
 	"frostoat": "Frostoat Grain",
 	"snowpotato": "Snowpotatoes",
 	"apricot": "Sun-Apricots",
@@ -93,54 +147,19 @@ const FIRST_NAMES_M: Array[String] = [
 	"Arul", "Kavi", "Devraj", "Senthil", "Bala", "Maran", "Vikram", "Chotu", "Rajan", "Tariq",
 	"Navin", "Pranav", "Kiran", "Harish", "Jayan", "Murugan", "Selvam", "Anand", "Dinesh", "Gopal",
 	"Qasim", "Zafar", "Tenzin", "Lobsang", "Bao", "Chen", "Farid", "Ishan", "Madhav", "Nikhil",
+	"Rohan", "Darshan", "Surya", "Karthik", "Vasanth", "Manoj", "Gautam", "varun", "Ramesh", "Ashwin",
 ]
 const FIRST_NAMES_F: Array[String] = [
 	"Meera", "Ananya", "Kavya", "Selvi", "Priya", "Lakshmi", "Nila", "Valli", "Devi", "Tara",
 	"Roshni", "Revathi", "Malathi", "Indira", "Sita", "Padma", "Uma", "Deepa", "Kamala", "Shanti",
 	"Yasmin", "Soraya", "Pema", "Dolma", "Mei", "Lin", "Zoya", "Asha", "Bhavana", "Chitra",
+	"Saranya", "Nandini", "Gayathri", "Kalyani", "Radha", "Vasuki", "Janaki", "Amala", "Mythili", "Sudha",
 ]
 const SURNAMES: Array[String] = [
 	"Vān-Kāval", "Cempu", "Kōṭṭai", "Mirkeṭṭu", "Sērai", "Giḷāsu", "Rūṭṭu", "Kaunṭu",
 	"Pāsu", "Kiḷnu", "Nāḍu", "Sundar", "Vēlu", "Tārā", "Qiblai", "Kalam",
+	"Peṭṭukār", "Jyōtiṣi", "Tanti", "Uppukār", "Mēsa", "Sūryavan", "Chakkara", "Vānavan",
 ]
-
-const CART_DROVER_OUTFIT_ROSTER: Array[Dictionary] = [
-	{"people": "northern_pass_caravaneers", "tier": "royal_subsidy_purser", "role": "Royal Subsidy Dock Purser", "hold": {"L": "abacus_ledger", "R": "lantern"}, "col": Color(0.74, 0.20, 0.18)},
-	{"people": "northern_pass_caravaneers", "tier": "roketstad_optics_factor", "role": "Roketstad Bonded Optics Factor", "hold": {"R": "brass_spyglass", "L": "abacus_ledger"}, "col": Color(0.22, 0.34, 0.56)},
-	{"people": "northern_pass_caravaneers", "tier": "cempu_yak_teamster", "role": "Cempu Granary Yak-Teamster", "hold": {"R": "goad", "L": "feedbag"}, "col": Color(0.38, 0.42, 0.28)},
-	{"people": "northern_pass_caravaneers", "tier": "serai_soda_factor", "role": "Serai Soda-Pan Silk Factor", "hold": {"L": "salt_assay_scale", "R": "goad"}, "col": Color(0.20, 0.54, 0.62)},
-	{"people": "northern_pass_caravaneers", "tier": "pioneer_line_courier", "role": "Pioneer Undercroft Relay Drover", "hold": {"R": "lantern", "L": "scroll"}, "col": Color(0.72, 0.52, 0.24)},
-	{"people": "northern_pass_caravaneers", "tier": "cempu_yak_teamster", "role": "Tithe Granary Draft Teamster", "hold": {"R": "goad", "L": "feedbag"}, "col": Color(0.42, 0.46, 0.30)},
-	{"people": "northern_pass_caravaneers", "tier": "ardent_silk_guard", "role": "Ardent Customs Convoy Drover", "hold": {"R": "msh_fell_lochaber_axe", "L": "ardent_bronze_horn"}, "col": Color(0.64, 0.24, 0.20)},
-	{"people": "northern_pass_caravaneers", "tier": "silent_moot_broker", "role": "Silent-Moot Salt & Truce Broker", "hold": {"R": "cairn_truce_clapper", "L": "salt_assay_scale"}, "col": Color(0.78, 0.80, 0.82)},
-	{"people": "northern_pass_caravaneers", "tier": "matok_salvage_drover", "role": "Boatmurder Alloy Freight Drover", "hold": {"R": "msh_bandit_hullcutter_boarding_axe", "L": "rivet_token_ring"}, "col": Color(0.58, 0.26, 0.22)},
-	{"people": "northern_pass_caravaneers", "tier": "leng_qiviut_outlander", "role": "Leng Qiviut Bale Carrier", "hold": {"R": "msh_khaayken_spear", "L": "lantern"}, "col": Color(0.76, 0.72, 0.62)},
-	{"people": "northern_pass_caravaneers", "tier": "cut_contraband_smuggler", "role": "Night-Pass Bonded Cask Runner", "hold": {"R": "goad", "L": "sack"}, "col": Color(0.28, 0.28, 0.30)},
-	{"people": "sasquatch", "tier": "scree_tooth_panner", "role": "Sasquatch Tarn-Clan Trade Porter", "hold": {"R": "sack"}, "scale": 1.35, "col": Color(0.42, 0.30, 0.22)},
-]
-
-const CARAVAN_ESCORT_OUTFIT_ROSTER: Dictionary = {
-	"royal_subsidy": [
-		{"people": "northern_pass_caravaneers", "tier": "royal_subsidy_purser", "role": "Raja's Crown Subsidy Purser", "hold": {"L": "abacus_ledger", "R": "lantern"}, "col": Color(0.84, 0.26, 0.22)},
-		{"people": "northern_pass_caravaneers", "tier": "cempu_yak_teamster", "role": "Cempu Royal Stipend Teamster", "hold": {"R": "goad", "L": "feedbag"}, "col": Color(0.52, 0.44, 0.28)},
-		{"people": "northern_pass_caravaneers", "tier": "serai_soda_factor", "role": "Serai Salt & Folio Factor", "hold": {"L": "salt_assay_scale", "R": "goad"}, "col": Color(0.22, 0.58, 0.64)},
-	],
-	"precision_guild": [
-		{"people": "northern_pass_caravaneers", "tier": "roketstad_optics_factor", "role": "Roketstad Precision Optics Factor", "hold": {"R": "brass_spyglass", "L": "abacus_ledger"}, "col": Color(0.24, 0.42, 0.70)},
-		{"people": "northern_pass_caravaneers", "tier": "ardent_silk_guard", "role": "Ardent Free-Clan Brigandine Escort", "hold": {"R": "msh_fell_lochaber_axe", "L": "ardent_bronze_horn"}, "col": Color(0.68, 0.24, 0.20)},
-		{"people": "northern_pass_caravaneers", "tier": "pioneer_line_courier", "role": "Pioneer Beacon-Line Courier", "hold": {"R": "lantern", "L": "scroll"}, "col": Color(0.74, 0.54, 0.24)},
-	],
-	"north_frontier": [
-		{"people": "northern_pass_caravaneers", "tier": "leng_qiviut_outlander", "role": "Leng Qiviut Pass Outlander", "hold": {"R": "msh_khaayken_spear", "L": "lantern"}, "col": Color(0.78, 0.74, 0.64)},
-		{"people": "northern_pass_caravaneers", "tier": "matok_salvage_drover", "role": "Boatmurder Hull-Rivet Salvage Drover", "hold": {"R": "msh_bandit_hullcutter_boarding_axe", "L": "rivet_token_ring"}, "col": Color(0.62, 0.26, 0.20)},
-		{"people": "sasquatch", "tier": "hoar_wind_packer", "role": "Sasquatch Tarn-Clan Qiviut Packer", "hold": {"L": "feedbag"}, "scale": 1.35, "col": Color(0.46, 0.33, 0.22)},
-	],
-	"silent_moot": [
-		{"people": "northern_pass_caravaneers", "tier": "silent_moot_broker", "role": "Silent-Moot Truce-Quartz Broker", "hold": {"R": "cairn_truce_clapper", "L": "salt_assay_scale"}, "col": Color(0.82, 0.82, 0.84)},
-		{"people": "sasquatch", "tier": "bone_larch_elder", "role": "Sasquatch Bone-Larch Truce Elder", "hold": {"R": "cairn_truce_clapper"}, "scale": 1.35, "col": Color(0.76, 0.70, 0.58)},
-		{"people": "sasquatch", "tier": "frost_jaw_forager", "role": "Sasquatch Frost-Jaw Tarn Escort", "hold": {"R": "msh_khaayken_spear"}, "scale": 1.35, "col": Color(0.38, 0.26, 0.18)},
-	],
-}
 
 var terrain: RefCounted = null
 var citadel: RefCounted = null
@@ -159,9 +178,16 @@ var nav_nodes: Dictionary = {}       # node_id -> {id, pos: Vector3, road: bool,
 var _route_cache: Dictionary = {}    # "src|dst|road" -> Array[String]
 
 var citizens: Array[Dictionary] = []
+var households: Array[Dictionary] = []
 var carts: Array[Dictionary] = []
 var caravans: Array[Dictionary] = []
 var storage_containers: Array[Dictionary] = []
+var moot_slabs: Array[Dictionary] = []
+var moot_active: bool = false
+var moot_sasquatch_root: Node3D = null
+var moot_sasquatch_actors: Array[Dictionary] = []
+var _fauna_scene_cache: Node3D = null
+var _fauna_proto_nodes: Dictionary = {}
 
 # Simulation Clock, Royal Subsidy Money & Strict Zero-Residual Ledger
 var sim_minute: float = 0.0
@@ -211,6 +237,11 @@ var metrics: Dictionary = {
 	"royal_subsidy_convoys": 0,
 	"precision_guild_convoys": 0,
 	"frontier_convoys": 0,
+	"izani_convoys": 0,
+	"historian_convoys": 0,
+	"moot_slab_barters": 0,
+	"marriages_formed": 0,
+	"apprentices_graduated": 0,
 	"active_pilgrims": 8,
 	"mean_happiness": 82.0,
 	"mean_efficiency": 1.0,
@@ -227,6 +258,8 @@ var citizens_mmi: MultiMeshInstance3D = null
 var carts_mmi: MultiMeshInstance3D = null
 var vehicles_loader: RefCounted = null
 var vehicles_root: Node3D = null
+var caravaneer_root: Node3D = null
+var caravaneer_actors: Array[Dictionary] = []
 var storage_root: Node3D = null
 var _cart_nodes: Array[Node3D] = []
 var _caravan_wagon_nodes: Array = [] # Array[Array[Node3D]]
@@ -279,11 +312,14 @@ func setup_simulation(
 	_register_all_places()
 	_connect_places_to_nav()
 	_populate_village(TARGET_POPULATION)
+	_build_social_and_family_graph()
 	_spawn_economy_carts_and_caravans()
 	_build_storage_containers()
 	_seed_initial_stocks_within_budgets()
 	reset_ledger()
+	_load_fauna_draft_beasts()
 	_build_embodiment_multimeshes()
+	_init_equinox_moot_slabs_and_sasquatch()
 	_configure_sim_crowd_pool()
 
 	jump_to_clock(init_day, fposmod(init_hour - 1.5, 24.0))
@@ -409,14 +445,16 @@ func _build_nav_graph() -> void:
 			_link_nav(br_in_id, br_out_id, false, false, 1.1)
 			_link_nav(br_out_id, sum_id, false, false, 1.35)
 
-	# C. Rock-Cut Mesa Stairway, Sanctuary Bailey (`z = 50..168 m`) & Sub-Observatory Mesa Basement (`snap = false` underground!)
+	# C. Rock-Cut Mesa Stairway, Hillside Live/Work Terraces (`+11.52 m` & `+19.12 m`), Sanctuary Bailey (`z = 50..168 m`) & Sub-Observatory Mesa Basement (`snap = false` underground!)
 	_add_nav_node("stair_cleft_mid", Vector3(0.0, 16.3, 67.5), false, false)
+	_add_nav_node("stair_cleft_low", Vector3(0.0, 11.52, 74.4), false, false)
 	_add_nav_node("hearth_n", Vector3(0.0, 4.55, 85.0), false, false)
 	_add_nav_node("hearth_w", Vector3(-6.8, 4.55, 91.0), false, false)
 	_add_nav_node("hearth_e", Vector3(6.8, 4.55, 91.0), false, false)
 	_add_nav_node("hearth_s", Vector3(0.0, 4.52, 99.0), true, false)
-	_add_nav_node("hearth_cart_turn", Vector3(-18.5, 4.52, 97.2), true, false)
-	_add_nav_node("undercroft_dock_out", Vector3(-20.0, 4.52, 81.8), true, false)
+	_add_nav_node("hearth_cart_turn", Vector3(-20.0, 4.52, 99.5), true, false)
+	_add_nav_node("undercroft_queue_s", Vector3(-20.0, 4.52, 90.5), true, false)
+	_add_nav_node("undercroft_dock_out", Vector3(-20.0, 4.52, 82.6), true, false)
 	_add_nav_node("undercroft_lower_hall", Vector3(-20.0, 4.52, 60.0), true, false)
 	_add_nav_node("undercroft_ramp_bot", Vector3(-20.0, 4.52, 44.0), false, false)
 	_add_nav_node("undercroft_ramp_top", Vector3(-20.0, 16.52, 20.6), false, false)
@@ -425,6 +463,32 @@ func _build_nav_graph() -> void:
 	_add_nav_node("undercroft_e", Vector3(18.5, 16.52, 0.0), false, false)
 	_add_nav_node("undercroft_stair_bot", Vector3(26.0, 16.52, 21.0), false, false)
 	_add_nav_node("undercroft_stair_top", Vector3(26.0, 28.03, 41.2), false, false)
+
+	# Stepped Hillside Live/Work Terraces (`+11.52 m` Porter/Factor Lodge & `+19.12 m` Optician Ateliers -> `+28.03 m` Mesa Crown)
+	_add_nav_node("terrace_stair_bot", Vector3(-8.3, 4.52, 88.6), false, false)
+	_add_nav_node("terrace1_e", Vector3(-8.3, 11.52, 74.2), false, false)
+	_add_nav_node("terrace1_bridge", Vector3(-2.5, 11.52, 74.4), false, false)
+	_add_nav_node("terrace1_prom", Vector3(-20.5, 11.52, 75.2), false, false)
+	_add_nav_node("terrace1_in", Vector3(-20.5, 11.66, 69.5), false, false)
+	_add_nav_node("terrace1_w", Vector3(-31.1, 11.52, 79.6), false, false)
+	_add_nav_node("terrace2_w", Vector3(-31.1, 19.12, 63.8), false, false)
+	_add_nav_node("terrace2_court", Vector3(-20.0, 19.12, 64.2), false, false)
+	_add_nav_node("terrace2_in", Vector3(-20.0, 19.26, 57.8), false, false)
+	_add_nav_node("terrace2_e", Vector3(-8.9, 19.12, 66.6), false, false)
+	_add_nav_node("terrace2_top", Vector3(-8.9, 28.03, 48.8), false, false)
+
+	# Mirror East Scarp Terraces (`+11.52 m` Folio-Scribes Lodge & `+19.12 m` Historian/Telegraph Atelier -> `+28.03 m` Mesa Crown)
+	_add_nav_node("eter_stair_bot", Vector3(8.3, 4.52, 88.6), false, false)
+	_add_nav_node("eter1_w", Vector3(8.3, 11.52, 74.2), false, false)
+	_add_nav_node("eter1_bridge", Vector3(2.5, 11.52, 74.4), false, false)
+	_add_nav_node("eter1_prom", Vector3(20.5, 11.52, 75.2), false, false)
+	_add_nav_node("eter1_in", Vector3(20.5, 11.66, 69.5), false, false)
+	_add_nav_node("eter1_e", Vector3(31.1, 11.52, 79.6), false, false)
+	_add_nav_node("eter2_e", Vector3(31.1, 19.12, 63.8), false, false)
+	_add_nav_node("eter2_court", Vector3(20.0, 19.12, 64.2), false, false)
+	_add_nav_node("eter2_in", Vector3(20.0, 19.26, 57.8), false, false)
+	_add_nav_node("eter2_w", Vector3(8.9, 19.12, 66.6), false, false)
+	_add_nav_node("eter2_top", Vector3(8.9, 28.03, 48.8), false, false)
 
 	_add_nav_node("stepwell_mid", Vector3(23.5, 4.10, 96.0), false, true)
 	_add_nav_node("stepwell_kund", Vector3(33.4, 3.28, 98.5), false, true)
@@ -435,17 +499,49 @@ func _build_nav_graph() -> void:
 	_add_nav_node("arch_s", Vector3(0.0, 2.82, 166.5), true, false)
 
 	_link_nav("mesa_torana", "stair_cleft_mid", false, false, 1.2)
-	_link_nav("stair_cleft_mid", "hearth_n", false, false, 1.2)
+	_link_nav("stair_cleft_mid", "stair_cleft_low", false, false, 1.15)
+	_link_nav("stair_cleft_low", "hearth_n", false, false, 1.15)
 	_link_nav("hearth_n", "hearth_w", false, false)
 	_link_nav("hearth_n", "hearth_e", false, false)
 	_link_nav("hearth_w", "hearth_s", false, false)
 	_link_nav("hearth_e", "hearth_s", false, false)
 	_link_nav("hearth_e", "stepwell_mid", false, true)
 	_link_nav("stepwell_mid", "stepwell_kund", false, true)
+	_link_nav("hearth_e", "eter_stair_bot", false, false)
+	_link_nav("hearth_n", "eter_stair_bot", false, false)
+	_link_nav("eter_stair_bot", "eter1_w", false, false, 1.15)
+	_link_nav("eter1_w", "eter1_bridge", false, false)
+	_link_nav("eter1_bridge", "stair_cleft_low", false, false)
+	_link_nav("eter1_w", "eter1_prom", false, false)
+	_link_nav("eter1_prom", "eter1_in", false, false)
+	_link_nav("eter1_prom", "eter1_e", false, false)
+	_link_nav("eter1_e", "eter2_e", false, false, 1.15)
+	_link_nav("eter2_e", "eter2_court", false, false)
+	_link_nav("eter2_court", "eter2_in", false, false)
+	_link_nav("eter2_court", "eter2_w", false, false)
+	_link_nav("eter2_w", "eter2_top", false, false, 1.15)
+	_link_nav("eter2_top", "mesa_torana", false, false)
+	_link_nav("eter2_top", "mesa_se", false, false)
 	_link_nav("hearth_s", "priory_gate", true, false)
 	_link_nav("hearth_s", "hearth_cart_turn", true, false)
-	_link_nav("hearth_cart_turn", "undercroft_dock_out", true, false)
-	_link_nav("hearth_w", "undercroft_dock_out", false, false)
+	_link_nav("hearth_cart_turn", "undercroft_queue_s", true, false)
+	_link_nav("undercroft_queue_s", "undercroft_dock_out", true, false)
+	_link_nav("hearth_w", "terrace_stair_bot", false, false)
+	_link_nav("hearth_n", "terrace_stair_bot", false, false)
+	_link_nav("terrace_stair_bot", "undercroft_dock_out", false, false)
+	_link_nav("terrace_stair_bot", "terrace1_e", false, false, 1.15)
+	_link_nav("terrace1_e", "terrace1_bridge", false, false)
+	_link_nav("terrace1_bridge", "stair_cleft_low", false, false)
+	_link_nav("terrace1_e", "terrace1_prom", false, false)
+	_link_nav("terrace1_prom", "terrace1_in", false, false)
+	_link_nav("terrace1_prom", "terrace1_w", false, false)
+	_link_nav("terrace1_w", "terrace2_w", false, false, 1.15)
+	_link_nav("terrace2_w", "terrace2_court", false, false)
+	_link_nav("terrace2_court", "terrace2_in", false, false)
+	_link_nav("terrace2_court", "terrace2_e", false, false)
+	_link_nav("terrace2_e", "terrace2_top", false, false, 1.15)
+	_link_nav("terrace2_top", "mesa_torana", false, false)
+	_link_nav("terrace2_top", "mesa_sw", false, false)
 	_link_nav("undercroft_dock_out", "undercroft_lower_hall", true, false)
 	_link_nav("undercroft_lower_hall", "undercroft_ramp_bot", false, false)
 	_link_nav("undercroft_ramp_bot", "undercroft_ramp_top", false, false, 1.15)
@@ -462,114 +558,146 @@ func _build_nav_graph() -> void:
 	_link_nav("bridge_c", "bridge_s", true, false)
 	_link_nav("bridge_s", "arch_s", true, false)
 
-	# D. Walled `Karavan-Peṭ` Street Grid (`x = -96..+96, z = 168..336`, `y = 2.8 m`)
+	# D. Walled `Karavan-Peṭ` Street Grid (`x = -108..+108, z = 168..336`, `y = 2.8 m`):
+	#    `road = true` vehicle corridors run ONLY along 100% unobstructed 12m+ avenues (`x = 0.0`, `x = ±96.0`, `z = 276.0`, `z = 174.8` NW Gate)!
 	var main_zs: Array[float] = [175.0, 188.0, 204.0, 218.0, 234.0, 250.0, 263.0, 276.0, 294.0, 314.0, 328.0, 336.0]
 	var prev_ms: String = "arch_s"
 	for zi: int in main_zs.size():
 		var mz: float = main_zs[zi]
 		var nid_m: String = "tw_m_%d" % int(mz)
-		_add_nav_node(nid_m, Vector3(0.0, 2.8, mz), true, true)
+		_add_nav_node(nid_m, Vector3(0.0, 2.8, 329.5 if int(mz) == 328 else mz), true, true)
 		_link_nav(prev_ms, nid_m, true, true)
 		prev_ms = nid_m
 
-	for row_spec: Array in [
-		[175, [-84.0, -72.0, -56.0, -32.0, 0.0, 32.0, 58.0, 84.0], true],
-		[204, [-84.0, -60.0, -34.0, -10.5, 0.0, 11.5, 34.0, 60.0, 84.0], true],
-		[276, [-96.0, -84.0, -60.0, -34.0, -11.5, 0.0, 11.5, 34.0, 60.0, 84.0, 96.0], true],
-		[314, [-84.0, -60.0, -34.0, 0.0, 34.0, 60.0, 84.0], true],
-		[328, [-84.0, -48.0, 0.0, 48.0, 84.0], false],
-	]:
-		var rz_i: int = int(row_spec[0])
-		var xs_a: Array = row_spec[1] as Array
-		var is_rd: bool = bool(row_spec[2])
-		var prev_id: String = ""
-		for x_v: Variant in xs_a:
-			var xv: float = float(x_v)
-			var cid: String = ("tw_m_%d" % rz_i) if absf(xv) < 0.1 else ("tw_r%d_x%d" % [rz_i, int(round(xv))])
-			if not nav_nodes.has(cid):
-				_add_nav_node(cid, Vector3(xv, 2.8, float(rz_i)), is_rd, true)
-			if prev_id != "":
-				_link_nav(prev_id, cid, is_rd, true)
-			prev_id = cid
+	# Unobstructed `z = 276.0` West-East Gate Boulevard (`road = true`, `13.5 m` wide clear avenue!)
+	var blvd_xs: Array[float] = [-108.0, -96.0, -84.0, -60.0, -34.0, -12.0, 0.0, 12.0, 34.0, 60.0, 84.0, 96.0, 108.0]
+	var prev_b: String = ""
+	for bx_v: float in blvd_xs:
+		var bid: String = "tw_m_276" if absf(bx_v) < 0.1 else ("tw_r276_x%d" % int(roundf(bx_v)))
+		if not nav_nodes.has(bid):
+			_add_nav_node(bid, Vector3(bx_v, 2.8, 276.0), true, true)
+		if prev_b != "":
+			_link_nav(prev_b, bid, true, true)
+		prev_b = bid
 
-	for side_x: int in [-84, 84]:
-		var vzs: Array[int] = [175, 204, 238, 276, 314, 328]
+	# Unobstructed `x = -96.0` West Ring Road & `x = +96.0` East Ring Road (`road = true`, between `±84` houses & `±108` walls!)
+	for side_x: int in [-96, 96]:
+		var vzs: Array[float] = [174.8, 204.0, 238.0, 276.0, 314.0, 328.0]
 		var prv_v: String = ""
-		for vz_i: int in vzs:
+		for vz_f: float in vzs:
+			var vz_i: int = int(roundf(vz_f))
 			var vid: String = "tw_r%d_x%d" % [vz_i, side_x]
 			if not nav_nodes.has(vid):
-				_add_nav_node(vid, Vector3(float(side_x), 2.8, float(vz_i)), true, true)
+				_add_nav_node(vid, Vector3(float(side_x), 2.8, 329.0 if vz_i == 328 else vz_f), true, true)
 			if prv_v != "":
 				_link_nav(prv_v, vid, true, true)
 			prv_v = vid
 
+	# NW Gate Vehicle Approach (`(-96, 174.8) <-> (-72, 174.8) <-> (-72, 162.0)` — 100% clear of buildings!)
+	_add_nav_node("tw_r175_x-72", Vector3(-72.0, 2.8, 174.8), true, true)
+	_link_nav("tw_r175_x-96", "tw_r175_x-72", true, true)
+
+	# Pedestrian-only (`road = false`) neighborhood walkways so citizens reach every courtyard door cleanly without carts cutting through blocks!
+	for ped_row: Array in [
+		[175, [-72.0, -56.0, -34.0, 0.0, 34.0, 58.0, 96.0]],
+		[204, [-96.0, -64.0, -34.0, 0.0, 34.0, 64.0, 96.0]],
+		[314, [-96.0, -64.0, -34.0, 0.0, 34.0, 64.0, 96.0]],
+		[328, [-96.0, -60.0, 0.0, 60.0, 96.0]],
+	]:
+		var prz: int = int(ped_row[0])
+		var pxs: Array = ped_row[1] as Array
+		var p_prev: String = ""
+		for px_v: Variant in pxs:
+			var px: float = float(px_v)
+			var pid_n: String = ("tw_m_%d" % prz) if absf(px) < 0.1 else ("tw_r%d_x%d" % [prz, int(roundf(px))])
+			if not nav_nodes.has(pid_n):
+				_add_nav_node(pid_n, Vector3(px, 2.8, 329.0 if prz == 328 else float(prz)), false, true)
+			if p_prev != "":
+				_link_nav(p_prev, pid_n, false, true)
+			p_prev = pid_n
+
 	_add_nav_node("tw_serai_gate", Vector3(15.5, 2.8, 234.0), true, true)
-	_add_nav_node("tw_serai_court", Vector3(44.5, 2.85, 234.0), true, false)
+	_add_nav_node("tw_serai_court", Vector3(41.5, 2.85, 234.0), true, false)
 	_link_nav("tw_m_234", "tw_serai_gate", true, true)
 	_link_nav("tw_serai_gate", "tw_serai_court", true, false)
 
-	_add_nav_node("tw_tavern_porch", Vector3(-15.6, 2.80, 214.0), false, true)
-	_add_nav_node("tw_tavern_door", Vector3(-19.1, 3.43, 214.0), false, false)
-	_add_nav_node("tw_tavern_hall", Vector3(-27.2, 3.43, 214.5), false, false)
+	_add_nav_node("tw_tavern_porch", Vector3(-15.6, 2.80, 215.0), false, true)
+	_add_nav_node("tw_tavern_door", Vector3(-19.1, 3.43, 215.0), false, false)
+	_add_nav_node("tw_tavern_hall", Vector3(-27.2, 3.43, 215.5), false, false)
 	_link_nav("tw_m_218", "tw_tavern_porch", false, true)
 	_link_nav("tw_tavern_porch", "tw_tavern_door", false, false)
 	_link_nav("tw_tavern_door", "tw_tavern_hall", false, false)
 
 	_add_nav_node("tw_well_n", Vector3(-8.2, 2.8, 221.5), false, true)
 	_link_nav("tw_m_218", "tw_well_n", false, true)
-	_add_nav_node("tw_well_s", Vector3(9.2, 2.8, 282.5), false, true)
+	_add_nav_node("tw_well_s", Vector3(9.2, 2.8, 283.5), false, true)
 	_link_nav("tw_r276_x12", "tw_well_s", false, true)
+	_add_nav_node("tw_well_w", Vector3(-91.5, 2.8, 268.0), false, true)
+	_link_nav("tw_r276_x-96", "tw_well_w", false, true)
+	_add_nav_node("tw_well_e", Vector3(92.0, 2.8, 268.0), false, true)
+	_link_nav("tw_r276_x96", "tw_well_e", false, true)
 
 	_add_nav_node("wg_west_in", Vector3(-41.5, 1.8, 120.0), false, true)
 	_link_nav("tw_r175_x-56", "wg_west_in", false, true)
 	_add_nav_node("wg_east_in", Vector3(41.5, 1.8, 144.0), false, true)
 	_link_nav("tw_r175_x58", "wg_east_in", false, true)
 
-	# NW Forest Gate (`(-72, 168)`) -> Woodcutters' Camp -> Northern Frontier Trail (`Boatmurder` & `Sasquatch` border pass!)
-	_add_nav_node("gate_nw_out", Vector3(-72.0, 2.75, 162.0), true, true)
+	# NW Forest Gate (`(-72, 168)`) -> Woodcutters' Camp, NW Windmill (around outside of NW Bastion!), *Silent Cairn Meadow* (`Mೌna-Santhai`) & Northern Frontier Trail!
+	_add_nav_node("gate_nw_out", Vector3(-72.0, 2.75, 160.5), true, true)
+	_add_nav_node("nw_corner_out", Vector3(-115.5, 2.45, 160.5), true, true)
 	_add_nav_node("port_nw_forest", Vector3(-72.0, 2.45, 142.0), true, true)
+	_add_nav_node("nw_wm_road", Vector3(-111.0, 2.40, 186.0), true, true)
+	_add_nav_node("moot_pav", Vector3(-118.0, 2.50, 156.8), false, true)
+	_add_nav_node("moot_aisle_n", Vector3(-135.0, 2.50, 143.5), false, true)
+	_add_nav_node("moot_aisle_s", Vector3(-135.0, 2.50, 170.0), false, true)
 	_add_nav_node("n_pass_mid", Vector3(-98.0, 2.10, 98.0), true, true)
 	_add_nav_node("port_north_frontier", Vector3(-128.0, 1.80, 48.0), true, true)
 	_link_nav("tw_r175_x-72", "gate_nw_out", true, true)
 	_link_nav("gate_nw_out", "port_nw_forest", true, true)
+	_link_nav("gate_nw_out", "nw_corner_out", true, true)
+	_link_nav("nw_corner_out", "nw_wm_road", true, true)
+	_link_nav("port_nw_forest", "moot_pav", false, true)
+	_link_nav("moot_pav", "moot_aisle_n", false, true)
+	_link_nav("moot_aisle_n", "moot_aisle_s", false, true)
+	_link_nav("moot_pav", "moot_aisle_s", false, true)
 	_link_nav("port_nw_forest", "n_pass_mid", true, true)
 	_link_nav("n_pass_mid", "port_north_frontier", true, true)
 
-	# E. Outlying West & East Agricultural Terraces
-	var w_xs: Array[int] = [-114, -152, -190, -220]
-	var prev_w: String = "tw_r276_x-96"
+	# E. Outlying West & East Agricultural Terraces (lanes at `x = ±164` sit cleanly between `±142` and `±188` fields/farmhouses!)
+	var w_xs: Array[int] = [-124, -164, -204, -236]
+	var prev_w: String = "tw_r276_x-108"
 	for wx_i: int in w_xs:
 		var wid: String = "farm_w_x%d" % wx_i
 		_add_nav_node(wid, Vector3(float(wx_i), 2.2, 276.0), true, true)
 		_link_nav(prev_w, wid, true, true)
 		prev_w = wid
-	for wz_f: Array in [["farm_w_z202", 202.0], ["farm_w_z232", 232.0], ["farm_w_z254", 254.0], ["farm_w_z298", 298.0]]:
-		_add_nav_node(str(wz_f[0]), Vector3(-152.0, 2.2, float(wz_f[1])), true, true)
+	for wz_f: Array in [["farm_w_z202", 204.0], ["farm_w_z232", 236.0], ["farm_w_z254", 256.0], ["farm_w_z298", 298.0]]:
+		_add_nav_node(str(wz_f[0]), Vector3(-164.0, 2.2, float(wz_f[1])), true, true)
 	_link_nav("farm_w_z202", "farm_w_z232", true, true)
 	_link_nav("farm_w_z232", "farm_w_z254", true, true)
-	_link_nav("farm_w_z254", "farm_w_x-152", true, true)
-	_link_nav("farm_w_x-152", "farm_w_z298", true, true)
-	_add_nav_node("farm_w_orchard", Vector3(-206.0, 2.2, 216.0), false, true)
-	_link_nav("farm_w_z232", "farm_w_orchard", false, true)
+	_link_nav("farm_w_z254", "farm_w_x-164", true, true)
+	_link_nav("farm_w_x-164", "farm_w_z298", true, true)
+	_add_nav_node("farm_w_orchard", Vector3(-212.0, 2.2, 214.0), true, true)
+	_link_nav("farm_w_z232", "farm_w_orchard", true, true)
 
-	var e_xs: Array[int] = [114, 152, 190, 220]
-	var prev_e: String = "tw_r276_x96"
+	var e_xs: Array[int] = [124, 164, 204, 236]
+	var prev_e: String = "tw_r276_x108"
 	for ex_i: int in e_xs:
 		var eid: String = "farm_e_x%d" % ex_i
 		_add_nav_node(eid, Vector3(float(ex_i), 2.0, 276.0), true, true)
 		_link_nav(prev_e, eid, true, true)
 		prev_e = eid
-	for ez_f: Array in [["farm_e_z198", 198.0], ["farm_e_z224", 224.0], ["farm_e_z254", 254.0], ["farm_e_z298", 298.0]]:
-		_add_nav_node(str(ez_f[0]), Vector3(152.0, 2.0, float(ez_f[1])), true, true)
+	for ez_f: Array in [["farm_e_z198", 202.0], ["farm_e_z224", 236.0], ["farm_e_z254", 256.0], ["farm_e_z298", 298.0]]:
+		_add_nav_node(str(ez_f[0]), Vector3(164.0, 2.0, float(ez_f[1])), true, true)
 	_link_nav("farm_e_z198", "farm_e_z224", true, true)
 	_link_nav("farm_e_z224", "farm_e_z254", true, true)
-	_link_nav("farm_e_z254", "farm_e_x152", true, true)
-	_link_nav("farm_e_x152", "farm_e_z298", true, true)
-	_add_nav_node("farm_e_orchard", Vector3(206.0, 2.0, 216.0), false, true)
-	_link_nav("farm_e_z224", "farm_e_orchard", false, true)
+	_link_nav("farm_e_z254", "farm_e_x164", true, true)
+	_link_nav("farm_e_x164", "farm_e_z298", true, true)
+	_add_nav_node("farm_e_orchard", Vector3(212.0, 2.0, 214.0), true, true)
+	_link_nav("farm_e_z224", "farm_e_orchard", true, true)
 
-	# F. Royal Jimjam Pass Highway (`z = 336..522 m`) & South-Highway Farm Benches
-	var hwy_zs: Array[int] = [352, 378, 404, 430, 456, 474, 500, 522]
+	# F. Royal Jimjam Pass Highway (`z = 336..522 m`), South *Pēṭṭai* Kraal (`z = 358`), & South-Highway Farm Benches (`z = 380.5, 418.5` north of farmhouses!)
+	var hwy_zs: Array[int] = [348, 358, 372, 381, 392, 412, 419, 430, 456, 474, 500, 522]
 	var prev_h: String = "tw_m_336"
 	for hz_i: int in hwy_zs:
 		var hzf: float = float(hz_i)
@@ -578,24 +706,24 @@ func _build_nav_graph() -> void:
 		_link_nav(prev_h, hid, true, true)
 		prev_h = hid
 
-	var hx378: float = SkywatchTerrainFlora.highway_center_x(378.0)
-	_add_nav_node("sf_378_w1", Vector3(hx378 - 28.0, 1.2, 378.0), true, true)
-	_add_nav_node("sf_378_w2", Vector3(hx378 - 64.0, 1.2, 378.0), true, true)
-	_add_nav_node("sf_378_e1", Vector3(hx378 + 34.0, 1.2, 378.0), true, true)
-	_add_nav_node("sf_378_e2", Vector3(hx378 + 72.0, 1.2, 378.0), true, true)
-	_add_nav_node("sf_378_wm", Vector3(hx378 + 96.0, 1.2, 378.0), true, true)
-	_link_nav("hwy_z378", "sf_378_w1", true, true)
-	_link_nav("sf_378_w1", "sf_378_w2", true, true)
-	_link_nav("hwy_z378", "sf_378_e1", true, true)
-	_link_nav("sf_378_e1", "sf_378_e2", true, true)
-	_link_nav("sf_378_e2", "sf_378_wm", true, true)
+	var hx392: float = SkywatchTerrainFlora.highway_center_x(392.0)
+	_add_nav_node("sf_392_w1", Vector3(hx392 - 22.0, 1.0, 380.5), true, true)
+	_add_nav_node("sf_392_w2", Vector3(hx392 - 54.0, 1.0, 380.5), true, true)
+	_add_nav_node("sf_392_e1", Vector3(hx392 + 22.0, 1.0, 380.5), true, true)
+	_add_nav_node("sf_392_e2", Vector3(hx392 + 56.0, 1.0, 380.5), true, true)
+	_add_nav_node("sf_392_wm", Vector3(hx392 + 94.0, 1.0, 380.5), true, true)
+	_link_nav("hwy_z381", "sf_392_w1", true, true)
+	_link_nav("sf_392_w1", "sf_392_w2", true, true)
+	_link_nav("hwy_z381", "sf_392_e1", true, true)
+	_link_nav("sf_392_e1", "sf_392_e2", true, true)
+	_link_nav("sf_392_e2", "sf_392_wm", true, true)
 
 	var hx430: float = SkywatchTerrainFlora.highway_center_x(430.0)
-	_add_nav_node("sf_430_w", Vector3(hx430 - 32.0, -1.2, 430.0), true, true)
-	_add_nav_node("sf_430_e1", Vector3(hx430 + 26.0, -1.2, 430.0), true, true)
-	_add_nav_node("sf_430_e2", Vector3(hx430 + 60.0, -1.2, 430.0), true, true)
-	_link_nav("hwy_z430", "sf_430_w", true, true)
-	_link_nav("hwy_z430", "sf_430_e1", true, true)
+	_add_nav_node("sf_430_w", Vector3(hx430 - 22.0, -1.2, 418.5), true, true)
+	_add_nav_node("sf_430_e1", Vector3(hx430 + 22.0, -1.2, 418.5), true, true)
+	_add_nav_node("sf_430_e2", Vector3(hx430 + 52.0, -1.2, 418.5), true, true)
+	_link_nav("hwy_z419", "sf_430_w", true, true)
+	_link_nav("hwy_z419", "sf_430_e1", true, true)
 	_link_nav("sf_430_e1", "sf_430_e2", true, true)
 
 
@@ -618,6 +746,13 @@ func _nearest_nav_node(pos: Vector3, require_road: bool = false) -> String:
 func find_nav_route(src_node: String, dst_node: String, road_only: bool = false) -> Array[String]:
 	if src_node == "" or dst_node == "" or not nav_nodes.has(src_node) or not nav_nodes.has(dst_node):
 		return []
+	if road_only:
+		if not bool((nav_nodes[src_node] as Dictionary)["road"]):
+			src_node = _nearest_nav_node((nav_nodes[src_node] as Dictionary)["pos"] as Vector3, true)
+		if not bool((nav_nodes[dst_node] as Dictionary)["road"]):
+			dst_node = _nearest_nav_node((nav_nodes[dst_node] as Dictionary)["pos"] as Vector3, true)
+		if src_node == "" or dst_node == "":
+			return []
 	if src_node == dst_node:
 		var single: Array[String] = [src_node]
 		return single
@@ -737,9 +872,13 @@ func _add_place(spec: Dictionary) -> void:
 		"walkable_interior": bool(spec.get("walkable_interior", false)),
 		"subterranean": bool(spec.get("subterranean", false)),
 		"spots": spots_in,
+		"bed_spots": spec.get("bed_spots", []) as Array, # Array of `[Vector3, yaw_rad]` matching physical 3D mattresses!
 		"activities": spec.get("activities", []) as Array,
 		"hours": spec.get("hours", [0.0, 24.0]) as Array,
 		"beds": beds_n,
+		"rent_beds": int(spec.get("rent_beds", 0)),
+		"rent_occ": 0,
+		"rent_rate_talents": float(spec.get("rent_rate_talents", 0.20)),
 		"residents": [],
 		"mess": bool(spec.get("mess", false)),
 		"pantry": {},
@@ -794,11 +933,11 @@ func _register_all_places() -> void:
 		"id": "sw_summit_observatory", "name": "Raja's Eye Summit Observatory", "kind": "observatory",
 		"pos": Vector3(0.0, 77.16, 0.0), "door": Vector3(0.0, 77.13, 13.4), "nav_id": "sum_door",
 		"indoor": true, "walkable_interior": true, "budget_m3": 9.0, "budget_kg": 4800.0,
-		"spots": [Vector3(0.0, 77.16, 4.8), Vector3(-5.2, 77.16, 1.8), Vector3(5.2, 77.16, 1.8), Vector3(-3.8, 77.16, -3.6), Vector3(3.8, 77.16, -3.6)],
+		"spots": [Vector3(0.0, 77.16, 4.26), Vector3(-5.2, 77.16, 1.8), Vector3(5.2, 77.16, 1.8), Vector3(-3.8, 77.16, -3.6), Vector3(3.8, 77.16, -3.6)],
 		"activities": ["WORK", "CONTEMPLATE"],
 		"posts": [
-			{"role": "Royal Eye Astronomer", "count": 5, "shift": "day", "tier": "skywatch_royal_eye", "people": "jimjam"},
-			{"role": "Night-Watch Astronomer", "count": 4, "shift": "night", "tier": "skywatch_royal_eye", "people": "jimjam"},
+			{"role": "Royal Eye Astronomer", "count": 6, "shift": "day", "tier": "skywatch_royal_eye", "people": "jimjam"},
+			{"role": "Night-Watch Astronomer", "count": 5, "shift": "night", "tier": "skywatch_royal_eye", "people": "jimjam"},
 		],
 		"recipe": {"in": {"palm_paper": 0.09, "charcoal_fuel": 0.04, "lens_blanks": 0.02}, "out": {"almanacs": 0.36}, "per_hr": 1.0},
 	})
@@ -828,18 +967,32 @@ func _register_all_places() -> void:
 	_add_place({
 		"id": "sw_scholars_residence", "name": "Kaunṭavan Hōḷ — Scholars' Residence", "kind": "dormitory",
 		"pos": Vector3(-40.5, 28.18, 8.0), "door": Vector3(-33.0, 28.05, 8.0), "nav_id": "mesa_w",
-		"indoor": true, "walkable_interior": true, "beds": 44, "mess": true,
+		"indoor": true, "walkable_interior": true, "beds": 48, "mess": true,
 		"spots": [Vector3(-37.5, 28.18, 4.0), Vector3(-42.5, 28.18, 4.0), Vector3(-37.5, 28.18, 12.0), Vector3(-42.5, 28.18, 12.0), Vector3(-40.0, 28.18, 8.0)],
+		"bed_spots": [
+			[Vector3(-44.10, 28.74, 14.80), PI * 0.5],
+			[Vector3(-44.10, 28.74, 11.70), PI * 0.5],
+			[Vector3(-44.10, 28.74, 4.30), PI * 0.5],
+			[Vector3(-44.10, 28.74, 1.20), PI * 0.5],
+			[Vector3(-36.90, 28.64, 0.60), PI * 0.5],
+		],
 		"activities": ["SLEEP", "EAT", "DRINK", "RELAX", "SOCIALIZE"],
-		"posts": [{"role": "Cloister Steward", "count": 3, "shift": "early", "tier": "cempu_villager", "people": "jimjam"}],
+		"posts": [{"role": "Cloister Steward", "count": 4, "shift": "early", "tier": "cempu_villager", "people": "jimjam"}],
 	})
 	_add_place({
 		"id": "sw_visitor_residence", "name": "Gesṭu-Van Hōḷ — Visitors' Residence", "kind": "dormitory",
 		"pos": Vector3(40.5, 28.18, 8.0), "door": Vector3(33.0, 28.05, 8.0), "nav_id": "mesa_e",
-		"indoor": true, "walkable_interior": true, "beds": 34, "mess": true,
+		"indoor": true, "walkable_interior": true, "beds": 36, "rent_beds": 8, "rent_rate_talents": 0.30, "mess": true,
 		"spots": [Vector3(37.5, 28.18, 4.0), Vector3(42.5, 28.18, 4.0), Vector3(37.5, 28.18, 12.0), Vector3(42.5, 28.18, 12.0), Vector3(40.0, 28.18, 8.0)],
+		"bed_spots": [
+			[Vector3(44.10, 28.74, 1.20), -PI * 0.5],
+			[Vector3(44.10, 28.74, 4.30), -PI * 0.5],
+			[Vector3(44.10, 28.74, 11.70), -PI * 0.5],
+			[Vector3(44.10, 28.74, 14.80), -PI * 0.5],
+			[Vector3(36.90, 28.64, 15.40), -PI * 0.5],
+		],
 		"activities": ["SLEEP", "EAT", "DRINK", "RELAX", "SOCIALIZE"],
-		"posts": [{"role": "Guest-Hall Warden", "count": 3, "shift": "early", "tier": "cempu_villager", "people": "jimjam"}],
+		"posts": [{"role": "Guest-Hall Warden", "count": 4, "shift": "early", "tier": "cempu_villager", "people": "jimjam"}],
 	})
 	_add_place({
 		"id": "sw_ephemeris_library", "name": "Grand Ephemeris Library", "kind": "library",
@@ -891,24 +1044,134 @@ func _register_all_places() -> void:
 				],
 			})
 
-	# --- A2. Sub-Observatory Walkable Mesa Basement Warehouses, Workshops & Ground-Level Cart Dock (`Mēsa Aṇḍar-Hōḷ`)! ---
+	# --- A2. Sub-Observatory Walkable Mesa Basement Warehouses, Ground-Level Cart Dock & Stepped Hillside Live/Work Terraces! ---
 	_add_place({
 		"id": "sw_mesa_cliff_vault",
 		"name": "Mēsa Aṇḍar-Vōḷṭu — Cliff-Foot Freight Dock & Royal Subsidy Vault",
 		"kind": "warehouse",
-		"pos": Vector3(-20.0, 4.52, 62.0), "door": Vector3(-20.0, 4.52, 81.8), "nav_id": "undercroft_dock_out",
-		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true, "beds": 8, "mess": true,
+		"pos": Vector3(-20.0, 4.52, 62.0), "door": Vector3(-20.0, 4.52, 82.6), "nav_id": "undercroft_dock_out",
+		"indoor": true, "walkable_interior": true, "subterranean": true, "store": true, "beds": 0, "mess": false,
 		"budget_m3": 165.0, "budget_kg": 76000.0,
 		"spots": [
-			Vector3(-23.4, 5.05, 81.2), Vector3(-16.6, 5.05, 81.2),
-			Vector3(-20.0, 4.54, 72.0), Vector3(-20.0, 4.54, 62.0), Vector3(-20.0, 4.54, 52.0),
+			Vector3(-23.2, 4.54, 79.0), Vector3(-16.8, 4.54, 79.0),
+			Vector3(-20.0, 4.54, 70.0), Vector3(-20.0, 4.54, 60.0), Vector3(-20.0, 4.54, 52.0),
 		],
-		"activities": ["WORK", "SLEEP", "EAT", "BUY"],
+		"activities": ["WORK", "BUY"],
 		"shop": ["rice", "salt", "charcoal_fuel", "palm_paper", "almanacs"],
 		"posts": [
 			{"role": "Mesa Undercroft Porter", "count": 6, "shift": "early", "tier": "pass_muleteer", "people": "jimjam"},
 			{"role": "Mesa Undercroft Porter", "count": 4, "shift": "market", "tier": "pass_muleteer", "people": "jimjam"},
 		],
+	})
+	_add_place({
+		"id": "sw_hillside_porter_lodge",
+		"name": "Aṇḍar-Kāval Hōḷ — Hillside Factors' & Porters' Live/Work Terrace",
+		"kind": "dormitory",
+		"pos": Vector3(-20.5, 11.66, 68.4), "door": Vector3(-20.5, 11.56, 73.8), "nav_id": "terrace1_in",
+		"indoor": true, "walkable_interior": true, "beds": 22, "rent_beds": 2, "rent_rate_talents": 0.22, "mess": true,
+		"budget_m3": 14.0, "budget_kg": 6800.0,
+		"spots": [
+			Vector3(-23.9, 11.66, 70.0), Vector3(-17.1, 11.66, 70.0),
+			Vector3(-20.5, 11.54, 78.2), Vector3(-13.2, 11.54, 78.2),
+		],
+		"bed_spots": [
+			[Vector3(-27.00, 12.22, 65.30), 0.0],
+			[Vector3(-24.00, 12.22, 65.30), 0.0],
+			[Vector3(-17.00, 12.22, 65.30), 0.0],
+			[Vector3(-14.00, 12.22, 65.30), 0.0],
+			[Vector3(-26.90, 12.12, 70.80), 0.0],
+			[Vector3(-14.10, 12.12, 70.80), 0.0],
+		],
+		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "RELAX", "SOCIALIZE"],
+		"posts": [
+			{"role": "Vault Assay & Tally Factor", "count": 5, "shift": "day", "tier": "almanac_factor", "people": "jimjam"},
+		],
+	})
+	_add_place({
+		"id": "sw_hillside_artisan_ateliers",
+		"name": "Giḷāsu-Śilpi Hōḷ — Hillside Opticians' & Ephemeris Ateliers",
+		"kind": "workshop",
+		"pos": Vector3(-20.0, 19.26, 56.5), "door": Vector3(-20.0, 19.16, 61.8), "nav_id": "terrace2_in",
+		"indoor": true, "walkable_interior": true, "beds": 16, "mess": true,
+		"budget_m3": 16.0, "budget_kg": 7800.0,
+		"spots": [
+			Vector3(-24.2, 19.26, 58.2), Vector3(-15.8, 19.26, 58.2),
+			Vector3(-20.0, 19.14, 67.2), Vector3(-15.5, 19.14, 69.5),
+		],
+		"bed_spots": [
+			[Vector3(-26.30, 19.82, 53.60), 0.0],
+			[Vector3(-23.40, 19.82, 53.60), 0.0],
+			[Vector3(-16.60, 19.82, 53.60), 0.0],
+			[Vector3(-13.70, 19.82, 53.60), 0.0],
+		],
+		"activities": ["SLEEP", "WORK", "EAT", "RELAX", "CONTEMPLATE"],
+		"posts": [
+			{"role": "Hillside Ephemeris Optician", "count": 5, "shift": "day", "tier": "school_eye_optician", "people": "jimjam"},
+		],
+		"recipe": {
+			"in": {"lens_blanks": 0.05, "precision_parts": 0.04, "palm_paper": 0.05},
+			"out": {"brass_optics": 0.14, "almanacs": 0.16},
+			"per_hr": 1.0,
+		},
+	})
+	_add_place({
+		"id": "sw_east_scribe_terrace",
+		"name": "Paṭṭi-Eḻuttu Hōḷ — East Scarp Folio-Scribes' & Engravers' Lodge",
+		"kind": "dormitory",
+		"pos": Vector3(20.5, 11.66, 68.4), "door": Vector3(20.5, 11.56, 73.8), "nav_id": "eter1_in",
+		"indoor": true, "walkable_interior": true, "beds": 22, "rent_beds": 2, "rent_rate_talents": 0.22, "mess": true,
+		"budget_m3": 14.0, "budget_kg": 6800.0,
+		"spots": [
+			Vector3(17.1, 11.66, 70.0), Vector3(23.9, 11.66, 70.0),
+			Vector3(20.5, 11.54, 78.2), Vector3(13.2, 11.54, 78.2),
+		],
+		"bed_spots": [
+			[Vector3(14.00, 12.22, 65.30), 0.0],
+			[Vector3(17.00, 12.22, 65.30), 0.0],
+			[Vector3(24.00, 12.22, 65.30), 0.0],
+			[Vector3(27.00, 12.22, 65.30), 0.0],
+			[Vector3(14.10, 12.12, 70.80), 0.0],
+			[Vector3(26.90, 12.12, 70.80), 0.0],
+		],
+		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "RELAX", "SOCIALIZE"],
+		"posts": [
+			{"role": "Folio Woodblock Engraver", "count": 6, "shift": "day", "tier": "skywatch_ephemerist", "people": "jimjam"},
+		],
+	})
+	_add_place({
+		"id": "sw_historian_telegraph_atelier",
+		"name": "Kāla-Tanti Hōḷ — Historian Archive Cell & Pioneers Telegraph Repeater",
+		"kind": "workshop",
+		"pos": Vector3(20.0, 19.26, 56.5), "door": Vector3(20.0, 19.16, 61.8), "nav_id": "eter2_in",
+		"indoor": true, "walkable_interior": true, "beds": 16, "mess": true,
+		"budget_m3": 14.0, "budget_kg": 7200.0,
+		"spots": [
+			Vector3(16.0, 19.26, 58.2), Vector3(24.0, 19.26, 58.2),
+			Vector3(20.0, 19.14, 68.2), Vector3(15.5, 19.14, 69.5),
+		],
+		"bed_spots": [
+			[Vector3(13.70, 19.82, 53.60), 0.0],
+			[Vector3(16.60, 19.82, 53.60), 0.0],
+			[Vector3(23.40, 19.82, 53.60), 0.0],
+			[Vector3(26.30, 19.82, 53.60), 0.0],
+		],
+		"activities": ["SLEEP", "WORK", "EAT", "RELAX", "CONTEMPLATE"],
+		"posts": [
+			{"role": "Longsong Archive Chronicler", "count": 4, "shift": "day", "tier": "visiting_monk_scholar", "people": "historians"},
+			{"role": "Pioneers Heliograph Signaller", "count": 3, "shift": "late", "tier": "skywatch_heliographer", "people": "jimjam"},
+		],
+	})
+	_add_place({
+		"id": "sw_mesa_salt_relic_vault",
+		"name": "Uppu-Rēlikku Vōḷṭu — Bonded Salt-Bond & Relic Assay Alcove",
+		"kind": "workshop",
+		"pos": Vector3(-27.4, 4.54, 61.0), "door": Vector3(-20.0, 4.54, 61.0), "nav_id": "undercroft_lower_hall",
+		"indoor": true, "walkable_interior": true, "subterranean": true,
+		"budget_m3": 24.0, "budget_kg": 14000.0,
+		"spots": [Vector3(-26.2, 4.54, 58.5), Vector3(-26.2, 4.54, 63.5)],
+		"activities": ["WORK", "BUY"],
+		"shop": ["salt", "amber", "placer_gold", "ancient_salvage"],
+		"posts": [{"role": "Salt-Bond & Relic Assayer", "count": 4, "shift": "day", "tier": "almanac_factor", "people": "jimjam"}],
 	})
 	_add_place({
 		"id": "sw_mesa_optics_cellar",
@@ -986,100 +1249,153 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "sw_well_south", "name": "South Crossroads Public Well", "kind": "well",
-		"pos": Vector3(11.5, y0, 282.5), "door": Vector3(9.2, y0, 282.5), "nav_id": "tw_well_s",
-		"spots": _make_ring_spots(Vector3(11.5, y0, 282.5), 2.35, 6, true),
+		"pos": Vector3(11.5, y0, 283.5), "door": Vector3(9.2, y0, 283.5), "nav_id": "tw_well_s",
+		"spots": _make_ring_spots(Vector3(11.5, y0, 283.5), 2.35, 6, true),
 		"activities": ["DRINK", "SOCIALIZE"],
+	})
+	_add_place({
+		"id": "sw_well_west", "name": "West Teamster Ring-Road Well", "kind": "well",
+		"pos": Vector3(-87.5, y0, 268.0), "door": Vector3(-91.5, y0, 268.0), "nav_id": "tw_well_w",
+		"spots": _make_ring_spots(Vector3(-87.5, y0, 268.0), 2.35, 6, true),
+		"activities": ["DRINK", "SOCIALIZE"],
+	})
+	_add_place({
+		"id": "sw_well_east", "name": "East Caravanserai Ring-Road Well", "kind": "well",
+		"pos": Vector3(88.5, y0, 268.0), "door": Vector3(92.0, y0, 268.0), "nav_id": "tw_well_e",
+		"spots": _make_ring_spots(Vector3(88.5, y0, 268.0), 2.35, 6, true),
+		"activities": ["DRINK", "SOCIALIZE"],
+	})
+	_add_place({
+		"id": "sw_spring_hammam", "name": "Spriṅ Hammām — Artesian Steam Bathhouse", "kind": "civic",
+		"pos": Vector3(56.0, y0, 183.5), "door": Vector3(56.0, y0, 189.2), "nav_id": "tw_r204_x64",
+		"indoor": true, "walkable_interior": true, "budget_m3": 8.0, "budget_kg": 4200.0,
+		"spots": [Vector3(53.2, y0 + 0.2, 183.5), Vector3(58.8, y0 + 0.2, 183.5), Vector3(56.0, y0 + 0.2, 186.8)],
+		"activities": ["WORK", "RELAX", "SOCIALIZE", "DRINK"],
+		"posts": [{"role": "Hammam Steam-Keeper", "count": 5, "shift": "late", "tier": "cempu_villager", "people": "jimjam"}],
 	})
 	_add_place({
 		"id": "sw_caravanserai", "name": "Raja-Pāsu Courtyard Caravanserai", "kind": "caravanserai",
 		"pos": Vector3(53.0, y0, 234.0), "door": Vector3(15.8, y0, 234.0), "nav_id": "tw_serai_court",
-		"indoor": false, "walkable_interior": true, "beds": 38, "mess": true, "store": true,
-		"budget_m3": 178.0, "budget_kg": 68000.0,
-		"spots": _make_ring_spots(Vector3(45.5, y0 + 0.05, 234.0), 7.5, 12),
+		"indoor": false, "walkable_interior": true, "beds": 26, "rent_beds": 18, "rent_rate_talents": 0.20, "mess": true, "store": true,
+		"budget_m3": 195.0, "budget_kg": 76000.0,
+		"spots": _make_ring_spots(Vector3(45.5, y0 + 0.05, 234.0), 7.5, 14),
 		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX", "BUY"],
-		"shop": ["rice", "spiced_chai", "flatbread", "frostoat", "cloth", "fine_tools", "brass_optics", "almanacs", "qiviut_wool"],
+		"shop": ["rice", "spiced_chai", "flatbread", "frostoat", "cloth", "fine_tools", "brass_optics", "almanacs", "qiviut_wool", "birch_tar", "ivanchai", "amber"],
 		"posts": [
-			{"role": "Caravan Sarai Factor", "count": 5, "shift": "market", "tier": "serai_soda_factor", "people": "northern_pass_caravaneers"},
-			{"role": "Qiblai Silk Factor", "count": 4, "shift": "market", "tier": "ardent_silk_guard", "people": "northern_pass_caravaneers"},
-			{"role": "Convoy Muleteer", "count": 4, "shift": "early", "tier": "cempu_yak_teamster", "people": "northern_pass_caravaneers"},
+			{"role": "Caravan Sarai Factor", "count": 6, "shift": "market", "tier": "serai_soda_factor", "people": "northern_pass_caravaneers"},
+			{"role": "Qiblai Silk Factor", "count": 5, "shift": "market", "tier": "ardent_silk_guard", "people": "northern_pass_caravaneers"},
+			{"role": "Convoy Muleteer", "count": 6, "shift": "early", "tier": "cempu_yak_teamster", "people": "northern_pass_caravaneers"},
 		],
 	})
 	_add_place({
 		"id": "sw_pilgrim_inn", "name": "Sēvan-Sṭār Coaching Inn & Hostel", "kind": "inn",
-		"pos": Vector3(-34.0, y0, 308.0), "door": Vector3(-15.0, y0, 308.0), "nav_id": "tw_m_314",
-		"indoor": true, "beds": 28, "mess": true,
-		"spots": [Vector3(-13.8, y0, 305.5), Vector3(-13.8, y0, 310.5), Vector3(-16.2, y0, 308.0)],
+		"pos": Vector3(-34.0, y0, 307.0), "door": Vector3(-15.0, y0, 307.0), "nav_id": "tw_m_314",
+		"indoor": true, "beds": 24, "rent_beds": 16, "rent_rate_talents": 0.25, "mess": true,
+		"spots": [Vector3(-13.8, y0, 304.5), Vector3(-13.8, y0, 309.5), Vector3(-16.2, y0, 307.0)],
 		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX"],
-		"hours": [5.5, 23.5],
-		"posts": [{"role": "Coaching-Inn Hosteler", "count": 7, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
-		"recipe": {"in": {"flour": 0.24, "tea_leaves": 0.10, "charcoal_fuel": 0.08}, "out": {"flatbread": 0.52, "spiced_chai": 0.36}, "per_hr": 1.0},
+		"hours": [0.0, 24.0],
+		"posts": [{"role": "Coaching-Inn Hosteler", "count": 8, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
+		"recipe": {"in": {"flour": 0.28, "tea_leaves": 0.12, "charcoal_fuel": 0.08}, "out": {"flatbread": 0.62, "spiced_chai": 0.44}, "per_hr": 1.0},
+	})
+	_add_place({
+		"id": "sw_north_teamster_serai", "name": "Uttara Karavan-Hōḷ — North Teamsters' & Drovers' Hostel", "kind": "inn",
+		"pos": Vector3(-74.0, y0, 224.0), "door": Vector3(-55.2, y0, 224.0), "nav_id": "tw_r204_x-64",
+		"indoor": true, "beds": 24, "rent_beds": 14, "rent_rate_talents": 0.20, "mess": true,
+		"spots": [Vector3(-54.0, y0, 221.5), Vector3(-54.0, y0, 226.5), Vector3(-56.5, y0, 224.0)],
+		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX"],
+		"hours": [0.0, 24.0],
+		"posts": [{"role": "Teamster-Hostel Keeper", "count": 7, "shift": "late", "tier": "pass_muleteer", "people": "jimjam"}],
+		"recipe": {"in": {"flour": 0.22, "ivanchai": 0.10, "charcoal_fuel": 0.06}, "out": {"flatbread": 0.50, "spiced_chai": 0.34}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_chai_tavern", "name": "Chai Karavan Hausu (Chai & Caravan Inn)", "kind": "tavern",
-		"pos": Vector3(-26.5, y0 + 0.63, 214.0), "door": Vector3(-19.1, y0 + 0.63, 214.0), "nav_id": "tw_tavern_hall",
-		"indoor": true, "walkable_interior": true, "beds": 12, "mess": true,
+		"pos": Vector3(-26.5, y0 + 0.63, 215.0), "door": Vector3(-19.1, y0 + 0.63, 215.0), "nav_id": "tw_tavern_hall",
+		"indoor": true, "walkable_interior": true, "beds": 10, "rent_beds": 6, "rent_rate_talents": 0.18, "mess": true,
 		"spots": [
-			Vector3(-33.70, 3.43, 215.75),
-			Vector3(-29.20, 3.43, 212.40),
-			Vector3(-29.20, 3.43, 216.20),
-			Vector3(-25.40, 3.43, 214.20),
-			Vector3(-15.20, y0, 211.50),
-			Vector3(-15.20, y0, 216.50),
+			Vector3(-33.70, 3.43, 216.75),
+			Vector3(-29.20, 3.43, 213.40),
+			Vector3(-29.20, 3.43, 217.20),
+			Vector3(-25.40, 3.43, 215.20),
+			Vector3(-15.20, y0, 212.50),
+			Vector3(-15.20, y0, 217.50),
+		],
+		"bed_spots": [
+			[Vector3(-31.50, 3.89, 210.80), PI * 0.5],
+			[Vector3(-31.50, 3.89, 213.00), PI * 0.5],
 		],
 		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX", "BUY"],
-		"hours": [6.0, 24.0],
-		"shop": ["spiced_chai", "flatbread"],
-		"posts": [{"role": "Chai-House Brewer", "count": 6, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
-		"recipe": {"in": {"tea_leaves": 0.18, "goldroot": 0.08, "charcoal_fuel": 0.08}, "out": {"spiced_chai": 0.85, "flatbread": 0.28}, "per_hr": 1.0},
+		"hours": [0.0, 24.0],
+		"shop": ["spiced_chai", "flatbread", "ivanchai"],
+		"posts": [{"role": "Chai-House Brewer", "count": 7, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
+		"recipe": {"in": {"tea_leaves": 0.18, "goldroot": 0.08, "charcoal_fuel": 0.08}, "out": {"spiced_chai": 0.90, "flatbread": 0.32}, "per_hr": 1.0},
+	})
+	_add_place({
+		"id": "sw_rivet_yak_tavern", "name": "Riveṭṭu Yākku Hausu (The Rivet & Yak — Salvage Tavern)", "kind": "tavern",
+		"pos": Vector3(24.5, y0 + 0.63, 294.0), "door": Vector3(16.5, y0, 294.0), "nav_id": "tw_m_294",
+		"indoor": true, "beds": 10, "rent_beds": 6, "rent_rate_talents": 0.20, "mess": true,
+		"spots": [Vector3(15.2, y0, 291.5), Vector3(15.2, y0, 296.5), Vector3(17.5, y0, 294.0)],
+		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX", "BUY"],
+		"hours": [0.0, 24.0],
+		"shop": ["spirits", "spiced_chai", "flatbread"],
+		"posts": [{"role": "Salvage-Tavern Tapster", "count": 7, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
+		"recipe": {"in": {"frostoat": 0.20, "apricot": 0.12, "charcoal_fuel": 0.08}, "out": {"spirits": 0.42, "flatbread": 0.30}, "per_hr": 1.0},
+	})
+	_add_place({
+		"id": "sw_bronze_telegraph_hall", "name": "Pāsu Tanti Hōḷ — Pioneers Telegraph & Dispatch Hall", "kind": "civic",
+		"pos": Vector3(46.0, y0, 291.5), "door": Vector3(46.0, y0, 286.5), "nav_id": "tw_r276_x34",
+		"indoor": true, "beds": 4, "budget_m3": 8.0, "budget_kg": 4600.0,
+		"spots": [Vector3(44.0, y0, 285.5), Vector3(48.0, y0, 285.5), Vector3(46.0, y0, 284.2)],
+		"activities": ["SLEEP", "WORK", "SOCIALIZE"],
+		"posts": [{"role": "Telegraph Dispatch Clerk", "count": 6, "shift": "day", "tier": "pioneer_line_courier", "people": "northern_pass_caravaneers"}],
 	})
 
 	_add_place({
 		"id": "sw_customs_warehouse", "name": "Royal Pass Bonded Customs Warehouse", "kind": "warehouse",
 		"pos": Vector3(68.0, y0, 299.0), "door": Vector3(68.0, y0, 286.0), "nav_id": "tw_r276_x60",
-		"indoor": true, "store": true, "beds": 4, "mess": true,
-		"budget_m3": 140.0, "budget_kg": 62000.0,
+		"indoor": true, "store": true, "beds": 0, "mess": false,
+		"budget_m3": 156.0, "budget_kg": 70000.0,
 		"spots": [Vector3(64.0, y0, 285.5), Vector3(71.0, y0, 285.5), Vector3(67.5, y0, 283.5)],
-		"activities": ["WORK", "SLEEP", "BUY"],
-		"shop": ["rice", "frostoat", "flour", "cloth", "fine_tools", "brass_optics"],
-		"posts": [{"role": "Customs Warehouse Factor", "count": 4, "shift": "day", "tier": "royal_subsidy_purser", "people": "northern_pass_caravaneers"}],
+		"activities": ["WORK", "BUY"],
+		"shop": ["rice", "frostoat", "flour", "cloth", "fine_tools", "brass_optics", "birch_tar"],
+		"posts": [{"role": "Customs Warehouse Factor", "count": 6, "shift": "day", "tier": "royal_subsidy_purser", "people": "northern_pass_caravaneers"}],
 	})
 	_add_place({
 		"id": "sw_town_granary", "name": "Bonded Caravan Granary", "kind": "warehouse",
-		"pos": Vector3(-70.0, y0, 297.0), "door": Vector3(-70.0, y0, 285.0), "nav_id": "tw_r276_x-60",
+		"pos": Vector3(-56.0, y0, 296.0), "door": Vector3(-56.0, y0, 285.0), "nav_id": "tw_r276_x-60",
 		"indoor": true, "store": true,
-		"budget_m3": 132.0, "budget_kg": 60000.0,
-		"spots": [Vector3(-67.5, y0, 284.5), Vector3(-72.5, y0, 284.5)],
+		"budget_m3": 150.0, "budget_kg": 68000.0,
+		"spots": [Vector3(-53.5, y0, 284.5), Vector3(-58.5, y0, 284.5)],
 		"activities": ["WORK", "BUY"],
-		"shop": ["rice", "frostoat", "snowpotato", "flour", "apricot", "salt"],
-		"posts": [{"role": "Granary Tally-Keeper", "count": 4, "shift": "early", "tier": "cempu_villager", "people": "jimjam"}],
+		"shop": ["rice", "frostoat", "snowpotato", "flour", "apricot", "salt", "ivanchai"],
+		"posts": [{"role": "Granary Tally-Keeper", "count": 6, "shift": "early", "tier": "cempu_villager", "people": "jimjam"}],
 	})
 	_add_place({
 		"id": "sw_east_granary", "name": "Priory Tithe Granary", "kind": "warehouse",
-		"pos": Vector3(176.0, 2.0, 256.0), "door": Vector3(176.0, 2.0, 268.0), "nav_id": "farm_e_x190",
+		"pos": Vector3(186.0, 2.0, 256.0), "door": Vector3(186.0, 2.0, 268.0), "nav_id": "farm_e_x204",
 		"indoor": true, "store": true,
-		"budget_m3": 88.0, "budget_kg": 42000.0,
-		"spots": [Vector3(173.5, 2.0, 269.0), Vector3(178.5, 2.0, 269.0)],
+		"budget_m3": 98.0, "budget_kg": 48000.0,
+		"spots": [Vector3(183.5, 2.0, 269.0), Vector3(188.5, 2.0, 269.0)],
 		"activities": ["WORK", "BUY"],
 		"shop": ["frostoat", "snowpotato", "apricot"],
-		"posts": [{"role": "Tithe Granary Factor", "count": 3, "shift": "early", "tier": "cempu_villager", "people": "jimjam"}],
+		"posts": [{"role": "Tithe Granary Factor", "count": 4, "shift": "early", "tier": "cempu_villager", "people": "jimjam"}],
 	})
 
 	_add_place({
 		"id": "sw_magistrate_court", "name": "Pass-Magistrate's Kacheri Court", "kind": "civic",
-		"pos": Vector3(31.0, y0, 304.0), "door": Vector3(16.5, y0, 304.0), "nav_id": "tw_m_294",
-		"indoor": true, "beds": 6, "mess": true, "budget_m3": 6.0, "budget_kg": 4500.0,
-		"spots": [Vector3(15.5, y0, 301.5), Vector3(15.5, y0, 306.5), Vector3(18.0, y0, 304.0)],
-		"activities": ["WORK", "SLEEP", "SOCIALIZE"],
-		"posts": [{"role": "Kacheri Pass-Clerk", "count": 7, "shift": "day", "tier": "almanac_factor", "people": "jimjam"}],
+		"pos": Vector3(31.0, y0, 313.5), "door": Vector3(16.5, y0, 313.5), "nav_id": "tw_m_314",
+		"indoor": true, "beds": 0, "mess": false, "budget_m3": 6.0, "budget_kg": 4500.0,
+		"spots": [Vector3(15.5, y0, 311.0), Vector3(15.5, y0, 316.0), Vector3(18.0, y0, 313.5)],
+		"activities": ["WORK", "SOCIALIZE"],
+		"posts": [{"role": "Kacheri Pass-Clerk", "count": 8, "shift": "day", "tier": "almanac_factor", "people": "jimjam"}],
 	})
 	_add_place({
 		"id": "sw_optics_smithy", "name": "Birāsu Giḷāsu Kiḷnu (Brass & Optics Guild)", "kind": "workshop",
 		"pos": Vector3(23.0, y0, 183.0), "door": Vector3(14.5, y0, 183.0), "nav_id": "tw_m_188",
-		"indoor": false, "walkable_interior": true, "beds": 6, "budget_m3": 20.0, "budget_kg": 11000.0,
+		"indoor": false, "walkable_interior": true, "beds": 0, "budget_m3": 20.0, "budget_kg": 11000.0,
 		"spots": [Vector3(21.5, y0 + 0.2, 181.5), Vector3(24.5, y0 + 0.2, 184.8), Vector3(15.8, y0, 182.5), Vector3(15.8, y0, 184.5)],
-		"activities": ["WORK", "SLEEP", "BUY"],
+		"activities": ["WORK", "BUY"],
 		"shop": ["brass_optics", "fine_tools"],
-		"posts": [{"role": "Calamine Lens-Smith", "count": 9, "shift": "day", "tier": "calamine_smith", "people": "jimjam"}],
+		"posts": [{"role": "Calamine Lens-Smith", "count": 10, "shift": "day", "tier": "calamine_smith", "people": "jimjam"}],
 		"recipe": {
 			"in": {"lens_blanks": 0.14, "precision_parts": 0.12, "bronze_ingots": 0.14, "charcoal_fuel": 0.14},
 			"out": {"brass_optics": 0.42},
@@ -1088,14 +1404,14 @@ func _register_all_places() -> void:
 	})
 
 	var shop_defs: Array = [
-		["sw_shop_jeweler", "Astrolabe & Brass Jeweler", Vector3(19.5, y0, 197.0), Vector3(13.2, y0, 197.0), "tw_m_204", 4, "Precision Astrolabe Maker", 5, "school_eye_optician", ["brass_optics", "almanacs"], {"in": {"lens_blanks": 0.08, "precision_parts": 0.08, "bronze_ingots": 0.08}, "out": {"brass_optics": 0.26}, "per_hr": 1.0}],
-		["sw_apothecary", "Goḷḍu-Rūṭṭu Apothecary", Vector3(-18.5, y0, 176.5), Vector3(-12.8, y0, 176.5), "tw_m_175", 4, "Goldroot Apothecary", 5, "goldroot_apothecary", ["poultice", "goldroot"], {"in": {"goldroot": 0.18, "salt": 0.06}, "out": {"poultice": 0.52}, "per_hr": 1.0}],
-		["sw_shop_spice", "Saffron & Star-Anise Vault", Vector3(-18.5, y0, 187.0), Vector3(-12.8, y0, 187.0), "tw_m_188", 4, "High-Pass Spice Factor", 5, "spice_merchant", ["spiced_chai", "tea_leaves", "goldroot", "apricot"], {"in": {"tea_leaves": 0.12, "goldroot": 0.06}, "out": {"spiced_chai": 0.36}, "per_hr": 1.0}],
-		["sw_shop_textiles", "Silk & Dome-Velvet Weavers", Vector3(-19.0, y0, 197.5), Vector3(-12.8, y0, 197.5), "tw_m_204", 5, "Kalamkari Loom-Weaver", 7, "lotus_weaver", ["cloth"], {"in": {"cotton_bale": 0.22}, "out": {"cloth": 0.48}, "per_hr": 1.0}],
-		["sw_shop_food", "Tandoor Flatbread Kitchen", Vector3(-19.0, y0, 232.5), Vector3(-12.8, y0, 232.5), "tw_m_234", 5, "Tandoor Bread-Baker", 7, "tandoor_baker", ["flatbread", "rice", "flour", "snowpotato", "apricot"], {"in": {"flour": 0.40, "salt": 0.06, "charcoal_fuel": 0.10}, "out": {"flatbread": 1.10}, "per_hr": 1.0}],
-		["sw_shop_general", "High-Pass Provisioner", Vector3(-19.0, y0, 244.0), Vector3(-12.8, y0, 244.0), "tw_m_250", 4, "Expedition Provisioner", 5, "spice_merchant", ["rice", "frostoat", "snowpotato", "flour", "fine_tools", "cloth", "poultice"], {}],
-		["sw_shop_weapons", "Caravan Escort Bladesmith", Vector3(-19.0, y0, 256.5), Vector3(-12.8, y0, 256.5), "tw_m_263", 4, "Pass-Escort Bladesmith", 5, "calamine_smith", ["fine_tools"], {"in": {"bronze_ingots": 0.12, "ancient_salvage": 0.08, "charcoal_fuel": 0.12}, "out": {"fine_tools": 0.22}, "per_hr": 1.0}],
-		["sw_shop_armor", "Calamine Leather Outfitter", Vector3(-42.0, y0, 260.5), Vector3(-42.0, y0, 267.5), "tw_r276_x-34", 4, "Leather & Felt Outfitter", 5, "lotus_weaver", ["cloth", "fine_tools"], {"in": {"qiviut_wool": 0.15}, "out": {"cloth": 0.34}, "per_hr": 1.0}],
+		["sw_shop_jeweler", "Astrolabe & Brass Jeweler", Vector3(19.5, y0, 197.0), Vector3(13.2, y0, 197.0), "tw_m_204", 4, "Precision Astrolabe Maker", 6, "school_eye_optician", ["brass_optics", "almanacs", "amber", "placer_gold"], {"in": {"lens_blanks": 0.08, "precision_parts": 0.08, "bronze_ingots": 0.08}, "out": {"brass_optics": 0.26}, "per_hr": 1.0}],
+		["sw_apothecary", "Goḷḍu-Rūṭṭu Apothecary", Vector3(-18.5, y0, 179.0), Vector3(-12.8, y0, 179.0), "tw_m_175", 4, "Goldroot Apothecary", 6, "goldroot_apothecary", ["poultice", "goldroot", "birch_tar"], {"in": {"goldroot": 0.18, "salt": 0.06}, "out": {"poultice": 0.52}, "per_hr": 1.0}],
+		["sw_shop_spice", "Saffron & Star-Anise Vault", Vector3(-18.5, y0, 189.0), Vector3(-12.8, y0, 189.0), "tw_m_188", 4, "High-Pass Spice Factor", 6, "spice_merchant", ["spiced_chai", "tea_leaves", "ivanchai", "goldroot", "apricot"], {"in": {"tea_leaves": 0.12, "goldroot": 0.06}, "out": {"spiced_chai": 0.36}, "per_hr": 1.0}],
+		["sw_shop_textiles", "Silk & Dome-Velvet Weavers", Vector3(-19.0, y0, 199.0), Vector3(-12.8, y0, 199.0), "tw_m_204", 5, "Kalamkari Loom-Weaver", 8, "lotus_weaver", ["cloth"], {"in": {"cotton_bale": 0.22}, "out": {"cloth": 0.48}, "per_hr": 1.0}],
+		["sw_shop_food", "Tandoor Flatbread Kitchen", Vector3(-19.0, y0, 233.0), Vector3(-12.8, y0, 233.0), "tw_m_234", 5, "Tandoor Bread-Baker", 9, "tandoor_baker", ["flatbread", "rice", "flour", "snowpotato", "apricot"], {"in": {"flour": 0.46, "salt": 0.06, "charcoal_fuel": 0.10}, "out": {"flatbread": 1.28}, "per_hr": 1.0}],
+		["sw_shop_general", "High-Pass Provisioner", Vector3(-19.0, y0, 244.5), Vector3(-12.8, y0, 244.5), "tw_m_250", 4, "Expedition Provisioner", 6, "spice_merchant", ["rice", "frostoat", "snowpotato", "flour", "fine_tools", "cloth", "poultice", "birch_tar"], {}],
+		["sw_shop_weapons", "Caravan Escort Bladesmith", Vector3(-19.0, y0, 256.5), Vector3(-12.8, y0, 256.5), "tw_m_263", 4, "Pass-Escort Bladesmith", 6, "calamine_smith", ["fine_tools"], {"in": {"bronze_ingots": 0.12, "ancient_salvage": 0.08, "charcoal_fuel": 0.12}, "out": {"fine_tools": 0.24}, "per_hr": 1.0}],
+		["sw_shop_armor", "Calamine Leather Outfitter", Vector3(-42.0, y0, 259.5), Vector3(-42.0, y0, 266.5), "tw_r276_x-34", 4, "Leather & Felt Outfitter", 6, "lotus_weaver", ["cloth", "fine_tools"], {"in": {"qiviut_wool": 0.15}, "out": {"cloth": 0.36}, "per_hr": 1.0}],
 	]
 	for sd_v: Variant in shop_defs:
 		var sd: Array = sd_v as Array
@@ -1119,7 +1435,7 @@ func _register_all_places() -> void:
 			"recipe": sd[10] as Dictionary,
 		})
 
-	# Sixteen Open-Air Bazaar Stalls (`sw_stall_0` .. `sw_stall_15`)
+	# Twenty-Four Open-Air Bazaar Stalls (`sw_stall_0` .. `sw_stall_23`: 16 Main Bazaar + 8 Gate Boulevard!)
 	var w_stalls: Array[float] = [178.0, 192.0, 206.0, 232.0, 250.0, 262.5, 290.0, 310.0]
 	var e_stalls: Array[float] = [178.0, 192.0, 206.0, 217.0, 256.0, 263.5, 292.0, 312.0]
 	for si: int in range(16):
@@ -1142,26 +1458,60 @@ func _register_all_places() -> void:
 			],
 			"activities": ["WORK", "BUY", "EAT", "SOCIALIZE"],
 			"hours": [7.0, 19.5],
-			"shop": ["rice", "frostoat", "snowpotato", "apricot", "flatbread", "spiced_chai"] if is_food_stall else ["cloth", "fine_tools", "poultice", "almanacs", "brass_optics"],
+			"shop": ["rice", "frostoat", "snowpotato", "apricot", "flatbread", "spiced_chai", "ivanchai"] if is_food_stall else ["cloth", "fine_tools", "poultice", "almanacs", "brass_optics", "amber"],
 			"posts": [{"role": "Bazaar Stallholder", "count": 2, "shift": "market", "tier": "spice_merchant" if not is_food_stall else "lotus_gardener", "people": "xanadu" if si % 5 == 3 else "jimjam"}],
 		})
+	var blvd_xs_st: Array[float] = [-66.0, -34.0, 34.0, 66.0]
+	for bsi: int in range(8):
+		var bx_s: float = blvd_xs_st[int(bsi / 2)]
+		var is_north_side: bool = (bsi % 2 == 0)
+		var bz_s: float = 267.6 if is_north_side else 284.4
+		var bfront_z: float = 270.4 if is_north_side else 281.6
+		var st_id_i: int = 16 + bsi
+		var is_fd_b: bool = (bsi % 2 == 0)
+		_add_place({
+			"id": "sw_stall_%d" % st_id_i,
+			"name": ("Boulevard Provision Stall #%d" if is_fd_b else "Boulevard Caravan Gear Stall #%d") % (st_id_i + 1),
+			"kind": "stall",
+			"pos": Vector3(bx_s, y0, bz_s),
+			"door": Vector3(bx_s, y0, bfront_z),
+			"spots": [Vector3(bx_s - 0.9, y0, bz_s), Vector3(bx_s + 0.9, y0, bz_s), Vector3(bx_s - 1.2, y0, bfront_z), Vector3(bx_s + 1.2, y0, bfront_z)],
+			"activities": ["WORK", "BUY", "EAT", "SOCIALIZE"],
+			"hours": [7.0, 19.5],
+			"shop": ["flatbread", "spiced_chai", "rice", "apricot", "ivanchai"] if is_fd_b else ["fine_tools", "cloth", "birch_tar", "salt", "poultice"],
+			"posts": [{"role": "Boulevard Stallholder", "count": 2, "shift": "market", "tier": "spice_merchant" if not is_fd_b else "chai_wallah", "people": "jimjam"}],
+		})
 
-	# --- D. Residential Havelis & Townhouses ---
+	# --- D. Expanded Residential Havelis & Townhouses (29 residential lots inside `x = -84..+84`) ---
 	var house_defs: Array = [
-		["sw_haveli_west", "Lord High Astrologer's Haveli", Vector3(-72.0, y0, 192.0), Vector3(-59.5, y0, 192.0), 18],
-		["sw_haveli_east", "Royal Factor's Turret Haveli", Vector3(70.0, y0, 190.0), Vector3(57.5, y0, 190.0), 18],
-		["sw_townhouse_0", "Chief Ephemeris-Factor's Haveli", Vector3(-49.0, y0, 200.0), Vector3(-37.5, y0, 200.0), 18],
-		["sw_townhouse_1", "Master Lens-Grinder's House", Vector3(-44.0, y0, 180.0), Vector3(-36.5, y0, 180.0), 12],
-		["sw_townhouse_2", "Synodical Scribe's Townhouse", Vector3(-45.0, y0, 224.0), Vector3(-38.5, y0, 224.0), 12],
-		["sw_townhouse_3", "Caravan Dragoman's Tower-House", Vector3(-45.0, y0, 240.0), Vector3(-39.5, y0, 240.0), 12],
-		["sw_townhouse_4", "Copper-Brazier Artisan House", Vector3(-72.0, y0, 248.0), Vector3(-72.0, y0, 255.0), 12],
-		["sw_townhouse_5", "Muleteer's Ochre Cottage", Vector3(-58.0, y0, 260.5), Vector3(-58.0, y0, 266.5), 9],
-		["sw_townhouse_6", "Mountain Guide's Dwelling", Vector3(-76.0, y0, 318.0), Vector3(-70.5, y0, 318.0), 9],
-		["sw_townhouse_9", "Convoy Farrier's House", Vector3(-60.0, y0, 318.0), Vector3(-60.0, y0, 311.5), 12],
-		["sw_townhouse_7", "Spring-Keeper's Terracotta House", Vector3(42.0, y0, 181.0), Vector3(36.5, y0, 181.0), 9],
-		["sw_townhouse_8", "Lamp-Oil & Wax Chandler's House", Vector3(43.0, y0, 195.0), Vector3(37.5, y0, 195.0), 12],
-		["sw_townhouse_10", "Customs Clerk's Cottage", Vector3(60.0, y0, 321.5), Vector3(60.0, y0, 315.5), 9],
-		["sw_townhouse_11", "Toll-Guard's Terracotta House", Vector3(76.0, y0, 321.5), Vector3(76.0, y0, 315.5), 9],
+		["sw_haveli_west", "Lord High Astrologer's Haveli", Vector3(-72.0, y0, 190.0), Vector3(-59.5, y0, 190.0), 22],
+		["sw_haveli_east", "Royal Factor's Turret Haveli", Vector3(78.0, y0, 189.0), Vector3(65.5, y0, 189.0), 22],
+		["sw_haveli_nw", "Pass-Syndic's Cedar-Gate Haveli", Vector3(-49.0, y0, 185.0), Vector3(-37.5, y0, 185.0), 22],
+		["sw_haveli_sw", "South-Ward Bullion Broker's Haveli", Vector3(-76.0, y0, 297.0), Vector3(-64.0, y0, 297.0), 22],
+		["sw_haveli_se", "East-Ward Spice-Syndic's Haveli", Vector3(82.0, y0, 298.0), Vector3(70.0, y0, 298.0), 22],
+		["sw_townhouse_0", "Chief Ephemeris-Factor's Haveli", Vector3(-49.0, y0, 204.0), Vector3(-37.5, y0, 204.0), 22],
+		["sw_townhouse_1", "Master Lens-Grinder's House", Vector3(-35.0, y0, 182.0), Vector3(-28.5, y0, 182.0), 14],
+		["sw_townhouse_2", "Synodical Scribe's Townhouse", Vector3(-45.0, y0, 224.0), Vector3(-38.5, y0, 224.0), 14],
+		["sw_townhouse_3", "Caravan Dragoman's Tower-House", Vector3(-45.0, y0, 240.0), Vector3(-38.5, y0, 240.0), 14],
+		["sw_townhouse_4", "Copper-Brazier Artisan House", Vector3(-74.0, y0, 250.0), Vector3(-74.0, y0, 256.5), 14],
+		["sw_townhouse_5", "Muleteer's Ochre Cottage", Vector3(-58.0, y0, 259.5), Vector3(-58.0, y0, 265.5), 11],
+		["sw_townhouse_6", "Mountain Guide's Dwelling", Vector3(-78.0, y0, 316.0), Vector3(-72.0, y0, 316.0), 11],
+		["sw_townhouse_9", "Convoy Farrier's House", Vector3(-60.0, y0, 316.0), Vector3(-60.0, y0, 322.5), 14],
+		["sw_townhouse_7", "Spring-Keeper's Terracotta House", Vector3(39.0, y0, 182.0), Vector3(33.5, y0, 182.0), 11],
+		["sw_townhouse_8", "Lamp-Oil & Wax Chandler's House", Vector3(41.0, y0, 196.0), Vector3(35.0, y0, 196.0), 14],
+		["sw_townhouse_10", "Customs Clerk's Cottage", Vector3(54.0, y0, 316.5), Vector3(54.0, y0, 310.5), 11],
+		["sw_townhouse_11", "Toll-Guard's Terracotta House", Vector3(68.0, y0, 316.5), Vector3(68.0, y0, 310.5), 11],
+		["sw_townhouse_12", "Almanac Woodblock-Cutter's House", Vector3(62.0, y0, 198.0), Vector3(55.5, y0, 198.0), 14],
+		["sw_townhouse_13", "Qiviut-Felt Fuller's House", Vector3(-82.0, y0, 206.0), Vector3(-75.5, y0, 206.0), 14],
+		["sw_townhouse_14", "Yak-Drover's Courtyard House", Vector3(-82.0, y0, 240.0), Vector3(-75.5, y0, 240.0), 14],
+		["sw_townhouse_15", "Pack-Saddle Harness Maker's Cottage", Vector3(-82.0, y0, 259.0), Vector3(-82.0, y0, 265.0), 11],
+		["sw_townhouse_16", "Salt-Weigher's Brick House", Vector3(-46.0, y0, 316.0), Vector3(-46.0, y0, 322.5), 14],
+		["sw_townhouse_17", "Telegraph Lineman's Dwelling", Vector3(82.0, y0, 316.5), Vector3(82.0, y0, 310.5), 11],
+		["sw_townhouse_18", "Calamine Smelter's House", Vector3(80.0, y0, 202.0), Vector3(73.5, y0, 202.0), 14],
+		["sw_townhouse_19", "Chai-Roaster's Courtyard House", Vector3(-35.0, y0, 196.0), Vector3(-28.5, y0, 196.0), 14],
+		["sw_townhouse_20", "Quarry-Mason's Cottage", Vector3(-20.0, y0, 290.5), Vector3(-14.0, y0, 290.5), 11],
+		["sw_townhouse_21", "Night-Watchman's Cottage", Vector3(-20.0, y0, 320.0), Vector3(-14.0, y0, 320.0), 11],
+		["sw_townhouse_22", "Water-Carrier's Dwelling", Vector3(19.5, y0, 320.0), Vector3(13.5, y0, 320.0), 11],
 	]
 	for hd_v: Variant in house_defs:
 		var hd: Array = hd_v as Array
@@ -1173,15 +1523,15 @@ func _register_all_places() -> void:
 			"activities": ["SLEEP", "EAT", "DRINK", "RELAX", "SOCIALIZE"],
 		})
 
-	# --- E. City Gates, Water-Gates, Watchtower & NW Woodcutters' Camp ---
+	# --- E. City Gates, Water-Gates, Watchtower, NW Timber Bunkhouse & *Silent Cairn Meadow* ---
 	var fort_posts: Array = [
-		["sw_wall_gate_north", "Vāṉ-Kāval NW Priory Gate", Vector3(-72.0, y0, 168.0), Vector3(-72.0, y0, 173.5), "tw_r175_x-72", 8, 6],
-		["sw_town_caravan_gate", "South Royal Highway Gate", Vector3(0.0, y0, 336.0), Vector3(3.5, y0, 329.5), "tw_m_328", 10, 8],
-		["sw_wall_gate_west", "West Goldroot Farm Gate", Vector3(-96.0, y0, 276.0), Vector3(-89.5, y0, 273.0), "tw_r276_x-84", 8, 6],
-		["sw_wall_gate_east", "East Orchard Gate", Vector3(96.0, y0, 276.0), Vector3(89.5, y0, 273.0), "tw_r276_x84", 8, 6],
-		["sw_watergate_west", "West Emerald-Stream Water-Gate", Vector3(-48.0, 1.8, 120.0), Vector3(-41.5, 1.8, 120.0), "wg_west_in", 4, 4],
-		["sw_watergate_east", "East Emerald-Stream Water-Gate", Vector3(48.0, 1.8, 144.0), Vector3(41.5, 1.8, 144.0), "wg_east_in", 4, 4],
-		["sw_highway_watchtower", "Royal Pass Convoy Watchtower", Vector3(SkywatchTerrainFlora.highway_center_x(474.0) - 15.0, SkywatchTerrainFlora.highway_elevation(474.0), 474.0), Vector3(SkywatchTerrainFlora.highway_center_x(474.0) - 7.5, SkywatchTerrainFlora.highway_elevation(474.0), 474.0), "hwy_z474", 4, 4],
+		["sw_wall_gate_north", "Vāṉ-Kāval NW Priory Gate", Vector3(-72.0, y0, 168.0), Vector3(-72.0, y0, 174.0), "tw_r175_x-72", 0, 7],
+		["sw_town_caravan_gate", "South Royal Highway Gate", Vector3(0.0, y0, 336.0), Vector3(3.5, y0, 329.5), "tw_m_328", 0, 9],
+		["sw_wall_gate_west", "West Goldroot Farm Gate", Vector3(-108.0, y0, 276.0), Vector3(-101.5, y0, 273.0), "tw_r276_x-96", 0, 7],
+		["sw_wall_gate_east", "East Orchard Gate", Vector3(108.0, y0, 276.0), Vector3(101.5, y0, 273.0), "tw_r276_x96", 0, 7],
+		["sw_watergate_west", "West Emerald-Stream Water-Gate", Vector3(-48.0, 1.8, 120.0), Vector3(-41.5, 1.8, 120.0), "wg_west_in", 0, 4],
+		["sw_watergate_east", "East Emerald-Stream Water-Gate", Vector3(48.0, 1.8, 144.0), Vector3(41.5, 1.8, 144.0), "wg_east_in", 0, 4],
+		["sw_highway_watchtower", "Royal Pass Convoy Watchtower", Vector3(SkywatchTerrainFlora.highway_center_x(474.0) - 15.0, SkywatchTerrainFlora.highway_elevation(474.0), 474.0), Vector3(SkywatchTerrainFlora.highway_center_x(474.0) - 7.5, SkywatchTerrainFlora.highway_elevation(474.0), 474.0), "hwy_z474", 0, 5],
 	]
 	for fp_v: Variant in fort_posts:
 		var fp: Array = fp_v as Array
@@ -1192,9 +1542,9 @@ func _register_all_places() -> void:
 		_add_place({
 			"id": str(fp[0]), "name": str(fp[1]), "kind": "guardpost",
 			"pos": fp[2] as Vector3, "door": fdoor, "nav_id": str(fp[4]),
-			"indoor": false, "beds": int(fp[5]), "mess": true,
+			"indoor": false, "beds": 0, "mess": true,
 			"spots": [fdoor, fdoor + Vector3(-2.0, 0.0, 1.5), fdoor + Vector3(2.0, 0.0, -1.5)],
-			"activities": ["WORK", "SLEEP", "EAT", "DRINK"],
+			"activities": ["WORK", "EAT", "DRINK"],
 			"posts": [
 				{"role": "Skywatch Wall Guard", "count": n_day, "shift": "day", "tier": "skywatch_guard", "people": "jimjam"},
 				{"role": "Night-Watch Sentinel", "count": n_ngt, "shift": "night", "tier": "skywatch_guard", "people": "jimjam"},
@@ -1202,22 +1552,81 @@ func _register_all_places() -> void:
 		})
 
 	_add_place({
-		"id": "sw_nw_cedar_camp", "name": "NW Cedar-Grove Woodcutters' Yard", "kind": "forestry",
-		"pos": Vector3(-76.0, 2.45, 145.0), "door": Vector3(-72.0, 2.45, 144.0), "nav_id": "port_nw_forest",
-		"spots": _make_ring_spots(Vector3(-76.0, 2.45, 145.0), 5.5, 6, true),
-		"activities": ["WORK", "RELAX"],
+		"id": "sw_nw_cedar_camp", "name": "NW Cedar-Grove Timber Bunkhouse & Woodcutters' Yard", "kind": "forestry",
+		"pos": Vector3(-88.0, 2.45, 145.0), "door": Vector3(-77.5, 2.45, 145.0), "nav_id": "port_nw_forest",
+		"indoor": true, "beds": 22, "rent_beds": 2, "rent_rate_talents": 0.14, "mess": true,
+		"budget_m3": 22.0, "budget_kg": 11500.0,
+		"spots": _make_ring_spots(Vector3(-76.0, 2.45, 145.0), 5.5, 8, true),
+		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "RELAX", "SOCIALIZE"],
 		"posts": [
-			{"role": "Cedar Woodcutter", "count": 3, "shift": "early", "tier": "silent_moot_broker", "people": "northern_pass_caravaneers"},
+			{"role": "Cedar Woodcutter", "count": 6, "shift": "early", "tier": "silent_moot_broker", "people": "northern_pass_caravaneers"},
+			{"role": "Birch-Tar Kilner", "count": 3, "shift": "day", "tier": "matok_salvage_drover", "people": "northern_pass_caravaneers"},
 			{"role": "Silent-Moot Tarn Barterer", "count": 2, "shift": "early", "tier": "bone_larch_elder", "people": "sasquatch"},
 		],
-		"recipe": {"in": {}, "out": {"charcoal_fuel": 0.22}, "per_hr": 1.0},
+		"recipe": {"in": {}, "out": {"charcoal_fuel": 0.28, "birch_tar": 0.12}, "per_hr": 1.0},
+	})
+	_add_place({
+		"id": "sw_moot_witness_pavilion", "name": "Mೌna-Santhai — Silent Moot Witness & Truce-Gong Pavilion", "kind": "civic",
+		"pos": Vector3(-122.5, 2.50, 156.8), "door": Vector3(-118.5, 2.50, 156.8), "nav_id": "moot_pav",
+		"indoor": false, "beds": 0, "budget_m3": 8.0, "budget_kg": 4500.0,
+		"spots": [
+			Vector3(-122.5, 2.52, 156.8), Vector3(-125.6, 2.50, 145.5), Vector3(-125.8, 2.50, 149.2),
+			Vector3(-125.6, 2.50, 153.0), Vector3(-126.0, 2.50, 156.8), Vector3(-125.6, 2.50, 160.6),
+			Vector3(-125.8, 2.50, 164.4), Vector3(-125.6, 2.50, 168.2), Vector3(-123.8, 2.50, 151.0),
+			Vector3(-123.8, 2.50, 162.5),
+		],
+		"activities": ["WORK", "CONTEMPLATE", "SOCIALIZE"],
+		"posts": [
+			{"role": "Silent-Moot Truce Witness", "count": 2, "shift": "day", "tier": "silent_moot_broker", "people": "northern_pass_caravaneers"},
+			{"role": "Almanac Truce Chronicler", "count": 2, "shift": "day", "tier": "almanac_factor", "people": "jimjam"},
+		],
 	})
 
-	# --- F. Outlying Windmills, Farmhouses, 15 Modest Alpine Terrace Fields (~22% Calorie Supplement!) & 2 Orchards ---
+	# --- E2. South Highway *Pēṭṭai* Caravan Kraal (`z = 349..368, y = 2.20 m`) ---
+	var hx_kraal: float = SkywatchTerrainFlora.highway_center_x(358.0)
+	_add_place({
+		"id": "sw_south_wayfarer_inn", "name": "Pēṭṭai Karavan Sarāi — South Gate Wayfarer Inn", "kind": "inn",
+		"pos": Vector3(hx_kraal - 28.0, 2.20, 358.0), "door": Vector3(hx_kraal - 10.5, 2.20, 358.0), "nav_id": "hwy_z358",
+		"indoor": true, "beds": 20, "rent_beds": 12, "rent_rate_talents": 0.22, "mess": true,
+		"spots": [Vector3(hx_kraal - 9.5, 2.20, 355.5), Vector3(hx_kraal - 9.5, 2.20, 360.5), Vector3(hx_kraal - 11.5, 2.20, 358.0)],
+		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX", "BUY"],
+		"shop": ["flatbread", "spiced_chai", "spirits"],
+		"posts": [{"role": "Kraal Innkeeper", "count": 7, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
+		"recipe": {"in": {"flour": 0.24, "tea_leaves": 0.10, "charcoal_fuel": 0.06}, "out": {"flatbread": 0.54, "spiced_chai": 0.38}, "per_hr": 1.0},
+	})
+	_add_place({
+		"id": "sw_salt_bond_booth", "name": "Uppu-Bōṇḍu Kāval — Salt-Bond & Bullion Assay Booth", "kind": "shop",
+		"pos": Vector3(hx_kraal + 21.0, 2.20, 352.5), "door": Vector3(hx_kraal + 14.5, 2.20, 352.5), "nav_id": "hwy_z348",
+		"indoor": true, "beds": 3, "budget_m3": 10.0, "budget_kg": 6200.0,
+		"spots": [Vector3(hx_kraal + 13.5, 2.20, 351.0), Vector3(hx_kraal + 13.5, 2.20, 354.0)],
+		"activities": ["SLEEP", "WORK", "BUY"],
+		"shop": ["salt", "amber", "placer_gold"],
+		"posts": [{"role": "Salt-Bond Assayer", "count": 4, "shift": "market", "tier": "almanac_factor", "people": "jimjam"}],
+	})
+	_add_place({
+		"id": "sw_kraal_wheelwright", "name": "Chakkara-Vōrk — Pass Wheelwright, Farrier & Axle Forge", "kind": "workshop",
+		"pos": Vector3(hx_kraal + 21.5, 2.20, 366.5), "door": Vector3(hx_kraal + 15.0, 2.20, 366.5), "nav_id": "hwy_z372",
+		"indoor": true, "beds": 4, "budget_m3": 14.0, "budget_kg": 8200.0,
+		"spots": [Vector3(hx_kraal + 13.8, 2.20, 365.0), Vector3(hx_kraal + 13.8, 2.20, 368.0)],
+		"activities": ["SLEEP", "WORK", "BUY"],
+		"shop": ["fine_tools", "birch_tar"],
+		"posts": [{"role": "Kraal Wheelwright & Farrier", "count": 5, "shift": "day", "tier": "calamine_smith", "people": "jimjam"}],
+		"recipe": {"in": {"bronze_ingots": 0.10, "birch_tar": 0.06, "charcoal_fuel": 0.10}, "out": {"fine_tools": 0.22}, "per_hr": 1.0},
+	})
+	_add_place({
+		"id": "sw_well_kraal", "name": "South Kraal Teamster Well", "kind": "well",
+		"pos": Vector3(hx_kraal - 12.2, 2.20, 349.5), "door": Vector3(hx_kraal - 9.8, 2.20, 349.5), "nav_id": "hwy_z348",
+		"spots": _make_ring_spots(Vector3(hx_kraal - 12.2, 2.20, 349.5), 2.35, 6, true),
+		"activities": ["DRINK", "SOCIALIZE"],
+	})
+
+	# --- F. Outlying Windmills, 10 Farmhouses, 19 Irrigated Alpine Terrace Fields & 2 Orchards ---
+	var hx_392: float = SkywatchTerrainFlora.highway_center_x(392.0)
+	var hx_430: float = SkywatchTerrainFlora.highway_center_x(430.0)
 	var windmills: Array = [
-		["sw_town_windmill", "Karavan-Peṭ Grain Windmill", Vector3(-72.0, y0, 224.0), Vector3(-64.5, y0, 224.0), "tw_r204_x-60"],
-		["sw_west_windmill", "West Terrace Grain Windmill", Vector3(-154.0, 2.8, 196.0), Vector3(-152.0, 2.6, 203.5), "farm_w_z202"],
-		["sw_south_windmill", "Royal Pass Ridge Windmill", Vector3(SkywatchTerrainFlora.highway_center_x(378.0) + 104.0, 1.2, 378.0), Vector3(SkywatchTerrainFlora.highway_center_x(378.0) + 96.0, 1.2, 378.0), "sf_378_wm"],
+		["sw_town_windmill", "Karavan-Peṭ NW Ridge Grain Windmill", Vector3(-118.0, 2.4, 186.0), Vector3(-110.5, 2.4, 186.0), "nw_wm_road"],
+		["sw_west_windmill", "West Terrace Grain Windmill", Vector3(-164.0, 2.5, 194.0), Vector3(-164.0, 2.5, 202.0), "farm_w_z202"],
+		["sw_south_windmill", "Royal Pass Ridge Windmill", Vector3(hx_392 + 106.0, 1.0, 392.0), Vector3(hx_392 + 96.0, 1.0, 392.0), "sf_392_wm"],
 	]
 	for wm_v: Variant in windmills:
 		var wm: Array = wm_v as Array
@@ -1227,19 +1636,21 @@ func _register_all_places() -> void:
 			"pos": wm[2] as Vector3, "door": wdoor, "nav_id": str(wm[4]),
 			"spots": [wdoor, wdoor + Vector3(-2.0, 0.0, 1.8), wdoor + Vector3(2.0, 0.0, -1.8)],
 			"activities": ["WORK"],
-			"posts": [{"role": "Windmill Grain-Miller", "count": 4, "shift": "early", "tier": "tandoor_baker", "people": "jimjam"}],
-			"recipe": {"in": {"frostoat": 0.28, "rice": 0.30}, "out": {"flour": 0.78}, "per_hr": 1.0},
+			"posts": [{"role": "Windmill Grain-Miller", "count": 5, "shift": "early", "tier": "tandoor_baker", "people": "jimjam"}],
+			"recipe": {"in": {"frostoat": 0.30, "rice": 0.34}, "out": {"flour": 0.88}, "per_hr": 1.0},
 		})
 
-	var hx_378: float = SkywatchTerrainFlora.highway_center_x(378.0)
-	var hx_430: float = SkywatchTerrainFlora.highway_center_x(430.0)
 	var farmhouses: Array = [
-		["sw_farmhouse_w1", "Goldroot Terrace Farmhouse", Vector3(-132.0, 2.2, 254.0), Vector3(-132.0, 2.2, 265.0), "farm_w_x-114", 11],
-		["sw_farmhouse_w2", "West Frostoat Domed Farmhouse", Vector3(-178.0, 2.2, 256.0), Vector3(-178.0, 2.2, 266.0), "farm_w_x-190", 11],
-		["sw_farmhouse_e1", "East Orchard Courtyard Farmhouse", Vector3(132.0, 2.0, 254.0), Vector3(132.0, 2.0, 265.0), "farm_e_x114", 11],
-		["sw_farmhouse_e2", "Apricot Terrace Domed Farmhouse", Vector3(132.0, 2.0, 298.0), Vector3(132.0, 2.0, 287.0), "farm_e_x114", 11],
-		["sw_farmhouse_s1", "Upper Pass Highway Homestead", Vector3(hx_378 - 34.0, 1.2, 376.0), Vector3(hx_378 - 25.0, 1.2, 376.0), "sf_378_w1", 11],
-		["sw_farmhouse_s2", "Lower Saddle Terrace Farmhouse", Vector3(hx_430 + 32.0, -1.2, 430.0), Vector3(hx_430 + 23.0, -1.2, 430.0), "sf_430_e1", 11],
+		["sw_farmhouse_w1", "Goldroot Terrace Farmhouse", Vector3(-144.0, 2.2, 254.0), Vector3(-144.0, 2.2, 265.0), "farm_w_x-124", 11],
+		["sw_farmhouse_w2", "West Frostoat Domed Farmhouse", Vector3(-188.0, 2.2, 256.0), Vector3(-188.0, 2.2, 266.0), "farm_w_x-204", 11],
+		["sw_farmhouse_w3", "Upper Meadow Snowpotato Homestead", Vector3(-144.0, 2.3, 198.0), Vector3(-154.0, 2.3, 204.0), "farm_w_z202", 11],
+		["sw_farmhouse_w4", "Outer Cedar-Edge Barley Farmhouse", Vector3(-218.0, 2.2, 256.0), Vector3(-218.0, 2.2, 266.0), "farm_w_x-236", 11],
+		["sw_farmhouse_e1", "East Orchard Courtyard Farmhouse", Vector3(144.0, 2.0, 254.0), Vector3(144.0, 2.0, 265.0), "farm_e_x124", 11],
+		["sw_farmhouse_e2", "Apricot Terrace Domed Farmhouse", Vector3(144.0, 2.0, 298.0), Vector3(144.0, 2.0, 287.0), "farm_e_x124", 11],
+		["sw_farmhouse_e3", "Stepwell-Brook Herb Farmhouse", Vector3(186.0, 2.1, 196.0), Vector3(174.0, 2.1, 202.0), "farm_e_z198", 11],
+		["sw_farmhouse_e4", "East Apricot-Row Homestead", Vector3(218.0, 2.0, 254.0), Vector3(218.0, 2.0, 265.0), "farm_e_x204", 11],
+		["sw_farmhouse_s1", "Upper Pass Highway Homestead", Vector3(hx_392 - 36.0, 1.0, 392.0), Vector3(hx_392 - 25.0, 1.0, 392.0), "sf_392_w1", 11],
+		["sw_farmhouse_s2", "Lower Saddle Terrace Farmhouse", Vector3(hx_430 + 34.0, -1.2, 430.0), Vector3(hx_430 + 23.0, -1.2, 430.0), "sf_430_e1", 11],
 	]
 	for fh_v: Variant in farmhouses:
 		var fh: Array = fh_v as Array
@@ -1250,25 +1661,29 @@ func _register_all_places() -> void:
 			"indoor": true, "beds": int(fh[5]),
 			"spots": [fh_door, fh_door + Vector3(-2.5, 0.0, 1.5), fh_door + Vector3(2.5, 0.0, 1.5)],
 			"activities": ["SLEEP", "EAT", "DRINK", "RELAX", "SOCIALIZE", "WORK"],
-			"posts": [{"role": "Homestead Yeoman", "count": 2, "shift": "early", "tier": "highland_farmer", "people": "jimjam"}],
+			"posts": [{"role": "Homestead Yeoman", "count": 3, "shift": "early", "tier": "highland_farmer", "people": "jimjam"}],
 		})
 
 	var fields: Array = [
-		["sw_field_w1", "West Frostoat Plot I", Vector3(-128.0, 2.2, 220.0), 0.0, "frostoat", 0.22],
-		["sw_field_w2", "West Goldroot Plot II", Vector3(-182.0, 2.2, 222.0), 0.0, "goldroot", 0.20],
-		["sw_field_w3", "West Snowpotato Plot III", Vector3(-130.0, 2.2, 300.0), PI, "snowpotato", 0.22],
-		["sw_field_w4", "West Frostoat Plot IV", Vector3(-176.0, 2.2, 300.0), PI, "frostoat", 0.22],
-		["sw_field_w5", "West Goldroot Plot V", Vector3(-210.0, 2.2, 300.0), PI, "goldroot", 0.20],
-		["sw_field_e1", "East Frostoat Plot I", Vector3(130.0, 2.0, 220.0), 0.0, "frostoat", 0.22],
-		["sw_field_e2", "East Snowpotato Plot II", Vector3(176.0, 2.0, 220.0), 0.0, "snowpotato", 0.22],
-		["sw_field_e3", "East Frostoat Plot III", Vector3(174.0, 2.0, 300.0), PI, "frostoat", 0.22],
-		["sw_field_e4", "East Goldroot Plot IV", Vector3(210.0, 2.0, 300.0), PI, "goldroot", 0.20],
-		["sw_field_e5", "East Snowpotato Plot V", Vector3(130.0, 2.0, 192.0), 0.0, "snowpotato", 0.22],
-		["sw_field_s1", "Upper Pass Frostoat Terrace I", Vector3(hx_378 - 68.0, 1.2, 376.0), PI * 0.5, "frostoat", 0.22],
-		["sw_field_s2", "Upper Pass Goldroot Terrace II", Vector3(hx_378 + 36.0, 1.2, 376.0), -PI * 0.5, "goldroot", 0.20],
-		["sw_field_s3", "Upper Pass Frostoat Terrace III", Vector3(hx_378 + 72.0, 1.2, 376.0), -PI * 0.5, "frostoat", 0.22],
-		["sw_field_s4", "Lower Pass Snowpotato Terrace IV", Vector3(hx_430 - 36.0, -1.2, 430.0), PI * 0.5, "snowpotato", 0.22],
-		["sw_field_s5", "Lower Pass Frostoat Terrace V", Vector3(hx_430 + 66.0, -1.2, 430.0), -PI * 0.5, "frostoat", 0.22],
+		["sw_field_w1", "West Frostoat Plot I", Vector3(-142.0, 2.2, 222.0), 0.0, "frostoat", 0.24],
+		["sw_field_w2", "West Goldroot Plot II", Vector3(-188.0, 2.2, 222.0), 0.0, "goldroot", 0.20],
+		["sw_field_w3", "West Snowpotato Plot III", Vector3(-142.0, 2.2, 300.0), PI, "snowpotato", 0.24],
+		["sw_field_w4", "West Frostoat Plot IV", Vector3(-186.0, 2.2, 300.0), PI, "frostoat", 0.24],
+		["sw_field_w5", "West Goldroot Plot V", Vector3(-224.0, 2.2, 300.0), PI, "goldroot", 0.20],
+		["sw_field_w6", "West Snowpotato Plot VI", Vector3(-224.0, 2.2, 222.0), 0.0, "snowpotato", 0.24],
+		["sw_field_w7", "West Ivanchai Meadow Plot VII", Vector3(-194.0, 2.3, 194.0), 0.0, "ivanchai", 0.20],
+		["sw_field_e1", "East Frostoat Plot I", Vector3(142.0, 2.0, 222.0), 0.0, "frostoat", 0.24],
+		["sw_field_e2", "East Snowpotato Plot II", Vector3(186.0, 2.0, 222.0), 0.0, "snowpotato", 0.24],
+		["sw_field_e3", "East Frostoat Plot III", Vector3(184.0, 2.0, 300.0), PI, "frostoat", 0.24],
+		["sw_field_e4", "East Goldroot Plot IV", Vector3(222.0, 2.0, 300.0), PI, "goldroot", 0.20],
+		["sw_field_e5", "East Snowpotato Plot V", Vector3(142.0, 2.1, 194.0), 0.0, "snowpotato", 0.24],
+		["sw_field_e6", "East Ivanchai Plot VI", Vector3(222.0, 2.0, 222.0), 0.0, "ivanchai", 0.20],
+		["sw_field_e7", "East Frostoat Plot VII", Vector3(142.0, 1.9, 326.0), PI, "frostoat", 0.24],
+		["sw_field_s1", "Upper Pass Frostoat Terrace I", Vector3(hx_392 - 70.0, 1.0, 392.0), PI * 0.5, "frostoat", 0.24],
+		["sw_field_s2", "Upper Pass Goldroot Terrace II", Vector3(hx_392 + 38.0, 1.0, 392.0), -PI * 0.5, "goldroot", 0.20],
+		["sw_field_s3", "Upper Pass Frostoat Terrace III", Vector3(hx_392 + 74.0, 1.0, 392.0), -PI * 0.5, "frostoat", 0.24],
+		["sw_field_s4", "Lower Pass Snowpotato Terrace IV", Vector3(hx_430 - 36.0, -1.2, 430.0), PI * 0.5, "snowpotato", 0.24],
+		["sw_field_s5", "Lower Pass Frostoat Terrace V", Vector3(hx_430 + 68.0, -1.2, 430.0), -PI * 0.5, "frostoat", 0.24],
 	]
 	for fl_v: Variant in fields:
 		var fl: Array = fl_v as Array
@@ -1282,7 +1697,7 @@ func _register_all_places() -> void:
 			"pos": fpos, "door": fspots[0] as Vector3,
 			"spots": fspots,
 			"activities": ["WORK"],
-			"posts": [{"role": "Terrace Crop-Farmer", "count": 4, "shift": "early", "tier": "highland_farmer", "people": "jimjam"}],
+			"posts": [{"role": "Terrace Crop-Farmer", "count": 5, "shift": "early", "tier": "highland_farmer", "people": "jimjam"}],
 			"recipe": {"in": {}, "out": {crop_g: rate_g}, "per_hr": 1.0},
 		})
 
@@ -1296,8 +1711,8 @@ func _register_all_places() -> void:
 			"pos": opos, "door": opos + Vector3(-4.0 if opos.x > 0.0 else 4.0, 0.0, 0.0), "nav_id": str(orch_s[3]),
 			"spots": _make_ring_spots(opos, 7.5, 8, true),
 			"activities": ["WORK", "RELAX"],
-			"posts": [{"role": "Apricot Orchardist", "count": 5, "shift": "early", "tier": "highland_farmer", "people": "jimjam"}],
-			"recipe": {"in": {}, "out": {"apricot": 0.26}, "per_hr": 1.0},
+			"posts": [{"role": "Apricot Orchardist", "count": 6, "shift": "early", "tier": "highland_farmer", "people": "jimjam"}],
+			"recipe": {"in": {}, "out": {"apricot": 0.30}, "per_hr": 1.0},
 		})
 
 	# Map-Edge Trade Ports for Visiting Caravans (South Royal Pass + North Boatmurder/Sasquatch Frontier Trail!)
@@ -1449,7 +1864,7 @@ func _populate_village(target_n: int) -> void:
 		citizen_specs.append(hdef)
 
 	for jt: Dictionary in job_tickets:
-		if citizen_specs.size() >= target_n - 26:
+		if citizen_specs.size() >= target_n - 125:
 			break
 		var wid: String = str(jt["work_id"])
 		var wp: Dictionary = places[wid] as Dictionary
@@ -1605,6 +2020,11 @@ func _populate_village(target_n: int) -> void:
 			"combat": _build_initial_combat_profile(hero_k, role_s, ci),
 			"disposition_base": 74.0 if hero_k == "phil" else (82.0 if hero_k == "ambro" else (80.0 if hero_k == "barista" else rng.randf_range(32.0, 68.0))),
 			"disposition": 75.0,
+			"household_id": -1,
+			"age_bracket": "adult",
+			"ties": [],
+			"conv_partner_idx": -1,
+			"conv_listener": false,
 		}
 		_recompute_citizen_mood(citizen, 0.0)
 		citizens.append(citizen)
@@ -1677,6 +2097,9 @@ static func _build_initial_combat_profile(hero_k: String, role_s: String, seed_i
 
 
 static func _hold_spec_for_citizen(c: Dictionary) -> Dictionary:
+	# Anyone peering into a telescope or minaret alidade (`peer_eyepiece`) MUST keep both hands empty!
+	if _clip_for_citizen_activity(c) == "peer_eyepiece":
+		return {}
 	var hk: String = str(c.get("hero_kind", ""))
 	var act: String = str(c["act"])
 	if hk == "phil":
@@ -1856,11 +2279,11 @@ func _build_storage_containers() -> void:
 	add_child(storage_root)
 
 	# 1. Sub-Observatory Mesa Basement Vaults & Ground-Level Freight Dock (`Mēsa Aṇḍar-Hōḷ`!)
-	# Lower Cliff-Foot Freight Vault (`sw_mesa_cliff_vault`, `y = +4.52 m`, carts roll right up to `(-20, 4.52, 81.8)`!)
 	_add_storage_bay("sw_mesa_cliff_vault", "Dockside Royal Subsidy Rice Bins", "grain_bin", Vector3(-27.2, 4.53, 72.0), PI * 0.5, 22, ["rice", "frostoat", "flour"], true, "stock", "", ["satchel"])
-	_add_storage_bay("sw_mesa_cliff_vault", "Dockside Kiln-Charcoal & Fuel Ricks", "fuel_rick", Vector3(-27.2, 4.53, 63.0), PI * 0.5, 20, ["charcoal_fuel"], true, "stock", "", ["axe"])
-	_add_storage_bay("sw_mesa_cliff_vault", "Dockside Salt, Tea & Folio Crates", "slatted_crate", Vector3(-27.2, 4.53, 54.0), PI * 0.5, 20, ["salt", "tea_leaves", "palm_paper", "cotton_bale"], false)
-	_add_storage_bay("sw_mesa_cliff_vault", "Dockside Heavy Bronze & Salvage Pallets", "slatted_crate", Vector3(-12.6, 4.53, 62.0), -PI * 0.5, 20, ["bronze_ingots", "ancient_salvage", "fine_tools", "almanacs"], true)
+	_add_storage_bay("sw_mesa_cliff_vault", "Dockside Kiln-Charcoal & Birch-Tar Ricks", "fuel_rick", Vector3(-27.2, 4.53, 63.0), PI * 0.5, 20, ["charcoal_fuel", "birch_tar"], true, "stock", "", ["axe"])
+	_add_storage_bay("sw_mesa_cliff_vault", "Dockside Salt, Tea, Ivanchai & Folio Crates", "slatted_crate", Vector3(-27.2, 4.53, 54.0), PI * 0.5, 20, ["salt", "tea_leaves", "ivanchai", "palm_paper", "cotton_bale"], false)
+	_add_storage_bay("sw_mesa_cliff_vault", "Dockside Heavy Bronze, Amber & Salvage Pallets", "slatted_crate", Vector3(-12.6, 4.53, 62.0), -PI * 0.5, 20, ["bronze_ingots", "ancient_salvage", "fine_tools", "almanacs", "amber", "placer_gold"], true)
+	_add_storage_bay("sw_mesa_salt_relic_vault", "Assay Alcove Salt-Bond & Amber Strongboxes", "optic_strongbox", Vector3(-27.2, 4.54, 60.5), PI * 0.5, 6, ["salt", "amber", "placer_gold", "ancient_salvage"], true, "stock", "", ["abacus_ledger"])
 
 	# Sub-Observatory West Optics & Clockwork Cellar (`sw_mesa_optics_cellar`, `y = +16.54 m`)
 	_add_storage_bay("sw_mesa_optics_cellar", "Undercroft Annealed Lens-Blank Vault", "optic_strongbox", Vector3(-28.4, 16.54, -6.5), PI * 0.5, 20, ["lens_blanks", "brass_optics"], true, "stock", "", ["brass_astrolabe"])
@@ -1872,71 +2295,93 @@ func _build_storage_containers() -> void:
 
 	# Sub-Observatory East Deep Provisions Cellar (`sw_mesa_provisions_cellar`, `y = +16.54 m`)
 	_add_storage_bay("sw_mesa_provisions_cellar", "Deep Cellar Lotus-Rice & Frostoat Bins", "grain_bin", Vector3(27.6, 16.54, -8.5), -PI * 0.5, 24, ["rice", "frostoat", "flour"], false)
-	_add_storage_bay("sw_mesa_provisions_cellar", "Deep Cellar Tuber, Apricot & Salt Casks", "banded_barrel", Vector3(27.6, 16.54, 0.0), -PI * 0.5, 22, ["snowpotato", "apricot", "salt", "spiced_chai"], false)
+	_add_storage_bay("sw_mesa_provisions_cellar", "Deep Cellar Tuber, Apricot & Salt Casks", "banded_barrel", Vector3(27.6, 16.54, 0.0), -PI * 0.5, 22, ["snowpotato", "apricot", "salt", "spiced_chai", "ivanchai", "spirits"], false)
 	_add_storage_bay("sw_mesa_provisions_cellar", "Deep Cellar Qiviut & Cotton Fibre Bales", "corded_bale", Vector3(27.6, 16.54, 8.5), -PI * 0.5, 20, ["qiviut_wool", "cotton_bale", "cloth", "poultice"], false)
 
 	# 2. Town Warehouses, Caravanserai & Magistracy Treasury
-	_add_storage_bay("sw_caravanserai", "Caravanserai Royal Subsidy Grain Bins", "grain_bin", Vector3(38.5, 2.85, 226.5), 0.3, 8, ["rice", "frostoat", "flour"], true)
-	_add_storage_bay("sw_caravanserai", "Caravanserai Tea, Spice & Folio Crates", "slatted_crate", Vector3(52.0, 2.85, 226.5), -0.2, 8, ["tea_leaves", "palm_paper", "salt", "spiced_chai", "flatbread"], true)
-	_add_storage_bay("sw_caravanserai", "Caravanserai Qiviut & Cotton Caravan Bales", "corded_bale", Vector3(52.0, 2.85, 241.5), PI, 8, ["qiviut_wool", "cotton_bale", "cloth"], true)
-	_add_storage_bay("sw_caravanserai", "Caravanserai Export Optics, Salvage & Almanacs", "optic_strongbox", Vector3(38.5, 2.85, 241.5), 0.0, 8, ["almanacs", "brass_optics", "ancient_salvage", "fine_tools", "poultice"], true)
+	_add_storage_bay("sw_caravanserai", "Caravanserai Royal Subsidy Grain Bins", "grain_bin", Vector3(38.5, 2.85, 226.5), 0.3, 10, ["rice", "frostoat", "flour"], true)
+	_add_storage_bay("sw_caravanserai", "Caravanserai Tea, Ivanchai & Folio Crates", "slatted_crate", Vector3(52.0, 2.85, 226.5), -0.2, 10, ["tea_leaves", "ivanchai", "palm_paper", "salt", "spiced_chai", "flatbread", "birch_tar"], true)
+	_add_storage_bay("sw_caravanserai", "Caravanserai Qiviut & Cotton Caravan Bales", "corded_bale", Vector3(52.0, 2.85, 241.5), PI, 10, ["qiviut_wool", "cotton_bale", "cloth"], true)
+	_add_storage_bay("sw_caravanserai", "Caravanserai Export Optics, Amber & Almanacs", "optic_strongbox", Vector3(38.5, 2.85, 241.5), 0.0, 10, ["almanacs", "brass_optics", "ancient_salvage", "fine_tools", "poultice", "amber", "placer_gold", "spirits"], true)
 
-	_add_storage_bay("sw_customs_warehouse", "Bonded Roketstad Optics & Gear Vault", "optic_strongbox", Vector3(61.5, 2.80, 287.2), PI, 8, ["lens_blanks", "precision_parts", "brass_optics", "almanacs"], false)
-	_add_storage_bay("sw_customs_warehouse", "Bonded Ardent Bronze & Guild Tool Crates", "slatted_crate", Vector3(74.2, 2.80, 287.2), PI, 8, ["bronze_ingots", "fine_tools", "ancient_salvage"], false)
-	_add_storage_bay("sw_customs_warehouse", "Bonded Cotton, Cloth & Grain Bins", "grain_bin", Vector3(61.5, 2.80, 310.5), 0.0, 8, ["rice", "frostoat", "flour", "cotton_bale", "cloth"], false)
-	_add_storage_bay("sw_customs_warehouse", "Bonded Kiln-Charcoal & Fuel Ricks", "fuel_rick", Vector3(74.2, 2.80, 310.5), 0.0, 8, ["charcoal_fuel", "tea_leaves", "salt", "poultice"], false)
+	_add_storage_bay("sw_customs_warehouse", "Bonded Roketstad Optics & Gear Vault", "optic_strongbox", Vector3(61.5, 2.80, 287.2), PI, 9, ["lens_blanks", "precision_parts", "brass_optics", "almanacs", "amber", "placer_gold"], false)
+	_add_storage_bay("sw_customs_warehouse", "Bonded Ardent Bronze & Guild Tool Crates", "slatted_crate", Vector3(74.2, 2.80, 287.2), PI, 9, ["bronze_ingots", "fine_tools", "ancient_salvage", "birch_tar"], false)
+	_add_storage_bay("sw_customs_warehouse", "Bonded Cotton, Cloth & Grain Bins", "grain_bin", Vector3(61.5, 2.80, 310.5), 0.0, 9, ["rice", "frostoat", "flour", "cotton_bale", "cloth"], false)
+	_add_storage_bay("sw_customs_warehouse", "Bonded Kiln-Charcoal & Fuel Ricks", "fuel_rick", Vector3(74.2, 2.80, 310.5), 0.0, 9, ["charcoal_fuel", "tea_leaves", "ivanchai", "salt", "poultice", "spirits"], false)
 
-	_add_storage_bay("sw_town_granary", "Town Granary Lowland Rice & Frostoat Bins", "grain_bin", Vector3(-64.5, 2.80, 286.2), PI, 8, ["rice", "frostoat"], false)
-	_add_storage_bay("sw_town_granary", "Town Granary Milled Flour & Flatbread Bins", "grain_bin", Vector3(-75.5, 2.80, 286.2), PI, 8, ["flour", "flatbread"], false)
-	_add_storage_bay("sw_town_granary", "Town Granary Snowpotato, Apricot & Salt Casks", "banded_barrel", Vector3(-64.5, 2.80, 307.5), 0.0, 8, ["snowpotato", "apricot", "salt", "spiced_chai"], false)
+	_add_storage_bay("sw_town_granary", "Town Granary Lowland Rice & Frostoat Bins", "grain_bin", Vector3(-51.5, 2.80, 288.2), PI, 10, ["rice", "frostoat"], false)
+	_add_storage_bay("sw_town_granary", "Town Granary Milled Flour & Flatbread Bins", "grain_bin", Vector3(-60.5, 2.80, 288.2), PI, 10, ["flour", "flatbread"], false)
+	_add_storage_bay("sw_town_granary", "Town Granary Snowpotato, Apricot & Salt Casks", "banded_barrel", Vector3(-56.0, 2.80, 304.5), 0.0, 10, ["snowpotato", "apricot", "salt", "spiced_chai", "ivanchai"], false)
 
-	_add_storage_bay("sw_east_granary", "Tithe Granary Frostoat Bins", "grain_bin", Vector3(171.5, 2.0, 267.5), 0.0, 6, ["frostoat", "rice", "flour"], false, "stock", "", ["sickle", "hoe"], true)
-	_add_storage_bay("sw_east_granary", "Tithe Granary Snowpotato & Apricot Casks", "banded_barrel", Vector3(180.5, 2.0, 267.5), 0.0, 6, ["snowpotato", "apricot", "goldroot"], false, "stock", "", [], true)
+	_add_storage_bay("sw_east_granary", "Tithe Granary Frostoat Bins", "grain_bin", Vector3(181.5, 2.0, 265.5), 0.0, 8, ["frostoat", "rice", "flour"], false, "stock", "", ["sickle", "hoe"], true)
+	_add_storage_bay("sw_east_granary", "Tithe Granary Snowpotato & Apricot Casks", "banded_barrel", Vector3(190.5, 2.0, 265.5), 0.0, 8, ["snowpotato", "apricot", "goldroot", "ivanchai"], false, "stock", "", [], true)
 
-	_add_storage_bay("sw_magistrate_court", "Kacheri Customs & Market Coin Coffers", "treasury_coffer", Vector3(18.2, 2.80, 300.2), -PI * 0.5, 3, [], false, "stock", "market")
+	_add_storage_bay("sw_magistrate_court", "Kacheri Customs & Market Coin Coffers", "treasury_coffer", Vector3(18.2, 2.80, 313.5), -PI * 0.5, 3, [], false, "stock", "market")
 
-	# 3. Priory Halls, Workshops, Guild Shops, Inns & Windmills
+	# 3. Priory Halls, West & East Hillside Live/Work Terraces, Workshops, Guild Shops, Inns, South Kraal & Windmills
 	_add_storage_bay("sw_summit_observatory", "Summit Folio & Eyepiece Chest", "optic_strongbox", Vector3(4.2, 77.16, 8.8), -0.5, 3, ["palm_paper", "lens_blanks", "charcoal_fuel", "almanacs"], false, "stock", "", ["brass_astrolabe"])
 	_add_storage_bay("sw_orrery_rotunda", "Orrery Gear & Almanac Calibration Chest", "optic_strongbox", Vector3(-6.2, 31.26, 16.4), 0.4, 3, ["precision_parts", "palm_paper", "almanacs"], false)
 	_add_storage_bay("sw_ephemeris_library", "Scriptorium Palm-Folio & Ink Chests", "larder_chest", Vector3(-25.8, 28.18, -22.2), 0.68, 4, ["palm_paper", "charcoal_fuel", "almanacs"], false, "stock", "", ["reed_stylus"])
+	_add_storage_bay("sw_hillside_porter_lodge", "Hillside Porter Lodge Larder & Tally Chest", "larder_chest", Vector3(-25.8, 11.66, 68.2), PI * 0.5, 3, ["rice", "flatbread", "spiced_chai", "almanacs"], false, "stock", "", ["abacus_ledger"])
+	_add_storage_bay("sw_hillside_artisan_ateliers", "Hillside Atelier Lens-Blank & Folio Strongbox", "optic_strongbox", Vector3(-25.6, 19.26, 59.5), PI * 0.5, 4, ["lens_blanks", "precision_parts", "palm_paper", "brass_optics", "almanacs"], false, "stock", "", ["brass_astrolabe", "reed_stylus"])
+	_add_storage_bay("sw_east_scribe_terrace", "East Scribe Terrace Folio & Ink Chest", "larder_chest", Vector3(25.8, 11.66, 68.2), -PI * 0.5, 3, ["palm_paper", "almanacs", "spiced_chai"], false, "stock", "", ["reed_stylus"])
+	_add_storage_bay("sw_historian_telegraph_atelier", "Historian Archive & Telegraph Battery Chest", "optic_strongbox", Vector3(25.6, 19.26, 59.5), -PI * 0.5, 3, ["almanacs", "precision_parts", "amber"], false, "stock", "", ["brass_astrolabe"])
 
 	_add_storage_bay("sw_optics_smithy", "Optics Kiln Lens & Spyglass Bench", "optic_strongbox", Vector3(16.2, 2.82, 179.8), -PI * 0.5, 4, ["lens_blanks", "precision_parts", "brass_optics"], true, "stock", "", ["hammer"])
 	_add_storage_bay("sw_optics_smithy", "Optics Kiln Bronze & Charcoal Crate", "slatted_crate", Vector3(16.2, 2.82, 186.4), -PI * 0.5, 4, ["bronze_ingots", "charcoal_fuel", "fine_tools"], true)
 
 	for sh_spec: Array in [
-		["sw_shop_jeweler", "Astrolabe Display Strongbox", "optic_strongbox", Vector3(14.2, 2.80, 194.2), -PI * 0.5, 3, ["lens_blanks", "precision_parts", "bronze_ingots", "brass_optics", "almanacs"], true, []],
-		["sw_apothecary", "Apothecary Goldroot & Salve Chest", "larder_chest", Vector3(-13.8, 2.80, 173.8), PI * 0.5, 3, ["goldroot", "salt", "poultice"], true, []],
-		["sw_shop_spice", "Tea & Cardamom Chests", "slatted_crate", Vector3(-13.8, 2.80, 184.2), PI * 0.5, 3, ["tea_leaves", "goldroot", "apricot", "spiced_chai"], true, []],
-		["sw_shop_textiles", "Weaver's Cotton & Kalamkari Bales", "corded_bale", Vector3(-13.8, 2.80, 194.6), PI * 0.5, 3, ["cotton_bale", "cloth"], true, ["loom_shuttle"]],
-		["sw_shop_food", "Tandoor Flour, Fuel & Naan Larder", "larder_chest", Vector3(-13.8, 2.80, 229.6), PI * 0.5, 4, ["flour", "salt", "charcoal_fuel", "flatbread", "rice", "snowpotato", "apricot"], true, ["copper_ladle"]],
-		["sw_shop_general", "Provisioner's Supply Crates", "slatted_crate", Vector3(-13.8, 2.80, 241.2), PI * 0.5, 4, ["rice", "frostoat", "snowpotato", "flour", "fine_tools", "cloth", "poultice"], true, []],
-		["sw_shop_weapons", "Bladesmith Salvage & Tool Rack", "slatted_crate", Vector3(-13.8, 2.80, 253.8), PI * 0.5, 3, ["bronze_ingots", "ancient_salvage", "charcoal_fuel", "fine_tools"], true, ["halberd_spear", "hammer"]],
-		["sw_shop_armor", "Outfitter Qiviut Fleece & Cloth Bales", "corded_bale", Vector3(-38.8, 2.80, 266.8), 0.0, 3, ["qiviut_wool", "cloth", "fine_tools"], true, []],
+		["sw_shop_jeweler", "Astrolabe Display Strongbox", "optic_strongbox", Vector3(14.2, 2.80, 197.0), -PI * 0.5, 3, ["lens_blanks", "precision_parts", "bronze_ingots", "brass_optics", "almanacs", "amber", "placer_gold"], true, []],
+		["sw_apothecary", "Apothecary Goldroot & Salve Chest", "larder_chest", Vector3(-13.8, 2.80, 179.0), PI * 0.5, 3, ["goldroot", "salt", "poultice", "birch_tar"], true, []],
+		["sw_shop_spice", "Tea & Cardamom Chests", "slatted_crate", Vector3(-13.8, 2.80, 189.0), PI * 0.5, 3, ["tea_leaves", "ivanchai", "goldroot", "apricot", "spiced_chai"], true, []],
+		["sw_shop_textiles", "Weaver's Cotton & Kalamkari Bales", "corded_bale", Vector3(-13.8, 2.80, 199.0), PI * 0.5, 3, ["cotton_bale", "cloth"], true, ["loom_shuttle"]],
+		["sw_shop_food", "Tandoor Flour, Fuel & Naan Larder", "larder_chest", Vector3(-13.8, 2.80, 233.0), PI * 0.5, 4, ["flour", "salt", "charcoal_fuel", "flatbread", "rice", "snowpotato", "apricot"], true, ["copper_ladle"]],
+		["sw_shop_general", "Provisioner's Supply Crates", "slatted_crate", Vector3(-13.8, 2.80, 244.5), PI * 0.5, 4, ["rice", "frostoat", "snowpotato", "flour", "fine_tools", "cloth", "poultice", "birch_tar"], true, []],
+		["sw_shop_weapons", "Bladesmith Salvage & Tool Rack", "slatted_crate", Vector3(-13.8, 2.80, 256.5), PI * 0.5, 3, ["bronze_ingots", "ancient_salvage", "charcoal_fuel", "fine_tools"], true, ["halberd_spear", "hammer"]],
+		["sw_shop_armor", "Outfitter Qiviut Fleece & Cloth Bales", "corded_bale", Vector3(-42.0, 2.80, 265.2), 0.0, 3, ["qiviut_wool", "cloth", "fine_tools"], true, []],
 	]:
 		_add_storage_bay(str(sh_spec[0]), str(sh_spec[1]), str(sh_spec[2]), sh_spec[3] as Vector3, float(sh_spec[4]), int(sh_spec[5]), sh_spec[6] as Array, bool(sh_spec[7]), "stock", "", sh_spec[8] as Array)
 
-	_add_storage_bay("sw_pilgrim_inn", "Coaching-Inn Kitchen Larder", "larder_chest", Vector3(-15.8, 2.80, 304.2), PI * 0.5, 4, ["flour", "tea_leaves", "charcoal_fuel", "flatbread", "spiced_chai"], false)
-	_add_storage_bay("sw_chai_tavern", "Chai-House Tea & Samovar Casks", "banded_barrel", Vector3(-16.4, 2.80, 210.4), PI * 0.5, 4, ["tea_leaves", "goldroot", "charcoal_fuel", "spiced_chai", "flatbread"], true, "stock", "", ["copper_ladle", "corsair_flask"])
+	_add_storage_bay("sw_pilgrim_inn", "Coaching-Inn Kitchen Larder", "larder_chest", Vector3(-15.8, 2.80, 305.2), PI * 0.5, 4, ["flour", "tea_leaves", "charcoal_fuel", "flatbread", "spiced_chai"], false)
+	_add_storage_bay("sw_north_teamster_serai", "Teamster-Hostel Kitchen Larder", "larder_chest", Vector3(-56.2, 2.80, 222.5), PI * 0.5, 4, ["flour", "ivanchai", "charcoal_fuel", "flatbread", "spiced_chai"], false)
+	_add_storage_bay("sw_chai_tavern", "Chai-House Tea & Samovar Casks", "banded_barrel", Vector3(-16.4, 2.80, 211.4), PI * 0.5, 4, ["tea_leaves", "ivanchai", "goldroot", "charcoal_fuel", "spiced_chai", "flatbread"], true, "stock", "", ["copper_ladle", "corsair_flask"])
+	_add_storage_bay("sw_rivet_yak_tavern", "Rivet & Yak Arrack & Barley Casks", "banded_barrel", Vector3(17.2, 2.80, 292.0), -PI * 0.5, 4, ["frostoat", "apricot", "charcoal_fuel", "spirits", "spiced_chai", "flatbread"], true, "stock", "", ["corsair_flask"])
+	_add_storage_bay("sw_bronze_telegraph_hall", "Pioneers Dispatch & Wire Spool Chest", "optic_strongbox", Vector3(46.0, 2.80, 287.2), PI, 2, ["bronze_ingots", "almanacs"], false)
+
+	var hx_k: float = SkywatchTerrainFlora.highway_center_x(358.0)
+	_add_storage_bay("sw_south_wayfarer_inn", "South Kraal Wayfarer Kitchen Larder", "larder_chest", Vector3(hx_k - 11.4, 2.20, 356.2), PI * 0.5, 4, ["flour", "tea_leaves", "charcoal_fuel", "flatbread", "spiced_chai", "spirits"], false, "stock", "", [], true)
+	_add_storage_bay("sw_salt_bond_booth", "Salt-Bond & Placer-Gold Assay Coffer", "optic_strongbox", Vector3(hx_k + 15.6, 2.20, 352.5), -PI * 0.5, 3, ["salt", "amber", "placer_gold"], true, "stock", "", ["abacus_ledger"], true)
+	_add_storage_bay("sw_kraal_wheelwright", "Kraal Wheelwright Birch-Tar & Axle Crate", "slatted_crate", Vector3(hx_k + 16.0, 2.20, 366.5), -PI * 0.5, 3, ["bronze_ingots", "birch_tar", "charcoal_fuel", "fine_tools"], true, "stock", "", ["hammer"], true)
 
 	for wm_id: String in ["sw_town_windmill", "sw_west_windmill", "sw_south_windmill"]:
 		var wp_m: Dictionary = places[wm_id] as Dictionary
 		var wd_p: Vector3 = wp_m["door"] as Vector3
-		_add_storage_bay(wm_id, "%s Grain Hopper Bins" % str(wp_m["name"]), "grain_bin", wd_p + Vector3(2.8, 0.0, 1.8), 0.0, 3, ["frostoat", "rice", "flour"], false, "stock", "", [], true)
+		_add_storage_bay(wm_id, "%s Grain Hopper Bins" % str(wp_m["name"]), "grain_bin", wd_p + Vector3(2.8, 0.0, 1.8), 0.0, 4, ["frostoat", "rice", "flour"], false, "stock", "", [], true)
 
-	_add_storage_bay("sw_nw_cedar_camp", "Cedar Camp Charcoal & Timber Rick", "fuel_rick", Vector3(-75.5, 2.45, 142.0), 0.2, 3, ["charcoal_fuel"], true, "stock", "", ["saw", "axe"], true)
+	_add_storage_bay("sw_nw_cedar_camp", "Cedar Camp Charcoal & Birch-Tar Rick", "fuel_rick", Vector3(-75.5, 2.45, 142.0), 0.2, 4, ["charcoal_fuel", "birch_tar"], true, "stock", "", ["saw", "axe"], true)
 
-	# 4. Sixteen Open-Air Bazaar Stalls (`always_open = true` so goods are displayed in-world!)
-	for si_b: int in range(16):
+	# 4. Twenty-Four Open-Air Bazaar & Boulevard Stalls (`always_open = true` so goods are displayed in-world!)
+	for si_b: int in range(24):
 		var st_pid: String = "sw_stall_%d" % si_b
+		if not places.has(st_pid):
+			continue
 		var st_p: Dictionary = places[st_pid] as Dictionary
 		var spos: Vector3 = st_p["pos"] as Vector3
 		var is_f_st: bool = (si_b % 2 == 0)
+		var st_off: Vector3
+		var st_yaw: float
+		if si_b < 16:
+			st_off = Vector3(0.95 if spos.x < 0.0 else -0.95, 0.0, 1.35)
+			st_yaw = PI * 0.5 if spos.x < 0.0 else -PI * 0.5
+		else:
+			st_off = Vector3(1.35, 0.0, 0.95 if spos.z < 276.0 else -0.95)
+			st_yaw = 0.0 if spos.z < 276.0 else PI
 		_add_storage_bay(
 			st_pid,
 			"%s Display Counter" % str(st_p["name"]),
 			"banded_barrel" if is_f_st else "optic_strongbox",
-			spos + Vector3(0.95 if spos.x < 0.0 else -0.95, 0.0, 1.35),
-			PI * 0.5 if spos.x < 0.0 else -PI * 0.5,
+			spos + st_off,
+			st_yaw,
 			2,
 			st_p["shop"] as Array,
 			true
@@ -2072,46 +2517,50 @@ func _seed_initial_stocks_within_budgets() -> void:
 		var res_arr: Array = ps["residents"] as Array
 		if not res_arr.is_empty() and not bool(ps["mess"]):
 			var n_res: float = float(res_arr.size())
-			_add_clamped_stock(pid_s, "pantry", "rice", roundf(n_res * 1.2))
-			_add_clamped_stock(pid_s, "pantry", "flatbread", roundf(n_res * 1.2))
-			_add_clamped_stock(pid_s, "pantry", "frostoat", roundf(n_res * 1.0))
-			_add_clamped_stock(pid_s, "pantry", "snowpotato", roundf(n_res * 0.9))
-			_add_clamped_stock(pid_s, "pantry", "apricot", roundf(n_res * 0.8))
+			_add_clamped_stock(pid_s, "pantry", "rice", roundf(n_res * 1.1))
+			_add_clamped_stock(pid_s, "pantry", "flatbread", roundf(n_res * 1.1))
+			_add_clamped_stock(pid_s, "pantry", "frostoat", roundf(n_res * 0.9))
+			_add_clamped_stock(pid_s, "pantry", "snowpotato", roundf(n_res * 0.8))
+			_add_clamped_stock(pid_s, "pantry", "apricot", roundf(n_res * 0.7))
+			_add_clamped_stock(pid_s, "pantry", "ivanchai", roundf(n_res * 0.5))
 
 	# 2. Specialized Warehouse & Sub-Observatory Mesa Basement Stocks
-	#    (High-tech imported components `lens_blanks`, `precision_parts`, `palm_paper` hold ~18-22 hrs buffer so pass blockades stall crafts cleanly!)
+	#    (Imported reagents `lens_blanks`, `precision_parts`, `palm_paper` hold ~12-16 hrs buffer so 36h pass blockades stall crafts cleanly!)
 	var store_seeds: Dictionary = {
 		"sw_mesa_cliff_vault": {
-			"rice": 55.0, "charcoal_fuel": 24.0, "salt": 24.0, "tea_leaves": 18.0,
-			"palm_paper": 2.5, "cotton_bale": 10.0, "bronze_ingots": 16.0, "ancient_salvage": 10.0, "fine_tools": 12.0,
+			"rice": 65.0, "charcoal_fuel": 26.0, "birch_tar": 10.0, "salt": 26.0, "tea_leaves": 18.0, "ivanchai": 14.0,
+			"palm_paper": 3.0, "cotton_bale": 12.0, "bronze_ingots": 18.0, "ancient_salvage": 12.0, "fine_tools": 14.0,
+			"amber": 8.0, "placer_gold": 6.0,
 		},
 		"sw_mesa_optics_cellar": {
-			"lens_blanks": 3.5, "precision_parts": 3.5, "bronze_ingots": 12.0,
-			"charcoal_fuel": 8.0, "brass_optics": 14.0, "fine_tools": 10.0,
+			"lens_blanks": 3.0, "precision_parts": 3.5, "bronze_ingots": 14.0,
+			"charcoal_fuel": 8.0, "brass_optics": 16.0, "fine_tools": 10.0,
 		},
 		"sw_mesa_almanac_depository": {
-			"palm_paper": 2.5, "charcoal_fuel": 5.0, "almanacs": 22.0,
+			"palm_paper": 3.0, "charcoal_fuel": 5.0, "almanacs": 24.0,
 		},
 		"sw_mesa_provisions_cellar": {
-			"rice": 70.0, "frostoat": 55.0, "flour": 48.0, "snowpotato": 42.0,
-			"apricot": 32.0, "salt": 24.0, "qiviut_wool": 10.0, "cloth": 18.0, "poultice": 16.0,
+			"rice": 78.0, "frostoat": 62.0, "flour": 52.0, "snowpotato": 46.0,
+			"apricot": 34.0, "salt": 24.0, "ivanchai": 14.0, "spirits": 10.0,
+			"qiviut_wool": 10.0, "cloth": 20.0, "poultice": 16.0,
 		},
 		"sw_caravanserai": {
-			"rice": 65.0, "frostoat": 45.0, "spiced_chai": 32.0, "flatbread": 34.0,
-			"tea_leaves": 20.0, "palm_paper": 2.0, "cotton_bale": 12.0, "qiviut_wool": 12.0,
-			"cloth": 22.0, "fine_tools": 16.0, "brass_optics": 16.0, "almanacs": 20.0, "ancient_salvage": 10.0, "poultice": 14.0,
+			"rice": 76.0, "frostoat": 52.0, "spiced_chai": 36.0, "flatbread": 40.0, "ivanchai": 16.0,
+			"tea_leaves": 22.0, "palm_paper": 2.5, "birch_tar": 12.0, "cotton_bale": 14.0, "qiviut_wool": 14.0,
+			"cloth": 24.0, "fine_tools": 18.0, "brass_optics": 18.0, "almanacs": 22.0, "ancient_salvage": 12.0,
+			"poultice": 16.0, "amber": 10.0, "placer_gold": 6.0, "spirits": 12.0,
 		},
 		"sw_customs_warehouse": {
-			"lens_blanks": 3.5, "precision_parts": 3.5, "bronze_ingots": 20.0, "fine_tools": 22.0,
-			"ancient_salvage": 10.0, "charcoal_fuel": 22.0, "cotton_bale": 12.0, "cloth": 20.0,
-			"rice": 45.0, "frostoat": 40.0, "flour": 36.0, "salt": 18.0, "poultice": 12.0,
+			"lens_blanks": 3.0, "precision_parts": 3.5, "bronze_ingots": 22.0, "fine_tools": 24.0,
+			"ancient_salvage": 12.0, "birch_tar": 10.0, "charcoal_fuel": 24.0, "cotton_bale": 14.0, "cloth": 22.0,
+			"rice": 52.0, "frostoat": 46.0, "flour": 40.0, "salt": 22.0, "poultice": 14.0, "amber": 8.0, "placer_gold": 5.0, "spirits": 10.0,
 		},
 		"sw_town_granary": {
-			"rice": 85.0, "frostoat": 75.0, "flour": 68.0, "flatbread": 40.0,
-			"snowpotato": 55.0, "apricot": 40.0, "salt": 26.0, "spiced_chai": 22.0,
+			"rice": 96.0, "frostoat": 84.0, "flour": 76.0, "flatbread": 48.0,
+			"snowpotato": 62.0, "apricot": 46.0, "salt": 30.0, "spiced_chai": 26.0, "ivanchai": 18.0,
 		},
 		"sw_east_granary": {
-			"frostoat": 48.0, "snowpotato": 38.0, "apricot": 28.0, "goldroot": 18.0,
+			"frostoat": 56.0, "snowpotato": 44.0, "apricot": 34.0, "goldroot": 20.0, "ivanchai": 12.0,
 		},
 	}
 	for sp_id_v: Variant in store_seeds.keys():
@@ -2129,16 +2578,757 @@ func _seed_initial_stocks_within_budgets() -> void:
 		var is_stall: bool = str(pr["kind"]) == "stall"
 		for sg_v: Variant in shop_g:
 			var sg: String = str(sg_v)
-			var init_q: float = 1.5 if sg in ["lens_blanks", "precision_parts", "palm_paper"] else (4.5 if is_stall else 10.0)
+			if is_stall and sg in ["lens_blanks", "precision_parts", "palm_paper"]:
+				continue
+			var init_q: float = 1.2 if sg in ["lens_blanks", "precision_parts", "palm_paper"] else (3.5 if is_stall else 9.0)
 			_add_clamped_stock(pid_r, "stock", sg, init_q)
 		var rec_p: Dictionary = pr["recipe"] as Dictionary
 		if rec_p.has("in"):
 			for ig_v: Variant in (rec_p["in"] as Dictionary).keys():
 				var ig: String = str(ig_v)
 				var cur_v: float = float((pr["stock"] as Dictionary).get(ig, 0.0))
-				var want_in: float = 1.6 if ig in ["lens_blanks", "precision_parts", "palm_paper"] else 10.0
+				var want_in: float = 1.2 if ig in ["lens_blanks", "precision_parts", "palm_paper"] else 9.0
 				if cur_v < want_in:
 					_add_clamped_stock(pid_r, "stock", ig, want_in - cur_v)
+
+
+# ===========================================================================
+# 3B-II. SOCIAL & FAMILY RELATIONSHIPS (PHASES A–C) + EQUINOX SILENT MOOT
+# ===========================================================================
+
+const RECIPROCAL_TIE_KIND: Dictionary = {
+	"spouse": "spouse",
+	"parent": "child",
+	"child": "parent",
+	"sibling": "sibling",
+	"kin": "kin",
+	"mentor": "apprentice",
+	"apprentice": "mentor",
+	"workmate": "workmate",
+	"best_friend": "best_friend",
+	"friend": "friend",
+	"drinking_companion": "drinking_companion",
+	"sweetheart": "sweetheart",
+	"rival": "rival",
+	"grudge": "grudge",
+}
+
+const TIE_DISPLAY_LABELS: Dictionary = {
+	"spouse": "Spouse",
+	"parent": "Child",
+	"child": "Parent",
+	"sibling": "Sibling",
+	"kin": "Household Kin",
+	"mentor": "Apprentice",
+	"apprentice": "Mentor",
+	"workmate": "Workmate",
+	"best_friend": "Best Friend",
+	"friend": "Friend",
+	"drinking_companion": "Chai Companion",
+	"sweetheart": "Sweetheart",
+	"rival": "Rival",
+	"grudge": "Grudge",
+}
+
+
+func _has_social_tie(a_idx: int, b_idx: int) -> bool:
+	if a_idx < 0 or a_idx >= citizens.size():
+		return false
+	for td: Dictionary in (citizens[a_idx]["ties"] as Array):
+		if int(td["target_idx"]) == b_idx:
+			return true
+	return false
+
+
+func _add_social_tie(a_idx: int, b_idx: int, kind_ab: String, affinity: float, trust: float) -> bool:
+	if a_idx == b_idx or a_idx < 0 or b_idx < 0 or a_idx >= citizens.size() or b_idx >= citizens.size():
+		return false
+	if _has_social_tie(a_idx, b_idx):
+		return false
+	var ta: Array = citizens[a_idx]["ties"] as Array
+	var tb: Array = citizens[b_idx]["ties"] as Array
+	if ta.size() >= MAX_TIES_PER_CITIZEN or tb.size() >= MAX_TIES_PER_CITIZEN:
+		return false
+	var kind_ba: String = str(RECIPROCAL_TIE_KIND.get(kind_ab, kind_ab))
+	var cl_aff: float = clampf(affinity, -1.0, 1.0)
+	var cl_tr: float = clampf(trust, 0.0, 1.0)
+	ta.append({"target_idx": b_idx, "kind": kind_ab, "affinity": cl_aff, "trust": cl_tr})
+	tb.append({"target_idx": a_idx, "kind": kind_ba, "affinity": cl_aff, "trust": cl_tr})
+	return true
+
+
+func _upgrade_tie_kind(a_idx: int, b_idx: int, new_ab: String, new_aff: float, new_tr: float) -> void:
+	var bi: int = b_idx
+	var new_ba: String = str(RECIPROCAL_TIE_KIND.get(new_ab, new_ab))
+	for td_a: Dictionary in (citizens[a_idx]["ties"] as Array):
+		if int(td_a["target_idx"]) == bi:
+			td_a["kind"] = new_ab
+			td_a["affinity"] = clampf(new_aff, -1.0, 1.0)
+			td_a["trust"] = clampf(new_tr, 0.0, 1.0)
+	for td_b: Dictionary in (citizens[bi]["ties"] as Array):
+		if int(td_b["target_idx"]) == a_idx:
+			td_b["kind"] = new_ba
+			td_b["affinity"] = clampf(new_aff, -1.0, 1.0)
+			td_b["trust"] = clampf(new_tr, 0.0, 1.0)
+
+
+func _build_social_and_family_graph() -> void:
+	households.clear()
+	for ci_reset: int in range(citizens.size()):
+		citizens[ci_reset]["ties"] = []
+		citizens[ci_reset]["household_id"] = -1
+		citizens[ci_reset]["age_bracket"] = "adult"
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x51A1C707
+
+	# 1. Group residents by `home_id` into structured Households (`stem_haveli`, `nuclear`, `confraternity`, `lodger_hall`)
+	for pid: String in place_ids:
+		var pl: Dictionary = places[pid] as Dictionary
+		var res: Array = pl["residents"] as Array
+		if res.is_empty():
+			continue
+		var pkind: String = str(pl["kind"])
+		var is_family_home: bool = pkind in ["home", "farmhouse", "shop"]
+		var hh_idx: int = households.size()
+		var fam_surname: String = SURNAMES[(hh_idx * 5 + 3) % SURNAMES.size()]
+		var hh_kind: String = "confraternity"
+		if pkind in ["inn", "tavern", "caravanserai", "forestry"]:
+			hh_kind = "lodger_hall"
+		elif is_family_home:
+			hh_kind = "stem_haveli" if int(pl["beds"]) >= 16 else "nuclear"
+
+		var adults: Array[int] = []
+		var deps: Array[int] = []
+		for r_v: Variant in res:
+			var r_ci: int = int(r_v)
+			var rc: Dictionary = citizens[r_ci]
+			rc["household_id"] = hh_idx
+			if is_family_home and not bool(rc["is_hero"]):
+				# Core kin share household surname; ~25% are married-in / apprentices keeping birth surname
+				if (r_ci + hh_idx) % 4 != 3:
+					var first_tok: String = str(rc["name"]).split(" ")[0]
+					rc["name"] = "%s %s" % [first_tok, fam_surname]
+			if bool(rc["dependant"]) and not bool(rc["is_hero"]):
+				deps.append(r_ci)
+			else:
+				adults.append(r_ci)
+				rc["age_bracket"] = "elder" if (not bool(rc["is_hero"]) and r_ci % 13 == 0) else "adult"
+
+		# Strictly assign `"child"` ONLY when `is_family_home` AND `adults.size() >= 1` -> `0` orphan children without adult guardians!
+		var children_arr: Array[int] = []
+		for di: int in range(deps.size()):
+			var d_ci: int = deps[di]
+			var dc: Dictionary = citizens[d_ci]
+			var role_d: String = str(dc["role"])
+			if role_d.contains("Elder"):
+				dc["age_bracket"] = "elder"
+				adults.append(d_ci)
+			elif is_family_home and not adults.is_empty() and (di % 2 == 0):
+				dc["age_bracket"] = "child"
+				dc["role"] = "Household Child"
+				children_arr.append(d_ci)
+			else:
+				dc["age_bracket"] = "youth"
+
+		households.append({
+			"id": hh_idx,
+			"home_id": pid,
+			"home_name": str(pl["name"]),
+			"surname": fam_surname,
+			"kind": hh_kind,
+			"members": res.duplicate(),
+			"adults": adults,
+			"children": children_arr,
+			"active_shopper_idx": -1,
+		})
+
+		# Wire intra-household family & housemate ties
+		if is_family_home:
+			var males: Array[int] = []
+			var females: Array[int] = []
+			for a_ci: int in adults:
+				if bool(citizens[a_ci]["is_hero"]):
+					continue
+				if str(citizens[a_ci]["sex"]) == "m":
+					males.append(a_ci)
+				else:
+					females.append(a_ci)
+			var n_couples: int = mini(mini(males.size(), females.size()), 3 if hh_kind == "stem_haveli" else 1)
+			var parent_pool: Array[int] = []
+			for cp_i: int in range(n_couples):
+				var h_i: int = males[cp_i]
+				var w_i: int = females[cp_i]
+				_add_social_tie(h_i, w_i, "spouse", rng.randf_range(0.76, 0.96), rng.randf_range(0.80, 0.98))
+				parent_pool.append(h_i)
+				parent_pool.append(w_i)
+			if parent_pool.is_empty() and not adults.is_empty():
+				parent_pool.append(adults[0])
+
+			# Link children & youths to adult guardians (`parent <-> child`), and siblings to each other
+			var young_list: Array[int] = children_arr.duplicate()
+			for d_ci2: int in deps:
+				if str(citizens[d_ci2]["age_bracket"]) == "youth":
+					young_list.append(d_ci2)
+			for yi: int in range(young_list.size()):
+				var ch_ci: int = young_list[yi]
+				var p1: int = parent_pool[(yi * 2) % parent_pool.size()]
+				_add_social_tie(p1, ch_ci, "parent", rng.randf_range(0.80, 0.96), rng.randf_range(0.82, 0.96))
+				if parent_pool.size() >= 2:
+					var p2: int = parent_pool[(yi * 2 + 1) % parent_pool.size()]
+					if p2 != p1:
+						_add_social_tie(p2, ch_ci, "parent", rng.randf_range(0.80, 0.96), rng.randf_range(0.82, 0.96))
+				for yj: int in range(yi + 1, mini(young_list.size(), yi + 4)):
+					_add_social_tie(ch_ci, young_list[yj], "sibling", rng.randf_range(0.65, 0.92), rng.randf_range(0.72, 0.92))
+
+			# Connect remaining adult household kin (`sibling` / `kin`)
+			for ai: int in range(adults.size()):
+				for aj: int in range(ai + 1, mini(adults.size(), ai + 4)):
+					var kind_k: String = "sibling" if (ai + aj) % 3 == 0 else "kin"
+					_add_social_tie(adults[ai], adults[aj], kind_k, rng.randf_range(0.58, 0.88), rng.randf_range(0.68, 0.90))
+		else:
+			# Priory Confraternities & Lodger Halls: `workmate` / `friend` / `mentor` fellowships
+			for mi_h: int in range(res.size()):
+				var a_h: int = int(res[mi_h])
+				for step_h: int in range(1, mini(4, res.size())):
+					var b_h: int = int(res[(mi_h + step_h) % res.size()])
+					var tie_h: String = "best_friend" if step_h == 1 and mi_h % 3 == 0 else "friend"
+					_add_social_tie(a_h, b_h, tie_h, rng.randf_range(0.56, 0.88), rng.randf_range(0.64, 0.88))
+
+	# 2. Workplace Guild Ties (`mentor <-> apprentice`, `workmate`, & occasional professional `rival`)
+	for pid_w: String in place_ids:
+		var pw: Dictionary = places[pid_w] as Dictionary
+		var wks: Array = pw["workers"] as Array
+		if wks.size() < 2:
+			continue
+		for wi: int in range(wks.size()):
+			var w_a: int = int(wks[wi])
+			var w_b: int = int(wks[(wi + 1) % wks.size()])
+			if wi == 0 and wks.size() >= 3:
+				_add_social_tie(w_a, w_b, "mentor", rng.randf_range(0.68, 0.90), rng.randf_range(0.75, 0.94))
+			else:
+				_add_social_tie(w_a, w_b, "workmate", rng.randf_range(0.48, 0.82), rng.randf_range(0.58, 0.85))
+			if wks.size() >= 5 and wi % 5 == 2:
+				var w_riv: int = int(wks[(wi + 3) % wks.size()])
+				_add_social_tie(w_a, w_riv, "rival", rng.randf_range(-0.68, -0.35), rng.randf_range(0.15, 0.35))
+
+	# 3. Cross-Household Friendships, Chai Companions, Unmarried Sweethearts & Feuds (`grudge`)
+	var single_m: Array[int] = []
+	var single_f: Array[int] = []
+	for ci_s: int in range(3, citizens.size()):
+		var cs_d: Dictionary = citizens[ci_s]
+		if str(cs_d["age_bracket"]) not in ["adult", "youth"]:
+			continue
+		var has_spouse: bool = false
+		for td_s: Dictionary in (cs_d["ties"] as Array):
+			if str(td_s["kind"]) == "spouse":
+				has_spouse = true
+				break
+		if not has_spouse:
+			if str(cs_d["sex"]) == "m":
+				single_m.append(ci_s)
+			else:
+				single_f.append(ci_s)
+
+	var n_sweet: int = mini(26, mini(single_m.size(), single_f.size()))
+	for sw_i: int in range(n_sweet):
+		var sm_i: int = single_m[(sw_i * 3) % single_m.size()]
+		var sf_i: int = single_f[(sw_i * 5 + 2) % single_f.size()]
+		if int(citizens[sm_i]["household_id"]) != int(citizens[sf_i]["household_id"]):
+			_add_social_tie(sm_i, sf_i, "sweetheart", rng.randf_range(0.72, 0.89), rng.randf_range(0.70, 0.90))
+
+	for ci_f: int in range(3, citizens.size()):
+		var peer_1: int = 3 + ((ci_f * 17 + 11) % maxi(1, citizens.size() - 3))
+		var peer_2: int = 3 + ((ci_f * 29 + 7) % maxi(1, citizens.size() - 3))
+		_add_social_tie(ci_f, peer_1, "drinking_companion" if ci_f % 4 == 0 else "friend", rng.randf_range(0.52, 0.84), rng.randf_range(0.58, 0.84))
+		if ci_f % 9 == 0:
+			_add_social_tie(ci_f, peer_2, "grudge", rng.randf_range(-0.82, -0.45), rng.randf_range(0.08, 0.25))
+
+	# 4. Anchor Hero NPCs (`Phil`, `Ambro`, `Ustad Chotu`) into Skywatch's living social web!
+	if citizens.size() >= 3:
+		_add_social_tie(0, 2, "drinking_companion", 0.88, 0.86) # Phil <-> Ustad Chotu
+		_add_social_tie(1, 2, "friend", 0.76, 0.88)             # Ambro <-> Ustad Chotu
+		_add_social_tie(0, 1, "friend", 0.58, 0.70)             # Phil <-> Ambro
+		for hc_i: int in range(3, mini(citizens.size(), 60)):
+			var hr_role: String = str(citizens[hc_i]["role"])
+			if hr_role.contains("Brewer") or hr_role.contains("Tapster") or hr_role.contains("Muleteer"):
+				_add_social_tie(0, hc_i, "drinking_companion", 0.78, 0.75)
+			elif hr_role.contains("Astronomer") or hr_role.contains("Ephemerist") or hr_role.contains("Priest"):
+				_add_social_tie(1, hc_i, "mentor", 0.82, 0.90)
+			elif hr_role.contains("Baker") or hr_role.contains("Spice"):
+				_add_social_tie(2, hc_i, "best_friend", 0.84, 0.88)
+
+
+func _tick_daily_social_lifecycle() -> void:
+	# Drift affinities from shared homes/workplaces, wed high-affinity sweethearts into spare beds, & graduate seasoned apprentices!
+	for ci: int in range(citizens.size()):
+		var c: Dictionary = citizens[ci]
+		var hid_c: String = str(c["home_id"])
+		var wid_c: String = str(c["work_id"])
+		for td: Dictionary in (c["ties"] as Array):
+			var bi: int = int(td["target_idx"])
+			if bi <= ci or bi >= citizens.size():
+				continue
+			var cb: Dictionary = citizens[bi]
+			var tk: String = str(td["kind"])
+			var d_aff: float = 0.0
+			if str(cb["home_id"]) == hid_c or (wid_c != "" and str(cb["work_id"]) == wid_c):
+				d_aff = 0.015 if tk not in ["rival", "grudge"] else -0.008
+			elif tk == "sweetheart":
+				d_aff = 0.022
+			if absf(d_aff) > 1e-4:
+				var next_aff: float = clampf(float(td["affinity"]) + d_aff, -1.0, 1.0)
+				_upgrade_tie_kind(ci, bi, tk, next_aff, float(td["trust"]))
+				if tk == "sweetheart" and next_aff >= 0.86 and int(metrics["marriages_formed"]) < 18:
+					# Marriage budding: move into a home with spare bed capacity if needed and upgrade to `spouse`!
+					var target_home: String = hid_c
+					var hp_a: Dictionary = places[hid_c] as Dictionary
+					if (hp_a["residents"] as Array).size() >= int(hp_a["beds"]):
+						var hp_b: Dictionary = places[str(cb["home_id"])] as Dictionary
+						if (hp_b["residents"] as Array).size() < int(hp_b["beds"]):
+							target_home = str(cb["home_id"])
+						else:
+							for cand_hid: String in place_ids:
+								var ph_c: Dictionary = places[cand_hid] as Dictionary
+								if str(ph_c["kind"]) in ["home", "farmhouse"] and (ph_c["residents"] as Array).size() + 2 <= int(ph_c["beds"]):
+									target_home = cand_hid
+									break
+					for m_ci: int in [ci, bi]:
+						var old_h: String = str(citizens[m_ci]["home_id"])
+						if old_h != target_home and places.has(target_home) and ((places[target_home] as Dictionary)["residents"] as Array).size() < int((places[target_home] as Dictionary)["beds"]):
+							((places[old_h] as Dictionary)["residents"] as Array).erase(m_ci)
+							((places[target_home] as Dictionary)["residents"] as Array).append(m_ci)
+							citizens[m_ci]["home_id"] = target_home
+					_upgrade_tie_kind(ci, bi, "spouse", 0.92, 0.94)
+					metrics["marriages_formed"] = int(metrics["marriages_formed"]) + 1
+				elif tk in ["mentor", "apprentice"] and next_aff >= 0.85 and int(metrics["apprentices_graduated"]) < 24:
+					var app_idx: int = bi if tk == "mentor" else ci
+					var men_idx: int = ci if tk == "mentor" else bi
+					if bool(citizens[app_idx]["dependant"]) and str(citizens[men_idx]["work_id"]) != "":
+						citizens[app_idx]["dependant"] = false
+						citizens[app_idx]["work_id"] = str(citizens[men_idx]["work_id"])
+						citizens[app_idx]["role"] = "Journeyman " + str(citizens[men_idx]["role"]).split(" ")[-1]
+						((places[str(citizens[men_idx]["work_id"])] as Dictionary)["workers"] as Array).append(app_idx)
+						metrics["workers"] = int(metrics["workers"]) + 1
+						metrics["dependants"] = maxi(0, int(metrics["dependants"]) - 1)
+					_upgrade_tie_kind(ci, bi, "workmate", 0.88, 0.92)
+					metrics["apprentices_graduated"] = int(metrics["apprentices_graduated"]) + 1
+
+
+func modify_citizen_disposition(cit_idx: int, delta: float, reason: String = "") -> Dictionary:
+	if cit_idx < 0 or cit_idx >= citizens.size():
+		return {"ok": false}
+	var c: Dictionary = citizens[cit_idx]
+	c["disposition_base"] = clampf(float(c.get("disposition_base", 50.0)) + delta, -100.0, 100.0)
+	_recompute_citizen_mood(c, sim_minute)
+	var rippled: int = 0
+	for td: Dictionary in (c["ties"] as Array):
+		var nb_i: int = int(td["target_idx"])
+		if nb_i < 0 or nb_i >= citizens.size():
+			continue
+		var tk: String = str(td["kind"])
+		var mult: float = 0.0
+		if tk in ["spouse", "parent", "child", "sibling", "kin"]:
+			mult = 0.60 if delta >= 0.0 else 0.75
+		elif tk in ["best_friend", "friend", "mentor", "apprentice", "sweetheart", "drinking_companion"]:
+			mult = 0.35 if delta >= 0.0 else 0.50
+		elif tk == "workmate":
+			mult = 0.20 if delta >= 0.0 else 0.30
+		elif tk in ["rival", "grudge"]:
+			mult = -0.25
+		if absf(mult * delta) >= 0.25:
+			var nc: Dictionary = citizens[nb_i]
+			nc["disposition_base"] = clampf(float(nc.get("disposition_base", 50.0)) + delta * mult, -100.0, 100.0)
+			_recompute_citizen_mood(nc, sim_minute)
+			rippled += 1
+	return {
+		"ok": true,
+		"citizen_idx": cit_idx,
+		"reason": reason,
+		"new_disposition": float(c["disposition"]),
+		"rippled_count": rippled,
+	}
+
+
+func player_share_chai_with_citizen(cit_idx: int) -> String:
+	if cit_idx < 0 or cit_idx >= citizens.size():
+		return "No citizen selected."
+	var c: Dictionary = citizens[cit_idx]
+	var needs: Dictionary = c["needs"] as Dictionary
+	needs["drink"] = maxf(0.0, float(needs["drink"]) - 28.0)
+	needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 24.0)
+	var res: Dictionary = modify_citizen_disposition(cit_idx, 9.0, "shared_chai")
+	return "%s warms their hands on a steaming glass of Kuḷir-Kuppam cardamom chai with you! (Disposition now %+d; word spreads warmly to %d household kin & friends.)" % [
+		str(c["name"]), int(round(float(res.get("new_disposition", 60.0)))), int(res.get("rippled_count", 0))
+	]
+
+
+func vouch_with_citizen(cit_idx: int) -> String:
+	if cit_idx < 0 or cit_idx >= citizens.size():
+		return "No citizen selected."
+	var c: Dictionary = citizens[cit_idx]
+	var best_ally_name: String = ""
+	var best_ally_disp: float = -999.0
+	var best_rel_lbl: String = ""
+	for td: Dictionary in (c["ties"] as Array):
+		var tk: String = str(td["kind"])
+		if tk in ["rival", "grudge"]:
+			continue
+		var nb_i: int = int(td["target_idx"])
+		if nb_i >= 0 and nb_i < citizens.size():
+			var d_nb: float = float(citizens[nb_i].get("disposition", 50.0))
+			if d_nb > best_ally_disp:
+				best_ally_disp = d_nb
+				best_ally_name = str(citizens[nb_i]["name"])
+				best_rel_lbl = str(TIE_DISPLAY_LABELS.get(tk, tk)).to_lower()
+	if best_ally_name != "" and best_ally_disp >= 55.0:
+		var res_v: Dictionary = modify_citizen_disposition(cit_idx, 12.0, "vouched_by_kin")
+		return "\"Ah—any friend of my %s %s (+%d) is welcome under our eaves!\" %s clasps your forearm in Jamṭōkku greeting. (Disposition now %+d.)" % [
+			best_rel_lbl, best_ally_name, int(round(best_ally_disp)), str(c["name"]), int(round(float(res_v.get("new_disposition", 65.0))))
+		]
+	var res_p: Dictionary = modify_citizen_disposition(cit_idx, 4.0, "polite_greeting")
+	return "You offer the Six-Moons road greeting to %s. Share chai with their kin or guildmates first to earn a stronger vouch! (Disposition now %+d.)" % [
+		str(c["name"]), int(round(float(res_p.get("new_disposition", 55.0))))
+	]
+
+
+func build_citizen_family_gossip_lines(cit_idx: int) -> String:
+	if cit_idx < 0 or cit_idx >= citizens.size():
+		return ""
+	var c: Dictionary = citizens[cit_idx]
+	var hh_id: int = int(c.get("household_id", -1))
+	var hname: String = str((places[str(c["home_id"])] as Dictionary)["name"]) if places.has(str(c["home_id"])) else str(c["home_id"])
+	var kin_names := PackedStringArray()
+	var friend_names := PackedStringArray()
+	var rival_names := PackedStringArray()
+	for td: Dictionary in (c["ties"] as Array):
+		var nb_i: int = int(td["target_idx"])
+		if nb_i < 0 or nb_i >= citizens.size():
+			continue
+		var nm: String = str(citizens[nb_i]["name"])
+		var tk: String = str(td["kind"])
+		var lbl: String = str(TIE_DISPLAY_LABELS.get(tk, tk))
+		if tk in ["spouse", "parent", "child", "sibling", "kin"]:
+			if kin_names.size() < 3:
+				kin_names.append("%s (%s)" % [nm, lbl])
+		elif tk in ["rival", "grudge"]:
+			if rival_names.size() < 2:
+				rival_names.append("%s (%s)" % [nm, lbl])
+		else:
+			if friend_names.size() < 3:
+				friend_names.append("%s (%s)" % [nm, lbl])
+	var parts := PackedStringArray()
+	if hh_id >= 0 and hh_id < households.size():
+		var hh: Dictionary = households[hh_id]
+		parts.append("Our household at %s numbers %d souls (%s)." % [hname, (hh["members"] as Array).size(), str(hh["kind"]).replace("_", " ")])
+	if not kin_names.is_empty():
+		parts.append("My closest kin here are %s." % ", ".join(kin_names))
+	if not friend_names.is_empty():
+		parts.append("Off shift I share chai with %s." % ", ".join(friend_names))
+	if not rival_names.is_empty():
+		parts.append("Though between us, keep a wide berth around %s—we don't see eye to eye!" % " and ".join(rival_names))
+	if is_moot_active():
+		parts.append("Have you walked out the NW Gate to Mೌna-Santhai? The Sasquatch Silent Moot cairns are laid with amber, qiviut, and birch-tar right now!")
+	return " ".join(parts)
+
+
+func get_social_graph_summary() -> Dictionary:
+	var tot_ties: int = 0
+	var max_ties: int = 0
+	var unguarded_children: int = 0
+	var symmetric_errors: int = 0
+	var married_cnt: int = 0
+	for ci: int in range(citizens.size()):
+		var c: Dictionary = citizens[ci]
+		var t_arr: Array = c["ties"] as Array
+		tot_ties += t_arr.size()
+		max_ties = maxi(max_ties, t_arr.size())
+		if str(c.get("age_bracket", "")) == "child":
+			var hh_i: int = int(c.get("household_id", -1))
+			if hh_i < 0 or hh_i >= households.size() or ((households[hh_i] as Dictionary)["adults"] as Array).is_empty():
+				unguarded_children += 1
+		for td: Dictionary in t_arr:
+			if str(td["kind"]) == "spouse":
+				married_cnt += 1
+			var nb: int = int(td["target_idx"])
+			if not _has_social_tie(nb, ci):
+				symmetric_errors += 1
+	return {
+		"households_count": households.size(),
+		"total_directed_ties": tot_ties,
+		"max_ties_per_citizen": max_ties,
+		"unguarded_children": unguarded_children,
+		"symmetric_errors": symmetric_errors,
+		"married_citizens": married_cnt,
+	}
+
+
+func is_moot_active(day_val: float = -1e9) -> bool:
+	var use_d: float = _current_sky_day if day_val < -1e8 else day_val
+	var st: Dictionary = SkywatchCelestial.get_sasquatch_moot_state(use_d)
+	return bool(st.get("active", false))
+
+
+func _init_equinox_moot_slabs_and_sasquatch() -> void:
+	moot_slabs.clear()
+	if moot_sasquatch_root != null:
+		moot_sasquatch_root.queue_free()
+		moot_sasquatch_root = null
+	moot_sasquatch_actors.clear()
+
+	var slab_defs: Array = [
+		["amber", 3.0, "fine_tools", 2.0, "Taiga Fossil Pine-Amber Nodules"],
+		["qiviut_wool", 4.0, "flatbread", 4.0, "Outer-Wall Winter Qiviut Fleece Bundle"],
+		["birch_tar", 4.0, "cloth", 3.0, "Sealed Birch-Bark Tar Pitch Cask"],
+		["ivanchai", 4.0, "apricot", 4.0, "Fermented Alpine Fireweed Ivanchai"],
+		["placer_gold", 2.0, "bronze_ingots", 3.0, "Glacial Stream Placer-Gold Quills"],
+		["ancient_salvage", 3.0, "poultice", 3.0, "Dam-Breach Pre-Cataclysm Alloy Relics"],
+		["qiviut_wool", 3.0, "salt", 4.0, "Combed Musk-Ox Underdown Bale"],
+		["amber", 2.0, "spiced_chai", 4.0, "Clear Sun-Amber Resin Pieces"],
+		["birch_tar", 3.0, "salt", 3.0, "Waterproofing Birch-Tar Tubes"],
+		["ivanchai", 5.0, "rice", 5.0, "Pressed Ivanchai Brick Bundle"],
+		["placer_gold", 2.0, "brass_optics", 1.0, "Nugget-Vial & Quartz Specimen"],
+		["ancient_salvage", 4.0, "fine_tools", 2.0, "Salvaged Titanium-Bronze Instrument Casing"],
+	]
+	var cairns_arr: Array = (town.get("moot_cairn_nodes") as Array) if (town != null and "moot_cairn_nodes" in town) else []
+	for si: int in range(12):
+		var sd: Array = slab_defs[si % slab_defs.size()] as Array
+		var cd: Dictionary = (cairns_arr[si] as Dictionary) if (si < cairns_arr.size() and cairns_arr[si] is Dictionary) else {}
+		var cairn_n: Node3D = cd.get("root", null) as Node3D if cd.has("root") else ((cairns_arr[si] as Node3D) if (si < cairns_arr.size() and cairns_arr[si] is Node3D) else null)
+		var sq_mount_n: Node3D = cd.get("sasquatch_mount", null) as Node3D
+		var tn_mount_n: Node3D = cd.get("town_mount", null) as Node3D
+		var c_pos: Vector3 = (cd.get("pos", cairn_n.position) as Vector3) if cairn_n != null else Vector3(-129.0, 2.50, 145.0 + float(si) * 2.2)
+		if cairn_n != null:
+			var rec_m: Dictionary = (cairn_n.get_meta("krator_piece_record", {}) as Dictionary).duplicate()
+			rec_m["sim_moot_slab_idx"] = si
+			cairn_n.set_meta("krator_piece_record", rec_m)
+			for ch_m: Node in cairn_n.find_children("*", "MeshInstance3D", true, false):
+				ch_m.set_meta("krator_piece_record", rec_m)
+			var area_m := Area3D.new()
+			area_m.name = "MootSlabPickArea"
+			area_m.monitoring = false
+			area_m.monitorable = false
+			area_m.set_meta("krator_piece_record", rec_m)
+			var cs_m := CollisionShape3D.new()
+			var bs_m := BoxShape3D.new()
+			bs_m.size = Vector3(1.55, 1.35, 1.55)
+			cs_m.shape = bs_m
+			cs_m.position = Vector3(0.0, 0.65, 0.0)
+			area_m.add_child(cs_m)
+			cairn_n.add_child(area_m)
+		moot_slabs.append({
+			"idx": si,
+			"id": "sw_moot_cairn_%02d" % si,
+			"title": "Silent Barter Cairn #%d — %s" % [si + 1, str(sd[4])],
+			"offer_good": str(sd[0]),
+			"offer_qty": float(sd[1]),
+			"ask_good": str(sd[2]),
+			"ask_qty": float(sd[3]),
+			"traded": false,
+			"last_moot_key": "",
+			"pos": c_pos,
+			"cairn_node": cairn_n,
+			"sasquatch_mount": sq_mount_n,
+			"town_mount": tn_mount_n,
+		})
+
+	moot_sasquatch_root = Node3D.new()
+	moot_sasquatch_root.name = "EquinoxMootSasquatchRoot"
+	moot_sasquatch_root.visible = false
+	add_child(moot_sasquatch_root)
+	_sync_moot_prop_mounts(true)
+
+
+func _ensure_moot_sasquatch_spawned() -> void:
+	if moot_sasquatch_root == null or moot_sasquatch_root.get_child_count() > 0:
+		return
+	if not KratorSimCrowdScript.has_character_pieces():
+		return
+	var sq_tiers: Array = [
+		["bone_larch_elder", "Bone-Larch Truce-Quartz Clan-Elder", {"R": "cairn_truce_clapper"}],
+		["frost_jaw_forager", "Frost-Jaw Tarn Crag Forager", {"R": "msh_khaayken_spear"}],
+		["hoar_wind_packer", "Hoar-Wind High-Pass Qiviut Packer", {"L": "feedbag"}],
+		["scree_tooth_panner", "Scree-Tooth Glacial Stream Placer-Panner", {"R": "sack"}],
+	]
+	for qi: int in range(12):
+		var sl_d: Dictionary = moot_slabs[qi]
+		var t_spec: Array = sq_tiers[qi % sq_tiers.size()] as Array
+		var sq_tier: String = str(t_spec[0])
+		var sq_role_lbl: String = str(t_spec[1])
+		var sq_hold: Dictionary = t_spec[2] as Dictionary
+		var sp_pos: Vector3 = (sl_d["pos"] as Vector3) + Vector3(-2.15, 0.0, 0.0)
+		if terrain != null:
+			sp_pos.y = float(terrain.height_at(sp_pos.x, sp_pos.z))
+		var sq_meta: Dictionary = {
+			"id": "sasquatch_trader_%02d" % qi,
+			"name": "%s #%d (Silent Moot)" % [sq_role_lbl, qi + 1],
+			"key": sq_tier,
+			"family": "Equinox Silent Moot",
+			"culture": "sasquatch",
+			"sim_moot_slab_idx": qi,
+		}
+		var holder := Node3D.new()
+		holder.name = "SasquatchTrader_%02d" % qi
+		holder.position = sp_pos
+		holder.rotation.y = PI * 0.5 + float((qi % 3) - 1) * 0.08
+		var sc_v: float = 1.34 + float(qi % 4) * 0.02
+		holder.scale = Vector3(sc_v, sc_v * 1.015, sc_v)
+		holder.set_meta("krator_piece_record", sq_meta)
+		moot_sasquatch_root.add_child(holder)
+
+		var body_s: String = "mpfb_female" if (qi % 3 == 1) else "mpfb_male"
+		var kfig := KratorSimCrowdScript.create_cached_figure(body_s)
+		holder.add_child(kfig)
+		kfig.set_process(false)
+		var sq_rec: Dictionary = KratorSimCrowdScript.build_cultural_record(14200 + qi * 53, kfig.kit, "sasquatch", sq_tier)
+		kfig.apply(sq_rec)
+		kfig.set_process(false)
+		var clean_sq_hold: Dictionary = {}
+		if not sq_hold.is_empty() and kfig.has_method("hold"):
+			for side_sq: String in ["R", "L"]:
+				var pid_sq: Variant = sq_hold.get(side_sq, null)
+				if pid_sq != null and FileAccess.file_exists("%s/pieces/props/%s.glb" % [KratorSimCrowdScript.CHAR_DIR, str(pid_sq)]):
+					clean_sq_hold[side_sq] = str(pid_sq)
+			if not clean_sq_hold.is_empty():
+				kfig.call("hold", clean_sq_hold)
+		var init_sq_clip: String = KratorSimCrowdScript._resolve_anim(kfig, "ual_arms_folded" if clean_sq_hold.is_empty() else "idle_5")
+		kfig.play(init_sq_clip)
+		kfig.cloth = false
+		kfig.step_crowd_lod(0.15 + float(qi) * 0.06)
+		for mi_sq: Node in kfig.find_children("*", "MeshInstance3D", true, false):
+			mi_sq.set_meta("krator_piece_record", sq_meta)
+		moot_sasquatch_actors.append({
+			"actor": holder,
+			"fig": kfig,
+			"acc": 0.0,
+		})
+
+
+func _sync_moot_prop_mounts(force_rebuild: bool = false) -> void:
+	var st: Dictionary = SkywatchCelestial.get_sasquatch_moot_state(_current_sky_day)
+	var active_now: bool = bool(st.get("active", false))
+	var mkey: String = "%s_%d" % [str(st.get("season", "off")), int(floorf(_current_sky_day / 180.0))]
+	if town != null and town.has_method("set_moot_active"):
+		town.call("set_moot_active", active_now)
+	if active_now:
+		_ensure_moot_sasquatch_spawned()
+	if moot_sasquatch_root != null:
+		moot_sasquatch_root.visible = active_now
+
+	for si: int in range(moot_slabs.size()):
+		var sl: Dictionary = moot_slabs[si]
+		if active_now and str(sl["last_moot_key"]) != mkey:
+			sl["last_moot_key"] = mkey
+			sl["traded"] = false
+			force_rebuild = true
+		var cn: Node3D = sl.get("cairn_node", null) as Node3D
+		if cn == null:
+			continue
+		var sq_m: Node3D = sl.get("sasquatch_mount", null) as Node3D
+		if sq_m == null:
+			sq_m = cn.get_node_or_null("SasquatchOfferMount") as Node3D
+		var tn_m: Node3D = sl.get("town_mount", null) as Node3D
+		if tn_m == null:
+			tn_m = cn.get_node_or_null("TownCounterMount") as Node3D
+		var is_traded: bool = bool(sl["traded"])
+		if sq_m != null:
+			sq_m.visible = active_now and (not is_traded)
+			if sq_m.visible:
+				var off_g: String = str(sl["offer_good"])
+				if force_rebuild or str(sq_m.get_meta("shown_good", "")) != off_g:
+					for ch: Node in sq_m.get_children():
+						ch.free()
+					if item_catalog != null:
+						var p1: Node3D = item_catalog.call("instantiate_item_prop", off_g, 0.95) as Node3D
+						p1.position = Vector3(0.0, 0.0, -0.14)
+						sq_m.add_child(p1)
+						var p2: Node3D = item_catalog.call("instantiate_item_prop", off_g, 0.85) as Node3D
+						p2.position = Vector3(0.06, 0.0, 0.16)
+						p2.rotation.y = 0.7
+						sq_m.add_child(p2)
+					sq_m.set_meta("shown_good", off_g)
+		if tn_m != null:
+			tn_m.visible = active_now and is_traded
+			if tn_m.visible:
+				var ask_g2: String = str(sl["ask_good"])
+				if force_rebuild or str(tn_m.get_meta("shown_good", "")) != ask_g2:
+					for ch2: Node in tn_m.get_children():
+						ch2.free()
+					if item_catalog != null:
+						var q1: Node3D = item_catalog.call("instantiate_item_prop", ask_g2, 0.95) as Node3D
+						q1.position = Vector3(0.0, 0.0, -0.14)
+						tn_m.add_child(q1)
+						var q2: Node3D = item_catalog.call("instantiate_item_prop", ask_g2, 0.85) as Node3D
+						q2.position = Vector3(-0.06, 0.0, 0.16)
+						q2.rotation.y = -0.6
+						tn_m.add_child(q2)
+					tn_m.set_meta("shown_good", ask_g2)
+	moot_active = active_now
+
+
+func get_moot_slab_state(slab_idx: int) -> Dictionary:
+	if slab_idx < 0 or slab_idx >= moot_slabs.size():
+		return {}
+	var sl: Dictionary = moot_slabs[slab_idx]
+	var st: Dictionary = SkywatchCelestial.get_sasquatch_moot_state(_current_sky_day)
+	var stks: Dictionary = get_warehouse_stocks()
+	var ask_g: String = str(sl["ask_good"])
+	var ask_q: float = float(sl["ask_qty"])
+	var town_av: float = float(stks.get(ask_g, 0.0))
+	return {
+		"idx": slab_idx,
+		"title": str(sl["title"]),
+		"moot_active": bool(st.get("active", false)),
+		"season_label": str(st.get("label", "Off-Season")),
+		"moot_day_num": int(st.get("day_index", 0)),
+		"offer_good": str(sl["offer_good"]),
+		"offer_label": str(GOOD_LABELS.get(str(sl["offer_good"]), str(sl["offer_good"]))),
+		"offer_qty": float(sl["offer_qty"]),
+		"ask_good": ask_g,
+		"ask_label": str(GOOD_LABELS.get(ask_g, ask_g)),
+		"ask_qty": ask_q,
+		"town_available": town_av,
+		"traded": bool(sl["traded"]),
+		"can_barter": bool(st.get("active", false)) and (not bool(sl["traded"])) and town_av >= ask_q + 1.0,
+	}
+
+
+func execute_moot_slab_barter(slab_idx: int) -> Dictionary:
+	var info: Dictionary = get_moot_slab_state(slab_idx)
+	if info.is_empty() or not bool(info.get("moot_active", false)):
+		return {"ok": false, "message": "The Silent Cairn Meadow is between equinox moots—only bare larch lodge frames stand until the next Equinox."}
+	if bool(info.get("traded", false)):
+		return {"ok": false, "message": "This quartz cairn slab's silent exchange has already been sealed for the current Equinox Moot."}
+	var sl: Dictionary = moot_slabs[slab_idx]
+	var ask_g: String = str(sl["ask_good"])
+	var ask_q: float = float(sl["ask_qty"])
+	var off_g: String = str(sl["offer_good"])
+	var off_q: float = float(sl["offer_qty"])
+	if float(info.get("town_available", 0.0)) + 0.05 < ask_q:
+		return {"ok": false, "message": "Town warehouses lack enough %s (need %.0f units) to match the Sasquatch cairn offer." % [str(GOOD_LABELS.get(ask_g, ask_g)), ask_q]}
+	var export_stores: Array = ["sw_caravanserai", "sw_customs_warehouse", "sw_town_granary", "sw_mesa_cliff_vault"]
+	for pid_e: String in place_ids:
+		var pe: Dictionary = places[pid_e] as Dictionary
+		if (bool(pe["store"]) or not (pe["shop"] as Array).is_empty()) and not export_stores.has(pid_e):
+			export_stores.append(pid_e)
+	var exported_q: float = _book_export_from_stores(export_stores, ask_g, ask_q, 0.0)
+	if exported_q <= 0.05:
+		return {"ok": false, "message": "Town warehouses lack enough %s (need %.0f units) to match the Sasquatch cairn offer." % [str(GOOD_LABELS.get(ask_g, ask_g)), ask_q]}
+	var import_stores: Array = ["sw_caravanserai", "sw_customs_warehouse", "sw_mesa_cliff_vault", "sw_town_granary"]
+	var landed_q: float = _land_import_across_stores(import_stores, off_g, off_q)
+	sl["traded"] = true
+	metrics["moot_slab_barters"] = int(metrics["moot_slab_barters"]) + 1
+	_sync_moot_prop_mounts(true)
+	return {
+		"ok": true,
+		"exported_good": ask_g,
+		"exported_qty": exported_q,
+		"imported_good": off_g,
+		"imported_qty": landed_q,
+		"message": "Bronze witness gong struck once: laid %.0f %s on Cairn #%d and claimed %.0f %s in wordless truce!" % [
+			exported_q, str(GOOD_LABELS.get(ask_g, ask_g)), slab_idx + 1, landed_q, str(GOOD_LABELS.get(off_g, off_g))
+		],
+	}
 
 
 # ===========================================================================
@@ -2307,7 +3497,7 @@ func set_external_imports_enabled(enabled: bool) -> void:
 
 
 # ===========================================================================
-# 4. HAULING CARTS (INCLUDING MESA DOCK) & 3 EXTERNAL TRADE CARAVANS
+# 4. HAULING CARTS (INCLUDING MESA DOCK) & 5 EXTERNAL TRADE CARAVANS
 # ===========================================================================
 
 func _spawn_economy_carts_and_caravans() -> void:
@@ -2317,21 +3507,15 @@ func _spawn_economy_carts_and_caravans() -> void:
 		"sw_mesa_cliff_vault", "sw_customs_warehouse", "sw_town_granary", "sw_caravanserai",
 		"sw_mesa_cliff_vault", "sw_east_granary", "sw_customs_warehouse", "sw_town_granary",
 		"sw_mesa_cliff_vault", "sw_caravanserai", "sw_customs_warehouse", "sw_town_granary",
+		"sw_caravanserai", "sw_south_wayfarer_inn", "sw_nw_cedar_camp", "sw_east_granary",
 	]
 	for ci: int in range(NUM_CARTS):
 		var wh_id: String = home_whs[ci % home_whs.size()]
 		var wp: Vector3 = (places[wh_id] as Dictionary)["door"] as Vector3
-		var drover_spec: Dictionary = CART_DROVER_OUTFIT_ROSTER[ci % CART_DROVER_OUTFIT_ROSTER.size()]
 		carts.append({
 			"id": "cart_%02d" % ci,
-			"name": "Guild Hauling Handcart #%d" % (ci + 1),
+			"name": "Guild Hauling Cart #%d" % (ci + 1),
 			"home_wh": wh_id,
-			"drover_people": str(drover_spec.get("people", "northern_pass_caravaneers")),
-			"drover_tier": str(drover_spec.get("tier", "cempu_yak_teamster")),
-			"drover_role": str(drover_spec.get("role", "Cempu Yak-Teamster")),
-			"drover_hold": (drover_spec.get("hold", {}) as Dictionary).duplicate(true),
-			"drover_scale": float(drover_spec.get("scale", 1.0)),
-			"drover_col": drover_spec.get("col", Color(0.72, 0.58, 0.34)) as Color,
 			"state": "idle",
 			"good": "",
 			"qty": 0.0,
@@ -2346,36 +3530,28 @@ func _spawn_economy_carts_and_caravans() -> void:
 			"path_snaps": [],
 			"path_cum": PackedFloat32Array(),
 			"path_total_m": 0.0,
-			"pos": wp + Vector3(float(ci % 3 - 1) * 1.6, 0.0, 1.5),
+			"pos": wp,
+			"last_pos": wp,
 			"yaw": 0.0,
 			"moving": false,
 		})
 
-	# 3 Canonical External Convoys:
-	# 0 = Raja's Royal Subsidy Convoy (`port_south_highway <-> sw_mesa_cliff_vault` ground-level Mesa Basement dock!)
-	# 1 = Roketstad & Ardent Precision Guild Caravan (`port_south_highway <-> sw_customs_warehouse`)
-	# 2 = Boatmurder & Sasquatch Frontier Convoy (`port_north_frontier <-> sw_caravanserai`)
+	# 5 Canonical External Convoys:
 	var cv_defs: Array = [
 		["caravan_0", "Raja's Royal Subsidy Convoy", "royal_subsidy", "port_south_highway", "sw_mesa_cliff_vault", "rice", 15.0],
-		["caravan_1", "Roketstad & Ardent Precision Guild Caravan", "precision_guild", "port_south_highway", "sw_customs_warehouse", "lens_blanks", 55.0],
-		["caravan_2", "Boatmurder & Sasquatch Frontier Convoy", "north_frontier", "port_north_frontier", "sw_caravanserai", "qiviut_wool", 95.0],
+		["caravan_1", "Roketstad & Ardent Precision Guild Caravan", "precision_guild", "port_south_highway", "sw_customs_warehouse", "lens_blanks", 42.0],
+		["caravan_2", "Boatmurder & Sasquatch Frontier Convoy", "north_frontier", "port_north_frontier", "sw_caravanserai", "qiviut_wool", 68.0],
+		["caravan_3", "Izani & Two-Horns Silk-Spice Convoy", "izani_caravan", "port_south_highway", "sw_south_wayfarer_inn", "tea_leaves", 96.0],
+		["caravan_4", "Oidong Historian & Taiga Amber Courier", "historian_courier", "port_north_frontier", "sw_caravanserai", "birch_tar", 124.0],
 	]
 	for k_i: int in range(cv_defs.size()):
 		var cd: Array = cv_defs[k_i] as Array
 		var port_id: String = str(cd[3])
 		var port_p: Vector3 = (places[port_id] as Dictionary)["door"] as Vector3
-		var c_kind_s: String = str(cd[2])
-		var esc_roster: Array = CARAVAN_ESCORT_OUTFIT_ROSTER.get(c_kind_s, CARAVAN_ESCORT_OUTFIT_ROSTER["royal_subsidy"]) as Array
-		var esc_summary := PackedStringArray()
-		for es_v: Variant in esc_roster:
-			var es_d: Dictionary = es_v as Dictionary
-			esc_summary.append("%s (%s)" % [str(es_d.get("role", "")), str(es_d.get("tier", ""))])
 		caravans.append({
 			"id": str(cd[0]),
 			"name": str(cd[1]),
-			"convoy_kind": c_kind_s,
-			"escort_roster": esc_roster.duplicate(true),
-			"escort_labels": ", ".join(esc_summary),
+			"convoy_kind": str(cd[2]),
 			"port_id": port_id,
 			"depot_id": str(cd[4]),
 			"state": "away",
@@ -2479,18 +3655,29 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 	var hr_now: float = fposmod(hour_val, 24.0)
 	var wday: int = posmod(int(floorf(day_val)), 7)
 
+	for hh_r: Dictionary in households:
+		hh_r["active_shopper_idx"] = -1
+	for ci_clr: int in range(citizens.size()):
+		citizens[ci_clr]["at_eyepiece"] = false
+
 	for ci: int in range(citizens.size()):
 		var c: Dictionary = citizens[ci]
 		var needs: Dictionary = c["needs"] as Dictionary
 		var since_morn: float = fposmod(hr_now - 6.5, 24.0)
+		var shift_j: String = str(c["shift"])
 		if bool(c.get("is_hero", false)):
 			needs["eat"] = clampf(16.0 + fmod(since_morn, 6.5) * 5.2, 8.0, 48.0)
 			needs["drink"] = clampf(14.0 + fmod(since_morn, 4.5) * 6.5, 8.0, 48.0)
 			needs["sleep"] = 18.0 if (hr_now >= 8.0 and hr_now < 23.8) else 34.0
+		elif shift_j == "night":
+			var since_eve: float = fposmod(hr_now - 17.0, 24.0)
+			needs["eat"] = clampf(18.0 + fmod(since_eve, 7.5) * 7.0 + float(ci % 11), 8.0, 66.0)
+			needs["drink"] = clampf(14.0 + fmod(since_eve, 4.5) * 9.0 + float(ci % 9), 8.0, 64.0)
+			needs["sleep"] = clampf(10.0 + since_eve * 3.4, 6.0, 68.0) if (hr_now >= 16.5 or hr_now < 9.0) else clampf(60.0 - (hr_now - 9.0) * 7.5, 8.0, 70.0)
 		else:
 			needs["eat"] = clampf(18.0 + fmod(since_morn, 7.5) * 7.2 + float(ci % 11), 8.0, 68.0)
 			needs["drink"] = clampf(14.0 + fmod(since_morn, 4.5) * 9.5 + float(ci % 9), 8.0, 66.0)
-			needs["sleep"] = clampf(10.0 + since_morn * 4.2, 6.0, 82.0) if (hr_now >= 6.0 and hr_now < 22.5) else clampf(58.0 - fposmod(hr_now - 22.5, 24.0) * 6.5, 10.0, 72.0)
+			needs["sleep"] = clampf(8.0 + since_morn * 3.4, 6.0, 68.0) if (hr_now >= 6.0 and hr_now < 22.2) else clampf(58.0 - fposmod(hr_now - 22.2, 24.0) * 7.5, 8.0, 70.0)
 
 		var decision: Dictionary = _choose_next_task(c, hr_now, wday, true)
 		_assign_task(c, decision, sim_minute, true)
@@ -2504,24 +3691,24 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 			_dispatch_idle_cart(ct, sim_minute + float(ki) * 0.4, true)
 
 	if not caravans.is_empty():
-		var cv0: Dictionary = caravans[0]
-		if imports_enabled:
-			cv0["visible"] = true
-			cv0["good"] = "rice"
-			cv0["qty"] = 52.0
-			_route_vehicle(cv0, str(cv0["port_id"]), str(cv0["depot_id"]), sim_minute, CART_M_PER_MIN * 0.92)
-			var cv_span: float = float(cv0["travel_end_min"]) - float(cv0["travel_start_min"])
-			cv0["travel_start_min"] = sim_minute - cv_span * 0.58
-			cv0["travel_end_min"] = float(cv0["travel_start_min"]) + cv_span
-			cv0["state"] = "inbound"
-		else:
-			cv0["visible"] = false
-			cv0["state"] = "away"
-		for cvi: int in range(1, caravans.size()):
+		for cvi: int in range(caravans.size()):
 			var cv_o: Dictionary = caravans[cvi]
-			cv_o["visible"] = false
-			cv_o["state"] = "away"
-			cv_o["next_event_min"] = sim_minute + float(cvi * 28)
+			if imports_enabled and (cvi == 0 or cvi == 2):
+				cv_o["visible"] = true
+				cv_o["good"] = "rice" if cvi == 0 else "qiviut_wool"
+				cv_o["qty"] = 52.0 if cvi == 0 else 36.0
+				_route_vehicle(cv_o, str(cv_o["port_id"]), str(cv_o["depot_id"]), sim_minute, CART_M_PER_MIN * 0.92)
+				var cv_span: float = float(cv_o["travel_end_min"]) - float(cv_o["travel_start_min"])
+				var frac_cv: float = 0.58 if cvi == 0 else 0.72
+				cv_o["travel_start_min"] = sim_minute - cv_span * frac_cv
+				cv_o["travel_end_min"] = float(cv_o["travel_start_min"]) + cv_span
+				cv_o["state"] = "inbound"
+			else:
+				cv_o["visible"] = false
+				cv_o["state"] = "away"
+				cv_o["next_event_min"] = sim_minute + float(cvi * 24)
+	_sync_moot_prop_mounts(false)
+	_sync_rentable_beds_occupancy(hr_now)
 	_evaluate_all_poses(sim_minute)
 	_refresh_summary_metrics()
 
@@ -2553,6 +3740,17 @@ func _step_slice(dt_m: float) -> void:
 		var arrived: bool = sim_minute >= float(c["travel_end_min"])
 		var cur_act: String = str(c["act"])
 
+		# Wake rested day-shift citizens promptly at daybreak (`05:45..06:30`) so morning workers do not oversleep past 06:00!
+		if cur_act == "SLEEP" and arrived and not bool(c.get("is_hero", false)):
+			var sh_w: String = str(c["shift"])
+			var awake_win: bool = (hr_now >= 16.6 or hr_now < 8.5) if sh_w == "night" else (hr_now >= 5.75 and hr_now < 21.8)
+			if awake_win and float((c["needs"] as Dictionary)["sleep"]) <= 28.0:
+				_complete_current_task(c, sim_minute)
+				var wake_dec: Dictionary = _choose_next_task(c, hr_now, wday, false)
+				_assign_task(c, wake_dec, sim_minute, false)
+				_recompute_citizen_mood(c, sim_minute)
+				continue
+
 		if cur_act == "WORK" and arrived and float((c["needs"] as Dictionary)["drink"]) >= 68.0 and float(c.get("porter_cargo_qty", 0.0)) <= 0.0:
 			var well_id: String = _nearest_place_with_activity(c["pos"] as Vector3, "DRINK", hr_now)
 			if well_id != "":
@@ -2577,6 +3775,8 @@ func _step_slice(dt_m: float) -> void:
 	if day_bucket != _last_day_bucket:
 		_last_day_bucket = day_bucket
 		_tick_daily_wear_payroll_and_loyalty()
+		_tick_daily_social_lifecycle()
+		_sync_moot_prop_mounts(false)
 
 	_tick_carts_and_caravans(sim_minute)
 
@@ -2587,6 +3787,8 @@ func _drift_needs_and_relief(c: Dictionary, dt_m: float) -> void:
 	var arrived: bool = sim_minute >= float(c["travel_end_min"])
 
 	for nk: String in NEED_KEYS:
+		if nk == "sleep" and act == "SLEEP" and arrived:
+			continue
 		var rate: float = float(NEED_RATES_PER_MIN[nk])
 		if nk == "drink" and act == "WORK":
 			rate *= 1.32
@@ -2597,8 +3799,8 @@ func _drift_needs_and_relief(c: Dictionary, dt_m: float) -> void:
 
 	match act:
 		"SLEEP":
-			needs["sleep"] = maxf(0.0, float(needs["sleep"]) - 0.34 * dt_m)
-			needs["relax"] = maxf(0.0, float(needs["relax"]) - 0.12 * dt_m)
+			needs["sleep"] = maxf(0.0, float(needs["sleep"]) - 0.52 * dt_m)
+			needs["relax"] = maxf(0.0, float(needs["relax"]) - 0.18 * dt_m)
 		"EAT":
 			needs["eat"] = maxf(0.0, float(needs["eat"]) - 2.6 * dt_m)
 			needs["drink"] = maxf(0.0, float(needs["drink"]) - 1.2 * dt_m)
@@ -2723,6 +3925,9 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 				c["carrying_qty"] = got_p
 				_citizen_spend_internal(c, 1.2)
 		needs["material"] = maxf(0.0, float(needs["material"]) - 38.0)
+		var hh_done: int = int(c.get("household_id", -1))
+		if hh_done >= 0 and hh_done < households.size() and int((households[hh_done] as Dictionary).get("active_shopper_idx", -1)) == int(c["idx"]):
+			(households[hh_done] as Dictionary)["active_shopper_idx"] = -1
 		c["errand_kind"] = ""
 		metrics["errands_completed"] = int(metrics["errands_completed"]) + 1
 	elif act == "SLEEP":
@@ -3010,10 +4215,10 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 
 	if hk == "phil":
 		var phil_sleep_hr: bool = (hr_now >= 2.25 and hr_now < 8.0)
-		if phil_sleep_hr or float(needs["sleep"]) >= 80.0:
+		if phil_sleep_hr or float(needs["sleep"]) >= 86.0:
 			return {
 				"act": "SLEEP", "place_id": "sw_chai_tavern", "dur": 95.0,
-				"custom_spot": Vector3(-31.20, 3.43, 211.20), "exact_spot": true, "exact_y": true,
+				"custom_spot": Vector3(-31.50, 3.89, 213.00), "exact_spot": true, "exact_y": true, "bed_slot_pref": 1,
 			}
 		if float(needs["drink"]) >= 58.0:
 			var drink_tavern: bool = (int(sim_minute) % 3 != 0) and (hr_now >= 6.0 and hr_now < 23.9)
@@ -3079,10 +4284,10 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 
 	if hk == "barista":
 		var chotu_sleep_hr: bool = (hr_now >= 23.4 or hr_now < 6.3)
-		if chotu_sleep_hr or float(needs["sleep"]) >= 78.0:
+		if chotu_sleep_hr or float(needs["sleep"]) >= 86.0:
 			return {
 				"act": "SLEEP", "place_id": "sw_chai_tavern", "dur": 95.0,
-				"custom_spot": Vector3(-31.80, 3.43, 209.80), "exact_spot": true, "exact_y": true,
+				"custom_spot": Vector3(-31.50, 3.89, 210.80), "exact_spot": true, "exact_y": true, "bed_slot_pref": 0,
 			}
 		if float(needs["drink"]) >= 64.0 and not initial_snap:
 			return {"act": "DRINK", "place_id": "sw_well_north", "dur": 12.0}
@@ -3094,10 +4299,10 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"act": "WORK",
 				"place_id": "sw_chai_tavern",
 				"dur": 55.0,
-				"custom_spot": Vector3(-33.70, 3.43, 218.76),
+				"custom_spot": Vector3(-33.70, 3.43, 219.76),
 				"exact_spot": true,
 				"exact_y": true,
-				"look_target": Vector3(-33.70, 3.43, 215.50),
+				"look_target": Vector3(-33.70, 3.43, 216.50),
 			}
 		if float(needs["material"]) >= 45.0 and hr_now >= 7.5 and hr_now < 19.2:
 			return {"act": "BUY", "place_id": "sw_shop_spice", "dur": 18.0, "errand_kind": "browse", "errand_good": "spiced_chai"}
@@ -3174,23 +4379,32 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 	var wid: String = str(c["work_id"])
 	var is_dep: bool = bool(c["dependant"])
 	var shift_s: String = str(c["shift"])
+	var c_idx: int = int(c["idx"])
 
 	var is_sleep_hours: bool = (hr_now >= 9.0 and hr_now < 16.5) if shift_s == "night" else (hr_now >= 22.2 or hr_now < 5.6)
-	if is_sleep_hours or float(needs["sleep"]) >= 76.0:
-		return {"act": "SLEEP", "place_id": hid, "dur": 120.0 if initial_snap else 95.0, "errand_kind": "", "errand_good": ""}
+	if is_sleep_hours or float(needs["sleep"]) >= 92.0:
+		var sleep_dur: float = 110.0 if initial_snap else 85.0
+		if shift_s != "night" and hr_now < 5.6:
+			sleep_dur = clampf((5.80 - hr_now) * 60.0, 20.0, 85.0)
+		return {"act": "SLEEP", "place_id": hid, "dur": sleep_dur, "errand_kind": "", "errand_good": ""}
 
 	if float(needs["drink"]) >= 66.0:
-		var w_pl: String = _nearest_place_with_activity(cur_pos, "DRINK", hr_now)
+		var w_pl: String = _nearest_place_with_activity(cur_pos, "DRINK", hr_now, false, c_idx)
 		if w_pl != "":
 			return {"act": "DRINK", "place_id": w_pl, "dur": 14.0, "errand_kind": "", "errand_good": ""}
 
+	# Phase B: Shared Household Suppers (`18:00–20:00`) draw co-resident kin home to dine together!
+	var supper_window: bool = (hr_now >= 18.0 and hr_now < 20.0)
 	var meal_time: bool = (hr_now >= 5.6 and hr_now < 7.6) or (hr_now >= 18.0 and hr_now < 20.6)
+	if (supper_window and float(needs["eat"]) >= 26.0 and _household_food_days(hid) > 0.35 and shift_s != "late" and shift_s != "night"):
+		return {"act": "EAT", "place_id": hid, "dur": 28.0, "errand_kind": "", "errand_good": ""}
+
 	if float(needs["eat"]) >= 56.0 or (meal_time and float(needs["eat"]) >= 34.0):
 		var food_days: float = _household_food_days(hid)
-		var eat_out_roll: bool = ((int(c["seed"]) + int(sim_minute)) % 5 == 0) and hr_now >= 7.0 and hr_now < 22.0
+		var eat_out_roll: bool = ((int(c["seed"]) + int(sim_minute)) % 5 == 0) and hr_now >= 7.0 and hr_now < 22.0 and str(c.get("age_bracket", "adult")) != "child"
 		if food_days > 0.35 and not eat_out_roll:
 			return {"act": "EAT", "place_id": hid, "dur": 26.0, "errand_kind": "", "errand_good": ""}
-		var tavern_id: String = _nearest_place_with_activity(cur_pos, "EAT", hr_now, true)
+		var tavern_id: String = _nearest_place_with_activity(cur_pos, "EAT", hr_now, true, c_idx)
 		if tavern_id != "":
 			return {"act": "EAT", "place_id": tavern_id, "dur": 28.0, "errand_kind": "", "errand_good": ""}
 		return {"act": "EAT", "place_id": hid, "dur": 24.0, "errand_kind": "", "errand_good": ""}
@@ -3207,15 +4421,28 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 				return _choose_porter_work_task(c, initial_snap)
 			return {"act": "WORK", "place_id": wid, "dur": 75.0, "errand_kind": "", "errand_good": ""}
 
-	if hr_now >= 7.0 and hr_now < 19.2:
+	# Phase B: One-Shopper Delegated Household `BUY` Errand (`active_shopper_idx`) — children never shop alone!
+	if hr_now >= 7.0 and hr_now < 19.2 and str(c.get("age_bracket", "adult")) != "child":
 		if _household_food_days(hid) < 1.8:
-			var f_shop: String = _find_shop_selling("flatbread", cur_pos)
-			if f_shop != "":
-				return {"act": "BUY", "place_id": f_shop, "dur": 22.0, "errand_kind": "food", "errand_good": "flatbread"}
+			var hh_i: int = int(c.get("household_id", -1))
+			var can_shop: bool = true
+			if hh_i >= 0 and hh_i < households.size():
+				var cur_sh: int = int((households[hh_i] as Dictionary).get("active_shopper_idx", -1))
+				if cur_sh >= 0 and cur_sh != c_idx and cur_sh < citizens.size() and str(citizens[cur_sh]["act"]) == "BUY":
+					can_shop = false
+			if can_shop:
+				var f_shop: String = _find_shop_selling("flatbread", cur_pos)
+				if f_shop != "":
+					if hh_i >= 0 and hh_i < households.size():
+						(households[hh_i] as Dictionary)["active_shopper_idx"] = c_idx
+					return {"act": "BUY", "place_id": f_shop, "dur": 22.0, "errand_kind": "food", "errand_good": "flatbread"}
 		if float(c["clothes_wear"]) >= 0.88:
 			var c_shop: String = _find_shop_selling("cloth", cur_pos)
 			if c_shop != "":
 				return {"act": "BUY", "place_id": c_shop, "dur": 20.0, "errand_kind": "clothes", "errand_good": "cloth"}
+
+	if is_moot_active() and hr_now >= 8.0 and hr_now < 18.2 and str(c.get("age_bracket", "adult")) != "child" and (c_idx + int(floorf(sim_minute / 45.0))) % 19 == 0:
+		return {"act": "CONTEMPLATE", "place_id": "sw_moot_witness_pavilion", "dur": 30.0, "errand_kind": "", "errand_good": ""}
 
 	var s_soc: float = float(needs["socialize"]) * float(traits["sociable"])
 	var s_rel: float = float(needs["relax"])
@@ -3230,22 +4457,37 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 	if s_rel > best_sc:
 		best_sc = s_rel
 		best_act = "RELAX"
-	if s_mat > best_sc and hr_now >= 7.5 and hr_now < 19.0:
+	if s_mat > best_sc and hr_now >= 7.5 and hr_now < 19.0 and str(c.get("age_bracket", "adult")) != "child":
 		best_act = "BUY"
 
-	var free_pl: String = _nearest_place_with_activity(cur_pos, best_act, hr_now, best_act != "RELAX")
+	var free_pl: String = _nearest_place_with_activity(cur_pos, best_act, hr_now, best_act != "RELAX", c_idx)
 	if free_pl == "":
 		free_pl = hid
 		best_act = "RELAX"
 	return {"act": best_act, "place_id": free_pl, "dur": 38.0, "errand_kind": "browse" if best_act == "BUY" else "", "errand_good": ""}
 
 
-func _nearest_place_with_activity(from_pos: Vector3, act: String, hr_now: float, prefer_public: bool = false) -> String:
+func _nearest_place_with_activity(from_pos: Vector3, act: String, hr_now: float, prefer_public: bool = false, cit_idx: int = -1) -> String:
 	var list_p: Array = _places_by_act.get(act, []) as Array
 	var best_id: String = ""
 	var best_score: float = 1e12
+	var pos_venues: Dictionary = {}
+	var neg_venues: Dictionary = {}
+	if cit_idx >= 0 and cit_idx < citizens.size() and act in ["SOCIALIZE", "RELAX", "EAT", "DRINK"]:
+		for td: Dictionary in (citizens[cit_idx]["ties"] as Array):
+			var nb_i: int = int(td["target_idx"])
+			if nb_i < 0 or nb_i >= citizens.size():
+				continue
+			var nb_pl: String = str(citizens[nb_i]["place_id"])
+			var tk: String = str(td["kind"])
+			if tk in ["rival", "grudge"]:
+				neg_venues[nb_pl] = true
+			elif tk in ["spouse", "best_friend", "sweetheart", "drinking_companion", "friend"]:
+				pos_venues[nb_pl] = true
 	for pid_v: Variant in list_p:
 		var pid: String = str(pid_v)
+		if pid == "sw_moot_witness_pavilion" and not is_moot_active():
+			continue
 		var p: Dictionary = places[pid] as Dictionary
 		if prefer_public and str(p["kind"]) == "home":
 			continue
@@ -3255,8 +4497,13 @@ func _nearest_place_with_activity(from_pos: Vector3, act: String, hr_now: float,
 		var dp: Vector3 = p["door"] as Vector3
 		var d: float = from_pos.distance_to(dp) + absf(from_pos.y - dp.y) * 2.2
 		var jitter: float = fposmod(sin(float(p["hash_f"]) * 0.013 + sim_minute * 0.07) * 437.5, 18.0)
-		if d + jitter < best_score:
-			best_score = d + jitter
+		var sc: float = d + jitter
+		if pos_venues.has(pid):
+			sc /= 2.4
+		if neg_venues.has(pid):
+			sc *= 4.0
+		if sc < best_score:
+			best_score = sc
 			best_id = pid
 	return best_id
 
@@ -3290,10 +4537,31 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	c["act"] = str(dec["act"])
 	c["errand_kind"] = str(dec.get("errand_kind", ""))
 	c["errand_good"] = str(dec.get("errand_good", ""))
+	c["bed_slot_pref"] = int(dec.get("bed_slot_pref", -1))
 	c["exact_spot"] = bool(dec.get("exact_spot", false))
 	c["exact_y"] = bool(dec.get("exact_y", false)) or bool(dst_p.get("subterranean", false))
 	c["has_look_target"] = dec.get("look_target") is Vector3
 	c["look_target"] = (dec["look_target"] as Vector3) if bool(c["has_look_target"]) else Vector3.ZERO
+	c["at_eyepiece"] = false
+
+	# Position one active Summit astronomer directly at the lowered Raja's Eye eyepiece (`(0.0, 77.16, 4.26) -> (0.0, 77.16, 3.60)`) with empty hands!
+	if dst_id == "sw_summit_observatory" and str(c["act"]) == "WORK" and not has_custom and not bool(c.get("is_hero", false)):
+		var rl_s: String = str(c["role"])
+		if rl_s.contains("Astronomer") or rl_s.contains("Observer") or rl_s.contains("Sight-Keeper"):
+			var eyepiece_taken: bool = false
+			for oc_i: int in range(citizens.size()):
+				if oc_i != int(c["idx"]) and bool(citizens[oc_i].get("at_eyepiece", false)) and str(citizens[oc_i]["place_id"]) == "sw_summit_observatory" and str(citizens[oc_i]["act"]) == "WORK":
+					eyepiece_taken = true
+					break
+			if not eyepiece_taken:
+				dst_spot = Vector3(0.0, 77.16, 4.26)
+				c["exact_spot"] = true
+				c["exact_y"] = true
+				c["has_look_target"] = true
+				c["look_target"] = Vector3(0.0, 77.16, 3.60)
+				c["at_eyepiece"] = true
+			elif spots.size() > 1:
+				dst_spot = spots[1 + ((int(c["idx"]) + int(now_min)) % (spots.size() - 1))] as Vector3
 	if c.get("venues_visited") is Dictionary:
 		(c["venues_visited"] as Dictionary)[dst_id] = int((c["venues_visited"] as Dictionary).get(dst_id, 0)) + 1
 
@@ -3492,21 +4760,102 @@ func _tick_hourly_production(hrs: float) -> void:
 			_book_make(pid, og, made)
 
 
-func _tick_hourly_pilgrims(hrs: float) -> void:
-	# Astrological Pilgrim Cohort (`PLAN-PILGRIMS.md` twin): surges on special Almanac dates, spending Talents at inns & buying Almanacs!
-	var occ: Dictionary = detect_special_astrological_occasion(_current_sky_day, _current_sky_hour, _current_sky_state)
-	var pilg_cnt: int = 36 if not occ.is_empty() else 8
+func _sync_rentable_beds_occupancy(hr_now: float) -> void:
+	var occ_sky: Dictionary = detect_special_astrological_occasion(_current_sky_day, hr_now, _current_sky_state)
+	var pilg_cnt: int = 36 if not occ_sky.is_empty() else 8
 	metrics["active_pilgrims"] = pilg_cnt
+	var night_factor: float = 0.92 if (hr_now >= 20.5 or hr_now < 6.8) else 0.38
+	var caravan_guests: int = 0
+	for cv_g: Dictionary in caravans:
+		if bool(cv_g.get("visible", false)) and str(cv_g.get("state", "")) == "trading":
+			caravan_guests += 3
+	var rem_guests: int = int(roundf(float(pilg_cnt) * night_factor)) + caravan_guests
+	var lodge_order: Array[String] = [
+		"sw_pilgrim_inn", "sw_caravanserai", "sw_north_teamster_serai", "sw_south_wayfarer_inn",
+		"sw_chai_tavern", "sw_rivet_yak_tavern", "sw_visitor_residence",
+		"sw_hillside_porter_lodge", "sw_east_scribe_terrace", "sw_nw_cedar_camp",
+	]
+	var phil_sleeping_tavern: bool = citizens.size() > 0 and str(citizens[0]["act"]) == "SLEEP" and str(citizens[0]["place_id"]) == "sw_chai_tavern"
+	var tot_rent: int = 0
+	var tot_occ: int = 0
+	for pid_l: String in place_ids:
+		var pl_l: Dictionary = places[pid_l] as Dictionary
+		pl_l["rent_occ"] = 0
+		tot_rent += int(pl_l.get("rent_beds", 0))
+	if phil_sleeping_tavern and places.has("sw_chai_tavern"):
+		(places["sw_chai_tavern"] as Dictionary)["rent_occ"] = 1
+		tot_occ += 1
+	for lid: String in lodge_order:
+		if not places.has(lid) or rem_guests <= 0:
+			continue
+		var pl_h: Dictionary = places[lid] as Dictionary
+		var cap_r: int = int(pl_h.get("rent_beds", 0)) - int(pl_h.get("rent_occ", 0))
+		if cap_r <= 0:
+			continue
+		var take_r: int = mini(cap_r, maxi(1, int(ceil(float(rem_guests) * 0.55))))
+		pl_h["rent_occ"] = int(pl_h.get("rent_occ", 0)) + take_r
+		rem_guests -= take_r
+		tot_occ += take_r
+	metrics["rentable_beds_total"] = tot_rent
+	metrics["rentable_beds_occupied"] = tot_occ
+
+
+func get_rentable_beds_summary() -> Dictionary:
+	var by_place: Dictionary = {}
+	var tot_b: int = 0
+	var occ_b: int = 0
+	var inns_n: int = 0
+	var taverns_n: int = 0
+	for pid_r: String in place_ids:
+		var pr: Dictionary = places[pid_r] as Dictionary
+		var rb: int = int(pr.get("rent_beds", 0))
+		if rb <= 0:
+			continue
+		var ro: int = int(pr.get("rent_occ", 0))
+		tot_b += rb
+		occ_b += ro
+		var k_r: String = str(pr["kind"])
+		if k_r in ["inn", "caravanserai"]:
+			inns_n += 1
+		elif k_r == "tavern":
+			taverns_n += 1
+		by_place[pid_r] = {"rent_beds": rb, "rent_occ": ro, "rate": float(pr.get("rent_rate_talents", 0.20)), "kind": k_r}
+	return {
+		"total_rent_beds": tot_b,
+		"occupied_rent_beds": occ_b,
+		"inns_with_rent_beds": inns_n,
+		"taverns_with_rent_beds": taverns_n,
+		"camp_rent_beds": int((places.get("sw_nw_cedar_camp", {}) as Dictionary).get("rent_beds", 0)),
+		"by_place": by_place,
+	}
+
+
+func _tick_hourly_pilgrims(hrs: float) -> void:
+	# Astrological Pilgrim Cohort (`PLAN-PILGRIMS.md` twin): surges on special Almanac dates, renting beds at inns/taverns & buying Almanacs!
+	var hr_now: float = fposmod(sim_minute / 60.0, 24.0)
+	_sync_rentable_beds_occupancy(hr_now)
+	var pilg_cnt: int = int(metrics.get("active_pilgrims", 8))
 	if not imports_enabled:
 		return
-	var hr_now: float = fposmod(sim_minute / 60.0, 24.0)
+	var rent_rev: float = 0.0
+	if hr_now >= 20.0 or hr_now < 6.0:
+		for pid_rb: String in [
+			"sw_pilgrim_inn", "sw_caravanserai", "sw_north_teamster_serai", "sw_south_wayfarer_inn",
+			"sw_chai_tavern", "sw_rivet_yak_tavern", "sw_visitor_residence",
+			"sw_hillside_porter_lodge", "sw_east_scribe_terrace", "sw_nw_cedar_camp",
+		]:
+			if places.has(pid_rb):
+				var prb: Dictionary = places[pid_rb] as Dictionary
+				rent_rev += float(prb.get("rent_occ", 0)) * float(prb.get("rent_rate_talents", 0.20)) * (hrs / 10.0)
 	if hr_now < 7.0 or hr_now > 22.5:
+		if rent_rev > 0.01:
+			_book_money_in("market_talents", rent_rev, "pilgrim_revenue")
 		return
 	var pilg_scale: float = (float(pilg_cnt) / 36.0) * hrs
 	var ate_f: float = _draw_good_from_place_or_warehouses("sw_pilgrim_inn", "flatbread", 0.35 * pilg_scale, true)
 	var ate_c: float = _draw_good_from_place_or_warehouses("sw_chai_tavern", "spiced_chai", 0.40 * pilg_scale, true)
 	var souv_a: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 0.18 * pilg_scale, 6.0)
-	var spend_t: float = ate_f * 2.2 + ate_c * 2.6 + souv_a * 14.0
+	var spend_t: float = ate_f * 2.2 + ate_c * 2.6 + souv_a * 14.0 + rent_rev
 	if spend_t > 0.01:
 		_book_money_in("market_talents", spend_t, "pilgrim_revenue")
 
@@ -3585,7 +4934,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 		else:
 			_dispatch_idle_cart(ct, now_min, false)
 
-	# 2. Three External Trade & Royal Subsidy Caravans
+	# 2. Five External Trade & Royal Subsidy Caravans
 	for vi: int in range(caravans.size()):
 		var cv: Dictionary = caravans[vi]
 		var vst: String = str(cv["state"])
@@ -3598,7 +4947,16 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 				cv["next_event_min"] = now_min + 30.0
 				continue
 			cv["visible"] = true
-			cv["good"] = "rice" if ckind == "royal_subsidy" else ("lens_blanks" if ckind == "precision_guild" else "qiviut_wool")
+			if ckind == "royal_subsidy":
+				cv["good"] = "rice"
+			elif ckind == "precision_guild":
+				cv["good"] = "lens_blanks"
+			elif ckind == "north_frontier":
+				cv["good"] = "qiviut_wool"
+			elif ckind == "izani_caravan":
+				cv["good"] = "tea_leaves"
+			else:
+				cv["good"] = "birch_tar"
 			cv["qty"] = _cart_max_units_for_good(str(cv["good"]), CARAVAN_CAP_M3 * 0.45, CARAVAN_CAP_KG * 0.45)
 			_route_vehicle(cv, port_id, depot_id, now_min, CART_M_PER_MIN * 0.92)
 			cv["state"] = "inbound"
@@ -3610,7 +4968,16 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			cv["next_event_min"] = now_min + 38.0
 			metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
 		elif vst == "trading" and now_min >= float(cv["next_event_min"]):
-			cv["good"] = "almanacs" if ckind == "royal_subsidy" else ("brass_optics" if ckind == "precision_guild" else "flatbread")
+			if ckind == "royal_subsidy":
+				cv["good"] = "almanacs"
+			elif ckind == "precision_guild":
+				cv["good"] = "brass_optics"
+			elif ckind == "north_frontier":
+				cv["good"] = "flatbread"
+			elif ckind == "izani_caravan":
+				cv["good"] = "cloth"
+			else:
+				cv["good"] = "almanacs"
 			cv["qty"] = 18.0
 			_route_vehicle(cv, depot_id, port_id, now_min, CART_M_PER_MIN * 0.92)
 			cv["state"] = "outbound"
@@ -3618,7 +4985,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			cv["visible"] = false
 			cv["moving"] = false
 			cv["state"] = "away"
-			var cadence: float = 155.0 if ckind == "royal_subsidy" else (195.0 if ckind == "precision_guild" else 225.0)
+			var cadence: float = 145.0 if ckind == "royal_subsidy" else (180.0 if ckind == "precision_guild" else 210.0)
 			cv["next_event_min"] = now_min + cadence
 
 
@@ -3642,50 +5009,69 @@ func _land_import_across_stores(stores: Array, good_id: String, want_qty: float,
 func _execute_caravan_exchange(cv: Dictionary) -> void:
 	var ckind: String = str(cv["convoy_kind"])
 	if ckind == "royal_subsidy":
-		# 1. Raja's Royal Subsidy Convoy (`JJ1` Capital -> Ground-Level Mesa Basement Dock `sw_mesa_cliff_vault` + `sw_town_granary` + `sw_caravanserai`):
-		#    Delivers lowland Lotus-Rice, Salt, Tea, Charcoal, Cotton, Palm-Paper & Crown Treasury Stipend; collects Sacred Almanacs!
 		var sub_stores: Array = ["sw_mesa_cliff_vault", "sw_town_granary", "sw_caravanserai", "sw_mesa_provisions_cellar"]
-		_land_import_across_stores(sub_stores, "rice", 58.0)
-		_land_import_across_stores(sub_stores, "salt", 14.0)
-		_land_import_across_stores(sub_stores, "tea_leaves", 14.0)
-		_land_import_across_stores(sub_stores, "charcoal_fuel", 18.0)
-		_land_import_across_stores(sub_stores, "cotton_bale", 10.0)
-		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 6.0, 9.5)
-		_book_money_in("treasury_talents", 185.0, "subsidy_received")
+		_land_import_across_stores(sub_stores, "rice", 68.0)
+		_land_import_across_stores(sub_stores, "salt", 16.0)
+		_land_import_across_stores(sub_stores, "tea_leaves", 16.0)
+		_land_import_across_stores(sub_stores, "charcoal_fuel", 22.0)
+		_land_import_across_stores(sub_stores, "cotton_bale", 12.0)
+		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 8.0, 14.0)
+		_book_money_in("treasury_talents", 240.0, "subsidy_received")
 		_book_export_from_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "almanacs", 14.0, 6.0)
 		metrics["royal_subsidy_convoys"] = int(metrics["royal_subsidy_convoys"]) + 1
 	elif ckind == "precision_guild":
-		# 2. Roketstad & Ardent Southern Precision Guild Caravan (`sw_customs_warehouse` + `sw_mesa_cliff_vault`):
-		#    Delivers Crown-Flint Lens Blanks, Roketstad Clockwork Parts, Tempered Fine Tools & Cast Bronze; buys Collimated Brass Optics, Qiviut & Salvage!
 		var prec_stores: Array = ["sw_customs_warehouse", "sw_mesa_cliff_vault", "sw_mesa_optics_cellar"]
-		var l_lens: float = _land_import_across_stores(prec_stores, "lens_blanks", 6.5, 9.0)
-		var l_gear: float = _land_import_across_stores(prec_stores, "precision_parts", 6.0, 8.5)
-		var l_tool: float = _land_import_across_stores(prec_stores, "fine_tools", 11.0)
-		var l_brnz: float = _land_import_across_stores(prec_stores, "bronze_ingots", 12.0)
-		_land_import_across_stores(prec_stores, "charcoal_fuel", 10.0)
+		var l_lens: float = _land_import_across_stores(prec_stores, "lens_blanks", 8.0, 12.0)
+		var l_gear: float = _land_import_across_stores(prec_stores, "precision_parts", 7.5, 11.0)
+		var l_tool: float = _land_import_across_stores(prec_stores, "fine_tools", 12.0)
+		var l_brnz: float = _land_import_across_stores(prec_stores, "bronze_ingots", 14.0)
+		_land_import_across_stores(prec_stores, "charcoal_fuel", 12.0)
 		var bill: float = l_lens * 4.5 + l_gear * 5.2 + l_tool * 3.0 + l_brnz * 2.2
 		_book_money_out("treasury_talents", bill, "import_bills_paid")
-		_book_money_in("treasury_talents", 32.0, "customs_received")
+		_book_money_in("treasury_talents", 36.0, "customs_received")
 		var ex_opt: float = _book_export_from_stores(["sw_customs_warehouse", "sw_caravanserai", "sw_mesa_cliff_vault", "sw_optics_smithy"], "brass_optics", 12.0, 5.0)
 		var ex_qiv: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "qiviut_wool", 6.0, 4.0)
 		var ex_sal: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_mesa_cliff_vault"], "ancient_salvage", 6.0, 4.0)
 		var ex_plt: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_apothecary"], "poultice", 5.0, 4.0)
 		_book_money_in("market_talents", ex_opt * 12.0 + ex_qiv * 7.0 + ex_sal * 8.0 + ex_plt * 4.5, "export_revenue")
 		metrics["precision_guild_convoys"] = int(metrics["precision_guild_convoys"]) + 1
-	else:
-		# 3. Boatmurder & Sasquatch Northern Frontier Convoy (`port_north_frontier -> sw_caravanserai`):
-		#    Delivers Outer-Wall Qiviut Musk-Wool, Dam-Breach Alloy Salvage & Lung-Salt; buys Flatbread, Spiced Chai, Highland Cloth & Poultice!
+	elif ckind == "north_frontier":
 		var fr_stores: Array = ["sw_caravanserai", "sw_mesa_cliff_vault", "sw_customs_warehouse"]
-		var l_qiv: float = _land_import_across_stores(fr_stores, "qiviut_wool", 11.0)
+		var l_qiv: float = _land_import_across_stores(fr_stores, "qiviut_wool", 12.0)
 		var l_sal: float = _land_import_across_stores(fr_stores, "ancient_salvage", 10.0)
+		var l_ivc: float = _land_import_across_stores(fr_stores, "ivanchai", 10.0)
 		_land_import_across_stores(fr_stores, "salt", 8.0)
-		_book_money_out("market_talents", l_qiv * 2.2 + l_sal * 2.5, "import_bills_paid")
-		_book_money_in("treasury_talents", 24.0, "customs_received")
+		_book_money_out("market_talents", l_qiv * 2.2 + l_sal * 2.5 + l_ivc * 1.4, "import_bills_paid")
+		_book_money_in("treasury_talents", 26.0, "customs_received")
 		var ex_fb: float = _book_export_from_stores(["sw_caravanserai", "sw_shop_food", "sw_town_granary"], "flatbread", 10.0, 8.0)
 		var ex_ch: float = _book_export_from_stores(["sw_caravanserai", "sw_chai_tavern"], "spiced_chai", 9.0, 6.0)
 		var ex_cl: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "cloth", 7.0, 6.0)
 		_book_money_in("market_talents", ex_fb * 2.1 + ex_ch * 2.6 + ex_cl * 5.2, "export_revenue")
 		metrics["frontier_convoys"] = int(metrics["frontier_convoys"]) + 1
+	elif ckind == "izani_caravan":
+		var iz_stores: Array = ["sw_customs_warehouse", "sw_caravanserai", "sw_town_granary"]
+		var l_tea: float = _land_import_across_stores(iz_stores, "tea_leaves", 12.0)
+		var l_cot: float = _land_import_across_stores(iz_stores, "cotton_bale", 10.0)
+		var l_spr: float = _land_import_across_stores(iz_stores, "spirits", 8.0)
+		_land_import_across_stores(iz_stores, "rice", 32.0)
+		_book_money_out("market_talents", l_tea * 1.8 + l_cot * 2.0 + l_spr * 2.4, "import_bills_paid")
+		_book_money_in("treasury_talents", 28.0, "customs_received")
+		var ex_alm: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 8.0, 6.0)
+		var ex_amb: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "amber", 4.0, 3.0)
+		_book_money_in("market_talents", ex_alm * 11.0 + ex_amb * 9.5, "export_revenue")
+		metrics["izani_convoys"] = int(metrics["izani_convoys"]) + 1
+	else:
+		var hi_stores: Array = ["sw_caravanserai", "sw_mesa_cliff_vault", "sw_customs_warehouse"]
+		var l_tar: float = _land_import_across_stores(hi_stores, "birch_tar", 10.0)
+		var l_amb: float = _land_import_across_stores(hi_stores, "amber", 6.0)
+		var l_gld: float = _land_import_across_stores(hi_stores, "placer_gold", 4.0)
+		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 5.0, 14.0)
+		_book_money_out("treasury_talents", l_tar * 1.6 + l_amb * 3.5 + l_gld * 6.0, "import_bills_paid")
+		_book_money_in("treasury_talents", 22.0, "customs_received")
+		var ex_op2: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "brass_optics", 6.0, 5.0)
+		var ex_al2: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 6.0, 5.0)
+		_book_money_in("market_talents", ex_op2 * 12.0 + ex_al2 * 11.0, "export_revenue")
+		metrics["historian_convoys"] = int(metrics["historian_convoys"]) + 1
 
 
 func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: bool) -> void:
@@ -3833,10 +5219,86 @@ func _sample_polyline_pose(pts: Array, snaps: Array, cum: PackedFloat32Array, to
 	return {"pos": p, "yaw": yaw_r}
 
 
+func _snap_vehicle_ground_y(pos: Vector3) -> float:
+	# 1. Priory Forecourt & Mesa Cliff-Vault Freight Apron (`z = 50..103.5`)
+	if pos.x >= -33.2 and pos.x <= 8.0 and pos.z >= 77.5 and pos.z <= 103.5:
+		return 4.52
+	if pos.x > -28.0 and pos.x < -12.0 and pos.z < 78.0:
+		return 4.52
+	# 2. Masonry `SpringStreamBridge` Deck (`x in [-5.2, +5.2], z in [103.5, 166.5]`) — keeps cart wheels planted on the `4.55 m` bridge deck!
+	if absf(pos.x) <= 5.2 and pos.z >= 103.5 and pos.z <= 166.5:
+		if pos.z < 110.0:
+			return lerpf(4.52, 4.55, (pos.z - 103.5) / 6.5)
+		elif pos.z <= 154.0:
+			return 4.55
+		else:
+			var y_south: float = float(terrain.height_at(pos.x, 166.5)) if terrain != null else 2.82
+			return lerpf(4.55, y_south, (pos.z - 154.0) / 12.5)
+	if terrain != null and pos.y < 12.0:
+		return float(terrain.height_at(pos.x, pos.z))
+	return pos.y
+
+
+func _sample_vehicle_road_pitch(pos: Vector3, yaw_r: float) -> float:
+	var fwd := Vector3(sin(yaw_r), 0.0, cos(yaw_r))
+	var y_f: float = _snap_vehicle_ground_y(pos + fwd * 1.35)
+	var y_b: float = _snap_vehicle_ground_y(pos - fwd * 1.35)
+	return clampf(-atan2(y_f - y_b, 2.70), -0.26, 0.26)
+
+
+func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
+	if pid == "sw_mesa_cliff_vault":
+		var col_v: int = slot_idx % 2
+		var row_v: int = int(slot_idx / 2)
+		var pv := Vector3(-20.6 if col_v == 0 else -13.2, 4.52, 84.5 + float(row_v) * 6.8)
+		pv.y = _snap_vehicle_ground_y(pv)
+		return {"pos": pv, "yaw": PI}
+	elif pid == "sw_customs_warehouse":
+		var pc := Vector3(90.0, 2.8, 284.5 + float(slot_idx) * 7.0)
+		pc.y = _snap_vehicle_ground_y(pc)
+		return {"pos": pc, "yaw": 0.0}
+	elif pid == "sw_caravanserai":
+		var ps := Vector3(85.0, 2.8, 218.5 + float(slot_idx) * 7.0)
+		ps.y = _snap_vehicle_ground_y(ps)
+		return {"pos": ps, "yaw": 0.0}
+	elif pid == "sw_town_granary":
+		var pt := Vector3(-95.2, 2.8, 284.5 + float(slot_idx) * 7.0)
+		pt.y = _snap_vehicle_ground_y(pt)
+		return {"pos": pt, "yaw": 0.0}
+	elif pid == "sw_east_granary":
+		var pe := Vector3(174.0 + float(slot_idx) * 7.0, 2.0, 276.0)
+		pe.y = _snap_vehicle_ground_y(pe)
+		return {"pos": pe, "yaw": PI * 0.5}
+	elif pid == "sw_south_wayfarer_inn":
+		var hx_s: float = SkywatchTerrainFlora.highway_center_x(358.0)
+		var pk := Vector3(hx_s - 6.4, 2.2, 350.5 + float(slot_idx) * 7.0)
+		pk.y = _snap_vehicle_ground_y(pk)
+		return {"pos": pk, "yaw": 0.0}
+	elif pid == "sw_nw_cedar_camp":
+		var pnw := Vector3(-69.5, 2.45, 136.5 + float(slot_idx) * 7.0)
+		pnw.y = _snap_vehicle_ground_y(pnw)
+		return {"pos": pnw, "yaw": 0.0}
+	elif pid == "sw_optics_smithy":
+		var pop := Vector3(2.8, 2.8, 182.0 + float(slot_idx) * 6.8)
+		pop.y = _snap_vehicle_ground_y(pop)
+		return {"pos": pop, "yaw": 0.0}
+	var nav_id_f: String = str((places.get(pid, {}) as Dictionary).get("nav_id", ""))
+	var road_id: String = _nearest_nav_node((nav_nodes[nav_id_f] as Dictionary)["pos"] as Vector3, true) if nav_nodes.has(nav_id_f) else "tw_m_234"
+	var road_p: Vector3 = (nav_nodes.get(road_id, {"pos": Vector3(0.0, 2.8, 234.0)}) as Dictionary)["pos"] as Vector3
+	var pg := Vector3(road_p.x + 2.2, road_p.y, road_p.z + float(slot_idx) * 6.8)
+	pg.y = _snap_vehicle_ground_y(pg)
+	return {"pos": pg, "yaw": 0.0}
+
+
 func _evaluate_all_poses(motion_min: float) -> void:
 	var outdoor_cnt: int = 0
+	var used_bed_slots: Dictionary = {} # place_id -> PackedByteArray
+	var social_at_place: Dictionary = {} # place_id -> Array[int]
+
 	for ci: int in range(citizens.size()):
 		var c: Dictionary = citizens[ci]
+		c["conv_partner_idx"] = -1
+		c["conv_listener"] = false
 		var t0: float = float(c["travel_start_min"])
 		var t1: float = float(c["travel_end_min"])
 		var pts: Array = c["path_pts"] as Array
@@ -3844,6 +5306,14 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			var u: float = clampf((motion_min - t0) / (t1 - t0), 0.0, 1.0)
 			var smp: Dictionary = _sample_polyline_pose(pts, c["path_snaps"] as Array, c["path_cum"] as PackedFloat32Array, float(c["path_total_m"]), u)
 			var lane_off: float = (float(ci % 5) - 2.0) * 0.30
+			# Phase C: Side-by-side `0.75 m` walking pairs when kin/friends walk toward the same venue!
+			for td_w: Dictionary in (c["ties"] as Array):
+				var nb_w: int = int(td_w["target_idx"])
+				if nb_w >= 0 and nb_w < citizens.size() and str(td_w["kind"]) not in ["rival", "grudge"]:
+					var cw: Dictionary = citizens[nb_w]
+					if bool(cw["moving"]) and str(cw["place_id"]) == str(c["place_id"]):
+						lane_off = -0.38 if ci < nb_w else 0.38
+						break
 			var yw: float = float(smp["yaw"])
 			var side_v := Vector3(cos(yw) * lane_off, 0.0, -sin(yw) * lane_off)
 			c["pos"] = (smp["pos"] as Vector3) + side_v
@@ -3855,10 +5325,47 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			var pid: String = str(c["place_id"])
 			var p: Dictionary = places[pid] as Dictionary
 			var sp: Vector3 = c["spot"] as Vector3
+			var act_s: String = str(c["act"])
+			if act_s == "SLEEP":
+				var bspots: Array = p.get("bed_spots", []) as Array
+				var claimed_slot: int = -1
+				if not bspots.is_empty():
+					if not used_bed_slots.has(pid):
+						var u_arr := PackedByteArray()
+						u_arr.resize(bspots.size())
+						used_bed_slots[pid] = u_arr
+					var used_arr: PackedByteArray = used_bed_slots[pid] as PackedByteArray
+					var pref_i: int = int(c.get("bed_slot_pref", -1))
+					if pref_i >= 0 and pref_i < bspots.size() and used_arr[pref_i] == 0:
+						claimed_slot = pref_i
+					else:
+						var base_bi: int = posmod(int(c["idx"]), bspots.size())
+						for step_b: int in range(bspots.size()):
+							var try_bi: int = (base_bi + step_b) % bspots.size()
+							if used_arr[try_bi] == 0:
+								claimed_slot = try_bi
+								break
+					if claimed_slot >= 0:
+						used_arr[claimed_slot] = 1
+						used_bed_slots[pid] = used_arr
+				if claimed_slot >= 0:
+					var bs: Array = bspots[claimed_slot] as Array
+					c["pos"] = bs[0] as Vector3
+					c["yaw"] = float(bs[1])
+					c["exact_y"] = true
+					c["moving"] = false
+					c["hidden"] = false
+					outdoor_cnt += 1
+				else:
+					c["pos"] = sp
+					c["moving"] = false
+					c["hidden"] = true
+				continue
+
 			var is_ind: bool = bool(p["indoor"]) and not bool(p["walkable_interior"])
-			var hide_inside: bool = (not bool(c.get("is_hero", false))) and is_ind and (str(c["act"]) == "SLEEP" or (str(p["kind"]) == "home" and int(c["idx"]) % 3 != 0))
+			var hide_inside: bool = (not bool(c.get("is_hero", false))) and is_ind and (str(p["kind"]) == "home" and int(c["idx"]) % 3 != 0)
 			var ph: float = motion_min * 0.85 + float(c["seed"]) * 0.17
-			var wander_r: float = 0.0 if bool(c.get("exact_spot", false)) else (0.85 if str(c["act"]) == "WORK" else 0.68)
+			var wander_r: float = 0.0 if bool(c.get("exact_spot", false)) else (0.85 if act_s == "WORK" else 0.68)
 			var wp := Vector3(sp.x + cos(ph) * wander_r, sp.y, sp.z + sin(ph * 1.3) * wander_r)
 			if terrain != null and (not bool(c.get("exact_y", false))) and (not bool(p.get("subterranean", false))) and (not bool(p["indoor"])) and wp.y < 12.0 and str(p["kind"]) != "field":
 				wp.y = float(terrain.height_at(wp.x, wp.z))
@@ -3870,9 +5377,59 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			c["hidden"] = hide_inside
 			if not hide_inside:
 				outdoor_cnt += 1
+				if act_s in ["SOCIALIZE", "RELAX"] and not bool(c.get("exact_spot", false)) and not bool(c.get("is_hero", false)):
+					if not social_at_place.has(pid):
+						social_at_place[pid] = []
+					(social_at_place[pid] as Array).append(ci)
+
+	# Phase C: Form `1.15 m` face-to-face conversation dyads among co-present `SOCIALIZE` / `RELAX` citizens!
+	for pid_dy_v: Variant in social_at_place.keys():
+		var arr_dy: Array = social_at_place[pid_dy_v] as Array
+		if arr_dy.size() < 2:
+			continue
+		var paired_set: Dictionary = {}
+		for i_d: int in range(arr_dy.size()):
+			var a_ci: int = int(arr_dy[i_d])
+			if paired_set.has(a_ci):
+				continue
+			var chosen_b: int = -1
+			for j_d: int in range(i_d + 1, arr_dy.size()):
+				var b_ci: int = int(arr_dy[j_d])
+				if paired_set.has(b_ci):
+					continue
+				if _has_social_tie(a_ci, b_ci):
+					chosen_b = b_ci
+					break
+				if chosen_b < 0:
+					chosen_b = b_ci
+			if chosen_b >= 0:
+				paired_set[a_ci] = true
+				paired_set[chosen_b] = true
+				var ca: Dictionary = citizens[a_ci]
+				var cb: Dictionary = citizens[chosen_b]
+				var mid_p: Vector3 = ((ca["pos"] as Vector3) + (cb["pos"] as Vector3)) * 0.5
+				var ang_d: float = float((a_ci + chosen_b) % 12) * (TAU / 12.0)
+				var dir_d := Vector3(cos(ang_d), 0.0, sin(ang_d))
+				var pa_d: Vector3 = mid_p - dir_d * 0.575
+				var pb_d: Vector3 = mid_p + dir_d * 0.575
+				var p_dy: Dictionary = places[str(pid_dy_v)] as Dictionary
+				if terrain != null and (not bool(p_dy["indoor"])) and mid_p.y < 12.0:
+					pa_d.y = float(terrain.height_at(pa_d.x, pa_d.z))
+					pb_d.y = float(terrain.height_at(pb_d.x, pb_d.z))
+				ca["pos"] = pa_d
+				cb["pos"] = pb_d
+				ca["yaw"] = atan2(dir_d.x, dir_d.z)
+				cb["yaw"] = atan2(-dir_d.x, -dir_d.z)
+				var a_speaks: bool = (int(floorf(motion_min * 2.0)) + a_ci) % 2 == 0
+				ca["conv_partner_idx"] = chosen_b
+				cb["conv_partner_idx"] = a_ci
+				ca["conv_listener"] = not a_speaks
+				cb["conv_listener"] = a_speaks
 
 	metrics["active_outdoor"] = outdoor_cnt
 
+	# 1. Assign multi-bay depot slots for parked carts & right-hand road lanes for moving carts
+	var depot_bay_counts: Dictionary = {}
 	for ki: int in range(carts.size()):
 		var ct: Dictionary = carts[ki]
 		var ct0: float = float(ct["travel_start_min"])
@@ -3881,27 +5438,266 @@ func _evaluate_all_poses(motion_min: float) -> void:
 		if motion_min < ct1 and cpts.size() >= 2 and ct1 > ct0 + 1e-4:
 			var cu: float = clampf((motion_min - ct0) / (ct1 - ct0), 0.0, 1.0)
 			var csmp: Dictionary = _sample_polyline_pose(cpts, ct["path_snaps"] as Array, ct["path_cum"] as PackedFloat32Array, float(ct["path_total_m"]), cu)
-			ct["pos"] = csmp["pos"] as Vector3
-			ct["yaw"] = float(csmp["yaw"])
+			var raw_p: Vector3 = csmp["pos"] as Vector3
+			var cyw: float = float(csmp["yaw"])
+			var right_v := Vector3(-cos(cyw), 0.0, sin(cyw))
+			var lane_m: float = 1.35
+			if raw_p.x < -5.0 and raw_p.z < 101.0:
+				var going_south: bool = cos(cyw) > 0.25
+				if going_south:
+					var t_out: float = clampf((101.0 - raw_p.z) / 14.0, 0.0, 1.0)
+					raw_p.x = lerpf(raw_p.x + right_v.x * lane_m, -13.2, t_out)
+					lane_m = 0.0
+				else:
+					var t_in: float = clampf((101.0 - raw_p.z) / 14.0, 0.0, 1.0)
+					lane_m = lerpf(1.35, 0.0, t_in)
+			var use_cp: Vector3 = raw_p + right_v * lane_m
+			use_cp.y = _snap_vehicle_ground_y(use_cp)
+			ct["pos"] = use_cp
+			ct["yaw"] = cyw
 			ct["moving"] = true
+			ct["progress_rem"] = (1.0 - cu) * float(ct["path_total_m"])
 		else:
+			var d_pid: String = str(ct.get("place_id", ct.get("dst_id", "sw_caravanserai")))
+			var bay_i: int = int(depot_bay_counts.get(d_pid, 0))
+			depot_bay_counts[d_pid] = bay_i + 1
+			var slot_d: Dictionary = _depot_dock_slot(d_pid, bay_i)
+			ct["pos"] = slot_d["pos"] as Vector3
+			ct["yaw"] = float(slot_d["yaw"])
 			ct["moving"] = false
+			ct["progress_rem"] = 0.0
 
+	# 2. Sample curve-following 3-wagon poses for moving caravans & dedicated unobstructed convoy lanes when trading
 	for vi: int in range(caravans.size()):
 		var cv: Dictionary = caravans[vi]
 		if not bool(cv["visible"]):
+			cv["wagon_poses"] = []
 			continue
 		var vt0: float = float(cv["travel_start_min"])
 		var vt1: float = float(cv["travel_end_min"])
 		var vpts: Array = cv["path_pts"] as Array
+		var w_poses: Array = []
 		if motion_min < vt1 and vpts.size() >= 2 and vt1 > vt0 + 1e-4:
+			var vtot: float = maxf(0.1, float(cv["path_total_m"]))
 			var vu: float = clampf((motion_min - vt0) / (vt1 - vt0), 0.0, 1.0)
-			var vsmp: Dictionary = _sample_polyline_pose(vpts, cv["path_snaps"] as Array, cv["path_cum"] as PackedFloat32Array, float(cv["path_total_m"]), vu)
-			cv["pos"] = vsmp["pos"] as Vector3
-			cv["yaw"] = float(vsmp["yaw"])
+			var min_lead: float = minf(16.8, vtot * 0.45)
+			var lead_d: float = lerpf(min_lead, vtot, vu)
+			for wk: int in range(3):
+				var uw: float = clampf((lead_d - float(wk) * 8.4) / vtot, 0.0, 1.0)
+				var wsmp: Dictionary = _sample_polyline_pose(vpts, cv["path_snaps"] as Array, cv["path_cum"] as PackedFloat32Array, vtot, uw)
+				var wp_v: Vector3 = wsmp["pos"] as Vector3
+				var wyw: float = float(wsmp["yaw"])
+				var w_right := Vector3(-cos(wyw), 0.0, sin(wyw))
+				if wp_v.x < -5.0 and wp_v.z < 101.0:
+					var t_cv: float = clampf((101.0 - wp_v.z) / 15.0, 0.0, 1.0)
+					wp_v.x = lerpf(wp_v.x + w_right.x * 1.35, -27.2, t_cv)
+				else:
+					wp_v += w_right * 1.35
+				wp_v.y = _snap_vehicle_ground_y(wp_v)
+				w_poses.append({"pos": wp_v, "yaw": wyw})
+			cv["pos"] = (w_poses[0] as Dictionary)["pos"] as Vector3
+			cv["yaw"] = float((w_poses[0] as Dictionary)["yaw"])
 			cv["moving"] = true
 		else:
+			var dep_s: String = str(cv["depot_id"])
+			var hx_kr: float = SkywatchTerrainFlora.highway_center_x(358.0)
+			var park_yaw: float = 0.0
+			for wk2: int in range(3):
+				var park_p: Vector3
+				if dep_s == "sw_mesa_cliff_vault":
+					park_p = Vector3(-27.2, 4.52, 84.5 + float(wk2) * 7.8)
+					park_yaw = PI
+				elif dep_s == "sw_customs_warehouse":
+					park_p = Vector3(97.2, 2.8, 286.0 + float(wk2) * 8.2)
+					park_yaw = 0.0
+				elif dep_s == "sw_south_wayfarer_inn":
+					park_p = Vector3(hx_kr + 6.4, 2.2, 349.5 + float(wk2) * 8.2)
+					park_yaw = 0.0
+				else:
+					var x_lane: float = 99.6 if (vi == 2 or vi == 4) else 92.4
+					var z_base: float = 246.5 if (vi == 3 or vi == 4) else 218.5
+					park_p = Vector3(x_lane, 2.8, z_base + float(wk2) * 8.2)
+					park_yaw = 0.0
+				park_p.y = _snap_vehicle_ground_y(park_p)
+				w_poses.append({"pos": park_p, "yaw": park_yaw})
+			cv["pos"] = (w_poses[0] as Dictionary)["pos"] as Vector3
+			cv["yaw"] = park_yaw
 			cv["moving"] = false
+		cv["wagon_poses"] = w_poses
+
+	# 3. Enforce strict longitudinal headway & lateral clearance (`>= 6.0 m`) across all carts & caravan wagons
+	_resolve_vehicle_headway()
+
+
+func _resolve_vehicle_headway() -> void:
+	var units: Array[Dictionary] = []
+	for vi: int in range(caravans.size()):
+		var cv: Dictionary = caravans[vi]
+		if not bool(cv["visible"]):
+			continue
+		var w_arr: Array = cv.get("wagon_poses", []) as Array
+		for wk: int in range(w_arr.size()):
+			var wd: Dictionary = w_arr[wk] as Dictionary
+			units.append({
+				"kind": "caravan",
+				"vi": vi,
+				"wk": wk,
+				"pos": wd["pos"] as Vector3,
+				"yaw": float(wd["yaw"]),
+				"prio": wk,
+			})
+	var cart_order: Array = []
+	for ki: int in range(carts.size()):
+		var ct: Dictionary = carts[ki]
+		var pr: float = (10.0 + float(ki)) if not bool(ct["moving"]) else (100.0 + float(ct.get("progress_rem", 0.0)))
+		cart_order.append([pr, ki])
+	cart_order.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for co_v: Variant in cart_order:
+		var pair: Array = co_v as Array
+		var ki_s: int = int(pair[1])
+		var ct_s: Dictionary = carts[ki_s]
+		units.append({
+			"kind": "cart",
+			"ki": ki_s,
+			"pos": ct_s["pos"] as Vector3,
+			"yaw": float(ct_s["yaw"]),
+			"prio": 20 + ki_s,
+		})
+
+	var bldg_centers: Array[Vector2] = []
+	for pid_b: String in place_ids:
+		var p_b: Dictionary = places[pid_b] as Dictionary
+		var pk_b: String = str(p_b.get("kind", ""))
+		if pk_b in ["home", "shop", "inn", "tavern", "warehouse", "civic"] and not bool(p_b.get("subterranean", false)):
+			var bp3: Vector3 = p_b["pos"] as Vector3
+			bldg_centers.append(Vector2(bp3.x, bp3.z))
+
+	var min_sep: float = 5.8
+	# Place units sequentially (0 .. N-1) so every unit `b_idx` is guaranteed `>= sep_req` from ALL `0 .. b_idx - 1` and `>= 4.6 m` from every building!
+	if not units.is_empty():
+		var p0: Vector3 = units[0]["pos"] as Vector3
+		if p0.x > -33.2 and p0.x < -6.8 and p0.z < 101.2:
+			p0.x = clampf(p0.x, -30.5, -8.5)
+			p0.z = maxf(p0.z, 84.0)
+		p0.y = _snap_vehicle_ground_y(p0)
+		units[0]["pos"] = p0
+
+	for b_idx: int in range(1, units.size()):
+		var ub: Dictionary = units[b_idx]
+		var pb0: Vector3 = ub["pos"] as Vector3
+		var yb: float = float(ub["yaw"])
+		var fwd_b := Vector3(sin(yb), 0.0, cos(yb))
+		var right_b := Vector3(-cos(yb), 0.0, sin(yb))
+		var fwd_b2 := Vector2(fwd_b.x, fwd_b.z)
+
+		var pb: Vector3 = pb0
+		if pb.x > -33.2 and pb.x < -6.8 and pb.z < 101.2:
+			pb.x = clampf(pb.x, -30.5, -8.5)
+			pb.z = maxf(pb.z, 84.0)
+		pb.y = _snap_vehicle_ground_y(pb)
+
+		if not _is_vehicle_slot_clear(pb, b_idx, units, bldg_centers, min_sep):
+			# First try up to 10 local longitudinal/radial relaxation micro-steps against already-placed `0 .. b_idx - 1`
+			for _it: int in range(10):
+				for bc2: Vector2 in bldg_centers:
+					var dbv := Vector2(pb.x - bc2.x, pb.z - bc2.y)
+					var dbl: float = dbv.length()
+					if dbl < 4.65:
+						var bdir: Vector2 = (dbv / dbl) if dbl > 1e-3 else Vector2(1.0, 0.0)
+						pb.x = bc2.x + bdir.x * 4.75
+						pb.z = bc2.y + bdir.y * 4.75
+				for a_idx: int in range(b_idx):
+					var ua: Dictionary = units[a_idx]
+					var sep_req: float = 5.3 if (str(ua["kind"]) == "caravan" and str(ub["kind"]) == "caravan" and int(ua["vi"]) == int(ub["vi"])) else min_sep
+					var pa: Vector3 = ua["pos"] as Vector3
+					if absf(pb.y - pa.y) > 3.4:
+						continue
+					var dv2 := Vector2(pb.x - pa.x, pb.z - pa.z)
+					var d_xz: float = dv2.length()
+					if d_xz < sep_req:
+						var ya: float = float(ua["yaw"])
+						var fwd_a := Vector3(sin(ya), 0.0, cos(ya))
+						var lat_off: float = absf(dv2.x * (-fwd_b2.y) + dv2.y * fwd_b2.x)
+						if (_it < 5) and (fwd_a.dot(fwd_b) > 0.55) and (lat_off < 2.6) and (d_xz > 0.05):
+							var along: float = fwd_b2.dot(dv2)
+							var behind_sign: float = -1.0 if along <= 0.0 else 1.0
+							if pb.x > -33.2 and pb.x < -6.8 and pb.z < 92.0 and (fwd_b.z * behind_sign) < 0.0:
+								behind_sign = -behind_sign
+							var need_along: float = sqrt(maxf(0.0, (sep_req + 0.18) * (sep_req + 0.18) - lat_off * lat_off))
+							pb += fwd_b * (behind_sign * maxf(0.25, need_along - absf(along)))
+						else:
+							var tie_ang: float = float((a_idx * 7 + b_idx * 13 + _it * 5) % 16) * (TAU / 16.0)
+							var push_dir: Vector2 = (dv2 / d_xz) if d_xz > 1e-3 else Vector2(cos(tie_ang), sin(tie_ang))
+							if pb.x > -33.2 and pb.x < -6.8 and pb.z < 88.0 and push_dir.y < 0.20:
+								push_dir = Vector2(push_dir.x * 0.30, 1.0).normalized()
+							pb.x = pa.x + push_dir.x * (sep_req + 0.18)
+							pb.z = pa.z + push_dir.y * (sep_req + 0.18)
+				if pb.x > -33.2 and pb.x < -6.8 and pb.z < 101.2:
+					pb.x = clampf(pb.x, -30.5, -8.5)
+					pb.z = maxf(pb.z, 84.0)
+				pb.y = _snap_vehicle_ground_y(pb)
+				if _is_vehicle_slot_clear(pb, b_idx, units, bldg_centers, min_sep):
+					break
+
+			# Guaranteed deterministic free-slot fallback if local relaxation hit a multi-vehicle pinch
+			if not _is_vehicle_slot_clear(pb, b_idx, units, bldg_centers, min_sep):
+				var in_apron: bool = pb0.x > -33.2 and pb0.x < -6.8 and pb0.z < 104.0
+				var axis_fwd: Vector3 = Vector3(0.0, 0.0, 1.0) if in_apron else (fwd_b if fwd_b.length_squared() > 0.5 else Vector3(0.0, 0.0, 1.0))
+				var axis_lat: Vector3 = Vector3(1.0, 0.0, 0.0) if in_apron else right_b
+				var found_slot: bool = false
+				for step_k: int in range(1, 36):
+					var dist_s: float = float(step_k) * 3.2
+					var signs: Array = [1.0] if in_apron else [-1.0, 1.0]
+					for sgn_v: Variant in signs:
+						var sgn: float = float(sgn_v)
+						for lat_v: Variant in [0.0, 6.4, -6.4]:
+							var lat_m: float = float(lat_v)
+							var cand: Vector3 = pb0 + axis_fwd * (sgn * dist_s) + axis_lat * lat_m
+							if cand.x > -33.2 and cand.x < -6.8 and cand.z < 101.2:
+								cand.x = clampf(cand.x, -30.5, -8.5)
+								cand.z = maxf(cand.z, 84.0)
+							cand.y = _snap_vehicle_ground_y(cand)
+							if _is_vehicle_slot_clear(cand, b_idx, units, bldg_centers, min_sep):
+								pb = cand
+								found_slot = true
+								break
+						if found_slot:
+							break
+					if found_slot:
+						break
+		ub["pos"] = pb
+
+	for u_out: Dictionary in units:
+		if str(u_out["kind"]) == "cart":
+			var ki_o: int = int(u_out["ki"])
+			carts[ki_o]["pos"] = u_out["pos"] as Vector3
+		else:
+			var vi_o: int = int(u_out["vi"])
+			var wk_o: int = int(u_out["wk"])
+			var wp_list: Array = caravans[vi_o]["wagon_poses"] as Array
+			if wk_o < wp_list.size():
+				(wp_list[wk_o] as Dictionary)["pos"] = u_out["pos"] as Vector3
+			if wk_o == 0:
+				caravans[vi_o]["pos"] = u_out["pos"] as Vector3
+
+
+func _is_vehicle_slot_clear(cand: Vector3, b_idx: int, units: Array[Dictionary], bldg_centers: Array[Vector2], min_sep: float) -> bool:
+	if cand.x > -33.2 and cand.x < -6.8 and cand.z < 101.2:
+		if cand.x < -30.55 or cand.x > -8.45 or cand.z < 83.95:
+			return false
+	for bc: Vector2 in bldg_centers:
+		if Vector2(cand.x - bc.x, cand.z - bc.y).length_squared() < 4.55 * 4.55:
+			return false
+	var ub: Dictionary = units[b_idx]
+	for a_idx: int in range(b_idx):
+		var ua: Dictionary = units[a_idx]
+		var sep_req: float = 5.3 if (str(ua["kind"]) == "caravan" and str(ub["kind"]) == "caravan" and int(ua["vi"]) == int(ub["vi"])) else min_sep
+		var pa: Vector3 = ua["pos"] as Vector3
+		if absf(cand.y - pa.y) > 3.4:
+			continue
+		if Vector2(cand.x - pa.x, cand.z - pa.z).length_squared() < sep_req * sep_req:
+			return false
+	return true
 
 
 func _get_container_live_items(entry: Dictionary) -> Dictionary:
@@ -3976,52 +5772,382 @@ func _configure_sim_crowd_pool() -> void:
 		sim_crowd.set("spawn_batch_per_frame", 4)
 
 
-func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: String, variant_i: int, rec_meta: Dictionary) -> Node3D:
+const VEHICLE_PROTO_RIG_SPECS: Dictionary = {
+	"hl_rep_farm_cart#0": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.0, "skip_surfs": [2],
+		"axles": [[0.599, -1.309, 0.599, 0.78, -99.0, 99.0]],
+		"cargo_pos": Vector3(0.0, 0.86, -1.22), "beast": "mule", "beast_fwd": 1.85,
+	},
+	"hl_rep_farm_cart#1": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.0, "skip_surfs": [2],
+		"axles": [[0.599, -1.309, 0.599, 0.78, -99.0, 99.0]],
+		"cargo_pos": Vector3(0.0, 0.86, -1.22), "beast": "mule", "beast_fwd": 1.85,
+	},
+	"hl_rep_wagon#0": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.0, "skip_surfs": [],
+		"axles": [[0.459, -0.132, 0.459, 0.78, -1.0, 99.0], [0.579, -2.031, 0.579, 0.78, -99.0, -1.0]],
+		"cargo_pos": Vector3(0.0, 0.84, -1.18), "beast": "yak", "beast_fwd": 2.15,
+	},
+	"hl_rep_wagon#1": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.0, "skip_surfs": [],
+		"axles": [[0.459, -0.132, 0.459, 0.78, -1.0, 99.0], [0.579, -2.031, 0.579, 0.78, -99.0, -1.0]],
+		"cargo_pos": Vector3(0.0, 0.84, -1.18), "beast": "yak", "beast_fwd": 2.15,
+	},
+	"hl_rus_cart#0": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.0, "skip_surfs": [],
+		"axles": [[0.550, -0.956, 0.550, 0.70, -99.0, 99.0]],
+		"cargo_pos": Vector3(0.0, 0.64, -0.92), "beast": "donkey", "beast_fwd": 1.72,
+	},
+	"hl_rus_cart#1": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.0, "skip_surfs": [2],
+		"axles": [[0.550, -0.956, 0.550, 0.70, -99.0, 99.0]],
+		"cargo_pos": Vector3(0.0, 0.64, -0.92), "beast": "donkey", "beast_fwd": 1.72,
+	},
+	"hl_rep_hand_cart#0": {
+		"yaw_offset": PI, "wheel_sign": -1.0, "lift": 0.0, "skip_surfs": [],
+		"axles": [[0.419, 0.755, 0.419, 0.52, -99.0, 99.0]],
+		"cargo_pos": Vector3(0.0, 0.52, 0.44), "beast": "", "beast_fwd": 0.0,
+	},
+	"scyvoi_cart_supply#0": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.025, "skip_surfs": [2, 3],
+		"axles": [[1.050, -0.400, 1.050, 1.13, -99.0, 99.0]],
+		"cargo_pos": Vector3(0.0, 1.12, -0.38), "beast": "yak", "beast_fwd": 2.38,
+	},
+	"scyvoi_cart_supply#1": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.025, "skip_surfs": [],
+		"axles": [[1.050, -0.400, 1.050, 1.13, -99.0, 99.0]],
+		"cargo_pos": Vector3(0.0, 1.12, -0.38), "beast": "yak", "beast_fwd": 2.38,
+	},
+	"fellgang_vardo_wagon#0": {
+		"yaw_offset": PI, "wheel_sign": -1.0, "lift": 0.015, "skip_surfs": [],
+		"axles": [[0.380, -1.320, 0.380, 0.72, -99.0, -0.2], [0.498, 0.920, 0.498, 0.72, -0.2, 99.0]],
+		"cargo_pos": Vector3(0.0, 0.88, 1.35), "beast": "mule", "beast_fwd": 2.48,
+	},
+	"nomad_camel_cart#0": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.024, "skip_surfs": [2, 3, 4, 5],
+		"axles": [[0.720, -1.200, 0.720, 0.93, -99.0, 99.0]],
+		"cargo_pos": Vector3(0.0, 0.92, -1.22), "beast": "bactrian-camel", "beast_fwd": 2.20,
+	},
+	"nomad_camel_cart#1": {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.024, "skip_surfs": [2, 3, 4, 5],
+		"axles": [[0.720, -1.200, 0.720, 0.93, -99.0, 99.0]],
+		"cargo_pos": Vector3(0.0, 0.92, -1.22), "beast": "bactrian-camel", "beast_fwd": 2.20,
+	},
+}
+
+
+static func _set_owner_recursive(n: Node, owner_n: Node) -> void:
+	for ch: Node in n.get_children():
+		ch.owner = owner_n
+		_set_owner_recursive(ch, owner_n)
+
+
+func _load_fauna_draft_beasts() -> void:
+	var old_holder: Node = get_node_or_null("_FaunaDraftTemplates")
+	if old_holder != null:
+		old_holder.free()
+	_fauna_proto_nodes.clear()
+	var glb_path := "res://data/vehicles/fauna_rigged.glb"
+	if not FileAccess.file_exists(glb_path) or KratorGalleryNav.is_lfs_pointer(glb_path):
+		return
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(glb_path, state) != OK:
+		return
+	var full_scn := doc.generate_scene(state) as Node3D
+	if full_scn == null:
+		return
+	var tmpl_holder := Node3D.new()
+	tmpl_holder.name = "_FaunaDraftTemplates"
+	tmpl_holder.visible = false
+	add_child(tmpl_holder)
+
+	for sp_k: String in ["yak", "mule", "donkey", "bactrian-camel"]:
+		var valid_k: String = sp_k.validate_node_name()
+		var sub := full_scn.duplicate() as Node3D
+		if sub == null:
+			continue
+		var keep_animal: Node3D = null
+		var anim_src: AnimationPlayer = null
+		var drop_nodes: Array[Node] = []
+		for ch: Node in sub.get_children():
+			if ch is AnimationPlayer:
+				anim_src = ch as AnimationPlayer
+			elif ch is Node3D:
+				if ch.name == sp_k or ch.name == valid_k:
+					keep_animal = ch as Node3D
+				else:
+					drop_nodes.append(ch)
+		if keep_animal == null:
+			sub.free()
+			continue
+		var chosen_root_name: String = String(keep_animal.name)
+		for dn: Node in drop_nodes:
+			dn.free()
+		if anim_src != null:
+			var clean_lib := AnimationLibrary.new()
+			for anim_nm: StringName in anim_src.get_animation_list():
+				var orig_anim: Animation = anim_src.get_animation(anim_nm)
+				if orig_anim == null:
+					continue
+				var dup_anim: Animation = orig_anim.duplicate(true) as Animation
+				dup_anim.loop_mode = Animation.LOOP_LINEAR
+				for ti: int in range(dup_anim.get_track_count() - 1, -1, -1):
+					var np: NodePath = dup_anim.track_get_path(ti)
+					var root_nm: String = String(np.get_name(0)) if np.get_name_count() > 0 else ""
+					if root_nm != chosen_root_name and root_nm != sp_k and root_nm != valid_k:
+						dup_anim.remove_track(ti)
+				var short_nm: String = String(anim_nm)
+				if short_nm.contains("/"):
+					short_nm = short_nm.get_slice("/", 1)
+				clean_lib.add_animation(StringName(short_nm), dup_anim)
+			for lib_nm: StringName in anim_src.get_animation_library_list():
+				anim_src.remove_animation_library(lib_nm)
+			anim_src.add_animation_library(&"", clean_lib)
+		sub.name = "Template_" + valid_k
+		tmpl_holder.add_child(sub)
+		_fauna_proto_nodes["beast_" + sp_k] = sub
+	full_scn.free()
+
+
+func _spawn_draft_beast_instance(parent: Node3D, species_s: String, rec_meta: Dictionary) -> Dictionary:
+	var cache_key: String = "beast_" + species_s
+	if species_s == "" or not _fauna_proto_nodes.has(cache_key):
+		return {}
+	var tmpl_node: Node3D = _fauna_proto_nodes[cache_key] as Node3D
+	if tmpl_node == null:
+		return {}
+	var inst: Node3D = tmpl_node.duplicate() as Node3D
+	if inst == null:
+		return {}
+	inst.name = "DraftBeast_" + species_s.validate_node_name()
+	var anim_p: AnimationPlayer = null
+	for ch: Node in inst.get_children():
+		if ch is AnimationPlayer:
+			anim_p = ch as AnimationPlayer
+			break
+	for mi_b: Node in inst.find_children("*", "MeshInstance3D", true, false):
+		mi_b.set_meta("krator_piece_record", rec_meta)
+	parent.add_child(inst)
+	if anim_p != null and anim_p.has_animation("idle_graze"):
+		anim_p.play("idle_graze")
+		anim_p.advance(fposmod(float(rec_meta.get("id", "").hash()) * 0.07, 0.8))
+	return {
+		"node": inst,
+		"anim": anim_p,
+		"playing": "idle_graze",
+	}
+
+
+func _get_split_vehicle_proto_meshes(piece_key: String, variant_i: int, rig_spec: Dictionary) -> Dictionary:
+	var cache_k: String = "split_%s#%d" % [piece_key, variant_i]
+	if _fauna_proto_nodes.has(cache_k):
+		return _fauna_proto_nodes[cache_k] as Dictionary
+	var pdict: Dictionary = vehicles_loader.call("get_proto", "carts-sleds", piece_key, variant_i) as Dictionary if vehicles_loader != null else {}
+	var surfs: Array = pdict.get("surfaces", []) as Array
+	var skip_s: Array = rig_spec.get("skip_surfs", []) as Array
+	var axle_specs: Array = rig_spec.get("axles", []) as Array
+	var body_meshes: Array[ArrayMesh] = []
+	var axle_mesh_lists: Array = []
+	for _ai: int in range(axle_specs.size()):
+		axle_mesh_lists.append([])
+
+	for si: int in range(surfs.size()):
+		if skip_s.has(si):
+			continue
+		var sd: Dictionary = surfs[si] as Dictionary
+		var src_am: ArrayMesh = sd.get("array_mesh", null) as ArrayMesh
+		var mat: Material = sd.get("material", null) as Material
+		if src_am == null or src_am.get_surface_count() == 0:
+			continue
+		var arr: Array = src_am.surface_get_arrays(0)
+		var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX] as PackedVector3Array
+		if vv.is_empty():
+			continue
+		var has_n: bool = arr[Mesh.ARRAY_NORMAL] is PackedVector3Array and (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() == vv.size()
+		var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL] as PackedVector3Array if has_n else PackedVector3Array()
+		var has_uv: bool = arr[Mesh.ARRAY_TEX_UV] is PackedVector2Array and (arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array).size() == vv.size()
+		var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array if has_uv else PackedVector2Array()
+		var has_uv2: bool = arr[Mesh.ARRAY_TEX_UV2] is PackedVector2Array and (arr[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() == vv.size()
+		var uv2: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2] as PackedVector2Array if has_uv2 else PackedVector2Array()
+		var has_col: bool = arr[Mesh.ARRAY_COLOR] is PackedColorArray and (arr[Mesh.ARRAY_COLOR] as PackedColorArray).size() == vv.size()
+		var cc: PackedColorArray = arr[Mesh.ARRAY_COLOR] as PackedColorArray if has_col else PackedColorArray()
+		var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX] as PackedInt32Array if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+		if ii.is_empty():
+			ii.resize(vv.size())
+			for vi_g: int in range(vv.size()):
+				ii[vi_g] = vi_g
+
+		var st_body := SurfaceTool.new()
+		st_body.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var body_cnt: int = 0
+		var st_axles: Array[SurfaceTool] = []
+		var axle_cnts: Array[int] = []
+		for _ai2: int in range(axle_specs.size()):
+			var st_w := SurfaceTool.new()
+			st_w.begin(Mesh.PRIMITIVE_TRIANGLES)
+			st_axles.append(st_w)
+			axle_cnts.append(0)
+
+		var n_idx: int = ii.size() - (ii.size() % 3)
+		for t: int in range(0, n_idx, 3):
+			var i0: int = ii[t]
+			var i1: int = ii[t + 1]
+			var i2: int = ii[t + 2]
+			var cen: Vector3 = (vv[i0] + vv[i1] + vv[i2]) / 3.0
+			var hit_ax: int = -1
+			for ai: int in range(axle_specs.size()):
+				var asp: Array = axle_specs[ai] as Array
+				var ay: float = float(asp[0])
+				var az: float = float(asp[1])
+				var rad: float = float(asp[2])
+				var x_min: float = float(asp[3])
+				var z_min: float = float(asp[4])
+				var z_max: float = float(asp[5])
+				if absf(cen.x) >= x_min and cen.z >= z_min and cen.z <= z_max and Vector2(cen.y - ay, cen.z - az).length() <= rad * 1.16:
+					hit_ax = ai
+					break
+			var st_dst: SurfaceTool = st_axles[hit_ax] if hit_ax >= 0 else st_body
+			var pivot_off: Vector3 = Vector3(0.0, float((axle_specs[hit_ax] as Array)[0]), float((axle_specs[hit_ax] as Array)[1])) if hit_ax >= 0 else Vector3.ZERO
+			for v_idx: int in [i0, i1, i2]:
+				if has_n:
+					st_dst.set_normal(nn[v_idx])
+				if has_uv:
+					st_dst.set_uv(uv[v_idx])
+				if has_uv2:
+					st_dst.set_uv2(uv2[v_idx])
+				if has_col:
+					st_dst.set_color(cc[v_idx])
+				st_dst.add_vertex(vv[v_idx] - pivot_off)
+			if hit_ax >= 0:
+				axle_cnts[hit_ax] += 1
+			else:
+				body_cnt += 1
+
+		if body_cnt > 0:
+			var bm_out: ArrayMesh = st_body.commit()
+			if mat != null:
+				bm_out.surface_set_material(0, mat)
+			body_meshes.append(bm_out)
+		for ai3: int in range(axle_specs.size()):
+			if axle_cnts[ai3] > 0:
+				var wm_out: ArrayMesh = st_axles[ai3].commit()
+				if mat != null:
+					wm_out.surface_set_material(0, mat)
+				(axle_mesh_lists[ai3] as Array).append(wm_out)
+
+	var built: Dictionary = {"body": body_meshes, "axles": axle_mesh_lists}
+	_fauna_proto_nodes[cache_k] = built
+	return built
+
+
+func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: String, variant_i: int, rec_meta: Dictionary, override_beast: String = "") -> Node3D:
 	var holder := Node3D.new()
 	holder.name = node_name
 	holder.set_meta("krator_piece_record", rec_meta)
 	parent.add_child(holder)
-	var pdict: Dictionary = vehicles_loader.call("get_proto", "carts-sleds", piece_key, variant_i) as Dictionary if vehicles_loader != null else {}
-	var surfs: Array = pdict.get("surfaces", []) as Array
-	if not surfs.is_empty():
-		for si: int in range(surfs.size()):
-			var sd: Dictionary = surfs[si] as Dictionary
+
+	var spec_k: String = "%s#%d" % [piece_key, variant_i]
+	var rig_spec: Dictionary = VEHICLE_PROTO_RIG_SPECS.get(spec_k, VEHICLE_PROTO_RIG_SPECS.get("%s#0" % piece_key, {
+		"yaw_offset": 0.0, "wheel_sign": 1.0, "lift": 0.0, "skip_surfs": [],
+		"axles": [], "cargo_pos": Vector3(0.0, 0.85, -0.35), "beast": "mule", "beast_fwd": 1.95,
+	})) as Dictionary
+
+	var chassis := Node3D.new()
+	chassis.name = "ChassisRoot"
+	holder.add_child(chassis)
+
+	var split_d: Dictionary = _get_split_vehicle_proto_meshes(piece_key, variant_i, rig_spec)
+	var body_list: Array = split_d.get("body", []) as Array
+	var axle_lists: Array = split_d.get("axles", []) as Array
+	var axle_specs: Array = rig_spec.get("axles", []) as Array
+	var wheel_axles_meta: Array = []
+
+	if not body_list.is_empty():
+		for bi: int in range(body_list.size()):
 			var mi := MeshInstance3D.new()
-			mi.name = "Surf_%d" % si
-			mi.mesh = sd["array_mesh"] as ArrayMesh
+			mi.name = "BodySurf_%d" % bi
+			mi.mesh = body_list[bi] as ArrayMesh
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			mi.set_meta("krator_piece_record", rec_meta)
-			holder.add_child(mi)
+			chassis.add_child(mi)
+		for ai: int in range(axle_specs.size()):
+			var asp: Array = axle_specs[ai] as Array
+			var ax_node := Node3D.new()
+			ax_node.name = "WheelAxle_%d" % ai
+			ax_node.position = Vector3(0.0, float(asp[0]), float(asp[1]))
+			chassis.add_child(ax_node)
+			var w_meshes: Array = axle_lists[ai] as Array
+			for wi: int in range(w_meshes.size()):
+				var wmi := MeshInstance3D.new()
+				wmi.name = "WheelSurf_%d" % wi
+				wmi.mesh = w_meshes[wi] as ArrayMesh
+				wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				wmi.set_meta("krator_piece_record", rec_meta)
+				ax_node.add_child(wmi)
+			wheel_axles_meta.append({
+				"node": ax_node,
+				"radius": maxf(0.25, float(asp[2])),
+				"sign": float(rig_spec.get("wheel_sign", 1.0)),
+				"angle": 0.0,
+			})
 	else:
 		var fb_mi := MeshInstance3D.new()
 		fb_mi.mesh = _build_hauling_cart_mesh()
 		fb_mi.set_meta("krator_piece_record", rec_meta)
-		holder.add_child(fb_mi)
+		chassis.add_child(fb_mi)
+
 	var cargo_mount := Node3D.new()
 	cargo_mount.name = "CargoPropMount"
-	cargo_mount.position = Vector3(0.0, 0.88, -0.25)
+	cargo_mount.position = rig_spec.get("cargo_pos", Vector3(0.0, 0.85, -0.35)) as Vector3
 	cargo_mount.visible = false
-	holder.add_child(cargo_mount)
+	chassis.add_child(cargo_mount)
+
+	var want_beast: String = override_beast if override_beast != "" else str(rig_spec.get("beast", ""))
+	var beast_entry: Dictionary = _spawn_draft_beast_instance(holder, want_beast, rec_meta)
+
+	holder.set_meta("chassis_node", chassis)
+	holder.set_meta("wheel_axles", wheel_axles_meta)
+	holder.set_meta("yaw_offset", float(rig_spec.get("yaw_offset", 0.0)))
+	holder.set_meta("lift_y", float(rig_spec.get("lift", 0.0)))
+	holder.set_meta("beast_entry", beast_entry)
+	holder.set_meta("beast_fwd", float(rig_spec.get("beast_fwd", 1.95)))
+	holder.set_meta("is_handcart", piece_key == "hl_rep_hand_cart")
 	return holder
 
 
-func _sync_vehicle_cargo_prop(veh_node: Node3D, good_id: String, qty: float) -> void:
+func _sync_vehicle_cargo_prop(veh_node: Node3D, good_id: String, qty: float, max_u: float = 24.0) -> void:
 	if veh_node == null or item_catalog == null:
 		return
-	var mount := veh_node.get_node_or_null("CargoPropMount") as Node3D
+	var chassis: Node3D = (veh_node.get_meta("chassis_node") as Node3D) if veh_node.has_meta("chassis_node") else null
+	var mount: Node3D = (chassis.get_node_or_null("CargoPropMount") if chassis != null else veh_node.get_node_or_null("CargoPropMount")) as Node3D
 	if mount == null:
 		return
 	if good_id == "" or qty <= 0.1 or not SkywatchItemCatalogScript.ITEM_SPECS.has(good_id):
 		mount.visible = false
 		return
 	mount.visible = true
-	var cur_g: String = str(mount.get_meta("cargo_good", ""))
-	if cur_g != good_id:
+	var fill_ratio: float = clampf(qty / maxf(1.0, max_u), 0.12, 1.0)
+	var want_parcels: int = clampi(int(ceilf(fill_ratio * 5.0)), 1, 5)
+	if bool(veh_node.get_meta("is_handcart", false)):
+		want_parcels = mini(want_parcels, 3)
+	var cur_sig: String = "%s|%d" % [good_id, want_parcels]
+	if str(mount.get_meta("cargo_sig", "")) != cur_sig:
 		for ch: Node in mount.get_children():
 			ch.free()
-		var pnode: Node3D = item_catalog.call("instantiate_item_prop", good_id, 0.92) as Node3D
-		mount.add_child(pnode)
-		mount.set_meta("cargo_good", good_id)
+		var offsets: Array[Vector3] = [
+			Vector3(0.0, 0.0, 0.0),
+			Vector3(-0.24, 0.0, 0.22),
+			Vector3(0.24, 0.0, -0.20),
+			Vector3(-0.20, 0.0, -0.24),
+			Vector3(0.04, 0.24, 0.02),
+		]
+		for pi_c: int in range(want_parcels):
+			var pnode: Node3D = item_catalog.call("instantiate_item_prop", good_id, 0.86 if want_parcels > 1 else 0.94) as Node3D
+			pnode.position = offsets[pi_c]
+			pnode.rotation.y = float(pi_c) * 0.65
+			mount.add_child(pnode)
+		mount.set_meta("cargo_sig", cur_sig)
 
 
 func _build_embodiment_multimeshes() -> void:
@@ -4051,7 +6177,7 @@ func _build_embodiment_multimeshes() -> void:
 	v_mm.transform_format = MultiMesh.TRANSFORM_3D
 	v_mm.use_colors = true
 	v_mm.mesh = _build_embodied_citizen_mesh()
-	v_mm.instance_count = NUM_CARTS + 9
+	v_mm.instance_count = NUM_CARTS + 15
 	carts_mmi = MultiMeshInstance3D.new()
 	carts_mmi.name = "VillageSimCartsMMI"
 	carts_mmi.multimesh = v_mm
@@ -4070,12 +6196,12 @@ func _build_embodiment_multimeshes() -> void:
 
 	_cart_nodes.clear()
 	var cart_proto_specs: Array = [
-		["hl_rep_farm_cart", 0, "Loaded Sack Farm-Cart"],
-		["hl_rep_wagon", 0, "Four-Wheel Freight Wagon"],
-		["hl_rep_farm_cart", 1, "Harvest Hay & Produce Cart"],
-		["hl_rus_cart", 1, "Highland Rustic Cart"],
-		["hl_rep_hand_cart", 0, "Bazaar Street Hand-Cart"],
-		["hl_rep_wagon", 1, "Guild Flatbed Wagon"],
+		["hl_rep_farm_cart", 0, "Mule-Drawn Produce Farm-Cart"],
+		["hl_rep_wagon", 0, "Yak-Drawn Four-Wheel Freight Wagon"],
+		["hl_rep_farm_cart", 1, "Mule-Drawn Harvest Cart"],
+		["hl_rus_cart", 0, "Donkey-Drawn Highland Rustic Cart"],
+		["hl_rep_hand_cart", 0, "Hand-Drawn Bazaar Street Cart"],
+		["hl_rep_wagon", 1, "Yak-Drawn Guild Flatbed Wagon"],
 	]
 	for ki: int in range(carts.size()):
 		var ct: Dictionary = carts[ki]
@@ -4096,19 +6222,29 @@ func _build_embodiment_multimeshes() -> void:
 	_caravan_wagon_nodes.clear()
 	var caravan_unit_specs: Array = [
 		[
-			["nomad_camel_cart", 0, "Royal Subsidy Camel Cart"],
-			["scyvoi_cart_supply", 0, "Crown Stipend & Folio Wagon"],
-			["nomad_camel_hawdaj", 0, "Raja's Factor Camel Litter"],
+			["nomad_camel_cart", 0, "Royal Subsidy Camel Cart", "bactrian-camel"],
+			["scyvoi_cart_supply", 0, "Crown Stipend & Folio Wagon", "yak"],
+			["scyvoi_cart_supply", 1, "Raja's Factor Camel Wagon", "bactrian-camel"],
 		],
 		[
-			["hl_rep_wagon", 0, "Roketstad Precision Optics Wagon"],
-			["fellgang_vardo_wagon", 0, "Ardent Instrument & Gear Vardo"],
-			["scyvoi_cart_supply", 1, "Cempu Bronze & Tool Supply Wagon"],
+			["hl_rep_wagon", 0, "Roketstad Precision Optics Wagon", "yak"],
+			["fellgang_vardo_wagon", 0, "Ardent Instrument & Gear Vardo", "mule"],
+			["scyvoi_cart_supply", 1, "Cempu Bronze & Tool Supply Wagon", "yak"],
 		],
 		[
-			["nomad_camel_cart", 1, "Outer-Wall Qiviut Pack Cart"],
-			["hl_rus_cart", 1, "Boatmurder Alloy Salvage Cart"],
-			["scyvoi_cart_supply", 0, "Sasquatch Border-Fair Wagon"],
+			["nomad_camel_cart", 1, "Outer-Wall Qiviut Pack Cart", "bactrian-camel"],
+			["hl_rus_cart", 0, "Boatmurder Alloy Salvage Cart", "donkey"],
+			["scyvoi_cart_supply", 0, "Sasquatch Border-Fair Wagon", "yak"],
+		],
+		[
+			["nomad_camel_cart", 0, "Izani Spice & Tea Camel Cart", "bactrian-camel"],
+			["hl_rep_wagon", 1, "Two-Horns Cotton & Silk Wagon", "mule"],
+			["fellgang_vardo_wagon", 0, "Erewhon Factor Vardo", "mule"],
+		],
+		[
+			["scyvoi_cart_supply", 1, "Oidong Historian Folio Wagon", "yak"],
+			["hl_rus_cart", 0, "Taiga Birch-Tar & Amber Cart", "donkey"],
+			["nomad_camel_cart", 1, "High-Pass Placer-Gold Pack Cart", "bactrian-camel"],
 		],
 	]
 	for vi: int in range(caravans.size()):
@@ -4124,12 +6260,281 @@ func _build_embodiment_multimeshes() -> void:
 				"name": "%s — %s" % [str(cv["name"]), str(us[2])],
 				"key": str(us[0]),
 				"family": "Royal Pass Trade Caravan",
-				"culture": str(((cv.get("escort_roster", []) as Array)[ui % maxi(1, (cv.get("escort_roster", []) as Array).size())] as Dictionary).get("people", "northern_pass_caravaneers")) if (cv.get("escort_roster", []) is Array and not (cv.get("escort_roster", []) as Array).is_empty()) else "northern_pass_caravaneers",
+				"culture": "jimjam" if vi == 0 else ("iron_republic" if vi == 1 else ("izani" if vi == 3 else ("historians" if vi == 4 else "frontier"))),
 				"sim_caravan_idx": vi,
 			}
-			unit_nodes.append(_spawn_vehicle_proto_node(vehicles_root, "SimCaravan_%d_%d" % [vi, ui], str(us[0]), int(us[1]), cv_rec))
+			unit_nodes.append(_spawn_vehicle_proto_node(vehicles_root, "SimCaravan_%d_%d" % [vi, ui], str(us[0]), int(us[1]), cv_rec, str(us[3])))
 		cv["unit_labels"] = ", ".join(unit_names)
 		_caravan_wagon_nodes.append(unit_nodes)
+
+	_spawn_caravaneer_actors()
+
+
+func _make_caravaneer_actor_entry(
+	parent: Node3D,
+	node_name: String,
+	seed_val: int,
+	people_id: String,
+	tier_id: String,
+	role_title: String,
+	body_id: String,
+	hold_spec: Dictionary,
+	rec_meta: Dictionary
+) -> Dictionary:
+	var is_f: bool = body_id == "mpfb_female"
+	var fn_arr: Array[String] = FIRST_NAMES_F if is_f else FIRST_NAMES_M
+	var full_name: String = "%s %s" % [
+		fn_arr[posmod(seed_val * 7, fn_arr.size())],
+		SURNAMES[posmod(seed_val * 3, SURNAMES.size())],
+	]
+	rec_meta["caravaneer_name"] = full_name
+	rec_meta["caravaneer_role"] = role_title
+	rec_meta["name"] = "%s (%s)" % [full_name, role_title]
+
+	var holder := Node3D.new()
+	holder.name = node_name
+	if people_id == "sasquatch":
+		holder.scale = Vector3(1.35, 1.36, 1.35)
+	holder.set_meta("krator_piece_record", rec_meta)
+	parent.add_child(holder)
+
+	var kfig := KratorSimCrowdScript.create_cached_figure(body_id)
+	holder.add_child(kfig)
+	kfig.set_process(false)
+	var c_rec: Dictionary = KratorSimCrowdScript.build_cultural_record(seed_val, kfig.kit, people_id, tier_id)
+	kfig.apply(c_rec)
+	kfig.set_process(false)
+
+	var use_hold: Dictionary = hold_spec.duplicate(true) if not hold_spec.is_empty() else {}
+	if use_hold.is_empty() and c_rec.get("hold") is Dictionary:
+		use_hold = (c_rec["hold"] as Dictionary).duplicate(true)
+	if not use_hold.is_empty() and kfig.has_method("hold"):
+		var clean_hold: Dictionary = {}
+		for side_k: String in ["R", "L"]:
+			var pid_v: Variant = use_hold.get(side_k, null)
+			if pid_v != null and FileAccess.file_exists("%s/pieces/props/%s.glb" % [KratorSimCrowdScript.CHAR_DIR, str(pid_v)]):
+				clean_hold[side_k] = str(pid_v)
+		if use_hold.has("both"):
+			clean_hold["both"] = bool(use_hold["both"])
+		elif clean_hold.has("R") and not clean_hold.has("L") and str(clean_hold["R"]).contains("spear"):
+			clean_hold["both"] = true
+		if not clean_hold.is_empty():
+			kfig.call("hold", clean_hold)
+
+	for mi_c: Node in kfig.find_children("*", "MeshInstance3D", true, false):
+		mi_c.set_meta("krator_piece_record", rec_meta)
+
+	var pick_area := Area3D.new()
+	pick_area.name = "CaravaneerPickArea"
+	pick_area.monitoring = false
+	pick_area.monitorable = false
+	pick_area.set_meta("krator_piece_record", rec_meta)
+	var pick_cs := CollisionShape3D.new()
+	var pick_cap := CapsuleShape3D.new()
+	pick_cap.radius = 0.34
+	pick_cap.height = 1.84
+	pick_cs.shape = pick_cap
+	pick_cs.position = Vector3(0.0, 0.92, 0.0)
+	pick_area.add_child(pick_cs)
+	holder.add_child(pick_area)
+
+	var init_clip: String = KratorSimCrowdScript._resolve_anim(kfig, "idle_5")
+	kfig.play(init_clip)
+	kfig.cloth = false
+	kfig.step_crowd_lod(0.08 + fmod(float(seed_val) * 0.031, 0.25))
+
+	return {
+		"id": node_name,
+		"name": full_name,
+		"role": role_title,
+		"people": people_id,
+		"tier": tier_id,
+		"body": body_id,
+		"seed": seed_val,
+		"actor": holder,
+		"fig": kfig,
+		"playing_clip": init_clip,
+		"pose_acc": fmod(float(seed_val) * 0.05, 0.07),
+		"cadence_jitter": 0.93 + 0.14 * fmod(float(seed_val) * 0.23, 1.0),
+	}
+
+
+func _spawn_caravaneer_actors() -> void:
+	caravaneer_actors.clear()
+	if caravaneer_root != null:
+		caravaneer_root.queue_free()
+		caravaneer_root = null
+	if not KratorSimCrowdScript.has_character_pieces():
+		return
+
+	caravaneer_root = Node3D.new()
+	caravaneer_root.name = "SimCaravaneersRoot"
+	add_child(caravaneer_root)
+
+	for ki: int in range(carts.size()):
+		var ct: Dictionary = carts[ki]
+		var spec_d: Array = CART_DROVER_OUTFIT_ROSTER[ki % CART_DROVER_OUTFIT_ROSTER.size()] as Array
+		var d_meta: Dictionary = {
+			"id": "drover_%02d" % ki,
+			"key": str(spec_d[1]),
+			"family": "Skywatch Regional Caravaneer",
+			"culture": str(spec_d[0]),
+			"sim_cart_idx": ki,
+		}
+		var d_entry: Dictionary = _make_caravaneer_actor_entry(
+			caravaneer_root,
+			"SimDrover_%02d" % ki,
+			8800 + ki * 41,
+			str(spec_d[0]),
+			str(spec_d[1]),
+			str(spec_d[2]),
+			str(spec_d[3]),
+			spec_d[4] as Dictionary,
+			d_meta
+		)
+		ct["drover_name"] = str(d_entry["name"])
+		ct["drover_role"] = str(d_entry["role"])
+		ct["drover_culture"] = str(d_entry["people"])
+		caravaneer_actors.append(d_entry)
+
+	for vi: int in range(caravans.size()):
+		var cv: Dictionary = caravans[vi]
+		var esc_group: Array = CARAVAN_ESCORT_OUTFIT_ROSTER[vi % CARAVAN_ESCORT_OUTFIT_ROSTER.size()] as Array
+		var escort_labels := PackedStringArray()
+		for wk: int in range(3):
+			var spec_e: Array = esc_group[wk % esc_group.size()] as Array
+			var e_meta: Dictionary = {
+				"id": "escort_%d_%d" % [vi, wk],
+				"key": str(spec_e[1]),
+				"family": "Royal Pass Caravan Escort",
+				"culture": str(spec_e[0]),
+				"sim_caravan_idx": vi,
+			}
+			var e_entry: Dictionary = _make_caravaneer_actor_entry(
+				caravaneer_root,
+				"SimCaravanEscort_%d_%d" % [vi, wk],
+				9400 + vi * 97 + wk * 31,
+				str(spec_e[0]),
+				str(spec_e[1]),
+				str(spec_e[2]),
+				str(spec_e[3]),
+				spec_e[4] as Dictionary,
+				e_meta
+			)
+			escort_labels.append("%s (%s)" % [str(e_entry["name"]), str(e_entry["role"])])
+			caravaneer_actors.append(e_entry)
+		cv["escort_roster"] = ", ".join(escort_labels)
+
+	if carts_mmi != null and carts_mmi.multimesh != null:
+		carts_mmi.multimesh.visible_instance_count = 0
+		carts_mmi.visible = false
+
+
+func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv: bool, idle_clip_s: String, viewer_pos: Vector3, dt: float, move_clip_s: String = "walk") -> bool:
+	var actor := ce.get("actor", null) as Node3D
+	var fig: Variant = ce.get("fig", null)
+	if actor == null or fig == null:
+		return false
+	var cam_dist: float = pos_w.distance_to(viewer_pos)
+	actor.position = pos_w
+	actor.rotation.y = yaw_r
+	if cam_dist >= 245.0:
+		actor.visible = false
+		return false
+	actor.visible = true
+	var want_clip: String = move_clip_s if is_mv else idle_clip_s
+	var clamped_dt: float = clampf(dt, 0.0, 0.1)
+	if str(ce["playing_clip"]) != want_clip:
+		var resolved: String = KratorSimCrowdScript._resolve_anim(fig, want_clip)
+		fig.play(resolved)
+		ce["playing_clip"] = want_clip
+		var init_dt: float = 0.05 + fmod(float(ce["seed"]) * 0.037, 0.30)
+		if cam_dist < 10.5:
+			fig.cloth = true
+			fig._process(init_dt)
+		else:
+			fig.cloth = false
+			fig.step_crowd_lod(init_dt)
+		ce["pose_acc"] = 0.0
+		return true
+	if cam_dist < 10.5:
+		fig.cloth = true
+		fig._process(clamped_dt * float(ce["cadence_jitter"]))
+	elif cam_dist < 42.0:
+		fig.cloth = false
+		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]))
+	else:
+		fig.cloth = false
+		var acc: float = float(ce["pose_acc"]) + clamped_dt
+		if acc >= 0.08:
+			fig.step_crowd_lod(acc * float(ce["cadence_jitter"]))
+			acc = 0.0
+		ce["pose_acc"] = acc
+	return true
+
+
+func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw: float, is_mv: bool, dt: float, viewer_pos: Vector3) -> void:
+	if veh_node == null:
+		return
+	veh_node.visible = true
+	var lift_y: float = float(veh_node.get_meta("lift_y", 0.0))
+	var yaw_off: float = float(veh_node.get_meta("yaw_offset", 0.0))
+	var road_pitch: float = _sample_vehicle_road_pitch(world_pos, world_yaw)
+	veh_node.global_transform = Transform3D(Basis.IDENTITY, world_pos)
+
+	var chassis: Node3D = (veh_node.get_meta("chassis_node") as Node3D) if veh_node.has_meta("chassis_node") else null
+	if chassis != null:
+		var pitch_local: float = -road_pitch if absf(yaw_off) > 1.5 else road_pitch
+		chassis.transform = Transform3D(Basis(Vector3.UP, world_yaw + yaw_off) * Basis(Vector3.RIGHT, pitch_local), Vector3(0.0, lift_y, 0.0))
+
+	# Advance split `WheelAxle` rotation strictly proportional to forward travel distance `d_dist / radius`!
+	var prev_p_v: Variant = veh_node.get_meta("last_world_pos") if veh_node.has_meta("last_world_pos") else null
+	var d_dist: float = 0.0
+	var fwd_w := Vector3(sin(world_yaw), 0.0, cos(world_yaw))
+	if prev_p_v is Vector3:
+		var dp: Vector3 = world_pos - (prev_p_v as Vector3)
+		var step_len: float = Vector2(dp.x, dp.z).length()
+		if step_len > 1e-4 and step_len < 6.0:
+			var dir_sgn: float = 1.0 if Vector2(dp.x, dp.z).dot(Vector2(fwd_w.x, fwd_w.z)) >= -0.05 else -1.0
+			d_dist = step_len * dir_sgn
+		elif is_mv:
+			d_dist = (CART_M_PER_MIN / 60.0) * clampf(dt, 0.0, 0.1)
+	elif is_mv:
+		d_dist = (CART_M_PER_MIN / 60.0) * clampf(dt, 0.0, 0.1)
+	veh_node.set_meta("last_world_pos", world_pos)
+
+	if absf(d_dist) > 1e-5:
+		var axles: Array = veh_node.get_meta("wheel_axles", []) as Array
+		for ax_d: Dictionary in axles:
+			var ax_n := ax_d.get("node", null) as Node3D
+			if ax_n != null:
+				var rad: float = maxf(0.25, float(ax_d.get("radius", 0.50)))
+				var sgn: float = float(ax_d.get("sign", 1.0))
+				var ang: float = fposmod(float(ax_d.get("angle", 0.0)) + (d_dist / rad) * sgn, TAU)
+				ax_d["angle"] = ang
+				ax_n.rotation.x = ang
+
+	# Position & animate hitched draft beast (`yak`, `mule`, `donkey`, `bactrian-camel`) between shafts on road slope!
+	var beast_e: Dictionary = veh_node.get_meta("beast_entry", {}) as Dictionary
+	var b_node := beast_e.get("node", null) as Node3D
+	if b_node != null:
+		var cam_d: float = world_pos.distance_to(viewer_pos)
+		if cam_d > 245.0:
+			b_node.visible = false
+		else:
+			b_node.visible = true
+			var b_fwd: float = float(veh_node.get_meta("beast_fwd", 1.95))
+			var b_pos: Vector3 = world_pos + fwd_w * b_fwd
+			b_pos.y = _snap_vehicle_ground_y(b_pos)
+			var b_pitch: float = _sample_vehicle_road_pitch(b_pos, world_yaw)
+			b_node.global_transform = Transform3D(Basis(Vector3.UP, world_yaw) * Basis(Vector3.RIGHT, b_pitch), b_pos)
+			var anim_p := beast_e.get("anim", null) as AnimationPlayer
+			if anim_p != null:
+				var want_b_clip: String = "walk" if is_mv else "idle_graze"
+				if str(beast_e.get("playing", "")) != want_b_clip and anim_p.has_animation(want_b_clip):
+					anim_p.play(want_b_clip)
+					beast_e["playing"] = want_b_clip
+				anim_p.speed_scale = 1.15 if is_mv else 0.85
 
 
 func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) -> void:
@@ -4177,6 +6582,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 					(fig_obj as Object).call("hold", want_hold)
 			var actor_n: Node3D = npc_e.get("actor") as Node3D
 			if actor_n != null:
+				actor_n.scale = Vector3(1.35, 1.36, 1.35) if str(c["people"]) == "sasquatch" else Vector3.ONE
 				var rec_meta: Dictionary = {
 					"id": str(c["id"]),
 					"name": "%s (%s)" % [str(c["name"]), str(c["role"])],
@@ -4194,111 +6600,139 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 		sim_crowd.call("step_external_pool", dt, viewer_pos, _slot_to_citizen)
 
 	var walk_phase_base: float = Time.get_ticks_msec() * 0.009
+	var unembodied_out: int = 0
+	for ci: int in range(citizens.size()):
+		if not _citizen_to_slot.has(ci) and not bool(citizens[ci]["hidden"]):
+			unembodied_out += 1
+	metrics["embodied_multimesh"] = unembodied_out
 	if citizens_mmi != null and citizens_mmi.multimesh != null:
-		var mm: MultiMesh = citizens_mmi.multimesh
-		_mmi_to_citizen_idx.resize(citizens.size())
-		var write_i: int = 0
-		for ci: int in range(citizens.size()):
-			if _citizen_to_slot.has(ci):
-				continue
-			var c_m: Dictionary = citizens[ci]
-			if bool(c_m["hidden"]):
-				continue
-			var cp: Vector3 = c_m["pos"] as Vector3
-			var cyaw: float = float(c_m["yaw"])
-			var bob: float = absf(sin(walk_phase_base + float(ci) * 0.7)) * 0.055 if bool(c_m["moving"]) else 0.0
-			var lean: float = 0.08 if bool(c_m["moving"]) else (0.14 if str(c_m["act"]) == "WORK" else 0.0)
-			var sc_h: float = 0.94 + 0.12 * float((ci * 5) % 7) / 6.0
-			var bas := Basis(Vector3.UP, cyaw) * Basis(Vector3.RIGHT, lean)
-			bas = bas.scaled(Vector3(sc_h, sc_h, sc_h))
-			mm.set_instance_transform(write_i, Transform3D(bas, cp + Vector3(0.0, bob, 0.0)))
-			mm.set_instance_color(write_i, c_m["tunic_col"] as Color)
-			_mmi_to_citizen_idx[write_i] = ci
-			write_i += 1
-		mm.visible_instance_count = write_i
-		metrics["embodied_multimesh"] = write_i
-	metrics["embodied_rigged"] = rigged_cnt
+		citizens_mmi.multimesh.visible_instance_count = 0
+		citizens_mmi.visible = false
 
-	if carts_mmi != null and carts_mmi.multimesh != null:
-		var cmm: MultiMesh = carts_mmi.multimesh
+	var use_rigged_caravaneers: bool = caravaneer_actors.size() >= (carts.size() + caravans.size() * 3)
+	var rigged_caravaneer_vis: int = 0
+	var cmm: MultiMesh = carts_mmi.multimesh if (carts_mmi != null and carts_mmi.multimesh != null) else null
+	if cmm != null:
 		_mmi_to_cart_idx.resize(cmm.instance_count)
-		var cw_i: int = 0
-		for ki: int in range(carts.size()):
-			var ct: Dictionary = carts[ki]
-			var cpos: Vector3 = ct["pos"] as Vector3
-			var cyaw_c: float = float(ct["yaw"])
-			var is_mv: bool = bool(ct["moving"])
-			var fwd_c := Vector3(sin(cyaw_c), 0.0, cos(cyaw_c))
-			var pkey_c: String = str(ct.get("proto_key", ""))
-			if ki < _cart_nodes.size() and _cart_nodes[ki] != null:
-				var cn: Node3D = _cart_nodes[ki]
-				cn.visible = true
-				var yaw_model: float = cyaw_c + (PI if pkey_c == "hl_rep_hand_cart" else 0.0)
-				var pitch_shafts: float = 0.0
-				var lift_y: float = 0.0
-				if is_mv and pkey_c == "hl_rep_farm_cart":
-					pitch_shafts = -0.22
-					lift_y = 0.05
-				elif is_mv and pkey_c == "hl_rep_hand_cart":
-					pitch_shafts = 0.24
-					lift_y = 0.04
-				cn.global_transform = Transform3D(Basis(Vector3.UP, yaw_model) * Basis(Vector3.RIGHT, pitch_shafts), cpos + Vector3(0.0, lift_y, 0.0))
-				_sync_vehicle_cargo_prop(cn, str(ct["good"]), float(ct["qty"]))
-			var drover_off: float = 2.45 if pkey_c != "hl_rep_hand_cart" else 1.55
-			var d_pos: Vector3 = cpos + fwd_c * drover_off
-			if terrain != null and d_pos.y < 12.0 and not (d_pos.x > -28.0 and d_pos.x < -12.0 and d_pos.z < 83.0):
-				d_pos.y = float(terrain.height_at(d_pos.x, d_pos.z))
+	var cw_i: int = 0
+
+	for ki: int in range(carts.size()):
+		var ct: Dictionary = carts[ki]
+		var cpos: Vector3 = ct["pos"] as Vector3
+		var cyaw_c: float = float(ct["yaw"])
+		var is_mv: bool = bool(ct["moving"])
+		var fwd_c := Vector3(sin(cyaw_c), 0.0, cos(cyaw_c))
+		var right_c := Vector3(-cos(cyaw_c), 0.0, sin(cyaw_c))
+		var pkey_c: String = str(ct.get("proto_key", ""))
+		var is_hand: bool = (pkey_c == "hl_rep_hand_cart")
+		if ki < _cart_nodes.size() and _cart_nodes[ki] != null:
+			var cn: Node3D = _cart_nodes[ki]
+			_step_vehicle_rig_and_beast(cn, cpos, cyaw_c, is_mv, dt, viewer_pos)
+			var c_max_u: float = maxf(4.0, _cart_max_units_for_good(str(ct["good"]), CART_CAP_M3, CART_CAP_KG)) if str(ct["good"]) != "" else 16.0
+			_sync_vehicle_cargo_prop(cn, str(ct["good"]), float(ct["qty"]), c_max_u)
+		var d_pos: Vector3
+		if is_hand:
+			d_pos = cpos + fwd_c * (1.24 if is_mv else 1.05) + right_c * (0.0 if is_mv else 0.55)
+		else:
+			var side_w: float = 1.28 if ki % 2 == 0 else -1.28
+			d_pos = cpos + fwd_c * (1.75 if is_mv else 1.55) + right_c * side_w
+		d_pos.y = _snap_vehicle_ground_y(d_pos)
+		var d_yaw: float = cyaw_c if is_mv else (cyaw_c + (-0.45 if ki % 2 == 0 else 0.45))
+		if use_rigged_caravaneers:
+			var d_idle: String = ["ual_talk", "talk_open", "idle_5", "give"][ki % 4]
+			var d_move: String = "pull_handcart" if is_hand else "walk"
+			if _step_caravaneer_actor(caravaneer_actors[ki], d_pos, d_yaw, is_mv, d_idle, viewer_pos, dt, d_move):
+				rigged_caravaneer_vis += 1
+		elif cmm != null and cw_i < cmm.instance_count:
 			var dbob: float = absf(sin(walk_phase_base + float(ki) * 1.1)) * 0.055 if is_mv else 0.0
 			var loaded: bool = float(ct["qty"]) > 0.1
-			var base_dcol: Color = ct.get("drover_col", Color(0.88, 0.72, 0.36)) as Color
-			var col_c: Color = base_dcol if loaded else base_dcol.darkened(0.24)
-			var d_sc: float = float(ct.get("drover_scale", 1.0))
-			cmm.set_instance_transform(cw_i, Transform3D(Basis(Vector3.UP, cyaw_c).scaled(Vector3.ONE * d_sc), d_pos + Vector3(0.0, dbob, 0.0)))
+			var col_c := Color(0.88, 0.72, 0.36) if loaded else Color(0.58, 0.48, 0.38)
+			cmm.set_instance_transform(cw_i, Transform3D(Basis(Vector3.UP, d_yaw), d_pos + Vector3(0.0, dbob, 0.0)))
 			cmm.set_instance_color(cw_i, col_c)
 			_mmi_to_cart_idx[cw_i] = ki
 			cw_i += 1
-		for vi: int in range(caravans.size()):
-			var cv: Dictionary = caravans[vi]
-			var vis_v: bool = bool(cv["visible"])
-			var u_nodes: Array = _caravan_wagon_nodes[vi] as Array if vi < _caravan_wagon_nodes.size() else []
-			if not vis_v:
-				for un_h: Variant in u_nodes:
-					if un_h is Node3D:
-						(un_h as Node3D).visible = false
+
+	for vi: int in range(caravans.size()):
+		var cv: Dictionary = caravans[vi]
+		var vis_v: bool = bool(cv["visible"])
+		var u_nodes: Array = _caravan_wagon_nodes[vi] as Array if vi < _caravan_wagon_nodes.size() else []
+		if not vis_v:
+			for un_h: Variant in u_nodes:
+				if un_h is Node3D:
+					(un_h as Node3D).visible = false
+			if use_rigged_caravaneers:
+				for wk_h: int in range(3):
+					var ce_h: Dictionary = caravaneer_actors[carts.size() + vi * 3 + wk_h]
+					var act_ch := ce_h.get("actor", null) as Node3D
+					if act_ch != null:
+						act_ch.visible = false
+			continue
+		var is_cv_mv: bool = bool(cv["moving"])
+		var w_poses_v: Array = cv.get("wagon_poses", []) as Array
+		var wagon_goods: Array = ["rice", "palm_paper", "tea_leaves"]
+		if vi == 1:
+			wagon_goods = ["lens_blanks", "precision_parts", "bronze_ingots"]
+		elif vi == 2:
+			wagon_goods = ["qiviut_wool", "ancient_salvage", "ivanchai"]
+		elif vi == 3:
+			wagon_goods = ["tea_leaves", "cotton_bale", "spirits"]
+		elif vi == 4:
+			wagon_goods = ["birch_tar", "amber", "placer_gold"]
+		for wagon_k: int in range(3):
+			var w_p: Vector3
+			var wyaw: float
+			if wagon_k < w_poses_v.size():
+				var wd_k: Dictionary = w_poses_v[wagon_k] as Dictionary
+				w_p = wd_k["pos"] as Vector3
+				wyaw = float(wd_k["yaw"])
+			else:
+				var vpos: Vector3 = cv["pos"] as Vector3
+				wyaw = float(cv["yaw"])
+				w_p = vpos - Vector3(sin(wyaw), 0.0, cos(wyaw)) * (float(wagon_k) * 8.2)
+				w_p.y = _snap_vehicle_ground_y(w_p)
+			var fwd_w := Vector3(sin(wyaw), 0.0, cos(wyaw))
+			var right_w := Vector3(-cos(wyaw), 0.0, sin(wyaw))
+			if wagon_k < u_nodes.size() and u_nodes[wagon_k] is Node3D:
+				var wn := u_nodes[wagon_k] as Node3D
+				_step_vehicle_rig_and_beast(wn, w_p, wyaw, is_cv_mv, dt, viewer_pos)
+				var wg_show: String = str(cv["good"]) if str(cv["state"]) == "outbound" else str(wagon_goods[wagon_k])
+				_sync_vehicle_cargo_prop(wn, wg_show, float(cv["qty"]), 32.0)
+			var escort_p: Vector3 = w_p + right_w * (1.85 if wagon_k % 2 == 0 else -1.85) + fwd_w * 1.55
+			escort_p.y = _snap_vehicle_ground_y(escort_p)
+			if use_rigged_caravaneers:
+				var esc_idx: int = carts.size() + vi * 3 + wagon_k
+				var esc_idle: String = ["talk_open", "ual_talk", "idle_5"][wagon_k % 3]
+				if _step_caravaneer_actor(caravaneer_actors[esc_idx], escort_p, wyaw, is_cv_mv, esc_idle, viewer_pos, dt):
+					rigged_caravaneer_vis += 1
+			elif cmm != null and cw_i < cmm.instance_count:
+				var ebob: float = absf(sin(walk_phase_base + float(vi * 5 + wagon_k))) * 0.055 if is_cv_mv else 0.0
+				var esc_col := Color(0.84, 0.30, 0.22) if vi == 0 else (Color(0.26, 0.50, 0.76) if vi == 1 else Color(0.68, 0.52, 0.30))
+				cmm.set_instance_transform(cw_i, Transform3D(Basis(Vector3.UP, wyaw), escort_p + Vector3(0.0, ebob, 0.0)))
+				cmm.set_instance_color(cw_i, esc_col)
+				_mmi_to_cart_idx[cw_i] = 100 + vi
+				cw_i += 1
+
+	# Step Equinox Sasquatch Silent Traders when Moot is active and viewer is near NW Meadow!
+	_sync_moot_prop_mounts(false)
+	if moot_active and moot_sasquatch_root != null:
+		for sq_e: Dictionary in moot_sasquatch_actors:
+			var sq_act := sq_e.get("actor", null) as Node3D
+			var sq_fig: Variant = sq_e.get("fig", null)
+			if sq_act == null or sq_fig == null:
 				continue
-			var vpos: Vector3 = cv["pos"] as Vector3
-			var vyaw: float = float(cv["yaw"])
-			var fwd_v := Vector3(sin(vyaw), 0.0, cos(vyaw))
-			var side_v := Vector3(cos(vyaw), 0.0, -sin(vyaw))
-			var is_cv_mv: bool = bool(cv["moving"])
-			var esc_arr: Array = cv.get("escort_roster", []) as Array
-			var wagon_goods: Array = (
-				["rice", "palm_paper", "tea_leaves"] if vi == 0
-				else (["lens_blanks", "precision_parts", "bronze_ingots"] if vi == 1 else ["qiviut_wool", "ancient_salvage", "salt"])
-			)
-			for wagon_k: int in range(3):
-				var w_p: Vector3 = vpos - fwd_v * (float(wagon_k) * 7.6)
-				if terrain != null and w_p.y < 12.0 and not (w_p.x > -28.0 and w_p.x < -12.0 and w_p.z < 83.0):
-					w_p.y = float(terrain.height_at(w_p.x, w_p.z))
-				if wagon_k < u_nodes.size() and u_nodes[wagon_k] is Node3D:
-					var wn := u_nodes[wagon_k] as Node3D
-					wn.visible = true
-					wn.global_transform = Transform3D(Basis(Vector3.UP, vyaw), w_p)
-					var wg_show: String = str(cv["good"]) if str(cv["state"]) == "outbound" else str(wagon_goods[wagon_k])
-					_sync_vehicle_cargo_prop(wn, wg_show, float(cv["qty"]))
-				if cw_i < cmm.instance_count:
-					var es_spec: Dictionary = (esc_arr[wagon_k % esc_arr.size()] as Dictionary) if not esc_arr.is_empty() else {}
-					var escort_p: Vector3 = w_p + side_v * (1.85 if wagon_k % 2 == 0 else -1.85) + fwd_v * 1.6
-					if terrain != null and escort_p.y < 12.0 and not (escort_p.x > -28.0 and escort_p.x < -12.0 and escort_p.z < 83.0):
-						escort_p.y = float(terrain.height_at(escort_p.x, escort_p.z))
-					var ebob: float = absf(sin(walk_phase_base + float(vi * 5 + wagon_k))) * 0.055 if is_cv_mv else 0.0
-					var esc_col: Color = es_spec.get("col", Color(0.84, 0.30, 0.22) if vi == 0 else (Color(0.26, 0.50, 0.76) if vi == 1 else Color(0.68, 0.52, 0.30))) as Color
-					var esc_sc: float = float(es_spec.get("scale", 1.0))
-					cmm.set_instance_transform(cw_i, Transform3D(Basis(Vector3.UP, vyaw).scaled(Vector3.ONE * esc_sc), escort_p + Vector3(0.0, ebob, 0.0)))
-					cmm.set_instance_color(cw_i, esc_col)
-					_mmi_to_cart_idx[cw_i] = 100 + vi
-					cw_i += 1
-		cmm.visible_instance_count = cw_i
+			var sq_d: float = sq_act.global_position.distance_to(viewer_pos)
+			if sq_d < 160.0:
+				var acc_sq: float = float(sq_e.get("acc", 0.0)) + clampf(dt, 0.0, 0.1)
+				if acc_sq >= 0.08:
+					sq_fig.step_crowd_lod(acc_sq * 0.85)
+					acc_sq = 0.0
+				sq_e["acc"] = acc_sq
+
+	if cmm != null:
+		cmm.visible_instance_count = 0 if use_rigged_caravaneers else cw_i
+		carts_mmi.visible = not use_rigged_caravaneers
+	metrics["embodied_caravaneers"] = rigged_caravaneer_vis
+	metrics["embodied_rigged"] = rigged_cnt
 
 
 func _reassign_rigged_pool(npcs_arr: Array, viewer_pos: Vector3) -> void:
@@ -4341,18 +6775,33 @@ func _reassign_rigged_pool(npcs_arr: Array, viewer_pos: Vector3) -> void:
 			continue
 		var ne2: Dictionary = npcs_arr[si2] as Dictionary
 		var slot_body: String = str(ne2.get("body", "mpfb_male"))
+		var slot_people: String = str(ne2.get("people", "jimjam"))
+		var slot_tier: String = str(ne2.get("tier", ""))
 		var chosen_k: int = -1
-		for ck: int in range(cand_cursor, cands.size()):
-			var ci_test: int = int((cands[ck] as Array)[1])
-			if _citizen_to_slot.has(ci_test):
-				continue
-			if str(citizens[ci_test]["body"]) == slot_body:
-				chosen_k = ck
+		for ck0: int in range(cand_cursor, cands.size()):
+			var ci_t0: int = int((cands[ck0] as Array)[1])
+			if not _citizen_to_slot.has(ci_t0) and str(citizens[ci_t0]["people"]) == slot_people and str(citizens[ci_t0]["tier"]) == slot_tier and str(citizens[ci_t0]["body"]) == slot_body:
+				chosen_k = ck0
 				break
 		if chosen_k < 0:
+			for ck1: int in range(cand_cursor, cands.size()):
+				var ci_t1: int = int((cands[ck1] as Array)[1])
+				if not _citizen_to_slot.has(ci_t1) and str(citizens[ci_t1]["people"]) == slot_people and str(citizens[ci_t1]["body"]) == slot_body:
+					chosen_k = ck1
+					break
+		# Keep Sasquatch rigs exclusively for Sasquatch citizens (and vice-versa)!
+		if chosen_k < 0 and slot_people != "sasquatch":
+			for ck: int in range(cand_cursor, cands.size()):
+				var ci_test: int = int((cands[ck] as Array)[1])
+				if _citizen_to_slot.has(ci_test) or str(citizens[ci_test]["people"]) == "sasquatch":
+					continue
+				if str(citizens[ci_test]["body"]) == slot_body:
+					chosen_k = ck
+					break
+		if chosen_k < 0 and slot_people != "sasquatch":
 			for ck2: int in range(cand_cursor, cands.size()):
 				var ci_t2: int = int((cands[ck2] as Array)[1])
-				if not _citizen_to_slot.has(ci_t2):
+				if not _citizen_to_slot.has(ci_t2) and str(citizens[ci_t2]["people"]) != "sasquatch":
 					chosen_k = ck2
 					break
 		if chosen_k >= 0:
@@ -4370,7 +6819,7 @@ static func _clip_for_citizen_activity(c: Dictionary) -> String:
 	var act: String = str(c["act"])
 	var pid: String = str(c.get("place_id", ""))
 	if hk == "phil":
-		return "idle_11"
+		return "sleep" if act == "SLEEP" else "idle_11"
 	elif hk == "ambro":
 		if act == "SLEEP":
 			return "sleep"
@@ -4394,15 +6843,17 @@ static func _clip_for_citizen_activity(c: Dictionary) -> String:
 			return "ual_consume"
 		return "pour_high_chai" if act == "WORK" else "ual_talk"
 	var sd: int = int(c["seed"])
+	if bool(c.get("at_eyepiece", false)) and act == "WORK":
+		return "peer_eyepiece"
+	if int(c.get("conv_partner_idx", -1)) >= 0 and act in ["SOCIALIZE", "RELAX"]:
+		return "agree" if bool(c.get("conv_listener", false)) else ("ual_talk" if sd % 2 == 0 else "talk_open")
 	match act:
 		"WORK":
 			var r: String = str(c["role"])
 			if r.contains("Porter"):
 				return "give" if sd % 2 == 0 else "take"
-			elif r.contains("Watcher") or r.contains("Heliographer") or r.contains("Sight-Keeper"):
-				return "hold_astrolabe_sight"
-			elif r.contains("Astronomer") or r.contains("Observer"):
-				return "peer_eyepiece" if sd % 2 == 0 else "idle_5"
+			elif r.contains("Watcher") or r.contains("Heliographer") or r.contains("Sight-Keeper") or r.contains("Astronomer") or r.contains("Observer"):
+				return "hold_astrolabe_sight" if sd % 2 == 0 else "write"
 			elif r.contains("Collimator") or r.contains("Astrolabe Maker"):
 				return "grind_lens_rotary"
 			elif r.contains("Smith") or r.contains("Farrier") or r.contains("Mechanician"):
@@ -4634,6 +7085,31 @@ func get_citizen_status_data(cit_idx: int) -> Dictionary:
 		limb_rows.append({"key": lk, "label": str(lp[1]), "cur": chp, "max": mhp})
 
 	var disp: float = float(c.get("disposition", 55.0))
+	var hh_idx_s: int = int(c.get("household_id", -1))
+	var hname_s: String = str((places[str(c["home_id"])] as Dictionary)["name"]) if places.has(str(c["home_id"])) else str(c["home_id"])
+	var hh_summary_s: String = "%s (%s)" % [hname_s, str(c.get("age_bracket", "adult")).capitalize()]
+	if hh_idx_s >= 0 and hh_idx_s < households.size():
+		var hh_d: Dictionary = households[hh_idx_s]
+		hh_summary_s = "%s · %d kin (%s · %s)" % [
+			hname_s, (hh_d["members"] as Array).size(), str(hh_d["kind"]).replace("_", " ").capitalize(), str(c.get("age_bracket", "adult")).capitalize()
+		]
+	var tie_pills: Array = []
+	for td_st: Dictionary in (c.get("ties", []) as Array):
+		var t_ci: int = int(td_st["target_idx"])
+		if t_ci < 0 or t_ci >= citizens.size():
+			continue
+		var tk_s: String = str(td_st["kind"])
+		var t_lbl: String = str(TIE_DISPLAY_LABELS.get(tk_s, tk_s.capitalize()))
+		tie_pills.append({
+			"idx": t_ci,
+			"citizen_idx": t_ci,
+			"name": str(citizens[t_ci]["name"]),
+			"role": str(citizens[t_ci]["role"]),
+			"kind": tk_s,
+			"label": t_lbl,
+			"affinity": float(td_st["affinity"]) * 100.0,
+			"disposition": float(citizens[t_ci].get("disposition", 50.0)),
+		})
 	return {
 		"kind": "npc",
 		"citizen_idx": cit_idx,
@@ -4645,6 +7121,8 @@ func get_citizen_status_data(cit_idx: int) -> Dictionary:
 		"activity_text": act_text,
 		"disposition": disp,
 		"disposition_label": "%s (%+d)" % [_disposition_label(disp), int(round(disp))],
+		"household_summary": hh_summary_s,
+		"social_ties": tie_pills,
 		"combat_summary": "Atk %d · Def %d · Tgh %d · %s" % [
 			int(round(float(combat_d["melee_attack"]))),
 			int(round(float(combat_d["melee_defense"]))),
@@ -4696,6 +7174,8 @@ func get_object_status_data(base_pick: Dictionary) -> Dictionary:
 		return _format_cart_status_data(int(rec["sim_cart_idx"]))
 	if rec.has("sim_caravan_idx"):
 		return _format_caravan_status_data(int(rec["sim_caravan_idx"]))
+	if rec.has("sim_moot_slab_idx"):
+		return _format_moot_slab_status_data(int(rec["sim_moot_slab_idx"]))
 
 	var pid_check: String = str(rec.get("id", base_pick.get("id", "")))
 	if pid_check != "" and places.has(pid_check):
@@ -4786,6 +7266,7 @@ func _format_cart_status_data(cart_idx: int) -> Dictionary:
 	var cg: String = str(ct["good"])
 	var cq: float = float(ct["qty"])
 	var mv: Dictionary = SkywatchItemCatalogScript.calc_stock_mass_and_volume({cg: cq} if cg != "" and cq > 0.0 else {})
+	var drover_str: String = "%s (%s)" % [str(ct.get("drover_name", "Teamster")), str(ct.get("drover_role", "Pass Muleteer"))]
 	return {
 		"kind": "object",
 		"sim_cart_idx": cart_idx,
@@ -4794,7 +7275,7 @@ func _format_cart_status_data(cart_idx: int) -> Dictionary:
 		"name": str(ct["name"]),
 		"subtitle": "%s · %s" % [str(ct.get("proto_label", "Timber Cart")), str(ct["state"]).to_upper()],
 		"properties": [
-			["Drover", "%s (%s · %s)" % [str(ct.get("drover_role", "Cart Drover")), str(ct.get("drover_people", "northern_pass_caravaneers")), str(ct.get("drover_tier", "cempu_yak_teamster"))]],
+			["Drover", drover_str],
 			["State", "Hauling Cargo" if str(ct["state"]) == "to_dropoff" else ("En Route to Pickup" if str(ct["state"]) == "to_pickup" else "Parked at Depot")],
 			["Origin", src_nm],
 			["Destination", dst_nm],
@@ -4826,14 +7307,40 @@ func _format_caravan_status_data(cv_idx: int) -> Dictionary:
 		"properties": [
 			["Convoy State", str(cv["state"]).capitalize()],
 			["Depot", depot_nm],
+			["Escorts", str(cv.get("escort_roster", "Regional Pass Escorts"))],
 			["Lead Cargo", "%s (%.0f u · %.0f kg · %.2f m³)" % [str(GOOD_LABELS.get(cg, cg)), cq, float(mv["mass_kg"]), float(mv["vol_m3"])]],
 			["Vehicles", str(cv.get("unit_labels", "Camel Cart, Supply Wagon, Hawdaj"))],
-			["Escorts", str(cv.get("escort_labels", "Northern Pass Caravaneers & Sasquatch"))],
 		],
 		"bars": [
 			{"label": "Mass kg", "cur": roundf(float(mv["mass_kg"])), "max": CARAVAN_CAP_KG, "color": Color(0.30, 0.74, 0.86)},
 			{"label": "Vol L", "cur": roundf(float(mv["vol_liters"])), "max": CARAVAN_CAP_M3 * 1000.0, "color": Color(0.88, 0.68, 0.28)},
 		],
+	}
+
+
+func _format_moot_slab_status_data(slab_idx: int) -> Dictionary:
+	var st: Dictionary = get_moot_slab_state(slab_idx)
+	if st.is_empty():
+		return {}
+	var active_b: bool = bool(st["moot_active"])
+	var traded_b: bool = bool(st["traded"])
+	var status_txt: String = "Off-Season (Standing Larch Frames & Bare Quartz Slab)"
+	if active_b:
+		status_txt = "Completed for this Equinox" if traded_b else ("Active Offer — Press [E] to Barter!" if bool(st["can_barter"]) else "Active Offer (Insufficient Town Stock)")
+	return {
+		"kind": "object",
+		"sim_moot_slab_idx": slab_idx,
+		"id": "sw_moot_cairn_%02d" % slab_idx,
+		"badge": "SILENT MOOT CAIRN",
+		"name": str(st["title"]),
+		"subtitle": str(st["season_label"]),
+		"properties": [
+			["Moot Status", status_txt],
+			["Sasquatch Offer", "%.0f × %s" % [float(st["offer_qty"]), str(st["offer_label"])]],
+			["Town Counter-Gift", "%.0f × %s (Town has %.0f)" % [float(st["ask_qty"]), str(st["ask_label"]), float(st["town_available"])]],
+			["Protocol", "Zero-speech truce watched from Mೌna-Santhai Bronze-Gong Pavilion"],
+		],
+		"bars": [],
 	}
 
 
@@ -4852,6 +7359,9 @@ func _format_place_status_data(pid: String, _base_pick: Dictionary = {}) -> Dict
 	]
 	if int(pl["beds"]) > 0:
 		props_p.append(["Housing", "%d / %d beds (%s)" % [(pl["residents"] as Array).size(), int(pl["beds"]), "Mess Hall" if bool(pl["mess"]) else ("Pantry %.1fd" % _household_food_days(pid))]])
+	var rb_cnt: int = int(pl.get("rent_beds", 0))
+	if rb_cnt > 0:
+		props_p.append(["Rentable Beds", "%d / %d rented (%.2f T/night)" % [int(pl.get("rent_occ", 0)), rb_cnt, float(pl.get("rent_rate_talents", 0.35))]])
 	var bars_p: Array = [
 		{"label": "Vol m³", "cur": roundf(float(u["used_m3"]) * 10.0), "max": maxf(1.0, roundf(float(u["cap_m3"]) * 10.0)), "color": Color(0.34, 0.76, 0.90)},
 		{"label": "Mass kg", "cur": roundf(float(u["used_kg"])), "max": maxf(10.0, roundf(float(u["cap_kg"]))), "color": Color(0.88, 0.68, 0.28)},
@@ -4986,6 +7496,20 @@ func enrich_inspect_pick(base_pick: Dictionary) -> Dictionary:
 				],
 			}
 
+	if rec.has("sim_moot_slab_idx"):
+		var ms_d: Dictionary = get_moot_slab_state(int(rec["sim_moot_slab_idx"]))
+		if not ms_d.is_empty():
+			return {
+				"hit": true,
+				"title": "SILENT MOOT — %s" % str(ms_d["title"]),
+				"tooltip": "%s (%s)" % [str(ms_d["title"]), str(ms_d["season_label"])],
+				"body": "Season: %s\nSasquatch Offer: %.0f × %s\nRequested Town Gift: %.0f × %s (Available: %.0f)\nState: %s" % [
+					str(ms_d["season_label"]), float(ms_d["offer_qty"]), str(ms_d["offer_label"]),
+					float(ms_d["ask_qty"]), str(ms_d["ask_label"]), float(ms_d["town_available"]),
+					"Traded" if bool(ms_d["traded"]) else ("Active — Press [E] to Barter" if bool(ms_d["moot_active"]) else "Off-Season")
+				],
+			}
+
 	var pid_check: String = str(rec.get("id", base_pick.get("id", "")))
 	if pid_check != "" and places.has(pid_check):
 		var pl: Dictionary = places[pid_check] as Dictionary
@@ -5000,8 +7524,9 @@ func enrich_inspect_pick(base_pick: Dictionary) -> Dictionary:
 			var qv: float = float(stk_p.get(gk_p, 0.0))
 			if qv >= 0.5:
 				st_parts.append("%s:%.0f" % [gk_p, qv])
-		var sim_note: String = "\n--- SIM & STORAGE BUDGET ---\nKind: %s | Residents: %d/%d | Workers: %d | Present: %d\nStorage: %.2f / %.2f m³ | %.0f / %.0f kg (%s)" % [
-			str(pl["kind"]), (pl["residents"] as Array).size(), int(pl["beds"]), (pl["workers"] as Array).size(), present,
+		var rb_note: String = (" | Rentable Beds: %d/%d" % [int(pl.get("rent_occ", 0)), int(pl.get("rent_beds", 0))]) if int(pl.get("rent_beds", 0)) > 0 else (" | Rentable Beds: 0 (Camp)" if pid_check == "sw_nw_cedar_camp" else "")
+		var sim_note: String = "\n--- SIM & STORAGE BUDGET ---\nKind: %s | Residents: %d/%d%s | Workers: %d | Present: %d\nStorage: %.2f / %.2f m³ | %.0f / %.0f kg (%s)" % [
+			str(pl["kind"]), (pl["residents"] as Array).size(), int(pl["beds"]), rb_note, (pl["workers"] as Array).size(), present,
 			float(u_pl["used_m3"]), float(u_pl["cap_m3"]), float(u_pl["used_kg"]), float(u_pl["cap_kg"]), str(u_pl["limiting"])
 		]
 		if not st_parts.is_empty():

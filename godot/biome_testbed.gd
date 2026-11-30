@@ -19,6 +19,7 @@ const GrassScript := preload("res://krator/biome_testbed_grass.gd")
 const UnderstoryScript := preload("res://krator/biome_testbed_understory.gd")
 const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
 var manifest: Dictionary = {}
 var biomes: Array = []
@@ -53,6 +54,7 @@ var clock_rate := 0.0
 # Walker & Camera
 var walker: CharacterBody3D = null
 var walker_mesh: MeshInstance3D = null
+var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var cam: Camera3D = null
 var walk_mode := false
 var first_person := true
@@ -138,6 +140,10 @@ func _parse_startup_context() -> void:
 			_init_hide_ui = true
 		elif arg == "--open-nav":
 			_init_open_nav = true
+		elif arg == "--third-person":
+			first_person = false
+		elif arg == "--first-person":
+			first_person = true
 		elif arg.begins_with("--shot="):
 			_shot_path = arg.trim_prefix("--shot=").strip_edges()
 		elif arg.begins_with("--shot-batch="):
@@ -205,6 +211,7 @@ func _setup_walker_and_camera() -> void:
 	walker_mesh.visible = false
 	walker.add_child(walker_mesh)
 	add_child(walker)
+	avatar_rig = PlayerAvatar.attach_to_walker(walker, 0.0, walker_mesh)
 
 	cam = Camera3D.new()
 	cam.name = "TestbedCamera"
@@ -1648,7 +1655,12 @@ func _pose_camera_and_walker(eye: Vector3, target: Vector3, enter_walk: bool) ->
 	walker.global_position = Vector3(eye.x, gh + 0.05, eye.z)
 	_vel_y = 0.0
 	walk_mode = enter_walk
-	walker_mesh.visible = walk_mode and not first_person
+	if avatar_rig != null:
+		if walk_mode:
+			avatar_rig.snap_yaw(yaw)
+		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, yaw, false)
+	else:
+		walker_mesh.visible = walk_mode and not first_person
 	if not walk_mode:
 		cam.global_position = eye
 		cam.rotation = Vector3(pitch, yaw, 0.0)
@@ -1674,12 +1686,20 @@ func _set_walk_mode(on: bool) -> void:
 		walker.global_position = Vector3(p.x, gh + 0.08, p.z)
 		_vel_y = 0.0
 	walk_mode = on
-	walker_mesh.visible = walk_mode and not first_person
+	if avatar_rig != null:
+		if walk_mode:
+			avatar_rig.snap_yaw(yaw)
+		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, yaw, false)
+	else:
+		walker_mesh.visible = walk_mode and not first_person
 
 
 func _set_first_person(fp: bool) -> void:
 	first_person = fp
-	walker_mesh.visible = walk_mode and not first_person
+	if avatar_rig != null:
+		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, yaw, false)
+	else:
+		walker_mesh.visible = walk_mode and not first_person
 
 
 func _drop_to_ground() -> void:
@@ -2051,8 +2071,12 @@ func _physics_process(dt: float) -> void:
 		if walker.global_position.y < floor_y - 0.2:
 			walker.global_position.y = floor_y + 0.04
 			_vel_y = 0.0
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, true, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), yaw, sprint > 1.5)
 		_sync_walk_camera()
 	else:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, yaw, false)
 		cam.rotation = Vector3(pitch, yaw, 0.0)
 		var fly_v := (cam.global_transform.basis.x * move_in.x + cam.global_transform.basis.z * move_in.y)
 		if Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE): fly_v.y += 1.0
@@ -2074,7 +2098,10 @@ func _apply_batch_job(job: Dictionary) -> void:
 			_pose_camera_and_walker(eye_j, Vector3(float(ta[0]), float(ta[1]), float(ta[2])), false)
 		elif job.has("heading_deg") or job.has("pitch_deg"):
 			walk_mode = false
-			walker_mesh.visible = false
+			if avatar_rig != null:
+				avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, yaw, false)
+			else:
+				walker_mesh.visible = false
 			yaw = -deg_to_rad(float(job.get("heading_deg", 0.0)))
 			pitch = clampf(deg_to_rad(float(job.get("pitch_deg", -10.0))), -1.42, 1.42)
 			cam.global_position = eye_j

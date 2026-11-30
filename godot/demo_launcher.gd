@@ -5,6 +5,8 @@
 #   3. Combat Lab — Monk vs Monk (Kenshi+ Tactical Combat Screen)
 extends Control
 
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
+
 var _bg_canvas: Control
 var _loading_overlay: ColorRect
 var _loading_lbl: Label
@@ -165,14 +167,59 @@ func _ready() -> void:
 
 	var ctrl_lbl := Label.new()
 	ctrl_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ctrl_lbl.text = "Controls:  WASD Move  ·  Shift Sprint  ·  Right-Drag / Mouse Look  ·  [E] / Double-Click (Talk to NPCs / Doors / Telescopes / Shrines)  ·  [V] 1st/3rd Person  ·  [F] Walk/Fly  ·  [F2] Return to Hub"
+	ctrl_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ctrl_lbl.text = "Controls:  WASD Move  ·  Shift Sprint  ·  Right-Drag / Mouse Look  ·  [E] / Double-Click (Talk / Doors / Telescopes / Shrines)  ·  [V] 1st/3rd Person  ·  [F] Walk/Fly  ·  [F2] Return to Hub"
 	ctrl_lbl.add_theme_font_size_override("font_size", 13)
 	ctrl_lbl.add_theme_color_override("font_color", Color(0.70, 0.68, 0.62))
 	footer_h.add_child(ctrl_lbl)
 
 	var btn_row := HBoxContainer.new()
-	btn_row.add_theme_constant_override("separation", 12)
+	btn_row.add_theme_constant_override("separation", 10)
 	footer_h.add_child(btn_row)
+
+	var av_lbl := Label.new()
+	av_lbl.text = "Active Avatar:"
+	av_lbl.add_theme_font_size_override("font_size", 13)
+	av_lbl.add_theme_color_override("font_color", Color(0.92, 0.78, 0.44))
+	btn_row.add_child(av_lbl)
+
+	var av_opt := OptionButton.new()
+	av_opt.custom_minimum_size = Vector2(205.0, 34.0)
+	av_opt.tooltip_text = "Select saved Adventurer preset for 3rd-person world exploration & Sparring Arena"
+	var st_av := PlayerAvatar.load_store()
+	var sel_av := String(st_av.get("selected_id", ""))
+	var av_list: Array = st_av.get("presets", [])
+	var av_ids := PackedStringArray()
+	var av_sel_idx := 0
+	for ai in av_list.size():
+		var ap: Dictionary = av_list[ai]
+		var ap_id := String(ap.get("id", ""))
+		var cmeta := PlayerAvatar.get_culture_meta(String(ap.get("culture", "jimjam")))
+		var short_c := String(cmeta.get("label", "")).split("(")[0].strip_edges()
+		av_opt.add_item("%s (%s)" % [String(ap.get("name", "Wayfarer")), short_c])
+		av_ids.append(ap_id)
+		if ap_id == sel_av:
+			av_sel_idx = ai
+	if av_opt.item_count > 0:
+		av_opt.select(av_sel_idx)
+	av_opt.item_selected.connect(func(idx: int):
+		if idx >= 0 and idx < av_ids.size():
+			PlayerAvatar.set_active_preset_id(av_ids[idx])
+	)
+	btn_row.add_child(av_opt)
+
+	if FileAccess.file_exists("res://character_creator.tscn"):
+		var cc_btn := Button.new()
+		cc_btn.text = "Character Creator"
+		cc_btn.custom_minimum_size = Vector2(150.0, 34.0)
+		cc_btn.pressed.connect(func():
+			_begin_launch({
+				"id": "lab:character_creator",
+				"name": "Character Creator",
+				"scene": "res://character_creator.tscn",
+			})
+		)
+		btn_row.add_child(cc_btn)
 
 	if FileAccess.file_exists("res://gallery.tscn"):
 		var gal_btn := Button.new()

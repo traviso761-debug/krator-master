@@ -1,5 +1,10 @@
 # Krator to Godot: the audit and the port plan
 
+> **2026-11-29 Owner Direction Update (Post-All-Builds Rebuild):**
+> 1. **Final HTML Refresh -> Packaged Godot `.exe` Viewing Host:** The Stage 8 all-builds rebuild refreshes all `.html` pages one final time for porting fidelity; standalone `.html` viewers are then phased out in favor of a **single packaged Godot `.exe` viewing host** for all builds.
+> 2. **Great Godot Biome Port + Kit Refresh (`>= Oidong / High Rift` Bar):** Immediately post-rebuild, port **all biomes** to native Godot 4.7.2 using Forward+ graphical headroom to the fullest — denser canopies, thicker 3D foliage (no stick plants), **all plant growth stages**, open-world cut deployment scaffolding, and an **automated check guaranteeing 100% of biome features (travertines, prismatic springs, etc.) appear on the open-world map** — alongside refreshing previously ported building & vehicle/object kits *(character models/props stay with the character/props session)*.
+> 3. **Settlements Port With Open-World Slices -> One Grand Sim:** Standalone settlements are not ported ahead of their region unless already Godot-native or on an open-world cut. Extend **`Oidong / High Rift` -> `Xanadu`** (ported + live sim & economy) -> **`Catch / Bowl`** -> **`West Rift`**, annealing parallel mechanics testbeds (e.g. **`Jimjam` & environs**) as borders meet into **one unified Grand Simulation covering the entire map**. See `HANDOFF-REBUILD.md` (top section) and `TODO.md`.
+
 The direction is set (`biomes/WORLD.md`, Travis, Oct 2026): three.js generates and previews, Godot runs the open
 world. This file is the repo-wide plan for getting there. It says how to audit every module, which parts are
 browser-native and get quarantined or retired, which parts cross over as data, and in what order. The per-module

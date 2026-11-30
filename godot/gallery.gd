@@ -9,6 +9,7 @@ extends Control
 
 const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 const ObjectsNav := preload("res://krator/krator_objects_nav.gd")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const BG := Color(0.071, 0.063, 0.051)
 const PANEL := Color(0.112, 0.098, 0.074, 0.96)
 const BORDER := Color(0.44, 0.31, 0.21, 0.85)
@@ -32,6 +33,9 @@ var _open_biomes_on_start := false
 var objects_nav: Dictionary = {}
 var btn_objects_nav: Button = null
 var _open_objects_on_start := false
+var avatar_opt: OptionButton = null
+var avatar_meta_lbl: Label = null
+var _avatar_ids: Array[String] = []
 var _status_t := 0.0
 var _shot_path := ""
 var _shot_frames := 0
@@ -185,6 +189,56 @@ func _build() -> void:
 	var bq := KratorHostUI._make_btn("Quit", "Close Godot")
 	bq.pressed.connect(func(): get_tree().quit())
 	hdr.add_child(bq)
+
+	# Player Avatar & Preset Selector Bar
+	var av_bar := PanelContainer.new()
+	av_bar.add_theme_stylebox_override("panel", _sb(Color(0.135, 0.110, 0.072, 0.97), Color(0.74, 0.56, 0.26, 0.92), 6, 12, 7))
+	col.add_child(av_bar)
+	var av_row := HBoxContainer.new()
+	av_row.add_theme_constant_override("separation", 10)
+	av_bar.add_child(av_row)
+
+	var av_lbl := Label.new()
+	av_lbl.text = "ACTIVE 3RD-PERSON AVATAR:"
+	av_lbl.add_theme_font_size_override("font_size", 12)
+	av_lbl.add_theme_color_override("font_color", BRASS)
+	av_row.add_child(av_lbl)
+
+	avatar_opt = OptionButton.new()
+	avatar_opt.custom_minimum_size = Vector2(250, 0)
+	avatar_opt.tooltip_text = "Select which saved Adventurer preset spawns as your 3rd-person character across Krator worlds"
+	KratorHostUI._style_btn(avatar_opt)
+	avatar_opt.item_selected.connect(_on_avatar_preset_selected)
+	av_row.add_child(avatar_opt)
+
+	avatar_meta_lbl = Label.new()
+	avatar_meta_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	avatar_meta_lbl.clip_text = true
+	avatar_meta_lbl.add_theme_font_size_override("font_size", 12)
+	avatar_meta_lbl.add_theme_color_override("font_color", MUTED)
+	av_row.add_child(avatar_meta_lbl)
+
+	if FileAccess.file_exists("res://character_creator.tscn"):
+		var b_cc := KratorHostUI._make_btn(
+			"Character Creator (C)  →",
+			"Open the 3D Character Creator to customize faces, bodies, hairstyles & cultural caravaneer presets (C)"
+		)
+		b_cc.add_theme_color_override("font_color", Color(1.0, 0.92, 0.58))
+		b_cc.add_theme_stylebox_override("normal", _sb(Color(0.30, 0.21, 0.08, 0.98), Color(0.90, 0.70, 0.28, 0.98), 5, 12, 6))
+		b_cc.pressed.connect(_open_character_creator)
+		av_row.add_child(b_cc)
+
+	if FileAccess.file_exists("res://character_lab.tscn"):
+		var b_spar := KratorHostUI._make_btn(
+			"Spar Preset  →",
+			"Test your Active Avatar preset in a 1v1 Kenshi+ Sparring Ring duel!"
+		)
+		b_spar.add_theme_color_override("font_color", Color(1.0, 0.84, 0.74))
+		b_spar.add_theme_stylebox_override("normal", _sb(Color(0.30, 0.12, 0.09, 0.98), Color(0.88, 0.44, 0.32, 0.95), 5, 12, 6))
+		b_spar.pressed.connect(_open_spar_active_preset)
+		av_row.add_child(b_spar)
+
+	_refresh_avatar_selector()
 
 	# Toolbar
 	var bar := PanelContainer.new()
@@ -440,6 +494,11 @@ func _card(e: Dictionary) -> Control:
 			b_st.add_theme_color_override("font_color", Color(0.86, 0.98, 0.68))
 			b_st.pressed.connect(func(): toggle_biomes_nav(true))
 			act.add_child(b_st)
+		elif str(e.get("id", "")) in ["lab:character_creator", "lab:characters"]:
+			var b_sp := KratorHostUI._make_btn("Spar Preset  →", "Launch Kenshi+ Sparring Arena with your Active Avatar preset")
+			b_sp.add_theme_color_override("font_color", Color(1.0, 0.84, 0.72))
+			b_sp.pressed.connect(_open_spar_active_preset)
+			act.add_child(b_sp)
 	else:
 		var hint := str(e.get("lfs_hint", ""))
 		var b2 := KratorHostUI._make_btn("Copy fetch command", hint)
@@ -472,6 +531,71 @@ func _badge(txt: String, bg: Color, fg: Color) -> Control:
 	l.add_theme_color_override("font_color", fg)
 	pc.add_child(l)
 	return pc
+
+
+func _refresh_avatar_selector() -> void:
+	if avatar_opt == null:
+		return
+	var st := PlayerAvatar.load_store()
+	var sel_id := String(st.get("selected_id", ""))
+	var list: Array = st.get("presets", [])
+	avatar_opt.clear()
+	_avatar_ids.clear()
+	var sel_idx := 0
+	for i in list.size():
+		var p: Dictionary = list[i]
+		var pid := String(p.get("id", ""))
+		var cmeta := PlayerAvatar.get_culture_meta(String(p.get("culture", "jimjam")))
+		var short_cult := String(cmeta.get("label", p.get("culture", ""))).split("(")[0].strip_edges()
+		avatar_opt.add_item("★ %s (%s)" % [String(p.get("name", "Wayfarer")), short_cult] if pid == sel_id else "%s (%s)" % [String(p.get("name", "Wayfarer")), short_cult])
+		_avatar_ids.append(pid)
+		if pid == sel_id:
+			sel_idx = i
+	if avatar_opt.item_count > 0:
+		avatar_opt.select(sel_idx)
+	var act := PlayerAvatar.get_active_preset()
+	var act_meta := PlayerAvatar.get_culture_meta(String(act.get("culture", "jimjam")))
+	if avatar_meta_lbl != null:
+		avatar_meta_lbl.text = "%s  ·  %s (%s)" % [
+			String(act_meta.get("outfit_label", "Adventurer")),
+			String(act_meta.get("label", "")),
+			String(act.get("gender", "male")).capitalize()
+		]
+
+
+func _on_avatar_preset_selected(idx: int) -> void:
+	if idx < 0 or idx >= _avatar_ids.size():
+		return
+	var pid := _avatar_ids[idx]
+	PlayerAvatar.set_active_preset_id(pid)
+	_refresh_avatar_selector()
+	var act := PlayerAvatar.get_active_preset()
+	var cmeta := PlayerAvatar.get_culture_meta(String(act.get("culture", "jimjam")))
+	_status("Active exploration avatar set to: %s (%s)" % [String(act.get("name", "")), String(cmeta.get("label", ""))])
+
+
+func _open_character_creator() -> void:
+	for e in entries:
+		if str(e.get("id", "")) == "lab:character_creator":
+			open(e)
+			return
+	KratorGalleryNav.open_entry(get_tree(), {
+		"id": "lab:character_creator",
+		"name": "Character Creator — Custom Adventurer & Presets",
+		"scene": "res://character_creator.tscn",
+	})
+
+
+func _open_spar_active_preset() -> void:
+	var act := PlayerAvatar.get_active_preset()
+	KratorGalleryNav.open_entry(get_tree(), {
+		"id": "lab:character_creator_spar",
+		"name": "Sparring Arena — " + String(act.get("name", "Adventurer")),
+		"scene": "res://character_lab.tscn",
+		"mode": "combat",
+		"preset": "player_preset_duel",
+		"user_preset_id": String(act.get("id", "")),
+	})
 
 
 func open(e: Dictionary) -> void:
@@ -524,6 +648,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			toggle_biomes_nav()
 		elif kc == KEY_O and (search == null or not search.has_focus()):
 			toggle_objects_nav()
+		elif kc == KEY_C and (search == null or not search.has_focus()):
+			var fo := get_viewport().gui_get_focus_owner()
+			if not (fo is LineEdit):
+				_open_character_creator()
 
 
 func _input(ev: InputEvent) -> void:

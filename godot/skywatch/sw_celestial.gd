@@ -498,7 +498,60 @@ func _solve_astrological_dates() -> void:
 			"hour": 21.6,
 			"focus": "visible_moons",
 		},
+		{
+			"id": "vernal_sasquatch_moot",
+			"label": "🪨 Mೌna-Santhai I — Vernal Equinox Sasquatch Silent Moot (Days 18–27)",
+			"short": "Vernal Sasquatch Moot",
+			"lore": "Twice-yearly 10-day silent equinox truce at the NW White-Quartz Cairns: Sasquatch bands barter qiviut, amber & placer gold without spoken words.",
+			"day": 22.0,
+			"hour": 14.25,
+			"focus": "giant",
+		},
+		{
+			"id": "autumn_sasquatch_moot",
+			"label": "🍂 Mೌna-Santhai II — Autumn Equinox Sasquatch Salt-Moot (Days 198–207)",
+			"short": "Autumn Sasquatch Salt-Moot",
+			"lore": "Pre-snowfall 10-day autumn equinox silent barter at the NW Quartz Cairns before the Outer-Wall passes freeze shut.",
+			"day": 202.0,
+			"hour": 15.0,
+			"focus": "giant",
+		},
 	]
+
+
+static func get_sasquatch_moot_state(day_val: float) -> Dictionary:
+	# Twice per 360-day solar year, at each equinox for 10 full days:
+	#   - Vernal Equinox Moot: Days 18..27 (`[18.0, 28.0)`)
+	#   - Autumn Equinox Salt-Moot: Days 198..207 (`[198.0, 208.0)`)
+	var d_yr: float = fposmod(day_val, 360.0)
+	if d_yr >= 18.0 and d_yr < 28.0:
+		return {
+			"active": true,
+			"kind": "vernal",
+			"label": "Vernal Equinox Silent Moot",
+			"day_in_moot": int(floorf(d_yr - 18.0)) + 1,
+			"days_total": 10,
+			"days_until_next": 0,
+		}
+	if d_yr >= 198.0 and d_yr < 208.0:
+		return {
+			"active": true,
+			"kind": "autumn",
+			"label": "Autumn Equinox Salt-Moot",
+			"day_in_moot": int(floorf(d_yr - 198.0)) + 1,
+			"days_total": 10,
+			"days_until_next": 0,
+		}
+	var until_vernal: float = fposmod(18.0 - d_yr, 360.0)
+	var until_autumn: float = fposmod(198.0 - d_yr, 360.0)
+	return {
+		"active": false,
+		"kind": "",
+		"label": "Off-Season (Standing Cairns & Bare Lodge-Frames)",
+		"day_in_moot": 0,
+		"days_total": 10,
+		"days_until_next": int(ceil(minf(until_vernal, until_autumn))),
+	}
 
 
 func format_jamtokku_date(day_val: float, hour_val: float) -> String:

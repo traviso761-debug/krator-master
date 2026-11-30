@@ -20,6 +20,7 @@ const KratorSky := preload("res://krator/sky.gd")
 const KratorCatchBowlCoast := preload("res://krator/catch_bowl_coast.gd")
 const KratorCatchBowlGrass := preload("res://krator/catch_bowl_grass.gd")
 const WATER_SHADER := preload("res://shaders/catch_bowl_water.gdshader")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
 var meta := {}
 var sky_node: Node3D
@@ -72,6 +73,8 @@ var _btn_shimmer: Button
 var walk_mode := false
 var first_person := false
 var walker_pos := Vector3.ZERO
+var _walker_holder: Node3D = null
+var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var chase_dist := 9.0
 var speed_mul := 1.0
 var driving := false
@@ -131,6 +134,10 @@ func _ready() -> void:
 
 	_place_camera(_arg("at", "jabal"))
 	_build_overlays()
+	_walker_holder = Node3D.new()
+	_walker_holder.name = "CatchBowlWalker"
+	add_child(_walker_holder)
+	avatar_rig = PlayerAvatar.attach_to_walker(_walker_holder, 0.0, null)
 
 	shimmer = KratorShimmerFx.new()
 	add_child(shimmer)
@@ -1176,8 +1183,16 @@ func _set_walk_mode(on: bool, at_xz = null) -> void:
 		cam.set_process(false)
 		var xz: Vector2 = at_xz if at_xz is Vector2 else Vector2(cam.global_position.x, cam.global_position.z)
 		walker_pos = Vector3(xz.x, height_at(xz.x, xz.y), xz.y)
+		if _walker_holder != null:
+			_walker_holder.global_position = walker_pos
+		if avatar_rig != null:
+			var yaw_w: float = float(cam._yaw) if (cam != null and "_yaw" in cam) else 0.0
+			avatar_rig.snap_yaw(yaw_w)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw_w, false)
 		_sync_walk_camera(true)
 	else:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, 0.0, false)
 		cam.set_process(true)
 		if cam.global_position.y - height_at(cam.global_position.x, cam.global_position.z) < 12.0:
 			cam.global_position.y = height_at(cam.global_position.x, cam.global_position.z) + 180.0
@@ -1188,8 +1203,12 @@ func _sync_walk_camera(snap: bool) -> void:
 	if cam == null:
 		return
 	walker_pos.y = height_at(walker_pos.x, walker_pos.z)
+	if _walker_holder != null:
+		_walker_holder.global_position = walker_pos
 	var yaw: float = float(cam._yaw) if "_yaw" in cam else 0.0
 	var pitch: float = float(cam._pitch) if "_pitch" in cam else -0.18
+	if snap and avatar_rig != null:
+		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, yaw, false)
 	if first_person:
 		cam.global_position = walker_pos + Vector3(0.0, WALK_H, 0.0)
 		cam.rotation = Vector3(pitch, yaw, 0.0)
@@ -1649,6 +1668,8 @@ func _update_sky_clock(dt: float) -> void:
 
 func _step_walk(dt: float) -> void:
 	if not walk_mode or cam == null:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, 0.0, false)
 		return
 	var dir := Vector3.ZERO
 	if driving and _ride_i < _ride_pts.size():
@@ -1671,11 +1692,16 @@ func _step_walk(dt: float) -> void:
 		var yaw: float = float(cam._yaw) if "_yaw" in cam else 0.0
 		if iv.length_squared() > 0.0:
 			dir = (Basis(Vector3.UP, yaw) * Vector3(iv.x, 0.0, iv.y)).normalized()
+	var sprinting := Input.is_key_pressed(KEY_SHIFT) or driving
 	var spd := (85.0 if driving else 12.0) * speed_mul * (5.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
 	walker_pos += dir * (spd * dt)
 	walker_pos.x = clampf(walker_pos.x, 0.0, float(_nx - 1) * _m)
 	walker_pos.z = clampf(walker_pos.z, 0.0, float(_nz - 1) * _m)
 	_sync_walk_camera(false)
+	if avatar_rig != null:
+		var cur_yaw: float = float(cam._yaw) if "_yaw" in cam else 0.0
+		var anim_vel := dir * (9.5 if sprinting else 5.4)
+		avatar_rig.sync_walker(dt, true, first_person, anim_vel, cur_yaw, sprinting)
 
 
 func _parse_shot_batch(spec: String) -> void:

@@ -54,6 +54,7 @@ func build_all(
 
 	_build_forecourt_and_bridge(citadel_root, people_root, placards_root)
 	_build_mesa_basement_undercroft(citadel_root, people_root, placards_root)
+	_build_hillside_live_work_terraces(citadel_root, people_root, placards_root)
 	_build_tier1_residences_and_piazza(citadel_root, people_root, placards_root)
 	_build_tier2_library_and_sanctuary(citadel_root, people_root, placards_root)
 	_build_tier3_grand_orrery_rotunda(citadel_root, people_root, placards_root)
@@ -175,32 +176,84 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 		"sw_mesa_undercroft", Vector3.ZERO, 62.0, 102.0, 24.0, 0, true
 	)
 
-	# --- 1. Ground-Level Cart & Porter Loading Apron + Cliff-Foot Portal (`x = -20.0, y = +4.52, z = 78.0`) ---
-	# Continuous flagstone floor from Forecourt cart apron (`z = 85.5`) straight into the Lower Freight Vault (`z = 43.5`)!
-	_add_box(bgrp, Vector3(-20.0, 4.30, 64.5), Vector3(21.6, 0.44, 42.0), "floor_flagstone", true)
-	# Raised porter loading platforms (`h = 0.52 m`) flanking a `4.5 m`-wide central cart roll-bay (`x = -22.25..-17.75`)
-	_add_box(bgrp, Vector3(-23.65, 4.78, 81.2), Vector3(1.6, 0.52, 5.2), "marble_warm", true)
-	_add_box(bgrp, Vector3(-16.35, 4.78, 81.2), Vector3(1.6, 0.52, 5.2), "marble_warm", true)
-	# Timber & brass covered loading-dock canopy (`y = 9.45 m` — `4.9 m` clear height for camel carts & wagons!)
-	_add_box(bgrp, Vector3(-20.0, 9.45, 80.8), Vector3(9.4, 0.28, 5.2), "timber_dark", false)
-	for sx_p: float in [-24.1, -15.9]:
-		_add_box(bgrp, Vector3(sx_p, 7.10, 83.0), Vector3(0.36, 4.6, 0.36), "timber_dark", true)
-		_spawn_lantern(bgrp, Vector3(sx_p, 8.20, 83.25), true)
+	# --- 1. Coherent Observatory Vault Gatehouse, Deep Vaulted Arch & Multi-Bay Freight Forecourt (`x = -20.0, y = +4.52, z = 78.0`) ---
+	# Broad flagstone freight forecourt (`x = -32.6..-7.4, z = 43.5..98.5`, top = `+4.52 m`) joining Hearth Plaza seamlessly!
+	_add_box(bgrp, Vector3(-20.0, 4.30, 71.0), Vector3(25.2, 0.44, 55.0), "floor_flagstone", true)
+	# Subtle inlaid warm-marble lane & echelon waiting-bay strips (`+2.5 cm` proud above `4.52 m` flagstone, stopping clear of `r = 18.5 m` Hearth Court!)
+	_add_box(bgrp, Vector3(-23.4, 4.530, 89.5), Vector3(0.26, 0.03, 16.0), "marble_warm", false)
+	for bay_z: float in [85.0, 91.8, 98.4]:
+		_add_box(bgrp, Vector3(-27.6, 4.530, bay_z), Vector3(7.6, 0.03, 0.24), "marble_warm", false)
+	# Western forecourt wheel-kerb, brass-capped stone bollards & lantern piers (`x = -32.1`)
+	_add_box(bgrp, Vector3(-32.1, 4.78, 90.0), Vector3(0.70, 0.52, 16.4), "marble", true)
+	for bz_k: float in [82.6, 88.0, 93.4, 98.2]:
+		_add_cyl(bgrp, Vector3(-32.1, 5.26, bz_k), 0.20, 0.26, 0.46, 10, "basalt_plinth", true)
+		_add_dome(bgrp, Vector3(-32.1, 5.49, bz_k), 0.21, 0.16, "brass")
+	_spawn_lantern(bgrp, Vector3(-32.1, 5.55, 82.6), true)
+	_spawn_lantern(bgrp, Vector3(-32.1, 5.55, 98.2), false)
 
-	# Watertight sandstone cliff-cheek retaining walls sealing the `[-24..-16] x [68..84]` terrain portal cutout
-	_add_box(bgrp, Vector3(-24.75, 16.25, 75.8), Vector3(1.6, 23.8, 17.6), "rubble", true)
-	_add_box(bgrp, Vector3(-15.25, 16.25, 75.8), Vector3(1.6, 23.8, 17.6), "rubble", true)
-	# Portal facade at `z = 78.0` with wide `4.40 m x 4.26 m` cart & porter archway (`x = -22.2..-17.8`)
-	_add_box(bgrp, Vector3(-23.1, 6.75, 78.0), Vector3(1.8, 4.5, 1.4), "band_brick", true)
-	_add_box(bgrp, Vector3(-16.9, 6.75, 78.0), Vector3(1.8, 4.5, 1.4), "band_brick", true)
-	_add_box(bgrp, Vector3(-20.0, 9.25, 78.0), Vector3(8.8, 0.96, 1.6), "marble", true)
-	_add_box(bgrp, Vector3(-20.0, 9.95, 78.1), Vector3(9.0, 0.48, 1.5), "teal_frieze", false)
-	_spawn_sign_board(bgrp, "Mēsa Aṇḍar-Vōḷṭu.", Vector3(-20.0, 10.65, 78.92), 0.0)
-	_register_portal_door(bgrp, "mesa_basement_cart_door", "Mesa Basement Freight Portal", Vector3(-20.0, 4.54, 78.0), 0.0, 4.40, 4.24)
-	# Stepped rock-cut cliff headwall above `y = 9.7 m` up to `y = 28.02 m` Mesa rim
-	_add_box(bgrp, Vector3(-20.0, 14.40, 72.8), Vector3(9.6, 9.4, 10.8), "rubble", true)
-	_add_box(bgrp, Vector3(-20.0, 23.52, 70.8), Vector3(9.6, 9.04, 6.8), "rubble", true)
-	_add_box(bgrp, Vector3(-20.0, 28.35, 73.9), Vector3(9.8, 0.70, 0.65), "marble", true)
+	# Monumental Jimjam Banded-Brick & White-Marble Observatory Freight Gatehouse (`x = -31.2..-10.4, z = 77.6..82.8, y = 4.52..11.52 m`, leaving `x > -10.2` Lower East Stair 100% clear!)
+	# Left (`x = -31.2..-22.6`) & Right (`x = -17.4..-10.4`) battered masonry wings sealing the Mesa portal cutout cleanly!
+	for wing_spec: Array in [[-26.9, 8.6], [-13.9, 7.0]]:
+		var wx_g: float = float(wing_spec[0])
+		var ww_g: float = float(wing_spec[1])
+		_add_box(bgrp, Vector3(wx_g, 5.06, 77.8), Vector3(ww_g + 0.4, 1.12, 10.6), "basalt_plinth", true)
+		_add_box(bgrp, Vector3(wx_g, 8.20, 77.8), Vector3(ww_g, 5.56, 10.2), "band_brick", true)
+		_add_box(bgrp, Vector3(wx_g, 5.66, 82.96), Vector3(ww_g + 0.3, 0.22, 0.36), "marble_warm", false)
+		_add_box(bgrp, Vector3(wx_g, 8.35, 82.96), Vector3(ww_g + 0.24, 0.18, 0.30), "marble", false)
+		# Gatehouse tally-clerk casement windows + carved rosewood jambs + Three-Wheels silk court banners
+		_add_box(bgrp, Vector3(wx_g, 7.25, 82.95), Vector3(2.35, 1.85, 0.08), "lit_window", false)
+		_add_box(bgrp, Vector3(wx_g, 6.24, 83.04), Vector3(2.75, 0.16, 0.34), "marble_warm", false)
+		_add_box(bgrp, Vector3(wx_g, 8.28, 83.08), Vector3(2.85, 0.22, 0.44), "timber_dark", false)
+		interiors.build_three_wheels_banner(bgrp, Vector3(wx_g + (2.4 if wx_g < -20.0 else -2.4), 6.10, 82.98), 0.0, 0.88)
+
+	# Four Articulated Relief-Carved Marble Columns (`shaft_spiral` & `shaft_chevron`) framing the Grand Vault Arch!
+	var col_xs: Array = [[-30.4, "shaft_chevron"], [-23.15, "shaft_spiral"], [-16.85, "shaft_spiral"], [-10.75, "shaft_chevron"]]
+	for cs_v: Variant in col_xs:
+		var csa: Array = cs_v as Array
+		interiors.add_articulated_column(bgrp, Vector3(float(csa[0]), 4.52, 83.05), 0.36, 5.86, str(csa[1]), true)
+	_spawn_lantern(bgrp, Vector3(-23.15, 7.65, 83.55), true)
+	_spawn_lantern(bgrp, Vector3(-16.85, 7.65, 83.55), true)
+
+	# Smooth 20-Segment Curved Parabolic Marble & Banded-Brick Barrel Vault (`5.20 m` clear width x `5.35 m` crown height at `y = 9.87 m`!)
+	var v_arch := Node3D.new()
+	v_arch.name = "VaultPortalBarrelArch"
+	v_arch.position = Vector3(-20.0, 4.52, 80.35)
+	v_arch.rotation.y = PI * 0.5
+	bgrp.add_child(v_arch)
+	var st_vb := SurfaceTool.new()
+	st_vb.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_vm := SurfaceTool.new()
+	st_vm.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var a_segs: int = 20
+	var span_w: float = 5.20
+	for ai: int in range(a_segs):
+		var u0: float = float(ai) / float(a_segs)
+		var u1: float = float(ai + 1) / float(a_segs)
+		var lz0: float = (u0 - 0.5) * span_w
+		var lz1: float = (u1 - 0.5) * span_w
+		var arch_y0: float = 2.75 + pow(sin(u0 * PI), 0.78) * 2.60
+		var arch_y1: float = 2.75 + pow(sin(u1 * PI), 0.78) * 2.60
+		_emit_bridge_arch_slice(st_vb, 2.55, 6.46, arch_y0 + 0.34, lz0, 6.46, arch_y1 + 0.34, lz1, ai == 0, ai == a_segs - 1)
+		_emit_bridge_arch_slice(st_vm, 2.68, arch_y0 + 0.38, arch_y0, lz0, arch_y1 + 0.38, arch_y1, lz1, ai == 0, ai == a_segs - 1)
+	var mi_vb := MeshInstance3D.new()
+	mi_vb.name = "VaultPortalSpandrel"
+	mi_vb.mesh = st_vb.commit()
+	mi_vb.material_override = mat_lib.get_mat("band_brick")
+	v_arch.add_child(mi_vb)
+	var mi_vm := MeshInstance3D.new()
+	mi_vm.name = "VaultPortalArchivolt"
+	mi_vm.mesh = st_vm.commit()
+	mi_vm.material_override = mat_lib.get_mat("marble")
+	v_arch.add_child(mi_vm)
+
+	# Continuous Entablature, Teal Ceramic Frieze & Proud Front Fascia (`y = 10.25..11.52 m`, `x = -31.5..-10.3` clear of East Stair;
+	# soffit sits at `y <= 11.06 m` strictly underneath Terrace I's `11.08..11.52 m` flagstone deck so `y = 11.52 m` NEVER Z-fights!)
+	_add_box(bgrp, Vector3(-20.9, 10.46, 80.35), Vector3(20.8, 0.42, 5.55), "marble", true)
+	_add_box(bgrp, Vector3(-20.9, 10.87, 80.35), Vector3(21.0, 0.38, 5.75), "marble_warm", true)
+	_add_box(bgrp, Vector3(-20.9, 10.94, 83.14), Vector3(21.1, 0.34, 0.32), "teal_frieze", false)
+	_add_box(bgrp, Vector3(-20.9, 11.30, 83.06), Vector3(21.2, 0.44, 0.50), "marble_warm", true)
+	_spawn_sign_board(bgrp, "Mēsa Aṇḍar-Vōḷṭu.", Vector3(-20.0, 10.58, 83.24), 0.0)
+	_register_portal_door(bgrp, "mesa_basement_cart_door", "Mesa Basement Freight Portal", Vector3(-20.0, 4.54, 78.0), 0.0, 4.80, 4.35)
 
 	# --- 2. Lower Cliff-Foot Bonded Freight Vault (`sw_mesa_cliff_vault`, `x = -30..-10, z = 44..78, y = 4.52..10.80`) ---
 	_add_box(bgrp, Vector3(-30.4, 7.75, 61.0), Vector3(0.9, 6.6, 35.0), "brick", true)
@@ -220,6 +273,11 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	interiors.add_bordered_rug(bgrp, Vector3(-12.8, 4.54, 72.0), 3.2, 4.2, PI * 0.5, "rug_saffron")
 	interiors.build_scholar_reading_table(bgrp, Vector3(-12.8, 4.54, 72.0), PI * 0.5, 2.6, 1.15, 0)
 	interiors.build_five_wick_brass_lamp(bgrp, Vector3(-12.8, 4.54, 69.2))
+	# Bonded Salt-Bond & Relic Assay Alcove (`sw_mesa_salt_relic_vault`) along West Lower Vault Wall
+	_spawn_sign_board(bgrp, "Uppu-Rēlikku Vōḷṭu.", Vector3(-29.82, 8.35, 61.0), PI * 0.5)
+	interiors.build_scholar_reading_table(bgrp, Vector3(-27.4, 4.54, 61.0), PI * 0.5, 2.6, 1.15, 1)
+	interiors.build_teak_almirah(bgrp, Vector3(-29.1, 4.54, 56.2), PI * 0.5)
+	interiors.build_teak_almirah(bgrp, Vector3(-29.1, 4.54, 65.8), PI * 0.5)
 
 	# --- 3. Internal Rock-Cut Porter Ramp-Stair (`x = -20.0, z = 44.0 -> 20.90, y = +4.52 -> +16.52 m`, flush with Vault slab!) ---
 	_build_straight_stair_flight(bgrp, Vector3(-20.0, 4.52, 44.0), Vector3(-20.0, 16.52, 20.90), 4.4, 34)
@@ -310,7 +368,306 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	walk_audit_waypoints["mesa_basement_upper_vault"] = Vector3(-14.0, 16.56, 0.0)
 	walk_audit_waypoints["mesa_basement_top_stair"] = Vector3(22.5, 28.06, 40.6)
 	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
-	_spawn_placard(placards_root, "Mēsa Aṇḍar-Hōḷ · Undercroft Vaults & Freight Dock", "Ground-Level Cart Dock (+4.5 m) & Sub-Observatory Vaults (+16.5 m)", Vector3(-20.0, 14.5, 81.0))
+	_spawn_placard(placards_root, "Mēsa Aṇḍar-Hōḷ · Undercroft Vaults & Freight Dock", "Ground-Level Cart Dock (+4.5 m) & Sub-Observatory Vaults (+16.5 m)", Vector3(-20.0, 14.5, 84.0))
+
+
+# ---------------------------------------------------------------------------
+# Stepped Hillside Live/Work Terraces Above the Vault Gatehouse (`y = +11.52 m` & `y = +19.12 m`):
+# Ties the Ground-Level Observatory Freight Portal organically up the SW sandstone cliff into the `+28 m` Mesa!
+# ---------------------------------------------------------------------------
+func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, placards_root: Node3D) -> void:
+	# --- TIER I (`y = +11.52 m`): `sw_hillside_porter_lodge` (Aṇḍar-Kāval Hōḷ — Factors' & Porters' Live/Work Terrace) ---
+	var y1: float = 11.52
+	var t1_grp := _make_record_group(
+		root, "sw_hillside_porter_lodge",
+		"Aṇḍar-Kāval Hōḷ — Hillside Vault-Factors' & Porters' Live/Work Lodge",
+		"sw_hillside_lodge", Vector3.ZERO, 26.0, 22.0, 8.2, 1, true
+	)
+	# Continuous Terrace I stone deck (`x = -32.8..-9.8, z = 62.2..82.8`, top = `11.52 m`) + East Stair Landing + East Bridge (non-overlapping X seams!)
+	_add_box(t1_grp, Vector3(-21.3, y1 - 0.22, 72.5), Vector3(23.0, 0.44, 20.6), "floor_flagstone", true)
+	_add_box(t1_grp, Vector3(-8.29, y1 - 0.22, 69.1), Vector3(2.98, 0.44, 13.8), "floor_flagstone", true)
+	_add_box(t1_grp, Vector3(-4.90, y1 - 0.22, 74.5), Vector3(3.76, 0.44, 3.4), "floor_flagstone", true)
+	# Retaining battered banded-brick cheek walls anchoring Terrace I cleanly to the cliff & Forecourt (`x = -32.6` & `x = -6.9`)
+	_add_box(t1_grp, Vector3(-32.4, 7.90, 72.5), Vector3(0.85, 7.24, 20.4), "band_brick", true)
+	_add_box(t1_grp, Vector3(-7.1, 7.90, 68.7), Vector3(0.85, 7.24, 12.8), "band_brick", true)
+
+	# Carved White-Marble Terrace I Balustrade (`z = 82.62` south overlook + non-overlapping side guards stopping at `z = 82.43`)
+	_add_box(t1_grp, Vector3(-21.3, y1 + 0.48, 82.62), Vector3(23.0, 0.96, 0.34), "marble", true)
+	_add_box(t1_grp, Vector3(-21.3, y1 + 1.00, 82.62), Vector3(23.1, 0.08, 0.44), "marble_warm", false)
+	_add_box(t1_grp, Vector3(-9.85, y1 + 0.48, 79.31), Vector3(0.30, 0.96, 6.22), "marble", true)
+	_add_box(t1_grp, Vector3(-9.85, y1 + 1.00, 79.31), Vector3(0.38, 0.08, 6.20), "marble_warm", false)
+	_add_box(t1_grp, Vector3(-32.62, y1 + 0.48, 79.26), Vector3(0.34, 0.96, 6.32), "marble", true)
+	_add_box(t1_grp, Vector3(-32.62, y1 + 1.00, 79.26), Vector3(0.42, 0.08, 6.30), "marble_warm", false)
+	# Twin Corner Domed Chhatri Pavilions (`(-27.4, 11.52, 80.6)` & `(-12.2, 11.52, 80.6)`) framing the Vault Portal Crown while keeping West Stair approach clear!
+	for ch_spec: Array in [[-27.4, "domeGold"], [-12.2, "domeTerracotta"]]:
+		var chx: float = float(ch_spec[0])
+		var dmat: String = str(ch_spec[1])
+		for cx_p: float in [-1.15, 1.15]:
+			for cz_p: float in [-1.15, 1.15]:
+				interiors.add_articulated_column(t1_grp, Vector3(chx + cx_p, y1, 80.6 + cz_p), 0.16, 3.10, "marble", false)
+		_add_box(t1_grp, Vector3(chx, y1 + 3.22, 80.6), Vector3(2.95, 0.28, 2.95), "marble", false)
+		_add_dome(t1_grp, Vector3(chx, y1 + 3.36, 80.6), 1.38, 1.45, dmat)
+		_spawn_lantern(t1_grp, Vector3(chx, y1 + 2.45, 80.6), chx < -20.0)
+
+	# Outdoor Manifest & Assay Work-Loggia on Terrace I Promenade (`z = 77.6..80.4`)
+	interiors.build_scholar_reading_table(t1_grp, Vector3(-25.2, y1 + 0.02, 78.6), 0.0, 2.5, 1.15, 1)
+	interiors.build_palm_almanac_shelf(t1_grp, Vector3(-15.2, y1 + 0.02, 79.2), PI)
+	interiors.build_water_jars_stand(t1_grp, Vector3(-13.2, y1 + 0.02, 79.2), PI)
+
+	# Walkable Terrace I Live/Work Hall (`pos = (-20.5, 11.52, 68.4)`, `w = 17.6, d = 11.6, h = 7.16` -> roof deck at `y = +19.12 m`!)
+	var p1_c := Vector3(-20.5, y1, 68.4)
+	var w1: float = 17.6
+	var d1: float = 11.6
+	var h1: float = 7.16
+	var wt1: float = 0.80
+	var lodge := Node3D.new()
+	lodge.name = "PorterLodgeShell"
+	lodge.position = p1_c
+	t1_grp.add_child(lodge)
+	_add_box(lodge, Vector3(0.0, 0.07, 0.0), Vector3(w1, 0.14, d1), "wood_floor", true)
+	_add_box(lodge, Vector3(0.0, h1 * 0.5, -d1 * 0.5 + wt1 * 0.5), Vector3(w1, h1, wt1), "brick", true)
+	_add_box(lodge, Vector3(-w1 * 0.5 + wt1 * 0.5, h1 * 0.5, 0.0), Vector3(wt1, h1, d1 - wt1 * 2.0), "band_brick", true)
+	_add_box(lodge, Vector3(w1 * 0.5 - wt1 * 0.5, h1 * 0.5, 0.0), Vector3(wt1, h1, d1 - wt1 * 2.0), "band_brick", true)
+	# South Front Wall (`+Z`) with `3.8 m x 4.0 m` Arched Portal (`x_loc = -1.9..+1.9` -> `world x = -22.4..-18.6, z = 74.2`)
+	_add_box(lodge, Vector3(-5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
+	_add_box(lodge, Vector3(5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
+	_add_box(lodge, Vector3(0.0, 5.65, d1 * 0.5 - wt1 * 0.5), Vector3(3.8, 3.02, wt1 - 0.02), "marble", true)
+	_add_box(lodge, Vector3(0.0, h1 - 0.32, d1 * 0.5 + 0.06), Vector3(w1 + 0.2, 0.42, 0.18), "teal_frieze", false)
+	_spawn_sign_board(lodge, "Aṇḍar-Kāval Hōḷ.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
+	_register_portal_door(t1_grp, "hillside_porter_lodge_door", "Hillside Factors' & Porters' Lodge Door", p1_c + Vector3(0.0, 0.04, d1 * 0.5 - wt1 * 0.5), 0.0, 3.60, 3.85)
+	interiors.add_room_shell_trim(lodge, w1, d1, h1 - 0.06, wt1, 3.8, 0.0, 5, false)
+	# Projecting Carved Rosewood Jharokha Windows on South Facade + Patterned Jimjam Brick Chimney!
+	for sx_j: float in [-5.35, 5.35]:
+		_add_box(lodge, Vector3(sx_j, 2.85, d1 * 0.5 + 0.08), Vector3(3.2, 1.95, 0.10), "lit_window", false)
+		_add_box(lodge, Vector3(sx_j, 1.78, d1 * 0.5 + 0.20), Vector3(3.6, 0.16, 0.38), "marble_warm", false)
+		_add_box(lodge, Vector3(sx_j, 3.98, d1 * 0.5 + 0.34), Vector3(3.8, 0.22, 0.68), "timber_dark", false)
+	_add_cyl(lodge, Vector3(-7.2, h1 + 2.1, -4.4), 0.44, 0.58, 3.6, 10, "shaft_diamond", true)
+	_add_cyl(lodge, Vector3(-7.2, h1 + 3.98, -4.4), 0.54, 0.46, 0.24, 10, "marble", false)
+
+	# Lodge Interior Furnishings: Hearth, Rugs, Work Table, Wardrobes & 6 Real 3D Beds (`4` Canopy Beds + `2` Takht Divans)!
+	interiors.add_bordered_rug(lodge, Vector3(0.0, 0.14, 0.8), 4.8, 6.4, 0.0, "rug_saffron")
+	interiors.build_banded_brick_hearth(lodge, Vector3(0.0, 0.14, -d1 * 0.5 + wt1 + 0.28), 0.0, h1 - 0.35, dynamic_fire_lights)
+	for bx1: float in [-6.5, -3.5, 3.5, 6.5]:
+		interiors.build_canopy_bed(lodge, Vector3(bx1, 0.14, -3.1), 0.0, "robe_saffron" if bx1 < 0.0 else "robe_crimson", "silk_turquoise")
+	interiors.build_takht_divan(lodge, Vector3(-6.4, 0.14, 2.4), PI * 0.5)
+	interiors.build_takht_divan(lodge, Vector3(6.4, 0.14, 2.4), -PI * 0.5)
+	interiors.build_scholar_reading_table(lodge, Vector3(3.4, 0.14, 1.6), 0.0, 2.4, 1.15, 0)
+	interiors.build_refectory_trestle_table(lodge, Vector3(-3.4, 0.14, 1.6), 0.0, 2.6, 1.10)
+	interiors.build_teak_almirah(lodge, Vector3(-7.5, 0.14, -0.3), PI * 0.5)
+	interiors.build_teak_almirah(lodge, Vector3(7.5, 0.14, -0.3), -PI * 0.5)
+	interiors.build_brass_chandelier(lodge, Vector3(-3.8, h1 - 0.55, 0.2), 2.3, 0.68, interior_lights, 1.70, true)
+	interiors.build_brass_chandelier(lodge, Vector3(3.8, h1 - 0.55, 0.2), 2.3, 0.68, interior_lights, 1.60, false)
+
+	# --- TIER II (`y = +19.12 m`): `sw_hillside_artisan_ateliers` (Giḷāsu-Śilpi Hōḷ — Opticians' & Ephemeris Artisans' Live/Work Terrace) ---
+	var y2: float = 19.12
+	var t2_grp := _make_record_group(
+		root, "sw_hillside_artisan_ateliers",
+		"Giḷāsu-Śilpi Hōḷ — Hillside Opticians' & Ephemeris Artisans' Live/Work Terrace",
+		"sw_hillside_atelier", Vector3.ZERO, 25.4, 24.0, 9.4, 1, true
+	)
+	# Continuous Terrace II stone deck (`x = -29.6..-7.4, z = 50.4..74.2`, top = `19.12 m`) + West Stair Landing (non-overlapping X seam!)
+	_add_box(t2_grp, Vector3(-18.5, y2 - 0.22, 62.3), Vector3(22.2, 0.44, 23.8), "marble", true)
+	_add_box(t2_grp, Vector3(-31.11, y2 - 0.22, 58.0), Vector3(2.98, 0.44, 15.2), "marble", true)
+	# Solid masonry sub-plinth under the northern Atelier footprint (`z = 50.6..62.6, y = 11.40..18.90`) + cliff headwall (`x = -29.8..-11.2`, leaving Upper East Stair at `x = -10.3..-7.5` 100% clear!)
+	_add_box(t2_grp, Vector3(-20.0, 15.15, 56.6), Vector3(24.8, 7.50, 12.2), "band_brick", true)
+	_add_box(t2_grp, Vector3(-20.5, 23.56, 49.6), Vector3(18.6, 8.92, 2.8), "rubble", true)
+	# Carved White-Marble Sundial Roof-Terrace Balustrade (`z = 74.02` south edge + non-overlapping stairwell guard stopping at `z = 73.84`)
+	_add_box(t2_grp, Vector3(-19.6, y2 + 0.48, 74.02), Vector3(20.1, 0.96, 0.32), "marble", true)
+	_add_box(t2_grp, Vector3(-19.6, y2 + 1.00, 74.02), Vector3(20.2, 0.08, 0.42), "marble_warm", false)
+	_add_box(t2_grp, Vector3(-29.55, y2 + 0.48, 69.72), Vector3(0.30, 0.96, 8.24), "marble", true)
+	_add_box(t2_grp, Vector3(-29.55, y2 + 1.00, 69.72), Vector3(0.38, 0.08, 8.22), "marble_warm", false)
+	# Inlaid Radial Sunray Courtyard Disc + Brass Equatorial Calibration Sundial & Terracotta Planters (`(-20.0, 19.13, 68.4)`)
+	interiors.add_uv_disc(t2_grp, Vector3(-20.0, y2 + 0.015, 68.4), 3.8, 28, "sunray_disc")
+	_add_cyl(t2_grp, Vector3(-20.0, y2 + 0.48, 68.4), 0.34, 0.44, 0.92, 12, "marble_warm", true)
+	interiors._torus(t2_grp, Vector3(-20.0, y2 + 1.32, 68.4), 0.36, 0.40, "brass", Vector3(0.42, 0.0, 0.0))
+	interiors._torus(t2_grp, Vector3(-20.0, y2 + 1.32, 68.4), 0.32, 0.35, "gilt_bronze", Vector3(0.0, 0.0, PI * 0.5))
+	for px_pl: float in [-26.2, -13.8]:
+		_add_box(t2_grp, Vector3(px_pl, y2 + 0.28, 72.8), Vector3(1.8, 0.52, 1.2), "terracotta_pot", true)
+		_add_dome(t2_grp, Vector3(px_pl, y2 + 0.56, 72.8), 0.72, 0.65, "verdigris")
+		_spawn_lantern(t2_grp, Vector3(px_pl, y2 + 1.02, 73.95), px_pl > -20.0)
+
+	# Walkable Twin-Domed Artisan Live/Work Pavilion (`pos = (-20.0, 19.12, 56.5)`, `w = 17.2, d = 11.4, h = 6.6` -> cornice `25.95 m`, domes `28.4 m`!)
+	var p2_c := Vector3(-20.0, y2, 56.5)
+	var w2: float = 17.2
+	var d2: float = 11.4
+	var h2: float = 6.60
+	var wt2: float = 0.80
+	var atel := Node3D.new()
+	atel.name = "ArtisanAtelierShell"
+	atel.position = p2_c
+	t2_grp.add_child(atel)
+	_add_box(atel, Vector3(0.0, 0.07, 0.0), Vector3(w2, 0.14, d2), "interior_paving", true)
+	_add_box(atel, Vector3(0.0, h2 * 0.5, -d2 * 0.5 + wt2 * 0.5), Vector3(w2, h2, wt2), "brick", true)
+	_add_box(atel, Vector3(-w2 * 0.5 + wt2 * 0.5, h2 * 0.5, 0.0), Vector3(wt2, h2, d2 - wt2 * 2.0), "brick_ochre", true)
+	_add_box(atel, Vector3(w2 * 0.5 - wt2 * 0.5, h2 * 0.5, 0.0), Vector3(wt2, h2, d2 - wt2 * 2.0), "brick_ochre", true)
+	_add_box(atel, Vector3(-5.25, h2 * 0.5, d2 * 0.5 - wt2 * 0.5), Vector3(6.7, h2, wt2), "band_brick", true)
+	_add_box(atel, Vector3(5.25, h2 * 0.5, d2 * 0.5 - wt2 * 0.5), Vector3(6.7, h2, wt2), "band_brick", true)
+	_add_box(atel, Vector3(0.0, 5.35, d2 * 0.5 - wt2 * 0.5), Vector3(3.8, 2.50, wt2 - 0.02), "marble", true)
+	_add_box(atel, Vector3(0.0, h2 + 0.24, 0.0), Vector3(w2 + 0.8, 0.48, d2 + 0.8), "marble", true)
+	_add_dome(atel, Vector3(-4.8, h2 + 0.48, 0.0), 2.75, 2.35, "domeSlate")
+	_add_dome(atel, Vector3(4.8, h2 + 0.48, 0.0), 2.75, 2.35, "domeGold")
+	_spawn_sign_board(atel, "Giḷāsu-Śilpi Hōḷ.", Vector3(0.0, 4.65, d2 * 0.5 + 0.14), 0.0)
+	_register_portal_door(t2_grp, "hillside_artisan_door", "Hillside Opticians' Atelier Door", p2_c + Vector3(0.0, 0.04, d2 * 0.5 - wt2 * 0.5), 0.0, 3.60, 3.85)
+	interiors.add_room_shell_trim(atel, w2, d2, h2 - 0.06, wt2, 3.8, 0.0, 5, true)
+	for sx_a: float in [-5.25, 5.25]:
+		_add_box(atel, Vector3(sx_a, 2.75, d2 * 0.5 + 0.07), Vector3(3.1, 1.90, 0.09), "lit_window", false)
+		_add_box(atel, Vector3(sx_a, 1.70, d2 * 0.5 + 0.18), Vector3(3.5, 0.15, 0.34), "marble", false)
+
+	# Atelier Interior Furnishings: Live-Studio Lens/Ephemeris Worktables + Bookcase + Hearth + 4 Silk Canopy Beds!
+	interiors.add_bordered_rug(atel, Vector3(-3.8, 0.14, 1.5), 3.8, 4.2, 0.0, "rug_indigo")
+	interiors.add_bordered_rug(atel, Vector3(3.8, 0.14, 1.5), 3.8, 4.2, 0.0, "rug_crimson")
+	interiors.build_banded_brick_hearth(atel, Vector3(0.0, 0.14, -d2 * 0.5 + wt2 + 0.28), 0.0, h2 - 0.30, dynamic_fire_lights)
+	for bx2: float in [-6.3, -3.4, 3.4, 6.3]:
+		interiors.build_canopy_bed(atel, Vector3(bx2, 0.14, -2.9), 0.0, "robe_indigo" if bx2 < 0.0 else "silk_rose", "silk_turquoise")
+	interiors.build_carved_jali_screen(atel, Vector3(-2.0, 0.14, -2.6), 0.15)
+	interiors.build_carved_jali_screen(atel, Vector3(2.0, 0.14, -2.6), -0.15)
+	interiors.build_sunray_table(atel, Vector3(-4.2, 0.14, 1.7))
+	interiors.build_scholar_reading_table(atel, Vector3(4.2, 0.14, 1.7), 0.0, 2.4, 1.15, 1)
+	interiors.build_longsong_bookcase(atel, Vector3(-7.45, 0.14, 1.8), PI * 0.5, 3.1, 3.35, 0.52, false, 0.0, true)
+	interiors.build_teak_almirah(atel, Vector3(7.45, 0.14, 1.8), -PI * 0.5)
+	interiors.build_brass_chandelier(atel, Vector3(-4.0, h2 - 0.52, 0.3), 2.2, 0.65, interior_lights, 1.75, true)
+	interiors.build_brass_chandelier(atel, Vector3(4.0, h2 - 0.52, 0.3), 2.2, 0.65, interior_lights, 1.65, false)
+
+	# --- CONTINUOUS ZIGZAG HILLSIDE MARBLE STAIRWAYS (`+4.52 m Forecourt -> +11.52 m Terrace I -> +19.12 m Terrace II -> +28.03 m Mesa`) ---
+	var hs_grp := Node3D.new()
+	hs_grp.name = "HillsideTerraceStairs"
+	root.add_child(hs_grp)
+	# 1. Lower East Stair (`~30.2 deg`): Forecourt `(-8.3, 4.52, 87.8)` -> Terrace I Landing `(-8.3, 11.52, 75.8)`
+	_build_straight_stair_flight(hs_grp, Vector3(-8.3, 4.52, 87.8), Vector3(-8.3, y1, 75.8), 2.8, 22)
+	# 2. Middle West Stair (`~29.5 deg`): Terrace I `(-31.1, 11.52, 78.8)` -> Terrace II Sundial Courtyard `(-31.1, 19.12, 65.4)`
+	_build_straight_stair_flight(hs_grp, Vector3(-31.1, y1, 78.8), Vector3(-31.1, y2, 65.4), 2.6, 22)
+	# 3. Upper East Stair (`~30.0 deg`): Terrace II `(-8.9, 19.12, 65.6)` -> Mesa Crown Plaza `(-8.9, 28.03, 50.2)` + flush Mesa landing!
+	_build_straight_stair_flight(hs_grp, Vector3(-8.9, y2, 65.6), Vector3(-8.9, 28.03, 50.2), 2.8, 25)
+	_add_box(hs_grp, Vector3(-8.9, 27.81, 48.8), Vector3(4.2, 0.44, 3.6), "floor_flagstone", true)
+
+	walk_audit_waypoints["hillside_terrace_1"] = Vector3(-20.5, y1 + 0.16, 69.5)
+	walk_audit_waypoints["hillside_terrace_2"] = Vector3(-20.0, y2 + 0.16, 57.5)
+	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
+	_spawn_placard(placards_root, "Aṇḍar-Kāval & Giḷāsu-Śilpi Terraces", "Stepped Hillside Live/Work Lodges Above the Vault (+11.5 m & +19.1 m)", Vector3(-20.0, 29.8, 66.0))
+
+	# --- MIRROR EAST STEPWELL-SCARP LIVE/WORK TERRACES (`x = +8.3..+32.8`, `+11.52 m` & `+19.12 m`, `HM-13` Historian Cell & `PN-08` Telegraph!) ---
+	var et1_grp := _make_record_group(
+		root, "sw_east_scribe_terrace",
+		"Paṭṭi-Eḻuttu Hōḷ — East Scarp Folio-Scribes' & Engravers' Live/Work Lodge",
+		"sw_hillside_lodge", Vector3.ZERO, 26.0, 22.0, 8.2, 1, true
+	)
+	_add_box(et1_grp, Vector3(21.3, y1 - 0.22, 72.5), Vector3(23.0, 0.44, 20.6), "floor_flagstone", true)
+	_add_box(et1_grp, Vector3(8.29, y1 - 0.22, 69.1), Vector3(2.98, 0.44, 13.8), "floor_flagstone", true)
+	_add_box(et1_grp, Vector3(4.90, y1 - 0.22, 74.5), Vector3(3.76, 0.44, 3.4), "floor_flagstone", true)
+	_add_box(et1_grp, Vector3(32.4, 7.90, 72.5), Vector3(0.85, 7.24, 20.4), "band_brick", true)
+	_add_box(et1_grp, Vector3(7.1, 7.90, 68.7), Vector3(0.85, 7.24, 12.8), "band_brick", true)
+	_add_box(et1_grp, Vector3(21.3, y1 + 0.48, 82.62), Vector3(23.0, 0.96, 0.34), "marble", true)
+	_add_box(et1_grp, Vector3(21.3, y1 + 1.00, 82.62), Vector3(23.1, 0.08, 0.44), "marble_warm", false)
+	_add_box(et1_grp, Vector3(9.85, y1 + 0.48, 79.31), Vector3(0.30, 0.96, 6.22), "marble", true)
+	_add_box(et1_grp, Vector3(9.85, y1 + 1.00, 79.31), Vector3(0.38, 0.08, 6.20), "marble_warm", false)
+	_add_box(et1_grp, Vector3(32.62, y1 + 0.48, 79.26), Vector3(0.34, 0.96, 6.32), "marble", true)
+	_add_box(et1_grp, Vector3(32.62, y1 + 1.00, 79.26), Vector3(0.42, 0.08, 6.30), "marble_warm", false)
+	for ech_spec: Array in [[12.2, "domeTerracotta"], [27.4, "verdigris"]]:
+		var echx: float = float(ech_spec[0])
+		var edmat: String = str(ech_spec[1])
+		for ecx_p: float in [-1.15, 1.15]:
+			for ecz_p: float in [-1.15, 1.15]:
+				interiors.add_articulated_column(et1_grp, Vector3(echx + ecx_p, y1, 80.6 + ecz_p), 0.16, 3.10, "marble", false)
+		_add_box(et1_grp, Vector3(echx, y1 + 3.22, 80.6), Vector3(2.95, 0.28, 2.95), "marble", false)
+		_add_dome(et1_grp, Vector3(echx, y1 + 3.36, 80.6), 1.38, 1.45, edmat)
+		_spawn_lantern(et1_grp, Vector3(echx, y1 + 2.45, 80.6), echx > 20.0)
+
+	var ep1_c := Vector3(20.5, y1, 68.4)
+	var elodge := Node3D.new()
+	elodge.name = "EastScribeLodgeShell"
+	elodge.position = ep1_c
+	et1_grp.add_child(elodge)
+	_add_box(elodge, Vector3(0.0, 0.07, 0.0), Vector3(w1, 0.14, d1), "wood_floor", true)
+	_add_box(elodge, Vector3(0.0, h1 * 0.5, -d1 * 0.5 + wt1 * 0.5), Vector3(w1, h1, wt1), "brick", true)
+	_add_box(elodge, Vector3(-w1 * 0.5 + wt1 * 0.5, h1 * 0.5, 0.0), Vector3(wt1, h1, d1 - wt1 * 2.0), "band_brick", true)
+	_add_box(elodge, Vector3(w1 * 0.5 - wt1 * 0.5, h1 * 0.5, 0.0), Vector3(wt1, h1, d1 - wt1 * 2.0), "band_brick", true)
+	_add_box(elodge, Vector3(-5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
+	_add_box(elodge, Vector3(5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
+	_add_box(elodge, Vector3(0.0, 5.65, d1 * 0.5 - wt1 * 0.5), Vector3(3.8, 3.02, wt1 - 0.02), "marble", true)
+	_add_box(elodge, Vector3(0.0, h1 - 0.32, d1 * 0.5 + 0.06), Vector3(w1 + 0.2, 0.42, 0.18), "teal_frieze", false)
+	_spawn_sign_board(elodge, "Paṭṭi-Eḻuttu Hōḷ.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
+	_register_portal_door(et1_grp, "east_scribe_lodge_door", "East Scarp Folio-Scribes' Lodge Door", ep1_c + Vector3(0.0, 0.04, d1 * 0.5 - wt1 * 0.5), 0.0, 3.60, 3.85)
+	for esx_j: float in [-5.35, 5.35]:
+		_add_box(elodge, Vector3(esx_j, 2.85, d1 * 0.5 + 0.08), Vector3(3.2, 1.95, 0.10), "lit_window", false)
+		_add_box(elodge, Vector3(esx_j, 1.78, d1 * 0.5 + 0.20), Vector3(3.6, 0.16, 0.38), "marble_warm", false)
+	interiors.add_bordered_rug(elodge, Vector3(0.0, 0.14, 0.8), 4.8, 6.4, 0.0, "rug_crimson")
+	interiors.build_banded_brick_hearth(elodge, Vector3(0.0, 0.14, -d1 * 0.5 + wt1 + 0.28), 0.0, h1 - 0.35, dynamic_fire_lights)
+	for ebx1: float in [-6.5, -3.5, 3.5, 6.5]:
+		interiors.build_canopy_bed(elodge, Vector3(ebx1, 0.14, -3.1), 0.0, "robe_indigo" if ebx1 < 0.0 else "robe_saffron", "silk_turquoise")
+	interiors.build_takht_divan(elodge, Vector3(-6.4, 0.14, 2.4), PI * 0.5)
+	interiors.build_takht_divan(elodge, Vector3(6.4, 0.14, 2.4), -PI * 0.5)
+	interiors.build_scholar_reading_table(elodge, Vector3(-3.4, 0.14, 1.6), 0.0, 2.4, 1.15, 0)
+	interiors.build_scholar_reading_table(elodge, Vector3(3.4, 0.14, 1.6), 0.0, 2.4, 1.15, 1)
+	interiors.build_palm_almanac_shelf(elodge, Vector3(-7.5, 0.14, -0.3), PI * 0.5)
+	interiors.build_palm_almanac_shelf(elodge, Vector3(7.5, 0.14, -0.3), -PI * 0.5)
+	interiors.build_brass_chandelier(elodge, Vector3(0.0, h1 - 0.55, 0.2), 2.4, 0.68, interior_lights, 1.70, true)
+
+	# East Tier II (`y = +19.12 m`): `sw_historian_telegraph_atelier` (`HM-13` Historian Long-Count Cell & `PN-08` Pioneers Telegraph Repeater!)
+	var et2_grp := _make_record_group(
+		root, "sw_historian_telegraph_atelier",
+		"Kāla-Tanti Hōḷ — Order of Historians Archive Cell & Pioneers Pass Telegraph Repeater",
+		"sw_hillside_atelier", Vector3.ZERO, 25.4, 24.0, 9.4, 1, true
+	)
+	_add_box(et2_grp, Vector3(18.5, y2 - 0.22, 62.3), Vector3(22.2, 0.44, 23.8), "marble", true)
+	_add_box(et2_grp, Vector3(31.11, y2 - 0.22, 58.0), Vector3(2.98, 0.44, 15.2), "marble", true)
+	_add_box(et2_grp, Vector3(20.0, 15.15, 56.6), Vector3(24.8, 7.50, 12.2), "band_brick", true)
+	_add_box(et2_grp, Vector3(20.5, 23.56, 49.6), Vector3(18.6, 8.92, 2.8), "rubble", true)
+	_add_box(et2_grp, Vector3(19.6, y2 + 0.48, 74.02), Vector3(20.1, 0.96, 0.32), "marble", true)
+	_add_box(et2_grp, Vector3(19.6, y2 + 1.00, 74.02), Vector3(20.2, 0.08, 0.42), "marble_warm", false)
+	_add_box(et2_grp, Vector3(29.55, y2 + 0.48, 69.72), Vector3(0.30, 0.96, 8.24), "marble", true)
+	_add_box(et2_grp, Vector3(29.55, y2 + 1.00, 69.72), Vector3(0.38, 0.08, 8.22), "marble_warm", false)
+
+	# `PN-08` Pioneers Pass Brass Telegraph & Heliograph Repeater Station on South Overlook `(20.0, 19.12, 70.2)`!
+	_add_box(et2_grp, Vector3(20.0, y2 + 0.32, 70.2), Vector3(2.2, 0.60, 1.8), "basalt_plinth", true)
+	_add_cyl(et2_grp, Vector3(20.0, y2 + 3.10, 70.2), 0.12, 0.16, 5.2, 10, "timber_dark", false)
+	_add_box(et2_grp, Vector3(20.0, y2 + 5.15, 70.2), Vector3(2.4, 0.12, 0.16), "timber_warm", false)
+	for ins_x: float in [-0.95, -0.35, 0.35, 0.95]:
+		_add_cyl(et2_grp, Vector3(20.0 + ins_x, y2 + 5.32, 70.2), 0.06, 0.07, 0.22, 8, "marble", false)
+	_add_cyl(et2_grp, Vector3(20.0, y2 + 1.15, 69.6), 0.32, 0.32, 0.10, 14, "brass", false)
+	_add_orrery_rod(et2_grp, Vector3(20.0, y2 + 5.38, 70.2), Vector3(36.0, 11.2, 148.0), 0.018, "brass_dark", 6)
+
+	var ep2_c := Vector3(20.0, y2, 56.5)
+	var eatel := Node3D.new()
+	eatel.name = "HistorianTelegraphShell"
+	eatel.position = ep2_c
+	et2_grp.add_child(eatel)
+	_add_box(eatel, Vector3(0.0, 0.07, 0.0), Vector3(w2, 0.14, d2), "interior_paving", true)
+	_add_box(eatel, Vector3(0.0, h2 * 0.5, -d2 * 0.5 + wt2 * 0.5), Vector3(w2, h2, wt2), "brick", true)
+	_add_box(eatel, Vector3(-w2 * 0.5 + wt2 * 0.5, h2 * 0.5, 0.0), Vector3(wt2, h2, d2 - wt2 * 2.0), "brick_ochre", true)
+	_add_box(eatel, Vector3(w2 * 0.5 - wt2 * 0.5, h2 * 0.5, 0.0), Vector3(wt2, h2, d2 - wt2 * 2.0), "brick_ochre", true)
+	_add_box(eatel, Vector3(-5.25, h2 * 0.5, d2 * 0.5 - wt2 * 0.5), Vector3(6.7, h2, wt2), "band_brick", true)
+	_add_box(eatel, Vector3(5.25, h2 * 0.5, d2 * 0.5 - wt2 * 0.5), Vector3(6.7, h2, wt2), "band_brick", true)
+	_add_box(eatel, Vector3(0.0, 5.35, d2 * 0.5 - wt2 * 0.5), Vector3(3.8, 2.50, wt2 - 0.02), "marble", true)
+	_add_box(eatel, Vector3(0.0, h2 + 0.24, 0.0), Vector3(w2 + 0.8, 0.48, d2 + 0.8), "marble", true)
+	_add_dome(eatel, Vector3(-4.8, h2 + 0.48, 0.0), 2.75, 2.35, "verdigris")
+	_add_dome(eatel, Vector3(4.8, h2 + 0.48, 0.0), 2.75, 2.35, "domeGold")
+	_spawn_sign_board(eatel, "Kāla-Tanti Hōḷ.", Vector3(0.0, 4.65, d2 * 0.5 + 0.14), 0.0)
+	_register_portal_door(et2_grp, "east_historian_door", "Historian & Telegraph Atelier Door", ep2_c + Vector3(0.0, 0.04, d2 * 0.5 - wt2 * 0.5), 0.0, 3.60, 3.85)
+	for esx_a: float in [-5.25, 5.25]:
+		_add_box(eatel, Vector3(esx_a, 2.75, d2 * 0.5 + 0.07), Vector3(3.1, 1.90, 0.09), "lit_window", false)
+		_add_box(eatel, Vector3(esx_a, 1.70, d2 * 0.5 + 0.18), Vector3(3.5, 0.15, 0.34), "marble", false)
+	interiors.add_bordered_rug(eatel, Vector3(0.0, 0.14, 1.5), 5.6, 4.2, 0.0, "rug_saffron")
+	interiors.build_banded_brick_hearth(eatel, Vector3(0.0, 0.14, -d2 * 0.5 + wt2 + 0.28), 0.0, h2 - 0.30, dynamic_fire_lights)
+	for ebx2: float in [-6.3, -3.4, 3.4, 6.3]:
+		interiors.build_canopy_bed(eatel, Vector3(ebx2, 0.14, -2.9), 0.0, "robe_saffron" if ebx2 < 0.0 else "robe_crimson", "silk_turquoise")
+	interiors.build_scholar_reading_table(eatel, Vector3(-4.0, 0.14, 1.7), 0.0, 2.4, 1.15, 0)
+	interiors.build_scholar_reading_table(eatel, Vector3(4.0, 0.14, 1.7), 0.0, 2.4, 1.15, 1)
+	interiors.build_teak_almirah(eatel, Vector3(-7.45, 0.14, 1.8), PI * 0.5)
+	interiors.build_palm_almanac_shelf(eatel, Vector3(7.45, 0.14, 1.8), -PI * 0.5)
+	interiors.build_brass_chandelier(eatel, Vector3(0.0, h2 - 0.52, 0.3), 2.3, 0.65, interior_lights, 1.75, true)
+
+	var ehs_grp := Node3D.new()
+	ehs_grp.name = "EastHillsideTerraceStairs"
+	root.add_child(ehs_grp)
+	_build_straight_stair_flight(ehs_grp, Vector3(8.3, 4.52, 87.8), Vector3(8.3, y1, 75.8), 2.8, 22)
+	_build_straight_stair_flight(ehs_grp, Vector3(31.1, y1, 78.8), Vector3(31.1, y2, 65.4), 2.6, 22)
+	_build_straight_stair_flight(ehs_grp, Vector3(8.9, y2, 65.6), Vector3(8.9, 28.03, 50.2), 2.8, 25)
+	_add_box(ehs_grp, Vector3(8.9, 27.81, 48.8), Vector3(4.2, 0.44, 3.6), "floor_flagstone", true)
+
+	walk_audit_waypoints["east_terrace_1"] = Vector3(20.5, y1 + 0.16, 69.5)
+	walk_audit_waypoints["east_terrace_2"] = Vector3(20.0, y2 + 0.16, 57.5)
+	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
+	_spawn_placard(placards_root, "Paṭṭi-Eḻuttu & Kāla-Tanti Terraces", "East Scarp Scribe Hall, HM-13 Historian Cell & PN-08 Telegraph (+11.5 m & +19.1 m)", Vector3(20.0, 29.8, 66.0))
 
 
 # ---------------------------------------------------------------------------
@@ -1264,7 +1621,9 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 			var tel_scene := tel_doc.generate_scene(tel_st) as Node3D
 			if tel_scene != null:
 				tel_scene.name = "RajasEyeGreatRefractor"
-				tel_scene.position = Vector3(0.0, 24.36, 0.0)
+				# Sink `0.18 m` into the `0.56 m` masonry dome slab (`y_local = 24.18 m`) so the Coudé ocular (`~1.44 m` above floor)
+				# aligns dead-on with `mpfb` `peer_eyepiece` eye height while keeping `AzimuthPivot` (`-0.18 m` in `dome_piv`) seated on the pier!
+				tel_scene.position = Vector3(0.0, 24.18, 0.0)
 				grp.add_child(tel_scene)
 				var tel_rec := {
 					"id": "tel_rajas_eye",
@@ -1286,8 +1645,8 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 					if strip_n.get_parent() != null:
 						strip_n.get_parent().remove_child(strip_n)
 					strip_n.free()
-				# Invisible physics colliders matching the carved Makrana marble pier plinth (`R=2.55, h=2.75`) & Coudé console (`R=0.40, h=1.42`)
-				for c_spec: Array in [[Vector3(0.0, 24.36 + 1.38, 0.0), 2.55, 2.76], [Vector3(0.0, 24.36 + 0.71, 3.85), 0.40, 1.42]]:
+				# Invisible physics colliders matching the carved Makrana marble pier plinth (`R=2.55, h=2.58`) & Coudé console (`R=0.31, h=1.28`)
+				for c_spec: Array in [[Vector3(0.0, 24.36 + 1.29, 0.0), 2.55, 2.58], [Vector3(0.0, 24.36 + 0.64, 3.85), 0.31, 1.28]]:
 					var sb_p := StaticBody3D.new()
 					sb_p.position = c_spec[0] as Vector3
 					sb_p.set_meta("krator_piece_record", tel_rec)
@@ -1305,7 +1664,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 					if az_piv.get_parent() != null:
 						az_piv.get_parent().remove_child(az_piv)
 					dome_piv.add_child(az_piv)
-					az_piv.position = Vector3.ZERO
+					az_piv.position = Vector3(0.0, -0.18, 0.0)
 					barrel_piv = alt_piv
 					if obj_tip != null:
 						ep_main = obj_tip
@@ -1314,7 +1673,8 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 						ep_main.name = "Eyepiece_RajasEye"
 						ep_main.position = Vector3(0.0, 0.0, -15.4)
 						barrel_piv.add_child(ep_main)
-					interiors.build_cane_mora(grp, Vector3(0.0, 24.36, 4.85))
+					# Place cane mora stool cleanly to the side (`x = -0.95`) so observers step right up to `(0.0, 77.16, 4.26)`!
+					interiors.build_cane_mora(grp, Vector3(-0.95, 24.36, 4.52))
 					loaded_rajas_glb = true
 
 	var coude_m: Node3D = grp.find_child("CoudeEyepieceMarker", true, false) as Node3D if loaded_rajas_glb else null
@@ -1345,7 +1705,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 	if coude_m == null:
 		coude_m = Node3D.new()
 		coude_m.name = "CoudeEyepieceMarker"
-		coude_m.position = Vector3(0.0, 24.36 + 1.50, 4.05)
+		coude_m.position = Vector3(0.0, 24.36 + 1.44, 4.05)
 		grp.add_child(coude_m)
 
 	# Longsong-Grade Observatory Chamber Furnishings (Ephemeris Bookcases, Star-Atlas Tables, Brass Diya Lamps & Wall-Davit Chained Chandeliers!)
@@ -1371,7 +1731,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 		"barrel_pivot": barrel_piv,
 		"eyepiece_node": ep_main,
 		"coude_marker": coude_m,
-		"walk_station_pos": Vector3(0.0, base_y + 24.38, 4.8),
+		"walk_station_pos": Vector3(0.0, base_y + 24.38, 4.28),
 		"target_kind": "visible_moons",
 		"default_az": 66.0,
 		"default_alt": 28.0,
@@ -2808,11 +3168,6 @@ func batch_static_architecture(citadel_root: Node3D, minarets_root: Node3D) -> v
 	var dome_sh := citadel_root.find_child("RajasEyeDomeShell", true, false)
 	if dome_sh != null:
 		skip_roots[dome_sh.get_instance_id()] = true
-	for sp_pl in sign_plaques:
-		if sp_pl is Dictionary and sp_pl.get("node") is Node:
-			skip_roots[(sp_pl["node"] as Node).get_instance_id()] = true
-		elif sp_pl is Node:
-			skip_roots[(sp_pl as Node).get_instance_id()] = true
 
 	var unit_box := BoxMesh.new()
 	unit_box.size = Vector3.ONE

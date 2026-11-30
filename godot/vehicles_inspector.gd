@@ -21,6 +21,7 @@ extends Node3D
 const SkyScript := preload("res://krator/sky.gd")
 const LoaderScript := preload("res://krator/vehicles_loader.gd")
 const ObjectsNav := preload("res://krator/krator_objects_nav.gd")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
 const LIGHT_AUTO := "auto"
 const LIGHT_ON := "on"
@@ -117,6 +118,7 @@ var active_light_count := 0
 # Walker & Camera
 var walker: CharacterBody3D = null
 var walker_mesh: MeshInstance3D = null
+var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var cam: Camera3D = null
 var walk_mode := false                # Free-fly overview by default so giant ships/mechs frame majestically; `F` walks piers/decks!
 var first_person := true
@@ -253,6 +255,10 @@ func _parse_startup_context() -> void:
 			set_meta("_init_hide_ui", true)
 		elif arg == "--open-nav":
 			_init_open_nav = true
+		elif arg == "--third-person":
+			first_person = false
+		elif arg == "--first-person":
+			first_person = true
 		elif arg == "--inspect-center":
 			_cli_inspect_center = true
 		elif arg.begins_with("--shot="):
@@ -420,6 +426,7 @@ func _setup_walker_and_camera() -> void:
 	walker_mesh.visible = false
 	walker.add_child(walker_mesh)
 	add_child(walker)
+	avatar_rig = PlayerAvatar.attach_to_walker(walker, 0.0, walker_mesh)
 
 	cam = Camera3D.new()
 	cam.name = "InspectorCamera"
@@ -1858,10 +1865,17 @@ func _place_viewer(pos: Vector3, look_at_pt: Vector3, use_walk: bool, exact_y :=
 		var wy := exact_y if exact_y > -9000.0 else pos.y
 		walker.global_position = Vector3(pos.x, wy + 0.08, pos.z)
 		walker.velocity = Vector3.ZERO
-		walker_mesh.visible = not first_person
+		if avatar_rig != null:
+			avatar_rig.snap_yaw(yaw)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = not first_person
 		_sync_camera_to_walker()
 	else:
-		walker_mesh.visible = false
+		if avatar_rig != null:
+			avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = false
 		cam.global_position = pos
 		cam.rotation = Vector3(pitch, yaw, 0.0)
 
@@ -1879,15 +1893,25 @@ func _set_walk_mode(on: bool) -> void:
 		var gh := _sample_ground_y(cam.global_position)
 		walker.global_position = Vector3(cam.global_position.x, (gh if is_finite(gh) else 0.95) + 0.08, cam.global_position.z)
 		walker.velocity = Vector3.ZERO
-		walker_mesh.visible = not first_person
+		if avatar_rig != null:
+			avatar_rig.snap_yaw(yaw)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = not first_person
 		_sync_camera_to_walker()
 	else:
-		walker_mesh.visible = false
+		if avatar_rig != null:
+			avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = false
 
 
 func _set_first_person(on: bool) -> void:
 	first_person = on
-	walker_mesh.visible = walk_mode and not first_person
+	if avatar_rig != null:
+		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, yaw, false)
+	else:
+		walker_mesh.visible = walk_mode and not first_person
 	if walk_mode:
 		_sync_camera_to_walker()
 
@@ -1899,7 +1923,11 @@ func _drop_to_ground() -> void:
 	walk_mode = true
 	walker.global_position = Vector3(p.x, y + 0.08, p.z)
 	walker.velocity = Vector3.ZERO
-	walker_mesh.visible = not first_person
+	if avatar_rig != null:
+		avatar_rig.snap_yaw(yaw)
+		avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw, false)
+	else:
+		walker_mesh.visible = not first_person
 	_sync_camera_to_walker()
 
 
@@ -2249,6 +2277,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _physics_process(dt: float) -> void:
 	if get_viewport().gui_get_focus_owner() is LineEdit:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, walk_mode, first_person, Vector3.ZERO, yaw, false)
 		return
 
 	var ix := 0.0
@@ -2295,8 +2325,12 @@ func _physics_process(dt: float) -> void:
 
 		walker.rotation.y = yaw
 		walker.move_and_slide()
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, true, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), yaw, sprint > 1.5)
 		_sync_camera_to_walker()
 	else:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, yaw, false)
 		var iy := 0.0
 		if Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE):
 			iy += 1.0

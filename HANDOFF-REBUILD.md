@@ -1,5 +1,44 @@
 # Handoff: the all-builds rebuild
 
+## Handoff to `claude/integration-4`: All-Builds Rebuild & Post-Rebuild Godot Master Plan (2026-11-29; read first)
+
+### A. Ready on `claude/integration-4` (Verified Headless + Vulkan Forward+ GPU)
+- **Merged `origin/claude/integration-4` (`5697ba943`)** cleanly alongside:
+  - **Skywatch 720-Citizen Embodied Settlement Sim (`godot/skywatch/`, `39/39` `skywatch_test.gd` PASS):** `720` citizens (`0` homeless, `0` off-bed ground sleepers, `86` rentable beds across inns/taverns/bunkhouse), `0.00000` goods & money ledger residual (`28` goods + `2` currencies + `12` tools = `42/42` physical 3D props with mass/volume/density container budgets & `0` overflows), **Social & Family Relationships (`Phases A–C`)** (`57` households, `0` unguarded children, symmetric `<= 14` ties/citizen, clickable `HOUSEHOLD & TIES` Status pills, `[Share Chai]` / `[Vouch]` / `[Family & Gossip]` disposition ripple), and Vernal (`Days 18..27`) & Autumn (`Days 198..207`) **Sasquatch *Silent Moot*** (`12` quartz cairns, zero-speech slab barter, pitched hide lodges when active vs bare larch frames off-season).
+  - **Zero Placeholder Box NPCs (`box_npcs_vis = 0`, `box_carts_vis = 0`):** `VillageSimCitizensMMI` and `VillageSimCartsMMI` are permanently hidden; all `10` `northern_pass_caravaneers` tiers and all `4` `sasquatch` tiers from `5697ba943` are wired across `67` rigged `SimCrowd` slots, `37` rigged cart/caravan drovers & escorts, and `12` lazy-spawned Moot Sasquatch traders.
+  - **Cart & Caravan Physics Polish:** Ground-planted split `WheelAxle` pivots (`29/29` rotating proportional to distance), road-grade pitch + `SpringStreamBridge` deck snap (`y = 4.55 m`), `19` hitched rigged `fauna_rigged.glb` draft beasts (`yak`, `mule`, `donkey`, `bactrian-camel`, shared via `Node.duplicate()` templates), `0` building overlaps, sequential invariant headway placement (`min_veh_sep = 5.83 m`), and lowered *Raja's Eye* (`-0.18 m`) with empty-handed ocular peering + Mesa Gatehouse marble Z-fight fix.
+  - **Standalone Character Creator & 3rd-Person Avatar (`godot/character_creator.*`, `godot/krator/player_avatar.gd`, `21/21` `character_creator_test.gd` PASS):** `18` verified human cultures (Male/Female; non-humans & giants strictly excluded), basic cultural adventurer/caravaneer outfits, `user://character_presets.json`, Gallery & Sparring Mode Fighter A integration, and **3rd-person walk mode (`V`) ONLY** avatar visibility across scenes.
+  - **`nhighlands` Coupled 3D Flora & 6-Mode Weather Bar:** Coupled 3D `bark.gdshader` + `foliage.gdshader` multi-limb trees in `biomes/nhighlands/src/{55,60}-*.js` and `sw_terrain_flora.gd`, wind-animated 3D grass sward, stream/plaza keep-outs, and upper-left `Weather: Auto | Clear | Rain | Storm | Fog | Snow` dev bar.
+
+### B. Mandatory Ride-Along Additions During This All-Builds Rebuild
+1. **Grass Inside Settlements Where Appropriate:**
+   - Ensure 3D grass (`BIO` grass / `KratorWorldGrass` / `biome_testbed_grass.gd`) spawns **inside settlements** across lawns, parks, orchards, unpaved courtyards, and roadside verges wherever appropriate — strictly masked off paved streets, building footprints, indoor floors, and water channels (no sterile bare green polygons inside towns or priories).
+2. **Proper Surface Snow Accumulation:**
+   - Add proper surface snow accumulation (driven by weather state, temperature/elevation, upward normal/slope, and roof/canopy shelter) across ground, roofs, and props alongside falling snow particles.
+3. **Relocate `tiguantin` & Out-of-Polygon Biome Stations + Fix `[272, 330]` Sky Shifts (353-Station Repo Audit):**
+   - **Migrate `biomes/nhighlands/stations/tiguantin/` -> `biomes/ehighlands/stations/tiguantin/`:** Scale Model `5.1 (1138, 858)` sits **`710.2 km` SE outside `n highlands`** across the Ring Sea and **`43.8 km` inside `e highlands`** (`rmvkaq9fftvpp`) on the *Lesser Throne* volcano (`rmucd8b2jn3d6`, `18 km` ESE of `ehighlands/stations/lesser` `(1130, 854)`, where both stations cut skylights into `tube_lesser_06`). Extend `biomes/ehighlands/build.py` (`KSTRATA`, `core/ruins`, `39-core-cavern*`, `throne` kin), re-host canopy onto `EHIGH` wet cloud-forest species (`laurel`, `treefern`, `fir`, `beech`, `ragbark`), coordinate `tube_lesser_06` with `lesser`, fix `SITE.sky` to legacy `(866, 528)` (`36.14° S`), and update `gallery/build_gallery.py`, `PORT-BASELINE.json`, `PLAN-STATIONS.md`, `KNOWN_ISSUES.md`, `GEOLOGY-STATIONS-5.1.md`, `MONASTERY-NETWORK-SCOPE.md`, and `35-core-strata.js`.
+   - **Relocate / Reconcile Remaining Out-of-Polygon Built & Planned Stations:**
+     - Built border slips: `biomes/veiledmountains` `--station southvale` (`px 228, 948`, `9.7 km` S inside `SW outer wall` / `rmwvsqhhqyk3f`, citing nonexistent `rmwzq42zszc94`) and `biomes/nsemiarid` `--station high` (`px 848, 564`, `50.7 km` S inside `n highlands`).
+     - Wrong-biome `PLAN.md` specs: drop stale Tharn Secondary Crater Tarn (`1375, 1525`) from `seouterwall/PLAN.md` (already built as `ricochetpeaks --station highbowl`); flip Dam-Relic Salt Strandlines primary anchor from `(942, 452)` (`Korona`) to west twin **`(775, 424)`** (`nsemiarid` + `dam`); clean up Crookshore (`89, 605`; `95, 545`) & Horst-Gate (`518, 152`; `658, 148`) in `arch/PLAN.md` & `riavalley/PLAN.md` (built in `drownlands --station skerry` & `doubledelta`); re-home or re-pin Talon Coquina-Bluff (`1026, 760`, `271.8 km` E in `hyperjungle`) in `crater-drylands/PLAN-STATIONS.md`.
+   - **Fix `[272, 330]` `SITE.sky` Offset:** Subtract `[272, 330]` (or pass explicit `{latitude, subGiantLon}`) in `biomes/nhighlands/stations/{alpine,bogs,foothills,montane}` and fix legacy `4.23` pixel prose labeled as `5.1` in `biomes/catch/PLAN.md` (`1035, 1392`) & `biomes/sedesert/PLAN-BOWL.md` (`1113, 1164`).
+4. **Final Full HTML Refresh:**
+   - Rebuild and GPU-verify all HTML pages cleanly one last time so every subsequent Godot port reads an authoritative, faithful reference.
+
+### C. Post-Rebuild Master Direction (Owner Ruling, 2026-11-29)
+1. **Phase Out HTML Viewers -> Single Packaged Godot `.exe` Viewing Host:**
+   - After this grand all-builds rebuild, standalone `.html` viewers are phased out in favor of **one packaged Godot `.exe` viewing host** (`godot/gallery.tscn` + inspectors/runners) capable of browsing and exploring every Krator build.
+2. **The Great Godot Biome Port (`>= Oidong / High Rift` Quality + Open-World Feature-Parity Check):**
+   - Immediately after the rebuild and HTML refresh, execute a **full native Godot 4.7.2 port of all biomes**, exploiting Forward+ shaders, GPU instancing, lighting, and graphical headroom to their fullest:
+     - **Denser Canopies, Thicker 3D Foliage & All Plant Growth Stages:** Eliminate sparse "stick plants"; author lush multi-layered foliage and **all ontological stages of plant growth** (seedling, sapling, juvenile, mature, ancient/emergent, snag & nurse-log deadfall), plus open-world chunk deployment scaffolding on every biome.
+     - **Mandatory "100% Biome Features in Open World" Parity Gate:** **Every signature feature in a biome kit** (e.g. travertine terraces, prismatic springs, geysers, fumaroles, mudpots, karst windows, lava tubes/skylights, stacks/hoodoos, seracs, salt polygons, thermal/bioluminescent flora) **must appear on the open-world map in `>= 1` appropriate locations** — enforced by an automated feature-coverage & Oidong/High-Rift quality audit.
+3. **Refresh Previously Ported Building & Object Kits in Godot:**
+   - Update all previously ported building kits (`godot/data/kits/*.glb`) and object/vehicle kits (`godot/data/vehicles/*.glb`) in Godot alongside the biome port. *(Character models and character/trade props are handled by the dedicated character-models/props session.)*
+4. **Settlement Porting Policy & Continental Open-World Expansion -> One Grand Sim:**
+   - **Settlements:** Do **not** port standalone settlements unless already Godot-native or on an active open-world cut; port settlements **when placed onto a cut open-world slice with running simulation and economy**.
+   - **Continental Slice Sequence:** Extend **`Oidong / High Rift` -> `Xanadu`** (fully ported + live sim & economy) -> go East & North to **`Catch / Bowl`** -> **`West Rift`**, while parallel mechanics-testbed regions (e.g. **`Jimjam` & environs**) are annealed cleanly at their borders as the contiguous open world reaches them, converging into **one unified Grand Simulation covering the entire map**.
+
+---
+
 ## The second integration pass (2026-11-10, `claude/integration-2`; read first; not pushed)
 
 One branch with every finished branch not yet on `origin/main` (the Ancient's Valley and the sessions still working left

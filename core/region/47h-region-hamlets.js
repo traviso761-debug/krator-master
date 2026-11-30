@@ -139,6 +139,16 @@ RH.simHamlet = function (sp, v, res, name, o) {
     if (role === 'landing') { quay = P; SIM.store(P.id, { kind: 'site' }); }   /* a load lands in the quay's shed; the village's carts take it on */
     places.push(P); kinds[K[0]] = (kinds[K[0]] || 0) + 1;
   });
+  /* rentable traveler beds: every permanent hamlet offers >= 1 rentable bed (at its food-house/teahouse/tavern or civic hall);
+     a work camp may or may not offer rentable bunks depending on its size */
+  var rentBedsN = sp.rentBeds != null ? (sp.rentBeds | 0) :
+    (typeof KHAMLET !== 'undefined' && KHAMLET.rentBeds ? KHAMLET.rentBeds(C, sp) : (sp.camp ? (C.pop >= 48 ? 1 : 0) : Math.max(1, Math.round(C.pop / 45))));
+  if (rentBedsN > 0 && places.length) {
+    var hostPl = places.filter(function (P) { return P.tags && (P.tags.role === 'food' || P.kind === 'inn' || P.kind === 'tavern'); })[0] ||
+      places.filter(function (P) { return P.tags && P.tags.role === 'civic' || P.kind === 'hall'; })[0] ||
+      places.filter(function (P) { return P.kind === 'home'; })[0];
+    if (hostPl) { hostPl.rentBeds = rentBedsN; hostPl.rentOcc = 0; hostPl.rentWho = {}; }
+  }
   /* THE ROAD PROJECT (47f: a founded hamlet's highway, built by its own hands): a lot of the village's at its main lane's end,
      `found.road.posts` builders' posts, a `road:<id>` kind of its hours and timber on core's building (47b's onBuilt hands
      it to RH.roadBuilt) */

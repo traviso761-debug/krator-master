@@ -843,7 +843,7 @@ func _apply_waypoint_handoff(e: Dictionary, wp: Dictionary) -> void:
 				var dp: Vector3 = wp.get("deposit_pos", wp.get("pos", Vector3.ZERO))
 				anchor.position = stream.local(dp.x, dp.y, dp.z) if (mode == "oidong" and stream != null) else dp
 				_deposited_props_root.add_child(anchor)
-			var spawned := KratorItemCatalog.shared().instantiate_item_prop(item_id, 1.0)
+			var spawned: Node3D = preload("res://krator/item_catalog.gd").shared().instantiate_item_prop(item_id, 1.0)
 			if anchor.get_child_count() >= 6:
 				anchor.get_child(0).free()
 			anchor.add_child(spawned)
@@ -2227,7 +2227,7 @@ static func _build_skywatch_specs() -> Array[Dictionary]:
 			},
 		})
 
-	# Extra culturally dressed close-embodiment pool slots (`45` rigged KCharFigures total!)
+	# Extra culturally dressed close-embodiment pool slots (`67` rigged KCharFigures total — zero box placeholders!)
 	var extra_pool_tiers: Array = [
 		["cempu_townsfolk", "mpfb_male", "jimjam"],
 		["cempu_townsfolk", "mpfb_female", "jimjam"],
@@ -2237,6 +2237,26 @@ static func _build_skywatch_specs() -> Array[Dictionary]:
 		["spice_merchant", "mpfb_male", "jimjam"],
 		["skywatch_guard", "mpfb_male", "jimjam"],
 		["town", "mpfb_female", "xanadu"],
+		["serai_soda_factor", "mpfb_male", "northern_pass_caravaneers"],
+		["serai_soda_factor", "mpfb_female", "northern_pass_caravaneers"],
+		["royal_subsidy_purser", "mpfb_male", "northern_pass_caravaneers"],
+		["roketstad_optics_factor", "mpfb_female", "northern_pass_caravaneers"],
+		["cempu_yak_teamster", "mpfb_male", "northern_pass_caravaneers"],
+		["cempu_yak_teamster", "mpfb_female", "northern_pass_caravaneers"],
+		["pioneer_line_courier", "mpfb_male", "northern_pass_caravaneers"],
+		["ardent_silk_guard", "mpfb_male", "northern_pass_caravaneers"],
+		["silent_moot_broker", "mpfb_female", "northern_pass_caravaneers"],
+		["silent_moot_broker", "mpfb_male", "northern_pass_caravaneers"],
+		["matok_salvage_drover", "mpfb_male", "northern_pass_caravaneers"],
+		["leng_qiviut_outlander", "mpfb_female", "northern_pass_caravaneers"],
+		["cut_contraband_smuggler", "mpfb_male", "northern_pass_caravaneers"],
+		["bone_larch_elder", "mpfb_male", "sasquatch"],
+		["bone_larch_elder", "mpfb_female", "sasquatch"],
+		["tandoor_baker", "mpfb_female", "jimjam"],
+		["chai_wallah", "mpfb_male", "jimjam"],
+		["calamine_smith", "mpfb_male", "jimjam"],
+		["almanac_factor", "mpfb_female", "jimjam"],
+		["skywatch_visiting_scholar", "mpfb_male", "historians"],
 	]
 	for epi: int in range(extra_pool_tiers.size()):
 		var ep: Array = extra_pool_tiers[epi] as Array

@@ -8,6 +8,7 @@ class_name KratorSelectionStatus
 extends PanelContainer
 
 signal closed()
+signal citizen_selected(cit_idx: int)
 
 
 class BarMeter extends Control:
@@ -71,6 +72,9 @@ var _combat_hdr_lbl: Label
 var _combat_bar_rows: Array = []   # [{lbl, bar}]
 var _limb_cells: Array = []        # [{lbl, bar}]
 var _need_cells: Array = []        # [{lbl, bar}]
+var _ties_box: VBoxContainer
+var _household_lbl: Label
+var _ties_flow: HFlowContainer
 
 var _obj_box: VBoxContainer
 var _prop_grid: GridContainer
@@ -263,6 +267,27 @@ func _init() -> void:
 		need_grid.add_child(n_hb)
 		_need_cells.append({"lbl": nlbl, "bar": nbar})
 
+	# Household & Social Ties Section (clickable jump-to-citizen pills)
+	_ties_box = VBoxContainer.new()
+	_ties_box.name = "HouseholdAndTiesBox"
+	_ties_box.visible = false
+	_ties_box.add_theme_constant_override("separation", 3)
+	_npc_box.add_child(_ties_box)
+	_ties_box.add_child(_sec_lbl("HOUSEHOLD & TIES"))
+
+	_household_lbl = Label.new()
+	_household_lbl.name = "HouseholdSummaryLabel"
+	_household_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_household_lbl.add_theme_font_size_override("font_size", 10)
+	_household_lbl.add_theme_color_override("font_color", Color(0.88, 0.84, 0.72))
+	_ties_box.add_child(_household_lbl)
+
+	_ties_flow = HFlowContainer.new()
+	_ties_flow.name = "SocialTiesFlow"
+	_ties_flow.add_theme_constant_override("h_separation", 4)
+	_ties_flow.add_theme_constant_override("v_separation", 3)
+	_ties_box.add_child(_ties_flow)
+
 	# 3. Selected World Object Body (`Properties` + `Cargo/Stock Bars`)
 	_obj_box = VBoxContainer.new()
 	_obj_box.name = "ObjectBody"
@@ -373,6 +398,44 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 				(nlbl.get_parent() as Control).visible = true
 			else:
 				(nlbl.get_parent() as Control).visible = false
+
+		var hh_sum: String = str(data.get("household_summary", ""))
+		var sties: Array = data.get("social_ties", []) as Array
+		if _ties_box != null:
+			for ch_t: Node in _ties_flow.get_children():
+				ch_t.queue_free()
+			var has_social: bool = (hh_sum != "") or (not sties.is_empty())
+			_ties_box.visible = has_social
+			if has_social:
+				_household_lbl.text = hh_sum
+				_household_lbl.visible = hh_sum != ""
+				for tv: Variant in sties:
+					if not (tv is Dictionary):
+						continue
+					var td: Dictionary = tv as Dictionary
+					var tidx: int = int(td.get("idx", -1))
+					var aff_v: int = int(roundf(float(td.get("affinity", 50.0))))
+					var tbtn := Button.new()
+					tbtn.focus_mode = Control.FOCUS_NONE
+					tbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+					tbtn.text = "%s: %s (%+d)" % [str(td.get("label", "Kin")), str(td.get("name", "Citizen")), aff_v]
+					tbtn.tooltip_text = "Select %s (%s)" % [str(td.get("name", "")), str(td.get("role", ""))]
+					tbtn.add_theme_font_size_override("font_size", 9)
+					var is_neg: bool = aff_v < 0
+					tbtn.add_theme_color_override("font_color", Color(1.0, 0.72, 0.68) if is_neg else Color(0.98, 0.90, 0.66))
+					var tsb := StyleBoxFlat.new()
+					tsb.bg_color = Color(0.22, 0.10, 0.10, 0.92) if is_neg else Color(0.16, 0.13, 0.08, 0.92)
+					tsb.border_color = Color(0.76, 0.34, 0.30, 0.85) if is_neg else Color(0.68, 0.54, 0.26, 0.85)
+					tsb.set_border_width_all(1)
+					tsb.set_corner_radius_all(3)
+					tsb.content_margin_left = 5.0
+					tsb.content_margin_right = 5.0
+					tsb.content_margin_top = 1.0
+					tsb.content_margin_bottom = 1.0
+					tbtn.add_theme_stylebox_override("normal", tsb)
+					if tidx >= 0:
+						tbtn.pressed.connect(func() -> void: citizen_selected.emit(tidx))
+					_ties_flow.add_child(tbtn)
 	else:
 		for ch: Node in _prop_grid.get_children():
 			ch.queue_free()

@@ -14,6 +14,7 @@
 # or from GDScript via `KratorGalleryNav.open_entry(tree, {"scene": "res://character_lab.tscn", "preset": "monk_vs_monk"})`.
 extends Node3D
 
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const DIR := "res://data/characters"
 const BODIES := ["mpfb_male", "mpfb_female", "mpfb_giant"]
 
@@ -224,10 +225,13 @@ var _inspect_on := false
 # Mode & CLI options
 var _mode := "lab"                          # "lab" | "combat"
 var _active_preset := "monk_vs_monk"
+var _requested_user_preset_id := ""
 var _demo_action := ""                      # optional CLI showcase: "sweep" | "spear" | "hit" | "block" | "dodge"
 var _shot_path := ""
 var _shot_frames := 0
 var _shot_saved := false
+var _combat_fighters_all: Array[Dictionary] = []
+var _combat_presets_all: Array[Dictionary] = []
 
 # Kenshi+ Combat Screen runtime state
 var combat_links: KCombatLinks = null
@@ -329,13 +333,24 @@ func _parse_launch_options() -> void:
 			_demo_action = a.trim_prefix("--demo-action=").strip_edges().trim_prefix("\"").trim_suffix("\"")
 		elif a == "--mode=combat" or a == "--combat":
 			_mode = "combat"
+		elif a.begins_with("--user-preset-id="):
+			_mode = "combat"
+			_requested_user_preset_id = a.trim_prefix("--user-preset-id=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+			if _active_preset == "monk_vs_monk":
+				_active_preset = "player_preset_duel"
 		elif a.begins_with("--shot="):
 			_shot_path = a.trim_prefix("--shot=").strip_edges().trim_prefix("\"").trim_suffix("\"")
 
+	var pend_uid := String(KratorGalleryNav.pending_entry.get("user_preset_id", "")).strip_edges()
+	if pend_uid != "":
+		_requested_user_preset_id = pend_uid
 	var pend_preset := String(KratorGalleryNav.pending_entry.get("preset", "")).strip_edges()
 	if pend_preset != "":
 		_mode = "combat"
 		_active_preset = pend_preset.replace("-", "_")
+	elif pend_uid != "":
+		_mode = "combat"
+		_active_preset = "player_preset_duel"
 	elif String(KratorGalleryNav.pending_entry.get("mode", "")) == "combat":
 		_mode = "combat"
 
@@ -561,6 +576,18 @@ func _build_ui() -> void:
 	_mode_btn.pressed.connect(_toggle_mode)
 	hdr.add_child(_mode_btn)
 
+	if FileAccess.file_exists("res://character_creator.tscn"):
+		var cc_btn := _nofocus(KratorHostUI._make_btn("Creator", "Open the 3D Character Creator to customize your own Adventurer preset")) as Button
+		cc_btn.add_theme_color_override("font_color", Color(1.0, 0.90, 0.54))
+		cc_btn.pressed.connect(func():
+			KratorGalleryNav.open_entry(get_tree(), {
+				"id": "lab:character_creator",
+				"name": "Character Creator",
+				"scene": "res://character_creator.tscn",
+			})
+		)
+		hdr.add_child(cc_btn)
+
 	_btn_insp = _nofocus(KratorHostUI._make_btn("Inspect (I)", "Hover figure to inspect character body, outfit, stats & clip status (I)", true)) as Button
 	_btn_insp.toggled.connect(func(on: bool):
 		_inspect_on = on
@@ -629,19 +656,14 @@ func _build_ui() -> void:
 	v.add_child(_combat_box)
 
 	_preset_opt = _row(_combat_box, "Preset:", 236)
-	for pr in COMBAT_PRESETS:
-		_preset_opt.add_item(String(pr["label"]))
 	_preset_opt.item_selected.connect(func(idx: int):
-		if idx >= 0 and idx < COMBAT_PRESETS.size():
-			_apply_combat_preset(String(COMBAT_PRESETS[idx]["id"]))
+		if idx >= 0 and idx < _combat_presets_all.size():
+			_apply_combat_preset(String(_combat_presets_all[idx]["id"]))
 	)
 
 	_fa_opt = _row(_combat_box, "Monk A:", 236)
 	_fb_opt = _row(_combat_box, "Monk B:", 236)
-	for cf in COMBAT_FIGHTERS:
-		var lbl := "%s (%s)" % [String(cf["name"]), String(cf["id"]).replace("_", " ")]
-		_fa_opt.add_item(lbl)
-		_fb_opt.add_item(lbl)
+	_refresh_combat_rosters()
 	_fa_opt.item_selected.connect(func(_i: int): _rebuild_combat_pair_from_selectors())
 	_fb_opt.item_selected.connect(func(_i: int): _rebuild_combat_pair_from_selectors())
 
@@ -1056,6 +1078,7 @@ func _enter_combat_mode(preset_id: String = "monk_vs_monk") -> void:
 	_mode_btn.text = "Character Lab (K)"
 
 	_ensure_combat_systems()
+	_refresh_combat_rosters()
 	_apply_combat_preset(preset_id)
 
 	cam.fov = 39.0
@@ -1659,19 +1682,81 @@ static func _install_combat_clips_on(fig_node: KCharFigure) -> void:
 # Fighter Pair Spawning & Warmup
 # ---------------------------------------------------------------------------
 
+func _refresh_combat_rosters() -> void:
+	_combat_fighters_all.clear()
+	for cf in COMBAT_FIGHTERS:
+		_combat_fighters_all.append((cf as Dictionary).duplicate(true))
+
+	var saved_presets := PlayerAvatar.get_presets()
+	var active_p := PlayerAvatar.get_active_preset()
+	var active_pid := String(active_p.get("id", ""))
+	for p_v in saved_presets:
+		if p_v is Dictionary:
+			var p: Dictionary = p_v
+			var fspec := PlayerAvatar.build_combat_spec_from_preset(p)
+			var cmeta := PlayerAvatar.get_culture_meta(String(p.get("culture", "jimjam")))
+			var short_cult := String(cmeta.get("label", p.get("culture", ""))).split("(")[0].strip_edges()
+			fspec["selector_label"] = "[Preset] %s (%s)" % [String(p.get("name", "Adventurer")), short_cult]
+			_combat_fighters_all.append(fspec)
+
+	var target_pid := _requested_user_preset_id if _requested_user_preset_id != "" else active_pid
+	var target_fid := "user_preset_" + target_pid
+	var has_target := false
+	for fs in _combat_fighters_all:
+		if String(fs.get("id", "")) == target_fid:
+			has_target = true
+			break
+	if not has_target:
+		target_fid = "user_preset_" + active_pid
+		for fs2 in _combat_fighters_all:
+			if String(fs2.get("id", "")) == target_fid:
+				has_target = true
+				break
+	if not has_target:
+		target_fid = "senior_history_monk"
+
+	_combat_presets_all.clear()
+	for pr in COMBAT_PRESETS:
+		_combat_presets_all.append((pr as Dictionary).duplicate(true))
+	_combat_presets_all.append({
+		"id": "player_preset_duel",
+		"label": "★ Active Player Preset vs Senior Monk",
+		"banner": "PLAYER ADVENTURER PRESET VS SENIOR MONK",
+		"a": target_fid,
+		"b": "senior_history_monk",
+	})
+
+	if _preset_opt != null:
+		_preset_opt.clear()
+		for pr2 in _combat_presets_all:
+			_preset_opt.add_item(String(pr2["label"]))
+
+	if _fa_opt != null and _fb_opt != null:
+		_fa_opt.clear()
+		_fb_opt.clear()
+		for cf2 in _combat_fighters_all:
+			var lbl := String(cf2.get("selector_label", "%s (%s)" % [String(cf2["name"]), String(cf2["id"]).replace("_", " ")]))
+			_fa_opt.add_item(lbl)
+			_fb_opt.add_item(lbl)
+
+
 func _find_fighter_spec_idx(fid: String) -> int:
-	for i in COMBAT_FIGHTERS.size():
-		if String(COMBAT_FIGHTERS[i]["id"]) == fid:
+	if _combat_fighters_all.is_empty():
+		_refresh_combat_rosters()
+	for i in _combat_fighters_all.size():
+		if String(_combat_fighters_all[i]["id"]) == fid:
 			return i
 	return 0
 
 
 func _apply_combat_preset(preset_id: String) -> void:
-	var chosen: Dictionary = COMBAT_PRESETS[0]
+	if _combat_presets_all.is_empty() or _combat_fighters_all.is_empty():
+		_refresh_combat_rosters()
+	var chosen: Dictionary = _combat_presets_all[0]
 	var p_idx := 0
-	for i in COMBAT_PRESETS.size():
-		if String(COMBAT_PRESETS[i]["id"]) == preset_id:
-			chosen = COMBAT_PRESETS[i]
+	for i in _combat_presets_all.size():
+		if String(_combat_presets_all[i]["id"]) == preset_id:
+			chosen = _combat_presets_all[i]
 			p_idx = i
 			break
 	_active_preset = String(chosen["id"])
@@ -1685,14 +1770,16 @@ func _apply_combat_preset(preset_id: String) -> void:
 		_fb_opt.select(idx_b)
 	if _banner_title_lbl != null:
 		_banner_title_lbl.text = "KENSHI+ TACTICAL COMBAT — " + String(chosen["banner"])
-	_spawn_combat_pair(COMBAT_FIGHTERS[idx_a], COMBAT_FIGHTERS[idx_b])
+	_spawn_combat_pair(_combat_fighters_all[idx_a], _combat_fighters_all[idx_b])
 
 
 func _rebuild_combat_pair_from_selectors() -> void:
-	var idx_a := clampi(_fa_opt.selected, 0, COMBAT_FIGHTERS.size() - 1)
-	var idx_b := clampi(_fb_opt.selected, 0, COMBAT_FIGHTERS.size() - 1)
-	var sa: Dictionary = COMBAT_FIGHTERS[idx_a]
-	var sb: Dictionary = COMBAT_FIGHTERS[idx_b]
+	if _combat_fighters_all.is_empty():
+		_refresh_combat_rosters()
+	var idx_a := clampi(_fa_opt.selected, 0, _combat_fighters_all.size() - 1)
+	var idx_b := clampi(_fb_opt.selected, 0, _combat_fighters_all.size() - 1)
+	var sa: Dictionary = _combat_fighters_all[idx_a]
+	var sb: Dictionary = _combat_fighters_all[idx_b]
 	_banner_title_lbl.text = "KENSHI+ TACTICAL COMBAT — %s VS %s" % [String(sa["name"]).to_upper(), String(sb["name"]).to_upper()]
 	_spawn_combat_pair(sa, sb)
 
@@ -1784,14 +1871,20 @@ func _build_combatant(spec: Dictionary, id_tag: String, start_pos: Vector3, yaw_
 	_install_combat_clips_on(fg)
 	combat_root.add_child(fg)
 
-	var rec := KratorSimCrowd.build_cultural_record(sd, fg.kit, people_id, tier_id)
-	if bool(spec.get("clear_back", false)) and rec.get("armour") is Dictionary:
-		rec["armour"]["back"] = null
-	if spec.get("morph") is Dictionary:
-		if not (rec.get("morph") is Dictionary):
-			rec["morph"] = {}
-		for mk in spec["morph"]:
-			rec["morph"][mk] = spec["morph"][mk]
+	var rec: Dictionary = {}
+	if bool(spec.get("is_user_preset", false)) and spec.get("preset_data") is Dictionary:
+		rec = PlayerAvatar.build_kchar_record(spec["preset_data"] as Dictionary, fg.kit)
+		if bool(spec.get("clear_back", false)) and rec.get("armour") is Dictionary:
+			rec["armour"]["back"] = null
+	else:
+		rec = KratorSimCrowd.build_cultural_record(sd, fg.kit, people_id, tier_id)
+		if bool(spec.get("clear_back", false)) and rec.get("armour") is Dictionary:
+			rec["armour"]["back"] = null
+		if spec.get("morph") is Dictionary:
+			if not (rec.get("morph") is Dictionary):
+				rec["morph"] = {}
+			for mk in spec["morph"]:
+				rec["morph"][mk] = spec["morph"][mk]
 	fg.apply(rec)
 
 	var hold_spec: Dictionary = spec.get("hold", {}) if spec.get("hold") is Dictionary else {}
@@ -1847,7 +1940,10 @@ func _build_combatant(spec: Dictionary, id_tag: String, start_pos: Vector3, yaw_
 
 
 static func clean_hold_is_two_handed_spear(fg: KCharFigure) -> bool:
-	return fg != null and bool(fg.held.get("both", false)) and fg.held.get("R") != null and String(fg.held["R"]).contains("spear")
+	if fg == null or not bool(fg.held.get("both", false)) or fg.held.get("R") == null:
+		return false
+	var rid := String(fg.held["R"])
+	return rid.contains("spear") or String(fg.props.get(rid, {}).get("kind", "")) == "spear"
 
 
 func _preferred_idle_for_fig(fg: KCharFigure, style_name: String) -> String:

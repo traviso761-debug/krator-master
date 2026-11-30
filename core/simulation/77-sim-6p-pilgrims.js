@@ -116,6 +116,11 @@
     }
   }
 
+  function lodgeFreeForPilgrims(pl){
+    var f0 = SIM.free(pl, 'SLEEP'), fr = SIM.freeRentBeds ? SIM.freeRentBeds(pl) : 0;
+    return Math.max(f0, fr);
+  }
+
   function pickLodging(P, st, count){
     var gov = st.governance || {}, L = P.lodging || {};
     function tryKinds(kinds, allowClosedCamp){
@@ -124,10 +129,10 @@
         if(P.to != null && pl.settlement != null && pl.settlement !== P.to) return false;
         if(kinds.indexOf(pl.kind) < 0 && kinds.indexOf(pl.id) < 0) return false;
         if(!allowClosedCamp && pl.closed) return false;
-        return SIM.free(pl, 'SLEEP') >= count;
+        return lodgeFreeForPilgrims(pl) >= count;
       });
       if(!cands.length) return null;
-      cands.sort(function(a, b){ return SIM.free(b, 'SLEEP') - SIM.free(a, 'SLEEP') || (a.id < b.id ? -1 : 1); });
+      cands.sort(function(a, b){ return lodgeFreeForPilgrims(b) - lodgeFreeForPilgrims(a) || (a.id < b.id ? -1 : 1); });
       return cands[0];
     }
     if(gov.lodgeOnly) return tryKinds(gov.lodgeOnly, false);
@@ -334,8 +339,12 @@
       spread: gov.mode === 'escorted_cohort' ? 0.9 : 1.5
     });
 
-    /* reserve SLEEP beds at lodge for the stay so hostel saturation & camp overflow reflect true occupancy */
-    members.forEach(function(id){ SIM.reserve(SIM.R.actor[id], lodge, 'SLEEP'); });
+    /* reserve SLEEP beds (or rentable inn/tavern beds when SLEEP is not a resident slot) for the stay */
+    var useRent = SIM.free(lodge, 'SLEEP') < members.length && SIM.freeRentBeds && SIM.freeRentBeds(lodge) >= members.length;
+    members.forEach(function(id){
+      if(useRent) SIM.rentBed(SIM.R.actor[id], lodge);
+      else SIM.reserve(SIM.R.actor[id], lodge, 'SLEEP');
+    });
     if((P.lodging.overflowCamps || []).indexOf(lodge.id) >= 0){
       PG.campOcc[lodge.id] = (PG.campOcc[lodge.id] || 0) + members.length;
       P.stats.campPeak = Math.max(P.stats.campPeak, lodge.occ.SLEEP || 0);
@@ -390,7 +399,7 @@
     if(G){
       G.members.forEach(function(id){
         var a = SIM.R.actor[id];
-        if(a){ SIM.release(a); a.present = false; SIM.remove('actor', id); }
+        if(a){ SIM.release(a); if(SIM.releaseRentBed) SIM.releaseRentBed(a); a.present = false; SIM.remove('actor', id); }
       });
       SIM.remove('group', recG.id);
     }

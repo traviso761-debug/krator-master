@@ -230,6 +230,9 @@ python3 tools/make_index.py
 
 ---
 
-## Phase 5 — Post-Merge Next Step: Xanadu Graphics Expansion
+## Phase 5 — Post-Rebuild Roadmap: Godot `.exe` Viewing Host, Great Biome Port & Continental Open-World Slices (2026-11-29 Update)
 
-Immediately after Stage 8 lands on `main`, start a clean branch from `main` to build out **Xanadu** (`settlements/xanadu` / Erewhon, `kits/xanadu` & `XAK`, `biomes/xanadu`, `openworld/xanadu-lake-shore`, `openworld/xanadu-north-shore`, `openworld/xanadu-oidong-highrift`, `settlements/pher`, `settlements/kirstabal`, `settlements/thalaba`) on the full Stages 3–7 stack (`GRAPHICS-TERRAIN-PROPOSAL.md` §12c, `TODO.md:71-77`).
+1. **Retire Standalone HTML Viewers -> Single Packaged Godot `.exe` Viewing Host:** Stage 8 is the **final full HTML refresh** (ensuring faithful reference pages for porting); afterward, viewing moves to a unified packaged Godot `.exe` host covering all builds. *(Also ensure Stage 8 includes **grass inside settlements where appropriate**, **proper surface snow accumulation**, and **`tiguantin` -> `ehighlands` + out-of-polygon station relocations** per `HANDOFF-REBUILD.md`.)*
+2. **Great Godot Biome Port + Kit Refresh (`>= Oidong / High Rift` Quality):** Port **all biomes** to native Godot 4.7.2 with denser/thicker 3D foliage (no stick plants), all plant growth stages (seedling -> sapling -> mature -> ancient -> snag/deadfall), open-world cut deployment scaffolding, and an **automated check enforcing that 100% of biome features (travertines, prismatic springs, etc.) appear on the open-world map**. Refresh all previously ported building & object/vehicle kits in Godot at the same time *(character models & props are handled by the character/props session)*.
+3. **Continental Open-World & Live-Sim Slice Sequence -> One Grand Planetary Sim:** Do **not** port standalone settlements unless already Godot-native or on an open-world cut; port settlements as their open-world slices land with live sim & economy:
+   - Extend **`Oidong / High Rift` -> `Xanadu`** (fully ported + simulated) -> go East & North to **`Catch / Bowl`** -> **`West Rift`**, while annealing parallel mechanics-testing regions (e.g. **`Jimjam` & environs**) at their borders into **one unified Grand Simulation across the entire map**.

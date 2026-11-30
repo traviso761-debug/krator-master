@@ -326,6 +326,15 @@ const CURATED := {
 		"case_id": "world-eternian-kiln",
 		"blurb": "Industrial kiln and chimney piece from the Eternian works row."
 	},
+	"lab:character_creator": {
+		"name": "Character Creator — Custom Adventurer & Presets",
+		"section": "lab",
+		"source": "godot/character_creator",
+		"tag": "Player Avatar",
+		"scene": "res://character_creator.tscn",
+		"data_dir": "res://data/characters",
+		"blurb": "Studio-lit 3D Character Creator for custom human Adventurer & Caravaneer presets across 17 verified cultures: facial & body morph sliders, hairstyles, beards, persistent presets, 3rd-person world avatar & Sparring Arena duels."
+	},
 	"lab:characters": {
 		"name": "Cosmetic & Character Lab",
 		"section": "lab",
@@ -487,7 +496,7 @@ static func _finalize_entry(id: String, base: Dictionary) -> Dictionary:
 		if not has_v_glbs:
 			e["lfs_hint"] = "python3 tools/vehicles_pack.py --export-glb --out godot/data/vehicles"
 	# Character lab needs at least one body's pieces (`res://data/characters/mpfb_male` or `pieces/`) not to be LFS pointers
-	if id == "lab:characters":
+	if id == "lab:characters" or id == "lab:character_creator":
 		# the bodies' pieces are gitignored (built by make_mpfb.py, copied in by godot/tools/sync_core.py), not LFS
 		var has_pieces := FileAccess.file_exists("res://data/characters/pieces/mpfb_male/body.glb") or DirAccess.dir_exists_absolute("res://data/characters/pieces/mpfb_male")
 		info["ready"] = bool(info["ready"]) and has_pieces
