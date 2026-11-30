@@ -196,13 +196,13 @@ const MAT_TOP=(function(){const Lt=layer('rock.top'),Lb=layer('ground.bog'),Ls=l
  m.customProgramCacheKey=()=>'korona-top';return m;})();
 (function(){const SMALL={spire:1,fin:1,balanced:1},Lw=layer('rock.wall'),Lt=layer('rock.top'),RC=STAGE.rockCol;
  const BAND=RC.band.map(h=>new THREE.Color(h)),WHITE=new THREE.Color(0xffffff),TOPC=new THREE.Color(RC.top),SOIL=new THREE.Color(RC.soil),c=new THREE.Color();
- const acc={wall:{pos:[],uv:[],col:[],idx:[],b:[],s:[]},top:{pos:[],uv:[],col:[],idx:[],b:[],s:[]}};
+ const acc={wall:{pos:[],uv:[],col:[],idx:[],b:[],s:[]},top:{pos:[],uv:[],col:[],idx:[],b:[],s:[]},under:{pos:[],uv:[],col:[],idx:[],b:[],s:[]}};
  // a top that carries the station's own relief (STAGE.topExtra: the hoar table's knolls and its tarn's basin) is drawn on
  // many more rings and segments, so the drawn pavement follows the field the plants stand on (the owner, 2026-10-19); with
  // STAGE.stackTop ({grid:5}: the hoar table, 2026-10-26) that top is a 5 m grid clipped to the edge ring (KSTACKS.mesh opt.top)
  STAGE.bodies.forEach(B=>{const small=!!SMALL[B.kind],relief=!small&&!!STAGE.topExtra,m=wearRock(B,KSTACKS.mesh(B,relief?(STAGE.stackTop?{step:7,segMax:1200,top:STAGE.stackTop}:{step:7,topRings:150,segMax:1200}):{step:small?2.5:7})),nv=m.part.length;
-  const remap={wall:new Int32Array(nv).fill(-1),top:new Int32Array(nv).fill(-1)};
-  for(let i=0;i<m.idx.length;i+=3){const a=m.idx[i],part=m.part[a],key=part===1?'top':'wall',A=acc[key],R=remap[key];
+  const remap={wall:new Int32Array(nv).fill(-1),top:new Int32Array(nv).fill(-1),under:new Int32Array(nv).fill(-1)};
+  for(let i=0;i<m.idx.length;i+=3){const a=m.idx[i],part=m.part[a],key=part===1?'top':part===2?'under':'wall',A=acc[key],R=remap[key];
    for(let k=0;k<3;k++){const v=m.idx[i+k];if(R[v]<0){R[v]=A.pos.length/3;const x=m.pos[3*v],y=m.pos[3*v+1],z=m.pos[3*v+2],b=B.beds[m.bed[v]];
      A.pos.push(x,y,z);
      if(key==='top'){A.uv.push(m.uv[2*v]/Lt.s,m.uv[2*v+1]/Lt.s);const bog=small?0:STAGE.bogAt(x,z);A.b.push(bog);A.s.push(small||!STAGE.snowAt?0:STAGE.snowAt(x,z));
@@ -222,6 +222,10 @@ const MAT_TOP=(function(){const Lt=layer('rock.top'),Lb=layer('ground.bog'),Ls=l
  const MAT_WALL=new THREE.MeshStandardMaterial({map:Lw.map,normalMap:Lw.normalMap,roughnessMap:Lw.roughnessMap,roughness:1,metalness:0,vertexColors:true});
  MAT_WALL.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+DITHER).replace('#include <map_fragment>','{vec4 t=kditherW(map,vUv);t=mapTexelToLinear(t);diffuseColor*=t;}');};MAT_WALL.customProgramCacheKey=()=>'korona-wall';rockStrata(MAT_WALL,'korona-wall-strata');
  mk(acc.wall,MAT_WALL,'Quartzite (a tepui\'s wall: pale beds streaked black by the rain\'s algae and lichen)');
+ /* the beds' undersides (KSTACKS part 2: an overhang's underside, down by design) drawn apart from the walls and marked a ceiling, which
+    core/biome's inside-out check leaves out: in the walls' mesh they were 82 % of its area facing down on the Silkhead's kilometre tiers
+    (2026-11-30), read as a wall wound inside out. The same material and look */
+ if(acc.under.idx.length)mk(acc.under,MAT_WALL,'Quartzite (the beds\' undersides over the overhangs)').userData.ceiling=true;
  mk(acc.top,MAT_TOP,'The pavement (a top: bare quartzite crusted black, sphagnum in its hollows)');})();
 
 // ---------------------------------------------------------------- THE CARVINGS (LORE.md 6.18): a strip on a bed's face

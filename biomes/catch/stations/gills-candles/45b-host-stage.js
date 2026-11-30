@@ -140,5 +140,5 @@ STAGE.views=function(gh){
   'Down the road to the Catch floor':roadView(gh,5,12,-400,-2900,-240),
   'Up the flank toward the live fissure':roadView(gh,3,3.0,-200,2400,420),
   'The tallest standing pipe':big?atFeature({x:big.x,z:big.z,h:big.H},2.2,46):null,
-  'The hermitage in the fallen pipe':site&&site.hermitage?atFeature(site.hermitage,4.0,26):null,   /* 4 m up (2026-11-30): at 2 the eye stood under a fallen pipe's shell (the eye check) */
+  'The hermitage in the fallen pipe':site&&site.hermitage?atFeature(site.hermitage,2.0,26):null,   /* the eye check reads it under a shell (2026-11-30): no position INSIDE the pipe can pass, as a fallen chimney is drawn solid (KSTACKS: no bore, core/terrain/test-chimney.js) and the Monks' cells are a settlement's to build; left where it was */
   'From afar':[2600,SITE_H+620,-2500,-200,SITE_H-40,300]};};
