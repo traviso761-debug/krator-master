@@ -341,7 +341,7 @@ const ROAD_MESH=(function(){if(!ROAD)return null;const P=ROAD.rec.pts,n=P.length
  const Lr=typeof KMAT!=='undefined'&&KMAT.mode==='lib'?KMAT.packed('seouterwall','road.ancient'):null,T=Lr?KMAT.textures(Lr,{aniso:8}):null,sc=Lr?Lr.scale[0]:4;
  for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,nx=-dz/L,nz=dx/L;if(i)s+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
   for(let c=0;c<=C;c++){const q=(c/C-.5)*W,x=P[i][0]+nx*q,z=P[i][1]+nz*q;pos.push(x,FIELD.h(x,z)+.12,z);uv.push(q/sc,s/sc);}}
- for(let i=0;i<n-1;i++)for(let c=0;c<C;c++){const a=i*(C+1)+c,b=a+1,d=a+C+1,e=d+1;idx.push(a,d,b,b,d,e);}
+ for(let i=0;i<n-1;i++)for(let c=0;c<C;c++){const a=i*(C+1)+c,b=a+1,d=a+C+1,e=d+1;idx.push(a,b,d,b,e,d);}   /* wound up: along the road x across its left normal is +y (a, d, b faced the ground: the inside-out check) */
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
  const mat=new THREE.MeshStandardMaterial({color:T?0xd8d4cc:0x8c8882,map:T?T.map:null,normalMap:T?T.normalMap||null:null,roughnessMap:T?T.roughnessMap||null:null,roughness:1,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  [mat.map,mat.normalMap,mat.roughnessMap].forEach(t=>{if(t)t.wrapS=t.wrapT=THREE.RepeatWrapping;});

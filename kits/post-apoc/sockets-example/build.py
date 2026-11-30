@@ -48,10 +48,25 @@ KIT = os.path.join(ROOT, 'kits', 'post-apoc', 'src'); CORE = os.path.join(ROOT, 
 # from core/: the material-library binding (29y: KMAT and the texture pack; the sheet keeps the procedural look, as the
 # kit's ?mat=proc) and the furniture glue (91f: the catalog bundle, KFURN, KTAGS; the demo wall places no furniture)
 FRAGS = [(KIT, f) for f in sorted(os.listdir(KIT)) if f[0].isdigit() and not re.match(r'(29y|4\d|5\d|89|91f)-', f)]
-FRAGS += [(CORE, '37-sockets.js'), (CORE, '38-symbols.js'), (CORE, '80-cultures.js'), (HERE, '40-demo.js'), (HERE, '89-rows.js')]
+FRAGS += [(CORE, '37-sockets.js'), (CORE, '38-symbols.js'), (CORE, '80-cultures.js'), (HERE, '40-demo.js'), (HERE, '89-rows.js'),
+          (HERE, '91f-no-furnish.js')]   # the empty PAF the kit's 99-host-take.js reads in 91f's place
 # the cut-away's units (svixUnitsFor), which the kit's 99-host-take.js calls: read from core/engine as the kit's build.py does
 # (ENGINE_READ); without the interiors bundle it lists none (2026-11-30: the sheet stopped at "svixUnitsFor is not defined")
 FRAGS += [(os.path.join(ROOT, 'core', 'engine'), '91i-interiors.js')]
+# the viewer: core/host's shell, key map, polygon tool and cut-away and core/shader (KHOOK), which the kit's 99-host-take.js hands
+# the page to since 2026-11-09 (it replaced src/92-camera.js), and core/rand, tags, walk and door, which its fragments call; the
+# same set as the kit's build.py (CORE_HOST, khost.SHADER, CORE_TAGS). A kit src/ file of the same name overrides (2026-11-30: the
+# sheet stopped at "KHOST is not defined")
+sys.path.insert(0, os.path.join(ROOT, 'core', 'host')); import host as khost; sys.path.pop(0)
+_have = {f for _, f in FRAGS}
+for _f in khost.SHELL + khost.KEYS + ['94-host-polytool.js', '99-host-cutaway.js'] + khost.SHADER:
+    if _f not in _have:
+        FRAGS.append((os.path.dirname(khost.path(_f)), _f)); _have.add(_f)
+for _d in ('rand', 'tags', 'walk', os.path.join('walk', 'box'), 'door'):
+    _dd = os.path.join(ROOT, 'core', _d)
+    for _f in sorted(os.listdir(_dd)):
+        if _f[0].isdigit() and _f.endswith('.js') and _f not in _have:
+            FRAGS.append((_dd, _f)); _have.add(_f)
 FRAGS.sort(key=lambda t: t[1])
 BSRC.report([os.path.join(d, f) for d, f in FRAGS])   # --list-sources: what the page is made of, then exit
 html = ''.join(open(os.path.join(d, f), encoding='utf-8', newline='').read() for d, f in FRAGS)
