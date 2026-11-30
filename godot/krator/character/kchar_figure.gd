@@ -49,6 +49,10 @@ const SLOT_DEBUG_HEX := {
 }
 
 static var _cache := {}                  # piece path -> Array of built meshes (LRU capped at CACHE_MAX; see _build)
+static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs
+static var _prop_cache := {}             # prop glb path -> off-tree Node3D template for instant duplicate()
+static var _anim_lib_cache := {}         # dir|anims_body -> shared retargeted AnimationLibrary
+static var _body_meta_cache := {}        # dir|body -> parsed JSON metadata dict
 static var _globals_ready := false
 
 var dir := ""
@@ -71,6 +75,8 @@ var body_fix_off := false                # tools: the clip without _body_fix
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
+var crowd_lite := false                  # skip 85-target blendshapes on crowd NPCs (zero OOM, 100x faster load)
+var _shadow_casting := true
 
 
 static func _ensure_char_globals() -> void:
@@ -83,14 +89,61 @@ static func _ensure_char_globals() -> void:
 
 func load_body(data_dir: String, body_id: String) -> void:
 	_ensure_char_globals()
+	if crowd_lite:
+		set_process(false)
 	dir = data_dir
 	body = body_id
-	skel = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [dir, body]))
-	kit = KCharNativeKits.merge_kit(dir, body, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [dir, body])))
-	_item_by_glb.clear()
-	for it_entry in kit.get("items", []):
-		if it_entry is Dictionary and it_entry.has("glb"):
-			_item_by_glb[String(it_entry["glb"])] = it_entry
+	var meta_key := "%s|%s" % [dir, body]
+	if not _body_meta_cache.has(meta_key):
+		var sk_d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [dir, body]))
+		var kt_d: Dictionary = KCharNativeKits.merge_kit(dir, body, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [dir, body])))
+		var ibg := {}
+		for it_entry in kt_d.get("items", []):
+			if it_entry is Dictionary and it_entry.has("glb"):
+				ibg[String(it_entry["glb"])] = it_entry
+		var pr_d := {}
+		if FileAccess.file_exists(dir + "/props.json"):
+			for p in JSON.parse_string(FileAccess.get_file_as_string(dir + "/props.json"))["props"]:
+				pr_d[p["id"]] = p
+		KCharNativeKits.merge_props_map(dir, pr_d)
+		var cd_d := {}
+		var fc_d := {}
+		var afc_d := {}
+		var lk_d := {}
+		if FileAccess.file_exists(dir + "/clips.json"):
+			var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/clips.json"))
+			for c in cj.get("clips", []):
+				cd_d[c["key"]] = c
+			afc_d = cj.get("faces", {})
+			fc_d = afc_d.get(kt_d.get("body", ""), afc_d.get("mpfb_male", {}))
+			lk_d = cj.get("look", {})
+		var fur_d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/fur.json")) if FileAccess.file_exists(dir + "/fur.json") else {}
+		var post_d: Dictionary = {}
+		var pframe: String = "figure"
+		var pcframes: Dictionary = {}
+		var pclips: Dictionary = {}
+		if FileAccess.file_exists(dir + "/posture.json"):
+			var pj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/posture.json"))
+			var pb: Dictionary = pj["bodies"]
+			var pk: String = kt_d.get("body", "") if pb.has(kt_d.get("body", "")) else "mpfb_male"
+			post_d = pb.get(pk, {})
+			pframe = str(pj.get("frame", "figure"))
+			pcframes = pj.get("clipFrames", {})
+			var pc: Dictionary = pj.get("clips", {})
+			for c in pc:
+				if pc[c].has(pk):
+					pclips[c] = pc[c][pk]
+		_body_meta_cache[meta_key] = {
+			"skel": sk_d, "kit": kt_d, "ibg": ibg, "props": pr_d,
+			"clip_data": cd_d, "faces": fc_d, "all_faces": afc_d, "look": lk_d,
+			"fur": fur_d, "posture": post_d, "posture_frame": pframe,
+			"posture_clip_frames": pcframes, "posture_clips": pclips,
+			"morph0": KChar.morph_joints(sk_d, kt_d, KChar.morph_weights({}, kt_d)),
+		}
+	var bm: Dictionary = _body_meta_cache[meta_key]
+	skel = bm["skel"]
+	kit = bm["kit"]
+	_item_by_glb = bm["ibg"]
 	skeleton = Skeleton3D.new()
 	skeleton.name = "Skeleton3D"
 	add_child(skeleton)
@@ -106,48 +159,36 @@ func load_body(data_dir: String, body_id: String) -> void:
 	player = AnimationPlayer.new()
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	add_child(player)
-	var lib := AnimationLibrary.new()
 	# a giant (kit.scale, core/charactermodels/tools/giant.py) plays the man's clips (kit.anims), slower by the square root
 	# of its scale; the whole skeleton is scaled, and everything below works in its (unscaled) space
 	size = float(kit.get("scale", 1.0))
 	cadence = 1.0 / sqrt(size)
 	skeleton.scale = Vector3.ONE * size
-	var anims := _scene("%s/pieces/%s/anims.glb" % [dir, kit.get("anims", body)])
-	var src: AnimationPlayer = anims.find_child("AnimationPlayer", true, false)
-	if src:
-		for lib_name in src.get_animation_library_list():
-			var from := src.get_animation_library(lib_name)
-			for nm in from.get_animation_list():
-				lib.add_animation(nm, _retarget(from.get_animation(nm)))
-	player.add_animation_library("", lib)
-	anims.free()
-	morph = KChar.morph_joints(skel, kit, KChar.morph_weights({}, kit))
+	var anim_key := "%s|%s|%d" % [dir, String(kit.get("anims", body)), J.size()]
+	if not _anim_lib_cache.has(anim_key):
+		var lib := AnimationLibrary.new()
+		var anims := _scene("%s/pieces/%s/anims.glb" % [dir, kit.get("anims", body)])
+		var src: AnimationPlayer = anims.find_child("AnimationPlayer", true, false)
+		if src:
+			for lib_name in src.get_animation_library_list():
+				var from := src.get_animation_library(lib_name)
+				for nm in from.get_animation_list():
+					lib.add_animation(nm, _retarget(from.get_animation(nm)))
+		anims.free()
+		_anim_lib_cache[anim_key] = lib
+	player.add_animation_library("", _anim_lib_cache[anim_key] as AnimationLibrary)
+	morph = bm["morph0"]
 	_low_setup()
-	if FileAccess.file_exists(dir + "/props.json"):
-		for p in JSON.parse_string(FileAccess.get_file_as_string(dir + "/props.json"))["props"]:
-			props[p["id"]] = p
-	KCharNativeKits.merge_props_map(dir, props)
-	if FileAccess.file_exists(dir + "/clips.json"):
-		var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/clips.json"))
-		for c in cj.get("clips", []):
-			clip_data[c["key"]] = c
-		var fcs: Dictionary = cj.get("faces", {})
-		faces = fcs.get(kit.get("body", ""), fcs.get("mpfb_male", {}))
-		all_faces = fcs
-		look = cj.get("look", {})
-	if FileAccess.file_exists(dir + "/fur.json"):
-		fur = JSON.parse_string(FileAccess.get_file_as_string(dir + "/fur.json"))
-	if FileAccess.file_exists(dir + "/posture.json"):
-		var pj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/posture.json"))
-		var pb: Dictionary = pj["bodies"]
-		var pk: String = kit.get("body", "") if pb.has(kit.get("body", "")) else "mpfb_male"
-		posture = pb.get(pk, {})
-		posture_frame = pj.get("frame", "figure")
-		posture_clip_frames = pj.get("clipFrames", {})
-		var pc: Dictionary = pj.get("clips", {})
-		for c in pc:
-			if pc[c].has(pk):
-				posture_clips[c] = pc[c][pk]
+	props = bm["props"]
+	clip_data = bm["clip_data"]
+	faces = bm["faces"]
+	all_faces = bm["all_faces"]
+	look = bm["look"]
+	fur = bm["fur"]
+	posture = bm["posture"]
+	posture_frame = bm["posture_frame"]
+	posture_clip_frames = bm["posture_clip_frames"]
+	posture_clips = bm["posture_clips"]
 
 
 static func _scene(path: String) -> Node:
@@ -186,25 +227,30 @@ static func _gsh(path: String) -> Dictionary:
 # one built mesh per MeshInstance3D of the GLB: { mesh: ArrayMesh, skin: Skin, shapes: PackedInt32Array (target per
 # blend shape), regions: Array (per surface: whether it is the joined skin), cover: per skin region the kit.items indices
 # that hide it, ground: the skin's lowest vertices or null }
-static func _build(glb: String) -> Array:
-	if _cache.has(glb):
+static func _build(glb: String, lite: bool = false) -> Array:
+	if lite:
+		if _lite_cache.has(glb):
+			return _lite_cache[glb]
+	elif _cache.has(glb):
 		var hit: Array = _cache[glb]
 		_cache.erase(glb)
 		_cache[glb] = hit
 		return hit
-	var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
-	if glb.ends_with("/base.glb"):
-		var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
-		if FileAccess.file_exists(nat_gsh):
-			gsh_path = nat_gsh
+	var is_base_glb := glb.ends_with("/base.glb")
 	var H: Dictionary = {"meshes": {}, "whole": false}
 	var B := PackedByteArray()
 	var o0: int = 0
-	if FileAccess.file_exists(gsh_path):
-		var g := _gsh(gsh_path)
-		H = g["h"]
-		B = g["b"]
-		o0 = g["base"]
+	if (not lite) or is_base_glb:
+		var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
+		if is_base_glb:
+			var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
+			if FileAccess.file_exists(nat_gsh):
+				gsh_path = nat_gsh
+		if FileAccess.file_exists(gsh_path):
+			var g := _gsh(gsh_path)
+			H = g["h"]
+			B = g["b"]
+			o0 = g["base"]
 	var scene := _scene(glb)
 	var sks := scene.find_children("*", "Skeleton3D", true, false)
 	var gen: Skeleton3D = sks[0] if not sks.is_empty() else null
@@ -213,7 +259,7 @@ static func _build(glb: String) -> Array:
 		var src: Mesh = mi.mesh
 		var m0 := src.surface_get_material(0)
 		var info: Dictionary = H["meshes"].get(m0.resource_name if m0 else "", {"shapes": [], "surfaces": []})
-		var shapes := PackedInt32Array(info["shapes"])
+		var shapes := PackedInt32Array() if lite else PackedInt32Array(info["shapes"])
 		var mesh := ArrayMesh.new()
 		# whole shapes (make_mpfb.py godot_shapes): NORMALIZED blends base * (1 - sum w) + sum w * shape, so the
 		# normals blend linearly too; an older file has offsets, blended RELATIVE with the base's normals
@@ -224,7 +270,7 @@ static func _build(glb: String) -> Array:
 		# a shape the piece itself carries (a therian's lids: 'blink', tools/heads.py), after the morphs' (_blinks)
 		var blink := -1
 		var am := src as ArrayMesh
-		if am != null:
+		if (not lite) and am != null:
 			for i in am.get_blend_shape_count():
 				if am.get_blend_shape_name(i) == "blink":
 					blink = i
@@ -252,8 +298,7 @@ static func _build(glb: String) -> Array:
 					var keep := B.slice(o0 + int(sf["keep"]), o0 + int(sf["keep"]) + 4 * int(sf["n"])).to_int32_array()
 					var tris := B.slice(o0 + int(sf["tris"][0]), o0 + int(sf["tris"][0]) + 4 * int(sf["tris"][1])).to_int32_array()
 					arr = _subset(arrays, keep, tris)
-				var nrm_delta: PackedVector3Array = PackedVector3Array()
-				var is_outfit_glb: bool = (not bool(sf.has("keep"))) and (not String(glb).ends_with("/base.glb")) and (arr[Mesh.ARRAY_TEX_UV2] == null)
+				var is_outfit_glb: bool = (not lite) and (not bool(sf.has("keep"))) and (not is_base_glb) and (arr[Mesh.ARRAY_TEX_UV2] == null)
 				if is_outfit_glb and mat is BaseMaterial3D:
 					var bmat := mat as BaseMaterial3D
 					if bmat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
@@ -261,12 +306,7 @@ static func _build(glb: String) -> Array:
 				if is_outfit_glb and arr[Mesh.ARRAY_NORMAL] != null:
 					arr = arr.duplicate()
 					var old_n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-					var bev_n := _bevel_surface_normals(arr[Mesh.ARRAY_VERTEX], old_n, arr[Mesh.ARRAY_INDEX])
-					arr[Mesh.ARRAY_NORMAL] = bev_n
-					if whole and shapes.size() > 0:
-						nrm_delta.resize(old_n.size())
-						for qi in old_n.size():
-							nrm_delta[qi] = bev_n[qi] - old_n[qi]
+					arr[Mesh.ARRAY_NORMAL] = _bevel_surface_normals(arr[Mesh.ARRAY_VERTEX], old_n, arr[Mesh.ARRAY_INDEX])
 				var bs := []
 				for k in shapes.size():
 					var sh := []
@@ -282,12 +322,7 @@ static func _build(glb: String) -> Array:
 						sh[Mesh.ARRAY_VERTEX] = zero
 					if whole and k < sf.get("nrm", []).size():
 						var offn: int = o0 + int(sf["nrm"][k])
-						var snrm := B.slice(offn, offn + 12 * int(sf["n"])).to_vector3_array()
-						if nrm_delta.size() == snrm.size():
-							for qi in snrm.size():
-								var adj_n := snrm[qi] + nrm_delta[qi]
-								snrm[qi] = adj_n.normalized() if adj_n.length_squared() > 1e-8 else snrm[qi]
-						sh[Mesh.ARRAY_NORMAL] = snrm
+						sh[Mesh.ARRAY_NORMAL] = B.slice(offn, offn + 12 * int(sf["n"])).to_vector3_array()
 					else:
 						# the base's own normal: no turn either way (RELATIVE adds weight * normal before normalising)
 						sh[Mesh.ARRAY_NORMAL] = arr[Mesh.ARRAY_NORMAL]
@@ -370,6 +405,9 @@ static func _build(glb: String) -> Array:
 			"whole": whole, "cover": H.get("cover", []), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
 			"blink": shapes.size() if blink >= 0 else -1})
 	scene.free()
+	if lite:
+		_lite_cache[glb] = built
+		return built
 	while _cache.size() >= CACHE_MAX:
 		var evicted := false
 		for old_k in _cache.keys():
@@ -469,7 +507,7 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 # ---- a character ----
 
 func _live_meshes(part: Dictionary) -> Array:
-	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]])
+	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
 	var out := []
 	for n in built.size():
 		var id: String = part["key"] + "|" + str(n)
@@ -501,6 +539,23 @@ func _live_meshes(part: Dictionary) -> Array:
 				mi.set_meta("bind0", bind0)
 				if not cl.is_empty():
 					cl["meshes"].append(mi)
+			if crowd_lite:
+				var prole := String(part.get("role", ""))
+				var pslot := String(part.get("slot", ""))
+				if prole in ["eyes", "eyebrows", "lashes", "teeth"]:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 28.0
+					mi.visibility_range_end_margin = 4.0
+					mi.set_meta("no_shadow", true)
+				elif prole in ["hair", "beard"] or pslot in ["head", "gloves"]:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 68.0
+					mi.visibility_range_end_margin = 7.0
+					mi.set_meta("no_shadow", true)
+				else:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _shadow_casting else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 105.0
+					mi.visibility_range_end_margin = 10.0
 			mi.set_meta("part", part)
 			mi.set_meta("built", b)
 			skeleton.add_child(mi)
@@ -510,7 +565,20 @@ func _live_meshes(part: Dictionary) -> Array:
 	return out
 
 
+func set_shadow_casting(on: bool) -> void:
+	if _shadow_casting == on:
+		return
+	_shadow_casting = on
+	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for id in _live:
+		var mi := _live[id] as MeshInstance3D
+		if mi != null and not mi.has_meta("no_shadow"):
+			mi.cast_shadow = mode
+
+
 func apply(rec: Dictionary) -> void:
+	if crowd_lite:
+		set_process(false)
 	record = rec
 	var base_sc := float(kit.get("scale", 1.0))
 	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
@@ -545,7 +613,7 @@ func apply(rec: Dictionary) -> void:
 			(_cloth[pt_rm["key"]]["meshes"] as Array).erase(mi_rm)
 		skeleton.remove_child(mi_rm)
 		mi_rm.free()
-	var w := KChar.morph_weights(rec, kit)
+	var w := KChar.morph_weights({} if crowd_lite else rec, kit)
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
 	for i in skel["joints"].size():
@@ -857,7 +925,16 @@ func hold(want: Dictionary) -> void:
 		_tassel_map.erase(side)
 		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
 		if id != null:
-			var m := _scene("%s/pieces/props/%s.glb" % [dir, id])
+			var prop_path := "%s/pieces/props/%s.glb" % [dir, id]
+			if not _prop_cache.has(prop_path):
+				_prop_cache[prop_path] = _scene(prop_path)
+			var m: Node = (_prop_cache[prop_path] as Node).duplicate()
+			if crowd_lite and m != null:
+				for pmi in m.find_children("*", "MeshInstance3D", true, false):
+					var gmi := pmi as MeshInstance3D
+					gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					gmi.visibility_range_end = 58.0
+					gmi.visibility_range_end_margin = 6.0
 			holder.add_child(m)
 			var ts_root := m.find_child("Tassel_0", true, false) as Node3D if m != null else null
 			var ts_tip := m.find_child("Tassel_0_tip", true, false) as Node3D if m != null else null
@@ -5132,11 +5209,12 @@ func _process(dt: float) -> void:
 	_after_clip(dt)
 
 
-# Fast C++ skeletal animation + leg-capsule garment push for ambient crowd NPCs (skips heavy combat/cloth Verlet IK)
-func step_crowd_lod(dt: float) -> void:
+# Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs
+func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	if _clip == "":
 		return
-	_unshift()
+	if not _shifted.is_empty():
+		_unshift()
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	player.advance(dt * cadence)
 	_pose_fade += dt * cadence
@@ -5144,6 +5222,8 @@ func step_crowd_lod(dt: float) -> void:
 		play(looping)
 		return
 	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
+	if not near_ik:
+		return
 	_grip()
 	_leg_caps()
 	if held["R"] != null or held["L"] != null:

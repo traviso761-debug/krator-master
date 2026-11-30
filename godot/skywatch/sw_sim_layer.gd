@@ -270,6 +270,15 @@ var _citizen_to_slot: Dictionary = {}   # citizen idx -> sim_crowd npc index
 var _last_pool_size: int = 0
 var _pool_reassign_acc: float = 99.0
 var _storage_sync_acc: float = 99.0
+var _pose_eval_acc: float = 99.0
+var _dialogue_refresh_acc: float = 99.0
+var _bldg_centers_cache: Array[Vector2] = []
+var _sim_h_grid: PackedFloat32Array = PackedFloat32Array()
+const _SIM_HX0: float = -260.0
+const _SIM_HZ0: float = -200.0
+const _SIM_HSTEP: float = 2.0
+const _SIM_HNX: int = 261
+const _SIM_HNZ: int = 371
 var _selected_storage_idx: int = -1
 var _current_sky_day: float = 44.0
 var _current_sky_hour: float = 23.5
@@ -308,6 +317,7 @@ func setup_simulation(
 	item_catalog = SkywatchItemCatalogScript.new()
 	item_catalog.call("setup", vehicles_loader, citadel.get("mat_lib") if citadel != null else null)
 
+	_bake_sim_height_grid()
 	_build_nav_graph()
 	_register_all_places()
 	_connect_places_to_nav()
@@ -1754,6 +1764,13 @@ func _connect_places_to_nav() -> void:
 			if not _shops_by_good.has(gk):
 				_shops_by_good[gk] = []
 			(_shops_by_good[gk] as Array).append(pid)
+	_bldg_centers_cache.clear()
+	for pid_bc: String in place_ids:
+		var p_bc: Dictionary = places[pid_bc] as Dictionary
+		var pk_bc: String = str(p_bc.get("kind", ""))
+		if pk_bc in ["home", "shop", "inn", "tavern", "warehouse", "civic"] and not bool(p_bc.get("subterranean", false)):
+			var bp_bc: Vector3 = p_bc["pos"] as Vector3
+			_bldg_centers_cache.append(Vector2(bp_bc.x, bp_bc.z))
 	metrics["route_failures"] = fail_cnt
 
 
@@ -3603,7 +3620,12 @@ func tick_frame(dt: float, sky_day: float, sky_hour: float, clock_rate: float, v
 
 	var eff_rate_sec_per_sec: float = maxf(1.0, clock_rate)
 	var d_min: float = (eff_rate_sec_per_sec * clamped_dt) / 60.0
-	step_minutes(d_min)
+	_pose_eval_acc += clamped_dt
+	if clock_rate > 4.0 or _pose_eval_acc >= 0.10 or (_accum_min + d_min) >= 0.20:
+		_pose_eval_acc = 0.0
+		step_minutes(d_min)
+	else:
+		_accum_min += d_min
 	_storage_sync_acc += clamped_dt
 	if _storage_sync_acc >= 0.65:
 		_storage_sync_acc = 0.0
@@ -5194,6 +5216,37 @@ func _route_vehicle(v: Dictionary, src_place: String, dst_place: String, now_min
 # 6. PURE-TIME 3D POSE EVALUATION, CONTAINER CONTENTS & CARGO EMBODIMENT
 # ===========================================================================
 
+func _bake_sim_height_grid() -> void:
+	if terrain == null:
+		return
+	_sim_h_grid.resize(_SIM_HNX * _SIM_HNZ)
+	var k: int = 0
+	for iz: int in _SIM_HNZ:
+		var wz: float = _SIM_HZ0 + float(iz) * _SIM_HSTEP
+		for ix: int in _SIM_HNX:
+			var wx: float = _SIM_HX0 + float(ix) * _SIM_HSTEP
+			_sim_h_grid[k] = float(terrain.height_at(wx, wz))
+			k += 1
+
+
+func _terrain_y_fast(x: float, z: float) -> float:
+	if not _sim_h_grid.is_empty():
+		var fx: float = clampf((x - _SIM_HX0) / _SIM_HSTEP, 0.0, float(_SIM_HNX - 1) - 1e-4)
+		var fz: float = clampf((z - _SIM_HZ0) / _SIM_HSTEP, 0.0, float(_SIM_HNZ - 1) - 1e-4)
+		var ix: int = int(fx)
+		var iz: int = int(fz)
+		var tx: float = fx - float(ix)
+		var tz: float = fz - float(iz)
+		var row0: int = iz * _SIM_HNX + ix
+		var row1: int = row0 + _SIM_HNX
+		var h0: float = lerpf(_sim_h_grid[row0], _sim_h_grid[row0 + 1], tx)
+		var h1: float = lerpf(_sim_h_grid[row1], _sim_h_grid[row1 + 1], tx)
+		return lerpf(h0, h1, tz)
+	if terrain != null:
+		return float(terrain.height_at(x, z))
+	return 0.0
+
+
 func _sample_polyline_pose(pts: Array, snaps: Array, cum: PackedFloat32Array, total_m: float, u01: float) -> Dictionary:
 	var n: int = pts.size()
 	if n == 0:
@@ -5213,7 +5266,7 @@ func _sample_polyline_pose(pts: Array, snaps: Array, cum: PackedFloat32Array, to
 	var p1: Vector3 = pts[seg_i + 1] as Vector3
 	var p: Vector3 = p0.lerp(p1, f)
 	if terrain != null and bool(snaps[seg_i]) and bool(snaps[seg_i + 1]):
-		p.y = float(terrain.height_at(p.x, p.z))
+		p.y = _terrain_y_fast(p.x, p.z)
 	var dv: Vector3 = p1 - p0
 	var yaw_r: float = atan2(dv.x, dv.z) if Vector2(dv.x, dv.z).length_squared() > 1e-5 else 0.0
 	return {"pos": p, "yaw": yaw_r}
@@ -5232,10 +5285,10 @@ func _snap_vehicle_ground_y(pos: Vector3) -> float:
 		elif pos.z <= 154.0:
 			return 4.55
 		else:
-			var y_south: float = float(terrain.height_at(pos.x, 166.5)) if terrain != null else 2.82
+			var y_south: float = _terrain_y_fast(pos.x, 166.5) if terrain != null else 2.82
 			return lerpf(4.55, y_south, (pos.z - 154.0) / 12.5)
 	if terrain != null and pos.y < 12.0:
-		return float(terrain.height_at(pos.x, pos.z))
+		return _terrain_y_fast(pos.x, pos.z)
 	return pos.y
 
 
@@ -5368,7 +5421,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			var wander_r: float = 0.0 if bool(c.get("exact_spot", false)) else (0.85 if act_s == "WORK" else 0.68)
 			var wp := Vector3(sp.x + cos(ph) * wander_r, sp.y, sp.z + sin(ph * 1.3) * wander_r)
 			if terrain != null and (not bool(c.get("exact_y", false))) and (not bool(p.get("subterranean", false))) and (not bool(p["indoor"])) and wp.y < 12.0 and str(p["kind"]) != "field":
-				wp.y = float(terrain.height_at(wp.x, wp.z))
+				wp.y = _terrain_y_fast(wp.x, wp.z)
 			c["pos"] = wp
 			var center_p: Vector3 = (c["look_target"] as Vector3) if bool(c.get("has_look_target", false)) else (p["pos"] as Vector3)
 			var to_c: Vector3 = center_p - wp
@@ -5414,8 +5467,8 @@ func _evaluate_all_poses(motion_min: float) -> void:
 				var pb_d: Vector3 = mid_p + dir_d * 0.575
 				var p_dy: Dictionary = places[str(pid_dy_v)] as Dictionary
 				if terrain != null and (not bool(p_dy["indoor"])) and mid_p.y < 12.0:
-					pa_d.y = float(terrain.height_at(pa_d.x, pa_d.z))
-					pb_d.y = float(terrain.height_at(pb_d.x, pb_d.z))
+					pa_d.y = _terrain_y_fast(pa_d.x, pa_d.z)
+					pb_d.y = _terrain_y_fast(pb_d.x, pb_d.z)
 				ca["pos"] = pa_d
 				cb["pos"] = pb_d
 				ca["yaw"] = atan2(dir_d.x, dir_d.z)
@@ -5564,13 +5617,14 @@ func _resolve_vehicle_headway() -> void:
 			"prio": 20 + ki_s,
 		})
 
-	var bldg_centers: Array[Vector2] = []
-	for pid_b: String in place_ids:
-		var p_b: Dictionary = places[pid_b] as Dictionary
-		var pk_b: String = str(p_b.get("kind", ""))
-		if pk_b in ["home", "shop", "inn", "tavern", "warehouse", "civic"] and not bool(p_b.get("subterranean", false)):
-			var bp3: Vector3 = p_b["pos"] as Vector3
-			bldg_centers.append(Vector2(bp3.x, bp3.z))
+	var bldg_centers: Array[Vector2] = _bldg_centers_cache
+	if bldg_centers.is_empty():
+		for pid_b: String in place_ids:
+			var p_b: Dictionary = places[pid_b] as Dictionary
+			var pk_b: String = str(p_b.get("kind", ""))
+			if pk_b in ["home", "shop", "inn", "tavern", "warehouse", "civic"] and not bool(p_b.get("subterranean", false)):
+				var bp3: Vector3 = p_b["pos"] as Vector3
+				bldg_centers.append(Vector2(bp3.x, bp3.z))
 
 	var min_sep: float = 5.8
 	# Place units sequentially (0 .. N-1) so every unit `b_idx` is guaranteed `>= sep_req` from ALL `0 .. b_idx - 1` and `>= 4.6 m` from every building!
@@ -5885,6 +5939,7 @@ func _load_fauna_draft_beasts() -> void:
 		for dn: Node in drop_nodes:
 			dn.free()
 		if anim_src != null:
+			anim_src.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 			var clean_lib := AnimationLibrary.new()
 			for anim_nm: StringName in anim_src.get_animation_list():
 				var orig_anim: Animation = anim_src.get_animation(anim_nm)
@@ -5927,7 +5982,11 @@ func _spawn_draft_beast_instance(parent: Node3D, species_s: String, rec_meta: Di
 			anim_p = ch as AnimationPlayer
 			break
 	for mi_b: Node in inst.find_children("*", "MeshInstance3D", true, false):
-		mi_b.set_meta("krator_piece_record", rec_meta)
+		var gmi_b := mi_b as MeshInstance3D
+		gmi_b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gmi_b.visibility_range_end = 115.0
+		gmi_b.visibility_range_end_margin = 10.0
+		gmi_b.set_meta("krator_piece_record", rec_meta)
 	parent.add_child(inst)
 	if anim_p != null and anim_p.has_animation("idle_graze"):
 		anim_p.play("idle_graze")
@@ -6068,7 +6127,9 @@ func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: Str
 			var mi := MeshInstance3D.new()
 			mi.name = "BodySurf_%d" % bi
 			mi.mesh = body_list[bi] as ArrayMesh
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 185.0
+			mi.visibility_range_end_margin = 15.0
 			mi.set_meta("krator_piece_record", rec_meta)
 			chassis.add_child(mi)
 		for ai: int in range(axle_specs.size()):
@@ -6082,7 +6143,9 @@ func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: Str
 				var wmi := MeshInstance3D.new()
 				wmi.name = "WheelSurf_%d" % wi
 				wmi.mesh = w_meshes[wi] as ArrayMesh
-				wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				wmi.visibility_range_end = 145.0
+				wmi.visibility_range_end_margin = 12.0
 				wmi.set_meta("krator_piece_record", rec_meta)
 				ax_node.add_child(wmi)
 			wheel_axles_meta.append({
@@ -6293,10 +6356,57 @@ func _make_caravaneer_actor_entry(
 
 	var holder := Node3D.new()
 	holder.name = node_name
+	holder.visible = false
 	if people_id == "sasquatch":
 		holder.scale = Vector3(1.35, 1.36, 1.35)
 	holder.set_meta("krator_piece_record", rec_meta)
 	parent.add_child(holder)
+
+	var pick_area := Area3D.new()
+	pick_area.name = "CaravaneerPickArea"
+	pick_area.monitoring = false
+	pick_area.monitorable = false
+	pick_area.set_meta("krator_piece_record", rec_meta)
+	var pick_cs := CollisionShape3D.new()
+	var pick_cap := CapsuleShape3D.new()
+	pick_cap.radius = 0.34
+	pick_cap.height = 1.84
+	pick_cs.shape = pick_cap
+	pick_cs.position = Vector3(0.0, 0.92, 0.0)
+	pick_area.add_child(pick_cs)
+	holder.add_child(pick_area)
+
+	return {
+		"id": node_name,
+		"name": full_name,
+		"role": role_title,
+		"people": people_id,
+		"tier": tier_id,
+		"body": body_id,
+		"seed": seed_val,
+		"hold_spec": hold_spec.duplicate(true) if not hold_spec.is_empty() else {},
+		"rec_meta": rec_meta,
+		"actor": holder,
+		"fig": null,
+		"playing_clip": "",
+		"pose_acc": fmod(float(seed_val) * 0.05, 0.07),
+		"cadence_jitter": 0.93 + 0.14 * fmod(float(seed_val) * 0.23, 1.0),
+	}
+
+
+func _ensure_caravaneer_fig(ce: Dictionary) -> KCharFigure:
+	var existing: Variant = ce.get("fig", null)
+	if existing is KCharFigure:
+		return existing as KCharFigure
+	var holder := ce.get("actor", null) as Node3D
+	if holder == null or not KratorSimCrowdScript.has_character_pieces():
+		return null
+	var body_id := str(ce["body"])
+	var seed_val := int(ce["seed"])
+	var people_id := str(ce["people"])
+	var tier_id := str(ce["tier"])
+	var hold_spec: Dictionary = ce.get("hold_spec", {}) as Dictionary
+	var rec_meta: Dictionary = ce.get("rec_meta", {}) as Dictionary
 
 	var kfig := KratorSimCrowdScript.create_cached_figure(body_id)
 	holder.add_child(kfig)
@@ -6324,39 +6434,13 @@ func _make_caravaneer_actor_entry(
 	for mi_c: Node in kfig.find_children("*", "MeshInstance3D", true, false):
 		mi_c.set_meta("krator_piece_record", rec_meta)
 
-	var pick_area := Area3D.new()
-	pick_area.name = "CaravaneerPickArea"
-	pick_area.monitoring = false
-	pick_area.monitorable = false
-	pick_area.set_meta("krator_piece_record", rec_meta)
-	var pick_cs := CollisionShape3D.new()
-	var pick_cap := CapsuleShape3D.new()
-	pick_cap.radius = 0.34
-	pick_cap.height = 1.84
-	pick_cs.shape = pick_cap
-	pick_cs.position = Vector3(0.0, 0.92, 0.0)
-	pick_area.add_child(pick_cs)
-	holder.add_child(pick_area)
-
 	var init_clip: String = KratorSimCrowdScript._resolve_anim(kfig, "idle_5")
 	kfig.play(init_clip)
 	kfig.cloth = false
 	kfig.step_crowd_lod(0.08 + fmod(float(seed_val) * 0.031, 0.25))
-
-	return {
-		"id": node_name,
-		"name": full_name,
-		"role": role_title,
-		"people": people_id,
-		"tier": tier_id,
-		"body": body_id,
-		"seed": seed_val,
-		"actor": holder,
-		"fig": kfig,
-		"playing_clip": init_clip,
-		"pose_acc": fmod(float(seed_val) * 0.05, 0.07),
-		"cadence_jitter": 0.93 + 0.14 * fmod(float(seed_val) * 0.23, 1.0),
-	}
+	ce["fig"] = kfig
+	ce["playing_clip"] = init_clip
+	return kfig
 
 
 func _spawn_caravaneer_actors() -> void:
@@ -6432,16 +6516,23 @@ func _spawn_caravaneer_actors() -> void:
 
 func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv: bool, idle_clip_s: String, viewer_pos: Vector3, dt: float, move_clip_s: String = "walk") -> bool:
 	var actor := ce.get("actor", null) as Node3D
-	var fig: Variant = ce.get("fig", null)
-	if actor == null or fig == null:
+	if actor == null:
 		return false
 	var cam_dist: float = pos_w.distance_to(viewer_pos)
 	actor.position = pos_w
 	actor.rotation.y = yaw_r
-	if cam_dist >= 245.0:
+	if cam_dist >= 108.0:
 		actor.visible = false
 		return false
+	var fig: Variant = ce.get("fig", null)
+	if fig == null:
+		fig = _ensure_caravaneer_fig(ce)
+		if fig == null:
+			actor.visible = false
+			return false
 	actor.visible = true
+	if fig.has_method("set_shadow_casting"):
+		fig.set_shadow_casting(cam_dist <= 30.0)
 	var want_clip: String = move_clip_s if is_mv else idle_clip_s
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
 	if str(ce["playing_clip"]) != want_clip:
@@ -6449,25 +6540,28 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 		fig.play(resolved)
 		ce["playing_clip"] = want_clip
 		var init_dt: float = 0.05 + fmod(float(ce["seed"]) * 0.037, 0.30)
-		if cam_dist < 10.5:
+		if cam_dist < 7.5:
 			fig.cloth = true
 			fig._process(init_dt)
 		else:
 			fig.cloth = false
-			fig.step_crowd_lod(init_dt)
+			fig.step_crowd_lod(init_dt, true)
 		ce["pose_acc"] = 0.0
 		return true
-	if cam_dist < 10.5:
+	if cam_dist < 7.5:
 		fig.cloth = true
 		fig._process(clamped_dt * float(ce["cadence_jitter"]))
-	elif cam_dist < 42.0:
+	elif cam_dist < 18.0:
 		fig.cloth = false
-		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]))
+		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]), true)
+	elif cam_dist < 38.0:
+		fig.cloth = false
+		fig.step_crowd_lod(clamped_dt * float(ce["cadence_jitter"]), false)
 	else:
 		fig.cloth = false
 		var acc: float = float(ce["pose_acc"]) + clamped_dt
-		if acc >= 0.08:
-			fig.step_crowd_lod(acc * float(ce["cadence_jitter"]))
+		if acc >= 0.14:
+			fig.step_crowd_lod(acc * float(ce["cadence_jitter"]), false)
 			acc = 0.0
 		ce["pose_acc"] = acc
 	return true
@@ -6476,7 +6570,31 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw: float, is_mv: bool, dt: float, viewer_pos: Vector3) -> void:
 	if veh_node == null:
 		return
+	var cam_d: float = world_pos.distance_to(viewer_pos)
+	if cam_d > 192.0:
+		veh_node.visible = false
+		veh_node.set_meta("last_world_pos", world_pos)
+		return
+	var was_vis: bool = veh_node.visible
 	veh_node.visible = true
+	var beast_e: Dictionary = veh_node.get_meta("beast_entry", {}) as Dictionary
+	var b_node := beast_e.get("node", null) as Node3D
+
+	var pose_v4 := Vector4(world_pos.x, world_pos.y, world_pos.z, world_yaw)
+	if was_vis and not is_mv and veh_node.has_meta("last_pose_v4") and (veh_node.get_meta("last_pose_v4") as Vector4).is_equal_approx(pose_v4):
+		if b_node != null:
+			b_node.visible = (cam_d <= 115.0)
+			if cam_d <= 56.0:
+				var anim_idle := beast_e.get("anim", null) as AnimationPlayer
+				if anim_idle != null:
+					var b_acc0: float = float(beast_e.get("acc", 0.0)) + clampf(dt, 0.0, 0.1)
+					if b_acc0 >= 0.08:
+						anim_idle.advance(b_acc0 * 0.85)
+						b_acc0 = 0.0
+					beast_e["acc"] = b_acc0
+		return
+	veh_node.set_meta("last_pose_v4", pose_v4)
+
 	var lift_y: float = float(veh_node.get_meta("lift_y", 0.0))
 	var yaw_off: float = float(veh_node.get_meta("yaw_offset", 0.0))
 	var road_pitch: float = _sample_vehicle_road_pitch(world_pos, world_yaw)
@@ -6515,11 +6633,8 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 				ax_n.rotation.x = ang
 
 	# Position & animate hitched draft beast (`yak`, `mule`, `donkey`, `bactrian-camel`) between shafts on road slope!
-	var beast_e: Dictionary = veh_node.get_meta("beast_entry", {}) as Dictionary
-	var b_node := beast_e.get("node", null) as Node3D
 	if b_node != null:
-		var cam_d: float = world_pos.distance_to(viewer_pos)
-		if cam_d > 245.0:
+		if cam_d > 115.0:
 			b_node.visible = false
 		else:
 			b_node.visible = true
@@ -6534,11 +6649,16 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 				if str(beast_e.get("playing", "")) != want_b_clip and anim_p.has_animation(want_b_clip):
 					anim_p.play(want_b_clip)
 					beast_e["playing"] = want_b_clip
-				anim_p.speed_scale = 1.15 if is_mv else 0.85
+				if cam_d <= 68.0:
+					anim_p.advance(clampf(dt, 0.0, 0.1) * (1.15 if is_mv else 0.85))
 
 
 func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) -> void:
 	_pool_reassign_acc += dt
+	_dialogue_refresh_acc += dt
+	var refresh_dlg: bool = force_reassign or _dialogue_refresh_acc >= 2.0
+	if refresh_dlg:
+		_dialogue_refresh_acc = 0.0
 	var npcs_arr: Array = (sim_crowd.get("npcs") as Array) if (sim_crowd != null and "npcs" in sim_crowd) else []
 
 	var pool_grew: bool = npcs_arr.size() != _last_pool_size
@@ -6564,15 +6684,33 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 		var c_pl: Dictionary = places.get(str(c["place_id"]), {}) as Dictionary
 		npc_e["exact_y"] = (not bool(c["moving"]) and bool(c.get("exact_y", false))) or bool(c_pl.get("subterranean", false)) or float((c["pos"] as Vector3).y) > 6.0
 		if not bool(npc_e.get("talking", false)):
+			var cit_changed: bool = int(npc_e.get("bound_cit_idx", -1)) != cit_i
+			npc_e["bound_cit_idx"] = cit_i
 			npc_e["world_pos"] = c["pos"] as Vector3
 			npc_e["yaw"] = float(c["yaw"])
 			npc_e["moving"] = bool(c["moving"])
 			npc_e["idle_clip"] = _clip_for_citizen_activity(c)
-			var hk_s: String = str(c.get("hero_kind", ""))
-			npc_e["talk_name"] = str(c["name"])
-			npc_e["talk_role"] = str(c["role"])
-			npc_e["label"] = "%s · %s" % [str(c["role"]), str(c["mood"]).capitalize()]
-			npc_e["talk_lines"] = build_citizen_dialogue(c)
+			if cit_changed or refresh_dlg:
+				var hk_s: String = str(c.get("hero_kind", ""))
+				npc_e["talk_name"] = str(c["name"])
+				npc_e["talk_role"] = str(c["role"])
+				npc_e["label"] = "%s · %s" % [str(c["role"]), str(c["mood"]).capitalize()]
+				npc_e["talk_lines"] = build_citizen_dialogue(c)
+				var actor_n: Node3D = npc_e.get("actor") as Node3D
+				if actor_n != null:
+					actor_n.scale = Vector3(1.35, 1.36, 1.35) if str(c["people"]) == "sasquatch" else Vector3.ONE
+					var rec_meta: Dictionary = {
+						"id": str(c["id"]),
+						"name": "%s (%s)" % [str(c["name"]), str(c["role"])],
+						"key": str(c["tier"]),
+						"family": "Skywatch Hero Citizen" if hk_s != "" else "Skywatch Sim Citizen",
+						"culture": str(c["people"]),
+						"sim_citizen_idx": cit_i,
+					}
+					actor_n.set_meta("krator_piece_record", rec_meta)
+					var hb: Node = actor_n.get_node_or_null("TalkHitbox")
+					if hb != null:
+						hb.set_meta("krator_piece_record", rec_meta)
 			var fig_obj: Variant = npc_e.get("fig", null)
 			if fig_obj is Object and (fig_obj as Object).has_method("hold"):
 				var want_hold: Dictionary = _hold_spec_for_citizen(c)
@@ -6580,21 +6718,6 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				if str(npc_e.get("last_hold_sig", "__init__")) != hold_sig:
 					npc_e["last_hold_sig"] = hold_sig
 					(fig_obj as Object).call("hold", want_hold)
-			var actor_n: Node3D = npc_e.get("actor") as Node3D
-			if actor_n != null:
-				actor_n.scale = Vector3(1.35, 1.36, 1.35) if str(c["people"]) == "sasquatch" else Vector3.ONE
-				var rec_meta: Dictionary = {
-					"id": str(c["id"]),
-					"name": "%s (%s)" % [str(c["name"]), str(c["role"])],
-					"key": str(c["tier"]),
-					"family": "Skywatch Hero Citizen" if hk_s != "" else "Skywatch Sim Citizen",
-					"culture": str(c["people"]),
-					"sim_citizen_idx": cit_i,
-				}
-				actor_n.set_meta("krator_piece_record", rec_meta)
-				var hb: Node = actor_n.get_node_or_null("TalkHitbox")
-				if hb != null:
-					hb.set_meta("krator_piece_record", rec_meta)
 
 	if sim_crowd != null and sim_crowd.has_method("step_external_pool"):
 		sim_crowd.call("step_external_pool", dt, viewer_pos, _slot_to_citizen)
@@ -6713,7 +6836,8 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				cw_i += 1
 
 	# Step Equinox Sasquatch Silent Traders when Moot is active and viewer is near NW Meadow!
-	_sync_moot_prop_mounts(false)
+	if force_reassign:
+		_sync_moot_prop_mounts(false)
 	if moot_active and moot_sasquatch_root != null:
 		for sq_e: Dictionary in moot_sasquatch_actors:
 			var sq_act := sq_e.get("actor", null) as Node3D
@@ -6721,10 +6845,10 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			if sq_act == null or sq_fig == null:
 				continue
 			var sq_d: float = sq_act.global_position.distance_to(viewer_pos)
-			if sq_d < 160.0:
+			if sq_d < 120.0:
 				var acc_sq: float = float(sq_e.get("acc", 0.0)) + clampf(dt, 0.0, 0.1)
-				if acc_sq >= 0.08:
-					sq_fig.step_crowd_lod(acc_sq * 0.85)
+				if acc_sq >= 0.10:
+					sq_fig.step_crowd_lod(acc_sq * 0.85, sq_d <= 18.0)
 					acc_sq = 0.0
 				sq_e["acc"] = acc_sq
 

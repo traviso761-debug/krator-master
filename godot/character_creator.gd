@@ -44,10 +44,11 @@ var _want_target := Vector3(0.0, 0.95, 0.0)
 var _face_framing: bool = false
 var _turntable_spin: bool = false
 var _dragging_orbit: bool = false
-var _current_pose_clip: String = "idle"
+var _current_pose_clip: String = "a_pose"
 
 # Data & state
 var cultures: Array[Dictionary] = []
+var idle_clips: Array[Dictionary] = []
 var current_preset: Dictionary = {}
 var _unsaved_changes: bool = false
 var _dirty_apply: bool = false
@@ -59,6 +60,8 @@ var _beard_items: Array[Dictionary] = []
 var _cli_preset_id: String = ""
 var _cli_culture: String = ""
 var _cli_gender: String = ""
+var _cli_pose: String = ""
+var _cli_idle_clip: String = ""
 var _cli_face_cam: bool = false
 var _cli_no_headgear: bool = false
 var _shot_path: String = ""
@@ -83,6 +86,7 @@ var _outfit_badge_lbl: Label = null
 var _spar_badge_lbl: Label = null
 var _culture_lore_lbl: Label = null
 var _headgear_chk: CheckBox = null
+var _idle_opt: OptionButton = null
 var _pose_btns: Dictionary = {}
 var _cam_body_btn: Button = null
 var _cam_face_btn: Button = null
@@ -115,7 +119,10 @@ var _eye_picker: ColorPickerButton = null
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	cultures = PlayerAvatar.get_allowed_cultures()
+	idle_clips = PlayerAvatar.get_allowed_idle_clips()
 	_parse_cli_args()
+	if _cli_pose != "":
+		_current_pose_clip = _cli_pose
 	_build_3d_studio()
 	_build_ui()
 
@@ -134,6 +141,8 @@ func _ready() -> void:
 		current_preset["culture"] = _cli_culture
 	if _cli_gender in ["male", "female"]:
 		current_preset["gender"] = _cli_gender
+	if _cli_idle_clip != "" and PlayerAvatar.is_allowed_idle_clip(_cli_idle_clip):
+		current_preset["idle_clip"] = _cli_idle_clip
 	if _cli_no_headgear:
 		current_preset["show_headgear"] = false
 	current_preset = PlayerAvatar.sanitize_preset(current_preset)
@@ -144,7 +153,7 @@ func _ready() -> void:
 		_set_camera_framing(true, true)
 	else:
 		_set_camera_framing(false, true)
-	_set_status("Ready — customize your Adventurer & Save Preset to explore any Krator world in 3rd person.")
+	_set_status("Ready in A-Pose — sculpt appearance, cycle Default Idle ([ / ]), & Save Preset.")
 
 
 func _parse_cli_args() -> void:
@@ -152,13 +161,17 @@ func _parse_cli_args() -> void:
 	for raw in all_args:
 		var a := String(raw).strip_edges()
 		if a.begins_with("--shot="):
-			_shot_path = a.trim_prefix("--shot=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+			_shot_path = a.trim_prefix("--shot=").strip_edges().trim_prefix("\"").trim_suffix("\"").trim_prefix("'").trim_suffix("'")
 		elif a.begins_with("--preset-id="):
 			_cli_preset_id = a.trim_prefix("--preset-id=").strip_edges().trim_prefix("\"").trim_suffix("\"")
 		elif a.begins_with("--culture="):
 			_cli_culture = a.trim_prefix("--culture=").strip_edges().to_lower()
 		elif a.begins_with("--gender="):
 			_cli_gender = a.trim_prefix("--gender=").strip_edges().to_lower()
+		elif a.begins_with("--pose="):
+			_cli_pose = a.trim_prefix("--pose=").strip_edges().to_lower()
+		elif a.begins_with("--idle-clip="):
+			_cli_idle_clip = a.trim_prefix("--idle-clip=").strip_edges().to_lower()
 		elif a == "--face-cam":
 			_cli_face_cam = true
 		elif a == "--no-headgear":
@@ -389,13 +402,15 @@ func _set_camera_framing(face_close_up: bool, instant: bool = false) -> void:
 		_want_dist = 0.94
 		_pitch = -0.04
 		var t_rot := turntable_root.rotation.y if turntable_root != null else 0.0
-		_yaw = wrapf(t_rot + (0.58 if _current_pose_clip == "idle" else 0.12), -PI, PI)
+		var active_idle := String(current_preset.get("idle_clip", "idle"))
+		var pose_yaw := 0.08 if _current_pose_clip == "a_pose" else (0.58 if (_current_pose_clip == "idle" and active_idle == "idle") else 0.14)
+		_yaw = wrapf(t_rot + pose_yaw, -PI, PI)
 	else:
 		_want_target = _body_focus_point()
 		_want_dist = 2.82
 		_pitch = -0.07
 		if instant:
-			_yaw = 0.20
+			_yaw = 0.14 if _current_pose_clip == "a_pose" else 0.20
 	if instant:
 		_target = _want_target
 		_dist = _want_dist
@@ -678,17 +693,44 @@ func _build_ui() -> void:
 	btn_rst.pressed.connect(_reset_all_sliders)
 	r_rand.add_child(btn_rst)
 
-	# Pose & Camera Framing Controls
+	# Default Idle & Studio Pose Controls
 	lv.add_child(HSeparator.new())
-	lv.add_child(_section_hdr("POSE & STUDIO CAMERA"))
+	lv.add_child(_section_hdr("DEFAULT IDLE & STUDIO POSE"))
+
+	var r_idle := HBoxContainer.new()
+	r_idle.add_theme_constant_override("separation", 4)
+	lv.add_child(r_idle)
+	var idle_lbl := KratorHostUI._tag_lbl("Idle:")
+	idle_lbl.custom_minimum_size = Vector2(36.0, 0.0)
+	idle_lbl.tooltip_text = "Saved per-character Default Idle played in 3rd-person worlds"
+	r_idle.add_child(idle_lbl)
+
+	var b_ip := KratorHostUI._make_btn("<", "Previous Default Idle ([)")
+	b_ip.pressed.connect(func(): _step_idle_clip(-1))
+	r_idle.add_child(b_ip)
+
+	_idle_opt = OptionButton.new()
+	_idle_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_idle_opt.clip_text = true
+	_idle_opt.tooltip_text = "Choose this character's saved Default Idle animation (auto-previews on change; press A to return to A-Pose)"
+	KratorHostUI._style_btn(_idle_opt)
+	for i_ic in idle_clips.size():
+		var ic: Dictionary = idle_clips[i_ic]
+		_idle_opt.add_item("%d. %s" % [i_ic + 1, String(ic["label"])])
+	_idle_opt.item_selected.connect(_on_idle_clip_selected)
+	r_idle.add_child(_idle_opt)
+
+	var b_in := KratorHostUI._make_btn(">", "Next Default Idle (])")
+	b_in.pressed.connect(func(): _step_idle_clip(1))
+	r_idle.add_child(b_in)
 
 	var r_pose := HBoxContainer.new()
 	r_pose.add_theme_constant_override("separation", 4)
 	lv.add_child(r_pose)
-	for p_pair in [["idle", "Idle"], ["walk", "Walk"], ["run", "Run"], ["unarmed_guard", "Martial Guard"]]:
+	for p_pair in [["a_pose", "A-Pose"], ["idle", "Idle"], ["walk", "Walk"], ["run", "Run"], ["unarmed_guard", "Guard"]]:
 		var ckey := String(p_pair[0])
 		var clbl := String(p_pair[1])
-		var pb := KratorHostUI._make_btn(clbl, "Preview %s animation on turntable" % clbl, true)
+		var pb := KratorHostUI._make_btn(clbl, "Preview %s on turntable" % clbl, true)
 		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pb.button_pressed = (ckey == _current_pose_clip)
 		pb.pressed.connect(func(): _set_preview_pose(ckey))
@@ -713,7 +755,7 @@ func _build_ui() -> void:
 	_spin_btn.toggled.connect(func(on: bool): _turntable_spin = on)
 	r_cam.add_child(_spin_btn)
 
-	lv.add_child(KratorHostUI._tag_lbl("Viewport: Left/Right-Drag to Orbit  ·  Wheel to Zoom"))
+	lv.add_child(KratorHostUI._tag_lbl("Orbit: Drag  ·  Zoom: Wheel  ·  [ / ] Cycle Idle  ·  A A-Pose"))
 
 	_status_lbl = Label.new()
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1293,6 +1335,16 @@ func _sync_controls_from_preset() -> void:
 			break
 	_beard_opt.select(b_idx)
 
+	if _idle_opt != null:
+		var cur_idle := String(current_preset.get("idle_clip", "idle"))
+		var ic_idx := 0
+		for i in idle_clips.size():
+			if String(idle_clips[i]["id"]) == cur_idle:
+				ic_idx = i
+				break
+		if _idle_opt.item_count > 0:
+			_idle_opt.select(ic_idx)
+
 	_update_hair_cover_hint()
 	_refresh_active_badge()
 	_syncing_ui = false
@@ -1552,14 +1604,34 @@ func _randomize_appearance() -> void:
 	next_seed = absi(next_seed % 999983) + 17
 	var keep_id := String(current_preset.get("id", ""))
 	var keep_hat := bool(current_preset.get("show_headgear", true))
+	var keep_idle := String(current_preset.get("idle_clip", "idle"))
 	var cid := String(current_preset.get("culture", "jimjam"))
 	var gen := String(current_preset.get("gender", "male"))
 	var keep_nm := String(current_preset.get("name", ""))
-	current_preset = PlayerAvatar.roll_random_preset(next_seed, cid, gen, keep_id, keep_nm)
+	current_preset = PlayerAvatar.roll_random_preset(next_seed, cid, gen, keep_id, keep_nm, keep_idle)
 	current_preset["show_headgear"] = keep_hat
 	_mark_modified()
 	_rebuild_figure_and_controls(false)
 	_set_status("Rolled new cultural appearance (seed %d)." % next_seed)
+
+
+func _on_idle_clip_selected(idx: int) -> void:
+	if _syncing_ui or idx < 0 or idx >= idle_clips.size():
+		return
+	var chosen_id := String(idle_clips[idx]["id"])
+	var chosen_lbl := String(idle_clips[idx]["label"])
+	current_preset["idle_clip"] = chosen_id
+	_mark_modified()
+	_set_preview_pose("idle")
+	_set_status("Default Idle for %s: %s  (press A or click 'A-Pose' to return to A-Pose)." % [String(current_preset.get("name", "Wayfarer")), chosen_lbl])
+
+
+func _step_idle_clip(delta_i: int) -> void:
+	if _idle_opt == null or _idle_opt.item_count == 0 or idle_clips.is_empty():
+		return
+	var nxt := posmod(_idle_opt.selected + delta_i, _idle_opt.item_count)
+	_idle_opt.select(nxt)
+	_on_idle_clip_selected(nxt)
 
 
 func _reset_all_sliders() -> void:
@@ -1578,17 +1650,21 @@ func _reset_all_sliders() -> void:
 
 
 func _set_preview_pose(clip_key: String) -> void:
-	_current_pose_clip = clip_key
+	_current_pose_clip = "a_pose" if (clip_key == "" or clip_key == "a_pose") else clip_key
 	for k in _pose_btns.keys():
-		(_pose_btns[k] as Button).set_pressed_no_signal(String(k) == clip_key)
-	if fig != null and is_instance_valid(fig) and fig.player != null:
-		var resolved := clip_key
-		if not fig.player.has_animation(resolved):
-			for fb in ["combat_idle", "ual_sword_idle", "walk", "idle"]:
-				if fig.player.has_animation(fb):
-					resolved = fb
-					break
-		fig.play(resolved)
+		(_pose_btns[k] as Button).set_pressed_no_signal(String(k) == _current_pose_clip)
+	if fig != null and is_instance_valid(fig):
+		if _current_pose_clip == "a_pose":
+			fig.play("")
+			return
+		if fig.player != null:
+			var resolved := String(current_preset.get("idle_clip", "idle")) if _current_pose_clip == "idle" else _current_pose_clip
+			if not fig.player.has_animation(resolved):
+				for fb in ["idle", "combat_idle", "ual_sword_idle", "walk"]:
+					if fig.player.has_animation(fb):
+						resolved = fb
+						break
+			fig.play(resolved)
 
 
 func _set_status(msg: String) -> void:
@@ -1643,6 +1719,16 @@ func _unhandled_input(ev: InputEvent) -> void:
 		match ke.keycode:
 			KEY_R:
 				_randomize_appearance()
+			KEY_A:
+				_set_preview_pose("a_pose")
+				_set_status("Switched turntable to A-Pose.")
+			KEY_I:
+				_set_preview_pose("idle")
+				_set_status("Previewing Default Idle: %s" % PlayerAvatar.get_idle_clip_label(String(current_preset.get("idle_clip", "idle"))))
+			KEY_BRACKETLEFT:
+				_step_idle_clip(-1)
+			KEY_BRACKETRIGHT:
+				_step_idle_clip(1)
 			KEY_1:
 				_set_camera_framing(false, false)
 			KEY_2:
