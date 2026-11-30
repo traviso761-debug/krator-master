@@ -104,6 +104,9 @@ def command(argv=None, here=None):
     (STATION = STATION or 'shore'; DEFAULT = 'pitfloor'; ... if '--station' in sys.argv else 'pyroduct')."""
     argv = list(sys.argv if argv is None else argv)
     args = [a for a in argv[1:] if a not in ('--inline-packs', '--no-page-packs')]
+    if '--kit' in args and args.index('--kit') + 1 < len(args):   # a kit built on a host's build.py (marr on Iziz's): the kit's own command
+        i = args.index('--kit')
+        args = args[:i] + args[i + 2:]
     if '--station' in args and args.index('--station') + 1 < len(args):
         i = args.index('--station')
         try:
@@ -120,16 +123,24 @@ def command(argv=None, here=None):
     return ' '.join([os.path.basename(argv[0])] + args)
 
 
+def build_dir():
+    """The build whose page-packs.json applies: the folder build.py runs in, or the kit a host's build.py builds (--kit <dir>)."""
+    a = sys.argv
+    if '--kit' in a and a.index('--kit') + 1 < len(a) and os.path.isdir(a[a.index('--kit') + 1]):
+        return os.path.abspath(a[a.index('--kit') + 1])
+    return os.getcwd()
+
+
 def page_row():
     """The page-packs.json row (mode 'drawn') of the build command this process is, or None."""
     global _ROW
     if _ROW is None:
         _ROW = False
-        pf = os.path.join(os.getcwd(), 'page-packs.json')
+        pf = os.path.join(build_dir(), 'page-packs.json')
         if not os.path.isfile(pf):
             # read when it exists (tools/build.py records it as an input); when it does not, the build's folder is listed, so the
             # manifest notes its absence and check_stale calls the page stale once a page-packs.json appears beside build.py
-            os.listdir(os.getcwd())
+            os.listdir(build_dir())
         elif '--no-page-packs' not in sys.argv:
             me = command()
             with open(pf, encoding='utf-8') as fh:
@@ -137,7 +148,7 @@ def page_row():
             # the pages this command writes: the rows recorded under it, else its last run in build-inputs.json. A command that
             # writes several (Ys's, Iziz's, dambasins') carries the union of what they draw, and only once every one is recorded
             try:
-                with open(os.path.join(os.getcwd(), 'build-inputs.json'), encoding='utf-8') as fh:
+                with open(os.path.join(build_dir(), 'build-inputs.json'), encoding='utf-8') as fh:
                     outs = sorted(p for p in ((json.load(fh).get('runs', {}).get(me) or {}).get('outputs') or {})
                                   if p.endswith('.html') and '/dist/' in p)
             except (OSError, ValueError):
@@ -245,12 +256,16 @@ def write_sidecar(side, html, dist_dir, name, prune=True):
     elif not row and '--no-page-packs' not in sys.argv:
         # a page with no row writing the files a recorded sibling cuts to what it draws (the main page's throne.tex.js):
         # whichever built last would win, so stop
-        pf = os.path.join(os.getcwd(), 'page-packs.json')
+        pf = os.path.join(build_dir(), 'page-packs.json')
         if os.path.isfile(pf):
             with open(pf, encoding='utf-8') as fh:
                 rows = json.load(fh).get('pages', {})
+            # the same file, not only the same name (a kit built on Iziz's build.py writes its own dist/iziz.tex.js); a build
+            # folder sits two below the repo's root (biomes/<kit>, settlements/<town>), as the rows' paths count from it
+            root = os.path.dirname(os.path.dirname(build_dir()))
+            mine = os.path.normcase(os.path.abspath(os.path.join(dist_dir, name)))
             clash = sorted(p for p, r in rows.items() if (r.get('record') or {}).get('mode') == 'drawn'
-                           and os.path.splitext(os.path.basename(p))[0] + '.tex.js' == name)
+                           and os.path.normcase(os.path.join(root, *(os.path.splitext(p)[0] + '.tex.js').split('/'))) == mine)
             if clash:
                 sys.exit('matlib_pack: this command has no row in page-packs.json but writes %s, which %s cuts to what it '
                          'draws: record its page too (python3 tools/textures/page_pack.py record-drawn <page>)' % (name, clash[0]))
