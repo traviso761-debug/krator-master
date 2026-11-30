@@ -317,5 +317,6 @@ Still open:
   repairs, its make kept (dates, hides, timber) and its own outlaw band declared for the raid sim; `test-bowl.js`
   updated with it.
 - `openworld/SITES.json`: Esper's type and note.
-- `godot/data/catch-bowl/meta.json` still carries Esper at its old pin (1042,1083): re-export it
-  (`openworld/catch-bowl/tools/export_godot.py`) so the region host and the town agree.
+- `godot/data/catch-bowl/meta.json` carried Esper at its old pin (1042,1083). Re-exported 2026-11-30
+  (`openworld/catch-bowl/tools/export_godot.py`): Esper is at 1037,1085 (763 m), and the region host and the town
+  agree.
