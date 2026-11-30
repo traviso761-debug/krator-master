@@ -12,6 +12,7 @@ load('core/rand/08-core-rand.js');
 load('tools/names/people/10-names-core.js');
 load('tools/names/people/20-names-cultures.js');
 load('tools/names/people/22-names-cultures-thin.js');
+load('tools/names/people/24-names-more.js');
 const T = require('../../ktest.js')(__filename);
 
 /* which ranks to show for each culture: [rank, how many] (the rest of the 8 are commoners) */
@@ -22,7 +23,7 @@ const SHOW = {
   eternian: [['heir', 1]], shumari: [['sword', 2], ['cadet', 2], ['outsider', 1]], kimr: [['king', 1], ['hero', 1]],
   fellgang: [['traveller', 1], ['raider', 3], ['hero', 1]], jimjam: [['noble', 2], ['daykeeper', 1]],
   lowria: [['noble', 1]], highria: [['noble', 1]], kulaneva: [['merchant', 2], ['zealot', 2]], sumitoka: [['noble', 1]], moluche: [['chief', 1]],
-  yonni: [['queen', 1, 'f'], ['seer', 1, 'f']]
+  yonni: [['queen', 1, 'f'], ['seer', 1, 'f']], timpar: [['noble', 2]], monsters: [['revenant', 3]]
 };
 const N = 8, WORLD = 1;
 
@@ -68,7 +69,8 @@ const LABEL = {
   khaayken: 'The Khaayken (the Yetis)', talovolci: 'The Talovolci (and a Vrivolcos)', eternian: 'The Eternal State', farside: 'Farside', yusar: 'The Yusar',
   hayrant: 'The Hayrant', matok: 'The northern traders (Matok)', shumari: 'The Shumari', paintedmen: 'The Painted Men', kimr: 'The Kimr',
   lowria: 'Low-Ria (the Western Dynasty)', highria: 'High-Ria (the Eastern Dynasty)', kulaneva: 'Külaneva (Arc Head and the zealous Ikki)', moluche: 'The Mōlü-che',
-  dilihan: 'Dilihan (Izani and the Count)', yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
+  dilihan: 'Dilihan (Izani and the Count)', orders: "Xanadu's colour Orders", lizardmen: 'The Lizardmen', screamers: 'The Screamers', hushkin: 'The Hush-Kin', sasquatch: 'The Sasquatch',
+  drumtorus: 'Drum and Torus (thin)', tiguantin: 'Tiguantin (thin)', timpar: 'The Timpar-Kuran (thin)', nazari: 'The Nazari (thin)', monsters: 'Monsters and revenants', yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
 };
 const lines = [];
 Object.keys(all).forEach(c => {

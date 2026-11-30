@@ -225,7 +225,12 @@ KNAMES.def({ id: 'historians', tongue: "the Historians' English", peoples: ['his
   lists: {
     brother: [['Brother Bede', 'name in religion: a chronicler of the Ancient record', 'm'], ['Brother Froissart', 'a chronicler', 'm'],
       ['Brother Gibbon', 'a historian', 'm'], ['Brother Tacitus', 'a historian', 'm'], ['Brother Sima', 'Sima Qian', 'm'], ['Brother Khaldun', 'Ibn Khaldun', 'm'],
-      ['Sister Herodotus', 'a historian', 'f'], ['Sister Anna', 'Anna Komnene', 'f'], ['Sister Pepys', 'a diarist', 'f'], ['Sister Murasaki', 'a chronicler of a court', 'f']],
+      ['Sister Herodotus', 'a historian', 'f'], ['Sister Anna', 'Anna Komnene', 'f'], ['Sister Pepys', 'a diarist', 'f'], ['Sister Murasaki', 'a chronicler of a court', 'f'],
+      /* the near and far eastern sages the Order favours (the owner, 2026-11-30); Lu-Tze is Laozi as an Ancient book spelled him */
+      ['Brother Laozi', 'a far-eastern sage (canon Lu-Tze is the same name)', 'm'], ['Brother Zhuangzi', 'a far-eastern sage', 'm'], ['Brother Mencius', 'a far-eastern sage', 'm'],
+      ['Brother Basho', 'a far-eastern poet and traveller', 'm'], ['Brother Avicenna', 'a near-eastern sage (Ibn Sina)', 'm'], ['Brother Rumi', 'a near-eastern sage', 'm'],
+      ['Brother Biruni', 'a near-eastern scholar (al-Biruni)', 'm'], ['Sister Ban Zhao', 'a far-eastern historian', 'f'], ['Sister Hypatia', 'a near-eastern sage', 'f'],
+      ['Sister Rabia', 'a near-eastern mystic (Rabia of Basra)', 'f']],
     house: [['of Longsong', 'the mother house'], ['of Keepwell', 'the field house'], ['of the Dalab chapter', 'a chapterhouse'], ['of Locus', 'a chapterhouse']],
     mark: [['◉', 'seen'], ['◌', 'said'], ['△', 'inferred']]
   },

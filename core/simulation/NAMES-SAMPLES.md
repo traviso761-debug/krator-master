@@ -138,14 +138,14 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Sister Anna of Longsong** | Anna Komnene + the mother house | woman | `sister anna of longsong` |
+| **Sister Pepys of Longsong** | a diarist + the mother house | woman | `sister pepys of longsong` |
+| **Sister Rabia of Keepwell** | a near-eastern mystic (Rabia of Basra) + the field house | woman | `sister rabia of keepwell` |
 | **Sister Murasaki of Keepwell** | a chronicler of a court + the field house | woman | `sister murasaki of keepwell` |
-| **Sister Anna of Keepwell** | Anna Komnene + the field house | woman | `sister anna of keepwell` |
-| **Brother Bede of Longsong** | name in religion: a chronicler of the Ancient record + the mother house | man | `brother bede of longsong` |
+| **Brother Froissart of Longsong** | a chronicler + the mother house | man | `brother froissart of longsong` |
 | **Brother Bede of Keepwell** | name in religion: a chronicler of the Ancient record + the field house | man | `brother bede of keepwell` |
-| **Brother Gibbon of Longsong** | a historian + the mother house | man | `brother gibbon of longsong` |
-| **Sister Pepys of the Dalab chapter** | a diarist + a chapterhouse | woman | `sister pepys of the dalab chapter` |
-| **Sar Sister Pepys of Keepwell** | a diarist + the field house | oidong, woman | `sar sister pepys of keepwell` |
+| **Brother Khaldun of Longsong** | Ibn Khaldun + the mother house | man | `brother khaldun of longsong` |
+| **Sister Murasaki of the Dalab chapter** | a chronicler of a court + a chapterhouse | woman | `sister murasaki of the dalab chapter` |
+| **Sar Sister Ban Zhao of Keepwell** | a far-eastern historian + the field house | oidong, woman | `sar sister ban zhao of keepwell` |
 
 ### Dalab (Dalab (high and low); `dalab`)
 
@@ -549,6 +549,136 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Kǒ-sai Hām-Hau** | gold + the giant + a nation (canon) |  | `kosai hamhau` |
 | **Sān-win Tōng-Hau** | sun + wind + a nation (canon) |  | `sanwin tonghau` |
 | **Té-lǒ Sī-Hau** | tepui; table + road + a nation (canon) |  | `telo sihau` |
+
+### Xanadu's colour Orders (Xanadui (the colour Orders); `orders`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Barādhar Phalem, of the Beacon**<br>page: Barādar Phalem, of the Beacon | brother (br- broken, th > d) + flame + the Order of the signal fires | man | `baradhar phalem of the beacon` |
+| **Barādhar Satorm, of the Violet Storm**<br>page: Barādar Saṭorm, of the Violet Storm | brother (br- broken, th > d) + storm + the martial Order | man | `baradhar satorm of the violet storm` |
+| **Barādhar Rūt, of the Viridian Thought**<br>page: Barādar Rūṭ, of the Viridian Thought | brother (br- broken, th > d) + root + the Order of the tea and the mind | man | `baradhar rut of the viridian thought` |
+| **Barādhar Āi, of the Flashing Eye**<br>page: Barādar Āi, of the Flashing Eye | brother (br- broken, th > d) + eye + the Order of seeing | man | `baradhar ai of the flashing eye` |
+| **Sisatar Lāit, of the Flashing Eye**<br>page: Sisaṭar Lāiṭ, of the Flashing Eye | sister (st broken) + light + the Order of seeing | woman | `sisatar lait of the flashing eye` |
+| **Barādhar Rūt, of the Viridian Thought**<br>page: Barādar Rūṭ, of the Viridian Thought | brother (br- broken, th > d) + root + the Order of the tea and the mind | man | `baradhar rut of the viridian thought` |
+| **Sisatar Āi, of the Flashing Eye**<br>page: Sisaṭar Āi, of the Flashing Eye | sister (st broken) + eye + the Order of seeing | woman | `sisatar ai of the flashing eye` |
+| **Sisatar Phalem, of the Beacon**<br>page: Sisaṭar Phalem, of the Beacon | sister (st broken) + flame + the Order of the signal fires | woman | `sisatar phalem of the beacon` |
+
+### The Lizardmen (thought-signs (rendered); `lizardmen`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Cold-Sun, Morning caste, eleventh body** | a thought-sign + the Makers + an old mind |  | `coldsun morning caste eleventh body` |
+| **Slow-Ember, High-Noon caste, fifth body** | a thought-sign + the Line warriors |  | `slowember highnoon caste fifth body` |
+| **Inward-Spiral, Dusk caste, fourth body** | a thought-sign, as their script reads + the Interpreters, between minds |  | `inwardspiral dusk caste fourth body` |
+| **Cold-Sun, Low-Sun caste, fourth body** | a thought-sign + the Drovers |  | `coldsun lowsun caste fourth body` |
+| **Slow-Ember, High-Noon caste, eleventh body** | a thought-sign + the Line warriors + an old mind |  | `slowember highnoon caste eleventh body` |
+| **Long-Hiss, Low-Sun caste, fifth body** | a thought-sign + the Drovers |  | `longhiss lowsun caste fifth body` |
+| **Coiled-Root, Dusk caste, third body** | a thought-sign + the Interpreters, between minds + reborn twice |  | `coiledroot dusk caste third body` |
+| **Coiled-Root, Dawn caste, fifth body** | a thought-sign + the Tenders, of the hatchlings |  | `coiledroot dawn caste fifth body` |
+
+### The Screamers ((no speech); `screamers`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Kassandra of the Howl-Culm brood** | the old name (Yonni) + a brood (canon) |  | `kassandra of the howlculm brood` |
+| **Pitr Valtrsn of the Howl-Culm brood** | the old name (Republic) + a brood (canon) |  | `pitr valtrsn of the howlculm brood` |
+| **Uan Eeron of the Howl-Culm brood** | the old name (Tungang) + a brood (canon) |  | `uan eeron of the howlculm brood` |
+| **Kassandra of the Rust-Skull brood** | the old name (Yonni) + a brood (canon) |  | `kassandra of the rustskull brood` |
+| **Pitr Valtrsn of the Scald-Mist brood** | the old name (Republic) + a brood (canon) |  | `pitr valtrsn of the scaldmist brood` |
+| **Ix Mēri of the Scald-Mist brood** | the old name (Jimjam) + a brood (canon) |  | `ix meri of the scaldmist brood` |
+| **Ḥarī ṣan Awin of the Scald-Mist brood** | the old name (Dasrī) + a brood (canon) |  | `hari san awin of the scaldmist brood` |
+| **Ḥarī ṣan Awin of the Rust-Skull brood** | the old name (Dasrī) + a brood (canon) |  | `hari san awin of the rustskull brood` |
+
+### The Hush-Kin (Handspeak (sign names, glossed); `hushkin`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Brushes-Brow** | a sign name |  | `brushesbrow` |
+| **Fist-Opens** | a sign name |  | `fistopens` |
+| **Two-Rising** | a sign name: two fingers lifted |  | `tworising` |
+| **Bell-Under-Hand (Sutiru-Kuran)** | a sign name: the 440 bell + the Still-Clan: what the Utari-Kuran call them (canon) |  | `bellunderhand sutirukuran` |
+| **Two-Rising (Sutiru-Kuran)** | a sign name: two fingers lifted + the Still-Clan: what the Utari-Kuran call them (canon) |  | `tworising sutirukuran` |
+| **Fist-Opens** | a sign name |  | `fistopens` |
+| **Thumb-Over-Heart** | a sign name |  | `thumboverheart` |
+| **Fist-Opens** | a sign name |  | `fistopens` |
+
+### The Sasquatch ((no speech: the neighbours' names); `sasquatch`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Long-Stride** |  |  | `longstride` |
+| **Owd Shaggy** | old shaggy: what the Fellgangs call one |  | `owd shaggy` |
+| **Long-Stride** |  |  | `longstride` |
+| **Grey-Back** | what traders at the Silent Moot call one |  | `greyback` |
+| **Grey-Back** | what traders at the Silent Moot call one |  | `greyback` |
+| **Biiŋ-Beer** | wind-bear (Khaayken) |  | `biingbeer` |
+| **Quartz-Hand** | for the quartz tallies it brings to the Moot |  | `quartzhand` |
+| **Ïsnoo-Beer** | snow-bear: what the Khaayken call one |  | `isnoobeer` |
+
+### Drum and Torus (thin) (Vinvolk / Rinkvolk (THIN); `drumtorus`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Margret Dekmann of the Vinvolk** | Margaret + deck-man: a house of the Drum + of Drum (canon) | woman | `margret dekmann of the vinvolk` |
+| **Vendi Vintmann of the Rinkvolk** | Wendy + wind-man + of Torus (canon) | woman | `vendi vintmann of the rinkvolk` |
+| **Margret Rinkmann of the Rinkvolk** | Margaret + ring-man: a house of the Torus + of Torus (canon) | woman | `margret rinkmann of the rinkvolk` |
+| **Valter Vintmann of the Vinvolk** | Walter (w > v) + wind-man + of Drum (canon) | man | `valter vintmann of the vinvolk` |
+| **Vendi Rinkmann of the Rinkvolk** | Wendy + ring-man: a house of the Torus + of Torus (canon) | woman | `vendi rinkmann of the rinkvolk` |
+| **Vreda Rinkmann of the Vinvolk** | Freda + ring-man: a house of the Torus + of Drum (canon) | woman | `vreda rinkmann of the vinvolk` |
+| **Vredrik Tendermann of the Rinkvolk** | Frederick (f > v) + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `vredrik tendermann of the rinkvolk` |
+| **Hennrik Tendermann of the Rinkvolk** | Henry + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `hennrik tendermann of the rinkvolk` |
+
+### Tiguantin (thin) (Tiguantin (THIN); `tiguantin`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Puli of Chakipunku** | Polly + a highland place (proposal) | woman | `puli of chakipunku` |
+| **Kilara of Qoripata** | Clara (cl- broken) + a highland place (proposal) | woman | `kilara of qoripata` |
+| **Pitir of Qoripata** | Peter (e > i) + a highland place (proposal) | man | `pitir of qoripata` |
+| **Pirank of Qoripata** | Frank (f > p, fr- broken) + a highland place (proposal) | man | `pirank of qoripata` |
+| **Kilara of Qoripata** | Clara (cl- broken) + a highland place (proposal) | woman | `kilara of qoripata` |
+| **Pirank of Umapampa** | Frank (f > p, fr- broken) + a highland place (proposal) | man | `pirank of umapampa` |
+| **Rupirtu of Umapampa** | Robert (b > p, o > u) + a highland place (proposal) | man | `rupirtu of umapampa` |
+| **Rupirtu of Qoripata** | Robert (b > p, o > u) + a highland place (proposal) | man | `rupirtu of qoripata` |
+
+### The Timpar-Kuran (thin) (Timpar-Kuran (THIN); `timpar`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Hay-timpar of Repen-K'uran** | high + timber + the raven clan |  | `haytimpar of repenkuran` |
+| **Sip-hay of the Timpar-K'uran** | ship + high + the timber-clans (canon) |  | `siphay of the timparkuran` |
+| **Sip-hay of Sida-K'uran** | ship + high + the cedar clan |  | `siphay of sidakuran` |
+| **Sutar-k'orut of Sida-K'uran** | star + gold + the cedar clan |  | `sutarkorut of sidakuran` |
+| **Hay-timpar of the Timpar-K'uran** | high + timber + the timber-clans (canon) |  | `haytimpar of the timparkuran` |
+| **Sutar-hay of Sida-K'uran** | star + high + the cedar clan |  | `sutarhay of sidakuran` |
+| **Terenca of Sida-K'uran holder of the Repen-K'urest** | stranger + the cedar clan + the Raven Crest (crest > k'urest, the cluster broken) | noble,  | `terenca of sidakuran holder of the repenkurest` |
+| **K'orut of Repen-K'uran holder of the Hueru-K'urest** | gold + the raven clan + the Whale Crest | noble,  | `korut of repenkuran holder of the huerukurest` |
+
+### The Nazari (thin) (Old Nazari (THIN); `nazari`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Sūsanu Nazāru**<br>page: Ṣūsanu Nazāru | Susan + a Nazari (canon) | woman | `susanu nazaru` |
+| **Tūmasu Nazāru**<br>page: Ṭūmasu Nazāru | Thomas + a Nazari (canon) | man | `tumasu nazaru` |
+| **Dābidu Nazāru** | David (v > b, + u) + a Nazari (canon) | man | `dabidu nazaru` |
+| **Sūsanu Nazāru**<br>page: Ṣūsanu Nazāru | Susan + a Nazari (canon) | woman | `susanu nazaru` |
+| **Pītaru Nazāru**<br>page: Pīṭaru Nazāru | Peter + a Nazari (canon) | man | `pitaru nazaru` |
+| **Sāra Nazāru**<br>page: Ṣāra Nazāru | Sarah + a Nazari (canon) | woman | `sara nazaru` |
+| **Rubartu Nazāru** | Robert + a Nazari (canon) | man | `rubartu nazaru` |
+| **Tūmasu Nazāru**<br>page: Ṭūmasu Nazāru | Thomas + a Nazari (canon) | man | `tumasu nazaru` |
+
+### Monsters and revenants ((titles); `monsters`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **the Seven-Mask Chorus** | what it is |  | `the sevenmask chorus` |
+| **an Accretion-Ring Djinn** | what it is |  | `an accretionring djinn` |
+| **a Crusher-Thrall** | what it is |  | `a crusherthrall` |
+| **a Spliced Harvester** | what it is |  | `a spliced harvester` |
+| **the Seven-Mask Chorus** | what it is |  | `the sevenmask chorus` |
+| **the Pharaonic Reliquary-Lich, once Celeste Okonkwo-Hale** | a lich + the Ancient name it bore | revenant,  | `the pharaonic reliquarylich once celeste okonkwohale` |
+| **the Alchemical Rebreather-Lich, once Celeste Okonkwo-Hale** | a lich + the Ancient name it bore | revenant,  | `the alchemical rebreatherlich once celeste okonkwohale` |
+| **the Revenant Heir, once Evelyn Strand** | a dead Heir walking + the Ancient name it bore | revenant,  | `the revenant heir once evelyn strand` |
 
 ### The Fleet-born (cFlīt-qBōn) (the existing `tools/names/crook_ria.py`, seed 1)
 

@@ -94,7 +94,7 @@ KNAMES.person = function (culture, world, id, opt) {
   var tot = 0; pats.forEach(function (p) { tot += p.w == null ? 1 : p.w; });
   var r = s.next() * tot, pat = pats[pats.length - 1];
   for (var i = 0; i < pats.length; i++) { r -= pats[i].w == null ? 1 : pats[i].w; if (r < 0) { pat = pats[i]; break; } }
-  var parts = [], out = '', used = {};
+  var parts = [], out = '', tout = '', used = {};
   /* a part is not drawn twice into one name (no Dīpüdīpü, no man his own father): the next one on the list is taken */
   var draw = function (slot, want) {
     var L = (rec.lists[slot] || []).filter(function (e) { return !e[2] || !want || e[2] === want; });
@@ -126,10 +126,13 @@ KNAMES.person = function (culture, world, id, opt) {
     } else { var d = draw(tok, tok === rec.givenSlot || rec.sexed && rec.sexed.indexOf(tok) >= 0 ? sex : null); form = d[0]; gloss = d[1]; var extra = d[3] || null; }
     if (op === 'elide' && parts.length) { out = KNAMES.ops.elide(out); parts[parts.length - 1].form = KNAMES.ops.elide(parts[parts.length - 1].form); }
     else if (op) form = KNAMES.ops[op](form, rec);
+    /* typed part by part: literal text and @ labels (English, as "of the Viridian Thought") are left as written, as are rec.plain slots */
+    var plain = slot === 'text' || tok.charAt(0) === '@' || (rec.plain && rec.plain.indexOf(slot) >= 0);
+    tout += (out ? glue : '') + (plain ? form : KNAMES.typed(form, rec));
     out += (out ? glue : '') + form;
     parts.push({ slot: slot, form: form, gloss: gloss, extra: extra || null }); extra = null;
   });
-  var given = parts.length ? parts[0].form : '', typed = KNAMES.typed(out, rec);
+  var given = parts.length ? parts[0].form : '', typed = tout;
   return { name: out, typed: typed, key: KNAMES.key(typed), given: given, gloss: parts.filter(function (p) { return p.gloss; }).map(function (p) { return p.gloss; }).join(' + '),
     parts: parts, culture: culture, sex: sex, rank: rank, pattern: pat.note || pat.p };
 };

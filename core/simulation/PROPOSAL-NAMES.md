@@ -58,7 +58,7 @@ priests and peasants) and two peoples can name one way (Yuni and the Geomancers)
 | `islanders`, `islanders_w` | `islanders`, `ring_sea_mariners` (in part) | Sikau (east), Hikau (west) | page | words; a grandparent's name passed down | *o* (belonging) + father or home island |
 | `xanadu` | `xanadu`, `xanadu_expats` (in part) | Xanadui | page | two names: an Ancient name and a word | no surname; *Sar-*; family names only for the Sultan's line and merchant houses |
 | `yuni` | `yuni`, `geomancers` | Yuni speech | page | Ancient names, clipped *-o / -i* | a clipped Ancient surname; oligarchs keep their office-door families |
-| `historians` | `historians` | the Historians' English | page | names in religion | *Brother / Sister*, the house |
+| `historians` | `historians` | the Historians' English | page | names in religion: Ancient chroniclers and near and far eastern sages | *Brother / Sister*, the house |
 | `dalab` | `dalabites`, `giants` | high and low tongue | page | priests: a lab title + a given name; others: Ancient names, creole | *Da-* + trade; Giants by batch |
 | `zeijani` | (none yet) | Zeijani | page | words: sentence names | *ṣinim / dāṭarum* + father |
 | `ashnomads` | (none yet) | ash nomad (Andarū) | page | the same, softened | *sini / dātaru* + father |
@@ -89,10 +89,17 @@ priests and peasants) and two peoples can name one way (Yuni and the Geomancers)
 | `yonni` | `yonni` | Yonni-Zāg | scoped | Ancient names: twins share a root (*-a / -ē*) | an epic byname or the brand; men *-sōnna* after the mother; the Lone-Born |
 | `dzagh` | (none yet) | Vardzi-Ena | thin | Ancient names | the house in *-tsoni* (*proposed*) |
 | `frogmen` | `frogmen` | croak-roots | thin | croak-roots | none |
-| none | `lizardmen`, `screamers`, `hush_kin`, `sasquatch` | no spoken names | none | | section 3.6 |
-| none | `tiguantin` | (no tongue yet: Quechua-flavoured place names only) | none | | question 7.12 |
+| `lizardmen` | `lizardmen` | thought-signs (rendered) | settled | one name per mind, kept across bodies | the caste as a time of day; the body count |
+| `screamers` | `screamers` | (no speech) | settled | the captive's old name | the brood |
+| `hushkin` | `hush_kin` | Handspeak | settled | a sign name, glossed | *Sutiru-Kuran* (exonym) |
+| `sasquatch` | `sasquatch` | (no speech) | settled | the neighbours' names for them | |
+| `orders` | `xanadu` (the colour Orders) | Xanadui | settled | names in religion from the Order's colour and teaching | *Barādar / Sisaṭar*, the Order |
+| `tiguantin` | `tiguantin` | Tiguantin | THIN | Ancient names, Quechua-shaped | the home place |
+| `drumtorus` | `voth_arcologies` | Vinvolk / Rinkvolk | THIN | Ancient names, German-shaped | a house in *-mann*; the people |
+| `timpar` | `timpar_kuran` | Timpar-Kuran | THIN | words, with the mountain *k'* | the house; a crest title for house heads |
+| `nazari` | `captives_and_arena` (Nazari) | Old Nazari | THIN | Ancient names, worn | *Nazāru* |
 | by home culture | `captives_and_arena`, `hazmat_and_trades`, `ring_sea_mariners`, `bandits`, `xanadu_expats`, `northern_pass_caravaneers` | | | | cross-cutting: each person named by the culture they were born to (section 3.7) |
-| none | `ancients_valley`, `valley_mutants`, `cyber_liches`, `cyberliches`, `extraplanar` | | | | monsters and revenants: a title, not a name (question 7.13) |
+| `monsters` | `ancients_valley`, `valley_mutants`, `cyber_liches`, `cyberliches`, `extraplanar` | (titles) | settled | a title from what it is | liches and revenant Heirs keep their old Ancient name under it |
 
 ## 3. The rules, culture by culture
 
@@ -146,7 +153,7 @@ An **outsider** is *Auhlandarh* said in full, *au'hla* as an insult. Tzintzun hi
 for the sun and the son together (*proposed*).
 
 **Drum and Torus (the Vinvolk and the Rinkvolk).** Each has its own dialect, an Izani name and a Vothic one (LORE 6.12). Their dialect is not
-on the tongues page; until it is, they name as Chichani clients (question 7.12).
+on the tongues page; until it is, they are named from thin rules read off their canon names (section 3.6).
 
 **The Shumari.** Akkadian and Japanese: emphatics, *th > š*, *l > r*, clusters broken by *u*, geminate stops, mimation worn to *-n*. **Caste is
 grammar and therefore in every name** (canon): Sword-Caste *-šu*, Hearth-Caste *-ra*, Ordeal-Cadet *-ko*, Outlander *-no*. **Structure:** house
@@ -219,7 +226,7 @@ it; the demo checks 200 names for it. They say *one*, never *I*.
 
 **Hayrant (the Utari-Kuran chain).** Ainu-shaped: no voiced stops, *l > r*, clusters broken, the verb last. A given name of one or two words
 and the clan in *-kuran* (*Hueru-sutar Timpar-kuran*). Hueru-Kuran whalers already have names in `41-fcove-names.js`; Timpar-Kuran houses
-feud over **crest titles**, which would be their names' third part (question 7.12).
+feud over **crest titles**, which a house head carries as a third part (section 3.6).
 
 **Matok (the northern traders).** A sound survives if two of the three parent tongues have it, so a trader's home name is worn to Matok
 (Izani *Rroberta* > *Robata*) and given a road name (*Viliamu Toku*, William the Talker).
@@ -243,15 +250,21 @@ Ancients' names clipped the Australian way (*Robbo*, *Shazza*, *Kaidi*). **Every
 the office doors their founders held**, as *Emmo* is "Emeritus" from the oldest office doors: *Kaidi of the Survo*, *Dommi of the Libbo*. The
 Geomancers are culturally Yuni and name the same way.
 
-**The Monks of History.** The most careful English in the crater. The one monk on record is *Lu-Tze*, a monk's name from an Ancient book.
-**Structure (*proposed*):** a monk takes a **name in religion from the Ancient record**: a chronicler or historian (*Brother Bede*, *Sister
-Murasaki*) and the house (*of Longsong*). Oidong-born juniors address superiors with the Xanadui *Sar*.
+**The Monks of History.** The most careful English in the crater. The one monk on record is *Lu-Tze*, which is Laozi as an Ancient book
+spelled him. **Names in religion** (**settled**, the owner 2026-11-30): a monk takes the name of a chronicler or historian from the Ancient record, or of one of the **near
+and far eastern sages** the Order favours (*Brother Bede*, *Sister Murasaki*, *Brother Laozi*, *Brother Zhuangzi*, *Brother Avicenna*, *Sister Ban
+Zhao*, *Sister Rabia*), and the house (*of Longsong*). Oidong-born juniors address superiors with the Xanadui *Sar*.
+
+**Xanadu's colour Orders** (**settled**, the owner 2026-11-30) take names in religion from their own colour and teaching, in Xanadui: *Barādar* (brother) or *Sisaṭar*
+(sister), a word of the Order, and the Order: *Barādar Saṭorm, of the Violet Storm* (storm); *Sisaṭar Ḍarīm, of the Azure Dream* (dream);
+*Barādar Rūṭ, of the Viridian Thought* (root); the White Lily's mercy and snow, the Flashing Eye's light and glass, the Beacon's flame, the
+Iridescent's opal and prism. Demo id `orders`.
 
 **The Sultanate of Xanadu (Xanadui).** Nepali and Persian: retroflex *ṭ ḍ*, *f > ph*, *v, w > w*, *h > x*, *k > q* before *o u*, *z > j*, *s-*
 clusters broken, final *-n* a nasal vowel, case suffixes. **Two names, no surname** (**settled**, the owner 2026-11-30), Tibetan-fashion: an Ancient name so worn and a
 word-name (*Roj Ghol*, Rose Gold; *Wikṭar Sitār*, Victor Star; *Ḍāyanā Ḍhom*). A courtier takes *Sar-*; only **the Sultan's line**
 (*Sar-Wikṭoriyā Rishtowar-āl*) and **the merchant houses** (*the Golden Tears*, canon) have a family name. Sultans take regnal numbers
-(*Rishtowar VII*, canon). The eight colour Orders' monks would take names in religion (question 7.11).
+(*Rishtowar VII*, canon). The colour Orders' monks take names in religion (below, with the Monks of History).
 
 **The Glaziers of Opal Valley.** Tungang words, Xanadui grammar (canon): a Tungang given name said in Xanadu's mouth (*Peera > Pīrā*) and
 the father in *-ab* (*Arṭhā Pīrā-ab*).
@@ -376,12 +389,32 @@ dual throne are *Khārth-Kandē* and *Fīld-Kandē* (canon).
 already have generators** (`tools/names/crook_ria.py`, `settlements/fleetborn-cove/src/41-fcove-names.js`); the proposal keeps them and moves
 their data into the same record shape when the module is built (their samples are in section 6).
 
-### 3.6 Peoples with no spoken names
+### 3.6 Peoples with no spoken names, the unwritten tongues, and the monsters
 
-**No spoken names.** The **Lizardmen** are reborn with their memories, nearly silent, speaking by tonal hissing and projected thought; the
-**Screamers** have no speech; the **Hush-Kin** sign; the **Sasquatch** have none. For these the record should hold what others call them, in
-the speaker's own tongue (a Tungang says *Lizzad*), and, for the Lizardmen, one name per *mind*, kept across bodies, with the body's count
-(*proposed*; question 7.10). The Hush-Kin's sign names would be glossed descriptions (*the one who taps twice*).
+**No spoken names** (**settled**, the owner 2026-11-30).
+- **The Lizardmen** are reborn with their memories, nearly silent, speaking by tonal hissing and projected thought. **One name per mind**,
+  kept across its bodies: a thought-sign, never spoken, which a label renders as its gloss in the viewer's tongue; then the **caste as a time of
+  day**, and the body it wears now: *Slow-Ember, High-Noon caste, fifth body*. The castes: **Dawn** the Tenders (of the hatchlings), **Morning** the
+  Makers, **High-Noon** the Line warriors, **Low-Sun** the Drovers, **Dusk** the Interpreters (between minds), **Midnight** the Bulwarks (the wall at
+  the darkest hour). The sim keeps the mind's id across rebirths and only raises the body count.
+- **The Screamers** keep the captive's old name, which others still use, and add the brood that took them: *Uan Eeron of the Howl-Culm brood*.
+- **The Hush-Kin** have **sign names**, shown as a glossed description: *Taps-Twice*, *Bell-Under-Hand*; outsiders call them *Sutiru-Kuran*.
+- **The Sasquatch** go by what the neighbours call them: *Ïsnoo-Beer* (snow-bear, Khaayken), *Owd Shaggy* (Fellgang), *Grey-Back* (the Silent Moot).
+
+**The unwritten tongues** are named from **thin rules, flagged** (**settled**, the owner 2026-11-30), each list marked THIN and redone when the tongue is written:
+- **Drum and Torus** (the Vinvolk, the Rinkvolk): rules read off the two canon names (*wind > vin*, *ring > rink*, *folk > volk*): *w, f > v*, a
+  final voiced consonant unvoiced, *th > d*; German-shaped. *Valter Vintmann of the Vinvolk*, *Margret Rinkmann of the Rinkvolk*.
+- **Tiguantin** (the Guari highlanders): Quechua-shaped, *b d g > p t k*, *e o > i u*, *f > p*, *v > w*, clusters broken: *Pitir of Qoripata*,
+  *Kilara of Qoripata*.
+- **The Timpar-Kuran**: Hayrant's chain with the mountain *k'*, and the **crest titles** their houses feud over: *Sutar-k'orut of Sida-K'uran,
+  holder of the Repen-K'urest* (the Raven Crest).
+- **The Nazari** (Nazar is a ruin; its people are slaves, escapees and freedmen): Old Nazari as the Shumari tab's cognate table has it,
+  emphatics, *th > š*, a final *-u*: *Ṭūmasu Nazāru*. A Nazari in Voth or Shumar takes that culture's slave or cadet name on top.
+- **Not yet possible:** Korona's home tongues, the Hill People and the Arch Tribes have no people or tongue on record yet (the owner: the Hill
+  People's "people and aesthetic are still to be decided"). They stay unnamed, or in the Hum for Korona, until they are.
+
+**Monsters and revenants** (**settled**, the owner 2026-11-30) carry a **title** from what they are (*a Spliced Harvester*, *a Crusher-Thrall*, *an Accretion-Ring Djinn*,
+*the Seven-Mask Chorus*); **the liches and the revenant Heirs keep their old Ancient name under it**: *the Voltaic Arc-Lich, once Marcus Ilyin*.
 
 ### 3.7 Across cultures: slaves, captives, outsiders, borrowings
 
@@ -650,14 +683,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Sister Anna of Longsong** | Anna Komnene + the mother house | woman | `sister anna of longsong` |
+| **Sister Pepys of Longsong** | a diarist + the mother house | woman | `sister pepys of longsong` |
+| **Sister Rabia of Keepwell** | a near-eastern mystic (Rabia of Basra) + the field house | woman | `sister rabia of keepwell` |
 | **Sister Murasaki of Keepwell** | a chronicler of a court + the field house | woman | `sister murasaki of keepwell` |
-| **Sister Anna of Keepwell** | Anna Komnene + the field house | woman | `sister anna of keepwell` |
-| **Brother Bede of Longsong** | name in religion: a chronicler of the Ancient record + the mother house | man | `brother bede of longsong` |
+| **Brother Froissart of Longsong** | a chronicler + the mother house | man | `brother froissart of longsong` |
 | **Brother Bede of Keepwell** | name in religion: a chronicler of the Ancient record + the field house | man | `brother bede of keepwell` |
-| **Brother Gibbon of Longsong** | a historian + the mother house | man | `brother gibbon of longsong` |
-| **Sister Pepys of the Dalab chapter** | a diarist + a chapterhouse | woman | `sister pepys of the dalab chapter` |
-| **Sar Sister Pepys of Keepwell** | a diarist + the field house | oidong, woman | `sar sister pepys of keepwell` |
+| **Brother Khaldun of Longsong** | Ibn Khaldun + the mother house | man | `brother khaldun of longsong` |
+| **Sister Murasaki of the Dalab chapter** | a chronicler of a court + a chapterhouse | woman | `sister murasaki of the dalab chapter` |
+| **Sar Sister Ban Zhao of Keepwell** | a far-eastern historian + the field house | oidong, woman | `sar sister ban zhao of keepwell` |
 
 #### Dalab (Dalab (high and low); `dalab`)
 
@@ -1062,6 +1095,136 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Sān-win Tōng-Hau** | sun + wind + a nation (canon) |  | `sanwin tonghau` |
 | **Té-lǒ Sī-Hau** | tepui; table + road + a nation (canon) |  | `telo sihau` |
 
+#### Xanadu's colour Orders (Xanadui (the colour Orders); `orders`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Barādhar Phalem, of the Beacon**<br>page: Barādar Phalem, of the Beacon | brother (br- broken, th > d) + flame + the Order of the signal fires | man | `baradhar phalem of the beacon` |
+| **Barādhar Satorm, of the Violet Storm**<br>page: Barādar Saṭorm, of the Violet Storm | brother (br- broken, th > d) + storm + the martial Order | man | `baradhar satorm of the violet storm` |
+| **Barādhar Rūt, of the Viridian Thought**<br>page: Barādar Rūṭ, of the Viridian Thought | brother (br- broken, th > d) + root + the Order of the tea and the mind | man | `baradhar rut of the viridian thought` |
+| **Barādhar Āi, of the Flashing Eye**<br>page: Barādar Āi, of the Flashing Eye | brother (br- broken, th > d) + eye + the Order of seeing | man | `baradhar ai of the flashing eye` |
+| **Sisatar Lāit, of the Flashing Eye**<br>page: Sisaṭar Lāiṭ, of the Flashing Eye | sister (st broken) + light + the Order of seeing | woman | `sisatar lait of the flashing eye` |
+| **Barādhar Rūt, of the Viridian Thought**<br>page: Barādar Rūṭ, of the Viridian Thought | brother (br- broken, th > d) + root + the Order of the tea and the mind | man | `baradhar rut of the viridian thought` |
+| **Sisatar Āi, of the Flashing Eye**<br>page: Sisaṭar Āi, of the Flashing Eye | sister (st broken) + eye + the Order of seeing | woman | `sisatar ai of the flashing eye` |
+| **Sisatar Phalem, of the Beacon**<br>page: Sisaṭar Phalem, of the Beacon | sister (st broken) + flame + the Order of the signal fires | woman | `sisatar phalem of the beacon` |
+
+#### The Lizardmen (thought-signs (rendered); `lizardmen`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Cold-Sun, Morning caste, eleventh body** | a thought-sign + the Makers + an old mind |  | `coldsun morning caste eleventh body` |
+| **Slow-Ember, High-Noon caste, fifth body** | a thought-sign + the Line warriors |  | `slowember highnoon caste fifth body` |
+| **Inward-Spiral, Dusk caste, fourth body** | a thought-sign, as their script reads + the Interpreters, between minds |  | `inwardspiral dusk caste fourth body` |
+| **Cold-Sun, Low-Sun caste, fourth body** | a thought-sign + the Drovers |  | `coldsun lowsun caste fourth body` |
+| **Slow-Ember, High-Noon caste, eleventh body** | a thought-sign + the Line warriors + an old mind |  | `slowember highnoon caste eleventh body` |
+| **Long-Hiss, Low-Sun caste, fifth body** | a thought-sign + the Drovers |  | `longhiss lowsun caste fifth body` |
+| **Coiled-Root, Dusk caste, third body** | a thought-sign + the Interpreters, between minds + reborn twice |  | `coiledroot dusk caste third body` |
+| **Coiled-Root, Dawn caste, fifth body** | a thought-sign + the Tenders, of the hatchlings |  | `coiledroot dawn caste fifth body` |
+
+#### The Screamers ((no speech); `screamers`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Kassandra of the Howl-Culm brood** | the old name (Yonni) + a brood (canon) |  | `kassandra of the howlculm brood` |
+| **Pitr Valtrsn of the Howl-Culm brood** | the old name (Republic) + a brood (canon) |  | `pitr valtrsn of the howlculm brood` |
+| **Uan Eeron of the Howl-Culm brood** | the old name (Tungang) + a brood (canon) |  | `uan eeron of the howlculm brood` |
+| **Kassandra of the Rust-Skull brood** | the old name (Yonni) + a brood (canon) |  | `kassandra of the rustskull brood` |
+| **Pitr Valtrsn of the Scald-Mist brood** | the old name (Republic) + a brood (canon) |  | `pitr valtrsn of the scaldmist brood` |
+| **Ix Mēri of the Scald-Mist brood** | the old name (Jimjam) + a brood (canon) |  | `ix meri of the scaldmist brood` |
+| **Ḥarī ṣan Awin of the Scald-Mist brood** | the old name (Dasrī) + a brood (canon) |  | `hari san awin of the scaldmist brood` |
+| **Ḥarī ṣan Awin of the Rust-Skull brood** | the old name (Dasrī) + a brood (canon) |  | `hari san awin of the rustskull brood` |
+
+#### The Hush-Kin (Handspeak (sign names, glossed); `hushkin`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Brushes-Brow** | a sign name |  | `brushesbrow` |
+| **Fist-Opens** | a sign name |  | `fistopens` |
+| **Two-Rising** | a sign name: two fingers lifted |  | `tworising` |
+| **Bell-Under-Hand (Sutiru-Kuran)** | a sign name: the 440 bell + the Still-Clan: what the Utari-Kuran call them (canon) |  | `bellunderhand sutirukuran` |
+| **Two-Rising (Sutiru-Kuran)** | a sign name: two fingers lifted + the Still-Clan: what the Utari-Kuran call them (canon) |  | `tworising sutirukuran` |
+| **Fist-Opens** | a sign name |  | `fistopens` |
+| **Thumb-Over-Heart** | a sign name |  | `thumboverheart` |
+| **Fist-Opens** | a sign name |  | `fistopens` |
+
+#### The Sasquatch ((no speech: the neighbours' names); `sasquatch`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Long-Stride** |  |  | `longstride` |
+| **Owd Shaggy** | old shaggy: what the Fellgangs call one |  | `owd shaggy` |
+| **Long-Stride** |  |  | `longstride` |
+| **Grey-Back** | what traders at the Silent Moot call one |  | `greyback` |
+| **Grey-Back** | what traders at the Silent Moot call one |  | `greyback` |
+| **Biiŋ-Beer** | wind-bear (Khaayken) |  | `biingbeer` |
+| **Quartz-Hand** | for the quartz tallies it brings to the Moot |  | `quartzhand` |
+| **Ïsnoo-Beer** | snow-bear: what the Khaayken call one |  | `isnoobeer` |
+
+#### Drum and Torus (thin) (Vinvolk / Rinkvolk (THIN); `drumtorus`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Margret Dekmann of the Vinvolk** | Margaret + deck-man: a house of the Drum + of Drum (canon) | woman | `margret dekmann of the vinvolk` |
+| **Vendi Vintmann of the Rinkvolk** | Wendy + wind-man + of Torus (canon) | woman | `vendi vintmann of the rinkvolk` |
+| **Margret Rinkmann of the Rinkvolk** | Margaret + ring-man: a house of the Torus + of Torus (canon) | woman | `margret rinkmann of the rinkvolk` |
+| **Valter Vintmann of the Vinvolk** | Walter (w > v) + wind-man + of Drum (canon) | man | `valter vintmann of the vinvolk` |
+| **Vendi Rinkmann of the Rinkvolk** | Wendy + ring-man: a house of the Torus + of Torus (canon) | woman | `vendi rinkmann of the rinkvolk` |
+| **Vreda Rinkmann of the Vinvolk** | Freda + ring-man: a house of the Torus + of Drum (canon) | woman | `vreda rinkmann of the vinvolk` |
+| **Vredrik Tendermann of the Rinkvolk** | Frederick (f > v) + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `vredrik tendermann of the rinkvolk` |
+| **Hennrik Tendermann of the Rinkvolk** | Henry + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `hennrik tendermann of the rinkvolk` |
+
+#### Tiguantin (thin) (Tiguantin (THIN); `tiguantin`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Puli of Chakipunku** | Polly + a highland place (proposal) | woman | `puli of chakipunku` |
+| **Kilara of Qoripata** | Clara (cl- broken) + a highland place (proposal) | woman | `kilara of qoripata` |
+| **Pitir of Qoripata** | Peter (e > i) + a highland place (proposal) | man | `pitir of qoripata` |
+| **Pirank of Qoripata** | Frank (f > p, fr- broken) + a highland place (proposal) | man | `pirank of qoripata` |
+| **Kilara of Qoripata** | Clara (cl- broken) + a highland place (proposal) | woman | `kilara of qoripata` |
+| **Pirank of Umapampa** | Frank (f > p, fr- broken) + a highland place (proposal) | man | `pirank of umapampa` |
+| **Rupirtu of Umapampa** | Robert (b > p, o > u) + a highland place (proposal) | man | `rupirtu of umapampa` |
+| **Rupirtu of Qoripata** | Robert (b > p, o > u) + a highland place (proposal) | man | `rupirtu of qoripata` |
+
+#### The Timpar-Kuran (thin) (Timpar-Kuran (THIN); `timpar`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Hay-timpar of Repen-K'uran** | high + timber + the raven clan |  | `haytimpar of repenkuran` |
+| **Sip-hay of the Timpar-K'uran** | ship + high + the timber-clans (canon) |  | `siphay of the timparkuran` |
+| **Sip-hay of Sida-K'uran** | ship + high + the cedar clan |  | `siphay of sidakuran` |
+| **Sutar-k'orut of Sida-K'uran** | star + gold + the cedar clan |  | `sutarkorut of sidakuran` |
+| **Hay-timpar of the Timpar-K'uran** | high + timber + the timber-clans (canon) |  | `haytimpar of the timparkuran` |
+| **Sutar-hay of Sida-K'uran** | star + high + the cedar clan |  | `sutarhay of sidakuran` |
+| **Terenca of Sida-K'uran holder of the Repen-K'urest** | stranger + the cedar clan + the Raven Crest (crest > k'urest, the cluster broken) | noble,  | `terenca of sidakuran holder of the repenkurest` |
+| **K'orut of Repen-K'uran holder of the Hueru-K'urest** | gold + the raven clan + the Whale Crest | noble,  | `korut of repenkuran holder of the huerukurest` |
+
+#### The Nazari (thin) (Old Nazari (THIN); `nazari`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Sūsanu Nazāru**<br>page: Ṣūsanu Nazāru | Susan + a Nazari (canon) | woman | `susanu nazaru` |
+| **Tūmasu Nazāru**<br>page: Ṭūmasu Nazāru | Thomas + a Nazari (canon) | man | `tumasu nazaru` |
+| **Dābidu Nazāru** | David (v > b, + u) + a Nazari (canon) | man | `dabidu nazaru` |
+| **Sūsanu Nazāru**<br>page: Ṣūsanu Nazāru | Susan + a Nazari (canon) | woman | `susanu nazaru` |
+| **Pītaru Nazāru**<br>page: Pīṭaru Nazāru | Peter + a Nazari (canon) | man | `pitaru nazaru` |
+| **Sāra Nazāru**<br>page: Ṣāra Nazāru | Sarah + a Nazari (canon) | woman | `sara nazaru` |
+| **Rubartu Nazāru** | Robert + a Nazari (canon) | man | `rubartu nazaru` |
+| **Tūmasu Nazāru**<br>page: Ṭūmasu Nazāru | Thomas + a Nazari (canon) | man | `tumasu nazaru` |
+
+#### Monsters and revenants ((titles); `monsters`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **the Seven-Mask Chorus** | what it is |  | `the sevenmask chorus` |
+| **an Accretion-Ring Djinn** | what it is |  | `an accretionring djinn` |
+| **a Crusher-Thrall** | what it is |  | `a crusherthrall` |
+| **a Spliced Harvester** | what it is |  | `a spliced harvester` |
+| **the Seven-Mask Chorus** | what it is |  | `the sevenmask chorus` |
+| **the Pharaonic Reliquary-Lich, once Celeste Okonkwo-Hale** | a lich + the Ancient name it bore | revenant,  | `the pharaonic reliquarylich once celeste okonkwohale` |
+| **the Alchemical Rebreather-Lich, once Celeste Okonkwo-Hale** | a lich + the Ancient name it bore | revenant,  | `the alchemical rebreatherlich once celeste okonkwohale` |
+| **the Revenant Heir, once Evelyn Strand** | a dead Heir walking + the Ancient name it bore | revenant,  | `the revenant heir once evelyn strand` |
+
 #### The Fleet-born (cFlīt-qBōn) (the existing `tools/names/crook_ria.py`, seed 1)
 
 | Name | Built from |
@@ -1114,14 +1277,14 @@ Yusar's handles, the Rian, Külaneva, Yonni and Mōlü-che briefs (all now draft
 8. ~~Dalab~~ **Priests take lab titles** (*Doctor Margaret*, *Supervisor Thomas*); the Giants are named by batch.
 9. ~~Dilihan and the Islanders~~ **Both yes**: Dilihan's people carry the birth-day; Islander names pass down from the grandparents.
 
-**Peoples still without rules**
-10. **The nameless.** Lizardmen (one name per mind, across rebirths?), Screamers (do captives keep their old names?), the Hush-Kin (sign names),
-    the Sasquatch. What should an NPC label show for them?
-11. **The Orders.** Do the History Monks take names in religion from the Ancient record (*Lu-Tze* is one)? And Xanadu's eight colour Orders?
-12. **Tongues not yet written:** Drum and Torus (the Vinvolk and the Rinkvolk), Tiguantin, the Timpar-Kuran's crest titles, Korona's home
-    tongues, Nazari, Dzagh-Vardzi beyond one line, the Hill People and the Arch Tribes. Settle these before their lists, or name them from thin
-    rules for now?
-13. **Monsters and revenants** (`ancients_valley`, `valley_mutants`, the liches, `extraplanar`): names or titles?
+**Peoples still without rules** (settled 2026-11-30)
+10. ~~The nameless~~ **Lizardmen**: one name per mind, its caste as a time of day (Dawn to Midnight), its body count. **Screamers** keep the
+    captive's old name; **Hush-Kin** sign names, glossed; **Sasquatch** the neighbours' names.
+11. ~~The Orders~~ **Both**: the Monks of History take chroniclers' names and the near and far eastern sages'; the colour Orders take names
+    from their colour and teaching, in Xanadui.
+12. ~~Tongues not yet written~~ **Thin rules, flagged**, redone when each tongue is written (Drum and Torus, Tiguantin, the Timpar-Kuran, the
+    Nazari drafted; Korona's home tongues, the Hill People and the Arch Tribes wait for their people to be decided).
+13. ~~Monsters~~ **Titles**, with the old Ancient name kept by the liches and revenant Heirs.
 
 **New with this revision**
 14. **Boruntun's typed spelling** turns *ı* into *y* and the consonant *y* into *j* (*Fayırsıkayt > Fajyrsykajt*). Keep that, or leave *ı* as the
