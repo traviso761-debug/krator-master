@@ -1598,9 +1598,9 @@ bowl-tune.js`, no longer `tbd`); the plan's ~7,860 is the older figure. **Arcbea
 its gorge in the arachnoid canyons, px 1120,190 (`openworld/catch-bowl/PLAN-SITES.md` 7c; its carve and road are still
 to do). `openworld/SITES.json` names the site Eidolon.
 
-## 5.1 edit 41 (2026-11-29): seven cold nights, the page budget, a stale test
+## 5.1 edit 42 (2026-11-29): seven cold nights, the page budget, a stale test
 
-- `edit_541_cold_nights.py` (raster only): 7 crater-floor cells from edit 37 (Ricochet Peaks, x 1132-1133 and 1462-1470,
+- `edit_542_cold_nights.py` (raster only): 7 crater-floor cells from edit 37 (Ricochet Peaks, x 1132-1133 and 1462-1470,
   y 1542-1558) had their coldest night `tl` at the -89 C airless floor under a -17 to -25 C cold month. Each now takes
   the cold-night offset of its valid neighbours (tl -28 to -37 C). test_smodel's "th and tl on every land cell" check
   passes.

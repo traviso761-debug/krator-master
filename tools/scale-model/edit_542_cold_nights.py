@@ -1,4 +1,4 @@
-"""5.1 edit 41 (2026-11-29): the coldest nights clamped to -89 C on seven of edit 37's crater-floor cells, given back.
+"""5.1 edit 42 (2026-11-29): the coldest nights clamped to -89 C on seven of edit 37's crater-floor cells, given back.
 
 test_smodel's "th and tl on every land cell" found 7 land cells (Ricochet Peaks, x 1132-1133 and 1462-1470, y 1542-1558,
 4.85-5.98 km) whose coldest night `tl` sat at the raster's floor (-89 C, the airless value) under a cold month of
