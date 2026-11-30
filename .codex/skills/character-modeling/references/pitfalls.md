@@ -49,6 +49,10 @@ area you are about to change.
 
 ## 3. Clothing fit and clipping
 
+- **Check the measuring tool before tuning against it** → `shots.py` and `garment_audit.py` stepped the cloth 2 s from `max(0, t - 2)` and then snapped the skeleton to `t`, so for any `t` under 2 the cloth was from another moment of the stride. Rounds of tuning and every shot the owner judged held that error. A clip wraps: start `t - 2` back round the loop. When a fix moves nothing at all, suspect the picture first.
+- **A leg through the back of a robe in a run** → the shin kicked straight back pierces the sheet, and a push out of a capsule only opens a collar round it. No padding helps. Take the cloth over the limb: points on the leg set how far out from the body's axis the cloth must reach at their bearing, the rows below hanging from them, the rows above running to the waist (`pushOut`, the hull). Along the axis's radius, so a front seam stays shut.
+- **Two tiers of one garment in stripes** → they were clamped to one radius, and more padding moves both. Use a smooth maximum and feed it the rest radius, not where the chains swung.
+- **A piece with no chains parting or lifting with the legs** → it is skinned to them: hang it from the hips (`skirt_weights(rigid=True)`) and stand it up against the pelvis's tilt, measured from the hips' joint, not the spine, or posture reads as a tilt. `mpfb_build --only` cannot re-export a library piece.
 - **Skin through a garment that has no delete group** → cast rays out and in from the skin (`covered()`) to derive
   one; for tops with a partial group, union the ray result in (shoulders and chest came through T-shirts).
 - **Knees and the crotch seam through loose library trousers** (cargo trousers in a crouch, a lunge, a roll) → tint the
@@ -58,6 +62,11 @@ area you are about to change.
   Garments settled to the body are not exempt: the made cultures' trousers showed the same knees in a crouch, so every
   legged item takes the cover (`legged_trousers`). Diff the red shots before and after on a magenta background: red
   gone is the fix, new magenta would be a hole the wider cover opened.
+- **A hole beside the arm at a sleeve's edge with the arm overhead** (the stretch, a climb, a two-handed parry) → shot
+  on magenta, the hole shows the background, and with the hide off it fills with skin: the top's hide reached right up
+  to the sleeve's opening, which lifts off the arm. Hide no skin within 4 cm of the opening out on the arm (6 cm put the
+  deltoid through the tee's shoulder), and draw garments on both sides: library tops are one-sided in their glTFs, so
+  the sleeve's inside was missing too (Godot's push shader was already `cull_disabled`: check both twins draw alike).
 - **A nipple through a T-shirt** (the man's, in the idles) → the base's nipples are a primitive of their own
   (`Human.nipple`), drawn over the skin: no hide reaches them. Hide such a part when an item hides all the skin under it
   (`hide_parts`). Draw the garments hidden and the hide on (A-pose, front and back) to see every such leftover at once.
@@ -77,7 +86,18 @@ area you are about to change.
 - **Knees through skirts when sitting** → keep the knees inside; layered tiers for long outer sheets.
 - **Hair through hats** → hats that cover hair carry a COVERS_HAIR flag and hide the hair; tall hats clear the crown
   (height at least the highest hit on the scalp plus 1.5 cm).
-- **Hood open over the crown** → narrow the face opening above the brow.
+- **Hood open over the crown** (a slit of scalp from the brow to the crown; it kept coming back) → the hood is an
+  open grid whose two edges meet at the front above the face opening; a smoothing pass run as "open" gives each edge
+  one lateral neighbour and draws it back to its own side. Weld the two edge columns on every row where the opening
+  is shut (`tools/garments/types/headgear.py` `hood`, 2026-11-15). Narrowing the opening does not fix it. Check a
+  hood from above (`shots.py` pitch 0.45 and 0.9), not only from the front at eye level, where the slit hides.
+  **Checked at build time since 2026-11-16:** `assemble_garment` runs `check_open_seams` (`tools/garments/core.py`,
+  Check #10) on every head piece and fails one whose open part has two or more rows ending a little short of closing
+  (over 1 mm, under a tenth of the row's length) with no closed row above them: an opening that never shuts before
+  the crown. A slot that tapers shut under a closed crown passes. A new hood, cowl, coif or veil either welds its edges where the
+  opening is shut, is built as a closed grid, or sets `slit_ok = True` on a slit cut on purpose. The check sees a
+  part's own grid: a gap between two separate parts (a cap that does not reach its cowl) still needs the shot from
+  above.
 - **Toes through boots, a disc at the heel** → a shaft plus a capped foot tube, the heel found by ray.
 - **Sleeves ballooning** (a straight shoulder-to-hand line leaves a bent arm) → loft along an elbow path; test against
   a torso-only collision set so the A-posed arms don't catch.
@@ -149,6 +169,38 @@ area you are about to change.
   (0.60, 0.12, 0.005), its maroon (0.18, 0.025, 0.03). Deepening by eye in the palette's numbers barely moves it.
 - **A people's strangers in another people's hair** → `styles` are only preferred (three in four); `style_share: 1` in
   peoples.json keeps them to their styles (the Order: cropped men, women to a bob).
+- **Trousers in lozenges through a coat, a calf through a court skirt, even at the A-pose** → switch the push off first: here
+  every fault went to zero, so the fit was clean and the push made the gap. A push outward cannot bare what lies under a
+  closed surface, so look for a fold or a parted seam. Two causes, each found by switching one rule off at a time over
+  all 66 outfits: "deep" was measured from the padded radius, so after `PAD_OVER` (5.5 cm out) ordinary cloth round a leg
+  counted as deep and the mirror folded the tube's inner half onto its outer; and a full pad standing still held an open
+  robe's panels off the thigh, so they parted at the seam. Deep is now measured from the bare limb on a hanging leg, and
+  the pad comes in with the stride. Wider padding would have made both worse.
+- **Tune a rule across the whole wardrobe, not on the outfit in the shot** → each of six tries here looked right on the
+  case it was made for. Mirroring by the cloth's own normal cleaned the A-pose and nearly tripled skin in a walk; a pad
+  per limb doubled trousers through tops in a run (the leg a runner stands on took none); and the bare-limb test bared the
+  Yuni boubou at rest, which the old bug had been hiding. `tools/garment_audit.py` counts them in ten minutes: run it
+  before believing a fix, and shoot the regressions it names, some of which are only the same patch a little larger.
+- **Cloth that ignores every change to its chains: a staircase down a skirt, worst on the body with the most posture** → measure each chain bone's world position against its particle before tuning anything. Here bones stood up to 30 cm off at an idle: the offset
+  came from the postured rest, the rotation from a frame built on the A-pose's. Set each joint on its particle. Every rule tuned before that was tuned against the wrong surface: the slits, the padding and more were re-judged after it, and the slits came out.
+- **A slit that gapes, tears and flies out like wings, with fine numbers** → pixel counts fell 84% while the shots got worse: shoot it. Switch stages off first: the lips' ties made no
+  difference, and with the push off the slit was clean. The leg is meant to leave through a slit, so do not push the cloth below its top off the legs (as a garment of flaps), and start it high
+  enough that the thigh does not tear through just above it (24 cm above the knee here; 10 cm tore).
+- **A rest-relative push reads well and fails** → a vertex keeping its rest clearance from each capsule leaves the fit alone, but over the wardrobe skin in a walk and trousers in a crouch doubled: rest clearance is too little
+  over trousers in motion.
+- **A rebuild in a fresh worktree loses the weave with no error** → the library's albedos are LFS pointers, and the textures came out a quarter smaller. Compare an untouched garment's GLB with its piece first (geometry
+  and weights exact, image size close); `make_garments.py` now stops on a pointer. On Windows `make_mpfb.py` writes kit.json with CRLF.
+- **Toenails standing out below a shoe's toe** (the woman, the limp, "toe bone sticking out") → the toenails are a
+  primitive of their own (`Human.toenails`) like the nipples: `HIDE_PARTS` takes both, so a shoe that hides all the
+  toes' skin hides them. A tool that rewrites `hide_parts` keeps the entries it does not derive: `make_mpfb.py hides`
+  first wiped the animal heads' lips, brows and ears, and dropped three harnesses' nipples whose hide it had not
+  changed.
+- **A hide refresh needs the manifest's GLBs, not the newest ones** → hash every candidate piece against
+  build-manifest.json and assemble a matching set from every checkout (and the published `.txt` pieces) first; garments
+  rebuilt since the last committed manifest give hides for geometry that is not shipped.
+- **Skin that is bare by design is not a fault** → a flat-colour count flagged the Dalab peasant's midriff and arms in front
+  of skirts. Colour the skin by where it is at rest, take what the A-pose shows bare as the cut, and leave out the arms,
+  the hands, the head and the feet.
 
 ## 4. Materials, alpha and textures
 
@@ -318,6 +370,33 @@ area you are about to change.
   other limbs: here they pushed legs aside, and only the JS-to-Godot joint comparison showed it.
 - Measure a pass's reach before calling it done: the joints of every clip at a few times on all six bodies, before and
   after (regressions showed in clips nobody flagged: idle 2, the pistol stances).
+- **A made clip's key poses checked on the canonical skeleton miss by 5 to 7 cm**: the posture pass bends the spine
+  forward on top of the clip, so the head is further forward on the page than in `_Rig`'s forward kinematics. Dig's lift
+  and the hammer's swing went through the bowed head although the clip's own numbers cleared it. Aim the clip for 8 cm
+  clear (a script over `_Rig` per frame: the tool's points and the hands against the skull ball and a face ball), then
+  measure on the page. Route a swing round the head: out to the side on the way up, down in front of the shoulder before
+  it swings in (a straight line between two key poses beside the head passes in front of the face).
+- **A keep-out added to a pass every clip runs reaches far past the clip it was for**: a jaw ball in bodyFix (for Chop)
+  moved the one-handed sword clips' hands 8 to 18 cm. Sweep every clip that holds a prop, page before and after (joints
+  per frame, six bodies), and switch such a pass on per clip in the data when it changes clips nobody flagged.
+- **Arms through arms** (Arms folded: each wrist 2.5 to 3 cm into the other arm) → test the forearm (elbow to wrist) only
+  against the other arm (a hand may grip the other biceps, so it never clears), at the narrow-end radii (one radius for
+  the limb overstated the wrist and the lower biceps by 2 cm), and move only the forearm in front, along the chest's
+  forward axis: the closest-point way lifted the top forearm and, about the elbow, the hand to the collarbone; forward
+  square to a folded upper arm (which points down and forward) also tilts up; and each arm pushed out of the other in
+  turn ratchets both forward frame by frame. Stand aside while both hands hold one prop (the two-hand solve owns the
+  left arm). Measure on the skinned meshes, not the capsules.
+- **A faster push for a fast clip makes other clips jump** → letting a deep push turn three times faster cleared the
+  climb's knee but jumped hands 2 to 9 cm a frame in dig, harvest and repair. Scan every clip's largest frame-to-frame
+  joint move (relative to the hips) on all six bodies, before and after; run the old page twice to see the noise.
+- **r128's `SkinnedMesh.boneTransform(i, target)` ignores the point passed in** (it reads vertex i): skin a normal by
+  the vertex's bone matrix (`boneMatrixWorld * boneInverse * bindMatrix`) yourself. A probe that offset the point along
+  the normal read zero depth everywhere.
+- **A hand baked onto the head floats after posture** → posture tips the head and keeps the upper arms' direction, so
+  the man's (larger) posture carried his head away from Confused Scratch's palm: give the clip a `face` entry (a point
+  in the head's frame) so toFace puts the palm back after posture, in both runtimes.
+- **A foot held toes-down through a swing** (Limp) → bake a floor on the foot's pitch (`derive: feet`); a walk's toe-off
+  passes it for a frame, so judge by how long a clip stays past it, not the extreme.
 - **Baking a crowd's still poses** (`src/60-crowd.js`, 2026-10-20). A figure's pieces are SkinnedMeshes on r128
   materials with `skinning: true`, so they cannot simply be drawn as InstancedMeshes: bake each vertex through its
   bones (`SkinnedMesh.boneTransform`, after `skeleton.update()`) into a plain geometry, and give it vertex colours (its
@@ -326,6 +405,22 @@ area you are about to change.
   after a play is a blend of two clips (stop the mixer and clear `fig.action` first); `traverseVisible` from a hidden
   group visits nothing (keep the baking figure visible, just off the scene); and a figure's `update(dt)` advances the
   clip by `dt * cadence`, so a frame at clip time t is `update(t / cadence)`.
+
+- **A look-at that judges "off target" by the face gives up exactly where it is needed**: Charged slash's head looked
+  115 degrees aside with the chest square on, and a cut-off on the face's angle switched the pass off there. Judge by
+  the chest's forward (a spin turns the chest away; a head turned aside does not), clamp the head's turn, let the eyes
+  make up the rest.
+- **The baked head is not the drawn head**: the retargeted clips read 20 to 40 degrees head-down in the bake and the
+  posture pass lifts them at run time. Anything that aims the head (a look-at) runs after posture, in both runtimes.
+- **MakeHuman's eyes are weighted wholly to Head**: there are no eye joints, so a gaze is a vertex turn in the eye
+  shader about each eyeball's centre (from data, offset from the head joint). three.js turns in rest space before
+  skinning; Godot's VERTEX arrives skinned, so the turn and the centres go in carried by the head (R G R^-1).
+- **"Flatten the swing", not "lower the arm"**: a captured slash that rose from hip to over the shoulder, lowered by a
+  fixed angle, cut at the waist. Squash the hand's elevation from the shoulder toward a level plane instead.
+- **Godot's `play()` of the clip already playing does not restart it**: a test that plays a one-shot twice samples
+  the idle the second time. Seek to 0.
+- **Two `@src` clips side by side swapped places** when each was inserted by counting the clips built so far; give
+  every clip a place (its source's index in the build order) and sort once.
 
 ## 7. Posture
 
@@ -383,6 +478,25 @@ area you are about to change.
 - **A two-hand grip that re-chooses its thumb side every frame flips** half a turn round the handle when the clip's hand
   passes square to it (Two-handed parry, 0.47 to 0.83 s on the man only): choose it at the hold's first frame, keep it
   for the clip. Test a hand's turn per frame, not only whether it reaches.
+- **A left hand upside down round a haft** (Overhead chop, Heavy blunt swing, Two-handed parry, 2026-11-26): the left grip
+  frame is the right's mirrored, so its +Y is the little finger's side, and "the clip's thumb side at the first frame" came
+  out either way by body and by the clip played before (that frame still blends it). Take the side from the prop: the
+  left index side toward the head, i.e. the left +Y against the right's. Then roll the hand round the haft to bend the
+  wrist least (its axis nearest the forearm's line) and give the forearm half the twist that is left: "fingers away from
+  the shoulder" wrung the wrist 160-180 degrees where the haft ran along the arm (Spear advance). Measure the twist from
+  the hand's rest turn on the forearm, not from the identity.
+- **An eased keep-out sweeps through what it avoids** (Bow aim and scan, "not fixed!"): the least clear cant switched sides
+  between frames (+30 to -20) and the eased cant crossed upright through the thigh, while the check read the cant it was
+  heading for. Try the steps on the current side first, measure at the angle drawn, hold a clear angle while the step to
+  the wanted one is blocked, and rate-limit the escape when the leg comes to it.
+- **A max over frames starts at the least value**: a thumb check `max(thumb, dot)` started at 0 could never read -1 and
+  failed every clip; and a 40-frame loop over a 39-frame one-shot measured the idle after it.
+- **A keep-out that watches capsules misses the limb's own line** (Long gun shot, round 5): the rifle's butt runs straight
+  back from the pistol grip and the clip's forearm does too, so the forearm sat in the butt on every frame while the stock
+  keep-out, watching the upper arm, read 0. Test the skinned mesh against the prop's real box once; fix it by swinging the
+  elbow about the shoulder-to-wrist line (hand and prop stay put), the lower-elbow way first, never across the obstacle.
+- **A two-bone solve keeps the clip's elbow**: Bow shot's elbow stayed up by the head. Give the solve a pole when the pose
+  has a rule (a drawn bow: back along the arrow, level), blended by the same weight as the reach.
 - **A bowl on a hanging arm goes through the forearm**: turning the palm up is not enough when the clip holds the arm
   down or back; put the wrist in front of the belly with the two-bone solve first. A cup held by the left grip frame
   can come out upside down: keep its mouth up with the wrist, except while it is at the lips.
@@ -396,6 +510,42 @@ area you are about to change.
 - **Shots are minutes, not seconds, under SwiftShader**: headless Chromium renders on the GPU with `--use-angle=d3d11
   --ignore-gpu-blocklist --enable-gpu` (`tools/lab_shots.py --gpu`).
 
+- **A prop that stands on the ground (a cart) cannot ride the hand as baked**: the same clip puts the hand 0.8 m up on a
+  short body and 1.2 on a tall one and bobs it with each step, and a few degrees of wrist tip wheels a metre away
+  through the floor. Turn the wrist so the prop stands as modelled in the figure's frame and solve the arm to a fixed
+  grip height, before the two-hand grip (which reads the bar from the hand's holder, so turn the wrist, not the mesh).
+  Where the clip stands up out of reach, bend the back in the bake.
+- **`Box3.setFromObject` over-reads a rotated prop** (r128 transforms the geometry's box, not the vertices): a level cart
+  read 7 cm under the floor. Measure vertices, or the grip's height.
+- **Rebuilding the props moves every old prop's bytes** (4 bytes of JSON and 1e-18 of float noise across machines):
+  keep the old GLBs and add only the new ones, or every prop needs republishing.
+- **A bail that turns freely about the grip comes out through the fingers** (Water plants): a hanging prop's bail lies
+  along the grip's handle axis in the fist, so it may only swing about that axis. Turn the forearm about its own length
+  until the bail lies level, bend the wrist (capped) for what the forearm cannot (the handle partly along it), then
+  swing the load about the bail.
+- **Two solutions chosen afresh each frame flip the hand** (Water plants, the round after): two forearm turns lay the
+  bail level; "the smaller" swapped as the clip turned the forearm, as a mid-frame push turned the arm between two calls,
+  and, where none levels it, as the half-turn answer wrapped past 180 degrees and the cap sent it from +1.6 to -1.6.
+  Track the frame's whole turn against the last frame's, unwrap each candidate round that reference before comparing or
+  clamping, cap how fast the whole turn changes by the clip's dt, and keep a mid-frame push from the frame before (eased
+  back). Measure the hand's world turn per frame over the whole clip on all six; the first frames and the loop's seam
+  are where it shows.
+- **A bucket in the thigh** (the short bodies): keep its body (rings about the hang axis) out of the legs' capsules widened
+  for trousers by turning the arm at the shoulder. Push along the depth-weighted sum of every point inside, off its leg
+  (the deepest point alone, between the legs of a stride, sent it from one leg to the other), never in toward the other
+  leg, and never back the way the round before went (a leg through the middle of the pail flipped it front to back).
+  The twin's test figure (another build) found the oscillation the page's six did not: run the twin's checks too.
+- **A two-handed hold's support arm across the face** (Chop: the torso turned so the left shoulder sits under the chin,
+  both hands up behind the head): the arm's line from the shoulder to the handle passes the jaw, so no swing of the elbow
+  about that line clears it, and moving the hands away from the face overstretches the arm (it falls short and the
+  hold eases back to the clip). Bring both hands down (it shortens the reach), capped by what the arm reaches, then
+  swing the elbow away from what is left. Measure the right obstacle: the chin sits 13 cm in front of the head joint and 3
+  cm below it; the skull ball does not reach it (a `jaw` face point does).
+- **A clip that holds the other hand up hikes its shoulder** (Eat: the right hand reaches to the face; bring it down to
+  the bowl and the collarbone stays up by the ear): bring the collarbone down to its rest elevation (plus a few degrees)
+  before solving the arm to its new place.
+- **The owner's left and right may be the screen's**: "R bicep into the throat" in Chop was the figure's left arm
+  (measure which limb is there before fixing the named one).
 - **Headgear gets the shoulders' weights.** MakeHuman weights a garment from the nearest skin, so a broad brim, a wing
   or an ear flap reaching down beside the neck bends with the arms (a third of one headdress's weight was on them).
   Weight everything of a head item above the neck to the Head joint; leave a hood's cowl below it alone.
