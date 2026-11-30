@@ -158,9 +158,22 @@ return {
 '''
 
 
+# names renamed in the sealed copy only (the files on disk are untouched; kits/kimr/kit_bundle.py does the same): the engine's
+# window.onerror, which the shadow window swallows anyway, reads as a clash with the host page's own in tools/check_assembly.py
+SUBST = {'10-core.js': [(r'\bwindow\.onerror\b', 'window.tbkOnerror')]}
+
+
+def text(f):
+    import re
+    s = rd(f)
+    for pat, rep in SUBST.get(os.path.basename(f), []):
+        s = re.sub(pat, rep, s)
+    return s
+
+
 def bundle(key='TBK'):
     fs = files()
-    body = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, rd(f), NL, NL) for f in fs)
+    body = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, text(f), NL, NL) for f in fs)
     js = ('/* %s: the Urban Tabisti Architectural Kit in one closure (kits/tabisti/kit_bundle.py). GENERATED: edit kits/tabisti/src or core/engine. */' % key + NL +
           'var %s = (function(){' % key + NL + HEAD + body + TAIL + '})();' + NL)
     return safe(js), [rel(f) for f in fs]

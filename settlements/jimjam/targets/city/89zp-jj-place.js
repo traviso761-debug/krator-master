@@ -1389,13 +1389,9 @@ const JJ_PLACE = (function () {
       T.rb *= Math.max(0.52, scaleK);
       if (!canPlantTree(x, z, T.crownR, 2.2, skipWayId)) return false;
 
-      const origReg = window.REGISTER;
-      if (typeof origReg === 'function') {
-        window.REGISTER = function (e) {
-          if (e && typeof e.y === 'number') e.y += JJ_GROUND.lakeY;
-          return origReg(e);
-        };
-      }
+      /* the kit registers the tree at its lake-relative height: lift what it added to REG by the lake's level after it
+         grows (rewrapping window.REGISTER for the call read as a second declaration in tools/check_assembly.py) */
+      const r0 = REG.length;
       try {
         BIO_I.cur = 'nwlow/trees';
         BIO_I.owner = [x, z];
@@ -1407,7 +1403,7 @@ const JJ_PLACE = (function () {
         BIO_I.range = null;
         BIO_I.minRange = 0;
         BIO_I.cur = null;
-        window.REGISTER = origReg;
+        for (let i = r0; i < REG.length; i++) REG[i].y += JJ_GROUND.lakeY;
       }
 
       NWLOW_I.TREES.push(T);
@@ -1533,19 +1529,13 @@ const JJ_PLACE = (function () {
     /* Pass D: Biome Understorey, Park Flower/Fern Beds, Lotus Pads & Lakeshore Reeds */
     let floorStats = {};
     if (typeof NWLOW_I.buildFloor === 'function') {
-      const origRegFloor = window.REGISTER;
-      if (typeof origRegFloor === 'function') {
-        window.REGISTER = function (e) {
-          if (e && typeof e.y === 'number') e.y += JJ_GROUND.lakeY;
-          return origRegFloor(e);
-        };
-      }
+      const rFloor = REG.length;   /* lifted by the lake's level as plantCuratedTree's are */
       try {
         BIO_I.cur = 'nwlow/floor';
         floorStats = NWLOW_I.buildFloor(2250, 0.24) || {};
       } finally {
         BIO_I.cur = null;
-        window.REGISTER = origRegFloor;
+        for (let i = rFloor; i < REG.length; i++) REG[i].y += JJ_GROUND.lakeY;
       }
     }
 
