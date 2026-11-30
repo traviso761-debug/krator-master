@@ -71,7 +71,9 @@ const STYLES={
  // chasms and trenches between walls (the Great Chasm, the Labyrinth, the Loom chasms, the Outland Gate): mesas, near-sheer walls
  chasm:   {hills:1.0, ridge:.9, terr:.6, step:60,dune:0,  gully:.8, rough:1.0,rock:.5, wallK:.35,peak:0.3,slot:1,box:0,peat:0,hill:65},
  // stepped lava and fault benches (godstep, greenstep, highrift's graben, Opal Valley's lake beds, the Mid Basin): broad tall terraces
- steps:   {hills:.7,  ridge:.5, terr:.9, step:120,dune:0, gully:.5, rough:.8, rock:.35,wallK:.6,peak:0.15,slot:0.6,box:0,peat:0,hill:50}};
+ steps:   {hills:.7,  ridge:.5, terr:.9, step:120,dune:0, gully:.5, rough:.8, rock:.35,wallK:.6,peak:0.15,slot:0.6,box:0,peat:0,hill:50},
+ // the Veiled Mountains' U-valleys (biomes/veiledmountains/PLAN.md 3.1): steep trough and slot walls, sharp megabreccia peaks, deep peat
+ veiled:  {hills:1.15,ridge:1.1,terr:.1, step:45,dune:0,  gully:.85,rough:1.15,rock:.42,wallK:.55,peak:0.85,slot:0.65,box:0,peat:0.85,hill:145}};
 const SKEYS=['hills','ridge','terr','step','dune','gully','rough','rock','wallK','peak','slot','box','peat','hill'];   /* hill: the micro-relief's hills (m; 43m-world-micro.js, PLAN-MICRO.md) */   /* slot, box, peat: relief P11's stream profiles (stProf) */   /* peak: relief P5's crests (43 WRELIEF.peaks) */
 // the overlay's name (lower case) -> [its style, its palette]. EVERY overlay the scale model can hand a region is here
 // (tools/scale-model/extract_region.py writes them; core/world/test-world-styles.js fails on a name without an entry).
@@ -113,6 +115,14 @@ const BIOME_GROUND={'sedesert':['desert','desert'],'e badlands':['badland','badl
  // Ria the Ria valley's palette on the highland style
  'slabfields':['steps','midbasin'],'the slabfields':['steps','midbasin'],'springhollows':['karst','ozarks'],
  'shroudhills':['highland','shroudhills'],'upper ria':['highland','nsemiarid'],
+ // 2026-11-30, the overlays edits 533-537 brought, each on its kit's ground (biomes/<kit>/src/84-host-ground.js): Shroudhills
+ // under the model's name; Matron's Coast on its neighbour Shroudhills' style; Ricochet Peaks and the SW Outer Wall (with
+ // Region 177, which edit 537 annealed into it) alpine; the Veiled Mountains and their valleys on the style and palette
+ // of biomes/veiledmountains/PLAN.md 3.1; the half-dome shield (no kit) on the Dome's ground, its west foot meeting the Dome's
+ 'shrouded hills':['highland','shroudhills'],"matron's coast":['highland','matronscoast'],'ricochet peaks':['alpine','ricochetpeaks'],
+ 'sw outer wall':['alpine','swouterwall'],'region 177':['alpine','swouterwall'],
+ 'veiled mountains':['veiled','veiled'],'veilpass':['veiled','veiled'],'mist valley':['veiled','veiled'],'mist valley 2':['veiled','veiled'],
+ 'the half-dome (to be named)':['volcanic','firebliss'],
  // the water overlays: the Ring Sea's beds and shores
  'nwern ocean':['sea','sea'],'bay of voth':['sea','sea'],'lake of shim':['sea','sea']};
 // the ground palettes (sRGB), from the kits' own ground painters where a kit exists (sedesert, eastabyss: 45-host-stage)
@@ -180,7 +190,17 @@ const PAL={
  midbasin:     {a:0xb8a07a,b:0xa89880,pale:0xd8d0c0,scrub:0x7a7a50,sand:0xc8b48c,sand2:0xd4c4a0,gravel:0x8a8478,silt:0xe0dcd0,damp:0x4a4440,mtn:0x4a4644,rock:0x3a3836},
  // no kit: the scale model's paint (the Neo-Ozarks' dolomite and porphyry, the Silent Vales' greens)
  ozarks:       {a:0x7a8048,b:0x5e6a3a,pale:0xccc0a6,scrub:0x4e6a34,sand:0xb8ae96,sand2:0xccc0a6,gravel:0xb0a690,silt:0x8a8068,damp:0x3a3a2a,mtn:0xccc0a6,rock:0x9c4e4a},
- silentvale:   {a:0x567640,b:0x326634,pale:0x8a9a70,scrub:0x2e5a30,sand:0xa8a088,sand2:0xb8b098,gravel:0x8a887c,silt:0x6a7058,damp:0x2a3a28,mtn:0x7a8068,rock:0x6a6a64}};
+ silentvale:   {a:0x567640,b:0x326634,pale:0x8a9a70,scrub:0x2e5a30,sand:0xa8a088,sand2:0xb8b098,gravel:0x8a887c,silt:0x6a7058,damp:0x2a3a28,mtn:0x7a8068,rock:0x6a6a64},
+ // 2026-11-30, each from its kit's ground painter (biomes/<kit>/src/84-host-ground.js TEX_GROUND and its strata dust); sand2 is
+ // the sand a step paler where the painter has no second sand
+ // Matron's Coast: the litter, the coquina shell sand, the kelp stain, the mossy granite
+ matronscoast: {a:0x3e5836,b:0x36543a,pale:0xe8e0d0,scrub:0x5c582e,sand:0xe8e0d0,sand2:0xf0eadc,gravel:0x7c7e78,silt:0x5c582e,damp:0x2a3426,mtn:0x7c7e78,rock:0x78746a},
+ // Ricochet Peaks: tundra and boreal duff, the sinter, the clasts, the suevite and tagamite melt-breccia
+ ricochetpeaks:{a:0x6e6c52,b:0x3a4d34,pale:0xe4ecee,scrub:0x3a4d34,sand:0x9a9c86,sand2:0xaaac96,gravel:0x4a4946,silt:0x66645e,damp:0x1f2228,mtn:0x66645e,rock:0x4a4946},
+ // the SW Outer Wall: needle litter, polygon ground, sphagnum, moraine, rime, the megabreccia
+ swouterwall:  {a:0x3e5236,b:0x646c52,pale:0xdce4ec,scrub:0x6c5e34,sand:0x6e706c,sand2:0x7e807c,gravel:0x6e706c,silt:0x605c58,damp:0x3e424e,mtn:0x524c48,rock:0x524c48},
+ // the Veiled Mountains (biomes/veiledmountains/PLAN.md 3.1; sand2 the painter's cobble)
+ veiled:       {a:0x354e2c,b:0x263c20,pale:0x8fa09a,scrub:0x4f6e2d,sand:0x868c84,sand2:0x767e78,gravel:0x7c827c,silt:0x3b352a,damp:0x1e261b,mtn:0x5c6466,rock:0x485054}};
 // an overlay with no entry in BIOME_GROUND (an error, reported: W.unstyled) is drawn in this, never in another biome's colours
 const MISSING={a:0xff00ff,b:0xd000d0,pale:0xff60ff,scrub:0xc000c0,sand:0xff80ff,sand2:0xffa0ff,gravel:0xe040e0,silt:0xb000b0,damp:0x800080,mtn:0xd020d0,rock:0xa000a0};
 // the overlay's ground: {style, pal, S: the style's numbers, P: the palette}, or null when the name has no entry (or names a
