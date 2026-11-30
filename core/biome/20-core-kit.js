@@ -892,12 +892,19 @@ SH=o.share==null?.5:+o.share,MT=o.maxTris==null?200000:o.maxTris,out=[];
  if(!ground||!T)return out;const list=o.meshes||[];if(!o.meshes&&scene)scene.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.visible)list.push(m);});
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),E=new T.Vector3(),F=new T.Vector3();
  for(const m of list){const mt=m.material,u=m.userData||{},k=mt&&mt.userData&&mt.userData.bio&&mt.userData.bio.kind;
-  if(!mt||Array.isArray(mt)||mt.side!==T.FrontSide||mt.transparent||u.probeSkip||k==='leaf'||k==='hang'||k==='far'||k==='impostor')continue;
+  if(!mt||Array.isArray(mt)||mt.side!==T.FrontSide||mt.transparent||u.probeSkip||u.ceiling||(mt.userData&&mt.userData.ceiling)||k==='leaf'||k==='hang'||k==='far'||k==='impostor')continue;   /* ceiling: an interior face turned down by design (a dome's inner shell, a vault), marked by its kit */
   const g=m.geometry,pa=g&&g.attributes&&g.attributes.position;if(!pa)continue;m.updateMatrixWorld();const W=m.matrixWorld,ix=g.index,nt=Math.floor((ix?ix.count:pa.count)/3),st=Math.max(1,Math.ceil(nt/MT));
-  let tot=0,down=0;for(let t=0;t<nt;t+=st){const v=k=>ix?ix.getX(t*3+k):t*3+k;A.fromBufferAttribute(pa,v(0)).applyMatrix4(W);B.fromBufferAttribute(pa,v(1)).applyMatrix4(W);C.fromBufferAttribute(pa,v(2)).applyMatrix4(W);
-   E.subVectors(B,A);F.subVectors(C,A);E.cross(F);const a=E.length();if(!(a>0))continue;tot+=a;
-   if(E.y/a<-.3){const x=(A.x+B.x+C.x)/3,y=(A.y+B.y+C.y)/3,z=(A.z+B.z+C.z)/3;if(y>ground(x,z)+.05)down+=a;}}
-  const area=tot*st/2;if(area>2&&down/tot>SH)out.push({name:m.name||u.inspectLabel||m.type,share:+(down/tot).toFixed(2),area:+area.toFixed(1)});}
+  let tot=0,down=0,up=0,dY=0,uY=0;for(let t=0;t<nt;t+=st){const v=k=>ix?ix.getX(t*3+k):t*3+k;A.fromBufferAttribute(pa,v(0)).applyMatrix4(W);B.fromBufferAttribute(pa,v(1)).applyMatrix4(W);C.fromBufferAttribute(pa,v(2)).applyMatrix4(W);
+   E.subVectors(B,A);F.subVectors(C,A);E.cross(F);const a=E.length();if(!(a>0))continue;tot+=a;const y=(A.y+B.y+C.y)/3;
+   if(E.y/a<-.3){const x=(A.x+B.x+C.x)/3,z=(A.z+B.z+C.z)/3;if(y>ground(x,z)+.05){down+=a;dY+=a*y;}}
+   else if(E.y/a>.3){up+=a;uY+=a*y;}}
+  /* DOWN AGAINST UP (2026-11-30, Stage 8's re-verify): a thin solid raised off the ground (a ruin's slab on its rubble, a bowl on its
+     stand, a plank floor) has its underside down and its top up, near half of each, and read as inside out at 50 %. Reversed, a sheet
+     has (almost) no face up, and a closed solid's down faces lie ABOVE its up ones (its top wound down, its bottom up); wound right,
+     the down faces are the lower. So a mesh is inside out when most of it faces down AND either little faces up (under a quarter of
+     the down area) or its down faces stand higher on average than its up faces */
+  const area=tot*st/2,rev=up<down*.25||(down>0&&up>0&&dY/down>uY/up);
+  if(area>2&&down/tot>SH&&rev)out.push({name:m.name||u.inspectLabel||m.type,share:+(down/tot).toFixed(2),area:+area.toFixed(1)});}
  return out;};
 // T29d (D10), the two guards the geyser/Godthrone looks session proposed (2026-11-15, TODO.md). BIO.sootItems(o): every lit baked item drawn
 // with no map and no emissive whose colour (the material's x its brightest instance's x its mean vertex colour) is under o.lum (.02)

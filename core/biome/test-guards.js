@@ -69,6 +69,12 @@ function page(pack) {
   ok('insideOut: a disc 2 m up wound toward the ground is found; one wound up, and a down-facing roof under the ground, are not', io.length === 1 && io[0].share === 1, io);
   const dbl = mk(true); dbl.material.side = THREE.DoubleSide;
   ok('negative: a double-sided disc is never inside out', BIO.insideOut({ ground, meshes: [dbl] }).length === 0);
+  /* a thin raised solid: its underside (4.06 m square) a little larger than its top (4 m): half its area down, as a ruin's slab or a
+     bowl's foot. Wound right its underside is the lower face; reversed, the down face is the top */
+  const slab = (downY, upY) => { const P = []; const put = (s, y, flip) => { const g = new THREE.PlaneGeometry(s, s).toNonIndexed(); g.rotateX(flip ? Math.PI / 2 : -Math.PI / 2); g.translate(0, y, 0); P.push(...g.attributes.position.array); };
+    put(4.06, downY, true); put(4, upY, false); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return new THREE.Mesh(g, new THREE.MeshLambertMaterial()); };
+  ok('insideOut: a thin solid raised off the ground, wound right (its down face under its up face), is not inside out', BIO.insideOut({ ground, meshes: [slab(2, 2.1)] }).length === 0);
+  ok('negative: the same solid reversed (its down face over its up face) is inside out', BIO.insideOut({ ground, meshes: [slab(2.1, 2)] }).length === 1);
 }
 
 // a small forest: rods and leaf cards, one tree owned and keyed, one with leaves off its branch

@@ -126,8 +126,11 @@
   KMAT.pomHook = function(sh, L){
     if(!pomOn(L)) return;
     sh.uniforms.uKmPom = { value: +L.pomDepth };
-    /* the chunks that read the maps, written out so their UVs can be rewritten (a hook before this one may have already) */
-    ['map_fragment', 'roughnessmap_fragment', 'metalnessmap_fragment', 'normal_fragment_maps', 'emissivemap_fragment'].forEach(function(c){
+    /* the chunks that read the maps, written out so their UVs can be rewritten (a hook before this one may have already). Not
+       emissivemap_fragment (2026-11-30): it is the anchor core/atmos's layers (the snow cover, acid, slag, sludge, gust sheen) and
+       core/water's wet ground inject at, and written out it was gone (KHOOK: "anchor #include <emissivemap_fragment> missing" on
+       nwouterwall-yeti); a library record has no emissive map, so its UVs need no shift */
+    ['map_fragment', 'roughnessmap_fragment', 'metalnessmap_fragment', 'normal_fragment_maps'].forEach(function(c){
       sh.fragmentShader = sh.fragmentShader.replace('#include <' + c + '>', THREE.ShaderChunk[c]); });
     var i = sh.fragmentShader.indexOf('void main() {');
     if(i < 0) return;

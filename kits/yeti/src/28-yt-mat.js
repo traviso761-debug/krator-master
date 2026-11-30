@@ -9,3 +9,6 @@ if(MAT.ice){const m=MAT.ice;m.transparent=true;m.opacity=.82;m.depthWrite=false;
 if(MAT.gut){const m=MAT.gut;m.transparent=true;m.opacity=.9;m.side=THREE.DoubleSide;m.emissive.setHex(0xffd8a0);m.emissiveIntensity=.12;}
 for(const k of ['pycrete','course'])if(MAT[k]){MAT[k].roughness=.55;}
 if(MAT.pycreteOld)MAT.pycreteOld.roughness=1;
+/* the dome's inner shell and its lining and hangings face INTO the dome (ytDome/ytShell/ytVault inward: true): a ceiling, down-facing by
+   design, which core/biome's inside-out check (BIO.insideOut) leaves out by userData.ceiling (2026-11-30, nwouterwall-yeti) */
+for(const k of ['pycrete','hideCap','applique','amur','ob'])if(MAT[k])MAT[k].userData.ceiling=true;
