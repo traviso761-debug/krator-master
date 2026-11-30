@@ -17,7 +17,7 @@ const T = require('../../ktest.js')(__filename);
 /* which ranks to show for each culture: [rank, how many] (the rest of the 8 are commoners) */
 const SHOW = {
   izani: [['noble', 2], ['freed', 1]], republic: [['officer', 1]], freeclans: [['outlaw', 1]], chichani: [['noble', 2], ['slave', 1], ['outsider', 1]],
-  riders: [['noble', 1]], hykkousoi: [['noble', 2]], xanadu: [['noble', 1], ['merchant', 1]], yuni: [['noble', 2]], historians: [['oidong', 1]],
+  riders: [['noble', 1]], hykkousoi: [['noble', 2]], xanadu: [['noble', 1], ['merchant', 1], ['royal', 1]], dilihan: [['noble', 1]], yuni: [['noble', 2]], historians: [['oidong', 1]],
   dalab: [['priest', 2], ['giant', 1]], borunsa: [['chief', 1], ['headman', 1]], khaayken: [['chief', 1]], talovolci: [['vrivolci', 1]],
   eternian: [['heir', 1]], shumari: [['sword', 2], ['cadet', 2], ['outsider', 1]], kimr: [['king', 1], ['hero', 1]],
   fellgang: [['traveller', 1], ['raider', 3], ['hero', 1]], jimjam: [['noble', 2], ['daykeeper', 1]],
@@ -68,7 +68,7 @@ const LABEL = {
   khaayken: 'The Khaayken (the Yetis)', talovolci: 'The Talovolci (and a Vrivolcos)', eternian: 'The Eternal State', farside: 'Farside', yusar: 'The Yusar',
   hayrant: 'The Hayrant', matok: 'The northern traders (Matok)', shumari: 'The Shumari', paintedmen: 'The Painted Men', kimr: 'The Kimr',
   lowria: 'Low-Ria (the Western Dynasty)', highria: 'High-Ria (the Eastern Dynasty)', kulaneva: 'Külaneva (Arc Head and the zealous Ikki)', moluche: 'The Mōlü-che',
-  yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
+  dilihan: 'Dilihan (Izani and the Count)', yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
 };
 const lines = [];
 Object.keys(all).forEach(c => {

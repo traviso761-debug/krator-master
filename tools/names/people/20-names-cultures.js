@@ -73,8 +73,13 @@ KNAMES.def({ id: 'freeclans', typed: { 'č': 'ch', 'š': 'sh', 'ž': 'zh', 'ø':
   ] });
 
 /* ---------- 4. The Chichani: Voth (Vothic) ---------- */
-KNAMES.def({ id: 'chichani', tongue: 'Vothic', peoples: ['chichani'], sexed: ['tzin'],
+KNAMES.def({ id: 'chichani', tongue: 'Vothic', peoples: ['chichani'], givenSlot: 'given', sexed: ['tzin'],
+  /* both stocks (the owner, 2026-11-30): commoners mostly worn Ancient names, nobles and warriors two-root compounds as Tzintzun is */
   lists: {
+    given: [['Tzhivan', 'Stephen (st- > tzh)', 'm'], ['Edvart', 'Edward (w > v, final d > t)', 'm'], ['Voltarh', 'Walter (w > v, final r > rh)', 'm'], ['Chevorh', 'Trevor (tr > ch)', 'm'],
+      ['Vredrik', 'Frederick (f > v)', 'm'], ['Tomïs', 'Thomas (uh > ï)', 'm'], ['Vilyam', 'William', 'm'], ['Sharl', 'Charles (ch > sh)', 'm'],
+      ['Tzara', 'Sarah (s- > tz)', 'f'], ['Tzusïn', 'Susan', 'f'], ['Shudith', 'Judith (j > sh)', 'f'], ['Sarin', 'Sharon (sh > s)', 'f'], ['Tzhela', 'Stella', 'f'],
+      ['Gres', 'Grace', 'f'], ['Hlori', 'Lori (proposed: an l- breathed, as Hlaalu)', 'f'], ['Rhosa', 'Rose (r- > the retroflex rh, proposed)', 'f']],
     root: [['Tzun', 'sun'], ['Tzhar', 'star'], ['Tzhon', 'stone'], ['Phir', 'spear'], ['Khai', 'sky'], ['Chi', 'tree'], ['Chu', 'true'],
       ['Chhong', 'strong'], ['Sil', 'shield'], ['Vairh', 'fire'], ['Vorh', 'war'], ['Thon', 'thorn'], ['Blït', 'blood'], ['Tzol', 'salt'],
       ['Gol', 'gold'], ['Mun', 'moon'], ['Vint', 'wind'], ['Tzhorm', 'storm'], ['Khul', 'skull'], ['Vlem', 'flame']],
@@ -88,17 +93,22 @@ KNAMES.def({ id: 'chichani', tongue: 'Vothic', peoples: ['chichani'], sexed: ['t
     father: [['Tzunphir', 'sun-spear'], ['Chhongsil', 'strong-shield'], ['Khaitzhar', 'sky-star'], ['Vorhthon', 'war-thorn'], ['Goltzin', 'gold-son']]
   },
   patterns: [
-    { w: 5, p: 'root +root:lower clan', note: 'a compound of two worn roots, as Tzintzun is, and the clan' },
-    { w: 2, p: 'root clan', note: 'one root and the clan' },
-    { w: 3, rank: 'noble', p: 'root +root:lower tzin =father seat', note: 'a house: name, son/daughter of the father, the seat in -tzan' },
+    { w: 5, p: 'given clan', note: 'a commoner: a worn Ancient name and the clan' },
+    { w: 2, p: 'root +root:lower clan', note: 'a warrior or a priest: a compound of two worn roots, as Tzintzun is, and the clan' },
+    { w: 3, rank: 'noble', p: 'root +root:lower tzin =father seat', note: 'a house: a two-root name, son/daughter of the father, the seat in -tzan' },
     { w: 1, rank: 'slave', p: 'thing hlev clan', note: "a slave: a thing-name, hlev, the owner's clan" },
     { w: 1, rank: 'outsider', p: 'thing out', note: 'an outlander, under a Vothic nickname' }
   ], kin: { father: 'father' } });
 
 /* ---------- 5. The Beast Riders: Tł'aai (Council speech) ---------- */
-KNAMES.def({ id: 'riders', typed: { 'ł': 'lh' }, tongue: "Tł'aai", peoples: ['beast_riders'], gendered: false,
+KNAMES.def({ id: 'riders', typed: { 'ł': 'lh' }, tongue: "Tł'aai", peoples: ['beast_riders'], givenSlot: 'given',
   harmony: { back: 'aouąǫų', front: 'eöüę' },
+  /* both stocks (the owner, 2026-11-30): worn Ancient names in the camps, two-word names for riders and warriors, as the tribes are named */
   lists: {
+    given: [["Arobart'", 'Robert (r- > ar-, the final t ejective)', 'm'], ['Khenri', 'Henry (h > kh)', 'm'], ['Baltar', 'Walter (w > b)', 'm'], ['Prąk', 'Frank (f > p, -n a nasal vowel)', 'm'],
+      ['Istibę', 'Steven (s + consonant > is-, v > b)', 'm'], ["Mak'", 'Mark (the final k ejective)', 'm'],
+      ["Tł'aara", 'Clara (cl > tł\')', 'f'], ['Aruł', 'Ruth (r- > ar-, th > ł)', 'f'], ['Khełar', 'Heather', 'f'], ['Bęndi', 'Wendy (w > b, -n- a nasal)', 'f'],
+      ["Keet'", 'Kate (the final t ejective)', 'f'], ['Aabi', 'Ivy (ai > aa, v > b)', 'f']],
     word: [["Tł'aa", 'claw'], ['Łii', 'three'], ["Naat'", 'night'], ['Khon', 'horn'], ['Khaad', 'hard'], ['Bį', 'wing'], ['Lǫ', 'long'],
       ['Erę', 'rain'], ['Paar', 'fire'], ['Baar', 'war'], ['Bulp', 'wolf'], ['Ered', 'red'], ['Istǫ', 'stone'], ['Są', 'sun'],
       ['Istar', 'star'], ["Braat'", 'bright'], ['Khook', 'hawk'], ['Gol', 'gold'], ['Iskai', 'sky'], ['Eribar', 'river']],
@@ -106,31 +116,35 @@ KNAMES.def({ id: 'riders', typed: { 'ł': 'lh' }, tongue: "Tł'aai", peoples: ['
       ['Araptar', 'the Raptor'], ['Istagkhon', 'the Staghorn'], ['Łiikhon', 'the Threehorn'], ['Khaadshel', 'the Hardshell'],
       ['Taagar', 'the Tiger'], ['Mamuł', 'the Mammoth'], ["Lǫtł'oolar", 'the Longcrawler']],
     of: [[['in', 'ün'], 'of (-in / -ün, by harmony)']],
-    izgiven: [['Mav', 'Maeve (Izani, canon)'], ['Rroza', 'Rose (Izani)'], ['Edguarda', 'Edward (Izani)'], ['Gualtar', 'Walter (Izani)']]
+    izgiven: [['Mav', 'Maeve (Izani, canon)', 'f'], ['Rroza', 'Rose (Izani)', 'f'], ['Edguarda', 'Edward (Izani)', 'm'], ['Gualtar', 'Walter (Izani)', 'm']]
   },
+  sexed: ['izgiven'],
   patterns: [
-    { w: 6, p: 'word +word:lower tribe +^of', note: 'two words, as the tribes are named, and the tribe with -in / -ün' },
-    { w: 2, p: 'word tribe +^of', note: 'one word and the tribe' },
+    { w: 4, p: 'given tribe +^of', note: 'in the camps: a worn Ancient name and the tribe with -in / -ün' },
+    { w: 4, p: 'word +word:lower tribe +^of', note: 'a rider: two words, as the tribes are named' },
     { w: 2, rank: 'noble', p: "izgiven 'Maab' +^of", note: "the royal line: an Izani name, 'of Mav'" }
   ] });
 
 /* ---------- 6. The Hykkousoi: Hykkousik (and the learned register) ---------- */
 KNAMES.def({ id: 'hykkousoi', tongue: 'Hykkousik', peoples: ['hykkousoi'], givenSlot: 'given',
+  /* city and deme (the owner, 2026-11-30), Athenian-fashion: the name, the father's in the genitive -is (-s after a vowel, from English 's),
+     and the deme of the city; no houses. The learned register keeps j (the owner: the rule widened) and the canon -klēs */
+  harmony: { back: 'bcdfghjklmnpqrstvwxz', front: 'aeiouyēō' },
   lists: {
-    given: [['Mykkel', 'Michael', 'm'], ['Symon', 'Simon', 'm'], ['Bryan', 'Brian', 'm'], ['Zouseph', 'Joseph', 'm'], ['Philipp', 'Philip', 'm'],
+    given: [['Mykkel', 'Michael', 'm'], ['Symon', 'Simon', 'm'], ['Bryan', 'Brian', 'm'], ['Zouseph', 'Joseph (common j > z)', 'm'], ['Philipp', 'Philip', 'm'],
       ['Pitar', 'Peter', 'm'], ['Klyv', 'Clive', 'm'], ['Myls', 'Miles', 'm'], ['Kyl', 'Kyle', 'm'], ['Timothi', 'Timothy', 'm'],
       ['Khlouē', 'Chloe (the learned kh)', 'f'], ['Phiouna', 'Fiona', 'f'], ['Dyanna', 'Diana', 'f'], ['Souphi', 'Sophie', 'f'], ['Yvi', 'Ivy', 'f'],
-      ['Yris', 'Iris', 'f'], ['Dēsi', 'Daisy', 'f'], ['Phēth', 'Faith', 'f'], ['Zoi', 'Joy', 'f'], ['Rous', 'Rose', 'f']],
-    house: [['ve Zousephoi', 'the Josephs: a house named for its founder, -oi'], ['ve Mykkeloi', 'the Michaels'], ['ve Symonoi', 'the Simons'],
-      ['ve Pitaroi', 'the Peters'], ['ve Klyvoi', 'the Clives']],
-    learned: [['klēs', 'learned -klēs, glory (canon: Jathroklēs)'], ['gēn', 'learned -gen, from the gene-lab records'],
-      ['plast', 'learned -plast'], ['sōm', 'learned -some']],
-    city: [['of Ys', 'of Ys'], ['of Tēthys', 'of Tethys'], ['of Trigōn', 'of Trigon']]
+      ['Yris', 'Iris', 'f'], ['Dēsi', 'Daisy', 'f'], ['Phēth', 'Faith', 'f'], ['Zoi', 'Joy (common j > z)', 'f'], ['Rous', 'Rose', 'f']],
+    learned: [['Jathroklēs', 'Jethro + -klēs, glory (canon; the learned j kept)', 'm'], ['Jouseph', 'Joseph (learned: the j kept)', 'm'], ['Jōnathan', 'Jonathan (learned)', 'm'],
+      ['Jōanna', 'Joanna (learned)', 'f'], ['Jouliē', 'Julie (learned)', 'f'], ['Symonoklēs', 'Simon + -klēs', 'm']],
+    gen: [[['is', 's'], "the father's: genitive -is, -s after a vowel (from 's)"]],
+    deme: [['of Pēr, Ys', 'the Pier deme of Ys'], ['of Kous, Ys', 'the Coast deme of Ys'], ['of Tour, Ys', 'the Tower deme of Ys'], ['of Dokk, Tēthys', 'the Dock deme of Tethys'],
+      ['of Hy, Tēthys', 'the High deme of Tethys'], ['of Phlatt, Trigōn', 'the Flats deme of Trigon'], ['of Mēr, Trigōn', 'the Mere deme of Trigon']]
   },
+  kin: { father: 'given' }, sexed: ['learned'],
   patterns: [
-    { w: 5, p: 'given house', note: 'given name and house (the founder + -oi)' },
-    { w: 2, p: 'given city', note: 'given name and city' },
-    { w: 3, rank: 'noble', p: 'given +learned house', note: 'the learned register: a name lengthened from the Ancient records, as Jethro > Jathroklēs' }
+    { w: 6, p: 'given =father+^gen deme', note: "the name, the father's in -is, and the deme of the city" },
+    { w: 3, rank: 'noble', p: 'learned =father+^gen deme', note: 'the learned register of the elected and the rich: the j kept, -klēs' }
   ] });
 
 /* ---------- 7. The Ring Sea Islanders: Sikau (east) and Hikau (west) ---------- */
@@ -143,10 +157,11 @@ KNAMES.def({ id: 'islanders', typed: { 'ʻ': "'", 'ñ': 'ng' }, tongue: 'Sikau (
     isle: [['Kautoa', 'Kautoa'], ['Te Tono', 'the Throne (east name)'], ['Ailana Tai', 'Tide Island']]
   },
   patterns: [
-    { w: 4, p: 'word o =father', note: "given name, o (belonging), the father's name" },
+    { w: 3, p: '=grandparent o =father', note: "a grandparent's name, passed down (the ancestor shrines: the owner, 2026-11-30), o, the father's" },
+    { w: 3, p: 'word o =father', note: "given name, o (belonging), the father's name" },
     { w: 3, p: 'word +word:lower o isle', note: 'a doubled name of two words, o, the home island' },
     { w: 2, p: 'word +word:lower', note: 'a two-word name alone' }
-  ], kin: { father: 'word' } });
+  ], kin: { father: 'word', grandparent: 'word' } });
 KNAMES.def({ id: 'islanders_w', tongue: 'Hikau (west)', peoples: ['islanders'], gendered: false,
   lists: {
     word: [['Mūnu', 'moon'], ['Hana', 'sun'], ['Tā', 'star'], ['Tai', 'tide'], ['Nai', 'night'], ['Hei', 'sail'], ['Koro', 'gold'],
@@ -157,41 +172,51 @@ KNAMES.def({ id: 'islanders_w', tongue: 'Hikau (west)', peoples: ['islanders'], 
     isle: [['Huruna', 'the Throne (west name, from Zeijani)'], ['Heitanini', "Zey'danin"], ['Te Hī Rini', 'the Ring Sea']]
   },
   patterns: [
-    { w: 4, p: 'word o =father', note: "given, o, the father's name" },
+    { w: 3, p: '=grandparent o =father', note: "a grandparent's name, passed down, o, the father's" },
+    { w: 3, p: 'word o =father', note: "given, o, the father's name" },
     { w: 3, p: 'word +word:lower o isle', note: 'a two-word name, o, the home' }
-  ], kin: { father: 'word' } });
+  ], kin: { father: 'word', grandparent: 'word' } });
 
 /* ---------- 8. Xanadu: Xanadui ---------- */
 KNAMES.def({ id: 'xanadu', typed: { d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ṇ': 'n', 'ś': 'sh', 'ñ': 'ny', 'ṅ': 'ng' }, tongue: 'Xanadui', peoples: ['xanadu'], givenSlot: 'given',
+  /* two names, no surname (the owner, 2026-11-30), Tibetan-fashion: an Ancient name and a word-name; a family name only for the
+     Sultan's line and the merchant houses */
   lists: {
     given: [['Ḍāniyal', 'Daniel', 'm'], ['Ḍewiḍ', 'David', 'm'], ['Pīṭar', 'Peter', 'm'], ['Eḍwarḍ', 'Edward', 'm'], ['Siṭīwã', 'Stephen', 'm'],
       ['Xarolḍ', 'Harold', 'm'], ['Xenrī', 'Henry', 'm'], ['Ricarḍ', 'Richard', 'm'], ['Pharãk', 'Frank', 'm'], ['Wikṭar', 'Victor', 'm'],
       ['Ḍejī', 'Daisy', 'f'], ['Roj', 'Rose', 'f'], ['Ḍāyanā', 'Diana', 'f'], ['Sārā', 'Sarah', 'f'], ['Xannā', 'Hannah', 'f'],
       ['Gares', 'Grace', 'f'], ['Parl', 'Pearl', 'f'], ['Wikṭoriyā', 'Victoria', 'f'], ['Rubī', 'Ruby', 'f'], ['Śerī', 'Sherry', 'f']],
-    ab: [['-ab', 'of (the father: a patronym in the case ending)']],
+    word: [['Sitār', 'star (st- broken)'], ['Sã', 'sun (the final n a nasal)'], ['Ghol', 'gold (breathy before a long vowel)'], ['Pīs', 'peace'], ['Lakkī', 'lucky'],
+      ['Ḍhom', 'dome'], ['Satõ', 'stone'], ['Phāyar', 'fire (f > ph)'], ['Xāi', 'high (h > x)'], ['Qol', 'cold'], ['Mũ', 'moon'], ['Jīro', 'zero: the empty wheel']],
     sar: [['Sar-', 'the honorific (from sir)']],
-    house: [['Ghol Ṭiyar-āl', 'the Golden Tears (a merchant house, canon)'], ['Ṭū Xorn-āl-ab', 'of the Two Horns (canon house; two > ṭū)'], ['Rer Ḍiwāijar-āl', 'the Rare Devisers (canon)']]
+    house: [['Ghol Ṭiyar-āl', 'the Golden Tears (a merchant house, canon)'], ['Ṭū Xorn-āl-ab', 'of the Two Horns (canon house; two > ṭū)'], ['Rer Ḍiwāijar-āl', 'the Rare Devisers (canon)']],
+    line: [['Rishtowar-āl', "of Rishtowar's line (canon: the Sultans)"]]
   },
   patterns: [
-    { w: 6, p: 'given =father+ab', note: "given name and the father's name in -ab, 'of'" },
-    { w: 2, rank: 'noble', p: 'sar+given =father+ab', note: 'a courtier: the honorific sar-' },
-    { w: 2, rank: 'merchant', p: 'given house', note: "a merchant: given name and the house's name" }
+    { w: 6, p: 'given word', note: 'two names, no surname: an Ancient name and a word-name' },
+    { w: 2, rank: 'noble', p: 'sar+given word', note: 'a courtier: the honorific sar-' },
+    { w: 2, rank: 'merchant', p: 'given word house', note: 'a merchant: the house is the only family name outside the Sultan\'s line' },
+    { w: 1, rank: 'royal', p: 'sar+given line', note: "the Sultan's line" }
   ] });
 
 /* ---------- 9. Yuni ---------- */
 KNAMES.def({ id: 'yuni', tongue: 'Yuni speech', peoples: ['yuni', 'geomancers'], givenSlot: 'given',
+  /* the owner, 2026-11-30: the oligarchs keep their office-door families; everyone else takes a clipped Ancient surname */
   lists: {
     given: [['Robbo', 'Robert, clipped', 'm'], ['Dazza', 'Darren', 'm'], ['Kevvo', 'Kevin', 'm'], ['Stivo', 'Steve', 'm'], ['Gazza', 'Gary', 'm'],
       ['Wainno', 'Wayne (ay > ai)', 'm'], ['Bruzzo', 'Bruce', 'm'], ['Mikki', 'Michael', 'm'], ['Daivo', 'Dave (day > dai)', 'm'],
       ['Shazza', 'Sharon', 'f'], ['Kazza', 'Karen', 'f'], ['Kaidi', 'Kate (t > d between vowels)', 'f'], ['Jaini', 'Jane', 'f'], ['Shelli', 'Michelle', 'f'],
       ['Shilo', 'Sheila', 'f'], ['Traici', 'Tracy', 'f'], ['Belli', 'Belinda', 'f'], ['Dommi', 'Dominique', 'f']],
+    sur: [['Smitho', 'Smith, clipped'], ['Jonesy', 'Jones'], ['Thommo', 'Thompson'], ['Wilko', 'Wilkinson'], ['Davo', 'Davies'], ['Macca', 'McKay'],
+      ['Johnno', 'Johnson'], ['Brownie', 'Brown'], ['Kello', 'Kelly'], ['Hoggo', 'Hogan'], ['Robbo', 'Robertson']],
     trade: [['Chippi', 'chippie: a carpenter'], ['Brikki', 'brickie: a bricklayer'], ['Sparki', 'sparky: a wire-man'], ['Truggi', 'truckie: a hauler'],
       ['Wofi', 'wharfie: a dock hand'], ['Aggi', 'Aggie: a valley farmer (canon)'], ['Servo', 'a Geomancer pump hand (canon servo)']],
     family: [['of the Regi', 'the Registrar family: an oligarch line named for its office door'], ['of the Libbo', 'the Library family'],
       ['of the Admo', 'the Administration family'], ['of the Vetti', 'the Veterinary family'], ['of the Survo', 'the Survey family']]
   },
   patterns: [
-    { w: 6, p: 'given trade', note: 'a clipped name and a clipped trade' },
+    { w: 5, p: 'given sur', note: 'a clipped name and a clipped Ancient surname' },
+    { w: 2, p: 'given sur trade', note: 'with a clipped trade as a byname' },
     { w: 3, rank: 'noble', p: 'given family', note: 'an oligarch family, named for the office its founders held' }
   ] });
 
@@ -210,7 +235,7 @@ KNAMES.def({ id: 'historians', tongue: "the Historians' English", peoples: ['his
   ] });
 
 /* ---------- 11. Dalab: the high tongue (priests) and the low tongue (everyone else) ---------- */
-KNAMES.def({ id: 'dalab', tongue: 'Dalab (high and low)', peoples: ['dalabites', 'giants'], givenSlot: 'low', sexed: ['high'],
+KNAMES.def({ id: 'dalab', tongue: 'Dalab (high and low)', peoples: ['dalabites', 'giants'], givenSlot: 'low', sexed: ['high', 'hgiven'],
   lists: {
     high: [['Margaret Holloway', "a staff name, kept whole: the priests' surnames are the lab staff's", 'f'], ['Samuel Okafor', 'a staff name', 'm'],
       ['Priya Lindqvist', 'a staff name', 'f'], ['Daniel Marsh', 'a staff name', 'm'], ['Helen Ashdown', 'a staff name', 'f'], ['Thomas Reyes', 'a staff name', 'm']],
@@ -219,13 +244,16 @@ KNAMES.def({ id: 'dalab', tongue: 'Dalab (high and low)', peoples: ['dalabites',
       ['Esta', 'Esther', 'f'], ['Edda', 'Heather', 'f'], ['Rozi', 'Rosie', 'f'], ['Grees', 'Grace', 'f'], ['Mai', 'May', 'f'], ['Lili', 'Lily', 'f']],
     da: [['Dasmit', 'the smith'], ['Dafisa', 'the fisher'], ['Dakaapenta', 'the carpenter'], ['Damoundman', 'the mound-man'],
       ['Dagaad', 'the guard'], ['Datrada', 'the trader']],
-    title: [['Priest', 'of the priest caste'], ['Genepriest', 'of the Halls of Reformation']],
+    title: [['Doctor', 'a lab title: the senior priests (the owner, 2026-11-30)'], ['Supervisor', 'a lab title'], ['Director', 'a lab title: the High Priest\'s office'],
+      ['Technician', 'a lab title: a junior priest'], ['Intern', 'a lab title: a novice'], ['Geneticist', 'a lab title: of the Halls of Reformation']],
+    hgiven: [['Margaret', 'an Ancient name, said in the high tongue', 'f'], ['Samuel', 'an Ancient name', 'm'], ['Priya', 'an Ancient name', 'f'], ['Daniel', 'an Ancient name', 'm'],
+      ['Helen', 'an Ancient name', 'f'], ['Thomas', 'an Ancient name', 'm'], ['Ruth', 'an Ancient name', 'f'], ['Owen', 'an Ancient name', 'm']],
     batch: [['Seben', 'seven'], ['Tri', 'three'], ['Faib', 'five'], ['Nain', 'nine']],
     num: [['Wan', 'one'], ['Tu', 'two'], ['Fo', 'four'], ['Siks', 'six']]
   },
   patterns: [
     { w: 6, p: 'low da', note: 'a low-tongue name and da- + a trade' },
-    { w: 2, rank: 'priest', p: 'title high', note: 'the high tongue: the staff names, kept whole' },
+    { w: 2, rank: 'priest', p: 'title hgiven', note: 'a priest: a lab title and a given name in the high tongue' },
     { w: 1, rank: 'giant', p: "'Batch' batch -num", note: "a Giant: named by the Halls' batch and number, said in the low tongue (proposed)" }
   ] });
 
@@ -331,6 +359,17 @@ KNAMES.def({ id: 'jimjam', tongue: 'Jamṭōkku', peoples: ['jimjam'], givenSlot
     { w: 2, rank: 'daykeeper', p: 'ixah given num day van', note: 'a day-keeper' }
   ] });
 
+/* Dilihan (the owner, 2026-11-30): the veterans' colony keeps an old-fashioned Izani (the court's dropped first vowel never reached it)
+   and dates by Jimjam's Count, so its people carry the birth-day after the Izani name */
+KNAMES.def({ id: 'dilihan', typed: { 'ñ': 'ny', 'ṭ': 't', 'ḍ': 'd' }, tongue: 'Izani (Dilihan) + the Count', peoples: ['izani'], givenSlot: 'given',
+  lists: {
+    given: KNAMES.CULTURES.izani.lists.given, trade: KNAMES.CULTURES.izani.lists.trade,
+    num: KNAMES.CULTURES.jimjam.lists.num, day: KNAMES.CULTURES.jimjam.lists.day,
+    kom: [['Komandar', 'commander: the old form (the court says kmandar)']]
+  },
+  patterns: [{ w: 5, p: 'given trade num day', note: 'an Izani name and trade, and the birth-day by the Count' },
+    { w: 1, rank: 'noble', p: 'kom given num day', note: "a veterans' council officer" }] });
+
 /* ---------- 18. Korona: names in the Hum ---------- */
 KNAMES.def({ id: 'hum', tongue: 'Hām', peoples: [], gendered: false,
   lists: {
@@ -342,19 +381,20 @@ KNAMES.def({ id: 'hum', tongue: 'Hām', peoples: [], gendered: false,
 
 /* ---------- 19. The Tungangs of the Rift line ---------- */
 KNAMES.def({ id: 'tungang', tongue: 'Tungang', peoples: ['tungang'], givenSlot: 'given',
+  /* family name + loj (the owner, 2026-11-30): Northern family names worn by the Tungang changes; the loj is said only away from home */
   lists: {
     given: [['Peera', 'Peter (t between vowels > r, -er > -a)', 'm'], ['Arry', 'Harry (h lost)', 'm'], ['Wolta', 'Walter', 'm'], ['Arowd', 'Harold (-old > -owd)', 'm'],
       ['Ronowd', 'Ronald', 'm'], ["Albe'", 'Albert (the final t a catch)', 'm'], ['Uan', 'Owen (long o > ua)', 'm'], ['Jua', 'Joe', 'm'], ['Artha', 'Arthur', 'm'],
       ['Berry', 'Betty', 'f'], ['Kirry', 'Kitty', 'f'], ['Ilda', 'Hilda', 'f'], ['Ruaz', 'Rose', 'f'], ['Juan', 'Joan', 'f'], ['Edie', 'Edith', 'f'],
       ['Nellie', 'Nellie', 'f'], ['Aggie', 'Agnes', 'f'], ['Ada', 'Ada', 'f']],
-    job: [['Fiksa', 'fixer'], ['Bukman', 'book-man: a reader of the Book'], ['Lampa', 'lamp-man'], ['Belma', 'bell-man'], ['Lifta', 'lift-man'],
-      ['Gaida', 'guide'], ['Stoord', 'steward'], ['Sekketri', 'secretary']],
-    loj: [['o Loj Fower', 'of Lodge Four (Ledge)'], ['o Loj Twenny', 'of Lodge Twenty'], ['o Loj Sicks', 'of Lodge Six'], ['o Loj Thurty-Wun', 'of Lodge Thirty-One'],
-      ['o Loj Leven', 'of Lodge Eleven']]
+    fam: [['Akroyd', 'Ackroyd'], ['Olroyd', 'Holroyd (h lost)'], ['Burrawuth', 'Butterworth (t between vowels > r)'], ['Argreevz', 'Hargreaves'], ['Sutcliff', 'Sutcliffe'],
+      ['Eeron', 'Heaton (h lost, t > r)'], ['Wirraka', 'Whittaker'], ['Aworth', 'Haworth'], ['Ramzborrom', 'Ramsbottom'], ['Stuanz', 'Stones (long o > ua)'], ['Owden', 'Holden (-old > -owd)']],
+    o: [['o', 'of']],
+    loj: [['Loj Fower', 'Lodge Four (Ledge)'], ['Loj Twenny', 'Lodge Twenty'], ['Loj Sicks', 'Lodge Six'], ['Loj Thurty-Wun', 'Lodge Thirty-One'], ['Loj Leven', 'Lodge Eleven']]
   },
   patterns: [
-    { w: 5, p: 'given job loj', note: 'given name, the job, and the loj by its number (never Nahn)' },
-    { w: 3, p: 'given loj', note: 'given name and the loj' }
+    { w: 5, p: 'given fam', note: 'at home: given name and the family name' },
+    { w: 3, p: 'given fam o loj', note: 'away from home: the loj added (never Nahn)' }
   ] });
 
 /* ---------- 20. The Fellgangs, and the Travellers' cant ---------- */
@@ -406,13 +446,13 @@ KNAMES.def({ id: 'khaayken', typed: { 'ŋ': 'ng' }, tongue: 'Khaayken', peoples:
       ['Lheek', 'lake'], ['Paayar', 'fire'], ['Boor', 'war'], ['Suŋ', 'sun'], ['Goold', 'gold'], ['Beer', 'bear'], ['Ruut', 'root'],
       ['Pïroos', 'frost'], ['Muuŋ', 'moon'], ['Biiŋ', 'wind'], ['Khoold', 'hold']],
     clan: [['Beer', 'the Bear (clan)'], ['Qaribuu', 'the Caribou (clan)'], ['Lheek', 'the Lake (clan)'], ['Ïstoon', 'the Stone (clan)'], ['Paayar', 'the Fire (clan)']],
-    of: [[['kan', 'ken'], 'of (-kan / -ken, by harmony)']],
+    of: [['ken', 'of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)']],
     chief: [['Khaay Chiip', 'High Chief (canon)']]
   },
   patterns: [
-    { w: 5, p: 'word -word:lower clan +^of', note: 'two words, and the clan with -kan / -ken' },
-    { w: 2, p: 'word clan +^of', note: 'one word and the clan' },
-    { w: 1, rank: 'chief', p: 'chief word clan +^of', note: 'the High Chief' }
+    { w: 5, p: 'word -word:lower clan +of', note: 'two words, and the clan with -ken' },
+    { w: 2, p: 'word clan +of', note: 'one word and the clan' },
+    { w: 1, rank: 'chief', p: 'chief word clan +of', note: 'the High Chief' }
   ] });
 
 /* ---------- 23. The Talovolci (the Cloud Giants), and the Vrivolci ---------- */
@@ -515,8 +555,8 @@ KNAMES.def({ id: 'shumari', typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh', 'ḫ': 
   },
   patterns: [
     { w: 6, p: 'house given+ra', note: 'house first, then the given name with the Hearth-Caste mark -ra' },
-    { w: 4, rank: 'sword', p: 'house given+su', note: 'a Sword-Caste lord: -šu' },
-    { w: 3, rank: 'cadet', p: 'given+ko', note: 'an Ordeal-Cadet: no house, -ko until the Ordeal is survived' },
+    { w: 4, rank: 'sword', p: 'house given+su', note: 'a Sword-Caste lord: -šu, won only through the Ordeal, by sons and daughters alike (the owner, 2026-11-30)' },
+    { w: 3, rank: 'cadet', p: 'given+ko', note: 'an Ordeal-Cadet, son or daughter: no house, -ko until the Ordeal is survived' },
     { w: 1, rank: 'cadet', p: 'nazari+ko given', note: 'an escaped Nazari cadet' },
     { w: 1, rank: 'sword', p: 'gedu+su given', note: 'a Free Giant of the Sword-Caste (canon Gēdu-šu)' },
     { w: 1, rank: 'outsider', p: 'given+no', note: 'an Outlander: -no' }

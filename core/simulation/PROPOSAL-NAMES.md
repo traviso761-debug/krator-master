@@ -8,7 +8,7 @@ This is that proposal, with a demo. Nothing is wired into the sim, the crowds or
 `tools/names/people/`, and its samples are in section 6 and in `core/simulation/NAMES-SAMPLES.md` (`node tools/names/people/demo.js write`
 redraws both). **Every rule below marked *proposed* is mine, not lore, and waits on the owner.** The questions are in section 7.
 
-**Revised 2026-11-30** on the owner's first notes: Jimjam a hair more Maya; the Eternian subjects' speech less worn (Latin to French, one or two
+**Revised 2026-11-30** twice: on the owner's answers to questions 1-9 (marked **settled** below), and before that on the owner's first notes: Jimjam a hair more Maya; the Eternian subjects' speech less worn (Latin to French, one or two
 syllables); the Fellgangs' raiders with Kimr loans; the Yusar worn down and named by handles; the Rian dynasties, Külaneva and its Rian
 mixed tongue, the Spear-Queens and the Mōlü-che scoped (section 3.5); a typing rule, special letters as digraphs and every mark ignored in
 search (section 4.5). The rivers wait until the tongues are settled.
@@ -27,11 +27,12 @@ tongue's own sound changes**, the way the lore's few named people already are: *
 is an English name too, though which is open. The names come from **two stocks**, and each culture takes from one or both:
 
 - **The Ancients' given names** (Edward, Rose, Peter), worn by the tongue's rules. These are for the peoples who kept letters, an empire, or a record:
-  Iziz, the Republic, the Hykkousoi, Xanadu, Yuni, Dalab, the Dasrī and Tabist, Jimjam, the Tungangs, the Shumari, the Eternians' Heirs.
+  Iziz, the Republic, the Hykkousoi, Xanadu, Yuni, Dalab, the Dasrī and Tabist, Jimjam, the Tungangs, the Shumari, the Eternians (subjects and Heirs),
+  and the commoners of Voth and the Beast Riders' camps.
 - **Words of the tongue** (claw, star, the Throne), put together by the tongue's own grammar. These are for the peoples who name by what a person is
-  or did: the Kimr (deeds, in the taking mutation), the Beast Riders (two words, like their tribes), the Borunsa (Turkic word-names),
-  the Islanders, the Khaayken, the Talovolci (Gaulish compounds), the Zeijani (Akkadian sentence names), the Painted Men, the Eternian
-  subjects (Chinese-style paired syllables), Korona's Hum.
+  or did: the Kimr (deeds, in the taking mutation), Voth's warriors and houses (two roots, as *Tzintzun*), the Beast Riders' riders (two words, like their tribes), the Borunsa (Turkic word-names),
+  the Islanders, the Khaayken, the Talovolci (Gaulish compounds), the Zeijani (Akkadian sentence names), the Painted Men, the Mōlü-che,
+  Korona's Hum, and Xanadu's second name.
 
 **The structure around the given name comes from the culture**: house, clan, patronym, caste, birth-day, loj number, title. Where the
 lore says how a people is organised, its names follow that; where it says nothing, I have proposed a structure from the tongue's
@@ -48,16 +49,17 @@ priests and peasants) and two peoples can name one way (Yuni and the Geomancers)
 | Naming culture (demo id) | People (`peoples.json` id) | Tongue | Rules | Given names from | Around them |
 |---|---|---|---|---|---|
 | `izani` | `izani` (and the Talei of Talia, the veterans' colonies) | Izani | page | Ancient names | trade, home town; houses (Duxun, Marxal); da- epithets; freedmen *-ani* |
+| `dilihan` | `izani` (Dilihan) | old Izani + Jimjam's Count | page | Ancient names | trade, and the birth-day |
 | `republic` | `iron_republic` | Hajlandsk + Izani layer | page | Ancient names | *-sn* / *-dotr* patronym; Legion-cant byname; officer families keep Izani names |
 | `freeclans` | `rustic_clansmen` | Hajlandsk (no Izani layer) | page | Ancient names + clan words | patronym and *Čin X* clan (the nine are canon); *Brøkn-Čin* for outlaws |
-| `chichani` | `chichani`, `voth_arcologies` (in part) | Vothic | page | words (two roots, as *Tzintzun*) | *dha X* clan; houses: *tzin / dotrh* + father + seat in *-tzan*; slaves *hlev* |
-| `riders` | `beast_riders` | Tł'aai (Council) | page | words (two, as the tribes) | the tribe with *-in / -ün*; the royal line Izani names, *Maabin* |
-| `hykkousoi` | `hykkousoi` | Hykkousik | page | Ancient names; learned register | house = founder + *-oi*; city; the learned *-klēs* |
-| `islanders`, `islanders_w` | `islanders`, `ring_sea_mariners` (in part) | Sikau (east), Hikau (west) | page | words | *o* (belonging) + father or home island |
-| `xanadu` | `xanadu`, `xanadu_expats` (in part) | Xanadui | page | Ancient names | father in *-ab*; *Sar-* honorific; merchant houses (canon) |
-| `yuni` | `yuni`, `geomancers` | Yuni speech | page | Ancient names, clipped *-o / -i* | clipped trades; oligarch families named for an office door |
+| `chichani` | `chichani`, `voth_arcologies` (in part) | Vothic | page | both: Ancient names (commoners), two roots (warriors, houses) | *dha X* clan; houses: *tzin / dotrh* + father + seat in *-tzan*; slaves *hlev* |
+| `riders` | `beast_riders` | Tł'aai (Council) | page | both: Ancient names (camps), two words (riders) | the tribe with *-in / -ün*; the royal line Izani names, *Maabin* |
+| `hykkousoi` | `hykkousoi` | Hykkousik | page | Ancient names; the learned register keeps *j* | the father in *-is*; the deme of the city; *-klēs* |
+| `islanders`, `islanders_w` | `islanders`, `ring_sea_mariners` (in part) | Sikau (east), Hikau (west) | page | words; a grandparent's name passed down | *o* (belonging) + father or home island |
+| `xanadu` | `xanadu`, `xanadu_expats` (in part) | Xanadui | page | two names: an Ancient name and a word | no surname; *Sar-*; family names only for the Sultan's line and merchant houses |
+| `yuni` | `yuni`, `geomancers` | Yuni speech | page | Ancient names, clipped *-o / -i* | a clipped Ancient surname; oligarchs keep their office-door families |
 | `historians` | `historians` | the Historians' English | page | names in religion | *Brother / Sister*, the house |
-| `dalab` | `dalabites`, `giants` | high and low tongue | page | priests: the staff's names whole; others: Ancient names, creole | *Da-* + trade; Giants by batch (*proposed*) |
+| `dalab` | `dalabites`, `giants` | high and low tongue | page | priests: a lab title + a given name; others: Ancient names, creole | *Da-* + trade; Giants by batch |
 | `zeijani` | (none yet) | Zeijani | page | words: sentence names | *ṣinim / dāṭarum* + father |
 | `ashnomads` | (none yet) | ash nomad (Andarū) | page | the same, softened | *sini / dātaru* + father |
 | `dasri` | `dasri`, `catch_twins_caravaneers`, `northern_pass_caravaneers` (?) | Dasrī | page | Ancient names | *ṣan / dawṭar* + father; a laqab in *al-* |
@@ -66,10 +68,10 @@ priests and peasants) and two peoples can name one way (Yuni and the Geomancers)
 | `jimjam` | `jimjam` | Jamṭōkku (+ a Maya layer) | page | Ancient names, after *Ix* / *Ah* | the birth-day: Thirteen number + Week name; lords a calendar name |
 | `hum` | (Korona's tepui tribes: none yet) | Hām | page | Hum syllables | none known: home names not on record |
 | `coyote` | `coyote_men` | Hām (Coyote nations) | page | Hum syllables | the nation, *-Hau* |
-| `tungang` | `tungang` | Tungang | page | Ancient names | the job; the loj by number |
+| `tungang` | `tungang` | Tungang | page | Ancient names | a Northern family name; the loj away from home |
 | `fellgang` | `fellgangs` | Fell speech; the Travellers' cant; Kimr loans | page | Ancient names, worn further; Kimr small names | *o' father's*; the family by its work; Travellers' families backwards; raiders' Kimr taken names, *Awrog* |
 | `glaziers` | `glaziers` | Glazier speech | page | Tungang names said Xanadui | father in *-ab*; the job |
-| `khaayken` | `khaayken` | Khaayken | page | words | the clan with *-kan / -ken*; *Khaay Chiip* |
+| `khaayken` | `khaayken` | Khaayken | page | words | the clan with *-ken*; *Khaay Chiip* |
 | `talovolci` | `talovolci`, `free_giants` | Talovolci | page | words: Gaulish compounds | *-orix / -os* (men), *-a / -orixa* (women); *sunos / doxtera* + father |
 | `eternian` | `eternian` | Mã-wè; the Heirs' English | page | subjects: Ancient names worn as Latin to French; Heirs: Ancient names whole | family name first; *Lumino* |
 | `farside` | `eternian` (Farside) | Farside | page | the same, with clicks | |
@@ -120,21 +122,28 @@ word for the village, Izani word for the Hall) applied to names.
 name, patronym and clan (*Čevn Robrtsn Čin Bjelsmidt*). An outlawed band that "turns the disc" is *Brøkn-Čin*, and its members drop the
 clan from their names. Men and women alike pass the two foreign seasons (canon), so both carry the clan name the same way.
 
-**Talia, Dilihan, Shell, Nusidi.** Izani names. Dilihan's old-fashioned Izani with Jimjam loans (LORE 6.2) suggests its people may also
-carry a Jimjam birth-day (question 7.9).
+**Talia, Shell, Nusidi.** Izani names. **Dilihan** (**settled**, the owner 2026-11-30) keeps an old-fashioned Izani (the court's dropped first vowel never reached it:
+*Komandar*, where the court says *kmandar*) and dates by Jimjam's Count, so its people carry **the birth-day after the Izani name**, as Jimjam's
+do: *Gualtar Botman Ṭen Manḍē* (Walter Boatman, Ten Monday). Demo id `dilihan`.
+
+**The Beast Riders (Tł'aai).** Mongol and Apache with a Star Wars edge: *cl, cr > tł'*, *th > ł*, a final *t* ejective, *r- > ar-, er-*,
+*w v f > b b p*, *h > kh*, *-n* a nasal vowel, *s* + consonant *> is-*, endings in vowel harmony. **Both stocks** (**settled**, the owner 2026-11-30): in the camps a worn
+Ancient name (*Arobart'*, Robert; *Tł'aara*, Clara; *Bęndi*, Wendy); a rider or warrior takes two words, as the tribes are named (*Sąbaar*,
+sun-war). Then the tribe with *-in / -ün*, "of", by harmony (*Naatbįin*, of the Nightwing). The royal line keeps Izani names, as Queen *Mav*
+did: *Edguarda Maabin*, Edward of Mav's line.
 
 ### 3.2 The south-west: Voth and its neighbours
 
 **The Chichani of Voth (Vothic).** Purépecha meets Dunmer: *s- > tz*, *st- > tzh*, *sp > ph*, *sk > kh*, *sl > hl*, *tr > ch*, *str > chh*, *sh > s*,
-*ch, j > sh*, *f, w > v*, final *r > rh*, unstressed syllables lost. The one canon name, *Tzintzun*, is two worn roots, son + sun, so a
-**given name is a compound of two roots** from the sacred and martial words (*Tzunphir* sun-spear, *Khaivairh* sky-fire). The Chichani have
-clans (LORE 6.12: clan compounds at Shim, a kingsmoot, an Ancestry canton of family tombs). **Structure (*proposed*):** a commoner is name and
-*dha* + the clan's emblem (*Thontzun dha Thon*); a house adds *tzin* (son of) or *dotrh* (daughter of, from *daughter*) and the father, then
-the seat in *-tzan*, "realm of" (*Vlemvorh dotrh Chhongsil Shimtzan*). Vothic names are **not gendered** in the demo, as Purépecha names
-are not; the gender shows only in *tzin / dotrh* (question 7.4). **Slaves** (Nazarites, Wingmen, Agropolitans; *Blïtrit* thralls in
-`peoples.json`) are given a one-word thing-name, *hlev* (slave), and the owner's clan: *Hlip hlev dha Khul* (*proposed*). An **outsider** is
-*Auhlandarh* said in full, *au'hla* as an insult: an outsider's Vothic nickname carries it. Tzintzun himself is a title the priests gave; no
-one else may be named for the sun and the son together (*proposed*).
+*ch, j > sh*, *f, w > v*, final *r > rh*, unstressed syllables lost. **Both stocks** (**settled**, the owner 2026-11-30): a commoner takes a worn Ancient name (*Tzhivan*,
+Stephen; *Tzara*, Sarah; *Shudith*, Judith; *Chevorh*, Trevor), and warriors, priests and the houses take the two-root compound that the one
+canon name, *Tzintzun* (son + sun), shows (*Tzunphir* sun-spear, *Khaivairh* sky-fire). The Chichani have clans (LORE 6.12: clan compounds
+at Shim, a kingsmoot, an Ancestry canton of family tombs). **Structure (*proposed*):** a commoner is name and *dha* + the clan's emblem
+(*Tzhivan dha Thon*); a house adds *tzin* (son of) or *dotrh* (daughter of) and the father, then the seat in *-tzan*, "realm of" (*Vlemvorh
+dotrh Chhongsil Shimtzan*). Word-names carry no gender (**settled**, the owner 2026-11-30); it shows in *tzin / dotrh*. **Slaves** (Nazarites, Wingmen, Agropolitans;
+*Blïtrit* thralls in `peoples.json`) are given a one-word thing-name, *hlev* (slave), and the owner's clan: *Hlip hlev dha Khul* (*proposed*).
+An **outsider** is *Auhlandarh* said in full, *au'hla* as an insult. Tzintzun himself is a title the priests gave; no one else may be named
+for the sun and the son together (*proposed*).
 
 **Drum and Torus (the Vinvolk and the Rinkvolk).** Each has its own dialect, an Izani name and a Vothic one (LORE 6.12). Their dialect is not
 on the tongues page; until it is, they name as Chichani clients (question 7.12).
@@ -142,14 +151,16 @@ on the tongues page; until it is, they name as Chichani clients (question 7.12).
 **The Shumari.** Akkadian and Japanese: emphatics, *th > š*, *l > r*, clusters broken by *u*, geminate stops, mimation worn to *-n*. **Caste is
 grammar and therefore in every name** (canon): Sword-Caste *-šu*, Hearth-Caste *-ra*, Ordeal-Cadet *-ko*, Outlander *-no*. **Structure:** house
 first, Japanese order, then the given name with its caste (*Gurudun Mēri-šu*); a cadet has no house until the Ordeal, only *-ko*
-(*Robātu-ko*), and the *-ko* is struck and *-šu* given when he survives it; escaped Nazari cadets are *Nazāru-ko*, Free Giants of the
-Sword-Caste *Gēdu-šu* (canon). The Ordeal takes "sons": whether daughters are Hearth-Caste for life, or may be *-šu* by birth, is question 7.4.
+(*Robātu-ko*), and the *-ko* is struck and *-šu* given on surviving it. **The Ordeal is open to daughters as to sons, and *-šu* is won only
+through it** (**settled**, the owner 2026-11-30): a daughter of a Sword-Caste house who has not passed it is *-ra*. Escaped Nazari cadets are *Nazāru-ko*, Free Giants of
+the Sword-Caste *Gēdu-šu* (canon).
 
-**Dalab.** Two tongues, two ways of naming. **The priests** speak our English and descend from the lab's staff, so they keep **the staff's
-full names, given name and surname, unchanged** (*Priest Daniel Marsh*), a lineage anyone can read (*proposed*). **Everyone else** speaks the
-low tongue: *th > t, d*, *s* lost before a stop, final clusters cut, *h* lost, *v > b*, *-er > -a*, the article fused as *da-*. A peasant is
-a low-tongue given name and *Da-* + trade (*Piita Dasmit*, Peter the Smith; the fused article is the surname, as *Dalab* is "the lab").
-**The Giants**, made in the Halls, are named by batch and number in the low tongue (*Batch Tri-Tu*) (*proposed*; question 7.8).
+**Dalab.** Two tongues, two ways of naming. **The priests** speak our English and descend from the lab's staff; they are known **by a lab title
+and a given name in the high tongue** (**settled**, the owner 2026-11-30): *Doctor Margaret*, *Supervisor Thomas*, *Technician Priya*, *Intern Owen*; the High Priest's
+office is *Director*, and the Halls of Reformation's priests are *Geneticists*. **Everyone else** speaks the low tongue: *th > t, d*, *s* lost
+before a stop, final clusters cut, *h* lost, *v > b*, *-er > -a*, the article fused as *da-*. A peasant is a low-tongue given name and *Da-* +
+trade (*Piita Dasmit*, Peter the Smith; the fused article is the surname, as *Dalab* is "the lab"). **The Giants**, made in the Halls, are named
+by batch and number in the low tongue (*Batch Tri-Tu*) (**settled**, the owner 2026-11-30).
 
 **The Frogmen** (Dalab's clients): croak-roots (*Jrrm-*, *Krrm-*, `PROPOSAL-NORTH-DALAB-FROGMEN.md`) with a tail and the gloss an outsider
 gives them. Thin.
@@ -157,18 +168,18 @@ gives them. Thin.
 ### 3.3 The Ring Sea, the Throne and the north
 
 **The Hykkousoi (Hykkousik).** English gone Greek: *ai > y*, *oa, oo > ou*, *f > ph*, *ð > v*, *sh > s*, *ch > kh*, *j > z*, *w > ou*,
-geminates, *-oi* for a people. Given names are the Ancients' names worn so (*Symon*, *Zouseph*, *Khlouē*). **Structure (*proposed*):** a house is
-its founder's name with *-oi*, "the Josephs" (*Khlouē ve Zousephoi*), on the model of *Hykkousoi* and *Scyvoi*; or the city (*of Tēthys*).
-**The learned register**: as *Jathroklēs* lengthens Jethro with *-klēs* "glory", the elected and the rich lengthen theirs with forms taken
-from the drowned gene-lab's records, which they took for a noble tongue: *-klēs*, and (*proposed*) *-gēn*, *-plast*, *-sōm*. Note the canon
-keeps *J* in *Jathroklēs* where the common rule has *j > z* (question 7.7).
+geminates, *-oi* for a people. Given names are the Ancients' names worn so (*Symon*, *Zouseph*, *Khlouē*). **Structure: city and deme**
+(**settled**, the owner 2026-11-30), Athenian-fashion: the name, the father's name in the genitive *-is* (*-s* after a vowel, from English *'s*), and the deme of the
+city: *Zouseph Pitaris of Tour, Ys* (Joseph, Peter's, of the Tower deme of Ys). No houses. **The learned register** of the elected and the rich
+**keeps *j*** (**settled**, the owner 2026-11-30), which is why the canon Archon is *Jathroklēs*: *Jōanna*, *Jouseph*; it keeps the canon *-klēs* "glory" too. The gene-lab
+suffixes of the first draft are dropped.
 
 **The Ring Sea Islanders (Sikau east, Hikau west).** English gone Polynesian: every syllable open, voiced stops gone, clusters gone; the west
 turns *s > h*, *l > r*. `tools/names/sikau.py` already wears English roots to Sikau for the hamlets; the demo's words are its output.
-**Structure (*proposed*):** a given name is one or two words (*Pelelīfi*, pearl-reef); then *o*, the "of" of belonging (kin, island, the ship you
-crew; canon grammar), and the father or the home island (*Līfi o Lei*, *Pelelīfi o Kautoa*). A sailor may be named *o* his ship. Ancestor
-shrines (LORE 6.17) suggest names are passed from grandparents (question 7.9). **Borrowings:** the west shore lives among Hykkousoi and
-Zeijani and borrows from both (canon: *akono*, *retu*); those loans may be names there too (*Retu o Rai*).
+**Structure:** a given name is one or two words (*Pelelīfi*, pearl-reef); then *o*, the "of" of belonging (kin, island, the ship you crew;
+canon grammar), and the father or the home island (*Līfi o Lei*, *Pelelīfi o Kautoa*). **Names pass down from the grandparents** (**settled**, the owner 2026-11-30), as
+the ancestor shrines suggest: a child often takes a grandparent's name. **Borrowings:** the west shore lives among Hykkousoi and Zeijani and
+borrows from both (canon: *akono*, *retu*); those loans may be names there too (*Retu o Rai*).
 
 **The Zeijani of Dhelv.** Babylonian and Cappadocian: emphatics, *θ > š*, *ð > z*, *f, v > p, b*, *h > ḫ*, case endings in harmony, verb last.
 **Structure (*proposed*):** Akkadian names are sentences ("Sin has given a brother"), and Zeijani has the pieces: a subject in *-um / -im*, a
@@ -182,9 +193,8 @@ quarter Chichani, with Hykkousoi, freed slaves and an Izani garrison. Each perso
 town adds a small chance of a neighbour's given name said in the household's own sounds (section 4.4).
 
 **The Khaayken (the Yetis).** English gone Siberian: *h > kh*, long vowels, *k > q* by back vowels, harmony, *s-* clusters take *ï-*, *l- > lh*,
-*f > p*, *w > b*, final *-n > ŋ*. **Structure (*proposed*):** a given name of one or two words (*Muuŋ-biiŋ*, moon-wind) and the clan in *-kan /
--ken*, "of", by harmony. Canon *Khaayken* has *-ken* after a back vowel, against the harmony: an old fixed form, or the rule is *-ken*
-everywhere (question 7.7). The High Chief is *Khaay Chiip*.
+*f > p*, *w > b*, final *-n > ŋ*. **Structure (*proposed*):** a given name of one or two words (*Muuŋ-biiŋ*, moon-wind) and the clan in **-ken**,
+"of", which stands **outside the harmony, after every vowel**, as the canon *Khaayken* has it (**settled**, the owner 2026-11-30). The High Chief is *Khaay Chiip*.
 
 **The Eternal State.** Three speeches, three ways. **Subjects** (Mã-wè) wore English down **as Latin wore down to French** (the owner,
 2026-11-30: a bit longer than the page's single syllables, one or two syllables a word). The rules (*proposed*): the stressed syllable stays and a
@@ -228,19 +238,20 @@ birth-day would be the actor's real birth-day in the Count, not a draw (section 
 ### 3.4 The south-east, the deserts and the Rift
 
 **Yuni.** Australian a thousand years on: clipped, *-o / -i*, *day > dai*, *r* gone after a vowel, *t > d* between vowels. Given names are the
-Ancients' names clipped the Australian way (*Robbo*, *Shazza*, *Kaidi*); a commoner adds a clipped trade (*Gazza Brikki*, *Belli Chippi*). The
-oligarch families who choose the Emmo are named (*proposed*) for **the office doors their founders held**, as *Emmo* is "Emeritus" from the
-oldest office doors: *of the Regi* (Registrar), *of the Libbo* (Library). The Geomancers are culturally Yuni and name the same way.
+Ancients' names clipped the Australian way (*Robbo*, *Shazza*, *Kaidi*). **Everyone has a clipped Ancient surname** (**settled**, the owner 2026-11-30) (*Smitho*, *Jonesy*,
+*Thommo*, *Macca*), and a commoner may add a clipped trade as a byname (*Belli Davo Chippi*); **the oligarch families who choose the Emmo keep
+the office doors their founders held**, as *Emmo* is "Emeritus" from the oldest office doors: *Kaidi of the Survo*, *Dommi of the Libbo*. The
+Geomancers are culturally Yuni and name the same way.
 
 **The Monks of History.** The most careful English in the crater. The one monk on record is *Lu-Tze*, a monk's name from an Ancient book.
 **Structure (*proposed*):** a monk takes a **name in religion from the Ancient record**: a chronicler or historian (*Brother Bede*, *Sister
 Murasaki*) and the house (*of Longsong*). Oidong-born juniors address superiors with the Xanadui *Sar*.
 
 **The Sultanate of Xanadu (Xanadui).** Nepali and Persian: retroflex *ṭ ḍ*, *f > ph*, *v, w > w*, *h > x*, *k > q* before *o u*, *z > j*, *s-*
-clusters broken, final *-n* a nasal vowel, case suffixes. Given names are the Ancients' names so worn (*Ḍāniyal*, *Siṭīwã*, *Ḍejī*). **Structure
-(*proposed*):** the father in the genitive suffix *-ab*, "of", where Persian has *-zāde* (*Wikṭar Ḍāniyal-ab*); a courtier takes *Sar-*; a
-merchant gives the house (*the Golden Tears*, canon). Sultans take regnal numbers (*Rishtowar VII*, canon). The eight colour Orders' monks
-would take names in religion (question 7.11).
+clusters broken, final *-n* a nasal vowel, case suffixes. **Two names, no surname** (**settled**, the owner 2026-11-30), Tibetan-fashion: an Ancient name so worn and a
+word-name (*Roj Ghol*, Rose Gold; *Wikṭar Sitār*, Victor Star; *Ḍāyanā Ḍhom*). A courtier takes *Sar-*; only **the Sultan's line**
+(*Sar-Wikṭoriyā Rishtowar-āl*) and **the merchant houses** (*the Golden Tears*, canon) have a family name. Sultans take regnal numbers
+(*Rishtowar VII*, canon). The eight colour Orders' monks would take names in religion (question 7.11).
 
 **The Glaziers of Opal Valley.** Tungang words, Xanadui grammar (canon): a Tungang given name said in Xanadu's mouth (*Peera > Pīrā*) and
 the father in *-ab* (*Arṭhā Pīrā-ab*).
@@ -260,9 +271,10 @@ branded, never written (canon: eight clans on record). **Structure (*proposed*):
 is *Şif*, which the free tribes say as an insult. They keep no slaves (canon).
 
 **The Tungangs.** Northern English worn in the dark: *h* lost, *t > r* between vowels, *-ing > -in*, *ow > oo*, long *o > ua*, *-old > -owd*.
-Given names come out Lancashire-and-pit-country (*Peera*, *Arowd*, *Ruaz*). **Structure (*proposed*):** the job and the loj by its number
-(*Uan Fiksa o Loj Fower*). No one is named or numbered **Nahn** (9), the number no one says (canon). "I and we" are one word: a Tungang
-introduces the loj before themself.
+Given names come out Lancashire-and-pit-country (*Peera*, *Arowd*, *Ruaz*). **Structure: a family name and the loj** (**settled**, the owner 2026-11-30): Northern
+family names worn by the same changes (*Burrawuth*, Butterworth; *Eeron*, Heaton; *Stuanz*, Stones; *Owden*, Holden), and the loj by its
+number said only away from home (*Uan Eeron o Loj Thurty-Wun*). No one is named or numbered **Nahn** (9), the number no one says (canon).
+"I and we" are one word: a Tungang introduces the loj before themself.
 
 **The Fellgangs and the Travellers.** Fell speech wears further (final consonants fall: *Peer*, *Arow*). **Structure (*proposed*):** the old
 Northern byname *o' father's* (*Nell o' Peer's*), or the family by its work (canon families: the Fowlers, the Ice-cutters; trades: drovers,
@@ -547,10 +559,10 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Vlem dha Phir** | flame + the Spear (clan) | man | `vlem dha phir` |
-| **Phir dha Phir** | spear + the Spear (clan) | woman | `phir dha phir` |
-| **Tzunkhai dha Thon** | sun + sky + the Thorn (clan) | man | `tzunkhai dha thon` |
-| **Vairhtzun dha Tzhon** | fire + sun + the Stone (clan) | woman | `vairhtzun dha tzhon` |
+| **Vlemsil dha Thon** | flame + shield + the Thorn (clan) | man | `vlemsil dha thon` |
+| **Phirsil dha Phir** | spear + shield + the Spear (clan) | woman | `phirsil dha phir` |
+| **Tzhivan dha Thon** | Stephen (st- > tzh) + the Thorn (clan) | man | `tzhivan dha thon` |
+| **Sarin dha Khul** | Sharon (sh > s) + the Skull (clan) | woman | `sarin dha khul` |
 | **Vlemvorh dotrh Chhongsil Shimtzan** | flame + war + daughter of + father: strong-shield + Shim's realm: a house seated at Shim | noble, woman | `vlemvorh dotrh chhongsil shimtzan` |
 | **Silvlem dotrh Vorhthon Shimtzan** | shield + flame + daughter of + father: war-thorn + Shim's realm: a house seated at Shim | noble, woman | `silvlem dotrh vorhthon shimtzan` |
 | **Hlip hlev dha Khul** | Sleep + slave (from slave) + the Skull (clan) | slave, woman | `hlip hlev dha khul` |
@@ -560,37 +572,37 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Istǫnaat' Ispaadarin** | stone + night + the Spider + of (-in / -ün, by harmony) |  | `istonaat ispaadarin` |
-| **Braat' Khaadshelün** | bright + the Hardshell + of (-in / -ün, by harmony) |  | `braat khaadshelun` |
-| **Tlh'aaeribar Taagarin**<br>page: Tł'aaeribar Taagarin | claw + river + the Tiger + of (-in / -ün, by harmony) |  | `tlhaaeribar taagarin` |
-| **Naat'khaad Naatbįin** | night + hard + the Nightwing + of (-in / -ün, by harmony) |  | `naatkhaad naatbiin` |
-| **Eredgol Araptarin** | red + gold + the Raptor + of (-in / -ün, by harmony) |  | `eredgol araptarin` |
-| **Paarerę Taagarin** | fire + rain + the Tiger + of (-in / -ün, by harmony) |  | `paarere taagarin` |
-| **Naat'gol Taagarin** | night + gold + the Tiger + of (-in / -ün, by harmony) |  | `naatgol taagarin` |
-| **Mav Maabin** | Maeve (Izani, canon) + of (-in / -ün, by harmony) | noble,  | `mav maabin` |
+| **Naat'bį K'etsaalin** | night + wing + the Quetzal (reigning) + of (-in / -ün, by harmony) | man | `naatbi ketsaalin` |
+| **Sąbaar Naatbįin** | sun + war + the Nightwing + of (-in / -ün, by harmony) | man | `sabaar naatbiin` |
+| **Mak' Taagarin** | Mark (the final k ejective) + the Tiger + of (-in / -ün, by harmony) | man | `mak taagarin` |
+| **Arulh Naatbįin**<br>page: Aruł Naatbįin | Ruth (r- > ar-, th > ł) + the Nightwing + of (-in / -ün, by harmony) | woman | `arulh naatbiin` |
+| **Golerę Khaadshelün** | gold + rain + the Hardshell + of (-in / -ün, by harmony) | woman | `golere khaadshelun` |
+| **Khelhar Taagarin**<br>page: Khełar Taagarin | Heather + the Tiger + of (-in / -ün, by harmony) | woman | `khelhar taagarin` |
+| **Aabi Taagarin** | Ivy (ai > aa, v > b) + the Tiger + of (-in / -ün, by harmony) | woman | `aabi taagarin` |
+| **Edguarda Maabin** | Edward (Izani) + of (-in / -ün, by harmony) | noble, man | `edguarda maabin` |
 
 #### The Hykkousoi (Hykkousik; `hykkousoi`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Timothi of Tēthys** | Timothy + of Tethys | man | `timothi of tethys` |
-| **Zoi of Ys** | Joy + of Ys | woman | `zoi of ys` |
-| **Zouseph of Tēthys** | Joseph + of Tethys | man | `zouseph of tethys` |
-| **Klyv ve Pitaroi** | Clive + the Peters | man | `klyv ve pitaroi` |
-| **Khlouē ve Mykkeloi** | Chloe (the learned kh) + the Michaels | woman | `khloue ve mykkeloi` |
-| **Phēth ve Klyvoi** | Faith + the Clives | woman | `pheth ve klyvoi` |
-| **Phiounasōm ve Mykkeloi** | Fiona + learned -some + the Michaels | noble, woman | `phiounasom ve mykkeloi` |
-| **Pitarklēs ve Pitaroi** | Peter + learned -klēs, glory (canon: Jathroklēs) + the Peters | noble, man | `pitarkles ve pitaroi` |
+| **Timothi Zousephis of Kous, Ys** | Timothy + father: Joseph (common j > z) + the father's: genitive -is, -s after a vowel (from 's) + the Coast deme of Ys | man | `timothi zousephis of kous ys` |
+| **Zoi Bryanis of Hy, Tēthys** | Joy (common j > z) + father: Brian + the father's: genitive -is, -s after a vowel (from 's) + the High deme of Tethys | woman | `zoi bryanis of hy tethys` |
+| **Zouseph Pitaris of Tour, Ys** | Joseph (common j > z) + father: Peter + the father's: genitive -is, -s after a vowel (from 's) + the Tower deme of Ys | man | `zouseph pitaris of tour ys` |
+| **Klyv Mylsis of Mēr, Trigōn** | Clive + father: Miles + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon | man | `klyv mylsis of mer trigon` |
+| **Khlouē Bryanis of Hy, Tēthys** | Chloe (the learned kh) + father: Brian + the father's: genitive -is, -s after a vowel (from 's) + the High deme of Tethys | woman | `khloue bryanis of hy tethys` |
+| **Phēth Timothis of Phlatt, Trigōn** | Faith + father: Timothy + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon | woman | `pheth timothis of phlatt trigon` |
+| **Jōanna Kylis of Phlatt, Trigōn** | Joanna (learned) + father: Kyle + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon | noble, woman | `joanna kylis of phlatt trigon` |
+| **Jōnathan Bryanis of Pēr, Ys** | Jonathan (learned) + father: Brian + the father's: genitive -is, -s after a vowel (from 's) + the Pier deme of Ys | noble, man | `jonathan bryanis of per ys` |
 
 #### The Ring Sea Islanders, east shore (Sikau (east); `islanders`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
 | **Naikolala o Te Tono** | night + coral + of (what one belongs to: kin, island, ship) + the Throne (east name) |  | `naikolala o te tono` |
-| **Līfi o Lei** | reef + of (what one belongs to: kin, island, ship) + father: rain |  | `lifi o lei` |
+| **Līfi o Lei** | grandparent: reef + of (what one belongs to: kin, island, ship) + father: rain |  | `lifi o lei` |
 | **Tūmutai o Ailana Tai** | storm + tide + of (what one belongs to: kin, island, ship) + Tide Island |  | `tumutai o ailana tai` |
-| **Tono o Osana** | dawn + of (what one belongs to: kin, island, ship) + father: ocean |  | `tono o osana` |
-| **Sei o Lei** | sail + of (what one belongs to: kin, island, ship) + father: rain |  | `sei o lei` |
+| **Tono o Osana** | grandparent: dawn + of (what one belongs to: kin, island, ship) + father: ocean |  | `tono o osana` |
+| **Sei o Lei** | grandparent: sail + of (what one belongs to: kin, island, ship) + father: rain |  | `sei o lei` |
 | **Faua o Osana** | flower + of (what one belongs to: kin, island, ship) + father: ocean |  | `faua o osana` |
 | **Leisei o Te Tono** | rain + sail + of (what one belongs to: kin, island, ship) + the Throne (east name) |  | `leisei o te tono` |
 | **Pelelīfi o Kautoa** | pearl + reef + of (what one belongs to: kin, island, ship) + Kautoa |  | `pelelifi o kautoa` |
@@ -599,38 +611,38 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Hana o Nai** | sun + of + father: night |  | `hana o nai` |
-| **Retu o Hīti** | lamp (Zeijani lētum) + of + father: sweet |  | `retu o hiti` |
+| **Hana o Nai** | grandparent: sun + of + father: night |  | `hana o nai` |
+| **Retu o Hīti** | grandparent: lamp (Zeijani lētum) + of + father: sweet |  | `retu o hiti` |
 | **Tūmupere o Te Hī Rini** | storm + pearl + of + the Ring Sea |  | `tumupere o te hi rini` |
-| **Ohana o Rīfi** | ocean + of + father: reef |  | `ohana o rifi` |
-| **Retu o Rai** | lamp (Zeijani lētum) + of + father: light |  | `retu o rai` |
-| **Akono o Hāka** | harbour-master (Hykkousik arkhōn) + of + father: shark |  | `akono o haka` |
-| **Tai o Pere** | tide + of + father: pearl |  | `tai o pere` |
+| **Ohana o Rīfi** | grandparent: ocean + of + father: reef |  | `ohana o rifi` |
+| **Retu o Rai** | grandparent: lamp (Zeijani lētum) + of + father: light |  | `retu o rai` |
+| **Akono o Hāka** | grandparent: harbour-master (Hykkousik arkhōn) + of + father: shark |  | `akono o haka` |
+| **Tai o Pere** | grandparent: tide + of + father: pearl |  | `tai o pere` |
 | **Tūmutono o Heitanini** | storm + dawn + of + Zey'danin |  | `tumutono o heitanini` |
 
 #### The Sultanate of Xanadu (Xanadui; `xanadu`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Roj Dewid-ab**<br>page: Roj Ḍewiḍ-ab | Rose + father: David + of (the father: a patronym in the case ending) | woman | `roj dewidab` |
-| **Dāyanā Sitīwã-ab**<br>page: Ḍāyanā Siṭīwã-ab | Diana + father: Stephen + of (the father: a patronym in the case ending) | woman | `dayana sitiwaab` |
-| **Sherī Xarold-ab**<br>page: Śerī Xarolḍ-ab | Sherry + father: Harold + of (the father: a patronym in the case ending) | woman | `sheri xaroldab` |
-| **Wiktar Dāniyal-ab**<br>page: Wikṭar Ḍāniyal-ab | Victor + father: Daniel + of (the father: a patronym in the case ending) | man | `wiktar daniyalab` |
-| **Sārā Sitīwã-ab**<br>page: Sārā Siṭīwã-ab | Sarah + father: Stephen + of (the father: a patronym in the case ending) | woman | `sara sitiwaab` |
-| **Dejī Xarold-ab**<br>page: Ḍejī Xarolḍ-ab | Daisy + father: Harold + of (the father: a patronym in the case ending) | woman | `deji xaroldab` |
-| **Sar-Xannā Dāniyal-ab**<br>page: Sar-Xannā Ḍāniyal-ab | the honorific (from sir) + Hannah + father: Daniel + of (the father: a patronym in the case ending) | noble, woman | `sarxanna daniyalab` |
-| **Wiktoriyā Rer Diwāijar-āl**<br>page: Wikṭoriyā Rer Ḍiwāijar-āl | Victoria + the Rare Devisers (canon) | merchant, woman | `wiktoriya rer diwaijaral` |
+| **Roj Ghol** | Rose + gold (breathy before a long vowel) | woman | `roj ghol` |
+| **Dāyanā Dhom**<br>page: Ḍāyanā Ḍhom | Diana + dome | woman | `dayana dhom` |
+| **Sherī Satõ**<br>page: Śerī Satõ | Sherry + stone | woman | `sheri sato` |
+| **Wiktar Sitār**<br>page: Wikṭar Sitār | Victor + star (st- broken) | man | `wiktar sitar` |
+| **Sārā Dhom**<br>page: Sārā Ḍhom | Sarah + dome | woman | `sara dhom` |
+| **Sar-Gares Phāyar** | the honorific (from sir) + Grace + fire (f > ph) | noble, woman | `sargares phayar` |
+| **Gares Lakkī Ghol Tiyar-āl**<br>page: Gares Lakkī Ghol Ṭiyar-āl | Grace + lucky + the Golden Tears (a merchant house, canon) | merchant, woman | `gares lakki ghol tiyaral` |
+| **Sar-Wiktoriyā Rishtowar-āl**<br>page: Sar-Wikṭoriyā Rishtowar-āl | the honorific (from sir) + Victoria + of Rishtowar's line (canon: the Sultans) | royal, woman | `sarwiktoriya rishtowaral` |
 
 #### Yuni (and the Geomancers) (Yuni speech; `yuni`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Gazza Brikki** | Gary + brickie: a bricklayer | man | `gazza brikki` |
-| **Mikki Wofi** | Michael + wharfie: a dock hand | man | `mikki wofi` |
-| **Shazza Servo** | Sharon + a Geomancer pump hand (canon servo) | woman | `shazza servo` |
-| **Belli Chippi** | Belinda + chippie: a carpenter | woman | `belli chippi` |
-| **Daivo Truggi** | Dave (day > dai) + truckie: a hauler | man | `daivo truggi` |
-| **Belli Sparki** | Belinda + sparky: a wire-man | woman | `belli sparki` |
+| **Gazza Thommo** | Gary + Thompson | man | `gazza thommo` |
+| **Mikki Johnno** | Michael + Johnson | man | `mikki johnno` |
+| **Shazza Robbo** | Sharon + Robertson | woman | `shazza robbo` |
+| **Belli Smitho** | Belinda + Smith, clipped | woman | `belli smitho` |
+| **Daivo Johnno** | Dave (day > dai) + Johnson | man | `daivo johnno` |
+| **Belli Davo Chippi** | Belinda + Davies + chippie: a carpenter | woman | `belli davo chippi` |
 | **Kaidi of the Survo** | Kate (t > d between vowels) + the Survey family | noble, woman | `kaidi of the survo` |
 | **Dommi of the Libbo** | Dominique + the Library family | noble, woman | `dommi of the libbo` |
 
@@ -656,8 +668,8 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Oliba Damoundman** | Oliver + the mound-man | man | `oliba damoundman` |
 | **Grees Damoundman** | Grace + the mound-man | woman | `grees damoundman` |
 | **Esta Dagaad** | Esther + the guard | woman | `esta dagaad` |
-| **Priest Daniel Marsh** | of the priest caste + a staff name | priest, man | `priest daniel marsh` |
-| **Genepriest Helen Ashdown** | of the Halls of Reformation + a staff name | priest, woman | `genepriest helen ashdown` |
+| **Supervisor Thomas** | a lab title + an Ancient name | priest, man | `supervisor thomas` |
+| **Geneticist Ruth** | a lab title: of the Halls of Reformation + an Ancient name | priest, woman | `geneticist ruth` |
 | **Batch Tri-Tu** | three + two | giant, man | `batch tritu` |
 
 #### The Zeijani of Dhelv (Zeijani; `zeijani`)
@@ -738,6 +750,19 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Ah Siksu Sa'ardē Sumōkku-Tūtthu**<br>page: Ah Siksu Sa'arḍē Sumōkku-Ṭūttu | he: the man's mark before his name (proposed) + 6 + Saturday + smoke + tooth | noble, man | `ah siksu saarde sumokkututthu` |
 | **Ah Robarttu Faivu Mandē kauntavan**<br>page: Ah Robarṭṭu Faivu Manḍē kaunṭavan | he: the man's mark before his name (proposed) + Robert (final stop doubled + u) + 5 + Monday + count-man: a day-keeper (canon) | daykeeper, man | `ah robarttu faivu mande kauntavan` |
 
+#### Dilihan (Izani and the Count) (Izani (Dilihan) + the Count; `dilihan`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Jorja Mazon Ten Sandē**<br>page: Jorja Mazon Ṭen Sanḍē | George + mason (s between vowels > z, uh > o) + 10 + Sunday | man | `jorja mazon ten sande` |
+| **Viktar Milar Ilevan Mandē**<br>page: Viktar Milar Ilevan Manḍē | Victor + miller + 11 + Monday | man | `viktar milar ilevan mande` |
+| **Gualtar Botman Ten Mandē**<br>page: Gualtar Botman Ṭen Manḍē | Walter (canon) + boatman (t not between vowels: unvoiced) + 10 + Monday | man | `gualtar botman ten mande` |
+| **Izabel Fixar Nain Vensdē**<br>page: Izabel Fixar Nain Vensḍē | Isabel + fisher + 9 + Wednesday | woman | `izabel fixar nain vensde` |
+| **Viktoria Soljar Tū Firaidē**<br>page: Viktoria Soljar Ṭū Firaiḍē | Victoria + soldier + 2 + Friday | woman | `viktoria soljar tu firaide` |
+| **Istivon Soljar Faivu Firaidē**<br>page: Istivon Soljar Faivu Firaiḍē | Stephen + soldier + 5 + Friday | man | `istivon soljar faivu firaide` |
+| **Tomas Ondar Tartīn Tarsdē**<br>page: Tomas Ondar Tarṭīn Tarsḍē | Thomas + hunter + 13 + Thursday | man | `tomas ondar tartin tarsde` |
+| **Komandar Viktoria Tartīn Vensdē**<br>page: Komandar Viktoria Tarṭīn Vensḍē | commander: the old form (the court says kmandar) + Victoria + 13 + Wednesday | noble, woman | `komandar viktoria tartin vensde` |
+
 #### Korona: names in the Hum (Hām; `hum`)
 
 | Name | Built from | Who | Search as |
@@ -755,14 +780,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Uan Fiksa o Loj Fower** | Owen (long o > ua) + fixer + of Lodge Four (Ledge) | man | `uan fiksa o loj fower` |
-| **Ruaz o Loj Sicks** | Rose + of Lodge Six | woman | `ruaz o loj sicks` |
-| **Ruaz o Loj Fower** | Rose + of Lodge Four (Ledge) | woman | `ruaz o loj fower` |
-| **Uan o Loj Sicks** | Owen (long o > ua) + of Lodge Six | man | `uan o loj sicks` |
-| **Berry o Loj Thurty-Wun** | Betty + of Lodge Thirty-One | woman | `berry o loj thurtywun` |
-| **Jua o Loj Thurty-Wun** | Joe + of Lodge Thirty-One | man | `jua o loj thurtywun` |
-| **Ruaz o Loj Twenny** | Rose + of Lodge Twenty | woman | `ruaz o loj twenny` |
-| **Arry o Loj Fower** | Harry (h lost) + of Lodge Four (Ledge) | man | `arry o loj fower` |
+| **Uan Akroyd** | Owen (long o > ua) + Ackroyd | man | `uan akroyd` |
+| **Ruaz Sutcliff o Loj Sicks** | Rose + Sutcliffe + of + Lodge Six | woman | `ruaz sutcliff o loj sicks` |
+| **Ruaz Burrawuth o Loj Sicks** | Rose + Butterworth (t between vowels > r) + of + Lodge Six | woman | `ruaz burrawuth o loj sicks` |
+| **Uan Eeron o Loj Thurty-Wun** | Owen (long o > ua) + Heaton (h lost, t > r) + of + Lodge Thirty-One | man | `uan eeron o loj thurtywun` |
+| **Berry Ramzborrom o Loj Sicks** | Betty + Ramsbottom + of + Lodge Six | woman | `berry ramzborrom o loj sicks` |
+| **Jua Aworth o Loj Sicks** | Joe + Haworth + of + Lodge Six | man | `jua aworth o loj sicks` |
+| **Ruaz Burrawuth o Loj Sicks** | Rose + Butterworth (t between vowels > r) + of + Lodge Six | woman | `ruaz burrawuth o loj sicks` |
+| **Arry Olroyd o Loj Thurty-Wun** | Harry (h lost) + Holroyd (h lost) + of + Lodge Thirty-One | man | `arry olroyd o loj thurtywun` |
 
 #### The Fellgangs and the Travellers (Fell speech (+ Kimr loans); `fellgang`)
 
@@ -794,14 +819,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Aays Paayarkan** | ice + the Fire (clan) + of (-kan / -ken, by harmony) |  | `aays paayarkan` |
-| **Boor-lheek Ïstoonkan** | war + lake + the Stone (clan) + of (-kan / -ken, by harmony) |  | `boorlheek istoonkan` |
-| **Ruut-aays Lheekken** | root + ice + the Lake (clan) + of (-kan / -ken, by harmony) |  | `ruutaays lheekken` |
-| **Muung-biing Lheekken**<br>page: Muuŋ-biiŋ Lheekken | moon + wind + the Lake (clan) + of (-kan / -ken, by harmony) |  | `muungbiing lheekken` |
-| **Muung Beerken**<br>page: Muuŋ Beerken | moon + the Bear (clan) + of (-kan / -ken, by harmony) |  | `muung beerken` |
-| **Lheek Ïstoonkan** | lake + the Stone (clan) + of (-kan / -ken, by harmony) |  | `lheek istoonkan` |
-| **Ïstoon Lheekken** | stone + the Lake (clan) + of (-kan / -ken, by harmony) |  | `istoon lheekken` |
-| **Khaay Chiip Ïstoon Lheekken** | High Chief (canon) + stone + the Lake (clan) + of (-kan / -ken, by harmony) | chief,  | `khaay chiip istoon lheekken` |
+| **Aays Paayarken** | ice + the Fire (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `aays paayarken` |
+| **Boor-lheek Ïstoonken** | war + lake + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `boorlheek istoonken` |
+| **Ruut-aays Lheekken** | root + ice + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `ruutaays lheekken` |
+| **Muung-biing Lheekken**<br>page: Muuŋ-biiŋ Lheekken | moon + wind + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `muungbiing lheekken` |
+| **Muung Beerken**<br>page: Muuŋ Beerken | moon + the Bear (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `muung beerken` |
+| **Lheek Ïstoonken** | lake + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `lheek istoonken` |
+| **Ïstoon Lheekken** | stone + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `istoon lheekken` |
+| **Khaay Chiip Ïstoon Lheekken** | High Chief (canon) + stone + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) | chief,  | `khaay chiip istoon lheekken` |
 
 #### The Talovolci (and a Vrivolcos) (Talovolci; `talovolci`)
 
@@ -1075,20 +1100,19 @@ Yusar's handles, the Rian, Külaneva, Yonni and Mōlü-che briefs (all now draft
    Sumi-Tōka, the Mōlü-che thump) gets its tab or table on `lore/tongues-of-krator.html`, which stays the one source the name scripts check
    against.
 
-**Each culture's structure** (the parts marked *proposed* in section 3)
-4. **Gender.** Names are gendered where the source is (the Ancients' names; Tabist *t-...-t*; Talovolci *-a*; Jimjam *Ix / Ah*; Yonni men *-sōnna*)
-   and **ungendered** for the word-name peoples (Chichani, Beast Riders, Islanders, Borunsa, Khaayken, Kimr, Korona, Painted Men, Mōlü-che). Right?
-   And may a Shumari daughter be *-šu* by birth, or only sons through the Ordeal?
-5. **The two stocks.** Section 1 gives each culture the Ancients' names, the tongue's words, or both. Any to move? (The Chichani and Beast
-   Riders could take worn Ancient names; I gave them words because *Tzintzun* and the tribes are words.)
-6. **The structures I invented:** the Republic's *-sn / -dotr*; Voth's *dha* clan, *tzin / dotrh* and *-tzan* seat; the Hykkousoi's *-oi* houses and
-   gene-lab suffixes; Xanadu's *-ab*; the Dasrī and Tabist son and daughter words; Yuni's office-door families; the Tungangs' loj number; the
-   Eternian family name first. Keep, change or replace?
-7. **Canon forms that break the rules.** *Jathroklēs* keeps *J* where Hykkousik has *j > z*; *Khaayken* has *-ken* after a back vowel. Fixed old
-   forms, or are the rules wider than the page says?
-8. **Dalab.** Do the priests keep the lab staff's full names? Are the Giants named by batch, or given low-tongue names by the Halls?
-9. **Dilihan and the Islanders.** Do Dilihan's people carry a Jimjam birth-day too? Are Islander names passed down from grandparents (the
-   ancestor shrines)?
+**Each culture's structure** (settled 2026-11-30)
+4. ~~Gender~~ **As drafted**: the word-name peoples' names carry no gender; the rest are gendered by their source. **A Shumari daughter may win
+   *-šu* only through the Ordeal**, which is open to daughters as to sons.
+5. ~~The two stocks~~ **Both stocks for the Chichani and the Beast Riders**: worn Ancient names for commoners and the camps, word-compounds for
+   warriors, riders, priests and the houses.
+6. ~~The invented structures~~ **Changed:** the Hykkousoi to **city and deme** (the father in *-is*, no houses, the gene-lab suffixes dropped);
+   Xanadu to **two names, no surname** (family names only for the Sultan's line and the merchant houses); Yuni **keeps the office-door families
+   for the oligarchs and gives everyone else a clipped Ancient surname**; the Tungangs to **a Northern family name, the loj only away from
+   home**. **Kept as drafted:** the Republic's *-sn / -dotr*, the Eternian family name first, Voth's clans and houses, the Dasrī and Tabist son and
+   daughter words.
+7. ~~Canon forms~~ **The rules widened**: learned Hykkousik keeps *j* (the common speech has *z*); Khaayken *-ken* follows every vowel.
+8. ~~Dalab~~ **Priests take lab titles** (*Doctor Margaret*, *Supervisor Thomas*); the Giants are named by batch.
+9. ~~Dilihan and the Islanders~~ **Both yes**: Dilihan's people carry the birth-day; Islander names pass down from the grandparents.
 
 **Peoples still without rules**
 10. **The nameless.** Lizardmen (one name per mind, across rebirths?), Screamers (do captives keep their old names?), the Hush-Kin (sign names),
