@@ -18,7 +18,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -40,7 +40,7 @@
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/interiors/10-core-roomlight.js": "92a2ef2006e02d680ca1d8f126751b5f8c24c15a5bf0d7ec70cfb8c3e5ed9408",
     "core/materials/20-textures.js": "9488f355ee917f901c062e119de4aa5e7ac53ed620ada2555bd2e2dfe1a9a3cb",
@@ -338,7 +338,7 @@
     "kits/metropolis/tex/white.rough.webp": "6a4775fa662523129ef7a0d2c226e1ed29e9d69013add6a15b6a4bdd47bc6e11",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "kits/ancients-interiors/src": "909eb0c4a1cb98caa84bc495cc9410b3ecd5c2a0ca2e36d4b1e59d7447d9f89d",
@@ -350,14 +350,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/metropolis/build-manifest.json": "7febe5019d71c59b1bef90b7416f368858afdff005edc21f302eee2b17c19ef6",
-    "kits/metropolis/dist/metropolis.html": "557d071f521785b0310327cf5a5435e1bb8174dd9f10d91c97a9c01880d39b7d",
+    "kits/metropolis/build-manifest.json": "1b1c480a40c3f29d9a879837846506fddb43895f9a1fa9072574367246994f5b",
+    "kits/metropolis/dist/metropolis.html": "c1cf05540bbcbd73d4f7a16273501de21a3d69be40d6145ac8737d5971dbc6b5",
     "kits/metropolis/dist/metropolis.tex.ancients.js": "5fe5d54e4eb38a88ee7056998f20d76d3fb5836e7ef93321ab3a74bc8fb7f2ee",
     "kits/metropolis/dist/metropolis.tex.metropolis.js": "787a345078b2fdf24fd065437aa2fdae071665d1e027ce216779f1dba8584e97"
    },
    "outputs_raw": {
-    "kits/metropolis/build-manifest.json": "7febe5019d71c59b1bef90b7416f368858afdff005edc21f302eee2b17c19ef6",
-    "kits/metropolis/dist/metropolis.html": "557d071f521785b0310327cf5a5435e1bb8174dd9f10d91c97a9c01880d39b7d",
+    "kits/metropolis/build-manifest.json": "1b1c480a40c3f29d9a879837846506fddb43895f9a1fa9072574367246994f5b",
+    "kits/metropolis/dist/metropolis.html": "c1cf05540bbcbd73d4f7a16273501de21a3d69be40d6145ac8737d5971dbc6b5",
     "kits/metropolis/dist/metropolis.tex.ancients.js": "5fe5d54e4eb38a88ee7056998f20d76d3fb5836e7ef93321ab3a74bc8fb7f2ee",
     "kits/metropolis/dist/metropolis.tex.metropolis.js": "787a345078b2fdf24fd065437aa2fdae071665d1e027ce216779f1dba8584e97"
    }

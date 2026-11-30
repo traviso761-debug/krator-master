@@ -26,7 +26,7 @@
     "core/host/92k-host-keys.js": "d3eaefd605d5ac360f205e7628bba245fbcfcd518c8fc8d79d2743556143df06",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/20-textures.js": "9488f355ee917f901c062e119de4aa5e7ac53ed620ada2555bd2e2dfe1a9a3cb",
     "core/materials/22-materials.js": "8144ffe9a3a3330693f9def33d3a053e25668b52fda934ced0a9f9e0a5adae8d",
@@ -299,7 +299,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
@@ -311,14 +311,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/construction/dist/construction.html": "b5639a33f47018af8ee0d721131f8287da1b34d43b35ca9b32d44af35fcdb0d1",
+    "kits/construction/dist/construction.html": "947f49a431839bb50b001ac68249abd6adb1e3f5cefe12cbc309ba43d3bd4b91",
     "kits/construction/dist/construction.tex.construction.js": "e744060d1c2aeaf2d3b502fe55472287aa522bdaeab569e58de368b4dde2b0e8",
     "kits/construction/dist/construction.tex.islanders.js": "3c957f12243b7dd0790f5e970c307e017f5bddeaa7a6363fb387834e1881cd6b",
     "kits/construction/dist/construction.tex.iziz.js": "6501adb39f0473e45872a82461a7feb2cbb3cb2bac155f621d405ab51ab88fe3",
     "kits/construction/dist/construction.tex.xanadu.js": "fe3d5f3dcbc361a25142439ed045723fe71c66f683b5f167bfd3d408ab0b11b1"
    },
    "outputs_raw": {
-    "kits/construction/dist/construction.html": "b5639a33f47018af8ee0d721131f8287da1b34d43b35ca9b32d44af35fcdb0d1",
+    "kits/construction/dist/construction.html": "947f49a431839bb50b001ac68249abd6adb1e3f5cefe12cbc309ba43d3bd4b91",
     "kits/construction/dist/construction.tex.construction.js": "e744060d1c2aeaf2d3b502fe55472287aa522bdaeab569e58de368b4dde2b0e8",
     "kits/construction/dist/construction.tex.islanders.js": "3c957f12243b7dd0790f5e970c307e017f5bddeaa7a6363fb387834e1881cd6b",
     "kits/construction/dist/construction.tex.iziz.js": "6501adb39f0473e45872a82461a7feb2cbb3cb2bac155f621d405ab51ab88fe3",

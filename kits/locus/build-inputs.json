@@ -24,7 +24,7 @@
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/interiors/10-core-roomlight.js": "92a2ef2006e02d680ca1d8f126751b5f8c24c15a5bf0d7ec70cfb8c3e5ed9408",
     "core/interiors/20-core-roomlight-host.js": "eccab0823e8d894a174dae733ff53cc1147c2b73748876b4e6acfd882c568347",
@@ -178,7 +178,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
@@ -195,13 +195,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/locus/build-manifest.json": "e68704e8db6e36fb2a43c2b9d13e1adbfcf2a9e9c997a6d0442a79141e3494a0",
-    "kits/locus/dist/locus.html": "27f44a59a1e5c8c59ca4d4d01a50841090ba0c5054eb9fe367aabc1facdbcfbc",
+    "kits/locus/build-manifest.json": "3a69a0a8e068cca93e986bff2723da187d6f1ea33328512cdcc3e796560a416c",
+    "kits/locus/dist/locus.html": "23022625640af435337245f87aa824bd36dab5f496242d827b5a1f74c4e003fe",
     "kits/locus/dist/locus.tex.locus.js": "e1d2481175aa51fdb4950c2739cfdc10e8f1dda399fe93d1dd878f06d452ec82"
    },
    "outputs_raw": {
-    "kits/locus/build-manifest.json": "e68704e8db6e36fb2a43c2b9d13e1adbfcf2a9e9c997a6d0442a79141e3494a0",
-    "kits/locus/dist/locus.html": "27f44a59a1e5c8c59ca4d4d01a50841090ba0c5054eb9fe367aabc1facdbcfbc",
+    "kits/locus/build-manifest.json": "3a69a0a8e068cca93e986bff2723da187d6f1ea33328512cdcc3e796560a416c",
+    "kits/locus/dist/locus.html": "23022625640af435337245f87aa824bd36dab5f496242d827b5a1f74c4e003fe",
     "kits/locus/dist/locus.tex.locus.js": "e1d2481175aa51fdb4950c2739cfdc10e8f1dda399fe93d1dd878f06d452ec82"
    }
   }

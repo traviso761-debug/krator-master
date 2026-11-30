@@ -7,7 +7,7 @@
  "10-camp-cultures.js": "e5be8cd23c8d",
  "10-core-door.js": "b12eb3957235",
  "10-core.js": "e0dd06442b55",
- "10-hamlet-wood.js": "46440dbcff47",
+ "10-hamlet-wood.js": "ac28775c332a",
  "11-camp-coyote.js": "ed9b3735c0b0",
  "12-hamlet-gather.js": "1ec897fee6a3",
  "14-hamlet-farmland.js": "3a52f6e6603b",
@@ -102,7 +102,7 @@
  "92k-host-keys.js": "95f7538e4448",
  "93-anim.js": "8a28fabd895e",
  "94-host-polytool.js": "0a9e4cea5b82",
- "95-host-probe.js": "4abec5c5a961",
+ "95-host-probe.js": "deec1b822dad",
  "99-host-take.js": "4c9df509e1f2",
  "99-host-tz-cy.js": "00e8484851ab",
  "99-tail.html": "bf3a2481959e"

@@ -42,10 +42,9 @@
     "biomes/swlowlands/tex/moss.albedo.webp": "a7f6f2b28e036351e8ef54b868a1e2c923dfe78ca298cc90521471671fcb213c",
     "biomes/swlowlands/tex/needle.albedo.webp": "06cd7710903d204f3626bc0fa96b50cd8c45e40e9cc07c9836e1afa9e6ffd153",
     "biomes/swlowlands/tex/oakleaf.albedo.webp": "e458f1a886f01fad0644faab33ae841715291063ac9ac16f8d2c998576858306",
-    "biomes/swlowlands/tex/pack.json": "d6cd4f9f56a7cbec693fcff4456fe1df5e21d303c9a318e51a3b41471bb4b053",
+    "biomes/swlowlands/tex/pack.json": "6a38e5ad4036cbb6ec8269935dd70dd47da85755aca3e6f2510b303eac5dbcd4",
     "biomes/swlowlands/tex/palmfrond.albedo.webp": "e681ca5afe98839c15d92d051c28457af2f9d7a99d62ae8b245cfe2e75135780",
     "biomes/swlowlands/tex/reed.albedo.webp": "997b85eef594e0ae977942b70bbde01277d6c91136b78e5ede2492636c80cc1a",
-    "biomes/swlowlands/tex/rock.albedo.webp": "a9f3e7f26f7bb8224a46c818922ac1e71273d73847d09f09e062eac3e3c28983",
     "biomes/swlowlands/tex/spike.albedo.webp": "42bce317540e9962fdb732b095ab6400551dc4b2851b582dc8ca54e9c9c4c4a1",
     "biomes/swlowlands/tex/towerConcrete.albedo.webp": "173b337c32701955c385f5e33d756ba00a12e711893f6f1e77471589de524106",
     "biomes/swlowlands/tex/towerConcrete.normal.webp": "268a9498ddd484cbe45cdc02229d54007d359aeb0124ee5cb1300abdcfda8dbb",
@@ -57,7 +56,7 @@
     "biomes/swlowlands/tex/veil.albedo.webp": "2b34a384233488fe77471f0f8fafdb0b102397cd87a630613783ebcf103b8c01",
     "biomes/swlowlands/tex/wood.albedo.webp": "47876a18c2e45b40586c34ddd80ff9a142fa03246e1ba7f86e7200cc9a2482f3",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -68,7 +67,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -300,7 +299,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "core/lod": "ce04505dcf0d6e6739a489ddb83f6692b9c08a79cfbe7ef33f6cf4585055624a",
@@ -316,19 +315,19 @@
    "listed_by": "code",
    "outputs": {
     "settlements/dalab/VENDOR.json": "cd039d6e88bf7ccc05325481f561a7221d14a5de9d4b89fe16180ae871b7c409",
-    "settlements/dalab/build-manifest-city.json": "363637bd13af8a9cc61fa7fb5a0af129f41788c35dfef7c07913d543ff28bf62",
-    "settlements/dalab/build-manifest-set.json": "3543bf8f6e2d65e5c0f64f754919edfd2eb591ca5c966861e77d47be53ac33de",
-    "settlements/dalab/dist/dalab-set.html": "f78476a98d1e569bb291812211125821e4ec5197d8376adf219bb2ef174d9d44",
-    "settlements/dalab/dist/dalab.html": "41529a0acfeeb48a43dc5c64c5d52e2f5ecb330c4251689bde318fb356bf21a3",
+    "settlements/dalab/build-manifest-city.json": "08aeb83407c911ac532c5bc325472e0f60abd35a83fa8d7a3b23d9fbebe43676",
+    "settlements/dalab/build-manifest-set.json": "7e9c77c7e4835c18944ac7fdba127135ccadc3dc50b53d6dfc6e347b82e80b47",
+    "settlements/dalab/dist/dalab-set.html": "8a61f4bdac6e3b1904c5ae47a5bbca86a26376ac50aa8771de7690ad0567cebb",
+    "settlements/dalab/dist/dalab.html": "c995d57d4f3857fd48d98950232e6c38f75198b9f653643fc738a3377763b209",
     "settlements/dalab/dist/dalab.tex.dalab-2.js": "0dd58fb387c0b4ed9b3d326212975f9ce64a5f07fdd703c2bec9d739ee4ef3b1",
     "settlements/dalab/dist/dalab.tex.dalab.js": "bfb63528b8c4344aecee2684d1939859b436f90e1264d354846e16daa3bd2241"
    },
    "outputs_raw": {
     "settlements/dalab/VENDOR.json": "cd039d6e88bf7ccc05325481f561a7221d14a5de9d4b89fe16180ae871b7c409",
-    "settlements/dalab/build-manifest-city.json": "9ee844d957eb222edd42425a6c6c3d8f5fc2b1a6c87f793c17c621d87677c1db",
-    "settlements/dalab/build-manifest-set.json": "c0918ff2ebcd2bf21395e08a16a4fa0211461e857dd579e8f456d36a5bcdfe7e",
-    "settlements/dalab/dist/dalab-set.html": "f78476a98d1e569bb291812211125821e4ec5197d8376adf219bb2ef174d9d44",
-    "settlements/dalab/dist/dalab.html": "41529a0acfeeb48a43dc5c64c5d52e2f5ecb330c4251689bde318fb356bf21a3",
+    "settlements/dalab/build-manifest-city.json": "c1c10d19c569bcc58df39f228b049a841f7f9e2953ef2844d9ff6911e6cc095f",
+    "settlements/dalab/build-manifest-set.json": "05a4b9c9632c99d6db1dba413a12d3ec302c8df22f3bc12a974c2ab99cc3d7ca",
+    "settlements/dalab/dist/dalab-set.html": "8a61f4bdac6e3b1904c5ae47a5bbca86a26376ac50aa8771de7690ad0567cebb",
+    "settlements/dalab/dist/dalab.html": "c995d57d4f3857fd48d98950232e6c38f75198b9f653643fc738a3377763b209",
     "settlements/dalab/dist/dalab.tex.dalab-2.js": "0dd58fb387c0b4ed9b3d326212975f9ce64a5f07fdd703c2bec9d739ee4ef3b1",
     "settlements/dalab/dist/dalab.tex.dalab.js": "bfb63528b8c4344aecee2684d1939859b436f90e1264d354846e16daa3bd2241"
    }

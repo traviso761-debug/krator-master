@@ -10,7 +10,7 @@
     "biomes/batteredisle/src/28-batter-mipvar.js": "c4c6c2adfba0eb42a6165ce814e57feb32b53a7991db2ffc0325331889b7d98e",
     "biomes/batteredisle/src/40-biome-batter-phys.js": "9d05f1f93d10c640e8921856e5797547b3eb41d3e84f566ec56b2abb788040e6",
     "biomes/batteredisle/src/41-biome-batter-sites.js": "0e4455b3943f71cfb109be577bce99b399d9fd00c4e1ee8a5c808f117dc70aa9",
-    "biomes/batteredisle/src/50-biome-batter-species.js": "195f5b8a7f3d060736f8b94b3a7cd1f509fa326b966d54f11fa698ac8f84849d",
+    "biomes/batteredisle/src/50-biome-batter-species.js": "d3e160e534c9aecf036c743c9214db47b645c0fce5b0b54ae10ccc6470706c9e",
     "biomes/batteredisle/src/60-biome-batter-place.js": "1c968bd645aca93b9818d2cf77aae4e58c66f664c1072c43fb768784bd689688",
     "biomes/batteredisle/src/70-biome-batteredisle.js": "c1b09a7e249fe70c545da92fdfd129bb568121c2a28632ea391e2f677f9a1ed9",
     "biomes/batteredisle/tex/barnacle.albedo.webp": "b82d5af5b0c04a677f84e89fa102ce0d0b4f49365e291ca51780afe73e4c75fe",
@@ -72,7 +72,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -131,7 +131,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -181,7 +181,7 @@
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39b2-core-speleo-cleft.js": "ff2eeeb09ca387c68bd34fa22bf8304eb0859c8566132d09ac3f25501de08e22",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -480,7 +480,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
@@ -491,7 +491,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/battered-port/dist/battered-port.html": "6d535d25ca2ed0bff7d9bee1118fe81092771e091ce6b3fee9c49850fdec29aa",
+    "settlements/battered-port/dist/battered-port.html": "0ebe48d685de1078945b560ccbb652fda52ea2a488836e204ade27952c33f4d3",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "8aebf70c221553504e15d5fb2f623cda95761d08a27e206543bb3a6c40cd9ed7",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "fcc516bb5e606a7571f3a1c6b6c2a758e2c10964c50abe808600ed66d31d4814",
@@ -500,7 +500,7 @@
     "settlements/battered-port/dist/battered-port.tex.farside.js": "76250ff5d8d1543294f6b43b5c6f1feda42e0d66a28dc019e6cc8af21e740deb"
    },
    "outputs_raw": {
-    "settlements/battered-port/dist/battered-port.html": "6d535d25ca2ed0bff7d9bee1118fe81092771e091ce6b3fee9c49850fdec29aa",
+    "settlements/battered-port/dist/battered-port.html": "0ebe48d685de1078945b560ccbb652fda52ea2a488836e204ade27952c33f4d3",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "8aebf70c221553504e15d5fb2f623cda95761d08a27e206543bb3a6c40cd9ed7",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "fcc516bb5e606a7571f3a1c6b6c2a758e2c10964c50abe808600ed66d31d4814",

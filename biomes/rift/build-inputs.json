@@ -6,6 +6,7 @@
     "biomes/rift/KNOWN_ISSUES.md": "537484e3f263d2dc95c141064de7962b4025578c8f880248397388691c540f15",
     "biomes/rift/PORT.md": "f4b638dbdde35ad9c89030e25d112f537380c1df0e24c6683cd6c1035713e60b",
     "biomes/rift/build.py": "23fb3eef5f23718c212197c49f3f19b1a60b8429352e98759977d0395a1e1362",
+    "biomes/rift/page-packs.json": "dae264a0867f62cdc933f1e6c0c47782da20596d769a7a41311c1541b41eec60",
     "biomes/rift/src/00-head.html": "89bb8eca860ab757eac21abed4ac5b5cb76fe2ca28d120eb822981e2166856fb",
     "biomes/rift/src/44s-host-station.js": "c10251d62aa7912ec4f711d1f3b1e10b1f72983c2cf2c57d77541b32ddcc38ca",
     "biomes/rift/src/45-host-stage.js": "77b8c82be4567f1af8afe3ae563d0b1fe486c8311ebde000bb3703a938224241",
@@ -26,7 +27,6 @@
     "biomes/rift/src/99-host-take.js": "8efa5918637c340424a608a9e863309a8b26fe51a0010fe3215511fdeddb5add",
     "biomes/rift/src/99-tail.html": "65abfb642de580808a65c6ec8bf3bc2c410397558a5ac28e825accdb7c590d3b",
     "biomes/rift/tex/anemone.albedo.webp": "3b5798891a21edc3a610ce9e3aa660795d5f367289a89b34dc9298fb0060da72",
-    "biomes/rift/tex/bark0.albedo.webp": "fb7458e55b22d38c251162ebe3511250c2343152abd1370aa99d4c9ec616e891",
     "biomes/rift/tex/bark1.albedo.webp": "94caaaed2fe303d9d0f77347b2f3916dadde8881f6fada12b9d722526c86a68e",
     "biomes/rift/tex/bark2.albedo.webp": "17c51765680ec26b9a0d1a49a3914ebc765ab2c6712a5acfac25b81ba97b3f6c",
     "biomes/rift/tex/bark3.albedo.webp": "14a79bcad4dbc490a3ca02709e45f3327fcacf267af5de3001d662f3783fa1cd",
@@ -58,9 +58,8 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
+    "biomes/rift/tex/pack.json": "b693c021ef60527f816ab3ee8726a0f9da6801b686bac01f3385d0d7ddc85922",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
-    "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
     "biomes/rift/tex/spike.albedo.webp": "e80f4e717c205b7d26c33009f255e5e186fa1ebddd36572696ab2f3479da7431",
     "biomes/rift/tex/spray.albedo.webp": "8a16c1afef982b6626f2266c8ba339e32bbe6a280c28ba1cd0ef6eccb67de9a7",
@@ -91,7 +90,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -106,7 +105,7 @@
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -130,17 +129,17 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/rift/src": "a37105eb48f8c0a14e64ab4e26d5fd2ab819c5ee335c8725f6d6017a36dcea61"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift.html": "b9000e22f1faa799619d67e88c6b1e8c00da4b3428bfa2c2692e6f2fdc27b416"
+    "biomes/rift/dist/rift.html": "4fa0d1957d6a7a20aca9989c8fdcb9bd0ebe577c519dd64a01633f16e2c85cf2"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift.html": "b9000e22f1faa799619d67e88c6b1e8c00da4b3428bfa2c2692e6f2fdc27b416"
+    "biomes/rift/dist/rift.html": "4fa0d1957d6a7a20aca9989c8fdcb9bd0ebe577c519dd64a01633f16e2c85cf2"
    }
   },
   "build.py --station highland": {
@@ -148,6 +147,7 @@
     "biomes/rift/KNOWN_ISSUES.md": "537484e3f263d2dc95c141064de7962b4025578c8f880248397388691c540f15",
     "biomes/rift/PORT.md": "f4b638dbdde35ad9c89030e25d112f537380c1df0e24c6683cd6c1035713e60b",
     "biomes/rift/build.py": "23fb3eef5f23718c212197c49f3f19b1a60b8429352e98759977d0395a1e1362",
+    "biomes/rift/page-packs.json": "dae264a0867f62cdc933f1e6c0c47782da20596d769a7a41311c1541b41eec60",
     "biomes/rift/src/00-head.html": "89bb8eca860ab757eac21abed4ac5b5cb76fe2ca28d120eb822981e2166856fb",
     "biomes/rift/src/44s-host-station.js": "c10251d62aa7912ec4f711d1f3b1e10b1f72983c2cf2c57d77541b32ddcc38ca",
     "biomes/rift/src/45-host-stage.js": "77b8c82be4567f1af8afe3ae563d0b1fe486c8311ebde000bb3703a938224241",
@@ -172,25 +172,19 @@
     "biomes/rift/stations/highland/87-host-families.js": "4ffb0ea5c08f3e7b61f22d83125a3bef9457453a610a614fc7946f75f865642c",
     "biomes/rift/stations/highland/89w-host-water.js": "1aa481f43bf5658875212672e39858564dfad5f6cee887824eccf1f426e13e4d",
     "biomes/rift/tex/anemone.albedo.webp": "3b5798891a21edc3a610ce9e3aa660795d5f367289a89b34dc9298fb0060da72",
-    "biomes/rift/tex/bark0.albedo.webp": "fb7458e55b22d38c251162ebe3511250c2343152abd1370aa99d4c9ec616e891",
-    "biomes/rift/tex/bark1.albedo.webp": "94caaaed2fe303d9d0f77347b2f3916dadde8881f6fada12b9d722526c86a68e",
     "biomes/rift/tex/bark2.albedo.webp": "17c51765680ec26b9a0d1a49a3914ebc765ab2c6712a5acfac25b81ba97b3f6c",
     "biomes/rift/tex/bark3.albedo.webp": "14a79bcad4dbc490a3ca02709e45f3327fcacf267af5de3001d662f3783fa1cd",
     "biomes/rift/tex/bark4.albedo.webp": "24693b7ab212dbcd7035b3da710d94af1a19d964604840640c2c0f65f9090669",
     "biomes/rift/tex/beard.albedo.webp": "7b5df02c6dc4337153f6473e4fc88c9b0a8d6146681aa5df408c607ec285cfbc",
     "biomes/rift/tex/bigfrond.albedo.webp": "8975529df95fc53b1f59b8c25f80dd75aacb8cf9ddc6bf0c39d5171d2387b6d8",
     "biomes/rift/tex/bloom.albedo.webp": "aaeabf5e5489ff5bfab50c28a875b32adf2562f623eb88ca94ea80f5386092c2",
-    "biomes/rift/tex/broad.albedo.webp": "8e3179cbfa698cc6dcdba20a3530d29a23149c35808d9f37159d7afa92be7e56",
     "biomes/rift/tex/broadcloud.albedo.webp": "6b85b819b24d24623420c4ef685a819108a06860e2a88e4a7d8341be9d6caecb",
     "biomes/rift/tex/candle.albedo.webp": "c85f5e5ff088866d2216d722004cbb6ee984cc7ef6a613561678d42dd7b3fa06",
     "biomes/rift/tex/clubmoss.albedo.webp": "781cc81e594bc4c28b59f48325340358775e8ad6d64481833d521c951f54b1a6",
     "biomes/rift/tex/croton.albedo.webp": "ebef628c27b3cf2a12fa610b260ae0009806d5270e3035ef80e09a32b693a4ff",
-    "biomes/rift/tex/cycfrond.albedo.webp": "25d3ef5ce9f3c2163d296f88b00de8c190b9aa18a8c95c243821389f44304e51",
-    "biomes/rift/tex/dragon.albedo.webp": "85c8cd00b2f7ec6e3d5d52bc4f60fa1cb2bda93feaaac0dc5ce84537da27d3c8",
     "biomes/rift/tex/fan.albedo.webp": "48893ba0417e8601f8c05b4b283a357bd6240ae5170f6e48bdef54aeb94dca17",
     "biomes/rift/tex/frill.albedo.webp": "5ec0215e8f546f945339d8a5dbf9bbb921ce52ce590cc785a4ca9db3ed4943d8",
     "biomes/rift/tex/frond.albedo.webp": "026f27e4f8890ed6cbf7cefd11c3a3f3d36dffd787faa5e1a64ee1f3bbaea441",
-    "biomes/rift/tex/fungus.albedo.webp": "a6492b1f636abfb36e2ff0692dabbdef08e6ee3ac34df19bebb71af23d16e913",
     "biomes/rift/tex/grass.albedo.webp": "7f018a2eb729c7cc8330e728c45354615a6f079aa71dfcde7f83638fcecfdac3",
     "biomes/rift/tex/ground.moss.albedo.webp": "e2eb45337ae0009b01accb299b5dfc7c504327a6356d1fc70b4199c9594e4aba",
     "biomes/rift/tex/ground.salt.albedo.webp": "7d52fc5f7d45f5581e5e24a65fe18a38747d62971d506f1290c05566858c8b4a",
@@ -199,23 +193,12 @@
     "biomes/rift/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/rift/tex/gshead.albedo.webp": "178895dfb44be49111c98b53e0a0bd8bf6fb5369f745b37e172e41d6eb736e29",
     "biomes/rift/tex/hang.albedo.webp": "acba982d72c5b9c6b9f5f9ccf35d45588441bd6469a9803ec743a08384e1d61c",
-    "biomes/rift/tex/hang1.albedo.webp": "00066a235189098225e33fe71cc57a93ab853e3ecff7773245dd922194e32ee7",
     "biomes/rift/tex/leaflet.albedo.webp": "7727416533e76ec5f925780d88529e27e3ae778271d4c32f088751a55a51c55a",
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
-    "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
-    "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
-    "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
+    "biomes/rift/tex/pack.json": "b693c021ef60527f816ab3ee8726a0f9da6801b686bac01f3385d0d7ddc85922",
     "biomes/rift/tex/spike.albedo.webp": "e80f4e717c205b7d26c33009f255e5e186fa1ebddd36572696ab2f3479da7431",
-    "biomes/rift/tex/spray.albedo.webp": "8a16c1afef982b6626f2266c8ba339e32bbe6a280c28ba1cd0ef6eccb67de9a7",
-    "biomes/rift/tex/towerConcrete.albedo.webp": "173b337c32701955c385f5e33d756ba00a12e711893f6f1e77471589de524106",
-    "biomes/rift/tex/towerConcrete.normal.webp": "268a9498ddd484cbe45cdc02229d54007d359aeb0124ee5cb1300abdcfda8dbb",
-    "biomes/rift/tex/towerConcrete.rough.webp": "a0ec86df71d78b882b380b5019a6191485377aa642752eb6203ed75e06a9f64d",
-    "biomes/rift/tex/towerRust.albedo.webp": "ffc2bca001a92e0af371bb33ad6030a21ff0b870b3bbd5437ad4262258b6d092",
-    "biomes/rift/tex/towerRust.normal.webp": "c83065f15a75b1b271c3408beb51062e72ce1e2be13f6c7039d9186afc34140f",
-    "biomes/rift/tex/towerRust.rough.webp": "edeba0669de5dd3f5498cb1d26748a6fbf0f2fdef8413ba81687074aa34473e4",
     "biomes/rift/tex/under.albedo.webp": "1dd360245825f32cc0c1fdc0fb16e28601ecd5f79707c595ba73df4466b50b7d",
     "biomes/rift/tex/wood.albedo.webp": "02ed884697c7fe225ed97d32d4195750504eefe1c6c6dbd0f583b88f68387e61",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
@@ -237,7 +220,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -252,7 +235,7 @@
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -276,7 +259,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/rift/src": "a37105eb48f8c0a14e64ab4e26d5fd2ab819c5ee335c8725f6d6017a36dcea61",
@@ -284,10 +267,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-highland.html": "6778768683c6da5b7d0a61d5eff99783e53bf297d377fa397a8ff74bcb126c87"
+    "biomes/rift/dist/rift-highland.html": "2181d85b0e34975e93783e4daa85d4b129c767c2fe26792ea96b3b869958a3d7"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-highland.html": "6778768683c6da5b7d0a61d5eff99783e53bf297d377fa397a8ff74bcb126c87"
+    "biomes/rift/dist/rift-highland.html": "2181d85b0e34975e93783e4daa85d4b129c767c2fe26792ea96b3b869958a3d7"
    }
   },
   "build.py --station jungle": {
@@ -295,6 +278,7 @@
     "biomes/rift/KNOWN_ISSUES.md": "537484e3f263d2dc95c141064de7962b4025578c8f880248397388691c540f15",
     "biomes/rift/PORT.md": "f4b638dbdde35ad9c89030e25d112f537380c1df0e24c6683cd6c1035713e60b",
     "biomes/rift/build.py": "23fb3eef5f23718c212197c49f3f19b1a60b8429352e98759977d0395a1e1362",
+    "biomes/rift/page-packs.json": "dae264a0867f62cdc933f1e6c0c47782da20596d769a7a41311c1541b41eec60",
     "biomes/rift/src/00-head.html": "89bb8eca860ab757eac21abed4ac5b5cb76fe2ca28d120eb822981e2166856fb",
     "biomes/rift/src/44s-host-station.js": "c10251d62aa7912ec4f711d1f3b1e10b1f72983c2cf2c57d77541b32ddcc38ca",
     "biomes/rift/src/45-host-stage.js": "77b8c82be4567f1af8afe3ae563d0b1fe486c8311ebde000bb3703a938224241",
@@ -318,22 +302,15 @@
     "biomes/rift/stations/jungle/45m-host-map.js": "2ebb341f9fc095276f50911420f63e628ae6cd7c11a37ce9ede8eecd19de3580",
     "biomes/rift/stations/jungle/89w-host-water.js": "20a739f9bb38034680185e97788ba2b97f8bfe9f0ba0fb5d5207512474490226",
     "biomes/rift/tex/anemone.albedo.webp": "3b5798891a21edc3a610ce9e3aa660795d5f367289a89b34dc9298fb0060da72",
-    "biomes/rift/tex/bark0.albedo.webp": "fb7458e55b22d38c251162ebe3511250c2343152abd1370aa99d4c9ec616e891",
     "biomes/rift/tex/bark1.albedo.webp": "94caaaed2fe303d9d0f77347b2f3916dadde8881f6fada12b9d722526c86a68e",
     "biomes/rift/tex/bark2.albedo.webp": "17c51765680ec26b9a0d1a49a3914ebc765ab2c6712a5acfac25b81ba97b3f6c",
     "biomes/rift/tex/bark3.albedo.webp": "14a79bcad4dbc490a3ca02709e45f3327fcacf267af5de3001d662f3783fa1cd",
-    "biomes/rift/tex/bark4.albedo.webp": "24693b7ab212dbcd7035b3da710d94af1a19d964604840640c2c0f65f9090669",
     "biomes/rift/tex/beard.albedo.webp": "7b5df02c6dc4337153f6473e4fc88c9b0a8d6146681aa5df408c607ec285cfbc",
     "biomes/rift/tex/bigfrond.albedo.webp": "8975529df95fc53b1f59b8c25f80dd75aacb8cf9ddc6bf0c39d5171d2387b6d8",
-    "biomes/rift/tex/bloom.albedo.webp": "aaeabf5e5489ff5bfab50c28a875b32adf2562f623eb88ca94ea80f5386092c2",
     "biomes/rift/tex/broad.albedo.webp": "8e3179cbfa698cc6dcdba20a3530d29a23149c35808d9f37159d7afa92be7e56",
-    "biomes/rift/tex/broadcloud.albedo.webp": "6b85b819b24d24623420c4ef685a819108a06860e2a88e4a7d8341be9d6caecb",
     "biomes/rift/tex/candle.albedo.webp": "c85f5e5ff088866d2216d722004cbb6ee984cc7ef6a613561678d42dd7b3fa06",
     "biomes/rift/tex/clubmoss.albedo.webp": "781cc81e594bc4c28b59f48325340358775e8ad6d64481833d521c951f54b1a6",
     "biomes/rift/tex/croton.albedo.webp": "ebef628c27b3cf2a12fa610b260ae0009806d5270e3035ef80e09a32b693a4ff",
-    "biomes/rift/tex/cycfrond.albedo.webp": "25d3ef5ce9f3c2163d296f88b00de8c190b9aa18a8c95c243821389f44304e51",
-    "biomes/rift/tex/dragon.albedo.webp": "85c8cd00b2f7ec6e3d5d52bc4f60fa1cb2bda93feaaac0dc5ce84537da27d3c8",
-    "biomes/rift/tex/fan.albedo.webp": "48893ba0417e8601f8c05b4b283a357bd6240ae5170f6e48bdef54aeb94dca17",
     "biomes/rift/tex/frill.albedo.webp": "5ec0215e8f546f945339d8a5dbf9bbb921ce52ce590cc785a4ca9db3ed4943d8",
     "biomes/rift/tex/frond.albedo.webp": "026f27e4f8890ed6cbf7cefd11c3a3f3d36dffd787faa5e1a64ee1f3bbaea441",
     "biomes/rift/tex/fungus.albedo.webp": "a6492b1f636abfb36e2ff0692dabbdef08e6ee3ac34df19bebb71af23d16e913",
@@ -343,18 +320,13 @@
     "biomes/rift/tex/ground.wash.albedo.webp": "0e207c9e33bb0ddc3d18c30906b3c426b345c9eaf2965eefde3d41f69fc0d38d",
     "biomes/rift/tex/groundCrack.albedo.webp": "cb33ef88014352ab8091768ec8aa2a1f856b42b9383c176bbb3e753e9ebc69e4",
     "biomes/rift/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
-    "biomes/rift/tex/gshead.albedo.webp": "178895dfb44be49111c98b53e0a0bd8bf6fb5369f745b37e172e41d6eb736e29",
     "biomes/rift/tex/hang.albedo.webp": "acba982d72c5b9c6b9f5f9ccf35d45588441bd6469a9803ec743a08384e1d61c",
     "biomes/rift/tex/hang1.albedo.webp": "00066a235189098225e33fe71cc57a93ab853e3ecff7773245dd922194e32ee7",
-    "biomes/rift/tex/leaflet.albedo.webp": "7727416533e76ec5f925780d88529e27e3ae778271d4c32f088751a55a51c55a",
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
-    "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
+    "biomes/rift/tex/pack.json": "b693c021ef60527f816ab3ee8726a0f9da6801b686bac01f3385d0d7ddc85922",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
-    "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
-    "biomes/rift/tex/spike.albedo.webp": "e80f4e717c205b7d26c33009f255e5e186fa1ebddd36572696ab2f3479da7431",
     "biomes/rift/tex/spray.albedo.webp": "8a16c1afef982b6626f2266c8ba339e32bbe6a280c28ba1cd0ef6eccb67de9a7",
     "biomes/rift/tex/towerConcrete.albedo.webp": "173b337c32701955c385f5e33d756ba00a12e711893f6f1e77471589de524106",
     "biomes/rift/tex/towerConcrete.normal.webp": "268a9498ddd484cbe45cdc02229d54007d359aeb0124ee5cb1300abdcfda8dbb",
@@ -383,7 +355,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -398,7 +370,7 @@
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -422,7 +394,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/rift/src": "a37105eb48f8c0a14e64ab4e26d5fd2ab819c5ee335c8725f6d6017a36dcea61",
@@ -430,10 +402,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-jungle.html": "07265844d58fa7f50ebf318c8698206cc6d0e3597e1a3dadbd06e68a86736c4f"
+    "biomes/rift/dist/rift-jungle.html": "6e6114e6bbc0ed2d15671e9b0d6bf331bad30d4350dee10e0ac5849167f9397a"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-jungle.html": "07265844d58fa7f50ebf318c8698206cc6d0e3597e1a3dadbd06e68a86736c4f"
+    "biomes/rift/dist/rift-jungle.html": "6e6114e6bbc0ed2d15671e9b0d6bf331bad30d4350dee10e0ac5849167f9397a"
    }
   },
   "build.py --station maze": {
@@ -445,6 +417,7 @@
     "biomes/rift/KNOWN_ISSUES.md": "537484e3f263d2dc95c141064de7962b4025578c8f880248397388691c540f15",
     "biomes/rift/PORT.md": "f4b638dbdde35ad9c89030e25d112f537380c1df0e24c6683cd6c1035713e60b",
     "biomes/rift/build.py": "23fb3eef5f23718c212197c49f3f19b1a60b8429352e98759977d0395a1e1362",
+    "biomes/rift/page-packs.json": "dae264a0867f62cdc933f1e6c0c47782da20596d769a7a41311c1541b41eec60",
     "biomes/rift/src/44s-host-station.js": "c10251d62aa7912ec4f711d1f3b1e10b1f72983c2cf2c57d77541b32ddcc38ca",
     "biomes/rift/src/45m-host-map.js": "ed82beea0bc892edb32df8c5be30a5e0c490aa520b00977de169ed45f090256b",
     "biomes/rift/src/52-biome-rift-library.js": "e73c72080857134cc2a74004fe5e55f8491dbae9fc37d9658cd82ab0aff169b0",
@@ -495,9 +468,8 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
+    "biomes/rift/tex/pack.json": "b693c021ef60527f816ab3ee8726a0f9da6801b686bac01f3385d0d7ddc85922",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
-    "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
     "biomes/rift/tex/spike.albedo.webp": "e80f4e717c205b7d26c33009f255e5e186fa1ebddd36572696ab2f3479da7431",
     "biomes/rift/tex/spray.albedo.webp": "8a16c1afef982b6626f2266c8ba339e32bbe6a280c28ba1cd0ef6eccb67de9a7",
@@ -516,7 +488,7 @@
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -535,7 +507,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -557,7 +529,7 @@
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39c-core-karst.js": "cd2f97fef66757292e728d3dbb50d07ec2b0863951fe6dabbd4dd7bc20a12bc5",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/host/39e-core-cavern-draw.js": "f78779e717d386c236748329b58fc8587b33dfc24b718f3ea8899e3154f2156c",
     "core/water/20-core-water.js": "c515e4cdcd325d761b67f2d1be04594e3be934415a797663b922f45c1793abf3",
     "core/water/21-core-water-shore.js": "0489a8b5c9fe2fa3621ee909a735d424696c3340951de13d8cc350ad0b77f3f9",
@@ -568,7 +540,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/rift/src": "a37105eb48f8c0a14e64ab4e26d5fd2ab819c5ee335c8725f6d6017a36dcea61",
@@ -576,10 +548,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-maze.html": "75413ee20322dfdd7b97dc06fcff116a262473e731b6174ae2d7388cdf2ead0a"
+    "biomes/rift/dist/rift-maze.html": "b08c8a4c3b25cc3b46c52ccf437609dce16663ece4ed877a593b2d4cce550e9f"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-maze.html": "75413ee20322dfdd7b97dc06fcff116a262473e731b6174ae2d7388cdf2ead0a"
+    "biomes/rift/dist/rift-maze.html": "b08c8a4c3b25cc3b46c52ccf437609dce16663ece4ed877a593b2d4cce550e9f"
    }
   },
   "build.py --station plateau": {
@@ -587,6 +559,7 @@
     "biomes/rift/KNOWN_ISSUES.md": "537484e3f263d2dc95c141064de7962b4025578c8f880248397388691c540f15",
     "biomes/rift/PORT.md": "f4b638dbdde35ad9c89030e25d112f537380c1df0e24c6683cd6c1035713e60b",
     "biomes/rift/build.py": "23fb3eef5f23718c212197c49f3f19b1a60b8429352e98759977d0395a1e1362",
+    "biomes/rift/page-packs.json": "dae264a0867f62cdc933f1e6c0c47782da20596d769a7a41311c1541b41eec60",
     "biomes/rift/src/00-head.html": "89bb8eca860ab757eac21abed4ac5b5cb76fe2ca28d120eb822981e2166856fb",
     "biomes/rift/src/44s-host-station.js": "c10251d62aa7912ec4f711d1f3b1e10b1f72983c2cf2c57d77541b32ddcc38ca",
     "biomes/rift/src/45-host-stage.js": "77b8c82be4567f1af8afe3ae563d0b1fe486c8311ebde000bb3703a938224241",
@@ -612,50 +585,34 @@
     "biomes/rift/stations/plateau/87-host-families.js": "ad515c6bf10043b65581f3afbad9614b6ebc16adea25e13d23e97fcd205f92b6",
     "biomes/rift/stations/plateau/89w-host-water.js": "b019944b23f1257f04dacd47e9adeb7a05b27dec7eec6fe1c46951c383430dfa",
     "biomes/rift/tex/anemone.albedo.webp": "3b5798891a21edc3a610ce9e3aa660795d5f367289a89b34dc9298fb0060da72",
-    "biomes/rift/tex/bark0.albedo.webp": "fb7458e55b22d38c251162ebe3511250c2343152abd1370aa99d4c9ec616e891",
-    "biomes/rift/tex/bark1.albedo.webp": "94caaaed2fe303d9d0f77347b2f3916dadde8881f6fada12b9d722526c86a68e",
     "biomes/rift/tex/bark2.albedo.webp": "17c51765680ec26b9a0d1a49a3914ebc765ab2c6712a5acfac25b81ba97b3f6c",
     "biomes/rift/tex/bark3.albedo.webp": "14a79bcad4dbc490a3ca02709e45f3327fcacf267af5de3001d662f3783fa1cd",
     "biomes/rift/tex/bark4.albedo.webp": "24693b7ab212dbcd7035b3da710d94af1a19d964604840640c2c0f65f9090669",
     "biomes/rift/tex/beard.albedo.webp": "7b5df02c6dc4337153f6473e4fc88c9b0a8d6146681aa5df408c607ec285cfbc",
     "biomes/rift/tex/bigfrond.albedo.webp": "8975529df95fc53b1f59b8c25f80dd75aacb8cf9ddc6bf0c39d5171d2387b6d8",
     "biomes/rift/tex/bloom.albedo.webp": "aaeabf5e5489ff5bfab50c28a875b32adf2562f623eb88ca94ea80f5386092c2",
-    "biomes/rift/tex/broad.albedo.webp": "8e3179cbfa698cc6dcdba20a3530d29a23149c35808d9f37159d7afa92be7e56",
     "biomes/rift/tex/broadcloud.albedo.webp": "6b85b819b24d24623420c4ef685a819108a06860e2a88e4a7d8341be9d6caecb",
-    "biomes/rift/tex/candle.albedo.webp": "c85f5e5ff088866d2216d722004cbb6ee984cc7ef6a613561678d42dd7b3fa06",
     "biomes/rift/tex/clubmoss.albedo.webp": "781cc81e594bc4c28b59f48325340358775e8ad6d64481833d521c951f54b1a6",
     "biomes/rift/tex/croton.albedo.webp": "ebef628c27b3cf2a12fa610b260ae0009806d5270e3035ef80e09a32b693a4ff",
-    "biomes/rift/tex/cycfrond.albedo.webp": "25d3ef5ce9f3c2163d296f88b00de8c190b9aa18a8c95c243821389f44304e51",
-    "biomes/rift/tex/dragon.albedo.webp": "85c8cd00b2f7ec6e3d5d52bc4f60fa1cb2bda93feaaac0dc5ce84537da27d3c8",
-    "biomes/rift/tex/fan.albedo.webp": "48893ba0417e8601f8c05b4b283a357bd6240ae5170f6e48bdef54aeb94dca17",
     "biomes/rift/tex/frill.albedo.webp": "5ec0215e8f546f945339d8a5dbf9bbb921ce52ce590cc785a4ca9db3ed4943d8",
     "biomes/rift/tex/frond.albedo.webp": "026f27e4f8890ed6cbf7cefd11c3a3f3d36dffd787faa5e1a64ee1f3bbaea441",
     "biomes/rift/tex/fungus.albedo.webp": "a6492b1f636abfb36e2ff0692dabbdef08e6ee3ac34df19bebb71af23d16e913",
-    "biomes/rift/tex/grass.albedo.webp": "7f018a2eb729c7cc8330e728c45354615a6f079aa71dfcde7f83638fcecfdac3",
     "biomes/rift/tex/ground.moss.albedo.webp": "e2eb45337ae0009b01accb299b5dfc7c504327a6356d1fc70b4199c9594e4aba",
     "biomes/rift/tex/ground.salt.albedo.webp": "7d52fc5f7d45f5581e5e24a65fe18a38747d62971d506f1290c05566858c8b4a",
     "biomes/rift/tex/ground.wash.albedo.webp": "0e207c9e33bb0ddc3d18c30906b3c426b345c9eaf2965eefde3d41f69fc0d38d",
     "biomes/rift/tex/groundCrack.albedo.webp": "cb33ef88014352ab8091768ec8aa2a1f856b42b9383c176bbb3e753e9ebc69e4",
     "biomes/rift/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
-    "biomes/rift/tex/gshead.albedo.webp": "178895dfb44be49111c98b53e0a0bd8bf6fb5369f745b37e172e41d6eb736e29",
     "biomes/rift/tex/hang.albedo.webp": "acba982d72c5b9c6b9f5f9ccf35d45588441bd6469a9803ec743a08384e1d61c",
     "biomes/rift/tex/hang1.albedo.webp": "00066a235189098225e33fe71cc57a93ab853e3ecff7773245dd922194e32ee7",
     "biomes/rift/tex/leaflet.albedo.webp": "7727416533e76ec5f925780d88529e27e3ae778271d4c32f088751a55a51c55a",
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
-    "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
-    "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
-    "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
-    "biomes/rift/tex/spike.albedo.webp": "e80f4e717c205b7d26c33009f255e5e186fa1ebddd36572696ab2f3479da7431",
+    "biomes/rift/tex/pack.json": "b693c021ef60527f816ab3ee8726a0f9da6801b686bac01f3385d0d7ddc85922",
     "biomes/rift/tex/spray.albedo.webp": "8a16c1afef982b6626f2266c8ba339e32bbe6a280c28ba1cd0ef6eccb67de9a7",
     "biomes/rift/tex/towerConcrete.albedo.webp": "173b337c32701955c385f5e33d756ba00a12e711893f6f1e77471589de524106",
     "biomes/rift/tex/towerConcrete.normal.webp": "268a9498ddd484cbe45cdc02229d54007d359aeb0124ee5cb1300abdcfda8dbb",
     "biomes/rift/tex/towerConcrete.rough.webp": "a0ec86df71d78b882b380b5019a6191485377aa642752eb6203ed75e06a9f64d",
-    "biomes/rift/tex/towerRust.albedo.webp": "ffc2bca001a92e0af371bb33ad6030a21ff0b870b3bbd5437ad4262258b6d092",
-    "biomes/rift/tex/towerRust.normal.webp": "c83065f15a75b1b271c3408beb51062e72ce1e2be13f6c7039d9186afc34140f",
-    "biomes/rift/tex/towerRust.rough.webp": "edeba0669de5dd3f5498cb1d26748a6fbf0f2fdef8413ba81687074aa34473e4",
     "biomes/rift/tex/under.albedo.webp": "1dd360245825f32cc0c1fdc0fb16e28601ecd5f79707c595ba73df4466b50b7d",
     "biomes/rift/tex/wood.albedo.webp": "02ed884697c7fe225ed97d32d4195750504eefe1c6c6dbd0f583b88f68387e61",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
@@ -677,7 +634,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -692,7 +649,7 @@
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -716,7 +673,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/rift/src": "a37105eb48f8c0a14e64ab4e26d5fd2ab819c5ee335c8725f6d6017a36dcea61",
@@ -724,10 +681,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-plateau.html": "ebe5f028261ff8bdb4323f0296c742d191db5f792077da48bc90be399f892053"
+    "biomes/rift/dist/rift-plateau.html": "2bf979fc181fb80923a0620de67325732c64be85959e2c6d25c7c3011104d268"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-plateau.html": "ebe5f028261ff8bdb4323f0296c742d191db5f792077da48bc90be399f892053"
+    "biomes/rift/dist/rift-plateau.html": "2bf979fc181fb80923a0620de67325732c64be85959e2c6d25c7c3011104d268"
    }
   },
   "build.py --station savannah": {
@@ -742,6 +699,7 @@
     "biomes/rift/KNOWN_ISSUES.md": "537484e3f263d2dc95c141064de7962b4025578c8f880248397388691c540f15",
     "biomes/rift/PORT.md": "f4b638dbdde35ad9c89030e25d112f537380c1df0e24c6683cd6c1035713e60b",
     "biomes/rift/build.py": "23fb3eef5f23718c212197c49f3f19b1a60b8429352e98759977d0395a1e1362",
+    "biomes/rift/page-packs.json": "dae264a0867f62cdc933f1e6c0c47782da20596d769a7a41311c1541b41eec60",
     "biomes/rift/src/00-head.html": "89bb8eca860ab757eac21abed4ac5b5cb76fe2ca28d120eb822981e2166856fb",
     "biomes/rift/src/44s-host-station.js": "c10251d62aa7912ec4f711d1f3b1e10b1f72983c2cf2c57d77541b32ddcc38ca",
     "biomes/rift/src/45-host-stage.js": "77b8c82be4567f1af8afe3ae563d0b1fe486c8311ebde000bb3703a938224241",
@@ -766,17 +724,10 @@
     "biomes/rift/stations/savannah/87-host-cousins.js": "863d78ca98a96392a8a0aa485ba1e96243db8bafa8e81f3f2c7cb9395206cb1c",
     "biomes/rift/stations/savannah/89w-host-water.js": "937635979e26da2685db0ae89f735aa2faba4fe26d99baf07e3ab212402249cf",
     "biomes/rift/stations/savannah/read.json": "e22a64776b2f631cbcc65841dcaa2847978619a07f9bd8b7ed82c1c7b291c3ff",
-    "biomes/rift/tex/anemone.albedo.webp": "3b5798891a21edc3a610ce9e3aa660795d5f367289a89b34dc9298fb0060da72",
-    "biomes/rift/tex/bark0.albedo.webp": "fb7458e55b22d38c251162ebe3511250c2343152abd1370aa99d4c9ec616e891",
     "biomes/rift/tex/bark1.albedo.webp": "94caaaed2fe303d9d0f77347b2f3916dadde8881f6fada12b9d722526c86a68e",
     "biomes/rift/tex/bark2.albedo.webp": "17c51765680ec26b9a0d1a49a3914ebc765ab2c6712a5acfac25b81ba97b3f6c",
-    "biomes/rift/tex/bark3.albedo.webp": "14a79bcad4dbc490a3ca02709e45f3327fcacf267af5de3001d662f3783fa1cd",
     "biomes/rift/tex/bark4.albedo.webp": "24693b7ab212dbcd7035b3da710d94af1a19d964604840640c2c0f65f9090669",
-    "biomes/rift/tex/beard.albedo.webp": "7b5df02c6dc4337153f6473e4fc88c9b0a8d6146681aa5df408c607ec285cfbc",
-    "biomes/rift/tex/bigfrond.albedo.webp": "8975529df95fc53b1f59b8c25f80dd75aacb8cf9ddc6bf0c39d5171d2387b6d8",
     "biomes/rift/tex/bloom.albedo.webp": "aaeabf5e5489ff5bfab50c28a875b32adf2562f623eb88ca94ea80f5386092c2",
-    "biomes/rift/tex/broad.albedo.webp": "8e3179cbfa698cc6dcdba20a3530d29a23149c35808d9f37159d7afa92be7e56",
-    "biomes/rift/tex/broadcloud.albedo.webp": "6b85b819b24d24623420c4ef685a819108a06860e2a88e4a7d8341be9d6caecb",
     "biomes/rift/tex/candle.albedo.webp": "c85f5e5ff088866d2216d722004cbb6ee984cc7ef6a613561678d42dd7b3fa06",
     "biomes/rift/tex/clubmoss.albedo.webp": "781cc81e594bc4c28b59f48325340358775e8ad6d64481833d521c951f54b1a6",
     "biomes/rift/tex/croton.albedo.webp": "ebef628c27b3cf2a12fa610b260ae0009806d5270e3035ef80e09a32b693a4ff",
@@ -784,35 +735,19 @@
     "biomes/rift/tex/dragon.albedo.webp": "85c8cd00b2f7ec6e3d5d52bc4f60fa1cb2bda93feaaac0dc5ce84537da27d3c8",
     "biomes/rift/tex/fan.albedo.webp": "48893ba0417e8601f8c05b4b283a357bd6240ae5170f6e48bdef54aeb94dca17",
     "biomes/rift/tex/frill.albedo.webp": "5ec0215e8f546f945339d8a5dbf9bbb921ce52ce590cc785a4ca9db3ed4943d8",
-    "biomes/rift/tex/frond.albedo.webp": "026f27e4f8890ed6cbf7cefd11c3a3f3d36dffd787faa5e1a64ee1f3bbaea441",
-    "biomes/rift/tex/fungus.albedo.webp": "a6492b1f636abfb36e2ff0692dabbdef08e6ee3ac34df19bebb71af23d16e913",
     "biomes/rift/tex/grass.albedo.webp": "7f018a2eb729c7cc8330e728c45354615a6f079aa71dfcde7f83638fcecfdac3",
     "biomes/rift/tex/ground.moss.albedo.webp": "e2eb45337ae0009b01accb299b5dfc7c504327a6356d1fc70b4199c9594e4aba",
     "biomes/rift/tex/ground.salt.albedo.webp": "7d52fc5f7d45f5581e5e24a65fe18a38747d62971d506f1290c05566858c8b4a",
     "biomes/rift/tex/ground.wash.albedo.webp": "0e207c9e33bb0ddc3d18c30906b3c426b345c9eaf2965eefde3d41f69fc0d38d",
     "biomes/rift/tex/groundCrack.albedo.webp": "cb33ef88014352ab8091768ec8aa2a1f856b42b9383c176bbb3e753e9ebc69e4",
     "biomes/rift/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
-    "biomes/rift/tex/gshead.albedo.webp": "178895dfb44be49111c98b53e0a0bd8bf6fb5369f745b37e172e41d6eb736e29",
     "biomes/rift/tex/hang.albedo.webp": "acba982d72c5b9c6b9f5f9ccf35d45588441bd6469a9803ec743a08384e1d61c",
-    "biomes/rift/tex/hang1.albedo.webp": "00066a235189098225e33fe71cc57a93ab853e3ecff7773245dd922194e32ee7",
     "biomes/rift/tex/leaflet.albedo.webp": "7727416533e76ec5f925780d88529e27e3ae778271d4c32f088751a55a51c55a",
-    "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
-    "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
+    "biomes/rift/tex/pack.json": "b693c021ef60527f816ab3ee8726a0f9da6801b686bac01f3385d0d7ddc85922",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
-    "biomes/rift/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
-    "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
     "biomes/rift/tex/spike.albedo.webp": "e80f4e717c205b7d26c33009f255e5e186fa1ebddd36572696ab2f3479da7431",
-    "biomes/rift/tex/spray.albedo.webp": "8a16c1afef982b6626f2266c8ba339e32bbe6a280c28ba1cd0ef6eccb67de9a7",
-    "biomes/rift/tex/towerConcrete.albedo.webp": "173b337c32701955c385f5e33d756ba00a12e711893f6f1e77471589de524106",
-    "biomes/rift/tex/towerConcrete.normal.webp": "268a9498ddd484cbe45cdc02229d54007d359aeb0124ee5cb1300abdcfda8dbb",
-    "biomes/rift/tex/towerConcrete.rough.webp": "a0ec86df71d78b882b380b5019a6191485377aa642752eb6203ed75e06a9f64d",
-    "biomes/rift/tex/towerRust.albedo.webp": "ffc2bca001a92e0af371bb33ad6030a21ff0b870b3bbd5437ad4262258b6d092",
-    "biomes/rift/tex/towerRust.normal.webp": "c83065f15a75b1b271c3408beb51062e72ce1e2be13f6c7039d9186afc34140f",
-    "biomes/rift/tex/towerRust.rough.webp": "edeba0669de5dd3f5498cb1d26748a6fbf0f2fdef8413ba81687074aa34473e4",
     "biomes/rift/tex/under.albedo.webp": "1dd360245825f32cc0c1fdc0fb16e28601ecd5f79707c595ba73df4466b50b7d",
-    "biomes/rift/tex/wood.albedo.webp": "02ed884697c7fe225ed97d32d4195750504eefe1c6c6dbd0f583b88f68387e61",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-4-weather.js": "6973a8e0b562f5c4f13eef3ae09099cc4b2ffc30223ecdde6627a4c4472b9076",
@@ -832,7 +767,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -847,7 +782,7 @@
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -871,7 +806,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/rift/src": "a37105eb48f8c0a14e64ab4e26d5fd2ab819c5ee335c8725f6d6017a36dcea61",
@@ -879,10 +814,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/rift/dist/rift-savannah.html": "6b07798c94bd4e2dde726ca0e0ceae747fd3cd991579f4448e41a5cbf3892f54"
+    "biomes/rift/dist/rift-savannah.html": "80721a18d3d2a4e7f84bf285ddfd1d8e8229d204271dbefccde253509cfe4735"
    },
    "outputs_raw": {
-    "biomes/rift/dist/rift-savannah.html": "6b07798c94bd4e2dde726ca0e0ceae747fd3cd991579f4448e41a5cbf3892f54"
+    "biomes/rift/dist/rift-savannah.html": "80721a18d3d2a4e7f84bf285ddfd1d8e8229d204271dbefccde253509cfe4735"
    }
   }
  }

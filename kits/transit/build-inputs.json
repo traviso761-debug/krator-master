@@ -33,7 +33,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -97,12 +97,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/transit/build-manifest.json": "db4368c4c7b650ba1a60776e67f72ce657a752be810555f80e1980b6aaff8604",
-    "kits/transit/dist/transit.html": "595bb91f144cc3b7ed4a1af9ad291ba77def588a04bc770bb5e6be6715aef444"
+    "kits/transit/build-manifest.json": "a32421ff252833161984960cc284df7995a930c7a1e20c4057c1bbe0280fce6b",
+    "kits/transit/dist/transit.html": "6917548b7b14407c9d87fc994f84e59107ec0d999931c50b5da0fe2ed47ad346"
    },
    "outputs_raw": {
-    "kits/transit/build-manifest.json": "db4368c4c7b650ba1a60776e67f72ce657a752be810555f80e1980b6aaff8604",
-    "kits/transit/dist/transit.html": "595bb91f144cc3b7ed4a1af9ad291ba77def588a04bc770bb5e6be6715aef444"
+    "kits/transit/build-manifest.json": "a32421ff252833161984960cc284df7995a930c7a1e20c4057c1bbe0280fce6b",
+    "kits/transit/dist/transit.html": "6917548b7b14407c9d87fc994f84e59107ec0d999931c50b5da0fe2ed47ad346"
    }
   }
  }

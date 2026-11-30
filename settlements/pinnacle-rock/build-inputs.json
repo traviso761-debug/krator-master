@@ -33,9 +33,8 @@
     "biomes/hyperjungle/tex/leaf5.albedo.webp": "acc09687a40cbf9e99828523f1f2ffc69d35f2edf6260867f6f41b17acb6e715",
     "biomes/hyperjungle/tex/limb.albedo.webp": "67c45383a1ca7450940fb06ab8e70e781facffd57bb6cadf4a68e6fb6b4914a7",
     "biomes/hyperjungle/tex/moss.albedo.webp": "903d5828b63c1fba98304a23468a6ce7e5b25d0bfdf8c99bd3cc83aeefa24048",
-    "biomes/hyperjungle/tex/pack.json": "2ce0fcc90c6129ab9703efc60ab03cafe7ff52b8aa7d184863b90b4c6009d065",
+    "biomes/hyperjungle/tex/pack.json": "cd6309f25afe9048553ac4b97596d89c1b63809db569d2d5885c6987c6ade222",
     "biomes/hyperjungle/tex/raceme.albedo.webp": "da869a4ce579ce67db844fa2118052a3244916b450ad36f57b1058c61ab79583",
-    "biomes/hyperjungle/tex/rock.albedo.webp": "6aa71713c488fb8ff5238b6a4aa4d8b7b1c4995b8d9fb31e2153a9602a91bb28",
     "biomes/hyperjungle/tex/towerConcrete.albedo.webp": "173b337c32701955c385f5e33d756ba00a12e711893f6f1e77471589de524106",
     "biomes/hyperjungle/tex/towerConcrete.normal.webp": "268a9498ddd484cbe45cdc02229d54007d359aeb0124ee5cb1300abdcfda8dbb",
     "biomes/hyperjungle/tex/towerConcrete.rough.webp": "a0ec86df71d78b882b380b5019a6191485377aa642752eb6203ed75e06a9f64d",
@@ -72,7 +71,7 @@
     "biomes/necanyons/tex/lilybloom.albedo.webp": "a9934c0b538bd6bb81fba1bbcd60ce98c2a2c0ff5271dfacf0e40f6db4ead041",
     "biomes/necanyons/tex/lilytuft.albedo.webp": "cf18b2070745869c8fc7e6899cdb3f7f95e575f7a15d682f8aff40da280ab59d",
     "biomes/necanyons/tex/lobe.albedo.webp": "abba3148abe73d99edb20744154036c326dd80a56b9470e7f5046535d9da15f0",
-    "biomes/necanyons/tex/pack.json": "94f7ef687924f75e8fac7294b56008a20a7dc6dc0168e96b742cd501b65625df",
+    "biomes/necanyons/tex/pack.json": "da4934e75ff2f9ae3f2f246875864959786c4c658659b7800ca1d120bf970550",
     "biomes/necanyons/tex/petiole.albedo.webp": "518ebec985e9351c82fef73475b97467aaa1c5ac7c05275725bd106d0b65708d",
     "biomes/necanyons/tex/plumleaf.albedo.webp": "119cda28d516170c29def59b179fdeae4700adec817c1ee5019fc07c58b22e37",
     "biomes/necanyons/tex/ringgrass.albedo.webp": "bbb76561f49a715339d83450aa33342b9b9bd4cef875562b740d06767fd42cf2",
@@ -108,7 +107,7 @@
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/35-core-anim.js": "22fb42a40a972749b03260cff244169c7148df6161cbc6171ebf2e4d537a2cef",
     "core/biome/36-core-walker.js": "84089426e2cc080bc64ce4b0d08210e56d98b2f6ce4e1822e2a70cd4f167544d",
@@ -150,7 +149,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -186,7 +185,7 @@
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "core/world/41-world-fields.js": "43a78e7ded229d912b13dead62a8b8b7e0b8eb93953d299b3ad1597262b93199",
+    "core/world/41-world-fields.js": "e223ccd7ac97413f4a8952126ebe8ad4613b1010a908df7237e1b4c8838dffa9",
     "core/world/world_data.py": "7307c0789e26902e2df4c2c6b525eb17ce2cec458082ea7bc45cbef20a6a1c9a",
     "kits/beast-riders/materials.json": "86aee327cf1ecdad88e061a7713aaa0afcec751b4745f373ca71e5d6b3b80453",
     "kits/beast-riders/src/50-br-mounts.js": "9c16eed843bdd2c5adc49cd00c58c0192d5948f67bae779d9f121db119d9b9ca",
@@ -571,7 +570,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
@@ -582,22 +581,22 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "2f9381cdf11e6239fe1174c87d0859f9102c0d92043d3dd774fcd3893030398c",
+    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "a538743a925d1aff3197d940884e688e0c20d2e97d5d57c996f0ff8b5c3ea848",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.beast-riders.js": "ba87aef1cf1c51eb601318f643fb9e204a33a6f46fb9b2f38acc54c6a88e477c",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.brtowns.js": "eab5cbe6d53857fdb0d23a73e9cf8da30ce589aae53ad313103d70d37609e0c4",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.girder.js": "16026f686a35a205868b3a6c94c8c2fe9bc069ad65335d60b68064af21439a96",
-    "settlements/pinnacle-rock/dist/pinnacle-rock.tex.hyperjungle.js": "429da1b205574609e7b394654f4a07f80f2328213370d6d955ebcf783f6f287e",
+    "settlements/pinnacle-rock/dist/pinnacle-rock.tex.hyperjungle.js": "17cfa2bb1ae6be8be074ea212465c15f5e61cdbd3fab61c39db8419e028b4282",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.kftex.js": "4a876b0fa42a30f30e3c1480114f596feac08051bfa591c4aabc788d29b5f78b",
-    "settlements/pinnacle-rock/dist/pinnacle-rock.tex.necanyons.js": "2bcadb7d9ac15f0a3a2354cbc4429f467ffefade8dc7ae0c2fbe31256e8155b7"
+    "settlements/pinnacle-rock/dist/pinnacle-rock.tex.necanyons.js": "1b39bbdac96833149fccca109627cfc1e5f9f79efd48664a1b17d3c8ec6b7a9e"
    },
    "outputs_raw": {
-    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "2f9381cdf11e6239fe1174c87d0859f9102c0d92043d3dd774fcd3893030398c",
+    "settlements/pinnacle-rock/dist/pinnacle-rock.html": "a538743a925d1aff3197d940884e688e0c20d2e97d5d57c996f0ff8b5c3ea848",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.beast-riders.js": "ba87aef1cf1c51eb601318f643fb9e204a33a6f46fb9b2f38acc54c6a88e477c",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.brtowns.js": "eab5cbe6d53857fdb0d23a73e9cf8da30ce589aae53ad313103d70d37609e0c4",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.girder.js": "16026f686a35a205868b3a6c94c8c2fe9bc069ad65335d60b68064af21439a96",
-    "settlements/pinnacle-rock/dist/pinnacle-rock.tex.hyperjungle.js": "429da1b205574609e7b394654f4a07f80f2328213370d6d955ebcf783f6f287e",
+    "settlements/pinnacle-rock/dist/pinnacle-rock.tex.hyperjungle.js": "17cfa2bb1ae6be8be074ea212465c15f5e61cdbd3fab61c39db8419e028b4282",
     "settlements/pinnacle-rock/dist/pinnacle-rock.tex.kftex.js": "4a876b0fa42a30f30e3c1480114f596feac08051bfa591c4aabc788d29b5f78b",
-    "settlements/pinnacle-rock/dist/pinnacle-rock.tex.necanyons.js": "2bcadb7d9ac15f0a3a2354cbc4429f467ffefade8dc7ae0c2fbe31256e8155b7"
+    "settlements/pinnacle-rock/dist/pinnacle-rock.tex.necanyons.js": "1b39bbdac96833149fccca109627cfc1e5f9f79efd48664a1b17d3c8ec6b7a9e"
    }
   }
  }

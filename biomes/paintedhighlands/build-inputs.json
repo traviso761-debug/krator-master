@@ -6,14 +6,13 @@
     "biomes/ebadlands/src/50-biome-ebadlands-species.js": "a94964fbaa666172683f84bacfa7fe2f25f9322c6aa2c1cbdfdce2eca93a60b4",
     "biomes/ebadlands/src/55-biome-ebadlands-trees.js": "b880f7b404a13572b9f80bb60da756de18e06811a401d6ff4bf8a07d4034e29b",
     "biomes/ebadlands/tex/bark.juniper.albedo.webp": "09ec3fddd23b513b4ab73b1de4779d938a78aba8957ce394dcfcdec7fbb50342",
-    "biomes/ebadlands/tex/leaf.lobed.albedo.webp": "41539bfa1f3622e69d79ba5e3419a719aa90a9b2dbda8ae1971766378b4398c0",
     "biomes/ebadlands/tex/leaf.needle.albedo.webp": "c7f1b2312916e75ee8ea6ebd162c59aee8936b6d0cb7d8591fa49ce8be3d8747",
-    "biomes/ebadlands/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
     "biomes/ebadlands/tex/leaf.scale.albedo.webp": "750b79196ddaddc8e42c04c3830acc57f0128ba22a81a6c89697130d63b47075",
     "biomes/ebadlands/tex/pack.json": "afbc61a8b5c9dd18f466204e31079266587e04420781f6a0e6a3041df71ffc0b",
     "biomes/paintedhighlands/KNOWN_ISSUES.md": "c4036bcc7d1110402f55f45b2ceb82ebb00ef07f61db8eba10535bae486d0f62",
     "biomes/paintedhighlands/PORT.md": "6b7572f0302fd41f3d2c220e94c1f789603a9bcf798f61aa77d713ba83089858",
     "biomes/paintedhighlands/build.py": "d75df866af786d9a4775c142415bc27a49e3ec674e12653b82fa286773ddf0c9",
+    "biomes/paintedhighlands/page-packs.json": "c94e7b70cdaa14d8d6194c8251cee94058581adf0cc851e3d7f75958634a8b2c",
     "biomes/paintedhighlands/src/00-head.html": "37939e9bc6091234a16d0b8022ad9612b1af1004e15343ead40da82398a39568",
     "biomes/paintedhighlands/src/40-biome-painted-sites.js": "14657c52e318b83687175af430247155938d2af3607f2469565b259d06a8c200",
     "biomes/paintedhighlands/src/41-biome-painted-bloom.js": "b2d27e41b8ec6f3637d11083186d2228c8e2951941600d18b8b23ff27d06ad28",
@@ -44,7 +43,6 @@
     "biomes/paintedhighlands/tex/fl8.albedo.webp": "a3140b9737adae09cf28929282342081f72f3e4886a45d814d157885856a7f80",
     "biomes/paintedhighlands/tex/grass.albedo.webp": "94b9a4f5594f5aad04b4560dd538d081b8d431f360b54f41b3967e661ec746e0",
     "biomes/paintedhighlands/tex/ground.clay.popcorn.albedo.webp": "d425532e7d2a635265d5cf4a4b93f7a7a9effa3bea1d22370f743f04a348b976",
-    "biomes/paintedhighlands/tex/ground.playa.red.albedo.webp": "83c3e899432c9ada5c24ea9ad50b5a3b1b71b471db632fb74a4b90021e8902db",
     "biomes/paintedhighlands/tex/ground.steppe.albedo.webp": "c057f6d1aa499677e78f92662b1ba66167b4737c5fb1fa70af6dd2cdd6a37f2b",
     "biomes/paintedhighlands/tex/ground.wadi.cobble.albedo.webp": "cf50e5f883e1be09c70ea203077214b45c78aedc611e295712da2bba6f66cda9",
     "biomes/paintedhighlands/tex/pack.json": "555ab28e26a5702e5ca81def4c165c0a638c3070cf6b41845de252ac7565e6e7",
@@ -76,7 +74,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -108,7 +106,7 @@
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -134,7 +132,7 @@
     "core/terrain/37b-core-stacks-contour.js": "285dd431740ae97e7a6e3c53cdfeca1d01274325fd8116bd40e3b1806c91caa9",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -157,7 +155,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/paintedhighlands/src": "85426e2076c2e49ca6fa0655fe0bb1b397a5ec38e32b6e4b6a0ebc931752ee56",
@@ -165,10 +163,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands.html": "498ed60f41596bc630dbc77b7892c3d4980340ca8624752cbaff4ae3e29d779c"
+    "biomes/paintedhighlands/dist/paintedhighlands.html": "5486ec8f6e9e6a82ec8b543af902f1bb40137e1d2620e5e230c772e13bb4e645"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands.html": "498ed60f41596bc630dbc77b7892c3d4980340ca8624752cbaff4ae3e29d779c"
+    "biomes/paintedhighlands/dist/paintedhighlands.html": "5486ec8f6e9e6a82ec8b543af902f1bb40137e1d2620e5e230c772e13bb4e645"
    }
   },
   "build.py --station bloom": {
@@ -176,14 +174,13 @@
     "biomes/ebadlands/src/50-biome-ebadlands-species.js": "a94964fbaa666172683f84bacfa7fe2f25f9322c6aa2c1cbdfdce2eca93a60b4",
     "biomes/ebadlands/src/55-biome-ebadlands-trees.js": "b880f7b404a13572b9f80bb60da756de18e06811a401d6ff4bf8a07d4034e29b",
     "biomes/ebadlands/tex/bark.juniper.albedo.webp": "09ec3fddd23b513b4ab73b1de4779d938a78aba8957ce394dcfcdec7fbb50342",
-    "biomes/ebadlands/tex/leaf.lobed.albedo.webp": "41539bfa1f3622e69d79ba5e3419a719aa90a9b2dbda8ae1971766378b4398c0",
     "biomes/ebadlands/tex/leaf.needle.albedo.webp": "c7f1b2312916e75ee8ea6ebd162c59aee8936b6d0cb7d8591fa49ce8be3d8747",
-    "biomes/ebadlands/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
     "biomes/ebadlands/tex/leaf.scale.albedo.webp": "750b79196ddaddc8e42c04c3830acc57f0128ba22a81a6c89697130d63b47075",
     "biomes/ebadlands/tex/pack.json": "afbc61a8b5c9dd18f466204e31079266587e04420781f6a0e6a3041df71ffc0b",
     "biomes/paintedhighlands/KNOWN_ISSUES.md": "c4036bcc7d1110402f55f45b2ceb82ebb00ef07f61db8eba10535bae486d0f62",
     "biomes/paintedhighlands/PORT.md": "6b7572f0302fd41f3d2c220e94c1f789603a9bcf798f61aa77d713ba83089858",
     "biomes/paintedhighlands/build.py": "d75df866af786d9a4775c142415bc27a49e3ec674e12653b82fa286773ddf0c9",
+    "biomes/paintedhighlands/page-packs.json": "c94e7b70cdaa14d8d6194c8251cee94058581adf0cc851e3d7f75958634a8b2c",
     "biomes/paintedhighlands/src/00-head.html": "37939e9bc6091234a16d0b8022ad9612b1af1004e15343ead40da82398a39568",
     "biomes/paintedhighlands/src/40-biome-painted-sites.js": "14657c52e318b83687175af430247155938d2af3607f2469565b259d06a8c200",
     "biomes/paintedhighlands/src/41-biome-painted-bloom.js": "b2d27e41b8ec6f3637d11083186d2228c8e2951941600d18b8b23ff27d06ad28",
@@ -217,7 +214,6 @@
     "biomes/paintedhighlands/tex/ground.clay.popcorn.albedo.webp": "d425532e7d2a635265d5cf4a4b93f7a7a9effa3bea1d22370f743f04a348b976",
     "biomes/paintedhighlands/tex/ground.playa.red.albedo.webp": "83c3e899432c9ada5c24ea9ad50b5a3b1b71b471db632fb74a4b90021e8902db",
     "biomes/paintedhighlands/tex/ground.steppe.albedo.webp": "c057f6d1aa499677e78f92662b1ba66167b4737c5fb1fa70af6dd2cdd6a37f2b",
-    "biomes/paintedhighlands/tex/ground.wadi.cobble.albedo.webp": "cf50e5f883e1be09c70ea203077214b45c78aedc611e295712da2bba6f66cda9",
     "biomes/paintedhighlands/tex/pack.json": "555ab28e26a5702e5ca81def4c165c0a638c3070cf6b41845de252ac7565e6e7",
     "biomes/paintedhighlands/tex/rabbit.albedo.webp": "bb1a3f5bcda559219298ce9ec4755e4c290819d4dcc9c2da8ff2ea58027f7e16",
     "biomes/paintedhighlands/tex/rock.sandstone.bedded.red.albedo.webp": "3427b779689393ce7b387251e26bf175002d0bc768cdfbf27834b927bca165bb",
@@ -247,7 +243,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -279,7 +275,7 @@
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -305,7 +301,7 @@
     "core/terrain/37b-core-stacks-contour.js": "285dd431740ae97e7a6e3c53cdfeca1d01274325fd8116bd40e3b1806c91caa9",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -328,7 +324,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/paintedhighlands/src": "85426e2076c2e49ca6fa0655fe0bb1b397a5ec38e32b6e4b6a0ebc931752ee56",
@@ -337,10 +333,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "790df3b7ae2b8a7cb484e6bee26f1f4e385ffa06f9c5aff4d518fe66e030db18"
+    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "f07afd14454b402b63a36f6d6928b407303ee2db77c7922274953f008e5b0098"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "790df3b7ae2b8a7cb484e6bee26f1f4e385ffa06f9c5aff4d518fe66e030db18"
+    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "f07afd14454b402b63a36f6d6928b407303ee2db77c7922274953f008e5b0098"
    }
   },
   "build.py --station canyon": {
@@ -348,14 +344,13 @@
     "biomes/ebadlands/src/50-biome-ebadlands-species.js": "a94964fbaa666172683f84bacfa7fe2f25f9322c6aa2c1cbdfdce2eca93a60b4",
     "biomes/ebadlands/src/55-biome-ebadlands-trees.js": "b880f7b404a13572b9f80bb60da756de18e06811a401d6ff4bf8a07d4034e29b",
     "biomes/ebadlands/tex/bark.juniper.albedo.webp": "09ec3fddd23b513b4ab73b1de4779d938a78aba8957ce394dcfcdec7fbb50342",
-    "biomes/ebadlands/tex/leaf.lobed.albedo.webp": "41539bfa1f3622e69d79ba5e3419a719aa90a9b2dbda8ae1971766378b4398c0",
     "biomes/ebadlands/tex/leaf.needle.albedo.webp": "c7f1b2312916e75ee8ea6ebd162c59aee8936b6d0cb7d8591fa49ce8be3d8747",
-    "biomes/ebadlands/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
     "biomes/ebadlands/tex/leaf.scale.albedo.webp": "750b79196ddaddc8e42c04c3830acc57f0128ba22a81a6c89697130d63b47075",
     "biomes/ebadlands/tex/pack.json": "afbc61a8b5c9dd18f466204e31079266587e04420781f6a0e6a3041df71ffc0b",
     "biomes/paintedhighlands/KNOWN_ISSUES.md": "c4036bcc7d1110402f55f45b2ceb82ebb00ef07f61db8eba10535bae486d0f62",
     "biomes/paintedhighlands/PORT.md": "6b7572f0302fd41f3d2c220e94c1f789603a9bcf798f61aa77d713ba83089858",
     "biomes/paintedhighlands/build.py": "d75df866af786d9a4775c142415bc27a49e3ec674e12653b82fa286773ddf0c9",
+    "biomes/paintedhighlands/page-packs.json": "c94e7b70cdaa14d8d6194c8251cee94058581adf0cc851e3d7f75958634a8b2c",
     "biomes/paintedhighlands/src/00-head.html": "37939e9bc6091234a16d0b8022ad9612b1af1004e15343ead40da82398a39568",
     "biomes/paintedhighlands/src/40-biome-painted-sites.js": "14657c52e318b83687175af430247155938d2af3607f2469565b259d06a8c200",
     "biomes/paintedhighlands/src/41-biome-painted-bloom.js": "b2d27e41b8ec6f3637d11083186d2228c8e2951941600d18b8b23ff27d06ad28",
@@ -387,7 +382,6 @@
     "biomes/paintedhighlands/tex/fl8.albedo.webp": "a3140b9737adae09cf28929282342081f72f3e4886a45d814d157885856a7f80",
     "biomes/paintedhighlands/tex/grass.albedo.webp": "94b9a4f5594f5aad04b4560dd538d081b8d431f360b54f41b3967e661ec746e0",
     "biomes/paintedhighlands/tex/ground.clay.popcorn.albedo.webp": "d425532e7d2a635265d5cf4a4b93f7a7a9effa3bea1d22370f743f04a348b976",
-    "biomes/paintedhighlands/tex/ground.playa.red.albedo.webp": "83c3e899432c9ada5c24ea9ad50b5a3b1b71b471db632fb74a4b90021e8902db",
     "biomes/paintedhighlands/tex/ground.steppe.albedo.webp": "c057f6d1aa499677e78f92662b1ba66167b4737c5fb1fa70af6dd2cdd6a37f2b",
     "biomes/paintedhighlands/tex/ground.wadi.cobble.albedo.webp": "cf50e5f883e1be09c70ea203077214b45c78aedc611e295712da2bba6f66cda9",
     "biomes/paintedhighlands/tex/pack.json": "555ab28e26a5702e5ca81def4c165c0a638c3070cf6b41845de252ac7565e6e7",
@@ -419,7 +413,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -451,7 +445,7 @@
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -477,7 +471,7 @@
     "core/terrain/37b-core-stacks-contour.js": "285dd431740ae97e7a6e3c53cdfeca1d01274325fd8116bd40e3b1806c91caa9",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -500,7 +494,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/paintedhighlands/src": "85426e2076c2e49ca6fa0655fe0bb1b397a5ec38e32b6e4b6a0ebc931752ee56",
@@ -509,10 +503,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "99c06580660f132fee7ae2458a576ca229d32b3daed81f413a6bc1fbc824b5e6"
+    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "7e104bebf50e9117062e62b745b12086f71c17c00dbbac8699ea9968f5226bf0"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "99c06580660f132fee7ae2458a576ca229d32b3daed81f413a6bc1fbc824b5e6"
+    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "7e104bebf50e9117062e62b745b12086f71c17c00dbbac8699ea9968f5226bf0"
    }
   },
   "build.py --station cliff": {
@@ -522,12 +516,12 @@
     "biomes/ebadlands/tex/bark.juniper.albedo.webp": "09ec3fddd23b513b4ab73b1de4779d938a78aba8957ce394dcfcdec7fbb50342",
     "biomes/ebadlands/tex/leaf.lobed.albedo.webp": "41539bfa1f3622e69d79ba5e3419a719aa90a9b2dbda8ae1971766378b4398c0",
     "biomes/ebadlands/tex/leaf.needle.albedo.webp": "c7f1b2312916e75ee8ea6ebd162c59aee8936b6d0cb7d8591fa49ce8be3d8747",
-    "biomes/ebadlands/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
     "biomes/ebadlands/tex/leaf.scale.albedo.webp": "750b79196ddaddc8e42c04c3830acc57f0128ba22a81a6c89697130d63b47075",
     "biomes/ebadlands/tex/pack.json": "afbc61a8b5c9dd18f466204e31079266587e04420781f6a0e6a3041df71ffc0b",
     "biomes/paintedhighlands/KNOWN_ISSUES.md": "c4036bcc7d1110402f55f45b2ceb82ebb00ef07f61db8eba10535bae486d0f62",
     "biomes/paintedhighlands/PORT.md": "6b7572f0302fd41f3d2c220e94c1f789603a9bcf798f61aa77d713ba83089858",
     "biomes/paintedhighlands/build.py": "d75df866af786d9a4775c142415bc27a49e3ec674e12653b82fa286773ddf0c9",
+    "biomes/paintedhighlands/page-packs.json": "c94e7b70cdaa14d8d6194c8251cee94058581adf0cc851e3d7f75958634a8b2c",
     "biomes/paintedhighlands/src/00-head.html": "37939e9bc6091234a16d0b8022ad9612b1af1004e15343ead40da82398a39568",
     "biomes/paintedhighlands/src/40-biome-painted-sites.js": "14657c52e318b83687175af430247155938d2af3607f2469565b259d06a8c200",
     "biomes/paintedhighlands/src/41-biome-painted-bloom.js": "b2d27e41b8ec6f3637d11083186d2228c8e2951941600d18b8b23ff27d06ad28",
@@ -559,9 +553,7 @@
     "biomes/paintedhighlands/tex/fl8.albedo.webp": "a3140b9737adae09cf28929282342081f72f3e4886a45d814d157885856a7f80",
     "biomes/paintedhighlands/tex/grass.albedo.webp": "94b9a4f5594f5aad04b4560dd538d081b8d431f360b54f41b3967e661ec746e0",
     "biomes/paintedhighlands/tex/ground.clay.popcorn.albedo.webp": "d425532e7d2a635265d5cf4a4b93f7a7a9effa3bea1d22370f743f04a348b976",
-    "biomes/paintedhighlands/tex/ground.playa.red.albedo.webp": "83c3e899432c9ada5c24ea9ad50b5a3b1b71b471db632fb74a4b90021e8902db",
     "biomes/paintedhighlands/tex/ground.steppe.albedo.webp": "c057f6d1aa499677e78f92662b1ba66167b4737c5fb1fa70af6dd2cdd6a37f2b",
-    "biomes/paintedhighlands/tex/ground.wadi.cobble.albedo.webp": "cf50e5f883e1be09c70ea203077214b45c78aedc611e295712da2bba6f66cda9",
     "biomes/paintedhighlands/tex/pack.json": "555ab28e26a5702e5ca81def4c165c0a638c3070cf6b41845de252ac7565e6e7",
     "biomes/paintedhighlands/tex/rabbit.albedo.webp": "bb1a3f5bcda559219298ce9ec4755e4c290819d4dcc9c2da8ff2ea58027f7e16",
     "biomes/paintedhighlands/tex/rock.sandstone.bedded.red.albedo.webp": "3427b779689393ce7b387251e26bf175002d0bc768cdfbf27834b927bca165bb",
@@ -591,7 +583,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -623,7 +615,7 @@
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -649,7 +641,7 @@
     "core/terrain/37b-core-stacks-contour.js": "285dd431740ae97e7a6e3c53cdfeca1d01274325fd8116bd40e3b1806c91caa9",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -672,7 +664,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/paintedhighlands/src": "85426e2076c2e49ca6fa0655fe0bb1b397a5ec38e32b6e4b6a0ebc931752ee56",
@@ -681,10 +673,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "608c779201256a354f4c23ea14131e4a82560651b2aa283a488be96d6e86765b"
+    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "dc2bf47fb447d2a629ea11759b09fb8f6bef1afbb0a5d4930ed4f444b822296c"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "608c779201256a354f4c23ea14131e4a82560651b2aa283a488be96d6e86765b"
+    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "dc2bf47fb447d2a629ea11759b09fb8f6bef1afbb0a5d4930ed4f444b822296c"
    }
   }
  }

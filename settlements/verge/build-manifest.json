@@ -25,7 +25,7 @@
  ],
  "20-core-kit.js": [
   "core/biome/20-core-kit.js",
-  "be78d9dc914c"
+  "93897bd54371"
  ],
  "20-core-sched.js": [
   "core/sched/20-core-sched.js",
@@ -293,7 +293,7 @@
  ],
  "95-host-probe.js": [
   "core/host/95-host-probe.js",
-  "4abec5c5a961"
+  "deec1b822dad"
  ],
  "95-verge-doors.js": [
   "settlements/verge/src/95-verge-doors.js",

@@ -5,6 +5,8 @@
    "inputs": {
     "core/atmos/placeholder/80-sky-hash.js": "70eba6e14ba39b5da1123e5056a9383fb55913213e24b18e75045d0e17aab31f",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
+    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -14,6 +16,7 @@
     "kits/catalog/KNOWN_ISSUES.md": "8051b58217e39a06f8aea4964126a9e24386ff209b2212794d85c47745333a1e",
     "kits/catalog/PORT.md": "60b88be25660284714cb06f79e10093912b22318d3c7207626e8b3bb35cd669e",
     "kits/catalog/build.py": "2db7cf172589c79a161c547c3137bfb61bea15084022905ee634fc18ccd25b5c",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-ashnomad.js": "a1de7072b49bd28778387bb1bb5d7a8fbd53679248133027d948a12723dbd47a",
     "kits/catalog/krator-master-furniture-beast-rider.js": "647d5bbb08106d9f689f189e063b19b68b8267338068327563dc34f0ddfc0bb9",
@@ -70,6 +73,8 @@
     "kits/catalog/tex/decal.patterns.xanadu.tapestry-pleasure-dome.albedo.webp": "370548ef7e6048dfe6dbad28b5968c8a99fdb5e7760d93dd5a32e74c73c2d7dc",
     "kits/catalog/tex/decal.patterns.xanadu.tapestry-sinuous-rills.albedo.webp": "8dd427679b505298dc9d35e5b0fe4b3a39698fc6903a604d8699f564071c744f",
     "kits/catalog/tex/pack.json": "052aaafb923930f4e50d958e1e4f93ddcaf5cd8c6577c51343cab123a3b241e8",
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {

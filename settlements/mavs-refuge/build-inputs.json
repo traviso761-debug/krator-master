@@ -32,7 +32,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -179,12 +179,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mavs-refuge/build-manifest.json": "9803a26cbbebbb42b3932982b0b848fa41280649021983fc2e16d2cb2847cfd8",
-    "settlements/mavs-refuge/mavs-refuge.html": "edcc65fe8fbdd6c35be8c0aac23842dab19071111c4e10f5210184654875c5d6"
+    "settlements/mavs-refuge/build-manifest.json": "da584e680dc185612b6687d8249d548866ffc5dd6083a51afb8ac90b549f6f8c",
+    "settlements/mavs-refuge/mavs-refuge.html": "092b997d1512d065d5c807fe0ce5f459d9bbf0fc3c9e9f09c13b75861f75310b"
    },
    "outputs_raw": {
-    "settlements/mavs-refuge/build-manifest.json": "15fd78594c6c7e77c0fd0b63cbd35f2260d2828e0bba550e3d2652473231b422",
-    "settlements/mavs-refuge/mavs-refuge.html": "edcc65fe8fbdd6c35be8c0aac23842dab19071111c4e10f5210184654875c5d6"
+    "settlements/mavs-refuge/build-manifest.json": "e3716d37cf201ac4ae2e7a948ae05ccc558e7949f962a17889a46b5d311cdc9f",
+    "settlements/mavs-refuge/mavs-refuge.html": "092b997d1512d065d5c807fe0ce5f459d9bbf0fc3c9e9f09c13b75861f75310b"
    }
   }
  }

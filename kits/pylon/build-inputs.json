@@ -29,7 +29,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -457,7 +457,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "core/export": "6a8f3a7df78edd81984822c0e3f08131d23bbc26fff9aa183fb44d54e0a772c3",
@@ -487,18 +487,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/pylon/build-manifest-kit.json": "f8ff8ddd3445391f037f954f86059ac52fc4aad1c631dc90a6fb59f50e1edef7",
+    "kits/pylon/build-manifest-kit.json": "bd957f9f7b0e24bdffee1c341d2c4c3c33aa1323bb5718a3eed188f586411a50",
     "kits/pylon/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/pylon/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/pylon/dist/iziz.tex.pylon.js": "b55002cc7cadea946a90eae4ae8210246a5635dab63c413e1ea803b75d05fa6f",
-    "kits/pylon/dist/pylon.html": "0fb16db2f1bc1f00e022ea1bd4758b28619ec6defbf2382e90818c010f51bacf"
+    "kits/pylon/dist/pylon.html": "d4594d457aa78c1e967c9f2c0d3ad69f1d84b435a268207e258bc1f811b4c7d6"
    },
    "outputs_raw": {
-    "kits/pylon/build-manifest-kit.json": "37bc17e937ec25bfb02e987ce20f27bc01a931a584f33f9f10499cec2fd515c8",
+    "kits/pylon/build-manifest-kit.json": "339a3722b38b44c23af302a15ec8cf018c481d74029938378983de119c537023",
     "kits/pylon/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/pylon/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/pylon/dist/iziz.tex.pylon.js": "b55002cc7cadea946a90eae4ae8210246a5635dab63c413e1ea803b75d05fa6f",
-    "kits/pylon/dist/pylon.html": "0fb16db2f1bc1f00e022ea1bd4758b28619ec6defbf2382e90818c010f51bacf"
+    "kits/pylon/dist/pylon.html": "d4594d457aa78c1e967c9f2c0d3ad69f1d84b435a268207e258bc1f811b4c7d6"
    }
   }
  }

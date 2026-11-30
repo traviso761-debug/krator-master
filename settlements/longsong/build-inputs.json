@@ -44,7 +44,7 @@
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "7fd6f5b79a0dcd8932b602fd04660252400c77f6e6fba8a1b2f182eda83d87a8",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/36-core-walker.js": "84089426e2cc080bc64ce4b0d08210e56d98b2f6ce4e1822e2a70cd4f167544d",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -875,7 +875,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/longsong/dist/longsong.html": "77b79860d62d44df90353ee1ca502e9f911ae859af8acbf7f3c9009eaaecb6e8",
+    "settlements/longsong/dist/longsong.html": "d1fc6e0b1840451357592c00846871b02bb03ca7f2589ea9e847c0bac8361324",
     "settlements/longsong/dist/longsong.tex.catalog-furniture.js": "143eb4a032da1bfdc8586d727366bfbc2a89baf9a299e43f5cfeccfc14eda2c2",
     "settlements/longsong/dist/longsong.tex.longsong-2.js": "81c204f5c6d5744d8a7d3c6be658aab37ac68088baccb1ac5bb39b7667deacd5",
     "settlements/longsong/dist/longsong.tex.longsong.js": "e5745daf1252a7f0d7b9533aac8204a0c2314988656987ad66fbe94054734ab6",
@@ -883,7 +883,7 @@
     "settlements/longsong/dist/longsong.tex.xanadu.js": "e10953cdffffba06ceaf4a133afc97e2823fda8810f2ffdf96b8e2a06918a410"
    },
    "outputs_raw": {
-    "settlements/longsong/dist/longsong.html": "77b79860d62d44df90353ee1ca502e9f911ae859af8acbf7f3c9009eaaecb6e8",
+    "settlements/longsong/dist/longsong.html": "d1fc6e0b1840451357592c00846871b02bb03ca7f2589ea9e847c0bac8361324",
     "settlements/longsong/dist/longsong.tex.catalog-furniture.js": "143eb4a032da1bfdc8586d727366bfbc2a89baf9a299e43f5cfeccfc14eda2c2",
     "settlements/longsong/dist/longsong.tex.longsong-2.js": "81c204f5c6d5744d8a7d3c6be658aab37ac68088baccb1ac5bb39b7667deacd5",
     "settlements/longsong/dist/longsong.tex.longsong.js": "e5745daf1252a7f0d7b9533aac8204a0c2314988656987ad66fbe94054734ab6",

@@ -6,6 +6,7 @@
     "biomes/xanadu/KNOWN_ISSUES.md": "7c5aa93dc6eec577f1a2905ded231003812a5ac7c55be8abcb0e5e076e465a4f",
     "biomes/xanadu/PORT.md": "5401a435db1f71f7ee94dc1202d70a3cb02c2bb8a0a6598cecf65700dce3d980",
     "biomes/xanadu/build.py": "79a668afd003ddf4f0f077f4fda4caaa63b946d044f62b6ed375cc9a46c1de93",
+    "biomes/xanadu/page-packs.json": "5ff00b1b66c9ec18b3658cc7a26ab885f9caeeaba6fc03f54b7415fc56ae021c",
     "biomes/xanadu/src/00-head.html": "526c0bdb445a9a636232419d78338887d6cb7d84292955ac1ee262c816960878",
     "biomes/xanadu/src/45-host-stage.js": "c37ea16f84f1fc8995fbce51cb183089f2b7a5b000f98a2de816be34c5f10bdf",
     "biomes/xanadu/src/45b-host-land.js": "a114364b89b3ef46f8f9abdac8cc0703b2b28ba9a16151703cef5610f8f66e6b",
@@ -56,8 +57,6 @@
     "biomes/xanadu/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/xanadu/tex/hang.albedo.webp": "7de1b88aa8928c01e8389650eb91e924f77bd153f85f691b63eccafc1124f290",
     "biomes/xanadu/tex/hang1.albedo.webp": "f66a83af79cbbaf66ed796677a45b1162445f09bf8acad39569dcc11e8f87f3e",
-    "biomes/xanadu/tex/ice.clear.albedo.webp": "a1a9f7573518e9c49bc1e6c195fe4349168d635327555eec92eb8e6558072518",
-    "biomes/xanadu/tex/ice.glacier.albedo.webp": "63b8079427e5ea259208720355ba7a89e248f305577f726bc6122c23582fec14",
     "biomes/xanadu/tex/leaflet.albedo.webp": "582f0cba2f02fbac3590eb96f3a965ba539116169191004d5c3e4255947c0ad8",
     "biomes/xanadu/tex/lotus.albedo.webp": "20a0ae9e9231e58b5e4ad88f6ee4b7c938ef948a37e5c16ad4aead67a5178a00",
     "biomes/xanadu/tex/moss.albedo.webp": "1cd5e9575f2e58608bc0c03849ad932e3beba419d8dbffc28bc4c03569659aaa",
@@ -68,7 +67,6 @@
     "biomes/xanadu/tex/pad.albedo.webp": "ca54f04704eec3d70d6fc7940553e7464435ac1301677d72b81bb316b0d50261",
     "biomes/xanadu/tex/raceme.albedo.webp": "5fbfcb63b1b31188157cad1be25fd5876615811ceeeb260c2e5c09b4175ae953",
     "biomes/xanadu/tex/reed.albedo.webp": "942b968c7cb1eb774c8e442a3e63fb41aa65826fb763dc143aa54c3be837411e",
-    "biomes/xanadu/tex/rock.albedo.webp": "eb53d7883996b5ec1b1c48937c92440a922c18780acc98080961227319971b09",
     "biomes/xanadu/tex/rock.marble.albedo.webp": "1becf237f8324d4719f0b566e94fe52590864b5aba11a6d50ceb8b40a1e475a0",
     "biomes/xanadu/tex/star.albedo.webp": "1620c520171ecc75824287e09c171eea323ba15ee9f37c998cb237623468a5be",
     "biomes/xanadu/tex/under.albedo.webp": "653b5da172acffd091c9bf4ef2a222d75693a54bd24fef808641f6b723bc4ae9",
@@ -97,7 +95,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -119,7 +117,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/95b-host-seat.js": "f619838f0132a588d55f975bc34d37f79da4748a970503c1029330f04374618e",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
@@ -143,7 +141,7 @@
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38a-core-seat.js": "4db9092f5267e1ca93e12d5d7c7866f30797c1cbd4aedb23044cdcf61a8e9b05",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -168,17 +166,17 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu.html": "2570160ed097e6b0649b2bd39a57d9ccef066a51ad65f324fcba33cbdae87409"
+    "biomes/xanadu/dist/xanadu.html": "4b1e5ceb4e05800663f7bf0405abb9d79714bf6ef1f9085ebef75b0f8890ebcf"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu.html": "2570160ed097e6b0649b2bd39a57d9ccef066a51ad65f324fcba33cbdae87409"
+    "biomes/xanadu/dist/xanadu.html": "4b1e5ceb4e05800663f7bf0405abb9d79714bf6ef1f9085ebef75b0f8890ebcf"
    }
   },
   "build.py --station cloud": {
@@ -186,14 +184,12 @@
     "biomes/oidong/src/50-biome-oidong-species.js": "da0dffb83cdc97b72ee27e4f7a4a92455d57d991210eb16f7c661d65597c92db",
     "biomes/oidong/src/55-biome-oidong-trees.js": "7e592d1b2fe025746bccdcb92cdda636c85827a02ee0491c177437875b806d5a",
     "biomes/oidong/tex/bark.cherry.albedo.webp": "79179afbd5dcab17748fb748a26b551ab1a17cf344c47e927120becad1dd6fb6",
-    "biomes/oidong/tex/bark.smooth.albedo.webp": "d90f0bd729dbce2ce16ec9a73cc17fdb0bf24662e9ae7354f75b194bc0cf82a1",
-    "biomes/oidong/tex/cherrybloom.albedo.webp": "194161a1b0f7db98247294859e58fe63ce5d40d28dc154beb2129ac91f19b7d5",
-    "biomes/oidong/tex/leaf.moss.albedo.webp": "4b40a1264b3e63c39662a0f5958c759b523e1a2941702029e03b7a24ab216eb1",
     "biomes/oidong/tex/leaf.small.albedo.webp": "f84da6784d649faaa8228c2fcd082c2afbb03daf24f8c38aeb37b81389ec7b2e",
     "biomes/oidong/tex/pack.json": "9b30b14494be59f39a3c2983e98d8d41670a0569e2ccce49ad5392606038e09a",
     "biomes/xanadu/KNOWN_ISSUES.md": "7c5aa93dc6eec577f1a2905ded231003812a5ac7c55be8abcb0e5e076e465a4f",
     "biomes/xanadu/PORT.md": "5401a435db1f71f7ee94dc1202d70a3cb02c2bb8a0a6598cecf65700dce3d980",
     "biomes/xanadu/build.py": "79a668afd003ddf4f0f077f4fda4caaa63b946d044f62b6ed375cc9a46c1de93",
+    "biomes/xanadu/page-packs.json": "5ff00b1b66c9ec18b3658cc7a26ab885f9caeeaba6fc03f54b7415fc56ae021c",
     "biomes/xanadu/src/00-head.html": "526c0bdb445a9a636232419d78338887d6cb7d84292955ac1ee262c816960878",
     "biomes/xanadu/src/45-host-stage.js": "c37ea16f84f1fc8995fbce51cb183089f2b7a5b000f98a2de816be34c5f10bdf",
     "biomes/xanadu/src/45b-host-land.js": "a114364b89b3ef46f8f9abdac8cc0703b2b28ba9a16151703cef5610f8f66e6b",
@@ -247,8 +243,6 @@
     "biomes/xanadu/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/xanadu/tex/hang.albedo.webp": "7de1b88aa8928c01e8389650eb91e924f77bd153f85f691b63eccafc1124f290",
     "biomes/xanadu/tex/hang1.albedo.webp": "f66a83af79cbbaf66ed796677a45b1162445f09bf8acad39569dcc11e8f87f3e",
-    "biomes/xanadu/tex/ice.clear.albedo.webp": "a1a9f7573518e9c49bc1e6c195fe4349168d635327555eec92eb8e6558072518",
-    "biomes/xanadu/tex/ice.glacier.albedo.webp": "63b8079427e5ea259208720355ba7a89e248f305577f726bc6122c23582fec14",
     "biomes/xanadu/tex/leaflet.albedo.webp": "582f0cba2f02fbac3590eb96f3a965ba539116169191004d5c3e4255947c0ad8",
     "biomes/xanadu/tex/lotus.albedo.webp": "20a0ae9e9231e58b5e4ad88f6ee4b7c938ef948a37e5c16ad4aead67a5178a00",
     "biomes/xanadu/tex/moss.albedo.webp": "1cd5e9575f2e58608bc0c03849ad932e3beba419d8dbffc28bc4c03569659aaa",
@@ -256,10 +250,8 @@
     "biomes/xanadu/tex/olive.albedo.webp": "81354fc1d26af39b7a6d0708cd25be8b8a80cb38d766d2f912f401168207a3ab",
     "biomes/xanadu/tex/orchid.albedo.webp": "5d71cd87e900d9b6ab06041762ba0b7b2a5ed3e95b86fe76b73b1cc95bcf314e",
     "biomes/xanadu/tex/pack.json": "042a0bdc98adc544d770f8c2d37974f28d515e2eb1edd2f7714dc7448560902b",
-    "biomes/xanadu/tex/pad.albedo.webp": "ca54f04704eec3d70d6fc7940553e7464435ac1301677d72b81bb316b0d50261",
     "biomes/xanadu/tex/raceme.albedo.webp": "5fbfcb63b1b31188157cad1be25fd5876615811ceeeb260c2e5c09b4175ae953",
     "biomes/xanadu/tex/reed.albedo.webp": "942b968c7cb1eb774c8e442a3e63fb41aa65826fb763dc143aa54c3be837411e",
-    "biomes/xanadu/tex/rock.albedo.webp": "eb53d7883996b5ec1b1c48937c92440a922c18780acc98080961227319971b09",
     "biomes/xanadu/tex/rock.marble.albedo.webp": "1becf237f8324d4719f0b566e94fe52590864b5aba11a6d50ceb8b40a1e475a0",
     "biomes/xanadu/tex/star.albedo.webp": "1620c520171ecc75824287e09c171eea323ba15ee9f37c998cb237623468a5be",
     "biomes/xanadu/tex/under.albedo.webp": "653b5da172acffd091c9bf4ef2a222d75693a54bd24fef808641f6b723bc4ae9",
@@ -288,7 +280,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -310,7 +302,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/95b-host-seat.js": "f619838f0132a588d55f975bc34d37f79da4748a970503c1029330f04374618e",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
@@ -334,7 +326,7 @@
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38a-core-seat.js": "4db9092f5267e1ca93e12d5d7c7866f30797c1cbd4aedb23044cdcf61a8e9b05",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -359,7 +351,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912",
@@ -367,10 +359,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-cloud.html": "5ac9c36a60d5938ba9c742d83dba10cb3e83bc740eed7bfc100cc96752dcc359"
+    "biomes/xanadu/dist/xanadu-cloud.html": "57bf1a5bbbe3614160da8869cc03d40eb7121613c1fc3f1803e5c451a8dc0ef7"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-cloud.html": "5ac9c36a60d5938ba9c742d83dba10cb3e83bc740eed7bfc100cc96752dcc359"
+    "biomes/xanadu/dist/xanadu-cloud.html": "57bf1a5bbbe3614160da8869cc03d40eb7121613c1fc3f1803e5c451a8dc0ef7"
    }
   },
   "build.py --station descent": {
@@ -378,6 +370,7 @@
     "biomes/xanadu/KNOWN_ISSUES.md": "7c5aa93dc6eec577f1a2905ded231003812a5ac7c55be8abcb0e5e076e465a4f",
     "biomes/xanadu/PORT.md": "5401a435db1f71f7ee94dc1202d70a3cb02c2bb8a0a6598cecf65700dce3d980",
     "biomes/xanadu/build.py": "79a668afd003ddf4f0f077f4fda4caaa63b946d044f62b6ed375cc9a46c1de93",
+    "biomes/xanadu/page-packs.json": "5ff00b1b66c9ec18b3658cc7a26ab885f9caeeaba6fc03f54b7415fc56ae021c",
     "biomes/xanadu/src/00-head.html": "526c0bdb445a9a636232419d78338887d6cb7d84292955ac1ee262c816960878",
     "biomes/xanadu/src/45-host-stage.js": "c37ea16f84f1fc8995fbce51cb183089f2b7a5b000f98a2de816be34c5f10bdf",
     "biomes/xanadu/src/45b-host-land.js": "a114364b89b3ef46f8f9abdac8cc0703b2b28ba9a16151703cef5610f8f66e6b",
@@ -431,8 +424,6 @@
     "biomes/xanadu/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/xanadu/tex/hang.albedo.webp": "7de1b88aa8928c01e8389650eb91e924f77bd153f85f691b63eccafc1124f290",
     "biomes/xanadu/tex/hang1.albedo.webp": "f66a83af79cbbaf66ed796677a45b1162445f09bf8acad39569dcc11e8f87f3e",
-    "biomes/xanadu/tex/ice.clear.albedo.webp": "a1a9f7573518e9c49bc1e6c195fe4349168d635327555eec92eb8e6558072518",
-    "biomes/xanadu/tex/ice.glacier.albedo.webp": "63b8079427e5ea259208720355ba7a89e248f305577f726bc6122c23582fec14",
     "biomes/xanadu/tex/leaflet.albedo.webp": "582f0cba2f02fbac3590eb96f3a965ba539116169191004d5c3e4255947c0ad8",
     "biomes/xanadu/tex/lotus.albedo.webp": "20a0ae9e9231e58b5e4ad88f6ee4b7c938ef948a37e5c16ad4aead67a5178a00",
     "biomes/xanadu/tex/moss.albedo.webp": "1cd5e9575f2e58608bc0c03849ad932e3beba419d8dbffc28bc4c03569659aaa",
@@ -443,7 +434,6 @@
     "biomes/xanadu/tex/pad.albedo.webp": "ca54f04704eec3d70d6fc7940553e7464435ac1301677d72b81bb316b0d50261",
     "biomes/xanadu/tex/raceme.albedo.webp": "5fbfcb63b1b31188157cad1be25fd5876615811ceeeb260c2e5c09b4175ae953",
     "biomes/xanadu/tex/reed.albedo.webp": "942b968c7cb1eb774c8e442a3e63fb41aa65826fb763dc143aa54c3be837411e",
-    "biomes/xanadu/tex/rock.albedo.webp": "eb53d7883996b5ec1b1c48937c92440a922c18780acc98080961227319971b09",
     "biomes/xanadu/tex/rock.marble.albedo.webp": "1becf237f8324d4719f0b566e94fe52590864b5aba11a6d50ceb8b40a1e475a0",
     "biomes/xanadu/tex/star.albedo.webp": "1620c520171ecc75824287e09c171eea323ba15ee9f37c998cb237623468a5be",
     "biomes/xanadu/tex/under.albedo.webp": "653b5da172acffd091c9bf4ef2a222d75693a54bd24fef808641f6b723bc4ae9",
@@ -472,7 +462,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -494,7 +484,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/95b-host-seat.js": "f619838f0132a588d55f975bc34d37f79da4748a970503c1029330f04374618e",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
@@ -518,7 +508,7 @@
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38a-core-seat.js": "4db9092f5267e1ca93e12d5d7c7866f30797c1cbd4aedb23044cdcf61a8e9b05",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -543,7 +533,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912",
@@ -551,10 +541,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-descent.html": "9e9603ac2c17e8ba79b57e4cf8c2a7f2f1897960378bf10ced95c35069bcccdf"
+    "biomes/xanadu/dist/xanadu-descent.html": "d3613e1b7944ec1878c7ec97a5e156781063c82952f43947db74a8cf2bfc961f"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-descent.html": "9e9603ac2c17e8ba79b57e4cf8c2a7f2f1897960378bf10ced95c35069bcccdf"
+    "biomes/xanadu/dist/xanadu-descent.html": "d3613e1b7944ec1878c7ec97a5e156781063c82952f43947db74a8cf2bfc961f"
    }
   },
   "build.py --station floor": {
@@ -586,7 +576,7 @@
     "biomes/rift/tex/lobeleaf.albedo.webp": "d26c898c8cf73d8eb04d274b9865531f907342bea10ddb1d802fc3f45628e54f",
     "biomes/rift/tex/moss.albedo.webp": "66be08cf6afd0860c5a14edec1a6fab70ffaadda435a5c5e7602b1ced26044cf",
     "biomes/rift/tex/needle.albedo.webp": "37878b3ba7954fe166762e894b0477bc5edecbb2f076f727a62d79fcc67bc22e",
-    "biomes/rift/tex/pack.json": "65a6664510f1bf88869a7f7198eb47c46967a145698c48f42e9b5320206abe8c",
+    "biomes/rift/tex/pack.json": "b693c021ef60527f816ab3ee8726a0f9da6801b686bac01f3385d0d7ddc85922",
     "biomes/rift/tex/reed.albedo.webp": "56d3a88d88acc5f87257a063fbb7436e06e65d7173f4f17c85a072c7a460f61d",
     "biomes/rift/tex/samphire.albedo.webp": "4e0e8efd97133d0ba1b08a0d5b9de347841140c6a93d2a827f286a8e08f1515f",
     "biomes/rift/tex/spike.albedo.webp": "e80f4e717c205b7d26c33009f255e5e186fa1ebddd36572696ab2f3479da7431",
@@ -596,6 +586,7 @@
     "biomes/xanadu/KNOWN_ISSUES.md": "7c5aa93dc6eec577f1a2905ded231003812a5ac7c55be8abcb0e5e076e465a4f",
     "biomes/xanadu/PORT.md": "5401a435db1f71f7ee94dc1202d70a3cb02c2bb8a0a6598cecf65700dce3d980",
     "biomes/xanadu/build.py": "79a668afd003ddf4f0f077f4fda4caaa63b946d044f62b6ed375cc9a46c1de93",
+    "biomes/xanadu/page-packs.json": "5ff00b1b66c9ec18b3658cc7a26ab885f9caeeaba6fc03f54b7415fc56ae021c",
     "biomes/xanadu/src/00-head.html": "526c0bdb445a9a636232419d78338887d6cb7d84292955ac1ee262c816960878",
     "biomes/xanadu/src/45-host-stage.js": "c37ea16f84f1fc8995fbce51cb183089f2b7a5b000f98a2de816be34c5f10bdf",
     "biomes/xanadu/src/45b-host-land.js": "a114364b89b3ef46f8f9abdac8cc0703b2b28ba9a16151703cef5610f8f66e6b",
@@ -689,7 +680,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -711,7 +702,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/95b-host-seat.js": "f619838f0132a588d55f975bc34d37f79da4748a970503c1029330f04374618e",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
@@ -735,7 +726,7 @@
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38a-core-seat.js": "4db9092f5267e1ca93e12d5d7c7866f30797c1cbd4aedb23044cdcf61a8e9b05",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -760,7 +751,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912",
@@ -768,10 +759,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-floor.html": "189773b5eead09ac687110afeba8bdc45a76799516ca00b299ab8da31a55b665"
+    "biomes/xanadu/dist/xanadu-floor.html": "8b5a3f78096e9bc71616a5c49f84f52759cd01a89d6928f749a0111eddff7102"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-floor.html": "189773b5eead09ac687110afeba8bdc45a76799516ca00b299ab8da31a55b665"
+    "biomes/xanadu/dist/xanadu-floor.html": "8b5a3f78096e9bc71616a5c49f84f52759cd01a89d6928f749a0111eddff7102"
    }
   },
   "build.py --station gills": {
@@ -785,6 +776,7 @@
     "biomes/xanadu/KNOWN_ISSUES.md": "7c5aa93dc6eec577f1a2905ded231003812a5ac7c55be8abcb0e5e076e465a4f",
     "biomes/xanadu/PORT.md": "5401a435db1f71f7ee94dc1202d70a3cb02c2bb8a0a6598cecf65700dce3d980",
     "biomes/xanadu/build.py": "79a668afd003ddf4f0f077f4fda4caaa63b946d044f62b6ed375cc9a46c1de93",
+    "biomes/xanadu/page-packs.json": "5ff00b1b66c9ec18b3658cc7a26ab885f9caeeaba6fc03f54b7415fc56ae021c",
     "biomes/xanadu/src/00-head.html": "526c0bdb445a9a636232419d78338887d6cb7d84292955ac1ee262c816960878",
     "biomes/xanadu/src/45-host-stage.js": "c37ea16f84f1fc8995fbce51cb183089f2b7a5b000f98a2de816be34c5f10bdf",
     "biomes/xanadu/src/45b-host-land.js": "a114364b89b3ef46f8f9abdac8cc0703b2b28ba9a16151703cef5610f8f66e6b",
@@ -839,8 +831,6 @@
     "biomes/xanadu/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/xanadu/tex/hang.albedo.webp": "7de1b88aa8928c01e8389650eb91e924f77bd153f85f691b63eccafc1124f290",
     "biomes/xanadu/tex/hang1.albedo.webp": "f66a83af79cbbaf66ed796677a45b1162445f09bf8acad39569dcc11e8f87f3e",
-    "biomes/xanadu/tex/ice.clear.albedo.webp": "a1a9f7573518e9c49bc1e6c195fe4349168d635327555eec92eb8e6558072518",
-    "biomes/xanadu/tex/ice.glacier.albedo.webp": "63b8079427e5ea259208720355ba7a89e248f305577f726bc6122c23582fec14",
     "biomes/xanadu/tex/leaflet.albedo.webp": "582f0cba2f02fbac3590eb96f3a965ba539116169191004d5c3e4255947c0ad8",
     "biomes/xanadu/tex/lotus.albedo.webp": "20a0ae9e9231e58b5e4ad88f6ee4b7c938ef948a37e5c16ad4aead67a5178a00",
     "biomes/xanadu/tex/moss.albedo.webp": "1cd5e9575f2e58608bc0c03849ad932e3beba419d8dbffc28bc4c03569659aaa",
@@ -848,10 +838,8 @@
     "biomes/xanadu/tex/olive.albedo.webp": "81354fc1d26af39b7a6d0708cd25be8b8a80cb38d766d2f912f401168207a3ab",
     "biomes/xanadu/tex/orchid.albedo.webp": "5d71cd87e900d9b6ab06041762ba0b7b2a5ed3e95b86fe76b73b1cc95bcf314e",
     "biomes/xanadu/tex/pack.json": "042a0bdc98adc544d770f8c2d37974f28d515e2eb1edd2f7714dc7448560902b",
-    "biomes/xanadu/tex/pad.albedo.webp": "ca54f04704eec3d70d6fc7940553e7464435ac1301677d72b81bb316b0d50261",
     "biomes/xanadu/tex/raceme.albedo.webp": "5fbfcb63b1b31188157cad1be25fd5876615811ceeeb260c2e5c09b4175ae953",
     "biomes/xanadu/tex/reed.albedo.webp": "942b968c7cb1eb774c8e442a3e63fb41aa65826fb763dc143aa54c3be837411e",
-    "biomes/xanadu/tex/rock.albedo.webp": "eb53d7883996b5ec1b1c48937c92440a922c18780acc98080961227319971b09",
     "biomes/xanadu/tex/rock.marble.albedo.webp": "1becf237f8324d4719f0b566e94fe52590864b5aba11a6d50ceb8b40a1e475a0",
     "biomes/xanadu/tex/star.albedo.webp": "1620c520171ecc75824287e09c171eea323ba15ee9f37c998cb237623468a5be",
     "biomes/xanadu/tex/under.albedo.webp": "653b5da172acffd091c9bf4ef2a222d75693a54bd24fef808641f6b723bc4ae9",
@@ -881,7 +869,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -907,7 +895,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/95b-host-seat.js": "f619838f0132a588d55f975bc34d37f79da4748a970503c1029330f04374618e",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
@@ -932,7 +920,7 @@
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38a-core-seat.js": "4db9092f5267e1ca93e12d5d7c7866f30797c1cbd4aedb23044cdcf61a8e9b05",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -958,7 +946,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912",
@@ -966,10 +954,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-gills.html": "1b562eee92b19938c1a3e6f704b13781c6fe1c3ab0e959f7ea5b849537b8fb6c"
+    "biomes/xanadu/dist/xanadu-gills.html": "373d44cb425cc4e816e1a11c5c66df92b49bb7445e3c815ec07563d78afde964"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-gills.html": "1b562eee92b19938c1a3e6f704b13781c6fe1c3ab0e959f7ea5b849537b8fb6c"
+    "biomes/xanadu/dist/xanadu-gills.html": "373d44cb425cc4e816e1a11c5c66df92b49bb7445e3c815ec07563d78afde964"
    }
   },
   "build.py --station ranges": {
@@ -977,6 +965,7 @@
     "biomes/xanadu/KNOWN_ISSUES.md": "7c5aa93dc6eec577f1a2905ded231003812a5ac7c55be8abcb0e5e076e465a4f",
     "biomes/xanadu/PORT.md": "5401a435db1f71f7ee94dc1202d70a3cb02c2bb8a0a6598cecf65700dce3d980",
     "biomes/xanadu/build.py": "79a668afd003ddf4f0f077f4fda4caaa63b946d044f62b6ed375cc9a46c1de93",
+    "biomes/xanadu/page-packs.json": "5ff00b1b66c9ec18b3658cc7a26ab885f9caeeaba6fc03f54b7415fc56ae021c",
     "biomes/xanadu/src/00-head.html": "526c0bdb445a9a636232419d78338887d6cb7d84292955ac1ee262c816960878",
     "biomes/xanadu/src/45-host-stage.js": "c37ea16f84f1fc8995fbce51cb183089f2b7a5b000f98a2de816be34c5f10bdf",
     "biomes/xanadu/src/45b-host-land.js": "a114364b89b3ef46f8f9abdac8cc0703b2b28ba9a16151703cef5610f8f66e6b",
@@ -1001,47 +990,27 @@
     "biomes/xanadu/stations/ranges/89w-host-water.js": "dccaf72af700d5ab326bf7454c000f976449a86ae0f76f93f29dd3b4652f4008",
     "biomes/xanadu/stations/ranges/98-host-views.js": "99caa35030b86a2faefef44043c7fe9fd98810c5b3045fc8b33063ac1578d756",
     "biomes/xanadu/stations/ranges/station.json": "c1e562f16a6c0c9c3ca598137ef031c9a13a614aa72763c732cb8e6c496726e3",
-    "biomes/xanadu/tex/anemone.albedo.webp": "fa020018b7ac3947f92ef56fa0068e6c96f9748cdf316f68bff15571872e5941",
-    "biomes/xanadu/tex/banana.albedo.webp": "0a3eb9a9ab79762fdb32169b19af33d579bf01d7fa5ef8c0e9d20de87ebadcb3",
-    "biomes/xanadu/tex/bark0.albedo.webp": "188b15d2877bb2456bff480e14405337ee894e905623ad4faf4daa6f0c91355d",
-    "biomes/xanadu/tex/bark1.albedo.webp": "ba7767cff25afe07e435e9d0aa72d369fb2c80554956850b9991fdda63e30cbf",
-    "biomes/xanadu/tex/bark2.albedo.webp": "546c6c77e64b7fec201d064bcf93c0f1bc2595e4ee76f6f1fa0f11093b504c22",
     "biomes/xanadu/tex/bark3.albedo.webp": "3d6574e22a50eb98eae2bb67cf52194f23d6d83540f8a3e741caa776cdadc140",
-    "biomes/xanadu/tex/bark5.albedo.webp": "d2d95bb3be31abdba86c58878187a1a07affa60101718c7a2c6738284a7fbafe",
     "biomes/xanadu/tex/bark6.albedo.webp": "c1f507b2561cf108f6dd46048e0a42eb5f4100bbecc3dca2dedf8a8dd368096d",
-    "biomes/xanadu/tex/beard.albedo.webp": "646edb9671ffa2bc3fa28531b32efce8e783f6cc4155417941b6795ffcf968a6",
     "biomes/xanadu/tex/bigfrond.albedo.webp": "1655b30708f4a72b3dc7f3bbba4fca675696f9e0222ffbf75e34d73ed0b5f0a6",
     "biomes/xanadu/tex/blade.albedo.webp": "ba65d5e2d9fd45e4ad7a6a69f29f248a0bbb7627d65f337fa449b7f04dee064a",
     "biomes/xanadu/tex/bloom.albedo.webp": "cd3b61127b894b081d91d799dc94c273a1d2c66c01000329af1b6793cb7274aa",
-    "biomes/xanadu/tex/blossom.albedo.webp": "817198f7742e049f85b479a55fd764cf4b1eac1ca3703519ea9e9326a58b5039",
-    "biomes/xanadu/tex/broad.albedo.webp": "e10bbb0f4897e5e23699268e1906440c5703318a7e23f1251ab3f7672bbfc8a2",
     "biomes/xanadu/tex/cactus.albedo.webp": "c1f507b2561cf108f6dd46048e0a42eb5f4100bbecc3dca2dedf8a8dd368096d",
     "biomes/xanadu/tex/clubmoss.albedo.webp": "57b627505dbf60eb1d9921cb5b7945665d50e88532914667743a1dd55e044e29",
     "biomes/xanadu/tex/fan.albedo.webp": "6a89f80403ff7e9c91e01f885db6ed87dd5314df6b1901d52082930769911e4a",
-    "biomes/xanadu/tex/feather.albedo.webp": "e4e03638ef7c68bbcb703fc8a9484b84625f050d6a6736678f4586ab634df045",
-    "biomes/xanadu/tex/frill.albedo.webp": "9a042ad3d3685df1dc6bfdb9d6742acb61f91430061621281753dc998b46fd45",
     "biomes/xanadu/tex/frond.albedo.webp": "76038827ed5df58b96a1ee13d192e1eeabedd674ee2ca65d8abc1764b605f9bc",
-    "biomes/xanadu/tex/ginkgo.albedo.webp": "57255783f8a8b2462fc02f7600e38020aa4c2744a91dbea04cde2d9176f63932",
     "biomes/xanadu/tex/grass.albedo.webp": "1fd864ed6a108754657d51d91a1c7d2c4c9577aeb4c5af697b4e5ed966c5945c",
     "biomes/xanadu/tex/ground.gravel.albedo.webp": "00846e6793f856e2f56ac40a71d93f53aabf013122fa518cb6ff62c0146cb8fb",
     "biomes/xanadu/tex/ground.pebble.albedo.webp": "f149f5bf109ee43fb119bac33334a067c26972c675760b339de6d27fb713094e",
     "biomes/xanadu/tex/ground.shore.albedo.webp": "7d52fc5f7d45f5581e5e24a65fe18a38747d62971d506f1290c05566858c8b4a",
     "biomes/xanadu/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
-    "biomes/xanadu/tex/hang.albedo.webp": "7de1b88aa8928c01e8389650eb91e924f77bd153f85f691b63eccafc1124f290",
-    "biomes/xanadu/tex/hang1.albedo.webp": "f66a83af79cbbaf66ed796677a45b1162445f09bf8acad39569dcc11e8f87f3e",
-    "biomes/xanadu/tex/ice.clear.albedo.webp": "a1a9f7573518e9c49bc1e6c195fe4349168d635327555eec92eb8e6558072518",
     "biomes/xanadu/tex/ice.glacier.albedo.webp": "63b8079427e5ea259208720355ba7a89e248f305577f726bc6122c23582fec14",
-    "biomes/xanadu/tex/leaflet.albedo.webp": "582f0cba2f02fbac3590eb96f3a965ba539116169191004d5c3e4255947c0ad8",
     "biomes/xanadu/tex/lotus.albedo.webp": "20a0ae9e9231e58b5e4ad88f6ee4b7c938ef948a37e5c16ad4aead67a5178a00",
     "biomes/xanadu/tex/moss.albedo.webp": "1cd5e9575f2e58608bc0c03849ad932e3beba419d8dbffc28bc4c03569659aaa",
     "biomes/xanadu/tex/needle.albedo.webp": "88657038257498e2140582eddfc26cd3809eb3d9cffbb10f668b669dc7b73a20",
-    "biomes/xanadu/tex/olive.albedo.webp": "81354fc1d26af39b7a6d0708cd25be8b8a80cb38d766d2f912f401168207a3ab",
     "biomes/xanadu/tex/orchid.albedo.webp": "5d71cd87e900d9b6ab06041762ba0b7b2a5ed3e95b86fe76b73b1cc95bcf314e",
     "biomes/xanadu/tex/pack.json": "042a0bdc98adc544d770f8c2d37974f28d515e2eb1edd2f7714dc7448560902b",
-    "biomes/xanadu/tex/pad.albedo.webp": "ca54f04704eec3d70d6fc7940553e7464435ac1301677d72b81bb316b0d50261",
-    "biomes/xanadu/tex/raceme.albedo.webp": "5fbfcb63b1b31188157cad1be25fd5876615811ceeeb260c2e5c09b4175ae953",
     "biomes/xanadu/tex/reed.albedo.webp": "942b968c7cb1eb774c8e442a3e63fb41aa65826fb763dc143aa54c3be837411e",
-    "biomes/xanadu/tex/rock.albedo.webp": "eb53d7883996b5ec1b1c48937c92440a922c18780acc98080961227319971b09",
     "biomes/xanadu/tex/rock.marble.albedo.webp": "1becf237f8324d4719f0b566e94fe52590864b5aba11a6d50ceb8b40a1e475a0",
     "biomes/xanadu/tex/star.albedo.webp": "1620c520171ecc75824287e09c171eea323ba15ee9f37c998cb237623468a5be",
     "biomes/xanadu/tex/under.albedo.webp": "653b5da172acffd091c9bf4ef2a222d75693a54bd24fef808641f6b723bc4ae9",
@@ -1070,7 +1039,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1092,7 +1061,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/95b-host-seat.js": "f619838f0132a588d55f975bc34d37f79da4748a970503c1029330f04374618e",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
@@ -1116,7 +1085,7 @@
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38a-core-seat.js": "4db9092f5267e1ca93e12d5d7c7866f30797c1cbd4aedb23044cdcf61a8e9b05",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -1141,7 +1110,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912",
@@ -1149,10 +1118,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-ranges.html": "a691267e2e9e38e44eb9fdc7d7fa48a67fb94a0ed6c49944492c7c07555576e8"
+    "biomes/xanadu/dist/xanadu-ranges.html": "f133c52b3c4347265f4e814a713345e37ac4ffb5b7e35f02262de69ca40df0da"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-ranges.html": "a691267e2e9e38e44eb9fdc7d7fa48a67fb94a0ed6c49944492c7c07555576e8"
+    "biomes/xanadu/dist/xanadu-ranges.html": "f133c52b3c4347265f4e814a713345e37ac4ffb5b7e35f02262de69ca40df0da"
    }
   }
  }

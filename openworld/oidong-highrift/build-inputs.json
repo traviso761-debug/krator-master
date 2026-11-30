@@ -69,7 +69,7 @@
     "core/atmos/wx/89-atmos-wx-cells.js": "8ca8438ab0e0945828491c09aea3526ac2ce49198d5bf5ca1232cb310bb11346",
     "core/atmos/wx/89-atmos-wx-host.js": "91a68a440753ec7a518f8ed303e7ef32f800fb1eef37ad3def030a333c125c25",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/30s-core-season-flush.js": "2367234f998ebaa2e6480f7ee00af648a361aef85ccac606286155a478260a14",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -92,7 +92,7 @@
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
     "core/export/10-core-export-scene.js": "1cce1881598faa1ec4a488f0b664f8e4c1748859464a32a385a57e03e231d9ad",
-    "core/hamlet/10-hamlet-wood.js": "e40d79dbe4c2144136595dc6634577fdc6d59a95df8efbaea6c9ba5448e53048",
+    "core/hamlet/10-hamlet-wood.js": "0d98c371a2b1bde5e3b19f93a3e57306ec1257f9a833cad297ef769f4d749219",
     "core/hamlet/12-hamlet-gather.js": "2b4b6f5b24bdd478f9dd9e66955a034ad20402cdffc2927dd5a5493580542554",
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/16-hamlet-names.js": "9d4595863162e0acfffb5c872f24805799a442aed6a12e993dfa00a13ef05761",
@@ -117,7 +117,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/45-core-horizon-shade.js": "b3cf3ea84ecafe4d05e5c9692829f7fd2c62512dbaec37a1e7ed7bc44bcaf157",
     "core/water/20-core-water.js": "c515e4cdcd325d761b67f2d1be04594e3be934415a797663b922f45c1793abf3",
@@ -127,7 +127,7 @@
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/world/00-head.html": "f13d6e95835b879b2558b833c915dec3020683afff8a62962d2c7aaa68659c6e",
     "core/world/40-world-smooth.js": "e8c66b277bbf6c21e2c677b4506b5ef5a14448281fec08f2e7e4f487f137b116",
-    "core/world/41-world-fields.js": "43a78e7ded229d912b13dead62a8b8b7e0b8eb93953d299b3ad1597262b93199",
+    "core/world/41-world-fields.js": "e223ccd7ac97413f4a8952126ebe8ad4613b1010a908df7237e1b4c8838dffa9",
     "core/world/42-world-roads.js": "84d1f55b68f2dbf570b0a95ea1146d4cec0f23e1933b9abac925ec62679928a6",
     "core/world/42b-world-bridges.js": "7ae6820d9836875b6209f5f490496ebd0ded627eb555bb9e0ac2ccf56129a785",
     "core/world/43-world-relief.js": "cfee26708b5726657518bf9b78155b6bbf7f401ca0673dfed3f18cc6d7e60d97",
@@ -300,7 +300,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
@@ -309,13 +309,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "19e9799ff22a143dbf2249262dd473b78e79e879db5257a5b444ba07ba2ec742",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "4ad98addb1ba1c3cef89aa27f6a161c292eeb46dadb1f9a50946d31220df7ea5",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.xanadu.js": "94f40ad8585a38bcc880c8d3e0636e2c837d9a29fe5b41400d37fc87fef8bfaa"
    },
    "outputs_raw": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "19e9799ff22a143dbf2249262dd473b78e79e879db5257a5b444ba07ba2ec742",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "4ad98addb1ba1c3cef89aa27f6a161c292eeb46dadb1f9a50946d31220df7ea5",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.xanadu.js": "94f40ad8585a38bcc880c8d3e0636e2c837d9a29fe5b41400d37fc87fef8bfaa"

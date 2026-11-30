@@ -6,6 +6,7 @@
     "biomes/shroudhills/KNOWN_ISSUES.md": "b24c09cdbe5007e65b20ac50b830cc0a91a9c669d851f8149a8a368ffac7e0d5",
     "biomes/shroudhills/PORT.md": "261c2b6a975b4b2032753f0aca4a83b2f9d61edb46bd1ed68c749158c2af8c77",
     "biomes/shroudhills/build.py": "fe128abfdc22a711aa79f374c0936dac61b1b90f9213ea30e2e9499499aa147b",
+    "biomes/shroudhills/page-packs.json": "bbdd1c5a3583388c3474ae34510d9ca701d5fee12e1d4968a202e5d3d46a8236",
     "biomes/shroudhills/src/00-head.html": "f7ded774bf7c8aaa91cafe26a7f73e441ccaa84141c501c667fa6c2610e66b1e",
     "biomes/shroudhills/src/20-shroudhills-defs.js": "0f676855da97faf165583bc2b9f861c1d39ac9ef459d71d759b8ea79b9dc3712",
     "biomes/shroudhills/src/21-shroudhills-species.js": "cc2ec7f21883d444feefe1d4d9dd8ea9fe344bdd0013d5cb9865d5e687adbe68",
@@ -25,7 +26,7 @@
     "biomes/shroudhills/src/89t-host-weather.js": "d53cf78cc472bc673601481c92c03f725e4408f7873ac1c33cf336238c5592b1",
     "biomes/shroudhills/src/89w-host-water.js": "a0c389c38f09821e5c03fdfd1dfe0f8b41bc4b4d9d241d6e4bc669b20204dc67",
     "biomes/shroudhills/src/89z9-vstack-post.js": "3ab173e054602b8aa555b60574208d809c770721d2a047d08b641ea7a0aed6c0",
-    "biomes/shroudhills/src/99-host-take.js": "1abbda1d3c04d3c7674c1abb3ef7d90884ad6b0dd895ab2792ddb655488c398f",
+    "biomes/shroudhills/src/99-host-take.js": "538a7d1522ac196d4394dbcf8a0b5e901ba8ef7511c1ce17319e40e7fec3a484",
     "biomes/shroudhills/src/99-tail.html": "dfa29581341684f741f611c9a3055640e844a59a563e3d1d350318d5813dec76",
     "biomes/shroudhills/tex/amber.albedo.webp": "d30962723b8e57d22cefd8de17ba8ae7170ecec83d42aba7c57f875fa569ccd7",
     "biomes/shroudhills/tex/amber.normal.webp": "dab339a5d18b4f33e905a274e276838d49dae73ba7d12a3940dcda3a9716432b",
@@ -42,7 +43,6 @@
     "biomes/shroudhills/tex/ground.cobble.albedo.webp": "8c8c1d2fe69aa0be2f82dda846889ef3e0e757a7cade6ef06213979638763c8e",
     "biomes/shroudhills/tex/ground.floor.albedo.webp": "a35762a5cfd8807c53825e9eb469b4486df58de0573e390d8eb03369bb64e6d4",
     "biomes/shroudhills/tex/ground.granite.albedo.webp": "614ad321bcbe3f9194668f8bf177d4bdcb120980ddacbfb4bd7ef92fc68dd414",
-    "biomes/shroudhills/tex/ground.ironstone.albedo.webp": "090db08cd01326d5c247e011157fd47b79771dd7b19eea40d20f1f7fa3eedf92",
     "biomes/shroudhills/tex/ground.moss.albedo.webp": "e2eb45337ae0009b01accb299b5dfc7c504327a6356d1fc70b4199c9594e4aba",
     "biomes/shroudhills/tex/heath.albedo.webp": "3f01da88c54044f941bf20ff82467a8f4d4260d35bb952223920ce794e62a149",
     "biomes/shroudhills/tex/kauri.albedo.webp": "630cf534d54398e450906155eb0a9826f3470820715b307e661b65a1b5c30bbb",
@@ -54,9 +54,6 @@
     "biomes/shroudhills/tex/orchid.albedo.webp": "979236c812f5ace2ebf65d2512742def9866224bc9f2d82fb5b75f777c716048",
     "biomes/shroudhills/tex/pack.json": "42c27c3fe5023a7f0e979a234635197ea37778ee9b5da87c4cc00ba1fd71c18a",
     "biomes/shroudhills/tex/rata.albedo.webp": "ab12a56da7f964b13595e5a3a3845ef066c0412f8360981d5abe2e4568c6448a",
-    "biomes/shroudhills/tex/rock.coal.albedo.webp": "f8b166c83708f0a4315ec0b5ee3075b3616a0b364483e38d6bc6b00d83e99940",
-    "biomes/shroudhills/tex/rock.coal.normal.webp": "2f79f7b5b3e67756f654268745c14dd7b454d58065551bbd7ac1482b98e98a35",
-    "biomes/shroudhills/tex/rock.coal.rough.webp": "00ce6d9b6448492126f4a657197682f127903f0f0038ab5ac188fafc3bd7dd20",
     "biomes/shroudhills/tex/rock.granite.albedo.webp": "7d9d3e8586fe2211d741df658e1e2da4c67c1f72503319d09dbd38bae5db1153",
     "biomes/shroudhills/tex/rock.granite.normal.webp": "d88a0ed01893928d5a5bd8ecb770b9a6b7cb1a5119a19ded9580d2d137f2885e",
     "biomes/shroudhills/tex/rock.granite.rough.webp": "685086eef9ca438f33e9cc7686ede265527ae5e9d417e80e3163fad9b6b80f2e",
@@ -95,7 +92,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -116,7 +113,7 @@
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -131,7 +128,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -149,19 +146,19 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/shroudhills/src": "d1af746c5fe44070a3c1ee51048e4337498f008611961006646d6d74304be9fa"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shroudhills/dist/shroudhills.html": "e6600ce5b8d5179dd2ca049b16564e3e162b587fce440f284d6e31e374811303",
-    "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "1d44243dc00235dec4eca04f4249c431003009909c59808294ec319b296a2c26"
+    "biomes/shroudhills/dist/shroudhills.html": "f07eaa0fd044905853c808ca4a586f6cb217ee96e12ad6974f87048a5048aa89",
+    "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "0a5f071f2d05437210a4c2745c5573901d17726e1280c4a021afa81da264e521"
    },
    "outputs_raw": {
-    "biomes/shroudhills/dist/shroudhills.html": "e6600ce5b8d5179dd2ca049b16564e3e162b587fce440f284d6e31e374811303",
-    "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "1d44243dc00235dec4eca04f4249c431003009909c59808294ec319b296a2c26"
+    "biomes/shroudhills/dist/shroudhills.html": "f07eaa0fd044905853c808ca4a586f6cb217ee96e12ad6974f87048a5048aa89",
+    "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "0a5f071f2d05437210a4c2745c5573901d17726e1280c4a021afa81da264e521"
    }
   },
   "build.py --station canopy": {
@@ -169,6 +166,7 @@
     "biomes/shroudhills/KNOWN_ISSUES.md": "b24c09cdbe5007e65b20ac50b830cc0a91a9c669d851f8149a8a368ffac7e0d5",
     "biomes/shroudhills/PORT.md": "261c2b6a975b4b2032753f0aca4a83b2f9d61edb46bd1ed68c749158c2af8c77",
     "biomes/shroudhills/build.py": "fe128abfdc22a711aa79f374c0936dac61b1b90f9213ea30e2e9499499aa147b",
+    "biomes/shroudhills/page-packs.json": "bbdd1c5a3583388c3474ae34510d9ca701d5fee12e1d4968a202e5d3d46a8236",
     "biomes/shroudhills/src/00-head.html": "f7ded774bf7c8aaa91cafe26a7f73e441ccaa84141c501c667fa6c2610e66b1e",
     "biomes/shroudhills/src/20-shroudhills-defs.js": "0f676855da97faf165583bc2b9f861c1d39ac9ef459d71d759b8ea79b9dc3712",
     "biomes/shroudhills/src/21-shroudhills-species.js": "cc2ec7f21883d444feefe1d4d9dd8ea9fe344bdd0013d5cb9865d5e687adbe68",
@@ -187,7 +185,7 @@
     "biomes/shroudhills/src/89t-host-weather.js": "d53cf78cc472bc673601481c92c03f725e4408f7873ac1c33cf336238c5592b1",
     "biomes/shroudhills/src/89w-host-water.js": "a0c389c38f09821e5c03fdfd1dfe0f8b41bc4b4d9d241d6e4bc669b20204dc67",
     "biomes/shroudhills/src/89z9-vstack-post.js": "3ab173e054602b8aa555b60574208d809c770721d2a047d08b641ea7a0aed6c0",
-    "biomes/shroudhills/src/99-host-take.js": "1abbda1d3c04d3c7674c1abb3ef7d90884ad6b0dd895ab2792ddb655488c398f",
+    "biomes/shroudhills/src/99-host-take.js": "538a7d1522ac196d4394dbcf8a0b5e901ba8ef7511c1ce17319e40e7fec3a484",
     "biomes/shroudhills/src/99-tail.html": "dfa29581341684f741f611c9a3055640e844a59a563e3d1d350318d5813dec76",
     "biomes/shroudhills/stations/canopy/45-host-stage.js": "ce5bc6c8d007e0b0595db3ea42f52e8a108e2ab5eaf3f4fad67d9b0308d16ea7",
     "biomes/shroudhills/stations/canopy/station.json": "542cf73fdba4e283c74462d5a0e6c97bcaa6762d631bc93a9d2b9b1a0b6a0d2f",
@@ -206,7 +204,6 @@
     "biomes/shroudhills/tex/ground.cobble.albedo.webp": "8c8c1d2fe69aa0be2f82dda846889ef3e0e757a7cade6ef06213979638763c8e",
     "biomes/shroudhills/tex/ground.floor.albedo.webp": "a35762a5cfd8807c53825e9eb469b4486df58de0573e390d8eb03369bb64e6d4",
     "biomes/shroudhills/tex/ground.granite.albedo.webp": "614ad321bcbe3f9194668f8bf177d4bdcb120980ddacbfb4bd7ef92fc68dd414",
-    "biomes/shroudhills/tex/ground.ironstone.albedo.webp": "090db08cd01326d5c247e011157fd47b79771dd7b19eea40d20f1f7fa3eedf92",
     "biomes/shroudhills/tex/ground.moss.albedo.webp": "e2eb45337ae0009b01accb299b5dfc7c504327a6356d1fc70b4199c9594e4aba",
     "biomes/shroudhills/tex/heath.albedo.webp": "3f01da88c54044f941bf20ff82467a8f4d4260d35bb952223920ce794e62a149",
     "biomes/shroudhills/tex/kauri.albedo.webp": "630cf534d54398e450906155eb0a9826f3470820715b307e661b65a1b5c30bbb",
@@ -259,7 +256,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -280,7 +277,7 @@
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -295,7 +292,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -313,20 +310,21 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
+    "biomes/shroudhills/dist": "ea398187c11532242b76e62a76197ae45594d938b55664dd8d472aefa5191789",
     "biomes/shroudhills/src": "d1af746c5fe44070a3c1ee51048e4337498f008611961006646d6d74304be9fa",
     "biomes/shroudhills/stations/canopy": "4746342c7fb347a81505d119e60b930aa27cbf72cdaa5e96c16680ea6989bf4f"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shroudhills/dist/shroudhills-canopy.html": "a57f65c0f8849301f573e1f1599735a30efe9420039da3114de57fbb5184a6d9",
-    "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "1d44243dc00235dec4eca04f4249c431003009909c59808294ec319b296a2c26"
+    "biomes/shroudhills/dist/shroudhills-canopy.html": "e925f7ee08e75ad9b4ed834e6531a8c05abb7ccd5694d35580477302bd02b235",
+    "biomes/shroudhills/dist/shroudhills-canopy.tex.shroudhills.js": "bbbf7ef837e9c75958819fde431577720d740793563f75637d807c13c55ced27"
    },
    "outputs_raw": {
-    "biomes/shroudhills/dist/shroudhills-canopy.html": "a57f65c0f8849301f573e1f1599735a30efe9420039da3114de57fbb5184a6d9",
-    "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "1d44243dc00235dec4eca04f4249c431003009909c59808294ec319b296a2c26"
+    "biomes/shroudhills/dist/shroudhills-canopy.html": "e925f7ee08e75ad9b4ed834e6531a8c05abb7ccd5694d35580477302bd02b235",
+    "biomes/shroudhills/dist/shroudhills-canopy.tex.shroudhills.js": "bbbf7ef837e9c75958819fde431577720d740793563f75637d807c13c55ced27"
    }
   },
   "build.py --station cloaktor": {
@@ -334,6 +332,7 @@
     "biomes/shroudhills/KNOWN_ISSUES.md": "b24c09cdbe5007e65b20ac50b830cc0a91a9c669d851f8149a8a368ffac7e0d5",
     "biomes/shroudhills/PORT.md": "261c2b6a975b4b2032753f0aca4a83b2f9d61edb46bd1ed68c749158c2af8c77",
     "biomes/shroudhills/build.py": "fe128abfdc22a711aa79f374c0936dac61b1b90f9213ea30e2e9499499aa147b",
+    "biomes/shroudhills/page-packs.json": "bbdd1c5a3583388c3474ae34510d9ca701d5fee12e1d4968a202e5d3d46a8236",
     "biomes/shroudhills/src/00-head.html": "f7ded774bf7c8aaa91cafe26a7f73e441ccaa84141c501c667fa6c2610e66b1e",
     "biomes/shroudhills/src/20-shroudhills-defs.js": "0f676855da97faf165583bc2b9f861c1d39ac9ef459d71d759b8ea79b9dc3712",
     "biomes/shroudhills/src/21-shroudhills-species.js": "cc2ec7f21883d444feefe1d4d9dd8ea9fe344bdd0013d5cb9865d5e687adbe68",
@@ -352,7 +351,7 @@
     "biomes/shroudhills/src/89t-host-weather.js": "d53cf78cc472bc673601481c92c03f725e4408f7873ac1c33cf336238c5592b1",
     "biomes/shroudhills/src/89w-host-water.js": "a0c389c38f09821e5c03fdfd1dfe0f8b41bc4b4d9d241d6e4bc669b20204dc67",
     "biomes/shroudhills/src/89z9-vstack-post.js": "3ab173e054602b8aa555b60574208d809c770721d2a047d08b641ea7a0aed6c0",
-    "biomes/shroudhills/src/99-host-take.js": "1abbda1d3c04d3c7674c1abb3ef7d90884ad6b0dd895ab2792ddb655488c398f",
+    "biomes/shroudhills/src/99-host-take.js": "538a7d1522ac196d4394dbcf8a0b5e901ba8ef7511c1ce17319e40e7fec3a484",
     "biomes/shroudhills/src/99-tail.html": "dfa29581341684f741f611c9a3055640e844a59a563e3d1d350318d5813dec76",
     "biomes/shroudhills/stations/cloaktor/45-host-stage.js": "8800553a432d772596708744ff002afa4e54b3e089347eb5922d279a167a19b2",
     "biomes/shroudhills/stations/cloaktor/station.json": "b0e79e4abb86bb8dcbac8b3a4e1340283fe5d102f918a94df5d6adcceaabbeda",
@@ -371,7 +370,6 @@
     "biomes/shroudhills/tex/ground.cobble.albedo.webp": "8c8c1d2fe69aa0be2f82dda846889ef3e0e757a7cade6ef06213979638763c8e",
     "biomes/shroudhills/tex/ground.floor.albedo.webp": "a35762a5cfd8807c53825e9eb469b4486df58de0573e390d8eb03369bb64e6d4",
     "biomes/shroudhills/tex/ground.granite.albedo.webp": "614ad321bcbe3f9194668f8bf177d4bdcb120980ddacbfb4bd7ef92fc68dd414",
-    "biomes/shroudhills/tex/ground.ironstone.albedo.webp": "090db08cd01326d5c247e011157fd47b79771dd7b19eea40d20f1f7fa3eedf92",
     "biomes/shroudhills/tex/ground.moss.albedo.webp": "e2eb45337ae0009b01accb299b5dfc7c504327a6356d1fc70b4199c9594e4aba",
     "biomes/shroudhills/tex/heath.albedo.webp": "3f01da88c54044f941bf20ff82467a8f4d4260d35bb952223920ce794e62a149",
     "biomes/shroudhills/tex/kauri.albedo.webp": "630cf534d54398e450906155eb0a9826f3470820715b307e661b65a1b5c30bbb",
@@ -383,9 +381,6 @@
     "biomes/shroudhills/tex/orchid.albedo.webp": "979236c812f5ace2ebf65d2512742def9866224bc9f2d82fb5b75f777c716048",
     "biomes/shroudhills/tex/pack.json": "42c27c3fe5023a7f0e979a234635197ea37778ee9b5da87c4cc00ba1fd71c18a",
     "biomes/shroudhills/tex/rata.albedo.webp": "ab12a56da7f964b13595e5a3a3845ef066c0412f8360981d5abe2e4568c6448a",
-    "biomes/shroudhills/tex/rock.coal.albedo.webp": "f8b166c83708f0a4315ec0b5ee3075b3616a0b364483e38d6bc6b00d83e99940",
-    "biomes/shroudhills/tex/rock.coal.normal.webp": "2f79f7b5b3e67756f654268745c14dd7b454d58065551bbd7ac1482b98e98a35",
-    "biomes/shroudhills/tex/rock.coal.rough.webp": "00ce6d9b6448492126f4a657197682f127903f0f0038ab5ac188fafc3bd7dd20",
     "biomes/shroudhills/tex/rock.granite.albedo.webp": "7d9d3e8586fe2211d741df658e1e2da4c67c1f72503319d09dbd38bae5db1153",
     "biomes/shroudhills/tex/rock.granite.normal.webp": "d88a0ed01893928d5a5bd8ecb770b9a6b7cb1a5119a19ded9580d2d137f2885e",
     "biomes/shroudhills/tex/rock.granite.rough.webp": "685086eef9ca438f33e9cc7686ede265527ae5e9d417e80e3163fad9b6b80f2e",
@@ -424,7 +419,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -445,7 +440,7 @@
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -460,7 +455,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -478,20 +473,21 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
+    "biomes/shroudhills/dist": "cd4894a1e36c89e1793442b60b12def5c3bff9f59b659783d1432366e31217ad",
     "biomes/shroudhills/src": "d1af746c5fe44070a3c1ee51048e4337498f008611961006646d6d74304be9fa",
     "biomes/shroudhills/stations/cloaktor": "4746342c7fb347a81505d119e60b930aa27cbf72cdaa5e96c16680ea6989bf4f"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/shroudhills/dist/shroudhills-cloaktor.html": "3bc78bdb18be33b4087c91463737fdd836c9247c1205d6f06c516a772d60310c",
-    "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "1d44243dc00235dec4eca04f4249c431003009909c59808294ec319b296a2c26"
+    "biomes/shroudhills/dist/shroudhills-cloaktor.html": "d2b87f0eb881b1ec5ad469145d0608856fc5a9b8aac432b31358ad13bd0e07d9",
+    "biomes/shroudhills/dist/shroudhills-cloaktor.tex.shroudhills.js": "be5e602071dcdb74e6edca72e18858de0b4db0e20f97c55d2c18e32e47244dcd"
    },
    "outputs_raw": {
-    "biomes/shroudhills/dist/shroudhills-cloaktor.html": "3bc78bdb18be33b4087c91463737fdd836c9247c1205d6f06c516a772d60310c",
-    "biomes/shroudhills/dist/shroudhills.tex.shroudhills.js": "1d44243dc00235dec4eca04f4249c431003009909c59808294ec319b296a2c26"
+    "biomes/shroudhills/dist/shroudhills-cloaktor.html": "d2b87f0eb881b1ec5ad469145d0608856fc5a9b8aac432b31358ad13bd0e07d9",
+    "biomes/shroudhills/dist/shroudhills-cloaktor.tex.shroudhills.js": "be5e602071dcdb74e6edca72e18858de0b4db0e20f97c55d2c18e32e47244dcd"
    }
   }
  }

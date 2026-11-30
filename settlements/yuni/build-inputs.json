@@ -9,7 +9,7 @@
     "biomes/ebadlands/src/65-biome-ebadlands-dress.js": "fd9ea3e0bc92cfd70fa141c67c9e3d4f3dda0521830dba314e0d4fec24ff6fd7",
     "biomes/ebadlands/src/70-biome-ebadlands.js": "9601338d93e1afe0dadfaceb209e8514b73fe151efea5c05407c200307b5170b",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -28,7 +28,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -197,7 +197,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "core/clock": "b07ae9730377660ded8e58d297fc2ac9eeba90b828569bba349a69121745c9f4",
@@ -214,23 +214,23 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/yuni/build-manifest.json": "d74045fc456e92a373370d85b1a4ccc7806d5fce84059eb9ac2a55793e6022ac",
-    "settlements/yuni/publish/yuni-building-kit.html": "ce044fcedd23f4924b22b2a1f68f36970aba301edfcad1a9d2dc0d9c1c1899d1",
-    "settlements/yuni/publish/yuni-plants.html": "f1abfee278105fe6e581153dd4e707307bd297f51169bbf64cafc83bf54ca192",
-    "settlements/yuni/publish/yuni.html": "36095df8ed6e7fbb2f37a5cbe51e3b40a226701405e92af5238b7c1e6e6a5f6a",
-    "settlements/yuni/yuni-assets.html": "3170bb91467ee97a99005aca3fdcaeabbbb731e5dc9f6388004f8125e3d08ddf",
-    "settlements/yuni/yuni-plants.html": "5d6d13093e484e564774ef706e0c57d922d7bf266c91c4d2a5ce19aadd05db7b",
-    "settlements/yuni/yuni.html": "10a0d6722868f9f2d4dc4f03d6e535ff3353124dc62e6fe329aab2173e230b10",
+    "settlements/yuni/build-manifest.json": "2a71de63e21cbcae473c7b5ed61aef9485d8bdba05fce682f53e3ec202fc84c7",
+    "settlements/yuni/publish/yuni-building-kit.html": "5393a923eb2d8a39fa41a4fb863dc5bb52e06d14daab0c2dfa0702265cfe1f46",
+    "settlements/yuni/publish/yuni-plants.html": "638211f0f0bf870fcb3b79c4bdfdeb3cdcd7aa44b4f63ccd593f22c8fa158ddf",
+    "settlements/yuni/publish/yuni.html": "2fbd66b77c4dc1b4b2dc231ae4f7cd03c0a3ff65e0bb501eb4dcab131468805e",
+    "settlements/yuni/yuni-assets.html": "87687749ea57d7dcf49cd8e6fbcbf65b0dd8ee157feda533086e49aa1f02b097",
+    "settlements/yuni/yuni-plants.html": "f0d36c28945deafcb7696348b6997cc18480fcf355acbc7f1ff11ac12d359f19",
+    "settlements/yuni/yuni.html": "bcd8228ec997853f942b13bdcddea3dd2bd19d0b7ea21bf57f31efca6af52bac",
     "settlements/yuni/yuni.tex.yuni.js": "c453c51f51aa91a9081e19036725f5f87ea1577a24dde315f221c8b43ef30a8f"
    },
    "outputs_raw": {
-    "settlements/yuni/build-manifest.json": "c184e3c67fd4d964c13428da6a1dcbbed693610591747d6bcf2eac0dc40c4c31",
-    "settlements/yuni/publish/yuni-building-kit.html": "ce044fcedd23f4924b22b2a1f68f36970aba301edfcad1a9d2dc0d9c1c1899d1",
-    "settlements/yuni/publish/yuni-plants.html": "f1abfee278105fe6e581153dd4e707307bd297f51169bbf64cafc83bf54ca192",
-    "settlements/yuni/publish/yuni.html": "36095df8ed6e7fbb2f37a5cbe51e3b40a226701405e92af5238b7c1e6e6a5f6a",
-    "settlements/yuni/yuni-assets.html": "3170bb91467ee97a99005aca3fdcaeabbbb731e5dc9f6388004f8125e3d08ddf",
-    "settlements/yuni/yuni-plants.html": "5d6d13093e484e564774ef706e0c57d922d7bf266c91c4d2a5ce19aadd05db7b",
-    "settlements/yuni/yuni.html": "10a0d6722868f9f2d4dc4f03d6e535ff3353124dc62e6fe329aab2173e230b10",
+    "settlements/yuni/build-manifest.json": "73af087e880a5e92e4b5d574fab1a72392e2bee6dcd83a746e77c0903adb4b6a",
+    "settlements/yuni/publish/yuni-building-kit.html": "5393a923eb2d8a39fa41a4fb863dc5bb52e06d14daab0c2dfa0702265cfe1f46",
+    "settlements/yuni/publish/yuni-plants.html": "638211f0f0bf870fcb3b79c4bdfdeb3cdcd7aa44b4f63ccd593f22c8fa158ddf",
+    "settlements/yuni/publish/yuni.html": "2fbd66b77c4dc1b4b2dc231ae4f7cd03c0a3ff65e0bb501eb4dcab131468805e",
+    "settlements/yuni/yuni-assets.html": "87687749ea57d7dcf49cd8e6fbcbf65b0dd8ee157feda533086e49aa1f02b097",
+    "settlements/yuni/yuni-plants.html": "f0d36c28945deafcb7696348b6997cc18480fcf355acbc7f1ff11ac12d359f19",
+    "settlements/yuni/yuni.html": "bcd8228ec997853f942b13bdcddea3dd2bd19d0b7ea21bf57f31efca6af52bac",
     "settlements/yuni/yuni.tex.yuni.js": "c453c51f51aa91a9081e19036725f5f87ea1577a24dde315f221c8b43ef30a8f"
    }
   }

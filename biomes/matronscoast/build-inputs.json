@@ -10,7 +10,7 @@
     "biomes/farside/tex/wine0.albedo.webp": "987bff51a05edeb636af4b1fe97e9264db2d33c8020ded3fb2b8c6fcc88b2807",
     "biomes/matronscoast/KNOWN_ISSUES.md": "22aa76d36f4aadc50c7cba0412f8ab02f50d28e6d40b5a9d9ec4e2e2190d4c75",
     "biomes/matronscoast/PORT.md": "7cf4900ad1036991a4865c890619c866a3cb7c3b78e52a431d97cfd16136f554",
-    "biomes/matronscoast/build.py": "a82c8ce963e90aaf745f14b6e90d9abd73bcda1f63ab1a2178720adf6b8a3830",
+    "biomes/matronscoast/build.py": "ade27ef8b13af2c4c10c14b759d7ac65d2d7bdabd53242443de52b1c935270e7",
     "biomes/matronscoast/src/00-head.html": "c0b59b50acbdcdf5920d90945a52d1a3e8a54242907e04559467bbbebe82a225",
     "biomes/matronscoast/src/15-snail-phys.js": "c87954048d210d616b55200fa9fe1f7000f869f3c9cd0499f93cbbb816ce723e",
     "biomes/matronscoast/src/22-snail-crops.js": "222d465437411f4193969d3235e722bd4453eea645be7194919fe20ccf1d3d16",
@@ -89,6 +89,7 @@
     "biomes/matronscoast/tex/works.wicker.albedo.webp": "e6f4fdd18875372aaa03c23476bc67d02097227abc93ca83fbfb3a8bafc2b7bb",
     "biomes/matronscoast/tex/yewfol.albedo.webp": "ba2abeb1223a405906ed96f2181df3c656779e9f042ead2b10bb95c8e986ac45",
     "biomes/shroudhills/src/20-shroudhills-defs.js": "0f676855da97faf165583bc2b9f861c1d39ac9ef459d71d759b8ea79b9dc3712",
+    "biomes/shroudhills/src/21-shroudhills-species.js": "cc2ec7f21883d444feefe1d4d9dd8ea9fe344bdd0013d5cb9865d5e687adbe68",
     "biomes/shroudhills/src/30-shroudhills-mats.js": "47d4b70b83ca8273d69d04f31002126e09dd4bd62c85bf83c56178ab57305945",
     "biomes/shroudhills/tex/amber.albedo.webp": "d30962723b8e57d22cefd8de17ba8ae7170ecec83d42aba7c57f875fa569ccd7",
     "biomes/shroudhills/tex/amber.normal.webp": "dab339a5d18b4f33e905a274e276838d49dae73ba7d12a3940dcda3a9716432b",
@@ -121,7 +122,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -152,7 +153,7 @@
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -177,7 +178,7 @@
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -202,7 +203,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/matronscoast/src": "204e66ae9aba42245a36cc96ab881034f5231049b4da1f3483019bcc097b6e37",
@@ -210,13 +211,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/matronscoast/dist/matronscoast.html": "bf1c3c70f164087954e031494a329a3016ed1a287950699c57d55aadad8f464a",
+    "biomes/matronscoast/dist/matronscoast.html": "5d3fcdfe8a5a950508661881e76f2fc0df152ff1f1e5c43a3d80973526e1c367",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
    },
    "outputs_raw": {
-    "biomes/matronscoast/dist/matronscoast.html": "bf1c3c70f164087954e031494a329a3016ed1a287950699c57d55aadad8f464a",
+    "biomes/matronscoast/dist/matronscoast.html": "5d3fcdfe8a5a950508661881e76f2fc0df152ff1f1e5c43a3d80973526e1c367",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
@@ -231,7 +232,7 @@
     "biomes/farside/tex/wine0.albedo.webp": "987bff51a05edeb636af4b1fe97e9264db2d33c8020ded3fb2b8c6fcc88b2807",
     "biomes/matronscoast/KNOWN_ISSUES.md": "22aa76d36f4aadc50c7cba0412f8ab02f50d28e6d40b5a9d9ec4e2e2190d4c75",
     "biomes/matronscoast/PORT.md": "7cf4900ad1036991a4865c890619c866a3cb7c3b78e52a431d97cfd16136f554",
-    "biomes/matronscoast/build.py": "a82c8ce963e90aaf745f14b6e90d9abd73bcda1f63ab1a2178720adf6b8a3830",
+    "biomes/matronscoast/build.py": "ade27ef8b13af2c4c10c14b759d7ac65d2d7bdabd53242443de52b1c935270e7",
     "biomes/matronscoast/src/00-head.html": "c0b59b50acbdcdf5920d90945a52d1a3e8a54242907e04559467bbbebe82a225",
     "biomes/matronscoast/src/15-snail-phys.js": "c87954048d210d616b55200fa9fe1f7000f869f3c9cd0499f93cbbb816ce723e",
     "biomes/matronscoast/src/22-snail-crops.js": "222d465437411f4193969d3235e722bd4453eea645be7194919fe20ccf1d3d16",
@@ -310,6 +311,7 @@
     "biomes/matronscoast/tex/works.wicker.albedo.webp": "e6f4fdd18875372aaa03c23476bc67d02097227abc93ca83fbfb3a8bafc2b7bb",
     "biomes/matronscoast/tex/yewfol.albedo.webp": "ba2abeb1223a405906ed96f2181df3c656779e9f042ead2b10bb95c8e986ac45",
     "biomes/shroudhills/src/20-shroudhills-defs.js": "0f676855da97faf165583bc2b9f861c1d39ac9ef459d71d759b8ea79b9dc3712",
+    "biomes/shroudhills/src/21-shroudhills-species.js": "cc2ec7f21883d444feefe1d4d9dd8ea9fe344bdd0013d5cb9865d5e687adbe68",
     "biomes/shroudhills/src/30-shroudhills-mats.js": "47d4b70b83ca8273d69d04f31002126e09dd4bd62c85bf83c56178ab57305945",
     "biomes/shroudhills/tex/amber.albedo.webp": "d30962723b8e57d22cefd8de17ba8ae7170ecec83d42aba7c57f875fa569ccd7",
     "biomes/shroudhills/tex/amber.normal.webp": "dab339a5d18b4f33e905a274e276838d49dae73ba7d12a3940dcda3a9716432b",
@@ -342,7 +344,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -373,7 +375,7 @@
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -398,7 +400,7 @@
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -423,7 +425,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/matronscoast/src": "204e66ae9aba42245a36cc96ab881034f5231049b4da1f3483019bcc097b6e37",
@@ -431,13 +433,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/matronscoast/dist/matronscoast-browsewood.html": "c9908061b560cb3c6caccb0d8aaac00449c77168ba5aae426e8683483b86b2ac",
+    "biomes/matronscoast/dist/matronscoast-browsewood.html": "17c745ce239a23f50cd7b559d816ad1a40844aad5ea731a4ab22fbe027a67a76",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
    },
    "outputs_raw": {
-    "biomes/matronscoast/dist/matronscoast-browsewood.html": "c9908061b560cb3c6caccb0d8aaac00449c77168ba5aae426e8683483b86b2ac",
+    "biomes/matronscoast/dist/matronscoast-browsewood.html": "17c745ce239a23f50cd7b559d816ad1a40844aad5ea731a4ab22fbe027a67a76",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
@@ -452,7 +454,7 @@
     "biomes/farside/tex/wine0.albedo.webp": "987bff51a05edeb636af4b1fe97e9264db2d33c8020ded3fb2b8c6fcc88b2807",
     "biomes/matronscoast/KNOWN_ISSUES.md": "22aa76d36f4aadc50c7cba0412f8ab02f50d28e6d40b5a9d9ec4e2e2190d4c75",
     "biomes/matronscoast/PORT.md": "7cf4900ad1036991a4865c890619c866a3cb7c3b78e52a431d97cfd16136f554",
-    "biomes/matronscoast/build.py": "a82c8ce963e90aaf745f14b6e90d9abd73bcda1f63ab1a2178720adf6b8a3830",
+    "biomes/matronscoast/build.py": "ade27ef8b13af2c4c10c14b759d7ac65d2d7bdabd53242443de52b1c935270e7",
     "biomes/matronscoast/src/00-head.html": "c0b59b50acbdcdf5920d90945a52d1a3e8a54242907e04559467bbbebe82a225",
     "biomes/matronscoast/src/15-snail-phys.js": "c87954048d210d616b55200fa9fe1f7000f869f3c9cd0499f93cbbb816ce723e",
     "biomes/matronscoast/src/22-snail-crops.js": "222d465437411f4193969d3235e722bd4453eea645be7194919fe20ccf1d3d16",
@@ -531,6 +533,7 @@
     "biomes/matronscoast/tex/works.wicker.albedo.webp": "e6f4fdd18875372aaa03c23476bc67d02097227abc93ca83fbfb3a8bafc2b7bb",
     "biomes/matronscoast/tex/yewfol.albedo.webp": "ba2abeb1223a405906ed96f2181df3c656779e9f042ead2b10bb95c8e986ac45",
     "biomes/shroudhills/src/20-shroudhills-defs.js": "0f676855da97faf165583bc2b9f861c1d39ac9ef459d71d759b8ea79b9dc3712",
+    "biomes/shroudhills/src/21-shroudhills-species.js": "cc2ec7f21883d444feefe1d4d9dd8ea9fe344bdd0013d5cb9865d5e687adbe68",
     "biomes/shroudhills/src/30-shroudhills-mats.js": "47d4b70b83ca8273d69d04f31002126e09dd4bd62c85bf83c56178ab57305945",
     "biomes/shroudhills/tex/amber.albedo.webp": "d30962723b8e57d22cefd8de17ba8ae7170ecec83d42aba7c57f875fa569ccd7",
     "biomes/shroudhills/tex/amber.normal.webp": "dab339a5d18b4f33e905a274e276838d49dae73ba7d12a3940dcda3a9716432b",
@@ -563,7 +566,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -594,7 +597,7 @@
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -619,7 +622,7 @@
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -644,7 +647,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/matronscoast/src": "204e66ae9aba42245a36cc96ab881034f5231049b4da1f3483019bcc097b6e37",
@@ -652,13 +655,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/matronscoast/dist/matronscoast-cloudslope.html": "8ccac3e2ea00ec2d3b6edf446678aba26d2d9e92bcb7025a8fdbe998dfb2f27f",
+    "biomes/matronscoast/dist/matronscoast-cloudslope.html": "413dbdbd63deea99dd95ba4b3a40727b4a3eb8fd923d9d0d58178643d4e252ad",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
    },
    "outputs_raw": {
-    "biomes/matronscoast/dist/matronscoast-cloudslope.html": "8ccac3e2ea00ec2d3b6edf446678aba26d2d9e92bcb7025a8fdbe998dfb2f27f",
+    "biomes/matronscoast/dist/matronscoast-cloudslope.html": "413dbdbd63deea99dd95ba4b3a40727b4a3eb8fd923d9d0d58178643d4e252ad",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
@@ -673,7 +676,7 @@
     "biomes/farside/tex/wine0.albedo.webp": "987bff51a05edeb636af4b1fe97e9264db2d33c8020ded3fb2b8c6fcc88b2807",
     "biomes/matronscoast/KNOWN_ISSUES.md": "22aa76d36f4aadc50c7cba0412f8ab02f50d28e6d40b5a9d9ec4e2e2190d4c75",
     "biomes/matronscoast/PORT.md": "7cf4900ad1036991a4865c890619c866a3cb7c3b78e52a431d97cfd16136f554",
-    "biomes/matronscoast/build.py": "a82c8ce963e90aaf745f14b6e90d9abd73bcda1f63ab1a2178720adf6b8a3830",
+    "biomes/matronscoast/build.py": "ade27ef8b13af2c4c10c14b759d7ac65d2d7bdabd53242443de52b1c935270e7",
     "biomes/matronscoast/src/00-head.html": "c0b59b50acbdcdf5920d90945a52d1a3e8a54242907e04559467bbbebe82a225",
     "biomes/matronscoast/src/15-snail-phys.js": "c87954048d210d616b55200fa9fe1f7000f869f3c9cd0499f93cbbb816ce723e",
     "biomes/matronscoast/src/22-snail-crops.js": "222d465437411f4193969d3235e722bd4453eea645be7194919fe20ccf1d3d16",
@@ -752,6 +755,7 @@
     "biomes/matronscoast/tex/works.wicker.albedo.webp": "e6f4fdd18875372aaa03c23476bc67d02097227abc93ca83fbfb3a8bafc2b7bb",
     "biomes/matronscoast/tex/yewfol.albedo.webp": "ba2abeb1223a405906ed96f2181df3c656779e9f042ead2b10bb95c8e986ac45",
     "biomes/shroudhills/src/20-shroudhills-defs.js": "0f676855da97faf165583bc2b9f861c1d39ac9ef459d71d759b8ea79b9dc3712",
+    "biomes/shroudhills/src/21-shroudhills-species.js": "cc2ec7f21883d444feefe1d4d9dd8ea9fe344bdd0013d5cb9865d5e687adbe68",
     "biomes/shroudhills/src/30-shroudhills-mats.js": "47d4b70b83ca8273d69d04f31002126e09dd4bd62c85bf83c56178ab57305945",
     "biomes/shroudhills/tex/amber.albedo.webp": "d30962723b8e57d22cefd8de17ba8ae7170ecec83d42aba7c57f875fa569ccd7",
     "biomes/shroudhills/tex/amber.normal.webp": "dab339a5d18b4f33e905a274e276838d49dae73ba7d12a3940dcda3a9716432b",
@@ -784,7 +788,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -815,7 +819,7 @@
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -840,7 +844,7 @@
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -865,7 +869,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/matronscoast/src": "204e66ae9aba42245a36cc96ab881034f5231049b4da1f3483019bcc097b6e37",
@@ -873,13 +877,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/matronscoast/dist/matronscoast-kelpfront.html": "569086bf8ddf87c07a333c2fe7e3577a77415b964560394b72a8e0a40249d804",
+    "biomes/matronscoast/dist/matronscoast-kelpfront.html": "8ce3ee7b336f77527a5155bced179f8fed51134eb9e2ee93dd708ec6ecf06e21",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
    },
    "outputs_raw": {
-    "biomes/matronscoast/dist/matronscoast-kelpfront.html": "569086bf8ddf87c07a333c2fe7e3577a77415b964560394b72a8e0a40249d804",
+    "biomes/matronscoast/dist/matronscoast-kelpfront.html": "8ce3ee7b336f77527a5155bced179f8fed51134eb9e2ee93dd708ec6ecf06e21",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
@@ -894,7 +898,7 @@
     "biomes/farside/tex/wine0.albedo.webp": "987bff51a05edeb636af4b1fe97e9264db2d33c8020ded3fb2b8c6fcc88b2807",
     "biomes/matronscoast/KNOWN_ISSUES.md": "22aa76d36f4aadc50c7cba0412f8ab02f50d28e6d40b5a9d9ec4e2e2190d4c75",
     "biomes/matronscoast/PORT.md": "7cf4900ad1036991a4865c890619c866a3cb7c3b78e52a431d97cfd16136f554",
-    "biomes/matronscoast/build.py": "a82c8ce963e90aaf745f14b6e90d9abd73bcda1f63ab1a2178720adf6b8a3830",
+    "biomes/matronscoast/build.py": "ade27ef8b13af2c4c10c14b759d7ac65d2d7bdabd53242443de52b1c935270e7",
     "biomes/matronscoast/src/00-head.html": "c0b59b50acbdcdf5920d90945a52d1a3e8a54242907e04559467bbbebe82a225",
     "biomes/matronscoast/src/15-snail-phys.js": "c87954048d210d616b55200fa9fe1f7000f869f3c9cd0499f93cbbb816ce723e",
     "biomes/matronscoast/src/22-snail-crops.js": "222d465437411f4193969d3235e722bd4453eea645be7194919fe20ccf1d3d16",
@@ -973,6 +977,7 @@
     "biomes/matronscoast/tex/works.wicker.albedo.webp": "e6f4fdd18875372aaa03c23476bc67d02097227abc93ca83fbfb3a8bafc2b7bb",
     "biomes/matronscoast/tex/yewfol.albedo.webp": "ba2abeb1223a405906ed96f2181df3c656779e9f042ead2b10bb95c8e986ac45",
     "biomes/shroudhills/src/20-shroudhills-defs.js": "0f676855da97faf165583bc2b9f861c1d39ac9ef459d71d759b8ea79b9dc3712",
+    "biomes/shroudhills/src/21-shroudhills-species.js": "cc2ec7f21883d444feefe1d4d9dd8ea9fe344bdd0013d5cb9865d5e687adbe68",
     "biomes/shroudhills/src/30-shroudhills-mats.js": "47d4b70b83ca8273d69d04f31002126e09dd4bd62c85bf83c56178ab57305945",
     "biomes/shroudhills/tex/amber.albedo.webp": "d30962723b8e57d22cefd8de17ba8ae7170ecec83d42aba7c57f875fa569ccd7",
     "biomes/shroudhills/tex/amber.normal.webp": "dab339a5d18b4f33e905a274e276838d49dae73ba7d12a3940dcda3a9716432b",
@@ -1005,7 +1010,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1036,7 +1041,7 @@
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/94-host-polytool.js": "73178f8a6f8632fa25802d8024ce753a209e29af018ae4b2297cea6e1b84d730",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -1061,7 +1066,7 @@
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/35-core-strata-shade.js": "e74e7697dc623380851c6d5d7756584df7bb72777b89b60a961258dcc94f60ea",
@@ -1086,7 +1091,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/matronscoast/src": "204e66ae9aba42245a36cc96ab881034f5231049b4da1f3483019bcc097b6e37",
@@ -1094,13 +1099,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/matronscoast/dist/matronscoast.html": "bf1c3c70f164087954e031494a329a3016ed1a287950699c57d55aadad8f464a",
+    "biomes/matronscoast/dist/matronscoast.html": "5d3fcdfe8a5a950508661881e76f2fc0df152ff1f1e5c43a3d80973526e1c367",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
    },
    "outputs_raw": {
-    "biomes/matronscoast/dist/matronscoast.html": "bf1c3c70f164087954e031494a329a3016ed1a287950699c57d55aadad8f464a",
+    "biomes/matronscoast/dist/matronscoast.html": "5d3fcdfe8a5a950508661881e76f2fc0df152ff1f1e5c43a3d80973526e1c367",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
     "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "f2eca32d5c90c83f3278fb6ddb1e3ac0447a9895e2ec2aacf6be5b47f6a2982c",
     "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"

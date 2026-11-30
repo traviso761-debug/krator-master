@@ -33,11 +33,10 @@
     "biomes/eastabyss/tex/matreed.albedo.webp": "4147f67ce52378bd10985ce99095f83b55cb8190bccd3224d77165ce341e3ee3",
     "biomes/eastabyss/tex/moss.albedo.webp": "5ad331c124e0537da379da03dd82b75c33a2987825e53e5f751dede3bbe6ec68",
     "biomes/eastabyss/tex/oak.albedo.webp": "bb2be976498783f30ad4814bcc12e60f0c1289f1b6a13afda9cfc1520124f2e2",
-    "biomes/eastabyss/tex/pack.json": "53d6d772404c1b3ec30e84e073969381f81276197db54460ca90e02873d3b167",
+    "biomes/eastabyss/tex/pack.json": "3e1a8a503f90e26ed38cad3979100965c9bcaa3a40da6b8702a1e9f2aa40fcfc",
     "biomes/eastabyss/tex/paddle.albedo.webp": "bc03a6f5ee597a2986e35a60a3be3f597bfa2c49a65c3bc55e8e306a3853ed61",
     "biomes/eastabyss/tex/palmfrond.albedo.webp": "cb6ba65bda0b9af615bfce75e00bf74c16190cddf1957ff5a3b37142ab44d57e",
     "biomes/eastabyss/tex/reed.albedo.webp": "ea511e1e1a7fbb3a7b02c4f00df92bc94370deb35897115c9e71c9baf8a9110d",
-    "biomes/eastabyss/tex/rock.albedo.webp": "d36a24d378b1012efd3eb5ec89f39c6c6271351ecdc69b182f8548176f629d02",
     "biomes/eastabyss/tex/round.albedo.webp": "1824c07723c581192e6a6c6e79ffe0f32878b1fb31da08ac1769a8055411c68b",
     "biomes/eastabyss/tex/samphire.albedo.webp": "766444531f90e6f1073919c61296e08b868bd3452227942812b7906132e9e8c8",
     "biomes/eastabyss/tex/seedfrond.albedo.webp": "182007a143a8ab6db6d74391f4f05156e835cdd23f8ed8b5463fd2ed4fb30083",
@@ -56,7 +55,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/30s-core-season-flush.js": "2367234f998ebaa2e6480f7ee00af648a361aef85ccac606286155a478260a14",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -91,7 +90,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/45-core-horizon-shade.js": "b3cf3ea84ecafe4d05e5c9692829f7fd2c62512dbaec37a1e7ed7bc44bcaf157",
     "core/water/20-core-water.js": "c515e4cdcd325d761b67f2d1be04594e3be934415a797663b922f45c1793abf3",
@@ -102,7 +101,7 @@
     "core/water/farbed/53-core-water-farbed.js": "8755bb0d34fe5af125c89fd66a7517d88171c5aaa2364918dd21f7dfd5320b66",
     "core/world/00-head.html": "f13d6e95835b879b2558b833c915dec3020683afff8a62962d2c7aaa68659c6e",
     "core/world/40-world-smooth.js": "e8c66b277bbf6c21e2c677b4506b5ef5a14448281fec08f2e7e4f487f137b116",
-    "core/world/41-world-fields.js": "43a78e7ded229d912b13dead62a8b8b7e0b8eb93953d299b3ad1597262b93199",
+    "core/world/41-world-fields.js": "e223ccd7ac97413f4a8952126ebe8ad4613b1010a908df7237e1b4c8838dffa9",
     "core/world/42-world-roads.js": "84d1f55b68f2dbf570b0a95ea1146d4cec0f23e1933b9abac925ec62679928a6",
     "core/world/43-world-relief.js": "cfee26708b5726657518bf9b78155b6bbf7f401ca0673dfed3f18cc6d7e60d97",
     "core/world/43b-world-landforms.js": "5381bf5e647b96473007caabf7be87be35b52997924b29a0546168102b6e0070",
@@ -152,7 +151,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "openworld/east-abyss/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -160,12 +159,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/east-abyss/dist/east-abyss.html": "bd03b20e644f0695e32930a7c5c453c0a0893dbc0edbc610bcb719c6b190d97b",
-    "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "a27f922bb4433a853928942bd0a2711c77150eefe997784ef3a3c8a04d2b207e"
+    "openworld/east-abyss/dist/east-abyss.html": "9c57bcf29db33403be83f3102efb49efa0357b33632544b6b17533249c920c58",
+    "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "534375368e990b8b9f0fc83195e8eff7d5f77f38450b6a6c77ff180a4ba3ce0f"
    },
    "outputs_raw": {
-    "openworld/east-abyss/dist/east-abyss.html": "bd03b20e644f0695e32930a7c5c453c0a0893dbc0edbc610bcb719c6b190d97b",
-    "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "a27f922bb4433a853928942bd0a2711c77150eefe997784ef3a3c8a04d2b207e"
+    "openworld/east-abyss/dist/east-abyss.html": "9c57bcf29db33403be83f3102efb49efa0357b33632544b6b17533249c920c58",
+    "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "534375368e990b8b9f0fc83195e8eff7d5f77f38450b6a6c77ff180a4ba3ce0f"
    }
   }
  }

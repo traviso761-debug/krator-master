@@ -18,7 +18,7 @@
     "core/atmos/89-atmos-9-host.js": "7cbe36a99725362e9c754e4812f3c6dae15c7febedde37e4830153dac640514d",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/35-core-anim.js": "22fb42a40a972749b03260cff244169c7148df6161cbc6171ebf2e4d537a2cef",
     "core/biome/36-core-walker.js": "84089426e2cc080bc64ce4b0d08210e56d98b2f6ce4e1822e2a70cd4f167544d",
@@ -42,13 +42,16 @@
     "core/city/53-city-host-multikit.js": "9231196bedca863177d1fcef01eaeecc4e77ba0897e9eafa6622559526030ed8",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
+    "core/groundcover/10-gcover-core.js": "c9c1a3c30208185c97f63230d7b9a61ed7334f9f427f0a981318c5a2afe8cfc4",
+    "core/groundcover/20-gcover-city.js": "4b3579ce701b74932e35ffe9c2bdc44addea50fc8016b45f00e973d60beb2f62",
+    "core/groundcover/50-gcover-host.js": "f997f251813862f0b548348c98cd5453a1f717c15d43d997e9719ec2986ed7b7",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
     "core/host/92-host-panel.js": "3d65cd6c0bb873e48eb4189fffad906ab21aef1950164a454254a4fefe7a0b88",
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -209,7 +212,7 @@
     "settlements/jimjam/src/73-jj-civic.js": "5acbf3989c1a4f171ccb2875ac694c33c23c1537dbc8f63660e6b38979f1baae",
     "settlements/jimjam/src/84-jj-furniture.js": "06871ef67c6b0dfd0891c90c1d9c2eb741aaaeb5ec4d0c8148230312d992f652",
     "settlements/voth/PORT.md": "23cfcfd2df39422824b0ba9c2f0ce338a0c98b31eec7814dd36774e201d7bbe5",
-    "settlements/voth/build.py": "95fc719368bcbaed0b9e70ec6ea7a8e0b0de77a721590cc325f7c64befd897cd",
+    "settlements/voth/build.py": "217341678d03a747e900d77aa9ef2604efe2c176ae45b49b9701db6e20aaa1d7",
     "settlements/voth/catalog/lod.js": "ea76913d4f87b6e32d400196cda7eeaf3d5a55ec58bca5c7773ac861ce8c1bb6",
     "settlements/voth/catalog/registry/voth-city-captured.data.js": "cdb20ad9e55fd069aa620a4aabf2fc331ff22eabc7e7e03d10793ddfa24ea5b1",
     "settlements/voth/catalog/registry/voth-city-captured.js": "315352fe709505b7d4248ea8e684530ed2c58cb92fcdb416c88ffae5325e5f68",
@@ -300,7 +303,7 @@
     "settlements/voth/targets/voth-city/36-vc-census.js": "40ec70bacb7baf82825ef44cd830b20f627526df9aa3cf0f76a37375e6dd3770",
     "settlements/voth/targets/voth-city/37-vc-light.js": "7e4e3c990cc3a7d7100d2bd4683356636193baa321c94beba95beef761244de5",
     "settlements/voth/targets/voth-city/37b-vc-canopies.js": "bb99f2f0bffca79928de33f7331d71bb974bcd6a8945ca66ca417897249bb777",
-    "settlements/voth/targets/voth-city/38-vc-flora.js": "2340b850193f0409b2ab8d8410e7f4df24954ca17a3daa8375caabb6a30a1be9",
+    "settlements/voth/targets/voth-city/38-vc-flora.js": "b1fa47cbe82a21bd1efb63fa3b6cba67ec55be1bf8ace18d0944193100933065",
     "settlements/voth/targets/voth-city/39-vc-furnish.js": "eadff9307d00fc2619c5e0abf9d5b5ee431440f3aaa36aa31ad58af81dcb9273",
     "settlements/voth/targets/voth-city/40-vc-interiors.js": "7e2eca9095dd5c9cd809133d72fbc6eb10aaf621c27af222df2a06a5ea057e02",
     "settlements/voth/targets/voth-city/40b-vc-suites.js": "3388931d554671ad6be299f78610e043b2cf5787959cff28ff13ba678f9bc46b",
@@ -314,7 +317,7 @@
     "settlements/voth/targets/voth-city/45-vc-sim-items.js": "6322ec2e39299fe9642e57db3c5ca0f2a4499c6952129d824d9c3d39ec7a8db6",
     "settlements/voth/targets/voth-city/46-vc-sim-economy.js": "15c473ae72355336ef28f2d0d1dd5db5d95bb176c36de340a372fc28bf0c6e20",
     "settlements/voth/targets/voth-city/47-vc-sim-animals.js": "aef2afd67373446a787160ccd88b3ffe3fbfa3bb54e68c871574159750324b5c",
-    "settlements/voth/targets/voth-city/55-vc-host.js": "c3c3c87d808d61f8e704bfb77a352ed31b18e86c906fb6bb5becfa094e0c1163",
+    "settlements/voth/targets/voth-city/55-vc-host.js": "a9a140c92547386b9a0d7a209da371c9d52a6deb65e82fd136e9f225e78ed633",
     "settlements/voth/targets/voth-city/56-vc-interiors-host.js": "ec351a85b8a60c95452391f51bd8575dd48631de216dd787e2920e498034278a",
     "settlements/voth/targets/voth-city/56b-vc-building-interiors-host.js": "2d7543f3055dddedef6bdef73d438350413168c7d032beec12cb5a3718545509",
     "settlements/voth/targets/voth-city/56c-vc-citizens-host.js": "c8980f6d0faf011960fb2b3e13598f1c22c144b850c262431197bb502aa0c017",
@@ -429,7 +432,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "kits/fauna": "9787d879cae545b86c8c1d89085727ca3a163c72c7e5f90a5aa07c47e6f9bced",
@@ -444,12 +447,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/voth/dist/voth-city.html": "11789b40af34a6c9ee723ed9a994c69369e8f1567a95ea3ff51ac4ce4bffe216",
+    "settlements/voth/dist/voth-city.html": "bc211fe773133015a4242e256ba711c5c6863c17b66a5f85388b24c0d2da3b46",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
     "settlements/voth/dist/voth-site.html": "81666eb7a6fab7d210a95916c6d4f0142627ba73e89307871d4681bf3e9ba1b0"
    },
    "outputs_raw": {
-    "settlements/voth/dist/voth-city.html": "11789b40af34a6c9ee723ed9a994c69369e8f1567a95ea3ff51ac4ce4bffe216",
+    "settlements/voth/dist/voth-city.html": "bc211fe773133015a4242e256ba711c5c6863c17b66a5f85388b24c0d2da3b46",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
     "settlements/voth/dist/voth-site.html": "81666eb7a6fab7d210a95916c6d4f0142627ba73e89307871d4681bf3e9ba1b0"
    }

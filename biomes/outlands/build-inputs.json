@@ -6,6 +6,7 @@
     "biomes/outlands/KNOWN_ISSUES.md": "f95bd347959462eef64e8882042b4374ba83863de1ca0f89aa48ead8f66b99ad",
     "biomes/outlands/PORT.md": "021bedc22e9135f8c807a0df83f42e7496a8c97150c42ef76e98d31a8aac05c6",
     "biomes/outlands/build.py": "8347fa6290ad7acf8b3cd1a70602b60e29f4ddcbe980ecd1e828522898aeb00a",
+    "biomes/outlands/page-packs.json": "65cf5cb25b4ef9f8aebcd18d8c2c6d1efb1723220167f09b00738a6b9d392d43",
     "biomes/outlands/src/00-head.html": "977773f001eaa44f86a35a543bbce2eed5f5a4aabb3d3c70b51a033fe2576d2b",
     "biomes/outlands/src/45-host-stage.js": "eb36fb71b221c328b7f33fc08c515bc5b4a47cdbaf1bd70d46cc4219b5a96cf1",
     "biomes/outlands/src/48-outl-colony.js": "1d0701724daf4fe668a632ce97e13049f2a5c8dd2ad9acb220143ac929964912",
@@ -45,7 +46,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
+    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -62,7 +63,7 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/93-host-stocks.js": "ee986893621f17b4419db1feb1edbc01b7e28f067e85fd8b811112ec65456a69",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
-    "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
+    "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/96-host-pictures.js": "643e50e72e0586f75e2e56461fd58b14445099b551a591b839cf99dbbb5cf458",
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
@@ -83,7 +84,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
+    "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
     "core/terrain/host/44-core-farfield-draw.js": "54f93a37834f7ced1f312c7df40bf19a7ca377acff641119ad32f00b93cc0417",
@@ -100,17 +101,17 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
    },
    "listings": {
     "biomes/outlands/src": "56150e76ddbbd4da1509958ef6d4812592ab760a804bf7d262715cea897c67fd"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/outlands/dist/outlands.html": "8d81bfdad7f7e285be49185d41281a7a7be4c980c318d4ae00c4025ac4499288"
+    "biomes/outlands/dist/outlands.html": "d0f08414f050af660c2f03a69ed74249f22eabeba44817f96fa56f1755129be9"
    },
    "outputs_raw": {
-    "biomes/outlands/dist/outlands.html": "8d81bfdad7f7e285be49185d41281a7a7be4c980c318d4ae00c4025ac4499288"
+    "biomes/outlands/dist/outlands.html": "d0f08414f050af660c2f03a69ed74249f22eabeba44817f96fa56f1755129be9"
    }
   }
  }
