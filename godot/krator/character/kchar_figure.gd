@@ -613,6 +613,7 @@ func apply(rec: Dictionary) -> void:
 	cadence = 1.0 / sqrt(maxf(0.1, size))
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
+	_jaw_set = false
 	_push_mats.clear()
 	_debug_mats.clear()
 	_eye_mats.clear()
@@ -5215,8 +5216,69 @@ func _contacts(clip: String, t0: float, t1: float) -> void:
 			contact.emit(clip, t, String(e[1]), String(e[2]))
 
 
+# ---- the jaw while talking: no voice to follow yet, so syllables at about five a second, uneven, with a breath between
+# phrases, each figure on its own count. kchar_skin.gdshader swings the lower face (the heads carry no jaw joint's weights);
+# `talking` is the host's switch, `talk_open` (0 to 1) what is shown, `talk_hold` (0 to 1, or null) a tool's fixed opening
+const JAW_MAX := 0.24            # radians, the widest a syllable opens
+var talking := false
+var talk_open := 0.0
+var talk_hold = null
+var _jaw_t := 0.0
+var _jaw_mis: Array = []
+var _jaw_set := false
+
+
+func _talk_jaw(dt: float) -> void:
+	if not talking and talk_hold == null and talk_open <= 0.001:
+		if _jaw_set:
+			for mi_v: Variant in _jaw_mis:
+				if is_instance_valid(mi_v):
+					(mi_v as MeshInstance3D).set_instance_shader_parameter("jaw_hinge", Vector4.ZERO)
+			_jaw_set = false
+			talk_open = 0.0
+		return
+	_jaw_t += dt
+	var want := 0.0
+	if talk_hold != null:
+		want = float(talk_hold)
+	elif talking:
+		var ph := float(get_instance_id() % 997) * 0.37
+		var syl := maxf(0.0, sin(_jaw_t * 31.0 + ph)) * (0.55 + 0.45 * sin(_jaw_t * 7.3 + ph * 1.7))
+		var phrase := smoothstep(-0.35, 0.05, sin(_jaw_t * 1.25 + ph * 0.6) + 0.35 * sin(_jaw_t * 0.53 + ph))
+		want = clampf(syl * phrase, 0.0, 1.0)
+	talk_open = lerpf(talk_open, want, clampf(dt * 22.0, 0.0, 1.0)) if talk_hold == null else want
+	if _head < 0:
+		return
+	if not _jaw_set:
+		_jaw_mis.clear()
+		for id: String in _live:
+			var mi := _live[id] as MeshInstance3D
+			if mi == null or mi.mesh == null:
+				continue
+			for s in mi.mesh.get_surface_count():
+				var m := mi.get_surface_override_material(s)
+				if m is ShaderMaterial and (m as ShaderMaterial).shader == SKIN_SHADER:
+					_jaw_mis.append(mi)
+					break
+		_jaw_set = true
+	var o = faces.get("mouth")
+	if o == null:
+		return
+	var h := _gp(_head)
+	var q := h.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse()
+	var hinge := h.origin + q * Vector3(0.0, float(o[1]) + 0.02, float(o[2]) - 0.09)
+	for mi_v: Variant in _jaw_mis:
+		if not is_instance_valid(mi_v):
+			continue
+		var mi2 := mi_v as MeshInstance3D
+		mi2.set_instance_shader_parameter("jaw_hinge", Vector4(hinge.x, hinge.y, hinge.z, talk_open * JAW_MAX))
+		mi2.set_instance_shader_parameter("jaw_up", q * Vector3.UP)
+		mi2.set_instance_shader_parameter("jaw_fwd", q * Vector3(0.0, 0.0, 1.0))
+
+
 func _process(dt: float) -> void:
 	_blinks(dt)
+	_talk_jaw(dt)
 	if _clip == "":
 		return
 	# the hips start from the base body's rest (a clip without a hips position track leaves them there), so the
@@ -5238,6 +5300,7 @@ func _process(dt: float) -> void:
 
 # Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs
 func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
+	_talk_jaw(dt)          # shut again once the talk is over (a talking figure is stepped by _process)
 	if _clip == "":
 		return
 	if not _shifted.is_empty():

@@ -219,6 +219,9 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			e["pose_acc"] = float(e["pose_acc"]) + clamped_dt
 			continue
 
+		# the jaw moves while a figure talks (KCharFigure._talk_jaw)
+		if fig is KCharFigure and (fig as KCharFigure).talking != is_talking:
+			(fig as KCharFigure).talking = is_talking
 		if is_talking:
 			e["moving"] = false
 			var tf_yaw: float = float(e.get("talk_face_yaw", e["yaw"]))
@@ -426,6 +429,9 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 			if route_cur.size() > 0:
 				_snap_npc_to_route(e, route_cur)
 
+		# the jaw moves while a figure talks (KCharFigure._talk_jaw)
+		if fig is KCharFigure and (fig as KCharFigure).talking != is_talking:
+			(fig as KCharFigure).talking = is_talking
 		if is_talking:
 			e["moving"] = false
 			var tf_yaw := float(e.get("talk_face_yaw", e["yaw"]))
