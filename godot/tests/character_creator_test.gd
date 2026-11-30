@@ -181,6 +181,19 @@ func _test_2_all_cultures_male_and_female_kchar_apply() -> void:
 
 	root.remove_child(fig_m)
 	root.remove_child(fig_f)
+
+	var idle_list := PlayerAvatar.get_allowed_idle_clips()
+	var missing_idles := PackedStringArray()
+	for ic in idle_list:
+		var cid_idle := String(ic.get("id", ""))
+		if fig_m.player == null or not fig_m.player.has_animation(cid_idle):
+			missing_idles.append("male:" + cid_idle)
+		if fig_f.player == null or not fig_f.player.has_animation(cid_idle):
+			missing_idles.append("female:" + cid_idle)
+	ok("All %d selectable Default Idle clips exist on both male & female rigs" % idle_list.size(),
+		idle_list.size() >= 20 and missing_idles.is_empty(),
+		"count=%d, missing=%s" % [idle_list.size(), str(missing_idles)])
+
 	fig_m.free()
 	fig_f.free()
 
@@ -208,6 +221,7 @@ func _test_3_preset_persistence_roundtrip() -> void:
 		"culture": "dasri",
 		"gender": "female",
 		"show_headgear": false,
+		"idle_clip": "ual_arms_folded",
 		"skin": "#bb8d63",
 		"hair": "braid01",
 		"beard": "",
@@ -235,6 +249,7 @@ func _test_3_preset_persistence_roundtrip() -> void:
 		and String(reloaded.get("culture", "")) == "dasri"
 		and String(reloaded.get("gender", "")) == "female"
 		and bool(reloaded.get("show_headgear", true)) == false
+		and String(reloaded.get("idle_clip", "")) == "ual_arms_folded"
 		and String(reloaded.get("skin", "")) == "#bb8d63"
 		and String(reloaded.get("hair", "")) == "braid01"
 		and String(reloaded.get("hair_color", "")) == "#1f1813"
@@ -280,6 +295,12 @@ func _test_4_walker_avatar_rig_visibility_and_locomotion() -> void:
 	rig.sync_walker(0.033, true, false, Vector3(0.0, 0.0, -11.5), 0.0, true)
 	ok("WalkerAvatarRig transitions to run clip when sprinting", rig.current_clip == "run", "clip=%s" % rig.current_clip)
 
+	# Case E: Standing still -> transitions to preset's chosen Default Idle ("ual_arms_folded")
+	rig.sync_walker(0.033, true, false, Vector3.ZERO, 0.0, false)
+	ok("WalkerAvatarRig plays preset's chosen Default Idle when standing still",
+		rig.current_clip == "ual_arms_folded" and rig.fig._clip == "ual_arms_folded",
+		"clip=%s" % rig.current_clip)
+
 	root.remove_child(walker_mock)
 	walker_mock.queue_free()
 
@@ -310,12 +331,24 @@ func _verify_character_creator_scene() -> void:
 	ok("character_creator.tscn instantiated cleanly", _active_scene_node != null)
 	if _active_scene_node == null:
 		return
-	var c_fig = _active_scene_node.get("fig")
-	var c_opt = _active_scene_node.get("_culture_opt") as OptionButton
-	var p_opt = _active_scene_node.get("_preset_opt") as OptionButton
+	var c_fig := _active_scene_node.get("fig") as KCharFigure
+	var c_opt := _active_scene_node.get("_culture_opt") as OptionButton
+	var p_opt := _active_scene_node.get("_preset_opt") as OptionButton
+	var i_opt := _active_scene_node.get("_idle_opt") as OptionButton
+	var cur_pose := String(_active_scene_node.get("_current_pose_clip"))
 	ok("Character Creator has live KCharFigure, 18 culture items, and 4 saved presets",
 		c_fig != null and c_opt != null and c_opt.item_count == 18 and p_opt != null and p_opt.item_count == 4,
 		"cultures=%d, presets=%d" % [c_opt.item_count if c_opt != null else -1, p_opt.item_count if p_opt != null else -1])
+	ok("Character Creator defaults to A-Pose on open and syncs preset's Default Idle dropdown",
+		cur_pose == "a_pose" and c_fig != null and c_fig._clip == "" and i_opt != null and i_opt.item_count >= 20,
+		"pose=%s, fig_clip='%s', idles=%d" % [cur_pose, c_fig._clip if c_fig != null else "null", i_opt.item_count if i_opt != null else -1])
+	_active_scene_node.call("_step_idle_clip", 1)
+	var after_pose := String(_active_scene_node.get("_current_pose_clip"))
+	var after_preset: Dictionary = _active_scene_node.get("current_preset")
+	var after_idle := String(after_preset.get("idle_clip", ""))
+	ok("Cycling Default Idle updates current_preset.idle_clip and previews it live on turntable",
+		after_pose == "idle" and after_idle == "stretch" and c_fig != null and c_fig._clip == "stretch",
+		"pose=%s, idle_clip=%s, fig_clip=%s" % [after_pose, after_idle, c_fig._clip if c_fig != null else "null"])
 
 
 func _verify_gallery_scene() -> void:

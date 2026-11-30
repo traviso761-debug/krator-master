@@ -19,6 +19,31 @@ const ETERNIAN_HUMAN_SKINS: Array[String] = [
 	"#f0d5be", "#dfb896", "#c69670", "#9c6d4c",
 ]
 
+# Verified standing looping idle clips shared across both mpfb_male and mpfb_female rigs.
+const ALLOWED_IDLE_CLIPS: Array[Dictionary] = [
+	{"id": "idle", "label": "Idle"},
+	{"id": "idle_1", "label": "Idle 1"},
+	{"id": "idle_3", "label": "Idle 3"},
+	{"id": "idle_4", "label": "Idle 4"},
+	{"id": "idle_5", "label": "Idle 5"},
+	{"id": "idle_6", "label": "Idle 6"},
+	{"id": "idle_7", "label": "Idle 7"},
+	{"id": "idle_8", "label": "Idle 8"},
+	{"id": "idle_9", "label": "Idle 9"},
+	{"id": "idle_10", "label": "Idle 10"},
+	{"id": "idle_11", "label": "Idle 11"},
+	{"id": "idle_12", "label": "Idle 12"},
+	{"id": "idle_13", "label": "Idle 13"},
+	{"id": "idle_14", "label": "Idle 14"},
+	{"id": "idle_15", "label": "Idle 15"},
+	{"id": "ual_arms_folded", "label": "Arms Folded"},
+	{"id": "stretch", "label": "Stretch"},
+	{"id": "confused", "label": "Confused Scratch"},
+	{"id": "mirror", "label": "Mirror Viewing"},
+	{"id": "dozing", "label": "Dozing"},
+	{"id": "unarmed_guard", "label": "Martial Guard"},
+]
+
 # Strictly curated 17 Verified Human Cultures (100% M+F .glb parity on disk; zero giants, zero non-humans).
 const ALLOWED_CULTURES: Array[Dictionary] = [
 	{
@@ -234,6 +259,27 @@ static func get_culture_meta(culture_id: String) -> Dictionary:
 	return ALLOWED_CULTURES[0]
 
 
+static func get_allowed_idle_clips() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for ic in ALLOWED_IDLE_CLIPS:
+		out.append(ic.duplicate(true))
+	return out
+
+
+static func is_allowed_idle_clip(clip_id: String) -> bool:
+	for ic in ALLOWED_IDLE_CLIPS:
+		if String(ic["id"]) == clip_id:
+			return true
+	return false
+
+
+static func get_idle_clip_label(clip_id: String) -> String:
+	for ic in ALLOWED_IDLE_CLIPS:
+		if String(ic["id"]) == clip_id:
+			return String(ic["label"])
+	return "Idle"
+
+
 static func _ensure_peoples() -> void:
 	if not _peoples_cache.is_empty():
 		return
@@ -366,6 +412,7 @@ static func make_default_presets() -> Array[Dictionary]:
 			"culture": "jimjam",
 			"gender": "male",
 			"show_headgear": true,
+			"idle_clip": "idle",
 			"skin": "#a0744f",
 			"hair": "cortu_short_messy_hair",
 			"beard": "Beard_Short",
@@ -389,6 +436,7 @@ static func make_default_presets() -> Array[Dictionary]:
 			"culture": "xanadu",
 			"gender": "female",
 			"show_headgear": true,
+			"idle_clip": "idle_3",
 			"skin": "#bc8e66",
 			"hair": "elvs_reverse_french_braid_bun",
 			"beard": "",
@@ -412,6 +460,7 @@ static func make_default_presets() -> Array[Dictionary]:
 			"culture": "rustic_clansmen",
 			"gender": "male",
 			"show_headgear": false,
+			"idle_clip": "ual_arms_folded",
 			"skin": "#e8c6ad",
 			"hair": "braid01",
 			"beard": "rehmanpolanski_beard_viking",
@@ -485,12 +534,16 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 	if nm == "":
 		nm = random_cultural_name(cid, gender, absi(sd))
 
+	var idle_raw := String(raw.get("idle_clip", "idle")).strip_edges()
+	var idle_clean := idle_raw if is_allowed_idle_clip(idle_raw) else "idle"
+
 	return {
 		"id": pid,
 		"name": nm,
 		"culture": cid,
 		"gender": gender,
 		"show_headgear": bool(raw.get("show_headgear", true)),
+		"idle_clip": idle_clean,
 		"skin": skin_hex,
 		"hair": hair_val,
 		"beard": beard_val,
@@ -640,7 +693,7 @@ static func delete_preset(preset_id: String) -> void:
 	save_store(st)
 
 
-static func roll_random_preset(seed_val: int, culture_id: String, gender: String, keep_id: String = "", keep_name: String = "") -> Dictionary:
+static func roll_random_preset(seed_val: int, culture_id: String, gender: String, keep_id: String = "", keep_name: String = "", keep_idle: String = "") -> Dictionary:
 	var cid := culture_id if is_allowed_culture(culture_id) else "jimjam"
 	var gen := "female" if gender == "female" else "male"
 	var body_id := "mpfb_female" if gen == "female" else "mpfb_male"
@@ -667,6 +720,7 @@ static func roll_random_preset(seed_val: int, culture_id: String, gender: String
 		"culture": cid,
 		"gender": gen,
 		"show_headgear": true,
+		"idle_clip": keep_idle if keep_idle != "" else "idle",
 		"skin": rec.get("skin", "#c0926b"),
 		"hair": hair_s,
 		"beard": beard_s,
@@ -777,7 +831,7 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 	return rec
 
 
-static func spawn_figure_from_preset(preset: Dictionary = {}) -> KCharFigure:
+static func spawn_figure_from_preset(preset: Dictionary = {}, start_in_a_pose: bool = false) -> KCharFigure:
 	if not KratorSimCrowd.has_character_pieces():
 		return null
 	var p := get_active_preset() if preset.is_empty() else sanitize_preset(preset)
@@ -790,8 +844,14 @@ static func spawn_figure_from_preset(preset: Dictionary = {}) -> KCharFigure:
 	var rec := build_kchar_record(p, fig.kit)
 	fig.apply(rec)
 	fig.cloth = true
-	fig.play("idle")
-	fig._process(0.1)
+	if start_in_a_pose:
+		fig.play("")
+	else:
+		var want_idle := String(p.get("idle_clip", "idle"))
+		if fig.player != null and not fig.player.has_animation(want_idle):
+			want_idle = "idle"
+		fig.play(want_idle)
+		fig._process(0.1)
 	return fig
 
 
@@ -899,6 +959,7 @@ class WalkerAvatarRig extends Node3D:
 	var foot_offset_y: float = 0.0
 	var active_preset_id: String = ""
 	var active_preset_data: Dictionary = {}
+	var idle_clip: String = "idle"
 	var current_yaw: float = 0.0
 	var current_clip: String = "idle"
 	var _yaw_initialized: bool = false
@@ -918,13 +979,15 @@ class WalkerAvatarRig extends Node3D:
 		var clean: Dictionary = api.call("sanitize_preset", preset) as Dictionary
 		active_preset_id = String(clean.get("id", ""))
 		active_preset_data = clean
+		idle_clip = String(clean.get("idle_clip", "idle"))
 		position = Vector3(0.0, foot_offset_y, 0.0)
 		fig = api.call("spawn_figure_from_preset", clean) as KCharFigure
 		if fig != null:
 			fig.name = "AvatarFigure"
 			fig.position = Vector3.ZERO
+			fig.set_process(false)
 			add_child(fig)
-			current_clip = "idle"
+			current_clip = fig._clip if fig._clip != "" else idle_clip
 			if fallback_mesh != null and is_instance_valid(fallback_mesh):
 				fallback_mesh.visible = false
 
@@ -986,7 +1049,7 @@ class WalkerAvatarRig extends Node3D:
 			rotation = Vector3(0.0, current_yaw, 0.0)
 
 		# Locomotion animation crossfade & natural speed scaling
-		var want_clip := "idle"
+		var want_clip := idle_clip if idle_clip != "" else "idle"
 		var anim_speed_scale := 1.0
 		if h_spd >= 0.25:
 			var wants_run := is_sprinting or h_spd > 8.5

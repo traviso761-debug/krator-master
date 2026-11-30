@@ -142,6 +142,8 @@ var sim_hud_panel: PanelContainer = null
 var sim_hud_lbl: Label = null
 var sim_hud_open: bool = false
 var _sim_ui_acc: float = 99.0
+var _hud_light_acc: float = 99.0
+var _last_lit_sun_alt: float = -99.0
 var status_line_lbl: Label = null
 
 # CLI / Batch Screenshot State
@@ -196,6 +198,7 @@ func _ready() -> void:
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	_parse_cli_args()
 	_setup_sky()
+	sky.set_process(false)
 
 	celestial = SkywatchCelestial.new()
 	celestial.setup(sky.get("model") as RefCounted)
@@ -320,9 +323,13 @@ func _setup_sky() -> void:
 		env.glow_intensity = 0.42
 		env.glow_bloom = 0.08
 	if sky.sun != null:
-		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-		sky.sun.directional_shadow_max_distance = 420.0
+		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sky.sun.directional_shadow_split_1 = 0.24
+		sky.sun.directional_shadow_max_distance = 96.0
 		sky.sun.shadow_bias = 0.03
+		var sa_init: float = _current_sun_alt_rad()
+		sky.sun.shadow_enabled = sa_init > -0.02 and sky.sun.light_energy > 0.005
+		sky.sun.visible = sky.sun.light_energy > 0.001
 
 
 func _setup_world() -> void:
@@ -378,6 +385,12 @@ func _setup_world() -> void:
 
 	town_builder = SkywatchTownBuilder.new()
 	town_builder.build_town(town_root, people_root, placards_root, citadel_builder, mat_lib)
+	for tlt_n: Node in town_root.find_children("*", "OmniLight3D", true, false):
+		var tolt := tlt_n as OmniLight3D
+		tolt.shadow_enabled = false
+		tolt.distance_fade_enabled = true
+		tolt.distance_fade_begin = 220.0
+		tolt.distance_fade_length = 80.0
 	citadel_builder.upgrade_all_doors_to_jimjam_pbr()
 	citadel_builder.batch_static_architecture(citadel_root, minarets_root)
 	if enable_placeholder_crowd:
@@ -2648,8 +2661,6 @@ func _process(dt: float) -> void:
 			_cached_planets = _sync_sky_planets_and_fourday()
 			celestial.update_all(st_s, _atm_clock, 1.0)
 			_cached_moon_rep = celestial.get_visible_moons_report(st_s)
-		elif sky.mat != null:
-			sky.mat.set_shader_parameter("uTime", _atm_clock)
 		var st_live: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
 		celestial.tick_wind_and_orrery(st_live, _atm_clock, 1.0)
 
@@ -2675,17 +2686,28 @@ func _process(dt: float) -> void:
 
 	var moon_rep: Dictionary = _cached_moon_rep if not _cached_moon_rep.is_empty() else celestial.get_visible_moons_report(st)
 	var vis_moons: Array = moon_rep["visible"] as Array
-	if almanac_readout_lbl != null and sky != null:
-		almanac_readout_lbl.text = "Jamṭōkku Almanac: %s  |  %s" % [
-			celestial.format_jamtokku_date(sky.day, sky.hour),
-			str(moon_rep["summary"]),
-		]
 
 	var sun_alt: float = _current_sun_alt_rad()
-	mat_lib.update_time_of_day(sun_alt, lighting_mode == "off")
-	var cpos_tick: Vector3 = cam.global_position if cam != null else Vector3(0.0, 12.0, 220.0)
-	var cur_h_tick: float = float(sky.hour) if sky != null else 23.5
-	_active_lights_count = citadel_builder.update_lighting(sun_alt, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_tick, sun_alt, lighting_mode, _atm_clock, cur_h_tick)
+	_hud_light_acc += dt
+	var run_slow_tick: bool = _hud_light_acc >= 0.08 or absf(sun_alt - _last_lit_sun_alt) > 0.002
+	if run_slow_tick:
+		_hud_light_acc = 0.0
+		_last_lit_sun_alt = sun_alt
+		if sky != null:
+			if sky.mat != null:
+				sky.mat.set_shader_parameter("uTime", _atm_clock)
+			if sky.sun != null:
+				sky.sun.shadow_enabled = sun_alt > -0.02 and sky.sun.light_energy > 0.005
+				sky.sun.visible = sky.sun.light_energy > 0.001
+		if almanac_readout_lbl != null and sky != null:
+			almanac_readout_lbl.text = "Jamṭōkku Almanac: %s  |  %s" % [
+				celestial.format_jamtokku_date(sky.day, sky.hour),
+				str(moon_rep["summary"]),
+			]
+		mat_lib.update_time_of_day(sun_alt, lighting_mode == "off")
+		var cpos_tick: Vector3 = cam.global_position if cam != null else Vector3(0.0, 12.0, 220.0)
+		var cur_h_tick: float = float(sky.hour) if sky != null else 23.5
+		_active_lights_count = citadel_builder.update_lighting(sun_alt, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_tick, sun_alt, lighting_mode, _atm_clock, cur_h_tick)
 
 	# Walk-up NPC talk, telescope & nearest door [E] interaction prompt (unified directional + distance discretion)!
 	var suppress_hud: bool = _cli_hide_ui or (host_ui != null and not host_ui.chrome_visible) or eyepiece_idx >= 0
@@ -2699,29 +2721,30 @@ func _process(dt: float) -> void:
 		if _interact_hud != null:
 			_interact_hud.set_prompt("")
 	elif walk_mode and eyepiece_idx < 0 and walker != null:
-		_near_telescope_idx = find_nearest_telescope_station(walker.global_position, 3.8, 3.2)
-		if _interact_hud != null and not suppress_hud:
-			var best_e: Dictionary = _pick_best_e_interaction()
-			var ekind: String = str(best_e.get("kind", ""))
-			if ekind == "door":
-				var near_d: Dictionary = best_e["door"] as Dictionary
-				var is_open_d: bool = float(near_d.get("target", 0.0)) > 0.5
-				var b_nm: String = str(near_d.get("building_name", "")).replace("_", " ")
-				_interact_hud.set_prompt("Close Door" if is_open_d else "Open Door", b_nm)
-			elif ekind == "telescope":
-				var stn_d: Dictionary = eyepiece_stations[int(best_e["station_idx"])] as Dictionary
-				_interact_hud.set_prompt("Look through %s" % str(stn_d["name"]), str(moon_rep["summary"]))
-			elif ekind == "moot_slab" and sim_layer != null:
-				var m_st: Dictionary = sim_layer.call("get_moot_slab_state", int(best_e["slab_idx"])) as Dictionary
-				_interact_hud.set_prompt("Silent Barter — %s" % str(m_st.get("title", "Quartz Cairn")), "%.0f %s for %.0f %s" % [
-					float(m_st.get("offer_qty", 1.0)), str(m_st.get("offer_label", "")),
-					float(m_st.get("ask_qty", 1.0)), str(m_st.get("ask_label", ""))
-				])
-			elif ekind == "npc":
-				var near_npc_sw: Dictionary = best_e["npc"] as Dictionary
-				_interact_hud.set_prompt("Talk to %s" % str(near_npc_sw.get("talk_name", near_npc_sw.get("label", "Astrologer"))), str(near_npc_sw.get("label", "")))
-			else:
-				_interact_hud.set_prompt("")
+		if run_slow_tick:
+			_near_telescope_idx = find_nearest_telescope_station(walker.global_position, 3.8, 3.2)
+			if _interact_hud != null and not suppress_hud:
+				var best_e: Dictionary = _pick_best_e_interaction()
+				var ekind: String = str(best_e.get("kind", ""))
+				if ekind == "door":
+					var near_d: Dictionary = best_e["door"] as Dictionary
+					var is_open_d: bool = float(near_d.get("target", 0.0)) > 0.5
+					var b_nm: String = str(near_d.get("building_name", "")).replace("_", " ")
+					_interact_hud.set_prompt("Close Door" if is_open_d else "Open Door", b_nm)
+				elif ekind == "telescope":
+					var stn_d: Dictionary = eyepiece_stations[int(best_e["station_idx"])] as Dictionary
+					_interact_hud.set_prompt("Look through %s" % str(stn_d["name"]), str(moon_rep["summary"]))
+				elif ekind == "moot_slab" and sim_layer != null:
+					var m_st: Dictionary = sim_layer.call("get_moot_slab_state", int(best_e["slab_idx"])) as Dictionary
+					_interact_hud.set_prompt("Silent Barter — %s" % str(m_st.get("title", "Quartz Cairn")), "%.0f %s for %.0f %s" % [
+						float(m_st.get("offer_qty", 1.0)), str(m_st.get("offer_label", "")),
+						float(m_st.get("ask_qty", 1.0)), str(m_st.get("ask_label", ""))
+					])
+				elif ekind == "npc":
+					var near_npc_sw: Dictionary = best_e["npc"] as Dictionary
+					_interact_hud.set_prompt("Talk to %s" % str(near_npc_sw.get("talk_name", near_npc_sw.get("label", "Astrologer"))), str(near_npc_sw.get("label", "")))
+				else:
+					_interact_hud.set_prompt("")
 	else:
 		_near_telescope_idx = -1
 		if _interact_hud != null:
@@ -2810,21 +2833,22 @@ func _process(dt: float) -> void:
 
 	# Host UI Telemetry & Minimap sync
 	if host_ui != null:
-		host_ui.sync_standalone_state("SKYWATCH PRIORY (+3,817 m)", sky.hour, clock_rate, sdfgi_on, has_pin)
-		var gy: float = height_at(cam.global_position.x, cam.global_position.z)
-		var cam_asl: float = SkywatchCelestial.SUMMIT_DATUM_ASL + cam.global_position.y
-		var extra_s: String = "ASL:    +%.1f m (gnd %+.1f m) | Active Lamps & Braziers: %d" % [cam_asl, gy, _active_lights_count]
-		host_ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, gy, pin_pos if has_pin else null, extra_s)
+		if run_slow_tick:
+			host_ui.sync_standalone_state("SKYWATCH PRIORY (+3,817 m)", sky.hour, clock_rate, sdfgi_on, has_pin)
+			var gy: float = height_at(cam.global_position.x, cam.global_position.z)
+			var cam_asl: float = SkywatchCelestial.SUMMIT_DATUM_ASL + cam.global_position.y
+			var extra_s: String = "ASL:    +%.1f m (gnd %+.1f m) | Active Lamps & Braziers: %d" % [cam_asl, gy, _active_lights_count]
+			host_ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, gy, pin_pos if has_pin else null, extra_s)
 
-		if host_ui.minimap != null:
-			var ref_p: Vector3 = walker.global_position if walk_mode else cam.global_position
-			var f_dir: Vector3 = -cam.global_transform.basis.z
-			host_ui.minimap.has_viewer = true
-			host_ui.minimap.viewer_xz = Vector2(ref_p.x, ref_p.z)
-			host_ui.minimap.viewer_dir = Vector2(f_dir.x, f_dir.z).normalized() if Vector2(f_dir.x, f_dir.z).length() > 1e-4 else Vector2(0.0, -1.0)
-			host_ui.minimap.has_pin = has_pin
-			host_ui.minimap.pin_xz = Vector2(pin_pos.x, pin_pos.z)
-			host_ui.minimap.queue_redraw()
+			if host_ui.minimap != null:
+				var ref_p: Vector3 = walker.global_position if walk_mode else cam.global_position
+				var f_dir: Vector3 = -cam.global_transform.basis.z
+				host_ui.minimap.has_viewer = true
+				host_ui.minimap.viewer_xz = Vector2(ref_p.x, ref_p.z)
+				host_ui.minimap.viewer_dir = Vector2(f_dir.x, f_dir.z).normalized() if Vector2(f_dir.x, f_dir.z).length() > 1e-4 else Vector2(0.0, -1.0)
+				host_ui.minimap.has_pin = has_pin
+				host_ui.minimap.pin_xz = Vector2(pin_pos.x, pin_pos.z)
+				host_ui.minimap.queue_redraw()
 
 		if host_ui.active_tool == "inspect" and host_ui.chrome_visible:
 			var mpos: Vector2 = get_viewport().get_mouse_position()

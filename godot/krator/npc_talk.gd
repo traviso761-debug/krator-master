@@ -59,6 +59,8 @@ var _open_npc: Dictionary = {}
 var _step_idx: int = -1
 var _saved_walker_vis: bool = false
 var _walker_hidden_for_portrait: bool = false
+var _hover_acc: float = 99.0
+var _cached_hover_npc: Dictionary = {}
 
 
 func _init() -> void:
@@ -630,7 +632,7 @@ func _pick_hovered_talk_npc() -> Dictionary:
 	return {}
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	if is_open():
 		_talk_tag.visible = false
 		var actor_o := _open_npc.get("actor") as Node3D
@@ -652,8 +654,12 @@ func _process(_dt: float) -> void:
 			_talk_tag.visible = false
 		return
 
-	# Show `.ktag.talk` overhead pill on hovered NPC (up to 42 m) or closest nearby talkable NPC (within 24 m)
-	var target_e := _pick_hovered_talk_npc()
+	# Show `.ktag.talk` overhead pill on hovered NPC (up to 42 m, raycast throttled to 12 Hz) or closest nearby talkable NPC (within 22 m)
+	_hover_acc += dt
+	if _hover_acc >= 0.085:
+		_hover_acc = 0.0
+		_cached_hover_npc = _pick_hovered_talk_npc()
+	var target_e := _cached_hover_npc
 	if target_e.is_empty():
 		var ref_tag_p := walker_hide_node.global_position if (walker_hide_node != null and is_instance_valid(walker_hide_node)) else main_cam.global_position
 		target_e = find_nearest_talkable(ref_tag_p, 22.0)

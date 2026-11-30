@@ -238,9 +238,9 @@ func update_time_of_day(sun_alt_rad: float, lighting_off: bool) -> void:
 	var night_k: float = 0.0 if lighting_off else clampf((0.18 - sun_alt_rad) / 0.30, 0.0, 1.0)
 	var day_k: float = clampf((sun_alt_rad + 0.08) / 0.35, 0.0, 1.0)
 	if _lit_window_mat != null:
-		_lit_window_mat.set_shader_parameter("night_glow", lerpf(0.0, 0.50, night_k))
+		_lit_window_mat.set_shader_parameter("night_glow", lerpf(0.0, 1.45, night_k))
 	if _stained_glass_mat != null:
-		var sg_e: float = 0.0 if lighting_off and night_k > 0.5 else lerpf(0.58, 0.85, day_k)
+		var sg_e: float = 0.0 if lighting_off and night_k > 0.5 else lerpf(0.95, 0.85, day_k)
 		_stained_glass_mat.set_shader_parameter("back_glow", sg_e)
 
 
