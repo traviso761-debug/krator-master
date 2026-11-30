@@ -114,6 +114,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Marr Kit — Porta Marr",
     "views": 86
    }
   },
@@ -156,10 +157,7 @@
      "courtOpus",
      "courtPaint1",
      "courtPaint10",
-     "courtPaint18",
      "courtPaint19",
-     "courtPaint23",
-     "courtPaint4",
      "courtPaint9",
      "courtVaseA",
      "courtVelvet",
@@ -184,8 +182,8 @@
    "record": {
     "at": "2026-11-30",
     "carried": {
-     "hyperjungle": 27,
-     "iziz": 67,
+     "hyperjungle": 20,
+     "iziz": 27,
      "marr": 5
     },
     "command": "build.py",
@@ -228,10 +226,7 @@
       "courtOpus",
       "courtPaint1",
       "courtPaint10",
-      "courtPaint18",
       "courtPaint19",
-      "courtPaint23",
-      "courtPaint4",
       "courtPaint9",
       "courtVaseA",
       "courtVelvet",
@@ -255,7 +250,8 @@
     },
     "errors": [],
     "mode": "drawn",
-    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Marr — Ring Sea Port & Canal City",
     "views": 16
    }
   }

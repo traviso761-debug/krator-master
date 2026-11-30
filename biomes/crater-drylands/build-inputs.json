@@ -164,7 +164,7 @@
     "biomes/crater-drylands/KNOWN_ISSUES.md": "41c29cb68a7e42ab6ae6eb81f9be62552a502228e5d786adee90e2939a19f288",
     "biomes/crater-drylands/PORT.md": "65849c105bfb82a580ff7a8d2e683ad1ee44cf62f731a36a8d6a3bb0d3ad6e5b",
     "biomes/crater-drylands/build.py": "59b374e3ccec63ea24808c02252ea51ae341836f7ec547032c90e5566445716b",
-    "biomes/crater-drylands/page-packs.json": "075b576f0b2124878451dd1d61adf6a4b81afd614e168086771a30b5b2a26499",
+    "biomes/crater-drylands/page-packs.json": "183b8950d87f77dbd6f9595c6f70c55b745e1b397d97cd400d5e8ec38c244077",
     "biomes/crater-drylands/src/00-head.html": "4fc0b06b6364dbf95830a0d07b2a46cc3532aeb35701052cb3fac64ae7ea07ca",
     "biomes/crater-drylands/src/50-biome-craterdry-species.js": "748c04746a5f09b05ec9f71d45b6d02740fc950b0774816f47ad9a7a75af8b9e",
     "biomes/crater-drylands/src/52-biome-craterdry-fire.js": "d5b7afc42c1c56446f72b30d4f3b83eaa23d505f5b741f78a8fb06b2581eb6b8",
@@ -215,7 +215,7 @@
     "biomes/crater-drylands/tex/stone.granite.b.albedo.webp": "af80b6eaeb854a5e4c1fe6277b2250570d295aee123a9954eb7535fae1b98f2f",
     "biomes/crater-drylands/tex/wood.char.albedo.webp": "b967c9ec52fa4aea75cc702d4ecb27d0479ffe7899b8ac419ed826db224c9e1d",
     "biomes/nwbay/src/50-biome-nwbay-species.js": "70cceb53aa4e4ebb39e63208ba8c53bb678b94cc28d0adff609cc89c0a60db47",
-    "biomes/nwbay/src/55-biome-nwbay-trees.js": "12074461105e37956e499270b60c233feca3aaaacc18b39cf97177a3cd4c1393",
+    "biomes/nwbay/src/55-biome-nwbay-trees.js": "671ab3c1b9be3a3a815390595c6a1a71d5266bdeaaad90d673c0dbe0c1b7eb9c",
     "biomes/nwbay/src/56-biome-nwbay-variants.js": "e2b6280b6391a5fa770d8b9f34f707adce027282deef7e07ed71efcaf574f6db",
     "biomes/nwbay/tex/bark3.albedo.webp": "a32eb132c40b9fcc5cc7f7d3df4e4b84c37c2684ec9438b4374cee927e5aca95",
     "biomes/nwbay/tex/bloom.albedo.webp": "3ad316dbd06c18ed74e2514b58818405eb0c671c88ab03ee2a82f50886df5704",
@@ -327,7 +327,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "7947a06bdf4c65c6b3e74877b1a664c354dd6601aa56d97b0d1df2e4843fe501"
    },
    "listings": {
     "biomes/crater-drylands/src": "6e70d9890572cf80882241fcf3650f88bc9ca7d1f777ef30651e6a126c019c93",
@@ -337,10 +337,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "4ff560976ba37a9e0ab508bf506dd7e086185b8c58e2f25287ee39e47b6f80cc"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "9bbb0c40c956869a85c99b6746f94ce0d484f987fa05e42748f608b50c030cac"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "4ff560976ba37a9e0ab508bf506dd7e086185b8c58e2f25287ee39e47b6f80cc"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "9bbb0c40c956869a85c99b6746f94ce0d484f987fa05e42748f608b50c030cac"
    }
   },
   "build.py --station salt": {
@@ -537,7 +537,7 @@
     "biomes/crater-drylands/KNOWN_ISSUES.md": "41c29cb68a7e42ab6ae6eb81f9be62552a502228e5d786adee90e2939a19f288",
     "biomes/crater-drylands/PORT.md": "65849c105bfb82a580ff7a8d2e683ad1ee44cf62f731a36a8d6a3bb0d3ad6e5b",
     "biomes/crater-drylands/build.py": "59b374e3ccec63ea24808c02252ea51ae341836f7ec547032c90e5566445716b",
-    "biomes/crater-drylands/page-packs.json": "075b576f0b2124878451dd1d61adf6a4b81afd614e168086771a30b5b2a26499",
+    "biomes/crater-drylands/page-packs.json": "183b8950d87f77dbd6f9595c6f70c55b745e1b397d97cd400d5e8ec38c244077",
     "biomes/crater-drylands/src/00-head.html": "4fc0b06b6364dbf95830a0d07b2a46cc3532aeb35701052cb3fac64ae7ea07ca",
     "biomes/crater-drylands/src/50-biome-craterdry-species.js": "748c04746a5f09b05ec9f71d45b6d02740fc950b0774816f47ad9a7a75af8b9e",
     "biomes/crater-drylands/src/52-biome-craterdry-fire.js": "d5b7afc42c1c56446f72b30d4f3b83eaa23d505f5b741f78a8fb06b2581eb6b8",
@@ -602,44 +602,25 @@
     "biomes/hyperjungle/tex/bark3.albedo.webp": "ecd3f1733852e07e6ab8013421980d41fba17d0c168dfa057982efb6117a7666",
     "biomes/hyperjungle/tex/bark4.albedo.webp": "56b4e40565c964c39ff5f58a4c573cf944a491a342fbbae611748af2045950bc",
     "biomes/hyperjungle/tex/bark5.albedo.webp": "c33cc32d6a4a63c1ce68530212aeec9aafe7d61f3a5a8c7ba10c1846dd0e3b12",
-    "biomes/hyperjungle/tex/bract.albedo.webp": "a738f7dd3d685b2b6ede1c667a336db83ac8f7b4816deb54f05c6a36a745cd77",
-    "biomes/hyperjungle/tex/frond.albedo.webp": "973bfd8a6a742acb11e437b24ae915f4a89b43983736ba11eb4907c203b1cd21",
-    "biomes/hyperjungle/tex/hang.albedo.webp": "4318d9c6b015482df1322036906e27343846875d00d813faf0308e7b2875ae30",
     "biomes/hyperjungle/tex/leaf0.albedo.webp": "94c587acc3196d170e66c03b9fd5659e5dcce876b5003c06123a4b99ed2282ab",
     "biomes/hyperjungle/tex/leaf1.albedo.webp": "880d18250698bca5467050db0a24d041e22ce07999a2b17bcc618de2a1ce530d",
     "biomes/hyperjungle/tex/leaf2.albedo.webp": "4845a860878a1d93839aa92edf275b7eeb2978a013cba28f856608a9b41fe500",
     "biomes/hyperjungle/tex/leaf3.albedo.webp": "19f120861736ef6ae627e64f0c1d832f5bfd166e7e0afd2428f5e03512f92f40",
     "biomes/hyperjungle/tex/leaf4.albedo.webp": "bb2bcf963fe8bd6908cf14bea014bb0de1aea81e79dbc9429c304aa689d3cab7",
     "biomes/hyperjungle/tex/leaf5.albedo.webp": "acc09687a40cbf9e99828523f1f2ffc69d35f2edf6260867f6f41b17acb6e715",
-    "biomes/hyperjungle/tex/limb.albedo.webp": "67c45383a1ca7450940fb06ab8e70e781facffd57bb6cadf4a68e6fb6b4914a7",
-    "biomes/hyperjungle/tex/moss.albedo.webp": "903d5828b63c1fba98304a23468a6ce7e5b25d0bfdf8c99bd3cc83aeefa24048",
     "biomes/hyperjungle/tex/pack.json": "cd6309f25afe9048553ac4b97596d89c1b63809db569d2d5885c6987c6ade222",
     "biomes/hyperjungle/tex/raceme.albedo.webp": "da869a4ce579ce67db844fa2118052a3244916b450ad36f57b1058c61ab79583",
-    "biomes/hyperjungle/tex/under.albedo.webp": "7884f46fba888504ecf0087b7415aa8680fae3d3961a6afd62a5992002617b11",
-    "biomes/hyperjungle/tex/wood.albedo.webp": "3610e134252bf8faaa5f8cc9932c13808694f728521f15fc06370841bca54045",
     "biomes/nhighlands/src/50-biome-nhighlands-species.js": "08240f0a3541c8d97d6a08851e5cebe524685ae4b8bc802682315be8977edce4",
     "biomes/nhighlands/src/55-biome-nhighlands-trees.js": "91ecd729898905505f175041c8b14ce0bdeb4c842a08688bb0e41976a842da95",
     "biomes/nhighlands/src/60-biome-nhighlands-floor.js": "00aa8b08eebd70d445e31634f4cad628eba7a2e15adb46717f6443815bf5239c",
     "biomes/nhighlands/src/70-biome-nhighlands.js": "ede9e879b99d3946e4b304176b57969ef49e52d16b9f0ec1dd7fc6b30e60ccad",
-    "biomes/nhighlands/tex/nbark4.albedo.webp": "e10487757d5bf4765adac4fd0842f48f11ae14356a93b8c8c6af56d7c2e9216f",
     "biomes/nhighlands/tex/pack.json": "f62cea8d117ef8fddfc804fe0286ee3abf05723c13f64a193258f77c43606d50",
-    "biomes/nhighlands/tex/small.albedo.webp": "37ef0c8c677a5e655702b2e2e9dde61ce1078c0a3228fa4ddccf812201b9001d",
     "biomes/sedesert/src/50-biome-sedesert-species.js": "b04ddad3aea8ff4a0c4a7105a7bd561445d0a815916841136e8641cec3452b15",
     "biomes/sedesert/src/55-biome-sedesert-trees.js": "7e33caf4a07bc5f335dcb47ee565ad0a71cdb7ddd7f76d3a0ae2c5912bd0c232",
-    "biomes/sedesert/tex/aloe.albedo.webp": "e6b5c2769602459f62448888403adc8a156262e2ef7b589e7c24c65d4e43ece7",
-    "biomes/sedesert/tex/bark0.albedo.webp": "3a8d77e64a0bc5d2b789b0de03ab2ab641f84f786199b75e0267eead8d60acbb",
-    "biomes/sedesert/tex/bark1.albedo.webp": "94caaaed2fe303d9d0f77347b2f3916dadde8881f6fada12b9d722526c86a68e",
     "biomes/sedesert/tex/bark2.albedo.webp": "e8bba0bcb8cafaa6aedd2d3afd35124102ab8c83524302c03b193d610f8e461e",
-    "biomes/sedesert/tex/bark3.albedo.webp": "a27d6241c4d94a29741ba4db1ccb4ddea86a784425f3918c58c1f8dbd1447044",
-    "biomes/sedesert/tex/bark4.albedo.webp": "7ee0bcdd6da0bc22472b1daca8eadeccea13477f24a71bfcb45b86ffcea220d2",
     "biomes/sedesert/tex/bloom.albedo.webp": "d54be9636ebe21399a7856672a5aedcdf7bcc32384186519a770dcba8af83bff",
-    "biomes/sedesert/tex/column.albedo.webp": "775c49442d97117c3048e91e03647f9f31662ca65e80b1f7a87a2069ece33968",
-    "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
     "biomes/sedesert/tex/pack.json": "17c441152f09bd006428b6e49fc4638ae025ea690dc48bcf7e43f02ad9928ad7",
-    "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
-    "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
     "biomes/sedesert/tex/small.albedo.webp": "aa19f7598922a485528141c667cefd50278bea5f84281e2bdaf7f925b4e303a5",
-    "biomes/sedesert/tex/strap.albedo.webp": "200edf7b8332a80eef6db9f1257af6019b8be47143a53897e4872749d6bc9dac",
     "biomes/throne/tex/ground.sandblack.albedo.webp": "ef60465e01f23d4f157eb6af583ab628765525f2151e6aa5a340b7c3cf5d0557",
     "biomes/throne/tex/pack.json": "6b971746df58cb0949c0524475a57cb863597d31efa85d4dc1eeb55048087980",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
@@ -657,7 +638,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -665,7 +646,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/30s-core-season-flush.js": "2367234f998ebaa2e6480f7ee00af648a361aef85ccac606286155a478260a14",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -701,7 +682,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -738,7 +719,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/crater-drylands/src": "6e70d9890572cf80882241fcf3650f88bc9ca7d1f777ef30651e6a126c019c93",
@@ -748,10 +729,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-s.html": "af59ee1b9083943941dfda8e62ceba279edfc2caa059949b1a4402116290aa28"
+    "biomes/crater-drylands/dist/crater-drylands-s.html": "df7f2f1b634613baf99a152b0c79e24a75987a37d5e6eedd91917eda65bf9a0b"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-s.html": "af59ee1b9083943941dfda8e62ceba279edfc2caa059949b1a4402116290aa28"
+    "biomes/crater-drylands/dist/crater-drylands-s.html": "df7f2f1b634613baf99a152b0c79e24a75987a37d5e6eedd91917eda65bf9a0b"
    }
   }
  }

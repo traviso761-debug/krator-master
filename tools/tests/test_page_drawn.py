@@ -31,8 +31,9 @@ def put(p, data):
         fh.write(data)
 
 
-def run(build, argv, row=None):
-    """matlib_pack as the build command `argv` sees it, from the build folder: (fragment body, sidecar files written)."""
+def run(build, argv, title=None):
+    """matlib_pack as the build command `argv` sees it, from the build folder, writing a page titled `title`: (fragment body,
+    sidecar files written, the page's html)."""
     mp = importlib.reload(matlib_pack)
     cwd, av = os.getcwd(), sys.argv
     os.chdir(build)
@@ -43,7 +44,8 @@ def run(build, argv, row=None):
         mp.fragment(os.path.join(build, 'other'), 'other', side=side)
         dist = os.path.join(build, 'dist')
         before = set(os.listdir(dist)) if os.path.isdir(dist) else set()
-        html = mp.write_sidecar(side, '<html><script>x</script></html>', dist, 'kit.tex.js', prune=False)
+        page = '<html>' + ('<title>%s</title>' % title if title else '') + '<script>x</script></html>'
+        html = mp.write_sidecar(side, page, dist, 'kit.tex.js', prune=False)
         return side, sorted(set(os.listdir(dist)) - before), html
     finally:
         os.chdir(cwd)
@@ -121,6 +123,23 @@ with tempfile.TemporaryDirectory() as tmp:
     side, files, html = run(b, ['build.py'])
     ok('a command writing two pages carries the union of what they draw, under the name it passed',
        '"bark"' in side['kit'] and '"leaf"' in side['kit'] and '"ground"' not in side['kit'] and 'kit.tex.kit.js' in html, files)
+    # ...and each page told by its <title> takes its own cut, in its own files (marr and marr-kit, Iziz's seven, Ys's three)
+    rt = lambda keep, t: dict(rw(keep), record=dict(rw(keep)['record'], title=t, carried={'kit': 3}))
+    put(os.path.join(b, 'page-packs.json'), json.dumps({'pages': {'biomes/kit/dist/kit.html': rt(['bark'], 'Kit A'),
+                                                                  'biomes/kit/dist/kit-b.html': rt(['leaf'], 'Kit B')}}).encode())
+    rd = lambda f: open(os.path.join(b, 'dist', f), encoding='utf-8').read()
+    _, _, ha = run(b, ['build.py'], 'Kit A')
+    _, _, hb = run(b, ['build.py'], 'Kit B')
+    ka, kb = rd('kit.tex.kit.js'), rd('kit-b.tex.kit.js')
+    ok('a command writing two pages gives each, told by its <title>, its own cut in its own files',
+       '"bark"' in ka and '"leaf"' not in ka and '"leaf"' in kb and '"bark"' not in kb and 'kit-b.tex.kit.js' in hb and 'kit.tex.kit.js' in ha)
+    _, _, hn = run(b, ['build.py'], 'Kit C')
+    ok('negative: a page no row\'s title names keeps the union under the name passed', 'kit.tex.kit.js' in hn and '"leaf"' in rd('kit.tex.kit.js') and '"bark"' in rd('kit.tex.kit.js'))
+    k2 = {'pages': {'biomes/kit/dist/kit.html': rt(['bark'], 'Kit A'), 'biomes/kit/dist/kit-b.html': dict(rt(['leaf'], 'Kit B'), packs={},
+          record=dict(rt(['leaf'], 'Kit B')['record'], carried={}))}}
+    put(os.path.join(b, 'page-packs.json'), json.dumps(k2).encode())
+    s2, _, _ = run(b, ['build.py'], 'Kit A')
+    ok('a page that does not carry a pack does not hold its sibling\'s cut whole', '"leaf"' not in s2['kit'] and '"bark"' in s2['kit'])
     put(os.path.join(b, 'page-packs.json'), json.dumps({'pages': {'biomes/kit/dist/kit.html': rw(['bark'])}}).encode())
     try:
         run(b, ['build.py'])

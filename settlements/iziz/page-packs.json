@@ -93,6 +93,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Iziz Interiors Test",
     "views": 78
    }
   },
@@ -254,6 +255,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Iziz Palace Citadel",
     "views": 24
    }
   },
@@ -344,6 +346,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Iziz Vernacular Set",
     "views": 81
    }
   },
@@ -495,6 +498,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Iziz",
     "views": 27
    }
   },
@@ -541,6 +545,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Iziz work sheet wA",
     "views": 14
    }
   },
@@ -583,6 +588,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Iziz work sheet wB",
     "views": 9
    }
   },
@@ -631,6 +637,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Iziz work sheet wC",
     "views": 15
    }
   }

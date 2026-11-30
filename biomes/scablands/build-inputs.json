@@ -4,7 +4,7 @@
   "build.py": {
    "inputs": {
     "biomes/nsemiarid/PORT.md": "becc67cd6683965969704e5d54728f55fa507388999a30435601ef5c6251bb5d",
-    "biomes/nsemiarid/build.py": "4ac79266029064bbd115bae69835c5fde214c67b6103ffe812c66fb7766bc398",
+    "biomes/nsemiarid/build.py": "c5fc67dfabad81d16d186380be2fc4e0580602260670dd76c060e6128629221c",
     "biomes/nsemiarid/src/00-head.html": "bbcd8a810a84dcb11b165552181c6a1cf5a078f6c2cd6c48d54ce957c22a5a88",
     "biomes/nsemiarid/src/45-host-scene.js": "29dd8ca0268ebdfa3154a333a983807ce42ea69da8df344405a205e74925466f",
     "biomes/nsemiarid/src/45c-host-ground.js": "e1f96e90bca3099b8769a9c4f8943c95f85e54a1096f84db8b783c1421306d3f",
@@ -17,7 +17,7 @@
     "biomes/nsemiarid/src/87-host-far.js": "8a20ed1b7533e13b39ef572744ef0c9286dea4ed78509461eb9ef241b9812125",
     "biomes/nsemiarid/src/88-host-build.js": "dce2a1195042c1fa56afbb093fb84fc60e19c49e9a3e82bffc726b0f132554bd",
     "biomes/nsemiarid/src/89-host-sky.js": "11ef01f706b30115842cac6382582d98111cb4c08f2447debd5fe6d2121b7506",
-    "biomes/nsemiarid/src/89b-host-atmos.js": "84a0bfc690148d78ee19ccfb2554269bf82a462ee91531f94190b892288c0d5f",
+    "biomes/nsemiarid/src/89b-host-atmos.js": "18cdec40a5e1db63177f7afc8af7fd9d02537631cc0c67242aba7cbf73bb0595",
     "biomes/nsemiarid/src/89c-host-seeds.js": "f3247d6cb02dd46b64872f87b932858d618c144480db537c6f8ab7359fddbb20",
     "biomes/nsemiarid/src/98-host-checks.js": "d92671d0e5e84417d21dc0f6357b121ce0e649e474d3d1dea2f0fb4b7af90f54",
     "biomes/nsemiarid/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
@@ -25,10 +25,8 @@
     "biomes/nsemiarid/tex/bark.alien.albedo.webp": "4869d989fca0d5bfb81014c015ca8ccbbdf21661777afffda3397420acd15391",
     "biomes/nsemiarid/tex/bark.furrowed.albedo.webp": "5e47bc8aa35223e2214afe2c676126c7017b9f30b68ef4c263444629d191afb2",
     "biomes/nsemiarid/tex/bark.gnarled.albedo.webp": "ec6f1658d450df055972132936c81c8d34ca9a4144af9abcb8c1c2efce176117",
-    "biomes/nsemiarid/tex/bark.plane.albedo.webp": "7432f4ba2ebb91a9997fe9f4868167e311a249d8964ea5cc35fc605539243617",
     "biomes/nsemiarid/tex/bark.poplar.albedo.webp": "c230ce959a5a79c2438e3f9a5eabe717f51cc792e12dba4a60f03c873b7fcbc0",
     "biomes/nsemiarid/tex/bark.smooth.albedo.webp": "28aec680511942545395b44c5de7971d53d6dcf0ca7e05d322dc9c23f3a575a4",
-    "biomes/nsemiarid/tex/card.saltbush.albedo.webp": "94ac5dce8505a685dd0960c59e43e2fe89f0a71c1d85554b1c9ceb01424facda",
     "biomes/nsemiarid/tex/card.seabuckthorn.albedo.webp": "3f36037c7edbc25d298d07d532c51d7fe67ff8ab99850a093ccd52f173e96282",
     "biomes/nsemiarid/tex/ground.basalt.albedo.webp": "c1013a346a1a56a50c6f5900d143d3756b9df1a34f5ae923049c4391201b070c",
     "biomes/nsemiarid/tex/ground.crust.albedo.webp": "1e9ffa02d03ec3bfd2f18adf940cb8c8bfc7d7ada20e79d870b2e0ebc36df933",
@@ -39,7 +37,6 @@
     "biomes/nsemiarid/tex/ground.steppe.albedo.webp": "1b5b6ca9aa97b0b567df0ffb287c8fe6590deec0e4d2836c50006b4877934bc7",
     "biomes/nsemiarid/tex/ground.withered.albedo.webp": "52b7dc22afdb6a0ebab98b7b7c7b0eff2d9e42ffc887d80e956cab637de8d7c1",
     "biomes/nsemiarid/tex/leaf.blossom.albedo.webp": "5273155a321913dd5358a1bcc15fefba533cbf3d850c85eb8806c6871bd87de9",
-    "biomes/nsemiarid/tex/leaf.broom.albedo.webp": "adebcf5ed2bad153cc0297ac1e1d41d04bbcca9af789d47baf11903e447a146a",
     "biomes/nsemiarid/tex/leaf.fin.albedo.webp": "85d583aa8bc778473d5bac969dd3bbe68b861e6d829fa97e8966691982bca292",
     "biomes/nsemiarid/tex/leaf.lobed.albedo.webp": "41539bfa1f3622e69d79ba5e3419a719aa90a9b2dbda8ae1971766378b4398c0",
     "biomes/nsemiarid/tex/leaf.pappus.albedo.webp": "9292b4ae4146a57d3001a4ecb51c5943b18b0f11149beebeba78cb7b9d71934d",
@@ -60,6 +57,7 @@
     "biomes/scablands/KNOWN_ISSUES.md": "487e75b803438502fe493b00fe94f5e34288a5271ebfba2178838fbdd6640594",
     "biomes/scablands/PORT.md": "b071bae017495ba5ff22c6cc57dbe6027bbe8789c892f74f03a079daa92b2e1d",
     "biomes/scablands/build.py": "1ade766c8d6b53e0ca06cb2c1195daf15e3764bcbc7dbccbe3e7bd4e4d42445d",
+    "biomes/scablands/page-packs.json": "6b5b0576db5ed6a5bde8585b0ec337fbc8676f20de48cb43fd35e3492e1f4c01",
     "biomes/scablands/src/45b-host-stage.js": "9500a434c1c3278fe6d80c3cb221283981f10059d08f4f6bb4ff09f88cd44623",
     "biomes/scablands/src/72-biome-scablands-pools.js": "912b9acce3e94b34a92ba8b67f540c77e99ea7475e04e3658973e37495aa8df0",
     "biomes/scablands/src/87-host-erratics.js": "2796b4b11c9fc10718edbc76be56d4e69768d3aa671345e0918765d9a314949e",
@@ -95,7 +93,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -103,7 +101,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -131,7 +129,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -167,7 +165,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/nsemiarid/src": "173e5867262fc2c4f83ebbbda13dbac2133fb9f4aa188ffb045de92fc885b6fb",
@@ -177,10 +176,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/coulee.html": "e8d0acde729594bea6278630cc5163d0684097316c92eaa17fca729a34620ac7"
+    "biomes/scablands/dist/coulee.html": "307f8ecfcbe751ffc331683d13775564444a7522f4ccbd52a6df0266da784635"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/coulee.html": "e8d0acde729594bea6278630cc5163d0684097316c92eaa17fca729a34620ac7"
+    "biomes/scablands/dist/coulee.html": "307f8ecfcbe751ffc331683d13775564444a7522f4ccbd52a6df0266da784635"
    }
   },
   "build.py --station highline": {
@@ -188,7 +187,7 @@
     "biomes/dambasins/src/50-db-wrecks.js": "6ba03e5692c6c2a38ee2f218b249fc3f6a7667dd45649d41561cb15b5fd9fba7",
     "biomes/dambasins/src/52-db-flotsam.js": "71cd796992e0c4e31a34614ec6343b7e76ca0a06ba72c697179f15a906326a76",
     "biomes/nsemiarid/PORT.md": "becc67cd6683965969704e5d54728f55fa507388999a30435601ef5c6251bb5d",
-    "biomes/nsemiarid/build.py": "4ac79266029064bbd115bae69835c5fde214c67b6103ffe812c66fb7766bc398",
+    "biomes/nsemiarid/build.py": "c5fc67dfabad81d16d186380be2fc4e0580602260670dd76c060e6128629221c",
     "biomes/nsemiarid/src/00-head.html": "bbcd8a810a84dcb11b165552181c6a1cf5a078f6c2cd6c48d54ce957c22a5a88",
     "biomes/nsemiarid/src/45-host-scene.js": "29dd8ca0268ebdfa3154a333a983807ce42ea69da8df344405a205e74925466f",
     "biomes/nsemiarid/src/45c-host-ground.js": "e1f96e90bca3099b8769a9c4f8943c95f85e54a1096f84db8b783c1421306d3f",
@@ -201,7 +200,7 @@
     "biomes/nsemiarid/src/87-host-far.js": "8a20ed1b7533e13b39ef572744ef0c9286dea4ed78509461eb9ef241b9812125",
     "biomes/nsemiarid/src/88-host-build.js": "dce2a1195042c1fa56afbb093fb84fc60e19c49e9a3e82bffc726b0f132554bd",
     "biomes/nsemiarid/src/89-host-sky.js": "11ef01f706b30115842cac6382582d98111cb4c08f2447debd5fe6d2121b7506",
-    "biomes/nsemiarid/src/89b-host-atmos.js": "84a0bfc690148d78ee19ccfb2554269bf82a462ee91531f94190b892288c0d5f",
+    "biomes/nsemiarid/src/89b-host-atmos.js": "18cdec40a5e1db63177f7afc8af7fd9d02537631cc0c67242aba7cbf73bb0595",
     "biomes/nsemiarid/src/89c-host-seeds.js": "f3247d6cb02dd46b64872f87b932858d618c144480db537c6f8ab7359fddbb20",
     "biomes/nsemiarid/src/98-host-checks.js": "d92671d0e5e84417d21dc0f6357b121ce0e649e474d3d1dea2f0fb4b7af90f54",
     "biomes/nsemiarid/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
@@ -209,11 +208,9 @@
     "biomes/nsemiarid/tex/bark.alien.albedo.webp": "4869d989fca0d5bfb81014c015ca8ccbbdf21661777afffda3397420acd15391",
     "biomes/nsemiarid/tex/bark.furrowed.albedo.webp": "5e47bc8aa35223e2214afe2c676126c7017b9f30b68ef4c263444629d191afb2",
     "biomes/nsemiarid/tex/bark.gnarled.albedo.webp": "ec6f1658d450df055972132936c81c8d34ca9a4144af9abcb8c1c2efce176117",
-    "biomes/nsemiarid/tex/bark.plane.albedo.webp": "7432f4ba2ebb91a9997fe9f4868167e311a249d8964ea5cc35fc605539243617",
     "biomes/nsemiarid/tex/bark.poplar.albedo.webp": "c230ce959a5a79c2438e3f9a5eabe717f51cc792e12dba4a60f03c873b7fcbc0",
     "biomes/nsemiarid/tex/bark.smooth.albedo.webp": "28aec680511942545395b44c5de7971d53d6dcf0ca7e05d322dc9c23f3a575a4",
     "biomes/nsemiarid/tex/card.saltbush.albedo.webp": "94ac5dce8505a685dd0960c59e43e2fe89f0a71c1d85554b1c9ceb01424facda",
-    "biomes/nsemiarid/tex/card.seabuckthorn.albedo.webp": "3f36037c7edbc25d298d07d532c51d7fe67ff8ab99850a093ccd52f173e96282",
     "biomes/nsemiarid/tex/ground.basalt.albedo.webp": "c1013a346a1a56a50c6f5900d143d3756b9df1a34f5ae923049c4391201b070c",
     "biomes/nsemiarid/tex/ground.crust.albedo.webp": "1e9ffa02d03ec3bfd2f18adf940cb8c8bfc7d7ada20e79d870b2e0ebc36df933",
     "biomes/nsemiarid/tex/ground.grass.albedo.webp": "4704f989bd0220ca3f92ae01f079a877eabb6a8bef60b740548407545b40bce3",
@@ -225,7 +222,6 @@
     "biomes/nsemiarid/tex/leaf.blossom.albedo.webp": "5273155a321913dd5358a1bcc15fefba533cbf3d850c85eb8806c6871bd87de9",
     "biomes/nsemiarid/tex/leaf.broom.albedo.webp": "adebcf5ed2bad153cc0297ac1e1d41d04bbcca9af789d47baf11903e447a146a",
     "biomes/nsemiarid/tex/leaf.fin.albedo.webp": "85d583aa8bc778473d5bac969dd3bbe68b861e6d829fa97e8966691982bca292",
-    "biomes/nsemiarid/tex/leaf.lobed.albedo.webp": "41539bfa1f3622e69d79ba5e3419a719aa90a9b2dbda8ae1971766378b4398c0",
     "biomes/nsemiarid/tex/leaf.pappus.albedo.webp": "9292b4ae4146a57d3001a4ecb51c5943b18b0f11149beebeba78cb7b9d71934d",
     "biomes/nsemiarid/tex/leaf.poplar.albedo.webp": "1cf77cda2d76ce2416ecd080e586a5dad0889384fc790c524760aad1559039e7",
     "biomes/nsemiarid/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
@@ -244,6 +240,7 @@
     "biomes/scablands/KNOWN_ISSUES.md": "487e75b803438502fe493b00fe94f5e34288a5271ebfba2178838fbdd6640594",
     "biomes/scablands/PORT.md": "b071bae017495ba5ff22c6cc57dbe6027bbe8789c892f74f03a079daa92b2e1d",
     "biomes/scablands/build.py": "1ade766c8d6b53e0ca06cb2c1195daf15e3764bcbc7dbccbe3e7bd4e4d42445d",
+    "biomes/scablands/page-packs.json": "6b5b0576db5ed6a5bde8585b0ec337fbc8676f20de48cb43fd35e3492e1f4c01",
     "biomes/scablands/src/72-biome-scablands-pools.js": "912b9acce3e94b34a92ba8b67f540c77e99ea7475e04e3658973e37495aa8df0",
     "biomes/scablands/src/87-host-erratics.js": "2796b4b11c9fc10718edbc76be56d4e69768d3aa671345e0918765d9a314949e",
     "biomes/scablands/src/87a-host-pools.js": "76056360e4e763bd85f298ac9507bb20a638817a3f939ab9fc2a797a8d0d2401",
@@ -279,7 +276,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -287,7 +284,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -316,7 +313,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -348,7 +345,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/nsemiarid/src": "173e5867262fc2c4f83ebbbda13dbac2133fb9f4aa188ffb045de92fc885b6fb",
@@ -359,17 +357,17 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/highline.html": "12cafdd063c0dcfc84b7233ae72ce58b9db4c063e76ca75965c9fb39a4ae507d"
+    "biomes/scablands/dist/highline.html": "5a45bd5b3c94ae49f2902af6d072b406b79cab0547dafb6e8c5cce90af7bb946"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/highline.html": "12cafdd063c0dcfc84b7233ae72ce58b9db4c063e76ca75965c9fb39a4ae507d"
+    "biomes/scablands/dist/highline.html": "5a45bd5b3c94ae49f2902af6d072b406b79cab0547dafb6e8c5cce90af7bb946"
    }
   },
   "build.py --station highline-nw": {
    "inputs": {
     "biomes/dambasins/src/52-db-flotsam.js": "71cd796992e0c4e31a34614ec6343b7e76ca0a06ba72c697179f15a906326a76",
     "biomes/nsemiarid/PORT.md": "becc67cd6683965969704e5d54728f55fa507388999a30435601ef5c6251bb5d",
-    "biomes/nsemiarid/build.py": "4ac79266029064bbd115bae69835c5fde214c67b6103ffe812c66fb7766bc398",
+    "biomes/nsemiarid/build.py": "c5fc67dfabad81d16d186380be2fc4e0580602260670dd76c060e6128629221c",
     "biomes/nsemiarid/src/60-biome-nsemiarid-floor.js": "c1c127a72181e722b0a3986d4a60c5d06be03555fc98799691418cfef79fdc44",
     "biomes/nsemiarid/src/70-biome-nsemiarid.js": "7fd233ff843885d19133072ed3af5ef04628b36177c9d2c1275c8c17a62721d4",
     "biomes/nwlowlands/PORT.md": "bd4fb7645798c6a8f98fd244bdd492d5aa941e7591103d56cb51e11b0e0f3c88",
@@ -377,26 +375,21 @@
     "biomes/nwlowlands/src/00-head.html": "2a65aa42840bfa2401a1e2eb1f3c7d4ec086c808b4281cdc4dc067a98c51db22",
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
     "biomes/nwlowlands/src/52-biome-nwlowlands-library.js": "55dc5b3e3ddf929209b0fdabb788f30b4453585a35fe75f3473066ef845b9b29",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "4d28afa5e508070571aaa01b7bb9d0f0a45bc39f378958d19e48477c71911ff4",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
     "biomes/nwlowlands/src/57-biome-nwlowlands-overlay.js": "b60cfafe83c726dda3aaf608c32cdc52b2bf6ca4131e333050726845dff103e3",
     "biomes/nwlowlands/src/60-biome-nwlowlands-floor.js": "34d677fc1c928abac1c51fabb3c2f1beb257c8466321b1cf981ce859ede03422",
-    "biomes/nwlowlands/src/65-biome-nwlowlands-dress.js": "213e3054c2b20ebef9f42c4784fa3a7f39238afa8c94ca0a57a0c35e95c01117",
+    "biomes/nwlowlands/src/65-biome-nwlowlands-dress.js": "4618eedd719ad77fe3cac9cef9b94747066e108af5a52c5b9ee8e369d7dc2388",
     "biomes/nwlowlands/src/70-biome-nwlowlands.js": "099c64e24473674c8ba89f2158f4ac542977a3221b0eeead7aa4095685cf46c0",
     "biomes/nwlowlands/src/87k-host-kin.js": "1741822704fd3e9892e62fcc5dc747874347950a3282f4f860ec7404f7c425d9",
     "biomes/nwlowlands/src/89a-host-atmos.js": "77cd8916e3b16124146af0da68942a470456847d1a0d31185b3072033b6df949",
     "biomes/nwlowlands/src/99-tail.html": "65abfb642de580808a65c6ec8bf3bc2c410397558a5ac28e825accdb7c590d3b",
-    "biomes/nwlowlands/tex/beard.albedo.webp": "5e39c527ac293c9aa5b428b274756aecb7c5b8dc0ba609d9d6d86396ebde5db8",
-    "biomes/nwlowlands/tex/bigfrond.albedo.webp": "3fe28e79714072b2df39421ec7c9789a225b1d438dcda96a23c131984d9bc9c2",
     "biomes/nwlowlands/tex/bk.birch.albedo.webp": "ec2be11261aa27b7a978730017c07396c32e4f9eebf46c760bfe44ae20001111",
     "biomes/nwlowlands/tex/bk.bluegum.albedo.webp": "ff6952678d36c90cc74dc78f82a990e8f7404e7d4d627e201429ec34776fcab0",
     "biomes/nwlowlands/tex/bk.char.albedo.webp": "b02774304b4a58d2e05a852fa96e031e458d050ef9ac1225bcc39772ba90e59b",
-    "biomes/nwlowlands/tex/bk.fern.albedo.webp": "ce342b077688f8add82c8c410de57acd10764cb2b4a8c179cb8bb07ac638b8c1",
     "biomes/nwlowlands/tex/bk.fibre.albedo.webp": "89a81e956750b93fe6215052783e484c2ca2d11bdbabf6712ed0cf47e39bf3c9",
     "biomes/nwlowlands/tex/bk.ghost.albedo.webp": "f63e93d12f2bc7e9c45495b21c6a30c846d69f26aea62b5ee9276e79cf73ac22",
     "biomes/nwlowlands/tex/bk.paper.albedo.webp": "2c01ac856581c44a1b10c446bf7ed67f7a332024192d00e19c3524dda20744f4",
     "biomes/nwlowlands/tex/bk.plate.albedo.webp": "5a7ff429831eb325b5b8f50b6002742d9bb98488e80cc4229eb107fb24c4eaba",
-    "biomes/nwlowlands/tex/bk.ring.albedo.webp": "937670f0445fb27b5999714206b491be62465d1d8ca4a7fec0c58c1b3e726497",
-    "biomes/nwlowlands/tex/bk.silver.albedo.webp": "e6867871a5ad5e5699ac5f909268bef0236d8d8377512ded3c822b63a961dc73",
     "biomes/nwlowlands/tex/bk.smooth.albedo.webp": "83f953a74a5a14e967ed0387788e53cf087bae0af3e7e422dc2ed9f77f943f5a",
     "biomes/nwlowlands/tex/bloom.albedo.webp": "6888f72a14f41be0f769ccb5d24f70df8cc64c9b8fdffc8dd79dd8f1ced0492a",
     "biomes/nwlowlands/tex/blossom.albedo.webp": "adb3cda1b48b8a3074ffb63f5f95909aa00d102349a6c2728bcaf353953eb67d",
@@ -411,7 +404,6 @@
     "biomes/nwlowlands/tex/grass.albedo.webp": "2546babed64418126510128f9008a186459bc644d73888951bd25861694d6e0c",
     "biomes/nwlowlands/tex/ground.lawn.albedo.webp": "70da23bbbed76d6167771a520fe83b962bb28724d434e7db1b739ea2477d9991",
     "biomes/nwlowlands/tex/ground.rainfloor.albedo.webp": "ad91aa4c6f90ea1455c2218d5a2cdf4c53d22603c21188e7f0958b2e5958de0d",
-    "biomes/nwlowlands/tex/groundBurn.albedo.webp": "d76f6018241414d7310a8e146db68ddf29a303db959ad90cf14d482539264078",
     "biomes/nwlowlands/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/nwlowlands/tex/groundDry.albedo.webp": "2796e520848948d49b11342e49c3483c0d8e9c2077ed88c21b311aeff891fe10",
     "biomes/nwlowlands/tex/groundGravel.albedo.webp": "8c8c1d2fe69aa0be2f82dda846889ef3e0e757a7cade6ef06213979638763c8e",
@@ -419,23 +411,14 @@
     "biomes/nwlowlands/tex/groundSand.albedo.webp": "c827626bbeee80619681498eefab9c645d35110b53fc044a24aacacc4ec9e634",
     "biomes/nwlowlands/tex/hang.albedo.webp": "1691b946817c6c66d8dcf60d63e0121b27eb42a0cf20bcfddefdfa7d4a2d48e5",
     "biomes/nwlowlands/tex/hang1.albedo.webp": "60a68bfe3bd717b14c395dec42eed6c1917742d68f97a95e10f4b8c966244444",
-    "biomes/nwlowlands/tex/heart.albedo.webp": "2b74de57205b08f1353c4dee1e9ba590e0bfdff60b69d295cd43f7761f5c769b",
     "biomes/nwlowlands/tex/lance.albedo.webp": "1e096b80fd8dd425c6b8cf6e697deb8862db5399b3bb5fb463c2b9b199af6ee4",
     "biomes/nwlowlands/tex/lupin.albedo.webp": "3a15b9cc7c15c472ca843f456b274bf70db94d5ff7537eef5fcb4ae06ae3e63b",
     "biomes/nwlowlands/tex/moss.albedo.webp": "a7f6f2b28e036351e8ef54b868a1e2c923dfe78ca298cc90521471671fcb213c",
     "biomes/nwlowlands/tex/needle.albedo.webp": "06cd7710903d204f3626bc0fa96b50cd8c45e40e9cc07c9836e1afa9e6ffd153",
-    "biomes/nwlowlands/tex/oakleaf.albedo.webp": "e458f1a886f01fad0644faab33ae841715291063ac9ac16f8d2c998576858306",
     "biomes/nwlowlands/tex/pack.json": "528eed19c67ef4e33c7701d7ec06d31ddea69ab689ff66fc87170ddf5eb93ce7",
-    "biomes/nwlowlands/tex/palmfrond.albedo.webp": "e681ca5afe98839c15d92d051c28457af2f9d7a99d62ae8b245cfe2e75135780",
     "biomes/nwlowlands/tex/pen.albedo.webp": "701cb84cfcbf35ad5f3a67eb235a7bb70c78c0bc5def2e63dcb8f2f12f88541f",
-    "biomes/nwlowlands/tex/reed.albedo.webp": "997b85eef594e0ae977942b70bbde01277d6c91136b78e5ede2492636c80cc1a",
-    "biomes/nwlowlands/tex/rock.albedo.webp": "a9f3e7f26f7bb8224a46c818922ac1e71273d73847d09f09e062eac3e3c28983",
-    "biomes/nwlowlands/tex/rockMarl.albedo.webp": "626747c88be36e5593fd0878b1e113df049b2e220b18b6600ba41e0056afb96a",
     "biomes/nwlowlands/tex/shrub.albedo.webp": "004b89cc9331640bfb07ad79040aecfd52d917200739a71d680bfb938f15640d",
     "biomes/nwlowlands/tex/spike.albedo.webp": "42bce317540e9962fdb732b095ab6400551dc4b2851b582dc8ca54e9c9c4c4a1",
-    "biomes/nwlowlands/tex/towerConcrete.albedo.webp": "173b337c32701955c385f5e33d756ba00a12e711893f6f1e77471589de524106",
-    "biomes/nwlowlands/tex/towerConcrete.normal.webp": "268a9498ddd484cbe45cdc02229d54007d359aeb0124ee5cb1300abdcfda8dbb",
-    "biomes/nwlowlands/tex/towerConcrete.rough.webp": "a0ec86df71d78b882b380b5019a6191485377aa642752eb6203ed75e06a9f64d",
     "biomes/nwlowlands/tex/towerRust.albedo.webp": "ffc2bca001a92e0af371bb33ad6030a21ff0b870b3bbd5437ad4262258b6d092",
     "biomes/nwlowlands/tex/towerRust.normal.webp": "c83065f15a75b1b271c3408beb51062e72ce1e2be13f6c7039d9186afc34140f",
     "biomes/nwlowlands/tex/towerRust.rough.webp": "edeba0669de5dd3f5498cb1d26748a6fbf0f2fdef8413ba81687074aa34473e4",
@@ -447,7 +430,7 @@
     "biomes/scablands/KNOWN_ISSUES.md": "487e75b803438502fe493b00fe94f5e34288a5271ebfba2178838fbdd6640594",
     "biomes/scablands/PORT.md": "b071bae017495ba5ff22c6cc57dbe6027bbe8789c892f74f03a079daa92b2e1d",
     "biomes/scablands/build.py": "1ade766c8d6b53e0ca06cb2c1195daf15e3764bcbc7dbccbe3e7bd4e4d42445d",
-    "biomes/scablands/page-packs.json": "9257570417cd741ee9a171e2a74e165e17132fde54b8450a4723a37789374ca9",
+    "biomes/scablands/page-packs.json": "6b5b0576db5ed6a5bde8585b0ec337fbc8676f20de48cb43fd35e3492e1f4c01",
     "biomes/scablands/src/72-biome-scablands-pools.js": "912b9acce3e94b34a92ba8b67f540c77e99ea7475e04e3658973e37495aa8df0",
     "biomes/scablands/src/87-host-erratics.js": "2796b4b11c9fc10718edbc76be56d4e69768d3aa671345e0918765d9a314949e",
     "biomes/scablands/src/87a-host-pools.js": "76056360e4e763bd85f298ac9507bb20a638817a3f939ab9fc2a797a8d0d2401",
@@ -484,7 +467,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -492,7 +475,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -523,7 +506,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -563,7 +546,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/nsemiarid/src": "173e5867262fc2c4f83ebbbda13dbac2133fb9f4aa188ffb045de92fc885b6fb",
@@ -574,10 +557,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/highline-nw.html": "9f8a4374648c466d6a99024f5fae52aa7af2d9e282e69c0221453f244ab244aa"
+    "biomes/scablands/dist/highline-nw.html": "505ee26c46605d1ad2dfbc6aed4ca9ece7ff1739b51fe9d9098f3a2fa23fd562"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/highline-nw.html": "9f8a4374648c466d6a99024f5fae52aa7af2d9e282e69c0221453f244ab244aa"
+    "biomes/scablands/dist/highline-nw.html": "505ee26c46605d1ad2dfbc6aed4ca9ece7ff1739b51fe9d9098f3a2fa23fd562"
    }
   }
  }

@@ -61,7 +61,7 @@
     "biomes/shighlands/tex/pack.json": "d250aadae7e3e993ce04eb7c3f4bc5681ca581d7abc74d231cd59b0b303ede84",
     "biomes/swlowlands/src/50-biome-swlowlands-species.js": "5eabf2e3ed6446ee1d29afda6c777f9b0e946fc79d0f844a28579b4f104aa3cf",
     "biomes/swlowlands/src/52-biome-swlowlands-library.js": "e59d37bd8ae5902227982186b674bc0f785cf248d60835ef5bf629306e9f6278",
-    "biomes/swlowlands/src/55-biome-swlowlands-trees.js": "09f26c68456db4077a8e3b80228195842621107be34af23d4fbbc87df2a4c5ff",
+    "biomes/swlowlands/src/55-biome-swlowlands-trees.js": "755920e60a593bc3f2d697aa44b4c54ff1d552f1b1e859d9f852f7d5b7a92b4f",
     "biomes/swlowlands/tex/bk.cork.albedo.webp": "a0c96be85e591ce1a96db9a09529ae00a7bbc8925488266d1f19cde33733e538",
     "biomes/swlowlands/tex/bk.furrow.albedo.webp": "8b60b67c5d1805ab68f1fa648f956ef5d5bef54dbfb6403b3e653c748b36e616",
     "biomes/swlowlands/tex/bk.pale.albedo.webp": "f582ce588ffeb8735d5b9c0f74209cc3ae0d19212f1765ea40978a82469f18a7",
@@ -158,7 +158,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "7947a06bdf4c65c6b3e74877b1a664c354dd6601aa56d97b0d1df2e4843fe501"
    },
    "listings": {
     "biomes/riftrim/src": "3092de973855f2b53de0bde9a3943848d1776fc420995dadfa41ab1bbfdaa8d4",
@@ -166,10 +166,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/riftrim/dist/riftrim.html": "7fc74629e5badaf16cb97fcf14903b312d59b4ba09cfa88dc8530b5b9037cc7d"
+    "biomes/riftrim/dist/riftrim.html": "2f8175f0cb39386b4e86a78816f5128f15a6d0f06491d33bc8fc311ed95ba5a9"
    },
    "outputs_raw": {
-    "biomes/riftrim/dist/riftrim.html": "7fc74629e5badaf16cb97fcf14903b312d59b4ba09cfa88dc8530b5b9037cc7d"
+    "biomes/riftrim/dist/riftrim.html": "2f8175f0cb39386b4e86a78816f5128f15a6d0f06491d33bc8fc311ed95ba5a9"
    }
   },
   "build.py --station barrens": {
@@ -327,7 +327,7 @@
     "biomes/riftrim/KNOWN_ISSUES.md": "63d761d3c163102c8eee2c69689d44fdb530a1e45fa992c5d5939ab8c17efa92",
     "biomes/riftrim/PORT.md": "15dbf92f6a1e9631efe587ce1b1cf0423d1a17c7ec6c825d8daa4950fe6b47bd",
     "biomes/riftrim/build.py": "167b88e3fba59a95b26951ff51affc23079b216fa65bc4a3bf74a3f578c7ff90",
-    "biomes/riftrim/page-packs.json": "f2ba2b8e0a9fe2469bbf27f9ee86cd39e1bd3eff6c5316acd5f33f400187d6ca",
+    "biomes/riftrim/page-packs.json": "7bd7bc8ce56fc77a6f83964b1d7e65db70f82d6ab2d8ed7fd79f7b28060145f6",
     "biomes/riftrim/src/00-head.html": "b3ce5d0b20cf83f4621be4cb4ca416bd8207244cf2f52647e22d8d89909f644a",
     "biomes/riftrim/src/44v-host-landlib.js": "93f2e6c5d9c104a6fe96fe8dc221dd3f1eb6ce5e2d0e7c3b9de8fc5913288dcf",
     "biomes/riftrim/src/45-host-stage.js": "fa1b1731f64cd6fa32428ca80842e68245267a89093aed2f867a491f9035b312",
@@ -348,49 +348,27 @@
     "biomes/riftrim/stations/fowlers/84f-host-fellgang.js": "388911448dac205231290e60ccee4318c13fead09881c3bd5486ead5701dbff5",
     "biomes/riftrim/stations/fowlers/89b-host-fowlers.js": "4278ab70580e15f2eecbefe9ae2bb391a7b3fef8417bc6a438ae69b03b794700",
     "biomes/riftrim/stations/fowlers/station.json": "7adecae5d079bb50235b64751b7329e967217ce3f1d76433980872f1633fcba9",
-    "biomes/riftrim/tex/anemone.albedo.webp": "6c744774da5a06c54aae9fc38847700e740c3cecf6f67c0fe96a6e719ba342e0",
     "biomes/riftrim/tex/barkB.albedo.webp": "79d9337cce99580f8111e009b3df6b67d938f4bf9a52bd13afa247a53e81e0bb",
     "biomes/riftrim/tex/barkF.albedo.webp": "aa66a9effe7f327cb62a94d4b4c9a91c9548b5689995da6cdb73072d9a1a5df4",
     "biomes/riftrim/tex/barkL.albedo.webp": "6b9175f5c094cdfe61140757f7f359ebd769c165bd6d3d7d1dbe726a5be282a2",
     "biomes/riftrim/tex/barkM.albedo.webp": "aa66a9effe7f327cb62a94d4b4c9a91c9548b5689995da6cdb73072d9a1a5df4",
     "biomes/riftrim/tex/bell.albedo.webp": "ab1783a6762c45fd0b3556b80e235a9613ef0c33243375e315883cc683145cf0",
-    "biomes/riftrim/tex/bellC.albedo.webp": "6fc5fa5c82d9d3ab16a356f9b793a10369a1f08480e1041a2838d6ba6f8ee693",
     "biomes/riftrim/tex/berry.albedo.webp": "b8fca8202682348d6fde680f8f3a912866e1ed6a99715cd5bcb4dcd7a89a26c7",
     "biomes/riftrim/tex/clad.albedo.webp": "e8b647d283ce760ca6c58d36591525eb428519761bf4121f6af0311d22231423",
-    "biomes/riftrim/tex/cotton.albedo.webp": "8df6a92f6b6d12812ee43b9fd0c866202a90786f2e7fa2e8703428caacf0b48a",
-    "biomes/riftrim/tex/crop.albedo.webp": "c98aa5e9ca85b977a27b036bcfd37cc22cea3e338254ea15222d2182e89d4353",
-    "biomes/riftrim/tex/cup.albedo.webp": "b232d217a0faf68f93656432d21c0a86f9fe057bec0e111aed7febc9ec8e8216",
-    "biomes/riftrim/tex/drip.albedo.webp": "3268a6902c3ec69acd66f131fdc808ad02b92adfb0c7daa6c48383cf24a24790",
     "biomes/riftrim/tex/fin.albedo.webp": "8cf591e341602ec639fe2dc5dced427ce91250d1992cf3b1d92516616675bee9",
-    "biomes/riftrim/tex/finM.albedo.webp": "2712ec94419cf16fc7c91dd6f39395b5c665d68f0b8b189532de6c9f0d1b9224",
     "biomes/riftrim/tex/grass.albedo.webp": "1c6bea28bcb10a6d44808af6ac9d29340e0c13c178febc30c63a01173ebe7e5b",
-    "biomes/riftrim/tex/ground.algal.albedo.webp": "576619ad10c1b04dfcb2e66be794f131689fcdc87d23800646dc2f20fc708114",
-    "biomes/riftrim/tex/ground.black.albedo.webp": "8720f5c60edbc303b515303210bc9abf48139b9833ea790cd60d5a4a9f85bba8",
     "biomes/riftrim/tex/ground.clad.albedo.webp": "0d7a82921a98363a2ce627ebe6d7e44b82e2a18cbaebd5818d0cfaf6f2571732",
-    "biomes/riftrim/tex/ground.field.albedo.webp": "fd61031e9588bbbcd0a0d39e322134fdbcfbf269f2e07b6b99ec46394573bfd6",
-    "biomes/riftrim/tex/ground.grass.albedo.webp": "2809034d61c8c3293936391857811a7504697e602f0973587480f744079fc024",
-    "biomes/riftrim/tex/ground.iris.albedo.webp": "9e3b1b8b233174ecc1459720d01544c653578ffb866d41644c0a51c6ba123c6b",
     "biomes/riftrim/tex/ground.lenswort.albedo.webp": "2db7d505fd4c5aec406bb1433f4315cc2879c716111945ff435fad0798cbd06e",
     "biomes/riftrim/tex/ground.lichen.albedo.webp": "e0df9a2c3a43eda0aace8464e90daa5fdbaa10b7ef8f8bd2c61de1f229cec13c",
     "biomes/riftrim/tex/ground.needles.albedo.webp": "58210d6557bcda356aa0861ff9b4e00ed5b2b6ec9b0b284cc4ed2904db6cb093",
-    "biomes/riftrim/tex/ground.peat.albedo.webp": "9772895c96a50300ac5b5b16f3a5835fb4250636cded806f3c47b52dffd72669",
-    "biomes/riftrim/tex/ground.snowalgae.albedo.webp": "5787387f9671224bfc5014039e0a6ccfecfdb5b893530455103ae24978738444",
-    "biomes/riftrim/tex/ground.sphagnum.albedo.webp": "d1726810262141cb19719b6ec999130f7e65d5bc8f2327b48ca833ef0dcb38b2",
     "biomes/riftrim/tex/ground.tundra.albedo.webp": "fdd7ae81065c51fb24a1896b90e4c6bd8c2cc012fdd45467fceb96d40bbed3d5",
     "biomes/riftrim/tex/groundDetail.albedo.webp": "ca1567ff07e071bdc35170f4484a1ccd88d730ad72e2b01e45b3e4c7b477ebbf",
     "biomes/riftrim/tex/heath.albedo.webp": "4d4b108ccf918fe84898e1c4b95278d16b24090a0c4948d18e582613b0d002a5",
-    "biomes/riftrim/tex/lantern.albedo.webp": "e907f33a58490da70a76e715b12fd4087d49da9885131bf8d1b507fe845186a9",
-    "biomes/riftrim/tex/lichenP.albedo.webp": "286c559bbce9fe04e39e09cf38ba3feecdcb8a417f4294364aaaaa91fee61a48",
     "biomes/riftrim/tex/lobe.albedo.webp": "b9484dc040c7b97743d670645b10c4e23d3696558db713d32de1cf111a314e0b",
-    "biomes/riftrim/tex/lobeA.albedo.webp": "2bd8a0cd8e98eb4dfa0d5ba7fe695235f837e78f2991c57fa3118b7853afbd26",
-    "biomes/riftrim/tex/membrane.albedo.webp": "2b6800b1d2f5f0187707be6cbf098d7382bfdd1e4601426071225e536e474e9a",
     "biomes/riftrim/tex/pack.json": "5649c9676391c21b229a89d5e7db0a2eaaf82e5773e88a0097e91d284a2837a8",
-    "biomes/riftrim/tex/rheum.albedo.webp": "eb8bbf0f42d562df4dd64dbf74cf0b6c8a8d55d378724bcd5576611c5b010539",
     "biomes/riftrim/tex/rock.albedo.webp": "3159eb2d057474c22ea88effffde5a000e955ed2c64a3ffd5850619d9a41e838",
-    "biomes/riftrim/tex/rosette.albedo.webp": "d2ea133238c7cc782ea8348e7ab3b8eda1d37566c8c7ee892b6bfe6020980cc8",
     "biomes/riftrim/tex/sedge.albedo.webp": "942b968c7cb1eb774c8e442a3e63fb41aa65826fb763dc143aa54c3be837411e",
     "biomes/riftrim/tex/tussock.albedo.webp": "e9543b310d7b6b4f27a515018f0158415161cad8e26bafc9834467cf3060887a",
-    "biomes/riftrim/tex/veil.albedo.webp": "914cfc1c0ca950d815ed4f5e9243caf6aca61ffc57a8dff0adeef01cc1ac3bff",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
@@ -406,7 +384,7 @@
     "core/atmos/fx/89-atmos-fx-snowcover.js": "ff67dc9f439bcc866244989e532c7b8a2ba02b6c87c220ab5b5b584ac1814d3d",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -414,7 +392,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -458,7 +436,7 @@
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/pueblo/10-pueblo-plan.js": "fb2e4d82ece0b0c2bc49878f8a1f7e836a951453ee3a7fad18ce1687677c1f38",
@@ -550,7 +528,7 @@
     "kits/tungang/tungang_bundle.py": "37355f0239e67135ecfa12580f3abc52859b34993be720cc7152127b7acaa382",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/riftrim/src": "3092de973855f2b53de0bde9a3943848d1776fc420995dadfa41ab1bbfdaa8d4",
@@ -559,10 +537,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/riftrim/dist/riftrim-fowlers.html": "2fb0cc04f1fc967321f2fe5b0516aa96729276cbcb319ebda29c99c58812a181"
+    "biomes/riftrim/dist/riftrim-fowlers.html": "2924757a98bb35ff930d3018b1ee3410125a86a21ad37fa1973e57acede25af5"
    },
    "outputs_raw": {
-    "biomes/riftrim/dist/riftrim-fowlers.html": "2fb0cc04f1fc967321f2fe5b0516aa96729276cbcb319ebda29c99c58812a181"
+    "biomes/riftrim/dist/riftrim-fowlers.html": "2924757a98bb35ff930d3018b1ee3410125a86a21ad37fa1973e57acede25af5"
    }
   },
   "build.py --station gorge": {
@@ -618,7 +596,7 @@
     "biomes/riftrim/tex/veil.albedo.webp": "914cfc1c0ca950d815ed4f5e9243caf6aca61ffc57a8dff0adeef01cc1ac3bff",
     "biomes/swlowlands/src/50-biome-swlowlands-species.js": "5eabf2e3ed6446ee1d29afda6c777f9b0e946fc79d0f844a28579b4f104aa3cf",
     "biomes/swlowlands/src/52-biome-swlowlands-library.js": "e59d37bd8ae5902227982186b674bc0f785cf248d60835ef5bf629306e9f6278",
-    "biomes/swlowlands/src/55-biome-swlowlands-trees.js": "09f26c68456db4077a8e3b80228195842621107be34af23d4fbbc87df2a4c5ff",
+    "biomes/swlowlands/src/55-biome-swlowlands-trees.js": "755920e60a593bc3f2d697aa44b4c54ff1d552f1b1e859d9f852f7d5b7a92b4f",
     "biomes/swlowlands/tex/bk.cork.albedo.webp": "a0c96be85e591ce1a96db9a09529ae00a7bbc8925488266d1f19cde33733e538",
     "biomes/swlowlands/tex/bk.furrow.albedo.webp": "8b60b67c5d1805ab68f1fa648f956ef5d5bef54dbfb6403b3e653c748b36e616",
     "biomes/swlowlands/tex/lance.albedo.webp": "1e096b80fd8dd425c6b8cf6e697deb8862db5399b3bb5fb463c2b9b199af6ee4",
@@ -714,7 +692,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "7947a06bdf4c65c6b3e74877b1a664c354dd6601aa56d97b0d1df2e4843fe501"
    },
    "listings": {
     "biomes/riftrim/src": "3092de973855f2b53de0bde9a3943848d1776fc420995dadfa41ab1bbfdaa8d4",
@@ -722,10 +700,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/riftrim/dist/riftrim-gorge.html": "07ace990e7f06553866ddf737d1bb0d8d220a61dee25dded63bf7ef180f1e2ca"
+    "biomes/riftrim/dist/riftrim-gorge.html": "da25b494ab34a06c1292f8d6d52f88abbfabf90111caf4be1853c42fba22c0fc"
    },
    "outputs_raw": {
-    "biomes/riftrim/dist/riftrim-gorge.html": "07ace990e7f06553866ddf737d1bb0d8d220a61dee25dded63bf7ef180f1e2ca"
+    "biomes/riftrim/dist/riftrim-gorge.html": "da25b494ab34a06c1292f8d6d52f88abbfabf90111caf4be1853c42fba22c0fc"
    }
   },
   "build.py --station hearths": {
@@ -1041,7 +1019,7 @@
     "biomes/riftrim/KNOWN_ISSUES.md": "63d761d3c163102c8eee2c69689d44fdb530a1e45fa992c5d5939ab8c17efa92",
     "biomes/riftrim/PORT.md": "15dbf92f6a1e9631efe587ce1b1cf0423d1a17c7ec6c825d8daa4950fe6b47bd",
     "biomes/riftrim/build.py": "167b88e3fba59a95b26951ff51affc23079b216fa65bc4a3bf74a3f578c7ff90",
-    "biomes/riftrim/page-packs.json": "f2ba2b8e0a9fe2469bbf27f9ee86cd39e1bd3eff6c5316acd5f33f400187d6ca",
+    "biomes/riftrim/page-packs.json": "7bd7bc8ce56fc77a6f83964b1d7e65db70f82d6ab2d8ed7fd79f7b28060145f6",
     "biomes/riftrim/src/00-head.html": "b3ce5d0b20cf83f4621be4cb4ca416bd8207244cf2f52647e22d8d89909f644a",
     "biomes/riftrim/src/44v-host-landlib.js": "93f2e6c5d9c104a6fe96fe8dc221dd3f1eb6ce5e2d0e7c3b9de8fc5913288dcf",
     "biomes/riftrim/src/45-host-stage.js": "fa1b1731f64cd6fa32428ca80842e68245267a89093aed2f867a491f9035b312",
@@ -1063,48 +1041,22 @@
     "biomes/riftrim/stations/icecut/89b-host-icecut.js": "a4c8fc160078f107c7f59c312a14369df22747557ad15b419a25c074addbf83f",
     "biomes/riftrim/stations/icecut/station.json": "977610d5dd289eb773899a394b50098335dd3b0bf074238d5e72301e09192543",
     "biomes/riftrim/tex/anemone.albedo.webp": "6c744774da5a06c54aae9fc38847700e740c3cecf6f67c0fe96a6e719ba342e0",
-    "biomes/riftrim/tex/barkB.albedo.webp": "79d9337cce99580f8111e009b3df6b67d938f4bf9a52bd13afa247a53e81e0bb",
-    "biomes/riftrim/tex/barkF.albedo.webp": "aa66a9effe7f327cb62a94d4b4c9a91c9548b5689995da6cdb73072d9a1a5df4",
-    "biomes/riftrim/tex/barkL.albedo.webp": "6b9175f5c094cdfe61140757f7f359ebd769c165bd6d3d7d1dbe726a5be282a2",
-    "biomes/riftrim/tex/barkM.albedo.webp": "aa66a9effe7f327cb62a94d4b4c9a91c9548b5689995da6cdb73072d9a1a5df4",
-    "biomes/riftrim/tex/bell.albedo.webp": "ab1783a6762c45fd0b3556b80e235a9613ef0c33243375e315883cc683145cf0",
-    "biomes/riftrim/tex/bellC.albedo.webp": "6fc5fa5c82d9d3ab16a356f9b793a10369a1f08480e1041a2838d6ba6f8ee693",
-    "biomes/riftrim/tex/berry.albedo.webp": "b8fca8202682348d6fde680f8f3a912866e1ed6a99715cd5bcb4dcd7a89a26c7",
     "biomes/riftrim/tex/clad.albedo.webp": "e8b647d283ce760ca6c58d36591525eb428519761bf4121f6af0311d22231423",
-    "biomes/riftrim/tex/cotton.albedo.webp": "8df6a92f6b6d12812ee43b9fd0c866202a90786f2e7fa2e8703428caacf0b48a",
-    "biomes/riftrim/tex/crop.albedo.webp": "c98aa5e9ca85b977a27b036bcfd37cc22cea3e338254ea15222d2182e89d4353",
-    "biomes/riftrim/tex/cup.albedo.webp": "b232d217a0faf68f93656432d21c0a86f9fe057bec0e111aed7febc9ec8e8216",
-    "biomes/riftrim/tex/drip.albedo.webp": "3268a6902c3ec69acd66f131fdc808ad02b92adfb0c7daa6c48383cf24a24790",
-    "biomes/riftrim/tex/fin.albedo.webp": "8cf591e341602ec639fe2dc5dced427ce91250d1992cf3b1d92516616675bee9",
-    "biomes/riftrim/tex/finM.albedo.webp": "2712ec94419cf16fc7c91dd6f39395b5c665d68f0b8b189532de6c9f0d1b9224",
-    "biomes/riftrim/tex/grass.albedo.webp": "1c6bea28bcb10a6d44808af6ac9d29340e0c13c178febc30c63a01173ebe7e5b",
-    "biomes/riftrim/tex/ground.algal.albedo.webp": "576619ad10c1b04dfcb2e66be794f131689fcdc87d23800646dc2f20fc708114",
     "biomes/riftrim/tex/ground.black.albedo.webp": "8720f5c60edbc303b515303210bc9abf48139b9833ea790cd60d5a4a9f85bba8",
     "biomes/riftrim/tex/ground.clad.albedo.webp": "0d7a82921a98363a2ce627ebe6d7e44b82e2a18cbaebd5818d0cfaf6f2571732",
-    "biomes/riftrim/tex/ground.field.albedo.webp": "fd61031e9588bbbcd0a0d39e322134fdbcfbf269f2e07b6b99ec46394573bfd6",
-    "biomes/riftrim/tex/ground.grass.albedo.webp": "2809034d61c8c3293936391857811a7504697e602f0973587480f744079fc024",
     "biomes/riftrim/tex/ground.iris.albedo.webp": "9e3b1b8b233174ecc1459720d01544c653578ffb866d41644c0a51c6ba123c6b",
-    "biomes/riftrim/tex/ground.lenswort.albedo.webp": "2db7d505fd4c5aec406bb1433f4315cc2879c716111945ff435fad0798cbd06e",
     "biomes/riftrim/tex/ground.lichen.albedo.webp": "e0df9a2c3a43eda0aace8464e90daa5fdbaa10b7ef8f8bd2c61de1f229cec13c",
-    "biomes/riftrim/tex/ground.needles.albedo.webp": "58210d6557bcda356aa0861ff9b4e00ed5b2b6ec9b0b284cc4ed2904db6cb093",
-    "biomes/riftrim/tex/ground.peat.albedo.webp": "9772895c96a50300ac5b5b16f3a5835fb4250636cded806f3c47b52dffd72669",
     "biomes/riftrim/tex/ground.snowalgae.albedo.webp": "5787387f9671224bfc5014039e0a6ccfecfdb5b893530455103ae24978738444",
-    "biomes/riftrim/tex/ground.sphagnum.albedo.webp": "d1726810262141cb19719b6ec999130f7e65d5bc8f2327b48ca833ef0dcb38b2",
-    "biomes/riftrim/tex/ground.tundra.albedo.webp": "fdd7ae81065c51fb24a1896b90e4c6bd8c2cc012fdd45467fceb96d40bbed3d5",
     "biomes/riftrim/tex/groundDetail.albedo.webp": "ca1567ff07e071bdc35170f4484a1ccd88d730ad72e2b01e45b3e4c7b477ebbf",
     "biomes/riftrim/tex/heath.albedo.webp": "4d4b108ccf918fe84898e1c4b95278d16b24090a0c4948d18e582613b0d002a5",
     "biomes/riftrim/tex/lantern.albedo.webp": "e907f33a58490da70a76e715b12fd4087d49da9885131bf8d1b507fe845186a9",
     "biomes/riftrim/tex/lichenP.albedo.webp": "286c559bbce9fe04e39e09cf38ba3feecdcb8a417f4294364aaaaa91fee61a48",
-    "biomes/riftrim/tex/lobe.albedo.webp": "b9484dc040c7b97743d670645b10c4e23d3696558db713d32de1cf111a314e0b",
-    "biomes/riftrim/tex/lobeA.albedo.webp": "2bd8a0cd8e98eb4dfa0d5ba7fe695235f837e78f2991c57fa3118b7853afbd26",
     "biomes/riftrim/tex/membrane.albedo.webp": "2b6800b1d2f5f0187707be6cbf098d7382bfdd1e4601426071225e536e474e9a",
     "biomes/riftrim/tex/pack.json": "5649c9676391c21b229a89d5e7db0a2eaaf82e5773e88a0097e91d284a2837a8",
     "biomes/riftrim/tex/rheum.albedo.webp": "eb8bbf0f42d562df4dd64dbf74cf0b6c8a8d55d378724bcd5576611c5b010539",
     "biomes/riftrim/tex/rock.albedo.webp": "3159eb2d057474c22ea88effffde5a000e955ed2c64a3ffd5850619d9a41e838",
-    "biomes/riftrim/tex/rosette.albedo.webp": "d2ea133238c7cc782ea8348e7ab3b8eda1d37566c8c7ee892b6bfe6020980cc8",
     "biomes/riftrim/tex/sedge.albedo.webp": "942b968c7cb1eb774c8e442a3e63fb41aa65826fb763dc143aa54c3be837411e",
     "biomes/riftrim/tex/tussock.albedo.webp": "e9543b310d7b6b4f27a515018f0158415161cad8e26bafc9834467cf3060887a",
-    "biomes/riftrim/tex/veil.albedo.webp": "914cfc1c0ca950d815ed4f5e9243caf6aca61ffc57a8dff0adeef01cc1ac3bff",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
@@ -1120,7 +1072,7 @@
     "core/atmos/fx/89-atmos-fx-snowcover.js": "ff67dc9f439bcc866244989e532c7b8a2ba02b6c87c220ab5b5b584ac1814d3d",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -1128,7 +1080,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1172,7 +1124,7 @@
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/pueblo/10-pueblo-plan.js": "fb2e4d82ece0b0c2bc49878f8a1f7e836a951453ee3a7fad18ce1687677c1f38",
@@ -1264,7 +1216,7 @@
     "kits/tungang/tungang_bundle.py": "37355f0239e67135ecfa12580f3abc52859b34993be720cc7152127b7acaa382",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/riftrim/src": "3092de973855f2b53de0bde9a3943848d1776fc420995dadfa41ab1bbfdaa8d4",
@@ -1273,10 +1225,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/riftrim/dist/riftrim-icecut.html": "27f7c2b98efd7836a5bf06d70d68e8e5937882346e65f754f431fea63d6c981c"
+    "biomes/riftrim/dist/riftrim-icecut.html": "a2b69caaa9c72a31a792eee07488771e656eb375731077dbb576513c7109905a"
    },
    "outputs_raw": {
-    "biomes/riftrim/dist/riftrim-icecut.html": "27f7c2b98efd7836a5bf06d70d68e8e5937882346e65f754f431fea63d6c981c"
+    "biomes/riftrim/dist/riftrim-icecut.html": "a2b69caaa9c72a31a792eee07488771e656eb375731077dbb576513c7109905a"
    }
   },
   "build.py --station lakes": {

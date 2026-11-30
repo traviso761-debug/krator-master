@@ -132,6 +132,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Dalab Building Kit",
     "views": 82
    }
   },
@@ -315,6 +316,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Dalab",
     "views": 25
    }
   }

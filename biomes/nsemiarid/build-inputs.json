@@ -5,7 +5,8 @@
    "inputs": {
     "biomes/nsemiarid/KNOWN_ISSUES.md": "607ccad41fe41ac84c6280a262ffe0a9e0e4c238afa852e2646165219c4eb02c",
     "biomes/nsemiarid/PORT.md": "becc67cd6683965969704e5d54728f55fa507388999a30435601ef5c6251bb5d",
-    "biomes/nsemiarid/build.py": "4ac79266029064bbd115bae69835c5fde214c67b6103ffe812c66fb7766bc398",
+    "biomes/nsemiarid/build.py": "c5fc67dfabad81d16d186380be2fc4e0580602260670dd76c060e6128629221c",
+    "biomes/nsemiarid/page-packs.json": "597ade8974458402be6397d611e97179f1c051bb82e504a3a8aba9342e27790d",
     "biomes/nsemiarid/src/00-head.html": "bbcd8a810a84dcb11b165552181c6a1cf5a078f6c2cd6c48d54ce957c22a5a88",
     "biomes/nsemiarid/src/45-host-scene.js": "29dd8ca0268ebdfa3154a333a983807ce42ea69da8df344405a205e74925466f",
     "biomes/nsemiarid/src/45b-host-stage.js": "9ff69bae46b8d708527b41f8d41af7fcff31a94e1f4b3d7af28aea8960547250",
@@ -19,7 +20,7 @@
     "biomes/nsemiarid/src/87-host-far.js": "8a20ed1b7533e13b39ef572744ef0c9286dea4ed78509461eb9ef241b9812125",
     "biomes/nsemiarid/src/88-host-build.js": "dce2a1195042c1fa56afbb093fb84fc60e19c49e9a3e82bffc726b0f132554bd",
     "biomes/nsemiarid/src/89-host-sky.js": "11ef01f706b30115842cac6382582d98111cb4c08f2447debd5fe6d2121b7506",
-    "biomes/nsemiarid/src/89b-host-atmos.js": "84a0bfc690148d78ee19ccfb2554269bf82a462ee91531f94190b892288c0d5f",
+    "biomes/nsemiarid/src/89b-host-atmos.js": "18cdec40a5e1db63177f7afc8af7fd9d02537631cc0c67242aba7cbf73bb0595",
     "biomes/nsemiarid/src/89c-host-seeds.js": "f3247d6cb02dd46b64872f87b932858d618c144480db537c6f8ab7359fddbb20",
     "biomes/nsemiarid/src/98-host-checks.js": "d92671d0e5e84417d21dc0f6357b121ce0e649e474d3d1dea2f0fb4b7af90f54",
     "biomes/nsemiarid/src/99-host-take.js": "b8f011a4f39f848f0a2c0b04595ed6510d8090bc35e81253aceac907bac208e1",
@@ -141,7 +142,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "7947a06bdf4c65c6b3e74877b1a664c354dd6601aa56d97b0d1df2e4843fe501"
    },
    "listings": {
     "biomes/nsemiarid/src": "173e5867262fc2c4f83ebbbda13dbac2133fb9f4aa188ffb045de92fc885b6fb",
@@ -149,10 +151,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid.html": "15d913e4b3cdbadda932fb59d78f36b55b990ab8ca98456c96496870561ff7e3"
+    "biomes/nsemiarid/dist/nsemiarid.html": "a746c01e4198fdb8ba32ab21bc769130b302530463b69ffb3b72603e67fd2a47"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid.html": "15d913e4b3cdbadda932fb59d78f36b55b990ab8ca98456c96496870561ff7e3"
+    "biomes/nsemiarid/dist/nsemiarid.html": "a746c01e4198fdb8ba32ab21bc769130b302530463b69ffb3b72603e67fd2a47"
    }
   },
   "build.py --station high": {
@@ -161,8 +163,6 @@
     "biomes/ebadlands/src/55-biome-ebadlands-trees.js": "b880f7b404a13572b9f80bb60da756de18e06811a401d6ff4bf8a07d4034e29b",
     "biomes/ebadlands/tex/bark.aspen.albedo.webp": "6cc73697d8b8c718e7890dc554dfad676775be64b7bd45e3d2dbc5c1a0a13564",
     "biomes/ebadlands/tex/bark.juniper.albedo.webp": "09ec3fddd23b513b4ab73b1de4779d938a78aba8957ce394dcfcdec7fbb50342",
-    "biomes/ebadlands/tex/bark.ponderosa.albedo.webp": "ce4c112b9f32bcb387bd809d2dc90128388e25b3eec677b775ec16103489dc8b",
-    "biomes/ebadlands/tex/bark.spruce.albedo.webp": "e627f5dd3c45c4c18ed04f907b8229a48ffbadc9a73a47067769e3f51ab5eb7c",
     "biomes/ebadlands/tex/leaf.lobed.albedo.webp": "41539bfa1f3622e69d79ba5e3419a719aa90a9b2dbda8ae1971766378b4398c0",
     "biomes/ebadlands/tex/leaf.needle.albedo.webp": "c7f1b2312916e75ee8ea6ebd162c59aee8936b6d0cb7d8591fa49ce8be3d8747",
     "biomes/ebadlands/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
@@ -171,19 +171,17 @@
     "biomes/ebadlands/tex/wood.silver.albedo.webp": "56b7afbaa148477bc1c306df83d9b770f107fd49d38ecaeb19d20bc1b02dfc9b",
     "biomes/nhighlands/src/50-biome-nhighlands-species.js": "08240f0a3541c8d97d6a08851e5cebe524685ae4b8bc802682315be8977edce4",
     "biomes/nhighlands/src/55-biome-nhighlands-trees.js": "91ecd729898905505f175041c8b14ce0bdeb4c842a08688bb0e41976a842da95",
-    "biomes/nhighlands/tex/beard.albedo.webp": "d16898ef9f7cc6ca821b6034709b64e0ed23312162dd0104827fe78f3326443c",
     "biomes/nhighlands/tex/maple.albedo.webp": "6716f100cd8e830c21fd5a4ddfcc5f1a13338acf44e1d484a40ad4b15882cf61",
-    "biomes/nhighlands/tex/moss.albedo.webp": "419ddc4f29dd0f32d3f62e7501c1cf4708c89c034f81a4b264682210c94c9251",
     "biomes/nhighlands/tex/nbark0.albedo.webp": "d83f5db583f6c524f08c73666837d179e76c2343991abbcb700cd827940af095",
     "biomes/nhighlands/tex/nbark1.albedo.webp": "a7d31afb746e983e26f6d6990bd8814cc3ee4a38493a6699ae0d90dd0f28385a",
     "biomes/nhighlands/tex/nbark4.albedo.webp": "e10487757d5bf4765adac4fd0842f48f11ae14356a93b8c8c6af56d7c2e9216f",
     "biomes/nhighlands/tex/nbark7.albedo.webp": "8920db6bd84054be54ae0e42afd0365129c2e44d0ee4111c8bc4884bea632d6a",
     "biomes/nhighlands/tex/needle.albedo.webp": "0360d9f2189a32a144054a27ef92dc8399923e8c750caaf11b3772bec35d302c",
-    "biomes/nhighlands/tex/nwood.albedo.webp": "677160f0c90c1ee870e0e570f1ab2ccec4f5704c2488ef4a308884da10c2d6ba",
     "biomes/nhighlands/tex/pack.json": "f62cea8d117ef8fddfc804fe0286ee3abf05723c13f64a193258f77c43606d50",
     "biomes/nsemiarid/KNOWN_ISSUES.md": "607ccad41fe41ac84c6280a262ffe0a9e0e4c238afa852e2646165219c4eb02c",
     "biomes/nsemiarid/PORT.md": "becc67cd6683965969704e5d54728f55fa507388999a30435601ef5c6251bb5d",
-    "biomes/nsemiarid/build.py": "4ac79266029064bbd115bae69835c5fde214c67b6103ffe812c66fb7766bc398",
+    "biomes/nsemiarid/build.py": "c5fc67dfabad81d16d186380be2fc4e0580602260670dd76c060e6128629221c",
+    "biomes/nsemiarid/page-packs.json": "597ade8974458402be6397d611e97179f1c051bb82e504a3a8aba9342e27790d",
     "biomes/nsemiarid/src/00-head.html": "bbcd8a810a84dcb11b165552181c6a1cf5a078f6c2cd6c48d54ce957c22a5a88",
     "biomes/nsemiarid/src/45-host-scene.js": "29dd8ca0268ebdfa3154a333a983807ce42ea69da8df344405a205e74925466f",
     "biomes/nsemiarid/src/45c-host-ground.js": "e1f96e90bca3099b8769a9c4f8943c95f85e54a1096f84db8b783c1421306d3f",
@@ -195,7 +193,7 @@
     "biomes/nsemiarid/src/86-host-variants.js": "4e803d5ddfee167d64aa0aff96ed219dd4a695ea23e60b7271f5e5bf1ae47f0a",
     "biomes/nsemiarid/src/87-host-far.js": "8a20ed1b7533e13b39ef572744ef0c9286dea4ed78509461eb9ef241b9812125",
     "biomes/nsemiarid/src/88-host-build.js": "dce2a1195042c1fa56afbb093fb84fc60e19c49e9a3e82bffc726b0f132554bd",
-    "biomes/nsemiarid/src/89b-host-atmos.js": "84a0bfc690148d78ee19ccfb2554269bf82a462ee91531f94190b892288c0d5f",
+    "biomes/nsemiarid/src/89b-host-atmos.js": "18cdec40a5e1db63177f7afc8af7fd9d02537631cc0c67242aba7cbf73bb0595",
     "biomes/nsemiarid/src/89c-host-seeds.js": "f3247d6cb02dd46b64872f87b932858d618c144480db537c6f8ab7359fddbb20",
     "biomes/nsemiarid/src/98-host-checks.js": "d92671d0e5e84417d21dc0f6357b121ce0e649e474d3d1dea2f0fb4b7af90f54",
     "biomes/nsemiarid/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
@@ -206,31 +204,19 @@
     "biomes/nsemiarid/stations/high/99-host-take.js": "14ac1d9bf4adf6046bbdee94c6ddcd8b198ce7b05907361abad85c1eb8ef4528",
     "biomes/nsemiarid/stations/high/station.json": "cecfea350ae346ca8a40a02fff850dd89c8dca852ca65073b11d944015c0dab7",
     "biomes/nsemiarid/tex/bark.alien.albedo.webp": "4869d989fca0d5bfb81014c015ca8ccbbdf21661777afffda3397420acd15391",
-    "biomes/nsemiarid/tex/bark.furrowed.albedo.webp": "5e47bc8aa35223e2214afe2c676126c7017b9f30b68ef4c263444629d191afb2",
     "biomes/nsemiarid/tex/bark.gnarled.albedo.webp": "ec6f1658d450df055972132936c81c8d34ca9a4144af9abcb8c1c2efce176117",
-    "biomes/nsemiarid/tex/bark.plane.albedo.webp": "7432f4ba2ebb91a9997fe9f4868167e311a249d8964ea5cc35fc605539243617",
-    "biomes/nsemiarid/tex/bark.poplar.albedo.webp": "c230ce959a5a79c2438e3f9a5eabe717f51cc792e12dba4a60f03c873b7fcbc0",
-    "biomes/nsemiarid/tex/bark.smooth.albedo.webp": "28aec680511942545395b44c5de7971d53d6dcf0ca7e05d322dc9c23f3a575a4",
-    "biomes/nsemiarid/tex/card.saltbush.albedo.webp": "94ac5dce8505a685dd0960c59e43e2fe89f0a71c1d85554b1c9ceb01424facda",
     "biomes/nsemiarid/tex/card.seabuckthorn.albedo.webp": "3f36037c7edbc25d298d07d532c51d7fe67ff8ab99850a093ccd52f173e96282",
     "biomes/nsemiarid/tex/ground.basalt.albedo.webp": "c1013a346a1a56a50c6f5900d143d3756b9df1a34f5ae923049c4391201b070c",
     "biomes/nsemiarid/tex/ground.chaparral.albedo.webp": "2796e520848948d49b11342e49c3483c0d8e9c2077ed88c21b311aeff891fe10",
-    "biomes/nsemiarid/tex/ground.crust.albedo.webp": "1e9ffa02d03ec3bfd2f18adf940cb8c8bfc7d7ada20e79d870b2e0ebc36df933",
     "biomes/nsemiarid/tex/ground.grass.albedo.webp": "4704f989bd0220ca3f92ae01f079a877eabb6a8bef60b740548407545b40bce3",
     "biomes/nsemiarid/tex/ground.needles.albedo.webp": "7bd4cde5827538c793b12dd72be82433832b17954395fbfa91300dba0611709b",
-    "biomes/nsemiarid/tex/ground.sand.albedo.webp": "ec3b90ecbe19d74a97aabad36945add103f2f060baebf189c095fa6ff6b33eb9",
     "biomes/nsemiarid/tex/ground.scree.albedo.webp": "b4b96dbbeb9051de02b85e8d328748b401923a51906d819f024398c9a921cf07",
-    "biomes/nsemiarid/tex/ground.silt.albedo.webp": "b06f308d029d2f8379417b169684135981f658e9ca47f4c0c5851adc4d60a474",
     "biomes/nsemiarid/tex/ground.snowbed.albedo.webp": "e08e202f82fabdb67226abde189242ca27b6748cbc09c8ed334fee6458800e18",
-    "biomes/nsemiarid/tex/ground.soda.albedo.webp": "2eb6d77a769b651bfe416c9d554f5d96b69637969e35db4198d441c4a20da555",
     "biomes/nsemiarid/tex/ground.steppe.albedo.webp": "1b5b6ca9aa97b0b567df0ffb287c8fe6590deec0e4d2836c50006b4877934bc7",
     "biomes/nsemiarid/tex/ground.withered.albedo.webp": "52b7dc22afdb6a0ebab98b7b7c7b0eff2d9e42ffc887d80e956cab637de8d7c1",
-    "biomes/nsemiarid/tex/leaf.blossom.albedo.webp": "5273155a321913dd5358a1bcc15fefba533cbf3d850c85eb8806c6871bd87de9",
-    "biomes/nsemiarid/tex/leaf.broom.albedo.webp": "adebcf5ed2bad153cc0297ac1e1d41d04bbcca9af789d47baf11903e447a146a",
     "biomes/nsemiarid/tex/leaf.fin.albedo.webp": "85d583aa8bc778473d5bac969dd3bbe68b861e6d829fa97e8966691982bca292",
     "biomes/nsemiarid/tex/leaf.lobed.albedo.webp": "41539bfa1f3622e69d79ba5e3419a719aa90a9b2dbda8ae1971766378b4398c0",
     "biomes/nsemiarid/tex/leaf.pappus.albedo.webp": "9292b4ae4146a57d3001a4ecb51c5943b18b0f11149beebeba78cb7b9d71934d",
-    "biomes/nsemiarid/tex/leaf.poplar.albedo.webp": "1cf77cda2d76ce2416ecd080e586a5dad0889384fc790c524760aad1559039e7",
     "biomes/nsemiarid/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
     "biomes/nsemiarid/tex/leaf.small.albedo.webp": "f84da6784d649faaa8228c2fcd082c2afbb03daf24f8c38aeb37b81389ec7b2e",
     "biomes/nsemiarid/tex/leaf.stipa.albedo.webp": "4476c0a633ab4ce625822c9ec0e5d9f19d063a517405c7a8f36d97449eff650f",
@@ -258,7 +244,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -266,7 +252,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -297,7 +283,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -329,7 +315,8 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/nsemiarid/src": "173e5867262fc2c4f83ebbbda13dbac2133fb9f4aa188ffb045de92fc885b6fb",
@@ -338,10 +325,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "5afc2c26f1e8def2a649fc62184c082d74be93857a1d502c42e167a08489ba6e"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "154e4d387783f2e5b21922afca52c1b11edf2bf600c56323376068b490827744"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "5afc2c26f1e8def2a649fc62184c082d74be93857a1d502c42e167a08489ba6e"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "154e4d387783f2e5b21922afca52c1b11edf2bf600c56323376068b490827744"
    }
   }
  }

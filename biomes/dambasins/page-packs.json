@@ -72,6 +72,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — the dam basins: the east bed inside Korona",
     "views": 8
    }
   },
@@ -147,6 +148,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — the dam basins: the ship graveyard at the west notch",
     "views": 11
    }
   },
@@ -185,6 +187,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — the dam basins: the old port on the 900 m line (D1)",
     "views": 13
    }
   }

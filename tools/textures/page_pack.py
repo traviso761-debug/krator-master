@@ -334,8 +334,11 @@ def record_drawn(html):
     doc.setdefault('what', 'per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; '
                            'tools/textures/matlib_pack.py applies a row when the build command named in it runs)')
     packs = {k: v for k, v in r['drawn'].items() if r['all'].get(k)}
+    # the page's <title>: a command that writes several pages tells them apart by it (matlib_pack.which_page)
+    with io.open(html, encoding='utf-8', errors='replace') as fh:
+        tm = re.search(r'<title>(.*?)</title>', fh.read(65536), re.S)
     doc.setdefault('pages', {})[rel(html)] = {'packs': packs, 'record': {
-        'mode': 'drawn', 'command': cmd, 'at': datetime.date.today().isoformat(), 'renderer': r.get('renderer'),
+        'mode': 'drawn', 'command': cmd, 'title': tm.group(1).strip() if tm else None, 'at': datetime.date.today().isoformat(), 'renderer': r.get('renderer'),
         'views': len(r['views']), 'compile': r['compiled'], 'drawn': packs,
         'carried': {k: len(v) for k, v in r['all'].items()}, 'errors': r.get('errors')}}
     save(doc, pf)

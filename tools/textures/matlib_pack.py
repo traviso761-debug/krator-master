@@ -159,10 +159,15 @@ def page_row():
                 sys.exit('matlib_pack: this command writes %s, but page-packs.json records only %s: record the rest too '
                          '(python3 tools/textures/page_pack.py record-drawn <page>) or remove the rows'
                          % (', '.join(outs), ', '.join(got)))
-            if got:   # a pack is cut only where every page lists it (a page with no list for it, or none at all, keeps it whole)
-                lists = [rows[p].get('packs') or {} for p in got]
-                packs = {k: sorted(set().union(*(L[k] for L in lists))) for k in set(lists[0]).intersection(*lists[1:])}
-                _ROW = {'packs': packs, 'page': got[0] if len(got) == 1 else None, 'pages': got}
+            if got:   # a pack is cut only where every page that carries it lists it (one carrying it with no list keeps it whole)
+                packs = {}
+                for k in sorted({k for p in got for k in (rows[p].get('packs') or {})}):
+                    bear = [p for p in got if k in (rows[p].get('packs') or {}) or 'carried' not in rows[p]['record']
+                            or rows[p]['record']['carried'].get(k, 0) > 0]
+                    if all(k in (rows[p].get('packs') or {}) for p in bear):
+                        packs[k] = sorted(set().union(*(rows[p]['packs'][k] for p in bear)))
+                _ROW = {'packs': packs, 'page': got[0] if len(got) == 1 else None, 'pages': got,
+                        'rows': {p: rows[p] for p in got}, 'root': os.path.dirname(os.path.dirname(build_dir()))}
     return _ROW or None
 
 
@@ -237,6 +242,39 @@ def _open_w(p, tries=20):
             time.sleep(0.25 * (i + 1))
 
 
+_TITLE = re.compile(r'<title>(.*?)</title>', re.S)
+
+
+def which_page(html, row):
+    """Which of the command's recorded pages `html` is: the one whose <title> (the row's record.title, else the page on disk)
+    is html's and no other's. None when it cannot be told."""
+    m = _TITLE.search(html)
+    if not m:
+        return None
+    t, hits = m.group(1).strip(), []
+    for p in row['pages']:
+        pt = (row['rows'][p].get('record') or {}).get('title')
+        if pt is None:
+            try:
+                with open(os.path.join(row['root'], *p.split('/')), encoding='utf-8', errors='replace') as fh:
+                    pm = _TITLE.search(fh.read(65536))
+                pt = pm.group(1).strip() if pm else None
+            except OSError:
+                pt = None
+        if pt == t:
+            hits.append(p)
+    return hits[0] if len(hits) == 1 else None
+
+
+def cut_body(body, keep):
+    """A pack body ('{\\n "fam": {...},\\n "fam": {...}\\n}') with only the families in `keep`, each entry's bytes as they were."""
+    if not body.startswith('{\n') or not body.endswith('\n}'):
+        return body
+    parts = [e for e in re.split(r',\n(?= ")', body[2:-2]) if e.strip()]
+    keep = set(keep)
+    return '{\n' + ',\n'.join(e for e in parts if json.loads(e.split(': ', 1)[0]) in keep) + '\n}'
+
+
 def write_sidecar(side, html, dist_dir, name, prune=True):
     """Write the packs fragment() collected in `side` beside the page, one file per pack (name 'verge.tex.js' gives
     verge.tex.iziz.js, verge.tex.locus.js, ...; a pack over PART_LIMIT is split by family into verge.tex.<key>-2.js and on,
@@ -247,7 +285,16 @@ def write_sidecar(side, html, dist_dir, name, prune=True):
     if not side:
         return html
     row = page_row()
-    if row and row.get('page') and set(row.get('_applied', {})) & set(side):
+    if row and not row.get('page') and set(row.get('_applied', {})) & set(side):
+        # one command writing several pages (Iziz's, Ys's, marr's) packed the union of their rows: the page this html is
+        # (its <title> against each recorded page's) takes its own cut of each listed pack, in its own files, so every
+        # page carries only what it draws. A page that cannot be told keeps the union under the name passed
+        page = which_page(html, row)
+        if page:
+            mine = (row['rows'][page].get('packs') or {})
+            side = {k: (cut_body(b, mine[k]) if k in mine and k in row['_applied'] else b) for k, b in side.items()}
+            name, prune = os.path.splitext(os.path.basename(page))[0] + '.tex.js', False
+    elif row and row.get('page') and set(row.get('_applied', {})) & set(side):
         # a per-page pack under a name its siblings also load (a station's throne.tex.js): the page's own files. A build
         # whose stations share the main page's files records every page, so no sibling still loads the main page's cut
         own = os.path.splitext(os.path.basename(row['page']))[0] + '.tex.js'
