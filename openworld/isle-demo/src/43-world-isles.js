@@ -111,6 +111,10 @@ if(COASTED)W.coastKeeps=()=>{const out=[];if(typeof SITE_INIT==='undefined'||!SI
     surveyed round its island's point for a coastal cell with a sea route: that coast is kept as it was planned on (core/coast's
     second pass moved it a kilometre out, and no fit cell kept the sea within reach) */
  if(typeof ISLE_HAMLETS!=='undefined'&&ISLE_HAMLETS.SPECS)for(const S of ISLE_HAMLETS.SPECS)if(S.overseas&&S.island)out.push({x:S.island[0],z:S.island[1],r:S.look==null?6000:S.look});
+ /* the salt village's pan (48's hamlet-salt: the big north-west pan under Kautoa, the owner 2026-10-18) is surveyed for dry
+    salt crust round its point: that coast is kept as it was planned on (core/coast's shaping laid the pan's crust at the sea's
+    level, -1499..-1506 m, and the survey's dry test found none, 2026-11-30) */
+ if(typeof ISLE_HAMLETS!=='undefined'&&ISLE_HAMLETS.SPECS)for(const S of ISLE_HAMLETS.SPECS)if(S.focus==='salt'&&S.near)out.push({x:S.near[0],z:S.near[1],r:S.look==null?6000:S.look});
  return out;};
 /* the sea's and the lakes' level only (WORLD.lakeWater reads the raster): WORLD.water's river part samples the height, which calls this */
 W.landHook=(x,z,h)=>{const wl=W.lakeWater(x,z);if(wl<-1e8)return h;const d=wl-h;

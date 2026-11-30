@@ -1,20 +1,17 @@
 # openworld/isle-demo: known issues
 
-- [ ] **2026-11-30: no salt village** (`verify.py --assert`: "hamlet-salt: no salt in the patch"). The NW pan under Kautoa
-      still has salt crust (the world's `salt` and the isles kit's `pan` up to 0.31 over 32 of the patch's 250 m cells, gather
-      salt over 0.25), but every one of those cells now lies at -1499 to -1506 m, at or under the Ring Sea's level (-1500 m),
-      so the survey's dry test (water over the land less 1.2 m) drops them all. The overlays did not do it: the pages built
-      before them (e2539e56d) and before the climate re-bake (its parent) fail the same way, from the same cells; the coast's
-      shaping of the land at the level (core/coast, 44c) is the likely cause. The fix is to keep the pan dry (a coast keep
-      over it, as Nephtos's) or to move the survey point to dry crust, then re-bake the roads (`python3 bake.py roads`):
-      the 2026-11-30 bake routed 23 roads, without the salt village's.
-
-- [ ] **2026-11-29: the error panel refuses swbay's `bloom` card** ("card bloom (card.flower.bloom) on item bloom draws its
-      whole sheet of 2 plants on every card: give it a cell"), so `verify.py --assert` stops at the panel before its checks.
-      Not this region's: swbay's pack slot `bloom` (biomes/swbay/tex/pack.json) has `plants: 2` and no `cell`, and the
-      swbay kit defines the item at load. The committed page from before the new overlays (e2539e56d) shows the same panel.
-      The fix is upstream, as Stage 8 step 24 (e867d4e38) gave eastabyss' bloom check_cells' cell `[0.495, 0.022, 0.97,
-      0.976]` on the same image: then `pack.py swbay` and a rebuild of every build that reads swbay's pack.
+- [ ] **`verify.py --assert`: "each coastal village's sea leg carries its goods"** fails on hamlet-clay-k (12.3 km by sea:
+      0 sent, 0 landed): the accepted known failure in STAGE-8/E-integration.md (an economy item). The only failure left on
+      the arc lane, 2026-11-30.
+- [x] **2026-11-30: no salt village** ("hamlet-salt: no salt in the patch"). The NW pan's salt crust (the world's `salt`, the
+      isles kit's `pan` up to 0.31 over 32 of the patch's 250 m cells) lay at -1499 to -1506 m, at the Ring Sea's level, after
+      core/coast's shaping, so the survey's dry test dropped every cell (the pages before the 5.1 overlays and before the
+      climate re-bake failed the same way). Fixed with a coast keep over the survey patch (43-world-isles.js
+      `WORLD.coastKeeps`: hamlet-salt's point and look, as Nephtos's and the overseas plantation's): the pan as it was planned
+      on, 22 salt cells at -1503..-1485 m, 8 of them dry; Kosiñi Aia (salt, 85 people) is sited again and the roads re-baked
+      (24, its road among them).
+- [x] **2026-11-29: the error panel refused swbay's `bloom` card** (2 plants, no `cell`): fixed upstream in 9039b82a0 (the
+      cell `[0.495, 0.022, 0.97, 0.976]`, as Stage 8 step 24 gave eastabyss).
 - [ ] **2026-11-29: the NE rim's savannah lays no floor.** The 5.1 overlays put the abyssal savannah on the NE rim
       (src/49-world-absav.js); like pinnacle's, its entry has `floor: null`, and the isles kit's floor gives way there by
       the overlay's weight, so the rim's ground is bare between the trees. A savannah floor entry (its 60-biome-absav-floor.js
