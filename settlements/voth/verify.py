@@ -57,6 +57,7 @@ def main():
     ap.add_argument('page', nargs='?', default='dist/voth-city.html')
     ap.add_argument('--assert', dest='check', action='store_true')
     ap.add_argument('--shot')
+    ap.add_argument('--grass-shot', help='a picture of the grass inside the city at eye height (core/groundcover)')
     ap.add_argument('--hash', action='store_true', help='print the placement hash after the layout and stop')
     a = ap.parse_args()
     rel = os.path.relpath(os.path.abspath(a.page), HERE).replace(os.sep, '/')
@@ -147,6 +148,13 @@ CITY_CHECK = r"""() => {
   /* the lines are core/simulation transport routes; a vehicle's pose is a pure function of time */
   const T = SIM.all('transport');
   out.flora = VC.floraStats || {};
+  /* the grass inside the city (core/groundcover): every sward instance made so far, and fresh tiles where the cover's grass
+     meets its denied ground, against the cover and against the plan's records (KGCOVER.cityExact); the negative: the same
+     tiles with the cover switched off must find grass on the streets */
+  out.gcover = (() => { if (!VC.COVER || typeof KGCOVER === 'undefined' || !KGCOVER.auditSward) return { err: 'no cover' };
+    try { const o = { exact: VC.COVER_EXACT, tiles: 300 }, a = KGCOVER.auditSward(VC.COVER, o), w = KGCOVER.auditSward(VC.COVER, Object.assign({ raw: true }, o));
+      return { stats: VC.coverStats, on: a.on, n: a.n, inCover: a.inCover, byClass: a.byClass, bad: a.bad, badExact: a.badExact, worst: a.worst, tiles: a.tiles, cached: a.cached,
+        raw: { n: w.n, bad: w.bad, badExact: w.badExact, byClass: w.byClass } }; } catch (e) { return { err: String(e.stack || e) }; } })();
   out.barges = VC.bargeAudit || {};
   /* elephant bugs and bridges: an elephant bug's path sampled every 2 m never enters the water the nav closed beside a river
      bridge's deck or under a canton span, and where it is on a deck it is drawn at the deck's height */
@@ -518,6 +526,16 @@ async def verify_city(a, page):
         pg.on('console', lambda m: m.type == 'error' and cerrs.append(m.text))
         await pg.wait_for_function('window._vc && window._vc.ready', timeout=900000)
         r = await pg.evaluate(CITY_CHECK)
+        if a.grass_shot:   # the grass inside the city at eye height (core/groundcover's showcase spot), buildings drawn
+            spot = await pg.evaluate("""() => { const v = KGCOVER.showcase(VC.COVER, { ground: (x, z) => TERR.h(x, z), ok: (x, z) => !VC.outside([x, z]) });
+              if (!v) return null; HOST.layers.buildings = true; HOST.applyStep(); KHOST.setView(v[0], v[1], v[2], v[3], v[4], v[5]);
+              camera.updateMatrixWorld(); BIO._swardUpdate(camera, Infinity);
+              window._gcHidden = [...document.querySelectorAll('body *')].filter(e => e.tagName !== 'CANVAS' && !e.querySelector('canvas') && ['fixed', 'absolute'].includes(getComputedStyle(e).position) && e.style.visibility !== 'hidden');
+              window._gcHidden.forEach(e => { e.style.visibility = 'hidden'; }); return v; }""")
+            print('grass shot at', json.dumps(spot))
+            await pg.wait_for_timeout(4000)
+            await V.shot(a.grass_shot, view='grass')
+            await pg.evaluate("() => (window._gcHidden || []).forEach(e => { e.style.visibility = ''; })")
         if a.shot:
             await pg.evaluate("() => { document.getElementById('v-map').onclick(); HOST.layers.lots = true; HOST.applyStep(); }")
             await pg.wait_for_timeout(3000)
@@ -537,6 +555,7 @@ async def verify_city(a, page):
     print('barges', json.dumps(r['barges']))
     print('elephant bugs and bridges', json.dumps(r['striderBridges']))
     print('flora', json.dumps(r['flora']), '; light', json.dumps(r['light']))
+    print('grass cover', json.dumps(r['gcover']))
     print('country', json.dumps(r['country']), '; ferry docks failing the audit', r['ferryAudit'])
     print('walks: interiors', json.dumps(r['walkInt']), '; outside', json.dumps(r['walkOut']))
     print('canton bridges', json.dumps(r['spans']), '; cantons whose flights failed', r['cantonFlights'])
@@ -673,6 +692,10 @@ async def verify_city(a, page):
         if not (c['suburb'] and c['farms'] and c['fields'] and c['orchard'] and len(c['villages']) >= 3): bad.append('country')
         f = r['flora']
         if f.get('error') or not f.get('trees') or not f.get('inParks') or not f.get('bySpecies', {}).get('baobab'): bad.append('flora (swbay): parks and savannah')
+        g = r['gcover']
+        if g.get('err') or not g.get('on') or g['bad'] or g['badExact'] or g['inCover'] < 1000 or not (g['raw']['bad'] and g['raw']['badExact']):
+            bad.append('grass inside the city (core/groundcover): %s instances on denied ground, %s on a street or footprint by the records, %s in the cover; '
+                       'the negative found %s' % (g.get('bad'), g.get('badExact'), g.get('inCover'), json.dumps(g.get('raw'))))
         if r['striderBridges']['under'] or r['striderBridges']['offDeckHeight']: bad.append('elephant bugs under or beside a bridge')
         if r['barges'].get('clash'): bad.append('river barges touching piers')
         lt = r['light']
