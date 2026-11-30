@@ -922,12 +922,21 @@ BIO.sootItems=function(o){o=o||{};const T=BIO.host.THREE,scene=BIO.host.scene,LI
 // BIO.packUnsampled(o): every family the page's library pack adds (KMAT.packs) none of whose maps a live material samples, by a map
 // property or a shader uniform (or that KMAT.image handed to a build composing an atlas): a texture packed for nothing (Godthrone
 // station 9's rockColumns, packed while its lamp ShaderMaterial took a flat uniform). [{build, fam}]; o.packs and o.meshes: the negative's.
+// A map handed to the shader in onBeforeCompile (sh.uniforms: a ground's uDetail, KGROUND's uKG0..) is on no material property: the
+// renderer keeps the compiled uniforms (o.renderer, else BIO.host.renderer: renderer.properties.get(mat).uniforms), and a map that only
+// reaches the shader through a texture array (KGROUND's o.array) is listed by its hook in mat.userData.sampled. A texture on a canvas
+// composed from the pack's images (a card cut from a sheet's cell, an atlas, a bled fringe) counts its sources when the canvas says
+// them (image.__ksrc: the verify harness's CANVAS_SRC_HOOK_JS keeps them from before the page loads). Stage 8, 2026-11-30: 214 pages
+// failed on the grounds' layers and details and on cut cards for these.
 BIO.packUnsampled=function(o){o=o||{};const P=o.packs||(typeof KMAT!=='undefined'&&KMAT.packs)||null,scene=BIO.host.scene,out=[];if(!P)return out;
- const used=new Set(o.packs?[]:(typeof KMAT!=='undefined'&&KMAT.imaged)||[]),add=t=>{const s=t&&t.isTexture&&t.image&&(t.image.currentSrc||t.image.src);if(s)used.add(s);};
+ const used=new Set(o.packs?[]:(typeof KMAT!=='undefined'&&KMAT.imaged)||[]),add=t=>{const im=t&&t.isTexture&&t.image;if(!im)return;
+  const s=im.currentSrc||im.src;if(s)used.add(s);if(Array.isArray(im.__ksrc))im.__ksrc.forEach(x=>{if(typeof x==='string')used.add(x);});};
+ const RP=(o.renderer||BIO.host.renderer||{}).properties||null,uni=U=>{if(U)for(const k in U){const v=U[k]&&U[k].value;if(v&&v.isTexture)add(v);else if(Array.isArray(v))v.forEach(add);}};
  const list=o.meshes||[];if(!o.meshes&&scene)scene.traverse(m=>{if(m.material)list.push(m);});
  for(const m of list)for(const mt of(Array.isArray(m.material)?m.material:[m.material])){if(!mt)continue;
   for(const k in mt){const v=mt[k];if(v&&v.isTexture)add(v);}
-  if(mt.uniforms)for(const k in mt.uniforms){const v=mt.uniforms[k]&&mt.uniforms[k].value;if(v&&v.isTexture)add(v);else if(Array.isArray(v))v.forEach(add);}}
+  uni(mt.uniforms);if(RP&&RP.get)uni(RP.get(mt).uniforms);
+  const sd=mt.userData&&mt.userData.sampled;if(Array.isArray(sd))sd.forEach(add);}
  const isSrc=s=>typeof s==='string'&&(s.indexOf('data:')===0||/\.(webp|jpe?g|png|ktx2?)$/i.test(s)),
  hit=s=>{if(used.has(s))return true;if(s.indexOf('data:')===0)return false;for(const u of used)if(u.endsWith('/'+s)||u.endsWith(s))return true;return false;};
  for(const b in P){const F=P[b]||{};for(const f in F){const L=F[f]||{},srcs=Object.keys(L).map(k=>L[k]).filter(isSrc);if(srcs.length&&!srcs.some(hit))out.push({build:b,fam:f});}}

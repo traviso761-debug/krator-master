@@ -372,6 +372,10 @@
   function preview(){try{var q=new URLSearchParams(root.location&&root.location.search||'');var k=parseFloat(q.get('kgrelief'));return {relief:k>0,k:k>0?k:1,tri:q.get('kgtri')==='1',arr:q.get('kgarray')};}catch(e){return {};}}
   function hook(mat,o){o=o||{};var LY=(o.layers||[]).filter(function(L){return L&&(L.map||L.kind!=null);});if(!mat)return mat;
     mat.userData.kground=LY.map(function(L){return L.name||'layer';});if(!LY.length)return mat;
+    /* the layers' maps reach the shader in onBeforeCompile or through the array, on no material property: listed (not enumerable, so
+       no export or clone carries them) for core/biome's pack guard, BIO.packUnsampled */
+    var sd=mat.userData.sampled;if(!Array.isArray(sd)){sd=[];Object.defineProperty(mat.userData,'sampled',{value:sd,writable:true,configurable:true,enumerable:false});}
+    LY.forEach(function(L){if(L.map&&sd.indexOf(L.map)<0)sd.push(L.map);});
     var pv=preview(),pvMesh=false;
     if((pv.relief&&o.relief==null)||(pv.tri&&o.tri==null)){var o2={};for(var q in o)o2[q]=o[q];
       if(pv.relief&&o.relief==null){o2.relief={bump:.05*pv.k,cavity:Math.min(.9,.55*pv.k),mesh:Math.min(1,.7*pv.k),strata:.3*pv.k,strataW:'smoothstep(0.06,0.3,1.0-abs(normalize(vSWN).y))'};pvMesh=true;}

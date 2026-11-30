@@ -873,6 +873,20 @@ IMG_HOOK_JS = """(()=>{ window.__kimgErr=[]; const d=Object.getOwnPropertyDescri
  set(v){ if(!this.__kw){ this.__kw=1; this.addEventListener('error',()=>{ const s=String(this.src||'');
    window.__kimgErr.push(s.startsWith('data:')?s.slice(0,40)+'... ('+s.length+' chars)':s.slice(-120)); }); }
    return d.set.call(this,v); }}); })();"""
+# Which library images a canvas was composed from (Stage 8, 2026-11-30): a card cut from a sheet's cell, an atlas or a bled
+# fringe draws the pack's image into a canvas, and the texture keeps the canvas, not the image's src, so core/biome's pack
+# guard (BIO.packUnsampled) called the family packed for nothing. From before the page loads, every drawImage and createPattern
+# keeps its source's src (or the sources of a canvas or bitmap it copies) on the target canvas as __ksrc (at most 64), and
+# createImageBitmap on the bitmap; the guard counts them as sampled. Every call returns what it returned before.
+CANVAS_SRC_HOOK_JS = """(()=>{ const of=(im)=>{ if(!im) return null; if(Array.isArray(im.__ksrc)) return im.__ksrc;
+   const s=im.currentSrc||im.src; return typeof s==='string'&&s?[s]:null; };
+ const tag=(cv,im)=>{ try{ const s=of(im); if(!s||!cv) return; const a=cv.__ksrc||(cv.__ksrc=[]);
+   for(const x of s) if(a.length<64&&a.indexOf(x)<0) a.push(x); }catch(e){} };
+ for(const C of [window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D]){ if(!C||!C.prototype) continue; const P=C.prototype;
+  for(const k of ['drawImage','createPattern']){ const f=P[k]; if(typeof f!=='function') continue;
+   P[k]=function(im){ tag(this.canvas,im); return f.apply(this,arguments); }; } }
+ const cb=window.createImageBitmap; if(typeof cb==='function') window.createImageBitmap=function(im){ const p=cb.apply(this,arguments), s=of(im);
+  return s&&p&&typeof p.then==='function'?p.then(b=>{ try{ b.__ksrc=s.slice(); }catch(e){} return b; }):p; }; })();"""
 # What a shader failure was (2026-11-11: 22 "shader error: 0 35715 false" lines with empty logs, on a page that passed an hour
 # later). From before the page loads, on window.__kgl: every canvas that takes a WebGL context is watched, and each
 # webglcontextlost and webglcontextrestored event is kept in `ev` with its time (ms since the page's start), its canvas and
@@ -925,6 +939,7 @@ async def open_page(browser, html, port, size="1280x800", here=None, query="", r
     pg.on("pageerror", lambda e: errs.append(str(e)))
     watch_console(pg)
     await pg.add_init_script(IMG_HOOK_JS)
+    await pg.add_init_script(CANVAS_SRC_HOOK_JS)
     await pg.add_init_script(GL_HOOK_JS)
     for f in init:
         with open(f, encoding='utf-8') as fh:

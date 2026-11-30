@@ -117,9 +117,11 @@ for f in ('23-mat-record.js', '25-matlib-host.js'):
     PATH.setdefault(f, J('core', 'materials', 'record', f))
 sys.path.insert(0, J('tools', 'textures'))
 import matlib_pack
-# THE PAGE'S TEXTURE SETS: the summit's eleven (station 1, 1b and 2 take only these) and what a station's station.json "tex" adds;
-# the other families in tex/pack.json are left out of the page (a station's sets do not ride on every page)
-BASE_TEX = ['beadsOrange', 'beadsBlack', 'glass', 'spatter', 'groundDetail', 'rockFace', 'rock', 'bomb', 'lavaCrust', 'hair', 'portal']
+# THE PAGE'S TEXTURE SETS: the summit's ten (station 1 and 2 take only these) and what a station's station.json "tex" adds;
+# the other families in tex/pack.json are left out of the page (a station's sets do not ride on every page). The sealed portal's
+# set is the wall's alone (station 1b, "tex": ["portal"]; 86 builds it only where STN.portal): on the other nine pages it was packed
+# for nothing (Stage 8's GPU verify, 2026-11-30)
+BASE_TEX = ['beadsOrange', 'beadsBlack', 'glass', 'spatter', 'groundDetail', 'rockFace', 'rock', 'bomb', 'lavaCrust', 'hair']
 _pj = os.path.join(HERE, 'tex', 'pack.json')
 _fams = list(json.load(open(_pj, encoding='utf-8')).get('families', {})) if os.path.isfile(_pj) else []
 _take = set(BASE_TEX) | set(STN.get('tex', []))
