@@ -93,7 +93,9 @@ T.neg('a 2.4 m banner in a 4.5 m hall is caught when it hangs from 2.7 m, and pa
   y => y >= HEM, 2.7 - 2.4, hemOf(2.4, 4.5, 'banner'));
 T.ok('a low room still brings a long cloth down (top 0.15 under the ceiling, never through the floor)',
   Math.abs(hemOf(2.4, 3.0, 'banner') - 0.45) < 1e-9 && hemOf(3.2, 3.0, 'banner') === 0, hemOf(2.4, 3.0, 'banner') + ' ' + hemOf(3.2, 3.0, 'banner'));
-T.ok('a short frieze keeps its 2.7 m top', Math.abs(hemOf(0.4, 4.5, 'frieze') - 2.3) < 1e-9, '' + hemOf(0.4, 4.5, 'frieze'));
+/* a frieze or pennant band hangs as a band under the ceiling, its top 0.27 m below it (0.15 + 0.12), never lower than the
+   2.7 m top (51b50c657, Skywatch; the owner kept it 2026-11-30): a 0.4 m frieze in a 4.5 m hall stands at 3.83 m */
+T.ok('a short frieze hangs as a band 0.27 m under a tall ceiling', Math.abs(hemOf(0.4, 4.5, 'frieze') - 3.83) < 1e-9, '' + hemOf(0.4, 4.5, 'frieze'));
 
 /* ---- 2. the decal image */
 const ID = 'patterns/xanadu/hanging-pleasure-dome';
