@@ -1,0 +1,2630 @@
+{
+ "compiler_version": 2,
+ "culture": "jimjam",
+ "module": "jimjam_arms_fits",
+ "compile_seconds": 131.51,
+ "male_count": 12,
+ "female_count": 12,
+ "prop_count": 0,
+ "avg_garment_kb": 441.1,
+ "total_glb_mb": 10.34,
+ "people": {
+  "id": "jimjam",
+  "name": "Jimjam",
+  "note": "The Kingdom of Jimjam (Jam\u1e6d\u014dkku) on the Great Trough slackwater rhythmite plains: zero-ruin Rust-red & Crown-yellow brick, vitrified Ash clinker, Ve\u1e37\u1e37ai-kal white alabaster jalis, Sunboll muslin, Skywatch (+3,745 m) skarn-brass, coin-veiled Ruby Zenana Dream-Sibyls, Kaun\u1e6davan Day-Keepers of the Five-Wanderer Astronomical Schools, and the Raja of Concordance under the sign of Three Interlocking Gold Wheels (LORE.md \u00a76.16; PROPOSAL-ARDENT-JIMJAM.md).",
+  "ancestry": {
+   "african": [
+    0.15,
+    0.35
+   ],
+   "asian": [
+    0.1,
+    0.3
+   ],
+   "caucasian": [
+    0.4,
+    0.6
+   ]
+  },
+  "skin": [
+   "#c0926b",
+   "#a0744f",
+   "#80583a",
+   "#64432c"
+  ],
+  "hair": [
+   "#0f0c0b",
+   "#1a1511",
+   "#271f18"
+  ],
+  "eyes": [
+   "#2a1a10",
+   "#3b2414",
+   "#5a3a22"
+  ],
+  "grey": 0.5,
+  "beard": 0.5,
+  "styles": {
+   "male": [
+    "short02",
+    "long01",
+    "ponytail01",
+    "Short_Hair_B"
+   ],
+   "female": [
+    "braid01",
+    "long01",
+    "rehmanpolanski_hair_bun_brown",
+    "elvs_reverse_french_braid_bun"
+   ]
+  },
+  "tiers": [
+   [
+    "peasant_lagoon",
+    0.085693
+   ],
+   [
+    "lotus_gardener",
+    0.059324
+   ],
+   [
+    "lotus_weaver",
+    0.052732
+   ],
+   [
+    "artisan_mason",
+    0.052732
+   ],
+   [
+    "cempu_townsfolk",
+    0.046141
+   ],
+   [
+    "spice_merchant",
+    0.046141
+   ],
+   [
+    "almanac_factor",
+    0.046141
+   ],
+   [
+    "barge_corsair",
+    0.039549
+   ],
+   [
+    "skywatch_guard",
+    0.039549
+   ],
+   [
+    "court_trendsetter",
+    0.032958
+   ],
+   [
+    "school_eye_optician",
+    0.026366
+   ],
+   [
+    "school_wheel_horologer",
+    0.026366
+   ],
+   [
+    "oracle_attendant",
+    0.019775
+   ],
+   [
+    "sibyl",
+    0.019775
+   ],
+   [
+    "skywatch_royal_eye",
+    0.013183
+   ],
+   [
+    "skywatch_ephemerist",
+    0.013183
+   ],
+   [
+    "skywatch_heliographer",
+    0.013183
+   ],
+   [
+    "astronomer_priest",
+    0.013183
+   ],
+   [
+    "visiting_monk_scholar",
+    0.013183
+   ],
+   [
+    "cempu_villager",
+    0.039549
+   ],
+   [
+    "chai_wallah",
+    0.039549
+   ],
+   [
+    "highland_farmer",
+    0.039549
+   ],
+   [
+    "tandoor_baker",
+    0.039549
+   ],
+   [
+    "calamine_smith",
+    0.039549
+   ],
+   [
+    "goldroot_apothecary",
+    0.039549
+   ],
+   [
+    "pass_muleteer",
+    0.039549
+   ],
+   [
+    "jjn_concordance_wheellock_marksman",
+    0.032
+   ],
+   [
+    "jjn_concordance_talwar_sabreur",
+    0.032
+   ],
+   [
+    "grand_dream_sibyl",
+    0.0
+   ],
+   [
+    "raja_concordance",
+    0.0
+   ]
+  ],
+  "tier_labels": {
+   "peasant_lagoon": "Han\u1e0du Lagoon Dyke-Tender & Sunboll Dyer",
+   "artisan_mason": "Ve\u1e37\u1e37ai-Kal Alabaster Jali & Clinker-Brick Master",
+   "almanac_factor": "Kaun\u1e6davan Day-Keeper & Five-Wanderer Almanacker",
+   "school_eye_optician": "Wanderer School of the Eye (Brass & Emerald Lens-Seer)",
+   "school_wheel_horologer": "Wanderer School of the Thirteen-Wheel (Gear-Reckoner)",
+   "oracle_attendant": "Wanderer School of the Veil & Solstice Censer-Bearer",
+   "sibyl": "Ruby Zenana Dream-Sibyl (Coin-Veiled Seer)",
+   "barge_corsair": "Great Trough & Serai Barge-Marine",
+   "skywatch_guard": "Skywatch Skarn-Brass & Qiviut Pass-Warden",
+   "court_trendsetter": "Jimjam High-Court & Dilihan Patrician Trendsetter",
+   "grand_dream_sibyl": "Grand Dream-Sibyl of the Double Dark",
+   "raja_concordance": "The Raja of Jimjam (Sovereign of the Three Wheels)",
+   "skywatch_royal_eye": "Royal Skywatch Astrologer of the Raja's Eye (Dual Refractor Loupes & Qiviut Star-Postin)",
+   "skywatch_ephemerist": "Royal Skywatch Star-Chart Ephemerist (Fluted Kulah-Taj & Celestial Planisphere)",
+   "skywatch_heliographer": "Royal Skywatch Solstice & Beacon Heliographer (Smoked-Mica Glare Visor & Sun Mirror)",
+   "astronomer_priest": "Jam\u1e6d\u014dkku Astronomer-Priest of the Solstice & Three Wheels (Alabaster Sunburst Mukut)",
+   "visiting_monk_scholar": "Visiting History Monk Long-Count Scholar (HM-13 Pandita Cap, Kesa & Five-Wanderer Guest Stole)",
+   "lotus_weaver": "Sunboll Muslin & Kalamkari Lotus Bazaar Weaver / Draper",
+   "spice_merchant": "T\u0101marai-\u0101\u1e5fu Emerald-Sadri Spice, Tea & Arrack Guild Factor",
+   "lotus_gardener": "Ku\u1e37am Step-Tank Lotus-Tender & Monsoon Reed-Hat Orchardist",
+   "cempu_townsfolk": "Cempu-Malai & Skywatch Upland Wool-Pheran & Kullu-Topi Townsfolk",
+   "cempu_villager": "Cempu Upland Wool-Pheran Villager",
+   "chai_wallah": "Karavan-Pe\u1e6d Chai-Wallah & Inn Hosteler",
+   "highland_farmer": "Cempu Terrace Frostoat & Apricot Yeoman",
+   "tandoor_baker": "Tandoor Bread-Baker & Windmill Miller",
+   "calamine_smith": "Bir\u0101su Gi\u1e37\u0101su Calamine Brass & Lens-Kiln Smith",
+   "goldroot_apothecary": "Go\u1e37\u1e0du-R\u016b\u1e6d\u1e6du Herbalist & Apothecary",
+   "pass_muleteer": "Royal Jimjam Pass Convoy Drover & Woodcutter",
+   "jjn_concordance_wheellock_marksman": "Concordance Scoped Horological Wheellock Marksman",
+   "jjn_concordance_talwar_sabreur": "Concordance Teal-Enamel Talwar & Dhal Sabreur"
+  },
+  "outfits": {
+   "male": {
+    "peasant_lagoon": {
+     "head": "jjm_m_lagoon_wrap",
+     "torso": "jjm_m_lagoon_tunic",
+     "gloves": "jjm_m_scribe_cuffs",
+     "legs": "jjm_m_lagoon_lungi",
+     "feet": "jjm_m_lagoon_sandals",
+     "back": "jjm_m_lagoon_pannier",
+     "hold": {
+      "R": "jj_kulam_lotus_hook",
+      "L": "jj_banana_leaf_rice_thali"
+     }
+    },
+    "artisan_mason": {
+     "head": "jjm_m_mason_pagri",
+     "torso": "jjm_m_mason_apron",
+     "gloves": "jjm_m_scribe_cuffs",
+     "legs": "jjm_m_marl_shalwar",
+     "feet": "jjm_m_work_jutti",
+     "back": "jjm_m_mason_jali_frame",
+     "hold": {
+      "L": "jj_clinker_brick_mould"
+     }
+    },
+    "almanac_factor": {
+     "head": "jjm_m_kauntavan_cap",
+     "torso": "jjm_m_kauntavan_angarkha",
+     "gloves": "jjm_m_scribe_cuffs",
+     "legs": "jjm_m_veil_churidar",
+     "feet": "jjm_m_court_mojri",
+     "back": "jjm_m_kauntavan_pothi_pack",
+     "hold": {
+      "R": "jj_iron_stylus",
+      "L": "abacus_ledger"
+     }
+    },
+    "school_eye_optician": {
+     "head": "jjm_m_eye_school_topi",
+     "torso": "jjm_m_eye_school_jama",
+     "gloves": "jjm_m_skywatch_bazuband",
+     "legs": "jjm_m_veil_churidar",
+     "feet": "jjm_m_court_mojri",
+     "back": "jjm_m_eye_armillary_rig",
+     "hold": {
+      "R": "jj_emerald_collimator_loupe"
+     }
+    },
+    "school_wheel_horologer": {
+     "head": "jjm_m_wheel_school_pagri",
+     "torso": "jjm_m_wheel_school_coat",
+     "gloves": "jjm_m_scribe_cuffs",
+     "legs": "jjm_m_marl_shalwar",
+     "feet": "jjm_m_work_jutti",
+     "back": "jjm_m_wheel_clepsydra",
+     "hold": {
+      "R": "jj_three_wheel_escapement",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "oracle_attendant": {
+     "head": "jjm_m_watcher_fillet",
+     "torso": "jjm_m_watcher_robe",
+     "gloves": "jjm_m_sibyl_bangles",
+     "legs": "jjm_m_veil_churidar",
+     "feet": "jjm_m_lagoon_sandals",
+     "back": "jjm_m_watcher_quadrant",
+     "hold": {
+      "R": "jj_new_fire_lotus_torch"
+     }
+    },
+    "sibyl": {
+     "head": "jjm_m_sibyl_veil",
+     "torso": "jjm_m_sibyl_drape",
+     "gloves": "jjm_m_sibyl_bangles",
+     "legs": "jjm_m_sibyl_antariya",
+     "feet": "jjm_m_sibyl_paduka",
+     "back": "jjm_m_sibyl_pallu",
+     "hold": {
+      "R": "jj_sibyl_alabaster_censer"
+     }
+    },
+    "barge_corsair": {
+     "head": "jjm_m_corsair_turban",
+     "torso": "jjm_m_corsair_kavacha",
+     "gloves": "jjm_m_kavacha_bracers",
+     "legs": "jjm_m_marl_shalwar",
+     "feet": "jjm_m_work_jutti",
+     "back": "jjm_m_corsair_dartpack",
+     "hold": {
+      "R": "msh_jimjam_pata_gauntlet_sword",
+      "L": "msh_jimjam_dhal_shield"
+     }
+    },
+    "skywatch_guard": {
+     "head": "jjm_m_skywatch_helm",
+     "torso": "jjm_m_skywatch_coat",
+     "gloves": "jjm_m_skywatch_bazuband",
+     "legs": "jjm_m_royal_churidar",
+     "feet": "jjm_m_work_jutti",
+     "back": "jjm_m_skywatch_dhal_back",
+     "hold": {
+      "R": "msh_jimjam_katar_dagger",
+      "L": "msh_jimjam_dhal_shield"
+     }
+    },
+    "court_trendsetter": {
+     "head": "jjm_m_court_taj",
+     "torso": "jjm_m_court_peshwaz",
+     "gloves": "jjm_m_sibyl_bangles",
+     "legs": "jjm_m_royal_churidar",
+     "feet": "jjm_m_court_mojri",
+     "back": "jjm_m_court_dupatta",
+     "hold": {
+      "R": "jj_raja_concordance_sceptre"
+     }
+    },
+    "grand_dream_sibyl": {
+     "head": "jjm_m_grandsibyl_veil",
+     "torso": "jjm_m_grandsibyl_robe",
+     "gloves": "jjm_m_sibyl_bangles",
+     "legs": "jjm_m_royal_churidar",
+     "feet": "jjm_m_sibyl_paduka",
+     "back": "jjm_m_grandsibyl_shawl",
+     "type": "important_npc",
+     "hold": {
+      "R": "jj_sibyl_alabaster_censer",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "raja_concordance": {
+     "head": "jjm_m_raja_crown",
+     "torso": "jjm_m_raja_jama",
+     "gloves": "jjm_m_skywatch_bazuband",
+     "legs": "jjm_m_royal_churidar",
+     "feet": "jjm_m_court_mojri",
+     "back": "jjm_m_raja_mantle",
+     "type": "important_npc",
+     "hold": {
+      "R": "jj_raja_concordance_sceptre",
+      "L": "msh_jimjam_dhal_shield"
+     }
+    },
+    "skywatch_royal_eye": {
+     "head": "jjm_m_royal_eye_pagri",
+     "torso": "jjm_m_royal_eye_postin",
+     "gloves": "jjm_m_qiviut_mitts",
+     "legs": "jjm_m_twilight_churidar",
+     "feet": "jjm_m_qiviut_boots",
+     "back": "jjm_m_royal_eye_telescope",
+     "hold": {
+      "L": "msh_jimjam_chakram_bow",
+      "R": "brass_spyglass"
+     }
+    },
+    "skywatch_ephemerist": {
+     "head": "jjm_m_ephemerist_taj",
+     "torso": "jjm_m_ephemerist_angarkha",
+     "gloves": "jjm_m_skywatch_bazuband",
+     "legs": "jjm_m_royal_churidar",
+     "feet": "jjm_m_qiviut_boots",
+     "back": "jjm_m_ephemerist_planisphere",
+     "hold": {
+      "R": "brass_astrolabe",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "skywatch_heliographer": {
+     "head": "jjm_m_heliograph_diadem",
+     "torso": "jjm_m_heliograph_choga",
+     "gloves": "jjm_m_qiviut_mitts",
+     "legs": "jjm_m_twilight_churidar",
+     "feet": "jjm_m_work_jutti",
+     "back": "jjm_m_heliograph_mirror",
+     "hold": {
+      "R": "jj_emerald_collimator_loupe",
+      "L": "abacus_ledger"
+     }
+    },
+    "astronomer_priest": {
+     "head": "jjm_m_priest_mukut",
+     "torso": "jjm_m_priest_vestment",
+     "gloves": "jjm_m_sibyl_bangles",
+     "legs": "jjm_m_priest_dhoti",
+     "feet": "jjm_m_sibyl_paduka",
+     "back": "jjm_m_priest_mantle",
+     "hold": {
+      "R": "jj_new_fire_lotus_torch",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "visiting_monk_scholar": {
+     "head": "jjm_m_monk_pandita",
+     "torso": "jjm_m_monk_kesa",
+     "gloves": "jjm_m_monk_bracers",
+     "legs": "jjm_m_monk_trousers",
+     "feet": "jjm_m_monk_puttees",
+     "back": "jjm_m_monk_bookpack",
+     "hold": {
+      "R": "jj_iron_stylus",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "lotus_weaver": {
+     "head": "jjm_m_weaver_headwrap",
+     "torso": "jjm_m_weaver_kurta",
+     "gloves": "jjm_m_bazaar_lac_bangles",
+     "legs": "jjm_m_kalamkari_skirt",
+     "feet": "jjm_m_lagoon_sandals",
+     "back": "jjm_m_weaver_bolts",
+     "hold": {
+      "L": "jj_kalamkari_dye_tray"
+     }
+    },
+    "spice_merchant": {
+     "head": "jjm_m_merchant_pagri",
+     "torso": "jjm_m_merchant_sadri",
+     "gloves": "jjm_m_scribe_cuffs",
+     "legs": "jjm_m_veil_churidar",
+     "feet": "jjm_m_court_mojri",
+     "back": "jjm_m_merchant_chest",
+     "hold": {
+      "R": "jj_palm_arrack_gourd",
+      "L": "abacus_ledger"
+     }
+    },
+    "lotus_gardener": {
+     "head": "jjm_m_gardener_hat",
+     "torso": "jjm_m_gardener_vest",
+     "gloves": "jjm_m_bazaar_lac_bangles",
+     "legs": "jjm_m_lotus_lungi",
+     "feet": "jjm_m_lagoon_sandals",
+     "back": "jjm_m_gardener_basket",
+     "hold": {
+      "R": "jj_kulam_lotus_hook"
+     }
+    },
+    "cempu_townsfolk": {
+     "head": "jjm_m_upland_topi",
+     "torso": "jjm_m_upland_pheran",
+     "gloves": "jjm_m_scribe_cuffs",
+     "legs": "jjm_m_upland_shalwar",
+     "feet": "jjm_m_work_jutti",
+     "back": "jjm_m_upland_samovar",
+     "hold": {
+      "R": "jj_palm_arrack_gourd",
+      "L": "jj_banana_leaf_rice_thali"
+     }
+    },
+    "cempu_villager": {
+     "head": "jjm_m_villager_topi",
+     "torso": "jjm_m_villager_pheran",
+     "gloves": "jjm_m_wool_cuffs",
+     "legs": "jjm_m_upland_shalwar",
+     "feet": "jjm_m_work_jutti",
+     "back": "jjm_m_villager_shawl",
+     "hold": {
+      "L": "jj_banana_leaf_rice_thali"
+     }
+    },
+    "chai_wallah": {
+     "head": "jjm_m_chai_topi",
+     "torso": "jjm_m_chai_waistcoat_apron",
+     "gloves": "jjm_m_scribe_cuffs",
+     "legs": "jjm_m_upland_shalwar",
+     "feet": "jjm_m_court_mojri",
+     "back": "jjm_m_upland_samovar",
+     "hold": {
+      "R": "chai_kettle",
+      "L": "cup"
+     }
+    },
+    "highland_farmer": {
+     "head": "jjm_m_terrace_felt_hat",
+     "torso": "jjm_m_terrace_quilted_vest",
+     "gloves": "jjm_m_hide_wraps",
+     "legs": "jjm_m_puttee_breeches",
+     "feet": "jjm_m_highland_boots",
+     "back": "jjm_m_terrace_pannier",
+     "hold": {
+      "R": "sickle",
+      "L": "basket"
+     }
+    },
+    "tandoor_baker": {
+     "head": "jjm_m_baker_pagri",
+     "torso": "jjm_m_baker_flour_apron",
+     "gloves": "jjm_m_oven_mitts",
+     "legs": "jjm_m_marl_shalwar",
+     "feet": "jjm_m_work_jutti",
+     "back": "jjm_m_flour_sack_pack",
+     "hold": {
+      "R": "baker_peel",
+      "both": true
+     }
+    },
+    "calamine_smith": {
+     "head": "jjm_m_kiln_mica_goggles",
+     "torso": "jjm_m_kiln_leather_apron",
+     "gloves": "jjm_m_crucible_gauntlets",
+     "legs": "jjm_m_foundry_trousers",
+     "feet": "jjm_m_clinker_boots",
+     "back": "jjm_m_crucible_rack",
+     "hold": {
+      "R": "hammer",
+      "L": "smith_tongs"
+     }
+    },
+    "goldroot_apothecary": {
+     "head": "jjm_m_herbalist_turban",
+     "torso": "jjm_m_apothecary_coat",
+     "gloves": "jjm_m_scribe_cuffs",
+     "legs": "jjm_m_veil_churidar",
+     "feet": "jjm_m_court_mojri",
+     "back": "jjm_m_herb_chest_pack",
+     "hold": {
+      "L": "mortar_pestle",
+      "R": "sickle"
+     }
+    },
+    "pass_muleteer": {
+     "head": "jjm_m_drover_earflap_cap",
+     "torso": "jjm_m_oilskin_choga",
+     "gloves": "jjm_m_qiviut_mitts",
+     "legs": "jjm_m_trek_breeches",
+     "feet": "jjm_m_hobnail_boots",
+     "back": "jjm_m_drover_rope_bedroll",
+     "hold": {
+      "R": "goad",
+      "L": "lantern"
+     }
+    },
+    "jjn_concordance_wheellock_marksman": {
+     "head": "jjn_m_wheellock_pagri",
+     "torso": "jjn_m_wheellock_angarkha",
+     "gloves": "jjn_m_wheellock_cuffs",
+     "legs": "jjn_m_wheellock_churidar",
+     "feet": "jjn_m_wheellock_mojri",
+     "back": "jjn_m_wheellock_pack",
+     "hold": {
+      "R": "msh_jimjam_horological_wheellock"
+     }
+    },
+    "jjn_concordance_talwar_sabreur": {
+     "head": "jjn_m_talwar_kulah",
+     "torso": "jjn_m_talwar_kavacha",
+     "gloves": "jjn_m_talwar_gauntlets",
+     "legs": "jjn_m_talwar_shalwar",
+     "feet": "jjn_m_talwar_jutti",
+     "back": "jjn_m_talwar_dupatta",
+     "hold": {
+      "R": "msh_jimjam_talwar_sabre",
+      "L": "msh_jimjam_dhal_shield"
+     }
+    }
+   },
+   "female": {
+    "peasant_lagoon": {
+     "head": "jjm_f_lagoon_wrap",
+     "torso": "jjm_f_lagoon_tunic",
+     "gloves": "jjm_f_scribe_cuffs",
+     "legs": "jjm_f_lagoon_lungi",
+     "feet": "jjm_f_lagoon_sandals",
+     "back": "jjm_f_lagoon_pannier",
+     "hold": {
+      "R": "jj_kulam_lotus_hook",
+      "L": "jj_banana_leaf_rice_thali"
+     }
+    },
+    "artisan_mason": {
+     "head": "jjm_f_mason_pagri",
+     "torso": "jjm_f_mason_apron",
+     "gloves": "jjm_f_scribe_cuffs",
+     "legs": "jjm_f_marl_shalwar",
+     "feet": "jjm_f_work_jutti",
+     "back": "jjm_f_mason_jali_frame",
+     "hold": {
+      "L": "jj_clinker_brick_mould"
+     }
+    },
+    "almanac_factor": {
+     "head": "jjm_f_kauntavan_cap",
+     "torso": "jjm_f_kauntavan_angarkha",
+     "gloves": "jjm_f_scribe_cuffs",
+     "legs": "jjm_f_veil_churidar",
+     "feet": "jjm_f_court_mojri",
+     "back": "jjm_f_kauntavan_pothi_pack",
+     "hold": {
+      "R": "jj_iron_stylus",
+      "L": "abacus_ledger"
+     }
+    },
+    "school_eye_optician": {
+     "head": "jjm_f_eye_school_topi",
+     "torso": "jjm_f_eye_school_jama",
+     "gloves": "jjm_f_skywatch_bazuband",
+     "legs": "jjm_f_veil_churidar",
+     "feet": "jjm_f_court_mojri",
+     "back": "jjm_f_eye_armillary_rig",
+     "hold": {
+      "R": "jj_emerald_collimator_loupe"
+     }
+    },
+    "school_wheel_horologer": {
+     "head": "jjm_f_wheel_school_pagri",
+     "torso": "jjm_f_wheel_school_coat",
+     "gloves": "jjm_f_scribe_cuffs",
+     "legs": "jjm_f_marl_shalwar",
+     "feet": "jjm_f_work_jutti",
+     "back": "jjm_f_wheel_clepsydra",
+     "hold": {
+      "R": "jj_three_wheel_escapement",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "oracle_attendant": {
+     "head": "jjm_f_watcher_fillet",
+     "torso": "jjm_f_watcher_robe",
+     "gloves": "jjm_f_sibyl_bangles",
+     "legs": "jjm_f_veil_churidar",
+     "feet": "jjm_f_lagoon_sandals",
+     "back": "jjm_f_watcher_quadrant",
+     "hold": {
+      "R": "jj_new_fire_lotus_torch"
+     }
+    },
+    "sibyl": {
+     "head": "jjm_f_sibyl_veil",
+     "torso": "jjm_f_sibyl_drape",
+     "gloves": "jjm_f_sibyl_bangles",
+     "legs": "jjm_f_sibyl_antariya",
+     "feet": "jjm_f_sibyl_paduka",
+     "back": "jjm_f_sibyl_pallu",
+     "hold": {
+      "R": "jj_sibyl_alabaster_censer"
+     }
+    },
+    "barge_corsair": {
+     "head": "jjm_f_corsair_turban",
+     "torso": "jjm_f_corsair_kavacha",
+     "gloves": "jjm_f_kavacha_bracers",
+     "legs": "jjm_f_marl_shalwar",
+     "feet": "jjm_f_work_jutti",
+     "back": "jjm_f_corsair_dartpack",
+     "hold": {
+      "R": "msh_jimjam_pata_gauntlet_sword",
+      "L": "msh_jimjam_dhal_shield"
+     }
+    },
+    "skywatch_guard": {
+     "head": "jjm_f_skywatch_helm",
+     "torso": "jjm_f_skywatch_coat",
+     "gloves": "jjm_f_skywatch_bazuband",
+     "legs": "jjm_f_royal_churidar",
+     "feet": "jjm_f_work_jutti",
+     "back": "jjm_f_skywatch_dhal_back",
+     "hold": {
+      "R": "msh_jimjam_katar_dagger",
+      "L": "msh_jimjam_dhal_shield"
+     }
+    },
+    "court_trendsetter": {
+     "head": "jjm_f_court_taj",
+     "torso": "jjm_f_court_peshwaz",
+     "gloves": "jjm_f_sibyl_bangles",
+     "legs": "jjm_f_royal_churidar",
+     "feet": "jjm_f_court_mojri",
+     "back": "jjm_f_court_dupatta",
+     "hold": {
+      "R": "jj_raja_concordance_sceptre"
+     }
+    },
+    "grand_dream_sibyl": {
+     "head": "jjm_f_grandsibyl_veil",
+     "torso": "jjm_f_grandsibyl_robe",
+     "gloves": "jjm_f_sibyl_bangles",
+     "legs": "jjm_f_royal_churidar",
+     "feet": "jjm_f_sibyl_paduka",
+     "back": "jjm_f_grandsibyl_shawl",
+     "type": "important_npc",
+     "hold": {
+      "R": "jj_sibyl_alabaster_censer",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "raja_concordance": {
+     "head": "jjm_f_raja_crown",
+     "torso": "jjm_f_raja_jama",
+     "gloves": "jjm_f_skywatch_bazuband",
+     "legs": "jjm_f_royal_churidar",
+     "feet": "jjm_f_court_mojri",
+     "back": "jjm_f_raja_mantle",
+     "type": "important_npc",
+     "hold": {
+      "R": "jj_raja_concordance_sceptre",
+      "L": "msh_jimjam_dhal_shield"
+     }
+    },
+    "skywatch_royal_eye": {
+     "head": "jjm_f_royal_eye_pagri",
+     "torso": "jjm_f_royal_eye_postin",
+     "gloves": "jjm_f_qiviut_mitts",
+     "legs": "jjm_f_twilight_churidar",
+     "feet": "jjm_f_qiviut_boots",
+     "back": "jjm_f_royal_eye_telescope",
+     "hold": {
+      "L": "msh_jimjam_chakram_bow",
+      "R": "brass_spyglass"
+     }
+    },
+    "skywatch_ephemerist": {
+     "head": "jjm_f_ephemerist_taj",
+     "torso": "jjm_f_ephemerist_angarkha",
+     "gloves": "jjm_f_skywatch_bazuband",
+     "legs": "jjm_f_royal_churidar",
+     "feet": "jjm_f_qiviut_boots",
+     "back": "jjm_f_ephemerist_planisphere",
+     "hold": {
+      "R": "brass_astrolabe",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "skywatch_heliographer": {
+     "head": "jjm_f_heliograph_diadem",
+     "torso": "jjm_f_heliograph_choga",
+     "gloves": "jjm_f_qiviut_mitts",
+     "legs": "jjm_f_twilight_churidar",
+     "feet": "jjm_f_work_jutti",
+     "back": "jjm_f_heliograph_mirror",
+     "hold": {
+      "R": "jj_emerald_collimator_loupe",
+      "L": "abacus_ledger"
+     }
+    },
+    "astronomer_priest": {
+     "head": "jjm_f_priest_mukut",
+     "torso": "jjm_f_priest_vestment",
+     "gloves": "jjm_f_sibyl_bangles",
+     "legs": "jjm_f_priest_dhoti",
+     "feet": "jjm_f_sibyl_paduka",
+     "back": "jjm_f_priest_mantle",
+     "hold": {
+      "R": "jj_new_fire_lotus_torch",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "visiting_monk_scholar": {
+     "head": "jjm_f_monk_pandita",
+     "torso": "jjm_f_monk_kesa",
+     "gloves": "jjm_f_monk_bracers",
+     "legs": "jjm_f_monk_trousers",
+     "feet": "jjm_f_monk_puttees",
+     "back": "jjm_f_monk_bookpack",
+     "hold": {
+      "R": "jj_iron_stylus",
+      "L": "jj_palm_pothi_bundle"
+     }
+    },
+    "lotus_weaver": {
+     "head": "jjm_f_weaver_headwrap",
+     "torso": "jjm_f_weaver_kurta",
+     "gloves": "jjm_f_bazaar_lac_bangles",
+     "legs": "jjm_f_kalamkari_skirt",
+     "feet": "jjm_f_lagoon_sandals",
+     "back": "jjm_f_weaver_bolts",
+     "hold": {
+      "L": "jj_kalamkari_dye_tray"
+     }
+    },
+    "spice_merchant": {
+     "head": "jjm_f_merchant_pagri",
+     "torso": "jjm_f_merchant_sadri",
+     "gloves": "jjm_f_scribe_cuffs",
+     "legs": "jjm_f_veil_churidar",
+     "feet": "jjm_f_court_mojri",
+     "back": "jjm_f_merchant_chest",
+     "hold": {
+      "R": "jj_palm_arrack_gourd",
+      "L": "abacus_ledger"
+     }
+    },
+    "lotus_gardener": {
+     "head": "jjm_f_gardener_hat",
+     "torso": "jjm_f_gardener_vest",
+     "gloves": "jjm_f_bazaar_lac_bangles",
+     "legs": "jjm_f_lotus_lungi",
+     "feet": "jjm_f_lagoon_sandals",
+     "back": "jjm_f_gardener_basket",
+     "hold": {
+      "R": "jj_kulam_lotus_hook"
+     }
+    },
+    "cempu_townsfolk": {
+     "head": "jjm_f_upland_topi",
+     "torso": "jjm_f_upland_pheran",
+     "gloves": "jjm_f_scribe_cuffs",
+     "legs": "jjm_f_upland_shalwar",
+     "feet": "jjm_f_work_jutti",
+     "back": "jjm_f_upland_samovar",
+     "hold": {
+      "R": "jj_palm_arrack_gourd",
+      "L": "jj_banana_leaf_rice_thali"
+     }
+    },
+    "cempu_villager": {
+     "head": "jjm_f_villager_topi",
+     "torso": "jjm_f_villager_pheran",
+     "gloves": "jjm_f_wool_cuffs",
+     "legs": "jjm_f_upland_shalwar",
+     "feet": "jjm_f_work_jutti",
+     "back": "jjm_f_villager_shawl",
+     "hold": {
+      "L": "jj_banana_leaf_rice_thali"
+     }
+    },
+    "chai_wallah": {
+     "head": "jjm_f_chai_topi",
+     "torso": "jjm_f_chai_waistcoat_apron",
+     "gloves": "jjm_f_scribe_cuffs",
+     "legs": "jjm_f_upland_shalwar",
+     "feet": "jjm_f_court_mojri",
+     "back": "jjm_f_upland_samovar",
+     "hold": {
+      "R": "chai_kettle",
+      "L": "cup"
+     }
+    },
+    "highland_farmer": {
+     "head": "jjm_f_terrace_felt_hat",
+     "torso": "jjm_f_terrace_quilted_vest",
+     "gloves": "jjm_f_hide_wraps",
+     "legs": "jjm_f_puttee_breeches",
+     "feet": "jjm_f_highland_boots",
+     "back": "jjm_f_terrace_pannier",
+     "hold": {
+      "R": "sickle",
+      "L": "basket"
+     }
+    },
+    "tandoor_baker": {
+     "head": "jjm_f_baker_pagri",
+     "torso": "jjm_f_baker_flour_apron",
+     "gloves": "jjm_f_oven_mitts",
+     "legs": "jjm_f_marl_shalwar",
+     "feet": "jjm_f_work_jutti",
+     "back": "jjm_f_flour_sack_pack",
+     "hold": {
+      "R": "baker_peel",
+      "both": true
+     }
+    },
+    "calamine_smith": {
+     "head": "jjm_f_kiln_mica_goggles",
+     "torso": "jjm_f_kiln_leather_apron",
+     "gloves": "jjm_f_crucible_gauntlets",
+     "legs": "jjm_f_foundry_trousers",
+     "feet": "jjm_f_clinker_boots",
+     "back": "jjm_f_crucible_rack",
+     "hold": {
+      "R": "hammer",
+      "L": "smith_tongs"
+     }
+    },
+    "goldroot_apothecary": {
+     "head": "jjm_f_herbalist_turban",
+     "torso": "jjm_f_apothecary_coat",
+     "gloves": "jjm_f_scribe_cuffs",
+     "legs": "jjm_f_veil_churidar",
+     "feet": "jjm_f_court_mojri",
+     "back": "jjm_f_herb_chest_pack",
+     "hold": {
+      "L": "mortar_pestle",
+      "R": "sickle"
+     }
+    },
+    "pass_muleteer": {
+     "head": "jjm_f_drover_earflap_cap",
+     "torso": "jjm_f_oilskin_choga",
+     "gloves": "jjm_f_qiviut_mitts",
+     "legs": "jjm_f_trek_breeches",
+     "feet": "jjm_f_hobnail_boots",
+     "back": "jjm_f_drover_rope_bedroll",
+     "hold": {
+      "R": "goad",
+      "L": "lantern"
+     }
+    },
+    "jjn_concordance_wheellock_marksman": {
+     "head": "jjn_f_wheellock_pagri",
+     "torso": "jjn_f_wheellock_angarkha",
+     "gloves": "jjn_f_wheellock_cuffs",
+     "legs": "jjn_f_wheellock_churidar",
+     "feet": "jjn_f_wheellock_mojri",
+     "back": "jjn_f_wheellock_pack",
+     "hold": {
+      "R": "msh_jimjam_horological_wheellock"
+     }
+    },
+    "jjn_concordance_talwar_sabreur": {
+     "head": "jjn_f_talwar_kulah",
+     "torso": "jjn_f_talwar_kavacha",
+     "gloves": "jjn_f_talwar_gauntlets",
+     "legs": "jjn_f_talwar_shalwar",
+     "feet": "jjn_f_talwar_jutti",
+     "back": "jjn_f_talwar_dupatta",
+     "hold": {
+      "R": "msh_jimjam_talwar_sabre",
+      "L": "msh_jimjam_dhal_shield"
+     }
+    }
+   }
+  },
+  "godot_native": true
+ },
+ "male_items": [
+  {
+   "id": "jjn_m_wheellock_pagri",
+   "name": "School-of-the-Wheel Collimator Marksman Pagri-Helm",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/jjn_m_wheellock_pagri.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00173,
+    0.00279,
+    0.00354
+   ],
+   "mip_var_hi": [
+    0.00409,
+    0.0046,
+    0.00473,
+    0.00475
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.9,
+    0.07
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_wheellock_angarkha",
+   "name": "Thirteen-Wheel Zari & Cartridge-Bandolier Angarkha",
+   "slot": "torso",
+   "glb": "pieces/mpfb_male/jjn_m_wheellock_angarkha.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "tucks": true,
+   "hem": 0.0,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADzzAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAACzP////////f//////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////////////////////////////////////////////////////////z8wA8IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAMAAAAAAAAAAP/////DAwAAAAAAAAAAAAD/////AwAA////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P//AADw////Pz8AAAAAAAAAAAAAAAAAAPD//////////////////////////////////////////////////////z/////////////////48/////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwP////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMMw8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAD8AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAABzP////////7/////////////////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/////////////////////////////////////////////////////////wMzEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAA8P///z88AAAAAAAAAAAAAPz///8PAAD8////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8DAMD//////AAAAAAAAAAAAAAAAAAAwP//////////////////////////////////////////////////////z///////////////T/8PAADw////D/D//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAwAAAAAPz/////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw8w==",
+   "hides": 4050,
+   "hide_by": "rays",
+   "hide_parts": [
+    "Human.nipple"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0055,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00177,
+    0.00305,
+    0.00406
+   ],
+   "mip_var_hi": [
+    0.00418,
+    0.00423,
+    0.00425,
+    0.00426
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.2
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_wheellock_cuffs",
+   "name": "Horological Gear-Braced Marksman Bazubands",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_male/jjn_m_wheellock_cuffs.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMwAwAAwMw/OzDwz8/f8/P///////////////////////////////4AwMAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAD//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/DwDwD/Af8MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzAwADAAz89DMzDMzv8/P////////////////////////////////DwQDwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAPz/DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P8/AMA/wL/AMwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 648,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00059,
+    0.00113,
+    0.00129
+   ],
+   "mip_var_hi": [
+    0.00145,
+    0.00159,
+    0.0017,
+    0.0017
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_wheellock_churidar",
+   "name": "Sunboll-Alabaster & Saffron Marksman Churidar",
+   "slot": "legs",
+   "glb": "pieces/mpfb_male/jjn_m_wheellock_churidar.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "legged": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPT/DwAAMzQAAAAAAPz//w8AAAP8/////////////////////////////////////////8//PwAAAADw////////////////////////////////////////////////////////////////////////////////////////////////////AMDP/8//AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAwAAAAAAAAADwA8AMAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v8AADCDAwAAAADA////////AAAw8P//z//////////////////////////////////////////////////////////P/////wMAAAAA//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD////////P/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAADAAAAAPAAAAAAAAAA8A/AAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 2832,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0045,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00057,
+    0.00086,
+    0.00099
+   ],
+   "mip_var_hi": [
+    0.00105,
+    0.00108,
+    0.0011,
+    0.00111
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "backlight": [
+    0.3,
+    0.27,
+    0.22
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_wheellock_mojri",
+   "name": "Skarn-Brass Buckled Horological Marksman Mojri",
+   "slot": "feet",
+   "glb": "pieces/mpfb_male/jjn_m_wheellock_mojri.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4208,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0069,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00034,
+    0.00055,
+    0.00068
+   ],
+   "mip_var_hi": [
+    0.00078,
+    0.00084,
+    0.00087,
+    0.00089
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.2
+   ],
+   "anisotropy": [
+    0.32,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_wheellock_pack",
+   "name": "Brass Spring-Spanner & Priming-Flask Case",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/jjn_m_wheellock_pack.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00116,
+    0.00277,
+    0.00385
+   ],
+   "mip_var_hi": [
+    0.00444,
+    0.00467,
+    0.00485,
+    0.00489
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.2
+   ],
+   "anisotropy": [
+    0.32,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_talwar_kulah",
+   "name": "Teal-Enamel & Koftgari Gear-Crested Talwar Kulah",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/jjn_m_talwar_kulah.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0015,
+    0.00314,
+    0.00474
+   ],
+   "mip_var_hi": [
+    0.00564,
+    0.00623,
+    0.00649,
+    0.00654
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_talwar_kavacha",
+   "name": "Teal-Enamel & Skarn-Brass Kavacha Sabreur Cuirass",
+   "slot": "torso",
+   "glb": "pieces/mpfb_male/jjn_m_talwar_kavacha.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "tucks": true,
+   "hem": 0.0,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADzzAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAACzP////////f//////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////////////////////////////////////////////////////////z8wA8IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAMAAAAAAAAAAP/////DAwAAAAAAAAAAAAD/////AwAA////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P//AADw////Pz8AAAAAAAAAAAAAAAAAAPD//////////////////////////////////////////////////////w/////////////////w8/////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwP////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMMw8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAD8AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAABzP////////7/////////////////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/////////////////////////////////////////////////////////wMzEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAA8P///z88AAAAAAAAAAAAAPz///8PAAD8////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8DAMD//////AAAAAAAAAAAAAAAAAAAwP//////////////////////////////////////////////////////w///////////////Dz8PAADw////D/D//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAwAAAAAPz/////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw8w==",
+   "hides": 4042,
+   "hide_by": "rays",
+   "hide_parts": [
+    "Human.nipple"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00529,
+    0.01077,
+    0.01501
+   ],
+   "mip_var_hi": [
+    0.01787,
+    0.01829,
+    0.01831,
+    0.01835
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_talwar_gauntlets",
+   "name": "Koftgari Steel & Brass Talwar Duelist Gauntlets",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_male/jjn_m_talwar_gauntlets.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.fingernails"
+   ],
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8/AAAAAAAAAAAAADLAz/x/////////////////////////////////////////////////////////////////////////////////////////////////////////////////PwAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAA/P//AAAAAMD///////////////////////////////////8AAAAAA/////////f//8z//////////////////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAAAAEAP8zP/7////////////////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAAAMADAAAAAAAAAAAAAAAAAADw//8DAAAAAP///////////////////////////////////wMAAAAM/P//////7///M///////////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 7250,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00096,
+    0.00225,
+    0.00279
+   ],
+   "mip_var_hi": [
+    0.00314,
+    0.00344,
+    0.00356,
+    0.00357
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_talwar_shalwar",
+   "name": "Ruby Three-Wheels Zari Sabreur Shalwar",
+   "slot": "legs",
+   "glb": "pieces/mpfb_male/jjn_m_talwar_shalwar.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "legged": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPT/DwAAMzQAAAAAAPz//w8AAAP8/////////////////////////////////////////8//PwAAAADw////////////////////////////////////////////////////////////////////////////////////////////////////AMDP/8//AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAwAAAAAAAAADwA8AMAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v8AADCDAwAAAADA////////AAAw8P//z//////////////////////////////////////////////////////////P/////wMAAAAA//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD////////P/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAADAAAAAPAAAAAAAAAA8A/AAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 2832,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0054,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00161,
+    0.00302,
+    0.00395
+   ],
+   "mip_var_hi": [
+    0.00403,
+    0.00407,
+    0.00408,
+    0.00409
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_talwar_jutti",
+   "name": "Armored Skarn-Brass & Teal-Enamel War-Jutti",
+   "slot": "feet",
+   "glb": "pieces/mpfb_male/jjn_m_talwar_jutti.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4208,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00288,
+    0.00547,
+    0.00678
+   ],
+   "mip_var_hi": [
+    0.00768,
+    0.00832,
+    0.0089,
+    0.00892
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_m_talwar_dupatta",
+   "name": "Three-Wheels Zari & Teal-Enamel Sabreur Dupatta",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/jjn_m_talwar_dupatta.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Spine",
+      "pts": [
+       722,
+       798,
+       912,
+       1102,
+       1292,
+       1520
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.8743
+        ],
+        [
+         "Spine",
+         0.1257
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9108
+        ],
+        [
+         "Spine1",
+         0.0892
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6953
+        ],
+        [
+         "Spine",
+         0.3047
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       729,
+       805,
+       919,
+       1109,
+       1299,
+       1527
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.8699
+        ],
+        [
+         "Spine",
+         0.1301
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9108
+        ],
+        [
+         "Spine1",
+         0.0892
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6751
+        ],
+        [
+         "Spine",
+         0.3249
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       737,
+       813,
+       927,
+       1117,
+       1307,
+       1535
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.8738
+        ],
+        [
+         "Spine",
+         0.1262
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9108
+        ],
+        [
+         "Spine1",
+         0.0892
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6848
+        ],
+        [
+         "Spine",
+         0.3152
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       744,
+       820,
+       934,
+       1124,
+       1314,
+       1542
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.8738
+        ],
+        [
+         "Spine",
+         0.1262
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9108
+        ],
+        [
+         "Spine1",
+         0.0892
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6853
+        ],
+        [
+         "Spine",
+         0.3147
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       752,
+       828,
+       942,
+       1132,
+       1322,
+       1550
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.8699
+        ],
+        [
+         "Spine",
+         0.1301
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9108
+        ],
+        [
+         "Spine1",
+         0.0892
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6743
+        ],
+        [
+         "Spine",
+         0.3257
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       759,
+       835,
+       949,
+       1139,
+       1329,
+       1557
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.8743
+        ],
+        [
+         "Spine",
+         0.1257
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9108
+        ],
+        [
+         "Spine1",
+         0.0892
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6953
+        ],
+        [
+         "Spine",
+         0.3047
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": false,
+      "chains": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "stiff": 0.88,
+      "layer": 2
+     }
+    ]
+   },
+   "crease_uv2": true,
+   "edge_bevel": 0.0054,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00094,
+    0.00187,
+    0.00302
+   ],
+   "mip_var_hi": [
+    0.00388,
+    0.00392,
+    0.00393,
+    0.00394
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  }
+ ],
+ "female_items": [
+  {
+   "id": "jjn_f_wheellock_pagri",
+   "name": "School-of-the-Wheel Collimator Marksman Pagri-Helm",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/jjn_f_wheellock_pagri.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00162,
+    0.00267,
+    0.00343
+   ],
+   "mip_var_hi": [
+    0.00399,
+    0.00433,
+    0.00448,
+    0.0045
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.9,
+    0.07
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_wheellock_angarkha",
+   "name": "Thirteen-Wheel Zari & Cartridge-Bandolier Angarkha",
+   "slot": "torso",
+   "glb": "pieces/mpfb_female/jjn_f_wheellock_angarkha.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "tucks": true,
+   "hem": 0.0,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////8//////8AAAAAAAAAAwD/M88D/z////+D//////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////////////////////////////////////////////////////////z8AA8IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8DAAAAAAAAAAAAAAD/////AwAA////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P//AADw////Pz8AAAAAAAAAAAAAAAAAAPD//////////////////////////////////////////////////////w8//////////////8OA8Pz/DwADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwP////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P///////////8//H/////8//////8AAAAAAAAAA8A/zPPD//P//D/3//////////////////////////P//////w9///z//////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/////////////////////////////////////////////////////////wMwEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///z8AAAAAAAAAAAAAAPz///8PAAD8////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8DAMD//////AAAAAAAAAAAAAAAAAAAwP//////////////////////////////////////////////////////w/P///////////8/DAQPAADA//8AAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAPz/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwMw==",
+   "hides": 3768,
+   "hide_by": "rays",
+   "hide_parts": [
+    "Human.nipple"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0055,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00169,
+    0.00278,
+    0.00392
+   ],
+   "mip_var_hi": [
+    0.00422,
+    0.00431,
+    0.00433,
+    0.00433
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.2
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_wheellock_cuffs",
+   "name": "Horological Gear-Braced Marksman Bazubands",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_female/jjn_f_wheellock_cuffs.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw8wAwMAwM8/AzDwDM/PAGP8fz/P//////////////////////////8AwMAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAD//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHz8DwDwA/AD8MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwzAwADAwz8wzMzDMwMw9M8v/yPP//////////////////////////DwwDwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAPz/DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8PI/AMAPwA/AMwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 602,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0006,
+    0.00119,
+    0.00136
+   ],
+   "mip_var_hi": [
+    0.00152,
+    0.00166,
+    0.00178,
+    0.00179
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_wheellock_churidar",
+   "name": "Sunboll-Alabaster & Saffron Marksman Churidar",
+   "slot": "legs",
+   "glb": "pieces/mpfb_female/jjn_f_wheellock_churidar.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "legged": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwzEAAAAAAAAAAAAAAAAP//DwDwzcADAAAAAPz//w///////////////////////////////////////////////8//PwAAAAD8////////////////////////////////////////////////////////////////////////////////////////////////////AMDP/8//L8MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAIA/AAAAAADAADwA8AMAAAAAMAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDMgAAAAAAAAAAAAAADA//8AAO8MPAAAAADA////////8P/////////////////////////////////////////////////////////////////P/////wMAAADA//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD////////P/xzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAADAAAPQPAAAAAAAwAA8A/AAAAAAADAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 2960,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0045,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00057,
+    0.00085,
+    0.00097
+   ],
+   "mip_var_hi": [
+    0.00102,
+    0.00105,
+    0.00107,
+    0.00108
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "backlight": [
+    0.3,
+    0.27,
+    0.22
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_wheellock_mojri",
+   "name": "Skarn-Brass Buckled Horological Marksman Mojri",
+   "slot": "feet",
+   "glb": "pieces/mpfb_female/jjn_f_wheellock_mojri.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4208,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0069,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00029,
+    0.00049,
+    0.0007
+   ],
+   "mip_var_hi": [
+    0.00083,
+    0.00086,
+    0.00087,
+    0.00087
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.2
+   ],
+   "anisotropy": [
+    0.32,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_wheellock_pack",
+   "name": "Brass Spring-Spanner & Priming-Flask Case",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/jjn_f_wheellock_pack.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0068,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00115,
+    0.00276,
+    0.00384
+   ],
+   "mip_var_hi": [
+    0.00443,
+    0.00466,
+    0.00484,
+    0.00488
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.28,
+    0.2
+   ],
+   "anisotropy": [
+    0.32,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_talwar_kulah",
+   "name": "Teal-Enamel & Koftgari Gear-Crested Talwar Kulah",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/jjn_f_talwar_kulah.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00156,
+    0.00322,
+    0.00466
+   ],
+   "mip_var_hi": [
+    0.00547,
+    0.00596,
+    0.00626,
+    0.00628
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_talwar_kavacha",
+   "name": "Teal-Enamel & Skarn-Brass Kavacha Sabreur Cuirass",
+   "slot": "torso",
+   "glb": "pieces/mpfb_female/jjn_f_talwar_kavacha.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "tucks": true,
+   "hem": 0.0,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////9P/Q/8I//////8AAAAAAAAAMwD/M88P/z////+D//////////////////////////////////////D/8////////////////////////////////////////////////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////////////////////////////////////////////////////////z8AA8IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8DAAAAAAAAAAAAAAD/////AwAA////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P//AADw////Pz8AAAAAAAAAAAAAAAAAAPD/////////////////////////////////////f////////////////w8/8////////////8+A8Pz/DwADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwP////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P///////////8//GP/g/8A//////8AAAAAAAAAD8A/z/PD//P//D/3//////////////////////////P//////w9/P/wP/////////////////////////////////////////////////////////AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/////////////////////////////////////////////////////////wMwEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///z8AAAAAAAAAAAAAAPz///8PAAD8////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8DAMD//////AAAAAAAAAAAAAAAAAAAwO////////////////////////////////////8/////////////////wzP/////////////DAQPAADA//8AAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAPz/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwMw==",
+   "hides": 3728,
+   "hide_by": "rays",
+   "hide_parts": [
+    "Human.nipple"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0057,
+    0.00958,
+    0.01319
+   ],
+   "mip_var_hi": [
+    0.01567,
+    0.01628,
+    0.01636,
+    0.01639
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_talwar_gauntlets",
+   "name": "Koftgari Steel & Brass Talwar Duelist Gauntlets",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_female/jjn_f_talwar_gauntlets.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "hide_parts": [
+    "Human.fingernails"
+   ],
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8/AAAAAAAAAADPMz8Az/w8/M8zf8///H//////////////////////////////////////////////////////////////////////////////////////////////////////PwAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAA/P//AAAAAMD///////////////////////////////////8AAAAAA/////////f//9z//////////////////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAPA88wPwzM/D/zzz+/zP//v/////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAAAMADAAAAAAAAAAAAAAAAAADw//8DAAAAAP///////////////////////////////////wMAAAAM/P//////7///s///////////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 7240,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00088,
+    0.00206,
+    0.00272
+   ],
+   "mip_var_hi": [
+    0.00301,
+    0.00327,
+    0.0034,
+    0.00341
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_talwar_shalwar",
+   "name": "Ruby Three-Wheels Zari Sabreur Shalwar",
+   "slot": "legs",
+   "glb": "pieces/mpfb_female/jjn_f_talwar_shalwar.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "legged": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwzEAAAAAAAAAAAAAAAAP//DwDwzcADAAAAAPz//w///////////////////////////////////////////////8//PwAAAAD8////////////////////////////////////////////////////////////////////////////////////////////////////AMDP/8//L8MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAIA/AAAAAADAADwA8AMAAAAAMAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDMgAAAAAAAAAAAAAADA//8AAO8MPAAAAADA////////8P/////////////////////////////////////////////////////////////////P/////wMAAADA//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD////////P/xzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAADAAAPQPAAAAAAAwAA8A/AAAAAAADAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 2960,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0054,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00157,
+    0.00289,
+    0.00392
+   ],
+   "mip_var_hi": [
+    0.00402,
+    0.00406,
+    0.00407,
+    0.00408
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_talwar_jutti",
+   "name": "Armored Skarn-Brass & Teal-Enamel War-Jutti",
+   "slot": "feet",
+   "glb": "pieces/mpfb_female/jjn_f_talwar_jutti.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4208,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0067,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00292,
+    0.00578,
+    0.00699
+   ],
+   "mip_var_hi": [
+    0.00791,
+    0.00864,
+    0.00891,
+    0.00891
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "jjn_f_talwar_dupatta",
+   "name": "Three-Wheels Zari & Teal-Enamel Sabreur Dupatta",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/jjn_f_talwar_dupatta.glb",
+   "culture": "jimjam",
+   "covers_hair": true,
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Spine",
+      "pts": [
+       608,
+       684,
+       798,
+       912,
+       1102,
+       1292
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.6111
+        ],
+        [
+         "Spine",
+         0.3889
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9997
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7148
+        ],
+        [
+         "Spine",
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       615,
+       691,
+       805,
+       919,
+       1109,
+       1299
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.6111
+        ],
+        [
+         "Spine",
+         0.3889
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9997
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7148
+        ],
+        [
+         "Spine",
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       623,
+       699,
+       813,
+       927,
+       1117,
+       1307
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.6111
+        ],
+        [
+         "Spine",
+         0.3889
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9997
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7148
+        ],
+        [
+         "Spine",
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       630,
+       706,
+       820,
+       934,
+       1124,
+       1314
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.6111
+        ],
+        [
+         "Spine",
+         0.3889
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9997
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7148
+        ],
+        [
+         "Spine",
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       638,
+       714,
+       828,
+       942,
+       1132,
+       1322
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.6111
+        ],
+        [
+         "Spine",
+         0.3889
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9997
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7148
+        ],
+        [
+         "Spine",
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       645,
+       721,
+       835,
+       949,
+       1139,
+       1329
+      ],
+      "bw": [
+       [
+        [
+         "Spine1",
+         0.6111
+        ],
+        [
+         "Spine",
+         0.3889
+        ]
+       ],
+       [
+        [
+         "Spine",
+         0.9997
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7148
+        ],
+        [
+         "Spine",
+         0.2852
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": false,
+      "chains": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "stiff": 0.88,
+      "layer": 2
+     }
+    ]
+   },
+   "crease_uv2": true,
+   "edge_bevel": 0.0054,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00085,
+    0.00175,
+    0.00288
+   ],
+   "mip_var_hi": [
+    0.00385,
+    0.00391,
+    0.00393,
+    0.00394
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.58,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  }
+ ],
+ "props": []
+}

@@ -399,6 +399,15 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 			rec["scale"] = float(sc_spec)
 		if outfit is Dictionary and outfit.get("skin") is Array and (outfit["skin"] as Array).size() > 0:
 			rec["skin"] = along(outfit["skin"], r.next())
+		if outfit is Dictionary and outfit.get("hair_colors") is Array and (outfit["hair_colors"] as Array).size() > 0:
+			var oh: Array = outfit["hair_colors"]
+			var hc: String = oh[int(floor(r.next() * oh.size()))]
+			if age > grey:
+				hc = _mix(hc, "#b8b4ae", minf(1.0, (age - grey) / (1 - grey) * (0.6 + 0.6 * r.next())))
+			rec["hair_color"] = hc
+		if outfit is Dictionary and outfit.get("eye_colors") is Array and (outfit["eye_colors"] as Array).size() > 0:
+			var oe: Array = outfit["eye_colors"]
+			rec["eye_color"] = oe[int(floor(r.next() * oe.size()))]
 		if outfit is Dictionary and outfit.get("facepaint") != null:
 			rec["facepaint"] = (outfit["facepaint"] as Dictionary).duplicate(true)
 	rec["people"] = P.get("id")
