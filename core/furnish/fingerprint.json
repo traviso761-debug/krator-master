@@ -53,28 +53,28 @@
  },
  "highlands": {
   "interiors-off": {
-   "batchTris": 771082,
-   "geometry": "83dbec3f",
-   "groupTris": 771082,
+   "batchTris": 569892,
+   "geometry": "4144b535",
+   "groupTris": 569892,
    "interiorPieces": 0,
    "interiors": 0,
    "lights": 0,
-   "meshes": 24,
+   "meshes": 31,
    "missing": {},
-   "placed": 1126,
-   "records": "c56e9bdd"
+   "placed": 1015,
+   "records": "8d540b6a"
   },
   "interiors-on": {
-   "batchTris": 4555522,
-   "geometry": "2fe1f519",
-   "groupTris": 4555522,
-   "interiorPieces": 5543,
+   "batchTris": 4485547,
+   "geometry": "18d6657",
+   "groupTris": 4485547,
+   "interiorPieces": 5848,
    "interiors": 146,
    "lights": 0,
-   "meshes": 122,
+   "meshes": 121,
    "missing": {},
-   "placed": 1265,
-   "records": "fe6b2902"
+   "placed": 1154,
+   "records": "458f6d82"
   }
  },
  "locus": {
@@ -158,24 +158,24 @@
  "post-apoc": {
   "interiors-off": {
    "batchTris": 319438,
-   "geometry": "d02f9a18",
+   "geometry": "ab61f5d7",
    "groupTris": 319438,
    "interiorPieces": 0,
    "interiors": 0,
    "lights": 0,
-   "meshes": 21,
+   "meshes": 22,
    "missing": {},
    "placed": 907,
    "records": "c4adc884"
   },
   "interiors-on": {
-   "batchTris": 444220,
-   "geometry": "1c7ced5f",
-   "groupTris": 444220,
-   "interiorPieces": 582,
+   "batchTris": 447122,
+   "geometry": "1b3d6b3f",
+   "groupTris": 447122,
+   "interiorPieces": 589,
    "interiors": 31,
    "lights": 0,
-   "meshes": 39,
+   "meshes": 34,
    "missing": {},
    "placed": 907,
    "records": "c4adc884"
@@ -184,24 +184,24 @@
  "roketstad": {
   "interiors-off": {
    "batchTris": 3267892,
-   "geometry": "182a8349",
+   "geometry": "58629f88",
    "groupTris": 3267892,
    "interiorPieces": 0,
    "interiors": 0,
    "lights": 0,
-   "meshes": 21,
+   "meshes": 23,
    "missing": {},
    "placed": 5775,
    "records": "647220d6"
   },
   "interiors-on": {
-   "batchTris": 19622577,
-   "geometry": "e1e237fb",
-   "groupTris": 19622577,
-   "interiorPieces": 45471,
+   "batchTris": 19607938,
+   "geometry": "554043c0",
+   "groupTris": 19607938,
+   "interiorPieces": 45472,
    "interiors": 1676,
    "lights": 0,
-   "meshes": 69,
+   "meshes": 75,
    "missing": {},
    "placed": 5914,
    "records": "cc02246f"
