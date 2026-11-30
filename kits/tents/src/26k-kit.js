@@ -11,15 +11,16 @@ const KIT={id:'tents',title:'Tents Kit',pack:'tents',culture:'generic',faction:'
  ground:0x9c8a66,groundProc:0xa8946e,fog:0xd6c8aa,furnDetail:.6};
 /* the pennants: one MAT key per dress that flies one ('emb_<dress>'), its canvas map drawn by 88-tn-emblem.js from the dress's
    field and ink and its culture's symbol (core/sockets/38-symbols.js SYMBOLS). A dress not listed here flies no pennant. */
-const TN_EMBLEMS=['scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','islander','postapoc','eternian'];
+const TN_EMBLEMS=['scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','islander','postapoc','eternian','jimjam','freeclans','yuni','kimr','dalab','fellgangs'];
 /* the library families: MAT key -> pack family (materials.json). A key missing from the pack, or ?mat=proc, draws flat. */
 const SV_LIB={felt:'felt',canvas:'canvas',armyc:'armyc',ripstop:'ripstop',goat:'goat',hide:'hide',ashc:'ashc',brownc:'brownc',silk:'silk',tarp:'tarp',stripe:'stripe',mat:'mat',brocade:'brocade',
  patApp:'patApp',patSadu:'patSadu',patFret:'patFret',patBR:'patBR',patXan:'patXan',patTapa:'patTapa',patKilim:'patKilim',patIziz:'patIziz',patEter:'patEter',patFelt:'patFelt',
- wood:'wood',lacq:'lacq',carved:'carved',bamboo:'bamboo',iron:'iron',scrapm:'scrapm',rope:'rope',rug:'rug',earth:'earth'};
+ wood:'wood',lacq:'lacq',carved:'carved',bamboo:'bamboo',iron:'iron',scrapm:'scrapm',rope:'rope',rug:'rug',earth:'earth',
+ bone:'f_bone',brass:'f_bronze',plain:'wood',flag:'canvas'};
 for(const s of TN_EMBLEMS)SV_LIB['emb_'+s]='none';   // no library set: 88-tn-emblem.js gives each its canvas map
 /* metres per tile when there is no pack (?mat=proc) */
 const SV_TILE0={felt:.8,canvas:2.4,armyc:2,ripstop:1.5,goat:.6,hide:1.2,ashc:1.2,brownc:1.2,silk:1.2,tarp:2,stripe:1.6,mat:1,brocade:1,patApp:1.5,patSadu:1.2,patFret:1,patBR:1,patXan:1,patTapa:1.2,
- patKilim:2.2,patIziz:1.6,patEter:1.4,patFelt:1.6,wood:1.6,lacq:1.5,carved:1.2,bamboo:1.2,iron:.8,scrapm:1.6,rope:.3,rug:1,earth:3};
+ patKilim:2.2,patIziz:1.6,patEter:1.4,patFelt:1.6,wood:1.6,lacq:1.5,carved:1.2,bamboo:1.2,iron:.8,scrapm:1.6,rope:.3,rug:1,earth:3,bone:.3,brass:.3,plain:1.6,flag:1};
 for(const s of TN_EMBLEMS)SV_TILE0['emb_'+s]=1;
 const SV_CLOTH={felt:1,canvas:1,armyc:1,ripstop:1,goat:1,hide:1,ashc:1,brownc:1,silk:1,tarp:1,stripe:1,mat:1,brocade:1,patApp:1,patSadu:1,patFret:1,patBR:1,patXan:1,patTapa:1,patKilim:1,patIziz:1,patEter:1,patFelt:1,flag:1};
 for(const s of TN_EMBLEMS)SV_CLOTH['emb_'+s]=1;

@@ -1,0 +1,616 @@
+{
+ "about": "Additive Lower & Upper Ria 1K PBR Meshy Arsenal Manifest (20 items: 11 Lower Ria + 9 Upper Ria). Merge `props` into `godot/data/characters/props.json` and `core/charactermodels/data/props.json`.",
+ "culture": "lower_and_upper_ria_arms",
+ "compile_seconds": 23.08,
+ "prop_count": 20,
+ "total_glb_mb": 11.94,
+ "props": [
+  {
+   "id": "msh_lower_ria_daab",
+   "label": "Lower Ria Gilded Uktena-Lotus Daab Sabre",
+   "name": "Lower Ria Gilded Uktena-Lotus Daab Sabre",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_lower_ria_daab.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_daab_20261129_texture.glb",
+   "sheath": "msh_lower_ria_daab_scabbard",
+   "support": [
+    0.0,
+    -0.09,
+    0.0,
+    0.0,
+    -0.09,
+    0.0
+   ],
+   "blade": [
+    0.098,
+    0.73
+   ]
+  },
+  {
+   "id": "msh_lower_ria_daab_scabbard",
+   "label": "Lower Ria Cobalt-Enamel & Gold Filigree Daab Scabbard",
+   "name": "Lower Ria Cobalt-Enamel & Gold Filigree Daab Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_lower_ria_daab_scabbard.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_daab_scabbard_20261129_texture.glb",
+   "for_weapon": "msh_lower_ria_daab"
+  },
+  {
+   "id": "msh_lower_ria_krabi",
+   "label": "Lower Ria Lotus-Guard Krabi Sabre",
+   "name": "Lower Ria Lotus-Guard Krabi Sabre",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_lower_ria_krabi.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_krabi_20261129_texture.glb",
+   "support": [
+    0.0,
+    -0.09,
+    0.0,
+    0.0,
+    -0.09,
+    0.0
+   ],
+   "blade": [
+    0.098,
+    0.746
+   ]
+  },
+  {
+   "id": "msh_lower_ria_ngao_polearm",
+   "label": "Lower Ria Royal Prasat Ngao Elephant Glaive",
+   "name": "Lower Ria Royal Prasat Ngao Elephant Glaive",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_lower_ria_ngao_polearm.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_ngao_polearm_20261129_texture.glb",
+   "subkind": "polearm",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.573,
+    0.0
+   ],
+   "blade": [
+    0.653,
+    1.306
+   ],
+   "tassel": {
+    "node": "Tassel_0",
+    "tip": "Tassel_0_tip",
+    "l1": 0.13,
+    "l2": 0.195
+   }
+  },
+  {
+   "id": "msh_lower_ria_spear",
+   "label": "Lower Ria Gilded Naga-Collar River Spear",
+   "name": "Lower Ria Gilded Naga-Collar River Spear",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_lower_ria_spear.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_spear_20261129_texture.glb",
+   "subkind": "polearm",
+   "support": [
+    0.0,
+    0.26,
+    0.0,
+    0.0,
+    0.86,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.28
+   ]
+  },
+  {
+   "id": "msh_lower_ria_bow",
+   "label": "Lower Ria Cobalt-and-Gold Naga-Siyah Recurve Bow",
+   "name": "Lower Ria Cobalt-and-Gold Naga-Siyah Recurve Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_lower_ria_bow.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_bow_20261129_texture.glb",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.673,
+    -0.065,
+    0.0,
+    -0.673,
+    -0.065
+   ],
+   "arrow": "arrow"
+  },
+  {
+   "id": "msh_lower_ria_tower_shield",
+   "label": "Lower Ria Ishtar-Cobalt Five-Headed Uktena Tower Shield",
+   "name": "Lower Ria Ishtar-Cobalt Five-Headed Uktena Tower Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_lower_ria_tower_shield.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_tower_shield_20261129_texture.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_lower_ria_buckler_shield",
+   "label": "Lower Ria Cobalt-and-Gold Uktena Naga Buckler",
+   "name": "Lower Ria Cobalt-and-Gold Uktena Naga Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_lower_ria_buckler_shield.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_buckler_shield_20261129_texture.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_lower_ria_oval_shield",
+   "label": "Lower Ria Prasat-and-Uktena Glazed Oval Shield",
+   "name": "Lower Ria Prasat-and-Uktena Glazed Oval Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_lower_ria_oval_shield.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_oval_shield_20261129_texture.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_lower_ria_round_shield",
+   "label": "Lower Ria Five-Headed Uktena & Palm-Prasat Round Shield",
+   "name": "Lower Ria Five-Headed Uktena & Palm-Prasat Round Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_lower_ria_round_shield.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_round_shield_remesh_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_lower_ria_curved_shield",
+   "label": "Lower Ria Crescent-Crowned Uktena Curved Shield",
+   "name": "Lower Ria Crescent-Crowned Uktena Curved Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_lower_ria_curved_shield.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "lower_ria",
+   "culture_label": "Lower Ria (Heartland & Ria Sound)",
+   "subset": "Lower Ria Uktena-Serpent Arms",
+   "src": "Meshy_AI_lower_ria_curved_shield_remesh_20261129_texture_remesh_tri.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_upper_ria_khmer_sword",
+   "label": "Upper Ria Hongsa-Guard Preah Khan Royal Sword",
+   "name": "Upper Ria Hongsa-Guard Preah Khan Royal Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_upper_ria_khmer_sword.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "upper_ria",
+   "culture_label": "Upper Ria (Springhollows & Eastern Reach)",
+   "subset": "Upper Ria Hongsa-Swan Arms",
+   "src": "Meshy_AI_upper_ria_khmer_sword_20261129_texture.glb",
+   "sheath": "msh_upper_ria_scabbard",
+   "support": [
+    0.0,
+    -0.09,
+    0.0,
+    0.0,
+    -0.09,
+    0.0
+   ],
+   "blade": [
+    0.098,
+    0.805
+   ]
+  },
+  {
+   "id": "msh_upper_ria_scabbard",
+   "label": "Upper Ria Porphyry-Lacquer & Hongsa Preah Khan Scabbard",
+   "name": "Upper Ria Porphyry-Lacquer & Hongsa Preah Khan Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_upper_ria_scabbard.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "upper_ria",
+   "culture_label": "Upper Ria (Springhollows & Eastern Reach)",
+   "subset": "Upper Ria Hongsa-Swan Arms",
+   "src": "Meshy_AI_upper_ria_scabbard_20261129_texture.glb",
+   "for_weapon": "msh_upper_ria_khmer_sword"
+  },
+  {
+   "id": "msh_upper_ria_short_sword",
+   "label": "Upper Ria Silver-Hongsa Guard Short Sword",
+   "name": "Upper Ria Silver-Hongsa Guard Short Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_upper_ria_short_sword.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "upper_ria",
+   "culture_label": "Upper Ria (Springhollows & Eastern Reach)",
+   "subset": "Upper Ria Hongsa-Swan Arms",
+   "src": "Meshy_AI_upper_ria_short_sword_20261129_texture.glb",
+   "blade": [
+    0.082,
+    0.549
+   ]
+  },
+  {
+   "id": "msh_upper_ria_spear",
+   "label": "Upper Ria Crimson-Lacquer Prang Lance Spear",
+   "name": "Upper Ria Crimson-Lacquer Prang Lance Spear",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_upper_ria_spear.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "upper_ria",
+   "culture_label": "Upper Ria (Springhollows & Eastern Reach)",
+   "subset": "Upper Ria Hongsa-Swan Arms",
+   "src": "Meshy_AI_upper_ria_spear_20261129_texture.glb",
+   "subkind": "polearm",
+   "support": [
+    0.0,
+    0.26,
+    0.0,
+    0.0,
+    0.86,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.28
+   ]
+  },
+  {
+   "id": "msh_upper_ria_staff",
+   "label": "Upper Ria Gilded Prang-Lotus Archon Staff",
+   "name": "Upper Ria Gilded Prang-Lotus Archon Staff",
+   "hand": "R",
+   "kind": "staff",
+   "glb": "pieces/props/msh_upper_ria_staff.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "upper_ria",
+   "culture_label": "Upper Ria (Springhollows & Eastern Reach)",
+   "subset": "Upper Ria Hongsa-Swan Arms",
+   "src": "Meshy_AI_upper_ria_staff_20261129_texture.glb",
+   "subkind": "polearm",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.68,
+    0.0
+   ],
+   "blade": [
+    0.806,
+    1.114
+   ]
+  },
+  {
+   "id": "msh_upper_ria_crossbow",
+   "label": "Upper Ria Porphyry-and-Gold Hongsa Stirrup Crossbow",
+   "name": "Upper Ria Porphyry-and-Gold Hongsa Stirrup Crossbow",
+   "hand": "R",
+   "kind": "crossbow",
+   "glb": "pieces/props/msh_upper_ria_crossbow.glb",
+   "grip": "trigger",
+   "people": "shore_kin",
+   "ria_branch": "upper_ria",
+   "culture_label": "Upper Ria (Springhollows & Eastern Reach)",
+   "subset": "Upper Ria Hongsa-Swan Arms",
+   "src": "Meshy_AI_upper_ria_crossbow_20261129_texture.glb",
+   "support": [
+    0.0,
+    0.05,
+    0.1,
+    0.0,
+    0.05,
+    0.26
+   ],
+   "stock": [
+    0.0,
+    -0.006,
+    -0.11,
+    0.0,
+    -0.006,
+    -0.365,
+    0.035,
+    0.018,
+    0.046
+   ]
+  },
+  {
+   "id": "msh_upper_ria_curved_shield",
+   "label": "Upper Ria Winged Hongsa-Swan Curved Parrying Shield",
+   "name": "Upper Ria Winged Hongsa-Swan Curved Parrying Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_upper_ria_curved_shield.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "upper_ria",
+   "culture_label": "Upper Ria (Springhollows & Eastern Reach)",
+   "subset": "Upper Ria Hongsa-Swan Arms",
+   "src": "Meshy_AI_upper_ria_curved_shield_20261129_texture.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_upper_ria_oval_shield",
+   "label": "Upper Ria Twin-Hongsa & Angkor-Prang Roundel Shield",
+   "name": "Upper Ria Twin-Hongsa & Angkor-Prang Roundel Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_upper_ria_oval_shield.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "upper_ria",
+   "culture_label": "Upper Ria (Springhollows & Eastern Reach)",
+   "subset": "Upper Ria Hongsa-Swan Arms",
+   "src": "Meshy_AI_upper_ria_oval_shield_20261129_texture.glb",
+   "low_turn": 90
+  },
+  {
+   "id": "msh_upper_ria_buckler_shield",
+   "label": "Upper Ria Crested Hongsa-Swan & Lotus Buckler",
+   "name": "Upper Ria Crested Hongsa-Swan & Lotus Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_upper_ria_buckler_shield.glb",
+   "grip": "fist",
+   "people": "shore_kin",
+   "ria_branch": "upper_ria",
+   "culture_label": "Upper Ria (Springhollows & Eastern Reach)",
+   "subset": "Upper Ria Hongsa-Swan Arms",
+   "src": "Meshy_AI_upper_ria_buckler_shield_20261129_texture.glb",
+   "low_turn": 90
+  }
+ ],
+ "suggested_peoples_bindings": {
+  "shore_kin": {
+   "note": "Ria Sound & Arch Half-Diver militias, barge marines, and Heartland/Upper-Ria trade escorts",
+   "recommended_holds": {
+    "ria_barge_marine": {
+     "R": "msh_lower_ria_daab",
+     "L": "msh_lower_ria_round_shield"
+    },
+    "ria_krabi_duelist": {
+     "R": "msh_lower_ria_krabi",
+     "L": "msh_lower_ria_buckler_shield"
+    },
+    "ria_elephant_halberdier": {
+     "R": "msh_lower_ria_ngao_polearm",
+     "both": true
+    },
+    "ria_prasat_spearman": {
+     "R": "msh_lower_ria_spear",
+     "L": "msh_lower_ria_tower_shield"
+    },
+    "ria_river_archer": {
+     "L": "msh_lower_ria_bow"
+    },
+    "upper_ria_royal_swordsman": {
+     "R": "msh_upper_ria_khmer_sword",
+     "L": "msh_upper_ria_oval_shield"
+    },
+    "upper_ria_skirmisher": {
+     "R": "msh_upper_ria_short_sword",
+     "L": "msh_upper_ria_curved_shield"
+    },
+    "upper_ria_prang_lancer": {
+     "R": "msh_upper_ria_spear",
+     "L": "msh_upper_ria_buckler_shield"
+    },
+    "upper_ria_archon_lector": {
+     "R": "msh_upper_ria_staff",
+     "both": true
+    },
+    "upper_ria_crossbow_arbalester": {
+     "R": "msh_upper_ria_crossbow",
+     "both": true
+    }
+   }
+  },
+  "lower_ria": {
+   "emblem": "5-Headed Gilded Uktena River-Serpent",
+   "weapons": [
+    "msh_lower_ria_daab",
+    "msh_lower_ria_daab_scabbard",
+    "msh_lower_ria_krabi",
+    "msh_lower_ria_ngao_polearm",
+    "msh_lower_ria_spear",
+    "msh_lower_ria_bow"
+   ],
+   "shields": [
+    "msh_lower_ria_tower_shield",
+    "msh_lower_ria_buckler_shield",
+    "msh_lower_ria_oval_shield",
+    "msh_lower_ria_round_shield",
+    "msh_lower_ria_curved_shield"
+   ]
+  },
+  "upper_ria": {
+   "emblem": "Crested Silver-White Hongsa Water-Swan",
+   "weapons": [
+    "msh_upper_ria_khmer_sword",
+    "msh_upper_ria_scabbard",
+    "msh_upper_ria_short_sword",
+    "msh_upper_ria_spear",
+    "msh_upper_ria_staff",
+    "msh_upper_ria_crossbow"
+   ],
+   "shields": [
+    "msh_upper_ria_curved_shield",
+    "msh_upper_ria_oval_shield",
+    "msh_upper_ria_buckler_shield"
+   ]
+  }
+ },
+ "suggested_combat_links_fighters": [
+  {
+   "id": "lower_ria_prasat_guard",
+   "label": "Lower Ria Uktena Prasat Sword-Guard",
+   "short": "Ria Daab Guard",
+   "style": "sword",
+   "hold": {
+    "R": "msh_lower_ria_daab",
+    "L": "msh_lower_ria_round_shield"
+   },
+   "people": "shore_kin",
+   "body": "mpfb_male",
+   "stats": {
+    "melee_atk": 66,
+    "melee_def": 68,
+    "martial_arts": 42,
+    "dodge": 48,
+    "toughness": 64,
+    "strength": 60,
+    "dexterity": 66
+   }
+  },
+  {
+   "id": "lower_ria_ngao_vanguard",
+   "label": "Lower Ria Ngao Elephant-Glaive Vanguard",
+   "short": "Ngao Vanguard",
+   "style": "polearm",
+   "hold": {
+    "R": "msh_lower_ria_ngao_polearm",
+    "both": true
+   },
+   "people": "shore_kin",
+   "body": "mpfb_male",
+   "stats": {
+    "melee_atk": 72,
+    "melee_def": 62,
+    "martial_arts": 38,
+    "dodge": 44,
+    "toughness": 68,
+    "strength": 70,
+    "dexterity": 64
+   }
+  },
+  {
+   "id": "lower_ria_naga_archer",
+   "label": "Lower Ria Naga-Bow River Marine",
+   "short": "Ria Archer",
+   "style": "ranged",
+   "hold": {
+    "L": "msh_lower_ria_bow"
+   },
+   "people": "shore_kin",
+   "body": "mpfb_female",
+   "stats": {
+    "melee_atk": 48,
+    "melee_def": 46,
+    "martial_arts": 36,
+    "dodge": 62,
+    "toughness": 52,
+    "strength": 54,
+    "dexterity": 76
+   }
+  },
+  {
+   "id": "upper_ria_preah_khan_champion",
+   "label": "Upper Ria Hongsa Preah-Khan Champion",
+   "short": "Hongsa Champion",
+   "style": "sword",
+   "hold": {
+    "R": "msh_upper_ria_khmer_sword",
+    "L": "msh_upper_ria_oval_shield"
+   },
+   "people": "shore_kin",
+   "body": "mpfb_female",
+   "stats": {
+    "melee_atk": 70,
+    "melee_def": 70,
+    "martial_arts": 44,
+    "dodge": 54,
+    "toughness": 64,
+    "strength": 60,
+    "dexterity": 70
+   }
+  },
+  {
+   "id": "upper_ria_hongsa_arbalester",
+   "label": "Upper Ria Hongsa Stirrup-Crossbow Marksman",
+   "short": "Hongsa Crossbow",
+   "style": "ranged",
+   "hold": {
+    "R": "msh_upper_ria_crossbow",
+    "both": true
+   },
+   "people": "shore_kin",
+   "body": "mpfb_male",
+   "stats": {
+    "melee_atk": 50,
+    "melee_def": 52,
+    "martial_arts": 32,
+    "dodge": 54,
+    "toughness": 58,
+    "strength": 60,
+    "dexterity": 78
+   }
+  }
+ ],
+ "compiler_version": 2,
+ "avg_garment_kb": 0.0
+}

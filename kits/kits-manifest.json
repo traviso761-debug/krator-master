@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 78,
-  "totalPieces": 3124,
+  "totalPieces": 3131,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -7254,7 +7254,7 @@
       "pack": "tents",
       "defaultDoorH": 2.0,
       "access": "ground",
-      "pieceCount": 27,
+      "pieceCount": 34,
       "tradeCount": 0,
       "order": [
         "tn-ridge-s",
@@ -7283,7 +7283,14 @@
         "tn-wagon-m",
         "tn-screen-s",
         "tn-camp-band",
-        "tn-camp-halt"
+        "tn-camp-halt",
+        "tn-dress-kimr",
+        "tn-dress-dalab",
+        "tn-dress-fellgangs",
+        "tn-dress-jimjam",
+        "tn-dress-freeclans",
+        "tn-dress-freeland",
+        "tn-dress-yuni"
       ],
       "pieces": {
         "tn-ridge-s": {
@@ -7606,6 +7613,104 @@
           "family": "misc",
           "wealth": 0.5,
           "types": []
+        },
+        "tn-dress-kimr": {
+          "name": "Kimr Twsgr-Hide & Mammoth-Bone Lodge",
+          "w": 6.5,
+          "d": 6.5,
+          "h": 6.7,
+          "variants": 1,
+          "family": "dressed-tent",
+          "wealth": 0.6,
+          "types": [
+            "dwelling",
+            "tent",
+            "kimr"
+          ]
+        },
+        "tn-dress-dalab": {
+          "name": "Dalab Stepped-Fret Expedition Pavilion",
+          "w": 9.5,
+          "d": 9.5,
+          "h": 5.1,
+          "variants": 1,
+          "family": "dressed-tent",
+          "wealth": 0.6,
+          "types": [
+            "dwelling",
+            "tent",
+            "dalab"
+          ]
+        },
+        "tn-dress-fellgangs": {
+          "name": "Fellgangs Tarred-Oilcloth & Maud-Plaid Tent",
+          "w": 11.2,
+          "d": 7.4,
+          "h": 3.5,
+          "variants": 1,
+          "family": "dressed-tent",
+          "wealth": 0.6,
+          "types": [
+            "dwelling",
+            "tent",
+            "fellgangs"
+          ]
+        },
+        "tn-dress-jimjam": {
+          "name": "Jimjam Monsoon-Cotton Caravan Pavilion",
+          "w": 9.5,
+          "d": 9.5,
+          "h": 5.1,
+          "variants": 1,
+          "family": "dressed-tent",
+          "wealth": 0.6,
+          "types": [
+            "dwelling",
+            "tent",
+            "jimjam"
+          ]
+        },
+        "tn-dress-freeclans": {
+          "name": "Free Clans Greased-Wool & Tartan Bell Tent",
+          "w": 10.5,
+          "d": 10.5,
+          "h": 4.8,
+          "variants": 1,
+          "family": "dressed-tent",
+          "wealth": 0.6,
+          "types": [
+            "dwelling",
+            "tent",
+            "freeclans"
+          ]
+        },
+        "tn-dress-freeland": {
+          "name": "Freeland Clan-Moot Tartan Long-Tent",
+          "w": 11.2,
+          "d": 7.4,
+          "h": 3.5,
+          "variants": 1,
+          "family": "dressed-tent",
+          "wealth": 0.6,
+          "types": [
+            "dwelling",
+            "tent",
+            "freeclans"
+          ]
+        },
+        "tn-dress-yuni": {
+          "name": "Yuni Ranger Ochre-Oilskin Ridge Tent",
+          "w": 7.6,
+          "d": 8.4,
+          "h": 3.45,
+          "variants": 1,
+          "family": "dressed-tent",
+          "wealth": 0.6,
+          "types": [
+            "dwelling",
+            "tent",
+            "yuni"
+          ]
         }
       },
       "trades": {}

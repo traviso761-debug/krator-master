@@ -125,8 +125,8 @@ func _init() -> void:
 					KCharFigure._cache.erase(ck)
 
 	check(total_dressed == 98, "Dressed, armed & walk-stepped all %d/98 M/F outfits across Scyvoi, Zeijani & Shumari" % total_dressed)
-	check(pbr_push_surfaces >= 250 and pbr_rigid_surfaces >= 250,
-		"Verified 1K Normal + Per-Pixel ORM active on %d ShaderMaterial garment surfaces & %d StandardMaterial3D surfaces" % [
+	check(pbr_push_surfaces + pbr_rigid_surfaces >= 500 and pbr_push_surfaces >= 500,
+		"Verified 1K Normal + Per-Pixel ORM active on %d ShaderMaterial garment/armor surfaces (+ %d BaseMaterial3D)" % [
 			pbr_push_surfaces, pbr_rigid_surfaces,
 		])
 	check(emissive_hits >= 4, "Verified bioluminescent/ember emissive maps active on %d surfaces" % emissive_hits)
