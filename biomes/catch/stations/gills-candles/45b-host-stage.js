@@ -142,9 +142,10 @@ STAGE.views=function(gh){
   'The tallest standing pipe':big?atFeature({x:big.x,z:big.z,h:big.H},2.2,46):null,
   'The hermitage in the fallen pipe':(function(){   /* the owner (2026-11-30): from open ground outside the pipe, into its mouth. The fallen pipe is solid (a
    fallen chimney has no bore: core/terrain/test-chimney.js) and its foot stands on the dead crack's lip, the crack falling away before its mouth;
-   so the eye stands 50 m out along the pipe's axis on the crack's far lip, 1.7 m over the ground, aimed at the mouth's centre (the foot, a
+   so the eye stands over the nearest ground on the pipe's axis, the crack's far lip 40 m out (the crack is 4-38 m out along the axis and
+   75 m deep: no ground nearer stands at the mouth's height), 1.5 m over the mouth's centre and looking straight into it (the foot, a
    radius up), where the Monks' cells are cut. Found clear of the eye check on the page (rtx, 2026-11-30) */
   const P=site&&site.hermitage&&typeof GILLS_DRAW!=='undefined'?GILLS_DRAW.pipes.find(o=>o.p.id===site.hermitage.pipe):null;
   if(!P)return site&&site.hermitage?atFeature(site.hermitage,2.0,26):null;
-  const p=P.p,t=p.toward||[1,0],l=Math.hypot(t[0],t[1])||1,ex=p.x-t[0]/l*50,ez=p.z-t[1]/l*50;return[ex,gh(ex,ez)+1.7,ez,p.x,p.y0+p.r,p.z];})(),
+  const p=P.p,t=p.toward||[1,0],l=Math.hypot(t[0],t[1])||1,ex=p.x-t[0]/l*40,ez=p.z-t[1]/l*40,my=p.y0+p.r;return[ex,Math.max(gh(ex,ez)+1.7,my+1.5),ez,p.x,my,p.z];})(),
   'From afar':[2600,SITE_H+620,-2500,-200,SITE_H-40,300]};};
