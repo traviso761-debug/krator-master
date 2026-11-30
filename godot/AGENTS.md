@@ -26,3 +26,7 @@ Read `.agents/skills/godot-worldbuilding/SKILL.md` (and its `references/pitfalls
 
 5. **Telescopic & Sky Shaders**:
    - Never multiply unbounded time/day counters by latitude functions (`lon + day_t * f(lat)` winds clouds into barber-pole stripes at `Day 40+`). Use rigid rotation + bounded oscillatory Rossby/3D phase orbits, 32-bit float quintic gradient noise (not 8-bit `sampler3D` finite differences) under telescopic zoom, isotropic `1:1:1` coordinates for Earth-like synoptic clouds, and cast surface drop-shadows.
+
+6. **Godot-Native 1K PBR Characters, Modular Cargo & Zero-Orphan World Wiring**:
+   - Activate `character-modeling` for `krator/character/` or `tools/godot_native_garments/`: keep HTML-parity `core/charactermodels/` untouched on native overlay builds (`KCharNativeKits`), supply Lengyel `TANGENT`s + `orm_tex` (`R=AO, G=Rough, B=Metal`) to `kchar_push.gdshader`, encode 1K Albedo/Normal as JPEG Q95 + `512×512` ORM, and evict `KCharFigure._cache` in bulk sweeps.
+   - Activate `krator-props-and-furniture` for `data/props/trade/`, `hero_station_rig.gd`, `caravan_spawner.gd`, and interiors: rest cargo/station `.glb`s at `min_y = 0.000 m`, attach cultural emblems dynamically via `Socket_*` from `cultural_packaging_kit.glb`, and wire every new prop/furniture/station through Waves A–D (`walk.gd`, `catalog-props.glb`, `pick_pool_test.gd`).
