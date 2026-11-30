@@ -61,6 +61,15 @@ var _deposited_props_root: Node3D = null
 var spawn_specs: Array[Dictionary] = []
 var _spawn_cursor: int = 0
 var cloth_hero_dist: float = 7.5            # external pool: full cloth for a figure this near and in front (0 = never; Esper's perf gate)
+var far_mesh_dist: float = 0.0             # external pool: past this a figure is drawn as its far mesh (krator/character/kchar_far.gd: one decimated, vertex-coloured mesh for its eleven); 0 = never, as before
+var cull_dist: float = CULL_DIST            # external pool: a figure this far is not drawn (98 m; a host with far meshes can afford more)
+var far_build_ms: float = 4.0               # the far meshes built in a frame stop once this long has gone on them (build_far_meshes() builds them all)
+var far_share_dist: float = 0.0            # external pool: past this a far mesh takes its pose from a skeleton shared by every far figure of its body playing the same looping clip (FAR_PHASES of them a clip, so a crowd is not in step): it has no animation of its own to run; 0 = never
+const FAR_PHASES := 6
+var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, player, hips, rest, d, used} or {} (a clip that plays once: not shared)
+var near_ik_max: int = -1                   # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
+var _far_spent_us: int = 0
+var _far_frame: int = 0
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build
 var _talk_hitbox_rids: Array[RID] = []
 
@@ -180,9 +189,15 @@ func _process(dt: float) -> void:
 func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) -> void:
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
 	_sim_clock_sec += clamped_dt
+	_far_spent_us = 0
+	_far_frame += 1
+	var ik_left: int = near_ik_max if near_ik_max >= 0 else 1 << 30
 	var cam_fwd := Vector3.ZERO
-	if get_viewport() != null and get_viewport().get_camera_3d() != null:
-		cam_fwd = -get_viewport().get_camera_3d().global_transform.basis.z
+	var cam3d: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
+	var cam3d_pos := Vector3.ZERO
+	if cam3d != null:
+		cam_fwd = -cam3d.global_transform.basis.z
+		cam3d_pos = cam3d.global_position
 
 	for i: int in range(npcs.size()):
 		var e: Dictionary = npcs[i]
@@ -193,7 +208,14 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var is_talking: bool = bool(e.get("talking", false))
 		# All active Sim Citizens (including 0=`Phil`, 1=`Ambro`, 2=`Ustad Chotu`, plus nearby pool slots `3..`) are driven by `bound_slots`!
 		if not bound_slots.has(i) and not is_talking:
-			actor.visible = false
+			if actor.visible:
+				actor.visible = false
+			continue
+
+		# a far mesh past 60 m is looked at every third frame, each on its own (its place and pose a twentieth of a second
+		# stale at most at sixty frames a second: under a hand's width at a walk)
+		if far_mesh_dist > 0.0 and not is_talking and bool(e.get("far_on", false)) and float(e.get("far_d", 0.0)) > 60.0 and (_far_frame + i) % 3 != 0:
+			e["pose_acc"] = float(e["pose_acc"]) + clamped_dt
 			continue
 
 		if is_talking:
@@ -204,9 +226,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
-		var talk_clip_s: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())])
-		var want_clip: String = talk_clip_s if is_talking else ("walk" if bool(e["moving"]) else String(e["idle_clip"]))
-		if cam_dist >= (115.0 if is_prio else CULL_DIST) and not is_talking:
+		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else ("walk" if bool(e["moving"]) else String(e["idle_clip"]))
+		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
 				fig.play(_resolve_anim(fig, want_clip))
 				e["playing_clip"] = want_clip
@@ -224,11 +245,33 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			else:
 				pos_ref.y = float(e.get("last_snap_y", pos_ref.y))
 
+		# a far figure already on a shared pose, its clip unchanged: its place and nothing else (no pose of its own to run)
+		if far_share_dist > 0.0 and not is_talking and String(e.get("far_pose_clip", "")) == want_clip and cam_dist > far_share_dist * 0.92:
+			(e["far_pose_ref"] as Dictionary)["used"] = _far_frame
+			if not actor.visible:
+				actor.visible = true
+			if actor.position != pos_ref:
+				actor.position = pos_ref
+			var yaw_far: float = float(e["yaw"])
+			if float(e.get("far_yaw", INF)) != yaw_far:
+				actor.rotation.y = yaw_far
+				e["far_yaw"] = yaw_far
+			e["far_d"] = cam_dist
+			continue
+
 		var moved_far: bool = actor.position.distance_squared_to(pos_ref) > 0.04
-		actor.visible = true
-		actor.position = pos_ref
-		actor.rotation.y = float(e["yaw"])
-		if fig.has_method("set_shadow_casting"):
+		if not actor.visible:
+			actor.visible = true
+		if far_mesh_dist > 0.0:
+			_far_swap(e, fig, cam_dist, is_talking)
+			e["far_d"] = cam_dist
+		# a figure standing where it stood is not moved again (a set transform goes down to every mesh under it)
+		if actor.position != pos_ref:
+			actor.position = pos_ref
+		var yaw_now: float = float(e["yaw"])
+		if actor.rotation.y != yaw_now:
+			actor.rotation.y = yaw_now
+		if fig is KCharFigure or fig.has_method("set_shadow_casting"):
 			fig.set_shadow_casting(cam_dist <= 28.0)
 		if moved_far:
 			actor.force_update_transform()
@@ -237,8 +280,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				hb_n.force_update_transform()
 
 		var in_front: bool = true
-		if cam_fwd.length_squared() > 0.01 and cam_dist > 7.5 and get_viewport().get_camera_3d() != null:
-			var to_npc: Vector3 = (actor.global_position - get_viewport().get_camera_3d().global_position).normalized()
+		if cam3d != null and cam_dist > 7.5:
+			var to_npc: Vector3 = (actor.global_position - cam3d_pos).normalized()
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
 		if String(e["playing_clip"]) != want_clip:
@@ -253,6 +296,35 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				fig.cloth = false
 				fig.step_crowd_lod(init_dt, true)
 			e["pose_acc"] = 0.0
+			if bool(e.get("far_on", false)):
+				e["pose_acc"] = fmod(float(e["seed"]) * 0.6180339887, 1.0) * 0.2
+			continue
+
+		if bool(e.get("far_on", false)) and not is_talking:
+			# a far mesh's pose: thirty a second to 38 m, ten to 60 m, five beyond (three behind the camera), each figure
+			# on its own phase so the crowd's updates are spread over the frames
+			fig.cloth = false
+			if far_share_dist > 0.0:
+				var shared: bool = String(e.get("far_pose_key", "")) != ""
+				var pose: Dictionary = _far_pose(e, fig, want_clip) if cam_dist > far_share_dist * (0.92 if shared else 1.0) else {}
+				if not pose.is_empty():
+					if String(e.get("far_pose_key", "")) != String(pose["key"]):
+						var fm := e["far_mesh"] as MeshInstance3D
+						fm.skeleton = fm.get_path_to(pose["sk"] as Node)
+						e["far_pose_key"] = pose["key"]
+						e["far_pose_ref"] = pose
+					e["far_pose_clip"] = want_clip
+					e["far_yaw"] = INF
+					pose["used"] = _far_frame
+					continue
+				if shared:
+					_far_unshare(e)
+			var far_step: float = (0.033 if cam_dist < 38.0 else (0.10 if cam_dist < 60.0 else 0.20)) if in_front else 0.32
+			var far_acc: float = float(e["pose_acc"]) + clamped_dt
+			if far_acc >= far_step:
+				fig.step_crowd_lod(far_acc * float(e["cadence_jitter"]), false)
+				far_acc = 0.0
+			e["pose_acc"] = far_acc
 			continue
 
 		if is_talking or (cam_dist < cloth_hero_dist and in_front):
@@ -260,7 +332,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			fig._process(clamped_dt * float(e["cadence_jitter"]))
 		elif in_front and cam_dist < 18.0:
 			fig.cloth = false
-			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), true)
+			ik_left -= 1
+			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), ik_left >= 0)
 		elif in_front and cam_dist < 38.0:
 			fig.cloth = false
 			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), false)
@@ -272,6 +345,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				fig.step_crowd_lod(acc * float(e["cadence_jitter"]), false)
 				acc = 0.0
 			e["pose_acc"] = acc
+	if far_share_dist > 0.0:
+		_far_poses_step(clamped_dt)
 
 
 func step_skywatch(hour_24: float, clock_rate: float, cam_world_pos: Vector3, dt: float) -> void:
@@ -956,6 +1031,7 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 # ---------------------------------------------------------------------------
 
 const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
+const KCharFar = preload("res://krator/character/kchar_far.gd")
 
 static func _ensure_peoples() -> void:
 	if _activities_table.is_empty():
@@ -1185,6 +1261,133 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 			rec["beard"] = null
 
 	return rec
+
+
+## the far mesh in place of a figure's own meshes past far_mesh_dist (back at 92 % of it, so a figure on the line does not flicker)
+func _far_swap(e: Dictionary, fig: Variant, cam_dist: float, near_forced: bool) -> void:
+	var is_far: bool = bool(e.get("far_on", false))
+	var want: bool = not near_forced and cam_dist > far_mesh_dist * (0.92 if is_far else 1.0)
+	if want == is_far:
+		return
+	if want:
+		var far := e.get("far_mesh") as MeshInstance3D
+		if far == null:
+			if bool(e.get("far_none", false)) or not (fig is KCharFigure) or float(_far_spent_us) / 1000.0 >= far_build_ms:
+				return
+			var t0 := Time.get_ticks_usec()
+			far = KCharFar.build(fig)
+			_far_spent_us += Time.get_ticks_usec() - t0
+			if far == null:
+				e["far_none"] = true
+				return
+			e["far_mesh"] = far
+		var hid: Array = []
+		var live: Dictionary = fig.get("_live")
+		for id: String in live:
+			var mi := live[id] as MeshInstance3D
+			if mi != null and mi.visible:
+				mi.visible = false
+				# off the skeleton too: a hidden mesh still takes every pose (its skin's two hundred binds, each update)
+				mi.skeleton = NodePath("")
+				hid.append(mi)
+		e["far_hid"] = hid
+		far.visible = true
+		e["pose_acc"] = fmod(float(e["seed"]) * 0.6180339887, 1.0) * 0.2
+	else:
+		_far_unshare(e)
+		for mi_v: Variant in (e.get("far_hid", []) as Array):
+			if is_instance_valid(mi_v):
+				(mi_v as MeshInstance3D).skeleton = NodePath("..")
+				(mi_v as MeshInstance3D).visible = true
+		(e["far_mesh"] as MeshInstance3D).visible = false
+	e["far_on"] = want
+
+
+## the shared pose for a far figure's clip, or {} when it keeps its own (a clip that plays once, a figure holding a prop on
+## its own hands, a far mesh with a bind past the body's own joints). Crowd figures of one body are one skeleton (crowd_lite
+## takes no morph), so one posed copy serves them all; a figure's phase of the clip is a hash of its seed
+func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
+	if not (fig is KCharFigure):
+		return {}
+	var far := e.get("far_mesh") as MeshInstance3D
+	if far == null:
+		return {}
+	var base_n: int = (fig.skel["joints"] as Array).size()
+	if int(far.get_meta("max_bone", 1 << 20)) >= base_n or fig.held["R"] != null or fig.held["L"] != null:
+		return {}
+	var key := "%s|%s|%d" % [String(fig.body), clip, posmod(int(e["seed"]), FAR_PHASES)]
+	if _far_poses.has(key):
+		return _far_poses[key]
+	var res := _resolve_anim(fig, clip)
+	var src: AnimationPlayer = fig.player
+	var pose := {}
+	if src.has_animation(res) and src.get_animation(res).loop_mode != Animation.LOOP_NONE:
+		var holder := Node3D.new()
+		holder.name = key.validate_node_name()
+		var sk := Skeleton3D.new()
+		sk.name = "Skeleton3D"
+		holder.add_child(sk)
+		var own: Skeleton3D = fig.skeleton
+		for i in base_n:
+			sk.add_bone(own.get_bone_name(i))
+		for i in base_n:
+			sk.set_bone_parent(i, own.get_bone_parent(i))
+			sk.set_bone_rest(i, own.get_bone_rest(i))
+		sk.reset_bone_poses()
+		var hips: int = fig._hips
+		for i in base_n:
+			if i != hips:
+				sk.set_bone_pose_position(i, fig.morph["t"][i])
+		var pl := AnimationPlayer.new()
+		pl.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		holder.add_child(pl)
+		pl.add_animation_library("", src.get_animation_library(""))
+		add_child(holder)
+		holder.visible = false
+		pl.play(res)
+		pl.seek(float(posmod(int(e["seed"]), FAR_PHASES)) / float(FAR_PHASES) * src.get_animation(res).length, true)
+		pose = {"key": key, "holder": holder, "sk": sk, "player": pl, "hips": hips, "rest": KChar._v(fig.skel["joints"][hips]["t"]),
+			"d": fig.morph["d"][hips], "used": _far_frame}
+	_far_poses[key] = pose
+	return pose
+
+
+func _far_unshare(e: Dictionary) -> void:
+	if String(e.get("far_pose_key", "")) == "":
+		return
+	e["far_pose_key"] = ""
+	e["far_pose_clip"] = ""
+	var fm := e.get("far_mesh") as MeshInstance3D
+	if fm != null:
+		fm.skeleton = NodePath("..")
+	e["pose_acc"] = 1.0          # its own pose is stale: taken again on its next look
+
+
+## the shared poses in use moved on (once a frame, whatever the number of figures on each)
+func _far_poses_step(dt: float) -> void:
+	for key: String in _far_poses:
+		var pose: Dictionary = _far_poses[key]
+		if pose.is_empty() or int(pose["used"]) < _far_frame - 3:
+			continue
+		var sk: Skeleton3D = pose["sk"]
+		sk.set_bone_pose_position(int(pose["hips"]), pose["rest"])
+		(pose["player"] as AnimationPlayer).advance(dt)
+		sk.set_bone_pose_position(int(pose["hips"]), sk.get_bone_pose_position(int(pose["hips"])) + (pose["d"] as Vector3))
+
+
+## every spawned figure's far mesh built now (a host's loading screen, a test), not spread over the frames they are first wanted in
+func build_far_meshes() -> int:
+	var n := 0
+	for e: Dictionary in npcs:
+		var fig: Variant = e.get("fig")
+		if e.get("far_mesh") == null and not bool(e.get("far_none", false)) and fig is KCharFigure:
+			var far := KCharFar.build(fig)
+			if far == null:
+				e["far_none"] = true
+			else:
+				e["far_mesh"] = far
+				n += 1
+	return n
 
 
 func _spawn_next_batch(max_count: int) -> void:

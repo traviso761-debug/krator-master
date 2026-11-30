@@ -83,6 +83,32 @@ def grazing_range(S, base, seed, n=4):
 SABKHA = [None]
 
 
+def water_point(S, px, py):
+    """where a camp waters (B3): the near edge of the model's open water when a water cell lies within 3 km; else a
+    well dug in the lowest ground within 1.2 km of the camp (the wadi bed, where the water table is nearest)"""
+    W, E = S['WHAS'], S['E']
+    x0, y0 = int(round(px)), int(round(py))
+    best, bd = None, 1e9
+    for dy in range(-2, 3):
+        for dx in range(-2, 3):
+            if W[y0 + dy, x0 + dx]:
+                d = math.hypot(x0 + dx - px, y0 + dy - py)
+                if d < bd:
+                    best, bd = (x0 + dx, y0 + dy), d
+    if best is not None and bd * 2.0 <= 3.0 + 1.0:
+        f = max(0.0, bd - 0.5) / max(bd, 1e-6)
+        return dict(kind='stream', px=[round(px + (best[0] - px) * f, 3), round(py + (best[1] - py) * f, 3)])
+    low, lh = None, 1e9
+    for r_km in (0.3, 0.6, 0.9, 1.2):
+        for k in range(16):
+            a = 2 * math.pi * k / 16
+            qx, qy = px + r_km / 2.0 * math.cos(a), py + r_km / 2.0 * math.sin(a)
+            h = float(EB.bicubic(E, np.array([qx]), np.array([qy]))[0])
+            if h < lh - 0.5:
+                low, lh = (qx, qy), h
+    return dict(kind='well', px=[round(low[0], 3), round(low[1], 3)])
+
+
 def smooth(path):
     """the 2 km cell path's corners rounded, then resampled every STEP_M metres"""
     pts = [(float(p[0]), float(p[1])) for p in path]
@@ -125,6 +151,10 @@ def bake():
             for g in grazing_range(S, base, 7919 * (B['i'] + 1) + (0 if k == 'winter' else 31)):
                 g.update({'x': round((g['px'][0] - bx) * 2000.0, 1), 'z': round((g['px'][1] - by) * 2000.0, 1),
                           'h': round(float(EB.bicubic(S['E'], np.array([g['px'][0]]), np.array([g['px'][1]]))[0]), 1)})
+                w = water_point(S, g['px'][0], g['px'][1])
+                w.update({'x': round((w['px'][0] - bx) * 2000.0, 1), 'z': round((w['px'][1] - by) * 2000.0, 1)})
+                w['m'] = round(math.hypot(w['x'] - g['x'], w['z'] - g['z']), 0)
+                g['water'] = w
                 rng[k].append(g)
         out['bands'].append({'i': B['i'], 'name': B['name'], 'winter': site(B['winter']), 'summer': site(B['summer']),
                              'market': site(mk), 'legs': legs, 'range': rng})

@@ -1,0 +1,176 @@
+extends SceneTree
+## A crowd figure's far mesh (krator/character/kchar_far.gd, krator/sim_crowd.gd `far_mesh_dist`), headless:
+##   & <godot> --headless --path godot --script res://tests/character/far_mesh_test.gd
+## Four Dasri of the crowd's external pool: each far mesh is one surface on one small Skin, a fraction of the figure's
+## triangles, with a colour a vertex and sound weights; past far_mesh_dist the figure's own meshes are hidden and off the
+## skeleton and the far mesh is drawn, still following its clip;
+## nearer again everything is as it was. With far_mesh_dist 0 nothing is built. PASS or FAIL per check.
+const KCharFar := preload("res://krator/character/kchar_far.gd")
+
+var crowd: Node3D = null
+var cam: Camera3D = null
+var f := 0
+var fails := 0
+var passes := 0
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _initialize() -> void:
+	cam = Camera3D.new()
+	root.add_child(cam)
+	cam.make_current()
+	crowd = KratorSimCrowd.new()
+	crowd.set("external_sim_driven", true)
+	crowd.set("cloth_hero_dist", 0.0)
+	var specs: Array[Dictionary] = []
+	for i in range(4):
+		var tier: String = ["peasant", "town", "peasant", "aquifer_warden"][i % 4]
+		specs.append({"id": "F_%02d" % i, "people": "dasri", "tier": tier, "body": "mpfb_female" if i % 3 == 1 else "mpfb_male", "seed": 4100 + 37 * i,
+			"group": "x", "schedules": {"day": [KratorSimCrowd._wp(Vector3.ZERO, 5.0)]}})
+	crowd.set("spawn_specs", specs)
+	root.add_child(crowd)
+
+
+func _process(_dt: float) -> bool:
+	f += 1
+	if f < 3:
+		return false
+	if not KratorSimCrowd.has_character_pieces():
+		print("SKIP  no character pieces")
+		return true
+	_run()
+	print("far_mesh_test: %d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
+	return true
+
+
+func _place(z: float) -> Dictionary:
+	var slots := {}
+	var npcs: Array = crowd.get("npcs")
+	for i in range(npcs.size()):
+		var e: Dictionary = npcs[i]
+		e["world_pos"] = Vector3(float(i) * 2.0 - 3.0, 0.0, z)
+		e["yaw"] = 0.0
+		e["moving"] = true
+		e["idle_clip"] = "idle"
+		e["exact_y"] = true
+		slots[i] = "f%d" % i
+	return slots
+
+
+func _run() -> void:
+	crowd.call("flush_spawns")
+	var npcs: Array = crowd.get("npcs")
+	cam.position = Vector3(0.0, 1.7, 0.0)
+	# off: nothing built, nothing swapped
+	var slots := _place(-40.0)
+	for k in range(3):
+		crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	var none := true
+	for e_v: Variant in npcs:
+		if (e_v as Dictionary).get("far_mesh") != null or bool((e_v as Dictionary).get("far_on", false)):
+			none = false
+	ok("with far_mesh_dist 0 no far mesh is built and no figure is swapped", none and int(KCharFar.stats["built"]) == 0)
+	# on, 40 m off
+	crowd.set("far_mesh_dist", 22.0)
+	crowd.set("far_build_ms", 60000.0)
+	for k in range(3):
+		crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	var all_far := true
+	var worst_binds := 0
+	var worst_share := 0.0
+	var sound := true
+	var unbound := true
+	for e_v: Variant in npcs:
+		var e: Dictionary = e_v
+		var far := e.get("far_mesh") as MeshInstance3D
+		if far == null or not bool(e.get("far_on", false)) or not far.visible:
+			all_far = false
+			continue
+		var fig: Node = e["fig"]
+		var live: Dictionary = fig.get("_live")
+		var tris_live := 0
+		for id: String in live:
+			var mi := live[id] as MeshInstance3D
+			if (e["far_hid"] as Array).has(mi):
+				for s in mi.mesh.get_surface_count():
+					var a := mi.mesh.surface_get_arrays(s)
+					tris_live += ((a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3) if a[Mesh.ARRAY_INDEX] != null else (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+				if mi.visible or mi.skeleton != NodePath(""):
+					unbound = false
+		var arr := far.mesh.surface_get_arrays(0)
+		var nv: int = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+		var wts: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+		var tris: int = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		worst_binds = maxi(worst_binds, far.skin.get_bind_count())
+		worst_share = maxf(worst_share, float(tris) / float(maxi(1, tris_live)))
+		if far.mesh.get_surface_count() != 1 or (arr[Mesh.ARRAY_COLOR] as PackedColorArray).size() != nv or bones.size() != nv * 4:
+			sound = false
+		for j in range(0, nv, 7):
+			var tot := wts[j * 4] + wts[j * 4 + 1] + wts[j * 4 + 2] + wts[j * 4 + 3]
+			if absf(tot - 1.0) > 0.02:
+				sound = false
+			for q in 4:
+				if bones[j * 4 + q] < 0 or bones[j * 4 + q] >= far.skin.get_bind_count():
+					sound = false
+	ok("40 m off, every figure is drawn as its far mesh", all_far)
+	ok("a far mesh is one surface with a colour a vertex, four sound weights a vertex, every bone a bind of its own skin", sound)
+	ok("a far mesh is under a fifth of its figure's triangles (the worst %.0f %%) on a skin of at most 64 binds (the most %d)" % [worst_share * 100.0, worst_binds], worst_share < 0.2 and worst_binds <= 64 and worst_binds >= 12)
+	ok("the figure's own meshes are hidden and off the skeleton while it is far", unbound)
+	# the pose follows the clip: a foot bone moves between two steps
+	var fig0: Node = (npcs[0] as Dictionary)["fig"]
+	var sk: Skeleton3D = fig0.get("skeleton")
+	var foot := sk.find_bone("LeftLeg")
+	var q0 := sk.get_bone_pose_rotation(foot)
+	for k in range(8):
+		crowd.call("step_external_pool", 0.1, cam.global_position, slots)
+	ok("a far figure still walks (its leg turns %.2f rad in 0.8 s)" % q0.angle_to(sk.get_bone_pose_rotation(foot)), q0.angle_to(sk.get_bone_pose_rotation(foot)) > 0.02)
+	# shared poses: past far_share_dist the far meshes of one body and clip hang on one skeleton, and still walk
+	crowd.set("far_share_dist", 38.0)
+	slots = _place(-70.0)
+	for k in range(4):
+		crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	var keys := {}
+	var all_shared := true
+	var off_own := true
+	for e_v: Variant in npcs:
+		var e: Dictionary = e_v
+		var k2 := String(e.get("far_pose_key", ""))
+		if k2 == "":
+			all_shared = false
+		keys[k2] = true
+		var fm := e["far_mesh"] as MeshInstance3D
+		if fm.skeleton == NodePath("..") or not (fm.get_node_or_null(fm.skeleton) is Skeleton3D):
+			off_own = false
+	var poses: Dictionary = crowd.get("_far_poses")
+	var psk: Skeleton3D = (poses[keys.keys()[0]] as Dictionary)["sk"]
+	var pq := psk.get_bone_pose_rotation(psk.find_bone("LeftLeg"))
+	var own0 := sk.get_bone_pose_rotation(foot)
+	for k in range(36):
+		crowd.call("step_external_pool", 0.1, cam.global_position, slots)
+	ok("70 m off, the four far meshes hang on %d shared skeletons (by body, clip and phase), none on its own" % keys.size(), all_shared and off_own and keys.size() >= 2 and keys.size() <= 4)
+	ok("a shared skeleton walks (its leg turns %.2f rad) while the figure's own is left alone (%.3f rad)" % [pq.angle_to(psk.get_bone_pose_rotation(psk.find_bone("LeftLeg"))), own0.angle_to(sk.get_bone_pose_rotation(foot))],
+		pq.angle_to(psk.get_bone_pose_rotation(psk.find_bone("LeftLeg"))) > 0.02 and own0.angle_to(sk.get_bone_pose_rotation(foot)) < 0.0005)
+	# back near: everything as it was
+	slots = _place(-8.0)
+	for k in range(3):
+		crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	var restored := true
+	for e_v: Variant in npcs:
+		var e: Dictionary = e_v
+		if bool(e.get("far_on", false)) or (e["far_mesh"] as MeshInstance3D).visible:
+			restored = false
+		for mi_v: Variant in (e["far_hid"] as Array):
+			if not (mi_v as MeshInstance3D).visible or (mi_v as MeshInstance3D).skeleton != NodePath(".."):
+				restored = false
+		if (e["far_mesh"] as MeshInstance3D).skeleton != NodePath("..") or String(e.get("far_pose_key", "")) != "":
+			restored = false
+	ok("8 m off, the figure's own meshes are back on the skeleton, the far mesh hidden", restored)

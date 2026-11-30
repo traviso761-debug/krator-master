@@ -1991,7 +1991,8 @@ func off_bed_sleepers() -> int:
 
 
 # ================================================================================================================ embodiment
-const POOL_TOWN := 30            # the perf gate (E5): 48 rigged slots in all, from 84
+const POOL_TOWN := 62            # the perf gate (E5) cut the pool to 48 rigged slots from 84; the crowd's far meshes (krator/character/kchar_far.gd, tests/perf/crowd_stress.gd) give them back: 84 again
+const FAR_MESH_M := 22.0          # past this a figure is its far mesh (one draw call for its fourteen)
 const POOL_CARAVAN := 6
 const POOL_GUARD := 4
 const POOL_RAIDER := 12           # the raid's nearest riders and men on foot
@@ -2019,6 +2020,7 @@ func _configure_pool() -> void:
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 4)
+	crowd.set("far_mesh_dist", FAR_MESH_M)
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
 

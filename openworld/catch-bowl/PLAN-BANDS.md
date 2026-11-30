@@ -84,4 +84,45 @@ caravan on the march, the pitch at the summer pasture, the summer camp at noon f
 trees stood inside the camps: every camp ground (39) is now a cleared disc the flora skips (`catch_bowl_flora.gd`
 `clear_discs`, absent for every other host); `catch_bowl_test.gd` still passes.
 
-Still to do: B3 (the pasture eaten down drawn, water and fuel fetched, the books), B4 (the region's gate with a band near).
+**B3 built** (2026-11-30). Data: `bake_band_tracks.py` gives every range site a water point (a well dug in the lowest
+ground within 1.2 km where the model has no open water within 3 km: all 39 are wells); `bake_bands.js` keeps a pasture
+ledger (a camp's ground holds its forage at most, is eaten down at 1.4 kg a head a day while the band is there and grows
+back over 90 days once it has gone; a grazing move goes to the camp of the range with the most standing; a ground held
+sixty days is left "to clean ground" whatever its grass), the day's water (16 l a person on the band's donkeys, two 40 l
+skins each: 3-4 rounds a day), the fuel (a kilogram a person a day, gathered by the children) and the band's books through
+`KCAMP.bookIn` / `bookOut` / `books` (the herd's meat, milk, hides, wool and beasts made; bread, salt and tea bought on a
+supply run whenever a store falls under the tune's 30 days, 22-24 runs a year, each carrying the herd's surplus out; the
+year's beasts sold by the market party). `test-bands.js` 21/21: every book and every pasture ledger closes to 0, nothing
+is eaten that was not standing, every move to fresh grass leaves a pasture under 5 %.
+Godot (`krator/bands/band_living.gd`): `pasture_at` and `herd_centre` on the bands (the herd grazes at the edge of what
+it has eaten, in the day's own quarter, further out as the stay goes on); the eaten ground handed to the region's grass
+(`catch_bowl_grass.gd` `graze_discs`, absent for every other host: cropped to a third and thinned inside the eaten
+radius); the well head at the water point; the water party's rounds morning and evening with the rigged donkeys
+(`fauna_rigged.glb` through `KratorCaravanSpawner`); the children's fuel beats in the afternoon (out, stooping with
+`pick_up`, back carrying). `bands_test.gd` 21/21 headless. Stand-ins: the well head is native boxes, the donkeys carry no
+skins, the children no baskets (`PROPS-NEEDED.md` 35-38).
+
+**B4 done** (2026-11-30, `godot/tests/catchbowl/bands_perf.gd`, the RTX lane at 1600x900, other sessions' verifies on
+the other lanes). Each view is measured with the band and again without it, so the gate is the band's own cost:
+
+| View | The band's cost (p50) | Draw calls (bare ground) | People drawn |
+|---|---|---|---|
+| the summer camp at 12:30, eye level | 3.95 ms | 445 (184) | 40 of 40 |
+| the camp at 17:00, the water party and fuel gatherers out | 1.85 ms | 432 (184) | 48 of 48 |
+| the strike half done, from 20 m up | 3.25 ms | 608 (197) | 36 of 36 |
+| the caravan on the march, beside the files | 3.40 ms | 398 (225) | 35 of 35 |
+
+Gates: the band under 6 ms and under 2,500 draw calls in every view: all pass. **The region host itself has no frame
+budget and is not at 60 fps here**: its bare ground at these places ran p95 23-30 ms over three runs (184-225 draw
+calls, 2.5 M primitives, with the host's panels up), so the frame with a band is 27-34 ms. That is the region host's own cost (the
+terrain, sky and weather shaders, the streamed rocks and flora), not the bands', and it is a follow-up for the region
+host, not for this plan. `bands_shots.gd` takes the B3 views (the well, the water file, a fuel gatherer, the grazing
+front, the camp at midday).
+
+**The whole band drawn.** `band_people.gd`'s pool is 72 (from 24) on the crowd's far meshes
+(`krator/character/kchar_far.gd`, `settlements/esper/PLAN.md`'s crowd section and `godot/tests/perf/crowd_stress.gd`): a
+figure past 22 m is one decimated, vertex-coloured mesh, past 38 m the far figures of one body and clip share one posed
+skeleton, and the band's people are drawn to 160 m.
+
+Still open: the children are drawn with adult bodies (the crowd has no child body); the region's rocks are not kept off
+the camp grounds (a boulder can stand among the tents); the stand-ins of `PROPS-NEEDED.md`.

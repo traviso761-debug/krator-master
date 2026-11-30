@@ -392,6 +392,13 @@ out; the cascades end at 160 m), drawn within 1.5 km. Rerun: market noon 2,388 d
 the night 1,267 draws and 14.89 ms (pass), the town from above 10.67 ms (pass); the two noon views' p95s 19.47 and
 20.22 ms (fail) at 100% CPU, where the same views passed at 51% load. A quiet rerun settles them.
 
+*The pool back at 84 on the crowd's far meshes* (2026-11-30; `godot/tests/perf/CROWD-STRESS.md`). `es_sim_layer.gd` sets
+the crowd's `far_mesh_dist` to 22 m (a figure past it is one decimated, vertex-coloured mesh on its own skeleton:
+`krator/character/kchar_far.gd`) and the town pool goes from 30 back to 62 (84 slots with the drovers, lancers and
+raiders, as before E5 cut it). The gate rerun on the RTX lane, the other lanes busy: the market at noon **1,894 draws,
+3.74 M primitives, p95 9.19 ms** with 66 people drawn (it was 2,388 draws, 5.13 M and 19.5 ms with 44); the town from
+above 9.99 ms; the night 869 draws and 7.28 ms; noon with the panels 15.66 ms. Every gate passes. `esper_test.gd` 53/53.
+
 *Known issues fixed on the way:*
 - **Setting the clock back** left walkers mid-path in the future: `_arrive_now` lands them at their task's spot and
   shifts the task's end by the walk, so a jump back never strands anyone (a headless check).

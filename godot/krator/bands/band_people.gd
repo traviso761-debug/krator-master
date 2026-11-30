@@ -1,7 +1,7 @@
 extends Node3D
 ## The band's people at their work (openworld/catch-bowl/PLAN-BANDS.md section 3, stage B2): the rigged Dasri of the shared crowd
 ## (krator/sim_crowd.gd, its external pool, as Esper drives it) bound each frame to the actors the band's state makes, the
-## nearest POOL of them drawn:
+## nearest POOL of them drawn (the whole band: past 22 m a figure is its far mesh, one draw call, and it is drawn to 160 m):
 ##   STRIKING / PITCHING  each household at its own tent: the men at the poles, the women and the older children carrying the
 ##                        goods and the cloth between the tent and its camels (walking to and fro on a two-minute round),
 ##                        the camel's handler at its head; the chief's people at the chief's tent
@@ -11,7 +11,9 @@ extends Node3D
 ##   CAMPED               by day the women at their tents' fronts and the hearth, the herders out with the herd; at night
 ##                        everyone at their tents
 ## Every place is a hash of the band, the household and the person, and the time: nothing by draw order.
-const POOL := 24
+const POOL := 72                 # the whole band (58-70 people): the far mesh (krator/character/kchar_far.gd) is what lets it be drawn
+const FAR_MESH_M := 22.0         # past this a figure is its far mesh
+const SEEN_M := 160.0            # and is drawn to here (the pool's 98 m without far meshes)
 const SEAT_Y := 2.12             # the riding camel's saddle over the ground (the kit's 2.94 m camel, its saddle at 0.72 of it)
 const RIDER_SEAT := 0.48         # the `sit` clip's seat over the figure's feet (Esper's)
 
@@ -29,6 +31,9 @@ func setup(p_bands: Node3D) -> void:
 	crowd.name = "BandCrowd"
 	crowd.ground_fn = Callable(bands.host, "height_at")
 	crowd.set("cloth_hero_dist", 0.0)   # Esper's perf rule: no cloth solve at arm's length
+	crowd.set("far_mesh_dist", FAR_MESH_M)
+	crowd.set("cull_dist", SEEN_M)
+	crowd.set("far_share_dist", 38.0)   # past this the far figures of one body and clip share one posed skeleton
 	var specs: Array[Dictionary] = []
 	for i in range(POOL):
 		var tier: String = ["peasant", "town", "peasant", "aquifer_warden"][i % 4]
@@ -100,17 +105,42 @@ func actors(b: Dictionary, s: Dictionary, prog: Dictionary) -> Array:
 					var at_hearth := _h(ti, 99) < 0.3
 					var dp := (hc + Vector2(cos(float(ti)), sin(float(ti))) * 4.0) if at_hearth else rp + fwd * (dep + 1.5)
 					out.append({"id": aid, "pos": dp, "yaw": ry + PI if not at_hearth else float(ti), "moving": false})
+				elif hour > 6.0 and hour < 20.0:
+					# the rest of the household by day: sat on the ground in the tent's shade, or stood talking by it
+					var sp := rp + fwd * (dep + 0.4 + 1.3 * _h(ti, k + 20)) + side * ((float(k) - float(n - 1) * 0.5) * 1.7)
+					var sa := {"id": aid, "pos": sp, "yaw": ry + PI + (_h(ti, k + 30) - 0.5) * 1.6, "moving": false}
+					if _h(ti, k + 40) < 0.6:
+						sa["clip"] = "sit_floor"
+					out.append(sa)
 				elif k == 0:
 					out.append({"id": aid, "pos": rp + fwd * (dep - 0.6), "yaw": ry + PI, "moving": false})
 		# the herders with the herd by day (out on the pasture, where band_loads draws it)
 		var out_grazing: bool = op == "camped" and hour > 7.0 and hour < 18.5
 		if out_grazing:
-			var wind := Vector2(0.7071, 0.7071)
-			var centre := hc + Vector2(-wind.y, wind.x) * (float(c["R"]) + 260.0)
+			var centre: Vector2 = bands.herd_centre(b, s)
 			for k in range(4):
 				var a2 := TAU * (float(k) / 4.0) + 0.3 * sin(t_sec / 300.0 + k)
 				var hp := centre + Vector2(cos(a2), sin(a2)) * 110.0
 				out.append({"id": "%d.herder.%d" % [bi, k], "pos": hp, "yaw": a2 + PI * 0.5, "moving": (int(t_sec / 90.0) + k) % 3 == 0})
+		# living off the land (B3, band_living.gd): the water party with the donkeys, the children gathering fuel
+		if op == "camped" and bands.living != null:
+			var lv: Node3D = bands.living
+			var st: Dictionary = lv.water_state(b, c, fposmod(float(s["t"]), 1440.0))
+			if bool(st["active"]):
+				var nd: int = int(((b["living"] as Dictionary)["water"] as Dictionary)["donkeys"])
+				for k in [0, nd + 1]:
+					var q: Dictionary = lv.water_place(b, c, st, k)
+					var filling: bool = str(st["phase"]) == "fill"
+					var wa := {"id": "%d.water.%d" % [bi, k], "pos": q["pos"], "yaw": q["yaw"], "moving": bool(q["moving"])}
+					if filling and k == 0:
+						wa["clip"] = "ual_water"
+					out.append(wa)
+			var fk := 0
+			for f_v: Variant in lv.fuel_walkers(b, c, fposmod(float(s["t"]), 1440.0), int(float(s["t"]) / 1440.0)):
+				var fa: Dictionary = (f_v as Dictionary).duplicate()
+				fa["id"] = "%d.fuel.%d" % [bi, fk]
+				fk += 1
+				out.append(fa)
 	else:
 		var leg: Dictionary = (b["legs"] as Dictionary)[o["leg"]]
 		var km: float = float(o["s"]) if o.has("s") else lerpf(float(o["s0"]), float(o["s1"]), float(s["f"]))
@@ -168,9 +198,9 @@ func step(dt: float, viewer: Vector3, b: Dictionary, s: Dictionary, prog: Dictio
 			e["moving"] = false
 		else:
 			e["exact_y"] = false
-			e["idle_clip"] = "idle"
+			e["idle_clip"] = str(a.get("clip", "idle"))
 			e["world_pos"] = Vector3(p.x, gy, p.y)
-			e["moving"] = bool(a["moving"])
+			e["moving"] = bool(a["moving"]) and not a.has("clip")
 		e["yaw"] = float(a["yaw"])
 	stats["rigged"] = _slots.size()
 	crowd.call("step_external_pool", dt, viewer, _slots)

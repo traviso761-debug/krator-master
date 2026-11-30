@@ -110,7 +110,7 @@ func show_band(b: Dictionary, s: Dictionary, prog: Dictionary) -> void:
 			(xf[key] as Array).append(_beast_xf(cp2, a))
 		var day_hour: float = fposmod(float(s["t"]), 1440.0) / 60.0
 		var out_grazing: bool = op == "camped" and day_hour > 7.0 and day_hour < 18.5
-		var centre := hc + (Vector2(-wind.y, wind.x) * (R + 260.0) if out_grazing else wind * (R + 40.0))
+		var centre: Vector2 = bands.herd_centre(b, s) if out_grazing else hc + wind * (R + 40.0)
 		var spread := 120.0 if out_grazing else 14.0
 		_herd(xf, bi, int(herd["goats"]), int(herd["sheep"]), centre, spread, 0.0)
 	else:

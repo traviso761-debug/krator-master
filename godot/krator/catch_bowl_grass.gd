@@ -461,6 +461,17 @@ static func _sample_eco_at(snap: Dictionary, wx: float, wz: float, out_info: Pac
 	if dens <= 0.015:
 		return false
 
+	# a pasture eaten down (krator/bands/band_living.gd `graze_discs`: x, z, the eaten radius): cropped short and thinned
+	var gdiscs: Variant = snap.get("graze_discs")
+	if gdiscs != null:
+		for gd: Vector3 in (gdiscs as Array):
+			var gdx := wx - gd.x
+			var gdz := wz - gd.y
+			if gdx * gdx + gdz * gdz < gd.z * gd.z:
+				h_scale *= 0.34
+				dens *= 0.62
+				break
+
 	out_info[0] = gy
 	out_info[1] = nrm.x
 	out_info[2] = nrm.y

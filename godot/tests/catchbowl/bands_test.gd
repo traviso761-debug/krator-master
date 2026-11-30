@@ -19,9 +19,19 @@ class StubHost:
 	extends Node3D
 	var minute := 0.0
 	var sky_node: Node = null
+	var grass: Node3D = null
 
 	func height_at(x: float, z: float) -> float:
 		return 200.0 + 8.0 * sin(x * 0.0011) + 6.0 * cos(z * 0.0009)
+
+
+class StubGrass:
+	extends Node3D
+	var _snap_static := {"stub": true}
+	var rebuilds := 0
+
+	func rebuild_now(_p: Vector3) -> void:
+		rebuilds += 1
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -36,6 +46,8 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 func _initialize() -> void:
 	host = StubHost.new()
 	root.add_child(host)
+	host.grass = StubGrass.new()
+	host.add_child(host.grass)
 	cam = Camera3D.new()
 	host.add_child(cam)
 	B = BandsScript.new()
@@ -169,9 +181,97 @@ func _run() -> void:
 		if bool((a_v as Dictionary).get("ride", false)):
 			riders += 1
 	ok("the march's people: %d (3 leading the files, %d riding, the herders behind)" % [acts2.size(), riders], riders == int((b["herd"] as Dictionary)["riding"]) and acts2.size() == riders + 7)
+	_living(bands[0])
 	ok("no English Label3D in the bands", _count_class(B, "Label3D") == 0)
 	print("bands_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## stage B3: the pasture eaten down and grown back, the herd at the grazing front, the water rounds, the fuel beats
+func _living(b: Dictionary) -> void:
+	var L: Node3D = B.get("living")
+	var P: Node3D = B.get("people")
+	var spent: Dictionary = {}
+	for o_v: Variant in (b["ops"] as Array):
+		var o: Dictionary = o_v
+		if str(o["op"]) == "camped" and float(o["g1"]) < 0.05 and float(o["t1"]) - float(o["t0"]) > 20.0 * 1440.0:
+			spent = o
+			break
+	var cid: String = str(spent["camp"])
+	var c: Dictionary = (b["camps"] as Dictionary)[cid]
+	var hc := Vector2(float((c["hearth"] as Dictionary)["x"]), float((c["hearth"] as Dictionary)["z"]))
+	var ta: float = float(spent["t0"]) + 1440.0 + 720.0
+	var tz: float = floorf(float(spent["t1"]) / 1440.0) * 1440.0 - 720.0
+	var ga: float = B.call("pasture_at", b, cid, ta)
+	var gz: float = B.call("pasture_at", b, cid, tz)
+	var da: float = (B.call("herd_centre", b, B.call("op_at", b, ta)) as Vector2).distance_to(hc)
+	var dz: float = (B.call("herd_centre", b, B.call("op_at", b, tz)) as Vector2).distance_to(hc)
+	ok("the pasture at %s is eaten down over the stay (%.0f %% standing to %.0f %%) and the herd grazes further out (%.0f m to %.0f m)" % [cid, ga * 100.0, gz * 100.0, da, dz],
+		ga > 0.9 and gz < 0.1 and dz > da + 400.0 and dz <= 1351.0)
+	var gl: float = B.call("pasture_at", b, cid, float(spent["t1"]) + 30.0 * 1440.0)
+	ok("thirty days after the band has left it has grown back to %.0f %%" % (gl * 100.0), gl > gz + 0.25 and gl < 1.0)
+	# the grass takes the eaten disc
+	cam.global_position = Vector3(hc.x + 50.0, 230.0, hc.y + 50.0)
+	L.call("update_grass", tz, cam.global_position)
+	var snap: Dictionary = host.grass.get("_snap_static")
+	var discs: Array = snap.get("graze_discs", [])
+	var mine := 0.0
+	for d_v: Variant in discs:
+		if Vector2((d_v as Vector3).x, (d_v as Vector3).y).distance_to(Vector2(float(c["x"]), float(c["z"]))) < 1.0:
+			mine = (d_v as Vector3).z
+	ok("the region's grass is handed the eaten ground (%d discs; this camp's %.0f m) and rebuilt" % [discs.size(), mine], mine > 1300.0 and int(host.grass.get("rebuilds")) == 1)
+	# the water rounds through one day
+	B.set("forced_minute", ta)
+	B.call("refresh")
+	var W: Dictionary = (b["living"] as Dictionary)["water"]
+	var rounds := {}
+	var fills := 0
+	var far := 0.0
+	var day0: float = floorf(ta / 1440.0) * 1440.0
+	for m in range(0, 1440):
+		var st: Dictionary = L.call("water_state", b, c, float(m))
+		if bool(st["active"]):
+			rounds["%d|%d" % [0 if m < 720 else 1, int(st["round"])]] = true
+			far = maxf(far, float(st["s"]))
+			if str(st["phase"]) == "fill":
+				fills += 1
+	var ls: Dictionary = L.get("stats")
+	ok("the day's water: %d rounds to the %s %.0f m off (%d l on %d donkeys), the skins filled at it" % [rounds.size(), str((c["water"] as Dictionary)["kind"]), far, int(W["l_day"]), int(ls["donkeys"])],
+		rounds.size() == int(W["trips"]) and fills >= int(W["trips"]) * 9 and int(ls["donkeys"]) == int(W["donkeys"]) and int(ls["well"]) == (1 if str((c["water"] as Dictionary)["kind"]) == "well" else 0))
+	var t_w: float = day0 + 6.0 * 60.0 + 4.0
+	B.set("forced_minute", t_w)
+	B.call("refresh")
+	L.call("step", 0.1, b, B.call("op_at", b, t_w))
+	var sw: Dictionary = B.call("op_at", b, t_w)
+	var acts: Array = P.call("actors", b, sw, B.call("tent_progress", b, sw))
+	var walkers := 0
+	for a_v: Variant in acts:
+		if str((a_v as Dictionary)["id"]).contains(".water."):
+			walkers += 1
+	var first := ((L.get("_donkeys") as Array)[0] as Dictionary)["root"] as Node3D
+	var out_m := Vector2(first.position.x, first.position.z).distance_to(hc)
+	ok("at 06:04 the water party is on its way: %d walkers, the first donkey %.0f m from the hearth" % [walkers, out_m], walkers == 2 and out_m > 150.0 and int(ls["water_active"]) == 1)
+	# the fuel beats
+	var F: Dictionary = (b["living"] as Dictionary)["fuel"]
+	var fw: Array = L.call("fuel_walkers", b, c, 15.5 * 60.0, int(ta / 1440.0))
+	var worst := 0.0
+	var stoop := 0
+	for f_v: Variant in fw:
+		worst = maxf(worst, ((f_v as Dictionary)["pos"] as Vector2).distance_to(hc))
+		if str((f_v as Dictionary).get("clip", "")) == "pick_up":
+			stoop += 1
+	var home: Array = L.call("fuel_walkers", b, c, 17.5 * 60.0 - 0.2, int(ta / 1440.0))
+	var near := 0
+	for f_v: Variant in home:
+		if ((f_v as Dictionary)["pos"] as Vector2).distance_to(hc) < 30.0 and str((f_v as Dictionary).get("clip", "")) == "walk_carry":
+			near += 1
+	ok("the fuel: %d children out on the pasture at 15:30 (the furthest %.0f m, %d stooping), all back at the hearth carrying by 17:30, none out at noon" % [fw.size(), worst, stoop],
+		fw.size() == mini(6, int(F["gatherers"])) and worst < 460.0 and worst > 100.0 and near == fw.size() and (L.call("fuel_walkers", b, c, 720.0, 1) as Array).is_empty())
+	# the books, as baked
+	var worst_r := 0.0
+	for g: String in ((b["living"] as Dictionary)["books"] as Dictionary):
+		worst_r = maxf(worst_r, absf(float((((b["living"] as Dictionary)["books"] as Dictionary)[g] as Dictionary)["residual"])))
+	ok("the band's books close (the worst residual %.9f over %d goods)" % [worst_r, ((b["living"] as Dictionary)["books"] as Dictionary).size()], worst_r < 1e-6)
 
 
 func _count_name(n: Node, prefix: String) -> int:

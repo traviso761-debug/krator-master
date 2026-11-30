@@ -54,6 +54,31 @@ const stateAt=(b,t)=>b.ops.find(o=>o.t0<=t&&t<o.t1);
  const odd=Object.assign({},X.bands[1],{ops:X.bands[1].ops.map(o=>o.op==='march'?Object.assign({},o,{leg:'nowhere'}):o)});
  T.neg('a march on no leg is caught',onLegs,odd,X.bands[1]);}
 
+// 8. living off the land (B3): the books close, nothing short
+{const closes=L=>Object.values(L.books).every(r=>Math.abs(r.residual)<1e-6)&&Object.keys(L.short).length===0;
+ T.ok('the books of each band close to 0 on every good, no staple short ('+X.bands.map(b=>b.living.runs.length).join(', ')+' supply runs a year)',X.bands.every(b=>closes(b.living)));
+ const L=X.bands[0].living,leak=Object.assign({},L,{books:Object.assign({},L.books,{grain:Object.assign({},L.books.grain,{residual:12})})});
+ T.neg('a leak in the grain is caught',closes,leak,L);}
+
+// 9. the pasture: every camp's ledger closes, the herd never eats grass that is not there, and a grazing move leaves a
+//    spent pasture for one with grass standing
+{const led=L=>Object.values(L.fodder).every(f=>Math.abs(f.residual)<1e-6&&f.short===0&&f.closing<=f.cap+1e-6);
+ T.ok('the pasture ledger of every camp closes with nothing eaten that was not standing',X.bands.every(b=>led(b.living)));
+ const moves=b=>{let bad=0,n=0,c=0;b.ops.forEach((o,i)=>{if(o.op!=='camped')return;const m=b.ops.slice(i+1).find(q=>q.op==='march'),nx=b.ops.slice(i+1).find(q=>q.op==='camped');
+   if(m&&m.why==='to fresh grass'&&nx){n++;if(!(o.g1<.05&&nx.g0>.5))bad++;}
+   if(m&&m.why==='to clean ground'&&nx){c++;if(!((o.t1-o.t0)/1440>59&&nx.g0>.5))bad++;}});return {bad,n,c};};
+ const M=X.bands.map(moves);
+ T.ok('every move to fresh grass ('+M.map(m=>m.n).join(', ')+' a year) leaves a pasture under 5 % for one over half grown; the rest ('+M.map(m=>m.c).join(', ')+') leave a ground held sixty days',M.every(m=>m.bad===0&&m.n+m.c>0)&&M[0].n>0);
+ const b0=X.bands[0],k=b0.ops.findIndex((o,i)=>o.op==='camped'&&b0.ops[i+2]&&b0.ops[i+2].why==='to fresh grass');
+ const early=Object.assign({},b0,{ops:b0.ops.map((o,i)=>i===k?Object.assign({},o,{g1:.6}):o)});
+ T.neg('a band leaving good grass is caught',b=>moves(b).bad===0,early,b0);}
+
+// 10. water and fuel: the donkeys' trips carry the day's water, the water point is within a walk of every camp
+{const wet=b=>b.living.water.trips*b.living.water.donkeys*b.living.water.l_donkey>=b.living.water.l_day&&Object.values(b.camps).every(c=>c.water&&c.water.m>50&&c.water.m<=3500);
+ T.ok('the donkeys carry the water of each band ('+X.bands.map(b=>b.living.water.l_day+' l in '+b.living.water.trips+' trips').join(', ')+'), every camp within a walk of its water',X.bands.every(wet));
+ const dry=Object.assign({},X.bands[0],{living:Object.assign({},X.bands[0].living,{water:Object.assign({},X.bands[0].living.water,{trips:1})})});
+ T.neg('a band short of water is caught',wet,dry,X.bands[0]);}
+
 // 7. the same year twice
 T.ok('the same year twice',JSON.stringify(bake())===JSON.stringify(X));
 

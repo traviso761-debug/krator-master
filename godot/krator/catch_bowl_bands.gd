@@ -15,6 +15,7 @@ const NEAR_M := 3500.0          # a band is drawn within this of the camera
 const STAGE_STEPS := 16.0       # a tent's progress is redrawn in sixteenths (a slice rebuild per step, not per frame)
 const BandLoads := preload("res://krator/bands/band_loads.gd")
 const BandPeople := preload("res://krator/bands/band_people.gd")
+const BandLiving := preload("res://krator/bands/band_living.gd")
 
 var host: Node3D = null
 var cam: Camera3D = null
@@ -29,6 +30,8 @@ var _view: Node3D = null         # the drawn camp
 var _view_sig := ""
 var _loads: Node3D = null        # the struck tents' loads and the camels (krator/bands/band_loads.gd)
 var people: Node3D = null        # the band's people at their work (krator/bands/band_people.gd)
+var living: Node3D = null        # water, fuel and the grazed pasture (krator/bands/band_living.gd, stage B3)
+var _grass_acc := 0.0
 var _acc := 0.0
 
 
@@ -59,6 +62,10 @@ func bind(p_host: Node3D, p_cam: Camera3D) -> void:
 	_loads.name = "Loads"
 	add_child(_loads)
 	_loads.setup(self, city)
+	living = BandLiving.new()
+	living.name = "Living"
+	add_child(living)
+	living.setup(self)
 	people = BandPeople.new()
 	people.name = "People"
 	add_child(people)
@@ -125,6 +132,41 @@ func along(leg: Dictionary, km: float) -> Vector2:
 	return Vector2(float(pts[-1][0]), float(pts[-1][1]))
 
 
+## the share of a camp's pasture standing at year minute t (stage B3): eaten down while the band is camped there (the op's
+## g0 to g1), growing back over `regrow_days` once it has left; 1 for a camp not yet grazed this year
+func pasture_at(b: Dictionary, cid: String, t: float) -> float:
+	var tt := fposmod(t, 365.0 * 1440.0)
+	var last: Dictionary = {}
+	for o_v: Variant in (b["ops"] as Array):
+		var o: Dictionary = o_v
+		if float(o["t0"]) > tt:
+			break
+		if str(o["op"]) == "camped" and str(o["camp"]) == cid:
+			last = o
+	if last.is_empty():
+		return 1.0
+	if tt < float(last["t1"]):
+		return lerpf(float(last["g0"]), float(last["g1"]), (tt - float(last["t0"])) / maxf(1.0, float(last["t1"]) - float(last["t0"])))
+	var regrow: float = float((b["living"] as Dictionary)["regrow_days"])
+	return minf(1.0, float(last["g1"]) + (tt - float(last["t1"])) / 1440.0 / regrow)
+
+
+## where the herd grazes by day while the band is camped: at the edge of what it has eaten (the eaten disc grows from the
+## camp as the standing share falls), in the day's own quarter (a hash of the band and the day), never nearer than the
+## camp's edge nor past the day's walk out and back
+func herd_centre(b: Dictionary, s: Dictionary) -> Vector2:
+	var o: Dictionary = s["op"]
+	var c: Dictionary = (b["camps"] as Dictionary)[o["camp"]]
+	var hc := Vector2(float((c["hearth"] as Dictionary)["x"]), float((c["hearth"] as Dictionary)["z"]))
+	var g := pasture_at(b, str(o["camp"]), float(s["t"]))
+	var day := int(float(s["t"]) / 1440.0)
+	var hh: int = (int(b["i"]) * 73856093) ^ (day * 19349663)
+	hh = ((hh ^ (hh >> 13)) * 1274126177) & 0x7fffffff
+	var ang := TAU * float(hh & 0xffff) / 65535.0
+	var r := clampf(1500.0 * sqrt(maxf(0.0, 1.0 - g)) + 60.0, float(c["R"]) + 200.0, 1350.0)
+	return hc + Vector2(cos(ang), sin(ang)) * r
+
+
 ## each tent's stage at the op: 1 pitched, 0 struck (packed), between: coming down or going up. Tents strike one after another
 ## through the window, the chief's last down and first up; pens (the zaribas) are left at a strike and cut fresh at a pitch
 func tent_progress(b: Dictionary, s: Dictionary) -> Dictionary:
@@ -170,8 +212,13 @@ func _process(dt: float) -> void:
 			var b: Dictionary = bands[_near_band]
 			var s := op_at(b, year_minute())
 			people.step(dt, cam.global_position, b, s, tent_progress(b, s) if (s["op"] as Dictionary).has("camp") else {})
+			living.step(dt, b, s)
 		else:
 			people.clear(dt, cam.global_position)
+		_grass_acc += dt
+		if _grass_acc > 2.0:
+			_grass_acc = 0.0
+			living.update_grass(year_minute(), cam.global_position)
 	_acc += dt
 	if _acc < 0.25 or host == null or cam == null or bands.is_empty():
 		return
@@ -234,6 +281,7 @@ func refresh() -> void:
 			_view = null
 			_view_sig = ""
 		_loads.clear()
+		living.clear()
 		_near_band = -1
 		return
 	_near_band = best
@@ -249,6 +297,7 @@ func refresh() -> void:
 		_build_camp(b, camp_id, prog)
 		stats["rebuilds"] += 1
 	_loads.show_band(b, s, prog)
+	living.show_band(b, s)
 
 
 func _build_camp(b: Dictionary, camp_id: String, prog: Dictionary) -> void:
@@ -296,5 +345,6 @@ func summary() -> Array:
 		var s := op_at(b, t)
 		var o: Dictionary = s["op"]
 		out.append({"name": b["name"], "pos": band_pos(b, t), "op": o["op"], "camp": o.get("camp", ""), "leg": o.get("leg", ""),
-			"why": o.get("why", ""), "people": int((b["census"] as Dictionary)["pop"])})
+			"why": o.get("why", ""), "people": int((b["census"] as Dictionary)["pop"]),
+			"pasture": pasture_at(b, str(o["camp"]), t) if o.has("camp") else -1.0})
 	return out

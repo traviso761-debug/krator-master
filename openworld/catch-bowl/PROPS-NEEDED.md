@@ -47,6 +47,18 @@ Today the strike is drawn by:
 | 11 | **Goat and sheep, rigged**. Clips: `walk`, `graze`, `idle`. Plus a **herding dog**. | fauna | The herd is drawn at one head in five, as static meshes | static |
 | 12 | **Donkey with water panniers** (and rigged) | desert-nomads or fauna | Water fetching from the source; each band's census has 2-4 | none |
 
+### Living off the land (stage B3, added 2026-11-30)
+
+The water rounds, the fuel gathering and the grazed pasture now run. The donkeys are the rigged `donkey` of
+`fauna_rigged.glb` (walk and graze clips), so #12 is down to the panniers.
+
+| # | Piece | Kit | Notes | Today |
+|---|---|---|---|---|
+| 35 | **Water panniers for the donkey**: two goatskin *qirba* slung either side on a wooden frame, full and empty | fauna tack (`Slot_Tack_*`) or catalog | Fits the rigged donkey's back. Goes with #5. | the donkeys walk bare |
+| 36 | **Well head**: a dry-stone ring, a hide or wooden cover, forked posts with a cross pole, a leather bucket on a rope, a stone or hide trough | catalog or desert-nomads | One at every camp's water point | native boxes and cylinders, flat colours |
+| 37 | **Dung basket and brush bundle**, carried on the back or head, and **a fuel heap** by the hearth | catalog | The children's loads | they walk empty-handed with `walk_carry` |
+| 38 | **Clip: draw water** (haul a rope hand over hand, pour into a skin) | clips | At the well | `ual_water` |
+
 ## 2. People's animations (all three builds)
 
 The crowd plays `idle`, `walk`, `walk_carry`, `sit` and `walk_lead`. The catalog already has:
@@ -103,5 +115,5 @@ Neither set is in `core/materials/library`. If the prop session builds them, the
 
 1. #1, #2, #9, #10, #13, #14, #15 (the strike, load and march the owner asked for);
 2. #18, #19, #23, #24 (Solta's rakers);
-3. #11, #12, #16, #17;
+3. #11, #16, #17, #35, #36, #37;
 4. the rest.
