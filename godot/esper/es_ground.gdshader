@@ -1,0 +1,99 @@
+// Esper's ground (godot/esper/es_ground.gd): the Catch-Bowl ground-layer pack (godot/data/ground_layers/catch-bowl), projected
+// from above in world metres. Gravelly reg is the base; dune sand settles on the gentle dry ground (COLOR.g); slickrock and
+// scree take the slopes; the ground darkens and greens a little where the river or the leat wets it (COLOR.r). COLOR.b is the
+// ring (0 near, .5 mid, 1 far): the detail normals fade out with it. nr textures: rg = tangent normal xy, b = roughness.
+// No pow() on possibly-zero bases (pitfalls 14): every weight is products and clamps.
+shader_type spatial;
+render_mode blend_mix, cull_back, depth_draw_opaque;
+
+uniform sampler2D tex_base_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_base_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_base_tile = 1.9;
+uniform sampler2D tex_sand_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_sand_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_sand_tile = 2.4;
+uniform sampler2D tex_rock_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_rock_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_rock_tile = 4.2;
+uniform sampler2D tex_scree_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_scree_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_scree_tile = 1.4;
+uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a green cast
+uniform float macro_scale = 0.0035;
+uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 normal
+
+varying vec3 v_w;
+varying vec4 v_c;
+varying vec3 v_n;
+
+void vertex() {
+	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_c = COLOR;
+	v_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+// an integer hash of the lattice cell: exact, so two cells agree on the corner they share (the fract(sin(x) * 43758) hash
+// does not: the compiler forms a neighbour's corner as dot(i, k) + k.x, a few ulps off the neighbour's own dot(i', k), and
+// the sine's 43758x gain turns that into a different value, so the noise breaks into hard squares at its lattice)
+float hsh(vec2 p) {
+	uint h = uint(int(p.x) * 73856093) ^ uint(int(p.y) * 19349663);
+	h = (h ^ (h >> 13u)) * 1274126177u;
+	h = h ^ (h >> 16u);
+	return float(h & 16777215u) / 16777215.0;
+}
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	float a = hsh(i);
+	float b = hsh(i + vec2(1.0, 0.0));
+	float c = hsh(i + vec2(0.0, 1.0));
+	float d = hsh(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+void fragment() {
+	// camera-tiled coordinates keep the texture lookups precise far from the origin (pitfalls 14)
+	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 1024.0) * 1024.0;
+	vec2 p = v_w.xz - cam_tile;
+	float up = clamp(v_n.y, 0.0, 1.0);
+	float steep = clamp((0.93 - up) / 0.12, 0.0, 1.0);
+	float rocky = clamp((0.80 - up) / 0.15, 0.0, 1.0);
+	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
+	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
+	vec3 a_base = texture(tex_base_albedo, p / tex_base_tile).rgb;
+	vec3 a_sand = texture(tex_sand_albedo, p / tex_sand_tile).rgb;
+	vec3 a_rock = texture(tex_rock_albedo, p / tex_rock_tile).rgb;
+	vec3 a_scree = texture(tex_scree_albedo, p / tex_scree_tile).rgb;
+	vec4 n_base = texture(tex_base_nr, p / tex_base_tile);
+	vec4 n_sand = texture(tex_sand_nr, p / tex_sand_tile);
+	vec4 n_rock = texture(tex_rock_nr, p / tex_rock_tile);
+	vec4 n_scree = texture(tex_scree_nr, p / tex_scree_tile);
+	vec3 alb = mix(a_base, a_sand, sand);
+	vec4 nr = mix(n_base, n_sand, sand);
+	alb = mix(alb, a_scree, steep * (1.0 - rocky));
+	nr = mix(nr, n_scree, steep * (1.0 - rocky));
+	alb = mix(alb, a_rock, rocky);
+	nr = mix(nr, n_rock, rocky);
+	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky);
+	alb = mix(alb, alb * wet_tint, wet * 0.85);
+	alb *= 0.86 + 0.28 * macro;
+	ALBEDO = alb;
+	// the detail normal only near the eye: at distance its mip-averaged bias would light the ground in blocks by layer mix
+	float eye_d = length(v_w - INV_VIEW_MATRIX[3].xyz);
+	float detail = (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d));
+	vec2 tn = clamp(nr.rg * 2.0 - 1.0, vec2(-1.0), vec2(1.0)) * detail;
+	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
+	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55);
+	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+	ROUGHNESS = clamp(mix(0.92, nr.b, 0.6) - wet * 0.25, 0.3, 1.0);
+	SPECULAR = 0.35;
+	if (debug_mode == 1) { ALBEDO = vec3(macro); }
+	if (debug_mode == 2) { ALBEDO = vec3(sand); }
+	if (debug_mode == 3) { ALBEDO = vec3(wet); }
+	if (debug_mode == 4) { ALBEDO = a_base; NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+	if (debug_mode == 5) { ALBEDO = nw * 0.5 + 0.5; }
+	if (debug_mode == 6) { ALBEDO = vec3(macro); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+	if (debug_mode == 8) { ALBEDO = vec3(0.8); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+	if (debug_mode == 7) { ALBEDO = vec3(fract(v_w.xz * macro_scale * 3.7), 0.0); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+}

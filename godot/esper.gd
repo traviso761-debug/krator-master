@@ -1,0 +1,387 @@
+extends Node3D
+## Godot-native Esper (`res://esper.tscn`; settlements/esper/PLAN.md): the walled town and caravan stop on the Bruk cedra at
+## scale model px 1037,1085 (763 m), about 800 people, under raid by the Bani Qaht. Built in Godot from data made once in
+## Python and node (godot/data/esper: ground.json, near.bin, mid.bin, esper-laid.json) and the packed kits; no HTML step.
+## Skywatch's composition (godot/skywatch.gd): sky, ground, water, town, walker and avatar, CLI and --shot-batch.
+##   Keys: W A S D walk (Shift run, Space jump), right mouse look, F walk/fly, Q/E fly down/up, [ ] clock, H HUD.
+##   CLI (after '--'): --hour=  --day=  --eye=x,y,z --at=x,y,z  --walk=x,z  --yaw=deg  --fly  --hide-ui  --no-crowd
+##                     --shot=<png>  --shot-batch=<json: [{out, wait, hour, eye, at, walk_pos, yaw_deg, pitch_deg, fly, hide_ui}]>
+
+const SkyScript := preload("res://krator/sky.gd")
+const EsperGround := preload("res://esper/es_ground.gd")
+
+const SITE_PX := Vector2(1037, 1085)
+
+var repo_root := ""
+var sky: Node3D = null
+var ground: RefCounted = null
+var world_root: Node3D = null
+var terrain_root: Node3D = null
+var water_root: Node3D = null
+var flora_root: Node3D = null
+var town_root: Node3D = null
+var wall_root: Node3D = null
+var people_root: Node3D = null
+
+var walker: CharacterBody3D = null
+var cam: Camera3D = null
+var hud: Label = null
+var walk_mode := true
+var yaw := 0.0
+var pitch := -0.08
+var _vel_y := 0.0
+var clock_rate := 0.0
+var stats := {}
+var metrics := {}
+var enable_crowd := true
+var _cli_no_shadows := false
+var _cli_no_skirts := false
+var _cli_ground_debug := 0
+var _cli_no_ssao := false
+
+var _cli_hour := -1.0
+var _cli_day := -1.0
+var _cli_eye := Vector3.ZERO
+var _cli_at := Vector3.ZERO
+var _cli_has_eye := false
+var _cli_walk := Vector2(INF, INF)
+var _cli_yaw := INF
+var _cli_fly := false
+var _cli_hide_ui := false
+var _shot_path := ""
+var _batch_jobs: Array = []
+var _batch_i := -1
+var _batch_wait := 0
+var _shot_frames := 0
+
+
+func _ready() -> void:
+	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	_parse_cli_args()
+	_setup_sky()
+	_setup_world()
+	_setup_walker_and_camera()
+	_setup_hud()
+	_apply_initial_view()
+
+
+func height_at(x: float, z: float) -> float:
+	return ground.height_at(x, z) if ground != null else 763.0
+
+
+func _parse_cli_args() -> void:
+	var all_args := PackedStringArray()
+	all_args.append_array(OS.get_cmdline_args())
+	for ua: String in OS.get_cmdline_user_args():
+		if not all_args.has(ua):
+			all_args.append(ua)
+	for a: String in all_args:
+		var v: String = a.substr(a.find("=") + 1).strip_edges().trim_prefix("\"").trim_suffix("\"").trim_prefix("'").trim_suffix("'") if a.contains("=") else ""
+		if a.begins_with("--hour="):
+			_cli_hour = float(v)
+		elif a.begins_with("--day="):
+			_cli_day = float(v)
+		elif a.begins_with("--eye="):
+			var ep := v.split(",")
+			if ep.size() >= 3:
+				_cli_eye = Vector3(float(ep[0]), float(ep[1]), float(ep[2]))
+				_cli_has_eye = true
+		elif a.begins_with("--at="):
+			var ap := v.split(",")
+			if ap.size() >= 3:
+				_cli_at = Vector3(float(ap[0]), float(ap[1]), float(ap[2]))
+		elif a.begins_with("--walk="):
+			var wp := v.split(",")
+			if wp.size() >= 2:
+				_cli_walk = Vector2(float(wp[0]), float(wp[1]))
+		elif a.begins_with("--yaw="):
+			_cli_yaw = deg_to_rad(float(v))
+		elif a == "--fly":
+			_cli_fly = true
+		elif a == "--hide-ui":
+			_cli_hide_ui = true
+		elif a == "--no-shadows":
+			_cli_no_shadows = true
+		elif a.begins_with("--ground-debug="):
+			_cli_ground_debug = int(v)
+		elif a == "--no-ssao":
+			_cli_no_ssao = true
+		elif a == "--no-skirts":
+			_cli_no_skirts = true
+		elif a == "--no-crowd":
+			enable_crowd = false
+		elif a.begins_with("--shot="):
+			_shot_path = v
+		elif a.begins_with("--shot-batch="):
+			var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(v))
+			if doc is Array:
+				_batch_jobs = doc as Array
+
+
+func _setup_sky() -> void:
+	sky = SkyScript.new()
+	sky.name = "KratorSky"
+	sky.site_px = SITE_PX
+	sky.pressure = 1.45
+	sky.cover = 0.06
+	sky.hour = 9.5
+	sky.day = 30.0
+	sky.running = false
+	add_child(sky)
+	if sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:
+		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.000022   # dry air, long views down the valley
+	sky._constants()
+	sky._update()
+	if sky.env != null:
+		var env: Environment = sky.env
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		env.tonemap_white = 6.0
+		env.ssao_enabled = not _cli_no_ssao
+		env.ssao_radius = 1.4
+		env.ssao_intensity = 1.2
+		env.glow_enabled = true
+		env.glow_intensity = 0.35
+		env.glow_bloom = 0.05
+		env.glow_hdr_luminance_cap = 5.5   # pitfalls 14: no NaN fireflies
+	if sky.sun != null and _cli_no_shadows:
+		sky.sun.shadow_enabled = false
+	if sky.sun != null:
+		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		sky.sun.directional_shadow_max_distance = 600.0
+		sky.sun.shadow_bias = 0.03
+
+
+func _setup_world() -> void:
+	world_root = Node3D.new()
+	world_root.name = "EsperWorld"
+	add_child(world_root)
+	for nm: String in ["TerrainRoot", "WaterRoot", "FloraRoot", "TownRoot", "WallRoot", "PeopleRoot"]:
+		var n := Node3D.new()
+		n.name = nm
+		world_root.add_child(n)
+	terrain_root = world_root.get_node("TerrainRoot")
+	water_root = world_root.get_node("WaterRoot")
+	flora_root = world_root.get_node("FloraRoot")
+	town_root = world_root.get_node("TownRoot")
+	wall_root = world_root.get_node("WallRoot")
+	people_root = world_root.get_node("PeopleRoot")
+	ground = EsperGround.new()
+	ground.skirts = not _cli_no_skirts
+	var t0 := Time.get_ticks_msec()
+	metrics["ground_loaded"] = ground.load_data()
+	if metrics["ground_loaded"]:
+		ground.build(terrain_root, water_root)
+		if _cli_ground_debug > 0:
+			(ground.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
+	metrics["ground_ms"] = Time.get_ticks_msec() - t0
+	for k: String in ground.stats.keys():
+		stats[k] = ground.stats[k]
+
+
+func _setup_walker_and_camera() -> void:
+	walker = CharacterBody3D.new()
+	walker.name = "Walker"
+	walker.floor_max_angle = deg_to_rad(54.0)
+	walker.floor_snap_length = 0.55
+	walker.floor_constant_speed = true
+	var col := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.36
+	cap.height = 1.74
+	col.shape = cap
+	col.position = Vector3(0.0, 0.87, 0.0)
+	walker.add_child(col)
+	add_child(walker)
+	cam = Camera3D.new()
+	cam.name = "MainCamera"
+	cam.fov = 66.0
+	cam.near = 0.15
+	cam.far = 90000.0
+	cam.current = true
+	add_child(cam)
+
+
+func _setup_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "HUD"
+	add_child(layer)
+	hud = Label.new()
+	hud.position = Vector2(14, 10)
+	hud.add_theme_font_size_override("font_size", 14)
+	hud.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
+	hud.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	hud.visible = not _cli_hide_ui
+	layer.add_child(hud)
+
+
+func _place_walker(x: float, z: float) -> void:
+	walker.global_position = Vector3(x, height_at(x, z) + 0.6, z)
+	walker.velocity = Vector3.ZERO
+	_vel_y = 0.0
+
+
+func _apply_initial_view() -> void:
+	if _cli_hour >= 0.0:
+		sky.hour = _cli_hour
+	if _cli_day >= 0.0:
+		sky.day = _cli_day
+	sky._update()
+	var wp: Vector2 = _cli_walk if _cli_walk.x != INF else Vector2(0.0, 60.0)
+	_place_walker(wp.x, wp.y)
+	if _cli_yaw != INF:
+		yaw = _cli_yaw
+	walk_mode = not (_cli_fly or _cli_has_eye)
+	if _cli_has_eye:
+		_look_from(_cli_eye, _cli_at)
+	if _batch_jobs.size() > 0:
+		_batch_i = -1
+		_next_batch_job()
+
+
+func _look_from(eye: Vector3, at: Vector3) -> void:
+	cam.global_position = eye
+	var d: Vector3 = at - eye
+	if d.length() < 1e-3:
+		d = Vector3(0, 0, -1)
+	yaw = atan2(-d.x, -d.z)
+	pitch = atan2(d.y, Vector2(d.x, d.z).length())
+	_apply_cam_rotation()
+
+
+func _apply_cam_rotation() -> void:
+	cam.rotation = Vector3(pitch, yaw, 0.0)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		var mm := ev as InputEventMouseMotion
+		yaw -= mm.relative.x * 0.004
+		pitch = clampf(pitch - mm.relative.y * 0.004, -1.45, 1.45)
+	elif ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
+		var k := (ev as InputEventKey).keycode
+		if k == KEY_F:
+			walk_mode = not walk_mode
+			if walk_mode:
+				_place_walker(cam.global_position.x, cam.global_position.z)
+		elif k == KEY_BRACKETRIGHT:
+			clock_rate = 60.0 if clock_rate <= 0.0 else minf(clock_rate * 4.0, 3840.0)
+		elif k == KEY_BRACKETLEFT:
+			clock_rate = 0.0 if clock_rate <= 60.0 else clock_rate / 4.0
+		elif k == KEY_H:
+			hud.visible = not hud.visible
+
+
+func _physics_process(dt: float) -> void:
+	var in_vec := Vector2.ZERO
+	if Input.is_key_pressed(KEY_W):
+		in_vec.y += 1.0
+	if Input.is_key_pressed(KEY_S):
+		in_vec.y -= 1.0
+	if Input.is_key_pressed(KEY_A):
+		in_vec.x -= 1.0
+	if Input.is_key_pressed(KEY_D):
+		in_vec.x += 1.0
+	if in_vec.length_squared() > 0.01:
+		in_vec = in_vec.normalized()
+	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var rgt := Vector3(cos(yaw), 0.0, -sin(yaw))
+	var wish: Vector3 = fwd * in_vec.y + rgt * in_vec.x
+	var run: float = 1.85 if Input.is_key_pressed(KEY_SHIFT) else 1.0
+	if not walk_mode:
+		var fly_spd: float = 40.0 * run * (4.0 if Input.is_key_pressed(KEY_CTRL) else 1.0)
+		var up := 0.0
+		if Input.is_key_pressed(KEY_E):
+			up += 1.0
+		if Input.is_key_pressed(KEY_Q):
+			up -= 1.0
+		var look := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
+		cam.global_position += (look * in_vec.y + rgt * in_vec.x + Vector3.UP * up) * fly_spd * dt
+		var floor_y: float = height_at(cam.global_position.x, cam.global_position.z) + 0.8
+		cam.global_position.y = maxf(cam.global_position.y, floor_y)
+		return
+	var spd: float = 6.0 * run
+	if walker.is_on_floor():
+		_vel_y = -0.5
+		if Input.is_key_pressed(KEY_SPACE):
+			_vel_y = 6.4
+	else:
+		_vel_y = maxf(_vel_y - 20.0 * dt, -42.0)
+	var horiz: Vector3 = wish * spd * dt
+	if walker.is_on_floor() and horiz.length_squared() > 1e-6:
+		var kc: KinematicCollision3D = walker.move_and_collide(horiz, true)
+		if kc != null and kc.get_normal().y < 0.58:
+			var up_xf: Transform3D = walker.global_transform.translated(Vector3(0.0, 0.65, 0.0))
+			if not walker.test_move(up_xf, horiz):
+				walker.global_position.y += 0.42
+	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
+	walker.move_and_slide()
+	# never fall through the world: a walker under the ground is put back on it
+	var gy: float = height_at(walker.global_position.x, walker.global_position.z)
+	if walker.global_position.y < gy - 2.0:
+		_place_walker(walker.global_position.x, walker.global_position.z)
+	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+
+
+func _process(dt: float) -> void:
+	_apply_cam_rotation()
+	if clock_rate > 0.0 and sky != null:
+		sky.hour += dt * clock_rate / 3600.0
+		if sky.hour >= 24.0:
+			sky.hour -= 24.0
+			sky.day += 1.0
+		sky._update()
+	if hud != null and hud.visible:
+		var p: Vector3 = cam.global_position
+		hud.text = "Esper  %02d:%02d day %d  x %.0f z %.0f y %.1f (ground %.1f)  %s  FPS %d  draw calls %d  prims %.2fM" % [
+			int(sky.hour), int(fmod(sky.hour, 1.0) * 60.0), int(sky.day), p.x, p.z, p.y, height_at(p.x, p.z),
+			"walk" if walk_mode else "fly", Engine.get_frames_per_second(),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6]
+	if _batch_i >= 0 and _batch_i < _batch_jobs.size():
+		_batch_wait -= 1
+		if _batch_wait <= 0:
+			_capture((_batch_jobs[_batch_i] as Dictionary).get("out", "user://esper_shot.png"))
+			_next_batch_job()
+	elif _shot_path != "":
+		_shot_frames += 1
+		if _shot_frames == 20:
+			_capture(_shot_path)
+			get_tree().quit()
+
+
+func _next_batch_job() -> void:
+	_batch_i += 1
+	if _batch_i >= _batch_jobs.size():
+		get_tree().quit()
+		return
+	var j: Dictionary = _batch_jobs[_batch_i]
+	if j.has("hour"):
+		sky.hour = float(j["hour"])
+	if j.has("day"):
+		sky.day = float(j["day"])
+	sky._update()
+	hud.visible = not bool(j.get("hide_ui", true))
+	if j.has("eye"):
+		var e: Array = j["eye"]
+		var t: Array = j.get("at", [0, 763, 0])
+		walk_mode = false
+		_look_from(Vector3(float(e[0]), float(e[1]), float(e[2])), Vector3(float(t[0]), float(t[1]), float(t[2])))
+	elif j.has("walk_pos"):
+		var w: Array = j["walk_pos"]
+		walk_mode = true
+		_place_walker(float(w[0]), float(w[1]))
+		yaw = deg_to_rad(float(j.get("yaw_deg", 0.0)))
+		pitch = deg_to_rad(float(j.get("pitch_deg", -4.0)))
+		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	_batch_wait = int(j.get("wait", 16))
+
+
+func _capture(out: String) -> void:
+	var img: Image = get_viewport().get_texture().get_image()
+	var path: String = out
+	if path.begins_with("res://") or path.begins_with("user://"):
+		path = ProjectSettings.globalize_path(path)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	img.save_png(path)
+	print("Saved Esper GPU screenshot: ", path, "  draw calls ",
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))

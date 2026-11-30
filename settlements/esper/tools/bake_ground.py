@@ -252,10 +252,15 @@ def bake():
     G = Ground()
     leat = trace_leat(G)
     out = {}
+    wets = {}
     for name, spec in (('near', NEAR), ('mid', MID)):
         n, X, Z = grid(spec)
         H = G.height(X, Z, leat).astype(np.float32)
         out[name] = (spec, n, H)
+        # how wet the ground is (0..255): within 70 m of the river or 9 m of the leat, fading; Godot's ground shader tints by it
+        dr, _ = poly_field(X, Z, G.river, G.river_bed)
+        dl, _ = poly_field(X, Z, leat[:, :2], leat[:, 2])
+        wets[name] = np.clip(255 * (1 - np.minimum(dr / 70.0, dl / 9.0)), 0, 255).astype(np.uint8)
     nspec, nn, NH = out['near']
     mspec, mn, MH = out['mid']
     # the tracks on the mid grid: north from the north gate toward the Yuni road (px 1042,1072), down the valley from the
@@ -282,6 +287,9 @@ def bake():
             'rise': {'x': 1000.0 * math.sin(math.radians(27)) * 4.5, 'z': -1000.0 * math.cos(math.radians(27)) * 4.5,
                      'note': 'the +121 m rise 4.5 km NNE: the watch-tower; the raiders\' hills beyond'},
             'raiders_camp': {'x': 7800.0, 'z': -9200.0, 'note': 'the Bani Qaht in the broken hills NE, off the mid grid'}}
+    meta['near']['wet'] = 'near_wet.bin'
+    meta['mid']['wet'] = 'mid_wet.bin'
+    meta['_wet'] = wets
     return meta, NH, MH
 
 
@@ -309,10 +317,12 @@ def checks(meta, NH, MH):
 
 def main(argv):
     meta, NH, MH = bake()
+    wets = meta.pop('_wet')
     bad = checks(meta, NH, MH)
     for b in bad:
         print('FAIL ' + b)
     blob = {'near.bin': NH.astype('<f4').tobytes(), 'mid.bin': MH.astype('<f4').tobytes(),
+            'near_wet.bin': wets['near'].tobytes(), 'mid_wet.bin': wets['mid'].tobytes(),
             'ground.json': (json.dumps(meta, ensure_ascii=False, indent=1) + '\n').encode('utf-8')}
     if '--check' in argv:
         stale = [k for k, v in blob.items() if not os.path.exists(os.path.join(OUT, k)) or open(os.path.join(OUT, k), 'rb').read() != v]

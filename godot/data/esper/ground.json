@@ -16,7 +16,8 @@
   "half": 1200.0,
   "dtype": "float32le",
   "min": 733.98,
-  "max": 794.18
+  "max": 794.18,
+  "wet": "near_wet.bin"
  },
  "mid": {
   "file": "mid.bin",
@@ -25,7 +26,8 @@
   "half": 6400.0,
   "dtype": "float32le",
   "min": 596.92,
-  "max": 1003.77
+  "max": 1003.77,
+  "wet": "mid_wet.bin"
  },
  "far": {
   "file": "res://data/catch-bowl/height.png",
