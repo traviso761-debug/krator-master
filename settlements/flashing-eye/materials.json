@@ -200,6 +200,7 @@
    "roughLift": 0.1
   },
   "feRoof": {
+   "class": "relief",
    "lib": "roof.tile",
    "scale": [
     2.4,

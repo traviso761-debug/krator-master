@@ -80,18 +80,23 @@ const WANT = {   // the rule (on the packed roughness) against the classes: only
   'kits/ancient-transit':     { byName: [], ruleOnly: [] },
   'kits/catalog':             { byName: [], ruleOnly: [] },
   'biomes/oidong':            { byName: [], ruleOnly: [] },
-  'settlements/nulab':        null,   /* on the integration line, not here yet: classed when it merges (the test then demands it) */
-  'settlements/blakhed':      null,
+  'settlements/nulab':        { byName: [], ruleOnly: [] },   /* merged and classed in Stage 8 (2026-11-30): grounds relief, as the other towns' */
+  'settlements/blakhed':      { byName: [], ruleOnly: [] },
 };
 // after XS0: section 5's glazed list as the rule takes it on the packed maps, and xTiles (the owner's exception); Stage 8
 // B11 glazed the five pattern sheets (their roughScale takes the packed roughness under 0.35: the owner, "Glaze at Stage 8")
 const GLAZED_PLAN = ['xTiles', 'xZel', 'xHaft', 'xMuqT', 'xBTile', 'xPietra', 'xMarW', 'xMarK', 'xMosC', 'xMosD', 'xBandC', 'xGiltC', 'xBandR'];
 const present = b => fs.existsSync(path.join(ROOT, b, 'materials.json'));
-for (const b of Object.keys(WANT).filter(b => WANT[b] === null)) {
-  const cfg = present(b) ? read(b) : null, L = cfg ? libs(cfg) : {};
-  const errs = cfg ? C.check(cfg, L, MEAS[b]).errors.concat(C.drift(b, cfg, L, MEAS[b]).wrong) : [];
-  T.ok(b + (cfg ? ': every family classed and agreeing with its values (merged here: give it a WANT row)'
-    : ': not on this branch yet (on the integration line): classed when it merges, which this test then demands'), errs.length === 0, errs.join('; '));
+/* a build still to merge sits in WANT as null: once it is here, every family must be classed and agree (then give it a row).
+   One check over them all, so it runs when none is waiting (nulab and blakhed got their rows in Stage 8, 2026-11-30). */
+{
+  const waiting = Object.keys(WANT).filter(b => WANT[b] === null), errs = [];
+  for (const b of waiting) {
+    const cfg = present(b) ? read(b) : null, L = cfg ? libs(cfg) : {};
+    if (cfg) errs.push(...C.check(cfg, L, MEAS[b]).errors.concat(C.drift(b, cfg, L, MEAS[b]).wrong).map(e => b + ': ' + e));
+  }
+  T.ok('every build waiting on a WANT row (' + (waiting.join(', ') || 'none') + ') is classed and agreeing once merged here (then give it a row)',
+    errs.length === 0, errs.join('; '));
 }
 for (const b of Object.keys(WANT).filter(b => WANT[b] !== null)) {
   const cfg = read(b), L = libs(cfg), r = C.check(cfg, L, MEAS[b]);

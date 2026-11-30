@@ -1012,6 +1012,7 @@
    "size": 256
   },
   "tgConcrete": {
+   "class": "flat",
    "lib": "concrete.ancient",
    "scale": [
     1.5,
@@ -1027,6 +1028,7 @@
    "size": 256
   },
   "tgCrystal": {
+   "class": "flat",
    "lib": "mineral.selenite",
    "scale": [
     0.4,
@@ -1042,6 +1044,7 @@
    "size": 256
   },
   "tgEnamel": {
+   "class": "flat",
    "lib": "metal.enamel.scoured",
    "scale": [
     0.5,
@@ -1057,6 +1060,7 @@
    "size": 256
   },
   "tgFelt": {
+   "class": "flat",
    "lib": "cloth.felt",
    "scale": [
     0.4,
@@ -1072,6 +1076,7 @@
    "size": 256
   },
   "tgIce": {
+   "class": "flat",
    "lib": "glass.frosted",
    "scale": [
     0.5,
@@ -1087,6 +1092,7 @@
    "size": 256
   },
   "tgLeather": {
+   "class": "flat",
    "lib": "hide.leather009",
    "scale": [
     0.4,
@@ -1102,6 +1108,7 @@
    "size": 256
   },
   "tgPainted": {
+   "class": "flat",
    "lib": "metal.painted.chipped",
    "scale": [
     0.45,
@@ -1117,6 +1124,7 @@
    "size": 256
   },
   "tgPlaster": {
+   "class": "flat",
    "lib": "plaster.white_stucco_02",
    "scale": [
     1.0,
@@ -1132,6 +1140,7 @@
    "size": 256
   },
   "tgPlate": {
+   "class": "flat",
    "lib": "metal.ancient",
    "scale": [
     2.0,
@@ -1148,6 +1157,7 @@
    "size": 256
   },
   "tgRust": {
+   "class": "flat",
    "lib": "metal.rust.plate",
    "scale": [
     1.4,
@@ -1163,6 +1173,7 @@
    "size": 256
   },
   "tgTimber": {
+   "class": "flat",
    "lib": "wood.reclaimed",
    "scale": [
     0.8,
@@ -1178,6 +1189,7 @@
    "size": 256
   },
   "tgWool": {
+   "class": "flat",
    "lib": "cloth.wool",
    "scale": [
     0.4,
@@ -1193,6 +1205,7 @@
    "size": 256
   },
   "tgOre": {
+   "class": "flat",
    "lib": "rock.malachite",
    "scale": [
     0.3,
@@ -1208,6 +1221,7 @@
    "size": 256
   },
   "tgCanvas": {
+   "class": "flat",
    "lib": "cloth.canvas",
    "scale": [
     1.2,
@@ -1224,6 +1238,7 @@
    "size": 256
   },
   "terracotta": {
+   "class": "flat",
    "lib": "ceramic.terracotta",
    "scale": [0.35, 0.35],
    "tint": {"keep": 0.15, "mean": 0.56},
@@ -1233,6 +1248,7 @@
    "size": 256
   },
   "leather": {
+   "class": "flat",
    "lib": "leather.cuir_bouilli",
    "scale": [0.35, 0.35],
    "tint": {"keep": 0.1, "mean": 0.55},
@@ -1242,6 +1258,7 @@
    "size": 256
   },
   "fur": {
+   "class": "flat",
    "lib": "fur.wolf",
    "scale": [0.32, 0.32],
    "tint": {"keep": 0.15, "mean": 0.56},
@@ -1251,6 +1268,7 @@
    "size": 256
   },
   "antler": {
+   "class": "flat",
    "lib": "bone.antler",
    "scale": [0.28, 0.28],
    "tint": {"keep": 0.2, "mean": 0.62},
@@ -1260,6 +1278,7 @@
    "size": 256
   },
   "roof": {
+   "class": "flat",
    "lib": "roof.clay_roof_tiles",
    "scale": [0.65, 0.65],
    "tint": {"keep": 0.15, "mean": 0.56},
@@ -1269,6 +1288,7 @@
    "size": 256
   },
   "dome": {
+   "class": "flat",
    "lib": "plaster.white_stucco_02",
    "scale": [0.8, 0.8],
    "tint": {"keep": 0.1, "mean": 0.72},
@@ -1278,6 +1298,7 @@
    "size": 256
   },
   "courtMarquetry": {
+   "class": "flat",
    "lib": "patterns/court/marquetry",
    "scale": [0.45, 0.45],
    "tint": {"keep": 0.35, "mean": 0.55},
@@ -1287,6 +1308,7 @@
    "size": 256
   },
   "courtBrocade": {
+   "class": "flat",
    "lib": "patterns/court/brocade",
    "scale": [0.42, 0.42],
    "tint": {"keep": 0.35, "mean": 0.58},
@@ -1296,6 +1318,7 @@
    "size": 256
   },
   "courtVelvet": {
+   "class": "flat",
    "lib": "cloth.velvet.cut",
    "scale": [0.32, 0.32],
    "tint": {"keep": 0.1, "mean": 0.56},
@@ -1305,6 +1328,7 @@
    "size": 256
   },
   "courtGilt": {
+   "class": "flat",
    "lib": "patterns/court/frame-gilt",
    "scale": [0.35, 0.35],
    "tint": {"keep": 0.25, "mean": 0.62},
@@ -1314,6 +1338,7 @@
    "size": 256
   },
   "courtOpus": {
+   "class": "flat",
    "lib": "patterns/court/opus-sectile",
    "scale": [0.55, 0.55],
    "tint": {"keep": 0.35, "mean": 0.58},
@@ -1323,6 +1348,7 @@
    "size": 256
   },
   "ivory": {
+   "class": "flat",
    "lib": "bone.ivory",
    "scale": [0.32, 0.32],
    "tint": {"keep": 0.2, "mean": 0.64},
@@ -1332,6 +1358,7 @@
    "size": 256
   },
   "carapace": {
+   "class": "flat",
    "lib": "leather.chitin.carapace",
    "scale": [0.34, 0.34],
    "tint": {"keep": 0.25, "mean": 0.56},
@@ -1341,6 +1368,7 @@
    "size": 256
   },
   "horn": {
+   "class": "flat",
    "lib": "bone.horn",
    "scale": [0.3, 0.3],
    "tint": {"keep": 0.2, "mean": 0.58},
@@ -1350,6 +1378,7 @@
    "size": 256
   },
   "chaosStone": {
+   "class": "flat",
    "lib": "rock.basalt.vesicular",
    "scale": [0.55, 0.55],
    "tint": {"keep": 0.2, "mean": 0.52},
@@ -1359,6 +1388,7 @@
    "size": 256
   },
   "adobe": {
+   "class": "flat",
    "lib": "earth.adobe",
    "scale": [0.65, 0.65],
    "tint": {"keep": 0.2, "mean": 0.6},
@@ -1368,6 +1398,7 @@
    "size": 256
   },
   "bronzePatina": {
+   "class": "flat",
    "lib": "metal.bronze.verdigris",
    "scale": [0.35, 0.35],
    "tint": {"keep": 0.3, "mean": 0.56},
@@ -1377,6 +1408,7 @@
    "size": 256
   },
   "malachite": {
+   "class": "flat",
    "lib": "rock.malachite",
    "scale": [0.28, 0.28],
    "tint": {"keep": 0.35, "mean": 0.55},
@@ -1386,6 +1418,7 @@
    "size": 256
   },
   "turquoise": {
+   "class": "flat",
    "lib": "rock.turquoise.vein",
    "scale": [0.28, 0.28],
    "tint": {"keep": 0.35, "mean": 0.58},
@@ -1395,6 +1428,7 @@
    "size": 256
   },
   "slate": {
+   "class": "flat",
    "lib": "wall.slate.coursed",
    "scale": [0.55, 0.55],
    "tint": {"keep": 0.2, "mean": 0.52},
@@ -1404,6 +1438,7 @@
    "size": 256
   },
   "brass": {
+   "class": "flat",
    "lib": "metal.brass.braid",
    "scale": [0.28, 0.28],
    "tint": {"keep": 0.2, "mean": 0.62},
@@ -1413,6 +1448,7 @@
    "size": 256
   },
   "rosewood": {
+   "class": "flat",
    "lib": "wood.carved.reddish",
    "scale": [0.45, 0.45],
    "tint": {"keep": 0.25, "mean": 0.54},
@@ -1422,6 +1458,7 @@
    "size": 256
   },
   "larch": {
+   "class": "flat",
    "lib": "wood.weathered_brown_planks",
    "scale": [0.55, 0.55],
    "tint": {"keep": 0.2, "mean": 0.55},
@@ -1431,6 +1468,7 @@
    "size": 256
   },
   "burlap": {
+   "class": "flat",
    "lib": "cloth.weave.burlap",
    "scale": [0.26, 0.26],
    "tint": {"keep": 0.15, "mean": 0.58},
@@ -1440,6 +1478,7 @@
    "size": 256
   },
   "wool": {
+   "class": "flat",
    "lib": "cloth.wool.fulled",
    "scale": [0.32, 0.32],
    "tint": {"keep": 0.1, "mean": 0.58},
@@ -1449,6 +1488,7 @@
    "size": 256
   },
   "felt": {
+   "class": "flat",
    "lib": "cloth.felt.boiled",
    "scale": [0.35, 0.35],
    "tint": {"keep": 0.1, "mean": 0.6},
@@ -1458,6 +1498,7 @@
    "size": 256
   },
   "water": {
+   "class": "flat",
    "lib": "ice.glacier.verdigris",
    "scale": [0.45, 0.45],
    "tint": {"keep": 0.25, "mean": 0.62},
