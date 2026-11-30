@@ -385,6 +385,13 @@ the room until it is clear of the walls and of every piece before it, or drops i
 - Headless MultiMeshes keep no transforms, so the check reads the placement records: the outcrops' places and a
   ring's stones, none on the town or its ground.
 
+*The gate with the desert in* (2026-11-30, the RTX lane, the CPU at 100% from other sessions): the first run read
+7.38 M primitives at the market (over the 6 M gate): the 1,059 outcrops were one MultiMesh over 3 km that cast shadows,
+so every shadow pass drew them all. They are now one MultiMesh an 800 m cell and shape, shadowless (they start 260 m
+out; the cascades end at 160 m), drawn within 1.5 km. Rerun: market noon 2,388 draws and **5.13 M primitives** (pass),
+the night 1,267 draws and 14.89 ms (pass), the town from above 10.67 ms (pass); the two noon views' p95s 19.47 and
+20.22 ms (fail) at 100% CPU, where the same views passed at 51% load. A quiet rerun settles them.
+
 *Known issues fixed on the way:*
 - **Setting the clock back** left walkers mid-path in the future: `_arrive_now` lands them at their task's spot and
   shifts the task's end by the walk, so a jump back never strands anyone (a headless check).

@@ -76,6 +76,8 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> void:
 ## sparse rock outcrops, 1.5-5 m, clustered on a 300 m noise, out to 1.6 km from the town, built once (three MultiMeshes)
 const OUTCROP_R := 1600.0
 const OUTCROP_CELL := 55.0
+const OUTCROP_CHUNK := 800.0   # 4 x 4 cells over the 3.2 km disc, three shapes each: about 25 draws in view, against the gate's 2,500
+const OUTCROP_SEEN := 1500.0   # a cell is drawn while the camera is within this of its box
 
 
 func _build_outcrops(shapes: Array) -> void:
@@ -112,24 +114,40 @@ func _build_outcrops(shapes: Array) -> void:
 				(cols[k] as Array).append(Color(0.47 * shade, 0.37 * shade, 0.29 * shade))
 				var gt := surface_tint_at(ox, oz)
 				(custs[k] as Array).append(Color(gt.r, gt.g, gt.b, g))
-	var total := 0
+	# one MultiMesh an 800 m cell and shape, so the camera culls what is behind it and the far cells by range; no shadows
+	# (the sun's two cascades end at 160 m and the outcrops start 260 m out): one MultiMesh over 3 km in every shadow pass
+	# had cost 2.4 M primitives at the market
+	var cells := {}
 	for k in range(shapes.size()):
+		var arr: Array = xfs[k]
+		for q in range(arr.size()):
+			var o: Vector3 = (arr[q] as Transform3D).origin
+			var ck := Vector3i(int(floor(o.x / OUTCROP_CHUNK)), int(floor(o.z / OUTCROP_CHUNK)), k)
+			if not cells.has(ck):
+				cells[ck] = []
+			(cells[ck] as Array).append(q)
+	var total := 0
+	for ck: Vector3i in cells.keys():
+		var k: int = ck.z
+		var idx: Array = cells[ck]
 		var m := MultiMesh.new()
 		m.transform_format = MultiMesh.TRANSFORM_3D
 		m.use_colors = true
 		m.use_custom_data = true
 		m.mesh = shapes[k]
-		var arr: Array = xfs[k]
-		m.instance_count = arr.size()
-		for q in range(arr.size()):
-			m.set_instance_transform(q, arr[q])
-			m.set_instance_color(q, (cols[k] as Array)[q])
-			m.set_instance_custom_data(q, (custs[k] as Array)[q])
-		total += arr.size()
+		m.instance_count = idx.size()
+		for q in range(idx.size()):
+			var src: int = idx[q]
+			m.set_instance_transform(q, (xfs[k] as Array)[src])
+			m.set_instance_color(q, (cols[k] as Array)[src])
+			m.set_instance_custom_data(q, (custs[k] as Array)[src])
+		total += idx.size()
 		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "Outcrops_%d" % k
+		mmi.name = "Outcrops_%d_%d_%d" % [ck.x, ck.y, k]
 		mmi.multimesh = m
 		mmi.material_override = rocks.get("rock_mat")
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = OUTCROP_SEEN
 		add_child(mmi)
 	stats["outcrops"] = total
 
