@@ -187,12 +187,12 @@ T.ok('S2: the Bowl\'s year balances with its roads running, every settlement and
  /* the faulty input has to be a town that genuinely has no countryside: it used to be Jabal, and Jabal having one is
     what this change is. Solta's salt works is the honest example now. */
  T.neg('a place with no countryside has no lane to one',x=>!!x,lane('s0zgu7u6yb'),lane('sa5o6dvjdv'));}
-// ---- the north road's arcology is a place whose NAME is unknown, not a place whose site is unknown: Arcbeam left on
-//      2026-11-25 and its census, its market and its road stayed behind (bowl-tune.js's header)
+// ---- the north road's arcology: Arcbeam left on 2026-11-25 and its census, its market and its road stayed behind;
+//      the place is Eidolon since 2026-11-29 (bowl-tune.js's header)
 {const A=BOWL_TUNE.places.find(p=>p.id==='skz25tuq0w');
- const good=!!A&&A.tbd===true&&A.people===10000&&A.px===1016&&A.py===1058&&!!A.ring&&A.site===undefined;
- T.ok('S2: the north road keeps its arcology\'s 10,000 and 6,000 at px 1016,1058 with only its name to be given',good,
+ const good=!!A&&/^Eidolon/.test(A.name)&&!A.tbd&&A.people===10000&&A.px===1016&&A.py===1058&&!!A.ring&&A.site===undefined;
+ T.ok('S2: the north road keeps its arcology\'s 10,000 and 6,000 at px 1016,1058, named Eidolon',good,
   A?'"'+A.name.split(':')[0]+'", '+A.people+' + '+A.ring.people+' at px '+A.px+','+A.py+', tbd '+A.tbd:'missing');
- T.neg('a place still marked as having an open SITE is not one merely waiting for a name',
-  x=>x.tbd===true&&x.site===undefined,Object.assign({},A,{site:'open'}),A);}
+ T.neg('a place still waiting for its name, or with an open SITE, is not Eidolon settled',
+  x=>/^Eidolon/.test(x.name)&&!x.tbd&&x.site===undefined,Object.assign({},A,{tbd:true}),A);}
 T.done();

@@ -1589,6 +1589,15 @@ Key `5.1e39`. `tests/test_smodel.py` sections 29-31.
   (~350 m3/s) through Lodestone to the old junction by Siren's Hall, with the tributaries 9218, 9219 and 9221. The
   Ria's flow below both junctions is rebalanced.
 
+## 5.1 edit 40 (2026-11-29): Eidolon and Arcbeam
+
+`edit_540_eidolon_arcbeam.py`, records only, key `5.1e40`, `tests/test_smodel.py` section 32. Two decisions of
+2026-11-25 had not reached the map. `skz25tuq0w` at 1016,1058 is renamed **Eidolon** (`settlements/eidolon/PLAN.md`:
+the refurbished Arckibuz and its walled town). Its census stays the Bowl's 10,000 + 6,000 (`core/region/data/
+bowl-tune.js`, no longer `tbd`); the plan's ~7,860 is the older figure. **Arcbeam** gets a new pin, `sarcbeam1120`, at
+its gorge in the arachnoid canyons, px 1120,190 (`openworld/catch-bowl/PLAN-SITES.md` 7c; its carve and road are still
+to do). `openworld/SITES.json` names the site Eidolon.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

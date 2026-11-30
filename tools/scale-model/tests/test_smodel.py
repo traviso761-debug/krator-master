@@ -1112,6 +1112,12 @@ check('5.1e39c Kōmpa-Ēsta (9220) runs the old lower course through Lodestone (
 _v39 = [float(E[y_ - 3:y_ + 4, x_ - 3:x_ + 4].min()) for x_, y_ in ((286, 880), (294, 916), (297, 992), (258, 964))]
 check('5.1e39b Region 177 branch valleys cut into the wall (floors mid-branch %s m, the wall round them 6-9.5 km)' % [round(v) for v in _v39],
       _v39[0] <= 3600 and _v39[1] <= 3900 and _v39[2] <= 4600 and _v39[3] <= 4400)
+# ---- 32. 5.1 edit 40: Eidolon on Arcbeam's old pin, Arcbeam at its gorge
+_ei = setts_w0.get('skz25tuq0w'); _ab = setts_w0.get('sarcbeam1120')
+check('5.1e40 Eidolon at 1016,1058 (skz25tuq0w) and Arcbeam on dry ground at its gorge, 1120,190',
+      _ei is not None and _ei['name'] == 'Eidolon' and (_ei['px'], _ei['py']) == (1016, 1058)
+      and _ab is not None and _ab['name'] == 'Arcbeam' and (_ab['px'], _ab['py']) == (1120, 190) and not bool(whas[190, 1120])
+      and not any(s_['name'] == 'Arcbeam' and s_['id'] != 'sarcbeam1120' for s_ in setts_w0.values()))
 print('%d checks passed' % ok)
 
 

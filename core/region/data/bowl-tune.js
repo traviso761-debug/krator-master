@@ -37,6 +37,8 @@
 //     having a new model made. The census, the market and the road's role belong to THE PLACE rather than to the name,
 //     so they stay exactly as they were and only the name is unknown. `tbd:true` marks it, and the id below is
 //     Arcbeam's old one standing in until the new model issues one for whoever is there.
+//   NAMED (the owner, 2026-11-29): it is Eidolon (settlements/eidolon/PLAN.md: the refurbished Arckibuz and a walled
+//     town). The census stays this tune's 10,000 + 6,000; the plan's ~7,860 is the older figure. `tbd` is dropped.
 // THE HINTERLANDS. A town's countryside is a settlement of its own at a coarser scale, as XAN_TUNE's countrysides are
 // (its towns at 50 people an actor, its countrysides at 200): `ring` on a place makes `<id>.ring`, which farms and sends
 // its make down to the town, and the town feeds it what it does not grow. Only Mantis and Arcbeam have one; Jabal's is
@@ -85,7 +87,7 @@ T.places=[
   ring:{people:9000,scale:200,make:{grain:5400000,dates:1600000,figs:700000,hides:160000,meat:942000,dairy:1192000,wool:90000,timber:90000},season:{dates:'monsoon'}}},
  {id:'s0zgu7u6yb',name:'Solta, the Train of Jabal\'s Bowl salt works by the great salt lake',faction:'train',px:1169,py:1150,people:400,kind:'works',
   well:[60000,20],pans:{salt:900000,gypsum:400000}},
- {id:'skz25tuq0w',name:'An arcology TBD: the Iziz arcology on the north road (Arcbeam moved to the arachnoid canyons, 2026-11-25)',faction:'iziz',px:1016,py:1058,people:10000,kind:'city',tbd:true,
+ {id:'skz25tuq0w',name:'Eidolon: Iziz\'s garrison and caravan town round the refurbished Arckibuz on the north road (settlements/eidolon/PLAN.md; Arcbeam moved to the arachnoid canyons, 2026-11-25)',faction:'iziz',px:1016,py:1058,people:10000,kind:'city',
   well:[1500000,30],make:{alloy:30000,cells:1200,tools:260000,brick:400000,cloth:50000},salvageYears:80,repairs:true,serai:[250000,40000],
   ring:{people:6000,scale:200,make:{grain:3600000,hides:140000,meat:628000,dairy:794000,wool:60000,timber:120000}}},
  {id:'scyeauyek7',name:'Parabola, the Bowl arcology and the north road\'s mustering ground',faction:'iziz',px:970,py:1186,people:450,kind:'ruin',
