@@ -11,7 +11,7 @@ Registered in `BIO.kit('veiledmountains')` (`window.VEIL`).
   - `VEIL_PHYS.nurseColonnadeAt(x, z, site)` -> straight fallen-giant nurse-log colonnade proximity & stilt-root lift.
   - `VEIL_PHYS.epiphyteLoadAt(elevAslM, mist01, canopyFrac01)` -> bryophyte branch bolster multiplier, `clubdrape` curtain length, `crimsonchalice`, `tankstrap`, and `veilcomb` tiering.
   - `VEIL_PHYS.hazardSpec(key)` -> validated `KHAZ.make` specs (`whiteout`, `chasm`, `torrent`, `avalanche`, `hypoxia`).
-- **`VEIL_SITES` (`src/15-veil-phys.js`, `[G data]`):** Site records for `hall`, `gorge`, `kanopi`, `veilpass`, and `southvale`.
+- **`VEIL_SITES` (`src/15-veil-phys.js`, `[G data]`):** Site records for `hall`, `gorge`, `kanopi`, `veilpass`, and `southvale` (each with its 5.1 px, its legacy `sky` px = 5.1 px less `[272, 330]`, and its polygon: `southvale` in `Veiled Mountains` `rmwzq1pa88m7q`, the `Timpar-Kuran` homeland, since 2026-11-29).
 - **`VEIL_CROPS` (`src/22-veil-crops.js`, `[G data]`):** Registers `CROPS.BIOMES.veiledmountains` (`5` zones; `CROPS.canPlaid('veiledmountains') === true`).
 - **`VEIL_FAUNA` (`src/24-veil-fauna.js`, `[G data]`):** `6` species (`veil_elk`, `kamuy_bear`, `crimson_salamander`, `mist_slug`, `oculus_swallow`, `veil_salmon`) with 24-hour schedules.
 - **`VEIL` (`src/50-veil-species.js`..`src/70-veil.js`):**

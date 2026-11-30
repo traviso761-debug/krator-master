@@ -1,6 +1,7 @@
 // ================================================================= VEILED MOUNTAINS — condensational mist, cloud-belt, U-valley, nurse-log & epiphyte physics ([G data])
 // Pure engine-neutral functions for the Veiled Mountains (rmwzq1pa88m7q; Veilpass rmwvrcfyfbttj, mist valley 2 rmwx2eaiwaen8,
-// mist valley rmwx2k9csuncc, Region 177 rmwzq42zszc94; Timpar-Kuran homeland rmwzqi9dwnd31; PLAN.md sections 2-8).
+// mist valley rmwx2k9csuncc; Timpar-Kuran homeland rmwzqi9dwnd31, where the south vale stands since 2026-11-29: Region 177, rmwzq42zszc94, was annealed
+// into SW outer wall by edit 537; PLAN.md sections 2-8).
 // Models omnipresent condensational mist (mistAt > 0 across all hours and modes), mid-wall cloud-belt immersion, U-valley &
 // megabreccia slot-gorge confinement, Z1..Z5 altitudinal stratification, straight nurse-log stilt-root colonnades, bryophyte
 // branch bolsters, and epiphyte tiering. Zero THREE, zero DOM, zero Math.random, zero .opt || <nonzero>.
@@ -21,7 +22,7 @@ var VEIL_PHYS=(function(root){
    veilpass:'rmwvrcfyfbttj',
    mistValley2:'rmwx2eaiwaen8',
    mistValley:'rmwx2k9csuncc',
-   southVale:'rmwzq42zszc94',
+   southVale:'rmwzqi9dwnd31',   /* the Timpar-Kuran homeland: the vale moved into the polygon, 2026-11-29 (Region 177 is SW outer wall's) */
    timparKuran:'rmwzqi9dwnd31'
   },
   HOMELAND:'Timpar-Kuran',
@@ -410,14 +411,14 @@ var VEIL_SITES={
  southvale:{
   id:'southvale',
   name:'The Hush-Edge Moss Labyrinth',
-  region:'Veiled Mountains / Southern Region 177',
-  polygonId:'rmwzq42zszc94',
-  px:[228,948],
-  sky:[-44,618],
-  baseElevM:2880.0,
+  region:'Veiled Mountains / the Timpar-Kuran homeland, south',
+  polygonId:'rmwzq1pa88m7q',
+  px:[210,940],
+  sky:[-62,610],
+  baseElevM:2865.0,
   atm:1.14,
   koppen:'Dfb',
-  rainMmYr:2940,
+  rainMmYr:612,
   wind:[1.8,0.7],
   seed:9205,
   axis:'x',

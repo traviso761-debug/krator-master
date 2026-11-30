@@ -17,4 +17,4 @@ python3 biomes/veiledmountains/verify.py --assert --no-cache
 2. **`gorge`** (`dist/veiledmountains-gorge.html`): *Sol-Cleft Cataract & Epiphyte Cloud-Slope* (`214, 742`, `+2,560 m`, `1.18 atm`)
 3. **`kanopi`** (`dist/veiledmountains-kanopi.html`): *The Weeping Oculus of Kanopi* (`242, 752`, `+2,650 m`, `1.17 atm`, `KRUINS.watch`)
 4. **`veilpass`** (`dist/veiledmountains-veilpass.html`): *Upper Veilpass U-Trough & the White Col* (`278, 842`, `+3,520–+5,400 m`, `1.05 atm`)
-5. **`southvale`** (`dist/veiledmountains-southvale.html`): *The Hush-Edge Moss Labyrinth* (`228, 948`, `+2,880 m`, `1.14 atm`)
+5. **`southvale`** (`dist/veiledmountains-southvale.html`): *The Hush-Edge Moss Labyrinth* (`210, 940`, `+2,865 m`, `1.14 atm`; moved 2026-11-29 from `228, 948`, which lay in `SW outer wall`)

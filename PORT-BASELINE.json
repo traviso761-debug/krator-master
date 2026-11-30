@@ -1216,6 +1216,26 @@
    "bytes": 2311663,
    "sha256": "a0c8165a4ad1c8121fa205b6dcfbd903851729b35c9b70227bf427526f2a8ef5"
   },
+  "biomes/veiledmountains/dist/veiledmountains-gorge.html": {
+   "bytes": 1934737,
+   "sha256": "6e13952596952f8a60d646249efc3e821886128c68d8359f06d0766d8d75a112"
+  },
+  "biomes/veiledmountains/dist/veiledmountains-kanopi.html": {
+   "bytes": 1934725,
+   "sha256": "c4cbaac3e5f143e0a521ce7ab453f431c9bdc785f58df79cebabd11c454abd08"
+  },
+  "biomes/veiledmountains/dist/veiledmountains-southvale.html": {
+   "bytes": 1934817,
+   "sha256": "234637f0c297be58377babf0c93b7e2e3f783c5753e7af4b02626b5fa22a0d74"
+  },
+  "biomes/veiledmountains/dist/veiledmountains-veilpass.html": {
+   "bytes": 1934738,
+   "sha256": "c05ba8d3c7decb1367bb50d37bf61d97abfac3c80e7bd622a262cad9ed2a767b"
+  },
+  "biomes/veiledmountains/dist/veiledmountains.html": {
+   "bytes": 1934746,
+   "sha256": "3c8ecf7e724eae863167ddbee4fc7f89e38d9fafbf2bc624596c8984ee14dfbf"
+  },
   "biomes/wouterwall/dist/wouterwall-edge.html": {
    "bytes": 1666229,
    "sha256": "0d86ead602d5903f3bbabc335aed8b04eacf5ac3170a51de89713bb8925b18fb"

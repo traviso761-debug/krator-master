@@ -4,7 +4,7 @@
 //   gorge     (dist/veiledmountains-gorge.html):              Sol-Cleft 2-tier mossy megabreccia cataract, wedged logs & Z3 cloud-slope (+2,560 m)
 //   kanopi    (dist/veiledmountains-kanopi.html):             95 m tilted Ancient circular canopy-oculus pouring a 65 m waterfall into a tarn (+2,650 m)
 //   veilpass  (dist/veiledmountains-veilpass.html):           Glacial U-trough, braided torrent, lime-green slide-alder chutes & megabreccia spires (+3,520 m)
-//   southvale (dist/veiledmountains-southvale.html):          Perpetual-fog pillow-moss boulder labyrinth, writhing cloud-oaks & red-peat trail (+2,880 m)
+//   southvale (dist/veiledmountains-southvale.html):          Perpetual-fog pillow-moss boulder labyrinth, writhing cloud-oaks & red-peat trail (+2,865 m)
 const {TAU,clamp,lerp,mix,smooth,reseed,rng,rr,ri,pick,fbm,qEuler,qFacing,qUp}=BIO.fn;
 const ERRS=document.getElementById('errs');
 function reportErr(m){ERRS.style.display='block';ERRS.textContent+=m+'\n';}
