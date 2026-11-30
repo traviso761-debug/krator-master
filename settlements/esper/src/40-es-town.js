@@ -61,8 +61,10 @@ var ES_TOWN=(function(){
   avenueSnap:28,ringGap:6,verge:4,reach:250,centre:[0,0],mapHalf:300,
   plazaArt:{rich:[],middle:[],poor:[],commerce:[]}});
  const hypot=Math.hypot;
- const onWall=a=>{/* the wall's point at angle a (the zone's radius there) */let best=null,bd=1e9;
-  for(const p of ZONE){const pa=Math.atan2(p[1]-CENTRE[1],p[0]-CENTRE[0]),d=Math.abs(Math.atan2(Math.sin(pa-a),Math.cos(pa-a)));if(d<bd){bd=d;best=p;}}return best;};
+ /* the wall's point at angle a: the MIDDLE of the run there (a gate stands in one run, never on the joint of two) */
+ const onWall=a=>{let best=null,bd=1e9;
+  for(let i=0;i<ZONE.length;i++){const p=ZONE[i],q=ZONE[(i+1)%ZONE.length],m=[(p[0]+q[0])/2,(p[1]+q[1])/2],pa=Math.atan2(m[1]-CENTRE[1],m[0]-CENTRE[0]),
+   d=Math.abs(Math.atan2(Math.sin(pa-a),Math.cos(pa-a)));if(d<bd){bd=d;best=m;}}return best;};
  /* the wall is built where it faces the raiders (north-west round to south-east by the north and east: angles -2.6 .. 0.55)
     and scaffolded elsewhere */
  const builtAt=a=>{const t=Math.atan2(Math.sin(a),Math.cos(a));return t>-2.97&&t<0.62;};
@@ -70,7 +72,9 @@ var ES_TOWN=(function(){
  const raiderSide=(x,z)=>builtAt(Math.atan2(z-CENTRE[1],x-CENTRE[0]));
  /* a box's corners (ry the core/city way) and a separating-axis test, to drop the few lots core/city lays a hand's breadth into a
     neighbour on a bend (its own note: two on a bend may cross by decimetres) */
- const cornersOf=r=>{const c=Math.cos(r.ry),s=Math.sin(r.ry),hw=r.w/2,hd=r.d/2;return [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[r.x+u*c-v*s,r.z+u*s+v*c]);};
+ /* ry is a rotation about +y as three.js and Godot take it (core/city 52-city-host-buildings.js: setFromAxisAngle(y, ry)): local x
+    (the frontage, w) to (cos, -sin), local z (toward the street, d) to (sin, cos) */
+ const cornersOf=r=>{const c=Math.cos(r.ry),s=Math.sin(r.ry),hw=r.w/2,hd=r.d/2;return [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[r.x+u*c+v*s,r.z-u*s+v*c]);};
  const crosses=(A,B)=>{const ax=P=>[0,1].map(i=>{const dx=P[i+1][0]-P[i][0],dz=P[i+1][1]-P[i][1],l=hypot(dx,dz)||1;return [-dz/l,dx/l];});
   for(const a of ax(A).concat(ax(B))){const pa=A.map(p=>p[0]*a[0]+p[1]*a[1]),pb=B.map(p=>p[0]*a[0]+p[1]*a[1]);if(Math.max(...pa)<Math.min(...pb)+.25||Math.max(...pb)<Math.min(...pa)+.25)return false;}return true;};
  function make(o){
@@ -126,7 +130,7 @@ var ES_TOWN=(function(){
   /* the wall: the zone's ring in runs between the gates, each run's stretches built or scaffolded */
   const ring=ZONE.concat([ZONE[0]]),wall=[];
   for(let i=0;i<ring.length-1;i++){const a=ring[i],b=ring[i+1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],am=Math.atan2(mid[1]-CENTRE[1],mid[0]-CENTRE[0]);
-   const gate=gates.find(g=>hypot(g.x-mid[0],g.z-mid[1])<14);
+   const gate=gates.find(g=>hypot(g.x-mid[0],g.z-mid[1])<2);
    wall.push({id:'es.wall.'+i,a:a.slice(),b:b.slice(),built:builtAt(am),gate:gate?gate.id:null,
     ya:o.ground(a[0],a[1]),yb:o.ground(b[0],b[1])});}
   const towers=ZONE.filter((p,i)=>i%6===3).map((p,i)=>({id:'es.tower.'+i,x:p[0],z:p[1],y:o.ground(p[0],p[1]),

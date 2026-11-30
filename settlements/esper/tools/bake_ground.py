@@ -35,8 +35,8 @@ NEAR = dict(cell=4.0, half=1200.0)
 MID = dict(cell=32.0, half=6400.0)
 WEIR = (1034.6, 1083.7)           # the river's bed at 805 m, 5 km WNW (PLAN-BLUEPRINTS.md section 8)
 TANK = (-185.0, -182.0)           # the tanks just outside the wall's north-west corner (local metres)
-NORTH_GATE = (0.0, -222.0)        # the gates the tracks leave from (settlements/esper/src/40-es-town.js ZONE and GATES)
-RIVER_GATE = (-118.0, 152.0)
+NORTH_GATE = (11.82, -216.24)        # the gates the tracks leave from (settlements/esper/src/40-es-town.js ZONE and GATES)
+RIVER_GATE = (-125.73, 146.5)
 SEED = 20261129
 
 
@@ -267,9 +267,9 @@ def bake():
     # river gate toward the Bowl (the river 6 km SE)
     north_goal = ((1042 - PX) * M * 0.24, -6300.0)
     tracks = {'north': [[NORTH_GATE[0], NORTH_GATE[1], round(float(G.height(np.array([NORTH_GATE[0]]), np.array([NORTH_GATE[1]]), leat)[0]), 2)]]
-              + track(G, (0.0, -300.0), north_goal, mspec, MH),
+              + track(G, (14.0, -290.0), north_goal, mspec, MH),
               'valley': [[RIVER_GATE[0], RIVER_GATE[1], round(float(G.height(np.array([RIVER_GATE[0]]), np.array([RIVER_GATE[1]]), leat)[0]), 2)]]
-              + track(G, (-160.0, 220.0), (5400.0, 4200.0), mspec, MH)}
+              + track(G, (-165.0, 215.0), (5400.0, 4200.0), mspec, MH)}
     riv = [[round(float(p[0]), 1), round(float(p[1]), 1), round(float(b), 2)] for p, b in zip(G.river, G.river_bed)
            if abs(p[0]) < MID['half'] + 600 and abs(p[1]) < MID['half'] + 600]
     meta = {'format': 'krator-esper-ground', 'version': 1, 'from': 'settlements/esper/tools/bake_ground.py',

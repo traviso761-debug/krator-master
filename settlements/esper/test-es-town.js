@@ -7,9 +7,9 @@ const T=require('../../tools/ktest.js')(__filename);
 const L=require('./es-load.js');
 const X=L.make();
 const hyp=Math.hypot;
-/* a lot's corners in the pin's frame (ry the core/city way: u along the frontage) */
+/* a lot's corners in the pin's frame: ry a rotation about +y as three.js and Godot take it (local x to (cos, -sin), z to (sin, cos)) */
 const corners=r=>{const c=Math.cos(r.ry),s=Math.sin(r.ry),hw=r.w/2,hd=r.d/2;
- return [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[r.x+u*c-v*s,r.z+u*s+v*c]);};
+ return [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[r.x+u*c+v*s,r.z-u*s+v*c]);};
 const axes=P=>[0,1].map(i=>{const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=hyp(dx,dz)||1;return [-dz/l,dx/l];});
 const sat=(A,B,slack)=>{for(const ax of axes(A).concat(axes(B))){const pa=A.map(p=>p[0]*ax[0]+p[1]*ax[1]),pb=B.map(p=>p[0]*ax[0]+p[1]*ax[1]);
   if(Math.max(...pa)<Math.min(...pb)+slack||Math.max(...pb)<Math.min(...pa)+slack)return false;}return true;};
@@ -60,6 +60,13 @@ const segD=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1e-9,t=Math
  const out=fs=>fs.every(f=>!inPoly([f.x,f.z],X.zone)&&L.ground(f.x,f.z)<=lv(f.x,f.z)-.5);
  T.ok(X.fields.length+' plots, all outside the wall and below the leat',out(X.fields)&&X.fields.length>=60);
  T.neg('a plot above the leat has no water',out,X.fields.concat([{x:0,z:-900}]),X.fields);}
+// 10. every house faces a street: its front (local +z) within 45 degrees of the way toward its nearest street
+{const near=(x,z)=>{let b=1e9,q=null;for(const w of X.ways)for(let i=1;i<w.pts.length;i++){const a=w.pts[i-1],c=w.pts[i],dx=c[0]-a[0],dz=c[1]-a[1],l2=dx*dx+dz*dz||1e-9,
+   t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2)),px=a[0]+t*dx,pz=a[1]+t*dz,d=hyp(x-px,z-pz);if(d<b){b=d;q=[px-x,pz-z];}}return q;};
+ const facing=ls=>ls.filter(r=>{const q=near(r.x,r.z),l=hyp(q[0],q[1])||1;return (Math.sin(r.ry)*q[0]+Math.cos(r.ry)*q[1])/l>.7;}).length/ls.length;
+ const f=facing(X.lots);
+ T.ok('the buildings face their streets ('+(f*100).toFixed(0)+' % within 45 degrees)',f>.9);
+ T.neg('a town turned half round has its backs to its streets',ls=>facing(ls)>.9,X.lots.map(r=>Object.assign({},r,{ry:r.ry+Math.PI})),X.lots);}
 // 9. the same town twice
 {const a=JSON.stringify(L.make()),b=JSON.stringify(L.make());
  T.ok('the same town twice (deterministic, '+(a.length>>10)+' KB)',a===b);

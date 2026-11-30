@@ -3437,7 +3437,8 @@ async function run() {
 
     const matCache = new Map();
     const order = (kitMeta ? kitMeta.order : Object.keys(api.dims() || {}));
-    const keys = cfg.maxPieces > 0 ? order.slice(0, cfg.maxPieces) : order;
+    const keys0 = cfg.onlyKeys && cfg.onlyKeys.length ? order.filter(k => cfg.onlyKeys.indexOf(k) >= 0) : order;
+    const keys = cfg.maxPieces > 0 ? keys0.slice(0, cfg.maxPieces) : keys0;
     const variants = Math.max(1, cfg.variants || 1);
     const pieceMeta = {};
     let builtProtos = 0, totalTris = 0;
@@ -3612,14 +3613,14 @@ def validate_glb_bytes(data):
     return json.loads(jtxt)
 
 
-def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1):
+def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None):
     """Phase 4: headless Node export of per-kit prototype .glb + .glb.json libraries for Godot 4.7.2."""
     ids = list(kit_ids) if kit_ids else [k['id'] for k in KITS]
     if len(ids) > 8:
         merged = {}
         for i in range(0, len(ids), 4):
             batch = ids[i:i + 4]
-            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants))
+            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants, only_keys=only_keys))
         return merged
     os.makedirs(out_dir, exist_ok=True)
     node = find_node()
@@ -3654,6 +3655,7 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1):
                 'preload': preload,
                 'manifestPath': MANIFEST_OUT,
                 'maxPieces': int(max_pieces or 0),
+                'onlyKeys': list(only_keys or []),
                 'variants': int(variants or 1),
                 'items': items,
             }, fh)
@@ -3692,6 +3694,7 @@ def main(argv=None):
     ap.add_argument('--export-glb', nargs='*', metavar='KIT', help='Phase 4: export per-kit Godot prototype .glb + .glb.json')
     ap.add_argument('--pieces', type=int, default=0, help='With --export-glb: limit prototypes per kit (0 = all)')
     ap.add_argument('--variants', type=int, default=1, help='With --export-glb: max variants per piece (default 1)')
+    ap.add_argument('--only', default='', help='With --export-glb: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
     ap.add_argument('--out', metavar='DIR', default='.', help='Output directory for --bundle / --sidecars / --export-glb')
     args = ap.parse_args(argv)
 
@@ -3752,7 +3755,8 @@ def main(argv=None):
     if args.export_glb is not None:
         ids = args.export_glb if args.export_glb else [k['id'] for k in KITS]
         out_dir = args.out if args.out != '.' else os.path.join(ROOT, 'godot', 'data', 'kits')
-        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants)
+        only = [k.strip() for k in args.only.split(',') if k.strip()]
+        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants, only_keys=only)
         for kid in ids:
             s = summary[kid]
             print('wrote %s/%s.glb: %d protos, %d tris, %d glTF meshes (%.1f KB)' % (

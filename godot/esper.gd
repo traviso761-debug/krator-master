@@ -9,12 +9,14 @@ extends Node3D
 
 const SkyScript := preload("res://krator/sky.gd")
 const EsperGround := preload("res://esper/es_ground.gd")
+const EsperTown := preload("res://esper/es_town.gd")
 
 const SITE_PX := Vector2(1037, 1085)
 
 var repo_root := ""
 var sky: Node3D = null
 var ground: RefCounted = null
+var town: RefCounted = null
 var world_root: Node3D = null
 var terrain_root: Node3D = null
 var water_root: Node3D = null
@@ -176,6 +178,16 @@ func _setup_world() -> void:
 	metrics["ground_ms"] = Time.get_ticks_msec() - t0
 	for k: String in ground.stats.keys():
 		stats[k] = ground.stats[k]
+	var t1 := Time.get_ticks_msec()
+	town = EsperTown.new()
+	town.repo_root = repo_root
+	town.ground = ground
+	metrics["town_loaded"] = town.load_data()
+	if metrics["town_loaded"]:
+		town.build_all(town_root, wall_root, flora_root, water_root)
+	metrics["town_ms"] = Time.get_ticks_msec() - t1
+	for k2: String in town.stats.keys():
+		stats[k2] = town.stats[k2]
 
 
 func _setup_walker_and_camera() -> void:
@@ -322,8 +334,18 @@ func _physics_process(dt: float) -> void:
 	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 
 
+func _sun_alt() -> float:
+	if sky != null and sky.state is Dictionary and (sky.state as Dictionary).get("sunDir") is Vector3:
+		return asin(clampf(((sky.state as Dictionary)["sunDir"] as Vector3).y, -1.0, 1.0))
+	return 0.6
+
+
 func _process(dt: float) -> void:
 	_apply_cam_rotation()
+	if town != null and town.get("city_root") != null:
+		var cr: Node3D = town.get("city_root")
+		KratorMultikitCity.update_doors(cr, dt)
+		KratorMultikitCity.update_lighting(cr, cam.global_position, _sun_alt(), "auto", Time.get_ticks_msec() / 1000.0)
 	if clock_rate > 0.0 and sky != null:
 		sky.hour += dt * clock_rate / 3600.0
 		if sky.hour >= 24.0:

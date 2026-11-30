@@ -162,9 +162,13 @@ func _layers_material() -> ShaderMaterial:
 	return m
 
 
-func _webp(path: String) -> ImageTexture:
+func _webp(path: String) -> Texture2D:
 	if not FileAccess.file_exists(path):
 		return null
+	if KratorCook.enabled():
+		var ct: Texture2D = KratorCook.texture_file(ProjectSettings.globalize_path(path), "data" if path.contains(".nr.") else "albedo")
+		if ct != null:
+			return ct
 	var img := Image.new()
 	if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
 		return null
@@ -301,9 +305,15 @@ func _heightmap_body(parent: Node3D, name: String, a: PackedFloat32Array, n: int
 	var hm := HeightMapShape3D.new()
 	hm.map_width = n
 	hm.map_depth = n
-	hm.map_data = a
+	# a heightmap's samples are 1 unit apart, so it must be scaled to the cell; physics takes only a UNIFORM scale on a shape
+	# (a (cell, 1, cell) scale snags a walker on the triangle edges), so the heights go in divided by the cell and scale back up
+	var scaled := PackedFloat32Array()
+	scaled.resize(a.size())
+	for i in range(a.size()):
+		scaled[i] = a[i] / cell
+	hm.map_data = scaled
 	cs.shape = hm
-	cs.scale = Vector3(cell, 1.0, cell)
+	cs.scale = Vector3(cell, cell, cell)
 	body.add_child(cs)
 	parent.add_child(body)
 

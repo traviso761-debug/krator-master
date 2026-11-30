@@ -41,7 +41,17 @@ func _physics_process(_dt: float) -> bool:
 	frame += 1
 	if frame == 3:
 		_check_ground()
-	if frame == 90:
+		_check_town()
+	if frame == 5:
+		var gs: Array = ((scene.get("town") as RefCounted).get("laid") as Dictionary)["gates"]
+		var gn: Dictionary = gs[0]
+		var gp := Vector2(float(gn["x"]), float(gn["z"]))
+		var cen := Vector2(0, -20)
+		var outd := (gp - cen).normalized()
+		_start_walk([gp + outd * 55.0 + Vector2(-outd.y, outd.x) * 30.0, gp + outd * 22.0, gp - outd * 18.0, gp - outd * 60.0])
+	if frame > 5 and _walk_pts.size() > 0:
+		_step_walk()
+	if frame == 2600 or (frame > 5 and _walk_done and frame >= 90):
 		_check_walker_settled()
 		_finish()
 		return true
@@ -92,6 +102,95 @@ func _check_walker_settled() -> void:
 	var gy: float = scene.call("height_at", w.global_position.x, w.global_position.z)
 	ok("the walker stands on the ground after 90 frames (on floor %s, %.2f m over it)" % [w.is_on_floor(), w.global_position.y - gy],
 		w.is_on_floor() and absf(w.global_position.y - gy) < 0.6)
+
+
+func _check_town() -> void:
+	var m: Dictionary = scene.get("metrics")
+	var st: Dictionary = scene.get("stats")
+	var t: RefCounted = scene.get("town")
+	var laid: Dictionary = t.get("laid")
+	var want: int = (laid["lots"] as Array).size() + (laid["gates"] as Array).size() + int(st.get("towers", 0)) + 11
+	# headless runs never use the cook cache (krator/cook.gd: off headless), so every kit texture is decoded fresh here; the
+	# windowed load a player sees is timed by the perf gate (esper_perf.gd). This ceiling only catches a regression.
+	ok("the town loads and builds headless, uncached, in under 90 s (%d ms)" % int(m.get("town_ms", -1)), bool(m.get("town_loaded", false)) and int(m.get("town_ms", 99999)) < 90000)
+	ok("every laid building is a kit piece, none a massing box (%d placed, %d from kits, %d boxes)" % [int(st.get("lots_placed", 0)), int(st.get("kit_lots", 0)), int(st.get("massing_lots", 0))],
+		int(st.get("lots_placed", 0)) == want and int(st.get("massing_lots", 1)) == 0, "want %d" % want)
+	ok("the wall: %d runs built with %d merlons, %d scaffolded with %d poles, %d gate-houses, %d towers" % [int(st.get("wall_runs_built", 0)), int(st.get("merlons", 0)),
+		int(st.get("wall_runs_scaffold", 0)), int(st.get("scaffold_poles", 0)), int(st.get("gate_houses", 0)), int(st.get("towers", 0))],
+		int(st.get("wall_runs_built", 0)) >= 20 and int(st.get("wall_runs_scaffold", 0)) >= 20 and int(st.get("gate_houses", 0)) == 3 and int(st.get("merlons", 0)) > 200)
+	ok("the gardens: %d plots, %d date palms, %d dead in the burnt plots" % [int(st.get("plots", 0)), int(st.get("palms", 0)), int(st.get("dead_palms", 0))],
+		int(st.get("plots", 0)) >= 60 and int(st.get("palms", 0)) >= 300 and int(st.get("dead_palms", 0)) >= 20)
+	ok("no English Label3D in the world (godot/CLAUDE.md rule 4)", _count_class(scene, "Label3D") == 0)
+	# the static architecture (Skywatch's rule: the door and lamp rigs animate and toggle, and are paid for in the perf gate's draw calls)
+	var rigs: int = 0
+	for rn in ["EsperWorld/TownRoot/Buildings/Lights", "EsperWorld/TownRoot/Buildings/Doors"]:
+		var rnode: Node = scene.get_node_or_null(rn)
+		if rnode != null:
+			rigs += _count_class(rnode, "MeshInstance3D")
+	var mi_count: int = _count_class(scene.get_node("EsperWorld/TownRoot"), "MeshInstance3D") + _count_class(scene.get_node("EsperWorld/WallRoot"), "MeshInstance3D") - rigs
+	print("  door and lamp rig meshes (measured in the perf gate): ", rigs)
+	var brk := {}
+	for ch in scene.get_node("EsperWorld/TownRoot").get_children():
+		brk[str(ch.name)] = _count_class(ch, "MeshInstance3D")
+	var bld: Node = scene.get_node_or_null("EsperWorld/TownRoot/Buildings")
+	if bld != null:
+		for ch2 in bld.get_children():
+			brk["Buildings/" + str(ch2.name)] = _count_class(ch2, "MeshInstance3D")
+	print("  MeshInstance3D by node: ", brk)
+	var tms := {}
+	for k: String in st.keys():
+		if k.begins_with("ms_"):
+			tms[k] = st[k]
+	print("  build times: ", tms, "  gate doors opened: ", st.get("gate_doors", -1))
+	ok("static MeshInstance3D in the town and wall roots under 1,200 (%d; the kits batched as MultiMeshes: %d nodes)" % [mi_count, int(st.get("multimesh_nodes", 0))], mi_count < 1200)
+
+
+func _count_class(n: Node, cls: String) -> int:
+	var c := 1 if n.is_class(cls) else 0
+	for ch in n.get_children():
+		c += _count_class(ch, cls)
+	return c
+
+
+var _walk_pts: Array = []
+var _walk_i := 0
+var _walk_done := false
+var _walk_frames := 0
+
+
+func _start_walk(pts: Array) -> void:
+	_walk_pts = pts
+	_walk_i = 1
+	scene.call("_place_walker", (pts[0] as Vector2).x, (pts[0] as Vector2).y)
+
+
+## drive the real walker (move_and_slide) through the north gate: outside, the gate, inside
+func _step_walk() -> void:
+	if _walk_done:
+		return
+	_walk_frames += 1
+	var w: CharacterBody3D = scene.get("walker")
+	var tgt: Vector2 = _walk_pts[_walk_i]
+	var p := Vector2(w.global_position.x, w.global_position.z)
+	if p.distance_to(tgt) < 1.2:
+		_walk_i += 1
+		if _walk_i >= _walk_pts.size():
+			_walk_done = true
+			ok("the walker passes the North Gate from the halt into the town (%d frames)" % _walk_frames, true)
+			return
+		tgt = _walk_pts[_walk_i]
+	var d := (tgt - p).normalized()
+	scene.set("yaw", atan2(-d.x, -d.y))
+	w.velocity = Vector3(d.x * 6.0, -2.0, d.y * 6.0)
+	w.move_and_slide()
+	if _walk_frames > 2400:
+		_walk_done = true
+		var hit := ""
+		for ci in range(w.get_slide_collision_count()):
+			var kc := w.get_slide_collision(ci)
+			var cn: Node = kc.get_collider() as Node
+			hit += " | %s/%s shape %d at %s n %s" % [str(cn.get_parent().name) if cn != null and cn.get_parent() != null else "?", str(cn.name) if cn != null else "?", kc.get_collider_shape_index(), str(kc.get_position()), str(kc.get_normal())]
+		ok("the walker passes the North Gate from the halt into the town", false, "stuck at %s heading for %s%s" % [str(p), str(tgt), hit])
 
 
 func _finish() -> void:

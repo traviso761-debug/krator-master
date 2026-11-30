@@ -1,0 +1,797 @@
+extends RefCounted
+## Esper's town (settlements/esper/PLAN.md stage E2), built from godot/data/esper/esper-laid.json (core/city, baked in node):
+##   buildings  the kit pieces (dasri, iziz-vernacular, tents, desert-nomads) through KratorMultikitCity.build_plan: one
+##              MultiMesh per proto surface, the kits' lights and doors; the serai's fired range drawn as a partial build
+##              (its roofs gone) under soot; the gate-houses, the built towers, the caravan halt and the refugees' tents too
+##   wall       native mudbrick: battered, mitred chains of the built runs with a parapet and merlons, gaps for the
+##              gate-houses; the unbuilt runs a banco footing under timber scaffold and brick stacks (MultiMeshes)
+##   streets    packed-earth strips on the ground along core/city's ways; the tracks out of the gates the same, wider
+##   gardens    the plots as soil laid on the ground, date palms in rows (the region's own palm, MultiMesh), burnt plots
+##              black with dead trunks
+##   tanks      the leat's tanks: a mudbrick ring round still water (water_still.gdshader, gravity-fed)
+## Every material a library PBR set at world-metre scale (es_triplanar.gdshader); no untextured surface.
+
+const TRI_SHADER := preload("res://esper/es_triplanar.gdshader")
+const STILL_SHADER := preload("res://shaders/water_still.gdshader")
+const BARK_SHADER := preload("res://shaders/bark.gdshader")
+const FOLIAGE_SHADER := preload("res://shaders/foliage.gdshader")
+const FIELD_SHADER := preload("res://esper/es_field.gdshader")
+const DATA := "res://data/esper/"
+const FLORA := "res://data/catch-bowl/flora-mantis/"
+const FLORA_TEX := "res://data/catch-bowl/tex/"
+
+const WALL_H := 5.4
+const WALL_BASE := 0.95       # half-thickness at the foot
+const WALL_TOP := 0.6         # half-thickness at the walk
+const MERLON_EVERY := 2.4
+const GATE_W := 13.6          # ds_jabal_bazaar_gate's frontage
+
+var repo_root := ""
+var laid: Dictionary = {}
+var ground: RefCounted = null
+var city: KratorMultikitCity = null
+var city_root: Node3D = null
+var _lots_cache: Array = []
+var mats := {}
+var stats := {"lots_placed": 0, "kit_lots": 0, "massing_lots": 0, "wall_runs_built": 0, "wall_runs_scaffold": 0,
+	"merlons": 0, "scaffold_poles": 0, "street_strips": 0, "plots": 0, "palms": 0, "dead_palms": 0, "gate_houses": 0,
+	"towers": 0, "tents": 0}
+
+
+func load_data() -> bool:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA + "esper-laid.json"))
+	if not (doc is Dictionary):
+		push_error("esper: esper-laid.json will not load")
+		return false
+	laid = doc as Dictionary
+	return true
+
+
+# ------------------------------------------------------------------------------------------------------------ materials
+func _lib_tex(set_name: String, file: String, is_normal := false) -> Texture2D:
+	var key := set_name + "/" + file
+	if mats.has(key):
+		return mats[key]
+	var path := repo_root + "/core/materials/library/" + set_name + "/" + file
+	if KratorCook.enabled():   # decoded, mipmapped and compressed once, read back after (krator/cook.gd)
+		var ct: Texture2D = KratorCook.texture_file(path, "normal" if is_normal else ("data" if file.begins_with("rough") else "albedo"))
+		if ct != null:
+			mats[key] = ct
+			return ct
+	var img := Image.new()
+	if img.load(path) != OK:
+		push_warning("esper: missing texture " + path)
+		return null
+	img.generate_mipmaps(is_normal)
+	var t := ImageTexture.create_from_image(img)
+	mats[key] = t
+	return t
+
+
+func lib_mat(set_name: String, tile_m: float, tint := Vector3.ONE, tint_k := 0.0, normal_k := 1.0) -> ShaderMaterial:
+	var key := "mat|%s|%.2f|%s|%.2f" % [set_name, tile_m, str(tint), tint_k]
+	if mats.has(key):
+		return mats[key]
+	var m := ShaderMaterial.new()
+	m.shader = TRI_SHADER
+	m.set_shader_parameter("albedo_tex", _lib_tex(set_name, "albedo.jpg"))
+	m.set_shader_parameter("normal_tex", _lib_tex(set_name, "normal.jpg", true))
+	m.set_shader_parameter("rough_tex", _lib_tex(set_name, "roughness.png"))
+	m.set_shader_parameter("tile_m", tile_m)
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("tint_k", tint_k)
+	m.set_shader_parameter("normal_k", normal_k)
+	mats[key] = m
+	return m
+
+
+# ------------------------------------------------------------------------------------------------------------ mesh help
+class MeshBuild:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var I := PackedInt32Array()
+
+	## a triangle facing `n` (wound clockwise seen from n's side: Godot's front face)
+	func tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3) -> void:
+		var k := V.size()
+		if ((b - a).cross(c - a)).dot(n) > 0.0:
+			var t := b
+			b = c
+			c = t
+		V.append_array([a, b, c])
+		N.append_array([n, n, n])
+		I.append_array([k, k + 1, k + 2])
+
+	func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3 = Vector3.ZERO) -> void:
+		if n == Vector3.ZERO:
+			n = ((b - a).cross(d - a)).normalized()
+		tri(a, b, c, n)
+		tri(a, c, d, n)
+
+	func box(c: Vector3, half: Vector3, basis: Basis) -> void:
+		var ax := basis.x * half.x
+		var ay := basis.y * half.y
+		var az := basis.z * half.z
+		var p := func(sx: float, sy: float, sz: float) -> Vector3: return c + ax * sx + ay * sy + az * sz
+		quad(p.call(1, -1, -1), p.call(1, 1, -1), p.call(1, 1, 1), p.call(1, -1, 1), basis.x)
+		quad(p.call(-1, -1, 1), p.call(-1, 1, 1), p.call(-1, 1, -1), p.call(-1, -1, -1), -basis.x)
+		quad(p.call(-1, 1, -1), p.call(-1, 1, 1), p.call(1, 1, 1), p.call(1, 1, -1), basis.y)
+		quad(p.call(-1, -1, 1), p.call(1, -1, 1), p.call(1, -1, -1), p.call(-1, -1, -1), -basis.y)
+		quad(p.call(-1, -1, 1), p.call(-1, 1, 1), p.call(1, 1, 1), p.call(1, -1, 1), basis.z)
+		quad(p.call(1, -1, -1), p.call(1, 1, -1), p.call(-1, 1, -1), p.call(-1, -1, -1), -basis.z)
+
+	func mesh(mat: Material) -> ArrayMesh:
+		if I.is_empty():
+			return null
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = V
+		arr[Mesh.ARRAY_NORMAL] = N
+		arr[Mesh.ARRAY_INDEX] = I
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		m.surface_set_material(0, mat)
+		return m
+
+
+func _mi(parent: Node3D, name: String, mesh: Mesh, shadow := true) -> MeshInstance3D:
+	if mesh == null:
+		return null
+	var mi := MeshInstance3D.new()
+	mi.name = name
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+func _mm(parent: Node3D, name: String, mesh: Mesh, xfs: Array, shadow := true) -> MultiMeshInstance3D:
+	if mesh == null or xfs.is_empty():
+		return null
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xfs.size()
+	for i in range(xfs.size()):
+		mm.set_instance_transform(i, xfs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = name
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mmi)
+	return mmi
+
+
+func _gy(x: float, z: float) -> float:
+	return ground.height_at(x, z)
+
+
+## a footprint's lowest ground (the building is set down on it, its uphill side dug in)
+func _foot_y(x: float, z: float, ry: float, w: float, d: float) -> float:
+	var c := cos(ry)
+	var s := sin(ry)
+	var lo := _gy(x, z)
+	for uv: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+		var u: float = uv.x * w
+		var v: float = uv.y * d
+		lo = minf(lo, _gy(x + u * c + v * s, z - u * s + v * c))
+	return lo - 0.05
+
+
+# ------------------------------------------------------------------------------------------------------------ buildings
+func _plan_lots() -> Array:
+	if not _lots_cache.is_empty():
+		return _lots_cache
+	var out: Array = []
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = (L_v as Dictionary).duplicate()
+		L["y"] = _foot_y(float(L["x"]), float(L["z"]), float(L["ry"]), float(L["w"]), float(L["d"]))
+		out.append(L)
+	var cen: Array = laid.get("centre", [0, 0])
+	# the gate-houses: the Bab of each gate, its front (local +z) facing out along the road
+	for g_v: Variant in (laid.get("gates", []) as Array):
+		var g: Dictionary = g_v
+		var out_dir := Vector2(float(g["x"]) - float(cen[0]), float(g["z"]) - float(cen[1])).normalized()
+		var ry: float = atan2(out_dir.x, out_dir.y)
+		out.append({"id": str(g["id"]) + ".house", "kit": "dasri", "key": "ds_jabal_bazaar_gate", "v": 0, "x": g["x"], "z": g["z"],
+			"ry": ry, "y": _foot_y(float(g["x"]), float(g["z"]), ry, 13.6, 8.6)})
+		stats["gate_houses"] += 1
+	# the towers on the built runs (the unbuilt ones are scaffold, drawn with the wall)
+	for t_v: Variant in (laid.get("towers", []) as Array):
+		var t: Dictionary = t_v
+		if not bool(t["built"]):
+			continue
+		var od := Vector2(float(t["x"]) - float(cen[0]), float(t["z"]) - float(cen[1])).normalized()
+		var ry2: float = atan2(od.x, od.y)
+		out.append({"id": str(t["id"]), "kit": "dasri", "key": "ds_vil_watch_post", "v": 0, "x": t["x"], "z": t["z"], "ry": ry2,
+			"y": _foot_y(float(t["x"]), float(t["z"]), ry2, 6.6, 6.6)})
+		stats["towers"] += 1
+	# the extras the kits draw: the caravan halt, the refugees' tents, the watch-tower on the rise
+	for e_v: Variant in (laid.get("extras", []) as Array):
+		var e: Dictionary = e_v
+		if not e.has("key"):
+			continue
+		var kit := "tents" if str(e["key"]).begins_with("tn-") else ("desert-nomads" if str(e["key"]).begins_with("tent-") else "dasri")
+		out.append({"id": str(e["id"]), "kit": kit, "key": e["key"], "v": 0, "x": e["x"], "z": e["z"], "ry": float(e.get("ry", 0.0)),
+			"y": _foot_y(float(e["x"]), float(e["z"]), float(e.get("ry", 0.0)), 8.0, 8.0)})
+		if kit != "dasri":
+			stats["tents"] += 1
+	_lots_cache = out
+	return out
+
+
+func build_buildings(town_root: Node3D) -> void:
+	KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.85})
+	KratorDetail.apply({"detail": 0.55, "tangents": true})
+	# Esper's own subset packs (settlements/esper/PLAN.md section 3: kit_pack.py --export-glb ... --only <its keys>), the full packs
+	# as the fallback: a quarter of the bytes to parse, the build's dominant cost
+	var kdir := "res://data/esper/kits" if FileAccess.file_exists("res://data/esper/kits/dasri.glb") else "res://data/kits"
+	city = KratorMultikitCity.new(kdir, "dasri")
+	stats["kit_dir"] = kdir
+	var lots := _plan_lots()
+	for L_v: Variant in lots:
+		var Lq: Dictionary = L_v
+		city.only_protos[str(Lq.get("kit", "dasri")) + ":" + str(Lq["key"]) + "#" + str(int(Lq.get("v", 0)))] = true
+	var prog := {}
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if L.has("damage"):
+			prog[str(L["id"])] = 0.72   # the fired east range: its roofs and upper courses gone
+	var tk := Time.get_ticks_msec()
+	for kid in ["dasri", "iziz-vernacular", "tents", "desert-nomads"]:
+		var t0 := Time.get_ticks_msec()
+		city.ensure_kit(kid)
+		stats["ms_kit_" + kid] = Time.get_ticks_msec() - t0
+	var tb := Time.get_ticks_msec()
+	city_root = city.build_plan({"lots": lots}, prog)
+	stats["ms_build_plan"] = Time.get_ticks_msec() - tb
+	stats["ms_kits_total"] = tb - tk
+	city_root.name = "Buildings"
+	town_root.add_child(city_root)
+	var rep: Dictionary = city_root.get_meta("report", {})
+	stats["lots_placed"] = int(rep.get("standing_lots", 0))
+	stats["massing_lots"] = int(rep.get("massing_lots", 0))
+	stats["kit_lots"] = stats["lots_placed"] - stats["massing_lots"]
+	stats["multimesh_nodes"] = int(rep.get("multimesh_nodes", 0))
+	stats["doors"] = int(rep.get("doors", 0))
+	stats["light_fixtures"] = int(rep.get("light_fixtures", 0))
+	# soot on the fired range: its construction-slice nodes get the burnt look on top of their kit material
+	var cons := city_root.get_node_or_null("Constructing")
+	if cons != null:
+		for g in cons.get_children():
+			for mi_v in g.get_children():
+				if mi_v is MeshInstance3D:
+					(mi_v as MeshInstance3D).material_overlay = _soot_overlay()
+
+
+func _soot_overlay() -> StandardMaterial3D:
+	if mats.has("soot"):
+		return mats["soot"]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.03, 0.025, 0.02, 0.62)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 1.0
+	mats["soot"] = m
+	return m
+
+
+# ------------------------------------------------------------------------------------------------------------ the wall
+func build_wall(wall_root: Node3D) -> void:
+	var runs: Array = laid.get("wall", [])
+	var cen_a: Array = laid.get("centre", [0, 0])
+	var cen := Vector2(float(cen_a[0]), float(cen_a[1]))
+	var brick := lib_mat("brick.mud.coursed", 1.92)
+	var banco := lib_mat("earth.banco.eroded", 2.4)
+	var timber := lib_mat("wood.timber", 1.2)
+	var mb := MeshBuild.new()
+	var fb := MeshBuild.new()
+	# chains of consecutive runs of one kind (built / scaffold), a gate run splitting its chain round the gate-house
+	var pieces: Array = []   # [{pts: [Vector2], built: bool}]
+	var cur: Array = []
+	var cur_built := false
+	var n := runs.size()
+	for i in range(n):
+		var r: Dictionary = runs[i]
+		var a := Vector2(float((r["a"] as Array)[0]), float((r["a"] as Array)[1]))
+		var b := Vector2(float((r["b"] as Array)[0]), float((r["b"] as Array)[1]))
+		var built: bool = bool(r["built"])
+		if r.get("gate") != null:
+			var m := (a + b) * 0.5
+			var dir := (b - a).normalized()
+			var ga := m - dir * (GATE_W * 0.5 - 0.4)
+			var gb := m + dir * (GATE_W * 0.5 - 0.4)
+			if cur.is_empty():
+				cur = [a]
+				cur_built = built
+			cur.append(ga)
+			pieces.append({"pts": cur, "built": cur_built})
+			cur = [gb, b]
+			cur_built = built
+			continue
+		if cur.is_empty():
+			cur = [a, b]
+			cur_built = built
+		elif built != cur_built:
+			pieces.append({"pts": cur, "built": cur_built})
+			cur = [a, b]
+			cur_built = built
+		else:
+			cur.append(b)
+	if not cur.is_empty():
+		pieces.append({"pts": cur, "built": cur_built})
+	var pole_x: Array = []
+	var ledger_x: Array = []
+	var stack_x: Array = []
+	for pc_v: Variant in pieces:
+		var pc: Dictionary = pc_v
+		var pts: Array = pc["pts"]
+		if pts.size() < 2:
+			continue
+		if bool(pc["built"]):
+			_wall_chain(mb, pts, cen, WALL_H, WALL_BASE, WALL_TOP, true)
+			stats["wall_runs_built"] += pts.size() - 1
+		else:
+			_wall_chain(fb, pts, cen, 0.9, WALL_BASE, WALL_BASE - 0.05, false)
+			stats["wall_runs_scaffold"] += pts.size() - 1
+			_scaffold(pts, cen, pole_x, ledger_x, stack_x)
+	_mi(wall_root, "WallBuilt", mb.mesh(brick))
+	_mi(wall_root, "WallFooting", fb.mesh(banco))
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.07
+	pole.bottom_radius = 0.08
+	pole.height = 6.2
+	pole.radial_segments = 6
+	pole.rings = 1
+	pole.material = timber
+	_mm(wall_root, "ScaffoldPoles", pole, pole_x)
+	var ledger := BoxMesh.new()
+	ledger.size = Vector3(0.09, 0.09, 3.2)
+	ledger.material = timber
+	_mm(wall_root, "ScaffoldLedgers", ledger, ledger_x)
+	var stack := BoxMesh.new()
+	stack.size = Vector3(1.3, 0.9, 1.0)
+	stack.material = brick
+	_mm(wall_root, "BrickStacks", stack, stack_x)
+	stats["scaffold_poles"] = pole_x.size()
+
+
+## a battered wall along a polyline: mitred offsets at each joint (no chord gaps), outer and inner faces, the walk, end caps;
+## `merlons` adds the parapet's teeth on the outer edge. The foot runs 1.2 m under the ground so no gap opens on a slope.
+func _wall_chain(mb: MeshBuild, pts: Array, cen: Vector2, h: float, hb: float, ht: float, merlons: bool) -> void:
+	var m := pts.size()
+	var outs: Array = []
+	for i in range(m):
+		var p: Vector2 = pts[i]
+		var d := Vector2.ZERO
+		if i > 0:
+			d += (p - (pts[i - 1] as Vector2)).normalized()
+		if i < m - 1:
+			d += ((pts[i + 1] as Vector2) - p).normalized()
+		d = d.normalized()
+		var nrm := Vector2(-d.y, d.x)
+		if nrm.dot(p - cen) < 0.0:
+			nrm = -nrm
+		outs.append(nrm)
+	var y0s: Array = []
+	for i in range(m):
+		var p2: Vector2 = pts[i]
+		y0s.append(_gy(p2.x, p2.y))
+	for i in range(m - 1):
+		var pa: Vector2 = pts[i]
+		var pb: Vector2 = pts[i + 1]
+		var na: Vector2 = outs[i]
+		var nb: Vector2 = outs[i + 1]
+		var ya: float = y0s[i]
+		var yb: float = y0s[i + 1]
+		var top_a: float = ya + h
+		var top_b: float = yb + h
+		var ob_a := Vector3(pa.x + na.x * hb, ya - 1.2, pa.y + na.y * hb)
+		var ob_b := Vector3(pb.x + nb.x * hb, yb - 1.2, pb.y + nb.y * hb)
+		var ot_a := Vector3(pa.x + na.x * ht, top_a, pa.y + na.y * ht)
+		var ot_b := Vector3(pb.x + nb.x * ht, top_b, pb.y + nb.y * ht)
+		var ib_a := Vector3(pa.x - na.x * hb, ya - 1.2, pa.y - na.y * hb)
+		var ib_b := Vector3(pb.x - nb.x * hb, yb - 1.2, pb.y - nb.y * hb)
+		var it_a := Vector3(pa.x - na.x * ht, top_a, pa.y - na.y * ht)
+		var it_b := Vector3(pb.x - nb.x * ht, top_b, pb.y - nb.y * ht)
+		var no3 := Vector3(na.x + nb.x, 0.35, na.y + nb.y).normalized()
+		var ni3 := Vector3(-(na.x + nb.x), 0.35, -(na.y + nb.y)).normalized()
+		mb.quad(ob_a, ob_b, ot_b, ot_a, no3)
+		mb.quad(ib_a, it_a, it_b, ib_b, ni3)
+		mb.quad(ot_a, ot_b, it_b, it_a, Vector3.UP)
+		if merlons:
+			var seg := pb - pa
+			var L: float = seg.length()
+			var dir3 := Vector3(seg.x, 0, seg.y) / maxf(L, 1e-6)
+			var k: float = MERLON_EVERY * 0.5
+			while k < L - 0.5:
+				var t: float = k / L
+				var c := Vector2(pa.x, pa.y).lerp(pb, t)
+				var nn: Vector2 = na.lerp(nb, t).normalized()
+				var yt: float = lerpf(top_a, top_b, t)
+				var cpos := Vector3(c.x + nn.x * (ht - 0.25), yt + 0.45, c.y + nn.y * (ht - 0.25))
+				var bas := Basis(dir3, Vector3.UP, dir3.cross(Vector3.UP))
+				mb.box(cpos, Vector3(0.5, 0.45, 0.25), bas)
+				stats["merlons"] += 1
+				k += MERLON_EVERY
+	# end caps
+	for e in [0, m - 1]:
+		var p3: Vector2 = pts[e]
+		var n3: Vector2 = outs[e]
+		var y3: float = y0s[e]
+		var tangent: Vector2 = ((pts[1] as Vector2) - (pts[0] as Vector2)).normalized() if e == 0 else ((pts[m - 1] as Vector2) - (pts[m - 2] as Vector2)).normalized()
+		var face := Vector3(-tangent.x, 0, -tangent.y) if e == 0 else Vector3(tangent.x, 0, tangent.y)
+		mb.quad(Vector3(p3.x + n3.x * hb, y3 - 1.2, p3.y + n3.y * hb), Vector3(p3.x - n3.x * hb, y3 - 1.2, p3.y - n3.y * hb),
+			Vector3(p3.x - n3.x * ht, y3 + h, p3.y - n3.y * ht), Vector3(p3.x + n3.x * ht, y3 + h, p3.y + n3.y * ht), face)
+
+
+## the scaffold on an unbuilt chain: poles every 3 m either side, two lifts of ledgers, a brick stack every ~11 m inside
+func _scaffold(pts: Array, cen: Vector2, poles: Array, ledgers: Array, stacks: Array) -> void:
+	var acc := 0.0
+	var next_stack := 5.0
+	for i in range(pts.size() - 1):
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var seg := b - a
+		var L: float = seg.length()
+		var dir := seg / maxf(L, 1e-6)
+		var nrm := Vector2(-dir.y, dir.x)
+		if nrm.dot((a + b) * 0.5 - cen) < 0.0:
+			nrm = -nrm
+		var k := 0.0
+		while k < L:
+			var c := a + dir * k
+			for side in [-1.0, 1.0]:
+				var q: Vector2 = c + nrm * (1.45 * side)
+				var gy: float = _gy(q.x, q.y)
+				poles.append(Transform3D(Basis(), Vector3(q.x, gy + 3.0, q.y)))
+				for lift in [1.9, 3.8]:
+					var bas := Basis.looking_at(Vector3(dir.x, 0, dir.y), Vector3.UP)
+					ledgers.append(Transform3D(bas, Vector3(q.x + dir.x * 1.5, gy + lift, q.y + dir.y * 1.5)))
+			if acc + k >= next_stack:
+				var s: Vector2 = c - nrm * 3.4
+				var bas2 := Basis(Vector3.UP, atan2(dir.x, dir.y))
+				stacks.append(Transform3D(bas2, Vector3(s.x, _gy(s.x, s.y) + 0.45, s.y)))
+				next_stack += 11.0
+			k += 3.0
+		acc += L
+
+
+# ------------------------------------------------------------------------------------------------------------ streets
+func build_streets(town_root: Node3D) -> void:
+	var earth := lib_mat("earth.floor.packed", 2.4)
+	var track := lib_mat("earth.floor.packed", 2.4, Vector3(1.08, 0.98, 0.88), 0.6)
+	var mb := MeshBuild.new()
+	var tb := MeshBuild.new()
+	var lift := {"avenue": 0.09, "main": 0.075, "side": 0.06, "alley": 0.05}
+	var wi := 0
+	for w_v: Variant in (laid.get("ways", []) as Array):
+		var w: Dictionary = w_v
+		_strip(mb, w["pts"], float(w.get("w", 5.0)), float(lift.get(str(w.get("cls", "side")), 0.06)) + 0.0015 * (wi % 7))
+		wi += 1
+		stats["street_strips"] += 1
+	var gmeta: Dictionary = ground.get("meta")
+	for t_v: Variant in ((gmeta.get("tracks", {}) as Dictionary).values()):
+		var pts2: Array = []
+		for p_v: Variant in (t_v as Array):
+			pts2.append([float((p_v as Array)[0]), float((p_v as Array)[1])])
+		_strip(tb, pts2, 7.0, 0.05)
+		stats["street_strips"] += 1
+	_mi(town_root, "Streets", mb.mesh(earth), false)
+	_mi(town_root, "Tracks", tb.mesh(track), false)
+
+
+## a ground-hugging strip along pts (resampled every 3 m), `w` wide, `lift` over the ground
+func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
+	var line: Array = []
+	for i in range(pts.size() - 1):
+		var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
+		var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
+		var L: float = a.distance_to(b)
+		var steps: int = maxi(1, int(ceil(L / 3.0)))
+		for s in range(steps):
+			line.append(a.lerp(b, float(s) / steps))
+	line.append(Vector2(float((pts[-1] as Array)[0]), float((pts[-1] as Array)[1])))
+	for i in range(line.size() - 1):
+		var a2: Vector2 = line[i]
+		var b2: Vector2 = line[i + 1]
+		var d := (b2 - a2).normalized()
+		var nrm := Vector2(-d.y, d.x) * (w * 0.5)
+		var p := func(q: Vector2) -> Vector3: return Vector3(q.x, _gy(q.x, q.y) + lift, q.y)
+		mb.quad(p.call(a2 - nrm), p.call(b2 - nrm), p.call(b2 + nrm), p.call(a2 + nrm), Vector3.UP)
+
+
+# ------------------------------------------------------------------------------------------------------------ gardens
+func build_gardens(flora_root: Node3D) -> void:
+	var fm := ShaderMaterial.new()
+	fm.shader = FIELD_SHADER
+	fm.set_shader_parameter("soil_albedo", _lib_tex("earth.floor.packed", "albedo.jpg"))
+	fm.set_shader_parameter("soil_normal", _lib_tex("earth.floor.packed", "normal.jpg", true))
+	var FV := PackedVector3Array()
+	var FN := PackedVector3Array()
+	var FU := PackedVector2Array()
+	var FC := PackedFloat32Array()
+	var FI := PackedInt32Array()
+	var crop_code := {"dates": 0.0, "fodder": 1.0, "grain": 2.0}
+	var palms0: Array = []
+	var palms1: Array = []
+	var dead: Array = []
+	var fi := 0
+	for f_v: Variant in (laid.get("fields", []) as Array):
+		var f: Dictionary = f_v
+		var cx: float = f["x"]
+		var cz: float = f["z"]
+		var ry: float = f["ry"]
+		var w: float = f["w"]
+		var d: float = f["d"]
+		var is_burnt: bool = bool(f["burnt"])
+		var code: float = 3.0 if is_burnt else float(crop_code.get(str(f["crop"]), 0.0))
+		var c := cos(ry)
+		var s := sin(ry)
+		var nu: int = maxi(2, int(ceil(w / 4.0)))
+		var nv: int = maxi(2, int(ceil(d / 4.0)))
+		var pt := func(u: float, v: float) -> Vector3:
+			var x: float = cx + u * c + v * s
+			var z: float = cz - u * s + v * c
+			return Vector3(x, _gy(x, z) + 0.035, z)
+		var base_i: int = FV.size()
+		for j in range(nv + 1):
+			for i in range(nu + 1):
+				var uu: float = -w * 0.5 + w * i / nu
+				var vv: float = -d * 0.5 + d * j / nv
+				FV.append(pt.call(uu, vv))
+				FN.append(Vector3.UP)
+				FU.append(Vector2(uu + w * 0.5, vv + d * 0.5))
+				FC.append_array([code, 0.0, 0.0, 0.0])
+		for j in range(nv):
+			for i in range(nu):
+				var a: int = base_i + j * (nu + 1) + i
+				# x along the plot's width (u), z along its depth (v): (a, a+1, a+nu+1) faces up wound clockwise
+				FI.append_array([a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1])
+		stats["plots"] += 1
+		if str(f["crop"]) == "dates":
+			var sp := 7.0
+			var rowu := -w * 0.5 + 3.0
+			var k := 0
+			while rowu < w * 0.5 - 2.0:
+				var rowv := -d * 0.5 + 3.0
+				while rowv < d * 0.5 - 2.0:
+					var h01: float = fposmod(sin(float(fi * 131 + k * 17)) * 43758.5453, 1.0)
+					var x2: float = cx + rowu * c + rowv * s
+					var z2: float = cz - rowu * s + rowv * c
+					var xf := Transform3D(Basis(Vector3.UP, h01 * TAU).scaled(Vector3.ONE * (0.75 + 0.35 * h01)), Vector3(x2, _gy(x2, z2) - 0.05, z2))
+					if is_burnt:
+						dead.append(xf)
+					elif k % 2 == 0:
+						palms0.append(xf)
+					else:
+						palms1.append(xf)
+					k += 1
+					rowv += sp
+				rowu += sp
+		fi += 1
+	var farr := []
+	farr.resize(Mesh.ARRAY_MAX)
+	farr[Mesh.ARRAY_VERTEX] = FV
+	farr[Mesh.ARRAY_NORMAL] = FN
+	farr[Mesh.ARRAY_TEX_UV] = FU
+	farr[Mesh.ARRAY_CUSTOM0] = FC
+	farr[Mesh.ARRAY_INDEX] = FI
+	var fmesh := ArrayMesh.new()
+	fmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, farr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	fmesh.surface_set_material(0, fm)
+	_mi(flora_root, "GardenPlots", fmesh, false)
+	var palm := _load_palm()
+	if not palm.is_empty():
+		for si in range((palm["p0"] as Array).size()):
+			_mm(flora_root, "DatePalm0_s%d" % si, (palm["p0"] as Array)[si], palms0)
+		for si in range((palm["p1"] as Array).size()):
+			_mm(flora_root, "DatePalm1_s%d" % si, (palm["p1"] as Array)[si], palms1)
+		# dead palms: the trunk alone, charred
+		if palm.has("trunk0"):
+			var tm: Mesh = (palm["trunk0"] as Mesh).duplicate()
+			tm.surface_set_material(0, _charred_bark())
+			_mm(flora_root, "DeadPalms", tm, dead)
+	stats["palms"] = palms0.size() + palms1.size()
+	stats["dead_palms"] = dead.size()
+
+
+func _charred_bark() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = BARK_SHADER
+	m.set_shader_parameter("has_tex", true)
+	m.set_shader_parameter("albedo_tex", _flora_tex("bark_palm.webp"))
+	m.set_shader_parameter("colour", Vector3(0.05, 0.04, 0.035))
+	m.set_shader_parameter("srgb_vcol", true)
+	return m
+
+
+func _flora_tex(fn: String) -> Texture2D:
+	if mats.has("ftex|" + fn):
+		return mats["ftex|" + fn]
+	var img := Image.new()
+	if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(FLORA_TEX + fn)) != OK:
+		return null
+	img.generate_mipmaps()
+	var t := ImageTexture.create_from_image(img)
+	mats["ftex|" + fn] = t
+	return t
+
+
+## the region's date palm (godot/data/catch-bowl/flora-mantis: world.glb items named in world.json 'flora/date_palm|v/...'),
+## its trunk on bark.gdshader and its fronds on foliage.gdshader with the region's own palm textures
+func _load_palm() -> Dictionary:
+	var wj: Variant = JSON.parse_string(FileAccess.get_file_as_string(FLORA + "world.json"))
+	if not (wj is Dictionary):
+		return {}
+	var want := {}
+	for it_v: Variant in ((wj as Dictionary)["items"] as Array):
+		var it: Dictionary = it_v
+		var nm: String = str(it["name"])
+		if nm.begins_with("flora/date_palm|"):
+			want[str((it["glb"] as Dictionary)["node"])] = {"v": int(nm.substr(16, 1)), "leaf": nm.contains("/leaf#")}
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_file(FLORA + "world.glb", st) != OK:
+		return {}
+	var scene: Node = doc.generate_scene(st)
+	var bark := ShaderMaterial.new()
+	bark.shader = BARK_SHADER
+	bark.set_shader_parameter("has_tex", true)
+	bark.set_shader_parameter("albedo_tex", _flora_tex("bark_palm.webp"))
+	bark.set_shader_parameter("colour", Vector3(0.42, 0.33, 0.24) * 1.85)
+	bark.set_shader_parameter("srgb_vcol", true)
+	var leaf := ShaderMaterial.new()
+	leaf.shader = FOLIAGE_SHADER
+	leaf.set_shader_parameter("has_tex", true)
+	leaf.set_shader_parameter("albedo_tex", _flora_tex("leaf_palm.webp"))
+	leaf.set_shader_parameter("colour", Vector3(0.20, 0.27, 0.10) * 1.42)
+	leaf.set_shader_parameter("flip_v", true)
+	leaf.set_shader_parameter("alpha_test", 0.36)
+	leaf.set_shader_parameter("srgb_vcol", true)
+	leaf.set_shader_parameter("sway_a", 0.05)
+	leaf.set_shader_parameter("sway_w", Vector3(0.0, 1.0, 0.0))
+	leaf.set_shader_parameter("back_light", 0.34)
+	var out := {"p0": [], "p1": []}
+	for nd in scene.find_children("*", "MeshInstance3D", true, false):
+		var key: String = str((nd as Node).name)
+		var parent_name: String = str((nd as Node).get_parent().name) if (nd as Node).get_parent() != null else ""
+		var hit: Variant = want.get(key, want.get(parent_name, null))
+		if hit == null:
+			continue
+		var src: Mesh = (nd as MeshInstance3D).mesh
+		for si in range(src.get_surface_count()):
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, src.surface_get_arrays(si))
+			am.surface_set_material(0, leaf if bool((hit as Dictionary)["leaf"]) else bark)
+			(out["p%d" % int((hit as Dictionary)["v"])] as Array).append(am)
+			if not bool((hit as Dictionary)["leaf"]) and int((hit as Dictionary)["v"]) == 0:
+				out["trunk0"] = am
+	scene.free()
+	return out
+
+
+# ------------------------------------------------------------------------------------------------------------ the tanks
+func build_tanks(water_root: Node3D) -> void:
+	var brick := lib_mat("brick.mud.coursed", 1.92)
+	for e_v: Variant in (laid.get("extras", []) as Array):
+		var e: Dictionary = e_v
+		if str(e.get("kind", "")) != "tanks":
+			continue
+		var cx: float = e["x"]
+		var cz: float = e["z"]
+		var r: float = float(e.get("r", 16.0))
+		var gmeta: Dictionary = ground.get("meta")
+		var leat_pts: Array = (gmeta["leat"] as Dictionary)["pts"]
+		var lvl: float = float((leat_pts[-1] as Array)[2]) - 0.25    # the tanks fill to the leat's water: gravity, not a pump
+		var mb := MeshBuild.new()
+		var segs := 28
+		for i in range(segs):
+			var a0 := TAU * i / segs
+			var a1 := TAU * (i + 1) / segs
+			var y0 := minf(_gy(cx + r * cos(a0), cz + r * sin(a0)), lvl) - 1.0
+			var top := lvl + 0.6
+			for ring in [[r, 1.0], [r - 0.7, -1.0]]:
+				var rr: float = ring[0]
+				var sgn: float = ring[1]
+				var p0 := Vector3(cx + rr * cos(a0), y0, cz + rr * sin(a0))
+				var p1 := Vector3(cx + rr * cos(a1), y0, cz + rr * sin(a1))
+				mb.quad(p0, p1, Vector3(p1.x, top, p1.z), Vector3(p0.x, top, p0.z), Vector3(cos(a0), 0, sin(a0)) * sgn)
+			mb.quad(Vector3(cx + r * cos(a0), top, cz + r * sin(a0)), Vector3(cx + r * cos(a1), top, cz + r * sin(a1)),
+				Vector3(cx + (r - 0.7) * cos(a1), top, cz + (r - 0.7) * sin(a1)), Vector3(cx + (r - 0.7) * cos(a0), top, cz + (r - 0.7) * sin(a0)), Vector3.UP)
+		_mi(water_root, "TankRing", mb.mesh(brick))
+		var disc := CylinderMesh.new()
+		disc.top_radius = r - 0.7
+		disc.bottom_radius = r - 0.7
+		disc.height = 0.05
+		disc.radial_segments = 32
+		var wm := ShaderMaterial.new()
+		wm.shader = STILL_SHADER
+		disc.material = wm
+		var wmi := _mi(water_root, "TankWater", disc, false)
+		wmi.position = Vector3(cx, lvl, cz)
+
+
+# ------------------------------------------------------------------------------------------------------------ colliders
+## volumetric colliders (godot/CLAUDE.md rule 3: never a one-sided trimesh for walls): a box per building on its footprint,
+## the gate-houses as two boxes either side of a 4.4 m passage, a box along every wall run (the built 5.4 m, the footing 0.9 m)
+func build_colliders(parent: Node3D) -> void:
+	var body := StaticBody3D.new()
+	body.name = "TownCollision"
+	parent.add_child(body)
+	var n := 0
+	var add_box := func(c: Vector3, size: Vector3, ry: float) -> void:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = size
+		cs.shape = bs
+		cs.transform = Transform3D(Basis(Vector3.UP, ry), c)
+		body.add_child(cs)
+	for L_v: Variant in _plan_lots():
+		var L: Dictionary = L_v
+		var key: String = str(L["key"])
+		var ry: float = float(L.get("ry", 0.0))
+		var y: float = float(L["y"])
+		var dims: Dictionary = _kit_dims(str(L.get("kit", "dasri")), key)
+		var w: float = float(dims.get("w", 8.0))
+		var d: float = float(dims.get("d", 8.0))
+		var h: float = float(dims.get("h", 6.0))
+		if key.begins_with("tn-camp"):
+			continue   # the halt is a camp of loose tents and wagons: walked through, not round
+		if key == "ds_jabal_bazaar_gate":
+			var side: float = (w - 4.4) * 0.5
+			for sgn in [-1.0, 1.0]:
+				var off := Vector3((2.2 + side * 0.5) * sgn, 0, 0).rotated(Vector3.UP, ry)
+				add_box.call(Vector3(float(L["x"]), y + h * 0.5, float(L["z"])) + off, Vector3(side, h, d), ry)
+				n += 1
+			continue
+		add_box.call(Vector3(float(L["x"]), y + h * 0.5, float(L["z"])), Vector3(w * 0.92, h, d * 0.92), ry)
+		n += 1
+	for r_v: Variant in (laid.get("wall", []) as Array):
+		var r: Dictionary = r_v
+		if r.get("gate") != null:
+			continue
+		var a := Vector2(float((r["a"] as Array)[0]), float((r["a"] as Array)[1]))
+		var b := Vector2(float((r["b"] as Array)[0]), float((r["b"] as Array)[1]))
+		var m := (a + b) * 0.5
+		var hh: float = WALL_H if bool(r["built"]) else 0.9
+		var yb: float = minf(float(r["ya"]), float(r["yb"]))
+		add_box.call(Vector3(m.x, yb + hh * 0.5 - 0.6, m.y), Vector3(a.distance_to(b) + 0.4, hh + 1.2, WALL_BASE * 1.6), atan2(-(b - a).y, (b - a).x))
+		n += 1
+	stats["colliders"] = n
+
+
+func _kit_dims(kit: String, key: String) -> Dictionary:
+	if not mats.has("manifest"):
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/kits/kits-manifest.json"))
+		mats["manifest"] = (doc as Dictionary).get("kits", {}) if doc is Dictionary else {}
+	var K: Dictionary = (mats["manifest"] as Dictionary).get(kit, {})
+	return (K.get("pieces", {}) as Dictionary).get(key, {})
+
+
+func build_all(town_root: Node3D, wall_root: Node3D, flora_root: Node3D, water_root: Node3D) -> void:
+	var steps := [["buildings", func(): build_buildings(town_root)], ["colliders", func(): build_colliders(town_root)],
+		["wall", func(): build_wall(wall_root)], ["streets", func(): build_streets(town_root)],
+		["gardens", func(): build_gardens(flora_root)], ["tanks", func(): build_tanks(water_root)]]
+	for s_v: Variant in steps:
+		var t0 := Time.get_ticks_msec()
+		((s_v as Array)[1] as Callable).call()
+		stats["ms_" + str((s_v as Array)[0])] = Time.get_ticks_msec() - t0
+	open_gates(true)
+
+
+## the gate-houses' doors: open by day (the sim shuts them when the bell rings)
+func open_gates(open: bool) -> int:
+	if city_root == null or not city_root.has_meta("door_rig"):
+		return 0
+	var rig: Dictionary = city_root.get_meta("door_rig")
+	var n := 0
+	for d_v: Variant in (rig.get("doors", []) as Array):
+		var d: Dictionary = d_v
+		if str(d.get("id", "")).contains("es.gate.") or str(d.get("building_id", "")).contains("es.gate."):
+			d["target"] = 1.0 if open else 0.0
+			d["open"] = 1.0 if open else 0.0
+			KratorKitDoors._pose_entry(d)
+			n += 1
+	KratorKitDoors.tick(rig, 0.05)
+	stats["gate_doors"] = n
+	return n
