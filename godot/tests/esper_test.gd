@@ -43,6 +43,7 @@ func _physics_process(_dt: float) -> bool:
 		_check_ground()
 		_check_town()
 	if frame == 4:
+		_check_interiors()
 		_check_sim()
 		_check_raids()
 		_check_heat()
@@ -125,6 +126,14 @@ func _check_town() -> void:
 	ok("the gardens: %d plots, %d date palms, %d dead in the burnt plots" % [int(st.get("plots", 0)), int(st.get("palms", 0)), int(st.get("dead_palms", 0))],
 		int(st.get("plots", 0)) >= 60 and int(st.get("palms", 0)) >= 300 and int(st.get("dead_palms", 0)) >= 20)
 	ok("no English Label3D in the world (godot/CLAUDE.md rule 4)", _count_class(scene, "Label3D") == 0)
+	var fig_left := 0
+	var city: KratorMultikitCity = t.get("city")
+	for pk: String in city.protos.keys():
+		for s_v: Variant in ((city.protos[pk] as Dictionary)["surfaces"] as Array):
+			if str((s_v as Dictionary).get("fam", "")).ends_with("fig"):
+				fig_left += 1
+	ok("no box townsfolk baked into the kits (%d `fig` surfaces dropped, %d tris; %d left)" % [int(st.get("kit_folk_surfaces_dropped", 0)), int(st.get("kit_folk_tris_dropped", 0)), fig_left],
+		fig_left == 0 and int(st.get("kit_folk_surfaces_dropped", 0)) > 0)
 	# the static architecture (Skywatch's rule: the door and lamp rigs animate and toggle, and are paid for in the perf gate's draw calls)
 	var rigs: int = 0
 	for rn in ["EsperWorld/TownRoot/Buildings/Lights", "EsperWorld/TownRoot/Buildings/Doors"]:
@@ -353,6 +362,52 @@ func _check_raids() -> void:
 	sm = sim.get("metrics")
 	ok("after a raid the trains leave together under escort (%d escorted)" % int(sm.get("escorted_trains", 0)), int(sm.get("escorted_trains", 0)) >= 1)
 	ok("the raids ran in %d ms" % (Time.get_ticks_msec() - t_live), true)
+
+
+## the interiors (esper/es_interiors.gd): the reeve's house furnished, every khan and serai sleeper on a drawn bunk
+func _check_interiors() -> void:
+	var it: RefCounted = scene.get("interiors")
+	var sim: Node3D = scene.get("sim")
+	if it == null or sim == null:
+		ok("the interiors are built", false)
+		return
+	var st: Dictionary = it.get("stats")
+	var m: Dictionary = scene.get("metrics")
+	var ld: KratorVehiclesLoader = it.get("loader")
+	if ld != null:
+		print("  catalog-props: ", ld.loaded_collections.get("catalog-props", {}))
+	ok("the interiors: %d pieces from the catalog (%d bunks), %d colliders, %d missing, in %d ms" % [int(st.get("pieces", 0)), int(st.get("bunks", 0)), int(st.get("colliders", 0)),
+		(st.get("missing", []) as Array).size(), int(m.get("interiors_ms", -1))],
+		int(st.get("pieces", 0)) >= 50 and int(st.get("bunks", 0)) >= 40 and (st.get("missing", []) as Array).is_empty() and int(st.get("colliders", 0)) == int(st.get("pieces", 0)))
+	# the bunks never overlap (in each building's own frame, quarter turns: footprints as boxes), and every sleeper whose
+	# home is the khan or the serai has a bed on one
+	var places: Dictionary = sim.get("places")
+	var overlaps := 0
+	var bunk_pos := {}
+	for pid: String in places.keys():
+		var bunks: Array = (places[pid] as Dictionary).get("bunks", [])
+		for i in range(bunks.size()):
+			var a: Dictionary = bunks[i]
+			bunk_pos["%.2f,%.2f" % [(a["pos"] as Vector2).x, (a["pos"] as Vector2).y]] = true
+			for j in range(i + 1, bunks.size()):
+				var b: Dictionary = bunks[j]
+				var ha := Vector2(0.5, 1.0) if absf(sin(float(a["ry_local"]))) < 0.5 else Vector2(1.0, 0.5)
+				var hb := Vector2(0.5, 1.0) if absf(sin(float(b["ry_local"]))) < 0.5 else Vector2(1.0, 0.5)
+				if absf(float(a["u"]) - float(b["u"])) < ha.x + hb.x - 0.01 and absf(float(a["v"]) - float(b["v"])) < ha.y + hb.y - 0.01:
+					overlaps += 1
+	var on_bunk := 0
+	var off_bunk := 0
+	for c_v: Variant in (sim.get("citizens") as Array):
+		var c: Dictionary = c_v
+		var home: Dictionary = places.get(str(c["home"]), {})
+		if not str(home.get("key", "")) in ["vern_caravanserai", "ds_jabal_caravanserai"]:
+			continue
+		var bp: Vector2 = c["bed"]
+		if bunk_pos.has("%.2f,%.2f" % [bp.x, bp.y]):
+			on_bunk += 1
+		else:
+			off_bunk += 1
+	ok("the khan and the serai sleep on drawn bunks (%d on a bunk, %d not; %d bunks overlapping)" % [on_bunk, off_bunk, overlaps], on_bunk >= 40 and off_bunk == 0 and overlaps == 0)
 
 
 ## heat (settlements/esper/PLAN.md section 6): the air from the region, the body's heat, seeking relief, the status window

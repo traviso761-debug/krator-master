@@ -244,6 +244,7 @@ func build_buildings(town_root: Node3D) -> void:
 		var t0 := Time.get_ticks_msec()
 		city.ensure_kit(kid)
 		stats["ms_kit_" + kid] = Time.get_ticks_msec() - t0
+	_strip_kit_folk()
 	var tb := Time.get_ticks_msec()
 	city_root = city.build_plan({"lots": lots}, prog)
 	stats["ms_build_plan"] = Time.get_ticks_msec() - tb
@@ -347,6 +348,28 @@ func _cull_ready(inst_parent: Node) -> void:
 	stats["ranged_mid"] = mid
 	stats["shadowless_small"] = noshadow
 	stats["multimesh_nodes_chunked"] = inst_parent.get_child_count() - split
+
+
+## the Iziz Vernacular bakes box townsfolk into its pieces (kits/iziz-vernacular/src/69c-vern-helpers.js vnFolk: a box body
+## `figB` and a ball head `figH`, family `fig`). Esper's people are the sim's rigged citizens, and the Godot rules allow no
+## placeholder box people (godot/CLAUDE.md rule 7), so those surfaces are dropped from the loaded prototypes before the
+## town is built. The kit itself is unchanged (its own sheet keeps them).
+func _strip_kit_folk() -> void:
+	var n := 0
+	var tris := 0
+	for pk: String in city.protos.keys():
+		var P: Dictionary = city.protos[pk]
+		var keep: Array = []
+		for s_v: Variant in (P["surfaces"] as Array):
+			var fam: String = str((s_v as Dictionary).get("fam", "")) if (s_v as Dictionary).get("fam", null) != null else ""
+			if fam == "fig" or fam.ends_with(":fig") or fam.ends_with("/fig"):
+				n += 1
+				tris += int((s_v as Dictionary).get("tris", 0))
+				continue
+			keep.append(s_v)
+		P["surfaces"] = keep
+	stats["kit_folk_surfaces_dropped"] = n
+	stats["kit_folk_tris_dropped"] = tris
 
 
 func _range_rig(n: Node, end_m: float) -> void:

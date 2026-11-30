@@ -18,6 +18,8 @@ var walker_where := "outdoors"
 var walker_felt := 20.0
 var _acc := 0.0
 var _last_clock_min := -1.0
+var _map_dead := -1
+var _last_status_sig := ""
 
 
 func setup(p_scene: Node3D) -> void:
@@ -50,7 +52,144 @@ func setup(p_scene: Node3D) -> void:
 		ui.status_window.connect("closed", func() -> void: selected_ci = -1)
 	if ui.status_window != null and ui.status_window.has_signal("citizen_selected"):
 		ui.status_window.connect("citizen_selected", func(ci: int) -> void: selected_ci = ci)
-	ui.set_minimap_open(false)   # Esper's map is not drawn for the host's minimap yet
+	_populate_minimap()
+
+
+## the host's minimap (krator/minimap.gd) from the laid town: the ground's relief, the ways, every lot at its turn, the
+## wall built and scaffolded, the gardens (burnt plots charred), the tanks and the gates; live dots for caravans and raiders
+const MAP_HALF := 430.0
+
+
+func _populate_minimap() -> void:
+	var mm: KratorMinimap = ui.minimap
+	if mm == null:
+		return
+	var town: RefCounted = scene.get("town")
+	if town == null:
+		return
+	var laid: Dictionary = town.get("laid")
+	var cen := Vector2(float((laid["centre"] as Array)[0]), float((laid["centre"] as Array)[1]))
+	mm.clear()
+	if ui.minimap_title != null:
+		ui.minimap_title.text = "ESPER (+763 m) · THE BRUK CEDRA"
+	mm.set_frame(cen.x - MAP_HALF, cen.x + MAP_HALF, cen.y - MAP_HALF, cen.y + MAP_HALF)
+	# the town painted into the relief image once (one texture draw), not ~700 canvas records redrawn every tick: the
+	# records were 620 draw calls on the market view (the perf gate's view with the host's panels)
+	var f0: Array = mm.base_frame
+	var img := _paint_map(laid, cen, [float(f0[0]), float(f0[1]), float(f0[2]), float(f0[3])])
+	mm.relief_img = img
+	mm.relief_tex = ImageTexture.create_from_image(img)
+	mm.relief_frame = [float(f0[0]), float(f0[1]), float(f0[2]), float(f0[3])]
+	for g_v: Variant in (laid.get("gates", []) as Array):
+		var g: Dictionary = g_v
+		mm.add_label(float(g["x"]), float(g["z"]), str(g.get("name", "gate")), {"size": 9})
+	mm.add_label(cen.x, cen.y, "the market", {"size": 9})
+	_map_dead = int((town.get("stats") as Dictionary).get("dead_palms", 0))
+
+
+const MAP_PX := 256   # 3.4 m a pixel over the 860 m frame; a repaint after a raid's burning is a short pause
+
+
+## the static town as one image over the minimap's frame [x0, x1, z0, z1]: the ground shaded by height (12 m bands), the
+## gardens (burnt plots charred), the tracks and the streets, every lot at its turn, the wall built and going up, the tanks
+func _paint_map(laid: Dictionary, cen: Vector2, fr: Array) -> Image:
+	var n := MAP_PX
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var x0: float = fr[0]
+	var x1: float = fr[1]
+	var z0: float = fr[2]
+	var z1: float = fr[3]
+	var px_m: float = (x1 - x0) / float(n)
+	for iy in range(n):
+		var wz: float = lerpf(z0, z1, (float(iy) + 0.5) / float(n))
+		for ix in range(n):
+			var wx: float = lerpf(x0, x1, (float(ix) + 0.5) / float(n))
+			var h: float = float(scene.call("height_at", wx, wz))
+			var t: float = clampf((h - 740.0) / 70.0, 0.0, 1.0)
+			var c := Color(0.42, 0.34, 0.24).lerp(Color(0.74, 0.62, 0.46), t)
+			if int(floorf(h / 6.0)) % 2 == 0:
+				c = c.lightened(0.04)
+			img.set_pixel(ix, iy, c)
+	var to_px := func(p: Vector2) -> Vector2: return Vector2((p.x - x0) / px_m, (p.y - z0) / px_m)
+	var fill_obb := func(cx: float, cz: float, hx: float, hz: float, ry: float, col: Color) -> void:
+		var r: float = sqrt(hx * hx + hz * hz)
+		var a: Vector2 = to_px.call(Vector2(cx - r, cz - r))
+		var b: Vector2 = to_px.call(Vector2(cx + r, cz + r))
+		var cr := cos(ry)
+		var sr := sin(ry)
+		for iy2 in range(maxi(0, int(a.y)), mini(n, int(b.y) + 1)):
+			for ix2 in range(maxi(0, int(a.x)), mini(n, int(b.x) + 1)):
+				var wx2: float = x0 + (float(ix2) + 0.5) * px_m - cx
+				var wz2: float = z0 + (float(iy2) + 0.5) * px_m - cz
+				# into the box's own frame (the inverse of the lot's turn about +y)
+				var u: float = wx2 * cr - wz2 * sr
+				var v: float = wx2 * sr + wz2 * cr
+				if absf(u) <= hx and absf(v) <= hz:
+					img.set_pixel(ix2, iy2, col)
+	var fill_strip := func(pa: Vector2, pb: Vector2, w: float, col: Color) -> void:
+		var d: Vector2 = pb - pa
+		var L: float = d.length()
+		if L < 0.01:
+			return
+		fill_obb.call((pa.x + pb.x) * 0.5, (pa.y + pb.y) * 0.5, w * 0.5, L * 0.5, atan2(d.x, d.y), col)
+	for f_v: Variant in (laid.get("fields", []) as Array):
+		var f: Dictionary = f_v
+		var burnt: bool = bool(f["burnt"])
+		var fc: Color = Color(0.18, 0.15, 0.12) if burnt else (Color(0.26, 0.44, 0.22) if str(f["crop"]) == "dates" else Color(0.46, 0.52, 0.22))
+		fill_obb.call(float(f["x"]), float(f["z"]), float(f["w"]) * 0.5, float(f["d"]) * 0.5, float(f["ry"]), fc)
+	var gm: Dictionary = (scene.get("ground") as RefCounted).get("meta")
+	for t_k: String in (gm.get("tracks", {}) as Dictionary).keys():
+		var tr: Array = (gm["tracks"] as Dictionary)[t_k]
+		for i in range(mini(tr.size(), 40) - 1):
+			fill_strip.call(Vector2(float(tr[i][0]), float(tr[i][1])), Vector2(float(tr[i + 1][0]), float(tr[i + 1][1])), 4.0, Color(0.62, 0.52, 0.38))
+	for w_v: Variant in (laid.get("ways", []) as Array):
+		var w: Dictionary = w_v
+		var pts: Array = w["pts"]
+		for i in range(pts.size() - 1):
+			fill_strip.call(Vector2(float(pts[i][0]), float(pts[i][1])), Vector2(float(pts[i + 1][0]), float(pts[i + 1][1])), maxf(3.0, float(w.get("w", 4.0))), Color(0.80, 0.70, 0.52))
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L2: Dictionary = L_v
+		fill_obb.call(float(L2["x"]), float(L2["z"]), float(L2["w"]) * 0.5, float(L2["d"]) * 0.5, float(L2["ry"]), Color(0.86, 0.74, 0.54))
+	for r_v: Variant in (laid.get("wall", []) as Array):
+		var r: Dictionary = r_v
+		fill_strip.call(Vector2(float(r["a"][0]), float(r["a"][1])), Vector2(float(r["b"][0]), float(r["b"][1])), 3.5 if bool(r["built"]) else 2.5,
+			Color(0.96, 0.86, 0.64) if bool(r["built"]) else Color(0.60, 0.50, 0.38))
+	fill_obb.call(-185.0, -182.0, 12.0, 12.0, 0.0, Color(0.18, 0.40, 0.58))
+	return img
+
+
+func _update_minimap() -> void:
+	var mm: KratorMinimap = ui.minimap
+	if mm == null or not ui.minimap_open:
+		return
+	# a raid that burnt plots redraws the gardens
+	var dead_now: int = int(((scene.get("town") as RefCounted).get("stats") as Dictionary).get("dead_palms", 0))
+	if dead_now != _map_dead:
+		_map_dead = dead_now
+		_populate_minimap()
+	var cam: Camera3D = scene.get("cam")
+	var walker: Node3D = scene.get("walker")
+	var p: Vector3 = walker.global_position if bool(scene.get("walk_mode")) else cam.global_position
+	var f: Vector3 = -cam.global_transform.basis.z
+	mm.has_viewer = true
+	mm.viewer_xz = Vector2(p.x, p.z)
+	mm.viewer_dir = Vector2(f.x, f.z).normalized() if Vector2(f.x, f.z).length() > 1e-4 else Vector2(0.0, -1.0)
+	var dots: Array = []
+	var sim: Node = scene.get("sim")
+	if sim != null:
+		for cv_v: Variant in (sim.get("caravans") as Array):
+			var po: Dictionary = sim.call("_caravan_pose", cv_v, 0, float(sim.get("clock_min")))
+			if bool(po.get("on", false)):
+				dots.append({"x": (po["pos"] as Vector2).x, "z": (po["pos"] as Vector2).y, "col": Color(0.96, 0.74, 0.30), "r": 3.5})
+		for r_v: Variant in (sim.call("raider_actors") as Array):
+			var r: Dictionary = r_v
+			if r.has("pos") and str(r.get("group", "")) == "raider":
+				dots.append({"x": (r["pos"] as Vector2).x, "z": (r["pos"] as Vector2).y, "col": Color(0.92, 0.22, 0.18), "r": 2.2})
+		if selected_ci >= 0:
+			var cp: Dictionary = sim.call("citizen_pos", (sim.get("citizens") as Array)[selected_ci])
+			dots.append({"x": (cp["pos"] as Vector2).x, "z": (cp["pos"] as Vector2).y, "col": Color(0.52, 0.92, 1.0), "r": 3.0})
+	mm.dynamic_dots = dots
+	mm.queue_redraw()
 
 
 func _pois() -> Array:
@@ -124,6 +263,7 @@ func tick(dt: float) -> void:
 	ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, float(scene.call("height_at", p.x, p.z)), null, extra)
 	_tick_walker_heat()
 	_refresh_status()
+	_update_minimap()
 
 
 ## the walker's own heat: where it stands (under a roof, in a shadow, by the water, in the sun), on the sim's clock
@@ -184,6 +324,11 @@ func _refresh_status() -> void:
 			"properties": [["Where", str(WHERE_WORDS.get(walker_where, walker_where))],
 				["The town", "%d hot, %d cold, %d seeking relief" % [int(hs["hot"]), int(hs["cold"]), int(hs["seeking"])]]],
 			"heat": sim.call("heat_row", walker_heat, walker_felt, str(WHERE_WORDS.get(walker_where, walker_where)))}
+	# the window rebuilds its rows on every show: only when what it shows has changed (the values are rounded)
+	var sig: String = JSON.stringify(data) + str(chrome_on)
+	if sig == _last_status_sig:
+		return
+	_last_status_sig = sig
 	ui.status_window.call("show_status", data, chrome_on)
 
 

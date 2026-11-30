@@ -2556,7 +2556,10 @@ function loadCatalogPropsCollection(genTexDir) {
 
   const pieces = [];
   const builders = {};
+  // --only: a build's own subset pack (Esper's interiors take 20 pieces of the 450); empty, every picked piece as before
+  const onlyKeys = (cfg.onlyKeys && cfg.onlyKeys.length) ? new Set(cfg.onlyKeys) : null;
   for (const A of picked) {
+    if (onlyKeys && !onlyKeys.has(A.key)) continue;
     const dm = KF.entryDims ? KF.entryDims(A, 0) : { w: A.w || 1.2, d: A.d || 1.2, h: A.h || 1.2 };
     const ftype = Array.isArray(A.type) ? A.type[0] : (A.type || 'prop');
     pieces.push({
@@ -2802,7 +2805,7 @@ def validate_glb_bytes(data):
     return json.loads(data[20:20 + json_len].decode('utf-8'))
 
 
-def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4):
+def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4, only_keys=None):
     specs = [COLLECTION_BY_ID[cid] for cid in col_ids]
     node = find_node()
     preload = [
@@ -2881,6 +2884,7 @@ def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4):
             'outDir': out_dir,
             'genTexDir': os.path.join(out_dir, 'gen_tex'),
             'variants': int(variants or 4),
+            'onlyKeys': list(only_keys or []),
             'preload': preload,
             'collections': specs,
             'sources': sources,
@@ -2948,6 +2952,7 @@ def main(argv=None):
     ap.add_argument('--export-glb', nargs='*', metavar='COLLECTION', help='Export per-collection Godot .glb + .glb.json + gen_tex/*.png')
     ap.add_argument('--variants', type=int, default=4, help='Max variants per piece during --export-glb (default 4)')
     ap.add_argument('--out', metavar='DIR', default=DEFAULT_OUT, help='Output directory (default godot/data/vehicles)')
+    ap.add_argument('--only', default='', help='With --export-glb catalog-props: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
     args = ap.parse_args(argv)
 
     out_dir = os.path.abspath(args.out)
@@ -2990,7 +2995,8 @@ def main(argv=None):
 
     if args.export_glb is not None:
         ids = args.export_glb if args.export_glb else [c['id'] for c in COLLECTIONS]
-        summary = _run_node_pipeline(ids, mode='export', out_dir=out_dir, variants=args.variants)
+        only = [k.strip() for k in args.only.split(',') if k.strip()]
+        summary = _run_node_pipeline(ids, mode='export', out_dir=out_dir, variants=args.variants, only_keys=only)
         bad = 0
         for cid in ids:
             r = summary['collections'].get(cid, {})

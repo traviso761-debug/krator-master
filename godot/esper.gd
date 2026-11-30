@@ -12,6 +12,7 @@ const EsperGround := preload("res://esper/es_ground.gd")
 const EsperTown := preload("res://esper/es_town.gd")
 const EsperSim := preload("res://esper/es_sim_layer.gd")
 const EsperHost := preload("res://esper/es_host.gd")
+const EsperInteriors := preload("res://esper/es_interiors.gd")
 
 const SITE_PX := Vector2(1037, 1085)
 
@@ -21,6 +22,7 @@ var ground: RefCounted = null
 var town: RefCounted = null
 var sim: Node3D = null
 var crowd: Node3D = null
+var interiors: RefCounted = null
 var _light_acc := 1.0
 var world_root: Node3D = null
 var terrain_root: Node3D = null
@@ -230,6 +232,11 @@ func _setup_sim() -> void:
 	if crowd != null:
 		people_root.add_child(crowd)
 	metrics["sim_ms"] = Time.get_ticks_msec() - t2
+	# the interiors: the reeve's house furnished, the khan's and the serai's bunks under the sim's beds (esper/es_interiors.gd)
+	var t3 := Time.get_ticks_msec()
+	interiors = EsperInteriors.new()
+	interiors.build(town_root, town, sim)
+	metrics["interiors_ms"] = Time.get_ticks_msec() - t3
 
 
 func _setup_walker_and_camera() -> void:
@@ -401,6 +408,12 @@ func _process(dt: float) -> void:
 			_light_acc = 0.0
 			KratorMultikitCity.update_lighting(cr, cam.global_position, _sun_alt(), "auto", Time.get_ticks_msec() / 1000.0)
 		var u2 := Time.get_ticks_usec()
+		# the perf gate (E5): no shadow pass after dark. The moonlight's shadows were 1,200 draw calls and 2.2 M primitives
+		# in the night market for shadows nobody sees (Skywatch's shadowless night sun, 618265da3)
+		var want_sh: bool = not _cli_no_shadows and _sun_alt() > -0.01
+		for dl in sky.find_children("*", "DirectionalLight3D", true, false):
+			if (dl as DirectionalLight3D).shadow_enabled != want_sh:
+				(dl as DirectionalLight3D).shadow_enabled = want_sh
 		metrics["us_doors"] = lerpf(float(metrics.get("us_doors", 0.0)), float(u1 - u0), 0.05)
 		metrics["us_lights"] = lerpf(float(metrics.get("us_lights", 0.0)), float(u2 - u1), 0.05)
 	if clock_rate > 0.0 and sky != null:

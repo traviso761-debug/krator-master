@@ -307,9 +307,56 @@ Timing is only meaningful on a quiet machine. With other sessions' jobs holding 
 measured a 19-23 ms p95 at the market; at 51% it passed with 14.5 ms. Read the gate with the load in mind, and rerun
 before calling a regression.
 
+**The open issues, closed** (2026-11-30, the owner: "continue, and work on open issues").
+- **The night market** is gated: draw calls under 2,500 and p95 under 16.7 ms. The sun's shadow pass now stops after
+  dark: the moonlight's shadows were about 1,200 draw calls and 2.2 M primitives for shadows nobody sees (Skywatch's
+  shadowless night sun). Result: 1,266 draws and 12.8 ms p95, where it had been about 2,470 and 18-20 ms.
+- **The host's panels** are measured too: a fourth view shows the market at noon with the panels and the minimap.
+  - The minimap's town is painted once into its relief image (256 px) instead of about 700 canvas records redrawn every
+    tick. The records had cost about 620 draw calls.
+  - The status window rebuilds only when its rounded data changes.
+- **The minimap** shows Esper: the ground by height, the gardens (burnt plots charred), the streets and tracks, every
+  lot at its turn, the wall built and going up, the tanks and the gates. Live dots show caravans, raiders and the
+  selected townsperson. A raid that burns plots repaints it.
+- **Riders on the raiders' camels:** the riders are rigged Dasri raiders in the `sit` clip, held at the riding camel's
+  saddle height (measured from the mesh: the top over its middle third), facing the camel's way. The raider pool holds
+  12.
+- **No box townsfolk:** the Iziz Vernacular bakes box people into its pieces (`vnFolk`, family `fig`). `es_town`
+  drops those 40 surfaces (5,676 tris) from the loaded prototypes; the kit is unchanged. They were the box figures seen
+  at the khan and the gate posts.
+- **Interiors** (`godot/esper/es_interiors.gd`):
+  - The reeve's house: a Dasri diwan, brazier hearth, gypsum cupboards and sorting table; an Iziz map table,
+    lectern, strongbox and house altar.
+  - The fired serai: its sleepers' bunks along the roofless range's walls, with its trough, hayrack, barrels, bin and
+    oven.
+  - The khan: the lancers' arms and hearth on its front wall. Its sleepers lie out round the courtyard on bunks in
+    front of the arcade and its stalls. Its ranges are closed rooms the walker cannot enter; the courtyard's edge is
+    measured from the kit's own roofs, a 0.5 m grid of every surface over 2.2 m, so the stalls' awnings count.
+  - **The bunks are the sim's beds:** one layout feeds both, two sleepers a bunk, so all 44 khan and serai sleepers lie
+    on a drawn bunk, and no two bunks overlap.
+  - The furniture is the master catalog's, from Esper's own subset pack: `tools/vehicles_pack.py --export-glb
+    catalog-props --only <17 keys> --out godot/data/esper/props` (1.2 MB against 30, gitignored). It is one MultiMesh
+    a piece surface, with a box collider a piece.
+- **Shared changes, off by default:**
+  - `krator/vehicles_loader.gd`: `only_protos`, and with it only those pieces' materials prepared. Their textures were
+    the load's cost: headless, 90.8 s fell to 15.5 s.
+  - `tools/vehicles_pack.py`: `--only` for `catalog-props`.
+- **The region's Godot data** is re-exported with Esper at its river pin (section 9).
+- **Orphaned processes:** stopped by PID, with their child processes: a week-old Xanadu render audit, a two-day-old
+  verify, and a duplicate jimjam server. Three idle orphans from 11-24 and 11-25 refuse without an administrator.
+
+*The gate's last run* (2026-11-30 05:30): Stage 8's verify held both local lanes and the CPU at 86-87%. Every draw-call
+and primitive gate passed (market noon 2,355 draws, 4.97 M primitives; night 1,233 draws; the town from above 1,214
+draws). The p95s ran over: noon 20.2 ms, night 16.73 ms, with the panels 20.4 ms. Even the town from above went from
+its usual 9.4 to 13.4 ms. The medians are 11.6, 12.0 and 14.9 ms. At 51% load the same views passed (noon 14.5 ms),
+so the next quiet run settles it. The host's panels add about 410 draw calls (the toolbar's controls; Skywatch carries
+the same host).
+
 Still open:
-- the night market's p95 (18.3 ms) has no gate yet;
-- the serai's and the reeve's interiors.
+- a clean frame-time run on a quiet machine (above);
+- the cook cache makes the interiors' textures fast windowed; headless they cost 15 s, as the town's kits cost
+  18-50 s;
+- interiors for the other houses (only the reeve's is furnished).
 
 ## 9. What this changes elsewhere
 

@@ -18,6 +18,9 @@ var missing_collections := {}
 var pack_cache := {}     # abs_tex_dir -> pack["families"] Dictionary
 var tex_cache := {}      # abs_file_path -> Texture2D
 var protos := {}         # "<colId>:<pieceKey>#<v>" -> { "surfaces": Array, "meta": Dictionary }
+## optional: "<colId>:<pieceKey>#<v>" -> true. When set, ensure_collection prepares only these prototypes (the bevel bake
+## is the costly part of a 450-piece pack); empty, every prototype as before (Esper's interiors take 20 of catalog-props)
+var only_protos := {}
 
 
 func _init(p_data_dir := "res://data/vehicles") -> void:
@@ -88,12 +91,34 @@ func ensure_collection(col_id: String) -> bool:
 		missing_collections[col_id] = true
 		return false
 
-	var mat_swap := _build_material_map(state)
-
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
+	# with only_protos set, only the materials those prototypes use are prepared (their textures are the load's cost)
+	var needed := {}
+	if not only_protos.is_empty():
+		for pkey_n in proto_table:
+			if not only_protos.has("%s:%s" % [col_id, str(pkey_n)]):
+				continue
+			var nn := str((proto_table[pkey_n] as Dictionary).get("node", ""))
+			var pn := scene.find_child(nn.validate_node_name(), true, false)
+			if pn == null:
+				pn = scene.find_child(nn, true, false)
+			if pn == null:
+				continue
+			for ch in pn.get_children():
+				if ch is MeshInstance3D and (ch as MeshInstance3D).mesh != null:
+					var mm_n := (ch as MeshInstance3D).mesh
+					if (ch as MeshInstance3D).material_override != null:
+						needed[(ch as MeshInstance3D).material_override] = true
+					for si_n in mm_n.get_surface_count():
+						var m_n := mm_n.surface_get_material(si_n)
+						if m_n != null:
+							needed[m_n] = true
+	var mat_swap := _build_material_map(state, needed)
 	var indexed := 0
 	for pkey_v in proto_table:
 		var pkey := str(pkey_v)
+		if not only_protos.is_empty() and not only_protos.has("%s:%s" % [col_id, pkey]):
+			continue
 		var pmeta: Dictionary = proto_table[pkey]
 		var node_name := str(pmeta.get("node", ""))
 		var pnode := scene.find_child(node_name.validate_node_name(), true, false)
@@ -199,7 +224,7 @@ func _load_tex(abs_path: String, role := "albedo") -> Texture2D:
 	return t
 
 
-func _build_material_map(state: GLTFState) -> Dictionary:
+func _build_material_map(state: GLTFState, needed: Dictionary = {}) -> Dictionary:
 	var swap := {}
 	var gmats: Array = state.json.get("materials", [])
 	var imported: Array = state.get_materials()
@@ -209,6 +234,8 @@ func _build_material_map(state: GLTFState) -> Dictionary:
 		var gmat: Dictionary = gmats[i]
 		var imp: Material = imported[i]
 		if imp == null:
+			continue
+		if not needed.is_empty() and not needed.has(imp):
 			continue
 		var ex: Dictionary = gmat.get("extras", {})
 		var bm := imp as BaseMaterial3D

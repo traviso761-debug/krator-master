@@ -17,6 +17,8 @@ extends Node3D
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
+const EsperInteriors := preload("res://esper/es_interiors.gd")
+const LANCERS := 20
 
 const WALK_M_MIN := 72.0          # a citizen's walk, metres a sim minute
 const CAMEL_M_MIN := 54.0
@@ -370,7 +372,31 @@ func _register_places() -> void:
 		var bd: float = float(L.get("d", 8.0)) * 0.36
 		# the beds: one a resident (and the serais' rentable ones), laid in rows inside the footprint (the sim's bed spots)
 		var nb: int = people + int(p["rent_beds"])
-		for b in range(nb):
+		var b0 := 0
+		if key in EsperInteriors.BUNK_HOUSES:
+			# the khan and the serai sleep on bunks (es_interiors.gd draws one at each): two beds a bunk, the lancers'
+			# twenty counted in the khan
+			if key == "vern_caravanserai":
+				nb += LANCERS
+			var kit: String = str(L.get("kit", "dasri"))
+			var ib: Array = EsperInteriors.interior_box(kit, key)
+			var bunks: Array = []
+			# the khan's ranges are closed rooms the walker cannot enter: its sleepers lie out round the courtyard (its
+			# open cells measured from the kit's own roofs); the fired serai's sleep along its roofless range's walls
+			var city: KratorMultikitCity = town.get("city") if town != null else null
+			var pk: String = "%s:%s#0" % [kit, key]
+			if key == "vern_caravanserai" and city != null and city.protos.has(pk) and ib.size() >= 6:
+				# 2.2 m: the market stalls' awnings along the courtyard's edge count as cover, so the bunks lie in front of them
+				bunks = EsperInteriors.courtyard_bunks(L, EsperInteriors.roof_grid(city.protos[pk], ib, 2.2), nb)
+			if bunks.size() * 2 < nb:
+				bunks = EsperInteriors.bunk_spots(L, ib, nb)
+			for bk_v: Variant in bunks:
+				(bk_v as Dictionary)["y_local"] = float(ib[1]) if ib.size() >= 6 else 0.0
+				(p["beds"] as Array).append((bk_v as Dictionary)["pos"])
+				(p["beds"] as Array).append((bk_v as Dictionary)["pos"])
+			p["bunks"] = bunks
+			b0 = (p["beds"] as Array).size()
+		for b in range(b0, nb):
 			var u: float = -bw + 2.0 * bw * fposmod(float(b) * 0.618, 1.0)
 			var v: float = -bd + 2.0 * bd * float(b % 5) / 4.0
 			(p["beds"] as Array).append(_lot_local(L, u, v))
@@ -490,10 +516,10 @@ func _populate() -> void:
 		var kL: Dictionary = (places[khan_id] as Dictionary)["lot"]
 		var kb: Array = (places[khan_id] as Dictionary)["beds"]
 		var kn: int = ((places[khan_id] as Dictionary)["residents"] as Array).size()
-		while kb.size() < kn + 20 + int((places[khan_id] as Dictionary)["rent_beds"]):
+		while kb.size() < kn + LANCERS + int((places[khan_id] as Dictionary)["rent_beds"]):
 			var b: int = kb.size() - kn
 			kb.append(_lot_local(kL, (float(b % 10) / 9.0 - 0.5) * float(kL.get("w", 12.0)) * 0.7, -float(kL.get("d", 12.0)) * (0.30 if b < 10 else 0.18)))
-		for k in range(20):
+		for k in range(LANCERS):
 			var c2 := _new_citizen(ci, khan_id, hh2, k, "adult", ["izani", "legionary"])
 			c2["role"] = "lancer"
 			c2["group"] = "guard"
@@ -1788,7 +1814,8 @@ func heat_summary() -> Dictionary:
 
 
 func heat_row(h: float, felt: float, where: String) -> Dictionary:
-	return {"value": h, "label": EsperClimate.label(h), "air_c": float(_felt.get("air", 0.0)), "felt_c": felt, "where": where}
+	# rounded: the status window redraws only when these change (es_host.gd)
+	return {"value": snappedf(h, 0.02), "label": EsperClimate.label(h), "air_c": snappedf(float(_felt.get("air", 0.0)), 0.5), "felt_c": snappedf(felt, 0.5), "where": where}
 
 
 const EXPOSURE_WORDS := {"sun": "in the sun", "shade": "in shade", "water": "by the water", "indoors": "indoors", "home": "at home", "hearth": "by a fire"}
@@ -1816,9 +1843,9 @@ func get_citizen_status_data(ci: int) -> Dictionary:
 		"social_ties": [],
 		"combat_summary": "", "combat_bars": [], "limbs": [],
 		"need_bars": [
-			{"label": "Food", "pct": float(n["eat"]) * 100.0}, {"label": "Water", "pct": float(n["drink"]) * 100.0},
-			{"label": "Sleep", "pct": float(n["sleep"]) * 100.0}, {"label": "Social", "pct": float(n["social"]) * 100.0},
-			{"label": "Rest", "pct": float(n["rest"]) * 100.0}],
+			{"label": "Food", "pct": snappedf(float(n["eat"]) * 100.0, 5.0)}, {"label": "Water", "pct": snappedf(float(n["drink"]) * 100.0, 5.0)},
+			{"label": "Sleep", "pct": snappedf(float(n["sleep"]) * 100.0, 5.0)}, {"label": "Social", "pct": snappedf(float(n["social"]) * 100.0, 5.0)},
+			{"label": "Rest", "pct": snappedf(float(n["rest"]) * 100.0, 5.0)}],
 		"heat": heat_row(float(c["heat"]), float(_felt.get(e, 0.0)), str(EXPOSURE_WORDS.get(e, e))),
 	}
 
@@ -1955,7 +1982,8 @@ func off_bed_sleepers() -> int:
 const POOL_TOWN := 30            # the perf gate (E5): 48 rigged slots in all, from 84
 const POOL_CARAVAN := 6
 const POOL_GUARD := 4
-const POOL_RAIDER := 8
+const POOL_RAIDER := 12           # the raid's nearest riders and men on foot
+const RIDER_SEAT := 0.48          # the `sit` clip's seat over the figure's feet (a stool's height)
 
 
 func _configure_pool() -> void:
@@ -2005,11 +2033,14 @@ func _drover_actors() -> Array:
 			var yw: float = float(po2.get("yaw", 0.0))
 			var off := Vector2(cos(yw), -sin(yw)) * -2.4 + Vector2(sin(yw), cos(yw)) * (2.6 if k % 2 == 0 else -2.6)
 			out.append({"id": "%s.escort.%d" % [cv["id"], k], "pos": (po2["pos"] as Vector2) + off, "yaw": yw, "moving": po2.get("moving", false), "group": "guard"})
-	# the raiders on foot
+	# the raiders: on foot, and riding (seated on the camel's saddle; the couched camels carry no one)
 	for r_v: Variant in raider_actors():
 		var r: Dictionary = r_v
-		if not bool(r.get("mounted", false)):
-			out.append(r)
+		if str(r.get("group", "")) != "raider":
+			continue
+		if bool(r.get("mounted", false)):
+			r["ride"] = true
+		out.append(r)
 	return out
 
 
@@ -2066,12 +2097,14 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var pos2: Vector2
 		var yaw := 0.0
 		var moving := false
+		var ride := false
 		if drovers.has(cid):
 			var dr2: Dictionary = drovers[cid]
 			pos2 = dr2["pos"]
 			yaw = float(dr2["yaw"])
 			moving = bool(dr2["moving"])
 			e["idle_clip"] = "idle"
+			ride = bool(dr2.get("ride", false))
 		else:
 			var c2 := _cit(cid)
 			if c2.is_empty():
@@ -2081,6 +2114,16 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(cp2["yaw"])
 			moving = bool(cp2["moving"])
 			e["idle_clip"] = "idle"
+		if ride:
+			# a rider: seated (the `sit` clip, whose seat is RIDER_SEAT over the figure's feet) on the saddle, held at that
+			# height (exact_y: the pool must not snap it to the ground), facing the camel's way, not walking
+			e["exact_y"] = true
+			e["idle_clip"] = "sit"
+			e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y) + saddle_y - RIDER_SEAT, pos2.y)
+			e["yaw"] = yaw
+			e["moving"] = false
+			continue
+		e["exact_y"] = false
 		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
 		e["yaw"] = yaw
 		e["moving"] = moving
@@ -2098,6 +2141,34 @@ var riding_mmi: Array = []     # the raiders' riding camels (desert-nomads:camel
 func _load_camels() -> void:
 	camels_mmi = _camel_set("camel-pack", "Camels", 96)
 	riding_mmi = _camel_set("camel-riding", "RaiderCamels", 64)
+	# the saddle's height on the riding camel: the top of the mesh over its middle third (the hump and the saddle on it,
+	# not the head at the front), where a rider's seat goes
+	saddle_y = _saddle_height("desert-nomads:camel-riding#0")
+
+
+var saddle_y := 2.0
+
+
+func _saddle_height(pk: String) -> float:
+	var city: KratorMultikitCity = town.get("city")
+	if city == null or not city.protos.has(pk):
+		return 2.0
+	var P: Dictionary = city.protos[pk]
+	var zmin := INF
+	var zmax := -INF
+	for s_v: Variant in (P["surfaces"] as Array):
+		for v: Vector3 in ((s_v as Dictionary)["arrays"] as Array)[Mesh.ARRAY_VERTEX]:
+			zmin = minf(zmin, v.z)
+			zmax = maxf(zmax, v.z)
+	var lo: float = lerpf(zmin, zmax, 0.36)
+	var hi: float = lerpf(zmin, zmax, 0.64)
+	var top := 0.0
+	for s_v: Variant in (P["surfaces"] as Array):
+		for v: Vector3 in ((s_v as Dictionary)["arrays"] as Array)[Mesh.ARRAY_VERTEX]:
+			if v.z >= lo and v.z <= hi:
+				top = maxf(top, v.y)
+	metrics["saddle_y"] = top
+	return top if top > 0.5 else 2.0
 
 
 func _camel_set(key: String, prefix: String, cap: int) -> Array:

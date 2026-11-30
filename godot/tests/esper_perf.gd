@@ -19,11 +19,12 @@ const DIAG_VIEWS := [
 ]
 ## ESPER_PERF_PRIMS=1: only the market at noon, each root hidden in turn (primitives are deterministic; 30 frames each)
 const PRIM_PARTS := ["", "EsperWorld/TerrainRoot", "EsperWorld/TownRoot/Buildings", "EsperWorld/TownRoot", "EsperWorld/WallRoot",
-	"EsperWorld/FloraRoot", "EsperWorld/WaterRoot", "EsperWorld/PeopleRoot", "SHADOWS"]
+	"EsperWorld/FloraRoot", "EsperWorld/WaterRoot", "EsperWorld/PeopleRoot", "EsperWorld/TownRoot/Buildings/Lights", "SHADOWS"]
 var VIEWS: Array = [
 	{"name": "market, eye level, noon", "hour": 12.0, "walk": Vector2(4.0, 40.0), "yaw_deg": 10.0, "gate_draws": 2500, "gate_prims": 6.0e6, "gate_p95_ms": 16.7},
 	{"name": "the town from above, 16:00", "hour": 16.0, "eye": Vector3(380.0, 930.0, -460.0), "at": Vector3(0.0, 766.0, -20.0), "gate_p95_ms": 16.7},
-	{"name": "market at night, 21:30", "hour": 21.5, "walk": Vector2(4.0, 40.0), "yaw_deg": 10.0},
+	{"name": "market at night, 21:30", "hour": 21.5, "walk": Vector2(4.0, 40.0), "yaw_deg": 10.0, "gate_draws": 2500, "gate_p95_ms": 16.7},
+	{"name": "market, noon, with the host's panels and map", "hour": 12.0, "walk": Vector2(4.0, 40.0), "yaw_deg": 10.0, "chrome": true, "gate_p95_ms": 16.7},
 ]
 
 var scene: Node3D = null
@@ -54,7 +55,8 @@ func _initialize() -> void:
 	if OS.get_environment("ESPER_PERF_PRIMS") == "1":
 		VIEWS = []
 		for part: String in PRIM_PARTS:
-			VIEWS.append({"name": "PRIMS without " + (part if part != "" else "nothing"), "hour": 12.0, "walk": Vector2(4.0, 40.0), "yaw_deg": 10.0,
+			var ph: float = float(OS.get_environment("ESPER_PERF_HOUR")) if OS.get_environment("ESPER_PERF_HOUR") != "" else 12.0
+			VIEWS.append({"name": "PRIMS without " + (part if part != "" else "nothing"), "hour": ph, "walk": Vector2(4.0, 40.0), "yaw_deg": 10.0,
 				"hide": part, "no_shadows": part == "SHADOWS", "short": true})
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
@@ -119,8 +121,11 @@ func _next_view() -> void:
 	for part: String in PRIM_PARTS:
 		if part != "" and part != "SHADOWS" and scene.get_node_or_null(part) != null:
 			(scene.get_node(part) as Node3D).visible = str(v.get("hide", "")) != part
-	for n in scene.find_children("*", "DirectionalLight3D", true, false):
-		(n as DirectionalLight3D).shadow_enabled = not bool(v.get("no_shadows", false))
+	var host_n: Node = scene.get("host")
+	if host_n != null:
+		host_n.call("set_chrome", bool(v.get("chrome", false)))
+	# esper.gd sets the sun's shadows each frame (off after dark); its own flag turns them off for the diagnostic view
+	scene.set("_cli_no_shadows", bool(v.get("no_shadows", false)))
 	var sky: Node = scene.get("sky")
 	sky.set("hour", float(v["hour"]))
 	sky.call("_update")
