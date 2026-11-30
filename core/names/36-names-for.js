@@ -1,0 +1,57 @@
+/* core/names 36: which naming record a people or a culture id takes  [G data]
+
+   KNAMES.FOR_PEOPLE[peopleId]  -> a naming record id (from each record's `peoples`, the first record that lists the people)
+   KNAMES.FOR_CULTURE[id]       -> a naming record id, for the culture ids the sim, the kits and the factions use
+                                   (SIM.faction's `culture`, an actor's `culture`, a building kit's catalog culture)
+   KNAMES.forCulture(id)        -> the record id, or null: a record's own id, then FOR_CULTURE, then FOR_PEOPLE; an id with a
+                                   suffix (`yuni-court`, `xanadu-row`) falls back to its stem (`yuni`, `xanadu`)
+
+   A culture with no tongue on record (the Ancients' buildings, `generic`, `scrap`, `post-apoc`) maps to nothing: the caller
+   picks the people's own culture, or leaves the person unnamed. The Fleet-born, the Shore-kin and Hueru-Kuran keep their own
+   generators (tools/names/crook_ria.py, settlements/fleetborn-cove/src/41-fcove-names.js), so they map to nothing here. */
+(function (root) {
+  'use strict';
+  var KNAMES = root.KNAMES;
+  var F = {
+    izani: 'izani', iziz: 'izani', 'iziz-old': 'izani', 'iziz-vernacular': 'izani', talia: 'izani', talei: 'izani', marr: 'izani',
+    dilihan: 'dilihan', 'dilihan-handu': 'dilihan',
+    republic: 'republic', republican: 'republic', iron_republic: 'republic',
+    rustic: 'freeclans', rustic_clansmen: 'freeclans', freeclans: 'freeclans',
+    voth: 'chichani', vothic: 'chichani', chichani: 'chichani',
+    vinvolk: 'drumtorus', rinkvolk: 'drumtorus', voth_arcologies: 'drumtorus',
+    'beast-rider': 'riders', beast_riders: 'riders', riders: 'riders',
+    hykkousoi: 'hykkousoi',
+    islander: 'islanders', islander_east: 'islanders', islanders: 'islanders', islander_west: 'islanders_w', islanders_w: 'islanders_w',
+    xanadu: 'xanadu', qiblai: 'xanadu', 'qiblai-estate': 'xanadu', tears: 'xanadu', order: 'orders', orders: 'orders',
+    yuni: 'yuni', geomancers: 'yuni', locus: 'yuni', historians: 'historians',
+    dalab: 'dalab', dalabites: 'dalab', giants: 'dalab',
+    zeijani: 'zeijani', ashnomad: 'ashnomads', ashnomads: 'ashnomads', dasri: 'dasri', tabist: 'tabist', tabisti: 'tabist',
+    scyvoi: 'borunsa', borunsa: 'borunsa', jimjam: 'jimjam', hum: 'hum', coyote: 'coyote', coyote_men: 'coyote',
+    tungang: 'tungang', fellgang: 'fellgang', fellgangs: 'fellgang', wildcat: 'fellgang', glazier: 'glaziers', glaziers: 'glaziers',
+    khaayken: 'khaayken', yeti: 'khaayken', talovolci: 'talovolci', free_giants: 'talovolci',
+    eternian: 'eternian', farside: 'farside', yusar: 'yusar', hayrant: 'hayrant', matok: 'matok', bandits: 'matok',
+    shumari: 'shumari', painted: 'paintedmen', painted_men: 'paintedmen', paintedmen: 'paintedmen', kimr: 'kimr',
+    ria: 'lowria', lowria: 'lowria', 'low-ria': 'lowria', highria: 'highria', 'high-ria': 'highria',
+    kulaneva: 'kulaneva', kulanewa: 'kulaneva', ikki: 'kulaneva', sumitoka: 'sumitoka', 'mo-veche': 'sumitoka', moveche: 'sumitoka',
+    molu: 'moluche', moluche: 'moluche', yonni: 'yonni', 'dzagh-vardzi': 'dzagh', dzagh: 'dzagh', frogmen: 'frogmen',
+    lizardmen: 'lizardmen', screamer: 'screamers', screamers: 'screamers', hushkin: 'hushkin', hush_kin: 'hushkin',
+    sasquatch: 'sasquatch', tiguantin: 'tiguantin', timpar: 'timpar', timpar_kuran: 'timpar', nazari: 'nazari'
+  };
+  var P = {};
+  Object.keys(KNAMES.CULTURES).forEach(function (id) {
+    (KNAMES.CULTURES[id].peoples || []).forEach(function (p) { if (P[p] == null) P[p] = id; });
+  });
+  KNAMES.FOR_CULTURE = F;
+  KNAMES.FOR_PEOPLE = P;
+  KNAMES.forCulture = function (id) {
+    if (id == null || id === '') return null;
+    id = String(id).toLowerCase();
+    var C = KNAMES.CULTURES;
+    if (C[id]) return id;
+    if (F[id] && C[F[id]]) return F[id];
+    if (P[id]) return P[id];
+    var stem = id.split(/[-_]/)[0];
+    if (stem !== id) return KNAMES.forCulture(stem);
+    return null;
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

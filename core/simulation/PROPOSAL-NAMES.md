@@ -531,6 +531,13 @@ key) and checks the rule (`demo.js`: *Šrūnum-ḫiddu > Shrūnum-khiddu*, key *
 
 ## 5. How the sim and the crowd builder would call it
 
+**Wired on the sim (2026-11-30):** `core/simulation/77-sim-6n-names.js` (`SIM.names`, `SIM.nameOf`, `SIM.sexOf`, `SIM.rename`,
+`SIM.findByName`, `SIM.exportNames`) and the culture table `core/names/36-names-for.js` (`KNAMES.forCulture`, its twin
+`naming_culture` in `knames.gd`). As built, it differs from the sketch below in three ways. Nothing is stored on the actor: the name is
+drawn on demand from the id, so populate is untouched and no SIM.rng draw moves. The sex is the name's own draw unless the actor has a
+`sex`. The kin are a private home's first man and woman placed. Not yet: Jimjam's birth-day from the Count (the byname is still a draw),
+the Shumari Ordeal and the Voth sale as deltas, and the crowd builder's call. No page opts in yet (each is a rebuild).
+
 - **The sim** (`SIM.populate`, `77-sim-6-population.js`) makes actors from roles. It would name each one after it is made:
   `a.name = KNAMES.person(namingCulture(a), world, a.id, {sex: a.sex, rank: role.nameRank, kin})`. Actors have no `sex` field yet
   (SCHEMA.md, `actors.json`): populate would draw one from the actor's id, and the crowd builder would read it, so a body and a name agree. A role gains an optional `nameRank`

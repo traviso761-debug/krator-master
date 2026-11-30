@@ -3,7 +3,7 @@
      node core/names/export.js           write core/names/names.json and core/names/golden-names.json
      node core/names/export.js --check   exit 1 if either is behind the fragments (test-names.js runs this check)
 
-   names.json: {cultures: KNAMES.CULTURES, keymap: {letter: its search-key form}}. The keymap is KNAMES.key's mark stripping done here,
+   names.json: {cultures: KNAMES.CULTURES, keymap: {letter: its search-key form}, forCulture, forPeople (36-names-for.js)}. The keymap is KNAMES.key's mark stripping done here,
    letter by letter, because GDScript has no Unicode normalisation; knames.gd builds keys from it. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -24,7 +24,7 @@ function build() {
       .replace(/[ɓ]/g, 'b').replace(/[ɗ]/g, 'd').replace(/ø/g, 'o').replace(/æ/g, 'ae').toLowerCase();
     keymap[c] = k;
   });
-  const names = JSON.stringify({ about: 'core/names records (written by core/names/export.js: do not edit)', cultures: C, keymap }, null, 0);
+  const names = JSON.stringify({ about: 'core/names records (written by core/names/export.js: do not edit)', cultures: C, keymap, forCulture: KNAMES.FOR_CULTURE, forPeople: KNAMES.FOR_PEOPLE }, null, 0);
   /* golden: every culture, ten ids, every rank its patterns know, and a case with a set sex and a kin name */
   const cases = [];
   Object.keys(C).sort().forEach(c => {
@@ -37,7 +37,11 @@ function build() {
       cases.push({ culture: c, world: 1 + (i % 3), id: c + ':' + i, opt, expect: { name: p.name, typed: p.typed, key: p.key, gloss: p.gloss, sex: p.sex } });
     }
   });
-  const golden = JSON.stringify({ about: 'KNAMES.person vectors (core/names/export.js; knames_test.gd checks them)', cases }, null, 1);
+  /* the culture table: every id it maps, every record id, a suffixed id, a people id, and ids that map to nothing */
+  const ids = [...new Set(Object.keys(KNAMES.FOR_CULTURE).concat(Object.keys(C), Object.keys(KNAMES.FOR_PEOPLE),
+    ['yuni-court', 'xanadu-row', 'iziz-vernacular', 'highland-', 'post-apoc', 'generic', 'ancient']))].sort();
+  const forCulture = ids.map(id => [id, KNAMES.forCulture(id) || '']);
+  const golden = JSON.stringify({ about: 'KNAMES.person vectors (core/names/export.js; knames_test.gd checks them)', cases, forCulture }, null, 1);
   return { names, golden };
 }
 

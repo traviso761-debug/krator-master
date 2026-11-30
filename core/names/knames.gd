@@ -9,11 +9,33 @@ const KRand := preload("krand.gd")
 
 var cultures: Dictionary = {}
 var keymap: Dictionary = {}     # each letter's search-key form (JS's NFD strip, computed by export.js: GDScript has no normalisation)
+var for_culture: Dictionary = {}   # KNAMES.FOR_CULTURE (36-names-for.js): a kit's, faction's or actor's culture id -> a record id
+var for_people: Dictionary = {}    # KNAMES.FOR_PEOPLE: a peoples.json id -> a record id
 
 
 func _init(data: Dictionary) -> void:
 	cultures = data.get("cultures", {})
 	keymap = data.get("keymap", {})
+	for_culture = data.get("forCulture", {})
+	for_people = data.get("forPeople", {})
+
+
+# KNAMES.forCulture's twin: a record's own id, then the culture table, then the people table; `yuni-court` falls back to `yuni`.
+# "" when nothing maps (the Ancients' buildings, generic, scrap): the person goes unnamed.
+func naming_culture(id: String) -> String:
+	if id == "":
+		return ""
+	id = id.to_lower()
+	if cultures.has(id):
+		return id
+	if for_culture.has(id) and cultures.has(for_culture[id]):
+		return for_culture[id]
+	if for_people.has(id):
+		return for_people[id]
+	var stem := id.get_slice("-", 0).get_slice("_", 0)
+	if stem != id:
+		return naming_culture(stem)
+	return ""
 
 
 static func id_hash(s: String) -> int:

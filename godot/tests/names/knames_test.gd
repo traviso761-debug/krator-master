@@ -31,4 +31,12 @@ func _init() -> void:
 					print("WRONG %s %s %s: got %s, want %s" % [c["culture"], c["id"], k, str(a), str(b)])
 				break
 	print("knames: %d of %d cases" % [n - bad, n])
+	var fbad := 0
+	for pair in golden.get("forCulture", []):
+		var got_c: String = K.naming_culture(pair[0])
+		if got_c != pair[1]:
+			fbad += 1
+			print("WRONG naming_culture(%s): got %s, want %s" % [pair[0], got_c, pair[1]])
+	print("knames: naming_culture %d of %d ids" % [golden.get("forCulture", []).size() - fbad, golden.get("forCulture", []).size()])
+	bad += fbad
 	quit(1 if bad else 0)
