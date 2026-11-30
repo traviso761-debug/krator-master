@@ -333,6 +333,7 @@ ENTRIES = [
     ('biome', 'ehighlands-treeline', 'biomes/ehighlands/dist/ehighlands-treeline.html', 'Eastern highlands · the treeline', "Station 4: spruce-fir thinning to flagged trees and krummholz under the crest.", 'new'),
     ('biome', 'ehighlands-mixed', 'biomes/ehighlands/dist/ehighlands-mixed.html', 'Eastern highlands · the mixed belt', "Station 5: the cool rainforest of the wet face, combed beeches, the last laurels, the first firs.", 'new'),
     ('biome', 'ehighlands-montane', 'biomes/ehighlands/dist/ehighlands-montane.html', 'Eastern highlands · the montane belt', "Station 6: fir and beech stands on the wet face.", 'new'),
+    ('biome', 'ehighlands-tiguantin', 'biomes/ehighlands/dist/ehighlands-tiguantin.html', 'Eastern highlands · the Tiguantin cloud-terraces', "Station 7: the Lesser Throne's cloud-belt shoulder, the Ancients' terraces half-exhumed in a gully through its burial, and the skylight of tube_lesser_06 into the entombed First Monastery.", 'new'),
     ('biome', 'ringisles-high', 'biomes/ringisles/dist/ringisles-high.html', 'Ring Sea isles · the high isle', "Station 2: the island's high ground.", 'new'),
     ('biome', 'ringisles-lagoon', 'biomes/ringisles/dist/ringisles-lagoon.html', 'Ring Sea isles · the lagoon', "Station 3: the lagoon.", 'new'),
     ('biome', 'oidong-passes', 'biomes/oidong/dist/oidong-passes.html', 'The Oidong Valley · the high passes', "Station 2: the high passes out of the valley.", 'new'),

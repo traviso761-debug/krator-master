@@ -1,6 +1,10 @@
 {
  "name": "The Lesser Throne (station 3): the young volcano's summit caldera on the eastern Inner Wall's crest, 6.07-6.88 km, its fumaroles and the life round them",
  "out": "ehighlands-lesser.html",
+ "paths": {
+  "45t-host-tube.js": "biomes/ehighlands/shared/45t-host-tube.js",
+  "84k-host-kground-imaged.js": "biomes/ehighlands/shared/84k-host-kground-imaged.js"
+ },
  "packSkip": [
   "laurel",
   "bigfrond",
@@ -17,6 +21,10 @@
   "bark5",
   "beech",
   "bark6",
-  "ground.needles"
+  "ground.needles",
+  "leaf.broad",
+  "leaf.ichu",
+  "ground.verge",
+  "lichen"
  ]
 }
