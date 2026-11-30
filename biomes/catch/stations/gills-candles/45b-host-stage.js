@@ -140,5 +140,11 @@ STAGE.views=function(gh){
   'Down the road to the Catch floor':roadView(gh,5,12,-400,-2900,-240),
   'Up the flank toward the live fissure':roadView(gh,3,3.0,-200,2400,420),
   'The tallest standing pipe':big?atFeature({x:big.x,z:big.z,h:big.H},2.2,46):null,
-  'The hermitage in the fallen pipe':site&&site.hermitage?atFeature(site.hermitage,2.0,26):null,   /* the eye check reads it under a shell (2026-11-30): no position INSIDE the pipe can pass, as a fallen chimney is drawn solid (KSTACKS: no bore, core/terrain/test-chimney.js) and the Monks' cells are a settlement's to build; left where it was */
+  'The hermitage in the fallen pipe':(function(){   /* the owner (2026-11-30): from open ground outside the pipe, into its mouth. The fallen pipe is solid (a
+   fallen chimney has no bore: core/terrain/test-chimney.js) and its foot stands on the dead crack's lip, the crack falling away before its mouth;
+   so the eye stands 50 m out along the pipe's axis on the crack's far lip, 1.7 m over the ground, aimed at the mouth's centre (the foot, a
+   radius up), where the Monks' cells are cut. Found clear of the eye check on the page (rtx, 2026-11-30) */
+  const P=site&&site.hermitage&&typeof GILLS_DRAW!=='undefined'?GILLS_DRAW.pipes.find(o=>o.p.id===site.hermitage.pipe):null;
+  if(!P)return site&&site.hermitage?atFeature(site.hermitage,2.0,26):null;
+  const p=P.p,t=p.toward||[1,0],l=Math.hypot(t[0],t[1])||1,ex=p.x-t[0]/l*50,ez=p.z-t[1]/l*50;return[ex,gh(ex,ez)+1.7,ez,p.x,p.y0+p.r,p.z];})(),
   'From afar':[2600,SITE_H+620,-2500,-200,SITE_H-40,300]};};
