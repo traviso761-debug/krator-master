@@ -1,0 +1,157 @@
+# Esper: a Godot-native town and caravan stop under raid (plan, 2026-11-29)
+
+The owner, 2026-11-29: *"let's try actually building one of these on the sim in godot; gemini did a bang-up job with
+skywatch so I'm curious to see what you do. plan and build a godot buildout of esper to Skywatch quality; do not ignore
+its performance checks. plan the build in stages, reaching up to an implementation of the sim layer at a similar level
+of complexity. we'll redesign it as a 500-1000 person town and caravan stop that has been suffering from nomad bandit
+raids recently."*
+
+This is the trial of `openworld/catch-bowl/PLAN-BLUEPRINTS.md`'s **native Godot pipeline, no HTML step**: the data side
+(ground, layout, census, tune) is made once, in Python and node, as plain records; Godot builds and runs everything from
+them. The bar is Skywatch (`godot/skywatch*`, 39/39 tests, 720 embodied citizens, a zero ledger residual).
+
+## 1. What Esper becomes
+
+**Then** (`BOWL_TUNE` until today): the Bowl's farming village of 220 on the Bruk cedra, selling dates, hides and
+timber up to Eidolon. **Now**: **Esper, a walled town of about 800 and the caravan stop where the north road comes down
+off the Eidolon plateau to the Bowl** — the first water and the first fodder in two days of upland track, so every
+caravan between Eidolon and Mantis halts here, and the town lives on that as much as on its fields.
+
+**The raids.** For a year the **Bani Qaḥṭ** ("the drought"), a Dasri band broken by three dry years and taken in by
+BF-05 the Salt-Thirsters as a sub-camp, have ridden down from the broken hills north-east of the town. They want what
+BF-05 always wants: **water, grain and salt before silver** (`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`). Three
+raids this season: a caravan taken on the north track, the outer date gardens burnt, the caravanserai's east range
+fired. What the town shows for it:
+
+- **a wall going up**: a mudbrick curtain round the town, finished on the north and east (the raiders' side), scaffolded
+  and half-built on the south and west (`kits/construction`'s sense: a site in build order);
+- **the burnt gardens and the fired serai range** left as they are, charred palms and a roofless range;
+- **watch-towers** on the north-north-east rise and at the gates, with a bell; **a hired guard** (Iziz lancers sent from
+  Eidolon, 20 of them, quartered in the serai) and a town militia;
+- **refugees**: two outlying farm hamlets have come inside the wall and camp in the market square's lee;
+- **escorted caravans**: trains wait at the serai to go out together, under the lancers.
+
+On the sim this is **not** decoration: the raiders are a band with a strength, a camp and a cooldown; a raid is an event
+the town answers (the bell, the fields cleared, the militia to the wall, the gates shut), and what is taken is booked out
+of the ledger (section 6).
+
+## 2. The site (measured; `openworld/catch-bowl/PLAN-BLUEPRINTS.md` section 8)
+
+| | |
+|---|---|
+| Pin | px **1037,1085** (scale model edit 41), **763 m**, 1.45 atm, BWh 204 mm, warm month 29 °C, cold 11 °C, record 38 °C |
+| Lie | 20 m/km falling S on a low terrace of the Bruk cedra's valley side; relief 228 / 510 / 1,085 m in 5 / 10 / 20 km |
+| Water | **the Bruk cedra** (perennial, 10 m³/s) 2 km SW, its bed 748 m: 15 m below the town. Upstream 805 m 5 km WNW (the leat's weir), downstream 664 m 4.5 km SE (the river fields) |
+| Ground | 808 km² arable within 20 km along the river, 460 km² of grazing; a +121 m rise 4.5 km NNE (the watch-tower) |
+| Roads | none within 12 km: the track north to the Yuni road (28 km) and on to Eidolon (71 km on the ground); the track down the valley toward the Bowl and Mantis |
+| Raiders | the broken hills NE (the rise and beyond), out of sight of the north track |
+
+**The frame.** Metres east (`x`) and south (`z`) of the pin, `y` up, the pin's datum 763 m. Godot's `-Z` is north.
+
+## 3. Architecture: data once, Godot builds and runs
+
+| Layer | Where | What |
+|---|---|---|
+| **Ground** | `settlements/esper/tools/bake_ground.py` → `godot/data/esper/ground.bin`, `ground.json` | the site heightfield (4 m cells, ±1,200 m): the model's 2 km heights (bicubic) + the Bruk cedra's valley and channel carved along its `rivers.json` line + the town terrace + the leat on its contour + the field terraces + seeded detail; the river, leat and road polylines; the far land is the region's own `godot/data/catch-bowl/height.png` |
+| **Layout** | `settlements/esper/src/40-es-town.js` (core/city: `KCITY.create`, `rand: 'krand'`), baked by `settlements/esper/bake_esper.js` → `godot/data/esper/esper-laid.json` | lots (kit key, footprint, ry, people, role), ways, the wall and its gates (built and unbuilt runs), fields and gardens (burnt ones marked), the serai, the camps; tested in node (`test-es-town.js`: no overlaps, every lot on its ground, every gate on a way, census in band) |
+| **Kits** | `python tools/kit_pack.py --export-glb dasri iziz-vernacular tents desert-nomads --out godot/data/kits` | the packed `.glb`s (gitignored: rebuilt by that command) |
+| **Scene** | `godot/esper.tscn`, `godot/esper.gd` (root), `godot/esper/es_*.gd` | Skywatch's composition: sky, ground, water, flora, town, walker and avatar, host UI, weather, CLI and `--shot-batch` |
+| **Sim** | `godot/esper/es_sim_layer.gd`, `es_item_catalog.gd` | places from the laid records, 800 citizens in households, schedules and needs, the goods and money ledger, carts and caravans on the road ports, the raiders, embodiment through `krator/sim_crowd.gd`'s external pool |
+| **Tests** | `godot/tests/esper_test.gd` (headless) + `godot/tests/esper_perf.gd` (non-headless) + `node settlements/esper/test-es-town.js` | section 8 |
+
+**Shared, read as-is**: `krator/sky.gd`, `sim_crowd.gd` (external pool; a new `make_esper` factory), `npc_talk.gd`,
+`player_avatar.gd`, `host_ui.gd`, `interact_prompt.gd`, `weather_fx.gd`, `kit_doors.gd`, `kit_lighting.gd`,
+`multikit_city.gd`, `kmat.gd`, `chimney_smoke.gd`, `vehicles_loader.gd`, `biome_testbed_grass.gd`, the water, bark,
+foliage and grass shaders, `tests/rand/krand.gd`. **Copied as patterns, not files**: Skywatch's `_ready` order, CLI and
+shot machinery, walker physics, kit proto loader, MultiMesh batching, ledger booking, nav graph, pool reassignment,
+vehicle headway, test shape.
+
+## 4. The town (the layout's brief)
+
+About **800 people**: **720 permanent** in about 140 households, plus **the serai's transients** (caravan crews, 30-90
+by the day) and **20 lancers**.
+
+| District | Where | Fabric | People |
+|---|---|---|---|
+| **The north gate and the serai** | the terrace's north edge, on the north track | `ds_jabal_caravanserai` (the serai, its east range fired), `vern_caravanserai` (the new khan), stables and pens (`ds_vil_compound`, `vern_pens`), a fodder store, the lancers' quarters, `ds_jabal_bazaar_gate` | 90 + transients |
+| **The market square** | the town's middle | `vern_market`, `ds_jabal_souq_row`, `vern_provisioner`, `vern_bakery`, `ds_jabal_brazier`, the well-head (`ds_vil_saqiya_well`), the refugees' tents (`tents` black tents) in its lee | 150 |
+| **The old village** | south and west, down the slope toward the leat | `ds_vil_house_poor/mid/elder`, granaries, loggias: the 220-person village Esper was | 260 |
+| **The Izani reeve's quarter** | east, on the higher ground | `vern_house_mid_*`, `vern_house_rich_a` (the reeve), `vern_watch_house`, `vern_scribe` | 120 |
+| **The works** | the south-east edge by the tanks | `vern_tannery`, `vern_weaver`, `ds_vil_potter_kiln`, `vern_smithy`, `vern_mill` on the leat | 100 |
+| **The wall** | round the terrace, ~1.6 km | a mudbrick curtain (`vern_palisade` segments as the built runs, scaffold for the unbuilt), towers (`ds_vil_watch_post`), gates: north (serai), river (south-west), east (fields) | - |
+| **Outside** | | the date gardens and terraces under the leat (the burnt band to the north-east), the river fields SE, the caravan halt (`tn-camp-halt`) outside the north gate, the watch-tower on the NNE rise | the field hands live inside |
+
+## 5. The stages
+
+Each stage ends with something checked, and is committed before the next starts.
+
+| Stage | What | Check |
+|---|---|---|
+| **E0 — data** (done 2026-11-29) | the ground bake; the layout on core/city and its bake; the kit export | `test-es-town.js`: 0 lot overlaps, every lot on the ground within 0.5 m after its pad, every gate on a way, census 700-900, deterministic; the ground bake's own checks (river below the town, the leat falling every metre) |
+| **E1 — ground and scene** | `esper.tscn`: sky, the ground in chunks (near 4 m, mid, far skirt), the river and leat on the water shaders, the walker and avatar, host UI, weather, CLI, `--shot-batch` | headless: scene loads, walker stands on the ground, no NaN heights; GPU shots of the site from the rise and the river |
+| **E2 — the town** | the kit buildings from the laid records, MultiMesh batching of repeats, doors and lights, the wall (built and unbuilt), the burnt gardens, the serai, the fields and palms, the halt | headless: every lot placed, 0 English `Label3D`, MeshInstance3D cap, walk audit through each gate; GPU shots day and night |
+| **E3 — the sim** | the tune's new census (section 9); `es_sim_layer.gd`: places, nav graph, 800 citizens and households, beds, schedules (the hot day), needs, shops and production, the ledger, carts and caravans, embodiment | headless: population and 0 homeless, 0 route failures, a 24 h cycle's counts, `box_npcs_vis = 0`, `off_bed_sleepers = 0`, ledger residual 0, `min_veh_sep >= 4.8` |
+| **E4 — the raids** | the Bani Qaḥṭ band, the alarm, the militia, the gates, escorted trains, losses booked, the bounty | headless: a forced raid clears the fields and shuts the gates, the ledger books the take as `stolen` and still closes to 0, nobody is left outside after the bell |
+| **E5 — performance and polish** | the perf gate (section 8), LODs, cutting what costs too much, interiors of the serai and the reeve's house | `esper_perf.gd` passes on the RTX lane |
+
+## 6. The sim layer (E3-E4), at Skywatch's level
+
+The same data model as `SkywatchSimLayer` (records as Dictionaries, every change booked), written for this town:
+
+- **Places** from the laid records: each lot becomes a place with its kind, door, spots, beds (from the house's people),
+  activities and hours, shop and recipe; the serai's beds are rentable to caravan crews.
+- **Citizens and households**: 720 residents from `core/charactermodels`' `peoples.json` (Dasri and Izani), each with
+  home, work, shift, needs (eat, drink, sleep, socialize, relax, pray, safety), wallet and ties; the lancers; the
+  refugees (households without a house, in the tents).
+- **The hot day**: work 04-11 and 16-20, the long midday indoors, the market again at dusk (`PLAN-BLUEPRINTS.md`
+  section 1); in `deadheat` the outdoor work turns to the night.
+- **Economy**: dates, grain, fodder, water, hides, cloth, timber, salt, tools, tea; the ledger as Skywatch's
+  (opening + made + imported - exported - consumed - spoiled - **stolen** = closing, to the hundredth), money the same.
+- **Caravans**: trains from `BOWL_TUNE`'s `trade.esper.arcology` and the Bowl's rounds that pass, arriving at the north
+  and south road ports, halting at the serai (rent, fodder, water), trading, and leaving in escorted groups when the
+  raiders are about.
+- **The raiders**: a band of 40-60 at a camp in the hills (`KCAMP.outlawCamp`'s rule: out of sight of the road), with
+  strength, appetite, cooldown and a hashed raid calendar (deterministic: `KRand.hash_ints(seed, [day])`); a raid
+  targets a train on the track or the outer gardens. The town's answer: the bell from the watch-tower, the field hands
+  run for the gates, the militia mans the wall, the gates shut, the lancers ride out. Outcomes as `PLAN-RAIDS.md` R2's
+  four (passed, tolled, mauled, broken); the take booked as `stolen`; the damage drawn (a burnt garden plot, a fired
+  range) from the raid log.
+- **Embodiment**: `sim_crowd.gd`'s external pool (rigged slots nearest the viewer, the rest not drawn), the caravaneers
+  and lancers as rigged actors, draft beasts shared from one template (pitfalls §19).
+
+## 7. Core adoption and rules
+
+`core/city` (the layout), `core/rand` (every seed, in node and through `krand.gd` in Godot), `core/camp` (the raiders'
+camp, the caravan halt, the refugees' pitch), `core/simulation`'s ledger rules and `BOWL_TUNE` (Esper's census and its
+roads), `kits/crops` (the fields: dates, grain, fodder by the river), `core/charactermodels` (the people). Godot rules
+(`godot/CLAUDE.md`): gravity-fed water (the leat from upstream, never a pump), physical supports and stairs, zero English
+in-world (gate names in Dasri script on plaques), linear colours under AgX, volumetric colliders, no box NPCs.
+
+## 8. Checks, and the performance gate
+
+**Headless** (`godot/tests/esper_test.gd`, Skywatch's harness shape): files present; the scene loads; the walker stands
+on the ground everywhere it is dropped; every laid lot built; 0 English `Label3D`; walk audits through each gate and
+into the serai; the sim's counts (above); the raid's (above).
+
+**Performance** — Skywatch's only perf assertion is its MeshInstance3D cap (under 1,600 for its architecture). Esper
+keeps that and adds a real frame gate, which no Godot settlement has yet:
+
+| Gate | Threshold | How |
+|---|---|---|
+| MeshInstance3D in the town and wall roots | < 1,200 | headless count, as Skywatch's |
+| Draw calls, the market square at eye level, noon | < 2,500 | non-headless `esper_perf.gd`: `RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME` |
+| Primitives in frame, the same view | < 6 M | `RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME` |
+| Frame time p95, the same view, 1600x900, vsync off | < 16.7 ms on the RTX lane | 300 frames after 120 warm-up, crowd and sim live |
+| Frame time p95, the view from the rise | < 16.7 ms | the same |
+
+The Dasri kit averages about 29,000 triangles a building, so these gates decide the build: repeats are MultiMesh
+instances, far lots drop to a low-detail form, and the sim's rigged pool stays inside `sim_crowd`'s caps.
+
+## 9. What this changes elsewhere
+
+- `core/region/data/bowl-tune.js`: Esper's census 220 → about 800, kind `town`, with a serai (`serai: [..]`) and
+  repairs, its make kept (dates, hides, timber) and its own outlaw band declared for the raid sim; `test-bowl.js`
+  updated with it.
+- `openworld/SITES.json`: Esper's type and note.
+- `godot/data/catch-bowl/meta.json` still carries Esper at its old pin (1042,1083): re-export it
+  (`openworld/catch-bowl/tools/export_godot.py`) so the region host and the town agree.
