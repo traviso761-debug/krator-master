@@ -3,9 +3,9 @@
  "runs": {
   "build.py": {
    "inputs": {
-    "biomes/nsemiarid/KNOWN_ISSUES.md": "0a89e6dcb44492170e2c08a850d8ecd476fadea6132764aaa7408ce42030f4d5",
+    "biomes/nsemiarid/KNOWN_ISSUES.md": "607ccad41fe41ac84c6280a262ffe0a9e0e4c238afa852e2646165219c4eb02c",
     "biomes/nsemiarid/PORT.md": "becc67cd6683965969704e5d54728f55fa507388999a30435601ef5c6251bb5d",
-    "biomes/nsemiarid/build.py": "b11bae8474a1fc9035416294bfeee33263783a5e4b4214b6aaab3ecb7ea0dd04",
+    "biomes/nsemiarid/build.py": "4ac79266029064bbd115bae69835c5fde214c67b6103ffe812c66fb7766bc398",
     "biomes/nsemiarid/src/00-head.html": "bbcd8a810a84dcb11b165552181c6a1cf5a078f6c2cd6c48d54ce957c22a5a88",
     "biomes/nsemiarid/src/45-host-scene.js": "29dd8ca0268ebdfa3154a333a983807ce42ea69da8df344405a205e74925466f",
     "biomes/nsemiarid/src/45b-host-stage.js": "9ff69bae46b8d708527b41f8d41af7fcff31a94e1f4b3d7af28aea8960547250",
@@ -24,7 +24,7 @@
     "biomes/nsemiarid/src/98-host-checks.js": "d92671d0e5e84417d21dc0f6357b121ce0e649e474d3d1dea2f0fb4b7af90f54",
     "biomes/nsemiarid/src/99-host-take.js": "b8f011a4f39f848f0a2c0b04595ed6510d8090bc35e81253aceac907bac208e1",
     "biomes/nsemiarid/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
-    "biomes/nsemiarid/stations/high/station.json": "a4562b73ff8a2dcb0e86bdaa569978cab93846bbe6f231b74ca61f0ab3306c50",
+    "biomes/nsemiarid/stations/high/station.json": "cecfea350ae346ca8a40a02fff850dd89c8dca852ca65073b11d944015c0dab7",
     "biomes/nsemiarid/tex/bark.alien.albedo.webp": "4869d989fca0d5bfb81014c015ca8ccbbdf21661777afffda3397420acd15391",
     "biomes/nsemiarid/tex/bark.furrowed.albedo.webp": "5e47bc8aa35223e2214afe2c676126c7017b9f30b68ef4c263444629d191afb2",
     "biomes/nsemiarid/tex/bark.gnarled.albedo.webp": "ec6f1658d450df055972132936c81c8d34ca9a4144af9abcb8c1c2efce176117",
@@ -181,9 +181,9 @@
     "biomes/nhighlands/tex/needle.albedo.webp": "0360d9f2189a32a144054a27ef92dc8399923e8c750caaf11b3772bec35d302c",
     "biomes/nhighlands/tex/nwood.albedo.webp": "677160f0c90c1ee870e0e570f1ab2ccec4f5704c2488ef4a308884da10c2d6ba",
     "biomes/nhighlands/tex/pack.json": "f62cea8d117ef8fddfc804fe0286ee3abf05723c13f64a193258f77c43606d50",
-    "biomes/nsemiarid/KNOWN_ISSUES.md": "0a89e6dcb44492170e2c08a850d8ecd476fadea6132764aaa7408ce42030f4d5",
+    "biomes/nsemiarid/KNOWN_ISSUES.md": "607ccad41fe41ac84c6280a262ffe0a9e0e4c238afa852e2646165219c4eb02c",
     "biomes/nsemiarid/PORT.md": "becc67cd6683965969704e5d54728f55fa507388999a30435601ef5c6251bb5d",
-    "biomes/nsemiarid/build.py": "b11bae8474a1fc9035416294bfeee33263783a5e4b4214b6aaab3ecb7ea0dd04",
+    "biomes/nsemiarid/build.py": "4ac79266029064bbd115bae69835c5fde214c67b6103ffe812c66fb7766bc398",
     "biomes/nsemiarid/src/00-head.html": "bbcd8a810a84dcb11b165552181c6a1cf5a078f6c2cd6c48d54ce957c22a5a88",
     "biomes/nsemiarid/src/45-host-scene.js": "29dd8ca0268ebdfa3154a333a983807ce42ea69da8df344405a205e74925466f",
     "biomes/nsemiarid/src/45c-host-ground.js": "e1f96e90bca3099b8769a9c4f8943c95f85e54a1096f84db8b783c1421306d3f",
@@ -199,12 +199,12 @@
     "biomes/nsemiarid/src/89c-host-seeds.js": "f3247d6cb02dd46b64872f87b932858d618c144480db537c6f8ab7359fddbb20",
     "biomes/nsemiarid/src/98-host-checks.js": "d92671d0e5e84417d21dc0f6357b121ce0e649e474d3d1dea2f0fb4b7af90f54",
     "biomes/nsemiarid/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
-    "biomes/nsemiarid/stations/high/45b-host-stage.js": "d37e301ea1103bc99bcde1a0cd4f5c19cd6555740b112df7ad61037fdf49ed2f",
+    "biomes/nsemiarid/stations/high/45b-host-stage.js": "fea575ad651c080771b49b607e86387ec0c4c1ee9be2ee64dd1c8a89382e5f0e",
     "biomes/nsemiarid/stations/high/56-biome-nsemiarid-high.js": "98d66c9c24559c9e9eb01e784ee0fef27eaf2573c9fef2681d608f777210dcc5",
     "biomes/nsemiarid/stations/high/87k-host-kin.js": "995af53f4c17d8b2be527c55e2581a096387b1cac3c89002b7277c6f130d2ea3",
-    "biomes/nsemiarid/stations/high/89-host-sky.js": "d25051fd96e8ebb2a7e63fbe2947307d6b663173f4a04a4f6787c25dd52c5f3f",
-    "biomes/nsemiarid/stations/high/99-host-take.js": "c311a7915fd128f90d07f81f2bea45c9984e5d493d3b98c22abef345090ab384",
-    "biomes/nsemiarid/stations/high/station.json": "a4562b73ff8a2dcb0e86bdaa569978cab93846bbe6f231b74ca61f0ab3306c50",
+    "biomes/nsemiarid/stations/high/89-host-sky.js": "8ad76624256945427ae1f4afb7738de44ab9831918d36b1da9f382aaa865b2f7",
+    "biomes/nsemiarid/stations/high/99-host-take.js": "14ac1d9bf4adf6046bbdee94c6ddcd8b198ce7b05907361abad85c1eb8ef4528",
+    "biomes/nsemiarid/stations/high/station.json": "cecfea350ae346ca8a40a02fff850dd89c8dca852ca65073b11d944015c0dab7",
     "biomes/nsemiarid/tex/bark.alien.albedo.webp": "4869d989fca0d5bfb81014c015ca8ccbbdf21661777afffda3397420acd15391",
     "biomes/nsemiarid/tex/bark.furrowed.albedo.webp": "5e47bc8aa35223e2214afe2c676126c7017b9f30b68ef4c263444629d191afb2",
     "biomes/nsemiarid/tex/bark.gnarled.albedo.webp": "ec6f1658d450df055972132936c81c8d34ca9a4144af9abcb8c1c2efce176117",
@@ -221,7 +221,6 @@
     "biomes/nsemiarid/tex/ground.sand.albedo.webp": "ec3b90ecbe19d74a97aabad36945add103f2f060baebf189c095fa6ff6b33eb9",
     "biomes/nsemiarid/tex/ground.scree.albedo.webp": "b4b96dbbeb9051de02b85e8d328748b401923a51906d819f024398c9a921cf07",
     "biomes/nsemiarid/tex/ground.silt.albedo.webp": "b06f308d029d2f8379417b169684135981f658e9ca47f4c0c5851adc4d60a474",
-    "biomes/nsemiarid/tex/ground.slab.albedo.webp": "fa2b641724fb587df922ff4743042a1e0c7306f7e5c8aa6977de096dd97fc10f",
     "biomes/nsemiarid/tex/ground.snowbed.albedo.webp": "e08e202f82fabdb67226abde189242ca27b6748cbc09c8ed334fee6458800e18",
     "biomes/nsemiarid/tex/ground.soda.albedo.webp": "2eb6d77a769b651bfe416c9d554f5d96b69637969e35db4198d441c4a20da555",
     "biomes/nsemiarid/tex/ground.steppe.albedo.webp": "1b5b6ca9aa97b0b567df0ffb287c8fe6590deec0e4d2836c50006b4877934bc7",
@@ -339,10 +338,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "4c2b000de51da373754846240b3da60f8536ee7e700ca5e0e5d18902fae2557d"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "410e4bcfa71c2f70c4d97eead28616bdfdcad0ffe07c94fd8bee67da23c33b81"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "4c2b000de51da373754846240b3da60f8536ee7e700ca5e0e5d18902fae2557d"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "410e4bcfa71c2f70c4d97eead28616bdfdcad0ffe07c94fd8bee67da23c33b81"
    }
   }
  }
