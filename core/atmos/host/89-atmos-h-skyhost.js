@@ -163,9 +163,12 @@
  // core's makers and a page's scene pass both reach a plant's material, and two porosities were two layers, the shade twice).
  A.cloudShade=function(mat,o){o=o||{};const U=A.skyUniforms;if(!U||!mat)return mat;const por=o.porosity==null?1:o.porosity;
   const K=A.KH();if(K.names(mat).some(n=>n.indexOf('atmos-cloudshade-')===0))return mat;
-   return A.shaderHook(mat,'atmos-cloudshade-'+por,function(sh){
+  /* a material that cannot spare the sampler (mat.userData.noRainOcc, 2026-11-30: the Tiers' strata ground at 16 of 16 texture units)
+     is wet in the rain under cover too: no rain occlusion map read here, and its own layer name so the program is not shared */
+  const noOcc=!!(mat.userData&&mat.userData.noRainOcc);
+   return A.shaderHook(mat,'atmos-cloudshade-'+por+(noOcc?'-open':''),function(sh){
    for(const k of['uNoise','uCloud','uCloudH','uWind','uTime','uWet'].concat(A.skyMoodOn?['uCloudX','uCloudY','uCloudZ']:[],A.wxOn?['uWxMap','uWxBox','uWxMean']:[],A.volOn?['uVolMidH']:[]))sh.uniforms[k]=U[k];sh.uniforms.uPorosity={value:por};   /* the shade's field reads uCloudY (the kind, the ripple's epicentre) */
-   const occ=A.rainCoverGLSL&&A.U&&A.U.rainOcc?A.rainCoverGLSL():null;if(occ)A.rainCoverUniforms(sh.uniforms);
+   const occ=!noOcc&&A.rainCoverGLSL&&A.U&&A.U.rainOcc?A.rainCoverGLSL():null;if(occ)A.rainCoverUniforms(sh.uniforms);
    const head=A.cloudShadeGLSL()+'\nuniform float uPorosity;\n',wp='vec4 atmWP=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\natmWP=instanceMatrix*atmWP;\n#endif\natmWP=modelMatrix*atmWP;\n';
    const shade='directLight.color*=atmCloudShade(atmWPos,normalize((vec4(directLight.direction,0.0)*viewMatrix).xyz));';
    const lambert=/lights_lambert_vertex/.test(sh.vertexShader);

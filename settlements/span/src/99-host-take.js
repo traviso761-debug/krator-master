@@ -7,7 +7,7 @@ const VIEWS={
  'The Cross from the bay':[-640,6,70,-240,-8,0],
  'The trading post on the Apron':[-400,-22,95,-560,-44,-30],
  'The Basin Tunnel\'s portal':[-570,-34,-96,-570,-38,-172],
- 'The Deep Reach from the gun gallery':[-176,-14,8,480,-120,0],
+ 'The Deep Reach from the gun gallery':[-176,-13,8,480,-120,0],   /* a metre up (2026-11-30): at -14 the eye stood 5 cm behind a gun's barrel */
  'Down among the tanks':[-20,-174,-52,330,-128,20],
  'Across from the Middle Bridge':[262,3,-110,262,-70,150],
  'The rims from the south':[520,90,-470,160,-10,120],

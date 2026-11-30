@@ -41,7 +41,8 @@ const VIEWS={
  'Sky poppies on the terraces':across(P.terrace[0],P.terrace[1],2.2,18,1.6,1.5),
  "Longsong's rock":look(KNOLL.x+KNOLL.r*2.6,KNOLL.z+KNOLL.r*1.6,18,KNOLL.x,KNOLL.z,KNOLL.h*.6),
  'The cataract':look(CATARACT.x-620,CATARACT.z+260,70,CATARACT.x,CATARACT.z,45),
- 'The headwall from the plunge pool':look(PLUNGE.x-260,PLUNGE.z-150,14,CATARACT.x+40,CATARACT.z,190),
+ 'The headwall from the plunge pool':look(PLUNGE.x-260,PLUNGE.z-150,15,   /* 15 m (2026-11-30): at 14 the eye stood in a heart tree's crown */
+  CATARACT.x+40,CATARACT.z,190),
  'The four steps':look(-2450,axisZ(-2450)-420,120,STEPS[2]+300,axisZ(STEPS[2]),8),
  'A step between two pools':(function(){const x=STEPS[1],z=axisZ(x)+streamOff(x);return look(x-140,z+90,9,x+60,z,2);})(),
  'From afar':look(-2300,axisZ(-2300)+900,240,600,axisZ(600),40),

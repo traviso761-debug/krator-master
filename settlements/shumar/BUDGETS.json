@@ -4,9 +4,9 @@
   "shumar.html": {
    "bytes": 16777216,
    "tris": 21500000,
-   "calls": 1850,
-   "why": "Full 2,125-building canyon-lip capital (52 furnished/cutaway hero landmarks, 2,041 instanced Mamluk buildings + 2,093 battered basalt plinths across 6 KCITY tiers and 6 KHAMLET ring villages, 4-patch high-res cliff & plateau terrain, meshH-anchored Sullam al-Gedu stair & Darb al-Kir eastern switchback retaining walls, 4 core/water flows + sabil pool, 12 active KCONS construction sites, and Station 4 Shumar canyon/riparian flora).",
-   "raised": "2026-11-19"
+   "calls": 2350,
+   "why": "Amaro (2,125 buildings, 52 furnished hero landmarks, 6 KCITY tiers, 6 ring villages, 4 water flows, 12 construction sites, Station 4 flora) measured 2,245 calls at Overview in Stage 8's GPU verify (2026-11-30) against 1,850; Amaro's src is unchanged since it was built (94ac83885, 2026-11-20): the rise is the shared core's since then (B6's grass sward, three draws a view; the cloud shade and atmos layers splitting programs; per-page packs), so the cap follows it with ~5 % room rather than marking Amaro over",
+   "raised": "2026-11-30"
   }
  }
 }

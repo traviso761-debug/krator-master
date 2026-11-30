@@ -162,6 +162,13 @@ async def run(a):
             print("\n--- export profile (core/export/README.md, \"Profiles\") ---")
             prof = [s.strip() for s in a.profile.split(",") if s.strip()] if a.profile else EXPORT_PROFILE
             box = await pg.evaluate("()=>{try{return window._api&&window._api.exportBox||null;}catch(e){return null;}}") or EXPORT_BOX   # the page's own (99-host-take.js: round its nearest tree)
+            # a station with no bark buckets anywhere (mirrorscarp, ambertarn: no larch or stone pine stands near-drawn, so the box falls back
+            # to the origin) cannot be asked for them: the whole station's export is read first, and only a station that has some must show them
+            if "buckets" in prof and not a.profile:
+                anyb, _ = await check_profile(pg, [-100000, -100000, 100000, 100000], ["buckets"])
+                if not anyb:
+                    prof = [s for s in prof if s != "buckets"]
+                    print("  (no bark buckets anywhere on this station: buckets is not required of it)")
             pok, lines = await check_profile(pg, box, prof)
             for ln in lines:
                 print("  " + ln)

@@ -268,7 +268,8 @@ const HINT=SKEY==='nexus'
  ?'Mid-Wall Columnar Basalt & Tuff Ledge Forest (984, 283; +1,629.0 m, 1.31 atm, Csa): KRELIEF.slab horizontal colonnade and outland-tuff benches with root-clawed columnarpine, amber-bark pistache, radial spoke-dike juniper, Tsek-Gompa saffron terraces, and a walkable KSPELEO.SMOKY smoky-quartz Kluft above a 970 m mist abyss.'
  :'High Alpine Frost-Rim & Updraft Krummholz (919, 281; +4,784.3 m, 0.88 atm, ET -2 C): KFROST sorted stone polygons, clinking jet-black obsidian-vitrophyre dike hogbacks, snowbed dwarf-birch, cladonia, edelweiss, wild frostroot, and horizontal rimkrummholz banners sheared radially away from rising canyon updrafts.';
 
-const EXPORT_BOX_BY_STATION=SKEY==='nexus'?[-125,-95,115,95]:SKEY==='fumarole'?[-140,-125,135,75]:SKEY==='ledges'?[-115,-85,95,85]:[-125,-75,95,135];
+/* ledges: the box reaches south to the Ham-Tsek ribbon on the slot floor (z 215, 45-host-stage.js FLOW_LINES), the station's only water (2026-11-30: it stopped at z 85 and the profile's water read empty) */
+const EXPORT_BOX_BY_STATION=SKEY==='nexus'?[-125,-95,115,95]:SKEY==='fumarole'?[-140,-125,135,75]:SKEY==='ledges'?[-115,-85,95,235]:[-125,-75,95,135];
 
 KHOST.take({
  build:'arachnoids'+(SKEY==='nexus'?'':'-'+SKEY),

@@ -39,7 +39,7 @@ const VIEWS={
  'The upper stream':look(LIPX-130,zU(LIPX-130)+26,16,LIPX-10,zU(LIPX-10),-2),
  'Over the basin':look(-10,-260,190,15,0,0),
  'From afar':look(-460,420,210,10,0,10),
- 'Krator rising':[20,gh(20,40,3),40,20+GD.x*1000,gh(20,40,3)+GD.y*1000,40+GD.z*1000],
+ 'Krator rising':[20,gh(20,40,7),40,20+GD.x*1000,gh(20,40,7)+GD.y*1000,40+GD.z*1000],   /* 7 m up (2026-11-30): at 3 the eye stood 10 cm from an adobe's wall */
 };
 // the reserved camera spots (88 pushes them into OBSTACLES before the biome runs)
 const VIEW_CLEAR=Object.keys(VIEWS).map(k=>({x:VIEWS[k][0],z:VIEWS[k][2],r:16,y0:-1e9,y1:1e9,view:k}));
