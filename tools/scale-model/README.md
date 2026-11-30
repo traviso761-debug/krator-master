@@ -1598,6 +1598,17 @@ bowl-tune.js`, no longer `tbd`); the plan's ~7,860 is the older figure. **Arcbea
 its gorge in the arachnoid canyons, px 1120,190 (`openworld/catch-bowl/PLAN-SITES.md` 7c; its carve and road are still
 to do). `openworld/SITES.json` names the site Eidolon.
 
+## 5.1 edit 41 (2026-11-29): seven cold nights, the page budget, a stale test
+
+- `edit_541_cold_nights.py` (raster only): 7 crater-floor cells from edit 37 (Ricochet Peaks, x 1132-1133 and 1462-1470,
+  y 1542-1558) had their coldest night `tl` at the -89 C airless floor under a -17 to -25 C cold month. Each now takes
+  the cold-night offset of its valid neighbours (tl -28 to -37 C). test_smodel's "th and tl on every land cell" check
+  passes.
+- `model/BUDGETS.json`: the single `scale-model.html` (21.3 MB) is the model's working copy, which every tool loads.
+  Its cap is 24 MB. The published page is `build.py --split`, every file under 16 MB.
+- test_smodel's SE Tharn check follows edit 37, which retuned that crater as the Old Ice-Bowl (floor 5,100 m; it was
+  the 6,910 m tarn).
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

@@ -1,0 +1,10 @@
+{
+ "what": "tools/scale-model/model (the 5.1 scale model of the whole planet: every raster, river, region and pin in one page) ceilings.",
+ "pages": {
+  "scale-model.html": {
+   "bytes": 25165824,
+   "why": "The single page is the model's working copy, not a gallery file: smodel.page loads it, test_smodel and every edit script read it, and the open-world cuts are made from it, so it must hold all the rasters at once (21.3 MB at 5.1e41). What is published is `build.py --split` (dist/split: index.html and data-1.js, data-2.js), each file under the 16 MB limit.",
+   "raised": "2026-11-29"
+  }
+ }
+}
