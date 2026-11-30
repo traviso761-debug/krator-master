@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import base64
+import copy
+from decimal import Decimal, ROUND_HALF_UP
 import json
 import sys
 import time
@@ -61,17 +63,40 @@ def main() -> None:
     if not manifests:
         raise SystemExit(f"No *_manifest.json files found in {OUT_MANIFEST_DIR}")
 
+    base_peoples_doc = json.loads((GODOT_CHAR_DIR / "peoples.json").read_text(encoding="utf-8"))
+    base_peoples_by_id: Dict[str, Dict[str, Any]] = {
+        str(p["id"]): p for p in base_peoples_doc.get("peoples", []) if isinstance(p, dict) and p.get("id")
+    }
+
     peoples_by_id: Dict[str, Dict[str, Any]] = {}
     props_by_id: Dict[str, Dict[str, Any]] = {}
     male_by_id: Dict[str, Dict[str, Any]] = {}
     female_by_id: Dict[str, Dict[str, Any]] = {}
+    tier_patches_by_pid: Dict[str, List[Dict[str, Any]]] = {}
     stats = []
 
     for mp in manifests:
         data = json.loads(mp.read_text(encoding="utf-8"))
         ppl = data.get("people")
         if isinstance(ppl, dict) and ppl.get("id"):
-            peoples_by_id[str(ppl["id"])] = ppl
+            peoples_by_id[str(ppl["id"])] = copy.deepcopy(ppl)
+        for tp in data.get("tier_patches", []):
+            if isinstance(tp, dict) and tp.get("people_id") and tp.get("tier_id"):
+                tier_patches_by_pid.setdefault(str(tp["people_id"]), []).append(tp)
+        htp = data.get("hero_tier_patch")
+        if isinstance(htp, dict) and htp.get("tier_id") and data.get("culture"):
+            outfits_h = htp.get("outfits", {}) if isinstance(htp.get("outfits"), dict) else {}
+            conv_tp: Dict[str, Any] = {
+                "people_id": str(data["culture"]),
+                "tier_id": str(htp["tier_id"]),
+                "label": str(htp.get("tier_label") or htp.get("label") or htp["tier_id"]),
+                "share": float(htp.get("tier_weight", htp.get("share", 0.0))),
+            }
+            if "male" in outfits_h:
+                conv_tp["male"] = outfits_h["male"]
+            if "female" in outfits_h:
+                conv_tp["female"] = outfits_h["female"]
+            tier_patches_by_pid.setdefault(str(data["culture"]), []).append(conv_tp)
         for p in data.get("props", []):
             props_by_id[p["id"]] = p
         for it in data.get("male_items", []):
@@ -89,6 +114,61 @@ def main() -> None:
             float(data.get("total_glb_mb", 0.0)),
             float(data.get("compile_seconds", 0.0)),
         ))
+
+    # Apply standalone hero & mercenary roster `tier_patches` non-destructively onto target peoples
+    q6 = Decimal("0.000001")
+    for pid, patches in tier_patches_by_pid.items():
+        if pid not in peoples_by_id:
+            if pid not in base_peoples_by_id:
+                raise KeyError(f"tier_patches target people_id={pid!r} not found in peoples.json or native manifests")
+            peoples_by_id[pid] = copy.deepcopy(base_peoples_by_id[pid])
+            peoples_by_id[pid]["godot_native"] = True
+        ppl = peoples_by_id[pid]
+        dedup_patches: Dict[str, Dict[str, Any]] = {}
+        for pt in patches:
+            dedup_patches[str(pt["tier_id"])] = pt
+        patch_list = list(dedup_patches.values())
+        patch_ids = set(dedup_patches.keys())
+
+        kept_tiers = [tw for tw in ppl.get("tiers", []) if str(tw[0]) not in patch_ids]
+        pos_tiers = [[str(tw[0]), float(tw[1])] for tw in kept_tiers if float(tw[1]) > 0.0]
+        zero_tiers = [[str(tw[0]), 0.0] for tw in kept_tiers if float(tw[1]) <= 0.0]
+
+        pos_patches = [pt for pt in patch_list if float(pt.get("share", 0.0)) > 0.0]
+        zero_patches = [pt for pt in patch_list if float(pt.get("share", 0.0)) <= 0.0]
+
+        if pos_patches:
+            new_share_sum = sum(float(pt["share"]) for pt in pos_patches)
+            if not (0.0 < new_share_sum < 0.95):
+                raise ValueError(f"Invalid positive tier_patches share sum {new_share_sum} for {pid}")
+            old_sum = sum(tw[1] for tw in pos_tiers)
+            scale_old = (1.0 - new_share_sum) / old_sum if old_sum > 0.0 else 0.0
+            combined_pos = [[tw[0], tw[1] * scale_old] for tw in pos_tiers] + [
+                [str(pt["tier_id"]), float(pt["share"])] for pt in pos_patches
+            ]
+            dec_shares = [Decimal(str(tw[1])).quantize(q6, rounding=ROUND_HALF_UP) for tw in combined_pos]
+            diff = Decimal("1.000000") - sum(dec_shares)
+            max_idx = max(range(len(dec_shares)), key=lambda idx: dec_shares[idx])
+            dec_shares[max_idx] += diff
+            assert sum(dec_shares) == Decimal("1.000000"), f"{pid} positive shares != 1.000000"
+            pos_tiers = [[combined_pos[i][0], float(dec_shares[i])] for i in range(len(combined_pos))]
+
+        for pt in zero_patches:
+            zero_tiers.append([str(pt["tier_id"]), 0.0])
+
+        ppl["tiers"] = pos_tiers + zero_tiers
+        t_labels = ppl.setdefault("tier_labels", {})
+        outfits = ppl.setdefault("outfits", {})
+        m_out = outfits.setdefault("male", {})
+        f_out = outfits.setdefault("female", {})
+        for pt in patch_list:
+            tid = str(pt["tier_id"])
+            if pt.get("label"):
+                t_labels[tid] = str(pt["label"])
+            if "male" in pt:
+                m_out[tid] = pt["male"]
+            if "female" in pt:
+                f_out[tid] = pt["female"]
 
     # 1. Write `godot_native_peoples.json` & `godot_native_props.json`
     (GODOT_CHAR_DIR / "godot_native_peoples.json").write_text(

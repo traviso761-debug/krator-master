@@ -399,6 +399,22 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 			rec["scale"] = float(sc_spec)
 		if outfit is Dictionary and outfit.get("skin") is Array and (outfit["skin"] as Array).size() > 0:
 			rec["skin"] = along(outfit["skin"], r.next())
+		if outfit is Dictionary and outfit.get("morph") is Dictionary:
+			if not (rec.get("morph") is Dictionary):
+				rec["morph"] = {}
+			var om: Dictionary = outfit["morph"] as Dictionary
+			for mk_v: Variant in om.keys():
+				var mk: String = str(mk_v)
+				var mv_spec: Variant = om[mk_v]
+				if mv_spec is Array and (mv_spec as Array).size() >= 2:
+					(rec["morph"] as Dictionary)[mk] = _round((float((mv_spec as Array)[0]) + (float((mv_spec as Array)[1]) - float((mv_spec as Array)[0])) * r.next()) * 100.0) / 100.0
+				elif mv_spec is float or mv_spec is int:
+					(rec["morph"] as Dictionary)[mk] = float(mv_spec)
+			age = float((rec["morph"] as Dictionary).get("age", age))
+		if outfit is Dictionary and outfit.get("sliders") is Dictionary:
+			rec["sliders"] = (outfit["sliders"] as Dictionary).duplicate(true)
+		if outfit is Dictionary and outfit.get("ancestry") is Dictionary:
+			rec["ancestry"] = (outfit["ancestry"] as Dictionary).duplicate(true)
 		if outfit is Dictionary and outfit.get("hair_colors") is Array and (outfit["hair_colors"] as Array).size() > 0:
 			var oh: Array = outfit["hair_colors"]
 			var hc: String = oh[int(floor(r.next() * oh.size()))]

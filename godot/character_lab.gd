@@ -269,6 +269,9 @@ var _inspect_on := false
 var active_tab := "wardrobe"                # "wardrobe" | "anim" | "arms" | "combat" | "trade"
 var _mode := "lab"                          # "lab" | "combat" (kept for backward compatibility)
 var _init_tab_override := ""
+var _init_people := ""
+var _init_tier := ""
+var _init_body := ""
 var _active_preset := "monk_vs_monk"
 var _demo_action := ""                      # optional CLI showcase: "sweep" | "spear" | "hit" | "block" | "dodge"
 var _shot_path := ""
@@ -367,10 +370,11 @@ func _ready() -> void:
 		switch_studio_tab("combat", _active_preset)
 		if _shot_path != "":
 			_warmup_combat_for_shot()
-	elif _init_tab_override in ["wardrobe", "anim", "arms", "trade"]:
+	elif _init_tab_override != "":
 		switch_studio_tab(_init_tab_override)
 	else:
 		switch_studio_tab("wardrobe")
+	_apply_initial_entry_filters()
 
 
 func _parse_launch_options() -> void:
@@ -379,17 +383,35 @@ func _parse_launch_options() -> void:
 		var a: String = raw.strip_edges()
 		if a == "--monk-vs-monk" or a == "--preset=monk_vs_monk" or a == "--preset=monk-vs-monk":
 			_mode = "combat"
+			_init_tab_override = "combat"
 			_active_preset = "monk_vs_monk"
 		elif a.begins_with("--preset="):
 			_mode = "combat"
-			_active_preset = a.trim_prefix("--preset=").strip_edges().trim_prefix("\"").trim_suffix("\"").replace("-", "_")
+			_init_tab_override = "combat"
+			_active_preset = _clean_cli_val(a.trim_prefix("--preset=")).replace("-", "_")
 		elif a.begins_with("--demo-action="):
 			_mode = "combat"
-			_demo_action = a.trim_prefix("--demo-action=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+			_init_tab_override = "combat"
+			_demo_action = _clean_cli_val(a.trim_prefix("--demo-action="))
 		elif a == "--mode=combat" or a == "--combat":
 			_mode = "combat"
+			_init_tab_override = "combat"
+		elif a in ["--studio", "--wardrobe", "--cosmetic"]:
+			_init_tab_override = "wardrobe"
+		elif a in ["--anim", "--animation", "--posture"]:
+			_init_tab_override = "anim"
+		elif a in ["--arms", "--arsenal"]:
+			_init_tab_override = "arms"
+		elif a in ["--trade", "--jobs"]:
+			_init_tab_override = "trade"
+		elif a.begins_with("--people="):
+			_init_people = _clean_cli_val(a.trim_prefix("--people="))
+		elif a.begins_with("--tier="):
+			_init_tier = _clean_cli_val(a.trim_prefix("--tier="))
+		elif a.begins_with("--body="):
+			_init_body = _clean_cli_val(a.trim_prefix("--body="))
 		elif a.begins_with("--shot="):
-			_shot_path = a.trim_prefix("--shot=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+			_shot_path = _clean_cli_val(a.trim_prefix("--shot="))
 
 	cli_batch = CliBatchScript.new()
 	var batch_cfg: Dictionary = cli_batch.parse_and_prepare(self, args)
@@ -399,19 +421,63 @@ func _parse_launch_options() -> void:
 		if cli_tab == "combat":
 			_mode = "combat"
 
-	var pend_preset: String = String(KratorGalleryNav.pending_entry.get("preset", "")).strip_edges()
-	var pend_tab: String = String(KratorGalleryNav.pending_entry.get("tab", "")).strip_edges().to_lower()
-	if pend_preset != "":
-		_mode = "combat"
-		_active_preset = pend_preset.replace("-", "_")
-	elif String(KratorGalleryNav.pending_entry.get("mode", "")) == "combat":
-		_mode = "combat"
-	elif pend_tab != "":
-		_init_tab_override = pend_tab
+	var pe: Dictionary = KratorGalleryNav.pending_entry
+	if not pe.is_empty():
+		var pend_preset: String = String(pe.get("preset", "")).strip_edges()
+		var pend_tab: String = String(pe.get("tab", "")).strip_edges().to_lower()
+		var pend_people: String = String(pe.get("people", "")).strip_edges()
+		var pend_tier: String = String(pe.get("tier", "")).strip_edges()
+		var pend_body: String = String(pe.get("body", "")).strip_edges()
+		if pend_people != "":
+			_init_people = pend_people
+		if pend_tier != "":
+			_init_tier = pend_tier
+		if pend_body != "":
+			_init_body = pend_body
+		if pend_preset != "":
+			_mode = "combat"
+			_init_tab_override = "combat"
+			_active_preset = pend_preset.replace("-", "_")
+		elif String(pe.get("mode", "")) == "combat":
+			_mode = "combat"
+			_init_tab_override = "combat"
+		if pend_tab != "":
+			_init_tab_override = pend_tab
+			if pend_tab == "combat":
+				_mode = "combat"
+
+
+static func _clean_cli_val(s: String) -> String:
+	return s.strip_edges().trim_prefix("\"").trim_suffix("\"").trim_prefix("'").trim_suffix("'")
+
+
+func _apply_initial_entry_filters() -> void:
+	if _init_people == "" and _init_tier == "" and _init_body == "":
+		return
+	var b_use := _init_body if _init_body != "" else "mpfb_male"
+	match active_tab:
+		"wardrobe":
+			if tab_wardrobe != null and _init_people != "":
+				tab_wardrobe.select_culture_and_tier(_init_people, _init_tier, b_use)
+				fig = tab_wardrobe.fig
+		"arms":
+			if tab_arsenal != null and _init_people != "":
+				tab_arsenal.current_livery_people = _init_people
+				tab_arsenal._populate_livery_tiers(_init_people)
+				if _init_tier != "":
+					tab_arsenal.current_livery_tier = _init_tier
+				tab_arsenal._apply_livery_outfit()
+		"trade":
+			if tab_trade != null and _init_people != "":
+				tab_trade.set_packaging_culture(_init_people)
 
 
 static func has_pieces(body := "mpfb_male") -> bool:
-	return DirAccess.dir_exists_absolute("%s/pieces/%s" % [DIR, body])
+	var base_glb := "%s/pieces/%s/base.glb" % [DIR, body]
+	if ResourceLoader.exists(base_glb) or FileAccess.file_exists(base_glb):
+		return true
+	var d := DirAccess.open("%s/pieces/%s" % [DIR, body])
+	return d != null or DirAccess.dir_exists_absolute("%s/pieces/%s" % [DIR, body])
 
 
 # ---------------------------------------------------------------------------
@@ -649,8 +715,12 @@ func _build_ui() -> void:
 	top_hb.add_theme_constant_override("separation", 5)
 	_topbar_panel.add_child(top_hb)
 
-	var bg := _nofocus(KratorHostUI._make_btn("<< Back", "Return to Demo Launcher / Gallery (Esc / F2)")) as Button
-	bg.add_theme_color_override("font_color", Color(1.0, 0.88, 0.56))
+	var bg := _nofocus(KratorHostUI._make_btn("← Gallery (F2)", "Return to Krator Worlds Gallery / Demo Hub (F2 / Esc)")) as Button
+	bg.add_theme_color_override("font_color", Color(1.0, 0.90, 0.58))
+	bg.add_theme_stylebox_override(
+		"normal",
+		KratorHostUI._box_style(Color(0.22, 0.15, 0.07, 0.96), Color(0.84, 0.64, 0.26, 0.96), 5, 10, 4)
+	)
 	bg.pressed.connect(_return_to_launcher_or_gallery)
 	top_hb.add_child(bg)
 
@@ -1246,13 +1316,15 @@ func _enter_combat_mode(preset_id: String = "monk_vs_monk") -> void:
 
 func switch_studio_tab(tab_id: String, combat_preset: String = "") -> void:
 	var norm_id: String = tab_id.strip_edges().to_lower()
-	if norm_id == "cosmetic" or norm_id == "lab":
+	if norm_id in ["cosmetic", "lab", "studio", "characters"]:
 		norm_id = "wardrobe"
-	elif norm_id == "animation" or norm_id == "posture":
+	elif norm_id in ["animation", "posture"]:
 		norm_id = "anim"
-	elif norm_id == "arsenal":
+	elif norm_id in ["arsenal", "weapons"]:
 		norm_id = "arms"
-	elif norm_id == "jobs":
+	elif norm_id in ["arena"]:
+		norm_id = "combat"
+	elif norm_id in ["jobs", "stations"]:
 		norm_id = "trade"
 	if not (norm_id in ["wardrobe", "anim", "arms", "combat", "trade"]):
 		norm_id = "wardrobe"
@@ -3284,6 +3356,9 @@ func _input(e: InputEvent) -> void:
 		var mb := e as InputEventMouseButton
 		if not mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			_drag = false
+	elif e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_F2:
+		get_viewport().set_input_as_handled()
+		KratorGalleryNav.return_to_gallery(get_tree())
 
 
 func _is_typing_in_text_control() -> bool:

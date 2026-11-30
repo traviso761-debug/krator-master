@@ -794,8 +794,8 @@ def dorsal_cloth_cape(gid: str, torso_ent: Optional[Dict[str, Any]], paint_cape:
         else:
             t_low = min(1.0, (z_cr - z_r) / 0.65)
             y_cr_row = np.maximum(pt.P[k - 1, :, 1], y_target_cr)
-            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.018 * t_low)
-        pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], pt.P[k - 1, :, 1] + 0.0010)
+            pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], y_cr_row + 0.088 * t_low)
+        pt.P[k, :, 1] = np.maximum(pt.P[k, :, 1], pt.P[k - 1, :, 1] + 0.0022)
 
     z_lim = float(core.J("Spine1")[2]) - 0.030
     r_spine = int(np.argmin(np.abs(pt.P[:, :, 2].mean(axis=1) - z_lim)))

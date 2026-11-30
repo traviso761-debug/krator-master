@@ -23,6 +23,7 @@ extends Node3D
 
 const EYE_SHADER := preload("res://krator/character/kchar_eye.gdshader")
 const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
+const KCharExtraplanar := preload("res://krator/character/kchar_extraplanar.gd")
 const SKIN_SHADER := preload("res://krator/character/kchar_skin.gdshader")
 const PATTERN_SHADER := preload("res://krator/character/kchar_pattern.gdshader")
 # a frog's pattern kinds (kit item pattern, record pattern; KP_KIND in 50-figure.js)
@@ -71,6 +72,7 @@ var body_fix_off := false                # tools: the clip without _body_fix
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
+var _kx := {}                            # Extraplanar VFX runtime state (KCharExtraplanar)
 
 
 static func _ensure_char_globals() -> void:
@@ -522,6 +524,8 @@ func apply(rec: Dictionary) -> void:
 	_debug_mats.clear()
 	_eye_mats.clear()
 	_look_chest = null
+	if not _kx.is_empty():
+		KCharExtraplanar.restore_meshes(self)
 	var want := {}
 	for p in KChar.parts(rec, kit):
 		for mi in _live_meshes(p):
@@ -718,6 +722,7 @@ func apply(rec: Dictionary) -> void:
 				low = minf(low, y)
 			skeleton.position.y = (float(G["y0"][0]) - low) * size
 	_cloth_rest(want, w)
+	KCharExtraplanar.sync(self, want, w)
 	if debug_mode != 0:
 		set_debug_mode(debug_mode)
 	if _clip == "":
@@ -857,7 +862,8 @@ func hold(want: Dictionary) -> void:
 		_tassel_map.erase(side)
 		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
 		if id != null:
-			var m := _scene("%s/pieces/props/%s.glb" % [dir, id])
+			var rel_glb := String(props.get(id, {}).get("glb", "pieces/props/%s.glb" % id))
+			var m := _scene("%s/%s" % [dir, rel_glb])
 			holder.add_child(m)
 			var ts_root := m.find_child("Tassel_0", true, false) as Node3D if m != null else null
 			var ts_tip := m.find_child("Tassel_0_tip", true, false) as Node3D if m != null else null
@@ -1212,6 +1218,8 @@ func _after_clip(dt: float) -> void:
 	if dt > 0.0:
 		_nh_t += dt
 	_digitigrade(dt)
+	if not _kx.is_empty():
+		KCharExtraplanar.pre_cloth(self, dt)
 	_cloth_step(dt)
 	_tail(dt)
 	_jaw()
@@ -1219,6 +1227,8 @@ func _after_clip(dt: float) -> void:
 	_bow_string(dt)
 	_hang(dt)
 	_tassels(dt)
+	if not _kx.is_empty():
+		KCharExtraplanar.update(self, dt)
 
 
 # twin of look in 50-figure.js: the head and the eyes turned toward a target ahead (clips.json look): look.ahead metres
@@ -3947,6 +3957,31 @@ func set_debug_mode(mode: int) -> void:
 			sm.next_pass = d.get("next_pass") as Material
 		else:
 			sm.next_pass = null
+	KCharExtraplanar.set_debug_mode(self, debug_mode)
+
+
+func set_extraplanar_time(t: float) -> void:
+	if not _kx.is_empty():
+		_kx["time"] = t
+		KCharExtraplanar.update(self, 0.0)
+
+
+func set_extraplanar_power(val: Variant = null) -> void:
+	if not _kx.is_empty():
+		_kx["pinned_power"] = null if val == null else clampf(float(val), 0.0, 1.5)
+		KCharExtraplanar.update(self, 0.0)
+
+
+func set_extraplanar_phase(val: Variant = null) -> void:
+	if not _kx.is_empty():
+		_kx["pinned_phase"] = null if val == null else clampf(float(val), 0.04, 1.0)
+		KCharExtraplanar.update(self, 0.0)
+
+
+func trigger_extraplanar_surge(amp := 1.0, hold_sec := 1.2) -> void:
+	if not _kx.is_empty():
+		_kx["surge_peak"] = maxf(float(_kx["surge_peak"]), clampf(amp, 0.0, 1.5))
+		_kx["surge_hold"] = maxf(float(_kx["surge_hold"]), maxf(0.0, hold_sec))
 
 
 func _leg_caps() -> void:
@@ -5114,6 +5149,8 @@ func _contacts(clip: String, t0: float, t1: float) -> void:
 func _process(dt: float) -> void:
 	_blinks(dt)
 	if _clip == "":
+		if not _kx.is_empty():
+			KCharExtraplanar.update(self, dt)
 		return
 	# the hips start from the base body's rest (a clip without a hips position track leaves them there), so the
 	# morph delta below is added once, not once a frame

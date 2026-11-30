@@ -453,7 +453,7 @@ def main() -> None:
             lib.verify_props_and_outfits("historians", hsn_ppl, hsn_m, hsn_f, ["msh_hist_ink_hook_sword"])
             gnat.write_culture_manifest("historians", hsn_ppl, hsn_m, hsn_f, [], time.perf_counter() - t0, manifest_stem="historians_arms_fits")
 
-        # 4. Eternian (`out/eternian_manifest.json`)
+        # 4. Eternian (`out/eternian_manifest.json` — preserves both `etn_rounded_tate_citadel_guard` AND `eternian_primarch`!)
         if "eternian" in only:
             t0 = time.perf_counter()
             set_body("mpfb_male")
@@ -467,7 +467,13 @@ def main() -> None:
                 _eternian_outfits("m"), _eternian_outfits("f"), new_share_total=0.024,
             )
             lib.verify_props_and_outfits("eternian", etn_ppl, etn_m, etn_f, ["msh_eternian_rounded_top_tate"])
-            gnat.write_culture_manifest("eternian", etn_ppl, etn_m, etn_f, [], time.perf_counter() - t0, manifest_stem="eternian")
+            import eternian_primarch_native as epn
+            epn.compile_and_merge_eternian_primarch(
+                existing_male_items=etn_m,
+                existing_female_items=etn_f,
+                existing_people=etn_ppl,
+                t0_override=t0,
+            )
 
 
 if __name__ == "__main__":

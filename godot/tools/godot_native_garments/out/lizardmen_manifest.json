@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "lizardmen",
  "module": "lizardmen",
- "compile_seconds": 650.21,
+ "compile_seconds": 540.09,
  "male_count": 60,
  "female_count": 60,
  "prop_count": 0,
- "avg_garment_kb": 417.8,
- "total_glb_mb": 48.96,
+ "avg_garment_kb": 408.9,
+ "total_glb_mb": 47.92,
  "people": {
   "id": "lizardmen",
   "godot_native": true,
@@ -427,21 +427,21 @@
    "tucks": true,
    "hem": 0.0,
    "crease_uv2": true,
-   "edge_bevel": 0.0065,
+   "edge_bevel": 0.0066,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.02079,
-    0.03492,
-    0.04335
+    0.01688,
+    0.0293,
+    0.03659
    ],
    "mip_var_hi": [
-    0.04814,
-    0.04976,
-    0.05016,
-    0.05022
+    0.04116,
+    0.04289,
+    0.04331,
+    0.04337
    ],
-   "detail_layer": 2,
+   "detail_layer": 1,
    "detail_scale": [
     10.0,
     10.0
@@ -457,7 +457,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_skink_reed_cuffs",
@@ -1514,17 +1515,17 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01892,
-    0.03239,
-    0.03907
+    0.01108,
+    0.0188,
+    0.02355
    ],
    "mip_var_hi": [
-    0.04209,
-    0.04291,
-    0.04324,
-    0.04333
+    0.02564,
+    0.02634,
+    0.0266,
+    0.02665
    ],
-   "detail_layer": -1,
+   "detail_layer": 1,
    "detail_scale": [
     10.0,
     10.0
@@ -1540,7 +1541,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_iguana_chitin_bracers",
@@ -2601,15 +2603,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01317,
-    0.02056,
-    0.02346
+    0.00819,
+    0.01304,
+    0.01537
    ],
    "mip_var_hi": [
-    0.02441,
-    0.02476,
-    0.0249,
-    0.02492
+    0.01611,
+    0.01635,
+    0.01648,
+    0.0165
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -2627,7 +2629,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_founder_slag_vambraces",
@@ -3958,15 +3961,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01932,
-    0.03369,
-    0.04
+    0.01122,
+    0.02016,
+    0.02469
    ],
    "mip_var_hi": [
-    0.0422,
-    0.04286,
-    0.04308,
-    0.04312
+    0.02614,
+    0.02653,
+    0.02677,
+    0.02679
    ],
    "detail_layer": -1,
    "detail_scale": [
@@ -3984,7 +3987,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_gila_venom_bracers",
@@ -5072,19 +5076,19 @@
    "tucks": true,
    "hem": 0.0,
    "crease_uv2": true,
-   "edge_bevel": 0.0068,
+   "edge_bevel": 0.0067,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00839,
-    0.01517,
-    0.0207
+    0.00598,
+    0.01011,
+    0.0128
    ],
    "mip_var_hi": [
-    0.02221,
-    0.02296,
-    0.02311,
-    0.02314
+    0.01449,
+    0.0149,
+    0.015,
+    0.01502
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -5102,7 +5106,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_atlatl_throwing_bracers",
@@ -6178,15 +6183,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01472,
-    0.02172,
-    0.02383
+    0.01463,
+    0.02153,
+    0.02348
    ],
    "mip_var_hi": [
-    0.02436,
-    0.02454,
-    0.0246,
-    0.0246
+    0.02405,
+    0.02421,
+    0.02426,
+    0.02427
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -6200,7 +6205,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_basilisk_fin_vambraces",
@@ -7309,15 +7315,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0294,
-    0.04166,
-    0.04744
+    0.02854,
+    0.04241,
+    0.0485
    ],
    "mip_var_hi": [
-    0.05022,
-    0.05094,
-    0.0511,
-    0.05113
+    0.05121,
+    0.05189,
+    0.05207,
+    0.05209
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -7335,7 +7341,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_ge_bronze_vambraces",
@@ -8670,15 +8677,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.02367,
-    0.03451,
-    0.03914
+    0.02338,
+    0.0342,
+    0.0388
    ],
    "mip_var_hi": [
-    0.04102,
-    0.0416,
-    0.04181,
-    0.04184
+    0.04068,
+    0.04131,
+    0.04149,
+    0.04152
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -8692,7 +8699,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_komodo_bronze_cestus",
@@ -10023,17 +10031,17 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01568,
-    0.02378,
-    0.02812
+    0.0099,
+    0.01712,
+    0.02068
    ],
    "mip_var_hi": [
-    0.02965,
-    0.03026,
-    0.03056,
-    0.03066
+    0.02187,
+    0.02231,
+    0.02253,
+    0.02256
    ],
-   "detail_layer": 3,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
@@ -10049,7 +10057,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_tuatara_spiral_cuffs",
@@ -11538,15 +11547,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0226,
-    0.03514,
-    0.0426
+    0.02259,
+    0.03492,
+    0.04212
    ],
    "mip_var_hi": [
-    0.04624,
-    0.04747,
-    0.04789,
-    0.04797
+    0.04586,
+    0.04707,
+    0.04754,
+    0.04761
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -11564,7 +11573,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_m_reborn_jian_vambraces",
@@ -12897,21 +12907,21 @@
    "tucks": true,
    "hem": 0.0,
    "crease_uv2": true,
-   "edge_bevel": 0.0065,
+   "edge_bevel": 0.0066,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01685,
-    0.02914,
-    0.03629
+    0.01626,
+    0.02869,
+    0.03593
    ],
    "mip_var_hi": [
-    0.04003,
-    0.04142,
-    0.04172,
-    0.0418
+    0.04041,
+    0.04218,
+    0.04256,
+    0.04261
    ],
-   "detail_layer": 2,
+   "detail_layer": 1,
    "detail_scale": [
     10.0,
     10.0
@@ -12927,7 +12937,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_skink_reed_cuffs",
@@ -13984,17 +13995,17 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01592,
-    0.02763,
-    0.03379
+    0.01075,
+    0.01824,
+    0.02286
    ],
    "mip_var_hi": [
-    0.03625,
-    0.03723,
-    0.03761,
-    0.03768
+    0.02481,
+    0.0256,
+    0.02583,
+    0.02587
    ],
-   "detail_layer": -1,
+   "detail_layer": 1,
    "detail_scale": [
     10.0,
     10.0
@@ -14010,7 +14021,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_iguana_chitin_bracers",
@@ -15111,15 +15123,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01087,
-    0.01667,
-    0.0191
+    0.00752,
+    0.01221,
+    0.01457
    ],
    "mip_var_hi": [
-    0.01995,
-    0.0202,
-    0.02038,
-    0.02042
+    0.01526,
+    0.0155,
+    0.01564,
+    0.01566
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -15137,7 +15149,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_founder_slag_vambraces",
@@ -16492,15 +16505,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01613,
-    0.02882,
-    0.03465
+    0.01046,
+    0.01917,
+    0.02372
    ],
    "mip_var_hi": [
-    0.03657,
-    0.03729,
-    0.03754,
-    0.03761
+    0.02521,
+    0.0256,
+    0.02583,
+    0.02585
    ],
    "detail_layer": -1,
    "detail_scale": [
@@ -16518,7 +16531,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_gila_venom_bracers",
@@ -17724,19 +17738,19 @@
    "tucks": true,
    "hem": 0.0,
    "crease_uv2": true,
-   "edge_bevel": 0.0068,
+   "edge_bevel": 0.0067,
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00638,
-    0.01178,
-    0.01627
+    0.00572,
+    0.00948,
+    0.01179
    ],
    "mip_var_hi": [
-    0.01823,
-    0.01868,
-    0.01889,
-    0.0189
+    0.01325,
+    0.01378,
+    0.01392,
+    0.01394
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -17754,7 +17768,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_atlatl_throwing_bracers",
@@ -18956,15 +18971,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01382,
-    0.02011,
-    0.02195
+    0.01278,
+    0.01884,
+    0.02096
    ],
    "mip_var_hi": [
-    0.02248,
-    0.02265,
-    0.0227,
-    0.02271
+    0.02149,
+    0.02162,
+    0.02169,
+    0.0217
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -18978,7 +18993,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_basilisk_fin_vambraces",
@@ -20269,15 +20285,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.02626,
-    0.03864,
-    0.04447
+    0.02558,
+    0.03882,
+    0.04373
    ],
    "mip_var_hi": [
-    0.04692,
-    0.04763,
-    0.04781,
-    0.04784
+    0.0469,
+    0.04777,
+    0.04796,
+    0.04801
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -20295,7 +20311,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_ge_bronze_vambraces",
@@ -21654,15 +21671,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.02188,
-    0.03242,
-    0.03701
+    0.02204,
+    0.033,
+    0.03775
    ],
    "mip_var_hi": [
-    0.03869,
-    0.0392,
-    0.03936,
-    0.0394
+    0.03944,
+    0.03991,
+    0.04009,
+    0.04011
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -21676,7 +21693,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_komodo_bronze_cestus",
@@ -23027,17 +23045,17 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.01348,
-    0.02122,
-    0.0251
+    0.00917,
+    0.01648,
+    0.01997
    ],
    "mip_var_hi": [
-    0.02623,
-    0.02667,
-    0.02681,
-    0.02683
+    0.02111,
+    0.02162,
+    0.02182,
+    0.02185
    ],
-   "detail_layer": 3,
+   "detail_layer": -1,
    "detail_scale": [
     10.0,
     10.0
@@ -23053,7 +23071,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_tuatara_spiral_cuffs",
@@ -24404,15 +24423,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.02134,
-    0.03354,
-    0.04139
+    0.01964,
+    0.03075,
+    0.03787
    ],
    "mip_var_hi": [
-    0.0463,
-    0.04842,
-    0.0493,
-    0.04939
+    0.04405,
+    0.04594,
+    0.04618,
+    0.04628
    ],
    "detail_layer": 3,
    "detail_scale": [
@@ -24430,7 +24449,8 @@
    ],
    "made_by": "godot_native_v2",
    "godot_native": true,
-   "open_torso": true
+   "open_torso": true,
+   "fits_beast": true
   },
   {
    "id": "lzn_f_reborn_jian_vambraces",

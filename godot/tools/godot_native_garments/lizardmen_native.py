@@ -31,6 +31,7 @@ from contextlib import contextmanager
 import json
 import math
 import os
+import struct
 import sys
 import time
 from pathlib import Path
@@ -132,6 +133,7 @@ LZN_PATTERNS = {
 }
 _LZN_MOTIF_CACHE: Dict[str, np.ndarray] = {}
 _BEAST_BVH_CACHE: Dict[str, FastBVH] = {}
+_SAURIAN_CHEST_CACHE: Dict[str, Tuple[FastBVH, np.ndarray, cKDTree]] = {}
 
 
 def _lfs_real(p: Path) -> Optional[Path]:
@@ -153,6 +155,11 @@ def _lfs_load_pattern_pbr(rel_path: str, size: int = 512) -> Optional[Dict[str, 
         _compiler._PATTERN_PBR_CACHE[key] = None
         return None
     alb_srgb = np.asarray(Image.open(alb_p).convert("RGB").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+    if "spiral-eye" in rel_path:
+        # Neutralize raw purple cast in spiral-eye source sheet into warm antique bronze/jade relief while keeping full contrast
+        lum_se = 0.299 * alb_srgb[..., 0] + 0.587 * alb_srgb[..., 1] + 0.114 * alb_srgb[..., 2]
+        warm_se = np.dstack([lum_se * 1.04, lum_se * 1.02, lum_se * 0.86])
+        alb_srgb = np.clip(0.82 * warm_se + 0.18 * alb_srgb, 0.0, 1.0)
     alb_lin = np.power(np.clip(alb_srgb, 0.0, 1.0), 2.2)
 
     nrm_p = _lfs_real(pdir / "normal.jpg") or _lfs_real(pdir / "normal.png")
@@ -230,7 +237,8 @@ def _sample_lzn_motif(key: str, w: int, h: int, fg: Any, bg: Any, aspect: float 
     p10, p90 = float(np.percentile(lum, 10)), float(np.percentile(lum, 90))
     t = np.clip((lum - p10) / max(p90 - p10, 0.06), 0.0, 1.0)[..., None]
     pal = np.asarray(bg)[None, None, :] * (1.0 - t) + np.asarray(fg)[None, None, :] * t
-    return np.clip((1.0 - blend) * samp + blend * pal, 0.0, 1.0)
+    eff_blend = 0.80 if key == "lzn_spiral_eye" else blend
+    return np.clip((1.0 - eff_blend) * samp + eff_blend * pal, 0.0, 1.0)
 
 
 @contextmanager
@@ -435,51 +443,117 @@ def _dense_surface_pts(host_parts: Any) -> Optional[np.ndarray]:
     return np.vstack(chunks) if chunks else None
 
 
+def _get_saurian_chest_surface(body_id: str) -> Tuple[FastBVH, np.ndarray, cKDTree]:
+    """Build a strictly head/jaw/throat-free & lateral-arm-free trunk BVH (`z <= core.TOP - 0.008`, `|x| <= x_arm - 0.008`)."""
+    if body_id in _SAURIAN_CHEST_CACHE:
+        return _SAURIAN_CHEST_CACHE[body_id]
+    x_trunk_max = abs(float(J("LeftArm")[0])) - 0.008
+    keep_t = (core.BVH_T.tmax[:, 2] <= (core.TOP - 0.008)) & (np.maximum(np.abs(core.BVH_T.tmin[:, 0]), np.abs(core.BVH_T.tmax[:, 0])) <= x_trunk_max + 0.012)
+    chest_bvh = FastBVH(core.BVH_T.V, core.BVH_T.T[keep_t])
+
+    base_pts = core.CO[
+        (~core.ARM)
+        & (core.CO[:, 2] >= core.WAIST - 0.08)
+        & (core.CO[:, 2] <= core.TOP - 0.008)
+        & (np.abs(core.CO[:, 0]) <= x_trunk_max)
+    ]
+    res = (chest_bvh, base_pts, cKDTree(base_pts))
+    _SAURIAN_CHEST_CACHE[body_id] = res
+    return res
+
+
 def _dorsal_open_collar(name: str, paint: Dict[str, Any], drop: float = 0.098, ease: float = 0.025, rows: int = 9) -> Part:
-    """Anterior & clavicle crescent collar (`arc = 0.18*pi .. 1.82*pi`, `role='band'`) keeping dorsal `crest_neck` open!"""
-    full_n = 56
-    disc = collar_disc(name, 0.125, dict(paint), drop=min(float(drop), 0.115), rows=rows, n=full_n, scallop=0.0, ease=max(float(ease), 0.025))
-    disc.P[0, :, 2] += 0.008
-    disc.P[1, :, 2] += 0.005
-    angs_full = np.linspace(0.0, 2.0 * math.pi, full_n, endpoint=False)
-    keep_cols = np.where((angs_full >= 0.18 * math.pi) & (angs_full <= 1.82 * math.pi))[0]
-    Q = disc.P[:, keep_cols, :].copy()
-    x_acromion = abs(float(J("LeftArm")[0])) - 0.008
-    R_s, C_s = Q.shape[:2]
-    bare_surf = core.CO[(~core.ARM) & (core.CO[:, 2] >= core.CHEST - 0.06) & (core.CO[:, 2] <= core.TOP + 0.05) & (np.abs(core.CO[:, 0]) <= 0.22)]
-    b_tree = cKDTree(bare_surf)
+    """3D ribcage-centered pectoral & clavicle crescent collar (`arc = 0.24*pi .. 1.76*pi`, `role='band'`) staying
+    strictly below `core.TOP - 0.015`, hugging both Male & Female shoulders snugly without lateral spikes, dipping
+    cleanly below `Mod.head_lizard_jaw` at the sternum, and keeping dorsal `crest_neck` wide open!"""
+    chest_bvh, chest_pts, chest_tree = _get_saurian_chest_surface(core.BODY_ID)
+    R_s = max(int(rows), 9)
+    C_s = 42
+    angs = np.linspace(0.24 * math.pi, 1.76 * math.pi, C_s)
+
+    c_origin = spine_at(core.SHOULDER - 0.042)
+    z_grid_cap = core.TOP - 0.020
+    base_clr = max(float(ease), 0.022)
+    x_acromion = abs(float(J("LeftArm")[0])) - 0.014
+    drop_scale = min(1.12, max(0.82, float(drop) / 0.100))
+
+    Q = np.zeros((R_s, C_s, 3), dtype=np.float64)
+    U_ray = np.zeros((R_s, C_s, 3), dtype=np.float64)
     for r_i in range(R_s):
         u_r = r_i / float(max(R_s - 1, 1))
-        x_cap = 0.092 + (x_acromion - 0.092) * (u_r ** 0.75)
-        clr = max(float(ease), 0.025) + 0.003 * math.sin(math.pi * u_r)
+        clr = base_clr + 0.0020 * math.sin(math.pi * u_r)
+        for c_i, an in enumerate(angs):
+            w_front = max(0.0, -math.cos(an)) ** 2.0
+            w_back = max(0.0, math.cos(an)) ** 2.0
+            w_lat = abs(math.sin(an)) ** 1.6
+            w_sum = max(w_front + w_back + w_lat, 1e-6)
+            wf, wb, wl = w_front / w_sum, w_back / w_sum, w_lat / w_sum
+
+            el_in = 0.42 * wf + 0.80 * wl + 0.58 * wb
+            el_span = (0.52 * wf + 0.30 * wl + 0.42 * wb) * drop_scale
+            el = el_in - u_r * el_span
+
+            d_3d = np.array([
+                math.cos(el) * math.sin(an),
+                math.cos(el) * math.cos(an),
+                math.sin(el),
+            ], dtype=np.float64)
+            d_3d /= max(float(np.linalg.norm(d_3d)), 1e-9)
+            U_ray[r_i, c_i] = d_3d
+
+            h_hit = first_hit(c_origin, d_3d, maxd=0.30, bvh=chest_bvh)
+            r_surf = float(h_hit) if (h_hit is not None and 0.055 < h_hit < 0.25) else 0.105
+            p_probe = c_origin + d_3d * r_surf
+            d_nn, i_nn = chest_tree.query(p_probe, k=min(28, len(chest_pts)))
+            nb = chest_pts[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.065]]
+            if len(nb):
+                nb_v = nb - c_origin[None, :]
+                nb_L = np.linalg.norm(nb_v, axis=1)
+                cone = (nb_v @ d_3d) / np.maximum(nb_L, 1e-6) >= math.cos(0.28)
+                if cone.any():
+                    r_surf = max(r_surf, float((nb_v[cone] @ d_3d).max()))
+
+            pt_cur = c_origin + d_3d * (r_surf + clr)
+            if abs(pt_cur[0]) > x_acromion:
+                scale_x = x_acromion / abs(pt_cur[0])
+                pt_cur[0] *= scale_x
+            pt_cur[2] = min(pt_cur[2], z_grid_cap)
+            Q[r_i, c_i] = pt_cur
+
+    # Smooth 2 passes across columns & rows, then re-verify 3D radial clearance along `U_ray` (never horizontal XY!)
+    for _ in range(2):
+        Q[:, 1:-1, :] = 0.50 * Q[:, 1:-1, :] + 0.25 * (Q[:, :-2, :] + Q[:, 2:, :])
+        Q[1:-1, :, :] = 0.60 * Q[1:-1, :, :] + 0.20 * (Q[:-2, :, :] + Q[2:, :, :])
+
+    for r_i in range(R_s):
+        u_r = r_i / float(max(R_s - 1, 1))
+        clr = base_clr + 0.0020 * math.sin(math.pi * u_r)
         for c_i in range(C_s):
-            px, py, pz = float(Q[r_i, c_i, 0]), float(Q[r_i, c_i, 1]), float(Q[r_i, c_i, 2])
-            if abs(px) > x_cap:
-                px = math.copysign(x_cap, px)
-                Q[r_i, c_i, 0] = px
-            if abs(px) >= 0.048 and pz >= core.SHOULDER - 0.045:
-                hd = first_hit(np.array([px, py, core.TOP + 0.14]), np.array([0.0, 0.0, -1.0]), maxd=0.34, bvh=core.BVH_T)
-                if hd is not None:
-                    pz = max(pz, (core.TOP + 0.14 - float(hd)) + clr)
-                    Q[r_i, c_i, 2] = pz
-            c2 = spine_at(min(pz, core.TOP))[:2]
-            c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.024)], dtype=np.float64)
-            v_out = Q[r_i, c_i] - c_ref
-            L_out = float(np.linalg.norm(v_out))
-            if L_out > 1e-6:
-                u_out = v_out / L_out
-                d_nn, i_nn = b_tree.query(Q[r_i, c_i], k=min(40, len(bare_surf)))
-                nb = bare_surf[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.10]]
-                if len(nb):
-                    nb_v = nb - c_ref[None, :]
-                    nb_L = np.linalg.norm(nb_v, axis=1)
-                    ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.38)
-                    if ok.any():
-                        req_L = float((nb_v[ok] @ u_out).max()) + clr
-                        if req_L > L_out:
-                            Q[r_i, c_i] = c_ref + u_out * req_L
-    # Solidify into a crisp 3.8mm cast-bronze/lacquer/chitin crescent collar while preserving exact fabric
-    pt = pf.solidify_plate_grid(name, Q, dict(paint), thick=0.0038, rim_lip=0.0016, role="band", no_conform=True)
+            v_cur = Q[r_i, c_i] - c_origin
+            L_cur = float(np.linalg.norm(v_cur))
+            if L_cur <= 1e-6:
+                continue
+            u_d = v_cur / L_cur
+            h_hit = first_hit(c_origin, u_d, maxd=0.30, bvh=chest_bvh)
+            r_req = (float(h_hit) + clr) if (h_hit is not None and 0.055 < h_hit < 0.25) else L_cur
+            d_nn, i_nn = chest_tree.query(Q[r_i, c_i], k=min(24, len(chest_pts)))
+            nb = chest_pts[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.055]]
+            if len(nb):
+                nb_v = nb - c_origin[None, :]
+                nb_L = np.linalg.norm(nb_v, axis=1)
+                cone = (nb_v @ u_d) / np.maximum(nb_L, 1e-6) >= math.cos(0.26)
+                if cone.any():
+                    r_req = max(r_req, float((nb_v[cone] @ u_d).max()) + clr)
+            if r_req > L_cur:
+                Q[r_i, c_i] = c_origin + u_d * r_req
+            if abs(float(Q[r_i, c_i, 0])) > x_acromion:
+                Q[r_i, c_i, 0] = math.copysign(x_acromion, float(Q[r_i, c_i, 0]))
+            Q[r_i, c_i, 2] = min(float(Q[r_i, c_i, 2]), z_grid_cap)
+
+    pt = pf.solidify_plate_grid(
+        name, Q, dict(paint), ref_origin=c_origin, thick=0.0038, rim_lip=0.0014, role="band", no_conform=True
+    )
+    pt.P[..., 2] = np.minimum(pt.P[..., 2], core.TOP - 0.015)
     pt.paint = dict(paint)
     return pt
 
@@ -492,10 +566,10 @@ def _cervical_slotted_cuirass(
     ease: float = 0.029,
     keel: float = 0.016,
 ) -> List[Part]:
-    """Sculpted 3D cast-bronze / urushi cuirass dipping at dorsal cervical spine (`an ~ 0`) to preserve `crest_neck`!"""
+    """Sculpted 3D cast-bronze / urushi cuirass dipping at dorsal cervical spine (`crest_neck`) and anterior throat (`jaw`)!"""
     cuir = garmor.cuirass_plate(
         gid, dict(plate_paint), trim_paint=dict(trim_paint), style=style,
-        z_top=core.TOP - 0.028, z_bot=core.WAIST - 0.056,
+        z_top=core.TOP - 0.036, z_bot=core.WAIST - 0.056,
         ease=ease, keel=keel, faulds=0, open_torso=True,
     )
     _restore_paint(cuir, plate_paint)
@@ -503,12 +577,44 @@ def _cervical_slotted_cuirass(
     C_cnt = P_c.shape[1]
     angs = np.linspace(0.0, 2.0 * math.pi, C_cnt, endpoint=False)
     back_cerv = np.maximum(0.0, np.cos(angs)) ** 3.2
-    for r_sh in range(min(5, P_c.shape[0])):
-        sh_m = np.abs(P_c[r_sh, :, 0]) >= 0.055
-        P_c[r_sh, sh_m, 2] += 0.012 * (1.0 - 0.20 * r_sh)
-        # Carve smooth dorsal cervical V-scoop so `Mod.head_lizard_crest_neck` never clips upper backplate
-        P_c[r_sh, :, 2] -= 0.024 * (1.0 - r_sh / 5.0) * back_cerv
+    front_throat = np.maximum(0.0, -np.cos(angs)) ** 2.6
+    z_cuir_cap = core.TOP - 0.018
+    for r_sh in range(min(6, P_c.shape[0])):
+        fade = 1.0 - (r_sh / 6.0)
+        # Carve smooth dorsal cervical V-scoop (`crest_neck`) and anterior sternal U-scoop (`Mod.head_lizard_jaw`)
+        P_c[r_sh, :, 2] -= (0.026 * back_cerv + 0.016 * front_throat) * fade
+        P_c[r_sh, :, 2] = np.minimum(P_c[r_sh, :, 2], z_cuir_cap - 0.0025 * r_sh)
+    P_c[..., 2] = np.minimum(P_c[..., 2], z_cuir_cap)
     return cuir
+
+
+def _saurian_pauldrons(
+    gid: str,
+    sides: Sequence[str],
+    plate_paint: Dict[str, Any],
+    trim_paint: Dict[str, Any],
+    lames: int = 3,
+    haute_piece: bool = False,
+    ease: float = 0.025,
+) -> List[Part]:
+    """Articulated saurian bronze/urushi pauldrons with outward-canting low stop-ribs staying strictly below `core.TOP - 0.018`."""
+    out: List[Part] = []
+    z_pld_cap = core.TOP - 0.018
+    for s in sides:
+        pts = garmor.articulated_pauldron(gid, s, dict(plate_paint), trim_paint=dict(trim_paint), lames=lames, haute_piece=haute_piece, ease=ease)
+        _restore_paint(pts, plate_paint)
+        for p in pts:
+            if "hautepiece" in (p.name or "").lower():
+                # Flare low shoulder guard slightly outward over deltoid cop instead of inward toward reptile jaw
+                s_out = 1.0 if s == L else -1.0
+                base_row = p.P[0].copy()
+                for ri, frac in enumerate((0.0, 0.35, 0.72, 1.0)):
+                    p.P[ri, :, 0] = base_row[:, 0] + s_out * 0.005 * frac
+                    p.P[ri, :, 2] = np.minimum(base_row[:, 2] + 0.014 * frac, z_pld_cap)
+            else:
+                p.P[..., 2] = np.minimum(p.P[..., 2], z_pld_cap)
+        out.extend(pts)
+    return out
 
 
 def _proud_liz_belt(name: str, z_bot: float, z_top: float, paint: Dict[str, Any], host_parts: Any, clearance: float = 0.0085, sacral_arch: float = 0.018) -> Part:
@@ -552,55 +658,94 @@ def _proud_liz_belt(name: str, z_bot: float, z_top: float, paint: Dict[str, Any]
 
 
 def _proud_liz_band(name: str, paint: Dict[str, Any], host_parts: Any = None, high: float = math.pi * 0.45, width: float = 0.054, clearance: float = 0.010, skin_clearance: float = 0.022) -> Part:
-    s = band(name, core.WAIST - 0.014, core.SHOULDER + 0.016, width, 0.028, dict(paint), high=high, rows=9, n=72)
-    body_pts = core.CO[(~core.ARM) & (core.CO[:, 2] >= core.WAIST - 0.06) & (core.CO[:, 2] <= core.TOP + 0.04) & (np.abs(core.CO[:, 0]) <= 0.185)]
-    body_tree = cKDTree(body_pts)
+    """Diagonal chest bandolier / harness strap seated smoothly over `_dorsal_open_collar` (`z_max <= core.TOP - 0.016`)!"""
+    chest_bvh, body_pts, body_tree = _get_saurian_chest_surface(core.BODY_ID)
+    x_arm = abs(float(J("LeftArm")[0]))
+    w_scale = min(1.05, max(0.76, x_arm / 0.190))
+    x_waist_lim = 0.146 * w_scale
+    x_clav_lim = 0.104 * w_scale
+    z_band_high = min(core.SHOULDER + 0.016, core.TOP - 0.072)
+    z_band_cap = core.TOP - 0.018
+    s = band(name, core.WAIST - 0.014, z_band_high, width * w_scale, 0.024, dict(paint), high=high, rows=9, n=72)
     host_surf = _dense_surface_pts(host_parts) if host_parts else None
     host_tree = cKDTree(host_surf) if (host_surf is not None and len(host_surf)) else None
     R_s, C_s = s.P.shape[:2]
     for r_i in range(R_s):
-        bolster = 0.0028 * math.sin(math.pi * r_i / max(R_s - 1, 1))
+        bolster = 0.0024 * math.sin(math.pi * r_i / max(R_s - 1, 1))
         for c_i in range(C_s):
-            px, py, pz = float(s.P[r_i, c_i, 0]), float(s.P[r_i, c_i, 1]), float(s.P[r_i, c_i, 2])
+            px, py, pz = float(s.P[r_i, c_i, 0]), float(s.P[r_i, c_i, 1]), min(float(s.P[r_i, c_i, 2]), z_band_cap)
             u_sh = min(1.0, max(0.0, (pz - core.WAIST) / max(0.05, (core.TOP - 0.04) - core.WAIST)))
-            x_lim = (1.0 - u_sh) * 0.146 + u_sh * 0.108
+            x_lim = (1.0 - u_sh) * x_waist_lim + u_sh * x_clav_lim
             if abs(px) > x_lim:
                 px = math.copysign(x_lim, px)
-                s.P[r_i, c_i, 0] = px
-            if pz >= core.SHOULDER - 0.040 and abs(px) >= 0.052:
-                hd_sh = first_hit(np.array([px, py, core.TOP + 0.14]), np.array([0.0, 0.0, -1.0]), maxd=0.34, bvh=core.BVH_T)
-                if hd_sh is not None:
-                    pz = max(pz, (core.TOP + 0.14 - float(hd_sh)) + skin_clearance + bolster)
-                    s.P[r_i, c_i, 2] = pz
-            c_sp = spine_at(min(pz, core.TOP))
+            c_sp = spine_at(pz)
             c2 = c_sp[:2]
-            c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.018)])
+            dy_rel = py - float(c2[1])
+            if pz >= core.SHOULDER - 0.040 and abs(px) >= 0.072 * w_scale and abs(dy_rel) <= 0.058:
+                hd_sh = first_hit(np.array([px, py, core.TOP - 0.008]), np.array([0.0, 0.0, -1.0]), maxd=0.24, bvh=chest_bvh)
+                if hd_sh is not None:
+                    pz = min(max(pz, (core.TOP - 0.008 - float(hd_sh)) + skin_clearance + bolster), z_band_cap)
+            s.P[r_i, c_i] = [px, py, pz]
+            c_ref = spine_at(min(pz, core.SHOULDER - 0.038))
             v_out = s.P[r_i, c_i] - c_ref
             L_out = float(np.linalg.norm(v_out))
             if L_out > 1e-6:
                 u_out = v_out / L_out
-                h_ray = first_hit(c_ref, u_out, bvh=core.BVH_T)
-                proj_skin = float(h_ray) if (h_ray is not None and h_ray < 0.26) else 0.0
-                d_b, i_b = body_tree.query(s.P[r_i, c_i], k=min(32, len(body_pts)))
-                nb_b = body_pts[np.atleast_1d(i_b)[np.atleast_1d(d_b) <= 0.080]]
+                h_ray = first_hit(c_ref, u_out, maxd=0.28, bvh=chest_bvh)
+                proj_skin = float(h_ray) if (h_ray is not None and h_ray < 0.25) else 0.0
+                d_b, i_b = body_tree.query(s.P[r_i, c_i], k=min(28, len(body_pts)))
+                nb_b = body_pts[np.atleast_1d(i_b)[np.atleast_1d(d_b) <= 0.065]]
                 if len(nb_b):
                     nb_v = nb_b - c_ref[None, :]
                     nb_L = np.linalg.norm(nb_v, axis=1)
-                    ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.38)
+                    ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.32)
                     if ok.any():
                         proj_skin = max(proj_skin, float((nb_v[ok] @ u_out).max()))
                 req = (proj_skin + skin_clearance + bolster) if proj_skin > 0.02 else L_out
                 if host_tree is not None:
-                    d_h, i_h = host_tree.query(s.P[r_i, c_i], k=min(32, len(host_surf)))
-                    nb_h = host_surf[np.atleast_1d(i_h)[np.atleast_1d(d_h) <= 0.075]]
+                    d_h, i_h = host_tree.query(s.P[r_i, c_i], k=min(28, len(host_surf)))
+                    nb_h = host_surf[np.atleast_1d(i_h)[np.atleast_1d(d_h) <= 0.055]]
                     if len(nb_h):
                         nh_v = nb_h - c_ref[None, :]
                         nh_L = np.linalg.norm(nh_v, axis=1)
-                        ok_h = ((nh_v @ u_out) / np.maximum(nh_L, 1e-6)) >= math.cos(0.36)
+                        ok_h = ((nh_v @ u_out) / np.maximum(nh_L, 1e-6)) >= math.cos(0.30)
                         if ok_h.any():
                             req = max(req, float((nh_v[ok_h] @ u_out).max()) + clearance + bolster)
                 if req > 0.02:
-                    s.P[r_i, c_i] = c_ref + u_out * req
+                    p_new = c_ref + u_out * req
+                    p_new[2] = min(float(p_new[2]), z_band_cap)
+                    s.P[r_i, c_i] = p_new
+
+    # Periodic column smoothing along closed diagonal loop + final 3D cone skin/host clearance check
+    for _ in range(2):
+        s.P = 0.56 * s.P + 0.22 * (np.roll(s.P, 1, axis=1) + np.roll(s.P, -1, axis=1))
+    for r_i in range(R_s):
+        bolster = 0.0024 * math.sin(math.pi * r_i / max(R_s - 1, 1))
+        for c_i in range(C_s):
+            pz = min(float(s.P[r_i, c_i, 2]), z_band_cap)
+            s.P[r_i, c_i, 2] = pz
+            c_ref = spine_at(min(pz, core.SHOULDER - 0.038))
+            v_out = s.P[r_i, c_i] - c_ref
+            L_out = float(np.linalg.norm(v_out))
+            if L_out > 1e-6:
+                u_out = v_out / L_out
+                req = L_out
+                h_ray = first_hit(c_ref, u_out, maxd=0.28, bvh=chest_bvh)
+                if h_ray is not None and h_ray < 0.25:
+                    req = max(req, float(h_ray) + skin_clearance + bolster)
+                if host_tree is not None:
+                    d_h, i_h = host_tree.query(s.P[r_i, c_i], k=min(20, len(host_surf)))
+                    nb_h = host_surf[np.atleast_1d(i_h)[np.atleast_1d(d_h) <= 0.048]]
+                    if len(nb_h):
+                        nh_v = nb_h - c_ref[None, :]
+                        nh_L = np.linalg.norm(nh_v, axis=1)
+                        ok_h = ((nh_v @ u_out) / np.maximum(nh_L, 1e-6)) >= math.cos(0.28)
+                        if ok_h.any():
+                            req = max(req, float((nh_v[ok_h] @ u_out).max()) + clearance + bolster)
+                if req > L_out:
+                    p_new = c_ref + u_out * req
+                    p_new[2] = min(float(p_new[2]), z_band_cap)
+                    s.P[r_i, c_i] = p_new
     s.role = "band"
     s.no_conform = True
     return s
@@ -752,6 +897,122 @@ def _lock_dorsal(parts: Sequence[Any]) -> List[Part]:
     return flat
 
 
+def _scrub_torso_cranial_weights(glb_path: Path, gid: str) -> None:
+    """Explicitly scrub 100% of `Head*` bone weights (`<= 0.000`) and cap `Neck*` weights (`<= 0.095 <= 0.12`),
+    redistributing freed weight smoothly onto `Spine2` + `LeftShoulder` / `RightShoulder` so `mod_head_lizard`
+    snout/jaw scaling and beast posture can NEVER pull torso/shoulder geometry toward the lizard face or eyes!"""
+    raw_glb = glb_path.read_bytes()
+    j, buf = glbio.read_glb(raw_glb)
+    bin_mut = bytearray(buf)
+
+    skin = j["skins"][0]
+    joint_names = [j["nodes"][ni].get("name", "").split(":")[-1] for ni in skin["joints"]]
+    n_joints = len(joint_names)
+    head_ids = [idx for idx, nm in enumerate(joint_names) if nm == "Head" or nm.startswith("Head")]
+    neck_ids = [idx for idx, nm in enumerate(joint_names) if nm == "Neck" or nm.startswith("Neck")]
+    sp2_id = joint_names.index("Spine2")
+    lsh_id = joint_names.index("LeftShoulder")
+    rsh_id = joint_names.index("RightShoulder")
+
+    z_lim = float(core.TOP - 0.010)
+    for m_obj in j["meshes"]:
+        for pr in m_obj["primitives"]:
+            at = pr["attributes"]
+            P_gl = glbio.accessor(j, buf, at["POSITION"]).astype(np.float64)
+            y_max_gl = float(P_gl[:, 1].max())
+            assert y_max_gl <= z_lim + 1e-4, (
+                f"{gid} ({core.BODY_ID}) torso/shoulder y_max={y_max_gl:.4f} exceeds core.TOP-0.010 ({z_lim:.4f})!"
+            )
+
+            j_acc = j["accessors"][at["JOINTS_0"]]
+            w_acc = j["accessors"][at["WEIGHTS_0"]]
+            J0 = glbio.accessor(j, buf, at["JOINTS_0"]).astype(np.int32)
+            W0_raw = glbio.accessor(j, buf, at["WEIGHTS_0"]).astype(np.float64)
+            W0 = (W0_raw / 255.0) if (w_acc.get("componentType") == 5121 and w_acc.get("normalized")) else W0_raw
+
+            n_v = len(P_gl)
+            W_dense = np.zeros((n_v, n_joints), dtype=np.float64)
+            rows_idx = np.arange(n_v)[:, None]
+            np.add.at(W_dense, (rows_idx, J0), W0)
+
+            freed = np.zeros(n_v, dtype=np.float64)
+            if head_ids:
+                freed += W_dense[:, head_ids].sum(axis=1)
+                W_dense[:, head_ids] = 0.0
+            for nk_i in neck_ids:
+                w_nk = W_dense[:, nk_i]
+                # Smooth C^inf attenuation <= w_nk everywhere and strictly < 0.095 (<= 24/255 = 0.0941 <= 0.12)
+                w_nk_new = 0.095 * np.tanh(w_nk / 0.25)
+                freed += np.maximum(0.0, w_nk - w_nk_new)
+                W_dense[:, nk_i] = w_nk_new
+
+            has_freed = freed > 1e-9
+            if has_freed.any():
+                u_lat = np.clip((np.abs(P_gl[:, 0]) - 0.055) / 0.080, 0.0, 1.0)
+                f_sh = 0.38 * (u_lat * u_lat * (3.0 - 2.0 * u_lat))
+                W_dense[:, sp2_id] += freed * (1.0 - f_sh)
+                left_m = P_gl[:, 0] >= 0.0
+                W_dense[left_m, lsh_id] += freed[left_m] * f_sh[left_m]
+                W_dense[~left_m, rsh_id] += freed[~left_m] * f_sh[~left_m]
+
+            top_j = np.argsort(-W_dense, axis=1)[:, :4]
+            top_w = np.take_along_axis(W_dense, top_j, axis=1)
+            w_sum = np.maximum(top_w.sum(axis=1, keepdims=True), 1e-9)
+            top_w = np.clip(top_w / w_sum, 0.0, 1.0)
+
+            W_u8 = np.clip(np.rint(top_w * 255.0), 0, 255).astype(np.int32)
+            # Hard-cap any quantized Neck slot at <= 25/255 (0.0980 <= 0.12) and Head slot at 0
+            if head_ids:
+                hm = np.isin(top_j, head_ids)
+                if hm.any():
+                    W_u8[hm] = 0
+            if neck_ids:
+                nm_mask = np.isin(top_j, neck_ids) & (W_u8 > 25)
+                if nm_mask.any():
+                    W_u8[nm_mask] = 25
+            diff_w = 255 - W_u8.sum(axis=1)
+            # Add residual rounding delta to highest non-Neck/non-Head slot (or slot 0 if needed)
+            non_cerv = ~(np.isin(top_j, head_ids + neck_ids))
+            score_slot = np.where(non_cerv, W_u8 + 1000, -1)
+            best_col = np.argmax(score_slot, axis=1)
+            no_non_cerv = score_slot[np.arange(n_v), best_col] < 0
+            if no_non_cerv.any():
+                top_j[no_non_cerv, 0] = sp2_id
+                best_col[no_non_cerv] = 0
+            W_u8[np.arange(n_v), best_col] = np.clip(W_u8[np.arange(n_v), best_col] + diff_w, 0, 255)
+            top_j[W_u8 == 0] = sp2_id
+
+            # Verify zero Head weight and Neck <= 0.12 post-quantization
+            if head_ids:
+                assert int((np.where(np.isin(top_j, head_ids), W_u8, 0).sum(axis=1) > 0).sum()) == 0
+            if neck_ids:
+                assert int((np.where(np.isin(top_j, neck_ids), W_u8, 0).sum(axis=1) > 30).sum()) == 0
+
+            j_bv = j["bufferViews"][j_acc["bufferView"]]
+            j_off = int(j_bv.get("byteOffset", 0) + j_acc.get("byteOffset", 0))
+            j_dtype = np.uint16 if j_acc["componentType"] == 5123 else np.uint8
+            j_bytes = np.ascontiguousarray(top_j.astype(j_dtype)).tobytes()
+            bin_mut[j_off:j_off + len(j_bytes)] = j_bytes
+
+            w_bv = j["bufferViews"][w_acc["bufferView"]]
+            w_off = int(w_bv.get("byteOffset", 0) + w_acc.get("byteOffset", 0))
+            if w_acc["componentType"] == 5121:
+                w_bytes = np.ascontiguousarray(W_u8.astype(np.uint8)).tobytes()
+            else:
+                w_bytes = np.ascontiguousarray((W_u8.astype(np.float32) / 255.0)).tobytes()
+            bin_mut[w_off:w_off + len(w_bytes)] = w_bytes
+
+    js_bytes = json.dumps(j, separators=(",", ":")).encode("utf-8")
+    js_bytes += b" " * ((-len(js_bytes)) % 4)
+    bin_bytes = bytes(bin_mut) + b"\0" * ((-len(bin_mut)) % 4)
+    out_glb = (
+        struct.pack("<III", 0x46546C67, 2, 28 + len(js_bytes) + len(bin_bytes))
+        + struct.pack("<II", len(js_bytes), 0x4E4F534A) + js_bytes
+        + struct.pack("<II", len(bin_bytes), 0x004E4942) + bin_bytes
+    )
+    glb_path.write_bytes(out_glb)
+
+
 def _lzn_compile(
     gid: str,
     label: str,
@@ -774,6 +1035,7 @@ def _lzn_compile(
 
     is_head = (slot == "head")
     is_torso = (slot == "torso")
+    is_shoulders = (slot == "shoulders")
     is_legs = (slot == "legs")
 
     ent = compile_godot_garment(
@@ -788,6 +1050,9 @@ def _lzn_compile(
         open_torso=True if is_torso else False,
     )
 
+    if is_torso or is_shoulders:
+        _scrub_torso_cranial_weights(GODOT_CHAR_DIR / ent["glb"], gid)
+
     if is_head:
         ent["fits_beast"] = True
         ent["covers_hair"] = True
@@ -795,9 +1060,12 @@ def _lzn_compile(
         assert "Human.lips" not in (ent.get("hide_parts") or []), f"{gid} must NOT hide Human.lips!"
     if is_torso:
         ent["open_torso"] = True
+        ent["fits_beast"] = True
         ent.pop("hide", None)
         if "hide_parts" in ent:
             ent["hide_parts"] = [hp for hp in ent["hide_parts"] if hp != "Human.nipple"]
+    if is_shoulders:
+        ent["fits_beast"] = True
     if is_legs:
         ent["legged"] = False
         ent["fits_beast"] = True
@@ -1115,8 +1383,7 @@ def build_lizardmen_for_sex(sex: str) -> List[Dict[str, Any]]:
     t6_cuir = _cervical_slotted_cuirass(f"lzn_{sex}_basilisk_cuir", p_verdigris, p_cast_brz, style="laminar", ease=0.029, keel=0.014)
     _tag_pbr(t6_cuir[0], pattern="lizardmen/leiwen", pat_albedo_mix=0.74)
     t6_belt = _proud_liz_belt(f"lzn_{sex}_basilisk_wb", core.WAIST - 0.045, core.WAIST + 0.024, p_cast_brz, t6_cuir)
-    t6_pld_r = garmor.articulated_pauldron(f"lzn_{sex}_basilisk_pld", R, p_cast_brz, trim_paint=p_verdigris, lames=3, haute_piece=False, ease=0.024)
-    _restore_paint(t6_pld_r, p_cast_brz)
+    t6_pld_r = _saurian_pauldrons(f"lzn_{sex}_basilisk_pld", (R,), p_cast_brz, p_verdigris, lames=3, haute_piece=False, ease=0.024)
     anch_t6, out_t6 = _anchor_on_part(t6_cuir[0], chest_front(core.CHEST + 0.015, 0.028), sink=0.002)
     t6_boss = blob(f"lzn_{sex}_basilisk_boss", anch_t6, (0.076, 0.024, 0.074), p_gilt_brz, n=14, rows=6, out=out_t6, role="trinket")
     entries.append(_lzn_compile(f"lzn_{sex}_basilisk_stalker_harness", "Basilisk Laminar Verdigris-Bronze Vanguard Cuirass", "torso",
@@ -1159,8 +1426,7 @@ def build_lizardmen_for_sex(sex: str) -> List[Dict[str, Any]]:
     t7_cuir = _cervical_slotted_cuirass(f"lzn_{sex}_ge_cuir", p_shang_lam, p_oxblood, style="lamellar", ease=0.030, keel=0.016)
     _tag_pbr(t7_cuir[0], pattern="lizardmen/shang-leiwen-lamellar", pat_albedo_mix=0.78)
     t7_belt = _proud_liz_belt(f"lzn_{sex}_ge_wb", core.WAIST - 0.045, core.WAIST + 0.024, p_oxblood, t7_cuir)
-    t7_plds = garmor.articulated_pauldrons(f"lzn_{sex}_ge_pld", p_shang_lam, trim_paint=p_gilt_brz, lames=3, haute_piece=False, ease=0.025)
-    _restore_paint(t7_plds, p_shang_lam)
+    t7_plds = _saurian_pauldrons(f"lzn_{sex}_ge_pld", (L, R), p_shang_lam, p_gilt_brz, lames=3, haute_piece=False, ease=0.025)
     _tag_pbr(t7_plds, pattern="lizardmen/shang-leiwen-lamellar", pat_albedo_mix=0.72)
     anch_t7, out_t7 = _anchor_on_part(t7_cuir[0], chest_front(core.CHEST + 0.015, 0.032), sink=0.002)
     t7_boss = blob(f"lzn_{sex}_ge_boss", anch_t7, (0.088, 0.026, 0.084), p_gilt_brz, n=16, rows=6, out=out_t7, role="trinket")
@@ -1211,8 +1477,7 @@ def build_lizardmen_for_sex(sex: str) -> List[Dict[str, Any]]:
     t8_cuir = _cervical_slotted_cuirass(f"lzn_{sex}_komodo_cuir", p_cast_brz, p_gilt_brz, style="lamellar", ease=0.031, keel=0.018)
     _tag_pbr(t8_cuir[0], pattern="lizardmen/shang-leiwen-lamellar", pat_albedo_mix=0.78)
     t8_belt = _proud_liz_belt(f"lzn_{sex}_komodo_wb", core.WAIST - 0.045, core.WAIST + 0.024, p_gilt_brz, t8_cuir)
-    t8_plds = garmor.articulated_pauldrons(f"lzn_{sex}_komodo_pld", p_cast_brz, trim_paint=p_gilt_brz, lames=3, haute_piece=True, ease=0.026)
-    _restore_paint(t8_plds, p_cast_brz)
+    t8_plds = _saurian_pauldrons(f"lzn_{sex}_komodo_pld", (L, R), p_cast_brz, p_gilt_brz, lames=3, haute_piece=True, ease=0.026)
     _tag_pbr(t8_plds, pattern="lizardmen/leiwen-b", pat_albedo_mix=0.72)
     anch_t8, out_t8 = _anchor_on_part(t8_cuir[0], chest_front(core.CHEST + 0.015, 0.034), sink=0.002)
     t8_mask = blob(f"lzn_{sex}_komodo_taotie", anch_t8, (0.096, 0.028, 0.092), p_gilt_brz, n=16, rows=6, out=out_t8, role="trinket")
@@ -1316,8 +1581,7 @@ def build_lizardmen_for_sex(sex: str) -> List[Dict[str, Any]]:
     t10_cuir = _cervical_slotted_cuirass(f"lzn_{sex}_reborn_cuir", p_ebon_urushi, p_gilt_brz, style="laminar", ease=0.030, keel=0.018)
     _tag_pbr(t10_cuir[0], pattern="lizardmen/spiral-eye", pat_albedo_mix=0.76)
     t10_belt = _proud_liz_belt(f"lzn_{sex}_reborn_wb", core.WAIST - 0.045, core.WAIST + 0.025, p_gilt_brz, t10_cuir)
-    t10_plds = garmor.articulated_pauldrons(f"lzn_{sex}_reborn_pld", p_gilt_brz, trim_paint=p_ebon_urushi, lames=4, haute_piece=True, ease=0.026)
-    _restore_paint(t10_plds, p_gilt_brz)
+    t10_plds = _saurian_pauldrons(f"lzn_{sex}_reborn_pld", (L, R), p_gilt_brz, p_ebon_urushi, lames=4, haute_piece=True, ease=0.026)
     _tag_pbr(t10_plds, pattern="lizardmen/leiwen", pat_albedo_mix=0.72)
     anch_t10, out_t10 = _anchor_on_part(t10_cuir[0], chest_front(core.CHEST + 0.015, 0.032), sink=0.002)
     t10_boss = blob(f"lzn_{sex}_reborn_coil_boss", anch_t10, (0.090, 0.028, 0.090), p_nephrite, n=16, rows=6, out=out_t10, role="trinket")

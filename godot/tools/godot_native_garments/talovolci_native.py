@@ -98,6 +98,13 @@ TLV_PALETTE_HEX: Dict[str, str] = {
     "tlv_aura_quartz":   "#6ed4d8",  # Iridescent Godstep volcanic aura-quartz cabochon
     "tlv_coral_inlay":   "#c84638",  # Agris-style red coral La Tène stud inlay
     "tlv_izani_porphyry":"#6e1d2a",  # Returning Izani Legion comandaros cloak crimson
+    "tlv_sarina_dun":    "#8c7555",  # Fulled highland dun-ochre chieftess riding wool
+    "tlv_sarina_dun_dk": "#5e4a33",  # Oiled dark oak-dun cap & boot leather
+    "tlv_sarina_white_fur":"#eee9dc",# Winter cloud-wolf / highland hare white fur trim
+    "tlv_sarina_linen":  "#e2dbc9",  # Bleached highland flax-linen wraps & pleated under-tunica
+    "tlv_sarina_crimson":"#a82620",  # Royal Vrivolci madder-crimson ringed sashes & piping
+    "tlv_sarina_woad_br":"#2e5b98",  # Bright Gaulish woad-blue lappet borders, clavi & arrow fletching
+    "tlv_sarina_quiver": "#6d462e",  # Tooled russet oxhide gorytos bow-case leather
 }
 
 TLV_PATTERNS: Dict[str, str] = {
@@ -863,6 +870,83 @@ def _lock_dorsal(parts: Sequence[Any]) -> List[Part]:
     return flat
 
 
+def _strip_non_head_jaw_bleed(glb_path: Path, slot: str) -> None:
+    """Guarantee strictly 0.0 `Head` bone weight on all non-`head` slots by transferring any residual neck-top `Head` weight to `Neck`."""
+    if slot == "head" or not glb_path.exists():
+        return
+    import struct
+    j, b_raw = _compiler.glbio.read_glb(glb_path.read_bytes())
+    if not j.get("skins"):
+        return
+    jnames = [j["nodes"][k].get("name", "").split(":")[-1] for k in j["skins"][0]["joints"]]
+    if "Head" not in jnames or "Neck" not in jnames:
+        return
+    head_i = jnames.index("Head")
+    neck_i = jnames.index("Neck")
+    at = j["meshes"][0]["primitives"][0]["attributes"]
+    if "JOINTS_0" not in at or "WEIGHTS_0" not in at:
+        return
+    JJ = _compiler.glbio.accessor(j, b_raw, at["JOINTS_0"]).copy()
+    WW_f = _compiler.glbio.accessor(j, b_raw, at["WEIGHTS_0"]).astype(np.float64)
+    mask = (JJ == head_i) & (WW_f > 1e-7)
+    if not mask.any():
+        return
+    for vi in np.nonzero(mask.any(axis=1))[0]:
+        hm = mask[vi]
+        w_move = float(WW_f[vi, hm].sum())
+        WW_f[vi, hm] = 0.0
+        JJ[vi, hm] = 0
+        nk_cols = np.nonzero((JJ[vi] == neck_i) & (WW_f[vi] > 1e-7))[0]
+        if len(nk_cols):
+            c0 = int(nk_cols[0])
+            WW_f[vi, c0] = WW_f[vi, c0] + w_move
+        else:
+            z_cols = np.nonzero(WW_f[vi] <= 1e-7)[0]
+            c0 = int(z_cols[0])
+            JJ[vi, c0] = neck_i
+            WW_f[vi, c0] = w_move
+        s_f = float(WW_f[vi].sum())
+        if s_f > 1e-9:
+            WW_f[vi] /= s_f
+
+    b_mut = bytearray(b_raw)
+    dtype_map = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+    # Pack JOINTS_0
+    acc_j = j["accessors"][at["JOINTS_0"]]
+    bv_j = j["bufferViews"][acc_j["bufferView"]]
+    raw_j = np.ascontiguousarray(JJ.astype(dtype_map[int(acc_j["componentType"])])).tobytes()
+    off_j = bv_j.get("byteOffset", 0) + acc_j.get("byteOffset", 0)
+    assert len(raw_j) <= bv_j["byteLength"]
+    b_mut[off_j:off_j + len(raw_j)] = raw_j
+
+    # Pack WEIGHTS_0 (glbio.accessor returns normalized [0..1] floats -> quantize back to exact-sum-255 u8 when componentType==5121!)
+    acc_w = j["accessors"][at["WEIGHTS_0"]]
+    bv_w = j["bufferViews"][acc_w["bufferView"]]
+    if int(acc_w["componentType"]) == 5121 and acc_w.get("normalized"):
+        W_i = np.clip(np.rint(np.clip(WW_f, 0.0, 1.0) * 255.0), 0, 255).astype(np.int32)
+        diff_w = 255 - W_i.sum(axis=1)
+        max_col = np.argmax(W_i, axis=1)
+        W_i[np.arange(len(W_i)), max_col] = np.clip(W_i[np.arange(len(W_i)), max_col] + diff_w, 0, 255)
+        raw_w = np.ascontiguousarray(W_i.astype(np.uint8)).tobytes()
+    else:
+        raw_w = np.ascontiguousarray(WW_f.astype(dtype_map[int(acc_w["componentType"])])).tobytes()
+    off_w = bv_w.get("byteOffset", 0) + acc_w.get("byteOffset", 0)
+    assert len(raw_w) <= bv_w["byteLength"]
+    b_mut[off_w:off_w + len(raw_w)] = raw_w
+    js_bytes = json.dumps(j, separators=(",", ":")).encode()
+    js_bytes += b" " * ((-len(js_bytes)) % 4)
+    bin_bytes = bytes(b_mut) + b"\0" * ((-len(b_mut)) % 4)
+    j["buffers"] = [{"byteLength": len(bin_bytes)}]
+    js_bytes = json.dumps(j, separators=(",", ":")).encode()
+    js_bytes += b" " * ((-len(js_bytes)) % 4)
+    out_glb = (
+        struct.pack("<III", 0x46546C67, 2, 28 + len(js_bytes) + len(bin_bytes))
+        + struct.pack("<II", len(js_bytes), 0x4E4F534A) + js_bytes
+        + struct.pack("<II", len(bin_bytes), 0x004E4942) + bin_bytes
+    )
+    glb_path.write_bytes(out_glb)
+
+
 def _tlv_compile(
     gid: str,
     label: str,
@@ -877,10 +961,12 @@ def _tlv_compile(
     ckpt_p = os.environ.get("KRATOR_GNAT_CKPT")
     body_id = core.BODY_ID
     out_dir = GODOT_CHAR_DIR / "pieces" / body_id
+    dst_glb = out_dir / f"{gid}.glb"
     if ckpt_p and Path(ckpt_p).exists():
         ck = json.loads(Path(ckpt_p).read_text(encoding="utf-8"))
         k_id = f"{body_id}:{gid}"
-        if k_id in ck and (out_dir / f"{gid}.glb").exists() and (out_dir / f"{gid}.gshapes.bin").exists():
+        if k_id in ck and dst_glb.exists() and (out_dir / f"{gid}.gshapes.bin").exists():
+            _strip_non_head_jaw_bleed(dst_glb, slot)
             return ck[k_id]
     res = compile_godot_garment(
         gid=gid,
@@ -893,6 +979,7 @@ def _tlv_compile(
         legged=legged,
         open_torso=open_torso,
     )
+    _strip_non_head_jaw_bleed(dst_glb, slot)
     if ckpt_p:
         ck = json.loads(Path(ckpt_p).read_text(encoding="utf-8")) if Path(ckpt_p).exists() else {}
         ck[f"{body_id}:{gid}"] = res
@@ -1380,11 +1467,1187 @@ def build_talovolci_for_sex(sex: str) -> List[Dict[str, Any]]:
     items.append(_build_sagum_cloak(f"tlv_{sex}_rix_mantle", "Spirladunon High-Rix Gold-Couched Clockwise-Triskele Royal Mantle",
                                     p_woad_stave, "talovolci/right-spiral-triskele", core.KNEE - 0.08))
 
+    # -------------------------------------------------------------------------------------------------------
+    # TIER 13 (HERO, 0.0 crowd share): `sarina_talovo_chieftess` — Sarina · Talovolci Gaulish Chieftess (`talovo`)
+    # -------------------------------------------------------------------------------------------------------
+    items.extend(_build_sarina_chieftess_for_sex(sex))
+
     return items
 
 
+def _sculpted_diamond_plaque(
+    name: str,
+    ctr: np.ndarray,
+    n_out: np.ndarray,
+    up_ax: np.ndarray,
+    dh: float,
+    dw: float,
+    paint: Any,
+    thick: float = 0.0085,
+    rigid_joint: Optional[str] = None,
+    role: Optional[str] = "band",
+) -> Part:
+    """Watertight 3D beveled diamond/lozenge repoussé plaque (`4`-ring stepped facet profile)."""
+    u_n = np.asarray(n_out, dtype=np.float64)
+    u_n /= max(float(np.linalg.norm(u_n)), 1e-9)
+    u_v = np.asarray(up_ax, dtype=np.float64) - u_n * float(np.dot(up_ax, n_out))
+    u_v /= max(float(np.linalg.norm(u_v)), 1e-9)
+    u_h = np.cross(u_v, u_n)
+    u_h /= max(float(np.linalg.norm(u_h)), 1e-9)
+    c0 = np.asarray(ctr, dtype=np.float64)
+    # 8-col rounded-corner diamond ring
+    dirs = [
+        (0.0, 1.0), (0.48, 0.52), (1.0, 0.0), (0.48, -0.52),
+        (0.0, -1.0), (-0.48, -0.52), (-1.0, 0.0), (-0.48, 0.52),
+    ]
+    Q_d = []
+    for rs, z_n in (
+        (0.03, thick * 0.95),
+        (0.54, thick * 0.92),
+        (0.86, thick * 0.72),
+        (1.00, thick * 0.25),
+        (0.96, -thick * 0.35),
+    ):
+        Q_d.append([c0 + u_h * (hx * dw * rs) + u_v * (vy * dh * rs) + u_n * z_n for hx, vy in dirs])
+    pt = Part(name, np.array(Q_d, dtype=np.float64), True, ["body"] * len(Q_d), paint, rigid_joint=rigid_joint, role=role)
+    pt.no_conform = True
+    return pt
+
+
+def _build_sarina_chieftess_for_sex(sex: str) -> List[Dict[str, Any]]:
+    """Build all 6 bespoke 1K PBR pieces for Sarina, Talovolci Gaulish Chieftess (`tlv_{sex}_sarina_*`)."""
+    out_items: List[Dict[str, Any]] = []
+    TOP, SHOULDER, CHEST, WAIST, CROTCH, KNEE, ANKLE = (
+        core.TOP, core.SHOULDER, core.CHEST, core.WAIST, core.CROTCH, core.KNEE, core.ANKLE
+    )
+
+    # Bespoke Gaulish Chieftess Palette & Material Mixes
+    p_gold = P("tlv_rix_gold", 0.018, [
+        B("top", 0.0, 0.012, "solid", "tlv_weld_yellow"),
+        B("bottom", 0.0, 0.012, "solid", "tlv_torc_bronze"),
+    ], fabric="metal.gold")
+    p_gold_spiral = P("tlv_rix_gold", 0.018, [
+        B("top", 0.0, 0.018, "tlv_spiral", "tlv_weld_yellow", "tlv_torc_bronze"),
+    ], panels=[PN(0.0, 1.0, "tlv_spiral", "tlv_rix_gold", "tlv_torc_bronze")], fabric="metal.gold")
+    p_bronze_rich = P("tlv_torc_bronze", 0.022, [
+        B("top", 0.0, 0.018, "solid", "tlv_rix_gold"),
+        B("bottom", 0.0, 0.018, "solid", "tlv_rix_gold"),
+    ], panels=[PN(0.05, 0.95, "tlv_spiral", "tlv_rix_gold", "tlv_torc_bronze")], fabric="metal.bronze")
+    p_white_fur = P("tlv_sarina_white_fur", 0.05, [
+        B("bottom", 0.0, 0.018, "solid", "tlv_cream_fleece"),
+    ], fabric="fur.wolf")
+    p_crimson = P("tlv_sarina_crimson", 0.05, [
+        B("bottom", 0.0, 0.032, "stripes_v", "tlv_madder_deep", "tlv_sarina_crimson"),
+    ], fabric="cloth.wool.fulled")
+    p_woad_pleat = P("tlv_sarina_woad_br", 0.05, [
+        B("top", 0.0, 0.022, "solid", "tlv_woad_indigo"),
+        B("bottom", 0.0, 0.022, "solid", "tlv_woad_indigo"),
+    ], fabric="cloth.weave.twill")
+    p_woad_clavus = P("tlv_sarina_woad_br", 0.04, [
+        B("top", 0.0, 0.015, "solid", "tlv_rix_gold"),
+        B("bottom", 0.0, 0.015, "solid", "tlv_rix_gold"),
+    ], panels=[
+        PN(0.00, 0.22, "solid", "tlv_woad_indigo", "tlv_woad_indigo"),
+        PN(0.22, 0.78, "stripes_h", "tlv_sarina_linen", "tlv_sarina_woad_br"),
+        PN(0.78, 1.00, "solid", "tlv_woad_indigo", "tlv_woad_indigo"),
+    ], fabric="cloth.weave.twill")
+    p_linen_pleat = P("tlv_sarina_linen", 0.05, [
+        B("bottom", 0.0, 0.024, "stripes_v", "tlv_cream_fleece", "tlv_sarina_linen"),
+    ], panels=[PN(0.0, 1.0, "stripes_v", "tlv_cream_fleece", "tlv_sarina_linen")], fabric="cloth.weave.twill")
+    p_oxhide_strap = P("tlv_oxhide_dark", 0.035, [
+        B("top", 0.0, 0.014, "solid", "tlv_rix_gold"),
+        B("bottom", 0.0, 0.014, "solid", "tlv_rix_gold"),
+    ], fabric="leather.cuir_bouilli")
+    p_quiver_hide = P("tlv_sarina_quiver", 0.04, [
+        B("top", 0.0, 0.035, "solid", "tlv_oxhide_dark"),
+        B("bottom", 0.0, 0.028, "solid", "tlv_rix_gold"),
+    ], fabric="leather.cuir_bouilli")
+    p_scabbard_woad = P("tlv_sarina_woad_br", 0.03, [
+        B("top", 0.0, 0.045, "solid", "tlv_rix_gold"),
+        B("bottom", 0.0, 0.055, "solid", "tlv_rix_gold"),
+    ], panels=[
+        PN(0.00, 0.14, "solid", "tlv_rix_gold", "tlv_rix_gold"),
+        PN(0.14, 0.86, "tlv_spiral", "tlv_sarina_woad_br", "tlv_woad_indigo"),
+        PN(0.86, 1.00, "solid", "tlv_rix_gold", "tlv_rix_gold"),
+    ], fabric="leather.polished")
+    p_fletch_woad = P("tlv_sarina_woad_br", 0.03, [
+        B("top", 0.0, 0.032, "solid", "tlv_sarina_linen"),
+    ], fabric="plumage.feathers.raptor")
+    p_arrow_wood = P("tlv_oak_tan", 0.04, fabric="leather.foundry.pigskin")
+    p_sarina_braccae = P("tlv_woad_blue", 0.08, [
+        B("bottom", 0.00, 0.055, "tlv_ogham", "tlv_madder_red", "tlv_cream_fleece"),
+        B("top", 0.00, 0.035, "tlv_spiral", "tlv_weld_yellow", "tlv_woad_indigo"),
+    ], panels=[PN(0.0, 1.0, "tlv_tartan", "tlv_weld_yellow", "tlv_woad_blue")], fabric="cloth.wool.fulled")
+
+    # =======================================================================================================
+    # 1. HEAD: `tlv_{sex}_sarina_winged_cap` — Winged Gaulish Chieftess Phrygian Cap, Fur Roll & Coin-Brow
+    # =======================================================================================================
+    gid_h = f"tlv_{sex}_sarina_winged_cap"
+    a_r, b_r, up_r, bk_r, _, _, f_eyes, _, _, _ = head_landmarks_exact()
+    a = np.array([0.0, float(a_r[1]), float(a_r[2])], dtype=np.float64)
+    b = np.array([0.0, float(b_r[1]), float(b_r[2])], dtype=np.float64)
+    up = np.array([0.0, float(up_r[1]), float(up_r[2])], dtype=np.float64)
+    up /= max(float(np.linalg.norm(up)), 1e-9)
+    bk = np.array([0.0, float(bk_r[1]), float(bk_r[2])], dtype=np.float64)
+    bk /= max(float(np.linalg.norm(bk)), 1e-9)
+    left = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+    h_span = max(0.18, float(np.linalg.norm(b - a)))
+    sc = h_span / 0.232
+
+    p_cap_gaul = P("tlv_sarina_dun", 0.06, [
+        B("top", 0.0, 0.045, "solid", "tlv_sarina_crimson"),
+        B("bottom", 0.0, 0.030, "solid", "tlv_sarina_dun_dk"),
+    ], panels=[
+        PN(0.06, 0.44, "tlv_tartan", "tlv_weld_yellow", "tlv_woad_blue"),
+        PN(0.465, 0.535, "tlv_spiral", "tlv_rix_gold", "tlv_sarina_woad_br"),
+        PN(0.56, 0.94, "tlv_tartan", "tlv_weld_yellow", "tlv_woad_blue"),
+    ], fabric="cloth.wool.fulled")
+
+    # 1A. High forward-nodding Phrygian-Gaulish soft war-cap (`rows=22, n=44`)
+    rows_c, n_c = 22, 44
+    angs_c = np.linspace(0.0, 2.0 * math.pi, n_c, endpoint=False)
+    ds_c = [bk * math.cos(an) + left * math.sin(an) for an in angs_c]
+    c_sph = a + (b - a) * 0.56
+    h_top_sk = first_hit(c_sph, up)
+    r_top_sk = (float(h_top_sk) if (h_top_sk is not None and 0.05 < h_top_sk < 0.18) else 0.110) + 0.019
+    f_brow_cap = max(float(f_eyes) + 0.12, 0.65)
+    f_low_cap = -0.06
+    ease_cap = 0.0192
+
+    rim_c = np.zeros((n_c, 3), dtype=np.float64)
+    r_eq_c = np.zeros(n_c, dtype=np.float64)
+    for j, (an, d_v) in enumerate(zip(angs_c, ds_c)):
+        he = first_hit(c_sph, d_v)
+        r_eq_c[j] = (float(he) if (he is not None and 0.045 < he < 0.16) else 0.096) + ease_cap
+        af = abs(an - math.pi)
+        w_f = (0.5 + 0.5 * math.cos(math.pi * af / (0.55 * math.pi))) ** 0.80 if af < 0.55 * math.pi else 0.0
+        f0_j = f_low_cap + (f_brow_cap - f_low_cap) * w_f
+        c_r0 = a + (b - a) * max(f0_j, 0.18)
+        h0 = first_hit(c_r0, d_v)
+        r0 = (float(h0) if (h0 is not None and 0.040 < h0 < 0.16) else (r_eq_c[j] - ease_cap)) + ease_cap
+        rim_c[j] = (a + (b - a) * f0_j) + d_v * r0
+
+    Q_cap = np.zeros((rows_c, n_c, 3), dtype=np.float64)
+    Q_cap[0] = rim_c
+    p_crown_base = c_sph + up * (r_top_sk * 0.58)
+    for ri in range(1, rows_c):
+        u_c = ri / float(rows_c - 1)
+        if u_c <= 0.38:
+            # Conform cleanly around lower/mid skull
+            t_l = u_c / 0.38
+            for j, (an, d_v) in enumerate(zip(angs_c, ds_c)):
+                p_mid = c_sph + d_v * (r_eq_c[j] * 0.96) + up * (r_top_sk * 0.52)
+                Q_cap[ri, j] = (1.0 - t_l) * rim_c[j] + t_l * p_mid
+        else:
+            # Rise and curl forward into an authentic Phrygian-Gaulish nodding peak
+            s_p = (u_c - 0.38) / 0.62
+            c_spine = (
+                p_crown_base
+                + up * (0.172 * sc * (math.sin(0.5 * math.pi * min(1.0, s_p * 1.08)) ** 0.84))
+                - bk * (0.106 * sc * (s_p ** 1.75))
+            )
+            taper = max(0.20, (1.0 - 0.78 * (s_p ** 1.12)))
+            pitch = 0.74 * (s_p ** 1.40)  # Tilt cross-section forward as peak nods
+            u_bk_t = bk * math.cos(pitch) + up * math.sin(pitch)
+            for j, an in enumerate(angs_c):
+                flute = 1.0 + 0.032 * math.cos(an * 6.0) * (1.0 - s_p * 0.6)
+                rx_p = r_eq_c[j] * 0.92 * taper * flute
+                ry_p = r_eq_c[j] * 0.98 * taper * flute
+                pt_raw = c_spine + u_bk_t * (math.cos(an) * ry_p) + left * (math.sin(an) * rx_p)
+                if s_p < 0.28:
+                    w_bl = s_p / 0.28
+                    p_mid = c_sph + ds_c[j] * (r_eq_c[j] * 0.96) + up * (r_top_sk * 0.52)
+                    pt_raw = (1.0 - w_bl) * p_mid + w_bl * pt_raw
+                Q_cap[ri, j] = pt_raw
+
+    cap_pt = _tag_pbr(
+        Part(gid_h + "_phrygian_cone", Q_cap, True, ["body"] * rows_c, p_cap_gaul, rigid_joint="Head"),
+        pattern="talovolci/gaulish-tartan", pat_albedo_mix=0.34,
+    )
+    cap_pt.no_conform = True
+    head_parts: List[Any] = [cap_pt]
+
+    # Raised 3D Woad-Blue & Gold-Piped Sagittal Front Stripe running up the front of the Phrygian cap
+    mid_j = n_c // 2  # an == pi (-bk front center)
+    fb_cols = [mid_j - 1, mid_j, mid_j + 1]
+    Q_fband = np.zeros((rows_c - 4, 3, 3), dtype=np.float64)
+    for idx_fb, ri_fb in enumerate(range(3, rows_c - 1)):
+        ctr_fb = Q_cap[ri_fb].mean(axis=0)
+        for cj_fb, col_c in enumerate(fb_cols):
+            dv_fb = Q_cap[ri_fb, col_c] - ctr_fb
+            dn_fb = max(float(np.linalg.norm(dv_fb)), 1e-6)
+            lift_fb = 0.0040 * sc if cj_fb == 1 else 0.0020 * sc
+            Q_fband[idx_fb, cj_fb] = ctr_fb + dv_fb * ((dn_fb + lift_fb) / dn_fb)
+    p_front_stripe = P("tlv_sarina_woad_br", 0.04, [], panels=[
+        PN(0.00, 0.20, "solid", "tlv_rix_gold", "tlv_rix_gold"),
+        PN(0.20, 0.80, "solid", "tlv_sarina_woad_br", "tlv_sarina_woad_br"),
+        PN(0.80, 1.00, "solid", "tlv_rix_gold", "tlv_rix_gold"),
+    ], fabric="cloth.weave.twill")
+    fband_pt = pf.solidify_plate_grid(gid_h + "_front_woad_stripe", Q_fband, p_front_stripe, ref_origin=c_sph, thick=0.0028 * sc, rim_lip=0.0010 * sc, rigid_joint="Head")
+    fband_pt.no_conform = True
+    head_parts.append(fband_pt)
+
+    # Forward-curling crimson collar & hammered gold bulb finial at the Phrygian apex
+    p_apex_ctr = Q_cap[-1].mean(axis=0)
+    d_apex = (-bk * 0.94 - up * 0.20)
+    d_apex /= np.linalg.norm(d_apex)
+    apex_col = rosette(gid_h + "_apex_crimson", p_apex_ctr - d_apex * (0.004 * sc), d_apex, left, 0.032 * sc, p_crimson, n=14, thick=0.017 * sc, rigid_joint="Head")
+    apex_gold = rosette(gid_h + "_apex_gold_finial", p_apex_ctr + d_apex * (0.009 * sc), d_apex, left, 0.027 * sc, p_gold, n=16, thick=0.024 * sc, rigid_joint="Head")
+    apex_col.no_conform = apex_gold.no_conform = True
+    head_parts.extend([apex_col, apex_gold])
+
+    # 1B. Plush White Highland Wolf/Hare Fur Brow-Roll + Crimson Upper Piping
+    fur_roll = crown_band(gid_h + "_fur_brow", p_white_fur, f0=0.635, f1=0.775, ease=0.0235, flare=0.005, rows=7, n=44)
+    R_fr = fur_roll.P.shape[0]
+    for ri in range(R_fr):
+        u_fr = ri / float(max(R_fr - 1, 1))
+        bolster = 0.0085 * math.sin(math.pi * u_fr)
+        ctr_fr = fur_roll.P[ri].mean(axis=0)
+        dv_fr = fur_roll.P[ri] - ctr_fr
+        dn_fr = np.maximum(np.linalg.norm(dv_fr, axis=1, keepdims=True), 1e-6)
+        fur_roll.P[ri] = ctr_fr + dv_fr * ((dn_fr + bolster) / dn_fr)
+    fur_roll.no_conform = True
+    _tag_pbr(fur_roll, fur="plush")
+    crimson_pipe = crown_band(gid_h + "_crimson_pipe", p_crimson, f0=0.765, f1=0.815, ease=0.0225, flare=0.002, rows=4, n=44)
+    crimson_pipe.no_conform = True
+    head_parts.extend([fur_roll, crimson_pipe])
+
+    # 1C. Pair of Sculpted 5-Feather 3D Repoussé Gold Gaulish Raven/Eagle Wings at Temples
+    for s_tag, sgn in (("L", 1.0), ("R", -1.0)):
+        p_w_root = a + (b - a) * 0.74 + left * (sgn * 0.096 * sc) - bk * (0.022 * sc)
+        # Sculpted gold wing-covert socket boss
+        sock = rosette(f"{gid_h}_wing_sock_{s_tag}", p_w_root, left * sgn - bk * 0.25, up, 0.022 * sc, p_gold_spiral, n=12, thick=0.011 * sc, rigid_joint="Head")
+        sock.no_conform = True
+        head_parts.append(sock)
+
+        # 5 overlapping 3D faceted golden primary-feather blades fanning upward & outward (authentic La Tène winged helm!)
+        feather_specs = [
+            (0.088, 0.092, 0.016, 0.015, 0.000),  # Top longest primary pinion
+            (0.082, 0.072, 0.024, 0.014, 0.007),
+            (0.074, 0.052, 0.030, 0.013, 0.014),
+            (0.064, 0.034, 0.034, 0.012, 0.020),
+            (0.052, 0.018, 0.036, 0.011, 0.026),  # Lowest covert pinion
+        ]
+        for kf, (lat_m, up_m, bk_m, w_f, z_drop) in enumerate(feather_specs):
+            p_f0 = p_w_root - up * (z_drop * sc) + bk * (0.004 * kf * sc)
+            f_dir = left * (sgn * lat_m * sc) + up * (up_m * sc) + bk * (bk_m * sc)
+            f_len = float(np.linalg.norm(f_dir))
+            u_fd = f_dir / max(f_len, 1e-9)
+            u_fn = np.cross(u_fd, up) * sgn
+            if np.linalg.norm(u_fn) < 1e-6:
+                u_fn = -bk
+            u_fn /= np.linalg.norm(u_fn)
+            u_fw = np.cross(u_fn, u_fd)
+            u_fw /= np.linalg.norm(u_fw)
+
+            R_fb = 6
+            Q_fb = np.zeros((R_fb, 4, 3), dtype=np.float64)
+            for r_f in range(R_fb):
+                uf = r_f / float(R_fb - 1)
+                tap_f = max(0.06, (1.0 - uf ** 1.25))
+                arch_c = p_f0 + u_fd * (f_len * uf) - bk * (0.006 * sc * math.sin(math.pi * uf))
+                hw_f = w_f * sc * (0.65 + 0.35 * math.sin(math.pi * min(1.0, uf * 1.2))) * (1.0 - 0.65 * (uf ** 2))
+                th_f = 0.0045 * sc * tap_f
+                Q_fb[r_f, 0] = arch_c + u_fw * hw_f
+                Q_fb[r_f, 1] = arch_c + u_fn * th_f
+                Q_fb[r_f, 2] = arch_c - u_fw * hw_f
+                Q_fb[r_f, 3] = arch_c - u_fn * th_f
+            fb_pt = Part(f"{gid_h}_wing_feather_{s_tag}_{kf}", Q_fb, True, ["body"] * R_fb, p_gold, rigid_joint="Head")
+            fb_pt.no_conform = True
+            head_parts.append(fb_pt)
+
+    # 1D. Central 3D Embossed Gold Diamond Brow-Plaque + Upper Arched Triskele Crest-Boss
+    idx_fr_front = int(np.argmin(fur_roll.P[R_fr // 2, :, 1]))
+    p_brow_front = np.array([0.0, float(fur_roll.P[R_fr // 2, idx_fr_front, 1]) - 0.004 * sc, float(fur_roll.P[R_fr // 2, idx_fr_front, 2])], dtype=np.float64)
+    brow_diam = _tag_pbr(
+        _sculpted_diamond_plaque(gid_h + "_brow_diamond", p_brow_front, -bk, up, 0.028 * sc, 0.038 * sc, p_gold_spiral, thick=0.009 * sc, rigid_joint="Head", role=None),
+        pattern="talovolci/right-spiral-triskele", pat_albedo_mix=0.32,
+    )
+    brow_gem = rosette(gid_h + "_brow_gem", p_brow_front - bk * (0.009 * sc), -bk, left, 0.011 * sc, p_gold, n=12, thick=0.006 * sc, rigid_joint="Head")
+    p_upper_boss = p_brow_front + up * (0.033 * sc) + bk * (0.005 * sc)
+    brow_upper = _tag_pbr(
+        rosette(gid_h + "_brow_triskele_boss", p_upper_boss, -bk + up * 0.15, left, 0.021 * sc, p_gold_spiral, n=16, thick=0.009 * sc, rigid_joint="Head"),
+        pattern="talovolci/right-spiral-triskele", pat_albedo_mix=0.38,
+    )
+    brow_gem.no_conform = brow_upper.no_conform = True
+    head_parts.extend([brow_diam, brow_gem, brow_upper])
+
+    # 1E. Row of 9 Dangling Golden Coin/Disc Brow-Pendilia (strictly above eye sightline -> covers_face=False!)
+    z_eye_safe = float((a + (b - a) * (float(f_eyes) + 0.052))[2])
+    coin_angs = np.linspace(math.pi - 0.24 * math.pi, math.pi + 0.24 * math.pi, 9)
+    for kc, an_c in enumerate(coin_angs):
+        j_near = int(round((an_c / (2.0 * math.pi)) * n_c)) % n_c
+        p_rim_bot = fur_roll.P[-1, j_near].copy()
+        alt_drop = 0.0025 * sc * (kc % 2)
+        p_coin = p_rim_bot - up * (0.0085 * sc + alt_drop) - bk * (0.003 * sc)
+        p_coin[2] = max(float(p_coin[2]), z_eye_safe)
+        d_out_c = bk * math.cos(an_c) + left * math.sin(an_c)
+        d_side_c = np.cross(up, d_out_c)
+        d_side_c /= max(float(np.linalg.norm(d_side_c)), 1e-9)
+        coin_pt = rosette(f"{gid_h}_brow_coin_{kc}", p_coin, d_out_c, d_side_c, 0.0074 * sc, p_gold, n=12, thick=0.0032 * sc, rigid_joint="Head")
+        coin_pt.no_conform = True
+        head_parts.append(coin_pt)
+
+    # 1F. Woad-Blue & Gaulish-Tartan Framed Shoulder-Veil / Cheek-Lappets (draping beside face & neck to shoulders!)
+    p_veil_gaul = P("tlv_woad_indigo", 0.06, [
+        B("bottom", 0.0, 0.048, "tlv_ogham", "tlv_rix_gold", "tlv_sarina_woad_br"),
+    ], panels=[
+        PN(0.00, 0.14, "solid", "tlv_sarina_woad_br", "tlv_sarina_woad_br"),
+        PN(0.14, 0.86, "tlv_tartan", "tlv_weld_yellow", "tlv_woad_indigo"),
+        PN(0.86, 1.00, "solid", "tlv_sarina_woad_br", "tlv_sarina_woad_br"),
+    ], fabric="cloth.wool.fulled")
+    R_v, C_v = 13, 31
+    v_angs = np.linspace(-0.48 * math.pi, 0.48 * math.pi, C_v)  # 0 = +bk rear, +/-0.48*pi = cheeks/jaw frame
+    z_veil_top = float((a + (b - a) * 0.65)[2])
+    z_veil_bot = TOP - 0.032
+    Q_veil = np.zeros((R_v, C_v, 3), dtype=np.float64)
+    for ri in range(R_v):
+        v_t = ri / float(R_v - 1)
+        zv = z_veil_top + (z_veil_bot - z_veil_top) * v_t
+        c_ax = np.array([0.0, float(a[1]), zv], dtype=np.float64)
+        flare_v = 0.048 * sc * (v_t ** 1.18)
+        for cj, an_v in enumerate(v_angs):
+            d_rv = bk * math.cos(an_v) + left * math.sin(an_v)
+            d_rv /= max(float(np.linalg.norm(d_rv)), 1e-9)
+            t_in = first_hit(c_ax + d_rv * 0.30, -d_rv, maxd=0.30, bvh=core.BVH)
+            r_sk = (0.30 - float(t_in)) if (t_in is not None and 0.042 < (0.30 - float(t_in)) < 0.180) else (0.092 * sc)
+            # Cheek-frame lappet drape forward beside jaw & flaring onto clavicles
+            edge_w = max(0.0, (abs(an_v) - 0.34 * math.pi) / (0.14 * math.pi))
+            fwd_frame = -bk * (0.030 * sc * edge_w * (0.30 + 0.70 * v_t))
+            Q_veil[ri, cj] = c_ax + d_rv * (r_sk + 0.022 * sc + flare_v) + fwd_frame
+
+    veil_pt = _tag_pbr(
+        pf.solidify_plate_grid(gid_h + "_tartan_veil", Q_veil, p_veil_gaul, ref_origin=a + (b - a) * 0.45, thick=0.0036 * sc, rim_lip=0.0014 * sc, rigid_joint="Head"),
+        pattern="talovolci/gaulish-tartan", pat_albedo_mix=0.44,
+    )
+    veil_pt.no_conform = True
+    head_parts.append(veil_pt)
+
+    # Raised 3D Woad-Blue & Gold-Piped Cheek-Lappet Trim Strips + Bottom Corner Gold Studs
+    p_lappet_blue = P("tlv_sarina_woad_br", 0.04, [
+        B("bottom", 0.0, 0.038, "solid", "tlv_rix_gold"),
+    ], panels=[
+        PN(0.00, 0.18, "solid", "tlv_rix_gold", "tlv_rix_gold"),
+        PN(0.18, 0.82, "solid", "tlv_sarina_woad_br", "tlv_sarina_woad_br"),
+        PN(0.82, 1.00, "solid", "tlv_rix_gold", "tlv_rix_gold"),
+    ], fabric="cloth.weave.twill")
+    for s_tag, cols_idx, sgn in (("R", [0, 1, 2, 3], -1.0), ("L", [C_v - 4, C_v - 3, C_v - 2, C_v - 1], 1.0)):
+        Q_lap = Q_veil[:, cols_idx, :].copy()
+        Q_lap += (left * (sgn * 0.0038 * sc) - bk * (0.0035 * sc))
+        lap_pt = pf.solidify_plate_grid(f"{gid_h}_lappet_border_{s_tag}", Q_lap, p_lappet_blue, ref_origin=a + (b - a) * 0.45, thick=0.0034 * sc, rim_lip=0.0012 * sc, rigid_joint="Head")
+        lap_pt.no_conform = True
+        head_parts.append(lap_pt)
+        stud_p = Q_lap[-1, 1 if sgn < 0 else 2] - bk * (0.003 * sc)
+        stud = rosette(f"{gid_h}_lappet_stud_{s_tag}", stud_p, left * sgn - bk * 0.6, up, 0.0075 * sc, p_gold, n=10, thick=0.004 * sc, rigid_joint="Head")
+        stud.no_conform = True
+        head_parts.append(stud)
+
+    out_items.append(_tlv_compile(
+        gid_h,
+        "Sarina's Winged Gaulish Chieftess Helm-Cap & Coin-Brow",
+        "head",
+        head_parts,
+        covers_hair=True,
+        covers_face=False,
+    ))
+
+    # =======================================================================================================
+    # 2. TORSO: `tlv_{sex}_sarina_gaulish_coat` — Gaulish-Tartan Coat, Lunula Torc-Gorget & Left-Hip Panoply
+    # =======================================================================================================
+    gid_t = f"tlv_{sex}_sarina_gaulish_coat"
+    z_top_safe = TOP - 0.014  # Strictly below jaw/neck boundary (0 Head bone weight!)
+
+    p_coat_upper = P("tlv_sarina_dun", 0.06, [
+        B("bottom", 0.0, 0.028, "tlv_ogham", "tlv_sarina_woad_br", "tlv_sarina_linen"),
+    ], panels=[
+        PN(0.00, 0.37, "tlv_tartan", "tlv_weld_yellow", "tlv_woad_blue"),
+        PN(0.37, 0.63, "tlv_tartan", "tlv_sarina_dun", "tlv_weld_deep"),
+        PN(0.63, 1.00, "tlv_tartan", "tlv_weld_yellow", "tlv_woad_blue"),
+    ], fabric="cloth.wool.fulled")
+
+    p_coat_sleeve = P("tlv_sarina_dun", 0.06, [
+        B("bottom", 0.00, 0.055, "stripes_h", "tlv_sarina_crimson", "tlv_sarina_woad_br"),
+        B("bottom", 0.42, 0.052, "tlv_ogham", "tlv_sarina_crimson", "tlv_sarina_woad_br"),
+    ], panels=[
+        PN(0.10, 0.90, "tlv_tartan", "tlv_sarina_dun", "tlv_woad_blue"),
+    ], fabric="cloth.wool.fulled")
+
+    # 2A. Single-wall upper coat trunk (`z <= TOP - 0.014`) + Riding sleeves + Armscye pre-expansion
+    trunk = _tag_pbr(
+        torso_tube(gid_t + "_trunk", z_top_safe, WAIST - 0.032, 0.021, p_coat_upper, ease_bottom=0.019, n=52, rows=18, hull_from=CHEST + 0.02),
+        pattern="talovolci/gaulish-tartan", pat_albedo_mix=0.40,
+    )
+    slvs: List[Part] = []
+    for side_s in (L, R):
+        a_j, e_j, h_j = J(side_s + "Arm"), J(side_s + "ForeArm"), J(side_s + "Hand")
+        sp = limb_tube(
+            f"{gid_t}_slv_{side_s[0]}", None, None, 0.0185, p_coat_sleeve, n=28, rows=15,
+            ease_end=0.0082, start_back=0.055, path=[a_j, e_j, e_j + (h_j - e_j) * 0.68],
+            bvh=core.BVH_A, rmax=0.140, role="sleeve", side=side_s[0],
+        )
+        # Gentle fuller riding-sleeve cut through bicep/elbow, tapering cleanly into archer wrist wraps
+        R_sl = sp.P.shape[0]
+        for ri in range(2, R_sl - 2):
+            u_sl = ri / float(R_sl - 1)
+            swell = 0.0085 * math.sin(math.pi * u_sl)
+            ctr_sl = sp.P[ri].mean(axis=0)
+            dv_sl = sp.P[ri] - ctr_sl
+            dn_sl = np.maximum(np.linalg.norm(dv_sl, axis=1, keepdims=True), 1e-6)
+            sp.P[ri] = ctr_sl + dv_sl * ((dn_sl + swell) / dn_sl)
+        _tag_pbr(sp, pattern="talovolci/gaulish-tartan", pat_albedo_mix=0.35)
+        slvs.append(sp)
+
+    _pre_expand_trunk_for_sleeves(trunk, slvs)
+
+    # Outer-sleeve Woad-Check Clavi + Thick 3D Solidified Plush White Highland Fur Diagonal Elbow/Forearm Trim
+    slv_trims: List[Part] = []
+    for sp in slvs:
+        s_ch = getattr(sp, "side", "L")
+        R_sl, C_sl = sp.P.shape[:2]
+        top_cols = []
+        for ri in range(1, min(10, R_sl)):
+            ctr_r = sp.P[ri].mean(axis=0)
+            rel_r = sp.P[ri] - ctr_r
+            score = rel_r[:, 2] - 0.45 * rel_r[:, 1]
+            c_best = int(np.argmax(score))
+            if not top_cols:
+                c_anchor = c_best
+            top_cols.append(c_anchor)
+        c_anc = top_cols[0]
+        cl_cols = [(c_anc + dc) % C_sl for dc in (-2, -1, 0, 1, 2)]
+        Q_aclav = np.zeros((9, 5, 3), dtype=np.float64)
+        for idx_r, ri in enumerate(range(1, 10)):
+            ctr_r = sp.P[ri].mean(axis=0)
+            for idx_c, cc in enumerate(cl_cols):
+                dv = sp.P[ri, cc] - ctr_r
+                dn = max(float(np.linalg.norm(dv)), 1e-6)
+                lift = 0.0046 if idx_c in (1, 2, 3) else 0.0020
+                Q_aclav[idx_r, idx_c] = ctr_r + dv * ((dn + lift) / dn)
+        aclav_pt = Part(f"{gid_t}_sleeve_clavus_{s_ch}", Q_aclav, False, ["body"] * 9, p_woad_clavus, role="sleeve", side=s_ch)
+        aclav_pt.is_arm = True
+        aclav_pt.no_conform = True
+        slv_trims.append(aclav_pt)
+
+        # Thick 3D solidified plush white wolf-fur diagonal welt sweeping across outer/under elbow & forearm (rows 6..14)
+        fur_rows_idx = list(range(6, R_sl))
+        Q_afur = np.zeros((len(fur_rows_idx), 9, 3), dtype=np.float64)
+        for idx_r, ri in enumerate(fur_rows_idx):
+            u_f = idx_r / float(max(len(fur_rows_idx) - 1, 1))
+            ctr_r = sp.P[ri].mean(axis=0)
+            rel_r = sp.P[ri] - ctr_r
+            # Sweep visibly across outer-front/under curve of elbow & forearm (-Y/+Z -> -Z/+Y)
+            target_dir = np.array([0.0, -0.35 + 0.85 * u_f, 0.65 - 1.35 * u_f], dtype=np.float64)
+            c_fur_mid = int(np.argmax(rel_r @ target_dir))
+            f_cols = [(c_fur_mid + dc) % C_sl for dc in range(-4, 5)]
+            for idx_c, cc in enumerate(f_cols):
+                dv = sp.P[ri, cc] - ctr_r
+                dn = max(float(np.linalg.norm(dv)), 1e-6)
+                prof_c = math.sin(math.pi * (idx_c / 8.0))
+                loft = 0.0040 + 0.0135 * prof_c * math.sin(math.pi * (0.10 + 0.82 * u_f))
+                Q_afur[idx_r, idx_c] = ctr_r + dv * ((dn + loft) / dn)
+        afur_pt = _tag_pbr(
+            pf.solidify_plate_grid(f"{gid_t}_sleeve_fur_{s_ch}", Q_afur, p_white_fur, ref_origin=sp.P.mean(axis=(0, 1)), thick=0.0085, rim_lip=0.0030),
+            fur="plush",
+        )
+        afur_pt.role = "sleeve"
+        afur_pt.side = s_ch
+        afur_pt.is_arm = True
+        afur_pt.no_conform = True
+        slv_trims.append(afur_pt)
+
+    # Twin Front-Chest Vertical Woad-and-Linen Checked Clavi Ribbons
+    chest_clavi: List[Part] = []
+    trunk_surf = _dense_surface_pts([trunk])
+    for sgn, tag in ((-1.0, "R"), (1.0, "L")):
+        x_cl = sgn * 0.056
+        zs_cl = np.linspace(TOP - 0.095, WAIST + 0.025, 9)
+        Q_ccl = np.zeros((len(zs_cl), 5, 3), dtype=np.float64)
+        hw_cl = 0.012
+        for ri, zc in enumerate(zs_cl):
+            yf = -0.135
+            if trunk_surf is not None:
+                mc = (np.abs(trunk_surf[:, 0] - x_cl) <= 0.022) & (np.abs(trunk_surf[:, 2] - zc) <= 0.024) & (trunk_surf[:, 1] < -0.02)
+                if mc.any():
+                    yf = float(np.percentile(trunk_surf[mc, 1], 6))
+            for cj, u_w in enumerate((-1.0, -0.5, 0.0, 0.5, 1.0)):
+                arch = 0.0040 if cj in (1, 2, 3) else 0.0015
+                Q_ccl[ri, cj] = [x_cl + u_w * hw_cl, yf - arch, zc]
+        ccl_pt = Part(f"{gid_t}_chest_clavus_{tag}", Q_ccl, False, ["body"] * len(zs_cl), p_woad_clavus, role="band")
+        ccl_pt.no_conform = True
+        chest_clavi.append(ccl_pt)
+
+    # 2B. Snug Woad-Blue Pleated Throat Scarf + Crimson-Bordered Woad V-Yoke + Wide Crescentic Gold Lunula & Throat Torc
+    R_ns, C_ns = 6, 40
+    ns_angs = np.linspace(0.0, 2.0 * math.pi, C_ns, endpoint=False)
+    Q_ns = np.zeros((R_ns, C_ns, 3), dtype=np.float64)
+    c_nk_top = spine_at(TOP - 0.012)
+    for ri in range(R_ns):
+        u_ns = ri / float(R_ns - 1)
+        z_ns = (TOP - 0.012) - 0.032 * u_ns
+        pleat_r = 0.0020 * math.sin(ri * 2.6)
+        for cj, an_ns in enumerate(ns_angs):
+            d_ns = np.array([math.sin(an_ns), math.cos(an_ns), 0.0])
+            h_ns = first_hit(c_nk_top, d_ns, bvh=core.BVH_T)
+            r_base_ns = min(max(float(h_ns) if h_ns is not None else 0.056, 0.052), 0.068)
+            r_ns = r_base_ns + 0.010 + 0.010 * u_ns + pleat_r
+            Q_ns[ri, cj] = [c_nk_top[0] + d_ns[0] * r_ns, c_nk_top[1] + d_ns[1] * r_ns, z_ns]
+    neck_scarf = Part(gid_t + "_neck_scarf", Q_ns, True, ["body"] * R_ns, p_woad_pleat, role="band")
+    neck_scarf.no_conform = True
+
+    p_vyoke = P("tlv_sarina_woad_br", 0.05, [
+        B("bottom", 0.00, 0.032, "solid", "tlv_sarina_crimson"),
+        B("top", 0.00, 0.016, "solid", "tlv_woad_indigo"),
+    ], fabric="cloth.wool.fulled")
+    v_yoke = _proud_shawl(gid_t + "_v_yoke", 0.102, p_vyoke, [trunk, *chest_clavi], drop=0.086, clearance=0.0095)
+    R_vy, C_vy = v_yoke.P.shape[:2]
+    vy_angs = np.linspace(0.0, 2.0 * math.pi, C_vy, endpoint=False)
+    for ri in range(R_vy):
+        u_vy = ri / float(max(R_vy - 1, 1))
+        for cj, an_vy in enumerate(vy_angs):
+            front_v = max(0.0, -math.cos(an_vy)) ** 1.6
+            v_yoke.P[ri, cj, 2] -= 0.042 * front_v * (u_vy ** 0.9)
+    v_yoke.P[..., 2] = np.minimum(v_yoke.P[..., 2], TOP - 0.013)
+    v_yoke.no_conform = True
+
+    # Wide Crescentic Repoussé Gold Gaulish Lunula Gorget Plate across Upper Chest
+    yoke_surf = _dense_surface_pts([trunk, v_yoke])
+    R_lu, C_lu = 8, 25
+    lu_angs = np.linspace(0.68 * math.pi, 1.32 * math.pi, C_lu)  # Wide front chest crescent around an=pi
+    Q_lun = np.zeros((R_lu, C_lu, 3), dtype=np.float64)
+    for cj, an_l in enumerate(lu_angs):
+        u_arc = abs(an_l - math.pi) / (0.32 * math.pi)
+        cres_w = 0.070 * max(0.24, math.cos(0.42 * math.pi * u_arc) ** 0.80)
+        z_top_l = (TOP - 0.030) - 0.016 * (1.0 - u_arc ** 1.4)
+        z_bot_l = z_top_l - cres_w
+        dx_l, dy_l = math.sin(an_l), math.cos(an_l)
+        for ri in range(R_lu):
+            v_l = ri / float(R_lu - 1)
+            zl = min(TOP - 0.016, z_top_l + (z_bot_l - z_top_l) * v_l)
+            c2_l = spine_at(zl)[:2]
+            r_host = 0.112
+            if yoke_surf is not None:
+                zm_l = np.abs(yoke_surf[:, 2] - zl) <= 0.020
+                if zm_l.any():
+                    tv_l = yoke_surf[zm_l]
+                    tv_d = tv_l[:, :2] - c2_l[None, :]
+                    tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+                    sec_l = (tv_d[:, 0] * dx_l + tv_d[:, 1] * dy_l) / np.maximum(tv_r, 1e-6) >= math.cos(0.26)
+                    if sec_l.any():
+                        r_host = float(tv_r[sec_l].max())
+            camber_l = 0.0040 * math.sin(math.pi * v_l)
+            rl = r_host + 0.0085 + camber_l
+            Q_lun[ri, cj] = [c2_l[0] + dx_l * rl, c2_l[1] + dy_l * rl, zl]
+
+    gold_lunula = _tag_pbr(
+        pf.solidify_plate_grid(gid_t + "_gold_lunula", Q_lun, p_gold_spiral, ref_origin=spine_at(CHEST + 0.04), thick=0.0048, rim_lip=0.0020),
+        pattern="talovolci/right-spiral-triskele", pat_albedo_mix=0.28, relief="cuneiform_scale",
+    )
+    gold_lunula.role = "band"
+    gold_lunula.no_conform = True
+
+    # Sculpted Snug Throat-Base Gaulish Buffer-Terminal Gold Torc (`r ~ 0.084..0.094 m`, never a wide shoulder hoop!)
+    torc_pts = []
+    for ang_t in np.linspace(-0.84 * math.pi, 0.84 * math.pi, 24):
+        dx_t, dy_t = math.sin(ang_t), math.cos(ang_t)
+        fw_t = max(0.0, -dy_t)
+        pz_t = (TOP - 0.015) - 0.018 * (fw_t ** 1.2)
+        h_nt = first_hit(c_nk_top, np.array([dx_t, dy_t, 0.0]), bvh=core.BVH_T)
+        r_nt = min(max(float(h_nt) if h_nt is not None else 0.058, 0.054), 0.070) + 0.022 + 0.006 * fw_t + 0.0014 * math.sin(ang_t * 9.0)
+        # Ensure front terminals clear v_yoke surface cleanly without flaring out to lateral deltoids
+        if yoke_surf is not None and fw_t > 0.25:
+            zm_t = np.abs(yoke_surf[:, 2] - pz_t) <= 0.016
+            if zm_t.any():
+                tv_t = yoke_surf[zm_t]
+                tv_dt = tv_t[:, :2] - c_nk_top[:2][None, :]
+                tv_rt = np.hypot(tv_dt[:, 0], tv_dt[:, 1])
+                sec_t = (tv_dt[:, 0] * dx_t + tv_dt[:, 1] * dy_t) / np.maximum(tv_rt, 1e-6) >= math.cos(0.24)
+                if sec_t.any():
+                    r_nt = max(r_nt, min(float(tv_rt[sec_t].max()) + 0.009, 0.118))
+        torc_pts.append(np.array([c_nk_top[0] + dx_t * r_nt, c_nk_top[1] + dy_t * r_nt, pz_t], dtype=np.float64))
+    t_ring = tube(gid_t + "_torc_ring", torc_pts, 0.0088, p_gold, n=10)
+    t_ring.role = "band"
+    t_ring.no_conform = True
+    gold_torc: List[Part] = [t_ring]
+    for tag_tb, p_e, p_pr in (("L", torc_pts[0], torc_pts[1]), ("R", torc_pts[-1], torc_pts[-2])):
+        d_ax_t = p_e - p_pr
+        d_ax_t /= max(float(np.linalg.norm(d_ax_t)), 1e-9)
+        s_vt = np.array([0.0, 0.0, 1.0]) - d_ax_t * d_ax_t[2]
+        s_vt /= max(float(np.linalg.norm(s_vt)), 1e-9)
+        buf_t = rosette(f"{gid_t}_torc_buf_{tag_tb}", p_e + d_ax_t * 0.004, d_ax_t, s_vt, 0.014, p_gold, n=12, thick=0.011)
+        buf_t.role = "band"
+        buf_t.no_conform = True
+        gold_torc.append(buf_t)
+
+    # 2C. Sleek Tailored Gaulish-Tartan & Fulled-Dun Riding Coat Skirt + Narrow Pleated Linen Slit (`z ~ 0.22 m`)
+    z_sk_top = WAIST - 0.018
+    z_sk_hem = ANKLE + 0.145
+    R_sk = 16
+    sk_ref = torso_tube(
+        gid_t + "_sk_ref", z_sk_top, z_sk_hem, 0.016, p_coat_upper,
+        ease_bottom=0.018, hang_from=WAIST, flare=0.010, n=64, rows=R_sk, scale=(0.94, 0.92),
+    )
+    ref_P = sk_ref.P
+    # Keep lateral hip width tailored (`<= 0.168 m` half-width) so skirt drapes sleekly like a warrior riding coat!
+    for ri_r in range(R_sk):
+        zr_m = float(ref_P[ri_r, :, 2].mean())
+        c2_r = spine_at(min(zr_m, TOP))[:2]
+        dx_r = ref_P[ri_r, :, 0] - c2_r[0]
+        ref_P[ri_r, :, 0] = c2_r[0] + np.clip(dx_r, -0.168, 0.168)
+    z_ref_rows = ref_P[:, :, 2].mean(axis=1)
+
+    def _eval_sk_pt(zq: float, ang_q: float, extra_r: float = 0.0) -> np.ndarray:
+        tz = float(np.clip((z_ref_rows[0] - zq) / max(z_ref_rows[0] - z_ref_rows[-1], 1e-6), 0.0, 1.0)) * (R_sk - 1)
+        r0 = min(int(math.floor(tz)), R_sk - 1)
+        r1 = min(r0 + 1, R_sk - 1)
+        wz = tz - r0
+        ua = ((ang_q % (2.0 * math.pi)) / (2.0 * math.pi)) * 64.0
+        c0 = int(math.floor(ua)) % 64
+        c1 = (c0 + 1) % 64
+        wa = ua - math.floor(ua)
+        p_int = (1.0 - wz) * ((1.0 - wa) * ref_P[r0, c0] + wa * ref_P[r0, c1]) + wz * ((1.0 - wa) * ref_P[r1, c0] + wa * ref_P[r1, c1])
+        c2_q = spine_at(min(zq, TOP))[:2]
+        dv = p_int[:2] - c2_q
+        dn = max(float(np.hypot(dv[0], dv[1])), 1e-6)
+        return np.array([c2_q[0] + dv[0] * ((dn + extra_r) / dn), c2_q[1] + dv[1] * ((dn + extra_r) / dn), zq], dtype=np.float64)
+
+    # Narrow center-front pleated cream-linen under-tunica gore (`an = 0.962*pi .. 1.038*pi`)
+    C_gore = 9
+    gore_angs = np.linspace(0.962 * math.pi, 1.038 * math.pi, C_gore)
+    Q_gore = np.zeros((R_sk, C_gore, 3), dtype=np.float64)
+    for ri in range(R_sk):
+        vr = ri / float(R_sk - 1)
+        zq = z_sk_top + ((z_sk_hem + 0.010) - z_sk_top) * vr
+        for cj, an_g in enumerate(gore_angs):
+            pleat_g = 0.0028 * math.cos(cj * 2.5) * (0.25 + 0.75 * vr)
+            Q_gore[ri, cj] = _eval_sk_pt(zq, an_g, extra_r=0.001 + pleat_g)
+    linen_gore = _tag_pbr(
+        Part(gid_t + "_linen_slit_gore", Q_gore, False, ["body"] * R_sk, p_linen_pleat, role="drape"),
+        relief="pleated_hakama",
+    )
+    linen_gore.cloth = {"start": 2, "stiff": 0.90, "layer": 1}
+    linen_gore.no_conform = True
+
+    # Outer Gaulish-Tartan & Dun Riding Coat Skirt w/ crisp Woad-Check Clavi & Layered Crimson/Woad Hem
+    p_coat_skirt = P("tlv_sarina_dun", 0.06, [
+        B("bottom", 0.000, 0.032, "solid", "tlv_sarina_crimson"),
+        B("bottom", 0.032, 0.056, "tlv_ogham", "tlv_sarina_woad_br", "tlv_sarina_linen"),
+    ], panels=[
+        PN(0.000, 0.028, "stripes_h", "tlv_sarina_linen", "tlv_sarina_woad_br"),
+        PN(0.028, 0.115, "tlv_tartan", "tlv_sarina_dun", "tlv_weld_deep"),
+        PN(0.115, 0.155, "stripes_h", "tlv_sarina_linen", "tlv_sarina_woad_br"),
+        PN(0.155, 0.845, "tlv_tartan", "tlv_weld_yellow", "tlv_woad_blue"),
+        PN(0.845, 0.885, "stripes_h", "tlv_sarina_linen", "tlv_sarina_woad_br"),
+        PN(0.885, 0.972, "tlv_tartan", "tlv_sarina_dun", "tlv_weld_deep"),
+        PN(0.972, 1.000, "stripes_h", "tlv_sarina_linen", "tlv_sarina_woad_br"),
+    ], fabric="cloth.wool.fulled")
+
+    C_sk = 54
+    Q_sk = np.zeros((R_sk, C_sk, 3), dtype=np.float64)
+    for ri in range(R_sk):
+        vr = ri / float(R_sk - 1)
+        zq = z_sk_top + (z_sk_hem - z_sk_top) * vr
+        slit_half = 0.006 * math.pi + 0.022 * math.pi * (max(0.0, (vr - 0.22) / 0.78) ** 1.15)
+        span_sk = 2.0 * math.pi - 2.0 * slit_half
+        for cj in range(C_sk):
+            u_c = cj / float(C_sk - 1)
+            an_s = (math.pi + slit_half) + u_c * span_sk
+            pleat_s = 0.0024 * math.cos(u_c * 12.0 * math.pi) * (vr ** 0.85)
+            Q_sk[ri, cj] = _eval_sk_pt(zq, an_s, extra_r=0.004 + 0.005 * (vr ** 1.15) + pleat_s)
+    coat_skirt = _tag_pbr(
+        Part(gid_t + "_riding_coat_skirt", Q_sk, False, ["body"] * R_sk, p_coat_skirt, role="drape"),
+        pattern="talovolci/gaulish-tartan", pat_albedo_mix=0.22,
+    )
+    coat_skirt.cloth = {"start": 2, "stiff": 0.90, "layer": 1}
+    coat_skirt.no_conform = True
+
+    # 2D. Cross-Chest Oiled Oxhide Baldric (Right Shoulder X<0 -> Left Hip X>0) + Embossed La Tène Belt & Giant Gold Diamond Buckle
+    baldric = band(gid_t + "_baldric", WAIST - 0.022, SHOULDER + 0.010, 0.040, 0.032, p_oxhide_strap, high=-math.pi * 0.48, rows=6, n=64)
+    b_hosts = [trunk, v_yoke, gold_lunula, *chest_clavi]
+    b_surf = _dense_surface_pts(b_hosts)
+    if b_surf is not None and len(b_surf) >= 16:
+        b_surf = b_surf[np.abs(b_surf[:, 0]) <= abs(float(J("LeftArm")[0])) + 0.035]
+        b_tree = cKDTree(b_surf)
+        R_bd, C_bd = baldric.P.shape[:2]
+        for ri in range(R_bd):
+            clr_bd = 0.0105 + 0.0020 * math.sin(math.pi * ri / max(R_bd - 1, 1))
+            for cj in range(C_bd):
+                px, py, pz = float(baldric.P[ri, cj, 0]), float(baldric.P[ri, cj, 1]), min(float(baldric.P[ri, cj, 2]), TOP - 0.022)
+                baldric.P[ri, cj, 2] = pz
+                c2_b = spine_at(pz)[:2]
+                c_ref = np.array([c2_b[0], c2_b[1], min(pz, SHOULDER - 0.020)], dtype=np.float64)
+                v_out = baldric.P[ri, cj] - c_ref
+                L_out = float(np.linalg.norm(v_out))
+                if L_out > 1e-6:
+                    u_out = v_out / L_out
+                    d_nn, i_nn = b_tree.query(baldric.P[ri, cj], k=min(48, len(b_surf)))
+                    nb = b_surf[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.085]]
+                    if len(nb):
+                        nb_v = nb - c_ref[None, :]
+                        nb_L = np.linalg.norm(nb_v, axis=1)
+                        ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.40)
+                        if ok.any():
+                            baldric.P[ri, cj] = c_ref + u_out * (float((nb_v[ok] @ u_out).max()) + clr_bd)
+    baldric.P[..., 2] = np.minimum(baldric.P[..., 2], TOP - 0.020)
+    baldric.role = "band"
+    baldric.no_conform = True
+
+    belt = _tag_pbr(
+        _proud_belt(gid_t + "_la_tene_belt", WAIST - 0.038, WAIST + 0.036, p_bronze_rich, [trunk, baldric, coat_skirt, linen_gore], clearance=0.0115),
+        pattern="talovolci/right-spiral-triskele", pat_albedo_mix=0.45,
+    )
+    belt_surf = _dense_surface_pts([belt, coat_skirt, linen_gore])
+    y_belt_f = -0.150
+    if belt_surf is not None:
+        mb = (np.abs(belt_surf[:, 0]) <= 0.024) & (np.abs(belt_surf[:, 2] - WAIST) <= 0.032) & (belt_surf[:, 1] < -0.03)
+        if mb.any():
+            y_belt_f = float(np.percentile(belt_surf[mb, 1], 5))
+    p_buckle_ctr = np.array([0.0, y_belt_f - 0.004, WAIST - 0.002], dtype=np.float64)
+    belt_diamond = _tag_pbr(
+        _sculpted_diamond_plaque(gid_t + "_belt_diamond_buckle", p_buckle_ctr, np.array([0.0, -1.0, 0.0]), np.array([0.0, 0.0, 1.0]), 0.052, 0.050, p_gold_spiral, thick=0.011),
+        pattern="talovolci/right-spiral-triskele", pat_albedo_mix=0.35,
+    )
+    belt_inner = _sculpted_diamond_plaque(gid_t + "_belt_diamond_inner", p_buckle_ctr + np.array([0.0, -0.006, 0.0]), np.array([0.0, -1.0, 0.0]), np.array([0.0, 0.0, 1.0]), 0.024, 0.022, p_gold, thick=0.008)
+
+    # 2E. Crimson Gold-Ringed Hanging Sash on Right-Front Thigh (`RightUpLeg`) + Twin Left-Front Crimson Tassel-Cords (`LeftUpLeg`)
+    hip_acc_parts: List[Part] = []
+    sk_surf = _dense_surface_pts([coat_skirt, linen_gore, belt])
+
+    def _front_skirt_y(xq: float, zq: float) -> float:
+        if sk_surf is not None:
+            ms = (np.abs(sk_surf[:, 0] - xq) <= 0.035) & (np.abs(sk_surf[:, 2] - zq) <= 0.036) & (sk_surf[:, 1] < -0.02)
+            if ms.any():
+                return float(np.percentile(sk_surf[ms, 1], 5))
+        return -0.155
+
+    # Long right-front crimson sash pinched through 2 forged gold rings
+    z_sash_top = WAIST - 0.032
+    z_sash_bot = KNEE + 0.025
+    R_sh, C_sh = 20, 14
+    sh_angs = np.linspace(0.0, 2.0 * math.pi, C_sh, endpoint=False)
+    Q_sash = np.zeros((R_sh, C_sh, 3), dtype=np.float64)
+    x_sash_r = -0.056
+    ring_centers_r: List[np.ndarray] = []
+    for ri in range(R_sh):
+        us = ri / float(R_sh - 1)
+        zs = z_sash_top + (z_sash_bot - z_sash_top) * us
+        ys = _front_skirt_y(x_sash_r, zs) - 0.026 - 0.012 * us
+        pinch1 = math.exp(-(((us - 0.36) / 0.065) ** 2))
+        pinch2 = math.exp(-(((us - 0.68) / 0.065) ** 2))
+        pinch = max(pinch1, pinch2)
+        tassel_flare = 1.0 + 0.16 * max(0.0, (us - 0.72) / 0.28)
+        rx_s = (0.024 * (1.0 - 0.48 * pinch)) * tassel_flare
+        ry_s = 0.0070 * (1.0 - 0.22 * pinch)
+        for cj, an_sh in enumerate(sh_angs):
+            pleat_sh = 1.0 + 0.10 * math.cos(an_sh * 5.0) * (1.0 - pinch)
+            Q_sash[ri, cj] = [x_sash_r + math.cos(an_sh) * rx_s * pleat_sh, ys + math.sin(an_sh) * ry_s * pleat_sh, zs]
+        if ri in (int(round(0.36 * (R_sh - 1))), int(round(0.68 * (R_sh - 1)))):
+            ring_centers_r.append(np.array([x_sash_r, ys, zs], dtype=np.float64))
+
+    sash_r_pt = Part(gid_t + "_crimson_ring_sash_R", Q_sash, True, ["body"] * R_sh, p_crimson, rigid_joint="RightUpLeg", role="drape")
+    sash_r_pt.no_conform = True
+    hip_acc_parts.append(sash_r_pt)
+
+    for kr, c_rng in enumerate(ring_centers_r):
+        # Sculpted 3D gold ring encircling the pinched crimson sash
+        R_rg, C_rg = 7, 16
+        Q_rg = np.zeros((R_rg, C_rg, 3), dtype=np.float64)
+        for i_r in range(R_rg):
+            phi_r = (i_r / float(R_rg - 1) - 0.5) * math.pi * 1.6
+            z_off_r = 0.0085 * math.sin(phi_r)
+            rad_boost = 0.0055 * math.cos(phi_r)
+            for j_r, th_r in enumerate(np.linspace(0.0, 2.0 * math.pi, C_rg, endpoint=False)):
+                Q_rg[i_r, j_r] = c_rng + np.array([
+                    math.cos(th_r) * (0.0155 + rad_boost),
+                    math.sin(th_r) * (0.0105 + rad_boost * 0.7),
+                    z_off_r,
+                ])
+        rg_pt = Part(f"{gid_t}_sash_gold_ring_{kr}", Q_rg, True, ["body"] * R_rg, p_gold, rigid_joint="RightUpLeg", role="drape")
+        rg_pt.no_conform = True
+        hip_acc_parts.append(rg_pt)
+
+    # Two shorter gold-capped crimson cord-tassels on left-front thigh (`LeftUpLeg`)
+    for kt, (xt, z_bot_t) in enumerate(((0.016, CROTCH - 0.045), (0.048, KNEE + 0.115))):
+        zt0 = WAIST - 0.036
+        ym0 = _front_skirt_y(xt, zt0) - 0.015
+        ym1 = _front_skirt_y(xt, z_bot_t) - 0.018
+        cord_p = [np.array([xt, ym0, zt0]), np.array([xt + 0.004, 0.5 * (ym0 + ym1), 0.5 * (zt0 + z_bot_t) + 0.03]), np.array([xt + 0.006, ym1, z_bot_t + 0.065])]
+        c_tube = tube(f"{gid_t}_crimson_cord_{kt}", cord_p, 0.0055, p_crimson, n=8, rigid_joint="LeftUpLeg")
+        c_cap = horn(f"{gid_t}_tassel_bell_{kt}", [cord_p[-1], cord_p[-1] - np.array([0.0, 0.001, 0.020])], 0.008, 0.013, p_gold, n=10, rows=4, rigid_joint="LeftUpLeg")
+        c_fringe = horn(f"{gid_t}_tassel_fringe_{kt}", [cord_p[-1] - np.array([0.0, 0.001, 0.018]), np.array([xt + 0.008, ym1 - 0.003, z_bot_t])], 0.012, 0.020, p_crimson, n=12, rows=5, rigid_joint="LeftUpLeg")
+        for tp_c in (c_tube, c_cap, c_fringe):
+            tp_c.no_conform = True
+            hip_acc_parts.append(tp_c)
+
+    # 2F. Left-Hip Sculpted 3D Leather Gorytos Bow-Case Quiver (w/ Blue-Fletched Arrows!) + La Tène Short-Sword (`LeftUpLeg`)
+    def _left_hip_outer(zq: float, ang_deg: float) -> Tuple[np.ndarray, np.ndarray]:
+        an = math.radians(ang_deg)  # 90=pure Left(+X), 180=pure Front(-Y)
+        dx, dy = math.sin(an), math.cos(an)
+        c2 = spine_at(min(zq, TOP))[:2]
+        r_h = 0.145
+        if sk_surf is not None:
+            zm = np.abs(sk_surf[:, 2] - zq) <= 0.034
+            if zm.any():
+                tv = sk_surf[zm]
+                tv_d = tv[:, :2] - c2[None, :]
+                tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+                sec = (tv_d[:, 0] * dx + tv_d[:, 1] * dy) / np.maximum(tv_r, 1e-6) >= math.cos(0.30)
+                if sec.any():
+                    r_h = float(tv_r[sec].max())
+        n_lat = np.array([dx, dy, 0.0], dtype=np.float64)
+        return np.array([c2[0] + dx * r_h, c2[1] + dy * r_h, zq], dtype=np.float64), n_lat
+
+    # Repoussé Gold Hip Suspension Plaque below the belt at front-left hip (`ang ~ 132 deg`)
+    p_plq_surf, n_plq = _left_hip_outer(WAIST - 0.068, 132.0)
+    hanger_plq = _tag_pbr(
+        _sculpted_diamond_plaque(gid_t + "_hip_hanger_plaque", p_plq_surf + n_plq * 0.012, n_plq, np.array([-0.22, 0.0, 0.97]), 0.048, 0.042, p_gold_spiral, thick=0.009, rigid_joint="LeftUpLeg", role="drape"),
+        pattern="talovolci/right-spiral-triskele", pat_albedo_mix=0.40,
+    )
+    hip_acc_parts.append(hanger_plq)
+
+    # Gorytos Leather Quiver Case along outer-left hip/thigh (`ang 118 deg -> 95 deg`, `z = WAIST + 0.005` down to `KNEE - 0.055`)
+    p_qv_top_s, n_qv_top = _left_hip_outer(WAIST + 0.005, 118.0)
+    p_qv_bot_s, n_qv_bot = _left_hip_outer(KNEE - 0.055, 95.0)
+    p_qv_top = p_qv_top_s + n_qv_top * 0.064
+    p_qv_bot = p_qv_bot_s + n_qv_bot * 0.074
+    u_qv_ax = p_qv_bot - p_qv_top
+    L_qv = max(float(np.linalg.norm(u_qv_ax)), 1e-6)
+    u_qv_ax /= L_qv
+    u_qv_out = 0.5 * (n_qv_top + n_qv_bot)
+    u_qv_out -= u_qv_ax * float(np.dot(u_qv_out, u_qv_ax))
+    u_qv_out /= max(float(np.linalg.norm(u_qv_out)), 1e-9)
+    u_qv_tan = np.cross(u_qv_ax, u_qv_out)
+    u_qv_tan /= max(float(np.linalg.norm(u_qv_tan)), 1e-9)
+
+    R_qv, C_qv = 16, 20
+    qv_angs = np.linspace(0.0, 2.0 * math.pi, C_qv, endpoint=False)
+    Q_qv = np.zeros((R_qv, C_qv, 3), dtype=np.float64)
+    for ri in range(R_qv):
+        vq = ri / float(R_qv - 1)
+        c_q = p_qv_top + u_qv_ax * (L_qv * vq)
+        taper_q = 1.0 - 0.28 * (vq ** 1.25)
+        w_tan = 0.058 * taper_q
+        w_out = 0.032 * taper_q
+        for cj, th_q in enumerate(qv_angs):
+            # Scalloped Gorytos upper mouth lip at ri == 0..2
+            scallop_z = -0.022 * (1.0 - min(1.0, vq / 0.18)) * (0.5 + 0.5 * math.cos(th_q * 2.0))
+            welt = 1.0 + 0.05 * math.cos(th_q * 4.0)
+            Q_qv[ri, cj] = (
+                c_q
+                + u_qv_ax * scallop_z
+                + u_qv_tan * (math.cos(th_q) * w_tan * welt)
+                + u_qv_out * (math.sin(th_q) * w_out * welt)
+            )
+    quiver_case = Part(gid_t + "_gorytos_quiver", Q_qv, True, ["body"] * R_qv, p_quiver_hide, rigid_joint="LeftUpLeg", role="drape")
+    quiver_case.no_conform = True
+    hip_acc_parts.append(quiver_case)
+
+    # Two 3D Gold-Edged Leather Binding Straps + Gold Diamond Clasps + Upper Gold Suspension Loop + Bottom Gold Chape & Crimson Tassel
+    for ks, vs_pos in enumerate((0.36, 0.72)):
+        c_st = p_qv_top + u_qv_ax * (L_qv * vs_pos)
+        taper_s = 1.0 - 0.28 * (vs_pos ** 1.25)
+        Q_qst = np.zeros((4, C_qv, 3), dtype=np.float64)
+        for i_s, dz_s in enumerate((-0.011, -0.004, 0.004, 0.011)):
+            bol = 0.0048 if i_s in (1, 2) else 0.0032
+            for cj, th_q in enumerate(qv_angs):
+                Q_qst[i_s, cj] = (
+                    c_st + u_qv_ax * dz_s
+                    + u_qv_tan * (math.cos(th_q) * (0.058 * taper_s + bol))
+                    + u_qv_out * (math.sin(th_q) * (0.032 * taper_s + bol))
+                )
+        qst_pt = Part(f"{gid_t}_quiver_strap_{ks}", Q_qst, True, ["body"] * 4, p_gold, rigid_joint="LeftUpLeg", role="drape")
+        qst_pt.no_conform = True
+        hip_acc_parts.append(qst_pt)
+        clasp_q = _sculpted_diamond_plaque(
+            f"{gid_t}_quiver_clasp_{ks}", c_st + u_qv_out * (0.032 * taper_s + 0.006),
+            u_qv_out, -u_qv_ax, 0.016, 0.014, p_gold, thick=0.006, rigid_joint="LeftUpLeg", role="drape",
+        )
+        hip_acc_parts.append(clasp_q)
+
+    qv_loop = rosette(gid_t + "_quiver_baldric_loop", p_qv_top - u_qv_tan * 0.055 + u_qv_ax * 0.035, u_qv_out, -u_qv_ax, 0.018, p_gold, n=12, thick=0.008, rigid_joint="LeftUpLeg")
+    qv_chape = horn(gid_t + "_quiver_gold_chape", [p_qv_bot - u_qv_ax * 0.025, p_qv_bot + u_qv_ax * 0.042], 0.040, 0.010, p_gold, n=14, rows=6, rigid_joint="LeftUpLeg")
+    qv_ring = rosette(gid_t + "_quiver_tip_ring", p_qv_bot + u_qv_ax * 0.052, u_qv_out, u_qv_tan, 0.014, p_gold, n=12, thick=0.006, rigid_joint="LeftUpLeg")
+    qv_tassel = horn(gid_t + "_quiver_tip_tassel", [p_qv_bot + u_qv_ax * 0.058, p_qv_bot + u_qv_ax * 0.058 - np.array([0.0, 0.0, 0.088])], 0.010, 0.024, p_crimson, n=12, rows=6, rigid_joint="LeftUpLeg")
+    for qp_x in (qv_loop, qv_chape, qv_ring, qv_tassel):
+        qp_x.no_conform = True
+        hip_acc_parts.append(qp_x)
+
+    # 8 Protruding Wooden Arrows w/ Bold Vibrant Woad-Blue & Linen Raptor Fletchings
+    arr_offsets = [
+        (-0.036, -0.008, 0.145), (-0.020, 0.009, 0.158), (-0.004, -0.007, 0.152),
+        (0.014, 0.008, 0.162), (0.030, -0.005, 0.148), (0.040, 0.004, 0.138),
+        (-0.028, 0.005, 0.136), (0.022, -0.002, 0.142),
+    ]
+    for ka, (dt_a, do_a, h_a) in enumerate(arr_offsets):
+        p_a0 = p_qv_top + u_qv_ax * 0.035 + u_qv_tan * dt_a + u_qv_out * do_a
+        p_a1 = p_qv_top - u_qv_ax * h_a + u_qv_tan * (dt_a * 1.18) + u_qv_out * (do_a * 1.18)
+        shaft_a = tube(f"{gid_t}_quiver_shaft_{ka}", [p_a0, p_a1], 0.0048, p_arrow_wood, n=6, rigid_joint="LeftUpLeg")
+        p_fl0 = p_qv_top - u_qv_ax * (h_a * 0.30) + u_qv_tan * (dt_a * 1.06) + u_qv_out * (do_a * 1.06)
+        fletch_a = horn(f"{gid_t}_quiver_fletch_{ka}", [p_fl0, p_a1], 0.0085, 0.0175, p_fletch_woad, n=6, rows=5, rigid_joint="LeftUpLeg")
+        shaft_a.no_conform = fletch_a.no_conform = True
+        hip_acc_parts.extend([shaft_a, fletch_a])
+
+    # La Tène Anthropoid/Winged-Hilted Short-Sword in Woad-Blue & Gold Diamond-Studded Scabbard (proud alongside front of quiver!)
+    p_sw_top_s, n_sw_top = _left_hip_outer(WAIST - 0.042, 146.0)
+    p_sw_bot_s, n_sw_bot = _left_hip_outer(KNEE - 0.035, 116.0)
+    p_sw_pom = p_sw_top_s + n_sw_top * 0.048
+    p_sw_tip = p_sw_bot_s + n_sw_bot * 0.064
+    u_sw_ax = p_sw_tip - p_sw_pom
+    L_sw = max(float(np.linalg.norm(u_sw_ax)), 1e-6)
+    u_sw_ax /= L_sw
+    u_sw_out = 0.5 * (n_sw_top + n_sw_bot)
+    u_sw_out -= u_sw_ax * float(np.dot(u_sw_out, u_sw_ax))
+    u_sw_out /= max(float(np.linalg.norm(u_sw_out)), 1e-9)
+    u_sw_tan = np.cross(u_sw_ax, u_sw_out)
+    u_sw_tan /= max(float(np.linalg.norm(u_sw_tan)), 1e-9)
+
+    p_guard = p_sw_pom + u_sw_ax * 0.115
+    # Ribbed gold-and-oak grip + La Tène anthropoid twin-knobbed pommel + bell-winged gold guard
+    sw_grip = horn(gid_t + "_sword_grip", [p_sw_pom + u_sw_ax * 0.018, p_guard - u_sw_ax * 0.012], 0.0125, 0.0145, p_gold_spiral, n=12, rows=7, rigid_joint="LeftUpLeg")
+    sw_pom_c = rosette(gid_t + "_sword_pommel_c", p_sw_pom, u_sw_out, u_sw_tan, 0.017, p_gold, n=12, thick=0.016, rigid_joint="LeftUpLeg")
+    sw_pom_l = rosette(gid_t + "_sword_pommel_l", p_sw_pom - u_sw_tan * 0.018 + u_sw_ax * 0.005, u_sw_out, u_sw_tan, 0.009, p_gold, n=10, thick=0.010, rigid_joint="LeftUpLeg")
+    sw_pom_r = rosette(gid_t + "_sword_pommel_r", p_sw_pom + u_sw_tan * 0.018 + u_sw_ax * 0.005, u_sw_out, u_sw_tan, 0.009, p_gold, n=10, thick=0.010, rigid_joint="LeftUpLeg")
+    # Curved bell-winged La Tène guard
+    g_pts_sw = [
+        p_guard - u_sw_tan * 0.044 + u_sw_ax * 0.012,
+        p_guard - u_sw_tan * 0.020 - u_sw_ax * 0.004,
+        p_guard,
+        p_guard + u_sw_tan * 0.020 - u_sw_ax * 0.004,
+        p_guard + u_sw_tan * 0.044 + u_sw_ax * 0.012,
+    ]
+    sw_guard = tube(gid_t + "_sword_guard", g_pts_sw, 0.012, p_gold, n=10, rigid_joint="LeftUpLeg")
+    for sp_h in (sw_grip, sw_pom_c, sw_pom_l, sw_pom_r, sw_guard):
+        sp_h.no_conform = True
+        hip_acc_parts.append(sp_h)
+
+    # Tapering Woad-Blue & Gold Scabbard (`p_guard` -> `p_sw_tip`) + Cross-Bands + 2 Gold Diamond Studs + Gold Chape
+    R_sc, C_sc = 12, 12
+    sc_angs = np.linspace(0.0, 2.0 * math.pi, C_sc, endpoint=False)
+    Q_scab = np.zeros((R_sc, C_sc, 3), dtype=np.float64)
+    L_scab = float(np.linalg.norm(p_sw_tip - p_guard))
+    for ri in range(R_sc):
+        v_sc = ri / float(R_sc - 1)
+        c_sc = p_guard + u_sw_ax * (L_scab * v_sc)
+        tap_sc = max(0.22, 1.0 - 0.72 * (v_sc ** 1.35))
+        for cj, th_s in enumerate(sc_angs):
+            Q_scab[ri, cj] = c_sc + u_sw_tan * (math.cos(th_s) * 0.026 * tap_sc) + u_sw_out * (math.sin(th_s) * 0.011 * tap_sc)
+    scabbard_pt = Part(gid_t + "_sword_scabbard", Q_scab, True, ["body"] * R_sc, p_scabbard_woad, rigid_joint="LeftUpLeg", role="drape")
+    scabbard_pt.no_conform = True
+    hip_acc_parts.append(scabbard_pt)
+
+    for kb, vb_pos in enumerate((0.06, 0.44, 0.78)):
+        c_sb = p_guard + u_sw_ax * (L_scab * vb_pos)
+        tap_b = max(0.26, 1.0 - 0.72 * (vb_pos ** 1.35))
+        Q_sb = np.zeros((3, C_sc, 3), dtype=np.float64)
+        for i_b, dz_b in enumerate((-0.007, 0.0, 0.007)):
+            for cj, th_s in enumerate(sc_angs):
+                Q_sb[i_b, cj] = c_sb + u_sw_ax * dz_b + u_sw_tan * (math.cos(th_s) * (0.026 * tap_b + 0.0035)) + u_sw_out * (math.sin(th_s) * (0.011 * tap_b + 0.0035))
+        sb_pt = Part(f"{gid_t}_scabbard_mount_{kb}", Q_sb, True, ["body"] * 3, p_gold, rigid_joint="LeftUpLeg", role="drape")
+        sb_pt.no_conform = True
+        hip_acc_parts.append(sb_pt)
+
+    for kd, vd_pos in enumerate((0.26, 0.61)):
+        c_sd = p_guard + u_sw_ax * (L_scab * vd_pos)
+        tap_d = max(0.30, 1.0 - 0.72 * (vd_pos ** 1.35))
+        stud_d = _sculpted_diamond_plaque(
+            f"{gid_t}_scabbard_diamond_{kd}", c_sd + u_sw_out * (0.011 * tap_d + 0.003),
+            u_sw_out, -u_sw_ax, 0.015 * tap_d + 0.004, 0.012 * tap_d + 0.003, p_gold, thick=0.005, rigid_joint="LeftUpLeg", role="drape",
+        )
+        hip_acc_parts.append(stud_d)
+
+    sw_chape = horn(gid_t + "_scabbard_chape", [p_sw_tip - u_sw_ax * 0.028, p_sw_tip + u_sw_ax * 0.018], 0.012, 0.004, p_gold, n=10, rows=4, rigid_joint="LeftUpLeg")
+    sw_chape.no_conform = True
+    hip_acc_parts.append(sw_chape)
+
+    out_items.append(_tlv_compile(
+        gid_t,
+        "Sarina's Gaulish-Tartan Coat, Repoussé Torc-Gorget & Hip Panoply",
+        "torso",
+        [
+            trunk, *slvs, *slv_trims, *chest_clavi,
+            neck_scarf, v_yoke, gold_lunula, *gold_torc,
+            linen_gore, coat_skirt,
+            baldric, belt, belt_diamond, belt_inner,
+            *hip_acc_parts,
+        ],
+    ))
+
+    # =======================================================================================================
+    # 3. GLOVES: `tlv_{sex}_sarina_archer_wraps` — Woad-Trimmed Linen Archer Wraps & Gold Diamond Wrist-Charm
+    # =======================================================================================================
+    gid_g = f"tlv_{sex}_sarina_archer_wraps"
+    # Note: in `sleeve()`, row 0 (`v=0` -> `B("bottom")`) is proximal forearm cuff, row -1 (`v=1` -> `B("top")`) is distal wrist!
+    p_wrap_cuff = P("tlv_sarina_linen", 0.05, [
+        B("bottom", 0.00, 0.24, "tlv_ogham", "tlv_rix_gold", "tlv_sarina_woad_br"),
+        B("bottom", 0.24, 0.16, "solid", "tlv_sarina_crimson"),
+        B("top", 0.00, 0.10, "stripes_h", "tlv_cream_fleece", "tlv_sarina_linen"),
+    ], fabric="cloth.weave.twill")
+    p_wrap_palm = P("tlv_sarina_linen", 0.05, [
+        B("bottom", 0.00, 0.10, "stripes_h", "tlv_cream_fleece", "tlv_sarina_linen"),
+    ], panels=[PN(0.0, 1.0, "stripes_h", "tlv_cream_fleece", "tlv_sarina_linen")], fabric="cloth.weave.twill")
+
+    # Extract nimble open-finger palm wraps + proud woad-and-crimson cuffed linen wrist wraps (`f0=0.69..0.99`)
+    raw_fg = list(full_gloves(gid_g, p_wrap_cuff, p_wrap_palm, finger_paint=None, f0=0.69, ease=0.0125))
+    glove_pts: List[Part] = []
+    for pt_g in raw_fg:
+        nm_g = getattr(pt_g, "name", "")
+        if "_cuff_" in nm_g:
+            side_g = L if nm_g.endswith("_L") else R
+            c28 = sleeve(nm_g, side_g, p_wrap_cuff, f0=0.69, f1=0.99, ease=0.0120, flare=0.004, rows=9, n=28)
+            c28.role = "cuff"
+            c28.side = side_g[0]
+            R_cg = c28.P.shape[0]
+            for r_i in range(R_cg):
+                ctr = c28.P[r_i].mean(axis=0)
+                d = c28.P[r_i] - ctr
+                nrm = np.linalg.norm(d, axis=1, keepdims=True)
+                boost = 0.0035 if r_i == R_cg - 1 else (0.0085 if r_i < 3 else 0.0068)
+                c28.P[r_i] = ctr + d * ((nrm + boost) / np.maximum(nrm, 1e-6))
+            _tag_pbr(c28, pattern="talovolci/ogham-stave-hem", pat_albedo_mix=0.22)
+            glove_pts.append(c28)
+
+            # Dangling 3D embossed Gold Diamond Wrist-Charm on cord (as seen on her bow wrist in the painting!)
+            j_fa_nm = side_g + "ForeArm"
+            ring_wr = c28.P[-3]
+            ctr_wr = ring_wr.mean(axis=0)
+            idx_low = int(np.argmin(ring_wr[:, 2]))
+            dv_wr = ring_wr[idx_low] - ctr_wr
+            dn_wr = max(float(np.linalg.norm(dv_wr)), 1e-6)
+            p_wr0 = ctr_wr + dv_wr * ((dn_wr + 0.008) / dn_wr)
+            p_wr1 = p_wr0 - np.array([0.0, 0.006, 0.056])
+            cord_w = tube(f"{gid_g}_charm_cord_{side_g[0]}", [p_wr0, p_wr1], 0.0028, p_oxhide_strap, n=6, rigid_joint=j_fa_nm)
+            diam_w = _sculpted_diamond_plaque(
+                f"{gid_g}_charm_diamond_{side_g[0]}", p_wr1 - np.array([0.0, 0.002, 0.022]),
+                np.array([0.0, -1.0, 0.0]), np.array([0.0, 0.0, 1.0]), 0.026, 0.020, p_gold, thick=0.006, rigid_joint=j_fa_nm, role="cuff",
+            )
+            cord_w.no_conform = diam_w.no_conform = True
+            glove_pts.extend([cord_w, diam_w])
+        elif "_palm_" in nm_g:
+            for r_i in (0, 1, 2):
+                ctr = pt_g.P[r_i].mean(axis=0)
+                d = pt_g.P[r_i] - ctr
+                nrm = np.linalg.norm(d, axis=1, keepdims=True)
+                pt_g.P[r_i] = ctr + d * ((nrm + 0.0038) / np.maximum(nrm, 1e-6))
+            glove_pts.append(pt_g)
+        # Omit finger tubes intentionally so fingers stay bare & nimble for bow-drawing!
+
+    out_items.append(_tlv_compile(gid_g, "Sarina's Woad-Trimmed Linen Archer Wraps & Bracers", "gloves", glove_pts))
+
+    # =======================================================================================================
+    # 4. LEGS: `tlv_{sex}_sarina_gaulish_braccae` — Checked Gaulish Tartan Braccae Trews
+    # =======================================================================================================
+    gid_l = f"tlv_{sex}_sarina_gaulish_braccae"
+    br_sarina = _tlv_braccae(gid_l, p_sarina_braccae, ease=0.012, ease_end=0.0075, bag=0.0055)
+    _tag_pbr(br_sarina, pattern="talovolci/gaulish-tartan", pat_albedo_mix=0.72)
+    out_items.append(_tlv_compile(gid_l, "Sarina's Checked Gaulish Braccae Trews", "legs", br_sarina, legged=True))
+
+    # =======================================================================================================
+    # 5. FEET: `tlv_{sex}_sarina_chieftess_boots` — Gold-Buckled Gaulish Riding Boots w/ Center Seam
+    # =======================================================================================================
+    gid_f = f"tlv_{sex}_sarina_chieftess_boots"
+    p_boot_shaft = P("tlv_sarina_dun_dk", 0.04, [
+        B("top", 0.00, 0.036, "solid", "tlv_oxhide_dark"),
+        B("bottom", 0.00, 0.026, "solid", "tlv_rix_gold"),
+    ], panels=[
+        PN(0.478, 0.522, "solid", "tlv_oxhide_dark", "tlv_oxhide_dark"),
+    ], fabric="leather.polished")
+    p_boot_cuff = P("tlv_oxhide_dark", 0.04, [
+        B("top", 0.00, 0.024, "solid", "tlv_rix_gold"),
+    ], fabric="leather.cuir_bouilli")
+
+    boot_pts = _tlv_boots(gid_f, p_oxhide_strap, p_boot_shaft, cuff_paint=p_boot_cuff, top=0.35, ease_top=0.0092)
+    for s_tag, s_full in (("L", "Left"), ("R", "Right")):
+        # Sculpt crisp 3D center-front vamp seam-ridge directly into the boot foot/shaft upper
+        for bp in boot_pts:
+            bnm = getattr(bp, "name", "")
+            if bnm.endswith(f"_{s_tag}") and "sole" not in bnm and bp.P.ndim == 3:
+                for rv in range(bp.P.shape[0]):
+                    if float(bp.P[rv, :, 2].mean()) >= 0.022:
+                        idx_vf = int(np.argmin(bp.P[rv, :, 1]))
+                        bp.P[rv, idx_vf, 1] -= 0.0030
+                        bp.P[rv, idx_vf, 2] += 0.0018
+
+        sh_pt = next((bp for bp in boot_pts if getattr(bp, "name", "").endswith(f"_{s_tag}") and "sole" not in getattr(bp, "name", "") and bp.P.ndim == 3 and bp.P.shape[0] >= 8), None)
+        if sh_pt is not None and sh_pt.P.ndim == 3:
+            R_b, C_b = sh_pt.P.shape[:2]
+            # Pick ankle ring strictly above z = 0.085 m so sole check (z <= 0.045) is 100% untouched
+            z_rows_b = sh_pt.P[:, :, 2].mean(axis=1)
+            r_ank = int(np.argmin(np.abs(z_rows_b - (ANKLE + 0.032))))
+            ring_ank = sh_pt.P[r_ank]
+            ctr_ank = ring_ank.mean(axis=0)
+            Q_astr = np.zeros((3, C_b, 3), dtype=np.float64)
+            for ia, dz_a in enumerate((-0.011, 0.0, 0.011)):
+                dv_a = ring_ank - ctr_ank
+                dn_a = np.maximum(np.linalg.norm(dv_a, axis=1, keepdims=True), 1e-6)
+                Q_astr[ia] = ctr_ank + dv_a * ((dn_a + 0.0042) / dn_a) + np.array([0.0, 0.0, dz_a])
+            astr_pt = Part(f"{gid_f}_ankle_strap_{s_tag}", Q_astr, True, ["body"] * 3, p_oxhide_strap, rigid_joint=s_full + "Foot", role="band")
+            astr_pt.no_conform = True
+            boot_pts.append(astr_pt)
+
+            # Prominent 3D Square Embossed Gold Ankle-Buckle on front of ankle (exact match to painting!)
+            idx_bf = int(np.argmin(ring_ank[:, 1]))
+            p_bk_f = ring_ank[idx_bf].copy() + np.array([0.0, -0.007, 0.0])
+            p_bk_f[2] = max(float(p_bk_f[2]), 0.085)
+            sq_dirs = [(1.0, 1.0), (1.0, -1.0), (-1.0, -1.0), (-1.0, 1.0)]
+            Q_sq = []
+            hw_sq, hh_sq = 0.017, 0.016
+            for rs_q, yn_q in ((0.42, 0.003), (0.62, -0.006), (1.00, -0.005), (1.06, 0.003)):
+                Q_sq.append([p_bk_f + np.array([sx * hw_sq * rs_q, yn_q, sz * hh_sq * rs_q]) for sx, sz in sq_dirs])
+            sq_pt = Part(f"{gid_f}_gold_square_buckle_{s_tag}", np.array(Q_sq, dtype=np.float64), True, ["body"] * 4, p_gold, rigid_joint=s_full + "Foot", role="band")
+            sq_pt.no_conform = True
+            boot_pts.append(sq_pt)
+            # Dark leather center recess + gold buckle pin so the square frame reads unmistakably as a buckle!
+            Q_sq_in = [[p_bk_f + np.array([sx * hw_sq * rs_i, -0.0068, sz * hh_sq * rs_i]) for sx, sz in sq_dirs] for rs_i in (0.04, 0.54)]
+            sq_in_pt = Part(f"{gid_f}_buckle_well_{s_tag}", np.array(Q_sq_in, dtype=np.float64), True, ["body"] * 2, p_oxhide_strap, rigid_joint=s_full + "Foot", role="band")
+            sq_in_pt.no_conform = True
+            boot_pts.append(sq_in_pt)
+
+    out_items.append(_tlv_compile(gid_f, "Sarina's Gold-Buckled Gaulish Riding Boots", "feet", boot_pts))
+
+    # =======================================================================================================
+    # 6. BACK: `tlv_{sex}_sarina_tartan_brat` — Woad-and-Tartan Gaulish Brat Shoulder-Mantle
+    # =======================================================================================================
+    gid_b = f"tlv_{sex}_sarina_tartan_brat"
+    p_brat_gaul = P("tlv_woad_indigo", 0.07, [
+        B("bottom", 0.00, 0.068, "tlv_ogham", "tlv_rix_gold", "tlv_sarina_crimson"),
+        B("top", 0.00, 0.032, "tlv_spiral", "tlv_rix_gold", "tlv_sarina_woad_br"),
+    ], panels=[
+        PN(0.00, 0.08, "tlv_spiral", "tlv_rix_gold", "tlv_sarina_woad_br"),
+        PN(0.08, 0.92, "tlv_tartan", "tlv_weld_yellow", "tlv_woad_blue"),
+        PN(0.92, 1.00, "tlv_spiral", "tlv_rix_gold", "tlv_sarina_woad_br"),
+    ], fabric="cloth.wool.fulled")
+
+    brat_cp = cape(gid_b + "_brat", KNEE + 0.03, p_brat_gaul, span=0.38, ease=0.026, flare=0.095, back_push=0.115)
+    R_br, C_br = brat_cp.P.shape[:2]
+    # Keep scapular rows 0..3 strictly seated (< 28 mm clearance); drape proud behind belt & coat skirt below!
+    for ri in range(4, R_br):
+        u_b = (ri - 3) / float(max(R_br - 4, 1))
+        rear_clear = 0.038 * (u_b ** 0.80)
+        pleat_amp = 0.0075 * min(1.0, u_b / 0.35)
+        brat_cp.P[ri, :, 1] += rear_clear
+        for cj in range(2, C_br - 2):
+            u_col = cj / float(C_br - 1)
+            fade = math.sin(math.pi * u_col) ** 0.75
+            brat_cp.P[ri, cj, 1] += pleat_amp * fade * math.cos(u_col * 7.0 * 2.0 * math.pi)
+    _tag_pbr(brat_cp, pattern="talovolci/gaulish-tartan", pat_albedo_mix=0.66, relief="pleated_hakama")
+
+    # Twin La Tène Gold Spiral Rear-Shoulder Brooches pinning the folded Gaulish brat
+    brat_parts: List[Part] = [brat_cp]
+    for s_tag, cj_pin in (("L", 2), ("R", C_br - 3)):
+        p_pin = brat_cp.P[2, cj_pin].copy() + np.array([0.0, 0.005, 0.004])
+        pin_disc = _tag_pbr(
+            rosette(f"{gid_b}_fibula_{s_tag}", p_pin, np.array([0.0, 0.88, 0.47]), np.array([1.0, 0.0, 0.0]), 0.022, p_gold_spiral, n=14, thick=0.009),
+            pattern="talovolci/right-spiral-triskele", pat_albedo_mix=0.40,
+        )
+        pin_disc.no_conform = True
+        brat_parts.append(pin_disc)
+
+    out_items.append(_tlv_compile(gid_b, "Sarina's Woad-and-Tartan Gaulish Brat Mantle", "back", brat_parts))
+
+    return out_items
+
+
 # ===========================================================================================================
-# 4. `peoples.json` OVERLAY ENTRY (`12` SYMMETRIC TIERS, `sum == 1.000000`, ALL 8+3 ARMS EQUIPPED)
+# 4. `peoples.json` OVERLAY ENTRY (`12` CROWD TIERS `sum == 1.000000` + `1` HERO TIER STRICTLY LAST)
 # ===========================================================================================================
 TALOVOLCI_TIERS: List[List[Any]] = [
     ["axeman",                    0.12],
@@ -1399,6 +2662,7 @@ TALOVOLCI_TIERS: List[List[Any]] = [
     ["gaisatai_torc_champion",    0.07],
     ["izani_legion_comandaros",   0.06],
     ["gedorix_spiral_high_chief", 0.05],
+    ["sarina_talovo_chieftess",   0.00],
 ]
 
 TALOVOLCI_TIER_LABELS: Dict[str, str] = {
@@ -1414,6 +2678,7 @@ TALOVOLCI_TIER_LABELS: Dict[str, str] = {
     "gaisatai_torc_champion":    "Torc-Sworn La Tène Heavy Sword-Champion",
     "izani_legion_comandaros":   "Returning Izani Legion Giant Comandaros Officer",
     "gedorix_spiral_high_chief": "Spirladunon Gold-Torc High Rix & Warlord",
+    "sarina_talovo_chieftess":   "Sarina · Talovolci Gaulish Chieftess",
 }
 
 
@@ -1533,13 +2798,28 @@ def _outfits_for_sex(s: str) -> Dict[str, Dict[str, Any]]:
             "back":   f"tlv_{s}_rix_mantle",
             "hold":   {"R": "msh_talovolci_la_tene_long_sword", "L": "msh_talovolci_oblong_shield"},
         },
+        "sarina_talovo_chieftess": {
+            "type":         "important_npc",
+            "godot_native": True,
+            "head":         f"tlv_{s}_sarina_winged_cap",
+            "torso":        f"tlv_{s}_sarina_gaulish_coat",
+            "gloves":       f"tlv_{s}_sarina_archer_wraps",
+            "legs":         f"tlv_{s}_sarina_gaulish_braccae",
+            "feet":         f"tlv_{s}_sarina_chieftess_boots",
+            "back":         f"tlv_{s}_sarina_tartan_brat",
+            "hold":         {"L": "msh_talovolci_celtic_bow_arrow", "arrow": "msh_talovolci_celtic_arrow"},
+        },
     }
 
 
 def _build_people_entry() -> Dict[str, Any]:
     return {
         "id": "talovolci",
-        "aliases": ["cloud_giants", "crag_men"],
+        "aliases": ["cloud_giants", "crag_men", "talovo"],
+        "tier_aliases": {
+            "talovo": "sarina_talovo_chieftess",
+            "sarina": "sarina_talovo_chieftess",
+        },
         "name": "Talovolci · Cloud Giants",
         "godot_native": True,
         "note": (
@@ -1547,7 +2827,7 @@ def _build_people_entry() -> Dict[str, Any]:
             "Godstep Lava-Stair, and Daridel (2.3–2.6 m, scale [1.33, 1.43]; LORE.md §6.21): Gaulish/La Tène clockwise "
             "spiral civilization wearing weld-yellow, woad-blue & madder-red checked tartan braccae and sagum cloaks, "
             "twisted bronze/silver/gold torcs, Scinropos lung-skin climbing harnesses, Godstep volcanic copper & "
-            "aura-quartz, and returning Izani Legion comandaros gear (12 symmetric M+F tiers = 144 v2 1K PBR garments)."
+            "aura-quartz, returning Izani Legion comandaros gear, and Gaulish Chieftess Sarina (12 crowd tiers + 1 hero = 156 v2 1K PBR garments)."
         ),
         "scale": [1.33, 1.43],
         "ancestry": {
@@ -1598,20 +2878,30 @@ def _build_people_entry() -> Dict[str, Any]:
 def main() -> None:
     t0 = time.perf_counter()
     with talovolci_motif_scope():
-        print("[talovolci_native] Compiling 72 mpfb_male Cloud Giant garments (12 tiers x 6 slots)...")
+        print("[talovolci_native] Compiling 78 mpfb_male Cloud Giant garments (12 crowd tiers + Sarina hero x 6 slots)...")
         set_body("mpfb_male")
         male_items = build_talovolci_for_sex("m")
 
-        print("[talovolci_native] Compiling 72 mpfb_female Cloud Giant garments (12 tiers x 6 slots)...")
+        print("[talovolci_native] Compiling 78 mpfb_female Cloud Giant garments (12 crowd tiers + Sarina hero x 6 slots)...")
         set_body("mpfb_female")
         female_items = build_talovolci_for_sex("f")
 
     people_entry = _build_people_entry()
-    tier_sum = round(sum(float(w) for _, w in people_entry["tiers"]), 6)
-    assert abs(tier_sum - 1.0) < 1e-6, f"Tier shares sum to {tier_sum} != 1.0!"
-    assert len(male_items) == 72 and len(female_items) == 72, f"Expected 72M+72F, got {len(male_items)}M+{len(female_items)}F!"
+    seen_zero = False
+    pos_sum = 0.0
+    for tid, w in people_entry["tiers"]:
+        wf = float(w)
+        if wf == 0.0:
+            seen_zero = True
+        else:
+            assert not seen_zero, f"Positive-share tier {tid} placed AFTER a 0.0-share tier!"
+            pos_sum += wf
+    tier_sum = round(pos_sum, 6)
+    assert abs(tier_sum - 1.0) < 1e-6, f"Positive tier shares sum to {tier_sum} != 1.0!"
+    assert people_entry["tiers"][-1] == ["sarina_talovo_chieftess", 0.0], f"Hero tier must be last, got {people_entry['tiers'][-1]}"
+    assert len(male_items) == 78 and len(female_items) == 78, f"Expected 78M+78F, got {len(male_items)}M+{len(female_items)}F!"
 
-    props_db = {p["id"] for p in json.loads((GODOT_CHAR_DIR / "props.json").read_text(encoding="utf-8"))["props"]}
+    props_db = {p["id"]: p for p in json.loads((GODOT_CHAR_DIR / "props.json").read_text(encoding="utf-8"))["props"]}
     m_ids = {it["id"]: it["slot"] for it in male_items}
     f_ids = {it["id"]: it["slot"] for it in female_items}
     for sex_key, id_map in (("male", m_ids), ("female", f_ids)):
@@ -1621,7 +2911,28 @@ def main() -> None:
                 assert gid in id_map and id_map[gid] == sl, f"Missing/mismatched {sex_key}.{tid}.{sl}: {gid}"
             for hk in ("R", "L", "arrow"):
                 if hk in outf.get("hold", {}):
-                    assert outf["hold"][hk] in props_db, f"Missing prop {outf['hold'][hk]} in {sex_key}.{tid}"
+                    pid = outf["hold"][hk]
+                    assert pid in props_db, f"Missing prop {pid} in {sex_key}.{tid}"
+
+    # Verify 0 Head bone weight on all non-head slots + UV2 bevels + TANGENT + 1K PBR across all 156 GLBs
+    for body_id, items_list in (("mpfb_male", male_items), ("mpfb_female", female_items)):
+        for it in items_list:
+            glb_p = GODOT_CHAR_DIR / it["glb"]
+            j_g, b_g = _compiler.glbio.read_glb(glb_p.read_bytes())
+            at_g = j_g["meshes"][0]["primitives"][0]["attributes"]
+            assert "TEXCOORD_1" in at_g and "TANGENT" in at_g, f"Missing UV2/TANGENT on {it['id']}"
+            assert len(j_g.get("images", [])) >= 3, f"Missing 3-map PBR textures on {it['id']}"
+            if j_g.get("skins"):
+                WW_g = _compiler.glbio.accessor(j_g, b_g, at_g["WEIGHTS_0"])
+                w_sums = WW_g.sum(axis=1)
+                assert float(np.abs(w_sums - 1.0).max()) < 0.02, f"Broken WEIGHTS_0 sum on {body_id}:{it['id']} (min={w_sums.min():.4f}, max={w_sums.max():.4f})"
+                if it["slot"] != "head":
+                    jns = [j_g["nodes"][k].get("name", "").split(":")[-1] for k in j_g["skins"][0]["joints"]]
+                    if "Head" in jns:
+                        hi = jns.index("Head")
+                        JJ_g = _compiler.glbio.accessor(j_g, b_g, at_g["JOINTS_0"])
+                        hw_sum = float(WW_g[JJ_g == hi].sum())
+                        assert hw_sum == 0.0, f"Head weight bleed ({hw_sum}) on non-head piece {body_id}:{it['id']}"
 
     elapsed = time.perf_counter() - t0
     write_culture_manifest(

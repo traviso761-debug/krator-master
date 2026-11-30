@@ -1,6 +1,456 @@
 {
  "props": [
   {
+   "id": "msh_ash_nomad_crescent_blade",
+   "label": "Ash-Nomad Crescent Blade",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/and_slim_ash_nomad_crescent_blade.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "Meshy_AI_ash_nomads_crescent_blade_20261129_texture.glb",
+   "sheath": "msh_ash_nomad_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.055,
+    0.635
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "msh_ash_nomad_obsidian_blade",
+   "label": "Ash-Nomad Obsidian Blade",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/and_slim_ash_nomad_obsidian_blade.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "Meshy_AI_ash_nomads_obsidian_blade_20261129_texture.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.056,
+    0.7
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "msh_ash_nomad_hatchet",
+   "label": "Ash-Nomad Hatchet",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/and_slim_ash_nomad_hatchet.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "Meshy_AI_ash_nomads_ash_hatchet_20261129_texture.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.452,
+    0.0
+   ],
+   "blade": [
+    0.565,
+    0.665
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "msh_ash_nomad_herding_staff",
+   "label": "Ash-Nomad Herding Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/and_slim_ash_nomad_herding_staff.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_herding_st.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.761,
+    0.0
+   ],
+   "blade": [
+    0.895,
+    1.235
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "msh_ash_nomad_scabbard",
+   "label": "Ash-Nomad Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/and_slim_ash_nomad_scabbard.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_scabbard.glb",
+   "for_weapon": "msh_ash_nomad_crescent_blade",
+   "godot_native": true
+  },
+  {
+   "id": "msh_ash_nomad_curved_shield",
+   "label": "Ash-Nomad Scarab Curved Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/and_slim_ash_nomad_curved_shield.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_curved_shi.glb",
+   "low_turn": 90,
+   "godot_native": true
+  },
+  {
+   "id": "msh_ash_nomad_oval_shell_shield",
+   "label": "Ash-Nomad Oval Shell Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/and_slim_ash_nomad_oval_shell_shield.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_oval_shell.glb",
+   "low_turn": 90,
+   "godot_native": true
+  },
+  {
+   "id": "msh_ash_nomad_round_shield",
+   "label": "Ash-Nomad Round Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/and_slim_ash_nomad_round_shield.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_round_shie.glb",
+   "low_turn": 90,
+   "godot_native": true
+  },
+  {
+   "id": "msh_ash_nomad_buckler",
+   "label": "Ash-Nomad Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/and_slim_ash_nomad_buckler.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_buckler.glb",
+   "low_turn": 90,
+   "godot_native": true
+  },
+  {
+   "id": "msh_ash_nomad_tall_panel_shield",
+   "label": "Ash-Nomad Tall Panel Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/and_slim_ash_nomad_tall_panel_shield.glb",
+   "grip": "fist",
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Throne Ash-Nomad Arms",
+   "src": "ash_nomads_tall_panel.glb",
+   "low_turn": 90,
+   "godot_native": true
+  },
+  {
+   "id": "msh_eternian_naginata",
+   "label": "Eternian Naginata",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/etn_fixed_naginata.glb",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Arms",
+   "src": "Meshy_AI_Eternian_Naginata_20261106_texture_remesh_tri_d784a7d7",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.68,
+    0.0
+   ],
+   "blade": [
+    0.83,
+    1.268
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "msh_eternian_yari",
+   "label": "Eternian Yari",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/etn_fixed_yari.glb",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Arms",
+   "src": "Meshy_AI_Eternian_Yari_20261106_texture_remesh_tri_731fe74b",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.68,
+    0.0
+   ],
+   "blade": [
+    0.82,
+    1.268
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "msh_eternian_porcelain_monk_spade",
+   "label": "Eternian Celadon & Bronze Quarantine Monk-Spade",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/etn_fixed_monk_spade.glb",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.6,
+    0.0
+   ],
+   "blade": [
+    0.94,
+    1.222
+   ],
+   "godot_native": true
+  },
+  {
+   "label": "Eternian Auxiliary Bronze Arquebus-Bayonet Lance",
+   "hand": "R",
+   "kind": "rifle",
+   "grip": "trigger",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "support": [
+    0.0,
+    0.05,
+    0.16,
+    0.0,
+    0.05,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.37,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "id": "etno_auxiliary_bayonet_rifle",
+   "glb": "pieces/props/etno_auxiliary_bayonet_rifle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Time-Auditor's Celadon Canopy & Calabash Staff",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.62,
+    0.0
+   ],
+   "id": "etno_canopy_audit_staff",
+   "glb": "pieces/props/etno_canopy_audit_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Relic-Cordon Enforcer's Twin Urushi & Gold Scabbards",
+   "hand": "L",
+   "kind": "sheath",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "for_weapon": "msh_eternian_katana",
+   "id": "etno_enforcer_twin_scabbard",
+   "glb": "pieces/props/etno_enforcer_twin_scabbard.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Wandering Censor-Blade's Companion Wakizashi & Gold Tsuba",
+   "hand": "L",
+   "kind": "sheath",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "for_weapon": "msh_eternian_katana",
+   "id": "etno_censor_wakizashi_scabbard",
+   "glb": "pieces/props/etno_censor_wakizashi_scabbard.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Diviner-Prefect's Cast-Bronze Trigram Bell & Coin-Cord",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "blade": [
+    0.12,
+    0.28
+   ],
+   "id": "etno_prefect_ritual_bell",
+   "glb": "pieces/props/etno_prefect_ritual_bell.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Grand Scroll-Inquisitor's Ringed Golden Khakkhara Staff",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.62,
+    0.0
+   ],
+   "blade": [
+    0.89,
+    1.28
+   ],
+   "id": "etno_khakkhara_ring_staff",
+   "glb": "pieces/props/etno_khakkhara_ring_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Censorate Glowing Celadon-Jade Pagoda Lantern",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.085,
+    0.085,
+    0.29
+   ],
+   "lit": true,
+   "id": "etno_celadon_censor_lantern",
+   "glb": "pieces/props/etno_celadon_censor_lantern.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sanctum Tech-Sentinel's Cyan-Rimmed Gold & Gunmetal Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "id": "etno_tech_sentinel_buckler",
+   "glb": "pieces/props/etno_tech_sentinel_buckler.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Golden Yoroi Paladin's Imperial Tachi Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "for_weapon": "msh_eternian_katana",
+   "id": "etno_paladin_gold_scabbard",
+   "glb": "pieces/props/etno_paladin_gold_scabbard.glb",
+   "godot_native": true
+  },
+  {
+   "label": "True-Heir Sarcophagus Golden & Lapis Broad-Cleaver",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Order of Battle",
+   "support": [
+    0.0,
+    -0.12,
+    0.0,
+    0.0,
+    -0.02,
+    0.0
+   ],
+   "blade": [
+    0.14,
+    0.99
+   ],
+   "id": "etno_archon_sarcophagus_cleaver",
+   "glb": "pieces/props/etno_archon_sarcophagus_cleaver.glb",
+   "godot_native": true
+  },
+  {
    "label": "Kuruneva Ikki Lacquered Naginata",
    "hand": "R",
    "kind": "spear",
@@ -23,7 +473,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -49,7 +499,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -67,7 +517,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -81,7 +531,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -99,7 +549,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -113,7 +563,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -136,7 +586,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -151,7 +601,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -166,7 +616,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -181,7 +631,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -196,7 +646,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -211,7 +661,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -226,7 +676,7 @@
    "grip": "fist",
    "people": "timpar_kuran",
    "culture_label": "Kuruneva (Ikki Leagues)",
-   "subset": "Kuruneva — Ikki",
+   "subset": "Kuruneva \u2014 Ikki",
    "godot_native": true
   },
   {
@@ -244,7 +694,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -258,7 +708,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -290,7 +740,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -322,7 +772,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -345,7 +795,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -368,7 +818,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -383,7 +833,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -396,7 +846,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -418,7 +868,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -433,7 +883,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -448,7 +898,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -463,7 +913,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -478,7 +928,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva — Republican",
+   "subset": "Kuruneva \u2014 Republican",
    "godot_native": true
   },
   {
@@ -496,7 +946,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -510,7 +960,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -528,7 +978,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -542,7 +992,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -568,7 +1018,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -585,7 +1035,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -608,7 +1058,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -623,7 +1073,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -638,7 +1088,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -653,7 +1103,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -668,7 +1118,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -683,7 +1133,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -698,7 +1148,7 @@
    "grip": "fist",
    "people": "hayrant",
    "culture_label": "Kuruneva (Suudme River-Courts)",
-   "subset": "Kuruneva — Suudme",
+   "subset": "Kuruneva \u2014 Suudme",
    "godot_native": true
   },
   {
@@ -1476,7 +1926,7 @@
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "sword",
    "blade": [
     0.1,
@@ -1496,11 +1946,11 @@
    "godot_native": true
   },
   {
-   "label": "Šumaru-Kattu Watered-Steel Naginata",
+   "label": "\u0160umaru-Kattu Watered-Steel Naginata",
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "spear",
    "blade": [
     0.78,
@@ -1524,7 +1974,7 @@
    "hand": "L",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "bow",
    "both": true,
    "arrow_arm": 1.65,
@@ -1543,11 +1993,11 @@
    "godot_native": true
   },
   {
-   "label": "Šīru-Yāmu Nickel-Steel Lake Hook-Spear",
+   "label": "\u0160\u012bru-Y\u0101mu Nickel-Steel Lake Hook-Spear",
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "Šīru-Yāmu Lake Arms",
+   "subset": "\u0160\u012bru-Y\u0101mu Lake Arms",
    "kind": "spear",
    "blade": [
     0.85,
@@ -1567,11 +2017,11 @@
    "godot_native": true
   },
   {
-   "label": "Gēdu-šu Giant Watered-Steel Nodachi",
+   "label": "G\u0113du-\u0161u Giant Watered-Steel Nodachi",
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "Gēdu-šu Giant Arms",
+   "subset": "G\u0113du-\u0161u Giant Arms",
    "kind": "sword",
    "blade": [
     0.16,
@@ -1591,7 +2041,7 @@
    "godot_native": true
   },
   {
-   "label": "Urudīru Octagonal Iron-Shod Ordeal Staff",
+   "label": "Urud\u012bru Octagonal Iron-Shod Ordeal Staff",
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
@@ -1619,7 +2069,7 @@
    "hand": "R",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "Quarry & Corvée Tools",
+   "subset": "Quarry & Corv\u00e9e Tools",
    "kind": "tool",
    "blade": [
     0.44,
@@ -1639,7 +2089,7 @@
    "godot_native": true
   },
   {
-   "label": "Ṣūnu-šikaru Iron-Glazed Stoneware Spirit Flask",
+   "label": "\u1e62\u016bnu-\u0161ikaru Iron-Glazed Stoneware Spirit Flask",
    "hand": "L",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
@@ -1660,7 +2110,7 @@
    "hand": "L",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "shield",
    "slot": "shield",
    "low_turn": 90,
@@ -1674,7 +2124,7 @@
    "hand": "L",
    "people": "shumari",
    "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
-   "subset": "-šu Crucible Arms",
+   "subset": "-\u0161u Crucible Arms",
    "kind": "shield",
    "slot": "shield",
    "low_turn": 90,
@@ -1682,6 +2132,44 @@
    "glb": "pieces/props/msh_shumari_ablaq_buckler.glb",
    "grip": "fist",
    "godot_native": true
+  },
+  {
+   "label": "Grand Vizier's Gilded Serpent & Ledger-Scale Chancery Staff",
+   "hand": "R",
+   "kind": "spear",
+   "subkind": "staff",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.66,
+    0.0
+   ],
+   "carry": [
+    -0.31,
+    0.02,
+    0.2
+   ],
+   "upright": [
+    0.12,
+    0.992,
+    0.0
+   ],
+   "id": "xnv_vizier_serpent_staff",
+   "name": "Grand Vizier's Gilded Serpent & Ledger-Scale Chancery Staff",
+   "glb": "pieces/props/xnv_vizier_serpent_staff.glb",
+   "people": "xanadu",
+   "culture_label": "Xanadu",
+   "subset": "Xanadu Chancery Regalia",
+   "godot_native": true,
+   "tassel": {
+    "node": "Tassel_0",
+    "tip": "Tassel_0_tip",
+    "l1": 0.055,
+    "l2": 0.075
+   }
   },
   {
    "id": "msh_yonni_hook_glaive",
@@ -2031,6 +2519,188 @@
    "low_turn": 90
   },
   {
+   "label": "Golden-Tiger Siyah Recurve Hunting Bow",
+   "hand": "L",
+   "kind": "bow",
+   "grip": "fist",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.7,
+    -0.155,
+    0.0,
+    -0.7,
+    -0.155
+   ],
+   "arrow": "msh_talovolci_celtic_arrow",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Tiger Tribe)",
+   "id": "brt_tiger_fang_bow",
+   "glb": "pieces/props/brt_tiger_fang_bow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Styv's Magenta-Lashed Mammoth Cleaver (Right)",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Mammoth Tribe)",
+   "id": "brm_styv_mammoth_axe_r",
+   "glb": "pieces/props/brm_styv_mammoth_axe_r.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Styv's Magenta-Lashed Mammoth Cleaver (Offhand)",
+   "hand": "L",
+   "kind": "axe",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Mammoth Tribe)",
+   "low_turn": 0,
+   "id": "brm_styv_mammoth_axe_l",
+   "glb": "pieces/props/brm_styv_mammoth_axe_l.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Land-Crab Giant Barbed Chitin Snare-Hoop",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Land-Crab Tribe)",
+   "id": "brc_landcrab_barbed_hoop",
+   "glb": "pieces/props/brc_landcrab_barbed_hoop.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Dasri 5-Bulb Vacuum-Tube Arcology Beacon Staff",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri (Arcology Divers)",
+   "id": "dsn_arcology_beacon_staff",
+   "glb": "pieces/props/dsn_arcology_beacon_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Iziz Chapter Telluric Arc-Ring Staff",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "geomancers",
+   "culture_label": "Geomancers (Iziz Chapter)",
+   "id": "gmi_iziz_arc_staff",
+   "glb": "pieces/props/gmi_iziz_arc_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Arkerum Golden Eagle-Wing Kite Shield",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "yonni",
+   "culture_label": "Yonni (Arkerum)",
+   "id": "yoa_arkerum_eagle_kite_shield",
+   "glb": "pieces/props/yoa_arkerum_eagle_kite_shield.glb",
+   "godot_native": true
+  },
+  {
+   "id": "msh_talovolci_celtic_bow_arrow",
+   "label": "Talovolci Celtic Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_talovolci_celtic_bow_arrow.glb",
+   "grip": "fist",
+   "people": "talovolci",
+   "culture_label": "Talovolci (Free Clans)",
+   "subset": "Talovolci Arms",
+   "src": "Meshy_AI_Talovolci_Celtic_Bow_Arrow_20261106_texture_remesh_tri_07a650f0",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.628,
+    -0.205,
+    0.0,
+    -0.628,
+    -0.205
+   ],
+   "arrow": "msh_talovolci_celtic_arrow",
+   "godot_native": true
+  },
+  {
+   "label": "Golden Tears Gold-Scroll Bearded Greataxe",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "two_hand": true,
+   "people": "xanadu",
+   "culture_label": "Xanadu (House of the Golden Tears)",
+   "id": "xng_samyu_golden_tears_greataxe",
+   "glb": "pieces/props/xng_samyu_golden_tears_greataxe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tabisti Free-Company Cleaver-Falchion",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "people": "tabisti",
+   "culture_label": "Tabisti (Mercenary Company)",
+   "id": "tbm_company_falchion_r",
+   "glb": "pieces/props/tbm_company_falchion_r.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tabisti Dervish Offhand Scimitar",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 0,
+   "people": "tabisti",
+   "culture_label": "Tabisti (Mercenary Company)",
+   "id": "tbm_company_falchion_l",
+   "glb": "pieces/props/tbm_company_falchion_l.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tabisti Officer Gilded Forearm Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "tabisti",
+   "culture_label": "Tabisti (Mercenary Company)",
+   "id": "tbm_gilded_forearm_buckler",
+   "glb": "pieces/props/tbm_gilded_forearm_buckler.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tabisti White-Scale Company War-Glaive",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "tabisti",
+   "culture_label": "Tabisti (Mercenary Company)",
+   "id": "tbm_company_war_glaive",
+   "glb": "pieces/props/tbm_company_war_glaive.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tabisti White-Painted Company Tower-Pavise",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "tabisti",
+   "culture_label": "Tabisti (Mercenary Company)",
+   "id": "tbm_company_white_pavise",
+   "glb": "pieces/props/tbm_company_white_pavise.glb",
+   "godot_native": true
+  },
+  {
    "people": "zeijani",
    "culture_label": "Zeijani (Dhelv & Zey'danin)",
    "subset": "Zeijani Arms & Liturgical Gear",
@@ -2082,7 +2752,7 @@
    "people": "zeijani",
    "culture_label": "Zeijani (Dhelv & Zey'danin)",
    "subset": "Zeijani Arms & Liturgical Gear",
-   "label": "Zeijani Raufarhólshellir Basalt & Ṣilbaru Kiva Staff",
+   "label": "Zeijani Raufarh\u00f3lshellir Basalt & \u1e62ilbaru Kiva Staff",
    "slot": "hand",
    "hand": "R",
    "grip": "fist",

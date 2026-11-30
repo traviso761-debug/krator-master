@@ -313,6 +313,409 @@
    }
   },
   {
+   "id": "andaru",
+   "name": "Andaru \u00b7 Throne Ash-Nomads",
+   "aliases": [
+    "ash_nomads",
+    "ashnomads",
+    "throne_ash_nomads"
+   ],
+   "region": "The Throne \u00b7 Rheolith Ash-Plumes & Sulfur Rifts",
+   "godot_native": true,
+   "body_weights": {
+    "mpfb_male": 0.5,
+    "mpfb_female": 0.5
+   },
+   "note": "The Andar\u016b ('the wanderers' \u2014 LORE.md \u00a76.17, biomes/throne/NOTES.md, biomes/rheolith/PLAN.md \u00a76.3, openworld/TRADE-GEMINI.md): pastoralist ash-nomads, sulfur/brimstone/silver/gold rift-delvers, pyre-thistle & wild Ranj gatherers, \u0161r\u016bt-skinni fumarole augurs, and bioluminescent chitin cagebulb lantern-guides roaming The Throne's south-east ash-plumes and rheolith grabens (surface kin to the Chichani and subterranean Zeijani; 10 symmetric M+F 1K PBR tiers).",
+   "ancestry": {
+    "african": [
+     0.15,
+     0.35
+    ],
+    "asian": [
+     0.35,
+     0.6
+    ],
+    "caucasian": [
+     0.15,
+     0.38
+    ]
+   },
+   "skin": [
+    "#a88c74",
+    "#8e735d",
+    "#755d4b",
+    "#5c483b"
+   ],
+   "hair": [
+    "#181412",
+    "#26201c",
+    "#3a322c",
+    "#524942"
+   ],
+   "eyes": [
+    "#b35c20",
+    "#8f401a",
+    "#c97b28",
+    "#472a1c"
+   ],
+   "grey": 0.5,
+   "beard": 0.28,
+   "morph": {
+    "cheek-bones-decr-incr": [
+     0.12,
+     0.55
+    ],
+    "eye-scale-decr-incr": [
+     0.05,
+     0.35
+    ],
+    "nose-hump-decr-incr": [
+     0.05,
+     0.55
+    ]
+   },
+   "styles": {
+    "male": [
+     "braid01",
+     "fourstrandbraid",
+     "long01",
+     "ponytail01",
+     "culturalibre_hair_02",
+     "short02"
+    ],
+    "female": [
+     "braid01",
+     "elvs_double_mh_braid",
+     "fourstrandbraid",
+     "elvs_braid_bun",
+     "long01",
+     "ponytail01",
+     "rehmanpolanski_hair_bun_brown"
+    ]
+   },
+   "tiers": [
+    [
+     "cinder_flock_herder",
+     0.16
+    ],
+    [
+     "pyre_thistle_gatherer",
+     0.14
+    ],
+    [
+     "sulfur_rift_delver",
+     0.12
+    ],
+    [
+     "fume_horn_scout",
+     0.11
+    ],
+    [
+     "tachylite_scale_skirmisher",
+     0.1
+    ],
+    [
+     "scarab_carapace_warden",
+     0.09
+    ],
+    [
+     "nazca_plume_outrider",
+     0.08
+    ],
+    [
+     "cagebulb_lantern_guide",
+     0.08
+    ],
+    [
+     "rheolith_panel_vanguard",
+     0.07
+    ],
+    [
+     "throne_cinder_khan",
+     0.05
+    ]
+   ],
+   "tier_labels": {
+    "cinder_flock_herder": "Andaru Cinder-Savanna Flock Herder",
+    "pyre_thistle_gatherer": "Andaru Pyre-Thistle & Wild Ranj Gatherer",
+    "sulfur_rift_delver": "Andaru Sulfur-Rift Brimstone & Saltu Delver",
+    "fume_horn_scout": "Andaru Throat-Skin Augur & Fume-Horn Scout",
+    "tachylite_scale_skirmisher": "Andaru Tachylite-Scale Rift Skirmisher",
+    "scarab_carapace_warden": "Andaru Scarab-Carapace Graben Warden",
+    "nazca_plume_outrider": "Andaru Nazca-Plume Ash-Dune Outrider",
+    "cagebulb_lantern_guide": "Andaru Cagebulb CO2-Hollow & Plume Guide",
+    "rheolith_panel_vanguard": "Andaru Rheolith Obsidian-and-Chitin Vanguard",
+    "throne_cinder_khan": "Andaru Sovereign Cinder-Khan of the Plume"
+   },
+   "outfits": {
+    "male": {
+     "cinder_flock_herder": {
+      "head": "and_m_cinder_herder_scarf",
+      "torso": "and_m_cinder_herder_poncho",
+      "gloves": "and_m_cinder_herder_wraps",
+      "legs": "and_m_cinder_herder_trews",
+      "feet": "and_m_cinder_herder_gaiters",
+      "back": "and_m_cinder_herder_pack",
+      "hold": {
+       "R": "msh_ash_nomad_herding_staff",
+       "L": "msh_ash_nomad_buckler"
+      },
+      "godot_native": true
+     },
+     "pyre_thistle_gatherer": {
+      "head": "and_m_pyre_gatherer_hood",
+      "torso": "and_m_pyre_gatherer_apron",
+      "gloves": "and_m_pyre_gatherer_gloves",
+      "legs": "and_m_pyre_gatherer_leggings",
+      "feet": "and_m_pyre_gatherer_boots",
+      "back": "and_m_pyre_gatherer_creel",
+      "hold": {
+       "R": "msh_ash_nomad_hatchet",
+       "L": "msh_ash_nomad_oval_shell_shield"
+      },
+      "godot_native": true
+     },
+     "sulfur_rift_delver": {
+      "head": "and_m_sulfur_delver_cowl",
+      "torso": "and_m_sulfur_delver_coat",
+      "gloves": "and_m_sulfur_delver_mitts",
+      "legs": "and_m_sulfur_delver_trousers",
+      "feet": "and_m_sulfur_delver_boots",
+      "back": "and_m_sulfur_delver_hod",
+      "hold": {
+       "R": "msh_ash_nomad_hatchet",
+       "L": "msh_ash_nomad_round_shield"
+      },
+      "godot_native": true
+     },
+     "fume_horn_scout": {
+      "head": "and_m_fume_scout_turban",
+      "torso": "and_m_fume_scout_jerkin",
+      "gloves": "and_m_fume_scout_bracers",
+      "legs": "and_m_fume_scout_breeches",
+      "feet": "and_m_fume_scout_boots",
+      "back": "and_m_fume_scout_mantle",
+      "hold": {
+       "R": "msh_ash_nomad_obsidian_blade",
+       "L": "msh_ash_nomad_buckler"
+      },
+      "godot_native": true
+     },
+     "tachylite_scale_skirmisher": {
+      "head": "and_m_tachylite_skirmisher_helm",
+      "torso": "and_m_tachylite_skirmisher_corselet",
+      "gloves": "and_m_tachylite_skirmisher_vambraces",
+      "legs": "and_m_tachylite_skirmisher_tassets",
+      "feet": "and_m_tachylite_skirmisher_greaves",
+      "back": "and_m_tachylite_skirmisher_quiver",
+      "hold": {
+       "R": "msh_ash_nomad_obsidian_blade",
+       "L": "msh_ash_nomad_oval_shell_shield"
+      },
+      "godot_native": true
+     },
+     "scarab_carapace_warden": {
+      "head": "and_m_scarab_warden_casque",
+      "torso": "and_m_scarab_warden_cuirass",
+      "gloves": "and_m_scarab_warden_gauntlets",
+      "legs": "and_m_scarab_warden_skirt",
+      "feet": "and_m_scarab_warden_greaves",
+      "back": "and_m_scarab_warden_elytra",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_curved_shield"
+      },
+      "godot_native": true
+     },
+     "nazca_plume_outrider": {
+      "head": "and_m_nazca_outrider_helm",
+      "torso": "and_m_nazca_outrider_coat",
+      "gloves": "and_m_nazca_outrider_gloves",
+      "legs": "and_m_nazca_outrider_chaps",
+      "feet": "and_m_nazca_outrider_boots",
+      "back": "and_m_nazca_outrider_cape",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_scabbard"
+      },
+      "godot_native": true
+     },
+     "cagebulb_lantern_guide": {
+      "head": "and_m_cagebulb_guide_mask",
+      "torso": "and_m_cagebulb_guide_tabard",
+      "gloves": "and_m_cagebulb_guide_gloves",
+      "legs": "and_m_cagebulb_guide_trews",
+      "feet": "and_m_cagebulb_guide_boots",
+      "back": "and_m_cagebulb_guide_beacon",
+      "hold": {
+       "R": "msh_ash_nomad_herding_staff",
+       "L": "msh_ash_nomad_tall_panel_shield"
+      },
+      "godot_native": true
+     },
+     "rheolith_panel_vanguard": {
+      "head": "and_m_rheolith_vanguard_helm",
+      "torso": "and_m_rheolith_vanguard_surcoat",
+      "gloves": "and_m_rheolith_vanguard_gauntlets",
+      "legs": "and_m_rheolith_vanguard_tassets",
+      "feet": "and_m_rheolith_vanguard_sabatons",
+      "back": "and_m_rheolith_vanguard_pack",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_tall_panel_shield"
+      },
+      "godot_native": true
+     },
+     "throne_cinder_khan": {
+      "head": "and_m_cinder_khan_crown",
+      "torso": "and_m_cinder_khan_panoply",
+      "gloves": "and_m_cinder_khan_gauntlets",
+      "legs": "and_m_cinder_khan_tassets",
+      "feet": "and_m_cinder_khan_sabatons",
+      "back": "and_m_cinder_khan_mantle",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_curved_shield"
+      },
+      "godot_native": true
+     }
+    },
+    "female": {
+     "cinder_flock_herder": {
+      "head": "and_f_cinder_herder_scarf",
+      "torso": "and_f_cinder_herder_poncho",
+      "gloves": "and_f_cinder_herder_wraps",
+      "legs": "and_f_cinder_herder_trews",
+      "feet": "and_f_cinder_herder_gaiters",
+      "back": "and_f_cinder_herder_pack",
+      "hold": {
+       "R": "msh_ash_nomad_herding_staff",
+       "L": "msh_ash_nomad_buckler"
+      },
+      "godot_native": true
+     },
+     "pyre_thistle_gatherer": {
+      "head": "and_f_pyre_gatherer_hood",
+      "torso": "and_f_pyre_gatherer_apron",
+      "gloves": "and_f_pyre_gatherer_gloves",
+      "legs": "and_f_pyre_gatherer_leggings",
+      "feet": "and_f_pyre_gatherer_boots",
+      "back": "and_f_pyre_gatherer_creel",
+      "hold": {
+       "R": "msh_ash_nomad_hatchet",
+       "L": "msh_ash_nomad_oval_shell_shield"
+      },
+      "godot_native": true
+     },
+     "sulfur_rift_delver": {
+      "head": "and_f_sulfur_delver_cowl",
+      "torso": "and_f_sulfur_delver_coat",
+      "gloves": "and_f_sulfur_delver_mitts",
+      "legs": "and_f_sulfur_delver_trousers",
+      "feet": "and_f_sulfur_delver_boots",
+      "back": "and_f_sulfur_delver_hod",
+      "hold": {
+       "R": "msh_ash_nomad_hatchet",
+       "L": "msh_ash_nomad_round_shield"
+      },
+      "godot_native": true
+     },
+     "fume_horn_scout": {
+      "head": "and_f_fume_scout_turban",
+      "torso": "and_f_fume_scout_jerkin",
+      "gloves": "and_f_fume_scout_bracers",
+      "legs": "and_f_fume_scout_breeches",
+      "feet": "and_f_fume_scout_boots",
+      "back": "and_f_fume_scout_mantle",
+      "hold": {
+       "R": "msh_ash_nomad_obsidian_blade",
+       "L": "msh_ash_nomad_buckler"
+      },
+      "godot_native": true
+     },
+     "tachylite_scale_skirmisher": {
+      "head": "and_f_tachylite_skirmisher_helm",
+      "torso": "and_f_tachylite_skirmisher_corselet",
+      "gloves": "and_f_tachylite_skirmisher_vambraces",
+      "legs": "and_f_tachylite_skirmisher_tassets",
+      "feet": "and_f_tachylite_skirmisher_greaves",
+      "back": "and_f_tachylite_skirmisher_quiver",
+      "hold": {
+       "R": "msh_ash_nomad_obsidian_blade",
+       "L": "msh_ash_nomad_oval_shell_shield"
+      },
+      "godot_native": true
+     },
+     "scarab_carapace_warden": {
+      "head": "and_f_scarab_warden_casque",
+      "torso": "and_f_scarab_warden_cuirass",
+      "gloves": "and_f_scarab_warden_gauntlets",
+      "legs": "and_f_scarab_warden_skirt",
+      "feet": "and_f_scarab_warden_greaves",
+      "back": "and_f_scarab_warden_elytra",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_curved_shield"
+      },
+      "godot_native": true
+     },
+     "nazca_plume_outrider": {
+      "head": "and_f_nazca_outrider_helm",
+      "torso": "and_f_nazca_outrider_coat",
+      "gloves": "and_f_nazca_outrider_gloves",
+      "legs": "and_f_nazca_outrider_chaps",
+      "feet": "and_f_nazca_outrider_boots",
+      "back": "and_f_nazca_outrider_cape",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_scabbard"
+      },
+      "godot_native": true
+     },
+     "cagebulb_lantern_guide": {
+      "head": "and_f_cagebulb_guide_mask",
+      "torso": "and_f_cagebulb_guide_tabard",
+      "gloves": "and_f_cagebulb_guide_gloves",
+      "legs": "and_f_cagebulb_guide_trews",
+      "feet": "and_f_cagebulb_guide_boots",
+      "back": "and_f_cagebulb_guide_beacon",
+      "hold": {
+       "R": "msh_ash_nomad_herding_staff",
+       "L": "msh_ash_nomad_tall_panel_shield"
+      },
+      "godot_native": true
+     },
+     "rheolith_panel_vanguard": {
+      "head": "and_f_rheolith_vanguard_helm",
+      "torso": "and_f_rheolith_vanguard_surcoat",
+      "gloves": "and_f_rheolith_vanguard_gauntlets",
+      "legs": "and_f_rheolith_vanguard_tassets",
+      "feet": "and_f_rheolith_vanguard_sabatons",
+      "back": "and_f_rheolith_vanguard_pack",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_tall_panel_shield"
+      },
+      "godot_native": true
+     },
+     "throne_cinder_khan": {
+      "head": "and_f_cinder_khan_crown",
+      "torso": "and_f_cinder_khan_panoply",
+      "gloves": "and_f_cinder_khan_gauntlets",
+      "legs": "and_f_cinder_khan_tassets",
+      "feet": "and_f_cinder_khan_sabatons",
+      "back": "and_f_cinder_khan_mantle",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_curved_shield"
+      },
+      "godot_native": true
+     }
+    }
+   }
+  },
+  {
    "id": "beast_riders",
    "godot_native": true,
    "name": "Beast Riders \u00b7 Mav's Refuge, Girder, Talon & Land-Crab Tribe",
@@ -436,6 +839,18 @@
     [
      "noble",
      0.04
+    ],
+    [
+     "pc_tiger_tribe_huntress",
+     0.0
+    ],
+    [
+     "pc_styv_mammoth_brawler",
+     0.0
+    ],
+    [
+     "pc_landcrab_trapper",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -450,7 +865,10 @@
     "land_crab_loyalist_heavy": "Iziz-Loyalist Land-Crab Carapace Marine",
     "bai_saltlick_shaman": "Deep-Root & Bai Saltlick Totem Shaman",
     "cataphract": "Quetzal-Noyan Saurian-Lamellar Sky-Cataphract",
-    "noble": "Mav's Crown Confederacy Council Chief"
+    "noble": "Mav's Crown Confederacy Council Chief",
+    "pc_tiger_tribe_huntress": "Tiger Tribe Snow-Pelt Huntress (PC)",
+    "pc_styv_mammoth_brawler": "Styv \u00b7 Mammoth Tribe Dual-Cleaver Brawler (PC)",
+    "pc_landcrab_trapper": "Land-Crab Tribe Barbed-Hoop Marsh Trapper (PC)"
    },
    "outfits": {
     "male": {
@@ -594,6 +1012,109 @@
        "R": "msh_jungle_straight_sword",
        "L": "msh_jungle_scabbard"
       }
+     },
+     "pc_tiger_tribe_huntress": {
+      "head": "brt_m_huntress_headband",
+      "torso": "brt_m_huntress_coat",
+      "gloves": "brt_m_huntress_bracers",
+      "legs": "brt_m_huntress_skirts",
+      "feet": "brt_m_huntress_boots",
+      "back": "brt_m_huntress_quiver",
+      "hold": {
+       "L": "brt_tiger_fang_bow"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.78,
+       "caucasian": 0.22
+      },
+      "skin": [
+       "#e3baa0"
+      ],
+      "hair": "hair_meso_07_high_bound_flowing_mane",
+      "hair_colors": [
+       "#181920"
+      ],
+      "eye_colors": [
+       "#4a2e1b"
+      ],
+      "morph": {
+       "muscle": 0.74,
+       "weight": 0.44,
+       "proportion": 0.56
+      }
+     },
+     "pc_styv_mammoth_brawler": {
+      "head": "brm_m_styv_brows",
+      "torso": "brm_m_styv_belt",
+      "gloves": "brm_m_styv_knuckles",
+      "legs": "brm_m_styv_breeches",
+      "feet": "brm_m_styv_boots",
+      "back": "brm_m_styv_trophy",
+      "hold": {
+       "R": "brm_styv_mammoth_axe_r",
+       "L": "brm_styv_mammoth_axe_l"
+      },
+      "role": "pc",
+      "ancestry": {
+       "caucasian": 0.82,
+       "asian": 0.18
+      },
+      "skin": [
+       "#cfa084"
+      ],
+      "hair": "ponytail01",
+      "hair_colors": [
+       "#d94c8f"
+      ],
+      "eye_colors": [
+       "#4a3525"
+      ],
+      "sliders": {
+       "shoulders": 1.15,
+       "chest": 1.1,
+       "build": 1.22,
+       "belly": 0.45,
+       "neckgirth": 1.15
+      },
+      "morph": {
+       "muscle": 1.38,
+       "weight": 0.96,
+       "age": 0.62
+      },
+      "beard": "beard_cm_03_fine_curled_handlebar"
+     },
+     "pc_landcrab_trapper": {
+      "head": "brc_m_trapper_kasa",
+      "torso": "brc_m_trapper_mantle",
+      "gloves": "brc_m_trapper_wraps",
+      "legs": "brc_m_trapper_loin",
+      "feet": "brc_m_trapper_boots",
+      "back": "brc_m_trapper_cloak",
+      "hold": {
+       "R": "brc_landcrab_barbed_hoop"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.55,
+       "caucasian": 0.3,
+       "african": 0.15
+      },
+      "skin": [
+       "#8c755e"
+      ],
+      "hair": "elvs_unkempt_french_braid",
+      "hair_colors": [
+       "#24221e"
+      ],
+      "eye_colors": [
+       "#2e3828"
+      ],
+      "morph": {
+       "muscle": 0.78,
+       "weight": 0.42,
+       "proportion": 0.54
+      }
      }
     },
     "female": {
@@ -736,6 +1257,108 @@
       "hold": {
        "R": "msh_jungle_straight_sword",
        "L": "msh_jungle_scabbard"
+      }
+     },
+     "pc_tiger_tribe_huntress": {
+      "head": "brt_f_huntress_headband",
+      "torso": "brt_f_huntress_coat",
+      "gloves": "brt_f_huntress_bracers",
+      "legs": "brt_f_huntress_skirts",
+      "feet": "brt_f_huntress_boots",
+      "back": "brt_f_huntress_quiver",
+      "hold": {
+       "L": "brt_tiger_fang_bow"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.78,
+       "caucasian": 0.22
+      },
+      "skin": [
+       "#e3baa0"
+      ],
+      "hair": "hair_cf_07_high_cascade_ponytail_bangs",
+      "hair_colors": [
+       "#181920"
+      ],
+      "eye_colors": [
+       "#4a2e1b"
+      ],
+      "morph": {
+       "muscle": 0.74,
+       "weight": 0.44,
+       "proportion": 0.56
+      }
+     },
+     "pc_styv_mammoth_brawler": {
+      "head": "brm_f_styv_brows",
+      "torso": "brm_f_styv_belt",
+      "gloves": "brm_f_styv_knuckles",
+      "legs": "brm_f_styv_breeches",
+      "feet": "brm_f_styv_boots",
+      "back": "brm_f_styv_trophy",
+      "hold": {
+       "R": "brm_styv_mammoth_axe_r",
+       "L": "brm_styv_mammoth_axe_l"
+      },
+      "role": "pc",
+      "ancestry": {
+       "caucasian": 0.82,
+       "asian": 0.18
+      },
+      "skin": [
+       "#cfa084"
+      ],
+      "hair": "ponytail01",
+      "hair_colors": [
+       "#d94c8f"
+      ],
+      "eye_colors": [
+       "#4a3525"
+      ],
+      "sliders": {
+       "shoulders": 1.15,
+       "chest": 1.1,
+       "build": 1.22,
+       "belly": 0.45,
+       "neckgirth": 1.15
+      },
+      "morph": {
+       "muscle": 1.38,
+       "weight": 0.96,
+       "age": 0.62
+      }
+     },
+     "pc_landcrab_trapper": {
+      "head": "brc_f_trapper_kasa",
+      "torso": "brc_f_trapper_mantle",
+      "gloves": "brc_f_trapper_wraps",
+      "legs": "brc_f_trapper_loin",
+      "feet": "brc_f_trapper_boots",
+      "back": "brc_f_trapper_cloak",
+      "hold": {
+       "R": "brc_landcrab_barbed_hoop"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.55,
+       "caucasian": 0.3,
+       "african": 0.15
+      },
+      "skin": [
+       "#8c755e"
+      ],
+      "hair": "elvs_unkempt_french_braid",
+      "hair_colors": [
+       "#24221e"
+      ],
+      "eye_colors": [
+       "#2e3828"
+      ],
+      "morph": {
+       "muscle": 0.78,
+       "weight": 0.42,
+       "proportion": 0.54
       }
      }
     }
@@ -904,6 +1527,14 @@
     [
      "tzintzun_sovereign",
      0.0
+    ],
+    [
+     "tzintzun_nephew_decadent",
+     0.0
+    ],
+    [
+     "tzintzun_nephew_brutal",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -922,13 +1553,15 @@
     "temple_ordinator": "Temple Ordinator & Secret Police (Golden Ancestor War-Mask)",
     "sun_high_priest": "Temple Canton Crimson-and-Gold High Hierophant",
     "grey_penitent": "Temple Canton Ash-Smeared Grey Penitent Flagellant",
-    "tzintzun_sovereign": "Tzintzun, Undying Son of the Sun (Sovereign Regalia)",
+    "tzintzun_sovereign": "Tzintzun \u00b7 Undying Sun Sovereign of Voth",
     "voth_jaguar_claw_cuauhocelotl": "Vothic Cuauhocelotl Jaguar-Claw Shock Knight",
     "voth_mothwing_aegis_guard": "Tzintzun Mothwing-Carapace Royal Spear-Guard",
     "voth_sunstep_tower_phalanx": "Sunstep Temple Bronze Lamellar Tower-Phalanx",
     "voth_porte_elegant_sipahi": "Sublime Porte Bl\u00eftrit-and-Gold Sipahi Duelist",
     "voth_porte_rect_janissary": "Palace-Canton Heavy Axe & Rectangular-Pavise Janissary",
-    "voth_porte_composite_archer": "Imperial Kemanke\u015f Solak Composite-Bow Guard"
+    "voth_porte_composite_archer": "Imperial Kemanke\u015f Solak Composite-Bow Guard",
+    "tzintzun_nephew_decadent": "Tlacaelel \u00b7 Tzintzun's Decadent Temple-Prince Nephew",
+    "tzintzun_nephew_brutal": "Xolotl \u00b7 Tzintzun's Brutal Pit-Prince Nephew"
    },
    "outfits": {
     "male": {
@@ -1103,16 +1736,20 @@
       "region": "temple_core"
      },
      "tzintzun_sovereign": {
-      "head": "voth_m_tzintzun_mask",
-      "torso": "vth_m_tzintzun_sovereign_robe",
-      "gloves": "voth_m_tzintzun_gloves",
-      "legs": "voth_m_tzintzun_pants",
-      "feet": "voth_m_tzintzun_boots",
-      "back": "vth_m_tzintzun_sun_halo",
-      "hair": null,
+      "head": "chn_m_tzintzun_sovereign_mask",
+      "torso": "chn_m_tzintzun_sovereign_regalia",
+      "gloves": "chn_m_tzintzun_sovereign_gauntlets",
+      "legs": "chn_m_tzintzun_sovereign_shalwar",
+      "feet": "chn_m_tzintzun_sovereign_boots",
+      "back": "chn_m_tzintzun_sovereign_cloak",
+      "hair": "hair_meso_11_tzintzun_ringed_ponytail",
+      "hair_colors": [
+       "#141218"
+      ],
       "beard": null,
       "type": "important_npc",
       "region": "temple_core",
+      "godot_native": true,
       "hold": {
        "R": "tz_scepter",
        "L": "tz_shield"
@@ -1194,6 +1831,65 @@
        "L": "msh_voth_elegant_composite_bow"
       },
       "godot_native": true
+     },
+     "tzintzun_nephew_decadent": {
+      "head": "chn_m_decadent_stripes_tattoo",
+      "torso": "chn_m_decadent_asymmetric_stole",
+      "gloves": "chn_m_decadent_bare_rings",
+      "legs": "chn_m_decadent_hieroglyph_skirt",
+      "feet": "chn_m_decadent_temple_sandals",
+      "back": "chn_m_decadent_silk_train",
+      "skin": [
+       "#7c838f"
+      ],
+      "eye_colors": [
+       "#e6dec8"
+      ],
+      "hair": null,
+      "beard": null,
+      "morph": {
+       "muscle": 0.68,
+       "weight": -0.14,
+       "cheek-bones-decr-incr": 0.72,
+       "cheek-volume-decr-incr": -0.58,
+       "chin-width-decr-incr": 0.48,
+       "chin-prominent-decr-incr": 0.4
+      },
+      "type": "important_npc",
+      "region": "temple_core",
+      "godot_native": true,
+      "hold": {
+       "R": "msh_voth_elegant_kilij"
+      }
+     },
+     "tzintzun_nephew_brutal": {
+      "head": "chn_m_brutal_scar_tattoos",
+      "torso": "chn_m_brutal_obsidian_vest",
+      "gloves": "chn_m_brutal_coil_gauntlets",
+      "legs": "chn_m_brutal_lame_tattered_kilt",
+      "feet": "chn_m_brutal_shin_wraps",
+      "back": "chn_m_brutal_back_vest_tattoos",
+      "skin": [
+       "#353847"
+      ],
+      "eye_colors": [
+       "#d9a648"
+      ],
+      "hair": null,
+      "beard": null,
+      "morph": {
+       "muscle": 0.92,
+       "weight": 0.35,
+       "chin-width-decr-incr": 0.62,
+       "eyebrows-angle-down-up": -0.55,
+       "measure-neck-circ-decr-incr": 0.5
+      },
+      "type": "important_npc",
+      "region": "temple_core",
+      "godot_native": true,
+      "hold": {
+       "R": "msh_voth_jaguar_claw_axe"
+      }
      }
     },
     "female": {
@@ -1368,16 +2064,20 @@
       "region": "temple_core"
      },
      "tzintzun_sovereign": {
-      "head": "voth_f_tzintzun_mask",
-      "torso": "vth_f_tzintzun_sovereign_robe",
-      "gloves": "voth_f_tzintzun_gloves",
-      "legs": "voth_f_tzintzun_pants",
-      "feet": "voth_f_tzintzun_boots",
-      "back": "vth_f_tzintzun_sun_halo",
-      "hair": null,
+      "head": "chn_f_tzintzun_sovereign_mask",
+      "torso": "chn_f_tzintzun_sovereign_regalia",
+      "gloves": "chn_f_tzintzun_sovereign_gauntlets",
+      "legs": "chn_f_tzintzun_sovereign_shalwar",
+      "feet": "chn_f_tzintzun_sovereign_boots",
+      "back": "chn_f_tzintzun_sovereign_cloak",
+      "hair": "hair_meso_11_tzintzun_ringed_ponytail",
+      "hair_colors": [
+       "#141218"
+      ],
       "beard": null,
       "type": "important_npc",
       "region": "temple_core",
+      "godot_native": true,
       "hold": {
        "R": "tz_scepter",
        "L": "tz_shield"
@@ -1459,6 +2159,65 @@
        "L": "msh_voth_elegant_composite_bow"
       },
       "godot_native": true
+     },
+     "tzintzun_nephew_decadent": {
+      "head": "chn_f_decadent_stripes_tattoo",
+      "torso": "chn_f_decadent_asymmetric_stole",
+      "gloves": "chn_f_decadent_bare_rings",
+      "legs": "chn_f_decadent_hieroglyph_skirt",
+      "feet": "chn_f_decadent_temple_sandals",
+      "back": "chn_f_decadent_silk_train",
+      "skin": [
+       "#7c838f"
+      ],
+      "eye_colors": [
+       "#e6dec8"
+      ],
+      "hair": null,
+      "beard": null,
+      "morph": {
+       "muscle": 0.68,
+       "weight": -0.14,
+       "cheek-bones-decr-incr": 0.72,
+       "cheek-volume-decr-incr": -0.58,
+       "chin-width-decr-incr": 0.48,
+       "chin-prominent-decr-incr": 0.4
+      },
+      "type": "important_npc",
+      "region": "temple_core",
+      "godot_native": true,
+      "hold": {
+       "R": "msh_voth_elegant_kilij"
+      }
+     },
+     "tzintzun_nephew_brutal": {
+      "head": "chn_f_brutal_scar_tattoos",
+      "torso": "chn_f_brutal_obsidian_vest",
+      "gloves": "chn_f_brutal_coil_gauntlets",
+      "legs": "chn_f_brutal_lame_tattered_kilt",
+      "feet": "chn_f_brutal_shin_wraps",
+      "back": "chn_f_brutal_back_vest_tattoos",
+      "skin": [
+       "#353847"
+      ],
+      "eye_colors": [
+       "#d9a648"
+      ],
+      "hair": null,
+      "beard": null,
+      "morph": {
+       "muscle": 0.92,
+       "weight": 0.35,
+       "chin-width-decr-incr": 0.62,
+       "eyebrows-angle-down-up": -0.55,
+       "measure-neck-circ-decr-incr": 0.5
+      },
+      "type": "important_npc",
+      "region": "temple_core",
+      "godot_native": true,
+      "hold": {
+       "R": "msh_voth_jaguar_claw_axe"
+      }
      }
     }
    },
@@ -3221,15 +3980,15 @@
      0.017
     ],
     [
-     "andaru_obsidian_shell_raider",
+     "dasri_ixtle_agave_skirmisher",
      0.025
     ],
     [
-     "andaru_tachylite_panel_warden",
+     "dasri_solta_chevron_spearman",
      0.025
     ],
     [
-     "andaru_brimstone_buckler_scout",
+     "dasri_jabal_copper_camel_warden",
      0.025
     ],
     [
@@ -3246,6 +4005,14 @@
     ],
     [
      "pc_mezcalero_corsair",
+     0.0
+    ],
+    [
+     "pc_dasri_arcology_diver",
+     0.0
+    ],
+    [
+     "pc_kamal_dasri_bandit",
      0.0
     ]
    ],
@@ -3266,12 +4033,14 @@
     "jabal_syndic": "Jabal Mafraj Tower-Syndic / Qamariya Emir",
     "patriarch": "Majlis Paramount Shaykh of the Horns",
     "pc_mezcalero_corsair": "Crimson Bisht & Buckskin Desert-Stalker (PC Hero)",
-    "andaru_obsidian_shell_raider": "Andaru Obsidian-Blade & Oval-Carapace Ash-Raider",
-    "andaru_tachylite_panel_warden": "Andaru Tachylite-Scale Hatchet & Tall-Shield Warden",
-    "andaru_brimstone_buckler_scout": "Andaru Brimstone-Plume Spear & Ash-Buckler Scout",
+    "dasri_ixtle_agave_skirmisher": "Jabal & Arfwai Agave-Ixtle Straight-Sword Skirmisher",
+    "dasri_solta_chevron_spearman": "Solta Salt-Pan & Juss-Chevron Spearman",
+    "dasri_jabal_copper_camel_warden": "Jabal Copper-Disk Lamellar Camel-Lance Warden",
     "dasri_juss_chevron_saber_rider": "Dasri Juss-Chevron Silver-Niello Saber Cavalryman",
     "dasri_juss_chevron_mace_guard": "Dasri Juss-Chevron Flanged-Mace Citadel Guard",
-    "dasri_jabal_reflex_bowman": "Jabal Wadi Horn-and-Sinew Reflex-Bow Marksman"
+    "dasri_jabal_reflex_bowman": "Jabal Wadi Horn-and-Sinew Reflex-Bow Marksman",
+    "pc_dasri_arcology_diver": "Dasri Arcology Diver \u00b7 Light-Keeper Delver (PC)",
+    "pc_kamal_dasri_bandit": "Kamal \u00b7 Dasri Jezail Highwayman (PC)"
    },
    "outfits": {
     "male": {
@@ -3341,8 +4110,8 @@
       "feet": "dsr_m_herder_boots",
       "back": "dsr_m_herder_waterskin",
       "hold": {
-       "R": "msh_ash_nomad_herding_staff",
-       "L": "msh_ash_nomad_round_shield"
+       "R": "msh_chevron_spear",
+       "L": "msh_dasri_oryx_buckler"
       }
      },
      "walker": {
@@ -3388,7 +4157,7 @@
       "back": "dsr_m_warden_cape",
       "hold": {
        "R": "msh_chevron_straight_sword",
-       "L": "msh_ash_nomad_curved_shield"
+       "L": "msh_chevron_scabbard"
       }
      },
      "horse_outrider": {
@@ -3411,7 +4180,7 @@
       "feet": "dsr_m_aquifer_moccasins",
       "back": "dsr_m_aquifer_amphora",
       "hold": {
-       "R": "msh_ash_nomad_crescent_blade",
+       "R": "msh_dasri_nimcha_sabre",
        "L": "msh_dasri_oryx_buckler"
       }
      },
@@ -3466,42 +4235,42 @@
        "L": "msh_dasri_oryx_buckler"
       }
      },
-     "andaru_obsidian_shell_raider": {
-      "head": "dsn_m_obsidian_shell_helm",
-      "torso": "dsn_m_obsidian_shell_corselet",
-      "gloves": "dsn_m_obsidian_shell_vambraces",
-      "legs": "dsn_m_obsidian_shell_trews",
-      "feet": "dsn_m_obsidian_shell_boots",
-      "back": "dsn_m_obsidian_shell_pack",
+     "dasri_ixtle_agave_skirmisher": {
+      "head": "dsn_m_ixtle_skirmisher_headband",
+      "torso": "dsn_m_ixtle_skirmisher_jerkin",
+      "gloves": "dsn_m_ixtle_skirmisher_wraps",
+      "legs": "dsn_m_ixtle_skirmisher_sirwal",
+      "feet": "dsn_m_ixtle_skirmisher_boots",
+      "back": "dsn_m_ixtle_skirmisher_pack",
       "hold": {
-       "R": "msh_ash_nomad_obsidian_blade",
-       "L": "msh_ash_nomad_oval_shell_shield"
+       "R": "msh_chevron_straight_sword",
+       "L": "msh_chevron_scabbard"
       },
       "godot_native": true
      },
-     "andaru_tachylite_panel_warden": {
-      "head": "dsn_m_tachylite_warden_helm",
-      "torso": "dsn_m_tachylite_warden_coat",
-      "gloves": "dsn_m_tachylite_warden_gauntlets",
-      "legs": "dsn_m_tachylite_warden_breeches",
-      "feet": "dsn_m_tachylite_warden_boots",
-      "back": "dsn_m_tachylite_warden_pack",
-      "hold": {
-       "R": "msh_ash_nomad_hatchet",
-       "L": "msh_ash_nomad_tall_panel_shield"
-      },
-      "godot_native": true
-     },
-     "andaru_brimstone_buckler_scout": {
-      "head": "dsn_m_brimstone_scout_wrap",
-      "torso": "dsn_m_brimstone_scout_tunic",
-      "gloves": "dsn_m_brimstone_scout_bracers",
-      "legs": "dsn_m_brimstone_scout_sirwal",
-      "feet": "dsn_m_brimstone_scout_boots",
-      "back": "dsn_m_brimstone_scout_mantle",
+     "dasri_solta_chevron_spearman": {
+      "head": "dsn_m_solta_spearman_wrap",
+      "torso": "dsn_m_solta_spearman_tunic",
+      "gloves": "dsn_m_solta_spearman_bracers",
+      "legs": "dsn_m_solta_spearman_sirwal",
+      "feet": "dsn_m_solta_spearman_boots",
+      "back": "dsn_m_solta_spearman_mantle",
       "hold": {
        "R": "msh_chevron_spear",
-       "L": "msh_ash_nomad_buckler"
+       "L": "msh_dasri_oryx_buckler"
+      },
+      "godot_native": true
+     },
+     "dasri_jabal_copper_camel_warden": {
+      "head": "dsn_m_copper_camel_helm",
+      "torso": "dsn_m_copper_camel_corselet",
+      "gloves": "dsn_m_copper_camel_gauntlets",
+      "legs": "dsn_m_copper_camel_breeches",
+      "feet": "dsn_m_copper_camel_boots",
+      "back": "dsn_m_copper_camel_pack",
+      "hold": {
+       "R": "msh_dasri_camel_lance",
+       "L": "msh_dasri_oryx_buckler"
       },
       "godot_native": true
      },
@@ -3514,7 +4283,7 @@
       "back": "dsn_m_chevron_saber_bisht",
       "hold": {
        "R": "msh_chevron_curved_saber",
-       "L": "msh_dasri_oryx_buckler"
+       "L": "msh_chevron_scabbard"
       },
       "godot_native": true
      },
@@ -3527,7 +4296,7 @@
       "back": "dsn_m_chevron_mace_pack",
       "hold": {
        "R": "msh_chevron_mace",
-       "L": "msh_ash_nomad_curved_shield"
+       "L": "msh_dasri_oryx_buckler"
       },
       "godot_native": true
      },
@@ -3542,6 +4311,68 @@
        "L": "msh_dasri_jabal_reflex_bow"
       },
       "godot_native": true
+     },
+     "pc_dasri_arcology_diver": {
+      "head": "dsd_m_diver_helm",
+      "torso": "dsd_m_diver_coat",
+      "gloves": "dsd_m_diver_gloves",
+      "legs": "dsd_m_diver_skirt",
+      "feet": "dsd_m_diver_boots",
+      "back": "dsd_m_diver_scrubber",
+      "hold": {
+       "R": "dsn_arcology_beacon_staff"
+      },
+      "role": "pc",
+      "ancestry": {
+       "african": 0.3,
+       "caucasian": 0.55,
+       "asian": 0.15
+      },
+      "skin": [
+       "#8f684d"
+      ],
+      "hair_colors": [
+       "#1e1815"
+      ],
+      "eye_colors": [
+       "#593a22"
+      ],
+      "morph": {
+       "muscle": 0.68,
+       "weight": 0.52
+      }
+     },
+     "pc_kamal_dasri_bandit": {
+      "head": "dsk_m_kamal_turban",
+      "torso": "dsk_m_kamal_coat",
+      "gloves": "dsk_m_kamal_bracers",
+      "legs": "dsk_m_kamal_sirwal",
+      "feet": "dsk_m_kamal_boots",
+      "back": "dsk_m_kamal_pack",
+      "hold": {
+       "R": "msh_dasri_jezail_musket"
+      },
+      "role": "pc",
+      "ancestry": {
+       "caucasian": 0.65,
+       "african": 0.25,
+       "asian": 0.1
+      },
+      "skin": [
+       "#997052"
+      ],
+      "hair_colors": [
+       "#1c1715"
+      ],
+      "eye_colors": [
+       "#382419"
+      ],
+      "morph": {
+       "muscle": 0.78,
+       "weight": 0.54,
+       "age": 0.58
+      },
+      "beard": "beard_cm_02_full_swept_chevron"
      }
     },
     "female": {
@@ -3611,8 +4442,8 @@
       "feet": "dsr_f_herder_boots",
       "back": "dsr_f_herder_waterskin",
       "hold": {
-       "R": "msh_ash_nomad_herding_staff",
-       "L": "msh_ash_nomad_round_shield"
+       "R": "msh_chevron_spear",
+       "L": "msh_dasri_oryx_buckler"
       }
      },
      "walker": {
@@ -3658,7 +4489,7 @@
       "back": "dsr_f_warden_cape",
       "hold": {
        "R": "msh_chevron_straight_sword",
-       "L": "msh_ash_nomad_curved_shield"
+       "L": "msh_chevron_scabbard"
       }
      },
      "horse_outrider": {
@@ -3681,7 +4512,7 @@
       "feet": "dsr_f_aquifer_moccasins",
       "back": "dsr_f_aquifer_amphora",
       "hold": {
-       "R": "msh_ash_nomad_crescent_blade",
+       "R": "msh_dasri_nimcha_sabre",
        "L": "msh_dasri_oryx_buckler"
       }
      },
@@ -3736,42 +4567,42 @@
        "L": "msh_dasri_oryx_buckler"
       }
      },
-     "andaru_obsidian_shell_raider": {
-      "head": "dsn_f_obsidian_shell_helm",
-      "torso": "dsn_f_obsidian_shell_corselet",
-      "gloves": "dsn_f_obsidian_shell_vambraces",
-      "legs": "dsn_f_obsidian_shell_trews",
-      "feet": "dsn_f_obsidian_shell_boots",
-      "back": "dsn_f_obsidian_shell_pack",
+     "dasri_ixtle_agave_skirmisher": {
+      "head": "dsn_f_ixtle_skirmisher_headband",
+      "torso": "dsn_f_ixtle_skirmisher_jerkin",
+      "gloves": "dsn_f_ixtle_skirmisher_wraps",
+      "legs": "dsn_f_ixtle_skirmisher_sirwal",
+      "feet": "dsn_f_ixtle_skirmisher_boots",
+      "back": "dsn_f_ixtle_skirmisher_pack",
       "hold": {
-       "R": "msh_ash_nomad_obsidian_blade",
-       "L": "msh_ash_nomad_oval_shell_shield"
+       "R": "msh_chevron_straight_sword",
+       "L": "msh_chevron_scabbard"
       },
       "godot_native": true
      },
-     "andaru_tachylite_panel_warden": {
-      "head": "dsn_f_tachylite_warden_helm",
-      "torso": "dsn_f_tachylite_warden_coat",
-      "gloves": "dsn_f_tachylite_warden_gauntlets",
-      "legs": "dsn_f_tachylite_warden_breeches",
-      "feet": "dsn_f_tachylite_warden_boots",
-      "back": "dsn_f_tachylite_warden_pack",
-      "hold": {
-       "R": "msh_ash_nomad_hatchet",
-       "L": "msh_ash_nomad_tall_panel_shield"
-      },
-      "godot_native": true
-     },
-     "andaru_brimstone_buckler_scout": {
-      "head": "dsn_f_brimstone_scout_wrap",
-      "torso": "dsn_f_brimstone_scout_tunic",
-      "gloves": "dsn_f_brimstone_scout_bracers",
-      "legs": "dsn_f_brimstone_scout_sirwal",
-      "feet": "dsn_f_brimstone_scout_boots",
-      "back": "dsn_f_brimstone_scout_mantle",
+     "dasri_solta_chevron_spearman": {
+      "head": "dsn_f_solta_spearman_wrap",
+      "torso": "dsn_f_solta_spearman_tunic",
+      "gloves": "dsn_f_solta_spearman_bracers",
+      "legs": "dsn_f_solta_spearman_sirwal",
+      "feet": "dsn_f_solta_spearman_boots",
+      "back": "dsn_f_solta_spearman_mantle",
       "hold": {
        "R": "msh_chevron_spear",
-       "L": "msh_ash_nomad_buckler"
+       "L": "msh_dasri_oryx_buckler"
+      },
+      "godot_native": true
+     },
+     "dasri_jabal_copper_camel_warden": {
+      "head": "dsn_f_copper_camel_helm",
+      "torso": "dsn_f_copper_camel_corselet",
+      "gloves": "dsn_f_copper_camel_gauntlets",
+      "legs": "dsn_f_copper_camel_breeches",
+      "feet": "dsn_f_copper_camel_boots",
+      "back": "dsn_f_copper_camel_pack",
+      "hold": {
+       "R": "msh_dasri_camel_lance",
+       "L": "msh_dasri_oryx_buckler"
       },
       "godot_native": true
      },
@@ -3784,7 +4615,7 @@
       "back": "dsn_f_chevron_saber_bisht",
       "hold": {
        "R": "msh_chevron_curved_saber",
-       "L": "msh_dasri_oryx_buckler"
+       "L": "msh_chevron_scabbard"
       },
       "godot_native": true
      },
@@ -3797,7 +4628,7 @@
       "back": "dsn_f_chevron_mace_pack",
       "hold": {
        "R": "msh_chevron_mace",
-       "L": "msh_ash_nomad_curved_shield"
+       "L": "msh_dasri_oryx_buckler"
       },
       "godot_native": true
      },
@@ -3812,6 +4643,67 @@
        "L": "msh_dasri_jabal_reflex_bow"
       },
       "godot_native": true
+     },
+     "pc_dasri_arcology_diver": {
+      "head": "dsd_f_diver_helm",
+      "torso": "dsd_f_diver_coat",
+      "gloves": "dsd_f_diver_gloves",
+      "legs": "dsd_f_diver_skirt",
+      "feet": "dsd_f_diver_boots",
+      "back": "dsd_f_diver_scrubber",
+      "hold": {
+       "R": "dsn_arcology_beacon_staff"
+      },
+      "role": "pc",
+      "ancestry": {
+       "african": 0.3,
+       "caucasian": 0.55,
+       "asian": 0.15
+      },
+      "skin": [
+       "#8f684d"
+      ],
+      "hair_colors": [
+       "#1e1815"
+      ],
+      "eye_colors": [
+       "#593a22"
+      ],
+      "morph": {
+       "muscle": 0.68,
+       "weight": 0.52
+      }
+     },
+     "pc_kamal_dasri_bandit": {
+      "head": "dsk_f_kamal_turban",
+      "torso": "dsk_f_kamal_coat",
+      "gloves": "dsk_f_kamal_bracers",
+      "legs": "dsk_f_kamal_sirwal",
+      "feet": "dsk_f_kamal_boots",
+      "back": "dsk_f_kamal_pack",
+      "hold": {
+       "R": "msh_dasri_jezail_musket"
+      },
+      "role": "pc",
+      "ancestry": {
+       "caucasian": 0.65,
+       "african": 0.25,
+       "asian": 0.1
+      },
+      "skin": [
+       "#997052"
+      ],
+      "hair_colors": [
+       "#1c1715"
+      ],
+      "eye_colors": [
+       "#382419"
+      ],
+      "morph": {
+       "muscle": 0.78,
+       "weight": 0.54,
+       "age": 0.58
+      }
      }
     }
    },
@@ -3820,7 +4712,7 @@
   {
    "id": "eternian",
    "name": "The Eternal State",
-   "note": "Deco-Gothic + Qing bureaucratic paper state ruled from the Sanctum by metallic-skinned True Heirs over human ministries, porcelain cuirassiers, Valley Quarantine wardens, Hayrant Yeti-Watch soldiers, Farport customs guards, and Canal/Kiln/Farside guilds (25 canon tiers at 100% M/F parity; strict zero-red and zero-sun-ray law; tools/garments/cultures/eternian.py).",
+   "note": "Deco-Gothic + Qing-Imperial bureaucratic paper state ruled from the Sanctum by metallic-skinned True Heirs over sumptuary-graded State Officials, Censorate Inquisitors, Sanctum Tech-Sentinels, Golden Yoroi Paladins, Contract Auxiliary Mercenaries, and Canal/Kiln/Farside guilds (strict sumptuary yellow/gold rank progression and strict 0% red law; godot/tools/godot_native_garments/eternian_order_of_battle_native.py).",
    "ancestry": {
     "african": [
      0.05,
@@ -3902,128 +4794,148 @@
    "tiers": [
     [
      "canal_citizen",
-     0.2928
+     0.269448
     ],
     [
      "kiln_master",
-     0.07808
+     0.071854
     ],
     [
      "wine_lacquer_factor",
-     0.06832
+     0.062873
     ],
     [
      "glazier_mason",
-     0.0488
+     0.044908
     ],
     [
      "farside_kelper",
-     0.0488
+     0.044908
     ],
     [
      "hayrant_highlander",
-     0.0488
+     0.044908
     ],
     [
      "matok_broker",
-     0.03904
+     0.035926
     ],
     [
      "canal_gendarme",
-     0.07808
+     0.071854
     ],
     [
      "hayrant_soldier",
-     0.03904
+     0.035926
     ],
     [
      "farport_guard",
-     0.02928
+     0.026946
     ],
     [
      "valley_warden",
-     0.02928
+     0.026946
     ],
     [
      "warden",
-     0.01952
+     0.017963
     ],
     [
      "tube_runner",
-     0.03904
+     0.035926
     ],
     [
      "prefect",
-     0.02928
+     0.026
     ],
     [
      "archivist",
-     0.0244
+     0.02
     ],
     [
      "censor",
-     0.015616
+     0.014371
     ],
     [
      "clock_auditor",
-     0.01464
+     0.016
     ],
     [
      "minister",
-     0.00976
+     0.008982
     ],
     [
      "withdrawn_proxy",
-     0.00488
+     0.0055
     ],
     [
      "heir_warden_elder",
-     0.003904
+     0.003592
     ],
     [
      "heir_restorer_lord",
-     0.003904
+     0.003592
     ],
     [
      "heir_juggernaut",
-     0.002928
+     0.003
     ],
     [
      "heir_sentinel",
-     0.002928
+     0.0045
     ],
     [
      "heir_stalker",
-     0.002928
+     0.002695
     ],
     [
      "heir_withdrawn_scion",
-     0.001952
+     0.001796
     ],
     [
      "etn_rounded_tate_citadel_guard",
-     0.024
+     0.022086
+    ],
+    [
+     "aux_arquebus_lancer",
+     0.034
+    ],
+    [
+     "cordon_trigram_enforcer",
+     0.022
+    ],
+    [
+     "wandering_censor_blade",
+     0.018
+    ],
+    [
+     "heir_golden_yoroi_paladin",
+     0.0035
+    ],
+    [
+     "eternian_primarch",
+     0.0
     ]
    ],
    "tier_labels": {
     "heir_warden_elder": "Quarantine Warden Elder (True Heir)",
     "heir_restorer_lord": "Restorer Expeditionary Lord (True Heir)",
     "heir_withdrawn_scion": "Withdrawn Lineage Scion (True Heir)",
-    "withdrawn_proxy": "Withdrawn Elder's Masked Human Proxy",
-    "heir_juggernaut": "True Heir's Stepped-Pier Juggernaut",
-    "heir_sentinel": "True Heir's Bronze-Tracery Sentinel",
+    "withdrawn_proxy": "Masked Voice of the Withdrawn \u00b7 Rank VIII (~85% Hammered Gold)",
+    "heir_juggernaut": "True-Heir Sarcophagus War-Archon \u00b7 Rank IX-B (100% Gold & Lapis)",
+    "heir_sentinel": "Sanctum Tech-Sentinel & Naginata Warden \u00b7 Rank VII (~75% Gold Plate)",
     "heir_stalker": "Sanctum Gunmetal Veil-Stalker",
     "minister": "Grand Chancellor / Arch-Minister",
     "censor": "Censorate Inspector-General",
-    "clock_auditor": "Anker-Clock Time-Auditor",
+    "clock_auditor": "Anker-Clock Time-Auditor & Censer-Bearer \u00b7 Rank II (~20% Yellow)",
     "tube_runner": "Pneumatic-Tube Dispatch Runner",
-    "prefect": "Examined Circuit Prefect",
-    "archivist": "Block-Print & Census Grand Archivist",
-    "warden": "Sanctum Porcelain-and-Bronze Cuirassier",
-    "valley_warden": "Valley-Cordon Anti-Taint Warden",
-    "hayrant_soldier": "Outer-Wall Hayrant Yeti-Watch Soldier",
-    "farport_guard": "Farport Factory-Quarter Customs Guard",
-    "canal_gendarme": "Canal-Town Lock & Highway Gendarme",
+    "prefect": "Circuit Magistrate & Trigram Diviner-Prefect \u00b7 Rank V (~55% Ochre)",
+    "archivist": "Censorate Grand Scroll-Inquisitor & Archivist \u00b7 Rank VI (~65% Saffron-Gold)",
+    "warden": "Kiln-Quarter Porcelain Garrison Guard \u00b7 Auxiliary (~5% Bronze)",
+    "valley_warden": "Valley-March Salvage Cordon Auxiliary \u00b7 Levy (~4% Bronze)",
+    "hayrant_soldier": "Outer-Wall Hayrant Levy Bowman \u00b7 Auxiliary (0% Gold)",
+    "farport_guard": "Farport Customs Mercenary Pikeman \u00b7 Auxiliary (~2% Brass)",
+    "canal_gendarme": "Lock-Town Contract Auxiliary Guard \u00b7 Levy (0% Gold)",
     "canal_citizen": "Canal-Town Bargeman & Lowland Citizen",
     "kiln_master": "Celadon & Porcelain Kiln-Master",
     "wine_lacquer_factor": "Tone Champagne Cellarman & Urushi Lacquer-Master",
@@ -4031,7 +4943,12 @@
     "farside_kelper": "Farside Kelp-Forester & Lung-Octopus Fisher",
     "hayrant_highlander": "Hayrant Outer-Wall Alpine Highlander",
     "matok_broker": "Matok Dam-Basin & Portage Toll-Broker",
-    "etn_rounded_tate_citadel_guard": "Canal-Citadel Rounded-Tate & Katana Shield-Guard"
+    "etn_rounded_tate_citadel_guard": "Citadel Gate Contract Shield-Guard \u00b7 Auxiliary (~5% Bronze)",
+    "eternian_primarch": "The Primarch \u00b7 Supreme Human Voice of the Sanctum",
+    "aux_arquebus_lancer": "Contract Kozane Arquebusier-Lancer \u00b7 Rank I (~10% Brass)",
+    "cordon_trigram_enforcer": "Relic-Cordon Trigram Enforcer & Examiner \u00b7 Rank III (~35% Yellow)",
+    "wandering_censor_blade": "Wandering Censor-Blade & Sword-Inspector \u00b7 Rank IV (~45% Ochre)",
+    "heir_golden_yoroi_paladin": "True-Heir Imperial Golden O-Yoroi Paladin \u00b7 Rank IX-A (~95% 24k Gold)"
    },
    "outfits": {
     "male": {
@@ -4066,39 +4983,42 @@
       "caste": "true_heir"
      },
      "withdrawn_proxy": {
-      "head": "etn_m_proxy_elder_mask",
-      "torso": "etn_m_proxy_robe",
-      "gloves": "etn_m_proxy_gloves",
-      "back": "etn_m_proxy_edict_case",
-      "legs": "etn_m_ministry_trousers",
-      "feet": "etn_m_ministry_boots",
-      "region": "sanctum"
-     },
-     "heir_juggernaut": {
-      "head": "etn_m_heir_juggernaut_helm",
-      "torso": "etn_m_heir_juggernaut_cuirass",
-      "gloves": "etn_m_heir_juggernaut_gauntlets",
-      "back": "etn_m_heir_juggernaut_reactor",
-      "legs": "etn_m_garrison_breeches",
-      "feet": "etn_m_heir_juggernaut_sabatons",
+      "head": "etno_m_r8_split_gold_mask",
+      "torso": "etno_m_r8_stele_vestment",
+      "gloves": "etno_m_r8_proxy_cuffs",
+      "legs": "etno_m_r8_proxy_robeskirt",
+      "feet": "etno_m_r8_proxy_boots",
+      "back": "etno_m_r8_proxy_shroud",
       "region": "sanctum",
       "type": "important_npc",
+      "hold": {}
+     },
+     "heir_juggernaut": {
+      "head": "etno_m_r9b_nemes_warhelm",
+      "torso": "etno_m_r9b_sarcophagus_cuirass",
+      "gloves": "etno_m_r9b_glyph_vambraces",
+      "legs": "etno_m_r9b_archon_kilt",
+      "feet": "etno_m_r9b_archon_sabatons",
+      "back": "etno_m_r9b_sarcophagus_spines",
+      "region": "sanctum",
+      "caste": "true_heir",
+      "type": "important_npc",
       "hold": {
-       "R": "msh_eternian_kanabo",
-       "L": "msh_eternian_broad_standing_tate"
+       "R": "etno_archon_sarcophagus_cleaver"
       }
      },
      "heir_sentinel": {
-      "head": "etn_m_heir_sentinel_helm",
-      "torso": "etn_m_heir_sentinel_chassis",
-      "gloves": "etn_m_heir_sentinel_cyberhands",
-      "legs": "etn_m_heir_sentinel_cyberlegs",
-      "feet": "etn_m_heir_sentinel_cyberboots",
+      "head": "etno_m_r7_sentinel_dischelm",
+      "torso": "etno_m_r7_sentinel_gold_chassis",
+      "gloves": "etno_m_r7_sentinel_cyberhands",
+      "legs": "etno_m_r7_sentinel_skirt",
+      "feet": "etno_m_r7_sentinel_cyberboots",
+      "back": "etno_m_r7_sentinel_ochre_cloak",
       "region": "sanctum",
       "type": "important_npc",
       "hold": {
        "R": "msh_eternian_naginata",
-       "L": "msh_eternian_crest_tate"
+       "L": "etno_tech_sentinel_buckler"
       }
      },
      "heir_stalker": {
@@ -4135,13 +5055,16 @@
       }
      },
      "clock_auditor": {
-      "head": "etn_m_clock_mitre",
-      "torso": "etn_m_clock_cassock",
-      "gloves": "etn_m_clock_cuffs",
-      "back": "etn_m_clock_chime_rig",
-      "legs": "etn_m_ministry_trousers",
-      "feet": "etn_m_ministry_boots",
-      "region": "ministries"
+      "head": "etno_m_r2_auditor_guan",
+      "torso": "etno_m_r2_auditor_robe",
+      "gloves": "etno_m_r2_auditor_wraps",
+      "legs": "etno_m_r2_auditor_skirt",
+      "feet": "etno_m_r2_auditor_shoes",
+      "back": "etno_m_r2_censer_box",
+      "region": "ministries",
+      "hold": {
+       "R": "etno_canopy_audit_staff"
+      }
      },
      "tube_runner": {
       "head": "etn_m_runner_cap",
@@ -4153,21 +5076,29 @@
       "region": "ministries"
      },
      "prefect": {
-      "head": "etn_m_prefect_cap",
-      "torso": "etn_m_prefect_robe",
-      "gloves": "etn_m_prefect_cuffs",
-      "legs": "etn_m_ministry_trousers",
-      "feet": "etn_m_ministry_boots",
-      "region": "ministries"
+      "head": "etno_m_r5_jade_pin_topknot",
+      "torso": "etno_m_r5_magistrate_wing_robe",
+      "gloves": "etno_m_r5_magistrate_cuffs",
+      "legs": "etno_m_r5_diviner_apron_trousers",
+      "feet": "etno_m_r5_magistrate_shoes",
+      "back": "etno_m_r5_trigram_mantle",
+      "region": "ministries",
+      "hold": {
+       "R": "etno_prefect_ritual_bell"
+      }
      },
      "archivist": {
-      "head": "etn_m_archivist_hat",
-      "torso": "etn_m_archivist_robe",
-      "gloves": "etn_m_archivist_cuffs",
-      "back": "etn_m_archivist_docket_rack",
-      "legs": "etn_m_ministry_trousers",
-      "feet": "etn_m_ministry_boots",
-      "region": "ministries"
+      "head": "etno_m_r6_inquisitor_kasa",
+      "torso": "etno_m_r6_inquisitor_robe",
+      "gloves": "etno_m_r6_inquisitor_bracers",
+      "legs": "etno_m_r6_inquisitor_robeskirt",
+      "feet": "etno_m_r6_inquisitor_boots",
+      "back": "etno_m_r6_giant_scroll_rack",
+      "region": "ministries",
+      "hold": {
+       "R": "etno_khakkhara_ring_staff",
+       "L": "etno_celadon_censor_lantern"
+      }
      },
      "warden": {
       "head": "etn_m_head_porcelain_fan_helm",
@@ -4303,6 +5234,70 @@
        "R": "msh_eternian_katana",
        "L": "msh_eternian_rounded_top_tate"
       }
+     },
+     "eternian_primarch": {
+      "head": "etn_m_primarch_merit_makeup",
+      "torso": "etn_m_primarch_sanctum_robes",
+      "gloves": "etn_m_primarch_lacquer_cuffs",
+      "legs": "etn_m_primarch_silk_trousers",
+      "feet": "etn_m_primarch_sanctum_boots",
+      "back": "etn_m_primarch_scroll_mantle",
+      "region": "sanctum",
+      "type": "important_npc",
+      "hold": {}
+     },
+     "aux_arquebus_lancer": {
+      "head": "etno_m_r1_kozane_goggle_helm",
+      "torso": "etno_m_r1_kozane_brigandine",
+      "gloves": "etno_m_r1_splint_gauntlets",
+      "legs": "etno_m_r1_kozane_trousers",
+      "feet": "etno_m_r1_splint_greaves",
+      "back": "etno_m_r1_powder_pack",
+      "region": "canal_core",
+      "hold": {
+       "R": "etno_auxiliary_bayonet_rifle"
+      }
+     },
+     "cordon_trigram_enforcer": {
+      "head": "etno_m_r3_enforcer_mask_guan",
+      "torso": "etno_m_r3_enforcer_harness",
+      "gloves": "etno_m_r3_glyph_wraps",
+      "legs": "etno_m_r3_trigram_kilt",
+      "feet": "etno_m_r3_enforcer_gaiters",
+      "back": "etno_m_r3_four_pennant_rack",
+      "region": "valley_cordon",
+      "hold": {
+       "R": "msh_eternian_katana",
+       "L": "etno_enforcer_twin_scabbard"
+      }
+     },
+     "wandering_censor_blade": {
+      "head": "etno_m_r4_topknot_band",
+      "torso": "etno_m_r4_asymmetric_brocade",
+      "gloves": "etno_m_r4_asymmetric_bracers",
+      "legs": "etno_m_r4_split_hakama",
+      "feet": "etno_m_r4_ronin_boots",
+      "back": "etno_m_r4_brocade_scarf",
+      "region": "ministries",
+      "hold": {
+       "R": "msh_eternian_katana",
+       "L": "etno_censor_wakizashi_scabbard"
+      }
+     },
+     "heir_golden_yoroi_paladin": {
+      "head": "etno_m_r9a_golden_kabuto",
+      "torso": "etno_m_r9a_golden_yoroi_do",
+      "gloves": "etno_m_r9a_golden_kote",
+      "legs": "etno_m_r9a_golden_kusazuri_hakama",
+      "feet": "etno_m_r9a_golden_suneate",
+      "back": "etno_m_r9a_ivory_silk_streamers",
+      "region": "sanctum",
+      "caste": "true_heir",
+      "type": "important_npc",
+      "hold": {
+       "R": "msh_eternian_katana",
+       "L": "etno_paladin_gold_scabbard"
+      }
      }
     },
     "female": {
@@ -4337,39 +5332,42 @@
       "caste": "true_heir"
      },
      "withdrawn_proxy": {
-      "head": "etn_f_proxy_elder_mask",
-      "torso": "etn_f_proxy_robe",
-      "gloves": "etn_f_proxy_gloves",
-      "back": "etn_f_proxy_edict_case",
-      "legs": "etn_f_ministry_trousers",
-      "feet": "etn_f_ministry_boots",
-      "region": "sanctum"
-     },
-     "heir_juggernaut": {
-      "head": "etn_f_heir_juggernaut_helm",
-      "torso": "etn_f_heir_juggernaut_cuirass",
-      "gloves": "etn_f_heir_juggernaut_gauntlets",
-      "back": "etn_f_heir_juggernaut_reactor",
-      "legs": "etn_f_garrison_breeches",
-      "feet": "etn_f_heir_juggernaut_sabatons",
+      "head": "etno_f_r8_split_gold_mask",
+      "torso": "etno_f_r8_stele_vestment",
+      "gloves": "etno_f_r8_proxy_cuffs",
+      "legs": "etno_f_r8_proxy_robeskirt",
+      "feet": "etno_f_r8_proxy_boots",
+      "back": "etno_f_r8_proxy_shroud",
       "region": "sanctum",
       "type": "important_npc",
+      "hold": {}
+     },
+     "heir_juggernaut": {
+      "head": "etno_f_r9b_nemes_warhelm",
+      "torso": "etno_f_r9b_sarcophagus_cuirass",
+      "gloves": "etno_f_r9b_glyph_vambraces",
+      "legs": "etno_f_r9b_archon_kilt",
+      "feet": "etno_f_r9b_archon_sabatons",
+      "back": "etno_f_r9b_sarcophagus_spines",
+      "region": "sanctum",
+      "caste": "true_heir",
+      "type": "important_npc",
       "hold": {
-       "R": "msh_eternian_kanabo",
-       "L": "msh_eternian_broad_standing_tate"
+       "R": "etno_archon_sarcophagus_cleaver"
       }
      },
      "heir_sentinel": {
-      "head": "etn_f_heir_sentinel_helm",
-      "torso": "etn_f_heir_sentinel_chassis",
-      "gloves": "etn_f_heir_sentinel_cyberhands",
-      "legs": "etn_f_heir_sentinel_cyberlegs",
-      "feet": "etn_f_heir_sentinel_cyberboots",
+      "head": "etno_f_r7_sentinel_dischelm",
+      "torso": "etno_f_r7_sentinel_gold_chassis",
+      "gloves": "etno_f_r7_sentinel_cyberhands",
+      "legs": "etno_f_r7_sentinel_skirt",
+      "feet": "etno_f_r7_sentinel_cyberboots",
+      "back": "etno_f_r7_sentinel_ochre_cloak",
       "region": "sanctum",
       "type": "important_npc",
       "hold": {
        "R": "msh_eternian_naginata",
-       "L": "msh_eternian_crest_tate"
+       "L": "etno_tech_sentinel_buckler"
       }
      },
      "heir_stalker": {
@@ -4406,13 +5404,16 @@
       }
      },
      "clock_auditor": {
-      "head": "etn_f_clock_mitre",
-      "torso": "etn_f_clock_cassock",
-      "gloves": "etn_f_clock_cuffs",
-      "back": "etn_f_clock_chime_rig",
-      "legs": "etn_f_ministry_trousers",
-      "feet": "etn_f_ministry_boots",
-      "region": "ministries"
+      "head": "etno_f_r2_auditor_guan",
+      "torso": "etno_f_r2_auditor_robe",
+      "gloves": "etno_f_r2_auditor_wraps",
+      "legs": "etno_f_r2_auditor_skirt",
+      "feet": "etno_f_r2_auditor_shoes",
+      "back": "etno_f_r2_censer_box",
+      "region": "ministries",
+      "hold": {
+       "R": "etno_canopy_audit_staff"
+      }
      },
      "tube_runner": {
       "head": "etn_f_runner_cap",
@@ -4424,21 +5425,29 @@
       "region": "ministries"
      },
      "prefect": {
-      "head": "etn_f_prefect_cap",
-      "torso": "etn_f_prefect_robe",
-      "gloves": "etn_f_prefect_cuffs",
-      "legs": "etn_f_ministry_trousers",
-      "feet": "etn_f_ministry_boots",
-      "region": "ministries"
+      "head": "etno_f_r5_jade_pin_topknot",
+      "torso": "etno_f_r5_magistrate_wing_robe",
+      "gloves": "etno_f_r5_magistrate_cuffs",
+      "legs": "etno_f_r5_diviner_apron_trousers",
+      "feet": "etno_f_r5_magistrate_shoes",
+      "back": "etno_f_r5_trigram_mantle",
+      "region": "ministries",
+      "hold": {
+       "R": "etno_prefect_ritual_bell"
+      }
      },
      "archivist": {
-      "head": "etn_f_archivist_hat",
-      "torso": "etn_f_archivist_robe",
-      "gloves": "etn_f_archivist_cuffs",
-      "back": "etn_f_archivist_docket_rack",
-      "legs": "etn_f_ministry_trousers",
-      "feet": "etn_f_ministry_boots",
-      "region": "ministries"
+      "head": "etno_f_r6_inquisitor_kasa",
+      "torso": "etno_f_r6_inquisitor_robe",
+      "gloves": "etno_f_r6_inquisitor_bracers",
+      "legs": "etno_f_r6_inquisitor_robeskirt",
+      "feet": "etno_f_r6_inquisitor_boots",
+      "back": "etno_f_r6_giant_scroll_rack",
+      "region": "ministries",
+      "hold": {
+       "R": "etno_khakkhara_ring_staff",
+       "L": "etno_celadon_censor_lantern"
+      }
      },
      "warden": {
       "head": "etn_f_head_porcelain_fan_helm",
@@ -4573,6 +5582,70 @@
       "hold": {
        "R": "msh_eternian_katana",
        "L": "msh_eternian_rounded_top_tate"
+      }
+     },
+     "eternian_primarch": {
+      "head": "etn_f_primarch_merit_makeup",
+      "torso": "etn_f_primarch_sanctum_robes",
+      "gloves": "etn_f_primarch_lacquer_cuffs",
+      "legs": "etn_f_primarch_silk_trousers",
+      "feet": "etn_f_primarch_sanctum_boots",
+      "back": "etn_f_primarch_scroll_mantle",
+      "region": "sanctum",
+      "type": "important_npc",
+      "hold": {}
+     },
+     "aux_arquebus_lancer": {
+      "head": "etno_f_r1_kozane_goggle_helm",
+      "torso": "etno_f_r1_kozane_brigandine",
+      "gloves": "etno_f_r1_splint_gauntlets",
+      "legs": "etno_f_r1_kozane_trousers",
+      "feet": "etno_f_r1_splint_greaves",
+      "back": "etno_f_r1_powder_pack",
+      "region": "canal_core",
+      "hold": {
+       "R": "etno_auxiliary_bayonet_rifle"
+      }
+     },
+     "cordon_trigram_enforcer": {
+      "head": "etno_f_r3_enforcer_mask_guan",
+      "torso": "etno_f_r3_enforcer_harness",
+      "gloves": "etno_f_r3_glyph_wraps",
+      "legs": "etno_f_r3_trigram_kilt",
+      "feet": "etno_f_r3_enforcer_gaiters",
+      "back": "etno_f_r3_four_pennant_rack",
+      "region": "valley_cordon",
+      "hold": {
+       "R": "msh_eternian_katana",
+       "L": "etno_enforcer_twin_scabbard"
+      }
+     },
+     "wandering_censor_blade": {
+      "head": "etno_f_r4_topknot_band",
+      "torso": "etno_f_r4_asymmetric_brocade",
+      "gloves": "etno_f_r4_asymmetric_bracers",
+      "legs": "etno_f_r4_split_hakama",
+      "feet": "etno_f_r4_ronin_boots",
+      "back": "etno_f_r4_brocade_scarf",
+      "region": "ministries",
+      "hold": {
+       "R": "msh_eternian_katana",
+       "L": "etno_censor_wakizashi_scabbard"
+      }
+     },
+     "heir_golden_yoroi_paladin": {
+      "head": "etno_f_r9a_golden_kabuto",
+      "torso": "etno_f_r9a_golden_yoroi_do",
+      "gloves": "etno_f_r9a_golden_kote",
+      "legs": "etno_f_r9a_golden_kusazuri_hakama",
+      "feet": "etno_f_r9a_golden_suneate",
+      "back": "etno_f_r9a_ivory_silk_streamers",
+      "region": "sanctum",
+      "caste": "true_heir",
+      "type": "important_npc",
+      "hold": {
+       "R": "msh_eternian_katana",
+       "L": "etno_paladin_gold_scabbard"
       }
      }
     }
@@ -8257,6 +9330,611 @@
    }
   },
   {
+   "id": "islanders",
+   "name": "Ring Sea Islanders",
+   "note": "Austronesian-Polynesian & Sumba maritime peoples of the southern Ring Sea (1.93-2.0 atm; LORE.md S6.2, S6.12, S9; PROPOSAL-RING-ISLES.md): East Kautoan royal shell-mint kingdoms (hinggi ikat, tapa barkcloth, mamuli gold, coconut-coir tebutebu cuirassiers & beehive kiln-shamans), West Sikau/Hikau horned-roof kora-kora chiefdoms, exiled Hetanini courtiers & shore guerrillas, Hook Hukoa tin-tarp salvage boatwrights, and Noah's Regret Hooked-Sun Lanong freebooters (18 tiers at 100% M+F parity; tools/garments/cultures/islanders.py).",
+   "ancestry": {
+    "african": [
+     0.2,
+     0.4
+    ],
+    "asian": [
+     0.4,
+     0.65
+    ],
+    "caucasian": [
+     0.05,
+     0.2
+    ]
+   },
+   "skin": [
+    "#c4956a",
+    "#b98a62",
+    "#9c704b",
+    "#7c5537"
+   ],
+   "hair": [
+    "#0f0c0a",
+    "#1a1410",
+    "#2a2018"
+   ],
+   "eyes": [
+    "#2a1a10",
+    "#3b2414",
+    "#4e311b"
+   ],
+   "grey": 0.5,
+   "beard": 0.25,
+   "morph": {
+    "weight": [
+     0.0,
+     0.45
+    ],
+    "muscle": [
+     0.05,
+     0.55
+    ]
+   },
+   "styles": {
+    "male": [
+     "afro01",
+     "long01",
+     "culturalibre_hair_02",
+     "punkduck_alpha7_long",
+     "Dreads_with_Fade",
+     "braided_curly_beads4"
+    ],
+    "female": [
+     "punkduck_alpha7_curly",
+     "long01",
+     "afro01",
+     "elvs_lady_hippy_hair",
+     "AfroPonytail",
+     "braided_curly_beads4"
+    ]
+   },
+   "tiers": [
+    [
+     "kau_fisher_diver",
+     0.12
+    ],
+    [
+     "kau_salt_weaver",
+     0.08
+    ],
+    [
+     "kau_valapo_smith",
+     0.06
+    ],
+    [
+     "kau_shell_factor",
+     0.08
+    ],
+    [
+     "kau_tebutebu_guard",
+     0.08
+    ],
+    [
+     "shaman",
+     0.04
+    ],
+    [
+     "kau_marapu_noble",
+     0.05
+    ],
+    [
+     "west_rumah_planter",
+     0.09
+    ],
+    [
+     "west_master_carver",
+     0.06
+    ],
+    [
+     "west_korakora_marine",
+     0.07
+    ],
+    [
+     "west_moon_oracle",
+     0.04
+    ],
+    [
+     "het_exile_envoy",
+     0.04
+    ],
+    [
+     "het_shore_guerrilla",
+     0.04
+    ],
+    [
+     "huk_salvage_wright",
+     0.06
+    ],
+    [
+     "lan_sweep_raider",
+     0.06
+    ],
+    [
+     "lan_hooked_captain",
+     0.03
+    ],
+    [
+     "isl_hero_ariki",
+     0.0
+    ],
+    [
+     "lan_hero_admiral",
+     0.0
+    ],
+    [
+     "heri_exile_king",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "kau_fisher_diver": "Kautoan Pearl Diver & Oruwa Paddler (Wai-Kautoa)",
+    "kau_salt_weaver": "NW Glasswort Soda-Burner & Indigo Hinggi Weaver",
+    "kau_valapo_smith": "Valapo Charcoal-Bloomery Ironwright & Drua Builder",
+    "kau_shell_factor": "Royal Shell-Mint Assessor & Izanitown Talent Broker",
+    "kau_tebutebu_guard": "Royal Kautoan Coconut-Coir Cuirassier & Koa Warrior (MC-05)",
+    "shaman": "Kiln-Mask Bell-Shaman (Ash-Spirit Caller)",
+    "kau_marapu_noble": "Uma Megalithic Patrician & Mamuli Ariki High Chief",
+    "west_rumah_planter": "Hikau Horned-Roof Clove Planter & Stilt Weaver",
+    "west_master_carver": "Kautono Proa Mariner & Wave Stick-Chart Navigator",
+    "west_korakora_marine": "Kora-Kora Galley Marine & Pencak Bladesman",
+    "west_moon_oracle": "Marae White-Moon Tapa Medium & Spirit-Caller",
+    "het_exile_envoy": "Exiled Kingdom of Hetanini Datu Chief & Ys Courtier",
+    "het_shore_guerrilla": "SW Throne Hetanini Shore Guerrilla & Ranj Runner",
+    "huk_salvage_wright": "Hook Hukoa Freighter-Stack Boatwright & Tin-Tarp Rigger",
+    "lan_sweep_raider": "Noah's Regret Lanong Sweep-Corsair",
+    "lan_hooked_captain": "Hooked-Sun Freebooter Quartermaster (Noah's Regret)",
+    "isl_hero_ariki": "Ariki Nui of the Twin Drua (King of Kautoa)",
+    "lan_hero_admiral": "Hooked-Sun Catamaran Admiral (Noah's Regret)",
+    "heri_exile_king": "Heri \u00b7 Exile King of Het\u0101nini"
+   },
+   "outfits": {
+    "male": {
+     "kau_fisher_diver": {
+      "head": "isl_m_diver_brim",
+      "torso": "isl_m_diver_wrap",
+      "gloves": "isl_m_diver_cords",
+      "legs": "isl_m_diver_maro",
+      "feet": "isl_m_diver_sandals",
+      "back": "isl_m_diver_creel",
+      "region": "kautoa"
+     },
+     "kau_salt_weaver": {
+      "head": "isl_m_weaver_headcloth",
+      "torso": "isl_m_weaver_tunic",
+      "gloves": "isl_m_weaver_wraps",
+      "legs": "isl_m_weaver_lavalava",
+      "feet": "isl_m_weaver_sandals",
+      "back": "isl_m_weaver_skeins",
+      "region": "kautoa"
+     },
+     "kau_valapo_smith": {
+      "head": "isl_m_smith_band",
+      "torso": "isl_m_smith_apron",
+      "gloves": "isl_m_smith_bracers",
+      "legs": "isl_m_smith_kilt",
+      "feet": "isl_m_smith_boots",
+      "back": "isl_m_smith_adzepack",
+      "region": "kautoa"
+     },
+     "kau_shell_factor": {
+      "head": "isl_m_factor_turban",
+      "torso": "isl_m_factor_mantle",
+      "gloves": "isl_m_factor_cuffs",
+      "legs": "isl_m_factor_sarong",
+      "feet": "isl_m_factor_sandals",
+      "back": "isl_m_factor_ledger",
+      "region": "kautoa"
+     },
+     "kau_tebutebu_guard": {
+      "head": "isl_m_guard_helm",
+      "torso": "isl_m_guard_cuirass",
+      "gloves": "isl_m_guard_vambraces",
+      "legs": "isl_m_guard_kilt",
+      "feet": "isl_m_guard_greaves",
+      "back": "isl_m_guard_backshield",
+      "region": "kautoa",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword",
+       "L": "msh_isl_kapkap_shield"
+      }
+     },
+     "shaman": {
+      "head": "isl_m_shaman_mask",
+      "torso": "isl_m_shaman_mantle",
+      "gloves": "isl_m_shaman_cuffs",
+      "legs": "isl_m_shaman_kilt",
+      "feet": "isl_m_shaman_sandals",
+      "back": "isl_m_shaman_chimes",
+      "region": "kautoa",
+      "beard": null
+     },
+     "kau_marapu_noble": {
+      "head": "isl_m_noble_headdress",
+      "torso": "isl_m_noble_robe",
+      "gloves": "isl_m_noble_bangles",
+      "legs": "isl_m_noble_hinggi",
+      "feet": "isl_m_noble_sandals",
+      "back": "isl_m_noble_cape",
+      "region": "kautoa"
+     },
+     "west_rumah_planter": {
+      "head": "isl_m_rumah_tengkuluk",
+      "torso": "isl_m_rumah_baju",
+      "gloves": "isl_m_rumah_wraps",
+      "legs": "isl_m_rumah_sarong",
+      "feet": "isl_m_rumah_sandals",
+      "back": "isl_m_rumah_pannier",
+      "region": "west_isles"
+     },
+     "west_master_carver": {
+      "head": "isl_m_carver_cap",
+      "torso": "isl_m_carver_vest",
+      "gloves": "isl_m_carver_cuffs",
+      "legs": "isl_m_carver_breeches",
+      "feet": "isl_m_carver_sandals",
+      "back": "isl_m_carver_chart",
+      "region": "west_isles"
+     },
+     "west_korakora_marine": {
+      "head": "isl_m_marine_helm",
+      "torso": "isl_m_marine_corslet",
+      "gloves": "isl_m_marine_bracers",
+      "legs": "isl_m_marine_kilt",
+      "feet": "isl_m_marine_greaves",
+      "back": "isl_m_marine_quiver",
+      "region": "west_isles",
+      "hold": {
+       "R": "msh_isl_shark_knuckle_trident",
+       "L": "msh_isl_kapkap_shield"
+      }
+     },
+     "west_moon_oracle": {
+      "head": "isl_m_oracle_crown",
+      "torso": "isl_m_oracle_vestment",
+      "gloves": "isl_m_oracle_shells",
+      "legs": "isl_m_oracle_skirt",
+      "feet": "isl_m_oracle_sandals",
+      "back": "isl_m_oracle_streamer",
+      "region": "west_isles"
+     },
+     "het_exile_envoy": {
+      "head": "isl_m_het_crown",
+      "torso": "isl_m_het_coat",
+      "gloves": "isl_m_het_cuffs",
+      "legs": "isl_m_het_sarong",
+      "feet": "isl_m_het_shoes",
+      "back": "isl_m_het_mantle",
+      "region": "hetanini"
+     },
+     "het_shore_guerrilla": {
+      "head": "isl_m_reb_hood",
+      "torso": "isl_m_reb_harness",
+      "gloves": "isl_m_reb_bracers",
+      "legs": "isl_m_reb_breeches",
+      "feet": "isl_m_reb_boots",
+      "back": "isl_m_reb_gourds",
+      "region": "hetanini",
+      "beard": null,
+      "hold": {
+       "L": "msh_isl_stingray_longbow"
+      }
+     },
+     "huk_salvage_wright": {
+      "head": "isl_m_huk_cap",
+      "torso": "isl_m_huk_jerkin",
+      "gloves": "isl_m_huk_gloves",
+      "legs": "isl_m_huk_slops",
+      "feet": "isl_m_huk_boots",
+      "back": "isl_m_huk_rigpack",
+      "region": "hukoa_hook"
+     },
+     "lan_sweep_raider": {
+      "head": "isl_m_lan_bandana",
+      "torso": "isl_m_lan_vest",
+      "gloves": "isl_m_lan_bracers",
+      "legs": "isl_m_lan_slops",
+      "feet": "isl_m_lan_sandals",
+      "back": "isl_m_lan_grapnel",
+      "region": "lanong_pirate",
+      "hold": {
+       "R": "msh_isl_valapo_war_paddle"
+      }
+     },
+     "lan_hooked_captain": {
+      "head": "isl_m_capt_hat",
+      "torso": "isl_m_capt_jack",
+      "gloves": "isl_m_capt_gauntlets",
+      "legs": "isl_m_capt_breeches",
+      "feet": "isl_m_capt_boots",
+      "back": "isl_m_capt_cape",
+      "region": "lanong_pirate",
+      "hold": {
+       "R": "msh_izani_gladius",
+       "L": "msh_izani_legion_parma"
+      }
+     },
+     "isl_hero_ariki": {
+      "head": "isl_m_ariki_helm",
+      "torso": "isl_m_ariki_cuirass",
+      "gloves": "isl_m_ariki_bracers",
+      "legs": "isl_m_ariki_lavalava",
+      "feet": "isl_m_ariki_greaves",
+      "back": "isl_m_ariki_mantle",
+      "region": "kautoa",
+      "type": "important_npc",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword",
+       "L": "msh_isl_kapkap_shield"
+      }
+     },
+     "lan_hero_admiral": {
+      "head": "isl_m_admiral_hat",
+      "torso": "isl_m_admiral_jack",
+      "gloves": "isl_m_admiral_gauntlets",
+      "legs": "isl_m_admiral_breeches",
+      "feet": "isl_m_admiral_boots",
+      "back": "isl_m_admiral_cape",
+      "region": "lanong_pirate",
+      "type": "important_npc"
+     },
+     "heri_exile_king": {
+      "head": "isl_m_heri_leviathan_crown",
+      "torso": "isl_m_heri_hinggi_pectoral",
+      "gloves": "isl_m_heri_gold_wristlets",
+      "legs": "isl_m_heri_royal_malo",
+      "feet": "isl_m_heri_shell_anklets",
+      "back": "isl_m_heri_spine_totem_train",
+      "region": "hetanini",
+      "type": "important_npc",
+      "godot_native": true,
+      "hair": "hair_s2_03_swept_back_medium",
+      "beard": null,
+      "scale": 1.04,
+      "skin": [
+       "#584036",
+       "#64483c"
+      ],
+      "hair_colors": [
+       "#0f0c0a",
+       "#181310"
+      ],
+      "eye_colors": [
+       "#e6ae2c",
+       "#d89e2a"
+      ],
+      "hold": {
+       "R": "msh_isl_valapo_war_paddle"
+      }
+     }
+    },
+    "female": {
+     "kau_fisher_diver": {
+      "head": "isl_f_diver_brim",
+      "torso": "isl_f_diver_wrap",
+      "gloves": "isl_f_diver_cords",
+      "legs": "isl_f_diver_maro",
+      "feet": "isl_f_diver_sandals",
+      "back": "isl_f_diver_creel",
+      "region": "kautoa"
+     },
+     "kau_salt_weaver": {
+      "head": "isl_f_weaver_headcloth",
+      "torso": "isl_f_weaver_tunic",
+      "gloves": "isl_f_weaver_wraps",
+      "legs": "isl_f_weaver_lavalava",
+      "feet": "isl_f_weaver_sandals",
+      "back": "isl_f_weaver_skeins",
+      "region": "kautoa"
+     },
+     "kau_valapo_smith": {
+      "head": "isl_f_smith_band",
+      "torso": "isl_f_smith_apron",
+      "gloves": "isl_f_smith_bracers",
+      "legs": "isl_f_smith_kilt",
+      "feet": "isl_f_smith_boots",
+      "back": "isl_f_smith_adzepack",
+      "region": "kautoa"
+     },
+     "kau_shell_factor": {
+      "head": "isl_f_factor_turban",
+      "torso": "isl_f_factor_mantle",
+      "gloves": "isl_f_factor_cuffs",
+      "legs": "isl_f_factor_sarong",
+      "feet": "isl_f_factor_sandals",
+      "back": "isl_f_factor_ledger",
+      "region": "kautoa"
+     },
+     "kau_tebutebu_guard": {
+      "head": "isl_f_guard_helm",
+      "torso": "isl_f_guard_cuirass",
+      "gloves": "isl_f_guard_vambraces",
+      "legs": "isl_f_guard_kilt",
+      "feet": "isl_f_guard_greaves",
+      "back": "isl_f_guard_backshield",
+      "region": "kautoa",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword",
+       "L": "msh_isl_kapkap_shield"
+      }
+     },
+     "shaman": {
+      "head": "isl_f_shaman_mask",
+      "torso": "isl_f_shaman_mantle",
+      "gloves": "isl_f_shaman_cuffs",
+      "legs": "isl_f_shaman_kilt",
+      "feet": "isl_f_shaman_sandals",
+      "back": "isl_f_shaman_chimes",
+      "region": "kautoa",
+      "beard": null
+     },
+     "kau_marapu_noble": {
+      "head": "isl_f_noble_headdress",
+      "torso": "isl_f_noble_robe",
+      "gloves": "isl_f_noble_bangles",
+      "legs": "isl_f_noble_hinggi",
+      "feet": "isl_f_noble_sandals",
+      "back": "isl_f_noble_cape",
+      "region": "kautoa"
+     },
+     "west_rumah_planter": {
+      "head": "isl_f_rumah_tengkuluk",
+      "torso": "isl_f_rumah_baju",
+      "gloves": "isl_f_rumah_wraps",
+      "legs": "isl_f_rumah_sarong",
+      "feet": "isl_f_rumah_sandals",
+      "back": "isl_f_rumah_pannier",
+      "region": "west_isles"
+     },
+     "west_master_carver": {
+      "head": "isl_f_carver_cap",
+      "torso": "isl_f_carver_vest",
+      "gloves": "isl_f_carver_cuffs",
+      "legs": "isl_f_carver_breeches",
+      "feet": "isl_f_carver_sandals",
+      "back": "isl_f_carver_chart",
+      "region": "west_isles"
+     },
+     "west_korakora_marine": {
+      "head": "isl_f_marine_helm",
+      "torso": "isl_f_marine_corslet",
+      "gloves": "isl_f_marine_bracers",
+      "legs": "isl_f_marine_kilt",
+      "feet": "isl_f_marine_greaves",
+      "back": "isl_f_marine_quiver",
+      "region": "west_isles",
+      "hold": {
+       "R": "msh_isl_shark_knuckle_trident",
+       "L": "msh_isl_kapkap_shield"
+      }
+     },
+     "west_moon_oracle": {
+      "head": "isl_f_oracle_crown",
+      "torso": "isl_f_oracle_vestment",
+      "gloves": "isl_f_oracle_shells",
+      "legs": "isl_f_oracle_skirt",
+      "feet": "isl_f_oracle_sandals",
+      "back": "isl_f_oracle_streamer",
+      "region": "west_isles"
+     },
+     "het_exile_envoy": {
+      "head": "isl_f_het_crown",
+      "torso": "isl_f_het_coat",
+      "gloves": "isl_f_het_cuffs",
+      "legs": "isl_f_het_sarong",
+      "feet": "isl_f_het_shoes",
+      "back": "isl_f_het_mantle",
+      "region": "hetanini"
+     },
+     "het_shore_guerrilla": {
+      "head": "isl_f_reb_hood",
+      "torso": "isl_f_reb_harness",
+      "gloves": "isl_f_reb_bracers",
+      "legs": "isl_f_reb_breeches",
+      "feet": "isl_f_reb_boots",
+      "back": "isl_f_reb_gourds",
+      "region": "hetanini",
+      "beard": null,
+      "hold": {
+       "L": "msh_isl_stingray_longbow"
+      }
+     },
+     "huk_salvage_wright": {
+      "head": "isl_f_huk_cap",
+      "torso": "isl_f_huk_jerkin",
+      "gloves": "isl_f_huk_gloves",
+      "legs": "isl_f_huk_slops",
+      "feet": "isl_f_huk_boots",
+      "back": "isl_f_huk_rigpack",
+      "region": "hukoa_hook"
+     },
+     "lan_sweep_raider": {
+      "head": "isl_f_lan_bandana",
+      "torso": "isl_f_lan_vest",
+      "gloves": "isl_f_lan_bracers",
+      "legs": "isl_f_lan_slops",
+      "feet": "isl_f_lan_sandals",
+      "back": "isl_f_lan_grapnel",
+      "region": "lanong_pirate",
+      "hold": {
+       "R": "msh_isl_valapo_war_paddle"
+      }
+     },
+     "lan_hooked_captain": {
+      "head": "isl_f_capt_hat",
+      "torso": "isl_f_capt_jack",
+      "gloves": "isl_f_capt_gauntlets",
+      "legs": "isl_f_capt_breeches",
+      "feet": "isl_f_capt_boots",
+      "back": "isl_f_capt_cape",
+      "region": "lanong_pirate",
+      "hold": {
+       "R": "msh_izani_gladius",
+       "L": "msh_izani_legion_parma"
+      }
+     },
+     "isl_hero_ariki": {
+      "head": "isl_f_ariki_helm",
+      "torso": "isl_f_ariki_cuirass",
+      "gloves": "isl_f_ariki_bracers",
+      "legs": "isl_f_ariki_lavalava",
+      "feet": "isl_f_ariki_greaves",
+      "back": "isl_f_ariki_mantle",
+      "region": "kautoa",
+      "type": "important_npc",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword",
+       "L": "msh_isl_kapkap_shield"
+      }
+     },
+     "lan_hero_admiral": {
+      "head": "isl_f_admiral_hat",
+      "torso": "isl_f_admiral_jack",
+      "gloves": "isl_f_admiral_gauntlets",
+      "legs": "isl_f_admiral_breeches",
+      "feet": "isl_f_admiral_boots",
+      "back": "isl_f_admiral_cape",
+      "region": "lanong_pirate",
+      "type": "important_npc"
+     },
+     "heri_exile_king": {
+      "head": "isl_f_heri_leviathan_crown",
+      "torso": "isl_f_heri_hinggi_pectoral",
+      "gloves": "isl_f_heri_gold_wristlets",
+      "legs": "isl_f_heri_royal_malo",
+      "feet": "isl_f_heri_shell_anklets",
+      "back": "isl_f_heri_spine_totem_train",
+      "region": "hetanini",
+      "type": "important_npc",
+      "godot_native": true,
+      "hair": "hair_s2_03_swept_back_medium",
+      "beard": null,
+      "scale": 1.04,
+      "skin": [
+       "#584036",
+       "#64483c"
+      ],
+      "hair_colors": [
+       "#0f0c0a",
+       "#181310"
+      ],
+      "eye_colors": [
+       "#e6ae2c",
+       "#d89e2a"
+      ],
+      "hold": {
+       "R": "msh_isl_valapo_war_paddle"
+      }
+     }
+    }
+   },
+   "godot_native": true
+  },
+  {
    "id": "izani",
    "name": "Izani",
    "note": "The Empire of Iziz (Main Imperial Core & Core Mercenaries \u2014 LORE.md \u00a76.2): Roman / Byzantine / Western science-fantasy civilization \u2014 bronze & ghost-white Ancient hex loricae, crimson/verdigris pteruges, Imperial sun-orange (#e07a2a) paludamenta, Curule togae praetextae, Solar Flamen / Heliarch / Pontifex vestments, Forgemaster walker pilots, Copper-Sallet Watch (MC-02), and chitin-carapace Land-Crab Auxilia (MC-07) at 100% mpfb_male & mpfb_female parity (tools/garments/cultures/iziz.py).",
@@ -8481,6 +10159,10 @@
     [
      "pc_legatus",
      0.0
+    ],
+    [
+     "pc_rigo_iziz_musketeer",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -8527,7 +10209,8 @@
     "izn_legion_pugio_optio": "Gilded-Brass Legion Pugio & Scutum Optio",
     "izn_pugio_explorator": "Imperial Recon Pugio & Clipeus Explorator",
     "izn_talia_pilum_lanciar": "Talia Highland March Niello Pilum Lanciar",
-    "izn_talia_baton_prefect": "Talia Pass Damascene-Baton Provost-Prefect"
+    "izn_talia_baton_prefect": "Talia Pass Damascene-Baton Provost-Prefect",
+    "pc_rigo_iziz_musketeer": "Rigo \u00b7 Iziz Mercenary Musketeer (PC)"
    },
    "outfits": {
     "male": {
@@ -9041,6 +10724,37 @@
        "R": "msh_iziz_talia_baton",
        "L": "msh_iziz_talia_buckler"
       }
+     },
+     "pc_rigo_iziz_musketeer": {
+      "head": "izr_m_rigo_morion",
+      "torso": "izr_m_rigo_brigandine",
+      "gloves": "izr_m_rigo_bracers",
+      "legs": "izr_m_rigo_skirts",
+      "feet": "izr_m_rigo_boots",
+      "back": "izr_m_rigo_cape",
+      "hold": {
+       "R": "msh_izani_aidol_voltigeur_musket"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.76,
+       "caucasian": 0.24
+      },
+      "skin": [
+       "#d6ab8b"
+      ],
+      "hair": "hair_s3_10_long_back_plait",
+      "hair_colors": [
+       "#1e1816"
+      ],
+      "eye_colors": [
+       "#3b281e"
+      ],
+      "morph": {
+       "muscle": 0.68,
+       "weight": 0.46,
+       "proportion": 0.54
+      }
      }
     },
     "female": {
@@ -9549,6 +11263,37 @@
        "R": "msh_iziz_talia_baton",
        "L": "msh_iziz_talia_buckler"
       }
+     },
+     "pc_rigo_iziz_musketeer": {
+      "head": "izr_f_rigo_morion",
+      "torso": "izr_f_rigo_brigandine",
+      "gloves": "izr_f_rigo_bracers",
+      "legs": "izr_f_rigo_skirts",
+      "feet": "izr_f_rigo_boots",
+      "back": "izr_f_rigo_cape",
+      "hold": {
+       "R": "msh_izani_aidol_voltigeur_musket"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.76,
+       "caucasian": 0.24
+      },
+      "skin": [
+       "#d6ab8b"
+      ],
+      "hair": "hair_f4_06_thick_left_shoulder_plait",
+      "hair_colors": [
+       "#1e1816"
+      ],
+      "eye_colors": [
+       "#3b281e"
+      ],
+      "morph": {
+       "muscle": 0.68,
+       "weight": 0.46,
+       "proportion": 0.54
+      }
      }
     }
    },
@@ -9724,6 +11469,14 @@
     [
      "raja_concordance",
      0.0
+    ],
+    [
+     "pc_baltasar_jimjam_warrior",
+     0.0
+    ],
+    [
+     "pc_rolo_jimjam_thief",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -9756,7 +11509,9 @@
     "goldroot_apothecary": "Go\u1e37\u1e0du-R\u016b\u1e6d\u1e6du Herbalist & Apothecary",
     "pass_muleteer": "Royal Jimjam Pass Convoy Drover & Woodcutter",
     "jjn_concordance_wheellock_marksman": "Concordance Scoped Horological Wheellock Marksman",
-    "jjn_concordance_talwar_sabreur": "Concordance Teal-Enamel Talwar & Dhal Sabreur"
+    "jjn_concordance_talwar_sabreur": "Concordance Teal-Enamel Talwar & Dhal Sabreur",
+    "pc_baltasar_jimjam_warrior": "Baltasar \u00b7 Jimjam Sabre-Sworn Warrior (PC)",
+    "pc_rolo_jimjam_thief": "Rolo \u00b7 Indigo-Cloak Jimjam Master Thief (PC)"
    },
    "outfits": {
     "male": {
@@ -10112,6 +11867,70 @@
        "R": "msh_jimjam_talwar_sabre",
        "L": "msh_jimjam_dhal_shield"
       }
+     },
+     "pc_baltasar_jimjam_warrior": {
+      "head": "jjb_m_baltasar_scarf",
+      "torso": "jjb_m_baltasar_tunic",
+      "gloves": "jjb_m_baltasar_vambraces",
+      "legs": "jjb_m_baltasar_skirts",
+      "feet": "jjb_m_baltasar_boots",
+      "back": "jjb_m_baltasar_pack",
+      "hold": {
+       "R": "msh_jimjam_talwar_sabre"
+      },
+      "role": "pc",
+      "ancestry": {
+       "african": 0.86,
+       "caucasian": 0.14
+      },
+      "skin": [
+       "#422b1e"
+      ],
+      "hair": "Dreads_with_Fade",
+      "hair_colors": [
+       "#141212"
+      ],
+      "eye_colors": [
+       "#2e1f18"
+      ],
+      "morph": {
+       "muscle": 0.86,
+       "weight": 0.56,
+       "proportion": 0.58
+      },
+      "beard": "beard_s6_01_musketeer_vandyke"
+     },
+     "pc_rolo_jimjam_thief": {
+      "head": "jjr_m_rolo_hood",
+      "torso": "jjr_m_rolo_vest",
+      "gloves": "jjr_m_rolo_wraps",
+      "legs": "jjr_m_rolo_sirwal",
+      "feet": "jjr_m_rolo_boots",
+      "back": "jjr_m_rolo_cloak",
+      "hold": {
+       "R": "msh_jimjam_katar_dagger"
+      },
+      "role": "pc",
+      "ancestry": {
+       "african": 0.88,
+       "caucasian": 0.12
+      },
+      "skin": [
+       "#2b1e19"
+      ],
+      "hair": "braided_curly_beads4",
+      "hair_colors": [
+       "#24201f"
+      ],
+      "eye_colors": [
+       "#dcd4c0"
+      ],
+      "morph": {
+       "muscle": 0.74,
+       "weight": 0.48,
+       "age": 0.6
+      },
+      "beard": "beard_s4_07_dagger_ducktail"
      }
     },
     "female": {
@@ -10466,6 +12285,68 @@
       "hold": {
        "R": "msh_jimjam_talwar_sabre",
        "L": "msh_jimjam_dhal_shield"
+      }
+     },
+     "pc_baltasar_jimjam_warrior": {
+      "head": "jjb_f_baltasar_scarf",
+      "torso": "jjb_f_baltasar_tunic",
+      "gloves": "jjb_f_baltasar_vambraces",
+      "legs": "jjb_f_baltasar_skirts",
+      "feet": "jjb_f_baltasar_boots",
+      "back": "jjb_f_baltasar_pack",
+      "hold": {
+       "R": "msh_jimjam_talwar_sabre"
+      },
+      "role": "pc",
+      "ancestry": {
+       "african": 0.86,
+       "caucasian": 0.14
+      },
+      "skin": [
+       "#422b1e"
+      ],
+      "hair": "afro01",
+      "hair_colors": [
+       "#141212"
+      ],
+      "eye_colors": [
+       "#2e1f18"
+      ],
+      "morph": {
+       "muscle": 0.86,
+       "weight": 0.56,
+       "proportion": 0.58
+      }
+     },
+     "pc_rolo_jimjam_thief": {
+      "head": "jjr_f_rolo_hood",
+      "torso": "jjr_f_rolo_vest",
+      "gloves": "jjr_f_rolo_wraps",
+      "legs": "jjr_f_rolo_sirwal",
+      "feet": "jjr_f_rolo_boots",
+      "back": "jjr_f_rolo_cloak",
+      "hold": {
+       "R": "msh_jimjam_katar_dagger"
+      },
+      "role": "pc",
+      "ancestry": {
+       "african": 0.88,
+       "caucasian": 0.12
+      },
+      "skin": [
+       "#2b1e19"
+      ],
+      "hair": "braided_curly_beads4",
+      "hair_colors": [
+       "#24201f"
+      ],
+      "eye_colors": [
+       "#dcd4c0"
+      ],
+      "morph": {
+       "muscle": 0.74,
+       "weight": 0.48,
+       "age": 0.6
       }
      }
     }
@@ -14658,75 +16539,91 @@
    "tiers": [
     [
      "peasant",
-     0.17
+     0.136
     ],
     [
      "scarp_porter",
-     0.0935
+     0.0748
     ],
     [
      "reed_weaver",
-     0.0935
+     0.0748
     ],
     [
      "trade",
-     0.085
-    ],
-    [
-     "dredger",
-     0.0765
-    ],
-    [
-     "tin_smith",
-     0.051
-    ],
-    [
-     "scarp_slinger",
      0.068
     ],
     [
+     "dredger",
+     0.0612
+    ],
+    [
+     "tin_smith",
+     0.0408
+    ],
+    [
+     "scarp_slinger",
+     0.0544
+    ],
+    [
      "palisade_halberdier",
-     0.051
+     0.0408
     ],
     [
      "lizard_lancer",
-     0.0425
+     0.034
     ],
     [
      "altar_priest",
-     0.034
+     0.0272
     ],
     [
      "salt_oracle",
-     0.0255
+     0.0204
     ],
     [
      "verge_mayor",
-     0.034
+     0.0272
     ],
     [
      "headman",
-     0.0255
+     0.0204
     ],
     [
      "ibisen_takouba_adarga_nobles",
-     0.03
+     0.024
     ],
     [
      "reed_inka_star_mace_guard",
-     0.03
+     0.024
     ],
     [
      "scarp_copper_axe_warden",
-     0.03
+     0.024
     ],
     [
      "verge_round_shield_skirmisher",
-     0.03
+     0.024
     ],
     [
      "tin_terrace_hide_buckler_scout",
-     0.03
+     0.024
+    ],
+    [
+     "tab_merc_mirror_dervish",
+     0.05
+    ],
+    [
+     "tab_merc_striped_lancer",
+     0.05
+    ],
+    [
+     "tab_merc_white_glaive",
+     0.05
+    ],
+    [
+     "tab_merc_white_pavise",
+     0.05
     ],
     [
      "pc_azure_emir",
@@ -14757,7 +16654,11 @@
     "reed_inka_star_mace_guard": "Reed-Lake Pukara Star-Mace & Tocapu-Shield Guard",
     "scarp_copper_axe_warden": "Sub-Rim Scarp Hammered-Copper Axe & Fusion-Shield Warden",
     "verge_round_shield_skirmisher": "Lower-Verge Warak'a Sling & Round-Hide Skirmisher",
-    "tin_terrace_hide_buckler_scout": "Ibisen Tin-Terrace Flyssa & Tuareg-Arer Scout"
+    "tin_terrace_hide_buckler_scout": "Ibisen Tin-Terrace Flyssa & Tuareg-Arer Scout",
+    "tab_merc_mirror_dervish": "Free-Company Tin-Mirror Dual-Sabre Dervish",
+    "tab_merc_striped_lancer": "Free-Company Saffron-Striped Partisan Officer",
+    "tab_merc_white_glaive": "Free-Company White-Scale Glaive-Halberdier",
+    "tab_merc_white_pavise": "Free-Company White-Scale Tower-Pavise Breacher"
    },
    "outfits": {
     "male": {
@@ -14958,6 +16859,53 @@
        "L": "msh_tabisti_tuareg_arer"
       },
       "godot_native": true
+     },
+     "tab_merc_mirror_dervish": {
+      "head": "tbm_m_dervish_helm",
+      "torso": "tbm_m_dervish_cuirass",
+      "gloves": "tbm_m_dervish_vambraces",
+      "legs": "tbm_m_dervish_kaftan",
+      "feet": "tbm_m_dervish_boots",
+      "back": "tbm_m_dervish_cape",
+      "hold": {
+       "R": "tbm_company_falchion_r",
+       "L": "tbm_company_falchion_l"
+      }
+     },
+     "tab_merc_striped_lancer": {
+      "head": "tbm_m_lancer_helm",
+      "torso": "tbm_m_lancer_surcoat",
+      "gloves": "tbm_m_lancer_gauntlets",
+      "legs": "tbm_m_lancer_skirt",
+      "feet": "tbm_m_lancer_greaves",
+      "back": "tbm_m_lancer_mantle",
+      "hold": {
+       "R": "msh_caravan_packhook_partisane",
+       "L": "tbm_gilded_forearm_buckler"
+      }
+     },
+     "tab_merc_white_glaive": {
+      "head": "tbm_m_glaive_hood",
+      "torso": "tbm_m_glaive_scale",
+      "gloves": "tbm_m_glaive_vambraces",
+      "legs": "tbm_m_glaive_breeches",
+      "feet": "tbm_m_glaive_boots",
+      "back": "tbm_m_glaive_pack",
+      "hold": {
+       "R": "tbm_company_war_glaive"
+      }
+     },
+     "tab_merc_white_pavise": {
+      "head": "tbm_m_pavise_hood",
+      "torso": "tbm_m_pavise_scale",
+      "gloves": "tbm_m_pavise_vambraces",
+      "legs": "tbm_m_pavise_breeches",
+      "feet": "tbm_m_pavise_boots",
+      "back": "tbm_m_pavise_pack",
+      "hold": {
+       "R": "tbm_company_falchion_r",
+       "L": "tbm_company_white_pavise"
+      }
      }
     },
     "female": {
@@ -15158,6 +17106,53 @@
        "L": "msh_tabisti_tuareg_arer"
       },
       "godot_native": true
+     },
+     "tab_merc_mirror_dervish": {
+      "head": "tbm_f_dervish_helm",
+      "torso": "tbm_f_dervish_cuirass",
+      "gloves": "tbm_f_dervish_vambraces",
+      "legs": "tbm_f_dervish_kaftan",
+      "feet": "tbm_f_dervish_boots",
+      "back": "tbm_f_dervish_cape",
+      "hold": {
+       "R": "tbm_company_falchion_r",
+       "L": "tbm_company_falchion_l"
+      }
+     },
+     "tab_merc_striped_lancer": {
+      "head": "tbm_f_lancer_helm",
+      "torso": "tbm_f_lancer_surcoat",
+      "gloves": "tbm_f_lancer_gauntlets",
+      "legs": "tbm_f_lancer_skirt",
+      "feet": "tbm_f_lancer_greaves",
+      "back": "tbm_f_lancer_mantle",
+      "hold": {
+       "R": "msh_caravan_packhook_partisane",
+       "L": "tbm_gilded_forearm_buckler"
+      }
+     },
+     "tab_merc_white_glaive": {
+      "head": "tbm_f_glaive_hood",
+      "torso": "tbm_f_glaive_scale",
+      "gloves": "tbm_f_glaive_vambraces",
+      "legs": "tbm_f_glaive_breeches",
+      "feet": "tbm_f_glaive_boots",
+      "back": "tbm_f_glaive_pack",
+      "hold": {
+       "R": "tbm_company_war_glaive"
+      }
+     },
+     "tab_merc_white_pavise": {
+      "head": "tbm_f_pavise_hood",
+      "torso": "tbm_f_pavise_scale",
+      "gloves": "tbm_f_pavise_vambraces",
+      "legs": "tbm_f_pavise_breeches",
+      "feet": "tbm_f_pavise_boots",
+      "back": "tbm_f_pavise_pack",
+      "hold": {
+       "R": "tbm_company_falchion_r",
+       "L": "tbm_company_white_pavise"
+      }
      }
     }
    },
@@ -15167,11 +17162,16 @@
    "id": "talovolci",
    "aliases": [
     "cloud_giants",
-    "crag_men"
+    "crag_men",
+    "talovo"
    ],
+   "tier_aliases": {
+    "talovo": "sarina_talovo_chieftess",
+    "sarina": "sarina_talovo_chieftess"
+   },
    "name": "Talovolci \u00b7 Cloud Giants",
    "godot_native": true,
-   "note": "Two-armed bluish-white Cloud Giants of the Southern Highlands, Spirladunon, Clivobredos Cliff-Lungs, Godstep Lava-Stair, and Daridel (2.3\u20132.6 m, scale [1.33, 1.43]; LORE.md \u00a76.21): Gaulish/La T\u00e8ne clockwise spiral civilization wearing weld-yellow, woad-blue & madder-red checked tartan braccae and sagum cloaks, twisted bronze/silver/gold torcs, Scinropos lung-skin climbing harnesses, Godstep volcanic copper & aura-quartz, and returning Izani Legion comandaros gear (12 symmetric M+F tiers = 144 v2 1K PBR garments).",
+   "note": "Two-armed bluish-white Cloud Giants of the Southern Highlands, Spirladunon, Clivobredos Cliff-Lungs, Godstep Lava-Stair, and Daridel (2.3\u20132.6 m, scale [1.33, 1.43]; LORE.md \u00a76.21): Gaulish/La T\u00e8ne clockwise spiral civilization wearing weld-yellow, woad-blue & madder-red checked tartan braccae and sagum cloaks, twisted bronze/silver/gold torcs, Scinropos lung-skin climbing harnesses, Godstep volcanic copper & aura-quartz, returning Izani Legion comandaros gear, and Gaulish Chieftess Sarina (12 crowd tiers + 1 hero = 156 v2 1K PBR garments).",
    "scale": [
     1.33,
     1.43
@@ -15289,6 +17289,10 @@
     [
      "gedorix_spiral_high_chief",
      0.05
+    ],
+    [
+     "sarina_talovo_chieftess",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -15303,7 +17307,8 @@
     "lake_pass_plaid_weaver": "Nemetos Brucos Loom-Steading Plaid Faktor",
     "gaisatai_torc_champion": "Torc-Sworn La T\u00e8ne Heavy Sword-Champion",
     "izani_legion_comandaros": "Returning Izani Legion Giant Comandaros Officer",
-    "gedorix_spiral_high_chief": "Spirladunon Gold-Torc High Rix & Warlord"
+    "gedorix_spiral_high_chief": "Spirladunon Gold-Torc High Rix & Warlord",
+    "sarina_talovo_chieftess": "Sarina \u00b7 Talovolci Gaulish Chieftess"
    },
    "outfits": {
     "male": {
@@ -15455,6 +17460,20 @@
        "R": "msh_talovolci_la_tene_long_sword",
        "L": "msh_talovolci_oblong_shield"
       }
+     },
+     "sarina_talovo_chieftess": {
+      "type": "important_npc",
+      "godot_native": true,
+      "head": "tlv_m_sarina_winged_cap",
+      "torso": "tlv_m_sarina_gaulish_coat",
+      "gloves": "tlv_m_sarina_archer_wraps",
+      "legs": "tlv_m_sarina_gaulish_braccae",
+      "feet": "tlv_m_sarina_chieftess_boots",
+      "back": "tlv_m_sarina_tartan_brat",
+      "hold": {
+       "L": "msh_talovolci_celtic_bow_arrow",
+       "arrow": "msh_talovolci_celtic_arrow"
+      }
      }
     },
     "female": {
@@ -15604,6 +17623,20 @@
       "hold": {
        "R": "msh_talovolci_la_tene_long_sword",
        "L": "msh_talovolci_oblong_shield"
+      }
+     },
+     "sarina_talovo_chieftess": {
+      "type": "important_npc",
+      "godot_native": true,
+      "head": "tlv_f_sarina_winged_cap",
+      "torso": "tlv_f_sarina_gaulish_coat",
+      "gloves": "tlv_f_sarina_archer_wraps",
+      "legs": "tlv_f_sarina_gaulish_braccae",
+      "feet": "tlv_f_sarina_chieftess_boots",
+      "back": "tlv_f_sarina_tartan_brat",
+      "hold": {
+       "L": "msh_talovolci_celtic_bow_arrow",
+       "arrow": "msh_talovolci_celtic_arrow"
       }
      }
     }
@@ -18233,6 +20266,18 @@
     [
      "xnn_pavise_tall_warden",
      0.018
+    ],
+    [
+     "grand_vizier_of_xanadu",
+     0.0
+    ],
+    [
+     "sultan_of_xanadu",
+     0.0
+    ],
+    [
+     "pc_samyu_golden_tears",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -18266,7 +20311,10 @@
     "xnn_shamshir_sipar_fencer": "Chahar-Aina Shamshir & Sipar Buckler Duelist",
     "xnn_shishpar_round_cataphract": "Timurid Flanged-Mace & Round-Shield Cataphract",
     "xnn_citadel_rect_shieldbearer": "Dzong Citadel Rectangular-Shield & Sword Guard",
-    "xnn_pavise_tall_warden": "Pleasure-Dome Tall-Shield & Spear Siege Warden"
+    "xnn_pavise_tall_warden": "Pleasure-Dome Tall-Shield & Spear Siege Warden",
+    "grand_vizier_of_xanadu": "The Grand Vizier of Xanadu \u00b7 Lord Keeper of the Qud Ledgers",
+    "sultan_of_xanadu": "The Sultan of Xanadu \u00b7 Sovereign of the Decree",
+    "pc_samyu_golden_tears": "Samyu \u00b7 House of the Golden Tears Guildsman (PC)"
    },
    "outfits": {
     "male": {
@@ -18603,6 +20651,124 @@
        "R": "msh_xanadu_spear",
        "L": "msh_xanadu_tall_shield"
       }
+     },
+     "grand_vizier_of_xanadu": {
+      "head": "xnv_m_vizier_plumed_turban",
+      "torso": "xnv_m_vizier_chancery_kaftan",
+      "gloves": "xnv_m_vizier_inkstained_cuffs",
+      "legs": "xnv_m_vizier_under_robes",
+      "feet": "xnv_m_vizier_court_khussa",
+      "back": "xnv_m_vizier_shadow_cloak",
+      "region": "erewhon",
+      "type": "important_npc",
+      "scale": 1.05,
+      "skin": [
+       "#cca17b",
+       "#be926c"
+      ],
+      "hair_colors": [
+       "#141216"
+      ],
+      "eye_colors": [
+       "#2e1b10"
+      ],
+      "morph": {
+       "weight": -0.45,
+       "muscle": -0.15,
+       "age": 0.6,
+       "cheek-volume-decr-incr": -0.75,
+       "cheek-bones-decr-incr": 0.45,
+       "chin-height-decr-incr": 0.54,
+       "chin-width-decr-incr": -0.45,
+       "nose-hump-decr-incr": 0.45,
+       "eye-bag-decr-incr": 0.78,
+       "eyebrows-angle-down-up": 0.28
+      },
+      "hold": {
+       "R": "xnv_vizier_serpent_staff"
+      },
+      "beard": "beard_s6_10_needle_spear_beard",
+      "hair": "short02"
+     },
+     "sultan_of_xanadu": {
+      "head": "xns_m_sultan_turban",
+      "torso": "xns_m_sultan_kaftan",
+      "gloves": "xns_m_sultan_vambraces",
+      "legs": "xns_m_sultan_skirts",
+      "feet": "xns_m_sultan_boots",
+      "back": "xns_m_sultan_mantle",
+      "hold": {
+       "R": "msh_xanadu_mace",
+       "L": "msh_xanadu_shamshir_scabbard"
+      },
+      "role": "important_npc",
+      "ancestry": {
+       "caucasian": 0.68,
+       "asian": 0.22,
+       "african": 0.1
+      },
+      "skin": [
+       "#c99e7e"
+      ],
+      "hair_colors": [
+       "#57524c"
+      ],
+      "eye_colors": [
+       "#4f6370"
+      ],
+      "sliders": {
+       "belly": 1.38,
+       "build": 1.18,
+       "chest": 0.88,
+       "shoulders": 0.68,
+       "hips": 0.92,
+       "neckgirth": 1.24,
+       "jaw": 0.9,
+       "facewidth": 0.88,
+       "cheeks": 0.96
+      },
+      "morph": {
+       "weight": 1.48,
+       "muscle": 0.66,
+       "age": 0.88,
+       "head-fat-decr-incr": 1.3,
+       "cheek-volume-decr-incr": 1.25,
+       "measure-neck-circ-decr-incr": 1.3,
+       "eye-bag-decr-incr": 0.85
+      },
+      "hair": "hair_s3_03_shoulder_bell_waves",
+      "beard": "grinsegold_full_beard"
+     },
+     "pc_samyu_golden_tears": {
+      "head": "xng_m_samyu_mask_helm",
+      "torso": "xng_m_samyu_surcoat",
+      "gloves": "xng_m_samyu_vambraces",
+      "legs": "xng_m_samyu_trews",
+      "feet": "xng_m_samyu_boots",
+      "back": "xng_m_samyu_mantle",
+      "hold": {
+       "R": "xng_samyu_golden_tears_greataxe"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.62,
+       "caucasian": 0.38
+      },
+      "skin": [
+       "#b88d6b"
+      ],
+      "hair_colors": [
+       "#2e231c"
+      ],
+      "eye_colors": [
+       "#5c4028"
+      ],
+      "morph": {
+       "muscle": 0.82,
+       "weight": 0.62,
+       "proportion": 0.56
+      },
+      "beard": "beard_s1_01_twin_braids"
      }
     },
     "female": {
@@ -18939,6 +21105,121 @@
        "R": "msh_xanadu_spear",
        "L": "msh_xanadu_tall_shield"
       }
+     },
+     "grand_vizier_of_xanadu": {
+      "head": "xnv_f_vizier_plumed_turban",
+      "torso": "xnv_f_vizier_chancery_kaftan",
+      "gloves": "xnv_f_vizier_inkstained_cuffs",
+      "legs": "xnv_f_vizier_under_robes",
+      "feet": "xnv_f_vizier_court_khussa",
+      "back": "xnv_f_vizier_shadow_cloak",
+      "region": "erewhon",
+      "type": "important_npc",
+      "scale": 1.05,
+      "skin": [
+       "#cca17b",
+       "#be926c"
+      ],
+      "hair_colors": [
+       "#141216"
+      ],
+      "eye_colors": [
+       "#2e1b10"
+      ],
+      "morph": {
+       "weight": -0.45,
+       "muscle": -0.15,
+       "age": 0.6,
+       "cheek-volume-decr-incr": -0.75,
+       "cheek-bones-decr-incr": 0.45,
+       "chin-height-decr-incr": 0.54,
+       "chin-width-decr-incr": -0.45,
+       "nose-hump-decr-incr": 0.45,
+       "eye-bag-decr-incr": 0.78,
+       "eyebrows-angle-down-up": 0.28
+      },
+      "hold": {
+       "R": "xnv_vizier_serpent_staff"
+      },
+      "hair": "elvs_braid_bun"
+     },
+     "sultan_of_xanadu": {
+      "head": "xns_f_sultan_turban",
+      "torso": "xns_f_sultan_kaftan",
+      "gloves": "xns_f_sultan_vambraces",
+      "legs": "xns_f_sultan_skirts",
+      "feet": "xns_f_sultan_boots",
+      "back": "xns_f_sultan_mantle",
+      "hold": {
+       "R": "msh_xanadu_mace",
+       "L": "msh_xanadu_shamshir_scabbard"
+      },
+      "role": "important_npc",
+      "ancestry": {
+       "caucasian": 0.68,
+       "asian": 0.22,
+       "african": 0.1
+      },
+      "skin": [
+       "#c99e7e"
+      ],
+      "hair_colors": [
+       "#57524c"
+      ],
+      "eye_colors": [
+       "#4f6370"
+      ],
+      "sliders": {
+       "belly": 1.38,
+       "build": 1.18,
+       "chest": 0.88,
+       "shoulders": 0.68,
+       "hips": 0.92,
+       "neckgirth": 1.24,
+       "jaw": 0.9,
+       "facewidth": 0.88,
+       "cheeks": 0.96
+      },
+      "morph": {
+       "weight": 1.48,
+       "muscle": 0.66,
+       "age": 0.88,
+       "head-fat-decr-incr": 1.3,
+       "cheek-volume-decr-incr": 1.25,
+       "measure-neck-circ-decr-incr": 1.3,
+       "eye-bag-decr-incr": 0.85
+      },
+      "hair": "hair_f4_01_voluminous_dark_waves"
+     },
+     "pc_samyu_golden_tears": {
+      "head": "xng_f_samyu_mask_helm",
+      "torso": "xng_f_samyu_surcoat",
+      "gloves": "xng_f_samyu_vambraces",
+      "legs": "xng_f_samyu_trews",
+      "feet": "xng_f_samyu_boots",
+      "back": "xng_f_samyu_mantle",
+      "hold": {
+       "R": "xng_samyu_golden_tears_greataxe"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.62,
+       "caucasian": 0.38
+      },
+      "skin": [
+       "#b88d6b"
+      ],
+      "hair_colors": [
+       "#2e231c"
+      ],
+      "eye_colors": [
+       "#5c4028"
+      ],
+      "morph": {
+       "muscle": 0.82,
+       "weight": 0.62,
+       "proportion": 0.56
+      }
      }
     }
    },
@@ -19078,6 +21359,22 @@
     [
      "sfira_kande_spear_queen",
      0.05
+    ],
+    [
+     "pc_kira_yonni_twin",
+     0.0
+    ],
+    [
+     "pc_kiri_yonni_twin",
+     0.0
+    ],
+    [
+     "pc_yonni_twinless_maiden",
+     0.0
+    ],
+    [
+     "war_mistress_of_arkerum",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -19092,7 +21389,11 @@
     "crescent_moon_glaive_warden": "Starry-Moon Crescent Glaive Cliff-Viaduct Warden",
     "leaf_spear_sun_captain": "Twin-Born Leaf-Spear & 16-Ray Sun-Boss Captain",
     "solar_sabre_matriarch": "Sun-Guard Sabre & Compass-Star Buckler Matriarch",
-    "sfira_kande_spear_queen": "Dual-Throne Sf\u012bra-Kand\u0113 Citadel Spear-Queen"
+    "sfira_kande_spear_queen": "Dual-Throne Sf\u012bra-Kand\u0113 Citadel Spear-Queen",
+    "pc_kira_yonni_twin": "Kira \u00b7 Twin Yonni Greatblade Mercenary (PC)",
+    "pc_kiri_yonni_twin": "Kiri \u00b7 Twin Yonni Mirror-Dyad Mercenary (PC)",
+    "pc_yonni_twinless_maiden": "Bereaved Dyad Warrior Maiden \u00b7 Twinless Spear-Sister (PC)",
+    "war_mistress_of_arkerum": "War Mistress of Arkerum \u00b7 Sovereign Archon of Matron's Coast"
    },
    "outfits": {
     "male": {
@@ -19315,6 +21616,135 @@
        0.9,
        0.94
       ]
+     },
+     "pc_kira_yonni_twin": {
+      "head": "yok_kira_m_veil",
+      "torso": "yok_kira_m_cuirass",
+      "gloves": "yok_kira_m_gauntlets",
+      "legs": "yok_kira_m_mail_skirt",
+      "feet": "yok_kira_m_greaves",
+      "back": "yok_kira_m_cloak",
+      "hold": {
+       "R": "kur_rep_longsword",
+       "L": "kur_rep_longsword_scabbard"
+      },
+      "role": "pc",
+      "ancestry": {
+       "caucasian": 0.52,
+       "asian": 0.28,
+       "african": 0.2
+      },
+      "skin": [
+       "#b87d56"
+      ],
+      "hair": "hair_s1_06_long_flowing_waves",
+      "hair_colors": [
+       "#171518"
+      ],
+      "eye_colors": [
+       "#4d2ce6"
+      ],
+      "morph": {
+       "muscle": 0.72,
+       "weight": 0.48,
+       "proportion": 0.56
+      }
+     },
+     "pc_kiri_yonni_twin": {
+      "head": "yok_kiri_m_veil",
+      "torso": "yok_kiri_m_cuirass",
+      "gloves": "yok_kiri_m_gauntlets",
+      "legs": "yok_kiri_m_mail_skirt",
+      "feet": "yok_kiri_m_greaves",
+      "back": "yok_kiri_m_cloak",
+      "hold": {
+       "R": "msh_yonni_curved_sabre",
+       "L": "msh_yonni_buckler_shield"
+      },
+      "role": "pc",
+      "ancestry": {
+       "caucasian": 0.52,
+       "asian": 0.28,
+       "african": 0.2
+      },
+      "skin": [
+       "#b87d56"
+      ],
+      "hair": "hair_s1_06_long_flowing_waves",
+      "hair_colors": [
+       "#171518"
+      ],
+      "eye_colors": [
+       "#4d2ce6"
+      ],
+      "morph": {
+       "muscle": 0.72,
+       "weight": 0.48,
+       "proportion": 0.56
+      }
+     },
+     "pc_yonni_twinless_maiden": {
+      "head": "yom_m_maiden_crown",
+      "torso": "yom_m_maiden_cuirass",
+      "gloves": "yom_m_maiden_gauntlets",
+      "legs": "yom_m_maiden_tassets",
+      "feet": "yom_m_maiden_sabatons",
+      "back": "yom_m_maiden_cloak",
+      "hold": {
+       "R": "msh_yonni_curved_sabre"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.82,
+       "caucasian": 0.18
+      },
+      "skin": [
+       "#e0bfa6"
+      ],
+      "hair": "hair_ea_05_sleek_low_over_shoulder_plait",
+      "hair_colors": [
+       "#171416"
+      ],
+      "eye_colors": [
+       "#2e221d"
+      ],
+      "morph": {
+       "muscle": 0.78,
+       "weight": 0.48,
+       "proportion": 0.58
+      }
+     },
+     "war_mistress_of_arkerum": {
+      "head": "yoa_m_arkerum_diadem",
+      "torso": "yoa_m_arkerum_cuirass",
+      "gloves": "yoa_m_arkerum_gauntlets",
+      "legs": "yoa_m_arkerum_cuisses",
+      "feet": "yoa_m_arkerum_sabatons",
+      "back": "yoa_m_arkerum_cape",
+      "hold": {
+       "R": "msh_yonni_crescent_spear",
+       "L": "yoa_arkerum_eagle_kite_shield"
+      },
+      "role": "important_npc",
+      "ancestry": {
+       "asian": 0.45,
+       "caucasian": 0.55
+      },
+      "skin": [
+       "#e8ded8"
+      ],
+      "hair": "hair_s5_01_high_scholar_topknot",
+      "hair_colors": [
+       "#14151c"
+      ],
+      "eye_colors": [
+       "#d49e35"
+      ],
+      "morph": {
+       "muscle": 0.82,
+       "weight": 0.46,
+       "proportion": 0.62
+      }
      }
     },
     "female": {
@@ -19537,6 +21967,135 @@
        1.08,
        1.13
       ]
+     },
+     "pc_kira_yonni_twin": {
+      "head": "yok_kira_f_veil",
+      "torso": "yok_kira_f_cuirass",
+      "gloves": "yok_kira_f_gauntlets",
+      "legs": "yok_kira_f_mail_skirt",
+      "feet": "yok_kira_f_greaves",
+      "back": "yok_kira_f_cloak",
+      "hold": {
+       "R": "kur_rep_longsword",
+       "L": "kur_rep_longsword_scabbard"
+      },
+      "role": "pc",
+      "ancestry": {
+       "caucasian": 0.52,
+       "asian": 0.28,
+       "african": 0.2
+      },
+      "skin": [
+       "#b87d56"
+      ],
+      "hair": "hair_f4_01_voluminous_dark_waves",
+      "hair_colors": [
+       "#171518"
+      ],
+      "eye_colors": [
+       "#4d2ce6"
+      ],
+      "morph": {
+       "muscle": 0.72,
+       "weight": 0.48,
+       "proportion": 0.56
+      }
+     },
+     "pc_kiri_yonni_twin": {
+      "head": "yok_kiri_f_veil",
+      "torso": "yok_kiri_f_cuirass",
+      "gloves": "yok_kiri_f_gauntlets",
+      "legs": "yok_kiri_f_mail_skirt",
+      "feet": "yok_kiri_f_greaves",
+      "back": "yok_kiri_f_cloak",
+      "hold": {
+       "R": "msh_yonni_curved_sabre",
+       "L": "msh_yonni_buckler_shield"
+      },
+      "role": "pc",
+      "ancestry": {
+       "caucasian": 0.52,
+       "asian": 0.28,
+       "african": 0.2
+      },
+      "skin": [
+       "#b87d56"
+      ],
+      "hair": "hair_f4_01_voluminous_dark_waves",
+      "hair_colors": [
+       "#171518"
+      ],
+      "eye_colors": [
+       "#4d2ce6"
+      ],
+      "morph": {
+       "muscle": 0.72,
+       "weight": 0.48,
+       "proportion": 0.56
+      }
+     },
+     "pc_yonni_twinless_maiden": {
+      "head": "yom_f_maiden_crown",
+      "torso": "yom_f_maiden_cuirass",
+      "gloves": "yom_f_maiden_gauntlets",
+      "legs": "yom_f_maiden_tassets",
+      "feet": "yom_f_maiden_sabatons",
+      "back": "yom_f_maiden_cloak",
+      "hold": {
+       "R": "msh_yonni_curved_sabre"
+      },
+      "role": "pc",
+      "ancestry": {
+       "asian": 0.82,
+       "caucasian": 0.18
+      },
+      "skin": [
+       "#e0bfa6"
+      ],
+      "hair": "hair_f4_06_thick_left_shoulder_plait",
+      "hair_colors": [
+       "#171416"
+      ],
+      "eye_colors": [
+       "#2e221d"
+      ],
+      "morph": {
+       "muscle": 0.78,
+       "weight": 0.48,
+       "proportion": 0.58
+      }
+     },
+     "war_mistress_of_arkerum": {
+      "head": "yoa_f_arkerum_diadem",
+      "torso": "yoa_f_arkerum_cuirass",
+      "gloves": "yoa_f_arkerum_gauntlets",
+      "legs": "yoa_f_arkerum_cuisses",
+      "feet": "yoa_f_arkerum_sabatons",
+      "back": "yoa_f_arkerum_cape",
+      "hold": {
+       "R": "msh_yonni_crescent_spear",
+       "L": "yoa_arkerum_eagle_kite_shield"
+      },
+      "role": "important_npc",
+      "ancestry": {
+       "asian": 0.45,
+       "caucasian": 0.55
+      },
+      "skin": [
+       "#e8ded8"
+      ],
+      "hair": "hair_f3_01_high_coiled_top_bun",
+      "hair_colors": [
+       "#14151c"
+      ],
+      "eye_colors": [
+       "#d49e35"
+      ],
+      "morph": {
+       "muscle": 0.82,
+       "weight": 0.46,
+       "proportion": 0.62
+      }
      }
     }
    }
@@ -20634,6 +23193,1140 @@
       "hold": {
        "R": "msh_zeijani_obsidian_kopesh",
        "L": "msh_zeijani_labyrinth_shield"
+      }
+     }
+    }
+   },
+   "godot_native": true
+  },
+  {
+   "id": "northern_pass_caravaneers",
+   "name": "Northern Rim & Skywatch Caravaneers",
+   "note": "Polyglot high-pass caravaneer guilds, Crown subsidy pursers, Cempu yak-teamsters, Roketstad optics factors, Ardent Free-Clan silk escorts, Boatmurder (Matok) hull-rivet salvage drovers, Serai soda-lake factors, Leng qiviut outlanders, Silent-Moot truce brokers, Pioneer line couriers, and Cut scree smugglers converging on Skywatch (+3,817 m) and the Northern Rim passes (10 symmetric M+F tiers = 120 pieces; tools/garments/cultures/northern_caravaneers.py).",
+   "ancestry": {
+    "african": [
+     0.1,
+     0.32
+    ],
+    "asian": [
+     0.35,
+     0.72
+    ],
+    "caucasian": [
+     0.2,
+     0.55
+    ]
+   },
+   "skin": [
+    "#d9b698",
+    "#c49a76",
+    "#a87b58",
+    "#8c6142",
+    "#6e4a32"
+   ],
+   "hair": [
+    "#14100e",
+    "#221a15",
+    "#34261d",
+    "#4a3525"
+   ],
+   "eyes": [
+    "#2e1f14",
+    "#46301e",
+    "#5c4228",
+    "#3c4a4e"
+   ],
+   "grey": 0.5,
+   "beard": 0.45,
+   "morph": {
+    "muscle": [
+     0.15,
+     0.65
+    ],
+    "weight": [
+     -0.1,
+     0.45
+    ],
+    "height": [
+     -0.15,
+     0.35
+    ]
+   },
+   "styles": {
+    "male": [
+     "short02",
+     "long01",
+     "ponytail01",
+     "braid01",
+     "Low_Fade"
+    ],
+    "female": [
+     "braid01",
+     "long01",
+     "ponytail01",
+     "elvs_braid_bun",
+     "fourstrandbraid"
+    ]
+   },
+   "tiers": [
+    [
+     "royal_subsidy_purser",
+     0.12
+    ],
+    [
+     "cempu_yak_teamster",
+     0.16
+    ],
+    [
+     "roketstad_optics_factor",
+     0.1
+    ],
+    [
+     "ardent_silk_guard",
+     0.12
+    ],
+    [
+     "matok_salvage_drover",
+     0.11
+    ],
+    [
+     "serai_soda_factor",
+     0.1
+    ],
+    [
+     "leng_qiviut_outlander",
+     0.09
+    ],
+    [
+     "silent_moot_broker",
+     0.07
+    ],
+    [
+     "pioneer_line_courier",
+     0.07
+    ],
+    [
+     "cut_contraband_smuggler",
+     0.06
+    ],
+    [
+     "pc_yuri_silkhead_mercenary",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "royal_subsidy_purser": "Raja's Royal Subsidy & Palm-Folio Purser",
+    "cempu_yak_teamster": "Cempu Highland Yak-Wagon & Draft Teamster",
+    "roketstad_optics_factor": "Roketstad Precision Lens & Clockwork Guild Factor",
+    "ardent_silk_guard": "Ardent Free-Clan Brigandine Convoy Escort",
+    "matok_salvage_drover": "Boatmurder (Matok) Alloy & Hull-Rivet Salvage Drover",
+    "serai_soda_factor": "Serai Soda-Lake Silk & Evaporite Salt Factor",
+    "leng_qiviut_outlander": "Leng Birch-Tar & Qiviut Whiteout Pass Outlander",
+    "silent_moot_broker": "NW Silent-Moot Truce-Quartz & Salt-Slab Broker",
+    "pioneer_line_courier": "Pioneer Beacon-Line & Dynamo Relay Courier",
+    "cut_contraband_smuggler": "Cut & Scree-Pass Night Contraband Smuggler",
+    "pc_yuri_silkhead_mercenary": "Yuri \u00b7 Silkhead Free-Company Captain (PC)"
+   },
+   "outfits": {
+    "male": {
+     "royal_subsidy_purser": {
+      "head": "npc_m_subsidy_pagri",
+      "torso": "npc_m_subsidy_postin",
+      "gloves": "npc_m_seal_cuffs",
+      "legs": "npc_m_pass_churidar",
+      "feet": "npc_m_brass_mojri_boots",
+      "back": "npc_m_folio_strongbox",
+      "region": "skywatch_pass",
+      "hold": {
+       "L": "abacus_ledger",
+       "R": "lantern"
+      }
+     },
+     "cempu_yak_teamster": {
+      "head": "npc_m_yakfelt_cap",
+      "torso": "npc_m_oiled_choga",
+      "gloves": "npc_m_trace_mitts",
+      "legs": "npc_m_puttee_trousers",
+      "feet": "npc_m_hobnail_klompen",
+      "back": "npc_m_yoke_coil_pack",
+      "region": "cempu_upland",
+      "hold": {
+       "R": "goad",
+       "L": "feedbag"
+      }
+     },
+     "roketstad_optics_factor": {
+      "head": "npc_m_optics_tricorne",
+      "torso": "npc_m_vardo_surtout",
+      "gloves": "npc_m_chamois_gloves",
+      "legs": "npc_m_republic_breeches",
+      "feet": "npc_m_gaiter_boots",
+      "back": "npc_m_lens_spring_crate",
+      "region": "southern_guild_highway",
+      "hold": {
+       "R": "brass_spyglass",
+       "L": "abacus_ledger"
+      }
+     },
+     "ardent_silk_guard": {
+      "head": "npc_m_koshki_burgonet",
+      "torso": "npc_m_falu_brigandine",
+      "gloves": "npc_m_bronze_vambraces",
+      "legs": "npc_m_ardent_trews",
+      "feet": "npc_m_crampon_boots",
+      "back": "npc_m_targe_bedroll",
+      "region": "ardent_pass",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "ardent_bronze_horn"
+      }
+     },
+     "matok_salvage_drover": {
+      "head": "npc_m_hull_bascinet_hat",
+      "torso": "npc_m_polymer_duster",
+      "gloves": "npc_m_riveter_gloves",
+      "legs": "npc_m_canvas_dungarees",
+      "feet": "npc_m_steelplate_boots",
+      "back": "npc_m_salvage_rig_pack",
+      "region": "boatmurder_trail",
+      "hold": {
+       "R": "msh_bandit_hullcutter_boarding_axe",
+       "L": "rivet_token_ring"
+      }
+     },
+     "serai_soda_factor": {
+      "head": "npc_m_alkali_turban",
+      "torso": "npc_m_gossamer_kaftan",
+      "gloves": "npc_m_silk_wraps",
+      "legs": "npc_m_steppe_shalwar",
+      "feet": "npc_m_camel_riding_boots",
+      "back": "npc_m_silk_bale_caddy",
+      "region": "serai_soda_route",
+      "hold": {
+       "L": "salt_assay_scale",
+       "R": "goad"
+      }
+     },
+     "leng_qiviut_outlander": {
+      "head": "npc_m_slit_goggle_hood",
+      "torso": "npc_m_birchtar_parka",
+      "gloves": "npc_m_muskox_mitts",
+      "legs": "npc_m_fur_leggings",
+      "feet": "npc_m_crampon_mukluks",
+      "back": "npc_m_tea_qiviut_frame",
+      "region": "leng_frontier",
+      "hold": {
+       "R": "msh_khaayken_spear",
+       "L": "lantern"
+      }
+     },
+     "silent_moot_broker": {
+      "head": "npc_m_cairn_felt_hat",
+      "torso": "npc_m_truce_mantle",
+      "gloves": "npc_m_linen_cuffs",
+      "legs": "npc_m_alpine_breeches",
+      "feet": "npc_m_felt_snowboots",
+      "back": "npc_m_salt_slab_hod",
+      "region": "silent_moot",
+      "hold": {
+       "R": "cairn_truce_clapper",
+       "L": "salt_assay_scale"
+      }
+     },
+     "pioneer_line_courier": {
+      "head": "npc_m_lineman_cap",
+      "torso": "npc_m_insulated_jerkin",
+      "gloves": "npc_m_insulator_gloves",
+      "legs": "npc_m_courier_jodhpurs",
+      "feet": "npc_m_climber_boots",
+      "back": "npc_m_wire_spool_dynamo",
+      "region": "pioneer_beacon_line",
+      "hold": {
+       "R": "lantern",
+       "L": "scroll"
+      }
+     },
+     "cut_contraband_smuggler": {
+      "head": "npc_m_night_cowl",
+      "torso": "npc_m_false_lining_coat",
+      "gloves": "npc_m_grip_wraps",
+      "legs": "npc_m_scree_trousers",
+      "feet": "npc_m_muffled_boots",
+      "back": "npc_m_false_grain_cask",
+      "region": "cut_border_scree",
+      "hold": {
+       "R": "goad",
+       "L": "sack"
+      }
+     },
+     "pc_yuri_silkhead_mercenary": {
+      "head": "yur_m_yuri_shishak",
+      "torso": "yur_m_yuri_brigandine",
+      "gloves": "yur_m_yuri_gauntlets",
+      "legs": "yur_m_yuri_tassets",
+      "feet": "yur_m_yuri_sabatons",
+      "back": "yur_m_yuri_cloak",
+      "hold": {
+       "R": "kur_rep_longsword",
+       "L": "kur_rep_longsword_scabbard"
+      },
+      "role": "pc",
+      "ancestry": {
+       "african": 0.85,
+       "caucasian": 0.15
+      },
+      "skin": [
+       "#2d221e"
+      ],
+      "hair_colors": [
+       "#171413"
+      ],
+      "eye_colors": [
+       "#36241b"
+      ],
+      "sliders": {
+       "shoulders": 0.72,
+       "chest": 0.7,
+       "build": 0.78
+      },
+      "morph": {
+       "muscle": 0.86,
+       "weight": 0.6,
+       "proportion": 0.62
+      },
+      "beard": "beard_s5_04_burgher_round"
+     }
+    },
+    "female": {
+     "royal_subsidy_purser": {
+      "head": "npc_f_subsidy_pagri",
+      "torso": "npc_f_subsidy_postin",
+      "gloves": "npc_f_seal_cuffs",
+      "legs": "npc_f_pass_churidar",
+      "feet": "npc_f_brass_mojri_boots",
+      "back": "npc_f_folio_strongbox",
+      "region": "skywatch_pass",
+      "hold": {
+       "L": "abacus_ledger",
+       "R": "lantern"
+      }
+     },
+     "cempu_yak_teamster": {
+      "head": "npc_f_yakfelt_cap",
+      "torso": "npc_f_oiled_choga",
+      "gloves": "npc_f_trace_mitts",
+      "legs": "npc_f_puttee_trousers",
+      "feet": "npc_f_hobnail_klompen",
+      "back": "npc_f_yoke_coil_pack",
+      "region": "cempu_upland",
+      "hold": {
+       "R": "goad",
+       "L": "feedbag"
+      }
+     },
+     "roketstad_optics_factor": {
+      "head": "npc_f_optics_tricorne",
+      "torso": "npc_f_vardo_surtout",
+      "gloves": "npc_f_chamois_gloves",
+      "legs": "npc_f_republic_breeches",
+      "feet": "npc_f_gaiter_boots",
+      "back": "npc_f_lens_spring_crate",
+      "region": "southern_guild_highway",
+      "hold": {
+       "R": "brass_spyglass",
+       "L": "abacus_ledger"
+      }
+     },
+     "ardent_silk_guard": {
+      "head": "npc_f_koshki_burgonet",
+      "torso": "npc_f_falu_brigandine",
+      "gloves": "npc_f_bronze_vambraces",
+      "legs": "npc_f_ardent_trews",
+      "feet": "npc_f_crampon_boots",
+      "back": "npc_f_targe_bedroll",
+      "region": "ardent_pass",
+      "hold": {
+       "R": "msh_fell_lochaber_axe",
+       "L": "ardent_bronze_horn"
+      }
+     },
+     "matok_salvage_drover": {
+      "head": "npc_f_hull_bascinet_hat",
+      "torso": "npc_f_polymer_duster",
+      "gloves": "npc_f_riveter_gloves",
+      "legs": "npc_f_canvas_dungarees",
+      "feet": "npc_f_steelplate_boots",
+      "back": "npc_f_salvage_rig_pack",
+      "region": "boatmurder_trail",
+      "hold": {
+       "R": "msh_bandit_hullcutter_boarding_axe",
+       "L": "rivet_token_ring"
+      }
+     },
+     "serai_soda_factor": {
+      "head": "npc_f_alkali_turban",
+      "torso": "npc_f_gossamer_kaftan",
+      "gloves": "npc_f_silk_wraps",
+      "legs": "npc_f_steppe_shalwar",
+      "feet": "npc_f_camel_riding_boots",
+      "back": "npc_f_silk_bale_caddy",
+      "region": "serai_soda_route",
+      "hold": {
+       "L": "salt_assay_scale",
+       "R": "goad"
+      }
+     },
+     "leng_qiviut_outlander": {
+      "head": "npc_f_slit_goggle_hood",
+      "torso": "npc_f_birchtar_parka",
+      "gloves": "npc_f_muskox_mitts",
+      "legs": "npc_f_fur_leggings",
+      "feet": "npc_f_crampon_mukluks",
+      "back": "npc_f_tea_qiviut_frame",
+      "region": "leng_frontier",
+      "hold": {
+       "R": "msh_khaayken_spear",
+       "L": "lantern"
+      }
+     },
+     "silent_moot_broker": {
+      "head": "npc_f_cairn_felt_hat",
+      "torso": "npc_f_truce_mantle",
+      "gloves": "npc_f_linen_cuffs",
+      "legs": "npc_f_alpine_breeches",
+      "feet": "npc_f_felt_snowboots",
+      "back": "npc_f_salt_slab_hod",
+      "region": "silent_moot",
+      "hold": {
+       "R": "cairn_truce_clapper",
+       "L": "salt_assay_scale"
+      }
+     },
+     "pioneer_line_courier": {
+      "head": "npc_f_lineman_cap",
+      "torso": "npc_f_insulated_jerkin",
+      "gloves": "npc_f_insulator_gloves",
+      "legs": "npc_f_courier_jodhpurs",
+      "feet": "npc_f_climber_boots",
+      "back": "npc_f_wire_spool_dynamo",
+      "region": "pioneer_beacon_line",
+      "hold": {
+       "R": "lantern",
+       "L": "scroll"
+      }
+     },
+     "cut_contraband_smuggler": {
+      "head": "npc_f_night_cowl",
+      "torso": "npc_f_false_lining_coat",
+      "gloves": "npc_f_grip_wraps",
+      "legs": "npc_f_scree_trousers",
+      "feet": "npc_f_muffled_boots",
+      "back": "npc_f_false_grain_cask",
+      "region": "cut_border_scree",
+      "hold": {
+       "R": "goad",
+       "L": "sack"
+      }
+     },
+     "pc_yuri_silkhead_mercenary": {
+      "head": "yur_f_yuri_shishak",
+      "torso": "yur_f_yuri_brigandine",
+      "gloves": "yur_f_yuri_gauntlets",
+      "legs": "yur_f_yuri_tassets",
+      "feet": "yur_f_yuri_sabatons",
+      "back": "yur_f_yuri_cloak",
+      "hold": {
+       "R": "kur_rep_longsword",
+       "L": "kur_rep_longsword_scabbard"
+      },
+      "role": "pc",
+      "ancestry": {
+       "african": 0.85,
+       "caucasian": 0.15
+      },
+      "skin": [
+       "#2d221e"
+      ],
+      "hair_colors": [
+       "#171413"
+      ],
+      "eye_colors": [
+       "#36241b"
+      ],
+      "sliders": {
+       "shoulders": 0.72,
+       "chest": 0.7,
+       "build": 0.78
+      },
+      "morph": {
+       "muscle": 0.86,
+       "weight": 0.6,
+       "proportion": 0.62
+      }
+     }
+    }
+   },
+   "godot_native": true
+  },
+  {
+   "id": "geomancers",
+   "name": "Geomancers (Lithomancer Guild)",
+   "note": "Heroic & faction scholar-engineers who attune resonant crystal, brass astrolabes, and tectonic strata.",
+   "ancestry": {
+    "african": [
+     0.2,
+     0.45
+    ],
+    "asian": [
+     0.25,
+     0.55
+    ],
+    "caucasian": [
+     0.2,
+     0.5
+    ]
+   },
+   "skin": [
+    "#c8a68a",
+    "#b38b6d",
+    "#8d6548",
+    "#5e402c"
+   ],
+   "hair": [
+    "#1a1512",
+    "#2c2018",
+    "#4a3222",
+    "#6e3b1e"
+   ],
+   "eyes": [
+    "#3b6e8c",
+    "#4a7c59",
+    "#8a5a2c",
+    "#3a2818"
+   ],
+   "grey": 0.5,
+   "beard": 0.35,
+   "styles": {
+    "male": [
+     "short02",
+     "long01",
+     "ponytail01",
+     "braid01"
+    ],
+    "female": [
+     "braid01",
+     "long01",
+     "ponytail01",
+     "elvs_braid_bun"
+    ]
+   },
+   "tiers": [
+    [
+     "geo_01_sultan_strider",
+     0.0548
+    ],
+    [
+     "geo_02_obelisk_acolyte",
+     0.0556
+    ],
+    [
+     "geo_03_ochre_lithomancer",
+     0.0556
+    ],
+    [
+     "geo_04_crystal_warden",
+     0.0556
+    ],
+    [
+     "geo_05_dune_chevalier",
+     0.0556
+    ],
+    [
+     "geo_06_chime_oracle",
+     0.0556
+    ],
+    [
+     "geo_07_exo_rig_engineer",
+     0.0556
+    ],
+    [
+     "geo_08_calcified_nomad",
+     0.0556
+    ],
+    [
+     "geo_09_amber_alchemist",
+     0.0556
+    ],
+    [
+     "geo_10_basalt_veteran",
+     0.0556
+    ],
+    [
+     "geo_13_bamboo_surveyor",
+     0.0556
+    ],
+    [
+     "geo_14_lantern_mason",
+     0.0556
+    ],
+    [
+     "geo_15_crescent_sage",
+     0.0556
+    ],
+    [
+     "geo_19_field_cartographer",
+     0.0556
+    ],
+    [
+     "geo_20_geode_delver",
+     0.0556
+    ],
+    [
+     "geo_23_aether_scout",
+     0.0556
+    ],
+    [
+     "geo_24_jade_resonance_sage",
+     0.0556
+    ],
+    [
+     "geo_25_sphere_atlas",
+     0.0556
+    ],
+    [
+     "iziz_chapter_geomancer",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "geo_01_sultan_strider": "Geomancer 01 Sultan Strider",
+    "geo_02_obelisk_acolyte": "Geomancer 02 Obelisk Acolyte",
+    "geo_03_ochre_lithomancer": "Geomancer 03 Ochre Lithomancer",
+    "geo_04_crystal_warden": "Geomancer 04 Crystal Warden",
+    "geo_05_dune_chevalier": "Geomancer 05 Dune Chevalier",
+    "geo_06_chime_oracle": "Geomancer 06 Chime Oracle",
+    "geo_07_exo_rig_engineer": "Geomancer 07 Exo Rig Engineer",
+    "geo_08_calcified_nomad": "Geomancer 08 Calcified Nomad",
+    "geo_09_amber_alchemist": "Geomancer 09 Amber Alchemist",
+    "geo_10_basalt_veteran": "Geomancer 10 Basalt Veteran",
+    "geo_13_bamboo_surveyor": "Geomancer 13 Bamboo Surveyor",
+    "geo_14_lantern_mason": "Geomancer 14 Lantern Mason",
+    "geo_15_crescent_sage": "Geomancer 15 Crescent Sage",
+    "geo_19_field_cartographer": "Geomancer 19 Field Cartographer",
+    "geo_20_geode_delver": "Geomancer 20 Geode Delver",
+    "geo_23_aether_scout": "Geomancer 23 Aether Scout",
+    "geo_24_jade_resonance_sage": "Geomancer 24 Jade Resonance Sage",
+    "geo_25_sphere_atlas": "Geomancer 25 Sphere Atlas",
+    "iziz_chapter_geomancer": "Master Geomancer of the Iziz Chapter \u00b7 Telluric Rector"
+   },
+   "outfits": {
+    "male": {
+     "geo_01_sultan_strider": {
+      "type": "geomancer",
+      "label": "Geomancer 01 Sultan Strider",
+      "head": "geo_01_sultan_strider_head",
+      "torso": "geo_01_sultan_strider_torso",
+      "legs": "geo_01_sultan_strider_legs",
+      "feet": "geo_01_sultan_strider_feet",
+      "hold": {
+       "R": "bowl_brinelamp_gourd"
+      }
+     },
+     "geo_02_obelisk_acolyte": {
+      "type": "geomancer",
+      "label": "Geomancer 02 Obelisk Acolyte",
+      "head": "geo_02_obelisk_acolyte_head",
+      "torso": "geo_02_obelisk_acolyte_torso",
+      "legs": "geo_02_obelisk_acolyte_legs",
+      "feet": "geo_02_obelisk_acolyte_feet",
+      "hold": {
+       "R": "cut_circle_lichen_scraper"
+      }
+     },
+     "geo_03_ochre_lithomancer": {
+      "type": "geomancer",
+      "label": "Geomancer 03 Ochre Lithomancer",
+      "torso": "geo_03_ochre_lithomancer_torso",
+      "legs": "geo_03_ochre_lithomancer_legs",
+      "feet": "geo_03_ochre_lithomancer_feet",
+      "hold": {
+       "R": "geo_amethyst_geode_hammer"
+      }
+     },
+     "geo_04_crystal_warden": {
+      "type": "geomancer",
+      "label": "Geomancer 04 Crystal Warden",
+      "head": "geo_04_crystal_warden_head",
+      "torso": "geo_04_crystal_warden_torso",
+      "gloves": "geo_04_crystal_warden_gloves",
+      "legs": "geo_04_crystal_warden_legs",
+      "feet": "geo_04_crystal_warden_feet",
+      "hold": {
+       "R": "msh_geo_tuning_fork_staff",
+       "L": "msh_geo_astrolabe_shield"
+      }
+     },
+     "geo_05_dune_chevalier": {
+      "type": "geomancer",
+      "label": "Geomancer 05 Dune Chevalier",
+      "head": "geo_05_dune_chevalier_head",
+      "torso": "geo_05_dune_chevalier_torso",
+      "legs": "geo_05_dune_chevalier_legs",
+      "feet": "geo_05_dune_chevalier_feet",
+      "beard": null,
+      "hold": {
+       "R": "msh_geo_tectonic_plumb_flail",
+       "L": "msh_geo_astrolabe_shield"
+      }
+     },
+     "geo_06_chime_oracle": {
+      "type": "geomancer",
+      "label": "Geomancer 06 Chime Oracle",
+      "head": "geo_06_chime_oracle_head",
+      "torso": "geo_06_chime_oracle_torso",
+      "legs": "geo_06_chime_oracle_legs",
+      "feet": "geo_06_chime_oracle_feet",
+      "beard": null,
+      "hold": {
+       "R": "jj_sibyl_alabaster_censer"
+      }
+     },
+     "geo_07_exo_rig_engineer": {
+      "type": "geomancer",
+      "label": "Geomancer 07 Exo Rig Engineer",
+      "head": "geo_07_exo_rig_engineer_head",
+      "torso": "geo_07_exo_rig_engineer_torso",
+      "back": "geo_07_exo_rig_engineer_back",
+      "gloves": "geo_07_exo_rig_engineer_gloves",
+      "legs": "geo_07_exo_rig_engineer_legs",
+      "feet": "geo_07_exo_rig_engineer_feet",
+      "hold": {
+       "R": "geo_seismic_blasting_charge"
+      }
+     },
+     "geo_08_calcified_nomad": {
+      "type": "geomancer",
+      "label": "Geomancer 08 Calcified Nomad",
+      "head": "geo_08_calcified_nomad_head",
+      "torso": "geo_08_calcified_nomad_torso",
+      "legs": "geo_08_calcified_nomad_legs",
+      "feet": "geo_08_calcified_nomad_feet",
+      "beard": null,
+      "hold": {
+       "R": "bowl_brinelamp_gourd",
+       "L": "car_lung_salt_chunk"
+      }
+     },
+     "geo_09_amber_alchemist": {
+      "type": "geomancer",
+      "label": "Geomancer 09 Amber Alchemist",
+      "head": "geo_09_amber_alchemist_head",
+      "torso": "geo_09_amber_alchemist_torso",
+      "back": "geo_09_amber_alchemist_back",
+      "legs": "geo_09_amber_alchemist_legs",
+      "feet": "geo_09_amber_alchemist_feet",
+      "beard": null,
+      "hold": {
+       "R": "bdt_naphtha_fire_pot",
+       "L": "siphon_machine_wax_ingot"
+      }
+     },
+     "geo_10_basalt_veteran": {
+      "type": "geomancer",
+      "label": "Geomancer 10 Basalt Veteran",
+      "head": "geo_10_basalt_veteran_head",
+      "torso": "geo_10_basalt_veteran_torso",
+      "legs": "geo_10_basalt_veteran_legs",
+      "feet": "geo_10_basalt_veteran_feet",
+      "hold": {
+       "R": "msh_geo_strata_pick_hammer",
+       "L": "msh_geo_astrolabe_shield"
+      }
+     },
+     "geo_13_bamboo_surveyor": {
+      "type": "geomancer",
+      "label": "Geomancer 13 Bamboo Surveyor",
+      "torso": "geo_13_bamboo_surveyor_torso",
+      "back": "geo_13_bamboo_surveyor_back",
+      "legs": "geo_13_bamboo_surveyor_legs",
+      "feet": "geo_13_bamboo_surveyor_feet",
+      "hold": {
+       "R": "cut_circle_lichen_scraper",
+       "L": "cut_measure_melon_half"
+      }
+     },
+     "geo_14_lantern_mason": {
+      "type": "geomancer",
+      "label": "Geomancer 14 Lantern Mason",
+      "head": "geo_14_lantern_mason_head",
+      "torso": "geo_14_lantern_mason_torso",
+      "gloves": "geo_14_lantern_mason_gloves",
+      "legs": "geo_14_lantern_mason_legs",
+      "feet": "geo_14_lantern_mason_feet",
+      "beard": null,
+      "hold": {
+       "R": "car_bore_diver_lamp_hook",
+       "L": "jj_clinker_brick_mould"
+      }
+     },
+     "geo_15_crescent_sage": {
+      "type": "geomancer",
+      "label": "Geomancer 15 Crescent Sage",
+      "head": "geo_15_crescent_sage_head",
+      "torso": "geo_15_crescent_sage_torso",
+      "legs": "geo_15_crescent_sage_legs",
+      "feet": "geo_15_crescent_sage_feet",
+      "hold": {
+       "R": "hist_gills_brucite_corer"
+      }
+     },
+     "geo_19_field_cartographer": {
+      "type": "geomancer",
+      "label": "Geomancer 19 Field Cartographer",
+      "torso": "geo_19_field_cartographer_torso",
+      "legs": "geo_19_field_cartographer_legs",
+      "feet": "geo_19_field_cartographer_feet",
+      "hold": {
+       "R": "jj_emerald_collimator_loupe",
+       "L": "coy_turquoise_contour_tablet"
+      }
+     },
+     "geo_20_geode_delver": {
+      "type": "geomancer",
+      "label": "Geomancer 20 Geode Delver",
+      "head": "geo_20_geode_delver_head",
+      "torso": "geo_20_geode_delver_torso",
+      "back": "geo_20_geode_delver_back",
+      "gloves": "geo_20_geode_delver_gloves",
+      "legs": "geo_20_geode_delver_legs",
+      "feet": "geo_20_geode_delver_feet",
+      "hold": {
+       "R": "geo_amethyst_geode_hammer",
+       "L": "siphon_roasted_maar_yam"
+      }
+     },
+     "geo_23_aether_scout": {
+      "type": "geomancer",
+      "label": "Geomancer 23 Aether Scout",
+      "head": "geo_23_aether_scout_head",
+      "torso": "geo_23_aether_scout_torso",
+      "back": "geo_23_aether_scout_back",
+      "legs": "geo_23_aether_scout_legs",
+      "feet": "geo_23_aether_scout_feet",
+      "hold": {
+       "R": "msh_geo_quartz_sling_staff"
+      }
+     },
+     "geo_24_jade_resonance_sage": {
+      "type": "geomancer",
+      "label": "Geomancer 24 Jade Resonance Sage",
+      "head": "geo_24_jade_resonance_sage_head",
+      "torso": "geo_24_jade_resonance_sage_torso",
+      "legs": "geo_24_jade_resonance_sage_legs",
+      "feet": "geo_24_jade_resonance_sage_feet",
+      "hold": {
+       "R": "msh_geo_tuning_fork_staff"
+      }
+     },
+     "geo_25_sphere_atlas": {
+      "type": "geomancer",
+      "label": "Geomancer 25 Sphere Atlas",
+      "head": "geo_25_sphere_atlas_head",
+      "torso": "geo_25_sphere_atlas_torso",
+      "back": "geo_25_sphere_atlas_back",
+      "legs": "geo_25_sphere_atlas_legs",
+      "feet": "geo_25_sphere_atlas_feet",
+      "hold": {
+       "R": "brass_astrolabe"
+      }
+     },
+     "iziz_chapter_geomancer": {
+      "head": "gmi_m_geomancer_implants",
+      "torso": "gmi_m_geomancer_cuirass",
+      "gloves": "gmi_m_geomancer_wraps",
+      "legs": "gmi_m_geomancer_breeches",
+      "feet": "gmi_m_geomancer_greaves",
+      "back": "gmi_m_geomancer_kasa_pack",
+      "hold": {
+       "R": "gmi_iziz_arc_staff"
+      },
+      "role": "important_npc",
+      "ancestry": {
+       "caucasian": 0.65,
+       "asian": 0.35
+      },
+      "skin": [
+       "#c99673"
+      ],
+      "hair_colors": [
+       "#c94118"
+      ],
+      "eye_colors": [
+       "#4fa3b8"
+      ],
+      "sliders": {
+       "build": 1.08,
+       "shoulders": 0.78,
+       "chest": 0.78,
+       "belly": 0.55
+      },
+      "morph": {
+       "muscle": 0.92,
+       "weight": 0.86,
+       "age": 0.72
+      },
+      "beard": "beard_s4_05_wavy_wedge"
+     }
+    },
+    "female": {
+     "geo_01_sultan_strider": {
+      "type": "geomancer",
+      "label": "Geomancer 01 Sultan Strider",
+      "head": "geo_01_sultan_strider_head",
+      "torso": "geo_01_sultan_strider_torso",
+      "legs": "geo_01_sultan_strider_legs",
+      "feet": "geo_01_sultan_strider_feet",
+      "hold": {
+       "R": "bowl_brinelamp_gourd"
+      }
+     },
+     "geo_02_obelisk_acolyte": {
+      "type": "geomancer",
+      "label": "Geomancer 02 Obelisk Acolyte",
+      "head": "geo_02_obelisk_acolyte_head",
+      "torso": "geo_02_obelisk_acolyte_torso",
+      "legs": "geo_02_obelisk_acolyte_legs",
+      "feet": "geo_02_obelisk_acolyte_feet",
+      "hold": {
+       "R": "cut_circle_lichen_scraper"
+      }
+     },
+     "geo_03_ochre_lithomancer": {
+      "type": "geomancer",
+      "label": "Geomancer 03 Ochre Lithomancer",
+      "torso": "geo_03_ochre_lithomancer_torso",
+      "legs": "geo_03_ochre_lithomancer_legs",
+      "feet": "geo_03_ochre_lithomancer_feet",
+      "hold": {
+       "R": "geo_amethyst_geode_hammer"
+      }
+     },
+     "geo_04_crystal_warden": {
+      "type": "geomancer",
+      "label": "Geomancer 04 Crystal Warden",
+      "head": "geo_04_crystal_warden_head",
+      "torso": "geo_04_crystal_warden_torso",
+      "gloves": "geo_04_crystal_warden_gloves",
+      "legs": "geo_04_crystal_warden_legs",
+      "feet": "geo_04_crystal_warden_feet",
+      "hold": {
+       "R": "msh_geo_tuning_fork_staff",
+       "L": "msh_geo_astrolabe_shield"
+      }
+     },
+     "geo_05_dune_chevalier": {
+      "type": "geomancer",
+      "label": "Geomancer 05 Dune Chevalier",
+      "head": "geo_05_dune_chevalier_head",
+      "torso": "geo_05_dune_chevalier_torso",
+      "legs": "geo_05_dune_chevalier_legs",
+      "feet": "geo_05_dune_chevalier_feet",
+      "hold": {
+       "R": "msh_geo_tectonic_plumb_flail",
+       "L": "msh_geo_astrolabe_shield"
+      }
+     },
+     "geo_06_chime_oracle": {
+      "type": "geomancer",
+      "label": "Geomancer 06 Chime Oracle",
+      "head": "geo_06_chime_oracle_head",
+      "torso": "geo_06_chime_oracle_torso",
+      "legs": "geo_06_chime_oracle_legs",
+      "feet": "geo_06_chime_oracle_feet",
+      "hold": {
+       "R": "jj_sibyl_alabaster_censer"
+      }
+     },
+     "geo_07_exo_rig_engineer": {
+      "type": "geomancer",
+      "label": "Geomancer 07 Exo Rig Engineer",
+      "head": "geo_07_exo_rig_engineer_head",
+      "torso": "geo_07_exo_rig_engineer_torso",
+      "back": "geo_07_exo_rig_engineer_back",
+      "gloves": "geo_07_exo_rig_engineer_gloves",
+      "legs": "geo_07_exo_rig_engineer_legs",
+      "feet": "geo_07_exo_rig_engineer_feet",
+      "hold": {
+       "R": "geo_seismic_blasting_charge"
+      }
+     },
+     "geo_08_calcified_nomad": {
+      "type": "geomancer",
+      "label": "Geomancer 08 Calcified Nomad",
+      "head": "geo_08_calcified_nomad_head",
+      "torso": "geo_08_calcified_nomad_torso",
+      "legs": "geo_08_calcified_nomad_legs",
+      "feet": "geo_08_calcified_nomad_feet",
+      "hold": {
+       "R": "bowl_brinelamp_gourd",
+       "L": "car_lung_salt_chunk"
+      }
+     },
+     "geo_09_amber_alchemist": {
+      "type": "geomancer",
+      "label": "Geomancer 09 Amber Alchemist",
+      "head": "geo_09_amber_alchemist_head",
+      "torso": "geo_09_amber_alchemist_torso",
+      "back": "geo_09_amber_alchemist_back",
+      "legs": "geo_09_amber_alchemist_legs",
+      "feet": "geo_09_amber_alchemist_feet",
+      "hold": {
+       "R": "bdt_naphtha_fire_pot",
+       "L": "siphon_machine_wax_ingot"
+      }
+     },
+     "geo_10_basalt_veteran": {
+      "type": "geomancer",
+      "label": "Geomancer 10 Basalt Veteran",
+      "head": "geo_10_basalt_veteran_head",
+      "torso": "geo_10_basalt_veteran_torso",
+      "legs": "geo_10_basalt_veteran_legs",
+      "feet": "geo_10_basalt_veteran_feet",
+      "hold": {
+       "R": "msh_geo_strata_pick_hammer",
+       "L": "msh_geo_astrolabe_shield"
+      }
+     },
+     "geo_13_bamboo_surveyor": {
+      "type": "geomancer",
+      "label": "Geomancer 13 Bamboo Surveyor",
+      "torso": "geo_13_bamboo_surveyor_torso",
+      "back": "geo_13_bamboo_surveyor_back",
+      "legs": "geo_13_bamboo_surveyor_legs",
+      "feet": "geo_13_bamboo_surveyor_feet",
+      "hold": {
+       "R": "cut_circle_lichen_scraper",
+       "L": "cut_measure_melon_half"
+      }
+     },
+     "geo_14_lantern_mason": {
+      "type": "geomancer",
+      "label": "Geomancer 14 Lantern Mason",
+      "head": "geo_14_lantern_mason_head",
+      "torso": "geo_14_lantern_mason_torso",
+      "gloves": "geo_14_lantern_mason_gloves",
+      "legs": "geo_14_lantern_mason_legs",
+      "feet": "geo_14_lantern_mason_feet",
+      "hold": {
+       "R": "car_bore_diver_lamp_hook",
+       "L": "jj_clinker_brick_mould"
+      }
+     },
+     "geo_15_crescent_sage": {
+      "type": "geomancer",
+      "label": "Geomancer 15 Crescent Sage",
+      "head": "geo_15_crescent_sage_head",
+      "torso": "geo_15_crescent_sage_torso",
+      "legs": "geo_15_crescent_sage_legs",
+      "feet": "geo_15_crescent_sage_feet",
+      "hold": {
+       "R": "hist_gills_brucite_corer"
+      }
+     },
+     "geo_19_field_cartographer": {
+      "type": "geomancer",
+      "label": "Geomancer 19 Field Cartographer",
+      "torso": "geo_19_field_cartographer_torso",
+      "legs": "geo_19_field_cartographer_legs",
+      "feet": "geo_19_field_cartographer_feet",
+      "hold": {
+       "R": "jj_emerald_collimator_loupe",
+       "L": "coy_turquoise_contour_tablet"
+      }
+     },
+     "geo_20_geode_delver": {
+      "type": "geomancer",
+      "label": "Geomancer 20 Geode Delver",
+      "head": "geo_20_geode_delver_head",
+      "torso": "geo_20_geode_delver_torso",
+      "back": "geo_20_geode_delver_back",
+      "gloves": "geo_20_geode_delver_gloves",
+      "legs": "geo_20_geode_delver_legs",
+      "feet": "geo_20_geode_delver_feet",
+      "hold": {
+       "R": "geo_amethyst_geode_hammer",
+       "L": "siphon_roasted_maar_yam"
+      }
+     },
+     "geo_23_aether_scout": {
+      "type": "geomancer",
+      "label": "Geomancer 23 Aether Scout",
+      "head": "geo_23_aether_scout_head",
+      "torso": "geo_23_aether_scout_torso",
+      "back": "geo_23_aether_scout_back",
+      "legs": "geo_23_aether_scout_legs",
+      "feet": "geo_23_aether_scout_feet",
+      "hold": {
+       "R": "msh_geo_quartz_sling_staff"
+      }
+     },
+     "geo_24_jade_resonance_sage": {
+      "type": "geomancer",
+      "label": "Geomancer 24 Jade Resonance Sage",
+      "head": "geo_24_jade_resonance_sage_head",
+      "torso": "geo_24_jade_resonance_sage_torso",
+      "legs": "geo_24_jade_resonance_sage_legs",
+      "feet": "geo_24_jade_resonance_sage_feet",
+      "hold": {
+       "R": "msh_geo_tuning_fork_staff"
+      }
+     },
+     "geo_25_sphere_atlas": {
+      "type": "geomancer",
+      "label": "Geomancer 25 Sphere Atlas",
+      "head": "geo_25_sphere_atlas_head",
+      "torso": "geo_25_sphere_atlas_torso",
+      "back": "geo_25_sphere_atlas_back",
+      "legs": "geo_25_sphere_atlas_legs",
+      "feet": "geo_25_sphere_atlas_feet",
+      "hold": {
+       "R": "brass_astrolabe"
+      }
+     },
+     "iziz_chapter_geomancer": {
+      "head": "gmi_f_geomancer_implants",
+      "torso": "gmi_f_geomancer_cuirass",
+      "gloves": "gmi_f_geomancer_wraps",
+      "legs": "gmi_f_geomancer_breeches",
+      "feet": "gmi_f_geomancer_greaves",
+      "back": "gmi_f_geomancer_kasa_pack",
+      "hold": {
+       "R": "gmi_iziz_arc_staff"
+      },
+      "role": "important_npc",
+      "ancestry": {
+       "caucasian": 0.65,
+       "asian": 0.35
+      },
+      "skin": [
+       "#c99673"
+      ],
+      "hair_colors": [
+       "#c94118"
+      ],
+      "eye_colors": [
+       "#4fa3b8"
+      ],
+      "sliders": {
+       "build": 1.08,
+       "shoulders": 0.78,
+       "chest": 0.78,
+       "belly": 0.55
+      },
+      "morph": {
+       "muscle": 0.92,
+       "weight": 0.86,
+       "age": 0.72
       }
      }
     }

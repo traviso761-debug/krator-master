@@ -81,3 +81,7 @@ godot/data/kits/*.glb.json
 # Local append-only sync history logs (>100 MB; canonical state is in comments.json & anim_reviews.json)
 core/charactermodels/data/*_history.jsonl
 godot/data/characters/*_history.jsonl
+
+# Local Windows GUI launcher shortcut built by tools/build_krator_exe.py
+/Krator.exe
+/Krator.pck
