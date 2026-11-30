@@ -54,6 +54,7 @@ func bind(p_host: Node3D, p_cam: Camera3D) -> void:
 		city.only_protos["desert-nomads:%s#0" % k] = true
 		city.only_protos["desert-nomads:%s#1" % k] = true
 	stats["ms_bind"] = Time.get_ticks_msec() - t0
+	_clear_camp_grounds()
 	_loads = BandLoads.new()
 	_loads.name = "Loads"
 	add_child(_loads)
@@ -176,6 +177,32 @@ func _process(dt: float) -> void:
 		return
 	_acc = 0.0
 	refresh()
+
+
+## every camp ground of every band kept clear of the region's trees and shrubs (a used camp ground is worn bare, its brush cut
+## for the zaribas and the fires): a disc over the camp's ring and pens, handed to the flora's snapshot (catch_bowl_flora.gd
+## `clear_discs`), then the flora rebuilt round the camera
+func _clear_camp_grounds() -> void:
+	var fl: Node = host.get("flora") if "flora" in host else null
+	if fl == null:
+		return
+	var discs: Array = []
+	for b_v: Variant in bands:
+		for c_v: Variant in ((b_v as Dictionary)["camps"] as Dictionary).values():
+			var c: Dictionary = c_v
+			var r := 0.0
+			var h := Vector2(float((c["hearth"] as Dictionary)["x"]), float((c["hearth"] as Dictionary)["z"]))
+			for r_v: Variant in (c["records"] as Array):
+				var rr: Dictionary = r_v
+				r = maxf(r, h.distance_to(Vector2(float(rr["x"]), float(rr["z"]))) + maxf(float(rr["w"]), float(rr["d"])) * 0.6)
+			discs.append(Vector3(h.x, h.y, r + 35.0))
+	var snap: Dictionary = fl.get("_snap_static")
+	if snap.is_empty():
+		return
+	snap["clear_discs"] = discs
+	stats["cleared_grounds"] = discs.size()
+	if cam != null:
+		fl.call("rebuild_now", cam.global_position)
 
 
 ## the kits load the first time a band comes within reach (about 28 s uncached headless, one hitch windowed on the cook cache),

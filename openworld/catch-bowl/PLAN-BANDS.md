@@ -79,4 +79,9 @@ Dasri: households carrying between tent and camels at a strike, leaders at the f
 (`PROPS-NEEDED.md` 1-17): the cloth roll and poles are primitives, the camels and herd are static kit meshes, the riders
 use the chair `sit` clip, the carriers `walk_carry`.
 
+GPU shots on the region host (the RTX lane, 2026-11-30): the camp the day before, the strike at 06:30 and 07:40, the
+caravan on the march, the pitch at the summer pasture, the summer camp at noon from above and at eye level. The region's
+trees stood inside the camps: every camp ground (39) is now a cleared disc the flora skips (`catch_bowl_flora.gd`
+`clear_discs`, absent for every other host); `catch_bowl_test.gd` still passes.
+
 Still to do: B3 (the pasture eaten down drawn, water and fuel fetched, the books), B4 (the region's gate with a band near).
