@@ -306,8 +306,8 @@
   },
   "farm": {
    "mean": 0.122,
-   "good_km2": 36800,
-   "best_km2": 24256,
+   "good_km2": 36768,
+   "best_km2": 24224,
    "peak": {
     "score": 0.999,
     "x": -344000,
@@ -319,7 +319,7 @@
    "tin": 71
   },
   "ruin_km2": 0,
-  "vents": 24,
+  "vents": 33,
   "geology": true
  },
  "markers": [
