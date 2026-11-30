@@ -219,7 +219,7 @@ const _matDouble = new Map();
 function _matDbl(color, family) {
   const k = color + '|' + (family || '');
   if (_matDouble.has(k)) return _matDouble.get(k);
-  const m = mat(color, family).clone(); m.side = THREE.DoubleSide; m.userData.family = family || '';
+  const m = mat(color, family).clone(); m.side = THREE.DoubleSide;   /* its userData (family, texFamily) as mat() split a 'tex/base' family: the clone keeps it (writing the raw 'brass/metal' back failed the tags check) */
   _matDouble.set(k, m); return m;
 }
 function _surfGeo(nu, nv, fn, rev) {

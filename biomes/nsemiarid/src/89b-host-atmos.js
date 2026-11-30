@@ -59,14 +59,17 @@ if(AIR_CONTROL&&AIR.storm>0)AIR_CONTROL.select.reverse();
 // gusts to ~9, so a gust front crosses a field as a wave of closing flowers; a gale keeps them shut, a calm open). The
 // kit places them open when the host animates them (NSEMIARID.liveGusts, 88-host-build.js). FURLER_HOLD is in m/s
 const FURLER_HOLD=7.2;
-{const CH=ATMOS.GLSL_WIND+'\nuniform float uAtmT;uniform vec2 uAtmW;uniform float uAtmGA;';
+/* its own names (2026-11-30): the core's leaf hook, run first, declares uAtmW and ATMOS.GLSL_WIND's atmGust and atmWind itself once
+   core/atmos's gusts are bound (30-core-foliage.js), and the two copies failed to compile ("'uAtmW' : redefinition", the program
+   unlinked on nsemiarid and the scablands); renamed as the gust sheen does (89-atmos-fx-gustsheen.js) */
+{const CH=ATMOS.GLSL_WIND.replace(/atmGust/g,'atmGustFl').replace(/atmWind/g,'atmWindFl')+'\nuniform float uFlAtmT;uniform vec2 uFlAtmW;uniform float uFlAtmGA;';
  const SHUT='{vec2 _ip=vec2(0.0);\n#ifdef USE_INSTANCING\n_ip=instanceMatrix[3].xz;\n#endif\n'+
-  'float _ws=length(atmWind(uAtmT,_ip,uAtmW,uAtmGA))*'+ATMOS.glf(NSWIND.WIND_MS)+';float _k=smoothstep('+ATMOS.glf(FURLER_HOLD-1.5)+','+ATMOS.glf(FURLER_HOLD+1.5)+',_ws);'+
+  'float _ws=length(atmWindFl(uFlAtmT,_ip,uFlAtmW,uFlAtmGA))*'+ATMOS.glf(NSWIND.WIND_MS)+';float _k=smoothstep('+ATMOS.glf(FURLER_HOLD-1.5)+','+ATMOS.glf(FURLER_HOLD+1.5)+',_ws);'+
   'transformed.xz*=mix(1.0,0.28,_k);transformed.y*=mix(1.0,1.78,_k);}';
  scene.traverse(m=>{if(!m.isInstancedMesh||m.name!=='biome:furler')return;const base=m.material,mat=base.clone(),pre=base.onBeforeCompile;
-  mat.onBeforeCompile=(sh,r)=>{pre.call(base,sh,r);sh.uniforms.uAtmT=ATMOS.U.time;sh.uniforms.uAtmW=ATMOS.U.wind;sh.uniforms.uAtmGA=ATMOS.U.gustAmp;
+  mat.onBeforeCompile=(sh,r)=>{pre.call(base,sh,r);sh.uniforms.uFlAtmT=ATMOS.U.time;sh.uniforms.uFlAtmW=ATMOS.U.wind;sh.uniforms.uFlAtmGA=ATMOS.U.gustAmp;
    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+CH).replace('#include <begin_vertex>','#include <begin_vertex>\n'+SHUT);};
-  mat.customProgramCacheKey=()=>'nsemiarid-furler-gust';m.material=mat;m.userData.liveGusts=true;});}
+  const bk=base.customProgramCacheKey;mat.customProgramCacheKey=()=>'nsemiarid-furler-gust|'+(bk?bk.call(base):'');   /* the core's key with it: its gust block on or off */m.material=mat;m.userData.liveGusts=true;});}
 // the setting, on the panel (99-host-take.js hands it to the host as a control)
 const WIND_CONTROL={select:[['breeze','wind: a breeze'],['calm','wind: calm'],['high','wind: high']],id:'windsel',on:v=>NSWIND.set(v)};
 if(NSWIND.mode!=='breeze')WIND_CONTROL.select.sort((a,b)=>(b[0]===NSWIND.mode)-(a[0]===NSWIND.mode));
