@@ -58,6 +58,78 @@
     "views": 6
    }
   },
+  "biomes/crook/dist/crook-wash.html": {
+   "packs": {
+    "crook": [
+     "bamboo",
+     "bark.bamboo",
+     "bark.cedar",
+     "bark.cypress",
+     "bark.fir",
+     "bark.maple",
+     "bark.rust",
+     "beard",
+     "blossom",
+     "cedar",
+     "floorfern",
+     "ground.gravel",
+     "ground.lichen",
+     "ground.needles",
+     "ground.travertine",
+     "horsetail",
+     "maple",
+     "rhodo",
+     "rimstone.lip",
+     "rock.gneiss",
+     "rock.nephrite",
+     "rosette",
+     "skarnfern",
+     "sponge.cup",
+     "spruce"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "crook": 49
+    },
+    "command": "build.py --station wash",
+    "compile": "compiled",
+    "drawn": {
+     "crook": [
+      "bamboo",
+      "bark.bamboo",
+      "bark.cedar",
+      "bark.cypress",
+      "bark.fir",
+      "bark.maple",
+      "bark.rust",
+      "beard",
+      "blossom",
+      "cedar",
+      "floorfern",
+      "ground.gravel",
+      "ground.lichen",
+      "ground.needles",
+      "ground.travertine",
+      "horsetail",
+      "maple",
+      "rhodo",
+      "rimstone.lip",
+      "rock.gneiss",
+      "rock.nephrite",
+      "rosette",
+      "skarnfern",
+      "sponge.cup",
+      "spruce"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
   "biomes/crook/dist/crook.html": {
    "packs": {
     "crook": [

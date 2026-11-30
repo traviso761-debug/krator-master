@@ -1,0 +1,161 @@
+{
+ "pages": {
+  "kits/marr/dist/marr-kit.html": {
+   "packs": {},
+   "record": {
+    "at": "2026-11-30",
+    "carried": {},
+    "command": "build.py",
+    "compile": "no biome core: no guard, the page keeps every pack whole",
+    "drawn": {},
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 0
+   }
+  },
+  "kits/marr/dist/marr.html": {
+   "packs": {
+    "hyperjungle": [
+     "bark0",
+     "bark1",
+     "bark2",
+     "bark3",
+     "bark4",
+     "bark5",
+     "bract",
+     "frond",
+     "hang",
+     "leaf0",
+     "leaf1",
+     "leaf2",
+     "leaf3",
+     "leaf4",
+     "leaf5",
+     "limb",
+     "moss",
+     "raceme",
+     "under",
+     "wood"
+    ],
+    "iziz": [
+     "cityRust",
+     "cloth",
+     "corrugate",
+     "courtBooksA",
+     "courtBooksB",
+     "courtBrocade",
+     "courtCarpetB",
+     "courtFrame",
+     "courtGilt",
+     "courtMarquetry",
+     "courtMosaicB",
+     "courtOpus",
+     "courtPaint1",
+     "courtPaint10",
+     "courtPaint18",
+     "courtPaint19",
+     "courtPaint23",
+     "courtPaint4",
+     "courtPaint9",
+     "courtVaseA",
+     "courtVelvet",
+     "plaster",
+     "shingle",
+     "stone",
+     "tarp",
+     "thatch",
+     "verdigris",
+     "white",
+     "wood",
+     "woodV"
+    ],
+    "marr": [
+     "maAzulejo",
+     "maCantera",
+     "maTile",
+     "maYeseria",
+     "maZellige"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "hyperjungle": 27,
+     "iziz": 67,
+     "marr": 5
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "hyperjungle": [
+      "bark0",
+      "bark1",
+      "bark2",
+      "bark3",
+      "bark4",
+      "bark5",
+      "bract",
+      "frond",
+      "hang",
+      "leaf0",
+      "leaf1",
+      "leaf2",
+      "leaf3",
+      "leaf4",
+      "leaf5",
+      "limb",
+      "moss",
+      "raceme",
+      "under",
+      "wood"
+     ],
+     "iziz": [
+      "cityRust",
+      "cloth",
+      "corrugate",
+      "courtBooksA",
+      "courtBooksB",
+      "courtBrocade",
+      "courtCarpetB",
+      "courtFrame",
+      "courtGilt",
+      "courtMarquetry",
+      "courtMosaicB",
+      "courtOpus",
+      "courtPaint1",
+      "courtPaint10",
+      "courtPaint18",
+      "courtPaint19",
+      "courtPaint23",
+      "courtPaint4",
+      "courtPaint9",
+      "courtVaseA",
+      "courtVelvet",
+      "plaster",
+      "shingle",
+      "stone",
+      "tarp",
+      "thatch",
+      "verdigris",
+      "white",
+      "wood",
+      "woodV"
+     ],
+     "marr": [
+      "maAzulejo",
+      "maCantera",
+      "maTile",
+      "maYeseria",
+      "maZellige"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 16
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

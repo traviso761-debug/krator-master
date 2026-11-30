@@ -1,0 +1,49 @@
+{
+ "pages": {
+  "biomes/godshearth/dist/godshearth.html": {
+   "packs": {
+    "geyser": [
+     "grass",
+     "ground.clay",
+     "ground.grass",
+     "ground.litter",
+     "ground.mat",
+     "ground.moss",
+     "ground.mud",
+     "ground.rock",
+     "ground.sand",
+     "ground.sinter",
+     "sinter"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "geyser": 28
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "geyser": [
+      "grass",
+      "ground.clay",
+      "ground.grass",
+      "ground.litter",
+      "ground.mat",
+      "ground.moss",
+      "ground.mud",
+      "ground.rock",
+      "ground.sand",
+      "ground.sinter",
+      "sinter"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

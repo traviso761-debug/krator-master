@@ -71,6 +71,80 @@
     "views": 7
    }
   },
+  "biomes/greenstep/dist/greenstep-gatestep.html": {
+   "packs": {
+    "greenstep": [
+     "begonia",
+     "fern",
+     "grass",
+     "ground.grass",
+     "ground.moss",
+     "ground.redsoil",
+     "groundDetail",
+     "mossH",
+     "rice",
+     "rock",
+     "sedge"
+    ],
+    "shigh": [
+     "bark.scars",
+     "fern"
+    ],
+    "swlowlands": [
+     "beard",
+     "bk.cork",
+     "bk.furrow",
+     "bk.pale",
+     "frond",
+     "lance",
+     "oakleaf",
+     "veil"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "greenstep": 14,
+     "shigh": 21,
+     "swlowlands": 42
+    },
+    "command": "build.py --station gatestep",
+    "compile": "compiled",
+    "drawn": {
+     "greenstep": [
+      "begonia",
+      "fern",
+      "grass",
+      "ground.grass",
+      "ground.moss",
+      "ground.redsoil",
+      "groundDetail",
+      "mossH",
+      "rice",
+      "rock",
+      "sedge"
+     ],
+     "shigh": [
+      "bark.scars",
+      "fern"
+     ],
+     "swlowlands": [
+      "beard",
+      "bk.cork",
+      "bk.furrow",
+      "bk.pale",
+      "frond",
+      "lance",
+      "oakleaf",
+      "veil"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
   "biomes/greenstep/dist/greenstep-headvent.html": {
    "packs": {
     "greenstep": [
@@ -128,6 +202,174 @@
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "views": 7
+   }
+  },
+  "biomes/greenstep/dist/greenstep-loamstep.html": {
+   "packs": {
+    "greenstep": [
+     "begonia",
+     "fern",
+     "grass",
+     "ground.grass",
+     "ground.moss",
+     "ground.redsoil",
+     "groundDetail",
+     "mossH",
+     "rice",
+     "rock",
+     "sedge"
+    ],
+    "shigh": [
+     "bark.scars",
+     "bark.wrung",
+     "fern",
+     "leaf.groundsel",
+     "leaf.moss",
+     "leaf.small"
+    ],
+    "swlowlands": [
+     "bk.cork",
+     "bk.furrow",
+     "bk.pale",
+     "frond",
+     "lance",
+     "oakleaf",
+     "veil"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "greenstep": 14,
+     "shigh": 21,
+     "swlowlands": 42
+    },
+    "command": "build.py --station loamstep",
+    "compile": "compiled",
+    "drawn": {
+     "greenstep": [
+      "begonia",
+      "fern",
+      "grass",
+      "ground.grass",
+      "ground.moss",
+      "ground.redsoil",
+      "groundDetail",
+      "mossH",
+      "rice",
+      "rock",
+      "sedge"
+     ],
+     "shigh": [
+      "bark.scars",
+      "bark.wrung",
+      "fern",
+      "leaf.groundsel",
+      "leaf.moss",
+      "leaf.small"
+     ],
+     "swlowlands": [
+      "bk.cork",
+      "bk.furrow",
+      "bk.pale",
+      "frond",
+      "lance",
+      "oakleaf",
+      "veil"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 7
+   }
+  },
+  "biomes/greenstep/dist/greenstep.html": {
+   "packs": {
+    "greenstep": [
+     "begonia",
+     "fern",
+     "grass",
+     "ground.grass",
+     "ground.moss",
+     "ground.redsoil",
+     "groundDetail",
+     "mossH",
+     "rice",
+     "rock",
+     "sedge"
+    ],
+    "shigh": [
+     "bark.palm",
+     "bark.ribbed",
+     "bark.rind",
+     "bark.scars",
+     "bark.wrung",
+     "fern",
+     "leaf.groundsel",
+     "leaf.moss",
+     "leaf.small",
+     "strap"
+    ],
+    "swlowlands": [
+     "bk.cork",
+     "bk.furrow",
+     "bk.pale",
+     "frond",
+     "lance",
+     "oakleaf",
+     "veil"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "greenstep": 14,
+     "shigh": 21,
+     "swlowlands": 42
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "greenstep": [
+      "begonia",
+      "fern",
+      "grass",
+      "ground.grass",
+      "ground.moss",
+      "ground.redsoil",
+      "groundDetail",
+      "mossH",
+      "rice",
+      "rock",
+      "sedge"
+     ],
+     "shigh": [
+      "bark.palm",
+      "bark.ribbed",
+      "bark.rind",
+      "bark.scars",
+      "bark.wrung",
+      "fern",
+      "leaf.groundsel",
+      "leaf.moss",
+      "leaf.small",
+      "strap"
+     ],
+     "swlowlands": [
+      "bk.cork",
+      "bk.furrow",
+      "bk.pale",
+      "frond",
+      "lance",
+      "oakleaf",
+      "veil"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
    }
   }
  },

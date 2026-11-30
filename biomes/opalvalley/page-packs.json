@@ -1,5 +1,49 @@
 {
  "pages": {
+  "biomes/opalvalley/dist/opalvalley-glacier.html": {
+   "packs": {
+    "oidong": [
+     "stone.granite"
+    ],
+    "opalvalley": [
+     "ground.tundra",
+     "ice.clear",
+     "ice.debris",
+     "ice.glacier",
+     "rock.lichen.iris",
+     "tussock"
+    ],
+    "xanadu": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "oidong": 21,
+     "opalvalley": 13,
+     "xanadu": 12
+    },
+    "command": "build.py --station glacier",
+    "compile": "compiled",
+    "drawn": {
+     "oidong": [
+      "stone.granite"
+     ],
+     "opalvalley": [
+      "ground.tundra",
+      "ice.clear",
+      "ice.debris",
+      "ice.glacier",
+      "rock.lichen.iris",
+      "tussock"
+     ],
+     "xanadu": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
   "biomes/opalvalley/dist/opalvalley-lowerbed.html": {
    "packs": {
     "opalvalley": [

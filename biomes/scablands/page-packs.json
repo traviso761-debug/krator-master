@@ -105,6 +105,121 @@
     "views": 15
    }
   },
+  "biomes/scablands/dist/highline-nw.html": {
+   "packs": {
+    "nwlowlands": [
+     "bk.birch",
+     "bk.bluegum",
+     "bk.char",
+     "bk.fibre",
+     "bk.ghost",
+     "bk.paper",
+     "bk.plate",
+     "bk.smooth",
+     "bloom",
+     "blossom",
+     "broad",
+     "drape",
+     "feather",
+     "forkfern",
+     "frond",
+     "fungus",
+     "ginkgo",
+     "glossy",
+     "grass",
+     "ground.lawn",
+     "ground.rainfloor",
+     "groundDetail",
+     "groundDry",
+     "groundGravel",
+     "groundMud",
+     "groundSand",
+     "hang",
+     "hang1",
+     "lance",
+     "lupin",
+     "moss",
+     "needle",
+     "pen",
+     "shrub",
+     "spike",
+     "towerRust",
+     "under",
+     "under1",
+     "under2",
+     "veil",
+     "wood"
+    ],
+    "scablands": [
+     "basalt",
+     "concrete",
+     "rust"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "nwlowlands": 54,
+     "scablands": 3
+    },
+    "command": "build.py --station highline-nw",
+    "compile": "compiled",
+    "drawn": {
+     "nwlowlands": [
+      "bk.birch",
+      "bk.bluegum",
+      "bk.char",
+      "bk.fibre",
+      "bk.ghost",
+      "bk.paper",
+      "bk.plate",
+      "bk.smooth",
+      "bloom",
+      "blossom",
+      "broad",
+      "drape",
+      "feather",
+      "forkfern",
+      "frond",
+      "fungus",
+      "ginkgo",
+      "glossy",
+      "grass",
+      "ground.lawn",
+      "ground.rainfloor",
+      "groundDetail",
+      "groundDry",
+      "groundGravel",
+      "groundMud",
+      "groundSand",
+      "hang",
+      "hang1",
+      "lance",
+      "lupin",
+      "moss",
+      "needle",
+      "pen",
+      "shrub",
+      "spike",
+      "towerRust",
+      "under",
+      "under1",
+      "under2",
+      "veil",
+      "wood"
+     ],
+     "scablands": [
+      "basalt",
+      "concrete",
+      "rust"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 14
+   }
+  },
   "biomes/scablands/dist/highline.html": {
    "packs": {
     "nsemiarid": [

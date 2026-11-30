@@ -59,6 +59,84 @@
     "views": 7
    }
   },
+  "biomes/loom-chasms/dist/loom-chasms-cradle.html": {
+   "packs": {
+    "greatchasm": [
+     "cush",
+     "ember",
+     "grass",
+     "ground.steppe",
+     "ground.wadi",
+     "groundDetail",
+     "needle",
+     "pebble",
+     "rock",
+     "rosette",
+     "sac"
+    ],
+    "loom-chasms": [
+     "cropBean",
+     "cropFlax",
+     "cropGrain",
+     "cropSaffron",
+     "cropWoad",
+     "ground.field",
+     "ground.grass"
+    ],
+    "nsemiarid": [
+     "bark.poplar",
+     "bark.smooth",
+     "leaf.blossom",
+     "leaf.poplar",
+     "leaf.round"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "greatchasm": 21,
+     "loom-chasms": 15,
+     "nsemiarid": 39
+    },
+    "command": "build.py --station cradle",
+    "compile": "compiled",
+    "drawn": {
+     "greatchasm": [
+      "cush",
+      "ember",
+      "grass",
+      "ground.steppe",
+      "ground.wadi",
+      "groundDetail",
+      "needle",
+      "pebble",
+      "rock",
+      "rosette",
+      "sac"
+     ],
+     "loom-chasms": [
+      "cropBean",
+      "cropFlax",
+      "cropGrain",
+      "cropSaffron",
+      "cropWoad",
+      "ground.field",
+      "ground.grass"
+     ],
+     "nsemiarid": [
+      "bark.poplar",
+      "bark.smooth",
+      "leaf.blossom",
+      "leaf.poplar",
+      "leaf.round"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
   "biomes/loom-chasms/dist/loom-chasms-monocline.html": {
    "packs": {
     "greatchasm": [

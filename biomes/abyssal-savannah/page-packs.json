@@ -1,5 +1,224 @@
 {
  "pages": {
+  "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html": {
+   "packs": {
+    "abyssal-savannah": [
+     "bark0",
+     "bark1",
+     "bark2",
+     "bark3",
+     "bunch",
+     "charred",
+     "cycadbark",
+     "cycfrond",
+     "forb0",
+     "forb1",
+     "forb2",
+     "ground.burn",
+     "ground.gravel",
+     "ground.salt",
+     "ground.soil",
+     "groundDetail",
+     "groundRock",
+     "leaflet",
+     "lily",
+     "pangrass",
+     "plate",
+     "saltbush",
+     "stubbark",
+     "stubtuft",
+     "termite",
+     "thatch",
+     "tongue",
+     "vain"
+    ],
+    "eastabyss": [
+     "bark2",
+     "beard",
+     "bigfrond",
+     "blade",
+     "bloom",
+     "broad",
+     "cycfrond",
+     "fan",
+     "hang",
+     "moss",
+     "strapfrond"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "abyssal-savannah": 31,
+     "eastabyss": 36
+    },
+    "command": "build.py --station belt",
+    "compile": "compiled",
+    "drawn": {
+     "abyssal-savannah": [
+      "bark0",
+      "bark1",
+      "bark2",
+      "bark3",
+      "bunch",
+      "charred",
+      "cycadbark",
+      "cycfrond",
+      "forb0",
+      "forb1",
+      "forb2",
+      "ground.burn",
+      "ground.gravel",
+      "ground.salt",
+      "ground.soil",
+      "groundDetail",
+      "groundRock",
+      "leaflet",
+      "lily",
+      "pangrass",
+      "plate",
+      "saltbush",
+      "stubbark",
+      "stubtuft",
+      "termite",
+      "thatch",
+      "tongue",
+      "vain"
+     ],
+     "eastabyss": [
+      "bark2",
+      "beard",
+      "bigfrond",
+      "blade",
+      "bloom",
+      "broad",
+      "cycfrond",
+      "fan",
+      "hang",
+      "moss",
+      "strapfrond"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 12
+   }
+  },
+  "biomes/abyssal-savannah/dist/abyssal-savannah-bench.html": {
+   "packs": {
+    "abyssal-savannah": [
+     "bark0",
+     "bark1",
+     "bark2",
+     "bark3",
+     "bunch",
+     "charred",
+     "cycadbark",
+     "cycfrond",
+     "fig",
+     "forb0",
+     "forb1",
+     "forb2",
+     "ground.burn",
+     "ground.gravel",
+     "ground.salt",
+     "ground.soil",
+     "groundDetail",
+     "groundRock",
+     "leaflet",
+     "lily",
+     "plate",
+     "rock",
+     "stubbark",
+     "stubtuft",
+     "thatch",
+     "tongue",
+     "vain"
+    ],
+    "eastabyss": [
+     "bark2",
+     "beard",
+     "bigfrond",
+     "blade",
+     "bloom",
+     "broad",
+     "cycfrond",
+     "fan",
+     "hang",
+     "moss",
+     "strapfrond"
+    ],
+    "ebadlands": [
+     "bark.juniper",
+     "leaf.needle",
+     "leaf.scale"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "abyssal-savannah": 30,
+     "eastabyss": 36,
+     "ebadlands": 3
+    },
+    "command": "build.py --station bench",
+    "compile": "compiled",
+    "drawn": {
+     "abyssal-savannah": [
+      "bark0",
+      "bark1",
+      "bark2",
+      "bark3",
+      "bunch",
+      "charred",
+      "cycadbark",
+      "cycfrond",
+      "fig",
+      "forb0",
+      "forb1",
+      "forb2",
+      "ground.burn",
+      "ground.gravel",
+      "ground.salt",
+      "ground.soil",
+      "groundDetail",
+      "groundRock",
+      "leaflet",
+      "lily",
+      "plate",
+      "rock",
+      "stubbark",
+      "stubtuft",
+      "thatch",
+      "tongue",
+      "vain"
+     ],
+     "eastabyss": [
+      "bark2",
+      "beard",
+      "bigfrond",
+      "blade",
+      "bloom",
+      "broad",
+      "cycfrond",
+      "fan",
+      "hang",
+      "moss",
+      "strapfrond"
+     ],
+     "ebadlands": [
+      "bark.juniper",
+      "leaf.needle",
+      "leaf.scale"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 14
+   }
+  },
   "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": {
    "packs": {
     "eastabyss": [
@@ -283,6 +502,115 @@
     "mode": "drawn",
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "views": 11
+   }
+  },
+  "biomes/abyssal-savannah/dist/abyssal-savannah.html": {
+   "packs": {
+    "abyssal-savannah": [
+     "bark0",
+     "bark1",
+     "bark2",
+     "bark3",
+     "bunch",
+     "cap",
+     "charred",
+     "cycadbark",
+     "cycfrond",
+     "fig",
+     "forb0",
+     "forb1",
+     "forb2",
+     "ground.burn",
+     "ground.gravel",
+     "ground.salt",
+     "ground.soil",
+     "groundDetail",
+     "groundRock",
+     "leaflet",
+     "lily",
+     "pangrass",
+     "plate",
+     "rock",
+     "saltbush",
+     "stubbark",
+     "stubtuft",
+     "thatch",
+     "tongue",
+     "vain"
+    ],
+    "eastabyss": [
+     "bark2",
+     "beard",
+     "bigfrond",
+     "blade",
+     "bloom",
+     "broad",
+     "cycfrond",
+     "fan",
+     "hang",
+     "moss",
+     "strapfrond"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "abyssal-savannah": 30,
+     "eastabyss": 36
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "abyssal-savannah": [
+      "bark0",
+      "bark1",
+      "bark2",
+      "bark3",
+      "bunch",
+      "cap",
+      "charred",
+      "cycadbark",
+      "cycfrond",
+      "fig",
+      "forb0",
+      "forb1",
+      "forb2",
+      "ground.burn",
+      "ground.gravel",
+      "ground.salt",
+      "ground.soil",
+      "groundDetail",
+      "groundRock",
+      "leaflet",
+      "lily",
+      "pangrass",
+      "plate",
+      "rock",
+      "saltbush",
+      "stubbark",
+      "stubtuft",
+      "thatch",
+      "tongue",
+      "vain"
+     ],
+     "eastabyss": [
+      "bark2",
+      "beard",
+      "bigfrond",
+      "blade",
+      "bloom",
+      "broad",
+      "cycfrond",
+      "fan",
+      "hang",
+      "moss",
+      "strapfrond"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 13
    }
   }
  },

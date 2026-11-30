@@ -1,0 +1,128 @@
+{
+ "pages": {
+  "settlements/torus/dist/torus.html": {
+   "packs": {
+    "ancient-transit": [
+     "asphalt",
+     "ballast",
+     "concrete",
+     "corrugated",
+     "paint",
+     "pave",
+     "rubble",
+     "rust",
+     "steel",
+     "white"
+    ],
+    "ancients": [
+     "brick",
+     "concrete",
+     "concreteR",
+     "corrugate",
+     "rubbleK",
+     "timber",
+     "verdigris",
+     "white"
+    ],
+    "crops": [
+     "card_broadleaf",
+     "card_carnivore_sundew",
+     "card_crop_annatto",
+     "card_crop_bean",
+     "card_crop_cotton",
+     "card_crop_flax",
+     "card_crop_grainhead",
+     "card_crop_indigo",
+     "card_crop_palmate",
+     "card_crop_plume",
+     "card_crop_rosette",
+     "card_crop_saffron",
+     "card_crop_tea",
+     "card_crop_woad",
+     "card_crop_yam",
+     "card_croptree_glossy",
+     "card_fern_green",
+     "card_orchard_broad",
+     "card_orchard_small",
+     "card_vine"
+    ],
+    "metropolis": [
+     "bronze",
+     "concrete",
+     "pave",
+     "rubble",
+     "white"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ancient-transit": 10,
+     "ancients": 11,
+     "crops": 50,
+     "metropolis": 8
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "ancient-transit": [
+      "asphalt",
+      "ballast",
+      "concrete",
+      "corrugated",
+      "paint",
+      "pave",
+      "rubble",
+      "rust",
+      "steel",
+      "white"
+     ],
+     "ancients": [
+      "brick",
+      "concrete",
+      "concreteR",
+      "corrugate",
+      "rubbleK",
+      "timber",
+      "verdigris",
+      "white"
+     ],
+     "crops": [
+      "card_broadleaf",
+      "card_carnivore_sundew",
+      "card_crop_annatto",
+      "card_crop_bean",
+      "card_crop_cotton",
+      "card_crop_flax",
+      "card_crop_grainhead",
+      "card_crop_indigo",
+      "card_crop_palmate",
+      "card_crop_plume",
+      "card_crop_rosette",
+      "card_crop_saffron",
+      "card_crop_tea",
+      "card_crop_woad",
+      "card_crop_yam",
+      "card_croptree_glossy",
+      "card_fern_green",
+      "card_orchard_broad",
+      "card_orchard_small",
+      "card_vine"
+     ],
+     "metropolis": [
+      "bronze",
+      "concrete",
+      "pave",
+      "rubble",
+      "white"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 14
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

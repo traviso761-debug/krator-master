@@ -91,6 +91,183 @@
     "views": 16
    }
   },
+  "biomes/sedesert/dist/sedesert-mantis.html": {
+   "packs": {
+    "bowl": [
+     "brinelamp",
+     "flowers",
+     "glasswort",
+     "ground.efflor",
+     "ground.ochre",
+     "ground.playa",
+     "ground.popcorn",
+     "ground.reedbed",
+     "ground.salt",
+     "rankgrass",
+     "saltbush",
+     "saltreed",
+     "saxbark",
+     "saxtwig",
+     "tamarisk"
+    ],
+    "mantis": [
+     "beard",
+     "broad",
+     "fern",
+     "ground.forest",
+     "ground.lush"
+    ],
+    "sedesert": [
+     "bark0",
+     "bark2",
+     "bark3",
+     "bloom",
+     "feather",
+     "grass",
+     "hang",
+     "palmfrond",
+     "pods",
+     "small",
+     "strap"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "bowl": 18,
+     "mantis": 5,
+     "sedesert": 27
+    },
+    "command": "build.py --station mantis",
+    "compile": "compiled",
+    "drawn": {
+     "bowl": [
+      "brinelamp",
+      "flowers",
+      "glasswort",
+      "ground.efflor",
+      "ground.ochre",
+      "ground.playa",
+      "ground.popcorn",
+      "ground.reedbed",
+      "ground.salt",
+      "rankgrass",
+      "saltbush",
+      "saltreed",
+      "saxbark",
+      "saxtwig",
+      "tamarisk"
+     ],
+     "mantis": [
+      "beard",
+      "broad",
+      "fern",
+      "ground.forest",
+      "ground.lush"
+     ],
+     "sedesert": [
+      "bark0",
+      "bark2",
+      "bark3",
+      "bloom",
+      "feather",
+      "grass",
+      "hang",
+      "palmfrond",
+      "pods",
+      "small",
+      "strap"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 14
+   }
+  },
+  "biomes/sedesert/dist/sedesert-steppe.html": {
+   "packs": {
+    "bowl": [
+     "brinelamp",
+     "ground.playa",
+     "ground.popcorn",
+     "saltbush"
+    ],
+    "mantis": [
+     "fern"
+    ],
+    "sedesert": [
+     "bark0",
+     "bark2",
+     "bark3",
+     "bark4",
+     "bloom",
+     "column",
+     "feather",
+     "grass",
+     "pods",
+     "small",
+     "strap"
+    ],
+    "steppe": [
+     "bunch",
+     "ground.forest",
+     "ground.lush",
+     "ground.yard",
+     "rock.tafoni",
+     "rock.tor",
+     "stipa"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "bowl": 18,
+     "mantis": 5,
+     "sedesert": 27,
+     "steppe": 7
+    },
+    "command": "build.py --station steppe",
+    "compile": "compiled",
+    "drawn": {
+     "bowl": [
+      "brinelamp",
+      "ground.playa",
+      "ground.popcorn",
+      "saltbush"
+     ],
+     "mantis": [
+      "fern"
+     ],
+     "sedesert": [
+      "bark0",
+      "bark2",
+      "bark3",
+      "bark4",
+      "bloom",
+      "column",
+      "feather",
+      "grass",
+      "pods",
+      "small",
+      "strap"
+     ],
+     "steppe": [
+      "bunch",
+      "ground.forest",
+      "ground.lush",
+      "ground.yard",
+      "rock.tafoni",
+      "rock.tor",
+      "stipa"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 15
+   }
+  },
   "biomes/sedesert/dist/sedesert.html": {
    "packs": {
     "eastabyss": [

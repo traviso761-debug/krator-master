@@ -1,5 +1,104 @@
 {
  "pages": {
+  "biomes/catch/dist/catch-fan.html": {
+   "packs": {
+    "catch": [
+     "bark0",
+     "bark1",
+     "ground.crust",
+     "ground.dune",
+     "ground.gravel",
+     "ground.mud",
+     "ground.reedbed",
+     "ground.reg",
+     "ground.rock",
+     "poplar",
+     "reed",
+     "tamarisk"
+    ],
+    "sedesert": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "catch": 20,
+     "sedesert": 19
+    },
+    "command": "build.py --station fan",
+    "compile": "compiled",
+    "drawn": {
+     "catch": [
+      "bark0",
+      "bark1",
+      "ground.crust",
+      "ground.dune",
+      "ground.gravel",
+      "ground.mud",
+      "ground.reedbed",
+      "ground.reg",
+      "ground.rock",
+      "poplar",
+      "reed",
+      "tamarisk"
+     ],
+     "sedesert": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
+  "biomes/catch/dist/catch-gills-candles.html": {
+   "packs": {
+    "catch": [
+     "brinelamp",
+     "ground.crust",
+     "ground.gravel",
+     "ground.reg",
+     "ground.rock",
+     "ground.soda"
+    ],
+    "gills": [
+     "collar",
+     "fringe",
+     "pipe.lamina",
+     "turf"
+    ],
+    "sedesert": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "catch": 20,
+     "gills": 4,
+     "sedesert": 19
+    },
+    "command": "build.py --station gills-candles",
+    "compile": "compiled",
+    "drawn": {
+     "catch": [
+      "brinelamp",
+      "ground.crust",
+      "ground.gravel",
+      "ground.reg",
+      "ground.rock",
+      "ground.soda"
+     ],
+     "gills": [
+      "collar",
+      "fringe",
+      "pipe.lamina",
+      "turf"
+     ],
+     "sedesert": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
   "biomes/catch/dist/catch-lake.html": {
    "packs": {
     "catch": [
@@ -127,6 +226,49 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  },
+  "biomes/catch/dist/catch.html": {
+   "packs": {
+    "catch": [
+     "bark0",
+     "bark1",
+     "ground.crust",
+     "ground.dune",
+     "ground.gravel",
+     "ground.reg",
+     "ground.silt",
+     "poplar",
+     "tamarisk"
+    ],
+    "sedesert": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "catch": 20,
+     "sedesert": 19
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "catch": [
+      "bark0",
+      "bark1",
+      "ground.crust",
+      "ground.dune",
+      "ground.gravel",
+      "ground.reg",
+      "ground.silt",
+      "poplar",
+      "tamarisk"
+     ],
+     "sedesert": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "views": 10
    }
   }

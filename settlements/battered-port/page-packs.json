@@ -1,0 +1,101 @@
+{
+ "pages": {
+  "settlements/battered-port/dist/battered-port.html": {
+   "packs": {
+    "battered_port": [
+     "ground_scoria",
+     "metal_cuproni",
+     "metal_nickel",
+     "mortar_tuff",
+     "plinth_basalt",
+     "plinth_scoria",
+     "wood_drift"
+    ],
+    "batteredisle": [
+     "barnacle",
+     "cindersedge",
+     "fauna_hide",
+     "laurelbark",
+     "laurelleaf",
+     "nickelmyrtle",
+     "pandanbark",
+     "podocarpbark",
+     "podocarpleaf",
+     "rock.basalt",
+     "rock.garnierite",
+     "rock.scoria",
+     "scoriathrift",
+     "soundkelp",
+     "tuffcress"
+    ],
+    "eternian": [
+     "f_metal",
+     "iron",
+     "planks",
+     "verdigris"
+    ],
+    "farside": [
+     "heap",
+     "wine0",
+     "wine1"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "arch": 0,
+     "battered_port": 12,
+     "batteredisle": 22,
+     "eternian": 50,
+     "farside": 3
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "battered_port": [
+      "ground_scoria",
+      "metal_cuproni",
+      "metal_nickel",
+      "mortar_tuff",
+      "plinth_basalt",
+      "plinth_scoria",
+      "wood_drift"
+     ],
+     "batteredisle": [
+      "barnacle",
+      "cindersedge",
+      "fauna_hide",
+      "laurelbark",
+      "laurelleaf",
+      "nickelmyrtle",
+      "pandanbark",
+      "podocarpbark",
+      "podocarpleaf",
+      "rock.basalt",
+      "rock.garnierite",
+      "rock.scoria",
+      "scoriathrift",
+      "soundkelp",
+      "tuffcress"
+     ],
+     "eternian": [
+      "f_metal",
+      "iron",
+      "planks",
+      "verdigris"
+     ],
+     "farside": [
+      "heap",
+      "wine0",
+      "wine1"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

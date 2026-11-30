@@ -63,6 +63,68 @@
     "views": 7
    }
   },
+  "biomes/riftrim/dist/riftrim-fowlers.html": {
+   "packs": {
+    "riftrim": [
+     "barkB",
+     "barkF",
+     "barkL",
+     "barkM",
+     "bell",
+     "berry",
+     "clad",
+     "fin",
+     "grass",
+     "ground.clad",
+     "ground.lenswort",
+     "ground.lichen",
+     "ground.needles",
+     "ground.tundra",
+     "groundDetail",
+     "heath",
+     "lobe",
+     "rock",
+     "sedge",
+     "tussock"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "riftrim": 42
+    },
+    "command": "build.py --station fowlers",
+    "compile": "compiled",
+    "drawn": {
+     "riftrim": [
+      "barkB",
+      "barkF",
+      "barkL",
+      "barkM",
+      "bell",
+      "berry",
+      "clad",
+      "fin",
+      "grass",
+      "ground.clad",
+      "ground.lenswort",
+      "ground.lichen",
+      "ground.needles",
+      "ground.tundra",
+      "groundDetail",
+      "heath",
+      "lobe",
+      "rock",
+      "sedge",
+      "tussock"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
   "biomes/riftrim/dist/riftrim-gorge.html": {
    "packs": {
     "rift": [
@@ -265,6 +327,60 @@
       "rheum",
       "rock",
       "rosette",
+      "sedge",
+      "tussock"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
+  "biomes/riftrim/dist/riftrim-icecut.html": {
+   "packs": {
+    "riftrim": [
+     "anemone",
+     "clad",
+     "ground.black",
+     "ground.clad",
+     "ground.iris",
+     "ground.lichen",
+     "ground.snowalgae",
+     "groundDetail",
+     "heath",
+     "lantern",
+     "lichenP",
+     "membrane",
+     "rheum",
+     "rock",
+     "sedge",
+     "tussock"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "riftrim": 42
+    },
+    "command": "build.py --station icecut",
+    "compile": "compiled",
+    "drawn": {
+     "riftrim": [
+      "anemone",
+      "clad",
+      "ground.black",
+      "ground.clad",
+      "ground.iris",
+      "ground.lichen",
+      "ground.snowalgae",
+      "groundDetail",
+      "heath",
+      "lantern",
+      "lichenP",
+      "membrane",
+      "rheum",
+      "rock",
       "sedge",
       "tussock"
      ]
