@@ -243,10 +243,13 @@ def record(html, pages=None, queries=('',)):
 # makes the page (build-inputs.json's key), which matlib_pack.page_row matches at build time:
 #     python3 tools/textures/page_pack.py record-drawn biomes/throne/dist/throne-kipuka.html [more pages]
 # A pack the page carries nothing of (its sidecar missing) is not listed, so it stays whole.
-DRAWN_JS = r"""async (guard) => {
- (0,eval)(guard);
- if(!(window.BIO&&BIO.host)) return {nobio:true, views:[], compiled:'no biome core: no guard, the page keeps every pack whole', all:{}, drawn:{}};
- const host=(window.KHOST&&KHOST.host)||{}, R=host.renderer||(window.BIO&&BIO.host&&BIO.host.renderer)||null, cam=host.camera||null;
+DRAWN_JS = r"""async (a) => {
+ (0,eval)(a.guard); (0,eval)(a.find+';window.__kfind=__kfind;');
+ /* a page with no biome core (Iziz's other pages, Ys's kit sheet, marr-kit) is read the same way on the scene the harness finds:
+    the guard reads only BIO.host's scene and renderer, lent for the call */
+ let shim=false; if(!(window.BIO&&BIO.host)){ const f=window.__kfind(); if(!f||!f.sc) return {nobio:true, views:[], compiled:'no scene found: the page keeps every pack whole', all:{}, drawn:{}};
+  window.BIO={host:{scene:f.sc,renderer:(window.KHOST&&KHOST.host&&KHOST.host.renderer)||window.renderer||null,camera:f.cam}}; shim=true; }
+ const host=(window.KHOST&&KHOST.host)||BIO.host, R=host.renderer||BIO.host.renderer||null, cam=host.camera||BIO.host.camera||null;
  const views=(window._api&&_api.views)?_api.views():[];
  const tv=performance.now(); let seen=0;   /* at most 6 minutes of views: a slow page records what it reached (r.views says how many) */
  for(const k of views){ if(performance.now()-tv>360000) break; try{ _api.go(k); }catch(e){} await new Promise(r=>setTimeout(r,900)); seen++; }
@@ -258,7 +261,8 @@ DRAWN_JS = r"""async (guard) => {
  for(const b in P){ all[b]=Object.keys(P[b]||{}).filter(f=>Object.values(P[b][f]||{}).some(isSrc)).sort(); }
  const un={}; for(const e of window.__packUnsampled({renderer:R})) (un[e.build]=un[e.build]||[]).push(e.fam);
  const drawn={}; for(const b in all) drawn[b]=all[b].filter(f=>!(un[b]||[]).includes(f));
- return {views, compiled, all, drawn}; }"""
+ if(shim) delete window.BIO;
+ return {views, compiled:compiled+(shim?' (no biome core: the scene the harness finds)':''), all, drawn}; }"""
 
 
 def _guard_src():
@@ -309,7 +313,7 @@ async def _record_drawn(html):
                             await pg.wait_for_function("()=>!(window._texPending>0)", timeout=180000, polling=500)
                         except Exception:
                             pass
-                        r = await pg.evaluate(DRAWN_JS, _guard_src())
+                        r = await pg.evaluate(DRAWN_JS, {'guard': _guard_src(), 'find': H.FIND_JS})
                         r['renderer'], r['errors'] = renderer, errs[:5]
                         await pg.close()
                         return r
