@@ -49,6 +49,9 @@ KIT = os.path.join(ROOT, 'kits', 'post-apoc', 'src'); CORE = os.path.join(ROOT, 
 # kit's ?mat=proc) and the furniture glue (91f: the catalog bundle, KFURN, KTAGS; the demo wall places no furniture)
 FRAGS = [(KIT, f) for f in sorted(os.listdir(KIT)) if f[0].isdigit() and not re.match(r'(29y|4\d|5\d|89|91f)-', f)]
 FRAGS += [(CORE, '37-sockets.js'), (CORE, '38-symbols.js'), (CORE, '80-cultures.js'), (HERE, '40-demo.js'), (HERE, '89-rows.js')]
+# the cut-away's units (svixUnitsFor), which the kit's 99-host-take.js calls: read from core/engine as the kit's build.py does
+# (ENGINE_READ); without the interiors bundle it lists none (2026-11-30: the sheet stopped at "svixUnitsFor is not defined")
+FRAGS += [(os.path.join(ROOT, 'core', 'engine'), '91i-interiors.js')]
 FRAGS.sort(key=lambda t: t[1])
 BSRC.report([os.path.join(d, f) for d, f in FRAGS])   # --list-sources: what the page is made of, then exit
 html = ''.join(open(os.path.join(d, f), encoding='utf-8', newline='').read() for d, f in FRAGS)

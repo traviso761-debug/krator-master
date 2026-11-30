@@ -200,6 +200,7 @@ ASSERT_JS = r"""()=>{
    const sMats=new Set(),fMats=new Set(),sUntex=[],fUntex=[];
    scene.traverse(o=>{
     if(!o.isMesh||!o.visible||!o.geometry)return;
+    if(o.userData&&o.userData.sward)return;  /* the core's grass sward (BIO.sward): shader-coloured blades the audits leave out */
     const pos=o.geometry.attributes&&o.geometry.attributes.position;
     if(!pos||pos.count===0)return;
     const furn=inFurn(o);

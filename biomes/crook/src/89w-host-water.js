@@ -123,7 +123,7 @@ if(SKEY==='head'&&WATER.maskFromGround){
 
 // Monotone non-climbing river / torrent / snowmelt rill flows across all three stations
 {
- const flowObjs=FLOW_LINES.map(FL=>{
+ const linePts=FLOW_LINES.map(FL=>{
   const pts=[];
   let yc=1e9;
   for(let i=0;i<FL.pts.length;i++){
@@ -131,11 +131,14 @@ if(SKEY==='head'&&WATER.maskFromGround){
    yc=Math.min(yc,terrainH(px,pz)+FL.depth);
    pts.push([px,pz,yc]);
   }
-  return WATER.flow({name:FL.name,pts:pts,width:FL.w*2,speed:FL.speed,rapids:[0.05,0.16]});
+  return pts;
  });
- if(SKEY==='wash'&&flowObjs.length>=2&&typeof WATER.join==='function'){
-  WATER.join(flowObjs[1],flowObjs[0],{ramp:16});
+ /* the wash's tributary ends in the main (core/water WATER.join takes the two lines' points, [x, z, y], and returns the
+    tributary's cut and raised; 2026-11-30: it was handed the flow objects and threw "trib.map is not a function") */
+ if(SKEY==='wash'&&linePts.length>=2&&typeof WATER.join==='function'){
+  linePts[1]=WATER.join(linePts[1],linePts[0],{w:FLOW_LINES[0].w}).pts;
  }
+ const flowObjs=linePts.map((pts,fi)=>{const FL=FLOW_LINES[fi];return WATER.flow({name:FL.name,pts:pts,width:FL.w*2,speed:FL.speed,rapids:[0.05,0.16]});});
  flowObjs.forEach((fw,fi)=>{
   const FL=FLOW_LINES[fi];
   const flowKeep=SKEY==='shore'
@@ -145,7 +148,7 @@ if(SKEY==='head'&&WATER.maskFromGround){
    :null;
   const fd=WATER.drawFlow(fw,Object.assign({
    shallow:lin(0x6ea89c),deep:lin(0x245254),color:0xffffff,roughness:0.13,metalness:0.05,envMapIntensity:0.48,
-   step:6,across:5,margin:1.0,depthBias:1.4,renderOrder:2,pick:true
+   step:6,across:5,margin:1.0,depthBias:1.4,renderOrder:SKEY==='wash'&&fi===1?3:2,pick:true
   },flowKeep?{keep:flowKeep,refine:true}:{}));
   fd.mesh.userData.inspectLabel=FL.name;
   W_OUT.flows++;

@@ -122,6 +122,7 @@ function collectNonShaderMeshes(){
   if(!o.isMesh||!o.visible)return;
   if(o.userData&&o.userData.water!=null)return;
   if(/^water:/.test(o.name||''))return;
+  if(o.userData&&o.userData.sward)return; /* the core's grass sward (BIO.sward): a shader-coloured blade field the audits leave out (userData.probeSkip) */
   if(o===sky||o===giant||o===giantRing)return;
   const mats=Array.isArray(o.material)?o.material:[o.material];
   for(const m of mats){

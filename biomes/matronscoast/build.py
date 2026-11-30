@@ -185,6 +185,9 @@ def _excl_except(bdir, keep):
 
 
 PATH['47a0-shroudhills-defs.js'] = os.path.join(SHROUD_DIR, 'src', '20-shroudhills-defs.js')
+# the species, PAL and HARVEST tables (split out of the defs into 21-; 2026-11-30: without them SHROUDHILLS.byKey was undefined
+# and setupKit stopped the page on the error panel)
+PATH['47a0b-shroudhills-species.js'] = os.path.join(SHROUD_DIR, 'src', '21-shroudhills-species.js')
 PATH['47a1-shroudhills-mats.js'] = os.path.join(SHROUD_DIR, 'src', '30-shroudhills-mats.js')
 PATH['47b0-farside-species.js'] = os.path.join(FARSIDE_DIR, 'src', '50-biome-farside-species.js')
 

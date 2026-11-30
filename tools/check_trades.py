@@ -114,7 +114,8 @@ EXTRA_SRC = {
     'kits/iziz-vernacular': ['settlements/iziz/src'],
     'kits/marr': ['kits/iziz-vernacular/src', 'settlements/iziz/src'],
     # Locus's census (67-lo-trades.js) names the buildings that carry each trade, most of them in its two kits
-    'settlements/locus': ['kits/locus/src', 'kits/eastern-abyssal/src', 'kits/yuni/src'],
+    # and kits/tabisti (2026-11-25: Locus's Option B bundles it as TBK, 65t-tabisti-bundle.js; the tb_ works)
+    'settlements/locus': ['kits/locus/src', 'kits/eastern-abyssal/src', 'kits/yuni/src', 'kits/tabisti/src'],
     # Yuni's census (67-yu-trades.js) names its houses, compounds and civic buildings, in the Yuni kit (step 4b)
     'settlements/yuni': ['kits/yuni/src'],
     # Ys reads its vendored chain in place since 2026-11-09 (settlements/ys/build.py INPLACE): its census names the Order's

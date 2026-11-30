@@ -339,7 +339,7 @@ var BATTER = {
  /* Direct RGBA ImageData generation with dilated transparent-texel RGB (zero getImageData, zero mipmap dark fringes) */
 
  function procAlphaTex(shapeKind, rgb){
-  var S = 128;
+  var S = 128, clamp = BIO.fn.clamp;   /* the core's: a page reading this kit (battered-port) has no global clamp */
   return BIO.canvasTex(S, S, function(g){
    var im = g.createImageData(S, S), d = im.data;
    var r0 = rgb[0], g0 = rgb[1], b0 = rgb[2];

@@ -163,6 +163,7 @@ const HCHK = {
    if (!o || !o.isMesh || !o.material) continue;
    if (o.userData && o.userData.water) continue;
    if (typeof o.name === 'string' && o.name.indexOf('water:') === 0) continue;
+   if (o.userData && o.userData.sward) continue; /* the core's grass sward (BIO.sward): shader-coloured blades the audits leave out */
    const mats = Array.isArray(o.material) ? o.material : [o.material];
    for (let k = 0; k < mats.length; k++) {
     const m = mats[k];

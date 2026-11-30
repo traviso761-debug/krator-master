@@ -361,6 +361,6 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('html')
     ap.add_argument('--assert', dest='assert_', action='store_true')
-    ap.add_argument('--shots', default='')
+    ap.add_argument('--shots', '--out', dest='shots', default='')   # --out: what tools/verify_all.py hands a verify for its shots
     ap.add_argument('--no-towns', dest='no_towns', action='store_true', help="skip the in-town check (it loads both towns' pages)")
     sys.exit(asyncio.run(run(ap.parse_args())))

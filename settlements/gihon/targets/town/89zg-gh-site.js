@@ -25,10 +25,13 @@ if(GH_FCW&&typeof xfCurtain==='function'){const P=GH_FCW.plan,ext=Math.max(...P.
   build:function(G,o){reseed(41955);const C=xfCols('royal'),nm='Gihon’s forbidden city',tag='fort:gh_fc_wall/0';
    P.curtains.forEach(c=>{const L=Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1]),mid=[(c.a[0]+c.b[0])/2,(c.a[1]+c.b[1])/2];vnReg(nm+' — curtain',mid[0],mid[1],L/2,c.h+1.3,{part:'wall'});
     const cut=[0];P.gates.filter(g=>g.curtain===c.id).forEach(g=>{const w=(g.w+3.2)/2/L;cut.push(g.t-w,g.t+w);});cut.push(1);
-    for(let i=0;i<cut.length;i+=2){xfCurtain(c,cut[i],cut[i+1],c.h,C,{merlons:true,band:true});xfWalk(c,cut[i],cut[i+1],c.h,tag);}});
-   P.towers.forEach(t=>{vnReg(nm+' — tower',t.ctr[0],t.ctr[1],XFORT.half(t)+.5,t.h+2,{part:'tower'});xfTower(t,C,{seed:41955},t.id);});
+    for(let i=0;i<cut.length;i+=2)xfCurtain(c,cut[i],cut[i+1],c.h,C,{merlons:true,band:true});});
+   /* the walks, the flights onto the towers and the stairs from the ward: the fort asset's own (XFORT.walks, xfWalks; the old
+      per-curtain xfWalk and xfStair(c, u) are gone from kits/xanadu 80g, 2026-11-30) */
+   const Wk=XFORT.walks(P);
+   P.towers.forEach(t=>{vnReg(nm+' — tower',t.ctr[0],t.ctr[1],XFORT.half(t)+.5,t.h+2,{part:'tower'});xfTower(t,C,{seed:41955,gaps:Wk.gaps[t.id]},t.id);});
    P.gates.forEach(g=>{const c=P.curtains.find(q=>q.id===g.curtain);vnReg(nm+' — gate',g.at[0],g.at[1],g.w/2+2,(c?c.h:7)+4,{part:'gate'});xfGate(g,c,C,'kept',g.id==='gate.n');});
-   P.stairs.forEach(s=>{const c=P.curtains.find(q=>q.id===s.curtain);if(c)xfStair(c,s.u,c.h,C,tag);});}});}
+   xfWalks(P,Wk,C,tag);}});}
 /* what 90h places: {key, x, z, ry, o: {v, y, drop}, h, kind, id} */
 const GH_PLACE=[],GH_EMPTY=[];
 if(GH_PLAN){

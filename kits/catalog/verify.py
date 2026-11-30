@@ -147,6 +147,9 @@ def static_checks():
     res.append({'name': 'spec-source', 'ok': not old_room,
                 'detail': ('%d entries still declare room: %s' % (len(old_room), ', '.join(old_room[:8])))
                 if old_room else '%d FURN entries, none uses the old room: key' % len(blocks)})
+    # the code, not its prose: a block comment naming core/catalog's mkDecal (the section note after xanadu_common_relic_crate)
+    # or a lamp's "scalloped shade" read as a host global and a bare helper (2026-11-30)
+    blocks = [(k, head, re.sub(r'/\*.*?\*/', ' ', body, flags=re.S)) for k, head, body in blocks]
     hg = [(k, sorted(set(HOST_GLOBALS.findall(body)))) for k, _, body in blocks]
     hg = [(k, g) for k, g in hg if g]
     res.append({'name': 'style-host-globals', 'ok': not hg,
