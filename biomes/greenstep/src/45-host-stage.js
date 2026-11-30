@@ -137,7 +137,7 @@ const GL_SHARED=(function(){if(typeof KMAT==='undefined'||KMAT.mode!=='lib')retu
  return Object.keys(GL_SHARE).slice(0,2).map((k,si)=>{const host=GL_SHARE[k],e=KMAT.packed('greenstep','ground.'+k),W=GLW.find(l=>l[0]===k);
   if(!e||!W||GL_USE.indexOf(host)<0||GL_USE.indexOf(k)>=0)return null;return{name:k,host,w:W[1],keep:e.tint,slot:si,col:new THREE.Color(GL_SHARE_COL[k]==null?0x808080:GL_SHARE_COL[k]).convertSRGBToLinear()};}).filter(Boolean);})();
 const GL=(function(){if(typeof KMAT==='undefined'||KMAT.mode!=='lib')return null;
- const P=n=>KMAT.packed('greenstep','ground.'+n);if(GLW.some(l=>!P(l[0])))return null;
+ const P=n=>KMAT.packed('greenstep','ground.'+n);if(GLW.some(l=>GL_USE.indexOf(l[0])>=0&&!P(l[0])))return null;   /* only the layers this land draws need be packed (a page cut to what it draws: page-packs.json) */
  return GLW.filter(l=>GL_USE.indexOf(l[0])>=0).map(l=>{const e=P(l[0]);return{name:l[0],w:l[1],tex:KMAT.textures(e,{aniso:8}).map,scale:e.scale[0],keep:e.tint,mean:e.mean};});})();
 /* Standard under KGROUND (roughness high, as dry ground is): the rain's gloss and the puddles show on it, as they cannot on Lambert; ?kground=0 for the old floor */
 /* the grain (uDetail: the library's groundDetail, or the procedural canvas) is decoded from sRGB and normalised by its mean (~.9 sRGB, ~.79

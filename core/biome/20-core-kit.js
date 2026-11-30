@@ -960,7 +960,9 @@ BIO.guardChecks=function(o){o=o||{};const mx=o.maxShare==null?.01:+o.maxShare,R=
  {const so=BIO.sootItems(o),dn=[...new Set((so.dark||[]).map(e=>e.name+' ('+e.dark+')'))],note=dn.length?'; declared dark: '+dn.slice(0,6).join(', '):'';
   R.push({name:'no lit item drawn under soot (an unmapped tint under 2% linear albedo)',ok:!so.length,
   detail:(so.length?so.slice(0,6).map(e=>e.name+' ('+(100*e.lum).toFixed(2)+'%)').join('; ')+': it draws as a black cut-out; lift its tint or give it a map, or declare it dark ({dark: why})':'none')+note});}
- {const pu=BIO.packUnsampled(o);R.push({name:'every packed texture family is sampled (no texture packed for nothing)',ok:!pu.length,
+ /* under the verify harness (window.__kpackLater) the pack guard runs last of its universal asserts, after every preset view: here, as
+    the page loads, a station has not yet grown what its views reach (tools/harness.py PACKED_JS) */
+ if(!(typeof window!=='undefined'&&window.__kpackLater&&!o.packNow)){const pu=BIO.packUnsampled(o);R.push({name:'every packed texture family is sampled (no texture packed for nothing)',ok:!pu.length,
   detail:pu.length?pu.slice(0,8).map(e=>e.build+'/'+e.fam).join(', ')+': the pack adds it but no live material\'s map or uniform takes it':'none'});}
  const a=BIO.attachAudit(o),fmt=x=>(100*x).toFixed(2)+'%',top=k=>Object.entries(a.byItem).filter(e=>e[1][k]).sort((x,y)=>y[1][k]-x[1][k]).slice(0,4).map(e=>e[0]+' '+e[1][k]+'/'+e[1].n).join(', ');
  if(a.note)R.push({name:'foliage held by its structure (core attach audit)',ok:true,detail:'not audited: '+a.note});

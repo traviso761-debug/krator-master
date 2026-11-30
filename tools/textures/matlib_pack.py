@@ -81,6 +81,52 @@ def _families(build_dir, exclude, own=False):
     return '{\n' + ',\n'.join(out) + '\n}'
 
 
+# PER-PAGE PACKS BY WHAT THE PAGE DRAWS (Stage 8, 2026-11-30). A station page of a kit carried every family the kit packs,
+# including the ones only another station draws, and core/biome's pack guard (BIO.packUnsampled) failed it. A build's
+# page-packs.json (beside its build.py; tools/textures/page_pack.py record-drawn writes it from a run of each page) keeps,
+# per page, the families of each pack the page's live materials sample, and the build command that makes the page
+# (build-inputs.json's key: "build.py --station kipuka"). When this process is that command, fragment() leaves out the
+# rest of each listed pack and write_sidecar names the page's files after the page (its families differ from its
+# siblings'). A pack the row does not list is carried whole; a build with no page-packs.json, or a command no row names,
+# is untouched. --no-page-packs turns it off for one run.
+_ROW = None
+
+
+def page_row():
+    """The page-packs.json row (mode 'drawn') of the build command this process is, or None."""
+    global _ROW
+    if _ROW is None:
+        _ROW = False
+        pf = os.path.join(os.getcwd(), 'page-packs.json')
+        if '--no-page-packs' not in sys.argv and os.path.isfile(pf):
+            me = ' '.join([os.path.basename(sys.argv[0])] + [a for a in sys.argv[1:] if a != '--inline-packs'])
+            with open(pf, encoding='utf-8') as fh:
+                doc = json.load(fh)
+            for page, row in sorted(doc.get('pages', {}).items()):
+                rec = row.get('record') or {}
+                if rec.get('mode') == 'drawn' and rec.get('command') == me:
+                    _ROW = dict(row, page=page)
+                    break
+    return _ROW or None
+
+
+def page_exclude(build_dir, key):
+    """The families of pack `key` (build_dir/tex/pack.json) this page leaves out by its row: () when none applies. A
+    listed family missing from the pack stops the build (the row is stale: rerun page_pack.py record-drawn)."""
+    row = page_row()
+    keep = row and (row.get('packs') or {}).get(key)
+    if keep is None or not row:
+        return ()
+    pj = os.path.join(build_dir, 'tex', 'pack.json')
+    fams = sorted(json.load(open(pj, encoding='utf-8')).get('families', {})) if os.path.isfile(pj) else []
+    stale = sorted(set(keep) - set(fams))
+    if stale:
+        sys.exit('matlib_pack: %s keeps %s of pack %s, which tex/pack.json no longer has: rerun '
+                 'python3 tools/textures/page_pack.py record-drawn %s' % (row['page'], ', '.join(stale), key, row['page']))
+    row.setdefault('_applied', {})[key] = (len(keep), len(fams))
+    return tuple(f for f in fams if f not in keep)
+
+
 def loader(key):
     """The inline half of a sidecar pack: register KMAT_SIDE[key] (a build with its own pack writer puts its '{...}'
     body in side[key] itself and inlines this)."""
@@ -92,6 +138,7 @@ def loader(key):
 
 
 def fragment(build_dir, key, exclude=(), side=None, own=False):
+    exclude = tuple(exclude) + page_exclude(build_dir, key)
     body = _families(build_dir, exclude, own)
     if body is None:
         return "/* no tex/pack.json: %s runs on its procedural textures */\nKMAT.pack('%s', {});\n" % (key, key)
@@ -143,6 +190,25 @@ def write_sidecar(side, html, dist_dir, name, prune=True):
     With nothing collected, writes nothing and returns html unchanged."""
     if not side:
         return html
+    row = page_row()
+    if row and set(row.get('_applied', {})) & set(side):
+        # a per-page pack under a name its siblings also load (a station's throne.tex.js): the page's own files. A build
+        # whose stations share the main page's files records every page, so no sibling still loads the main page's cut
+        own = os.path.splitext(os.path.basename(row['page']))[0] + '.tex.js'
+        if name != own:
+            name, prune = own, True
+    elif not row and '--no-page-packs' not in sys.argv:
+        # a page with no row writing the files a recorded sibling cuts to what it draws (the main page's throne.tex.js):
+        # whichever built last would win, so stop
+        pf = os.path.join(os.getcwd(), 'page-packs.json')
+        if os.path.isfile(pf):
+            with open(pf, encoding='utf-8') as fh:
+                rows = json.load(fh).get('pages', {})
+            clash = sorted(p for p, r in rows.items() if (r.get('record') or {}).get('mode') == 'drawn'
+                           and os.path.splitext(os.path.basename(p))[0] + '.tex.js' == name)
+            if clash:
+                sys.exit('matlib_pack: this command has no row in page-packs.json but writes %s, which %s cuts to what it '
+                         'draws: record its page too (python3 tools/textures/page_pack.py record-drawn <page>)' % (name, clash[0]))
     os.makedirs(dist_dir, exist_ok=True)
     stem = name.rsplit('.js', 1)[0]
     split = {key: _split(side[key]) for key in sorted(side)}

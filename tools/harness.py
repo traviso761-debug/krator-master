@@ -886,7 +886,22 @@ CANVAS_SRC_HOOK_JS = """(()=>{ const of=(im)=>{ if(!im) return null; if(Array.is
   for(const k of ['drawImage','createPattern']){ const f=P[k]; if(typeof f!=='function') continue;
    P[k]=function(im){ tag(this.canvas,im); return f.apply(this,arguments); }; } }
  const cb=window.createImageBitmap; if(typeof cb==='function') window.createImageBitmap=function(im){ const p=cb.apply(this,arguments), s=of(im);
-  return s&&p&&typeof p.then==='function'?p.then(b=>{ try{ b.__ksrc=s.slice(); }catch(e){} return b; }):p; }; })();"""
+  return s&&p&&typeof p.then==='function'?p.then(b=>{ try{ b.__ksrc=s.slice(); }catch(e){} return b; }):p; };
+ window.__kpackLater=1; })();"""
+# core/biome's pack guard (BIO.packUnsampled), judged last of the universal asserts rather than among the build's checks
+# (BIO.guardChecks leaves it out under the harness: window.__kpackLater above). The build's checks run as the page loads,
+# before a station grows what its views reach (riftrim's larches, 2026-11-30: 11 families unsampled at load, 4 after its
+# ten views), so a family the page draws read as packed for nothing. Every preset view is visited, the scene compiled (a
+# map handed over in onBeforeCompile is seen once compiled), then the guard runs. tools/textures/page_pack.py record-drawn
+# reads a page the same way to cut its pack.
+PACKED_NAME = "every packed texture family is sampled (no texture packed for nothing)"
+PACKED_JS = r"""async () => { if(!(window.BIO&&BIO.packUnsampled&&window.KMAT&&KMAT.packs)) return null;
+ const host=(window.KHOST&&KHOST.host)||{}, R=host.renderer||(BIO.host&&BIO.host.renderer)||null;
+ const views=(window._api&&_api.views)?_api.views():[];
+ for(const k of views){ try{ _api.go(k); }catch(e){} await new Promise(r=>setTimeout(r,900)); }
+ const t0=performance.now(); while(window._texPending>0&&performance.now()-t0<60000) await new Promise(r=>setTimeout(r,250));
+ try{ if(R&&host.scene&&host.camera) R.compile(host.scene,host.camera); }catch(e){}
+ const u=BIO.packUnsampled({renderer:R}); return {n:u.length, list:u.slice(0,10).map(e=>e.build+'/'+e.fam), views:views.length}; }"""
 # What a shader failure was (2026-11-11: 22 "shader error: 0 35715 false" lines with empty logs, on a page that passed an hour
 # later). From before the page loads, on window.__kgl: every canvas that takes a WebGL context is watched, and each
 # webglcontextlost and webglcontextrestored event is kept in `ev` with its time (ms since the page's start), its canvas and
@@ -1894,6 +1909,14 @@ class VerifyPage:
             bad = [k + " " + r[k] for k in ("inside", "under", "foliage", "near", "drawn") if r.get(k)]
             U.append(("eye:" + v, not bad, ("eye %s: %s" % (r["eye"], "; ".join(bad))) if bad else "clear at %s%s" % (
                 r["eye"], "; " + r["drawnNote"] if r.get("drawnNote") else "")))
+        try:   # last: it moves the camera through every preset view
+            pk = await self._timed("packed", PACKED_JS)
+        except Exception as e:
+            pk = {"error": str(e).splitlines()[0][:200]}
+        if pk is not None:
+            U.append((PACKED_NAME, not pk.get("error") and not pk["n"], ("the pack guard threw: " + pk["error"]) if pk.get("error") else
+                      ("%s: the pack adds it but no live material's map or uniform takes it, after %d preset views" % (", ".join(pk["list"]), pk["views"])
+                       if pk["n"] else "none, after %d preset views" % pk["views"])))
         slow = sorted((x for x in self.utimes if x[1] >= 0.5), key=lambda x: -x[1])
         parts = R.get("ms") if R else None
         U.append(("universal-time", True, "report: %.1f s for the universal asserts%s%s" % (

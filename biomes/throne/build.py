@@ -190,8 +190,10 @@ def matlib_pack(pname='throne',tex_dir=None,keep=None):
     pj=os.path.join(tex_dir,'pack.json')
     if not os.path.isfile(pj): return "/* no tex/pack.json: the kit runs on its procedural textures */\nKMAT.pack('%s', {});\n"%pname
     pack=json.load(open(pj,encoding='utf-8'));out=[]
+    drop=set(_mp.page_exclude(os.path.dirname(tex_dir),pname))   # page-packs.json: what this station's page draws (page_pack.py record-drawn); its sidecars then go by the page's name
     for fam in sorted(pack['families']):
         if keep is not None and fam not in keep: continue   # a station's pack cut to the maps it draws ('packs': {name: {dir, keep}})
+        if fam in drop: continue
         e=pack['families'][fam]
         f={'lib':e['lib'],'scale':e['scale'],'metal':e['metal'],'normalScale':e['normalScale'],'specular':e.get('specular',.5),
            'breakup':e.get('breakup'),'tint':e['tint']['keep'],'mean':e['tint']['mean'] if e['tint']['mean'] is not None else e['tint'].get('sourceMean')}
@@ -252,7 +254,8 @@ BSRC.report(PATH)   # --list-sources: what the page is made of, then exit
 os.makedirs(DIST,exist_ok=True)
 html=''.join(out)
 # the sidecars: throne.tex.<pack>.js, the same files for every station (prune=False: one station's build must not
-# delete a pack another station's page loads)
+# delete a pack another station's page loads). A station with a page-packs.json row writes its own, cut to what it draws
+# (<page>.tex.<pack>.js; matlib_pack.write_sidecar renames them), so every page of the Throne is recorded
 html=_mp.write_sidecar(SIDE,html,DIST,'throne.tex.js',prune=False)
 open(os.path.join(DIST,OUT),'w',encoding='utf8',newline='\n').write(html)
 # syntax check on the script body

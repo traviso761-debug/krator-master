@@ -73,4 +73,12 @@ T.neg('a canvas composed from another image does not vouch for the family',
   const r = BIO.guardNegatives({}).find(n => /nothing samples/.test(n.name));
   T.ok('guardNegatives\' made-up unsampled family fails as it must', r && r.failed === true, r);
 }
+{
+  /* under the verify harness the guard is judged last of its universal asserts, after the views (tools/harness.py PACKED_JS) */
+  const has = o => BIO.guardChecks(o || {}).some(c => /packed texture family/.test(c.name));
+  const before = has(); ctx.window = ctx; ctx.__kpackLater = 1;
+  const later = has(), now = has({ packNow: true });
+  delete ctx.window; delete ctx.__kpackLater;
+  T.ok('guardChecks leaves the pack guard to the harness (window.__kpackLater) and keeps it elsewhere or when asked (packNow)', before && !later && now, [before, later, now]);
+}
 T.done();
