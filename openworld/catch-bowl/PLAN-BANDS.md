@@ -63,3 +63,20 @@ As Esper and Solta: the data is made once in node from `core/camp` and `core/reg
 desert-nomads kits (packed `.glb`s), `krator/multikit_city.gd` (the kit pieces, with its build progress for the tent
 stages), `krator/sim_crowd.gd` (the people), the region host's own modules. No English `Label3D`; no box people; integer
 hashes only.
+
+## 6. Progress
+
+**B0 done** (2026-11-30): `bake_band_tracks.py` (the legs on `site_survey.route`: up 78, 68, 43 and 70 km; the grazing
+ranges, five camps round each base), `bake_bands.js` (census, program, pitch at all 39 camps, the loads and 53 pack
+camels a band, the year as one op log), `tests/test-bands.js` 14/14.
+
+**B1-B2 built** (2026-11-30): `godot/krator/catch_bowl_bands.gd` on the region host (`--nobands` leaves it out; the kits
+load the first time a band comes within 3.5 km, so the region starts as before), `godot/krator/bands/band_loads.gd`
+(the cloth rolls and pole bundles, the camels at each tent, the caravan in three files, the halt's ring, the herd at one
+head in five out by day and penned by night), `godot/krator/bands/band_people.gd` (the shared crowd's external pool, 24
+Dasri: households carrying between tent and camels at a strike, leaders at the files' heads, riders seated, herders).
+`godot/tests/catchbowl/bands_test.gd` 14/14 headless on a stub host. **Stand-ins until the props land**
+(`PROPS-NEEDED.md` 1-17): the cloth roll and poles are primitives, the camels and herd are static kit meshes, the riders
+use the chair `sit` clip, the carriers `walk_carry`.
+
+Still to do: B3 (the pasture eaten down drawn, water and fuel fetched, the books), B4 (the region's gate with a band near).

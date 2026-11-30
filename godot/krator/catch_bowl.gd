@@ -21,6 +21,7 @@ const KratorCatchBowlCoast := preload("res://krator/catch_bowl_coast.gd")
 const KratorCatchBowlGrass := preload("res://krator/catch_bowl_grass.gd")
 const WATER_SHADER := preload("res://shaders/catch_bowl_water.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const BandsScript := preload("res://krator/catch_bowl_bands.gd")   # the Dasri bands on the move (openworld/catch-bowl/PLAN-BANDS.md)
 
 var meta := {}
 var sky_node: Node3D
@@ -33,6 +34,7 @@ var flora: KratorCatchBowlFlora
 var grass: Node3D
 var landforms: KratorCatchBowlLandforms
 var arcologies: KratorCatchBowlArcologies
+var bands: Node3D = null
 var network: KratorCatchBowlNetwork
 var cam: Camera3D
 var env: WorldEnvironment
@@ -185,6 +187,12 @@ func _ready() -> void:
 		arcologies.name = "Arcologies"
 		add_child(arcologies)
 		arcologies.bind(self, cam)
+		# the four Dasri bands, their camps, caravans and herds (--nobands leaves them out)
+		if _arg("nobands", "") == "":
+			bands = BandsScript.new()
+			bands.name = "Bands"
+			add_child(bands)
+			bands.call("bind", self, cam)
 
 	var w := _arg("weather", "")
 	if w != "":
@@ -1789,8 +1797,10 @@ func _shot_tick() -> void:
 		if _shot_frames >= 36 and (not fb and not gb or _shot_frames >= 110):
 			var cur_out := String(_shot_batch[_shot_batch_idx]["out"])
 			var img_b := get_viewport().get_texture().get_image()
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + cur_out.get_base_dir()))
-			img_b.save_png("res://" + cur_out)
+			# an absolute path (a drive letter or a leading /) is saved as given; a relative one under the project, as before
+			var dest := cur_out if cur_out.is_absolute_path() else "res://" + cur_out
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dest.get_base_dir()))
+			img_b.save_png(dest)
 			print("saved batch [%d/%d] %s" % [_shot_batch_idx + 1, _shot_batch.size(), cur_out])
 			_shot_batch_idx += 1
 			if _shot_batch_idx >= _shot_batch.size():
