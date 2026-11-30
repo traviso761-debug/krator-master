@@ -87,14 +87,17 @@ def main():
     for c in R['checks']:
         bad += 0 if c['ok'] else 1
         print(('PASS  ' if c['ok'] else 'FAIL  ') + c['name'] + '  (' + str(c['detail']) + ')' + ('  (its negative passed)' if c['neg'] else ''))
-    # 4. a region that does not ask for bridges plans as before
-    for region in ('xanadu-oidong-highrift', 'iziz-cluster'):   # (pinnacle asks for bridges since its corridors, 2026-11-11)
+    # 4. a region that does not ask for bridges plans as before; one that asks plans as committed (its bake --check)
+    # (pinnacle asks for bridges since its corridors, 2026-11-11; xanadu-oidong-highrift since Thalaba's Bridj, 2026-11-16,
+    # its plan re-baked on the final scale model in aaf57a810, hash c8e6aa77)
+    for region, asks in (('xanadu-oidong-highrift', True), ('iziz-cluster', False)):
         P = B.plan(region)
         P.pop('check', None)
         old = json.load(open(os.path.join(ROOT, 'openworld', region, 'plan', 'sites.json'), encoding='utf-8'))
-        same = old.get('hash') == P['hash'] and 'bridges' not in P
+        same = old.get('hash') == P['hash'] and (('bridges' in P) == asks)
         bad += 0 if same else 1
-        print(('PASS  ' if same else 'FAIL  ') + 'a region with no bridges asked plans as before: %s (%s)' % (region, P['hash']))
+        print(('PASS  ' if same else 'FAIL  ') + ('a region that asks for bridges plans as committed: %s (%s)' if asks
+              else 'a region with no bridges asked plans as before: %s (%s)') % (region, P['hash']))
     print('\n%d FAILED' % bad if bad else '\nOK')
     sys.exit(1 if bad else 0)
 
