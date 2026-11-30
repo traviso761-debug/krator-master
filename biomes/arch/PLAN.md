@@ -662,19 +662,23 @@ stand-ins, each listed in `KNOWN_ISSUES.md`.
 
 ---
 
-## 17. Landward Structural Extensions (`Crookshore` & `Double Delta`), `KSTRATA` Bindings & Showcase Station #15 (`2026-11-13`)
+## 17. Landward Extensions (`Crookshore` & `Double Delta`): moved to the kits on that ground (`2026-11-29`)
 
-Where The Arch's NW–SE tidal dilational band (`sections 1–2`) propagates onto the Western Ocean's continental/crater margins at both ends of the island chain, the same normal-fault horst-and-graben mechanics and mantle-detachment shear zones step onshore across two paired coastal provinces while leaving the offshore island stations (`confluence`, `dome`, `barrens`, `sound`, `coast`) 100% unchanged:
+The 353-station audit (`HANDOFF-REBUILD.md`, B3) found this section's onshore specs (written 2026-11-13) on other kits' polygons: on the
+region store of 2026-11-29 none of their pixels is inside `the arch` (`rmwetfxp9qgeu`), and the ids they cited (`rmvcrookshore`,
+`rmvdoubledelta`) are deleted from the model (`tools/scale-model/model/src/51-region-store.js`). The offshore island stations
+(`confluence`, `dome`, `barrens`, `sound`, `coast`) are unchanged.
 
-### 17.1 Onshore Rift-Shoulder Provinces & `KSTRATA` Recipes (`core/terrain/35-core-strata.js`)
-1. **SW Onshore Terminus — `Crookshore` (`rmvcrookshore`, `X <= 156, Y = 470..712`):**
-   - **Tectonic & Impact Overprint:** The Arch's bounding horst faults come ashore along the windward western coast in en-echelon blue-black flood/rift-shoulder tholeiite headlands (**`arch-rift-basalt`**: `3–7 m` `colonnade` and hackly `entablature` tiers separated by brick-red baked `bolus` paleosols, with basal slickensided waxy green `serpentinite` shear coves), scalloped by two overlapping `18–26 km` radial secondary impact embayments (**`secondary-ejecta`**: `3–9 m` chaotic angular megablock breccia and glassy impact-melt ledges) at **`(89, 605)`** and **`(82, 678)`**.
-2. **NE Onshore Terminus — `Double Delta` (`rmvdoubledelta`, `X = 470..775, Y <= 176`, anchored at `518, 152`):**
-   - **Horst-Divided Twin Estuaries:** Where the northern outer-slope trunk rivers (`9101` *Ria River* / `9102` *Hām-Tsēk* Western Ocean distributary belt) meet the NE onshore horst of The Arch's dilational band at **`(518, 152)`**, a tilted **`arch-rift-basalt`** horst ridge splits the sediment plume into twin tide- and wave-reworked deltas (`Double Delta`), flanking brackish mangrove/reed channels with `40–90 m` columnar basalt gate-stacks.
+### 17.1 The two onshore termini
+1. **SW, Crookshore** (the twin ejecta bays and the sea-stack horst headland, 5.1 px `89, 605` and `95, 545`): both inside `drownlands`
+   (`rmwete7oza9d9`, 29.5 and 66.6 km in); the second bay, `82, 678`, inside `crookshore` (`rmw4wknusgc7h`). **Built as
+   `biomes/drownlands`:** `95, 545` is its `--station drowned`, and the high serpentinite horst skerry is its `--station skerry`
+   (`145, 495`). The design detail its plan lacked (the bays, the sea-stacks, the sea arch, the careening coves) moved to
+   `biomes/drownlands/PLAN.md` section 9, where the stacks are redrawn in the drownlands' coal-measure rock, not The Arch's basalt (the
+   owner, 2026-11-29: "change the stacks").
+2. **NE, Double Delta** (the Horst-Gate, `518, 152`): inside `Delta` (`rmwgux56yzw8l`). **Built as `biomes/doubledelta`** (its main
+   page, `--station bitumen`, `--station throat`). Its plan's section 2.2 overrides the basalt horst ridge and gate-stacks (no basalt inside
+   the delta bowl); The Arch's fault touches the delta only at its station 5, `lip` (`512, 160`).
 
-### 17.2 Showcase Station #15 — `Crookshore Twin Ejecta Bays & Sea-Stack Horsts`
-- **Canonical `5.1` Coordinates:** **`(89, 605)` & `(82, 678)`** (twin scalloped secondary-ejecta bays) with **`(95, 545)`** (northern basalt sea-stack horst headland & serpentinite shear cove; paired structurally at the NE end of The Arch with **`(518, 152)`** `Double Delta` basalt horst-gate).
-- **Elevation & Atmosphere:** **`0 m`** Western Ocean datum rising across `35–180 m` wave-battered sea cliffs and coastal benches (**`1.58–1.60 atm`**, `Cfb` / `Csb` high-energy westerlies surf coast exposed to Farside seamount swell).
-- **`KSTRATA` Binding:** **`arch-rift-basalt`** (`3–7 m` dark blue-black columnar basalt `colonnade` & `entablature` sea stacks, vivid brick-red baked `bolus` interbeds notched into sea caves, and dark green slickensided `serpentinite` fault-footwall ramps in the shear coves) juxtaposed across a sharp unconformity against **`secondary-ejecta`** (`3–9 m` chaotic polymictic boulder breccia & dark impact-melt headland collars framing the twin crescent bays at `89, 605` and `82, 678`).
-- **Camera Framing (`5.2 × 5.2 km` headland-and-bay cut):** Dramatic cliff-brow camera at `+68 m` on the central `secondary-ejecta` promontory between the twin bays looking NNW toward `(95, 545)`: ranks of `50–110 m` hexagonal `arch-rift-basalt` sea-stack horsts standing offshore in heavy `1.60 atm` white surf (`WATER.open` shore breakers + spray fog), a brick-red `bolus` sea-arch and waxy green `serpentinite` pebble cove with nephrite cobble bars and milky-blue Type-II seep pools in the foreground cleft, wind-sheared coastal araucarias and nickel-hoarder scrub gripping red lateritic cliff tops, and the volcanic steam plumes of The Arch's outer seamounts on the NNE sea horizon.
-- **Hydrology & Trade Tie-In:** Short fault-guided coastal cascades plunge directly off the `arch-rift-basalt` horst benches into the sheltered lee of the twin ejecta bays — providing the **only tsunami-baffled careening and watering coves** on the otherwise harborless `Crookshore` coast for **Farside / Farport** jade-and-nickel-leaf gatherers and the elusive **over-sea traders** (`LORE.md §6.19`) making landfall south of The Arch's axial sound.
+### 17.2 Showcase Station #15 (`Crookshore Twin Ejecta Bays & Sea-Stack Horsts`): retired here
+Its spec is `biomes/drownlands/PLAN.md` section 9; the `82, 678` bay is the Crook's ground (`biomes/crook/PLAN.md` 3.2, `crater`, `96, 676`).

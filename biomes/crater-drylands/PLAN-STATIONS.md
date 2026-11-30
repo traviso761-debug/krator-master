@@ -163,4 +163,5 @@ southern edge (Godstep's first, 30 m) with its face in KSTRATA's **tibasalt** be
 from the scale model's polygon.
 
 ### Scale-Model 5.1 Strata Note (`2026-11-13`)
-- **Lower Bench `carbonate-shelf` Binding:** Along the Ring Sea lee-shore transition (`Talon` `1026, 760` / `1026, 772`, `-1,500 to -1,150 m`) and the western `edge` / `salt` margin toward SW Bay, coastal and lower-wadi benches expose **`carbonate-shelf`** (`2–5 m` cream bioclastic limestone & marl beds), while interior kopjes represent differentiated impact-melt granophyre tors and southern steps expose **`tibasalt`**.
+- **Talon Coquina-Bluff moved (the owner, 2026-11-29: "rehome to hyperjungle"):** it is now `biomes/hyperjungle/PLAN-LANDS.md` section 9, station 5, at 5.1 px `1024, 764` in the savage hyperjungle (its old pixel, `1026, 760`, lay about 252 km east of this kit's polygon).
+- **Lower Bench `carbonate-shelf` Binding:** Along the western `edge` / `salt` margin toward SW Bay, coastal and lower-wadi benches expose **`carbonate-shelf`** (`2–5 m` cream bioclastic limestone & marl beds), while interior kopjes represent differentiated impact-melt granophyre tors and southern steps expose **`tibasalt`**.

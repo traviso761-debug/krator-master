@@ -387,3 +387,43 @@ if __name__ == '__main__':
 ### 8.4 `openworld/` 1:1 streaming (`core/world`) & Godot `4.7.2` parity
 - **`core/world` (`44c-world-coast.js`) binding:** When an `openworld/` cut streams over `rmwete7oza9d9`, `WORLD.H(x, z)` and `RES_GEO` (`ultramafic`, `nickel`, `coal` bytes) feed `DROWN_PHYS.nickelMangroveAt` and `bruciteStackAt` directly per `500 m` chunk (`KRAND.cell(worldSeed, ix, iz)`), while `kits/ringsea/` `arkChainedWard` (`89g`) and `arkSmelter` (`89d`) moorings query `DROWN_PHYS.tsunamiAt(...).arkEscapeOk` to pick `<= -80 m` graben rifts automatically.
 - **Godot `4.7.2` GDScript twin (`godot/krator/biome/drown_phys.gd`):** Because `40-biome-drown-phys.js` and `60-biome-drown-place.js` use strictly integer-hashed `KRAND` draws, explicit `x == null ? d : x` numeric defaults, and zero `THREE`/DOM globals, `node biomes/drownlands/tests/test-drown-phys.js --golden` emits `golden-drown-phys.json` vectors verified identically under `godot --headless --path godot --script res://krator/biome/drown_phys_test.gd`.
+
+---
+
+## 9. Carried from `biomes/arch/PLAN.md` section 17.2: the Crookshore bays and coal-measure sea-stacks (moved 2026-11-29, not built)
+
+The Arch's plan specified a "Showcase Station #15" on this kit's ground (the 353-station audit, `HANDOFF-REBUILD.md` B3); its pixels are
+`89, 605` (inside `drownlands`, 29.5 km in; water on the model, -95 m) and `95, 545` (this kit's station 3, `drowned`), with a twin bay at
+`82, 678` inside `crookshore` (the Crook's `crater` station, `96, 676`, is on that bay). **The Arch wrote the stacks in its own basalt;
+the owner (2026-11-29: "change the stacks") had them redrawn in the rock they stand on.** That rock, read 2026-11-29:
+- **the geology bake** (`kits/resources/data/geology.json`, the 2026-11-23 re-bake, 4 km cells): `95, 545` is `sedimentary`
+  (`coal = 203`, `clay = 54`, `stone = 60`); the shore cells round the bays (`100, 610`: `coal = 149`; `96, 676`: `coal = 165`) are
+  `sedimentary` too; `89, 605` and `82, 678` are sea. No `ultramafic`, `nickel`, `impactite` or basalt in any of them;
+- **this kit's station 3 as built** (`src/41-biome-drown-sites.js`, `src/84-host-ground.js`): `lithology: 'sedimentary'`,
+  `ultramaficByte: 0`, one formation, `drown-coal-measure` (-25 to +60 m), `jadeByte: 160`, the tsunami trimline at +47 m.
+
+So the headland is **coal measures**, and the stacks keep their part in the scene (the offshore ranks the camera looks across, the arch,
+the cove, the lee where the cascades fall) in that rock:
+
+- **Ground:** the two bays at `89, 605` and `82, 678`, their walls the same coal measures as the headland (the bake has no impactite
+  here, so the Arch's `secondary-ejecta` collar is dropped on this side; the `82, 678` bay's collar is the Crook's, `biomes/crook/PLAN.md`
+  3.2); at `95, 545` a sea-stack headland on the graben's edge and a fault cove where the station's eastern detachment gut meets the sea.
+- **Elevation and air:** `0 m` rising over wave-cut cliffs to the coast's benches (the model reads 234 m at `100, 610`), `1.59-1.60 atm`,
+  `Am` as station 3 (the Arch's `Cfb`/`Csb` dropped), a westerly surf coast exposed to the Farside seamount swell.
+- **`KSTRATA` (`drown-coal-measure`, as station 3):** the stacks are **cross-bedded buff sandstone pillars** standing on **grey estuarine
+  shale** with `0.8-1.6 m` **jet-black coal ledges** between: the sandstone beds hold up the stacks' caps and benches, the shale and
+  coal under them are cut back into notches and sea caves at the tide line (the way the Joggins and Fundy coal-measure cliffs fail), so
+  each stack is a stepped column on a narrowing waist. The stacks lean with the beds' dip (station 3's `dip`), never upright like
+  basalt columns.
+- **Camera (`5.2 x 5.2 km`):** a cliff-brow camera at `+68 m` on the promontory between the bays, looking NNW toward `95, 545`: ranks of
+  `30-60 m` sandstone stacks in white surf (`WATER.open` breakers and spray fog; shorter than the Arch's `50-110 m` basalt, as soft
+  coal measures stand), a **sandstone sea arch** opened along a coal seam, a shingle cove of sandstone and coal cobbles with **jade
+  cobbles** washed out of the station's bed (`jadeByte: 160`) and **rust-orange iron seeps** from the coal's pyrite in the foreground cleft
+  (in place of the Arch's milky-blue serpentinite seeps, which want ultramafic rock), the kit's coastal scrub on the cliff tops above the
+  +47 m trimline, the Arch's seamount steam on the NNE horizon.
+- **Water and trade:** short fault-guided cascades off the sandstone benches into the lee of the bays: the only tsunami-baffled careening
+  and watering coves on that harbourless coast, for the Farside / Farport jade gatherers and the over-sea traders (`LORE.md` 6.19)
+  landing south of The Arch's axial sound; the coal ledges at the cove are a bunkering bench like station 3's barge-coaling bench.
+- **Left open:** this plan's section 1 and stations 1, 2 and 4 still speak of ultramafic ground (`nickel = 180`) from an older bake; the
+  2026-11-23 bake reads the whole `drownlands` polygon as `sedimentary` (20% of its cells; the rest sea). That is the kit's to reconcile,
+  not this section's.

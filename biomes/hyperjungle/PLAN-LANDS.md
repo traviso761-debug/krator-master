@@ -294,10 +294,27 @@ High water and low water follow the world clock (core gap H7).
 | 2 | hyperjungle | `-savage` | near Mav's Refuge (752,477) | the 480 m forest, a bai with a herd, a cathedral fig, sky pitchers in the boughs |
 | 3 | hyperjungle | `-north` | near the Hexahedron (555,338), on the howl bamboo's way out of the Cut | howl-bamboo groves, watchers, bone giants at the edge |
 | 4 | hyperjungle | `-lake` | the lake's shore | várzea, moriche, sky lilies |
+| 5 | hyperjungle | `-talon` (proposed, not built) | savage hyperjungle's Ring Sea shore, **5.1 px 1024,764** (moved from crater-drylands, 2026-11-29; below) | Talon Coquina-Bluff: coquina and marl benches over the Ring Sea's lagoon shelf, the savage forest on the bluff above |
 | 1 | abyssal-savannah | `-serim` | se rim, between Talia and the laterite | the incense country and the copper flush |
 | 2 | abyssal-savannah | `-erim` | e rim near Fridon (755,601) | fire scale-trees, the post-burn cycad flush, ember spikes |
 | 3 | abyssal-savannah | `-north` | N's XV savannah | the blind grass under bone giants, bloodwood |
 | + | crater-drylands | `-south` | the patch | black mallee on the old flows; the three-way mix |
+
+**Station 5, Talon Coquina-Bluff** (re-homed here from `biomes/crater-drylands/PLAN-STATIONS.md`, the owner, 2026-11-29: "rehome to
+hyperjungle"). The 353-station audit found its old pixel, 5.1 px 1026,760, outside crater drylands (about 252 km east of
+`crater drylands N`) and 1.8 km outside this polygon. **The pin, 5.1 px 1024,764** (sky frame 752,434), is 9 km SSW of the old pixel and
+was checked 2026-11-29: inside `savage hyperjungle` (`rmvlg8eft26wg`, 4 km in), land at -1,422 m (about 1.91 atm) one pixel east of the
+Ring Sea's water (-1,503 m), `XA`, 2,243 mm, mean +33 °C; the geology bake (`kits/resources/data/geology.json`) reads `sedimentary`,
+`clay = 255`, `coal = 135`, `silica = 150`, `peat = 37`. The old secondary pixel (1026,772) lies outside every hyperjungle polygon and is
+dropped.
+- **Rock:** lower coastal benches and drowned river mouths cut `2-5 m` tabular cream coquina and pale marl ledges, bound to `KSTRATA`
+  **`carbonate-shelf`** (`core/terrain/35-core-strata.js`), as this kit's notes already bind the savage hyperjungle's Ring Sea coast
+  (`NOTES.md`, "Coastal `carbonate-shelf` Benches", Port Goto to Crescent). Upslope they step onto weathered **`tibasalt`** and the
+  ferrallitic clays the bake shows (`clay = 255`).
+- **What changed in the move:** the drylands' "dry wadi mouths" are wet river mouths here (XA, 2,243 mm), and the benches carry the
+  savage forest down to the shore instead of the drylands' scrub. The coquina, the marl and the `carbonate-shelf` binding are
+  unchanged. The bake has no `carbonate` province or `limestone` cells anywhere in this polygon, so the shelf is read off its
+  `sedimentary` coast, as `NOTES.md` reads it.
 
 ## 10. Textures
 

@@ -330,6 +330,11 @@ Every station coordinate `(px, py)` below has been directly sampled on `h.png`, 
   - Eastern half rises steeply from the `-2.5 to -10.6 m` `Suur-Neva` / `Ria Sound` channel (`618, 142`) across **`KSTRATA` `carbonate-shelf`** cream cherty-limestone bluffs (undercut at `0 m` by a `24 h` libration-tide notch crusted in **`visoroyster`** visors) up to `+41 m` stone slipway ledges and **`+68..+135 m` `loess`-capped tablelands**.
   - **The Tsunami Trimline made visible:** Below `+25..+38 m` (exposed to WNW funneling), the limestone slope is scrubbed clean of trees — carrying only `visoroysters`, `bellowsreeds`, and low `brainsponge` cushions in wet splash-hollows. Above `+38..+45 m`, lush woody **`nwlowlands` & `swlowlands` gallery forest** (sprawl oaks, camphor laurels, stone pines, bamboo, and terraced `tea` rows) crowns the safe bluffs!
   - Looking WSW (`250°`) from `+88 m` on the bluff brow: `KFAR` (`14 km`) stretches flat to the Western Ocean gleam across endless braided `chimneysponge` domes and `wildrice` channels, with `site:ria-sound` held clear on the `+72 m` upper terrace and seasonal sponge-drying racks & skiff-mooring stakes down at the `+2 m` cove foot (`?works=0`).
+- **Carried from `biomes/riavalley/PLAN.md` section 3, its `sound` station (moved here 2026-11-29; not yet on this page):** its pixel was
+  `658, 148`, the drowned dendritic ria confluence up the sound (inside `Arcflow`, `rmwetn7jqgm9g`, not a Ria Valley polygon), paired with
+  this bluff. What it had that this station lacks: the calm inner sound (`WATER.open`) meeting the `Rīwa-Wāta`'s golden-silt mixing front
+  (`WATER.plume`); `tea` **and citrus** on the loess terraces above the `>= +45 m` trimline; and in `site:ria-sound` the Low-Ria glazed-brick
+  water-gate and the *Uktena* Palace-Barge anchorage reserve (`kits/ringsea` `89i`), which replaced the retired Eternian junk-coaster draft.
 - **Preset views:** `overview`, `delta-vista`, `trimline-bluff`, `oyster-visor`, `ria-sound-site`, `skiff-cove`.
 
 ### 8.5 Station 5 (`lip`, `dist/doubledelta-lip.html`): Western Serpentinite Fault-Lip Contact Cove — `(512, 160)`
