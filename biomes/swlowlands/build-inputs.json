@@ -27,7 +27,7 @@
     "biomes/swbay/tex/bloom.albedo.webp": "32d3135fde8b802ca7b959e086fa4de92379915e64899f6ea1d2b3b17a8e5a79",
     "biomes/swbay/tex/moss.albedo.webp": "7e6f45ec671d113ba6d0efee52bea7807f626d558acd6320a3aa6f199f543ccc",
     "biomes/swbay/tex/needle.albedo.webp": "e1c483f294c4e65126490be7b091624cc99953939cdfb5f0de1f7138de21f0d6",
-    "biomes/swbay/tex/pack.json": "38811cfbe48c5a39c9d10a2ea64ca721803022cab7e36e9f27bda075b92419c8",
+    "biomes/swbay/tex/pack.json": "32a1408c2270708ec8bfa8cb2cab4feb7cf3af8b4551e3c82474663af44f2866",
     "biomes/swbay/tex/palmate.albedo.webp": "4888506094dcc9156e378b1b96806f27043b80a652d622786f3f3c647aec6c65",
     "biomes/swhighlands/src/50-biome-swhighlands-species.js": "c81196f13104efa0cf60a73a370c9a15e949059d7b0725b5ff5ffb4c964b8ca9",
     "biomes/swhighlands/src/55-biome-swhighlands-trees.js": "291d7f7daa3c0e172ecfb89b550c138b71aa595dd1442aab2f62e8d09e14ff3f",
@@ -218,14 +218,14 @@
    "outputs": {
     "biomes/swlowlands/dist/swlowlands.html": "09fa5a6f3f5fee9c39ef80b2a93fb4ba323c4e2f4a8354993f3b62511275622d",
     "biomes/swlowlands/dist/swlowlands.tex.nwlowlands.js": "55cf21bd613a8a2a35b5d57a0f387a642b0af37ea360fe700a4cf8a742d07587",
-    "biomes/swlowlands/dist/swlowlands.tex.swbay.js": "2810b84e52c9931dfa42d1049a63f189e0c8d2d4a4e285949320f4aa09752eb3",
+    "biomes/swlowlands/dist/swlowlands.tex.swbay.js": "e4bfcc088a7ba415c36ec9a34ff23bf539c76b2d63c79f87f3f8836056300a0d",
     "biomes/swlowlands/dist/swlowlands.tex.swhighlands.js": "d238b8f58d7903bf26ca443a71b1286608e6cf352d66d9a55bf98dfd103222fe",
     "biomes/swlowlands/dist/swlowlands.tex.swlowlands.js": "727683932625bd4a9817ae76829958d0bc2dd72a1e495520a8953e8b27488413"
    },
    "outputs_raw": {
     "biomes/swlowlands/dist/swlowlands.html": "09fa5a6f3f5fee9c39ef80b2a93fb4ba323c4e2f4a8354993f3b62511275622d",
     "biomes/swlowlands/dist/swlowlands.tex.nwlowlands.js": "55cf21bd613a8a2a35b5d57a0f387a642b0af37ea360fe700a4cf8a742d07587",
-    "biomes/swlowlands/dist/swlowlands.tex.swbay.js": "2810b84e52c9931dfa42d1049a63f189e0c8d2d4a4e285949320f4aa09752eb3",
+    "biomes/swlowlands/dist/swlowlands.tex.swbay.js": "e4bfcc088a7ba415c36ec9a34ff23bf539c76b2d63c79f87f3f8836056300a0d",
     "biomes/swlowlands/dist/swlowlands.tex.swhighlands.js": "d238b8f58d7903bf26ca443a71b1286608e6cf352d66d9a55bf98dfd103222fe",
     "biomes/swlowlands/dist/swlowlands.tex.swlowlands.js": "727683932625bd4a9817ae76829958d0bc2dd72a1e495520a8953e8b27488413"
    }
@@ -256,7 +256,7 @@
     "biomes/swbay/tex/bloom.albedo.webp": "32d3135fde8b802ca7b959e086fa4de92379915e64899f6ea1d2b3b17a8e5a79",
     "biomes/swbay/tex/moss.albedo.webp": "7e6f45ec671d113ba6d0efee52bea7807f626d558acd6320a3aa6f199f543ccc",
     "biomes/swbay/tex/needle.albedo.webp": "e1c483f294c4e65126490be7b091624cc99953939cdfb5f0de1f7138de21f0d6",
-    "biomes/swbay/tex/pack.json": "38811cfbe48c5a39c9d10a2ea64ca721803022cab7e36e9f27bda075b92419c8",
+    "biomes/swbay/tex/pack.json": "32a1408c2270708ec8bfa8cb2cab4feb7cf3af8b4551e3c82474663af44f2866",
     "biomes/swbay/tex/palmate.albedo.webp": "4888506094dcc9156e378b1b96806f27043b80a652d622786f3f3c647aec6c65",
     "biomes/swhighlands/src/50-biome-swhighlands-species.js": "c81196f13104efa0cf60a73a370c9a15e949059d7b0725b5ff5ffb4c964b8ca9",
     "biomes/swhighlands/src/55-biome-swhighlands-trees.js": "291d7f7daa3c0e172ecfb89b550c138b71aa595dd1442aab2f62e8d09e14ff3f",
@@ -449,14 +449,14 @@
    "outputs": {
     "biomes/swlowlands/dist/swlowlands-delta.html": "2573068195a4efc72849c1f2ba3220663f1476532afd0a2481ce35161a3b4b39",
     "biomes/swlowlands/dist/swlowlands-delta.tex.nwlowlands.js": "5598c294aab28e4ebe8898c09fe5120f23c05648c28df1404255490cc891e1a9",
-    "biomes/swlowlands/dist/swlowlands-delta.tex.swbay.js": "41fbf243b4b2cf75f304f8684266fff6f45ad16e296f925cccc7bf6f23e69e72",
+    "biomes/swlowlands/dist/swlowlands-delta.tex.swbay.js": "52062ddc5dd629c6569457774e0249319e41bc6c98d7256158dc404095f62307",
     "biomes/swlowlands/dist/swlowlands-delta.tex.swhighlands.js": "b34ad6157da752b7b81f3aee5ad5428bf5f785224ca7808a8930e76bbf85f644",
     "biomes/swlowlands/dist/swlowlands-delta.tex.swlowlands.js": "c0feb6ff45980486245f31bfafee6c603374bb3e8a63ba0dbe032b566b5e7871"
    },
    "outputs_raw": {
     "biomes/swlowlands/dist/swlowlands-delta.html": "2573068195a4efc72849c1f2ba3220663f1476532afd0a2481ce35161a3b4b39",
     "biomes/swlowlands/dist/swlowlands-delta.tex.nwlowlands.js": "5598c294aab28e4ebe8898c09fe5120f23c05648c28df1404255490cc891e1a9",
-    "biomes/swlowlands/dist/swlowlands-delta.tex.swbay.js": "41fbf243b4b2cf75f304f8684266fff6f45ad16e296f925cccc7bf6f23e69e72",
+    "biomes/swlowlands/dist/swlowlands-delta.tex.swbay.js": "52062ddc5dd629c6569457774e0249319e41bc6c98d7256158dc404095f62307",
     "biomes/swlowlands/dist/swlowlands-delta.tex.swhighlands.js": "b34ad6157da752b7b81f3aee5ad5428bf5f785224ca7808a8930e76bbf85f644",
     "biomes/swlowlands/dist/swlowlands-delta.tex.swlowlands.js": "c0feb6ff45980486245f31bfafee6c603374bb3e8a63ba0dbe032b566b5e7871"
    }
@@ -487,7 +487,7 @@
     "biomes/swbay/tex/bloom.albedo.webp": "32d3135fde8b802ca7b959e086fa4de92379915e64899f6ea1d2b3b17a8e5a79",
     "biomes/swbay/tex/moss.albedo.webp": "7e6f45ec671d113ba6d0efee52bea7807f626d558acd6320a3aa6f199f543ccc",
     "biomes/swbay/tex/needle.albedo.webp": "e1c483f294c4e65126490be7b091624cc99953939cdfb5f0de1f7138de21f0d6",
-    "biomes/swbay/tex/pack.json": "38811cfbe48c5a39c9d10a2ea64ca721803022cab7e36e9f27bda075b92419c8",
+    "biomes/swbay/tex/pack.json": "32a1408c2270708ec8bfa8cb2cab4feb7cf3af8b4551e3c82474663af44f2866",
     "biomes/swbay/tex/palmate.albedo.webp": "4888506094dcc9156e378b1b96806f27043b80a652d622786f3f3c647aec6c65",
     "biomes/swhighlands/src/50-biome-swhighlands-species.js": "c81196f13104efa0cf60a73a370c9a15e949059d7b0725b5ff5ffb4c964b8ca9",
     "biomes/swhighlands/src/55-biome-swhighlands-trees.js": "291d7f7daa3c0e172ecfb89b550c138b71aa595dd1442aab2f62e8d09e14ff3f",
@@ -680,14 +680,14 @@
    "outputs": {
     "biomes/swlowlands/dist/swlowlands-gorge.html": "fa5f171d4ef40a7026beb8f9c033ba8b08771b376c21f8a244a532d0ad707551",
     "biomes/swlowlands/dist/swlowlands-gorge.tex.nwlowlands.js": "97be03e1b981826934b7077c3a4d1fe4f46cfbd3e0c38c2787499ee807f841da",
-    "biomes/swlowlands/dist/swlowlands-gorge.tex.swbay.js": "00549fd7f7ea0e4b68e21e617facdea562a66d787fb687e2082a16d4ccbf597a",
+    "biomes/swlowlands/dist/swlowlands-gorge.tex.swbay.js": "5cc84e3de48f766185a52926babb07b1f195244c79132ef444be4759c32302e7",
     "biomes/swlowlands/dist/swlowlands-gorge.tex.swhighlands.js": "883a4fb5f5a1ec4e0b3365aef95da8b8be3cf55f71c215b62f9cade796736244",
     "biomes/swlowlands/dist/swlowlands-gorge.tex.swlowlands.js": "14aa1e58ecf37cac845b068e1b3f2fac48918d9acaf8aeaf7189a87893bff0a1"
    },
    "outputs_raw": {
     "biomes/swlowlands/dist/swlowlands-gorge.html": "fa5f171d4ef40a7026beb8f9c033ba8b08771b376c21f8a244a532d0ad707551",
     "biomes/swlowlands/dist/swlowlands-gorge.tex.nwlowlands.js": "97be03e1b981826934b7077c3a4d1fe4f46cfbd3e0c38c2787499ee807f841da",
-    "biomes/swlowlands/dist/swlowlands-gorge.tex.swbay.js": "00549fd7f7ea0e4b68e21e617facdea562a66d787fb687e2082a16d4ccbf597a",
+    "biomes/swlowlands/dist/swlowlands-gorge.tex.swbay.js": "5cc84e3de48f766185a52926babb07b1f195244c79132ef444be4759c32302e7",
     "biomes/swlowlands/dist/swlowlands-gorge.tex.swhighlands.js": "883a4fb5f5a1ec4e0b3365aef95da8b8be3cf55f71c215b62f9cade796736244",
     "biomes/swlowlands/dist/swlowlands-gorge.tex.swlowlands.js": "14aa1e58ecf37cac845b068e1b3f2fac48918d9acaf8aeaf7189a87893bff0a1"
    }

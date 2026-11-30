@@ -245,7 +245,7 @@
     "biomes/swbay/tex/leaflet.albedo.webp": "7f8caaecbb9f6dc09c3c2f3c9c8b1e06a0569857d77d058931e9f3339d2d26e8",
     "biomes/swbay/tex/moss.albedo.webp": "7e6f45ec671d113ba6d0efee52bea7807f626d558acd6320a3aa6f199f543ccc",
     "biomes/swbay/tex/needle.albedo.webp": "e1c483f294c4e65126490be7b091624cc99953939cdfb5f0de1f7138de21f0d6",
-    "biomes/swbay/tex/pack.json": "38811cfbe48c5a39c9d10a2ea64ca721803022cab7e36e9f27bda075b92419c8",
+    "biomes/swbay/tex/pack.json": "32a1408c2270708ec8bfa8cb2cab4feb7cf3af8b4551e3c82474663af44f2866",
     "biomes/swbay/tex/paddle.albedo.webp": "05e54c4831b4b62439052ba2a00fff76ed372beb222da4a0d2ce7e4ebd4418c7",
     "biomes/swbay/tex/palmate.albedo.webp": "4888506094dcc9156e378b1b96806f27043b80a652d622786f3f3c647aec6c65",
     "biomes/swbay/tex/prism.albedo.webp": "536f61a0fd19093d881ed893e7c2738582b1f5c19afa0dbba85fbf4eec7f7d87",
@@ -359,10 +359,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "9f5e9160d3ecefb1893d01d8d25466d926211a556b1ae7b12fc1394cd31cf7bb"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "f1d5484a7d127a22f18db128de025f659bea0d6a00db0edfe9a2a58193034087"
    },
    "outputs_raw": {
-    "biomes/crater-drylands/dist/crater-drylands-edge.html": "9f5e9160d3ecefb1893d01d8d25466d926211a556b1ae7b12fc1394cd31cf7bb"
+    "biomes/crater-drylands/dist/crater-drylands-edge.html": "f1d5484a7d127a22f18db128de025f659bea0d6a00db0edfe9a2a58193034087"
    }
   },
   "build.py --station salt": {

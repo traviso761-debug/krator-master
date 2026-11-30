@@ -612,6 +612,12 @@
   },
   "bloom": {
    "lib": "card.flower.bloom",
+   "cell": [
+    0.495,
+    0.022,
+    0.97,
+    0.976
+   ],
    "scale": [
     1,
     1
