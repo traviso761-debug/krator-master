@@ -1,0 +1,1336 @@
+{
+ "model": "5.1",
+ "note": "2 km cells; see the module docstring",
+ "sites": {
+  "jabal": {
+   "name": "Jabal",
+   "id": "sa5o6dvjdv",
+   "px": [
+    1225,
+    1149
+   ],
+   "elev_m": -1206,
+   "atm": 1.86,
+   "slope_m_km": 9.4,
+   "slope_med10": 12.6,
+   "aspect": 45,
+   "aspect_c": "NE",
+   "relief": {
+    "5": 87,
+    "10": 178,
+    "20": 657
+   },
+   "e10": [
+    -1223,
+    -1045
+   ],
+   "e20": [
+    -1223,
+    -566
+   ],
+   "rain_mm": 533,
+   "t_mean": 29.0,
+   "t_warm": 39.0,
+   "t_cold": 19.0,
+   "t_high": 47.0,
+   "climate": "BSh",
+   "high5": {
+    "m": -1145,
+    "dm": 61,
+    "km": 4.5,
+    "bearing": 207
+   },
+   "enclosed_of_24": 10,
+   "water": {
+    "km": 17.2,
+    "level_m": -1158,
+    "bearing": 324
+   },
+   "basin": null,
+   "rivers": [
+    {
+     "id": "r871",
+     "name": "Brk Ǧbl",
+     "kind": "river",
+     "perennial": true,
+     "km": 4.4,
+     "q_m3s": 20.9,
+     "bed_m": -1217,
+     "q_mouth": 20.9,
+     "to": "Rvr Ḥmm",
+     "at": [
+      1227.2,
+      1149.2
+     ]
+    },
+    {
+     "id": "r037",
+     "name": "Rvr Ḥmm",
+     "kind": "river",
+     "perennial": true,
+     "km": 5.7,
+     "q_m3s": 119.7,
+     "bed_m": -1223,
+     "q_mouth": 120.1,
+     "to": "lake -1158 m",
+     "at": [
+      1227.2,
+      1147.2
+     ]
+    },
+    {
+     "id": "r637",
+     "name": "Wādī al-Jabal",
+     "kind": "wadi",
+     "perennial": false,
+     "km": 26.2,
+     "q_m3s": 7.4,
+     "bed_m": -412,
+     "q_mouth": 7.4,
+     "to": "ends dry",
+     "at": [
+      1235.2,
+      1157.2
+     ]
+    }
+   ],
+   "roads": [],
+   "rings": {
+    "20": {
+     "arable_km2": 892,
+     "grazing_km2": 180,
+     "flat_km2": 612,
+     "arable_in_cut_km2": 892,
+     "sabkha_km2": 180,
+     "outside_cut_km2": 0
+    },
+    "30": {
+     "arable_km2": 1644,
+     "grazing_km2": 880,
+     "flat_km2": 1072,
+     "arable_in_cut_km2": 1644,
+     "sabkha_km2": 264,
+     "outside_cut_km2": 0
+    }
+   },
+   "flood": {
+    "pin_km2": 3388,
+    "within3_km2": 3564
+   },
+   "gentle": {
+    "km": 0.0,
+    "bearing": 0,
+    "elev_m": -1206
+   },
+   "polygon": [
+    "the bowl"
+   ],
+   "dry_above_lake_20km_km2": 856,
+   "dry_above_m1100_20km_km2": 604
+  },
+  "mantis": {
+   "name": "Mantis",
+   "id": "slw9dufqfs",
+   "px": [
+    1113,
+    1164
+   ],
+   "elev_m": -978,
+   "atm": 1.81,
+   "slope_m_km": 36.7,
+   "slope_med10": 21.3,
+   "aspect": 275,
+   "aspect_c": "W",
+   "relief": {
+    "5": 258,
+    "10": 333,
+    "20": 470
+   },
+   "e10": [
+    -1143,
+    -810
+   ],
+   "e20": [
+    -1144,
+    -674
+   ],
+   "rain_mm": 1553,
+   "t_mean": 28.0,
+   "t_warm": 34.0,
+   "t_cold": 22.0,
+   "t_high": 39.0,
+   "climate": "Am",
+   "high5": {
+    "m": -871,
+    "dm": 107,
+    "km": 4.5,
+    "bearing": 117
+   },
+   "enclosed_of_24": 9,
+   "water": {
+    "km": 2.0,
+    "level_m": -1071,
+    "bearing": 270
+   },
+   "basin": {
+    "km": 9.6,
+    "level_m": -1071,
+    "km2": 176,
+    "kind": "lake",
+    "climate": "Aw"
+   },
+   "rivers": [
+    {
+     "id": "r050",
+     "name": "Rvr Bḥr",
+     "kind": "river",
+     "perennial": true,
+     "km": 53.3,
+     "q_m3s": 26.2,
+     "bed_m": -914,
+     "q_mouth": 87.6,
+     "to": "lake -1158 m",
+     "at": [
+      1137.3,
+      1174.8
+     ]
+    },
+    {
+     "id": "r608",
+     "name": "Guli Guaita",
+     "kind": "wadi",
+     "perennial": false,
+     "km": 77.9,
+     "q_m3s": 0.3,
+     "bed_m": -1133,
+     "q_mouth": 0.3,
+     "to": "lake -1158 m",
+     "at": [
+      1111.1,
+      1125.1
+     ]
+    },
+    {
+     "id": "r151",
+     "name": "Brk Qmr",
+     "kind": "river",
+     "perennial": true,
+     "km": 78.2,
+     "q_m3s": 32.0,
+     "bed_m": -1104,
+     "q_mouth": 32.0,
+     "to": "lake -1158 m",
+     "at": [
+      1151.1,
+      1155.2
+     ]
+    }
+   ],
+   "roads": [
+    {
+     "id": "izani.0.6",
+     "name": "Izani highway: Arcbeam to Mantis",
+     "km": 2.0,
+     "gates": [
+      166
+     ],
+     "form": [
+      "causeway",
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    },
+    {
+     "id": "izani.4.6",
+     "name": "Izani highway: Iziz to Mantis",
+     "km": 2.0,
+     "gates": [
+      166
+     ],
+     "form": [
+      "causeway",
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    },
+    {
+     "id": "yuni.mantis",
+     "name": "Yuni's highway to Mantis",
+     "km": 2.0,
+     "gates": [
+      90
+     ],
+     "form": [
+      "causeway",
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    },
+    {
+     "id": "izani.mantis-bowl",
+     "name": "Izani road: Mantis to the Bowl arcology",
+     "km": 2.0,
+     "gates": [
+      166
+     ],
+     "form": [
+      "causeway",
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    }
+   ],
+   "rings": {
+    "20": {
+     "arable_km2": 904,
+     "grazing_km2": 92,
+     "flat_km2": 516,
+     "arable_in_cut_km2": 904,
+     "sabkha_km2": 4,
+     "outside_cut_km2": 0
+    },
+    "30": {
+     "arable_km2": 2100,
+     "grazing_km2": 216,
+     "flat_km2": 1416,
+     "arable_in_cut_km2": 2100,
+     "sabkha_km2": 4,
+     "outside_cut_km2": 0
+    }
+   },
+   "flood": {
+    "pin_km2": 16,
+    "within3_km2": 28
+   },
+   "gentle": {
+    "km": 0.0,
+    "bearing": 0,
+    "elev_m": -978
+   },
+   "polygon": [
+    "the bowl"
+   ]
+  },
+  "solta": {
+   "name": "Solta",
+   "id": "s0zgu7u6yb",
+   "px": [
+    1169,
+    1150
+   ],
+   "elev_m": -1115,
+   "atm": 1.84,
+   "slope_m_km": 11.7,
+   "slope_med10": 9.5,
+   "aspect": 193,
+   "aspect_c": "SSW",
+   "relief": {
+    "5": 80,
+    "10": 114,
+    "20": 295
+   },
+   "e10": [
+    -1183,
+    -1068
+   ],
+   "e20": [
+    -1230,
+    -935
+   ],
+   "rain_mm": 659,
+   "t_mean": 29.0,
+   "t_warm": 38.0,
+   "t_cold": 19.0,
+   "t_high": 46.0,
+   "climate": "BSh",
+   "high5": {
+    "m": -1074,
+    "dm": 41,
+    "km": 4.5,
+    "bearing": 63
+   },
+   "enclosed_of_24": 0,
+   "water": {
+    "km": 7.2,
+    "level_m": -1158,
+    "bearing": 304
+   },
+   "basin": {
+    "km": 47.2,
+    "level_m": -1158,
+    "km2": 3129,
+    "kind": "salt lake",
+    "climate": "BWh"
+   },
+   "rivers": [
+    {
+     "id": "r172",
+     "name": "Rvr Ḥdd",
+     "kind": "river",
+     "perennial": true,
+     "km": 20.5,
+     "q_m3s": 27.6,
+     "bed_m": -1137,
+     "q_mouth": 27.6,
+     "to": "lake -1158 m",
+     "at": [
+      1179.2,
+      1149.2
+     ]
+    },
+    {
+     "id": "r151",
+     "name": "Brk Qmr",
+     "kind": "river",
+     "perennial": true,
+     "km": 23.7,
+     "q_m3s": 31.7,
+     "bed_m": -1094,
+     "q_mouth": 32.0,
+     "to": "lake -1158 m",
+     "at": [
+      1165.2,
+      1161.2
+     ]
+    },
+    {
+     "id": "r772",
+     "name": "Gl Bḥr",
+     "kind": "wadi",
+     "perennial": false,
+     "km": 26.9,
+     "q_m3s": 0.9,
+     "bed_m": -1117,
+     "q_mouth": 0.9,
+     "to": "lake -1158 m",
+     "at": [
+      1173.2,
+      1137.2
+     ]
+    }
+   ],
+   "roads": [
+    {
+     "id": "yuni.mantis",
+     "name": "Yuni's highway to Mantis",
+     "km": 2.0,
+     "gates": [
+      90,
+      270
+     ],
+     "form": [
+      "causeway",
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    }
+   ],
+   "rings": {
+    "20": {
+     "arable_km2": 588,
+     "grazing_km2": 0,
+     "flat_km2": 844,
+     "arable_in_cut_km2": 588,
+     "sabkha_km2": 336,
+     "outside_cut_km2": 0
+    },
+    "30": {
+     "arable_km2": 1632,
+     "grazing_km2": 80,
+     "flat_km2": 1688,
+     "arable_in_cut_km2": 1632,
+     "sabkha_km2": 472,
+     "outside_cut_km2": 0
+    }
+   },
+   "flood": {
+    "pin_km2": 12,
+    "within3_km2": 48
+   },
+   "gentle": {
+    "km": 2.0,
+    "bearing": 0,
+    "elev_m": -1093
+   },
+   "polygon": [
+    "the bowl"
+   ]
+  },
+  "eidolon": {
+   "name": "Eidolon",
+   "id": "skz25tuq0w",
+   "px": [
+    1016,
+    1058
+   ],
+   "elev_m": 2119,
+   "atm": 1.23,
+   "slope_m_km": 5.6,
+   "slope_med10": 7.1,
+   "aspect": 188,
+   "aspect_c": "S",
+   "relief": {
+    "5": 65,
+    "10": 152,
+    "20": 718
+   },
+   "e10": [
+    2024,
+    2176
+   ],
+   "e20": [
+    1857,
+    2574
+   ],
+   "rain_mm": 847,
+   "t_mean": 12.0,
+   "t_warm": 22.0,
+   "t_cold": 2.0,
+   "t_high": 29.0,
+   "climate": "Cfa",
+   "high5": {
+    "m": 2145,
+    "dm": 26,
+    "km": 4.5,
+    "bearing": 27
+   },
+   "enclosed_of_24": 0,
+   "water": {
+    "km": 134.8,
+    "level_m": -1068,
+    "bearing": 145
+   },
+   "basin": null,
+   "rivers": [
+    {
+     "id": "r056",
+     "name": "Rrivar Loña",
+     "kind": "river",
+     "perennial": true,
+     "km": 22.1,
+     "q_m3s": 12.7,
+     "bed_m": 2066,
+     "q_mouth": 73.9,
+     "to": "lake -1499 m",
+     "at": [
+      1017.0,
+      1047.0
+     ]
+    },
+    {
+     "id": "r271",
+     "name": "Bruk cedra",
+     "kind": "river",
+     "perennial": true,
+     "km": 43.0,
+     "q_m3s": 10.0,
+     "bed_m": 1292,
+     "q_mouth": 10.6,
+     "to": "lake -1068 m",
+     "at": [
+      1029.0,
+      1075.1
+     ]
+    },
+    {
+     "id": "r194",
+     "name": "Rrivar Stona",
+     "kind": "river",
+     "perennial": true,
+     "km": 52.9,
+     "q_m3s": 10.6,
+     "bed_m": 1013,
+     "q_mouth": 21.1,
+     "to": "lake -1499 m",
+     "at": [
+      1002.9,
+      1035.0
+     ]
+    }
+   ],
+   "roads": [
+    {
+     "id": "r.skz25tuq0w.tbd.bowl",
+     "name": "Arcbeam to Parabola",
+     "km": 0.0,
+     "gates": [
+      180
+     ],
+     "form": [
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    },
+    {
+     "id": "r.skz25tuq0w.sxxrgmrk8c",
+     "name": "Arcbeam to Iziz",
+     "km": 0.0,
+     "gates": [
+      315
+     ],
+     "form": [
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    },
+    {
+     "id": "r.skz25tuq0w.ss0il0ejb7",
+     "name": "Arcbeam to Yuni",
+     "km": 0.0,
+     "gates": [
+      135
+     ],
+     "form": [
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    },
+    {
+     "id": "izani.0.6",
+     "name": "Izani highway: Arcbeam to Mantis",
+     "km": 0.0,
+     "gates": [
+      135
+     ],
+     "form": [
+      "causeway",
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    },
+    {
+     "id": "izani.4.6",
+     "name": "Izani highway: Iziz to Mantis",
+     "km": 4.0,
+     "gates": [
+      297,
+      153
+     ],
+     "form": [
+      "causeway",
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    }
+   ],
+   "rings": {
+    "20": {
+     "arable_km2": 1100,
+     "grazing_km2": 168,
+     "flat_km2": 1080,
+     "arable_in_cut_km2": 892,
+     "sabkha_km2": 0,
+     "outside_cut_km2": 276
+    },
+    "30": {
+     "arable_km2": 2172,
+     "grazing_km2": 664,
+     "flat_km2": 1584,
+     "arable_in_cut_km2": 1480,
+     "sabkha_km2": 0,
+     "outside_cut_km2": 864
+    }
+   },
+   "flood": {
+    "pin_km2": 16,
+    "within3_km2": 24
+   },
+   "gentle": {
+    "km": 0.0,
+    "bearing": 0,
+    "elev_m": 2119
+   },
+   "polygon": [
+    "the bowl"
+   ]
+  },
+  "parabola": {
+   "name": "Parabola",
+   "id": "scyeauyek7",
+   "px": [
+    970,
+    1186
+   ],
+   "elev_m": 1716,
+   "atm": 1.29,
+   "slope_m_km": 181.5,
+   "slope_med10": 184.3,
+   "aspect": 10,
+   "aspect_c": "N",
+   "relief": {
+    "5": 1816,
+    "10": 3537,
+    "20": 5434
+   },
+   "e10": [
+    17,
+    3554
+   ],
+   "e20": [
+    -705,
+    4729
+   ],
+   "rain_mm": 314,
+   "t_mean": 15.0,
+   "t_warm": 26.0,
+   "t_cold": 4.0,
+   "t_high": 35.0,
+   "climate": "BSk",
+   "high5": {
+    "m": 2514,
+    "dm": 798,
+    "km": 4.5,
+    "bearing": 207
+   },
+   "enclosed_of_24": 12,
+   "water": {
+    "km": 84.9,
+    "level_m": -1225,
+    "bearing": 45
+   },
+   "basin": null,
+   "rivers": [
+    {
+     "id": "r437",
+     "name": "Guli pina",
+     "kind": "wadi",
+     "perennial": false,
+     "km": 42.9,
+     "q_m3s": 0.2,
+     "bed_m": -1074,
+     "q_mouth": 0.3,
+     "to": "ends dry",
+     "at": [
+      956.9,
+      1169.0
+     ]
+    },
+    {
+     "id": "r830",
+     "name": "Guli Caulda",
+     "kind": "wadi",
+     "perennial": false,
+     "km": 49.2,
+     "q_m3s": 0.0,
+     "bed_m": -1097,
+     "q_mouth": 0.0,
+     "to": "Guli pina",
+     "at": [
+      956.9,
+      1165.2
+     ]
+    },
+    {
+     "id": "r745",
+     "name": "Guli Stona",
+     "kind": "wadi",
+     "perennial": false,
+     "km": 50.0,
+     "q_m3s": 0.0,
+     "bed_m": -1203,
+     "q_mouth": 0.0,
+     "to": "ends dry",
+     "at": [
+      966.9,
+      1161.2
+     ]
+    }
+   ],
+   "roads": [
+    {
+     "id": "rift.bowl.stair-bowl-arcology",
+     "name": "Possible: the Rift line on from Stair (12) to Parabola (13), by the Godsgate",
+     "km": 0.0,
+     "gates": [
+      90
+     ],
+     "form": [
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    },
+    {
+     "id": "r.skz25tuq0w.tbd.bowl",
+     "name": "Arcbeam to Parabola",
+     "km": 0.0,
+     "gates": [
+      63
+     ],
+     "form": [
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    },
+    {
+     "id": "izani.mantis-bowl",
+     "name": "Izani road: Mantis to the Bowl arcology",
+     "km": 0.0,
+     "gates": [
+      90
+     ],
+     "form": [
+      "causeway",
+      "cut",
+      "fill",
+      "open",
+      "tunnel",
+      "viaduct"
+     ]
+    }
+   ],
+   "rings": {
+    "20": {
+     "arable_km2": 8,
+     "grazing_km2": 1048,
+     "flat_km2": 0,
+     "arable_in_cut_km2": 8,
+     "sabkha_km2": 0,
+     "outside_cut_km2": 556
+    },
+    "30": {
+     "arable_km2": 64,
+     "grazing_km2": 1940,
+     "flat_km2": 232,
+     "arable_in_cut_km2": 64,
+     "sabkha_km2": 0,
+     "outside_cut_km2": 1300
+    }
+   },
+   "flood": {
+    "pin_km2": 88,
+    "within3_km2": 92
+   },
+   "gentle": {
+    "km": 18.4,
+    "bearing": 13,
+    "elev_m": -662
+   },
+   "polygon": [
+    "the bowl"
+   ]
+  },
+  "esper": {
+   "name": "Esper",
+   "id": "sq11desertw7",
+   "px": [
+    1042,
+    1083
+   ],
+   "elev_m": 895,
+   "atm": 1.43,
+   "slope_m_km": 26.2,
+   "slope_med10": 28.5,
+   "aspect": 151,
+   "aspect_c": "SSE",
+   "relief": {
+    "5": 266,
+    "10": 597,
+    "20": 1332
+   },
+   "e10": [
+    561,
+    1158
+   ],
+   "e20": [
+    145,
+    1477
+   ],
+   "rain_mm": 345,
+   "t_mean": 19.0,
+   "t_warm": 28.0,
+   "t_cold": 10.0,
+   "t_high": 37.0,
+   "climate": "BSh",
+   "high5": {
+    "m": 1008,
+    "dm": 112,
+    "km": 4.5,
+    "bearing": 333
+   },
+   "enclosed_of_24": 8,
+   "water": {
+    "km": 65.4,
+    "level_m": -1068,
+    "bearing": 157
+   },
+   "basin": null,
+   "rivers": [
+    {
+     "id": "r271",
+     "name": "Bruk cedra",
+     "kind": "river",
+     "perennial": true,
+     "km": 10.2,
+     "q_m3s": 10.4,
+     "bed_m": 664,
+     "q_mouth": 10.6,
+     "to": "lake -1068 m",
+     "at": [
+      1039.0,
+      1087.1
+     ]
+    },
+    {
+     "id": "r614",
+     "name": "Guli airon",
+     "kind": "wadi",
+     "perennial": false,
+     "km": 39.5,
+     "q_m3s": 0.5,
+     "bed_m": -605,
+     "q_mouth": 0.5,
+     "to": "ends dry",
+     "at": [
+      1059.0,
+      1093.1
+     ]
+    },
+    {
+     "id": "r618",
+     "name": "Guli taur",
+     "kind": "wadi",
+     "perennial": false,
+     "km": 65.0,
+     "q_m3s": 0.0,
+     "bed_m": -1061,
+     "q_mouth": 0.0,
+     "to": "lake -1068 m",
+     "at": [
+      1047.0,
+      1115.1
+     ]
+    }
+   ],
+   "roads": [],
+   "rings": {
+    "20": {
+     "arable_km2": 1020,
+     "grazing_km2": 248,
+     "flat_km2": 72,
+     "arable_in_cut_km2": 1020,
+     "sabkha_km2": 0,
+     "outside_cut_km2": 0
+    },
+    "30": {
+     "arable_km2": 1620,
+     "grazing_km2": 1216,
+     "flat_km2": 124,
+     "arable_in_cut_km2": 1620,
+     "sabkha_km2": 0,
+     "outside_cut_km2": 0
+    }
+   },
+   "flood": {
+    "pin_km2": 8,
+    "within3_km2": 164
+   },
+   "gentle": {
+    "km": 0.0,
+    "bearing": 0,
+    "elev_m": 895
+   },
+   "polygon": [
+    "the bowl"
+   ]
+  }
+ },
+ "lanes": {
+  "trade.solta.jabal": {
+   "km": 131.1,
+   "straight_km": 112.0,
+   "z_max": -1004,
+   "z_min": -1206,
+   "climb": 303,
+   "grade_p95": 1.2,
+   "grade_max": 1.6,
+   "on_road": 0.4,
+   "tune_km": 140.0,
+   "tune_days": 4.7,
+   "ground_days": 4.4
+  },
+  "trade.jabal.mantis": {
+   "km": 254.7,
+   "straight_km": 226.0,
+   "z_max": -717,
+   "z_min": -1206,
+   "climb": 883,
+   "grade_p95": 1.9,
+   "grade_max": 2.6,
+   "on_road": 0.45,
+   "tune_km": 282.5,
+   "tune_days": 9.4,
+   "ground_days": 8.5
+  },
+  "trade.esper.arcology": {
+   "km": 72.7,
+   "straight_km": 72.1,
+   "z_max": 2119,
+   "z_min": 895,
+   "climb": 1252,
+   "grade_p95": 2.7,
+   "grade_max": 3.1,
+   "on_road": 0.26,
+   "tune_km": 90.1,
+   "tune_days": 3.0,
+   "ground_days": 2.4
+  },
+  "trade.solta.arcology": {
+   "km": 508.3,
+   "straight_km": 357.1,
+   "z_max": 2119,
+   "z_min": -1250,
+   "climb": 4751,
+   "grade_p95": 4.3,
+   "grade_max": 7.0,
+   "on_road": 0.5,
+   "tune_km": 446.4,
+   "tune_days": 14.9,
+   "ground_days": 16.9
+  },
+  "trade.parabola.arcology": {
+   "km": 321.8,
+   "straight_km": 272.0,
+   "z_max": 2119,
+   "z_min": -1170,
+   "climb": 3345,
+   "grade_p95": 4.9,
+   "grade_max": 6.8,
+   "on_road": 0.5,
+   "tune_km": 340.0,
+   "tune_days": 11.3,
+   "ground_days": 10.7
+  }
+ },
+ "bands": [
+  {
+   "key": "ghubar",
+   "name": "the Bani Ghubar",
+   "home": {
+    "px": [
+     1199,
+     1122
+    ],
+    "elev_m": -360,
+    "slope": 67.0,
+    "rain": 298,
+    "t_warm": 35.0,
+    "graze10": 1.0,
+    "km_jabal": 75,
+    "water": false,
+    "polygon": [
+     "the bowl"
+    ]
+   },
+   "summer": {
+    "km": 74,
+    "px": [
+     1236,
+     1121
+    ],
+    "elev_m": 1794,
+    "slope": 71.6,
+    "rain": 251,
+    "t_warm": 26.0,
+    "graze10": 1.0,
+    "km_jabal": 60,
+    "water": false,
+    "polygon": [
+     "the bowl"
+    ]
+   },
+   "declared": {
+    "key": "ghubar",
+    "name": "the Bani Ghubar",
+    "px": [
+     1198,
+     1120
+    ],
+    "elev_m": -121,
+    "slope": 62.5,
+    "rain": 298,
+    "t_warm": 34.0,
+    "graze10": 1.0,
+    "km_jabal": 79,
+    "water": false,
+    "polygon": [
+     "the bowl"
+    ]
+   },
+   "to_summer": {
+    "km": 78.1,
+    "straight_km": 74.0,
+    "z_max": 1794,
+    "z_min": -360,
+    "climb": 2256,
+    "grade_p95": 6.3,
+    "grade_max": 6.9,
+    "on_road": 0.03
+   },
+   "to_jabal": {
+    "km": 81.4,
+    "straight_km": 75.0,
+    "z_max": -360,
+    "z_min": -1206,
+    "climb": 32,
+    "grade_p95": 3.4,
+    "grade_max": 4.8,
+    "on_road": 0.03
+   }
+  },
+  {
+   "key": "sabkha",
+   "name": "the Bani Sabkha",
+   "home": {
+    "px": [
+     1188,
+     1155
+    ],
+    "elev_m": -980,
+    "slope": 17.7,
+    "rain": 612,
+    "t_warm": 37.0,
+    "graze10": 1.0,
+    "km_jabal": 75,
+    "water": true,
+    "polygon": [
+     "the bowl"
+    ]
+   },
+   "summer": {
+    "km": 45,
+    "px": [
+     1196,
+     1176
+    ],
+    "elev_m": 1516,
+    "slope": 119.0,
+    "rain": 1302,
+    "t_warm": 27.0,
+    "graze10": 1.0,
+    "km_jabal": 79,
+    "water": false,
+    "polygon": [
+     "the bowl"
+    ]
+   },
+   "declared": {
+    "key": "sabkha",
+    "name": "the Bani Sabkha",
+    "px": [
+     1252,
+     1176
+    ],
+    "elev_m": 4522,
+    "slope": 20.5,
+    "rain": 173,
+    "t_warm": 12.0,
+    "graze10": 0.0,
+    "km_jabal": 76,
+    "water": false,
+    "polygon": []
+   },
+   "to_summer": {
+    "km": 67.7,
+    "straight_km": 44.9,
+    "z_max": 1516,
+    "z_min": -980,
+    "climb": 2554,
+    "grade_p95": 7.1,
+    "grade_max": 7.5,
+    "on_road": 0.0
+   },
+   "to_jabal": {
+    "km": 79.0,
+    "straight_km": 75.0,
+    "z_max": -686,
+    "z_min": -1206,
+    "climb": 362,
+    "grade_p95": 3.6,
+    "grade_max": 3.8,
+    "on_road": 0.0
+   }
+  },
+  {
+   "key": "rakhm",
+   "name": "the Bani Rakhm",
+   "home": {
+    "px": [
+     1172,
+     1167
+    ],
+    "elev_m": -938,
+    "slope": 45.9,
+    "rain": 863,
+    "t_warm": 38.0,
+    "graze10": 1.0,
+    "km_jabal": 112,
+    "water": true,
+    "polygon": [
+     "the bowl"
+    ]
+   },
+   "summer": {
+    "km": 28,
+    "px": [
+     1181,
+     1178
+    ],
+    "elev_m": 995,
+    "slope": 140.4,
+    "rain": 1427,
+    "t_warm": 29.0,
+    "graze10": 1.0,
+    "km_jabal": 105,
+    "water": false,
+    "polygon": [
+     "the bowl"
+    ]
+   },
+   "declared": {
+    "key": "rakhm",
+    "name": "the Bani Rakhm",
+    "px": [
+     1210,
+     1190
+    ],
+    "elev_m": 4526,
+    "slope": 52.5,
+    "rain": 267,
+    "t_warm": 12.0,
+    "graze10": 0.0,
+    "km_jabal": 87,
+    "water": false,
+    "polygon": []
+   },
+   "to_summer": {
+    "km": 42.6,
+    "straight_km": 28.4,
+    "z_max": 995,
+    "z_min": -938,
+    "climb": 1933,
+    "grade_p95": 6.9,
+    "grade_max": 7.2,
+    "on_road": 0.0
+   },
+   "to_jabal": {
+    "km": 120.9,
+    "straight_km": 111.9,
+    "z_max": -771,
+    "z_min": -1206,
+    "climb": 394,
+    "grade_p95": 2.1,
+    "grade_max": 2.7,
+    "on_road": 0.0
+   }
+  },
+  {
+   "key": "thalj",
+   "name": "the Bani Thalj",
+   "home": {
+    "px": [
+     1243,
+     1146
+    ],
+    "elev_m": -846,
+    "slope": 39.5,
+    "rain": 878,
+    "t_warm": 38.0,
+    "graze10": 1.0,
+    "km_jabal": 36,
+    "water": true,
+    "polygon": [
+     "the bowl"
+    ]
+   },
+   "summer": {
+    "km": 33,
+    "px": [
+     1246,
+     1162
+    ],
+    "elev_m": 2364,
+    "slope": 146.6,
+    "rain": 1035,
+    "t_warm": 24.0,
+    "graze10": 0.92,
+    "km_jabal": 49,
+    "water": false,
+    "polygon": [
+     "the bowl"
+    ]
+   },
+   "declared": {
+    "key": "thalj",
+    "name": "the Bani Thalj",
+    "px": [
+     1268,
+     1128
+    ],
+    "elev_m": 3991,
+    "slope": 9.3,
+    "rain": 251,
+    "t_warm": 15.0,
+    "graze10": 0.42,
+    "km_jabal": 96,
+    "water": false,
+    "polygon": []
+   },
+   "to_summer": {
+    "km": 69.6,
+    "straight_km": 32.6,
+    "z_max": 2364,
+    "z_min": -846,
+    "climb": 3229,
+    "grade_p95": 8.0,
+    "grade_max": 9.5,
+    "on_road": 0.0
+   },
+   "to_jabal": {
+    "km": 38.5,
+    "straight_km": 36.5,
+    "z_max": -846,
+    "z_min": -1217,
+    "climb": 12,
+    "grade_p95": 2.4,
+    "grade_max": 3.6,
+    "on_road": 0.0
+   }
+  }
+ ]
+}

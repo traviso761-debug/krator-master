@@ -18,6 +18,8 @@ the owner's second ask: *"Include se outer wall and stalker range in the Sim as 
 | [`PLAN-SIM.md`](PLAN-SIM.md) | **the simulation across all four provinces**: what runs today, the Godsgate's stops, `BOWL_TUNE`, `STALKER_TUNE`, Hub 01 as a source with no economy, and the `EAST_RIFT` join |
 | [`PLAN-SETPIECES.md`](PLAN-SETPIECES.md) | fixtures as a core idea, Route B's five stops, Route A's insides, and the Catch's own eight |
 | [`PLAN-RAIDS.md`](PLAN-RAIDS.md) | BF-05, BF-06 and BF-07, `SIM.outlaws`, the ambush of a carrier, and keeping the Tin-Skulls apart from the real Stalkers |
+| [`PLAN-BLUEPRINTS.md`](PLAN-BLUEPRINTS.md) | **the Bowl's places on their ground** (2026-11-29): a site blueprint and a sim deployment plan for Jabal, the four Dasri bands, Mantis, Solta, Eidolon, Parabola and Esper, each measured on the model with a terrain figure (`blueprints/`), targeted at **native Godot builds with no HTML step** (the owner, 2026-11-29: laid in node, built on integration-4's `godot/catch_bowl` host and kit packs), and what is owed to build each |
+| `tools/site_survey.py` | every number in `PLAN-BLUEPRINTS.md` and its figures, reproducible (read-only on the model): `python3 openworld/catch-bowl/tools/site_survey.py [sites\|lanes\|bands\|figs]` |
 | `tools/survey.py` | every number in `PLAN-TERRAIN.md`, reproducible: `python3 openworld/catch-bowl/tools/survey.py [pins\|polygons\|floor\|basins\|routes\|walls\|seow\|union\|drift]` |
 
 ## The headline findings
