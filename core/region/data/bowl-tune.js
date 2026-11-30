@@ -69,6 +69,17 @@ T.diet={city:{grain:200*D,salt:8*D,tea:2*D,tools:1.5*D,cloth:.4*D,meat:44*D,dair
    summer is too hot to work at all, which no other tune in the repo has had to say */
 T.calendar={windows:{pans:[300,90],monsoon:[150,240],deadheat:[20,70]}};
 T.yearDay0=259;
+/* THE OUTDOOR HEAT TURN (the owner, 2026-11-29: "add the outdoor heat turn"; openworld/catch-bowl/PLAN-BLUEPRINTS.md
+   section 1). `deadheat` was declared and read by nothing. Now, on the floor's hottest ground -- Jabal (record 47 degC),
+   Solta (46) and Jabal's countryside -- the OUTDOOR works turn to the night in the dead heat: the brick-fields, the pans,
+   the fields and the herds make only `k` of their day's rate in the window (`seasonRate`, core/simulation 77-sim-6-season)
+   while the indoor trades (cloth, tools, coffee) and the wells run on. A year's make is KEPT: the crews make it up in the
+   rest of their working year, so every census and make figure above stands. Mantis (34 degC warm month), the uplands
+   (Eidolon, Parabola, Esper) and the bands (on their summer pastures in the window) do not turn.
+   The `pans` window [300, 90] contains `deadheat` [20, 70], so the pans' last weeks are raked by night. KEPT on purpose
+   (the owner, 2026-11-29: "Keep the overlap"). */
+T.heat={k:.4,places:['sa5o6dvjdv','s0zgu7u6yb'],rings:['sa5o6dvjdv'],
+ outdoor:['brick','salt','gypsum','grain','dates','figs','hides','meat','dairy','wool','timber']};
 /* THE PLACES. id (the map's pin), name, faction, px, py, people, kind (its diet), wells: [l a day the aquifer gives,
    days it stores], and what it makes a year. `pending` marks a census the owner has still to rule on (above). */
 T.places=[
@@ -92,7 +103,10 @@ T.places=[
   ring:{people:6000,scale:200,make:{grain:3600000,hides:140000,meat:628000,dairy:794000,wool:60000,timber:120000}}},
  {id:'scyeauyek7',name:'Parabola, the Bowl arcology and the north road\'s mustering ground',faction:'iziz',px:970,py:1186,people:450,kind:'ruin',
   well:[200000,25],make:{alloy:9000,cells:400},salvageYears:60,repairs:true},
- {id:'sq11desertw7',name:'Esper, the Bowl\'s farming village',faction:'iziz',px:1042,py:1083,people:220,kind:'village',
+ /* ESPER MOVED DOWN TO ITS RIVER (the owner, 2026-11-29: "we can move esper by its river"; scale model edit 41). It
+    stood at px 1042,1083, 895 m, 231 m above the Bruk cedra; now 1037,1085, 763 m, 15 m above the bed and 2 km from it
+    (openworld/catch-bowl/PLAN-BLUEPRINTS.md section 8). Its census and make are unchanged; its road to Eidolon shortens */
+ {id:'sq11desertw7',name:'Esper, the Bowl\'s farming village on the Bruk cedra',faction:'iziz',px:1037,py:1085,people:220,kind:'village',
   well:[90000,20],fodder:4000,make:{dates:80000,hides:9000,timber:20000}}];
 /* the two census rows that were open, with the owner's ruling of 2026-11-24, so a test can see that they were settled
    and how (and so nobody re-opens them from Gemini's file) */
@@ -129,8 +143,16 @@ T.factions=[{id:'jabal',name:'The Jabal Sheikhdom (the Dasri\'s Bowl capital)'},
    off `role === 'herder'`, and a Dasri herder row in `core/camp` (as `11-camp-coyote.js` is for the coyote-herders) is
    owed. The census's pop, adults, children, elders and mounts are all sound and are what the economy uses. */
 T.nomads={culture:'desert',n:4,households:7,trades:['smith','tanner'],council:true,
- /* where each band's home ground is: the wadi fans and grazing margins round Jabal, 40-120 km out */
- at:[[1198,1120],[1252,1176],[1210,1190],[1268,1128]],
+ /* where each band's home ground is: its WINTER ground, on the fans and delta margins round Jabal, 36-112 km out.
+    RE-SITED 2026-11-29 (the owner: "apply the re site coords"): the first points were [1198,1120], [1252,1176],
+    [1210,1190] and [1268,1128], and three of them measured 3,991-4,526 m on the wall in the `e badlands` polygon,
+    outside the region, with no grazing. These are measured winter fans inside `the bowl`, each band given the one nearest
+    its old point; each band's summer pasture (the deadheat window) is in `summer` below. Census and economy unchanged.
+    openworld/catch-bowl/PLAN-BLUEPRINTS.md section 3 (tools/site_survey.py bands). */
+ at:[[1199,1122],[1188,1155],[1172,1167],[1243,1146]],
+ /* the summer pastures, 995-2,364 m and 9-14 degC cooler in the warm month: KCAMP.world's range sites, read by a host
+    that moves the bands (the valley below keeps each band at its winter ground) */
+ summer:[[1236,1121],[1196,1176],[1181,1178],[1246,1162]],
  names:['the Bani Ghubar','the Bani Sabkha','the Bani Rakhm','the Bani Thalj'],
  keep:30,want:45,
  /* a band's herd, per head of its people: the Bowl's margins carry goats, and the Dasri breed the pack beasts */
@@ -174,6 +196,13 @@ T.trade=[
 T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days==null?400:o.days;
  const win=w=>{const W=T.calendar.windows[w];return(W[1]-W[0]+yr)%yr;};
  const rate=(perYr,crew,d)=>perYr/(Math.max(1,Math.round(crew/K))*K*(d==null?yr:d)*12);
+ /* the heat turn (T.heat): an outdoor work at a turning place gets seasonRate {deadheat: k}, and its rate is raised so the
+    year's make stands: comp = working days / (working days less (1-k) of the days the dead heat takes from them) */
+ const inWin=(w,d)=>{const W=T.calendar.windows[w];return W[0]<=W[1]?(d>=W[0]&&d<W[1]):(d>=W[0]||d<W[1]);};
+ const heat=(id,g,season,ring)=>{const H=T.heat;
+  if(!H||!(ring?H.rings:H.places).includes(id)||!H.outdoor.includes(g))return{comp:1};
+  let on=0,hot=0;for(let d=0;d<yr;d++){if(season&&!inWin(season,d))continue;on++;if(inWin('deadheat',d))hot++;}
+  return{comp:on/(on-(1-H.k)*hot),seasonRate:{deadheat:H.k}};};
  const S=T.places.map(P=>{const p=T.px(P.px,P.py),diet=T.diet[P.kind],n=P.people,works=[];
   works.push({id:P.id+'.market',kind:'market',name:'the market and its pens',crew:Math.min(200,Math.round(n*.1)),out:[],rate:0});
   if(P.well){const[lDay,store]=P.well,crew=Math.max(2,Math.round(n*.04));
@@ -182,12 +211,12 @@ T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days
   if(P.fodder){const crew=Math.max(2,Math.round(n*.1));
    works.push({id:P.id+'.fodder',kind:'fodder-yard',name:'the fodder yard',crew,out:['fodder'],rate:rate(P.fodder*yr,crew),cap:P.fodder*60,
     site:{kind:'reeds',amount:P.fodder*60,regen:P.fodder}});}
-  Object.keys(P.make||{}).forEach(g=>{const crew=Math.max(2,Math.round(n*(g==='alloy'||g==='cells'?.06:.12))),season=(P.season||{})[g];
+  Object.keys(P.make||{}).forEach(g=>{const crew=Math.max(2,Math.round(n*(g==='alloy'||g==='cells'?.06:.12))),season=(P.season||{})[g],h=heat(P.id,g,season);
    works.push({id:P.id+'.'+g,kind:g==='alloy'||g==='cells'?'divers':g==='frankincense'||g==='resin'?'tappers':g==='fish'||g==='shrimp'?'fishery':'works',
-    name:'the '+g,crew,out:[g],rate:rate(P.make[g],crew,season?win(season):null),season:season||undefined,
+    name:'the '+g,crew,out:[g],rate:rate(P.make[g],crew,season?win(season):null)*h.comp,season:season||undefined,seasonRate:h.seasonRate,
     site:P.salvageYears&&(g==='alloy'||g==='cells')?{kind:'salvage',amount:P.make[g]*P.salvageYears}:undefined});});
-  Object.keys(P.pans||{}).forEach(g=>{const crew=Math.round(n*.7/2),kg=P.pans[g];
-   works.push({id:P.id+'.'+g,kind:'pans',name:'the pans\' '+g,crew,out:[g],rate:rate(kg,crew,win('pans')),season:'pans',
+  Object.keys(P.pans||{}).forEach(g=>{const crew=Math.round(n*.7/2),kg=P.pans[g],h=heat(P.id,g,'pans');
+   works.push({id:P.id+'.'+g,kind:'pans',name:'the pans\' '+g,crew,out:[g],rate:rate(kg,crew,win('pans'))*h.comp,season:'pans',seasonRate:h.seasonRate,
     site:{kind:'evaporite',amount:kg*20,regen:kg/yr*.5}});});
   if(P.serai){const[lDay,fDay]=P.serai,crew=Math.max(4,Math.round(n*.02));
    works.push({id:P.id+'.serai.well',kind:'well',name:'the caravanserais\' wells',crew,out:['water'],rate:rate(lDay*yr,crew),cap:lDay*10,site:{kind:'aquifer',amount:lDay*10,regen:lDay}},
@@ -204,9 +233,9 @@ T.valley=function(o){o=o||{};const K=o.scale==null?25:o.scale,yr=365,days=o.days
  const RINGS=[],RR=[];
  T.places.filter(P=>P.ring).forEach(P=>{const G=P.ring,KR=G.scale==null?200:G.scale,p=T.px(P.px,P.py),diet=T.diet.village,n=G.people,works=[];
   works.push({id:P.id+'.ring.market',kind:'market',name:'the lanes\' market',crew:Math.min(100,Math.round(n*.02)),out:[],rate:0});
-  Object.keys(G.make||{}).forEach(g=>{const crew=Math.max(4,Math.round(n*.3/Object.keys(G.make).length)),season=(G.season||{})[g];
+  Object.keys(G.make||{}).forEach(g=>{const crew=Math.max(4,Math.round(n*.3/Object.keys(G.make).length)),season=(G.season||{})[g],h=heat(P.id,g,season,true);
    works.push({id:P.id+'.ring.'+g,kind:g==='hides'?'herders':g==='timber'?'woodcutters':'farms',name:'the '+g,crew,out:[g],
-    rate:rate(G.make[g],crew,season?win(season):null)/ (KR/K),season:season||undefined});});
+    rate:rate(G.make[g],crew,season?win(season):null)/ (KR/K)*h.comp,season:season||undefined,seasonRate:h.seasonRate});});
   const start={};Object.keys(diet).forEach(g=>{start[g]=Math.ceil(n*diet[g]*days);});
   RINGS.push({id:P.id+'.ring',name:P.name.split(',')[0]+'\'s countryside',faction:P.faction,people:n,x:p.x+12000,z:p.z+12000,scale:KR,
    eats:Object.assign({},diet),keepDays:30,start,works});
