@@ -1890,8 +1890,20 @@ func jump_to(day: float, hour: float) -> void:
 		_planned_days = {}
 		for c_v: Variant in citizens:
 			_choose_task(c_v as Dictionary)
+			_arrive_now(c_v as Dictionary)
 		return
 	step_minutes(t - clock_min)
+
+
+## a known issue fixed (2026-11-30): after the clock was set back, every citizen walked from wherever its last task left it
+## to its new one at the same moment, so the whole town (755) was outdoors at once (the perf gate's "755 outdoors"). A
+## jump is not time passing: the citizen is put at its task's place, with the task's own length still to run
+func _arrive_now(c: Dictionary) -> void:
+	var walk: float = float(c["t1"]) - float(c["t0"])
+	c["t0"] = clock_min
+	c["t1"] = clock_min
+	c["task_end"] = float(c["task_end"]) - walk
+	c["path"] = [c["spot"], c["spot"]]
 
 
 func step_minutes(m: float) -> void:

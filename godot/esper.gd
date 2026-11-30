@@ -13,6 +13,7 @@ const EsperTown := preload("res://esper/es_town.gd")
 const EsperSim := preload("res://esper/es_sim_layer.gd")
 const EsperHost := preload("res://esper/es_host.gd")
 const EsperInteriors := preload("res://esper/es_interiors.gd")
+const EsperDesert := preload("res://esper/es_desert.gd")
 
 const SITE_PX := Vector2(1037, 1085)
 
@@ -23,6 +24,8 @@ var town: RefCounted = null
 var sim: Node3D = null
 var crowd: Node3D = null
 var interiors: RefCounted = null
+var desert: Node3D = null
+var _cli_no_desert := false
 var _light_acc := 1.0
 var world_root: Node3D = null
 var terrain_root: Node3D = null
@@ -73,6 +76,7 @@ func _ready() -> void:
 	_setup_sky()
 	_setup_world()
 	_setup_walker_and_camera()
+	_setup_desert()
 	_setup_hud()
 	_apply_initial_view()
 
@@ -122,6 +126,8 @@ func _parse_cli_args() -> void:
 			_cli_no_skirts = true
 		elif a == "--no-crowd":
 			enable_crowd = false
+		elif a == "--no-desert":
+			_cli_no_desert = true
 		elif a.begins_with("--raid-at="):
 			_cli_raid_at = float(a.get_slice("=", 1))
 		elif a.begins_with("--raid-outcome="):
@@ -237,6 +243,19 @@ func _setup_sim() -> void:
 	interiors = EsperInteriors.new()
 	interiors.build(town_root, town, sim)
 	metrics["interiors_ms"] = Time.get_ticks_msec() - t3
+
+
+## the desert round the town: the region's boulders on the slopes, stone fields on the flats, scrub and the river's
+## tamarisks (esper/es_desert.gd); --no-desert leaves the ground bare
+func _setup_desert() -> void:
+	if _cli_no_desert or not metrics.get("ground_loaded", false) or not metrics.get("town_loaded", false):
+		return
+	var t0 := Time.get_ticks_msec()
+	desert = EsperDesert.new()
+	desert.name = "Desert"
+	flora_root.add_child(desert)
+	desert.setup(self, ground, cam)
+	metrics["desert_ms"] = Time.get_ticks_msec() - t0
 
 
 func _setup_walker_and_camera() -> void:

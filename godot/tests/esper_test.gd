@@ -44,6 +44,7 @@ func _physics_process(_dt: float) -> bool:
 		_check_town()
 	if frame == 4:
 		_check_interiors()
+		_check_desert()
 		_check_sim()
 		_check_raids()
 		_check_heat()
@@ -408,6 +409,79 @@ func _check_interiors() -> void:
 		else:
 			off_bunk += 1
 	ok("the khan and the serai sleep on drawn bunks (%d on a bunk, %d not; %d bunks overlapping)" % [on_bunk, off_bunk, overlaps], on_bunk >= 40 and off_bunk == 0 and overlaps == 0)
+	# the furnished rooms: no two pieces in one room overlap (in the room's own frame, quarter turns), every piece in the box
+	var recs: Array = st.get("records", [])
+	var by_room := {}
+	for r_v: Variant in recs:
+		var r: Dictionary = r_v
+		if r.has("room") and r.has("u"):
+			if not by_room.has(r["room"]):
+				by_room[r["room"]] = []
+			(by_room[r["room"]] as Array).append(r)
+	var clash := 0
+	var clash_eg := ""
+	for rid: String in by_room.keys():
+		var rs: Array = by_room[rid]
+		for i in range(rs.size()):
+			for j in range(i + 1, rs.size()):
+				var a: Dictionary = rs[i]
+				var b: Dictionary = rs[j]
+				var ma: Dictionary = (ld.get_proto("catalog-props", str(a["key"]), 0) as Dictionary).get("meta", {})
+				var mb: Dictionary = (ld.get_proto("catalog-props", str(b["key"]), 0) as Dictionary).get("meta", {})
+				var ha := Vector2(float(ma.get("w", 1.0)), float(ma.get("d", 1.0))) * 0.5
+				var hb := Vector2(float(mb.get("w", 1.0)), float(mb.get("d", 1.0))) * 0.5
+				if int(a["q"]) % 2 == 1:
+					ha = Vector2(ha.y, ha.x)
+				if int(b["q"]) % 2 == 1:
+					hb = Vector2(hb.y, hb.x)
+				if absf(float(a["u"]) - float(b["u"])) < ha.x + hb.x - 0.02 and absf(float(a["v"]) - float(b["v"])) < ha.y + hb.y - 0.02:
+					clash += 1
+					if clash_eg == "":
+						clash_eg = "%s: %s / %s" % [rid, a["key"], b["key"]]
+	ok("the furnished rooms: %d (the reeve's, the khan's, the serai's and %d public houses), %d pieces overlapping%s" % [by_room.size(), int(st.get("public_rooms", 0)), clash,
+		(" e.g. " + clash_eg) if clash_eg != "" else ""], int(st.get("public_rooms", 0)) >= 10 and clash == 0)
+
+
+## the desert round the town (esper/es_desert.gd): every layer there, none of it on the town, its gardens or its tracks
+func _check_desert() -> void:
+	var d: Node3D = scene.get("desert")
+	if d == null:
+		ok("the desert is dressed", false, "no desert node")
+		return
+	# the rings round a point in the open desert north of the town (the camera starts in the market)
+	d.call("rebuild", Vector3(40.0, float(scene.call("height_at", 40.0, -420.0)), -420.0))
+	var ds: Dictionary = d.get("stats")
+	var rocks: Node3D = d.get("rocks")
+	rocks.call("_rebuild", Vector3(0.0, 0.0, 400.0))
+	var boulders := 0
+	for mmi_v: Variant in rocks.get("_mms"):
+		var bm := (mmi_v as MultiMeshInstance3D).multimesh
+		boulders += bm.visible_instance_count if bm.visible_instance_count >= 0 else bm.instance_count
+	# the rings run on a WorkerThreadPool task, so no frame waits on them; the bound is a ring ready before the eye has
+	# flown the next 30 m (about a second at fly speed), with margin for a loaded machine: 800 ms
+	# nothing inside the walled town or a garden plot
+	var bad := 0
+	var laid: Dictionary = (scene.get("town") as RefCounted).get("laid")
+	var zp := PackedVector2Array()
+	for p_v: Variant in (laid.get("zone", []) as Array):
+		zp.append(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])))
+	# the places, from the records (a headless MultiMesh keeps no transforms): the outcrops and a ring's stones
+	var pts := PackedVector2Array(d.get("outcrop_xz"))
+	var res: Dictionary = d.call("_compute", Vector3(40.0, 0.0, -420.0))
+	for arr_v: Variant in ((res["stones"] as Dictionary)["xfs"] as Array):
+		for t_v: Variant in (arr_v as Array):
+			var o3: Vector3 = (t_v as Transform3D).origin
+			pts.append(Vector2(o3.x, o3.z))
+	for o: Vector2 in pts:
+		var in_zone := Geometry2D.is_point_in_polygon(o, zp)
+		var in_ex := bool(d.call("_ex_at", o.x, o.y))
+		if in_zone or in_ex:
+			if bad == 0:
+				print("  desert offender at (%.1f, %.1f) zone=%s ex=%s" % [o.x, o.y, in_zone, in_ex])
+			bad += 1
+	ok("the desert: %d boulders on the slopes, %d outcrops, %d stones and %d scrub round the eye (ring rebuilt in %.1f ms), %d on the town or its ground" % [
+		boulders, int(ds.get("outcrops", 0)), int(ds.get("stones", 0)), int(ds.get("scrub", 0)), float(ds.get("ms_rebuild", 0.0)), bad],
+		int(ds.get("outcrops", 0)) > 100 and int(ds.get("stones", 0)) > 100 and int(ds.get("scrub", 0)) > 50 and bad == 0 and float(ds.get("ms_rebuild", 9999.0)) < 800.0)
 
 
 ## heat (settlements/esper/PLAN.md section 6): the air from the region, the body's heat, seeking relief, the status window
@@ -475,6 +549,13 @@ func _check_heat() -> void:
 	var w_sun: String = str(host.get("walker_where"))
 	ok("the walker in the market at a dead-heat 14:40 heats up (%s, felt %.1f °C, heat %.2f)" % [w_sun, float(host.get("walker_felt")), h_sun], h_sun > 0.3)
 	cl.set("weather", "clear")
+	# the clock set back (a known issue): the town is not all out walking at once afterwards
+	sim.call("jump_to", float(floor(float(sim.get("clock_min")) / 1440.0)), 10.0)
+	var out_after := 0
+	for c_v: Variant in cits:
+		if bool((sim.call("citizen_pos", c_v) as Dictionary)["moving"]):
+			out_after += 1
+	ok("after the clock is set back, nobody is left walking from the old task (%d walking)" % out_after, out_after == 0)
 	var rep: Dictionary = sim.call("get_ledger_report")
 	ok("the ledger still closes after the heat runs: goods %.5f, money %.5f" % [float(rep["max_abs_residual"]), float(rep["money_residual"])], bool(rep["ok"]))
 

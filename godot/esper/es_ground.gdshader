@@ -69,8 +69,24 @@ void fragment() {
 	vec4 n_sand = texture(tex_sand_nr, p / tex_sand_tile);
 	vec4 n_rock = texture(tex_rock_nr, p / tex_rock_tile);
 	vec4 n_scree = texture(tex_scree_nr, p / tex_scree_tile);
+	// THE WIDER DESERT'S VARIETY (the owner, 2026-11-30: "it's very montonous"). Two coarser fields (about 900 m and 160 m)
+	// make the flats read as country, not one sheet: dark desert pavement where the wind took the sand off the gravel
+	// (varnished stone, browner), pale drifted sand in the low lee ground, ruddy iron-stained patches. And the textures'
+	// repeat is broken at distance by blending each with itself at 6.3x its scale (anti-tiling).
+	float eye_d0 = length(v_w - INV_VIEW_MATRIX[3].xyz);
+	float far_k = smoothstep(40.0, 260.0, eye_d0) * 0.55;
+	a_base = mix(a_base, texture(tex_base_albedo, p / (tex_base_tile * 6.3)).rgb, far_k);
+	a_sand = mix(a_sand, texture(tex_sand_albedo, p / (tex_sand_tile * 6.3)).rgb, far_k);
+	float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
+	float pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep);
+	float drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep);
+	float ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0)));
+	sand = clamp(sand + drift * 0.55 - pave * 0.6, 0.0, 1.0);
 	vec3 alb = mix(a_base, a_sand, sand);
 	vec4 nr = mix(n_base, n_sand, sand);
+	alb = mix(alb, alb * vec3(0.62, 0.53, 0.45), pave * 0.62);
+	alb = mix(alb, alb * vec3(1.10, 1.06, 0.98), drift * 0.45);
+	alb = mix(alb, alb * vec3(1.13, 0.91, 0.76), ruddy * 0.40);
 	alb = mix(alb, a_scree, steep * (1.0 - rocky));
 	nr = mix(nr, n_scree, steep * (1.0 - rocky));
 	alb = mix(alb, a_rock, rocky);
@@ -89,6 +105,7 @@ void fragment() {
 	ROUGHNESS = clamp(mix(0.92, nr.b, 0.6) - wet * 0.25, 0.3, 1.0);
 	SPECULAR = 0.35;
 	if (debug_mode == 1) { ALBEDO = vec3(macro); }
+	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 2) { ALBEDO = vec3(sand); }
 	if (debug_mode == 3) { ALBEDO = vec3(wet); }
 	if (debug_mode == 4) { ALBEDO = a_base; NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }

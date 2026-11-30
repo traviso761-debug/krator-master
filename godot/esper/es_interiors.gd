@@ -49,7 +49,57 @@ const KHAN_GEAR := [
 	["generic_poor_hearth", 0.50, 0.96, 2.0],
 ]
 
+## the public houses (2026-11-30, the owner: "work on interiors"): each kit piece's ground floor from a table, every lot
+## of that piece furnished alike. Fractions of the interior box as above; the pieces the master catalog has nearest the
+## Bowl's Dasri and Iziz trades (Sahelian looms, the Rus forge set, the Reed Lake bar, the Yuni tavern table)
+const PUBLIC_ROOMS := {
+	"vern_tavern": [
+		["reedlake_common_bar", 0.50, 0.05, 0.0], ["yuni_common_tavern_table", 0.25, 0.45, 0.0], ["yuni_common_tavern_table", 0.75, 0.45, 0.0],
+		["yuni_common_tavern_table", 0.50, 0.75, 0.0], ["hl_rus_log_bench", 0.25, 0.30, 0.0], ["hl_rus_log_bench", 0.75, 0.30, 0.0],
+		["generic_trade_barrel", 0.06, 0.20, 1.0], ["generic_trade_barrel", 0.94, 0.20, 3.0], ["dasri_qishr_brazier_hearth", 0.06, 0.80, 1.0]],
+	"vern_bakery": [
+		["dasri_tannur_double_oven", 0.25, 0.06, 0.0], ["dasri_tannur_double_oven", 0.70, 0.06, 0.0], ["dasri_incense_sorting_table", 0.45, 0.45, 0.0],
+		["generic_trade_larder", 0.05, 0.50, 1.0], ["generic_trade_bin", 0.94, 0.45, 3.0], ["generic_trade_display", 0.50, 0.92, 2.0]],
+	"vern_smithy": [
+		["generic_trade_forge", 0.30, 0.08, 0.0], ["generic_trade_anvil", 0.32, 0.45, 0.0], ["hl_rus_quench_barrel", 0.62, 0.40, 0.0],
+		["generic_trade_weapon_rack", 0.92, 0.50, 3.0], ["generic_trade_bin", 0.70, 0.88, 2.0]],
+	"vern_weaver": [
+		["yuni_sahelian_loom", 0.28, 0.20, 0.0], ["yuni_sahelian_loom", 0.70, 0.20, 0.0], ["dasri_gypsum_cupboard", 0.04, 0.60, 1.0],
+		["generic_trade_display", 0.55, 0.90, 2.0]],
+	"vern_provisioner": [
+		["jimjam_common_counter", 0.50, 0.70, 2.0], ["generic_trade_larder", 0.20, 0.05, 0.0], ["generic_trade_larder", 0.50, 0.05, 0.0],
+		["generic_trade_barrel", 0.80, 0.08, 0.0], ["generic_trade_bin", 0.06, 0.45, 1.0]],
+	"vern_watch_house": [
+		["generic_trade_bunk", 0.20, 0.12, 0.0], ["generic_trade_bunk", 0.45, 0.12, 0.0], ["generic_trade_weapon_rack", 0.92, 0.40, 3.0],
+		["iziz_vassal_map_table", 0.55, 0.70, 0.0]],
+	"vern_scribe": [
+		["yuni_order_reading_table", 0.45, 0.45, 0.0], ["iziz_vassal_lectern", 0.80, 0.45, 3.0], ["jimjam_common_almanac_shelf", 0.40, 0.04, 0.0]],
+	"vern_apothecary": [
+		["ard_apothecary_bronze_alembic_bench", 0.45, 0.10, 0.0], ["dalab_common_shelf", 0.04, 0.45, 1.0], ["dalab_common_shelf", 0.96, 0.45, 3.0],
+		["generic_trade_display", 0.50, 0.85, 2.0]],
+	"ds_jabal_spice_khan": [
+		["dasri_incense_sorting_table", 0.40, 0.40, 0.0], ["dasri_halite_tally_scale", 0.75, 0.40, 0.0], ["generic_trade_bin", 0.20, 0.05, 0.0],
+		["generic_trade_bin", 0.60, 0.05, 0.0], ["generic_trade_display", 0.50, 0.90, 2.0]],
+	"ds_jabal_hammam_cistern": [
+		["hl_rus_log_bench", 0.10, 0.50, 1.0], ["hl_rus_log_bench", 0.90, 0.50, 3.0]],
+}
+
 static var _ib_cache := {}
+
+
+## every catalog piece Esper's interiors take (the subset pack's --only list: tools/vehicles_pack.py)
+static func catalog_keys() -> Array:
+	var ks := {}
+	for t: Array in [REEVE_ROOM, SERAI_GEAR, KHAN_GEAR]:
+		for row: Array in t:
+			ks[row[0]] = true
+	for k: String in PUBLIC_ROOMS.keys():
+		for row: Array in PUBLIC_ROOMS[k]:
+			ks[row[0]] = true
+	ks[BUNK] = true
+	var out: Array = ks.keys()
+	out.sort()
+	return out
 
 
 ## a kit piece's interior box [x0, y0, z0, x1, y1, z1] in its own frame (the kit's glb.json `lighting.interiorBox`)
@@ -187,17 +237,71 @@ static func courtyard_bunks(L: Dictionary, grid: Dictionary, n_beds: int) -> Arr
 	return out
 
 
+## the catalog's footprints (w, d) by key, from the pack's json (Esper's subset pack, else the full one)
+static func catalog_dims() -> Dictionary:
+	var out := {}
+	var path := "res://data/esper/props/catalog-props.glb.json"
+	if not FileAccess.file_exists(path):
+		path = "res://data/vehicles/catalog-props.glb.json"
+	if not FileAccess.file_exists(path):
+		return out
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not doc is Dictionary:
+		return out
+	var protos: Dictionary = (doc as Dictionary).get("prototypes", {})
+	for k: String in protos.keys():
+		if k.ends_with("#0"):
+			var m: Dictionary = protos[k]
+			out[k.trim_suffix("#0")] = Vector2(float(m.get("w", 0.0)), float(m.get("d", 0.0)))
+	return out
+
+
 ## the furnished ground floor of a lot from a layout table (fractions of its interior box)
-static func plan_room(L: Dictionary, ib: Array, table: Array) -> Array:
+## `dims`: key -> Vector2(w, d) (the catalog's footprints); with them every piece is kept inside the box and off every
+## piece placed before it (and off `occupied`: [[u, v, half_u, half_v]], the bunks already in the room), slid in 0.6 m
+## steps across then along the room until it is clear, or dropped (counted in `dropped`) when the room has no place left
+static func plan_room(L: Dictionary, ib: Array, table: Array, dims: Dictionary = {}, occupied: Array = [], dropped: Array = []) -> Array:
 	var out: Array = []
 	if ib.size() < 6:
 		return out
+	var placed: Array = occupied.duplicate()
 	for row_v: Variant in table:
 		var row: Array = row_v
 		var u: float = lerpf(float(ib[0]) + 0.6, float(ib[3]) - 0.6, float(row[1]))
 		var v: float = lerpf(float(ib[2]) + 0.6, float(ib[5]) - 0.6, float(row[2]))
+		if dims.has(str(row[0])):
+			var dm: Vector2 = dims[str(row[0])]
+			var hu: float = (dm.y if int(row[3]) % 2 == 1 else dm.x) * 0.5 + 0.05
+			var hv: float = (dm.x if int(row[3]) % 2 == 1 else dm.y) * 0.5 + 0.05
+			var found := false
+			for step in range(0, 17):
+				# 0, +1, -1, +2, -2 ... steps across the room, then the same along it
+				var k: int = (step + 1) / 2 * (1 if step % 2 == 1 else -1)
+				for axis in range(2):
+					var cu: float = u + (float(k) * 0.6 if axis == 0 else 0.0)
+					var cv: float = v + (float(k) * 0.6 if axis == 1 else 0.0)
+					cu = clampf(cu, float(ib[0]) + hu, float(ib[3]) - hu)
+					cv = clampf(cv, float(ib[2]) + hv, float(ib[5]) - hv)
+					var clear := true
+					for o_v: Variant in placed:
+						var o: Array = o_v
+						if absf(cu - float(o[0])) < hu + float(o[2]) and absf(cv - float(o[1])) < hv + float(o[3]):
+							clear = false
+							break
+					if clear:
+						u = cu
+						v = cv
+						found = true
+						break
+				if found:
+					break
+			if not found:
+				dropped.append(str(row[0]))
+				continue
+			placed.append([u, v, hu, hv])
 		var p := _to_world(L, u, v)
-		out.append({"key": str(row[0]), "x": p.x, "z": p.y, "y_local": float(ib[1]), "ry": float(L.get("ry", 0.0)) + float(row[3]) * PI * 0.5})
+		out.append({"key": str(row[0]), "x": p.x, "z": p.y, "y_local": float(ib[1]), "ry": float(L.get("ry", 0.0)) + float(row[3]) * PI * 0.5,
+			"u": u, "v": v, "q": int(row[3])})
 	return out
 
 
@@ -215,6 +319,8 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 		if not by_key.has(str(L["key"])):
 			by_key[str(L["key"])] = L
 	var records: Array = []
+	var dims := catalog_dims()
+	var dropped: Array = []
 	# the reeve's house (the town's one rich house, its Iziz-appointed head) and the gear of the khan and the serai
 	for spec: Array in [["vern_house_rich_a", "iziz-vernacular", REEVE_ROOM], ["vern_caravanserai", "iziz-vernacular", KHAN_GEAR],
 			["ds_jabal_caravanserai", "dasri", SERAI_GEAR]]:
@@ -222,10 +328,29 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 			continue
 		var L2: Dictionary = by_key[spec[0]]
 		var ib: Array = interior_box(str(spec[1]), str(spec[0]))
-		for r_v: Variant in plan_room(L2, ib, spec[2]):
+		for r_v: Variant in plan_room(L2, ib, spec[2], dims, [], dropped):
 			var r: Dictionary = r_v
 			r["y"] = float(L2["y"]) + float(r["y_local"])
+			r["room"] = str(L2["id"])
 			records.append(r)
+	# the public houses: every lot of each furnished piece
+	var rooms := 0
+	for L_v: Variant in lots:
+		var L4: Dictionary = L_v
+		var key4: String = str(L4["key"])
+		if not PUBLIC_ROOMS.has(key4):
+			continue
+		var ib4: Array = interior_box(str(L4.get("kit", "iziz-vernacular")), key4)
+		if ib4.size() < 6:
+			continue
+		for r_v: Variant in plan_room(L4, ib4, PUBLIC_ROOMS[key4], dims, [], dropped):
+			var r4: Dictionary = r_v
+			r4["y"] = float(L4["y"]) + float(r4["y_local"])
+			r4["room"] = str(L4["id"])
+			records.append(r4)
+		rooms += 1
+	stats["public_rooms"] = rooms
+	stats["dropped"] = dropped.size()
 	# the bunks under the sim's beds in the khan and the serai
 	if sim != null:
 		var places: Dictionary = sim.get("places")

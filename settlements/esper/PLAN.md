@@ -146,7 +146,7 @@ The headless check runs two days, about 24 s headless. It requires:
 
 Sim setup is 0.6 s; the crowd's first rigged spawn costs about 7 s headless, the same as Skywatch's.
 
-**Still open for E5:** the market view drew 2,746 calls at 08:30 with the crowd live, over the 2,500 gate.
+The market view's 2,746 draw calls at 08:30 (over the 2,500 gate) were closed in E5 (section 8).
 
 **E4 as built** (2026-11-30).
 
@@ -188,8 +188,7 @@ can serve them. Wages are paid out of what the treasury holds.
 
 Headless: 41 of 41. Demo flags: `--raid-at=<hour>` and `--raid-outcome=`.
 
-Known gap: the riding camels carry no drawn rider (the saddle only). That is a `sim_crowd` sit pose on a moving mount,
-left for later.
+The riding camels' riders were drawn in E5 (section 8, "Riders on the raiders' camels").
 
 **Heat and the host** (2026-11-30; the owner: track heat "with a meter viewable on the status window in the lower left.
 npcs will seek cool/warmth if they get too hot/cold"; "import skywatch's host"; "status / inspector window will be lower
@@ -356,7 +355,40 @@ Still open:
 - a clean frame-time run on a quiet machine (above);
 - the cook cache makes the interiors' textures fast windowed; headless they cost 15 s, as the town's kits cost
   18-50 s;
-- interiors for the other houses (only the reeve's is furnished).
+- interiors for the other houses (the reeve's and the public houses below are furnished).
+
+**Interiors, the desert and known issues** (2026-11-30, the owner: "work on interiors and known issues, including making
+the wider desert terrain looks good - it's very montonous - needs more rocks etc").
+
+*The public houses* (`es_interiors.PUBLIC_ROOMS`): every lot of the tavern, bakery, smithy, weaver, provisioner, watch
+house, scribe, apothecary, the spice khan and the hammam cistern gets its trade's furniture from the catalog (11 rooms
+in the laid town). A layout table gives each piece's place as fractions of the kit's interior box; `plan_room` now
+reads the catalog's footprints (`w`, `d` from the pack's json) and slides each piece in 0.6 m steps across, then along,
+the room until it is clear of the walls and of every piece before it, or drops it. The headless check: 14 rooms,
+0 pieces overlapping (it had been 11, the watch house's bunks among them).
+
+*The desert* (`godot/esper/es_desert.gd`, new). The flats round the town were one tone of sand. Now, in four layers:
+- **Boulders on the slopes:** the region's own `KratorCatchBowlRocks`, bound to the desert node as its host. The
+  shared module gains an optional `rock_allowed_at` hook (absent, as before, for every other host).
+- **Stones** within 300 m of the eye, on a 10 m cell (the boulders' three meshes at a tenth of their size, no shadows),
+  and **scrub** within 200 m on a 7 m cell from `KratorCatchBowlFlora`'s buckets (tamarisk and reed by the water,
+  broom, saltbush, thorn scrub, aloe and grass on the dry ground by slope). Both rings are rebuilt on a
+  `WorkerThreadPool` task when the eye moves 30 m and applied when it finishes, so the frame never waits (a
+  synchronous rebuild takes 85-275 ms by machine load; the check holds it under 800 ms, a ring ready before the eye
+  flies the next 30 m).
+- **Outcrops** out to 1.6 km: groups of 1.5-5 m blocks clustered on a 300 m noise, built once, so the flats beyond the
+  rings and the horizon are never bare.
+- **The ground shader** breaks up the tiling and adds three macro fields: desert pavement, drifted sand and ruddy
+  ground at about 900 m and 160 m (`debug_mode` 9 shows them).
+- Nothing lands on the town (its zone pushed 22 m out), its gardens, tracks, leat or extras: a 4 m exclusion grid
+  over 2.6 km, and nothing on wet ground. `--no-desert` turns it off.
+- Headless MultiMeshes keep no transforms, so the check reads the placement records: the outcrops' places and a
+  ring's stones, none on the town or its ground.
+
+*Known issues fixed on the way:*
+- **Setting the clock back** left walkers mid-path in the future: `_arrive_now` lands them at their task's spot and
+  shifts the task's end by the walk, so a jump back never strands anyone (a headless check).
+- The stale "still open" lines for E3 and E4 (the market's draw calls, riders) point to where they were closed.
 
 ## 9. What this changes elsewhere
 

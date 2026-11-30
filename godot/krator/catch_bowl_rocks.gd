@@ -205,6 +205,8 @@ func _rebuild(p: Vector3) -> void:
 	var has_tint := host.has_method("surface_tint_at")
 	var has_bio := host.has_method("biome_weights_at")
 	var has_coast := host.has_method("coast_c_at")
+	# optional: a host that keeps rocks off its own ground (Esper: its town, gardens, tracks and river); none, as before
+	var has_allow := host.has_method("rock_allowed_at")
 	var cx := int(floorf(p.x / CELL))
 	var cz := int(floorf(p.z / CELL))
 	var max_r := CELL * float(REACH)
@@ -241,6 +243,8 @@ func _rebuild(p: Vector3) -> void:
 				if dist > max_r:
 					continue
 				if has_coast and float(host.call("coast_c_at", x, z)) < 18.0:
+					continue
+				if has_allow and not bool(host.call("rock_allowed_at", x, z)):
 					continue
 
 				var g: float = float(host.call("height_at", x, z))
