@@ -44,6 +44,7 @@ func _physics_process(_dt: float) -> bool:
 		_check_town()
 	if frame == 4:
 		_check_sim()
+		_check_raids()
 	if frame == 5:
 		var gs: Array = ((scene.get("town") as RefCounted).get("laid") as Dictionary)["gates"]
 		var gn: Dictionary = gs[0]
@@ -203,8 +204,17 @@ func _check_sim() -> void:
 	ok("at 10 in the morning the town works (%d at work, %d outdoors)" % [int(day_out.get("work", 0)), int(day_out.get("out", 0))],
 		int(day_out.get("work", 0)) > 200 and int(day_out.get("out", 0)) > 30)
 	ok("nobody stands inside anybody: %d pairs of people outdoors closer than 0.6 m" % int(day_out.get("stacked", -1)), int(day_out.get("stacked", 1)) == 0)
-	ok("the people eat, drink and buy (%d meals, %d drinks, %d purchases), and the works make (%.0f units)" % [int(sm["meals"]), int(sm["drinks"]), int(sm["purchases"]), float(sm["produced"])],
-		int(sm["meals"]) > cits.size() and int(sm["drinks"]) > cits.size() and int(sm["purchases"]) > 20 and float(sm["produced"]) > 100.0)
+	ok("the people eat, drink and buy (%d meals, %d drinks; %.0f units bought in %d purchases, %.0f from the granary's dole; %d went hungry; wage %.2f), and the works make (%.0f units)" % [
+		int(sm["meals"]), int(sm["drinks"]), float(sm.get("bought_units", 0.0)), int(sm["purchases"]), float(sm.get("dole_units", 0.0)), int(sm.get("hungry", 0)),
+		float(sm.get("wage", 0.0)), float(sm["produced"])],
+		int(sm["meals"]) > cits.size() * 2 and int(sm["drinks"]) > cits.size() and float(sm.get("bought_units", 0.0)) > float(sm.get("dole_units", 0.0))
+		and int(sm.get("hungry", 0)) == 0 and float(sm["produced"]) > 100.0)
+	# nobody stuck going from shop to shop: at most a tenth of the town is out buying at once
+	var buying := 0
+	for c_v: Variant in cits:
+		if str((c_v as Dictionary)["act"]) == "BUY":
+			buying += 1
+	ok("nobody is stuck shopping (%d out buying at the end)" % buying, buying < cits.size() / 10)
 	ok("caravans come, trade and go (%d arrived, %d traded, %d left)" % [int(sm["caravan_arrivals"]), int(sm["caravan_trades"]), int(sm["caravan_departures"])],
 		int(sm["caravan_arrivals"]) >= 3 and int(sm["caravan_trades"]) == int(sm["caravan_arrivals"]) and int(sm["caravan_departures"]) >= 2)
 	ok("the camels file at >= 4.8 m (closest %.2f m)" % float(sm["min_camel_sep"]), float(sm["min_camel_sep"]) >= 4.8 and float(sm["min_camel_sep"]) < 1e8)
@@ -215,8 +225,132 @@ func _check_sim() -> void:
 		if goods.has(g):
 			gl += " %s %.1f (made %.1f, eaten %.1f, in %.1f, out %.1f)" % [g, float(goods[g]["closing"]), float(goods[g]["made"]), float(goods[g]["consumed"]), float(goods[g]["imported"]), float(goods[g]["exported"])]
 	print("  books:", gl)
+	print("  food: no open shop %d times, hungry %d, food shops: %s" % [int(sm.get("no_food_shop", 0)), int(sm.get("hungry", 0)), _food_shops(sim)])
 	ok("the ledger closes: goods residual %.5f, money %.5f" % [float(rep["max_abs_residual"]), float(rep["money_residual"])], bool(rep["ok"]))
-	ok("no placeholder box NPCs (%d)" % int(sm["box_npcs_vis"]), int(sm["box_npcs_vis"]) == 0 and _count_class(scene.get_node("EsperWorld/PeopleRoot"), "MultiMeshInstance3D") == int((sim.get("camels_mmi") as Array).size()))
+	ok("no placeholder box NPCs (%d)" % int(sm["box_npcs_vis"]), int(sm["box_npcs_vis"]) == 0 and _count_class(scene.get_node("EsperWorld/PeopleRoot"), "MultiMeshInstance3D") == int((sim.get("camels_mmi") as Array).size()) + int((sim.get("riding_mmi") as Array).size()))
+
+
+var _dbg_farm := {}
+
+
+func _food_shops(sim: Node3D) -> String:
+	var s := ""
+	var places: Dictionary = sim.get("places")
+	for id: String in places.keys():
+		var p: Dictionary = places[id]
+		var food := []
+		for g: String in ["bread", "dates", "grain"]:
+			if (p["shop"] as Array).has(g):
+				food.append("%s %.0f" % [g, float((p["stock"] as Dictionary).get(g, 0.0))])
+		if not food.is_empty():
+			s += " %s[%s] cash %.0f;" % [str(p["key"]), ", ".join(food), float(p["cash"])]
+	return s
+
+
+## stage E4: the raids (settlements/esper/PLAN.md section 6): the bell, the gates, the take booked as stolen
+func _check_raids() -> void:
+	var sim: Node3D = scene.get("sim")
+	if sim == null:
+		return
+	var band: Dictionary = sim.get("band")
+	ok("the Bani Qaht are read from the tune with BF-05's appetite (%s, %d riders, wants %s)" % [band.get("name", "?"), int(band.get("riders_now", 0)), str(band.get("wants", []))],
+		not band.is_empty() and str(band.get("template", "")) == "BF-05" and (band.get("wants", []) as Array).size() > 0 and (band.get("wants", []) as Array)[0] == "water")
+	var cal: Array = sim.call("raid_calendar", 0, 120)
+	var tight := 0
+	for i in range(cal.size() - 1):
+		if int(cal[i + 1]) - int(cal[i]) < int(band["cooldownDays"]):
+			tight += 1
+	ok("the raid calendar: %d raids in 120 days, none inside the %d-day cooldown (%d)" % [cal.size(), int(band["cooldownDays"]), tight], cal.size() >= 6 and cal.size() <= 30 and tight == 0)
+	var t_live := Time.get_ticks_msec()
+	var town: RefCounted = scene.get("town")
+	var dead0: int = int((town.get("stats") as Dictionary).get("dead_palms", 0))
+	# a forced raid on the outer gardens at 16:40, with the field hands out and the day's heaps at the field edges
+	var day: float = floor(float(sim.get("clock_min")) / 1440.0) + 1.0
+	sim.call("step_minutes", day * 1440.0 + 15.0 * 60.0 - float(sim.get("clock_min")))
+	var guard := 0
+	while not (sim.get("raid") as Dictionary).is_empty() and guard < 48:
+		# a raid of the band's own calendar is in hand: let it run out first
+		sim.call("step_minutes", 30.0)
+		guard += 1
+	if guard > 0:
+		day += 1.0
+		sim.call("step_minutes", day * 1440.0 + 15.0 * 60.0 - float(sim.get("clock_min")))
+	sim.call("reset_ledger")
+	var r: Dictionary = sim.call("make_raid", "fields", day * 1440.0 + 16.0 * 60.0 + 40.0)
+	ok("a raid is made on the outer gardens (%d plots, the riders out %.0f min before contact, the bell at %.0f min)" % [(r.get("plots", []) as Array).size(),
+		float(r.get("t_contact", 0)) - float(r.get("t_ride", 0)), float(r.get("t_contact", 0)) - float(r.get("t_spot", 0))],
+		not r.is_empty() and (r["plots"] as Array).size() >= 3 and float(r["t_contact"]) - float(r["t_spot"]) >= 8.0)
+	r["force_outcome"] = "mauled"
+	var out_before := 0
+	var cits: Array = sim.get("citizens")
+	sim.call("step_minutes", float(r["t_spot"]) - 4.0 - float(sim.get("clock_min")))
+	for c_v: Variant in cits:
+		if not bool(sim.call("inside_wall", (sim.call("citizen_pos", c_v) as Dictionary)["pos"])):
+			out_before += 1
+		if str((c_v as Dictionary)["role"]) == "farmer":
+			var k: String = str((c_v as Dictionary)["act"])
+			_dbg_farm[k] = int(_dbg_farm.get(k, 0)) + 1
+	var heaps := 0.0
+	for fid: Variant in r["plots"]:
+		for g: String in ["grain", "dates"]:
+			heaps += float((((sim.get("places") as Dictionary)[fid] as Dictionary)["stock"] as Dictionary).get(g, 0.0))
+	# the bell: riding in, still out of sight; then rung
+	var seen := {"riders_mounted": 0}
+	sim.call("step_minutes", 2.0)
+	sim.call("_update_camels")
+	seen["riders_mounted"] = int((sim.get("metrics") as Dictionary).get("raider_camels_drawn", 0))
+	sim.call("step_minutes", float(r["t_spot"]) + 1.0 - float(sim.get("clock_min")))
+	var acts := {}
+	for c_v: Variant in cits:
+		var a: String = str((c_v as Dictionary)["act"])
+		acts[a] = int(acts.get(a, 0)) + 1
+	print("  before the bell: %d people outside the wall, %.1f units in the target plots' heaps; at the bell: %s" % [out_before, heaps, str(acts)])
+	print("  the field hands before the bell: ", _dbg_farm)
+	ok("the bell rings: the town shelters, the militia goes to the wall, the lancers turn out (%d shelter, %d defend, %d sally or muster)" % [int(acts.get("SHELTER", 0)),
+		int(acts.get("DEFEND", 0)), int(acts.get("SALLY", 0)) + int(acts.get("MUSTER", 0))],
+		bool(sim.get("alarm")) and int(acts.get("SHELTER", 0)) > 600 and int(acts.get("DEFEND", 0)) >= 15 and int(acts.get("SALLY", 0)) + int(acts.get("MUSTER", 0)) >= 16)
+	sim.call("step_minutes", float(r["t_shut"]) + 1.0 - float(sim.get("clock_min")))
+	ok("the gates shut once the field hands are in: %d of %d outside before the bell, %d left outside at the shut, the doors %s" % [out_before, cits.size(), int(r["outside_at_shut"]),
+		"shut" if not bool(sim.get("gates_open")) else "OPEN"], out_before >= 20 and int(r["outside_at_shut"]) == 0 and not bool(sim.get("gates_open")))
+	sim.call("step_minutes", float(r["t_contact"]) + 2.0 - float(sim.get("clock_min")))
+	var raiders: Array = sim.call("raider_actors")
+	var on_foot := 0
+	for a_v: Variant in raiders:
+		if not bool((a_v as Dictionary).get("mounted", false)):
+			on_foot += 1
+	sim.call("_update_camels")
+	var sm: Dictionary = sim.get("metrics")
+	var rep: Dictionary = sim.call("get_ledger_report")
+	var stolen := 0.0
+	for g: String in (rep["goods"] as Dictionary).keys():
+		stolen += float(((rep["goods"] as Dictionary)[g] as Dictionary)["stolen"])
+	var dead1: int = int((town.get("stats") as Dictionary).get("dead_palms", 0))
+	print("  the raid: ", (sim.call("raid_report") as Dictionary)["raids"][-1])
+	ok("they come on camels in file and go in on foot (%d mounted on the way, %d on foot at the gardens, camels %.2f m apart at the closest)" % [int(seen["riders_mounted"]), on_foot,
+		float(sm.get("min_raider_camel_sep", 0.0))], int(seen["riders_mounted"]) > 0 and on_foot >= 20 and float(sm.get("min_raider_camel_sep", 0.0)) >= 4.8)
+	ok("mauled: the heaps taken and booked as stolen (%.1f units), %d plots burnt (%d palms charred)" % [stolen, (r["burnt"] as Array).size(), dead1 - dead0],
+		stolen > 0.0 and absf(stolen - heaps) < 0.01 + heaps * 0.05 and (r["burnt"] as Array).size() >= 2 and dead1 > dead0)
+	ok("the ledger still closes with the take as stolen: goods %.5f, money %.5f" % [float(rep["max_abs_residual"]), float(rep["money_residual"])], bool(rep["ok"]))
+	sim.call("step_minutes", float(r["t_clear"]) + 2.0 - float(sim.get("clock_min")))
+	var left := 0
+	for c_v: Variant in cits:
+		if str((c_v as Dictionary)["act"]) in ["SHELTER", "DEFEND", "SALLY", "MUSTER"]:
+			left += 1
+	ok("the all-clear: the gates open and the town goes back to its day (%d still at raid posts)" % left, not bool(sim.get("alarm")) and bool(sim.get("gates_open")) and left == 0)
+	# a second raid left to the town's own defence (the outcome from who is there), after the band is gone
+	sim.call("step_minutes", float(r["t_gone"]) + 1.0 - float(sim.get("clock_min")))
+	var r2: Dictionary = sim.call("make_raid", "fields", float(sim.get("clock_min")) + 120.0)
+	sim.call("step_minutes", float(r2.get("t_gone", sim.get("clock_min"))) + 1.0 - float(sim.get("clock_min")))
+	var rep2: Dictionary = sim.call("get_ledger_report")
+	var dv: Dictionary = r2.get("defence", {})
+	ok("a raid the town answers itself ends in one of the four (%s: %d lancers, %d militia against %d riders, ratio %.2f), the books closed" % [str(r2.get("outcome", "?")),
+		int(dv.get("lancers", 0)), int(dv.get("militia", 0)), int(r2.get("riders", 0)), float(r2.get("ratio", 0.0))],
+		str(r2.get("outcome", "")) in ["passed", "tolled", "mauled", "broken"] and int(r2.get("outside_at_shut", 1)) == 0 and bool(rep2["ok"]))
+	# the band is about: the next train out waits for a group departure under an escort of lancers
+	sim.call("step_minutes", 22.0 * 60.0)
+	sm = sim.get("metrics")
+	ok("after a raid the trains leave together under escort (%d escorted)" % int(sm.get("escorted_trains", 0)), int(sm.get("escorted_trains", 0)) >= 1)
+	ok("the raids ran in %d ms" % (Time.get_ticks_msec() - t_live), true)
 
 
 func _count_class(n: Node, cls: String) -> int:

@@ -20,7 +20,17 @@ const laid={format:'krator-laid-town',version:1,from:'settlements/esper/src/40-e
  towers:X.towers.map(t=>({id:t.id,x:r2(t.x),z:r2(t.z),y:r2(t.y),built:t.built})),
  gates:X.gates.map(g=>({id:g.id,name:g.name,x:r2(g.x),z:r2(g.z),y:r2(g.y),to:g.to,role:g.role})),
  fields:X.fields.map(f=>({id:f.id,x:r2(f.x),z:r2(f.z),y:r2(f.y),ry:r4(f.ry),w:f.w,d:f.d,crop:f.crop,burnt:f.burnt})),
- extras:X.extras.map(e=>Object.assign({},e,{x:r2(e.x),z:r2(e.z),y:r2(e.y)}))};
+ extras:X.extras.map(e=>Object.assign({},e,{x:r2(e.x),z:r2(e.z),y:r2(e.y)})),
+ raiders:raiders()};
+/* the raiders (stage E4): BOWL_TUNE.raiders' row for Esper with its outlaw template's appetite and shares, read from
+   core/simulation (77-sim-6-outlaws.js), so the Godot town's raids and the region's outlaws are one band */
+function raiders(){const rd=p=>fs.readFileSync(path.join(L.ROOT,p),'utf8');
+ if(typeof globalThis.SIM==='undefined')globalThis.SIM={};
+ (0,eval)(rd('core/simulation/77-sim-6-outlaws.js'));(0,eval)(rd('core/region/data/bowl-tune.js'));
+ return BOWL_TUNE.raiders.filter(r=>r.of==='sq11desertw7').map(r=>{const t=SIM.OUTLAW_TEMPLATES[r.template];
+  if(!t)throw new Error('no outlaw template '+r.template);
+  return Object.assign(JSON.parse(JSON.stringify(r)),{templateName:t.name,bossTitle:t.bossTitle,wants:t.wants,fenceSell:t.fenceSell,
+   bribeGoods:t.bribeGoods,tollShare:t.tollShare,maulShare:t.maulShare,strength:t.strength,ethos:t.ethos});});}
 const js=JSON.stringify(laid,null,0).replace(/\},\{"id"/g,'},\n{"id"')+'\n';
 if(process.argv.includes('--check')){const old=fs.existsSync(OUT)?fs.readFileSync(OUT,'utf8'):'';
  console.log((old===js?'fresh':'STALE')+': godot/data/esper/esper-laid.json');process.exit(old===js?0:1);}

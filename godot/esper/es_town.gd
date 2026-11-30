@@ -233,6 +233,7 @@ func build_buildings(town_root: Node3D) -> void:
 		var Lq: Dictionary = L_v
 		city.only_protos[str(Lq.get("kit", "dasri")) + ":" + str(Lq["key"]) + "#" + str(int(Lq.get("v", 0)))] = true
 	city.only_protos["desert-nomads:camel-pack#0"] = true   # the caravans' camels (es_sim_layer.gd), prepared in the same load
+	city.only_protos["desert-nomads:camel-riding#0"] = true # the raiders' mounts
 	var prog := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
@@ -543,6 +544,7 @@ func build_gardens(flora_root: Node3D) -> void:
 				FN.append(Vector3.UP)
 				FU.append(Vector2(uu + w * 0.5, vv + d * 0.5))
 				FC.append_array([code, 0.0, 0.0, 0.0])
+		_plot_ranges[str(f["id"])] = [base_i, (nu + 1) * (nv + 1)]
 		for j in range(nv):
 			for i in range(nu):
 				var a: int = base_i + j * (nu + 1) + i
@@ -563,8 +565,10 @@ func build_gardens(flora_root: Node3D) -> void:
 					if is_burnt:
 						dead.append(xf)
 					elif k % 2 == 0:
+						_plot_palms_add(str(f["id"]), 0, palms0.size(), xf)
 						palms0.append(xf)
 					else:
+						_plot_palms_add(str(f["id"]), 1, palms1.size(), xf)
 						palms1.append(xf)
 					k += 1
 					rowv += sp
@@ -581,17 +585,25 @@ func build_gardens(flora_root: Node3D) -> void:
 	fmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, farr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	fmesh.surface_set_material(0, fm)
 	_mi(flora_root, "GardenPlots", fmesh, false)
+	_garden_mesh = fmesh
+	_garden_arrays = farr
+	_garden_mat = fm
 	var palm := _load_palm()
 	if not palm.is_empty():
 		for si in range((palm["p0"] as Array).size()):
-			_mm(flora_root, "DatePalm0_s%d" % si, (palm["p0"] as Array)[si], palms0)
+			_palm_groups[0].append(_mm(flora_root, "DatePalm0_s%d" % si, (palm["p0"] as Array)[si], palms0))
 		for si in range((palm["p1"] as Array).size()):
-			_mm(flora_root, "DatePalm1_s%d" % si, (palm["p1"] as Array)[si], palms1)
-		# dead palms: the trunk alone, charred
+			_palm_groups[1].append(_mm(flora_root, "DatePalm1_s%d" % si, (palm["p1"] as Array)[si], palms1))
+		# dead palms: the trunk alone, charred. Room for every palm, so a raid can burn more (visible_instance_count grows)
 		if palm.has("trunk0"):
 			var tm: Mesh = (palm["trunk0"] as Mesh).duplicate()
 			tm.surface_set_material(0, _charred_bark())
-			_mm(flora_root, "DeadPalms", tm, dead)
+			var cap: Array = dead.duplicate()
+			for p_v: Variant in palms0 + palms1:
+				cap.append(Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -500, 0)))
+			_dead_mmi = _mm(flora_root, "DeadPalms", tm, cap)
+			if _dead_mmi != null:
+				_dead_mmi.multimesh.visible_instance_count = dead.size()
 	stats["palms"] = palms0.size() + palms1.size()
 	stats["dead_palms"] = dead.size()
 
@@ -778,6 +790,58 @@ func build_all(town_root: Node3D, wall_root: Node3D, flora_root: Node3D, water_r
 		((s_v as Array)[1] as Callable).call()
 		stats["ms_" + str((s_v as Array)[0])] = Time.get_ticks_msec() - t0
 	open_gates(true)
+
+
+## the gardens a raid can burn (stage E4): each plot's vertex range in the plot mesh and its palms
+var _garden_mesh: ArrayMesh = null
+var _garden_arrays: Array = []
+var _garden_mat: ShaderMaterial = null
+var _plot_ranges := {}
+var _plot_palms := {}
+var _palm_groups := [[], []]
+var _dead_mmi: MultiMeshInstance3D = null
+
+
+func _plot_palms_add(fid: String, grp: int, idx: int, xf: Transform3D) -> void:
+	if not _plot_palms.has(fid):
+		_plot_palms[fid] = []
+	(_plot_palms[fid] as Array).append([grp, idx, xf])
+
+
+## a raid burns a plot: the soil charred (the field shader's crop 3), its palms swapped for charred trunks; returns false
+## when the plot was burnt already or is unknown
+func burn_plot(fid: String) -> bool:
+	if not _plot_ranges.has(fid) or _garden_mesh == null:
+		return false
+	for f_v: Variant in (laid.get("fields", []) as Array):
+		var f: Dictionary = f_v
+		if str(f["id"]) == fid:
+			if bool(f["burnt"]):
+				return false
+			f["burnt"] = true
+	var rg: Array = _plot_ranges[fid]
+	var fc: PackedFloat32Array = _garden_arrays[Mesh.ARRAY_CUSTOM0]
+	for i in range(int(rg[0]), int(rg[0]) + int(rg[1])):
+		fc[i * 4] = 3.0
+	_garden_arrays[Mesh.ARRAY_CUSTOM0] = fc
+	_garden_mesh.clear_surfaces()
+	_garden_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _garden_arrays, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	_garden_mesh.surface_set_material(0, _garden_mat)
+	var gone := Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -500, 0))
+	for p_v: Variant in _plot_palms.get(fid, []):
+		var p: Array = p_v
+		for mmi_v: Variant in _palm_groups[int(p[0])]:
+			if mmi_v != null:
+				(mmi_v as MultiMeshInstance3D).multimesh.set_instance_transform(int(p[1]), gone)
+		if _dead_mmi != null:
+			var mm := _dead_mmi.multimesh
+			if mm.visible_instance_count < mm.instance_count:
+				mm.set_instance_transform(mm.visible_instance_count, p[2])
+				mm.visible_instance_count += 1
+	stats["palms"] = int(stats.get("palms", 0)) - (_plot_palms.get(fid, []) as Array).size()
+	stats["dead_palms"] = int(stats.get("dead_palms", 0)) + (_plot_palms.get(fid, []) as Array).size()
+	_plot_palms.erase(fid)
+	return true
 
 
 ## the gate-houses' doors: open by day (the sim shuts them when the bell rings)

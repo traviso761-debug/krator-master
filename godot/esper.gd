@@ -45,6 +45,8 @@ var _cli_ground_debug := 0
 var _cli_no_ssao := false
 
 var _cli_hour := -1.0
+var _cli_raid_at := -1.0   # --raid-at=<hour>: the Bani Qaht come at the outer gardens at that hour of the start day (shots, demos)
+var _cli_raid_outcome := ""   # --raid-outcome=broken|passed|tolled|mauled: fix that raid's outcome (demos)
 var _cli_day := -1.0
 var _cli_eye := Vector3.ZERO
 var _cli_at := Vector3.ZERO
@@ -115,6 +117,10 @@ func _parse_cli_args() -> void:
 			_cli_no_skirts = true
 		elif a == "--no-crowd":
 			enable_crowd = false
+		elif a.begins_with("--raid-at="):
+			_cli_raid_at = float(a.get_slice("=", 1))
+		elif a.begins_with("--raid-outcome="):
+			_cli_raid_outcome = a.get_slice("=", 1)
 		elif a.begins_with("--shot="):
 			_shot_path = v
 		elif a.begins_with("--shot-batch="):
@@ -209,6 +215,10 @@ func _setup_sim() -> void:
 	var d0: float = _cli_day if _cli_day >= 0.0 else float(sky.day)
 	var h0: float = _cli_hour if _cli_hour >= 0.0 else float(sky.hour)
 	sim.setup_simulation(town, ground, d0, h0, crowd)
+	if _cli_raid_at >= 0.0:
+		var r: Dictionary = sim.call("make_raid", "fields", d0 * 1440.0 + _cli_raid_at * 60.0)
+		if _cli_raid_outcome != "" and not r.is_empty():
+			r["force_outcome"] = _cli_raid_outcome
 	if crowd != null:
 		people_root.add_child(crowd)
 	metrics["sim_ms"] = Time.get_ticks_msec() - t2

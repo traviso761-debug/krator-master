@@ -91,7 +91,7 @@ Each stage ends with something checked, and is committed before the next starts.
 | **E1 — ground and scene** (done 2026-11-29) | `esper.tscn`: sky, the ground in chunks (near 4 m, mid, far skirt), the river and leat on the water shaders, the walker and avatar, host UI, weather, CLI, `--shot-batch` | headless: scene loads, walker stands on the ground, no NaN heights; GPU shots of the site from the rise and the river |
 | **E2 — the town** (done 2026-11-29) | the kit buildings from the laid records, MultiMesh batching of repeats, doors and lights, the wall (built and unbuilt), the burnt gardens, the serai, the fields and palms, the halt | headless: every lot placed, 0 English `Label3D`, MeshInstance3D cap, walk audit through each gate; GPU shots day and night |
 | **E3 — the sim** (done 2026-11-30; the tune's census moved to E4) | `es_sim_layer.gd`: places, nav graph, 800 citizens and households, beds, schedules (the hot day), needs, shops and production, the ledger, carts and caravans, embodiment | headless: population and 0 homeless, 0 route failures, a 24 h cycle's counts, `box_npcs_vis = 0`, `off_bed_sleepers = 0`, ledger residual 0, `min_veh_sep >= 4.8` |
-| **E4 — the raids** | the tune's new census and the band declared in it (section 9); the Bani Qaḥṭ band, the alarm, the militia, the gates, escorted trains, losses booked, the bounty | headless: a forced raid clears the fields and shuts the gates, the ledger books the take as `stolen` and still closes to 0, nobody is left outside after the bell |
+| **E4 — the raids** (done 2026-11-30) | the tune's new census and the band declared in it (section 9); the Bani Qaḥṭ band, the alarm, the militia, the gates, escorted trains, losses booked, the bounty | headless: a forced raid clears the fields and shuts the gates, the ledger books the take as `stolen` and still closes to 0, nobody is left outside after the bell |
 | **E5 — performance and polish** | the perf gate (section 8), LODs, cutting what costs too much, interiors of the serai and the reeve's house | `esper_perf.gd` passes on the RTX lane |
 
 ## 6. The sim layer (E3-E4), at Skywatch's level
@@ -147,6 +147,49 @@ The headless check runs two days, about 24 s headless. It requires:
 Sim setup is 0.6 s; the crowd's first rigged spawn costs about 7 s headless, the same as Skywatch's.
 
 **Still open for E5:** the market view drew 2,746 calls at 08:30 with the crowd live, over the 2,500 gate.
+
+**E4 as built** (2026-11-30).
+
+The tune (`core/region/data/bowl-tune.js`):
+- Esper is now 800 people of kind `town`, with grain added to its make, a serai and repairs.
+- `T.raiders` declares the Bani Qaht as a BF-05 sub-camp: 48 people and 36 riders, camped 12 km north-east, with
+  `pDay` .16, a 4-day cooldown and a bounty of 12 a head.
+- `test-bowl.js` passes 37 of 37.
+- `bake_esper.js` writes the band into `esper-laid.json` with BF-05's wants, shares and strength, read from
+  `core/simulation`.
+
+The raids in `es_sim_layer.gd`:
+- **Calendar:** a hash of the day against `pDay`, never inside the cooldown (16 raids in 120 days). Raids come at
+  dawn or dusk, on the outer gardens nearest the camp or on a train on the north track.
+- **The bell:** the tower sees the dust 3.5 km out, about 13 minutes before contact. Every non-combatant shelters
+  indoors (outsiders run in at 150 m/min), the 15 militia man the stretch of wall nearest the target, and the lancers
+  sally (those on watch at once, the rest 9 minutes behind).
+- **The gates** shut once the last field hand is through: 0 people left outside.
+- **The riders** come in a file of riding camels two abreast, 5 m apart. They couch the camels 260 m short and go in
+  on foot (12 rigged Dasri raiders in the pool).
+- **Outcome:** set by the defence at the target against the band.
+  - broken: a quarter of the riders killed, and the bounty paid to the treasury as imported;
+  - passed: they turn at the camels;
+  - tolled: one plot's heaps taken, or a train's 12 %;
+  - mauled: every heap of the target plots, or a train's 32 %, and 2 to 4 plots burnt.
+- **Burnt plots** are drawn: `es_town.burn_plot` chars the plot and swaps its palms for charred trunks.
+- **The take** is booked as `stolen`, and the ledger still closes to 0.00000. A train still on the road loses
+  outside the town's books.
+- **The band is about** for six days after a raid: the trains wait for a 06:30 or 16:30 group departure under four
+  lancers, who are drawn walking beside the train.
+
+Found on the way and fixed in E3's economy:
+- buyers went to the nearest open shop, even one with no food, and a failed purchase looped;
+- the bakery's grain was never restocked;
+- wages could exceed the treasury.
+
+Now households cook grain too, buy two days' food at a time, and draw the reeve's dole from the granary when no shop
+can serve them. Wages are paid out of what the treasury holds.
+
+Headless: 41 of 41. Demo flags: `--raid-at=<hour>` and `--raid-outcome=`.
+
+Known gap: the riding camels carry no drawn rider (the saddle only). That is a `sim_crowd` sit pose on a moving mount,
+left for later.
 
 ## 7. Core adoption and rules
 
