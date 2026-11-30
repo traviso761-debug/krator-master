@@ -17,7 +17,7 @@ function mcRecordRimGap(x0,x1,z0,z1,y){
  }
 }
 
-const _mcDefBuilding=defBuilding;
+const mcDefBase=defBuilding;
 defBuilding=function(d){
  const inner=d.build;
  if(inner){
@@ -32,7 +32,7 @@ defBuilding=function(d){
    }
   };
  }
- return _mcDefBuilding(d);
+ return mcDefBase(d);
 };
 
 function mcNoCut(fn){const keep=CUTC;CUTC=[keep[0],keep[1],keep[2],0];try{fn();}finally{CUTC=keep;}}
