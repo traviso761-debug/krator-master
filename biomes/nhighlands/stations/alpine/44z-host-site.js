@@ -21,4 +21,5 @@ const SITE={
  extra:{names:['talus','snowbed','fell'],at:(F,c)=>{let tl=0;for(const Sc of SCARPS){const d=F.s-scarpAt(Sc,F.s,F.t).sc;tl=Math.max(tl,smooth(-260,-30,d)*smooth(30,-10,d)*(Sc.amp/70));}
   return{talus:Math.max(tl*.9,smooth(.55,.9,F.slope)*.6),snowbed:smooth(-.1,-.55,F.north)*smooth(.2,.6,F.valley+.3*F.n2+.2)*smooth(.86,.95,c.cold),fell:smooth(.9,.97,c.cold)*(1-smooth(.5,.8,F.slope))};}},
  spine:[[1900,60],[600,0],[-800,-300],[-2200,200]]};
-SITE.sky={px:610,py:810,pressure:.82,humidity:.45,clouds:{cover:.3,cumulus:.7,cirrus:.4}};
+/* the sky's site is on ATMOS.siteAt's frame, the legacy map (Voth at px 446,690): 5.1 px 610,810 less [272,330] (Stage 8, 2026-11-29) */
+SITE.sky={px:338,py:480,pressure:.82,humidity:.45,clouds:{cover:.3,cumulus:.7,cirrus:.4}};

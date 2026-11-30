@@ -21,4 +21,5 @@ const SITE={
   savanna:smooth(.22,.08,F.slope)*(1-F.valley*.7)*smooth(-.15,.1,F.north+.1),shade:smooth(-.05,-.4,F.north)*smooth(.06,.2,F.slope),
   grove:smooth(.68,.74,fbm(F.x*.0018+33,F.z*.0018-7,4481,2))*(1-F.valley)})},
  spine:[[1200,100],[-600,-400],[-2000,500],[2200,-700]]};
-SITE.sky={px:590,py:630,pressure:1.18,humidity:.4,clouds:{cover:.12,cumulus:.5,cirrus:.3}};
+/* the sky's site is on ATMOS.siteAt's frame, the legacy map (Voth at px 446,690): 5.1 px 590,630 less [272,330] (Stage 8, 2026-11-29) */
+SITE.sky={px:318,py:300,pressure:1.18,humidity:.4,clouds:{cover:.12,cumulus:.5,cirrus:.3}};

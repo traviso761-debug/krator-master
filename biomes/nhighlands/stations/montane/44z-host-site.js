@@ -28,5 +28,6 @@ const SITE={
   return{meadow:fl*smooth(.5,.72,wt)*(1-F.dome)*smooth(-.08,.1,F.n1),draw:F.valley*smooth(.45,.25,F.slope)*(1-F.dome),
    fire:smooth(.62,.7,fbm(F.x*.0015+71,F.z*.0015-17,4471,2))*(1-F.valley*.6),open:clamp(.35+.5*Math.max(0,F.north)+.3*(fbm(F.x*.0024-9,F.z*.0024+5,4472,2)-.5),0,1)};}},
  spine:[[1100,200],[-200,-500],[2000,-600],[-2200,300]]};
-// the sky: the place (5.1 px), the air (the plan's ~3.4 km: about 1 atm on Krator's scale, as the plateau's 1.06), a dry summer's few clouds
-SITE.sky={px:610,py:710,pressure:1.02,humidity:.42,clouds:{cover:.18,cumulus:.6,cirrus:.35}};
+// the sky: the place (5.1 px 610,710 less [272,330]: ATMOS.siteAt reads the legacy map, Voth at px 446,690; Stage 8, 2026-11-29),
+// the air (the plan's ~3.4 km: about 1 atm on Krator's scale, as the plateau's 1.06), a dry summer's few clouds
+SITE.sky={px:338,py:380,pressure:1.02,humidity:.42,clouds:{cover:.18,cumulus:.6,cirrus:.35}};
