@@ -215,6 +215,14 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 
 ## Ride along with the next all-builds rebuild
 
+- **core/biome's sward: an empty tile ends its ring** (2026-11-29, found piloting core/groundcover on Roketstad):
+  `BIO._swardUpdate` (`core/biome/30-core-foliage.js`) fills each ring's buffer tile by tile, nearest first, and
+  `const k=Math.min(c.n,L.cap-n);if(k<=0)break;` stops at the first tile with no grass as if the buffer were full. In
+  open country no tile is empty; in a town the footprints make many, so every ring past the nearest empty tile went
+  bare (Roketstad: 14 tiles drawn of 219). The fix is `if(k<=0){if(n>=L.cap)break;continue;}` (pixel-identical where no
+  tile is empty). Until it rides along, `core/groundcover/50-gcover-host.js` (`wrapTiles`) gives an empty tile one
+  zero-size placeholder far off the map; delete `wrapTiles` and its call when the core line is fixed.
+
 - **Settlement interior grass, proper snow accumulation & out-of-polygon biome station relocations** (2026-11-29, owner-approved on `claude/integration-4`):
   - **Grass inside settlements where appropriate:** Ensure 3D grass (`BIO` grass / `KratorWorldGrass` / `biome_testbed_grass.gd`) populates lawns, parks, orchards, unpaved courtyards, and roadside verges inside settlements, strictly masked off paved streets, building footprints, indoor floors, and water channels.
   - **Proper surface snow accumulation:** Add dynamic/climate-driven snow accumulation on upward-facing terrain, roofs, walls, and props alongside falling snow weather particles.

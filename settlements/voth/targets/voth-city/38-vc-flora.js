@@ -85,5 +85,43 @@ VC.flora = function () {
   };
   SL.note(SL.LAST, 'flora (swbay): ' + (D.open / 1e6).toFixed(2) + ' km2 where plants may root, ' + (D.park / 1e4).toFixed(1) + ' ha of it park jungle, the rest savannah; ' +
     spine.length + ' LOD spine points');
+  VC.groundCover();
   return VC.FLORA;
+};
+
+/* THE GRASS INSIDE THE CITY (HANDOFF-REBUILD.md B1; core/groundcover, KGCOVER.fromCity): where the sward may grow in
+   the plan's yards, parks, verges and open ground, and never on its streets, footprints, courts or water. The plan's
+   own records (the raster, the ways, the lots split into footprint, front court or path and yard, the greens), plus
+   what Voth builds off the lots: the wall, the cantons, the landmarks, the lamps, the park furniture and walks
+   (foot, street), the works, harbour and farm districts and the fields (bare), the markets and plazas (court), the
+   orchard. Free ground outside the wall stays the savannah's (none: the biome's own grass there, as before). The cell
+   is 1.25 m over the built extent; the host draws it (55-vc-host.js VC.drawFlora, KGCOVER.sward). */
+VC.COVER_OPT = { cell: 1.25, pad: 30, kerb: 0.3, drip: 0.4, landmarkR: 14, lampR: 0.5,
+  bare: ['farms', 'mushfarm', 'mines', 'quarry', 'industry', 'warehouse', 'harbor', 'riverport'], court: ['market', 'plaza'] };
+VC.groundCover = function () {
+  if (typeof KGCOVER === 'undefined' || !KGCOVER.fromCity) return null;
+  var O = VC.COVER_OPT, t0 = Date.now(), pts = [];
+  PLAN.lots.forEach(function (L) { if (L.died == null && L.lot && inPoly([L.x, L.z], PLAN.zone)) pts.push([L.x, L.z]); });
+  PLAN.ways.forEach(function (w) { w.pts.forEach(function (p) { if (inPoly(p, PLAN.zone)) pts.push(p); }); });
+  var b = KGCOVER.bounds(pts, O.pad); if (!b) return null;
+  var shape = function (d) { return { poly: d.poly }; }, ex = { foot: [], street: [], court: [], bare: [], orchard: [] };
+  PLAN.site.forEach(function (d) { if (O.bare.indexOf(d.role) >= 0) ex.bare.push(shape(d)); else if (O.court.indexOf(d.role) >= 0) ex.court.push(shape(d)); });
+  (PLAN.fields || []).forEach(function (f) { ex.bare.push(f.poly ? { poly: f.poly } : f.bo); });
+  if (VC.wall) VC.wall.segs.forEach(function (sg) { ex.foot.push({ pts: [[sg.ax, sg.az], [sg.bx, sg.bz]], w: TUNE.wall.thick }); });
+  ((typeof CANT !== 'undefined' && CANT.list) || []).forEach(function (M) { if (M.apron) ex.foot.push({ x: M.x, z: M.z, hx: M.apron.ro, hz: M.apron.ro, ry: 0 }); });
+  (PLAN.voth || []).forEach(function (q) { if (q.x != null) ex.foot.push({ x: q.x, z: q.z, r: O.landmarkR }); });
+  (PLAN.lamps || []).forEach(function (l) { ex.foot.push({ x: l.x, z: l.z, r: O.lampR }); });
+  (VC.furnPlaced || []).forEach(function (o) { if (o.c && o.u) ex.foot.push(o); });
+  (VC.parkWalks || []).forEach(function (w) { ex.street.push({ pts: [w.a, w.b], w: w.w }); });
+  if (TUNE.country.orchard && TUNE.country.orchard.poly) ex.orchard.push({ poly: TUNE.country.orchard.poly });
+  var C = KGCOVER.fromCity({ R: SL.R, OCC: OCC, plan: PLAN, bounds: b, cell: O.cell, kerb: O.kerb, drip: O.drip, extra: ex,
+    free: function (x, z) { return VC.outside([x, z]) ? 'none' : 'open'; },
+    water: function (x, z) { return baseH(x, z) < 0.6; } });
+  VC.COVER = C;
+  VC.COVER_EXACT = KGCOVER.cityExact(PLAN, { extra: ex });
+  var S = KGCOVER.stats(C), g = S.area.open + S.area.yard + S.area.lawn + S.area.verge + S.area.orchard;
+  VC.coverStats = { cell: C.cell, nx: C.nx, nz: C.nz, grassHa: +(g / 1e4).toFixed(1), area: S.area, ms: Date.now() - t0 };
+  SL.note(SL.LAST, 'grass cover (core/groundcover): ' + VC.coverStats.grassHa + ' ha may grow grass inside the city (yard ' + (S.area.yard / 1e4).toFixed(1) + ', lawn ' +
+    (S.area.lawn / 1e4).toFixed(1) + ', open ' + (S.area.open / 1e4).toFixed(1) + ', verge ' + (S.area.verge / 1e4).toFixed(1) + ' ha), ' + C.nx + ' x ' + C.nz + ' cells of ' + C.cell + ' m, ' + VC.coverStats.ms + ' ms');
+  return C;
 };

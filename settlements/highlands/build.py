@@ -136,7 +136,7 @@ def srcpath(f, base=None):
 sys.path.insert(0, os.path.join(ROOT, 'core', 'host'))
 import host as khost   # core/host (core/host/README.md; ROADMAP.md section 10, step 3): the shell and the whole interface, as Iziz takes it
 CORE_HOST = [f for f in khost.FULL if f not in ('20-core-space.js', '40-core-edits.js')]   # not core/space (Roketstad's band reads its own copy); no editor world yet
-TARGET_CORE = {'roketstad': ['mask']}   # core/<module> fragments a target takes (core/mask: the placement raster)
+TARGET_CORE = {'roketstad': ['mask', 'groundcover']}   # core/<module> fragments a target takes (core/mask: the placement raster; core/groundcover: the grass cover, 92-rk-cover.js)
 # kit fragments a target reads in place: Roketstad's Ancients pieces (82a-82e) take the Ancients kit's openings (8zo: a window a pane
 # before the room card, an arched door a locked core/door record), as a guest of the page's own door host (its 8zn sets that)
 TARGET_KIT = {'roketstad': {'8zo-anc-open.js': os.path.join(ROOT, 'kits', 'ancients', 'src', '8zo-anc-open.js')}}
@@ -208,6 +208,7 @@ DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js'}   # core/shader (no 
 DETERMINISTIC |= {f for f in os.listdir(os.path.join(ROOT, 'core', 'mask')) if f[0].isdigit() and f.endswith('.js')}
 DETERMINISTIC |= set(CORE_HOST) | {'99-start.js', '91h-hl-tags.js', '89-hl-trades.js'}   # core/host (no rnd()); the take; the sites into core/tags
 DETERMINISTIC |= {'8zn-rk-open-guest.js', '8zo-anc-open.js'}   # Roketstad's Ancients openings (a hash, no rnd())
+DETERMINISTIC |= {f for f in os.listdir(os.path.join(ROOT, 'core', 'groundcover')) if f[0].isdigit() and f.endswith('.js')} | {'92-rk-cover.js'}   # the grass cover: geometry, no rnd()
 DETERMINISTIC |= set(DOOR_FILES) | {'71c-hl-openings.js', '95-hl-doors.js'}   # core/door, the openings (69e5, 71c), their finish: no rnd()
 
 # Seed ranges known to collide, kept here so the build stays green while the

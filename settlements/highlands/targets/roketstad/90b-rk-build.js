@@ -124,7 +124,7 @@ ROW_FALLBACK=['hl_rep_house_poor_a','hl_rep_house_poor_b','hl_rep_house_poor_c',
   const pk=pickTown(jx,jz,null);if(pk.key==='hl_rep_shops')pk.key=vPick(HOUSES[0]);const key=kitKey(pk.key);const D=VERN.defs[key];if(!D)continue;
   const ry=Math.atan2(nr.x-jx,nr.z-jz)+rr(-.06,.06);const o={x:jx,z:jz,hx:D.w/2,hz:D.d/2,ry,pad:1.3};
   if(groundOK(o,{town:true,margin:14})&&occFree(o,1.5)){placeVern(key,o,{v:pk.v});n++;
-   if(nr.d>o.hz+3){const f=loc(jx,jz,0,o.hz+.5,ry);cstroke(cg,[[f[0],f[1]],[nr.x,nr.z]],2,'#7e6e58');cstroke(kg,[[f[0],f[1]],[nr.x,nr.z]],2,KLCOL(KL.lane));}}}
+   if(nr.d>o.hz+3){const f=loc(jx,jz,0,o.hz+.5,ry);cstroke(cg,[[f[0],f[1]],[nr.x,nr.z]],2,'#7e6e58');cstroke(kg,[[f[0],f[1]],[nr.x,nr.z]],2,KLCOL(KL.lane));RK_PATHS.push({pts:[[f[0],f[1]],[nr.x,nr.z]],w:2});}}}
  window._infill=n;})();
 // ---------------------------------------------------------------- 4. outside the gates: a straggle of poor houses, an inn, shops; the port road has more, and scrap smithies
 (function suburbs(){reseed(SEED_RK+13);const S={};

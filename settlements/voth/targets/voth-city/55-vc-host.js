@@ -279,6 +279,8 @@ VC.drawFlora = function () {
     var by = {}; (SWBAY.TREES || []).forEach(function (t) { var k = SWBAY.SPECIES[t.sp].key; by[k] = (by[k] || 0) + 1; });
     var inPark = (SWBAY.TREES || []).filter(function (t) { return F.park(t.x, t.z); }).length;
     VC.floraStats = { trees: (SWBAY.TREES || []).length, inParks: inPark, heroes: out.heroes || 0, far: out.far || 0, bySpecies: by, tris: T.tris, inst: T.inst, calls: b && b.calls, ms: Math.round(performance.now() - t0) };
+    /* the grass inside the city (38-vc-flora.js VC.groundCover): the sward on the cover, started after the bake (core/groundcover) */
+    if (VC.COVER && typeof KGCOVER !== 'undefined' && KGCOVER.sward) VC.floraStats.grass = !!KGCOVER.sward(VC.COVER, { camera: camera });
   } catch (e) { console.error('flora: ' + (e.stack || e)); VC.floraStats = { error: String(e) }; }
   (window._frameHooks = window._frameHooks || []).push(function () { if (!grp.visible) return; camera.updateMatrixWorld(); BIO.lodTick(camera); });
 };

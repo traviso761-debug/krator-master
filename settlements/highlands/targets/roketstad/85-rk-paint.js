@@ -11,6 +11,7 @@ const kv=KMASK.canvas(CS,CS);const kg=kv.getContext('2d');
 const KL={none:0,plaza:1,park:2,highway:3,main:4,street:5,lane:6,farm:7,water:8,court:9,building:10,rock:11,field:12,port:13,wall:14};
 const KLCOL=k=>'rgb('+k+','+k+','+k+')';
 const ROADS=[];const PRECINCTS=[];
+const RK_PATHS=[];   // footpaths painted outside ROADS (90b's house fronts), kept as data for the grass cover (92-rk-cover.js)
 function cstroke(ctx,pts,w,col){if(pts.length<2)return;ctx.lineWidth=Math.max(1,w*PXS);ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(px(p[0]),px(p[1])):ctx.moveTo(px(p[0]),px(p[1])));ctx.stroke();}
 function cdisc(ctx,x,z,r,col){ctx.beginPath();ctx.arc(px(x),px(z),r*PXS,0,7);ctx.fillStyle=col;ctx.fill();}
 function cpoly(ctx,pts,col){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(px(p[0]),px(p[1])):ctx.moveTo(px(p[0]),px(p[1])));ctx.closePath();ctx.fillStyle=col;ctx.fill();}

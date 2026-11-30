@@ -100,6 +100,16 @@ const R=[];
 // 5. the registry and the instance bake both ran.
 { R.push({name:'registry-and-bake-ran', ok:window._registered>0&&window._instances>0,
           detail:window._registered+' registered volumes, '+window._instances+' baked instances'}); }
+
+// 6. the grass inside the town (core/groundcover, a page that built a cover: Roketstad's 92-rk-cover.js). Every sward
+//    instance made so far and fresh tiles where the cover's grass meets its denied ground, against the cover and against
+//    the records (KGCOVER.tagsExact); the negative: the same tiles with the cover switched off find grass on the streets.
+if (window.RK_COVER) { const G=window.RK_COVER; let a=null,w=null,err=null;
+  try { const o={BIO:G.BIO,exact:G.exact,tiles:300}; a=KGCOVER.auditSward(G.C,o); w=KGCOVER.auditSward(G.C,Object.assign({raw:true},o)); } catch(e){ err=String(e.stack||e); }
+  R.push({name:'grass-inside-the-town', ok:!err&&a.on&&!a.bad&&!a.badExact&&a.inCover>1000&&w.bad>0&&w.badExact>0,
+          detail:err||(a.n+' instances ('+a.cached+' cached tiles, '+a.tiles+' fresh), '+a.inCover+' on the cover\'s grass '+JSON.stringify(a.byClass)+
+            '; on denied ground '+a.bad+', on a street or footprint by the records '+a.badExact+(a.worst.length?' e.g. '+JSON.stringify(a.worst.slice(0,4)):'')+
+            '; the negative (cover off) '+w.bad+' / '+w.badExact+'; cover '+JSON.stringify(G.stats))}); }
 return R;}"""
 
 
@@ -210,6 +220,12 @@ async def run(a):
                 if a.assert_ and a.strict_budget:
                     fails.append("budget drawCalls (%s)" % worst[0])
 
+        if a.grass_shot:   # the grass inside the town at eye height (core/groundcover's showcase spot)
+            spot = await pg.evaluate("""()=>{const G=window.RK_COVER;if(!G)return null;const v=KGCOVER.showcase(G.C,{ground:(x,z)=>terrainH(x,z),ok:(x,z)=>insideWall(x,z,40)});
+              if(!v)return null;window._api.setView(v[0],v[1],v[2],v[3],v[4],v[5]);camera.updateMatrixWorld();G.BIO._swardUpdate(camera,Infinity);return v;}""")
+            print("grass shot at", json.dumps(spot))
+            await pg.wait_for_timeout(2500)
+            await V.shot(a.grass_shot, view="grass")
         for i, c in enumerate(a.cam or []):
             v = [float(t) for t in c.split(",")]
             await pg.evaluate("(v)=>window._api.setView(v[0],v[1],v[2],v[3],v[4],v[5])", v)
@@ -257,6 +273,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", default="./shots")
     ap.add_argument("--cam", action="append", help="custom shot: cx,cy,cz,tx,ty,tz (repeatable)")
     ap.add_argument("--cam-name", default="cam")
+    ap.add_argument("--grass-shot", help="a picture of the grass inside the town at eye height (core/groundcover)")
     ap.add_argument("--eval", action="append", help="JS arrow function source to evaluate (repeatable)")
     ap.add_argument("--size", default="1280x800")
     ap.add_argument("--interiors", action="store_true", help="load with ?interiors=1 and run the hollow-wall reachability audit")
