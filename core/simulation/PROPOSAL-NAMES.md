@@ -531,7 +531,7 @@ key) and checks the rule (`demo.js`: *Šrūnum-ḫiddu > Shrūnum-khiddu*, key *
 
 ## 5. How the sim and the crowd builder would call it
 
-**Wired on the sim (2026-11-30):** `core/simulation/77-sim-6n-names.js` (`SIM.names`, `SIM.nameOf`, `SIM.sexOf`, `SIM.rename`,
+**Wired on the sim (2026-11-30):** `core/names/40-names-sim.js` (`SIM.names`, `SIM.nameOf`, `SIM.sexOf`, `SIM.rename`,
 `SIM.findByName`, `SIM.exportNames`) and the culture table `core/names/36-names-for.js` (`KNAMES.forCulture`, its twin
 `naming_culture` in `knames.gd`). As built, it differs from the sketch below in three ways. Nothing is stored on the actor: the name is
 drawn on demand from the id, so populate is untouched and no SIM.rng draw moves. The sex is the name's own draw unless the actor has a

@@ -22,7 +22,7 @@ func _init() -> void:
 		var opt: Dictionary = c["opt"]
 		var got: Dictionary = K.person(c["culture"], int(c["world"]), c["id"], opt)
 		var want: Dictionary = c["expect"]
-		for k in ["name", "typed", "key", "gloss", "sex"]:
+		for k in ["name", "typed", "key", "gloss", "sex", "given"]:
 			var a = got.get(k)
 			var b = want.get(k)
 			if str(a) != str(b):

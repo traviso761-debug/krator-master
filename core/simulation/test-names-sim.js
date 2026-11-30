@@ -1,4 +1,4 @@
-// node core/simulation/test-names-sim.js: the people's names on the sim (77-sim-6n-names.js over core/names). A toy town of
+// node core/simulation/test-names-sim.js: the people's names on the sim (core/names/40-names-sim.js over core/names). A toy town of
 // two private houses, a barracks and a Voth embassy, populated by SIM.populate: every actor named from its faction's culture,
 // the same name again on a fresh run, a household's own father in a patronym, a rename kept as a delta, search by key, and a
 // populate run with the names fragment loaded matching one without it (the fragment draws nothing from SIM.rng).
@@ -15,7 +15,7 @@ fs.readdirSync(path.join(ROOT, 'core', 'names')).filter(f => /^\d\d-.*\.js$/.tes
 function town(o) {
   o = o || {};
   SIMF.forEach(f => run('core/simulation/' + f));
-  if (o.names !== false) run('core/simulation/77-sim-6n-names.js');
+  if (o.names !== false) run('core/names/40-names-sim.js');
   const S = window.SIM;
   S.init({ seed: 7, hour: () => 8, day: () => 0, t: () => 0 });
   ['SLEEP', 'WORK'].forEach(a => S.activity({ id: a, indoor: a === 'SLEEP' }));
@@ -32,6 +32,7 @@ function town(o) {
   S.role({ id: 'envoy', org: 'emb', homes: ['embassy'], count: 2, sched: [[0, 'SLEEP']] });
   if (o.names !== false) S.names({ scope: 'brekk:' });
   const out = S.populate({ prefix: 'p' });
+  if (o.names !== false) S.namesSettle();
   return { S, out };
 }
 
@@ -55,6 +56,11 @@ T.ok('a patronym names the household\'s own father', !!father && pat.length > 0 
   (fg || 'no father') + ': ' + pat.map(n => n.name).join(', '));
 T.neg('the barracks gives no kin (no one there is anyone\'s father)', a => !/father's name/.test(S.nameOf(a).gloss),
   after.find(a => /father's name/.test(S.nameOf(a).gloss)) || all[0], all.find(a => a.home === 'bk'));
+/* moving house changes no one's name: the household is the first home (home0) */
+const mover = after[0], mn = mover && S.nameOf(mover).name;
+if (mover) { mover.home = 'bk'; }
+T.ok('moving house keeps the name (kin from the first home)', !!mover && S.nameOf(mover).name === mn && mover.home0 === 'h1', mn);
+if (mover) mover.home = 'h1';
 /* a rename is a delta on the actor; clearing it restores the drawn name */
 const v = all.find(a => a.role === 'smith'), before = S.nameOf(v).name;
 S.rename(v, { byname: 'Ironhand', gloss: 'a deed' });

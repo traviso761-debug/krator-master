@@ -36,7 +36,7 @@ KNAMES.person(culture, world, id, {sex, rank, kin})
 
 ## On the sim
 
-`core/simulation/77-sim-6n-names.js` names the sim's actors (opt-in: a page loads `core/rand`, `core/names` and that fragment after the
+`core/names/40-names-sim.js` names the sim's actors (opt-in: a page loads `core/rand`, `core/names` and that fragment after the
 sim's). A name is drawn on demand, never stored: `SIM.nameOf(actor)` is `KNAMES.person` on the actor's culture (its own, its role's, its
 org's, its faction's, its town's, through `KNAMES.forCulture`), the page's world and the actor's stable id, so it is the same at every sim
 level, on reload and in Godot. `SIM.sexOf` reads the same draw, for the crowd builder's bodies; `SIM.rename` keeps an event's change as a

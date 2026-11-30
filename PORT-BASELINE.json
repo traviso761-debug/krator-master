@@ -2081,12 +2081,12 @@
    "sha256": "20a6644833759ff3daf1815acd739b2d82ae1e48d7d032e1893b07521a41b1c3"
   },
   "settlements/isle-demo/dist/isle-city.html": {
-   "bytes": 7685563,
-   "sha256": "00784e2415b12b93c0d7332178a16651900dc6843595f6063ebdb147b578e98c"
+   "bytes": 7934405,
+   "sha256": "a50cb68641fe2537e10710f4c7db27b62dd2db032af07f304ab65ce2e037e67b"
   },
   "settlements/isle-demo/dist/isle-site.html": {
-   "bytes": 1414264,
-   "sha256": "d264b444eebd4a3a66b7828716149f38b2556e61a2f532cd6c2489daecb05dcd"
+   "bytes": 1414454,
+   "sha256": "fdea68b65227bc4ca0c910a97e0a439a9496a2241e341d9b2634cf05ef52fa02"
   },
   "settlements/iziz/dist/iziz-ixtest.html": {
    "bytes": 2188498,

@@ -139,9 +139,13 @@ KNAMES.person = function (culture, world, id, opt) {
     var plain = slot === 'text' || tok.charAt(0) === '@' || (rec.plain && rec.plain.indexOf(slot) >= 0);
     tout += (out ? glue : '') + (plain ? form : KNAMES.typed(form, rec));
     out += (out ? glue : '') + form;
-    parts.push({ slot: slot, form: form, gloss: gloss, extra: extra || null }); extra = null;
+    parts.push({ slot: slot, form: form, gloss: gloss, extra: extra || null, glue: parts.length ? glue : '' }); extra = null;
   });
-  var given = parts.length ? parts[0].form : '', typed = tout;
+  /* the given name: the record's givenSlot part (else the first) with the parts glued straight onto it (Ā+mūnu: Āmūnu), so a
+     child's =father is the father's own name, not the first piece of a compound or a mark before it (Jamṭōkku's Ah) */
+  var gi = 0; for (var q = 0; q < parts.length; q++) if (rec.givenSlot && parts[q].slot === rec.givenSlot) { gi = q; break; }
+  var given = parts.length ? parts[gi].form : '', typed = tout;
+  for (var q2 = gi + 1; q2 < parts.length && parts[q2].glue === ''; q2++) given += parts[q2].form;
   return { name: out, typed: typed, key: KNAMES.key(typed), given: given, gloss: parts.filter(function (p) { return p.gloss; }).map(function (p) { return p.gloss; }).join(' + '),
     parts: parts, culture: culture, sex: sex, rank: rank, pattern: pat.note || pat.p };
 };

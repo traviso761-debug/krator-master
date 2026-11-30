@@ -34,7 +34,7 @@ function build() {
       if (i === 7) opt.sex = 'f';
       if (i === 8) opt.kin = { father: 'Peter' };
       const p = KNAMES.person(c, 1 + (i % 3), c + ':' + i, opt);
-      cases.push({ culture: c, world: 1 + (i % 3), id: c + ':' + i, opt, expect: { name: p.name, typed: p.typed, key: p.key, gloss: p.gloss, sex: p.sex } });
+      cases.push({ culture: c, world: 1 + (i % 3), id: c + ':' + i, opt, expect: { name: p.name, typed: p.typed, key: p.key, gloss: p.gloss, sex: p.sex, given: p.given } });
     }
   });
   /* the culture table: every id it maps, every record id, a suffixed id, a people id, and ids that map to nothing */

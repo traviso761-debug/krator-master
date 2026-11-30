@@ -263,10 +263,21 @@ func person(culture: String, world: int, id: String, opt: Dictionary = {}) -> Di
 		var plain: bool = slot == "text" or tok.begins_with("@") or Array(rec.get("plain", [])).has(slot)
 		tout += (glue if out != "" else "") + (form if plain else typed(form, rec))
 		out += (glue if out != "" else "") + form
-		parts.append({"slot": slot, "form": form, "gloss": gloss, "extra": extra})
+		parts.append({"slot": slot, "form": form, "gloss": gloss, "extra": extra, "glue": glue if parts.size() > 0 else ""})
 	var glosses: Array = []
 	for pp in parts:
 		if pp["gloss"] != null and String(pp["gloss"]) != "":
 			glosses.append(String(pp["gloss"]))
-	return {"name": out, "typed": tout, "key": key(tout), "given": parts[0]["form"] if parts.size() > 0 else "",
+	# the given name: the givenSlot part (else the first) with the parts glued straight onto it (10-names-core.js)
+	var gi := 0
+	for q in parts.size():
+		if rec.get("givenSlot", "") != "" and parts[q]["slot"] == rec["givenSlot"]:
+			gi = q
+			break
+	var given: String = parts[gi]["form"] if parts.size() > 0 else ""
+	var q2 := gi + 1
+	while q2 < parts.size() and parts[q2]["glue"] == "":
+		given += parts[q2]["form"]
+		q2 += 1
+	return {"name": out, "typed": tout, "key": key(tout), "given": given,
 		"gloss": " + ".join(glosses), "sex": sex, "rank": rank, "pattern": pat.get("note", pat["p"])}
