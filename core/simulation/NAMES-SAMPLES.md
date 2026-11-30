@@ -1,6 +1,6 @@
 # Sample names, culture by culture
 
-Drawn by `node tools/names/people/demo.js write` from the demo lists in `tools/names/people/` (the rules are in
+Drawn by `node core/names/test-names.js write` from `core/names/` (the rules are in
 `core/simulation/PROPOSAL-NAMES.md`). Eight people per culture, world 1, ids `<culture>:0` to `<culture>:7`: the same ids give the same
 names on every run. "Built from" is each part's gloss, in order; *canon* marks a form already in the lore.
 
@@ -8,51 +8,51 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Rroza de Uga** | Rose + of Hook | woman | `rroza de uga` |
-| **Istivon de Dilihan** | Stephen + of Dilihan | man | `istivon de dilihan` |
-| **Edguarda Ondar** | Edward (canon) + hunter | man | `edguarda ondar` |
-| **Viktoria Farmar** | Victoria + farmer | woman | `viktoria farmar` |
-| **Rroza Fixar** | Rose + fisher | woman | `rroza fixar` |
-| **Rricharda Duxun** | Richard + the duke's son (canon: Mav's house) | noble, man | `rricharda duxun` |
-| **Rroza Aigeta** | Rose + high gate | noble, woman | `rroza aigeta` |
-| **Jorja Lonydraivarani**<br>page: Jorja Loñdraivarani | George + long driver + of (the people-suffix) | freed, man | `jorja lonydraivarani` |
+| **Anjolo de Uga** | Angela + of Hook | woman | `anjolo de uga` |
+| **Evon de Dilihan** | Evan + of Dilihan | man | `evon de dilihan` |
+| **Gualtar Ondar** | Walter (canon) + hunter | man | `gualtar ondar` |
+| **Oli Farmar** | Holly + farmer | woman | `oli farmar` |
+| **Biotris Fixar** | Beatrice + fisher | woman | `biotris fixar` |
+| **Dguaita Duxun** | Dwight + the duke's son (canon: Mav's house) | noble, man | `dguaita duxun` |
+| **Blindo Aigeta** | Belinda + high gate | noble, woman | `blindo aigeta` |
+| **Maigol Lonydraivarani**<br>page: Maigol Loñdraivarani | Michael + long driver + of (the people-suffix) | freed, man | `maigol lonydraivarani` |
 
 ### The Iron Republic (Hajlandsk (+ Izani); `republic`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Pitr Valtrsn** | Peter + father: Walter + son (-son) | man | `pitr valtrsn` |
-| **Katrn Robrtdotr** | Katherine + father: Robert + daughter | woman | `katrn robrtdotr` |
-| **Chim Pitrdotr**<br>page: Čim Pitrdotr | Kim + father: Peter + daughter | woman | `chim pitrdotr` |
-| **Grjes Valtrdotr** | Grace + father: Walter + daughter | woman | `grjes valtrdotr` |
-| **Harlt Grjegrsn** | Harold + father: Gregory + son (-son) | man | `harlt grjegrsn` |
-| **Dvajt Jedvrtsn** | Dwight + father: Edward + son (-son) | man | `dvajt jedvrtsn` |
-| **Vjendi Chevndotr**<br>page: Vjendi Čevndotr | Wendy + father: Kevin + daughter | woman | `vjendi chevndotr` |
+| **Dzherm Rjemntsn**<br>page: Džerm Rjemntsn | Jeremy + father: Raymond + son (-son) | man | `dzherm rjemntsn` |
+| **Sasilj Klarnsdotr** | Cecilia + father: Clarence + daughter | woman | `sasilj klarnsdotr` |
+| **Natl Dzhermdotr**<br>page: Natl Džermdotr | Natalie + father: Jeremy + daughter | woman | `natl dzhermdotr` |
+| **Lori Samjldotr** | Lori + father: Samuel + daughter | woman | `lori samjldotr` |
+| **Djens Nosn** | Dennis + father: Noah + son (-son) | man | `djens nosn` |
+| **Vjen Vjezlisn** | Wayne + father: Wesley + son (-son) | man | `vjen vjezlisn` |
+| **Ajrs Mjarkdotr** | Iris + father: Mark + daughter | woman | `ajrs mjarkdotr` |
 | **Gualtar Aigeta** | Walter (Izani) + high gate | officer, man | `gualtar aigeta` |
 
 ### The Free Clans of Ardent (Hajlandsk (clans); `freeclans`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Hjeln Valtrdotr Chin Torgo-Vulf**<br>page: Hjeln Valtrdotr Čin Torgo-Vulf | Helen + father: Walter + daughter + canon | woman | `hjeln valtrdotr chin torgovulf` |
-| **Chevn Robrtsn Chin Bjelsmidt**<br>page: Čevn Robrtsn Čin Bjelsmidt | Kevin + father: Robert + son + kin of the bell-smith (canon) | man | `chevn robrtsn chin bjelsmidt` |
-| **Robrt Valtrsn Chin Torgo-Vulf**<br>page: Robrt Valtrsn Čin Torgo-Vulf | Robert + father: Walter + son + canon | man | `robrt valtrsn chin torgovulf` |
-| **Vulf Pitrsn Chin Jern-Hors**<br>page: Vulf Pitrsn Čin Jern-Hors | wolf + father: Peter + son + kin of the iron horse (canon) | man | `vulf pitrsn chin jernhors` |
-| **Hjeln Valtrdotr Chin Bjelsmidt**<br>page: Hjeln Valtrdotr Čin Bjelsmidt | Helen + father: Walter + daughter + kin of the bell-smith (canon) | woman | `hjeln valtrdotr chin bjelsmidt` |
-| **Viljm Grjegrsn Chin Torgo-Vulf**<br>page: Viljm Grjegrsn Čin Torgo-Vulf | William + father: Gregory + son + canon | man | `viljm grjegrsn chin torgovulf` |
-| **Chevn Grjegrsn Chin Bjelsmidt**<br>page: Čevn Grjegrsn Čin Bjelsmidt | Kevin + father: Gregory + son + kin of the bell-smith (canon) | man | `chevn grjegrsn chin bjelsmidt` |
-| **Toms Broekn-Chin**<br>page: Toms Brøkn-Čin | Thomas + Broken-Kin: an outlawed band the clan denies (canon) | outlaw, man | `toms broeknchin` |
+| **Anzhl Patrkdotr Chin Torgo-Vulf**<br>page: Anžl Patrkdotr Čin Torgo-Vulf | Angela + father: Patrick + daughter + canon | woman | `anzhl patrkdotr chin torgovulf` |
+| **Dzhozf Antnsn Chin Bjelsmidt**<br>page: Džozf Antnsn Čin Bjelsmidt | Joseph + father: Anthony + son + kin of the bell-smith (canon) | man | `dzhozf antnsn chin bjelsmidt` |
+| **Kalvn Olvrsn Chin Torgo-Vulf**<br>page: Kalvn Olvrsn Čin Torgo-Vulf | Calvin + father: Oliver + son + canon | man | `kalvn olvrsn chin torgovulf` |
+| **Toni Ajzksn Chin Jern-Hors**<br>page: Toni Ajzksn Čin Jern-Hors | Tony + father: Isaac + son + kin of the iron horse (canon) | man | `toni ajzksn chin jernhors` |
+| **An Porsidotr Chin Bjelsmidt**<br>page: An Porsidotr Čin Bjelsmidt | Anne + father: Percy + daughter + kin of the bell-smith (canon) | woman | `an porsidotr chin bjelsmidt` |
+| **Rok Matjusn Chin Torgo-Vulf**<br>page: Rok Matjusn Čin Torgo-Vulf | rock + father: Matthew + son + canon | man | `rok matjusn chin torgovulf` |
+| **Lio Majlssn Chin Bjelsmidt**<br>page: Lio Majlssn Čin Bjelsmidt | Leo + father: Miles + son + kin of the bell-smith (canon) | man | `lio majlssn chin bjelsmidt` |
+| **Dzhefri Broekn-Chin**<br>page: Džefri Brøkn-Čin | Geoffrey + Broken-Kin: an outlawed band the clan denies (canon) | outlaw, man | `dzhefri broeknchin` |
 
 ### The Chichani of Voth (Vothic; `chichani`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Vlemsil dha Thon** | flame + shield + the Thorn (clan) | man | `vlemsil dha thon` |
-| **Phirsil dha Phir** | spear + shield + the Spear (clan) | woman | `phirsil dha phir` |
-| **Tzhivan dha Thon** | Stephen (st- > tzh) + the Thorn (clan) | man | `tzhivan dha thon` |
-| **Sarin dha Khul** | Sharon (sh > s) + the Skull (clan) | woman | `sarin dha khul` |
-| **Vlemvorh dotrh Chhongsil Shimtzan** | flame + war + daughter of + father: strong-shield + Shim's realm: a house seated at Shim | noble, woman | `vlemvorh dotrh chhongsil shimtzan` |
-| **Silvlem dotrh Vorhthon Shimtzan** | shield + flame + daughter of + father: war-thorn + Shim's realm: a house seated at Shim | noble, woman | `silvlem dotrh vorhthon shimtzan` |
+| **Gresliv dha Thon** | grace + leaf + the Thorn (clan) | man | `gresliv dha thon` |
+| **Klautvilo dha Phir** | cloud + willow + the Spear (clan) | woman | `klautvilo dha phir` |
+| **Vilyam dha Thon** | William + the Thorn (clan) | man | `vilyam dha thon` |
+| **Hana dha Khul** | Hannah + the Skull (clan) | woman | `hana dha khul` |
+| **Chuthaul dotrh Chhongsil Shimtzan** | truth + owl + daughter of + father: strong-shield + Shim's realm: a house seated at Shim | noble, woman | `chuthaul dotrh chhongsil shimtzan` |
+| **Grasgres dotrh Vorhthon Shimtzan** | grass + grace + daughter of + father: war-thorn + Shim's realm: a house seated at Shim | noble, woman | `grasgres dotrh vorhthon shimtzan` |
 | **Hlip hlev dha Khul** | Sleep + slave (from slave) + the Skull (clan) | slave, woman | `hlip hlev dha khul` |
 | **Ek Auhlandarh** | Egg + outlander (said in full: a plain fact) | outsider, woman | `ek auhlandarh` |
 
@@ -60,79 +60,79 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Naat'bį K'etsaalin** | night + wing + the Quetzal (reigning) + of (-in / -ün, by harmony) | man | `naatbi ketsaalin` |
-| **Sąbaar Naatbįin** | sun + war + the Nightwing + of (-in / -ün, by harmony) | man | `sabaar naatbiin` |
-| **Mak' Taagarin** | Mark (the final k ejective) + the Tiger + of (-in / -ün, by harmony) | man | `mak taagarin` |
-| **Arulh Naatbįin**<br>page: Aruł Naatbįin | Ruth (r- > ar-, th > ł) + the Nightwing + of (-in / -ün, by harmony) | woman | `arulh naatbiin` |
-| **Golerę Khaadshelün** | gold + rain + the Hardshell + of (-in / -ün, by harmony) | woman | `golere khaadshelun` |
-| **Khelhar Taagarin**<br>page: Khełar Taagarin | Heather + the Tiger + of (-in / -ün, by harmony) | woman | `khelhar taagarin` |
-| **Aabi Taagarin** | Ivy (ai > aa, v > b) + the Tiger + of (-in / -ün, by harmony) | woman | `aabi taagarin` |
+| **Istǫprost' K'etsaalin** | stone + frost + the Quetzal (reigning) + of (-in / -ün, by harmony) | man | `istoprost ketsaalin` |
+| **Khąndtlh'ee Naatbįin**<br>page: Khąndtł'ee Naatbįin | hand + clay + the Nightwing + of (-in / -ün, by harmony) | man | `khandtlhee naatbiin` |
+| **Borą Taagarin** | Warren + the Tiger + of (-in / -ün, by harmony) | man | `bora taagarin` |
+| **Tlh'ara Naatbįin**<br>page: Tł'ara Naatbįin | Clara + the Nightwing + of (-in / -ün, by harmony) | woman | `tlhara naatbiin` |
+| **Dipembar Khaadshelün** | deep + ember + the Hardshell + of (-in / -ün, by harmony) | woman | `dipembar khaadshelun` |
+| **Elhel Taagarin**<br>page: Ełel Taagarin | Ethel + the Tiger + of (-in / -ün, by harmony) | woman | `elhel taagarin` |
+| **Erite Taagarin** | Rita + the Tiger + of (-in / -ün, by harmony) | woman | `erite taagarin` |
 | **Edguarda Maabin** | Edward (Izani) + of (-in / -ün, by harmony) | noble, man | `edguarda maabin` |
 
 ### The Hykkousoi (Hykkousik; `hykkousoi`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Timothi Zousephis of Kous, Ys** | Timothy + father: Joseph (common j > z) + the father's: genitive -is, -s after a vowel (from 's) + the Coast deme of Ys | man | `timothi zousephis of kous ys` |
-| **Zoi Bryanis of Hy, Tēthys** | Joy (common j > z) + father: Brian + the father's: genitive -is, -s after a vowel (from 's) + the High deme of Tethys | woman | `zoi bryanis of hy tethys` |
-| **Zouseph Pitaris of Tour, Ys** | Joseph (common j > z) + father: Peter + the father's: genitive -is, -s after a vowel (from 's) + the Tower deme of Ys | man | `zouseph pitaris of tour ys` |
-| **Klyv Mylsis of Mēr, Trigōn** | Clive + father: Miles + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon | man | `klyv mylsis of mer trigon` |
-| **Khlouē Bryanis of Hy, Tēthys** | Chloe (the learned kh) + father: Brian + the father's: genitive -is, -s after a vowel (from 's) + the High deme of Tethys | woman | `khloue bryanis of hy tethys` |
-| **Phēth Timothis of Phlatt, Trigōn** | Faith + father: Timothy + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon | woman | `pheth timothis of phlatt trigon` |
-| **Jōanna Kylis of Phlatt, Trigōn** | Joanna (learned) + father: Kyle + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon | noble, woman | `joanna kylis of phlatt trigon` |
-| **Jōnathan Bryanis of Pēr, Ys** | Jonathan (learned) + father: Brian + the father's: genitive -is, -s after a vowel (from 's) + the Pier deme of Ys | noble, man | `jonathan bryanis of per ys` |
+| **Trevar Zephris of Kous, Ys** | Trevor + father: Geoffrey + the father's: genitive -is, -s after a vowel (from 's) + the Coast deme of Ys | man | `trevar zephris of kous ys` |
+| **Routh Donnoldis of Hy, Tēthys** | Ruth + father: Donald + the father's: genitive -is, -s after a vowel (from 's) + the High deme of Tethys | woman | `routh donnoldis of hy tethys` |
+| **Zorz Zēkebis of Tour, Ys** | George + father: Jacob + the father's: genitive -is, -s after a vowel (from 's) + the Tower deme of Ys | man | `zorz zekebis of tour ys` |
+| **Mathyou Ouinis of Mēr, Trigōn** | Matthew + father: Owen + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon | man | `mathyou ouinis of mer trigon` |
+| **Abbigēl Eliatis of Hy, Tēthys** | Abigail + father: Elliot + the father's: genitive -is, -s after a vowel (from 's) + the High deme of Tethys | woman | `abbigel eliatis of hy tethys` |
+| **Moli Ouilyemis of Phlatt, Trigōn** | Molly + father: William + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon | woman | `moli ouilyemis of phlatt trigon` |
+| **Karel Astanlis of Phlatt, Trigōn** | Carol + father: Stanley + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon | noble, woman | `karel astanlis of phlatt trigon` |
+| **Kith Darenis of Pēr, Ys** | Keith + father: Darren + the father's: genitive -is, -s after a vowel (from 's) + the Pier deme of Ys | noble, man | `kith darenis of per ys` |
 
 ### The Ring Sea Islanders, east shore (Sikau (east); `islanders`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Naikolala o Te Tono** | night + coral + of (what one belongs to: kin, island, ship) + the Throne (east name) |  | `naikolala o te tono` |
-| **Līfi o Lei** | grandparent: reef + of (what one belongs to: kin, island, ship) + father: rain |  | `lifi o lei` |
-| **Tūmutai o Ailana Tai** | storm + tide + of (what one belongs to: kin, island, ship) + Tide Island |  | `tumutai o ailana tai` |
-| **Tono o Osana** | grandparent: dawn + of (what one belongs to: kin, island, ship) + father: ocean |  | `tono o osana` |
-| **Sei o Lei** | grandparent: sail + of (what one belongs to: kin, island, ship) + father: rain |  | `sei o lei` |
-| **Faua o Osana** | flower + of (what one belongs to: kin, island, ship) + father: ocean |  | `faua o osana` |
-| **Leisei o Te Tono** | rain + sail + of (what one belongs to: kin, island, ship) + the Throne (east name) |  | `leisei o te tono` |
-| **Pelelīfi o Kautoa** | pearl + reef + of (what one belongs to: kin, island, ship) + Kautoa |  | `pelelifi o kautoa` |
+| **Kaileivana o Te Tono** | sky + raven + of (what one belongs to: kin, island, ship) + the Throne (east name) |  | `kaileivana o te tono` |
+| **Vulu o Āta** | grandparent: wolf + of (what one belongs to: kin, island, ship) + father: earth |  | `vulu o ata` |
+| **Fo'ofaua o Ailana Tai**<br>page: Foʻofaua o Ailana Tai | fox + flower + of (what one belongs to: kin, island, ship) + Tide Island |  | `foofaua o ailana tai` |
+| **Paita o Tū** | grandparent: spider + of (what one belongs to: kin, island, ship) + father: true |  | `paita o tu` |
+| **Tei o Āta** | grandparent: day + of (what one belongs to: kin, island, ship) + father: earth |  | `tei o ata` |
+| **Polo o Ā** | bold + of (what one belongs to: kin, island, ship) + father: hard |  | `polo o a` |
+| **Finita'a o Te Tono**<br>page: Finitaʻa o Te Tono | flint + dusk + of (what one belongs to: kin, island, ship) + the Throne (east name) |  | `finitaa o te tono` |
+| **Finilīti o Kautoa** | flint + reed + of (what one belongs to: kin, island, ship) + Kautoa |  | `finiliti o kautoa` |
 
 ### The Ring Sea Islanders, west shore (Hikau (west); `islanders_w`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Hana o Nai** | grandparent: sun + of + father: night |  | `hana o nai` |
-| **Retu o Hīti** | grandparent: lamp (Zeijani lētum) + of + father: sweet |  | `retu o hiti` |
-| **Tūmupere o Te Hī Rini** | storm + pearl + of + the Ring Sea |  | `tumupere o te hi rini` |
-| **Ohana o Rīfi** | grandparent: ocean + of + father: reef |  | `ohana o rifi` |
-| **Retu o Rai** | grandparent: lamp (Zeijani lētum) + of + father: light |  | `retu o rai` |
-| **Akono o Hāka** | grandparent: harbour-master (Hykkousik arkhōn) + of + father: shark |  | `akono o haka` |
-| **Tai o Pere** | grandparent: tide + of + father: pearl |  | `tai o pere` |
-| **Tūmutono o Heitanini** | storm + dawn + of + Zey'danin |  | `tumutono o heitanini` |
+| **Nai o Hīti** | grandparent: night + of + father: sweet |  | `nai o hiti` |
+| **Raka o Poro** | grandparent: luck + of + father: bold |  | `raka o poro` |
+| **Rohohira o Te Hī Rini** | rose + silver + of + the Ring Sea |  | `rohohira o te hi rini` |
+| **Rono o Vei** | grandparent: long + of + father: wave |  | `rono o vei` |
+| **Tūtu o Kimi** | grandparent: truth + of + father: grim |  | `tutu o kimi` |
+| **Māhi o Hī** | grandparent: mercy + of + father: sea |  | `mahi o hi` |
+| **Tūmu o Horo** | grandparent: storm + of + father: salt |  | `tumu o horo` |
+| **Vururoho o Heitanini** | wolf + rose + of + Zey'danin |  | `vururoho o heitanini` |
 
 ### The Sultanate of Xanadu (Xanadui; `xanadu`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Roj Ghol** | Rose + gold (breathy before a long vowel) | woman | `roj ghol` |
-| **Dāyanā Dhom**<br>page: Ḍāyanā Ḍhom | Diana + dome | woman | `dayana dhom` |
-| **Sherī Satõ**<br>page: Śerī Satõ | Sherry + stone | woman | `sheri sato` |
-| **Wiktar Sitār**<br>page: Wikṭar Sitār | Victor + star (st- broken) | man | `wiktar sitar` |
-| **Sārā Dhom**<br>page: Sārā Ḍhom | Sarah + dome | woman | `sara dhom` |
-| **Sar-Gares Phāyar** | the honorific (from sir) + Grace + fire (f > ph) | noble, woman | `sargares phayar` |
-| **Gares Lakkī Ghol Tiyar-āl**<br>page: Gares Lakkī Ghol Ṭiyar-āl | Grace + lucky + the Golden Tears (a merchant house, canon) | merchant, woman | `gares lakki ghol tiyaral` |
-| **Sar-Wiktoriyā Rishtowar-āl**<br>page: Sar-Wikṭoriyā Rishtowar-āl | the honorific (from sir) + Victoria + of Rishtowar's line (canon: the Sultans) | royal, woman | `sarwiktoriya rishtowaral` |
+| **Bettī Thandar**<br>page: Beṭṭī Thaṇḍar | Betty + thunder | woman | `betti thandar` |
+| **Karalāĩ Kale** | Caroline + clay | woman | `karalai kale` |
+| **Wīrā Phalauar** | Vera + flower | woman | `wira phalauar` |
+| **Tiristã Sã**<br>page: Ṭirisṭã Sã | Tristan + sun (the final n a nasal) | man | `tirista sa` |
+| **Elã Philint**<br>page: Elã Philiṇṭ | Ellen + flint | woman | `ela philint` |
+| **Sar-Āirĩ Roj** | the honorific (from sir) + Irene + rose | noble, woman | `sarairi roj` |
+| **Jũ Dast Ghol Tiyar-āl**<br>page: Jũ Ḍasṭ Ghol Ṭiyar-āl | June + dust + the Golden Tears (a merchant house, canon) | merchant, woman | `ju dast ghol tiyaral` |
+| **Sar-Mishel Rishtowar-āl**<br>page: Sar-Miśel Rishtowar-āl | the honorific (from sir) + Michelle + of Rishtowar's line (canon: the Sultans) | royal, woman | `sarmishel rishtowaral` |
 
 ### Yuni (and the Geomancers) (Yuni speech; `yuni`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Gazza Thommo** | Gary + Thompson | man | `gazza thommo` |
-| **Mikki Johnno** | Michael + Johnson | man | `mikki johnno` |
-| **Shazza Robbo** | Sharon + Robertson | woman | `shazza robbo` |
-| **Belli Smitho** | Belinda + Smith, clipped | woman | `belli smitho` |
-| **Daivo Johnno** | Dave (day > dai) + Johnson | man | `daivo johnno` |
-| **Belli Davo Chippi** | Belinda + Davies + chippie: a carpenter | woman | `belli davo chippi` |
-| **Kaidi of the Survo** | Kate (t > d between vowels) + the Survey family | noble, woman | `kaidi of the survo` |
-| **Dommi of the Libbo** | Dominique + the Library family | noble, woman | `dommi of the libbo` |
+| **Josho Holo** | Joshua + Hall | man | `josho holo` |
+| **Royo Masho** | Roy + Marsh | man | `royo masho` |
+| **Belli Brijo** | Belinda + Bridgewater | woman | `belli brijo` |
+| **Peli Smitho** | Pearl + Smith, clipped | woman | `peli smitho` |
+| **Trevvo Haumo** | Trevor + Holmes | man | `trevvo haumo` |
+| **Raichi Wodo Chippi** | Rachel + Ward + chippie: a carpenter | woman | `raichi wodo chippi` |
+| **Daffi of the Survo** | Daphne + the Survey family | noble, woman | `daffi of the survo` |
+| **Voyi of the Libbo** | Violet + the Library family | noble, woman | `voyi of the libbo` |
 
 ### The Monks of History (the Historians' English; `historians`)
 
@@ -151,378 +151,378 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Piita Damoundman** | Peter (-er > -a) + the mound-man | man | `piita damoundman` |
-| **Mai Damoundman** | May + the mound-man | woman | `mai damoundman` |
-| **Oliba Damoundman** | Oliver + the mound-man | man | `oliba damoundman` |
-| **Grees Damoundman** | Grace + the mound-man | woman | `grees damoundman` |
-| **Esta Dagaad** | Esther + the guard | woman | `esta dagaad` |
-| **Supervisor Thomas** | a lab title + an Ancient name | priest, man | `supervisor thomas` |
-| **Geneticist Ruth** | a lab title: of the Halls of Reformation + an Ancient name | priest, woman | `geneticist ruth` |
+| **Edwin Damoundman** | Edwin + the mound-man | man | `edwin damoundman` |
+| **Misel Damoundman** | Michelle + the mound-man | woman | `misel damoundman` |
+| **Jesen Damoundman** | Jason + the mound-man | man | `jesen damoundman` |
+| **Joi Damoundman** | Joy + the mound-man | woman | `joi damoundman` |
+| **Mai Dagaad** | May + the guard | woman | `mai dagaad` |
+| **Supervisor Leo** | a lab title + Leo | priest, man | `supervisor leo` |
+| **Geneticist Sylvia** | a lab title: of the Halls of Reformation + Sylvia | priest, woman | `geneticist sylvia` |
 | **Batch Tri-Tu** | three + two | giant, man | `batch tritu` |
 
 ### The Zeijani of Dhelv (Zeijani; `zeijani`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Tānum-mēddu sinim Shingim**<br>page: Ṭānum-mēddu ṣinim Šingim | the town + made + son (of) + father: the thing | man | `tanummeddu sinim shingim` |
-| **Khūmum-gēbdu dātarum Lētum**<br>page: Ḫūmum-gēbdu dāṭarum Lētum | home + gave + daughter (of) + father: the light | woman | `khumumgebdu datarum letum` |
-| **Dāqum-qīpdu dātarum Stārum**<br>page: Dāqum-qīpdu dāṭarum Ṣṭārum | the dark + kept + daughter (of) + father: the star | woman | `daqumqipdu datarum starum` |
-| **Tānum-khiddu sinim Dāqum**<br>page: Ṭānum-ḫiddu ṣinim Dāqum | the town + hid (him / her) + son (of) + father: the dark | man | `tanumkhiddu sinim daqum` |
-| **Dāqum-qīpdu dātarum Guldum**<br>page: Dāqum-qīpdu dāṭarum Guldum | the dark + kept + daughter (of) + father: gold | woman | `daqumqipdu datarum guldum` |
-| **Sunum-sēbdu dātarum Pērum**<br>page: Ṣunum-ṣēbdu dāṭarum Pērum | the sun + saved + daughter (of) + father: the fire | woman | `sunumsebdu datarum perum` |
-| **Shrūnum-khiddu dātarum Guldum**<br>page: Šrūnum-ḫiddu dāṭarum Guldum | the Throne + hid (him / her) + daughter (of) + father: gold | woman | `shrunumkhiddu datarum guldum` |
-| **Shrūnum-qīpdu dātarum Shingim**<br>page: Šrūnum-qīpdu dāṭarum Šingim | the Throne + kept + daughter (of) + father: the thing | woman | `shrunumqipdu datarum shingim` |
+| **Klēm-mēddu sinim Quldum**<br>page: Klēm-mēddu ṣinim Quldum | clay + made + son (of) + father: cold | man | `klemmeddu sinim quldum` |
+| **Sīm-gēbdu dātarum Snēkum**<br>page: Ṣīm-gēbdu dāṭarum Ṣnēkum | sea + gave + daughter (of) + father: snake | woman | `simgebdu datarum snekum` |
+| **Spēdarum-qīpdu dātarum Shippum**<br>page: Ṣpēdarum-qīpdu dāṭarum Šippum | spider + kept + daughter (of) + father: ship | woman | `spedarumqipdu datarum shippum` |
+| **Klēm-khiddu sinim Shāqum**<br>page: Klēm-ḫiddu ṣinim Šāqum | clay + hid (him / her) + son (of) + father: shark | man | `klemkhiddu sinim shaqum` |
+| **Puqsum-qīpdu dātarum Milim**<br>page: Puqsum-qīpdu dāṭarum Milim | fox + kept + daughter (of) + father: mill | woman | `puqsumqipdu datarum milim` |
+| **Lētum-sēbdu dātarum Ashum**<br>page: Lētum-ṣēbdu dāṭarum Ašum | the light + saved + daughter (of) + father: ash | woman | `letumsebdu datarum ashum` |
+| **Sqayum-khiddu dātarum Bēlum**<br>page: Ṣqayum-ḫiddu dāṭarum Bēlum | sky + hid (him / her) + daughter (of) + father: vale | woman | `sqayumkhiddu datarum belum` |
+| **Stūmum-qīpdu dātarum Trūm**<br>page: Ṣṭūmum-qīpdu dāṭarum Trūm | storm + kept + daughter (of) + father: true | woman | `stumumqipdu datarum trum` |
 
 ### The ash nomads (Andarū) (ash nomad; `ashnomads`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Andaru-sēbdu sini Tānu** | the wanderer + saved + son (of) + father: the town | man | `andarusebdu sini tanu` |
-| **Dāku-māktu dātaru Tānu** | the dark + walked (w > m) + daughter (of) + father: the town | woman | `dakumaktu dataru tanu` |
-| **Māru-gēbdu dātaru Sunu** | war (w > m) + gave + daughter (of) + father: the sun (Zeijani ṣunum, the -m lost) | woman | `marugebdu dataru sunu` |
-| **Tānu-gēbdu sini Shrūnu**<br>page: Tānu-gēbdu sini Šrūnu | the town + gave + son (of) + father: the Throne | man | `tanugebdu sini shrunu` |
-| **Pēru-kīpdu sini Sunu** | the fire + kept + son (of) + father: the sun (Zeijani ṣunum, the -m lost) | man | `perukipdu sini sunu` |
-| **Pēru-māktu dātaru Dāku** | the fire + walked (w > m) + daughter (of) + father: the dark | woman | `perumaktu dataru daku` |
-| **Khūmu-khiddu**<br>page: Ḫūmu-ḫiddu | home + hid | man | `khumukhiddu` |
-| **Stāru-māktu** | the star + walked (w > m) | man | `starumaktu` |
+| **Meldu-sēbdu sini Rukku** | wild + saved + son (of) + father: rock | man | `meldusebdu sini rukku` |
+| **Gētu-māktu dātaru Kupparu** | gate + walked (w > m) + daughter (of) + father: copper | woman | `getumaktu dataru kupparu` |
+| **Bēlu-gēbdu dātaru Pēru** | vale + gave + daughter (of) + father: the fire | woman | `belugebdu dataru peru` |
+| **Saltu-gēbdu sini Shundaru**<br>page: Saltu-gēbdu sini Šundaru | salt + gave + son (of) + father: thunder | man | `saltugebdu sini shundaru` |
+| **Dē-kīpdu sini Pēru** | day + kept + son (of) + father: the fire | man | `dekipdu sini peru` |
+| **Dē-māktu dātaru Shāku**<br>page: Dē-māktu dātaru Šāku | day + walked (w > m) + daughter (of) + father: shark | woman | `demaktu dataru shaku` |
+| **Pūmu-khiddu**<br>page: Pūmu-ḫiddu | foam + hid | man | `pumukhiddu` |
+| **Uldu-māktu** | old + walked (w > m) | man | `uldumaktu` |
 
 ### The desert nomads (Dasrī; `dasri`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Rūth dawtar Saymūn**<br>page: Rūth dawṭar Ṣaymūn | Ruth + daughter of + father: Simon | woman | `ruth dawtar saymun` |
-| **Jarī san Dāfid al-Kābtin**<br>page: Jarī ṣan Dāfid al-Kābtin | Gary (g > j) + son of (English son; it sounds like ṣan, the sun) + father: David (v > f) + the captain | man | `jari san dafid alkabtin` |
-| **Harī san Dāfid**<br>page: Ḥarī ṣan Dāfid | Harry (h > ḥ) + son of (English son; it sounds like ṣan, the sun) + father: David (v > f) | man | `hari san dafid` |
-| **Harī san Awin**<br>page: Ḥarī ṣan Awin | Harry (h > ḥ) + son of (English son; it sounds like ṣan, the sun) + father: Owen | man | `hari san awin` |
-| **Dāfid san Thūmās al-Kābtin**<br>page: Dāfid ṣan Thūmās al-Kābtin | David (v > f) + son of (English son; it sounds like ṣan, the sun) + father: Thomas (th kept) + the captain | man | `dafid san thumas alkabtin` |
-| **Fīra dawtar Jarī**<br>page: Fīra dawṭar Jarī | Vera + daughter of + father: Gary (g > j) | woman | `fira dawtar jari` |
-| **Sāra dawtar Jarī ash-Shaydī**<br>page: Ṣāra dawṭar Jarī aš-Šaydī | Sarah + daughter of + father: Gary (g > j) + of Shade | woman | `sara dawtar jari ashshaydi` |
-| **Ijrānt san Awin**<br>page: Ijrānṭ ṣan Awin | Grant (a vowel before the cluster) + son of (English son; it sounds like ṣan, the sun) + father: Owen | man | `ijrant san awin` |
+| **Mārtha dawtar Jilbart**<br>page: Mārtha dawṭar Jilbart | Martha + daughter of + father: Gilbert | woman | `martha dawtar jilbart` |
+| **Adward san Bītar al-Kābtin**<br>page: Adward ṣan Bīṭar al-Kābtin | Edward + son of (English son; it sounds like ṣan, the sun) + father: Peter (p > b, t emphatic by a) + the captain | man | `adward san bitar alkabtin` |
+| **Jaymz san Ādriyan**<br>page: Jaymz ṣan Ādriyan | James + son of (English son; it sounds like ṣan, the sun) + father: Adrian | man | `jaymz san adriyan` |
+| **Jun san Maylz**<br>page: Jun ṣan Maylz | John + son of (English son; it sounds like ṣan, the sun) + father: Miles | man | `jun san maylz` |
+| **Ādriyan san Jaq al-Kābtin**<br>page: Ādriyan ṣan Jaq al-Kābtin | Adrian + son of (English son; it sounds like ṣan, the sun) + father: Jack + the captain | man | `adriyan san jaq alkabtin` |
+| **Malisa dawtar Ikrayj**<br>page: Maliṣa dawṭar Ikrayj | Melissa + daughter of + father: Craig | woman | `malisa dawtar ikrayj` |
+| **Hūb dawtar Danyal ash-Shaydī**<br>page: Ḥūb dawṭar Danyal aš-Šaydī | Hope + daughter of + father: Daniel + of Shade | woman | `hub dawtar danyal ashshaydi` |
+| **Wazlī san Liyam**<br>page: Wazlī ṣan Liyam | Wesley + son of (English son; it sounds like ṣan, the sun) + father: Liam | man | `wazli san liyam` |
 
 ### The abyssal people (Ibisen) (Tabist; `tabist`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Tahelent tadawtt Adabid**<br>page: Tahelent tadawṭt Adabid | Helen + daughter of (feminine t-...-t) + father: David (v > b) | woman | `tahelent tadawtt adabid` |
-| **Tagrayst tadawtt Afitar**<br>page: Tagrayst tadawṭt Afiṭar | Grace + daughter of (feminine t-...-t) + father: Peter (masculine a-, p > f) | woman | `tagrayst tadawtt afitar` |
-| **Agari asan Atum**<br>page: Agari aṣan Aṭum | Gary (g kept) + son of (masculine a-) + father: Tom | man | `agari asan atum` |
-| **Tafiyunt tadawtt Afawl**<br>page: Tafiyunt tadawṭt Afawl | Fiona + daughter of (feminine t-...-t) + father: Paul | woman | `tafiyunt tadawtt afawl` |
-| **Tahelent tadawtt Adabid**<br>page: Tahelent tadawṭt Adabid | Helen + daughter of (feminine t-...-t) + father: David (v > b) | woman | `tahelent tadawtt adabid` |
-| **Tahuft tadawtt Atum di Tashayt**<br>page: Tahuft tadawṭt Aṭum di Tašayt | Hope (p > f) + daughter of (feminine t-...-t) + father: Tom + at Shade | woman | `tahuft tadawtt atum di tashayt` |
-| **Adabid asan Agari**<br>page: Adabid aṣan Agari | David (v > b) + son of (masculine a-) + father: Gary (g kept) | man | `adabid asan agari` |
-| **Tamarit tadawtt Awin**<br>page: Tamarit tadawṭt Awin | Mary + daughter of (feminine t-...-t) + father: Owen | woman | `tamarit tadawtt awin` |
+| **Taybit tadawtt Aqalbin**<br>page: Taybit tadawṭt Aqalbin | Ivy + daughter of (feminine t-...-t) + father: Calvin | woman | `taybit tadawtt aqalbin` |
+| **Testart tadawtt Agari**<br>page: Testart tadawṭt Agari | Esther + daughter of (feminine t-...-t) + father: Gary (g kept) | woman | `testart tadawtt agari` |
+| **Itan asan Agay**<br>page: Itan aṣan Agay | Ethan + son of (masculine a-) + father: Guy | man | `itan asan agay` |
+| **Tamegant tadawtt Atiyadur**<br>page: Tamegant tadawṭt Atiyadur | Megan + daughter of (feminine t-...-t) + father: Theodore | woman | `tamegant tadawtt atiyadur` |
+| **Tajunt tadawtt Adanyal**<br>page: Tajunt tadawṭt Adanyal | Joan + daughter of (feminine t-...-t) + father: Daniel | woman | `tajunt tadawtt adanyal` |
+| **Tazawit tadawtt Agrayam di Tashayt**<br>page: Tazawit tadawṭt Agrayam di Tašayt | Zoe + daughter of (feminine t-...-t) + father: Graham + at Shade | woman | `tazawit tadawtt agrayam di tashayt` |
+| **Adaglas asan Adaran**<br>page: Adaglas aṣan Adaran | Douglas + son of (masculine a-) + father: Darren | man | `adaglas asan adaran` |
+| **Tabelt tadawtt Amaqs**<br>page: Tabelt tadawṭt Amaqs | Bella + daughter of (feminine t-...-t) + father: Max | woman | `tabelt tadawtt amaqs` |
 
 ### The Scyvoi (Borunsa) (Boruntun; `borunsa`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Fayırsıkayt Hopini** | fire + scythe + kopje + own, of (-nı / -ni, by harmony) |  | `fayirsikayt hopini` |
-| **Sutonvilu Ashnı**<br>page: Sutonvilu Aşnı | stone + willow + ash + own, of (-nı / -ni, by harmony) |  | `sutonvilu ashni` |
-| **Kip Fayırnı** | keep + fire + own, of (-nı / -ni, by harmony) |  | `kip fayirni` |
-| **Goltvulf Hopini** | gold + wolf + kopje + own, of (-nı / -ni, by harmony) |  | `goltvulf hopini` |
-| **Vilufilavır Sansunnı** | willow + flower + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `vilufilavir sansunni` |
-| **Ayırnsıtar Sansunnı** | iron + star + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `ayirnsitar sansunni` |
-| **Kin Sıkayt Ashnı**<br>page: Kin Sıkayt Aşnı | a war leader (king) + scythe + ash + own, of (-nı / -ni, by harmony) | chief,  | `kin sikayt ashni` |
-| **Shif Suton Fayırnı**<br>page: Şif Suton Fayırnı | a headman Voth appoints (shiv) + stone + fire + own, of (-nı / -ni, by harmony) | headman,  | `shif suton fayirni` |
+| **Shadusutron Hopini**<br>page: Şadusutron Hopini | shadow + strong + kopje + own, of (-nı / -ni, by harmony) |  | `shadusutron hopini` |
+| **Sıkaygıras Ashnı**<br>page: Sıkaygıras Aşnı | sky + grass + ash + own, of (-nı / -ni, by harmony) |  | `sikaygiras ashni` |
+| **Vorum Fayırnı** | warm + fire + own, of (-nı / -ni, by harmony) |  | `vorum fayirni` |
+| **Sharksuton Hopini**<br>page: Şarksuton Hopini | shark + stone + kopje + own, of (-nı / -ni, by harmony) |  | `sharksuton hopini` |
+| **Ritolt Sansunnı** | reed + old + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `ritolt sansunni` |
+| **Hıravnsıkay Sansunnı** | crown + sky + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `hiravnsikay sansunni` |
+| **Kin Bırayt Ashnı**<br>page: Kin Bırayt Aşnı | a war leader (king) + bright + ash + own, of (-nı / -ni, by harmony) | chief,  | `kin birayt ashni` |
+| **Shif Mis Fayırnı**<br>page: Şif Mis Fayırnı | a headman Voth appoints (shiv) + mist + fire + own, of (-nı / -ni, by harmony) | headman,  | `shif mis fayirni` |
 
 ### Jimjam (Jamṭōkku; `jimjam`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Ix Litz'i Faivu Firaidē**<br>page: Ix Litz'i Faivu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Lizzie (z > tz') + 5 + Friday | woman | `ix litzi faivu firaide` |
-| **Ix Mēri Siksu Firaidē**<br>page: Ix Mēri Siksu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Mary + 6 + Friday | woman | `ix meri siksu firaide` |
-| **Ah Biraiyan Thirī Sa'ardē**<br>page: Ah Biraiyan Tirī Sa'arḍē | he: the man's mark before his name (proposed) + Brian + 3 + Saturday | man | `ah biraiyan thiri saarde` |
-| **Ah Robarttu Faivu Tyūsdē**<br>page: Ah Robarṭṭu Faivu Ṭyūsḍē | he: the man's mark before his name (proposed) + Robert (final stop doubled + u) + 5 + Tuesday | man | `ah robarttu faivu tyusde` |
-| **Ix Litz'i Ten Mandē**<br>page: Ix Litz'i Ṭen Manḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Lizzie (z > tz') + 10 + Monday | woman | `ix litzi ten mande` |
-| **Ah Thirī Mandē Filintu-Ai**<br>page: Ah Tirī Manḍē Filinṭu-Ai | he: the man's mark before his name (proposed) + 3 + Monday + flint + eye | noble, man | `ah thiri mande filintuai` |
-| **Ah Siksu Sa'ardē Sumōkku-Tūtthu**<br>page: Ah Siksu Sa'arḍē Sumōkku-Ṭūttu | he: the man's mark before his name (proposed) + 6 + Saturday + smoke + tooth | noble, man | `ah siksu saarde sumokkututthu` |
-| **Ah Robarttu Faivu Mandē kauntavan**<br>page: Ah Robarṭṭu Faivu Manḍē kaunṭavan | he: the man's mark before his name (proposed) + Robert (final stop doubled + u) + 5 + Monday + count-man: a day-keeper (canon) | daykeeper, man | `ah robarttu faivu mande kauntavan` |
+| **Ix Rūbi Faivu Firaidē**<br>page: Ix Rūbi Faivu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Ruby + 5 + Friday | woman | `ix rubi faivu firaide` |
+| **Ix Bārbara Siksu Firaidē**<br>page: Ix Bārbara Siksu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Barbara + 6 + Friday | woman | `ix barbara siksu firaide` |
+| **Ah Donalhdu Thirī Sa'ardē**<br>page: Ah Ḍonaḷḍu Tirī Sa'arḍē | he: the man's mark before his name (proposed) + Donald + 3 + Saturday | man | `ah donalhdu thiri saarde` |
+| **Ah Biraiyan Faivu Tyūsdē**<br>page: Ah Biraiyan Faivu Ṭyūsḍē | he: the man's mark before his name (proposed) + Brian + 5 + Tuesday | man | `ah biraiyan faivu tyusde` |
+| **Ix Shīla Ten Mandē**<br>page: Ix Shīla Ṭen Manḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Sheila + 10 + Monday | woman | `ix shila ten mande` |
+| **Ah Thirī Mandē Dastu-Hamar**<br>page: Ah Tirī Manḍē Ḍasṭu-Hamar | he: the man's mark before his name (proposed) + 3 + Monday + dust + hammer | noble, man | `ah thiri mande dastuhamar` |
+| **Ah Siksu Sa'ardē Vulfu-Ving**<br>page: Ah Siksu Sa'arḍē Vulfu-Viṅ | he: the man's mark before his name (proposed) + 6 + Saturday + wolf + wing | noble, man | `ah siksu saarde vulfuving` |
+| **Ah Āndurū Faivu Mandē kauntavan**<br>page: Ah Ānḍurū Faivu Manḍē kaunṭavan | he: the man's mark before his name (proposed) + Andrew + 5 + Monday + count-man: a day-keeper (canon) | daykeeper, man | `ah anduru faivu mande kauntavan` |
 
 ### Dilihan (Izani and the Count) (Izani (Dilihan) + the Count; `dilihan`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Jorja Mazon Ten Sandē**<br>page: Jorja Mazon Ṭen Sanḍē | George + mason (s between vowels > z, uh > o) + 10 + Sunday | man | `jorja mazon ten sande` |
-| **Viktar Milar Ilevan Mandē**<br>page: Viktar Milar Ilevan Manḍē | Victor + miller + 11 + Monday | man | `viktar milar ilevan mande` |
-| **Gualtar Botman Ten Mandē**<br>page: Gualtar Botman Ṭen Manḍē | Walter (canon) + boatman (t not between vowels: unvoiced) + 10 + Monday | man | `gualtar botman ten mande` |
-| **Izabel Fixar Nain Vensdē**<br>page: Izabel Fixar Nain Vensḍē | Isabel + fisher + 9 + Wednesday | woman | `izabel fixar nain vensde` |
-| **Viktoria Soljar Tū Firaidē**<br>page: Viktoria Soljar Ṭū Firaiḍē | Victoria + soldier + 2 + Friday | woman | `viktoria soljar tu firaide` |
-| **Istivon Soljar Faivu Firaidē**<br>page: Istivon Soljar Faivu Firaiḍē | Stephen + soldier + 5 + Friday | man | `istivon soljar faivu firaide` |
-| **Tomas Ondar Tartīn Tarsdē**<br>page: Tomas Ondar Tarṭīn Tarsḍē | Thomas + hunter + 13 + Thursday | man | `tomas ondar tartin tarsde` |
-| **Komandar Viktoria Tartīn Vensdē**<br>page: Komandar Viktoria Tarṭīn Vensḍē | commander: the old form (the court says kmandar) + Victoria + 13 + Wednesday | noble, woman | `komandar viktoria tartin vensde` |
+| **Olivar Mazon Ten Sandē**<br>page: Olivar Mazon Ṭen Sanḍē | Oliver + mason (s between vowels > z, uh > o) + 10 + Sunday | man | `olivar mazon ten sande` |
+| **Luis Milar Ilevan Mandē**<br>page: Luis Milar Ilevan Manḍē | Lewis + miller + 11 + Monday | man | `luis milar ilevan mande` |
+| **Edrion Botman Ten Mandē**<br>page: Edrion Botman Ṭen Manḍē | Adrian + boatman (t not between vowels: unvoiced) + 10 + Monday | man | `edrion botman ten mande` |
+| **Keta Fixar Nain Vensdē**<br>page: Keta Fixar Nain Vensḍē | Kate + fisher + 9 + Wednesday | woman | `keta fixar nain vensde` |
+| **Edar Soljar Tū Firaidē**<br>page: Edar Soljar Ṭū Firaiḍē | Heather + soldier + 2 + Friday | woman | `edar soljar tu firaide` |
+| **Fredrika Soljar Faivu Firaidē**<br>page: Fredrika Soljar Faivu Firaiḍē | Frederick + soldier + 5 + Friday | man | `fredrika soljar faivu firaide` |
+| **Tiodor Ondar Tartīn Tarsdē**<br>page: Tiodor Ondar Tarṭīn Tarsḍē | Theodore + hunter + 13 + Thursday | man | `tiodor ondar tartin tarsde` |
+| **Komandar Jenifar Tartīn Vensdē**<br>page: Komandar Jenifar Tarṭīn Vensḍē | commander: the old form (the court says kmandar) + Jennifer + 13 + Wednesday | noble, woman | `komandar jenifar tartin vensde` |
 
 ### Korona: names in the Hum (Hām; `hum`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Len** | rain |  | `len` |
-| **Té-tā** | tepui; table + star |  | `teta` |
-| **Kǒ-káu** | gold + cloud |  | `kokau` |
-| **Kāi-wǒ** | sky + water |  | `kaiwo` |
-| **Sān-lǒ** | sun + road |  | `sanlo` |
-| **Té-wǒ** | tepui; table + water |  | `tewo` |
-| **Sān-sōn** | sun + song |  | `sanson` |
-| **Sōn-sān** | song + sun |  | `sonsan` |
+| **Wǔ** | wolf |  | `wu` |
+| **Mǒ-win** | smoke + wind |  | `mowin` |
+| **Ài-pu** | ice + bull |  | `aipu` |
+| **Wo-kāi** | wall + sky |  | `wokai` |
+| **Kǒ-ǔ** | gold + earth |  | `kou` |
+| **Tōn-sai** | stone + the giant |  | `tonsai` |
+| **Tā-pì** | star + bridge |  | `tapi` |
+| **Tim-wǒ** | dream + water |  | `timwo` |
 
 ### The Tungangs (Tungang; `tungang`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Uan Akroyd** | Owen (long o > ua) + Ackroyd | man | `uan akroyd` |
-| **Ruaz Sutcliff o Loj Sicks** | Rose + Sutcliffe + of + Lodge Six | woman | `ruaz sutcliff o loj sicks` |
-| **Ruaz Burrawuth o Loj Sicks** | Rose + Butterworth (t between vowels > r) + of + Lodge Six | woman | `ruaz burrawuth o loj sicks` |
-| **Uan Eeron o Loj Thurty-Wun** | Owen (long o > ua) + Heaton (h lost, t > r) + of + Lodge Thirty-One | man | `uan eeron o loj thurtywun` |
-| **Berry Ramzborrom o Loj Sicks** | Betty + Ramsbottom + of + Lodge Six | woman | `berry ramzborrom o loj sicks` |
-| **Jua Aworth o Loj Sicks** | Joe + Haworth + of + Lodge Six | man | `jua aworth o loj sicks` |
-| **Ruaz Burrawuth o Loj Sicks** | Rose + Butterworth (t between vowels > r) + of + Lodge Six | woman | `ruaz burrawuth o loj sicks` |
-| **Arry Olroyd o Loj Thurty-Wun** | Harry (h lost) + Holroyd (h lost) + of + Lodge Thirty-One | man | `arry olroyd o loj thurtywun` |
+| **Normon Argreevz** | Norman + Hargreaves | man | `normon argreevz` |
+| **Gurtrood Karta o Loj Sicks** | Gertrude + Carter + of + Lodge Six | woman | `gurtrood karta o loj sicks` |
+| **Jorja Robbinson o Loj Sicks** | Georgia + Robinson + of + Lodge Six | woman | `jorja robbinson o loj sicks` |
+| **Morris Allon o Loj Thurty-Wun** | Maurice + Allen + of + Lodge Thirty-One | man | `morris allon o loj thurtywun` |
+| **Edie Dikson o Loj Sicks** | Edith + Dixon + of + Lodge Six | woman | `edie dikson o loj sicks` |
+| **Stanly Gray o Loj Sicks** | Stanley + Gray + of + Lodge Six | man | `stanly gray o loj sicks` |
+| **Gres Wee' o Loj Sicks** | Grace + White + of + Lodge Six | woman | `gres wee o loj sicks` |
+| **Danyel Tala o Loj Thurty-Wun** | Daniel + Taylor + of + Lodge Thirty-One | man | `danyel tala o loj thurtywun` |
 
 ### The Fellgangs and the Travellers (Fell speech (+ Kimr loans); `fellgang`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Nell o' Peer's** | Nellie + of (the father's: Northern 'Ellen o' Jack's') + father: Peter (fell: the -a fallen too) + 's | woman | `nell o peers` |
-| **Juan Drova** | Joan + the drovers | woman | `juan drova` |
+| **Gurtrood o' Androo's** | Gertrude + of (the father's: Northern 'Ellen o' Jack's') + father: Andrew + 's | woman | `gurtrood o androos` |
+| **Ursyel Drova** | Ursula + the drovers | woman | `ursyel drova` |
 | **Ros Fowla** | rose (Kimr) + the Fowlers (canon) | woman | `ros fowla` |
-| **Arr Kradz** | Harry + the Kradz: dark said backwards (canon) | traveller, man | `arr kradz` |
+| **Klarron Kradz** | Clarence + the Kradz: dark said backwards (canon) | traveller, man | `klarron kradz` |
 | **Fern Fam Rainu** | fern (Kimr Ffern, the ff plain in fell mouths) + mammoth-long: Kimr Famth, the end fallen + the charge: Kimr Rainw | raider, man | `fern fam rainu` |
-| **Jak Fer** | Jack + bold, and greedy: Kimr Fer | raider, man | `jak fer` |
-| **Mag Thair** | Maggie + wolf-true: Kimr Ddair, dd as th | raider, woman | `mag thair` |
-| **Irra Uan Rainu** | a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Owen + the charge: Kimr Rainw | hero, man | `irra uan rainu` |
+| **Oska Fer** | Oscar + bold, and greedy: Kimr Fer | raider, man | `oska fer` |
+| **Purl Thair** | Pearl + wolf-true: Kimr Ddair, dd as th | raider, woman | `purl thair` |
+| **Irra Jim Rainu** | a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Jim + the charge: Kimr Rainw | hero, man | `irra jim rainu` |
 
 ### The Glaziers of Opal Valley (Glazier speech; `glaziers`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Arthā Pīrā-ab**<br>page: Arṭhā Pīrā-ab | Arthur + father: Peter (Tungang Peera, said Xanadui) + of (the father) | man | `artha piraab` |
-| **Ruāj Ārod-ab**<br>page: Ruāj Āroḍ-ab | Rose (Ruaz, z > j) + father: Harold (Arowd) + of (the father) | woman | `ruaj arodab` |
-| **Uã Arthā-ab**<br>page: Uã Arṭhā-ab | Owen (Uan, the final n nasal) + father: Arthur + of (the father) | man | `ua arthaab` |
-| **Ruāj Uã-ab Lampā** | Rose (Ruaz, z > j) + father: Owen (Uan, the final n nasal) + of (the father) + lamp-man | woman | `ruaj uaab lampa` |
-| **Dijī Pīrā-ab**<br>page: Ḍijī Pīrā-ab | Edie + father: Peter (Tungang Peera, said Xanadui) + of (the father) | woman | `diji piraab` |
-| **Nelī Arthā-ab**<br>page: Nelī Arṭhā-ab | Nellie + father: Arthur + of (the father) | woman | `neli arthaab` |
-| **Ārod Pīrā-ab Lampā**<br>page: Āroḍ Pīrā-ab Lampā | Harold (Arowd) + father: Peter (Tungang Peera, said Xanadui) + of (the father) + lamp-man | man | `arod piraab lampa` |
-| **Dijī Ārod-ab**<br>page: Ḍijī Āroḍ-ab | Edie + father: Harold (Arowd) + of (the father) | woman | `diji arodab` |
+| **Sāmõ Derik-ab**<br>page: Sāmõ Ḍerik-ab | Simon + father: Derek + of (the father) | man | `samo derikab` |
+| **Uāp Jerod-ab**<br>page: Uāp Jeroḍ-ab | Hope + father: Gerald + of (the father) | woman | `uap jerodab` |
+| **Kewĩ Jeromī-ab** | Kevin + father: Jeremy + of (the father) | man | `kewi jeromiab` |
+| **Īwā Mathyū-ab Lampā**<br>page: Īwā Maṭhyū-ab Lampā | Eva + father: Matthew + of (the father) + lamp-man | woman | `iwa mathyuab lampa` |
+| **Jeniphā Barnabī-ab** | Jennifer + father: Barnaby + of (the father) | woman | `jenipha barnabiab` |
+| **Winiphrid Rāmond-ab**<br>page: Winiphriḍ Rāmonḍ-ab | Winifred + father: Raymond + of (the father) | woman | `winiphrid ramondab` |
+| **Ūd Brã-ab Lampā**<br>page: Ūḍ Brã-ab Lampā | Howard + father: Bryan + of (the father) + lamp-man | man | `ud braab lampa` |
+| **Janit Grām-ab**<br>page: Janiṭ Grām-ab | Janet + father: Graham + of (the father) | woman | `janit gramab` |
 
 ### The Khaayken (the Yetis) (Khaayken; `khaayken`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Aays Paayarken** | ice + the Fire (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `aays paayarken` |
-| **Boor-lheek Ïstoonken** | war + lake + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `boorlheek istoonken` |
-| **Ruut-aays Lheekken** | root + ice + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `ruutaays lheekken` |
-| **Muung-biing Lheekken**<br>page: Muuŋ-biiŋ Lheekken | moon + wind + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `muungbiing lheekken` |
-| **Muung Beerken**<br>page: Muuŋ Beerken | moon + the Bear (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `muung beerken` |
-| **Lheek Ïstoonken** | lake + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `lheek istoonken` |
-| **Ïstoon Lheekken** | stone + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `istoon lheekken` |
-| **Khaay Chiip Ïstoon Lheekken** | High Chief (canon) + stone + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) | chief,  | `khaay chiip istoon lheekken` |
+| **Beer Paayarken** | bear + the Fire (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `beer paayarken` |
+| **Sel-saan Lheekken** | shell + sand + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `selsaan lheekken` |
+| **Khoom-pïroos Lheekken** | home + frost + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `khoompiroos lheekken` |
+| **Nyuu-khaard Lheekken** | new + hard + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `nyuukhaard lheekken` |
+| **Nyuu Beerken** | new + the Bear (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `nyuu beerken` |
+| **Ört Lheekken** | earth + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `ort lheekken` |
+| **Daark Lheekken** | dark + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `daark lheekken` |
+| **Khaay Chiip Daark Lheekken** | High Chief (canon) + dark + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) | chief,  | `khaay chiip daark lheekken` |
 
 ### The Talovolci (and a Vrivolcos) (Talovolci; `talovolci`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Cloda** | cloud + -a: a woman | woman | `cloda` |
-| **Virorixa** | fire + queen | woman | `virorixa` |
-| **Spirlostarrorix sunos Starros** | spiral + star + king (from right): a man + son (of) + father: star | man | `spirlostarrorix sunos starros` |
-| **Lixtorixa** | light + queen | woman | `lixtorixa` |
-| **Ixa** | high + -a: a woman | woman | `ixa` |
-| **Lixtorix** | light + king (from right): a man | man | `lixtorix` |
-| **Spirlorix** | spiral + king (from right): a man | man | `spirlorix` |
-| **Piita Starra** | Peter (Dalab low) + star + -a: a woman | vrivolci, woman | `piita starra` |
+| **Sadaa** | shadow + -a: a woman | woman | `sadaa` |
+| **Rivorixa** | reef + queen | woman | `rivorixa` |
+| **Grimostarrorix sunos Vlintorix** | grim + star + king (from right): a man + son (of) + father: flint | man | `grimostarrorix sunos vlintorix` |
+| **Bulorixa** | bull + queen | woman | `bulorixa` |
+| **Starma** | storm + -a: a woman | woman | `starma` |
+| **Spirorix** | spear + king (from right): a man | man | `spirorix` |
+| **Ardorix** | hard + king (from right): a man | man | `ardorix` |
+| **Piita Sanda** | Peter (Dalab low) + sand + -a: a woman | vrivolci, woman | `piita sanda` |
 
 ### The Eternal State (Eternian (Mã-wè); `eternian`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Mò Lise** | Moore + Elizabeth (the syllable before the stress lost) | woman | `mo lise` |
-| **Brã Zõ** | Brown + Joan | woman | `bra zo` |
-| **Yõ Ròze** | Young + Rose | woman | `yo roze` |
-| **Kĩ Lise** | King + Elizabeth (the syllable before the stress lost) | woman | `ki lise` |
-| **Kate Hèle** | Carter + Helen | woman | `kate hele` |
-| **Bèke Zõ** | Baker + Joan | woman | `beke zo` |
-| **Wòke Mère** | Walker + Mary | woman | `woke mere` |
+| **Same Babre** | Chapman + Barbara | woman | `same babre` |
+| **Huze Sare** | Hughes + Sharon | woman | `huze sare` |
+| **Ra Mège** | Wright + Megan | woman | `ra mege` |
+| **Pake Brize** | Parker + Bridget | woman | `pake brize` |
+| **Hagre Hèze** | Hargreaves + Hazel | woman | `hagre heze` |
+| **Wite Pòle** | Whittaker + Polly | woman | `wite pole` |
+| **Hòge Ize** | Hogan + Isabel | woman | `hoge ize` |
 | **Lumino Adrian Vance** | the Luminous (the court title) + an Ancient name, unworn: the Heirs speak English | heir, man | `lumino adrian vance` |
 
 ### Farside (Farside; `farside`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Grĩ Lise** | Green + Elizabeth | woman | `gri lise` |
-| **Wòqe Lise** | Walker + Elizabeth | woman | `woqe lise` |
-| **Li Ède** | Lee + Edward | man | `li ede` |
-| **Wòqe Hèle** | Walker + Helen | woman | `woqe hele` |
-| **Qace Robe** | Carter + Robert | man | `qace robe` |
-| **Wu Hèle** | Wood + Helen | woman | `wu hele` |
-| **Hòu Dane**<br>page: Hòu Ɗane | Hall + Daniel (d drawn inward) | man | `hou dane` |
-| **Hòu Pice** | Hall + Peter | man | `hou pice` |
+| **Hõce Dèbe**<br>page: Hõce Ɗèbe | Hunter + Deborah | woman | `hoce debe` |
+| **Brize Èvle**<br>page: Ɓrize Èvle | Bridgewater + Evelyn | woman | `brize evle` |
+| **Dève Zẽ**<br>page: Ɗève Zẽ | Davies + James | man | `deve ze` |
+| **Hòle Mève** | Holloway + Maeve | woman | `hole meve` |
+| **Rãbe Xare** | Ramsbottom + Clarence | man | `rabe xare` |
+| **Grĩ Crise** | Green + Patricia | woman | `gri crise` |
+| **Aqre Ècu** | Ackroyd + Stuart | man | `aqre ecu` |
+| **Èpẽse Dòne**<br>page: Èpẽse Ɗòne | Spencer + Donald | man | `epese done` |
 
 ### The Yusar (Yusar avoidance speech; `yusar`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
 | **Pach** | Patch, a nickname |  | `pach` |
-| **Aulnai (Linkar Brukhol)** | night owl > owlnight, worn + Caroline > Linecaro, worn + Holbrook > Brookhol |  | `aulnai linkar brukhol` |
-| **Walfa Watbrij** | firewall > wallfire, worn + Bridgewater > Waterbridge, worn |  | `walfa watbrij` |
-| **Pach Filsum** | Patch, a nickname + Summerfield > Fieldsummer, worn |  | `pach filsum` |
-| **Yusup (Anmer Wudhol)** | superuser > usersuper, worn: the name the Yusar took for themselves + Maryanne > Annemary, worn + Hollywood > Woodholly, worn |  | `yusup anmer wudhol` |
-| **Bodki Smitblak** | keyboard > boardkey, worn + Blacksmith > Smithblack, worn |  | `bodki smitblak` |
-| **Ziro Wudhol** | Zero, a nickname + Hollywood > Woodholly, worn |  | `ziro wudhol` |
-| **Kihot (Betliz Wudhol)** | hotkey > keyhot + Elizabeth > Bethliza, worn + Hollywood > Woodholly, worn |  | `kihot betliz wudhol` |
+| **Aulnai (Relo Gre)** | night owl > owlnight, worn + Laura + Gray |  | `aulnai relo gre` |
+| **Walfa Terbrij** | firewall > wallfire, worn + Bridgewater |  | `walfa terbrij` |
+| **Pach Hil** | Patch, a nickname + Hill |  | `pach hil` |
+| **Yusup (Nisag Sherfi)** | superuser > usersuper, worn: the name the Yusar took for themselves + Agnes + Fisher |  | `yusup nisag sherfi` |
+| **Bodki Lerte** | keyboard > boardkey, worn + Taylor |  | `bodki lerte` |
+| **Ziro Wor** | Zero, a nickname + Ward |  | `ziro wor` |
+| **Kihot (Vertre Hyuz)** | hotkey > keyhot + Trevor + Hughes |  | `kihot vertre hyuz` |
 
 ### The Hayrant (Hayrant (Utari-Kuran); `hayrant`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Hay-timpar Kep-kuran** | high + timber + Kep-Kotan + clan |  | `haytimpar kepkuran` |
-| **Timpar-hueru Cink-kuran** | timber + whale + Cink-Kotan + clan |  | `timparhueru cinkkuran` |
-| **Terenca-korut Cink-kuran** | stranger + gold + Cink-Kotan + clan |  | `terencakorut cinkkuran` |
-| **Hueru-sutar Timpar-kuran** | whale + star + timber + clan |  | `huerusutar timparkuran` |
-| **Kanopi-hueru Sheritu-kuran** | canopy (the lost arcology) + whale + Sheritu + clan |  | `kanopihueru sheritukuran` |
-| **Paip Timpar-kuran** | five + timber + clan |  | `paip timparkuran` |
-| **Terenca Kep-kuran** | stranger + Kep-Kotan + clan |  | `terenca kepkuran` |
-| **Sip-hom Timpar-kuran** | ship + home + timber + clan |  | `siphom timparkuran` |
+| **Ren-sato Kep-kuran** | rain + shadow + Kep-Kotan + clan |  | `rensato kepkuran` |
+| **Perem-sato Cink-kuran** | flame + shadow + Cink-Kotan + clan |  | `peremsato cinkkuran` |
+| **Koraru-pitar Cink-kuran** | coral + bitter + Cink-Kotan + clan |  | `korarupitar cinkkuran` |
+| **Sirupa-hay Timpar-kuran** | silver + high + timber + clan |  | `sirupahay timparkuran` |
+| **Seru-ayan Sheritu-kuran** | shell + iron + Sheritu + clan |  | `seruayan sheritukuran` |
+| **Weru Timpar-kuran** | whale + timber + clan |  | `weru timparkuran` |
+| **Koraru Kep-kuran** | coral + Kep-Kotan + clan |  | `koraru kepkuran` |
+| **Hok-wint Timpar-kuran** | hawk + wind + timber + clan |  | `hokwint timparkuran` |
 
 ### The northern traders (Matok) (Matok; `matok`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Liman Roda** | Lee (capital Li + man) + Road | woman | `liman roda` |
-| **Gudu Golda** | good + Gold | woman | `gudu golda` |
-| **Viliamu Machu** | William (Jamṭōkku, the length worn) + the Price | man | `viliamu machu` |
-| **Viliamu Toku** | William (Jamṭōkku, the length worn) + the Talker: a bargainer | man | `viliamu toku` |
-| **Wudu Toku** | Wood (capital Wu, a vowel after it) + the Talker: a bargainer | man | `wudu toku` |
-| **Wudu Roda** | Wood (capital Wu, a vowel after it) + Road | man | `wudu roda` |
-| **Viliamu Pepa** | William (Jamṭōkku, the length worn) + Paper: a permit-man | man | `viliamu pepa` |
-| **Viliamu Raida** | William (Jamṭōkku, the length worn) + the Raider | man | `viliamu raida` |
+| **Jen Roda** | Jane + Road | woman | `jen roda` |
+| **Winifirida Golda** | Winifred + Gold | woman | `winifirida golda` |
+| **Jezi Machu** | Jesse + the Price | man | `jezi machu` |
+| **Kita Toku** | Keith + the Talker: a bargainer | man | `kita toku` |
+| **Kewentin Toku** | Quentin + the Talker: a bargainer | man | `kewentin toku` |
+| **Toni Roda** | Tony + Road | man | `toni roda` |
+| **Laransa Pepa** | Lawrence + Paper: a permit-man | man | `laransa pepa` |
+| **Jezi Raida** | Jesse + the Raider | man | `jezi raida` |
 
 ### The Shumari (Shumari; `shumari`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Sutōnun Āsharu-ra**<br>page: Suṭōnun Āšaru-ra | stone (house) + Arthur (th > š) + Hearth-Caste (from lot / folk) | man | `sutonun asharura` |
-| **Pāyaru Gurēsu-ra** | fire (house) + Grace + Hearth-Caste (from lot / folk) | woman | `payaru guresura` |
-| **Shirubun Saimon-ra**<br>page: Širubun Ṣaimon-ra | silver (house) + Simon + Hearth-Caste (from lot / folk) | man | `shirubun saimonra` |
-| **Gēdu-shu Saimon**<br>page: Gēdu-šu Ṣaimon | a Giant (Free Giant) + Sword-Caste (from sir) + Simon | sword, man | `gedushu saimon` |
-| **Gurudun Mēri-shu**<br>page: Gurudun Mēri-šu | gold (house) + Mary + Sword-Caste (from sir) | sword, woman | `gurudun merishu` |
-| **Robātu-ko** | Robert + Ordeal-Cadet (from kid) | cadet, man | `robatuko` |
-| **Shomassu-ko**<br>page: Šomassu-ko | Thomas (geminate ss) + Ordeal-Cadet (from kid) | cadet, man | `shomassuko` |
-| **Āsharu-no**<br>page: Āšaru-no | Arthur (th > š) + Outlander (from none) | outsider, man | `asharuno` |
+| **Dēn Guregari-ra** | day + Gregory + Hearth-Caste (from lot / folk) | man | `den guregarira` |
+| **Shippun Rēčaru-ra**<br>page: Šippun Rēčaru-ra | ship + Rachel + Hearth-Caste (from lot / folk) | woman | `shippun recarura` |
+| **Qurawdun Quwentin-ra** | cloud + Quentin + Hearth-Caste (from lot / folk) | man | `qurawdun quwentinra` |
+| **Gēdu-shu Ōin**<br>page: Gēdu-šu Ōin | a Giant (Free Giant) + Sword-Caste (from sir) + Owen | sword, man | `gedushu oin` |
+| **Tāru Qaron-shu**<br>page: Ṭāru Qaron-šu | tall (house) + Karen + Sword-Caste (from sir) | sword, woman | `taru qaronshu` |
+| **Biri-ko** | Billy + Ordeal-Cadet (from kid) | cadet, man | `biriko` |
+| **Īon-ko** | Ian + Ordeal-Cadet (from kid) | cadet, man | `ionko` |
+| **Guregari-no** | Gregory + Outlander (from none) | outsider, man | `guregarino` |
 
 ### The Painted Men (Payntja-Tuka; `paintedmen`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Yanta-tuka Rrita-Kulipa-ngka** | hand + talk + at Red Cliff hold (canon) |  | `yantatuka rritakulipangka` |
-| **Kurlta Rrita-Kulipa-ngka** | gold + at Red Cliff hold (canon) |  | `kurlta rritakulipangka` |
-| **Kulipa-tjarra Tjarlta-Liyka-ngka** | cliff + star + at Salt Lake (canon) |  | `kulipatjarra tjarltaliykangka` |
-| **Winta Tjũna-Rringka-ngka** | wind + at the Stone Ring (canon) |  | `winta tjunarringkangka` |
-| **Watjarra-payarra Tjarlta-Liyka-ngka** | water + fire + at Salt Lake (canon) |  | `watjarrapayarra tjarltaliykangka` |
-| **Pulata-tjarra Tjũna-Rringka-ngka** | blood + star + at the Stone Ring (canon) |  | `pulatatjarra tjunarringkangka` |
-| **Payarra-tuka Tjũna-Rringka-ngka** | fire + talk + at the Stone Ring (canon) |  | `payarratuka tjunarringkangka` |
-| **Tuka-tjun Tjũna-Rringka-ngka** | talk + sun + at the Stone Ring (canon) |  | `tukatjun tjunarringkangka` |
+| **Rriipa-tjiwiita Rrita-Kulipa-ngka** | reef + sweet + at Red Cliff hold (canon) |  | `rriipatjiwiita rritakulipangka` |
+| **Tjinu Rrita-Kulipa-ngka** | snow + at Red Cliff hold (canon) |  | `tjinu rritakulipangka` |
+| **Liipa-kurlta Tjarlta-Liyka-ngka** | leaf + gold + at Salt Lake (canon) |  | `liipakurlta tjarltaliykangka` |
+| **Rriywana Tjũna-Rringka-ngka** | raven + at the Stone Ring (canon) |  | `rriywana tjunarringkangka` |
+| **Pulu-liyka Tjarlta-Liyka-ngka** | blue + lake + at Salt Lake (canon) |  | `pululiyka tjarltaliykangka` |
+| **Nuyu-kulipa Tjũna-Rringka-ngka** | new + cliff + at the Stone Ring (canon) |  | `nuyukulipa tjunarringkangka` |
+| **Pulata-tjiwiita Tjũna-Rringka-ngka** | blood + sweet + at the Stone Ring (canon) |  | `pulatatjiwiita tjunarringkangka` |
+| **Purlta-ay Tjũna-Rringka-ngka** | bold + eye + at the Stone Ring (canon) |  | `purltaay tjunarringkangka` |
 
 ### The Kimr (Kimr tog; `kimr`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Ffern Llan Mamth** | fern + clan + the Mammoth |  | `ffern llan mamth` |
-| **Byrn Fwl Llan Krag** | burn + bull: a bull's strength + clan + Krag (a founding hero) |  | `byrn fwl llan krag` |
-| **Ffern Lib Ddair Llan Krag** | fern + glyptodont: guarding + dire wolf: loyalty + clan + Krag (a founding hero) |  | `ffern lib ddair llan krag` |
-| **Sdorm Ddair Llan Krag** | storm + dire wolf: loyalty + clan + Krag (a founding hero) |  | `sdorm ddair llan krag` |
-| **Darg Llan Mamth** | dark + clan + the Mammoth |  | `darg llan mamth` |
-| **Hyrd Llan Dair** | herd + clan + the Wolf |  | `hyrd llan dair` |
-| **Ros Hawrog Rainw** | rose + the Aurochs: kingship + woolly rhino: the charge | king,  | `ros hawrog rainw` |
-| **Hirw Darg Rainw Fer** | hero: the dead, carried + dark + woolly rhino: the charge + bear: boldness | hero,  | `hirw darg rainw fer` |
+| **Naid Llan Mamth** | night + clan + the Mammoth |  | `naid llan mamth` |
+| **Smog Fwl Llan Krag** | smoke + bull: a bull's strength + clan + Krag (a founding hero) |  | `smog fwl llan krag` |
+| **Ffair Lib Ddair Llan Krag** | fire + glyptodont: guarding + dire wolf: loyalty + clan + Krag (a founding hero) |  | `ffair lib ddair llan krag` |
+| **Llawd Ddair Llan Krag** | cloud + dire wolf: loyalty + clan + Krag (a founding hero) |  | `llawd ddair llan krag` |
+| **Wynd Llan Mamth** | wind + clan + the Mammoth |  | `wynd llan mamth` |
+| **Swifft Llan Dair** | swift + clan + the Wolf |  | `swifft llan dair` |
+| **Tri Hawrog Rainw** | tree + the Aurochs: kingship + woolly rhino: the charge | king,  | `tri hawrog rainw` |
+| **Hirw Kol Rainw Fer** | hero: the dead, carried + coal + woolly rhino: the charge + bear: boldness | hero,  | `hirw kol rainw fer` |
 
 ### Low-Ria (the Western Dynasty) (Rīwa-Tōka (Low-Ria); `lowria`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Pēgi Kulāną Wīną** | Peggy (High Kwēgi) + clan (cl- broken, the n a nasal) + Wind | woman | `pegi kulana wina` |
-| **Bili Kulāną Wīną** | Billy (High Gwili) + clan (cl- broken, the n a nasal) + Wind | man | `bili kulana wina` |
-| **Simą Kulāną Āmpala** | Simon (High Siwona) + clan (cl- broken, the n a nasal) + Amber | man | `sima kulana ampala` |
-| **Pōla Kulāną Āmpala** | Paul (High Kwōla) + clan (cl- broken, the n a nasal) + Amber | man | `pola kulana ampala` |
-| **Furąka Kulāną Wīną** | Frank (High Hwulanka) + clan (cl- broken, the n a nasal) + Wind | man | `furaka kulana wina` |
-| **Mēbala Kulāną Āmpala** | Mabel (High Wēgwala) + clan (cl- broken, the n a nasal) + Amber | woman | `mebala kulana ampala` |
-| **Rūlha Kulāną Sinēka**<br>page: Rūła Kulāną Sinēka | Ruth (High Lūhla) + clan (cl- broken, the n a nasal) + Serpent (the Uktena) | woman | `rulha kulana sineka` |
-| **Mīko Fulōra Kulāną Wīną** | high-king (canon) + Flora, fl- broken (High Hwalōla) + clan (cl- broken, the n a nasal) + Wind | noble, woman | `miko fulora kulana wina` |
+| **Turēsi Kulāną Wīną** | Tracy + clan (cl- broken, the n a nasal) + Wind | woman | `turesi kulana wina` |
+| **Čēlhro Kulāną Wīną**<br>page: Čēłro Kulāną Wīną | Jethro + clan (cl- broken, the n a nasal) + Wind | man | `celhro kulana wina` |
+| **Īlhą Kulāną Āmpala**<br>page: Īłą Kulāną Āmpala | Ethan + clan (cl- broken, the n a nasal) + Amber | man | `ilha kulana ampala` |
+| **Riyą Kulāną Āmpala** | Ryan + clan (cl- broken, the n a nasal) + Amber | man | `riya kulana ampala` |
+| **Tōbi Kulāną Wīną** | Toby + clan (cl- broken, the n a nasal) + Wind | man | `tobi kulana wina` |
+| **Čēma Kulāną Āmpala** | Gemma + clan (cl- broken, the n a nasal) + Amber | woman | `cema kulana ampala` |
+| **Sasīliya Kulāną Sinēka** | Cecilia + clan (cl- broken, the n a nasal) + Serpent (the Uktena) | woman | `sasiliya kulana sineka` |
+| **Mīko Ēlhala Kulāną Wīną**<br>page: Mīko Ēłala Kulāną Wīną | high-king (canon) + Ethel + clan (cl- broken, the n a nasal) + Wind | noble, woman | `miko elhala kulana wina` |
 
 ### High-Ria (the Eastern Dynasty) (Līwa-Tōga (High-Ria); `highria`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Kwīda Ani-Sinēka** | Peter: p > kw, t > d (Low Pīta) + the Serpent people | man | `kwida anisineka` |
-| **Lōgwada Ani-Gwēla** | Robert: r > l, b > gw (Low Rōbata) + the Bear people (Low Bēra) | man | `logwada anigwela` |
-| **Lōgwada Ani-Gwāda** | Robert: r > l, b > gw (Low Rōbata) + the Bird people (Low Bāda) | man | `logwada anigwada` |
-| **Lōgwada Ani-Gwāda** | Robert: r > l, b > gw (Low Rōbata) + the Bird people (Low Bāda) | man | `logwada anigwada` |
-| **Kwēgi Ani-Dīla** | Peggy (Low Pēgi) + the Deer people (Low Dīra) | woman | `kwegi anidila` |
-| **Tōwa Ani-Gwāda** | Tom (Low Tōma) + the Bird people (Low Bāda) | man | `towa anigwada` |
-| **Kwōla Ani-Gwēla** | Paul (Low Pōla) + the Bear people (Low Bēra) | man | `kwola anigwela` |
-| **Wīko Gwili Ani-Gwāda** | high-king (Low Mīko, m > w) + Billy (Low Bili) + the Bird people (Low Bāda) | noble, man | `wiko gwili anigwada` |
+| **Ālhwalada Ani-Sinēka** | Alfred + the Serpent people | man | `alhwalada anisineka` |
+| **Kōlina Ani-Gwēla** | Colin + the Bear people (Low Bēra) | man | `kolina anigwela` |
+| **Dāglasa Ani-Gwāda** | Douglas + the Bird people (Low Bāda) | man | `daglasa anigwada` |
+| **Dēwida Ani-Gwāda** | David + the Bird people (Low Bāda) | man | `dewida anigwada` |
+| **Sūsana Ani-Dīla** | Susan + the Deer people (Low Dīra) | woman | `susana anidila` |
+| **Kīla Ani-Gwāda** | Kyle + the Bird people (Low Bāda) | man | `kila anigwada` |
+| **Hwilikwa Ani-Gwēla** | Philip + the Bear people (Low Bēra) | man | `hwilikwa anigwela` |
+| **Wīko Khyū Ani-Gwāda** | high-king (Low Mīko, m > w) + Hugh + the Bird people (Low Bāda) | noble, man | `wiko khyu anigwada` |
 
 ### Külaneva (Arc Head and the zealous Ikki) (Külaneva-keel; `kulaneva`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Heleena Toonila** | Helena + stone + land: a farmstead house name, -la / -lä by harmony | woman | `heleena toonila` |
-| **Liisu Hillilä** | Lizzie + hill + land: a farmstead house name, -la / -lä by harmony | woman | `liisu hillila` |
-| **Markku Hillilä** | Mark (the final k doubled + u) + hill + land: a farmstead house name, -la / -lä by harmony | man | `markku hillila` |
-| **Reesi Toonila** | Grace (gr- > r) + stone + land: a farmstead house name, -la / -lä by harmony | woman | `reesi toonila` |
-| **Ranki Piiltilä of the Reet-Kilti** | Frank (fr- > r) + field (f > p) + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `ranki piiltila of the reetkilti` |
-| **Tuomas Rissilä of the Reet-Kilti** | Thomas (long o > uo) + bridge + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `tuomas rissila of the reetkilti` |
-| **Mersi Piiltilä** | Mercy + field (f > p) + land: a farmstead house name, -la / -lä by harmony | zealot, woman | `mersi piiltila` |
-| **Truuti Toonila** | Truth (tr- > t, th > t, + i) + stone + land: a farmstead house name, -la / -lä by harmony | zealot, man | `truuti toonila` |
+| **Kaaran Millilä** | Karen + mill + land: a farmstead house name, -la / -lä by harmony | woman | `kaaran millila` |
+| **Paamala Emperilä** | Pamela + ember + land: a farmstead house name, -la / -lä by harmony | woman | `paamala emperila` |
+| **Leeami Leemilä** | Liam + flame + land: a farmstead house name, -la / -lä by harmony | man | `leeami leemila` |
+| **Peela Ruukila** | Bella + brook (br- > r) + land: a farmstead house name, -la / -lä by harmony | woman | `peela ruukila` |
+| **Keeniti Livilä of the Reet-Kilti** | Kenneth + cliff + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `keeniti livila of the reetkilti` |
+| **Yseeni Leevilä of the Reet-Kilti** | Eugene + leaf + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `yseeni leevila of the reetkilti` |
+| **Ruuti Seelilä** | truth + sail + land: a farmstead house name, -la / -lä by harmony | zealot, woman | `ruuti seelila` |
+| **Ooneri Vorttila** | honour + ford (f > v) + land: a farmstead house name, -la / -lä by harmony | zealot, man | `ooneri vorttila` |
 
 ### Mo-Veche and the Skeleton Ikki (Sumi-Tōka) (Sumi-Tōka (Low-Ria / Külaneva); `sumitoka`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Taweti Milila** | David (Taaveti) + mill-land (Millilä) | man | `taweti milila` |
-| **Rosi Pilila** | Rose (Roosi) + field-land (Piiltilä) | woman | `rosi pilila` |
-| **Wilami Wutila** | William (Külaneva Viljami, said Rian) + wood-land (Vuutila) | man | `wilami wutila` |
-| **Taweti Milila** | David (Taaveti) + mill-land (Millilä) | man | `taweti milila` |
-| **Viljami Pilila** | William (Külaneva, unshortened) + field-land (Piiltilä) | skeleton, man | `viljami pilila` |
-| **Kēti Rukila Kulāną Bēra** | Kate (Keetti) + brook-land (Ruukila) + clan + Bear | skeleton, woman | `keti rukila kulana bera` |
-| **Tuomas Rukila** | Thomas (Külaneva) + brook-land (Ruukila) | skeleton, man | `tuomas rukila` |
-| **Toka-Eltari Mālha Wutila**<br>page: Toka-Eltari Māła Wutila | talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Martha (Low-Ria) + wood-land (Vuutila) | noble, woman | `tokaeltari malha wutila` |
+| **Gēburiyala Taitila** | Gabriel + tide | man | `geburiyala taitila` |
+| **Nānsi Rotila** | Nancy + road | woman | `nansi rotila` |
+| **Reami Wenila** | Graham + fern | man | `reami wenila` |
+| **Čēmusa Taitila** | James + tide | man | `cemusa taitila` |
+| **Tuomas Tauerila** | Thomas (Külaneva) + tower | skeleton, man | `tuomas tauerila` |
+| **Waijalati Rokila Kulāną Bēra** | Violet + rock + clan + Bear | skeleton, woman | `waijalati rokila kulana bera` |
+| **Kaarati Silwerila** | Gareth + silver | skeleton, man | `kaarati silwerila` |
+| **Toka-Eltari Dāfni Setila** | talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Daphne + seed | noble, woman | `tokaeltari dafni setila` |
 
 ### The Mōlü-che (Mōlu-Dungu (and the ground-thump); `moluche`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Ōldümōlü [pung-pung · tik]** | old + mole: the lineage + the Mole lineage figure + a tap |  | `oldumolu pungpung tik` |
-| **Trongütōnü [pung-tik · pung]** | strong (str- > tr) + stone (st- > t) + the Stone lineage figure + a stamp |  | `trongutonu pungtik pung` |
-| **Trongütōnü [pung-tik · tik]** | strong (str- > tr) + stone (st- > t) + the Stone lineage figure + a tap |  | `trongutonu pungtik tik` |
+| **Büraitümōlü [pung-pung · tik]** | bright + mole: the lineage + the Mole lineage figure + a tap |  | `buraitumolu pungpung tik` |
+| **Lōngütōnü [pung-tik · pung]** | long + stone (st- > t) + the Stone lineage figure + a stamp |  | `longutonu pungtik pung` |
+| **Rētütōnü [pung-tik · tik]** | red + stone (st- > t) + the Stone lineage figure + a tap |  | `retutonu pungtik tik` |
 | **Dīpütōnü [pung-tik · rrr · pung]** | deep (a final consonant takes ü) + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp |  | `diputonu pungtik rrr pung` |
-| **Ōldüōrü [pung-pung-pung · pung]** | old + ore + the Ore lineage figure + a stamp |  | `olduoru pungpungpung pung` |
-| **Pīta Ōrü [pung-pung-pung · tik]** | Peter (a Rian name, from the bond-vault trade) + ore + the Ore lineage figure + a tap | keeper,  | `pita oru pungpungpung tik` |
-| **Māri Tōnü [pung-tik · rrr · pung]** | Mary (Rian) + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp | keeper,  | `mari tonu pungtik rrr pung` |
-| **Lōdü Dakürūtü [pung-rrr · tik]** | lord: a clan head, re-derived from the kit's Mapudungun lonko + dark + root + the Root lineage figure + a tap | chief,  | `lodu dakurutu pungrrr tik` |
+| **Ñūōrü [pung-pung-pung · pung]** | new + ore + the Ore lineage figure + a stamp |  | `nuoru pungpungpung pung` |
+| **Dērika Ōrü [pung-pung-pung · tik]** | Derek + ore + the Ore lineage figure + a tap | keeper,  | `derika oru pungpungpung tik` |
+| **Ēmi Tōnü [pung-tik · rrr · pung]** | Amy + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp | keeper,  | `emi tonu pungtik rrr pung` |
+| **Lōdü Waitürūtü [pung-rrr · tik]** | lord: a clan head, re-derived from the kit's Mapudungun lonko + white + root + the Root lineage figure + a tap | chief,  | `lodu waiturutu pungrrr tik` |
 
 ### The Yonni spear-queens (Yonni-Zāg; `yonni`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Vilam Selēna-sōnna** | William (w > v) + Selena + son (of): from son, the n doubled (nn) | man | `vilam selenasonna` |
-| **Fenēlofa of the Sfīra-Tāmga** | Penelope (p > f) + the elder twin (-a; her sister takes -ē) + the spear brand | woman | `fenelofa of the sfiratamga` |
-| **Khōfa of the Khōra-Tāmga** | Hope (h > kh, p > f) + the elder twin (-a; her sister takes -ē) + the river brand | woman | `khofa of the khoratamga` |
-| **Vilam Zāra-sōnna** | William (w > v) + Zara + son (of): from son, the n doubled (nn) | man | `vilam zarasonna` |
-| **Viktōra Sfīra-Brēka** | Victoria + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | woman | `viktora sfirabreka` |
-| **Khāna of the Sfīra-Tāmga** | Hannah: a Rian name (Low-Ria Hāna) said Yonni, h > kh + the spear brand | rian, woman | `khana of the sfiratamga` |
-| **Khārth-Kandē Venda Sfīra-Brēka** | Hearth-Queen (canon) + Wendy (w > v) + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | queen, woman | `kharthkande venda sfirabreka` |
-| **Venda Lōni-Bōrna** | Wendy (w > v) + Lone-Born: a seer, not born a twin (canon) | seer, woman | `venda loniborna` |
+| **Lennard Jemma-sōnna** | Leonard + Gemma + son (of): from son, the n doubled (nn) | man | `lennard jemmasonna` |
+| **Brijjita of the Sfīra-Tāmga** | Bridget + the elder twin (-a; her sister takes -ē) + the spear brand | woman | `brijjita of the sfiratamga` |
+| **Alivva of the Khōra-Tāmga** | Olivia + the elder twin (-a; her sister takes -ē) + the river brand | woman | `alivva of the khoratamga` |
+| **Mārkas Rabekka-sōnna** | Marcus + Rebecca + son (of): from son, the n doubled (nn) | man | `markas rabekkasonna` |
+| **Ivona Sfīra-Brēka** | Yvonne + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | woman | `ivona sfirabreka` |
+| **Ēmali of the Sfīra-Tāmga** | Emily + the spear brand | rian, woman | `emali of the sfiratamga` |
+| **Khārth-Kandē Meggana Sfīra-Brēka** | Hearth-Queen (canon) + Megan + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | queen, woman | `kharthkande meggana sfirabreka` |
+| **Meggana Lōni-Bōrna** | Megan + Lone-Born: a seer, not born a twin (canon) | seer, woman | `meggana loniborna` |
 
 ### Dzagh-Vardzi (thin rules) (Vardzi-Ena; `dzagh`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Dzēni Khōpr-tsoni** | Jane + of the Copper house | woman | `dzeni khoprtsoni` |
-| **Dāvidi Khōpr-tsoni** | David + of the Copper house | man | `davidi khoprtsoni` |
-| **Rōbērti Khōpr-tsoni** | Robert + of the Copper house | man | `roberti khoprtsoni` |
-| **T'omasi Dzēd-tsoni** | Thomas + of the Jade house | man | `tomasi dzedtsoni` |
-| **P'īt'eri Āirn-tsoni** | Peter (ejectives) + son of the Iron house (proposed -tsoni, from son) | man | `piteri airntsoni` |
-| **Rōzi Khōpr-tsoni** | Rose + of the Copper house | woman | `rozi khoprtsoni` |
-| **T'omasi Āirn-tsoni** | Thomas + son of the Iron house (proposed -tsoni, from son) | man | `tomasi airntsoni` |
-| **Rōbērti Khōpr-tsoni** | Robert + of the Copper house | man | `roberti khoprtsoni` |
+| **Izabeli Khōpr-tsoni** | Isabel + of the Copper house | woman | `izabeli khoprtsoni` |
+| **Vinsanti Khōpr-tsoni** | Vincent + of the Copper house | man | `vinsanti khoprtsoni` |
+| **Khīti Khōpr-tsoni** | Keith + of the Copper house | man | `khiti khoprtsoni` |
+| **Lūisi Dzēd-tsoni** | Lewis + of the Jade house | man | `luisi dzedtsoni` |
+| **Frangki Āirn-tsoni** | Frank + son of the Iron house (proposed -tsoni, from son) | man | `frangki airntsoni` |
+| **Ema Khōpr-tsoni** | Emma + of the Copper house | woman | `ema khoprtsoni` |
+| **Lenerdi Āirn-tsoni** | Leonard + son of the Iron house (proposed -tsoni, from son) | man | `lenerdi airntsoni` |
+| **Khīti Khōpr-tsoni** | Keith + of the Copper house | man | `khiti khoprtsoni` |
 
 ### The Frogmen (thin rules) (croak-roots; `frogmen`)
 
@@ -541,27 +541,27 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Sōn-tā Kām-Hau** | song + star + a nation (canon) |  | `sonta kamhau` |
-| **Sān-kāi Lōk-Hau** | sun + sky + a nation (canon) |  | `sankai lokhau` |
-| **Sí-sai Sī-Hau** | ship + the giant + a nation (canon) |  | `sisai sihau` |
-| **Lǒ-win Hām-Hau** | road + wind + a nation (canon) |  | `lowin hamhau` |
-| **Len-kāi Kām-Hau** | rain + sky + a nation (canon) |  | `lenkai kamhau` |
-| **Kǒ-sai Hām-Hau** | gold + the giant + a nation (canon) |  | `kosai hamhau` |
-| **Sān-win Tōng-Hau** | sun + wind + a nation (canon) |  | `sanwin tonghau` |
-| **Té-lǒ Sī-Hau** | tepui; table + road + a nation (canon) |  | `telo sihau` |
+| **Mi-len Kām-Hau** | mill + rain + a nation (canon) |  | `milen kamhau` |
+| **Kǒ-kí Lōk-Hau** | gold + cliff + a nation (canon) |  | `koki lokhau` |
+| **Tái-o Sī-Hau** | tide + honour + a nation (canon) |  | `taio sihau` |
+| **Ǔ-ǐ Hām-Hau** | earth + eagle + a nation (canon) |  | `ui hamhau` |
+| **Wǔ-kí Kām-Hau** | wolf + cliff + a nation (canon) |  | `wuki kamhau` |
+| **Mǐ-o Hām-Hau** | mist + honour + a nation (canon) |  | `mio hamhau` |
+| **Sān-ǐ Tōng-Hau** | sun + eagle + a nation (canon) |  | `sani tonghau` |
+| **À-kó Sī-Hau** | ash + copper + a nation (canon) |  | `ako sihau` |
 
 ### Xanadu's colour Orders (Xanadui (the colour Orders); `orders`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Barādhar Phalem, of the Beacon**<br>page: Barādar Phalem, of the Beacon | brother (br- broken, th > d) + flame + the Order of the signal fires | man | `baradhar phalem of the beacon` |
-| **Barādhar Satorm, of the Violet Storm**<br>page: Barādar Saṭorm, of the Violet Storm | brother (br- broken, th > d) + storm + the martial Order | man | `baradhar satorm of the violet storm` |
-| **Barādhar Rūt, of the Viridian Thought**<br>page: Barādar Rūṭ, of the Viridian Thought | brother (br- broken, th > d) + root + the Order of the tea and the mind | man | `baradhar rut of the viridian thought` |
-| **Barādhar Āi, of the Flashing Eye**<br>page: Barādar Āi, of the Flashing Eye | brother (br- broken, th > d) + eye + the Order of seeing | man | `baradhar ai of the flashing eye` |
-| **Sisatar Lāit, of the Flashing Eye**<br>page: Sisaṭar Lāiṭ, of the Flashing Eye | sister (st broken) + light + the Order of seeing | woman | `sisatar lait of the flashing eye` |
-| **Barādhar Rūt, of the Viridian Thought**<br>page: Barādar Rūṭ, of the Viridian Thought | brother (br- broken, th > d) + root + the Order of the tea and the mind | man | `baradhar rut of the viridian thought` |
-| **Sisatar Āi, of the Flashing Eye**<br>page: Sisaṭar Āi, of the Flashing Eye | sister (st broken) + eye + the Order of seeing | woman | `sisatar ai of the flashing eye` |
-| **Sisatar Phalem, of the Beacon**<br>page: Sisaṭar Phalem, of the Beacon | sister (st broken) + flame + the Order of the signal fires | woman | `sisatar phalem of the beacon` |
+| **Barādhar Bho, of the Violet Storm**<br>page: Barādar Bho, of the Violet Storm | brother (br- broken, th > d) + bow + the martial Order | man | `baradhar bho of the violet storm` |
+| **Barādhar Marsī, of the White Lily**<br>page: Barādar Marsī, of the White Lily | brother (br- broken, th > d) + mercy + the Order of mercy | man | `baradhar marsi of the white lily` |
+| **Barādhar Thaṇdar, of the Violet Storm**<br>page: Barādar Thaṇḍar, of the Violet Storm | brother (br- broken, th > d) + thunder + the martial Order | man | `baradhar thandar of the violet storm` |
+| **Barādhar Phalauar, of the Viridian Thought**<br>page: Barādar Phalauar, of the Viridian Thought | brother (br- broken, th > d) + flower + the Order of the tea and the mind | man | `baradhar phalauar of the viridian thought` |
+| **Sisatar Wilo, of the Viridian Thought**<br>page: Sisaṭar Wilo, of the Viridian Thought | sister (st broken) + willow + the Order of the tea and the mind | woman | `sisatar wilo of the viridian thought` |
+| **Barādhar Mist, of the Azure Dream**<br>page: Barādar Misṭ, of the Azure Dream | brother (br- broken, th > d) + mist + the Order of sleep and water | man | `baradhar mist of the azure dream` |
+| **Sisatar Parl, of the Iridescent**<br>page: Sisaṭar Parl, of the Iridescent | sister (st broken) + pearl + the Order of colour | woman | `sisatar parl of the iridescent` |
+| **Sisatar Aro, of the Violet Storm**<br>page: Sisaṭar Aro, of the Violet Storm | sister (st broken) + arrow + the martial Order | woman | `sisatar aro of the violet storm` |
 
 ### The Lizardmen (thought-signs (rendered); `lizardmen`)
 
@@ -619,53 +619,53 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Margret Dekmann of the Vinvolk** | Margaret + deck-man: a house of the Drum + of Drum (canon) | woman | `margret dekmann of the vinvolk` |
-| **Vendi Vintmann of the Rinkvolk** | Wendy + wind-man + of Torus (canon) | woman | `vendi vintmann of the rinkvolk` |
-| **Margret Rinkmann of the Rinkvolk** | Margaret + ring-man: a house of the Torus + of Torus (canon) | woman | `margret rinkmann of the rinkvolk` |
-| **Valter Vintmann of the Vinvolk** | Walter (w > v) + wind-man + of Drum (canon) | man | `valter vintmann of the vinvolk` |
-| **Vendi Rinkmann of the Rinkvolk** | Wendy + ring-man: a house of the Torus + of Torus (canon) | woman | `vendi rinkmann of the rinkvolk` |
-| **Vreda Rinkmann of the Vinvolk** | Freda + ring-man: a house of the Torus + of Drum (canon) | woman | `vreda rinkmann of the vinvolk` |
-| **Vredrik Tendermann of the Rinkvolk** | Frederick (f > v) + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `vredrik tendermann of the rinkvolk` |
-| **Hennrik Tendermann of the Rinkvolk** | Henry + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `hennrik tendermann of the rinkvolk` |
+| **Barbra Dekmann of the Vinvolk** | Barbara + deck-man: a house of the Drum + of Drum (canon) | woman | `barbra dekmann of the vinvolk` |
+| **Ivon Vintmann of the Rinkvolk** | Yvonne + wind-man + of Torus (canon) | woman | `ivon vintmann of the rinkvolk` |
+| **Emelia Rinkmann of the Rinkvolk** | Amelia + ring-man: a house of the Torus + of Torus (canon) | woman | `emelia rinkmann of the rinkvolk` |
+| **Alvret Vintmann of the Vinvolk** | Alfred + wind-man + of Drum (canon) | man | `alvret vintmann of the vinvolk` |
+| **Sovi Rinkmann of the Rinkvolk** | Sophie + ring-man: a house of the Torus + of Torus (canon) | woman | `sovi rinkmann of the rinkvolk` |
+| **Eivi Rinkmann of the Vinvolk** | Ivy + ring-man: a house of the Torus + of Drum (canon) | woman | `eivi rinkmann of the vinvolk` |
+| **Errik Tendermann of the Rinkvolk** | Eric + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `errik tendermann of the rinkvolk` |
+| **Skot Tendermann of the Rinkvolk** | Scott + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `skot tendermann of the rinkvolk` |
 
 ### Tiguantin (thin) (Tiguantin (THIN); `tiguantin`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Puli of Chakipunku** | Polly + a highland place (proposal) | woman | `puli of chakipunku` |
-| **Kilara of Qoripata** | Clara (cl- broken) + a highland place (proposal) | woman | `kilara of qoripata` |
-| **Pitir of Qoripata** | Peter (e > i) + a highland place (proposal) | man | `pitir of qoripata` |
-| **Pirank of Qoripata** | Frank (f > p, fr- broken) + a highland place (proposal) | man | `pirank of qoripata` |
-| **Kilara of Qoripata** | Clara (cl- broken) + a highland place (proposal) | woman | `kilara of qoripata` |
-| **Pirank of Umapampa** | Frank (f > p, fr- broken) + a highland place (proposal) | man | `pirank of umapampa` |
-| **Rupirtu of Umapampa** | Robert (b > p, o > u) + a highland place (proposal) | man | `rupirtu of umapampa` |
-| **Rupirtu of Qoripata** | Robert (b > p, o > u) + a highland place (proposal) | man | `rupirtu of qoripata` |
+| **Miranta of Chakipunku** | Miranda + a highland place (proposal) | woman | `miranta of chakipunku` |
+| **Uli of Qoripata** | Holly + a highland place (proposal) | woman | `uli of qoripata` |
+| **Pinchamin of Qoripata** | Benjamin + a highland place (proposal) | man | `pinchamin of qoripata` |
+| **Sitiwan of Qoripata** | Stephen + a highland place (proposal) | man | `sitiwan of qoripata` |
+| **Kilatis of Qoripata** | Gladys + a highland place (proposal) | woman | `kilatis of qoripata` |
+| **Rupirti of Umapampa** | Robert + a highland place (proposal) | man | `rupirti of umapampa` |
+| **Iliata of Umapampa** | Elliot + a highland place (proposal) | man | `iliata of umapampa` |
+| **Tinis of Qoripata** | Dennis + a highland place (proposal) | man | `tinis of qoripata` |
 
 ### The Timpar-Kuran (thin) (Timpar-Kuran (THIN); `timpar`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Hay-timpar of Repen-K'uran** | high + timber + the raven clan |  | `haytimpar of repenkuran` |
-| **Sip-hay of the Timpar-K'uran** | ship + high + the timber-clans (canon) |  | `siphay of the timparkuran` |
-| **Sip-hay of Sida-K'uran** | ship + high + the cedar clan |  | `siphay of sidakuran` |
-| **Sutar-k'orut of Sida-K'uran** | star + gold + the cedar clan |  | `sutarkorut of sidakuran` |
-| **Hay-timpar of the Timpar-K'uran** | high + timber + the timber-clans (canon) |  | `haytimpar of the timparkuran` |
-| **Sutar-hay of Sida-K'uran** | star + high + the cedar clan |  | `sutarhay of sidakuran` |
-| **Terenca of Sida-K'uran holder of the Repen-K'urest** | stranger + the cedar clan + the Raven Crest (crest > k'urest, the cluster broken) | noble,  | `terenca of sidakuran holder of the repenkurest` |
-| **K'orut of Repen-K'uran holder of the Hueru-K'urest** | gold + the raven clan + the Whale Crest | noble,  | `korut of repenkuran holder of the huerukurest` |
+| **Sato-payar of Repen-K'uran** | shadow + fire + the raven clan |  | `satopayar of repenkuran` |
+| **Tauar-te of the Timpar-K'uran** | tower + day + the timber-clans (canon) |  | `tauarte of the timparkuran` |
+| **Ron-sato of Sida-K'uran** | long + shadow + the cedar clan |  | `ronsato of sidakuran` |
+| **Sutar-wiro of Sida-K'uran** | star + willow + the cedar clan |  | `sutarwiro of sidakuran` |
+| **Ton-santar of the Timpar-K'uran** | dawn + thunder + the timber-clans (canon) |  | `tonsantar of the timparkuran` |
+| **San-tak of Sida-K'uran** | sun + dark + the cedar clan |  | `santak of sidakuran` |
+| **Senek of Sida-K'uran holder of the Repen-K'urest** | snake + the cedar clan + the Raven Crest (crest > k'urest, the cluster broken) | noble,  | `senek of sidakuran holder of the repenkurest` |
+| **Sit of Repen-K'uran holder of the Hueru-K'urest** | seed + the raven clan + the Whale Crest | noble,  | `sit of repenkuran holder of the huerukurest` |
 
 ### The Nazari (thin) (Old Nazari (THIN); `nazari`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Sūsanu Nazāru**<br>page: Ṣūsanu Nazāru | Susan + a Nazari (canon) | woman | `susanu nazaru` |
-| **Tūmasu Nazāru**<br>page: Ṭūmasu Nazāru | Thomas + a Nazari (canon) | man | `tumasu nazaru` |
-| **Dābidu Nazāru** | David (v > b, + u) + a Nazari (canon) | man | `dabidu nazaru` |
-| **Sūsanu Nazāru**<br>page: Ṣūsanu Nazāru | Susan + a Nazari (canon) | woman | `susanu nazaru` |
-| **Pītaru Nazāru**<br>page: Pīṭaru Nazāru | Peter + a Nazari (canon) | man | `pitaru nazaru` |
-| **Sāra Nazāru**<br>page: Ṣāra Nazāru | Sarah + a Nazari (canon) | woman | `sara nazaru` |
-| **Rubartu Nazāru** | Robert + a Nazari (canon) | man | `rubartu nazaru` |
-| **Tūmasu Nazāru**<br>page: Ṭūmasu Nazāru | Thomas + a Nazari (canon) | man | `tumasu nazaru` |
+| **Ēlanu Nazāru** | Ellen + a Nazari (canon) | woman | `elanu nazaru` |
+| **Rōlandu Nazāru** | Roland + a Nazari (canon) | man | `rolandu nazaru` |
+| **Māshyu Nazāru**<br>page: Māšyu Nazāru | Matthew + a Nazari (canon) | man | `mashyu nazaru` |
+| **Ēmali Nazāru** | Emily + a Nazari (canon) | woman | `emali nazaru` |
+| **Dīlanu Nazāru** | Dylan + a Nazari (canon) | man | `dilanu nazaru` |
+| **Qōra Nazāru** | Cora + a Nazari (canon) | woman | `qora nazaru` |
+| **Edmandu Nazāru** | Edmund + a Nazari (canon) | man | `edmandu nazaru` |
+| **Tēransu Nazāru** | Terence + a Nazari (canon) | man | `teransu nazaru` |
 
 ### Monsters and revenants ((titles); `monsters`)
 

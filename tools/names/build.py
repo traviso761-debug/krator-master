@@ -10,7 +10,8 @@ Each tongue module (tools/names/tongues/<id>.py, see tools/names/tongue.py) decl
 'source' is 'given' (tools/names/source/given.tsv: entries [form, gloss, sex]), 'surnames' (surnames.tsv: [form, gloss]) or 'words'
 (words.tsv: [form, gloss]); 'kinds' filters
 the words; 'variant' names one of the module's VARIANTS; 'sex' ('m' / 'f') limits given names. A module may give 'post' (a function
-form -> form, for a culture's own finish) in the output. A form the rules make twice is kept once (the first gloss wins).
+form -> form, for a culture's own finish) in the output, and 'extra' (a function (meaning, kind) -> [form, gloss] or None) to give each
+word a fourth field (the Order a colour Order's word belongs to) and drop the words it returns None for. A form the rules make twice is kept once (the first gloss wins).
 The records in core/names/3x-names-*.js take a generated list with KNAMES.gen(culture, slot, handList): the hand list first (canon and
 checked forms), then every generated entry not already in it.
 """
@@ -48,11 +49,14 @@ def make(mod, out):
         for meaning, r, kind in T.words():
             if kinds and kind not in kinds:
                 continue
+            ex = out['extra'](meaning, kind) if out.get('extra') else None
+            if out.get('extra') and ex is None:
+                continue
             form = mod.wear(r, **opt)
             form = post(form) if post else form
             if not form or form.lower() in seen:
                 continue
-            seen.add(form.lower()); rows.append([T.cap(form), meaning])
+            seen.add(form.lower()); rows.append([T.cap(form), meaning] + (['', ex] if ex else []))
     return rows
 
 

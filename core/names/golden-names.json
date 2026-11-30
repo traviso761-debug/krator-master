@@ -9,10 +9,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Andaru-sēbdu sini Tānu",
-    "typed": "Andaru-sēbdu sini Tānu",
-    "key": "andarusebdu sini tanu",
-    "gloss": "the wanderer + saved + son (of) + father: the town",
+    "name": "Meldu-sēbdu sini Rukku",
+    "typed": "Meldu-sēbdu sini Rukku",
+    "key": "meldusebdu sini rukku",
+    "gloss": "wild + saved + son (of) + father: rock",
     "sex": "m"
    }
   },
@@ -24,10 +24,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Māru-sēbdu dātaru Stāru",
-    "typed": "Māru-sēbdu dātaru Stāru",
-    "key": "marusebdu dataru staru",
-    "gloss": "war (w > m) + saved + daughter (of) + father: the star",
+    "name": "Mili-sēbdu dātaru Mālu",
+    "typed": "Mili-sēbdu dātaru Mālu",
+    "key": "milisebdu dataru malu",
+    "gloss": "mill + saved + daughter (of) + father: wall",
     "sex": "f"
    }
   },
@@ -39,10 +39,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sunu-ḫiddu dātaru Ḫūmu",
-    "typed": "Sunu-khiddu dātaru Khūmu",
-    "key": "sunukhiddu dataru khumu",
-    "gloss": "the sun (Zeijani ṣunum, the -m lost) + hid + daughter (of) + father: home",
+    "name": "Māru-ḫiddu dātaru Tēdu",
+    "typed": "Māru-khiddu dātaru Tēdu",
+    "key": "marukhiddu dataru tedu",
+    "gloss": "war (w > m) + hid + daughter (of) + father: tide",
     "sex": "f"
    }
   },
@@ -54,10 +54,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tānu-gēbdu sini Šrūnu",
-    "typed": "Tānu-gēbdu sini Shrūnu",
-    "key": "tanugebdu sini shrunu",
-    "gloss": "the town + gave + son (of) + father: the Throne",
+    "name": "Saltu-gēbdu sini Šundaru",
+    "typed": "Saltu-gēbdu sini Shundaru",
+    "key": "saltugebdu sini shundaru",
+    "gloss": "salt + gave + son (of) + father: thunder",
     "sex": "m"
    }
   },
@@ -69,10 +69,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pēru-gēbdu",
-    "typed": "Pēru-gēbdu",
-    "key": "perugebdu",
-    "gloss": "the fire + gave",
+    "name": "Ašu-gēbdu",
+    "typed": "Ashu-gēbdu",
+    "key": "ashugebdu",
+    "gloss": "ash + gave",
     "sex": "m"
    }
   },
@@ -84,10 +84,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Māru-kīpdu dātaru Stāru",
-    "typed": "Māru-kīpdu dātaru Stāru",
-    "key": "marukipdu dataru staru",
-    "gloss": "war (w > m) + kept + daughter (of) + father: the star",
+    "name": "Melu-kīpdu dātaru Springi",
+    "typed": "Melu-kīpdu dātaru Springi",
+    "key": "melukipdu dataru springi",
+    "gloss": "well + kept + daughter (of) + father: spring",
     "sex": "f"
    }
   },
@@ -99,10 +99,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ḫūmu-ḫiddu",
-    "typed": "Khūmu-khiddu",
-    "key": "khumukhiddu",
-    "gloss": "home + hid",
+    "name": "Pūmu-ḫiddu",
+    "typed": "Pūmu-khiddu",
+    "key": "pumukhiddu",
+    "gloss": "foam + hid",
     "sex": "m"
    }
   },
@@ -115,10 +115,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Ḫūmu-gēbdu dātaru Stāru",
-    "typed": "Khūmu-gēbdu dātaru Stāru",
-    "key": "khumugebdu dataru staru",
-    "gloss": "home + gave + daughter (of) + father: the star",
+    "name": "Šelu-gēbdu dātaru Uldu",
+    "typed": "Shelu-gēbdu dātaru Uldu",
+    "key": "shelugebdu dataru uldu",
+    "gloss": "shell + gave + daughter (of) + father: old",
     "sex": "f"
    }
   },
@@ -133,10 +133,10 @@
     }
    },
    "expect": {
-    "name": "Ḫūmu-māktu sini Peter",
-    "typed": "Khūmu-māktu sini Peter",
-    "key": "khumumaktu sini peter",
-    "gloss": "home + walked (w > m) + son (of) + father's name",
+    "name": "Tēdu-māktu sini Peter",
+    "typed": "Tēdu-māktu sini Peter",
+    "key": "tedumaktu sini peter",
+    "gloss": "tide + walked (w > m) + son (of) + father's name",
     "sex": "m"
    }
   },
@@ -148,10 +148,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Stāru-māktu dātaru Šrūnu",
-    "typed": "Stāru-māktu dātaru Shrūnu",
-    "key": "starumaktu dataru shrunu",
-    "gloss": "the star + walked (w > m) + daughter (of) + father: the Throne",
+    "name": "Brētu-māktu dātaru Snū",
+    "typed": "Brētu-māktu dātaru Snū",
+    "key": "bretumaktu dataru snu",
+    "gloss": "bright + walked (w > m) + daughter (of) + father: snow",
     "sex": "f"
    }
   },
@@ -163,10 +163,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Fayırsıkayt Hopini",
-    "typed": "Fayırsıkayt Hopini",
-    "key": "fayirsikayt hopini",
-    "gloss": "fire + scythe + kopje + own, of (-nı / -ni, by harmony)",
+    "name": "Şadusutron Hopini",
+    "typed": "Shadusutron Hopini",
+    "key": "shadusutron hopini",
+    "gloss": "shadow + strong + kopje + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -178,10 +178,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Kin Holt Hopini",
-    "typed": "Kin Holt Hopini",
-    "key": "kin holt hopini",
-    "gloss": "a war leader (king) + cold + kopje + own, of (-nı / -ni, by harmony)",
+    "name": "Kin Horun Hopini",
+    "typed": "Kin Horun Hopini",
+    "key": "kin horun hopini",
+    "gloss": "a war leader (king) + horn + kopje + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -193,10 +193,10 @@
     "rank": "headman"
    },
    "expect": {
-    "name": "Şif San Hopini",
-    "typed": "Shif San Hopini",
-    "key": "shif san hopini",
-    "gloss": "a headman Voth appoints (shiv) + sun + kopje + own, of (-nı / -ni, by harmony)",
+    "name": "Şif Bon Hopini",
+    "typed": "Shif Bon Hopini",
+    "key": "shif bon hopini",
+    "gloss": "a headman Voth appoints (shiv) + bone + kopje + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -208,10 +208,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Goltvulf Hopini",
-    "typed": "Goltvulf Hopini",
-    "key": "goltvulf hopini",
-    "gloss": "gold + wolf + kopje + own, of (-nı / -ni, by harmony)",
+    "name": "Şarksuton Hopini",
+    "typed": "Sharksuton Hopini",
+    "key": "sharksuton hopini",
+    "gloss": "shark + stone + kopje + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -223,10 +223,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Kin San Sansunnı",
-    "typed": "Kin San Sansunnı",
-    "key": "kin san sansunni",
-    "gloss": "a war leader (king) + sun + Sun (under Voth) + own, of (-nı / -ni, by harmony)",
+    "name": "Kin Sıkal Sansunnı",
+    "typed": "Kin Sıkal Sansunnı",
+    "key": "kin sikal sansunni",
+    "gloss": "a war leader (king) + skull + Sun (under Voth) + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -238,10 +238,10 @@
     "rank": "headman"
    },
    "expect": {
-    "name": "Şif Filavır Gırasnı",
-    "typed": "Shif Filavır Gırasnı",
-    "key": "shif filavir girasni",
-    "gloss": "a headman Voth appoints (shiv) + flower + grass + own, of (-nı / -ni, by harmony)",
+    "name": "Şif Lon Gırasnı",
+    "typed": "Shif Lon Gırasnı",
+    "key": "shif lon girasni",
+    "gloss": "a headman Voth appoints (shiv) + long + grass + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -253,10 +253,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hılavsıkayt Aşnı",
-    "typed": "Hılavsıkayt Ashnı",
-    "key": "hilavsikayt ashni",
-    "gloss": "claw + scythe + ash + own, of (-nı / -ni, by harmony)",
+    "name": "Embirbırayt Aşnı",
+    "typed": "Embirbırayt Ashnı",
+    "key": "embirbirayt ashni",
+    "gloss": "ember + bright + ash + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -269,10 +269,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Kin Bitir Gırasnı",
-    "typed": "Kin Bitir Gırasnı",
-    "key": "kin bitir girasni",
-    "gloss": "a war leader (king) + bitter + grass + own, of (-nı / -ni, by harmony)",
+    "name": "Kin Silvir Gırasnı",
+    "typed": "Kin Silvir Gırasnı",
+    "key": "kin silvir girasni",
+    "gloss": "a war leader (king) + silver + grass + own, of (-nı / -ni, by harmony)",
     "sex": "f"
    }
   },
@@ -287,10 +287,10 @@
     }
    },
    "expect": {
-    "name": "Şif Suton Gırasnı",
-    "typed": "Shif Suton Gırasnı",
-    "key": "shif suton girasni",
-    "gloss": "a headman Voth appoints (shiv) + stone + grass + own, of (-nı / -ni, by harmony)",
+    "name": "Şif Mis Gırasnı",
+    "typed": "Shif Mis Gırasnı",
+    "key": "shif mis girasni",
+    "gloss": "a headman Voth appoints (shiv) + mist + grass + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -302,10 +302,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Fayırbitir Hopini",
-    "typed": "Fayırbitir Hopini",
-    "key": "fayirbitir hopini",
-    "gloss": "fire + bitter + kopje + own, of (-nı / -ni, by harmony)",
+    "name": "Viluhopur Hopini",
+    "typed": "Viluhopur Hopini",
+    "key": "viluhopur hopini",
+    "gloss": "willow + copper + kopje + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -317,10 +317,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Vlemsil dha Thon",
-    "typed": "Vlemsil dha Thon",
-    "key": "vlemsil dha thon",
-    "gloss": "flame + shield + the Thorn (clan)",
+    "name": "Gresliv dha Thon",
+    "typed": "Gresliv dha Thon",
+    "key": "gresliv dha thon",
+    "gloss": "grace + leaf + the Thorn (clan)",
     "sex": "m"
    }
   },
@@ -332,10 +332,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Blïtkhai dotrh Chhongsil Almuatzan",
-    "typed": "Blïtkhai dotrh Chhongsil Almuatzan",
-    "key": "blitkhai dotrh chhongsil almuatzan",
-    "gloss": "blood + sky + daughter of + father: strong-shield + Almua's realm",
+    "name": "Hartvrost dotrh Chhongsil Almuatzan",
+    "typed": "Hartvrost dotrh Chhongsil Almuatzan",
+    "key": "hartvrost dotrh chhongsil almuatzan",
+    "gloss": "heart + frost + daughter of + father: strong-shield + Almua's realm",
     "sex": "f"
    }
   },
@@ -377,10 +377,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rhosa dha Tzhon",
-    "typed": "Rhosa dha Tzhon",
-    "key": "rhosa dha tzhon",
-    "gloss": "Rose (r- > the retroflex rh, proposed) + the Stone (clan)",
+    "name": "Vendi dha Tzhon",
+    "typed": "Vendi dha Tzhon",
+    "key": "vendi dha tzhon",
+    "gloss": "Wendy + the Stone (clan)",
     "sex": "f"
    }
   },
@@ -392,10 +392,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Khulchhong dotrh Vorhthon Shimtzan",
-    "typed": "Khulchhong dotrh Vorhthon Shimtzan",
-    "key": "khulchhong dotrh vorhthon shimtzan",
-    "gloss": "skull + strong + daughter of + father: war-thorn + Shim's realm: a house seated at Shim",
+    "name": "Tzongkle dotrh Vorhthon Shimtzan",
+    "typed": "Tzongkle dotrh Vorhthon Shimtzan",
+    "key": "tzongkle dotrh vorhthon shimtzan",
+    "gloss": "song + clay + daughter of + father: war-thorn + Shim's realm: a house seated at Shim",
     "sex": "f"
    }
   },
@@ -441,10 +441,10 @@
     }
    },
    "expect": {
-    "name": "Chitzhon dha Mun",
-    "typed": "Chitzhon dha Mun",
-    "key": "chitzhon dha mun",
-    "gloss": "tree + stone + the Moon (clan)",
+    "name": "Laitgol dha Mun",
+    "typed": "Laitgol dha Mun",
+    "key": "laitgol dha mun",
+    "gloss": "light + gold + the Moon (clan)",
     "sex": "f"
    }
   },
@@ -456,10 +456,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Tzuntzhon dotrh Khaitzhar Temoratzan",
-    "typed": "Tzuntzhon dotrh Khaitzhar Temoratzan",
-    "key": "tzuntzhon dotrh khaitzhar temoratzan",
-    "gloss": "sun + stone + daughter of + father: sky-star + Temora's realm",
+    "name": "Tzharvint dotrh Khaitzhar Temoratzan",
+    "typed": "Tzharvint dotrh Khaitzhar Temoratzan",
+    "key": "tzharvint dotrh khaitzhar temoratzan",
+    "gloss": "star + wind + daughter of + father: sky-star + Temora's realm",
     "sex": "f"
    }
   },
@@ -471,10 +471,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sōn-tā Kām-Hau",
-    "typed": "Sōn-tā Kām-Hau",
-    "key": "sonta kamhau",
-    "gloss": "song + star + a nation (canon)",
+    "name": "Mi-len Kām-Hau",
+    "typed": "Mi-len Kām-Hau",
+    "key": "milen kamhau",
+    "gloss": "mill + rain + a nation (canon)",
     "sex": null
    }
   },
@@ -486,10 +486,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Té-sān Kām-Hau",
-    "typed": "Té-sān Kām-Hau",
-    "key": "tesan kamhau",
-    "gloss": "tepui; table + sun + a nation (canon)",
+    "name": "Ai-kǒ Kām-Hau",
+    "typed": "Ai-kǒ Kām-Hau",
+    "key": "aiko kamhau",
+    "gloss": "iron + gold + a nation (canon)",
     "sex": null
    }
   },
@@ -501,10 +501,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sōn-wǒ Lōk-Hau",
-    "typed": "Sōn-wǒ Lōk-Hau",
-    "key": "sonwo lokhau",
-    "gloss": "song + water + a nation (canon)",
+    "name": "Mi-sai Lōk-Hau",
+    "typed": "Mi-sai Lōk-Hau",
+    "key": "misai lokhau",
+    "gloss": "mill + the giant + a nation (canon)",
     "sex": null
    }
   },
@@ -516,10 +516,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Lǒ-win Hām-Hau",
-    "typed": "Lǒ-win Hām-Hau",
-    "key": "lowin hamhau",
-    "gloss": "road + wind + a nation (canon)",
+    "name": "Ǔ-ǐ Hām-Hau",
+    "typed": "Ǔ-ǐ Hām-Hau",
+    "key": "ui hamhau",
+    "gloss": "earth + eagle + a nation (canon)",
     "sex": null
    }
   },
@@ -531,10 +531,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kāi-mun Tōng-Hau",
-    "typed": "Kāi-mun Tōng-Hau",
-    "key": "kaimun tonghau",
-    "gloss": "sky + moon + a nation (canon)",
+    "name": "Kí-kō Tōng-Hau",
+    "typed": "Kí-kō Tōng-Hau",
+    "key": "kiko tonghau",
+    "gloss": "cliff + coral + a nation (canon)",
     "sex": null
    }
   },
@@ -546,10 +546,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Lǒ-mun Sī-Hau",
-    "typed": "Lǒ-mun Sī-Hau",
-    "key": "lomun sihau",
-    "gloss": "road + moon + a nation (canon)",
+    "name": "Kē-kà Sī-Hau",
+    "typed": "Kē-kà Sī-Hau",
+    "key": "keka sihau",
+    "gloss": "clay + grass + a nation (canon)",
     "sex": null
    }
   },
@@ -561,10 +561,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sān-win Tōng-Hau",
-    "typed": "Sān-win Tōng-Hau",
-    "key": "sanwin tonghau",
-    "gloss": "sun + wind + a nation (canon)",
+    "name": "Sān-ǐ Tōng-Hau",
+    "typed": "Sān-ǐ Tōng-Hau",
+    "key": "sani tonghau",
+    "gloss": "sun + eagle + a nation (canon)",
     "sex": null
    }
   },
@@ -577,10 +577,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Tā-sai Lōk-Hau",
-    "typed": "Tā-sai Lōk-Hau",
-    "key": "tasai lokhau",
-    "gloss": "star + the giant + a nation (canon)",
+    "name": "Mun-ko Lōk-Hau",
+    "typed": "Mun-ko Lōk-Hau",
+    "key": "munko lokhau",
+    "gloss": "moon + glory + a nation (canon)",
     "sex": "f"
    }
   },
@@ -595,10 +595,10 @@
     }
    },
    "expect": {
-    "name": "Lǒ-win Sī-Hau",
-    "typed": "Lǒ-win Sī-Hau",
-    "key": "lowin sihau",
-    "gloss": "road + wind + a nation (canon)",
+    "name": "Kē-ǐ Sī-Hau",
+    "typed": "Kē-ǐ Sī-Hau",
+    "key": "kei sihau",
+    "gloss": "clay + eagle + a nation (canon)",
     "sex": null
    }
   },
@@ -610,10 +610,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kāi-sí Tōng-Hau",
-    "typed": "Kāi-sí Tōng-Hau",
-    "key": "kaisi tonghau",
-    "gloss": "sky + ship + a nation (canon)",
+    "name": "Hōm-tái Tōng-Hau",
+    "typed": "Hōm-tái Tōng-Hau",
+    "key": "homtai tonghau",
+    "gloss": "home + tide + a nation (canon)",
     "sex": null
    }
   },
@@ -625,10 +625,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Piita Damoundman",
-    "typed": "Piita Damoundman",
-    "key": "piita damoundman",
-    "gloss": "Peter (-er > -a) + the mound-man",
+    "name": "Edwin Damoundman",
+    "typed": "Edwin Damoundman",
+    "key": "edwin damoundman",
+    "gloss": "Edwin + the mound-man",
     "sex": "m"
    }
   },
@@ -640,10 +640,10 @@
     "rank": "priest"
    },
    "expect": {
-    "name": "Director Samuel",
-    "typed": "Director Samuel",
-    "key": "director samuel",
-    "gloss": "a lab title: the High Priest's office + an Ancient name",
+    "name": "Director Clarence",
+    "typed": "Director Clarence",
+    "key": "director clarence",
+    "gloss": "a lab title: the High Priest's office + Clarence",
     "sex": "m"
    }
   },
@@ -670,10 +670,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Grees Damoundman",
-    "typed": "Grees Damoundman",
-    "key": "grees damoundman",
-    "gloss": "Grace + the mound-man",
+    "name": "Joi Damoundman",
+    "typed": "Joi Damoundman",
+    "key": "joi damoundman",
+    "gloss": "Joy + the mound-man",
     "sex": "f"
    }
   },
@@ -685,10 +685,10 @@
     "rank": "priest"
    },
    "expect": {
-    "name": "Geneticist Owen",
-    "typed": "Geneticist Owen",
-    "key": "geneticist owen",
-    "gloss": "a lab title: of the Halls of Reformation + an Ancient name",
+    "name": "Geneticist Raymond",
+    "typed": "Geneticist Raymond",
+    "key": "geneticist raymond",
+    "gloss": "a lab title: of the Halls of Reformation + Raymond",
     "sex": "m"
    }
   },
@@ -715,10 +715,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Lili Datrada",
-    "typed": "Lili Datrada",
-    "key": "lili datrada",
-    "gloss": "Lily + the trader",
+    "name": "Sera Datrada",
+    "typed": "Sera Datrada",
+    "key": "sera datrada",
+    "gloss": "Sarah + the trader",
     "sex": "f"
    }
   },
@@ -731,10 +731,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Doctor Ruth",
-    "typed": "Doctor Ruth",
-    "key": "doctor ruth",
-    "gloss": "a lab title: the senior priests (the owner, 2026-11-30) + an Ancient name",
+    "name": "Doctor Rebecca",
+    "typed": "Doctor Rebecca",
+    "key": "doctor rebecca",
+    "gloss": "a lab title: the senior priests (the owner, 2026-11-30) + Rebecca",
     "sex": "f"
    }
   },
@@ -764,10 +764,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tamas Damoundman",
-    "typed": "Tamas Damoundman",
-    "key": "tamas damoundman",
-    "gloss": "Thomas (th > t) + the mound-man",
+    "name": "Goden Damoundman",
+    "typed": "Goden Damoundman",
+    "key": "goden damoundman",
+    "gloss": "Gordon + the mound-man",
     "sex": "m"
    }
   },
@@ -779,10 +779,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rūth dawṭar Ṣaymūn",
-    "typed": "Rūth dawtar Saymūn",
-    "key": "ruth dawtar saymun",
-    "gloss": "Ruth + daughter of + father: Simon",
+    "name": "Mārtha dawṭar Jilbart",
+    "typed": "Mārtha dawtar Jilbart",
+    "key": "martha dawtar jilbart",
+    "gloss": "Martha + daughter of + father: Gilbert",
     "sex": "f"
    }
   },
@@ -794,10 +794,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ḥūb dawṭar Awin",
-    "typed": "Hūb dawtar Awin",
-    "key": "hub dawtar awin",
-    "gloss": "Hope + daughter of + father: Owen",
+    "name": "Ṣūzan dawṭar Lāyanal",
+    "typed": "Sūzan dawtar Lāyanal",
+    "key": "suzan dawtar layanal",
+    "gloss": "Susan + daughter of + father: Lionel",
     "sex": "f"
    }
   },
@@ -809,10 +809,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ḥanna dawṭar Bawl",
-    "typed": "Hanna dawtar Bawl",
-    "key": "hanna dawtar bawl",
-    "gloss": "Hannah + daughter of + father: Paul",
+    "name": "Ambar dawṭar Filib",
+    "typed": "Ambar dawtar Filib",
+    "key": "ambar dawtar filib",
+    "gloss": "Amber + daughter of + father: Philip",
     "sex": "f"
    }
   },
@@ -824,10 +824,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ḥarī ṣan Awin",
-    "typed": "Harī san Awin",
-    "key": "hari san awin",
-    "gloss": "Harry (h > ḥ) + son of (English son; it sounds like ṣan, the sun) + father: Owen",
+    "name": "Jun ṣan Maylz",
+    "typed": "Jun san Maylz",
+    "key": "jun san maylz",
+    "gloss": "John + son of (English son; it sounds like ṣan, the sun) + father: Miles",
     "sex": "m"
    }
   },
@@ -839,10 +839,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ḥanna dawṭar Bīṭar",
-    "typed": "Hanna dawtar Bītar",
-    "key": "hanna dawtar bitar",
-    "gloss": "Hannah + daughter of + father: Peter (p > b, t emphatic by a)",
+    "name": "Balinda dawṭar Ārthar",
+    "typed": "Balinda dawtar Ārthar",
+    "key": "balinda dawtar arthar",
+    "gloss": "Belinda + daughter of + father: Arthur",
     "sex": "f"
    }
   },
@@ -854,10 +854,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Dāfid ṣan Thūmās",
-    "typed": "Dāfid san Thūmās",
-    "key": "dafid san thumas",
-    "gloss": "David (v > f) + son of (English son; it sounds like ṣan, the sun) + father: Thomas (th kept)",
+    "name": "Dāfid ṣan Jāqab",
+    "typed": "Dāfid san Jāqab",
+    "key": "dafid san jaqab",
+    "gloss": "David (v > f) + son of (English son; it sounds like ṣan, the sun) + father: Jacob",
     "sex": "m"
    }
   },
@@ -869,10 +869,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ṣāra dawṭar Jarī aš-Šaydī",
-    "typed": "Sāra dawtar Jarī ash-Shaydī",
-    "key": "sara dawtar jari ashshaydi",
-    "gloss": "Sarah + daughter of + father: Gary (g > j) + of Shade",
+    "name": "Ḥūb dawṭar Danyal aš-Šaydī",
+    "typed": "Hūb dawtar Danyal ash-Shaydī",
+    "key": "hub dawtar danyal ashshaydi",
+    "gloss": "Hope + daughter of + father: Daniel + of Shade",
     "sex": "f"
    }
   },
@@ -885,10 +885,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Jayl dawṭar Dāfid",
-    "typed": "Jayl dawtar Dāfid",
-    "key": "jayl dawtar dafid",
-    "gloss": "Gail + daughter of + father: David (v > f)",
+    "name": "Ṣalī dawṭar Alijzandar",
+    "typed": "Salī dawtar Alijzandar",
+    "key": "sali dawtar alijzandar",
+    "gloss": "Sally + daughter of + father: Alexander",
     "sex": "f"
    }
   },
@@ -903,10 +903,10 @@
     }
    },
    "expect": {
-    "name": "Ijrānṭ ṣan Peter al-Qamalī",
-    "typed": "Ijrānt san Peter al-Qamalī",
-    "key": "ijrant san peter alqamali",
-    "gloss": "Grant (a vowel before the cluster) + son of (English son; it sounds like ṣan, the sun) + father's name + the cameleer",
+    "name": "Ṭūbī ṣan Peter al-Qamalī",
+    "typed": "Tūbī san Peter al-Qamalī",
+    "key": "tubi san peter alqamali",
+    "gloss": "Toby + son of (English son; it sounds like ṣan, the sun) + father's name + the cameleer",
     "sex": "m"
    }
   },
@@ -918,10 +918,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ijrānṭ ṣan Thūmās",
-    "typed": "Ijrānt san Thūmās",
-    "key": "ijrant san thumas",
-    "gloss": "Grant (a vowel before the cluster) + son of (English son; it sounds like ṣan, the sun) + father: Thomas (th kept)",
+    "name": "Thiyadur ṣan Ḥanrī",
+    "typed": "Thiyadur san Hanrī",
+    "key": "thiyadur san hanri",
+    "gloss": "Theodore + son of (English son; it sounds like ṣan, the sun) + father: Henry",
     "sex": "m"
    }
   },
@@ -933,10 +933,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Jorja Mazon Ṭen Sanḍē",
-    "typed": "Jorja Mazon Ten Sandē",
-    "key": "jorja mazon ten sande",
-    "gloss": "George + mason (s between vowels > z, uh > o) + 10 + Sunday",
+    "name": "Olivar Mazon Ṭen Sanḍē",
+    "typed": "Olivar Mazon Ten Sandē",
+    "key": "olivar mazon ten sande",
+    "gloss": "Oliver + mason (s between vowels > z, uh > o) + 10 + Sunday",
     "sex": "m"
    }
   },
@@ -948,10 +948,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Komandar Izabel Tirī Ṭyūsḍē",
-    "typed": "Komandar Izabel Tirī Tyūsdē",
-    "key": "komandar izabel tiri tyusde",
-    "gloss": "commander: the old form (the court says kmandar) + Isabel + 3 + Tuesday",
+    "name": "Komandar Jun Tirī Ṭyūsḍē",
+    "typed": "Komandar Jun Tirī Tyūsdē",
+    "key": "komandar jun tiri tyusde",
+    "gloss": "commander: the old form (the court says kmandar) + June + 3 + Tuesday",
     "sex": "f"
    }
   },
@@ -963,10 +963,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Viktar Farmar Van Sanḍē",
-    "typed": "Viktar Farmar Van Sandē",
-    "key": "viktar farmar van sande",
-    "gloss": "Victor + farmer + 1 + Sunday",
+    "name": "Laronsa Farmar Van Sanḍē",
+    "typed": "Laronsa Farmar Van Sandē",
+    "key": "laronsa farmar van sande",
+    "gloss": "Lawrence + farmer + 1 + Sunday",
     "sex": "m"
    }
   },
@@ -978,10 +978,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Komandar Elen Nain Vensḍē",
-    "typed": "Komandar Elen Nain Vensdē",
-    "key": "komandar elen nain vensde",
-    "gloss": "commander: the old form (the court says kmandar) + Helen + 9 + Wednesday",
+    "name": "Komandar Megon Nain Vensḍē",
+    "typed": "Komandar Megon Nain Vensdē",
+    "key": "komandar megon nain vensde",
+    "gloss": "commander: the old form (the court says kmandar) + Megan + 9 + Wednesday",
     "sex": "f"
    }
   },
@@ -993,10 +993,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Elen Ondar Ēṭṭu Vensḍē",
-    "typed": "Elen Ondar Ēttu Vensdē",
-    "key": "elen ondar ettu vensde",
-    "gloss": "Helen + hunter + 8 + Wednesday",
+    "name": "Mrando Ondar Ēṭṭu Vensḍē",
+    "typed": "Mrando Ondar Ēttu Vensdē",
+    "key": "mrando ondar ettu vensde",
+    "gloss": "Miranda + hunter + 8 + Wednesday",
     "sex": "f"
    }
   },
@@ -1008,10 +1008,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Komandar Gualtar Fōr Firaiḍē",
-    "typed": "Komandar Gualtar Fōr Firaidē",
-    "key": "komandar gualtar for firaide",
-    "gloss": "commander: the old form (the court says kmandar) + Walter (canon) + 4 + Friday",
+    "name": "Komandar Edrion Fōr Firaiḍē",
+    "typed": "Komandar Edrion Fōr Firaidē",
+    "key": "komandar edrion for firaide",
+    "gloss": "commander: the old form (the court says kmandar) + Adrian + 4 + Friday",
     "sex": "m"
    }
   },
@@ -1023,10 +1023,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tomas Ondar Tarṭīn Tarsḍē",
-    "typed": "Tomas Ondar Tartīn Tarsdē",
-    "key": "tomas ondar tartin tarsde",
-    "gloss": "Thomas + hunter + 13 + Thursday",
+    "name": "Tiodor Ondar Tarṭīn Tarsḍē",
+    "typed": "Tiodor Ondar Tartīn Tarsdē",
+    "key": "tiodor ondar tartin tarsde",
+    "gloss": "Theodore + hunter + 13 + Thursday",
     "sex": "m"
    }
   },
@@ -1039,10 +1039,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Komandar Izabel Ṭuvelvu Manḍē",
-    "typed": "Komandar Izabel Tuvelvu Mandē",
-    "key": "komandar izabel tuvelvu mande",
-    "gloss": "commander: the old form (the court says kmandar) + Isabel + 12 + Monday",
+    "name": "Komandar Joi Ṭuvelvu Manḍē",
+    "typed": "Komandar Joi Tuvelvu Mandē",
+    "key": "komandar joi tuvelvu mande",
+    "gloss": "commander: the old form (the court says kmandar) + Joy + 12 + Monday",
     "sex": "f"
    }
   },
@@ -1057,10 +1057,10 @@
     }
    },
    "expect": {
-    "name": "Alis Ismita Siksu Firaiḍē",
-    "typed": "Alis Ismita Siksu Firaidē",
-    "key": "alis ismita siksu firaide",
-    "gloss": "Alice + smith + 6 + Friday",
+    "name": "Torizo Ismita Siksu Firaiḍē",
+    "typed": "Torizo Ismita Siksu Firaidē",
+    "key": "torizo ismita siksu firaide",
+    "gloss": "Teresa + smith + 6 + Friday",
     "sex": "f"
    }
   },
@@ -1072,10 +1072,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Komandar Alis Tarṭīn Tarsḍē",
-    "typed": "Komandar Alis Tartīn Tarsdē",
-    "key": "komandar alis tartin tarsde",
-    "gloss": "commander: the old form (the court says kmandar) + Alice + 13 + Thursday",
+    "name": "Komandar Olivio Tarṭīn Tarsḍē",
+    "typed": "Komandar Olivio Tartīn Tarsdē",
+    "key": "komandar olivio tartin tarsde",
+    "gloss": "commander: the old form (the court says kmandar) + Olivia + 13 + Thursday",
     "sex": "f"
    }
   },
@@ -1087,10 +1087,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Margret Dekmann of the Vinvolk",
-    "typed": "Margret Dekmann of the Vinvolk",
-    "key": "margret dekmann of the vinvolk",
-    "gloss": "Margaret + deck-man: a house of the Drum + of Drum (canon)",
+    "name": "Barbra Dekmann of the Vinvolk",
+    "typed": "Barbra Dekmann of the Vinvolk",
+    "key": "barbra dekmann of the vinvolk",
+    "gloss": "Barbara + deck-man: a house of the Drum + of Drum (canon)",
     "sex": "f"
    }
   },
@@ -1102,10 +1102,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Vreda Vintmann of the Rinkvolk",
-    "typed": "Vreda Vintmann of the Rinkvolk",
-    "key": "vreda vintmann of the rinkvolk",
-    "gloss": "Freda + wind-man + of Torus (canon)",
+    "name": "Holli Vintmann of the Rinkvolk",
+    "typed": "Holli Vintmann of the Rinkvolk",
+    "key": "holli vintmann of the rinkvolk",
+    "gloss": "Holly + wind-man + of Torus (canon)",
     "sex": "f"
    }
   },
@@ -1117,10 +1117,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Robbert Tendermann of the Vinvolk",
-    "typed": "Robbert Tendermann of the Vinvolk",
-    "key": "robbert tendermann of the vinvolk",
-    "gloss": "Robert + tender-man: a house of the Tenders (canon niche) + of Drum (canon)",
+    "name": "Nel Tendermann of the Vinvolk",
+    "typed": "Nel Tendermann of the Vinvolk",
+    "key": "nel tendermann of the vinvolk",
+    "gloss": "Neil + tender-man: a house of the Tenders (canon niche) + of Drum (canon)",
     "sex": "m"
    }
   },
@@ -1132,10 +1132,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Valter Vintmann of the Vinvolk",
-    "typed": "Valter Vintmann of the Vinvolk",
-    "key": "valter vintmann of the vinvolk",
-    "gloss": "Walter (w > v) + wind-man + of Drum (canon)",
+    "name": "Alvret Vintmann of the Vinvolk",
+    "typed": "Alvret Vintmann of the Vinvolk",
+    "key": "alvret vintmann of the vinvolk",
+    "gloss": "Alfred + wind-man + of Drum (canon)",
     "sex": "m"
    }
   },
@@ -1147,10 +1147,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hilda Rinkmann of the Vinvolk",
-    "typed": "Hilda Rinkmann of the Vinvolk",
-    "key": "hilda rinkmann of the vinvolk",
-    "gloss": "Hilda + ring-man: a house of the Torus + of Drum (canon)",
+    "name": "Mef Rinkmann of the Vinvolk",
+    "typed": "Mef Rinkmann of the Vinvolk",
+    "key": "mef rinkmann of the vinvolk",
+    "gloss": "Maeve + ring-man: a house of the Torus + of Drum (canon)",
     "sex": "f"
    }
   },
@@ -1162,10 +1162,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Robbert Dekmann of the Rinkvolk",
-    "typed": "Robbert Dekmann of the Rinkvolk",
-    "key": "robbert dekmann of the rinkvolk",
-    "gloss": "Robert + deck-man: a house of the Drum + of Torus (canon)",
+    "name": "Olliver Dekmann of the Rinkvolk",
+    "typed": "Olliver Dekmann of the Rinkvolk",
+    "key": "olliver dekmann of the rinkvolk",
+    "gloss": "Oliver + deck-man: a house of the Drum + of Torus (canon)",
     "sex": "m"
    }
   },
@@ -1177,10 +1177,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Vredrik Tendermann of the Rinkvolk",
-    "typed": "Vredrik Tendermann of the Rinkvolk",
-    "key": "vredrik tendermann of the rinkvolk",
-    "gloss": "Frederick (f > v) + tender-man: a house of the Tenders (canon niche) + of Torus (canon)",
+    "name": "Errik Tendermann of the Rinkvolk",
+    "typed": "Errik Tendermann of the Rinkvolk",
+    "key": "errik tendermann of the rinkvolk",
+    "gloss": "Eric + tender-man: a house of the Tenders (canon niche) + of Torus (canon)",
     "sex": "m"
    }
   },
@@ -1193,10 +1193,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Gert Vintmann of the Rinkvolk",
-    "typed": "Gert Vintmann of the Rinkvolk",
-    "key": "gert vintmann of the rinkvolk",
-    "gloss": "Gertrude, the final d unvoiced + wind-man + of Torus (canon)",
+    "name": "Davni Vintmann of the Rinkvolk",
+    "typed": "Davni Vintmann of the Rinkvolk",
+    "key": "davni vintmann of the rinkvolk",
+    "gloss": "Daphne + wind-man + of Torus (canon)",
     "sex": "f"
    }
   },
@@ -1211,10 +1211,10 @@
     }
    },
    "expect": {
-    "name": "Robbert Rinkmann of the Vinvolk",
-    "typed": "Robbert Rinkmann of the Vinvolk",
-    "key": "robbert rinkmann of the vinvolk",
-    "gloss": "Robert + ring-man: a house of the Torus + of Drum (canon)",
+    "name": "Leienel Rinkmann of the Vinvolk",
+    "typed": "Leienel Rinkmann of the Vinvolk",
+    "key": "leienel rinkmann of the vinvolk",
+    "gloss": "Lionel + ring-man: a house of the Torus + of Drum (canon)",
     "sex": "m"
    }
   },
@@ -1226,10 +1226,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Valter Vintmann of the Vinvolk",
-    "typed": "Valter Vintmann of the Vinvolk",
-    "key": "valter vintmann of the vinvolk",
-    "gloss": "Walter (w > v) + wind-man + of Drum (canon)",
+    "name": "Albert Vintmann of the Vinvolk",
+    "typed": "Albert Vintmann of the Vinvolk",
+    "key": "albert vintmann of the vinvolk",
+    "gloss": "Albert + wind-man + of Drum (canon)",
     "sex": "m"
    }
   },
@@ -1241,10 +1241,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Dzēni Khōpr-tsoni",
-    "typed": "Dzēni Khōpr-tsoni",
-    "key": "dzeni khoprtsoni",
-    "gloss": "Jane + of the Copper house",
+    "name": "Izabeli Khōpr-tsoni",
+    "typed": "Izabeli Khōpr-tsoni",
+    "key": "izabeli khoprtsoni",
+    "gloss": "Isabel + of the Copper house",
     "sex": "f"
    }
   },
@@ -1256,10 +1256,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Dzagh-Mep'e Dzordzi Khōpr-tsoni",
-    "typed": "Dzagh-Mep'e Dzordzi Khōpr-tsoni",
-    "key": "dzaghmepe dzordzi khoprtsoni",
-    "gloss": "valley king (canon) + George (j > dz, -i) + of the Copper house",
+    "name": "Dzagh-Mep'e Alfradi Khōpr-tsoni",
+    "typed": "Dzagh-Mep'e Alfradi Khōpr-tsoni",
+    "key": "dzaghmepe alfradi khoprtsoni",
+    "gloss": "valley king (canon) + Alfred + of the Copper house",
     "sex": "m"
    }
   },
@@ -1271,10 +1271,10 @@
     "rank": "bard"
    },
    "expect": {
-    "name": "Dāvidi Khōpr-tsoni Ashugh-Gmiri",
-    "typed": "Dāvidi Khōpr-tsoni Ashugh-Gmiri",
-    "key": "davidi khoprtsoni ashughgmiri",
-    "gloss": "David + of the Copper house + a hero-troubadour (canon)",
+    "name": "T'rist'ani Khōpr-tsoni Ashugh-Gmiri",
+    "typed": "T'rist'ani Khōpr-tsoni Ashugh-Gmiri",
+    "key": "tristani khoprtsoni ashughgmiri",
+    "gloss": "Tristan + of the Copper house + a hero-troubadour (canon)",
     "sex": "m"
    }
   },
@@ -1286,10 +1286,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "T'omasi Dzēd-tsoni",
-    "typed": "T'omasi Dzēd-tsoni",
-    "key": "tomasi dzedtsoni",
-    "gloss": "Thomas + of the Jade house",
+    "name": "Lūisi Dzēd-tsoni",
+    "typed": "Lūisi Dzēd-tsoni",
+    "key": "luisi dzedtsoni",
+    "gloss": "Lewis + of the Jade house",
     "sex": "m"
    }
   },
@@ -1301,10 +1301,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Dzagh-Mep'e Khēti Rōz-tsoni",
-    "typed": "Dzagh-Mep'e Khēti Rōz-tsoni",
-    "key": "dzaghmepe kheti roztsoni",
-    "gloss": "valley king (canon) + Kate (k > kh) + of the Rose house",
+    "name": "Dzagh-Mep'e Balinda Rōz-tsoni",
+    "typed": "Dzagh-Mep'e Balinda Rōz-tsoni",
+    "key": "dzaghmepe balinda roztsoni",
+    "gloss": "valley king (canon) + Belinda + of the Rose house",
     "sex": "f"
    }
   },
@@ -1316,10 +1316,10 @@
     "rank": "bard"
    },
    "expect": {
-    "name": "Ēleni Rōz-tsoni Ashugh-Gmiri",
-    "typed": "Ēleni Rōz-tsoni Ashugh-Gmiri",
-    "key": "eleni roztsoni ashughgmiri",
-    "gloss": "Helen + of the Rose house + a hero-troubadour (canon)",
+    "name": "P'erli Rōz-tsoni Ashugh-Gmiri",
+    "typed": "P'erli Rōz-tsoni Ashugh-Gmiri",
+    "key": "perli roztsoni ashughgmiri",
+    "gloss": "Pearl + of the Rose house + a hero-troubadour (canon)",
     "sex": "f"
    }
   },
@@ -1331,10 +1331,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "T'omasi Āirn-tsoni",
-    "typed": "T'omasi Āirn-tsoni",
-    "key": "tomasi airntsoni",
-    "gloss": "Thomas + son of the Iron house (proposed -tsoni, from son)",
+    "name": "Lenerdi Āirn-tsoni",
+    "typed": "Lenerdi Āirn-tsoni",
+    "key": "lenerdi airntsoni",
+    "gloss": "Leonard + son of the Iron house (proposed -tsoni, from son)",
     "sex": "m"
    }
   },
@@ -1347,10 +1347,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Dzagh-Mep'e Rōzi Āirn-tsoni",
-    "typed": "Dzagh-Mep'e Rōzi Āirn-tsoni",
-    "key": "dzaghmepe rozi airntsoni",
-    "gloss": "valley king (canon) + Rose + son of the Iron house (proposed -tsoni, from son)",
+    "name": "Dzagh-Mep'e Dorati Āirn-tsoni",
+    "typed": "Dzagh-Mep'e Dorati Āirn-tsoni",
+    "key": "dzaghmepe dorati airntsoni",
+    "gloss": "valley king (canon) + Dorothy + son of the Iron house (proposed -tsoni, from son)",
     "sex": "f"
    }
   },
@@ -1365,10 +1365,10 @@
     }
    },
    "expect": {
-    "name": "Rōbērti Dzēd-tsoni Ashugh-Gmiri",
-    "typed": "Rōbērti Dzēd-tsoni Ashugh-Gmiri",
-    "key": "roberti dzedtsoni ashughgmiri",
-    "gloss": "Robert + of the Jade house + a hero-troubadour (canon)",
+    "name": "Dzasp'eri Dzēd-tsoni Ashugh-Gmiri",
+    "typed": "Dzasp'eri Dzēd-tsoni Ashugh-Gmiri",
+    "key": "dzasperi dzedtsoni ashughgmiri",
+    "gloss": "Jasper + of the Jade house + a hero-troubadour (canon)",
     "sex": "m"
    }
   },
@@ -1380,10 +1380,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Dzordzi Āirn-tsoni",
-    "typed": "Dzordzi Āirn-tsoni",
-    "key": "dzordzi airntsoni",
-    "gloss": "George (j > dz, -i) + son of the Iron house (proposed -tsoni, from son)",
+    "name": "Khlaransi Āirn-tsoni",
+    "typed": "Khlaransi Āirn-tsoni",
+    "key": "khlaransi airntsoni",
+    "gloss": "Clarence + son of the Iron house (proposed -tsoni, from son)",
     "sex": "m"
    }
   },
@@ -1395,10 +1395,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Mò Lise",
-    "typed": "Mò Lise",
-    "key": "mo lise",
-    "gloss": "Moore + Elizabeth (the syllable before the stress lost)",
+    "name": "Same Babre",
+    "typed": "Same Babre",
+    "key": "same babre",
+    "gloss": "Chapman + Barbara",
     "sex": "f"
    }
   },
@@ -1425,10 +1425,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pake Pite",
-    "typed": "Pake Pite",
-    "key": "pake pite",
-    "gloss": "Parker + Peter",
+    "name": "Pame Kau",
+    "typed": "Pame Kau",
+    "key": "pame kau",
+    "gloss": "Palmer + Carl",
     "sex": "m"
    }
   },
@@ -1455,10 +1455,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Brã Zõ",
-    "typed": "Brã Zõ",
-    "key": "bra zo",
-    "gloss": "Brown + Joan",
+    "name": "Mòre Pòle",
+    "typed": "Mòre Pòle",
+    "key": "more pole",
+    "gloss": "Morris + Polly",
     "sex": "f"
    }
   },
@@ -1485,10 +1485,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Wòke Mère",
-    "typed": "Wòke Mère",
-    "key": "woke mere",
-    "gloss": "Walker + Mary",
+    "name": "Hòge Ize",
+    "typed": "Hòge Ize",
+    "key": "hoge ize",
+    "gloss": "Hogan + Isabel",
     "sex": "f"
    }
   },
@@ -1519,10 +1519,10 @@
     }
    },
    "expect": {
-    "name": "Hòu Ròze",
-    "typed": "Hòu Ròze",
-    "key": "hou roze",
-    "gloss": "Hall (l > u) + Rose",
+    "name": "Na Mò",
+    "typed": "Na Mò",
+    "key": "na mo",
+    "gloss": "Knight + Maud",
     "sex": "f"
    }
   },
@@ -1549,10 +1549,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Grĩ Lise",
-    "typed": "Grĩ Lise",
-    "key": "gri lise",
-    "gloss": "Green + Elizabeth",
+    "name": "Hõce Ɗèbe",
+    "typed": "Hõce Dèbe",
+    "key": "hoce debe",
+    "gloss": "Hunter + Deborah",
     "sex": "f"
    }
   },
@@ -1564,10 +1564,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ɓrã Pice",
-    "typed": "Brã Pice",
-    "key": "bra pice",
-    "gloss": "Brown (b drawn inward) + Peter",
+    "name": "Grè Ɗève",
+    "typed": "Grè Dève",
+    "key": "gre deve",
+    "gloss": "Gray + David",
     "sex": "m"
    }
   },
@@ -1579,10 +1579,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Qĩ Ɗane",
-    "typed": "Qĩ Dane",
-    "key": "qi dane",
-    "gloss": "King (k > the palatal click q) + Daniel (d drawn inward)",
+    "name": "Zase Wèzle",
+    "typed": "Zase Wèzle",
+    "key": "zase wezle",
+    "gloss": "Jackson + Wesley",
     "sex": "m"
    }
   },
@@ -1594,10 +1594,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Wòqe Hèle",
-    "typed": "Wòqe Hèle",
-    "key": "woqe hele",
-    "gloss": "Walker + Helen",
+    "name": "Hòle Mève",
+    "typed": "Hòle Mève",
+    "key": "hole meve",
+    "gloss": "Holloway + Maeve",
     "sex": "f"
    }
   },
@@ -1609,10 +1609,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Grĩ Marge",
-    "typed": "Grĩ Marge",
-    "key": "gri marge",
-    "gloss": "Green + Margaret",
+    "name": "Gise Ròze",
+    "typed": "Gise Ròze",
+    "key": "gise roze",
+    "gloss": "Gibson + Rose",
     "sex": "f"
    }
   },
@@ -1624,10 +1624,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Qace Lise",
-    "typed": "Qace Lise",
-    "key": "qace lise",
-    "gloss": "Carter + Elizabeth",
+    "name": "Hawe Zile",
+    "typed": "Hawe Zile",
+    "key": "hawe zile",
+    "gloss": "Haworth + Gillian",
     "sex": "f"
    }
   },
@@ -1639,10 +1639,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hòu Ɗane",
-    "typed": "Hòu Dane",
-    "key": "hou dane",
-    "gloss": "Hall + Daniel (d drawn inward)",
+    "name": "Aqre Ècu",
+    "typed": "Aqre Ècu",
+    "key": "aqre ecu",
+    "gloss": "Ackroyd + Stuart",
     "sex": "m"
    }
   },
@@ -1655,10 +1655,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Yõ Hèle",
-    "typed": "Yõ Hèle",
-    "key": "yo hele",
-    "gloss": "Young + Helen",
+    "name": "Cène Nèu",
+    "typed": "Cène Nèu",
+    "key": "cene neu",
+    "gloss": "Turner + Nell",
     "sex": "f"
    }
   },
@@ -1673,10 +1673,10 @@
     }
    },
    "expect": {
-    "name": "Ɓrã Ɗane",
-    "typed": "Brã Dane",
-    "key": "bra dane",
-    "gloss": "Brown (b drawn inward) + Daniel (d drawn inward)",
+    "name": "Pise Ècãle",
+    "typed": "Pise Ècãle",
+    "key": "pise ecale",
+    "gloss": "Pearson + Stanley",
     "sex": "m"
    }
   },
@@ -1688,10 +1688,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Qĩ Còme",
-    "typed": "Qĩ Còme",
-    "key": "qi come",
-    "gloss": "King (k > the palatal click q) + Thomas",
+    "name": "Lu La",
+    "typed": "Lu La",
+    "key": "lu la",
+    "gloss": "Lewis + Lionel",
     "sex": "m"
    }
   },
@@ -1703,10 +1703,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Nell o' Peer's",
-    "typed": "Nell o' Peer's",
-    "key": "nell o peers",
-    "gloss": "Nellie + of (the father's: Northern 'Ellen o' Jack's') + father: Peter (fell: the -a fallen too) + 's",
+    "name": "Gurtrood o' Androo's",
+    "typed": "Gurtrood o' Androo's",
+    "key": "gurtrood o androos",
+    "gloss": "Gertrude + of (the father's: Northern 'Ellen o' Jack's') + father: Andrew + 's",
     "sex": "f"
    }
   },
@@ -1718,10 +1718,10 @@
     "rank": "traveller"
    },
    "expect": {
-    "name": "Nell Kradz",
-    "typed": "Nell Kradz",
-    "key": "nell kradz",
-    "gloss": "Nellie + the Kradz: dark said backwards (canon)",
+    "name": "Feth Kradz",
+    "typed": "Feth Kradz",
+    "key": "feth kradz",
+    "gloss": "Faith + the Kradz: dark said backwards (canon)",
     "sex": "f"
    }
   },
@@ -1733,10 +1733,10 @@
     "rank": "raider"
    },
    "expect": {
-    "name": "Nell Helg",
-    "typed": "Nell Helg",
-    "key": "nell helg",
-    "gloss": "Nellie + elk-swift: Kimr Helg",
+    "name": "Gladdis Helg",
+    "typed": "Gladdis Helg",
+    "key": "gladdis helg",
+    "gloss": "Gladys + elk-swift: Kimr Helg",
     "sex": "f"
    }
   },
@@ -1748,10 +1748,10 @@
     "rank": "hero"
    },
    "expect": {
-    "name": "Irra Peer Helg",
-    "typed": "Irra Peer Helg",
-    "key": "irra peer helg",
-    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Peter (fell: the -a fallen too) + elk-swift: Kimr Helg",
+    "name": "Irra Bil Helg",
+    "typed": "Irra Bil Helg",
+    "key": "irra bil helg",
+    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Billy + elk-swift: Kimr Helg",
     "sex": "m"
    }
   },
@@ -1763,10 +1763,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Mag o' Peer's",
-    "typed": "Mag o' Peer's",
-    "key": "mag o peers",
-    "gloss": "Maggie + of (the father's: Northern 'Ellen o' Jack's') + father: Peter (fell: the -a fallen too) + 's",
+    "name": "Meggon o' Bran's",
+    "typed": "Meggon o' Bran's",
+    "key": "meggon o brans",
+    "gloss": "Megan + of (the father's: Northern 'Ellen o' Jack's') + father: Bryan + 's",
     "sex": "f"
    }
   },
@@ -1778,10 +1778,10 @@
     "rank": "traveller"
    },
    "expect": {
-    "name": "Wil Kradz",
-    "typed": "Wil Kradz",
-    "key": "wil kradz",
-    "gloss": "Will + the Kradz: dark said backwards (canon)",
+    "name": "Triston Kradz",
+    "typed": "Triston Kradz",
+    "key": "triston kradz",
+    "gloss": "Tristan + the Kradz: dark said backwards (canon)",
     "sex": "m"
    }
   },
@@ -1793,10 +1793,10 @@
     "rank": "raider"
    },
    "expect": {
-    "name": "Mag Thair",
-    "typed": "Mag Thair",
-    "key": "mag thair",
-    "gloss": "Maggie + wolf-true: Kimr Ddair, dd as th",
+    "name": "Purl Thair",
+    "typed": "Purl Thair",
+    "key": "purl thair",
+    "gloss": "Pearl + wolf-true: Kimr Ddair, dd as th",
     "sex": "f"
    }
   },
@@ -1809,10 +1809,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Irra Ruaz Rainu",
-    "typed": "Irra Ruaz Rainu",
-    "key": "irra ruaz rainu",
-    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Rose + the charge: Kimr Rainw",
+    "name": "Irra Ilizzabath Rainu",
+    "typed": "Irra Ilizzabath Rainu",
+    "key": "irra ilizzabath rainu",
+    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Elizabeth + the charge: Kimr Rainw",
     "sex": "f"
    }
   },
@@ -1827,10 +1827,10 @@
     }
    },
    "expect": {
-    "name": "Arow o' Peter's",
-    "typed": "Arow o' Peter's",
-    "key": "arow o peters",
-    "gloss": "Harold (gowd > gow) + of (the father's: Northern 'Ellen o' Jack's') + father's name + 's",
+    "name": "Jor o' Peter's",
+    "typed": "Jor o' Peter's",
+    "key": "jor o peters",
+    "gloss": "George + of (the father's: Northern 'Ellen o' Jack's') + father's name + 's",
     "sex": "m"
    }
   },
@@ -1842,10 +1842,10 @@
     "rank": "traveller"
    },
    "expect": {
-    "name": "Arr Sarb",
-    "typed": "Arr Sarb",
-    "key": "arr sarb",
-    "gloss": "Harry + brass, backwards",
+    "name": "Kollin Sarb",
+    "typed": "Kollin Sarb",
+    "key": "kollin sarb",
+    "gloss": "Colin + brass, backwards",
     "sex": "m"
    }
   },
@@ -1857,10 +1857,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hjeln Valtrdotr Čin Torgo-Vulf",
-    "typed": "Hjeln Valtrdotr Chin Torgo-Vulf",
-    "key": "hjeln valtrdotr chin torgovulf",
-    "gloss": "Helen + father: Walter + daughter + canon",
+    "name": "Anžl Patrkdotr Čin Torgo-Vulf",
+    "typed": "Anzhl Patrkdotr Chin Torgo-Vulf",
+    "key": "anzhl patrkdotr chin torgovulf",
+    "gloss": "Angela + father: Patrick + daughter + canon",
     "sex": "f"
    }
   },
@@ -1872,10 +1872,10 @@
     "rank": "outlaw"
    },
    "expect": {
-    "name": "Dvajt Brøkn-Čin",
-    "typed": "Dvajt Broekn-Chin",
-    "key": "dvajt broeknchin",
-    "gloss": "Dwight + Broken-Kin: an outlawed band the clan denies (canon)",
+    "name": "Rusl Brøkn-Čin",
+    "typed": "Rusl Broekn-Chin",
+    "key": "rusl broeknchin",
+    "gloss": "Russell + Broken-Kin: an outlawed band the clan denies (canon)",
     "sex": "m"
    }
   },
@@ -1887,10 +1887,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Toms Vulfsn Čin Jern-Hors",
-    "typed": "Toms Vulfsn Chin Jern-Hors",
-    "key": "toms vulfsn chin jernhors",
-    "gloss": "Thomas + father: wolf + son + kin of the iron horse (canon)",
+    "name": "Gari Timtsn Čin Jern-Hors",
+    "typed": "Gari Timtsn Chin Jern-Hors",
+    "key": "gari timtsn chin jernhors",
+    "gloss": "Gary + father: Timothy + son + kin of the iron horse (canon)",
     "sex": "m"
    }
   },
@@ -1902,10 +1902,10 @@
     "rank": "outlaw"
    },
    "expect": {
-    "name": "Vulf Brøkn-Čin",
-    "typed": "Vulf Broekn-Chin",
-    "key": "vulf broeknchin",
-    "gloss": "wolf + Broken-Kin: an outlawed band the clan denies (canon)",
+    "name": "Toni Brøkn-Čin",
+    "typed": "Toni Broekn-Chin",
+    "key": "toni broeknchin",
+    "gloss": "Tony + Broken-Kin: an outlawed band the clan denies (canon)",
     "sex": "m"
    }
   },
@@ -1917,10 +1917,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hjart Valtrdotr Čin Klip-Čip",
-    "typed": "Hjart Valtrdotr Chin Klip-Chip",
-    "key": "hjart valtrdotr chin klipchip",
-    "gloss": "heart + father: Walter + daughter + kin of the cliff-keep (canon)",
+    "name": "Sofi Rjedžnltdotr Čin Klip-Čip",
+    "typed": "Sofi Rjedzhnltdotr Chin Klip-Chip",
+    "key": "sofi rjedzhnltdotr chin klipchip",
+    "gloss": "Sophie + father: Reginald + daughter + kin of the cliff-keep (canon)",
     "sex": "f"
    }
   },
@@ -1932,10 +1932,10 @@
     "rank": "outlaw"
    },
    "expect": {
-    "name": "Hjart Brøkn-Čin",
-    "typed": "Hjart Broekn-Chin",
-    "key": "hjart broeknchin",
-    "gloss": "heart + Broken-Kin: an outlawed band the clan denies (canon)",
+    "name": "Rit Brøkn-Čin",
+    "typed": "Rit Broekn-Chin",
+    "key": "rit broeknchin",
+    "gloss": "Rita + Broken-Kin: an outlawed band the clan denies (canon)",
     "sex": "f"
    }
   },
@@ -1947,10 +1947,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Čevn Grjegrsn Čin Bjelsmidt",
-    "typed": "Chevn Grjegrsn Chin Bjelsmidt",
-    "key": "chevn grjegrsn chin bjelsmidt",
-    "gloss": "Kevin + father: Gregory + son + kin of the bell-smith (canon)",
+    "name": "Lio Majlssn Čin Bjelsmidt",
+    "typed": "Lio Majlssn Chin Bjelsmidt",
+    "key": "lio majlssn chin bjelsmidt",
+    "gloss": "Leo + father: Miles + son + kin of the bell-smith (canon)",
     "sex": "m"
    }
   },
@@ -1963,10 +1963,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Hjeln Brøkn-Čin",
-    "typed": "Hjeln Broekn-Chin",
-    "key": "hjeln broeknchin",
-    "gloss": "Helen + Broken-Kin: an outlawed band the clan denies (canon)",
+    "name": "Anžl Brøkn-Čin",
+    "typed": "Anzhl Broekn-Chin",
+    "key": "anzhl broeknchin",
+    "gloss": "Angela + Broken-Kin: an outlawed band the clan denies (canon)",
     "sex": "f"
    }
   },
@@ -1981,10 +1981,10 @@
     }
    },
    "expect": {
-    "name": "Rut Peterdotr Čin Sjelk-Vač",
-    "typed": "Rut Peterdotr Chin Sjelk-Vach",
-    "key": "rut peterdotr chin sjelkvach",
-    "gloss": "Ruth + father's name + daughter + kin of the silk-watch (canon)",
+    "name": "Flint Petersn Čin Sjelk-Vač",
+    "typed": "Flint Petersn Chin Sjelk-Vach",
+    "key": "flint petersn chin sjelkvach",
+    "gloss": "flint + father's name + son + kin of the silk-watch (canon)",
     "sex": "f"
    }
   },
@@ -1996,10 +1996,10 @@
     "rank": "outlaw"
    },
    "expect": {
-    "name": "Viljm Brøkn-Čin",
-    "typed": "Viljm Broekn-Chin",
-    "key": "viljm broeknchin",
-    "gloss": "William + Broken-Kin: an outlawed band the clan denies (canon)",
+    "name": "Frans Brøkn-Čin",
+    "typed": "Frans Broekn-Chin",
+    "key": "frans broeknchin",
+    "gloss": "Francis + Broken-Kin: an outlawed band the clan denies (canon)",
     "sex": "m"
    }
   },
@@ -2165,10 +2165,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Arṭhā Pīrā-ab",
-    "typed": "Arthā Pīrā-ab",
-    "key": "artha piraab",
-    "gloss": "Arthur + father: Peter (Tungang Peera, said Xanadui) + of (the father)",
+    "name": "Sāmõ Ḍerik-ab",
+    "typed": "Sāmõ Derik-ab",
+    "key": "samo derikab",
+    "gloss": "Simon + father: Derek + of (the father)",
     "sex": "m"
    }
   },
@@ -2180,10 +2180,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Āroḍ Uã-ab",
-    "typed": "Ārod Uã-ab",
-    "key": "arod uaab",
-    "gloss": "Harold (Arowd) + father: Owen (Uan, the final n nasal) + of (the father)",
+    "name": "Jākab Mālj-ab",
+    "typed": "Jākab Mālj-ab",
+    "key": "jakab maljab",
+    "gloss": "Jacob + father: Miles + of (the father)",
     "sex": "m"
    }
   },
@@ -2195,10 +2195,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Uã Pīrā-ab",
-    "typed": "Uã Pīrā-ab",
-    "key": "ua piraab",
-    "gloss": "Owen (Uan, the final n nasal) + father: Peter (Tungang Peera, said Xanadui) + of (the father)",
+    "name": "Marṭĩ Ḍangkõ-ab",
+    "typed": "Martĩ Dangkõ-ab",
+    "key": "marti dangkoab",
+    "gloss": "Martin + father: Duncan + of (the father)",
     "sex": "m"
    }
   },
@@ -2210,10 +2210,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ruāj Uã-ab Lampā",
-    "typed": "Ruāj Uã-ab Lampā",
-    "key": "ruaj uaab lampa",
-    "gloss": "Rose (Ruaz, z > j) + father: Owen (Uan, the final n nasal) + of (the father) + lamp-man",
+    "name": "Īwā Maṭhyū-ab Lampā",
+    "typed": "Īwā Mathyū-ab Lampā",
+    "key": "iwa mathyuab lampa",
+    "gloss": "Eva + father: Matthew + of (the father) + lamp-man",
     "sex": "f"
    }
   },
@@ -2225,10 +2225,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ruāj Pīrā-ab Lampā",
-    "typed": "Ruāj Pīrā-ab Lampā",
-    "key": "ruaj piraab lampa",
-    "gloss": "Rose (Ruaz, z > j) + father: Peter (Tungang Peera, said Xanadui) + of (the father) + lamp-man",
+    "name": "Elõ Ḍominik-ab Lampā",
+    "typed": "Elõ Dominik-ab Lampā",
+    "key": "elo dominikab lampa",
+    "gloss": "Ellen + father: Dominic + of (the father) + lamp-man",
     "sex": "f"
    }
   },
@@ -2240,10 +2240,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Nelī Āroḍ-ab",
-    "typed": "Nelī Ārod-ab",
-    "key": "neli arodab",
-    "gloss": "Nellie + father: Harold (Arowd) + of (the father)",
+    "name": "Norā Gorḍõ-ab",
+    "typed": "Norā Gordõ-ab",
+    "key": "nora gordoab",
+    "gloss": "Nora + father: Gordon + of (the father)",
     "sex": "f"
    }
   },
@@ -2255,10 +2255,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Āroḍ Pīrā-ab Lampā",
-    "typed": "Ārod Pīrā-ab Lampā",
-    "key": "arod piraab lampa",
-    "gloss": "Harold (Arowd) + father: Peter (Tungang Peera, said Xanadui) + of (the father) + lamp-man",
+    "name": "Ūḍ Brã-ab Lampā",
+    "typed": "Ūd Brã-ab Lampā",
+    "key": "ud braab lampa",
+    "gloss": "Howard + father: Bryan + of (the father) + lamp-man",
     "sex": "m"
    }
   },
@@ -2271,10 +2271,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Ilḍā Pīrā-ab",
-    "typed": "Ildā Pīrā-ab",
-    "key": "ilda piraab",
-    "gloss": "Hilda + father: Peter (Tungang Peera, said Xanadui) + of (the father)",
+    "name": "Kler Ḍerik-ab",
+    "typed": "Kler Derik-ab",
+    "key": "kler derikab",
+    "gloss": "Claire + father: Derek + of (the father)",
     "sex": "f"
    }
   },
@@ -2289,10 +2289,10 @@
     }
    },
    "expect": {
-    "name": "Ruāj Peter-ab Lampā",
-    "typed": "Ruāj Peter-ab Lampā",
-    "key": "ruaj peterab lampa",
-    "gloss": "Rose (Ruaz, z > j) + father's name + of (the father) + lamp-man",
+    "name": "Elõ Peter-ab Lampā",
+    "typed": "Elõ Peter-ab Lampā",
+    "key": "elo peterab lampa",
+    "gloss": "Ellen + father's name + of (the father) + lamp-man",
     "sex": "f"
    }
   },
@@ -2304,10 +2304,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ḍijī Pīrā-ab",
-    "typed": "Dijī Pīrā-ab",
-    "key": "diji piraab",
-    "gloss": "Edie + father: Peter (Tungang Peera, said Xanadui) + of (the father)",
+    "name": "Mābel Kolĩ-ab",
+    "typed": "Mābel Kolĩ-ab",
+    "key": "mabel koliab",
+    "gloss": "Mabel + father: Colin + of (the father)",
     "sex": "f"
    }
   },
@@ -2319,10 +2319,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hay-timpar Kep-kuran",
-    "typed": "Hay-timpar Kep-kuran",
-    "key": "haytimpar kepkuran",
-    "gloss": "high + timber + Kep-Kotan + clan",
+    "name": "Ren-sato Kep-kuran",
+    "typed": "Ren-sato Kep-kuran",
+    "key": "rensato kepkuran",
+    "gloss": "rain + shadow + Kep-Kotan + clan",
     "sex": null
    }
   },
@@ -2334,10 +2334,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hueru-kanopi Sheritu-kuran",
-    "typed": "Hueru-kanopi Sheritu-kuran",
-    "key": "huerukanopi sheritukuran",
-    "gloss": "whale + canopy (the lost arcology) + Sheritu + clan",
+    "name": "Kopar-ripa Sheritu-kuran",
+    "typed": "Kopar-ripa Sheritu-kuran",
+    "key": "koparripa sheritukuran",
+    "gloss": "copper + river + Sheritu + clan",
     "sex": null
    }
   },
@@ -2349,10 +2349,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Terenca-kanopi Kep-kuran",
-    "typed": "Terenca-kanopi Kep-kuran",
-    "key": "terencakanopi kepkuran",
-    "gloss": "stranger + canopy (the lost arcology) + Kep-Kotan + clan",
+    "name": "Kuras-si Kep-kuran",
+    "typed": "Kuras-si Kep-kuran",
+    "key": "kurassi kepkuran",
+    "gloss": "grass + sea + Kep-Kotan + clan",
     "sex": null
    }
   },
@@ -2364,10 +2364,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hueru-sutar Timpar-kuran",
-    "typed": "Hueru-sutar Timpar-kuran",
-    "key": "huerusutar timparkuran",
-    "gloss": "whale + star + timber + clan",
+    "name": "Sirupa-hay Timpar-kuran",
+    "typed": "Sirupa-hay Timpar-kuran",
+    "key": "sirupahay timparkuran",
+    "gloss": "silver + high + timber + clan",
     "sex": null
    }
   },
@@ -2379,10 +2379,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "San-terenca Timpar-kuran",
-    "typed": "San-terenca Timpar-kuran",
-    "key": "santerenca timparkuran",
-    "gloss": "sun + stranger + timber + clan",
+    "name": "Purin-wiro Timpar-kuran",
+    "typed": "Purin-wiro Timpar-kuran",
+    "key": "purinwiro timparkuran",
+    "gloss": "spring + willow + timber + clan",
     "sex": null
    }
   },
@@ -2394,10 +2394,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hueru-paip Kep-kuran",
-    "typed": "Hueru-paip Kep-kuran",
-    "key": "huerupaip kepkuran",
-    "gloss": "whale + five + Kep-Kotan + clan",
+    "name": "Sant-sutak Kep-kuran",
+    "typed": "Sant-sutak Kep-kuran",
+    "key": "santsutak kepkuran",
+    "gloss": "sand + stag + Kep-Kotan + clan",
     "sex": null
    }
   },
@@ -2409,10 +2409,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Terenca Kep-kuran",
-    "typed": "Terenca Kep-kuran",
-    "key": "terenca kepkuran",
-    "gloss": "stranger + Kep-Kotan + clan",
+    "name": "Koraru Kep-kuran",
+    "typed": "Koraru Kep-kuran",
+    "key": "koraru kepkuran",
+    "gloss": "coral + Kep-Kotan + clan",
     "sex": null
    }
   },
@@ -2425,10 +2425,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Hom Kep-kuran",
-    "typed": "Hom Kep-kuran",
-    "key": "hom kepkuran",
-    "gloss": "home + Kep-Kotan + clan",
+    "name": "Tasuk Kep-kuran",
+    "typed": "Tasuk Kep-kuran",
+    "key": "tasuk kepkuran",
+    "gloss": "dusk + Kep-Kotan + clan",
     "sex": "f"
    }
   },
@@ -2443,10 +2443,10 @@
     }
    },
    "expect": {
-    "name": "Korut-sutar Cink-kuran",
-    "typed": "Korut-sutar Cink-kuran",
-    "key": "korutsutar cinkkuran",
-    "gloss": "gold + star + Cink-Kotan + clan",
+    "name": "Wayrut-porut Cink-kuran",
+    "typed": "Wayrut-porut Cink-kuran",
+    "key": "wayrutporut cinkkuran",
+    "gloss": "wild + bold + Cink-Kotan + clan",
     "sex": null
    }
   },
@@ -2458,10 +2458,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kanopi-hom Timpar-kuran",
-    "typed": "Kanopi-hom Timpar-kuran",
-    "key": "kanopihom timparkuran",
-    "gloss": "canopy (the lost arcology) + home + timber + clan",
+    "name": "Rek-nait Timpar-kuran",
+    "typed": "Rek-nait Timpar-kuran",
+    "key": "reknait timparkuran",
+    "gloss": "lake + night + timber + clan",
     "sex": null
    }
   },
@@ -2473,10 +2473,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kwīda Ani-Sinēka",
-    "typed": "Kwīda Ani-Sinēka",
-    "key": "kwida anisineka",
-    "gloss": "Peter: p > kw, t > d (Low Pīta) + the Serpent people",
+    "name": "Ālhwalada Ani-Sinēka",
+    "typed": "Ālhwalada Ani-Sinēka",
+    "key": "alhwalada anisineka",
+    "gloss": "Alfred + the Serpent people",
     "sex": "m"
    }
   },
@@ -2488,10 +2488,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Wīko Gwili Ani-Ākwala",
-    "typed": "Wīko Gwili Ani-Ākwala",
-    "key": "wiko gwili aniakwala",
-    "gloss": "high-king (Low Mīko, m > w) + Billy (Low Bili) + the Amber people (Low Āmpala)",
+    "name": "Wīko Īyana Ani-Ākwala",
+    "typed": "Wīko Īyana Ani-Ākwala",
+    "key": "wiko iyana aniakwala",
+    "gloss": "high-king (Low Mīko, m > w) + Ian + the Amber people (Low Āmpala)",
     "sex": "m"
    }
   },
@@ -2503,10 +2503,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Wāhla Ani-Sinēka",
-    "typed": "Wāhla Ani-Sinēka",
-    "key": "wahla anisineka",
-    "gloss": "Martha: m > w, th > hl (Low Māła) + the Serpent people",
+    "name": "Khāna Ani-Sinēka",
+    "typed": "Khāna Ani-Sinēka",
+    "key": "khana anisineka",
+    "gloss": "Hannah: h > kh (Low Hāna) + the Serpent people",
     "sex": "f"
    }
   },
@@ -2518,10 +2518,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Wīko Gwili Ani-Wīna",
-    "typed": "Wīko Gwili Ani-Wīna",
-    "key": "wiko gwili aniwina",
-    "gloss": "high-king (Low Mīko, m > w) + Billy (Low Bili) + the Wind people (Low Kulāną Wīną)",
+    "name": "Wīko Khyū Ani-Wīna",
+    "typed": "Wīko Khyū Ani-Wīna",
+    "key": "wiko khyu aniwina",
+    "gloss": "high-king (Low Mīko, m > w) + Hugh + the Wind people (Low Kulāną Wīną)",
     "sex": "m"
    }
   },
@@ -2533,10 +2533,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Wāli Ani-Ākwala",
-    "typed": "Wāli Ani-Ākwala",
-    "key": "wali aniakwala",
-    "gloss": "Mary (Low Māri) + the Amber people (Low Āmpala)",
+    "name": "Nēla Ani-Ākwala",
+    "typed": "Nēla Ani-Ākwala",
+    "key": "nela aniakwala",
+    "gloss": "Nell + the Amber people (Low Āmpala)",
     "sex": "f"
    }
   },
@@ -2548,10 +2548,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Wīko Gwēhla Ani-Dīla",
-    "typed": "Wīko Gwēhla Ani-Dīla",
-    "key": "wiko gwehla anidila",
-    "gloss": "high-king (Low Mīko, m > w) + Beth (Low Bēła) + the Deer people (Low Dīra)",
+    "name": "Wīko Kālana Ani-Dīla",
+    "typed": "Wīko Kālana Ani-Dīla",
+    "key": "wiko kalana anidila",
+    "gloss": "high-king (Low Mīko, m > w) + Karen + the Deer people (Low Dīra)",
     "sex": "f"
    }
   },
@@ -2563,10 +2563,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kwōla Ani-Gwēla",
-    "typed": "Kwōla Ani-Gwēla",
-    "key": "kwola anigwela",
-    "gloss": "Paul (Low Pōla) + the Bear people (Low Bēra)",
+    "name": "Hwilikwa Ani-Gwēla",
+    "typed": "Hwilikwa Ani-Gwēla",
+    "key": "hwilikwa anigwela",
+    "gloss": "Philip + the Bear people (Low Bēra)",
     "sex": "m"
    }
   },
@@ -2579,10 +2579,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Wīko Wāhla Ani-Ākwala",
-    "typed": "Wīko Wāhla Ani-Ākwala",
-    "key": "wiko wahla aniakwala",
-    "gloss": "high-king (Low Mīko, m > w) + Martha: m > w, th > hl (Low Māła) + the Amber people (Low Āmpala)",
+    "name": "Wīko Awīliya Ani-Ākwala",
+    "typed": "Wīko Awīliya Ani-Ākwala",
+    "key": "wiko awiliya aniakwala",
+    "gloss": "high-king (Low Mīko, m > w) + Amelia + the Amber people (Low Āmpala)",
     "sex": "f"
    }
   },
@@ -2597,10 +2597,10 @@
     }
    },
    "expect": {
-    "name": "Siwona Ani-Gwāda",
-    "typed": "Siwona Ani-Gwāda",
-    "key": "siwona anigwada",
-    "gloss": "Simon: m > w, the nasal > -na (Low Simą) + the Bird people (Low Bāda)",
+    "name": "Gālahla Ani-Gwāda",
+    "typed": "Gālahla Ani-Gwāda",
+    "key": "galahla anigwada",
+    "gloss": "Gareth + the Bird people (Low Bāda)",
     "sex": "m"
    }
   },
@@ -2612,10 +2612,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Wīko Siwona Ani-Dīla",
-    "typed": "Wīko Siwona Ani-Dīla",
-    "key": "wiko siwona anidila",
-    "gloss": "high-king (Low Mīko, m > w) + Simon: m > w, the nasal > -na (Low Simą) + the Deer people (Low Dīra)",
+    "name": "Wīko Hwalānsisa Ani-Dīla",
+    "typed": "Wīko Hwalānsisa Ani-Dīla",
+    "key": "wiko hwalansisa anidila",
+    "gloss": "high-king (Low Mīko, m > w) + Francis + the Deer people (Low Dīra)",
     "sex": "m"
    }
   },
@@ -2781,10 +2781,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Len",
-    "typed": "Len",
-    "key": "len",
-    "gloss": "rain",
+    "name": "Wǔ",
+    "typed": "Wǔ",
+    "key": "wu",
+    "gloss": "wolf",
     "sex": null
    }
   },
@@ -2796,10 +2796,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Té-lǒ",
-    "typed": "Té-lǒ",
-    "key": "telo",
-    "gloss": "tepui; table + road",
+    "name": "Mǒ-lě",
+    "typed": "Mǒ-lě",
+    "key": "mole",
+    "gloss": "smoke + lake",
     "sex": null
    }
   },
@@ -2811,10 +2811,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Mun-lǒ",
-    "typed": "Mun-lǒ",
-    "key": "munlo",
-    "gloss": "moon + road",
+    "name": "Lǔ-lě",
+    "typed": "Lǔ-lě",
+    "key": "lule",
+    "gloss": "root + lake",
     "sex": null
    }
   },
@@ -2826,10 +2826,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kāi-wǒ",
-    "typed": "Kāi-wǒ",
-    "key": "kaiwo",
-    "gloss": "sky + water",
+    "name": "Wo-kāi",
+    "typed": "Wo-kāi",
+    "key": "wokai",
+    "gloss": "wall + sky",
     "sex": null
    }
   },
@@ -2841,10 +2841,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pāi-kǒ",
-    "typed": "Pāi-kǒ",
-    "key": "paiko",
-    "gloss": "fire; fly + gold",
+    "name": "Em-no",
+    "typed": "Em-no",
+    "key": "emno",
+    "gloss": "ember + snow",
     "sex": null
    }
   },
@@ -2856,10 +2856,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sōn-sai",
-    "typed": "Sōn-sai",
-    "key": "sonsai",
-    "gloss": "song + the giant",
+    "name": "Pì-kè",
+    "typed": "Pì-kè",
+    "key": "pike",
+    "gloss": "bridge + grace",
     "sex": null
    }
   },
@@ -2871,10 +2871,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sān-sōn",
-    "typed": "Sān-sōn",
-    "key": "sanson",
-    "gloss": "sun + song",
+    "name": "Tā-pì",
+    "typed": "Tā-pì",
+    "key": "tapi",
+    "gloss": "star + bridge",
     "sex": null
    }
   },
@@ -2887,10 +2887,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Sai-kāi",
-    "typed": "Sai-kāi",
-    "key": "saikai",
-    "gloss": "the giant + sky",
+    "name": "Tú-hī",
+    "typed": "Tú-hī",
+    "key": "tuhi",
+    "gloss": "truth + hill",
     "sex": "f"
    }
   },
@@ -2905,10 +2905,10 @@
     }
    },
    "expect": {
-    "name": "Kāi-lǒ",
-    "typed": "Kāi-lǒ",
-    "key": "kailo",
-    "gloss": "sky + road",
+    "name": "Wo-li",
+    "typed": "Wo-li",
+    "key": "woli",
+    "gloss": "wall + river",
     "sex": null
    }
   },
@@ -2920,10 +2920,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tā",
-    "typed": "Tā",
-    "key": "ta",
-    "gloss": "star",
+    "name": "Mun",
+    "typed": "Mun",
+    "key": "mun",
+    "gloss": "moon",
     "sex": null
    }
   },
@@ -3089,10 +3089,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Timothi Zousephis of Kous, Ys",
-    "typed": "Timothi Zousephis of Kous, Ys",
-    "key": "timothi zousephis of kous ys",
-    "gloss": "Timothy + father: Joseph (common j > z) + the father's: genitive -is, -s after a vowel (from 's) + the Coast deme of Ys",
+    "name": "Trevar Zephris of Kous, Ys",
+    "typed": "Trevar Zephris of Kous, Ys",
+    "key": "trevar zephris of kous ys",
+    "gloss": "Trevor + father: Geoffrey + the father's: genitive -is, -s after a vowel (from 's) + the Coast deme of Ys",
     "sex": "m"
    }
   },
@@ -3104,10 +3104,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Jouliē Symonis of Tour, Ys",
-    "typed": "Jouliē Symonis of Tour, Ys",
-    "key": "joulie symonis of tour ys",
-    "gloss": "Julie (learned) + father: Simon + the father's: genitive -is, -s after a vowel (from 's) + the Tower deme of Ys",
+    "name": "Lora Androus of Tour, Ys",
+    "typed": "Lora Androus of Tour, Ys",
+    "key": "lora androus of tour ys",
+    "gloss": "Laura + father: Andrew + the father's: genitive -is, -s after a vowel (from 's) + the Tower deme of Ys",
     "sex": "f"
    }
   },
@@ -3119,10 +3119,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Timothi Pitaris of Phlatt, Trigōn",
-    "typed": "Timothi Pitaris of Phlatt, Trigōn",
-    "key": "timothi pitaris of phlatt trigon",
-    "gloss": "Timothy + father: Peter + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon",
+    "name": "Sakkeri Kithis of Phlatt, Trigōn",
+    "typed": "Sakkeri Kithis of Phlatt, Trigōn",
+    "key": "sakkeri kithis of phlatt trigon",
+    "gloss": "Zachary + father: Keith + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon",
     "sex": "m"
    }
   },
@@ -3134,10 +3134,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Jōnathan Mylsis of Mēr, Trigōn",
-    "typed": "Jōnathan Mylsis of Mēr, Trigōn",
-    "key": "jonathan mylsis of mer trigon",
-    "gloss": "Jonathan (learned) + father: Miles + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon",
+    "name": "Myls Ouinis of Mēr, Trigōn",
+    "typed": "Myls Ouinis of Mēr, Trigōn",
+    "key": "myls ouinis of mer trigon",
+    "gloss": "Miles + father: Owen + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon",
     "sex": "m"
    }
   },
@@ -3149,10 +3149,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Dyanna Zousephis of Mēr, Trigōn",
-    "typed": "Dyanna Zousephis of Mēr, Trigōn",
-    "key": "dyanna zousephis of mer trigon",
-    "gloss": "Diana + father: Joseph (common j > z) + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon",
+    "name": "Klēr Phredrikis of Mēr, Trigōn",
+    "typed": "Klēr Phredrikis of Mēr, Trigōn",
+    "key": "kler phredrikis of mer trigon",
+    "gloss": "Claire + father: Frederick + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon",
     "sex": "f"
    }
   },
@@ -3164,10 +3164,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Jathroklēs Zousephis of Phlatt, Trigōn",
-    "typed": "Jathroklēs Zousephis of Phlatt, Trigōn",
-    "key": "jathrokles zousephis of phlatt trigon",
-    "gloss": "Jethro + -klēs, glory (canon; the learned j kept) + father: Joseph (common j > z) + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon",
+    "name": "Addem Phredrikis of Phlatt, Trigōn",
+    "typed": "Addem Phredrikis of Phlatt, Trigōn",
+    "key": "addem phredrikis of phlatt trigon",
+    "gloss": "Adam + father: Frederick + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon",
     "sex": "m"
    }
   },
@@ -3179,10 +3179,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Phiouna Kylis of Phlatt, Trigōn",
-    "typed": "Phiouna Kylis of Phlatt, Trigōn",
-    "key": "phiouna kylis of phlatt trigon",
-    "gloss": "Fiona + father: Kyle + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon",
+    "name": "Biatris Astanlis of Phlatt, Trigōn",
+    "typed": "Biatris Astanlis of Phlatt, Trigōn",
+    "key": "biatris astanlis of phlatt trigon",
+    "gloss": "Beatrice + father: Stanley + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon",
     "sex": "f"
    }
   },
@@ -3195,10 +3195,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Jouliē Bryanis of Mēr, Trigōn",
-    "typed": "Jouliē Bryanis of Mēr, Trigōn",
-    "key": "joulie bryanis of mer trigon",
-    "gloss": "Julie (learned) + father: Brian + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon",
+    "name": "Mēriē Douytis of Mēr, Trigōn",
+    "typed": "Mēriē Douytis of Mēr, Trigōn",
+    "key": "merie douytis of mer trigon",
+    "gloss": "Mary + father: Dwight + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon",
     "sex": "f"
    }
   },
@@ -3213,10 +3213,10 @@
     }
    },
    "expect": {
-    "name": "Pitar Peteris of Pēr, Ys",
-    "typed": "Pitar Peteris of Pēr, Ys",
-    "key": "pitar peteris of per ys",
-    "gloss": "Peter + father's name + the father's: genitive -is, -s after a vowel (from 's) + the Pier deme of Ys",
+    "name": "Zēms Peteris of Pēr, Ys",
+    "typed": "Zēms Peteris of Pēr, Ys",
+    "key": "zems peteris of per ys",
+    "gloss": "James + father's name + the father's: genitive -is, -s after a vowel (from 's) + the Pier deme of Ys",
     "sex": "m"
    }
   },
@@ -3228,10 +3228,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Jouliē Mykkelis of Pēr, Ys",
-    "typed": "Jouliē Mykkelis of Pēr, Ys",
-    "key": "joulie mykkelis of per ys",
-    "gloss": "Julie (learned) + father: Michael + the father's: genitive -is, -s after a vowel (from 's) + the Pier deme of Ys",
+    "name": "Nēoumiē Timothis of Pēr, Ys",
+    "typed": "Nēoumiē Timothis of Pēr, Ys",
+    "key": "neoumie timothis of per ys",
+    "gloss": "Naomi + father: Timothy + the father's: genitive -is, -s after a vowel (from 's) + the Pier deme of Ys",
     "sex": "f"
    }
   },
@@ -3243,10 +3243,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Naikolala o Te Tono",
-    "typed": "Naikolala o Te Tono",
-    "key": "naikolala o te tono",
-    "gloss": "night + coral + of (what one belongs to: kin, island, ship) + the Throne (east name)",
+    "name": "Kaileivana o Te Tono",
+    "typed": "Kaileivana o Te Tono",
+    "key": "kaileivana o te tono",
+    "gloss": "sky + raven + of (what one belongs to: kin, island, ship) + the Throne (east name)",
     "sex": null
    }
   },
@@ -3258,10 +3258,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Fauanai o Ailana Tai",
-    "typed": "Fauanai o Ailana Tai",
-    "key": "fauanai o ailana tai",
-    "gloss": "flower + night + of (what one belongs to: kin, island, ship) + Tide Island",
+    "name": "Paikau o Ailana Tai",
+    "typed": "Paikau o Ailana Tai",
+    "key": "paikau o ailana tai",
+    "gloss": "bright + cloud + of (what one belongs to: kin, island, ship) + Tide Island",
     "sex": null
    }
   },
@@ -3273,10 +3273,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tūmuosana",
-    "typed": "Tūmuosana",
-    "key": "tumuosana",
-    "gloss": "storm + ocean",
+    "name": "Sāvoa",
+    "typed": "Sāvoa",
+    "key": "savoa",
+    "gloss": "shark + warm",
     "sex": null
    }
   },
@@ -3288,10 +3288,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tono o Osana",
-    "typed": "Tono o Osana",
-    "key": "tono o osana",
-    "gloss": "grandparent: dawn + of (what one belongs to: kin, island, ship) + father: ocean",
+    "name": "Paita o Tū",
+    "typed": "Paita o Tū",
+    "key": "paita o tu",
+    "gloss": "grandparent: spider + of (what one belongs to: kin, island, ship) + father: true",
     "sex": null
    }
   },
@@ -3303,10 +3303,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Līfi o Lai",
-    "typed": "Līfi o Lai",
-    "key": "lifi o lai",
-    "gloss": "reef + of (what one belongs to: kin, island, ship) + father: light",
+    "name": "Fāna o Māsi",
+    "typed": "Fāna o Māsi",
+    "key": "fana o masi",
+    "gloss": "fern + of (what one belongs to: kin, island, ship) + father: mercy",
     "sex": null
    }
   },
@@ -3318,10 +3318,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Taitūmu",
-    "typed": "Taitūmu",
-    "key": "taitumu",
-    "gloss": "tide + storm",
+    "name": "Sītisā",
+    "typed": "Sītisā",
+    "key": "sitisa",
+    "gloss": "sweet + shark",
     "sex": null
    }
   },
@@ -3333,10 +3333,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Leisei o Te Tono",
-    "typed": "Leisei o Te Tono",
-    "key": "leisei o te tono",
-    "gloss": "rain + sail + of (what one belongs to: kin, island, ship) + the Throne (east name)",
+    "name": "Finitaʻa o Te Tono",
+    "typed": "Finita'a o Te Tono",
+    "key": "finitaa o te tono",
+    "gloss": "flint + dusk + of (what one belongs to: kin, island, ship) + the Throne (east name)",
     "sex": null
    }
   },
@@ -3349,10 +3349,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Naisana o Te Tono",
-    "typed": "Naisana o Te Tono",
-    "key": "naisana o te tono",
-    "gloss": "night + sun + of (what one belongs to: kin, island, ship) + the Throne (east name)",
+    "name": "Mitivini o Te Tono",
+    "typed": "Mitivini o Te Tono",
+    "key": "mitivini o te tono",
+    "gloss": "mist + wind + of (what one belongs to: kin, island, ship) + the Throne (east name)",
     "sex": "f"
    }
   },
@@ -3367,10 +3367,10 @@
     }
    },
    "expect": {
-    "name": "Kolalatai",
-    "typed": "Kolalatai",
-    "key": "kolalatai",
-    "gloss": "coral + tide",
+    "name": "Oʻosīti",
+    "typed": "O'osīti",
+    "key": "oositi",
+    "gloss": "hawk + sweet",
     "sex": null
    }
   },
@@ -3382,10 +3382,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sanakolala o Te Tono",
-    "typed": "Sanakolala o Te Tono",
-    "key": "sanakolala o te tono",
-    "gloss": "sun + coral + of (what one belongs to: kin, island, ship) + the Throne (east name)",
+    "name": "Naiau o Te Tono",
+    "typed": "Naiau o Te Tono",
+    "key": "naiau o te tono",
+    "gloss": "night + owl + of (what one belongs to: kin, island, ship) + the Throne (east name)",
     "sex": null
    }
   },
@@ -3397,10 +3397,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hana o Nai",
-    "typed": "Hana o Nai",
-    "key": "hana o nai",
-    "gloss": "grandparent: sun + of + father: night",
+    "name": "Nai o Hīti",
+    "typed": "Nai o Hīti",
+    "key": "nai o hiti",
+    "gloss": "grandparent: night + of + father: sweet",
     "sex": null
    }
   },
@@ -3412,10 +3412,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hītirai o Heitanini",
-    "typed": "Hītirai o Heitanini",
-    "key": "hitirai o heitanini",
-    "gloss": "sweet + light + of + Zey'danin",
+    "name": "Paitū o Heitanini",
+    "typed": "Paitū o Heitanini",
+    "key": "paitu o heitanini",
+    "gloss": "bright + true + of + Zey'danin",
     "sex": null
    }
   },
@@ -3427,10 +3427,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Nai o Tai",
-    "typed": "Nai o Tai",
-    "key": "nai o tai",
-    "gloss": "grandparent: night + of + father: tide",
+    "name": "Retu o Fomo",
+    "typed": "Retu o Fomo",
+    "key": "retu o fomo",
+    "gloss": "grandparent: lamp (Zeijani lētum) + of + father: foam",
     "sex": null
    }
   },
@@ -3442,10 +3442,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ohana o Rīfi",
-    "typed": "Ohana o Rīfi",
-    "key": "ohana o rifi",
-    "gloss": "grandparent: ocean + of + father: reef",
+    "name": "Rono o Vei",
+    "typed": "Rono o Vei",
+    "key": "rono o vei",
+    "gloss": "grandparent: long + of + father: wave",
     "sex": null
    }
   },
@@ -3457,10 +3457,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hana o Tono",
-    "typed": "Hana o Tono",
-    "key": "hana o tono",
-    "gloss": "sun + of + father: dawn",
+    "name": "Vini o Reivana",
+    "typed": "Vini o Reivana",
+    "key": "vini o reivana",
+    "gloss": "wind + of + father: raven",
     "sex": null
    }
   },
@@ -3472,10 +3472,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hākaohana o Te Hī Rini",
-    "typed": "Hākaohana o Te Hī Rini",
-    "key": "hakaohana o te hi rini",
-    "gloss": "shark + ocean + of + the Ring Sea",
+    "name": "Keitīpi o Te Hī Rini",
+    "typed": "Keitīpi o Te Hī Rini",
+    "key": "keitipi o te hi rini",
+    "gloss": "clay + deep + of + the Ring Sea",
     "sex": null
    }
   },
@@ -3487,10 +3487,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tai o Pere",
-    "typed": "Tai o Pere",
-    "key": "tai o pere",
-    "gloss": "grandparent: tide + of + father: pearl",
+    "name": "Tūmu o Horo",
+    "typed": "Tūmu o Horo",
+    "key": "tumu o horo",
+    "gloss": "grandparent: storm + of + father: salt",
     "sex": null
    }
   },
@@ -3503,10 +3503,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Rei o Retu",
-    "typed": "Rei o Retu",
-    "key": "rei o retu",
-    "gloss": "grandparent: rain + of + father: lamp (Zeijani lētum)",
+    "name": "Aha o Koai",
+    "typed": "Aha o Koai",
+    "key": "aha o koai",
+    "gloss": "grandparent: ash + of + father: glory",
     "sex": "f"
    }
   },
@@ -3521,10 +3521,10 @@
     }
    },
    "expect": {
-    "name": "Tā o Peter",
-    "typed": "Tā o Peter",
-    "key": "ta o peter",
-    "gloss": "star + of + father's name",
+    "name": "Pere o Peter",
+    "typed": "Pere o Peter",
+    "key": "pere o peter",
+    "gloss": "pearl + of + father's name",
     "sex": null
    }
   },
@@ -3536,10 +3536,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tātai o Huruna",
-    "typed": "Tātai o Huruna",
-    "key": "tatai o huruna",
-    "gloss": "star + tide + of + the Throne (west name, from Zeijani)",
+    "name": "Rīfifaua o Huruna",
+    "typed": "Rīfifaua o Huruna",
+    "key": "rififaua o huruna",
+    "gloss": "reef + flower + of + the Throne (west name, from Zeijani)",
     "sex": null
    }
   },
@@ -3551,10 +3551,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rroza de Uga",
-    "typed": "Rroza de Uga",
-    "key": "rroza de uga",
-    "gloss": "Rose + of Hook",
+    "name": "Anjolo de Uga",
+    "typed": "Anjolo de Uga",
+    "key": "anjolo de uga",
+    "gloss": "Angela + of Hook",
     "sex": "f"
    }
   },
@@ -3566,10 +3566,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Kadarin Loñdraivar",
-    "typed": "Kadarin Lonydraivar",
-    "key": "kadarin lonydraivar",
-    "gloss": "Catherine + long driver",
+    "name": "Klaro Loñdraivar",
+    "typed": "Klaro Lonydraivar",
+    "key": "klaro lonydraivar",
+    "gloss": "Clara + long driver",
     "sex": "f"
    }
   },
@@ -3581,10 +3581,10 @@
     "rank": "freed"
    },
    "expect": {
-    "name": "Pidar Goldandaani",
-    "typed": "Pidar Goldandaani",
-    "key": "pidar goldandaani",
-    "gloss": "Peter + gold hand + of (the people-suffix)",
+    "name": "Arolda Goldandaani",
+    "typed": "Arolda Goldandaani",
+    "key": "arolda goldandaani",
+    "gloss": "Harold + gold hand + of (the people-suffix)",
     "sex": "m"
    }
   },
@@ -3596,10 +3596,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Viktoria Farmar",
-    "typed": "Viktoria Farmar",
-    "key": "viktoria farmar",
-    "gloss": "Victoria + farmer",
+    "name": "Oli Farmar",
+    "typed": "Oli Farmar",
+    "key": "oli farmar",
+    "gloss": "Holly + farmer",
     "sex": "f"
    }
   },
@@ -3611,10 +3611,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Istivon Silkaus",
-    "typed": "Istivon Silkaus",
-    "key": "istivon silkaus",
-    "gloss": "Stephen + silk house",
+    "name": "Fransis Silkaus",
+    "typed": "Fransis Silkaus",
+    "key": "fransis silkaus",
+    "gloss": "Francis + silk house",
     "sex": "m"
    }
   },
@@ -3626,10 +3626,10 @@
     "rank": "freed"
    },
    "expect": {
-    "name": "Alis Istarkibarani",
-    "typed": "Alis Istarkibarani",
-    "key": "alis istarkibarani",
-    "gloss": "Alice + star keeper + of (the people-suffix)",
+    "name": "Trezi Istarkibarani",
+    "typed": "Trezi Istarkibarani",
+    "key": "trezi istarkibarani",
+    "gloss": "Tracy + star keeper + of (the people-suffix)",
     "sex": "f"
    }
   },
@@ -3641,10 +3641,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rroza de Porta Tobin",
-    "typed": "Rroza de Porta Tobin",
-    "key": "rroza de porta tobin",
-    "gloss": "Rose + of Port Tobin",
+    "name": "Blindo de Porta Tobin",
+    "typed": "Blindo de Porta Tobin",
+    "key": "blindo de porta tobin",
+    "gloss": "Belinda + of Port Tobin",
     "sex": "f"
    }
   },
@@ -3657,10 +3657,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Jen Saltroda",
-    "typed": "Jen Saltroda",
-    "key": "jen saltroda",
-    "gloss": "Jane + salt road",
+    "name": "Parla Saltroda",
+    "typed": "Parla Saltroda",
+    "key": "parla saltroda",
+    "gloss": "Pearl + salt road",
     "sex": "f"
    }
   },
@@ -3675,10 +3675,10 @@
     }
    },
    "expect": {
-    "name": "Luzi Farguilani",
-    "typed": "Luzi Farguilani",
-    "key": "luzi farguilani",
-    "gloss": "Lucy + far wheel + of (the people-suffix)",
+    "name": "Floro Farguilani",
+    "typed": "Floro Farguilani",
+    "key": "floro farguilani",
+    "gloss": "Flora + far wheel + of (the people-suffix)",
     "sex": "f"
    }
   },
@@ -3690,10 +3690,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Izabel de Dilihan",
-    "typed": "Izabel de Dilihan",
-    "key": "izabel de dilihan",
-    "gloss": "Isabel + of Dilihan",
+    "name": "Judita de Dilihan",
+    "typed": "Judita de Dilihan",
+    "key": "judita de dilihan",
+    "gloss": "Judith + of Dilihan",
     "sex": "f"
    }
   },
@@ -3705,10 +3705,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ix Litz'i Faivu Firaiḍē",
-    "typed": "Ix Litz'i Faivu Firaidē",
-    "key": "ix litzi faivu firaide",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Lizzie (z > tz') + 5 + Friday",
+    "name": "Ix Rūbi Faivu Firaiḍē",
+    "typed": "Ix Rūbi Faivu Firaidē",
+    "key": "ix rubi faivu firaide",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Ruby + 5 + Friday",
     "sex": "f"
    }
   },
@@ -3720,10 +3720,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Ix Fōr Sanḍē Jāgvār-Vingu",
-    "typed": "Ix Fōr Sandē Jāgvār-Vingu",
-    "key": "ix for sande jagvarvingu",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + 4 + Sunday + jaguar + wing",
+    "name": "Ix Fōr Sanḍē Aul-Bōn",
+    "typed": "Ix Fōr Sandē Aul-Bōn",
+    "key": "ix for sande aulbon",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + 4 + Sunday + owl + bone",
     "sex": "f"
    }
   },
@@ -3735,10 +3735,10 @@
     "rank": "daykeeper"
    },
    "expect": {
-    "name": "Ah Viliyam Faivu Manḍē kaunṭavan",
-    "typed": "Ah Viliyam Faivu Mandē kauntavan",
-    "key": "ah viliyam faivu mande kauntavan",
-    "gloss": "he: the man's mark before his name (proposed) + William (w > v) + 5 + Monday + count-man: a day-keeper (canon)",
+    "name": "Ah Harbarṭṭu Faivu Manḍē kaunṭavan",
+    "typed": "Ah Harbarttu Faivu Mandē kauntavan",
+    "key": "ah harbarttu faivu mande kauntavan",
+    "gloss": "he: the man's mark before his name (proposed) + Herbert + 5 + Monday + count-man: a day-keeper (canon)",
     "sex": "m"
    }
   },
@@ -3750,10 +3750,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ah Robarṭṭu Faivu Ṭyūsḍē",
-    "typed": "Ah Robarttu Faivu Tyūsdē",
-    "key": "ah robarttu faivu tyusde",
-    "gloss": "he: the man's mark before his name (proposed) + Robert (final stop doubled + u) + 5 + Tuesday",
+    "name": "Ah Biraiyan Faivu Ṭyūsḍē",
+    "typed": "Ah Biraiyan Faivu Tyūsdē",
+    "key": "ah biraiyan faivu tyusde",
+    "gloss": "he: the man's mark before his name (proposed) + Brian + 5 + Tuesday",
     "sex": "m"
    }
   },
@@ -3765,10 +3765,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Ix Fōr Vensḍē Sumōkku-Haṭṭu",
-    "typed": "Ix Fōr Vensdē Sumōkku-Hattu",
-    "key": "ix for vensde sumokkuhattu",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + 4 + Wednesday + smoke + heart",
+    "name": "Ix Fōr Vensḍē Bēr-Sipīr",
+    "typed": "Ix Fōr Vensdē Bēr-Sipīr",
+    "key": "ix for vensde bersipir",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + 4 + Wednesday + bear + spear",
     "sex": "f"
    }
   },
@@ -3780,10 +3780,10 @@
     "rank": "daykeeper"
    },
    "expect": {
-    "name": "Ah Biraiyan Ilevan Firaiḍē kaunṭavan",
-    "typed": "Ah Biraiyan Ilevan Firaidē kauntavan",
-    "key": "ah biraiyan ilevan firaide kauntavan",
-    "gloss": "he: the man's mark before his name (proposed) + Brian + 11 + Friday + count-man: a day-keeper (canon)",
+    "name": "Ah Ḍaṅkan Ilevan Firaiḍē kaunṭavan",
+    "typed": "Ah Dangkan Ilevan Firaidē kauntavan",
+    "key": "ah dangkan ilevan firaide kauntavan",
+    "gloss": "he: the man's mark before his name (proposed) + Duncan + 11 + Friday + count-man: a day-keeper (canon)",
     "sex": "m"
    }
   },
@@ -3795,10 +3795,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ah Vikṭar Ṭuvelvu Firaiḍē",
-    "typed": "Ah Viktar Tuvelvu Firaidē",
-    "key": "ah viktar tuvelvu firaide",
-    "gloss": "he: the man's mark before his name (proposed) + Victor + 12 + Friday",
+    "name": "Ah Geregari Ṭuvelvu Firaiḍē",
+    "typed": "Ah Geregari Tuvelvu Firaidē",
+    "key": "ah geregari tuvelvu firaide",
+    "gloss": "he: the man's mark before his name (proposed) + Gregory + 12 + Friday",
     "sex": "m"
    }
   },
@@ -3811,10 +3811,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Ix Fōr Tarsḍē Īgal-Vingu",
-    "typed": "Ix Fōr Tharsdē Īgal-Vingu",
-    "key": "ix for tharsde igalvingu",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + 4 + Thursday + eagle + wing",
+    "name": "Ix Fōr Tarsḍē Saṭār-Bōn",
+    "typed": "Ix Fōr Tharsdē Satār-Bōn",
+    "key": "ix for tharsde satarbon",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + 4 + Thursday + star + bone",
     "sex": "f"
    }
   },
@@ -3829,10 +3829,10 @@
     }
    },
    "expect": {
-    "name": "Ix Pōli Ṭuvelvu Vensḍē kaunṭavan",
-    "typed": "Ix Pōli Tuvelvu Vensdē kauntavan",
-    "key": "ix poli tuvelvu vensde kauntavan",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Polly + 12 + Wednesday + count-man: a day-keeper (canon)",
+    "name": "Ix Lōri Ṭuvelvu Vensḍē kaunṭavan",
+    "typed": "Ix Lōri Tuvelvu Vensdē kauntavan",
+    "key": "ix lori tuvelvu vensde kauntavan",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Lori + 12 + Wednesday + count-man: a day-keeper (canon)",
     "sex": "f"
    }
   },
@@ -3844,10 +3844,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ah Viliyam Sevan Tarsḍē",
-    "typed": "Ah Viliyam Sevan Tharsdē",
-    "key": "ah viliyam sevan tharsde",
-    "gloss": "he: the man's mark before his name (proposed) + William (w > v) + 7 + Thursday",
+    "name": "Ah Jesi Sevan Tarsḍē",
+    "typed": "Ah Jesi Sevan Tharsdē",
+    "key": "ah jesi sevan tharsde",
+    "gloss": "he: the man's mark before his name (proposed) + Jesse + 7 + Thursday",
     "sex": "m"
    }
   },
@@ -3859,10 +3859,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Aays Paayarken",
-    "typed": "Aays Paayarken",
-    "key": "aays paayarken",
-    "gloss": "ice + the Fire (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Beer Paayarken",
+    "typed": "Beer Paayarken",
+    "key": "beer paayarken",
+    "gloss": "bear + the Fire (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -3874,10 +3874,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Khaay Chiip Lheek Ïstoonken",
-    "typed": "Khaay Chiip Lheek Ïstoonken",
-    "key": "khaay chiip lheek istoonken",
-    "gloss": "High Chief (canon) + lake + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Khaay Chiip Saan Ïstoonken",
+    "typed": "Khaay Chiip Saan Ïstoonken",
+    "key": "khaay chiip saan istoonken",
+    "gloss": "High Chief (canon) + sand + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -3889,10 +3889,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Qoold-beer Qaribuuken",
-    "typed": "Qoold-beer Qaribuuken",
-    "key": "qooldbeer qaribuuken",
-    "gloss": "cold + bear + the Caribou (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Boor-bool Qaribuuken",
+    "typed": "Boor-bool Qaribuuken",
+    "key": "boorbool qaribuuken",
+    "gloss": "war + wall + the Caribou (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -3904,10 +3904,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Khaay Chiip Biiŋ Lheekken",
-    "typed": "Khaay Chiip Biing Lheekken",
-    "key": "khaay chiip biing lheekken",
-    "gloss": "High Chief (canon) + wind + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Khaay Chiip Khaard Lheekken",
+    "typed": "Khaay Chiip Khaard Lheekken",
+    "key": "khaay chiip khaard lheekken",
+    "gloss": "High Chief (canon) + hard + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -3919,10 +3919,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Goold-muuŋ Ïstoonken",
-    "typed": "Goold-muung Ïstoonken",
-    "key": "gooldmuung istoonken",
-    "gloss": "gold + moon + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Poqïs-diip Ïstoonken",
+    "typed": "Poqïs-diip Ïstoonken",
+    "key": "poqisdiip istoonken",
+    "gloss": "fox + deep + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -3934,10 +3934,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Khaay Chiip Paayar Lheekken",
-    "typed": "Khaay Chiip Paayar Lheekken",
-    "key": "khaay chiip paayar lheekken",
-    "gloss": "High Chief (canon) + fire + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Khaay Chiip Taayd Lheekken",
+    "typed": "Khaay Chiip Taayd Lheekken",
+    "key": "khaay chiip taayd lheekken",
+    "gloss": "High Chief (canon) + tide + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -3949,10 +3949,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ïstoon Lheekken",
-    "typed": "Ïstoon Lheekken",
-    "key": "istoon lheekken",
-    "gloss": "stone + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Daark Lheekken",
+    "typed": "Daark Lheekken",
+    "key": "daark lheekken",
+    "gloss": "dark + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -3965,10 +3965,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Khaay Chiip Suŋ Ïstoonken",
-    "typed": "Khaay Chiip Sung Ïstoonken",
-    "key": "khaay chiip sung istoonken",
-    "gloss": "High Chief (canon) + sun + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Khaay Chiip Khooq Ïstoonken",
+    "typed": "Khaay Chiip Khooq Ïstoonken",
+    "key": "khaay chiip khooq istoonken",
+    "gloss": "High Chief (canon) + hawk + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": "f"
    }
   },
@@ -3983,10 +3983,10 @@
     }
    },
    "expect": {
-    "name": "Ïsnoo-muuŋ Beerken",
-    "typed": "Ïsnoo-muung Beerken",
-    "key": "isnoomuung beerken",
-    "gloss": "snow + moon + the Bear (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Miis-ïstroŋ Beerken",
+    "typed": "Miis-ïstrong Beerken",
+    "key": "miisistrong beerken",
+    "gloss": "mist + strong + the Bear (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -3998,10 +3998,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Khaay Chiip Beer Ïstoonken",
-    "typed": "Khaay Chiip Beer Ïstoonken",
-    "key": "khaay chiip beer istoonken",
-    "gloss": "High Chief (canon) + bear + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Khaay Chiip Kireen Ïstoonken",
+    "typed": "Khaay Chiip Kireen Ïstoonken",
+    "key": "khaay chiip kireen istoonken",
+    "gloss": "High Chief (canon) + crane + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -4013,10 +4013,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ffern Llan Mamth",
-    "typed": "Ffern Llan Mamth",
-    "key": "ffern llan mamth",
-    "gloss": "fern + clan + the Mammoth",
+    "name": "Naid Llan Mamth",
+    "typed": "Naid Llan Mamth",
+    "key": "naid llan mamth",
+    "gloss": "night + clan + the Mammoth",
     "sex": null
    }
   },
@@ -4028,10 +4028,10 @@
     "rank": "king"
    },
    "expect": {
-    "name": "Kol Hawrog Hemr",
-    "typed": "Kol Hawrog Hemr",
-    "key": "kol hawrog hemr",
-    "gloss": "coal + the Aurochs: kingship + sabre-tooth: ferocity",
+    "name": "Sand Hawrog Hemr",
+    "typed": "Sand Hawrog Hemr",
+    "key": "sand hawrog hemr",
+    "gloss": "sand + the Aurochs: kingship + sabre-tooth: ferocity",
     "sex": null
    }
   },
@@ -4043,10 +4043,10 @@
     "rank": "hero"
    },
    "expect": {
-    "name": "Hirw Grim Famth Helg",
-    "typed": "Hirw Grim Famth Helg",
-    "key": "hirw grim famth helg",
-    "gloss": "hero: the dead, carried + grim + mammoth: endurance + elk: swiftness",
+    "name": "Hirw Sel Famth Helg",
+    "typed": "Hirw Sel Famth Helg",
+    "key": "hirw sel famth helg",
+    "gloss": "hero: the dead, carried + sail + mammoth: endurance + elk: swiftness",
     "sex": null
    }
   },
@@ -4058,10 +4058,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sdorm Ddair Llan Krag",
-    "typed": "Sdorm Ddair Llan Krag",
-    "key": "sdorm ddair llan krag",
-    "gloss": "storm + dire wolf: loyalty + clan + Krag (a founding hero)",
+    "name": "Llawd Ddair Llan Krag",
+    "typed": "Llawd Ddair Llan Krag",
+    "key": "llawd ddair llan krag",
+    "gloss": "cloud + dire wolf: loyalty + clan + Krag (a founding hero)",
     "sex": null
    }
   },
@@ -4073,10 +4073,10 @@
     "rank": "king"
    },
    "expect": {
-    "name": "Ros Hawrog Fer",
-    "typed": "Ros Hawrog Fer",
-    "key": "ros hawrog fer",
-    "gloss": "rose + the Aurochs: kingship + bear: boldness",
+    "name": "Llawr Hawrog Fer",
+    "typed": "Llawr Hawrog Fer",
+    "key": "llawr hawrog fer",
+    "gloss": "flower + the Aurochs: kingship + bear: boldness",
     "sex": null
    }
   },
@@ -4088,10 +4088,10 @@
     "rank": "hero"
    },
    "expect": {
-    "name": "Hirw Byrn Fwl Fer",
-    "typed": "Hirw Byrn Fwl Fer",
-    "key": "hirw byrn fwl fer",
-    "gloss": "hero: the dead, carried + burn + bull: a bull's strength + bear: boldness",
+    "name": "Hirw Airn Fwl Fer",
+    "typed": "Hirw Airn Fwl Fer",
+    "key": "hirw airn fwl fer",
+    "gloss": "hero: the dead, carried + iron + bull: a bull's strength + bear: boldness",
     "sex": null
    }
   },
@@ -4103,10 +4103,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ros Fer Rainw Llan Elg",
-    "typed": "Ros Fer Rainw Llan Elg",
-    "key": "ros fer rainw llan elg",
-    "gloss": "rose + bear: boldness + woolly rhino: the charge + clan + the Elk",
+    "name": "Tri Fer Rainw Llan Elg",
+    "typed": "Tri Fer Rainw Llan Elg",
+    "key": "tri fer rainw llan elg",
+    "gloss": "tree + bear: boldness + woolly rhino: the charge + clan + the Elk",
     "sex": null
    }
   },
@@ -4119,10 +4119,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Llint Hawrog Fwl",
-    "typed": "Llint Hawrog Fwl",
-    "key": "llint hawrog fwl",
-    "gloss": "flint + the Aurochs: kingship + bull: a bull's strength",
+    "name": "Sno Hawrog Fwl",
+    "typed": "Sno Hawrog Fwl",
+    "key": "sno hawrog fwl",
+    "gloss": "snow + the Aurochs: kingship + bull: a bull's strength",
     "sex": "f"
    }
   },
@@ -4137,10 +4137,10 @@
     }
    },
    "expect": {
-    "name": "Hirw Kol Dwsgr Fwl",
-    "typed": "Hirw Kol Dwsgr Fwl",
-    "key": "hirw kol dwsgr fwl",
-    "gloss": "hero: the dead, carried + coal + tusker: toughness + bull: a bull's strength",
+    "name": "Hirw Yrth Dwsgr Fwl",
+    "typed": "Hirw Yrth Dwsgr Fwl",
+    "key": "hirw yrth dwsgr fwl",
+    "gloss": "hero: the dead, carried + earth + tusker: toughness + bull: a bull's strength",
     "sex": null
    }
   },
@@ -4152,10 +4152,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Wynd Helg Llan Lloth",
-    "typed": "Wynd Helg Llan Lloth",
-    "key": "wynd helg llan lloth",
-    "gloss": "wind + elk: swiftness + clan + the Sloth",
+    "name": "Ged Helg Llan Lloth",
+    "typed": "Ged Helg Llan Lloth",
+    "key": "ged helg llan lloth",
+    "gloss": "gate + elk: swiftness + clan + the Sloth",
     "sex": null
    }
   },
@@ -4167,10 +4167,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Heleena Toonila",
-    "typed": "Heleena Toonila",
-    "key": "heleena toonila",
-    "gloss": "Helena + stone + land: a farmstead house name, -la / -lä by harmony",
+    "name": "Kaaran Millilä",
+    "typed": "Kaaran Millilä",
+    "key": "kaaran millila",
+    "gloss": "Karen + mill + land: a farmstead house name, -la / -lä by harmony",
     "sex": "f"
    }
   },
@@ -4182,10 +4182,10 @@
     "rank": "merchant"
    },
    "expect": {
-    "name": "Peeteri Millilä of the Reet-Kilti",
-    "typed": "Peeteri Millilä of the Reet-Kilti",
-    "key": "peeteri millila of the reetkilti",
-    "gloss": "Peter + mill + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30)",
+    "name": "Raasali Tastila of the Reet-Kilti",
+    "typed": "Raasali Tastila of the Reet-Kilti",
+    "key": "raasali tastila of the reetkilti",
+    "gloss": "Russell + dust + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30)",
     "sex": "m"
    }
   },
@@ -4197,10 +4197,10 @@
     "rank": "zealot"
    },
    "expect": {
-    "name": "Hooppi Rissilä",
-    "typed": "Hooppi Rissilä",
-    "key": "hooppi rissila",
-    "gloss": "Hope + bridge + land: a farmstead house name, -la / -lä by harmony",
+    "name": "Suonki Reelä",
+    "typed": "Suonki Reelä",
+    "key": "suonki reela",
+    "gloss": "song + tree + land: a farmstead house name, -la / -lä by harmony",
     "sex": "f"
    }
   },
@@ -4212,10 +4212,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Reesi Toonila",
-    "typed": "Reesi Toonila",
-    "key": "reesi toonila",
-    "gloss": "Grace (gr- > r) + stone + land: a farmstead house name, -la / -lä by harmony",
+    "name": "Peela Ruukila",
+    "typed": "Peela Ruukila",
+    "key": "peela ruukila",
+    "gloss": "Bella + brook (br- > r) + land: a farmstead house name, -la / -lä by harmony",
     "sex": "f"
    }
   },
@@ -4227,10 +4227,10 @@
     "rank": "merchant"
    },
    "expect": {
-    "name": "Heleena Vorttila of the Reet-Kilti",
-    "typed": "Heleena Vorttila of the Reet-Kilti",
-    "key": "heleena vorttila of the reetkilti",
-    "gloss": "Helena + ford (f > v) + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30)",
+    "name": "Juuni Tauerila of the Reet-Kilti",
+    "typed": "Juuni Tauerila of the Reet-Kilti",
+    "key": "juuni tauerila of the reetkilti",
+    "gloss": "June + tower + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30)",
     "sex": "f"
    }
   },
@@ -4242,10 +4242,10 @@
     "rank": "zealot"
    },
    "expect": {
-    "name": "Hooppi Hillilä",
-    "typed": "Hooppi Hillilä",
-    "key": "hooppi hillila",
-    "gloss": "Hope + hill + land: a farmstead house name, -la / -lä by harmony",
+    "name": "Konstansi Rokkila",
+    "typed": "Konstansi Rokkila",
+    "key": "konstansi rokkila",
+    "gloss": "Constance + rock + land: a farmstead house name, -la / -lä by harmony",
     "sex": "f"
    }
   },
@@ -4257,10 +4257,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Liisu Piiltilä",
-    "typed": "Liisu Piiltilä",
-    "key": "liisu piiltila",
-    "gloss": "Lizzie + field (f > p) + land: a farmstead house name, -la / -lä by harmony",
+    "name": "Patriisa Seelilä",
+    "typed": "Patriisa Seelilä",
+    "key": "patriisa seelila",
+    "gloss": "Patricia + sail + land: a farmstead house name, -la / -lä by harmony",
     "sex": "f"
    }
   },
@@ -4273,10 +4273,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Meeri Millilä of the Reet-Kilti",
-    "typed": "Meeri Millilä of the Reet-Kilti",
-    "key": "meeri millila of the reetkilti",
-    "gloss": "Mary + mill + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30)",
+    "name": "Liisu Suoltila of the Reet-Kilti",
+    "typed": "Liisu Suoltila of the Reet-Kilti",
+    "key": "liisu suoltila of the reetkilti",
+    "gloss": "Lizzie + salt + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30)",
     "sex": "f"
    }
   },
@@ -4291,10 +4291,10 @@
     }
    },
    "expect": {
-    "name": "Veeti Vorttila",
-    "typed": "Veeti Vorttila",
-    "key": "veeti vorttila",
-    "gloss": "Faith (f > v) + ford (f > v) + land: a farmstead house name, -la / -lä by harmony",
+    "name": "Mersi Vuolila",
+    "typed": "Mersi Vuolila",
+    "key": "mersi vuolila",
+    "gloss": "Mercy + wall + land: a farmstead house name, -la / -lä by harmony",
     "sex": "f"
    }
   },
@@ -4306,10 +4306,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ranki Millilä",
-    "typed": "Ranki Millilä",
-    "key": "ranki millila",
-    "gloss": "Frank (fr- > r) + mill + land: a farmstead house name, -la / -lä by harmony",
+    "name": "Joonatan Ertilä",
+    "typed": "Joonatan Ertilä",
+    "key": "joonatan ertila",
+    "gloss": "Jonathan + earth + land: a farmstead house name, -la / -lä by harmony",
     "sex": "m"
    }
   },
@@ -4475,10 +4475,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pēgi Kulāną Wīną",
-    "typed": "Pēgi Kulāną Wīną",
-    "key": "pegi kulana wina",
-    "gloss": "Peggy (High Kwēgi) + clan (cl- broken, the n a nasal) + Wind",
+    "name": "Turēsi Kulāną Wīną",
+    "typed": "Turēsi Kulāną Wīną",
+    "key": "turesi kulana wina",
+    "gloss": "Tracy + clan (cl- broken, the n a nasal) + Wind",
     "sex": "f"
    }
   },
@@ -4490,10 +4490,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Mīko Māła Kulāną Wīną",
-    "typed": "Mīko Mālha Kulāną Wīną",
-    "key": "miko malha kulana wina",
-    "gloss": "high-king (canon) + Martha, th > ł (High Wāhla) + clan (cl- broken, the n a nasal) + Wind",
+    "name": "Mīko Ānčala Kulāną Wīną",
+    "typed": "Mīko Ānčala Kulāną Wīną",
+    "key": "miko ancala kulana wina",
+    "gloss": "high-king (canon) + Angela + clan (cl- broken, the n a nasal) + Wind",
     "sex": "f"
    }
   },
@@ -4505,10 +4505,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rōbata Kulāną Bāda",
-    "typed": "Rōbata Kulāną Bāda",
-    "key": "robata kulana bada",
-    "gloss": "Robert (High Lōgwada) + clan (cl- broken, the n a nasal) + Bird",
+    "name": "Kulāranusa Kulāną Bāda",
+    "typed": "Kulāranusa Kulāną Bāda",
+    "key": "kularanusa kulana bada",
+    "gloss": "Clarence + clan (cl- broken, the n a nasal) + Bird",
     "sex": "m"
    }
   },
@@ -4520,10 +4520,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Mīko Rōbata Kulāną Dīra",
-    "typed": "Mīko Rōbata Kulāną Dīra",
-    "key": "miko robata kulana dira",
-    "gloss": "high-king (canon) + Robert (High Lōgwada) + clan (cl- broken, the n a nasal) + Deer",
+    "name": "Mīko Dēwida Kulāną Dīra",
+    "typed": "Mīko Dēwida Kulāną Dīra",
+    "key": "miko dewida kulana dira",
+    "gloss": "high-king (canon) + David + clan (cl- broken, the n a nasal) + Deer",
     "sex": "m"
    }
   },
@@ -4535,10 +4535,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rūła Kulāną Āmpala",
-    "typed": "Rūlha Kulāną Āmpala",
-    "key": "rulha kulana ampala",
-    "gloss": "Ruth (High Lūhla) + clan (cl- broken, the n a nasal) + Amber",
+    "name": "Bīyaturisa Kulāną Āmpala",
+    "typed": "Bīyaturisa Kulāną Āmpala",
+    "key": "biyaturisa kulana ampala",
+    "gloss": "Beatrice + clan (cl- broken, the n a nasal) + Amber",
     "sex": "f"
    }
   },
@@ -4550,10 +4550,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Mīko Furąka Kulāną Bāda",
-    "typed": "Mīko Furąka Kulāną Bāda",
-    "key": "miko furaka kulana bada",
-    "gloss": "high-king (canon) + Frank (High Hwulanka) + clan (cl- broken, the n a nasal) + Bird",
+    "name": "Mīko Timałi Kulāną Bāda",
+    "typed": "Mīko Timalhi Kulāną Bāda",
+    "key": "miko timalhi kulana bada",
+    "gloss": "high-king (canon) + Timothy + clan (cl- broken, the n a nasal) + Bird",
     "sex": "m"
    }
   },
@@ -4565,10 +4565,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rūła Kulāną Sinēka",
-    "typed": "Rūlha Kulāną Sinēka",
-    "key": "rulha kulana sineka",
-    "gloss": "Ruth (High Lūhla) + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "name": "Sasīliya Kulāną Sinēka",
+    "typed": "Sasīliya Kulāną Sinēka",
+    "key": "sasiliya kulana sineka",
+    "gloss": "Cecilia + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
     "sex": "f"
    }
   },
@@ -4581,10 +4581,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Mīko Bēła Kulāną Sinēka",
-    "typed": "Mīko Bēlha Kulāną Sinēka",
-    "key": "miko belha kulana sineka",
-    "gloss": "high-king (canon) + Beth (High Gwēhla) + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "name": "Mīko Čēną Kulāną Sinēka",
+    "typed": "Mīko Čēną Kulāną Sinēka",
+    "key": "miko cena kulana sineka",
+    "gloss": "high-king (canon) + Jane + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
     "sex": "f"
    }
   },
@@ -4599,10 +4599,10 @@
     }
    },
    "expect": {
-    "name": "Rōbata Kulāną Sinēka",
-    "typed": "Rōbata Kulāną Sinēka",
-    "key": "robata kulana sineka",
-    "gloss": "Robert (High Lōgwada) + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "name": "Kāla Kulāną Sinēka",
+    "typed": "Kāla Kulāną Sinēka",
+    "key": "kala kulana sineka",
+    "gloss": "Carl + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
     "sex": "m"
    }
   },
@@ -4614,10 +4614,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Mīko Mēbala Kulāną Sinēka",
-    "typed": "Mīko Mēbala Kulāną Sinēka",
-    "key": "miko mebala kulana sineka",
-    "gloss": "high-king (canon) + Mabel (High Wēgwala) + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "name": "Mīko Hāriyata Kulāną Sinēka",
+    "typed": "Mīko Hāriyata Kulāną Sinēka",
+    "key": "miko hariyata kulana sineka",
+    "gloss": "high-king (canon) + Harriet + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
     "sex": "f"
    }
   },
@@ -4629,10 +4629,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Liman Roda",
-    "typed": "Liman Roda",
-    "key": "liman roda",
-    "gloss": "Lee (capital Li + man) + Road",
+    "name": "Jen Roda",
+    "typed": "Jen Roda",
+    "key": "jen roda",
+    "gloss": "Jane + Road",
     "sex": "f"
    }
   },
@@ -4644,10 +4644,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Meri Toku",
-    "typed": "Meri Toku",
-    "key": "meri toku",
-    "gloss": "Mary + the Talker: a bargainer",
+    "name": "Xarlata Toku",
+    "typed": "Xarlata Toku",
+    "key": "xarlata toku",
+    "gloss": "Charlotte + the Talker: a bargainer",
     "sex": "f"
    }
   },
@@ -4659,10 +4659,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Robata Machu",
-    "typed": "Robata Machu",
-    "key": "robata machu",
-    "gloss": "Robert (Izani Rroberta, the trill worn) + the Price",
+    "name": "Dankan Machu",
+    "typed": "Dankan Machu",
+    "key": "dankan machu",
+    "gloss": "Duncan + the Price",
     "sex": "m"
    }
   },
@@ -4674,10 +4674,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Viliamu Toku",
-    "typed": "Viliamu Toku",
-    "key": "viliamu toku",
-    "gloss": "William (Jamṭōkku, the length worn) + the Talker: a bargainer",
+    "name": "Kita Toku",
+    "typed": "Kita Toku",
+    "key": "kita toku",
+    "gloss": "Keith + the Talker: a bargainer",
     "sex": "m"
    }
   },
@@ -4689,10 +4689,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Viliamu Roda",
-    "typed": "Viliamu Roda",
-    "key": "viliamu roda",
-    "gloss": "William (Jamṭōkku, the length worn) + Road",
+    "name": "Nil Roda",
+    "typed": "Nil Roda",
+    "key": "nil roda",
+    "gloss": "Neil + Road",
     "sex": "m"
    }
   },
@@ -4704,10 +4704,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Roza Golda",
-    "typed": "Roza Golda",
-    "key": "roza golda",
-    "gloss": "Rose + Gold",
+    "name": "Dorisa Golda",
+    "typed": "Dorisa Golda",
+    "key": "dorisa golda",
+    "gloss": "Doris + Gold",
     "sex": "f"
    }
   },
@@ -4719,10 +4719,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Viliamu Pepa",
-    "typed": "Viliamu Pepa",
-    "key": "viliamu pepa",
-    "gloss": "William (Jamṭōkku, the length worn) + Paper: a permit-man",
+    "name": "Laransa Pepa",
+    "typed": "Laransa Pepa",
+    "key": "laransa pepa",
+    "gloss": "Lawrence + Paper: a permit-man",
     "sex": "m"
    }
   },
@@ -4735,10 +4735,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Gudu Raida",
-    "typed": "Gudu Raida",
-    "key": "gudu raida",
-    "gloss": "good + the Raider",
+    "name": "Natali Raida",
+    "typed": "Natali Raida",
+    "key": "natali raida",
+    "gloss": "Natalie + the Raider",
     "sex": "f"
    }
   },
@@ -4753,10 +4753,10 @@
     }
    },
    "expect": {
-    "name": "Robata Toku",
-    "typed": "Robata Toku",
-    "key": "robata toku",
-    "gloss": "Robert (Izani Rroberta, the trill worn) + the Talker: a bargainer",
+    "name": "Kerega Toku",
+    "typed": "Kerega Toku",
+    "key": "kerega toku",
+    "gloss": "Craig + the Talker: a bargainer",
     "sex": "m"
    }
   },
@@ -4768,10 +4768,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Liman Pepa",
-    "typed": "Liman Pepa",
-    "key": "liman pepa",
-    "gloss": "Lee (capital Li + man) + Paper: a permit-man",
+    "name": "Margirita Pepa",
+    "typed": "Margirita Pepa",
+    "key": "margirita pepa",
+    "gloss": "Margaret + Paper: a permit-man",
     "sex": "f"
    }
   },
@@ -4783,10 +4783,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ōldümōlü [pung-pung · tik]",
-    "typed": "Ōldümōlü [pung-pung · tik]",
-    "key": "oldumolu pungpung tik",
-    "gloss": "old + mole: the lineage + the Mole lineage figure + a tap",
+    "name": "Büraitümōlü [pung-pung · tik]",
+    "typed": "Büraitümōlü [pung-pung · tik]",
+    "key": "buraitumolu pungpung tik",
+    "gloss": "bright + mole: the lineage + the Mole lineage figure + a tap",
     "sex": null
    }
   },
@@ -4798,10 +4798,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Lōdü Sutilülūmü [tik-pung · tik-tik]",
-    "typed": "Lōdü Sutilülūmü [tik-pung · tik-tik]",
-    "key": "lodu sutilulumu tikpung tiktik",
-    "gloss": "lord: a clan head, re-derived from the kit's Mapudungun lonko + still + loam + the Loam lineage figure + two taps",
+    "name": "Lōdü Bitülūmü [tik-pung · tik-tik]",
+    "typed": "Lōdü Bitülūmü [tik-pung · tik-tik]",
+    "key": "lodu bitulumu tikpung tiktik",
+    "gloss": "lord: a clan head, re-derived from the kit's Mapudungun lonko + bitter + loam + the Loam lineage figure + two taps",
     "sex": null
    }
   },
@@ -4813,10 +4813,10 @@
     "rank": "keeper"
    },
    "expect": {
-    "name": "Fulōra Wātü [tik-tik · rrr]",
-    "typed": "Fulōra Wātü [tik-tik · rrr]",
-    "key": "fulora watu tiktik rrr",
-    "gloss": "Flora (Rian) + water: re-derived from the kit's Mapudungun kō + the Water lineage figure + a roll",
+    "name": "Purisila Wātü [tik-tik · rrr]",
+    "typed": "Purisila Wātü [tik-tik · rrr]",
+    "key": "purisila watu tiktik rrr",
+    "gloss": "Priscilla + water: re-derived from the kit's Mapudungun kō + the Water lineage figure + a roll",
     "sex": null
    }
   },
@@ -4843,10 +4843,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Lōdü Gürētüōrü [pung-pung-pung · tik]",
-    "typed": "Lōdü Gürētüōrü [pung-pung-pung · tik]",
-    "key": "lodu guretuoru pungpungpung tik",
-    "gloss": "lord: a clan head, re-derived from the kit's Mapudungun lonko + great (gr- broken by ü, a final consonant + ü): re-derived from the kit's Mapudungun fütra + ore + the Ore lineage figure + a tap",
+    "name": "Lōdü Süwifütüōrü [pung-pung-pung · tik]",
+    "typed": "Lōdü Süwifütüōrü [pung-pung-pung · tik]",
+    "key": "lodu suwifutuoru pungpungpung tik",
+    "gloss": "lord: a clan head, re-derived from the kit's Mapudungun lonko + swift + ore + the Ore lineage figure + a tap",
     "sex": null
    }
   },
@@ -4858,10 +4858,10 @@
     "rank": "keeper"
    },
    "expect": {
-    "name": "Pīta Rūtü [pung-rrr · pung]",
-    "typed": "Pīta Rūtü [pung-rrr · pung]",
-    "key": "pita rutu pungrrr pung",
-    "gloss": "Peter (a Rian name, from the bond-vault trade) + root + the Root lineage figure + a stamp",
+    "name": "Duwīta Rūtü [pung-rrr · pung]",
+    "typed": "Duwīta Rūtü [pung-rrr · pung]",
+    "key": "duwita rutu pungrrr pung",
+    "gloss": "Dwight + root + the Root lineage figure + a stamp",
     "sex": null
    }
   },
@@ -4873,10 +4873,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ōldütōnü [pung-tik · rrr · pung]",
-    "typed": "Ōldütōnü [pung-tik · rrr · pung]",
-    "key": "oldutonu pungtik rrr pung",
-    "gloss": "old + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp",
+    "name": "Longütōnü [pung-tik · rrr · pung]",
+    "typed": "Longütōnü [pung-tik · rrr · pung]",
+    "key": "longutonu pungtik rrr pung",
+    "gloss": "long + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp",
     "sex": null
    }
   },
@@ -4889,10 +4889,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Lōdü Dakükalü [rrr-tik · tik-tik]",
-    "typed": "Lōdü Dakükalü [rrr-tik · tik-tik]",
-    "key": "lodu dakukalu rrrtik tiktik",
-    "gloss": "lord: a clan head, re-derived from the kit's Mapudungun lonko + dark + claw (cl- broken) + the Claw lineage figure + two taps",
+    "name": "Lōdü Redükalü [rrr-tik · tik-tik]",
+    "typed": "Lōdü Redükalü [rrr-tik · tik-tik]",
+    "key": "lodu redukalu rrrtik tiktik",
+    "gloss": "lord: a clan head, re-derived from the kit's Mapudungun lonko + red + claw (cl- broken) + the Claw lineage figure + two taps",
     "sex": "f"
    }
   },
@@ -4907,10 +4907,10 @@
     }
    },
    "expect": {
-    "name": "Fulōra Lūmü [tik-pung · rrr · pung]",
-    "typed": "Fulōra Lūmü [tik-pung · rrr · pung]",
-    "key": "fulora lumu tikpung rrr pung",
-    "gloss": "Flora (Rian) + loam + the Loam lineage figure + a roll, a beat, a stamp",
+    "name": "Tamāra Lūmü [tik-pung · rrr · pung]",
+    "typed": "Tamāra Lūmü [tik-pung · rrr · pung]",
+    "key": "tamara lumu tikpung rrr pung",
+    "gloss": "Tamara + loam + the Loam lineage figure + a roll, a beat, a stamp",
     "sex": null
    }
   },
@@ -4922,10 +4922,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sutilütōnü [pung-tik · tik-tik]",
-    "typed": "Sutilütōnü [pung-tik · tik-tik]",
-    "key": "sutilutonu pungtik tiktik",
-    "gloss": "still + stone (st- > t) + the Stone lineage figure + two taps",
+    "name": "Waildütōnü [pung-tik · tik-tik]",
+    "typed": "Waildütōnü [pung-tik · tik-tik]",
+    "key": "waildutonu pungtik tiktik",
+    "gloss": "wild + stone (st- > t) + the Stone lineage figure + two taps",
     "sex": null
    }
   },
@@ -5091,10 +5091,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ṣūsanu Nazāru",
-    "typed": "Sūsanu Nazāru",
-    "key": "susanu nazaru",
-    "gloss": "Susan + a Nazari (canon)",
+    "name": "Ēlanu Nazāru",
+    "typed": "Ēlanu Nazāru",
+    "key": "elanu nazaru",
+    "gloss": "Ellen + a Nazari (canon)",
     "sex": "f"
    }
   },
@@ -5106,10 +5106,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pīṭaru Nazāru",
-    "typed": "Pītaru Nazāru",
-    "key": "pitaru nazaru",
-    "gloss": "Peter + a Nazari (canon)",
+    "name": "Dūnaldu Nazāru",
+    "typed": "Dūnaldu Nazāru",
+    "key": "dunaldu nazaru",
+    "gloss": "Donald + a Nazari (canon)",
     "sex": "m"
    }
   },
@@ -5121,10 +5121,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rubartu Nazāru",
-    "typed": "Rubartu Nazāru",
-    "key": "rubartu nazaru",
-    "gloss": "Robert + a Nazari (canon)",
+    "name": "Ḫāri Nazāru",
+    "typed": "Ḫāri Nazāru",
+    "key": "hari nazaru",
+    "gloss": "Harry + a Nazari (canon)",
     "sex": "m"
    }
   },
@@ -5136,10 +5136,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ṣūsanu Nazāru",
-    "typed": "Sūsanu Nazāru",
-    "key": "susanu nazaru",
-    "gloss": "Susan + a Nazari (canon)",
+    "name": "Ēmali Nazāru",
+    "typed": "Ēmali Nazāru",
+    "key": "emali nazaru",
+    "gloss": "Emily + a Nazari (canon)",
     "sex": "f"
    }
   },
@@ -5151,10 +5151,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ṭūmasu Nazāru",
-    "typed": "Tūmasu Nazāru",
-    "key": "tumasu nazaru",
-    "gloss": "Thomas + a Nazari (canon)",
+    "name": "Parsi Nazāru",
+    "typed": "Parsi Nazāru",
+    "key": "parsi nazaru",
+    "gloss": "Percy + a Nazari (canon)",
     "sex": "m"
    }
   },
@@ -5166,10 +5166,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pīṭaru Nazāru",
-    "typed": "Pītaru Nazāru",
-    "key": "pitaru nazaru",
-    "gloss": "Peter + a Nazari (canon)",
+    "name": "Edgaru Nazāru",
+    "typed": "Edgaru Nazāru",
+    "key": "edgaru nazaru",
+    "gloss": "Edgar + a Nazari (canon)",
     "sex": "m"
    }
   },
@@ -5181,10 +5181,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rubartu Nazāru",
-    "typed": "Rubartu Nazāru",
-    "key": "rubartu nazaru",
-    "gloss": "Robert + a Nazari (canon)",
+    "name": "Edmandu Nazāru",
+    "typed": "Edmandu Nazāru",
+    "key": "edmandu nazaru",
+    "gloss": "Edmund + a Nazari (canon)",
     "sex": "m"
    }
   },
@@ -5197,10 +5197,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Ṣāra Nazāru",
-    "typed": "Sāra Nazāru",
-    "key": "sara nazaru",
-    "gloss": "Sarah + a Nazari (canon)",
+    "name": "Ānabelu Nazāru",
+    "typed": "Ānabelu Nazāru",
+    "key": "anabelu nazaru",
+    "gloss": "Annabel + a Nazari (canon)",
     "sex": "f"
    }
   },
@@ -5215,10 +5215,10 @@
     }
    },
    "expect": {
-    "name": "Rūšu Nazāru",
-    "typed": "Rūshu Nazāru",
-    "key": "rushu nazaru",
-    "gloss": "Ruth (th > š) + a Nazari (canon)",
+    "name": "Mēbu Nazāru",
+    "typed": "Mēbu Nazāru",
+    "key": "mebu nazaru",
+    "gloss": "Maeve + a Nazari (canon)",
     "sex": "f"
    }
   },
@@ -5230,10 +5230,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ṣāra Nazāru",
-    "typed": "Sāra Nazāru",
-    "key": "sara nazaru",
-    "gloss": "Sarah + a Nazari (canon)",
+    "name": "Klāra Nazāru",
+    "typed": "Klāra Nazāru",
+    "key": "klara nazaru",
+    "gloss": "Clara + a Nazari (canon)",
     "sex": "f"
    }
   },
@@ -5245,10 +5245,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Barādar Phalem, of the Beacon",
-    "typed": "Barādhar Phalem, of the Beacon",
-    "key": "baradhar phalem of the beacon",
-    "gloss": "brother (br- broken, th > d) + flame + the Order of the signal fires",
+    "name": "Barādar Bho, of the Violet Storm",
+    "typed": "Barādhar Bho, of the Violet Storm",
+    "key": "baradhar bho of the violet storm",
+    "gloss": "brother (br- broken, th > d) + bow + the martial Order",
     "sex": "m"
    }
   },
@@ -5260,10 +5260,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Barādar Thoṭ, of the Viridian Thought",
-    "typed": "Barādhar Thot, of the Viridian Thought",
-    "key": "baradhar thot of the viridian thought",
-    "gloss": "brother (br- broken, th > d) + thought + the Order of the tea and the mind",
+    "name": "Barādar Sã, of the Flashing Eye",
+    "typed": "Barādhar Sã, of the Flashing Eye",
+    "key": "baradhar sa of the flashing eye",
+    "gloss": "brother (br- broken, th > d) + sun + the Order of seeing",
     "sex": "m"
    }
   },
@@ -5275,10 +5275,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sisaṭar Sanō, of the White Lily",
-    "typed": "Sisatar Sanō, of the White Lily",
-    "key": "sisatar sano of the white lily",
-    "gloss": "sister (st broken) + snow (sn- broken) + the Order of mercy",
+    "name": "Sisaṭar Qoppar, of the Iridescent",
+    "typed": "Sisatar Qoppar, of the Iridescent",
+    "key": "sisatar qoppar of the iridescent",
+    "gloss": "sister (st broken) + copper + the Order of colour",
     "sex": "f"
    }
   },
@@ -5290,10 +5290,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Barādar Āi, of the Flashing Eye",
-    "typed": "Barādhar Āi, of the Flashing Eye",
-    "key": "baradhar ai of the flashing eye",
-    "gloss": "brother (br- broken, th > d) + eye + the Order of seeing",
+    "name": "Barādar Phalauar, of the Viridian Thought",
+    "typed": "Barādhar Phalauar, of the Viridian Thought",
+    "key": "baradhar phalauar of the viridian thought",
+    "gloss": "brother (br- broken, th > d) + flower + the Order of the tea and the mind",
     "sex": "m"
    }
   },
@@ -5305,10 +5305,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Barādar Lāiṭ, of the Flashing Eye",
-    "typed": "Barādhar Lāit, of the Flashing Eye",
-    "key": "baradhar lait of the flashing eye",
-    "gloss": "brother (br- broken, th > d) + light + the Order of seeing",
+    "name": "Barādar Roj, of the White Lily",
+    "typed": "Barādhar Roj, of the White Lily",
+    "key": "baradhar roj of the white lily",
+    "gloss": "brother (br- broken, th > d) + rose + the Order of mercy",
     "sex": "m"
    }
   },
@@ -5320,10 +5320,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Barādar Rẽbo, of the Iridescent",
-    "typed": "Barādhar Rẽbo, of the Iridescent",
-    "key": "baradhar rebo of the iridescent",
-    "gloss": "brother (br- broken, th > d) + rainbow + the Order of colour",
+    "name": "Barādar Ṭarū, of the Flashing Eye",
+    "typed": "Barādhar Tarū, of the Flashing Eye",
+    "key": "baradhar taru of the flashing eye",
+    "gloss": "brother (br- broken, th > d) + true + the Order of seeing",
     "sex": "m"
    }
   },
@@ -5335,10 +5335,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sisaṭar Āi, of the Flashing Eye",
-    "typed": "Sisatar Āi, of the Flashing Eye",
-    "key": "sisatar ai of the flashing eye",
-    "gloss": "sister (st broken) + eye + the Order of seeing",
+    "name": "Sisaṭar Parl, of the Iridescent",
+    "typed": "Sisatar Parl, of the Iridescent",
+    "key": "sisatar parl of the iridescent",
+    "gloss": "sister (st broken) + pearl + the Order of colour",
     "sex": "f"
    }
   },
@@ -5351,10 +5351,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Sisaṭar Wew, of the Azure Dream",
-    "typed": "Sisatar Wew, of the Azure Dream",
-    "key": "sisatar wew of the azure dream",
-    "gloss": "sister (st broken) + wave (v > w) + the Order of sleep and water",
+    "name": "Sisaṭar Rūṭ, of the Viridian Thought",
+    "typed": "Sisatar Rūt, of the Viridian Thought",
+    "key": "sisatar rut of the viridian thought",
+    "gloss": "sister (st broken) + root + the Order of the tea and the mind",
     "sex": "f"
    }
   },
@@ -5369,10 +5369,10 @@
     }
    },
    "expect": {
-    "name": "Barādar Phalaś, of the Flashing Eye",
-    "typed": "Barādhar Phalash, of the Flashing Eye",
-    "key": "baradhar phalash of the flashing eye",
-    "gloss": "brother (br- broken, th > d) + flash (fl- broken, f > ph) + the Order of seeing",
+    "name": "Barādar Garas, of the Viridian Thought",
+    "typed": "Barādhar Garas, of the Viridian Thought",
+    "key": "baradhar garas of the viridian thought",
+    "gloss": "brother (br- broken, th > d) + grass + the Order of the tea and the mind",
     "sex": "m"
    }
   },
@@ -5384,10 +5384,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Barādar Pīs, of the White Lily",
-    "typed": "Barādhar Pīs, of the White Lily",
-    "key": "baradhar pis of the white lily",
-    "gloss": "brother (br- broken, th > d) + peace + the Order of mercy",
+    "name": "Barādar Śel, of the Iridescent",
+    "typed": "Barādhar Shel, of the Iridescent",
+    "key": "baradhar shel of the iridescent",
+    "gloss": "brother (br- broken, th > d) + shell + the Order of colour",
     "sex": "m"
    }
   },
@@ -5399,10 +5399,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Yanta-tuka Rrita-Kulipa-ngka",
-    "typed": "Yanta-tuka Rrita-Kulipa-ngka",
-    "key": "yantatuka rritakulipangka",
-    "gloss": "hand + talk + at Red Cliff hold (canon)",
+    "name": "Rriipa-tjiwiita Rrita-Kulipa-ngka",
+    "typed": "Rriipa-tjiwiita Rrita-Kulipa-ngka",
+    "key": "rriipatjiwiita rritakulipangka",
+    "gloss": "reef + sweet + at Red Cliff hold (canon)",
     "sex": null
    }
   },
@@ -5414,10 +5414,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Winta-rrĩna Tjarlta-Liyka-ngka",
-    "typed": "Winta-rrĩna Tjarlta-Liyka-ngka",
-    "key": "wintarrina tjarltaliykangka",
-    "gloss": "wind + rain + at Salt Lake (canon)",
+    "name": "Yuka-wiyla Tjarlta-Liyka-ngka",
+    "typed": "Yuka-wiyla Tjarlta-Liyka-ngka",
+    "key": "yukawiyla tjarltaliykangka",
+    "gloss": "hawk + whale + at Salt Lake (canon)",
     "sex": null
    }
   },
@@ -5429,10 +5429,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tjarra Rrita-Kulipa-ngka",
-    "typed": "Tjarra Rrita-Kulipa-ngka",
-    "key": "tjarra rritakulipangka",
-    "gloss": "star + at Red Cliff hold (canon)",
+    "name": "Yanta Rrita-Kulipa-ngka",
+    "typed": "Yanta Rrita-Kulipa-ngka",
+    "key": "yanta rritakulipangka",
+    "gloss": "hand + at Red Cliff hold (canon)",
     "sex": null
    }
   },
@@ -5444,10 +5444,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Winta Tjũna-Rringka-ngka",
-    "typed": "Winta Tjũna-Rringka-ngka",
-    "key": "winta tjunarringkangka",
-    "gloss": "wind + at the Stone Ring (canon)",
+    "name": "Rriywana Tjũna-Rringka-ngka",
+    "typed": "Rriywana Tjũna-Rringka-ngka",
+    "key": "rriywana tjunarringkangka",
+    "gloss": "raven + at the Stone Ring (canon)",
     "sex": null
    }
   },
@@ -5459,10 +5459,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pulata Tjũna-Rringka-ngka",
-    "typed": "Pulata Tjũna-Rringka-ngka",
-    "key": "pulata tjunarringkangka",
-    "gloss": "blood + at the Stone Ring (canon)",
+    "name": "Yay Tjũna-Rringka-ngka",
+    "typed": "Yay Tjũna-Rringka-ngka",
+    "key": "yay tjunarringkangka",
+    "gloss": "high + at the Stone Ring (canon)",
     "sex": null
    }
   },
@@ -5474,10 +5474,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tjũna-payarra Rrita-Kulipa-ngka",
-    "typed": "Tjũna-payarra Rrita-Kulipa-ngka",
-    "key": "tjunapayarra rritakulipangka",
-    "gloss": "stone + fire + at Red Cliff hold (canon)",
+    "name": "Aytja-liyka Rrita-Kulipa-ngka",
+    "typed": "Aytja-liyka Rrita-Kulipa-ngka",
+    "key": "aytjaliyka rritakulipangka",
+    "gloss": "ice + lake + at Red Cliff hold (canon)",
     "sex": null
    }
   },
@@ -5489,10 +5489,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Payarra-tuka Tjũna-Rringka-ngka",
-    "typed": "Payarra-tuka Tjũna-Rringka-ngka",
-    "key": "payarratuka tjunarringkangka",
-    "gloss": "fire + talk + at the Stone Ring (canon)",
+    "name": "Pulata-tjiwiita Tjũna-Rringka-ngka",
+    "typed": "Pulata-tjiwiita Tjũna-Rringka-ngka",
+    "key": "pulatatjiwiita tjunarringkangka",
+    "gloss": "blood + sweet + at the Stone Ring (canon)",
     "sex": null
    }
   },
@@ -5505,10 +5505,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Tjũna Tjũna-Rringka-ngka",
-    "typed": "Tjũna Tjũna-Rringka-ngka",
-    "key": "tjuna tjunarringkangka",
-    "gloss": "stone + at the Stone Ring (canon)",
+    "name": "Tatjka Tjũna-Rringka-ngka",
+    "typed": "Tatjka Tjũna-Rringka-ngka",
+    "key": "tatjka tjunarringkangka",
+    "gloss": "dusk + at the Stone Ring (canon)",
     "sex": "f"
    }
   },
@@ -5523,10 +5523,10 @@
     }
    },
    "expect": {
-    "name": "Kulipa-watjarra Tjũna-Rringka-ngka",
-    "typed": "Kulipa-watjarra Tjũna-Rringka-ngka",
-    "key": "kulipawatjarra tjunarringkangka",
-    "gloss": "cliff + water + at the Stone Ring (canon)",
+    "name": "Liipa-pulaka Tjũna-Rringka-ngka",
+    "typed": "Liipa-pulaka Tjũna-Rringka-ngka",
+    "key": "liipapulaka tjunarringkangka",
+    "gloss": "leaf + black + at the Stone Ring (canon)",
     "sex": null
    }
   },
@@ -5538,10 +5538,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Warra Tjarlta-Liyka-ngka",
-    "typed": "Warra Tjarlta-Liyka-ngka",
-    "key": "warra tjarltaliykangka",
-    "gloss": "war + at Salt Lake (canon)",
+    "name": "Tjatu Tjarlta-Liyka-ngka",
+    "typed": "Tjatu Tjarlta-Liyka-ngka",
+    "key": "tjatu tjarltaliykangka",
+    "gloss": "shadow + at Salt Lake (canon)",
     "sex": null
    }
   },
@@ -5553,10 +5553,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pitr Valtrsn",
-    "typed": "Pitr Valtrsn",
-    "key": "pitr valtrsn",
-    "gloss": "Peter + father: Walter + son (-son)",
+    "name": "Džerm Rjemntsn",
+    "typed": "Dzherm Rjemntsn",
+    "key": "dzherm rjemntsn",
+    "gloss": "Jeremy + father: Raymond + son (-son)",
     "sex": "m"
    }
   },
@@ -5583,10 +5583,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Katrn Valtrdotr",
-    "typed": "Katrn Valtrdotr",
-    "key": "katrn valtrdotr",
-    "gloss": "Katherine + father: Walter + daughter",
+    "name": "Don Ruprtdotr",
+    "typed": "Don Ruprtdotr",
+    "key": "don ruprtdotr",
+    "gloss": "Donna + father: Rupert + daughter",
     "sex": "f"
    }
   },
@@ -5613,10 +5613,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Čevn Harltsn",
-    "typed": "Chevn Harltsn",
-    "key": "chevn harltsn",
-    "gloss": "Kevin + father: Harold + son (-son)",
+    "name": "Mjark Duglssn",
+    "typed": "Mjark Duglssn",
+    "key": "mjark duglssn",
+    "gloss": "Mark + father: Douglas + son (-son)",
     "sex": "m"
    }
   },
@@ -5643,10 +5643,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Vjendi Čevndotr",
-    "typed": "Vjendi Chevndotr",
-    "key": "vjendi chevndotr",
-    "gloss": "Wendy + father: Kevin + daughter",
+    "name": "Ajrs Mjarkdotr",
+    "typed": "Ajrs Mjarkdotr",
+    "key": "ajrs mjarkdotr",
+    "gloss": "Iris + father: Mark + daughter",
     "sex": "f"
    }
   },
@@ -5677,10 +5677,10 @@
     }
    },
    "expect": {
-    "name": "Margrjet Peterdotr Guar'tjen",
-    "typed": "Margrjet Peterdotr Guar'tjen",
-    "key": "margrjet peterdotr guartjen",
-    "gloss": "Margaret + father's name + daughter + a tour in the wars (cant)",
+    "name": "Alsn Peterdotr Guar'tjen",
+    "typed": "Alsn Peterdotr Guar'tjen",
+    "key": "alsn peterdotr guartjen",
+    "gloss": "Alison + father's name + daughter + a tour in the wars (cant)",
     "sex": "f"
    }
   },
@@ -5707,10 +5707,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Naat'bį K'etsaalin",
-    "typed": "Naat'bį K'etsaalin",
-    "key": "naatbi ketsaalin",
-    "gloss": "night + wing + the Quetzal (reigning) + of (-in / -ün, by harmony)",
+    "name": "Istǫprost' K'etsaalin",
+    "typed": "Istǫprost' K'etsaalin",
+    "key": "istoprost ketsaalin",
+    "gloss": "stone + frost + the Quetzal (reigning) + of (-in / -ün, by harmony)",
     "sex": "m"
    }
   },
@@ -5737,10 +5737,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Aruł Taagarin",
-    "typed": "Arulh Taagarin",
-    "key": "arulh taagarin",
-    "gloss": "Ruth (r- > ar-, th > ł) + the Tiger + of (-in / -ün, by harmony)",
+    "name": "Kałį Taagarin",
+    "typed": "Kalhį Taagarin",
+    "key": "kalhi taagarin",
+    "gloss": "Catherine + the Tiger + of (-in / -ün, by harmony)",
     "sex": "f"
    }
   },
@@ -5767,10 +5767,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Eręgol Taagarin",
-    "typed": "Eręgol Taagarin",
-    "key": "eregol taagarin",
-    "gloss": "rain + gold + the Tiger + of (-in / -ün, by harmony)",
+    "name": "Pleemistrǫ Taagarin",
+    "typed": "Pleemistrǫ Taagarin",
+    "key": "pleemistro taagarin",
+    "gloss": "flame + strong + the Tiger + of (-in / -ün, by harmony)",
     "sex": "m"
    }
   },
@@ -5797,10 +5797,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Aabi Taagarin",
-    "typed": "Aabi Taagarin",
-    "key": "aabi taagarin",
-    "gloss": "Ivy (ai > aa, v > b) + the Tiger + of (-in / -ün, by harmony)",
+    "name": "Erite Taagarin",
+    "typed": "Erite Taagarin",
+    "key": "erite taagarin",
+    "gloss": "Rita + the Tiger + of (-in / -ün, by harmony)",
     "sex": "f"
    }
   },
@@ -5831,10 +5831,10 @@
     }
    },
    "expect": {
-    "name": "Arobart' Naatbįin",
-    "typed": "Arobart' Naatbįin",
-    "key": "arobart naatbiin",
-    "gloss": "Robert (r- > ar-, the final t ejective) + the Nightwing + of (-in / -ün, by harmony)",
+    "name": "Albart' Naatbįin",
+    "typed": "Albart' Naatbįin",
+    "key": "albart naatbiin",
+    "gloss": "Albert + the Nightwing + of (-in / -ün, by harmony)",
     "sex": "m"
    }
   },
@@ -6169,10 +6169,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Suṭōnun Āšaru-ra",
-    "typed": "Sutōnun Āsharu-ra",
-    "key": "sutonun asharura",
-    "gloss": "stone (house) + Arthur (th > š) + Hearth-Caste (from lot / folk)",
+    "name": "Dēn Guregari-ra",
+    "typed": "Dēn Guregari-ra",
+    "key": "den guregarira",
+    "gloss": "day + Gregory + Hearth-Caste (from lot / folk)",
     "sex": "m"
    }
   },
@@ -6184,10 +6184,10 @@
     "rank": "sword"
    },
    "expect": {
-    "name": "Ṭāru Robātu-šu",
-    "typed": "Tāru Robātu-shu",
-    "key": "taru robatushu",
-    "gloss": "tall (house) + Robert + Sword-Caste (from sir)",
+    "name": "Bōrudun Šomassu-šu",
+    "typed": "Bōrudun Shomassu-shu",
+    "key": "borudun shomassushu",
+    "gloss": "bold + Thomas (geminate ss) + Sword-Caste (from sir)",
     "sex": "m"
    }
   },
@@ -6199,10 +6199,10 @@
     "rank": "cadet"
    },
    "expect": {
-    "name": "Nazāru-ko Ṣaimon",
-    "typed": "Nazāru-ko Saimon",
-    "key": "nazaruko saimon",
-    "gloss": "a Nazari + Ordeal-Cadet (from kid) + Simon",
+    "name": "Nazāru-ko Pirippu",
+    "typed": "Nazāru-ko Pirippu",
+    "key": "nazaruko pirippu",
+    "gloss": "a Nazari + Ordeal-Cadet (from kid) + Philip",
     "sex": "m"
    }
   },
@@ -6214,10 +6214,10 @@
     "rank": "outsider"
    },
    "expect": {
-    "name": "Āšaru-no",
-    "typed": "Āsharu-no",
-    "key": "asharuno",
-    "gloss": "Arthur (th > š) + Outlander (from none)",
+    "name": "Guregari-no",
+    "typed": "Guregari-no",
+    "key": "guregarino",
+    "gloss": "Gregory + Outlander (from none)",
     "sex": "m"
    }
   },
@@ -6229,10 +6229,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Nārun Kennessu-ra",
-    "typed": "Nārun Kennessu-ra",
-    "key": "narun kennessura",
-    "gloss": "river (house) + Kenneth + Hearth-Caste (from lot / folk)",
+    "name": "Sutirun Mairussu-ra",
+    "typed": "Sutirun Mairussu-ra",
+    "key": "sutirun mairussura",
+    "gloss": "still + Miles + Hearth-Caste (from lot / folk)",
     "sex": "m"
    }
   },
@@ -6244,10 +6244,10 @@
     "rank": "sword"
    },
    "expect": {
-    "name": "Širubun Kēttu-šu",
-    "typed": "Shirubun Kēttu-shu",
-    "key": "shirubun kettushu",
-    "gloss": "silver (house) + Kate (geminate) + Sword-Caste (from sir)",
+    "name": "Mūnun Nanši-šu",
+    "typed": "Mūnun Nanshi-shu",
+    "key": "munun nanshishu",
+    "gloss": "moon + Nancy + Sword-Caste (from sir)",
     "sex": "f"
    }
   },
@@ -6259,10 +6259,10 @@
     "rank": "cadet"
    },
    "expect": {
-    "name": "Šomassu-ko",
-    "typed": "Shomassu-ko",
-    "key": "shomassuko",
-    "gloss": "Thomas (geminate ss) + Ordeal-Cadet (from kid)",
+    "name": "Īon-ko",
+    "typed": "Īon-ko",
+    "key": "ionko",
+    "gloss": "Ian + Ordeal-Cadet (from kid)",
     "sex": "m"
    }
   },
@@ -6275,10 +6275,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Ṣāra-no",
-    "typed": "Sāra-no",
-    "key": "sarano",
-    "gloss": "Sarah + Outlander (from none)",
+    "name": "Qararain-no",
+    "typed": "Qararain-no",
+    "key": "qararainno",
+    "gloss": "Caroline + Outlander (from none)",
     "sex": "f"
    }
   },
@@ -6293,10 +6293,10 @@
     }
    },
    "expect": {
-    "name": "Wārun Gurēsu-ra",
-    "typed": "Wārun Gurēsu-ra",
-    "key": "warun guresura",
-    "gloss": "war (house) + Grace + Hearth-Caste (from lot / folk)",
+    "name": "Gēṭun Šīra-ra",
+    "typed": "Gētun Shīra-ra",
+    "key": "getun shirara",
+    "gloss": "gate + Sheila + Hearth-Caste (from lot / folk)",
     "sex": "f"
    }
   },
@@ -6308,10 +6308,10 @@
     "rank": "sword"
    },
    "expect": {
-    "name": "Gēdu-šu Robātu",
-    "typed": "Gēdu-shu Robātu",
-    "key": "gedushu robatu",
-    "gloss": "a Giant (Free Giant) + Sword-Caste (from sir) + Robert",
+    "name": "Gēdu-šu Anšani",
+    "typed": "Gēdu-shu Anshani",
+    "key": "gedushu anshani",
+    "gloss": "a Giant (Free Giant) + Sword-Caste (from sir) + Anthony",
     "sex": "m"
    }
   },
@@ -6323,10 +6323,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Taweti Milila",
-    "typed": "Taweti Milila",
-    "key": "taweti milila",
-    "gloss": "David (Taaveti) + mill-land (Millilä)",
+    "name": "Gēburiyala Taitila",
+    "typed": "Gēburiyala Taitila",
+    "key": "geburiyala taitila",
+    "gloss": "Gabriel + tide",
     "sex": "m"
    }
   },
@@ -6338,10 +6338,10 @@
     "rank": "skeleton"
    },
    "expect": {
-    "name": "Liisu Milila",
-    "typed": "Liisu Milila",
-    "key": "liisu milila",
-    "gloss": "Lizzie (Külaneva) + mill-land (Millilä)",
+    "name": "Veeti Pelila",
+    "typed": "Veeti Pelila",
+    "key": "veeti pelila",
+    "gloss": "Faith + pearl",
     "sex": "f"
    }
   },
@@ -6353,10 +6353,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Toka-Eltari Rita Milila",
-    "typed": "Toka-Eltari Rita Milila",
-    "key": "tokaeltari rita milila",
-    "gloss": "talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Bridget (Riitta) + mill-land (Millilä)",
+    "name": "Toka-Eltari Ela Koralila",
+    "typed": "Toka-Eltari Ela Koralila",
+    "key": "tokaeltari ela koralila",
+    "gloss": "talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Ellen + coral",
     "sex": "f"
    }
   },
@@ -6368,10 +6368,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Taweti Milila",
-    "typed": "Taweti Milila",
-    "key": "taweti milila",
-    "gloss": "David (Taaveti) + mill-land (Millilä)",
+    "name": "Čēmusa Taitila",
+    "typed": "Čēmusa Taitila",
+    "key": "cemusa taitila",
+    "gloss": "James + tide",
     "sex": "m"
    }
   },
@@ -6383,10 +6383,10 @@
     "rank": "skeleton"
    },
    "expect": {
-    "name": "Kēti Milila Kulāną Sinēka",
-    "typed": "Kēti Milila Kulāną Sinēka",
-    "key": "keti milila kulana sineka",
-    "gloss": "Kate (Keetti) + mill-land (Millilä) + clan + Serpent",
+    "name": "Āmba Womila Kulāną Sinēka",
+    "typed": "Āmba Womila Kulāną Sinēka",
+    "key": "amba womila kulana sineka",
+    "gloss": "Amber + foam + clan + Serpent",
     "sex": "f"
    }
   },
@@ -6398,10 +6398,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Toka-Eltari Pīta Wutila",
-    "typed": "Toka-Eltari Pīta Wutila",
-    "key": "tokaeltari pita wutila",
-    "gloss": "talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Peter (Low-Ria) + wood-land (Vuutila)",
+    "name": "Toka-Eltari Līyama Ketila",
+    "typed": "Toka-Eltari Līyama Ketila",
+    "key": "tokaeltari liyama ketila",
+    "gloss": "talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Liam + gate",
     "sex": "m"
    }
   },
@@ -6413,10 +6413,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ropeti Rukila",
-    "typed": "Ropeti Rukila",
-    "key": "ropeti rukila",
-    "gloss": "Robert (Roopertti) + brook-land (Ruukila)",
+    "name": "Mori Silwerila",
+    "typed": "Mori Silwerila",
+    "key": "mori silwerila",
+    "gloss": "Maurice + silver",
     "sex": "m"
    }
   },
@@ -6429,10 +6429,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Riitta Pilila",
-    "typed": "Riitta Pilila",
-    "key": "riitta pilila",
-    "gloss": "Bridget (Külaneva) + field-land (Piiltilä)",
+    "name": "Aapikeli Rotila",
+    "typed": "Aapikeli Rotila",
+    "key": "aapikeli rotila",
+    "gloss": "Abigail + road",
     "sex": "f"
    }
   },
@@ -6447,10 +6447,10 @@
     }
    },
    "expect": {
-    "name": "Toka-Eltari Ropeti Rukila",
-    "typed": "Toka-Eltari Ropeti Rukila",
-    "key": "tokaeltari ropeti rukila",
-    "gloss": "talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Robert (Roopertti) + brook-land (Ruukila)",
+    "name": "Toka-Eltari Maku Koperila",
+    "typed": "Toka-Eltari Maku Koperila",
+    "key": "tokaeltari maku koperila",
+    "gloss": "talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Mark + copper",
     "sex": "m"
    }
   },
@@ -6462,10 +6462,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rita Milila",
-    "typed": "Rita Milila",
-    "key": "rita milila",
-    "gloss": "Bridget (Riitta) + mill-land (Millilä)",
+    "name": "Katri Selila",
+    "typed": "Katri Selila",
+    "key": "katri selila",
+    "gloss": "Catherine + shell",
     "sex": "f"
    }
   },
@@ -6477,10 +6477,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tahelent tadawṭt Adabid",
-    "typed": "Tahelent tadawtt Adabid",
-    "key": "tahelent tadawtt adabid",
-    "gloss": "Helen + daughter of (feminine t-...-t) + father: David (v > b)",
+    "name": "Taybit tadawṭt Aqalbin",
+    "typed": "Taybit tadawtt Aqalbin",
+    "key": "taybit tadawtt aqalbin",
+    "gloss": "Ivy + daughter of (feminine t-...-t) + father: Calvin",
     "sex": "f"
    }
   },
@@ -6492,10 +6492,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Adabid aṣan Afawl",
-    "typed": "Adabid asan Afawl",
-    "key": "adabid asan afawl",
-    "gloss": "David (v > b) + son of (masculine a-) + father: Paul",
+    "name": "Abili aṣan Astanli",
+    "typed": "Abili asan Astanli",
+    "key": "abili asan astanli",
+    "gloss": "Billy + son of (masculine a-) + father: Stanley",
     "sex": "m"
    }
   },
@@ -6507,10 +6507,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tamarit tadawṭt Adabid",
-    "typed": "Tamarit tadawtt Adabid",
-    "key": "tamarit tadawtt adabid",
-    "gloss": "Mary + daughter of (feminine t-...-t) + father: David (v > b)",
+    "name": "Taqaralaynt tadawṭt Adaglas",
+    "typed": "Taqaralaynt tadawtt Adaglas",
+    "key": "taqaralaynt tadawtt adaglas",
+    "gloss": "Caroline + daughter of (feminine t-...-t) + father: Douglas",
     "sex": "f"
    }
   },
@@ -6522,10 +6522,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tafiyunt tadawṭt Afawl",
-    "typed": "Tafiyunt tadawtt Afawl",
-    "key": "tafiyunt tadawtt afawl",
-    "gloss": "Fiona + daughter of (feminine t-...-t) + father: Paul",
+    "name": "Tamegant tadawṭt Atiyadur",
+    "typed": "Tamegant tadawtt Atiyadur",
+    "key": "tamegant tadawtt atiyadur",
+    "gloss": "Megan + daughter of (feminine t-...-t) + father: Theodore",
     "sex": "f"
    }
   },
@@ -6537,10 +6537,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Agari aṣan Awin",
-    "typed": "Agari asan Awin",
-    "key": "agari asan awin",
-    "gloss": "Gary (g kept) + son of (masculine a-) + father: Owen",
+    "name": "Edgar aṣan Amuris",
+    "typed": "Edgar asan Amuris",
+    "key": "edgar asan amuris",
+    "gloss": "Edgar + son of (masculine a-) + father: Maurice",
     "sex": "m"
    }
   },
@@ -6552,10 +6552,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Takayt tadawṭt Awin di Aleṭṭar",
-    "typed": "Takayt tadawtt Awin di Alettar",
-    "key": "takayt tadawtt awin di alettar",
-    "gloss": "Kate + daughter of (feminine t-...-t) + father: Owen + at the Altar",
+    "name": "Tafluranst tadawṭt Aniqalas di Aleṭṭar",
+    "typed": "Tafluranst tadawtt Aniqalas di Alettar",
+    "key": "tafluranst tadawtt aniqalas di alettar",
+    "gloss": "Florence + daughter of (feminine t-...-t) + father: Nicholas + at the Altar",
     "sex": "f"
    }
   },
@@ -6567,10 +6567,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Adabid aṣan Agari",
-    "typed": "Adabid asan Agari",
-    "key": "adabid asan agari",
-    "gloss": "David (v > b) + son of (masculine a-) + father: Gary (g kept)",
+    "name": "Adaglas aṣan Adaran",
+    "typed": "Adaglas asan Adaran",
+    "key": "adaglas asan adaran",
+    "gloss": "Douglas + son of (masculine a-) + father: Darren",
     "sex": "m"
    }
   },
@@ -6583,10 +6583,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Tamarit tadawṭt Agari",
-    "typed": "Tamarit tadawtt Agari",
-    "key": "tamarit tadawtt agari",
-    "gloss": "Mary + daughter of (feminine t-...-t) + father: Gary (g kept)",
+    "name": "Taklart tadawṭt Erik",
+    "typed": "Taklart tadawtt Erik",
+    "key": "taklart tadawtt erik",
+    "gloss": "Claire + daughter of (feminine t-...-t) + father: Eric",
     "sex": "f"
    }
   },
@@ -6601,10 +6601,10 @@
     }
    },
    "expect": {
-    "name": "Afawl aṣan Peter di Tašayt",
-    "typed": "Afawl asan Peter di Tashayt",
-    "key": "afawl asan peter di tashayt",
-    "gloss": "Paul + son of (masculine a-) + father's name + at Shade",
+    "name": "Astiban aṣan Peter di Tašayt",
+    "typed": "Astiban asan Peter di Tashayt",
+    "key": "astiban asan peter di tashayt",
+    "gloss": "Stephen + son of (masculine a-) + father's name + at Shade",
     "sex": "m"
    }
   },
@@ -6616,10 +6616,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Afiṭar aṣan Agari di Tašayt",
-    "typed": "Afitar asan Agari di Tashayt",
-    "key": "afitar asan agari di tashayt",
-    "gloss": "Peter (masculine a-, p > f) + son of (masculine a-) + father: Gary (g kept) + at Shade",
+    "name": "Adriyan aṣan Ajurj di Tašayt",
+    "typed": "Adriyan asan Ajurj di Tashayt",
+    "key": "adriyan asan ajurj di tashayt",
+    "gloss": "Adrian + son of (masculine a-) + father: George + at Shade",
     "sex": "m"
    }
   },
@@ -6631,10 +6631,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Cloda",
-    "typed": "Cloda",
-    "key": "cloda",
-    "gloss": "cloud + -a: a woman",
+    "name": "Sadaa",
+    "typed": "Sadaa",
+    "key": "sadaa",
+    "gloss": "shadow + -a: a woman",
     "sex": "f"
    }
   },
@@ -6646,10 +6646,10 @@
     "rank": "vrivolci"
    },
    "expect": {
-    "name": "Edda Talorixa",
-    "typed": "Edda Talorixa",
-    "key": "edda talorixa",
-    "gloss": "Heather (Dalab low) + tall + queen",
+    "name": "Edda Pisorixa",
+    "typed": "Edda Pisorixa",
+    "key": "edda pisorixa",
+    "gloss": "Heather (Dalab low) + peace + queen",
     "sex": "f"
    }
   },
@@ -6661,10 +6661,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Clodouarorix sunos Verorix",
-    "typed": "Clodouarorix sunos Verorix",
-    "key": "clodouarorix sunos verorix",
-    "gloss": "cloud + war + king (from right): a man + son (of) + father: great king",
+    "name": "Sadaouarorix sunos Stagorix",
+    "typed": "Sadaouarorix sunos Stagorix",
+    "key": "sadaouarorix sunos stagorix",
+    "gloss": "shadow + war + king (from right): a man + son (of) + father: stag",
     "sex": "m"
    }
   },
@@ -6676,10 +6676,10 @@
     "rank": "vrivolci"
    },
    "expect": {
-    "name": "Edda Lixta",
-    "typed": "Edda Lixta",
-    "key": "edda lixta",
-    "gloss": "Heather (Dalab low) + light + -a: a woman",
+    "name": "Edda Spira",
+    "typed": "Edda Spira",
+    "key": "edda spira",
+    "gloss": "Heather (Dalab low) + spear + -a: a woman",
     "sex": "f"
    }
   },
@@ -6691,10 +6691,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ixovirorix sunos Starros",
-    "typed": "Ixovirorix sunos Starros",
-    "key": "ixovirorix sunos starros",
-    "gloss": "high + fire + king (from right): a man + son (of) + father: star",
+    "name": "Sciovirorix sunos Urđos",
+    "typed": "Sciovirorix sunos Urthos",
+    "key": "sciovirorix sunos urthos",
+    "gloss": "sky + fire + king (from right): a man + son (of) + father: earth",
     "sex": "m"
    }
   },
@@ -6706,10 +6706,10 @@
     "rank": "vrivolci"
    },
    "expect": {
-    "name": "Rozi Verorix",
-    "typed": "Rozi Verorix",
-    "key": "rozi verorix",
-    "gloss": "Rosie (Dalab low) + over, great + king (from right): a man",
+    "name": "Rozi Uarorix",
+    "typed": "Rozi Uarorix",
+    "key": "rozi uarorix",
+    "gloss": "Rosie (Dalab low) + war + king (from right): a man",
     "sex": "m"
    }
   },
@@ -6721,10 +6721,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Spirlorix",
-    "typed": "Spirlorix",
-    "key": "spirlorix",
-    "gloss": "spiral + king (from right): a man",
+    "name": "Ardorix",
+    "typed": "Ardorix",
+    "key": "ardorix",
+    "gloss": "hard + king (from right): a man",
     "sex": "m"
    }
   },
@@ -6737,10 +6737,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Teben Starra",
-    "typed": "Teben Starra",
-    "key": "teben starra",
-    "gloss": "Steven (Dalab low) + star + -a: a woman",
+    "name": "Teben Vlinta",
+    "typed": "Teben Vlinta",
+    "key": "teben vlinta",
+    "gloss": "Steven (Dalab low) + flint + -a: a woman",
     "sex": "f"
    }
   },
@@ -6755,10 +6755,10 @@
     }
    },
    "expect": {
-    "name": "Nixtorix",
-    "typed": "Nixtorix",
-    "key": "nixtorix",
-    "gloss": "night + king (from right): a man",
+    "name": "Amorix",
+    "typed": "Amorix",
+    "key": "amorix",
+    "gloss": "home + king (from right): a man",
     "sex": "m"
    }
   },
@@ -6770,10 +6770,10 @@
     "rank": "vrivolci"
    },
    "expect": {
-    "name": "Piita Starrorixa",
-    "typed": "Piita Starrorixa",
-    "key": "piita starrorixa",
-    "gloss": "Peter (Dalab low) + star + queen",
+    "name": "Piita Urđorixa",
+    "typed": "Piita Urthorixa",
+    "key": "piita urthorixa",
+    "gloss": "Peter (Dalab low) + earth + queen",
     "sex": "f"
    }
   },
@@ -6785,10 +6785,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Puli of Chakipunku",
-    "typed": "Puli of Chakipunku",
-    "key": "puli of chakipunku",
-    "gloss": "Polly + a highland place (proposal)",
+    "name": "Miranta of Chakipunku",
+    "typed": "Miranta of Chakipunku",
+    "key": "miranta of chakipunku",
+    "gloss": "Miranda + a highland place (proposal)",
     "sex": "f"
    }
   },
@@ -6800,10 +6800,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Inri of Chakipunku",
-    "typed": "Inri of Chakipunku",
-    "key": "inri of chakipunku",
-    "gloss": "Henry + a highland place (proposal)",
+    "name": "Liama of Chakipunku",
+    "typed": "Liama of Chakipunku",
+    "key": "liama of chakipunku",
+    "gloss": "Liam + a highland place (proposal)",
     "sex": "m"
    }
   },
@@ -6815,10 +6815,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Mari of Umapampa",
-    "typed": "Mari of Umapampa",
-    "key": "mari of umapampa",
-    "gloss": "Mary + a highland place (proposal)",
+    "name": "Kiti of Umapampa",
+    "typed": "Kiti of Umapampa",
+    "key": "kiti of umapampa",
+    "gloss": "Kate + a highland place (proposal)",
     "sex": "f"
    }
   },
@@ -6830,10 +6830,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pirank of Qoripata",
-    "typed": "Pirank of Qoripata",
-    "key": "pirank of qoripata",
-    "gloss": "Frank (f > p, fr- broken) + a highland place (proposal)",
+    "name": "Sitiwan of Qoripata",
+    "typed": "Sitiwan of Qoripata",
+    "key": "sitiwan of qoripata",
+    "gloss": "Stephen + a highland place (proposal)",
     "sex": "m"
    }
   },
@@ -6845,10 +6845,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Inri of Chakipunku",
-    "typed": "Inri of Chakipunku",
-    "key": "inri of chakipunku",
-    "gloss": "Henry + a highland place (proposal)",
+    "name": "Pilipi of Chakipunku",
+    "typed": "Pilipi of Chakipunku",
+    "key": "pilipi of chakipunku",
+    "gloss": "Philip + a highland place (proposal)",
     "sex": "m"
    }
   },
@@ -6860,10 +6860,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Puli of Qoripata",
-    "typed": "Puli of Qoripata",
-    "key": "puli of qoripata",
-    "gloss": "Polly + a highland place (proposal)",
+    "name": "Marian of Qoripata",
+    "typed": "Marian of Qoripata",
+    "key": "marian of qoripata",
+    "gloss": "Marian + a highland place (proposal)",
     "sex": "f"
    }
   },
@@ -6875,10 +6875,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rupirtu of Umapampa",
-    "typed": "Rupirtu of Umapampa",
-    "key": "rupirtu of umapampa",
-    "gloss": "Robert (b > p, o > u) + a highland place (proposal)",
+    "name": "Iliata of Umapampa",
+    "typed": "Iliata of Umapampa",
+    "key": "iliata of umapampa",
+    "gloss": "Elliot + a highland place (proposal)",
     "sex": "m"
    }
   },
@@ -6891,10 +6891,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Rusa of Umapampa",
-    "typed": "Rusa of Umapampa",
-    "key": "rusa of umapampa",
-    "gloss": "Rose (o > u) + a highland place (proposal)",
+    "name": "Pilura of Umapampa",
+    "typed": "Pilura of Umapampa",
+    "key": "pilura of umapampa",
+    "gloss": "Flora + a highland place (proposal)",
     "sex": "f"
    }
   },
@@ -6909,10 +6909,10 @@
     }
    },
    "expect": {
-    "name": "Pirank of Umapampa",
-    "typed": "Pirank of Umapampa",
-    "key": "pirank of umapampa",
-    "gloss": "Frank (f > p, fr- broken) + a highland place (proposal)",
+    "name": "Wuran of Umapampa",
+    "typed": "Wuran of Umapampa",
+    "key": "wuran of umapampa",
+    "gloss": "Warren + a highland place (proposal)",
     "sex": "m"
    }
   },
@@ -6924,10 +6924,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pirank of Kallpamarca",
-    "typed": "Pirank of Kallpamarca",
-    "key": "pirank of kallpamarca",
-    "gloss": "Frank (f > p, fr- broken) + a highland place (proposal)",
+    "name": "Sapastiyan of Kallpamarca",
+    "typed": "Sapastiyan of Kallpamarca",
+    "key": "sapastiyan of kallpamarca",
+    "gloss": "Sebastian + a highland place (proposal)",
     "sex": "m"
    }
   },
@@ -6939,10 +6939,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hay-timpar of Repen-K'uran",
-    "typed": "Hay-timpar of Repen-K'uran",
-    "key": "haytimpar of repenkuran",
-    "gloss": "high + timber + the raven clan",
+    "name": "Sato-payar of Repen-K'uran",
+    "typed": "Sato-payar of Repen-K'uran",
+    "key": "satopayar of repenkuran",
+    "gloss": "shadow + fire + the raven clan",
     "sex": null
    }
   },
@@ -6954,10 +6954,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Hay of Repen-K'uran holder of the Pea-K'urest",
-    "typed": "Hay of Repen-K'uran holder of the Pea-K'urest",
-    "key": "hay of repenkuran holder of the peakurest",
-    "gloss": "high + the raven clan + the Bear Crest (b > p)",
+    "name": "Sato of Repen-K'uran holder of the Pea-K'urest",
+    "typed": "Sato of Repen-K'uran holder of the Pea-K'urest",
+    "key": "sato of repenkuran holder of the peakurest",
+    "gloss": "shadow + the raven clan + the Bear Crest (b > p)",
     "sex": null
    }
   },
@@ -6969,10 +6969,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Repen-k'orut of Sida-K'uran",
-    "typed": "Repen-k'orut of Sida-K'uran",
-    "key": "repenkorut of sidakuran",
-    "gloss": "raven + gold + the cedar clan",
+    "name": "Purait-puraua of Sida-K'uran",
+    "typed": "Purait-puraua of Sida-K'uran",
+    "key": "puraitpuraua of sidakuran",
+    "gloss": "bright + flower + the cedar clan",
     "sex": null
    }
   },
@@ -6999,10 +6999,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Hay-terenca of Repen-K'uran",
-    "typed": "Hay-terenca of Repen-K'uran",
-    "key": "hayterenca of repenkuran",
-    "gloss": "high + stranger + the raven clan",
+    "name": "Santar-supaitar of Repen-K'uran",
+    "typed": "Santar-supaitar of Repen-K'uran",
+    "key": "santarsupaitar of repenkuran",
+    "gloss": "thunder + spider + the raven clan",
     "sex": null
    }
   },
@@ -7014,10 +7014,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "K'anopi of Repen-K'uran holder of the Pea-K'urest",
-    "typed": "K'anopi of Repen-K'uran holder of the Pea-K'urest",
-    "key": "kanopi of repenkuran holder of the peakurest",
-    "gloss": "canopy (canon, the mountain k') + the raven clan + the Bear Crest (b > p)",
+    "name": "Si of Repen-K'uran holder of the Pea-K'urest",
+    "typed": "Si of Repen-K'uran holder of the Pea-K'urest",
+    "key": "si of repenkuran holder of the peakurest",
+    "gloss": "sea + the raven clan + the Bear Crest (b > p)",
     "sex": null
    }
   },
@@ -7029,10 +7029,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Terenca-k'anopi of the Timpar-K'uran",
-    "typed": "Terenca-k'anopi of the Timpar-K'uran",
-    "key": "terencakanopi of the timparkuran",
-    "gloss": "stranger + canopy (canon, the mountain k') + the timber-clans (canon)",
+    "name": "Senek-paru of the Timpar-K'uran",
+    "typed": "Senek-paru of the Timpar-K'uran",
+    "key": "senekparu of the timparkuran",
+    "gloss": "snake + pearl + the timber-clans (canon)",
     "sex": null
    }
   },
@@ -7045,10 +7045,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Timpar of the Timpar-K'uran holder of the Urup-K'urest",
-    "typed": "Timpar of the Timpar-K'uran holder of the Urup-K'urest",
-    "key": "timpar of the timparkuran holder of the urupkurest",
-    "gloss": "timber + the timber-clans (canon) + the Wolf Crest",
+    "name": "Ayan of the Timpar-K'uran holder of the Urup-K'urest",
+    "typed": "Ayan of the Timpar-K'uran holder of the Urup-K'urest",
+    "key": "ayan of the timparkuran holder of the urupkurest",
+    "gloss": "iron + the timber-clans (canon) + the Wolf Crest",
     "sex": "f"
    }
   },
@@ -7063,10 +7063,10 @@
     }
    },
    "expect": {
-    "name": "K'orut-hay of the Timpar-K'uran",
-    "typed": "K'orut-hay of the Timpar-K'uran",
-    "key": "koruthay of the timparkuran",
-    "gloss": "gold + high + the timber-clans (canon)",
+    "name": "Hok-tasuk of the Timpar-K'uran",
+    "typed": "Hok-tasuk of the Timpar-K'uran",
+    "key": "hoktasuk of the timparkuran",
+    "gloss": "hawk + dusk + the timber-clans (canon)",
     "sex": null
    }
   },
@@ -7078,10 +7078,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Repen of the Timpar-K'uran holder of the Urup-K'urest",
-    "typed": "Repen of the Timpar-K'uran holder of the Urup-K'urest",
-    "key": "repen of the timparkuran holder of the urupkurest",
-    "gloss": "raven + the timber-clans (canon) + the Wolf Crest",
+    "name": "Wom of the Timpar-K'uran holder of the Urup-K'urest",
+    "typed": "Wom of the Timpar-K'uran holder of the Urup-K'urest",
+    "key": "wom of the timparkuran holder of the urupkurest",
+    "gloss": "warm + the timber-clans (canon) + the Wolf Crest",
     "sex": null
    }
   },
@@ -7093,10 +7093,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Uan Akroyd",
-    "typed": "Uan Akroyd",
-    "key": "uan akroyd",
-    "gloss": "Owen (long o > ua) + Ackroyd",
+    "name": "Normon Argreevz",
+    "typed": "Normon Argreevz",
+    "key": "normon argreevz",
+    "gloss": "Norman + Hargreaves",
     "sex": "m"
    }
   },
@@ -7108,10 +7108,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Jua Eeron o Loj Leven",
-    "typed": "Jua Eeron o Loj Leven",
-    "key": "jua eeron o loj leven",
-    "gloss": "Joe + Heaton (h lost, t > r) + of + Lodge Eleven",
+    "name": "Fillip Kelly o Loj Leven",
+    "typed": "Fillip Kelly o Loj Leven",
+    "key": "fillip kelly o loj leven",
+    "gloss": "Philip + Kelly + of + Lodge Eleven",
     "sex": "m"
    }
   },
@@ -7123,10 +7123,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Artha Argreevz o Loj Sicks",
-    "typed": "Artha Argreevz o Loj Sicks",
-    "key": "artha argreevz o loj sicks",
-    "gloss": "Arthur + Hargreaves + of + Lodge Six",
+    "name": "Styoo' Wud o Loj Sicks",
+    "typed": "Styoo' Wud o Loj Sicks",
+    "key": "styoo wud o loj sicks",
+    "gloss": "Stuart + Wood + of + Lodge Six",
     "sex": "m"
    }
   },
@@ -7138,10 +7138,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Uan Eeron o Loj Thurty-Wun",
-    "typed": "Uan Eeron o Loj Thurty-Wun",
-    "key": "uan eeron o loj thurtywun",
-    "gloss": "Owen (long o > ua) + Heaton (h lost, t > r) + of + Lodge Thirty-One",
+    "name": "Morris Allon o Loj Thurty-Wun",
+    "typed": "Morris Allon o Loj Thurty-Wun",
+    "key": "morris allon o loj thurtywun",
+    "gloss": "Maurice + Allen + of + Lodge Thirty-One",
     "sex": "m"
    }
   },
@@ -7153,10 +7153,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kirry Olroyd o Loj Twenny",
-    "typed": "Kirry Olroyd o Loj Twenny",
-    "key": "kirry olroyd o loj twenny",
-    "gloss": "Kitty + Holroyd (h lost) + of + Lodge Twenty",
+    "name": "Briji' Wilson o Loj Twenny",
+    "typed": "Briji' Wilson o Loj Twenny",
+    "key": "briji wilson o loj twenny",
+    "gloss": "Bridget + Wilson + of + Lodge Twenty",
     "sex": "f"
    }
   },
@@ -7168,10 +7168,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Albe' Burrawuth",
-    "typed": "Albe' Burrawuth",
-    "key": "albe burrawuth",
-    "gloss": "Albert (the final t a catch) + Butterworth (t between vowels > r)",
+    "name": "Leem Robbinson",
+    "typed": "Leem Robbinson",
+    "key": "leem robbinson",
+    "gloss": "Liam + Robinson",
     "sex": "m"
    }
   },
@@ -7183,10 +7183,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ruaz Burrawuth o Loj Sicks",
-    "typed": "Ruaz Burrawuth o Loj Sicks",
-    "key": "ruaz burrawuth o loj sicks",
-    "gloss": "Rose + Butterworth (t between vowels > r) + of + Lodge Six",
+    "name": "Gres Wee' o Loj Sicks",
+    "typed": "Gres Wee' o Loj Sicks",
+    "key": "gres wee o loj sicks",
+    "gloss": "Grace + White + of + Lodge Six",
     "sex": "f"
    }
   },
@@ -7199,10 +7199,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Ruaz Stuanz o Loj Fower",
-    "typed": "Ruaz Stuanz o Loj Fower",
-    "key": "ruaz stuanz o loj fower",
-    "gloss": "Rose + Stones (long o > ua) + of + Lodge Four (Ledge)",
+    "name": "Gladdis Uagon o Loj Fower",
+    "typed": "Gladdis Uagon o Loj Fower",
+    "key": "gladdis uagon o loj fower",
+    "gloss": "Gladys + Hogan + of + Lodge Four (Ledge)",
     "sex": "f"
    }
   },
@@ -7217,10 +7217,10 @@
     }
    },
    "expect": {
-    "name": "Jua Burrawuth o Loj Leven",
-    "typed": "Jua Burrawuth o Loj Leven",
-    "key": "jua burrawuth o loj leven",
-    "gloss": "Joe + Butterworth (t between vowels > r) + of + Lodge Eleven",
+    "name": "Robbe' Robbats o Loj Leven",
+    "typed": "Robbe' Robbats o Loj Leven",
+    "key": "robbe robbats o loj leven",
+    "gloss": "Robert + Roberts + of + Lodge Eleven",
     "sex": "m"
    }
   },
@@ -7232,10 +7232,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kirry Sutcliff o Loj Leven",
-    "typed": "Kirry Sutcliff o Loj Leven",
-    "key": "kirry sutcliff o loj leven",
-    "gloss": "Kitty + Sutcliffe + of + Lodge Eleven",
+    "name": "Beetris Fisha o Loj Leven",
+    "typed": "Beetris Fisha o Loj Leven",
+    "key": "beetris fisha o loj leven",
+    "gloss": "Beatrice + Fisher + of + Lodge Eleven",
     "sex": "f"
    }
   },
@@ -7247,10 +7247,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Roj Ghol",
-    "typed": "Roj Ghol",
-    "key": "roj ghol",
-    "gloss": "Rose + gold (breathy before a long vowel)",
+    "name": "Beṭṭī Thaṇḍar",
+    "typed": "Bettī Thandar",
+    "key": "betti thandar",
+    "gloss": "Betty + thunder",
     "sex": "f"
    }
   },
@@ -7262,10 +7262,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Sar-Ḍewiḍ Phāyar",
-    "typed": "Sar-Dewid Phāyar",
-    "key": "sardewid phayar",
-    "gloss": "the honorific (from sir) + David + fire (f > ph)",
+    "name": "Sar-Kalāiw Rīḍ",
+    "typed": "Sar-Kalāiw Rīd",
+    "key": "sarkalaiw rid",
+    "gloss": "the honorific (from sir) + Clive + reed",
     "sex": "m"
    }
   },
@@ -7277,10 +7277,10 @@
     "rank": "merchant"
    },
    "expect": {
-    "name": "Xannā Pīs Ṭū Xorn-āl-ab",
-    "typed": "Xannā Pīs Tū Xorn-āl-ab",
-    "key": "xanna pis tu xornalab",
-    "gloss": "Hannah + peace + of the Two Horns (canon house; two > ṭū)",
+    "name": "Jiliyã Lāiṭ Ṭū Xorn-āl-ab",
+    "typed": "Jiliyã Lāit Tū Xorn-āl-ab",
+    "key": "jiliya lait tu xornalab",
+    "gloss": "Gillian + light + of the Two Horns (canon house; two > ṭū)",
     "sex": "f"
    }
   },
@@ -7292,10 +7292,10 @@
     "rank": "royal"
    },
    "expect": {
-    "name": "Sar-Ḍāniyal Rishtowar-āl",
-    "typed": "Sar-Dāniyal Rishtowar-āl",
-    "key": "sardaniyal rishtowaral",
-    "gloss": "the honorific (from sir) + Daniel + of Rishtowar's line (canon: the Sultans)",
+    "name": "Sar-Pīṭar Rishtowar-āl",
+    "typed": "Sar-Pītar Rishtowar-āl",
+    "key": "sarpitar rishtowaral",
+    "gloss": "the honorific (from sir) + Peter + of Rishtowar's line (canon: the Sultans)",
     "sex": "m"
    }
   },
@@ -7307,10 +7307,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ḍewiḍ Mũ",
-    "typed": "Dewid Mũ",
-    "key": "dewid mu",
-    "gloss": "David + moon",
+    "name": "Benjamĩ Warḍ",
+    "typed": "Benjamĩ Ward",
+    "key": "benjami ward",
+    "gloss": "Benjamin + word",
     "sex": "m"
    }
   },
@@ -7322,10 +7322,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Sar-Xannā Xāi",
-    "typed": "Sar-Xannā Xāi",
-    "key": "sarxanna xai",
-    "gloss": "the honorific (from sir) + Hannah + high (h > x)",
+    "name": "Sar-Xariyaṭ Balū",
+    "typed": "Sar-Xariyat Balū",
+    "key": "sarxariyat balu",
+    "gloss": "the honorific (from sir) + Harriet + blue",
     "sex": "f"
    }
   },
@@ -7337,10 +7337,10 @@
     "rank": "merchant"
    },
    "expect": {
-    "name": "Gares Lakkī Ghol Ṭiyar-āl",
-    "typed": "Gares Lakkī Ghol Tiyar-āl",
-    "key": "gares lakki ghol tiyaral",
-    "gloss": "Grace + lucky + the Golden Tears (a merchant house, canon)",
+    "name": "Jũ Ḍasṭ Ghol Ṭiyar-āl",
+    "typed": "Jũ Dast Ghol Tiyar-āl",
+    "key": "ju dast ghol tiyaral",
+    "gloss": "June + dust + the Golden Tears (a merchant house, canon)",
     "sex": "f"
    }
   },
@@ -7353,10 +7353,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Sar-Parl Rishtowar-āl",
-    "typed": "Sar-Parl Rishtowar-āl",
-    "key": "sarparl rishtowaral",
-    "gloss": "the honorific (from sir) + Pearl + of Rishtowar's line (canon: the Sultans)",
+    "name": "Sar-Lorī Rishtowar-āl",
+    "typed": "Sar-Lorī Rishtowar-āl",
+    "key": "sarlori rishtowaral",
+    "gloss": "the honorific (from sir) + Lori + of Rishtowar's line (canon: the Sultans)",
     "sex": "f"
    }
   },
@@ -7371,10 +7371,10 @@
     }
    },
    "expect": {
-    "name": "Eḍwarḍ Lakkī",
-    "typed": "Edward Lakkī",
-    "key": "edward lakki",
-    "gloss": "Edward + lucky",
+    "name": "Pharānsis Samok",
+    "typed": "Pharānsis Samok",
+    "key": "pharansis samok",
+    "gloss": "Francis + smoke",
     "sex": "m"
    }
   },
@@ -7386,10 +7386,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Sar-Śerī Qol",
-    "typed": "Sar-Sherī Qol",
-    "key": "sarsheri qol",
-    "gloss": "the honorific (from sir) + Sherry + cold",
+    "name": "Sar-Arsiyalā Siwiphṭ",
+    "typed": "Sar-Arsiyalā Siwipht",
+    "key": "sararsiyala siwipht",
+    "gloss": "the honorific (from sir) + Ursula + swift",
     "sex": "f"
    }
   },
@@ -7401,10 +7401,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Vilam Selēna-sōnna",
-    "typed": "Vilam Selēna-sōnna",
-    "key": "vilam selenasonna",
-    "gloss": "William (w > v) + Selena + son (of): from son, the n doubled (nn)",
+    "name": "Lennard Jemma-sōnna",
+    "typed": "Lennard Jemma-sōnna",
+    "key": "lennard jemmasonna",
+    "gloss": "Leonard + Gemma + son (of): from son, the n doubled (nn)",
     "sex": "m"
    }
   },
@@ -7416,10 +7416,10 @@
     "rank": "queen"
    },
    "expect": {
-    "name": "Khārth-Kandē Venda Ainan-Khāt",
-    "typed": "Khārth-Kandē Venda Ainan-Khāt",
-    "key": "kharthkande venda ainankhat",
-    "gloss": "Hearth-Queen (canon) + Wendy (w > v) + the elder twin (-a; her sister takes -ē) + Iron-Heart",
+    "name": "Khārth-Kandē Miranda Ainan-Khāt",
+    "typed": "Khārth-Kandē Miranda Ainan-Khāt",
+    "key": "kharthkande miranda ainankhat",
+    "gloss": "Hearth-Queen (canon) + Miranda + the elder twin (-a; her sister takes -ē) + Iron-Heart",
     "sex": "f"
    }
   },
@@ -7431,10 +7431,10 @@
     "rank": "seer"
    },
    "expect": {
-    "name": "Viktōra Lōni-Bōrna",
-    "typed": "Viktōra Lōni-Bōrna",
-    "key": "viktora loniborna",
-    "gloss": "Victoria + Lone-Born: a seer, not born a twin (canon)",
+    "name": "Sōfa Lōni-Bōrna",
+    "typed": "Sōfa Lōni-Bōrna",
+    "key": "sofa loniborna",
+    "gloss": "Sophie + Lone-Born: a seer, not born a twin (canon)",
     "sex": "f"
    }
   },
@@ -7446,10 +7446,10 @@
     "rank": "rian"
    },
    "expect": {
-    "name": "Fīta of the Khōra-Tāmga",
-    "typed": "Fīta of the Khōra-Tāmga",
-    "key": "fita of the khoratamga",
-    "gloss": "Peter: Rian Pīta said Yonni, p > f + the river brand",
+    "name": "Mātį of the Khōra-Tāmga",
+    "typed": "Mātį of the Khōra-Tāmga",
+    "key": "mati of the khoratamga",
+    "gloss": "Martin + the river brand",
     "sex": "m"
    }
   },
@@ -7461,10 +7461,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tāmara of the Khōra-Tāmga",
-    "typed": "Tāmara of the Khōra-Tāmga",
-    "key": "tamara of the khoratamga",
-    "gloss": "Tamara (Sarmatian-sounding, as Tomyris) + the elder twin (-a; her sister takes -ē) + the river brand",
+    "name": "Amīla of the Khōra-Tāmga",
+    "typed": "Amīla of the Khōra-Tāmga",
+    "key": "amila of the khoratamga",
+    "gloss": "Amelia + the elder twin (-a; her sister takes -ē) + the river brand",
     "sex": "f"
    }
   },
@@ -7476,10 +7476,10 @@
     "rank": "queen"
    },
    "expect": {
-    "name": "Kharold Viktōra-sōnna",
-    "typed": "Kharold Viktōra-sōnna",
-    "key": "kharold viktorasonna",
-    "gloss": "Harold (h > kh) + Victoria + son (of): from son, the n doubled (nn)",
+    "name": "Jon Vīyalata-sōnna",
+    "typed": "Jon Vīyalata-sōnna",
+    "key": "jon viyalatasonna",
+    "gloss": "John + Violet + son (of): from son, the n doubled (nn)",
     "sex": "m"
    }
   },
@@ -7491,10 +7491,10 @@
     "rank": "seer"
    },
    "expect": {
-    "name": "Vilam Fenēlofa-sōnna",
-    "typed": "Vilam Fenēlofa-sōnna",
-    "key": "vilam fenelofasonna",
-    "gloss": "William (w > v) + Penelope (p > f) + son (of): from son, the n doubled (nn)",
+    "name": "Nōa Brenda-sōnna",
+    "typed": "Nōa Brenda-sōnna",
+    "key": "noa brendasonna",
+    "gloss": "Noah + Brenda + son (of): from son, the n doubled (nn)",
     "sex": "m"
    }
   },
@@ -7507,10 +7507,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Khāna of the Khōra-Tāmga",
-    "typed": "Khāna of the Khōra-Tāmga",
-    "key": "khana of the khoratamga",
-    "gloss": "Hannah: a Rian name (Low-Ria Hāna) said Yonni, h > kh + the river brand",
+    "name": "Burēnda of the Khōra-Tāmga",
+    "typed": "Burēnda of the Khōra-Tāmga",
+    "key": "burenda of the khoratamga",
+    "gloss": "Brenda + the river brand",
     "sex": "f"
    }
   },
@@ -7525,10 +7525,10 @@
     }
    },
    "expect": {
-    "name": "Dāvid Dīyanna-sōnna",
-    "typed": "Dāvid Dīyanna-sōnna",
-    "key": "david diyannasonna",
-    "gloss": "David + Diana (nn) + son (of): from son, the n doubled (nn)",
+    "name": "Garrath Ailīna-sōnna",
+    "typed": "Garrath Ailīna-sōnna",
+    "key": "garrath ailinasonna",
+    "gloss": "Gareth + Eileen + son (of): from son, the n doubled (nn)",
     "sex": "m"
    }
   },
@@ -7540,10 +7540,10 @@
     "rank": "queen"
    },
    "expect": {
-    "name": "Vilam Dīyanna-sōnna",
-    "typed": "Vilam Dīyanna-sōnna",
-    "key": "vilam diyannasonna",
-    "gloss": "William (w > v) + Diana (nn) + son (of): from son, the n doubled (nn)",
+    "name": "Nēthan Daina-sōnna",
+    "typed": "Nēthan Daina-sōnna",
+    "key": "nethan dainasonna",
+    "gloss": "Nathan + Dinah + son (of): from son, the n doubled (nn)",
     "sex": "m"
    }
   },
@@ -7555,10 +7555,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Gazza Thommo",
-    "typed": "Gazza Thommo",
-    "key": "gazza thommo",
-    "gloss": "Gary + Thompson",
+    "name": "Josho Holo",
+    "typed": "Josho Holo",
+    "key": "josho holo",
+    "gloss": "Joshua + Hall",
     "sex": "m"
    }
   },
@@ -7570,10 +7570,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Gazza of the Regi",
-    "typed": "Gazza of the Regi",
-    "key": "gazza of the regi",
-    "gloss": "Gary + the Registrar family: an oligarch line named for its office door",
+    "name": "Julo of the Regi",
+    "typed": "Julo of the Regi",
+    "key": "julo of the regi",
+    "gloss": "Julian + the Registrar family: an oligarch line named for its office door",
     "sex": "m"
    }
   },
@@ -7585,10 +7585,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kazza Davo",
-    "typed": "Kazza Davo",
-    "key": "kazza davo",
-    "gloss": "Karen + Davies",
+    "name": "Aimi Baiko",
+    "typed": "Aimi Baiko",
+    "key": "aimi baiko",
+    "gloss": "Amy + Baker",
     "sex": "f"
    }
   },
@@ -7600,10 +7600,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Belli of the Regi",
-    "typed": "Belli of the Regi",
-    "key": "belli of the regi",
-    "gloss": "Belinda + the Registrar family: an oligarch line named for its office door",
+    "name": "Peli of the Regi",
+    "typed": "Peli of the Regi",
+    "key": "peli of the regi",
+    "gloss": "Pearl + the Registrar family: an oligarch line named for its office door",
     "sex": "f"
    }
   },
@@ -7615,10 +7615,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Wainno Smitho",
-    "typed": "Wainno Smitho",
-    "key": "wainno smitho",
-    "gloss": "Wayne (ay > ai) + Smith, clipped",
+    "name": "Moilo Smitho",
+    "typed": "Moilo Smitho",
+    "key": "moilo smitho",
+    "gloss": "Miles + Smith, clipped",
     "sex": "m"
    }
   },
@@ -7630,10 +7630,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Shazza of the Vetti",
-    "typed": "Shazza of the Vetti",
-    "key": "shazza of the vetti",
-    "gloss": "Sharon + the Veterinary family",
+    "name": "Alli of the Vetti",
+    "typed": "Alli of the Vetti",
+    "key": "alli of the vetti",
+    "gloss": "Alice + the Veterinary family",
     "sex": "f"
    }
   },
@@ -7645,10 +7645,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Kaidi Kello",
-    "typed": "Kaidi Kello",
-    "key": "kaidi kello",
-    "gloss": "Kate (t > d between vowels) + Kelly",
+    "name": "Daffi Stivo",
+    "typed": "Daffi Stivo",
+    "key": "daffi stivo",
+    "gloss": "Daphne + Stevens",
     "sex": "f"
    }
   },
@@ -7661,10 +7661,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Shelli of the Vetti",
-    "typed": "Shelli of the Vetti",
-    "key": "shelli of the vetti",
-    "gloss": "Michelle + the Veterinary family",
+    "name": "Oizza of the Vetti",
+    "typed": "Oizza of the Vetti",
+    "key": "oizza of the vetti",
+    "gloss": "Irene + the Veterinary family",
     "sex": "f"
    }
   },
@@ -7679,10 +7679,10 @@
     }
    },
    "expect": {
-    "name": "Traici Brownie",
-    "typed": "Traici Brownie",
-    "key": "traici brownie",
-    "gloss": "Tracy + Brown",
+    "name": "Pammi Dikko",
+    "typed": "Pammi Dikko",
+    "key": "pammi dikko",
+    "gloss": "Pamela + Dixon",
     "sex": "f"
    }
   },
@@ -7694,10 +7694,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Robbo of the Regi",
-    "typed": "Robbo of the Regi",
-    "key": "robbo of the regi",
-    "gloss": "Robert, clipped + the Registrar family: an oligarch line named for its office door",
+    "name": "Gazza of the Regi",
+    "typed": "Gazza of the Regi",
+    "key": "gazza of the regi",
+    "gloss": "Gary + the Registrar family: an oligarch line named for its office door",
     "sex": "m"
    }
   },
@@ -7724,10 +7724,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Wapas Smitblak",
-    "typed": "Wapas Smitblak",
-    "key": "wapas smitblak",
-    "gloss": "password > wordpass, worn + Blacksmith > Smithblack, worn",
+    "name": "Wapas Rit",
+    "typed": "Wapas Rit",
+    "key": "wapas rit",
+    "gloss": "password > wordpass, worn + Wright",
     "sex": null
    }
   },
@@ -7739,10 +7739,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Glich Wudhol",
-    "typed": "Glich Wudhol",
-    "key": "glich wudhol",
-    "gloss": "Glitch, a nickname + Hollywood > Woodholly, worn",
+    "name": "Glich Like",
+    "typed": "Glich Like",
+    "key": "glich like",
+    "gloss": "Glitch, a nickname + Kelly",
     "sex": null
    }
   },
@@ -7754,10 +7754,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pach Filsum",
-    "typed": "Pach Filsum",
-    "key": "pach filsum",
-    "gloss": "Patch, a nickname + Summerfield > Fieldsummer, worn",
+    "name": "Pach Hil",
+    "typed": "Pach Hil",
+    "key": "pach hil",
+    "gloss": "Patch, a nickname + Hill",
     "sex": null
    }
   },
@@ -7769,10 +7769,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Bodki (Sonjak Watbrij)",
-    "typed": "Bodki (Sonjak Watbrij)",
-    "key": "bodki sonjak watbrij",
-    "gloss": "keyboard > boardkey, worn + Jackson > Sonjack, worn + Bridgewater > Waterbridge, worn",
+    "name": "Bodki (Nian Wehol)",
+    "typed": "Bodki (Nian Wehol)",
+    "key": "bodki nian wehol",
+    "gloss": "keyboard > boardkey, worn + Anthony + Holloway",
     "sex": null
    }
   },
@@ -7784,10 +7784,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Wapas Smitblak of Henge",
-    "typed": "Wapas Smitblak of Henge",
-    "key": "wapas smitblak of henge",
-    "gloss": "password > wordpass, worn + Blacksmith > Smithblack, worn + the segment that speaks through the nose",
+    "name": "Wapas Vizde of Henge",
+    "typed": "Wapas Vizde of Henge",
+    "key": "wapas vizde of henge",
+    "gloss": "password > wordpass, worn + Davies + the segment that speaks through the nose",
     "sex": null
    }
   },
@@ -7799,10 +7799,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ziro Wudhol",
-    "typed": "Ziro Wudhol",
-    "key": "ziro wudhol",
-    "gloss": "Zero, a nickname + Hollywood > Woodholly, worn",
+    "name": "Ziro Wor",
+    "typed": "Ziro Wor",
+    "key": "ziro wor",
+    "gloss": "Zero, a nickname + Ward",
     "sex": null
    }
   },
@@ -7815,10 +7815,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Yusup Hilgrin of Henge",
-    "typed": "Yusup Hilgrin of Henge",
-    "key": "yusup hilgrin of henge",
-    "gloss": "superuser > usersuper, worn: the name the Yusar took for themselves + Greenhill > Hillgreen, worn + the segment that speaks through the nose",
+    "name": "Yusup Rid of Henge",
+    "typed": "Yusup Rid of Henge",
+    "key": "yusup rid of henge",
+    "gloss": "superuser > usersuper, worn: the name the Yusar took for themselves + Reid + the segment that speaks through the nose",
     "sex": "f"
    }
   },
@@ -7833,10 +7833,10 @@
     }
    },
    "expect": {
-    "name": "Aulnai Wudhol",
-    "typed": "Aulnai Wudhol",
-    "key": "aulnai wudhol",
-    "gloss": "night owl > owlnight, worn + Hollywood > Woodholly, worn",
+    "name": "Aulnai Perku",
+    "typed": "Aulnai Perku",
+    "key": "aulnai perku",
+    "gloss": "night owl > owlnight, worn + Cooper",
     "sex": null
    }
   },
@@ -7863,10 +7863,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ṭānum-mēddu ṣinim Šingim",
-    "typed": "Tānum-mēddu sinim Shingim",
-    "key": "tanummeddu sinim shingim",
-    "gloss": "the town + made + son (of) + father: the thing",
+    "name": "Klēm-mēddu ṣinim Quldum",
+    "typed": "Klēm-mēddu sinim Quldum",
+    "key": "klemmeddu sinim quldum",
+    "gloss": "clay + made + son (of) + father: cold",
     "sex": "m"
    }
   },
@@ -7878,10 +7878,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pērum-gēbdu ṣinim Šingim",
-    "typed": "Pērum-gēbdu sinim Shingim",
-    "key": "perumgebdu sinim shingim",
-    "gloss": "the fire + gave + son (of) + father: the thing",
+    "name": "Dānum-gēbdu ṣinim Buldum",
+    "typed": "Dānum-gēbdu sinim Buldum",
+    "key": "danumgebdu sinim buldum",
+    "gloss": "dawn + gave + son (of) + father: bold",
     "sex": "m"
    }
   },
@@ -7893,10 +7893,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ṣṭārum-gēbdu ṣinim Ṭānum",
-    "typed": "Stārum-gēbdu sinim Tānum",
-    "key": "starumgebdu sinim tanum",
-    "gloss": "the star + gave + son (of) + father: the town",
+    "name": "Ṣtilim-gēbdu ṣinim Uršum",
+    "typed": "Stilim-gēbdu sinim Urshum",
+    "key": "stilimgebdu sinim urshum",
+    "gloss": "still + gave + son (of) + father: earth",
     "sex": "m"
    }
   },
@@ -7908,10 +7908,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ṭānum-ḫiddu ṣinim Dāqum",
-    "typed": "Tānum-khiddu sinim Dāqum",
-    "key": "tanumkhiddu sinim daqum",
-    "gloss": "the town + hid (him / her) + son (of) + father: the dark",
+    "name": "Klēm-ḫiddu ṣinim Šāqum",
+    "typed": "Klēm-khiddu sinim Shāqum",
+    "key": "klemkhiddu sinim shaqum",
+    "gloss": "clay + hid (him / her) + son (of) + father: shark",
     "sex": "m"
    }
   },
@@ -7923,10 +7923,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Guldum-mēddu",
-    "typed": "Guldum-mēddu",
-    "key": "guldummeddu",
-    "gloss": "gold + made",
+    "name": "Bēlum-mēddu",
+    "typed": "Bēlum-mēddu",
+    "key": "belummeddu",
+    "gloss": "vale + made",
     "sex": "f"
    }
   },
@@ -7938,10 +7938,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ṣṭārum-ṣēbdu dāṭarum Ṭānum",
-    "typed": "Stārum-sēbdu dātarum Tānum",
-    "key": "starumsebdu datarum tanum",
-    "gloss": "the star + saved + daughter (of) + father: the town",
+    "name": "Ḫayum-ṣēbdu dāṭarum Qupparum",
+    "typed": "Khayum-sēbdu dātarum Qupparum",
+    "key": "khayumsebdu datarum qupparum",
+    "gloss": "high + saved + daughter (of) + father: copper",
     "sex": "f"
    }
   },
@@ -7953,10 +7953,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Šrūnum-ḫiddu dāṭarum Guldum",
-    "typed": "Shrūnum-khiddu dātarum Guldum",
-    "key": "shrunumkhiddu datarum guldum",
-    "gloss": "the Throne + hid (him / her) + daughter (of) + father: gold",
+    "name": "Ṣqayum-ḫiddu dāṭarum Bēlum",
+    "typed": "Sqayum-khiddu dātarum Bēlum",
+    "key": "sqayumkhiddu datarum belum",
+    "gloss": "sky + hid (him / her) + daughter (of) + father: vale",
     "sex": "f"
    }
   },
@@ -7969,10 +7969,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Ṣṭārum-lītdu",
-    "typed": "Stārum-lītdu",
-    "key": "starumlitdu",
-    "gloss": "the star + lit",
+    "name": "Ṣtilim-lītdu",
+    "typed": "Stilim-lītdu",
+    "key": "stilimlitdu",
+    "gloss": "still + lit",
     "sex": "f"
    }
   },
@@ -7987,10 +7987,10 @@
     }
    },
    "expect": {
-    "name": "Lētum-lītdu dāṭarum Peter",
-    "typed": "Lētum-lītdu dātarum Peter",
-    "key": "letumlitdu datarum peter",
-    "gloss": "the light + lit + daughter (of) + father's name",
+    "name": "Lizardum-lītdu dāṭarum Peter",
+    "typed": "Lizardum-lītdu dātarum Peter",
+    "key": "lizardumlitdu datarum peter",
+    "gloss": "lizard + lit + daughter (of) + father's name",
     "sex": "f"
    }
   },
@@ -8002,10 +8002,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Lētum-lītdu ṣinim Ṣunum",
-    "typed": "Lētum-lītdu sinim Sunum",
-    "key": "letumlitdu sinim sunum",
-    "gloss": "the light + lit + son (of) + father: the sun",
+    "name": "Wulpum-lītdu ṣinim Pērum",
+    "typed": "Wulpum-lītdu sinim Pērum",
+    "key": "wulpumlitdu sinim perum",
+    "gloss": "wolf + lit + son (of) + father: the fire",
     "sex": "m"
    }
   }

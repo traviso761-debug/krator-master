@@ -8,7 +8,7 @@ KNAMES.def({ id: 'orders', tongue: 'Xanadui (the colour Orders)', peoples: ['xan
   typed: { d: 'dh', 'ṭ': 't', 'ḍ': 'd', 'ś': 'sh' },
   lists: {
     bro: [['Barādar', 'brother (br- broken, th > d)', 'm'], ['Sisaṭar', 'sister (st broken)', 'f']],
-    word: [
+    word: KNAMES.gen('orders', 'word', [
       ['Ḍarīm', 'dream', '', ['of the Azure Dream', 'the Order of sleep and water']], ['Salīp', 'sleep', '', ['of the Azure Dream', 'the Order of sleep and water']],
       ['Wew', 'wave (v > w)', '', ['of the Azure Dream', 'the Order of sleep and water']], ['Ṭāiḍ', 'tide', '', ['of the Azure Dream', 'the Order of sleep and water']],
       ['Saṭorm', 'storm', '', ['of the Violet Storm', 'the martial Order']], ['Thanḍar', 'thunder', '', ['of the Violet Storm', 'the martial Order']],
@@ -22,7 +22,7 @@ KNAMES.def({ id: 'orders', tongue: 'Xanadui (the colour Orders)', peoples: ['xan
       ['Phāyar', 'fire', '', ['of the Beacon', 'the Order of the signal fires']], ['Phalem', 'flame', '', ['of the Beacon', 'the Order of the signal fires']],
       ['Bīkã', 'beacon (the final n a nasal)', '', ['of the Beacon', 'the Order of the signal fires']], ['Lamp', 'lamp', '', ['of the Beacon', 'the Order of the signal fires']],
       ['Opāl', 'opal', '', ['of the Iridescent', 'the Order of colour']], ['Pirijam', 'prism (pr- broken, z > j)', '', ['of the Iridescent', 'the Order of colour']],
-      ['Rẽbo', 'rainbow', '', ['of the Iridescent', 'the Order of colour']], ['Phethar', 'feather', '', ['of the Iridescent', 'the Order of colour']]]
+      ['Rẽbo', 'rainbow', '', ['of the Iridescent', 'the Order of colour']], ['Phethar', 'feather', '', ['of the Iridescent', 'the Order of colour']]])
   },
   patterns: [{ w: 1, p: "bro word +',' @word", note: "brother or sister, a name in religion from the Order's colour and teaching, and the Order" }] });
 
@@ -67,8 +67,8 @@ KNAMES.def({ id: 'sasquatch', tongue: "(no speech: the neighbours' names)", peop
    voiced consonant unvoiced (ng > nk, d > t); th > d. German-shaped. */
 KNAMES.def({ id: 'drumtorus', tongue: 'Vinvolk / Rinkvolk (THIN)', peoples: ['voth_arcologies'], givenSlot: 'given',
   lists: {
-    given: [['Valter', 'Walter (w > v)', 'm'], ['Vredrik', 'Frederick (f > v)', 'm'], ['Edvart', 'Edward (final d > t)', 'm'], ['Robbert', 'Robert', 'm'], ['Hennrik', 'Henry', 'm'],
-      ['Margret', 'Margaret', 'f'], ['Gert', 'Gertrude, the final d unvoiced', 'f'], ['Vreda', 'Freda', 'f'], ['Hilda', 'Hilda', 'f'], ['Vendi', 'Wendy', 'f']],
+    given: KNAMES.gen('drumtorus', 'given', [['Valter', 'Walter (w > v)', 'm'], ['Vredrik', 'Frederick (f > v)', 'm'], ['Edvart', 'Edward (final d > t)', 'm'], ['Robbert', 'Robert', 'm'], ['Hennrik', 'Henry', 'm'],
+      ['Margret', 'Margaret', 'f'], ['Gert', 'Gertrude, the final d unvoiced', 'f'], ['Vreda', 'Freda', 'f'], ['Hilda', 'Hilda', 'f'], ['Vendi', 'Wendy', 'f']]),
     house: [['Rinkmann', 'ring-man: a house of the Torus'], ['Tendermann', 'tender-man: a house of the Tenders (canon niche)'], ['Vintmann', 'wind-man'], ['Dekmann', 'deck-man: a house of the Drum']],
     volk: [['of the Vinvolk', 'of Drum (canon)'], ['of the Rinkvolk', 'of Torus (canon)']]
   },
@@ -76,15 +76,15 @@ KNAMES.def({ id: 'drumtorus', tongue: 'Vinvolk / Rinkvolk (THIN)', peoples: ['vo
 /* Tiguantin (the Guari highlanders): proposed Quechua-shaped: b d g > p t k; e, o > i, u; f > p; v > w; th > t; clusters broken */
 KNAMES.def({ id: 'tiguantin', tongue: 'Tiguantin (THIN)', peoples: ['tiguantin'], givenSlot: 'given',
   lists: {
-    given: [['Pitir', 'Peter (e > i)', 'm'], ['Rupirtu', 'Robert (b > p, o > u)', 'm'], ['Tawit', 'David (d > t, v > w)', 'm'], ['Inri', 'Henry', 'm'], ['Pirank', 'Frank (f > p, fr- broken)', 'm'],
-      ['Mari', 'Mary', 'f'], ['Rusa', 'Rose (o > u)', 'f'], ['Kilara', 'Clara (cl- broken)', 'f'], ['Puli', 'Polly', 'f'], ['Kiti', 'Kate', 'f']],
+    given: KNAMES.gen('tiguantin', 'given', [['Pitir', 'Peter (e > i)', 'm'], ['Rupirtu', 'Robert (b > p, o > u)', 'm'], ['Tawit', 'David (d > t, v > w)', 'm'], ['Inri', 'Henry', 'm'], ['Pirank', 'Frank (f > p, fr- broken)', 'm'],
+      ['Mari', 'Mary', 'f'], ['Rusa', 'Rose (o > u)', 'f'], ['Kilara', 'Clara (cl- broken)', 'f'], ['Puli', 'Polly', 'f'], ['Kiti', 'Kate', 'f']]),
     place: [['of Qoripata', 'a highland place (proposal)'], ['of Umapampa', 'a highland place (proposal)'], ['of Kallpamarca', 'a highland place (proposal)'], ['of Chakipunku', 'a highland place (proposal)']]
   },
   patterns: [{ w: 1, p: 'given place', note: 'given name and the home (thin rules)' }] });
 /* The Timpar-Kuran (the Veiled Mountains): Hayrant's chain with the mountain ejective k', and the crest titles their houses feud over */
 KNAMES.def({ id: 'timpar', tongue: 'Timpar-Kuran (THIN)', peoples: ['timpar_kuran'], gendered: false,
   lists: {
-    word: [['Sutar', 'star'], ['Hay', 'high'], ['Timpar', 'timber'], ["K'anopi", 'canopy (canon, the mountain k\')'], ["K'orut", 'gold'], ['Terenca', 'stranger'], ['Sip', 'ship'], ['Repen', 'raven']],
+    word: KNAMES.gen('timpar', 'word', [['Sutar', 'star'], ['Hay', 'high'], ['Timpar', 'timber'], ["K'anopi", 'canopy (canon, the mountain k\')'], ["K'orut", 'gold'], ['Terenca', 'stranger'], ['Sip', 'ship'], ['Repen', 'raven']]),
     house: [["of the Timpar-K'uran", 'the timber-clans (canon)'], ["of Sida-K'uran", 'the cedar clan'], ["of Repen-K'uran", 'the raven clan']],
     crest: [["holder of the Repen-K'urest", 'the Raven Crest (crest > k\'urest, the cluster broken)'], ["holder of the Pea-K'urest", 'the Bear Crest (b > p)'],
       ["holder of the Hueru-K'urest", 'the Whale Crest'], ["holder of the Urup-K'urest", 'the Wolf Crest']]
@@ -96,8 +96,8 @@ KNAMES.def({ id: 'timpar', tongue: 'Timpar-Kuran (THIN)', peoples: ['timpar_kura
 KNAMES.def({ id: 'nazari', tongue: 'Old Nazari (THIN)', peoples: ['captives_and_arena'], givenSlot: 'given',
   typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh' },
   lists: {
-    given: [['Pīṭaru', 'Peter', 'm'], ['Rubartu', 'Robert', 'm'], ['Dābidu', 'David (v > b, + u)', 'm'], ['Ṭūmasu', 'Thomas', 'm'],
-      ['Ṣāra', 'Sarah', 'f'], ['Ṣūsanu', 'Susan', 'f'], ['Rūšu', 'Ruth (th > š)', 'f'], ['Kēṭu', 'Kate', 'f']],
+    given: KNAMES.gen('nazari', 'given', [['Pīṭaru', 'Peter', 'm'], ['Rubartu', 'Robert', 'm'], ['Dābidu', 'David (v > b, + u)', 'm'], ['Ṭūmasu', 'Thomas', 'm'],
+      ['Ṣāra', 'Sarah', 'f'], ['Ṣūsanu', 'Susan', 'f'], ['Rūšu', 'Ruth (th > š)', 'f'], ['Kēṭu', 'Kate', 'f']]),
     naz: [['Nazāru', 'a Nazari (canon)']]
   },
   patterns: [{ w: 1, p: 'given naz', note: 'a worn Ancient name and Nazāru (thin rules)' }] });
