@@ -151,9 +151,11 @@ const stormCheck=x=>{let crossed=0,waited=0;GROUPS.concat(['caravan.train.salt']
 {let bIn=0,aIn=0;J.deps.forEach(d=>{const Rd=road(d.id);if(!d.col)return;if(Rd._legs.colB&&Rd._legs.colB.indexOf(d.from)>=0)bIn++;if(/getmastarz|goldanda/.test(d.id)&&Rd._legs.twins.indexOf(d.from)>=0)aIn++;});
  T.ok('C5: winter shuts the Twins\' col to Route B\'s wagons, and Route A\'s pack trains still cross by the tubes',bIn===0&&aIn>0,
   bIn+' Route B departures in the col\'s winter; '+aIn+' Route A crossings legs');}
-// 3: the Stalkers take stragglers on the Catch floor, never from the Geomancers (their explosives); the col's gales on Route A
-{const L=J.losses,n=(id,re)=>(L[id]||[]).filter(x=>re.test(x.why)).length,good=n('caravan.getmastarz',/Stalkers/)>0&&n('caravan.train',/Stalkers/)>0&&n('caravan.geomancer',/Stalkers/)===0&&n('caravan.getmastarz',/gales/)>0;
- T.ok('C5: the Stalkers take stragglers off the Catch floor (never the Geomancers\', who carry explosives), and the col\'s gales take from Route A\'s trains',good,
+// 3: the col's gales take from Route A's trains. The Stalkers are no longer a C5 loss (R2, f97aebc3a: what somebody does on
+//    purpose is core/region/53-region-ambush.js, checked in tests/test-ambush.js, the Geomancers' explosives as kit there); C5
+//    keeps what the country does, so no caravan loses beasts to the Stalkers here (both would take the same beasts twice)
+{const L=J.losses,n=(id,re)=>(L[id]||[]).filter(x=>re.test(x.why)).length,stalk=GROUPS.reduce((a,id)=>a+n(id,/Stalkers/),0),good=stalk===0&&n('caravan.getmastarz',/gales/)>0;
+ T.ok('C5: the col\'s gales take from Route A\'s trains, and the Stalkers take nothing as weather (they are R2\'s ambushes)',good,
   GROUPS.map(id=>id.slice(8)+' '+n(id,/Stalkers/)+'/'+n(id,/gales/)).join(', ')+' (Stalkers/gales)');}
 // 4: Arfwai found dry in late summer: its well's recharge cut while the dry window is open
 {const st=CATCH_TUNE.places.find(p=>p.id==='scatcharfwai01').well[0],Sd=J.V.siteSeasons.find(q=>q.settlement==='scatcharfwai01');
