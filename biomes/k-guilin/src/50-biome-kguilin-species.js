@@ -212,7 +212,7 @@ BIO.def('fern',CU('fern',G.frond(),[.333,0,.667,.333]),M.fern,{label:'Karst fern
 BIO.def('moss',G.pad(),M.moss,{label:'Moss'});
 BIO.def('vine',G.sheet(),M.vine,{label:'Creepers (hanging off the ledges)'});
 BIO.def('orchid',cellUV(G.tuft(),[0,0,1,1]),M.orchid,{label:'Stone orchid (canes)'});
-BIO.def('orchidbloom',BIO.geo.bloom(),M.bloom,{label:'Stone orchid flowers'});
+BIO.def('orchidbloom',BIO.geo.bloom(),M.bloom,{label:'Stone orchid flowers',onLeaf:true});   /* on its orchid's spray: held in that card's body, as the other kits' flowers */
 BIO.def('osmbloom',BIO.geo.bloom(),M.osmbloom,{label:'Osmanthus flowers'});
 BIO.def('lotus',G.pad(),M.lotus,{label:'Lotus leaves'});
 BIO.def('lotusbloom',BIO.geo.bloom(),M.lotusbloom,{label:'Lotus flowers'});

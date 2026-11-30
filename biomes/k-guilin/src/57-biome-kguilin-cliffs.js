@@ -37,6 +37,6 @@ KGUILIN.buildCliffs=function(R,q){q=q==null?1:q;R=R==null?1500:R;const L=BIO.rad
    BIO.put('vine',[P.x+P.nx*.35+ux*t,P.y+.3,P.z+P.nz*.35+uz*t],qEuler(0,Math.atan2(P.nx,P.nz),0),[w,L2,1],lc('vine',PAL.vine,1.1));st.vines++;}});
  // THE DOME'S SKIN: a cushion every few metres over the domes' slopes and the caps (not the rims), bigger far off
  KGUILIN.place(3.2,401,(x,z,Z)=>(Z.zone==='slope'?.9:Z.zone==='crown'?.75*smooth(-2.5,-4,Z.d):Z.zone==='ledge'?.5:0)*q,(x,y,z,Z)=>{const lv=lvOf(x,z);if(lv===0&&rng()<.45)return;
-  const sz=rr(3.2,4.8)*(lv===0?1.5:1);BIO.put('scrub',[x,y+sz*.15,z],qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),[sz,sz*rr(.5,.7),sz],lc('scrub',PAL.scrub,1.3),{n:[0,1,0]});st.skin++;},{R});
+  const sz=rr(3.2,4.8)*(lv===0?1.5:1);BIO.put('scrub',[x,y+.02,z],/* the cushion's stems on the dome (2026-11-30: sz*.15 over it, a stem card since check_cells --fix) */qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),[sz,sz*rr(.5,.7),sz],lc('scrub',PAL.scrub,1.3),{n:[0,1,0]});st.skin++;},{R});
  return{cliffs:st};};
 })();

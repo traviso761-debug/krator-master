@@ -89,11 +89,12 @@ B[1]=function(T,st,lv){const S=SP[1],bc=C(pick(S.barkC)),pts=[];for(let i=0;i<=5
  for(let b=0;b<nb;b++){const t=.3+.66*b/nb+rr(-.02,.02),a=b*GOLD+rr(-.4,.4),s={x:T.x,y:T.y0+T.H*t,z:T.z},el=mix(.3,.85,t)+rr(-.1,.1);
   const L=T.crownR*(1.1-.6*t)*rr(.8,1.1)+.3,d=dirOf(a,el),bp=[];for(let k=0;k<=3;k++){const u=k/3;bp.push({x:s.x+d[0]*L*u,y:s.y+d[1]*L*u+.15*L*u*u,z:s.z+d[2]*L*u,r:T.rb*.3*(1-u*.65)});}
   if(lv===2)limb('bark.pine',bp,bc2,st,T.rb*mix(1.1,.12,t),3);else BIO.beam('rod',P3(bp[0]),P3(bp[3]),T.rb*.25,T.rb*.1,bc2);
-  const n=lv===2?ri(7,10):3;for(let c=0;c<n;c++){const u=c===n-1?1:.22+.73*c/(n-1),q={x:s.x+d[0]*L*u,y:s.y+d[1]*L*u+.15*L*u*u,z:s.z+d[2]*L*u};
+  const n=lv===2?ri(7,10):3;for(let c=0;c<n;c++){const u=c===n-1?1:.22+.73*c/(n-1),q={x:s.x+d[0]*L*u,y:s.y+d[1]*L*u+.15*L*u*(lv===2?u:1),z:s.z+d[2]*L*u};   /* a mid tree's limb is one straight rod: its bunches on it */
    clumpAt('pineleaf',q.x+rr(-.15,.15),q.y+rr(0,.25),q.z+rr(-.15,.15),(lv===2?rr(1.1,1.5):rr(1.6,2.2))*(u===1?1.2:mix(.8,1,u)),.8,lc('pineleaf',S.leaf,1),T.x,top-T.H*.35,T.z,T.crownR,T.H*.4);st.clumps++;}
   if(lv===2&&t>.55&&rng()<.45){const q=bp[3],sz=rr(.05,.07);BIO.put('cone',[q.x+rr(-.2,.2),q.y+.1,q.z+rr(-.2,.2)],qEuler(rr(-.4,.4),rr(0,TAU),0),[sz,sz*1.5,sz],C(pick(PAL.cone)));st.fruit++;}}
  // the leader's dome: a knot of bunches over the top
- {const n=lv===2?ri(4,6):2;for(let c=0;c<n;c++)clumpAt('pineleaf',T.x+rr(-.5,.5),top-rr(0,.8),T.z+rr(-.5,.5),lv===2?rr(1.1,1.5):rr(1.7,2.2),.8,lc('pineleaf',S.leaf,1.05),T.x,top-T.H*.35,T.z,T.crownR,T.H*.4);st.clumps+=n;}
+ /* on the leader's tip (2026-11-30: at the tree's top, .05 x H + .3 over the drawn leader and a metre off it); the same draws */
+ {const n=lv===2?ri(4,6):2,lt=pts[5];for(let c=0;c<n;c++)clumpAt('pineleaf',lt.x+rr(-.5,.5)*.2,lt.y-rr(0,.8)*.3,lt.z+rr(-.5,.5)*.2,lv===2?rr(1.1,1.5):rr(1.7,2.2),.8,lc('pineleaf',S.leaf,1.05),T.x,top-T.H*.35,T.z,T.crownR,T.H*.4);st.clumps+=n;}
  regTree(T,S,T.crownR*.9,T.H);};
 // 2 the CREEPING STONE PINE: no trunk to speak of, a mat of clumps lying on the slope
 B[2]=function(T,st,lv){const S=SP[2],n=lv===2?ri(9,16):ri(4,6);
@@ -103,7 +104,7 @@ B[2]=function(T,st,lv){const S=SP[2],n=lv===2?ri(9,16):ri(4,6);
 // 3 SILVERTHORN: a fan of thin stems from the gully floor, silver-leaved clumps at their tips, berries packed on the stems (the card)
 B[3]=function(T,st,lv){const S=SP[3],n=lv===2?ri(3,6):2,bc=C(pick(S.barkC));
  for(let k=0;k<n;k++){const a=rr(0,TAU),el=rr(.95,1.35),h=T.H*rr(.7,1),d=dirOf(a,el),tip=[T.x+d[0]*h,T.y0+d[1]*h,T.z+d[2]*h];
-  if(lv===2)BIO.beam('rod',[T.x,T.y0-.1,T.z],tip,T.rb,T.rb*.4,bc);
+  BIO.beam('rod',[T.x,T.y0-.1,T.z],tip,T.rb,T.rb*.4,bc);   /* every tier draws its stems (2026-11-30: a mid bush's clumps hung on stems it never drew) */
   clumpAt('thorn',tip[0],tip[1]-.2,tip[2],rr(1,1.5),1,NWOW.libCol('thorn',leafCol(S.leaf,1.1)),T.x,T.y0+T.H*.6,T.z,T.crownR,T.H*.5);st.clumps++;
   clumpAt('thorn',T.x+d[0]*h*.55,T.y0+d[1]*h*.55,T.z+d[2]*h*.55,rr(.9,1.3),1,NWOW.libCol('thorn',leafCol(S.leaf,1.05)),T.x,T.y0+T.H*.5,T.z,T.crownR,T.H*.5);st.clumps++;}
  regTree(T,S,T.crownR,T.H);};

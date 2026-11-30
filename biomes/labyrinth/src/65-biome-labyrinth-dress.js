@@ -23,8 +23,8 @@ function plant(p,s,P,st){const k=rng(),y=p[1];
  if(k<.42){const h=mix(P.grassH[0],P.grassH[1],rr(.2,.8));BIO.put('grass',[p[0],y-.03,p[2]],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[h*1.6,h,h*1.6],col('grass',P.tall>.5?PAL.grassTall:PAL.grassShort,1));}
  else if(k<.55&&P.wormwood>.3){const h=rr(.3,.6);BIO.put('wormwood',[p[0],y-.03,p[2]],qEuler(0,rr(0,TAU),0),[h*1.4,h,h*1.4],col('wormwood',PAL.sage,1));}
  else if(k<.68&&P.cushion>.1){const r=rr(.25,.6);BIO.put('cushion',[p[0],y-.04,p[2]],qEuler(0,rr(0,TAU),0),[r,r,r],bright(C(pick(PAL.cushion)),rr(.9,1.1)));}
- else if(k<.84){const s2=s*rr(.4,.7),low=rng()<.6;BIO.put('juniper',[p[0],y+s2*(low?.18:.45),p[2]],qEuler(rr(-.15,.15),rr(0,TAU),rr(-.15,.15)),low?[s2*1.9,s2*.5,s2*1.9]:[s2,s2*1.4,s2],col('juniper',PAL.juniper,1),{n:[0,1,0]});}
- else{const s2=s*rr(.4,.7);BIO.put('dwarfbirch',[p[0],y+s2*.3,p[2]],qEuler(rr(-.2,.2),rr(0,TAU),rr(-.2,.2)),[s2*1.5,s2*.75,s2*1.5],col('dwarfbirch',PAL.dwarfbirch,1.05),{n:[0,1,0]});}
+ else if(k<.84){const s2=s*rr(.4,.7),low=rng()<.6;BIO.put('juniper',[p[0],y+.02,p[2]],/* stems on the ledge (2026-11-30; it stood s2*.18 to .45 over it) */qEuler(rr(-.15,.15),rr(0,TAU),rr(-.15,.15)),low?[s2*1.9,s2*.5,s2*1.9]:[s2,s2*1.4,s2],col('juniper',PAL.juniper,1),{n:[0,1,0]});}
+ else{const s2=s*rr(.4,.7);BIO.put('dwarfbirch',[p[0],y+.02,p[2]],qEuler(rr(-.2,.2),rr(0,TAU),rr(-.2,.2)),[s2*1.5,s2*.75,s2*1.5],col('dwarfbirch',PAL.dwarfbirch,1.05),{n:[0,1,0]});}
  st.plants++;}
 // LEDGES: moss on the flat, the plants, a young birch now and then
 LABY.dressLedges=function(geos,opt,P,st){const nM=(opt.moss==null?400:opt.moss),nP=(opt.plants==null?300:opt.plants);

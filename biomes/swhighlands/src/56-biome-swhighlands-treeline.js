@@ -37,11 +37,14 @@ B.whorl=function(T,st,lv,s){const S=SP[T.sp],full=lv===2,ln=s.range(0,.05),la=s.
 // THE BOTTLE BRUSH: a swollen water-storing trunk (widest a third of the way up), short limbs from its neck, a crown of bristle balls
 B.bottle=function(T,st,lv,s){const S=SP[T.sp],full=lv===2,Ht=T.H*s.range(.5,.62),P=[];
  for(let i=0;i<=8;i++){const t=i/8;P.push({x:T.x,y:T.y0-.4+t*(Ht+.4),z:T.z,r:T.rb*(.45+.75*Math.sin(Math.PI*Math.min(1,t*1.15))*(1-.35*t))+T.rb*.12});}
- st.trunk+=BIO.tube('swbottle',P,PICK(PAL.bottleBark,s.next()),{seg:full?10:6});
+ const bk=PICK(PAL.bottleBark,s.next());st.trunk+=BIO.tube('swbottle',P,bk,{seg:full?10:6});
  const neck=P[P.length-1],nl=full?s.int(6,9):4,c=PICK(PAL.brush,s.next());
  for(let k=0;k<nl;k++){const a=k/nl*TAU+s.range(-.3,.3),r=T.crownR*s.range(.45,.85),hy=T.y0+T.H*s.range(.78,.95),e=[T.x+Math.cos(a)*r,hy,T.z+Math.sin(a)*r];
   st.limb+=BIO.tube('swbottle',curve([neck.x,neck.y,neck.z],[(neck.x+e[0])/2,hy,(neck.z+e[2])/2],e,full?3:2,neck.r*.35,T.rb*.08),PICK(PAL.bottleBark,s.next()),{seg:4});
   const bs=T.crownR*s.range(.38,.55);BIO.put('brush',e,QE(0,s.range(0,TAU),0),[bs,bs*.85,bs],c,{label:'Bristle crown',n:[Math.cos(a)*.4,.9,Math.sin(a)*.4]});st.brushes++;}
+ /* the top crown on a leader from the neck (2026-11-30: it stood .34 to .46 x H over the neck, held by nothing, 2 m off any wood once
+    the brush card is drawn from its base); the trunk's colour, no new draws */
+ {const ty=T.y0+T.H*.96;st.limb+=BIO.tube('swbottle',curve([neck.x,neck.y,neck.z],[T.x,(neck.y+ty)/2,T.z],[T.x,ty,T.z],full?3:2,neck.r*.35,T.rb*.08),bk,{seg:4});}
  {const bs=T.crownR*.6;BIO.put('brush',[T.x,T.y0+T.H*.96,T.z],QE(0,s.range(0,TAU),0),[bs,bs*.8,bs],c,{label:'Bristle crown',n:[0,1,0]});st.brushes++;}
  if(full)reg({name:S.name,key:'flora.'+S.key,kind:'tree',x:T.x,z:T.z,y:T.y0,r:T.rb*1.8+.6,h:T.H});};
 

@@ -87,12 +87,13 @@ B[1]=function(T,st,lv){const S=SP[T.sp],M=means(),bc=bk(pick(PAL.kanukaBark),1,M
  for(let s=0;s<ns;s++){const a=a0+s*TAU/ns+rr(-.4,.4),h=T.H*rr(.7,1),p=grow({x:T.x+Math.cos(a)*.15,y:T.y0-.2,z:T.z+Math.sin(a)*.15},dirOf(a,rr(1.0,1.35)),h,T.rb,T.rb*.35,lv===2?4:2,-.08,.12);
   st.trunk+=BIO.tube('bark1',p,bc,{seg:lv===2?5:3,cap:true});const e=p[p.length-1];top=Math.max(top,e.y);
   for(let k=0,nk=lv===2?ri(2,3):1;k<nk;k++){const ka=a+rr(-1.2,1.2),q=grow(p[Math.max(1,p.length-2-k)],dirOf(ka,rr(.35,.8)),h*rr(.25,.4),e.r*.9,.02,2,-.05,.15);
-   if(lv===2)st.limb+=BIO.tube('bark1',fj(q,p[Math.max(1,p.length-2-k)].r),bc,{seg:jsg(q[0].r,3)});spots.push(q[q.length-1]);reach=Math.max(reach,Math.hypot(q[2].x-T.x,q[2].z-T.z));}
+   if(lv===2)st.limb+=BIO.tube('bark1',fj(q,p[Math.max(1,p.length-2-k)].r),bc,{seg:jsg(q[0].r,3)});spots.push(lv===2?q[q.length-1]:p[Math.max(1,p.length-2-k)]);   /* a mid tree draws no twig: its spray on the stem's node (2026-11-30) */reach=Math.max(reach,Math.hypot(q[2].x-T.x,q[2].z-T.z));}
   spots.push(e);}
  const hc=C(pick(S.leaf)),R=T.crownR,cy=top-R*.15;
- for(const p of spots){for(let c=0,n=lv===2?ri(2,3):1;c<n;c++){const q=rr(0,TAU),d=R*.35*Math.sqrt(rng());
-   clumpAt('small',p.x+Math.cos(q)*d,p.y+rr(-.1,.35),p.z+Math.sin(q)*d,R*rr(.55,.8),.45,hc,T.x,cy,T.z,R,R*.4);st.clumps++;}
-  if(lv===2&&rng()<.7)for(let f=0;f<ri(3,7);f++)BIO.put('bloom',[p.x+rr(-.5,.5),p.y+rr(.05,.4),p.z+rr(-.5,.5)],qEuler(rr(-.5,.5),rr(0,TAU),rr(-.5,.5)),rr(.12,.2),leafCol(PAL.kanukaFlower,1.15,.01,.03,.03));}
+ /* each spray's stems on its twig's end (2026-11-30: up to R*.35 off it and .35 m up, past the bake's seating reach); the same draws */
+ for(const p of spots){for(let c=0,n=lv===2?ri(2,3):1;c<n;c++){const q=rr(0,TAU),d=Math.min(R*.35*Math.sqrt(rng()),p.r||.1);
+   clumpAt('small',p.x+Math.cos(q)*d,p.y+rr(-.1,.35)*.2,p.z+Math.sin(q)*d,R*rr(.55,.8),.45,hc,T.x,cy,T.z,R,R*.4);st.clumps++;}
+  if(lv===2&&rng()<.7)for(let f=0;f<ri(3,7);f++)BIO.put('bloom',[p.x+rr(-.5,.5)*.4,p.y+rr(.05,.4)*.5,p.z+rr(-.5,.5)*.4],qEuler(rr(-.5,.5),rr(0,TAU),rr(-.5,.5)),rr(.12,.2),leafCol(PAL.kanukaFlower,1.15,.01,.03,.03));}
  regTree(T,S,reach+R*.5,top-T.y0+R*.4);};
 // 2 GLASS CANES: a colony of hollow stalks armoured in the silica the spray carries: opal white with blue-grey growth
 // bands at each node, a bead of geyserite on each tip; the old ones broken, the young thin and short at the edge

@@ -206,10 +206,10 @@ BIO.def('fern',G.frond(),M.fern,{label:'Thermal ferns'});
 BIO.def('grass',G.tuft(),M.grass,{label:'Hot-springs panic grass'});
 BIO.def('clubmoss',G.tuft(),M.club,{label:'Nodding clubmoss'});
 BIO.def('streamer',G.streamer(),M.streamer,{label:'Flame streamers'});
-BIO.def('lily',G.pad(),M.lily,{label:'Kettle-lily pads'});
-BIO.def('lilyflower',G.pad(),M.lilyb,{label:'Kettle lilies in flower'});
+BIO.def('lily',G.pad(),M.lily,{label:'Kettle-lily pads',free:true});   /* pads on the pools' water: held by the water (the attach audit's rafts) */
+BIO.def('lilyflower',G.pad(),M.lilyb,{label:'Kettle lilies in flower',free:true});
 BIO.def('rosette',G.pad(),M.rosette,{label:'Stilt-pandan crowns'});
-BIO.def('bloom',BIO.geo.bloom(),M.bloom,{label:'Kanuka flowers'});
+BIO.def('bloom',BIO.geo.bloom(),M.bloom,{label:'Kanuka flowers',onLeaf:true});   /* in the kanuka's spray: held by the leaf card it sits in, as the other kits' flowers */
 BIO.def('comb',G.fan(),M.comb,{label:'Steam-comb fans'});
 BIO.def('reed',G.tuft(),M.reed,{label:'Warm reeds'});
 BIO.def('moss',BIO.geo.lobe(),M.moss,{label:'Geothermal moss cushions'});

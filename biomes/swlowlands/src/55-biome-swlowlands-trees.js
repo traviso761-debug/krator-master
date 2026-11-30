@@ -449,8 +449,8 @@ B[16]=B[18]=function(T,st,lv){const S=SP[T.sp],fam=S.bk,H=T.H,rb=T.rb,crim=T.sp=
   for(let k=0;k<nL;k++){const a=a0+k/nL*TAU+rr(-.4,.4),len=T.crownR*mix(1,.4,Math.pow(f,1.2))*rr(.7,1),pts=limbPts({x:T.x+bo.lx*(yy-T.y0),y:yy,z:T.z+bo.lz*(yy-T.y0)},a,rr(-.02,.18),len,rb*mix(.45,.25,f),.08,4,-.06,.08,.1);
    if(!okPts(pts))continue;st.limb+=BIO.tube(fam,pts,barkC(S),{seg:lv===2?5:4,cap:true});all.push(...pts);
    for(let i=1;i<pts.length;i++){const p=pts[i],sz=Math.max(4,len*rr(.38,.55))*(crim?1.15:1);if(!clear3(p.x,p.y+1,p.z,sz*.5,sz*.2))continue;
-    for(let c=0;c<(lv===2?3:1);c++)clumpAt(S.item,p.x+rr(-1,1)*sz*.3,p.y+sz*rr(.05,.2),p.z+rr(-1,1)*sz*.3,sz*rr(.85,1.15),crim?.32:.26,crim?C(pick(S.leaf)):hc,T.x,p.y-1,T.z,T.crownR,H*.15);st.clumps+=lv===2?2:1;}}}
- clumpAt(S.item,bo.top.x,T.y0+H*.95,bo.top.z,T.crownR*.3,.35,hc,T.x,T.y0+H*.8,T.z,T.crownR,H*.2);st.clumps++;
+    for(let c=0;c<(lv===2?3:1);c++)clumpAt(S.item,p.x+rr(-1,1)*sz*.08,p.y+sz*rr(.05,.2)*.4,p.z+rr(-1,1)*sz*.08,   /* each pad's stems on its limb (2026-11-30: up to sz*.3 off it); the same draws */sz*rr(.85,1.15),crim?.32:.26,crim?C(pick(S.leaf)):hc,T.x,p.y-1,T.z,T.crownR,H*.15);st.clumps+=lv===2?2:1;}}}
+ clumpAt(S.item,bo.top.x,bo.top.y==null?T.y0+H*.95:bo.top.y,bo.top.z,T.crownR*.3,   /* on the bole's top (it stood .07 x H over it) */.35,hc,T.x,T.y0+H*.8,T.z,T.crownR,H*.2);st.clumps++;
  T.spread=spread(T,all);reg(T,S);};
 // 17 the FLATWOOD PINE: a tall straight red-plated pole, a few stubs, a small crown of needle pads
 B[17]=function(T,st,lv){const S=SP[T.sp],fam=S.bk,H=T.H,rb=T.rb;

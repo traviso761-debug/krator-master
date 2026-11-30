@@ -285,7 +285,7 @@ B[10]=function(T,st,lv){const S=SP[T.sp],H=T.H,rb=T.rb,rc=rodCol(S,T.seed);
  for(let k=0;k<nB;k++){const a=a0+k*GOLD,R=T.crownR*rr(.4,.9),end=[T.x+Math.cos(a)*R,T.y0+H*rr(.6,.95),T.z+Math.sin(a)*R];BIO.beam('rod',[T.x,T.y0+H*.45,T.z],end,rb*.45,rb*.2,rc);spots.push(end);}
  const hc=C(pick(S.leaf)),sz0=T.crownR*rr(.6,.85);
  spots.forEach(p=>{for(let c=0,m=lv===2?2:1;c<m;c++){const a=rr(0,TAU),d=sz0*.4*rng();clumpAt('paddle',p[0]+Math.cos(a)*d,p[1]+rr(0,.4)*sz0,p[2]+Math.sin(a)*d,sz0*rr(.8,1.2),.75,hc,T.x,T.y0+H*.7,T.z,T.crownR,H*.4);st.clumps++;}});
- if(lv===2&&rng()<.4){const p=pick(spots),col=bright(C(pick(PAL.accent)).lerp(C(0xffffff),.55),1.1);for(let k=0,m=ri(3,7);k<m;k++)BIO.put('bloom',[p[0]+rr(-.5,.5),p[1]+sz0*.6+rr(0,.3),p[2]+rr(-.5,.5)],qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),rr(.18,.3),col);}};
+ if(lv===2&&rng()<.4){const p=pick(spots),col=bright(C(pick(PAL.accent)).lerp(C(0xffffff),.55),1.1);for(let k=0,m=ri(3,7);k<m;k++)BIO.put('bloom',[p[0]+rr(-.5,.5)*.2,p[1]+rr(0,.3)*.3,p[2]+rr(-.5,.5)*.2],   /* the head on its branch end (it stood sz0*.6 up in the leaves, held by nothing: greatchasm deep, 2026-11-30); the same draws */qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),rr(.18,.3),col);}};
 
 // 11 the tide lycopsid: a scale-barked pole on prop roots in the shallows, a crown of long fronds drooping low
 B[11]=function(T,st,lv){const S=SP[T.sp],H=T.H,rb=T.rb,gy=T.y0,base=gy+rr(1.0,2.0),rc=rodCol(S,T.seed),ti=T.seed%3;

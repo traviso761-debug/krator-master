@@ -168,7 +168,7 @@ B.column=function(T,st,lv){const S=SP[T.sp],fam=S.bk,rb0=T.rb,nS=S.stems?(lv===2
   if(bt&&lv===2&&rng()<.7)staghorn(Ts.x,T.y0+hc*rr(.2,.5),Ts.z,rr(0,TAU),bo.rAt(.3),rr(1.2,2),st);}
  const cy=T.y0+T.H*.85,ex=T.crownR,ey=T.H*.15,sz0=T.sp===0||T.sp===12?rr(8,11):S.item==='lance'?rr(5,7):rr(4,6);
  if(S.item==='drape'){crownOn('needle',spots.filter(()=>rng()<.4),sz0*.7,.6,()=>C(pick(S.leaf)),T,cy,ex,ey,1,st);
-  spots.forEach(p=>{for(let j=0,m=lv===2?ri(1,2):1;j<m;j++)BIO.put('drape',[p.x+rr(-.8,.8),p.y+rr(0,.8),p.z+rr(-.8,.8)],qEuler(0,rr(0,TAU),0),[rr(.8,1.5),rr(2,4.5),1],leafCol(S.leaf,1.25));});}
+  spots.forEach(p=>{for(let j=0,m=lv===2?ri(1,2):1;j<m;j++)BIO.put('drape',BIO.holdTo([p.x,p.y,p.z],[p.x+rr(-.8,.8),p.y+rr(0,.8),p.z+rr(-.8,.8)],(p.r||.1)+.3),   /* hung from its twig (2026-11-30: cut's verify, 1.3 to 5 m off); the same draws */qEuler(0,rr(0,TAU),0),[rr(.8,1.5),rr(2,4.5),1],leafCol(S.leaf,1.25));});}
  else{const fl=S.flower?spots.filter(()=>rng()<.3):[],lf=S.flower?spots.filter(p=>fl.indexOf(p)<0):spots;
   crownOn(S.item,lf,sz0,S.item==='lance'?.8:.62,()=>C(pick(S.leaf)),T,cy,ex,ey,lv===2?1.4:.9,st);
   if(fl.length)crownOn('blossom',fl,sz0*.8,.6,()=>vary(C(pick(S.flower)),.01,.05,.04),T,cy,ex,ey,lv===2?1.4:.9,st);}
@@ -239,7 +239,7 @@ B.willow=function(T,st,lv){const S=SP[T.sp],fam=S.bk,H=T.H,rb=T.rb;
   if(!okPts(pts))continue;st.limb+=BIO.tube(fam,pts,barkC(S),{seg:5,cap:true});all.push(...pts);
   const nv=lv===2?ri(14,20):6;
   for(let v=0;v<nv;v++){const i=ri(2,pts.length-1),p=pts[i],px=p.x+rr(-1.8,1.8),pz=p.z+rr(-1.8,1.8),gy=Y(px,pz),Lv=Math.max(1.5,(p.y-gy)*rr(.55,.95));
-   BIO.put('veil',[px,p.y+rr(0,1),pz],qEuler(0,rr(0,TAU),0),[rr(.45,.85),Lv*rr(.7,1),1],leafCol(S.leaf,1.2));st.veils++;}
+   BIO.put('veil',BIO.holdTo([p.x,p.y,p.z],[px,p.y+rr(0,1),pz],p.r+.5),qEuler(0,rr(0,TAU),0),[rr(.45,.85),Lv*rr(.7,1),1],leafCol(S.leaf,1.2));st.veils++;}   /* hung from its limb, as the other veils (2026-11-30: 1.5 to 6.5 m off) */
   // the lanterns: on strings from the limb, at various lengths, the lowest near head height
   const nl=lv===2?ri(7,12):3;
   for(let j=0;j<nl;j++){const i=ri(2,pts.length-1),p=pts[i],px=p.x+rr(-1.5,1.5),pz=p.z+rr(-1.5,1.5),gy=Y(px,pz),drop=Math.min(p.y-gy-1.2,rr(1.5,7));if(drop<.5)continue;

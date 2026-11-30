@@ -75,6 +75,12 @@ const J=(pts,parentR)=>(typeof NWBAY_LOOK!=='undefined'&&NWBAY_LOOK&&NWBAY_LOOK.
 const HOLD=()=>typeof NWBAY_LOOK!=='undefined'&&NWBAY_LOOK&&NWBAY_LOOK.holds&&typeof BIO.holdTo==='function';
 const holdB=(c,p)=>HOLD()?BIO.holdTo(c,p,.3):p;
 const holdC=(c,p,reach,list)=>{if(!HOLD())return p;if(!c&&list&&list.length){let bd=1e30;for(const q of list){const d=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);if(d<bd){bd=d;c=q;}}}return c?BIO.holdTo(c,p,reach):p;};
+// A CROWN HELD BY ITS STEMS (2026-11-30, Stage 8's verify: nwbay's prism, palmate, needle, fernleaf and cinder-pine clumps, read in place by
+// k-guilin and crater-drylands' edge too, stood up to a spot's whole spread off the bough, past the bake's seating reach): an item whose card
+// is drawn from its stems (BIO._stemHeld) is held within reach (about a fifth of its size) of the wood point it was scattered round, or of
+// the nearest of list (c null), on every page, so the bake seats it on the wood. The same draws; other items as before.
+const stemHold=(item,c,p,reach,list)=>{if(typeof BIO._stemHeld!=='function'||!BIO._stemHeld(BIO.defs[item])||!BIO.holdTo)return p;
+ if(!c&&list&&list.length){let bd=1e30;for(const q of list){const d=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);if(d<bd){bd=d;c=q;}}}return c?BIO.holdTo(c,p,reach):p;};
 // ---------------------------------------------------------------- polyline helpers (Girder's)
 function treeGrow(o,d,len,r0,r1,n,curve,wig){let sx=-d[2],sz=d[0];const sl=Math.hypot(sx,sz)||1;sx/=sl;sz/=sl;
  const w1=rr(-1,1)*wig,w2=rr(-1,1)*wig,pts=[];
@@ -168,7 +174,7 @@ B[0]=function(T,st,lv){const S=SP[T.sp],fam='bark0',H=T.H,rb=T.rb,ti=T.seed%6;
  const cy=T.y0+H*.84,ex=T.crownR,ey=H*.25,sz0=rr(7,10),nC=lv===2?1.8:1.1;let mine=0;
  spots.forEach(s=>{const cnt=Math.floor(nC)+(rng()<nC-Math.floor(nC)?1:0);
   for(let c=0;c<cnt;c++){const a=rr(0,TAU),d=s.s*Math.sqrt(rng()),x=s.p.x+Math.cos(a)*d,z=s.p.z+Math.sin(a)*d,y=s.p.y+rr(-.4,.4)*s.s;
-   if(!clear3(x,y,z,sz0*.5,sz0*.35))continue;const hq=holdC([s.p.x,s.p.y,s.p.z],[x,y,z],sz0*.25);clumpAt('prism',hq[0],hq[1],hq[2],sz0*rr(.85,1.2)*(s.tip?1.1:1),.6,C(pick(S.leaf)),T.x,cy,T.z,ex,ey,C(pick(S.leaf2)));st.clumps++;mine++;}});
+   if(!clear3(x,y,z,sz0*.5,sz0*.35))continue;const hq=stemHold('prism',[s.p.x,s.p.y,s.p.z],holdC([s.p.x,s.p.y,s.p.z],[x,y,z],sz0*.25),sz0*.17);clumpAt('prism',hq[0],hq[1],hq[2],sz0*rr(.85,1.2)*(s.tip?1.1:1),.6,C(pick(S.leaf)),T.x,cy,T.z,ex,ey,C(pick(S.leaf2)));st.clumps++;mine++;}});
  if(!mine){clumpAt('prism',T.x,T.y0+H*.9,T.z,sz0,.6,C(pick(S.leaf)),T.x,cy,T.z,ex,ey,C(pick(S.leaf2)));st.clumps++;}
  let spread=T.crownR;boughs.forEach(pts=>{const e=pts[pts.length-1];spread=Math.max(spread,Math.hypot(e.x-T.x,e.z-T.z)+8);});T.spread=spread;
  epiBole(T,rAt,st,lv,1.4);
@@ -196,7 +202,7 @@ B[1]=function(T,st,lv){const S=SP[T.sp],fam='bark3',H=T.H,rb=T.rb,ti=T.seed%3;
  const cy=T.y0+H*.9,ex=T.crownR,ey=H*.2,sz0=rr(6,9),nC=lv===2?1.5:1;let mine=0;
  spots.forEach(s=>{const cnt=Math.floor(nC)+(rng()<nC-Math.floor(nC)?1:0);
   for(let c=0;c<cnt;c++){const a=rr(0,TAU),d=s.s*Math.sqrt(rng()),x=s.p.x+Math.cos(a)*d,z=s.p.z+Math.sin(a)*d,y=s.p.y+rr(-.2,.5)*s.s;
-   if(!clear3(x,y,z,sz0*.5,sz0*.35))continue;clumpAt('palmate',x,y,z,sz0*rr(.85,1.2),.7,C(pick(S.leaf)),T.x,cy,T.z,ex,ey);st.clumps++;mine++;}});
+   if(!clear3(x,y,z,sz0*.5,sz0*.35))continue;const hq=stemHold('palmate',[s.p.x,s.p.y,s.p.z],[x,y,z],sz0*.17);clumpAt('palmate',hq[0],hq[1],hq[2],sz0*rr(.85,1.2),.7,C(pick(S.leaf)),T.x,cy,T.z,ex,ey);st.clumps++;mine++;}});
  if(!mine){clumpAt('palmate',T.x,T.y0+H*.93,T.z,sz0,.7,C(pick(S.leaf)),T.x,cy,T.z,ex,ey);st.clumps++;}
  if(lv===2)hangs.forEach(h=>{const Lp=rr(4,7);if(!clear3(h.x,h.y-Lp*.5,h.z,2,Lp*.5+1))return;BIO.put('pod',[h.x,h.y-h.r*.6,h.z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),Lp,bright(pick(PAL.pod),rr(.85,1.15)));st.pods++;});
  let spread=T.crownR;boughs.forEach(pts=>{const e=pts[pts.length-1];spread=Math.max(spread,Math.hypot(e.x-T.x,e.z-T.z)+7);});T.spread=spread;
@@ -269,7 +275,7 @@ B[3]=function(T,st,lv){const S=SP[T.sp],fam='bark6',H=T.H,rb=T.rb,ti=T.seed%3;
  const cy=T.y0+H*.8,ex=T.crownR,ey=H*.28,sz0=rr(6.5,9.5),nC=lv===2?1.9:1.1;let mine=0;
  spots.forEach(s=>{const cnt=Math.floor(nC)+(rng()<nC-Math.floor(nC)?1:0);
   for(let c=0;c<cnt;c++){const a=rr(0,TAU),d=s.s*Math.sqrt(rng()),x=s.p.x+Math.cos(a)*d,z=s.p.z+Math.sin(a)*d,y=s.p.y+rr(-.3,.4)*s.s;
-   if(!clear3(x,y,z,sz0*.5,sz0*.3))continue;clumpAt('needle',x,y,z,sz0*rr(.85,1.2)*(s.tip?1.1:1),.5,C(pick(S.leaf)),T.x,cy,T.z,ex,ey);st.clumps++;mine++;}});
+   if(!clear3(x,y,z,sz0*.5,sz0*.3))continue;const hq=stemHold('needle',[s.p.x,s.p.y,s.p.z],[x,y,z],sz0*.17);clumpAt('needle',hq[0],hq[1],hq[2],sz0*rr(.85,1.2)*(s.tip?1.1:1),.5,C(pick(S.leaf)),T.x,cy,T.z,ex,ey);st.clumps++;mine++;}});
  if(!mine){clumpAt('needle',T.x,T.y0+H*.9,T.z,sz0,.5,C(pick(S.leaf)),T.x,cy,T.z,ex,ey);st.clumps++;}
  let spread=T.crownR;boughs.forEach(pts=>{const e=pts[pts.length-1];spread=Math.max(spread,Math.hypot(e.x-T.x,e.z-T.z)+8);});T.spread=spread;
  epiBole(T,rAt,st,lv,1.2,.15,.7);
@@ -410,6 +416,7 @@ B[9]=function(T,st,lv){const S=SP[T.sp],fam='bark3',H=T.H,rb=T.rb,ti=T.seed%3,hc
   spots.push([e.x,e.y,e.z]);}
  const cy=top-R*.1,sz0=clamp(R*.3,2.2,4.6),ey=Math.max(3,R*.28);
  const leafAt=(x,y,z,s)=>{const fa=Math.atan2(z-T.z,x-T.x),inPatch=Math.cos(fa-flameA)>mix(.75,-.5,bloomK)&&rng()<.88;
+  [x,y,z]=stemHold('fernleaf',null,[x,y,z],s*.2,spots);   /* the disc's fill too: on its nearest bough end (after the patch's draw) */
   clumpAt('fernleaf',x,y,z,s,.32,inPatch?flame:hc,T.x,cy,T.z,R,ey);st.clumps++;
   if(inPatch&&lv===2){const c2=bright(vary(flame,.02,.06,.06),1.25);for(let b=0,m=ri(3,7);b<m;b++)BIO.put('bloom',holdB([x,y+s*.12,z],[x+rr(-1,1)*s*.5,y+rr(.1,.7)*s*.4,z+rr(-1,1)*s*.5]),qEuler(rr(-.4,.4),rr(0,TAU),rr(-.4,.4)),rr(.3,.55),c2);st.blooms++;}};
  spots.forEach(p=>{for(let c=0,m=lv===2?2:1;c<m;c++){const a=rr(0,TAU),d=sz0*.5*rng();leafAt(p[0]+Math.cos(a)*d,Math.min(top,p[1]+rr(0,1)),p[2]+Math.sin(a)*d,sz0*rr(.85,1.2));}});
@@ -437,7 +444,7 @@ B[10]=function(T,st,lv){const S=SP[T.sp],fam='bark7',H=T.H,rb=T.rb,ti=T.seed%3,h
  const sz0=clamp(R*.3,1.4,3.2),cy=crownTop-2,ex=R,ey=Math.max(2,R*.3);
  spots.forEach(s=>{for(let c=0,n=lv===2?2:1;c<n;c++){const a=rr(0,TAU),d=s.s*Math.sqrt(rng()),x=s.p.x+Math.cos(a)*d,z=s.p.z+Math.sin(a)*d,dl=((x-T.x)*lee[0]+(z-T.z)*lee[1])/R;
   const ymax=crownTop-H*.3*(1-clamp(dl,-1,1))*.5,y=Math.min(s.p.y+rr(0,.8),ymax);   // sheared: lower to windward
-  clumpAt('cneedle',x,y,z,sz0*rr(.8,1.2)*(s.t?1.15:1),.35,hc,T.x,cy,T.z,ex,ey);st.clumps++;}});
+  const hq=stemHold('cneedle',[s.p.x,s.p.y,s.p.z],[x,y,z],sz0*.16);clumpAt('cneedle',hq[0],hq[1],hq[2],sz0*rr(.8,1.2)*(s.t?1.15:1),.35,hc,T.x,cy,T.z,ex,ey);st.clumps++;}});
  if(!spots.length){clumpAt('cneedle',top.x,top.y,top.z,sz0,.4,hc,T.x,cy,T.z,ex,ey);st.clumps++;}
  if(lv===2&&rng()<.5){const a=rr(0,TAU);BIO.put('mossmat',[T.x+Math.cos(a)*rb,T.y0+rr(.3,1.5),T.z+Math.sin(a)*rb],qUp([Math.cos(a),.3,Math.sin(a)]),rr(.6,1.2),bright(vary(pick(PAL.moss),.03,.1,.06),.9));}
  T.spread=R*1.1;if(lv===2)reg(T,S,R*1.1);};
@@ -566,7 +573,7 @@ B[18]=function(T,st,lv){const S=SP[T.sp],fam='bark2',H=T.H,rb=T.rb,ti=T.seed%3,h
   for(let s=2;s<=4;s++){if(lv===2&&s>2&&rng()<.6){const p=pts[s],a2=a+rr(-1,1),l2=len*rr(.25,.4),e=[p.x+Math.cos(a2)*l2,p.y+rr(.3,1.2),p.z+Math.sin(a2)*l2];BIO.beam('rod',[p.x,p.y,p.z],e,p.r*.6,.06,rodCol(S,k));spots.push({p:{x:e[0],y:e[1],z:e[2]},s:l2*.4});}
    spots.push({p:pts[s],s:len*.18});}}
  const cy=T.y0+hC,lc=S.leaf,sz=clamp(T.crownR*.28,2,4);
- spots.forEach(s=>{if(rng()<.35)return;clumpAt('palmate',s.p.x+rr(-.5,.5),s.p.y+rr(0,.8),s.p.z+rr(-.5,.5),sz*rr(.7,1.1),.45,C(pick(lc)),T.x,cy,T.z,T.crownR,H*.08);st.clumps++;});
+ spots.forEach(s=>{if(rng()<.35)return;const hq=stemHold('palmate',[s.p.x,s.p.y,s.p.z],[s.p.x+rr(-.5,.5),s.p.y+rr(0,.8),s.p.z+rr(-.5,.5)],sz*.14);clumpAt('palmate',hq[0],hq[1],hq[2],sz*rr(.7,1.1),.45,C(pick(lc)),T.x,cy,T.z,T.crownR,H*.08);st.clumps++;});
  if(lv===2)spots.forEach(s=>{if(rng()<.85)return;BIO.put('pod',[s.p.x,s.p.y-.3,s.p.z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),rr(1.2,2),bright(pick(PAL.pod),rr(.7,.9)));st.pods++;});
  T.spread=T.crownR*1.1;reg(T,S);};
 // 19 the TRAVELLER'S FAN (new; Ravenala): a straight ringed grey stem and, at its top, ONE flat fan of long-stalked
