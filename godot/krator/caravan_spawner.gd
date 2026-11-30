@@ -580,6 +580,49 @@ static func apply_slot_visibility(root: Node3D, active_slots: Array) -> void:
 			n3.visible = wanted.has(n3.name)
 
 
+static var _fauna_clip_libs := {}
+
+
+## the animal's clips more (godot/tools/fauna_clips.py: data/vehicles/fauna_clips/<node>.glb, retargeted from Mesh2Motion's
+## CC0 horse) as the library "m2m": m2m/eat, m2m/sleep, m2m/idle_stand, m2m/couch, m2m/couched, m2m/rise. Absent: nothing
+func _add_fauna_clips(ap: AnimationPlayer, node_name: String) -> void:
+	var path := "res://data/vehicles/fauna_clips/%s.glb" % node_name
+	if ap.has_animation_library("m2m") or not FileAccess.file_exists(path):
+		return
+	# where the animal's own tracks point ("<skeleton path>:<bone>"): the new ones point there too
+	var prefix := ""
+	for nm in ap.get_animation_list():
+		var a0 := ap.get_animation(nm)
+		if a0.get_track_count() > 0 and String(a0.track_get_path(0)).contains(":"):
+			prefix = String(a0.track_get_path(0)).get_slice(":", 0)
+			break
+	if prefix == "":
+		return
+	var key := path + "|" + prefix
+	if not _fauna_clip_libs.has(key):
+		var doc := GLTFDocument.new()
+		var st := GLTFState.new()
+		if doc.append_from_file(path, st) != OK:
+			return
+		var scene := doc.generate_scene(st)
+		var lib := AnimationLibrary.new()
+		var src: AnimationPlayer = scene.find_child("AnimationPlayer", true, false)
+		if src != null:
+			for lib_name in src.get_animation_library_list():
+				var from := src.get_animation_library(lib_name)
+				for nm in from.get_animation_list():
+					var b := from.get_animation(nm).duplicate(true) as Animation
+					for ti in range(b.get_track_count()):
+						var tp := String(b.track_get_path(ti))
+						var bone := tp.get_slice(":", 1) if tp.contains(":") else tp.get_file()
+						b.track_set_path(ti, NodePath(prefix + ":" + bone))
+					b.loop_mode = Animation.LOOP_LINEAR if String(nm) in ["eat", "sleep", "idle_stand", "couched"] else Animation.LOOP_NONE
+					lib.add_animation(nm, b)
+		scene.free()
+		_fauna_clip_libs[key] = lib
+	ap.add_animation_library("m2m", _fauna_clip_libs[key] as AnimationLibrary)
+
+
 func spawn_fauna(species_key: String, active_slots: Array = []) -> Dictionary:
 	if not FAUNA_SPECS.has(species_key):
 		push_warning("KratorCaravanSpawner: unknown fauna species '%s'" % species_key)
@@ -602,6 +645,7 @@ func spawn_fauna(species_key: String, active_slots: Array = []) -> Dictionary:
 	if not aps.is_empty():
 		ap = aps[0] as AnimationPlayer
 		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		_add_fauna_clips(ap, str(fspec["node_name"]))
 
 	var hitch := root.find_child("HitchSocket", true, false) as Node3D
 	var idle_clip := str(fspec.get("idle_clip", "idle_graze"))

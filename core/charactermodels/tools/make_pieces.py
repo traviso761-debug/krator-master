@@ -42,7 +42,7 @@ CANON = os.path.join(ROOT, 'core', 'charactermodels', 'donors', 'styv.glb')
 
 NAME_MAP = {'Spine02': 'Spine', 'Spine01': 'Spine1', 'neck': 'Neck', 'head_end': 'HeadTop_End'}
 # the Unreal-style mannequin Quaternius's Universal Animation Libraries use (CC0 clips, data/clips.json 'ual')
-NAME_MAP.update({'pelvis': 'Hips', 'spine_01': 'Spine', 'spine_02': 'Spine1', 'spine_03': 'Spine2', 'neck_01': 'Neck'})
+NAME_MAP.update({'pelvis': 'Hips', 'spine_01': 'Spine', 'spine_02': 'Spine1', 'spine_03': 'Spine2', 'neck_01': 'Neck', 'head': 'Head'})   # 'head': Mesh2Motion's rig (donors/anims/m2m, CC0)
 for _s, _S in (('l', 'Left'), ('r', 'Right')):
     NAME_MAP.update({'clavicle_' + _s: _S + 'Shoulder', 'upperarm_' + _s: _S + 'Arm', 'lowerarm_' + _s: _S + 'ForeArm',
                      'hand_' + _s: _S + 'Hand', 'thigh_' + _s: _S + 'UpLeg', 'calf_' + _s: _S + 'Leg',
