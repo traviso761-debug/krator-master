@@ -87,24 +87,55 @@ static func pressure_at_elev(elev_m: float) -> float:
 	return clampf(1.60 * exp(-elev_m / 8000.0), 0.02, 2.20)
 
 
-func temp_at_px(px: float, py: float, elev_m: float, weather_id: String = "clear", hour: float = 14.0) -> float:
+## THE SEASON (2026-11-30, the owner: "Yes, add it", from Esper's heat: settlements/esper/PLAN.md section 6). The
+## Bowl tune's year: year day = (clock day + YEAR_DAY0 259) mod 365 (core/region/data/shumar-tune.js clockDay), its hottest
+## weeks the tune's `deadheat` window (year days 20-70). A cosine of SEASON_AMP about the raster's base, peaking mid-window.
+## Godot-native Esper (godot/esper/es_climate.gd) reads these same functions, so the town and the region agree.
+const SEASON_AMP := 9.0
+const SEASON_PEAK_YD := 45.0
+const YEAR_DAY0 := 259
+const DIURNAL_AMP := 6.5
+
+
+static func year_day(day: float) -> float:
+	return fposmod(floor(day) + YEAR_DAY0, 365.0)
+
+
+static func season_c(day: float) -> float:
+	return SEASON_AMP * cos(TAU * (year_day(day) - SEASON_PEAK_YD) / 365.0)
+
+
+static func diurnal_c(hour: float) -> float:
+	return -cos((hour - 3.0) / 24.0 * TAU) * DIURNAL_AMP
+
+
+## a weather's shift on the season's air. The dead heat was +14 on the base and stands for high summer: with the season in,
+## it lifts by 14 less what the season already gives (never under 5), so the Bowl floor's high-summer dead heat is the same
+## +47 degC as before and a winter heat wave is still a heat wave
+static func weather_shift_c(weather_id: String, season: float) -> float:
+	match weather_id:
+		"deadheat":
+			return maxf(5.0, 14.0 - maxf(0.0, season))
+		"gale":
+			return -14.0
+		"whiteout":
+			return -18.0
+		"dust":
+			return 4.0
+	return 0.0
+
+
+## the air at a map px. `day` (the clock's day, minute / 1440) adds the season; without it (NAN, the old callers) the
+## season is left out as before
+func temp_at_px(px: float, py: float, elev_m: float, weather_id: String = "clear", hour: float = 14.0, day: float = NAN) -> float:
 	var base := 16.0 - (elev_m - 1500.0) * 0.0062
 	if _temp_img != null:
 		var ix := clampi(int(round(px - _box_x0)), 0, _temp_img.get_width() - 1)
 		var iz := clampi(int(round(py - _box_y0)), 0, _temp_img.get_height() - 1)
 		base = _temp_img.get_pixel(ix, iz).r * 255.0 - 90.0
-	# Diurnal + weather shifts (deadheat pushes the Bowl floor past +47 degC; God-Bore & whiteout plunge passes below -18 degC)
-	var diur := -cos((hour - 3.0) / 24.0 * TAU) * 6.5
-	var w_shift := 0.0
-	if weather_id == "deadheat":
-		w_shift = 14.0
-	elif weather_id == "gale":
-		w_shift = -14.0
-	elif weather_id == "whiteout":
-		w_shift = -18.0
-	elif weather_id == "dust":
-		w_shift = 4.0
-	return base + diur + w_shift
+	# Diurnal + season + weather (deadheat pushes the Bowl floor past +47 degC; God-Bore & whiteout plunge passes below -18 degC)
+	var season := season_c(day) if is_finite(day) else 0.0
+	return base + season + diurnal_c(hour) + weather_shift_c(weather_id, season)
 
 
 # Pure hazard evaluation at `(px, py, elev_m)` for both the HUD and headless Godot tests (`catch_bowl_test.gd`).

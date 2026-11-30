@@ -1361,7 +1361,7 @@ func _inspect_at(screen_pos: Vector2) -> String:
 	var lfam := String(lforms[g_id]) if g_id < lforms.size() else "none"
 	var wid := String(fx._kind) if (fx != null and "_kind" in fx) else "clear"
 	var hr := fposmod(minute / 60.0, 24.0)
-	var tc := network.temp_at_px(px, pz, p.y, wid, hr) if network != null else _temp_c[idx]
+	var tc := network.temp_at_px(px, pz, p.y, wid, hr, minute / 1440.0) if network != null else _temp_c[idx]
 	var hz := KratorCatchBowlNetwork.evaluate_hazards(meta, px, pz, p.y, tc, wid, float(fx._now().get("wind", 1.0)) if fx != null else 1.0)
 
 	var biome := "Hyper-arid Desert Basin"
@@ -1877,7 +1877,7 @@ func _sync_ui_telemetry() -> void:
 	var rmm := _rain_mm[iz * _nx + ix] if _rain_mm.size() == _nx * _nz else 35.0
 	var n := fx._now()
 	var wid := String(fx._kind) if "_kind" in fx else "clear"
-	var tc := network.temp_at_px(float(px), float(pz), g, wid, hr) if network != null else 22.0
+	var tc := network.temp_at_px(float(px), float(pz), g, wid, hr, minute / 1440.0) if network != null else 22.0
 	var hz := KratorCatchBowlNetwork.evaluate_hazards(meta, float(px), float(pz), g, tc, wid, float(n["wind"]))
 	var doses: Dictionary = hz["doses"]
 	var dparts := PackedStringArray()

@@ -1,14 +1,12 @@
 extends RefCounted
 ## Esper's air and how hot a place feels (settlements/esper/PLAN.md section 6, "Heat"). Plain arithmetic, no nodes.
 ##
-## THE AIR: the region's own temperature where the town stands, so the town and the region host agree:
-##   base      res://data/catch-bowl/temp.png at Esper's px (catch_bowl_network.gd temp_at_px's base: r * 255 - 90 degC)
-##   day       the region's swing, -cos((hour - 3) / 24 * TAU) * 6.5 (the same expression)
-##   weather   the region's shifts (deadheat +14, dust +4, gale -14, whiteout -18)
-##   season    ESPER'S OWN TERM, which the region host does not have yet: SEASON_AMP * cos(TAU * (yd - SEASON_PEAK) / 365),
-##             yd the Bowl tune's year day ((clock day + yearDay0 259) mod 365, core/region/data/shumar-tune.js clockDay),
-##             peaking at the middle of the tune's `deadheat` window (year days 20-70). Without it Esper's 20 degC mean and
-##             the 6.5 degC swing never make anyone hot or cold.
+## THE AIR: the region host's own temperature where the town stands (krator/catch_bowl_network.gd temp_at_px, whose
+## season, day swing and weather functions this calls), so the town and the region read one air:
+##   base      res://data/catch-bowl/temp.png at Esper's px (r * 255 - 90 degC)
+##   season    ±9 degC on the Bowl tune's year day, peaking mid-`deadheat` (KratorCatchBowlNetwork.season_c)
+##   day       -cos((hour - 3) / 24 * TAU) * 6.5 (diurnal_c)
+##   weather   dust +4, gale -14, whiteout -18; deadheat 14 less what the season already gives, never under 5 (weather_shift_c)
 ## THE FELT TEMPERATURE at a spot, by its exposure:
 ##   sun       the air plus the sun's load (up to +9 degC at noon on a clear day)
 ##   shade     the air plus a little (+1.5 at noon): the loggias, the palms, a gate passage
@@ -19,15 +17,10 @@ extends RefCounted
 ## THE BODY: heat in -1 (cold) .. +1 (hot), moving toward where the felt temperature sits against the comfort band
 ## (COMFORT_LO..COMFORT_HI), at RATE an hour per 10 degC outside it; inside the band it relaxes to 0.
 
-const SEASON_AMP := 9.0
-const SEASON_PEAK := 45.0          # the tune's deadheat window [20, 70]: its middle
-const YEAR_DAY0 := 259
-const DIURNAL := 6.5
 const COMFORT_LO := 14.0           # the Bowl's people: used to the heat, wrapped against the night
 const COMFORT_HI := 31.0
 const RATE := 0.9                  # heat units an hour per 10 degC outside the band
 const RELAX := 0.8                 # back toward 0 an hour inside the band
-const WEATHER_SHIFT := {"deadheat": 14.0, "dust": 4.0, "gale": -14.0, "whiteout": -18.0}
 
 var base_c := 20.0
 var weather := "clear"
@@ -48,16 +41,19 @@ func load_region(px: float, py: float) -> bool:
 	return true
 
 
+## the season, the day's swing and the weather are the region host's own functions (krator/catch_bowl_network.gd), so the
+## town and the region read one air
 func year_day(day: float) -> float:
-	return fposmod(floor(day) + YEAR_DAY0, 365.0)
+	return KratorCatchBowlNetwork.year_day(day)
 
 
 func day_mean_c(day: float) -> float:
-	return base_c + SEASON_AMP * cos(TAU * (year_day(day) - SEASON_PEAK) / 365.0) + float(WEATHER_SHIFT.get(weather, 0.0))
+	var season: float = KratorCatchBowlNetwork.season_c(day)
+	return base_c + season + KratorCatchBowlNetwork.weather_shift_c(weather, season)
 
 
 func air_c(day: float, hour: float) -> float:
-	return day_mean_c(day) - cos((hour - 3.0) / 24.0 * TAU) * DIURNAL
+	return day_mean_c(day) + KratorCatchBowlNetwork.diurnal_c(hour)
 
 
 ## the sun's weight at an hour (0 at night, 1 at noon): a plain day arc from 06 to 18

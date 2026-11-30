@@ -198,9 +198,11 @@ left; dev tools and eventually game menus upper left + right").
 *The air* (`godot/esper/es_climate.gd`):
 - the region's own temperature where the town stands: `catch-bowl/temp.png`, the same base, day swing and weather
   shifts as `catch_bowl_network.temp_at_px`, so the town and the region agree. Esper's base is 20.0 °C;
-- plus a season term the region host does not have yet: ±9 °C on the Bowl tune's year day, peaking mid-`deadheat`
-  (clock day = year day − 259). Without it Esper is never hot or cold enough to matter. **The region host could take
-  the same term:** a follow-up for `catch_bowl_network`.
+- plus a season term: ±9 °C on the Bowl tune's year day, peaking mid-`deadheat` (clock day = year day − 259).
+  Without it Esper is never hot or cold enough to matter. **The region host has it too** (2026-11-30, the owner: "Yes,
+  add it"): `KratorCatchBowlNetwork.season_c`, `diurnal_c` and `weather_shift_c` are static functions, `temp_at_px`
+  takes the clock's day, and `es_climate.gd` calls the same three. The dead heat is now 14 °C less what the season
+  already gives (never under 5), so the Bowl floor's high-summer dead heat stays +47 °C.
 
 *How hot a spot feels*, by its exposure:
 
