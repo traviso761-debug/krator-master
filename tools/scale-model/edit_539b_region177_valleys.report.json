@@ -1,0 +1,143 @@
+{
+ "edit": "5.1 edit 39b: more valleys in Region 177",
+ "date": "2026-11-29",
+ "branches": {
+  "Tarn-Foot east": {
+   "junction_px": [
+    259,
+    884
+   ],
+   "floor_m": [
+    2962,
+    3600
+   ],
+   "km": 88
+  },
+  "Paternoster east": {
+   "junction_px": [
+    263,
+    910
+   ],
+   "floor_m": [
+    3222,
+    3900
+   ],
+   "km": 93
+  },
+  "Larch-Fen east": {
+   "junction_px": [
+    277,
+    940
+   ],
+   "floor_m": [
+    3502,
+    4200
+   ],
+   "km": 79
+  },
+  "Moraine east": {
+   "junction_px": [
+    265,
+    984
+   ],
+   "floor_m": [
+    4013,
+    4500
+   ],
+   "km": 111
+  },
+  "Cirque east": {
+   "junction_px": [
+    288,
+    1009
+   ],
+   "floor_m": [
+    4486,
+    4900
+   ],
+   "km": 91
+  },
+  "Veil-Foot west": {
+   "junction_px": [
+    259,
+    896
+   ],
+   "floor_m": [
+    3080,
+    4000
+   ],
+   "km": 93
+  },
+  "Moraine west": {
+   "junction_px": [
+    273,
+    951
+   ],
+   "floor_m": [
+    3615,
+    4400
+   ],
+   "km": 91
+  },
+  "Krummholz west": {
+   "junction_px": [
+    272,
+    1024
+   ],
+   "floor_m": [
+    4722,
+    4900
+   ],
+   "km": 57
+  }
+ },
+ "land_moved_cells": 7362,
+ "cut_m": {
+  "p50": 274,
+  "p90": 2867,
+  "max": 6174
+ },
+ "floor_m_p5_p50_p95": [
+  3338,
+  4489,
+  5845
+ ],
+ "rivers_kept_downhill": [
+  "r574"
+ ],
+ "reclimate": {
+  "cells": 6241,
+  "class_changed": 2837,
+  "rain_mean_before_mm": 375.0,
+  "rain_mean_after_mm": 471.0,
+  "classes_now": {
+   "BSk": 10,
+   "Csa": 1,
+   "Dsa": 2,
+   "Dsb": 109,
+   "Dsc": 270,
+   "Dfa": 2,
+   "Dfb": 474,
+   "Dfc": 909,
+   "ET": 2686,
+   "EF": 934,
+   "HT": 374,
+   "HF": 470
+  },
+  "airless_cells_given_air": 2408,
+  "class_O_let_go": 992
+ },
+ "floor_classes": {
+  "BSk": 1,
+  "Csa": 1,
+  "Dsa": 2,
+  "Dsb": 65,
+  "Dsc": 104,
+  "Dfa": 1,
+  "Dfb": 280,
+  "Dfc": 456,
+  "ET": 453,
+  "EF": 65,
+  "HT": 9
+ }
+}
