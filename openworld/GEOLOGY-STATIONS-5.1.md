@@ -25,7 +25,7 @@ showcase stations, numbered here.
 | 3 | Almua Skarn-Marble Harbour Cliffs | swbay | about 734,998 | built | today's ground |
 | 4 | Steampits Boiling Bay Phreatic Cove | geyser | about 884,716 | built | today's ground |
 | 5 | Kautoa Low Carbonate Coral-Bench Atoll | ringisles | about 964,725 | built | the reshaping's Ring Sea benches and shoals |
-| 6 | Tiguantin Cloud-Terraces & Entombed First Monastery Tube | nhighlands | about 1138,858 | built | today's ground |
+| 6 | Tiguantin Cloud-Terraces & Entombed First Monastery Tube | ehighlands (station 7; nhighlands until 2026-11-29) | about 1138,858 | built | today's ground |
 | 7 | Korona Silkhead Gorge & Hoar-Table Rim | korona | 1096,526 (or 1179,578) | built | the domes already on the map (scale model edit 2, d6c00c3e0) |
 | 8 | Firebliss Obsidian Pancake Dome | firebliss | 175,1335 | built | the domes already on the map (edit 2); the reshaping keeps one dome at 175,1335 |
 | 9 | Rift-Rim Footwall Scarp & Opal Valley Cuts | riftrim | 624,1618 | built | the reshaping's planar fault facets |
@@ -62,8 +62,9 @@ KNOWN_ISSUES for the scale-model queue. Commit on your own branch and push it; o
 1. **Station 4, Steampits Boiling Bay phreatic cove** (`biomes/geyser`). Spec: `biomes/geyser/PLAN-STATIONS.md`, "Showcase
    Station #4". Site about 884,716. A low skiff-level camera offshore looking NNW into a crescent phreatic explosion cove,
    silica plumes. A new station of the geyser kit.
-2. **Station 6, Tiguantin cloud-terraces and the entombed First Monastery tube** (`biomes/nhighlands`). Spec:
-   `biomes/nhighlands/PLAN-STATIONS.md`, "Showcase Station #6". Site about 1138,858. A new station of the nhighlands kit.
+2. **Station 6, Tiguantin cloud-terraces and the entombed First Monastery tube** (`biomes/nhighlands` as built; moved to `biomes/ehighlands`
+   `--station tiguantin`, its station 7, on 2026-11-29: the site is 710 km outside the n highlands polygon and 43.8 km inside e highlands). Spec:
+   `biomes/nhighlands/PLAN-STATIONS.md`, "Showcase Station #6" (the build: `biomes/ehighlands/PLAN-STATIONS.md`, "Station 7"). Site about 1138,858.
 3. **Station 7, Korona Silkhead Gorge and the hoar-table rim** (`biomes/korona`). Spec: `biomes/korona/PLAN.md`, "Showcase
    Station #7", and NOTES.md (1096,526: the tepui quartzite rim over the trench; the SE moat dome at 1179,578). Korona's
    domes are on the map already (edit 2). The contact-marble and obsidian-pancake recipes where the spec names them.
@@ -91,7 +92,7 @@ owed**) and merged here.
 |---|---|---|
 | 3 | `biomes/swbay/dist/swbay-skarn.html` | **Done.** swbay gained stations (the bay's page byte-identical). Re-sited at exactly 734,998 with the land raised, as in nwbay (owner, 2026-11-17): fossil sea cliffs over raised platforms, the +34 m raised wave-cut bench; the Throne's plume NNE where the map puts it. 25 asserts pass. |
 | 4 | `biomes/geyser/dist/geyser-cove.html` (the kit's station 7) | **Done (GPU-verified 2026-11-17, `--assert --all-views`, 15 views).** Raised ~56 m carbonate-shelf rim so the bluffs read over the hyperjungle; kit-wide pressure-dependent boiling (`GEYSER.boilAt`, ~119.4 °C at 1.93 atm, 88.0 °C at 0.64 atm); 4 moored Hykkousoi/Islander pirate craft (`kits/ringsea`, `CLASH onerror` fixed in `build.py`); all 7 geyser pages rebuilt; `KHORIZON` filter and sampler budget fixed (`84`/`85`/`88`, 15 samplers max, `KSHADOW` attached, 96-152 draw calls). |
-| 6 | `biomes/nhighlands/dist/nhighlands-tiguantin.html` | **Done (GPU-verified 2026-11-17, `--assert --all-views`, 16 views).** Fixed winch windlass/drum/rope `z` indexing (`wd[2]`), snapped 1.67 m `PATCH` nodes to stream edge and skylight lip (`88t`), cleaned colons/apostrophes from view/check names (`98`); 179-275 draw calls, 6.79M drawn / 8.69M scene tris, 12 samplers, `core/ruins` and export profile 9/9 passing. |
+| 6 | `biomes/ehighlands/dist/ehighlands-tiguantin.html` (was `biomes/nhighlands/dist/nhighlands-tiguantin.html`; moved 2026-11-29, `biomes/ehighlands/PLAN-STATIONS.md` "Station 7") | **Done (GPU-verified 2026-11-17, `--assert --all-views`, 16 views; on nhighlands).** Fixed winch windlass/drum/rope `z` indexing (`wd[2]`), snapped 1.67 m `PATCH` nodes to stream edge and skylight lip (`88t`), cleaned colons/apostrophes from view/check names (`98`); 179-275 draw calls, 6.79M drawn / 8.69M scene tris, 12 samplers, `core/ruins` and export profile 9/9 passing. |
 | 7 | `biomes/korona/dist/korona-silkhead.html` | **Done (GPU-verified 2026-11-17, `--assert --all-views`, 12 views).** Added `31b-core-leafset.js` to `station.json` (`check_assembly` clean); carries edit 8's dome metadata (`pancake_dome`, `rhyolite_obsidian`, `near` dome 2); 130-153 draw calls, 3.49-4.14M tris drawn, 13 samplers, export profile 9/9 passing. |
 | 8 | `biomes/firebliss/dist/firebliss-glass.html` | **Done (GPU-verified 2026-11-17 on 16-unit `arc`, `--assert --all-views`, 14 views).** Reads edit 8's `DATA.domes` when present (`model_site.py`, fallback in `station.json`); split `KSTRATA` `obsidian-pancake` cliff (`aRock > 0.05`) onto companion `MAT_WALL` (`84s`) and fixed `89z` `KHORIZON` filter so both ground and cliff link at 15 samplers max on 16-unit hardware; moved `On the carapace` camera onto the stage's ogive crest; all 5 firebliss pages rebuilt; 29-32 draw calls, 16.30M drawn / 14.11M BIO tris, export profile PASS. |
 | 11 | `biomes/copperglacier/dist/copperglacier-azurite.html` | **Done** (asserts pass; the harness's universal asserts and shots cut off by restarts). `rock.azurite` owed (`core/materials/PROMPTS-NEEDED.md` section 63). |

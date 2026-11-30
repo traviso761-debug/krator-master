@@ -305,8 +305,8 @@
    "sha256": "587b790123cfac84f32643f7e71d963c85625ec4c73972ad4941d6826203f691"
   },
   "biomes/ehighlands/dist/ehighlands-lesser.html": {
-   "bytes": 2899949,
-   "sha256": "548c0aefa99a6ce7a6482e9ac9bdbd0de81427c67663586b64d60103e0deccc9"
+   "bytes": 2466100,
+   "sha256": "1286cf0739dcd5fa30ec041c4ef344b6eb0fa18294aaaaa20afe23d5dd7a516d"
   },
   "biomes/ehighlands/dist/ehighlands-mixed.html": {
    "bytes": 4164406,
@@ -315,6 +315,10 @@
   "biomes/ehighlands/dist/ehighlands-montane.html": {
    "bytes": 3526844,
    "sha256": "c719c89be8c4025602e068c98bd6cdd5bc4b860ed1d9a69f97d4cf7cdb42f270"
+  },
+  "biomes/ehighlands/dist/ehighlands-tiguantin.html": {
+   "bytes": 5229445,
+   "sha256": "89fd28acf8ce1efaa5c465ce1298fa55984d5f5661676cc10c63615e0cdac641"
   },
   "biomes/ehighlands/dist/ehighlands-treeline.html": {
    "bytes": 3858372,
@@ -723,10 +727,6 @@
   "biomes/nhighlands/dist/nhighlands-montane.html": {
    "bytes": 8150503,
    "sha256": "ac8e496248f7d14cfe332e7418e1e3ef05b6533e853ba710a7d11744ae22e6e7"
-  },
-  "biomes/nhighlands/dist/nhighlands-tiguantin.html": {
-   "bytes": 10768601,
-   "sha256": "d2ef4ee871fff6019db2f8831c00bff6ba9d3e85604fcdd95c356ba2369a2ca4"
   },
   "biomes/nhighlands/dist/nhighlands.html": {
    "bytes": 8694255,
@@ -1215,6 +1215,26 @@
   "biomes/twins/dist/twins.html": {
    "bytes": 2311663,
    "sha256": "a0c8165a4ad1c8121fa205b6dcfbd903851729b35c9b70227bf427526f2a8ef5"
+  },
+  "biomes/veiledmountains/dist/veiledmountains-gorge.html": {
+   "bytes": 1934737,
+   "sha256": "6e13952596952f8a60d646249efc3e821886128c68d8359f06d0766d8d75a112"
+  },
+  "biomes/veiledmountains/dist/veiledmountains-kanopi.html": {
+   "bytes": 1934725,
+   "sha256": "c4cbaac3e5f143e0a521ce7ab453f431c9bdc785f58df79cebabd11c454abd08"
+  },
+  "biomes/veiledmountains/dist/veiledmountains-southvale.html": {
+   "bytes": 1934817,
+   "sha256": "234637f0c297be58377babf0c93b7e2e3f783c5753e7af4b02626b5fa22a0d74"
+  },
+  "biomes/veiledmountains/dist/veiledmountains-veilpass.html": {
+   "bytes": 1934738,
+   "sha256": "c05ba8d3c7decb1367bb50d37bf61d97abfac3c80e7bd622a262cad9ed2a767b"
+  },
+  "biomes/veiledmountains/dist/veiledmountains.html": {
+   "bytes": 1934746,
+   "sha256": "3c8ecf7e724eae863167ddbee4fc7f89e38d9fafbf2bc624596c8984ee14dfbf"
   },
   "biomes/wouterwall/dist/wouterwall-edge.html": {
    "bytes": 1666229,

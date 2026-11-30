@@ -33,7 +33,9 @@
       `chaparral`, `lush`, `fell`, `scree`, `snowbed`) were named in `materials.json` but never packed (that turn had no library images), so their
       KGROUND layers drew untextured. Re-packed (`pack.py`: every older file the same bytes); montane, foothills and alpine rebuilt and GPU-verified
       (`--assert --all-views`, `KRATOR_GL=gpu`); station 1 and the bogs name none of them and are unchanged.
-- [ ] **Station 6, the Tiguantin cloud-terraces (2026-11-16; GPU-verified 2026-11-17): what is approximate and for the scale-model queue** (`PLAN-STATIONS.md`,
+- [x] **Moved to `biomes/ehighlands` on 2026-11-29** (its station 7, `--station tiguantin`; the open items below went with it to
+      `biomes/ehighlands/KNOWN_ISSUES.md`, "Station 7"). Kept here as the record of its first build.
+      **Station 6, the Tiguantin cloud-terraces (2026-11-16; GPU-verified 2026-11-17): what is approximate and for the scale-model queue** (`PLAN-STATIONS.md`,
       "Showcase Station #6, as built"; branch `worktree-agent-a2e5b7deffd2170b1`).
       - **GPU-verified 2026-11-17** (`KRATOR_GL=gpu` `verify.py dist/nhighlands-tiguantin.html --assert --all-views`, lane `rtx`): **all 16 views pass, exit 0 `OK`**
         (179-275 draw calls, 6.79 M triangles drawn at the spur / 8.69 M scene triangles, max samplers 12, export profile 9/9 over the gully's box, core/ruins

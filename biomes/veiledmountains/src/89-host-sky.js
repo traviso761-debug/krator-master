@@ -2,7 +2,7 @@
 // ATMOS.skyBiome (which automatically runs ATMOS.cloudShadeScene on every lit material!) at exact Scale-Model 5.1 pixel
 // shifted by (-272, -330) to the 1549x1393 sky frame:
 //   hall:      (252, 668) -> (-20, 338), 1.21 atm    veilpass:  (278, 842) -> (  6, 512), 1.05 atm
-//   gorge:     (214, 742) -> (-58, 412), 1.18 atm    southvale: (228, 948) -> (-44, 618), 1.14 atm
+//   gorge:     (214, 742) -> (-58, 412), 1.18 atm    southvale: (210, 940) -> (-62, 610), 1.14 atm
 //   kanopi:    (242, 752) -> (-30, 422), 1.17 atm
 const SKY=ATMOS.skyBiome({
  renderer:renderer,camera:camera,scene:scene,sun:sun,

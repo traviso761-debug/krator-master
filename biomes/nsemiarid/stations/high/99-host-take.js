@@ -6,7 +6,7 @@
 //   by height            the oak scrub lowest, the park above it, the bristlecones highest
 //   the snowbeds         on the high shaded faces, nothing rooted on them
 //   the tarns held       each tarn's shore over its level all round (core/water)
-//   the step             a sandstone ledge across the flank, its talus banked at its foot (KRELIEF.scarp)
+//   the step             a basalt rimrock ledge across the flank, its talus banked at its foot (KRELIEF.scarp)
 const H2=NSEMIARID.HIGH;
 const nearST=(key,x,z,pred)=>{let b=null,bd=1e9;for(const T of STATION_TREES){if(T.key!==key||!T.hero||(pred&&!pred(T)))continue;const d=Math.hypot(T.x-x,T.z-z);if(d<bd){bd=d;b=T;}}
  return b||{x,z,y0:gh(x,z),H:8,crownR:4};};
@@ -33,9 +33,9 @@ const VIEWS={
  'Fir and aspen in a draw':atTree(nearST('aspen',PLACE2.draw[0],PLACE2.draw[1]),30,.6,3),
  'A draw ember giant':atTree(nearST('drawgiant',PLACE2.draw[0],PLACE2.draw[1]),60,1.1,6),
  'Oak scrub and chaparral':atTree(nearST('scruboak',PLACE2.chap[0],PLACE2.chap[1]),22,-.6,3),
- 'The great dome (sandstone)':look(GD.x+GD.R*2.2,GD.z-GD.R*1.6,10,GD.x,GD.z,GD.h*.6),
+ 'The great dome (basalt)':look(GD.x+GD.R*2.2,GD.z-GD.R*1.6,10,GD.x,GD.z,GD.h*.6),
  'Bristlecones on a dome':atTree(nearST('bristlecone',GD.x,GD.z),18,-2.2,2.5),
- 'The sandstone step and its talus':look(ST0[0]+60,ST0[1]-170,6,ST0[0]-40,ST0[1]+10,14),
+ 'The basalt rimrock and its talus':look(ST0[0]+60,ST0[1]-170,6,ST0[0]-40,ST0[1]+10,14),
  'A snowbed on a shaded face':look(PLACE2.snow[0]+40,PLACE2.snow[1]+120,8,PLACE2.snow[0],PLACE2.snow[1],0),
  'The upper tarn':[UT.x+UT.r*2.6,Math.max(UT.level+9,gh(UT.x+UT.r*2.6,UT.z-UT.r*1.8,4)),UT.z-UT.r*1.8,UT.x,UT.level,UT.z],
  'An old burn':look(PLACE2.burn[0]-50,PLACE2.burn[1]+40,4,PLACE2.burn[0]+40,PLACE2.burn[1]-30,2)};
@@ -100,7 +100,7 @@ function hostChecks(){const R=[],add=(name,r)=>R.push(Object.assign({name},r)),P
  add('the bands by height: oak scrub lowest, the park above it, the bristlecones highest',SHCK.bands(ST));
  add('the snowbeds on the high shaded faces, nothing rooted on them',SHCK.snow(ST,P));
  add('the tarns hold their water (core/water)',SHCK.held());
- add('the sandstone step: a ledge across the flank, its talus at its foot (KRELIEF.scarp)',SHCK.step());
+ add('the basalt rimrock, a ledge across the flank with its talus at its foot (KRELIEF.scarp)',SHCK.step());
  return R;}
 function hostNegatives(){const R=[],add=(name,r)=>R.push({name,failed:!r.ok,detail:r.detail}),P=inst(),ST=STATION_TREES,C=Object.assign({},(window._biome&&window._biome.station)||{});
  C.bristlecone=0;add('a station species never placed',SHCK.placed(C,NSEMIARID.COUNTS));
@@ -124,7 +124,7 @@ KHOST.on(function lodTick(){camera.updateMatrixWorld();if(BIO.lodTick)BIO.lodTic
 const MIRROR=WATER_DRAW.upper&&WATER.mirrorSwitch?WATER.mirrorSwitch({THREE,renderer,scene,camera,sky:SKY,materials:[WATER_DRAW.upper.mesh.material],
  level:UT.level,center:[UT.x,UT.z],radius:UT.r*2,far:3000,tree:o=>o.name==='variant:impTrees',hour:()=>ATMOS.clock?ATMOS.clock.hour:0}):null;window.MIRROR=MIRROR;
 KHOST.take({build:'nsemiarid-high',title:'Krator biome — the northern semiarid country: the high country (station 2)',
- hint:'The dry-summer montane over 3 km: an open park of dry copper pines and junipers over bunchgrass and sagebrush, fir and aspen in the draws, oak scrub below, sandstone domes with bristlecones, snowbeds on the shaded faces, two tarns, the cool steppe on the bench (nhighlands\' trees as kin, the eastern badlands\' read in place; ideal type)',
+ hint:'The dry-summer montane over 3 km: an open park of dry copper pines and junipers over bunchgrass and sagebrush, fir and aspen in the draws, oak scrub below, basalt domes with bristlecones, snowbeds on the shaded faces, two tarns, the cool steppe on the bench (nhighlands\' trees as kin, the eastern badlands\' read in place; ideal type)',
  scene,camera,renderer,ground:terrainH,clear:1.8,registry:REG,regHas,views:VIEWS,ticks:TICKS,
  clock:{hour:ATMOS.SKY.viewHour},draw:SKY.draw,
  inspect:describe,stats:()=>'inst '+window._instances+'  wind '+NSWIND.mode+' '+NSWIND.mean().toFixed(1)+' m/s',controls:[WIND_CONTROL].concat(AIR_CONTROL?[AIR_CONTROL]:[]),

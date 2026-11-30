@@ -232,7 +232,7 @@ const HINT=SKEY==='hall'
  ?'The Weeping Oculus of Kanopi (242, 752, +2,650 m, 1.17 atm): colossal 95 m tilted circular Ancient arcology intake-oculus embedded in the mossy cliffside, pouring a roaring 65 m waterfall into a sacred Utari-Kuran lily-and-moss rainforest tarn.'
  :SKEY==='veilpass'
  ?'Upper Veilpass U-Trough & the White Col (278, 842, +3,520 m, 1.05 atm): braided glacial boulder torrent winding between vivid lime-green slide-alder avalanche aprons, mist-shrouded megabreccia crag spires with perched spruces, and frost-striped snow scree.'
- :'The Hush-Edge Moss Labyrinth (228, 948, +2,880 m, 1.14 atm): perpetual-fog boulder moraine carpeted in hemispherical cushion-moss domes under writhing moss-velvet cloud-oak vaults, cleft by a sunken dark-red peat trail near Silent Vales.';
+ :'The Hush-Edge Moss Labyrinth (210, 940, +2,865 m, 1.14 atm): perpetual-fog boulder moraine carpeted in hemispherical cushion-moss domes under writhing moss-velvet cloud-oak vaults, cleft by a sunken dark-red peat trail near Silent Vales.';
 
 const FNAMES=['rock','wet','mist','peat','chute','snow'];
 

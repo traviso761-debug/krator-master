@@ -59,14 +59,18 @@ the kit's `src/`; `station.json` names the core it adds (`31b` leafset, `32` kin
 ground families (packed into its page only) and the two neighbour kits read in place (`kin`: nhighlands' and ebadlands' `50` and `55`, each in its
 own registry, with the pack families their trees use). `build.py --station` is new (nhighlands' form, on the overlay path the scablands use).
 
-**The site** (scale model 5.1, read 2026-11-09 from `tools/scale-model/model/data`): px **848,564**, ~3.7 km, the region's densest mix of the
-plan's four classes in one window: Dsb with Dfb on the higher, wetter ground south and west, BSk on the leeward bench east (2.9-3.2 km), Csa/Csb
-below to the NW. The 4.23 survey's class centres above moved in 5.1 (the Csb centroid now reads ~920 m). The geology bake says **sedimentary**,
-so the plan's granite domes and slabs are **sandstone** (`ground.slickrock`), nhighlands' station 2's call on the same geology. Ardent (px 851,572)
-is ~16 km south, off the map.
+**The site** (scale model 5.1, re-picked 2026-11-29 by the same rule, inside the polygon: the owner, "move the stations"): px **783,470**
+(legacy sky px 511,140), the `n semiarid` polygon's (`rmuqm5qn5ek5g`) densest mix of the plan's four classes in one 30 km window (Dsb 46, Dfb 47,
+Csb 35, BSk 41 cells), 35.6 km inside its edge. The first pick, px 848,564 (2026-11-09), lay 50.7 km outside the polygon in `n highlands`, and
+today's model gives its window no Csb. Round the new site: Csb on it and to the SE (3,250-3,550 m), Dsb (the park) on the higher ground SW (to
+~3,730 m), Dfb W and NW (~3,680 m), BSk on the leeward fall east (~3,200 m at the map's edge, ~2,000 m beyond), Csa below to the NE; ~390 mm a
+year, mean +9 C (21/-3). The land rises south and west as the map draws it (the model: ~3,170 m NE to ~3,620 m SW; the map's own heights run
+~100 m over it). **Every four-class window in the polygon is basalt** (the north basin's flood-basalt shelf), so the domes are **basalt** knobs
+shelled by onion-skin weathering and the step a basalt **rimrock** (`ground.basalt`, the kit's vesicular basalt; the slickrock, `ground.slab`,
+is left off every page by station.json `packSkip`). Until 2026-11-29 the sky was given the 5.1 px; it now takes the legacy frame skyBiome reads.
 
 **The land** (true heights, 3,240-3,960 m): a flank rising south and west, ribbed by east-west spurs (each a sunny north face and a shaded south one),
-the draws between them; the bench (BSk) NE; four sandstone **domes** with their talus aprons (`KRELIEF.talus`); a sandstone **step** across the flank,
+the draws between them; the bench (BSk) NE; four basalt **domes** with their talus aprons (`KRELIEF.talus`); a basalt **rimrock** step across the flank,
 34 m over a 14 m face, its talus under it (`KRELIEF.scarp`); **snowbeds** on the high shaded faces; two **tarns** (`core/water` stills).
 
 **The trees** (`56`'s `HIGH.PASSES`, grown by `87k`'s `STATION_GROW` before the kit's floor; hero near the LOD spine, far form past `KIN_LOD.range`):

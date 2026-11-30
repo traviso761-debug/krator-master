@@ -13,7 +13,8 @@ Read before changing anything here. `build.py` prints the open count.
   dambasins' graveyard, east and port) were rebuilt with it on 2026-11-09.
 
 - [ ] **Station 2, the high country: the owner's eye and decisions** (2026-11-09; `PLAN-STATIONS.md`, "Station 2, as built"). Not judged by the
-      owner: the site (5.1 px 848,564), sandstone for the plan's granite (the geology bake: sedimentary), the park's pale golden ground and its
+      owner: the site (5.1 px 783,470 since 2026-11-29, re-picked inside the polygon by the same rule; it was 848,564, 50.7 km outside in n
+      highlands), basalt for the plan's granite (the geology bake at every four-class window in the polygon; it was sandstone on the first pick), the park's pale golden ground and its
       thin floor from afar, the kin's sizes (x.42-.7 of nhighlands'), the far ridges. **Not taken, the owner's to decide** (as nhighlands' station
       2 left them): `KFIRE`, seasons, `ATMOS.snowCover` with `lee` (the snowbeds are a field and a ground layer), KSTRATA on the faces. The
       wind-shaped facing check is off on this page (`HCHK.facing` wants 20 in view; the bench grows a few frills and trumpets).
@@ -138,3 +139,12 @@ Read before changing anything here. `build.py` prints the open count.
       middle), the frills' shed side, the saxaul's lean, the dandelions' balding. On the way: the variants drew those
       wind-shaped trees at a random turn, across or against the wind; they are now turned onto the wind where they stand
       (`86-host-variants.js`, `turnOf`; the probe checks every one drawn, with a negative).
+- [ ] **Station 2's page is not rebuilt for its move (2026-11-29).** The sources move the high country to 5.1 px 783,470 (re-picked inside the
+      polygon; `PLAN-STATIONS.md`, "The site") with basalt rock, a `packSkip` for the slickrock, and the sky on the legacy frame (it was given the
+      5.1 px). Rebuilt and GPU-verified (`--assert --all-views`, arc), the page fails on what any rebuild of it meets since its last build
+      (2026-11-09), so `dist/nsemiarid-high.html` is left as it was for the all-builds rebuild: **the furler's gust shader no longer compiles**
+      (`src/89b-host-atmos.js` patches `biome:furler`'s material; core/biome's one wind field, Stage 8 V8, came since: "Vertex shader is not
+      compiled", 3 MeshLambert programs); and Stage 8 B4's guards: nhighlands' kin cards without "plants" in the pack this build writes (needle,
+      maple, beard, moss), far blobs under the soot guard's 2%, packed families no material takes (bark.furrowed, bark.plane, bark.poplar,
+      bark.smooth, card.saltbush; ground.basalt and ground.chaparral are KGROUND layers, drawn but unseen by the guard). The page built from
+      HEAD's sources (2026-11-09) passes the checks it had. The basalt domes still read pale from the noon side: the owner's eye.

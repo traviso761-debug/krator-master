@@ -5,8 +5,8 @@
 // canvas 858,524): EF on the floor (mean -9 C, warm month +4, cold -22), ~110 mm a year, 0.75 atm on the floor and 0.68 on the high rim.
 // The page (8.4 km; y is metres above a datum of 6,000 m): the summit caldera, its rim high to the west-north-west and broken to the
 // east-south-east where the last lava left it; a young cinder cone on the floor with its own steaming crater; fumaroles on the cone and along
-// the ring fault; a small acid lake frozen under the high rim; the flow out through the breach and down the flank, and on it the skylight of
-// the buried archive's tube. A polar desert of ash and pumice, snow on the high rim and the shaded walls: NOTHING LIVES but round the vents,
+// the ring fault; a small acid lake frozen under the high rim; the flow out through the breach and down the flank, and beside it the skylight
+// of the buried archive's tube (station 7, the Tiguantin cloud-terraces, opens the same tube 18 km on). A polar desert of ash and pumice, snow on the high rim and the shaded walls: NOTHING LIVES but round the vents,
 // where the warm ground keeps a ring of the kit's hardiest (mat algae, then turf, cushions and woolbacks): the fumarole oases of the real
 // Andes' highest volcanoes. The giant at azimuth 58, altitude 34: the oases' cushions turn to it like the plateau's. The Godthrone stands on
 // the south-western horizon, 450 km off and 25 km high (the sky's ridges).
@@ -58,8 +58,10 @@ const FLOW=(function(){const P=[];for(let t=0;t<=1.0001;t+=.02){const r=mix(CONE
 function flowD(x,z){let best=1e9,w=0,s=0;for(let i=0;i<FLOW.length-1;i++){const A=FLOW[i],B=FLOW[i+1],ux=B[0]-A[0],uz=B[1]-A[1],L2=ux*ux+uz*uz;
  let t=((x-A[0])*ux+(z-A[1])*uz)/L2;t=clamp(t,0,1);const d=Math.hypot(x-A[0]-ux*t,z-A[1]-uz*t);if(d<best){best=d;w=mix(A[2],B[2],t);s=(i+t)/(FLOW.length-1);}}return{d:best,w,s};}
 function lavaAt(x,z){const F=flowD(x,z),edge=F.w*(1+.18*Math.sin(F.s*40+x*.01)+.1*(fbm(x*.006,z*.006,714,2)-.5));return smooth(edge,edge*.7,F.d);}
-// THE TUBE'S SKYLIGHT: where the buried archive's tube (tube_lesser_06) runs under the flow on the ESE flank, its roof fallen in
-const SKY_HOLE=(function(){const i=Math.round(FLOW.length*.78),p=FLOW[i];return{x:p[0],z:p[1],r:11,d:14,name:'The skylight of the buried archive (tube_lesser_06)'};})();
+// THE TUBE'S SKYLIGHT: where the buried archive's tube (tube_lesser_06) runs under the older flank to the ESE, its roof fallen in. The tube is the
+// record station 7 shares (shared/45t-host-tube.js, TUBE_L06; 2026-11-29): its line from the vent down the model's polyline, 15 x 10 m; the skylight
+// 3.45 km down it, past the breach and south of the young flow (which came later, out of the same breach), r 11 m, 14 m deep (4 m of roof over the tube)
+const SKY_HOLE=(function(){const S=TUBE_L06.skylight('lesser',STAGE.model.px51);return{x:S.x,z:S.z,r:S.r,d:S.d,name:S.name,id:S.id,tube:TUBE_L06.id};})();
 function landH(x,z){let h=calderaH(x,z);h+=6*lavaAt(x,z);return h;}
 const _tm={x:NaN,z:NaN,h:0};
 function terrainH(x,z){if(x===_tm.x&&z===_tm.z)return _tm.h;const h=terrainH0(x,z);_tm.x=x;_tm.z=z;_tm.h=h;return h;}

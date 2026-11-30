@@ -352,7 +352,7 @@ judged not worth a redraw before the owner sees the first passes); a runtime ran
 performance pass of its own).
 
 **Station 2 (`--station high`)** waited, as its plan says, for nhighlands' station 2 (pair 7), so its trees are written once and this side takes kin
-of them. **Built 2026-11-09** (`PLAN-STATIONS.md`, "Station 2, as built"): the high country at 5.1 px 848,564 on the universal set (KGROUND with
+of them. **Built 2026-11-09** (`PLAN-STATIONS.md`, "Station 2, as built"): the high country at 5.1 px 783,470 (re-picked 2026-11-29 inside the polygon; 848,564 lay in n highlands) on the universal set (KGROUND with
 relief and its own layers, KSHADOW off at load, core/rand, core/tags, core/water's tarns, KRELIEF's scarp and talus; nothing reads a canvas, so no
 KMASK), nhighlands' station 2
 trees as kin and ebadlands' Great Basin trees read in place. Map 5.1 asks nothing of this kit (`biomes/STATIONS-MAP-5.1.md`).
