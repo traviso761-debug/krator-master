@@ -42,13 +42,13 @@
     "biomes/hyperjungle/tex/towerRust.rough.webp": "edeba0669de5dd3f5498cb1d26748a6fbf0f2fdef8413ba81687074aa34473e4",
     "biomes/hyperjungle/tex/under.albedo.webp": "7884f46fba888504ecf0087b7415aa8680fae3d3961a6afd62a5992002617b11",
     "biomes/hyperjungle/tex/wood.albedo.webp": "3610e134252bf8faaa5f8cc9932c13808694f728521f15fc06370841bca54045",
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-1-street.js": "91d8e1868221358fc653863bfaade7e37af0ff7b08716148dfedc2ab8b812ecb",
     "core/atmos/89-atmos-2-lights.js": "f2186586f54eb8eb99e64d262bc57d35069692775c3c7d53953bdab7e68e4b8a",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
     "core/atmos/89-atmos-3d-dust.js": "f9bba4c28b275928024d6ffdff80c60170991b6cd2306b43a301c693ea79fc03",
-    "core/atmos/89-atmos-4-weather.js": "1786f33d906c90d78d3f07375d356ce13f774041996a459da80ab6de34724c53",
+    "core/atmos/89-atmos-4-weather.js": "6973a8e0b562f5c4f13eef3ae09099cc4b2ffc30223ecdde6627a4c4472b9076",
     "core/atmos/89-atmos-5-dress.js": "246af30f47aae9064eb7a691511605ed38c4d0f66d83ad113f0338bb9f328992",
     "core/atmos/89-atmos-6-sewer.js": "ddd77b7aee307427e25ef49d5f09cc3a8e2a8f7c333dc2513a0c2f97576e1355",
     "core/atmos/89-atmos-7-cull.js": "42346a6e5962081d994638ba4cfa0ccad8b8f5fbe2e2a6605cfa2220ab7b1e88",
@@ -574,7 +574,7 @@
     "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
-    "core/atmos": "97ec173a1f39d031319dc7532a9d749cdd784c7203e140334b9c46e8ff85d5e6",
+    "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
     "core/export": "6a8f3a7df78edd81984822c0e3f08131d23bbc26fff9aa183fb44d54e0a772c3",
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
     "core/hamlet": "50e1821881c057bb9dfd9c0a060428026ea0af8c122032eb0c2d2be0cc0265f6",
@@ -607,22 +607,22 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/marr/build-manifest-city.json": "abdaa8c1cfe736a46db9450775a7283b90c286188179413f4fa661f65bc756df",
+    "kits/marr/build-manifest-city.json": "0b2da2ddaba1b760716ac35c7e768bbee87b5dff13b08fe358e04bcad45ade67",
     "kits/marr/build-manifest-kit.json": "7b1053a009087c113eeb92ba0a64f2cdb2fc7cb8e6473d68dca3a30119dd4e3d",
     "kits/marr/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/marr/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/marr/dist/iziz.tex.marr.js": "94d3fe662efdf8afe89b1450b0c824fdc64225e14bf4ad710834373aab0187d3",
     "kits/marr/dist/marr-kit.html": "bdd830591109ca40f6e0a17a019a228312e90786d890c24f3555ee93bc65e80e",
-    "kits/marr/dist/marr.html": "12f8e3725c68349a57c921f3a12c0c2cc42f3c141f0ffb293648389344e3304a"
+    "kits/marr/dist/marr.html": "78b2eebf3fbe4011e4a083cea1aac44a0f9e1e6cf5b1d711e47416bdce182425"
    },
    "outputs_raw": {
-    "kits/marr/build-manifest-city.json": "43a424e643ac7b879c87b0c45edb1ec4b38730197707e102431b37242cd9bfae",
+    "kits/marr/build-manifest-city.json": "cfa60ffab6b0b24dd332474603a790bb23a7169f2b40bfad37ad968d35a2c9a5",
     "kits/marr/build-manifest-kit.json": "ad8bd16d2ab2c5672eb0c501fdef68f7fcf794570010180bd1d668d6b03b1058",
     "kits/marr/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/marr/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/marr/dist/iziz.tex.marr.js": "94d3fe662efdf8afe89b1450b0c824fdc64225e14bf4ad710834373aab0187d3",
     "kits/marr/dist/marr-kit.html": "15dd06fe42f8ca5cb0e2603c1ce142be0afe4d4089350309d355dc9f39c193ee",
-    "kits/marr/dist/marr.html": "d3f4d5d1ee525bdc742fc8ab52b2d65b51186f60e3d684de0a430f870d87af5f"
+    "kits/marr/dist/marr.html": "a6e249a8f7895c986671257df1ea945e341f4ad639da5224e05baa704e527e80"
    }
   }
  }

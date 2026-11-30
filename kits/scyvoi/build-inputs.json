@@ -3,13 +3,13 @@
  "runs": {
   "build.py": {
    "inputs": {
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-1-street.js": "91d8e1868221358fc653863bfaade7e37af0ff7b08716148dfedc2ab8b812ecb",
     "core/atmos/89-atmos-2-lights.js": "f2186586f54eb8eb99e64d262bc57d35069692775c3c7d53953bdab7e68e4b8a",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
     "core/atmos/89-atmos-3d-dust.js": "f9bba4c28b275928024d6ffdff80c60170991b6cd2306b43a301c693ea79fc03",
-    "core/atmos/89-atmos-4-weather.js": "1786f33d906c90d78d3f07375d356ce13f774041996a459da80ab6de34724c53",
+    "core/atmos/89-atmos-4-weather.js": "6973a8e0b562f5c4f13eef3ae09099cc4b2ffc30223ecdde6627a4c4472b9076",
     "core/atmos/89-atmos-5-dress.js": "246af30f47aae9064eb7a691511605ed38c4d0f66d83ad113f0338bb9f328992",
     "core/atmos/89-atmos-6-sewer.js": "ddd77b7aee307427e25ef49d5f09cc3a8e2a8f7c333dc2513a0c2f97576e1355",
     "core/atmos/89-atmos-7-cull.js": "42346a6e5962081d994638ba4cfa0ccad8b8f5fbe2e2a6605cfa2220ab7b1e88",
@@ -288,7 +288,7 @@
     "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
-    "core/atmos": "97ec173a1f39d031319dc7532a9d749cdd784c7203e140334b9c46e8ff85d5e6",
+    "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
     "core/materials/record": "c3dcf470f10b505c0a4d79ef700e1dfc35b2cecbc45b7b061f2a5b8a80df2fda",
@@ -303,14 +303,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/scyvoi/build-manifest.json": "880916c2942a84be07b4e9a7ca9f197d13aab9b2864b9cbc1e830677f638f178",
-    "kits/scyvoi/dist/scyvoi.html": "8253a1a7114fc2d6aade8813d990f01ef46eb9e17555e1d199964ad93d845486",
+    "kits/scyvoi/build-manifest.json": "322ea0da97f6ca542cd24f2e766b8417b055cf00477ba6b6fa17f121b74e68ed",
+    "kits/scyvoi/dist/scyvoi.html": "ab7f626c5d41eee07d5d8d8f08c8970de3a5fa07c145a8b4255e39b66cbd6e0c",
     "kits/scyvoi/dist/scyvoi.tex.scyvoi-2.js": "0df102a828fd20299c96eb2a8556637345724fe01e5d109bce5e1297cb93e653",
     "kits/scyvoi/dist/scyvoi.tex.scyvoi.js": "8ea7ecfdf4ae897c38ed3b17e554b111cb243b513cce06839e87c4e1bdb32feb"
    },
    "outputs_raw": {
-    "kits/scyvoi/build-manifest.json": "880916c2942a84be07b4e9a7ca9f197d13aab9b2864b9cbc1e830677f638f178",
-    "kits/scyvoi/dist/scyvoi.html": "8253a1a7114fc2d6aade8813d990f01ef46eb9e17555e1d199964ad93d845486",
+    "kits/scyvoi/build-manifest.json": "322ea0da97f6ca542cd24f2e766b8417b055cf00477ba6b6fa17f121b74e68ed",
+    "kits/scyvoi/dist/scyvoi.html": "ab7f626c5d41eee07d5d8d8f08c8970de3a5fa07c145a8b4255e39b66cbd6e0c",
     "kits/scyvoi/dist/scyvoi.tex.scyvoi-2.js": "0df102a828fd20299c96eb2a8556637345724fe01e5d109bce5e1297cb93e653",
     "kits/scyvoi/dist/scyvoi.tex.scyvoi.js": "8ea7ecfdf4ae897c38ed3b17e554b111cb243b513cce06839e87c4e1bdb32feb"
    }

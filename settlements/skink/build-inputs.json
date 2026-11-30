@@ -3,13 +3,13 @@
  "runs": {
   "build.py": {
    "inputs": {
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-1-street.js": "91d8e1868221358fc653863bfaade7e37af0ff7b08716148dfedc2ab8b812ecb",
     "core/atmos/89-atmos-2-lights.js": "f2186586f54eb8eb99e64d262bc57d35069692775c3c7d53953bdab7e68e4b8a",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
     "core/atmos/89-atmos-3d-dust.js": "f9bba4c28b275928024d6ffdff80c60170991b6cd2306b43a301c693ea79fc03",
-    "core/atmos/89-atmos-4-weather.js": "1786f33d906c90d78d3f07375d356ce13f774041996a459da80ab6de34724c53",
+    "core/atmos/89-atmos-4-weather.js": "6973a8e0b562f5c4f13eef3ae09099cc4b2ffc30223ecdde6627a4c4472b9076",
     "core/atmos/89-atmos-5-dress.js": "246af30f47aae9064eb7a691511605ed38c4d0f66d83ad113f0338bb9f328992",
     "core/atmos/89-atmos-6-sewer.js": "ddd77b7aee307427e25ef49d5f09cc3a8e2a8f7c333dc2513a0c2f97576e1355",
     "core/atmos/89-atmos-7-cull.js": "42346a6e5962081d994638ba4cfa0ccad8b8f5fbe2e2a6605cfa2220ab7b1e88",
@@ -343,7 +343,7 @@
     "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
-    "core/atmos": "97ec173a1f39d031319dc7532a9d749cdd784c7203e140334b9c46e8ff85d5e6",
+    "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
     "core/materials/record": "c3dcf470f10b505c0a4d79ef700e1dfc35b2cecbc45b7b061f2a5b8a80df2fda",
@@ -358,20 +358,20 @@
     "kits/lizardmen/src": "1f2afb7e2c9b0fb34b61cc419045cdf2e113e77f7a7303cd5c326b78e246da3c",
     "settlements/skink": "58f19ad89c6b95f7af020297707c97012f75f9f04e1a64f46a92da2703fd934a",
     "settlements/skink/src": "906d2575f19b689b427ae36a594c07fe2661db3c5eadc30ebd69654bde45ac5a",
-    "tools": "7d97c2612c57cbb61ce3398cf498587f8cadc273466eb0658bfe92e9f1c1f5c7",
+    "tools": "75e8f9311de7a9d7a00d0012fc7d82998119f3c174de374fac091e9f11d27ef3",
     "tools/_inputs": "1dc3332b767b1b60ea953e5dfdd81df90bf3449d9c313c945bbdb29e78f45ff8"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/skink/build-manifest.json": "af8d6de5247de0be26933531a36ce953bc8080b20fc7bb85197c330c823ae3d1",
-    "settlements/skink/dist/skink.html": "9d83a4c298e2b82e8609e01027843bfff0525cfae1b63f74d53a743dd1fd87df",
+    "settlements/skink/build-manifest.json": "ce59dd7d0ec26545c8ce3c17394818ae7365626ef9c3d8fa5f1a543c0d3a58e7",
+    "settlements/skink/dist/skink.html": "6fd4dc14395f1ed3d27245516b0c8f81dfd7f239508a2a43362996e39e5d5472",
     "settlements/skink/dist/skink.tex.lizardmen-2.js": "4f7677f95d9a4c21f8200b56fe092c48145fc2ff11a8d4453a2e8a4106042d7d",
     "settlements/skink/dist/skink.tex.lizardmen.js": "898b78e52990fc54fc94751ffb51b0278ddcf44e9cb3ca955cb3a07cf3e3d761",
     "settlements/skink/dist/skink.tex.skink.js": "441e917e7569f76c546043774a53a6a3944a6057e61a0d1f4d4a0b036c5233bf"
    },
    "outputs_raw": {
-    "settlements/skink/build-manifest.json": "af8d6de5247de0be26933531a36ce953bc8080b20fc7bb85197c330c823ae3d1",
-    "settlements/skink/dist/skink.html": "9d83a4c298e2b82e8609e01027843bfff0525cfae1b63f74d53a743dd1fd87df",
+    "settlements/skink/build-manifest.json": "ce59dd7d0ec26545c8ce3c17394818ae7365626ef9c3d8fa5f1a543c0d3a58e7",
+    "settlements/skink/dist/skink.html": "6fd4dc14395f1ed3d27245516b0c8f81dfd7f239508a2a43362996e39e5d5472",
     "settlements/skink/dist/skink.tex.lizardmen-2.js": "4f7677f95d9a4c21f8200b56fe092c48145fc2ff11a8d4453a2e8a4106042d7d",
     "settlements/skink/dist/skink.tex.lizardmen.js": "898b78e52990fc54fc94751ffb51b0278ddcf44e9cb3ca955cb3a07cf3e3d761",
     "settlements/skink/dist/skink.tex.skink.js": "441e917e7569f76c546043774a53a6a3944a6057e61a0d1f4d4a0b036c5233bf"
