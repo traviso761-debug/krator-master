@@ -46,7 +46,7 @@
    "lib": "stone.sandstone.ashlar",
    "metal": 0,
    "normalScale": 1.0,
-   "pomDepth": 1.0,
+   "pomDepth": 0.02,
    "roughLift": 0.22,
    "scale": [
     1.8,
@@ -81,7 +81,7 @@
    "lib": "brick.band.capricho",
    "metal": 0,
    "normalScale": 1.0,
-   "pomDepth": 1.0,
+   "pomDepth": 0.015,
    "roughLift": 0.14,
    "scale": [
     1.5,
@@ -266,7 +266,7 @@
    "lib": "brick.hazarbaf.buff_rose",
    "metal": 0,
    "normalScale": 1.0,
-   "pomDepth": 1.0,
+   "pomDepth": 0.015,
    "roughLift": 0.16,
    "scale": [
     1.6,
@@ -457,7 +457,7 @@
    "lib": "paving.cobblestone_01",
    "metal": 0,
    "normalScale": 1.0,
-   "pomDepth": 1.0,
+   "pomDepth": 0.02,
    "roughLift": 0.26,
    "scale": [
     2.0,
@@ -2280,7 +2280,7 @@
    "lib": "paving.marble_mosaic_tiles",
    "metal": 0,
    "normalScale": 1.0,
-   "pomDepth": 1.0,
+   "pomDepth": 0.02,
    "roughLift": 0.2,
    "scale": [
     2.0,
@@ -2375,7 +2375,7 @@
    "lib": "paving.red_brick",
    "metal": 0,
    "normalScale": 1.0,
-   "pomDepth": 1.0,
+   "pomDepth": 0.015,
    "roughLift": 0.22,
    "scale": [
     1.45,
@@ -2500,7 +2500,7 @@
    "lib": "plaster.white_stucco_02",
    "metal": 0,
    "normalScale": 1.0,
-   "pomDepth": 1.0,
+   "pomDepth": 0.015,
    "roughLift": 0.24,
    "scale": [
     2.1,
