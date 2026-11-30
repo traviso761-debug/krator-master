@@ -236,21 +236,24 @@ const BAH='godsgate.babalhawa';
    The first version staggered only the two houses sharing a pool and left every other group on the same hour; S4
    measured what that costs (PLAN-SIM.md 6b). Now the four home pools take an even slice of CATCH_TUNE.muster each,
    ORDERED BY THEIR HOME LEG -- Jabal's 684 km first, the Geomancers' 1,017 km last -- and the two Iziz houses split
-   their own slice. So the expected phases at a 60-day muster are 0, 15, 23, 30 and 45 days. */
+   their own slice. So the expected phases at a 60-day muster were 0, 15, 23, 30 and 45 days.
+   Splitting the slice starved Goldanda again (7.5 days behind Getmastarz, no iron in a year: C3), so the second Iziz
+   house now follows the first by half a stagger, as 2z's fix had it: the phases are 0, 15, 30, 32 and 45. */
 {const R=CATCH_TUNE.groups.map(g=>({id:g.id,pool:g.pool,r:road('caravan.'+g.id)})).filter(x=>x.r);
  const off=x=>x.r.offset||0,days=x=>Math.round(off(x)/1440);
  const byPool={};R.forEach(x=>{(byPool[x.pool]=byPool[x.pool]||[]).push(x);});
  const pools=Object.keys(byPool),slice=CATCH_TUNE.muster*1440/pools.length;
- /* every pool on its own slice, no two pools together, and the shared pool's two houses apart but inside one slice */
+ /* every pool on its own slice, no two pools together, and the shared pool's two houses half a stagger apart */
  const perPool=pools.map(p=>Math.min.apply(null,byPool[p].map(off)));
  const spread=perPool.slice().sort((a,b)=>a-b);
  const distinct=spread.every((v,i)=>i===0||v-spread[i-1]>=slice-1);
- const iz=byPool['gate.iziz'].map(off).sort((a,b)=>a-b);
- const housesApart=iz.length===2&&iz[1]-iz[0]>0&&iz[1]-iz[0]<=slice;
+ /* the second house follows the first by half of ITS OWN stagger (catch-tune: stagger*share.indexOf/share.length) */
+ const iz=byPool['gate.iziz'].slice().sort((a,b)=>off(a)-off(b));
+ const housesApart=iz.length===2&&Math.abs(off(iz[1])-off(iz[0])-iz[1].r.stagger/2)<=1&&new Set(R.map(off)).size===R.length;
  const nearestFirst=Math.min.apply(null,byPool['gate.dasri'].map(off))===0;
  const widest=Math.max.apply(null,R.map(off));
  const good=distinct&&housesApart&&nearestFirst&&widest>=slice*(pools.length-1)-1&&widest<CATCH_TUNE.muster*1440;
- T.ok('all five groups leave in turn over the '+CATCH_TUNE.muster+'-day muster, the four pools a slice apart in order of how far they come, and the two Iziz houses sharing their slice',good,
+ T.ok('all five groups leave in turn over the '+CATCH_TUNE.muster+'-day muster, the four pools a slice apart in order of how far they come, and the two Iziz houses half a stagger apart',good,
   R.sort((a,b)=>off(a)-off(b)).map(x=>x.id+' day '+days(x)).join(', ')+'; a slice is '+Math.round(slice/1440)+' d');
  T.neg('two pools leaving on the same day are not spread over the muster',
   x=>{const s=x.slice().sort((a,b)=>a-b);return s.every((v,i)=>i===0||v-s[i-1]>=slice-1);},

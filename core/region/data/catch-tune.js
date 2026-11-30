@@ -181,7 +181,8 @@ T.speed=30;   /* a pack caravan's km a day on the crossing (24-40: the proposal'
 T.muster=60;  /* days over which the four home pools' caravan seasons are spread, nearest home first (the owner,
                  2026-11-25: "we would probably expect them to arrive at different times as caravans may be coming from
                  as far as Iziz, Jabal, Verge, or Yuni"). A declared window, not a derived one: see the note at T.join's
-                 stagger. Four pools at 60 days gives 0, 15, 30 and 45, and the two Iziz houses split their 15 */
+                 stagger. Four pools at 60 days gives 0, 15, 30 and 45; the second Iziz house follows the first by half
+                 a stagger (about 17 days), so the five leave on days 0, 15, 30, 32 and 45 */
 T.winding=1.25;   /* road over straight line */
 /* the homes, off the map: the leg from the home's pool to the first water, km (section 1c: Iziz to Stair about 1,232 km
    by Arcbeam, Parabola and the Godsgate; Yuni to Stair about 1,415 by Mantis; Locus 92 km beyond Yuni; Jabal to Arfwai by
@@ -258,7 +259,7 @@ T.join=function(XV,o){o=o||{};const C=T.valley({scale:XV.scale==null?10:Math.min
     THE PHASES NOW FOLLOW THE HOMES' DISTANCES, which is the owner's reasoning: a train out of the Geomancers' country
     has 1,017 km to come and one out of Jabal 684, so they do not muster on the same morning and they do not arrive on
     the same week. The pools are ordered by their home leg, and each takes an even slice of `T.muster`; a pool shared by
-    two houses splits its own slice between them.
+    two houses starts the first on its slice and the second half a stagger later (below: splitting the slice starved one).
 
     `T.muster` IS A CHOICE AND IS HERE TO BE SEEN. The distances alone only spread the five by about eleven days (333 km
     between the nearest home and the furthest, at 30 km a day), which is not enough to flatten a 133-day round's
@@ -284,13 +285,19 @@ T.join=function(XV,o){o=o||{};const C=T.valley({scale:XV.scale==null?10:Math.min
   stops.forEach(s=>{if(!goods[s])goods[s]=[];});
   const expect={[g.pool]:exp,[g.end]:{iron:30*g.share,arms:.5*g.share,pearls:.06,wine:3,oil:2}};
   const share=poolOf[g.pool],stagger=Math.round(legs.reduce((a,b)=>a+b,0)/g.carriers);
-  /* the pool's own slice of the muster window, by how far its caravans come, and the house's share of that slice */
+  /* the pool's own slice of the muster window, by how far its caravans come; a second house on the pool follows the
+     first by an even share of its STAGGER, not of the slice (the two houses' carriers alternate on the road, as in
+     PLAN-SIM 2z's fix). Strongbow draws its iron in lumps (857 kg in a week, then nothing for two months), and both
+     houses load against the one stock, so whichever leaves first after a draw takes all of it: a house's share is the
+     gap behind the other. Splitting the 15-day slice put Goldanda 7.5 days behind Getmastarz and 25.8 ahead, and it
+     landed no iron in a year (gaps of 12, 15 and 16.7 days gave it 0.6, 1.1 and 1.5 t); half the stagger is the even
+     split. It leaves Goldanda on day 32, after Yuni's Guild, every phase still distinct and each pool on its slice */
   const slice=T.muster*1440/poolsByKm.length,poolIdx=poolsByKm.indexOf(g.pool);
   /* what a train can answer an ambush with (R2): its own guard, and the kit it carries. The Geomancers' explosives
      were a hard-coded exception in C5; here they are one entry in a list any group could be given. */
   const Rd={id:'caravan.'+g.id,stops,legs,mins:720,cap:g.cap,carriers:g.carriers,stagger,
    guard:g.guard==null?Math.max(2,Math.round(g.carriers*1.5)):g.guard,kit:g.explosives?['explosives']:[],
-   offset:Math.round(poolIdx*slice+slice*share.indexOf(g.id)/share.length),keep:20,want:Math.max(90,Math.round(legs.reduce((a,b)=>a+b,0)/1440)),
+   offset:Math.round(poolIdx*slice+stagger*share.indexOf(g.id)/share.length),keep:20,want:Math.max(90,Math.round(legs.reduce((a,b)=>a+b,0)/1440)),
    goods,expect,halts,sells,forHalts:['grain','tea','tools'],provision:{beasts:Math.round(g.cap/T.kgPerBeast),eat:T.caravan.eat,loss:T.caravan.loss,maxDays:T.caravan.maxDays,home:0},_group:g,_stops:{end:endIdx}};
   /* the cuts: the Sultan's toll on what the caravan lands inside Xanadu (at the Strongbow lift; for the Qiblai caravans,
      on what they land at Qiblai having come up it); the tally's two halves on the same landings, and its outbound half at
