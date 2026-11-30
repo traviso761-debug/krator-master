@@ -1,0 +1,81 @@
+{
+ "edit": "5.1 edit 39c: the Hām-Tsēk moved south past Silkbranch",
+ "date": "2026-11-29",
+ "elbow_px": [
+  1154.7,
+  279.5
+ ],
+ "elbow_index": 317,
+ "junction_px": [
+  911.38,
+  183.67
+ ],
+ "meander_held_to_route_share": 0.466,
+ "course_in_gorge_share": 0.628,
+ "land_moved_cells": 211,
+ "cut_m_max": 203.3,
+ "cut_m_median": 14.5,
+ "floor_m_along": [
+  1020.0,
+  992.0,
+  992.0,
+  901.0,
+  857.0,
+  788.0,
+  742.0,
+  684.0,
+  620.0,
+  580.0,
+  501.0,
+  443.0,
+  391.0
+ ],
+ "kompa_esta_was": {
+  "px0": [
+   1102.0,
+   268.0
+  ],
+  "n": 8,
+  "q_mouth": 76.0
+ },
+ "ria_between_junctions": [
+  749,
+  845
+ ],
+ "ham_tsek": {
+  "q_mouth": 972.1,
+  "km": 1104,
+  "mouth_m": 368.1
+ },
+ "kompa_esta": {
+  "q_mouth": 352.0,
+  "km": 602,
+  "head_px": [
+   1149.98,
+   279.81
+  ],
+  "note": "a smaller river through Lodestone (0.8 km off it): the owner, 2026-11-29"
+ },
+ "silkbranch_from_river_km": 6.1,
+ "korona_village_from_river_km": 26.0,
+ "korona_village_south_of_river": true,
+ "silkbranch_ground_m": 385.0,
+ "korona_ground_m": 2328.0,
+ "reclimate": {
+  "cells": 275,
+  "class_changed": 92,
+  "rain_mean_before_mm": 664.0,
+  "rain_mean_after_mm": 685.0,
+  "classes_now": {
+   "BSh": 53,
+   "Csa": 57,
+   "Cfa": 165
+  },
+  "airless_cells_given_air": 0,
+  "class_O_let_go": 0
+ },
+ "ria_mouth_m3s": {
+  "was": 4850.0,
+  "now": 4524.1
+ }
+}

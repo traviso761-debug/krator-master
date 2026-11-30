@@ -1560,6 +1560,35 @@ dendritic ria with East Bluff as the southernmost assimilated Kuruneva town (`se
   *Suur-Neva* arms, 1 cell south of -28 m harbor water, inside `r27arcflow1` (*Arcflow Republics* / Kulanewa Free-Towns) as
   *Suudme-Kuluuna* (`tests/test_smodel.py` section 27).
 
+## 5.1 edit 39 (2026-11-29): the owner's lore, the Hām-Tsēk past Silkbranch, Region 177's valleys
+
+Key `5.1e39`. `tests/test_smodel.py` sections 29-31.
+- **39, the records** (`edit_539_lore_records.py`, from `edit_539_live.json`, the live map read on 2026-11-29):
+  - 27 new pins with the owner's lore in their notes: Torque (the graveyard of dynasties, a no-man's land on the White
+    Pass trade), Noviziz, Jamrock, Hub 02 with Hush House and the Ancient Mines (the Line's tunnels), the Society of the
+    Needle's North, East and West Citadels (no South Citadel pin yet), Arc Head, Aku, Broadknuckle, Irongate, Monomer and
+    Dimer (Leng's notes too: the three tunnel-linked arcologies; the Spear-Queens come from Dimer), Lake Reavers,
+    Silkbranch, Redbranch, Ruby Hill, Dido, Bulkhead, Farcliff, Sorrow Fork, Lament Fork, the Purified Zone, the
+    Perimeter and Siren's Hall.
+  - 15 regions: Arc Head Rep., Mo-Veche Rep. (the owner's "Mo Veche Rep,." tidied), the Skeleton, Aku, Glorious and Tide
+    Ikkis, the Hill People, the Arch Tribes, the Fleetborn's ports of call, Region 177, and five the owner redrew under new
+    ids: the Veiled Mountains, the silent vale, the Realm of Dalab, the Lower Ria Dynasty and Jimjam. Their old ids
+    (`rmwx28eysqk2e`, `rmw4wizrk66e1`, `rmw5ruqmv60t3`, `r27lowria01`, `rmv9g32xg2gqt`) are retired: the regMerged block
+    deletes them. Documents and biome kits elsewhere in the repo still name the old ids.
+  - Renames: `r27yonnishr` is the Spear-Queens; `rmwetizlzivnz` is the Shrouded Hills; Yonni is a town; `sriasound1` is
+    the Floating City, an inhabited ruin, at East Bluff (649,141; the live map held a stale 626,140); Mo-Veche's pin takes
+    the Mo-Veche Rep.
+- **39b, Region 177** (`edit_539b_region177_valleys.py`): eight branch valleys off edit 37's chain of tarns. Five run east
+  to cols on the region's east edge (floors 2,950-4,900 m, walls ~1-1.5 km at the col); three run west into the crest as
+  troughs ending in cirques. The floors are worn megabreccia as in the Veiled Mountains, and the valleys are weathered.
+  The climate is not forced: the floors come out boreal (Dfb/Dfc) low and tundra (ET) high.
+- **39c, the Hām-Tsēk** (`edit_539c_ham_tsek.py`): from the Web-Cleaver Gorge's elbow (1155,279) the river now runs the
+  gorge already carved south of its old course. It passes about 26 km north of the Korona village at 1063,345, comes out
+  onto the plain, and passes Silkbranch (912,189) into the Rīwa-Wāta. No valley was laid: only the channel was kept
+  downhill (a ~200 m sill at the elbow, ~15 m elsewhere). The old lower course is Kōmpa-Ēsta (9220): a smaller river
+  (~350 m3/s) through Lodestone to the old junction by Siren's Hall, with the tributaries 9218, 9219 and 9221. The
+  Ria's flow below both junctions is rebalanced.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and
