@@ -359,6 +359,20 @@ def geometry(build_dir):
     # a src/ is read from there alone (its root holds three.min.js and the generated .syntax.js)
     src = os.path.join(build_dir, 'src')
     frags = glob.glob(os.path.join(src, '*.js')) if os.path.isdir(src) else [f for f in glob.glob(os.path.join(build_dir, '*.js')) if re.match(r'\d', os.path.basename(f))]
+    # a geometry named through a table (2026-11-30, swhighlands' brush: `G={brush:BIO.geo.clump()}`, then BIO.def('brush',G.brush,..)):
+    # read as 'other', the crown was never asked for its stems and the core's card guard refused it on the page. `key:BIO.geo.x(`
+    # anywhere in the build's fragments gives G.key its kind
+    text = ''
+    for f in frags:
+        with open(f, encoding='utf-8', errors='replace') as fh:
+            text += fh.read() + '\n'
+
+    def table_kinds(gexpr):
+        m = re.match(r'\s*[\w$]+\.(\w+)\s*$', gexpr)
+        if not m:
+            return []
+        exprs = re.findall(r'\b%s\s*:\s*(BIO\.geo\.\w+\()' % re.escape(m.group(1)), text)
+        return sorted({k for e in exprs for k, rx in GEO if re.search(rx, e)})
     for f in sorted(frags):
         with open(f, encoding='utf-8', errors='replace') as fh:
             for line in fh:
@@ -377,7 +391,7 @@ def geometry(build_dir):
                     gexpr, mexpr = lib_branch(rest[:cut]), rest[cut + 1:]
                     # every kind the expression names (2026-11-15): BIO.geo.cells(BIO.geo.clump()) is a crown cut into cells, so both;
                     # read as 'cells' alone, a sheet of sprigs on the clump was never asked for its stems (ehighlands' fir needles)
-                    found = [k for k, rx in GEO if re.search(rx, gexpr)] or ['other']
+                    found = [k for k, rx in GEO if re.search(rx, gexpr)] or table_kinds(gexpr) or ['other']
                     mm = re.match(r'\s*([\w.$\[\]\'"]+)', mexpr)
                     if not mm:
                         continue

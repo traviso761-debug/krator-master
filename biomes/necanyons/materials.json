@@ -411,7 +411,13 @@
     "mean": 0.77
    },
    "roughLift": 0,
-   "specular": 0.2
+   "specular": 0.2,
+   "cell": [
+    0.495,
+    0.022,
+    0.97,
+    0.976
+   ]
   },
   "lilybloom": {
    "lib": "card.flower.claw",
