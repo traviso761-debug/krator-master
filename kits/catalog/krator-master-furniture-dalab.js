@@ -56,8 +56,8 @@ FURN({
     for (let k = 0; k < 2; k++) F.box(0, 0.12 + k * 0.15, 0.432, 2.0, 0.008, 0.01, 0, F.col('earthDark'), 'stone');   /* its lift lines */
     F.box(0, 0.42, -0.02, 1.9, 0.03, 0.84, 0, F.col('reed'), 'reed');                                  /* the reed mat */
     F.box(0.25, 0.45, 0.0, 1.3, 0.05, 0.8, 0, F.pick(['redOchre', 'turquoise', 'cream']), 'cloth');
-    for (let i = 0; i < 4; i++) F.box(0.25, 0.5, -0.3 + i * 0.2, 1.3, 0.004, 0.05, 0, F.col(i % 2 ? 'black' : 'cream'), 'cloth');
-    F.box(-0.72, 0.45, -0.1, 0.4, 0.14, 0.5, 0, F.col('cream'), 'cloth');                              /* a rolled blanket for a pillow */
+    for (let i = 0; i < 4; i++) F.box(0.25, 0.502, -0.3 + i * 0.2, 1.3, 0.006, 0.05, 0, F.col(i % 2 ? 'black' : 'cream'), 'cloth');
+    F.bolster(-0.72, 0.52, -0.06, 0.54, 0.075, F.TAU / 4, F.col('cream'), 'cloth');                   /* a rolled blanket bolster */
   }
 });
 FURN({
@@ -433,16 +433,30 @@ FURN({
     F.beam(0, 1.06, 0.24, 0, 1.24, -0.20, 0.78, 0.06, F.col('plate'), 'metal');
     F.box(0, 1.24, -0.22, 0.82, 0.16, 0.08, 0, F.col('stoneLight'), 'stone');
     /* Cold teal-white God's Light bar (strictly court/sacred!) & gold Eye crest */
+    F.box(0, 0.14, 0, 0.80, 0.05, 0.56, 0, F.col('sacred'), 'stone');
     F.box(0, 1.27, -0.175, 0.68, 0.035, 0.012, 0, F.col('god'), 'glow');
-    F.ball(0, 1.43, -0.22, 0.048, F.col('gold'), 'gold');
+    F.lathe(0, 1.40, -0.22, [[0.032, 0], [0.052, 0.03], [0.022, 0.075]], 0, F.col('gold'), 'gold', { nu: 12 });
     const bg = F.css(F.col('glassDark')), gd = F.css(F.col('god')), cr = F.css(F.col('cream')), gld = F.css(F.col('gold'));
     F.decal(0, 1.08, 0.26, 0.68, 0.16, 0, 'dalab-prompt-front', function (g, W, H) {
       g.fillStyle = bg; g.fillRect(0, 0, W, H);
       g.strokeStyle = gld; g.lineWidth = 3; g.strokeRect(3, 3, W - 6, H - 6);
-      g.fillStyle = gd; g.font = 'bold ' + Math.round(H * 0.28) + 'px monospace'; g.textAlign = 'center';
-      g.fillText('PLEASE ANSWER CAREFULLY.', W / 2, H * 0.44);
-      g.fillStyle = cr; g.font = Math.round(H * 0.22) + 'px monospace';
-      g.fillText('MAKE NO MISTAKES.', W / 2, H * 0.80);
+      /* Canonical Ancient / Dalab sacred terminal prompt glyphs + Rayed Eye emblem (zero English text!) */
+      DALAB_FX.eye(g, W * 0.14, H * 0.50, H * 0.30, gd, gld);
+      const drawGlyphRow = function (x0, y0, gh, blocks, col) {
+        g.strokeStyle = col; g.fillStyle = col; g.lineWidth = Math.max(2, gh * 0.16);
+        let cx = x0;
+        for (let i = 0; i < blocks.length; i++) {
+          const k = blocks[i], gw = gh * 0.72;
+          if (k === 0) { g.strokeRect(cx, y0, gw, gh); g.fillRect(cx + gw * 0.32, y0 + gh * 0.32, gw * 0.36, gh * 0.36); }
+          else if (k === 1) { g.beginPath(); g.moveTo(cx, y0 + gh); g.lineTo(cx + gw * 0.5, y0); g.lineTo(cx + gw, y0 + gh); g.moveTo(cx + gw * 0.2, y0 + gh * 0.62); g.lineTo(cx + gw * 0.8, y0 + gh * 0.62); g.stroke(); }
+          else if (k === 2) { g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx + gw, y0); g.moveTo(cx + gw * 0.5, y0); g.lineTo(cx + gw * 0.5, y0 + gh); g.moveTo(cx + gw * 0.15, y0 + gh * 0.52); g.lineTo(cx + gw * 0.85, y0 + gh * 0.52); g.stroke(); }
+          else if (k === 3) { g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx + gw * 0.75, y0); g.lineTo(cx + gw, y0 + gh * 0.5); g.lineTo(cx + gw * 0.75, y0 + gh); g.lineTo(cx, y0 + gh); g.closePath(); g.stroke(); }
+          else { g.beginPath(); g.moveTo(cx, y0 + gh * 0.2); g.lineTo(cx + gw * 0.5, y0 + gh * 0.5); g.lineTo(cx, y0 + gh * 0.8); g.stroke(); g.fillRect(cx + gw * 0.62, y0 + gh * 0.15, gw * 0.34, gh * 0.70); }
+          cx += gw * 1.32;
+        }
+      };
+      drawGlyphRow(W * 0.27, H * 0.18, H * 0.26, [0, 2, 1, 3, 0, 2, 1], gd);
+      drawGlyphRow(W * 0.27, H * 0.58, H * 0.24, [4, 1, 0, 3, 2, 4], cr);
     }, 'glass');
     F.lamp(0, 1.32, 0.12, 0.65, 5);
   }

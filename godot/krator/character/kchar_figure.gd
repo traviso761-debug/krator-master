@@ -28,13 +28,33 @@ const PATTERN_SHADER := preload("res://krator/character/kchar_pattern.gdshader")
 # a frog's pattern kinds (kit item pattern, record pattern; KP_KIND in 50-figure.js)
 const KP_KIND := {"none": 0, "spots": 1, "net": 2, "marble": 3}
 const PUSH_SHADER := preload("res://krator/character/kchar_push.gdshader")
+const PUSH_CUTOUT_SHADER := preload("res://krator/character/kchar_push_cutout.gdshader")
 const FUR_SHADER := preload("res://krator/character/kchar_fur.gdshader")
+const KratorDetailScript := preload("res://krator/kdetail.gd")
+const KratorWeatherScript := preload("res://krator/kweather.gd")
 
-static var _cache := {}                  # piece path -> Array of built meshes (see _build)
+const CACHE_MAX := 64
+const LIVE_MAX := 32
+const SLOT_DEBUG_HEX := {
+	"skin": "#FF00FF",
+	"legs": "#00D4FF",
+	"feet": "#FFAA00",
+	"torso": "#22EE55",
+	"gloves": "#FFEE00",
+	"back": "#9944FF",
+	"head": "#FF4422",
+	"implant": "#44FFCC",
+	"hair": "#FF88AA",
+	"beard": "#FF88AA",
+}
+
+static var _cache := {}                  # piece path -> Array of built meshes (LRU capped at CACHE_MAX; see _build)
+static var _globals_ready := false
 
 var dir := ""
 var body := ""
 var kit := {}
+var _item_by_glb := {}
 var skel := {}
 var skeleton: Skeleton3D
 var player: AnimationPlayer
@@ -49,13 +69,28 @@ var size := 1.0                          # kit.scale: a giant's whole figure
 var cadence := 1.0                       # how fast clips play: 1 / sqrt(size)
 var body_fix_off := false                # tools: the clip without _body_fix
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
+var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
+var _debug_mats: Array = []
+
+
+static func _ensure_char_globals() -> void:
+	if _globals_ready:
+		return
+	_globals_ready = true
+	RenderingServer.global_shader_parameter_set("k_detail_arr", KratorDetailScript.texture_array())
+	RenderingServer.global_shader_parameter_set("k_weather_noise", KratorWeatherScript.noise_texture())
 
 
 func load_body(data_dir: String, body_id: String) -> void:
+	_ensure_char_globals()
 	dir = data_dir
 	body = body_id
 	skel = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [dir, body]))
 	kit = KCharNativeKits.merge_kit(dir, body, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [dir, body])))
+	_item_by_glb.clear()
+	for it_entry in kit.get("items", []):
+		if it_entry is Dictionary and it_entry.has("glb"):
+			_item_by_glb[String(it_entry["glb"])] = it_entry
 	skeleton = Skeleton3D.new()
 	skeleton.name = "Skeleton3D"
 	add_child(skeleton)
@@ -153,7 +188,10 @@ static func _gsh(path: String) -> Dictionary:
 # that hide it, ground: the skin's lowest vertices or null }
 static func _build(glb: String) -> Array:
 	if _cache.has(glb):
-		return _cache[glb]
+		var hit: Array = _cache[glb]
+		_cache.erase(glb)
+		_cache[glb] = hit
+		return hit
 	var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
 	if glb.ends_with("/base.glb"):
 		var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
@@ -215,7 +253,7 @@ static func _build(glb: String) -> Array:
 					var tris := B.slice(o0 + int(sf["tris"][0]), o0 + int(sf["tris"][0]) + 4 * int(sf["tris"][1])).to_int32_array()
 					arr = _subset(arrays, keep, tris)
 				var nrm_delta: PackedVector3Array = PackedVector3Array()
-				var is_outfit_glb: bool = (not bool(sf.has("keep"))) and (not String(glb).ends_with("/base.glb"))
+				var is_outfit_glb: bool = (not bool(sf.has("keep"))) and (not String(glb).ends_with("/base.glb")) and (arr[Mesh.ARRAY_TEX_UV2] == null)
 				if is_outfit_glb and mat is BaseMaterial3D:
 					var bmat := mat as BaseMaterial3D
 					if bmat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
@@ -332,6 +370,16 @@ static func _build(glb: String) -> Array:
 			"whole": whole, "cover": H.get("cover", []), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
 			"blink": shapes.size() if blink >= 0 else -1})
 	scene.free()
+	while _cache.size() >= CACHE_MAX:
+		var evicted := false
+		for old_k in _cache.keys():
+			var sk_str := String(old_k)
+			if not sk_str.ends_with("/base.glb") and not sk_str.contains("/mod_"):
+				_cache.erase(old_k)
+				evicted = true
+				break
+		if not evicted:
+			break
 	_cache[glb] = built
 	return built
 
@@ -471,14 +519,32 @@ func apply(rec: Dictionary) -> void:
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
 	_push_mats.clear()
+	_debug_mats.clear()
 	_eye_mats.clear()
 	_look_chest = null
 	var want := {}
 	for p in KChar.parts(rec, kit):
 		for mi in _live_meshes(p):
 			want[mi] = true
+	var prune_ids: Array = []
 	for id in _live:
-		_live[id].visible = want.has(_live[id])
+		var mi_cur: MeshInstance3D = _live[id]
+		if want.has(mi_cur):
+			mi_cur.visible = true
+		else:
+			mi_cur.visible = false
+			if _live.size() - prune_ids.size() > LIVE_MAX and mi_cur.has_meta("part"):
+				var pt_m: Dictionary = mi_cur.get_meta("part")
+				if String(pt_m.get("role", "")) == "armour":
+					prune_ids.append(id)
+	for pid in prune_ids:
+		var mi_rm: MeshInstance3D = _live[pid]
+		_live.erase(pid)
+		var pt_rm: Dictionary = mi_rm.get_meta("part")
+		if _cloth.has(pt_rm["key"]):
+			(_cloth[pt_rm["key"]]["meshes"] as Array).erase(mi_rm)
+		skeleton.remove_child(mi_rm)
+		mi_rm.free()
 	var w := KChar.morph_weights(rec, kit)
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
@@ -488,9 +554,13 @@ func apply(rec: Dictionary) -> void:
 	# the items worn, by index in kit.items: the skin regions they cover hide
 	var worn := {}
 	var items: Array = kit["items"]
+	var worn_ids := {}
+	for sl_k in KChar.SLOTS:
+		var w_it = KChar.item(rec, kit, sl_k)
+		if w_it != null:
+			worn_ids[w_it["id"]] = w_it["slot"]
 	for i in items.size():
-		var it = KChar.item(rec, kit, items[i]["slot"])
-		if it != null and it["id"] == items[i]["id"]:
+		if worn_ids.get(items[i]["id"]) == items[i]["slot"]:
 			worn[i] = true
 	for m in KChar.mods(rec, kit):            # a mod that replaces part of the body covers its skin too
 		var mi := items.find(m)
@@ -580,7 +650,8 @@ func apply(rec: Dictionary) -> void:
 					mi.skin.set_bind_pose(k, bind0[k] * Transform3D(Basis(), -d[bone]))
 		var part: Dictionary = mi.get_meta("part")
 		for s in mi.mesh.get_surface_count():
-			var m := _tinted(mi.mesh.surface_get_material(s), roles.get(mi.mesh.surface_get_name(s), ""), part, rec, gain)
+			var surf_fmt: int = mi.mesh.surface_get_format(s)
+			var m := _tinted(mi.mesh.surface_get_material(s), roles.get(mi.mesh.surface_get_name(s), ""), part, rec, gain, surf_fmt)
 			if part["role"] == "base" and (hide_parts.has(mi.mesh.surface_get_name(s)) or _coat_hides(rec).has(mi.mesh.surface_get_name(s))):
 				m = _nothing()          # the nipples under a top (kit hide_parts) or a coat
 			elif crest_out != "" and mi.mesh.surface_get_name(s) == crest_out:
@@ -624,9 +695,16 @@ func apply(rec: Dictionary) -> void:
 				_coat(m, b, mi, rec, gain, hide, edge)
 			if part["role"] == "armour" or part["role"] == "mod":
 				var legs: bool = part["slot"] == "legs"
-				var fmt: int = mi.mesh.surface_get_format(s)
-				_fur(m, _item_of(part), Vector2(feet_top if legs else -1000.0, hem if legs else 1000.0),
-					(fmt & Mesh.ARRAY_FORMAT_TEX_UV2) != 0, (fmt & Mesh.ARRAY_FORMAT_COLOR) != 0)
+				var fur_it := _item_of(part)
+				var fur_uv2: bool = (surf_fmt & Mesh.ARRAY_FORMAT_TEX_UV2) != 0 and part["role"] == "mod" and not bool(fur_it.get("crease_uv2", false))
+				_fur(m, fur_it, Vector2(feet_top if legs else -1000.0, hem if legs else 1000.0),
+					fur_uv2, (surf_fmt & Mesh.ARRAY_FORMAT_COLOR) != 0)
+			if m is ShaderMaterial and (
+				(m as ShaderMaterial).shader == PUSH_SHADER
+				or (m as ShaderMaterial).shader == PUSH_CUTOUT_SHADER
+				or (m as ShaderMaterial).shader == SKIN_SHADER
+			):
+				_debug_mats.append({"mat": m, "next_pass": m.next_pass})
 			mi.set_surface_override_material(s, m)
 		if b["ground"] != null:
 			var G: Dictionary = b["ground"]
@@ -640,6 +718,8 @@ func apply(rec: Dictionary) -> void:
 				low = minf(low, y)
 			skeleton.position.y = (float(G["y0"][0]) - low) * size
 	_cloth_rest(want, w)
+	if debug_mode != 0:
+		set_debug_mode(debug_mode)
 	if _clip == "":
 		rest_pose()
 
@@ -649,7 +729,7 @@ func _lin(hex: String, g: float) -> Color:
 	return Color(c.r * g, c.g * g, c.b * g).linear_to_srgb()
 
 
-func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gain: Dictionary) -> Material:
+func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gain: Dictionary, surf_fmt: int = 0) -> Material:
 	if mat == null:
 		return null
 	if role == "eye":
@@ -678,12 +758,11 @@ func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gai
 		var ec = rec.get("eye_color") if rec.get("eye_color") != null else pat.get("eye_color", "#5a3a22")
 		m2.albedo_color = _lin(ec, 1.0)
 		return m2
-	if part["role"] == "armour" and (part["slot"] == "torso" or part["slot"] == "legs"):
+	if part["role"] == "armour":
 		var dye0 = rec.get("dye", {}).get(part["slot"])
-		m2.albedo_color = Color(dye0) if dye0 != null else Color.WHITE
-		return _garment(m2, part, rec)
-	if part["role"] == "armour" and part["slot"] == "feet":
-		return _garment(m2, part, rec)                  # boots: the squeeze under a long robe, no push
+		if part["slot"] != "feet":
+			m2.albedo_color = Color(dye0) if dye0 != null else Color.WHITE
+		return _garment(m2, part, rec, surf_fmt)
 	if role == "skin":
 		var sk = _pattern_colours(rec)["skin"] if not _pattern_of(rec).is_empty() else (rec.get("skin") if rec.get("skin") != null else "#d6ad8f")
 		m2.albedo_color = _lin(sk, float(gain.get("skin", 1.0)))
@@ -3337,8 +3416,12 @@ var _push_mats := []
 
 
 func _item_of(part: Dictionary) -> Dictionary:
+	var g_key := "pieces/%s.glb" % part["key"]
+	if _item_by_glb.has(g_key):
+		return _item_by_glb[g_key]
 	for x in kit["items"]:
-		if "pieces/%s.glb" % part["key"] == x["glb"]:
+		if g_key == x["glb"]:
+			_item_by_glb[g_key] = x
 			return x
 	return {}
 
@@ -3347,18 +3430,21 @@ func _is_loose(part: Dictionary) -> bool:
 	return _item_of(part).get("loose", false)
 
 
-# a top or trousers as kchar_push.gdshader: the imported material's look, and the push and tuck (pushOut in 50-figure.js)
+# Garment & armor shader binding (`kchar_push.gdshader` opaque vs `kchar_push_cutout.gdshader` cutout + Phase 1 PBR/Bevel metadata)
 const TUCK := 0.025
 const TUCK_UP := "Spine1"
 const SQUEEZE := 0.008
 const SQUEEZE_FEET := 0.014
-func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary) -> ShaderMaterial:
+func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: int = 0) -> ShaderMaterial:
+	var it := _item_of(part)
+	var alpha_cut_v := m2.alpha_scissor_threshold if m2.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else float(it.get("alpha_cut", 0.0))
+	var use_cutout := alpha_cut_v > 0.001
 	var pm := ShaderMaterial.new()
-	pm.shader = PUSH_SHADER
+	pm.shader = PUSH_CUTOUT_SHADER if use_cutout else PUSH_SHADER
 	pm.set_shader_parameter("tex", m2.albedo_texture)
 	pm.set_shader_parameter("albedo", m2.albedo_color)
-	if m2.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
-		pm.set_shader_parameter("alpha_cut", m2.alpha_scissor_threshold)
+	if use_cutout:
+		pm.set_shader_parameter("alpha_cut", alpha_cut_v)
 	if m2.normal_enabled and m2.normal_texture != null:
 		pm.set_shader_parameter("ntex", m2.normal_texture)
 		pm.set_shader_parameter("nscale", m2.normal_scale)
@@ -3375,43 +3461,100 @@ func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary) -> ShaderMa
 		if m2.emission_texture != null:
 			pm.set_shader_parameter("etex", m2.emission_texture)
 		pm.set_shader_parameter("emissive_col", Vector3(m2.emission.r, m2.emission.g, m2.emission.b) * m2.emission_energy_multiplier)
-	var loose := _is_loose(part)
-	var ip0: Array = _item_of(part).get("cloth", {}).get("parts", [])
-	pm.set_shader_parameter("kcL", 1.0 if loose else (0.25 if not ip0.is_empty() and int(ip0[0].get("layer", 0)) >= 4 else 0.0))
-	pm.set_shader_parameter("kcEO", 1.0 if loose and _item_of(part).get("cloth") == null else 0.0)
-	var top = KChar.item(rec, kit, "torso")
-	var legs = KChar.item(rec, kit, "legs")
-	var feet = KChar.item(rec, kit, "feet")
-	# a loose top pushes 2 cm further, so a robe's hem lies over the skirt it covers, and up to 3.5 cm more over trousers
-	# with the stride (PAD_TOP, PAD_OVER in 50-figure.js; kcM in _leg_caps)
-	var pad := 0.0
-	var pad_over := 0.0
-	var slot0: String = _item_of(part).get("over", part["slot"])     # pteruges push as the top they hang over does
-	if loose and slot0 == "torso":
-		pad = 0.02
-		if part["slot"] == "torso":          # not the pteruges themselves
-			if legs != null and legs.get("loose", false):
-				pad += 0.02
-			if (legs != null and not legs.get("loose", false)) or (feet != null and top != null and top.get("long", false)):
-				pad_over = 0.035
-	elif loose:
-		pad = 0.02           # a skirt, as a robe (PAD_SKIRT): at 0 a run's knee came through a wrap skirt
-	pm.set_shader_parameter("kcP", pad)
-	pm.set_shader_parameter("kcPO", pad_over)
-	var slit := -1.0                        # a slit's top above the knee (kit part slit)
-	for cp in _item_of(part).get("cloth", {}).get("parts", []):
-		slit = maxf(slit, float(cp.get("slit", -1.0)))
-	pm.set_shader_parameter("kcSl", slit)
-	pm.set_shader_parameter("kcT", TUCK if slot0 == "legs" and top != null and top.get("tucks", false) else 0.0)
-	# trousers under a loose top are drawn in to the legs (SQUEEZE in 50-figure.js): all the way under one that reaches
-	# below the knees, else down to its hem (kit item hem)
-	var squeeze: bool = slot0 == "legs" and top != null and top.get("loose", false) \
-		and legs != null and (not legs.get("loose", false) or (top.get("long", false) and not top.has("cloth")))
-	# boots under one, whatever the legs wear (SQUEEZE_FEET)
-	var long_top: bool = top != null and top.get("loose", false) and top.get("long", false)
-	pm.set_shader_parameter("kcS", SQUEEZE if squeeze else SQUEEZE_FEET if part["slot"] == "feet" and long_top else 0.0)
-	pm.set_shader_parameter("kcSH", float(top.get("hem", 0.0)) if squeeze and not long_top else 1000.0)
-	_push_mats.append(pm)
+
+	# Phase 1 UV2 procedural edge beveling, engine TANGENT frame, mip-variance specular AA & Forward+ lobes
+	var has_uv2_attr: bool = (surf_fmt & Mesh.ARRAY_FORMAT_TEX_UV2) != 0
+	var use_crease: bool = bool(it.get("crease_uv2", false)) and has_uv2_attr
+	pm.set_shader_parameter("crease_uv2", use_crease)
+	pm.set_shader_parameter("edge_bevel", float(it.get("edge_bevel", 0.006)))
+	var has_tan_attr: bool = (surf_fmt & Mesh.ARRAY_FORMAT_TANGENT) != 0 or bool(it.get("mesh_tangents", false))
+	pm.set_shader_parameter("mesh_tangents", has_tan_attr)
+
+	var mv_lo = it.get("mip_var_lo")
+	if mv_lo is Array and (mv_lo as Array).size() >= 4:
+		pm.set_shader_parameter("mip_var_lo", Vector4(float(mv_lo[0]), float(mv_lo[1]), float(mv_lo[2]), float(mv_lo[3])))
+	var mv_hi = it.get("mip_var_hi")
+	if mv_hi is Array and (mv_hi as Array).size() >= 4:
+		pm.set_shader_parameter("mip_var_hi", Vector4(float(mv_hi[0]), float(mv_hi[1]), float(mv_hi[2]), float(mv_hi[3])))
+
+	var cc_v = it.get("clearcoat")
+	var cc_k := float(it.get("clearcoat_k", 0.0))
+	var cc_r := float(it.get("clearcoat_rough", 0.10))
+	if cc_v is Array and (cc_v as Array).size() >= 2:
+		cc_k = float(cc_v[0])
+		cc_r = float(cc_v[1])
+	if cc_k > 0.001:
+		pm.set_shader_parameter("clearcoat_k", cc_k)
+		pm.set_shader_parameter("clearcoat_rough", cc_r)
+
+	var an_v = it.get("anisotropy")
+	var an_k := float(it.get("anisotropy_k", 0.0))
+	var an_flow := Vector2(1.0, 0.0)
+	if an_v is Array and (an_v as Array).size() >= 1:
+		an_k = float(an_v[0])
+		if (an_v as Array).size() >= 3:
+			an_flow = Vector2(float(an_v[1]), float(an_v[2]))
+	if an_k > 0.001:
+		pm.set_shader_parameter("anisotropy_k", an_k)
+		pm.set_shader_parameter("anisotropy_flow", an_flow)
+
+	var bl_v = it.get("backlight")
+	if bl_v is Array and (bl_v as Array).size() >= 3:
+		pm.set_shader_parameter("backlight_col", Vector3(float(bl_v[0]), float(bl_v[1]), float(bl_v[2])))
+
+	var det_layer := float(it.get("detail_layer", -99.0))
+	if det_layer < -50.0:
+		det_layer = -1.0 if cc_k > 0.35 else (3.0 if m2.metallic > 0.5 else 4.0)
+	pm.set_shader_parameter("detail_layer", det_layer)
+	var det_sc = it.get("detail_scale")
+	if det_sc is Array and (det_sc as Array).size() >= 2:
+		pm.set_shader_parameter("detail_scale", Vector2(float(det_sc[0]), float(det_sc[1])))
+	else:
+		pm.set_shader_parameter("detail_scale", Vector2(10.0, 10.0))
+
+	var slot_str := String(part.get("slot", ""))
+	var d_col := Color(SLOT_DEBUG_HEX.get(slot_str, "#FFFFFF")).srgb_to_linear()
+	pm.set_shader_parameter("debug_rgb", Vector3(d_col.r, d_col.g, d_col.b))
+
+	var needs_push: bool = slot_str in ["torso", "legs", "feet"]
+	if needs_push:
+		var loose := _is_loose(part)
+		var ip0: Array = it.get("cloth", {}).get("parts", [])
+		pm.set_shader_parameter("kcL", 1.0 if loose else (0.25 if not ip0.is_empty() and int(ip0[0].get("layer", 0)) >= 4 else 0.0))
+		pm.set_shader_parameter("kcEO", 1.0 if loose and it.get("cloth") == null else 0.0)
+		var top = KChar.item(rec, kit, "torso")
+		var legs = KChar.item(rec, kit, "legs")
+		var feet = KChar.item(rec, kit, "feet")
+		# a loose top pushes 2 cm further, so a robe's hem lies over the skirt it covers, and up to 3.5 cm more over trousers
+		# with the stride (PAD_TOP, PAD_OVER in 50-figure.js; kcM in _leg_caps)
+		var pad := 0.0
+		var pad_over := 0.0
+		var slot0: String = it.get("over", slot_str)     # pteruges push as the top they hang over does
+		if loose and slot0 == "torso":
+			pad = 0.02
+			if slot_str == "torso":          # not the pteruges themselves
+				if legs != null and legs.get("loose", false):
+					pad += 0.02
+				if (legs != null and not legs.get("loose", false)) or (feet != null and top != null and top.get("long", false)):
+					pad_over = 0.035
+		elif loose:
+			pad = 0.02           # a skirt, as a robe (PAD_SKIRT): at 0 a run's knee came through a wrap skirt
+		pm.set_shader_parameter("kcP", pad)
+		pm.set_shader_parameter("kcPO", pad_over)
+		var slit := -1.0                        # a slit's top above the knee (kit part slit)
+		for cp in it.get("cloth", {}).get("parts", []):
+			slit = maxf(slit, float(cp.get("slit", -1.0)))
+		pm.set_shader_parameter("kcSl", slit)
+		pm.set_shader_parameter("kcT", TUCK if slot0 == "legs" and top != null and top.get("tucks", false) else 0.0)
+		# trousers under a loose top are drawn in to the legs (SQUEEZE in 50-figure.js): all the way under one that reaches
+		# below the knees, else down to its hem (kit item hem)
+		var squeeze: bool = slot0 == "legs" and top != null and top.get("loose", false) \
+			and legs != null and (not legs.get("loose", false) or (top.get("long", false) and not top.has("cloth")))
+		# boots under one, whatever the legs wear (SQUEEZE_FEET)
+		var long_top: bool = top != null and top.get("loose", false) and top.get("long", false)
+		pm.set_shader_parameter("kcS", SQUEEZE if squeeze else SQUEEZE_FEET if slot_str == "feet" and long_top else 0.0)
+		pm.set_shader_parameter("kcSH", float(top.get("hem", 0.0)) if squeeze and not long_top else 1000.0)
+		_push_mats.append(pm)
 	return pm
 
 
@@ -3439,7 +3582,7 @@ func _fur(m: Material, it: Dictionary, band: Vector2, uv2 := false, colored := f
 			if not by_kind.has(r[2]):
 				by_kind[r[2]] = []
 			by_kind[r[2]].append(r)
-	var pushed := m is ShaderMaterial and (m as ShaderMaterial).shader == PUSH_SHADER
+	var pushed := m is ShaderMaterial and ((m as ShaderMaterial).shader == PUSH_SHADER or (m as ShaderMaterial).shader == PUSH_CUTOUT_SHADER) and (String(it.get("slot", "")) in ["torso", "legs", "feet"])
 	var last := m
 	for kind in by_kind:
 		var K: Dictionary = kinds[kind]
@@ -3787,7 +3930,23 @@ func _skin_mat(m2: BaseMaterial3D, hide: Image) -> ShaderMaterial:
 		sm.set_shader_parameter("nscale", m2.normal_scale)
 	sm.set_shader_parameter("rough", m2.roughness)
 	sm.set_shader_parameter("hide_tex", ImageTexture.create_from_image(hide))
+	var sk_dbg := Color(SLOT_DEBUG_HEX["skin"]).srgb_to_linear()
+	sm.set_shader_parameter("debug_rgb", Vector3(sk_dbg.r, sk_dbg.g, sk_dbg.b))
 	return sm
+
+
+func set_debug_mode(mode: int) -> void:
+	debug_mode = clampi(mode, 0, 4)
+	for entry in _debug_mats:
+		var d: Dictionary = entry
+		var sm := d.get("mat") as ShaderMaterial
+		if sm == null:
+			continue
+		sm.set_shader_parameter("debug_mode", debug_mode)
+		if debug_mode == 0:
+			sm.next_pass = d.get("next_pass") as Material
+		else:
+			sm.next_pass = null
 
 
 func _leg_caps() -> void:

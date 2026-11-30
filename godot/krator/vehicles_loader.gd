@@ -251,7 +251,11 @@ func _build_material_map(state: GLTFState) -> Dictionary:
 			swap[imp] = fmat
 			continue
 
-		# 2. Transparent cockpit/cabin/bridge glass
+		var tex_rel := str(ex.get("texDir", "")) if ex.get("texDir") != null else ""
+		var fam_key := str(ex.get("fam", "")) if ex.get("fam") != null else ""
+		var gen_tex_file := str(ex.get("genTex", "")) if ex.get("genTex") != null else ""
+
+		# 2. Transparent cockpit/cabin/bridge/cabinet glass (binds packed glass texture when available!)
 		if is_glass:
 			var g_mat := StandardMaterial3D.new()
 			g_mat.resource_name = "glass"
@@ -263,19 +267,31 @@ func _build_material_map(state: GLTFState) -> Dictionary:
 			g_mat.metallic_specular = 0.85
 			g_mat.vertex_color_use_as_albedo = true
 			g_mat.vertex_color_is_srgb = false
+			if load_textures and tex_rel != "" and fam_key != "":
+				var gfams := _get_pack_families(tex_rel)
+				if gfams.has(fam_key):
+					var gF: Dictionary = gfams[fam_key]
+					var gfiles: Dictionary = gF.get("files", {})
+					if gfiles.has("map"):
+						var gat := _load_tex(repo_root + "/" + tex_rel.trim_prefix("/") + "/" + str(gfiles["map"]), "albedo")
+						if gat != null:
+							g_mat.albedo_texture = gat
 			swap[imp] = g_mat
 			continue
 
-		var tex_rel := str(ex.get("texDir", "")) if ex.get("texDir") != null else ""
-		var fam_key := str(ex.get("fam", "")) if ex.get("fam") != null else ""
-		var gen_tex_file := str(ex.get("genTex", "")) if ex.get("genTex") != null else ""
-
-		# 3. Emissive lamps, optics, navigation lanterns & plasma cells (linear HDR unlit on library shader!)
+		# 3. Emissive lamps, optics, navigation lanterns, illuminated dials & plasma cells (linear HDR unlit on library shader!)
 		if is_emissive:
 			var em_sm := ShaderMaterial.new()
-			em_sm.shader = KratorKmat.LIB_TWOSIDED
+			em_sm.shader = KratorKmat.LIB_CUTOUT if alpha_cut > 0.0 else KratorKmat.LIB_TWOSIDED
 			var has_lens_tex := false
-			if load_textures and tex_rel != "" and fam_key != "":
+			if load_textures and gen_tex_file != "":
+				var g_em_tex := _load_tex(abs_gen_dir + "/" + gen_tex_file, "albedo")
+				if g_em_tex != null:
+					em_sm.set_shader_parameter("albedo_tex", g_em_tex)
+					if alpha_cut > 0.0:
+						em_sm.set_shader_parameter("alpha_test", alpha_cut)
+					has_lens_tex = true
+			if not has_lens_tex and load_textures and tex_rel != "" and fam_key != "":
 				var lfams := _get_pack_families(tex_rel)
 				if lfams.has(fam_key):
 					var lF: Dictionary = lfams[fam_key]
@@ -339,9 +355,29 @@ func _build_material_map(state: GLTFState) -> Dictionary:
 				psm.set_shader_parameter("uv_offset", uv_of)
 				var lin_base := base_col.srgb_to_linear()
 				psm.set_shader_parameter("colour", Vector3(lin_base.r * gain, lin_base.g * gain, lin_base.b * gain))
-				# For mapOnly detail packs (mechs, catalog, motor-vehicles without roughnessMap/nrcMap), apply material roughness & metalness!
+				# For mapOnly detail packs (mechs, catalog, motor-vehicles without roughnessMap/nrcMap), bind library normal/roughness maps when present on disk, else material scalars!
 				var files: Dictionary = F.get("files", {})
 				var has_r := (int(F.get("packVersion", 1)) == 2 and files.has("nrcMap")) or files.has("roughnessMap")
+				var has_n := (int(F.get("packVersion", 1)) == 2 and files.has("nrcMap")) or files.has("normalMap")
+				var lib_id := str(F.get("lib", ""))
+				if (not has_n or not has_r) and lib_id != "":
+					var lib_dir := repo_root + "/core/materials/" + (lib_id if lib_id.begins_with("patterns/") else ("library/" + lib_id))
+					if not has_n:
+						var n_cand := lib_dir + "/normal.jpg"
+						if not FileAccess.file_exists(n_cand):
+							n_cand = lib_dir + "/normal.png"
+						if FileAccess.file_exists(n_cand):
+							var ntex := _load_tex(n_cand, "normal")
+							if ntex != null:
+								psm.set_shader_parameter("normal_tex", ntex)
+								psm.set_shader_parameter("has_normal", true)
+								has_n = true
+					if not has_r and FileAccess.file_exists(lib_dir + "/roughness.png"):
+						var rtex := _load_tex(lib_dir + "/roughness.png", "data")
+						if rtex != null:
+							psm.set_shader_parameter("rough_tex", rtex)
+							psm.set_shader_parameter("has_rough", true)
+							has_r = true
 				if not has_r:
 					psm.set_shader_parameter("roughness_k", rough_v)
 				if not F.has("metal") or ex.has("metalness"):

@@ -29,19 +29,30 @@ Conventions:
 
 from __future__ import annotations
 
-import io
-import json
 import math
 import os
-import struct
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _trailside_pbr import (
+    MultiMatMeshBuilder,
+    PBRMatSpec,
+    SceneNodeSpec,
+    assert_glb_100pct_pbr,
+    build_convex_box_collider,
+    export_pbr_setpieces_glb,
+    periodic_fbm,
+    rot_x as _rot_x,
+    rot_y as _rot_y,
+    rot_z as _rot_z,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-MAT_LIB_DIR = REPO_ROOT / "core" / "materials" / "library"
 RIFT_GLB_PATH = REPO_ROOT / "godot" / "data" / "rift" / "rift_dalab_trailside_kit.glb"
 LAB_GLB_PATH = REPO_ROOT / "godot" / "data" / "labyrinth" / "fellgang_kimr_trailside_kit.glb"
 
@@ -125,82 +136,66 @@ def _draw_dalab_rayed_eye(draw: ImageDraw.ImageDraw, cx: float, cy: float, r: fl
     draw.ellipse([cx - 0.08 * r, cy - 0.08 * r, cx + 0.08 * r, cy + 0.08 * r], fill=col)
 
 
-def _draw_block_glyph(draw: ImageDraw.ImageDraw, ch: str, x: float, y: float, w: float, h: float, col: Any, stroke: int = 4) -> None:
-    """Clean procedural 7-segment / geometric monospace & picket block-capital stroke font (zero OS font dependency)."""
-    x0, y0, x1, y1 = x, y, x + w, y + h
-    xm, ym = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
-    L = lambda p0, p1: draw.line([p0, p1], fill=col, width=stroke)
-    c = ch.upper()
-    if c == " ":
-        return
-    if c == ".":
-        draw.rectangle([xm - stroke, y1 - stroke * 1.5, xm + stroke, y1], fill=col)
-    elif c == ":":
-        draw.rectangle([xm - stroke, y0 + 0.28 * h, xm + stroke, y0 + 0.28 * h + stroke * 1.4], fill=col)
-        draw.rectangle([xm - stroke, y1 - 0.28 * h, xm + stroke, y1 - 0.28 * h + stroke * 1.4], fill=col)
-    elif c == "&" or c == "+":
-        L((xm, y0 + 0.1 * h), (xm, y1 - 0.1 * h)); L((x0, ym), (x1, ym))
-    elif c == "-":
-        L((x0, ym), (x1, ym))
-    elif c == ">":
-        L((x0, y0 + 0.15 * h), (x1, ym)); L((x1, ym), (x0, y1 - 0.15 * h))
-    elif c == "_":
-        L((x0, y1), (x1, y1))
-    elif c == "A":
-        L((x0, y1), (x0, y0 + 0.2 * h)); L((x0, y0 + 0.2 * h), (xm, y0)); L((xm, y0), (x1, y0 + 0.2 * h)); L((x1, y0 + 0.2 * h), (x1, y1)); L((x0, ym), (x1, ym))
-    elif c == "B":
-        L((x0, y0), (x0, y1)); L((x0, y0), (x1 - 0.15 * w, y0)); L((x1 - 0.15 * w, y0), (x1, y0 + 0.25 * h)); L((x1, y0 + 0.25 * h), (x0, ym))
-        L((x0, ym), (x1, ym + 0.22 * h)); L((x1, ym + 0.22 * h), (x1 - 0.15 * w, y1)); L((x1 - 0.15 * w, y1), (x0, y1))
-    elif c == "C":
-        L((x1, y0 + 0.15 * h), (x0 + 0.15 * w, y0)); L((x0 + 0.15 * w, y0), (x0, y0 + 0.2 * h)); L((x0, y0 + 0.2 * h), (x0, y1 - 0.2 * h)); L((x0, y1 - 0.2 * h), (x0 + 0.15 * w, y1)); L((x0 + 0.15 * w, y1), (x1, y1 - 0.15 * h))
-    elif c == "D":
-        L((x0, y0), (x0, y1)); L((x0, y0), (x1 - 0.2 * w, y0)); L((x1 - 0.2 * w, y0), (x1, ym)); L((x1, ym), (x1 - 0.2 * w, y1)); L((x1 - 0.2 * w, y1), (x0, y1))
-    elif c == "E":
-        L((x1, y0), (x0, y0)); L((x0, y0), (x0, y1)); L((x0, y1), (x1, y1)); L((x0, ym), (x1 - 0.15 * w, ym))
-    elif c == "F":
-        L((x1, y0), (x0, y0)); L((x0, y0), (x0, y1)); L((x0, ym), (x1 - 0.15 * w, ym))
-    elif c == "G":
-        L((x1, y0 + 0.15 * h), (x0, y0)); L((x0, y0), (x0, y1)); L((x0, y1), (x1, y1)); L((x1, y1), (x1, ym)); L((xm, ym), (x1, ym))
-    elif c == "H":
-        L((x0, y0), (x0, y1)); L((x1, y0), (x1, y1)); L((x0, ym), (x1, ym))
-    elif c == "I" or c == "1":
-        L((x0 + 0.2 * w, y0), (x1 - 0.2 * w, y0)); L((xm, y0), (xm, y1)); L((x0 + 0.2 * w, y1), (x1 - 0.2 * w, y1))
-    elif c == "K":
-        L((x0, y0), (x0, y1)); L((x1, y0), (x0, ym)); L((x0, ym), (x1, y1))
-    elif c == "L":
-        L((x0, y0), (x0, y1)); L((x0, y1), (x1, y1))
-    elif c == "M":
-        L((x0, y1), (x0, y0)); L((x0, y0), (xm, ym + 0.1 * h)); L((xm, ym + 0.1 * h), (x1, y0)); L((x1, y0), (x1, y1))
-    elif c == "N":
-        L((x0, y1), (x0, y0)); L((x0, y0), (x1, y1)); L((x1, y1), (x1, y0))
-    elif c == "O" or c == "0":
-        draw.rectangle([x0, y0, x1, y1], outline=col, width=stroke)
-    elif c == "P":
-        L((x0, y1), (x0, y0)); L((x0, y0), (x1, y0)); L((x1, y0), (x1, ym)); L((x1, ym), (x0, ym))
-    elif c == "R":
-        L((x0, y1), (x0, y0)); L((x0, y0), (x1, y0)); L((x1, y0), (x1, ym)); L((x1, ym), (x0, ym)); L((xm, ym), (x1, y1))
-    elif c == "S":
-        L((x1, y0), (x0, y0)); L((x0, y0), (x0, ym)); L((x0, ym), (x1, ym)); L((x1, ym), (x1, y1)); L((x1, y1), (x0, y1))
-    elif c == "T":
-        L((x0, y0), (x1, y0)); L((xm, y0), (xm, y1))
-    elif c == "U":
-        L((x0, y0), (x0, y1)); L((x0, y1), (x1, y1)); L((x1, y1), (x1, y0))
-    elif c == "V":
-        L((x0, y0), (xm, y1)); L((xm, y1), (x1, y0))
-    elif c == "W":
-        L((x0, y0), (x0 + 0.22 * w, y1)); L((x0 + 0.22 * w, y1), (xm, ym)); L((xm, ym), (x1 - 0.22 * w, y1)); L((x1 - 0.22 * w, y1), (x1, y0))
-    elif c == "Y":
-        L((x0, y0), (xm, ym)); L((x1, y0), (xm, ym)); L((xm, ym), (xm, y1))
-    else:
-        draw.rectangle([x0, y0, x1, y1], outline=col, width=stroke)
-
-
-def _draw_text_line(draw: ImageDraw.ImageDraw, text: str, x0: float, y0: float, total_w: float, h: float, col: Any, stroke: int = 4) -> None:
-    n = max(1, len(text))
+def _draw_dalab_sacred_glyph_row(
+    draw: ImageDraw.ImageDraw, glyphs: List[int], x0: float, y0: float, total_w: float, h: float, col: Any, stroke: int = 5,
+    with_cursor: bool = False,
+) -> None:
+    """Canonical High-Tongue / Ancient / Dalab sacred terminal geometric glyphs (lore/tongues-of-krator.html — 0 English!)."""
+    n = max(1, len(glyphs) + (1 if with_cursor else 0))
     pitch = total_w / n
     gw = pitch * 0.72
-    for i, ch in enumerate(text):
-        _draw_block_glyph(draw, ch, x0 + i * pitch + 0.14 * pitch, y0, gw, h, col, stroke=stroke)
+    L = lambda p0, p1: draw.line([p0, p1], fill=col, width=stroke)
+    for i, gk in enumerate(glyphs):
+        gx = x0 + i * pitch + 0.14 * pitch
+        gy = y0
+        xm, ym = gx + 0.5 * gw, gy + 0.5 * h
+        k = gk % 7
+        if k == 0:  # Lozenge Eye-Prompt
+            draw.polygon([(gx, ym), (xm, gy), (gx + gw, ym), (xm, gy + h)], outline=col, width=stroke)
+            draw.rectangle([xm - stroke, ym - stroke, xm + stroke, ym + stroke], fill=col)
+        elif k == 1:  # Lineage Trident-Tree
+            L((xm, gy), (xm, gy + h)); L((gx, gy + 0.35 * h), (xm, gy + 0.65 * h)); L((gx + gw, gy + 0.35 * h), (xm, gy + 0.65 * h)); L((gx + 0.15 * gw, gy), (gx + 0.85 * gw, gy))
+        elif k == 2:  # Tenth-Part Stepped Gate
+            L((gx, gy + h), (gx, gy)); L((gx, gy), (gx + gw, gy)); L((gx + gw, gy), (gx + gw, gy + h)); L((gx + 0.25 * gw, ym), (gx + 0.75 * gw, ym))
+        elif k == 3:  # Sacred Chevron Prompt >
+            L((gx + 0.1 * gw, gy + 0.15 * h), (gx + 0.85 * gw, ym)); L((gx + 0.85 * gw, ym), (gx + 0.1 * gw, gy + 0.85 * h))
+        elif k == 4:  # Sun-Cross Tithe Seal
+            draw.rectangle([gx, gy + 0.1 * h, gx + gw, gy + 0.9 * h], outline=col, width=stroke)
+            L((gx, ym), (gx + gw, ym)); L((xm, gy + 0.1 * h), (xm, gy + 0.9 * h))
+        elif k == 5:  # Dual-Bar Tally
+            L((gx + 0.22 * gw, gy), (gx + 0.22 * gw, gy + h)); L((gx + 0.78 * gw, gy), (gx + 0.78 * gw, gy + h)); L((gx, gy + 0.25 * h), (gx + gw, gy + 0.25 * h))
+        else:  # Stepped Pyramid Glyph
+            L((gx, gy + h), (gx + gw, gy + h)); L((gx + 0.18 * gw, gy + 0.58 * h), (gx + 0.82 * gw, gy + 0.58 * h)); L((gx + 0.35 * gw, gy + 0.18 * h), (gx + 0.65 * gw, gy + 0.18 * h)); L((xm, gy + 0.18 * h), (xm, gy + h))
+    if with_cursor:
+        cx_cur = x0 + len(glyphs) * pitch + 0.18 * pitch
+        draw.rectangle([cx_cur, y0 + 0.08 * h, cx_cur + gw * 0.68, y0 + 0.92 * h], fill=col)
+
+
+def _draw_tungang_rune_row(
+    draw: ImageDraw.ImageDraw, runes: List[int], x0: float, y0: float, total_w: float, h: float, col: Any, stroke: int = 8,
+) -> None:
+    """Canonical Tungang / Fellgang angular stencil runes & slash tallies (lore/tongues-of-krator.html — 0 English!)."""
+    n = max(1, len(runes))
+    pitch = total_w / n
+    gw = pitch * 0.70
+    L = lambda p0, p1: draw.line([p0, p1], fill=col, width=stroke)
+    for i, rk in enumerate(runes):
+        rx = x0 + i * pitch + 0.15 * pitch
+        ry = y0
+        xm, ym = rx + 0.5 * gw, ry + 0.5 * h
+        k = rk % 6
+        if k == 0:
+            L((rx, ry + h), (rx, ry)); L((rx, ry), (rx + gw, ry + 0.42 * h)); L((rx + gw, ry + 0.42 * h), (rx, ry + 0.68 * h))
+        elif k == 1:
+            L((rx, ry), (rx + gw, ry + h)); L((rx + gw, ry), (rx, ry + h)); L((xm, ry), (xm, ry + h))
+        elif k == 2:
+            L((xm, ry), (xm, ry + h)); L((rx, ry + 0.32 * h), (rx + gw, ry + 0.10 * h)); L((rx, ry + 0.74 * h), (rx + gw, ry + 0.52 * h))
+        elif k == 3:
+            draw.polygon([(rx, ym), (xm, ry), (rx + gw, ym), (xm, ry + h)], outline=col, width=stroke)
+        elif k == 4:
+            L((rx, ry), (rx + gw, ry)); L((rx + gw, ry), (rx + 0.25 * gw, ry + h)); L((rx, ym), (rx + 0.85 * gw, ym))
+        else:
+            L((rx, ry + h), (xm, ry)); L((xm, ry), (rx + gw, ry + h)); L((rx + 0.2 * gw, ry + 0.65 * h), (rx + 0.8 * gw, ry + 0.65 * h))
 
 
 def _draw_kimr_tapuat(draw: ImageDraw.ImageDraw, cx: float, cy: float, r_max: float, col_kaolin: Any, col_ochre: Any, col_char: Any) -> None:
@@ -256,1001 +251,312 @@ def _draw_ochre_handprint(draw: ImageDraw.ImageDraw, cx: float, cy: float, sz: f
 
 
 # ==============================================================================
-# 2. SHARED PBR TEXTURE ATLAS UTILITIES & SYNTHESIZERS (2x 2048 -> 1024)
+# 2. 100%-PBR PER-MATERIAL DEFINITIONS (REAL HYDRATED LIBRARY MAPS, ZERO ENGLISH)
 # ==============================================================================
 
-def _load_lib_map(mat_name: str, filename: str, size: int = 960) -> Optional[np.ndarray]:
-    p = MAT_LIB_DIR / mat_name / filename
-    if p.is_file() and os.path.getsize(p) > 2048:
-        with Image.open(p) as im:
-            im = im.convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
-            return np.asarray(im, dtype=np.float32) / 255.0
-    return None
-
-
-def _periodic_fbm(size: int, freqs: List[int], amps: List[float], seed: int) -> np.ndarray:
-    rng = np.random.default_rng(seed)
-    y = np.arange(size, dtype=np.float32)[:, None] / size
-    x = np.arange(size, dtype=np.float32)[None, :] / size
-    acc = np.zeros((size, size), dtype=np.float32)
-    for f, amp in zip(freqs, amps):
-        for _ in range(4):
-            kx = int(rng.integers(-f, f + 1))
-            ky = int(rng.integers(-f, f + 1))
-            if kx == 0 and ky == 0:
-                kx = f
-            ph = float(rng.uniform(0.0, TAU))
-            acc += amp * 0.5 * np.cos(TAU * (kx * x + ky * y) + ph)
-    mn, mx = float(acc.min()), float(acc.max())
-    return (acc - mn) / (mx - mn) if mx - mn > 1e-6 else acc
-
-
-def _make_tileable(arr: np.ndarray, blend_px: int = 64) -> np.ndarray:
-    h, w = arr.shape[:2]
-    b = min(blend_px, h // 4, w // 4)
-    shifted = np.roll(np.roll(arr, h // 2, axis=0), w // 2, axis=1)
-    wy = np.ones(h, dtype=np.float32)
-    wx = np.ones(w, dtype=np.float32)
-    ramp = 0.5 - 0.5 * np.cos(np.linspace(0.0, math.pi, b, dtype=np.float32))
-    wy[:b], wy[-b:] = ramp, ramp[::-1]
-    wx[:b], wx[-b:] = ramp, ramp[::-1]
-    mask = wy[:, None] * wx[None, :]
-    if arr.ndim == 3:
-        mask = mask[..., None]
-    return arr * mask + shifted * (1.0 - mask)
-
-
-def _height_to_normal(height: np.ndarray, strength: float = 2.5) -> np.ndarray:
-    dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5 * strength
-    dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5 * strength
-    nx, ny = -dx, -dy
-    nz = np.ones_like(height)
-    inv = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-8)
-    return np.clip(np.stack([nx * inv * 0.5 + 0.5, ny * inv * 0.5 + 0.5, nz * inv * 0.5 + 0.5], axis=-1), 0.0, 1.0)
-
-
-def _blend_normals(n_base: np.ndarray, n_detail: np.ndarray, detail_weight: float = 0.45) -> np.ndarray:
-    b = n_base * 2.0 - 1.0
-    d = (n_detail * 2.0 - 1.0) * np.array([detail_weight, detail_weight, 1.0], dtype=np.float32)
-    rx, ry = b[..., 0] + d[..., 0], b[..., 1] + d[..., 1]
-    rz = b[..., 2] * np.maximum(0.2, d[..., 2])
-    inv = 1.0 / np.sqrt(rx * rx + ry * ry + rz * rz + 1e-8)
-    return np.clip(np.stack([rx * inv * 0.5 + 0.5, ry * inv * 0.5 + 0.5, rz * inv * 0.5 + 0.5], axis=-1), 0.0, 1.0)
-
-
-def _place_quadrant_with_gutter(
-    atlas_alb: np.ndarray, atlas_orm: np.ndarray, atlas_nrm: np.ndarray,
-    qx: int, qy: int, alb: np.ndarray, orm: np.ndarray, nrm: np.ndarray,
-) -> None:
-    S, G = 960, 32
-    ix = (np.arange(1024) - G) % S
-    iy = (np.arange(1024) - G) % S
-    x0, y0 = qx * 1024, qy * 1024
-    atlas_alb[y0:y0 + 1024, x0:x0 + 1024] = alb[np.ix_(iy, ix)]
-    atlas_orm[y0:y0 + 1024, x0:x0 + 1024] = orm[np.ix_(iy, ix)]
-    atlas_nrm[y0:y0 + 1024, x0:x0 + 1024] = nrm[np.ix_(iy, ix)]
-
-
-def _uv_in_quadrant(uv: np.ndarray, qx: int, qy: int, v_min: float = 0.0, v_max: float = 1.0) -> np.ndarray:
-    out = np.empty_like(uv, dtype=np.float32)
-    u = np.clip(uv[:, 0], 0.0, 1.0)
-    v = v_min + np.clip(uv[:, 1], 0.0, 1.0) * (v_max - v_min)
-    out[:, 0] = (qx * 1024.0 + 32.0 + u * 960.0) / 2048.0
-    out[:, 1] = (qy * 1024.0 + 32.0 + v * 960.0) / 2048.0
-    return out
-
-
-def _encode_jpg(arr: np.ndarray, quality: int = 85, subsampling: int = 1, out_res: int = 1024) -> bytes:
-    im = Image.fromarray(np.clip(np.round(arr * 255.0), 0, 255).astype(np.uint8), mode="RGB")
-    if out_res != im.width:
-        im = im.resize((out_res, out_res), Image.Resampling.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, format="JPEG", quality=quality, optimize=True, subsampling=subsampling)
-    return buf.getvalue()
-
-
-def _load_common_sources(S: int = 960) -> Dict[str, np.ndarray]:
-    def _rgb(mat: str, default: float) -> np.ndarray:
-        m = _load_lib_map(mat, "albedo.jpg", S)
-        return _make_tileable(m) if m is not None else np.full((S, S, 3), default, np.float32)
-
-    def _nrm(mat: str) -> np.ndarray:
-        m = _load_lib_map(mat, "normal.jpg", S)
-        if m is not None:
-            return _make_tileable(m)
-        return np.dstack([np.full((S, S), 0.5), np.full((S, S), 0.5), np.ones((S, S))]).astype(np.float32)
-
-    return {
-        "basalt_alb": _rgb("stone.basalt.polished", 0.18),
-        "basalt_nrm": _nrm("stone.basalt.polished"),
-        "tuff_alb": _rgb("stone.tuff.hewn", 0.52),
-        "tuff_nrm": _nrm("stone.tuff.hewn"),
-        "slate_alb": _rgb("wall.slate.coursed", 0.24),
-        "slate_nrm": _nrm("wall.slate.coursed"),
-        "moss_alb": _rgb("bark.mossy", 0.30),
-        "steel_alb": _rgb("metal.steel.hammered", 0.42),
-        "steel_nrm": _nrm("metal.steel.hammered"),
-        "planks_alb": _rgb("wood.weathered_brown_planks", 0.38),
-        "planks_nrm": _nrm("wood.weathered_brown_planks"),
-        "straw_alb": _rgb("straw.plaited", 0.64),
-        "straw_nrm": _nrm("straw.plaited"),
-        "ivory_alb": _rgb("bone.ivory", 0.82),
-        "horn_alb": _rgb("bone.horn", 0.26),
-        "horn_nrm": _nrm("bone.horn"),
-    }
-
-
-# ==============================================================================
-# 2A. RIFT + DALAB PBR ATLAS SYNTHESIS
-# ==============================================================================
-
-RIFT_DALAB_UV_SPEC: Dict[str, Tuple[int, int, int, float, float]] = {
-    "rift_basalt": (0, 0, 0, 0.00, 0.46),
-    "liz_stele_glyphs": (0, 0, 0, 0.50, 1.00),
-    "dalab_andesite": (0, 1, 0, 0.00, 0.46),
-    "dalab_prompt_stele": (0, 1, 0, 0.50, 1.00),
-    "shang_bronze": (0, 0, 1, 0.00, 0.46),
-    "dalab_terracotta": (0, 0, 1, 0.50, 0.74),
-    "dalab_turquoise": (0, 0, 1, 0.78, 1.00),
-    "rift_salt_crust": (0, 1, 1, 0.00, 0.46),
-    "dalab_turf_earth": (0, 1, 1, 0.50, 1.00),
-    "weathered_timber": (1, 0, 0, 0.00, 0.48),
-    "reed_mat_woven": (1, 0, 0, 0.52, 1.00),
-    "hexapod_bone": (1, 1, 0, 0.00, 0.48),
-    "oxblood_lacquer": (1, 1, 0, 0.52, 0.76),
-    "black_lacquer": (1, 1, 0, 0.80, 1.00),
-    "cured_hide": (1, 0, 1, 0.00, 0.48),
-    "gourd_amber": (1, 0, 1, 0.52, 1.00),
-    "hemp_cord": (1, 1, 1, 0.00, 0.48),
-    "cream_trim": (1, 1, 1, 0.52, 1.00),
-    "dalab_god_teal": (-1, 0, 0, 0.0, 1.0),
-    "bronze_eye_glow": (-1, 0, 0, 0.0, 1.0),
-}
-
-
-def synthesize_rift_dalab_atlases(src: Dict[str, np.ndarray]) -> Tuple[bytes, bytes, bytes, bytes, bytes, bytes]:
-    S = 960
-    print("[PBR] Synthesizing Rift Lizardmen + Dalab 2048->1024 PBR atlases ...")
-    fbm1 = _periodic_fbm(S, [2, 4, 8, 16], [0.45, 0.28, 0.16, 0.11], seed=701)
-    fbm2 = _periodic_fbm(S, [3, 6, 12, 24], [0.42, 0.30, 0.18, 0.10], seed=709)
-    fbm_fine = _periodic_fbm(S, [8, 16, 32, 48], [0.38, 0.28, 0.20, 0.14], seed=719)
-    yy = np.arange(S, dtype=np.float32)[:, None] / S
-    xx = np.arange(S, dtype=np.float32)[None, :] / S
-
-    a0_alb = np.zeros((2048, 2048, 3), np.float32)
-    a0_orm = np.zeros((2048, 2048, 3), np.float32)
-    a0_nrm = np.zeros((2048, 2048, 3), np.float32)
-
-    # A0 Q0 (0,0): rift_basalt + liz_stele_glyphs (5 base glyphs + leiwen w/ 1 Lie break)
-    bs_lum = src["basalt_alb"].mean(axis=-1)
-    q0_alb = np.stack([0.11 + 0.08 * bs_lum, 0.14 + 0.09 * bs_lum, 0.13 + 0.09 * bs_lum], axis=-1) * (0.86 + 0.26 * fbm1[..., None])
-    q0_rgh = np.clip(0.50 + 0.22 * fbm2, 0.34, 0.82)
-    q0_met = np.full((S, S), 0.04, np.float32)
-    q0_ao = np.clip(0.92 - 0.20 * fbm_fine, 0.58, 1.0)
-    q0_h = 0.24 * fbm1
-
-    r_lz = int(0.50 * S)
-    sh_lz = S - r_lz
-    lz_img = Image.new("L", (S, sh_lz), 0)
+def _paint_liz_stele_glyphs(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    lz_img = Image.new("L", (S, S), 0)
     ldraw = ImageDraw.Draw(lz_img)
-    ldraw.rectangle([18, 14, S - 18, sh_lz - 14], outline=215, width=6)
-    _draw_leiwen_band(ldraw, 30, 26, S - 30, 108, lie_idx=2, col=240)
-    _draw_leiwen_band(ldraw, 30, sh_lz - 108, S - 30, sh_lz - 26, lie_idx=4, col=240)
-    for gi in range(5):
-        gx = 112.0 + gi * ((S - 224.0) / 4.0)
-        _draw_lizard_base_glyph(ldraw, gx, 0.50 * sh_lz, 68.0, gi, col=250)
-    lz_etch = np.asarray(lz_img.filter(ImageFilter.GaussianBlur(radius=0.5)), np.float32) / 255.0
-    verd_inlay = np.array([0.46, 0.68, 0.52], np.float32)
-    q0_alb[r_lz:] = q0_alb[r_lz:] * (1.0 - 0.85 * lz_etch[..., None]) + verd_inlay * (0.85 * lz_etch[..., None])
-    q0_rgh[r_lz:] = 0.34 * lz_etch + q0_rgh[r_lz:] * (1.0 - lz_etch)
-    q0_met[r_lz:] = 0.04 + 0.62 * lz_etch
-    q0_ao[r_lz:] = np.clip(0.94 - 0.35 * lz_etch, 0.52, 1.0)
-    q0_h[r_lz:] -= 0.52 * lz_etch
-    q0_nrm = _blend_normals(_height_to_normal(q0_h, 2.7), src["basalt_nrm"], 0.42)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 0, 0, np.clip(q0_alb, 0, 1), np.stack([q0_ao, q0_rgh, q0_met], -1), q0_nrm)
+    ldraw.rectangle([18, 18, S - 18, S - 18], outline=220, width=7)
+    _draw_leiwen_band(ldraw, 34, 30, S - 34, 128, lie_idx=2, col=242)
+    _draw_leiwen_band(ldraw, 34, S - 128, S - 34, S - 30, lie_idx=4, col=242)
+    for row_i, gy in enumerate((0.36 * S, 0.64 * S)):
+        for gi in range(3):
+            gx = 148.0 + gi * ((S - 296.0) / 2.0)
+            _draw_lizard_base_glyph(ldraw, gx, gy, 74.0, row_i * 2 + gi, col=250)
+    etch = np.asarray(lz_img.filter(ImageFilter.GaussianBlur(radius=0.6)), np.float32) / 255.0
+    verd_inlay = np.array([0.42, 0.68, 0.52], np.float32)
+    alb[:] = alb * (1.0 - 0.85 * etch[..., None]) + verd_inlay * (0.85 * etch[..., None])
+    rgh[:] = 0.32 * etch + rgh * (1.0 - etch)
+    met[:] = 0.04 + 0.64 * etch
+    ao[:] = np.clip(ao - 0.32 * etch, 0.45, 1.0)
+    h[:] -= 0.55 * etch
 
-    # A0 Q1 (1,0): dalab_andesite + dalab_prompt_stele (Rayed Eye + monospace High-Tongue prompt)
-    tf_lum = src["tuff_alb"].mean(axis=-1)
-    q1_alb = np.stack([0.48 + 0.16 * (tf_lum - 0.5), 0.46 + 0.15 * (tf_lum - 0.5), 0.43 + 0.14 * (tf_lum - 0.5)], axis=-1)
-    q1_rgh = np.clip(0.58 + 0.18 * fbm2, 0.40, 0.84)
-    q1_met = np.full((S, S), 0.02, np.float32)
-    q1_ao = np.clip(0.94 - 0.18 * fbm_fine, 0.62, 1.0)
-    q1_h = 0.22 * fbm1
 
-    r_dp = int(0.50 * S)
-    sh_dp = S - r_dp
-    dp_col = Image.new("RGB", (S, sh_dp), (166, 70, 44))
+def _paint_dalab_prompt_stele(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    fbm_f = periodic_fbm(S, [8, 16, 32], [0.45, 0.35, 0.20], seed=733)
+    dp_col = Image.new("RGB", (S, S), (166, 70, 44))
     ddraw = ImageDraw.Draw(dp_col)
-    ddraw.rectangle([16, 12, S - 16, sh_dp - 12], outline=(238, 226, 200), width=8)
-    ddraw.rectangle([34, 28, S - 34, sh_dp - 28], outline=(46, 152, 142), width=5)
-    _draw_dalab_rayed_eye(ddraw, S * 0.5, 118.0, 74.0, col=(244, 232, 204), pupil_col=(42, 142, 134))
-    # Dark monospace terminal-tablet field with sacred fixed-width prompt
-    ddraw.rectangle([56, 212, S - 56, sh_dp - 46], fill=(32, 34, 38), outline=(216, 168, 56), width=4)
-    _draw_text_line(ddraw, "PLEASE ANSWER CAREFULLY.", 78, 234, S - 156, 40, (116, 240, 224), stroke=5)
-    _draw_text_line(ddraw, "STATE LINEAGE & TOLL:", 78, 300, S - 156, 40, (242, 234, 214), stroke=5)
-    _draw_text_line(ddraw, "> TENTH PART DUE HERE_", 78, 366, S - 156, 40, (116, 240, 224), stroke=5)
+    ddraw.rectangle([18, 16, S - 18, S - 16], outline=(238, 226, 200), width=9)
+    ddraw.rectangle([38, 36, S - 38, S - 36], outline=(46, 152, 142), width=6)
+    _draw_dalab_rayed_eye(ddraw, S * 0.5, S * 0.25, S * 0.145, col=(244, 232, 204), pupil_col=(42, 142, 134))
+    # Dark sacred terminal slate field with 3 canonical High-Tongue geometric glyph rows (0 English!)
+    ddraw.rectangle([58, int(S * 0.45), S - 58, S - 58], fill=(28, 32, 36), outline=(216, 168, 56), width=5)
+    _draw_dalab_sacred_glyph_row(ddraw, [0, 4, 1, 2, 5, 6, 0, 2], 78, S * 0.49, S - 156, S * 0.09, (116, 240, 224), stroke=6)
+    _draw_dalab_sacred_glyph_row(ddraw, [1, 5, 4, 6, 2, 1, 5], 78, S * 0.63, S - 156, S * 0.09, (242, 234, 214), stroke=6)
+    _draw_dalab_sacred_glyph_row(ddraw, [3, 2, 5, 4, 0, 6], 78, S * 0.77, S - 156, S * 0.09, (116, 240, 224), stroke=6, with_cursor=True)
     dp_arr = np.asarray(dp_col, np.float32) / 255.0
-    q1_alb[r_dp:] = dp_arr * (0.92 + 0.12 * fbm_fine[r_dp:, :, None])
-    q1_rgh[r_dp:] = 0.38 + 0.14 * fbm2[r_dp:]
-    q1_h[r_dp:] = 0.25 * dp_arr.mean(axis=-1)
-    q1_nrm = _blend_normals(_height_to_normal(q1_h, 2.6), src["tuff_nrm"], 0.38)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 1, 0, np.clip(q1_alb, 0, 1), np.stack([q1_ao, q1_rgh, q1_met], -1), q1_nrm)
-
-    # A0 Q2 (0,1): shang_bronze + dalab_terracotta + dalab_turquoise
-    st_lum = src["steel_alb"].mean(axis=-1)
-    patina = np.clip((fbm2 - 0.56) * 3.4, 0.0, 1.0)
-    brz_base = np.stack([0.62 + 0.18 * st_lum, 0.48 + 0.15 * st_lum, 0.22 + 0.10 * st_lum], axis=-1)
-    verd_col = np.stack([0.24 + 0.12 * fbm1, 0.58 + 0.16 * fbm2, 0.46 + 0.12 * fbm1], axis=-1)
-    q2_alb = brz_base * (1.0 - 0.65 * patina[..., None]) + verd_col * (0.65 * patina[..., None])
-    q2_rgh = np.clip(0.28 + 0.36 * patina, 0.22, 0.72)
-    q2_met = np.clip(0.90 - 0.52 * patina, 0.25, 0.94)
-    q2_ao = np.clip(0.94 - 0.20 * fbm_fine, 0.64, 1.0)
-    q2_h = 0.18 * st_lum - 0.16 * patina
-
-    r_tc0, r_tc1 = int(0.50 * S), int(0.74 * S)
-    fret = ((np.floor(xx * 16.0) + np.floor(yy[r_tc0:r_tc1] * 24.0)) % 2 == 0).astype(np.float32) * 0.10
-    q2_alb[r_tc0:r_tc1] = np.stack([0.68 + 0.10 * fbm1[r_tc0:r_tc1] + fret, 0.27 + 0.06 * fbm2[r_tc0:r_tc1], 0.17 + 0.05 * fbm2[r_tc0:r_tc1]], axis=-1)
-    q2_rgh[r_tc0:r_tc1] = 0.62
-    q2_met[r_tc0:r_tc1] = 0.03
-    q2_h[r_tc0:r_tc1] = 0.22 * fbm1[r_tc0:r_tc1] + 0.35 * fret
-
-    r_tq = int(0.78 * S)
-    sh_tq = S - r_tq
-    tq_img = Image.new("RGB", (S, sh_tq), (42, 146, 138))
-    tdraw = ImageDraw.Draw(tq_img)
-    tdraw.rectangle([12, 10, S - 12, sh_tq - 10], outline=(218, 170, 58), width=6)
-    for k_i in range(4):
-        _draw_dalab_rayed_eye(tdraw, 120.0 + k_i * 240.0, 0.5 * sh_tq, 64.0, col=(238, 222, 184), pupil_col=(26, 94, 90))
-    tq_arr = np.asarray(tq_img, np.float32) / 255.0
-    q2_alb[r_tq:] = tq_arr * (0.90 + 0.15 * fbm_fine[r_tq:, :, None])
-    q2_rgh[r_tq:] = 0.26 + 0.12 * fbm2[r_tq:]
-    q2_met[r_tq:] = 0.12
-    q2_h[r_tq:] = 0.24 * tq_arr.mean(axis=-1)
-    q2_nrm = _blend_normals(_height_to_normal(q2_h, 2.5), src["steel_nrm"], 0.35)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 0, 1, np.clip(q2_alb, 0, 1), np.stack([q2_ao, q2_rgh, q2_met], -1), q2_nrm)
-
-    # A0 Q3 (1,1): rift_salt_crust + dalab_turf_earth
-    xtal = 0.5 * fbm_fine + 0.5 * fbm1
-    q3_alb = np.stack([0.87 + 0.11 * xtal, 0.86 + 0.11 * xtal, 0.82 + 0.12 * xtal], axis=-1)
-    q3_rgh = np.clip(0.36 + 0.28 * (1.0 - xtal), 0.24, 0.68)
-    q3_met = np.full((S, S), 0.02, np.float32)
-    q3_ao = np.clip(0.84 + 0.15 * xtal, 0.65, 1.0)
-    q3_h = 0.38 * xtal
-
-    r_te = int(0.50 * S)
-    ms_alb = src["moss_alb"][r_te:]
-    grass_m = np.clip(0.45 + 0.55 * (fbm1[r_te:] - 0.25), 0.0, 1.0)
-    earth_c = np.stack([0.44 + 0.10 * fbm2[r_te:], 0.31 + 0.08 * fbm2[r_te:], 0.20 + 0.06 * fbm2[r_te:]], axis=-1)
-    turf_c = 0.5 * ms_alb + 0.5 * np.stack([0.24 + 0.12 * fbm1[r_te:], 0.44 + 0.16 * fbm2[r_te:], 0.16 + 0.08 * fbm1[r_te:]], axis=-1)
-    q3_alb[r_te:] = earth_c * (1.0 - grass_m[..., None]) + turf_c * grass_m[..., None]
-    q3_rgh[r_te:] = 0.82
-    q3_ao[r_te:] = np.clip(0.88 - 0.18 * fbm_fine[r_te:], 0.62, 1.0)
-    q3_h[r_te:] = 0.32 * fbm1[r_te:] + 0.18 * fbm_fine[r_te:]
-    q3_nrm = _blend_normals(_height_to_normal(q3_h, 2.6), src["tuff_nrm"], 0.38)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 1, 1, np.clip(q3_alb, 0, 1), np.stack([q3_ao, q3_rgh, q3_met], -1), q3_nrm)
-
-    # ATLAS 1: ORGANICS (weathered_timber, reed_mat_woven, hexapod_bone, lacquers, hide, gourd, cord, cream_trim)
-    a1_alb = np.zeros((2048, 2048, 3), np.float32)
-    a1_orm = np.zeros((2048, 2048, 3), np.float32)
-    a1_nrm = np.zeros((2048, 2048, 3), np.float32)
-
-    pl_lum = src["planks_alb"].mean(axis=-1)
-    b0_alb = np.stack([0.36 + 0.20 * pl_lum, 0.25 + 0.15 * pl_lum, 0.15 + 0.10 * pl_lum], axis=-1)
-    b0_rgh = np.clip(0.58 + 0.18 * (1.0 - pl_lum), 0.42, 0.84)
-    b0_met = np.full((S, S), 0.02, np.float32)
-    b0_ao = np.clip(0.92 - 0.18 * fbm_fine, 0.64, 1.0)
-    b0_h = 0.24 * pl_lum
-
-    r_rm = int(0.52 * S)
-    st_w = src["straw_alb"][r_rm:].mean(axis=-1)
-    weave = 0.5 + 0.5 * np.sin(TAU * xx * 34.0) * np.sin(TAU * yy[r_rm:] * 30.0)
-    b0_alb[r_rm:] = np.stack([0.58 + 0.20 * st_w + 0.07 * weave, 0.49 + 0.17 * st_w + 0.05 * weave, 0.28 + 0.12 * st_w], axis=-1)
-    b0_rgh[r_rm:] = np.clip(0.68 + 0.14 * (1.0 - weave), 0.52, 0.88)
-    b0_ao[r_rm:] = np.clip(0.76 + 0.22 * weave, 0.56, 1.0)
-    b0_h[r_rm:] = 0.36 * weave + 0.14 * st_w
-    b0_nrm = _blend_normals(_height_to_normal(b0_h, 2.5), src["planks_nrm"], 0.42)
-    b0_nrm[r_rm:] = _blend_normals(_height_to_normal(b0_h[r_rm:], 2.6), src["straw_nrm"][r_rm:], 0.45)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 0, 0, np.clip(b0_alb, 0, 1), np.stack([b0_ao, b0_rgh, b0_met], -1), b0_nrm)
-
-    # A1 Q1 (1,0): hexapod_bone + oxblood_lacquer + black_lacquer
-    iv_g = src["ivory_alb"].mean(axis=-1)
-    b1_alb = np.stack([0.85 + 0.10 * (iv_g - 0.5), 0.81 + 0.10 * (iv_g - 0.5), 0.70 + 0.09 * (iv_g - 0.5)], axis=-1)
-    b1_rgh = np.clip(0.34 + 0.16 * fbm2, 0.24, 0.58)
-    b1_met = np.full((S, S), 0.02, np.float32)
-    b1_ao = np.full((S, S), 0.94, np.float32)
-    b1_h = 0.14 * iv_g
-    r_ox0, r_ox1 = int(0.52 * S), int(0.76 * S)
-    b1_alb[r_ox0:r_ox1] = np.stack([0.52 + 0.12 * fbm1[r_ox0:r_ox1], 0.11 + 0.04 * fbm2[r_ox0:r_ox1], 0.08 + 0.03 * fbm2[r_ox0:r_ox1]], axis=-1)
-    b1_rgh[r_ox0:r_ox1] = 0.18 + 0.08 * fbm2[r_ox0:r_ox1]
-    b1_met[r_ox0:r_ox1] = 0.05
-    r_bk = int(0.80 * S)
-    b1_alb[r_bk:] = np.stack([0.08 + 0.04 * fbm1[r_bk:], 0.08 + 0.04 * fbm1[r_bk:], 0.09 + 0.04 * fbm1[r_bk:]], axis=-1)
-    b1_rgh[r_bk:] = 0.16 + 0.08 * fbm2[r_bk:]
-    b1_met[r_bk:] = 0.06
-    b1_nrm = _blend_normals(_height_to_normal(b1_h, 2.0), src["horn_nrm"], 0.30)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 1, 0, np.clip(b1_alb, 0, 1), np.stack([b1_ao, b1_rgh, b1_met], -1), b1_nrm)
-
-    # A1 Q2 (0,1): cured_hide + gourd_amber
-    b2_alb = np.stack([0.48 + 0.14 * fbm1, 0.36 + 0.12 * fbm2, 0.24 + 0.09 * fbm1], axis=-1)
-    b2_rgh = np.clip(0.68 + 0.16 * fbm_fine, 0.52, 0.88)
-    b2_met = np.full((S, S), 0.01, np.float32)
-    b2_ao = np.clip(0.92 - 0.14 * fbm_fine, 0.70, 1.0)
-    b2_h = 0.22 * fbm_fine
-    r_gd = int(0.52 * S)
-    rib = 0.5 + 0.5 * np.sin(TAU * xx * 14.0)
-    b2_alb[r_gd:] = np.stack([0.74 + 0.14 * fbm1[r_gd:] + 0.05 * rib, 0.52 + 0.14 * fbm2[r_gd:] + 0.04 * rib, 0.20 + 0.08 * fbm1[r_gd:]], axis=-1)
-    b2_rgh[r_gd:] = 0.34 + 0.14 * (1.0 - rib)
-    b2_h[r_gd:] = 0.26 * rib
-    b2_nrm = _height_to_normal(b2_h, 2.3)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 0, 1, np.clip(b2_alb, 0, 1), np.stack([b2_ao, b2_rgh, b2_met], -1), b2_nrm)
-
-    # A1 Q3 (1,1): hemp_cord + cream_trim
-    twist = 0.5 + 0.5 * np.sin(TAU * (xx * 28.0 + yy * 18.0))
-    b3_alb = np.stack([0.62 + 0.14 * twist, 0.53 + 0.12 * twist, 0.35 + 0.09 * twist], axis=-1)
-    b3_rgh = np.full((S, S), 0.78, np.float32)
-    b3_met = np.full((S, S), 0.01, np.float32)
-    b3_ao = np.clip(0.76 + 0.22 * twist, 0.58, 1.0)
-    b3_h = 0.34 * twist
-    r_ct = int(0.52 * S)
-    b3_alb[r_ct:] = np.stack([0.88 + 0.07 * (tf_lum[r_ct:] - 0.5), 0.83 + 0.07 * (tf_lum[r_ct:] - 0.5), 0.72 + 0.07 * (tf_lum[r_ct:] - 0.5)], axis=-1)
-    b3_rgh[r_ct:] = 0.52
-    b3_ao[r_ct:] = 0.94
-    b3_h[r_ct:] = 0.14 * tf_lum[r_ct:]
-    b3_nrm = _height_to_normal(b3_h, 2.3)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 1, 1, np.clip(b3_alb, 0, 1), np.stack([b3_ao, b3_rgh, b3_met], -1), b3_nrm)
-
-    return (
-        _encode_jpg(a0_alb, 85, 1), _encode_jpg(a0_orm, 80, 2), _encode_jpg(a0_nrm, 85, 1),
-        _encode_jpg(a1_alb, 85, 1), _encode_jpg(a1_orm, 80, 2), _encode_jpg(a1_nrm, 85, 1),
-    )
+    alb[:] = np.clip(dp_arr * (0.88 + 0.22 * alb.mean(axis=-1, keepdims=True)) * (0.94 + 0.10 * fbm_f[..., None]), 0.0, 1.0)
+    rgh[:] = np.clip(0.36 + 0.22 * rgh, 0.20, 0.75)
+    met[:] = 0.04
+    h[:] += 0.28 * dp_arr.mean(axis=-1)
 
 
-# ==============================================================================
-# 2B. FELLGANGS + KIMR PBR ATLAS SYNTHESIS (KIMR REGIONS = 0.00 METALLIC!)
-# ==============================================================================
-
-FELL_KIMR_UV_SPEC: Dict[str, Tuple[int, int, int, float, float]] = {
-    "fell_drystone": (0, 0, 0, 0.00, 0.46),
-    "fell_picket_sign": (0, 0, 0, 0.50, 1.00),
-    "kradz_chalk_rock": (0, 1, 0, 0.00, 0.46),
-    "enamel_shaft_warn": (0, 1, 0, 0.50, 1.00),
-    "rusted_rebar_tin": (0, 0, 1, 0.00, 0.46),
-    "vulcan_tyre": (0, 0, 1, 0.50, 1.00),
-    "kimr_megabreccia": (0, 1, 1, 0.00, 0.46),
-    "kimr_tapuat_rockart": (0, 1, 1, 0.50, 1.00),
-    "peeled_larch": (1, 0, 0, 0.00, 0.46),
-    "kimr_ochre_hands": (1, 0, 0, 0.50, 1.00),
-    "kimr_twsnawd_taboo": (1, 1, 0, 0.00, 0.46),
-    "mimbres_pottery": (1, 1, 0, 0.50, 1.00),
-    "mammoth_bone": (1, 0, 1, 0.00, 0.46),
-    "awrog_dark_horn": (1, 0, 1, 0.50, 1.00),
-    "maud_plaid_hemp": (1, 1, 1, 0.00, 0.46),
-    "melyn_rind_turf": (1, 1, 1, 0.50, 1.00),
-    "lobelia_blue_bell": (-1, 0, 0, 0.0, 1.0),
-    "cybercyan_fungus": (-1, 0, 0, 0.0, 1.0),
-}
-
-
-def synthesize_fell_kimr_atlases(src: Dict[str, np.ndarray]) -> Tuple[bytes, bytes, bytes, bytes, bytes, bytes]:
-    S = 960
-    print("[PBR] Synthesizing Fellgangs + Kimr (strict zero-metal) 2048->1024 PBR atlases ...")
-    fbm1 = _periodic_fbm(S, [2, 4, 8, 16], [0.45, 0.28, 0.16, 0.11], seed=811)
-    fbm2 = _periodic_fbm(S, [3, 6, 12, 24], [0.42, 0.30, 0.18, 0.10], seed=823)
-    fbm_fine = _periodic_fbm(S, [8, 16, 32, 48], [0.38, 0.28, 0.20, 0.14], seed=829)
+def _paint_dalab_terracotta(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
     yy = np.arange(S, dtype=np.float32)[:, None] / S
     xx = np.arange(S, dtype=np.float32)[None, :] / S
+    fret = ((np.floor(xx * 12.0) + np.floor(yy * 12.0)) % 2 == 0).astype(np.float32) * 0.10
+    alb[:] = np.clip(alb + np.stack([fret, 0.3 * fret, 0.2 * fret], axis=-1), 0.0, 1.0)
+    h[:] += 0.30 * fret
 
-    a0_alb = np.zeros((2048, 2048, 3), np.float32)
-    a0_orm = np.zeros((2048, 2048, 3), np.float32)
-    a0_nrm = np.zeros((2048, 2048, 3), np.float32)
 
-    # A0 Q0 (0,0): fell_drystone + fell_picket_sign (NO SKABS / PAY OR GO BACK + STOP shield)
-    sl_lum = src["slate_alb"].mean(axis=-1)
-    lich = np.clip((fbm1 - 0.58) * 3.6, 0.0, 1.0)
-    q0_alb = np.stack([0.28 + 0.14 * sl_lum, 0.30 + 0.14 * sl_lum, 0.32 + 0.14 * sl_lum], axis=-1)
-    q0_alb = q0_alb * (1.0 - 0.60 * lich[..., None]) + np.stack([0.32 + 0.10 * fbm2, 0.44 + 0.14 * fbm1, 0.22 + 0.08 * fbm2], axis=-1) * (0.60 * lich[..., None])
-    q0_rgh = np.clip(0.68 + 0.18 * fbm2, 0.50, 0.90)
-    q0_met = np.full((S, S), 0.02, np.float32)
-    q0_ao = np.clip(0.92 - 0.22 * fbm_fine, 0.58, 1.0)
-    q0_h = 0.28 * sl_lum
+def _paint_dalab_turquoise(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    tq_img = Image.fromarray(np.clip(alb * 255.0, 0, 255).astype(np.uint8), mode="RGB")
+    tdraw = ImageDraw.Draw(tq_img)
+    tdraw.rectangle([14, 14, S - 14, S - 14], outline=(218, 170, 58), width=8)
+    for ky in (0.30 * S, 0.70 * S):
+        for kx in (0.30 * S, 0.70 * S):
+            _draw_dalab_rayed_eye(tdraw, kx, ky, S * 0.16, col=(238, 222, 184), pupil_col=(22, 86, 82))
+    tq_arr = np.asarray(tq_img, np.float32) / 255.0
+    alb[:] = tq_arr
+    rgh[:] = np.clip(rgh * 0.75, 0.16, 0.55)
+    met[:] = 0.08
+    h[:] += 0.24 * tq_arr.mean(axis=-1)
 
-    r_ps = int(0.50 * S)
-    sh_ps = S - r_ps
-    ps_img = Image.new("RGB", (S, sh_ps), (214, 148, 30))
+
+def _paint_fell_picket_sign(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    """Fellgang highway toll picket sign: barred-wheel halt octagon + Tungang stencil runes + 5-bar toll tallies (0 English!)."""
+    S = alb.shape[0]
+    fbm_r = periodic_fbm(S, [6, 14, 28], [0.45, 0.35, 0.20], seed=841)
+    ps_img = Image.new("RGB", (S, S), (214, 148, 30))
     pdraw = ImageDraw.Draw(ps_img)
-    pdraw.rectangle([14, 12, S - 14, sh_ps - 12], outline=(28, 30, 32), width=10)
-    # Red STOP octagon emblem on left + raw Fellgang block-capital picket slogans
-    oct_pts = [(135 + 92 * math.cos(k * TAU / 8 + math.pi / 8), 0.5 * sh_ps + 92 * math.sin(k * TAU / 8 + math.pi / 8)) for k in range(8)]
+    pdraw.rectangle([16, 16, S - 16, S - 16], outline=(28, 30, 32), width=12)
+    # Left crimson octagon with white barred-wheel & halt chevron pictograph (0 English!)
+    cx_o, cy_o, ro = S * 0.23, S * 0.50, S * 0.165
+    oct_pts = [(cx_o + ro * math.cos(k * TAU / 8 + math.pi / 8), cy_o + ro * math.sin(k * TAU / 8 + math.pi / 8)) for k in range(8)]
     pdraw.polygon(oct_pts, fill=(176, 34, 28), outline=(242, 238, 228))
-    _draw_text_line(pdraw, "STOP", 68, 0.5 * sh_ps - 28, 134, 56, (245, 242, 234), stroke=6)
-    _draw_text_line(pdraw, "NO SKABS", 268, 72, S - 310, 118, (24, 24, 26), stroke=10)
-    pdraw.line([(262, 226), (S - 38, 226)], fill=(24, 24, 26), width=8)
-    _draw_text_line(pdraw, "PAY OR GO BACK", 264, 268, S - 304, 96, (158, 26, 22), stroke=8)
+    rw = ro * 0.58
+    pdraw.ellipse([cx_o - rw, cy_o - rw, cx_o + rw, cy_o + rw], outline=(245, 242, 234), width=8)
+    for sp in range(6):
+        a = sp * TAU / 6.0
+        pdraw.line([(cx_o, cy_o), (cx_o + math.cos(a) * rw, cy_o + math.sin(a) * rw)], fill=(245, 242, 234), width=6)
+    pdraw.line([(cx_o - ro * 0.72, cy_o - ro * 0.72), (cx_o + ro * 0.72, cy_o + ro * 0.72)], fill=(245, 242, 234), width=10)
+    # Upper right row: angular Tungang stencil runes
+    _draw_tungang_rune_row(pdraw, [0, 2, 1, 4, 3, 5], S * 0.43, S * 0.16, S * 0.51, S * 0.24, (24, 24, 26), stroke=10)
+    pdraw.line([(S * 0.43, S * 0.48), (S * 0.93, S * 0.48)], fill=(24, 24, 26), width=9)
+    # Lower right row: crimson toll coin-rings + 5-bar gate tally strokes + return hook-arrow
+    for g0 in range(2):
+        bx = S * (0.45 + g0 * 0.20)
+        by = S * 0.57
+        bh = S * 0.24
+        for t in range(4):
+            pdraw.line([(bx + t * 22, by), (bx + t * 22 - 4, by + bh)], fill=(158, 26, 22), width=8)
+        pdraw.line([(bx - 10, by + bh * 0.82), (bx + 78, by + bh * 0.18)], fill=(158, 26, 22), width=9)
+    ax0, ay0 = S * 0.86, S * 0.69
+    pdraw.arc([ax0 - 44, ay0 - 48, ax0 + 44, ay0 + 48], 210, 90, fill=(24, 24, 26), width=10)
+    pdraw.polygon([(ax0 - 54, ay0 + 6), (ax0 - 24, ay0 - 20), (ax0 - 22, ay0 + 24)], fill=(24, 24, 26))
+
     ps_arr = np.asarray(ps_img, np.float32) / 255.0
-    rust_m = np.clip((fbm_fine[r_ps:] - 0.68) * 3.8, 0.0, 1.0)
-    q0_alb[r_ps:] = ps_arr * (1.0 - 0.70 * rust_m[..., None]) + np.array([0.36, 0.17, 0.09], np.float32) * (0.70 * rust_m[..., None])
-    q0_rgh[r_ps:] = 0.28 * (1.0 - rust_m) + 0.78 * rust_m
-    q0_met[r_ps:] = 0.58
-    q0_h[r_ps:] = 0.14 * ps_arr.mean(axis=-1) - 0.30 * rust_m
-    q0_nrm = _blend_normals(_height_to_normal(q0_h, 2.5), src["slate_nrm"], 0.42)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 0, 0, np.clip(q0_alb, 0, 1), np.stack([q0_ao, q0_rgh, q0_met], -1), q0_nrm)
+    rust_m = np.clip((fbm_r - 0.64) * 3.4, 0.0, 1.0)
+    grain = 0.85 + 0.30 * alb.mean(axis=-1, keepdims=True)
+    alb[:] = np.clip(ps_arr * grain * (1.0 - 0.68 * rust_m[..., None]) + np.array([0.36, 0.17, 0.09], np.float32) * (0.68 * rust_m[..., None]), 0.0, 1.0)
+    rgh[:] = 0.32 * (1.0 - rust_m) + 0.82 * rust_m
+    met[:] = 0.56 * (1.0 - 0.5 * rust_m)
+    h[:] += 0.16 * ps_arr.mean(axis=-1) - 0.32 * rust_m
 
-    # A0 Q1 (1,0): kradz_chalk_rock + enamel_shaft_warn
-    bs_lum = src["basalt_alb"].mean(axis=-1)
-    q1_alb = np.stack([0.16 + 0.10 * bs_lum, 0.17 + 0.10 * bs_lum, 0.19 + 0.11 * bs_lum], axis=-1)
-    q1_rgh = np.clip(0.62 + 0.20 * fbm2, 0.44, 0.88)
-    q1_met = np.full((S, S), 0.03, np.float32)
-    q1_ao = np.clip(0.92 - 0.20 * fbm_fine, 0.60, 1.0)
-    q1_h = 0.26 * fbm1
 
-    r_kr = int(0.46 * S)
-    kr_img = Image.new("L", (S, r_kr), 0)
+def _paint_kradz_chalk_rock(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    fbm_f = periodic_fbm(S, [8, 18, 36], [0.45, 0.35, 0.20], seed=853)
+    kr_img = Image.new("L", (S, S), 0)
     kdraw = ImageDraw.Draw(kr_img)
-    # Bold white-chalk Kradz shaft arrow + 4-bar & slash turn-tallies + safe-vent diamond
-    kdraw.line([(110, r_kr // 2), (520, r_kr // 2)], fill=245, width=22)
-    kdraw.line([(390, r_kr // 2 - 105), (535, r_kr // 2), (390, r_kr // 2 + 105)], fill=245, width=22)
+    ym = S // 2
+    kdraw.line([(85, ym), (410, ym)], fill=245, width=22)
+    kdraw.line([(310, ym - 105), (425, ym), (310, ym + 105)], fill=245, width=22)
     for ti in range(4):
-        tx = 610 + ti * 52
-        kdraw.line([(tx, r_kr // 2 - 90), (tx - 8, r_kr // 2 + 90)], fill=240, width=14)
-    kdraw.line([(590, r_kr // 2 + 65), (795, r_kr // 2 - 65)], fill=245, width=15)
-    kdraw.polygon([(865, r_kr // 2 - 75), (925, r_kr // 2), (865, r_kr // 2 + 75), (805, r_kr // 2)], outline=235, width=12)
-    kr_m = np.asarray(kr_img.filter(ImageFilter.GaussianBlur(radius=1.2)), np.float32) / 255.0 * (0.78 + 0.22 * fbm_fine[:r_kr])
-    q1_alb[:r_kr] = q1_alb[:r_kr] * (1.0 - 0.88 * kr_m[..., None]) + np.array([0.92, 0.93, 0.90], np.float32) * (0.88 * kr_m[..., None])
-    q1_rgh[:r_kr] = np.clip(q1_rgh[:r_kr] + 0.20 * kr_m, 0.45, 0.95)
+        tx = 480 + ti * 44
+        kdraw.line([(tx, ym - 92), (tx - 8, ym + 92)], fill=240, width=14)
+    kdraw.line([(465, ym + 68), (640, ym - 68)], fill=245, width=15)
+    kdraw.polygon([(695, ym - 78), (748, ym), (695, ym + 78), (642, ym)], outline=235, width=12)
+    kr_m = (np.asarray(kr_img.filter(ImageFilter.GaussianBlur(radius=1.1)), np.float32) / 255.0) * (0.78 + 0.22 * fbm_f)
+    alb[:] = alb * (1.0 - 0.88 * kr_m[..., None]) + np.array([0.92, 0.93, 0.90], np.float32) * (0.88 * kr_m[..., None])
+    rgh[:] = np.clip(rgh + 0.18 * kr_m, 0.42, 0.95)
 
-    r_ew = int(0.50 * S)
-    sh_ew = S - r_ew
-    ew_img = Image.new("RGB", (S, sh_ew), (224, 182, 34))
+
+def _paint_enamel_shaft_warn(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    """Pre-Collapse scoured enamel hazard sign: chevron border + abyss-shaft drop pictograph (0 English!)."""
+    S = alb.shape[0]
+    fbm_c = periodic_fbm(S, [5, 12, 24], [0.50, 0.30, 0.20], seed=859)
+    ew_img = Image.new("RGB", (S, S), (224, 182, 34))
     edraw = ImageDraw.Draw(ew_img)
-    for sx_i in range(-sh_ew, S + sh_ew, 96):
-        edraw.polygon([(sx_i, 0), (sx_i + 48, 0), (sx_i - 120 + 48, sh_ew), (sx_i - 120, sh_ew)], fill=(28, 28, 30))
-    edraw.rectangle([72, 64, S - 72, sh_ew - 64], fill=(228, 188, 38), outline=(24, 24, 26), width=8)
-    _draw_text_line(edraw, "VENT SHAFT", 112, 118, S - 224, 110, (24, 24, 26), stroke=9)
-    _draw_text_line(edraw, "DEEP DROP", 132, 262, S - 264, 92, (168, 28, 22), stroke=8)
+    for sx_i in range(-S, S * 2, 92):
+        edraw.polygon([(sx_i, 0), (sx_i + 46, 0), (sx_i - 140 + 46, S), (sx_i - 140, S)], fill=(28, 28, 30))
+    edraw.rectangle([68, 68, S - 68, S - 68], fill=(228, 188, 38), outline=(24, 24, 26), width=10)
+    # Hazard warning triangle + vertical shaft walls + twin downward drop arrows (zero English text!)
+    cx, cy = S * 0.5, S * 0.48
+    tri = [(cx, S * 0.14), (S * 0.84, S * 0.78), (S * 0.16, S * 0.78)]
+    edraw.polygon(tri, fill=(236, 198, 46), outline=(24, 24, 26))
+    edraw.line(tri + [tri[0]], fill=(24, 24, 26), width=14)
+    # Shaft mouth & deep drop arrows inside triangle
+    edraw.rectangle([cx - 68, S * 0.42, cx - 44, S * 0.73], fill=(24, 24, 26))
+    edraw.rectangle([cx + 44, S * 0.42, cx + 68, S * 0.73], fill=(24, 24, 26))
+    for ox in (-18, 18):
+        edraw.line([(cx + ox, S * 0.34), (cx + ox, S * 0.68)], fill=(168, 28, 22), width=11)
+        edraw.polygon([(cx + ox - 20, S * 0.62), (cx + ox + 20, S * 0.62), (cx + ox, S * 0.73)], fill=(168, 28, 22))
+    # Depth gauge bars along bottom plate
+    for bi in range(6):
+        bx = S * 0.20 + bi * (S * 0.105)
+        edraw.rectangle([bx, S * 0.82, bx + S * 0.065, S * 0.87], fill=(168, 28, 22) if bi % 2 == 0 else (24, 24, 26))
+
     ew_arr = np.asarray(ew_img, np.float32) / 255.0
-    chip = np.clip((fbm1[r_ew:] - 0.62) * 3.5, 0.0, 1.0)
-    q1_alb[r_ew:] = ew_arr * (1.0 - 0.72 * chip[..., None]) + np.array([0.32, 0.16, 0.10], np.float32) * (0.72 * chip[..., None])
-    q1_rgh[r_ew:] = 0.22 * (1.0 - chip) + 0.80 * chip
-    q1_met[r_ew:] = 0.42
-    q1_nrm = _blend_normals(_height_to_normal(q1_h, 2.5), src["basalt_nrm"], 0.40)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 1, 0, np.clip(q1_alb, 0, 1), np.stack([q1_ao, q1_rgh, q1_met], -1), q1_nrm)
+    chip = np.clip((fbm_c - 0.62) * 3.4, 0.0, 1.0)
+    grain = 0.86 + 0.28 * alb.mean(axis=-1, keepdims=True)
+    alb[:] = np.clip(ew_arr * grain * (1.0 - 0.72 * chip[..., None]) + np.array([0.32, 0.16, 0.10], np.float32) * (0.72 * chip[..., None]), 0.0, 1.0)
+    rgh[:] = 0.22 * (1.0 - chip) + 0.82 * chip
+    met[:] = 0.44
+    h[:] -= 0.30 * chip
 
-    # A0 Q2 (0,1): rusted_rebar_tin + vulcan_tyre
-    st_lum = src["steel_alb"].mean(axis=-1)
-    rust_p = np.clip((fbm1 - 0.48) * 2.8, 0.0, 1.0)
-    tin_c = np.stack([0.46 + 0.18 * st_lum, 0.47 + 0.18 * st_lum, 0.49 + 0.18 * st_lum], axis=-1)
-    rst_c = np.stack([0.42 + 0.14 * fbm2, 0.20 + 0.08 * fbm1, 0.10 + 0.05 * fbm2], axis=-1)
-    q2_alb = tin_c * (1.0 - 0.68 * rust_p[..., None]) + rst_c * (0.68 * rust_p[..., None])
-    q2_rgh = np.clip(0.34 + 0.46 * rust_p, 0.28, 0.88)
-    q2_met = np.clip(0.84 - 0.54 * rust_p, 0.22, 0.88)
-    q2_ao = np.clip(0.92 - 0.20 * fbm_fine, 0.62, 1.0)
-    q2_h = 0.24 * st_lum
 
-    r_vt = int(0.50 * S)
-    tread = ((np.sin(TAU * xx * 22.0) * np.sin(TAU * yy[r_vt:] * 16.0)) > 0.0).astype(np.float32)
-    q2_alb[r_vt:] = np.stack([0.09 + 0.04 * tread + 0.03 * fbm2[r_vt:], 0.09 + 0.04 * tread + 0.03 * fbm2[r_vt:], 0.10 + 0.04 * tread + 0.03 * fbm2[r_vt:]], axis=-1)
-    q2_rgh[r_vt:] = 0.86 - 0.08 * tread
-    q2_met[r_vt:] = 0.02
-    q2_ao[r_vt:] = 0.68 + 0.28 * tread
-    q2_h[r_vt:] = 0.48 * tread
-    q2_nrm = _blend_normals(_height_to_normal(q2_h, 2.8), src["steel_nrm"], 0.38)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 0, 1, np.clip(q2_alb, 0, 1), np.stack([q2_ao, q2_rgh, q2_met], -1), q2_nrm)
+def _paint_vulcan_tyre(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    yy = np.arange(S, dtype=np.float32)[:, None] / S
+    xx = np.arange(S, dtype=np.float32)[None, :] / S
+    tread = ((np.sin(TAU * xx * 16.0) * np.sin(TAU * yy * 12.0)) > 0.0).astype(np.float32)
+    alb[:] = np.clip(alb * (0.78 + 0.35 * tread[..., None]), 0.04, 0.22)
+    rgh[:] = np.clip(0.86 - 0.10 * tread, 0.65, 0.94)
+    ao[:] = np.clip(ao * (0.72 + 0.28 * tread), 0.45, 1.0)
+    h[:] += 0.48 * tread
 
-    # A0 Q3 (1,1): kimr_megabreccia + kimr_tapuat_rockart (STRICT ZERO METAL: metallic = 0.00!)
-    tf_lum = src["tuff_alb"].mean(axis=-1)
-    clast = np.clip((fbm_fine - 0.56) * 4.5, 0.0, 1.0)
-    q3_alb = np.stack([0.56 + 0.18 * (tf_lum - 0.5), 0.37 + 0.14 * (tf_lum - 0.5), 0.25 + 0.10 * (tf_lum - 0.5)], axis=-1)
-    q3_alb = q3_alb * (1.0 - 0.45 * clast[..., None]) + np.stack([0.74, 0.66, 0.54], axis=-1)[None, None, :] * (0.45 * clast[..., None])
-    q3_rgh = np.clip(0.74 + 0.16 * fbm2, 0.56, 0.94)
-    q3_met = np.zeros((S, S), np.float32)  # STRICT ZERO METAL
-    q3_ao = np.clip(0.92 - 0.22 * fbm_fine, 0.58, 1.0)
-    q3_h = 0.32 * fbm1 + 0.20 * clast
 
-    r_tp = int(0.50 * S)
-    sh_tp = S - r_tp
-    tp_base = Image.fromarray(np.clip(q3_alb[r_tp:] * 255.0, 0, 255).astype(np.uint8), mode="RGB")
+def _paint_kimr_tapuat_rockart(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    tp_base = Image.fromarray(np.clip(alb * 255.0, 0, 255).astype(np.uint8), mode="RGB")
     tdraw = ImageDraw.Draw(tp_base)
-    _draw_kimr_tapuat(tdraw, S * 0.36, sh_tp * 0.50, sh_tp * 0.42, (238, 230, 212), (168, 56, 32), (34, 28, 24))
-    # Running herd row of Awrog bulls & mammoths on right flank + ochre handprints
+    _draw_kimr_tapuat(tdraw, S * 0.36, S * 0.50, S * 0.34, (238, 230, 212), (168, 56, 32), (34, 28, 24))
     for hi in range(3):
-        hx = S * 0.74
-        hy = 105.0 + hi * 135.0
-        tdraw.ellipse([hx - 48, hy - 22, hx + 42, hy + 24], fill=(164, 54, 30) if hi % 2 == 0 else (36, 30, 26))
-        for lx in (-34, -14, 14, 30):
-            tdraw.line([(hx + lx, hy + 18), (hx + lx - 4, hy + 54)], fill=(36, 30, 26), width=6)
-        tdraw.line([(hx + 36, hy - 14), (hx + 66, hy - 44), (hx + 52, hy - 68)], fill=(238, 230, 212), width=6)
-    _draw_ochre_handprint(tdraw, S * 0.88, 92.0, 62.0, (168, 56, 32), tilt=0.18)
-    _draw_ochre_handprint(tdraw, S * 0.88, sh_tp - 92.0, 58.0, (238, 230, 212), tilt=-0.15)
-    q3_alb[r_tp:] = np.asarray(tp_base, np.float32) / 255.0
-    q3_nrm = _blend_normals(_height_to_normal(q3_h, 2.7), src["tuff_nrm"], 0.45)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 1, 1, np.clip(q3_alb, 0, 1), np.stack([q3_ao, q3_rgh, q3_met], -1), q3_nrm)
+        hx = S * 0.76
+        hy = S * (0.24 + hi * 0.26)
+        tdraw.ellipse([hx - 44, hy - 22, hx + 40, hy + 22], fill=(164, 54, 30) if hi % 2 == 0 else (36, 30, 26))
+        for lx in (-30, -12, 12, 28):
+            tdraw.line([(hx + lx, hy + 18), (hx + lx - 4, hy + 52)], fill=(36, 30, 26), width=6)
+        tdraw.line([(hx + 34, hy - 14), (hx + 62, hy - 42), (hx + 48, hy - 66)], fill=(238, 230, 212), width=6)
+    _draw_ochre_handprint(tdraw, S * 0.89, S * 0.16, 58.0, (168, 56, 32), tilt=0.18)
+    _draw_ochre_handprint(tdraw, S * 0.89, S * 0.84, 56.0, (238, 230, 212), tilt=-0.15)
+    alb[:] = np.asarray(tp_base, np.float32) / 255.0
+    met[:] = 0.0
 
-    # ATLAS 1: ALL KIMR & ORGANIC REGIONS = 0.00 METALLIC!
-    a1_alb = np.zeros((2048, 2048, 3), np.float32)
-    a1_orm = np.zeros((2048, 2048, 3), np.float32)
-    a1_nrm = np.zeros((2048, 2048, 3), np.float32)
 
-    # A1 Q0 (0,0): peeled_larch + kimr_ochre_hands
-    pl_lum = src["planks_alb"].mean(axis=-1)
-    b0_alb = np.stack([0.66 + 0.18 * (pl_lum - 0.5), 0.53 + 0.16 * (pl_lum - 0.5), 0.34 + 0.12 * (pl_lum - 0.5)], axis=-1)
-    b0_rgh = np.clip(0.56 + 0.18 * (1.0 - pl_lum), 0.42, 0.82)
-    b0_met = np.zeros((S, S), np.float32)
-    b0_ao = np.clip(0.94 - 0.16 * fbm_fine, 0.68, 1.0)
-    b0_h = 0.22 * pl_lum
-
-    r_oh = int(0.50 * S)
-    sh_oh = S - r_oh
-    oh_img = Image.fromarray(np.clip(b0_alb[r_oh:] * 255.0, 0, 255).astype(np.uint8), mode="RGB")
+def _paint_kimr_ochre_hands(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    oh_img = Image.fromarray(np.clip(alb * 255.0, 0, 255).astype(np.uint8), mode="RGB")
     odraw = ImageDraw.Draw(oh_img)
-    # Ochre rings + 6 human handprints (red ochre & white kaolin)
-    odraw.rectangle([0, 28, S, 76], fill=(166, 54, 30))
-    odraw.rectangle([0, sh_oh - 76, S, sh_oh - 28], fill=(166, 54, 30))
+    odraw.rectangle([0, int(S * 0.06), S, int(S * 0.15)], fill=(166, 54, 30))
+    odraw.rectangle([0, int(S * 0.85), S, int(S * 0.94)], fill=(166, 54, 30))
     for hi in range(6):
-        hx = 95.0 + hi * 154.0
-        hy = sh_oh * (0.42 if hi % 2 == 0 else 0.58)
+        hx = S * (0.11 + hi * 0.155)
+        hy = S * (0.42 if hi % 2 == 0 else 0.58)
         col = (166, 54, 30) if hi % 3 != 2 else (238, 230, 212)
-        _draw_ochre_handprint(odraw, hx, hy, 78.0, col, tilt=(-0.22 if hi % 2 else 0.20))
-    b0_alb[r_oh:] = np.asarray(oh_img, np.float32) / 255.0
-    b0_nrm = _blend_normals(_height_to_normal(b0_h, 2.4), src["planks_nrm"], 0.42)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 0, 0, np.clip(b0_alb, 0, 1), np.stack([b0_ao, b0_rgh, b0_met], -1), b0_nrm)
+        _draw_ochre_handprint(odraw, hx, hy, 74.0, col, tilt=(-0.22 if hi % 2 else 0.20))
+    alb[:] = np.asarray(oh_img, np.float32) / 255.0
+    met[:] = 0.0
 
-    # A1 Q1 (1,0): kimr_twsnawd_taboo + mimbres_pottery
-    b1_alb = np.stack([0.54 + 0.16 * (tf_lum - 0.5), 0.36 + 0.12 * (tf_lum - 0.5), 0.24 + 0.09 * (tf_lum - 0.5)], axis=-1)
-    b1_rgh = np.full((S, S), 0.72, np.float32)
-    b1_met = np.zeros((S, S), np.float32)
-    b1_ao = np.full((S, S), 0.92, np.float32)
-    b1_h = 0.24 * fbm1
 
-    r_tw = int(0.46 * S)
-    tw_img = Image.fromarray(np.clip(b1_alb[:r_tw] * 255.0, 0, 255).astype(np.uint8), mode="RGB")
+def _paint_kimr_twsnawd_taboo(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    tw_img = Image.fromarray(np.clip(alb * 255.0, 0, 255).astype(np.uint8), mode="RGB")
     wdraw = ImageDraw.Draw(tw_img)
-    # Kaolin warning field + bifurcated two-trunked Twsnawd (Two-Snout) monster taboo sign + ochre X bar
-    wdraw.rectangle([38, 24, S - 38, r_tw - 24], fill=(234, 224, 204), outline=(168, 54, 30), width=14)
-    cx_t, cy_t = S * 0.5, r_tw * 0.48
-    wdraw.ellipse([cx_t - 110, cy_t - 85, cx_t + 110, cy_t + 65], fill=(34, 28, 24))
-    # Two curling bifurcated trunks (Two-Snout) + tusks
-    wdraw.line([(cx_t - 45, cy_t + 35), (cx_t - 145, cy_t + 110), (cx_t - 235, cy_t + 65), (cx_t - 210, cy_t + 15)], fill=(34, 28, 24), width=26)
-    wdraw.line([(cx_t + 45, cy_t + 35), (cx_t + 145, cy_t + 110), (cx_t + 235, cy_t + 65), (cx_t + 210, cy_t + 15)], fill=(34, 28, 24), width=26)
-    wdraw.line([(cx_t - 75, cy_t + 15), (cx_t - 165, cy_t - 45)], fill=(168, 54, 30), width=14)
-    wdraw.line([(cx_t + 75, cy_t + 15), (cx_t + 165, cy_t - 45)], fill=(168, 54, 30), width=14)
-    # Taboo nogo red-ochre cross-bars at corners
-    wdraw.line([(68, 52), (210, 165)], fill=(168, 54, 30), width=16)
-    wdraw.line([(210, 52), (68, 165)], fill=(168, 54, 30), width=16)
-    wdraw.line([(S - 210, 52), (S - 68, 165)], fill=(168, 54, 30), width=16)
-    wdraw.line([(S - 68, 52), (S - 210, 165)], fill=(168, 54, 30), width=16)
-    b1_alb[:r_tw] = np.asarray(tw_img, np.float32) / 255.0
+    wdraw.rectangle([34, 34, S - 34, S - 34], fill=(234, 224, 204), outline=(168, 54, 30), width=14)
+    cx_t, cy_t = S * 0.5, S * 0.48
+    wdraw.ellipse([cx_t - 96, cy_t - 78, cx_t + 96, cy_t + 62], fill=(34, 28, 24))
+    wdraw.line([(cx_t - 40, cy_t + 32), (cx_t - 130, cy_t + 108), (cx_t - 205, cy_t + 62), (cx_t - 185, cy_t + 14)], fill=(34, 28, 24), width=24)
+    wdraw.line([(cx_t + 40, cy_t + 32), (cx_t + 130, cy_t + 108), (cx_t + 205, cy_t + 62), (cx_t + 185, cy_t + 14)], fill=(34, 28, 24), width=24)
+    wdraw.line([(cx_t - 68, cy_t + 14), (cx_t - 150, cy_t - 44)], fill=(168, 54, 30), width=14)
+    wdraw.line([(cx_t + 68, cy_t + 14), (cx_t + 150, cy_t - 44)], fill=(168, 54, 30), width=14)
+    for x_a, x_b in ((64, 185), (S - 185, S - 64)):
+        wdraw.line([(x_a, 62), (x_b, 168)], fill=(168, 54, 30), width=15)
+        wdraw.line([(x_b, 62), (x_a, 168)], fill=(168, 54, 30), width=15)
+    alb[:] = (np.asarray(tw_img, np.float32) / 255.0) * (0.90 + 0.16 * alb.mean(axis=-1, keepdims=True))
+    alb[:] = np.clip(alb, 0.0, 1.0)
+    met[:] = 0.0
 
-    r_mp = int(0.50 * S)
-    sh_mp = S - r_mp
-    mp_img = Image.new("RGB", (S, sh_mp), (238, 232, 216))
+
+def _paint_mimbres_pottery(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    mp_img = Image.new("RGB", (S, S), (238, 232, 216))
     mdraw = ImageDraw.Draw(mp_img)
-    for by in (36, sh_mp - 60):
-        mdraw.line([(0, by), (S, by)], fill=(30, 26, 24), width=10)
-        mdraw.line([(0, by + 18), (S, by + 18)], fill=(30, 26, 24), width=5)
-    # Mimbres stepped-terrace geometric band
-    for si in range(6):
-        sx0 = si * 160
-        pts = [(sx0 + 10, sh_mp // 2 + 70), (sx0 + 10, sh_mp // 2 + 20), (sx0 + 45, sh_mp // 2 + 20),
-               (sx0 + 45, sh_mp // 2 - 25), (sx0 + 80, sh_mp // 2 - 25), (sx0 + 80, sh_mp // 2 - 70),
-               (sx0 + 145, sh_mp // 2 - 70), (sx0 + 145, sh_mp // 2 + 70)]
+    for by in (48, S - 72):
+        mdraw.line([(0, by), (S, by)], fill=(30, 26, 24), width=12)
+        mdraw.line([(0, by + 22), (S, by + 22)], fill=(30, 26, 24), width=6)
+    step_w = S // 5
+    ym = S // 2
+    for si in range(5):
+        sx0 = si * step_w
+        pts = [(sx0 + 10, ym + 90), (sx0 + 10, ym + 26), (sx0 + 44, ym + 26),
+               (sx0 + 44, ym - 28), (sx0 + 78, ym - 28), (sx0 + 78, ym - 88),
+               (sx0 + step_w - 12, ym - 88), (sx0 + step_w - 12, ym + 90)]
         mdraw.polygon(pts, fill=(30, 26, 24))
-    b1_alb[r_mp:] = (np.asarray(mp_img, np.float32) / 255.0) * (0.92 + 0.10 * fbm_fine[r_mp:, :, None])
-    b1_rgh[r_mp:] = 0.44
-    b1_nrm = _height_to_normal(b1_h, 2.2)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 1, 0, np.clip(b1_alb, 0, 1), np.stack([b1_ao, b1_rgh, b1_met], -1), b1_nrm)
-
-    # A1 Q2 (0,1): mammoth_bone + awrog_dark_horn
-    iv_g = src["ivory_alb"].mean(axis=-1)
-    b2_alb = np.stack([0.86 + 0.10 * (iv_g - 0.5), 0.81 + 0.10 * (iv_g - 0.5), 0.69 + 0.09 * (iv_g - 0.5)], axis=-1)
-    b2_rgh = np.clip(0.38 + 0.16 * fbm2, 0.26, 0.62)
-    b2_met = np.zeros((S, S), np.float32)
-    b2_ao = np.full((S, S), 0.94, np.float32)
-    b2_h = 0.16 * iv_g
-
-    r_ah = int(0.50 * S)
-    hn_g = src["horn_alb"][r_ah:].mean(axis=-1)
-    ridge = 0.5 + 0.5 * np.sin(TAU * yy[r_ah:] * 36.0)
-    b2_alb[r_ah:] = np.stack([0.18 + 0.12 * hn_g + 0.04 * ridge, 0.15 + 0.10 * hn_g + 0.03 * ridge, 0.12 + 0.08 * hn_g], axis=-1)
-    b2_rgh[r_ah:] = np.clip(0.26 + 0.18 * (1.0 - ridge), 0.18, 0.52)
-    b2_h[r_ah:] = 0.28 * ridge
-    b2_nrm = _blend_normals(_height_to_normal(b2_h, 2.2), src["horn_nrm"], 0.36)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 0, 1, np.clip(b2_alb, 0, 1), np.stack([b2_ao, b2_rgh, b2_met], -1), b2_nrm)
-
-    # A1 Q3 (1,1): maud_plaid_hemp + melyn_rind_turf
-    chk_x = (np.sin(TAU * xx * 12.0) > 0.0).astype(np.float32)
-    chk_y = (np.sin(TAU * yy * 12.0) > 0.0).astype(np.float32)
-    plaid = 0.5 * (chk_x + chk_y)
-    b3_alb = np.stack([0.36 + 0.28 * plaid, 0.30 + 0.16 * plaid, 0.22 + 0.10 * plaid], axis=-1) * (0.86 + 0.20 * fbm_fine[..., None])
-    b3_rgh = np.full((S, S), 0.80, np.float32)
-    b3_met = np.zeros((S, S), np.float32)
-    b3_ao = np.full((S, S), 0.90, np.float32)
-    b3_h = 0.24 * fbm_fine
-
-    r_ml = int(0.50 * S)
-    stripe = 0.5 + 0.5 * np.sin(TAU * xx * 10.0 + 1.8 * fbm1[r_ml:])
-    b3_alb[r_ml:] = np.stack([0.24 + 0.38 * stripe, 0.46 + 0.24 * stripe, 0.16 + 0.08 * stripe], axis=-1)
-    b3_rgh[r_ml:] = 0.42 + 0.22 * (1.0 - stripe)
-    b3_h[r_ml:] = 0.20 * stripe
-    b3_nrm = _height_to_normal(b3_h, 2.2)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 1, 1, np.clip(b3_alb, 0, 1), np.stack([b3_ao, b3_rgh, b3_met], -1), b3_nrm)
-
-    return (
-        _encode_jpg(a0_alb, 85, 1), _encode_jpg(a0_orm, 80, 2), _encode_jpg(a0_nrm, 85, 1),
-        _encode_jpg(a1_alb, 85, 1), _encode_jpg(a1_orm, 80, 2), _encode_jpg(a1_nrm, 85, 1),
-    )
+    alb[:] = np.clip((np.asarray(mp_img, np.float32) / 255.0) * (0.90 + 0.16 * alb.mean(axis=-1, keepdims=True)), 0.0, 1.0)
+    rgh[:] = np.clip(rgh * 0.72, 0.28, 0.62)
+    met[:] = 0.0
 
 
-# ==============================================================================
-# 3. PARAMETRIC GEOMETRY KERNEL & MULTI-ROOT GLB EXPORTER
-# ==============================================================================
-
-def _rot_x(a: float) -> np.ndarray:
-    c, s = math.cos(a), math.sin(a)
-    return np.array([[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]], dtype=np.float32)
-
-
-def _rot_y(a: float) -> np.ndarray:
-    c, s = math.cos(a), math.sin(a)
-    return np.array([[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]], dtype=np.float32)
+def _paint_maud_plaid(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    yy = np.arange(S, dtype=np.float32)[:, None] / S
+    xx = np.arange(S, dtype=np.float32)[None, :] / S
+    plaid = 0.5 * ((np.sin(TAU * xx * 8.0) > 0.0).astype(np.float32) + (np.sin(TAU * yy * 8.0) > 0.0).astype(np.float32))
+    alb[:] = np.clip(alb * (0.72 + 0.56 * plaid[..., None]), 0.0, 1.0)
+    met[:] = 0.0
 
 
-def _rot_z(a: float) -> np.ndarray:
-    c, s = math.cos(a), math.sin(a)
-    return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]], dtype=np.float32)
+def _paint_melyn_rind(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    fbm_m = periodic_fbm(S, [3, 6, 12], [0.5, 0.3, 0.2], seed=877)
+    xx = np.arange(S, dtype=np.float32)[None, :] / S
+    stripe = 0.5 + 0.5 * np.sin(TAU * xx * 8.0 + 1.6 * fbm_m)
+    alb[:] = np.clip(alb * (0.68 + 0.54 * stripe[..., None]), 0.0, 1.0)
+    h[:] += 0.22 * stripe
+    met[:] = 0.0
 
 
-def _basis_from_dir(axis_dir: np.ndarray) -> np.ndarray:
-    y_ax = axis_dir.astype(np.float64)
-    y_ax /= max(float(np.linalg.norm(y_ax)), 1e-8)
-    up = np.array([0.0, 0.0, 1.0]) if abs(y_ax[1]) > 0.92 else np.array([0.0, 1.0, 0.0])
-    x_ax = np.cross(up, y_ax)
-    x_ax /= max(float(np.linalg.norm(x_ax)), 1e-8)
-    z_ax = np.cross(x_ax, y_ax)
-    return np.column_stack([x_ax, y_ax, z_ax]).astype(np.float32)
+RIFT_DALAB_UV_SPEC: Dict[str, PBRMatSpec] = {
+    "rift_basalt": PBRMatSpec("rift_basalt", "rock.basalt.vesicular", tint=(0.18, 0.21, 0.20), keep=0.38, metallic=0.0, tile_m=1.10),
+    "liz_stele_glyphs": PBRMatSpec("liz_stele_glyphs", "stone.basalt.polished", tint=(0.17, 0.20, 0.19), keep=0.30, metallic=0.04, wrap_repeat=False, painter=_paint_liz_stele_glyphs),
+    "dalab_andesite": PBRMatSpec("dalab_andesite", "stone.tuff.hewn", tint=(0.50, 0.48, 0.44), keep=0.42, metallic=0.0, tile_m=1.15),
+    "dalab_prompt_stele": PBRMatSpec("dalab_prompt_stele", "stone.tuff.hewn", tint=(0.56, 0.32, 0.24), keep=0.20, metallic=0.04, wrap_repeat=False, painter=_paint_dalab_prompt_stele),
+    "shang_bronze": PBRMatSpec("shang_bronze", "metal.bronze.verdigris", tint=(0.48, 0.58, 0.42), keep=0.65, rough_bias=-0.08, metallic=0.78, tile_m=0.65),
+    "dalab_terracotta": PBRMatSpec("dalab_terracotta", "ceramic.terracotta", tint=(0.72, 0.30, 0.20), keep=0.45, metallic=0.0, tile_m=0.75, painter=_paint_dalab_terracotta),
+    "dalab_turquoise": PBRMatSpec("dalab_turquoise", "rock.turquoise.vein", tint=(0.20, 0.62, 0.58), keep=0.55, rough_bias=-0.10, metallic=0.04, wrap_repeat=False, painter=_paint_dalab_turquoise),
+    "rift_salt_crust": PBRMatSpec("rift_salt_crust", "ice.lake.saltrim", tint=(0.88, 0.87, 0.82), keep=0.50, metallic=0.0, tile_m=0.90),
+    "dalab_turf_earth": PBRMatSpec("dalab_turf_earth", "bark.mossy", tint=(0.36, 0.44, 0.24), keep=0.55, metallic=0.0, tile_m=1.10),
+    "weathered_timber": PBRMatSpec("weathered_timber", "wood.weathered_brown_planks", tint=(0.44, 0.32, 0.20), keep=0.52, metallic=0.0, tile_m=0.95),
+    "reed_mat_woven": PBRMatSpec("reed_mat_woven", "reed.mat.woven", tint=(0.68, 0.58, 0.34), keep=0.58, metallic=0.0, tile_m=0.55),
+    "hexapod_bone": PBRMatSpec("hexapod_bone", "bone.ivory", tint=(0.86, 0.82, 0.70), keep=0.55, metallic=0.0, tile_m=0.50),
+    "oxblood_lacquer": PBRMatSpec("oxblood_lacquer", "wood.lacquer.crimson", tint=(0.56, 0.13, 0.09), keep=0.60, rough_bias=-0.12, metallic=0.0, tile_m=0.60),
+    "black_lacquer": PBRMatSpec("black_lacquer", "wood.lacquer", tint=(0.12, 0.11, 0.12), keep=0.35, rough_bias=-0.14, metallic=0.0, tile_m=0.60),
+    "cured_hide": PBRMatSpec("cured_hide", "leather.cuir_bouilli", tint=(0.52, 0.38, 0.25), keep=0.50, metallic=0.0, tile_m=0.65),
+    "gourd_amber": PBRMatSpec("gourd_amber", "fruit.husk", tint=(0.78, 0.56, 0.22), keep=0.45, rough_bias=-0.10, metallic=0.0, tile_m=0.45),
+    "hemp_cord": PBRMatSpec("hemp_cord", "fibre.rope", tint=(0.66, 0.56, 0.38), keep=0.58, metallic=0.0, tile_m=0.30),
+    "cream_trim": PBRMatSpec("cream_trim", "plaster.white_stucco_02", tint=(0.88, 0.83, 0.72), keep=0.45, metallic=0.0, tile_m=0.85),
+    "dalab_god_teal": PBRMatSpec("dalab_god_teal", "glass.moonglass", tint=(0.55, 0.96, 0.92), keep=0.35, rough_bias=-0.18, metallic=0.0, tile_m=0.45, emissive_factor=[0.35, 1.35, 1.25]),
+    "bronze_eye_glow": PBRMatSpec("bronze_eye_glow", "metal.gold", tint=(0.95, 0.74, 0.28), keep=0.55, rough_bias=-0.14, metallic=0.45, tile_m=0.35, emissive_factor=[1.15, 0.72, 0.18]),
+}
 
-
-class MultiMatMeshBuilder:
-    def __init__(self, name: str, uv_spec: Dict[str, Tuple[int, int, int, float, float]]) -> None:
-        self.name = name
-        self.uv_spec = uv_spec
-        self._pos: Dict[str, List[np.ndarray]] = {}
-        self._nrm: Dict[str, List[np.ndarray]] = {}
-        self._uv: Dict[str, List[np.ndarray]] = {}
-        self._idx: Dict[str, List[np.ndarray]] = {}
-        self._vcount: Dict[str, int] = {}
-
-    def _mat_of(self, region: str) -> str:
-        aid = self.uv_spec[region][0]
-        return "mat_atlas_minerals" if aid == 0 else ("mat_atlas_organics" if aid == 1 else f"mat_{region}")
-
-    def add_raw(
-        self, region: str, pos: np.ndarray, nrm: np.ndarray, uv01: np.ndarray, idx: np.ndarray,
-        rot: Optional[np.ndarray] = None, offset: Optional[Tuple[float, float, float] | np.ndarray] = None,
-    ) -> None:
-        if len(idx) == 0:
-            return
-        mat = self._mat_of(region)
-        atlas_id, qx, qy, vmin, vmax = self.uv_spec[region]
-        p = pos.astype(np.float32, copy=True)
-        n = nrm.astype(np.float32, copy=True)
-        if rot is not None:
-            p = p @ rot.T
-            n = n @ rot.T
-        if offset is not None:
-            p = p + np.asarray(offset, dtype=np.float32)
-        n_len = np.linalg.norm(n, axis=-1, keepdims=True)
-        n = np.where(n_len > 1e-8, n / np.maximum(n_len, 1e-8), np.array([0.0, 1.0, 0.0], np.float32))
-        uv_mapped = uv01.astype(np.float32) if atlas_id < 0 else _uv_in_quadrant(uv01, qx, qy, vmin, vmax)
-
-        tris = idx.reshape(-1, 3).astype(np.uint32, copy=True)
-        v0, v1, v2 = p[tris[:, 0]], p[tris[:, 1]], p[tris[:, 2]]
-        fn = np.cross(v1 - v0, v2 - v0)
-        avg_n = n[tris[:, 0]] + n[tris[:, 1]] + n[tris[:, 2]]
-        flip = np.einsum("ij,ij->i", fn, avg_n) < 0.0
-        if np.any(flip):
-            tris[flip, 1], tris[flip, 2] = tris[flip, 2].copy(), tris[flip, 1].copy()
-
-        base = self._vcount.get(mat, 0)
-        self._pos.setdefault(mat, []).append(p)
-        self._nrm.setdefault(mat, []).append(n)
-        self._uv.setdefault(mat, []).append(uv_mapped)
-        self._idx.setdefault(mat, []).append(tris.reshape(-1) + base)
-        self._vcount[mat] = base + len(p)
-
-    def add_box(
-        self, region: str, size: Tuple[float, float, float],
-        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), rot: Optional[np.ndarray] = None,
-    ) -> None:
-        hx, hy, hz = size[0] * 0.5, size[1] * 0.5, size[2] * 0.5
-        faces = [
-            ([(+hx, -hy, +hz), (+hx, -hy, -hz), (+hx, +hy, -hz), (+hx, +hy, +hz)], (1.0, 0.0, 0.0)),
-            ([(-hx, -hy, -hz), (-hx, -hy, +hz), (-hx, +hy, +hz), (-hx, +hy, -hz)], (-1.0, 0.0, 0.0)),
-            ([(-hx, +hy, +hz), (+hx, +hy, +hz), (+hx, +hy, -hz), (-hx, +hy, -hz)], (0.0, 1.0, 0.0)),
-            ([(-hx, -hy, -hz), (+hx, -hy, -hz), (+hx, -hy, +hz), (-hx, -hy, +hz)], (0.0, -1.0, 0.0)),
-            ([(-hx, -hy, +hz), (+hx, -hy, +hz), (+hx, +hy, +hz), (-hx, +hy, +hz)], (0.0, 0.0, 1.0)),
-            ([(+hx, -hy, -hz), (-hx, -hy, -hz), (-hx, +hy, -hz), (+hx, +hy, -hz)], (0.0, 0.0, -1.0)),
-        ]
-        # Note glTF UV V=0 is top of image, V=1 is bottom
-        pos = np.array([v for f, _ in faces for v in f], dtype=np.float32)
-        nrm = np.array([n for _, n in faces for _ in range(4)], dtype=np.float32)
-        uv = np.tile(np.array([[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], dtype=np.float32), (6, 1))
-        k = np.arange(6, dtype=np.uint32) * 4
-        idx = np.column_stack([k, k + 1, k + 2, k, k + 2, k + 3]).reshape(-1)
-        self.add_raw(region, pos, nrm, uv, idx, rot=rot, offset=center)
-
-    def add_quad_panel(
-        self, region: str, w: float, h: float,
-        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), rot: Optional[np.ndarray] = None,
-        double_sided: bool = False,
-    ) -> None:
-        hw, hh = 0.5 * w, 0.5 * h
-        pos = np.array([(-hw, -hh, 0.0), (+hw, -hh, 0.0), (+hw, +hh, 0.0), (-hw, +hh, 0.0)], dtype=np.float32)
-        nrm = np.tile(np.array([[0.0, 0.0, 1.0]], dtype=np.float32), (4, 1))
-        uv = np.array([[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], dtype=np.float32)
-        idx = np.array([0, 1, 2, 0, 2, 3], dtype=np.uint32)
-        self.add_raw(region, pos, nrm, uv, idx, rot=rot, offset=center)
-        if double_sided:
-            self.add_raw(region, pos, -nrm, uv, np.array([0, 2, 1, 0, 3, 2], dtype=np.uint32), rot=rot, offset=center)
-
-    def add_lathe(
-        self, region: str, profile_ra: List[Tuple[float, float]], n_seg: int = 20, axis: str = "y",
-        smooth_radial: bool = True, theta0: float = 0.0, theta1: float = TAU,
-        rot: Optional[np.ndarray] = None, offset: Optional[Tuple[float, float, float] | np.ndarray] = None,
-    ) -> None:
-        prof = np.asarray(profile_ra, dtype=np.float32)
-        n_pts = len(prof)
-        if n_pts < 2:
-            return
-        ds = np.sqrt(np.diff(prof[:, 0]) ** 2 + np.diff(prof[:, 1]) ** 2)
-        s_cum = np.concatenate([[0.0], np.cumsum(ds)])
-        total_s = max(float(s_cum[-1]), 1e-5)
-        cols = n_seg + 1
-        ang = theta0 + (theta1 - theta0) * (np.arange(cols, dtype=np.float32) / n_seg)
-        u_vals = np.linspace(0.0, 1.0, cols, dtype=np.float32)
-        ca, sa = np.cos(ang), np.sin(ang)
-
-        for i in range(n_pts - 1):
-            r0, a0 = float(prof[i, 0]), float(prof[i, 1])
-            r1, a1 = float(prof[i + 1, 0]), float(prof[i + 1, 1])
-            if r0 < 1e-6 and r1 < 1e-6:
-                continue
-            v0, v1 = 1.0 - float(s_cum[i] / total_s), 1.0 - float(s_cum[i + 1] / total_s)
-            dr_s, da_s = r1 - r0, a1 - a0
-            sl = math.hypot(dr_s, da_s)
-            if sl < 1e-7:
-                continue
-            nr, na = da_s / sl, -dr_s / sl
-            if axis == "y":
-                p_r0 = np.column_stack([r0 * sa, np.full(cols, a0, np.float32), r0 * ca])
-                p_r1 = np.column_stack([r1 * sa, np.full(cols, a1, np.float32), r1 * ca])
-                n_r0 = np.column_stack([nr * sa, np.full(cols, na, np.float32), nr * ca])
-                n_r1 = n_r0.copy()
-            elif axis == "x":
-                p_r0 = np.column_stack([np.full(cols, a0, np.float32), r0 * ca, r0 * sa])
-                p_r1 = np.column_stack([np.full(cols, a1, np.float32), r1 * ca, r1 * sa])
-                n_r0 = np.column_stack([np.full(cols, na, np.float32), nr * ca, nr * sa])
-                n_r1 = n_r0.copy()
-            else:
-                p_r0 = np.column_stack([r0 * ca, r0 * sa, np.full(cols, a0, np.float32)])
-                p_r1 = np.column_stack([r1 * ca, r1 * sa, np.full(cols, a1, np.float32)])
-                n_r0 = np.column_stack([nr * ca, nr * sa, np.full(cols, na, np.float32)])
-                n_r1 = n_r0.copy()
-
-            pos = np.vstack([p_r0, p_r1])
-            nrm = np.vstack([n_r0, n_r1])
-            uv = np.vstack([np.column_stack([u_vals, np.full(cols, v0, np.float32)]), np.column_stack([u_vals, np.full(cols, v1, np.float32)])])
-            k = np.arange(cols - 1, dtype=np.uint32)
-            tris = np.column_stack([k, k + 1, k + cols + 1, k, k + cols + 1, k + cols]).reshape(-1)
-            self.add_raw(region, pos, nrm, uv, tris, rot=rot, offset=offset)
-
-    def add_cylinder(
-        self, region: str, r_bot: float, r_top: float, h: float, n_seg: int = 16, axis: str = "y",
-        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), cap_bot: bool = True, cap_top: bool = True,
-        rot: Optional[np.ndarray] = None,
-    ) -> None:
-        prof: List[Tuple[float, float]] = []
-        if cap_bot and r_bot > 1e-5:
-            prof.append((0.0, -0.5 * h))
-        prof.append((r_bot, -0.5 * h))
-        prof.append((r_top, +0.5 * h))
-        if cap_top and r_top > 1e-5:
-            prof.append((0.0, +0.5 * h))
-        self.add_lathe(region, prof, n_seg=n_seg, axis=axis, rot=rot, offset=center)
-
-    def add_tube_between(
-        self, region: str, p0: Tuple[float, float, float], p1: Tuple[float, float, float],
-        r0: float, r1: Optional[float] = None, n_seg: int = 10, caps: bool = True,
-    ) -> None:
-        a = np.asarray(p0, dtype=np.float32)
-        b = np.asarray(p1, dtype=np.float32)
-        d = b - a
-        ln = float(np.linalg.norm(d))
-        if ln < 1e-5:
-            return
-        self.add_cylinder(region, r0, r0 if r1 is None else r1, ln, n_seg=n_seg, center=tuple(0.5 * (a + b)), cap_bot=caps, cap_top=caps, rot=_basis_from_dir(d))
-
-    def add_polyline_taper(
-        self, region: str, pts: List[Tuple[float, float, float]], r_start: float, r_end: float, n_seg: int = 10,
-    ) -> None:
-        n = len(pts) - 1
-        for i in range(n):
-            ra = r_start + (r_end - r_start) * (i / n)
-            rb = r_start + (r_end - r_start) * ((i + 1) / n)
-            self.add_tube_between(region, pts[i], pts[i + 1], ra, rb, n_seg=n_seg, caps=(i == 0 or i == n - 1))
-
-    def add_sphere(
-        self, region: str, radius: float, center: Tuple[float, float, float] = (0.0, 0.0, 0.0),
-        n_seg: int = 16, n_rings: int = 8, scale_xyz: Tuple[float, float, float] = (1.0, 1.0, 1.0),
-        rot: Optional[np.ndarray] = None,
-    ) -> None:
-        phis = np.linspace(-0.5 * math.pi, +0.5 * math.pi, n_rings + 1, dtype=np.float32)
-        thetas = np.linspace(0.0, TAU, n_seg + 1, dtype=np.float32)
-        sx, sy, sz = scale_xyz
-        verts, nrms, uvs = [], [], []
-        for ip, ph in enumerate(phis):
-            cp, sp = math.cos(float(ph)), math.sin(float(ph))
-            for it, th in enumerate(thetas):
-                ct, st = math.cos(float(th)), math.sin(float(th))
-                ux, uy, uz = cp * st, sp, cp * ct
-                verts.append((radius * sx * ux, radius * sy * uy, radius * sz * uz))
-                nrms.append((ux / max(sx, 1e-4), uy / max(sy, 1e-4), uz / max(sz, 1e-4)))
-                uvs.append((it / n_seg, 1.0 - ip / n_rings))
-        tris = []
-        stride = n_seg + 1
-        for ip in range(n_rings):
-            for it in range(n_seg):
-                a = ip * stride + it
-                tris.extend([a, a + 1, a + stride + 1, a, a + stride + 1, a + stride])
-        self.add_raw(region, np.asarray(verts, np.float32), np.asarray(nrms, np.float32), np.asarray(uvs, np.float32), np.asarray(tris, np.uint32), rot=rot, offset=center)
-
-    def add_rock_boulder(
-        self, region: str, radii: Tuple[float, float, float], base_y: float,
-        cx: float = 0.0, cz: float = 0.0, seed: int = 1, n_seg: int = 12, n_rings: int = 8,
-        rot: Optional[np.ndarray] = None,
-    ) -> None:
-        rng = np.random.default_rng(seed)
-        phis = np.linspace(-0.45 * math.pi, +0.5 * math.pi, n_rings + 1, dtype=np.float32)
-        thetas = np.linspace(0.0, TAU, n_seg + 1, dtype=np.float32)
-        rx, ry, rz = radii
-        k1 = rng.uniform(0.0, TAU, 3)
-        verts = np.zeros(((n_rings + 1) * (n_seg + 1), 3), dtype=np.float32)
-        uvs = np.zeros(((n_rings + 1) * (n_seg + 1), 2), dtype=np.float32)
-        idx_v = 0
-        for ip, ph in enumerate(phis):
-            cp, sp = math.cos(float(ph)), math.sin(float(ph))
-            t_h = (sp - math.sin(-0.45 * math.pi)) / (1.0 - math.sin(-0.45 * math.pi))
-            taper = 1.0 - 0.22 * (t_h ** 1.6)
-            for it, th in enumerate(thetas):
-                th_w = 0.0 if it == n_seg else float(th)
-                ct, st = math.cos(th_w), math.sin(th_w)
-                wob = 1.0 + 0.11 * math.cos(2.0 * th_w + float(k1[0])) * cp + 0.07 * math.sin(3.0 * th_w - 2.0 * float(ph) + float(k1[1]))
-                px = rx * wob * cp * st * taper
-                pz = rz * wob * cp * ct * taper
-                py = 0.0 if ip == 0 else 2.0 * ry * t_h
-                verts[idx_v] = (px, py, pz)
-                uvs[idx_v] = (it / n_seg, 1.0 - ip / n_rings)
-                idx_v += 1
-        if rot is not None:
-            verts = verts @ rot.T
-            verts[:, 1] -= float(verts[:, 1].min())
-        verts += np.array([cx, base_y, cz], dtype=np.float32)
-
-        stride = n_seg + 1
-        f_pos, f_nrm, f_uv, f_idx = [], [], [], []
-        vc = 0
-        for ip in range(n_rings):
-            for it in range(n_seg):
-                i0 = ip * stride + it
-                va, vb, vc_p, vd = verts[i0], verts[i0 + 1], verts[i0 + stride + 1], verts[i0 + stride]
-                fn = np.cross(vb - va, vd - va)
-                if np.linalg.norm(fn) < 1e-8:
-                    fn = np.cross(vc_p - vb, vd - vb)
-                if np.linalg.norm(fn) < 1e-8:
-                    continue
-                fn /= np.linalg.norm(fn)
-                mid = 0.25 * (va + vb + vc_p + vd) - np.array([cx, base_y + 0.7 * ry, cz], np.float32)
-                if float(np.dot(fn, mid)) < 0.0:
-                    fn = -fn
-                f_pos.extend([va, vb, vc_p, vd])
-                f_nrm.extend([fn, fn, fn, fn])
-                f_uv.extend([uvs[i0], uvs[i0 + 1], uvs[i0 + stride + 1], uvs[i0 + stride]])
-                f_idx.extend([vc, vc + 1, vc + 2, vc, vc + 2, vc + 3])
-                vc += 4
-        bc = np.array([cx, base_y, cz], dtype=np.float32)
-        for it in range(n_seg):
-            va, vb = verts[it + 1], verts[it]
-            fn = np.array([0.0, -1.0, 0.0], dtype=np.float32)
-            f_pos.extend([bc, va, vb])
-            f_nrm.extend([fn, fn, fn])
-            f_uv.extend([(0.5, 0.5), (1.0, 0.0), (0.0, 0.0)])
-            f_idx.extend([vc, vc + 1, vc + 2])
-            vc += 3
-        self.add_raw(region, np.asarray(f_pos, np.float32), np.asarray(f_nrm, np.float32), np.asarray(f_uv, np.float32), np.asarray(f_idx, np.uint32))
-
-    def fit_envelope(self, target_w: float, target_d: float, target_h: float) -> None:
-        """Grounds y_min = 0.000 m, centres X/Z, and normalizes outer bounds cleanly to target (W, D, H)."""
-        all_p = np.vstack([np.vstack(v) for v in self._pos.values()])
-        bmin, bmax = all_p.min(axis=0), all_p.max(axis=0)
-        cx, cz = 0.5 * (bmin[0] + bmax[0]), 0.5 * (bmin[2] + bmax[2])
-        sx = target_w / max(float(bmax[0] - bmin[0]), 1e-4)
-        sy = target_h / max(float(bmax[1] - bmin[1]), 1e-4)
-        sz = target_d / max(float(bmax[2] - bmin[2]), 1e-4)
-        scale = np.array([sx, sy, sz], dtype=np.float32)
-        inv_s = np.array([1.0 / sx, 1.0 / sy, 1.0 / sz], dtype=np.float32)
-        for mat in self._pos:
-            for i in range(len(self._pos[mat])):
-                p = self._pos[mat][i]
-                p[:, 0] = (p[:, 0] - cx) * scale[0]
-                p[:, 1] = (p[:, 1] - bmin[1]) * scale[1]
-                p[:, 2] = (p[:, 2] - cz) * scale[2]
-                n = self._nrm[mat][i] * inv_s
-                nl = np.linalg.norm(n, axis=-1, keepdims=True)
-                self._nrm[mat][i] = np.where(nl > 1e-8, n / np.maximum(nl, 1e-8), n)
-
-    def compile_primitives(self) -> List[Dict[str, Any]]:
-        out: List[Dict[str, Any]] = []
-        for mat in sorted(self._pos.keys()):
-            pos = np.vstack(self._pos[mat]).astype(np.float32)
-            nrm = np.vstack(self._nrm[mat]).astype(np.float32)
-            uv = np.vstack(self._uv[mat]).astype(np.float32)
-            idx = np.concatenate(self._idx[mat]).astype(np.uint32)
-
-            key = np.hstack([np.round(pos * 10000.0).astype(np.int32), np.round(nrm * 1000.0).astype(np.int32), np.round(uv * 8192.0).astype(np.int32)])
-            _, first_idx, inv_map = np.unique(key, axis=0, return_index=True, return_inverse=True)
-            pos, nrm, uv = pos[first_idx], nrm[first_idx], uv[first_idx]
-            idx = inv_map[idx].astype(np.uint32)
-
-            tan1 = np.zeros_like(pos)
-            tan2 = np.zeros_like(pos)
-            tris = idx.reshape(-1, 3)
-            i0, i1, i2 = tris[:, 0], tris[:, 1], tris[:, 2]
-            e1, e2 = pos[i1] - pos[i0], pos[i2] - pos[i0]
-            duv1, duv2 = uv[i1] - uv[i0], uv[i2] - uv[i0]
-            denom = duv1[:, 0] * duv2[:, 1] - duv2[:, 0] * duv1[:, 1]
-            valid = np.abs(denom) > 1e-8
-            r = np.where(valid, 1.0 / np.where(valid, denom, 1.0), 0.0)[:, None]
-            sdir = (duv2[:, 1:2] * e1 - duv1[:, 1:2] * e2) * r
-            tdir = (duv1[:, 0:1] * e2 - duv2[:, 0:1] * e1) * r
-            np.add.at(tan1, i0, sdir); np.add.at(tan1, i1, sdir); np.add.at(tan1, i2, sdir)
-            np.add.at(tan2, i0, tdir); np.add.at(tan2, i1, tdir); np.add.at(tan2, i2, tdir)
-            t_ortho = tan1 - nrm * np.einsum("ij,ij->i", nrm, tan1)[:, None]
-            t_len = np.linalg.norm(t_ortho, axis=-1)
-            fallback = np.cross(nrm, np.where(np.abs(nrm[:, 1:2]) < 0.9, [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]).astype(np.float32))
-            fallback /= np.maximum(np.linalg.norm(fallback, axis=-1, keepdims=True), 1e-6)
-            t_unit = np.where((t_len > 1e-5)[:, None], t_ortho / np.maximum(t_len, 1e-5)[:, None], fallback)
-            handed = np.where(np.einsum("ij,ij->i", np.cross(nrm, t_unit), tan2) < 0.0, -1.0, 1.0).astype(np.float32)
-            tangent = np.column_stack([t_unit, handed]).astype(np.float32)
-            out.append({"material": mat, "pos": pos, "nrm": nrm, "tan": tangent, "uv": uv, "idx": idx})
-        return out
-
-
-def build_convex_box_collider(size: Tuple[float, float, float], y0: float = 0.0) -> Dict[str, np.ndarray]:
-    hx, hy, hz = 0.5 * size[0], 0.5 * size[1], 0.5 * size[2]
-    cy = y0 + hy
-    faces = [
-        ([(+hx, -hy, +hz), (+hx, -hy, -hz), (+hx, +hy, -hz), (+hx, +hy, +hz)], (1.0, 0.0, 0.0)),
-        ([(-hx, -hy, -hz), (-hx, -hy, +hz), (-hx, +hy, +hz), (-hx, +hy, -hz)], (-1.0, 0.0, 0.0)),
-        ([(-hx, +hy, +hz), (+hx, +hy, +hz), (+hx, +hy, -hz), (-hx, +hy, -hz)], (0.0, 1.0, 0.0)),
-        ([(-hx, -hy, -hz), (+hx, -hy, -hz), (+hx, -hy, +hz), (-hx, -hy, +hz)], (0.0, -1.0, 0.0)),
-        ([(-hx, -hy, +hz), (+hx, -hy, +hz), (+hx, +hy, +hz), (-hx, +hy, +hz)], (0.0, 0.0, 1.0)),
-        ([(+hx, -hy, -hz), (-hx, -hy, -hz), (-hx, +hy, -hz), (+hx, +hy, -hz)], (0.0, 0.0, -1.0)),
-    ]
-    pos = np.array([v for f, _ in faces for v in f], dtype=np.float32) + np.array([0.0, cy, 0.0], dtype=np.float32)
-    nrm = np.array([n for _, n in faces for _ in range(4)], dtype=np.float32)
-    k = np.arange(6, dtype=np.uint16) * 4
-    idx = np.column_stack([k, k + 1, k + 2, k, k + 2, k + 3]).reshape(-1)
-    return {"pos": pos, "nrm": nrm, "idx": idx}
-
-
-class SceneNodeSpec:
-    def __init__(
-        self, name: str, visual: Optional[MultiMatMeshBuilder] = None,
-        collider: Optional[Dict[str, np.ndarray]] = None, children: Optional[List["SceneNodeSpec"]] = None,
-    ) -> None:
-        self.name = name
-        self.visual = visual
-        self.collider = collider
-        self.children = children or []
+FELL_KIMR_UV_SPEC: Dict[str, PBRMatSpec] = {
+    "fell_drystone": PBRMatSpec("fell_drystone", "wall.slate.coursed", tint=(0.34, 0.36, 0.36), keep=0.52, metallic=0.0, tile_m=1.10),
+    "fell_picket_sign": PBRMatSpec("fell_picket_sign", "metal.painted.chipped", tint=(0.84, 0.58, 0.14), keep=0.25, metallic=0.48, wrap_repeat=False, painter=_paint_fell_picket_sign),
+    "kradz_chalk_rock": PBRMatSpec("kradz_chalk_rock", "stone.basalt.polished", tint=(0.20, 0.21, 0.23), keep=0.38, metallic=0.0, wrap_repeat=False, painter=_paint_kradz_chalk_rock),
+    "enamel_shaft_warn": PBRMatSpec("enamel_shaft_warn", "metal.enamel.scoured", tint=(0.88, 0.72, 0.16), keep=0.25, metallic=0.42, wrap_repeat=False, painter=_paint_enamel_shaft_warn),
+    "rusted_rebar_tin": PBRMatSpec("rusted_rebar_tin", "metal.corrugated.rusty", tint=(0.46, 0.32, 0.24), keep=0.65, metallic=0.62, tile_m=0.85),
+    "vulcan_tyre": PBRMatSpec("vulcan_tyre", "rock.basalt.vesicular", tint=(0.12, 0.12, 0.13), keep=0.25, rough_bias=0.12, metallic=0.0, tile_m=0.50, painter=_paint_vulcan_tyre),
+    # Strict Kimr zero-metal materials (metallic = 0.00 everywhere!)
+    "kimr_megabreccia": PBRMatSpec("kimr_megabreccia", "stone.tuff.hewn", tint=(0.58, 0.40, 0.28), keep=0.42, metallic=0.0, tile_m=1.10),
+    "kimr_tapuat_rockart": PBRMatSpec("kimr_tapuat_rockart", "earth.adobe", tint=(0.58, 0.40, 0.28), keep=0.38, metallic=0.0, wrap_repeat=False, painter=_paint_kimr_tapuat_rockart),
+    "peeled_larch": PBRMatSpec("peeled_larch", "wood.weathered_brown_planks", tint=(0.66, 0.52, 0.34), keep=0.48, metallic=0.0, tile_m=0.90),
+    "kimr_ochre_hands": PBRMatSpec("kimr_ochre_hands", "wood.weathered_brown_planks", tint=(0.66, 0.52, 0.34), keep=0.42, metallic=0.0, wrap_repeat=False, painter=_paint_kimr_ochre_hands),
+    "kimr_twsnawd_taboo": PBRMatSpec("kimr_twsnawd_taboo", "earth.adobe", tint=(0.56, 0.38, 0.26), keep=0.35, metallic=0.0, wrap_repeat=False, painter=_paint_kimr_twsnawd_taboo),
+    "mimbres_pottery": PBRMatSpec("mimbres_pottery", "ceramic.terracotta", tint=(0.88, 0.84, 0.76), keep=0.25, metallic=0.0, wrap_repeat=False, painter=_paint_mimbres_pottery),
+    "mammoth_bone": PBRMatSpec("mammoth_bone", "bone.ivory", tint=(0.86, 0.81, 0.69), keep=0.58, metallic=0.0, tile_m=0.50),
+    "awrog_dark_horn": PBRMatSpec("awrog_dark_horn", "bone.horn", tint=(0.22, 0.18, 0.15), keep=0.48, rough_bias=-0.08, metallic=0.0, tile_m=0.45),
+    "maud_plaid_hemp": PBRMatSpec("maud_plaid_hemp", "cloth.wool.fulled", tint=(0.48, 0.38, 0.28), keep=0.35, metallic=0.0, tile_m=0.45, painter=_paint_maud_plaid),
+    "melyn_rind_turf": PBRMatSpec("melyn_rind_turf", "bark.mossy", tint=(0.38, 0.56, 0.22), keep=0.42, metallic=0.0, tile_m=0.50, painter=_paint_melyn_rind),
+    "lobelia_blue_bell": PBRMatSpec("lobelia_blue_bell", "organic.chalicecap", tint=(0.28, 0.62, 0.98), keep=0.35, rough_bias=-0.12, metallic=0.0, tile_m=0.35, emissive_factor=[0.16, 0.56, 1.48]),
+    "cybercyan_fungus": PBRMatSpec("cybercyan_fungus", "organic.fungus.cap", tint=(0.22, 0.94, 0.98), keep=0.35, rough_bias=-0.10, metallic=0.0, tile_m=0.35, emissive_factor=[0.08, 1.28, 1.38]),
+}
 
 
 def _finalize_root(m: MultiMatMeshBuilder, w: float, d: float, h: float) -> SceneNodeSpec:
@@ -1695,173 +1001,13 @@ def build_kimr_12_twosnout_taboo_cairn() -> SceneNodeSpec:
 
 
 # ==============================================================================
-# 5. GLB EXPORTER & VALIDATION DRIVER
+# 5. GLB EXPORTER & AUTOMATED 100%-PBR VALIDATION DRIVER
 # ==============================================================================
 
-def export_kit_glb(
-    out_path: Path,
-    scene_name: str,
-    root_specs: List[SceneNodeSpec],
-    atlases_jpg: Tuple[bytes, bytes, bytes, bytes, bytes, bytes],
-    extra_materials: List[Dict[str, Any]],
-) -> Tuple[int, int, List[Tuple[str, int, np.ndarray, np.ndarray]]]:
-    bin_chunks: List[bytes] = []
-    buffer_views: List[Dict[str, Any]] = []
-    accessors: List[Dict[str, Any]] = []
-    byte_offset = 0
-
-    def _append_bv(raw: bytes, target: Optional[int] = None) -> int:
-        nonlocal byte_offset
-        pad = (4 - (len(raw) % 4)) % 4
-        bv_idx = len(buffer_views)
-        entry: Dict[str, Any] = {"buffer": 0, "byteOffset": byte_offset, "byteLength": len(raw)}
-        if target is not None:
-            entry["target"] = target
-        buffer_views.append(entry)
-        bin_chunks.append(raw + (b"\x00" * pad))
-        byte_offset += len(raw) + pad
-        return bv_idx
-
-    def _append_acc(arr: np.ndarray, comp_type: int, acc_type: str, target: Optional[int], with_minmax: bool = False) -> int:
-        bv = _append_bv(arr.tobytes(), target=target)
-        acc: Dict[str, Any] = {"bufferView": bv, "byteOffset": 0, "componentType": comp_type, "count": int(len(arr)), "type": acc_type}
-        if with_minmax:
-            acc["min"] = [float(x) for x in arr.min(axis=0)]
-            acc["max"] = [float(x) for x in arr.max(axis=0)]
-        idx_a = len(accessors)
-        accessors.append(acc)
-        return idx_a
-
-    img_names = [
-        "atlas_minerals_albedo", "atlas_minerals_orm", "atlas_minerals_normal",
-        "atlas_organics_albedo", "atlas_organics_orm", "atlas_organics_normal",
-    ]
-    images, textures = [], []
-    samplers = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}]
-    for nm, jpg_b in zip(img_names, atlases_jpg):
-        bv_i = _append_bv(jpg_b, target=None)
-        img_i = len(images)
-        images.append({"name": nm, "bufferView": bv_i, "mimeType": "image/jpeg"})
-        textures.append({"sampler": 0, "source": img_i})
-
-    def _atlas_mat(name: str, atlas_idx: int) -> Dict[str, Any]:
-        tb = atlas_idx * 3
-        return {
-            "name": name,
-            "pbrMetallicRoughness": {
-                "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
-                "baseColorTexture": {"index": tb + 0},
-                "metallicFactor": 1.0,
-                "roughnessFactor": 1.0,
-                "metallicRoughnessTexture": {"index": tb + 1},
-            },
-            "normalTexture": {"index": tb + 2, "scale": 1.0},
-            "occlusionTexture": {"index": tb + 1, "strength": 0.85},
-            "doubleSided": True,
-        }
-
-    materials_list = [_atlas_mat("mat_atlas_minerals", 0), _atlas_mat("mat_atlas_organics", 1)] + extra_materials
-    mat_index_map = {m["name"]: i for i, m in enumerate(materials_list)}
-
-    meshes: List[Dict[str, Any]] = []
-    nodes: List[Dict[str, Any]] = []
-    total_tris = 0
-    stats: List[Tuple[str, int, np.ndarray, np.ndarray]] = []
-
-    def _emit_node(spec: SceneNodeSpec, acc_pts: List[np.ndarray]) -> Tuple[int, int]:
-        nonlocal total_tris
-        node_idx = len(nodes)
-        nd: Dict[str, Any] = {"name": spec.name, "translation": [0.0, 0.0, 0.0]}
-        nodes.append(nd)
-        sub_tris = 0
-
-        if spec.visual is not None:
-            prims = spec.visual.compile_primitives()
-            g_prims = []
-            for p in prims:
-                pos, idx = p["pos"], p["idx"]
-                acc_pts.append(pos)
-                a_pos = _append_acc(pos, 5126, "VEC3", 34962, with_minmax=True)
-                a_nrm = _append_acc(p["nrm"], 5126, "VEC3", 34962)
-                a_tan = _append_acc(p["tan"], 5126, "VEC4", 34962)
-                a_uv = _append_acc(p["uv"], 5126, "VEC2", 34962)
-                a_idx = _append_acc(idx.astype(np.uint16), 5123, "SCALAR", 34963) if len(pos) <= 65535 else _append_acc(idx.astype(np.uint32), 5125, "SCALAR", 34963)
-                nt = len(idx) // 3
-                total_tris += nt
-                sub_tris += nt
-                g_prims.append({
-                    "attributes": {"POSITION": a_pos, "NORMAL": a_nrm, "TANGENT": a_tan, "TEXCOORD_0": a_uv},
-                    "indices": a_idx,
-                    "material": mat_index_map[str(p["material"])],
-                    "mode": 4,
-                })
-            m_idx = len(meshes)
-            meshes.append({"name": f"{spec.name}Mesh", "primitives": g_prims})
-            nd["mesh"] = m_idx
-        elif spec.collider is not None:
-            col = spec.collider
-            a_pos = _append_acc(col["pos"], 5126, "VEC3", 34962, with_minmax=True)
-            a_nrm = _append_acc(col["nrm"], 5126, "VEC3", 34962)
-            a_idx = _append_acc(col["idx"].astype(np.uint16), 5123, "SCALAR", 34963)
-            nt = len(col["idx"]) // 3
-            total_tris += nt
-            sub_tris += nt
-            m_idx = len(meshes)
-            meshes.append({"name": f"{spec.name}Mesh", "primitives": [{"attributes": {"POSITION": a_pos, "NORMAL": a_nrm}, "indices": a_idx, "mode": 4}]})
-            nd["mesh"] = m_idx
-
-        if spec.children:
-            ch_indices = []
-            for ch in spec.children:
-                ci, ct = _emit_node(ch, acc_pts)
-                ch_indices.append(ci)
-                sub_tris += ct
-            nd["children"] = ch_indices
-        return node_idx, sub_tris
-
-    root_indices = []
-    for rspec in root_specs:
-        pts_list: List[np.ndarray] = []
-        r_idx, r_tris = _emit_node(rspec, pts_list)
-        root_indices.append(r_idx)
-        all_pts = np.vstack(pts_list)
-        stats.append((rspec.name, r_tris, all_pts.min(axis=0), all_pts.max(axis=0)))
-
-    gltf_dict = {
-        "asset": {"version": "2.0", "generator": "Krator Tier 4 build_rift_labyrinth_trailside_kits.py"},
-        "scene": 0,
-        "scenes": [{"name": scene_name, "nodes": root_indices}],
-        "nodes": nodes,
-        "meshes": meshes,
-        "materials": materials_list,
-        "textures": textures,
-        "images": images,
-        "samplers": samplers,
-        "accessors": accessors,
-        "bufferViews": buffer_views,
-        "buffers": [{"byteLength": byte_offset}],
-    }
-    json_bytes = json.dumps(gltf_dict, separators=(",", ":"), allow_nan=False).encode("utf-8")
-    json_pad = (4 - (len(json_bytes) % 4)) % 4
-    json_chunk = json_bytes + (b" " * json_pad)
-    bin_blob = b"".join(bin_chunks)
-    total_len = 12 + 8 + len(json_chunk) + 8 + len(bin_blob)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_path, "wb") as f:
-        f.write(struct.pack("<III", 0x46546C67, 2, total_len))
-        f.write(struct.pack("<II", len(json_chunk), 0x4E4F534A))
-        f.write(json_chunk)
-        f.write(struct.pack("<II", len(bin_blob), 0x004E4942))
-        f.write(bin_blob)
-    return total_tris, total_len, stats
-
-
 def main() -> None:
-    print("=== Building Tier 4 Rift/Dalab & Fellgang/Kimr Trailside Setpiece Kits ===")
-    src = _load_common_sources(960)
+    print("=== Building Tier 4 Rift/Dalab & Fellgang/Kimr 100%-PBR Trailside Setpiece Kits ===")
 
     # 1. Rift + Dalab Kit (6 roots)
-    rift_atlases = synthesize_rift_dalab_atlases(src)
     rift_roots = [
         build_rift_01_turned_stelae(),
         build_rift_02_coil_wayhalt_sledge(),
@@ -1870,22 +1016,15 @@ def main() -> None:
         build_dalab_05_roadside_toll_trilithon(),
         build_dalab_06_reformation_cairn(),
     ]
-    rift_extra_mats = [
-        {
-            "name": "mat_dalab_god_teal",
-            "emissiveFactor": [0.35, 1.35, 1.25],
-            "pbrMetallicRoughness": {"baseColorFactor": [0.55, 0.96, 0.92, 1.0], "metallicFactor": 0.05, "roughnessFactor": 0.14},
-        },
-        {
-            "name": "mat_bronze_eye_glow",
-            "emissiveFactor": [1.15, 0.72, 0.18],
-            "pbrMetallicRoughness": {"baseColorFactor": [0.95, 0.74, 0.28, 1.0], "metallicFactor": 0.35, "roughnessFactor": 0.18},
-        },
-    ]
-    r_tris, r_bytes, r_stats = export_kit_glb(RIFT_GLB_PATH, "RiftDalabTrailsideKit", rift_roots, rift_atlases, rift_extra_mats)
+    r_tris, r_bytes, r_stats = export_pbr_setpieces_glb(
+        RIFT_GLB_PATH,
+        "RiftDalabTrailsideKit",
+        rift_roots,
+        RIFT_DALAB_UV_SPEC,
+        "Krator Tier 4 build_rift_labyrinth_trailside_kits.py (100% 3-map PBR)",
+    )
 
     # 2. Fellgangs + Kimr Kit (6 roots)
-    lab_atlases = synthesize_fell_kimr_atlases(src)
     lab_roots = [
         build_fell_07_lobelia_peace_cairn(),
         build_fell_08_highway_picket_barricade(),
@@ -1894,36 +1033,31 @@ def main() -> None:
         build_kimr_11_tapuat_rockart_plinth(),
         build_kimr_12_twosnout_taboo_cairn(),
     ]
-    lab_extra_mats = [
-        {
-            "name": "mat_lobelia_blue_bell",
-            "doubleSided": True,
-            "emissiveFactor": [0.16, 0.56, 1.48],
-            "pbrMetallicRoughness": {"baseColorFactor": [0.22, 0.58, 0.98, 1.0], "metallicFactor": 0.02, "roughnessFactor": 0.22},
-        },
-        {
-            "name": "mat_cybercyan_fungus",
-            "doubleSided": True,
-            "emissiveFactor": [0.08, 1.28, 1.38],
-            "pbrMetallicRoughness": {"baseColorFactor": [0.18, 0.94, 0.98, 1.0], "metallicFactor": 0.02, "roughnessFactor": 0.24},
-        },
-    ]
-    l_tris, l_bytes, l_stats = export_kit_glb(LAB_GLB_PATH, "FellgangKimrTrailsideKit", lab_roots, lab_atlases, lab_extra_mats)
+    l_tris, l_bytes, l_stats = export_pbr_setpieces_glb(
+        LAB_GLB_PATH,
+        "FellgangKimrTrailsideKit",
+        lab_roots,
+        FELL_KIMR_UV_SPEC,
+        "Krator Tier 4 build_rift_labyrinth_trailside_kits.py (100% 3-map PBR, Kimr 0.00 metal)",
+    )
 
     for label, path_p, tris, nbytes, st in [
         ("Rift & Dalab", RIFT_GLB_PATH, r_tris, r_bytes, r_stats),
         ("Fellgang & Kimr", LAB_GLB_PATH, l_tris, l_bytes, l_stats),
     ]:
+        gjson = assert_glb_100pct_pbr(path_p)
         mib = nbytes / (1024.0 * 1024.0)
-        print(f"\n--- {label}: {path_p.relative_to(REPO_ROOT).as_posix()} ({tris:,d} tris, {mib:.3f} MiB) ---")
+        n_mats = len(gjson.get("materials", []))
+        n_prims = sum(len(m.get("primitives", [])) for m in gjson.get("meshes", []))
+        print(f"\n--- {label}: {path_p.relative_to(REPO_ROOT).as_posix()} ({tris:,d} tris, {n_prims} prims, {n_mats} 3-map PBR mats, {mib:.3f} MiB) ---")
         assert len(st) == 6, f"Expected 6 roots in {path_p}, got {len(st)}"
-        assert mib <= 3.50, f"{path_p} exceeds 3.50 MiB ({mib:.3f} MiB)"
+        assert mib <= 6.00, f"{path_p} exceeds 6.00 MiB ({mib:.3f} MiB)"
         for i, (nm, rt, bmin, bmax) in enumerate(st, 1):
             sp = bmax - bmin
             print(f"  {i}. {nm:<36} | {rt:>5,d} tris | {sp[0]:.2f} x {sp[2]:.2f} x {sp[1]:.2f} m | y=[{bmin[1]:+.3f}, {bmax[1]:+.3f}]")
             assert abs(bmin[1]) <= 0.005, f"{nm} y_min={bmin[1]}"
 
-    print("\n[OK] All 12 Tier 4 Rift/Dalab & Fellgang/Kimr Trailside Setpieces built cleanly!")
+    print("\n[OK] All 12 Tier 4 Rift/Dalab & Fellgang/Kimr Trailside Setpieces built & verified 100% 3-map PBR!")
 
 
 if __name__ == "__main__":

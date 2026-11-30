@@ -2404,8 +2404,10 @@ function convertCatalogFlatParts(colId, flat, catPack, THREE_OUT, genTexDir, pre
     const srcMat = pt.mat;
     const mud = (srcMat && srcMat.userData) || {};
     const famRaw = String(mud.texFamily || mud.family || 'wood');
+    const baseFam = String(mud.family || 'wood');
     const fKey = 'f_' + famRaw;
-    const F = catPack[fKey] || catPack[famRaw] || null;
+    const F = catPack[fKey] || catPack[famRaw] || catPack['f_' + baseFam] || catPack[baseFam] || catPack['wood'] || null;
+    const resolvedFam = catPack[fKey] ? fKey : (catPack[famRaw] ? famRaw : (catPack['f_' + baseFam] ? ('f_' + baseFam) : (catPack[baseFam] ? baseFam : 'wood')));
 
     let genTexFile = null;
     if (srcMat && srcMat.map && srcMat.map.image && typeof srcMat.map.image.toPNG === 'function') {
@@ -2457,7 +2459,7 @@ function convertCatalogFlatParts(colId, flat, catPack, THREE_OUT, genTexDir, pre
     cmat.userData = {
       collection: colId,
       texDir: (!genTexFile && F) ? 'kits/catalog/tex' : null,
-      fam: F ? (catPack[fKey] ? fKey : famRaw) : famRaw,
+      fam: F ? resolvedFam : famRaw,
       lib: F ? F.lib : null,
       genTex: genTexFile,
       uvScale: (!genTexFile && F && F.scale) ? [r3(1 / F.scale[0]), r3(1 / F.scale[1])] : [1, 1],
@@ -2518,20 +2520,27 @@ function loadCatalogPropsCollection(genTexDir) {
   const sb = createSandbox();
   vm.runInContext(fs.readFileSync(cfg.sources.catalogProps, 'utf8') + '\n;globalThis._KF = KratorFurniture;', sb);
   const KF = sb._KF;
+  if (typeof KF.setForm === 'function') KF.setForm({ chamfer: 0.006, grain: true });
   const catPack = readPack('kits/catalog/tex');
 
-  // Curate a rich ~108-piece showcase spanning workstations (jobs), arms/armor, market goods, biome fruits, and court furniture across cultures!
+  // Curate a rich showcase spanning workstations (jobs), arms/armor, market goods, biome fruits, and all Tier 4 custom furniture across cultures!
   const picked = [];
   const seen = new Set();
   const byCulture = {};
+  const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon']);
   for (const A of KF.FURNS) {
     if (!A || !A.key || seen.has(A.key)) continue;
     // Skip carts/sleds already in carts-sleds
     if (/cart|wagon|sled/i.test(A.key)) continue;
     const cu = A.culture || 'generic';
+    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_)/.test(A.key)) {
+      seen.add(A.key);
+      picked.push(A);
+      continue;
+    }
     (byCulture[cu] = byCulture[cu] || []).push(A);
   }
-  // Pick up to 5 iconic pieces (largest/richest footprint or job/arm/fruit) from each culture so every Krator culture is represented!
+  // Pick up to 5 iconic pieces (largest/richest footprint or job/arm/fruit) from each remaining culture so every Krator culture is represented!
   for (const cu of Object.keys(byCulture).sort()) {
     const arr = byCulture[cu].slice().sort((a, b) => {
       const sa = (a.job ? 4 : 0) + ((a.w || 1) * (a.d || 1) + (a.h || 1));

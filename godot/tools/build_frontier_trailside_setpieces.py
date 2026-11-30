@@ -36,20 +36,32 @@ zero English text or Label3D nodes).
 
 from __future__ import annotations
 
-import io
-import json
 import math
 import os
 import re
-import struct
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _trailside_pbr import (
+    MultiMatMeshBuilder as _PBRMeshBuilder,
+    PBRMatSpec,
+    SceneNodeSpec,
+    assert_glb_100pct_pbr,
+    basis_from_dir as _basis_from_dir,
+    build_convex_box_collider,
+    export_pbr_setpieces_glb,
+    periodic_fbm as _periodic_fbm,
+    rot_x as _rot_x,
+    rot_y as _rot_y,
+    rot_z as _rot_z,
+)
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-MAT_LIB_DIR = REPO_ROOT / "core" / "materials" / "library"
 OUT_GLB_PATH = REPO_ROOT / "godot" / "data" / "frontier" / "frontier_trailside_setpieces.glb"
 
 TAU = 2.0 * math.pi
@@ -146,804 +158,151 @@ def _draw_hyperboloid_stencil(draw: ImageDraw.ImageDraw, cx: float, cy: float, r
 
 
 # ==============================================================================
-# 2. SHARED 2x 2048->1024 PBR TEXTURE ATLAS SYNTHESIZER (~0.85 MiB TOTAL)
+# 2. 100%-HYDRATED 3-MAP PBR MATERIAL SPECS & CANONICAL PLAQUE PAINTERS
 # ==============================================================================
 
-def _load_lib_map(mat_name: str, filename: str, size: int = 960) -> Optional[np.ndarray]:
-    p = MAT_LIB_DIR / mat_name / filename
-    if p.is_file() and os.path.getsize(p) > 2048:
-        with Image.open(p) as im:
-            im = im.convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
-            return np.asarray(im, dtype=np.float32) / 255.0
-    return None
-
-
-def _periodic_fbm(size: int, freqs: List[int], amps: List[float], seed: int) -> np.ndarray:
-    rng = np.random.default_rng(seed)
-    y = np.arange(size, dtype=np.float32)[:, None] / size
-    x = np.arange(size, dtype=np.float32)[None, :] / size
-    acc = np.zeros((size, size), dtype=np.float32)
-    for f, amp in zip(freqs, amps):
-        for _ in range(4):
-            kx = int(rng.integers(-f, f + 1))
-            ky = int(rng.integers(-f, f + 1))
-            if kx == 0 and ky == 0:
-                kx = f
-            ph = float(rng.uniform(0.0, TAU))
-            acc += amp * 0.5 * np.cos(TAU * (kx * x + ky * y) + ph)
-    mn, mx = float(acc.min()), float(acc.max())
-    return (acc - mn) / (mx - mn) if mx - mn > 1e-6 else acc
-
-
-def _make_tileable(arr: np.ndarray, blend_px: int = 64) -> np.ndarray:
-    h, w = arr.shape[:2]
-    b = min(blend_px, h // 4, w // 4)
-    shifted = np.roll(np.roll(arr, h // 2, axis=0), w // 2, axis=1)
-    wy = np.ones(h, dtype=np.float32)
-    wx = np.ones(w, dtype=np.float32)
-    ramp = 0.5 - 0.5 * np.cos(np.linspace(0.0, math.pi, b, dtype=np.float32))
-    wy[:b], wy[-b:] = ramp, ramp[::-1]
-    wx[:b], wx[-b:] = ramp, ramp[::-1]
-    mask = wy[:, None] * wx[None, :]
-    if arr.ndim == 3:
-        mask = mask[..., None]
-    return arr * mask + shifted * (1.0 - mask)
-
-
-def _height_to_normal(height: np.ndarray, strength: float = 2.5) -> np.ndarray:
-    dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5 * strength
-    dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5 * strength
-    nx, ny = -dx, -dy
-    nz = np.ones_like(height)
-    inv = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-8)
-    return np.clip(np.stack([nx * inv * 0.5 + 0.5, ny * inv * 0.5 + 0.5, nz * inv * 0.5 + 0.5], axis=-1), 0.0, 1.0)
-
-
-def _blend_normals(n_base: np.ndarray, n_detail: np.ndarray, detail_weight: float = 0.5) -> np.ndarray:
-    b = n_base * 2.0 - 1.0
-    d = (n_detail * 2.0 - 1.0) * np.array([detail_weight, detail_weight, 1.0], dtype=np.float32)
-    rx, ry = b[..., 0] + d[..., 0], b[..., 1] + d[..., 1]
-    rz = b[..., 2] * np.maximum(0.2, d[..., 2])
-    inv = 1.0 / np.sqrt(rx * rx + ry * ry + rz * rz + 1e-8)
-    return np.clip(np.stack([rx * inv * 0.5 + 0.5, ry * inv * 0.5 + 0.5, rz * inv * 0.5 + 0.5], axis=-1), 0.0, 1.0)
-
-
-def _place_quadrant_with_gutter(
-    atlas_alb: np.ndarray, atlas_orm: np.ndarray, atlas_nrm: np.ndarray,
-    qx: int, qy: int, alb: np.ndarray, orm: np.ndarray, nrm: np.ndarray,
-) -> None:
-    S, G = 960, 32
-    ix = (np.arange(1024) - G) % S
-    iy = (np.arange(1024) - G) % S
-    x0, y0 = qx * 1024, qy * 1024
-    atlas_alb[y0 : y0 + 1024, x0 : x0 + 1024] = alb[np.ix_(iy, ix)]
-    atlas_orm[y0 : y0 + 1024, x0 : x0 + 1024] = orm[np.ix_(iy, ix)]
-    atlas_nrm[y0 : y0 + 1024, x0 : x0 + 1024] = nrm[np.ix_(iy, ix)]
-
-
-def _uv_in_quadrant(uv: np.ndarray, qx: int, qy: int, v_min: float = 0.0, v_max: float = 1.0) -> np.ndarray:
-    out = np.empty_like(uv, dtype=np.float32)
-    u = np.clip(uv[:, 0], 0.0, 1.0)
-    v = v_min + np.clip(uv[:, 1], 0.0, 1.0) * (v_max - v_min)
-    out[:, 0] = (qx * 1024.0 + 32.0 + u * 960.0) / 2048.0
-    out[:, 1] = (qy * 1024.0 + 32.0 + v * 960.0) / 2048.0
-    return out
-
-
-UV_REGION_SPEC: Dict[str, Tuple[int, int, int, float, float]] = {
-    # Atlas 0: Stones, Brick, Marble, Bronze, Copper, Iron & Ancient Hulls
-    "granite_ashlar": (0, 0, 0, 0.00, 0.48),
-    "basalt_tally": (0, 0, 0, 0.52, 1.00),
-    "banded_brick_marble": (0, 1, 0, 0.00, 0.48),
-    "white_marble": (0, 1, 0, 0.52, 0.76),
-    "four_tongue_script": (0, 1, 0, 0.80, 1.00),
-    "cast_bronze_patina": (0, 0, 1, 0.00, 0.48),
-    "copper_handu_plate": (0, 0, 1, 0.52, 0.76),
-    "clan_march_bronze": (0, 0, 1, 0.80, 1.00),
-    "riveted_iron_rust": (0, 1, 1, 0.00, 0.48),
-    "ancient_fuselage": (0, 1, 1, 0.52, 0.76),
-    "wayhouse_stencil_board": (0, 1, 1, 0.80, 1.00),
-    # Atlas 1: Timber, Hyperbamboo, Peat, Thatch, Mudbrick/Sinter, Ash/Salt, Canvas & Melons
-    "weathered_larch": (1, 0, 0, 0.00, 0.48),
-    "hyperbamboo_culm": (1, 0, 0, 0.52, 1.00),
-    "thatch_frostoat": (1, 1, 0, 0.00, 0.48),
-    "peat_turf_cruach": (1, 1, 0, 0.52, 1.00),
-    "mudbrick_sinter": (1, 0, 1, 0.00, 0.48),
-    "wood_ash_salt": (1, 0, 1, 0.52, 1.00),
-    "oilskin_canvas_rope": (1, 1, 1, 0.00, 0.48),
-    "measure_melon_rind": (1, 1, 1, 0.52, 0.76),
-    "machine_wax_horn": (1, 1, 1, 0.80, 1.00),
-    # Dedicated translucent / emissive materials
-    "rime_aufeis": (-1, 0, 0, 0.0, 1.0),
-    "brackish_water": (-1, 0, 0, 0.0, 1.0),
-    "mud_kettle": (-1, 0, 0, 0.0, 1.0),
-    "ancient_optics": (-1, 0, 0, 0.0, 1.0),
-    "ember_glow": (-1, 0, 0, 0.0, 1.0),
-}
-
-REGION_TO_MAT: Dict[str, str] = {
-    k: (f"mat_{k}" if spec[0] < 0 else ("mat_atlas_minerals" if spec[0] == 0 else "mat_atlas_organics"))
-    for k, spec in UV_REGION_SPEC.items()
-}
-
-
-def _encode_jpg_1024(arr2048: np.ndarray, quality: int = 86) -> bytes:
-    u8 = np.clip(arr2048 * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8)
-    im = Image.fromarray(u8, mode="RGB").resize((1024, 1024), Image.Resampling.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, format="JPEG", quality=quality, optimize=True)
-    return buf.getvalue()
-
-
-def synthesize_frontier_atlases() -> Tuple[bytes, bytes, bytes, bytes, bytes, bytes]:
-    S = 960
-    print("[PBR] Synthesizing shared 2048->1024 Frontier Setpieces PBR atlases ...")
-
-    def _safe_rgb(mat: str, fn: str, default: float) -> np.ndarray:
-        m = _load_lib_map(mat, fn, S)
-        return _make_tileable(m) if m is not None else np.full((S, S, 3), default, np.float32)
-
-    def _safe_nrm(mat: str, fn: str) -> np.ndarray:
-        m = _load_lib_map(mat, fn, S)
-        return _make_tileable(m) if m is not None else np.dstack([np.full((S, S), 0.5), np.full((S, S), 0.5), np.ones((S, S))]).astype(np.float32)
-
-    tuff_alb, tuff_nrm = _safe_rgb("stone.tuff.hewn", "albedo.jpg", 0.50), _safe_nrm("stone.tuff.hewn", "normal.jpg")
-    basalt_alb, basalt_nrm = _safe_rgb("stone.basalt.polished", "albedo.jpg", 0.18), _safe_nrm("stone.basalt.polished", "normal.jpg")
-    slate_alb, slate_nrm = _safe_rgb("wall.slate.coursed", "albedo.jpg", 0.24), _safe_nrm("wall.slate.coursed", "normal.jpg")
-    steel_alb, steel_nrm = _safe_rgb("metal.steel.hammered", "albedo.jpg", 0.40), _safe_nrm("metal.steel.hammered", "normal.jpg")
-    paktong_alb, paktong_nrm = _safe_rgb("metal.paktong.brushed", "albedo.jpg", 0.68), _safe_nrm("metal.paktong.brushed", "normal.jpg")
-    planks_alb, planks_nrm = _safe_rgb("wood.weathered_brown_planks", "albedo.jpg", 0.36), _safe_nrm("wood.weathered_brown_planks", "normal.jpg")
-    bamboo_alb, bamboo_nrm = _safe_rgb("wood.bamboo001c", "albedo.jpg", 0.58), _safe_nrm("wood.bamboo001c", "normal.jpg")
-    straw_alb, straw_nrm = _safe_rgb("straw.plaited", "albedo.jpg", 0.62), _safe_nrm("straw.plaited", "normal.jpg")
-    sulph_alb, sulph_nrm = _safe_rgb("bark.sulphur.porous", "albedo.jpg", 0.70), _safe_nrm("bark.sulphur.porous", "normal.jpg")
-    horn_alb, horn_nrm = _safe_rgb("bone.horn", "albedo.jpg", 0.26), _safe_nrm("bone.horn", "normal.jpg")
-
-    fbm1 = _periodic_fbm(S, [2, 4, 8, 16], [0.45, 0.28, 0.17, 0.10], seed=701)
-    fbm2 = _periodic_fbm(S, [3, 6, 12, 24], [0.42, 0.30, 0.18, 0.10], seed=709)
-    fbm_fine = _periodic_fbm(S, [8, 16, 32, 48], [0.38, 0.28, 0.20, 0.14], seed=727)
-    yy = np.arange(S, dtype=np.float32)[:, None] / S
-    xx = np.arange(S, dtype=np.float32)[None, :] / S
-
-    # --- ATLAS 0 ---
-    a0_alb = np.zeros((2048, 2048, 3), dtype=np.float32)
-    a0_orm = np.zeros((2048, 2048, 3), dtype=np.float32)
-    a0_nrm = np.zeros((2048, 2048, 3), dtype=np.float32)
-
-    # A0 Q0: granite_ashlar [0..0.48] + basalt_tally [0.52..1.00]
-    tl = tuff_alb.mean(axis=-1)
-    lich = np.clip((fbm2 - 0.58) * 3.5, 0.0, 1.0)
-    q0_alb = np.stack([0.46 + 0.18 * (tl - 0.5), 0.45 + 0.18 * (tl - 0.5), 0.43 + 0.16 * (tl - 0.5)], axis=-1)
-    q0_alb = q0_alb * (1.0 - 0.55 * lich[..., None]) + np.array([0.42, 0.48, 0.30], np.float32) * (0.55 * lich[..., None])
-    q0_rgh = np.clip(0.68 + 0.18 * fbm1, 0.45, 0.92)
-    q0_met = np.full((S, S), 0.02, np.float32)
-    q0_ao = np.clip(0.92 - 0.20 * fbm_fine, 0.58, 1.0)
-    q0_h = 0.26 * fbm1
-
-    r_bt = int(0.52 * S)
-    sh_bt = S - r_bt
-    bl = basalt_alb[r_bt:].mean(axis=-1)
-    bs_base = np.stack([0.14 + 0.09 * bl, 0.14 + 0.09 * bl, 0.16 + 0.10 * bl], axis=-1)
-    t_img = Image.new("L", (S, sh_bt), 0)
+def _paint_basalt_tally(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    t_img = Image.new("L", (S, S), 0)
     tdraw = ImageDraw.Draw(t_img)
-    for row_i in range(5):
-        y0_t = 24 + row_i * (sh_bt // 5)
-        y1_t = y0_t + (sh_bt // 5) - 28
+    for row_i in range(6):
+        y0_t = 24 + row_i * ((S - 48) // 6)
+        y1_t = y0_t + ((S - 48) // 6) - 28
         for grp in range(8):
-            gx0 = 28 + grp * ((S - 56) // 8)
+            gx0 = 24 + grp * ((S - 48) // 8)
             for s_i in range(4):
-                tdraw.line([(gx0 + s_i * 18, y0_t), (gx0 + s_i * 18 - 3, y1_t)], fill=230, width=3)
-            tdraw.line([(gx0 - 6, y1_t - 6), (gx0 + 62, y0_t + 6)], fill=245, width=3)
-    t_etch = np.asarray(t_img.filter(ImageFilter.GaussianBlur(0.5)), np.float32) / 255.0
-    q0_alb[r_bt:] = bs_base * (1.0 - 0.72 * t_etch[..., None]) + np.array([0.66, 0.65, 0.62], np.float32) * (0.72 * t_etch[..., None])
-    q0_rgh[r_bt:] = 0.50 + 0.32 * t_etch
-    q0_ao[r_bt:] = 0.92 - 0.35 * t_etch
-    q0_h[r_bt:] = 0.16 * bl - 0.55 * t_etch
-    q0_nrm = _blend_normals(_height_to_normal(q0_h, 2.6), tuff_nrm, 0.42)
-    q0_nrm[r_bt:] = _blend_normals(_height_to_normal(q0_h[r_bt:], 2.8), basalt_nrm[r_bt:], 0.40)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 0, 0, np.clip(q0_alb, 0, 1), np.stack([q0_ao, q0_rgh, q0_met], -1), q0_nrm)
+                tdraw.line([(gx0 + s_i * 15, y0_t), (gx0 + s_i * 15 - 3, y1_t)], fill=230, width=3)
+            tdraw.line([(gx0 - 6, y1_t - 6), (gx0 + 52, y0_t + 6)], fill=245, width=3)
+    etch = np.asarray(t_img.filter(ImageFilter.GaussianBlur(0.6)), np.float32) / 255.0
+    alb[:] = alb * (1.0 - 0.70 * etch[..., None]) + np.array([0.66, 0.65, 0.62], np.float32) * (0.70 * etch[..., None])
+    rgh[:] = np.clip(rgh + 0.24 * etch, 0.25, 0.94)
+    ao[:] = np.clip(ao - 0.34 * etch, 0.42, 1.0)
+    h[:] -= 0.55 * etch
 
-    # A0 Q1: banded_brick_marble [0..0.48] + white_marble [0.52..0.76] + four_tongue_script [0.80..1.00]
-    course = (yy * 18.0) % 1.0
-    mortar = ((course < 0.11) | (((xx * 8.0 + (np.floor(yy * 18.0) % 2) * 0.5) % 1.0) < 0.06)).astype(np.float32)
-    yel_band = (((np.floor(yy * 18.0) % 5) == 2)).astype(np.float32)
-    brk_red = np.stack([0.62 + 0.10 * fbm1, 0.21 + 0.06 * fbm2, 0.16 + 0.05 * fbm1], axis=-1)
-    brk_yel = np.stack([0.82 + 0.08 * fbm1, 0.62 + 0.08 * fbm2, 0.24 + 0.05 * fbm1], axis=-1)
-    q1_alb = brk_red * (1.0 - yel_band[..., None]) + brk_yel * yel_band[..., None]
-    q1_alb = q1_alb * (1.0 - 0.78 * mortar[..., None]) + np.array([0.84, 0.80, 0.72], np.float32) * (0.78 * mortar[..., None])
-    q1_rgh = np.clip(0.72 + 0.14 * fbm2, 0.50, 0.92)
-    q1_met = np.full((S, S), 0.01, np.float32)
-    q1_ao = np.clip(0.94 - 0.28 * mortar - 0.12 * fbm_fine, 0.55, 1.0)
-    q1_h = 0.24 * fbm2 - 0.35 * mortar
 
-    r_wm0, r_wm1 = int(0.52 * S), int(0.76 * S)
-    vein = np.abs(np.sin(TAU * (xx * 2.0 + 0.35 * fbm1[r_wm0:r_wm1])))
-    vein_m = np.clip(1.0 - vein * 5.0, 0.0, 1.0)
-    q1_alb[r_wm0:r_wm1] = np.stack([0.92 - 0.14 * vein_m, 0.90 - 0.14 * vein_m, 0.86 - 0.12 * vein_m], axis=-1)
-    q1_rgh[r_wm0:r_wm1] = 0.32 + 0.18 * vein_m
-    q1_ao[r_wm0:r_wm1] = 0.96 - 0.08 * vein_m
-    q1_h[r_wm0:r_wm1] = 0.08 * fbm_fine[r_wm0:r_wm1]
-
-    r_ft = int(0.80 * S)
-    sh_ft = S - r_ft
-    ft_img = Image.new("L", (S, sh_ft), 0)
+def _paint_four_tongue_script(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    ft_img = Image.new("L", (S, S), 0)
     fdraw = ImageDraw.Draw(ft_img)
-    fdraw.rectangle([12, 10, S - 12, sh_ft - 10], outline=210, width=3)
-    # 4-Tongue multilingual inscription & Hum concentric contour rings
-    _draw_three_wheels(fdraw, 95.0, sh_ft * 0.5, 52.0, col=245, w=3)
+    fdraw.rectangle([20, 20, S - 20, S - 20], outline=215, width=5)
+    fdraw.rectangle([34, 34, S - 34, S - 34], outline=170, width=3)
+    # Row 1: Three-Wheels & Hum concentric contour rings
+    _draw_three_wheels(fdraw, S * 0.26, S * 0.24, S * 0.13, col=245, w=4)
+    for cr in (26, 48, 70, 92):
+        fdraw.ellipse([S * 0.73 - cr, S * 0.24 - cr, S * 0.73 + cr, S * 0.24 + cr], outline=235, width=4)
+    # Row 2: Xanadui sound-grid glyphs
     for gi, gd in enumerate(XAN_GLYPHS):
-        for st in _sample_svg_path(gd, 185.0 + gi * 72.0, 22.0, 1.45):
-            fdraw.line(st, fill=240, width=3)
-    _draw_hyperboloid_stencil(fdraw, 700.0, sh_ft * 0.5, 54.0, col=245, w=3)
-    for cr in (22, 38, 54, 70):
-        fdraw.ellipse([855 - cr, sh_ft * 0.5 - cr, 855 + cr, sh_ft * 0.5 + cr], outline=235, width=3)
-    ft_etch = np.asarray(ft_img.filter(ImageFilter.GaussianBlur(0.5)), np.float32) / 255.0
-    sl_f = slate_alb[r_ft:].mean(axis=-1)
-    q1_alb[r_ft:] = np.stack([0.28 + 0.14 * sl_f, 0.28 + 0.14 * sl_f, 0.27 + 0.13 * sl_f], axis=-1) * (1.0 - 0.75 * ft_etch[..., None]) + np.array([0.86, 0.83, 0.76], np.float32) * (0.75 * ft_etch[..., None])
-    q1_rgh[r_ft:] = 0.48 + 0.30 * ft_etch
-    q1_ao[r_ft:] = 0.94 - 0.36 * ft_etch
-    q1_h[r_ft:] = 0.14 * sl_f - 0.55 * ft_etch
-    q1_nrm = _blend_normals(_height_to_normal(q1_h, 2.5), slate_nrm, 0.35)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 1, 0, np.clip(q1_alb, 0, 1), np.stack([q1_ao, q1_rgh, q1_met], -1), q1_nrm)
+        for st in _sample_svg_path(gd, 52.0 + gi * 108.0, S * 0.43, 1.85):
+            fdraw.line(st, fill=240, width=4)
+    # Row 3: Yuni Ranger Hyperboloid stencil & Dasri chevron boundary marks
+    _draw_hyperboloid_stencil(fdraw, S * 0.28, S * 0.77, S * 0.13, col=245, w=4)
+    for ci in range(5):
+        cx = S * 0.52 + ci * 64.0
+        cy = S * 0.77
+        fdraw.line([(cx - 18, cy - 36), (cx + 14, cy), (cx - 18, cy + 36)], fill=235, width=5)
+    etch = np.asarray(ft_img.filter(ImageFilter.GaussianBlur(0.6)), np.float32) / 255.0
+    alb[:] = alb * (1.0 - 0.74 * etch[..., None]) + np.array([0.86, 0.83, 0.76], np.float32) * (0.74 * etch[..., None])
+    rgh[:] = np.clip(rgh + 0.26 * etch, 0.28, 0.94)
+    ao[:] = np.clip(ao - 0.36 * etch, 0.42, 1.0)
+    h[:] -= 0.58 * etch
 
-    # A0 Q2: cast_bronze_patina [0..0.48] + copper_handu_plate [0.52..0.76] + clan_march_bronze [0.80..1.00]
-    pk = paktong_alb.mean(axis=-1)
-    vdg = np.clip((fbm2 - 0.56) * 3.6, 0.0, 1.0)
-    brz = np.stack([0.72 * pk + 0.16, 0.52 * pk + 0.10, 0.22 * pk + 0.05], axis=-1)
-    q2_alb = brz * (1.0 - 0.72 * vdg[..., None]) + np.array([0.22, 0.52, 0.44], np.float32) * (0.72 * vdg[..., None])
-    q2_rgh = np.clip(0.32 + 0.42 * vdg + 0.10 * fbm_fine, 0.22, 0.88)
-    q2_met = np.clip(0.86 - 0.58 * vdg, 0.18, 0.92)
-    q2_ao = np.clip(0.94 - 0.22 * vdg, 0.60, 1.0)
-    q2_h = 0.20 * fbm_fine - 0.18 * vdg
 
-    r_cp0, r_cp1 = int(0.52 * S), int(0.76 * S)
-    sh_cp = r_cp1 - r_cp0
-    cp_img = Image.new("L", (S, sh_cp), 0)
+def _paint_copper_handu_plate(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    cp_img = Image.new("L", (S, S), 0)
     cdraw = ImageDraw.Draw(cp_img)
-    cdraw.rectangle([14, 12, S - 14, sh_cp - 12], outline=240, width=4)
-    _draw_three_wheels(cdraw, 96.0, sh_cp * 0.5, 62.0, col=250, w=3)
+    cdraw.rectangle([18, 18, S - 18, S - 18], outline=240, width=5)
+    _draw_three_wheels(cdraw, S * 0.50, S * 0.20, S * 0.11, col=250, w=4)
     jkeys = list(JAMTOKKU_LJ.keys())
-    for r_i in range(2):
-        for c_i in range(8):
-            bx = 196.0 + c_i * 90.0
-            by = 22.0 + r_i * 96.0
-            cdraw.rounded_rectangle([bx, by, bx + 74, by + 78], radius=10, outline=225, width=2)
-            for st in _sample_svg_path(JAMTOKKU_LJ[jkeys[(r_i * 5 + c_i) % len(jkeys)]], bx + 12, by + 12, 1.35):
-                cdraw.line(st, fill=245, width=3)
-    cp_etch = np.asarray(cp_img.filter(ImageFilter.GaussianBlur(0.4)), np.float32) / 255.0
-    cop = np.stack([0.78 + 0.08 * fbm1[r_cp0:r_cp1], 0.44 + 0.06 * fbm2[r_cp0:r_cp1], 0.24 + 0.04 * fbm1[r_cp0:r_cp1]], axis=-1)
-    q2_alb[r_cp0:r_cp1] = cop * (1.0 - 0.65 * cp_etch[..., None]) + np.array([0.18, 0.36, 0.32], np.float32) * (0.65 * cp_etch[..., None])
-    q2_rgh[r_cp0:r_cp1] = 0.26 + 0.38 * cp_etch
-    q2_met[r_cp0:r_cp1] = 0.88 - 0.45 * cp_etch
-    q2_ao[r_cp0:r_cp1] = 0.96 - 0.32 * cp_etch
-    q2_h[r_cp0:r_cp1] = -0.45 * cp_etch
-
-    r_cm = int(0.80 * S)
-    sh_cm = S - r_cm
-    cm_img = Image.new("L", (S, sh_cm), 0)
-    mdraw = ImageDraw.Draw(cm_img)
-    for d_i in range(3):
-        cx_m = 160.0 + d_i * 320.0
-        cy_m = sh_cm * 0.5
-        mdraw.ellipse([cx_m - 72, cy_m - 72, cx_m + 72, cy_m + 72], outline=245, width=5)
-        for sw in range(7):
-            sa = sw * TAU / 7.0
-            mdraw.arc([cx_m + math.cos(sa) * 24 - 28, cy_m + math.sin(sa) * 24 - 28, cx_m + math.cos(sa) * 24 + 28, cy_m + math.sin(sa) * 24 + 28], int(math.degrees(sa)), int(math.degrees(sa) + 125), fill=240, width=4)
-    cm_etch = np.asarray(cm_img.filter(ImageFilter.GaussianBlur(0.5)), np.float32) / 255.0
-    q2_alb[r_cm:] = np.stack([0.74 * pk[r_cm:] + 0.14, 0.55 * pk[r_cm:] + 0.10, 0.24 * pk[r_cm:] + 0.05], axis=-1) * (1.0 + 0.22 * cm_etch[..., None])
-    q2_rgh[r_cm:] = 0.28 + 0.20 * (1.0 - cm_etch)
-    q2_met[r_cm:] = 0.88
-    q2_ao[r_cm:] = 0.92 - 0.25 * (1.0 - cm_etch)
-    q2_h[r_cm:] = 0.45 * cm_etch
-    q2_nrm = _blend_normals(_height_to_normal(q2_h, 2.4), paktong_nrm, 0.35)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 0, 1, np.clip(q2_alb, 0, 1), np.stack([q2_ao, q2_rgh, q2_met], -1), q2_nrm)
-
-    # A0 Q3: riveted_iron_rust [0..0.48] + ancient_fuselage [0.52..0.76] + wayhouse_stencil_board [0.80..1.00]
-    st_l = steel_alb.mean(axis=-1)
-    rust = np.clip((fbm1 - 0.50) * 3.2, 0.0, 1.0)
-    seam = (((xx * 6.0) % 1.0 < 0.03) | ((yy * 12.0) % 1.0 < 0.04)).astype(np.float32)
-    irn = np.stack([0.22 + 0.14 * st_l, 0.22 + 0.14 * st_l, 0.24 + 0.15 * st_l], axis=-1)
-    rst_c = np.stack([0.48 + 0.14 * fbm2, 0.22 + 0.08 * fbm1, 0.11 + 0.05 * fbm2], axis=-1)
-    q3_alb = irn * (1.0 - 0.75 * rust[..., None]) + rst_c * (0.75 * rust[..., None])
-    q3_rgh = np.clip(0.42 + 0.42 * rust, 0.30, 0.92)
-    q3_met = np.clip(0.84 - 0.65 * rust, 0.12, 0.90)
-    q3_ao = np.clip(0.94 - 0.30 * seam - 0.14 * fbm_fine, 0.52, 1.0)
-    q3_h = 0.20 * fbm_fine - 0.35 * seam
-
-    r_af0, r_af1 = int(0.52 * S), int(0.76 * S)
-    scorch = np.clip((fbm2[r_af0:r_af1] - 0.58) * 3.5, 0.0, 1.0)
-    alu = np.stack([0.74 + 0.10 * st_l[r_af0:r_af1], 0.75 + 0.10 * st_l[r_af0:r_af1], 0.72 + 0.09 * st_l[r_af0:r_af1]], axis=-1)
-    stripe_o = ((yy[r_af0:r_af1] > 0.61) & (yy[r_af0:r_af1] < 0.66)).astype(np.float32)[..., None]
-    alu = alu * (1.0 - 0.80 * stripe_o) + np.array([0.78, 0.34, 0.14], np.float32) * (0.80 * stripe_o)
-    q3_alb[r_af0:r_af1] = alu * (1.0 - 0.65 * scorch[..., None]) + np.array([0.18, 0.17, 0.16], np.float32) * (0.65 * scorch[..., None])
-    q3_rgh[r_af0:r_af1] = 0.30 + 0.45 * scorch
-    q3_met[r_af0:r_af1] = 0.78 - 0.50 * scorch
-    q3_ao[r_af0:r_af1] = 0.94 - 0.20 * scorch
-    q3_h[r_af0:r_af1] = 0.14 * fbm_fine[r_af0:r_af1]
-
-    r_ws = int(0.80 * S)
-    sh_ws = S - r_ws
-    ws_img = Image.new("L", (S, sh_ws), 0)
-    wdraw = ImageDraw.Draw(ws_img)
-    wdraw.rectangle([16, 12, S - 16, sh_ws - 12], outline=240, width=4)
-    _draw_hyperboloid_stencil(wdraw, 108.0, sh_ws * 0.5, 64.0, col=250, w=4)
     for r_i in range(3):
-        ry_s = 36 + r_i * 48
-        wdraw.line([(210, ry_s), (620, ry_s)], fill=215, width=3)
-        for d_i in range(7 - r_i):
-            dx_s = 230 + d_i * 52
-            wdraw.rectangle([dx_s, ry_s - 16, dx_s + 28, ry_s - 4], fill=240)
-    for ch_i in range(6):
-        wdraw.line([(680 + ch_i * 36, 42), (674 + ch_i * 36, sh_ws - 42)], fill=245, width=4)
-    ws_st = np.asarray(ws_img, np.float32) / 255.0
-    q3_alb[r_ws:] = np.full((sh_ws, S, 3), 0.15, np.float32) * (1.0 - 0.85 * ws_st[..., None]) + np.array([0.92, 0.89, 0.80], np.float32) * (0.85 * ws_st[..., None])
-    q3_rgh[r_ws:] = 0.62 + 0.22 * ws_st
-    q3_met[r_ws:] = 0.25 * (1.0 - ws_st)
-    q3_ao[r_ws:] = 0.94
-    q3_h[r_ws:] = 0.08 * ws_st
-    q3_nrm = _blend_normals(_height_to_normal(q3_h, 2.5), steel_nrm, 0.40)
-    _place_quadrant_with_gutter(a0_alb, a0_orm, a0_nrm, 1, 1, np.clip(q3_alb, 0, 1), np.stack([q3_ao, q3_rgh, q3_met], -1), q3_nrm)
-
-    # --- ATLAS 1 ---
-    a1_alb = np.zeros((2048, 2048, 3), dtype=np.float32)
-    a1_orm = np.zeros((2048, 2048, 3), dtype=np.float32)
-    a1_nrm = np.zeros((2048, 2048, 3), dtype=np.float32)
-
-    # A1 Q0: weathered_larch [0..0.48] + hyperbamboo_culm [0.52..1.00]
-    b0_alb = planks_alb * np.array([0.92, 0.84, 0.74], np.float32) * (0.86 + 0.26 * fbm1[..., None])
-    b0_rgh = np.clip(0.72 + 0.16 * fbm2, 0.52, 0.94)
-    b0_met = np.full((S, S), 0.01, np.float32)
-    b0_ao = np.clip(0.92 - 0.22 * fbm_fine, 0.56, 1.0)
-    b0_h = 0.26 * fbm2
-    r_hb = int(0.52 * S)
-    node_ring = (np.abs(((yy[r_hb:] * 14.0) % 1.0) - 0.5) < 0.055).astype(np.float32)
-    hb_col = bamboo_alb[r_hb:] * np.array([0.96, 1.02, 0.72], np.float32)
-    b0_alb[r_hb:] = hb_col * (1.0 - 0.38 * node_ring[..., None]) + np.array([0.38, 0.34, 0.20], np.float32) * (0.38 * node_ring[..., None])
-    b0_rgh[r_hb:] = 0.34 + 0.32 * node_ring
-    b0_ao[r_hb:] = 0.94 - 0.26 * node_ring
-    b0_h[r_hb:] = 0.16 * fbm_fine[r_hb:] + 0.38 * node_ring
-    b0_nrm = _blend_normals(_height_to_normal(b0_h, 2.4), planks_nrm, 0.45)
-    b0_nrm[r_hb:] = _blend_normals(_height_to_normal(b0_h[r_hb:], 2.5), bamboo_nrm[r_hb:], 0.42)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 0, 0, np.clip(b0_alb, 0, 1), np.stack([b0_ao, b0_rgh, b0_met], -1), b0_nrm)
-
-    # A1 Q1: thatch_frostoat [0..0.48] + peat_turf_cruach [0.52..1.00]
-    b1_alb = straw_alb * np.array([1.02, 0.96, 0.78], np.float32) * (0.88 + 0.24 * fbm2[..., None])
-    b1_rgh = np.clip(0.80 + 0.12 * fbm1, 0.65, 0.96)
-    b1_met = np.full((S, S), 0.01, np.float32)
-    b1_ao = np.clip(0.88 - 0.24 * fbm_fine, 0.52, 1.0)
-    b1_h = 0.34 * fbm_fine
-    r_pt = int(0.52 * S)
-    turf_row = ((yy[r_pt:] * 20.0) % 1.0 < 0.14).astype(np.float32)
-    b1_alb[r_pt:] = np.stack([0.19 + 0.08 * fbm1[r_pt:], 0.14 + 0.06 * fbm2[r_pt:], 0.10 + 0.04 * fbm1[r_pt:]], axis=-1) * (1.0 - 0.35 * turf_row[..., None])
-    b1_rgh[r_pt:] = 0.88
-    b1_ao[r_pt:] = 0.86 - 0.32 * turf_row
-    b1_h[r_pt:] = 0.30 * fbm2[r_pt:] - 0.36 * turf_row
-    b1_nrm = _blend_normals(_height_to_normal(b1_h, 2.6), straw_nrm, 0.45)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 1, 0, np.clip(b1_alb, 0, 1), np.stack([b1_ao, b1_rgh, b1_met], -1), b1_nrm)
-
-    # A1 Q2: mudbrick_sinter [0..0.48] + wood_ash_salt [0.52..1.00]
-    su = sulph_alb.mean(axis=-1)
-    b2_alb = np.stack([0.74 + 0.16 * (su - 0.5), 0.56 + 0.14 * (su - 0.5), 0.36 + 0.12 * (su - 0.5)], axis=-1)
-    b2_rgh = np.clip(0.76 + 0.16 * fbm1, 0.55, 0.95)
-    b2_met = np.full((S, S), 0.01, np.float32)
-    b2_ao = np.clip(0.90 - 0.20 * fbm_fine, 0.55, 1.0)
-    b2_h = 0.28 * fbm1
-    r_as = int(0.52 * S)
-    b2_alb[r_as:] = np.stack([0.84 + 0.10 * fbm2[r_as:], 0.83 + 0.10 * fbm1[r_as:], 0.79 + 0.10 * fbm2[r_as:]], axis=-1)
-    b2_rgh[r_as:] = 0.82
-    b2_ao[r_as:] = 0.92 - 0.18 * fbm_fine[r_as:]
-    b2_h[r_as:] = 0.24 * fbm_fine[r_as:]
-    b2_nrm = _blend_normals(_height_to_normal(b2_h, 2.5), sulph_nrm, 0.42)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 0, 1, np.clip(b2_alb, 0, 1), np.stack([b2_ao, b2_rgh, b2_met], -1), b2_nrm)
-
-    # A1 Q3: oilskin_canvas_rope [0..0.48] + measure_melon_rind [0.52..0.76] + machine_wax_horn [0.80..1.00]
-    weave = 0.5 + 0.25 * np.sin(TAU * xx * 96.0) + 0.25 * np.sin(TAU * yy * 96.0)
-    b3_alb = np.stack([0.76 + 0.08 * fbm1, 0.64 + 0.08 * fbm2, 0.44 + 0.06 * fbm1], axis=-1) * (0.90 + 0.16 * weave[..., None])
-    b3_rgh = np.clip(0.74 + 0.14 * weave, 0.55, 0.92)
-    b3_met = np.full((S, S), 0.01, np.float32)
-    b3_ao = np.clip(0.92 - 0.16 * (1.0 - weave), 0.65, 1.0)
-    b3_h = 0.20 * weave
-
-    r_mm0, r_mm1 = int(0.52 * S), int(0.76 * S)
-    rib = 0.5 + 0.5 * np.cos(TAU * xx * 12.0)
-    net = np.clip((fbm_fine[r_mm0:r_mm1] - 0.55) * 3.8, 0.0, 1.0)
-    mel = np.stack([0.32 + 0.22 * rib + 0.34 * net, 0.52 + 0.16 * rib + 0.22 * net, 0.20 + 0.08 * rib + 0.18 * net], axis=-1)
-    b3_alb[r_mm0:r_mm1] = mel
-    b3_rgh[r_mm0:r_mm1] = 0.48 + 0.30 * net
-    b3_ao[r_mm0:r_mm1] = 0.88 + 0.10 * rib
-    b3_h[r_mm0:r_mm1] = 0.32 * rib + 0.24 * net
-
-    r_mw = int(0.80 * S)
-    red_sl = (xx > 0.52).astype(np.float32)
-    wax_c = horn_alb[r_mw:] * np.array([1.15, 0.92, 0.58], np.float32)
-    red_c = np.stack([0.76 + 0.10 * fbm1[r_mw:], 0.16 + 0.05 * fbm2[r_mw:], 0.13 + 0.04 * fbm1[r_mw:]], axis=-1)
-    b3_alb[r_mw:] = wax_c * (1.0 - red_sl[..., None]) + red_c * red_sl[..., None]
-    b3_rgh[r_mw:] = 0.36 * (1.0 - red_sl) + 0.78 * red_sl
-    b3_ao[r_mw:] = 0.92
-    b3_h[r_mw:] = 0.18 * fbm2[r_mw:]
-    b3_nrm = _blend_normals(_height_to_normal(b3_h, 2.3), horn_nrm, 0.35)
-    _place_quadrant_with_gutter(a1_alb, a1_orm, a1_nrm, 1, 1, np.clip(b3_alb, 0, 1), np.stack([b3_ao, b3_rgh, b3_met], -1), b3_nrm)
-
-    return (
-        _encode_jpg_1024(a0_alb, 86), _encode_jpg_1024(a0_orm, 85), _encode_jpg_1024(a0_nrm, 86),
-        _encode_jpg_1024(a1_alb, 86), _encode_jpg_1024(a1_orm, 85), _encode_jpg_1024(a1_nrm, 86),
-    )
+        for c_i in range(6):
+            bx = 52.0 + c_i * 112.0
+            by = S * 0.36 + r_i * 142.0
+            cdraw.rounded_rectangle([bx, by, bx + 92, by + 112], radius=12, outline=225, width=3)
+            for st in _sample_svg_path(JAMTOKKU_LJ[jkeys[(r_i * 5 + c_i) % len(jkeys)]], bx + 16, by + 22, 1.65):
+                cdraw.line(st, fill=245, width=4)
+    etch = np.asarray(cp_img.filter(ImageFilter.GaussianBlur(0.5)), np.float32) / 255.0
+    alb[:] = alb * (1.0 - 0.65 * etch[..., None]) + np.array([0.18, 0.42, 0.36], np.float32) * (0.65 * etch[..., None])
+    rgh[:] = np.clip(rgh + 0.34 * etch, 0.18, 0.88)
+    met[:] = np.clip(met - 0.45 * etch, 0.20, 0.95)
+    ao[:] = np.clip(ao - 0.32 * etch, 0.45, 1.0)
+    h[:] -= 0.48 * etch
 
 
-# ==============================================================================
-# 3. GEOMETRY & COLLIDER BUILDERS (1.0 unit = 1.00 m, +Y up, y_min = 0.000 m)
-# ==============================================================================
-
-def _rot_x(a: float) -> np.ndarray:
-    c, s = math.cos(a), math.sin(a)
-    return np.array([[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]], dtype=np.float32)
-
-
-def _rot_y(a: float) -> np.ndarray:
-    c, s = math.cos(a), math.sin(a)
-    return np.array([[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]], dtype=np.float32)
-
-
-def _rot_z(a: float) -> np.ndarray:
-    c, s = math.cos(a), math.sin(a)
-    return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]], dtype=np.float32)
-
-
-def _basis_from_dir(axis_dir: np.ndarray) -> np.ndarray:
-    y_ax = axis_dir.astype(np.float64)
-    y_ax /= max(float(np.linalg.norm(y_ax)), 1e-8)
-    up = np.array([0.0, 0.0, 1.0]) if abs(y_ax[1]) > 0.92 else np.array([0.0, 1.0, 0.0])
-    x_ax = np.cross(up, y_ax)
-    x_ax /= max(float(np.linalg.norm(x_ax)), 1e-8)
-    z_ax = np.cross(x_ax, y_ax)
-    return np.column_stack([x_ax, y_ax, z_ax]).astype(np.float32)
+def _paint_clan_march_bronze(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    cm_img = Image.new("L", (S, S), 0)
+    mdraw = ImageDraw.Draw(cm_img)
+    cx_m, cy_m = S * 0.5, S * 0.5
+    mdraw.ellipse([cx_m - S * 0.42, cy_m - S * 0.42, cx_m + S * 0.42, cy_m + S * 0.42], outline=245, width=8)
+    mdraw.ellipse([cx_m - S * 0.35, cy_m - S * 0.35, cx_m + S * 0.35, cy_m + S * 0.35], outline=215, width=5)
+    for sw in range(7):
+        sa = sw * TAU / 7.0
+        ax = cx_m + math.cos(sa) * S * 0.12
+        ay = cy_m + math.sin(sa) * S * 0.12
+        ar = S * 0.15
+        mdraw.arc([ax - ar, ay - ar, ax + ar, ay + ar], int(math.degrees(sa)), int(math.degrees(sa) + 130), fill=245, width=7)
+    relief = np.asarray(cm_img.filter(ImageFilter.GaussianBlur(0.6)), np.float32) / 255.0
+    alb[:] = np.clip(alb * (0.90 + 0.28 * relief[..., None]), 0.0, 1.0)
+    rgh[:] = np.clip(rgh - 0.16 * relief, 0.16, 0.85)
+    ao[:] = np.clip(ao - 0.22 * (1.0 - relief), 0.48, 1.0)
+    h[:] += 0.52 * relief
 
 
-class MultiMatMeshBuilder:
+def _paint_wayhouse_stencil_board(alb: np.ndarray, rgh: np.ndarray, met: np.ndarray, ao: np.ndarray, h: np.ndarray) -> None:
+    S = alb.shape[0]
+    ws_img = Image.new("L", (S, S), 0)
+    wdraw = ImageDraw.Draw(ws_img)
+    wdraw.rectangle([22, 22, S - 22, S - 22], outline=240, width=6)
+    _draw_hyperboloid_stencil(wdraw, S * 0.22, S * 0.50, S * 0.22, col=250, w=6)
+    for r_i in range(4):
+        ry_s = int(S * 0.22 + r_i * (S * 0.18))
+        wdraw.line([(int(S * 0.44), ry_s), (int(S * 0.90), ry_s)], fill=215, width=4)
+        for d_i in range(6 - r_i):
+            dx_s = int(S * 0.46 + d_i * 54)
+            wdraw.rectangle([dx_s, ry_s - 24, dx_s + 32, ry_s - 6], fill=242)
+    st = np.asarray(ws_img.filter(ImageFilter.GaussianBlur(0.4)), np.float32) / 255.0
+    alb[:] = alb * (1.0 - 0.85 * st[..., None]) + np.array([0.92, 0.89, 0.80], np.float32) * (0.85 * st[..., None])
+    rgh[:] = np.clip(rgh * (1.0 - st) + 0.78 * st, 0.25, 0.92)
+    met[:] = met * (1.0 - st)
+    h[:] += 0.12 * st
+
+
+FRONTIER_MAT_SPECS: Dict[str, PBRMatSpec] = {
+    # Stone, Brick, Marble, Bronze, Copper, Iron & Ancient Hulls
+    "granite_ashlar": PBRMatSpec("granite_ashlar", "rock.granite.tor", tint=(0.48, 0.47, 0.44), keep=0.55, rough_bias=0.04, metallic=0.0, tile_m=1.15),
+    "basalt_tally": PBRMatSpec("basalt_tally", "stone.basalt.polished", tint=(0.20, 0.21, 0.23), keep=0.45, rough_bias=0.02, metallic=0.0, tile_m=1.20, painter=_paint_basalt_tally),
+    "banded_brick_marble": PBRMatSpec("banded_brick_marble", "brick.red.band", tint=(0.68, 0.34, 0.24), keep=0.65, rough_bias=0.02, metallic=0.0, tile_m=1.00),
+    "white_marble": PBRMatSpec("white_marble", "stone.marble.calacatta", tint=(0.91, 0.89, 0.85), keep=0.65, rough_bias=-0.06, metallic=0.0, tile_m=1.10),
+    "four_tongue_script": PBRMatSpec("four_tongue_script", "wall.slate.coursed", tint=(0.30, 0.31, 0.30), keep=0.45, rough_bias=0.02, metallic=0.0, wrap_repeat=False, painter=_paint_four_tongue_script),
+    "cast_bronze_patina": PBRMatSpec("cast_bronze_patina", "metal.bronze.verdigris", tint=(0.44, 0.50, 0.34), keep=0.62, rough_bias=-0.04, metallic=0.72, tile_m=0.85),
+    "copper_handu_plate": PBRMatSpec("copper_handu_plate", "metal.copper.mantra", tint=(0.76, 0.44, 0.25), keep=0.48, rough_bias=-0.08, metallic=0.84, wrap_repeat=False, painter=_paint_copper_handu_plate),
+    "clan_march_bronze": PBRMatSpec("clan_march_bronze", "metal.bronze.cast", tint=(0.70, 0.52, 0.24), keep=0.50, rough_bias=-0.08, metallic=0.86, wrap_repeat=False, painter=_paint_clan_march_bronze),
+    "riveted_iron_rust": PBRMatSpec("riveted_iron_rust", "metal.plate.riveted.painted", tint=(0.34, 0.25, 0.20), keep=0.58, rough_bias=0.04, metallic=0.68, tile_m=0.95),
+    "ancient_fuselage": PBRMatSpec("ancient_fuselage", "metal.ancient.white", tint=(0.74, 0.73, 0.69), keep=0.62, rough_bias=-0.05, metallic=0.74, tile_m=1.25),
+    "wayhouse_stencil_board": PBRMatSpec("wayhouse_stencil_board", "metal.enamel.scoured", tint=(0.18, 0.20, 0.22), keep=0.38, rough_bias=0.05, metallic=0.35, wrap_repeat=False, painter=_paint_wayhouse_stencil_board),
+    # Timber, Hyperbamboo, Peat, Thatch, Mudbrick/Sinter, Ash/Salt, Canvas, Melons & Machine Wax
+    "weathered_larch": PBRMatSpec("weathered_larch", "wood.weathered_brown_planks", tint=(0.46, 0.36, 0.26), keep=0.62, rough_bias=0.04, metallic=0.0, tile_m=1.00),
+    "hyperbamboo_culm": PBRMatSpec("hyperbamboo_culm", "wood.bamboo001c", tint=(0.64, 0.62, 0.36), keep=0.68, rough_bias=-0.06, metallic=0.0, tile_m=0.80),
+    "thatch_frostoat": PBRMatSpec("thatch_frostoat", "straw.plaited", tint=(0.72, 0.64, 0.42), keep=0.65, rough_bias=0.06, metallic=0.0, tile_m=0.75),
+    "peat_turf_cruach": PBRMatSpec("peat_turf_cruach", "roof.turf", tint=(0.24, 0.18, 0.13), keep=0.55, rough_bias=0.10, metallic=0.0, tile_m=0.85),
+    "mudbrick_sinter": PBRMatSpec("mudbrick_sinter", "brick.mud.coursed", tint=(0.70, 0.54, 0.38), keep=0.60, rough_bias=0.06, metallic=0.0, tile_m=0.95),
+    "wood_ash_salt": PBRMatSpec("wood_ash_salt", "ash.hearth", tint=(0.82, 0.80, 0.76), keep=0.52, rough_bias=0.08, metallic=0.0, tile_m=0.75),
+    "oilskin_canvas_rope": PBRMatSpec("oilskin_canvas_rope", "cloth.oilskin.tarred_seams", tint=(0.68, 0.56, 0.38), keep=0.58, rough_bias=0.02, metallic=0.0, tile_m=0.70),
+    "measure_melon_rind": PBRMatSpec("measure_melon_rind", "surface.melon.rind", tint=(0.42, 0.58, 0.26), keep=0.72, rough_bias=-0.04, metallic=0.0, tile_m=0.45),
+    "machine_wax_horn": PBRMatSpec("machine_wax_horn", "wax.machine", tint=(0.76, 0.28, 0.18), keep=0.52, rough_bias=-0.06, metallic=0.0, tile_m=0.60),
+    # Translucent / Emissive — ALSO 100% 3-map PBR textured (zero untextured materials!)
+    "rime_aufeis": PBRMatSpec("rime_aufeis", "ice.aufeis", tint=(0.78, 0.91, 0.98), keep=0.65, rough_bias=-0.18, metallic=0.04, tile_m=0.90, emissive_factor=[0.05, 0.12, 0.18], alpha_blend=True, base_alpha=0.86),
+    "brackish_water": PBRMatSpec("brackish_water", "ice.lake.saltrim", tint=(0.18, 0.40, 0.42), keep=0.50, rough_bias=-0.28, metallic=0.04, tile_m=0.85, alpha_blend=True, base_alpha=0.78),
+    "mud_kettle": PBRMatSpec("mud_kettle", "stone.geyserite", tint=(0.46, 0.41, 0.34), keep=0.58, rough_bias=-0.14, metallic=0.02, tile_m=0.75, emissive_factor=[0.06, 0.04, 0.02]),
+    "ancient_optics": PBRMatSpec("ancient_optics", "glass.moonglass", tint=(0.26, 0.84, 0.76), keep=0.55, rough_bias=-0.25, metallic=0.28, tile_m=0.50, emissive_factor=[0.08, 0.34, 0.30], alpha_blend=True, base_alpha=0.84),
+    "ember_glow": PBRMatSpec("ember_glow", "bark.lava.molten", tint=(1.00, 0.58, 0.16), keep=0.72, rough_bias=-0.08, metallic=0.04, tile_m=0.45, emissive_factor=[1.35, 0.52, 0.10]),
+}
+
+
+class MultiMatMeshBuilder(_PBRMeshBuilder):
     def __init__(self, name: str) -> None:
-        self.name = name
-        self._pos: Dict[str, List[np.ndarray]] = {}
-        self._nrm: Dict[str, List[np.ndarray]] = {}
-        self._uv: Dict[str, List[np.ndarray]] = {}
-        self._idx: Dict[str, List[np.ndarray]] = {}
-        self._vcount: Dict[str, int] = {}
-
-    def add_raw(
-        self, region: str, pos: np.ndarray, nrm: np.ndarray, uv01: np.ndarray, idx: np.ndarray,
-        rot: Optional[np.ndarray] = None, offset: Optional[Tuple[float, float, float] | np.ndarray] = None,
-    ) -> None:
-        if len(idx) == 0:
-            return
-        mat = REGION_TO_MAT[region]
-        atlas_id, qx, qy, vmin, vmax = UV_REGION_SPEC[region]
-        p = pos.astype(np.float32, copy=True)
-        n = nrm.astype(np.float32, copy=True)
-        if rot is not None:
-            p = p @ rot.T
-            n = n @ rot.T
-        if offset is not None:
-            p = p + np.asarray(offset, dtype=np.float32)
-        n_len = np.linalg.norm(n, axis=-1, keepdims=True)
-        n = np.where(n_len > 1e-8, n / np.maximum(n_len, 1e-8), np.array([0.0, 1.0, 0.0], np.float32))
-        uv_mapped = uv01.astype(np.float32) if atlas_id < 0 else _uv_in_quadrant(uv01, qx, qy, vmin, vmax)
-
-        tris = idx.reshape(-1, 3).astype(np.uint32, copy=True)
-        v0, v1, v2 = p[tris[:, 0]], p[tris[:, 1]], p[tris[:, 2]]
-        fn = np.cross(v1 - v0, v2 - v0)
-        avg_n = n[tris[:, 0]] + n[tris[:, 1]] + n[tris[:, 2]]
-        flip = np.einsum("ij,ij->i", fn, avg_n) < 0.0
-        if np.any(flip):
-            tris[flip, 1], tris[flip, 2] = tris[flip, 2].copy(), tris[flip, 1].copy()
-
-        base = self._vcount.get(mat, 0)
-        self._pos.setdefault(mat, []).append(p)
-        self._nrm.setdefault(mat, []).append(n)
-        self._uv.setdefault(mat, []).append(uv_mapped)
-        self._idx.setdefault(mat, []).append(tris.reshape(-1) + base)
-        self._vcount[mat] = base + len(p)
-
-    def add_lathe(
-        self, region: str, profile_ra: List[Tuple[float, float]], n_seg: int = 16, axis: str = "y",
-        u_panels: int = 2, v_panels: int = 1, smooth_radial: bool = True, smooth_profile: bool = False,
-        theta0: float = 0.0, theta1: float = TAU, rot: Optional[np.ndarray] = None,
-        offset: Optional[Tuple[float, float, float] | np.ndarray] = None,
-    ) -> None:
-        prof = np.asarray(profile_ra, dtype=np.float32)
-        n_pts = len(prof)
-        if n_pts < 2:
-            return
-        ds = np.sqrt(np.diff(prof[:, 0]) ** 2 + np.diff(prof[:, 1]) ** 2)
-        s_cum = np.concatenate([[0.0], np.cumsum(ds)])
-        total_s = max(float(s_cum[-1]), 1e-5)
-        seg_per_panel = max(1, n_seg // max(1, u_panels))
-
-        for p_start in range(0, n_seg, seg_per_panel):
-            p_end = min(n_seg, p_start + seg_per_panel)
-            cols = p_end - p_start + 1
-            ang = theta0 + (theta1 - theta0) * (np.arange(p_start, p_end + 1, dtype=np.float32) / n_seg)
-            u_vals = np.linspace(0.0, 1.0, cols, dtype=np.float32)
-            ca, sa = np.cos(ang), np.sin(ang)
-
-            for i in range(n_pts - 1):
-                r0, a0 = float(prof[i, 0]), float(prof[i, 1])
-                r1, a1 = float(prof[i + 1, 0]), float(prof[i + 1, 1])
-                if r0 < 1e-6 and r1 < 1e-6:
-                    continue
-                v0 = ((s_cum[i] / total_s) * v_panels) % 1.0
-                v1 = min(1.0, v0 + max(0.06, float(ds[i] / total_s) * v_panels))
-                dr_seg, da_seg = r1 - r0, a1 - a0
-                seg_len = math.hypot(dr_seg, da_seg)
-                if seg_len < 1e-7:
-                    continue
-                nr0, na0 = da_seg / seg_len, -dr_seg / seg_len
-                nr1, na1 = nr0, na0
-
-                def _ring3(rv: float, av: float, nr: float, na: float) -> Tuple[np.ndarray, np.ndarray]:
-                    if axis == "y":
-                        return (np.column_stack([rv * sa, np.full(cols, av, np.float32), rv * ca]),
-                                np.column_stack([nr * sa, np.full(cols, na, np.float32), nr * ca]))
-                    if axis == "x":
-                        return (np.column_stack([np.full(cols, av, np.float32), rv * ca, rv * sa]),
-                                np.column_stack([np.full(cols, na, np.float32), nr * ca, nr * sa]))
-                    return (np.column_stack([rv * ca, rv * sa, np.full(cols, av, np.float32)]),
-                            np.column_stack([nr * ca, nr * sa, np.full(cols, na, np.float32)]))
-
-                p_r0, n_r0 = _ring3(r0, a0, nr0, na0)
-                p_r1, n_r1 = _ring3(r1, a1, nr1, na1)
-
-                if smooth_radial:
-                    pos = np.vstack([p_r0, p_r1])
-                    nrm = np.vstack([n_r0, n_r1])
-                    uv = np.vstack([np.column_stack([u_vals, np.full(cols, v0, np.float32)]),
-                                    np.column_stack([u_vals, np.full(cols, v1, np.float32)])])
-                    k = np.arange(cols - 1, dtype=np.uint32)
-                    tris = np.column_stack([k, k + 1, k + cols + 1, k, k + cols + 1, k + cols]).reshape(-1)
-                    self.add_raw(region, pos, nrm, uv, tris, rot=rot, offset=offset)
-                else:
-                    q = cols - 1
-                    v_a, v_b, v_c, v_d = p_r0[:-1], p_r0[1:], p_r1[1:], p_r1[:-1]
-                    fn = np.cross(v_b - v_a, v_d - v_a)
-                    low_fn = np.linalg.norm(fn, axis=-1) < 1e-9
-                    if np.any(low_fn):
-                        fn[low_fn] = np.cross(v_c[low_fn] - v_b[low_fn], v_d[low_fn] - v_b[low_fn])
-                    ref_n = 0.5 * (n_r0[:-1] + n_r1[1:])
-                    fn[np.einsum("ij,ij->i", fn, ref_n) < 0.0] *= -1.0
-                    pos = np.empty((q * 4, 3), dtype=np.float32)
-                    pos[0::4], pos[1::4], pos[2::4], pos[3::4] = v_a, v_b, v_c, v_d
-                    nrm = np.repeat(fn, 4, axis=0)
-                    uv = np.empty((q * 4, 2), dtype=np.float32)
-                    uv[0::4] = np.column_stack([u_vals[:-1], np.full(q, v0, np.float32)])
-                    uv[1::4] = np.column_stack([u_vals[1:], np.full(q, v0, np.float32)])
-                    uv[2::4] = np.column_stack([u_vals[1:], np.full(q, v1, np.float32)])
-                    uv[3::4] = np.column_stack([u_vals[:-1], np.full(q, v1, np.float32)])
-                    bk = np.arange(q, dtype=np.uint32) * 4
-                    tris = np.column_stack([bk, bk + 1, bk + 2, bk, bk + 2, bk + 3]).reshape(-1)
-                    self.add_raw(region, pos, nrm, uv, tris, rot=rot, offset=offset)
-
-    def add_cylinder(
-        self, region: str, r_bot: float, r_top: float, h: float, n_seg: int = 14, axis: str = "y",
-        center: Tuple[float, float, float] = (0.0, 0.0, 0.0), cap_bot: bool = True, cap_top: bool = True,
-        smooth: bool = True, rot: Optional[np.ndarray] = None,
-    ) -> None:
-        prof: List[Tuple[float, float]] = []
-        if cap_bot and r_bot > 1e-5:
-            prof.append((0.0, -0.5 * h))
-        prof.append((r_bot, -0.5 * h))
-        prof.append((r_top, +0.5 * h))
-        if cap_top and r_top > 1e-5:
-            prof.append((0.0, +0.5 * h))
-        self.add_lathe(region, prof, n_seg=n_seg, axis=axis, smooth_radial=smooth, rot=rot, offset=center)
-
-    def add_sphere(
-        self, region: str, radius: float, center: Tuple[float, float, float] = (0.0, 0.0, 0.0),
-        n_seg: int = 14, n_rings: int = 8, scale_xyz: Tuple[float, float, float] = (1.0, 1.0, 1.0),
-        rot: Optional[np.ndarray] = None,
-    ) -> None:
-        phis = np.linspace(-0.5 * math.pi, +0.5 * math.pi, n_rings + 1, dtype=np.float32)
-        thetas = np.linspace(0.0, TAU, n_seg + 1, dtype=np.float32)
-        sx, sy, sz = scale_xyz
-        verts, nrms, uvs = [], [], []
-        for ip, ph in enumerate(phis):
-            cp, sp = math.cos(float(ph)), math.sin(float(ph))
-            for it, th in enumerate(thetas):
-                ct, st = math.cos(float(th)), math.sin(float(th))
-                ux, uy, uz = cp * st, sp, cp * ct
-                verts.append((radius * sx * ux, radius * sy * uy, radius * sz * uz))
-                nrms.append((ux / max(sx, 1e-4), uy / max(sy, 1e-4), uz / max(sz, 1e-4)))
-                uvs.append((it / n_seg, ip / n_rings))
-        tris = []
-        stride = n_seg + 1
-        for ip in range(n_rings):
-            for it in range(n_seg):
-                a = ip * stride + it
-                tris.extend([a, a + 1, a + stride + 1, a, a + stride + 1, a + stride])
-        self.add_raw(region, np.asarray(verts, np.float32), np.asarray(nrms, np.float32), np.asarray(uvs, np.float32), np.asarray(tris, np.uint32), rot=rot, offset=center)
-
-    def add_rock_boulder(
-        self, region: str, radii: Tuple[float, float, float], base_y: float, cx: float = 0.0, cz: float = 0.0,
-        seed: int = 1, n_seg: int = 10, n_rings: int = 6, rot: Optional[np.ndarray] = None,
-    ) -> None:
-        rng = np.random.default_rng(seed)
-        phis = np.linspace(-0.46 * math.pi, +0.5 * math.pi, n_rings + 1, dtype=np.float32)
-        thetas = np.linspace(0.0, TAU, n_seg + 1, dtype=np.float32)
-        rx, ry, rz = radii
-        k1 = rng.uniform(0.0, TAU, 3)
-        verts = np.zeros(((n_rings + 1) * (n_seg + 1), 3), dtype=np.float32)
-        uvs = np.zeros(((n_rings + 1) * (n_seg + 1), 2), dtype=np.float32)
-        idx_v = 0
-        for ip, ph in enumerate(phis):
-            cp, sp = math.cos(float(ph)), math.sin(float(ph))
-            t_h = (sp - math.sin(-0.46 * math.pi)) / (1.0 - math.sin(-0.46 * math.pi))
-            taper = 1.0 - 0.22 * (t_h ** 1.6)
-            for it, th in enumerate(thetas):
-                th_w = 0.0 if it == n_seg else float(th)
-                ct, st = math.cos(th_w), math.sin(th_w)
-                wob = 1.0 + 0.11 * math.cos(2.0 * th_w + float(k1[0])) * cp + 0.08 * math.sin(3.0 * th_w - 2.0 * float(ph) + float(k1[1]))
-                px = rx * wob * cp * st * taper
-                pz = rz * wob * cp * ct * taper
-                py = 0.0 if ip == 0 else 2.0 * ry * t_h
-                verts[idx_v] = (px, py, pz)
-                uvs[idx_v] = (it / n_seg, ip / n_rings)
-                idx_v += 1
-        if rot is not None:
-            verts = verts @ rot.T
-            verts[:, 1] -= float(verts[:, 1].min())
-        verts += np.array([cx, base_y, cz], dtype=np.float32)
-
-        stride = n_seg + 1
-        f_pos, f_nrm, f_uv, f_idx = [], [], [], []
-        vc = 0
-        for ip in range(n_rings):
-            for it in range(n_seg):
-                i0 = ip * stride + it
-                va, vb, vc_p, vd = verts[i0], verts[i0 + 1], verts[i0 + stride + 1], verts[i0 + stride]
-                fn = np.cross(vb - va, vd - va)
-                if np.linalg.norm(fn) < 1e-8:
-                    fn = np.cross(vc_p - vb, vd - vb)
-                if np.linalg.norm(fn) < 1e-8:
-                    continue
-                fn /= np.linalg.norm(fn)
-                mid = 0.25 * (va + vb + vc_p + vd) - np.array([cx, base_y + 0.7 * ry, cz], np.float32)
-                if float(np.dot(fn, mid)) < 0.0:
-                    fn = -fn
-                f_pos.extend([va, vb, vc_p, vd])
-                f_nrm.extend([fn, fn, fn, fn])
-                f_uv.extend([uvs[i0], uvs[i0 + 1], uvs[i0 + stride + 1], uvs[i0 + stride]])
-                f_idx.extend([vc, vc + 1, vc + 2, vc, vc + 2, vc + 3])
-                vc += 4
-        bc = np.array([cx, base_y, cz], dtype=np.float32)
-        for it in range(n_seg):
-            va, vb = verts[it + 1], verts[it]
-            fn = np.array([0.0, -1.0, 0.0], dtype=np.float32)
-            f_pos.extend([bc, va, vb])
-            f_nrm.extend([fn, fn, fn])
-            f_uv.extend([(0.5, 0.5), (1.0, 0.0), (0.0, 0.0)])
-            f_idx.extend([vc, vc + 1, vc + 2])
-            vc += 3
-        self.add_raw(region, np.asarray(f_pos, np.float32), np.asarray(f_nrm, np.float32), np.asarray(f_uv, np.float32), np.asarray(f_idx, np.uint32))
-
-    def add_crystal_prism(
-        self, region: str, p_base: Tuple[float, float, float], axis_dir: Tuple[float, float, float],
-        radius: float, length: float, n_sides: int = 6,
-    ) -> None:
-        rot = _basis_from_dir(np.asarray(axis_dir, dtype=np.float32))
-        self.add_lathe(region, [(0.0, 0.0), (radius, 0.0), (radius * 0.92, 0.72 * length), (0.0, length)], n_seg=n_sides, smooth_radial=False, rot=rot, offset=p_base)
-
-    def add_annulus(
-        self, region: str, r_in: float, r_out: float, a0: float, a1: float, n_seg: int = 16,
-        axis: str = "y", smooth: bool = True, rot: Optional[np.ndarray] = None,
-        offset: Optional[Tuple[float, float, float] | np.ndarray] = None,
-    ) -> None:
-        self.add_lathe(region, [(r_in, a0), (r_out, a0), (r_out, a1), (r_in, a1), (r_in, a0)], n_seg=n_seg, axis=axis, smooth_radial=smooth, rot=rot, offset=offset)
-
-    def add_torus(
-        self, region: str, r_major: float, r_minor: float, n_maj: int = 16, n_min: int = 8,
-        axis: str = "y", arc0: float = 0.0, arc1: float = TAU, rot: Optional[np.ndarray] = None,
-        offset: Optional[Tuple[float, float, float] | np.ndarray] = None,
-    ) -> None:
-        phi = np.linspace(0.0, TAU, n_min + 1, dtype=np.float32)
-        prof = [(r_major + r_minor * float(math.cos(p)), r_minor * float(math.sin(p))) for p in phi]
-        self.add_lathe(region, prof, n_seg=n_maj, axis=axis, theta0=arc0, theta1=arc1, rot=rot, offset=offset)
-
-    def add_tube_between(
-        self, region: str, p0: Tuple[float, float, float] | np.ndarray, p1: Tuple[float, float, float] | np.ndarray,
-        r0: float, r1: Optional[float] = None, n_seg: int = 10, caps: bool = True,
-    ) -> None:
-        p0_a, p1_a = np.asarray(p0, dtype=np.float32), np.asarray(p1, dtype=np.float32)
-        d = p1_a - p0_a
-        length = float(np.linalg.norm(d))
-        if length < 1e-5:
-            return
-        self.add_cylinder(region, r_bot=r0, r_top=r0 if r1 is None else r1, h=length, n_seg=n_seg, axis="y",
-                          center=tuple(0.5 * (p0_a + p1_a)), cap_bot=caps, cap_top=caps, rot=_basis_from_dir(d))
-
-    def add_polyline_tube(self, region: str, pts: List[Tuple[float, float, float]], radius: float, n_seg: int = 8) -> None:
-        for i in range(len(pts) - 1):
-            self.add_tube_between(region, pts[i], pts[i + 1], r0=radius, r1=radius, n_seg=n_seg, caps=(i == 0 or i == len(pts) - 2))
-
-    def add_box(self, region: str, size: Tuple[float, float, float], center: Tuple[float, float, float] = (0.0, 0.0, 0.0), rot: Optional[np.ndarray] = None) -> None:
-        hx, hy, hz = size[0] * 0.5, size[1] * 0.5, size[2] * 0.5
-        faces = [
-            ([(+hx, -hy, +hz), (+hx, -hy, -hz), (+hx, +hy, -hz), (+hx, +hy, +hz)], (1.0, 0.0, 0.0)),
-            ([(-hx, -hy, -hz), (-hx, -hy, +hz), (-hx, +hy, +hz), (-hx, +hy, -hz)], (-1.0, 0.0, 0.0)),
-            ([(-hx, +hy, +hz), (+hx, +hy, +hz), (+hx, +hy, -hz), (-hx, +hy, -hz)], (0.0, 1.0, 0.0)),
-            ([(-hx, -hy, -hz), (+hx, -hy, -hz), (+hx, -hy, +hz), (-hx, -hy, +hz)], (0.0, -1.0, 0.0)),
-            ([(-hx, -hy, +hz), (+hx, -hy, +hz), (+hx, +hy, +hz), (-hx, +hy, +hz)], (0.0, 0.0, 1.0)),
-            ([(+hx, -hy, -hz), (-hx, -hy, -hz), (-hx, +hy, -hz), (+hx, +hy, -hz)], (0.0, 0.0, -1.0)),
-        ]
-        pos = np.array([v for f, _ in faces for v in f], dtype=np.float32)
-        nrm = np.array([n for _, n in faces for _ in range(4)], dtype=np.float32)
-        uv = np.tile(np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], dtype=np.float32), (6, 1))
-        k = np.arange(6, dtype=np.uint32) * 4
-        idx = np.column_stack([k, k + 1, k + 2, k, k + 2, k + 3]).reshape(-1)
-        self.add_raw(region, pos, nrm, uv, idx, rot=rot, offset=center)
-
-    def compile_primitives(self) -> List[Dict[str, Any]]:
-        out: List[Dict[str, Any]] = []
-        for mat in sorted(self._pos.keys()):
-            pos = np.vstack(self._pos[mat]).astype(np.float32)
-            nrm = np.vstack(self._nrm[mat]).astype(np.float32)
-            uv = np.vstack(self._uv[mat]).astype(np.float32)
-            idx = np.concatenate(self._idx[mat]).astype(np.uint32)
-            key = np.hstack([np.round(pos * 10000.0).astype(np.int32), np.round(nrm * 1000.0).astype(np.int32), np.round(uv * 8192.0).astype(np.int32)])
-            _, first_idx, inv_map = np.unique(key, axis=0, return_index=True, return_inverse=True)
-            pos, nrm, uv = pos[first_idx], nrm[first_idx], uv[first_idx]
-            idx = inv_map[idx].astype(np.uint32)
-
-            tan1 = np.zeros_like(pos)
-            tan2 = np.zeros_like(pos)
-            tris = idx.reshape(-1, 3)
-            i0, i1, i2 = tris[:, 0], tris[:, 1], tris[:, 2]
-            e1, e2 = pos[i1] - pos[i0], pos[i2] - pos[i0]
-            duv1, duv2 = uv[i1] - uv[i0], uv[i2] - uv[i0]
-            denom = duv1[:, 0] * duv2[:, 1] - duv2[:, 0] * duv1[:, 1]
-            valid = np.abs(denom) > 1e-8
-            r = np.where(valid, 1.0 / np.where(valid, denom, 1.0), 0.0)[:, None]
-            sdir = (duv2[:, 1:2] * e1 - duv1[:, 1:2] * e2) * r
-            tdir = (duv1[:, 0:1] * e2 - duv2[:, 0:1] * e1) * r
-            for ii in (i0, i1, i2):
-                np.add.at(tan1, ii, sdir)
-                np.add.at(tan2, ii, tdir)
-            t_ortho = tan1 - nrm * np.einsum("ij,ij->i", nrm, tan1)[:, None]
-            t_len = np.linalg.norm(t_ortho, axis=-1)
-            fallback = np.cross(nrm, np.where(np.abs(nrm[:, 1:2]) < 0.9, [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]).astype(np.float32))
-            fallback /= np.maximum(np.linalg.norm(fallback, axis=-1, keepdims=True), 1e-6)
-            t_unit = np.where((t_len > 1e-5)[:, None], t_ortho / np.maximum(t_len, 1e-5)[:, None], fallback)
-            handed = np.where(np.einsum("ij,ij->i", np.cross(nrm, t_unit), tan2) < 0.0, -1.0, 1.0).astype(np.float32)
-            tangent = np.column_stack([t_unit, handed]).astype(np.float32)
-            assert not np.isnan(pos).any() and not np.isnan(nrm).any() and not np.isnan(tangent).any()
-            out.append({"material": mat, "pos": pos, "nrm": nrm, "tan": tangent, "uv": uv, "idx": idx})
-        return out
-
-
-def build_convex_box_collider(size: Tuple[float, float, float], y0: float = 0.0, cx: float = 0.0, cz: float = 0.0) -> Dict[str, np.ndarray]:
-    hx, hy, hz = 0.5 * size[0], 0.5 * size[1], 0.5 * size[2]
-    cy = y0 + hy
-    faces = [
-        ([(+hx, -hy, +hz), (+hx, -hy, -hz), (+hx, +hy, -hz), (+hx, +hy, +hz)], (1.0, 0.0, 0.0)),
-        ([(-hx, -hy, -hz), (-hx, -hy, +hz), (-hx, +hy, +hz), (-hx, +hy, -hz)], (-1.0, 0.0, 0.0)),
-        ([(-hx, +hy, +hz), (+hx, +hy, +hz), (+hx, +hy, -hz), (-hx, +hy, -hz)], (0.0, 1.0, 0.0)),
-        ([(-hx, -hy, -hz), (+hx, -hy, -hz), (+hx, -hy, +hz), (-hx, -hy, +hz)], (0.0, -1.0, 0.0)),
-        ([(-hx, -hy, +hz), (+hx, -hy, +hz), (+hx, +hy, +hz), (-hx, +hy, +hz)], (0.0, 0.0, 1.0)),
-        ([(+hx, -hy, -hz), (-hx, -hy, -hz), (-hx, +hy, -hz), (+hx, +hy, -hz)], (0.0, 0.0, -1.0)),
-    ]
-    pos = np.array([v for f, _ in faces for v in f], dtype=np.float32) + np.array([cx, cy, cz], dtype=np.float32)
-    nrm = np.array([n for _, n in faces for _ in range(4)], dtype=np.float32)
-    k = np.arange(6, dtype=np.uint16) * 4
-    idx = np.column_stack([k, k + 1, k + 2, k, k + 2, k + 3]).reshape(-1)
-    return {"pos": pos, "nrm": nrm, "idx": idx}
-
-
-class SceneNodeSpec:
-    def __init__(
-        self, name: str, translation: Tuple[float, float, float] = (0.0, 0.0, 0.0),
-        visual: Optional[MultiMatMeshBuilder] = None, collider: Optional[Dict[str, np.ndarray]] = None,
-        children: Optional[List["SceneNodeSpec"]] = None,
-    ) -> None:
-        self.name = name
-        self.translation = translation
-        self.visual = visual
-        self.collider = collider
-        self.children: List["SceneNodeSpec"] = children or []
+        super().__init__(name, FRONTIER_MAT_SPECS)
 
 
 # ==============================================================================
@@ -1656,217 +1015,11 @@ def build_20_frontier_rangers_last_cairn_and_sill_stones() -> SceneNodeSpec:
 
 
 # ==============================================================================
-# 5. MULTI-ROOT BINARY GLTF 2.0 (.GLB) EXPORTER & METRIC VERIFIER
+# 5. MULTI-ROOT BINARY GLTF 2.0 (.GLB) EXPORTER & 100%-PBR VERIFIER
 # ==============================================================================
 
-def export_frontier_setpieces_glb(
-    out_path: Path,
-    root_specs: List[SceneNodeSpec],
-    atlases_jpg: Tuple[bytes, bytes, bytes, bytes, bytes, bytes],
-) -> Tuple[int, int, List[Tuple[str, int, np.ndarray, np.ndarray]]]:
-    bin_chunks: List[bytes] = []
-    buffer_views: List[Dict[str, Any]] = []
-    accessors: List[Dict[str, Any]] = []
-    byte_offset = 0
-
-    def _append_bv(raw: bytes, target: Optional[int] = None) -> int:
-        nonlocal byte_offset
-        pad = (4 - (len(raw) % 4)) % 4
-        bv_idx = len(buffer_views)
-        entry: Dict[str, Any] = {"buffer": 0, "byteOffset": byte_offset, "byteLength": len(raw)}
-        if target is not None:
-            entry["target"] = target
-        buffer_views.append(entry)
-        bin_chunks.append(raw + (b"\x00" * pad))
-        byte_offset += len(raw) + pad
-        return bv_idx
-
-    def _append_acc(arr: np.ndarray, comp_type: int, acc_type: str, target: Optional[int], with_minmax: bool = False) -> int:
-        bv = _append_bv(arr.tobytes(), target=target)
-        acc: Dict[str, Any] = {
-            "bufferView": bv,
-            "byteOffset": 0,
-            "componentType": comp_type,
-            "count": int(len(arr)),
-            "type": acc_type,
-        }
-        if with_minmax:
-            acc["min"] = [float(x) for x in arr.min(axis=0)]
-            acc["max"] = [float(x) for x in arr.max(axis=0)]
-        idx_a = len(accessors)
-        accessors.append(acc)
-        return idx_a
-
-    img_names = [
-        "atlas_minerals_albedo", "atlas_minerals_orm", "atlas_minerals_normal",
-        "atlas_organics_albedo", "atlas_organics_orm", "atlas_organics_normal",
-    ]
-    images: List[Dict[str, Any]] = []
-    textures: List[Dict[str, Any]] = []
-    samplers = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}]
-    for nm, jpg_b in zip(img_names, atlases_jpg):
-        bv_i = _append_bv(jpg_b, target=None)
-        img_i = len(images)
-        images.append({"name": nm, "bufferView": bv_i, "mimeType": "image/jpeg"})
-        textures.append({"sampler": 0, "source": img_i})
-
-    def _atlas_mat(name: str, atlas_idx: int) -> Dict[str, Any]:
-        tb = atlas_idx * 3
-        return {
-            "name": name,
-            "pbrMetallicRoughness": {
-                "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
-                "baseColorTexture": {"index": tb + 0},
-                "metallicFactor": 1.0,
-                "roughnessFactor": 1.0,
-                "metallicRoughnessTexture": {"index": tb + 1},
-            },
-            "normalTexture": {"index": tb + 2, "scale": 1.0},
-            "occlusionTexture": {"index": tb + 1, "strength": 0.85},
-            "doubleSided": False,
-        }
-
-    materials_list: List[Dict[str, Any]] = [
-        _atlas_mat("mat_atlas_minerals", 0),
-        _atlas_mat("mat_atlas_organics", 1),
-        {
-            "name": "mat_rime_aufeis",
-            "alphaMode": "BLEND",
-            "doubleSided": True,
-            "emissiveFactor": [0.06, 0.14, 0.22],
-            "pbrMetallicRoughness": {"baseColorFactor": [0.76, 0.90, 0.98, 0.84], "metallicFactor": 0.06, "roughnessFactor": 0.14},
-        },
-        {
-            "name": "mat_brackish_water",
-            "alphaMode": "BLEND",
-            "doubleSided": True,
-            "pbrMetallicRoughness": {"baseColorFactor": [0.15, 0.36, 0.38, 0.72], "metallicFactor": 0.05, "roughnessFactor": 0.06},
-        },
-        {
-            "name": "mat_mud_kettle",
-            "emissiveFactor": [0.08, 0.05, 0.02],
-            "pbrMetallicRoughness": {"baseColorFactor": [0.46, 0.42, 0.36, 1.0], "metallicFactor": 0.02, "roughnessFactor": 0.24},
-        },
-        {
-            "name": "mat_ancient_optics",
-            "alphaMode": "BLEND",
-            "doubleSided": True,
-            "emissiveFactor": [0.08, 0.38, 0.34],
-            "pbrMetallicRoughness": {"baseColorFactor": [0.24, 0.82, 0.74, 0.82], "metallicFactor": 0.35, "roughnessFactor": 0.08},
-        },
-        {
-            "name": "mat_ember_glow",
-            "emissiveFactor": [1.45, 0.58, 0.10],
-            "pbrMetallicRoughness": {"baseColorFactor": [1.0, 0.68, 0.18, 1.0], "metallicFactor": 0.08, "roughnessFactor": 0.22},
-        },
-    ]
-    mat_index_map = {m["name"]: i for i, m in enumerate(materials_list)}
-
-    meshes: List[Dict[str, Any]] = []
-    nodes: List[Dict[str, Any]] = []
-    total_tris = 0
-    per_assembly_stats: List[Tuple[str, int, np.ndarray, np.ndarray]] = []
-
-    def _emit_node(spec: SceneNodeSpec, acc_pts: List[np.ndarray], parent_pos: np.ndarray) -> Tuple[int, int]:
-        nonlocal total_tris
-        node_idx = len(nodes)
-        w_pos = parent_pos + np.asarray(spec.translation, dtype=np.float32)
-        nd: Dict[str, Any] = {"name": spec.name, "translation": [round(float(c), 5) for c in spec.translation]}
-        nodes.append(nd)
-        sub_tris = 0
-
-        if spec.visual is not None:
-            prims = spec.visual.compile_primitives()
-            if prims:
-                g_prims: List[Dict[str, Any]] = []
-                for p in prims:
-                    pos: np.ndarray = p["pos"]
-                    idx: np.ndarray = p["idx"]
-                    acc_pts.append(pos + w_pos)
-                    a_pos = _append_acc(pos, 5126, "VEC3", 34962, with_minmax=True)
-                    a_nrm = _append_acc(p["nrm"], 5126, "VEC3", 34962)
-                    a_tan = _append_acc(p["tan"], 5126, "VEC4", 34962)
-                    a_uv = _append_acc(p["uv"], 5126, "VEC2", 34962)
-                    a_idx = _append_acc(idx.astype(np.uint16), 5123, "SCALAR", 34963) if len(pos) <= 65535 else _append_acc(idx.astype(np.uint32), 5125, "SCALAR", 34963)
-                    nt = len(idx) // 3
-                    total_tris += nt
-                    sub_tris += nt
-                    g_prims.append({
-                        "attributes": {"POSITION": a_pos, "NORMAL": a_nrm, "TANGENT": a_tan, "TEXCOORD_0": a_uv},
-                        "indices": a_idx,
-                        "material": mat_index_map[str(p["material"])],
-                        "mode": 4,
-                    })
-                m_idx = len(meshes)
-                meshes.append({"name": f"{spec.name}Mesh", "primitives": g_prims})
-                nd["mesh"] = m_idx
-        elif spec.collider is not None:
-            col = spec.collider
-            a_pos = _append_acc(col["pos"], 5126, "VEC3", 34962, with_minmax=True)
-            a_nrm = _append_acc(col["nrm"], 5126, "VEC3", 34962)
-            a_idx = _append_acc(col["idx"].astype(np.uint16), 5123, "SCALAR", 34963)
-            nt = len(col["idx"]) // 3
-            total_tris += nt
-            sub_tris += nt
-            m_idx = len(meshes)
-            meshes.append({
-                "name": f"{spec.name}Mesh",
-                "primitives": [{"attributes": {"POSITION": a_pos, "NORMAL": a_nrm}, "indices": a_idx, "mode": 4}],
-            })
-            nd["mesh"] = m_idx
-
-        if spec.children:
-            ch_indices: List[int] = []
-            for ch in spec.children:
-                ci, ct = _emit_node(ch, acc_pts, w_pos)
-                ch_indices.append(ci)
-                sub_tris += ct
-            nd["children"] = ch_indices
-        return node_idx, sub_tris
-
-    root_indices: List[int] = []
-    for rspec in root_specs:
-        pts_list: List[np.ndarray] = []
-        r_idx, r_tris = _emit_node(rspec, pts_list, np.zeros(3, dtype=np.float32))
-        root_indices.append(r_idx)
-        all_pts = np.vstack(pts_list)
-        per_assembly_stats.append((rspec.name, r_tris, all_pts.min(axis=0), all_pts.max(axis=0)))
-
-    gltf_dict = {
-        "asset": {"version": "2.0", "generator": "Krator Tier 4 build_frontier_trailside_setpieces.py"},
-        "scene": 0,
-        "scenes": [{"name": "FrontierTrailsideSetpieces", "nodes": root_indices}],
-        "nodes": nodes,
-        "meshes": meshes,
-        "materials": materials_list,
-        "textures": textures,
-        "images": images,
-        "samplers": samplers,
-        "accessors": accessors,
-        "bufferViews": buffer_views,
-        "buffers": [{"byteLength": byte_offset}],
-    }
-    json_bytes = json.dumps(gltf_dict, separators=(",", ":"), allow_nan=False).encode("utf-8")
-    json_pad = (4 - (len(json_bytes) % 4)) % 4
-    json_chunk = json_bytes + (b" " * json_pad)
-    bin_blob = b"".join(bin_chunks)
-    assert len(bin_blob) == byte_offset
-
-    total_len = 12 + 8 + len(json_chunk) + 8 + len(bin_blob)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_path, "wb") as f:
-        f.write(struct.pack("<III", 0x46546C67, 2, total_len))
-        f.write(struct.pack("<II", len(json_chunk), 0x4E4F534A))
-        f.write(json_chunk)
-        f.write(struct.pack("<II", len(bin_blob), 0x004E4942))
-        f.write(bin_blob)
-
-    return total_tris, total_len, per_assembly_stats
-
-
 def main() -> None:
-    print("=== Building Tier 4 Frontier, Cut, Ardent, Catch/Bowl & Stalker Range Setpieces ===")
-    atlases_jpg = synthesize_frontier_atlases()
+    print("=== Building Tier 4 Frontier, Cut, Ardent, Catch/Bowl & Stalker Range 100%-PBR Setpieces ===")
 
     builders = [
         build_01_jimjam_handu_boundary_and_veil_gnomon(),
@@ -1891,7 +1044,16 @@ def main() -> None:
         build_20_frontier_rangers_last_cairn_and_sill_stones(),
     ]
 
-    total_tris, total_bytes, stats = export_frontier_setpieces_glb(OUT_GLB_PATH, builders, atlases_jpg)
+    total_tris, total_bytes, stats = export_pbr_setpieces_glb(
+        OUT_GLB_PATH,
+        "FrontierTrailsideSetpieces",
+        builders,
+        FRONTIER_MAT_SPECS,
+        "Krator Tier 4 build_frontier_trailside_setpieces.py (100% 3-map PBR)",
+    )
+    gjson = assert_glb_100pct_pbr(OUT_GLB_PATH)
+    n_mats = len(gjson.get("materials", []))
+    n_prims = sum(len(m.get("primitives", [])) for m in gjson.get("meshes", []))
     mib = total_bytes / (1024.0 * 1024.0)
 
     print(f"\n{'#':>2} | {'Root Assembly Name':<42} | {'Tris':>6} | {'Size W x D x H (m)':<22} | {'Y Range (m)':<18}")
@@ -1907,9 +1069,9 @@ def main() -> None:
             failures.append(f"{nm} base y_min={bmin[1]:.3f} deviates from y=0.000 m!")
 
     print("-" * 104)
-    print(f"[GLB] {OUT_GLB_PATH.relative_to(REPO_ROOT).as_posix()} -> {total_tris:,d} total triangles, {mib:.3f} MiB (limit <= 4.000 MiB)")
-    if mib > 4.00:
-        failures.append(f"GLB size {mib:.3f} MiB exceeds 4.00 MiB budget!")
+    print(f"[GLB] {OUT_GLB_PATH.relative_to(REPO_ROOT).as_posix()} -> {total_tris:,d} tris, {n_prims} prims, {n_mats} 3-map PBR mats, {mib:.3f} MiB")
+    if mib > 8.50:
+        failures.append(f"GLB size {mib:.3f} MiB exceeds 8.50 MiB budget!")
     if len(stats) != 20:
         failures.append(f"Expected 20 root assemblies, got {len(stats)}!")
 
@@ -1917,7 +1079,7 @@ def main() -> None:
         for msg in failures:
             print(f"[FAIL] {msg}")
         raise AssertionError("; ".join(failures))
-    print("[OK] All 20 Open-World Frontier Setpiece Assemblies generated cleanly!")
+    print("[OK] All 20 Open-World Frontier Setpiece Assemblies generated & verified 100% 3-map PBR!")
 
 
 if __name__ == "__main__":
