@@ -199,9 +199,8 @@ roasters, the wells and the serais run on. **A year's make is kept**: each turne
 the window's share of its working year)`, so the crews make up the dead heat in the cool months and every census and make
 figure stands. Mantis (34 °C warm month: the hot-floor day without the turn), the uplands and the bands (on their summer
 pastures in the window) do not turn. `test-bowl.js` checks it on the run's own clock, with a negative.
-**A question it raised** (section 11): the tune's `pans` window [300, 90] *contains* `deadheat` [20, 70], so Solta's pans
-are raked by night in their last weeks. That may be right (salt-workers in real heat do rake at night), or the two
-windows may have been meant not to overlap.
+**Ruled** (the owner, 2026-11-29: *"Keep the overlap"*): the tune's `pans` window [300, 90] *contains* `deadheat`
+[20, 70], and that stands, so Solta's pans are raked by night in their last weeks, as salt-workers in real heat do.
 
 **Raids** (`PLAN-RAIDS.md`): *proposed* `orderliness` the Bowl 0.30, Jabal 0.70. BF-05 the Salt-Thirsters (HQ a
 collapsed culvert east of Mantis, a sub-camp at Solta), BF-06 the Glass-Eaters (a sub-camp on the Jabal desert tracks).
@@ -738,7 +737,7 @@ the same treatment for the Catch.
 | **Parabola** | `godot/catch_bowl/parabola/`: the native bench under `parabola.glb`; the muster as an exported `KCAMP.halt` | the bench cut and its cut-and-fill check in GDScript; the cisterns; rockfall in `core/hazard` | **edit 7's other half**: the model already types it an arcology; the Parabola-Stair bore is not yet in `net51.json` (only the "possible" Rift line) | none | **the muster at the flank's foot**, 18 km NNE, rather than on the bench |
 | **Esper** | `core/hamlet` `dasri` row (new) with `IZV`, exported; `godot/catch_bowl/esper/` | the canal as a `core/water` channel and a `core/city` primitive; the culvert | **done 2026-11-29**: moved to 1037,1085 (edit 41, `edit_541_esper.py`; edit 6's rename was already in) | **done**: `px` 1037,1085 | - |
 | **The lanes** | B3's roads | the `trail` way kind (B3) | none | **`trade.solta.arcology` measured at 508 km** (section 9) | - |
-| **Every floor place** | - | the hot-floor schedule as a shared role variant for a presented town | - | **done 2026-11-29**: the outdoor heat turn, `T.heat` | **the `pans` window contains `deadheat`**: keep the overlap (night raking), or move one window |
+| **Every floor place** | - | the hot-floor schedule as a shared role variant for a presented town | - | **done 2026-11-29**: the outdoor heat turn, `T.heat` | ruled 2026-11-29: the `pans` window keeps overlapping `deadheat` (night raking) |
 
 **Common to all of them, for the native trial**: merge this branch into `claude/integration-4` (it carries edit 40 and
 this plan; integration-4 has edit 39 and the Godot region); **`openworld/catch-bowl/tools/export-sim.js`** (new, on

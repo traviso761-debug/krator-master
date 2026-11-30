@@ -76,8 +76,8 @@ T.yearDay0=259;
    while the indoor trades (cloth, tools, coffee) and the wells run on. A year's make is KEPT: the crews make it up in the
    rest of their working year, so every census and make figure above stands. Mantis (34 degC warm month), the uplands
    (Eidolon, Parabola, Esper) and the bands (on their summer pastures in the window) do not turn.
-   NOTE: the `pans` window [300, 90] contains `deadheat` [20, 70], so the pans' last weeks are raked by night; whether the
-   two windows were meant to overlap is a question for the owner (PLAN-BLUEPRINTS.md section 11). */
+   The `pans` window [300, 90] contains `deadheat` [20, 70], so the pans' last weeks are raked by night. KEPT on purpose
+   (the owner, 2026-11-29: "Keep the overlap"). */
 T.heat={k:.4,places:['sa5o6dvjdv','s0zgu7u6yb'],rings:['sa5o6dvjdv'],
  outdoor:['brick','salt','gypsum','grain','dates','figs','hides','meat','dairy','wool','timber']};
 /* THE PLACES. id (the map's pin), name, faction, px, py, people, kind (its diet), wells: [l a day the aquifer gives,
