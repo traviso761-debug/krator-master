@@ -1,0 +1,1361 @@
+extends Node3D
+## Esper's simulation (settlements/esper/PLAN.md section 6, stage E3), on Skywatch's model (godot/skywatch/sw_sim_layer.gd):
+## every record a Dictionary, every change to a stock or a purse booked, poses a pure function of the clock.
+##   places      from the laid lots (godot/data/esper/esper-laid.json): houses with beds, workshops with recipes, shops,
+##               the serais (rentable beds, fodder, water, the caravans' dock), the well and the tanks, the fields, the
+##               gate and wall posts, the refugees' tents
+##   nav         a graph on core/city's streets, the gates, a path round the wall outside it and the two tracks out
+##   citizens    the houses' households (the layout's census) and the lancers, each with a home, a bed, a work place, a
+##               shift, needs (eat, drink, sleep, social, rest), a purse and a pantry shared with the household
+##   economy     goods with a ledger: opening + made + imported - exported - consumed - spoiled - stolen = closing, per good
+##               and for the money, to the hundredth (get_ledger_report)
+##   caravans    camel trains down the north track (Eidolon) and up the valley track (the Bowl), halting at the serai,
+##               trading, leaving; the camels in file at >= 4.8 m (sequential headway, pitfalls 19)
+##   embodiment  krator/sim_crowd.gd's external pool: the citizens outdoors nearest the viewer drawn rigged, the rest not
+##               drawn at all (no placeholder boxes: box_npcs_vis is 0 by construction)
+## The raids (E4) book their take as `stolen` through the same ledger (es_raids section below).
+
+const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+
+const WALK_M_MIN := 72.0          # a citizen's walk, metres a sim minute
+const CAMEL_M_MIN := 54.0
+const CAMEL_GAP := 6.0            # metres between camels in file (headway >= 4.8 m)
+const SLICE_MIN := 2.0            # the sim's step, minutes
+const EMBODY_EVERY := 0.45        # seconds between pool reassignments
+const EMBODY_RADIUS := 105.0
+const NEED_KEYS := ["eat", "drink", "sleep", "social", "rest"]
+const GOODS := ["water", "grain", "bread", "dates", "fodder", "salt", "tea", "cloth", "wool", "hides", "leather", "tools", "timber"]
+const FOOD := ["bread", "dates"]
+const PRICE := {"water": 0.0, "grain": 0.4, "bread": 0.6, "dates": 0.7, "fodder": 0.15, "salt": 0.5, "tea": 3.0, "cloth": 2.2,
+	"wool": 1.2, "hides": 1.0, "leather": 2.6, "tools": 4.0, "timber": 0.5}
+
+## what each kit piece is in the town's life (posts: people working there at once; beds: for the house kinds, from the lot)
+const ROLE := {
+	"vern_market": {"kind": "market", "acts": ["BUY", "SOCIALIZE", "WORK"], "hours": [6, 21], "posts": 6, "outdoor": true, "shop": ["bread", "dates", "grain", "salt", "cloth", "tools", "tea"]},
+	"ds_jabal_souq_row": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 2, "shop": ["cloth", "tea", "salt", "tools"]},
+	"vern_shops": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 2, "shop": ["bread", "dates", "cloth"]},
+	"vern_provisioner": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [6, 20], "posts": 3, "shop": ["grain", "salt", "dates", "tea"]},
+	"vern_bakery": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [3, 14], "posts": 4, "shop": ["bread"], "recipe": {"in": {"grain": 1.0, "water": 0.6}, "out": {"bread": 1.4}, "per_hour": 8.0}},
+	"ds_jabal_brazier": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [6, 18], "posts": 3, "shop": ["tools"], "recipe": {"in": {"timber": 1.0}, "out": {"tools": 0.25}, "per_hour": 1.0}},
+	"vern_smithy": {"kind": "works", "acts": ["WORK"], "hours": [6, 18], "posts": 4, "recipe": {"in": {"timber": 1.0}, "out": {"tools": 0.25}, "per_hour": 1.2}},
+	"vern_weaver": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [6, 19], "posts": 4, "shop": ["cloth"], "recipe": {"in": {"wool": 1.0}, "out": {"cloth": 1.6}, "per_hour": 1.5}},
+	"vern_tannery": {"kind": "works", "acts": ["WORK"], "hours": [5, 15], "posts": 4, "recipe": {"in": {"hides": 1.0, "water": 2.0}, "out": {"leather": 0.8}, "per_hour": 1.4}},
+	"vern_butcher": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [6, 13], "posts": 2, "shop": ["hides"]},
+	"vern_mill": {"kind": "works", "acts": ["WORK"], "hours": [5, 17], "posts": 2},
+	"ds_jabal_spice_khan": {"kind": "shop", "acts": ["BUY", "WORK", "SOCIALIZE"], "hours": [8, 22], "posts": 3, "shop": ["tea", "salt"]},
+	"vern_tavern": {"kind": "tavern", "acts": ["EAT", "DRINK", "SOCIALIZE", "WORK"], "hours": [10, 24], "posts": 4, "shop": ["bread", "tea"]},
+	"ds_jabal_hammam_cistern": {"kind": "bath", "acts": ["RELAX", "DRINK", "WORK"], "hours": [6, 22], "posts": 2},
+	"ds_vil_shade_loggia": {"kind": "shade", "acts": ["SOCIALIZE", "RELAX", "PRAY"], "hours": [0, 24], "posts": 0, "outdoor": true},
+	"ds_vil_saqiya_well": {"kind": "well", "acts": ["DRINK", "WORK"], "hours": [0, 24], "posts": 1, "outdoor": true, "source": "water"},
+	"ds_jabal_caravanserai": {"kind": "serai", "acts": ["SLEEP", "EAT", "DRINK", "WORK", "SOCIALIZE"], "hours": [0, 24], "posts": 6, "rent_beds": 24, "store": true},
+	"vern_caravanserai": {"kind": "serai", "acts": ["SLEEP", "EAT", "DRINK", "WORK"], "hours": [0, 24], "posts": 4, "rent_beds": 16, "store": true},
+	"ds_vil_compound": {"kind": "pens", "acts": ["WORK"], "hours": [5, 20], "posts": 2, "outdoor": true},
+	"vern_pens": {"kind": "pens", "acts": ["WORK"], "hours": [5, 20], "posts": 2, "outdoor": true},
+	"ds_vil_granary": {"kind": "store", "acts": ["WORK"], "hours": [6, 18], "posts": 1, "store": true},
+	"vern_silos": {"kind": "store", "acts": ["WORK"], "hours": [6, 18], "posts": 1, "store": true},
+	"vern_watch_house": {"kind": "guard", "acts": ["WORK"], "hours": [0, 24], "posts": 3},
+	"vern_scribe": {"kind": "works", "acts": ["WORK"], "hours": [8, 18], "posts": 2},
+	"vern_apothecary": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [8, 19], "posts": 2, "shop": ["tea"]},
+	"vern_house_rich_a": {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"], "hours": [0, 24], "posts": 2},
+}
+
+var laid: Dictionary = {}
+var gmeta: Dictionary = {}
+var ground: RefCounted = null
+var town: RefCounted = null
+var crowd: Node3D = null
+
+var places := {}               # id -> place
+var place_ids: Array = []
+var nav_pts := PackedVector2Array()
+var nav_adj: Array = []         # [ [ [j, dist], ... ], ... ]
+var _route_cache := {}
+var citizens: Array = []
+var households: Array = []
+var caravans: Array = []
+var camels_mmi: Array = []      # MultiMeshInstance3D per camel surface
+var ledger := {}
+var money := {"treasury": 0.0, "opening": 0.0, "imported": 0.0, "exported": 0.0, "stolen": 0.0}
+var metrics := {"population": 0, "homeless": 0, "route_failures": 0, "meals": 0, "drinks": 0, "purchases": 0, "work_hours": 0.0,
+	"produced": 0.0, "caravan_arrivals": 0, "caravan_trades": 0, "caravan_departures": 0, "sleepers": 0, "rigged": 0,
+	"outdoor": 0, "embodied_hidden": 0, "box_npcs_vis": 0, "min_camel_sep": 1e9}
+var clock_min := 0.0            # absolute sim minutes (day * 1440 + hour * 60)
+var _acc_embody := 0.0
+var _slot_to_cit := {}
+var _pool_groups := {}          # slot -> group ("town", "caravan", "guard")
+var _last_hour_bucket := -1
+var _last_day_bucket := -1
+var seed := 20261130
+
+
+# ================================================================================================================ setup
+func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour: float, p_crowd: Node3D) -> void:
+	town = p_town
+	ground = p_ground
+	laid = town.get("laid")
+	gmeta = ground.get("meta")
+	crowd = p_crowd
+	var t := Time.get_ticks_msec()
+	_build_nav()
+	_build_nav_grid()
+	metrics["ms_nav"] = Time.get_ticks_msec() - t
+	t = Time.get_ticks_msec()
+	_register_places()
+	_populate()
+	_seed_stocks()
+	reset_ledger()
+	metrics["ms_people"] = Time.get_ticks_msec() - t
+	t = Time.get_ticks_msec()
+	_load_camels()
+	_configure_pool()
+	metrics["ms_camels_pool"] = Time.get_ticks_msec() - t
+	t = Time.get_ticks_msec()
+	clock_min = day * 1440.0 + hour * 60.0
+	_last_hour_bucket = int(clock_min / 60.0)
+	_last_day_bucket = int(clock_min / 1440.0)
+	# warm the town into its hour: every citizen given a task for now
+	for c_v: Variant in citizens:
+		_choose_task(c_v as Dictionary)
+	metrics["ms_warm"] = Time.get_ticks_msec() - t
+	_spawn_due_caravans(true)
+	metrics["population"] = citizens.size()
+
+
+func _h(a: int, b: int, c: int = 0) -> float:
+	var h: int = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791) ^ seed
+	h = (h ^ (h >> 13)) * 1274126177
+	h = h ^ (h >> 16)
+	return float(h & 0xFFFFFF) / float(0xFFFFFF)
+
+
+# ================================================================================================================ navigation
+func _nav_add(p: Vector2) -> int:
+	for i in range(nav_pts.size()):
+		if nav_pts[i].distance_squared_to(p) < 9.0:
+			return i
+	nav_pts.append(p)
+	nav_adj.append([])
+	return nav_pts.size() - 1
+
+
+func _nav_link(a: int, b: int) -> void:
+	if a == b:
+		return
+	var d: float = nav_pts[a].distance_to(nav_pts[b])
+	for e: Array in nav_adj[a]:
+		if int(e[0]) == b:
+			return
+	(nav_adj[a] as Array).append([b, d])
+	(nav_adj[b] as Array).append([a, d])
+
+
+func _nav_line(pts: Array, step: float) -> Array:
+	var ids: Array = []
+	for i in range(pts.size() - 1):
+		var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
+		var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
+		var n: int = maxi(1, int(ceil(a.distance_to(b) / step)))
+		for k in range(n):
+			ids.append(_nav_add(a.lerp(b, float(k) / n)))
+	ids.append(_nav_add(Vector2(float((pts[-1] as Array)[0]), float((pts[-1] as Array)[1]))))
+	for i in range(ids.size() - 1):
+		_nav_link(int(ids[i]), int(ids[i + 1]))
+	return ids
+
+
+var _nav_grid := {}     # 40 m cells -> node ids (built once the graph is done)
+
+
+func _build_nav_grid() -> void:
+	_nav_grid = {}
+	for i in range(nav_pts.size()):
+		var k := Vector2i(int(floor(nav_pts[i].x / 40.0)), int(floor(nav_pts[i].y / 40.0)))
+		if not _nav_grid.has(k):
+			_nav_grid[k] = []
+		(_nav_grid[k] as Array).append(i)
+
+
+func nearest_nav(p: Vector2) -> int:
+	if not _nav_grid.is_empty():
+		var k := Vector2i(int(floor(p.x / 40.0)), int(floor(p.y / 40.0)))
+		for r in range(0, 4):
+			var best_g := -1
+			var bd_g := 1e18
+			for dx in range(-r, r + 1):
+				for dz in range(-r, r + 1):
+					for i: int in _nav_grid.get(k + Vector2i(dx, dz), []):
+						var d: float = nav_pts[i].distance_squared_to(p)
+						if d < bd_g:
+							bd_g = d
+							best_g = i
+			# a hit at ring r is final once ring r+1 cannot be nearer (r * 40 m out)
+			if best_g >= 0 and sqrt(bd_g) <= float(r) * 40.0:
+				return best_g
+	var best := -1
+	var bd := 1e18
+	for i in range(nav_pts.size()):
+		var d: float = nav_pts[i].distance_squared_to(p)
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+
+func _build_nav() -> void:
+	for w_v: Variant in (laid.get("ways", []) as Array):
+		_nav_line((w_v as Dictionary)["pts"], 12.0)
+	# the path round the wall outside it (the field hands' and the guards' way), 14 m out from the wall's line
+	var cen := Vector2(float((laid["centre"] as Array)[0]), float((laid["centre"] as Array)[1]))
+	var ring: Array = []
+	for p_v: Variant in (laid.get("zone", []) as Array):
+		var p := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1]))
+		var q: Vector2 = p + (p - cen).normalized() * 14.0
+		ring.append([q.x, q.y])
+	ring.append(ring[0])
+	var ring_ids := _nav_line(ring, 14.0)
+	# each gate: the avenue's end inside, the ring outside, and the track beyond
+	for g_v: Variant in (laid.get("gates", []) as Array):
+		var g: Dictionary = g_v
+		var gp := Vector2(float(g["x"]), float(g["z"]))
+		var outp: Vector2 = gp + (gp - cen).normalized() * 14.0
+		var gi := _nav_add(gp)
+		_nav_link(gi, nearest_nav_in(gp - (gp - cen).normalized() * 10.0, gi))
+		var oi := _nav_add(outp)
+		_nav_link(gi, oi)
+		var best_r := -1
+		var bdr := 1e18
+		for r_v: Variant in ring_ids:
+			var dd: float = nav_pts[int(r_v)].distance_squared_to(outp)
+			if dd < bdr and int(r_v) != oi:
+				bdr = dd
+				best_r = int(r_v)
+		_nav_link(oi, best_r)
+		g["nav"] = gi
+		g["nav_out"] = oi
+	for t_k: String in (gmeta.get("tracks", {}) as Dictionary).keys():
+		var tr: Array = (gmeta["tracks"] as Dictionary)[t_k]
+		var ids := _nav_line(tr.slice(0, mini(tr.size(), 40)), 40.0)
+		_nav_link(int(ids[0]), nearest_nav_in(nav_pts[int(ids[0])], int(ids[0])))
+
+
+func nearest_nav_in(p: Vector2, not_id: int) -> int:
+	var best := -1
+	var bd := 1e18
+	for i in range(nav_pts.size()):
+		if i == not_id:
+			continue
+		var d: float = nav_pts[i].distance_squared_to(p)
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+
+## A* over the street graph; a route is a polyline of Vector2 from a to b (cached by node pair)
+func find_route(a: Vector2, b: Vector2) -> Array:
+	var na := nearest_nav(a)
+	var nb := nearest_nav(b)
+	var key := na * 100000 + nb
+	var mid: Array = []
+	if _route_cache.has(key):
+		mid = _route_cache[key]
+	else:
+		var open := {na: true}
+		var g := {na: 0.0}
+		var prev := {}
+		var f := {na: nav_pts[na].distance_to(nav_pts[nb])}
+		var found := false
+		var guard := 0
+		while not open.is_empty() and guard < 20000:
+			guard += 1
+			var cur := -1
+			var cf := 1e18
+			for k: int in open.keys():
+				if float(f[k]) < cf:
+					cf = float(f[k])
+					cur = k
+			if cur == nb:
+				found = true
+				break
+			open.erase(cur)
+			for e: Array in nav_adj[cur]:
+				var j: int = int(e[0])
+				var ng: float = float(g[cur]) + float(e[1])
+				if ng < float(g.get(j, 1e18)):
+					g[j] = ng
+					prev[j] = cur
+					f[j] = ng + nav_pts[j].distance_to(nav_pts[nb])
+					open[j] = true
+		if not found:
+			metrics["route_failures"] += 1
+			mid = []
+		else:
+			var path: Array = [nb]
+			while path[-1] != na:
+				path.append(prev[path[-1]])
+			path.reverse()
+			for k in path:
+				mid.append(nav_pts[int(k)])
+		_route_cache[key] = mid
+	var out: Array = [a]
+	out.append_array(mid)
+	out.append(b)
+	return out
+
+
+# ================================================================================================================ places
+func _add_place(id: String, spec: Dictionary) -> Dictionary:
+	var p: Dictionary = {"id": id, "kind": spec.get("kind", "house"), "acts": spec.get("acts", []), "hours": spec.get("hours", [0, 24]),
+		"posts": int(spec.get("posts", 0)), "workers": [], "residents": [], "beds": [], "bed_used": {}, "rent_beds": int(spec.get("rent_beds", 0)),
+		"rented": 0, "outdoor": bool(spec.get("outdoor", false)), "shop": spec.get("shop", []), "recipe": spec.get("recipe", {}),
+		"source": spec.get("source", ""), "store": bool(spec.get("store", false)), "stock": {}, "cash": 0.0, "door": Vector2.ZERO,
+		"centre": Vector2.ZERO, "spots": [], "taken": {}, "key": spec.get("key", "")}
+	places[id] = p
+	place_ids.append(id)
+	return p
+
+
+func _lot_door(L: Dictionary, out_m: float) -> Vector2:
+	var ry: float = float(L.get("ry", 0.0))
+	return Vector2(float(L["x"]) + sin(ry) * (float(L.get("d", 8.0)) * 0.5 + out_m), float(L["z"]) + cos(ry) * (float(L.get("d", 8.0)) * 0.5 + out_m))
+
+
+func _lot_local(L: Dictionary, u: float, v: float) -> Vector2:
+	var ry: float = float(L.get("ry", 0.0))
+	return Vector2(float(L["x"]) + u * cos(ry) + v * sin(ry), float(L["z"]) - u * sin(ry) + v * cos(ry))
+
+
+func _register_places() -> void:
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = L_v
+		var key: String = str(L["key"])
+		var spec: Dictionary = (ROLE.get(key, {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"]}) as Dictionary).duplicate()
+		spec["key"] = key
+		var p := _add_place(str(L["id"]), spec)
+		p["door"] = _lot_door(L, 1.2)
+		p["centre"] = Vector2(float(L["x"]), float(L["z"]))
+		p["lot"] = L
+		var people: int = int(L.get("people", 0))
+		var bw: float = float(L.get("w", 8.0)) * 0.36
+		var bd: float = float(L.get("d", 8.0)) * 0.36
+		# the beds: one a resident (and the serais' rentable ones), laid in rows inside the footprint (the sim's bed spots)
+		var nb: int = people + int(p["rent_beds"])
+		for b in range(nb):
+			var u: float = -bw + 2.0 * bw * fposmod(float(b) * 0.618, 1.0)
+			var v: float = -bd + 2.0 * bd * float(b % 5) / 4.0
+			(p["beds"] as Array).append(_lot_local(L, u, v))
+		# spots: where people stand at work or at leisure (outdoors in the open places, inside otherwise)
+		for s in range(maxi(4, int(p["posts"]) + 4)):
+			var u2: float = (fposmod(float(s) * 0.754, 1.0) - 0.5) * float(L.get("w", 8.0)) * (0.8 if p["outdoor"] else 0.5)
+			var v2: float = (fposmod(float(s) * 0.381, 1.0) - 0.5) * float(L.get("d", 8.0)) * (0.8 if p["outdoor"] else 0.5)
+			(p["spots"] as Array).append(_lot_local(L, u2, v2))
+	# the market square itself, the refugees' tents and the halt, the tanks, the gates' and the towers' posts, the fields
+	var cen := Vector2(float((laid["centre"] as Array)[0]), float((laid["centre"] as Array)[1]))
+	var sq := _add_place("es.square", {"kind": "square", "acts": ["SOCIALIZE", "BUY", "RELAX"], "hours": [0, 24], "outdoor": true})
+	sq["door"] = cen
+	sq["centre"] = cen
+	for s in range(24):
+		var a := TAU * s / 24.0
+		(sq["spots"] as Array).append(cen + Vector2(cos(a), sin(a)) * (10.0 + 12.0 * fposmod(float(s) * 0.37, 1.0)))
+	for e_v: Variant in (laid.get("extras", []) as Array):
+		var e: Dictionary = e_v
+		var ep := Vector2(float(e["x"]), float(e["z"]))
+		match str(e.get("kind", "")):
+			"refugee-tent":
+				var t := _add_place(str(e["id"]), {"kind": "tent", "acts": ["SLEEP", "EAT", "RELAX"], "hours": [0, 24]})
+				t["door"] = ep + Vector2(0, 3)
+				t["centre"] = ep
+				for b in range(int(e.get("people", 5))):
+					(t["beds"] as Array).append(ep + Vector2(-1.6 + 0.8 * b, 0.0))
+				(t["spots"] as Array).append(ep + Vector2(0, 3))
+				t["lot"] = {"key": e.get("key", ""), "people": int(e.get("people", 5))}
+			"tanks":
+				var tk := _add_place("es.tanks", {"kind": "well", "acts": ["DRINK", "WORK"], "hours": [0, 24], "outdoor": true, "source": "water", "posts": 1})
+				tk["door"] = ep + (cen - ep).normalized() * 20.0
+				tk["centre"] = ep
+				(tk["spots"] as Array).append(tk["door"])
+			"halt":
+				var hl := _add_place("es.halt", {"kind": "halt", "acts": ["SLEEP", "EAT"], "hours": [0, 24], "outdoor": true})
+				hl["door"] = ep
+				hl["centre"] = ep
+				for s in range(16):
+					(hl["spots"] as Array).append(ep + Vector2(-14 + 4 * (s % 8), -6 + 12 * int(s / 8)))
+	for g_v: Variant in (laid.get("gates", []) as Array):
+		var g: Dictionary = g_v
+		var gp := Vector2(float(g["x"]), float(g["z"]))
+		var gq := _add_place(str(g["id"]) + ".post", {"kind": "guard", "acts": ["WORK"], "hours": [0, 24], "posts": 2, "outdoor": true})
+		gq["door"] = gp + (cen - gp).normalized() * 6.0
+		gq["centre"] = gp
+		gq["gate"] = g
+		(gq["spots"] as Array).append_array([gp + (cen - gp).normalized() * 5.0 + Vector2(2.4, 0), gp + (cen - gp).normalized() * 5.0 - Vector2(2.4, 0)])
+	var fi := 0
+	for f_v: Variant in (laid.get("fields", []) as Array):
+		var f: Dictionary = f_v
+		var fp := Vector2(float(f["x"]), float(f["z"]))
+		var crop: String = str(f["crop"])
+		var out: Dictionary = {"dates": {"dates": 0.0}, "fodder": {"fodder": 0.0}, "grain": {"grain": 0.0}}[crop]
+		var fd := _add_place(str(f["id"]), {"kind": "field", "acts": ["WORK"], "hours": [5, 18], "posts": 0 if bool(f["burnt"]) else 3, "outdoor": true,
+			"recipe": {"in": {"water": 0.5}, "out": {crop: 1.0}, "per_hour": {"dates": 1.2, "fodder": 4.0, "grain": 1.6}[crop]}})
+		fd["door"] = fp
+		fd["centre"] = fp
+		fd["burnt"] = bool(f["burnt"])
+		for s in range(6):
+			(fd["spots"] as Array).append(fp + Vector2(-12 + 5 * s, -6 + 12 * (s % 2)).rotated(float(f["ry"])))
+		fi += 1
+
+
+# ================================================================================================================ people
+const PEOPLE_TOWN := [["dasri", "peasant"], ["dasri", "town"], ["dasri", "peasant"], ["izani", "peasant"], ["izani", "trade"], ["dasri", "aquifer_warden"]]
+
+
+func _populate() -> void:
+	var work_ids: Array = []
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if int(p["posts"]) > 0 and str(p["kind"]) not in ["guard"]:
+			for k in range(int(p["posts"])):
+				work_ids.append(id)
+	var wi := 0
+	var ci := 0
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if not p.has("lot"):
+			continue
+		var n: int = int((p["lot"] as Dictionary).get("people", 0))
+		if n <= 0 or (p["beds"] as Array).is_empty():
+			continue
+		var hh: Dictionary = {"id": "hh.%d" % households.size(), "home": id, "members": [], "pantry": {"bread": 6.0, "dates": 6.0, "water": 20.0},
+			"purse": 30.0 + 50.0 * _h(ci, 7), "surname": ["al-Qaṣṣ", "Bin Ruḥ", "Getmas", "al-Bīr", "Wardi", "Saqqa", "Holdan", "al-Nakhl"][households.size() % 8]}
+		households.append(hh)
+		for k in range(n):
+			var age := "child" if k >= 2 and _h(ci, 1) < 0.42 else ("elder" if k >= 2 and _h(ci, 2) < 0.18 else "adult")
+			var ppl: Array = PEOPLE_TOWN[ci % PEOPLE_TOWN.size()] if str(p["key"]).begins_with("ds_") or str(p["kind"]) == "tent" else (["izani", "peasant"] if _h(ci, 3) < 0.5 else ["izani", "trade"])
+			var c := _new_citizen(ci, id, hh, k, age, ppl)
+			if age == "adult" and wi < work_ids.size():
+				c["work"] = work_ids[wi]
+				(places[work_ids[wi]]["workers"] as Array).append(c["id"])
+				wi += 1
+			elif age == "adult":
+				# every other adult works the fields (the town's first trade), or stands watch (the militia: one in eight)
+				if _h(ci, 4) < 0.125:
+					c["work"] = _guard_post(ci)
+					c["role"] = "militia"
+				else:
+					c["work"] = _field_for(ci)
+					c["role"] = "farmer"
+				if str(c["work"]) != "":
+					(places[c["work"]]["workers"] as Array).append(c["id"])
+			citizens.append(c)
+			(hh["members"] as Array).append(c["id"])
+			ci += 1
+	# the lancers: twenty of Iziz's, quartered in the khan, on the gates and the wall by watches
+	var khan_id := ""
+	for id: String in place_ids:
+		if str((places[id] as Dictionary)["key"]) == "vern_caravanserai":
+			khan_id = id
+	if khan_id != "":
+		var hh2 := {"id": "hh.lancers", "home": khan_id, "members": [], "pantry": {"bread": 40.0, "dates": 20.0, "water": 60.0}, "purse": 400.0, "surname": "of the Eidolon cohort"}
+		households.append(hh2)
+		# their cots: a barrack row along the khan's back range (the khan's own rentable beds stay for travellers)
+		var kL: Dictionary = (places[khan_id] as Dictionary)["lot"]
+		var kb: Array = (places[khan_id] as Dictionary)["beds"]
+		var kn: int = ((places[khan_id] as Dictionary)["residents"] as Array).size()
+		while kb.size() < kn + 20 + int((places[khan_id] as Dictionary)["rent_beds"]):
+			var b: int = kb.size() - kn
+			kb.append(_lot_local(kL, (float(b % 10) / 9.0 - 0.5) * float(kL.get("w", 12.0)) * 0.7, -float(kL.get("d", 12.0)) * (0.30 if b < 10 else 0.18)))
+		for k in range(20):
+			var c2 := _new_citizen(ci, khan_id, hh2, k, "adult", ["izani", "legionary"])
+			c2["role"] = "lancer"
+			c2["group"] = "guard"
+			c2["work"] = _guard_post(ci + k)
+			c2["shift"] = "night" if k % 2 == 1 else "day"
+			citizens.append(c2)
+			(hh2["members"] as Array).append(c2["id"])
+			ci += 1
+	metrics["households"] = households.size()
+
+
+func _new_citizen(ci: int, home: String, hh: Dictionary, k: int, age: String, ppl: Array) -> Dictionary:
+	var p: Dictionary = places[home]
+	var bed_i: int = (p["residents"] as Array).size()
+	var beds: Array = p["beds"]
+	var c := {"id": "es.cit.%d" % ci, "home": home, "hh": hh["id"], "bed": beds[bed_i % beds.size()] if not beds.is_empty() else p["centre"],
+		"age": age, "people": ppl[0], "tier": ppl[1], "body": "mpfb_male" if _h(ci, 9) < 0.5 else "mpfb_female", "role": "household",
+		"group": "town", "work": "", "shift": "early" if _h(ci, 5) < 0.6 else "late", "needs": {"eat": 0.7, "drink": 0.7, "sleep": 0.6, "social": 0.6, "rest": 0.7},
+		"act": "IDLE", "place": home, "spot": p["door"], "pos": p["door"], "path": [], "t0": 0.0, "t1": 0.0, "task_end": 0.0,
+		"name": "", "purse": 2.0 + 6.0 * _h(ci, 6), "seed": ci}
+	(p["residents"] as Array).append(c["id"])
+	if bed_i >= beds.size():
+		metrics["homeless"] += 1
+	return c
+
+
+func _guard_post(i: int) -> String:
+	var posts: Array = []
+	for id: String in place_ids:
+		if str((places[id] as Dictionary)["kind"]) == "guard":
+			posts.append(id)
+	return posts[i % posts.size()] if not posts.is_empty() else ""
+
+
+func _field_for(i: int) -> String:
+	var fs: Array = []
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if str(p["kind"]) == "field" and not bool(p.get("burnt", false)):
+			fs.append(id)
+	return fs[i % fs.size()] if not fs.is_empty() else ""
+
+
+# ================================================================================================================ the day
+func _hour_of(t: float) -> float:
+	return fposmod(t / 60.0, 24.0)
+
+
+func _in_window(h: float, w: Array) -> bool:
+	return h >= float(w[0]) and h < float(w[1])
+
+
+func _work_window(c: Dictionary) -> Array:
+	var role: String = str(c["role"])
+	if role == "lancer" or role == "militia":
+		return [6.0, 18.0] if str(c.get("shift", "day")) != "night" else [18.0, 30.0]
+	if role == "farmer":
+		return [5.0, 11.0] if _hour_of(clock_min) < 13.0 else [15.0, 18.0]
+	var w: Array = (places[c["work"]] as Dictionary)["hours"] if str(c["work"]) != "" else [8, 17]
+	if str(c["shift"]) == "early":
+		return [float(w[0]), minf(float(w[0]) + 6.0, 13.0)] if _hour_of(clock_min) < 13.5 else [16.0, minf(float(w[1]), 20.0)]
+	return [maxf(float(w[0]), 9.0), 13.0] if _hour_of(clock_min) < 13.5 else [16.0, float(w[1])]
+
+
+func _choose_task(c: Dictionary) -> void:
+	var h := _hour_of(clock_min)
+	var n: Dictionary = c["needs"]
+	var hh: Dictionary = _hh(c)
+	var night: bool = h >= 22.0 or h < 4.5
+	var dest := ""
+	var act := "IDLE"
+	var dur := 30.0
+	var role: String = str(c["role"])
+	var on_watch: bool = (role == "lancer" or role == "militia") and str(c.get("shift", "day")) == "night" and (h >= 18.0 or h < 6.0)
+	if night and not on_watch:
+		dest = str(c["home"])
+		act = "SLEEP"
+		dur = minf(60.0 * (fposmod(5.0 - h, 24.0)) + 10.0, 420.0)
+	elif float(n["drink"]) < 0.35:
+		dest = _nearest_with("DRINK", c["pos"])
+		act = "DRINK"
+		dur = 6.0
+	elif float(n["eat"]) < 0.35:
+		dest = str(c["home"])
+		act = "EAT"
+		dur = 25.0
+		var pantry: Dictionary = hh["pantry"]
+		if float(pantry.get("bread", 0.0)) + float(pantry.get("dates", 0.0)) < 1.0:
+			dest = _nearest_with("BUY", c["pos"])
+			act = "BUY"
+			dur = 12.0
+	elif str(c["age"]) == "adult" and str(c["work"]) != "" and (_in_window(h, _work_window(c)) or (on_watch)):
+		dest = str(c["work"])
+		act = "WORK"
+		dur = 60.0
+	elif h >= 12.0 and h < 15.0 and float(n["rest"]) < 0.8:
+		dest = str(c["home"])
+		act = "REST"   # the long midday indoors
+		dur = 45.0
+	elif float(n["social"]) < 0.45:
+		dest = "es.square" if _h(int(c["seed"]), int(clock_min / 60.0)) < 0.55 else _nearest_with("SOCIALIZE", c["pos"])
+		act = "SOCIALIZE"
+		dur = 35.0
+	elif str(c["age"]) == "child" and h >= 7.0 and h < 18.0:
+		dest = "es.square"
+		act = "PLAY"
+		dur = 40.0
+	else:
+		dest = str(c["home"])
+		act = "RELAX"
+		dur = 40.0
+	if dest == "" or not places.has(dest):
+		dest = str(c["home"])
+	_assign(c, dest, act, dur)
+
+
+func _hh(c: Dictionary) -> Dictionary:
+	for hh_v: Variant in households:
+		if str((hh_v as Dictionary)["id"]) == str(c["hh"]):
+			return hh_v
+	return households[0]
+
+
+func _nearest_with(act: String, from: Vector2) -> String:
+	var best := ""
+	var bd := 1e18
+	var h := _hour_of(clock_min)
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if not (p["acts"] as Array).has(act) or not _in_window(h, p["hours"]):
+			continue
+		var d: float = (p["door"] as Vector2).distance_squared_to(from)
+		if d < bd:
+			bd = d
+			best = id
+	return best
+
+
+func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:
+	var p: Dictionary = places[dest]
+	# release the standing slot held at the last place, then take the lowest free one here: slot i stands at spot i % n, the
+	# later rounds in rings round it (1.1 m a ring), so no two people at a place share a spot
+	var prev: Dictionary = places.get(str(c["place"]), {})
+	if not prev.is_empty() and c.has("slot"):
+		(prev["taken"] as Dictionary).erase(int(c["slot"]))
+	c.erase("slot")
+	var target: Vector2
+	if act == "SLEEP" or act == "REST":
+		target = c["bed"]
+	elif (p["spots"] as Array).size() > 0:
+		var taken: Dictionary = p["taken"]
+		var sp: Array = p["spots"]
+		var si := 0
+		while true:
+			if not taken.has(si):
+				var ring: int = si / sp.size()
+				var ang: float = float(si) * 2.39996
+				target = (sp[si % sp.size()] as Vector2) + (Vector2(cos(ang), sin(ang)) * 1.1 * float(ring) if ring > 0 else Vector2.ZERO)
+				if not _stand_clash(target, str(c["id"])) or si > 400:
+					break
+			si += 1
+		taken[si] = c["id"]
+		c["slot"] = si
+	else:
+		target = p["door"]
+	var from: Vector2 = c["spot"]
+	var path: Array = [from, target] if str(c["place"]) == dest else find_route(from, p["door"] if not bool(p["outdoor"]) else target)
+	if str(c["place"]) != dest and not bool(p["outdoor"]):
+		path.append(target)
+	var L := 0.0
+	for i in range(path.size() - 1):
+		L += (path[i] as Vector2).distance_to(path[i + 1])
+	c["path"] = path
+	c["path_len"] = L
+	c["t0"] = clock_min
+	c["t1"] = clock_min + L / WALK_M_MIN
+	c["task_end"] = float(c["t1"]) + dur
+	c["act"] = act
+	c["place"] = dest
+	_stand_release(c)
+	c["spot"] = target
+	c["pos"] = target
+	if c.has("slot"):
+		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
+		if not _stand.has(key):
+			_stand[key] = {}
+		(_stand[key] as Dictionary)[c["id"]] = target
+		c["stand_key"] = key
+
+
+## the town-wide standing grid (0.7 m cells): every slot-holder's spot, so two places' spots never put two people in one
+var _stand := {}
+
+
+func _stand_clash(q: Vector2, cid: String) -> bool:
+	var key := Vector2i(int(floor(q.x / 0.7)), int(floor(q.y / 0.7)))
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var cell: Dictionary = _stand.get(key + Vector2i(dx, dz), {})
+			for o: String in cell.keys():
+				if o != cid and (cell[o] as Vector2).distance_to(q) < 0.7:
+					return true
+	return false
+
+
+func _stand_release(c: Dictionary) -> void:
+	if c.has("stand_key"):
+		var cell: Dictionary = _stand.get(c["stand_key"], {})
+		cell.erase(c["id"])
+		c.erase("stand_key")
+
+
+## people standing outdoors closer than `r` to another (Skywatch's no-overlap rule for the embodied crowd; must be 0)
+func stacked_pairs(r: float = 0.6) -> int:
+	var grid := {}
+	var n := 0
+	for c_v: Variant in citizens:
+		var cp := citizen_pos(c_v as Dictionary)
+		if not bool(cp["outdoor"]) or bool(cp["moving"]):
+			continue
+		var q: Vector2 = cp["pos"]
+		var key := Vector2i(int(floor(q.x / r)), int(floor(q.y / r)))
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for o: Variant in grid.get(key + Vector2i(dx, dz), []):
+					if (o as Vector2).distance_to(q) < r:
+						n += 1
+		if not grid.has(key):
+			grid[key] = []
+		(grid[key] as Array).append(q)
+	return n
+
+
+func _complete(c: Dictionary) -> void:
+	var act: String = str(c["act"])
+	var n: Dictionary = c["needs"]
+	var hh := _hh(c)
+	var pantry: Dictionary = hh["pantry"]
+	match act:
+		"EAT":
+			for g: String in FOOD:
+				if float(pantry.get(g, 0.0)) >= 0.5:
+					pantry[g] = float(pantry[g]) - 0.5
+					_book("consumed", g, 0.5)
+					n["eat"] = 1.0
+					metrics["meals"] += 1
+					break
+		"DRINK":
+			pantry["water"] = maxf(0.0, float(pantry.get("water", 0.0)))
+			_book("made", "water", 1.0)
+			_book("consumed", "water", 1.0)
+			n["drink"] = 1.0
+			metrics["drinks"] += 1
+		"BUY":
+			_buy(c, hh)
+		"WORK":
+			metrics["work_hours"] += (float(c["task_end"]) - float(c["t1"])) / 60.0
+		"SLEEP", "REST", "RELAX":
+			n["sleep"] = minf(1.0, float(n["sleep"]) + 0.6)
+			n["rest"] = 1.0
+		"SOCIALIZE", "PLAY":
+			n["social"] = 1.0
+	_choose_task(c)
+
+
+func _buy(c: Dictionary, hh: Dictionary) -> void:
+	var p: Dictionary = places[c["place"]]
+	var stock: Dictionary = p["stock"]
+	for g: String in FOOD:
+		if not (p["shop"] as Array).has(g):
+			continue
+		var q: float = minf(4.0, float(stock.get(g, 0.0)))
+		var cost: float = q * float(PRICE[g])
+		if q > 0.0 and float(hh["purse"]) >= cost:
+			stock[g] = float(stock[g]) - q
+			(hh["pantry"] as Dictionary)[g] = float((hh["pantry"] as Dictionary).get(g, 0.0)) + q
+			hh["purse"] = float(hh["purse"]) - cost
+			p["cash"] = float(p["cash"]) + cost
+			metrics["purchases"] += 1
+			return
+
+
+# ================================================================================================================ economy
+func _book(col: String, g: String, q: float) -> void:
+	if not ledger.has(g):
+		ledger[g] = {"opening": 0.0, "made": 0.0, "imported": 0.0, "exported": 0.0, "consumed": 0.0, "spoiled": 0.0, "stolen": 0.0}
+	(ledger[g] as Dictionary)[col] = float((ledger[g] as Dictionary)[col]) + q
+
+
+func _holdings() -> Dictionary:
+	var out := {}
+	for g: String in GOODS:
+		out[g] = 0.0
+	for id: String in place_ids:
+		for g: String in ((places[id] as Dictionary)["stock"] as Dictionary).keys():
+			out[g] = float(out.get(g, 0.0)) + float(((places[id] as Dictionary)["stock"] as Dictionary)[g])
+	for hh_v: Variant in households:
+		for g: String in ((hh_v as Dictionary)["pantry"] as Dictionary).keys():
+			out[g] = float(out.get(g, 0.0)) + float(((hh_v as Dictionary)["pantry"] as Dictionary)[g])
+	for cv_v: Variant in caravans:
+		if str((cv_v as Dictionary)["state"]) != "here":
+			continue   # a train on the road is outside the town's books: it comes in as imported, leaves as exported
+		for g: String in ((cv_v as Dictionary)["cargo"] as Dictionary).keys():
+			out[g] = float(out.get(g, 0.0)) + float(((cv_v as Dictionary)["cargo"] as Dictionary)[g])
+	return out
+
+
+func _money_total() -> float:
+	var m: float = float(money["treasury"])
+	for id: String in place_ids:
+		m += float((places[id] as Dictionary)["cash"])
+	for hh_v: Variant in households:
+		m += float((hh_v as Dictionary)["purse"])
+	for cv_v: Variant in caravans:
+		if str((cv_v as Dictionary)["state"]) == "here":
+			m += float((cv_v as Dictionary)["purse"])
+	return m
+
+
+func _seed_stocks() -> void:
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		var st: Dictionary = p["stock"]
+		for g: String in (p["shop"] as Array):
+			st[g] = 40.0
+		var rc: Dictionary = p["recipe"]
+		if not rc.is_empty():
+			for g: String in (rc["in"] as Dictionary).keys():
+				st[g] = float(st.get(g, 0.0)) + 30.0
+		if bool(p["store"]):
+			for g: String in ["grain", "dates", "fodder", "salt", "timber", "wool", "hides"]:
+				st[g] = float(st.get(g, 0.0)) + 120.0
+		p["cash"] = 60.0
+	money["treasury"] = 800.0
+
+
+func reset_ledger() -> void:
+	ledger = {}
+	var h := _holdings()
+	for g: String in h.keys():
+		_book("opening", g, float(h[g]))
+	money["opening"] = _money_total()
+	money["imported"] = 0.0
+	money["exported"] = 0.0
+	money["stolen"] = 0.0
+
+
+## the town's books: every good's residual (closing - (opening + made + imported - exported - consumed - spoiled - stolen)), and
+## the money's; `ok` when both are under a hundredth (Skywatch's rule)
+func get_ledger_report() -> Dictionary:
+	var h := _holdings()
+	var worst := 0.0
+	var rows := {}
+	for g: String in ledger.keys():
+		var L: Dictionary = ledger[g]
+		var expect: float = float(L["opening"]) + float(L["made"]) + float(L["imported"]) - float(L["exported"]) - float(L["consumed"]) - float(L["spoiled"]) - float(L["stolen"])
+		var res: float = float(h.get(g, 0.0)) - expect
+		rows[g] = {"closing": h.get(g, 0.0), "made": L["made"], "consumed": L["consumed"], "imported": L["imported"], "exported": L["exported"], "stolen": L["stolen"], "residual": res}
+		worst = maxf(worst, absf(res))
+	var mres: float = _money_total() - (float(money["opening"]) + float(money["imported"]) - float(money["exported"]) - float(money["stolen"]))
+	return {"max_abs_residual": worst, "money_residual": mres, "ok": worst < 0.01 and absf(mres) < 0.01, "goods": rows}
+
+
+## the hour's work: the recipes run for the workers present (outdoor work turns to the cool hours in the heat), the wages
+func _produce_hour() -> void:
+	var h := _hour_of(clock_min)
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		var rc: Dictionary = p["recipe"]
+		if rc.is_empty() or bool(p.get("burnt", false)):
+			continue
+		var present := 0
+		for cid: Variant in (p["workers"] as Array):
+			var c: Dictionary = _cit(str(cid))
+			if not c.is_empty() and str(c["act"]) == "WORK" and str(c["place"]) == id and clock_min >= float(c["t1"]):
+				present += 1
+		if present == 0:
+			continue
+		var batches: float = float(rc["per_hour"]) * minf(1.0, float(present) / maxf(1.0, float(p["posts"])))
+		var st: Dictionary = p["stock"]
+		for g: String in (rc["in"] as Dictionary).keys():
+			var need: float = float((rc["in"] as Dictionary)[g]) * batches
+			if g == "water":
+				_book("made", "water", need)     # the leat and the well: drawn as it is used
+				_book("consumed", "water", need)
+				continue
+			if float(st.get(g, 0.0)) < need:
+				batches = batches * float(st.get(g, 0.0)) / need
+		if batches <= 0.0:
+			continue
+		for g: String in (rc["in"] as Dictionary).keys():
+			if g == "water":
+				continue
+			var q: float = float((rc["in"] as Dictionary)[g]) * batches
+			st[g] = float(st[g]) - q
+			_book("consumed", g, q)
+		for g: String in (rc["out"] as Dictionary).keys():
+			var q2: float = float((rc["out"] as Dictionary)[g]) * batches
+			if str(p["kind"]) == "field":
+				# the crop goes straight to the granary (the fields have no store of their own)
+				var store := _store_for(g)
+				if store.is_empty():
+					continue
+				(store["stock"] as Dictionary)[g] = float((store["stock"] as Dictionary).get(g, 0.0)) + q2
+			else:
+				st[g] = float(st.get(g, 0.0)) + q2
+			_book("made", g, q2)
+			metrics["produced"] += q2
+	# restock: the shops draw what they sell from the stores (paid from their cash to the treasury)
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		for g: String in (p["shop"] as Array):
+			if float((p["stock"] as Dictionary).get(g, 0.0)) < 15.0:
+				var src := _store_for(g)
+				if src.is_empty() or src == p:
+					continue
+				var q: float = minf(20.0, float((src["stock"] as Dictionary).get(g, 0.0)))
+				var cost: float = q * float(PRICE[g]) * 0.8
+				if q > 0.0 and float(p["cash"]) >= cost:
+					(src["stock"] as Dictionary)[g] = float((src["stock"] as Dictionary)[g]) - q
+					(p["stock"] as Dictionary)[g] = float((p["stock"] as Dictionary).get(g, 0.0)) + q
+					p["cash"] = float(p["cash"]) - cost
+					money["treasury"] = float(money["treasury"]) + cost
+
+
+func _store_for(g: String) -> Dictionary:
+	var best: Dictionary = {}
+	var bq := -1.0
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if bool(p["store"]) and float((p["stock"] as Dictionary).get(g, 0.0)) > bq:
+			bq = float((p["stock"] as Dictionary).get(g, 0.0))
+			best = p
+	if best.is_empty():
+		for id: String in place_ids:
+			var p: Dictionary = places[id]
+			if bool(p["store"]):
+				return p
+	return best
+
+
+## the day's end: wages from the treasury (each worker's house a day's pay), the households' purses back into the market
+func _end_of_day() -> void:
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		if str(c["work"]) == "" or str(c["age"]) != "adult":
+			continue
+		var pay: float = 1.2 if str(c["role"]) != "lancer" else 2.0
+		var hh := _hh(c)
+		if str(c["role"]) == "lancer":
+			continue   # the Empire pays its lancers, not the town (their purse came with them)
+		if float(money["treasury"]) >= pay:
+			money["treasury"] = float(money["treasury"]) - pay
+			hh["purse"] = float(hh["purse"]) + pay
+	# the shops pay their takings into the treasury beyond a float of 40 (the reeve's market dues and the stores' price)
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if float(p["cash"]) > 40.0:
+			money["treasury"] = float(money["treasury"]) + float(p["cash"]) - 40.0
+			p["cash"] = 40.0
+
+
+func _cit(id: String) -> Dictionary:
+	var i: int = int(id.get_slice(".", 2)) if id.begins_with("es.cit.") else -1
+	if i >= 0 and i < citizens.size() and str((citizens[i] as Dictionary)["id"]) == id:
+		return citizens[i]
+	return {}
+
+
+# ================================================================================================================ caravans
+const CARAVAN_KINDS := [
+	{"from": "north", "name": "an Izani train from Eidolon", "cargo": {"tools": 18.0, "cloth": 30.0, "tea": 14.0, "timber": 40.0}, "buys": ["dates", "leather", "hides"]},
+	{"from": "valley", "name": "a Train of Jabal string up from the Bowl", "cargo": {"salt": 60.0, "tea": 10.0, "wool": 50.0, "grain": 80.0}, "buys": ["dates", "fodder", "cloth"]}]
+
+
+func _track_route(which: String, inward: bool) -> Array:
+	var tr: Array = (gmeta.get("tracks", {}) as Dictionary).get(which, [])
+	var pts: Array = []
+	for i in range(mini(tr.size(), 40)):
+		pts.append(Vector2(float((tr[i] as Array)[0]), float((tr[i] as Array)[1])))
+	if inward:
+		pts.reverse()
+	return pts
+
+
+func _serai() -> Dictionary:
+	for id: String in place_ids:
+		if str((places[id] as Dictionary)["key"]) == "ds_jabal_caravanserai":
+			return places[id]
+	return {}
+
+
+func _spawn_due_caravans(initial: bool) -> void:
+	var day: int = int(clock_min / 1440.0)
+	for k in range(2):
+		var id := "es.caravan.%d.%d" % [day, k]
+		var exists := false
+		for cv_v: Variant in caravans:
+			if str((cv_v as Dictionary)["id"]) == id:
+				exists = true
+		if exists:
+			continue
+		var arrive_h: float = 9.0 + 6.0 * _h(day, k, 11) if k == 0 else 15.0 + 3.0 * _h(day, k, 12)
+		var t_arr: float = float(day) * 1440.0 + arrive_h * 60.0
+		var spec: Dictionary = CARAVAN_KINDS[k]
+		var serai := _serai()
+		if serai.is_empty():
+			return
+		var in_route: Array = _track_route(str(spec["from"]), true)
+		var town_route := find_route(in_route[-1] if not in_route.is_empty() else serai["door"], serai["door"])
+		var route: Array = in_route.duplicate()
+		route.append_array(town_route.slice(1))
+		var L := 0.0
+		for i in range(route.size() - 1):
+			L += (route[i] as Vector2).distance_to(route[i + 1])
+		var t_start: float = t_arr - L / CAMEL_M_MIN
+		if initial and t_start > clock_min + 600.0:
+			continue
+		var n: int = 8 + int(8.0 * _h(day, k, 13))
+		var cv := {"id": id, "name": spec["name"], "from": spec["from"], "camels": n, "drovers": 3 + int(n / 5), "cargo": (spec["cargo"] as Dictionary).duplicate(),
+			"buys": spec["buys"], "purse": 300.0 + 200.0 * _h(day, k, 14), "route": route, "route_len": L, "t_start": t_start, "t_arrive": t_arr,
+			"t_leave": t_arr + 60.0 * (10.0 + 6.0 * _h(day, k, 15)), "state": "coming", "traded": false}
+		# what it brings and its purse come into the town's books as it arrives (imported then), not before
+		caravans.append(cv)
+
+
+func _caravan_pose(cv: Dictionary, k_camel: int, t: float) -> Dictionary:
+	## where camel k of a train is at time t (the lead at the head, each behind by CAMEL_GAP along the route)
+	var state: String = str(cv["state"])
+	var route: Array = cv["route"]
+	var L: float = float(cv["route_len"])
+	var s: float
+	if t < float(cv["t_arrive"]):
+		s = (t - float(cv["t_start"])) * CAMEL_M_MIN
+	elif t < float(cv["t_leave"]):
+		s = L
+	else:
+		s = L - (t - float(cv["t_leave"])) * CAMEL_M_MIN   # back out the way it came
+	var back: bool = t >= float(cv["t_leave"])
+	var sk: float = s - float(k_camel) * CAMEL_GAP * (-1.0 if back else 1.0)
+	if t >= float(cv["t_arrive"]) and t < float(cv["t_leave"]):
+		# couched in the serai's yard and the halt beyond the gate, in rows
+		var serai := _serai()
+		var halt: Dictionary = places.get("es.halt", serai)
+		var hp: Vector2 = halt["centre"]
+		var row: int = k_camel / 8
+		var col: int = k_camel % 8
+		return {"pos": hp + Vector2(-17.5 + col * 5.0, -8.0 + row * 5.6), "yaw": 0.0, "moving": false, "on": true}
+	if sk < 0.0 or sk > L:
+		return {"on": false}
+	var acc := 0.0
+	for i in range(route.size() - 1):
+		var a: Vector2 = route[i]
+		var b: Vector2 = route[i + 1]
+		var sl: float = a.distance_to(b)
+		if acc + sl >= sk:
+			var p: Vector2 = a.lerp(b, (sk - acc) / maxf(sl, 1e-6))
+			var d: Vector2 = (b - a).normalized() * (-1.0 if back else 1.0)
+			return {"pos": p, "yaw": atan2(d.x, d.y), "moving": true, "on": true}
+		acc += sl
+	return {"on": false}
+
+
+func _tick_caravans() -> void:
+	for cv_v: Variant in caravans:
+		var cv: Dictionary = cv_v
+		if str(cv["state"]) == "coming" and clock_min >= float(cv["t_arrive"]):
+			cv["state"] = "here"
+			metrics["caravan_arrivals"] += 1
+			for g: String in (cv["cargo"] as Dictionary).keys():
+				_book("imported", g, float((cv["cargo"] as Dictionary)[g]))
+			money["imported"] = float(money["imported"]) + float(cv["purse"])
+			_trade(cv)
+		elif str(cv["state"]) == "here" and clock_min >= float(cv["t_leave"]):
+			cv["state"] = "gone"
+			metrics["caravan_departures"] += 1
+			for g: String in (cv["cargo"] as Dictionary).keys():
+				_book("exported", g, float((cv["cargo"] as Dictionary)[g]))
+			money["exported"] = float(money["exported"]) + float(cv["purse"])
+			cv["cargo"] = {}
+			cv["purse"] = 0.0
+	# the trains that have left and are off the route are dropped (their books are closed above)
+	var keep: Array = []
+	for cv_v: Variant in caravans:
+		var cv: Dictionary = cv_v
+		if str(cv["state"]) == "gone" and clock_min > float(cv["t_leave"]) + float(cv["route_len"]) / CAMEL_M_MIN + 30.0:
+			continue
+		keep.append(cv)
+	caravans = keep
+
+
+## at the serai: the train sells its cargo into the serai's store (paid by the treasury), buys what it came for, rents beds and
+## fodder; every unit and coin moved between two books, so the ledger closes
+func _trade(cv: Dictionary) -> void:
+	var serai := _serai()
+	var st: Dictionary = serai["stock"]
+	for g: String in (cv["cargo"] as Dictionary).keys():
+		var q: float = float((cv["cargo"] as Dictionary)[g])
+		var pay: float = q * float(PRICE[g]) * 0.85
+		if float(money["treasury"]) < pay:
+			q = q * float(money["treasury"]) / maxf(pay, 1e-6)
+			pay = float(money["treasury"])
+		(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary)[g]) - q
+		st[g] = float(st.get(g, 0.0)) + q
+		money["treasury"] = float(money["treasury"]) - pay
+		cv["purse"] = float(cv["purse"]) + pay
+	for g: String in (cv["buys"] as Array):
+		var src := _store_for(g)
+		if src.is_empty():
+			continue
+		var avail: float = float((src["stock"] as Dictionary).get(g, 0.0)) * 0.5
+		var q2: float = minf(avail, float(cv["purse"]) / maxf(float(PRICE[g]) * 1.1, 0.01) * 0.4)
+		if q2 <= 0.0:
+			continue
+		var cost: float = q2 * float(PRICE[g]) * 1.1
+		(src["stock"] as Dictionary)[g] = float((src["stock"] as Dictionary)[g]) - q2
+		(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary).get(g, 0.0)) + q2
+		cv["purse"] = float(cv["purse"]) - cost
+		money["treasury"] = float(money["treasury"]) + cost
+	var rent: float = 0.4 * float(cv["drovers"]) + 0.05 * float(cv["camels"])
+	cv["purse"] = float(cv["purse"]) - rent
+	serai["cash"] = float(serai["cash"]) + rent
+	cv["traded"] = true
+	metrics["caravan_trades"] += 1
+
+
+# ================================================================================================================ the clock
+func jump_to(day: float, hour: float) -> void:
+	var t := day * 1440.0 + hour * 60.0
+	if t < clock_min:
+		clock_min = t
+		for c_v: Variant in citizens:
+			_choose_task(c_v as Dictionary)
+		return
+	step_minutes(t - clock_min)
+
+
+func step_minutes(m: float) -> void:
+	var left := m
+	while left > 1e-6:
+		var dtm: float = minf(SLICE_MIN, left)
+		_slice(dtm)
+		left -= dtm
+
+
+func _slice(dtm: float) -> void:
+	clock_min += dtm
+	var decay := {"eat": 1.0 / 420.0, "drink": 1.0 / 260.0, "sleep": 1.0 / 1080.0, "social": 1.0 / 600.0, "rest": 1.0 / 500.0}
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		var n: Dictionary = c["needs"]
+		for k: String in NEED_KEYS:
+			n[k] = maxf(0.0, float(n[k]) - float(decay[k]) * dtm)
+		if clock_min >= float(c["task_end"]):
+			_complete(c)
+	var hb := int(clock_min / 60.0)
+	if hb != _last_hour_bucket:
+		_last_hour_bucket = hb
+		_produce_hour()
+		_spawn_due_caravans(false)
+	var db := int(clock_min / 1440.0)
+	if db != _last_day_bucket:
+		_last_day_bucket = db
+		_end_of_day()
+	_tick_caravans()
+
+
+func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void:
+	var target: float = day * 1440.0 + hour * 60.0
+	if target - clock_min > 720.0 or target < clock_min - 1.0:
+		jump_to(day, hour)
+	elif target > clock_min:
+		step_minutes(target - clock_min)
+	_acc_embody += dt
+	_update_embodiment(viewer_pos, dt, _acc_embody >= EMBODY_EVERY)
+	if _acc_embody >= EMBODY_EVERY:
+		_acc_embody = 0.0
+
+
+# ================================================================================================================ poses
+func citizen_pos(c: Dictionary) -> Dictionary:
+	## where a citizen is now: walking its path, or at its spot (indoors = not seen)
+	var t := clock_min
+	var p: Dictionary = places.get(str(c["place"]), {})
+	if t < float(c["t1"]) and (c["path"] as Array).size() >= 2:
+		var path: Array = c["path"]
+		var s: float = (t - float(c["t0"])) * WALK_M_MIN
+		var acc := 0.0
+		for i in range(path.size() - 1):
+			var a: Vector2 = path[i]
+			var b: Vector2 = path[i + 1]
+			var sl: float = a.distance_to(b)
+			if acc + sl >= s:
+				var q: Vector2 = a.lerp(b, (s - acc) / maxf(sl, 1e-6))
+				var d: Vector2 = (b - a).normalized()
+				return {"pos": q, "yaw": atan2(d.x, d.y), "moving": true, "outdoor": true}
+			acc += sl
+	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT"]
+	var spot: Vector2 = c["spot"]
+	return {"pos": spot, "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
+
+
+## every sleeper on its bed: the count of citizens asleep away from a bed spot (Skywatch's off_bed_sleepers, must be 0)
+func off_bed_sleepers() -> int:
+	var n := 0
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		if str(c["act"]) == "SLEEP" and clock_min >= float(c["t1"]):
+			if (c["spot"] as Vector2).distance_to(c["bed"]) > 0.5:
+				n += 1
+	return n
+
+
+# ================================================================================================================ embodiment
+const POOL_TOWN := 54
+const POOL_CARAVAN := 10
+const POOL_GUARD := 8
+
+
+func _configure_pool() -> void:
+	if crowd == null:
+		return
+	var specs: Array[Dictionary] = []
+	var sd := 7000
+	var mk := func(id: String, people: String, tier: String, body: String, group: String) -> Dictionary:
+		sd += 37
+		return {"id": id, "people": people, "tier": tier, "body": body, "seed": sd, "group": group,
+			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 763, 0), 5.0)]}}
+	for i in range(POOL_TOWN):
+		var pp: Array = PEOPLE_TOWN[i % PEOPLE_TOWN.size()]
+		specs.append(mk.call("EsperTown_%02d" % i, pp[0], pp[1], "mpfb_male" if i % 2 == 0 else "mpfb_female", "town"))
+	for i in range(POOL_CARAVAN):
+		specs.append(mk.call("EsperDrover_%02d" % i, "catch_twins_caravaneers", ["jabal_camel_drover", "iziz_tube_packmaster", "catch_outrider"][i % 3], "mpfb_male", "caravan"))
+	for i in range(POOL_GUARD):
+		specs.append(mk.call("EsperLancer_%02d" % i, "izani", "legionary", "mpfb_male", "guard"))
+	crowd.set("spawn_specs", specs)
+	crowd.set("external_sim_driven", true)
+	crowd.set("spawn_batch_per_frame", 4)
+	for i in range(specs.size()):
+		_pool_groups[i] = str(specs[i]["group"])
+
+
+func _drover_actors() -> Array:
+	## the caravans' drovers walking beside their trains, as pseudo-citizens the pool can take
+	var out: Array = []
+	for cv_v: Variant in caravans:
+		var cv: Dictionary = cv_v
+		for k in range(int(cv["drovers"])):
+			var po := _caravan_pose(cv, k * 4, clock_min)
+			if not bool(po.get("on", false)):
+				continue
+			var side := Vector2(cos(float(po.get("yaw", 0.0))), -sin(float(po.get("yaw", 0.0)))) * 1.8
+			out.append({"id": "%s.drover.%d" % [cv["id"], k], "pos": (po["pos"] as Vector2) + side, "yaw": po.get("yaw", 0.0), "moving": po.get("moving", false), "group": "caravan"})
+	return out
+
+
+func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
+	_update_camels()
+	if crowd == null:
+		return
+	var vp := Vector2(viewer.x, viewer.z)
+	var npcs: Array = crowd.get("npcs")
+	if reassign:
+		var cands := {"town": [], "caravan": [], "guard": []}
+		var outdoor := 0
+		for c_v: Variant in citizens:
+			var c: Dictionary = c_v
+			var cp := citizen_pos(c)
+			if not bool(cp["outdoor"]):
+				continue
+			outdoor += 1
+			var d: float = (cp["pos"] as Vector2).distance_to(vp)
+			if d < EMBODY_RADIUS:
+				(cands["guard" if str(c["group"]) == "guard" else "town"] as Array).append([d, c["id"]])
+		for dr_v: Variant in _drover_actors():
+			var dr: Dictionary = dr_v
+			var d2: float = (dr["pos"] as Vector2).distance_to(vp)
+			if d2 < EMBODY_RADIUS:
+				(cands["caravan"] as Array).append([d2, dr["id"]])
+		metrics["outdoor"] = outdoor
+		var keep := {}
+		for g: String in cands.keys():
+			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		_slot_to_cit = {}
+		var used := {}
+		for i in range(npcs.size()):
+			var grp: String = str(_pool_groups.get(i, "town"))
+			var lst: Array = cands[grp]
+			while not lst.is_empty():
+				var pick: Array = lst.pop_front()
+				if not used.has(pick[1]):
+					used[pick[1]] = true
+					_slot_to_cit[i] = str(pick[1])
+					break
+		metrics["rigged"] = _slot_to_cit.size()
+		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
+	var drovers := {}
+	for dr_v: Variant in _drover_actors():
+		drovers[str((dr_v as Dictionary)["id"])] = dr_v
+	for i: int in _slot_to_cit.keys():
+		if i >= npcs.size():
+			continue
+		var e: Dictionary = npcs[i]
+		var cid: String = _slot_to_cit[i]
+		var pos2: Vector2
+		var yaw := 0.0
+		var moving := false
+		if drovers.has(cid):
+			var dr2: Dictionary = drovers[cid]
+			pos2 = dr2["pos"]
+			yaw = float(dr2["yaw"])
+			moving = bool(dr2["moving"])
+		else:
+			var c2 := _cit(cid)
+			if c2.is_empty():
+				continue
+			var cp2 := citizen_pos(c2)
+			pos2 = cp2["pos"]
+			yaw = float(cp2["yaw"])
+			moving = bool(cp2["moving"])
+			e["idle_clip"] = "idle"
+		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
+		e["yaw"] = yaw
+		e["moving"] = moving
+	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+
+
+# ================================================================================================================ camels
+## the trains' camels: the desert-nomads kit's pack camel (godot/data/esper/kits), one MultiMesh a surface, placed each frame
+## from the trains' poses; sequential headway along the file (each camel CAMEL_GAP behind the one before) gives >= 4.8 m
+func _load_camels() -> void:
+	var city: KratorMultikitCity = town.get("city")
+	if city == null:
+		return
+	if not city.protos.has("desert-nomads:camel-pack#0"):
+		# es_town lists the camel in only_protos, so a town that drew a nomad tent has it already; one that did not loads it here
+		city.only_protos["desert-nomads:camel-pack#0"] = true
+		city.loaded_kits.erase("desert-nomads")
+		city.ensure_kit("desert-nomads")
+	var P: Dictionary = city.protos.get("desert-nomads:camel-pack#0", {})
+	if P.is_empty():
+		return
+	for s_v: Variant in (P["surfaces"] as Array):
+		var s: Dictionary = s_v
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, s["arrays"])
+		if s["material"] != null:
+			am.surface_set_material(0, s["material"])
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = am
+		mm.instance_count = 96
+		mm.visible_instance_count = 0
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Camels_s%d" % camels_mmi.size()
+		mmi.multimesh = mm
+		add_child(mmi)
+		camels_mmi.append(mmi)
+
+
+func _update_camels() -> void:
+	if camels_mmi.is_empty():
+		return
+	var xfs: Array = []
+	var min_sep := 1e9
+	for cv_v: Variant in caravans:
+		var cv: Dictionary = cv_v
+		var prev := Vector2(INF, INF)
+		for k in range(int(cv["camels"])):
+			var po := _caravan_pose(cv, k, clock_min)
+			if not bool(po.get("on", false)):
+				prev = Vector2(INF, INF)
+				continue
+			var p: Vector2 = po["pos"]
+			if prev.x != INF:
+				min_sep = minf(min_sep, p.distance_to(prev))
+			prev = p
+			xfs.append(Transform3D(Basis(Vector3.UP, float(po.get("yaw", 0.0))), Vector3(p.x, ground.height_at(p.x, p.y), p.y)))
+			if xfs.size() >= 96:
+				break
+	if min_sep < 1e8:
+		metrics["min_camel_sep"] = minf(float(metrics["min_camel_sep"]), min_sep) if float(metrics["min_camel_sep"]) < 1e8 else min_sep
+	for mmi_v: Variant in camels_mmi:
+		var mm: MultiMesh = (mmi_v as MultiMeshInstance3D).multimesh
+		mm.visible_instance_count = xfs.size()
+		for i in range(xfs.size()):
+			mm.set_instance_transform(i, xfs[i])
+	metrics["camels_drawn"] = xfs.size()
+
+
+func format_sim_hud() -> String:
+	var r := get_ledger_report()
+	return "Esper sim: %d people, %d outdoors (%d drawn), %d caravans here/coming, meals %d, purchases %d, ledger %s (goods %.4f, money %.4f)" % [
+		citizens.size(), int(metrics["outdoor"]), int(metrics["rigged"]), caravans.size(), int(metrics["meals"]), int(metrics["purchases"]),
+		"ok" if bool(r["ok"]) else "OFF", float(r["max_abs_residual"]), float(r["money_residual"])]

@@ -42,6 +42,8 @@ func _physics_process(_dt: float) -> bool:
 	if frame == 3:
 		_check_ground()
 		_check_town()
+	if frame == 4:
+		_check_sim()
 	if frame == 5:
 		var gs: Array = ((scene.get("town") as RefCounted).get("laid") as Dictionary)["gates"]
 		var gn: Dictionary = gs[0]
@@ -143,6 +145,78 @@ func _check_town() -> void:
 			tms[k] = st[k]
 	print("  build times: ", tms, "  gate doors opened: ", st.get("gate_doors", -1))
 	ok("static MeshInstance3D in the town and wall roots under 1,200 (%d; the kits batched as MultiMeshes: %d nodes)" % [mi_count, int(st.get("multimesh_nodes", 0))], mi_count < 1200)
+
+
+## stage E3: the sim layer (settlements/esper/PLAN.md section 6), Skywatch's invariants (godot/CLAUDE.md rule 7)
+func _check_sim() -> void:
+	var sim: Node3D = scene.get("sim")
+	ok("the sim layer is built", sim != null)
+	if sim == null:
+		return
+	var m: Dictionary = scene.get("metrics")
+	var sm: Dictionary = sim.get("metrics")
+	var cits: Array = sim.get("citizens")
+	ok("the town's people: %d citizens in %d households, %d without a bed (%d ms)" % [cits.size(), int(sm.get("households", 0)), int(sm.get("homeless", -1)), int(m.get("sim_ms", -1))],
+		cits.size() >= 700 and cits.size() <= 900 and int(sm.get("homeless", 1)) == 0)
+	var roles := {}
+	for c_v: Variant in cits:
+		var r: String = str((c_v as Dictionary)["role"])
+		roles[r] = int(roles.get(r, 0)) + 1
+	print("  roles: ", roles, "  setup: nav %s ms, people %s ms, camels+pool %s ms, warm %s ms" % [sm.get("ms_nav"), sm.get("ms_people"), sm.get("ms_camels_pool"), sm.get("ms_warm")])
+	ok("the lancers and the militia stand watch (%d lancers, %d militia)" % [int(roles.get("lancer", 0)), int(roles.get("militia", 0))], int(roles.get("lancer", 0)) == 20 and int(roles.get("militia", 0)) >= 15)
+	sim.call("reset_ledger")
+	var t0 := Time.get_ticks_msec()
+	var d0: float = floor(float(sim.get("clock_min")) / 1440.0)
+	# two days and a night, in hours, the camels placed each hour (the headway measured as they file in and out)
+	var min_sep := 1e9
+	var sleep_check := {}
+	var day_out := {}
+	for hstep in range(1, 50):
+		var tgt: float = (d0 + 1.0) * 1440.0 + float(hstep) * 60.0
+		sim.call("step_minutes", tgt - float(sim.get("clock_min")))
+		for sub in range(6):
+			sim.call("step_minutes", 0.0)
+		sim.call("_update_camels")
+		var hr: int = hstep % 24
+		if hr == 2 and sleep_check.is_empty():
+			var asleep := 0
+			for c_v: Variant in cits:
+				if str((c_v as Dictionary)["act"]) == "SLEEP":
+					asleep += 1
+			sleep_check = {"asleep": asleep, "off_bed": int(sim.call("off_bed_sleepers"))}
+		if hr == 10 and day_out.is_empty():
+			var outd := 0
+			var working := 0
+			for c_v: Variant in cits:
+				var cp: Dictionary = sim.call("citizen_pos", c_v)
+				if bool(cp["outdoor"]):
+					outd += 1
+				if str((c_v as Dictionary)["act"]) == "WORK":
+					working += 1
+			day_out = {"out": outd, "work": working, "stacked": int(sim.call("stacked_pairs", 0.6))}
+	var ms := Time.get_ticks_msec() - t0
+	sm = sim.get("metrics")
+	var rep: Dictionary = sim.call("get_ledger_report")
+	ok("two days run in %d ms (49 hours of %d citizens)" % [ms, cits.size()], ms < 60000)
+	ok("at 2 in the night the town sleeps in its beds (%d asleep, %d off a bed)" % [int(sleep_check.get("asleep", 0)), int(sleep_check.get("off_bed", -1))],
+		int(sleep_check.get("asleep", 0)) > int(cits.size() * 0.75) and int(sleep_check.get("off_bed", 1)) == 0)
+	ok("at 10 in the morning the town works (%d at work, %d outdoors)" % [int(day_out.get("work", 0)), int(day_out.get("out", 0))],
+		int(day_out.get("work", 0)) > 200 and int(day_out.get("out", 0)) > 30)
+	ok("nobody stands inside anybody: %d pairs of people outdoors closer than 0.6 m" % int(day_out.get("stacked", -1)), int(day_out.get("stacked", 1)) == 0)
+	ok("the people eat, drink and buy (%d meals, %d drinks, %d purchases), and the works make (%.0f units)" % [int(sm["meals"]), int(sm["drinks"]), int(sm["purchases"]), float(sm["produced"])],
+		int(sm["meals"]) > cits.size() and int(sm["drinks"]) > cits.size() and int(sm["purchases"]) > 20 and float(sm["produced"]) > 100.0)
+	ok("caravans come, trade and go (%d arrived, %d traded, %d left)" % [int(sm["caravan_arrivals"]), int(sm["caravan_trades"]), int(sm["caravan_departures"])],
+		int(sm["caravan_arrivals"]) >= 3 and int(sm["caravan_trades"]) == int(sm["caravan_arrivals"]) and int(sm["caravan_departures"]) >= 2)
+	ok("the camels file at >= 4.8 m (closest %.2f m)" % float(sm["min_camel_sep"]), float(sm["min_camel_sep"]) >= 4.8 and float(sm["min_camel_sep"]) < 1e8)
+	ok("every route found (%d failures)" % int(sm["route_failures"]), int(sm["route_failures"]) == 0)
+	var goods: Dictionary = rep["goods"]
+	var gl := ""
+	for g: String in ["bread", "dates", "grain", "tools", "cloth", "salt"]:
+		if goods.has(g):
+			gl += " %s %.1f (made %.1f, eaten %.1f, in %.1f, out %.1f)" % [g, float(goods[g]["closing"]), float(goods[g]["made"]), float(goods[g]["consumed"]), float(goods[g]["imported"]), float(goods[g]["exported"])]
+	print("  books:", gl)
+	ok("the ledger closes: goods residual %.5f, money %.5f" % [float(rep["max_abs_residual"]), float(rep["money_residual"])], bool(rep["ok"]))
+	ok("no placeholder box NPCs (%d)" % int(sm["box_npcs_vis"]), int(sm["box_npcs_vis"]) == 0 and _count_class(scene.get_node("EsperWorld/PeopleRoot"), "MultiMeshInstance3D") == int((sim.get("camels_mmi") as Array).size()))
 
 
 func _count_class(n: Node, cls: String) -> int:

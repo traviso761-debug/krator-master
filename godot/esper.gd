@@ -10,6 +10,7 @@ extends Node3D
 const SkyScript := preload("res://krator/sky.gd")
 const EsperGround := preload("res://esper/es_ground.gd")
 const EsperTown := preload("res://esper/es_town.gd")
+const EsperSim := preload("res://esper/es_sim_layer.gd")
 
 const SITE_PX := Vector2(1037, 1085)
 
@@ -17,6 +18,8 @@ var repo_root := ""
 var sky: Node3D = null
 var ground: RefCounted = null
 var town: RefCounted = null
+var sim: Node3D = null
+var crowd: Node3D = null
 var world_root: Node3D = null
 var terrain_root: Node3D = null
 var water_root: Node3D = null
@@ -188,6 +191,27 @@ func _setup_world() -> void:
 	metrics["town_ms"] = Time.get_ticks_msec() - t1
 	for k2: String in town.stats.keys():
 		stats[k2] = town.stats[k2]
+	_setup_sim()
+
+
+func _setup_sim() -> void:
+	if not metrics.get("town_loaded", false):
+		return
+	var t2 := Time.get_ticks_msec()
+	if enable_crowd and KratorSimCrowd.has_character_pieces():
+		crowd = KratorSimCrowd.new()
+		crowd.name = "EsperSimCrowd"
+		crowd.mode = "esper"
+		crowd.ground_fn = Callable(self, "height_at")
+	sim = EsperSim.new()
+	sim.name = "EsperSim"
+	people_root.add_child(sim)
+	var d0: float = _cli_day if _cli_day >= 0.0 else float(sky.day)
+	var h0: float = _cli_hour if _cli_hour >= 0.0 else float(sky.hour)
+	sim.setup_simulation(town, ground, d0, h0, crowd)
+	if crowd != null:
+		people_root.add_child(crowd)
+	metrics["sim_ms"] = Time.get_ticks_msec() - t2
 
 
 func _setup_walker_and_camera() -> void:
@@ -352,6 +376,8 @@ func _process(dt: float) -> void:
 			sky.hour -= 24.0
 			sky.day += 1.0
 		sky._update()
+	if sim != null:
+		sim.tick_frame(dt, float(sky.day), float(sky.hour), cam.global_position)
 	if hud != null and hud.visible:
 		var p: Vector3 = cam.global_position
 		hud.text = "Esper  %02d:%02d day %d  x %.0f z %.0f y %.1f (ground %.1f)  %s  FPS %d  draw calls %d  prims %.2fM" % [
@@ -359,6 +385,8 @@ func _process(dt: float) -> void:
 			"walk" if walk_mode else "fly", Engine.get_frames_per_second(),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6]
+		if sim != null:
+			hud.text += "\n" + sim.format_sim_hud()
 	if _batch_i >= 0 and _batch_i < _batch_jobs.size():
 		_batch_wait -= 1
 		if _batch_wait <= 0:

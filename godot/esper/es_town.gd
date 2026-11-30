@@ -232,6 +232,7 @@ func build_buildings(town_root: Node3D) -> void:
 	for L_v: Variant in lots:
 		var Lq: Dictionary = L_v
 		city.only_protos[str(Lq.get("kit", "dasri")) + ":" + str(Lq["key"]) + "#" + str(int(Lq.get("v", 0)))] = true
+	city.only_protos["desert-nomads:camel-pack#0"] = true   # the caravans' camels (es_sim_layer.gd), prepared in the same load
 	var prog := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v

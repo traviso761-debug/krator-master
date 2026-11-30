@@ -88,10 +88,10 @@ Each stage ends with something checked, and is committed before the next starts.
 | Stage | What | Check |
 |---|---|---|
 | **E0 — data** (done 2026-11-29) | the ground bake; the layout on core/city and its bake; the kit export | `test-es-town.js`: 0 lot overlaps, every lot on the ground within 0.5 m after its pad, every gate on a way, census 700-900, deterministic; the ground bake's own checks (river below the town, the leat falling every metre) |
-| **E1 — ground and scene** | `esper.tscn`: sky, the ground in chunks (near 4 m, mid, far skirt), the river and leat on the water shaders, the walker and avatar, host UI, weather, CLI, `--shot-batch` | headless: scene loads, walker stands on the ground, no NaN heights; GPU shots of the site from the rise and the river |
-| **E2 — the town** | the kit buildings from the laid records, MultiMesh batching of repeats, doors and lights, the wall (built and unbuilt), the burnt gardens, the serai, the fields and palms, the halt | headless: every lot placed, 0 English `Label3D`, MeshInstance3D cap, walk audit through each gate; GPU shots day and night |
-| **E3 — the sim** | the tune's new census (section 9); `es_sim_layer.gd`: places, nav graph, 800 citizens and households, beds, schedules (the hot day), needs, shops and production, the ledger, carts and caravans, embodiment | headless: population and 0 homeless, 0 route failures, a 24 h cycle's counts, `box_npcs_vis = 0`, `off_bed_sleepers = 0`, ledger residual 0, `min_veh_sep >= 4.8` |
-| **E4 — the raids** | the Bani Qaḥṭ band, the alarm, the militia, the gates, escorted trains, losses booked, the bounty | headless: a forced raid clears the fields and shuts the gates, the ledger books the take as `stolen` and still closes to 0, nobody is left outside after the bell |
+| **E1 — ground and scene** (done 2026-11-29) | `esper.tscn`: sky, the ground in chunks (near 4 m, mid, far skirt), the river and leat on the water shaders, the walker and avatar, host UI, weather, CLI, `--shot-batch` | headless: scene loads, walker stands on the ground, no NaN heights; GPU shots of the site from the rise and the river |
+| **E2 — the town** (done 2026-11-29) | the kit buildings from the laid records, MultiMesh batching of repeats, doors and lights, the wall (built and unbuilt), the burnt gardens, the serai, the fields and palms, the halt | headless: every lot placed, 0 English `Label3D`, MeshInstance3D cap, walk audit through each gate; GPU shots day and night |
+| **E3 — the sim** (done 2026-11-30; the tune's census moved to E4) | `es_sim_layer.gd`: places, nav graph, 800 citizens and households, beds, schedules (the hot day), needs, shops and production, the ledger, carts and caravans, embodiment | headless: population and 0 homeless, 0 route failures, a 24 h cycle's counts, `box_npcs_vis = 0`, `off_bed_sleepers = 0`, ledger residual 0, `min_veh_sep >= 4.8` |
+| **E4 — the raids** | the tune's new census and the band declared in it (section 9); the Bani Qaḥṭ band, the alarm, the militia, the gates, escorted trains, losses booked, the bounty | headless: a forced raid clears the fields and shuts the gates, the ledger books the take as `stolen` and still closes to 0, nobody is left outside after the bell |
 | **E5 — performance and polish** | the perf gate (section 8), LODs, cutting what costs too much, interiors of the serai and the reeve's house | `esper_perf.gd` passes on the RTX lane |
 
 ## 6. The sim layer (E3-E4), at Skywatch's level
@@ -118,6 +118,35 @@ The same data model as `SkywatchSimLayer` (records as Dictionaries, every change
   range) from the raid log.
 - **Embodiment**: `sim_crowd.gd`'s external pool (rigged slots nearest the viewer, the rest not drawn), the caravaneers
   and lancers as rigged actors, draft beasts shared from one template (pitfalls §19).
+
+**E3 as built** (`godot/esper/es_sim_layer.gd`, 2026-11-30). 755 people in 138 households: 735 residents from the
+layout's census and Iziz's 20 lancers, quartered in the khan on their own cots. Of the adults, 15 are militia on the
+gate and wall posts and 142 work the fields; the rest go to the shops and works or keep house.
+- **Nav graph:** the streets, the gates, a path round the wall 14 m out, and the two tracks.
+- **The day:** the hot day's split shifts, with the long midday indoors.
+- **Needs:** eat, drink, sleep, social and rest.
+- **Production:** the recipes run hourly for the workers present; the fields' crops go to the granary.
+- **Shops:** restock from the stores.
+- **Wages and dues:** paid daily through the treasury.
+- **Caravans:** two trains a day, an Izani train down the north track and a Jabal string up the valley. The camels file
+  6 m apart and couch in rows at the halt. Each train sells into the serai's store, buys dates, leather, fodder and
+  cloth, and pays rent. Trains on the road are outside the town's books: their cargo and purse come in as imported
+  and leave as exported.
+- **Standing slots:** each place has its own, and a town-wide 0.7 m grid keeps two people out of one spot.
+- **Embodiment:** a 72-slot external pool on `sim_crowd` (54 townsfolk, 10 drovers, 8 lancers), filled by the
+  nearest outdoor citizens within 105 m.
+
+The headless check runs two days, about 24 s headless. It requires:
+- 0 homeless;
+- 0 route failures;
+- 0 off a bed at 2 at night;
+- 0 people closer than 0.6 m;
+- camels at 5.0 m or more;
+- the ledger at 0.00000 for goods and money.
+
+Sim setup is 0.6 s; the crowd's first rigged spawn costs about 7 s headless, the same as Skywatch's.
+
+**Still open for E5:** the market view drew 2,746 calls at 08:30 with the crowd live, over the 2,500 gate.
 
 ## 7. Core adoption and rules
 
