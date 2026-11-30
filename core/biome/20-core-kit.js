@@ -835,11 +835,14 @@ SH=o.share==null?.5:+o.share,MT=o.maxTris==null?200000:o.maxTris,out=[];
   const area=tot*st/2;if(area>2&&down/tot>SH)out.push({name:m.name||u.inspectLabel||m.type,share:+(down/tot).toFixed(2),area:+area.toFixed(1)});}
  return out;};
 // T29d (D10), the two guards the geyser/Godthrone looks session proposed (2026-11-15, TODO.md). BIO.sootItems(o): every lit baked item drawn
-// with no map and no emissive whose colour (the material's x its brightest instance's x its mean vertex colour, the stored values read as
-// sRGB) is under o.lum (.02) linear luminance: a tint that draws as a black cut-out (the geyser Stills' sails, 0x161618). [{name, lum}];
-// o.meshes in place of the scene: the negative's.
+// with no map and no emissive whose colour (the material's x its brightest instance's x its mean vertex colour) is under o.lum (.02)
+// linear luminance: a tint that draws as a black cut-out (the geyser Stills' sails, put with 0x161618). [{name, lum}]; o.meshes in place
+// of the scene: the negative's. The stored values are read as the shader takes them, LINEAR: r128 multiplies the material's colour, the
+// instance colour and the vertex colour untouched, and BIO.put and the buckets store them converted already ("COLOURS ARE sRGB IN, LINEAR
+// OUT", above). Until 2026-11-30 the guard linearised them a second time, which put the bar at about sRGB 0x6b: 81 pages of Stage 8's GPU
+// verify failed on far impostors and mid-dark leaves that draw at 5 to 20% albedo (core/biome/test-soot.js).
 BIO.sootItems=function(o){o=o||{};const T=BIO.host.THREE,scene=BIO.host.scene,LIM=o.lum==null?.02:+o.lum,out=[];if(!T)return out;
- const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4),lum=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b);
+ const lum=(r,g,b)=>.2126*r+.7152*g+.0722*b;
  const list=o.meshes||[];if(!o.meshes&&scene)scene.traverse(m=>{if(m.isMesh&&m.visible)list.push(m);});
  for(const m of list){const mt=m.material;if(!mt||Array.isArray(mt)||!(mt.userData&&mt.userData.bio))continue;
   if(!(mt.isMeshLambertMaterial||mt.isMeshPhongMaterial||mt.isMeshStandardMaterial||mt.isMeshToonMaterial)||mt.map||mt.emissiveMap)continue;
@@ -894,7 +897,8 @@ BIO.guardNegatives=function(o){o=o||{};const mx=o.maxShare==null?.01:+o.maxShare
  R.push({name:'a one-plant card cut into a sheet\'s cells',failed:!!cardWhy({userData:{card:{kind:'clump'},cells:true}},{lib:'card.broadleaf',plants:1,anchor:'center'}),detail:'the card guard on a made-up slot'});
  {const T=BIO.host.THREE;if(T&&o.ground){const g=new T.PlaneGeometry(4,4);g.rotateX(Math.PI/2);const fk=new T.Mesh(g,new T.MeshLambertMaterial());fk.position.set(0,o.ground(0,0)+2,0);
   R.push({name:'a made-up disc 2 m up, wound toward the ground',failed:BIO.insideOut({ground:o.ground,meshes:[fk]}).length===1,detail:'the inside-out probe'});}}
- {const T=BIO.host.THREE;if(T){const sm=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshLambertMaterial({color:0x161618}));sm.material.userData.bio={kind:'item',key:'sail'};
+ {const T=BIO.host.THREE;if(T){const sm=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshLambertMaterial(),1),c=new T.Color(0x161618).convertSRGBToLinear();   /* as BIO.put stores it */
+  sm.instanceColor=new T.InstancedBufferAttribute(new Float32Array([c.r,c.g,c.b]),3);sm.material.userData.bio={kind:'item',key:'sail'};
   R.push({name:'a made-up sail tinted 0x161618, unmapped',failed:BIO.sootItems({meshes:[sm]}).length===1,detail:'the soot guard'});}}
  R.push({name:'a made-up packed family nothing samples',failed:BIO.packUnsampled({packs:{neg:{rockColumns:{lib:'rock.x',map:'tex/neg.albedo.webp'}}},meshes:[]}).length===1,detail:'the unsampled-pack guard'});
  const a=BIO.attachAudit(Object.assign({},o,{offset:[0,6,0]}));
