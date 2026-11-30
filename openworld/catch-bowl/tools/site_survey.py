@@ -42,12 +42,13 @@ PLACES = [
          well=1500000, serai=(250000, 40000)),
     dict(key='parabola', id='scyeauyek7', name='Parabola', px=970, py=1186, people=450, ring=0, kind='ruin',
          well=200000),
-    dict(key='esper', id='sq11desertw7', name='Esper', px=1042, py=1083, people=220, ring=0, kind='village',
+    dict(key='esper', id='sq11desertw7', name='Esper', px=1037, py=1085,   # edit 41; was 1042,1083 people=220, ring=0, kind='village',
          well=90000),
 ]
-# T.nomads: the four Dasri bands' declared home grounds (T.nomads.at) and names
-BANDS = [('ghubar', 'the Bani Ghubar', 1198, 1120), ('sabkha', 'the Bani Sabkha', 1252, 1176),
-         ('rakhm', 'the Bani Rakhm', 1210, 1190), ('thalj', 'the Bani Thalj', 1268, 1128)]
+# T.nomads: the four Dasri bands' home grounds (T.nomads.at, re-sited 2026-11-29 from 1198,1120 / 1252,1176 /
+# 1210,1190 / 1268,1128, three of which were on the wall outside the cut) and names
+BANDS = [('ghubar', 'the Bani Ghubar', 1199, 1122), ('sabkha', 'the Bani Sabkha', 1188, 1155),
+         ('rakhm', 'the Bani Rakhm', 1172, 1167), ('thalj', 'the Bani Thalj', 1243, 1146)]
 # T.trade, and the three ring lanes
 LANES = [('trade.solta.jabal', 'solta', 'jabal'), ('trade.jabal.mantis', 'jabal', 'mantis'),
          ('trade.esper.arcology', 'esper', 'eidolon'), ('trade.solta.arcology', 'solta', 'eidolon'),
@@ -635,9 +636,9 @@ EXTRA = {
                 (0, -22, 'Rrivar Lona head (22 km)')],
     'parabola': [(0.8, -0.5, 'the bench: arcology, portal'), (5, 0.5, 'rail head, highway (E)'),
                  (0, 3, 'cistern catchments upslope'), (-3, -8, 'grazing for the muster')],
-    'esper': [(-0.5, 0.5, 'the village (895 m)'), (-17, -3.6, 'canal head, Bruk cedra 937 m'),
-              (-8, 6, 'river fields (bed 664-750 m)'), (-2, -4, 'watch-tower on the NNW rise'),
-              (0, -21, 'track to the Yuni road (22 km)'), (8, 8, 'terrace fields')],
+    'esper': [(-0.5, 0.5, 'the village (763 m)'), (-4.8, -2.6, 'leat head, Bruk cedra bed 805 m'),
+              (4, 4, 'river fields, bed 664 m'), (10, -4, 'the old pin (895 m)'),
+              (-2, -6, 'terrace fields'), (10, -26, 'track to the Yuni road')],
 }
 
 if __name__ == '__main__':

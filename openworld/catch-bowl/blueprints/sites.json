@@ -849,45 +849,45 @@
    "name": "Esper",
    "id": "sq11desertw7",
    "px": [
-    1042,
-    1083
+    1037,
+    1085
    ],
-   "elev_m": 895,
-   "atm": 1.43,
-   "slope_m_km": 26.2,
-   "slope_med10": 28.5,
-   "aspect": 151,
-   "aspect_c": "SSE",
+   "elev_m": 763,
+   "atm": 1.45,
+   "slope_m_km": 19.5,
+   "slope_med10": 24.2,
+   "aspect": 169,
+   "aspect_c": "S",
    "relief": {
-    "5": 266,
-    "10": 597,
-    "20": 1332
+    "5": 228,
+    "10": 510,
+    "20": 1085
    },
    "e10": [
-    561,
-    1158
+    568,
+    1078
    ],
    "e20": [
-    145,
-    1477
+    227,
+    1312
    ],
-   "rain_mm": 345,
-   "t_mean": 19.0,
-   "t_warm": 28.0,
-   "t_cold": 10.0,
-   "t_high": 37.0,
-   "climate": "BSh",
+   "rain_mm": 204,
+   "t_mean": 20.0,
+   "t_warm": 29.0,
+   "t_cold": 11.0,
+   "t_high": 38.0,
+   "climate": "BWh",
    "high5": {
-    "m": 1008,
-    "dm": 112,
+    "m": 884,
+    "dm": 121,
     "km": 4.5,
-    "bearing": 333
+    "bearing": 27
    },
-   "enclosed_of_24": 8,
+   "enclosed_of_24": 9,
    "water": {
-    "km": 65.4,
+    "km": 66.6,
     "level_m": -1068,
-    "bearing": 157
+    "bearing": 147
    },
    "basin": null,
    "rivers": [
@@ -896,14 +896,14 @@
      "name": "Bruk cedra",
      "kind": "river",
      "perennial": true,
-     "km": 10.2,
-     "q_m3s": 10.4,
-     "bed_m": 664,
+     "km": 2.0,
+     "q_m3s": 10.0,
+     "bed_m": 748,
      "q_mouth": 10.6,
      "to": "lake -1068 m",
      "at": [
-      1039.0,
-      1087.1
+      1036.4,
+      1085.8
      ]
     },
     {
@@ -911,7 +911,7 @@
      "name": "Guli airon",
      "kind": "wadi",
      "perennial": false,
-     "km": 39.5,
+     "km": 46.9,
      "q_m3s": 0.5,
      "bed_m": -605,
      "q_mouth": 0.5,
@@ -926,7 +926,7 @@
      "name": "Guli taur",
      "kind": "wadi",
      "perennial": false,
-     "km": 65.0,
+     "km": 63.4,
      "q_m3s": 0.0,
      "bed_m": -1061,
      "q_mouth": 0.0,
@@ -940,30 +940,30 @@
    "roads": [],
    "rings": {
     "20": {
-     "arable_km2": 1020,
-     "grazing_km2": 248,
-     "flat_km2": 72,
-     "arable_in_cut_km2": 1020,
+     "arable_km2": 808,
+     "grazing_km2": 460,
+     "flat_km2": 76,
+     "arable_in_cut_km2": 808,
      "sabkha_km2": 0,
      "outside_cut_km2": 0
     },
     "30": {
-     "arable_km2": 1620,
-     "grazing_km2": 1216,
-     "flat_km2": 124,
-     "arable_in_cut_km2": 1620,
+     "arable_km2": 1384,
+     "grazing_km2": 1452,
+     "flat_km2": 112,
+     "arable_in_cut_km2": 1384,
      "sabkha_km2": 0,
      "outside_cut_km2": 0
     }
    },
    "flood": {
-    "pin_km2": 8,
-    "within3_km2": 164
+    "pin_km2": 16,
+    "within3_km2": 48
    },
    "gentle": {
     "km": 0.0,
     "bearing": 0,
-    "elev_m": 895
+    "elev_m": 763
    },
    "polygon": [
     "the bowl"
@@ -998,16 +998,16 @@
    "ground_days": 8.5
   },
   "trade.esper.arcology": {
-   "km": 72.7,
-   "straight_km": 72.1,
+   "km": 71.4,
+   "straight_km": 68.4,
    "z_max": 2119,
-   "z_min": 895,
-   "climb": 1252,
-   "grade_p95": 2.7,
+   "z_min": 763,
+   "climb": 1356,
+   "grade_p95": 2.6,
    "grade_max": 3.1,
-   "on_road": 0.26,
-   "tune_km": 90.1,
-   "tune_days": 3.0,
+   "on_road": 0.25,
+   "tune_km": 85.5,
+   "tune_days": 2.9,
    "ground_days": 2.4
   },
   "trade.solta.arcology": {
@@ -1078,15 +1078,15 @@
     "key": "ghubar",
     "name": "the Bani Ghubar",
     "px": [
-     1198,
-     1120
+     1199,
+     1122
     ],
-    "elev_m": -121,
-    "slope": 62.5,
+    "elev_m": -360,
+    "slope": 67.0,
     "rain": 298,
-    "t_warm": 34.0,
+    "t_warm": 35.0,
     "graze10": 1.0,
-    "km_jabal": 79,
+    "km_jabal": 75,
     "water": false,
     "polygon": [
      "the bowl"
@@ -1153,17 +1153,19 @@
     "key": "sabkha",
     "name": "the Bani Sabkha",
     "px": [
-     1252,
-     1176
+     1188,
+     1155
     ],
-    "elev_m": 4522,
-    "slope": 20.5,
-    "rain": 173,
-    "t_warm": 12.0,
-    "graze10": 0.0,
-    "km_jabal": 76,
-    "water": false,
-    "polygon": []
+    "elev_m": -980,
+    "slope": 17.7,
+    "rain": 612,
+    "t_warm": 37.0,
+    "graze10": 1.0,
+    "km_jabal": 75,
+    "water": true,
+    "polygon": [
+     "the bowl"
+    ]
    },
    "to_summer": {
     "km": 67.7,
@@ -1226,17 +1228,19 @@
     "key": "rakhm",
     "name": "the Bani Rakhm",
     "px": [
-     1210,
-     1190
+     1172,
+     1167
     ],
-    "elev_m": 4526,
-    "slope": 52.5,
-    "rain": 267,
-    "t_warm": 12.0,
-    "graze10": 0.0,
-    "km_jabal": 87,
-    "water": false,
-    "polygon": []
+    "elev_m": -938,
+    "slope": 45.9,
+    "rain": 863,
+    "t_warm": 38.0,
+    "graze10": 1.0,
+    "km_jabal": 112,
+    "water": true,
+    "polygon": [
+     "the bowl"
+    ]
    },
    "to_summer": {
     "km": 42.6,
@@ -1299,17 +1303,19 @@
     "key": "thalj",
     "name": "the Bani Thalj",
     "px": [
-     1268,
-     1128
+     1243,
+     1146
     ],
-    "elev_m": 3991,
-    "slope": 9.3,
-    "rain": 251,
-    "t_warm": 15.0,
-    "graze10": 0.42,
-    "km_jabal": 96,
-    "water": false,
-    "polygon": []
+    "elev_m": -846,
+    "slope": 39.5,
+    "rain": 878,
+    "t_warm": 38.0,
+    "graze10": 1.0,
+    "km_jabal": 36,
+    "water": true,
+    "polygon": [
+     "the bowl"
+    ]
    },
    "to_summer": {
     "km": 69.6,

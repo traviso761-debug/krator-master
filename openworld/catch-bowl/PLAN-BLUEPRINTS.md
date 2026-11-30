@@ -108,6 +108,7 @@ this raster upsampled and relief-detailed at run time. So:
    Sabkha at 4,522 m, the Bani Rakhm at 4,526 m and the Bani Thalj at 3,991 m, all three in the `e badlands` polygon,
    **outside the region's cut**. Only the Bani Ghubar's point (-121 m, 298 mm) is on a fan. Section 3 re-sites all four
    on measured winter fans and summer pastures inside the cut; the census and the economy do not change, only `at`.
+   **APPLIED 2026-11-29** (the owner: *"apply the re site coords"*): `T.nomads.at` and a new `T.nomads.summer`.
 2. **Jabal's pin is on the Ḥmm's delta, 48 m below the level of the salt lake 17 km away**, with 3,388 km² of drainage
    through its cell (the Rvr Ḥmm, 120 m³/s, and the Brk Ǧbl, 21 m³/s, pass 4-6 km east). The city goes on the rise
    4.5 km SSW (+61 m) and the delta becomes its fields, behind levees.
@@ -120,15 +121,16 @@ this raster upsampled and relief-detailed at run time. So:
    km² of its 20 km disc lies outside the cut, to the north. Two gates turn; the ring's farms go S, W and E.
 6. **Solta's pin is on the sabkha**, 7 km from the brine: right for the pans, wrong for the works yard, which goes 2 km
    north onto firm ground. It is open ground on every bearing (0 of 24 enclosed): no natural defence at all.
-7. **Esper stands 231 m above its river.** The Bruk cedra runs 10 km SSW at 664 m; the village is at 895 m. Its water
-   is a contour canal from a head 17 km upstream, where the river's bed is at 937 m.
+7. **Esper stood 231 m above its river**, at 895 m with the Bruk cedra 10 km SSW at 664 m. **MOVED 2026-11-29** (the
+   owner: *"we can move esper by its river"*; scale model edit 41): now **px 1037,1085**, 763 m, 2 km from the river
+   and 15 m above its bed, with a short leat in place of the 17 km canal (section 8).
 8. **Mantis's ground is the kindest in the Bowl**: 1,553 mm, a fresh lake 2 km west, a 107 m rise 4.5 km ESE, and four
    highways meeting 2 km off. Nothing in its tune is forbidden by its ground.
 9. **The five trade lanes are walkable as the tune times them**, and four are 5-19 % *shorter* on the ground than the
    tune's straight line x 1.25. The exception is `trade.solta.arcology`: 508 km on the ground with 4,751 m of climbing,
    against the tune's 446 km, so two days longer (section 9).
-10. **The tune's `deadheat` window (year days 20-70) is declared and read by nothing.** The floor's outdoor works run
-   through it. It is owed a reader (section 11), and each blueprint below says what idles in it.
+10. **The tune's `deadheat` window (year days 20-70) was declared and read by nothing.** **The outdoor heat turn is
+   now in the tune** (the owner, 2026-11-29: *"add the outdoor heat turn"*; `T.heat`): section 1.
 
 ## The places at a glance
 
@@ -139,7 +141,7 @@ this raster upsampled and relief-detailed at run time. So:
 | **Solta** | 1169,1150 | -1,115 m | 1.84 atm | BSh, 659 mm | 38 / 19, 46 °C | 12 m/km, SSW | 80 / 114 / 295 m | brine 7 km NW; Rvr Ḥdd 20 km, Brk Qmr 24 km | Yuni's highway, 2 km (E-W) | **0/24** |
 | **Eidolon** | 1016,1058 | 2,119 m | 1.23 atm | Cfa, 847 mm | 22 / 2, 29 °C | 6 m/km, S | 65 / 152 / 718 m | **none**; Rrivar Loña's head 22 km N | five: to Iziz (NW), Parabola (S), Yuni and Mantis (SE), Iziz-Mantis (4 km) | 0/24 |
 | **Parabola** | 970,1186 | 1,716 m | 1.29 atm | BSk, 314 mm | 26 / 4, 35 °C | **181 m/km, N** | 1,816 / 3,537 / 5,434 m | **none within 43 km** (dry wadis) | three, all leaving E/ENE | 12/24 |
-| **Esper** | 1042,1083 | 895 m | 1.43 atm | BSh, 345 mm | 28 / 10, 37 °C | 26 m/km, SSE | 266 / 597 / 1,332 m | Bruk cedra 10 km SSW, **231 m below** | none (the Yuni road 22 km N) | 8/24 |
+| **Esper** (moved, edit 41) | **1037,1085** | 763 m | 1.45 atm | BWh, 204 mm (irrigated) | 29 / 11, 38 °C | 20 m/km, S | 228 / 510 / 1,085 m | **Bruk cedra 2 km, its bed 15 m below** | none (the Yuni road 28 km N) | 9/24 |
 
 | Place | Arable / grazing in 20 km | in 30 km | Sabkha in 20 km | Outside the cut (20 km disc) | Flood: pin / within 3 km | Highest within 5 km |
 |---|---|---|---|---|---|---|
@@ -148,7 +150,7 @@ this raster upsampled and relief-detailed at run time. So:
 | Solta | 588 / 0 | 1,632 / 80 | **336** | 0 | 12 / 48 | -1,074 m (+41), 4.5 km ENE |
 | Eidolon | 1,100 / 168 (892 in the cut) | 2,172 / 664 | 0 | **276 km²** | 16 / 24 | 2,145 m (+26), 4.5 km NNE |
 | Parabola | **8** / 1,048 | 64 / 1,940 | 0 | 556 km² | 88 / 92 | 2,514 m (+798), 4.5 km SSW |
-| Esper | 1,020 / 248 | 1,620 / 1,216 | 0 | 0 | 8 / **164** | 1,008 m (+112), 4.5 km NNW |
+| Esper (moved) | 808 / 460 | 1,384 / 1,452 | 0 | 0 | 16 / 48 | 884 m (+121), 4.5 km NNE |
 
 Every place is inside the `the bowl` polygon.
 
@@ -186,9 +188,20 @@ below still say "page" or `48s`, read "the node export and its Godot builder".
 **The hot-floor day** (*proposed*, for every role on the floor: Jabal, Mantis, Solta, the bands' winter grounds). The
 floor's warm month is 34-39 °C with records of 39-47 °C under 1.8 atm. Work runs **04-11 and 16-20**, a long midday
 indoors (`rest` in the house's coolest room, the wind-tower's foot), the market opening again at dusk (`hours:
-{trade: [16, 23]}` beside its morning). In the `deadheat` window (year days 20-70) the outdoor works idle by day
-entirely and the pans, the brick-fields and the herds' midday move to night (`SIM.recipeHold` on the outdoor recipes
-by day: owed a reader, section 11). Eidolon (22 °C warm month) and Parabola (26 °C) keep an ordinary day.
+{trade: [16, 23]}` beside its morning). Eidolon (22 °C warm month) and Parabola (26 °C) keep an ordinary day.
+
+**The outdoor heat turn** (*built*, the owner, 2026-11-29: *"add the outdoor heat turn"*; `BOWL_TUNE.heat`). In the
+`deadheat` window (year days 20-70) the outdoor works **on the floor's hottest ground** turn to the night and make
+**0.4 of their rate**: at **Jabal** (record 47 °C) the brick-fields, at **Solta** (46 °C) the salt and gypsum pans,
+and in **Jabal's countryside** every field, grove, herd and woodlot. It is `seasonRate: {deadheat: 0.4}` on those works,
+which `core/simulation`'s season module already reads, so nothing in `core/` changed. Jabal's looms, smiths and coffee
+roasters, the wells and the serais run on. **A year's make is kept**: each turned work's rate is raised by `1 / (1 - 0.6 x
+the window's share of its working year)`, so the crews make up the dead heat in the cool months and every census and make
+figure stands. Mantis (34 °C warm month: the hot-floor day without the turn), the uplands and the bands (on their summer
+pastures in the window) do not turn. `test-bowl.js` checks it on the run's own clock, with a negative.
+**A question it raised** (section 11): the tune's `pans` window [300, 90] *contains* `deadheat` [20, 70], so Solta's pans
+are raked by night in their last weeks. That may be right (salt-workers in real heat do rake at night), or the two
+windows may have been meant not to overlap.
 
 **Raids** (`PLAN-RAIDS.md`): *proposed* `orderliness` the Bowl 0.30, Jabal 0.70. BF-05 the Salt-Thirsters (HQ a
 collapsed culvert east of Mantis, a sub-camp at Solta), BF-06 the Glass-Eaters (a sub-camp on the Jabal desert tracks).
@@ -301,7 +314,7 @@ flood (a river with a flood stage the Godot water rig can show, and the export's
 
 ![The bands' winter grounds, summer pastures and tracks](blueprints/fig-bands.png)
 
-### The ground forbids the declared points
+### The ground forbade the declared points (re-sited in the tune, 2026-11-29)
 
 `T.nomads.at` says *"the wadi fans and grazing margins round Jabal, 40-120 km out"*. Measured:
 
@@ -634,48 +647,54 @@ by `catch_bowl_arcologies.gd`; `core/ruins`' no-float rule on its wrecks), the m
 
 ---
 
-## 8. Esper: the farming village above its river
+## 8. Esper: the farming village beside its river (moved, 2026-11-29)
 
 ![Esper on its ground](blueprints/fig-esper.png)
+
+**Moved.** The first survey found the old pin (px 1042,1083, 895 m) **231 m above the Bruk cedra**, 10 km off, so its
+only water would have been a 17 km contour canal, and a 164 km² wadi passed within 3 km. The owner, 2026-11-29: *"we
+can move esper by its river."* `site_survey.py`'s search of every cell within 4 km of the river's upper reach (dry, 5-80
+m above the bed, within 110 km of Eidolon by road) puts it at **px 1037,1085**: scale model edit 41
+(`tools/scale-model/edit_541_esper.py`, `SETT_MOVED` 5.1e41), `BOWL_TUNE`'s `px`, and `SITES.json`'s note. Its census,
+make and market are unchanged.
 
 ### The ground
 
 | | |
 |---|---|
-| Pin | px 1042,1083, **895 m**, 1.43 atm. BSh, 345 mm; warm month 28 °C, cold 10 °C |
-| Lie | 26 m/km falling SSE; median 28.5 m/km in 10 km. Relief 266 / 597 / 1,332 m: a terrace on the valley side |
-| Water | **the Bruk cedra 10 km SSW, its bed at 664 m: 231 m below the village.** Upstream, the river's bed is at 937 m at px 1033.5,1081.2 (17 km W), at 1,036 m at 1033,1079 and 1,292 m at its source (1029,1075) |
-| Arable, grazing | 1,020 km² arable in 20 km (the river's corridor, by the 4 km rule) but only 72 km² under 20 m/km; 248 km² of grazing, 1,216 in 30 km |
-| Roads | **none within 12 km**: the Yuni road passes 22 km N. Its lane to Eidolon is 73 km on the ground |
-| Floods | **a 164 km² wadi passes within 3 km**: the one flash-flood channel at a village |
-| Defence | a +112 m rise 4.5 km NNW; 8 of 24 enclosed |
+| Pin | px 1037,1085, **763 m**, 1.45 atm. BWh, 204 mm (the village lives on the river, not the rain); warm month 29 °C, cold 11 °C, record 38 °C |
+| Lie | 20 m/km falling S. Relief 228 / 510 / 1,085 m: a low terrace on the valley's side, the only cell within 4 km of the river this gentle at this height |
+| Water | **the Bruk cedra 2 km off (perennial, 10 m³/s), its bed at 748 m: 15 m below the village.** Upstream the bed is at 805 m 5 km WNW (px 1034.6,1083.7), at 937 m at 1033.5,1081.2 |
+| Arable, grazing | 808 km² arable in 20 km (the river's corridor), 460 km² of grazing; 1,384 and 1,452 in 30 km |
+| Roads | **none within 12 km**: the Yuni road passes 28 km N. Its lane to Eidolon is 71 km on the ground |
+| Floods | 16 km² through the pin, 48 within 3 km: the old pin's 164 km² wadi is 10 km away now |
+| Defence | a +121 m rise 4.5 km NNE; 9 of 24 enclosed |
 
 ### The blueprint
 
-The `dasri` `core/hamlet` row with `IZV` beside it (`PLAN-SITES.md` section 7), laid in node and built in `godot/catch_bowl/esper/` from the packed **`dasri`** and **`iziz-vernacular`** `.glb`s, the canal and its weir native GDScript on the water rig. The ground decides the water and the
-fields:
+The `dasri` `core/hamlet` row with `IZV` beside it (`PLAN-SITES.md` section 7), laid in node and built in
+`godot/catch_bowl/esper/` from the packed **`dasri`** and **`iziz-vernacular`** `.glb`s, the leat and its weir native
+GDScript on the water rig. The ground decides the water and the fields:
 
-- **A contour canal from a head on the Bruk cedra 17 km upstream** (bed 937 m), falling about 40 m to the village: the
-  *falaj* that makes Esper possible. A weir at the head, the channel along the valley side (a `core/city` primitive and
-  a `core/water` channel), the village's tanks at its end.
-- **The village on the terrace** at the canal's end: ~40 houses, the *saqiya* well shed, the granary, a fodder yard (the
-  tune's `fodder: 4000`), the Izani reeve's house in `IZV`.
-- **Two field systems**: terraces under the canal round the village, and the river fields on the valley floor (664-750
-  m) 6-10 km SSW, worked from a seasonal hamlet by the water.
-- **The watch-tower** (a `burj`) on the NNW rise, seeing the track north.
-- **The wadi**: the 164 km² channel within 3 km is kept clear of houses; the canal crosses it on a culvert.
-- **A track 22 km north to the Yuni road**, and the 73 km lane to Eidolon.
+- **A short leat** from a weir on the Bruk cedra about 5 km upstream (bed 805 m), falling some 40 m along the valley
+  side to the village's tanks: gravity water, as `godot/CLAUDE.md` asks, in place of the old pin's 17 km canal.
+- **The village on the terrace** at the leat's end: ~40 houses, the *saqiya* shed lifting from the leat to the upper
+  plots, the granary, a fodder yard (the tune's `fodder: 4000`), the Izani reeve's house in `IZV`.
+- **Two field systems**: terraces under the leat round the village, and the river fields on the valley floor below it
+  (bed 664 m, 4-6 km SE), worked from the village itself now, not from a seasonal hamlet.
+- **The watch-tower** (a `burj`) on the NNE rise, seeing the track north.
+- **A track 28 km north to the Yuni road**, and the 71 km lane to Eidolon.
 
 ### Census (220, the tune's)
 
-About 40 households of five or six: 160 on the terrace, 60 in the river hamlet in the growing season.
+About 40 households of five or six, all in the village: the move puts the river fields within a walk.
 
 ### On the simulation
 
-**Works**: `market`, `well` (the canal), `fodder` (the yard), `dates`, `hides`, `timber`. **Caravans**: one carrier on
+**Works**: `market`, `well` (the leat), `fodder` (the yard), `dates`, `hides`, `timber`. **Caravans**: one carrier on
 `trade.esper.arcology` (dates, hides and timber up to Eidolon; salt, tools, tea and cloth back), leaving by the **north
-track's port**. The ground's 73 km and 1,252 m of climbing make it **2.4 days**, under the tune's 3.0: the tune's
-`minutes` are generous here, and nothing need change.
+track's port**. From the new pin the tune measures 85.5 km (68 km straight x 1.25), 2.9 days; the ground's 71 km and
+1,356 m of climbing make it **2.4 days**. `test-bowl.js`'s check (70-110 km) holds.
 
 ---
 
@@ -687,7 +706,7 @@ track's port**. The ground's 73 km and 1,252 m of climbing make it **2.4 days**,
 |---|---:|---:|---|---:|---|---:|---|
 | `trade.solta.jabal` | 131 | 140 | 4.4 / 4.7 | 303 m | 1.2 / 1.6 % | 40 % | the shore track; holds |
 | `trade.jabal.mantis` | 255 | 283 | 8.5 / 9.4 | 883 m | 1.9 / 2.6 % | 45 % | Yuni's highway most of the way; holds |
-| `trade.esper.arcology` | 73 | 90 | 2.4 / 3.0 | 1,252 m | 2.7 / 3.1 % | 26 % | holds; the tune is generous |
+| `trade.esper.arcology` | 71 | 86 | 2.4 / 2.9 | 1,356 m | 2.6 / 3.1 % | 25 % | holds (from the moved pin; 73 km from the old one); the tune is generous |
 | `trade.solta.arcology` | **508** | 446 | **16.9 / 14.9** | **4,751 m** | 4.3 / 7.0 % | 50 % | **the ground is 14 % longer**: round the lake's west end and up 3,370 m to the plateau |
 | `trade.parabola.arcology` | 322 | 340 | 10.7 / 11.3 | 3,345 m | 4.9 / 6.8 % | 50 % | down the flank, across the floor, up again; holds |
 
@@ -712,14 +731,14 @@ the same treatment for the Catch.
 | Place | Page or row | Kits and core owed | Map edits | Tune edits (with `test-bowl.js`) | Owner's call |
 |---|---|---|---|---|---|
 | **Jabal** | `godot/catch_bowl/jabal/` (native), from a node export of its `core/city` layout | the packed `dasri` `.glb` (on integration-4); a `core/water` river **flood stage**; the levee and causeway as `core/city` primitives; the 28 km spur in B3 | none (the pin stays; the town sits 3 km SSW of it) | none | - |
-| **The Dasri bands** | `KCAMP.world` range sites in the region's host | **a Dasri herder row in `core/camp`** (already owed); the floor's **prevailing wind** as a field the camp reads for its pens | none | **`T.nomads.at` to the four measured winter grounds** (section 3); the summer pastures and the market pitch as each band's range | the Bani Rakhm's weak summer ground: accept, or share the Thalj's |
+| **The Dasri bands** | `KCAMP.world` range sites in the region's host | **a Dasri herder row in `core/camp`** (already owed); the floor's **prevailing wind** as a field the camp reads for its pens | none | **done 2026-11-29**: `T.nomads.at` re-sited, `T.nomads.summer` added; owed only the market pitch as a third range site, for a host that moves the bands | the Bani Rakhm's weak summer ground: accept, or share the Thalj's |
 | **Mantis** | `godot/catch_bowl/mantis/` (native), from a node export | the three-kit mixed street on `VASSAL-KITS.md`'s contract; `biomes/sedesert` read in place; BF-05's camp on `KCAMP.outlawCamp` after B3 | none | none | - |
 | **Solta** | `core/hamlet` `dasri-salt` row (new), exported; `godot/catch_bowl/solta/` | the pans as `core/city` primitives; the crust in `core/hazard`; BF-05's sub-camp | none: the pin is on the model (`SITES.json` `model: true`; `MAP-EDITS.md` edit 5 is done for it) | none | - |
 | **Eidolon** | `settlements/eidolon/PLAN.md` E0-E1 in node, then `godot/catch_bowl/eidolon/` in place of `dist/eidolon.html` | its plan's list, plus fifteen `core/hamlet` `iziz` hamlets | none: the name landed in 5.1e40 | none | **the census split** (the Sealed Wing unsealed, the Godsgate faubourg) and **the two gates turned** to the roads |
 | **Parabola** | `godot/catch_bowl/parabola/`: the native bench under `parabola.glb`; the muster as an exported `KCAMP.halt` | the bench cut and its cut-and-fill check in GDScript; the cisterns; rockfall in `core/hazard` | **edit 7's other half**: the model already types it an arcology; the Parabola-Stair bore is not yet in `net51.json` (only the "possible" Rift line) | none | **the muster at the flank's foot**, 18 km NNE, rather than on the bench |
-| **Esper** | `core/hamlet` `dasri` row (new) with `IZV`, exported; `godot/catch_bowl/esper/` | the canal as a `core/water` channel and a `core/city` primitive; the culvert | none: the model already reads Esper (edit 6 done) | none | - |
+| **Esper** | `core/hamlet` `dasri` row (new) with `IZV`, exported; `godot/catch_bowl/esper/` | the canal as a `core/water` channel and a `core/city` primitive; the culvert | **done 2026-11-29**: moved to 1037,1085 (edit 41, `edit_541_esper.py`; edit 6's rename was already in) | **done**: `px` 1037,1085 | - |
 | **The lanes** | B3's roads | the `trail` way kind (B3) | none | **`trade.solta.arcology` measured at 508 km** (section 9) | - |
-| **Every floor place** | - | **a reader for the `deadheat` window** (`SIM.recipeHold` on the outdoor recipes by day), and the hot-floor schedule as a shared role variant | - | - | - |
+| **Every floor place** | - | the hot-floor schedule as a shared role variant for a presented town | - | **done 2026-11-29**: the outdoor heat turn, `T.heat` | **the `pans` window contains `deadheat`**: keep the overlap (night raking), or move one window |
 
 **Common to all of them, for the native trial**: merge this branch into `claude/integration-4` (it carries edit 40 and
 this plan; integration-4 has edit 39 and the Godot region); **`openworld/catch-bowl/tools/export-sim.js`** (new, on
@@ -747,12 +766,12 @@ non-headless Forward+ shots (`godot/CLAUDE.md` rule 1).
   the network.
 
 - **The bands are on the ground**: each band's `at` inside `the bowl`, under 800 m, with grazing within 10 km; *negative*:
-  the declared `at` of today fails it for three bands.
+  the `at` the tune carried until 2026-11-29 fails it for three bands.
 - **Nothing laid below the flood**: no Jabal lot below the Brk Ǧbl's bed; *negative*: the pin's own cell fails.
 - **Every gate on a road**: each town's gate ports within 15 degrees of a road's measured bearing; *negative*: Eidolon's
   plan's E gate against the SE road.
 - **Solta's yard off the sabkha, its pans on it**; *negative*: a yard on the pin's cell.
-- **Esper's canal runs downhill** from its head to the village, every metre; *negative*: a canal taken at the river's
-  bed beside the village (231 m below).
+- **Esper's leat runs downhill** from its weir to the village, every metre; *negative*: a leat taken at the river's
+  bed beside the village (15 m below).
 - **No lane's time more than 10 % short of the ground's** (`site_survey.py lanes`; a tune that is generous is fine, one
   that is fast is not); *negative*: `trade.solta.arcology` at the tune's 446 km today, 12 % short of the ground's 508.

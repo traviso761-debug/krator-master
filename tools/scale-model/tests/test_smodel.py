@@ -1118,6 +1118,11 @@ check('5.1e40 Eidolon at 1016,1058 (skz25tuq0w) and Arcbeam on dry ground at its
       _ei is not None and _ei['name'] == 'Eidolon' and (_ei['px'], _ei['py']) == (1016, 1058)
       and _ab is not None and _ab['name'] == 'Arcbeam' and (_ab['px'], _ab['py']) == (1120, 190) and not bool(whas[190, 1120])
       and not any(s_['name'] == 'Arcbeam' and s_['id'] != 'sarcbeam1120' for s_ in setts_w0.values()))
+# ---- 33. 5.1 edit 41: Esper moved down beside the Bruk cedra
+_es = setts_w0.get('sq11desertw7')
+check('5.1e41 Esper at 1037,1085 on dry ground, under 800 m, beside its river (the old pin stood 231 m above it)',
+      _es is not None and _es['name'] == 'Esper' and (_es['px'], _es['py']) == (1037, 1085)
+      and not bool(whas[1085, 1037]) and float(E[1085, 1037]) < 800)
 print('%d checks passed' % ok)
 
 
