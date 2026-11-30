@@ -130,7 +130,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/36-core-carve.js": "782cd16a5ff9bbaf22739f9d9b25085c13d9d439718762aa70a6addfbe0da2a5",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/37b-core-stacks-contour.js": "285dd431740ae97e7a6e3c53cdfeca1d01274325fd8116bd40e3b1806c91caa9",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
@@ -165,10 +165,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands.html": "e07bfc24553fba97a6219452e085bcfc9720a86605307c7b1ac25bc7274b5b5d"
+    "biomes/paintedhighlands/dist/paintedhighlands.html": "498ed60f41596bc630dbc77b7892c3d4980340ca8624752cbaff4ae3e29d779c"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands.html": "e07bfc24553fba97a6219452e085bcfc9720a86605307c7b1ac25bc7274b5b5d"
+    "biomes/paintedhighlands/dist/paintedhighlands.html": "498ed60f41596bc630dbc77b7892c3d4980340ca8624752cbaff4ae3e29d779c"
    }
   },
   "build.py --station bloom": {
@@ -301,7 +301,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/36-core-carve.js": "782cd16a5ff9bbaf22739f9d9b25085c13d9d439718762aa70a6addfbe0da2a5",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/37b-core-stacks-contour.js": "285dd431740ae97e7a6e3c53cdfeca1d01274325fd8116bd40e3b1806c91caa9",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
@@ -337,10 +337,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "a976ecf1bebd87e056ab5803a2fb71a596d9fafd2fe985a08ff5e9c7e88a04e4"
+    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "790df3b7ae2b8a7cb484e6bee26f1f4e385ffa06f9c5aff4d518fe66e030db18"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "a976ecf1bebd87e056ab5803a2fb71a596d9fafd2fe985a08ff5e9c7e88a04e4"
+    "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": "790df3b7ae2b8a7cb484e6bee26f1f4e385ffa06f9c5aff4d518fe66e030db18"
    }
   },
   "build.py --station canyon": {
@@ -473,7 +473,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/36-core-carve.js": "782cd16a5ff9bbaf22739f9d9b25085c13d9d439718762aa70a6addfbe0da2a5",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/37b-core-stacks-contour.js": "285dd431740ae97e7a6e3c53cdfeca1d01274325fd8116bd40e3b1806c91caa9",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
@@ -509,10 +509,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "dbbd11a201db9c66f0626ba272f4630ff70c6df89e2800a9f4ef21fe04ebebbf"
+    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "99c06580660f132fee7ae2458a576ca229d32b3daed81f413a6bc1fbc824b5e6"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "dbbd11a201db9c66f0626ba272f4630ff70c6df89e2800a9f4ef21fe04ebebbf"
+    "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": "99c06580660f132fee7ae2458a576ca229d32b3daed81f413a6bc1fbc824b5e6"
    }
   },
   "build.py --station cliff": {
@@ -645,7 +645,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/36-core-carve.js": "782cd16a5ff9bbaf22739f9d9b25085c13d9d439718762aa70a6addfbe0da2a5",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/37b-core-stacks-contour.js": "285dd431740ae97e7a6e3c53cdfeca1d01274325fd8116bd40e3b1806c91caa9",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
@@ -681,10 +681,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "86c4f91bbf5afd8d0c0bcb8370da5e1077b0bc12a3a0b1039e20b85ad56ade8c"
+    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "608c779201256a354f4c23ea14131e4a82560651b2aa283a488be96d6e86765b"
    },
    "outputs_raw": {
-    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "86c4f91bbf5afd8d0c0bcb8370da5e1077b0bc12a3a0b1039e20b85ad56ade8c"
+    "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": "608c779201256a354f4c23ea14131e4a82560651b2aa283a488be96d6e86765b"
    }
   }
  }

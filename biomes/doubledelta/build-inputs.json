@@ -4,7 +4,7 @@
   "build.py": {
    "inputs": {
     "biomes/doubledelta/KNOWN_ISSUES.md": "1e2ce60b81b7737421a9b19c7aac9d98e04059afdabca09cc0a46cd57b36d507",
-    "biomes/doubledelta/PORT.md": "cfb8c75167235b04261675ffc2749ce3987ce7fcb3a60aeb8367abf8f9c95bac",
+    "biomes/doubledelta/PORT.md": "78e2fdcc96d5976aafb511c93b629ff9d62b28d3095abdadb497a3ae16b6180c",
     "biomes/doubledelta/build.py": "ba05294c03dfb07099bce81e661d1a359a936d93c97f36fc373df28aa39ff576",
     "biomes/doubledelta/src/00-head.html": "88c6d9cb5da225a21e549e3bbef6dd9b6ef973f6dd9c3c01674e044525cae463",
     "biomes/doubledelta/src/28-vstack-mipvar.js": "278b8ff77126de573bbedbbb61460d46da4287fb36672cb1ec6970d7a6d78910",
@@ -86,25 +86,25 @@
     "biomes/doubledelta/tex/tarfelt.rough.webp": "0c6ceb0fd931f2a3dc25a012685356ab979a85ece64c4a72102598a3a74f63bc",
     "biomes/doubledelta/tex/whippen.albedo.webp": "cafc553d87c6c2171ff6b632bca9ada09ba92863a850bfcff4acd186430bdfd8",
     "biomes/doubledelta/tex/wrack.albedo.webp": "0539d982e8696550aa8ad9b196ea69fe599f880d2c51191a081f7132e3e93a3b",
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
-    "core/atmos/89-atmos-4-weather.js": "1786f33d906c90d78d3f07375d356ce13f774041996a459da80ab6de34724c53",
+    "core/atmos/89-atmos-4-weather.js": "6973a8e0b562f5c4f13eef3ae09099cc4b2ffc30223ecdde6627a4c4472b9076",
     "core/atmos/89-atmos-8-export.js": "72c8b8f487c7942f7fc3d212c79e59205a8bc43b414b40239c74d5923c3929d0",
     "core/atmos/89-atmos-9-host.js": "7cbe36a99725362e9c754e4812f3c6dae15c7febedde37e4830153dac640514d",
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
-    "core/atmos/fx/89-atmos-fx-lightning.js": "8f74cb76bb2c8761a9432482ecd62a562502f17d83cc7f6a546ec7eaa1bc9991",
-    "core/atmos/fx/89-atmos-fx-raincover.js": "d189cb07c70e1e0e35fae13dce65ac8664e357c8802fd5f7ea03e97e54816332",
+    "core/atmos/fx/89-atmos-fx-lightning.js": "f242336fa9c9f901b95c133effec3f209c15d8bbfe07d19ac5bcfcb4fff11bbf",
+    "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/fx/89-atmos-fx-smokegroups.js": "670a0312d20917534a1afe44cd457b34df28e4e98bae6059a3be4974c6bedc16",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
-    "core/atmos/host/89-atmos-e-weatherhost.js": "4b2492dcd78a5eeb6f567f5fa6546275d02e44325e497a3f2933841e6473dbb6",
-    "core/atmos/host/89-atmos-h-skyhost.js": "e06f3fc01b409c630de40b21bee9dee275fbab506374d87c49e05946a9b69cea",
+    "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
+    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
-    "core/atmos/sky/89-atmos-f-skypresets.js": "5f55cc174ba0ce60c681e76c5f2c8213c68c9c3c434c5bd85b234ea7e00b2fd0",
-    "core/atmos/sky/89-atmos-g-sky.js": "45f083d44aa9834b558b48ec3815a4637a71475e672b3a678388a2466bcee21c",
+    "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
+    "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
@@ -120,7 +120,7 @@
     "core/biome/39-core-lean.js": "7c92b5ce38f516d42798f02877f8faf7b149c93fc161eacc945484447f8cbd67",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/biome/41-core-env.js": "621de9e1b5f9f8758608617d6d80b78bf1b4e91a1eeaac14b544850c7ebe80f6",
-    "core/biome/42-core-export.js": "9b61bd3df9afc24d9d635cb0cf74b1cbb2307d4a34d37a303f29d4b1a14f1a6a",
+    "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -143,6 +143,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/mask/25-core-mask.js": "04f96f584ace3a7fd3e9bb262b02b1264b6352d8460c2af3ae9ee0a4fe31e3c2",
     "core/mask/27-core-mask-distance.js": "9fdda02f2f944468c96ad1d8dfb8b785cc6f4c4803e45c2b8117572c9ae4b85c",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -180,23 +181,26 @@
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/doubledelta/src": "6fe3b75ca8d15cecff7bf65afe7a6a59663d703b05e4c23dd87d5e2a71c5734f"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/doubledelta/dist/doubledelta.html": "b75689a8e7004cd69a32efba729af93b69f673d4dee4252b5ad1579c8d2bd1df"
+    "biomes/doubledelta/dist/doubledelta.html": "591ba8fa30f2ceff13a8f702f783b03a6b694b3690b765815e5f4afd443de63e"
    },
    "outputs_raw": {
-    "biomes/doubledelta/dist/doubledelta.html": "b75689a8e7004cd69a32efba729af93b69f673d4dee4252b5ad1579c8d2bd1df"
+    "biomes/doubledelta/dist/doubledelta.html": "591ba8fa30f2ceff13a8f702f783b03a6b694b3690b765815e5f4afd443de63e"
    }
   },
   "build.py --station bitumen": {
    "inputs": {
     "biomes/doubledelta/KNOWN_ISSUES.md": "1e2ce60b81b7737421a9b19c7aac9d98e04059afdabca09cc0a46cd57b36d507",
-    "biomes/doubledelta/PORT.md": "cfb8c75167235b04261675ffc2749ce3987ce7fcb3a60aeb8367abf8f9c95bac",
+    "biomes/doubledelta/PORT.md": "78e2fdcc96d5976aafb511c93b629ff9d62b28d3095abdadb497a3ae16b6180c",
     "biomes/doubledelta/build.py": "ba05294c03dfb07099bce81e661d1a359a936d93c97f36fc373df28aa39ff576",
     "biomes/doubledelta/src/00-head.html": "88c6d9cb5da225a21e549e3bbef6dd9b6ef973f6dd9c3c01674e044525cae463",
     "biomes/doubledelta/src/28-vstack-mipvar.js": "278b8ff77126de573bbedbbb61460d46da4287fb36672cb1ec6970d7a6d78910",
@@ -280,25 +284,25 @@
     "biomes/doubledelta/tex/tarfelt.rough.webp": "0c6ceb0fd931f2a3dc25a012685356ab979a85ece64c4a72102598a3a74f63bc",
     "biomes/doubledelta/tex/whippen.albedo.webp": "cafc553d87c6c2171ff6b632bca9ada09ba92863a850bfcff4acd186430bdfd8",
     "biomes/doubledelta/tex/wrack.albedo.webp": "0539d982e8696550aa8ad9b196ea69fe599f880d2c51191a081f7132e3e93a3b",
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
-    "core/atmos/89-atmos-4-weather.js": "1786f33d906c90d78d3f07375d356ce13f774041996a459da80ab6de34724c53",
+    "core/atmos/89-atmos-4-weather.js": "6973a8e0b562f5c4f13eef3ae09099cc4b2ffc30223ecdde6627a4c4472b9076",
     "core/atmos/89-atmos-8-export.js": "72c8b8f487c7942f7fc3d212c79e59205a8bc43b414b40239c74d5923c3929d0",
     "core/atmos/89-atmos-9-host.js": "7cbe36a99725362e9c754e4812f3c6dae15c7febedde37e4830153dac640514d",
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
-    "core/atmos/fx/89-atmos-fx-lightning.js": "8f74cb76bb2c8761a9432482ecd62a562502f17d83cc7f6a546ec7eaa1bc9991",
-    "core/atmos/fx/89-atmos-fx-raincover.js": "d189cb07c70e1e0e35fae13dce65ac8664e357c8802fd5f7ea03e97e54816332",
+    "core/atmos/fx/89-atmos-fx-lightning.js": "f242336fa9c9f901b95c133effec3f209c15d8bbfe07d19ac5bcfcb4fff11bbf",
+    "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/fx/89-atmos-fx-smokegroups.js": "670a0312d20917534a1afe44cd457b34df28e4e98bae6059a3be4974c6bedc16",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
-    "core/atmos/host/89-atmos-e-weatherhost.js": "4b2492dcd78a5eeb6f567f5fa6546275d02e44325e497a3f2933841e6473dbb6",
-    "core/atmos/host/89-atmos-h-skyhost.js": "e06f3fc01b409c630de40b21bee9dee275fbab506374d87c49e05946a9b69cea",
+    "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
+    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
-    "core/atmos/sky/89-atmos-f-skypresets.js": "5f55cc174ba0ce60c681e76c5f2c8213c68c9c3c434c5bd85b234ea7e00b2fd0",
-    "core/atmos/sky/89-atmos-g-sky.js": "45f083d44aa9834b558b48ec3815a4637a71475e672b3a678388a2466bcee21c",
+    "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
+    "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
@@ -314,7 +318,7 @@
     "core/biome/39-core-lean.js": "7c92b5ce38f516d42798f02877f8faf7b149c93fc161eacc945484447f8cbd67",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/biome/41-core-env.js": "621de9e1b5f9f8758608617d6d80b78bf1b4e91a1eeaac14b544850c7ebe80f6",
-    "core/biome/42-core-export.js": "9b61bd3df9afc24d9d635cb0cf74b1cbb2307d4a34d37a303f29d4b1a14f1a6a",
+    "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -337,6 +341,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/mask/25-core-mask.js": "04f96f584ace3a7fd3e9bb262b02b1264b6352d8460c2af3ae9ee0a4fe31e3c2",
     "core/mask/27-core-mask-distance.js": "9fdda02f2f944468c96ad1d8dfb8b785cc6f4c4803e45c2b8117572c9ae4b85c",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -374,7 +379,10 @@
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/doubledelta/src": "6fe3b75ca8d15cecff7bf65afe7a6a59663d703b05e4c23dd87d5e2a71c5734f",
@@ -382,16 +390,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/doubledelta/dist/doubledelta-bitumen.html": "d6f291afa302d8002d7e43f351901bec4cbde57255560c0ed035b2a3d6a7c9a5"
+    "biomes/doubledelta/dist/doubledelta-bitumen.html": "291b36dde3208c850cfefbf92199f5eb2cc0bfc7c67419afb2d5c9ec655b65c3"
    },
    "outputs_raw": {
-    "biomes/doubledelta/dist/doubledelta-bitumen.html": "d6f291afa302d8002d7e43f351901bec4cbde57255560c0ed035b2a3d6a7c9a5"
+    "biomes/doubledelta/dist/doubledelta-bitumen.html": "291b36dde3208c850cfefbf92199f5eb2cc0bfc7c67419afb2d5c9ec655b65c3"
    }
   },
   "build.py --station throat": {
    "inputs": {
     "biomes/doubledelta/KNOWN_ISSUES.md": "1e2ce60b81b7737421a9b19c7aac9d98e04059afdabca09cc0a46cd57b36d507",
-    "biomes/doubledelta/PORT.md": "cfb8c75167235b04261675ffc2749ce3987ce7fcb3a60aeb8367abf8f9c95bac",
+    "biomes/doubledelta/PORT.md": "78e2fdcc96d5976aafb511c93b629ff9d62b28d3095abdadb497a3ae16b6180c",
     "biomes/doubledelta/build.py": "ba05294c03dfb07099bce81e661d1a359a936d93c97f36fc373df28aa39ff576",
     "biomes/doubledelta/src/00-head.html": "88c6d9cb5da225a21e549e3bbef6dd9b6ef973f6dd9c3c01674e044525cae463",
     "biomes/doubledelta/src/28-vstack-mipvar.js": "278b8ff77126de573bbedbbb61460d46da4287fb36672cb1ec6970d7a6d78910",
@@ -475,25 +483,25 @@
     "biomes/doubledelta/tex/tarfelt.rough.webp": "0c6ceb0fd931f2a3dc25a012685356ab979a85ece64c4a72102598a3a74f63bc",
     "biomes/doubledelta/tex/whippen.albedo.webp": "cafc553d87c6c2171ff6b632bca9ada09ba92863a850bfcff4acd186430bdfd8",
     "biomes/doubledelta/tex/wrack.albedo.webp": "0539d982e8696550aa8ad9b196ea69fe599f880d2c51191a081f7132e3e93a3b",
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
-    "core/atmos/89-atmos-4-weather.js": "1786f33d906c90d78d3f07375d356ce13f774041996a459da80ab6de34724c53",
+    "core/atmos/89-atmos-4-weather.js": "6973a8e0b562f5c4f13eef3ae09099cc4b2ffc30223ecdde6627a4c4472b9076",
     "core/atmos/89-atmos-8-export.js": "72c8b8f487c7942f7fc3d212c79e59205a8bc43b414b40239c74d5923c3929d0",
     "core/atmos/89-atmos-9-host.js": "7cbe36a99725362e9c754e4812f3c6dae15c7febedde37e4830153dac640514d",
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
-    "core/atmos/fx/89-atmos-fx-lightning.js": "8f74cb76bb2c8761a9432482ecd62a562502f17d83cc7f6a546ec7eaa1bc9991",
-    "core/atmos/fx/89-atmos-fx-raincover.js": "d189cb07c70e1e0e35fae13dce65ac8664e357c8802fd5f7ea03e97e54816332",
+    "core/atmos/fx/89-atmos-fx-lightning.js": "f242336fa9c9f901b95c133effec3f209c15d8bbfe07d19ac5bcfcb4fff11bbf",
+    "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/fx/89-atmos-fx-smokegroups.js": "670a0312d20917534a1afe44cd457b34df28e4e98bae6059a3be4974c6bedc16",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
-    "core/atmos/host/89-atmos-e-weatherhost.js": "4b2492dcd78a5eeb6f567f5fa6546275d02e44325e497a3f2933841e6473dbb6",
-    "core/atmos/host/89-atmos-h-skyhost.js": "e06f3fc01b409c630de40b21bee9dee275fbab506374d87c49e05946a9b69cea",
+    "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
+    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
-    "core/atmos/sky/89-atmos-f-skypresets.js": "5f55cc174ba0ce60c681e76c5f2c8213c68c9c3c434c5bd85b234ea7e00b2fd0",
-    "core/atmos/sky/89-atmos-g-sky.js": "45f083d44aa9834b558b48ec3815a4637a71475e672b3a678388a2466bcee21c",
+    "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
+    "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
@@ -509,7 +517,7 @@
     "core/biome/39-core-lean.js": "7c92b5ce38f516d42798f02877f8faf7b149c93fc161eacc945484447f8cbd67",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/biome/41-core-env.js": "621de9e1b5f9f8758608617d6d80b78bf1b4e91a1eeaac14b544850c7ebe80f6",
-    "core/biome/42-core-export.js": "9b61bd3df9afc24d9d635cb0cf74b1cbb2307d4a34d37a303f29d4b1a14f1a6a",
+    "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -532,6 +540,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/mask/25-core-mask.js": "04f96f584ace3a7fd3e9bb262b02b1264b6352d8460c2af3ae9ee0a4fe31e3c2",
     "core/mask/27-core-mask-distance.js": "9fdda02f2f944468c96ad1d8dfb8b785cc6f4c4803e45c2b8117572c9ae4b85c",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -569,7 +578,10 @@
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/doubledelta/src": "6fe3b75ca8d15cecff7bf65afe7a6a59663d703b05e4c23dd87d5e2a71c5734f",
@@ -577,10 +589,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/doubledelta/dist/doubledelta-throat.html": "7d158a80a62ebc86dc299fbb6d79ce8c39a43c146e6098c9d881b28590b78868"
+    "biomes/doubledelta/dist/doubledelta-throat.html": "77d6354d7a4e918a6366853e9037ed081409b110691f25a94ccf093aa8d5c570"
    },
    "outputs_raw": {
-    "biomes/doubledelta/dist/doubledelta-throat.html": "7d158a80a62ebc86dc299fbb6d79ce8c39a43c146e6098c9d881b28590b78868"
+    "biomes/doubledelta/dist/doubledelta-throat.html": "77d6354d7a4e918a6366853e9037ed081409b110691f25a94ccf093aa8d5c570"
    }
   }
  }

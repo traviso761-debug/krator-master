@@ -44,8 +44,9 @@
     "biomes/line/tex/rubble.albedo.webp": "627923e29b8bf38b909217442dd97ecb3ff62088ee30fbb4da24d04176bc64d1",
     "biomes/line/tex/rubble.normal.webp": "da6907124b9a767feb2a4ed6267a6524be1e99e46d1089d2e8e3aa59d60edc86",
     "biomes/line/tex/rubble.rough.webp": "4129920dede2bb0bfaf8695ca02268d94740d221991b20767dc38291eb658465",
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
+    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
@@ -56,7 +57,7 @@
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/engine/10-core.js": "71a3f268ab3b9b8652fbc42b3d9d21343dc74fb44eaa4557cd3546ed304e93b4",
     "core/engine/27-mat.js": "8466a41d24b9701d9916def2e413cf5e0b8fdf028641d1ad44fa99338d0a98d6",
-    "core/engine/30-geo.js": "9b663b9d66f5ef1e2d02a1c41d587e205c10904a96c6fbe03924af46badf85c7",
+    "core/engine/30-geo.js": "916e874242a70e334ef2b6baeab445a96a6169fa69f5b18d564429efd5928863",
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
@@ -74,6 +75,7 @@
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/99-host-section.js": "091376eec18956c1ac853ae08e33dd3eb8b0930cd0fe1ca57632282944abdfdd",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
@@ -91,7 +93,7 @@
     "core/shader/aids/08-core-kfade.js": "14c523eb6cebce37b7da91f58d322ab614678ab4fc4ec80fede4602f1903ca64",
     "core/simulation/77-sim-0-core.js": "31d97155bb301076456f9efacc265f9c124cbde85103630214be874ce4134341",
     "core/simulation/77-sim-1-world.js": "9cd27ca489746cd6bb3ea7fbcfa605d335237167e27b1781f07dd6d7d3b200a7",
-    "core/simulation/77-sim-2-places.js": "1205793017dcab2796fd734829690a1f2fba8bb0b7829fcf68a93fbb89016aaf",
+    "core/simulation/77-sim-2-places.js": "a71af1d5e3a31cf63e5a3a452e1b4bb502871720dfab610dac6fa9c8516aadea",
     "core/simulation/77-sim-3-actors.js": "e4e712c91ef67e1b216ce3fd5d8601ae14c3e8f1ba87cf56b172678321dfb169",
     "core/simulation/77-sim-4-nav.js": "6df968f7431980a4e8d9d84948765e61b6fb3888b94f499f00641041b1880d26",
     "core/simulation/77-sim-5-motion.js": "3d4fa00f7741695851926bb241a7f3593090d76721269aa31caea003d931c6ee",
@@ -105,10 +107,12 @@
     "core/simulation/77-sim-6-needs.js": "14520bb1ccf451419b3661f5985fdd0bbc73092f6fc3bfb55c28ac52db412e01",
     "core/simulation/77-sim-6-outlaws.js": "e3bdd3c8a5629c7762784b067bcb2c02fff7f7301ad15244a5fc8898f2f6929d",
     "core/simulation/77-sim-6-population.js": "2f0146a3328350874fcb36fbb7d5eb759296d2be1898d3039c7f59cbb0917a0f",
-    "core/simulation/77-sim-6-season.js": "344a5416aedab4782d68769779c12183058f8a673f58ca1cc0015cf3ff051fac",
+    "core/simulation/77-sim-6-season.js": "a734eb41802219dcc853a1dcfb6fe577cd3bb1f6ea287d842fd16187dfd3a6ce",
     "core/simulation/77-sim-6-trade.js": "ced3841cbb3d739fe919885353de501947e4615206662ec36a1d006d501db674",
     "core/simulation/77-sim-6-transfer.js": "254fa32d81e0e9439978bc779ff550e744ce1b42d14ac0629e1a1f17432dcde1",
     "core/simulation/77-sim-6-unrest.js": "5186f7f23c04ecafbf2042968b5b1b048ed5392b5bcc2ad6c85fd37b65dd5809",
+    "core/simulation/77-sim-6d-decrees.js": "6b996b20d597a28b5b419714316de4eb202343d6bc5ec4fc939e77a4ebb7d437",
+    "core/simulation/77-sim-6p-pilgrims.js": "b0356efd32dab3a69033f1011e1dbc6f2fa5b80177cf293ce9e08aa9bd4c39e9",
     "core/simulation/77-sim-7-ledger.js": "de3b21586d08cabae1435ca9eafa931ab4f171cdc6ac0a430701b1d5a2bd412a",
     "core/simulation/77-sim-7-lod.js": "72b3f9c94ceaba426d70bdcd370a7c63fdfea3462f05cecdda3df1695c5dd2f7",
     "core/simulation/77-sim-7-stocks.js": "3ab7ea6dd2094b2df6883d241c40e7bd9fe8c9d8cdf7bb711e167a8146606cde",
@@ -135,6 +139,7 @@
     "kits/ancient-transit/src/43c-tr-line.js": "bb7d48753f18efe4303fb1007d291eab99a5a3b409afb9560ccf529ab3e2840d",
     "kits/ancient-transit/src/46-tr-mats.js": "89375a15ce38bf466c1a80667d1af3ea8d386dccfad55243db2eaf2a7f59b8bc",
     "kits/ancient-transit/src/56c-tr-draw-line.js": "417f40f94bd4d7dba1116f16fe13ac3bb757cb5db7329ea433b8559e9087d21d",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
@@ -176,7 +181,7 @@
     "kits/catalog/tex/nacreB.albedo.webp": "70c2fb01450c6618f93fb8a7a86868cf3b0a9689eb575f76b6e78fd411f58b1b",
     "kits/catalog/tex/nacreC.albedo.webp": "0048931022493759326efb582cecde8d6748b45d225c759c3b7e024c7e2e1315",
     "kits/catalog/tex/obsidian.albedo.webp": "b34eec31f0b19b5cdfd943ff86a4c89bbc77a9a2bfdc3f91cb70819556e0d7a4",
-    "kits/catalog/tex/pack.json": "c2693b46511ba74207525130782e3b32330470c3e70233fa10c001023cd67d76",
+    "kits/catalog/tex/pack.json": "d2c615f73e4c8bfe2a3c76037b914755f7ac34dd7d7709e33cf1b47db87b0176",
     "kits/catalog/tex/paint.albedo.webp": "aed4efbd44767b230e415f97054f57988465edb44b30a681c0c892e4070653de",
     "kits/catalog/tex/paper.albedo.webp": "cd50cdfaa07ba25c92904845db9fbfc88555ff494a200cb31be38e8ef96edf67",
     "kits/catalog/tex/pewter.albedo.webp": "a67fbeb723ff64e2bb76875d7f133c143227ddd24ad0c97fb29cb7e8625ad938",
@@ -264,6 +269,7 @@
     "kits/motor-vehicles/tex/wood.albedo.webp": "8006f36a9405a8057d18b9810bde262ae67e2cbabe057ac7679fdd460385fc15",
     "kits/motor-vehicles/tex/wood.normal.webp": "f3d886ba4e6f5b61569086d975c88f423410d23178794ffe2c3eb0e315079c05",
     "kits/motor-vehicles/tex/wood.rough.webp": "4f07725b9fb784a09cb06f46b35f5384d79ba2521057e8c5ca60ca7f3c3fc84a",
+    "kits/motor-vehicles/vehicle_bundle.py": "3ca455526d032d01bc31bde32f7b7c2fb64e1c72bed35245aae296a9859a2e2a",
     "kits/motor-vehicles/vehicles-core.js": "3f64404868277d8bda1c063d82b188d4c4893f3ac4624441a690eb38ed8de724",
     "kits/motor-vehicles/vehicles-detail.js": "833b14b967d19983c354920b5ad13850363118fc260dc11f358101ab8ae80ce8",
     "kits/tungang/src/26k-kit.js": "f0208d65bfe4f66f30467e807ec2913b1c4c3b5bdd174dcded952e25f0f38404",
@@ -296,7 +302,7 @@
     "kits/tungang/tex/cord.albedo.webp": "54742b6031b995ffa672e8e9b356bbb32c8e57d7472b6d5a80aecaa60c349af3",
     "kits/tungang/tex/cord.normal.webp": "71b9b9eb6eee437f2835bea354804855f8c6230ea81a94fbab229dc8db0a8e94",
     "kits/tungang/tex/cord.rough.webp": "5aef38be822c96deda57efc12017ef38450d2ce0197197265065547b3d1d4397",
-    "kits/tungang/tex/pack.json": "a023801cf4499cd709bcc6dda2b3ee1a825b7e03d894315938f616f176463f37",
+    "kits/tungang/tex/pack.json": "5358c349a655f3ee2bd4c5aa88fb3ce0de07b871dd3009c5639fe20c651d2376",
     "kits/tungang/tex/plate.albedo.webp": "b014ecfd2224bdd1d806e5c533110e03d719a6821f36716936efb47a41930bac",
     "kits/tungang/tex/plate.normal.webp": "993b50129d72da67df9db097ae3d313ae2a5082f5920541dc9fde9abc7946d15",
     "kits/tungang/tex/plate.rough.webp": "48983d054ebe8b41d002d9f545d7cab95c7e33f2194807f46935700539b22ef6",
@@ -319,6 +325,7 @@
     "kits/tungang/tex/wood.albedo.webp": "af92ec5a90da3fb61efe4e041c3232dd7c10ae1e5484b016fc079799a2750966",
     "kits/tungang/tex/wood.normal.webp": "795ef401ec856aa70ef2659626f11e433e6bf0e39a3a4c2b4e21d7366950005b",
     "kits/tungang/tex/wood.rough.webp": "a0aaf35beedc4ad83f8ab4cd611e6a65ebd332b1fcfab7c33f2ad886bd0a7e17",
+    "kits/tungang/tungang_bundle.py": "37355f0239e67135ecfa12580f3abc52859b34993be720cc7152127b7acaa382",
     "settlements/loj-twenny/PORT.md": "97226f3927accf47f6ec980bd40643a49c7fb13d21943f062f683c1d98bb2a0e",
     "settlements/loj-twenny/build.py": "5a492c3517f1d7f0fd1896af92c9573f791ceae6ea081d40a80a6197054f046f",
     "settlements/loj-twenny/src/00-head.html": "cdfb923480c49219a95ee38d24e2c88448d1a2f92835f0708e8b31c0ebf8d49f",
@@ -334,21 +341,24 @@
     "settlements/loj-twenny/src/90-lt-checks.js": "082e02901717e47d028e96fab4690a49c6c586b2fac5dff0452a953554450686",
     "settlements/loj-twenny/src/98-lt-take.js": "08d8b482e2efbca2f58bc3187d764f8a0c0adbf107384d095b5dfa05b8b27f8c",
     "settlements/loj-twenny/src/99-tail.html": "893cb35f3016a3523c33b676c4dfbe5686c4b99a1e7128d78e2e3fa271cd4829",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
-    "core/simulation": "bc7a1805ec93cacf8a28c0212eedd0fb1993a33b7e7047f1dc547544c0720cb7",
-    "kits/catalog": "3c41c7578f03b383b178013c70e92f01f37b79aeb4d79a598ce233156958a61d",
+    "core/simulation": "c48df304c34a16e359a1d68e741f823ac97b6f3b705eba409ea374cea7f510c8",
+    "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
     "kits/motor-vehicles": "33c7770bc49e4831516d6e8a55e5c436d11be30bbbeb59e6bfa82dc9f616c234",
     "kits/tungang/src": "2db439b05aff06c744b32a7f3270095a47cdd5322bf3c5c965910097930f7bce",
     "settlements/loj-twenny/src": "361aed8854f0e1f7813e2c6715beee06b9efc28c4195695eba7f17dcc51309bb"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "70a59c9bf8130326f55ea2d25ba87a12845687e6557fbcd9d15da323c76dee7b"
+    "settlements/loj-twenny/dist/loj-twenny.html": "f08fd7a93779ff059e7b3a495cf366f0c846481d3af9c5e07483d48bb3c70ff9"
    },
    "outputs_raw": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "70a59c9bf8130326f55ea2d25ba87a12845687e6557fbcd9d15da323c76dee7b"
+    "settlements/loj-twenny/dist/loj-twenny.html": "f08fd7a93779ff059e7b3a495cf366f0c846481d3af9c5e07483d48bb3c70ff9"
    }
   }
  }

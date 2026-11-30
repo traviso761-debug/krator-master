@@ -5,7 +5,7 @@
    "inputs": {
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
+    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -40,16 +40,16 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/walk/20-core-walk.js": "66c2a5dfacc6e4ffc2cdc03dfa7d0f82ea991c312d5725d299e4e281fe148e03",
     "core/walk/box/24-core-walk-box.js": "88b4370c232270dd428cf1ddbcd7fd5771a947cfd196e6c8a27e63d39f0c17bc",
-    "kits/catalog/furniture_bundle.py": "d90a6e8ea6d8abdbf05b827ac5aec6b4eea76ee8412013ffc82f8fa138827a5b",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
-    "kits/interiors/sets/post-apoc.js": "b6af1717bddc4321cf0a8c93e80d1d96faa1ffa9800b240ac7c45e3d3c1f72ff",
+    "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "1993bfbcf3e14c59003c3ec58af0ad8dc8e9304cca67d83fac842684c08616cb",
+    "kits/interiors/src/30-programs.js": "5243d65f9c229fac2d63c38f4d18216695c9c0792cebeaa57b9b8aaaf0296463",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -149,19 +149,19 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "3c41c7578f03b383b178013c70e92f01f37b79aeb4d79a598ce233156958a61d",
-    "kits/interiors/sets": "81a479e027e6891c729045bf79dfe14b11a5cfa1880e54e9d50d68b0655257c5",
+    "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
+    "kits/interiors/sets": "3277dba49aa48b6b7ba4b61609e308f5113a4318c8c773f12b9d64cbacd096da",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/post-apoc/src": "61e87631fb0b5650d4c004d17c7f5adfe7a81021ac0f2be144f3f8378d22ca84"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/post-apoc/build-manifest.json": "510ee732adcf14d8d02218c8f6b0d4a9635a94e6efcec89567dbdacaffabc4c1",
-    "kits/post-apoc/dist/post-apoc.html": "77ba80934cccd141ffc49d645b653f0d78e94b89131e94511d5f37d919721916"
+    "kits/post-apoc/build-manifest.json": "539262ddc83cd01258bd96baee1d321f5f86b891f4941e710cd033af42a1e86d",
+    "kits/post-apoc/dist/post-apoc.html": "1fbb35ff1de3439f346b7e8342c248841a675fd1c3d1f87643b9732df343c1fd"
    },
    "outputs_raw": {
-    "kits/post-apoc/build-manifest.json": "489d5eda684bd396b1f48d98ac6f0f89cb9326fc86883af5222ef0963d64b3b1",
-    "kits/post-apoc/dist/post-apoc.html": "77ba80934cccd141ffc49d645b653f0d78e94b89131e94511d5f37d919721916"
+    "kits/post-apoc/build-manifest.json": "04720030dc91362f2cfd9c93d88ffeeef10d3d1d88e18cf1100ccfe877abd17e",
+    "kits/post-apoc/dist/post-apoc.html": "1fbb35ff1de3439f346b7e8342c248841a675fd1c3d1f87643b9732df343c1fd"
    }
   }
  }

@@ -142,7 +142,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
@@ -180,10 +180,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "7cb6c1a6253eeb82f88e3274ead159a7b70201189f7cf443358740959ae5c598"
+    "biomes/loom-chasms/dist/loom-chasms.html": "215cce5068389963ec8c2a44d6cb03ff018e1e404b41337dd26751b4dd1e0f79"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "7cb6c1a6253eeb82f88e3274ead159a7b70201189f7cf443358740959ae5c598"
+    "biomes/loom-chasms/dist/loom-chasms.html": "215cce5068389963ec8c2a44d6cb03ff018e1e404b41337dd26751b4dd1e0f79"
    }
   },
   "build.py --station caelum": {
@@ -327,7 +327,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
@@ -358,10 +358,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "ceac26869f03321e9f79892eb483ef98380a679dc0e4acb408cb3f7a55963033"
+    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "f269d5cb3fea05e703ccbde5cca6873dcdc840e2894e0cadeed7f6b520129e91"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "ceac26869f03321e9f79892eb483ef98380a679dc0e4acb408cb3f7a55963033"
+    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "f269d5cb3fea05e703ccbde5cca6873dcdc840e2894e0cadeed7f6b520129e91"
    }
   },
   "build.py --station cradle": {
@@ -522,7 +522,7 @@
     "core/hamlet/10-hamlet-wood.js": "e40d79dbe4c2144136595dc6634577fdc6d59a95df8efbaea6c9ba5448e53048",
     "core/hamlet/12-hamlet-gather.js": "2b4b6f5b24bdd478f9dd9e66955a034ad20402cdffc2927dd5a5493580542554",
     "core/hamlet/20-hamlet-cultures.js": "cea6b571776aa197cebe7e4dc1a373a64bc59a5fe7bbc5d909e6cfbba4ebd2da",
-    "core/hamlet/30-hamlet-village.js": "0f5baec041bc21629033a77a40e60331bebf9497041f011848cb11cddfa9358c",
+    "core/hamlet/30-hamlet-village.js": "e3c870bf0262903fdfd702bbf6be45dc9ac7993b4922c65a035428e09dee39c7",
     "core/hamlet/ext/21-hamlet-yuni.js": "1e2f930e09e7c549e60e8fb61d80ada5c17a170a0404d6c42ae0909b9d4e6043",
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
@@ -553,7 +553,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
@@ -588,10 +588,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "67423574a4ebeea2481d252c97961993500cd0dd05c67445ac562275b6fd4966"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "070528241a7c82220d3649459c1d222af849d22c23a8e2a788547fa16505acd4"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "67423574a4ebeea2481d252c97961993500cd0dd05c67445ac562275b6fd4966"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "070528241a7c82220d3649459c1d222af849d22c23a8e2a788547fa16505acd4"
    }
   },
   "build.py --station loom": {
@@ -735,7 +735,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
@@ -773,10 +773,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "7cb6c1a6253eeb82f88e3274ead159a7b70201189f7cf443358740959ae5c598"
+    "biomes/loom-chasms/dist/loom-chasms.html": "215cce5068389963ec8c2a44d6cb03ff018e1e404b41337dd26751b4dd1e0f79"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "7cb6c1a6253eeb82f88e3274ead159a7b70201189f7cf443358740959ae5c598"
+    "biomes/loom-chasms/dist/loom-chasms.html": "215cce5068389963ec8c2a44d6cb03ff018e1e404b41337dd26751b4dd1e0f79"
    }
   },
   "build.py --station monocline": {
@@ -920,7 +920,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
@@ -951,10 +951,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "31d21e2d0755407c1f6240c04bf72bf2dc47117b38421b143ae37d702fc70858"
+    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "1a0017e7ab949ca9b0542f6cdb25e170e5714d510e1c8684a645730b462b42a4"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "31d21e2d0755407c1f6240c04bf72bf2dc47117b38421b143ae37d702fc70858"
+    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "1a0017e7ab949ca9b0542f6cdb25e170e5714d510e1c8684a645730b462b42a4"
    }
   },
   "build.py --station whiteloom": {
@@ -1098,7 +1098,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
@@ -1136,10 +1136,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "bf8e5ca4f2448d8ea88115102d07c90fee199ac97545d5e82c9f2ce08993cdff"
+    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "85d7280049b1fcb007fa7c8f089412fb8f4b48e11f546950077affc526fa2c44"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "bf8e5ca4f2448d8ea88115102d07c90fee199ac97545d5e82c9f2ce08993cdff"
+    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "85d7280049b1fcb007fa7c8f089412fb8f4b48e11f546950077affc526fa2c44"
    }
   }
  }

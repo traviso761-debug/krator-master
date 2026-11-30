@@ -4,7 +4,7 @@
   "build.py": {
    "inputs": {
     "biomes/oidong/src/50-biome-oidong-species.js": "da0dffb83cdc97b72ee27e4f7a4a92455d57d991210eb16f7c661d65597c92db",
-    "biomes/oidong/src/55-biome-oidong-trees.js": "3446d6123f49e3641c0ee8a96ab08293e75041c47294ef0b8516a7d8205ead2d",
+    "biomes/oidong/src/55-biome-oidong-trees.js": "7e592d1b2fe025746bccdcb92cdda636c85827a02ee0491c177437875b806d5a",
     "biomes/oidong/src/60-biome-oidong-floor.js": "7e453c9a7074e19b26d45c2b653edb72372a71ee4000e06f781ea46fd97fbe08",
     "biomes/oidong/tex/bark.bamboo.albedo.webp": "1352096326f9e57dbde745c79dc14f9cce110db47b8f0afa1e2108731f6746a5",
     "biomes/oidong/tex/bark.carved.albedo.webp": "ea3bbde51d584b91a9cea12021e1cbc5a720e4e3d98873df767170a48600e6d2",
@@ -130,7 +130,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38d-core-slab.js": "5fdfea33927f5dc56ec7561f9fb7f27e4a4bbd4e578d88ba8146a8fb099d4a70",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
@@ -161,16 +161,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields.html": "3eea7a7acd1a6b4444ee37de2d06593034efd81ed928e38fee3b360d16219525"
+    "biomes/slabfields/dist/slabfields.html": "dabc116430a08cdcaecf850fe7971df04d75cd497c7ff4558ca33731bdacd80c"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields.html": "3eea7a7acd1a6b4444ee37de2d06593034efd81ed928e38fee3b360d16219525"
+    "biomes/slabfields/dist/slabfields.html": "dabc116430a08cdcaecf850fe7971df04d75cd497c7ff4558ca33731bdacd80c"
    }
   },
   "build.py --station halves": {
    "inputs": {
     "biomes/oidong/src/50-biome-oidong-species.js": "da0dffb83cdc97b72ee27e4f7a4a92455d57d991210eb16f7c661d65597c92db",
-    "biomes/oidong/src/55-biome-oidong-trees.js": "3446d6123f49e3641c0ee8a96ab08293e75041c47294ef0b8516a7d8205ead2d",
+    "biomes/oidong/src/55-biome-oidong-trees.js": "7e592d1b2fe025746bccdcb92cdda636c85827a02ee0491c177437875b806d5a",
     "biomes/oidong/src/60-biome-oidong-floor.js": "7e453c9a7074e19b26d45c2b653edb72372a71ee4000e06f781ea46fd97fbe08",
     "biomes/oidong/tex/bark.bamboo.albedo.webp": "1352096326f9e57dbde745c79dc14f9cce110db47b8f0afa1e2108731f6746a5",
     "biomes/oidong/tex/bark.carved.albedo.webp": "ea3bbde51d584b91a9cea12021e1cbc5a720e4e3d98873df767170a48600e6d2",
@@ -307,7 +307,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/38d-core-slab.js": "5fdfea33927f5dc56ec7561f9fb7f27e4a4bbd4e578d88ba8146a8fb099d4a70",
@@ -340,16 +340,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields-halves.html": "efd34e40143fed4789a60d92f7e99ea24a90a7f12b6a33f41c581963e8b63990"
+    "biomes/slabfields/dist/slabfields-halves.html": "edd21939f29a507c9c9edf56ac816bbe227fdd6d54ee278d90a4ab0a8a1791ea"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields-halves.html": "efd34e40143fed4789a60d92f7e99ea24a90a7f12b6a33f41c581963e8b63990"
+    "biomes/slabfields/dist/slabfields-halves.html": "edd21939f29a507c9c9edf56ac816bbe227fdd6d54ee278d90a4ab0a8a1791ea"
    }
   },
   "build.py --station leaner": {
    "inputs": {
     "biomes/oidong/src/50-biome-oidong-species.js": "da0dffb83cdc97b72ee27e4f7a4a92455d57d991210eb16f7c661d65597c92db",
-    "biomes/oidong/src/55-biome-oidong-trees.js": "3446d6123f49e3641c0ee8a96ab08293e75041c47294ef0b8516a7d8205ead2d",
+    "biomes/oidong/src/55-biome-oidong-trees.js": "7e592d1b2fe025746bccdcb92cdda636c85827a02ee0491c177437875b806d5a",
     "biomes/oidong/src/60-biome-oidong-floor.js": "7e453c9a7074e19b26d45c2b653edb72372a71ee4000e06f781ea46fd97fbe08",
     "biomes/oidong/tex/bark.bamboo.albedo.webp": "1352096326f9e57dbde745c79dc14f9cce110db47b8f0afa1e2108731f6746a5",
     "biomes/oidong/tex/bark.carved.albedo.webp": "ea3bbde51d584b91a9cea12021e1cbc5a720e4e3d98873df767170a48600e6d2",
@@ -486,7 +486,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "40693e354aa056827f163268033ef40cd761133fb29b4522395c46447fcfb320",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/38d-core-slab.js": "5fdfea33927f5dc56ec7561f9fb7f27e4a4bbd4e578d88ba8146a8fb099d4a70",
@@ -519,10 +519,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields-leaner.html": "448650f811392ab48730a72cab18d1d4049fb1d2ca29edbbb3714ca466d9e08b"
+    "biomes/slabfields/dist/slabfields-leaner.html": "275161c160fdd6a290846696dcb22b9772079cd117e01dd5f48ffb1f6f4aad25"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields-leaner.html": "448650f811392ab48730a72cab18d1d4049fb1d2ca29edbbb3714ca466d9e08b"
+    "biomes/slabfields/dist/slabfields-leaner.html": "275161c160fdd6a290846696dcb22b9772079cd117e01dd5f48ffb1f6f4aad25"
    }
   }
  }

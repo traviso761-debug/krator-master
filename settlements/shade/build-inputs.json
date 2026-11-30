@@ -29,7 +29,7 @@
     "biomes/sedesert/tex/groundDetail.albedo.webp": "cd37cef58e199b19f7871c96280b000bdce80110699655c5d960d92616c5cbfb",
     "biomes/sedesert/tex/hang.albedo.webp": "4e035aed1942a8e14c4341be317a3eaf73f919c16bac3387f90a3adf63662ab9",
     "biomes/sedesert/tex/needle.albedo.webp": "70b17217a67651ad3c5cae754d870c7554031bea8d54ab7a7762f5e1fcd18687",
-    "biomes/sedesert/tex/pack.json": "3efdafd7a3ba52ae03ba06c6e5f5851d7fb81dd6d9fbd46b2485ed11100e89c5",
+    "biomes/sedesert/tex/pack.json": "0980dfc837f2dce425c0208fc753d158ebf41a5aa06ad990df4f3ae7637ca40c",
     "biomes/sedesert/tex/paddle.albedo.webp": "22f6c97ca4963ff6f373c22a41c7b278e2df85357c49c9b21697e56d356f8c2a",
     "biomes/sedesert/tex/palmfrond.albedo.webp": "dfb04610f1a052243d428ae137b762d60fc9c8a3887ee01f3bbc7ccf77ebb874",
     "biomes/sedesert/tex/pods.albedo.webp": "22be9a203d70f1c0f45609d62feae976ca7e89488993eee403d5a0d3b94882d4",
@@ -44,13 +44,13 @@
     "biomes/sedesert/tex/towerRust.normal.webp": "c83065f15a75b1b271c3408beb51062e72ce1e2be13f6c7039d9186afc34140f",
     "biomes/sedesert/tex/towerRust.rough.webp": "edeba0669de5dd3f5498cb1d26748a6fbf0f2fdef8413ba81687074aa34473e4",
     "biomes/sedesert/tex/wood.albedo.webp": "d6262fbd50ca60efb74a8d0b79c70c7e7956c0a0c48be762c6f880c48ccb935f",
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
-    "core/atmos/host/89-atmos-h-skyhost.js": "e06f3fc01b409c630de40b21bee9dee275fbab506374d87c49e05946a9b69cea",
+    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
-    "core/atmos/sky/89-atmos-f-skypresets.js": "5f55cc174ba0ce60c681e76c5f2c8213c68c9c3c434c5bd85b234ea7e00b2fd0",
-    "core/atmos/sky/89-atmos-g-sky.js": "45f083d44aa9834b558b48ec3815a4637a71475e672b3a678388a2466bcee21c",
+    "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
+    "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
     "core/biome/20-core-kit.js": "8a0bb3fceb07a13ec9283f0931950613fa4b8a1c0c9c222da07fdc9207f8d33c",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
@@ -71,6 +71,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -81,7 +82,7 @@
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/simulation/77-sim-0-core.js": "31d97155bb301076456f9efacc265f9c124cbde85103630214be874ce4134341",
     "core/simulation/77-sim-1-world.js": "9cd27ca489746cd6bb3ea7fbcfa605d335237167e27b1781f07dd6d7d3b200a7",
-    "core/simulation/77-sim-2-places.js": "1205793017dcab2796fd734829690a1f2fba8bb0b7829fcf68a93fbb89016aaf",
+    "core/simulation/77-sim-2-places.js": "a71af1d5e3a31cf63e5a3a452e1b4bb502871720dfab610dac6fa9c8516aadea",
     "core/simulation/77-sim-3-actors.js": "e4e712c91ef67e1b216ce3fd5d8601ae14c3e8f1ba87cf56b172678321dfb169",
     "core/simulation/77-sim-4-nav.js": "6df968f7431980a4e8d9d84948765e61b6fb3888b94f499f00641041b1880d26",
     "core/simulation/77-sim-5-motion.js": "3d4fa00f7741695851926bb241a7f3593090d76721269aa31caea003d931c6ee",
@@ -95,10 +96,12 @@
     "core/simulation/77-sim-6-needs.js": "14520bb1ccf451419b3661f5985fdd0bbc73092f6fc3bfb55c28ac52db412e01",
     "core/simulation/77-sim-6-outlaws.js": "e3bdd3c8a5629c7762784b067bcb2c02fff7f7301ad15244a5fc8898f2f6929d",
     "core/simulation/77-sim-6-population.js": "2f0146a3328350874fcb36fbb7d5eb759296d2be1898d3039c7f59cbb0917a0f",
-    "core/simulation/77-sim-6-season.js": "344a5416aedab4782d68769779c12183058f8a673f58ca1cc0015cf3ff051fac",
+    "core/simulation/77-sim-6-season.js": "a734eb41802219dcc853a1dcfb6fe577cd3bb1f6ea287d842fd16187dfd3a6ce",
     "core/simulation/77-sim-6-trade.js": "ced3841cbb3d739fe919885353de501947e4615206662ec36a1d006d501db674",
     "core/simulation/77-sim-6-transfer.js": "254fa32d81e0e9439978bc779ff550e744ce1b42d14ac0629e1a1f17432dcde1",
     "core/simulation/77-sim-6-unrest.js": "5186f7f23c04ecafbf2042968b5b1b048ed5392b5bcc2ad6c85fd37b65dd5809",
+    "core/simulation/77-sim-6d-decrees.js": "6b996b20d597a28b5b419714316de4eb202343d6bc5ec4fc939e77a4ebb7d437",
+    "core/simulation/77-sim-6p-pilgrims.js": "b0356efd32dab3a69033f1011e1dbc6f2fa5b80177cf293ce9e08aa9bd4c39e9",
     "core/simulation/77-sim-7-ledger.js": "de3b21586d08cabae1435ca9eafa931ab4f171cdc6ac0a430701b1d5a2bd412a",
     "core/simulation/77-sim-7-lod.js": "72b3f9c94ceaba426d70bdcd370a7c63fdfea3462f05cecdda3df1695c5dd2f7",
     "core/simulation/77-sim-7-stocks.js": "3ab7ea6dd2094b2df6883d241c40e7bd9fe8c9d8cdf7bb711e167a8146606cde",
@@ -142,23 +145,26 @@
     "settlements/shade/world/factions.json": "5cc6868d471698f3d0c6ea10f86bba87e4c5bd0bb2c37674d7b0844b1215957a",
     "settlements/shade/world/orgs.json": "91e1201a3eb4816d7f34384c6bb19a5abe35e29521212c375985eb02de02947e",
     "settlements/shade/world/roles.json": "83750caac6010f9e1278a99f69ec915f8ef4e9c53a4eba1f91afc2f26db92503",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "core/clock": "b07ae9730377660ded8e58d297fc2ac9eeba90b828569bba349a69121745c9f4",
     "core/rand": "2174a8e3e509270343eb7e2c6e69ec9c0a221daa415e05d960123007b253bc77",
     "core/sched": "a2fbc91d2344c14e84e74c6d0f1d22208ffaa3273ee19e34c81937b6f43d6763",
-    "core/simulation": "bc7a1805ec93cacf8a28c0212eedd0fb1993a33b7e7047f1dc547544c0720cb7",
+    "core/simulation": "c48df304c34a16e359a1d68e741f823ac97b6f3b705eba409ea374cea7f510c8",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "settlements/shade/src": "007f7988b030872f22ef6b8571f153d6a2e1af58a0f01b556a17e1c44bb6f788",
     "settlements/shade/world": "451457ef10f68b3136be829a2576e01092745db084da738b8bf1cf3123d14a34"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/shade/dist/shade.html": "dc1a55755e9b1d2987a5bb20596721aedbd8599b354b0977e17f2af7f531a504"
+    "settlements/shade/dist/shade.html": "c3c0226e32219446b7d50af702816214cd15a06c2176ca84e8f9775470537480"
    },
    "outputs_raw": {
-    "settlements/shade/dist/shade.html": "dc1a55755e9b1d2987a5bb20596721aedbd8599b354b0977e17f2af7f531a504"
+    "settlements/shade/dist/shade.html": "c3c0226e32219446b7d50af702816214cd15a06c2176ca84e8f9775470537480"
    }
   }
  }

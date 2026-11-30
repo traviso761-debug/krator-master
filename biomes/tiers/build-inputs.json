@@ -9,7 +9,7 @@
     "biomes/ebadlands/tex/leaf.needle.albedo.webp": "c7f1b2312916e75ee8ea6ebd162c59aee8936b6d0cb7d8591fa49ce8be3d8747",
     "biomes/ebadlands/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
     "biomes/ebadlands/tex/leaf.scale.albedo.webp": "750b79196ddaddc8e42c04c3830acc57f0128ba22a81a6c89697130d63b47075",
-    "biomes/ebadlands/tex/pack.json": "8995fd803ea3d491277ebf898fb4f9584b0091eae9b1d74b208a1805ac9c1473",
+    "biomes/ebadlands/tex/pack.json": "afbc61a8b5c9dd18f466204e31079266587e04420781f6a0e6a3041df71ffc0b",
     "biomes/tiers/KNOWN_ISSUES.md": "590e7e8ed3ad7e92e9c80537503147d734aae4a927be677179d15b045f77e235",
     "biomes/tiers/PORT.md": "def09a3c077ad21a6a0d4b599fb41440c5239f156c26f87d2c896ceb59cff632",
     "biomes/tiers/build.py": "cf719fe706fde74675ec34d2f8e6ac640c3280a118c3467b173b0c809e805269",
@@ -96,7 +96,7 @@
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/biome/41-core-env.js": "621de9e1b5f9f8758608617d6d80b78bf1b4e91a1eeaac14b544850c7ebe80f6",
-    "core/biome/42-core-export.js": "9b61bd3df9afc24d9d635cb0cf74b1cbb2307d4a34d37a303f29d4b1a14f1a6a",
+    "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
@@ -110,7 +110,7 @@
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/18-hamlet-names.js": "b2e48d484302f55da25dba22d82045f9d68eb73dbb422dcce269b3a51be8ba6a",
     "core/hamlet/20-hamlet-cultures.js": "cea6b571776aa197cebe7e4dc1a373a64bc59a5fe7bbc5d909e6cfbba4ebd2da",
-    "core/hamlet/30-hamlet-village.js": "0f5baec041bc21629033a77a40e60331bebf9497041f011848cb11cddfa9358c",
+    "core/hamlet/30-hamlet-village.js": "e3c870bf0262903fdfd702bbf6be45dc9ac7993b4922c65a035428e09dee39c7",
     "core/hamlet/32-hamlet-platform.js": "69d589cdb85825b13008063aded4c7903205e4dc5b8da61d1aa1ef4f4fff7e77",
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
@@ -126,6 +126,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -140,7 +141,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "ec3a3fa27dcef98f28b6e54ab2c4ff559c62dd6fdf2a00d48ab2c79489612134",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
@@ -159,7 +160,10 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
@@ -167,10 +171,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers.html": "3a54e471538eeab317c50e9629acac7fbcaae91499b65e506298904914b7c476"
+    "biomes/tiers/dist/tiers.html": "e2f71ccf33e47c9e1db5cf35402c8d585a9e2a63bf6b47e8e1bf1e6c25872a52"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers.html": "3a54e471538eeab317c50e9629acac7fbcaae91499b65e506298904914b7c476"
+    "biomes/tiers/dist/tiers.html": "e2f71ccf33e47c9e1db5cf35402c8d585a9e2a63bf6b47e8e1bf1e6c25872a52"
    }
   },
   "build.py --station canyon": {
@@ -183,7 +187,7 @@
     "biomes/ebadlands/tex/leaf.needle.albedo.webp": "c7f1b2312916e75ee8ea6ebd162c59aee8936b6d0cb7d8591fa49ce8be3d8747",
     "biomes/ebadlands/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
     "biomes/ebadlands/tex/leaf.scale.albedo.webp": "750b79196ddaddc8e42c04c3830acc57f0128ba22a81a6c89697130d63b47075",
-    "biomes/ebadlands/tex/pack.json": "8995fd803ea3d491277ebf898fb4f9584b0091eae9b1d74b208a1805ac9c1473",
+    "biomes/ebadlands/tex/pack.json": "afbc61a8b5c9dd18f466204e31079266587e04420781f6a0e6a3041df71ffc0b",
     "biomes/tiers/KNOWN_ISSUES.md": "590e7e8ed3ad7e92e9c80537503147d734aae4a927be677179d15b045f77e235",
     "biomes/tiers/PORT.md": "def09a3c077ad21a6a0d4b599fb41440c5239f156c26f87d2c896ceb59cff632",
     "biomes/tiers/build.py": "cf719fe706fde74675ec34d2f8e6ac640c3280a118c3467b173b0c809e805269",
@@ -272,7 +276,7 @@
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/biome/41-core-env.js": "621de9e1b5f9f8758608617d6d80b78bf1b4e91a1eeaac14b544850c7ebe80f6",
-    "core/biome/42-core-export.js": "9b61bd3df9afc24d9d635cb0cf74b1cbb2307d4a34d37a303f29d4b1a14f1a6a",
+    "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
@@ -286,7 +290,7 @@
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/18-hamlet-names.js": "b2e48d484302f55da25dba22d82045f9d68eb73dbb422dcce269b3a51be8ba6a",
     "core/hamlet/20-hamlet-cultures.js": "cea6b571776aa197cebe7e4dc1a373a64bc59a5fe7bbc5d909e6cfbba4ebd2da",
-    "core/hamlet/30-hamlet-village.js": "0f5baec041bc21629033a77a40e60331bebf9497041f011848cb11cddfa9358c",
+    "core/hamlet/30-hamlet-village.js": "e3c870bf0262903fdfd702bbf6be45dc9ac7993b4922c65a035428e09dee39c7",
     "core/hamlet/32-hamlet-platform.js": "69d589cdb85825b13008063aded4c7903205e4dc5b8da61d1aa1ef4f4fff7e77",
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
@@ -302,6 +306,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -316,7 +321,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "ec3a3fa27dcef98f28b6e54ab2c4ff559c62dd6fdf2a00d48ab2c79489612134",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
@@ -336,7 +341,10 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
@@ -344,10 +352,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers-canyon.html": "44cdb7874019094e16ee707410979ca1288fd6b4651ea1a0ea9f5ab314be6834"
+    "biomes/tiers/dist/tiers-canyon.html": "e4502af3e1156d3cc8210c8225eb554fefda37fdb4b8c78d5faf46a5c86e5a3c"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers-canyon.html": "44cdb7874019094e16ee707410979ca1288fd6b4651ea1a0ea9f5ab314be6834"
+    "biomes/tiers/dist/tiers-canyon.html": "e4502af3e1156d3cc8210c8225eb554fefda37fdb4b8c78d5faf46a5c86e5a3c"
    }
   },
   "build.py --station lake": {
@@ -358,7 +366,7 @@
     "biomes/ebadlands/tex/leaf.needle.albedo.webp": "c7f1b2312916e75ee8ea6ebd162c59aee8936b6d0cb7d8591fa49ce8be3d8747",
     "biomes/ebadlands/tex/leaf.round.albedo.webp": "6dcc023461c90804aa7c5f3de5ea2bcf9bc140afdb489744ab0c1256206d31f8",
     "biomes/ebadlands/tex/leaf.scale.albedo.webp": "750b79196ddaddc8e42c04c3830acc57f0128ba22a81a6c89697130d63b47075",
-    "biomes/ebadlands/tex/pack.json": "8995fd803ea3d491277ebf898fb4f9584b0091eae9b1d74b208a1805ac9c1473",
+    "biomes/ebadlands/tex/pack.json": "afbc61a8b5c9dd18f466204e31079266587e04420781f6a0e6a3041df71ffc0b",
     "biomes/tiers/KNOWN_ISSUES.md": "590e7e8ed3ad7e92e9c80537503147d734aae4a927be677179d15b045f77e235",
     "biomes/tiers/PORT.md": "def09a3c077ad21a6a0d4b599fb41440c5239f156c26f87d2c896ceb59cff632",
     "biomes/tiers/build.py": "cf719fe706fde74675ec34d2f8e6ac640c3280a118c3467b173b0c809e805269",
@@ -445,7 +453,7 @@
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/biome/41-core-env.js": "621de9e1b5f9f8758608617d6d80b78bf1b4e91a1eeaac14b544850c7ebe80f6",
-    "core/biome/42-core-export.js": "9b61bd3df9afc24d9d635cb0cf74b1cbb2307d4a34d37a303f29d4b1a14f1a6a",
+    "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
@@ -459,7 +467,7 @@
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/18-hamlet-names.js": "b2e48d484302f55da25dba22d82045f9d68eb73dbb422dcce269b3a51be8ba6a",
     "core/hamlet/20-hamlet-cultures.js": "cea6b571776aa197cebe7e4dc1a373a64bc59a5fe7bbc5d909e6cfbba4ebd2da",
-    "core/hamlet/30-hamlet-village.js": "0f5baec041bc21629033a77a40e60331bebf9497041f011848cb11cddfa9358c",
+    "core/hamlet/30-hamlet-village.js": "e3c870bf0262903fdfd702bbf6be45dc9ac7993b4922c65a035428e09dee39c7",
     "core/hamlet/32-hamlet-platform.js": "69d589cdb85825b13008063aded4c7903205e4dc5b8da61d1aa1ef4f4fff7e77",
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
@@ -475,6 +483,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -489,7 +498,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "ec3a3fa27dcef98f28b6e54ab2c4ff559c62dd6fdf2a00d48ab2c79489612134",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
@@ -508,7 +517,10 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
@@ -516,10 +528,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers.html": "3a54e471538eeab317c50e9629acac7fbcaae91499b65e506298904914b7c476"
+    "biomes/tiers/dist/tiers.html": "e2f71ccf33e47c9e1db5cf35402c8d585a9e2a63bf6b47e8e1bf1e6c25872a52"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers.html": "3a54e471538eeab317c50e9629acac7fbcaae91499b65e506298904914b7c476"
+    "biomes/tiers/dist/tiers.html": "e2f71ccf33e47c9e1db5cf35402c8d585a9e2a63bf6b47e8e1bf1e6c25872a52"
    }
   },
   "build.py --station lip": {
@@ -623,7 +635,7 @@
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/biome/41-core-env.js": "621de9e1b5f9f8758608617d6d80b78bf1b4e91a1eeaac14b544850c7ebe80f6",
-    "core/biome/42-core-export.js": "9b61bd3df9afc24d9d635cb0cf74b1cbb2307d4a34d37a303f29d4b1a14f1a6a",
+    "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
@@ -637,7 +649,7 @@
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/18-hamlet-names.js": "b2e48d484302f55da25dba22d82045f9d68eb73dbb422dcce269b3a51be8ba6a",
     "core/hamlet/20-hamlet-cultures.js": "cea6b571776aa197cebe7e4dc1a373a64bc59a5fe7bbc5d909e6cfbba4ebd2da",
-    "core/hamlet/30-hamlet-village.js": "0f5baec041bc21629033a77a40e60331bebf9497041f011848cb11cddfa9358c",
+    "core/hamlet/30-hamlet-village.js": "e3c870bf0262903fdfd702bbf6be45dc9ac7993b4922c65a035428e09dee39c7",
     "core/hamlet/32-hamlet-platform.js": "69d589cdb85825b13008063aded4c7903205e4dc5b8da61d1aa1ef4f4fff7e77",
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
@@ -653,6 +665,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -667,7 +680,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "ec3a3fa27dcef98f28b6e54ab2c4ff559c62dd6fdf2a00d48ab2c79489612134",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
@@ -686,7 +699,10 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
@@ -694,10 +710,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers-lip.html": "c1df3d657644130c40d63f5fe0fcd9e6e772bd700679b4b054605f61e0dfdcbf"
+    "biomes/tiers/dist/tiers-lip.html": "fb0d88fffcac087be5f7656aeaa564d2f51a60d8612deb3a642819b64a9a75d1"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers-lip.html": "c1df3d657644130c40d63f5fe0fcd9e6e772bd700679b4b054605f61e0dfdcbf"
+    "biomes/tiers/dist/tiers-lip.html": "fb0d88fffcac087be5f7656aeaa564d2f51a60d8612deb3a642819b64a9a75d1"
    }
   },
   "build.py --station tread": {
@@ -707,7 +723,7 @@
     "biomes/ebadlands/tex/bark.juniper.albedo.webp": "09ec3fddd23b513b4ab73b1de4779d938a78aba8957ce394dcfcdec7fbb50342",
     "biomes/ebadlands/tex/leaf.needle.albedo.webp": "c7f1b2312916e75ee8ea6ebd162c59aee8936b6d0cb7d8591fa49ce8be3d8747",
     "biomes/ebadlands/tex/leaf.scale.albedo.webp": "750b79196ddaddc8e42c04c3830acc57f0128ba22a81a6c89697130d63b47075",
-    "biomes/ebadlands/tex/pack.json": "8995fd803ea3d491277ebf898fb4f9584b0091eae9b1d74b208a1805ac9c1473",
+    "biomes/ebadlands/tex/pack.json": "afbc61a8b5c9dd18f466204e31079266587e04420781f6a0e6a3041df71ffc0b",
     "biomes/ebadlands/tex/wood.silver.albedo.webp": "56b7afbaa148477bc1c306df83d9b770f107fd49d38ecaeb19d20bc1b02dfc9b",
     "biomes/tiers/KNOWN_ISSUES.md": "590e7e8ed3ad7e92e9c80537503147d734aae4a927be677179d15b045f77e235",
     "biomes/tiers/PORT.md": "def09a3c077ad21a6a0d4b599fb41440c5239f156c26f87d2c896ceb59cff632",
@@ -782,11 +798,11 @@
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/biome/41-core-env.js": "621de9e1b5f9f8758608617d6d80b78bf1b4e91a1eeaac14b544850c7ebe80f6",
-    "core/biome/42-core-export.js": "9b61bd3df9afc24d9d635cb0cf74b1cbb2307d4a34d37a303f29d4b1a14f1a6a",
+    "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/camp/10-camp-cultures.js": "0b44db1832a3f38730b608e83124b9974b766e8bcada92eaec15ed93ae26ce23",
-    "core/camp/20-camp-census.js": "58cf4586a1942178a8b136e22b891311e23e8828ed9731e5a50cdd8ec52ba418",
+    "core/camp/20-camp-census.js": "61906ecdefbc13d6e88050acfd90a3cc0a9b138162fb0b9cae8e3d3a4440ed00",
     "core/camp/30-camp-pitch.js": "ea87934a6ac6fd14bba4d3373047790b5070014bdee679b7725a30391cfa59ee",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -799,7 +815,7 @@
     "core/hamlet/14-hamlet-farmland.js": "d189bd8e2807d8db514350048ea2d57b6c7278770abfb404b0dd53a621d3147d",
     "core/hamlet/18-hamlet-names.js": "b2e48d484302f55da25dba22d82045f9d68eb73dbb422dcce269b3a51be8ba6a",
     "core/hamlet/20-hamlet-cultures.js": "cea6b571776aa197cebe7e4dc1a373a64bc59a5fe7bbc5d909e6cfbba4ebd2da",
-    "core/hamlet/30-hamlet-village.js": "0f5baec041bc21629033a77a40e60331bebf9497041f011848cb11cddfa9358c",
+    "core/hamlet/30-hamlet-village.js": "e3c870bf0262903fdfd702bbf6be45dc9ac7993b4922c65a035428e09dee39c7",
     "core/hamlet/32-hamlet-platform.js": "69d589cdb85825b13008063aded4c7903205e4dc5b8da61d1aa1ef4f4fff7e77",
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
@@ -815,6 +831,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -829,7 +846,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
-    "core/terrain/37-core-stacks.js": "ec3a3fa27dcef98f28b6e54ab2c4ff559c62dd6fdf2a00d48ab2c79489612134",
+    "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38c-core-landforms.js": "cb264e373cb63c0912498ca2e4fa06447d347c89f519c98797a1ba626e0a883b",
     "core/terrain/43-core-ground.js": "5d795750eb491e8c6bf3f34eea3a7156a2b7e9bab170aadc4917021d7316014c",
@@ -849,7 +866,10 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
@@ -857,10 +877,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers-tread.html": "fd3570dc49bfe25a78ba7f13092613d9d82e8b4ac8e3af6f415b5440366b9cfa"
+    "biomes/tiers/dist/tiers-tread.html": "c0a906facb0259e2b62e2a8c393cc0b1adc73a7d9935c974e7a2c58dbfd7f68e"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers-tread.html": "fd3570dc49bfe25a78ba7f13092613d9d82e8b4ac8e3af6f415b5440366b9cfa"
+    "biomes/tiers/dist/tiers-tread.html": "c0a906facb0259e2b62e2a8c393cc0b1adc73a7d9935c974e7a2c58dbfd7f68e"
    }
   }
  }

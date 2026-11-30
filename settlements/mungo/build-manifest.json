@@ -35,6 +35,10 @@
   "core/rand",
   "a9295b304d6b"
  ],
+ "09-locus-site.js": [
+  "virtual",
+  "ab5624d7fa02"
+ ],
  "09-lod.js": [
   "core/lod",
   "e1f7db612b83"
@@ -77,7 +81,7 @@
  ],
  "20-stage.js": [
   "mungo (overrides locus)",
-  "8f0b0c3dc8bf"
+  "83f076c9b3ea"
  ],
  "21-core-water-shore.js": [
   "core/water",
@@ -85,7 +89,7 @@
  ],
  "21-sky.js": [
   "locus",
-  "fe5deb4a5fc2"
+  "984fd29ab02d"
  ],
  "22-core-water-flow.js": [
   "core/water",
@@ -169,7 +173,7 @@
  ],
  "50-structure.js": [
   "locus",
-  "add087dcc88d"
+  "3ee46049bff5"
  ],
  "51-core-water-kinds.js": [
   "core/water",
@@ -317,11 +321,11 @@
  ],
  "65s-abyss-salvage.js": [
   "kits/abyss-salvage",
-  "3dffcbfff509"
+  "61b80d6d0dbb"
  ],
  "65t-tabisti-bundle.js": [
   "virtual",
-  "6fc697be590c"
+  "d46ab8e044bd"
  ],
  "65u-mungo-tabisti.js": [
   "mungo",
@@ -329,11 +333,11 @@
  ],
  "65y-vehicles-bundle.js": [
   "virtual",
-  "7c54b63766e8"
+  "4ba22eec62ad"
  ],
  "65z-furniture-bundle.js": [
   "virtual",
-  "068d25b3595a"
+  "c4ece7a8cf6f"
  ],
  "66-locus-furnish.js": [
   "locus",
@@ -415,6 +419,10 @@
   "mungo (overrides locus)",
   "d542205905a2"
  ],
+ "76f-locus-far.js": [
+  "locus",
+  "b0aa7503dedd"
+ ],
  "77-sim-0-core.js": [
   "core/simulation",
   "45b83188a90f"
@@ -425,7 +433,7 @@
  ],
  "77-sim-2-places.js": [
   "core/simulation",
-  "0acdf2b487c1"
+  "3065fc9cdecb"
  ],
  "77-sim-3-actors.js": [
   "core/simulation",
@@ -481,7 +489,7 @@
  ],
  "77-sim-6-season.js": [
   "core/simulation",
-  "1bed5a0ddc6e"
+  "71652533c76b"
  ],
  "77-sim-6-trade.js": [
   "core/simulation",
@@ -494,6 +502,14 @@
  "77-sim-6-unrest.js": [
   "core/simulation",
   "57d3ff6588df"
+ ],
+ "77-sim-6d-decrees.js": [
+  "core/simulation",
+  "9bff1ebd049f"
+ ],
+ "77-sim-6p-pilgrims.js": [
+  "core/simulation",
+  "12810bcd47e9"
  ],
  "77-sim-7-ledger.js": [
   "core/simulation",
@@ -525,7 +541,7 @@
  ],
  "80-camera.js": [
   "mungo (overrides locus)",
-  "01cebbe24228"
+  "7e2b87b270a1"
  ],
  "81-glow.js": [
   "locus",
@@ -533,7 +549,7 @@
  ],
  "82-daynight.js": [
   "locus",
-  "d229021c54d4"
+  "a73f3bdd112c"
  ],
  "84-mungo-life.js": [
   "mungo",
@@ -573,7 +589,7 @@
  ],
  "89-atmos-0-core.js": [
   "core/atmos",
-  "586e2898148d"
+  "926c934460d8"
  ],
  "89-atmos-0p-presets.js": [
   "core/atmos",
@@ -597,7 +613,7 @@
  ],
  "89-atmos-4-weather.js": [
   "core/atmos",
-  "3f472798ef49"
+  "59689f321808"
  ],
  "89-atmos-5-dress.js": [
   "core/atmos",
@@ -631,6 +647,58 @@
   "core/atmos",
   "1e789bbcf6fc"
  ],
+ "89-atmos-e-skymodel.js": [
+  "core/atmos/sky",
+  "5ab924b3944b"
+ ],
+ "89-atmos-e-weatherhost.js": [
+  "core/atmos/host",
+  "99d72cd9365f"
+ ],
+ "89-atmos-f-skypresets.js": [
+  "core/atmos/sky",
+  "72730f4b6a4a"
+ ],
+ "89-atmos-fx-lightning.js": [
+  "core/atmos/fx",
+  "1ba07194c457"
+ ],
+ "89-atmos-fx-plumes.js": [
+  "core/atmos/fx",
+  "977dfd3bdfd0"
+ ],
+ "89-atmos-fx-raincover.js": [
+  "core/atmos/fx",
+  "4cdfbfe08da2"
+ ],
+ "89-atmos-fx-slopewind.js": [
+  "core/atmos/fx",
+  "1486069a5f85"
+ ],
+ "89-atmos-g-sky.js": [
+  "core/atmos/sky",
+  "9cf37575de54"
+ ],
+ "89-atmos-h-skyhost.js": [
+  "core/atmos/host",
+  "2e64c1826df6"
+ ],
+ "89-atmos-j-fog.js": [
+  "core/atmos/sky",
+  "aac4d0292a4c"
+ ],
+ "89-atmos-j-heightfog.js": [
+  "core/atmos/host",
+  "de0a6cef4aaf"
+ ],
+ "89-atmos-wx-cells.js": [
+  "core/atmos/wx",
+  "66cc7e14eac9"
+ ],
+ "89-atmos-wx-host.js": [
+  "core/atmos/wx",
+  "2a031ff37447"
+ ],
  "89-sheetui.js": [
   "locus",
   "a99aba4b22ea"
@@ -646,6 +714,14 @@
  "90-host-camera.js": [
   "core/host",
   "ae9a8b94ac92"
+ ],
+ "90s-host-sky.js": [
+  "locus",
+  "4d990376f33a"
+ ],
+ "90t-locus-air.js": [
+  "locus",
+  "d436b1929260"
  ],
  "90w-lake.js": [
   "locus",
@@ -701,7 +777,7 @@
  ],
  "98-start.js": [
   "locus",
-  "0adfa94aa04f"
+  "1d5a5d6ee007"
  ],
  "99-host-cutaway.js": [
   "core/host",

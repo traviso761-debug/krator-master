@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
+    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -32,7 +32,7 @@
     "core/door/90-core-door-host.js": "e54b3d68b7550ea68ae7ab67828ec5ec6873ad8efc30b85684c4cd0212ff9870",
     "core/engine/10-core.js": "71a3f268ab3b9b8652fbc42b3d9d21343dc74fb44eaa4557cd3546ed304e93b4",
     "core/engine/27-mat.js": "8466a41d24b9701d9916def2e413cf5e0b8fdf028641d1ad44fa99338d0a98d6",
-    "core/engine/30-geo.js": "9b663b9d66f5ef1e2d02a1c41d587e205c10904a96c6fbe03924af46badf85c7",
+    "core/engine/30-geo.js": "916e874242a70e334ef2b6baeab445a96a6169fa69f5b18d564429efd5928863",
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
@@ -71,7 +71,7 @@
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/walk/20-core-walk.js": "66c2a5dfacc6e4ffc2cdc03dfa7d0f82ea991c312d5725d299e4e281fe148e03",
     "core/walk/box/24-core-walk-box.js": "88b4370c232270dd428cf1ddbcd7fd5771a947cfd196e6c8a27e63d39f0c17bc",
-    "kits/catalog/furniture_bundle.py": "d90a6e8ea6d8abdbf05b827ac5aec6b4eea76ee8412013ffc82f8fa138827a5b",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
@@ -297,20 +297,20 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "3c41c7578f03b383b178013c70e92f01f37b79aeb4d79a598ce233156958a61d",
+    "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
     "kits/fauna": "9787d879cae545b86c8c1d89085727ca3a163c72c7e5f90a5aa07c47e6f9bced",
     "kits/scyvoi/src": "112e09f1122dd44576dee6ec346ac792c365847c624c9ef4ff8d2960cdc29150"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/scyvoi/build-manifest.json": "322ea0da97f6ca542cd24f2e766b8417b055cf00477ba6b6fa17f121b74e68ed",
-    "kits/scyvoi/dist/scyvoi.html": "ab7f626c5d41eee07d5d8d8f08c8970de3a5fa07c145a8b4255e39b66cbd6e0c",
+    "kits/scyvoi/build-manifest.json": "52d106781d6f9b2efcfa54c5ced9d9f25afde388b8c48f3cee6be6ab349a1dcb",
+    "kits/scyvoi/dist/scyvoi.html": "5a0a2e61786341115294db713e0d47dab5c7e09ac64084ffb8ae953a249e605a",
     "kits/scyvoi/dist/scyvoi.tex.scyvoi-2.js": "0df102a828fd20299c96eb2a8556637345724fe01e5d109bce5e1297cb93e653",
     "kits/scyvoi/dist/scyvoi.tex.scyvoi.js": "8ea7ecfdf4ae897c38ed3b17e554b111cb243b513cce06839e87c4e1bdb32feb"
    },
    "outputs_raw": {
-    "kits/scyvoi/build-manifest.json": "322ea0da97f6ca542cd24f2e766b8417b055cf00477ba6b6fa17f121b74e68ed",
-    "kits/scyvoi/dist/scyvoi.html": "ab7f626c5d41eee07d5d8d8f08c8970de3a5fa07c145a8b4255e39b66cbd6e0c",
+    "kits/scyvoi/build-manifest.json": "52d106781d6f9b2efcfa54c5ced9d9f25afde388b8c48f3cee6be6ab349a1dcb",
+    "kits/scyvoi/dist/scyvoi.html": "5a0a2e61786341115294db713e0d47dab5c7e09ac64084ffb8ae953a249e605a",
     "kits/scyvoi/dist/scyvoi.tex.scyvoi-2.js": "0df102a828fd20299c96eb2a8556637345724fe01e5d109bce5e1297cb93e653",
     "kits/scyvoi/dist/scyvoi.tex.scyvoi.js": "8ea7ecfdf4ae897c38ed3b17e554b111cb243b513cce06839e87c4e1bdb32feb"
    }

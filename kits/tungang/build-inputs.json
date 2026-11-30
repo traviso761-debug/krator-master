@@ -3,13 +3,13 @@
  "runs": {
   "build.py": {
    "inputs": {
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-1-street.js": "91d8e1868221358fc653863bfaade7e37af0ff7b08716148dfedc2ab8b812ecb",
     "core/atmos/89-atmos-2-lights.js": "f2186586f54eb8eb99e64d262bc57d35069692775c3c7d53953bdab7e68e4b8a",
     "core/atmos/89-atmos-3-particles.js": "ed08034d9740cf17939d83d56750b7e7b6746cff370e002fd99cdd9525e1d9a4",
     "core/atmos/89-atmos-3d-dust.js": "f9bba4c28b275928024d6ffdff80c60170991b6cd2306b43a301c693ea79fc03",
-    "core/atmos/89-atmos-4-weather.js": "1786f33d906c90d78d3f07375d356ce13f774041996a459da80ab6de34724c53",
+    "core/atmos/89-atmos-4-weather.js": "6973a8e0b562f5c4f13eef3ae09099cc4b2ffc30223ecdde6627a4c4472b9076",
     "core/atmos/89-atmos-5-dress.js": "246af30f47aae9064eb7a691511605ed38c4d0f66d83ad113f0338bb9f328992",
     "core/atmos/89-atmos-6-sewer.js": "ddd77b7aee307427e25ef49d5f09cc3a8e2a8f7c333dc2513a0c2f97576e1355",
     "core/atmos/89-atmos-7-cull.js": "42346a6e5962081d994638ba4cfa0ccad8b8f5fbe2e2a6605cfa2220ab7b1e88",
@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
+    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
@@ -35,7 +35,7 @@
     "core/door/90-core-door-host.js": "e54b3d68b7550ea68ae7ab67828ec5ec6873ad8efc30b85684c4cd0212ff9870",
     "core/engine/10-core.js": "71a3f268ab3b9b8652fbc42b3d9d21343dc74fb44eaa4557cd3546ed304e93b4",
     "core/engine/27-mat.js": "8466a41d24b9701d9916def2e413cf5e0b8fdf028641d1ad44fa99338d0a98d6",
-    "core/engine/30-geo.js": "9b663b9d66f5ef1e2d02a1c41d587e205c10904a96c6fbe03924af46badf85c7",
+    "core/engine/30-geo.js": "916e874242a70e334ef2b6baeab445a96a6169fa69f5b18d564429efd5928863",
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
@@ -53,7 +53,7 @@
     "core/furnish/53-core-furnish-host.js": "81927a949cd6d0e5b9da71bfb6b6f4c1d7e6add5e1606b08b0b8a199d5633aea",
     "core/hamlet/10-hamlet-wood.js": "e40d79dbe4c2144136595dc6634577fdc6d59a95df8efbaea6c9ba5448e53048",
     "core/hamlet/20-hamlet-cultures.js": "cea6b571776aa197cebe7e4dc1a373a64bc59a5fe7bbc5d909e6cfbba4ebd2da",
-    "core/hamlet/30-hamlet-village.js": "0f5baec041bc21629033a77a40e60331bebf9497041f011848cb11cddfa9358c",
+    "core/hamlet/30-hamlet-village.js": "e3c870bf0262903fdfd702bbf6be45dc9ac7993b4922c65a035428e09dee39c7",
     "core/hamlet/fellgang/22-hamlet-fellgang.js": "f8583a2bc87a16f1d4d60d754b788c4e16110e9addc64617bfb3c65a31f00dab",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
@@ -86,13 +86,13 @@
     "core/terrain/host/39i-core-cavern-rock.js": "c22780ee34cf325f8cac953cc0e38f3f42d1523fa8213eaa3ead84737b5d7fe9",
     "core/walk/20-core-walk.js": "66c2a5dfacc6e4ffc2cdc03dfa7d0f82ea991c312d5725d299e4e281fe148e03",
     "core/walk/box/24-core-walk-box.js": "88b4370c232270dd428cf1ddbcd7fd5771a947cfd196e6c8a27e63d39f0c17bc",
-    "kits/catalog/furniture_bundle.py": "d90a6e8ea6d8abdbf05b827ac5aec6b4eea76ee8412013ffc82f8fa138827a5b",
-    "kits/catalog/krator-master-furniture-fellgang.js": "7d5ff91a3c67cd6888d8748b5fcbe51957b6dd363b6007428c003b117fd07919",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
+    "kits/catalog/krator-master-furniture-fellgang.js": "39e817476f614ebda8b9f9e4631b899afa0630b36e67be086f32d1b7c033be34",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
-    "kits/catalog/krator-master-furniture-xanadu.js": "526e8278c59e3730e8e7f71656fb2aede141470affbb81c2420676e6e7b38845",
+    "kits/catalog/krator-master-furniture-xanadu.js": "c332a14bc8a793a05c22ae897e984dd57f5b8596768e22692d5abb35d8a6a843",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/ash.albedo.webp": "3432cd6a581584b157c3595d58468caf4eb114f8a184dde8d3afc1a7c931db4d",
@@ -339,7 +339,7 @@
     "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
-    "core/atmos": "97ec173a1f39d031319dc7532a9d749cdd784c7203e140334b9c46e8ff85d5e6",
+    "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
     "core/materials/record": "c3dcf470f10b505c0a4d79ef700e1dfc35b2cecbc45b7b061f2a5b8a80df2fda",
@@ -350,19 +350,19 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "3c41c7578f03b383b178013c70e92f01f37b79aeb4d79a598ce233156958a61d",
+    "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
     "kits/tungang/src": "2db439b05aff06c744b32a7f3270095a47cdd5322bf3c5c965910097930f7bce"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tungang/build-manifest.json": "cc358966f610b4c272c39e09e837853cc42b63119e96a9db8088e080648351b6",
-    "kits/tungang/dist/tungang.html": "ca142d0b87a0f0416861be11382f0ed1a05e1885887ac2b5761c1927ce5308e6",
+    "kits/tungang/build-manifest.json": "ee021709f06374e84f8db881a7ea3f23aac53c91a51105ed4f1aa5358fdfc3d7",
+    "kits/tungang/dist/tungang.html": "ede5452260c94988a500b490d2bf1c3d62f0601b3de7ac9a05ebc0e3a902a562",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    },
    "outputs_raw": {
-    "kits/tungang/build-manifest.json": "cc358966f610b4c272c39e09e837853cc42b63119e96a9db8088e080648351b6",
-    "kits/tungang/dist/tungang.html": "ca142d0b87a0f0416861be11382f0ed1a05e1885887ac2b5761c1927ce5308e6",
+    "kits/tungang/build-manifest.json": "ee021709f06374e84f8db881a7ea3f23aac53c91a51105ed4f1aa5358fdfc3d7",
+    "kits/tungang/dist/tungang.html": "ede5452260c94988a500b490d2bf1c3d62f0601b3de7ac9a05ebc0e3a902a562",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    }

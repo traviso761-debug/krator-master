@@ -19,7 +19,7 @@
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/engine/10-core.js": "71a3f268ab3b9b8652fbc42b3d9d21343dc74fb44eaa4557cd3546ed304e93b4",
     "core/engine/27-mat.js": "8466a41d24b9701d9916def2e413cf5e0b8fdf028641d1ad44fa99338d0a98d6",
-    "core/engine/30-geo.js": "9b663b9d66f5ef1e2d02a1c41d587e205c10904a96c6fbe03924af46badf85c7",
+    "core/engine/30-geo.js": "916e874242a70e334ef2b6baeab445a96a6169fa69f5b18d564429efd5928863",
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
@@ -180,8 +180,8 @@
     "settlements/dalab/src/69d-dalab-mat.js": "f01a9d1b5b28605f8ff4075c219a852c315eb9f95653691ae87b6f7ce6907c0d",
     "settlements/dalab/src/69e-dalab-helpers.js": "793e7219d6d1da86f09804d63ac72d4e53a85878ae71db50c7c2b46268809c87",
     "settlements/dalab/src/70-dalab-dwellings.js": "7a1ad228cf8dac1a85de796545fa7d4161ba1839fc88710b00a99d2155abbb83",
-    "settlements/dalab/src/71-dalab-trade.js": "d8d06c0a5fd36b9070cc3d1762fcee57a77889ed0c83e038d0c50f9c68969514",
-    "settlements/dalab/src/71c-dalab-town.js": "1976b5b83afa4af3a91e8d751e6d05fc0faa86a919d22e0ec4cd4fac5cdfe2fa",
+    "settlements/dalab/src/71-dalab-trade.js": "818569f9cbc809d27d594bd8ad8c2b96cd20ae7c890086d6f8a525bdbf07bfdf",
+    "settlements/dalab/src/71c-dalab-town.js": "b26cb64eb538d088b9b9ff42fdc453f30f518d1a006316a35bd387d383d15f26",
     "settlements/dalab/src/72-dalab-civic.js": "5909d6a38739490be2f8761b4951b38c91bb9bb7038cd92d86de057c653c6532",
     "settlements/dalab/src/72b-dalab-marks.js": "2bda4c8600c8248c53db882c6ad12cc4f63261a14621186202885194a1034a03",
     "settlements/dalab/src/73-dalab-sacred.js": "37b9a34a6378bd94bb051e7fb9fe6620284a14ab66146a1b73c48d0b0a9e7f40",
@@ -365,7 +365,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/ledge/dist/ledge.html": "c7aa04753b54d6b7af57c0e3a5ddd3244e10b2dfeed7b1721f69de984b46b119",
+    "settlements/ledge/dist/ledge.html": "8e70a6d380ef622ff2a9242f39ae930eac785cc8a6490703c6f463e44fefd133",
     "settlements/ledge/dist/ledge.tex.ancients.js": "3bdd7a3008399e260ef0c692f5835e3c345c3e1ae65a3e803e7dcd9864ec51da",
     "settlements/ledge/dist/ledge.tex.dalab-2.js": "b5850fb3b523bc4be86b5cad095d68144e1ea14abc65b73901793072f3928327",
     "settlements/ledge/dist/ledge.tex.dalab.js": "c21496e442da218096bb98978a5a0b57d252aeac439294af9a06d09247213201",
@@ -373,7 +373,7 @@
     "settlements/ledge/dist/ledge.tex.tungang.js": "cad7db8cf3ea696836ea5afb16c43f273af22544d4789d7cc2fafe6623f2bc50"
    },
    "outputs_raw": {
-    "settlements/ledge/dist/ledge.html": "c7aa04753b54d6b7af57c0e3a5ddd3244e10b2dfeed7b1721f69de984b46b119",
+    "settlements/ledge/dist/ledge.html": "8e70a6d380ef622ff2a9242f39ae930eac785cc8a6490703c6f463e44fefd133",
     "settlements/ledge/dist/ledge.tex.ancients.js": "3bdd7a3008399e260ef0c692f5835e3c345c3e1ae65a3e803e7dcd9864ec51da",
     "settlements/ledge/dist/ledge.tex.dalab-2.js": "b5850fb3b523bc4be86b5cad095d68144e1ea14abc65b73901793072f3928327",
     "settlements/ledge/dist/ledge.tex.dalab.js": "c21496e442da218096bb98978a5a0b57d252aeac439294af9a06d09247213201",

@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
+    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -33,7 +33,7 @@
     "core/drawn/10-core-drawn.js": "f7f17295485bcfb259991ebd2a4a9677c5d14333c083e79d885e6cfd577a3b47",
     "core/engine/10-core.js": "71a3f268ab3b9b8652fbc42b3d9d21343dc74fb44eaa4557cd3546ed304e93b4",
     "core/engine/27-mat.js": "8466a41d24b9701d9916def2e413cf5e0b8fdf028641d1ad44fa99338d0a98d6",
-    "core/engine/30-geo.js": "9b663b9d66f5ef1e2d02a1c41d587e205c10904a96c6fbe03924af46badf85c7",
+    "core/engine/30-geo.js": "916e874242a70e334ef2b6baeab445a96a6169fa69f5b18d564429efd5928863",
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
@@ -77,7 +77,7 @@
     "core/water/22-core-water-flow.js": "1edbe647477b4cb0836b57dec39e1b8891cb20b190a6972f7ae29f2efd5a19c2",
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
-    "kits/catalog/furniture_bundle.py": "d90a6e8ea6d8abdbf05b827ac5aec6b4eea76ee8412013ffc82f8fa138827a5b",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
@@ -297,19 +297,19 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "3c41c7578f03b383b178013c70e92f01f37b79aeb4d79a598ce233156958a61d",
+    "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
     "kits/ria/src": "294ada29e719cf298875935dc192f06d2271f2ffd874ef9afa781599d9ea87ea"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ria/build-manifest.json": "9914451b13e9c69031a0172d1f1fd12b6788907aac1f5b146db1901bb5f60b35",
-    "kits/ria/dist/ria.html": "07c8141c18c15d43958ee5e4245a62d41be3780823e4d35696ff99d20e67c839",
+    "kits/ria/build-manifest.json": "49924f9df3d42464c5498f40b7572d6cd75e0ed421cdb8e4a17be480ab10fece",
+    "kits/ria/dist/ria.html": "367aeee30073724f9ce91327ec719e5b79bb0b77c5e1eed9e1c62081c2747e7a",
     "kits/ria/dist/ria.tex.ria-2.js": "d7380e623f7026035fe8c339bba094440bde12d578191addf38c6d256ec7b12b",
     "kits/ria/dist/ria.tex.ria.js": "a15750de0ce3993a2779bbb2cfce33c6772c7909b35622da5a7443ce01efcb8c"
    },
    "outputs_raw": {
-    "kits/ria/build-manifest.json": "9914451b13e9c69031a0172d1f1fd12b6788907aac1f5b146db1901bb5f60b35",
-    "kits/ria/dist/ria.html": "07c8141c18c15d43958ee5e4245a62d41be3780823e4d35696ff99d20e67c839",
+    "kits/ria/build-manifest.json": "49924f9df3d42464c5498f40b7572d6cd75e0ed421cdb8e4a17be480ab10fece",
+    "kits/ria/dist/ria.html": "367aeee30073724f9ce91327ec719e5b79bb0b77c5e1eed9e1c62081c2747e7a",
     "kits/ria/dist/ria.tex.ria-2.js": "d7380e623f7026035fe8c339bba094440bde12d578191addf38c6d256ec7b12b",
     "kits/ria/dist/ria.tex.ria.js": "a15750de0ce3993a2779bbb2cfce33c6772c7909b35622da5a7443ce01efcb8c"
    }
