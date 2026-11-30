@@ -115,9 +115,6 @@ func _load_selected_jimjam_protos() -> void:
 						for ci: int in cols.size():
 							cols[ci] = cols[ci].srgb_to_linear()
 						arrays[Mesh.ARRAY_COLOR] = cols
-					var skip_bevel: bool = bool(s_meta.get("glass", false)) or bool(s_meta.get("emissive", false))
-					if not skip_bevel and mat is ShaderMaterial and KratorKmat.is_lib((mat as ShaderMaterial).shader) and (mat as ShaderMaterial).shader != KratorKmat.LIB_CUTOUT:
-						KratorKmat.bake_crease_uv2(arrays)
 					var idx_arr: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] as PackedInt32Array if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 					var tri_cnt: int = int(idx_arr.size() / 3) if idx_arr.size() > 0 else int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
 					surfaces.append({
@@ -280,11 +277,13 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 	_build_public_well(town_root, "sw_well_south", "South Crossroads Public Well", Vector3(11.5, y0, 283.5))
 	_build_public_well(town_root, "sw_well_west", "West Teamster Ring-Road Well", Vector3(-87.5, y0, 268.0))
 	_build_public_well(town_root, "sw_well_east", "East Caravanserai Ring-Road Well", Vector3(88.5, y0, 268.0))
+	var li_bz: int = 0
 	for lz: float in [176.0, 194.0, 212.0, 230.0, 248.0, 266.0, 286.0, 306.0, 326.0]:
-		citadel._spawn_lantern(town_root, Vector3(-6.6, y0, lz), int(lz) % 36 == 14 or lz == 230.0 or lz == 286.0)
-		citadel._spawn_lantern(town_root, Vector3(6.6, y0, lz), lz == 212.0 or lz == 266.0 or lz == 326.0)
+		citadel._spawn_lantern(town_root, Vector3(-6.6, y0, lz), li_bz % 2 == 0)
+		citadel._spawn_lantern(town_root, Vector3(6.6, y0, lz), li_bz % 2 == 1)
+		li_bz += 1
 	for lx_ew: float in [-90.0, -58.0, -26.0, 26.0, 58.0, 90.0]:
-		citadel._spawn_lantern(town_root, Vector3(lx_ew, y0, 269.5), absf(lx_ew) > 60.0)
+		citadel._spawn_lantern(town_root, Vector3(lx_ew, y0, 269.5), true)
 
 	# 8. Outlying Royal Jimjam Pass Highway, South *Pēṭṭai* Caravan Kraal, Farmsteads, Irrigated Fields & Year-Round NW *Silent Cairn Meadow*!
 	var rural_grp := Node3D.new()
@@ -810,7 +809,11 @@ func _flush_batched_kit_multimeshes(town_root: Node3D) -> void:
 			mmi.name = ("%s_s%d" % [pkey, si]).validate_node_name()
 			mmi.multimesh = mm
 			mmi.layers = 1
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if non_st else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			var no_sh: bool = non_st or (pkey in ["jj_farm_field", "jj_furn_market_stall"])
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if no_sh else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if non_st or pkey == "jj_furn_market_stall":
+				mmi.visibility_range_end = 175.0
+				mmi.visibility_range_end_margin = 16.0
 			batch_grp.add_child(mmi)
 
 
@@ -878,26 +881,53 @@ func _spawn_jimjam_kit_piece(
 		var c_faces := PackedVector3Array()
 		var t_sum: int = 0
 		var split_surfs: Array = []
+		var want_indoor_split: bool = piece_key in [
+			"jj_caravanserai", "jj_tavern", "jj_inn", "jj_court", "jj_warehouse_a",
+			"jj_shop_jeweler", "jj_shop_alchemy", "jj_shop_spice", "jj_shop_textiles",
+			"jj_shop_food", "jj_shop_general", "jj_shop_weapons", "jj_shop_armor",
+			"jj_house_rich_a", "jj_house_rich_b", "jj_house_rich_c",
+		]
+		var want_concave_col: bool = not (piece_key in [
+			"jj_wall_seg", "jj_wall_tower", "jj_wall_corner",
+			"jj_farm_field", "jj_furn_market_stall", "jj_granary", "jj_windmill",
+		])
 		for si: int in surfs.size():
 			var surf: Dictionary = surfs[si] as Dictionary
 			t_sum += int(surf.get("tris", 0))
-			var split: Dictionary = KitLighting.split_indoor_surface(surf, lmeta, town_light_rig, false)
-			var ext_m: ArrayMesh = split.get("exterior_mesh", null) as ArrayMesh
-			var ind_m: ArrayMesh = split.get("indoor_mesh", null) as ArrayMesh
+			var ext_m: ArrayMesh = null
+			var ind_m: ArrayMesh = null
+			if want_indoor_split:
+				var split: Dictionary = KitLighting.split_indoor_surface(surf, lmeta, town_light_rig, false)
+				ext_m = split.get("exterior_mesh", null) as ArrayMesh
+				ind_m = split.get("indoor_mesh", null) as ArrayMesh
+			else:
+				var s_arrs: Array = surf.get("arrays", []) as Array
+				if not s_arrs.is_empty():
+					ext_m = ArrayMesh.new()
+					ext_m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, s_arrs)
+					var s_mat: Material = surf.get("material", null) as Material
+					if s_mat != null:
+						ext_m.surface_set_material(0, s_mat)
 			var non_struct: bool = bool(surf.get("non_structural", false))
 			var fam_str: String = str(surf.get("fam", ""))
 			split_surfs.append({"ext": ext_m, "ind": ind_m, "non_struct": non_struct})
 
-			var fam_low: String = fam_str.to_lower()
-			var skip_col: bool = non_struct or fam_low.contains("door") or fam_low.contains("water") or fam_low.contains("valance") or fam_low.contains("curtain") or fam_low.contains("rope")
-			if not skip_col:
-				_append_kit_collision_faces(c_faces, surf.get("arrays", []) as Array, lmeta, extra_gate_clears)
+			if want_concave_col:
+				var fam_low: String = fam_str.to_lower()
+				var skip_col: bool = non_struct or fam_low.contains("door") or fam_low.contains("water") or fam_low.contains("valance") or fam_low.contains("curtain") or fam_low.contains("rope")
+				if not skip_col:
+					_append_kit_collision_faces(c_faces, surf.get("arrays", []) as Array, lmeta, extra_gate_clears)
 
-		var shared_shape: ConcavePolygonShape3D = null
+		var shared_shape: Shape3D = null
 		if c_faces.size() >= 3:
-			shared_shape = ConcavePolygonShape3D.new()
-			shared_shape.backface_collision = true
-			shared_shape.set_faces(c_faces)
+			var csh_p := ConcavePolygonShape3D.new()
+			csh_p.backface_collision = true
+			csh_p.set_faces(c_faces)
+			shared_shape = csh_p
+		elif piece_key in ["jj_granary", "jj_windmill", "jj_furn_market_stall"]:
+			var bsh_f := BoxShape3D.new()
+			bsh_f.size = Vector3(maxf(1.2, pw * 0.88), maxf(1.2, ph), maxf(1.2, pd * 0.88))
+			shared_shape = bsh_f
 		_proto_build_cache[cache_key] = {
 			"surfs": split_surfs,
 			"shape": shared_shape,
@@ -912,6 +942,18 @@ func _spawn_jimjam_kit_piece(
 		if not _mmi_batches.has(cache_key):
 			_mmi_batches[cache_key] = {"piece_key": piece_key, "surfs": split_list, "xfs": []}
 		(_mmi_batches[cache_key]["xfs"] as Array).append(lot_xf)
+		for si_ind: int in split_list.size():
+			var sd_ind: Dictionary = split_list[si_ind] as Dictionary
+			var ind_m_b: ArrayMesh = sd_ind["ind"] as ArrayMesh
+			if ind_m_b != null and ind_m_b.get_surface_count() > 0:
+				var imi_b := MeshInstance3D.new()
+				imi_b.name = "ind_%d" % si_ind
+				imi_b.layers = KitLighting.INDOOR_LAYER
+				imi_b.mesh = ind_m_b
+				imi_b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				imi_b.visibility_range_end = 52.0
+				imi_b.visibility_range_end_margin = 6.0
+				lot_node.add_child(imi_b)
 	else:
 		for si2: int in split_list.size():
 			var sd: Dictionary = split_list[si2] as Dictionary
@@ -923,12 +965,19 @@ func _spawn_jimjam_kit_piece(
 				mi.name = "ext_%d" % si2
 				mi.layers = 1
 				mi.mesh = ext_m2
-				if non_struct2:
+				var surf_span: float = ext_m2.get_aabb().get_longest_axis_size()
+				if non_struct2 or surf_span < 3.6:
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-					mi.visibility_range_end = 185.0
-					mi.visibility_range_end_margin = 18.0
+					mi.visibility_range_end = 145.0 if non_struct2 else 185.0
+					mi.visibility_range_end_margin = 14.0
 				else:
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+					if piece_key.begins_with("jj_farmhouse_"):
+						mi.visibility_range_end = 340.0
+						mi.visibility_range_end_margin = 24.0
+					elif piece_key.begins_with("jj_house_poor_") or piece_key.begins_with("jj_house_mid_"):
+						mi.visibility_range_end = 260.0
+						mi.visibility_range_end_margin = 20.0
 				lot_node.add_child(mi)
 			if ind_m2 != null and ind_m2.get_surface_count() > 0:
 				var imi := MeshInstance3D.new()
@@ -936,8 +985,8 @@ func _spawn_jimjam_kit_piece(
 				imi.layers = KitLighting.INDOOR_LAYER
 				imi.mesh = ind_m2
 				imi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				imi.visibility_range_end = 105.0
-				imi.visibility_range_end_margin = 12.0
+				imi.visibility_range_end = 52.0
+				imi.visibility_range_end_margin = 6.0
 				lot_node.add_child(imi)
 
 	var col_shape: Shape3D = cached["shape"] as Shape3D
@@ -970,6 +1019,8 @@ func _spawn_jimjam_kit_piece(
 		sb.set_meta("krator_piece_record", rec)
 		var cs := CollisionShape3D.new()
 		cs.shape = col_shape
+		if col_shape is BoxShape3D:
+			cs.position = Vector3(0.0, (col_shape as BoxShape3D).size.y * 0.5, 0.0)
 		sb.add_child(cs)
 		lot_node.add_child(sb)
 

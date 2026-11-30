@@ -19,9 +19,9 @@ extends Node3D
 const CHAR_DIR := "res://data/characters"
 const BODIES := ["mpfb_male", "mpfb_female"]
 
-const CULL_DIST := 220.0
-const ANIM_FULL_DIST := 110.0
-const CLOTH_HERO_DIST := 42.0
+const CULL_DIST := 98.0
+const ANIM_FULL_DIST := 65.0
+const CLOTH_HERO_DIST := 22.0
 const FAR_POSE_INTERVAL := 0.35
 const MID_POSE_INTERVAL := 0.045
 
@@ -203,15 +203,20 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
-		if cam_dist >= (360.0 if is_prio else CULL_DIST) and not is_talking:
+		var talk_clip_s: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())])
+		var want_clip: String = talk_clip_s if is_talking else ("walk" if bool(e["moving"]) else String(e["idle_clip"]))
+		if cam_dist >= (115.0 if is_prio else CULL_DIST) and not is_talking:
+			if String(e["playing_clip"]) != want_clip:
+				fig.play(_resolve_anim(fig, want_clip))
+				e["playing_clip"] = want_clip
 			actor.position = pos_ref
 			actor.rotation.y = float(e["yaw"])
 			actor.visible = false
 			continue
 
-		if not bool(e.get("exact_y", false)) and cam_dist < 58.0:
+		if not bool(e.get("exact_y", false)) and cam_dist < 48.0:
 			var last_sxz: Vector2 = e.get("last_snap_xz", Vector2(1e9, 1e9))
-			if Vector2(pos_ref.x, pos_ref.z).distance_squared_to(last_sxz) >= 0.04:
+			if Vector2(pos_ref.x, pos_ref.z).distance_squared_to(last_sxz) >= 0.09:
 				pos_ref.y = _resolve_elevation(pos_ref, false, pos_ref.y)
 				e["last_snap_xz"] = Vector2(pos_ref.x, pos_ref.z)
 				e["last_snap_y"] = pos_ref.y
@@ -222,14 +227,14 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		actor.visible = true
 		actor.position = pos_ref
 		actor.rotation.y = float(e["yaw"])
+		if fig.has_method("set_shadow_casting"):
+			fig.set_shadow_casting(cam_dist <= 28.0)
 		if moved_far:
 			actor.force_update_transform()
 			var hb_n := actor.get_node_or_null("TalkHitbox") as Node3D
 			if hb_n != null:
 				hb_n.force_update_transform()
 
-		var talk_clip_s: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())])
-		var want_clip: String = talk_clip_s if is_talking else ("walk" if bool(e["moving"]) else String(e["idle_clip"]))
 		var in_front: bool = true
 		if cam_fwd.length_squared() > 0.01 and cam_dist > 7.5 and get_viewport().get_camera_3d() != null:
 			var to_npc: Vector3 = (actor.global_position - get_viewport().get_camera_3d().global_position).normalized()
@@ -240,26 +245,30 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			fig.play(resolved)
 			e["playing_clip"] = want_clip
 			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
-			if is_talking or (cam_dist < 10.5 and in_front):
+			if is_talking or (cam_dist < 7.5 and in_front):
 				fig.cloth = true
 				fig._process(init_dt)
 			else:
 				fig.cloth = false
-				fig.step_crowd_lod(init_dt)
+				fig.step_crowd_lod(init_dt, true)
 			e["pose_acc"] = 0.0
 			continue
 
-		if is_talking or (cam_dist < 10.5 and in_front):
+		if is_talking or (cam_dist < 7.5 and in_front):
 			fig.cloth = true
 			fig._process(clamped_dt * float(e["cadence_jitter"]))
+		elif in_front and cam_dist < 18.0:
+			fig.cloth = false
+			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), true)
 		elif in_front and cam_dist < 38.0:
 			fig.cloth = false
-			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]))
+			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), false)
 		else:
 			fig.cloth = false
+			var cadence_step: float = 0.10 if in_front else 0.32
 			var acc: float = float(e["pose_acc"]) + clamped_dt
-			if acc >= 0.075:
-				fig.step_crowd_lod(acc * float(e["cadence_jitter"]))
+			if acc >= cadence_step:
+				fig.step_crowd_lod(acc * float(e["cadence_jitter"]), false)
 				acc = 0.0
 			e["pose_acc"] = acc
 
@@ -349,6 +358,8 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 			continue
 
 		actor.visible = true
+		if fig.has_method("set_shadow_casting"):
+			fig.set_shadow_casting(cam_dist <= 32.0)
 		if mode == "oidong" and stream != null:
 			actor.position = stream.local(pos_ref.x, pos_ref.y, pos_ref.z)
 		else:
@@ -910,7 +921,7 @@ class HeroGlbFigure extends Node3D:
 		if player != null:
 			player.advance(dt)
 
-	func step_crowd_lod(dt: float) -> void:
+	func step_crowd_lod(dt: float, _near_ik: bool = true) -> void:
 		_process(dt)
 
 
@@ -1064,6 +1075,9 @@ static func _get_body_template(body_id: String) -> Dictionary:
 static func create_cached_figure(body_id: String) -> KCharFigure:
 	var tpl := _get_body_template(body_id)
 	var fig := KCharFigure.new()
+	fig.crowd_lite = true
+	fig._shadow_casting = false
+	fig.set_process(false)
 	fig.dir = CHAR_DIR
 	fig.body = body_id
 	fig.skel = tpl["skel"]
@@ -2227,36 +2241,24 @@ static func _build_skywatch_specs() -> Array[Dictionary]:
 			},
 		})
 
-	# Extra culturally dressed close-embodiment pool slots (`67` rigged KCharFigures total — zero box placeholders!)
+	# Extra culturally dressed close-embodiment pool slots (curated across Caravaneers, Sasquatch, Jimjam, Xanadu & Historians — zero box placeholders!)
 	var extra_pool_tiers: Array = [
 		["cempu_townsfolk", "mpfb_male", "jimjam"],
 		["cempu_townsfolk", "mpfb_female", "jimjam"],
 		["lotus_gardener", "mpfb_male", "jimjam"],
-		["lotus_gardener", "mpfb_female", "jimjam"],
 		["lotus_weaver", "mpfb_female", "jimjam"],
 		["spice_merchant", "mpfb_male", "jimjam"],
 		["skywatch_guard", "mpfb_male", "jimjam"],
 		["town", "mpfb_female", "xanadu"],
 		["serai_soda_factor", "mpfb_male", "northern_pass_caravaneers"],
-		["serai_soda_factor", "mpfb_female", "northern_pass_caravaneers"],
 		["royal_subsidy_purser", "mpfb_male", "northern_pass_caravaneers"],
 		["roketstad_optics_factor", "mpfb_female", "northern_pass_caravaneers"],
 		["cempu_yak_teamster", "mpfb_male", "northern_pass_caravaneers"],
-		["cempu_yak_teamster", "mpfb_female", "northern_pass_caravaneers"],
-		["pioneer_line_courier", "mpfb_male", "northern_pass_caravaneers"],
 		["ardent_silk_guard", "mpfb_male", "northern_pass_caravaneers"],
 		["silent_moot_broker", "mpfb_female", "northern_pass_caravaneers"],
-		["silent_moot_broker", "mpfb_male", "northern_pass_caravaneers"],
-		["matok_salvage_drover", "mpfb_male", "northern_pass_caravaneers"],
-		["leng_qiviut_outlander", "mpfb_female", "northern_pass_caravaneers"],
-		["cut_contraband_smuggler", "mpfb_male", "northern_pass_caravaneers"],
 		["bone_larch_elder", "mpfb_male", "sasquatch"],
-		["bone_larch_elder", "mpfb_female", "sasquatch"],
 		["tandoor_baker", "mpfb_female", "jimjam"],
 		["chai_wallah", "mpfb_male", "jimjam"],
-		["calamine_smith", "mpfb_male", "jimjam"],
-		["almanac_factor", "mpfb_female", "jimjam"],
-		["skywatch_visiting_scholar", "mpfb_male", "historians"],
 	]
 	for epi: int in range(extra_pool_tiers.size()):
 		var ep: Array = extra_pool_tiers[epi] as Array

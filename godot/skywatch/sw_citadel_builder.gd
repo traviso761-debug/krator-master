@@ -1142,6 +1142,9 @@ func _build_tier3_grand_orrery_rotunda(root: Node3D, people_root: Node3D, placar
 			_add_box(bay_node, Vector3(0.0, 0.055, pz_f), Vector3(3.98, 0.05, 0.64), "marble_warm", false)
 			if bi == 0:
 				_spawn_sign_board(bay_node, "Gerēṭṭu Raunḍu Vanḍiraru Hōḷ.", Vector3(0.0, 5.2, wall_thick * 0.5 + 0.14), 0.0)
+			_spawn_lantern(bay_node, Vector3(-2.45, 4.35, wall_thick * 0.5 + 0.32), true)
+			_spawn_lantern(bay_node, Vector3(2.45, 4.35, wall_thick * 0.5 + 0.32), false)
+			_spawn_spire_wash_light(bay_node, Vector3(0.0, 9.8, wall_thick * 0.5 + 2.4), 2.05, 22.0)
 			# `3.38 x 4.20 m` rabbeted double doors overlap the `0.34 m` jambs & transom by `3 cm` — ZERO air/light gap!
 			_register_portal_door(grp, "orrery_door_%d" % bi, "Grand Orrery Portal", dir * (r_mid + pz_f) + Vector3(0.0, 0.05, 0.0), ang, 3.38, 4.16)
 		else:
@@ -1157,6 +1160,8 @@ func _build_tier3_grand_orrery_rotunda(root: Node3D, people_root: Node3D, placar
 	# Setback Meridian Roof-Gallery at `y = +52.8 m` (local `+21.50 m`): `56`-gon Annular ring (`R = 13.85 .. 20.60 m`) for watertight stair-landing seam!
 	_add_annulus_ring(grp, Vector3(0.0, 21.50, 0.0), 13.85, 20.60, 20.40, 0.60, 56, "floor_flagstone", true)
 	_add_parapet_ring_gated(grp, 21.82, 20.2, 28, 1.05, "marble", [-26.5 / 56.0 * TAU, 25.0 / 56.0 * TAU], 4.2)
+	for card_a: float in [0.0, PI * 0.5, -PI * 0.5]:
+		_spawn_lantern(grp, Vector3(sin(card_a) * 20.2, 22.88, cos(card_a) * 20.2), true)
 
 	for py_i: int in range(4):
 		var py_a: float = PI * 0.25 + PI * 0.5 * float(py_i)
@@ -1167,7 +1172,7 @@ func _build_tier3_grand_orrery_rotunda(root: Node3D, people_root: Node3D, placar
 		grp.add_child(pyl)
 		_add_box(pyl, Vector3(0.0, 2.0, 0.0), Vector3(1.8, 4.0, 1.8), "marble", true)
 		_add_dome(pyl, Vector3(0.0, 4.15, 0.0), 0.72, 0.44, "ember_glow")
-		_spawn_bonfire_particles_and_light(pyl, Vector3(0.0, 4.4, 0.0), 2.8, 28.0)
+		_spawn_bonfire_particles_and_light(pyl, Vector3(0.0, 4.4, 0.0), 3.8, 36.0)
 
 	# 3-Tier Pantheon Coffered Marble & Brass Cornice (`R = 10.32 .. 17.68 m`) + Unobstructed Star-Vault Dome (`R = 10.35 m < 10.55 m` turret inner radius!)
 	_add_annulus_ring(grp, Vector3(0.0, 19.92, 0.0), 14.80, 17.68, 17.68, 0.78, 28, "marble", false)
@@ -1530,9 +1535,16 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 		ocu.rotation.x = PI * 0.5
 		ocu.rotation.y = ma
 
+	for dw_i: int in range(6):
+		var dw_a: float = TAU * float(dw_i) / 6.0
+		_spawn_spire_wash_light(grp, Vector3(sin(dw_a) * 17.6, 11.2, cos(dw_a) * 17.6), 2.35, 26.0)
+
 	# Flush Summit Catwalk at `y = +77.125 m` (local `+24.0 m`, `h = 0.65` -> top `24.325 m`; `56`-gon exact seam match with `Flight 3` landing!)
 	_add_annulus_ring(grp, Vector3(0.0, 24.0, 0.0), 0.25, 14.72, 14.40, 0.65, 56, "floor_flagstone", true)
 	_add_parapet_ring_gated(grp, 24.325, 14.42, 28, 1.02, "marble", [0.0], 4.2)
+	for kp_l: int in range(8):
+		var ap_l: float = (float(kp_l) + 0.5) * TAU / 8.0
+		_spawn_lantern(grp, Vector3(sin(ap_l) * 14.42, 25.38, cos(ap_l) * 14.42), true)
 
 	# Walkable Interior Floor of the *Raja's Eye* Summit Observatory Dome Chamber (`R = 10.95 m`, raised `+3.5 cm` to `24.36 m` — zero Z-fight!)
 	_add_cyl(grp, Vector3(0.0, 24.345, 0.0), 10.95, 10.95, 0.03, 28, "wood_floor", true)
@@ -1607,6 +1619,11 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 
 	# Grand Double-Walled Ribbed Slotted Observatory Dome (`rad = 11.85 m`, `h = 13.8 m` -> apex `+96.5 m`!)
 	_build_slotted_observatory_dome(dome_shell_root, 11.85, 13.8, "verdigris", "brass")
+	for dc_i: int in range(6):
+		var dc_a: float = TAU * float(dc_i) / 6.0
+		_spawn_lantern(grp, Vector3(sin(dc_a) * 11.98, 28.22, cos(dc_a) * 11.98), false)
+		_spawn_spire_wash_light(grp, Vector3(sin(dc_a) * 14.2, 33.4, cos(dc_a) * 14.2), 2.65, 26.0, Color(1.0, 0.70, 0.32))
+	_spawn_spire_wash_light(grp, Vector3(0.0, 44.2, 0.0), 2.15, 18.0, Color(1.0, 0.76, 0.36))
 
 	# Slot the bespoke 2048x2048 PBR `rajas_eye_telescope.glb` (`RajasEyeTelescopeRoot`) onto the Dome Floor (`y_local = 24.36 m`),
 	# reparenting its `AzimuthPivot` (`+4.09 m` = `28.45 m`) into `dome_piv` and binding `AltitudePivot` + `ObjectiveTipMarker`!
@@ -1645,6 +1662,12 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 					if strip_n.get_parent() != null:
 						strip_n.get_parent().remove_child(strip_n)
 					strip_n.free()
+				for tel_mi_n: Node in tel_scene.find_children("*", "MeshInstance3D", true, false):
+					var tel_mi := tel_mi_n as MeshInstance3D
+					tel_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					var diag_t: float = tel_mi.mesh.get_aabb().size.length() if tel_mi.mesh != null else 0.0
+					tel_mi.visibility_range_end = 42.0 if diag_t < 0.90 else 260.0
+					tel_mi.visibility_range_end_margin = 5.0 if diag_t < 0.90 else 20.0
 				# Invisible physics colliders matching the carved Makrana marble pier plinth (`R=2.55, h=2.58`) & Coudé console (`R=0.31, h=1.28`)
 				for c_spec: Array in [[Vector3(0.0, 24.36 + 1.29, 0.0), 2.55, 2.58], [Vector3(0.0, 24.36 + 0.64, 3.85), 0.31, 1.28]]:
 					var sb_p := StaticBody3D.new()
@@ -1895,7 +1918,8 @@ func _build_secondary_telescope_turret(
 		_add_box(porch, Vector3(sx_tp * 0.68, 1.22, 0.18), Vector3(0.16, 2.44, 0.22), "timber_dark", true)
 	_add_box(porch, Vector3(0.0, 2.40, 0.18), Vector3(1.56, 0.18, 0.24), "timber_dark", false)
 	_add_box(porch, Vector3(0.0, 2.68, 0.04), Vector3(1.96, 0.16, 0.68), "marble_warm", false)
-	_spawn_lantern(porch, Vector3(-0.92, 2.05, 0.28), false)
+	_spawn_lantern(porch, Vector3(-0.92, 2.05, 0.28), true)
+	_spawn_spire_wash_light(tur, out_dir * (rad + 1.8) + Vector3(0.0, drum_h + rad * 0.6, 0.0), 1.85, 16.0)
 	# Walk-Up Brass Coudé Eyepiece Pedestal right beside the turret entrance!
 	_add_cyl(porch, Vector3(1.18, 0.50, 0.55), 0.20, 0.28, 1.00, 10, "marble", true)
 	var tur_oc := _add_cyl(porch, Vector3(1.18, 1.18, 0.65), 0.07, 0.05, 0.42, 10, "copper_tube", false)
@@ -2295,6 +2319,8 @@ func _build_aligned_helical_minarets(minarets_root: Node3D, people_root: Node3D,
 		_add_cyl(mgrp, Vector3(0.0, top_y_loc + 4.05, 0.0), 3.15, 2.85, 0.45, 20, "marble_warm", false)
 		_add_dome(mgrp, Vector3(0.0, top_y_loc + 4.30, 0.0), 2.65, 2.75, str(ms["dome_mat"]))
 		_add_cyl(mgrp, Vector3(0.0, top_y_loc + 7.50, 0.0), 0.05, 0.16, 1.4, 8, "brass", false)
+		_add_cyl(mgrp, Vector3(0.0, top_y_loc + 3.68, 0.0), 0.19, 0.15, 0.34, 8, "ember_glow", false)
+		_spawn_spire_wash_light(mgrp, Vector3(0.0, top_y_loc + 3.50, 0.0), 2.45, 22.0)
 
 		_add_cyl(mgrp, Vector3(0.0, top_y_loc + 0.55, 0.0), 0.20, 0.30, 1.1, 10, "brass_dark", true)
 		var al_piv := Node3D.new()
@@ -2412,8 +2438,8 @@ func _build_flying_skybridge(parent: Node3D, id_s: String, name_s: String, p_fro
 			c_mi.rotation.x = pitch_x
 
 		if i == 6 or i == 21:
-			_spawn_lantern(bgrp, Vector3(-1.78, ym + 1.04, zm), false)
-			_spawn_lantern(bgrp, Vector3(1.78, ym + 1.04, zm), false)
+			_spawn_lantern(bgrp, Vector3(-1.78, ym + 1.04, zm), i == 6)
+			_spawn_lantern(bgrp, Vector3(1.78, ym + 1.04, zm), i == 21)
 
 	var mi_deck := MeshInstance3D.new()
 	mi_deck.name = "SkybridgeDeck"
@@ -2968,6 +2994,7 @@ func upgrade_all_doors_to_jimjam_pbr() -> void:
 	ring_tor.rings = 14
 	ring_tor.ring_segments = 6
 
+	var joinery_cache: Dictionary = {}
 	for ev: Variant in (door_rig["doors"] as Array):
 		if not (ev is Dictionary):
 			continue
@@ -2989,6 +3016,9 @@ func upgrade_all_doors_to_jimjam_pbr() -> void:
 			if mi == null:
 				continue
 			mi.material_override = teak_mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 185.0
+			mi.visibility_range_end_margin = 16.0
 			# Strip flat untextured default `hardware` / `handle` / `glass` children
 			var old_ch: Array[Node] = []
 			for ch: Node in mi.get_children():
@@ -2997,12 +3027,6 @@ func upgrade_all_doors_to_jimjam_pbr() -> void:
 				mi.remove_child(ch2)
 				ch2.free()
 
-			var det := Node3D.new()
-			det.name = "JimjamDoorJoinery"
-			# Counter-scale `KDoor.leaf_transform`'s `(lw, lh, lt)` so `1.0` inside `det` == `1.0` true world metre!
-			det.scale = Vector3(1.0 / lw, 1.0 / lh, 1.0 / lt)
-			mi.add_child(det)
-
 			var hinge_sgn: float = -1.0
 			if is_pair:
 				hinge_sgn = -1.0 if li == 0 else 1.0
@@ -3010,98 +3034,111 @@ func upgrade_all_doors_to_jimjam_pbr() -> void:
 				hinge_sgn = 1.0 if dsign < 0.0 else -1.0
 			var latch_sgn: float = -hinge_sgn
 
-			var stile_w: float = clampf(lw * 0.14, 0.08, 0.21)
-			var ft: float = lt + 0.028 # Stiles & rails stand 1.4 cm proud on both faces
-			var pt: float = lt + 0.012 # Recessed field panels stand 0.6 cm proud of core, 0.8 cm behind stiles
-
-			# 1. Vertical Perimeter Stiles (`-X`, `+X`) & Horizontal Cross-Rails (Top, Upper, Lock, Kick)
-			for sx_s: float in [-1.0, 1.0]:
-				_door_sub_box(det, Vector3(sx_s * (lw * 0.5 - stile_w * 0.5), 0.0, 0.0), Vector3(stile_w, lh, ft), rose_mat)
-
-			var top_rh: float = stile_w * 1.10
-			var bot_rh: float = stile_w * 1.35
-			var mid_rh: float = stile_w * 0.86
-			var in_w: float = maxf(0.12, lw - stile_w * 2.0 + 0.01)
-			var y_top_r: float = lh * 0.5 - top_rh * 0.5
-			var y_bot_r: float = -lh * 0.5 + bot_rh * 0.5
-			var y_lock_r: float = -lh * 0.08
-			var y_up_r: float = lh * 0.20
-
-			_door_sub_box(det, Vector3(0.0, y_top_r, 0.0), Vector3(in_w, top_rh, ft), rose_mat)
-			_door_sub_box(det, Vector3(0.0, y_bot_r, 0.0), Vector3(in_w, bot_rh, ft), rose_mat)
-			_door_sub_box(det, Vector3(0.0, y_lock_r, 0.0), Vector3(in_w, mid_rh, ft), rose_mat)
-			_door_sub_box(det, Vector3(0.0, y_up_r, 0.0), Vector3(in_w, mid_rh * 0.88, ft), rose_mat)
-
-			# 2. Three Coffered Panel Bays (Upper bay glazed with brass muntins on Summit Observatory doors!)
-			var bay_ranges: Array = [
-				[y_bot_r + bot_rh * 0.5 + 0.03, y_lock_r - mid_rh * 0.5 - 0.03, false],
-				[y_lock_r + mid_rh * 0.5 + 0.03, y_up_r - mid_rh * 0.44 - 0.03, false],
-				[y_up_r + mid_rh * 0.44 + 0.03, y_top_r - top_rh * 0.5 - 0.03, is_glazed],
+			var jkey: String = "%.2f|%.2f|%.2f|%d|%d|%d" % [
+				lw, lh, lt, 1 if hinge_sgn > 0.0 else 0, 1 if (is_pair and li == 0) else 0, 1 if is_glazed else 0
 			]
-			var pw_f: float = maxf(0.08, in_w - 0.07)
-			for br_v: Variant in bay_ranges:
-				var br: Array = br_v as Array
-				var by0: float = float(br[0])
-				var by1: float = float(br[1])
-				var bh_f: float = by1 - by0
-				if bh_f <= 0.08:
-					continue
-				var bcy: float = (by0 + by1) * 0.5
-				if bool(br[2]):
-					_door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(pw_f, bh_f, lt + 0.010), glass_mat)
-					_door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(0.026, bh_f, ft + 0.004), brass_mat)
-					_door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(pw_f, 0.026, ft + 0.004), brass_mat)
-				else:
-					_door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(pw_f, bh_f, pt), panel_mat)
-					if lw >= 0.75 and bh_f >= 0.26:
-						var med_sz: float = minf(pw_f, bh_f) * 0.28
-						var med := _door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(med_sz, med_sz, pt + 0.012), gilt_mat)
-						med.rotation.z = PI * 0.25
+			if not joinery_cache.has(jkey):
+				var tmp := Node3D.new()
+				var stile_w: float = clampf(lw * 0.14, 0.08, 0.21)
+				var ft: float = lt + 0.028
+				var pt: float = lt + 0.012
 
-			# 3. Center Meeting Astragal Moulding on Double Doors (`li == 0`) so center seam is 100% sealed!
-			if is_pair and li == 0:
-				_door_sub_box(det, Vector3(latch_sgn * (lw * 0.5), 0.0, 0.0), Vector3(0.068, lh, ft + 0.014), rose_mat)
-				_door_sub_box(det, Vector3(latch_sgn * (lw * 0.5), 0.0, 0.0), Vector3(0.024, lh - 0.12, ft + 0.022), brass_mat)
+				for sx_s: float in [-1.0, 1.0]:
+					_door_sub_box(tmp, Vector3(sx_s * (lw * 0.5 - stile_w * 0.5), 0.0, 0.0), Vector3(stile_w, lh, ft), rose_mat)
 
-			# 4. Wrought-Brass Strap Hinges & Rows of Brass Boss Studs
-			var strap_len: float = clampf(lw * 0.44, 0.24, 0.78)
-			var hinge_ys: Array = [-lh * 0.36, 0.0, lh * 0.36] if lh >= 2.7 else [-lh * 0.33, lh * 0.33]
-			for hy_v: Variant in hinge_ys:
-				var hy: float = float(hy_v)
-				_door_sub_box(det, Vector3(hinge_sgn * (lw * 0.5 - strap_len * 0.5), hy, 0.0), Vector3(strap_len, 0.055, ft + 0.014), brass_mat)
-				# Knuckle barrel right on hinge axis
-				_door_sub_box(det, Vector3(hinge_sgn * (lw * 0.5 - 0.018), hy, 0.0), Vector3(0.042, 0.14, ft + 0.026), gilt_mat)
+				var top_rh: float = stile_w * 1.10
+				var bot_rh: float = stile_w * 1.35
+				var mid_rh: float = stile_w * 0.86
+				var in_w: float = maxf(0.12, lw - stile_w * 2.0 + 0.01)
+				var y_top_r: float = lh * 0.5 - top_rh * 0.5
+				var y_bot_r: float = -lh * 0.5 + bot_rh * 0.5
+				var y_lock_r: float = -lh * 0.08
+				var y_up_r: float = lh * 0.20
 
-			var n_studs: int = 4 if lw >= 1.2 else 3
-			for ry_s: float in [y_top_r, y_lock_r]:
-				for si_st: int in range(n_studs):
-					var st_x: float = lerpf(-lw * 0.34, lw * 0.34, float(si_st) / float(n_studs - 1))
-					for fz_s: float in [-1.0, 1.0]:
-						var smi := MeshInstance3D.new()
-						smi.mesh = stud_sph
-						smi.position = Vector3(st_x, ry_s, fz_s * (ft * 0.5 + 0.004))
-						smi.scale = Vector3(1.0, 1.0, 0.55)
-						smi.material_override = brass_mat
-						smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-						det.add_child(smi)
+				_door_sub_box(tmp, Vector3(0.0, y_top_r, 0.0), Vector3(in_w, top_rh, ft), rose_mat)
+				_door_sub_box(tmp, Vector3(0.0, y_bot_r, 0.0), Vector3(in_w, bot_rh, ft), rose_mat)
+				_door_sub_box(tmp, Vector3(0.0, y_lock_r, 0.0), Vector3(in_w, mid_rh, ft), rose_mat)
+				_door_sub_box(tmp, Vector3(0.0, y_up_r, 0.0), Vector3(in_w, mid_rh * 0.88, ft), rose_mat)
 
-			# 5. Ornate Gilt-Bronze Escutcheon Plate + Hanging Brass Ring-Knocker on both faces!
-			var hnd_x: float = latch_sgn * (lw * 0.5 - maxf(stile_w * 0.62, 0.11))
-			var hnd_y: float = y_lock_r
-			_door_sub_box(det, Vector3(hnd_x, hnd_y, 0.0), Vector3(0.095, 0.26, ft + 0.016), gilt_mat)
-			var r_sc: float = 1.15 if lh >= 3.2 else 0.78
-			for fz_r: float in [-1.0, 1.0]:
-				var rmi := MeshInstance3D.new()
-				rmi.mesh = ring_tor
-				rmi.position = Vector3(hnd_x, hnd_y - 0.035 * r_sc, fz_r * (ft * 0.5 + 0.022))
-				rmi.rotation.x = PI * 0.5
-				rmi.scale = Vector3.ONE * r_sc
-				rmi.material_override = brass_mat
-				rmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				det.add_child(rmi)
+				var bay_ranges: Array = [
+					[y_bot_r + bot_rh * 0.5 + 0.03, y_lock_r - mid_rh * 0.5 - 0.03, false],
+					[y_lock_r + mid_rh * 0.5 + 0.03, y_up_r - mid_rh * 0.44 - 0.03, false],
+					[y_up_r + mid_rh * 0.44 + 0.03, y_top_r - top_rh * 0.5 - 0.03, is_glazed],
+				]
+				var pw_f: float = maxf(0.08, in_w - 0.07)
+				for br_v: Variant in bay_ranges:
+					var br: Array = br_v as Array
+					var by0: float = float(br[0])
+					var by1: float = float(br[1])
+					var bh_f: float = by1 - by0
+					if bh_f <= 0.08:
+						continue
+					var bcy: float = (by0 + by1) * 0.5
+					if bool(br[2]):
+						_door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(pw_f, bh_f, lt + 0.010), glass_mat)
+						_door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(0.026, bh_f, ft + 0.004), brass_mat)
+						_door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(pw_f, 0.026, ft + 0.004), brass_mat)
+					else:
+						_door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(pw_f, bh_f, pt), panel_mat)
+						if lw >= 0.75 and bh_f >= 0.26:
+							var med_sz: float = minf(pw_f, bh_f) * 0.28
+							var med := _door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(med_sz, med_sz, pt + 0.012), gilt_mat)
+							med.rotation.z = PI * 0.25
 
-			# Batch all ~35 joinery sub-meshes on this door leaf into 1 multi-surface ArrayMesh (~4,676 -> 134 draw calls!)
-			_batch_node_child_meshes(det, 95.0)
+				if is_pair and li == 0:
+					_door_sub_box(tmp, Vector3(latch_sgn * (lw * 0.5), 0.0, 0.0), Vector3(0.068, lh, ft + 0.014), rose_mat)
+					_door_sub_box(tmp, Vector3(latch_sgn * (lw * 0.5), 0.0, 0.0), Vector3(0.024, lh - 0.12, ft + 0.022), brass_mat)
+
+				var strap_len: float = clampf(lw * 0.44, 0.24, 0.78)
+				var hinge_ys: Array = [-lh * 0.36, 0.0, lh * 0.36] if lh >= 2.7 else [-lh * 0.33, lh * 0.33]
+				for hy_v: Variant in hinge_ys:
+					var hy: float = float(hy_v)
+					_door_sub_box(tmp, Vector3(hinge_sgn * (lw * 0.5 - strap_len * 0.5), hy, 0.0), Vector3(strap_len, 0.055, ft + 0.014), brass_mat)
+					_door_sub_box(tmp, Vector3(hinge_sgn * (lw * 0.5 - 0.018), hy, 0.0), Vector3(0.042, 0.14, ft + 0.026), gilt_mat)
+
+				var n_studs: int = 4 if lw >= 1.2 else 3
+				for ry_s: float in [y_top_r, y_lock_r]:
+					for si_st: int in range(n_studs):
+						var st_x: float = lerpf(-lw * 0.34, lw * 0.34, float(si_st) / float(n_studs - 1))
+						for fz_s: float in [-1.0, 1.0]:
+							var smi := MeshInstance3D.new()
+							smi.mesh = stud_sph
+							smi.position = Vector3(st_x, ry_s, fz_s * (ft * 0.5 + 0.004))
+							smi.scale = Vector3(1.0, 1.0, 0.55)
+							smi.material_override = brass_mat
+							tmp.add_child(smi)
+
+				var hnd_x: float = latch_sgn * (lw * 0.5 - maxf(stile_w * 0.62, 0.11))
+				var hnd_y: float = y_lock_r
+				_door_sub_box(tmp, Vector3(hnd_x, hnd_y, 0.0), Vector3(0.095, 0.26, ft + 0.016), gilt_mat)
+				var r_sc: float = 1.15 if lh >= 3.2 else 0.78
+				for fz_r: float in [-1.0, 1.0]:
+					var rmi := MeshInstance3D.new()
+					rmi.mesh = ring_tor
+					rmi.position = Vector3(hnd_x, hnd_y - 0.035 * r_sc, fz_r * (ft * 0.5 + 0.022))
+					rmi.rotation.x = PI * 0.5
+					rmi.scale = Vector3.ONE * r_sc
+					rmi.material_override = brass_mat
+					tmp.add_child(rmi)
+
+				_batch_node_child_meshes(tmp, 82.0)
+				var built_mi := tmp.get_node_or_null("CombinedJoinery") as MeshInstance3D
+				joinery_cache[jkey] = built_mi.mesh if built_mi != null else null
+				tmp.free()
+
+			var det := Node3D.new()
+			det.name = "JimjamDoorJoinery"
+			det.scale = Vector3(1.0 / lw, 1.0 / lh, 1.0 / lt)
+			var j_mesh: ArrayMesh = joinery_cache[jkey] as ArrayMesh
+			if j_mesh != null:
+				var j_mi := MeshInstance3D.new()
+				j_mi.name = "CombinedJoinery"
+				j_mi.mesh = j_mesh
+				j_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				j_mi.visibility_range_end = 82.0
+				j_mi.visibility_range_end_margin = 10.0
+				det.add_child(j_mi)
+			mi.add_child(det)
 
 
 static func _batch_node_child_meshes(container: Node3D, vis_end: float = 0.0) -> void:
@@ -3185,6 +3222,12 @@ func batch_static_architecture(citadel_root: Node3D, minarets_root: Node3D) -> v
 	for top_root: Node3D in [citadel_root, minarets_root]:
 		if top_root == null:
 			continue
+		for lt_n: Node in top_root.find_children("*", "OmniLight3D", true, false):
+			var olt := lt_n as OmniLight3D
+			olt.shadow_enabled = false
+			olt.distance_fade_enabled = true
+			olt.distance_fade_begin = 420.0
+			olt.distance_fade_length = 140.0
 		for grp_node in top_root.get_children():
 			if grp_node is Node3D:
 				_batch_static_group(grp_node as Node3D, skip_roots, unit_box, unit_cyls)
@@ -3288,7 +3331,17 @@ static func _batch_static_group(grp: Node3D, skip_roots: Dictionary, unit_box: B
 			proto_mesh = unit_cyls["dome"] as ArrayMesh
 			local_scale = Vector3(drh.x, drh.y, drh.x)
 		else:
-			# Never touch custom ArrayMeshes (stair landings, tambour rings, slotted observatory domes, skybridges), TorusMesh, or QuadMesh!
+			# Cull small unbatched indoor details (rugs, cups, plaques) at distance while keeping stairs/vaults untouched!
+			if grp.name != "SpirePilgrimStairways" and mi.visibility_range_end <= 0.0 and not (mi.mesh is QuadMesh):
+				var long_d: float = (mi.transform * mi.mesh.get_aabb()).get_longest_axis_size()
+				if long_d <= 1.65:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 72.0
+					mi.visibility_range_end_margin = 8.0
+				elif long_d <= 5.2:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 135.0
+					mi.visibility_range_end_margin = 12.0
 			continue
 
 		var rel_mi := _rel_xf_to_ancestor(mi, grp)
@@ -3317,7 +3370,9 @@ static func _batch_static_group(grp: Node3D, skip_roots: Dictionary, unit_box: B
 		var lay: int = mi.layers
 		var vis_i: int = int(round(mi.visibility_range_end))
 		var mid := mat.get_instance_id() if mat != null else 0
-		var bkey := "%d|%d|%d|%s|%d" % [sh_mode, lay, vis_i, shape_key, mid]
+		var mdim: float = maxf(local_scale.x, maxf(local_scale.y, local_scale.z))
+		var size_tier: int = 0 if mdim <= 0.72 else (1 if mdim <= 2.25 else 2)
+		var bkey := "%d|%d|%d|%d|%s|%d" % [sh_mode, lay, vis_i, size_tier, shape_key, mid]
 		if not buckets.has(bkey):
 			buckets[bkey] = {
 				"mesh": proto_mesh,
@@ -3326,6 +3381,7 @@ static func _batch_static_group(grp: Node3D, skip_roots: Dictionary, unit_box: B
 				"lay": lay,
 				"vis_end": mi.visibility_range_end,
 				"vis_margin": mi.visibility_range_end_margin,
+				"size_tier": size_tier,
 				"xfs": [],
 			}
 			bucket_keys.append(bkey)
@@ -3347,19 +3403,38 @@ static func _batch_static_group(grp: Node3D, skip_roots: Dictionary, unit_box: B
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "InstancedArch_" + bkey2.replace("|", "_")
 		mmi.multimesh = mm
-		mmi.material_override = b["mat"] as Material
-		mmi.cast_shadow = b["sh"] as GeometryInstance3D.ShadowCastingSetting
+		var b_mat: Material = b["mat"] as Material
+		mmi.material_override = b_mat
+		var stier: int = int(b["size_tier"])
+		var is_ornament: bool = bkey2.contains("|torus_") or bkey2.contains("|sphere|")
+		var is_emissive: bool = (b_mat is StandardMaterial3D and (b_mat as StandardMaterial3D).emission_enabled) or b_mat is ShaderMaterial and (b_mat == _lit_or_stained_check(b_mat))
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if (is_ornament or stier < 2 or is_emissive) else (b["sh"] as GeometryInstance3D.ShadowCastingSetting)
 		mmi.layers = int(b["lay"])
 		var ve: float = float(b["vis_end"])
 		if ve > 0.0:
 			mmi.visibility_range_end = ve
 			mmi.visibility_range_end_margin = float(b["vis_margin"])
+		elif not is_emissive:
+			if stier == 0:
+				mmi.visibility_range_end = 56.0
+				mmi.visibility_range_end_margin = 6.0
+			elif is_ornament or stier == 1:
+				mmi.visibility_range_end = 115.0
+				mmi.visibility_range_end_margin = 10.0
 		grp.add_child(mmi)
 
 	for old_mi in to_remove:
 		if old_mi.get_parent() != null:
 			old_mi.get_parent().remove_child(old_mi)
 		old_mi.free()
+
+
+static func _lit_or_stained_check(m: Material) -> Material:
+	if m is ShaderMaterial:
+		var sm := m as ShaderMaterial
+		if sm.get_shader_parameter("night_glow") != null or sm.get_shader_parameter("back_glow") != null:
+			return m
+	return null
 
 
 static func _door_sub_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material) -> MeshInstance3D:
@@ -3370,6 +3445,8 @@ static func _door_sub_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Materi
 	mi.position = pos
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 90.0
+	mi.visibility_range_end_margin = 8.0
 	parent.add_child(mi)
 	return mi
 
@@ -3393,6 +3470,18 @@ func _spawn_lantern(parent: Node3D, pos: Vector3, cast_omni: bool) -> void:
 		ol.visible = false
 		ln.add_child(ol)
 		dynamic_fire_lights.append({"light": ol, "base_energy": 1.85, "phase": float(dynamic_fire_lights.size()) * 0.9, "always_on": false})
+
+
+func _spawn_spire_wash_light(parent: Node3D, pos: Vector3, energy: float, lrange: float, col: Color = Color(1.0, 0.65, 0.27)) -> void:
+	var ol := OmniLight3D.new()
+	ol.position = pos
+	ol.light_color = col
+	ol.omni_range = lrange
+	ol.omni_attenuation = 1.18
+	ol.light_energy = 0.0
+	ol.visible = false
+	parent.add_child(ol)
+	dynamic_fire_lights.append({"light": ol, "base_energy": energy, "phase": float(dynamic_fire_lights.size()) * 0.85, "always_on": false})
 
 
 func _spawn_bonfire_particles_and_light(parent: Node3D, pos: Vector3, energy: float, lrange: float) -> void:

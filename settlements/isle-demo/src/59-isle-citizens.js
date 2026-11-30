@@ -24,6 +24,29 @@ ISLE.citizens.build = function () {
   /* the colours' buffer at the cap, before the first draw (three r128 sizes it from the count, which is 0 below) */
   C.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(C.cap * 3).fill(1), 3);
   [C.mesh, C.head].forEach(function (m) { m.count = 0; m.frustumCulled = false; m.name = 'citizens'; scene.add(m); });
+  C.hover();
+};
+/* the name under the pointer (core/names, src/47z): a citizen's typed name, its role and what the name means */
+ISLE.citizens.nameAt = function (i) {
+  var a = ISLE.citizens.sel[i], p = a && ISLE.names ? ISLE.names.of(a) : null, R = a && SIM.R.role[a.role];
+  return p ? { id: a.id, name: p.typed, role: R ? R.name || R.id : a.role, gloss: p.gloss } : null;
+};
+ISLE.citizens.hover = function () {
+  var C = ISLE.citizens; if (C.tip || typeof renderer === 'undefined' || typeof document === 'undefined') return;
+  var tip = C.tip = document.createElement('div');
+  tip.style.cssText = 'position:fixed;pointer-events:none;display:none;background:rgba(20,30,34,.88);color:#e8f2f0;border:1px solid #4f8a86;border-radius:4px;padding:4px 8px;font-size:12px;z-index:7;max-width:320px';
+  document.body.appendChild(tip);
+  var ray = new THREE.Raycaster(), v = new THREE.Vector2(), pend = null;
+  renderer.domElement.addEventListener('pointermove', function (e) { pend = e; });
+  renderer.domElement.addEventListener('pointerleave', function () { pend = null; tip.style.display = 'none'; });
+  setInterval(function () {
+    if (!pend || !C.mesh || !C.mesh.count) return; var e = pend; pend = null;
+    var r = renderer.domElement.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(v, camera); var hit = ray.intersectObject(C.mesh)[0], n = hit && hit.instanceId != null ? C.nameAt(hit.instanceId) : null;
+    if (!n) { tip.style.display = 'none'; return; }
+    tip.innerHTML = '<b>' + n.name + '</b> <span style="opacity:.7">' + n.role + '</span><br><span style="opacity:.7">' + n.gloss + '</span>';
+    tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 10) + 'px'; tip.style.display = 'block';
+  }, 80);
 };
 ISLE.citizens.colourOf = function (a) {
   var C = ISLE.citizens, R = SIM.R.role[a.role], k = a.driven ? 'cart' : R && R.work ? R.name : a.cls || 'middle';

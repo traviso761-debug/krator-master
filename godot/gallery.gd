@@ -564,10 +564,11 @@ func _refresh_avatar_selector() -> void:
 	var act := PlayerAvatar.get_active_preset()
 	var act_meta := PlayerAvatar.get_culture_meta(String(act.get("culture", "jimjam")))
 	if avatar_meta_lbl != null:
-		avatar_meta_lbl.text = "%s  ·  %s (%s)" % [
+		avatar_meta_lbl.text = "%s  ·  %s (%s)  ·  Idle: %s" % [
 			String(act_meta.get("outfit_label", "Adventurer")),
 			String(act_meta.get("label", "")),
-			String(act.get("gender", "male")).capitalize()
+			String(act.get("gender", "male")).capitalize(),
+			PlayerAvatar.get_idle_clip_label(String(act.get("idle_clip", "idle")))
 		]
 
 

@@ -953,15 +953,34 @@ class SkywatchGrassSampler extends RefCounted:
 	## (`GrassNear`, `GrassMid`, `GrassFar`, `GrassPlume` + `Underfoot` wildflowers/stones/twigs) across Skywatch!
 	const SelfTerrain := preload("res://skywatch/sw_terrain_flora.gd")
 
+	const GX0: float = -360.0
+	const GZ0: float = -240.0
+	const GSTEP: float = 2.0
+	const GW: int = 361
+	const GH: int = 405
+
 	var grass_density: float = 0.88
 	var grass_tint: Vector3 = Vector3(0.16, 0.33, 0.09)
 	var stand_mode: String = "open"
 	var biome_id: String = "oidong"
 	var station_id: String = "valley"
 	var _spurs: Array = []
+	var _h_grid: PackedFloat32Array = PackedFloat32Array()
+	var _w_grid: PackedFloat32Array = PackedFloat32Array()
 
 	func setup(p_spurs: Array) -> void:
 		_spurs = p_spurs.duplicate(true)
+		var total_c: int = GW * GH
+		_h_grid.resize(total_c)
+		_w_grid.resize(total_c)
+		for j: int in range(GH):
+			var wz: float = GZ0 + float(j) * GSTEP
+			var row: int = j * GW
+			for i: int in range(GW):
+				var wx: float = GX0 + float(i) * GSTEP
+				var gh: float = _h_no_spurs(wx, wz)
+				_h_grid[row + i] = gh
+				_w_grid[row + i] = _eval_water_h_raw(wx, wz, gh)
 
 	func _h_no_spurs(x: float, z: float) -> float:
 		var h: float = SelfTerrain.scale_model_rel_y(x, z)
@@ -1060,8 +1079,23 @@ class SkywatchGrassSampler extends RefCounted:
 				h = lerpf(h, pw_y - 1.45, pu)
 		return h
 
+	func _sample_h_grid(wx: float, wz: float) -> float:
+		var fx: float = (wx - GX0) * (1.0 / GSTEP)
+		var fz: float = (wz - GZ0) * (1.0 / GSTEP)
+		if fx < 0.0 or fx >= float(GW - 1) or fz < 0.0 or fz >= float(GH - 1):
+			return _h_no_spurs(wx, wz)
+		var ix: int = int(fx)
+		var iz: int = int(fz)
+		var tx: float = fx - float(ix)
+		var tz: float = fz - float(iz)
+		var r0: int = iz * GW + ix
+		var r1: int = r0 + GW
+		var h0: float = _h_grid[r0] + (_h_grid[r0 + 1] - _h_grid[r0]) * tx
+		var h1: float = _h_grid[r1] + (_h_grid[r1 + 1] - _h_grid[r1]) * tx
+		return h0 + (h1 - h0) * tz
+
 	func terrain_h(wx: float, wz: float) -> float:
-		return _h_no_spurs(wx, wz)
+		return _sample_h_grid(wx, wz)
 
 	func _is_excluded_zone(wx: float, wz: float, gh: float) -> bool:
 		# Exclude roads, irrigated crop beds, walled town streets/courts, paved Forecourt/Terraces, South Kraal yard & indoor Mesa halls!
@@ -1118,8 +1152,7 @@ class SkywatchGrassSampler extends RefCounted:
 				return true
 		return false
 
-	func water_h(wx: float, wz: float) -> float:
-		var gh: float = _h_no_spurs(wx, wz)
+	func _eval_water_h_raw(wx: float, wz: float, gh: float) -> float:
 		if _is_excluded_zone(wx, wz, gh):
 			return gh + 2.0
 		var rz: float = SelfTerrain.river_center_z(wx)
@@ -1130,17 +1163,29 @@ class SkywatchGrassSampler extends RefCounted:
 				return float(pd[3]) + 0.15
 		return -9999.0
 
+	func water_h(wx: float, wz: float) -> float:
+		var ix: int = int(roundf((wx - GX0) * (1.0 / GSTEP)))
+		var iz: int = int(roundf((wz - GZ0) * (1.0 / GSTEP)))
+		if ix >= 0 and ix < GW and iz >= 0 and iz < GH:
+			return _w_grid[iz * GW + ix]
+		return _eval_water_h_raw(wx, wz, _h_no_spurs(wx, wz))
+
 	func slope(wx: float, wz: float) -> float:
-		var h0: float = _h_no_spurs(wx, wz)
-		var dx: float = absf(_h_no_spurs(wx + 2.0, wz) - h0) * 0.5
-		var dz: float = absf(_h_no_spurs(wx, wz + 2.0) - h0) * 0.5
+		var ix: int = clampi(int((wx - GX0) * (1.0 / GSTEP)), 0, GW - 2)
+		var iz: int = clampi(int((wz - GZ0) * (1.0 / GSTEP)), 0, GH - 2)
+		var idx: int = iz * GW + ix
+		var h0: float = _h_grid[idx]
+		var dx: float = absf(_h_grid[idx + 1] - h0) * (1.0 / GSTEP)
+		var dz: float = absf(_h_grid[idx + GW] - h0) * (1.0 / GSTEP)
 		return sqrt(dx * dx + dz * dz) * 0.34
 
-	func terrain_normal(wx: float, wz: float, eps: float = 1.5) -> Vector3:
-		var e: float = maxf(0.5, eps)
-		var hx: float = _h_no_spurs(wx + e, wz) - _h_no_spurs(wx - e, wz)
-		var hz: float = _h_no_spurs(wx, wz + e) - _h_no_spurs(wx, wz - e)
-		return Vector3(-hx, 2.0 * e, -hz).normalized()
+	func terrain_normal(wx: float, wz: float, _eps: float = 1.5) -> Vector3:
+		var ix: int = clampi(int((wx - GX0) * (1.0 / GSTEP)), 1, GW - 2)
+		var iz: int = clampi(int((wz - GZ0) * (1.0 / GSTEP)), 1, GH - 2)
+		var idx: int = iz * GW + ix
+		var hx: float = _h_grid[idx + 1] - _h_grid[idx - 1]
+		var hz: float = _h_grid[idx + GW] - _h_grid[idx - GW]
+		return Vector3(-hx, 2.0 * GSTEP, -hz).normalized()
 
 	func shore_moisture(wx: float, wz: float) -> float:
 		var d_riv: float = absf(wz - SelfTerrain.river_center_z(wx))
@@ -1522,7 +1567,7 @@ static func _spawn_coupled_pair(parent: Node3D, prefix: String, pair: Array, bar
 	if count <= 0:
 		return
 	if pair[0] != null:
-		_spawn_coupled_single(parent, prefix + "_Bark", pair[0] as ArrayMesh, bark_mat, buf, count, r_end, cast_sh)
+		_spawn_coupled_single(parent, prefix + "_Bark", pair[0] as ArrayMesh, bark_mat, buf, count, r_end, false)
 	if pair[1] != null:
 		_spawn_coupled_single(parent, prefix + "_Leaf", pair[1] as ArrayMesh, leaf_mat, buf, count, r_end, cast_sh)
 
@@ -1786,7 +1831,7 @@ static func _nh_add_leaf_spray(
 
 static func _spawn_mmi_colored(
 		parent: Node3D, node_name: String, mesh: Mesh, mat: Material,
-		xfs: Array[Transform3D], cols: PackedColorArray) -> MultiMeshInstance3D:
+		xfs: Array[Transform3D], cols: PackedColorArray, cast_sh: bool = false, vis_end: float = 240.0) -> MultiMeshInstance3D:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	var mm := MultiMesh.new()
@@ -1800,5 +1845,9 @@ static func _spawn_mmi_colored(
 		mm.set_instance_color(i, cols[i])
 	mmi.multimesh = mm
 	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_sh else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if vis_end > 0.0:
+		mmi.visibility_range_end = vis_end
+		mmi.visibility_range_end_margin = 20.0
 	parent.add_child(mmi)
 	return mmi
