@@ -18,9 +18,9 @@
   ],
   "stats": {
     "sky_vis_min": 0.1662,
-    "sky_vis_p10": 0.9775,
-    "sky_vis_mean": 0.9896,
-    "max_tan_p95": 0.396,
-    "bytes": 9089930
+    "sky_vis_p10": 0.9699,
+    "sky_vis_mean": 0.9859,
+    "max_tan_p95": 0.4794,
+    "bytes": 9529532
   }
 }
