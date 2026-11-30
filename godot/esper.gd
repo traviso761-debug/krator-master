@@ -20,6 +20,7 @@ var ground: RefCounted = null
 var town: RefCounted = null
 var sim: Node3D = null
 var crowd: Node3D = null
+var _light_acc := 1.0
 var world_root: Node3D = null
 var terrain_root: Node3D = null
 var water_root: Node3D = null
@@ -157,8 +158,10 @@ func _setup_sky() -> void:
 	if sky.sun != null and _cli_no_shadows:
 		sky.sun.shadow_enabled = false
 	if sky.sun != null:
-		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-		sky.sun.directional_shadow_max_distance = 600.0
+		# the perf gate (E5): two cascades to 160 m (the street and the next blocks sharp; the far town lit, unshadowed).
+		# ESPER_SHADOWS_FULL=1 restores the four to 600 m for comparison shots
+		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if OS.get_environment("ESPER_SHADOWS_FULL") == "1" else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sky.sun.directional_shadow_max_distance = 600.0 if OS.get_environment("ESPER_SHADOWS_FULL") == "1" else 160.0
 		sky.sun.shadow_bias = 0.03
 
 
@@ -209,6 +212,9 @@ func _setup_sim() -> void:
 		crowd.name = "EsperSimCrowd"
 		crowd.mode = "esper"
 		crowd.ground_fn = Callable(self, "height_at")
+		# the perf gate (E5): one figure's full cloth costs ~7 ms on the RTX lane, and a market always has someone at arm's
+		# length; near figures keep the near-IK pose (Gemini's crowd pass) without the cloth solve
+		crowd.set("cloth_hero_dist", 0.0)
 	sim = EsperSim.new()
 	sim.name = "EsperSim"
 	people_root.add_child(sim)
@@ -378,8 +384,17 @@ func _process(dt: float) -> void:
 	_apply_cam_rotation()
 	if town != null and town.get("city_root") != null:
 		var cr: Node3D = town.get("city_root")
+		var u0 := Time.get_ticks_usec()
 		KratorMultikitCity.update_doors(cr, dt)
-		KratorMultikitCity.update_lighting(cr, cam.global_position, _sun_alt(), "auto", Time.get_ticks_msec() / 1000.0)
+		var u1 := Time.get_ticks_usec()
+		# the lamps follow the sun and the walker slowly: four times a second is enough (Skywatch's throttled lighting tick)
+		_light_acc += dt
+		if _light_acc >= 0.25:
+			_light_acc = 0.0
+			KratorMultikitCity.update_lighting(cr, cam.global_position, _sun_alt(), "auto", Time.get_ticks_msec() / 1000.0)
+		var u2 := Time.get_ticks_usec()
+		metrics["us_doors"] = lerpf(float(metrics.get("us_doors", 0.0)), float(u1 - u0), 0.05)
+		metrics["us_lights"] = lerpf(float(metrics.get("us_lights", 0.0)), float(u2 - u1), 0.05)
 	if clock_rate > 0.0 and sky != null:
 		sky.hour += dt * clock_rate / 3600.0
 		if sky.hour >= 24.0:

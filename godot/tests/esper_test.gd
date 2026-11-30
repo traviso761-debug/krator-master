@@ -145,7 +145,8 @@ func _check_town() -> void:
 		if k.begins_with("ms_"):
 			tms[k] = st[k]
 	print("  build times: ", tms, "  gate doors opened: ", st.get("gate_doors", -1))
-	ok("static MeshInstance3D in the town and wall roots under 1,200 (%d; the kits batched as MultiMeshes: %d nodes)" % [mi_count, int(st.get("multimesh_nodes", 0))], mi_count < 1200)
+	ok("static MeshInstance3D in the town and wall roots under 1,200 (%d; the kits batched as %d MultiMeshes, %d after the 120 m cells; %d palm cells)" % [mi_count,
+		int(st.get("multimesh_nodes", 0)), int(st.get("multimesh_nodes_chunked", 0)), int(st.get("palm_cells", 0))], mi_count < 1200)
 
 
 ## stage E3: the sim layer (settlements/esper/PLAN.md section 6), Skywatch's invariants (godot/CLAUDE.md rule 7)

@@ -250,6 +250,13 @@ func build_buildings(town_root: Node3D) -> void:
 	stats["ms_kits_total"] = tb - tk
 	city_root.name = "Buildings"
 	town_root.add_child(city_root)
+	var tc := Time.get_ticks_msec()
+	_cull_ready(city_root.get_node_or_null("Buildings"))
+	# the door leaves and the lamp fixtures are single meshes, 2,400 of them: no shadows, and drawn only near (a door at 70 m,
+	# a lamp's glass to 220 m so the lit town still reads at night from the gardens)
+	_range_rig(city_root.get_node_or_null("Doors"), 70.0)
+	_range_rig(city_root.get_node_or_null("Lights"), 220.0)
+	stats["ms_cull_ready"] = Time.get_ticks_msec() - tc
 	var rep: Dictionary = city_root.get_meta("report", {})
 	stats["lots_placed"] = int(rep.get("standing_lots", 0))
 	stats["massing_lots"] = int(rep.get("massing_lots", 0))
@@ -264,6 +271,95 @@ func build_buildings(town_root: Node3D) -> void:
 			for mi_v in g.get_children():
 				if mi_v is MeshInstance3D:
 					(mi_v as MeshInstance3D).material_overlay = _soot_overlay()
+
+
+## the perf gate's fixes on the kit batches (settlements/esper/PLAN.md section 8, stage E5), done here so the shared builder
+## (krator/multikit_city.gd) is unchanged:
+##   CHUNKS   a batch whose lots fall in different 120 m cells is split one MultiMesh a cell, so the camera and the sun's
+##            cascades cull it (a batch spanning the town is never culled and is drawn into every cascade)
+##   RANGES   by the surface's size: under 2 m (trim, sills, rails, pots) ends at 90 m; under 6 m at 260 m; larger always drawn
+##   SHADOWS  surfaces under 4 m cast none (windows, sills, balconies, awnings, trim): the walls, roofs and towers carry the
+##            town's shadows; the detail's were 1 M of the market's 6.4 M primitives
+const CHUNK_M := 120.0
+const SHADOW_MIN_M := 4.0
+
+
+func _cull_ready(inst_parent: Node) -> void:
+	if inst_parent == null:
+		return
+	var split := 0
+	var made := 0
+	for mmi_v in inst_parent.get_children():
+		var mmi := mmi_v as MultiMeshInstance3D
+		if mmi == null or mmi.multimesh == null:
+			continue
+		var mm := mmi.multimesh
+		var groups := {}
+		for i in range(mm.instance_count):
+			var xf := mm.get_instance_transform(i)
+			var k := Vector2i(int(floor(xf.origin.x / CHUNK_M)), int(floor(xf.origin.z / CHUNK_M)))
+			if not groups.has(k):
+				groups[k] = []
+			(groups[k] as Array).append(xf)
+		if groups.size() > 1:
+			split += 1
+			for k: Vector2i in groups.keys():
+				var xfs: Array = groups[k]
+				var m2 := MultiMesh.new()
+				m2.transform_format = MultiMesh.TRANSFORM_3D
+				m2.mesh = mm.mesh
+				m2.instance_count = xfs.size()
+				for i in range(xfs.size()):
+					m2.set_instance_transform(i, xfs[i])
+				var n2 := MultiMeshInstance3D.new()
+				n2.name = "%s_c%d_%d" % [mmi.name, k.x, k.y]
+				n2.multimesh = m2
+				n2.cast_shadow = mmi.cast_shadow
+				for mk in mmi.get_meta_list():
+					n2.set_meta(mk, mmi.get_meta(mk))
+				n2.set_meta("krator_count", xfs.size())
+				inst_parent.add_child(n2)
+				made += 1
+			inst_parent.remove_child(mmi)
+			mmi.queue_free()
+	var short := 0
+	var mid := 0
+	var noshadow := 0
+	for mmi_v in inst_parent.get_children():
+		var mmi := mmi_v as MultiMeshInstance3D
+		if mmi == null or mmi.multimesh == null or mmi.multimesh.mesh == null:
+			continue
+		var sz: float = mmi.multimesh.mesh.get_aabb().size[mmi.multimesh.mesh.get_aabb().get_longest_axis_index()]
+		if sz < 2.0:
+			mmi.visibility_range_end = 90.0
+			mmi.visibility_range_end_margin = 8.0
+			short += 1
+		elif sz < 6.0:
+			mmi.visibility_range_end = 260.0
+			mmi.visibility_range_end_margin = 20.0
+			mid += 1
+		if sz < SHADOW_MIN_M:
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			noshadow += 1
+	stats["batches_split"] = split
+	stats["chunk_nodes_made"] = made
+	stats["ranged_short"] = short
+	stats["ranged_mid"] = mid
+	stats["shadowless_small"] = noshadow
+	stats["multimesh_nodes_chunked"] = inst_parent.get_child_count() - split
+
+
+func _range_rig(n: Node, end_m: float) -> void:
+	if n == null:
+		return
+	var k := 0
+	for g in n.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gi.visibility_range_end = end_m
+		gi.visibility_range_end_margin = end_m * 0.1
+		k += 1
+	stats["ranged_rig_" + str(n.name).to_lower()] = k
 
 
 func _soot_overlay() -> StandardMaterial3D:
@@ -514,8 +610,8 @@ func build_gardens(flora_root: Node3D) -> void:
 	var FC := PackedFloat32Array()
 	var FI := PackedInt32Array()
 	var crop_code := {"dates": 0.0, "fodder": 1.0, "grain": 2.0}
-	var palms0: Array = []
-	var palms1: Array = []
+	var palm_cells := {}   # "variant|cx|cz" -> transforms
+	var live_n := 0
 	var dead: Array = []
 	var fi := 0
 	for f_v: Variant in (laid.get("fields", []) as Array):
@@ -558,18 +654,21 @@ func build_gardens(flora_root: Node3D) -> void:
 			while rowu < w * 0.5 - 2.0:
 				var rowv := -d * 0.5 + 3.0
 				while rowv < d * 0.5 - 2.0:
-					var h01: float = fposmod(sin(float(fi * 131 + k * 17)) * 43758.5453, 1.0)
+					var h01: float = _hash01(fi, k)
 					var x2: float = cx + rowu * c + rowv * s
 					var z2: float = cz - rowu * s + rowv * c
 					var xf := Transform3D(Basis(Vector3.UP, h01 * TAU).scaled(Vector3.ONE * (0.75 + 0.35 * h01)), Vector3(x2, _gy(x2, z2) - 0.05, z2))
 					if is_burnt:
 						dead.append(xf)
-					elif k % 2 == 0:
-						_plot_palms_add(str(f["id"]), 0, palms0.size(), xf)
-						palms0.append(xf)
 					else:
-						_plot_palms_add(str(f["id"]), 1, palms1.size(), xf)
-						palms1.append(xf)
+						# the palms in 120 m cells (the perf gate, E5): a cell behind the camera or out of the sun's cascades is
+						# culled; one set of MultiMeshes over every garden was drawn and shadowed whole from anywhere
+						var gk := "%d|%d|%d" % [k % 2, int(floor(x2 / CHUNK_M)), int(floor(z2 / CHUNK_M))]
+						if not palm_cells.has(gk):
+							palm_cells[gk] = []
+						_plot_palms_add(str(f["id"]), gk, (palm_cells[gk] as Array).size(), xf)
+						(palm_cells[gk] as Array).append(xf)
+						live_n += 1
 					k += 1
 					rowv += sp
 				rowu += sp
@@ -590,22 +689,36 @@ func build_gardens(flora_root: Node3D) -> void:
 	_garden_mat = fm
 	var palm := _load_palm()
 	if not palm.is_empty():
-		for si in range((palm["p0"] as Array).size()):
-			_palm_groups[0].append(_mm(flora_root, "DatePalm0_s%d" % si, (palm["p0"] as Array)[si], palms0))
-		for si in range((palm["p1"] as Array).size()):
-			_palm_groups[1].append(_mm(flora_root, "DatePalm1_s%d" % si, (palm["p1"] as Array)[si], palms1))
-		# dead palms: the trunk alone, charred. Room for every palm, so a raid can burn more (visible_instance_count grows)
+		var keys: Array = palm_cells.keys()
+		keys.sort()
+		for gk: String in keys:
+			var variant: String = "p0" if gk.begins_with("0|") else "p1"
+			_palm_groups[gk] = []
+			for si in range((palm[variant] as Array).size()):
+				(_palm_groups[gk] as Array).append(_mm(flora_root, "DatePalm_%s_s%d" % [gk.replace("|", "_"), si], (palm[variant] as Array)[si], palm_cells[gk]))
+		# dead palms: the trunk alone, charred. Room for every palm, so a raid can burn more (visible_instance_count grows); the
+		# spare slots sit at the gardens' middle so the batch's bounds stay the gardens'
 		if palm.has("trunk0"):
 			var tm: Mesh = (palm["trunk0"] as Mesh).duplicate()
 			tm.surface_set_material(0, _charred_bark())
 			var cap: Array = dead.duplicate()
-			for p_v: Variant in palms0 + palms1:
-				cap.append(Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -500, 0)))
+			var park: Vector3 = (dead[0] as Transform3D).origin if not dead.is_empty() else Vector3(0, _gy(0, 0) - 2.0, 0)
+			for i in range(live_n):
+				cap.append(Transform3D(Basis.from_scale(Vector3.ONE * 0.001), park))
 			_dead_mmi = _mm(flora_root, "DeadPalms", tm, cap)
 			if _dead_mmi != null:
 				_dead_mmi.multimesh.visible_instance_count = dead.size()
-	stats["palms"] = palms0.size() + palms1.size()
+	stats["palms"] = live_n
+	stats["palm_cells"] = palm_cells.size()
 	stats["dead_palms"] = dead.size()
+
+
+## a hash in [0, 1) of two integers (the palms' turn and size): integer arithmetic, never a sin hash (CLAUDE.md)
+func _hash01(a: int, b: int) -> float:
+	var h: int = (a * 73856093) ^ (b * 19349663) ^ 0x5bd1e995
+	h = ((h ^ (h >> 13)) * 1274126177) & 0x7fffffff
+	h = h ^ (h >> 16)
+	return float(h & 0xFFFFFF) / float(0x1000000)
 
 
 func _charred_bark() -> ShaderMaterial:
@@ -798,11 +911,11 @@ var _garden_arrays: Array = []
 var _garden_mat: ShaderMaterial = null
 var _plot_ranges := {}
 var _plot_palms := {}
-var _palm_groups := [[], []]
+var _palm_groups := {}   # "variant|cx|cz" -> the cell's MultiMeshInstances (one a palm surface)
 var _dead_mmi: MultiMeshInstance3D = null
 
 
-func _plot_palms_add(fid: String, grp: int, idx: int, xf: Transform3D) -> void:
+func _plot_palms_add(fid: String, grp: String, idx: int, xf: Transform3D) -> void:
 	if not _plot_palms.has(fid):
 		_plot_palms[fid] = []
 	(_plot_palms[fid] as Array).append([grp, idx, xf])
@@ -827,10 +940,11 @@ func burn_plot(fid: String) -> bool:
 	_garden_mesh.clear_surfaces()
 	_garden_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _garden_arrays, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	_garden_mesh.surface_set_material(0, _garden_mat)
-	var gone := Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -500, 0))
 	for p_v: Variant in _plot_palms.get(fid, []):
 		var p: Array = p_v
-		for mmi_v: Variant in _palm_groups[int(p[0])]:
+		# shrunk where it stood, so its cell's bounds (and its culling) stay the cell's
+		var gone := Transform3D(Basis.from_scale(Vector3.ONE * 0.001), (p[2] as Transform3D).origin)
+		for mmi_v: Variant in _palm_groups.get(str(p[0]), []):
 			if mmi_v != null:
 				(mmi_v as MultiMeshInstance3D).multimesh.set_instance_transform(int(p[1]), gone)
 		if _dead_mmi != null:

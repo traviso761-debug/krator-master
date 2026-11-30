@@ -22,7 +22,7 @@ const CAMEL_M_MIN := 54.0
 const CAMEL_GAP := 6.0            # metres between camels in file (headway >= 4.8 m)
 const SLICE_MIN := 2.0            # the sim's step, minutes
 const EMBODY_EVERY := 0.45        # seconds between pool reassignments
-const EMBODY_RADIUS := 105.0
+const EMBODY_RADIUS := 75.0      # sim_crowd culls past 98 m (Gemini's crowd pass, 618265da3); the pool fills within 75
 const NEED_KEYS := ["eat", "drink", "sleep", "social", "rest"]
 const GOODS := ["water", "grain", "bread", "dates", "fodder", "salt", "tea", "cloth", "wool", "hides", "leather", "tools", "timber"]
 const FOOD := ["bread", "dates", "grain"]   # grain cooked at home: porridge, flatbread on the household's own griddle
@@ -1698,14 +1698,19 @@ func _slice(dtm: float) -> void:
 
 func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void:
 	var target: float = day * 1440.0 + hour * 60.0
+	var u0 := Time.get_ticks_usec()
 	if target - clock_min > 720.0 or target < clock_min - 1.0:
 		jump_to(day, hour)
 	elif target > clock_min:
 		step_minutes(target - clock_min)
+	var u1 := Time.get_ticks_usec()
 	_acc_embody += dt
 	_update_embodiment(viewer_pos, dt, _acc_embody >= EMBODY_EVERY)
 	if _acc_embody >= EMBODY_EVERY:
 		_acc_embody = 0.0
+	# the frame's cost, smoothed (the perf gate prints these): the sim's minutes, and the embodiment with the crowd's step
+	metrics["us_step"] = lerpf(float(metrics.get("us_step", 0.0)), float(u1 - u0), 0.05)
+	metrics["us_embody"] = lerpf(float(metrics.get("us_embody", 0.0)), float(Time.get_ticks_usec() - u1), 0.05)
 
 
 # ================================================================================================================ poses
@@ -1743,10 +1748,10 @@ func off_bed_sleepers() -> int:
 
 
 # ================================================================================================================ embodiment
-const POOL_TOWN := 54
-const POOL_CARAVAN := 10
-const POOL_GUARD := 8
-const POOL_RAIDER := 12
+const POOL_TOWN := 30            # the perf gate (E5): 48 rigged slots in all, from 84
+const POOL_CARAVAN := 6
+const POOL_GUARD := 4
+const POOL_RAIDER := 8
 
 
 func _configure_pool() -> void:
@@ -1805,7 +1810,9 @@ func _drover_actors() -> Array:
 
 
 func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
+	var u0 := Time.get_ticks_usec()
 	_update_camels()
+	metrics["us_camels"] = lerpf(float(metrics.get("us_camels", 0.0)), float(Time.get_ticks_usec() - u0), 0.05)
 	if crowd == null:
 		return
 	var vp := Vector2(viewer.x, viewer.z)
@@ -1873,7 +1880,9 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
 		e["yaw"] = yaw
 		e["moving"] = moving
+	var u2 := Time.get_ticks_usec()
 	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+	metrics["us_pool"] = lerpf(float(metrics.get("us_pool", 0.0)), float(Time.get_ticks_usec() - u2), 0.05)
 
 
 # ================================================================================================================ camels

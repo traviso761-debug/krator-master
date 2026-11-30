@@ -203,7 +203,11 @@ func _build_ring(parent: Node3D, name: String, sampler: Callable, cell: float, h
 			mi.material_override = mat_ground
 			# a coarser ring sits a little under a finer one where their edges overlap, so the finer is the one seen
 			mi.position.y = 0.0 if ring_k < 0.25 else (-0.3 if ring_k < 0.75 else -6.0)
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ring_k < 0.9 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# only the near ring's chunks within 300 m of the town cast (the river banks and the valley walls by it): the sun's
+			# cascades reach 220 m (esper.gd), and a far chunk in them costs a draw for a shadow nobody sees (perf gate, E5)
+			var cc := Vector2((i0 + i1) * 0.5 * cell - half, (j0 + j1) * 0.5 * cell - half)
+			var casts: bool = ring_k < 0.25 and cc.length() < 300.0
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			parent.add_child(mi)
 			stats["ground_chunks"] += 1
 

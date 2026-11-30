@@ -60,6 +60,7 @@ var palanquin_parties: Array[Dictionary] = []
 var _deposited_props_root: Node3D = null
 var spawn_specs: Array[Dictionary] = []
 var _spawn_cursor: int = 0
+var cloth_hero_dist: float = 7.5            # external pool: full cloth for a figure this near and in front (0 = never; Esper's perf gate)
 var spawn_batch_per_frame: int = 1          # Amortizes initial mesh bind setup smoothly (1 NPC/frame); call flush_spawns() for immediate build
 var _talk_hitbox_rids: Array[RID] = []
 
@@ -245,7 +246,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			fig.play(resolved)
 			e["playing_clip"] = want_clip
 			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
-			if is_talking or (cam_dist < 7.5 and in_front):
+			if is_talking or (cam_dist < cloth_hero_dist and in_front):
 				fig.cloth = true
 				fig._process(init_dt)
 			else:
@@ -254,7 +255,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			e["pose_acc"] = 0.0
 			continue
 
-		if is_talking or (cam_dist < 7.5 and in_front):
+		if is_talking or (cam_dist < cloth_hero_dist and in_front):
 			fig.cloth = true
 			fig._process(clamped_dt * float(e["cadence_jitter"]))
 		elif in_front and cam_dist < 18.0:

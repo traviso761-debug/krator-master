@@ -92,7 +92,7 @@ Each stage ends with something checked, and is committed before the next starts.
 | **E2 — the town** (done 2026-11-29) | the kit buildings from the laid records, MultiMesh batching of repeats, doors and lights, the wall (built and unbuilt), the burnt gardens, the serai, the fields and palms, the halt | headless: every lot placed, 0 English `Label3D`, MeshInstance3D cap, walk audit through each gate; GPU shots day and night |
 | **E3 — the sim** (done 2026-11-30; the tune's census moved to E4) | `es_sim_layer.gd`: places, nav graph, 800 citizens and households, beds, schedules (the hot day), needs, shops and production, the ledger, carts and caravans, embodiment | headless: population and 0 homeless, 0 route failures, a 24 h cycle's counts, `box_npcs_vis = 0`, `off_bed_sleepers = 0`, ledger residual 0, `min_veh_sep >= 4.8` |
 | **E4 — the raids** (done 2026-11-30) | the tune's new census and the band declared in it (section 9); the Bani Qaḥṭ band, the alarm, the militia, the gates, escorted trains, losses booked, the bounty | headless: a forced raid clears the fields and shuts the gates, the ledger books the take as `stolen` and still closes to 0, nobody is left outside after the bell |
-| **E5 — performance and polish** | the perf gate (section 8), LODs, cutting what costs too much, interiors of the serai and the reeve's house | `esper_perf.gd` passes on the RTX lane |
+| **E5 — performance and polish** (the gate done 2026-11-30; interiors still open) | the perf gate (section 8), LODs, cutting what costs too much, interiors of the serai and the reeve's house | `esper_perf.gd` passes on the RTX lane |
 
 ## 6. The sim layer (E3-E4), at Skywatch's level
 
@@ -218,6 +218,49 @@ keeps that and adds a real frame gate, which no Godot settlement has yet:
 
 The Dasri kit averages about 29,000 triangles a building, so these gates decide the build: repeats are MultiMesh
 instances, far lots drop to a low-detail form, and the sim's rigged pool stays inside `sim_crowd`'s caps.
+
+**E5 as built** (2026-11-30, `godot/tests/esper_perf.gd`). It runs windowed on the RTX lane:
+
+`python tools/harness.py lock --lane rtx -- <godot> --path godot --resolution 1600x900 --script res://tests/esper_perf.gd`
+
+Diagnostic flags:
+- `ESPER_PERF_DIAG=1` repeats the market view three times, once each with the crowd hidden, the sun's shadows off and
+  the sim not ticked.
+- `ESPER_PERF_PRIMS=1` hides each scene root in turn to show its primitives.
+
+Gemini's crowd pass (integration-4 `618265da3`: crowd_lite, distance tiers, near IK) is merged in. Measured at the
+market at noon:
+
+| | p50 | p95 | draw calls | primitives |
+|---|---|---|---|---|
+| before E5 (merged, nothing cut) | 24.6 ms | 32.0 ms | 2,219-3,003 | 9.4-14.5 M |
+| after E5 | 11.5 ms | 14.5 ms | 2,384 | 4.97 M |
+| the town from above, 16:00 | 7.9 ms | 9.4 ms | 1,221 | 2.4 M |
+| the market at night (no gate) | 14.7 ms | 18.3 ms | 2,466 | 5.1 M |
+
+What it took:
+- **The kit batches** are split one MultiMesh per 120 m cell, so the camera and the sun's cascades can cull them
+  (`es_town._cull_ready`; the shared builder is unchanged). By size, a piece under 2 m ends at 90 m, under 6 m at
+  260 m, and nothing under 4 m casts a shadow.
+- **The palms** go in the same cells. One set of batches over every garden was 1.6 M primitives from anywhere; now
+  it is 0.19 M. The palms' jitter uses an integer hash, not `fract(sin)`.
+- **The sun's shadows** use two cascades to 160 m, down from four to 600 m (`ESPER_SHADOWS_FULL=1` restores them).
+  Only the near ground within 300 m of the town casts.
+- **The door and lamp rigs** (2,416 single meshes) cast no shadows and are drawn only near: doors to 70 m, lamps
+  to 220 m. The lamps' tick runs four times a second.
+- **The rigged pool** is 48 slots (30 townsfolk, 6 drovers, 4 lancers, 8 raiders), down from 84, embodied within
+  75 m.
+- **No cloth near the camera:** `sim_crowd` gains `cloth_hero_dist` (default 7.5, so Skywatch is unchanged), and
+  Esper sets it to 0. One figure's full cloth solve cost about 7 ms, and a market always has someone at arm's length;
+  near figures keep the near-IK pose.
+
+Timing is only meaningful on a quiet machine. With other sessions' jobs holding the CPU at about 80%, the same build
+measured a 19-23 ms p95 at the market; at 51% it passed with 14.5 ms. Read the gate with the load in mind, and rerun
+before calling a regression.
+
+Still open:
+- the night market's p95 (18.3 ms) has no gate yet;
+- the serai's and the reeve's interiors.
 
 ## 9. What this changes elsewhere
 
