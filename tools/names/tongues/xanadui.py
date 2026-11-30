@@ -99,7 +99,7 @@ def wear(r):
     return w
 
 
-CANON = {}
+CANON = {'star': 'sitār'}   # the page's star: a pun on the instrument, kept against the dental rule (the owner, 2026-11-30)
 
 TABLE = [
     ('daak.tR', 'ḍākṭar', 'doctor, page'), ('di.\'krii', 'ḍikrī', 'decree, page'), ('Tin', 'thĩ', 'thin, page: the final n a nasal, as in sun'),

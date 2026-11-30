@@ -178,10 +178,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Kin Horun Hopini",
-    "typed": "Kin Horun Hopini",
-    "key": "kin horun hopini",
-    "gloss": "a war leader (king) + horn + kopje + own, of (-nı / -ni, by harmony)",
+    "name": "Kin Tus Hopini",
+    "typed": "Kin Tus Hopini",
+    "key": "kin tus hopini",
+    "gloss": "a war leader (king) + tooth + kopje + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -208,10 +208,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Şarksuton Hopini",
-    "typed": "Sharksuton Hopini",
-    "key": "sharksuton hopini",
-    "gloss": "shark + stone + kopje + own, of (-nı / -ni, by harmony)",
+    "name": "Velsuton Hopini",
+    "typed": "Velsuton Hopini",
+    "key": "velsuton hopini",
+    "gloss": "whale + stone + kopje + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -223,10 +223,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Kin Sıkal Sansunnı",
-    "typed": "Kin Sıkal Sansunnı",
-    "key": "kin sikal sansunni",
-    "gloss": "a war leader (king) + skull + Sun (under Voth) + own, of (-nı / -ni, by harmony)",
+    "name": "Kin Sipir Sansunnı",
+    "typed": "Kin Sipir Sansunnı",
+    "key": "kin sipir sansunni",
+    "gloss": "a war leader (king) + spear + Sun (under Voth) + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -287,10 +287,10 @@
     }
    },
    "expect": {
-    "name": "Şif Mis Gırasnı",
-    "typed": "Shif Mis Gırasnı",
-    "key": "shif mis girasni",
-    "gloss": "a headman Voth appoints (shiv) + mist + grass + own, of (-nı / -ni, by harmony)",
+    "name": "Şif Vin Gırasnı",
+    "typed": "Shif Vin Gırasnı",
+    "key": "shif vin girasni",
+    "gloss": "a headman Voth appoints (shiv) + wind + grass + own, of (-nı / -ni, by harmony)",
     "sex": null
    }
   },
@@ -317,9 +317,9 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Gresliv dha Thon",
-    "typed": "Gresliv dha Thon",
-    "key": "gresliv dha thon",
+    "name": "Greshliv dha Thon",
+    "typed": "Greshliv dha Thon",
+    "key": "greshliv dha thon",
     "gloss": "grace + leaf + the Thorn (clan)",
     "sex": "m"
    }
@@ -392,10 +392,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Tzongkle dotrh Vorhthon Shimtzan",
-    "typed": "Tzongkle dotrh Vorhthon Shimtzan",
-    "key": "tzongkle dotrh vorhthon shimtzan",
-    "gloss": "song + clay + daughter of + father: war-thorn + Shim's realm: a house seated at Shim",
+    "name": "Vïrtvlint dotrh Vorhthon Shimtzan",
+    "typed": "Vïrtvlint dotrh Vorhthon Shimtzan",
+    "key": "virtvlint dotrh vorhthon shimtzan",
+    "gloss": "word + flint + daughter of + father: war-thorn + Shim's realm: a house seated at Shim",
     "sex": "f"
    }
   },
@@ -441,10 +441,10 @@
     }
    },
    "expect": {
-    "name": "Laitgol dha Mun",
-    "typed": "Laitgol dha Mun",
-    "key": "laitgol dha mun",
-    "gloss": "light + gold + the Moon (clan)",
+    "name": "Sadogol dha Mun",
+    "typed": "Sadogol dha Mun",
+    "key": "sadogol dha mun",
+    "gloss": "shadow + gold + the Moon (clan)",
     "sex": "f"
    }
   },
@@ -1981,10 +1981,10 @@
     }
    },
    "expect": {
-    "name": "Flint Petersn Čin Sjelk-Vač",
-    "typed": "Flint Petersn Chin Sjelk-Vach",
-    "key": "flint petersn chin sjelkvach",
-    "gloss": "flint + father's name + son + kin of the silk-watch (canon)",
+    "name": "Hak Petersn Čin Sjelk-Vač",
+    "typed": "Hak Petersn Chin Sjelk-Vach",
+    "key": "hak petersn chin sjelkvach",
+    "gloss": "hawk + father's name + son + kin of the silk-watch (canon)",
     "sex": "f"
    }
   },
@@ -3934,10 +3934,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Khaay Chiip Taayd Lheekken",
-    "typed": "Khaay Chiip Taayd Lheekken",
-    "key": "khaay chiip taayd lheekken",
-    "gloss": "High Chief (canon) + tide + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Khaay Chiip Beeb Lheekken",
+    "typed": "Khaay Chiip Beeb Lheekken",
+    "key": "khaay chiip beeb lheekken",
+    "gloss": "High Chief (canon) + wave + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -3998,10 +3998,10 @@
     "rank": "chief"
    },
    "expect": {
-    "name": "Khaay Chiip Kireen Ïstoonken",
-    "typed": "Khaay Chiip Kireen Ïstoonken",
-    "key": "khaay chiip kireen istoonken",
-    "gloss": "High Chief (canon) + crane + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "name": "Khaay Chiip Geet Ïstoonken",
+    "typed": "Khaay Chiip Geet Ïstoonken",
+    "key": "khaay chiip geet istoonken",
+    "gloss": "High Chief (canon) + gate + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
     "sex": null
    }
   },
@@ -4013,10 +4013,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Naid Llan Mamth",
-    "typed": "Naid Llan Mamth",
-    "key": "naid llan mamth",
-    "gloss": "night + clan + the Mammoth",
+    "name": "Dwsg Llan Mamth",
+    "typed": "Dwsg Llan Mamth",
+    "key": "dwsg llan mamth",
+    "gloss": "dusk + clan + the Mammoth",
     "sex": null
    }
   },
@@ -4028,10 +4028,10 @@
     "rank": "king"
    },
    "expect": {
-    "name": "Sand Hawrog Hemr",
-    "typed": "Sand Hawrog Hemr",
-    "key": "sand hawrog hemr",
-    "gloss": "sand + the Aurochs: kingship + sabre-tooth: ferocity",
+    "name": "Sold Hawrog Hemr",
+    "typed": "Sold Hawrog Hemr",
+    "key": "sold hawrog hemr",
+    "gloss": "salt + the Aurochs: kingship + sabre-tooth: ferocity",
     "sex": null
    }
   },
@@ -4043,10 +4043,10 @@
     "rank": "hero"
    },
    "expect": {
-    "name": "Hirw Sel Famth Helg",
-    "typed": "Hirw Sel Famth Helg",
-    "key": "hirw sel famth helg",
-    "gloss": "hero: the dead, carried + sail + mammoth: endurance + elk: swiftness",
+    "name": "Hirw Sbring Famth Helg",
+    "typed": "Hirw Sbring Famth Helg",
+    "key": "hirw sbring famth helg",
+    "gloss": "hero: the dead, carried + spring + mammoth: endurance + elk: swiftness",
     "sex": null
    }
   },
@@ -4058,10 +4058,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Llawd Ddair Llan Krag",
-    "typed": "Llawd Ddair Llan Krag",
-    "key": "llawd ddair llan krag",
-    "gloss": "cloud + dire wolf: loyalty + clan + Krag (a founding hero)",
+    "name": "Sdar Ddair Llan Krag",
+    "typed": "Sdar Ddair Llan Krag",
+    "key": "sdar ddair llan krag",
+    "gloss": "star + dire wolf: loyalty + clan + Krag (a founding hero)",
     "sex": null
    }
   },
@@ -4073,10 +4073,10 @@
     "rank": "king"
    },
    "expect": {
-    "name": "Llawr Hawrog Fer",
-    "typed": "Llawr Hawrog Fer",
-    "key": "llawr hawrog fer",
-    "gloss": "flower + the Aurochs: kingship + bear: boldness",
+    "name": "Liff Hawrog Fer",
+    "typed": "Liff Hawrog Fer",
+    "key": "liff hawrog fer",
+    "gloss": "leaf + the Aurochs: kingship + bear: boldness",
     "sex": null
    }
   },
@@ -4088,10 +4088,10 @@
     "rank": "hero"
    },
    "expect": {
-    "name": "Hirw Airn Fwl Fer",
-    "typed": "Hirw Airn Fwl Fer",
-    "key": "hirw airn fwl fer",
-    "gloss": "hero: the dead, carried + iron + bull: a bull's strength + bear: boldness",
+    "name": "Hirw Rog Fwl Fer",
+    "typed": "Hirw Rog Fwl Fer",
+    "key": "hirw rog fwl fer",
+    "gloss": "hero: the dead, carried + rock + bull: a bull's strength + bear: boldness",
     "sex": null
    }
   },
@@ -4103,10 +4103,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Tri Fer Rainw Llan Elg",
-    "typed": "Tri Fer Rainw Llan Elg",
-    "key": "tri fer rainw llan elg",
-    "gloss": "tree + bear: boldness + woolly rhino: the charge + clan + the Elk",
+    "name": "Rwd Fer Rainw Llan Elg",
+    "typed": "Rwd Fer Rainw Llan Elg",
+    "key": "rwd fer rainw llan elg",
+    "gloss": "root + bear: boldness + woolly rhino: the charge + clan + the Elk",
     "sex": null
    }
   },
@@ -4119,10 +4119,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Sno Hawrog Fwl",
-    "typed": "Sno Hawrog Fwl",
-    "key": "sno hawrog fwl",
-    "gloss": "snow + the Aurochs: kingship + bull: a bull's strength",
+    "name": "Misd Hawrog Fwl",
+    "typed": "Misd Hawrog Fwl",
+    "key": "misd hawrog fwl",
+    "gloss": "mist + the Aurochs: kingship + bull: a bull's strength",
     "sex": "f"
    }
   },
@@ -4137,10 +4137,10 @@
     }
    },
    "expect": {
-    "name": "Hirw Yrth Dwsgr Fwl",
-    "typed": "Hirw Yrth Dwsgr Fwl",
-    "key": "hirw yrth dwsgr fwl",
-    "gloss": "hero: the dead, carried + earth + tusker: toughness + bull: a bull's strength",
+    "name": "Hirw Dwsd Dwsgr Fwl",
+    "typed": "Hirw Dwsd Dwsgr Fwl",
+    "key": "hirw dwsd dwsgr fwl",
+    "gloss": "hero: the dead, carried + dust + tusker: toughness + bull: a bull's strength",
     "sex": null
    }
   },
@@ -4152,10 +4152,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ged Helg Llan Lloth",
-    "typed": "Ged Helg Llan Lloth",
-    "key": "ged helg llan lloth",
-    "gloss": "gate + elk: swiftness + clan + the Sloth",
+    "name": "Ffyrn Helg Llan Lloth",
+    "typed": "Ffyrn Helg Llan Lloth",
+    "key": "ffyrn helg llan lloth",
+    "gloss": "fern + elk: swiftness + clan + the Sloth",
     "sex": null
    }
   },
@@ -5260,10 +5260,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Barādar Sã, of the Flashing Eye",
-    "typed": "Barādhar Sã, of the Flashing Eye",
-    "key": "baradhar sa of the flashing eye",
-    "gloss": "brother (br- broken, th > d) + sun + the Order of seeing",
+    "name": "Barādar Phethar, of the Iridescent",
+    "typed": "Barādhar Phethar, of the Iridescent",
+    "key": "baradhar phethar of the iridescent",
+    "gloss": "brother (br- broken, th > d) + feather + the Order of colour",
     "sex": "m"
    }
   },
@@ -5290,10 +5290,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Barādar Phalauar, of the Viridian Thought",
-    "typed": "Barādhar Phalauar, of the Viridian Thought",
-    "key": "baradhar phalauar of the viridian thought",
-    "gloss": "brother (br- broken, th > d) + flower + the Order of the tea and the mind",
+    "name": "Barādar Ṭarī, of the Viridian Thought",
+    "typed": "Barādhar Tarī, of the Viridian Thought",
+    "key": "baradhar tari of the viridian thought",
+    "gloss": "brother (br- broken, th > d) + tree + the Order of the tea and the mind",
     "sex": "m"
    }
   },
@@ -5320,10 +5320,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Barādar Ṭarū, of the Flashing Eye",
-    "typed": "Barādhar Tarū, of the Flashing Eye",
-    "key": "baradhar taru of the flashing eye",
-    "gloss": "brother (br- broken, th > d) + true + the Order of seeing",
+    "name": "Barādar Sawīṭ, of the White Lily",
+    "typed": "Barādhar Sawīt, of the White Lily",
+    "key": "baradhar sawit of the white lily",
+    "gloss": "brother (br- broken, th > d) + sweet + the Order of mercy",
     "sex": "m"
    }
   },
@@ -5351,10 +5351,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Sisaṭar Rūṭ, of the Viridian Thought",
-    "typed": "Sisatar Rūt, of the Viridian Thought",
-    "key": "sisatar rut of the viridian thought",
-    "gloss": "sister (st broken) + root + the Order of the tea and the mind",
+    "name": "Sisaṭar Līph, of the Viridian Thought",
+    "typed": "Sisatar Līph, of the Viridian Thought",
+    "key": "sisatar liph of the viridian thought",
+    "gloss": "sister (st broken) + leaf (f > ph) + the Order of the tea and the mind",
     "sex": "f"
    }
   },
@@ -5369,10 +5369,10 @@
     }
    },
    "expect": {
-    "name": "Barādar Garas, of the Viridian Thought",
-    "typed": "Barādhar Garas, of the Viridian Thought",
-    "key": "baradhar garas of the viridian thought",
-    "gloss": "brother (br- broken, th > d) + grass + the Order of the tea and the mind",
+    "name": "Barādar Sīḍ, of the Viridian Thought",
+    "typed": "Barādhar Sīd, of the Viridian Thought",
+    "key": "baradhar sid of the viridian thought",
+    "gloss": "brother (br- broken, th > d) + seed + the Order of the tea and the mind",
     "sex": "m"
    }
   },
@@ -5707,10 +5707,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Istǫprost' K'etsaalin",
-    "typed": "Istǫprost' K'etsaalin",
-    "key": "istoprost ketsaalin",
-    "gloss": "stone + frost + the Quetzal (reigning) + of (-in / -ün, by harmony)",
+    "name": "Eredaas K'etsaalin",
+    "typed": "Eredaas K'etsaalin",
+    "key": "eredaas ketsaalin",
+    "gloss": "red + ice + the Quetzal (reigning) + of (-in / -ün, by harmony)",
     "sex": "m"
    }
   },
@@ -5767,10 +5767,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Pleemistrǫ Taagarin",
-    "typed": "Pleemistrǫ Taagarin",
-    "key": "pleemistro taagarin",
-    "gloss": "flame + strong + the Tiger + of (-in / -ün, by harmony)",
+    "name": "Shadonyuu Taagarin",
+    "typed": "Shadonyuu Taagarin",
+    "key": "shadonyuu taagarin",
+    "gloss": "shadow + new + the Tiger + of (-in / -ün, by harmony)",
     "sex": "m"
    }
   },
@@ -6631,10 +6631,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sadaa",
-    "typed": "Sadaa",
-    "key": "sadaa",
-    "gloss": "shadow + -a: a woman",
+    "name": "Darca",
+    "typed": "Darca",
+    "key": "darca",
+    "gloss": "dark + -a: a woman",
     "sex": "f"
    }
   },
@@ -6646,10 +6646,10 @@
     "rank": "vrivolci"
    },
    "expect": {
-    "name": "Edda Pisorixa",
-    "typed": "Edda Pisorixa",
-    "key": "edda pisorixa",
-    "gloss": "Heather (Dalab low) + peace + queen",
+    "name": "Edda Aporixa",
+    "typed": "Edda Aporixa",
+    "key": "edda aporixa",
+    "gloss": "Heather (Dalab low) + hope + queen",
     "sex": "f"
    }
   },
@@ -6661,10 +6661,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sadaouarorix sunos Stagorix",
-    "typed": "Sadaouarorix sunos Stagorix",
-    "key": "sadaouarorix sunos stagorix",
-    "gloss": "shadow + war + king (from right): a man + son (of) + father: stag",
+    "name": "Darcouarorix sunos Stagorix",
+    "typed": "Darcouarorix sunos Stagorix",
+    "key": "darcouarorix sunos stagorix",
+    "gloss": "dark + war + king (from right): a man + son (of) + father: stag",
     "sex": "m"
    }
   },
@@ -6676,10 +6676,10 @@
     "rank": "vrivolci"
    },
    "expect": {
-    "name": "Edda Spira",
-    "typed": "Edda Spira",
-    "key": "edda spira",
-    "gloss": "Heather (Dalab low) + spear + -a: a woman",
+    "name": "Edda Silda",
+    "typed": "Edda Silda",
+    "key": "edda silda",
+    "gloss": "Heather (Dalab low) + shield + -a: a woman",
     "sex": "f"
    }
   },
@@ -6691,10 +6691,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Sciovirorix sunos Urđos",
-    "typed": "Sciovirorix sunos Urthos",
-    "key": "sciovirorix sunos urthos",
-    "gloss": "sky + fire + king (from right): a man + son (of) + father: earth",
+    "name": "Munovirorix sunos Urđos",
+    "typed": "Munovirorix sunos Urthos",
+    "key": "munovirorix sunos urthos",
+    "gloss": "moon + fire + king (from right): a man + son (of) + father: earth",
     "sex": "m"
    }
   },
@@ -6706,10 +6706,10 @@
     "rank": "vrivolci"
    },
    "expect": {
-    "name": "Rozi Uarorix",
-    "typed": "Rozi Uarorix",
-    "key": "rozi uarorix",
-    "gloss": "Rosie (Dalab low) + war + king (from right): a man",
+    "name": "Rozi Virorix",
+    "typed": "Rozi Virorix",
+    "key": "rozi virorix",
+    "gloss": "Rosie (Dalab low) + fire + king (from right): a man",
     "sex": "m"
    }
   },
@@ -6721,10 +6721,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Ardorix",
-    "typed": "Ardorix",
-    "key": "ardorix",
-    "gloss": "hard + king (from right): a man",
+    "name": "Caldorix",
+    "typed": "Caldorix",
+    "key": "caldorix",
+    "gloss": "cold + king (from right): a man",
     "sex": "m"
    }
   },
@@ -6737,10 +6737,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Teben Vlinta",
-    "typed": "Teben Vlinta",
-    "key": "teben vlinta",
-    "gloss": "Steven (Dalab low) + flint + -a: a woman",
+    "name": "Teben Sia",
+    "typed": "Teben Sia",
+    "key": "teben sia",
+    "gloss": "Steven (Dalab low) + sea + -a: a woman",
     "sex": "f"
    }
   },
@@ -6770,10 +6770,10 @@
     "rank": "vrivolci"
    },
    "expect": {
-    "name": "Piita Urđorixa",
-    "typed": "Piita Urthorixa",
-    "key": "piita urthorixa",
-    "gloss": "Peter (Dalab low) + earth + queen",
+    "name": "Piita Uaterorixa",
+    "typed": "Piita Uaterorixa",
+    "key": "piita uaterorixa",
+    "gloss": "Peter (Dalab low) + water + queen",
     "sex": "f"
    }
   },
@@ -7247,10 +7247,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Beṭṭī Thaṇḍar",
-    "typed": "Bettī Thandar",
-    "key": "betti thandar",
-    "gloss": "Betty + thunder",
+    "name": "Beṭṭī Satorm",
+    "typed": "Bettī Satorm",
+    "key": "betti satorm",
+    "gloss": "Betty + storm",
     "sex": "f"
    }
   },
@@ -7262,10 +7262,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Sar-Kalāiw Rīḍ",
-    "typed": "Sar-Kalāiw Rīd",
-    "key": "sarkalaiw rid",
-    "gloss": "the honorific (from sir) + Clive + reed",
+    "name": "Sar-Kalāiw Roj",
+    "typed": "Sar-Kalāiw Roj",
+    "key": "sarkalaiw roj",
+    "gloss": "the honorific (from sir) + Clive + rose",
     "sex": "m"
    }
   },
@@ -7277,10 +7277,10 @@
     "rank": "merchant"
    },
    "expect": {
-    "name": "Jiliyã Lāiṭ Ṭū Xorn-āl-ab",
-    "typed": "Jiliyã Lāit Tū Xorn-āl-ab",
-    "key": "jiliya lait tu xornalab",
-    "gloss": "Gillian + light + of the Two Horns (canon house; two > ṭū)",
+    "name": "Jiliyã Śaḍḍo Ṭū Xorn-āl-ab",
+    "typed": "Jiliyã Shaddo Tū Xorn-āl-ab",
+    "key": "jiliya shaddo tu xornalab",
+    "gloss": "Gillian + shadow + of the Two Horns (canon house; two > ṭū)",
     "sex": "f"
    }
   },
@@ -7307,10 +7307,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Benjamĩ Warḍ",
-    "typed": "Benjamĩ Ward",
-    "key": "benjami ward",
-    "gloss": "Benjamin + word",
+    "name": "Benjamĩ Ḍarīm",
+    "typed": "Benjamĩ Darīm",
+    "key": "benjami darim",
+    "gloss": "Benjamin + dream",
     "sex": "m"
    }
   },
@@ -7322,10 +7322,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Sar-Xariyaṭ Balū",
-    "typed": "Sar-Xariyat Balū",
-    "key": "sarxariyat balu",
-    "gloss": "the honorific (from sir) + Harriet + blue",
+    "name": "Sar-Xariyaṭ Lõ",
+    "typed": "Sar-Xariyat Lõ",
+    "key": "sarxariyat lo",
+    "gloss": "the honorific (from sir) + Harriet + long",
     "sex": "f"
    }
   },
@@ -7337,10 +7337,10 @@
     "rank": "merchant"
    },
    "expect": {
-    "name": "Jũ Ḍasṭ Ghol Ṭiyar-āl",
-    "typed": "Jũ Dast Ghol Tiyar-āl",
-    "key": "ju dast ghol tiyaral",
-    "gloss": "June + dust + the Golden Tears (a merchant house, canon)",
+    "name": "Jũ Kale Ghol Ṭiyar-āl",
+    "typed": "Jũ Kale Ghol Tiyar-āl",
+    "key": "ju kale ghol tiyaral",
+    "gloss": "June + clay + the Golden Tears (a merchant house, canon)",
     "sex": "f"
    }
   },
@@ -7371,10 +7371,10 @@
     }
    },
    "expect": {
-    "name": "Pharānsis Samok",
-    "typed": "Pharānsis Samok",
-    "key": "pharansis samok",
-    "gloss": "Francis + smoke",
+    "name": "Pharānsis Āyarn",
+    "typed": "Pharānsis Āyarn",
+    "key": "pharansis ayarn",
+    "gloss": "Francis + iron",
     "sex": "m"
    }
   },
@@ -7386,10 +7386,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Sar-Arsiyalā Siwiphṭ",
-    "typed": "Sar-Arsiyalā Siwipht",
-    "key": "sararsiyala siwipht",
-    "gloss": "the honorific (from sir) + Ursula + swift",
+    "name": "Sar-Arsiyalā Xārḍ",
+    "typed": "Sar-Arsiyalā Xārd",
+    "key": "sararsiyala xard",
+    "gloss": "the honorific (from sir) + Ursula + hard",
     "sex": "f"
    }
   },
@@ -7600,10 +7600,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Peli of the Regi",
-    "typed": "Peli of the Regi",
-    "key": "peli of the regi",
-    "gloss": "Pearl + the Registrar family: an oligarch line named for its office door",
+    "name": "Pollo of the Regi",
+    "typed": "Pollo of the Regi",
+    "key": "pollo of the regi",
+    "gloss": "Polly + the Registrar family: an oligarch line named for its office door",
     "sex": "f"
    }
   },
@@ -7630,10 +7630,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Alli of the Vetti",
-    "typed": "Alli of the Vetti",
-    "key": "alli of the vetti",
-    "gloss": "Alice + the Veterinary family",
+    "name": "Aggo of the Vetti",
+    "typed": "Aggo of the Vetti",
+    "key": "aggo of the vetti",
+    "gloss": "Agnes + the Veterinary family",
     "sex": "f"
    }
   },
@@ -7645,9 +7645,9 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Daffi Stivo",
-    "typed": "Daffi Stivo",
-    "key": "daffi stivo",
+    "name": "Daffo Stivo",
+    "typed": "Daffo Stivo",
+    "key": "daffo stivo",
     "gloss": "Daphne + Stevens",
     "sex": "f"
    }
@@ -7661,10 +7661,10 @@
     "sex": "f"
    },
    "expect": {
-    "name": "Oizza of the Vetti",
-    "typed": "Oizza of the Vetti",
-    "key": "oizza of the vetti",
-    "gloss": "Irene + the Veterinary family",
+    "name": "Izzi of the Vetti",
+    "typed": "Izzi of the Vetti",
+    "key": "izzi of the vetti",
+    "gloss": "Isabel + the Veterinary family",
     "sex": "f"
    }
   },
@@ -7679,10 +7679,10 @@
     }
    },
    "expect": {
-    "name": "Pammi Dikko",
-    "typed": "Pammi Dikko",
-    "key": "pammi dikko",
-    "gloss": "Pamela + Dixon",
+    "name": "Peggi Dikko",
+    "typed": "Peggi Dikko",
+    "key": "peggi dikko",
+    "gloss": "Peggy + Dixon",
     "sex": "f"
    }
   },
@@ -7694,10 +7694,10 @@
     "rank": "noble"
    },
    "expect": {
-    "name": "Gazza of the Regi",
-    "typed": "Gazza of the Regi",
-    "key": "gazza of the regi",
-    "gloss": "Gary + the Registrar family: an oligarch line named for its office door",
+    "name": "Wainno of the Regi",
+    "typed": "Wainno of the Regi",
+    "key": "wainno of the regi",
+    "gloss": "Wayne (ay > ai) + the Registrar family: an oligarch line named for its office door",
     "sex": "m"
    }
   },

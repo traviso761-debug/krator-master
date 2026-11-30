@@ -19,7 +19,8 @@ The clip (wear(r, clip='o' | 'i' | 'sur')): a name is clipped the Australian way
      Moore > Mozza); an r lost before a consonant (Martin) is skipped and the consonant after it taken. An s or z is -zz- (Bruce > Bruzzo, Oscar > Ozzo).
   4. After a short vowel (a e i o u, uh) a plain consonant doubles (Robbo, Kevvo, Kello); after a long vowel or diphthong it does not
      (Stivo, Kaidi, Jaini). sh ch th ng j never double.
-  5. The ending: a man's name -o, a woman's -i (the sex decides; VARIANTS 'm' and 'f'); a surname -o (VARIANTS 'sur').
+  5. The ending goes by sound, not sex (the owner, 2026-11-30): -i after a front stressed vowel (i, ii, e, ei), -o otherwise
+     (VARIANTS 'sound'); a surname -o (VARIANTS 'sur'). The by-sex variants 'm' and 'f' remain.
      With no consonant to keep, the ending follows the vowel with a glide (Guy > Goyo).
   Then the sound changes above run on the clip (Kate > kait + i > Kaidi).
 
@@ -160,13 +161,33 @@ def _clip(r, end):
     return w
 
 
+FRONT = ('i', 'ii', 'e', 'ei', 'ea')
+
+
+def _by_sound(r):
+    """the owner, 2026-11-30: a given name's ending goes by its sound, not its sex: -i after a front stressed vowel, -o otherwise"""
+    toks = tokens(r)
+    sy = syl(r)
+    start = 0                                    # the syllable the clip keeps (as _clip: a weak unstressed first one is skipped)
+    if len(sy) > 1 and not sy[0][1]:
+        first = [t for t in toks if t[2] == 0]
+        vs = [t for t in first if t[0] == 'V']
+        is_open = first[-1][0] == 'V'
+        if vs and ((is_open and vs[0][1] in ('U', 'i')) or (is_open and toks[len(first)][0] == 'V')):
+            start = next(i for i, (_, x) in enumerate(sy) if x)
+    v = next((t[1] for t in toks if t[0] == 'V' and t[2] >= start), 'U')
+    return 'i' if v in FRONT else 'o'
+
+
 def wear(r, clip=None):
     if clip is None:
         return _plain(r)
+    if clip == 'sound':
+        return _clip(r, _by_sound(r))
     return _clip(r, {'m': 'o', 'f': 'i', 'sur': 'o', 'o': 'o', 'i': 'i'}[clip])
 
 
-VARIANTS = {'m': {'clip': 'm'}, 'f': {'clip': 'f'}, 'sur': {'clip': 'sur'}}
+VARIANTS = {'sound': {'clip': 'sound'}, 'm': {'clip': 'm'}, 'f': {'clip': 'f'}, 'sur': {'clip': 'sur'}}
 
 CANON = {}
 
@@ -181,20 +202,19 @@ TABLE = [
     ('a.gi', 'aggi', 'Aggie, the page', {'clip': 'i'}),
     ('e.me.ri.tUs', 'emmo', 'Emeritus, the page: read off the oldest office doors as spelled', {'clip': 'o'}),
     # the demo's given names
-    ('ro.bRt', 'robbo', 'Robert, the demo', {'clip': 'm'}), ('da.rUn', 'dazza', 'Darren, the demo', {'clip': 'm'}),
-    ('ke.vin', 'kevvo', 'Kevin, the demo', {'clip': 'm'}), ('stii.vUn', 'stivo', 'Stephen, the demo Stivo', {'clip': 'm'}),
-    ('ga.ri', 'gazza', 'Gary, the demo', {'clip': 'm'}), ('bruus', 'bruzzo', 'Bruce, the demo', {'clip': 'm'}),
-    ('dei.vid', 'daivo', 'David, the demo Daivo (Dave)', {'clip': 'm'}),
-    ('Sa.rUn', 'shazza', 'Sharon, the demo', {'clip': 'f'}), ('ka.rUn', 'kazza', 'Karen, the demo', {'clip': 'f'}),
-    ('keit', 'kaidi', 'Kate, the demo', {'clip': 'f'}), ('Jein', 'jaini', 'Jane, the demo', {'clip': 'f'}),
-    ('mi.\'Sel', 'shelli', 'Michelle, the demo: the weak first syllable skipped', {'clip': 'f'}),
-    ('do.mi.\'niik', 'dommi', 'Dominique, the demo', {'clip': 'f'}),
+    ('ro.bRt', 'robbo', 'Robert, the demo', {'clip': 'sound'}), ('da.rUn', 'dazza', 'Darren, the demo', {'clip': 'sound'}),
+    ('ke.vin', 'kevvi', 'Kevin: the demo Kevvo; a front vowel takes -i (the owner, 2026-11-30)', {'clip': 'sound'}), ('stii.vUn', 'stivi', 'Stephen: the demo Stivo; by sound', {'clip': 'sound'}),
+    ('ga.ri', 'gazza', 'Gary, the demo', {'clip': 'sound'}), ('bruus', 'bruzzo', 'Bruce, the demo', {'clip': 'sound'}),
+    ('dei.vid', 'daivi', 'David: the demo Daivo; by sound', {'clip': 'sound'}),
+    ('Sa.rUn', 'shazza', 'Sharon, the demo', {'clip': 'sound'}), ('ka.rUn', 'kazza', 'Karen, the demo', {'clip': 'sound'}),
+    ('keit', 'kaidi', 'Kate, the demo', {'clip': 'sound'}), ('Jein', 'jaini', 'Jane, the demo', {'clip': 'sound'}),
+    ('mi.\'Sel', 'shelli', 'Michelle, the demo: the weak first syllable skipped', {'clip': 'sound'}),
+    ('do.mi.\'niik', 'dommo', 'Dominique: the demo Dommi; by sound', {'clip': 'sound'}),
     # the demo's surnames
     ('smiT', 'smitho', 'Smith, the demo', {'clip': 'sur'}), ('wil.kin.sUn', 'wilko', 'Wilkinson, the demo', {'clip': 'sur'}),
     ('ke.li', 'kello', 'Kelly, the demo', {'clip': 'sur'}), ('ro.bRt.sUn', 'robbo', 'Robertson, the demo', {'clip': 'sur'}),
     ('ho.gUn', 'hoggo', 'Hogan, the demo: read off a door as spelled (Hog-), not said hou.gUn', {'clip': 'sur'}),
 ]
 
-OUTPUTS = [{'culture': 'yuni', 'slot': 'given', 'source': 'given', 'sex': 'm', 'variant': 'm'},
-           {'culture': 'yuni', 'slot': 'given', 'source': 'given', 'sex': 'f', 'variant': 'f'},
+OUTPUTS = [{'culture': 'yuni', 'slot': 'given', 'source': 'given', 'variant': 'sound'},
            {'culture': 'yuni', 'slot': 'sur', 'source': 'surnames', 'variant': 'sur'}]

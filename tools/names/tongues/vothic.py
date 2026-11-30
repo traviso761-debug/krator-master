@@ -84,6 +84,11 @@ def wear(r):
     else:
         if w.startswith('s') and w[1:2] in 'aeiouï':
             w = 'tz' + w[1:]                                       # sun > tzun
+    # the owner, 2026-11-30: an initial l is breathed (Lori > Hlori, as sl- > hl) and an initial r is the retroflex rh (Rose > Rhosa)
+    if w.startswith('l'):
+        w = 'hl' + w[1:]
+    elif w.startswith('r') and not w.startswith('rh'):
+        w = 'rh' + w[1:]
     w = re.sub(r'^(tzh|tz|kh)ï', lambda m: m.group(1) + 'u', w)     # sun > tzun, skull > khul
     w = w.replace('ʃ', 's')                                        # ship > sip, after the s- rules
     w = re.sub(r'(?<=.)tl', 'hl', w)                               # outlander > auhlandarh
@@ -107,7 +112,7 @@ TABLE = [
     ('sliip', 'hlip', 'sleep, page'), ('trii', 'chi', 'tree, page'), ('truu', 'chu', 'true, page'), ('striit', 'chhit', 'street, page'),
     ('stroN', 'chhong', 'strong, page'), ('Sip', 'sip', 'ship, page'), ('Siild', 'sil', 'shield, page'), ('Ciif', 'shiv', 'chief, page'),
     ('JUJ', 'shïsh', 'judge, page'), ('woor', 'vorh', 'war, page'), ('fai.R', 'vairh', 'fire, page'), ('Toorn', 'thon', 'thorn, page'),
-    ('Us', 'ïs', 'us, page'), ('blUd', 'blït', 'blood, page'), ('iir', 'irh', 'ear, page'), ('eg', 'ek', 'egg, page'), ('red', 'ret', 'red, page'),
+    ('Us', 'ïs', 'us, page'), ('blUd', 'blït', 'blood, page'), ('iir', 'irh', 'ear, page'), ('eg', 'ek', 'egg, page'), ('red', 'rhet', 'red: the page has ret; the owner made every initial r retroflex (2026-11-30)'),
     ('aut.\'lan.dR', 'auhlandarh', 'outlander, page: said out-LANDER, the stress on the compound\'s second part'),
     ('TiN', 'thing', 'thing, the page\'s "one word" table'), ('gould', 'gol', 'gold, the page\'s "one word" table'),
     ('stii.vUn', 'tzhivan', 'Stephen, the demo'), ('ed.wRd', 'edvart', 'Edward, the demo'), ('wOl.tR', 'voltarh', 'Walter, the demo'),

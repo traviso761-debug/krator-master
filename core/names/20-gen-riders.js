@@ -341,7 +341,6 @@ KNAMES.GEN["riders"] = {
     ["Paar", "fire"],
     ["Pleem", "flame"],
     ["Embar", "ember"],
-    ["Ash", "ash"],
     ["Ismok", "smoke"],
     ["Istǫ", "stone"],
     ["Arok", "rock"],
@@ -350,7 +349,6 @@ KNAMES.GEN["riders"] = {
     ["Silbar", "silver"],
     ["Kopar", "copper"],
     ["Soolt'", "salt"],
-    ["Sąnd", "sand"],
     ["Dast'", "dust"],
     ["Örł", "earth"],
     ["Tł'ee", "clay"],
@@ -410,7 +408,6 @@ KNAMES.GEN["riders"] = {
     ["Bom", "warm"],
     ["Isbit'", "sweet"],
     ["Bitar", "bitter"],
-    ["Grim", "grim"],
     ["Baal", "wild"]
   ]
 };

@@ -24,6 +24,13 @@ static func id_hash(s: String) -> int:
 	return h & 0xFFFFFFFF
 
 
+# the no-repeat key of a part's form: JS's String(form).toLowerCase(), where a harmony pair [back, front] reads "back,front"
+static func _ukey(f) -> String:
+	if f is Array:
+		return ",".join(PackedStringArray(f)).to_lower()
+	return String(f).to_lower()
+
+
 static func _cap(w: String) -> String:
 	return w.substr(0, 1).to_upper() + w.substr(1) if w != "" else w
 
@@ -149,10 +156,10 @@ func person(culture: String, world: int, id: String, opt: Dictionary = {}) -> Di
 		var i0: int = floori(s.next() * L.size()) % L.size()
 		var e: Array = L[i0]
 		var k := 0
-		while k < L.size() and used.has(String(L[(i0 + k) % L.size()][0]).to_lower()):
+		while k < L.size() and used.has(_ukey(L[(i0 + k) % L.size()][0])):
 			e = L[(i0 + k + 1) % L.size()]
 			k += 1
-		used[String(e[0]).to_lower()] = true
+		used[_ukey(e[0])] = true
 		return e
 	var quoted := RegEx.create_from_string("'[^']*'|[^\\s']+")
 	var plus := RegEx.create_from_string("(.)\\+")

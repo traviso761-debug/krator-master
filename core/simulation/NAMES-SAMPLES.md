@@ -39,7 +39,7 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Kalvn Olvrsn Chin Torgo-Vulf**<br>page: Kalvn Olvrsn Čin Torgo-Vulf | Calvin + father: Oliver + son + canon | man | `kalvn olvrsn chin torgovulf` |
 | **Toni Ajzksn Chin Jern-Hors**<br>page: Toni Ajzksn Čin Jern-Hors | Tony + father: Isaac + son + kin of the iron horse (canon) | man | `toni ajzksn chin jernhors` |
 | **An Porsidotr Chin Bjelsmidt**<br>page: An Porsidotr Čin Bjelsmidt | Anne + father: Percy + daughter + kin of the bell-smith (canon) | woman | `an porsidotr chin bjelsmidt` |
-| **Rok Matjusn Chin Torgo-Vulf**<br>page: Rok Matjusn Čin Torgo-Vulf | rock + father: Matthew + son + canon | man | `rok matjusn chin torgovulf` |
+| **Golt Matjusn Chin Torgo-Vulf**<br>page: Golt Matjusn Čin Torgo-Vulf | gold + father: Matthew + son + canon | man | `golt matjusn chin torgovulf` |
 | **Lio Majlssn Chin Bjelsmidt**<br>page: Lio Majlssn Čin Bjelsmidt | Leo + father: Miles + son + kin of the bell-smith (canon) | man | `lio majlssn chin bjelsmidt` |
 | **Dzhefri Broekn-Chin**<br>page: Džefri Brøkn-Čin | Geoffrey + Broken-Kin: an outlawed band the clan denies (canon) | outlaw, man | `dzhefri broeknchin` |
 
@@ -47,12 +47,12 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Gresliv dha Thon** | grace + leaf + the Thorn (clan) | man | `gresliv dha thon` |
-| **Klautvilo dha Phir** | cloud + willow + the Spear (clan) | woman | `klautvilo dha phir` |
+| **Greshliv dha Thon** | grace + leaf + the Thorn (clan) | man | `greshliv dha thon` |
+| **Klautrhit dha Phir** | cloud + reed + the Spear (clan) | woman | `klautrhit dha phir` |
 | **Vilyam dha Thon** | William + the Thorn (clan) | man | `vilyam dha thon` |
 | **Hana dha Khul** | Hannah + the Skull (clan) | woman | `hana dha khul` |
-| **Chuthaul dotrh Chhongsil Shimtzan** | truth + owl + daughter of + father: strong-shield + Shim's realm: a house seated at Shim | noble, woman | `chuthaul dotrh chhongsil shimtzan` |
-| **Grasgres dotrh Vorhthon Shimtzan** | grass + grace + daughter of + father: war-thorn + Shim's realm: a house seated at Shim | noble, woman | `grasgres dotrh vorhthon shimtzan` |
+| **Chuthsnek dotrh Chhongsil Shimtzan** | truth + snake + daughter of + father: strong-shield + Shim's realm: a house seated at Shim | noble, woman | `chuthsnek dotrh chhongsil shimtzan` |
+| **Tzitgres dotrh Vorhthon Shimtzan** | seed + grace + daughter of + father: war-thorn + Shim's realm: a house seated at Shim | noble, woman | `tzitgres dotrh vorhthon shimtzan` |
 | **Hlip hlev dha Khul** | Sleep + slave (from slave) + the Skull (clan) | slave, woman | `hlip hlev dha khul` |
 | **Ek Auhlandarh** | Egg + outlander (said in full: a plain fact) | outsider, woman | `ek auhlandarh` |
 
@@ -60,11 +60,11 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Istǫprost' K'etsaalin** | stone + frost + the Quetzal (reigning) + of (-in / -ün, by harmony) | man | `istoprost ketsaalin` |
-| **Khąndtlh'ee Naatbįin**<br>page: Khąndtł'ee Naatbįin | hand + clay + the Nightwing + of (-in / -ün, by harmony) | man | `khandtlhee naatbiin` |
+| **Eredaas K'etsaalin** | red + ice + the Quetzal (reigning) + of (-in / -ün, by harmony) | man | `eredaas ketsaalin` |
+| **Khąndplįnt' Naatbįin** | hand + flint + the Nightwing + of (-in / -ün, by harmony) | man | `khandplint naatbiin` |
 | **Borą Taagarin** | Warren + the Tiger + of (-in / -ün, by harmony) | man | `bora taagarin` |
 | **Tlh'ara Naatbįin**<br>page: Tł'ara Naatbįin | Clara + the Nightwing + of (-in / -ün, by harmony) | woman | `tlhara naatbiin` |
-| **Dipembar Khaadshelün** | deep + ember + the Hardshell + of (-in / -ün, by harmony) | woman | `dipembar khaadshelun` |
+| **Khaipleem Khaadshelün** | high + flame + the Hardshell + of (-in / -ün, by harmony) | woman | `khaipleem khaadshelun` |
 | **Elhel Taagarin**<br>page: Ełel Taagarin | Ethel + the Tiger + of (-in / -ün, by harmony) | woman | `elhel taagarin` |
 | **Erite Taagarin** | Rita + the Tiger + of (-in / -ün, by harmony) | woman | `erite taagarin` |
 | **Edguarda Maabin** | Edward (Izani) + of (-in / -ün, by harmony) | noble, man | `edguarda maabin` |
@@ -112,13 +112,13 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Bettī Thandar**<br>page: Beṭṭī Thaṇḍar | Betty + thunder | woman | `betti thandar` |
-| **Karalāĩ Kale** | Caroline + clay | woman | `karalai kale` |
+| **Bettī Satorm**<br>page: Beṭṭī Satorm | Betty + storm | woman | `betti satorm` |
+| **Karalāĩ Wotar**<br>page: Karalāĩ Woṭar | Caroline + water | woman | `karalai wotar` |
 | **Wīrā Phalauar** | Vera + flower | woman | `wira phalauar` |
 | **Tiristã Sã**<br>page: Ṭirisṭã Sã | Tristan + sun (the final n a nasal) | man | `tirista sa` |
-| **Elã Philint**<br>page: Elã Philiṇṭ | Ellen + flint | woman | `ela philint` |
-| **Sar-Āirĩ Roj** | the honorific (from sir) + Irene + rose | noble, woman | `sarairi roj` |
-| **Jũ Dast Ghol Tiyar-āl**<br>page: Jũ Ḍasṭ Ghol Ṭiyar-āl | June + dust + the Golden Tears (a merchant house, canon) | merchant, woman | `ju dast ghol tiyaral` |
+| **Elã Riwar** | Ellen + river | woman | `ela riwar` |
+| **Sar-Āirĩ Wāit**<br>page: Sar-Āirĩ Wāiṭ | the honorific (from sir) + Irene + white | noble, woman | `sarairi wait` |
+| **Jũ Kale Ghol Tiyar-āl**<br>page: Jũ Kale Ghol Ṭiyar-āl | June + clay + the Golden Tears (a merchant house, canon) | merchant, woman | `ju kale ghol tiyaral` |
 | **Sar-Mishel Rishtowar-āl**<br>page: Sar-Miśel Rishtowar-āl | the honorific (from sir) + Michelle + of Rishtowar's line (canon: the Sultans) | royal, woman | `sarmishel rishtowaral` |
 
 ### Yuni (and the Geomancers) (Yuni speech; `yuni`)
@@ -127,12 +127,12 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 |---|---|---|---|
 | **Josho Holo** | Joshua + Hall | man | `josho holo` |
 | **Royo Masho** | Roy + Marsh | man | `royo masho` |
-| **Belli Brijo** | Belinda + Bridgewater | woman | `belli brijo` |
-| **Peli Smitho** | Pearl + Smith, clipped | woman | `peli smitho` |
-| **Trevvo Haumo** | Trevor + Holmes | man | `trevvo haumo` |
-| **Raichi Wodo Chippi** | Rachel + Ward + chippie: a carpenter | woman | `raichi wodo chippi` |
-| **Daffi of the Survo** | Daphne + the Survey family | noble, woman | `daffi of the survo` |
-| **Voyi of the Libbo** | Violet + the Library family | noble, woman | `voyi of the libbo` |
+| **Traici Brijo** | Tracy + Bridgewater | woman | `traici brijo` |
+| **Pollo Smitho** | Polly + Smith, clipped | woman | `pollo smitho` |
+| **Tauno Haumo** | Tony + Holmes | man | `tauno haumo` |
+| **Rauzzo Wodo Chippi** | Rose + Ward + chippie: a carpenter | woman | `rauzzo wodo chippi` |
+| **Daffo of the Survo** | Daphne + the Survey family | noble, woman | `daffo of the survo` |
+| **Voyo of the Libbo** | Violet + the Library family | noble, woman | `voyo of the libbo` |
 
 ### The Monks of History (the Historians' English; `historians`)
 
@@ -217,13 +217,13 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | Name | Built from | Who | Search as |
 |---|---|---|---|
 | **Shadusutron Hopini**<br>page: Şadusutron Hopini | shadow + strong + kopje + own, of (-nı / -ni, by harmony) |  | `shadusutron hopini` |
-| **Sıkaygıras Ashnı**<br>page: Sıkaygıras Aşnı | sky + grass + ash + own, of (-nı / -ni, by harmony) |  | `sikaygiras ashni` |
+| **Sıkaysit Ashnı**<br>page: Sıkaysit Aşnı | sky + seed + ash + own, of (-nı / -ni, by harmony) |  | `sikaysit ashni` |
 | **Vorum Fayırnı** | warm + fire + own, of (-nı / -ni, by harmony) |  | `vorum fayirni` |
-| **Sharksuton Hopini**<br>page: Şarksuton Hopini | shark + stone + kopje + own, of (-nı / -ni, by harmony) |  | `sharksuton hopini` |
-| **Ritolt Sansunnı** | reed + old + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `ritolt sansunni` |
-| **Hıravnsıkay Sansunnı** | crown + sky + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `hiravnsikay sansunni` |
+| **Velsuton Hopini** | whale + stone + kopje + own, of (-nı / -ni, by harmony) |  | `velsuton hopini` |
+| **Forunolt Sansunnı** | fern + old + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `forunolt sansunni` |
+| **Bılaksıkay Sansunnı** | black + sky + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `bilaksikay sansunni` |
 | **Kin Bırayt Ashnı**<br>page: Kin Bırayt Aşnı | a war leader (king) + bright + ash + own, of (-nı / -ni, by harmony) | chief,  | `kin birayt ashni` |
-| **Shif Mis Fayırnı**<br>page: Şif Mis Fayırnı | a headman Voth appoints (shiv) + mist + fire + own, of (-nı / -ni, by harmony) | headman,  | `shif mis fayirni` |
+| **Shif Vin Fayırnı**<br>page: Şif Vin Fayırnı | a headman Voth appoints (shiv) + wind + fire + own, of (-nı / -ni, by harmony) | headman,  | `shif vin fayirni` |
 
 ### Jimjam (Jamṭōkku; `jimjam`)
 
@@ -308,11 +308,11 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | Name | Built from | Who | Search as |
 |---|---|---|---|
 | **Beer Paayarken** | bear + the Fire (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `beer paayarken` |
-| **Sel-saan Lheekken** | shell + sand + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `selsaan lheekken` |
+| **Sel-duus Lheekken** | shell + dust + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `selduus lheekken` |
 | **Khoom-pïroos Lheekken** | home + frost + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `khoompiroos lheekken` |
 | **Nyuu-khaard Lheekken** | new + hard + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `nyuukhaard lheekken` |
 | **Nyuu Beerken** | new + the Bear (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `nyuu beerken` |
-| **Ört Lheekken** | earth + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `ort lheekken` |
+| **Kilee Lheekken** | clay + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `kilee lheekken` |
 | **Daark Lheekken** | dark + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `daark lheekken` |
 | **Khaay Chiip Daark Lheekken** | High Chief (canon) + dark + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) | chief,  | `khaay chiip daark lheekken` |
 
@@ -320,14 +320,14 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Sadaa** | shadow + -a: a woman | woman | `sadaa` |
-| **Rivorixa** | reef + queen | woman | `rivorixa` |
-| **Grimostarrorix sunos Vlintorix** | grim + star + king (from right): a man + son (of) + father: flint | man | `grimostarrorix sunos vlintorix` |
-| **Bulorixa** | bull + queen | woman | `bulorixa` |
+| **Darca** | dark + -a: a woman | woman | `darca` |
+| **Corlorixa** | coral + queen | woman | `corlorixa` |
+| **Sangostarrorix sunos Vlintorix** | song + star + king (from right): a man + son (of) + father: flint | man | `sangostarrorix sunos vlintorix` |
+| **Voxorixa** | fox + queen | woman | `voxorixa` |
 | **Starma** | storm + -a: a woman | woman | `starma` |
-| **Spirorix** | spear + king (from right): a man | man | `spirorix` |
-| **Ardorix** | hard + king (from right): a man | man | `ardorix` |
-| **Piita Sanda** | Peter (Dalab low) + sand + -a: a woman | vrivolci, woman | `piita sanda` |
+| **Sildorix** | shield + king (from right): a man | man | `sildorix` |
+| **Caldorix** | cold + king (from right): a man | man | `caldorix` |
+| **Piita Clea** | Peter (Dalab low) + clay + -a: a woman | vrivolci, woman | `piita clea` |
 
 ### The Eternal State (Eternian (Mã-wè); `eternian`)
 
@@ -424,13 +424,13 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Naid Llan Mamth** | night + clan + the Mammoth |  | `naid llan mamth` |
-| **Smog Fwl Llan Krag** | smoke + bull: a bull's strength + clan + Krag (a founding hero) |  | `smog fwl llan krag` |
-| **Ffair Lib Ddair Llan Krag** | fire + glyptodont: guarding + dire wolf: loyalty + clan + Krag (a founding hero) |  | `ffair lib ddair llan krag` |
-| **Llawd Ddair Llan Krag** | cloud + dire wolf: loyalty + clan + Krag (a founding hero) |  | `llawd ddair llan krag` |
-| **Wynd Llan Mamth** | wind + clan + the Mammoth |  | `wynd llan mamth` |
+| **Dwsg Llan Mamth** | dusk + clan + the Mammoth |  | `dwsg llan mamth` |
+| **Embr Fwl Llan Krag** | ember + bull: a bull's strength + clan + Krag (a founding hero) |  | `embr fwl llan krag` |
+| **Laid Lib Ddair Llan Krag** | light + glyptodont: guarding + dire wolf: loyalty + clan + Krag (a founding hero) |  | `laid lib ddair llan krag` |
+| **Sdar Ddair Llan Krag** | star + dire wolf: loyalty + clan + Krag (a founding hero) |  | `sdar ddair llan krag` |
+| **Ros Llan Mamth** | rose + clan + the Mammoth |  | `ros llan mamth` |
 | **Swifft Llan Dair** | swift + clan + the Wolf |  | `swifft llan dair` |
-| **Tri Hawrog Rainw** | tree + the Aurochs: kingship + woolly rhino: the charge | king,  | `tri hawrog rainw` |
+| **Rwd Hawrog Rainw** | root + the Aurochs: kingship + woolly rhino: the charge | king,  | `rwd hawrog rainw` |
 | **Hirw Kol Rainw Fer** | hero: the dead, carried + coal + woolly rhino: the charge + bear: boldness | hero,  | `hirw kol rainw fer` |
 
 ### Low-Ria (the Western Dynasty) (Rīwa-Tōka (Low-Ria); `lowria`)
@@ -556,10 +556,10 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 |---|---|---|---|
 | **Barādhar Bho, of the Violet Storm**<br>page: Barādar Bho, of the Violet Storm | brother (br- broken, th > d) + bow + the martial Order | man | `baradhar bho of the violet storm` |
 | **Barādhar Marsī, of the White Lily**<br>page: Barādar Marsī, of the White Lily | brother (br- broken, th > d) + mercy + the Order of mercy | man | `baradhar marsi of the white lily` |
+| **Barādhar Satorm, of the Violet Storm**<br>page: Barādar Satorm, of the Violet Storm | brother (br- broken, th > d) + storm + the martial Order | man | `baradhar satorm of the violet storm` |
+| **Barādhar Tarī, of the Viridian Thought**<br>page: Barādar Ṭarī, of the Viridian Thought | brother (br- broken, th > d) + tree + the Order of the tea and the mind | man | `baradhar tari of the viridian thought` |
+| **Sisatar Rīd, of the Viridian Thought**<br>page: Sisaṭar Rīḍ, of the Viridian Thought | sister (st broken) + reed + the Order of the tea and the mind | woman | `sisatar rid of the viridian thought` |
 | **Barādhar Thaṇdar, of the Violet Storm**<br>page: Barādar Thaṇḍar, of the Violet Storm | brother (br- broken, th > d) + thunder + the martial Order | man | `baradhar thandar of the violet storm` |
-| **Barādhar Phalauar, of the Viridian Thought**<br>page: Barādar Phalauar, of the Viridian Thought | brother (br- broken, th > d) + flower + the Order of the tea and the mind | man | `baradhar phalauar of the viridian thought` |
-| **Sisatar Wilo, of the Viridian Thought**<br>page: Sisaṭar Wilo, of the Viridian Thought | sister (st broken) + willow + the Order of the tea and the mind | woman | `sisatar wilo of the viridian thought` |
-| **Barādhar Mist, of the Azure Dream**<br>page: Barādar Misṭ, of the Azure Dream | brother (br- broken, th > d) + mist + the Order of sleep and water | man | `baradhar mist of the azure dream` |
 | **Sisatar Parl, of the Iridescent**<br>page: Sisaṭar Parl, of the Iridescent | sister (st broken) + pearl + the Order of colour | woman | `sisatar parl of the iridescent` |
 | **Sisatar Aro, of the Violet Storm**<br>page: Sisaṭar Aro, of the Violet Storm | sister (st broken) + arrow + the martial Order | woman | `sisatar aro of the violet storm` |
 

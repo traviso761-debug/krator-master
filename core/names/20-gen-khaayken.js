@@ -25,7 +25,6 @@ KNAMES.GEN["khaayken"] = {
     ["Sadoo", "shadow"],
     ["Paayar", "fire"],
     ["Pileem", "flame"],
-    ["Ember", "ember"],
     ["As", "ash"],
     ["Ïsmooq", "smoke"],
     ["Ïstoon", "stone"],

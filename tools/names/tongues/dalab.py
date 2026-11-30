@@ -3,7 +3,7 @@ Dalab tab, "How the low tongue drifted" and "Towns"; core/simulation/PROPOSAL-NA
 
 The low tongue (wear(r)), in order:
   1. th: t, d (thing > ting, this > dis); between vowels doubled, as creoles say bredda (Heather > Edda).
-  2. h lost (harvest > arves, Reedholm > Riidom).
+  2. h lost (harvest > arves, Reedholm > Riidom), except at the start of a word of one syllable (hand > han: the owner, 2026-11-30).
   3. s before a stop at the start of a word lost (stone > ton, star > tar, sky > kai).
   4. sh is s after a vowel or before a consonant (Ashfold > Asfol, fisher > fisa); at the start it stays (ship).
   5. v between vowels > b (haven > eben, river > riba, Oliver > Oliba).
@@ -37,7 +37,7 @@ a consonant); sh > s after a vowel but not at the start (the page has Asfol and 
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from tongue import tokens, given  # noqa: E402
+from tongue import tokens, given, syl  # noqa: E402
 
 ID = 'dalab'
 V = {'a': 'a', 'e': 'e', 'i': 'i', 'o': 'o', 'u': 'u', 'aa': 'a', 'ii': 'ii', 'uu': 'uu', 'ei': 'e', 'ai': 'ai', 'oi': 'oi',
@@ -81,6 +81,8 @@ def wear(r, high=None):
             out.append(s)
             continue
         if v == 'h':
+            if i == 0 and len(syl(r)) == 1:
+                out.append('h'); continue                        # the owner, 2026-11-30: a word of one syllable keeps its h (hand > han)
             continue
         if v == 's' and i == 0 and nxt and nxt[0] == 'C' and nxt[1] in 'ptk':
             continue                                             # stone > ton
@@ -112,6 +114,7 @@ VARIANTS = {'high_m': {'high': 'm'}, 'high_f': {'high': 'f'}}
 CANON = {}
 
 TABLE = [
+    ('hand', 'han', 'hand, page: a word of one syllable keeps its h (the owner, 2026-11-30)'),
     ('TiN', 'ting', 'thing, the page'), ('Dis', 'dis', 'this, the page'), ('Dem', 'dem', 'them, the page'),
     ('stoun', 'ton', 'stone, the page (written tone there, the English spelling; Tonbruk in the towns)'),
     ('staar', 'tar', 'star, the page'), ('skai', 'kai', 'sky, the page'), ('gould', 'gol', 'gold, the page'),

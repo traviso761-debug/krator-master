@@ -23,6 +23,12 @@ sys.path.insert(0, HERE)
 import tongue as T  # noqa: E402
 
 
+def plain(w):
+    """a form with every mark stripped, lower case: how it compares with its English source"""
+    import unicodedata
+    return ''.join(c for c in unicodedata.normalize('NFD', w) if unicodedata.category(c) != 'Mn').lower()
+
+
 def make(mod, out):
     opt = dict(mod.VARIANTS[out['variant']]) if out.get('variant') else {}
     post = out.get('post')
@@ -52,10 +58,12 @@ def make(mod, out):
             ex = out['extra'](meaning, kind) if out.get('extra') else None
             if out.get('extra') and ex is None:
                 continue
-            form = mod.wear(r, **opt)
+            form = canon.get(meaning) or mod.wear(r, **opt)
             form = post(form) if post else form
             if not form or form.lower() in seen:
                 continue
+            if plain(form) == meaning.lower() and meaning not in canon:
+                continue                    # the owner, 2026-11-30: a word that wore to its own English is dropped (names are kept)
             seen.add(form.lower()); rows.append([T.cap(form), meaning] + (['', ex] if ex else []))
     return rows
 
