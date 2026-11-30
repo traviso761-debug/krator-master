@@ -176,22 +176,49 @@ FURN({
   }
 });
 FURN({
-  key: 'fellgang_common_slogan_plate', name: 'Slogan plate', culture: 'fellgang', tier: 'common', type: 'art', setting: 'both',
+  key: 'fellgang_common_slogan_plate', name: 'Stencil clan-mark plate', culture: 'fellgang', tier: 'common', type: 'art', setting: 'both',
   rooms: ['hall', 'barracks', 'yard', 'street', 'living'], anchor: 'wall', clearance: { front: 0.4 },
-  materials: ['rustSteel', 'metal'], w: 1.3, d: 0.06, h: 0.7, variants: 2, variantNames: ['NO SKABS', 'T FELL IZ US'],
+  materials: ['rustSteel', 'metal'], w: 1.3, d: 0.06, h: 0.7, variants: 2, variantNames: ['barred-wheel mark', 'horned-chevron tally'],
   build: function (F) {
     const v = F.variant | 0;
     F.box(0, 0, -0.025, 1.3, 0.7, 0.02, 0, F.col('rust'), 'rust');
-    for (const [x, y] of [[-0.6, 0.62], [0.6, 0.62], [-0.6, 0.08], [0.6, 0.08], [0, 0.65]]) F.ball(x, y, -0.01, 0.02, F.col('bolt'), 'metal');
-    const white = F.css(F.col('paintWhite')), red = F.css(F.col('bloodRed')), soot = F.css(F.col('soot')), rust = F.css(F.col('rust'));
-    F.decal(0, 0.04, -0.012, 1.2, 0.62, 0, 'fellgang-slogan-' + v, function (g, W, H) {
+    F.box(0, 0.66, -0.018, 1.3, 0.04, 0.028, 0, F.col('scrapDark'), 'metal');
+    F.box(0, 0, -0.018, 1.3, 0.04, 0.028, 0, F.col('scrapDark'), 'metal');
+    for (const [x, y] of [[-0.6, 0.62], [0.6, 0.62], [-0.6, 0.08], [0.6, 0.08], [0, 0.65]]) F.ball(x, y, -0.008, 0.02, F.col('bolt'), 'metal');
+    const white = F.css(F.col('paintWhite')), red = F.css(F.col('bloodRed')), soot = F.css(F.col('soot')), rust = F.css(F.col('rust')), och = F.css(F.col('signOchre'));
+    F.decal(0, 0.05, -0.012, 1.2, 0.60, 0, 'fellgang-slogan-' + v, function (g, W, H) {
       const r = FK.paintRng(29 + v);
       g.fillStyle = rust; g.fillRect(0, 0, W, H);
       g.fillStyle = soot; for (let i = 0; i < 10; i++) g.fillRect(r() * W, r() * H, W * (0.04 + r() * 0.1), H * (0.02 + r() * 0.08));
-      g.fillStyle = v ? white : red; g.font = 'bold ' + Math.round(H * 0.32) + 'px sans-serif'; g.textAlign = 'center';
-      g.save(); g.translate(W / 2, H * 0.62); g.rotate(-0.06); g.fillText(v ? 'T FELL IZ US' : 'NO SKABS', 0, 0); g.restore();
-      g.fillStyle = white; g.font = 'bold ' + Math.round(H * 0.12) + 'px sans-serif'; g.fillText(v ? 'NOBGA BIGUN SEZ' : 'STRAK! STRAK!', W / 2, H * 0.9);
-      g.fillStyle = rust; for (let i = 0; i < 24; i++) g.fillRect(r() * W, r() * H, W * (0.005 + r() * 0.03), H * (0.01 + r() * 0.04));   /* half of it rusted through */
+      /* Canonical Tungang / Fellgang angular stencil runes, barred wheel & toll-slash tallies (zero English words!) */
+      g.strokeStyle = v ? och : red; g.lineWidth = Math.max(4, H * 0.055);
+      g.strokeRect(W * 0.04, H * 0.08, W * 0.92, H * 0.84);
+      const cx = W * 0.22, cy = H * 0.50, R = H * 0.28;
+      g.strokeStyle = v ? white : red; g.lineWidth = Math.max(4, H * 0.06);
+      g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(cx - R * 0.85, cy - R * 0.85); g.lineTo(cx + R * 0.85, cy + R * 0.85); g.stroke();
+      for (let s = 0; s < 4; s++) { const a = s * Math.PI / 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke(); }
+      /* Angular Tungang rune strokes across right field */
+      const runes = v ? [1, 3, 0, 2, 4, 1] : [2, 0, 4, 1, 3, 2];
+      g.strokeStyle = v ? white : och; g.lineWidth = Math.max(4, H * 0.052);
+      for (let i = 0; i < runes.length; i++) {
+        const rx = W * (0.40 + i * 0.09), ry = H * 0.20, rw = W * 0.065, rh = H * 0.34, k = runes[i];
+        g.beginPath();
+        if (k === 0) { g.moveTo(rx, ry + rh); g.lineTo(rx, ry); g.lineTo(rx + rw, ry + rh * 0.45); g.lineTo(rx, ry + rh * 0.65); }
+        else if (k === 1) { g.moveTo(rx, ry); g.lineTo(rx + rw, ry + rh); g.moveTo(rx + rw, ry); g.lineTo(rx, ry + rh); }
+        else if (k === 2) { g.moveTo(rx + rw * 0.5, ry); g.lineTo(rx + rw * 0.5, ry + rh); g.moveTo(rx, ry + rh * 0.28); g.lineTo(rx + rw, ry + rh * 0.12); g.moveTo(rx, ry + rh * 0.68); g.lineTo(rx + rw, ry + rh * 0.52); }
+        else if (k === 3) { g.moveTo(rx, ry + rh * 0.5); g.lineTo(rx + rw * 0.5, ry); g.lineTo(rx + rw, ry + rh * 0.5); g.lineTo(rx + rw * 0.5, ry + rh); g.closePath(); }
+        else { g.moveTo(rx, ry); g.lineTo(rx + rw, ry); g.lineTo(rx + rw * 0.3, ry + rh); g.moveTo(rx, ry + rh * 0.55); g.lineTo(rx + rw * 0.85, ry + rh * 0.55); }
+        g.stroke();
+      }
+      /* Five-bar gate tally strokes along bottom band */
+      g.strokeStyle = white; g.lineWidth = Math.max(3, H * 0.038);
+      for (let g0 = 0; g0 < 3; g0++) {
+        const bx = W * (0.42 + g0 * 0.18), by = H * 0.66, bh = H * 0.18;
+        for (let t = 0; t < 4; t++) { g.beginPath(); g.moveTo(bx + t * W * 0.028, by); g.lineTo(bx + t * W * 0.028, by + bh); g.stroke(); }
+        g.beginPath(); g.moveTo(bx - W * 0.01, by + bh * 0.82); g.lineTo(bx + W * 0.10, by + bh * 0.18); g.stroke();
+      }
+      g.fillStyle = rust; for (let i = 0; i < 18; i++) g.fillRect(r() * W, r() * H, W * (0.005 + r() * 0.025), H * (0.01 + r() * 0.035));
     }, 'rust');
   }
 });
@@ -338,7 +365,13 @@ FURN({
       g.fillStyle = red; g.beginPath(); g.arc(W / 2, H * 0.42, W * 0.32, 0, Math.PI * 2); g.fill();     /* a red sun, and a broken wheel on it */
       g.strokeStyle = soot; g.lineWidth = W * 0.04; g.beginPath(); g.arc(W / 2, H * 0.42, W * 0.22, 0.6, Math.PI * 2 - 0.3); g.stroke();
       for (let i = 0; i < 5; i++) { const a = i * 1.1 + 0.3; g.beginPath(); g.moveTo(W / 2, H * 0.42); g.lineTo(W / 2 + Math.cos(a) * W * 0.22, H * 0.42 + Math.sin(a) * W * 0.22); g.stroke(); }
-      g.fillStyle = white; g.font = 'bold ' + Math.round(H * 0.1) + 'px sans-serif'; g.textAlign = 'center'; g.fillText('WILDKAT', W / 2, H * 0.86);
+      /* Clan claw-slashes & Tungang chevron runes along lower field (zero English words!) */
+      g.strokeStyle = white; g.lineWidth = Math.max(4, W * 0.032);
+      for (let i = 0; i < 4; i++) {
+        const sx0 = W * (0.20 + i * 0.18), sy0 = H * 0.72;
+        g.beginPath(); g.moveTo(sx0, sy0); g.lineTo(sx0 + W * 0.06, sy0 + H * 0.17); g.lineTo(sx0 + W * 0.12, sy0 + H * 0.05); g.stroke();
+      }
+      g.fillStyle = red; g.fillRect(W * 0.12, H * 0.92, W * 0.76, H * 0.035);
     }, 'hide');
     F.ball(0, 2.85, 0, 0.11, F.col('bone'), 'bone');                                                    /* a skull on the spike */
     F.cone(0, 2.75, 0, 0.03, 0.25, 0, F.col('spike'), 'metal');

@@ -2,8 +2,9 @@
 
 Activate `.claude/skills/krator-props-and-furniture/SKILL.md` before authoring or editing `FURN({...})` entries, generic goods, or interior sets.
 
-1. **Wave 1/3 Sculpted Silhouette Bar (No `F.box` Soup)**:
-   - Every common/court piece must combine turned `F.lathe` profiles, curved `F.tube` legs/ribs/frames, articulated architectural joinery, hardware bosses, and `128 px/m` `F.decal` canonical script/dials (`0` English text), respecting `SPEC.md` origins/anchors with `0` coaxial or coplanar Z-fighting (`kits/catalog/verify.py --assert`).
+1. **Wave 1/3 Sculpted Silhouette Bar & Zero Untextured Surfaces (No `F.box` Soup)**:
+   - **Nothing may ever be untextured**: every `F.*` primitive MUST pass a valid `family` mapped in `kits/catalog/materials.json` (using `FAMILY_SPLITS` in `core/catalog/krator-furniture-core.js` where needed), and every `.glb` prop/setpiece must carry `TEXCOORD_0` + `TANGENT` + PBR `baseColor`/`normal`/`metallicRoughness` textures (never bare `COLOR_0` vertex color).
+   - Every common/court piece must combine turned `F.lathe` profiles, curved `F.tube` legs/ribs/frames, articulated architectural joinery, hardware bosses, and `128 px/m` `F.decal` canonical script/dials (`0` English text), respecting `SPEC.md` origins/anchors, `FURN_HEM = 1.1 m` wall-hanging clearance (`test-hems.js`), and `0` coaxial or coplanar Z-fighting (`kits/catalog/verify.py --assert`).
 2. **Cultural Material Laws & Modular Cargo**:
    - Enforce strict cultural material taboos (e.g. Kimr `0.00` metalness; Lizardmen/Zeijani zero ferrous iron). Keep bulk trade containers pan-cultural (`min_y = 0.000 m` in `godot/data/props/trade/`) with swappable `Socket_Emblem` / `Socket_Seal` / `Socket_Flourish` attachments rather than duplicating containers per town.
 3. **Zero Orphaned Assets**:

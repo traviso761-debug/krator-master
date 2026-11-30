@@ -1,9 +1,8 @@
-"""Merge per-culture Godot-native manifests into runtime overlay JSONs & `base_godot_native.gshapes.bin`."""
+"""Merge per-culture & legacy-module Godot-native v2 manifests into runtime overlay JSONs & `base_godot_native.gshapes.bin`."""
 from __future__ import annotations
 
 import base64
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -62,7 +61,7 @@ def main() -> None:
     if not manifests:
         raise SystemExit(f"No *_manifest.json files found in {OUT_MANIFEST_DIR}")
 
-    peoples: List[Dict[str, Any]] = []
+    peoples_by_id: Dict[str, Dict[str, Any]] = {}
     props_by_id: Dict[str, Dict[str, Any]] = {}
     male_by_id: Dict[str, Dict[str, Any]] = {}
     female_by_id: Dict[str, Dict[str, Any]] = {}
@@ -70,25 +69,30 @@ def main() -> None:
 
     for mp in manifests:
         data = json.loads(mp.read_text(encoding="utf-8"))
-        peoples.append(data["people"])
+        ppl = data.get("people")
+        if isinstance(ppl, dict) and ppl.get("id"):
+            peoples_by_id[str(ppl["id"])] = ppl
         for p in data.get("props", []):
             props_by_id[p["id"]] = p
         for it in data.get("male_items", []):
-            male_by_id[it["id"]] = it
+            it_clean = {k: v for k, v in it.items() if k != "_body"}
+            male_by_id[it_clean["id"]] = it_clean
         for it in data.get("female_items", []):
-            female_by_id[it["id"]] = it
+            it_clean = {k: v for k, v in it.items() if k != "_body"}
+            female_by_id[it_clean["id"]] = it_clean
         stats.append((
-            data["culture"],
+            str(data.get("module") or data["culture"]),
             int(data.get("male_count", 0)),
             int(data.get("female_count", 0)),
             int(data.get("prop_count", 0)),
+            float(data.get("avg_garment_kb", 0.0)),
             float(data.get("total_glb_mb", 0.0)),
             float(data.get("compile_seconds", 0.0)),
         ))
 
     # 1. Write `godot_native_peoples.json` & `godot_native_props.json`
     (GODOT_CHAR_DIR / "godot_native_peoples.json").write_text(
-        json.dumps({"peoples": peoples}, indent=1), encoding="utf-8", newline="\n"
+        json.dumps({"peoples": list(peoples_by_id.values())}, indent=1), encoding="utf-8", newline="\n"
     )
     (GODOT_CHAR_DIR / "godot_native_props.json").write_text(
         json.dumps({"props": list(props_by_id.values())}, indent=1), encoding="utf-8", newline="\n"
@@ -103,7 +107,6 @@ def main() -> None:
             encoding="utf-8",
             newline="\n",
         )
-        # Replicate exact merge order of `KCharNativeKits.merge_kit`
         merged_items = list(core_kit["items"])
         seen = {it["id"]: i for i, it in enumerate(merged_items)}
         for nit in nat_items:
@@ -114,13 +117,19 @@ def main() -> None:
                 merged_items.append(nit)
         n_targets = len(core_kit["morph"]["targets"])
         gsh_p = build_base_godot_native_gshapes(body_id, merged_items, n_targets)
-        print(f"  [{body_id}] kit_godot_native.json: +{len(nat_items)} items (merged total={len(merged_items)}), {gsh_p.name}={gsh_p.stat().st_size / 1024.0:.1f} KB")
+        print(f"  [{body_id}] kit_godot_native.json: +{len(nat_items)} v2 items (merged total={len(merged_items)}), {gsh_p.name}={gsh_p.stat().st_size / 1024.0:.1f} KB")
 
     dt = time.perf_counter() - t0
-    print("\n=== Godot-Native Character Kit Overlay Summary ===")
-    for cult, nm, nf, np_c, mb, sec in stats:
-        print(f"  - {cult:<12}: {nm:>3}M + {nf:>3}F = {nm + nf:>3} garments, {np_c:>2} props | {mb:>6.2f} MiB | {sec:>6.2f}s")
-    print(f"Overlay merge & base_godot_native.gshapes.bin completed in {dt:.2f}s (0 core/charactermodels files touched!)")
+    print("\n=== Godot-Native v2 Character Kit Overlay Summary ===")
+    tot_m = tot_f = tot_p = 0
+    tot_mb = 0.0
+    for mod_nm, nm, nf, np_c, avg_kb, mb, sec in stats:
+        tot_m += nm
+        tot_f += nf
+        tot_p += np_c
+        tot_mb += mb
+        print(f"  - {mod_nm:<22}: {nm:>3}M + {nf:>3}F = {nm + nf:>3} garments (avg {avg_kb:>5.1f} KB), {np_c:>2} props | {mb:>6.2f} MiB | {sec:>6.2f}s")
+    print(f"  TOTAL: {tot_m + tot_f} garments + {tot_p} props ({tot_mb:.2f} MiB) | Merge completed in {dt:.2f}s (0 core/charactermodels files touched!)")
 
 
 if __name__ == "__main__":

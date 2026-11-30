@@ -1,0 +1,515 @@
+{
+  "about": "Additive Yonni Spear-Queens (Sfira-Kandetae) 1K PBR Meshy Arsenal Manifest (16 items).",
+  "culture": "yonni_arms",
+  "compile_seconds": 15.82,
+  "prop_count": 16,
+  "total_glb_mb": 9.291,
+  "props": [
+    {
+      "id": "msh_yonni_hook_glaive",
+      "label": "Yonni Celestial Star-and-Emerald Hook Glaive",
+      "name": "Yonni Celestial Star-and-Emerald Hook Glaive",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_yonni_hook_glaive.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_hook_gla.glb",
+      "godot_native": true,
+      "subkind": "polearm",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.654,
+        0.0
+      ],
+      "blade": [
+        0.734,
+        1.306
+      ]
+    },
+    {
+      "id": "msh_yonni_trident",
+      "label": "Yonni Sfira-Kandetae Three-Tined Emerald Trident",
+      "name": "Yonni Sfira-Kandetae Three-Tined Emerald Trident",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_yonni_trident.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_trident.glb",
+      "godot_native": true,
+      "subkind": "polearm",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.654,
+        0.0
+      ],
+      "blade": [
+        0.734,
+        1.306
+      ]
+    },
+    {
+      "id": "msh_yonni_spike_spear",
+      "label": "Yonni Scoured-Hills Armor-Piercing Spike Spear",
+      "name": "Yonni Scoured-Hills Armor-Piercing Spike Spear",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_yonni_spike_spear.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_spike_sp.glb",
+      "godot_native": true,
+      "subkind": "polearm",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.647,
+        0.0
+      ],
+      "blade": [
+        0.727,
+        1.293
+      ]
+    },
+    {
+      "id": "msh_yonni_crescent_spear",
+      "label": "Yonni Starry-Moon Crescent Glaive Spear",
+      "name": "Yonni Starry-Moon Crescent Glaive Spear",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_yonni_crescent_spear.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_crescent.glb",
+      "godot_native": true,
+      "subkind": "polearm",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.647,
+        0.0
+      ],
+      "blade": [
+        0.727,
+        1.293
+      ]
+    },
+    {
+      "id": "msh_yonni_leaf_spear",
+      "label": "Yonni Twin-Born Broad Leaf Spear",
+      "name": "Yonni Twin-Born Broad Leaf Spear",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_yonni_leaf_spear.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_leaf_spe.glb",
+      "godot_native": true,
+      "subkind": "polearm",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.647,
+        0.0
+      ],
+      "blade": [
+        0.727,
+        1.293
+      ],
+      "tassel": {
+        "node": "Tassel_0",
+        "tip": "Tassel_0_tip",
+        "l1": 0.13,
+        "l2": 0.195
+      }
+    },
+    {
+      "id": "msh_yonni_staff",
+      "label": "Yonni Twin-Emerald & Crimson-Ribbon Martial Staff",
+      "name": "Yonni Twin-Emerald & Crimson-Ribbon Martial Staff",
+      "hand": "R",
+      "kind": "staff",
+      "glb": "pieces/props/msh_yonni_staff.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_staff.glb",
+      "godot_native": true,
+      "subkind": "polearm",
+      "support": [
+        0.0,
+        0.24,
+        0.0,
+        0.0,
+        0.68,
+        0.0
+      ],
+      "blade": [
+        0.768,
+        1.075
+      ]
+    },
+    {
+      "id": "msh_yonni_curved_sabre",
+      "label": "Yonni Sun-Guard Emerald Curved Sabre",
+      "name": "Yonni Sun-Guard Emerald Curved Sabre",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/msh_yonni_curved_sabre.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_curved_s.glb",
+      "godot_native": true,
+      "sheath": "msh_yonni_scabbard",
+      "support": [
+        0.0,
+        -0.09,
+        0.0,
+        0.0,
+        -0.09,
+        0.0
+      ],
+      "blade": [
+        0.091,
+        0.766
+      ]
+    },
+    {
+      "id": "msh_yonni_scabbard",
+      "label": "Yonni Solar-Burst & Starry-Cobalt Sabre Scabbard",
+      "name": "Yonni Solar-Burst & Starry-Cobalt Sabre Scabbard",
+      "hand": "L",
+      "kind": "sheath",
+      "glb": "pieces/props/msh_yonni_scabbard.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_scabbard.glb",
+      "godot_native": true,
+      "for_weapon": "msh_yonni_curved_sabre"
+    },
+    {
+      "id": "msh_yonni_dagger",
+      "label": "Yonni Ruby-Hilt Twin-Born Sidearm Dagger",
+      "name": "Yonni Ruby-Hilt Twin-Born Sidearm Dagger",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/msh_yonni_dagger.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_dagger.glb",
+      "godot_native": true,
+      "subkind": "dagger",
+      "blade": [
+        0.068,
+        0.378
+      ]
+    },
+    {
+      "id": "msh_yonni_chakram",
+      "label": "Yonni Four-Ruby Celestial Wave War Chakram",
+      "name": "Yonni Four-Ruby Celestial Wave War Chakram",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/msh_yonni_chakram.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_chakram.glb",
+      "godot_native": true,
+      "subkind": "chakram",
+      "blade": [
+        0.05,
+        0.339
+      ]
+    },
+    {
+      "id": "msh_yonni_bow",
+      "label": "Yonni Emerald-Riser Celestial Recurve Bow",
+      "name": "Yonni Emerald-Riser Celestial Recurve Bow",
+      "hand": "L",
+      "kind": "bow",
+      "glb": "pieces/props/msh_yonni_bow.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_bow.glb",
+      "godot_native": true,
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.636,
+        -0.174,
+        0.0,
+        -0.636,
+        -0.174
+      ],
+      "arrow": "arrow"
+    },
+    {
+      "id": "msh_yonni_tower_shield",
+      "label": "Yonni Crimson-Sun & Star-Wave Scutum Tower Shield",
+      "name": "Yonni Crimson-Sun & Star-Wave Scutum Tower Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_yonni_tower_shield.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_tower_sh.glb",
+      "godot_native": true,
+      "low_turn": 90
+    },
+    {
+      "id": "msh_yonni_buckler_shield",
+      "label": "Yonni Eight-Rayed Compass-Star Buckler",
+      "name": "Yonni Eight-Rayed Compass-Star Buckler",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_yonni_buckler_shield.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_buckler_.glb",
+      "godot_native": true,
+      "low_turn": 90
+    },
+    {
+      "id": "msh_yonni_rectangular_shield",
+      "label": "Yonni Rising-Sun & Sea-Wave Rectangular Parrying Shield",
+      "name": "Yonni Rising-Sun & Sea-Wave Rectangular Parrying Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_yonni_rectangular_shield.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_rectangu.glb",
+      "godot_native": true,
+      "low_turn": 90
+    },
+    {
+      "id": "msh_yonni_oval_shield",
+      "label": "Yonni Solar-Eclipse & Star-Wave Vesica Oval Shield",
+      "name": "Yonni Solar-Eclipse & Star-Wave Vesica Oval Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_yonni_oval_shield.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_oval_shi.glb",
+      "godot_native": true,
+      "low_turn": 90
+    },
+    {
+      "id": "msh_yonni_round_shield",
+      "label": "Yonni Sixteen-Rayed Sun-Boss Round Shield",
+      "name": "Yonni Sixteen-Rayed Sun-Boss Round Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_yonni_round_shield.glb",
+      "grip": "fist",
+      "people": "yonni",
+      "culture_label": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "subset": "Yonni Spear-Queen Celestial Panoply",
+      "src": "spear_queens_round_sh.glb",
+      "godot_native": true,
+      "low_turn": 90
+    }
+  ],
+  "suggested_peoples_bindings": {
+    "yonni": {
+      "name": "Yonni Spear-Queens (Sfira-Kandetae)",
+      "female_dimorphism_scale": 1.1,
+      "male_dimorphism_scale": 0.92,
+      "tier_holds_female": {
+        "spear_queen_phalanx": {
+          "R": "msh_yonni_spike_spear",
+          "L": "msh_yonni_tower_shield"
+        },
+        "twin_born_halberdier": {
+          "R": "msh_yonni_hook_glaive",
+          "both": true
+        },
+        "crescent_moon_warden": {
+          "R": "msh_yonni_crescent_spear",
+          "both": true
+        },
+        "trident_reef_champion": {
+          "R": "msh_yonni_trident",
+          "L": "msh_yonni_oval_shield"
+        },
+        "leaf_spear_captain": {
+          "R": "msh_yonni_leaf_spear",
+          "L": "msh_yonni_round_shield"
+        },
+        "solar_sabre_matriarch": {
+          "R": "msh_yonni_curved_sabre",
+          "L": "msh_yonni_buckler_shield"
+        },
+        "chakram_skirmisher": {
+          "R": "msh_yonni_chakram",
+          "L": "msh_yonni_rectangular_shield"
+        },
+        "scoured_hills_dagger_scout": {
+          "R": "msh_yonni_dagger",
+          "L": "msh_yonni_buckler_shield"
+        },
+        "sfira_temple_lector": {
+          "R": "msh_yonni_staff",
+          "both": true
+        },
+        "celestial_bow_huntress": {
+          "L": "msh_yonni_bow"
+        }
+      }
+    }
+  },
+  "suggested_combat_links_fighters": [
+    {
+      "id": "yonni_twin_spear_queen",
+      "label": "Yonni Sfira-Kandetae Leaf-Spear Queen",
+      "short": "Spear-Queen",
+      "style": "polearm",
+      "hold": {
+        "R": "msh_yonni_leaf_spear",
+        "L": "msh_yonni_tower_shield"
+      },
+      "people": "yonni",
+      "body": "mpfb_female",
+      "scale": 1.1,
+      "stats": {
+        "melee_atk": 74,
+        "melee_def": 72,
+        "martial_arts": 48,
+        "dodge": 54,
+        "toughness": 72,
+        "strength": 72,
+        "dexterity": 68
+      }
+    },
+    {
+      "id": "yonni_crescent_glaive_sister",
+      "label": "Yonni Crescent-Moon Glaive Vanguard",
+      "short": "Crescent Sister",
+      "style": "polearm",
+      "hold": {
+        "R": "msh_yonni_crescent_spear",
+        "both": true
+      },
+      "people": "yonni",
+      "body": "mpfb_female",
+      "scale": 1.1,
+      "stats": {
+        "melee_atk": 76,
+        "melee_def": 66,
+        "martial_arts": 46,
+        "dodge": 58,
+        "toughness": 68,
+        "strength": 74,
+        "dexterity": 70
+      }
+    },
+    {
+      "id": "yonni_solar_sabre_duelist",
+      "label": "Yonni Sun-Guard Sabre & Buckler Champion",
+      "short": "Yonni Sabre",
+      "style": "sword",
+      "hold": {
+        "R": "msh_yonni_curved_sabre",
+        "L": "msh_yonni_buckler_shield"
+      },
+      "people": "yonni",
+      "body": "mpfb_female",
+      "scale": 1.1,
+      "stats": {
+        "melee_atk": 72,
+        "melee_def": 70,
+        "martial_arts": 50,
+        "dodge": 62,
+        "toughness": 66,
+        "strength": 66,
+        "dexterity": 74
+      }
+    },
+    {
+      "id": "yonni_chakram_dancer",
+      "label": "Yonni Four-Ruby Chakram & Wave-Shield Skirmisher",
+      "short": "Chakram Sister",
+      "style": "sword",
+      "hold": {
+        "R": "msh_yonni_chakram",
+        "L": "msh_yonni_rectangular_shield"
+      },
+      "people": "yonni",
+      "body": "mpfb_female",
+      "scale": 1.1,
+      "stats": {
+        "melee_atk": 68,
+        "melee_def": 66,
+        "martial_arts": 56,
+        "dodge": 70,
+        "toughness": 62,
+        "strength": 64,
+        "dexterity": 78
+      }
+    },
+    {
+      "id": "yonni_emerald_bow_huntress",
+      "label": "Yonni Scoured-Hills Recurve Bow Huntress",
+      "short": "Yonni Huntress",
+      "style": "ranged",
+      "hold": {
+        "L": "msh_yonni_bow"
+      },
+      "people": "yonni",
+      "body": "mpfb_female",
+      "scale": 1.1,
+      "stats": {
+        "melee_atk": 54,
+        "melee_def": 52,
+        "martial_arts": 44,
+        "dodge": 66,
+        "toughness": 60,
+        "strength": 64,
+        "dexterity": 80
+      }
+    }
+  ]
+}

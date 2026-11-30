@@ -23,58 +23,96 @@ FURN_CULTURE('pylon', { name: 'Pylon', pack: 'iziz', influences: 'neo-Ancient mo
 FURN({
   key: 'pylon_common_banquette', name: 'Leather banquette', culture: 'pylon', tier: 'common', type: 'bench', setting: 'indoor',
   rooms: ['living', 'hall', 'tavern', 'antechamber'], anchor: 'wall', clearance: { front: 0.8 },
-  materials: ['stone', 'cloth'],
+  materials: ['stone', 'leather', 'metal'],
   w: 2.4, d: 0.75, h: 0.85, variants: 1,
   build: function (F) {
-    const conc = F.col('concrete'), lea = F.col('orangeLeather');
-    F.box(0, 0, 0, 2.4, 0.3, 0.75, 0, conc, 'stone');                                   /* the concrete plinth */
-    F.box(0, 0.3, 0.04, 2.36, 0.14, 0.62, 0, lea, 'cloth');                             /* the seat cushion */
-    F.box(0, 0.3, -0.3, 2.36, 0.55, 0.15, 0, F.shade(lea, -0.08), 'cloth');             /* the back, against the wall */
-    for (const s of [-1, 1]) F.box(s * 1.15, 0.3, 0, 0.1, 0.28, 0.72, 0, conc, 'stone'); /* the plinth's cheeks */
+    const conc = F.col('concrete'), lea = F.col('orangeLeather'), gun = F.col('gunmetal');
+    F.box(0, 0, -0.03, 2.34, 0.08, 0.68, 0, F.shade(conc, -0.12), 'stone');                /* recessed concrete toe-kick */
+    F.box(0, 0.08, 0, 2.4, 0.22, 0.75, 0, conc, 'stone');                                 /* board-formed concrete plinth */
+    F.box(0, 0.295, 0.365, 2.4, 0.02, 0.025, 0, gun, 'metal');                            /* gunmetal edge reveal */
+    for (let i = 0; i < 3; i++) {
+      const cx = -0.74 + i * 0.74;
+      F.pillow(cx, 0.365, 0.05, 0.72, 0.13, 0.60, 0, lea, 'leather', { side: 0.5 });     /* 3 tufted leather seat cushions */
+      F.pillow(cx, 0.59, -0.29, 0.72, 0.46, 0.14, 0, F.shade(lea, -0.08), 'leather', { side: 0.55 });
+    }
+    F.box(0, 0.30, -0.355, 2.4, 0.55, 0.04, 0, conc, 'stone');                            /* concrete wall spine */
+    for (const s of [-1, 1]) {
+      F.box(s * 1.15, 0.30, 0, 0.10, 0.28, 0.73, 0, conc, 'stone');                       /* plinth cheeks */
+      F.bolster(s * 1.03, 0.47, 0.04, 0.54, 0.065, 0, F.shade(lea, -0.05), 'leather');    /* leather arm bolsters */
+    }
   }
 });
 
 FURN({
   key: 'pylon_common_hearth_block', name: 'Orange hearth block', culture: 'pylon', tier: 'common', type: 'stove', setting: 'indoor',
   rooms: ['living', 'hall', 'kitchen'], anchor: 'wall', clearance: { front: 1.0 },
-  materials: ['stone', 'emissive'],
+  materials: ['stone', 'timber', 'metal', 'emissive'],
   w: 1.8, d: 0.92, h: 1.5, variants: 1,
   build: function (F) {
-    const ren = F.col('orangeRender'), dark = F.col('walnutDark');
-    F.box(0, 0, -0.11, 1.6, 1.5, 0.7, 0, ren, 'stone');                                     /* the rendered block */
-    F.box(0, 0.25, 0.19, 0.9, 0.6, 0.12, 0, F.shade(dark, -0.4), 'stone');               /* the firebox mouth */
-    F.box(0, 0.25, 0.25, 0.7, 0.12, 0.05, 0, F.col('ember'), 'glow');                   /* the embers */
-    F.box(0, 0, 0.31, 1.8, 0.12, 0.3, 0, F.col('concrete'), 'stone');                   /* the hearth slab */
+    const ren = F.col('orangeRender'), dark = F.col('walnutDark'), conc = F.col('concrete'), gun = F.col('gunmetal');
+    F.box(0, 0, 0.28, 1.80, 0.12, 0.36, 0, conc, 'stone');                                /* cantilevered concrete hearth slab */
+    F.box(0, 0, -0.11, 1.60, 1.44, 0.70, 0, ren, 'stone');                                /* rendered chimney breast */
+    F.box(0, 1.44, -0.09, 1.68, 0.06, 0.74, 0, F.col('walnut'), 'wood');                  /* walnut top cornice */
+    F.box(0, 0.96, 0.25, 1.48, 0.06, 0.14, 0, F.col('walnut'), 'wood');                   /* walnut mantel shelf */
+    F.box(0, 0.14, 0.18, 0.96, 0.68, 0.14, 0, gun, 'metal');                              /* gunmetal firebox surround */
+    F.box(0, 0.18, 0.14, 0.82, 0.58, 0.16, 0, F.shade(dark, -0.45), 'stone');             /* recessed dark firebox */
+    for (const gx of [-0.26, -0.09, 0.09, 0.26]) F.rod(gx, 0.20, 0.22, gx, 0.30, 0.22, 0.012, gun, 'metal');
+    F.rod(-0.24, 0.26, 0.16, 0.24, 0.30, 0.18, 0.042, dark, 'wood');                      /* split walnut hearth logs */
+    F.rod(0.22, 0.26, 0.19, -0.20, 0.33, 0.15, 0.038, dark, 'wood');
+    F.pillow(0, 0.22, 0.17, 0.58, 0.07, 0.14, 0, F.col('ember'), 'glow');                 /* glowing ember bed */
+    for (const [fx, fh] of [[-0.14, 0.20], [0.02, 0.26], [0.15, 0.18]]) F.cone(fx, 0.28, 0.17, 0.065, fh, 0, F.col('flame'), 'glow');
+    const org = F.css(ren), wht = F.css(F.col('renderWhite')), gcss = F.css(gun);
+    F.decal(0, 1.08, 0.244, 1.24, 0.26, 0, 'pylon-hearth-frieze', function (g, W, H) {
+      g.fillStyle = org; g.fillRect(0, 0, W, H);
+      g.strokeStyle = wht; g.lineWidth = 3; g.strokeRect(6, 6, W - 12, H - 12);
+      g.fillStyle = gcss;
+      for (let i = 0; i < 7; i++) { const x = W * (0.12 + i * 0.126); g.fillRect(x - 6, H * 0.34, 12, H * 0.32); }
+    }, 'stone');
+    F.lamp(0, 0.42, 0.34, 0.65, 5);
   }
 });
 
 FURN({
   key: 'pylon_court_platform_bed', name: 'Walnut platform bed', culture: 'pylon', tier: 'court', type: 'bed', setting: 'indoor',
   rooms: ['bedroom'], anchor: 'wall', clearance: { front: 0.9, left: 0.5, right: 0.5 },
-  materials: ['timber', 'stone', 'cloth'],
+  materials: ['timber', 'stone', 'cloth', 'leather', 'bronze'],
   w: 2.0, d: 2.3, h: 1.2, variants: 1,
   build: function (F) {
-    const wal = F.col('walnut');
-    F.box(0, 0, 0.05, 1.8, 0.18, 2.1, 0, F.col('concrete'), 'stone');                   /* the concrete plinth */
-    F.box(0, 0.18, 0.05, 2.0, 0.12, 2.2, 0, wal, 'wood');                               /* the walnut platform */
-    F.box(0, 0.3, 0.1, 1.8, 0.2, 2.0, 0, F.col('linenWhite'), 'cloth');                  /* the mattress */
-    F.box(0, 0.5, 0.55, 1.8, 0.04, 0.9, 0, F.col('orangeLeather'), 'cloth');            /* the throw */
-    F.box(0, 0, -1.1, 2.0, 1.2, 0.08, 0, F.shade(wal, -0.1), 'wood');                   /* the walnut headboard wall */
-    for (const s of [-1, 1]) F.blob(s * 0.45, 0.6, -0.8, 0.28, 0.1, 0, F.col('linenWhite'), 'cloth');
+    const wal = F.col('walnut'), dk = F.col('walnutDark');
+    F.box(0, 0, 0.05, 1.76, 0.18, 2.06, 0, F.col('concrete'), 'stone');                   /* recessed concrete plinth */
+    F.box(0, 0.18, 0.05, 2.0, 0.12, 2.20, 0, wal, 'wood');                                /* cantilevered walnut platform */
+    for (const sx of [-1, 1]) F.box(sx * 0.985, 0.22, 0.05, 0.02, 0.04, 2.16, 0, F.col('brassTag'), 'bronze');
+    F.pillow(0, 0.40, 0.09, 1.78, 0.22, 1.98, 0, F.col('linenWhite'), 'cloth', { side: 0.55 });
+    F.pillow(0, 0.525, 0.52, 1.80, 0.06, 0.92, 0, F.col('orangeLeather'), 'leather', { side: 0.5 });
+    F.box(0, 0, -1.10, 2.0, 1.20, 0.08, 0, dk, 'wood');                                   /* walnut headboard wall */
+    for (let i = 0; i < 9; i++) F.box(-0.84 + i * 0.21, 0.32, -1.05, 0.12, 0.82, 0.025, 0, wal, 'wood');
+    for (const s of [-1, 1]) {
+      F.pillow(s * 0.44, 0.57, -0.74, 0.64, 0.14, 0.36, 0, F.col('linenWhite'), 'cloth');
+      F.bolster(s * 0.44, 0.56, -0.48, 0.56, 0.075, F.TAU / 4, F.col('orangeLeather'), 'leather');
+    }
   }
 });
 
 FURN({
   key: 'pylon_common_niche_planter', name: 'Niche planter', culture: 'pylon', tier: 'common', type: 'vessel', setting: 'indoor',
   rooms: ['living', 'hall', 'antechamber', 'court'], anchor: 'wall', clearance: { front: 0.4 },
-  materials: ['stone', 'foliage'],
+  materials: ['stone', 'terracotta', 'foliage', 'timber'],
   w: 0.7, d: 0.45, h: 1.8, variants: 1,
   build: function (F) {
     const conc = F.col('concrete'), ren = F.col('orangeRender');
-    F.box(0, 0, 0, 0.7, 1.8, 0.45, 0, conc, 'stone');                                   /* the concrete pier */
-    F.box(0, 0.25, 0.12, 0.5, 1.3, 0.24, 0, ren, 'stone');                              /* the orange-lined niche */
-    F.box(0, 0.25, 0.12, 0.44, 0.3, 0.2, 0, F.col('soil'), 'stone');                    /* the soil */
-    for (let i = 0; i < 3; i++) F.blob(-0.1 + i * 0.1, 0.65 + i * 0.12, 0.14, 0.14, 0.12, 0, F.col('leafGreen'), 'plant');
+    F.box(0, 0, -0.14, 0.70, 1.80, 0.17, 0, conc, 'stone');                               /* rear pier spine */
+    for (const sx of [-0.29, 0.29]) F.box(sx, 0, 0.04, 0.12, 1.80, 0.37, 0, conc, 'stone');
+    F.box(0, 0, 0.04, 0.46, 0.28, 0.37, 0, conc, 'stone');                                /* lower niche sill */
+    F.box(0, 1.58, 0.04, 0.46, 0.22, 0.37, 0, conc, 'stone');                             /* upper niche lintel */
+    F.box(0, 0.28, -0.04, 0.46, 1.30, 0.04, 0, ren, 'stone');                             /* orange-lined niche back */
+    F.box(0, 0.28, 0.05, 0.48, 0.035, 0.36, 0, F.col('walnut'), 'wood');                  /* walnut sill board */
+    F.lathe(0, 0.315, 0.06, [[0.09, 0], [0.15, 0.14], [0.16, 0.28], [0.14, 0.32]], 0, F.col('orangeLeather'), 'terracotta', { nu: 14 });
+    F.cyl(0, 0.61, 0.06, 0.13, 0.025, 0, F.col('soil'), 'stone');
+    for (const [dx, dz, hy] of [[-0.08, 0.03, 1.12], [0.07, 0.08, 1.28], [-0.02, -0.02, 1.40]]) {
+      F.tube([[0, 0.62, 0.06], [dx * 0.6, 0.86, 0.06 + dz * 0.5], [dx, hy, 0.06 + dz]], 0.012, F.col('walnutDark'), 'wood', { seg: 6 });
+      F.ell(dx, hy + 0.04, 0.06 + dz, 0.11, 0.07, 0.09, dx * 2, F.col('leafGreen'), 'plant');
+      F.ell(dx * 0.7, hy - 0.14, 0.06 + dz * 0.7, 0.09, 0.055, 0.08, -dx * 2, F.shade(F.col('leafGreen'), -0.1), 'plant');
+    }
   }
 });
 
