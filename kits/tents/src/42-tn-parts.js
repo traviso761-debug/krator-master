@@ -84,8 +84,9 @@ function tnFinial(x,y,z){const F=TN_CUR.dress.finial||{kind:'none'};if(F.kind===
  else if(F.kind==='spear'){sph(k,x,y+.05,z,.05,c,1,8);cone(k,x,y+.09,z,.045,.32,c,6);}
  else if(F.kind==='horns'){for(const s of [-1,1])beam(k,[x,y+.02,z],[x+s*.16,y+.22,z+.03],.035,c,true,5,.012),beam(k,[x+s*.16,y+.22,z+.03],[x+s*.1,y+.36,z+.02],.022,c,true,5,.008);}}
 function tnPennant(x,y,z,len){const D=TN_CUR.dress;if(!D.emblem)return;const k='emb_'+D.key;if(!MAT[k])return;len=len==null?.9:len;const tl=TILE[k]==null?1:TILE[k];
+ const pCol=MAT[k].map?0xffffff:parseInt(String(D.field||'#c8b48a').replace('#',''),16);
  beam(TN_CUR.poleKey,[x,y-.6,z],[x,y+.08,z],.025,TN_CUR.poleCol,true,6);
- withCloth(clothFlag(len),()=>W(x,y,z,0,()=>psurf(k,(u,v)=>[u*len,-v*len*.6*(1-u*.4),0],6,3,0xffffff,{uvf:(u,v)=>[u*tl,(1-v)*tl]})));}
+ withCloth(clothFlag(len),()=>W(x,y,z,0,()=>psurf(k,(u,v)=>[u*len,-v*len*.6*(1-u*.4),0],6,3,pCol,{uvf:(u,v)=>[u*tl,(1-v)*tl]})));}
 function tnFloorOf(){const F=TN_CUR.dress.floor||{key:'earth'};return {key:F.key,col:F.col==null?null:tnWorn(F.col,TN_CUR.wear==='new'?'new':'worn')};}
 /* a scalloped valance in the dress's colours (or none), along a polyline */
 function tnValance(pts,drop,per){const V=TN_CUR.dress.valance;if(!V)return;tkValance(pts,drop,'flag',tnWorn(tnPick(V.cols,TN_CUR.seed,7),TN_CUR.wear),{per:per==null?1.6:per,tassels:V.tassels});}

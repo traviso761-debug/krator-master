@@ -1222,6 +1222,249 @@
    "specular": 0.2,
    "mapOnly": true,
    "size": 256
+  },
+  "terracotta": {
+   "lib": "ceramic.terracotta",
+   "scale": [0.35, 0.35],
+   "tint": {"keep": 0.15, "mean": 0.56},
+   "roughLift": 0.3,
+   "specular": 0.25,
+   "mapOnly": true,
+   "size": 256
+  },
+  "leather": {
+   "lib": "leather.cuir_bouilli",
+   "scale": [0.35, 0.35],
+   "tint": {"keep": 0.1, "mean": 0.55},
+   "roughLift": 0.25,
+   "specular": 0.35,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fur": {
+   "lib": "fur.wolf",
+   "scale": [0.32, 0.32],
+   "tint": {"keep": 0.15, "mean": 0.56},
+   "roughLift": 0.4,
+   "specular": 0.15,
+   "mapOnly": true,
+   "size": 256
+  },
+  "antler": {
+   "lib": "bone.antler",
+   "scale": [0.28, 0.28],
+   "tint": {"keep": 0.2, "mean": 0.62},
+   "roughLift": 0.3,
+   "specular": 0.25,
+   "mapOnly": true,
+   "size": 256
+  },
+  "roof": {
+   "lib": "roof.clay_roof_tiles",
+   "scale": [0.65, 0.65],
+   "tint": {"keep": 0.15, "mean": 0.56},
+   "roughLift": 0.3,
+   "specular": 0.25,
+   "mapOnly": true,
+   "size": 256
+  },
+  "dome": {
+   "lib": "plaster.white_stucco_02",
+   "scale": [0.8, 0.8],
+   "tint": {"keep": 0.1, "mean": 0.72},
+   "roughLift": 0.25,
+   "specular": 0.25,
+   "mapOnly": true,
+   "size": 256
+  },
+  "courtMarquetry": {
+   "lib": "patterns/court/marquetry",
+   "scale": [0.45, 0.45],
+   "tint": {"keep": 0.35, "mean": 0.55},
+   "roughLift": 0.15,
+   "specular": 0.45,
+   "mapOnly": true,
+   "size": 256
+  },
+  "courtBrocade": {
+   "lib": "patterns/court/brocade",
+   "scale": [0.42, 0.42],
+   "tint": {"keep": 0.35, "mean": 0.58},
+   "roughLift": 0.25,
+   "specular": 0.35,
+   "mapOnly": true,
+   "size": 256
+  },
+  "courtVelvet": {
+   "lib": "cloth.velvet.cut",
+   "scale": [0.32, 0.32],
+   "tint": {"keep": 0.1, "mean": 0.56},
+   "roughLift": 0.3,
+   "specular": 0.25,
+   "mapOnly": true,
+   "size": 256
+  },
+  "courtGilt": {
+   "lib": "patterns/court/frame-gilt",
+   "scale": [0.35, 0.35],
+   "tint": {"keep": 0.25, "mean": 0.62},
+   "roughLift": 0.05,
+   "specular": 0.5,
+   "mapOnly": true,
+   "size": 256
+  },
+  "courtOpus": {
+   "lib": "patterns/court/opus-sectile",
+   "scale": [0.55, 0.55],
+   "tint": {"keep": 0.35, "mean": 0.58},
+   "roughLift": 0.15,
+   "specular": 0.45,
+   "mapOnly": true,
+   "size": 256
+  },
+  "ivory": {
+   "lib": "bone.ivory",
+   "scale": [0.32, 0.32],
+   "tint": {"keep": 0.2, "mean": 0.64},
+   "roughLift": 0.2,
+   "specular": 0.35,
+   "mapOnly": true,
+   "size": 256
+  },
+  "carapace": {
+   "lib": "leather.chitin.carapace",
+   "scale": [0.34, 0.34],
+   "tint": {"keep": 0.25, "mean": 0.56},
+   "roughLift": 0.2,
+   "specular": 0.38,
+   "mapOnly": true,
+   "size": 256
+  },
+  "horn": {
+   "lib": "bone.horn",
+   "scale": [0.3, 0.3],
+   "tint": {"keep": 0.2, "mean": 0.58},
+   "roughLift": 0.25,
+   "specular": 0.32,
+   "mapOnly": true,
+   "size": 256
+  },
+  "chaosStone": {
+   "lib": "rock.basalt.vesicular",
+   "scale": [0.55, 0.55],
+   "tint": {"keep": 0.2, "mean": 0.52},
+   "roughLift": 0.35,
+   "specular": 0.22,
+   "mapOnly": true,
+   "size": 256
+  },
+  "adobe": {
+   "lib": "earth.adobe",
+   "scale": [0.65, 0.65],
+   "tint": {"keep": 0.2, "mean": 0.6},
+   "roughLift": 0.4,
+   "specular": 0.18,
+   "mapOnly": true,
+   "size": 256
+  },
+  "bronzePatina": {
+   "lib": "metal.bronze.verdigris",
+   "scale": [0.35, 0.35],
+   "tint": {"keep": 0.3, "mean": 0.56},
+   "roughLift": 0.15,
+   "specular": 0.48,
+   "mapOnly": true,
+   "size": 256
+  },
+  "malachite": {
+   "lib": "rock.malachite",
+   "scale": [0.28, 0.28],
+   "tint": {"keep": 0.35, "mean": 0.55},
+   "roughLift": 0.15,
+   "specular": 0.42,
+   "mapOnly": true,
+   "size": 256
+  },
+  "turquoise": {
+   "lib": "rock.turquoise.vein",
+   "scale": [0.28, 0.28],
+   "tint": {"keep": 0.35, "mean": 0.58},
+   "roughLift": 0.18,
+   "specular": 0.4,
+   "mapOnly": true,
+   "size": 256
+  },
+  "slate": {
+   "lib": "wall.slate.coursed",
+   "scale": [0.55, 0.55],
+   "tint": {"keep": 0.2, "mean": 0.52},
+   "roughLift": 0.3,
+   "specular": 0.25,
+   "mapOnly": true,
+   "size": 256
+  },
+  "brass": {
+   "lib": "metal.brass.braid",
+   "scale": [0.28, 0.28],
+   "tint": {"keep": 0.2, "mean": 0.62},
+   "roughLift": 0.05,
+   "specular": 0.5,
+   "mapOnly": true,
+   "size": 256
+  },
+  "rosewood": {
+   "lib": "wood.carved.reddish",
+   "scale": [0.45, 0.45],
+   "tint": {"keep": 0.25, "mean": 0.54},
+   "roughLift": 0.2,
+   "specular": 0.38,
+   "mapOnly": true,
+   "size": 256
+  },
+  "larch": {
+   "lib": "wood.weathered_brown_planks",
+   "scale": [0.55, 0.55],
+   "tint": {"keep": 0.2, "mean": 0.55},
+   "roughLift": 0.32,
+   "specular": 0.25,
+   "mapOnly": true,
+   "size": 256
+  },
+  "burlap": {
+   "lib": "cloth.weave.burlap",
+   "scale": [0.26, 0.26],
+   "tint": {"keep": 0.15, "mean": 0.58},
+   "roughLift": 0.38,
+   "specular": 0.18,
+   "mapOnly": true,
+   "size": 256
+  },
+  "wool": {
+   "lib": "cloth.wool.fulled",
+   "scale": [0.32, 0.32],
+   "tint": {"keep": 0.1, "mean": 0.58},
+   "roughLift": 0.38,
+   "specular": 0.18,
+   "mapOnly": true,
+   "size": 256
+  },
+  "felt": {
+   "lib": "cloth.felt.boiled",
+   "scale": [0.35, 0.35],
+   "tint": {"keep": 0.1, "mean": 0.6},
+   "roughLift": 0.38,
+   "specular": 0.18,
+   "mapOnly": true,
+   "size": 256
+  },
+  "water": {
+   "lib": "ice.glacier.verdigris",
+   "scale": [0.45, 0.45],
+   "tint": {"keep": 0.25, "mean": 0.62},
+   "roughLift": 0.08,
+   "specular": 0.48,
+   "mapOnly": true,
+   "size": 256
   }
  },
  "decals": {
