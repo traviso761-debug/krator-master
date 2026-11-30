@@ -1,0 +1,252 @@
+{
+ "pages": {
+  "biomes/godstep/dist/godstep-hearths.html": {
+   "packs": {
+    "godstep": [
+     "crust",
+     "cushion",
+     "groundDetail",
+     "mossLawn",
+     "rock",
+     "rockFace",
+     "scoria",
+     "snow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "godstep": 8
+    },
+    "command": "build.py --station hearths",
+    "compile": "compiled",
+    "drawn": {
+     "godstep": [
+      "crust",
+      "cushion",
+      "groundDetail",
+      "mossLawn",
+      "rock",
+      "rockFace",
+      "scoria",
+      "snow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  },
+  "biomes/godstep/dist/godstep-redlands.html": {
+   "packs": {
+    "godstep": [
+     "crust",
+     "cushion",
+     "groundDetail",
+     "laterite",
+     "pavement",
+     "playaPale",
+     "rock",
+     "salt"
+    ],
+    "sedesert": [
+     "grass",
+     "needle",
+     "small"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "godstep": 9,
+     "sedesert": 4
+    },
+    "command": "build.py --station redlands",
+    "compile": "compiled",
+    "drawn": {
+     "godstep": [
+      "crust",
+      "cushion",
+      "groundDetail",
+      "laterite",
+      "pavement",
+      "playaPale",
+      "rock",
+      "salt"
+     ],
+     "sedesert": [
+      "grass",
+      "needle",
+      "small"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
+  "biomes/godstep/dist/godstep-rille.html": {
+   "packs": {
+    "godstep": [
+     "crust",
+     "cushion",
+     "groundDetail",
+     "lichenCrust",
+     "moss",
+     "rock",
+     "rockFace",
+     "tilled"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "godstep": 8
+    },
+    "command": "build.py --station rille",
+    "compile": "compiled",
+    "drawn": {
+     "godstep": [
+      "crust",
+      "cushion",
+      "groundDetail",
+      "lichenCrust",
+      "moss",
+      "rock",
+      "rockFace",
+      "tilled"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 11
+   }
+  },
+  "biomes/godstep/dist/godstep-wall.html": {
+   "packs": {
+    "godstep": [
+     "crust",
+     "cushion",
+     "grass",
+     "groundDetail",
+     "litter",
+     "redsoil",
+     "rock",
+     "rockFace"
+    ],
+    "shigh": [
+     "bark.palm",
+     "bark.ribbed",
+     "bark.rind",
+     "bark.scars",
+     "bark.wrung",
+     "fern",
+     "leaf.moss",
+     "leaf.small",
+     "strap"
+    ],
+    "shighlands": [
+     "bark.palm",
+     "bark.ribbed",
+     "bark.rind",
+     "bark.scars",
+     "bark.wrung",
+     "fern",
+     "leaf.moss",
+     "leaf.small",
+     "strap"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "godstep": 8,
+     "shigh": 12,
+     "shighlands": 12
+    },
+    "command": "build.py --station wall",
+    "compile": "compiled",
+    "drawn": {
+     "godstep": [
+      "crust",
+      "cushion",
+      "grass",
+      "groundDetail",
+      "litter",
+      "redsoil",
+      "rock",
+      "rockFace"
+     ],
+     "shigh": [
+      "bark.palm",
+      "bark.ribbed",
+      "bark.rind",
+      "bark.scars",
+      "bark.wrung",
+      "fern",
+      "leaf.moss",
+      "leaf.small",
+      "strap"
+     ],
+     "shighlands": [
+      "bark.palm",
+      "bark.ribbed",
+      "bark.rind",
+      "bark.scars",
+      "bark.wrung",
+      "fern",
+      "leaf.moss",
+      "leaf.small",
+      "strap"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
+  "biomes/godstep/dist/godstep.html": {
+   "packs": {
+    "godstep": [
+     "crust",
+     "cushion",
+     "groundDetail",
+     "moss",
+     "rock",
+     "rockFace",
+     "sandBlack",
+     "snow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "godstep": 9
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "godstep": [
+      "crust",
+      "cushion",
+      "groundDetail",
+      "moss",
+      "rock",
+      "rockFace",
+      "sandBlack",
+      "snow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

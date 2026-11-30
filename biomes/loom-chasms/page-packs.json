@@ -1,0 +1,235 @@
+{
+ "pages": {
+  "biomes/loom-chasms/dist/loom-chasms-caelum.html": {
+   "packs": {
+    "greatchasm": [
+     "cush",
+     "ember",
+     "ground.lichen",
+     "ground.snow",
+     "groundDetail",
+     "lichen",
+     "rock",
+     "sac"
+    ],
+    "loom-chasms": [
+     "beard",
+     "bladder",
+     "cable",
+     "curtain",
+     "ground.cinder",
+     "ground.sulphur",
+     "shoot",
+     "tuber"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "greatchasm": 21,
+     "loom-chasms": 15
+    },
+    "command": "build.py --station caelum",
+    "compile": "compiled",
+    "drawn": {
+     "greatchasm": [
+      "cush",
+      "ember",
+      "ground.lichen",
+      "ground.snow",
+      "groundDetail",
+      "lichen",
+      "rock",
+      "sac"
+     ],
+     "loom-chasms": [
+      "beard",
+      "bladder",
+      "cable",
+      "curtain",
+      "ground.cinder",
+      "ground.sulphur",
+      "shoot",
+      "tuber"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 7
+   }
+  },
+  "biomes/loom-chasms/dist/loom-chasms-monocline.html": {
+   "packs": {
+    "greatchasm": [
+     "cush",
+     "ember",
+     "grass",
+     "ground.lichen",
+     "ground.pave",
+     "ground.steppe",
+     "ground.wadi",
+     "groundDetail",
+     "lichen",
+     "needle",
+     "pebble",
+     "rock",
+     "rosette",
+     "sac"
+    ],
+    "loom-chasms": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "greatchasm": 21,
+     "loom-chasms": 15
+    },
+    "command": "build.py --station monocline",
+    "compile": "compiled",
+    "drawn": {
+     "greatchasm": [
+      "cush",
+      "ember",
+      "grass",
+      "ground.lichen",
+      "ground.pave",
+      "ground.steppe",
+      "ground.wadi",
+      "groundDetail",
+      "lichen",
+      "needle",
+      "pebble",
+      "rock",
+      "rosette",
+      "sac"
+     ],
+     "loom-chasms": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 7
+   }
+  },
+  "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": {
+   "packs": {
+    "greatchasm": [
+     "cush",
+     "ember",
+     "ground.efflo",
+     "ground.pave",
+     "ground.salt",
+     "groundDetail",
+     "needle",
+     "pebble",
+     "rock",
+     "rosette",
+     "sac"
+    ],
+    "loom-chasms": [
+     "ground.sulphur"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "greatchasm": 21,
+     "loom-chasms": 15
+    },
+    "command": "build.py --station whiteloom",
+    "compile": "compiled",
+    "drawn": {
+     "greatchasm": [
+      "cush",
+      "ember",
+      "ground.efflo",
+      "ground.pave",
+      "ground.salt",
+      "groundDetail",
+      "needle",
+      "pebble",
+      "rock",
+      "rosette",
+      "sac"
+     ],
+     "loom-chasms": [
+      "ground.sulphur"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 7
+   }
+  },
+  "biomes/loom-chasms/dist/loom-chasms.html": {
+   "packs": {
+    "greatchasm": [
+     "cush",
+     "ember",
+     "grass",
+     "ground.lichen",
+     "ground.pave",
+     "ground.steppe",
+     "ground.wadi",
+     "groundDetail",
+     "lichen",
+     "needle",
+     "pebble",
+     "rock",
+     "rosette",
+     "sac"
+    ],
+    "loom-chasms": [
+     "beard",
+     "bladder",
+     "cable",
+     "curtain",
+     "shoot",
+     "tuber"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "greatchasm": 21,
+     "loom-chasms": 15
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "greatchasm": [
+      "cush",
+      "ember",
+      "grass",
+      "ground.lichen",
+      "ground.pave",
+      "ground.steppe",
+      "ground.wadi",
+      "groundDetail",
+      "lichen",
+      "needle",
+      "pebble",
+      "rock",
+      "rosette",
+      "sac"
+     ],
+     "loom-chasms": [
+      "beard",
+      "bladder",
+      "cable",
+      "curtain",
+      "shoot",
+      "tuber"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

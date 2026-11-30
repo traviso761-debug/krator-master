@@ -1,0 +1,213 @@
+{
+ "pages": {
+  "biomes/copperglacier/dist/copperglacier-azurite.html": {
+   "packs": {
+    "copperglacier": [
+     "bark.coral",
+     "ground.gravel",
+     "ice.clear",
+     "ice.verdigris",
+     "lichen",
+     "moss",
+     "rock.gneiss",
+     "rock.gneiss.solid",
+     "rock.gossan",
+     "rock.granite",
+     "rock.malachite",
+     "sedge",
+     "spike"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "copperglacier": 18
+    },
+    "command": "build.py --station azurite",
+    "compile": "compiled",
+    "drawn": {
+     "copperglacier": [
+      "bark.coral",
+      "ground.gravel",
+      "ice.clear",
+      "ice.verdigris",
+      "lichen",
+      "moss",
+      "rock.gneiss",
+      "rock.gneiss.solid",
+      "rock.gossan",
+      "rock.granite",
+      "rock.malachite",
+      "sedge",
+      "spike"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 13
+   }
+  },
+  "biomes/copperglacier/dist/copperglacier-icefield.html": {
+   "packs": {
+    "copperglacier": [
+     "ground.algae",
+     "ground.gravel",
+     "ground.snow",
+     "ice.clear",
+     "ice.debris",
+     "ice.glacier",
+     "ice.verdigris",
+     "lichen",
+     "rock.gneiss",
+     "rock.gneiss.solid",
+     "rock.gossan",
+     "rock.granite",
+     "rock.malachite"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "copperglacier": 18
+    },
+    "command": "build.py --station icefield",
+    "compile": "compiled",
+    "drawn": {
+     "copperglacier": [
+      "ground.algae",
+      "ground.gravel",
+      "ground.snow",
+      "ice.clear",
+      "ice.debris",
+      "ice.glacier",
+      "ice.verdigris",
+      "lichen",
+      "rock.gneiss",
+      "rock.gneiss.solid",
+      "rock.gossan",
+      "rock.granite",
+      "rock.malachite"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
+  "biomes/copperglacier/dist/copperglacier-pass.html": {
+   "packs": {
+    "copperglacier": [
+     "bark.coral",
+     "ground.algae",
+     "ground.gravel",
+     "ground.snow",
+     "ice.clear",
+     "ice.debris",
+     "ice.glacier",
+     "ice.verdigris",
+     "lichen",
+     "moss",
+     "rock.gneiss",
+     "rock.gneiss.solid",
+     "rock.gossan",
+     "rock.granite",
+     "rock.malachite",
+     "sedge",
+     "spike"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "copperglacier": 18
+    },
+    "command": "build.py --station pass",
+    "compile": "compiled",
+    "drawn": {
+     "copperglacier": [
+      "bark.coral",
+      "ground.algae",
+      "ground.gravel",
+      "ground.snow",
+      "ice.clear",
+      "ice.debris",
+      "ice.glacier",
+      "ice.verdigris",
+      "lichen",
+      "moss",
+      "rock.gneiss",
+      "rock.gneiss.solid",
+      "rock.gossan",
+      "rock.granite",
+      "rock.malachite",
+      "sedge",
+      "spike"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  },
+  "biomes/copperglacier/dist/copperglacier.html": {
+   "packs": {
+    "copperglacier": [
+     "bark.coral",
+     "ground.algae",
+     "ground.gravel",
+     "ground.snow",
+     "ice.clear",
+     "ice.debris",
+     "ice.glacier",
+     "ice.verdigris",
+     "lichen",
+     "moss",
+     "rock.gneiss",
+     "rock.gneiss.solid",
+     "rock.gossan",
+     "rock.granite",
+     "rock.malachite",
+     "sedge",
+     "spike"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "copperglacier": 18
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "copperglacier": [
+      "bark.coral",
+      "ground.algae",
+      "ground.gravel",
+      "ground.snow",
+      "ice.clear",
+      "ice.debris",
+      "ice.glacier",
+      "ice.verdigris",
+      "lichen",
+      "moss",
+      "rock.gneiss",
+      "rock.gneiss.solid",
+      "rock.gossan",
+      "rock.granite",
+      "rock.malachite",
+      "sedge",
+      "spike"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

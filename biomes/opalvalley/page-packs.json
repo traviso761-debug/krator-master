@@ -1,0 +1,219 @@
+{
+ "pages": {
+  "biomes/opalvalley/dist/opalvalley-lowerbed.html": {
+   "packs": {
+    "opalvalley": [
+     "fern",
+     "ground.gravel042",
+     "ground.sinter",
+     "rock.lichen.iris",
+     "rock.tuff",
+     "tussock"
+    ],
+    "xanadu": [
+     "bark0",
+     "bark3",
+     "broad",
+     "feather",
+     "frill",
+     "lotus"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "opalvalley": 13,
+     "xanadu": 12
+    },
+    "command": "build.py --station lowerbed",
+    "compile": "compiled",
+    "drawn": {
+     "opalvalley": [
+      "fern",
+      "ground.gravel042",
+      "ground.sinter",
+      "rock.lichen.iris",
+      "rock.tuff",
+      "tussock"
+     ],
+     "xanadu": [
+      "bark0",
+      "bark3",
+      "broad",
+      "feather",
+      "frill",
+      "lotus"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
+  "biomes/opalvalley/dist/opalvalley-riftmouth.html": {
+   "packs": {
+    "opalvalley": [
+     "fern",
+     "ground.gravel042",
+     "ground.sinter",
+     "rock.lichen.iris",
+     "rock.tuff",
+     "tussock"
+    ],
+    "rift": [],
+    "xanadu": [
+     "bark0",
+     "bark3",
+     "feather",
+     "frill",
+     "lotus"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "opalvalley": 13,
+     "rift": 4,
+     "xanadu": 12
+    },
+    "command": "build.py --station riftmouth",
+    "compile": "compiled",
+    "drawn": {
+     "opalvalley": [
+      "fern",
+      "ground.gravel042",
+      "ground.sinter",
+      "rock.lichen.iris",
+      "rock.tuff",
+      "tussock"
+     ],
+     "rift": [],
+     "xanadu": [
+      "bark0",
+      "bark3",
+      "feather",
+      "frill",
+      "lotus"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
+  "biomes/opalvalley/dist/opalvalley-upperbed.html": {
+   "packs": {
+    "oidong": [
+     "stone.granite"
+    ],
+    "opalvalley": [
+     "fern",
+     "ground.gravel042",
+     "ground.tundra",
+     "rock.lichen.iris",
+     "tussock"
+    ],
+    "xanadu": [
+     "bark0",
+     "bark3",
+     "feather",
+     "needle",
+     "willow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "oidong": 21,
+     "opalvalley": 13,
+     "xanadu": 12
+    },
+    "command": "build.py --station upperbed",
+    "compile": "compiled",
+    "drawn": {
+     "oidong": [
+      "stone.granite"
+     ],
+     "opalvalley": [
+      "fern",
+      "ground.gravel042",
+      "ground.tundra",
+      "rock.lichen.iris",
+      "tussock"
+     ],
+     "xanadu": [
+      "bark0",
+      "bark3",
+      "feather",
+      "needle",
+      "willow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/opalvalley/dist/opalvalley.html": {
+   "packs": {
+    "opalvalley": [
+     "fern",
+     "ground.mat.thermal",
+     "ground.sinter",
+     "rock.basalt.titanium",
+     "rock.lichen.iris",
+     "stone.geyserite",
+     "tussock"
+    ],
+    "xanadu": [
+     "bark0",
+     "bark3",
+     "broad",
+     "feather",
+     "frill",
+     "lotus",
+     "needle",
+     "willow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "opalvalley": 13,
+     "xanadu": 12
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "opalvalley": [
+      "fern",
+      "ground.mat.thermal",
+      "ground.sinter",
+      "rock.basalt.titanium",
+      "rock.lichen.iris",
+      "stone.geyserite",
+      "tussock"
+     ],
+     "xanadu": [
+      "bark0",
+      "bark3",
+      "broad",
+      "feather",
+      "frill",
+      "lotus",
+      "needle",
+      "willow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

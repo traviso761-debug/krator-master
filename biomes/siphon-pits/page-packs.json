@@ -1,0 +1,204 @@
+{
+ "pages": {
+  "biomes/siphon-pits/dist/siphon-pits-arete.html": {
+   "packs": {
+    "siphon": [
+     "basalt",
+     "ground.lichen.crust",
+     "ground.snow.drift",
+     "rock.basalt.polygonal",
+     "rock.basalt.vesicular",
+     "sedge"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "siphon": 21
+    },
+    "command": "build.py --station arete",
+    "compile": "compiled",
+    "drawn": {
+     "siphon": [
+      "basalt",
+      "ground.lichen.crust",
+      "ground.snow.drift",
+      "rock.basalt.polygonal",
+      "rock.basalt.vesicular",
+      "sedge"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/siphon-pits/dist/siphon-pits-polynya.html": {
+   "packs": {
+    "siphon": [
+     "grain",
+     "ground.terrace.field",
+     "ground.tundra",
+     "ground.wadi.cobble",
+     "pulse",
+     "rock.loess",
+     "sedge",
+     "tuber",
+     "willow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "siphon": 21
+    },
+    "command": "build.py --station polynya",
+    "compile": "compiled",
+    "drawn": {
+     "siphon": [
+      "grain",
+      "ground.terrace.field",
+      "ground.tundra",
+      "ground.wadi.cobble",
+      "pulse",
+      "rock.loess",
+      "sedge",
+      "tuber",
+      "willow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 7
+   }
+  },
+  "biomes/siphon-pits/dist/siphon-pits-scarp.html": {
+   "packs": {
+    "siphon": [
+     "basalt",
+     "ground.lichen.crust",
+     "ground.tundra",
+     "rock.basalt.polygonal",
+     "rock.basalt.vesicular",
+     "sedge"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "siphon": 21
+    },
+    "command": "build.py --station scarp",
+    "compile": "compiled",
+    "drawn": {
+     "siphon": [
+      "basalt",
+      "ground.lichen.crust",
+      "ground.tundra",
+      "rock.basalt.polygonal",
+      "rock.basalt.vesicular",
+      "sedge"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/siphon-pits/dist/siphon-pits-terraces.html": {
+   "packs": {
+    "siphon": [
+     "grain",
+     "ground.terrace.field",
+     "ground.tundra",
+     "ground.wadi.cobble",
+     "pulse",
+     "rock.loess",
+     "sedge",
+     "tuber",
+     "willow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "siphon": 21
+    },
+    "command": "build.py --station terraces",
+    "compile": "compiled",
+    "drawn": {
+     "siphon": [
+      "grain",
+      "ground.terrace.field",
+      "ground.tundra",
+      "ground.wadi.cobble",
+      "pulse",
+      "rock.loess",
+      "sedge",
+      "tuber",
+      "willow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/siphon-pits/dist/siphon-pits.html": {
+   "packs": {
+    "siphon": [
+     "agate",
+     "amethyst",
+     "basalt",
+     "cloth.felt",
+     "felt",
+     "fleece",
+     "gall",
+     "ground.sinter",
+     "rock.basalt.polygonal",
+     "rock.basalt.vesicular"
+    ],
+    "throne": [
+     "bark.flesh",
+     "card.treefern"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "siphon": 21,
+     "throne": 2
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "siphon": [
+      "agate",
+      "amethyst",
+      "basalt",
+      "cloth.felt",
+      "felt",
+      "fleece",
+      "gall",
+      "ground.sinter",
+      "rock.basalt.polygonal",
+      "rock.basalt.vesicular"
+     ],
+     "throne": [
+      "bark.flesh",
+      "card.treefern"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

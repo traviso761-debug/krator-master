@@ -1,0 +1,364 @@
+{
+ "pages": {
+  "biomes/crater-drylands/dist/crater-drylands-edge.html": {
+   "packs": {
+    "craterdry": [
+     "bark.gum",
+     "bark.mallee",
+     "bark.pillar",
+     "bark.pine",
+     "ground.burn",
+     "ground.grit",
+     "ground.redsoil",
+     "ground.seep",
+     "ground.wash",
+     "groundDetail",
+     "leaf.bloom",
+     "leaf.broom",
+     "leaf.bunch",
+     "leaf.fern",
+     "leaf.flame",
+     "leaf.frond",
+     "leaf.jade",
+     "leaf.lance",
+     "leaf.lily",
+     "leaf.needle",
+     "leaf.small",
+     "leaf.spike",
+     "leaf.twigs",
+     "lichen",
+     "stone.granite",
+     "stone.granite.b",
+     "wood.char"
+    ],
+    "nwbay": [
+     "bark3",
+     "bloom",
+     "fernleaf"
+    ],
+    "swbay": [
+     "bark3",
+     "leaflet",
+     "palmate"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "craterdry": 27,
+     "nwbay": 3,
+     "swbay": 27
+    },
+    "command": "build.py --station edge",
+    "compile": "compiled",
+    "drawn": {
+     "craterdry": [
+      "bark.gum",
+      "bark.mallee",
+      "bark.pillar",
+      "bark.pine",
+      "ground.burn",
+      "ground.grit",
+      "ground.redsoil",
+      "ground.seep",
+      "ground.wash",
+      "groundDetail",
+      "leaf.bloom",
+      "leaf.broom",
+      "leaf.bunch",
+      "leaf.fern",
+      "leaf.flame",
+      "leaf.frond",
+      "leaf.jade",
+      "leaf.lance",
+      "leaf.lily",
+      "leaf.needle",
+      "leaf.small",
+      "leaf.spike",
+      "leaf.twigs",
+      "lichen",
+      "stone.granite",
+      "stone.granite.b",
+      "wood.char"
+     ],
+     "nwbay": [
+      "bark3",
+      "bloom",
+      "fernleaf"
+     ],
+     "swbay": [
+      "bark3",
+      "leaflet",
+      "palmate"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 25
+   }
+  },
+  "biomes/crater-drylands/dist/crater-drylands-n.html": {
+   "packs": {
+    "craterdry": [
+     "bark.gum",
+     "bark.mallee",
+     "bark.pillar",
+     "bark.pine",
+     "ground.burn",
+     "ground.grit",
+     "ground.redsoil",
+     "ground.seep",
+     "ground.wash",
+     "groundDetail",
+     "leaf.bloom",
+     "leaf.broom",
+     "leaf.bunch",
+     "leaf.fern",
+     "leaf.flame",
+     "leaf.frond",
+     "leaf.jade",
+     "leaf.lance",
+     "leaf.lily",
+     "leaf.needle",
+     "leaf.small",
+     "leaf.spike",
+     "leaf.twigs",
+     "lichen",
+     "stone.granite",
+     "stone.granite.b",
+     "wood.char"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "craterdry": 27
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "craterdry": [
+      "bark.gum",
+      "bark.mallee",
+      "bark.pillar",
+      "bark.pine",
+      "ground.burn",
+      "ground.grit",
+      "ground.redsoil",
+      "ground.seep",
+      "ground.wash",
+      "groundDetail",
+      "leaf.bloom",
+      "leaf.broom",
+      "leaf.bunch",
+      "leaf.fern",
+      "leaf.flame",
+      "leaf.frond",
+      "leaf.jade",
+      "leaf.lance",
+      "leaf.lily",
+      "leaf.needle",
+      "leaf.small",
+      "leaf.spike",
+      "leaf.twigs",
+      "lichen",
+      "stone.granite",
+      "stone.granite.b",
+      "wood.char"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 20
+   }
+  },
+  "biomes/crater-drylands/dist/crater-drylands-salt.html": {
+   "packs": {
+    "abyssal-savannah": [
+     "bark0",
+     "bark1",
+     "bark3",
+     "cycadbark",
+     "cycfrond",
+     "fan",
+     "leaflet",
+     "lily",
+     "pangrass",
+     "plate",
+     "saltbush",
+     "thatch",
+     "tongue",
+     "vain"
+    ],
+    "craterdry": [
+     "bark.gum",
+     "bark.mallee",
+     "bark.pillar",
+     "bark.pine",
+     "ground.burn",
+     "ground.grit",
+     "ground.redsoil",
+     "ground.seep",
+     "ground.wash",
+     "groundDetail",
+     "leaf.bloom",
+     "leaf.broom",
+     "leaf.bunch",
+     "leaf.fern",
+     "leaf.flame",
+     "leaf.frond",
+     "leaf.jade",
+     "leaf.lance",
+     "leaf.lily",
+     "leaf.needle",
+     "leaf.small",
+     "leaf.spike",
+     "leaf.twigs",
+     "lichen",
+     "stone.granite",
+     "stone.granite.b",
+     "wood.char"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "abyssal-savannah": 30,
+     "craterdry": 27
+    },
+    "command": "build.py --station salt",
+    "compile": "compiled",
+    "drawn": {
+     "abyssal-savannah": [
+      "bark0",
+      "bark1",
+      "bark3",
+      "cycadbark",
+      "cycfrond",
+      "fan",
+      "leaflet",
+      "lily",
+      "pangrass",
+      "plate",
+      "saltbush",
+      "thatch",
+      "tongue",
+      "vain"
+     ],
+     "craterdry": [
+      "bark.gum",
+      "bark.mallee",
+      "bark.pillar",
+      "bark.pine",
+      "ground.burn",
+      "ground.grit",
+      "ground.redsoil",
+      "ground.seep",
+      "ground.wash",
+      "groundDetail",
+      "leaf.bloom",
+      "leaf.broom",
+      "leaf.bunch",
+      "leaf.fern",
+      "leaf.flame",
+      "leaf.frond",
+      "leaf.jade",
+      "leaf.lance",
+      "leaf.lily",
+      "leaf.needle",
+      "leaf.small",
+      "leaf.spike",
+      "leaf.twigs",
+      "lichen",
+      "stone.granite",
+      "stone.granite.b",
+      "wood.char"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 24
+   }
+  },
+  "biomes/crater-drylands/dist/crater-drylands.html": {
+   "packs": {
+    "craterdry": [
+     "bark.gum",
+     "bark.mallee",
+     "bark.pillar",
+     "bark.pine",
+     "ground.burn",
+     "ground.grit",
+     "ground.redsoil",
+     "ground.seep",
+     "ground.wash",
+     "groundDetail",
+     "leaf.bloom",
+     "leaf.broom",
+     "leaf.bunch",
+     "leaf.fern",
+     "leaf.flame",
+     "leaf.frond",
+     "leaf.jade",
+     "leaf.lance",
+     "leaf.lily",
+     "leaf.needle",
+     "leaf.small",
+     "leaf.spike",
+     "leaf.twigs",
+     "lichen",
+     "stone.granite",
+     "stone.granite.b",
+     "wood.char"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "craterdry": 27
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "craterdry": [
+      "bark.gum",
+      "bark.mallee",
+      "bark.pillar",
+      "bark.pine",
+      "ground.burn",
+      "ground.grit",
+      "ground.redsoil",
+      "ground.seep",
+      "ground.wash",
+      "groundDetail",
+      "leaf.bloom",
+      "leaf.broom",
+      "leaf.bunch",
+      "leaf.fern",
+      "leaf.flame",
+      "leaf.frond",
+      "leaf.jade",
+      "leaf.lance",
+      "leaf.lily",
+      "leaf.needle",
+      "leaf.small",
+      "leaf.spike",
+      "leaf.twigs",
+      "lichen",
+      "stone.granite",
+      "stone.granite.b",
+      "wood.char"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 20
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

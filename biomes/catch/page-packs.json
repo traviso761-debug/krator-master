@@ -1,0 +1,135 @@
+{
+ "pages": {
+  "biomes/catch/dist/catch-lake.html": {
+   "packs": {
+    "catch": [
+     "bark0",
+     "bark1",
+     "brinelamp",
+     "ground.algal",
+     "ground.crust",
+     "ground.dune",
+     "ground.mud",
+     "ground.ochre",
+     "ground.silt",
+     "ground.soda",
+     "reed",
+     "rock.top",
+     "rock.wall",
+     "saltbush",
+     "tamarisk"
+    ],
+    "sedesert": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "catch": 20,
+     "sedesert": 20
+    },
+    "command": "build.py --station lake",
+    "compile": "compiled",
+    "drawn": {
+     "catch": [
+      "bark0",
+      "bark1",
+      "brinelamp",
+      "ground.algal",
+      "ground.crust",
+      "ground.dune",
+      "ground.mud",
+      "ground.ochre",
+      "ground.silt",
+      "ground.soda",
+      "reed",
+      "rock.top",
+      "rock.wall",
+      "saltbush",
+      "tamarisk"
+     ],
+     "sedesert": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
+  "biomes/catch/dist/catch-oasis.html": {
+   "packs": {
+    "catch": [
+     "bark0",
+     "bark1",
+     "brinelamp",
+     "ground.crust",
+     "ground.dune",
+     "ground.gravel",
+     "ground.mud",
+     "ground.reedbed",
+     "ground.reg",
+     "ground.rock",
+     "ground.silt",
+     "poplar",
+     "reed",
+     "saltbush",
+     "tamarisk"
+    ],
+    "sedesert": [
+     "bark3",
+     "bloom",
+     "feather",
+     "grass",
+     "hang",
+     "palmfrond",
+     "pods",
+     "reed",
+     "small"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "catch": 20,
+     "sedesert": 20
+    },
+    "command": "build.py --station oasis",
+    "compile": "compiled",
+    "drawn": {
+     "catch": [
+      "bark0",
+      "bark1",
+      "brinelamp",
+      "ground.crust",
+      "ground.dune",
+      "ground.gravel",
+      "ground.mud",
+      "ground.reedbed",
+      "ground.reg",
+      "ground.rock",
+      "ground.silt",
+      "poplar",
+      "reed",
+      "saltbush",
+      "tamarisk"
+     ],
+     "sedesert": [
+      "bark3",
+      "bloom",
+      "feather",
+      "grass",
+      "hang",
+      "palmfrond",
+      "pods",
+      "reed",
+      "small"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

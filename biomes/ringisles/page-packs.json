@@ -1,0 +1,663 @@
+{
+ "pages": {
+  "biomes/ringisles/dist/ringisles-high.html": {
+   "packs": {
+    "eastabyss": [
+     "bark3",
+     "beard",
+     "fan",
+     "feather",
+     "hang",
+     "round"
+    ],
+    "geyser": [
+     "bark0",
+     "bark1",
+     "fern",
+     "wood"
+    ],
+    "hyperjungle": [
+     "frond",
+     "limb"
+    ],
+    "nwlowlands": [
+     "bk.fibre",
+     "drape"
+    ],
+    "rift": [
+     "leaflet"
+    ],
+    "ringisles": [
+     "bananaleaf",
+     "bark0",
+     "bark1",
+     "bark2",
+     "bark3",
+     "bark4",
+     "beachgrass",
+     "branchcoral",
+     "breadleaf",
+     "bunch",
+     "cane",
+     "coral",
+     "creeper",
+     "epiphyte",
+     "fern",
+     "glossy",
+     "grapeleaf",
+     "grass",
+     "grassb",
+     "greens",
+     "greensb",
+     "ground.burn",
+     "ground.grass",
+     "ground.litter",
+     "ground.reef",
+     "ground.sand",
+     "ground.shingle",
+     "ground.soil",
+     "ground.steppe",
+     "heart",
+     "liana",
+     "mossclump",
+     "naupaka",
+     "rice",
+     "riceripe",
+     "rock",
+     "saltbush",
+     "samphire",
+     "seagrass",
+     "strap",
+     "sweetvine",
+     "tamfoliage",
+     "thornspray",
+     "trifol",
+     "wood",
+     "wrack"
+    ],
+    "sedesert": [
+     "bark2",
+     "bloom",
+     "strap"
+    ],
+    "swbay": [
+     "bark3",
+     "bloom",
+     "leaflet",
+     "palmate"
+    ],
+    "throne": [
+     "bark.armored",
+     "bark.coir",
+     "bark.elfin",
+     "bark.palm",
+     "bark.twisted",
+     "cap.disc",
+     "card.aloeflower",
+     "card.bromeliad",
+     "card.fractal",
+     "card.frond.coconut",
+     "card.mossclump",
+     "card.mosshang",
+     "card.treefern"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "eastabyss": 33,
+     "geyser": 31,
+     "hyperjungle": 3,
+     "nwlowlands": 3,
+     "rift": 3,
+     "ringisles": 51,
+     "sedesert": 20,
+     "swbay": 27,
+     "throne": 17
+    },
+    "command": "build.py --station high",
+    "compile": "compiled",
+    "drawn": {
+     "eastabyss": [
+      "bark3",
+      "beard",
+      "fan",
+      "feather",
+      "hang",
+      "round"
+     ],
+     "geyser": [
+      "bark0",
+      "bark1",
+      "fern",
+      "wood"
+     ],
+     "hyperjungle": [
+      "frond",
+      "limb"
+     ],
+     "nwlowlands": [
+      "bk.fibre",
+      "drape"
+     ],
+     "rift": [
+      "leaflet"
+     ],
+     "ringisles": [
+      "bananaleaf",
+      "bark0",
+      "bark1",
+      "bark2",
+      "bark3",
+      "bark4",
+      "beachgrass",
+      "branchcoral",
+      "breadleaf",
+      "bunch",
+      "cane",
+      "coral",
+      "creeper",
+      "epiphyte",
+      "fern",
+      "glossy",
+      "grapeleaf",
+      "grass",
+      "grassb",
+      "greens",
+      "greensb",
+      "ground.burn",
+      "ground.grass",
+      "ground.litter",
+      "ground.reef",
+      "ground.sand",
+      "ground.shingle",
+      "ground.soil",
+      "ground.steppe",
+      "heart",
+      "liana",
+      "mossclump",
+      "naupaka",
+      "rice",
+      "riceripe",
+      "rock",
+      "saltbush",
+      "samphire",
+      "seagrass",
+      "strap",
+      "sweetvine",
+      "tamfoliage",
+      "thornspray",
+      "trifol",
+      "wood",
+      "wrack"
+     ],
+     "sedesert": [
+      "bark2",
+      "bloom",
+      "strap"
+     ],
+     "swbay": [
+      "bark3",
+      "bloom",
+      "leaflet",
+      "palmate"
+     ],
+     "throne": [
+      "bark.armored",
+      "bark.coir",
+      "bark.elfin",
+      "bark.palm",
+      "bark.twisted",
+      "cap.disc",
+      "card.aloeflower",
+      "card.bromeliad",
+      "card.fractal",
+      "card.frond.coconut",
+      "card.mossclump",
+      "card.mosshang",
+      "card.treefern"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  },
+  "biomes/ringisles/dist/ringisles-lagoon.html": {
+   "packs": {
+    "eastabyss": [
+     "bark3",
+     "beard",
+     "fan",
+     "feather",
+     "hang",
+     "round"
+    ],
+    "geyser": [
+     "bark0",
+     "fern",
+     "ground.mud",
+     "ground.sinter",
+     "st.salt",
+     "wood"
+    ],
+    "hyperjungle": [
+     "frond",
+     "limb"
+    ],
+    "nwlowlands": [
+     "bk.fibre",
+     "drape"
+    ],
+    "rift": [],
+    "ringisles": [
+     "bananaleaf",
+     "bark3",
+     "bark4",
+     "beachgrass",
+     "branchcoral",
+     "breadleaf",
+     "bunch",
+     "coral",
+     "creeper",
+     "epiphyte",
+     "fern",
+     "grapeleaf",
+     "grass",
+     "grassb",
+     "ground.burn",
+     "ground.cured",
+     "ground.damp",
+     "ground.grass",
+     "ground.litter",
+     "ground.mud",
+     "ground.reef",
+     "ground.salt",
+     "ground.sand",
+     "ground.shingle",
+     "ground.soil",
+     "ground.steppe",
+     "ground.wetsand",
+     "heart",
+     "liana",
+     "mossclump",
+     "naupaka",
+     "rock",
+     "saltbush",
+     "seagrass",
+     "strap",
+     "wood",
+     "wrack"
+    ],
+    "sedesert": [],
+    "swbay": [],
+    "throne": [
+     "bark.armored",
+     "bark.coir",
+     "bark.palm",
+     "bark.twisted",
+     "card.bromeliad",
+     "card.fractal",
+     "card.frond.coconut",
+     "card.treefern"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "eastabyss": 33,
+     "geyser": 31,
+     "hyperjungle": 3,
+     "nwlowlands": 3,
+     "rift": 3,
+     "ringisles": 51,
+     "sedesert": 20,
+     "swbay": 27,
+     "throne": 17
+    },
+    "command": "build.py --station lagoon",
+    "compile": "compiled",
+    "drawn": {
+     "eastabyss": [
+      "bark3",
+      "beard",
+      "fan",
+      "feather",
+      "hang",
+      "round"
+     ],
+     "geyser": [
+      "bark0",
+      "fern",
+      "ground.mud",
+      "ground.sinter",
+      "st.salt",
+      "wood"
+     ],
+     "hyperjungle": [
+      "frond",
+      "limb"
+     ],
+     "nwlowlands": [
+      "bk.fibre",
+      "drape"
+     ],
+     "rift": [],
+     "ringisles": [
+      "bananaleaf",
+      "bark3",
+      "bark4",
+      "beachgrass",
+      "branchcoral",
+      "breadleaf",
+      "bunch",
+      "coral",
+      "creeper",
+      "epiphyte",
+      "fern",
+      "grapeleaf",
+      "grass",
+      "grassb",
+      "ground.burn",
+      "ground.cured",
+      "ground.damp",
+      "ground.grass",
+      "ground.litter",
+      "ground.mud",
+      "ground.reef",
+      "ground.salt",
+      "ground.sand",
+      "ground.shingle",
+      "ground.soil",
+      "ground.steppe",
+      "ground.wetsand",
+      "heart",
+      "liana",
+      "mossclump",
+      "naupaka",
+      "rock",
+      "saltbush",
+      "seagrass",
+      "strap",
+      "wood",
+      "wrack"
+     ],
+     "sedesert": [],
+     "swbay": [],
+     "throne": [
+      "bark.armored",
+      "bark.coir",
+      "bark.palm",
+      "bark.twisted",
+      "card.bromeliad",
+      "card.fractal",
+      "card.frond.coconut",
+      "card.treefern"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
+  "biomes/ringisles/dist/ringisles.html": {
+   "packs": {
+    "eastabyss": [
+     "bark3",
+     "beard",
+     "fan",
+     "feather",
+     "hang",
+     "round"
+    ],
+    "geyser": [
+     "bark0",
+     "bark1",
+     "bark2",
+     "club",
+     "comb",
+     "fern",
+     "glass",
+     "grass",
+     "ground.mud",
+     "ground.sinter",
+     "rosette",
+     "sinter",
+     "small",
+     "st.salt",
+     "strap",
+     "streamer",
+     "wood"
+    ],
+    "hyperjungle": [
+     "frond",
+     "limb"
+    ],
+    "nwlowlands": [
+     "bk.fibre",
+     "drape"
+    ],
+    "rift": [
+     "leaflet"
+    ],
+    "ringisles": [
+     "bananaleaf",
+     "bark0",
+     "bark1",
+     "bark2",
+     "bark3",
+     "bark4",
+     "beachgrass",
+     "branchcoral",
+     "breadleaf",
+     "bunch",
+     "cane",
+     "coral",
+     "creeper",
+     "epiphyte",
+     "fern",
+     "glossy",
+     "grapeleaf",
+     "grass",
+     "grassb",
+     "greens",
+     "greensb",
+     "ground.burn",
+     "ground.cured",
+     "ground.damp",
+     "ground.grass",
+     "ground.litter",
+     "ground.mud",
+     "ground.reef",
+     "ground.salt",
+     "ground.sand",
+     "ground.shingle",
+     "ground.soil",
+     "ground.steppe",
+     "ground.wetsand",
+     "heart",
+     "liana",
+     "mossclump",
+     "naupaka",
+     "rice",
+     "riceripe",
+     "rock",
+     "saltbush",
+     "samphire",
+     "seagrass",
+     "strap",
+     "sweetvine",
+     "tamfoliage",
+     "thornspray",
+     "trifol",
+     "wood",
+     "wrack"
+    ],
+    "sedesert": [
+     "bark2",
+     "bloom",
+     "strap"
+    ],
+    "swbay": [
+     "bark3",
+     "bloom",
+     "leaflet",
+     "palmate"
+    ],
+    "throne": [
+     "bark.armored",
+     "bark.coir",
+     "bark.mangrove",
+     "bark.palm",
+     "bark.twisted",
+     "cap.disc",
+     "card.aloeflower",
+     "card.bromeliad",
+     "card.fractal",
+     "card.frond.coconut",
+     "card.treefern"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "eastabyss": 33,
+     "geyser": 31,
+     "hyperjungle": 3,
+     "nwlowlands": 3,
+     "rift": 3,
+     "ringisles": 51,
+     "sedesert": 20,
+     "swbay": 27,
+     "throne": 17
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "eastabyss": [
+      "bark3",
+      "beard",
+      "fan",
+      "feather",
+      "hang",
+      "round"
+     ],
+     "geyser": [
+      "bark0",
+      "bark1",
+      "bark2",
+      "club",
+      "comb",
+      "fern",
+      "glass",
+      "grass",
+      "ground.mud",
+      "ground.sinter",
+      "rosette",
+      "sinter",
+      "small",
+      "st.salt",
+      "strap",
+      "streamer",
+      "wood"
+     ],
+     "hyperjungle": [
+      "frond",
+      "limb"
+     ],
+     "nwlowlands": [
+      "bk.fibre",
+      "drape"
+     ],
+     "rift": [
+      "leaflet"
+     ],
+     "ringisles": [
+      "bananaleaf",
+      "bark0",
+      "bark1",
+      "bark2",
+      "bark3",
+      "bark4",
+      "beachgrass",
+      "branchcoral",
+      "breadleaf",
+      "bunch",
+      "cane",
+      "coral",
+      "creeper",
+      "epiphyte",
+      "fern",
+      "glossy",
+      "grapeleaf",
+      "grass",
+      "grassb",
+      "greens",
+      "greensb",
+      "ground.burn",
+      "ground.cured",
+      "ground.damp",
+      "ground.grass",
+      "ground.litter",
+      "ground.mud",
+      "ground.reef",
+      "ground.salt",
+      "ground.sand",
+      "ground.shingle",
+      "ground.soil",
+      "ground.steppe",
+      "ground.wetsand",
+      "heart",
+      "liana",
+      "mossclump",
+      "naupaka",
+      "rice",
+      "riceripe",
+      "rock",
+      "saltbush",
+      "samphire",
+      "seagrass",
+      "strap",
+      "sweetvine",
+      "tamfoliage",
+      "thornspray",
+      "trifol",
+      "wood",
+      "wrack"
+     ],
+     "sedesert": [
+      "bark2",
+      "bloom",
+      "strap"
+     ],
+     "swbay": [
+      "bark3",
+      "bloom",
+      "leaflet",
+      "palmate"
+     ],
+     "throne": [
+      "bark.armored",
+      "bark.coir",
+      "bark.mangrove",
+      "bark.palm",
+      "bark.twisted",
+      "cap.disc",
+      "card.aloeflower",
+      "card.bromeliad",
+      "card.fractal",
+      "card.frond.coconut",
+      "card.treefern"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 16
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

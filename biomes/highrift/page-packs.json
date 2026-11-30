@@ -1,0 +1,208 @@
+{
+ "pages": {
+  "biomes/highrift/dist/highrift-coulee.html": {
+   "packs": {
+    "highrift": [
+     "ground.lava.aa",
+     "ground.mat.thermal",
+     "ground.sinter",
+     "ground.wadi.cobble",
+     "heath",
+     "tussock"
+    ],
+    "oidong": [
+     "stone.granite"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "hearths": 0,
+     "highrift": 11,
+     "oidong": 21
+    },
+    "command": "build.py --station coulee",
+    "compile": "compiled",
+    "drawn": {
+     "highrift": [
+      "ground.lava.aa",
+      "ground.mat.thermal",
+      "ground.sinter",
+      "ground.wadi.cobble",
+      "heath",
+      "tussock"
+     ],
+     "oidong": [
+      "stone.granite"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/highrift/dist/highrift-gjar.html": {
+   "packs": {
+    "highrift": [
+     "ground.mat.thermal",
+     "ground.sinter",
+     "ground.tundra",
+     "heath",
+     "rock.tuff",
+     "tussock"
+    ],
+    "oidong": [
+     "stone.granite"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "hearths": 0,
+     "highrift": 11,
+     "oidong": 21
+    },
+    "command": "build.py --station gjar",
+    "compile": "compiled",
+    "drawn": {
+     "highrift": [
+      "ground.mat.thermal",
+      "ground.sinter",
+      "ground.tundra",
+      "heath",
+      "rock.tuff",
+      "tussock"
+     ],
+     "oidong": [
+      "stone.granite"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/highrift/dist/highrift-mirror.html": {
+   "packs": {
+    "highrift": [
+     "ground.mat.thermal",
+     "ground.sinter",
+     "ground.travertine.acid",
+     "ground.tundra",
+     "heath",
+     "rock.hematite.mirror",
+     "tussock"
+    ],
+    "nhighlands": [],
+    "oidong": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "hearths": 0,
+     "highrift": 11,
+     "nhighlands": 6,
+     "oidong": 21
+    },
+    "command": "build.py --station mirror",
+    "compile": "compiled",
+    "drawn": {
+     "highrift": [
+      "ground.mat.thermal",
+      "ground.sinter",
+      "ground.travertine.acid",
+      "ground.tundra",
+      "heath",
+      "rock.hematite.mirror",
+      "tussock"
+     ],
+     "nhighlands": [],
+     "oidong": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 7
+   }
+  },
+  "biomes/highrift/dist/highrift-wedge.html": {
+   "packs": {
+    "highrift": [
+     "ground.mat.thermal",
+     "ground.sinter",
+     "ground.tundra",
+     "tussock"
+    ],
+    "oidong": [
+     "stone.granite"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "hearths": 0,
+     "highrift": 11,
+     "oidong": 21
+    },
+    "command": "build.py --station wedge",
+    "compile": "compiled",
+    "drawn": {
+     "highrift": [
+      "ground.mat.thermal",
+      "ground.sinter",
+      "ground.tundra",
+      "tussock"
+     ],
+     "oidong": [
+      "stone.granite"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 7
+   }
+  },
+  "biomes/highrift/dist/highrift.html": {
+   "packs": {
+    "highrift": [
+     "ground.mat.thermal",
+     "ground.sinter",
+     "ground.travertine.white",
+     "ground.tundra",
+     "heath",
+     "tussock"
+    ],
+    "oidong": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "hearths": 0,
+     "highrift": 11,
+     "oidong": 21
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "highrift": [
+      "ground.mat.thermal",
+      "ground.sinter",
+      "ground.travertine.white",
+      "ground.tundra",
+      "heath",
+      "tussock"
+     ],
+     "oidong": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

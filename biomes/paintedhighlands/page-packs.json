@@ -1,0 +1,265 @@
+{
+ "pages": {
+  "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": {
+   "packs": {
+    "ebadlands": [
+     "bark.juniper",
+     "leaf.needle",
+     "leaf.scale"
+    ],
+    "paintedhighlands": [
+     "fl0",
+     "fl1",
+     "fl2",
+     "fl3",
+     "fl4",
+     "fl5",
+     "fl6",
+     "fl7",
+     "fl8",
+     "grass",
+     "ground.clay.popcorn",
+     "ground.playa.red",
+     "ground.steppe",
+     "rabbit",
+     "rock.sandstone.bedded.red",
+     "sage"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 5,
+     "paintedhighlands": 17
+    },
+    "command": "build.py --station bloom",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [
+      "bark.juniper",
+      "leaf.needle",
+      "leaf.scale"
+     ],
+     "paintedhighlands": [
+      "fl0",
+      "fl1",
+      "fl2",
+      "fl3",
+      "fl4",
+      "fl5",
+      "fl6",
+      "fl7",
+      "fl8",
+      "grass",
+      "ground.clay.popcorn",
+      "ground.playa.red",
+      "ground.steppe",
+      "rabbit",
+      "rock.sandstone.bedded.red",
+      "sage"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/paintedhighlands/dist/paintedhighlands-canyon.html": {
+   "packs": {
+    "ebadlands": [
+     "bark.juniper",
+     "leaf.needle",
+     "leaf.scale"
+    ],
+    "paintedhighlands": [
+     "fl0",
+     "fl1",
+     "fl2",
+     "fl3",
+     "fl4",
+     "fl5",
+     "fl6",
+     "fl7",
+     "fl8",
+     "grass",
+     "ground.clay.popcorn",
+     "ground.steppe",
+     "ground.wadi.cobble",
+     "rabbit",
+     "rock.sandstone.bedded.red",
+     "sage"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 5,
+     "paintedhighlands": 17
+    },
+    "command": "build.py --station canyon",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [
+      "bark.juniper",
+      "leaf.needle",
+      "leaf.scale"
+     ],
+     "paintedhighlands": [
+      "fl0",
+      "fl1",
+      "fl2",
+      "fl3",
+      "fl4",
+      "fl5",
+      "fl6",
+      "fl7",
+      "fl8",
+      "grass",
+      "ground.clay.popcorn",
+      "ground.steppe",
+      "ground.wadi.cobble",
+      "rabbit",
+      "rock.sandstone.bedded.red",
+      "sage"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/paintedhighlands/dist/paintedhighlands-cliff.html": {
+   "packs": {
+    "ebadlands": [
+     "bark.juniper",
+     "leaf.lobed",
+     "leaf.needle",
+     "leaf.scale"
+    ],
+    "paintedhighlands": [
+     "fl0",
+     "fl1",
+     "fl2",
+     "fl3",
+     "fl4",
+     "fl5",
+     "fl6",
+     "fl7",
+     "fl8",
+     "grass",
+     "ground.clay.popcorn",
+     "ground.steppe",
+     "rabbit",
+     "rock.sandstone.bedded.red",
+     "sage"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 5,
+     "paintedhighlands": 17
+    },
+    "command": "build.py --station cliff",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [
+      "bark.juniper",
+      "leaf.lobed",
+      "leaf.needle",
+      "leaf.scale"
+     ],
+     "paintedhighlands": [
+      "fl0",
+      "fl1",
+      "fl2",
+      "fl3",
+      "fl4",
+      "fl5",
+      "fl6",
+      "fl7",
+      "fl8",
+      "grass",
+      "ground.clay.popcorn",
+      "ground.steppe",
+      "rabbit",
+      "rock.sandstone.bedded.red",
+      "sage"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/paintedhighlands/dist/paintedhighlands.html": {
+   "packs": {
+    "ebadlands": [
+     "bark.juniper",
+     "leaf.needle",
+     "leaf.scale"
+    ],
+    "paintedhighlands": [
+     "fl0",
+     "fl1",
+     "fl2",
+     "fl3",
+     "fl4",
+     "fl5",
+     "fl6",
+     "fl7",
+     "fl8",
+     "grass",
+     "ground.clay.popcorn",
+     "ground.steppe",
+     "ground.wadi.cobble",
+     "rabbit",
+     "rock.sandstone.bedded.red",
+     "sage"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 5,
+     "paintedhighlands": 17
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [
+      "bark.juniper",
+      "leaf.needle",
+      "leaf.scale"
+     ],
+     "paintedhighlands": [
+      "fl0",
+      "fl1",
+      "fl2",
+      "fl3",
+      "fl4",
+      "fl5",
+      "fl6",
+      "fl7",
+      "fl8",
+      "grass",
+      "ground.clay.popcorn",
+      "ground.steppe",
+      "ground.wadi.cobble",
+      "rabbit",
+      "rock.sandstone.bedded.red",
+      "sage"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

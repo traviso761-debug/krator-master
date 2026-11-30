@@ -1,0 +1,89 @@
+{
+ "pages": {
+  "biomes/guilin/dist/guilin.html": {
+   "packs": {
+    "guilin": [
+     "bambooleaf",
+     "bark.bamboo",
+     "bark.camphor",
+     "bark.fig",
+     "bark.pine",
+     "bark.wood",
+     "camphorleaf",
+     "fern",
+     "figleaf",
+     "ground.grass",
+     "ground.litter",
+     "ground.mud",
+     "ground.sand",
+     "lotus",
+     "lotusbloom",
+     "moss",
+     "oakleaf",
+     "orchid",
+     "osmleaf",
+     "pineleaf",
+     "plume",
+     "pomeloleaf",
+     "rice",
+     "riceripe",
+     "riceyoung",
+     "rock.blade",
+     "rock.top",
+     "rock.wall",
+     "scrub",
+     "silvergrass",
+     "vine"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "guilin": 31
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "guilin": [
+      "bambooleaf",
+      "bark.bamboo",
+      "bark.camphor",
+      "bark.fig",
+      "bark.pine",
+      "bark.wood",
+      "camphorleaf",
+      "fern",
+      "figleaf",
+      "ground.grass",
+      "ground.litter",
+      "ground.mud",
+      "ground.sand",
+      "lotus",
+      "lotusbloom",
+      "moss",
+      "oakleaf",
+      "orchid",
+      "osmleaf",
+      "pineleaf",
+      "plume",
+      "pomeloleaf",
+      "rice",
+      "riceripe",
+      "riceyoung",
+      "rock.blade",
+      "rock.top",
+      "rock.wall",
+      "scrub",
+      "silvergrass",
+      "vine"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 13
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

@@ -1,0 +1,328 @@
+{
+ "pages": {
+  "biomes/cut/dist/cut-face.html": {
+   "packs": {
+    "cut": [
+     "ground.breccia",
+     "ground.efflor",
+     "ground.face",
+     "ground.lichen",
+     "ground.litter",
+     "groundDetail"
+    ],
+    "nhighlands": [
+     "beard",
+     "birch",
+     "blade",
+     "bracken",
+     "disc",
+     "fin",
+     "frond",
+     "heath",
+     "lady",
+     "larch",
+     "moss",
+     "nbark0",
+     "nbark2",
+     "nbark3",
+     "nbark6",
+     "needle",
+     "nrock",
+     "nwood",
+     "paddle",
+     "pinnate",
+     "rock",
+     "spike",
+     "spray",
+     "under"
+    ],
+    "nwlowlands": [
+     "bloom",
+     "reed"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "cut": 13,
+     "nhighlands": 44,
+     "nwlowlands": 39
+    },
+    "command": "build.py --station face",
+    "compile": "compiled",
+    "drawn": {
+     "cut": [
+      "ground.breccia",
+      "ground.efflor",
+      "ground.face",
+      "ground.lichen",
+      "ground.litter",
+      "groundDetail"
+     ],
+     "nhighlands": [
+      "beard",
+      "birch",
+      "blade",
+      "bracken",
+      "disc",
+      "fin",
+      "frond",
+      "heath",
+      "lady",
+      "larch",
+      "moss",
+      "nbark0",
+      "nbark2",
+      "nbark3",
+      "nbark6",
+      "needle",
+      "nrock",
+      "nwood",
+      "paddle",
+      "pinnate",
+      "rock",
+      "spike",
+      "spray",
+      "under"
+     ],
+     "nwlowlands": [
+      "bloom",
+      "reed"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
+  "biomes/cut/dist/cut-wall.html": {
+   "packs": {
+    "cut": [
+     "culm",
+     "ground.efflor",
+     "ground.litter",
+     "ground.salt",
+     "ground.shore",
+     "groundDetail",
+     "hleaf",
+     "melon"
+    ],
+    "nhighlands": [
+     "blade",
+     "bracken",
+     "bulb",
+     "disc",
+     "fin",
+     "frond",
+     "heath",
+     "lady",
+     "lance",
+     "moss",
+     "needle",
+     "nrock",
+     "nwood",
+     "paddle",
+     "pleat",
+     "pod",
+     "rock",
+     "spike",
+     "under"
+    ],
+    "nwlowlands": [
+     "bk.bluegum",
+     "bk.char",
+     "bk.ghost",
+     "bk.plate",
+     "bk.smooth",
+     "bloom",
+     "blossom",
+     "feather",
+     "forkfern",
+     "frond",
+     "glossy",
+     "grass",
+     "hang",
+     "lance",
+     "lupin",
+     "moss",
+     "pen",
+     "reed",
+     "spike",
+     "under",
+     "wood"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "cut": 13,
+     "nhighlands": 44,
+     "nwlowlands": 39
+    },
+    "command": "build.py --station wall",
+    "compile": "compiled",
+    "drawn": {
+     "cut": [
+      "culm",
+      "ground.efflor",
+      "ground.litter",
+      "ground.salt",
+      "ground.shore",
+      "groundDetail",
+      "hleaf",
+      "melon"
+     ],
+     "nhighlands": [
+      "blade",
+      "bracken",
+      "bulb",
+      "disc",
+      "fin",
+      "frond",
+      "heath",
+      "lady",
+      "lance",
+      "moss",
+      "needle",
+      "nrock",
+      "nwood",
+      "paddle",
+      "pleat",
+      "pod",
+      "rock",
+      "spike",
+      "under"
+     ],
+     "nwlowlands": [
+      "bk.bluegum",
+      "bk.char",
+      "bk.ghost",
+      "bk.plate",
+      "bk.smooth",
+      "bloom",
+      "blossom",
+      "feather",
+      "forkfern",
+      "frond",
+      "glossy",
+      "grass",
+      "hang",
+      "lance",
+      "lupin",
+      "moss",
+      "pen",
+      "reed",
+      "spike",
+      "under",
+      "wood"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
+  "biomes/cut/dist/cut.html": {
+   "packs": {
+    "cut": [
+     "culm",
+     "ground.efflor",
+     "ground.litter",
+     "ground.salt",
+     "ground.shore",
+     "groundDetail",
+     "hleaf",
+     "rank",
+     "reed"
+    ],
+    "nwlowlands": [
+     "bigfrond",
+     "bk.fern",
+     "bk.fibre",
+     "bk.paper",
+     "bk.ring",
+     "bk.silver",
+     "bk.smooth",
+     "bloom",
+     "blossom",
+     "drape",
+     "feather",
+     "forkfern",
+     "frond",
+     "grass",
+     "hang",
+     "heart",
+     "lance",
+     "lupin",
+     "moss",
+     "needle",
+     "palmfrond",
+     "pen",
+     "reed",
+     "spike",
+     "under",
+     "veil",
+     "wood"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "cut": 13,
+     "nwlowlands": 39
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "cut": [
+      "culm",
+      "ground.efflor",
+      "ground.litter",
+      "ground.salt",
+      "ground.shore",
+      "groundDetail",
+      "hleaf",
+      "rank",
+      "reed"
+     ],
+     "nwlowlands": [
+      "bigfrond",
+      "bk.fern",
+      "bk.fibre",
+      "bk.paper",
+      "bk.ring",
+      "bk.silver",
+      "bk.smooth",
+      "bloom",
+      "blossom",
+      "drape",
+      "feather",
+      "forkfern",
+      "frond",
+      "grass",
+      "hang",
+      "heart",
+      "lance",
+      "lupin",
+      "moss",
+      "needle",
+      "palmfrond",
+      "pen",
+      "reed",
+      "spike",
+      "under",
+      "veil",
+      "wood"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 14
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

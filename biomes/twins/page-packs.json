@@ -1,0 +1,217 @@
+{
+ "pages": {
+  "biomes/twins/dist/twins-brazier.html": {
+   "packs": {
+    "twins": [
+     "fern",
+     "groundDetail",
+     "rock",
+     "rockFace",
+     "scree",
+     "sedge",
+     "sinter",
+     "snow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "twins": 10
+    },
+    "command": "build.py --station brazier",
+    "compile": "compiled",
+    "drawn": {
+     "twins": [
+      "fern",
+      "groundDetail",
+      "rock",
+      "rockFace",
+      "scree",
+      "sedge",
+      "sinter",
+      "snow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 14
+   }
+  },
+  "biomes/twins/dist/twins-catchlookout.html": {
+   "packs": {
+    "twins": [
+     "fern",
+     "groundDetail",
+     "rock",
+     "rockFace",
+     "scree",
+     "sedge",
+     "travertine"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "twins": 10
+    },
+    "command": "build.py --station catchlookout",
+    "compile": "compiled",
+    "drawn": {
+     "twins": [
+      "fern",
+      "groundDetail",
+      "rock",
+      "rockFace",
+      "scree",
+      "sedge",
+      "travertine"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  },
+  "biomes/twins/dist/twins-erebustwin.html": {
+   "packs": {
+    "twins": [
+     "groundDetail",
+     "ice",
+     "rock",
+     "rockFace",
+     "scree",
+     "snow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "twins": 8
+    },
+    "command": "build.py --station erebustwin",
+    "compile": "compiled",
+    "drawn": {
+     "twins": [
+      "groundDetail",
+      "ice",
+      "rock",
+      "rockFace",
+      "scree",
+      "snow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 11
+   }
+  },
+  "biomes/twins/dist/twins-lavasump.html": {
+   "packs": {
+    "twins": [
+     "groundDetail",
+     "lavaCrust",
+     "rock",
+     "rockFace",
+     "scree",
+     "snow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "twins": 8
+    },
+    "command": "build.py --station lavasump",
+    "compile": "compiled",
+    "drawn": {
+     "twins": [
+      "groundDetail",
+      "lavaCrust",
+      "rock",
+      "rockFace",
+      "scree",
+      "snow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  },
+  "biomes/twins/dist/twins-shroudvale.html": {
+   "packs": {
+    "twins": [
+     "groundDetail",
+     "ice",
+     "rock",
+     "rockFace",
+     "scree",
+     "snow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "twins": 8
+    },
+    "command": "build.py --station shroudvale",
+    "compile": "compiled",
+    "drawn": {
+     "twins": [
+      "groundDetail",
+      "ice",
+      "rock",
+      "rockFace",
+      "scree",
+      "snow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 11
+   }
+  },
+  "biomes/twins/dist/twins.html": {
+   "packs": {
+    "twins": [
+     "fern",
+     "groundDetail",
+     "obsidian",
+     "rock",
+     "rockFace",
+     "scree",
+     "snow"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "twins": 8
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "twins": [
+      "fern",
+      "groundDetail",
+      "obsidian",
+      "rock",
+      "rockFace",
+      "scree",
+      "snow"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 13
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

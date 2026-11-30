@@ -1,0 +1,395 @@
+{
+ "pages": {
+  "biomes/wouterwall/dist/wouterwall-edge.html": {
+   "packs": {
+    "nwouterwall": [
+     "bark.larch",
+     "cotton",
+     "edel",
+     "fireweed",
+     "fireweedfluff",
+     "grass",
+     "ground.gravel",
+     "ground.lichen",
+     "ground.needles",
+     "ground.steppe",
+     "larchgold",
+     "larchgreen",
+     "pasque",
+     "pasqueseed",
+     "stipa",
+     "thorn",
+     "willow"
+    ],
+    "swlowlands": [
+     "bk.ember",
+     "bk.furrow",
+     "needle"
+    ],
+    "wouterwall": [
+     "ground.gravel",
+     "ground.lichen",
+     "ground.needles",
+     "ground.steppe",
+     "ground.tundra",
+     "organic.dusttower",
+     "puya",
+     "puyaspike",
+     "rock.loess",
+     "rock.megabreccia"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "nwouterwall": 36,
+     "swlowlands": 7,
+     "wouterwall": 17
+    },
+    "command": "build.py --station edge",
+    "compile": "compiled",
+    "drawn": {
+     "nwouterwall": [
+      "bark.larch",
+      "cotton",
+      "edel",
+      "fireweed",
+      "fireweedfluff",
+      "grass",
+      "ground.gravel",
+      "ground.lichen",
+      "ground.needles",
+      "ground.steppe",
+      "larchgold",
+      "larchgreen",
+      "pasque",
+      "pasqueseed",
+      "stipa",
+      "thorn",
+      "willow"
+     ],
+     "swlowlands": [
+      "bk.ember",
+      "bk.furrow",
+      "needle"
+     ],
+     "wouterwall": [
+      "ground.gravel",
+      "ground.lichen",
+      "ground.needles",
+      "ground.steppe",
+      "ground.tundra",
+      "organic.dusttower",
+      "puya",
+      "puyaspike",
+      "rock.loess",
+      "rock.megabreccia"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
+  "biomes/wouterwall/dist/wouterwall-slumps.html": {
+   "packs": {
+    "nwouterwall": [
+     "bark.larch",
+     "bark.pine",
+     "beard",
+     "birch",
+     "cotton",
+     "cushion",
+     "deer",
+     "edel",
+     "fireweed",
+     "fireweedfluff",
+     "grass",
+     "ground.gravel",
+     "ground.lichen",
+     "ground.needles",
+     "ground.steppe",
+     "heath",
+     "larchgold",
+     "larchgreen",
+     "pasque",
+     "pasqueseed",
+     "pineleaf",
+     "snowball",
+     "stipa",
+     "thorn",
+     "willow"
+    ],
+    "wouterwall": [
+     "ground.gravel",
+     "ground.lichen",
+     "ground.needles",
+     "ground.rubble",
+     "ground.steppe",
+     "ground.tundra",
+     "puya",
+     "puyaspike",
+     "rock.megabreccia"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "nwouterwall": 36,
+     "wouterwall": 17
+    },
+    "command": "build.py --station slumps",
+    "compile": "compiled",
+    "drawn": {
+     "nwouterwall": [
+      "bark.larch",
+      "bark.pine",
+      "beard",
+      "birch",
+      "cotton",
+      "cushion",
+      "deer",
+      "edel",
+      "fireweed",
+      "fireweedfluff",
+      "grass",
+      "ground.gravel",
+      "ground.lichen",
+      "ground.needles",
+      "ground.steppe",
+      "heath",
+      "larchgold",
+      "larchgreen",
+      "pasque",
+      "pasqueseed",
+      "pineleaf",
+      "snowball",
+      "stipa",
+      "thorn",
+      "willow"
+     ],
+     "wouterwall": [
+      "ground.gravel",
+      "ground.lichen",
+      "ground.needles",
+      "ground.rubble",
+      "ground.steppe",
+      "ground.tundra",
+      "puya",
+      "puyaspike",
+      "rock.megabreccia"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
+  "biomes/wouterwall/dist/wouterwall-sturzstrom.html": {
+   "packs": {
+    "nwouterwall": [
+     "bark.larch",
+     "bark.pine",
+     "birch",
+     "cushion",
+     "deer",
+     "edel",
+     "fireweed",
+     "fireweedfluff",
+     "grass",
+     "ground.gravel",
+     "ground.lichen",
+     "ground.needles",
+     "ground.steppe",
+     "heath",
+     "larchgold",
+     "larchgreen",
+     "pasque",
+     "pasqueseed",
+     "pineleaf",
+     "snowball",
+     "stipa",
+     "thorn"
+    ],
+    "wouterwall": [
+     "ground.gravel",
+     "ground.lichen",
+     "ground.needles",
+     "ground.rubble",
+     "ground.steppe",
+     "ground.tundra",
+     "puya",
+     "puyaspike",
+     "rock.megabreccia"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "nwouterwall": 36,
+     "wouterwall": 17
+    },
+    "command": "build.py --station sturzstrom",
+    "compile": "compiled",
+    "drawn": {
+     "nwouterwall": [
+      "bark.larch",
+      "bark.pine",
+      "birch",
+      "cushion",
+      "deer",
+      "edel",
+      "fireweed",
+      "fireweedfluff",
+      "grass",
+      "ground.gravel",
+      "ground.lichen",
+      "ground.needles",
+      "ground.steppe",
+      "heath",
+      "larchgold",
+      "larchgreen",
+      "pasque",
+      "pasqueseed",
+      "pineleaf",
+      "snowball",
+      "stipa",
+      "thorn"
+     ],
+     "wouterwall": [
+      "ground.gravel",
+      "ground.lichen",
+      "ground.needles",
+      "ground.rubble",
+      "ground.steppe",
+      "ground.tundra",
+      "puya",
+      "puyaspike",
+      "rock.megabreccia"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
+  "biomes/wouterwall/dist/wouterwall.html": {
+   "packs": {
+    "nwlowlands": [
+     "bk.birch",
+     "bk.fibre",
+     "bk.plate",
+     "broad",
+     "needle"
+    ],
+    "nwouterwall": [
+     "bark.larch",
+     "bark.pine",
+     "beard",
+     "birch",
+     "cotton",
+     "deer",
+     "edel",
+     "fireweed",
+     "fireweedfluff",
+     "grass",
+     "ground.gravel",
+     "ground.lichen",
+     "ground.needles",
+     "ground.steppe",
+     "heath",
+     "larchgold",
+     "larchgreen",
+     "pasque",
+     "pasqueseed",
+     "pineleaf",
+     "stipa",
+     "thorn",
+     "willow"
+    ],
+    "wouterwall": [
+     "crop.bench-garlic",
+     "crop.dust-lentil",
+     "crop.dustmillet",
+     "crop.redstem",
+     "crop.wallhemp",
+     "ground.gravel",
+     "ground.lichen",
+     "ground.needles",
+     "ground.steppe",
+     "ground.terrace",
+     "ground.tundra",
+     "organic.dusttower",
+     "rock.loess"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "nwlowlands": 7,
+     "nwouterwall": 36,
+     "wouterwall": 17
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "nwlowlands": [
+      "bk.birch",
+      "bk.fibre",
+      "bk.plate",
+      "broad",
+      "needle"
+     ],
+     "nwouterwall": [
+      "bark.larch",
+      "bark.pine",
+      "beard",
+      "birch",
+      "cotton",
+      "deer",
+      "edel",
+      "fireweed",
+      "fireweedfluff",
+      "grass",
+      "ground.gravel",
+      "ground.lichen",
+      "ground.needles",
+      "ground.steppe",
+      "heath",
+      "larchgold",
+      "larchgreen",
+      "pasque",
+      "pasqueseed",
+      "pineleaf",
+      "stipa",
+      "thorn",
+      "willow"
+     ],
+     "wouterwall": [
+      "crop.bench-garlic",
+      "crop.dust-lentil",
+      "crop.dustmillet",
+      "crop.redstem",
+      "crop.wallhemp",
+      "ground.gravel",
+      "ground.lichen",
+      "ground.needles",
+      "ground.steppe",
+      "ground.terrace",
+      "ground.tundra",
+      "organic.dusttower",
+      "rock.loess"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

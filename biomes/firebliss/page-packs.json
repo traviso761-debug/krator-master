@@ -1,0 +1,484 @@
+{
+ "pages": {
+  "biomes/firebliss/dist/firebliss-east.html": {
+   "packs": {
+    "copperglacier": [],
+    "firebliss": [
+     "bird",
+     "bone",
+     "fern",
+     "fireweed",
+     "flower",
+     "grass",
+     "ground.ash",
+     "ground.ashsoil",
+     "ground.cinder",
+     "ground.grass",
+     "ground.mat",
+     "ground.sinter",
+     "ground.sulphur",
+     "hide",
+     "horn",
+     "reed",
+     "rock.basalt",
+     "rock.cairn",
+     "rock.scoria",
+     "sulphur",
+     "wood"
+    ],
+    "geyser": [
+     "bark0",
+     "bark1",
+     "bark2",
+     "club",
+     "comb",
+     "fern",
+     "grass",
+     "rosette",
+     "small",
+     "st.ash",
+     "strap",
+     "streamer",
+     "wood"
+    ],
+    "throne": [
+     "bark.charcoal",
+     "bark.twisted",
+     "card.treefern",
+     "leaf.needle"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "copperglacier": 7,
+     "firebliss": 26,
+     "geyser": 27,
+     "throne": 6
+    },
+    "command": "build.py --station east",
+    "compile": "compiled",
+    "drawn": {
+     "copperglacier": [],
+     "firebliss": [
+      "bird",
+      "bone",
+      "fern",
+      "fireweed",
+      "flower",
+      "grass",
+      "ground.ash",
+      "ground.ashsoil",
+      "ground.cinder",
+      "ground.grass",
+      "ground.mat",
+      "ground.sinter",
+      "ground.sulphur",
+      "hide",
+      "horn",
+      "reed",
+      "rock.basalt",
+      "rock.cairn",
+      "rock.scoria",
+      "sulphur",
+      "wood"
+     ],
+     "geyser": [
+      "bark0",
+      "bark1",
+      "bark2",
+      "club",
+      "comb",
+      "fern",
+      "grass",
+      "rosette",
+      "small",
+      "st.ash",
+      "strap",
+      "streamer",
+      "wood"
+     ],
+     "throne": [
+      "bark.charcoal",
+      "bark.twisted",
+      "card.treefern",
+      "leaf.needle"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 12
+   }
+  },
+  "biomes/firebliss/dist/firebliss-glass.html": {
+   "packs": {
+    "copperglacier": [
+     "lichen"
+    ],
+    "firebliss": [
+     "ashgrass",
+     "bird",
+     "fireweed",
+     "ground.ash",
+     "ground.cinder",
+     "ground.mat",
+     "ground.sinter",
+     "ground.snow",
+     "ground.sulphur",
+     "hide",
+     "horn",
+     "rock.basalt",
+     "rock.cairn",
+     "rock.scoria",
+     "stone.obsidian",
+     "stone.pumice",
+     "sulphur",
+     "wood"
+    ],
+    "geyser": [
+     "st.ash"
+    ],
+    "throne": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "copperglacier": 7,
+     "firebliss": 26,
+     "geyser": 27,
+     "throne": 6
+    },
+    "command": "build.py --station glass",
+    "compile": "compiled",
+    "drawn": {
+     "copperglacier": [
+      "lichen"
+     ],
+     "firebliss": [
+      "ashgrass",
+      "bird",
+      "fireweed",
+      "ground.ash",
+      "ground.cinder",
+      "ground.mat",
+      "ground.sinter",
+      "ground.snow",
+      "ground.sulphur",
+      "hide",
+      "horn",
+      "rock.basalt",
+      "rock.cairn",
+      "rock.scoria",
+      "stone.obsidian",
+      "stone.pumice",
+      "sulphur",
+      "wood"
+     ],
+     "geyser": [
+      "st.ash"
+     ],
+     "throne": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 12
+   }
+  },
+  "biomes/firebliss/dist/firebliss-glen.html": {
+   "packs": {
+    "copperglacier": [],
+    "firebliss": [
+     "bird",
+     "fern",
+     "fireweed",
+     "flower",
+     "grass",
+     "ground.ash",
+     "ground.ashsoil",
+     "ground.cinder",
+     "ground.grass",
+     "ground.mat",
+     "ground.sinter",
+     "ground.sulphur",
+     "reed",
+     "rock.basalt",
+     "rock.cairn",
+     "rock.scoria",
+     "sulphur"
+    ],
+    "geyser": [
+     "bark0",
+     "bark1",
+     "bark2",
+     "club",
+     "comb",
+     "fern",
+     "grass",
+     "rosette",
+     "small",
+     "st.ash",
+     "strap",
+     "streamer",
+     "wood"
+    ],
+    "throne": [
+     "bark.charcoal",
+     "bark.twisted",
+     "card.treefern",
+     "leaf.needle"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "copperglacier": 7,
+     "firebliss": 26,
+     "geyser": 27,
+     "throne": 6
+    },
+    "command": "build.py --station glen",
+    "compile": "compiled",
+    "drawn": {
+     "copperglacier": [],
+     "firebliss": [
+      "bird",
+      "fern",
+      "fireweed",
+      "flower",
+      "grass",
+      "ground.ash",
+      "ground.ashsoil",
+      "ground.cinder",
+      "ground.grass",
+      "ground.mat",
+      "ground.sinter",
+      "ground.sulphur",
+      "reed",
+      "rock.basalt",
+      "rock.cairn",
+      "rock.scoria",
+      "sulphur"
+     ],
+     "geyser": [
+      "bark0",
+      "bark1",
+      "bark2",
+      "club",
+      "comb",
+      "fern",
+      "grass",
+      "rosette",
+      "small",
+      "st.ash",
+      "strap",
+      "streamer",
+      "wood"
+     ],
+     "throne": [
+      "bark.charcoal",
+      "bark.twisted",
+      "card.treefern",
+      "leaf.needle"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  },
+  "biomes/firebliss/dist/firebliss-mons.html": {
+   "packs": {
+    "copperglacier": [
+     "bark.coral",
+     "lichen",
+     "moss",
+     "sedge"
+    ],
+    "firebliss": [
+     "ashgrass",
+     "fireweed",
+     "ground.ash",
+     "ground.cinder",
+     "ground.mat",
+     "ground.sinter",
+     "ground.snow",
+     "ground.sulphur",
+     "ice.glacier",
+     "rock.basalt",
+     "rock.scoria",
+     "stone.obsidian",
+     "stone.pumice",
+     "sulphur"
+    ],
+    "geyser": [
+     "st.ash"
+    ],
+    "throne": []
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "copperglacier": 7,
+     "firebliss": 26,
+     "geyser": 27,
+     "throne": 6
+    },
+    "command": "build.py --station mons",
+    "compile": "compiled",
+    "drawn": {
+     "copperglacier": [
+      "bark.coral",
+      "lichen",
+      "moss",
+      "sedge"
+     ],
+     "firebliss": [
+      "ashgrass",
+      "fireweed",
+      "ground.ash",
+      "ground.cinder",
+      "ground.mat",
+      "ground.sinter",
+      "ground.snow",
+      "ground.sulphur",
+      "ice.glacier",
+      "rock.basalt",
+      "rock.scoria",
+      "stone.obsidian",
+      "stone.pumice",
+      "sulphur"
+     ],
+     "geyser": [
+      "st.ash"
+     ],
+     "throne": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/firebliss/dist/firebliss.html": {
+   "packs": {
+    "copperglacier": [],
+    "firebliss": [
+     "ashgrass",
+     "bird",
+     "bone",
+     "fern",
+     "fireweed",
+     "flower",
+     "grass",
+     "ground.ash",
+     "ground.ashsoil",
+     "ground.cinder",
+     "ground.grass",
+     "ground.mat",
+     "ground.sinter",
+     "ground.sulphur",
+     "hide",
+     "reed",
+     "rock.basalt",
+     "rock.cairn",
+     "rock.scoria",
+     "stone.obsidian",
+     "stone.pumice",
+     "sulphur",
+     "wood"
+    ],
+    "geyser": [
+     "bark0",
+     "bark1",
+     "bark2",
+     "club",
+     "comb",
+     "fern",
+     "grass",
+     "rosette",
+     "sinter",
+     "small",
+     "st.ash",
+     "strap",
+     "streamer",
+     "wood"
+    ],
+    "throne": [
+     "bark.charcoal",
+     "bark.twisted",
+     "card.treefern",
+     "leaf.needle"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "copperglacier": 7,
+     "firebliss": 26,
+     "geyser": 27,
+     "throne": 6
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "copperglacier": [],
+     "firebliss": [
+      "ashgrass",
+      "bird",
+      "bone",
+      "fern",
+      "fireweed",
+      "flower",
+      "grass",
+      "ground.ash",
+      "ground.ashsoil",
+      "ground.cinder",
+      "ground.grass",
+      "ground.mat",
+      "ground.sinter",
+      "ground.sulphur",
+      "hide",
+      "reed",
+      "rock.basalt",
+      "rock.cairn",
+      "rock.scoria",
+      "stone.obsidian",
+      "stone.pumice",
+      "sulphur",
+      "wood"
+     ],
+     "geyser": [
+      "bark0",
+      "bark1",
+      "bark2",
+      "club",
+      "comb",
+      "fern",
+      "grass",
+      "rosette",
+      "sinter",
+      "small",
+      "st.ash",
+      "strap",
+      "streamer",
+      "wood"
+     ],
+     "throne": [
+      "bark.charcoal",
+      "bark.twisted",
+      "card.treefern",
+      "leaf.needle"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 11
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

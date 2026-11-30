@@ -1,0 +1,223 @@
+{
+ "pages": {
+  "biomes/doubledelta/dist/doubledelta-bitumen.html": {
+   "packs": {
+    "doubledelta": [
+     "amber",
+     "bambooleaf",
+     "bark",
+     "brainsponge",
+     "brimreed",
+     "culm",
+     "cypressleaf",
+     "driftwood",
+     "glassbasket",
+     "ground.peat.black",
+     "ground.reedbed",
+     "ground.tar.seep",
+     "hydroid",
+     "lotuspad",
+     "oakleaf",
+     "reed",
+     "rice",
+     "rock.marl.blue",
+     "seapen",
+     "sedge",
+     "sponge",
+     "tarfelt",
+     "whippen",
+     "wrack"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "doubledelta": 35
+    },
+    "command": "build.py --station bitumen",
+    "compile": "compiled",
+    "drawn": {
+     "doubledelta": [
+      "amber",
+      "bambooleaf",
+      "bark",
+      "brainsponge",
+      "brimreed",
+      "culm",
+      "cypressleaf",
+      "driftwood",
+      "glassbasket",
+      "ground.peat.black",
+      "ground.reedbed",
+      "ground.tar.seep",
+      "hydroid",
+      "lotuspad",
+      "oakleaf",
+      "reed",
+      "rice",
+      "rock.marl.blue",
+      "seapen",
+      "sedge",
+      "sponge",
+      "tarfelt",
+      "whippen",
+      "wrack"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/doubledelta/dist/doubledelta-throat.html": {
+   "packs": {
+    "doubledelta": [
+     "bambooleaf",
+     "bark",
+     "brainsponge",
+     "byssus",
+     "cedarbark",
+     "culm",
+     "cypressleaf",
+     "driftwood",
+     "glassbasket",
+     "ground.brown_mud_02",
+     "ground.leafy_grass",
+     "hydroid",
+     "lotuspad",
+     "oakleaf",
+     "oyster",
+     "penshell",
+     "pineleaf",
+     "rackwood",
+     "reed",
+     "rice",
+     "rock.limestone.karst",
+     "rock.loess",
+     "seapen",
+     "sedge",
+     "sponge",
+     "whippen",
+     "wrack"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "doubledelta": 35
+    },
+    "command": "build.py --station throat",
+    "compile": "compiled",
+    "drawn": {
+     "doubledelta": [
+      "bambooleaf",
+      "bark",
+      "brainsponge",
+      "byssus",
+      "cedarbark",
+      "culm",
+      "cypressleaf",
+      "driftwood",
+      "glassbasket",
+      "ground.brown_mud_02",
+      "ground.leafy_grass",
+      "hydroid",
+      "lotuspad",
+      "oakleaf",
+      "oyster",
+      "penshell",
+      "pineleaf",
+      "rackwood",
+      "reed",
+      "rice",
+      "rock.limestone.karst",
+      "rock.loess",
+      "seapen",
+      "sedge",
+      "sponge",
+      "whippen",
+      "wrack"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/doubledelta/dist/doubledelta.html": {
+   "packs": {
+    "doubledelta": [
+     "bambooleaf",
+     "bark",
+     "brainsponge",
+     "byssus",
+     "culm",
+     "cypressleaf",
+     "driftwood",
+     "glassbasket",
+     "ground.brown_mud_02",
+     "ground.lakebed.shells",
+     "ground.peat.black",
+     "ground.reedbed",
+     "hydroid",
+     "lotuspad",
+     "oakleaf",
+     "oyster",
+     "penshell",
+     "rackwood",
+     "reed",
+     "rice",
+     "seapen",
+     "sedge",
+     "sponge",
+     "whippen",
+     "wrack"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "doubledelta": 35
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "doubledelta": [
+      "bambooleaf",
+      "bark",
+      "brainsponge",
+      "byssus",
+      "culm",
+      "cypressleaf",
+      "driftwood",
+      "glassbasket",
+      "ground.brown_mud_02",
+      "ground.lakebed.shells",
+      "ground.peat.black",
+      "ground.reedbed",
+      "hydroid",
+      "lotuspad",
+      "oakleaf",
+      "oyster",
+      "penshell",
+      "rackwood",
+      "reed",
+      "rice",
+      "seapen",
+      "sedge",
+      "sponge",
+      "whippen",
+      "wrack"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

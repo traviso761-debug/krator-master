@@ -1,0 +1,296 @@
+{
+ "pages": {
+  "biomes/ebadlands/dist/ebadlands-canyons.html": {
+   "packs": {
+    "ebadlands": [
+     "bark.alien",
+     "bark.aspen",
+     "bark.juniper",
+     "bark.ponderosa",
+     "ground.clay",
+     "ground.needles",
+     "ground.redwall",
+     "ground.sandstone",
+     "ground.steppe",
+     "groundDetail",
+     "leaf.lobed",
+     "leaf.needle",
+     "leaf.round",
+     "leaf.scale",
+     "leaf.small",
+     "leaf.spiral",
+     "leaf.weep",
+     "wood.silver"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 32
+    },
+    "command": "build.py --station canyons",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [
+      "bark.alien",
+      "bark.aspen",
+      "bark.juniper",
+      "bark.ponderosa",
+      "ground.clay",
+      "ground.needles",
+      "ground.redwall",
+      "ground.sandstone",
+      "ground.steppe",
+      "groundDetail",
+      "leaf.lobed",
+      "leaf.needle",
+      "leaf.round",
+      "leaf.scale",
+      "leaf.small",
+      "leaf.spiral",
+      "leaf.weep",
+      "wood.silver"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 11
+   }
+  },
+  "biomes/ebadlands/dist/ebadlands-montane.html": {
+   "packs": {
+    "ebadlands": [
+     "bark.alien",
+     "bark.aspen",
+     "bark.juniper",
+     "bark.ponderosa",
+     "bark.spruce",
+     "ground.needles",
+     "ground.steppe",
+     "ground.tundra",
+     "groundDetail",
+     "leaf.lobed",
+     "leaf.needle",
+     "leaf.round",
+     "leaf.scale",
+     "leaf.small",
+     "leaf.spray",
+     "leaf.weep",
+     "wood.silver"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 32
+    },
+    "command": "build.py --station montane",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [
+      "bark.alien",
+      "bark.aspen",
+      "bark.juniper",
+      "bark.ponderosa",
+      "bark.spruce",
+      "ground.needles",
+      "ground.steppe",
+      "ground.tundra",
+      "groundDetail",
+      "leaf.lobed",
+      "leaf.needle",
+      "leaf.round",
+      "leaf.scale",
+      "leaf.small",
+      "leaf.spray",
+      "leaf.weep",
+      "wood.silver"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 10
+   }
+  },
+  "biomes/ebadlands/dist/ebadlands-tundra.html": {
+   "packs": {
+    "ebadlands": [
+     "bark.aspen",
+     "bark.spruce",
+     "ground.needles",
+     "ground.steppe",
+     "ground.tundra",
+     "groundDetail",
+     "leaf.needle",
+     "leaf.round",
+     "leaf.small",
+     "leaf.spray",
+     "wood.silver"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 32
+    },
+    "command": "build.py --station tundra",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [
+      "bark.aspen",
+      "bark.spruce",
+      "ground.needles",
+      "ground.steppe",
+      "ground.tundra",
+      "groundDetail",
+      "leaf.needle",
+      "leaf.round",
+      "leaf.small",
+      "leaf.spray",
+      "wood.silver"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  },
+  "biomes/ebadlands/dist/ebadlands-waste.html": {
+   "packs": {
+    "eastabyss": [
+     "bark2"
+    ],
+    "ebadlands": [
+     "bark.alien",
+     "bark.juniper",
+     "card.reedbrim",
+     "ground.clay",
+     "ground.needles",
+     "ground.sandstone",
+     "ground.steppe",
+     "ground.sulphur",
+     "groundDetail",
+     "leaf.flame",
+     "leaf.lobed",
+     "leaf.mirage",
+     "leaf.needle",
+     "leaf.scale",
+     "leaf.small",
+     "leaf.spiral",
+     "stone.gem"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "eastabyss": 1,
+     "ebadlands": 32
+    },
+    "command": "build.py --station waste",
+    "compile": "compiled",
+    "drawn": {
+     "eastabyss": [
+      "bark2"
+     ],
+     "ebadlands": [
+      "bark.alien",
+      "bark.juniper",
+      "card.reedbrim",
+      "ground.clay",
+      "ground.needles",
+      "ground.sandstone",
+      "ground.steppe",
+      "ground.sulphur",
+      "groundDetail",
+      "leaf.flame",
+      "leaf.lobed",
+      "leaf.mirage",
+      "leaf.needle",
+      "leaf.scale",
+      "leaf.small",
+      "leaf.spiral",
+      "stone.gem"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 15
+   }
+  },
+  "biomes/ebadlands/dist/ebadlands.html": {
+   "packs": {
+    "ebadlands": [
+     "bark.alien",
+     "bark.aspen",
+     "bark.juniper",
+     "bark.ponderosa",
+     "bark.spruce",
+     "card.reedbrim",
+     "ground.clay",
+     "ground.needles",
+     "ground.sandstone",
+     "ground.steppe",
+     "ground.sulphur",
+     "groundDetail",
+     "leaf.flame",
+     "leaf.lobed",
+     "leaf.mirage",
+     "leaf.needle",
+     "leaf.round",
+     "leaf.scale",
+     "leaf.small",
+     "leaf.spiral",
+     "leaf.spray",
+     "leaf.weep",
+     "stone.gem",
+     "wood.silver"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 32
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [
+      "bark.alien",
+      "bark.aspen",
+      "bark.juniper",
+      "bark.ponderosa",
+      "bark.spruce",
+      "card.reedbrim",
+      "ground.clay",
+      "ground.needles",
+      "ground.sandstone",
+      "ground.steppe",
+      "ground.sulphur",
+      "groundDetail",
+      "leaf.flame",
+      "leaf.lobed",
+      "leaf.mirage",
+      "leaf.needle",
+      "leaf.round",
+      "leaf.scale",
+      "leaf.small",
+      "leaf.spiral",
+      "leaf.spray",
+      "leaf.weep",
+      "stone.gem",
+      "wood.silver"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 28
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

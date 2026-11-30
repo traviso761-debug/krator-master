@@ -1,0 +1,139 @@
+{
+ "pages": {
+  "biomes/crook/dist/crook-head.html": {
+   "packs": {
+    "crook": [
+     "bark.bone",
+     "bark.larch",
+     "blossom",
+     "cotton",
+     "cushion.rind",
+     "frostsedge",
+     "ground.algae",
+     "ground.gravel",
+     "ground.snow",
+     "ground.turf",
+     "larch",
+     "moss",
+     "rock.granite",
+     "rock.malachite",
+     "rock.nephrite",
+     "rosette",
+     "sedge",
+     "sponge.cup"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "crook": 49
+    },
+    "command": "build.py --station head",
+    "compile": "compiled",
+    "drawn": {
+     "crook": [
+      "bark.bone",
+      "bark.larch",
+      "blossom",
+      "cotton",
+      "cushion.rind",
+      "frostsedge",
+      "ground.algae",
+      "ground.gravel",
+      "ground.snow",
+      "ground.turf",
+      "larch",
+      "moss",
+      "rock.granite",
+      "rock.malachite",
+      "rock.nephrite",
+      "rosette",
+      "sedge",
+      "sponge.cup"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  },
+  "biomes/crook/dist/crook.html": {
+   "packs": {
+    "crook": [
+     "bark.bone",
+     "bark.cedar",
+     "bark.cypress",
+     "bark.fir",
+     "bark.maple",
+     "bark.spruce",
+     "beard",
+     "blossom",
+     "cedar",
+     "floorfern",
+     "ground.basalt",
+     "ground.gravel",
+     "ground.needles",
+     "ground.sphagnum",
+     "maple",
+     "moss",
+     "palmate",
+     "rhodo",
+     "rock.basalt",
+     "rock.nephrite",
+     "rosette",
+     "sponge.chimney",
+     "sponge.cup",
+     "sponge.cushion",
+     "spruce",
+     "treefern",
+     "wood.log"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "crook": 49
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "crook": [
+      "bark.bone",
+      "bark.cedar",
+      "bark.cypress",
+      "bark.fir",
+      "bark.maple",
+      "bark.spruce",
+      "beard",
+      "blossom",
+      "cedar",
+      "floorfern",
+      "ground.basalt",
+      "ground.gravel",
+      "ground.needles",
+      "ground.sphagnum",
+      "maple",
+      "moss",
+      "palmate",
+      "rhodo",
+      "rock.basalt",
+      "rock.nephrite",
+      "rosette",
+      "sponge.chimney",
+      "sponge.cup",
+      "sponge.cushion",
+      "spruce",
+      "treefern",
+      "wood.log"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 6
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

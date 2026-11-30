@@ -1,0 +1,386 @@
+{
+ "pages": {
+  "biomes/swhighlands/dist/swhighlands-caverns.html": {
+   "packs": {
+    "swhighlands": [
+     "cap",
+     "club",
+     "coneCap",
+     "coneStalk",
+     "coral",
+     "crust",
+     "eggs",
+     "ground.gravel",
+     "ground.moss",
+     "ground.tilled",
+     "ground.turf",
+     "heath",
+     "moss",
+     "pad",
+     "rockDetail",
+     "swcord",
+     "swlog",
+     "swpillar",
+     "turf",
+     "wallStone"
+    ],
+    "swhighlands-own": [
+     "caveRock"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "swhighlands": 30,
+     "swhighlands-own": 1
+    },
+    "command": "build.py --station caverns",
+    "compile": "compiled",
+    "drawn": {
+     "swhighlands": [
+      "cap",
+      "club",
+      "coneCap",
+      "coneStalk",
+      "coral",
+      "crust",
+      "eggs",
+      "ground.gravel",
+      "ground.moss",
+      "ground.tilled",
+      "ground.turf",
+      "heath",
+      "moss",
+      "pad",
+      "rockDetail",
+      "swcord",
+      "swlog",
+      "swpillar",
+      "turf",
+      "wallStone"
+     ],
+     "swhighlands-own": [
+      "caveRock"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 21
+   }
+  },
+  "biomes/swhighlands/dist/swhighlands-coast.html": {
+   "packs": {
+    "swhighlands": [
+     "ground.gravel",
+     "ground.steppe",
+     "rockDetail"
+    ],
+    "swhighlands-own": [
+     "ground.sand"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "craterdry": 0,
+     "swhighlands": 30,
+     "swhighlands-own": 1
+    },
+    "command": "build.py --station coast",
+    "compile": "compiled",
+    "drawn": {
+     "swhighlands": [
+      "ground.gravel",
+      "ground.steppe",
+      "rockDetail"
+     ],
+     "swhighlands-own": [
+      "ground.sand"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 12
+   }
+  },
+  "biomes/swhighlands/dist/swhighlands-pillars-span.html": {
+   "packs": {
+    "swhighlands": [
+     "ground.gravel",
+     "ground.steppe",
+     "ground.turf",
+     "moss",
+     "pillarRock",
+     "pillarTop",
+     "stone",
+     "turf"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "swhighlands": 30
+    },
+    "command": "build.py --station pillars --preview span",
+    "compile": "compiled",
+    "drawn": {
+     "swhighlands": [
+      "ground.gravel",
+      "ground.steppe",
+      "ground.turf",
+      "moss",
+      "pillarRock",
+      "pillarTop",
+      "stone",
+      "turf"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 16
+   }
+  },
+  "biomes/swhighlands/dist/swhighlands-pillars.html": {
+   "packs": {
+    "swhighlands": [
+     "ground.gravel",
+     "ground.steppe",
+     "ground.turf",
+     "moss",
+     "pillarRock",
+     "pillarTop",
+     "stone",
+     "turf"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "swhighlands": 30
+    },
+    "command": "build.py --station pillars",
+    "compile": "compiled",
+    "drawn": {
+     "swhighlands": [
+      "ground.gravel",
+      "ground.steppe",
+      "ground.turf",
+      "moss",
+      "pillarRock",
+      "pillarTop",
+      "stone",
+      "turf"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 14
+   }
+  },
+  "biomes/swhighlands/dist/swhighlands-rainwall.html": {
+   "packs": {
+    "swhighlands": [
+     "coneCap",
+     "ground.gravel",
+     "ground.moss",
+     "moss",
+     "rock.fell",
+     "rockDetail",
+     "stone"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "swhighlands": 30
+    },
+    "command": "build.py --station rainwall",
+    "compile": "compiled",
+    "drawn": {
+     "swhighlands": [
+      "coneCap",
+      "ground.gravel",
+      "ground.moss",
+      "moss",
+      "rock.fell",
+      "rockDetail",
+      "stone"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 11
+   }
+  },
+  "biomes/swhighlands/dist/swhighlands-span.html": {
+   "packs": {
+    "swhighlands": [
+     "ground.gravel",
+     "ground.steppe",
+     "ground.turf",
+     "moss",
+     "pillarRock",
+     "pillarTop",
+     "turf"
+    ],
+    "swlowlands": [
+     "bk.flay",
+     "glossy"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "swhighlands": 30,
+     "swlowlands": 8
+    },
+    "command": "build.py --station span",
+    "compile": "compiled",
+    "drawn": {
+     "swhighlands": [
+      "ground.gravel",
+      "ground.steppe",
+      "ground.turf",
+      "moss",
+      "pillarRock",
+      "pillarTop",
+      "turf"
+     ],
+     "swlowlands": [
+      "bk.flay",
+      "glossy"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 12
+   }
+  },
+  "biomes/swhighlands/dist/swhighlands-treeline.html": {
+   "packs": {
+    "ehigh": [
+     "leaf.broad"
+    ],
+    "swhighlands": [
+     "brush",
+     "coneCap",
+     "glass",
+     "ground.moss",
+     "ground.steppe",
+     "moss",
+     "pad",
+     "rock.fell",
+     "rockDetail",
+     "stone",
+     "swbottle",
+     "swwhorl",
+     "turf",
+     "whorl"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ehigh": 28,
+     "swhighlands": 30
+    },
+    "command": "build.py --station treeline",
+    "compile": "compiled",
+    "drawn": {
+     "ehigh": [
+      "leaf.broad"
+     ],
+     "swhighlands": [
+      "brush",
+      "coneCap",
+      "glass",
+      "ground.moss",
+      "ground.steppe",
+      "moss",
+      "pad",
+      "rock.fell",
+      "rockDetail",
+      "stone",
+      "swbottle",
+      "swwhorl",
+      "turf",
+      "whorl"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
+  "biomes/swhighlands/dist/swhighlands.html": {
+   "packs": {
+    "swhighlands": [
+     "cap",
+     "club",
+     "coneCap",
+     "coneStalk",
+     "coral",
+     "crust",
+     "eggs",
+     "ground.gravel",
+     "ground.moss",
+     "ground.tilled",
+     "ground.turf",
+     "heath",
+     "moss",
+     "pad",
+     "rockDetail",
+     "swcord",
+     "swlog",
+     "swpillar",
+     "turf",
+     "wallStone"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "swhighlands": 30
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "swhighlands": [
+      "cap",
+      "club",
+      "coneCap",
+      "coneStalk",
+      "coral",
+      "crust",
+      "eggs",
+      "ground.gravel",
+      "ground.moss",
+      "ground.tilled",
+      "ground.turf",
+      "heath",
+      "moss",
+      "pad",
+      "rockDetail",
+      "swcord",
+      "swlog",
+      "swpillar",
+      "turf",
+      "wallStone"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 14
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}

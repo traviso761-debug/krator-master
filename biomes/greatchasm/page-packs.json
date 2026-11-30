@@ -1,0 +1,208 @@
+{
+ "pages": {
+  "biomes/greatchasm/dist/greatchasm-bench.html": {
+   "packs": {
+    "ebadlands": [],
+    "greatchasm": [
+     "cush",
+     "ember",
+     "grass",
+     "ground.lichen",
+     "ground.pave",
+     "ground.steppe",
+     "ground.wadi",
+     "groundDetail",
+     "lichen",
+     "needle",
+     "pebble",
+     "rock",
+     "rosette",
+     "sac"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 32,
+     "greatchasm": 21
+    },
+    "command": "build.py --station bench",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [],
+     "greatchasm": [
+      "cush",
+      "ember",
+      "grass",
+      "ground.lichen",
+      "ground.pave",
+      "ground.steppe",
+      "ground.wadi",
+      "groundDetail",
+      "lichen",
+      "needle",
+      "pebble",
+      "rock",
+      "rosette",
+      "sac"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 7
+   }
+  },
+  "biomes/greatchasm/dist/greatchasm-eastrim.html": {
+   "packs": {
+    "greatchasm": [
+     "cush",
+     "ember",
+     "ground.black",
+     "ground.lichen",
+     "ground.pave",
+     "ground.snow",
+     "groundDetail",
+     "lichen",
+     "puff",
+     "rock",
+     "sac"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "greatchasm": 21
+    },
+    "command": "build.py --station eastrim",
+    "compile": "compiled",
+    "drawn": {
+     "greatchasm": [
+      "cush",
+      "ember",
+      "ground.black",
+      "ground.lichen",
+      "ground.pave",
+      "ground.snow",
+      "groundDetail",
+      "lichen",
+      "puff",
+      "rock",
+      "sac"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 7
+   }
+  },
+  "biomes/greatchasm/dist/greatchasm-headwall.html": {
+   "packs": {
+    "ebadlands": [],
+    "greatchasm": [
+     "cush",
+     "ember",
+     "grass",
+     "ground.lichen",
+     "ground.pave",
+     "ground.steppe",
+     "ground.wadi",
+     "groundDetail",
+     "lichen",
+     "needle",
+     "pebble",
+     "rock",
+     "rosette",
+     "sac"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 32,
+     "greatchasm": 21
+    },
+    "command": "build.py --station headwall",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [],
+     "greatchasm": [
+      "cush",
+      "ember",
+      "grass",
+      "ground.lichen",
+      "ground.pave",
+      "ground.steppe",
+      "ground.wadi",
+      "groundDetail",
+      "lichen",
+      "needle",
+      "pebble",
+      "rock",
+      "rosette",
+      "sac"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 8
+   }
+  },
+  "biomes/greatchasm/dist/greatchasm.html": {
+   "packs": {
+    "ebadlands": [],
+    "greatchasm": [
+     "cush",
+     "ember",
+     "grass",
+     "ground.lichen",
+     "ground.pave",
+     "ground.steppe",
+     "ground.wadi",
+     "groundDetail",
+     "lichen",
+     "needle",
+     "pebble",
+     "rock",
+     "rosette",
+     "sac"
+    ]
+   },
+   "record": {
+    "at": "2026-11-30",
+    "carried": {
+     "ebadlands": 32,
+     "greatchasm": 21
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "ebadlands": [],
+     "greatchasm": [
+      "cush",
+      "ember",
+      "grass",
+      "ground.lichen",
+      "ground.pave",
+      "ground.steppe",
+      "ground.wadi",
+      "groundDetail",
+      "lichen",
+      "needle",
+      "pebble",
+      "rock",
+      "rosette",
+      "sac"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": 9
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}
