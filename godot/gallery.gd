@@ -77,7 +77,7 @@ func _ready() -> void:
 		elif arg.begins_with("--search="):
 			pass
 		elif arg.begins_with("--shot="):
-			_shot_path = arg.trim_prefix("--shot=").strip_edges()
+			_shot_path = arg.trim_prefix("--shot=").strip_edges().trim_prefix("\"").trim_suffix("\"").trim_prefix("'").trim_suffix("'")
 		elif arg == "--biomes-nav":
 			_open_biomes_on_start = true
 		elif arg == "--objects-nav":
@@ -186,6 +186,14 @@ func _build() -> void:
 			KratorGalleryNav.open_entry(get_tree(), {"id": "vehicle:inspector", "name": "Krator Objects Inspector", "scene": "res://vehicles_inspector.tscn"})
 		)
 		hdr.add_child(b_vi)
+	if FileAccess.file_exists("res://demo_launcher.tscn"):
+		var b_dh := KratorHostUI._make_btn("Demo Hub  →", "Open the 3-card Playable Demo Hub (Skywatch Priory, Oidong & Longsong, and Monk vs Monk Combat Lab)")
+		b_dh.add_theme_color_override("font_color", Color(0.96, 0.86, 1.0))
+		b_dh.add_theme_stylebox_override("normal", _sb(Color(0.18, 0.12, 0.26, 0.98), Color(0.68, 0.48, 0.88, 0.96), 5, 10, 6))
+		b_dh.pressed.connect(func():
+			get_tree().change_scene_to_file("res://demo_launcher.tscn")
+		)
+		hdr.add_child(b_dh)
 	var bq := KratorHostUI._make_btn("Quit", "Close Godot")
 	bq.pressed.connect(func(): get_tree().quit())
 	hdr.add_child(bq)
