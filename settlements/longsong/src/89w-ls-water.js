@@ -17,9 +17,17 @@ const LSWATER=(function(){const lin=h=>new THREE.Color(h).convertSRGBToLinear(),
   const S=WATER.flow({name:'The Longsong stream ('+R.name+')',pts,width:R.width,speed:1.1});
   const D=WATER.drawFlow(S,{shallow:lin(0x5a7a6a),deep:lin(0x2e4a46),color:0xffffff,roughness:.1,metalness:.05,envMapIntensity:.5,step:6,across:6,margin:1.5});
   D.mesh.userData.inspectLabel=S.name;out.flows.push({S,D});});
+ // Bevel sharp canal corners slightly and inset water ribbon inside the 0.72 m mitered stone walls so water never pokes through!
+ const canalPts=P=>{const out=[];for(let i=0;i<P.length;i++){
+  if(i>0&&i<P.length-1){const a=P[i-1],b=P[i],c=P[i+1],l1=Math.hypot(b[0]-a[0],b[1]-a[1])||1,l2=Math.hypot(c[0]-b[0],c[1]-b[1])||1;
+   const d=((b[0]-a[0])*((c[0]-b[0]))+(b[1]-a[1])*(c[1]-b[1]))/(l1*l2);
+   if(d<.75&&l1>2&&l2>2){const tA=Math.max(0,1-.65/l1),tB=Math.min(1,.65/l2);
+    out.push([lerp(a[0],b[0],tA),lerp(a[1],b[1],tA),lerp(a[3],b[3],tA)]);
+    out.push([lerp(b[0],c[0],tB),lerp(b[1],c[1],tB),lerp(b[3],c[3],tB)]);continue;}}
+  out.push([P[i][0],P[i][1],P[i][3]]);}return out;};
  for(const [P,w,name] of [[CANAL.leat,CANAL.w,LS.FARMS.LEAT.name],[CANAL.tail,CANAL.wt,LS.FARMS.TAIL.name]]){
-  const S=WATER.flow({name,pts:P.map(p=>[p[0],p[1],p[3]]),width:w,speed:.8});
-  const D=WATER.drawFlow(S,{shallow:lin(0x6a8a7a),deep:lin(0x3a5650),color:0xffffff,roughness:.12,metalness:.05,envMapIntensity:.45,step:1.5,across:2,margin:.05});
+  const S=WATER.flow({name,pts:canalPts(P),width:w-.16,speed:.85});
+  const D=WATER.drawFlow(S,{shallow:lin(0x6a8a7a),deep:lin(0x3a5650),color:0xffffff,roughness:.12,metalness:.05,envMapIntensity:.45,step:.75,across:3,margin:0});
   D.mesh.userData.inspectLabel=name;out.flows.push({S,D});}
  // ---- the still water: the records, then one mesh of them all
  const disc=(x,z,r,n)=>{const P=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2;P.push([x+Math.cos(a)*r,z+Math.sin(a)*r]);}return P;};

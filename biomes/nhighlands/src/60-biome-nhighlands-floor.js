@@ -22,7 +22,8 @@ const T3=BIO.host.THREE,C=h=>new T3.Color(h);
 const {bright,shade,vary,tint,means}=NHL;
 const Y=(x,z)=>BIO.terrainH(x,z);
 const leafCol=(set,k,dh)=>bright(vary(pick(set),dh==null?.03:dh,.1,.06),k==null?1.25:k);
-const okGround=(x,z,pad)=>!blocked(x,z,pad)&&BIO.clearOf(x,z,pad);
+const floorSlope=(x,z)=>Math.hypot(Y(x+2,z)-Y(x-2,z),Y(x,z+2)-Y(x,z))*.25;
+const okGround=(x,z,pad)=>!blocked(x,z,pad)&&BIO.clearOf(x,z,pad)&&floorSlope(x,z)<=1.35&&!(BIO.field('rock',x,z)>.84&&floorSlope(x,z)>1.05);
 
 // ---------------------------------------------------------------- small plants
 function frondCrown(item,x,y,z,Rf,n,p0,p1,col,c2){const a0=rr(0,TAU);

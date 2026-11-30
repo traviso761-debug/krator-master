@@ -29,6 +29,18 @@ function link(a,b,u,w){a=typeof a==='string'?byId[a]:a;b=typeof b==='string'?byI
  else if(Math.abs(a.z1-b.z0)<.05||Math.abs(b.z1-a.z0)<.05){const z=Math.abs(a.z1-b.z0)<.05?a.z1:a.z0,[s0,s1]=ov(a.x0,a.x1,b.x0,b.x1);if(s1-s0>w+.4)at=[s0+.2+w/2+(s1-s0-.4-w)*u,z];}
  if(!at)throw new Error('rooms '+a.id+' and '+b.id+' share no wall wide enough for a door');
  let id=a.id+'>'+b.id;if(a.doors.some(d=>d.id===id))id+='#'+a.doors.length;a.doors.push({id,x:R2(at[0]),z:R2(at[1]),w,to:b.id});b.doors.push({id,x:R2(at[0]),z:R2(at[1]),w,to:a.id,shared:true});}
+// a doorway tunnel through a structural wall separating two adjacent ranges on the same storey (gap ~ 0.8..2.4 m)
+function gapLink(a,b,u,w){a=typeof a==='string'?byId[a]:a;b=typeof b==='string'?byId[b]:b;if(!a||!b)return;u=u==null?.5:u;w=w==null?1.4:w;
+ const ov=(p0,p1,q0,q1)=>[Math.max(p0,q0),Math.min(p1,q1)];
+ let ax=null,az=null,bx=null,bz=null,gap=0;
+ if(Math.abs(a.x1-b.x0)<2.6&&a.x1<=b.x0){const [s0,s1]=ov(a.z0,a.z1,b.z0,b.z1);if(s1-s0>w+.4){const z=s0+.2+w/2+(s1-s0-.4-w)*u;ax=a.x1;bx=b.x0;az=bz=z;gap=b.x0-a.x1;}}
+ else if(Math.abs(b.x1-a.x0)<2.6&&b.x1<=a.x0){const [s0,s1]=ov(a.z0,a.z1,b.z0,b.z1);if(s1-s0>w+.4){const z=s0+.2+w/2+(s1-s0-.4-w)*u;ax=a.x0;bx=b.x1;az=bz=z;gap=a.x0-b.x1;}}
+ else if(Math.abs(a.z1-b.z0)<2.6&&a.z1<=b.z0){const [s0,s1]=ov(a.x0,a.x1,b.x0,b.x1);if(s1-s0>w+.4){const x=s0+.2+w/2+(s1-s0-.4-w)*u;az=a.z1;bz=b.z0;ax=bx=x;gap=b.z0-a.z1;}}
+ else if(Math.abs(b.z1-a.z0)<2.6&&b.z1<=a.z0){const [s0,s1]=ov(a.x0,a.x1,b.x0,b.x1);if(s1-s0>w+.4){const x=s0+.2+w/2+(s1-s0-.4-w)*u;az=a.z0;bz=b.z1;ax=bx=x;gap=a.z0-b.z1;}}
+ if(ax==null)return;
+ let id=a.id+'>'+b.id;if(a.doors.some(d=>d.id===id))id+='#'+a.doors.length;
+ a.doors.push({id,x:R2(ax),z:R2(az),w,to:b.id,gap:R2(gap),peer:[R2(bx),R2(bz)]});
+ b.doors.push({id,x:R2(bx),z:R2(bz),w,to:a.id,shared:true,gap:R2(gap),peer:[R2(ax),R2(az)]});}
 // a door out of a room on side 'n' (z0) 's' (z1) 'w' (x0) 'e' (x1), at fraction u along it, to a place that is not a room
 // (a stair, the court, the gallery, a building the plan does not divide)
 // (room: the id of the room the way out leads to when it is not beside the door: a stair head on a roof, a stair down
@@ -84,9 +96,11 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  link(kh,pw);link(kh,hp,.2);
  const hw=add({id:'base.k-1.heavy-workshop',name:'The heavy workshop of the Restorers (the hoist, the lathes, the bench of salvaged machines)',sheet:'L1',building:'white-palace',storey:-1,use:'heavy workshop',ix:'ls-workshop',tier:1,x0:44,x1:91.2,z0:z0,z1:zc});
  link(hw,pe);link(hp,hw,.8);
- // storey -2: the stores along a passage
- const ps=add({id:'base.k-2.passage',name:'The stores\' passage',sheet:'L1',building:'white-palace',storey:-2,use:'corridor',ix:'corridor',tier:0,x0:-91.2,x1:91.2,z0:zc,z1:z1});
- out(ps,'w',.5,'the base\'s west stair',1.4);out(ps,'e',.5,'the base\'s east stair',1.4);
+ // storey -2: the stores along a passage, with physical stairs at each end climbing to the keepers' & Restorers' passages
+ const bsw=add({id:'base.k-2.stair-w',name:'The base\'s west stair (down to the granary and cisterns)',sheet:'L1',building:'white-palace',storey:-2,use:'stair',ix:'ls-stair',tier:0,x0:-91.2,x1:-79.2,z0:zc,z1:z1,stair:true});
+ const ps=add({id:'base.k-2.passage',name:'The stores\' passage',sheet:'L1',building:'white-palace',storey:-2,use:'corridor',ix:'corridor',tier:0,x0:-79.2,x1:79.2,z0:zc,z1:z1});
+ const bse=add({id:'base.k-2.stair-e',name:'The base\'s east stair (down to the stores)',sheet:'L1',building:'white-palace',storey:-2,use:'stair',ix:'ls-stair',tier:0,x0:79.2,x1:91.2,z0:zc,z1:z1,stair:true});
+ link(bsw,ps);link(ps,bse);out(bsw,'w',.5,'the base\'s west stair',1.4);out(bse,'e',.5,'the base\'s east stair',1.4);
  row('base.k-2',-91.2,91.2,z0,zc,'x',[
   ['granary','The granary (barley, the tithe\'s grain)','granary','ls-store',0,42],
   ['cisterns','The cisterns (the rock\'s rain, led down from the roofs)','cisterns','ls-cistern',0,30],
@@ -94,9 +108,9 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
   ['fuel','Firewood and dung','stores','ls-store',0,30],
   ['lamp-oil','Lamp oil and wax','stores','ls-store',0,null]],{sheet:'L1',building:'white-palace',storey:-2,chain:false}).forEach(r=>link(r,ps));
  // the Lower Gate (two storeys on the rock top at the stair's head): the gate hall with the threshold desk, a guard room
- // either side; over it the wardens' room
+ // either side (the west guard room carries the stair up to the wardens' room over the gate)
  const g=row('gate.k0',GT.x0,GT.x1,GT.z0,GT.z1,'x',[
-  ['guard-w','The west guard room of the Lower Gate','guard room','ls-guard',1,7],
+  ['guard-w','The west guard room of the Lower Gate','guard room','ls-guard',1,7,{stair:true}],
   ['hall','The Lower Gate: the threshold desk (name and burden recorded)','gate hall','ls-gate',3,null],
   ['guard-e','The east guard room of the Lower Gate','guard room','ls-guard',1,7]],{sheet:'L1',building:'lower-gate',storey:0});
  out(g[1],'n',.5,'the Great Stair\'s top landing',2.6);out(g[1],'s',.5,'the White Palace (the School)',2.2);
@@ -231,19 +245,23 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  link(ke,ca,.5);link(st2[0],ca,.5);link(st2[0],ds,.5);link(ca,ds,.5);link(ds,ar,.05);link(ar,kr);
  out(ds,'s',.5,'the Deep Stair (down to the Warden\'s gate)',2.4);}
 
-// ---------------------------------------------------------------- R2: the Great Archive (storey 2) and the wings
+ // ---------------------------------------------------------------- R2: the Great Archive (storey 2) and the wings
 {const k=2,i=rpIn(k),o={sheet:'R2',building:'red-palace',storey:k},x0=RP.x-RP.w/2+i,x1=RP.x+RP.w/2-i,z0=96,z1=RP.z+RP.d/2-i;
  const lo=add(Object.assign({id:'rp.k2.lobby',name:'The Archive Lobby',use:'antechamber',ix:'ls-vestibule',tier:3,x0:-12,x1:12,z0,z1:106},o));
- out(lo,'w',.5,'the Red Palace\'s stair',1.6);
- const ga=add(Object.assign({id:'rp.k2.gallery',name:'The Gallery of the Hall (round the Founders\' lantern)',use:'gallery',ix:'ls-gallery',tier:3,x0:-12,x1:12,z0:106,z1},o));
+ const ga=add(Object.assign({id:'rp.k2.gallery',name:'The Gallery of the Hall (round the Founders\' lantern)',use:'gallery',ix:'ls-gallery',tier:3,x0:-12,x1:12,z0:106,z1:136},o));
+ const st=add(Object.assign({id:'rp.k2.stair',name:'The Red Palace\'s stair (storey 3, the Archive)',use:'stair',ix:'ls-stair',tier:2,x0:-12,x1:12,z0:136,z1,stair:true},o));
  const s1=add(Object.assign({id:'rp.k2.stacks-peoples',name:'Archive Stacks I: the Peoples',use:'archive stacks',ix:'ls-stacks',tier:3,x0,x1:-12,z0,z1,layout:'stacks',culture:'order'},o));
  const s2=add(Object.assign({id:'rp.k2.stacks-ancients',name:'Archive Stacks II: the Ancients',use:'archive stacks',ix:'ls-stacks',tier:3,x0:12,x1,z0,z1,layout:'stacks',culture:'order'},o));
- link(lo,ga);link(lo,s1,.5,1.6);link(lo,s2,.5,1.6);link(ga,s1,.5,1.6);link(ga,s2,.5,1.6);
+ link(lo,ga);link(ga,st);link(lo,s1,.5,1.6);link(lo,s2,.5,1.6);link(ga,s1,.5,1.6);link(ga,s2,.5,1.6);link(st,s1,.5,1.6);link(st,s2,.5,1.6);
  const wi=rwIn(k),wz0=RW.z-RW.d/2+wi,wz1=RW.z+RW.d/2-wi;
- const cw=add({id:'rw.k2.conservators',name:'The Conservators (the benches, the relic cases)',sheet:'R2',building:'red-wings',storey:k,use:'conservators',ix:'ls-restoration',tier:3,x0:RW.x-RW.w/2+wi,x1:RP.x-RP.w/2-.6,z0:wz0,z1:wz1});
- const mr=add({id:'rw.k2.map-room',name:'The Map Room (the great map table of Krator)',sheet:'R2',building:'red-wings',storey:k,use:'map room',ix:'ls-maproom',tier:3,x0:RP.x+RP.w/2+.6,x1:RW.x+RW.w/2-wi,z0:wz0,z1:wz1,layout:'map'});
- cw.doors.push({id:'rw.k2.conservators>stacks',x:R2(cw.x1),z:R2((wz0+wz1)/2),w:1.6,to:s1.id});s1.doors.push({id:'rw.k2.conservators>stacks',x:R2(s1.x0),z:R2((wz0+wz1)/2),w:1.6,to:cw.id,shared:true,gap:R2(s1.x0-cw.x1)});
- mr.doors.push({id:'rw.k2.map>stacks',x:R2(mr.x0),z:R2((wz0+wz1)/2),w:1.6,to:s2.id});s2.doors.push({id:'rw.k2.map>stacks',x:R2(s2.x1),z:R2((wz0+wz1)/2),w:1.6,to:mr.id,shared:true,gap:R2(mr.x0-s2.x1)});}
+ const cw=add({id:'rw.k2.conservators',name:'The Conservators (the benches, the relic cases)',sheet:'R2',building:'red-wings',storey:k,use:'conservators',ix:'ls-restoration',tier:3,x0:RW.x-RW.w/2+wi,x1:RP.x-RP.w/2-.6,z0:wz0,z1:wz1-7});
+ const cws=add({id:'rw.k2.conservators-stair',name:'The west wing\'s stair (storey 3)',sheet:'R2',building:'red-wings',storey:k,use:'stair',ix:'ls-stair',tier:1,x0:RW.x-RW.w/2+wi,x1:RP.x-RP.w/2-.6,z0:wz1-7,z1:wz1,stair:true});
+ link(cw,cws);out(cws,'w',.5,'the west wing\'s stair',1.4);
+ const mr=add({id:'rw.k2.map-room',name:'The Map Room (the great map table of Krator)',sheet:'R2',building:'red-wings',storey:k,use:'map room',ix:'ls-maproom',tier:3,x0:RP.x+RP.w/2+.6,x1:RW.x+RW.w/2-wi,z0:wz0,z1:wz1-7,layout:'map'});
+ const mrs=add({id:'rw.k2.map-stair',name:'The east wing\'s stair (storey 3)',sheet:'R2',building:'red-wings',storey:k,use:'stair',ix:'ls-stair',tier:1,x0:RP.x+RP.w/2+.6,x1:RW.x+RW.w/2-wi,z0:wz1-7,z1:wz1,stair:true});
+ link(mr,mrs);out(mrs,'e',.5,'the east wing\'s stair',1.4);
+ cw.doors.push({id:'rw.k2.conservators>stacks',x:R2(cw.x1),z:R2((wz0+wz1-7)/2),w:1.6,to:s1.id,gap:R2(s1.x0-cw.x1),peer:[R2(s1.x0),R2((wz0+wz1-7)/2)]});s1.doors.push({id:'rw.k2.conservators>stacks',x:R2(s1.x0),z:R2((wz0+wz1-7)/2),w:1.6,to:cw.id,shared:true,gap:R2(s1.x0-cw.x1),peer:[R2(cw.x1),R2((wz0+wz1-7)/2)]});
+ mr.doors.push({id:'rw.k2.map>stacks',x:R2(mr.x0),z:R2((wz0+wz1-7)/2),w:1.6,to:s2.id,gap:R2(mr.x0-s2.x1),peer:[R2(s2.x1),R2((wz0+wz1-7)/2)]});s2.doors.push({id:'rw.k2.map>stacks',x:R2(s2.x1),z:R2((wz0+wz1-7)/2),w:1.6,to:mr.id,shared:true,gap:R2(mr.x0-s2.x1),peer:[R2(mr.x0),R2((wz0+wz1-7)/2)]});}
 
 // ---------------------------------------------------------------- R3: the Hall of Stillness, the Abbot, the Council (storeys 5-6); the Chronicle Hall (7-8)
 {const k=5,i=rpIn(k+1),o={sheet:'R3',building:'red-palace',storey:k,h:H2},x0=RP.x-RP.w/2+i,x1=RP.x+RP.w/2-i,z0=RP.z-RP.d/2+i,z1=RP.z+RP.d/2-i;
@@ -280,14 +298,15 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  cells('wp.k3.cells-w',OW.x0,OW.x1,OW.z0,OW.z1,{name:'A senior monk\'s cell',use:'monk\'s cell',ix:'ls-cell',tier:2,ends:['the front range\'s west stair','the back stair'],extra:o3,corrName:'The senior monks\' west corridor'});
  cells('wp.k3.cells-e',OE.x0,OE.x1,OE.z0,OE.z1,{name:'A senior monk\'s cell (east range)',use:'monk\'s cell',ix:'ls-cell',tier:2,ends:['the front range\'s east stair','the back stair'],extra:o3,corrName:'The senior monks\' east corridor'});
  for(const [s,S] of [[-1,IW],[1,IE]]){const xm=(S.x0+S.x1)/2,side=s<0?'w':'e';
-  const C=add(Object.assign({id:'wp.k3.'+side+'.corridor',name:s<0?'The Restorers\' upper corridor':'The guests\' corridor',use:'corridor',ix:'corridor',tier:2,x0:xm-1.3,x1:xm+1.3,z0:S.z0,z1:S.z1},o3));
-  out(C,'n',.5,'the front range',2);out(C,'s',.5,'the back stair',1.6);
-  const A=s<0?[['drawings','The Restorers\' drawing office (the Ancient machines measured and drawn)','study','ls-study',2,32],['models','The Restorers\' model room','restoration hall','ls-restoration',2,null]]
+  const C=add(Object.assign({id:'wp.k3.'+side+'.corridor',name:s<0?'The Restorers\' upper corridor':'The guests\' corridor',use:'corridor',ix:'corridor',tier:2,x0:xm-1.3,x1:xm+1.3,z0:S.z0,z1:S.z1-11},o3));
+  const stTop=add(Object.assign({id:'wp.k3.'+side+'.stair-top',name:'The '+(s<0?'west':'east')+' inner stair (up to the masters\' cells)',use:'stair',ix:'ls-stair',tier:2,x0:xm-2.2,x1:xm+2.2,z0:S.z1-11,z1:S.z1,stair:true},o3));
+  link(C,stTop);out(C,'n',.5,'the front range',2);out(stTop,'s',.5,'the back stair',1.6);
+  const A=s<0?[['drawings','The Restorers\' drawing office (the Ancient machines measured and drawn)','study','ls-study',2,28],['models','The Restorers\' model room','restoration hall','ls-restoration',2,null]]
    :[['stacks-e','The library\'s closed stacks (east)','archive stacks','ls-stacks',2,null,{layout:'stacks',culture:'order'}]];
   const B=s<0?[['stacks-w','The library\'s closed stacks (west)','archive stacks','ls-stacks',2,null,{layout:'stacks',culture:'order'}]]
-   :[['guests','The guest scholars\' rooms','guest rooms','ls-guests',3,30],['guest-store','The guests\' store','store','ls-store',0,null]];
-  row('wp.k3.'+side+'.out',S.x0,xm-1.3,S.z0,S.z1,'z',A,Object.assign({chain:false},o3)).forEach(r=>link(r,C));
-  row('wp.k3.'+side+'.in',xm+1.3,S.x1,S.z0,S.z1,'z',B,Object.assign({chain:false},o3)).forEach(r=>link(r,C));}
+   :[['guests','The guest scholars\' rooms','guest rooms','ls-guests',3,26],['guest-store','The guests\' store','store','ls-store',0,null]];
+  row('wp.k3.'+side+'.out',S.x0,xm-2.2,S.z0,S.z1,'z',A,Object.assign({chain:false},o3)).forEach(r=>{if(Math.min(r.z1,C.z1)-Math.max(r.z0,C.z0)>2)gapLink(r,C,.5,1.2);else link(r,stTop,.5,1.2);});
+  row('wp.k3.'+side+'.in',xm+2.2,S.x1,S.z0,S.z1,'z',B,Object.assign({chain:false},o3)).forEach(r=>{if(Math.min(r.z1,C.z1)-Math.max(r.z0,C.z0)>2)gapLink(r,C,.5,1.2);else link(r,stTop,.5,1.2);});}
  // the inner ranges' fifth storey: the masters' cells
  const o4={sheet:'L4',building:'white-palace',storey:4};
  cells('wp.k4.cells-iw',IW.x0,IW.x1,IW.z0,IW.z1,{name:'A master\'s cell',use:'monk\'s cell',ix:'ls-cell',tier:2,ends:['the west range\'s roof','the back stair'],extra:o4,corrName:'The masters\' west corridor'});
@@ -295,7 +314,19 @@ P.SHELLS={front:FR,outerW:OW,outerE:OE,innerW:IW,innerE:IE,gate:GT,base:BS,rpIn,
  // the service stairs, up the back range to its top storey
  for(let k=1;k<WP.ranges.back;k++)for(const [sg,nm] of [[-1,'West'],[1,'East']]){const r=add({id:'wp.k'+k+'.stair-'+nm.toLowerCase(),name:'The '+nm+' Service Stair (storey '+(k+1)+')',
   sheet:k<2?'L3':'L4',building:'white-palace',storey:k,use:'stair',ix:'ls-stair',tier:1,x0:sg<0?-33.2:15.6,x1:sg<0?-15.6:33.2,z0:72.8,z1:94.2,stair:true});
-  out(r,'n',.5,'the Debate Court\'s upper gallery',2);}}
+  out(r,'n',.5,'the Debate Court\'s upper gallery',2);}
+ // physical gap-tunnel doorways connecting the White Palace's ranges & stairs across range walls on every storey
+ gapLink('wp.k0.stair-west','wp.k0.w.in.masters',.5,1.4);gapLink('wp.k0.stair-east','wp.k0.e.out.servants-quarters',.5,1.4);
+ gapLink('wp.k0.trainees.b01','wp.k0.drill',.5,1.2);gapLink('wp.k0.oe.infirmary','wp.k0.servants',.5,1.2);
+ gapLink('wp.k1.stair-west','wp.k1.iw.study-east',.75,1.4);gapLink('wp.k1.stair-east','wp.k1.refectory',.8,1.4);
+ gapLink('wp.k1.cells-w.b01','wp.k1.front-w.guests',.5,1.2);gapLink('wp.k1.oe.stores','wp.k1.tea',.5,1.2);
+ gapLink('wp.k1.cells-w.b08','wp.k1.iw.study-west',.5,1.2);gapLink('wp.k1.oe.cooks','wp.k1.e.scullery',.5,1.2);
+ gapLink('wp.k2.stair-west','wp.k2.w.in.salvage',.5,1.4);gapLink('wp.k2.stair-east','wp.k2.e.out.library-2',.8,1.4);
+ gapLink('wp.k2.w.corridor','wp.k2.testimony',.5,1.6);gapLink('wp.k2.e.corridor','wp.k2.scriptorium',.5,1.6);
+ gapLink('wp.k2.cells-w.b01','wp.k2.testimony',.5,1.2);gapLink('wp.k2.cells-e.a01','wp.k2.scriptorium',.5,1.2);
+ gapLink('wp.k3.stair-west','wp.k3.w.in.stacks-w',.8,1.4);gapLink('wp.k3.stair-east','wp.k3.e.out.stacks-e',.8,1.4);
+ gapLink('wp.k3.w.corridor','wp.k3.copyists',.2,1.6);gapLink('wp.k3.e.corridor','wp.k3.records',.8,1.6);
+ gapLink('wp.k3.cells-w.b01','wp.k3.letters',.5,1.2);gapLink('wp.k3.cells-e.a01','wp.k3.secretary',.5,1.2);}
 // the Red Palace's second storey: round the Founders' hall (rising through it), the upper kora, the treasury and the seals
 {const k=1,i=rpIn(k+1),o={sheet:'R1',building:'red-palace',storey:k},x0=RP.x-RP.w/2+i,x1=RP.x+RP.w/2-i,z0=96,z1=RP.z+RP.d/2-i;
  const fr=row('rp.k1.front',x0,x1,z0,104,'x',[
@@ -321,10 +352,10 @@ for(const [k,spec] of [[3,{hall:['reading','The reading hall of the Archive','re
   e:['cold','The Archive\'s cold store (the oldest leaves)','cold room','ls-cold',3,{}]}]]){
  const i=rpIn(k+1),o={sheet:'R2',building:'red-palace',storey:k},x0=RP.x-RP.w/2+i,x1=RP.x+RP.w/2-i,z0=96,z1=RP.z+RP.d/2-i;
  const lo=add(Object.assign({id:'rp.k'+k+'.lobby',name:'The Archive\'s lobby (storey '+(k+1)+')',use:'antechamber',ix:'ls-vestibule',tier:3,x0:-12,x1:12,z0,z1:106},o));
- out(lo,'w',.5,'the Red Palace\'s stair',1.6);
- const mk=(q,a,b)=>add(Object.assign({id:'rp.k'+k+'.'+q[0],name:q[1],use:q[2],ix:q[3],tier:q[4],x0:a,x1:b,z0:q===spec.hall?106:z0,z1},o,q[5]));
- const h=mk(spec.hall,-12,12),w=mk(spec.w,x0,-12),e=mk(spec.e,12,x1);
- link(lo,h);link(lo,w,.5,1.6);link(lo,e,.5,1.6);link(h,w,.5,1.6);link(h,e,.5,1.6);}
+ const st=add(Object.assign({id:'rp.k'+k+'.stair',name:'The Red Palace\'s stair (storey '+(k+1)+')',use:'stair',ix:'ls-stair',tier:2,x0:-12,x1:12,z0:136,z1,stair:true},o));
+ const mk=(q,a,b,za,zb)=>add(Object.assign({id:'rp.k'+k+'.'+q[0],name:q[1],use:q[2],ix:q[3],tier:q[4],x0:a,x1:b,z0:za,z1:zb==null?z1:zb},o,q[5]));
+ const h=mk(spec.hall,-12,12,106,136),w=mk(spec.w,x0,-12,z0),e=mk(spec.e,12,x1,z0);
+ link(lo,h);link(h,st);link(lo,w,.5,1.6);link(lo,e,.5,1.6);link(h,w,.5,1.6);link(h,e,.5,1.6);link(st,w,.5,1.6);link(st,e,.5,1.6);}
 // the wings: a room and its stair on every storey but the third (the conservators', the map room's: R2 above)
 {const WINGS={0:[['stores','The wing\'s stores (the silks, the gilt, the lamp butter)','store','ls-store',1],['mess','The keepers\' mess','servants\' hall','ls-servants',1]],
   1:[['chroniclers','The chroniclers\' cells','cells'],['workshop','The conservators\' workshop (the glue pots, the frames, the presses)','restoration hall','ls-restoration',2]],
@@ -396,6 +427,7 @@ for(const [k,spec] of [[3,{hall:['reading','The reading hall of the Archive','re
   [['ward-b','The upper ward','infirmary','ls-infirmary',1,null],['nurses','The nurses\' room','bedroom','dormitory',1,10]]]);
  house('dye-house',[[['vats','The vat room (the robes\' saffron, the Order\'s blue)','dye house','ls-laundry',0,null]]]);
  house('dairy',[[['churning','The churning room','dairy','ls-kitchen',0,14],['cheese','The cheese store','store','ls-store',0,9],['byre','The byre','byre','stable',0,null]]]);
+ house('raked-shed',[[['tools','The gardener\'s shed (the rakes of the raked court, the shears, the seed jars)','store','ls-store',0,null]]]);
  court('smithy',[{n:[['forge','The forge','smithy','smithy',1,30],['founders','The founders\' pit (the bells, the wheel\'s fittings)','workshop','ls-workshop',1,null]],
    s:[['lens','The lens grinding room','workshop','ls-workshop',2,22],['glass','The glass furnace','workshop','smithy',1,20],['fitters','The instrument fitters','workshop','ls-workshop',2,null]],
    w:[['iron','The smiths\' store (iron, charcoal)','store','ls-store',0,null]],e:[['gate','The smiths\' gate','gate passage','antechamber',1,null]]}]);
@@ -428,7 +460,62 @@ for(const [k,spec] of [[3,{hall:['reading','The reading hall of the Archive','re
   const rs=row('ward.hall-of-forms',x0,x1,z0,z1,'x',[['masters','The masters of arms\' room','master\'s room','ls-master',2,7],
    ['slow-water','The Room of Slow Water (a basin whose falling water is held: where the advanced technique is taught)','slow water','ls-stillness',3,9,{feature:'slowwater'}],
    ['hall','The drill hall of the operatives (the sprung floor, the weapons racks)','drill hall','ls-drill',2,null]],o);
-  out(rs[2],'n',.5,'the drill ground (the hall\'s north door)',2.4);out(rs[0],'w',.5,'the avenue (the hall\'s west door)',1.6);}}
+  out(rs[2],'n',.5,'the drill ground (the hall\'s north door)',2.4);out(rs[0],'w',.5,'the avenue (the hall\'s west door)',1.6);}
+ // the Great Gatehouse: guard room in the west pylon, four-flight pylon stair in the east pylon, and the wardens' bridge hall over the parabolic arch
+ {const B=P.building('gatehouse'),y0=P.baseY(B),o0=oW(B);
+  const gw=add(Object.assign({},o0,{id:'ward.gatehouse.k0.guard-w',name:'The Great Gate\'s west pylon guardhouse',storey:0,y:R2(y0),h:4.45,use:'guard room',ix:'ls-guard',tier:1,x0:-14.6,x1:-8.0,z0:-206.4,z1:-192.8}));
+  out(gw,'s',.5,'the Chapterhouse Court',1.6);
+  for(let k=0;k<4;k++){const st=add(Object.assign({},o0,{id:'ward.gatehouse.k'+k+'.stair',name:'The Great Gate\'s east pylon stair (flight '+(k+1)+')',storey:k,y:R2(y0+k*4.8),h:4.45,use:'stair',ix:'ls-stair',tier:1,
+   x0:R2(8.2+k*.22),x1:R2(14.4-k*.22),z0:R2(-206.4+k*.2),z1:R2(-192.8-k*.2),stair:true}));
+   if(k===0)out(st,'s',.5,'the Chapterhouse Court',1.6);}
+  const topLanding=add(Object.assign({},o0,{id:'ward.gatehouse.k4.landing',name:'The Great Gatehouse\'s upper landing',storey:4,y:R2(y0+19.2),h:4.45,use:'stair',ix:'ls-stair',tier:1,x0:9.8,x1:13.6,z0:-205.4,z1:-194.6,stair:true}));
+  const gh=add(Object.assign({},o0,{id:'ward.gatehouse.k4.hall',name:'The Great Gatehouse (the watch over the bridge and the valley road)',storey:4,y:R2(y0+19.2),h:4.45,use:'gate hall',ix:'ls-gate',tier:2,x0:-9.1,x1:9.1,z0:-207.0,z1:-193.0}));
+  gapLink(gh,topLanding,.5,1.4);}
+ // the rock-top outbuildings: the Closed Ward (court, one north door), the Specimen Hall, the Masters' Meditation Cells, the Rear Shrine & Spring House
+ {const B=P.building('closed-ward'),y0=P.baseY(B),dp=9,oB={sheet:'L1',building:B.id};
+  const box={n:[B.x-B.w/2,B.x+B.w/2,B.z-B.d/2,B.z-B.d/2+dp,'x','s'],s:[B.x-B.w/2,B.x+B.w/2,B.z+B.d/2-dp,B.z+B.d/2,'x','n'],
+   w:[B.x-B.w/2,B.x-B.w/2+dp,B.z-B.d/2+dp,B.z+B.d/2-dp,'z','e'],e:[B.x+B.w/2-dp,B.x+B.w/2,B.z-B.d/2+dp,B.z+B.d/2-dp,'z','w']};
+  const rng=[
+   {n:[['warden','The Closed Ward\'s warden (one door, one register)','guard room','ls-guard',2,24],['gate','The Closed Ward\'s threshold','gate passage','antechamber',2,6],['stair','The Closed Ward\'s stair','stair','ls-stair',1,null,{stair:true}]],
+    s:[['hall','The guests\' common hall','hall of welcome','ls-welcome',2,30],['kitchen','The Closed Ward\'s kitchen','kitchen','ls-kitchen',1,null]],
+    w:[['guest-w1','A guest\'s room (west, 1)','guest rooms','ls-cell',2,9],['guest-w2','A guest\'s room (west, 2)','guest rooms','ls-cell',2,9],['guest-w3','A guest\'s room (west, 3)','guest rooms','ls-cell',2,null]],
+    e:[['physician','The ward\'s physician','master\'s room','ls-master',2,12],['bath','The Closed Ward\'s bath','bath house','ls-bath',2,null]]},
+   {n:[['rooms-n1','Upper guest rooms (north-west)','guest rooms','ls-guests',2,22],['rooms-n2','Upper guest rooms (north)','guest rooms','ls-guests',2,18],['stair-up','The Closed Ward\'s stair (storey 2)','stair','ls-stair',1,null,{stair:true}]],
+    s:[['study','The guests\' quiet reading room','reading room','ls-study',2,28],['rooms-s','Upper guest rooms (south)','guest rooms','ls-guests',2,null]],
+    w:[['rooms-w1','Upper guest rooms (west, north)','guest rooms','ls-guests',2,14],['rooms-w2','Upper guest rooms (west, south)','guest rooms','ls-guests',2,null]],
+    e:[['attendants','The attendants\' room','guard room','ls-guard',1,14],['store','The Closed Ward\'s linen and stores','store','ls-store',1,null]]}];
+  rng.forEach((R,k)=>{const o=Object.assign({},oB,{storey:k,y:R2(y0+k*B.storey),h:R2(B.storey-SL)});
+   for(const side in R){const [a0,a1,b0,b1,ax,inward]=box[side],i=inset(B,k),rooms=row('rock.closed-ward.k'+k+'.'+side,a0+i,a1-i,b0+i,b1-i,ax,R[side],o);
+    rooms.forEach(r=>out(r,inward,.5,'the court',1.4));
+    if(side==='n'&&k===0){const g=rooms.find(r=>/\.gate$/.test(r.id));if(g)out(g,'n',.5,'the rock\'s west terrace',2);}}});
+  const cx0=B.x-B.w/2+dp,cx1=B.x+B.w/2-dp,cz0=B.z-B.d/2+dp,cz1=B.z+B.d/2-dp,GD=1.6;
+  const yard=add(Object.assign({},oB,{id:'rock.closed-ward.yard',name:'The garden of the Closed Ward (open to the sky)',storey:0,y:R2(y0),h:R2(B.storey-SL),
+   use:'court',ix:'none',tier:2,furnish:false,outdoor:true,x0:R2(cx0),x1:R2(cx1),z0:R2(cz0),z1:R2(cz1)}));
+  const oG=Object.assign({},oB,{storey:1,y:R2(y0+B.storey),h:R2(B.storey-SL),use:'gallery',ix:'none',tier:1,furnish:false,outdoor:true}),G={};
+  const gbox={n:[cx0,cx1,cz0,cz0+GD],s:[cx0,cx1,cz1-GD,cz1],w:[cx0,cx0+GD,cz0+GD,cz1-GD],e:[cx1-GD,cx1,cz0+GD,cz1-GD]};
+  for(const side of ['n','s','w','e']){const b=gbox[side];G[side]=add(Object.assign({},oG,{id:'rock.closed-ward.k1.gallery-'+side,name:'The Closed Ward\'s upper gallery ('+side+')',x0:R2(b[0]),x1:R2(b[1]),z0:R2(b[2]),z1:R2(b[3])}));}
+  for(const [a,b] of [['n','w'],['n','e'],['s','w'],['s','e']])link(G[a],G[b],a==='n'?0:1,1);
+  const run=R2(B.storey/.62),fx=R2(cx0+GD+.6),fz=R2(cz0+GD+run+.6);
+  G.n.doors.push({id:G.n.id+'>stair',x:fx,z:R2(cz0+GD),w:1,to:'the gallery\'s stair (down to the garden)',out:true,foot:{x:fx,z:fz,y:R2(y0),room:yard.id}});}
+ {const B=P.building('specimen-hall'),y0=P.baseY(B);
+  [[['stair','The specimen hall\'s stair','stair','ls-stair',1,10,{stair:true}],['vestibule','The specimen register and vestibule','office','ls-archivist',2,14],['cases','The specimen hall (catalogued cases under containment)','restoration hall','ls-restoration',3,null]],
+   [['stair','The specimen hall\'s upper stair','stair','ls-stair',1,10,{stair:true}],['cold','The cold specimen room','cold room','ls-cold',2,12],['study','The naturalists\' examination room','study','ls-study',3,null]]].forEach((specs,k)=>{
+   const i=inset(B,k),o={sheet:'L1',building:B.id,storey:k,y:R2(y0+k*B.storey),h:R2(B.storey-SL)};
+   const rs=row('rock.specimen-hall.k'+k,B.x-B.w/2+i,B.x+B.w/2-i,B.z-B.d/2+i,B.z+B.d/2-i,'x',specs,o);
+   if(k===0)out(rs[1],'n',(B.x-rs[1].x0)/(rs[1].x1-rs[1].x0),'the rock\'s west terrace',2);});}
+ {const B=P.building('meditation'),y0=P.baseY(B),i=inset(B,0),x0=B.x-B.w/2+i,x1=B.x+B.w/2-i,z0=B.z-B.d/2+i,z1=B.z+B.d/2-i,
+   o={sheet:'LR',building:B.id,storey:0,y:R2(y0),h:R2(B.storey-SL)};
+  const corr=add(Object.assign({},o,{id:'rock.meditation.corridor',name:'The quiet passage of the masters\' meditation cells',use:'corridor',ix:'corridor',tier:2,x0,x1,z0:R2(z1-2.6),z1}));
+  out(corr,'s',.5,'the Garden of Held Water',1.8);
+  row('rock.meditation.cell',x0,x1,z0,R2(z1-2.6),'x',[1,2,3,4,5,6].map(k=>['c'+k,'A master\'s meditation cell ('+k+')','monk\'s cell','ls-cell',2,k<6?7:null]),Object.assign({chain:false},o)).forEach(c=>link(c,corr,.5,.9));}
+ {const B=P.building('rear-shrine'),y0=P.baseY(B),i=inset(B,0),x0=B.x-B.w/2+i,x1=B.x+B.w/2-i,z0=B.z-B.d/2+i,z1=B.z+B.d/2-i,
+   o={sheet:'R1',building:B.id,storey:0,y:R2(y0),h:R2(B.storey-SL)};
+  const rs=row('rock.rear-shrine',x0,x1,z0,z1,'x',[['shrine','The rear shrine of the mountain spring','shrine room','shrine',3,13],['spring','The spring house (the rock\'s clear spring)','cisterns','ls-cistern',2,null]],o);
+  out(rs[0],'n',.5,'the rear terrace',1.8);}
+ {const B=P.building('physic-shelter'),y0=P.baseY(B),i=inset(B,0),x0=B.x-B.w/2+i,x1=B.x+B.w/2-i,z0=B.z-B.d/2+i,z1=B.z+B.d/2-i,
+   o={sheet:'L1',building:B.id,storey:0,y:R2(y0),h:R2(B.storey-SL)};
+  const rs=row('rock.physic-shelter',x0,x1,z0,z1,'x',[['drying','The herbalist\'s drying room (racks of snow lotus, sky poppy and valley ginseng)','dispensary','ls-store',1,null]],o);
+  out(rs[0],'w',.5,'the physic terraces',1.6);}}
 
 // ---------------------------------------------------------------- LR: the roof: the Hall of Hours, the Observatory, the Eastern Watch, the roof walk
 {const o={sheet:'LR'};
@@ -510,10 +597,11 @@ C.named=function(list,named){const miss=named.filter(([s,n])=>!list.some(r=>r.sh
 // every room of the White and Red Palaces lies inside its range's walls at its storey (the shells 64 draws)
 C.inside=function(list){const bad=[];list.forEach(r=>{if(r.outdoor||r.roof||r.building==='vault'||r.circle)return;const k=r.storey;let S=null;
   if(r.building==='lower-gate')S=[GT];
+  else if(r.building==='gatehouse')S=[{x0:-15.2,x1:-7.2,z0:-207.2,z1:-192.6},{x0:7.2,x1:15.2,z0:-207.2,z1:-192.6},{x0:-9.2,x1:9.2,z0:-207.2,z1:-192.8}];
   else if(r.building==='white-palace'){if(k<0)S=[BS];else S=[FR,OW,OE,IW,IE,{x0:-33.2,x1:33.2,z0:72.8,z1:94.2}].filter((s,j)=>k<(j===0?WP.ranges.front:j<3?WP.ranges.outer:j<5?WP.ranges.inner:WP.ranges.back));}
   else if(r.building==='red-palace'){const i=rpIn(k+Math.round(r.h/ST)-1);S=[{x0:RP.x-RP.w/2+i,x1:RP.x+RP.w/2-i,z0:RP.z-RP.d/2+i,z1:RP.z+RP.d/2-i}];}
   else if(r.building==='red-wings'){const i=rwIn(k);S=[{x0:RW.x-RW.w/2+i,x1:RW.x+RW.w/2-i,z0:RW.z-RW.d/2+i,z1:RW.z+RW.d/2-i}];}
-  else{const B=P.building(r.building);if(B&&B.base==='ward'&&k>=0&&k<B.floors)S=[{x0:B.x-B.w/2+IN,x1:B.x+B.w/2-IN,z0:B.z-B.d/2+IN,z1:B.z+B.d/2-IN}];}   // the ward's: inside the building's walls
+  else{const B=P.building(r.building);if(B&&(B.base==='ward'||B.base==='rock')&&k>=0&&k<B.floors)S=[{x0:B.x-B.w/2+IN,x1:B.x+B.w/2-IN,z0:B.z-B.d/2+IN,z1:B.z+B.d/2-IN}];}   // the ward's & rock-top outbuildings': inside the building's walls
   if(!S||!S.some(s=>r.x0>=s.x0-.01&&r.x1<=s.x1+.01&&r.z0>=s.z0-.01&&r.z1<=s.z1+.01))bad.push(r.id);});
  return{ok:!bad.length,detail:bad.length?bad.length+' rooms outside their walls: '+bad.slice(0,8).join(', '):'every room of the palaces inside its range\'s walls at its storey'};};
 // no two rooms of one floor overlap
@@ -531,11 +619,37 @@ C.doors=function(list,by){const bad=[];let n=0;list.forEach(r=>r.doors.forEach(d
   const onWall=(o,x,z)=>o.circle?Math.abs(Math.hypot(x-o.circle.x,z-o.circle.z)-o.circle.r)<.6:((Math.abs(x-o.x0)<.05||Math.abs(x-o.x1)<.05)&&z>o.z0-.05&&z<o.z1+.05)||((Math.abs(z-o.z0)<.05||Math.abs(z-o.z1)<.05)&&x>o.x0-.05&&x<o.x1+.05);
   const back=q.doors.find(e=>e.id===d.id);if(!back||(!d.gap&&!back.gap&&(!onWall(r,d.x,d.z)||!onWall(q,d.x,d.z))))bad.push(d.id);}));
  return{ok:!bad.length&&n>0,detail:n+' door sides between rooms'+(bad.length?'; wrong: '+bad.slice(0,6).join(', '):', each on both rooms\' walls')};};
-// every room is reached: from a door to a place outside the rooms (a stair, the court, the landing), through the rooms' doors
-C.reach=function(list,by){const seen=new Set(),q=[];list.forEach(r=>{if(r.doors.some(d=>d.out)||r.furnish==='vault'||r.roof||r.outdoor){seen.add(r.id);q.push(r);}});
- while(q.length){const r=q.shift();r.doors.forEach(d=>{const o=by[d.to];if(o&&!seen.has(o.id)){seen.add(o.id);q.push(o);}});}
+// ---------------------------------------------------------------- the stairs' flights
+// a stair room's flight (r.flight): steps up its long axis from a metre in, along its far side, to the floor of the storey
+// over it (the stair room there whose box meets it, else the room the flight comes up into; a top stair room has none).
+// 87 draws it step for step; 40d's walkers climb it. {a: [x, z] its foot, b: [x, z] its head, w, n steps, rise, to: the
+// room at its head}
+L.forEach(a=>{if(!a.stair||a.circle||a.deep)return;
+ const stepK=a.h>6.5?2:1;
+ const up=L.filter(b=>b.building===a.building&&b.storey===a.storey+stepK&&!b.circle&&Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>.5&&Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>.5);
+ if(!up.length)return;const top=up.find(q=>q.stair)||up[0],rise=R2(top.y-a.y);if(rise<1)return;
+ const alongZ=a.z1-a.z0>a.x1-a.x0,len=alongZ?a.z1-a.z0:a.x1-a.x0,w=Math.min(2.4,(alongZ?a.x1-a.x0:a.z1-a.z0)-.6);
+ const n=Math.max(4,Math.min(Math.ceil(rise/.18),Math.floor((len-1.6)/.26))),run=R2(n*Math.min(.3,(len-1.6)/n)),c=alongZ?a.x1-w/2-.3:a.z1-w/2-.3;
+ a.flight={a:alongZ?[R2(c),R2(a.z0+.8)]:[R2(a.x0+.8),R2(c)],b:alongZ?[R2(c),R2(a.z0+.8+run)]:[R2(a.x0+.8+run),R2(c)],w:R2(w),n,rise,to:top.id};});
+// Explicit roof & loggia access flights (copyists -> loggia, Chronicle east cell -> roof walk, Red Wings top stairs -> wing roofs for Hall of Hours & Observatory)
+{const cp=byId['wp.k3.copyists'],lg=byId['wp.loggia'];if(cp&&lg){const rise=R2(lg.y-cp.y);
+  cp.flight={a:[-4.5,R2(cp.z0+1.1)],b:[3.6,R2(cp.z0+1.1)],w:1.3,n:26,rise,to:lg.id};}
+ const ce=byId['rp.k7.cells-e.a'],rw=byId['lr.roof-walk'];if(ce&&rw){const rise=R2(rw.y-ce.y),cx=R2(ce.x1-1.3);
+  ce.flight={a:[cx,R2(ce.z1-1.4)],b:[cx,R2(ce.z0+3.2)],w:1.6,n:60,rise,to:rw.id};}
+ const hs=byId['rw.k5.horns-stair'],hh=byId['lr.hours'];if(hs&&hh){const rise=R2(hh.y-hs.y);
+  hs.flight={a:[R2(hs.x0+1.2),R2(hs.z1-1.2)],b:[R2(hs.x0+9.0),R2(hs.z1-1.2)],w:1.5,n:26,rise,to:hh.id,roofHead:true};}
+ const us=byId['rw.k5.upper-store-stair'],ob=byId['lr.observatory'];if(us&&ob){const rise=R2(ob.y-us.y);
+  us.flight={a:[R2(us.x1-1.2),R2(us.z1-1.2)],b:[R2(us.x1-9.0),R2(us.z1-1.2)],w:1.5,n:26,rise,to:ob.id,roofHead:true};}}
+
+// every room is reached: from a door to a place outside the rooms (a stair, the court, the landing), through the rooms' doors and physical stair flights
+C.reach=function(list,by){const seen=new Set(),q=[],down={};list.forEach(r=>{if(r.flight&&r.flight.to)(down[r.flight.to]=down[r.flight.to]||[]).push(r.id);});
+ list.forEach(r=>{if(r.doors.some(d=>d.out)||r.furnish==='vault'||r.roof||r.outdoor){seen.add(r.id);q.push(r);}});
+ while(q.length){const r=q.shift();
+  r.doors.forEach(d=>{const o=by[d.to];if(o&&!seen.has(o.id)){seen.add(o.id);q.push(o);}});
+  if(r.flight&&by[r.flight.to]&&!seen.has(r.flight.to)){seen.add(r.flight.to);q.push(by[r.flight.to]);}
+  (down[r.id]||[]).forEach(fid=>{if(by[fid]&&!seen.has(fid)){seen.add(fid);q.push(by[fid]);}});}
  const miss=list.filter(r=>!seen.has(r.id));
- return{ok:!miss.length,detail:miss.length?miss.length+' rooms with no way in: '+miss.slice(0,6).map(r=>r.id).join(', '):'every room reached through doors from a stair, a court or a landing ('+list.length+' rooms)'};};
+ return{ok:!miss.length,detail:miss.length?miss.length+' rooms with no way in: '+miss.slice(0,6).map(r=>r.id).join(', '):'every room reached through doors and stair flights from a court, a gate or a landing ('+list.length+' rooms)'};};
 C.all=function(add2){add2('every room ROOMS.md names is a record',C.named(L,NAMED));add2('the rooms inside their walls',C.inside(L));
  add2('no two rooms of a floor overlap',C.overlap(L));add2('the doors between rooms on both rooms\' walls',C.doors(L,byId));add2('every room has a way in',C.reach(L,byId));};
 C.negatives=function(add2){
@@ -545,18 +659,6 @@ C.negatives=function(add2){
  add2('a door that is on one room\'s wall only',C.doors([{id:'a',x0:0,x1:4,z0:0,z1:4,doors:[{id:'d',x:2,z:6,w:1,to:'b'}]},{id:'b',x0:0,x1:4,z0:4,z1:8,doors:[{id:'d',x:2,z:6,w:1,to:'a'}]}],
   {a:{id:'a',x0:0,x1:4,z0:0,z1:4,doors:[{id:'d',x:2,z:6,w:1,to:'b'}]},b:{id:'b',x0:0,x1:4,z0:4,z1:8,doors:[{id:'d',x:2,z:6,w:1,to:'a'}]}}));
  const lone={id:'lone',x0:0,x1:1,z0:0,z1:1,doors:[]};add2('a room with no way in',C.reach([lone],{lone}));};
-
-// ---------------------------------------------------------------- the stairs' flights
-// a stair room's flight (r.flight): steps up its long axis from a metre in, along its far side, to the floor of the storey
-// over it (the stair room there whose box meets it, else the room the flight comes up into; a top stair room has none).
-// 87 draws it step for step; 40d's walkers climb it. {a: [x, z] its foot, b: [x, z] its head, w, n steps, rise, to: the
-// room at its head}
-L.forEach(a=>{if(!a.stair||a.circle||a.deep)return;
- const up=L.filter(b=>b.building===a.building&&b.storey===a.storey+1&&!b.circle&&Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>.5&&Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>.5);
- if(!up.length)return;const top=up.find(q=>q.stair)||up[0],rise=R2(top.y-a.y);if(rise<1)return;
- const alongZ=a.z1-a.z0>a.x1-a.x0,len=alongZ?a.z1-a.z0:a.x1-a.x0,w=Math.min(2.4,(alongZ?a.x1-a.x0:a.z1-a.z0)-.6);
- const n=Math.max(4,Math.min(Math.ceil(rise/.17),Math.floor((len-2)/.25))),run=R2(n*Math.min(.3,(len-2)/n)),c=alongZ?a.x1-w/2-.3:a.z1-w/2-.3;
- a.flight={a:alongZ?[R2(c),R2(a.z0+1)]:[R2(a.x0+1),R2(c)],b:alongZ?[R2(c),R2(a.z0+1+run)]:[R2(a.x0+1+run),R2(c)],w:R2(w),n,rise,to:top.id};});
 
 P.ROOMS={list:L,byId,named:NAMED,check:C,
  // the room at a point (x, y, z), or null

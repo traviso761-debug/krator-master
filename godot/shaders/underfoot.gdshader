@@ -9,8 +9,8 @@ render_mode cull_disabled;
 #include "res://shaders/kcolour.gdshaderinc"
 
 global uniform float atm_wet;
-uniform float fade_start = 8.0;
-uniform float fade_end = 11.5;
+uniform float fade_start = 15.5;
+uniform float fade_end = 21.5;
 uniform float rough = 0.85;
 
 varying vec3 v_col;

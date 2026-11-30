@@ -29,7 +29,7 @@ function buildTbDevisers(G,o){reseed(34301+(o.v|0));const V=xV(o),W=52,D=42,wash
  // the sulfur shed and the wax store along the west wall: open-fronted, timber posts under tiled gables
  for(const [z,name] of[[-4,'sulfur'],[9,'wax']]){const x=-W/2+5.5,L=11,d=8;
   for(let k=0;k<4;k++)vPst('vPost',x+d/2-.3,0,z-L/2+.4+k*(L-.8)/3,.16,3.4,timD);
-  vB('vStone',x-d/2+.3,0,z,.6,3.4,L,0,earth);vnGableRoof(x,3.4,z,d+.8,L+.8,1.6,Math.PI/2,'xGableT',xC(0xb8563a),.5);
+  vB('vStone',x-d/2+.3,0,z,.6,3.4,L,0,earth);vnGableRoof(x,3.4,z,L+.8,d+.8,1.6,Math.PI/2,'xGableT',xC(0xb8563a),.5);
   if(name==='sulfur'){for(let i=0;i<5;i++)for(let j=0;j<3;j++)vB('vStone',x-2.4+i*1.0,j*.42,z-3.2+(j%2)*.5,.8,.4,.8,0,sulfur);
    for(let k=0;k<3;k++)vB('vStone',x+1.6,k*.42,z+2+(k%2)*.3,1.4,.4,.9,0,sulfur);}
   else{for(let i=0;i<4;i++)for(let j=0;j<2;j++)vB('vStone',x-2+i*1.1,j*.5,z-2+(j%2)*.4,.9,.48,.6,0,wax);vnCrate(x+1.8,0,z+2.5,1.1,.2);vnCrate(x+1.6,1.1,z+2.4,.9,.5);}}

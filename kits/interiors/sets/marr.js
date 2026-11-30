@@ -17,6 +17,24 @@
   const SH = IX.sets.shape, rect = SH.rect;
   const POOR = 0.2, MID = 0.5, RICH = 0.8, CIVIC = 0.65;
   const SF = ['single-family dwelling'], MF = ['multi-family dwelling'], CIV = ['civic'];
+  const SEATS = IX.SEAT_TYPES, ITEM = IX.ITEM_ROLES, FOOD = IX.FOOD_ROLES, SURFACE = IX.SURFACE_GROUP;
+  if (!IX.CULTURE_FAMILY['marr-dasri']) IX.CULTURE_FAMILY['marr-dasri'] = ['dasri', 'iziz', 'eastabyss', 'nomad', 'generic'];
+  const marKind = function (k, spec, alias, w) { if (!IX.PROGRAMS[k]) { IX.PROGRAMS[k] = spec; IX.KIND_ALIAS[k] = alias; IX.KIND_WEIGHT[k] = w || 1.4; } };
+  marKind('ds_mafraj', {
+    require: [{ need: 'diwan', types: ['seating'], n: 2 }, { need: 'qishr hearth', types: ['brazier', 'stove'], n: 1 }, { need: 'cupboard', types: ['storage'], roles: ITEM, n: 1 }],
+    optional: [{ types: ['table'], max: 2 }, { types: SEATS, max: 3 }, { types: ['rug', 'banner', 'art'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
+    extra: 5
+  }, ['living', 'hall', 'study', 'antechamber', 'court'], 1.6);
+  marKind('ds_tannur', {
+    require: [{ need: 'tannur oven', types: ['stove'], n: 1 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+    optional: [{ types: ['storage', 'shelf', 'rack', 'stack'], max: 3 }, { types: ['table'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['kitchen', 'bakery', 'yard', 'cottage'], 1.2);
+  marKind('ds_spice_shop', {
+    require: [{ need: 'scales and sorting', types: ['workstation'], n: 2 }, { need: 'goods', types: ['storage', 'shelf', 'stack', 'vessel'], n: 1 }],
+    optional: [{ types: ['counter', 'table'], max: 1 }, { types: ['storage', 'shelf', 'stack', 'rack'], max: 3 }, { types: SEATS, max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['shop', 'store', 'workshop', 'market', 'yard'], 1.5);
   const L = [];
   const add = function (it) { it.culture = it.culture || 'iziz'; L.push(it); return it; };
 
@@ -214,11 +232,11 @@
       doors: [{ at: [0, 7.8], w: 2.3 }],
       program: [['antechamber', 'hall', 'kitchen', 'store'], ['living', 'library', 'study'], ['bedroom', 'bedroom', 'study']] }] });
 
-  add({ key: 'mar_consulado_house', name: 'Factor\'s trading house (Kasa de Konsulado)', wealth: RICH, types: ['civic', 'market/shop'].concat(SF), lot: [20, 18],
+  add({ key: 'mar_consulado_house', name: 'Factor\'s trading house (Kasa de Konsulado)', culture: 'marr-dasri', wealth: RICH, types: ['civic', 'market/shop'].concat(SF), lot: [20, 18],
     bodies: [{ id: 'front', poly: rect(18.8, 9.6, 0, 3.8), y: 0.4, wall: 0.3, roof: 'flat',
       levels: [{ h: 3.8 }, { h: 3.5 }],
       doors: [{ at: [0, 8.6], w: 2.5 }],
-      program: [['antechamber', 'study', 'store', 'kitchen'], ['hall', 'library', 'bedroom', 'bedroom']] }] });
+      program: [['antechamber', 'ds_spice_shop', 'store', 'ds_tannur'], ['ds_mafraj', 'library', 'bedroom', 'bedroom']] }] });
 
   add({ key: 'mar_hacienda', name: 'Suburban walled hacienda (Asienda de Kampo)', wealth: RICH, types: ['farm'].concat(SF), lot: [32, 24],
     bodies: [

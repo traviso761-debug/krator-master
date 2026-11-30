@@ -66,7 +66,7 @@
   /* a catalog piece's role, for the FOOD and ITEM container slots: its own `role` (FK.set() pieces and
      harvested pieces that declare one), else guessed from its key and name (harvested pieces without one) */
   IX.ROLE_GUESS = [
-    [/chest|trunk|locker|coffer|strongbox|cabinet|wardrobe|press/, 'chest'],
+    [/chest|trunk|locker|coffer|strongbox|cabinet|wardrobe|press|kist|almirah|cupboard/, 'chest'],
     [/sack|grain|pot|jar|crate|barrel|bin|basket|larder|pantry|goods|stack|churn|crock/, 'store'],
     [/forge|anvil/, 'forge']
   ];
@@ -233,6 +233,11 @@
     'reedlake': ['islander', 'eastabyss', 'generic'],
     'post-apoc': ['scrap', 'ancients-salvage', 'generic'],
     'hykkousoi': ['islander', 'generic'],
-    'scyvoi': ['nomad', 'generic', 'scrap']
+    'scyvoi': ['nomad', 'generic', 'scrap'],
+    'talia': ['iziz', 'generic'],
+    'pylon': ['iziz', 'post-apoc', 'scrap', 'generic'],
+    'dasri': ['eastabyss', 'iziz', 'nomad', 'generic', 'scrap'],
+    'fellgang': ['tungang', 'post-apoc', 'scrap', 'generic'],
+    'jimjam': ['order', 'talia', 'iziz', 'generic', 'scrap']
   };
 })(KratorInteriors);

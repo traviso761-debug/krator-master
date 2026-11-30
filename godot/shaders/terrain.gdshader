@@ -15,6 +15,7 @@ render_mode cull_disabled;
 global uniform sampler2DArray kgd_albedo_arr : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform sampler2DArray kgd_nr_arr : filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform vec4 kgd_params;   // (enabled, strength, layer_count, 0)
+global uniform float atm_wet;
 
 uniform vec3 low = vec3(0.16, 0.13, 0.08);
 uniform vec3 high = vec3(0.10, 0.14, 0.06);
@@ -215,8 +216,8 @@ void fragment() {
 	// Stage 3 (S1 + S5): Dozier-Frew sky visibility V in fragment(), horizon + cloud sun shadow in light()
 	float sky_vis = khz_evaluate(reg_pos).y;
 
-	float near_w = (1.0 - smoothstep(45.0, 235.0, dist)) * micro_strength;
-	float close_w = (1.0 - smoothstep(18.0, 72.0, dist)) * micro_strength;
+	float near_w = (1.0 - smoothstep(mix(45.0, 95.0, pave_w), mix(235.0, 320.0, pave_w), dist)) * micro_strength;
+	float close_w = (1.0 - smoothstep(mix(18.0, 48.0, pave_w), mix(72.0, 165.0, pave_w), dist)) * micro_strength;
 	float mid_w = 1.0 - smoothstep(180.0, 1600.0, dist);
 	float far_w = 1.0 - smoothstep(1600.0, 12000.0, dist);
 
@@ -239,16 +240,17 @@ void fragment() {
 	detail_mod *= mix(1.0, 0.91 + 0.18 * n_tuft, mid_w * 0.45);
 	c *= mix(detail_mod, 1.0, pave_w * 0.75);
 
-	// Dipping geological cliff strata + smooth conjugate rock fractures (strictly Nyquist-gated by px_3d)
+	// Dipping geological cliff strata + stepped crag facets + smooth conjugate rock fractures (strictly Nyquist-gated by px_3d)
 	float cliff_ao = 1.0;
-	float rw = rock_w * smoothstep(0.08, 0.32, steepness);
+	float rw = max(rock_w, smoothstep(0.18, 0.42, steepness)) * smoothstep(0.08, 0.28, steepness);
 	if (rw > 0.01) {
 		float warp_y = (kg_vn(rot_p1(v_macro_xz) * 0.0015625, 17.0) - 0.5) * 42.0 + (kg_vn(rot_p2(v_macro_xz) * 0.00625, 23.0) - 0.5) * 11.0;
 		float yy = reg_pos.y + 0.13 * v_macro_xz.x - 0.09 * v_macro_xz.y + warp_y;
 		float bed_major = kg_vn(vec2(yy * 0.032, 2.3), 31.0);
 		float bed_minor = kg_vn(vec2(yy * 0.11, 8.7), 37.0);
 		float w_lam = abs(fract(yy * 0.075) * 2.0 - 1.0);
-		float ledge = (smoothstep(0.35, 0.72, w_lam) - smoothstep(0.72, 1.0, w_lam)) * (1.0 - smoothstep(0.45, 1.65, px_3d));
+		float ledge = (smoothstep(0.30, 0.68, w_lam) - smoothstep(0.68, 1.0, w_lam)) * (1.0 - smoothstep(0.45, 1.85, px_3d));
+		float crag_rib = (1.0 - abs(kg_vn(vec2(rot_p1(v_detail_xz).x * 0.16 + yy * 0.04, yy * 0.15), 43.0) * 2.0 - 1.0)) * (1.0 - smoothstep(0.55, 2.6, px_3d));
 		float parting = (1.0 - smoothstep(0.0, 0.14, abs(fract(yy * 0.045 + bed_major * 0.25) - 0.5))) * (1.0 - smoothstep(0.9, 3.8, px_3d));
 		float j_warp = (n_broad - 0.5) * 0.85 + (n_patch - 0.5) * 0.18;
 		float j1_u = rot_p1(v_macro_xz).x * 0.036 + reg_pos.y * 0.0085 + j_warp;
@@ -257,20 +259,20 @@ void fragment() {
 		float j2 = 1.0 - smoothstep(0.0, 0.075, abs(fract(j2_u) - 0.5));
 		float joint = max(j1, j2 * 0.72) * (0.45 + 0.55 * mid_w) * (1.0 - smoothstep(1.2, 7.5, px_3d));
 
-		vec3 warm_bed = c * vec3(1.22, 1.11, 0.96);
-		vec3 cool_bed = c * vec3(0.74, 0.77, 0.84);
-		vec3 strata_c = mix(cool_bed, warm_bed, smoothstep(0.20, 0.80, bed_major * 0.72 + bed_minor * 0.28));
-		strata_c *= 1.0 - 0.24 * parting * (0.4 + 0.6 * mid_w) - 0.24 * joint;
-		c = mix(c, strata_c, rw * (0.62 + 0.32 * far_w));
-		cliff_ao = 1.0 - rw * (0.24 * parting + 0.25 * joint) * (0.35 + 0.65 * mid_w);
+		vec3 warm_bed = c * vec3(1.24, 1.12, 0.95);
+		vec3 cool_bed = c * vec3(0.72, 0.76, 0.84);
+		vec3 strata_c = mix(cool_bed, warm_bed, smoothstep(0.18, 0.82, bed_major * 0.72 + bed_minor * 0.28));
+		strata_c *= (0.86 + 0.28 * crag_rib) * (1.0 - 0.30 * parting * (0.4 + 0.6 * mid_w) - 0.32 * joint);
+		c = mix(c, strata_c, rw * (0.68 + 0.28 * far_w));
+		cliff_ao = 1.0 - rw * (0.30 * parting + 0.32 * joint + 0.16 * (1.0 - crag_rib)) * (0.35 + 0.65 * mid_w);
 
-		float ny_push = (ledge * 0.22 - parting * 0.18) * rw * (0.35 + 0.65 * mid_w);
-		float lat_push = (joint * 0.22) * rw * (0.40 + 0.60 * mid_w);
+		float ny_push = (ledge * 0.36 - parting * 0.26) * rw * (0.35 + 0.65 * mid_w);
+		float lat_push = (joint * 0.32 - (crag_rib - 0.5) * 0.34) * rw * (0.40 + 0.60 * mid_w);
 		wn = normalize(wn + vec3(lat_push * 0.8, ny_push, lat_push * 0.6));
 	}
 
-	// Wall-plane (ZY / XY) unstretched granite crag facets up to 4.8 km on steep rock faces (> 45 deg)
-	float cliff_wall_w = smoothstep(0.28, 0.58, steepness) * smoothstep(0.28, 0.65, rock_w) * (1.0 - pave_w);
+	// Wall-plane (ZY / XY) unstretched granite crag facets up to 4.8 km on steep rock faces (> 34 deg)
+	float cliff_wall_w = smoothstep(0.17, 0.44, steepness) * max(smoothstep(0.24, 0.60, rock_w), smoothstep(0.28, 0.52, steepness)) * (1.0 - pave_w);
 	vec2 w_lat = pow(abs(wn.xz), vec2(4.0));
 	w_lat /= max(w_lat.x + w_lat.y, 1e-4);
 	float cliff_macro_w = cliff_wall_w * (1.0 - smoothstep(1200.0, 5200.0, dist));
@@ -364,19 +366,38 @@ void fragment() {
 		}
 
 		// Mean-preserving detail ratio keeps 100% seamless macro color match at 235 m while resolving crisp blades & clasts close-up
-		vec3 det_ratio = clamp(s4_alb / max(s4_mean, vec3(0.035)), vec3(0.36), vec3(2.35));
+		vec3 det_ratio = clamp(s4_alb / max(s4_mean, vec3(0.035)), vec3(0.28), vec3(2.45));
 		float lum_centered = s4_nr.a * 1.50 + 0.35;
-		vec3 c_mod = c * mix(vec3(lum_centered), det_ratio, 0.58);
-		c_mod = mix(c_mod, mix(c_mod, s4_alb * (0.72 + 0.45 * detail_mod), 0.32), close_w * (1.0 - rock_w * 0.4));
+		float ratio_mix = mix(0.58, 0.88, pave_w);
+		vec3 c_mod = c * mix(vec3(lum_centered), det_ratio, ratio_mix);
+		if (pave_w > 0.25) {
+			// Crisp carved flagstone mortar courses & subtle stone-to-stone tonal variation along paved avenues & courts
+			vec2 fp = v_detail_xz;
+			float row_idx = floor(fp.y / 0.85);
+			float col_ofs = mod(row_idx, 2.0) * 0.62 + floor(sin(row_idx * 12.9898) * 43758.5453 - floor(sin(row_idx * 12.9898) * 43758.5453)) * 0.35;
+			float col_idx = floor((fp.x + col_ofs) / 1.24);
+			float cell_h = fract(sin(col_idx * 127.1 + row_idx * 311.7) * 43758.5453);
+			float u_in = fract((fp.x + col_ofs) / 1.24);
+			float v_in = fract(fp.y / 0.85);
+			float j_w = max(0.022, px_m * 0.65);
+			float gx = min(u_in, 1.0 - u_in) * 1.24;
+			float gy = min(v_in, 1.0 - v_in) * 0.85;
+			float seam = (1.0 - smoothstep(0.008, j_w + 0.018, min(gx, gy))) * (1.0 - smoothstep(0.35, 1.35, px_m));
+			float pv_k = smoothstep(0.25, 0.75, pave_w) * near_w;
+			c_mod *= mix(1.0, (0.91 + 0.17 * cell_h) * (1.0 - 0.34 * seam), pv_k);
+			micro_ao *= mix(1.0, 1.0 - 0.36 * seam, pv_k);
+		}
+		c_mod = mix(c_mod, mix(c_mod, s4_alb * (0.76 + 0.42 * detail_mod), mix(0.32, 0.56, pave_w)), close_w * (1.0 - rock_w * 0.4));
 		c = mix(c, c_mod, near_w * kgd_params.y);
 
 		// Perturb world normal: horizontal XZ tangent frame on ground, full 3D strike/dip frame on sheer cliffs
-		vec2 t_nrm = (s4_nr.rg * 2.0 - 1.0) * (1.15 * near_w * kgd_params.y);
+		float nrm_amp = mix(1.15, 1.65, pave_w) * near_w * kgd_params.y;
+		vec2 t_nrm = (s4_nr.rg * 2.0 - 1.0) * nrm_amp;
 		vec3 n_flat = vec3(t_nrm.x, 0.0, t_nrm.y);
 		vec3 n_cliff = vec3(t_nrm.x * w_lat.y, t_nrm.y, t_nrm.x * w_lat.x);
 		wn = normalize(wn + mix(n_flat, n_cliff, cliff_wall_w));
-		rough_dry = mix(rough_dry, clamp(s4_nr.b * 1.04, 0.28, 0.98), near_w * 0.85);
-		micro_ao = mix(1.0, clamp(0.68 + 0.55 * s4_nr.a, 0.66, 1.04), near_w * 0.75);
+		rough_dry = mix(rough_dry, clamp(s4_nr.b * mix(1.04, 0.92, pave_w), 0.28, 0.98), near_w * 0.85);
+		micro_ao *= mix(1.0, clamp(0.66 + 0.56 * s4_nr.a, 0.62, 1.04), near_w * mix(0.75, 0.92, pave_w));
 	}
 
 	// High-altitude (> 4,150 m) slope- & broad-couloir-gated alpine snow / neve (leaves sheer 60-85 deg crags bare!)

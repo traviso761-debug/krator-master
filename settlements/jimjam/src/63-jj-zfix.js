@@ -5,12 +5,116 @@
 // the face of the SMALLER piece (the detail meant to show) outward by JJ_ZFIX_PUSH. Sizes change by
 // about a centimetre; nothing moves. Plain meshes (lathes, extrusions) are not scanned.
 const JJ_ZFIX_PUSH=.012,JJ_ZFIX_EPS=.004,JJ_ZFIX_CELL=6;
+const JJ_CARVE_MATS=new Set(['brick','brickYellow','brickDeep','brickDark','bandBrick','ochre','cream','marble']);
 
-// One pass: every coplanar overlap becomes an edge between two FACES (entry, local axis, sign). Edges are
-// grouped into connected sets; inside a set, faces are taken largest first and each is lifted to the
-// lowest level (x JJ_ZFIX_PUSH) not held by a neighbour it overlaps. A podium stays put, the slabs on it
-// rise one level together, a slab on a slab rises two.
-function jjZFix(){const jjR=jjZFixPass(),jjRounds=[jjR.conflicts];for(let jjP=0;jjP<6;jjP++){const jjN=jjZFixPass();jjRounds.push(jjN.conflicts);if(!jjN.conflicts)break;}jjR.rounds=jjRounds;jjR.remaining=jjZFixPass(true).conflicts;window._zfix=jjR;return jjR;}
+// Carve registered windows, jharokha bay openings, portholes and doors cleanly out of hollow walls,
+// exterior string-course bands, and solid civic/palace masses behind projecting jharokha bays.
+function jjCarveOpenings(){
+ if(typeof JJ_OPENINGS==='undefined'||!JJ_OPENINGS.length)return 0;
+ const ops=JJ_OPENINGS.slice();JJ_OPENINGS.length=0;
+ let carved=0;
+ const darkPockets=[];
+ for(const jjName of KIT.order){
+  if(!jjName.startsWith('jj_box_'))continue;
+  const matKey=jjName.slice(7);if(!JJ_CARVE_MATS.has(matKey))continue;
+  const srcIt=KIT.items[jjName];if(!srcIt||!srcIt.length)continue;
+  // Pass 1: peel 0.55 m facade shells off thick solid masses (>1.05 m) on any of the 4 faces hit by a jharokha bay
+  const midIt=[];
+  for(const jjO of srcIt){
+   const jjQ=jjO.q;
+   if(jjQ&&(Math.abs(jjQ.x)>1e-4||Math.abs(jjQ.z)>1e-4)){midIt.push(jjO);continue;}
+   const yaw=jjQ?2*Math.atan2(jjQ.y,jjQ.w):0;
+   const s0=typeof jjO.s==='number'?[jjO.s,jjO.s,jjO.s]:jjO.s.slice();
+   if(s0[0]<=1.05||s0[2]<=1.05||s0[1]<=1.5){midIt.push(jjO);continue;}
+   const c=Math.cos(yaw),sn=Math.sin(yaw),dirs=[[c,-sn],[sn,c]];
+   const by0=jjO.p[1]-s0[1]/2,by1=jjO.p[1]+s0[1]/2;
+   let cp=jjO.p.slice(),cs=s0.slice(),peeled=false;
+   for(let axI=0;axI<2;axI++){
+    const nAx=axI===0?0:2,uAx=2-nAx,nDir=dirs[axI];
+    for(const fSg of [1,-1]){
+     if(cs[nAx]<=1.2)continue;
+     const fnx=nDir[0]*fSg,fnz=nDir[1]*fSg;
+     let faceHit=false;
+     for(const op of ops){
+      if(!op.isBay||op.y1<=by0+.02||op.y0>=by1-.02)continue;
+      if(fnx*op.nx+fnz*op.nz<.96)continue;
+      const dx=cp[0]-op.x,dz=cp[2]-op.z,d1=(dx*op.nx+dz*op.nz)+cs[nAx]/2;
+      const uc=Math.abs(dx*op.ux+dz*op.uz);
+      if(d1>=-.16&&d1<=.26&&uc<cs[uAx]/2+op.w/2){
+       faceHit=true;
+       const pq=qEuler(0,Math.atan2(op.nx,op.nz),0);
+       darkPockets.push({p:[op.x-op.nx*.52,op.y0+(op.y1-op.y0)/2,op.z-op.nz*.52],q:pq,s:[op.w+.16,(op.y1-op.y0)+.16,.04],c:null});
+      }
+     }
+     if(faceHit){
+      const pTh=.55,shPos=[cp[0]+fnx*(cs[nAx]/2-pTh/2),cp[1],cp[2]+fnz*(cs[nAx]/2-pTh/2)];
+      const shS=cs.slice();shS[nAx]=pTh;
+      midIt.push({p:shPos,q:jjO.q,s:shS,c:jjO.c});
+      cp=[cp[0]-fnx*(pTh/2),cp[1],cp[2]-fnz*(pTh/2)];cs[nAx]-=pTh;peeled=true;
+     }
+    }
+   }
+   midIt.push(peeled?{p:cp,q:jjO.q,s:cs,c:jjO.c}:jjO);
+  }
+  // Pass 2: exact 2D rectangle subtraction on all hollow walls & exterior string-course bands (th <= 1.05 m)
+  const outIt=[];
+  for(const jjO of midIt){
+   const jjQ=jjO.q;
+   if(jjQ&&(Math.abs(jjQ.x)>1e-4||Math.abs(jjQ.z)>1e-4)){outIt.push(jjO);continue;}
+   const yaw=jjQ?2*Math.atan2(jjQ.y,jjQ.w):0;
+   const s=typeof jjO.s==='number'?[jjO.s,jjO.s,jjO.s]:jjO.s;
+   if(s[0]<=.02||s[1]<=.02||s[2]<=.02){outIt.push(jjO);continue;}
+   const c=Math.cos(yaw),sn=Math.sin(yaw),ax0=[c,-sn],ax2=[sn,c];
+   const by0=jjO.p[1]-s[1]/2,by1=jjO.p[1]+s[1]/2;
+   let hitAxis=-1;const localCuts=[];
+   for(const op of ops){
+    if(op.y1<=by0+.015||op.y0>=by1-.015)continue;
+    const d0Dot=ax0[0]*op.nx+ax0[1]*op.nz,d2Dot=ax2[0]*op.nx+ax2[1]*op.nz;
+    let nAx=-1;if(Math.abs(d0Dot)>.96)nAx=0;else if(Math.abs(d2Dot)>.96)nAx=2;
+    if(nAx<0||(hitAxis>=0&&hitAxis!==nAx))continue;
+    const th=s[nAx],bw=s[2-nAx];if(th>1.05||bw<=.34)continue;
+    const dx=jjO.p[0]-op.x,dz=jjO.p[2]-op.z,dc=dx*op.nx+dz*op.nz,d0=dc-th/2,d1=dc+th/2;
+    if(s[1]<.36&&d0<-.24)continue;
+    const isWall=(d0<=-.045&&d1>=-.58&&d1<=.12);
+    const isBand=(bw>op.w+.62&&d0<=.09&&d1>=-.14&&d1<=.28&&s[1]<=.62);
+    if(!isWall&&!isBand)continue;
+    const uDir=nAx===0?ax2:ax0,uc=(op.x-jjO.p[0])*uDir[0]+(op.z-jjO.p[2])*uDir[1],hw=op.w/2-.01;
+    if(uc+hw<=-bw/2+.015||uc-hw>=bw/2-.015)continue;
+    hitAxis=nAx;localCuts.push([uc-hw,uc+hw,op.y0,op.y1]);
+   }
+   if(!localCuts.length){outIt.push(jjO);continue;}
+   const uAx=2-hitAxis,uDir=uAx===0?ax0:ax2,bw=s[uAx],th=s[hitAxis];
+   let rects=[[-bw/2,bw/2,by0,by1]];
+   for(const ct of localCuts){
+    const ox0=ct[0],ox1=ct[1],oy0=ct[2],oy1=ct[3],next=[];
+    for(const r of rects){
+     if(ox1<=r[0]+.005||ox0>=r[1]-.005||oy1<=r[2]+.005||oy0>=r[3]-.005){next.push(r);continue;}
+     if(ox0>r[0]+.01)next.push([r[0],ox0,r[2],r[3]]);
+     if(ox1<r[1]-.01)next.push([ox1,r[1],r[2],r[3]]);
+     const cx0=Math.max(r[0],ox0),cx1=Math.min(r[1],ox1);
+     if(oy0>r[2]+.01)next.push([cx0,cx1,r[2],oy0]);
+     if(oy1<r[3]+.01)next.push([cx0,cx1,oy1,r[3]]);
+    }
+    rects=next;
+   }
+   for(const r of rects){
+    const rw=r[1]-r[0],rh=r[3]-r[2],um=(r[0]+r[1])/2,ym=(r[2]+r[3])/2;
+    if(rw<.02||rh<.02)continue;
+    const ns=[0,rh,0];ns[uAx]=rw;ns[hitAxis]=th;
+    outIt.push({p:[jjO.p[0]+uDir[0]*um,ym,jjO.p[2]+uDir[1]*um],q:jjO.q,s:ns,c:jjO.c});
+   }
+   carved++;
+  }
+  KIT.items[jjName]=outIt;
+ }
+ if(darkPockets.length){
+  if(!KIT.defs.jj_box_dark)kdef('jj_box_dark',JJGEO.box,JMAT.dark);
+  for(const dp of darkPockets)KIT.items.jj_box_dark.push(dp);
+ }
+ return carved;
+}
+
+function jjZFix(){const jjCarved=jjCarveOpenings();const jjR=jjZFixPass(),jjRounds=[jjR.conflicts];for(let jjP=0;jjP<6;jjP++){const jjN=jjZFixPass();jjRounds.push(jjN.conflicts);if(!jjN.conflicts)break;}jjR.carved=jjCarved;jjR.rounds=jjRounds;jjR.remaining=jjZFixPass(true).conflicts;window._zfix=jjR;return jjR;}
 function jjZFixPass(jjDry){
  const jjT0=performance.now(),jjAll=[];
  for(const jjName of KIT.order){const jjDef=KIT.defs[jjName],jjIt=KIT.items[jjName];if(!jjIt||!jjIt.length)continue;const jjG=jjDef.geo;

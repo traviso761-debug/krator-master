@@ -1,0 +1,55 @@
+{
+  "biome": "rift",
+  "station": "jungle",
+  "page": "biomes/rift/dist/rift-jungle.html",
+  "box": [
+    -1168,
+    -1792,
+    -688,
+    -1312
+  ],
+  "hero_view": {
+    "name": "The algal shore",
+    "pos": [
+      -716,
+      4,
+      -1731.87
+    ],
+    "target": [
+      -1692.84,
+      -0.58,
+      -1268.58
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The algal shore",
+      "pos": [
+        -716,
+        4,
+        -1731.87
+      ],
+      "target": [
+        -1692.84,
+        -0.58,
+        -1268.58
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 81,
+    "instances": 5121,
+    "buckets": 9,
+    "triangles": 26893,
+    "materials": 47,
+    "textures": 35,
+    "records": 123,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

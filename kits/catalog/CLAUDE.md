@@ -1,0 +1,10 @@
+# Catalog Furniture & Modular Prop Rules (`kits/catalog/`)
+
+Activate `.claude/skills/krator-props-and-furniture/SKILL.md` before authoring or editing `FURN({...})` entries, generic goods, or interior sets.
+
+1. **Wave 1/3 Sculpted Silhouette Bar (No `F.box` Soup)**:
+   - Every common/court piece must combine turned `F.lathe` profiles, curved `F.tube` legs/ribs/frames, articulated architectural joinery, hardware bosses, and `128 px/m` `F.decal` canonical script/dials (`0` English text), respecting `SPEC.md` origins/anchors with `0` coaxial or coplanar Z-fighting (`kits/catalog/verify.py --assert`).
+2. **Cultural Material Laws & Modular Cargo**:
+   - Enforce strict cultural material taboos (e.g. Kimr `0.00` metalness; Lizardmen/Zeijani zero ferrous iron). Keep bulk trade containers pan-cultural (`min_y = 0.000 m` in `godot/data/props/trade/`) with swappable `Socket_Emblem` / `Socket_Seal` / `Socket_Flourish` attachments rather than duplicating containers per town.
+3. **Zero Orphaned Assets**:
+   - Wire `100%` of new indoor/both `FURN` keys into `kits/interiors/src/30-programs.js` + `kits/interiors/sets/<culture>.js`, rebuild `kits/catalog` and `kits/interiors` (`0` audit errors), and re-export `godot/data/vehicles/catalog-props.glb` + `godot/data/kits/kits-manifest.json` when syncing to Godot.

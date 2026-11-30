@@ -19,7 +19,8 @@ FURN_CULTURE('iziz', { name: 'Iziz', pack: 'iziz', influences: 'science fantasy;
     clothApricot: 0xf2a24a, clothAmber: 0xd8893c, clothVermilion: 0xc9442a, clothSaffron: 0xe0a030, clothRust: 0xb8552a,
     /* the court finishes (2026-10-19): a hair off their plain twins, so they split into the court texture families below */
     courtMahogany: 0x6b2b1f, courtBrocade: 0x9b2c2c, courtClothGold: 0xd3ae36, courtClothTeal: 0x2e8e89, courtClothCream: 0xf2e1bf,
-    courtGilt: 0xd8b13b, courtMarble: 0xe9e5dd
+    courtGilt: 0xd8b13b, courtMarble: 0xe9e5dd,
+    bandBrickRed: 0xa8322a, bandBrickYellow: 0xd9a33a, ancientCyan: 0x5fe8ff, ancientPanel: 0xe6e4dc, poolWater: 0x28787e, roastMeat: 0x6e3418
   } });
 /* END PALETTE */
 const IZIZ_COMMON = {
@@ -299,6 +300,382 @@ FURN({
     F.box(0, 1.36, -0.03, 1.14, 0.88, 0.03, 0, F.col('clothCream'), 'cloth');             /* the canvas (painted by the page) */
     F.box(0, 1.28, -0.02, 1.3, 0.08, 0.06, 0, g, 'gold'); F.box(0, 2.24, -0.02, 1.3, 0.08, 0.06, 0, g, 'gold');
     for (const s of [-1, 1]) F.box(s * 0.61, 1.28, -0.02, 0.08, 1.04, 0.06, 0, g, 'gold');   /* the frame */
+  }
+});
+
+/* ======== Dilihan & Vassal-Palace Provincial Pieces (13 non-colliding counterparts to izpalace pal_* pieces) ======== */
+function izVassalRing(F, cx, cy, cz, R, r, ux, uy, uz, vx, vy, vz, col, fam, n) {
+  n = n || 20; const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const a = i / n * F.TAU, c = Math.cos(a) * R, s = Math.sin(a) * R;
+    pts.push([cx + ux * c + vx * s, cy + uy * c + vy * s, cz + uz * c + vz * s]);
+  }
+  F.tube(pts, r, col, fam, { seg: 6 });
+}
+
+FURN({
+  key: 'iziz_vassal_strongbox', name: 'Bronze-bound mahogany customs strongbox', culture: 'iziz', tier: 'court', type: 'storage', role: 'strongbox', setting: 'both',
+  rooms: ['store', 'study', 'hall', 'shop'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['hyperMahogany', 'bronze', 'gold', 'ceramic'], w: 1.12, d: 0.62, h: 0.68, variants: 1,
+  build: function (F) {
+    /* stepped bronze plinth, hyper-mahogany carcase, bronze straps with rivets, and gilt sunburst lock escutcheon */
+    for (const sx of [-0.46, 0.46]) for (const sz of [-0.22, 0.22]) F.box(sx, 0, sz, 0.14, 0.08, 0.14, 0, F.col('bronzeDark'), 'bronze');
+    F.box(0, 0.08, -0.01, 1.06, 0.49, 0.58, 0, F.col('mahoganyRed'), 'mahogany');
+    F.box(0, 0.57, -0.01, 1.10, 0.09, 0.60, 0, F.col('mahoganyDark'), 'mahogany');
+    for (const sx of [-0.42, 0, 0.42]) {
+      F.box(sx, 0.08, -0.01, 0.055, 0.59, 0.60, 0, F.col('bronze'), 'bronze');
+      for (let r = 0; r < 4; r++) F.ball(sx, 0.15 + r * 0.12, 0.295, 0.014, F.col('courtGilt'), 'gold');
+    }
+    for (const sx of [-1, 1]) {
+      izVassalRing(F, sx * 0.54, 0.34, 0, 0.06, 0.012, 0, 1, 0, 0, 0, 1, F.col('bronze'), 'bronze', 14);
+    }
+    F.box(0, 0.24, 0.285, 0.30, 0.24, 0.015, 0, F.col('ceramicTeal'), 'ceramic');
+    const tl = F.css(F.col('ceramicTeal')), gl = F.css(F.col('courtGilt')), cr = F.css(F.col('clothCream'));
+    F.decal(0, 0.25, 0.296, 0.28, 0.22, 0, 'iziz-vassal-strongbox-seal', function (g, W, H) {
+      g.fillStyle = tl; g.fillRect(0, 0, W, H);
+      g.strokeStyle = gl; g.lineWidth = 3; g.strokeRect(4, 4, W - 8, H - 8);
+      g.fillStyle = gl; g.beginPath(); g.arc(W * 0.5, H * 0.5, H * 0.26, 0, Math.PI * 2); g.fill();
+      for (let k = 0; k < 8; k++) {
+        const a = k * Math.PI / 4;
+        g.beginPath(); g.moveTo(W * 0.5 + Math.cos(a) * H * 0.30, H * 0.5 + Math.sin(a) * H * 0.30);
+        g.lineTo(W * 0.5 + Math.cos(a) * H * 0.42, H * 0.5 + Math.sin(a) * H * 0.42); g.stroke();
+      }
+      g.fillStyle = cr; g.fillRect(W * 0.47, H * 0.44, W * 0.06, H * 0.16);
+    }, 'ceramic');
+  }
+});
+FURN({
+  key: 'iziz_vassal_bust_niche', name: 'Contact-marble lararium bust niche', culture: 'iziz', tier: 'court', type: 'shrine', setting: 'indoor',
+  rooms: ['shrine', 'hall', 'antechamber', 'study'], anchor: 'wall', clearance: { front: 0.5 },
+  materials: ['stone', 'gold', 'bronze', 'ceramic', 'emissive'], w: 0.88, d: 0.38, h: 1.92, variants: 1,
+  build: function (F) {
+    /* banded Dilihan red-and-yellow brick pedestal with white Cut-marble cornice */
+    F.box(0, 0, -0.02, 0.86, 0.78, 0.34, 0, F.col('bandBrickRed'), 'stone');
+    for (const sy of [0.22, 0.52]) F.box(0, sy, -0.01, 0.87, 0.05, 0.35, 0, F.col('bandBrickYellow'), 'stone');
+    F.box(0, 0.78, 0, 0.88, 0.08, 0.38, 0, F.col('marbleWhite'), 'stone');
+    F.box(0, 0.34, 0.16, 0.44, 0.14, 0.015, 0, F.col('courtGilt'), 'gold');
+    /* teal-lined niche, fluted marble pilasters & stepped Art Deco pediment */
+    F.box(0, 0.86, -0.15, 0.84, 0.86, 0.08, 0, F.col('marbleWhite'), 'stone');
+    F.box(0, 0.88, -0.105, 0.54, 0.80, 0.02, 0, F.col('ceramicTeal'), 'ceramic');
+    for (const sx of [-0.34, 0.34]) {
+      F.box(sx, 0.86, -0.02, 0.14, 0.84, 0.28, 0, F.col('marbleWhite'), 'stone');
+      for (const fx of [-0.03, 0.03]) F.box(sx + fx, 0.90, 0.125, 0.02, 0.74, 0.01, 0, F.col('marbleVein'), 'stone');
+      F.box(sx, 1.70, -0.01, 0.16, 0.05, 0.30, 0, F.col('courtGilt'), 'gold');
+    }
+    F.box(0, 1.75, 0, 0.88, 0.07, 0.36, 0, F.col('marbleWhite'), 'stone');
+    F.box(0, 1.82, -0.02, 0.62, 0.06, 0.30, 0, F.col('courtGilt'), 'gold');
+    F.box(0, 1.88, -0.04, 0.36, 0.04, 0.24, 0, F.col('marbleWhite'), 'stone');
+    /* sculpted Roman-Izani bust on turned bronze socle + pendant bulb */
+    F.lathe(0, 0.86, 0.02, [[0.09, 0], [0.05, 0.05], [0.07, 0.10]], 0, F.col('bronze'), 'bronze', { nu: 12 });
+    F.ell(0, 1.10, 0.02, 0.18, 0.12, 0.10, 0, F.col('marbleWhite'), 'stone');
+    F.cyl(0, 1.20, 0.02, 0.048, 0.10, 0, F.col('marbleWhite'), 'stone');
+    F.ell(0, 1.37, 0.025, 0.085, 0.11, 0.095, 0, F.col('marbleWhite'), 'stone');
+    izVassalRing(F, 0, 1.43, 0.02, 0.09, 0.014, 1, 0, 0, 0, 0, 1, F.col('courtGilt'), 'gold', 14);
+    F.ball(0, 1.64, 0.02, 0.032, F.col('clothApricot'), 'glow');
+    F.lamp(0, 1.60, 0.12, 0.45, 4);
+  }
+});
+FURN({
+  key: 'iziz_vassal_map_table', name: 'Inlaid Crater and Cut-road map table', culture: 'iziz', tier: 'court', type: 'table', role: 'table', setting: 'indoor',
+  rooms: ['library', 'study', 'hall'], anchor: 'floor', clearance: { front: 0.8, back: 0.8, left: 0.7, right: 0.7 },
+  materials: ['hyperMahogany', 'stone', 'ceramic', 'gold', 'bronze'], w: 2.15, d: 1.36, h: 0.88, variants: 1,
+  build: function (F) {
+    /* fluted hyper-mahogany legs with bronze shoes, H-stretcher, and gilt-moulded apron */
+    for (const sx of [-0.90, 0.90]) for (const sz of [-0.52, 0.52]) {
+      F.cyl(sx, 0, sz, 0.065, 0.06, 0, F.col('bronze'), 'bronze');
+      F.lathe(sx, 0.06, sz, [[0.075, 0], [0.05, 0.14], [0.072, 0.38], [0.055, 0.60], [0.08, 0.64]], 0, F.col('courtMahogany'), 'mahogany', { nu: 14, flute: { n: 8, amp: 0.04 } });
+    }
+    for (const sx of [-0.90, 0.90]) F.rod(sx, 0.20, -0.50, sx, 0.20, 0.50, 0.026, F.col('mahoganyDark'), 'mahogany');
+    F.rod(-0.90, 0.20, 0, 0.90, 0.20, 0, 0.028, F.col('bronze'), 'bronze');
+    F.box(0, 0.70, 0, 2.02, 0.09, 1.24, 0, F.col('mahoganyDark'), 'mahogany');
+    F.box(0, 0.77, 0, 2.06, 0.02, 1.28, 0, F.col('courtGilt'), 'gold');
+    F.box(0, 0.79, 0, 2.15, 0.06, 1.36, 0, F.col('courtMarble'), 'stone');
+    /* opus-sectile relief map of the Ring Sea, Crater Rim, Iziz sun-star and Dilihan Cut road */
+    izVassalRing(F, -0.10, 0.855, 0.02, 0.48, 0.022, 1, 0, 0, 0, 0, 1, F.col('marbleVein'), 'stone', 24);
+    F.cyl(-0.10, 0.85, 0.02, 0.45, 0.016, 0, F.col('ceramicTeal'), 'ceramic');
+    F.cyl(-0.10, 0.866, 0.02, 0.28, 0.012, 0, F.col('clothCream'), 'stone');
+    F.beam(0.06, 0.87, -0.14, 0.56, 0.87, -0.48, 0.045, 0.016, F.col('bronze'), 'bronze');
+    for (const [mx, mz, col] of [[-0.04, 0.06, 'courtGilt'], [0.34, -0.32, 'bronze'], [0.54, -0.46, 'courtGilt']]) {
+      F.cone(mx, 0.872, mz, 0.032, 0.04, 0, F.col(col), col === 'courtGilt' ? 'gold' : 'bronze');
+    }
+    /* brass dividers and rolled map cylinder at table corner */
+    F.rod(-0.82, 0.865, 0.42, -0.46, 0.865, 0.46, 0.024, F.col('ceramicCream'), 'stone');
+  }
+});
+FURN({
+  key: 'iziz_vassal_lectern', name: 'Art Deco sun-ray bronze lectern', culture: 'iziz', tier: 'court', type: 'desk', setting: 'indoor',
+  rooms: ['library', 'study', 'hall', 'shrine'], anchor: 'floor', clearance: { front: 0.7, back: 0.7 },
+  materials: ['stone', 'bronze', 'gold', 'cloth', 'hyperMahogany'], w: 0.72, d: 0.62, h: 1.34, variants: 1,
+  build: function (F) {
+    /* stepped white-marble & gilt plinth, fluted bronze shaft, sunburst medallion & open codex */
+    F.box(0, 0, 0, 0.56, 0.07, 0.50, 0, F.col('marbleWhite'), 'stone');
+    F.box(0, 0.07, 0, 0.44, 0.04, 0.40, 0, F.col('courtGilt'), 'gold');
+    F.lathe(0, 0.11, 0, [[0.14, 0], [0.07, 0.14], [0.045, 0.82], [0.10, 0.96]], 0, F.col('bronze'), 'bronze', { nu: 14, flute: { n: 10, amp: 0.04 } });
+    F.ell(0, 0.92, 0.07, 0.13, 0.13, 0.02, 0, F.col('courtGilt'), 'gold');
+    for (let r = 0; r < 7; r++) {
+      const a = (-30 + r * 240 / 6) * Math.PI / 180;
+      F.beam(0, 0.92, 0.065, Math.cos(a) * 0.22, 0.92 + Math.sin(a) * 0.22, 0.065, 0.024, 0.012, F.col('courtGilt'), 'gold');
+    }
+    F.beam(0, 1.07, 0.22, 0, 1.29, -0.20, 0.68, 0.032, F.col('courtMahogany'), 'mahogany');
+    F.box(0, 1.08, 0.22, 0.68, 0.035, 0.03, 0, F.col('bronze'), 'bronze');
+    for (const sx of [-0.14, 0.14]) F.beam(sx, 1.11, 0.16, sx, 1.27, -0.14, 0.25, 0.026, F.col('clothCream'), 'cloth');
+    F.beam(-0.04, 1.10, 0.22, -0.04, 0.98, 0.25, 0.05, 0.012, F.col('courtBrocade'), 'cloth');
+  }
+});
+FURN({
+  key: 'iziz_vassal_governor_throne', name: "Vassal Governor's dais throne and sun-orb", culture: 'iziz', tier: 'court', type: 'chair', role: 'throne', setting: 'indoor',
+  rooms: ['hall', 'court'], anchor: 'wall', clearance: { front: 1.5 },
+  materials: ['stone', 'hyperMahogany', 'gold', 'cloth', 'bronze', 'emissive', 'ceramic'], w: 2.35, d: 1.65, h: 2.68, variants: 1,
+  build: function (F) {
+    /* two-step Cut-marble dais with gilt nosings and crimson brocade runner */
+    F.box(0, 0, 0, 2.34, 0.18, 1.64, 0, F.col('marbleWhite'), 'stone');
+    F.box(0, 0.15, 0.80, 2.34, 0.03, 0.04, 0, F.col('courtGilt'), 'gold');
+    F.box(0, 0.18, -0.12, 1.90, 0.18, 1.38, 0, F.col('marbleVein'), 'stone');
+    F.box(0, 0.33, 0.55, 1.90, 0.03, 0.04, 0, F.col('courtGilt'), 'gold');
+    F.box(0, 0.185, 0.68, 0.88, 0.015, 0.26, 0, F.col('courtBrocade'), 'cloth');
+    F.box(0, 0.365, -0.05, 0.88, 0.015, 1.22, 0, F.col('courtBrocade'), 'cloth');
+    /* corner bronze torchere standards on the dais */
+    for (const sx of [-0.78, 0.78]) {
+      F.lathe(sx, 0.36, 0.34, [[0.09, 0], [0.05, 0.08], [0.035, 0.62], [0.08, 0.72]], 0, F.col('bronze'), 'bronze', { nu: 12 });
+      F.ball(sx, 1.15, 0.34, 0.065, F.col('clothApricot'), 'glow');
+    }
+    /* hyper-mahogany & gilt curule governor's chair with crimson velvet cushion and stepped Deco back */
+    F.box(0, 0.36, -0.20, 1.12, 0.34, 0.78, 0, F.col('courtMahogany'), 'mahogany');
+    F.box(0, 0.42, 0.195, 0.76, 0.18, 0.018, 0, F.col('ceramicTeal'), 'ceramic');
+    F.pillow(0, 0.75, -0.20, 0.96, 0.11, 0.68, 0, F.col('courtBrocade'), 'cloth', { side: 0.45 });
+    for (const sx of [-0.50, 0.50]) {
+      F.box(sx, 0.70, -0.18, 0.11, 0.28, 0.76, 0, F.col('courtGilt'), 'gold');
+      F.ball(sx, 1.00, 0.18, 0.055, F.col('courtGilt'), 'gold');
+    }
+    F.box(0, 0.36, -0.62, 1.18, 1.48, 0.10, 0, F.col('courtMahogany'), 'mahogany');
+    const cr = F.css(F.col('courtBrocade')), gl = F.css(F.col('courtGilt')), tl = F.css(F.col('ceramicTeal'));
+    F.decal(0, 0.88, -0.565, 0.86, 0.88, 0, 'iziz-vassal-throne-back', function (g, W, H) {
+      g.fillStyle = cr; g.fillRect(0, 0, W, H);
+      g.strokeStyle = gl; g.lineWidth = 4; g.strokeRect(6, 6, W - 12, H - 12);
+      g.fillStyle = tl; g.beginPath(); g.arc(W * 0.5, H * 0.46, W * 0.24, 0, Math.PI * 2); g.fill();
+      g.fillStyle = gl; g.beginPath(); g.arc(W * 0.5, H * 0.46, W * 0.15, 0, Math.PI * 2); g.fill();
+    }, 'cloth');
+    F.box(0, 1.84, -0.62, 1.24, 0.10, 0.14, 0, F.col('courtGilt'), 'gold');
+    F.box(0, 1.94, -0.62, 0.84, 0.09, 0.14, 0, F.col('courtGilt'), 'gold');
+    /* imperial vassal sun-orb standard behind the back */
+    F.cyl(0, 0.36, -0.70, 0.045, 1.94, 0, F.col('bronze'), 'bronze');
+    izVassalRing(F, 0, 2.34, -0.69, 0.24, 0.018, 1, 0, 0, 0, 1, 0, F.col('bronze'), 'bronze', 20);
+    for (let r = 0; r < 10; r++) {
+      const a = (-20 + r * 220 / 9) * Math.PI / 180;
+      F.beam(0, 2.34, -0.71, Math.cos(a) * 0.32, 2.34 + Math.sin(a) * 0.32, -0.71, 0.028, 0.018, F.col('courtGilt'), 'gold');
+    }
+    F.ball(0, 2.34, -0.68, 0.13, F.col('clothApricot'), 'glow');
+    F.lamp(0, 2.30, -0.45, 0.85, 7);
+  }
+});
+FURN({
+  key: 'iziz_vassal_house_altar', name: 'Marble altar of the House and bronze orb', culture: 'iziz', tier: 'court', type: 'altar', role: 'altar', setting: 'indoor',
+  rooms: ['shrine', 'hall', 'living'], anchor: 'floor', clearance: { front: 1.0, back: 0.6 },
+  materials: ['stone', 'bronze', 'gold', 'emissive', 'ceramic'], w: 1.24, d: 0.78, h: 1.46, variants: 1,
+  build: function (F) {
+    /* stepped Roman-Izani marble altar with pulvini bolsters, enamel sun-panel, bronze fire-bowl and House orb */
+    F.box(0, 0, 0, 1.22, 0.10, 0.76, 0, F.col('marbleVein'), 'stone');
+    F.box(0, 0.10, 0, 1.12, 0.05, 0.68, 0, F.col('courtGilt'), 'gold');
+    F.box(0, 0.15, 0, 1.00, 0.68, 0.58, 0, F.col('marbleWhite'), 'stone');
+    const tl = F.css(F.col('ceramicTeal')), gl = F.css(F.col('courtGilt'));
+    F.decal(0, 0.28, 0.295, 0.64, 0.42, 0, 'iziz-vassal-altar-sun', function (g, W, H) {
+      g.fillStyle = tl; g.fillRect(0, 0, W, H);
+      g.strokeStyle = gl; g.lineWidth = 4; g.strokeRect(5, 5, W - 10, H - 10);
+      g.fillStyle = gl; g.beginPath(); g.arc(W * 0.5, H * 0.5, H * 0.22, 0, Math.PI * 2); g.fill();
+      for (let k = 0; k < 12; k++) {
+        const a = k * Math.PI / 6;
+        g.beginPath(); g.moveTo(W * 0.5 + Math.cos(a) * H * 0.26, H * 0.5 + Math.sin(a) * H * 0.26);
+        g.lineTo(W * 0.5 + Math.cos(a) * H * 0.40, H * 0.5 + Math.sin(a) * H * 0.40); g.stroke();
+      }
+    }, 'ceramic');
+    F.box(0, 0.83, 0, 1.14, 0.05, 0.70, 0, F.col('courtGilt'), 'gold');
+    F.box(0, 0.88, 0, 1.24, 0.08, 0.78, 0, F.col('marbleWhite'), 'stone');
+    for (const sx of [-0.50, 0.50]) {
+      F.rod(sx, 1.01, -0.34, sx, 1.01, 0.34, 0.055, F.col('marbleVein'), 'stone');
+      for (const sz of [-0.32, 0.32]) F.rod(sx, 1.01, sz - 0.015, sx, 1.01, sz + 0.015, 0.06, F.col('courtGilt'), 'gold');
+    }
+    F.lathe(-0.24, 0.96, 0.02, [[0.10, 0], [0.06, 0.05], [0.19, 0.14], [0.20, 0.18]], 0, F.col('bronze'), 'bronze', { nu: 14 });
+    F.cyl(-0.24, 1.13, 0.02, 0.16, 0.02, 0, F.col('clothAmber'), 'glow');
+    F.cone(-0.24, 1.15, 0.02, 0.10, 0.24, 0, F.col('clothSaffron'), 'glow');
+    F.lathe(0.26, 0.96, -0.02, [[0.08, 0], [0.04, 0.08], [0.07, 0.16]], 0, F.col('bronze'), 'bronze', { nu: 12 });
+    F.ball(0.26, 1.24, -0.02, 0.11, F.col('courtGilt'), 'gold');
+    izVassalRing(F, 0.26, 1.24, -0.02, 0.14, 0.012, 1, 0, 0, 0, 1, 0, F.col('bronze'), 'bronze', 16);
+    F.lamp(-0.24, 1.28, 0.08, 0.65, 5);
+  }
+});
+FURN({
+  key: 'iziz_vassal_impluvium_pool', name: 'Teal-tiled contact-marble bath impluvium', culture: 'iziz', tier: 'court', type: 'fountain', setting: 'both',
+  rooms: ['bath', 'court', 'garden'], anchor: 'floor', clearance: { front: 0.8, back: 0.6, left: 0.6, right: 0.6 },
+  materials: ['stone', 'ceramic', 'glass', 'bronze', 'gold', 'cloth'], w: 2.6, d: 2.0, h: 0.64, variants: 1,
+  build: function (F) {
+    /* Cut-marble kerb with teal ceramic coping, corner gilt acroteria, submerged steps, bronze lion-spout & folded bath linen */
+    for (const sx of [-1.14, 1.14]) F.box(sx, 0, 0, 0.32, 0.50, 2.0, 0, F.col('marbleWhite'), 'stone');
+    for (const sz of [-0.84, 0.84]) F.box(0, 0, sz, 1.96, 0.50, 0.32, 0, F.col('marbleWhite'), 'stone');
+    for (const sx of [-1.14, 1.14]) F.box(sx, 0.50, 0, 0.34, 0.06, 2.0, 0, F.col('ceramicTeal'), 'ceramic');
+    for (const sz of [-0.84, 0.84]) F.box(0, 0.50, sz, 2.6, 0.06, 0.34, 0, F.col('ceramicTeal'), 'ceramic');
+    for (const sx of [-1.14, 1.14]) for (const sz of [-0.84, 0.84]) {
+      F.box(sx, 0.56, sz, 0.24, 0.04, 0.24, 0, F.col('marbleVein'), 'stone');
+      F.ball(sx, 0.615, sz, 0.025, F.col('courtGilt'), 'gold');
+    }
+    F.box(0, 0.14, 0.48, 1.84, 0.14, 0.30, 0, F.col('ceramicTeal'), 'ceramic');
+    F.box(0, 0.28, 0.62, 1.84, 0.10, 0.16, 0, F.col('marbleVein'), 'stone');
+    F.box(0, 0.38, 0, 1.94, 0.06, 1.34, 0, F.col('poolWater'), 'glass');
+    F.lathe(0, 0.42, -0.84, [[0.08, 0], [0.055, 0.16], [0.07, 0.22]], 0, F.col('bronze'), 'bronze', { nu: 12 });
+    F.rod(0, 0.58, -0.84, 0, 0.52, -0.62, 0.024, F.col('bronze'), 'bronze');
+    F.pillow(1.12, 0.59, 0.18, 0.28, 0.06, 0.42, 0.08, F.col('clothCream'), 'cloth', { side: 0.4 });
+  }
+});
+FURN({
+  key: 'iziz_vassal_heliograph', name: 'Lantern-dome bronze signal heliograph', culture: 'iziz', tier: 'court', type: 'tool', setting: 'both',
+  rooms: ['study', 'rooftop', 'hall'], anchor: 'floor', clearance: { front: 0.8, back: 0.8 },
+  materials: ['hyperMahogany', 'bronze', 'glass', 'gold'], w: 1.16, d: 1.16, h: 1.72, variants: 1,
+  build: function (F) {
+    /* braced hyper-mahogany surveyor tripod with brass shoes, azimuth degree ring, shuttered mirror & sighting vane */
+    for (let k = 0; k < 3; k++) {
+      const a = k * F.TAU / 3;
+      F.rod(Math.cos(a) * 0.50, 0.04, Math.sin(a) * 0.50, Math.cos(a) * 0.09, 1.14, Math.sin(a) * 0.09, 0.028, F.col('mahoganyRed'), 'mahogany');
+      F.cone(Math.cos(a) * 0.51, 0, Math.sin(a) * 0.51, 0.032, 0.05, 0, F.col('bronze'), 'bronze');
+      const a2 = (k + 1) * F.TAU / 3;
+      F.rod(Math.cos(a) * 0.30, 0.52, Math.sin(a) * 0.30, Math.cos(a2) * 0.30, 0.52, Math.sin(a2) * 0.30, 0.014, F.col('bronze'), 'bronze');
+    }
+    F.lathe(0, 1.12, 0, [[0.14, 0], [0.16, 0.05], [0.11, 0.11]], 0, F.col('bronze'), 'bronze', { nu: 16 });
+    izVassalRing(F, 0, 1.18, 0, 0.20, 0.012, 1, 0, 0, 0, 0, 1, F.col('courtGilt'), 'gold', 20);
+    F.box(0, 1.23, 0, 0.52, 0.045, 0.16, 0, F.col('bronze'), 'bronze');
+    for (const sx of [-0.17, 0.17]) {
+      F.box(sx, 1.275, 0, 0.04, 0.24, 0.06, 0, F.col('bronze'), 'bronze');
+      const yaw = 0.32 * (sx < 0 ? 1 : -1);
+      F.ell(sx, 1.50, 0, 0.15, 0.15, 0.022, yaw, F.col('courtGilt'), 'gold');
+      F.ell(sx, 1.50, 0.016, 0.13, 0.13, 0.015, yaw, F.col('marbleWhite'), 'glass');
+    }
+    /* keying telegraph lever & front sighting arm */
+    F.rod(0, 1.26, 0.08, 0, 1.44, 0.32, 0.012, F.col('bronze'), 'bronze');
+    F.cyl(0, 1.44, 0.32, 0.03, 0.02, Math.PI / 2, F.col('courtGilt'), 'gold');
+  }
+});
+FURN({
+  key: 'iziz_vassal_ancient_radio', name: "Salvagers' repaired Ancient relay console", culture: 'iziz', tier: 'common', type: 'workstation', setting: 'indoor',
+  rooms: ['study', 'workshop', 'library'], anchor: 'wall', clearance: { front: 0.8 },
+  materials: ['hyperMahogany', 'plastic', 'metal', 'bronze', 'emissive'], w: 1.48, d: 0.72, h: 1.58, variants: 1,
+  build: function (F) {
+    /* turned hyper-mahogany console desk fitted with Ancient polymer transceiver, CRT waveform decal, battery & whip aerial */
+    for (const sx of [-0.66, 0.66]) for (const sz of [-0.28, 0.28]) {
+      F.lathe(sx, 0, sz, [[0.055, 0], [0.04, 0.12], [0.052, 0.42], [0.045, 0.68], [0.06, 0.74]], 0, F.col('mahoganyDark'), 'mahogany', { nu: 12 });
+    }
+    F.box(0, 0.74, 0, 1.48, 0.06, 0.72, 0, F.col('mahoganyRed'), 'mahogany');
+    F.box(-0.20, 0.80, -0.08, 0.88, 0.50, 0.42, 0, F.col('ancientPanel'), 'plastic');
+    F.box(-0.20, 1.30, -0.10, 0.84, 0.05, 0.36, 0, F.col('bronze'), 'bronze');
+    const cyn = F.css(F.col('ancientCyan')), drk = F.css(F.col('ironSoot')), org = F.css(F.col('clothApricot'));
+    F.decal(-0.28, 0.94, 0.135, 0.50, 0.28, 0, 'iziz-ancient-radio-scope', function (g, W, H) {
+      g.fillStyle = drk; g.fillRect(0, 0, W, H);
+      g.strokeStyle = cyn; g.lineWidth = 2; g.strokeRect(4, 4, W - 8, H - 8);
+      g.beginPath();
+      for (let x = 8; x < W - 8; x += 3) {
+        const u = x / W, y = H * 0.5 + Math.sin(u * 22) * Math.sin(u * Math.PI) * H * 0.32;
+        if (x === 8) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+      g.fillStyle = org; g.fillRect(W * 0.12, H * 0.14, W * 0.22, H * 0.08);
+    }, 'glow');
+    for (let d = 0; d < 4; d++) F.cyl(-0.52 + d * 0.16, 0.86, 0.14, 0.028, 0.025, Math.PI / 2, F.col('bronze'), 'bronze');
+    /* salvaged battery pack, braided cable & whip aerial */
+    F.box(0.46, 0.80, -0.06, 0.34, 0.34, 0.34, 0, F.col('ironSoot'), 'metal');
+    F.tube([[0.29, 1.04, -0.06], [0.26, 1.16, 0.04], [0.18, 1.06, -0.04]], 0.012, F.col('bronze'), 'bronze', { seg: 6 });
+    F.rod(0.52, 1.14, -0.16, 0.52, 1.56, -0.16, 0.013, F.col('bronze'), 'bronze');
+    F.ball(0.52, 1.56, -0.16, 0.022, F.col('ancientCyan'), 'glow');
+    F.lamp(-0.24, 1.08, 0.22, 0.55, 5);
+  }
+});
+FURN({
+  key: 'iziz_vassal_kitchen_cauldron', name: 'Bronze tripod kitchen cauldron', culture: 'iziz', tier: 'common', type: 'stove', setting: 'both',
+  rooms: ['kitchen', 'yard', 'tavern'], anchor: 'floor', clearance: { front: 0.8 },
+  materials: ['stone', 'metal', 'bronze', 'emissive', 'food', 'timber'], w: 1.14, d: 1.14, h: 1.38, variants: 1,
+  build: function (F) {
+    /* granite fire-ring, crossed split billets, glowing embers, wrought-iron tripod & riveted bronze cauldron */
+    izVassalRing(F, 0, 0.06, 0, 0.44, 0.055, 1, 0, 0, 0, 0, 1, F.col('stoneGranite'), 'stone', 16);
+    for (let b = 0; b < 3; b++) {
+      const a = b * 1.05;
+      F.rod(Math.cos(a) * -0.26, 0.05, Math.sin(a) * -0.26, Math.cos(a) * 0.26, 0.11, Math.sin(a) * 0.26, 0.035, F.col('timberSawnDark'), 'wood');
+    }
+    F.cyl(0, 0.08, 0, 0.30, 0.04, 0, F.col('clothAmber'), 'glow');
+    F.cone(0, 0.12, 0, 0.16, 0.24, 0, F.col('clothSaffron'), 'glow');
+    for (let k = 0; k < 3; k++) {
+      const a = k * F.TAU / 3;
+      F.rod(Math.cos(a) * 0.52, 0, Math.sin(a) * 0.52, 0, 1.35, 0, 0.024, F.col('ironSoot'), 'metal');
+    }
+    for (let c = 0; c < 4; c++) F.cyl(0, 0.92 + c * 0.10, 0, 0.026, 0.025, c % 2 ? 0 : Math.PI / 2, F.col('ironSoot'), 'metal');
+    F.lathe(0, 0.42, 0, [[0.14, 0], [0.35, 0.15], [0.37, 0.36], [0.33, 0.45], [0.36, 0.48]], 0, F.col('bronze'), 'bronze', { nu: 18 });
+    izVassalRing(F, 0, 0.89, 0, 0.35, 0.012, 1, 0, 0, 0, 1, 0, F.col('ironSoot'), 'metal', 16);
+    F.cyl(0, 0.85, 0, 0.30, 0.03, 0, F.col('roastMeat'), 'food');
+    F.rod(0.08, 0.86, 0.04, 0.32, 1.06, 0.18, 0.012, F.col('timberSawn'), 'wood');
+    F.lamp(0, 0.24, 0, 0.65, 5);
+  }
+});
+FURN({
+  key: 'iziz_vassal_roasting_spit', name: 'Banded-brick hearth roasting spit', culture: 'iziz', tier: 'common', type: 'stove', setting: 'both',
+  rooms: ['kitchen', 'yard', 'tavern'], anchor: 'floor', clearance: { front: 0.9 },
+  materials: ['stone', 'metal', 'emissive', 'food', 'bronze'], w: 1.68, d: 0.84, h: 1.08, variants: 1,
+  build: function (F) {
+    /* Dilihan banded-brick fire trough, bronze drip pan, forked iron spit dogs, crank handle & glazed joint */
+    F.box(0, 0, 0, 1.58, 0.22, 0.80, 0, F.col('bandBrickRed'), 'stone');
+    F.box(0, 0.11, 0, 1.60, 0.045, 0.82, 0, F.col('bandBrickYellow'), 'stone');
+    F.box(0, 0.22, 0, 1.24, 0.045, 0.48, 0, F.col('clothAmber'), 'glow');
+    for (let f = -2; f <= 2; f++) F.cone(f * 0.22, 0.26, (f % 2) * 0.05, 0.065, 0.13, 0, F.col('clothSaffron'), 'glow');
+    F.box(0, 0.27, 0, 0.76, 0.04, 0.32, 0, F.col('bronze'), 'bronze');
+    for (const sx of [-0.68, 0.68]) {
+      F.box(sx, 0.22, 0, 0.06, 0.78, 0.08, 0, F.col('ironSoot'), 'metal');
+      F.beam(sx, 0.22, -0.26, sx, 0.38, 0, 0.05, 0.05, F.col('ironSoot'), 'metal');
+      F.beam(sx, 0.22, 0.26, sx, 0.38, 0, 0.05, 0.05, F.col('ironSoot'), 'metal');
+      F.ball(sx, 1.02, 0, 0.035, F.col('bronze'), 'bronze');
+    }
+    F.rod(-0.80, 0.78, 0, 0.78, 0.78, 0, 0.018, F.col('ironSoot'), 'metal');
+    F.tube([[0.78, 0.78, 0], [0.82, 0.78, 0], [0.82, 0.62, 0], [0.82, 0.62, 0.16]], 0.015, F.col('ironSoot'), 'metal', { seg: 6 });
+    F.lathe(0, 0.78, 0, [[0.10, -0.34], [0.21, -0.14], [0.19, 0.10], [0.11, 0.32]], Math.PI / 2, F.col('roastMeat'), 'food', { nu: 14, lobes: { n: 6, amp: 0.06 } });
+    F.lamp(0, 0.36, 0, 0.55, 4);
+  }
+});
+FURN({
+  key: 'iziz_vassal_cell_grate', name: 'Iron brig cell grate and door frame', culture: 'iziz', tier: 'common', type: 'screen', setting: 'indoor',
+  rooms: ['cell', 'guard', 'store'], anchor: 'floor', clearance: { front: 0.6, back: 0.6 },
+  materials: ['stone', 'metal', 'bronze'], w: 1.84, d: 0.28, h: 2.16, variants: 1,
+  build: function (F) {
+    /* rusticated granite brig threshold & jambs, riveted iron transom bars, vertical bars, wicket gate & bronze padlock */
+    F.box(0, 0, 0, 1.84, 0.14, 0.26, 0, F.col('stoneGranite'), 'stone');
+    for (const sx of [-0.85, 0.85]) {
+      for (let b = 0; b < 5; b++) F.box(sx, 0.14 + b * 0.38, 0, 0.14 - (b % 2) * 0.015, 0.36, 0.24, 0, F.col('stoneGranite'), 'stone');
+    }
+    F.box(0, 2.04, 0, 1.84, 0.12, 0.26, 0, F.col('stoneGranite'), 'stone');
+    for (const hy of [0.22, 0.92, 1.32, 1.94]) {
+      F.box(0, hy, 0, 1.58, 0.048, 0.06, 0, F.col('ironSoot'), 'metal');
+      for (let r = -4; r <= 4; r++) F.ball(r * 0.17, hy + 0.024, 0.035, 0.012, F.col('bronzeDark'), 'bronze');
+    }
+    for (let b = -4; b <= 4; b++) F.rod(b * 0.17, 0.14, 0, b * 0.17, 2.04, 0, 0.018, F.col('ironSoot'), 'metal');
+    /* hinged meal-pass wicket and heavy bronze lockbox */
+    F.box(0.08, 0.96, 0.02, 0.36, 0.34, 0.03, 0, F.col('ironSoot'), 'metal');
+    F.box(0.32, 1.02, 0.04, 0.16, 0.20, 0.06, 0, F.col('bronzeDark'), 'bronze');
+    izVassalRing(F, 0.32, 0.98, 0.08, 0.04, 0.010, 1, 0, 0, 0, 1, 0, F.col('bronze'), 'bronze', 12);
+  }
+});
+FURN({
+  key: 'iziz_vassal_wall_manacles', name: 'Wrought-iron cell wall manacles', culture: 'iziz', tier: 'common', type: 'tool', setting: 'indoor', task: [],
+  rooms: ['cell', 'guard'], anchor: 'wall', clearance: { front: 0.5 },
+  materials: ['stone', 'metal', 'bronze'], w: 0.96, d: 0.24, h: 1.46, variants: 1,
+  build: function (F) {
+    /* dressed granite anchor stones, bolted iron wall bar, forged ring staples, linked chains & hinged wrist/ankle cuffs */
+    F.box(0, 0, -0.06, 0.96, 0.18, 0.12, 0, F.col('stoneGranite'), 'stone');
+    F.box(0, 0.18, -0.09, 0.92, 1.24, 0.06, 0, F.col('stoneGranite'), 'stone');
+    F.box(0, 1.18, -0.05, 0.84, 0.12, 0.045, 0, F.col('ironSoot'), 'metal');
+    for (const bx of [-0.36, 0, 0.36]) F.cyl(bx, 1.24, -0.02, 0.022, 0.03, Math.PI / 2, F.col('bronzeDark'), 'bronze');
+    izVassalRing(F, 0, 0.26, -0.02, 0.055, 0.012, 1, 0, 0, 0, 1, 0, F.col('ironSoot'), 'metal', 12);
+    for (const sx of [-0.30, 0.30]) {
+      izVassalRing(F, sx, 1.22, -0.01, 0.05, 0.012, 1, 0, 0, 0, 1, 0, F.col('ironSoot'), 'metal', 12);
+      for (let l = 0; l < 5; l++) {
+        const ly = 1.10 - l * 0.14, lz = 0.01 + l * 0.014;
+        if (l % 2 === 0) izVassalRing(F, sx, ly, lz, 0.038, 0.009, 1, 0, 0, 0, 1, 0, F.col('ironSoot'), 'metal', 10);
+        else izVassalRing(F, sx, ly, lz, 0.038, 0.009, 0, 1, 0, 0, 0, 1, F.col('ironSoot'), 'metal', 10);
+      }
+      izVassalRing(F, sx, 0.40, 0.08, 0.068, 0.015, 1, 0, 0, 0, 1, 0, F.col('ironSoot'), 'metal', 14);
+      F.box(sx + 0.07, 0.38, 0.08, 0.04, 0.05, 0.03, 0, F.col('bronzeDark'), 'bronze');
+    }
   }
 });
 

@@ -59,6 +59,7 @@ GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/clock/kseason_test
                'res://tests/dhelv/dhelv_nav_test.gd', 'res://tests/terrain/kfield_test.gd', 'res://tests/terrain/kstrata_test.gd', 'res://tests/terrain/kstrata_vary_test.gd', 'res://tests/terrain/klava_test.gd', 'res://tests/relief/wrelief_test.gd', 'res://tests/terrain/kstacks_test.gd', 'res://tests/terrain/kslab_test.gd', 'res://tests/resources/kres_field_test.gd',
                'res://tests/terrain/field_import_test.gd', 'res://tests/tags/records_test.gd',
                'res://tests/export/world_test.gd', 'res://tests/export/iziz_test.gd', 'res://tests/export/yuni_test.gd', 'res://tests/export/yuni_interiors_test.gd', 'res://tests/export/longsong_test.gd', 'res://tests/water/water_test.gd',
+               'res://tests/water/ktide_test.gd', 'res://tests/water/ktsunami_test.gd',
                'res://tests/water/falls_case_test.gd', 'res://tests/water/gaps_test.gd', 'res://tests/door/door_test.gd',
                'res://tests/shaders/library_test.gd', 'res://tests/anim/anim_test.gd', 'res://tests/motion/motion_test.gd',
                # a test and its arguments (after Godot's --): Pylon's sheet on Iziz's page, through the city test (core/export/README.md)
@@ -71,7 +72,14 @@ GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/clock/kseason_test
                'res://tests/look/look_test.gd', 'res://tests/cells/cells_test.gd', 'res://tests/occluders/occluders_test.gd', 'res://tests/cook/cook_test.gd',
                # steps 4, 6 and 7: the cooks (above), the air and the dressing
                'res://tests/air/air_test.gd', 'res://tests/dress/dress_test.gd', 'res://tests/export/eternian_form_test.gd', 'res://tests/export/sedesert_wind_test.gd',
-               'res://tests/shaders/library_faces_test.gd', 'res://tests/materials/kweather_test.gd', 'res://tests/materials/kdetail_test.gd']
+               'res://tests/shaders/library_faces_test.gd', 'res://tests/materials/kweather_test.gd', 'res://tests/materials/kdetail_test.gd',
+               'res://tests/world_plan/world_plan_test.gd', 'res://tests/catchbowl/catch_bowl_test.gd',
+               # the Godot-native Host's minimap and the Gallery (godot/gallery.tscn; godot/README.md, "The Gallery")
+               'res://tests/gallery/gallery_minimap_test.gd',
+               # desert surface, weathering, heat shimmer/mirage, haboob dust slab & KratorSky storm browning
+               'res://tests/desert/desert_graphics_test.gd',
+               # all 51 ported cultural building kits + interior electrified/traditional lighting sanity suite
+               'res://tests/kits/kits_lighting_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and
 # passes whatever the scores (the owner reads the first numbers); True: a pair under compare_shots.py's threshold fails the nightly.
 COMPARE_CASES = ['world-sedesert', 'world-iziz']

@@ -403,31 +403,43 @@ NEW_SETTLEMENTS = [
     {"name": "Arfwai Oasis", "px": 1090, "py": 1387, "type": "village", "population": 650, "polity": "Catch Oasis Stations", "reach_km": 15},
     {"name": "The Twins", "px": 1042, "py": 1525, "type": "fort", "population": 420, "polity": "Twins Pass Wardenry", "reach_km": 14},
     # --- Real On-Map Sphere 27 Exterior Polities & Settlements (CROOK-RIA-SCOPE.md s1.2) ---
-    # 1. Lower Ria Dynasty (54,000: Heartland capital + Ria Sound +78 m bluff port above 0-pop Double Delta)
+    # 1. Lower Ria Dynasty (88,000: the Floating City [635,138] Imperial Sea-Court + Heartland [796,176])
     {"id": "sheartlnd1", "name": "Heartland", "px": 796, "py": 176, "type": "arcology", "population": 10500, "polity": "Lower Ria Dynasty", "reach_km": 22},
-    {"id": "sriasound1", "name": "Ria Sound", "px": 626, "py": 140, "type": "city", "population": 5500, "polity": "Lower Ria Dynasty", "reach_km": 20},
+    {"id": "sfloating01", "name": "the Floating City", "px": 635, "py": 138, "type": "city", "population": 38500, "polity": "Lower Ria Dynasty", "reach_km": 22},
+    # 1b. East Bluff sister port Suudme-Kuluuna (5.1e35 moved sriasound1 to 649,141 under Arcflow Republics)
+    {"id": "sriasound1", "name": "Ria Sound", "px": 649, "py": 141, "type": "city", "population": 5500, "polity": "Arcflow Republics", "reach_km": 20},
     # 2. Upper Ria Dynasty (42,000: Upper Ria capital + Springhollows boat-lift hub + The Scaffold)
     {"id": "supperria1", "name": "Upper Ria", "px": 1186, "py": 118, "type": "arcology", "population": 9200, "polity": "Upper Ria Dynasty", "reach_km": 22},
     {"id": "sspringhl1", "name": "Springhollows", "px": 1135, "py": 153, "type": "arcology", "population": 3800, "polity": "Upper Ria Dynasty", "reach_km": 18},
     {"id": "sscaffold1", "name": "The Scaffold", "px": 1246, "py": 18, "type": "arcology", "population": 1500, "polity": "Upper Ria Dynasty", "reach_km": 16},
     # 3. Weeping Valley Outposts (4,500: contested Weeping Fort on Ma-Ria)
     {"id": "sweepingf1", "name": "Weeping Fort", "px": 996, "py": 156, "type": "inhabited ruin", "population": 1400, "polity": "Weeping Valley Outposts", "reach_km": 16},
-    # 4. Arcflow Republics (16,500: independent Veche smith & cedar republics on Pak-Ma & Mo-Ma)
+    # 4. Arcflow Republics (24,100: independent Veche smith & cedar republics on Pak-Ma & Mo-Ma + East Bluff Ria Sound)
     {"id": "spakveche1", "name": "Pak-Veche", "px": 718, "py": 124, "type": "town", "population": 3100, "polity": "Arcflow Republics", "reach_km": 18},
     {"id": "smoveche01", "name": "Mo-Veche", "px": 664, "py": 108, "type": "town", "population": 2100, "polity": "Arcflow Republics", "reach_km": 18},
     # 5. Moleshelf Clans (9,500: sunken-loess yaodong Talpathere herders on northern caravan bypass)
     {"id": "sdipuyadu1", "name": "Dipu-Yaduwe", "px": 945, "py": 78, "type": "town", "population": 2100, "polity": "Moleshelf Clans", "reach_km": 18},
     # 6. Compass Hills Cantons (6,500: Lodestone #1 planetary superconductors + magnets; 0 iron tools!)
     {"id": "slodeston1", "name": "Lodestone", "px": 1058, "py": 224, "type": "arcology", "population": 2400, "polity": "Compass Hills Cantons", "reach_km": 18},
-    # 7. Yonni & Shroudhills (12,000 total: 2,800 Yonni + 9,200 Shroudhills; Twin-Born Spear-Queens)
+    # 7. Yonni & Shroudhills (16,200 total: Yonni + Arkerum on Matron's Coast anchoring White Pass)
     {"id": "svd298453u", "name": "Yonni", "px": 346, "py": 418, "type": "city", "population": 2800, "polity": "Yonni & Shroudhills", "reach_km": 20},
-    # 8. Battered Isle Exiles (2,800: unpainted Eternian maritime broker between Farport, Yonni & Ria Sound)
+    {"id": "sqjogy1xhf", "name": "Arkerum", "px": 459, "py": 340, "type": "city", "population": 4200, "polity": "Yonni & Shroudhills", "reach_km": 20},
+    # 7b. Yeti Kingdom accessory White Pass toll settlement at White Lake (edit_530_white_pass.py, 5.1e26)
+    {"id": "swhitelake01", "name": "Whitelake", "px": 499, "py": 389, "type": "town", "population": 1100, "polity": "Yeti Kingdom", "reach_km": 16},
+    # 8. Battered Isle Exiles (2,800: unpainted Eternian maritime broker between Farport, Yonni & Floating City)
     {"id": "sbattered1", "name": "Battered Isle", "px": 435, "py": 259, "type": "town", "population": 1600, "polity": "Battered Isle Exiles", "reach_km": 16},
-    # 9. Hueru-Kuran (18,000: Crookshore whale-clans & sawn nephrite-jade wire-sawyers)
+    # 9. Hueru-Kuran (21,400: Crookshore whale-clans, nephrite wire-sawyers & dual-polity Arcodiga charter town)
     {"id": "skopa00001", "name": "Kopa-Hueru", "px": 75, "py": 679, "type": "town", "population": 3100, "polity": "Hueru-Kuran", "reach_km": 20},
     {"id": "skaskedi01", "name": "Kaskedi-Kuran", "px": 128, "py": 660, "type": "town", "population": 2500, "polity": "Hueru-Kuran", "reach_km": 20},
-    # 10. cFlit-qBon (8,000: pelagic click-divers smelting paktong via Copper Tarn dumb-barter)
+    {"id": "sarcodiga01", "name": "Arcodiga", "px": 89, "py": 604, "type": "arcology", "population": 3400, "polity": "Hueru-Kuran", "reach_km": 18},
+    # 9b. Utari-Kuran: Hayrant Circuit E6 towns (5.1e38) & free Timpar-Kuran rainforest clans around Kanopi (Veilpass)
+    {"id": "shykuranhoru", "name": "Kuran-Horu", "px": 370, "py": 691, "type": "city", "population": 12000, "polity": "Eternal State", "reach_km": 20},
+    {"id": "shykepkotan1", "name": "Kep-Kotan", "px": 312, "py": 581, "type": "town", "population": 2800, "polity": "Eternal State", "reach_km": 16},
+    {"id": "shycinkkotan", "name": "Cink-Kotan", "px": 342, "py": 791, "type": "town", "population": 2600, "polity": "Eternal State", "reach_km": 16},
+    {"id": "stimpkanopi1", "name": "Kanopi", "px": 242, "py": 752, "type": "inhabited ruin", "population": 2000, "polity": "Timpar-Kuran", "reach_km": 18},
+    # 10. cFlit-qBon / Fleet-born (9,612: Deep-Ward Anchorage + Fleetborn Cove / Arcoforte drydock + Copper Tarn)
     {"id": "sdeepward1", "name": "Deep-Ward Anchorage", "px": 148, "py": 492, "type": "town", "population": 2000, "polity": "cFlit-qBon", "reach_km": 18},
+    {"id": "sfleetborn1", "name": "Fleetborn Cove", "px": 236, "py": 242, "type": "arcology", "population": 1612, "polity": "cFlit-qBon", "reach_km": 18},
     {"id": "scopptarn1", "name": "Copper Tarn", "px": 148, "py": 1142, "type": "outpost", "population": 600, "polity": "cFlit-qBon", "reach_km": 15},
     # 11. Dzagh-Vardzi (7,000: 30 m flume ship-timber, tin, bronze & iron gorge-kingdoms)
     {"id": "skhaigeti1", "name": "Khai-Geti", "px": 120, "py": 762, "type": "town", "population": 800, "polity": "Dzagh-Vardzi", "reach_km": 16},
@@ -3151,24 +3163,26 @@ def populate_supply_demand(world, setts):
             dem["food"] = max(dem.get("food", 0.0), 160.0 * kpop)
             sup["food"] = dem["food"] * 0.58  # imports Heartland/Upper Ria river grain!
         elif pol == "Lower Ria Dynasty":
-            sup["food"] = max(sup.get("food", 0.0), dem.get("food", 0.0) * 1.48 + 420.0)  # Heartland irrigated loess breadbasket!
-            sup["ria-amber"] = 38.0 if nm == "Ria Sound" else 26.0
-            sup["cloth"] = max(sup.get("cloth", 0.0), dem.get("cloth", 0.0) * 1.32 + 18.0)
-            sup["fine-ceramics"] = sup.get("fine-ceramics", 0.0) + (16.0 if nm == "Heartland" else 8.0)
-            sup["ship-hulls"] = sup.get("ship-hulls", 0.0) + (8.5 if nm == "Ria Sound" else 2.5)
-            # PN-12 & AS-01 Ria Sound: Pioneer cliff-hoist/binnacle lofts & Court of the Amber Seal ("Seal-Bank") vault!
-            sup["electrics"] = sup.get("electrics", 0.0) + (28.0 if nm == "Ria Sound" else 14.0)
-            sup["lenses"] = sup.get("lenses", 0.0) + (12.0 if nm == "Ria Sound" else 5.0)  # anomaly-compensated marine flux-compasses!
-            dem["superconductors"] = 8.5 if nm == "Ria Sound" else 5.5
-            dem["nephrite-jade"] = 9.0 if nm == "Ria Sound" else 5.2  # Amber-Seal Bank tally vaults!
-            dem["silver"] = max(dem.get("silver", 0.0), 18.0 if nm == "Ria Sound" else 10.0)
-            dem["gold"] = max(dem.get("gold", 0.0), 6.5 if nm == "Ria Sound" else 3.5)
-            dem["silk"] = max(dem.get("silk", 0.0), 6.5)  # dielectric Golden Cable coil-wrap!
-            dem["timber"] = max(dem.get("timber", 0.0), sup.get("timber", 0.0) + 180.0)  # imports Arcflow Veche cedar!
-            dem["iron"] = max(dem.get("iron", 0.0), sup.get("iron", 0.0) + 45.0)         # imports Arcflow iron!
-            dem["porcelain"] = max(dem.get("porcelain", 0.0), 8.5)
-            dem["cacao"] = max(dem.get("cacao", 0.0), 3.2)
-            dem["spice-highland"] = max(dem.get("spice-highland", 0.0), 1.4)
+            is_fc = (nm == "the Floating City")
+            sup["food"] = max(sup.get("food", 0.0), dem.get("food", 0.0) * (1.12 if is_fc else 1.55) + (180.0 if is_fc else 480.0))
+            sup["ria-amber"] = 48.0 if is_fc else 26.0
+            sup["cloth"] = max(sup.get("cloth", 0.0), dem.get("cloth", 0.0) * 1.32 + (24.0 if is_fc else 18.0))
+            sup["fine-ceramics"] = sup.get("fine-ceramics", 0.0) + (14.0 if is_fc else 18.0)
+            sup["ship-hulls"] = sup.get("ship-hulls", 0.0) + (14.0 if is_fc else 2.5)
+            # PN-12 & AS-01 the Floating City: Pioneer submarine tidal turbines/binnacle lofts & Amber Seal Supreme HQ!
+            sup["electrics"] = sup.get("electrics", 0.0) + (36.0 if is_fc else 14.0)
+            sup["lenses"] = sup.get("lenses", 0.0) + (16.0 if is_fc else 5.0)
+            dem["superconductors"] = 12.0 if is_fc else 5.5
+            dem["nephrite-jade"] = 12.0 if is_fc else 5.2
+            dem["paktong"] = max(dem.get("paktong", 0.0), 14.0 if is_fc else 4.0)  # 26 m paktong pontoon piles & fleet fittings!
+            dem["silver"] = max(dem.get("silver", 0.0), 24.0 if is_fc else 10.0)
+            dem["gold"] = max(dem.get("gold", 0.0), 9.0 if is_fc else 3.5)
+            dem["silk"] = max(dem.get("silk", 0.0), 8.5 if is_fc else 6.5)
+            dem["timber"] = max(dem.get("timber", 0.0), sup.get("timber", 0.0) + 180.0)
+            dem["iron"] = max(dem.get("iron", 0.0), sup.get("iron", 0.0) + 45.0)
+            dem["porcelain"] = max(dem.get("porcelain", 0.0), 10.5 if is_fc else 8.5)
+            dem["cacao"] = max(dem.get("cacao", 0.0), 4.0 if is_fc else 3.2)
+            dem["spice-highland"] = max(dem.get("spice-highland", 0.0), 1.8 if is_fc else 1.4)
         elif pol == "Upper Ria Dynasty":
             sup["ria-amber"] = 22.0 if nm == "Upper Ria" else 12.0
             sup["copper"] = max(sup.get("copper", 0.0), 34.0 if nm == "The Scaffold" else 18.0)
@@ -3220,13 +3234,25 @@ def populate_supply_demand(world, setts):
             dem["tea"] = max(dem.get("tea", 0.0), 4.5)
             dem["cloth"] = max(dem.get("cloth", 0.0), 6.5)
         elif pol == "Yonni & Shroudhills":
-            sup["saltpeter"] = 48.0   # Khroma-Mira Drum-Gall saltpeter crusts!
-            sup["pitch-tar"] = 26.0
-            sup["timber"] = max(sup.get("timber", 0.0), dem.get("timber", 0.0) + 180.0)
-            sup["ivory"] = 5.5
-            dem["iron"] = max(dem.get("iron", 0.0), sup.get("iron", 0.0) + 24.0)
-            dem["bronze"] = max(dem.get("bronze", 0.0), 8.5)
-            dem["wine"] = max(dem.get("wine", 0.0), 6.0)
+            if nm == "Arkerum":
+                # Matron's Coast ejecta-crater harbour anchoring White Pass: temperate rainforest timber + giant snails/molluscs!
+                sup["ship-timber"] = max(sup.get("ship-timber", 0.0), 85.0)
+                sup["timber"] = max(sup.get("timber", 0.0), dem.get("timber", 0.0) + 210.0)
+                sup["pearls"] = max(sup.get("pearls", 0.0), 18.0)   # giant Matron's Coast snail/mollusc mother-of-pearl!
+                sup["ivory"] = max(sup.get("ivory", 0.0), 9.0)
+                sup["saltpeter"] = 24.0
+                dem["paktong"] = max(dem.get("paktong", 0.0), 8.0)  # Fleet-born calling port!
+                dem["bronze"] = max(dem.get("bronze", 0.0), 10.0)
+                dem["iron"] = max(dem.get("iron", 0.0), sup.get("iron", 0.0) + 22.0)
+                dem["wine"] = max(dem.get("wine", 0.0), 8.0)
+            else:
+                sup["saltpeter"] = 48.0   # Khroma-Mira Drum-Gall saltpeter crusts!
+                sup["pitch-tar"] = 26.0
+                sup["timber"] = max(sup.get("timber", 0.0), dem.get("timber", 0.0) + 180.0)
+                sup["ivory"] = 5.5
+                dem["iron"] = max(dem.get("iron", 0.0), sup.get("iron", 0.0) + 24.0)
+                dem["bronze"] = max(dem.get("bronze", 0.0), 8.5)
+                dem["wine"] = max(dem.get("wine", 0.0), 6.0)
         elif pol == "Battered Isle Exiles":
             sup["coal"] = 145.0
             sup["nickel"] = 28.0
@@ -3236,28 +3262,63 @@ def populate_supply_demand(world, setts):
             sup.pop("Dried-fish", None)
             dem["food"] = max(dem.get("food", 0.0), sup.get("food", 0.0) + 65.0)
             dem["porcelain"] = max(dem.get("porcelain", 0.0), 4.5)
+            dem["paktong"] = max(dem.get("paktong", 0.0), 6.0)
         elif pol == "Hueru-Kuran":
-            sup["nephrite-jade"] = 64.0 if nm == "Kaskedi-Kuran" else 28.0
-            sup["frost-coral"] = 34.0 if nm == "Kopa-Hueru" else 22.0
-            sup["food"] = max(sup.get("food", 0.0), dem.get("food", 0.0) * 1.15 + 45.0)
-            dem["ship-timber"] = max(dem.get("ship-timber", 0.0), 48.0)  # buys 30 m Dzagh-Vardzi flume logs!
-            dem["bronze"] = max(dem.get("bronze", 0.0), 12.0)
-            dem["paktong"] = max(dem.get("paktong", 0.0), 8.5)
-            dem["porcelain"] = max(dem.get("porcelain", 0.0), 5.5)
-            dem["tea"] = max(dem.get("tea", 0.0), 4.8)
+            if nm == "Arcodiga":
+                # Dual-polity Kopa-Diga (2,450 Hueru-Kuran + 950 Eternian Superintendency, 320 km WSW of Farport)
+                sup["nephrite-jade"] = 32.0
+                sup["coal"] = max(sup.get("coal", 0.0), 95.0)
+                sup["tin"] = max(sup.get("tin", 0.0), 26.0)
+                sup["ship-timber"] = max(sup.get("ship-timber", 0.0), 75.0)
+                sup["scrap"] = max(sup.get("scrap", 0.0), 45.0)
+                sup["relics"] = max(sup.get("relics", 0.0), 4.5)
+                dem["paktong"] = max(dem.get("paktong", 0.0), 10.0)  # Fleet-born calling port!
+                dem["porcelain"] = max(dem.get("porcelain", 0.0), 6.5)
+                dem["tea"] = max(dem.get("tea", 0.0), 5.0)
+            else:
+                sup["nephrite-jade"] = 64.0 if nm == "Kaskedi-Kuran" else 28.0
+                sup["frost-coral"] = 34.0 if nm == "Kopa-Hueru" else 22.0
+                sup["food"] = max(sup.get("food", 0.0), dem.get("food", 0.0) * 1.15 + 45.0)
+                dem["ship-timber"] = max(dem.get("ship-timber", 0.0), 48.0)  # buys 30 m Dzagh-Vardzi flume logs!
+                dem["bronze"] = max(dem.get("bronze", 0.0), 12.0)
+                dem["paktong"] = max(dem.get("paktong", 0.0), 8.5)
+                dem["porcelain"] = max(dem.get("porcelain", 0.0), 5.5)
+                dem["tea"] = max(dem.get("tea", 0.0), 4.8)
+        elif pol == "Timpar-Kuran":
+            # Veiled Mountains rainforest timber-clans around Kanopi (LORE 6.25): timber, furs, copper + Veilpass contraband fence w/ Hayrant!
+            sup["timber"] = max(sup.get("timber", 0.0), dem.get("timber", 0.0) + 190.0)
+            sup["ship-timber"] = max(sup.get("ship-timber", 0.0), 55.0)
+            sup["copper"] = max(sup.get("copper", 0.0), 18.0)
+            sup["porcelain"] = max(sup.get("porcelain", 0.0), 3.5)   # raided Eternian caravan loot fenced to Hayrant!
+            sup["silk"] = max(sup.get("silk", 0.0), 2.5)
+            dem["salt"] = max(dem.get("salt", 0.0), sup.get("salt", 0.0) + 24.0)
+            dem["food"] = max(dem.get("food", 0.0), sup.get("food", 0.0) + 55.0)   # Hayrant dustmillet!
+            dem["silver"] = max(dem.get("silver", 0.0), 4.5)
+            dem["pitch-tar"] = max(dem.get("pitch-tar", 0.0), 8.0)
         elif pol == "cFlit-qBon":
             if nm == "Deep-Ward Anchorage":
                 sup["paktong"] = 72.0
                 sup["frost-coral"] = 24.0
                 sup["pearls"] = 26.0
                 sup["nickel"] = 22.0
+            elif nm == "Fleetborn Cove":
+                # Arcoforte spring-tide drydock, paktong campaign smelter, 529 m spar chute & sea-byssus cordage!
+                sup["paktong"] = 58.0
+                sup["cordage"] = max(sup.get("cordage", 0.0), 36.0)
+                sup["ship-timber"] = max(sup.get("ship-timber", 0.0), 42.0)
+                sup["frost-coral"] = 18.0
+                sup["pearls"] = 22.0
+                sup["nickel"] = 28.0
+                sup["ship-hulls"] = max(sup.get("ship-hulls", 0.0), 6.5)
             else:  # Copper Tarn summer dumb-barter fair (148, 1142)
                 sup["copper"] = 48.0
                 sup["zinc"] = 34.0
                 sup["paktong"] = 24.0
-            dem["cordage"] = max(dem.get("cordage", 0.0), 14.0)
-            dem["ship-timber"] = max(dem.get("ship-timber", 0.0), 28.0)
-            dem["cloth"] = max(dem.get("cloth", 0.0), 8.0)
+            if nm != "Fleetborn Cove":
+                dem["cordage"] = max(dem.get("cordage", 0.0), 14.0)
+                dem["ship-timber"] = max(dem.get("ship-timber", 0.0), 28.0)
+            dem["cloth"] = max(dem.get("cloth", 0.0), 10.0)
+            dem["food"] = max(dem.get("food", 0.0), sup.get("food", 0.0) + 45.0)
         elif pol == "Dzagh-Vardzi":
             if nm == "Khai-Geti":
                 sup["ship-timber"] = 95.0
@@ -3271,16 +3332,56 @@ def populate_supply_demand(world, setts):
             elif nm == "Flumi-Bridzi":
                 sup["ship-timber"] = 110.0
                 sup["bronze"] = 22.0
+            # Century-buried Mep'e-Qvevri elixirs (apricot brandy + saffron + sky-poppy + gold leaf, LORE 6.26)!
+            sup["wine"] = max(sup.get("wine", 0.0), 12.0)
+            sup["medicine"] = max(sup.get("medicine", 0.0), 6.5)
             dem["nephrite-jade"] = max(dem.get("nephrite-jade", 0.0), 5.5)  # weregild plaques!
             dem["salt"] = max(dem.get("salt", 0.0), sup.get("salt", 0.0) + 18.0)
         elif pol == "Hush-Kin":
             sup["bronze"] = 16.0  # bianzhong acoustic bells & lithophones!
+            sup["lenses"] = max(sup.get("lenses", 0.0), 6.5)  # snow-white milky-quartz heliograph & prism crystal!
             sup["tea"] = 12.0
             sup["medicine"] = 9.0
             sup["silk"] = 3.5
             dem["nephrite-jade"] = max(dem.get("nephrite-jade", 0.0), 4.2)  # nephrite lithophones!
             dem["tin"] = max(dem.get("tin", 0.0), 4.5)
             dem["salt"] = max(dem.get("salt", 0.0), sup.get("salt", 0.0) + 16.0)
+        elif pol == "Free Clans":
+            # FREE-CLANS-SCOPE.md: Capital Quadruple-Pagoda + 3 Clan-Seat Distilleries (~460 t/yr scotch & whiskey) + bronze + saltpeter!
+            sup["scotch"] = max(sup.get("scotch", 0.0), 280.0)
+            sup["whiskey"] = max(sup.get("whiskey", 0.0), 180.0)
+            sup["bronze"] = max(sup.get("bronze", 0.0), 48.0)
+            sup["saltpeter"] = max(sup.get("saltpeter", 0.0), 38.0)
+            sup["mounts"] = max(sup.get("mounts", 0.0), 42.0)
+            sup["medicine"] = max(sup.get("medicine", 0.0), 12.0)  # juniper & sky-poppy botanicals
+            dem["food"] = max(dem.get("food", 0.0), sup.get("food", 0.0) + 190.0)  # barley/rice from Jimjam & Dilihan
+            dem["fine-ceramics"] = max(dem.get("fine-ceramics", 0.0), 24.0)       # clay=0 polity!
+            dem["salt"] = max(dem.get("salt", 0.0), sup.get("salt", 0.0) + 32.0)
+            dem["silk"] = max(dem.get("silk", 0.0), 6.0)                          # Silk Trail brocades
+        elif pol == "Jimjam" and nm == "Jimjam":
+            # 50k Kiln-Country metropolis & Great Pilgrim's Market (settlements/jimjam/PLAN.md)
+            sup["fine-ceramics"] = max(sup.get("fine-ceramics", 0.0), 95.0)
+            sup["alabaster"] = max(sup.get("alabaster", 0.0), 48.0)
+            sup["cotton"] = max(sup.get("cotton", 0.0), 75.0)
+            sup["books"] = max(sup.get("books", 0.0), 24.0)  # kauntavan almanacs!
+            dem["marble"] = max(dem.get("marble", 0.0), 65.0)
+            dem["bronze"] = max(dem.get("bronze", 0.0), 28.0)
+            dem["scotch"] = max(dem.get("scotch", 0.0), 22.0)
+        elif nm in ("Kuran-Horu", "Kep-Kotan", "Cink-Kotan"):
+            # Hayrant Circuit E6 (LORE 6.25): loess dustmillet, saltpeter (Kep-Kotan), copper/tin/iron & cyber-totem porcelain!
+            sup["food"] = max(sup.get("food", 0.0), dem.get("food", 0.0) * 1.25 + (140.0 if nm == "Kuran-Horu" else 85.0))
+            if nm == "Kep-Kotan":
+                sup["saltpeter"] = max(sup.get("saltpeter", 0.0), 34.0)
+            if nm == "Kuran-Horu":
+                sup["porcelain"] = max(sup.get("porcelain", 0.0), 18.0)
+                sup["iron"] = max(sup.get("iron", 0.0), 42.0)
+        elif nm == "Whitelake":
+            # Accessory Yeti White Pass toll settlement (edit_530_white_pass.py): high-altitude gold/tin placers & qiviut; strict dry law!
+            sup["gold"] = max(sup.get("gold", 0.0), 8.5)
+            sup["tin"] = max(sup.get("tin", 0.0), 14.0)
+            sup["qiviut"] = max(sup.get("qiviut", 0.0), 12.0)
+            dem["iron"] = max(dem.get("iron", 0.0), 16.0)
+            dem["food"] = max(dem.get("food", 0.0), sup.get("food", 0.0) + 45.0)
         elif pol == "Spider Lake Guilds":
             sup["silk"] = max(sup.get("silk", 0.0), 34.0 if nm == "Spider Lake Weirs" else 18.0)
             sup["cordage"] = max(sup.get("cordage", 0.0), 42.0 if nm == "Spider Lake Weirs" else 20.0)
@@ -3991,6 +4092,23 @@ def build_supplemental_roads(
         # East Abyssal Levee Road linking Furrow <-> Sfenops <-> Reed <-> Middle Tabisti <-> Liikofi <-> Mungo:
         ("supp.east_abyss_levee", "Furrow <-> Sfenops <-> Reed <-> Middle Tabisti <-> Liikofi <-> Mungo", "Tabisti: Sfenops", "dirt_road", 0.74, True,
          [(1276.0, 639.0), (1282.0, 663.0), (1282.0, 678.0), (1311.0, 761.0), (1316.0, 797.0), (1322.0, 828.0)]),
+        # White Pass Trans-Wall Corridor (edit_530_white_pass.py: Arkerum [459,340] <-> Whitelake [499,389] <-> Qoold Lheek [411,508] & Skywatch):
+        ("supp.white_pass_corridor", "Arkerum <-> White Pass <-> Whitelake <-> Qoold Lheek", "Yeti Kingdom", "dirt_road", 0.72, True,
+         [(459.0, 340.0), (479.0, 365.0), (499.0, 389.0), (455.0, 448.0), (411.4, 508.1)]),
+        ("supp.white_pass_east_spur", "Whitelake <-> Leng <-> Skywatch", "Yeti Kingdom", "dirt_road", 0.78, True,
+         [(499.0, 389.0), (555.0, 456.0), (665.0, 463.0), (776.0, 470.0)]),
+        # Utari-Kuran Veilpass & Hayrant Circuit E6 Highway (LORE 6.25, 5.1e38):
+        ("supp.utari_veilpass_trail", "Kaskedi-Kuran <-> Kanopi <-> Mirabilis <-> Kuran-Horu", "Timpar-Kuran / Hayrant", "dirt_road", 0.76, True,
+         [(128.0, 660.0), (185.0, 706.0), (242.0, 752.0), (296.0, 739.0), (350.0, 726.0), (370.0, 691.0)]),
+        ("supp.hayrant_circuit_e6", "Kep-Kotan <-> Kuran-Horu <-> Cink-Kotan", "Eternal State", "polity_highway", 0.65, True,
+         [(312.0, 581.0), (341.0, 636.0), (370.0, 691.0), (356.0, 741.0), (342.0, 791.0)]),
+        # Free Clans of Ardent R1-R4 Corridors (FREE-CLANS-SCOPE.md: Jimjam, Dilihan, Serai, Korona K10):
+        ("supp.free_clans_jimjam_road", "Ardent <-> Kopparberg <-> Jimjam", "Free Clans", "dirt_road", 0.74, True,
+         [(830.0, 553.0), (798.0, 554.0), (745.0, 546.0)]),
+        ("supp.free_clans_cut_road", "Ardent <-> Klippeport <-> Dilihan", "Free Clans", "dirt_road", 0.74, True,
+         [(830.0, 553.0), (798.0, 554.0), (744.0, 596.0), (744.0, 663.0)]),
+        ("supp.free_clans_serai_silk", "Ardent <-> Osterbank <-> Serai & Spur S-A -> Korona K10", "Free Clans", "dirt_road", 0.75, True,
+         [(826.0, 478.0), (858.0, 497.0), (830.0, 553.0), (866.0, 526.0), (912.0, 556.0)]),
     ]
     for pid, pset, ppol, pcls, pmul, peng, wpts in engineered_pass_chains:
         pts_chain = []
@@ -4448,12 +4566,13 @@ def build_multimodal_graphs(world, setts):
         "Torus", "Port Visas", "Erehwon", "Kirstabal", "Thalaba",
         "Spider Lake Weirs", "Silkhead", "Reed", "Ostrukh-on-Water",
         "Noa's Regret", "Shanty", "Boiling Bay",
-        # Sphere 27 real coastal / caldera / island ports:
-        "Ria Sound", "Battered Isle", "Yonni", "Kopa-Hueru", "Kaskedi-Kuran", "Deep-Ward Anchorage",
+        # Sphere 27 real coastal / caldera / island ports + Fleet-born calling circuit:
+        "the Floating City", "Ria Sound", "Battered Isle", "Yonni", "Arkerum",
+        "Kopa-Hueru", "Kaskedi-Kuran", "Arcodiga", "Deep-Ward Anchorage", "Fleetborn Cove",
     }
 
     # Polities with ZERO pelagic sea fleets vs polities with ZERO river barges:
-    NO_FLEET_POLS = {"Lizardmen", "Screamer Country", "Beast Riders", "Zeijani", "Andaru", "Tiguantin", "Sasquatch Tribes"}
+    NO_FLEET_POLS = {"Lizardmen", "Screamer Country", "Beast Riders", "Zeijani", "Andaru", "Tiguantin", "Sasquatch Tribes", "Timpar-Kuran"}
     NO_SEA_PORT_POLS = NO_FLEET_POLS | {
         "Upper Ria Dynasty", "Weeping Valley Outposts", "Moleshelf Clans",
         "Compass Hills Cantons", "Dzagh-Vardzi", "Hush-Kin", "Cyberliches",
@@ -4490,7 +4609,7 @@ def build_multimodal_graphs(world, setts):
         else:
             # Check shoreline proximity for navigable sea/lake water (Eternal State uses Mirror Sea / Jimjam Lake freely, open ocean only via Farport!)
             best_w = None
-            rad_w = 12 if s["name"] in ("Yonni", "Kopa-Hueru") else (5 if s["name"] in EXPLICIT_COASTAL_PORTS else 2)
+            rad_w = 12 if s["name"] in ("Yonni", "Arkerum", "Kopa-Hueru", "Arcodiga", "the Floating City", "Fleetborn Cove") else (5 if s["name"] in EXPLICIT_COASTAL_PORTS else 2)
             for dj in range(-rad_w, rad_w + 1):
                 for di in range(-rad_w, rad_w + 1):
                     if rad_w <= 2 and (dj * dj + di * di) > 4:
@@ -4891,7 +5010,9 @@ def build_multimodal_graphs(world, setts):
             if p_name == "Nephtos":
                 return base_fee * 0.74
             if p_name == "Battered Isle":
-                return base_fee * 0.78  # unpainted Eternian maritime broker between Farport, Yonni & Ria Sound!
+                return base_fee * 0.78  # unpainted Eternian maritime broker between Farport, Yonni & the Floating City!
+            if p_name in ("Fleetborn Cove", "Deep-Ward Anchorage", "the Floating City", "Farport", "Arkerum", "Arcodiga"):
+                return base_fee * 0.72  # Fleet-born calling circuit (coves, Floating City, Farport, Arkerum, Arcodiga)!
             if p_name in ("Port Koron", "Silkhead"):
                 return base_fee * 0.72  # Northern Lifeline Soda Lake flatwater barge ports!
             if is_iziz_reg and p_pol == "Vothic Kingdom":
@@ -6626,10 +6747,11 @@ def render_trade_map(world, setts, graph, results, out_jpg):
         "Sfenops", "Liikofi", "Yuni", "Ranger HQ", "Darling", "Ostrukh-on-Water", "Spindle Fan", "The Sill (Sam-Lok)",
         "Spider Lake Weirs", "The Gate", "Stair", "The Twins", "Strongbow", "Erehwon", "Kirstabal", "Thalaba",
         "Opal Valley Mines", "Longsong", "Kautoa", "Noa's Regret", "Boiling Bay", "Shanty", "Taikoro", "Kautono",
-        # Sphere 27 Real On-Map Cities (Ria Valley, Shroudhills, Battered Isle & The Crook)
-        "Heartland", "Ria Sound", "Upper Ria", "Springhollows", "Lodestone", "Weeping Fort",
-        "Pak-Veche", "Mo-Veche", "Dipu-Yaduwe", "Battered Isle", "Yonni",
-        "Kopa-Hueru", "Kaskedi-Kuran", "Deep-Ward Anchorage", "Copper Tarn", "Flumi-Bridzi", "Silent-Vale Sanctuary",
+        # Sphere 27 Real On-Map Cities (Ria Valley, Shroudhills, Battered Isle, The Crook, Utari-Kuran & White Pass)
+        "the Floating City", "Heartland", "Ria Sound", "Upper Ria", "Springhollows", "Lodestone", "Weeping Fort",
+        "Pak-Veche", "Mo-Veche", "Dipu-Yaduwe", "Battered Isle", "Yonni", "Arkerum", "Whitelake",
+        "Kopa-Hueru", "Kaskedi-Kuran", "Arcodiga", "Fleetborn Cove", "Deep-Ward Anchorage", "Copper Tarn",
+        "Kuran-Horu", "Kanopi", "Flumi-Bridzi", "Silent-Vale Sanctuary",
     }
 
     pm_s = next((s for s in setts.values() if s["name"] == "Port Mira"), None)

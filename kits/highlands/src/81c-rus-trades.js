@@ -7,6 +7,7 @@
    folk accents. No electric light anywhere in the branch. Seeds 26000-26299. */
 
 /* ---------------------------------------------------------------- Slavic / Carpathian rustic helpers (prefix hnRU) */
+if(!KIT.defs.hRusDisc)kdef('hRusDisc',new THREE.CylinderGeometry(1,1,1,14).translate(0,.5,0),MAT.woodV);
 const HRU_TAG=(type,wealth,extra)=>Object.assign({type,wealth,lit:false},extra||{});
 
 /* Round-log srub wall box with saddle-notched projecting log ends (v oblo) and optional carved pletenka belt frieze */
@@ -85,7 +86,7 @@ function buildHlRusBakehouse(G,o){reseed(26001+(o.v|0));const W=8.6,D=6.8,F=.45,
  const ox=-W/2-1.65,oz=-.8;
  hnSocle(ox,0,oz,3.1,.55,3.8,0);vB('vPlaster',ox,.55,oz,2.9,1.65,3.5,0,white);
  kput('vDomeP',[ox,2.2,oz],null,[1.42,.95,1.68],white);
- vnShedRoof(ox,2.65,oz,3.3,4,.55,-Math.PI/2,'vShingleB',sh,.35,.14);
+ vnShedRoof(ox,2.65,oz,4,3.3,.55,-Math.PI/2,'vShingleB',sh,.35,.14);
  vB('vClayB',ox+.1,1.05,oz+1.76,.95,.85,.18,0,hC(0x9a4e32));vB('vDarkB',ox+.1,1.12,oz+1.82,.62,.54,.08,0);
  vBall('vEmber',ox+.1,1.22,oz+1.74,.22,null,.12);
  hnStoneChimney(ox+.45,F+H-1.1,oz-.6,top-F-H+2.1,.82);
@@ -338,7 +339,7 @@ function buildHlRusWoodcarver(G,o){reseed(26071+(o.v|0));const W=8.4,D=6.2,F=.45
  /* open side carpenter & cooper shelter + sawpit + cooper's cresset */
  const cx=WX-W/2-1.8;
  for(const z of[WZ-2.2,WZ+2.2])vPst('vPostB',cx-1.2,0,z,.1,2.25,tar);
- vnShedRoof(cx-.2,2.25,WZ,2.4,5.2,.52,-Math.PI/2,'vShingleB',sh,.25,.12);
+ vnShedRoof(cx-.2,2.25,WZ,5.2,2.4,.52,-Math.PI/2,'vShingleB',sh,.25,.12);
  FURNISH('hl_rep_workbench',cx-.35,0,WZ+.6,Math.PI/2);
  FURNISH('hl_rep_wheel_stand',WX+2.4,0,fz+1.65,0);
  FURNISH('hl_rep_cooper_fire',1.8,0,3.2,0);
@@ -480,7 +481,7 @@ function buildHlRusQuarry(G,o){reseed(26111+(o.v|0));const QX=-3.2,QZ=-3.8;
  vPst('vPostB',cx,.45,cz,.2,7.6,tar);
  beam('vWood',[cx,1.1,cz],[cx-2.6,6.8,cz-1.4],.18,.18,log);
  beam('vWood',[cx,7.6,cz],[cx-3.1,1.2,cz+2.6],.13,.13,tar);beam('vWood',[cx,7.6,cz],[cx+3.1,1.2,cz+2.6],.13,.13,tar);
- hnCable([cx,7.8,cz],[cx-2.6,6.8,cz-1.4]);
+ beam('vRope',[cx,7.8,cz],[cx-2.6,6.8,cz-1.4],.025,.025,hC(0x2e2a26));
  vPst('vRope',cx-2.6,2.8,cz-1.4,.03,4,hC(0x3a322a));
  vB('vStone',cx-2.6,1.95,cz-1.4,1.35,.85,.95,.15,gran);
  FURNISH('hl_rep_winch',cx+1.6,0,cz+1.8,-.4);
@@ -866,7 +867,7 @@ function buildHlRusTollhouse(G,o){reseed(26231+(o.v|0));const W=7.8,D=6.2,F=.55,
  /* side inspection veranda facing the toll road (+x) */
  const px=TX+W/2+.95;vB('vWood',px,0,TZ,1.9,F,D-.4,0,log.clone().multiplyScalar(.82));
  for(const dz of[-2.4,0,2.4])hnTotemPost(px+.78,F,TZ+dz,.14,2.35,Math.PI/2);
- vnShedRoof(px,F+2.35,TZ,2.1,D,.55,Math.PI/2,'vShingleB',sh,.25,.12);
+ vnShedRoof(px,F+2.35,TZ,D,2.1,.55,Math.PI/2,'vShingleB',sh,.25,.12);
  vnStairs(px+1.22,0,TZ+1.4,Math.PI/2,1.4,F,2,'vStone',hC(vPick(HPAL.ashlar)));
  vnDoor(TX+1.6,F,fz,0,1.05,2.05,'hPaint',white,red,false);vnStairs(TX+1.6,0,fz+.48,0,1.4,F,2,'vStone',hC(vPick(HPAL.ashlar)));
  hnNal(TX-1.8,F+.9,fz,0,.85,1.05,'glass',white,{shutters:true,accent:red});

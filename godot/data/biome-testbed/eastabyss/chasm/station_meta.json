@@ -1,0 +1,55 @@
+{
+  "biome": "eastabyss",
+  "station": "chasm",
+  "page": "biomes/eastabyss/dist/eastabyss.html",
+  "box": [
+    2064,
+    -360,
+    2544,
+    120
+  ],
+  "hero_view": {
+    "name": "Into the jungle",
+    "pos": [
+      2190,
+      12,
+      -80
+    ],
+    "target": [
+      2480,
+      60,
+      -180
+    ],
+    "agl": 9.54,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Into the jungle",
+      "pos": [
+        2190,
+        12,
+        -80
+      ],
+      "target": [
+        2480,
+        60,
+        -180
+      ],
+      "agl": 9.54,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 155,
+    "instances": 38088,
+    "buckets": 24,
+    "triangles": 81450,
+    "materials": 62,
+    "textures": 49,
+    "records": 175,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

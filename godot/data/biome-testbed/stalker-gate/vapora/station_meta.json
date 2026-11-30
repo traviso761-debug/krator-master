@@ -1,0 +1,58 @@
+{
+  "station": "vapora",
+  "source": "biomes/stalker-gate/PLAN.md (synthesized tectonic station)",
+  "box": [
+    -240.0,
+    -240.0,
+    240.0,
+    240.0
+  ],
+  "hero_view": {
+    "name": "Lake Vapora Sinter Shore",
+    "pos": [
+      -148.0,
+      1925.3,
+      74.0
+    ],
+    "target": [
+      -18.0,
+      1912.5,
+      -12.0
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Lake Vapora Sinter Shore",
+      "pos": [
+        -148.0,
+        1925.3,
+        74.0
+      ],
+      "target": [
+        -18.0,
+        1912.5,
+        -12.0
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "East Caldera Grove",
+      "pos": [
+        136.0,
+        1925.4,
+        -82.0
+      ],
+      "target": [
+        0.0,
+        1912.5,
+        0.0
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-11-27"
+}

@@ -39,7 +39,7 @@ function buildXaWorkshop(G,o){reseed(30411+(o.v|0));const V=xV(o),W=10,D=7,X=-4,
  if(HT>4)for(const u of[-3,0,3])xnTibWin(X+u,3.9,Z+D/2-.2,0,.8,1,'shut',trim);if(HT>7)for(const u of[-2,2])xnTibWin(X+u,6.4,Z+D/2-.4,0,.8,1,'open',trim,{noVal:true});
  xnFlatRoof(X,HT,Z,S.w,S.d,0,earth,{parapet:.6,corner:V===3?'pinnacle':'flag'});
  // the open workroom on the +x side: posts, a shed roof, the potter's wheel and the shelves of pots
- for(const z of[-6.5,-3.5,-.5])vPst('vPost',6,0,z,.12,2.8,tim);vnShedRoof(3.6,2.8,-3.5,5,6.4,.6,-Math.PI/2,'vShingleB',xC(0x9a8a78),.4);
+ for(const z of[-6.5,-3.5,-.5])vPst('vPost',6,0,z,.12,2.8,tim);vnShedRoof(3.6,2.8,-3.5,6.4,5,.6,Math.PI/2,'vShingleB',xC(0x9a8a78),.4);
  vB('vWood',3,0,-6.4,4,1.6,.4,0,tim);for(let k=0;k<8;k++)vPst('vClayPot',1.4+k*.45,1.6,-6.4,.14,rr(.25,.45),xC(xPick([0x9a5a38,0xb87050,0x2aa5a0,0xe8d0b0])));
  vPst('vBarrel',4.5,0,-2.5,.3,.5,tim);vPst('xDiscS',4.5,.6,-2.5,.42,.06,stone);vnFolk(4.6,-1.2,1,.1);
  // the yard: dye vats, a kiln, drying racks hung with coloured cloth, a well

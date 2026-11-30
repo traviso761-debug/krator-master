@@ -29,7 +29,7 @@ export; `_src` (file:line) is added by the build. A field not listed here is kep
 | `orgs.json` | org | **id**, **faction**, `name`, `kind`, `resident` (false for visitors), `hostile` |
 | `relations.json` | relation | **a**, **b** (org or faction ids), **stance**: `allied friendly cordial neutral wary hostile`, `trade`, `travel`, `settle`, `trust`. Directional: a's view of b. `id` defaults to `a>b`. Org-level beats faction-level; no record is `neutral` |
 | `presence.json` | presence | **faction**, **settlement**, **status**: `NONE VISITING TRADING RESIDENT ESTABLISHED PERSECUTED EXPELLED` |
-| `places-*.json` | place | **id**, **kind**, **x**, **z**, `y`, `ry`, `name`, `door:{x,y,z}` (where it is walked to), **activities:{ACT: slots}**, `hours:{ACT:[open,close]}` or `open:[h0,h1]` (wraps past midnight), `indoor:{ACT:bool}` or `true`, `org`, `faction`, `access`: `public` (default: anyone not hostile to the place's org) / `friendly` / `org` / `private` (only the actors whose home or work it is: a house; `guests:{ACT: metres}` lets in, for that activity, the actors whose home is within that many metres: the neighbours visiting), `layer` (default `pedestrian`), `spots:[[x,z,y]...]` (where people stand: stalls, tables, bays), `r` (an open place's reach, metres), `wander` (metres of idle drift), `via` (a place on another layer is reached through a boarding place: `boat`), `pier:{x,y,z}` (a dock's boarding point), `cap` (people present at once over ALL its activities; a quarter whose bed and hearth are one person's room), `tags`, `pull:{ACT: weight}` (how strongly the place draws someone choosing where to spend free time, read by a world's resolver; default 1), `job` (the kind of work its posts are for), `posts` (work posts: people working there at once) |
+| `places-*.json` | place | **id**, **kind**, **x**, **z**, `y`, `ry`, `name`, `door:{x,y,z}` (where it is walked to), **activities:{ACT: slots}**, `rentBeds` (rentable guest/traveler beds — distinct from permanent resident `activities.SLEEP`: every `inn`/`caravanserai`/`hostel` offers rentable beds, some `tavern`s do, every permanent settlement from `hamlet` to `city` tries to have `>= 1`, and `camp`s may or may not depending on size; queried/booked via `SIM.rentBeds`, `SIM.freeRentBeds`, `SIM.rentablePlaces`, `SIM.settlementRentBeds`, `SIM.rentBed`, `SIM.releaseRentBed`, `KHAMLET.rentBeds`, `KCAMP.rentBeds`), `rentPrice` (optional nightly fee), `hours:{ACT:[open,close]}` or `open:[h0,h1]` (wraps past midnight), `indoor:{ACT:bool}` or `true`, `org`, `faction`, `access`: `public` (default: anyone not hostile to the place's org) / `friendly` / `org` / `private` (only the actors whose home or work it is: a house; `guests:{ACT: metres}` lets in, for that activity, the actors whose home is within that many metres: the neighbours visiting), `layer` (default `pedestrian`), `spots:[[x,z,y]...]` (where people stand: stalls, tables, bays), `r` (an open place's reach, metres), `wander` (metres of idle drift), `via` (a place on another layer is reached through a boarding place: `boat`), `pier:{x,y,z}` (a dock's boarding point), `cap` (people present at once over ALL its activities; a quarter whose bed and hearth are one person's room), `tags`, `pull:{ACT: weight}` (how strongly the place draws someone choosing where to spend free time, read by a world's resolver; default 1), `job` (the kind of work its posts are for), `posts` (work posts: people working there at once) |
 | `roles.json` | role | **id**, **org**, **sched** (24 activities, or spans `[[hour, ACT], ...]`), `name`, `needs:{labour, rate:{need: multiplier}}` (with `SIM.needs`), `count` (residents to make), `fill:true` (takes every bed left), `deal:"round"` (the i-th actor to `homes[i % n]`, past the beds: Shade's rule), `variants:[sched, ...]` (schedules dealt round-robin to its actors), `homes:[place kinds]` (in order of preference; an entry no place has as its kind is a place id), `work:{kinds:[...], act}` (pinned, dealt round-robin by load), `boat:true` (a boat at the nearest dock with room), `vehicle:{base}`, `prefers:{ACT:{pin:'home'|'work', kinds:[...], ids:[...], spread:n, via:'boat'}}`, `cycle:{ACT: minutes}` (move to another place of the kind every so often: a patrol, a merchant's rounds), `fallback:{ACT: ACT}`, `speed`, `layer`, `mode`, `transient:true` (made only by events), `scheds:{name: sched}` with `week:[7 names]` (the schedule each weekday, `SIM.weekday` = day % 7; an actor's `off` weekday takes `scheds.off`: a rota) |
 | `actors.json` | actor | **id**, **role**, `home`, `work`, `org` (default the role's), `sched` (overrides the role's), `off` (its rota day off, a weekday 0-6), `alias` ({schedule name: schedule name}: the actor follows another of its role's `scheds` in place of one), `inv`, `eq`, `wears`, `sets`, `keep`, `tool` (with `SIM.items`), `trait` (a key of the needs' `traits`), `culture` (a key of the needs' `cultures`), `nd` (its need meters, in the order of the needs' `list`; default the needs' `init`), `boat:{dock, pier}`, `vehicle:{base}`: rarely hand-written; `populate` makes them |
 | `events.json` | event | **id**, **kind**: `caravan` / `riders` (a group arrives, stays, leaves) or `excursion` (one resident takes a vehicle out and back), **org**, `every:[minH,maxH]` (world hours between firings), `window:[h0,h1]`, `from:[ports]`, `to:[ports]` or `"other"`, `size:[a,b]` units, `unit:[{role, n}]` per unit, `beasts` per unit, `mount`, `arrive:{kinds, activity}`, `stay:{nights, untilHour}` or `legs:[{activity, mins, kinds?}]` (an itinerary instead: stop to stop together, each the nearest place offering the activity, `mins` world minutes there, then out by `to`), `layer`, `mode` (`walk ride drive boat`), `speed`, `maxLive`, `spread` (metres either side of the leader the members walk in pairs: 1.6, a caravan 1.1; 0 single file, 1.4 m apart); excursions: `base` (place id), `fromKind`, `away:[minH,maxH]` |
@@ -211,6 +211,38 @@ A page may hold several settlements, each with its own economy (`settlements/isl
   or `'closed'`; without `trade`, a stance of wary or better). `SIM.tradeReport(id?)`: voyages, refused, what went
   each way, landed, each carrier's load.
 
+## A caravan's stops: every one of them feeds the beasts (2026-11-25)
+
+`SIM.trade`'s `provision` draws the beasts' water and fodder **at every stop on the road**, not only at the stops named
+in `halts` -- `77-sim-6-trade.js`'s own words, where it does it: *"the beasts water and feed whether or not the stop
+trades."* So **a settlement put on a caravan's road needs a water number and a fodder number, or it is a sink that can
+never be filled**, and the shortfall is paid by every train that passes rather than reported against the stop.
+
+It is worth stating because the failure does not look like its cause. A caravanserai added to the Catch's Godsgate pass
+with a well and no fodder work (the reasoning being that nothing is cut at 3,590 m, so the trains would carry its
+fodder as freight through `forHalts`) ended its first simulated year 321,624 kg short of fodder. What showed in the
+tests was not a hungry serai: it was that **one of the two rival houses loading at the shared Iziz pool stopped
+carrying any trade cargo at all** -- its round still ran, still crossed, still came home full, but it never landed iron
+at its destination, because the grain and fodder the halts needed had taken the capacity, and the house that loads
+second got what was left. It read exactly like two rivals contending for one warehouse, and was misdiagnosed as that
+for a day. `openworld/catch-bowl/PLAN-SIM.md` section 2y has the probe that settled it.
+
+Two things follow for any new stop: give it both numbers, and when a trade route goes quiet, check the stops' shortfalls
+before the carriers' schedules.
+
+**A footnote on how that was found, because the second lesson is the more useful one.** The quiet route turned out *not*
+to be caused by the hungry serai — it was caused by the two rival houses sharing one pool and leaving on the same
+minute, and the `offset` written to stagger them was **silently dropped by `core/region/50-region-valley.js`**, which
+builds each `SIM.trade` call from an explicit field list that carried `stagger` but not `offset`. The tune wrote
+`offset: 24018`, a probe read it straight back off the road spec, and the sim was handed `offset: undefined`. So the
+output was byte-identical before and after the stagger, and that was read as "the stagger is not the lever" when it
+meant "the stagger never arrived".
+
+**When a change produces byte-identical output, check that the change arrived before concluding it does not matter.** A
+spec field that a loader forwards by name is exactly where one gets lost, and `50-region-valley.js`'s own doc comment
+did not list `offset` either, so nothing contradicted the wrong reading. Both are fixed; the fodder rule above is real
+and was a second bug found on the way.
+
 ## The books (the accounting contract; PLAN-ECONOMY.md Phase 0)
 
 `77-sim-7-ledger.js`: read only, on the existing books; it adds no counter. `SIM.ledgerSnap()` takes a snapshot of plain data, `SIM.ledger(a, b)`
@@ -310,6 +342,22 @@ report giving `reason`) until the minute `until`; `SIM.recipeSite(place, site)` 
 site grown back while nobody worked it and books it `regrown` (as the nightly `regen` now is), which the ledger allows. A site feeding a batch
 recipe has its take booked when the batch starts and its out made when it ends: the ledger holds the take less the batches in hand (`wip`) to
 what was made.
+
+**Sea-nomad `fleet` bands (`core/camp/fleet/58-camp-fleet.js`, 2026-11-26; opt-in `[G data]`).** A pelagic band of kind `fleet`
+(`KCAMP.CULTURES.fleetborn` and `KCAMP.CULTURES['fleetborn-whaler']`, `KCAMP.DEFAULT_FLEETS`) carries `{id, kind: 'fleet', name, culture,
+homePort, people, kmPerDay, hulls: [{id, key, name, draft_m, deepCareen, pop, cargoCap, careenInterval_d, daysSinceCareen, careenCount,
+lastCareenDay}], route: [portId, ...], tradeProfile: {brings: [good], takes: [good]}, state: 'moored' | 'sailing', port, leg:
+{from, to, d0, d1, dist_km, why}}`. Scale-model roadsteads live in `KCAMP.PORTS` (`{id, name, settlementId?, px: [x, y], tideRange_m,
+diurnal?, canCareenDeep, role}`): `deep_ward` (`px [148, 492]`, ~530 km SSW at `199°`, `1.9 m` diurnal `D1` tide, `canCareenDeep: false`)
+is the calm storm roadstead; `arcoforte` (`px [236, 242]`, `11.0 m` mean / `14.3 m` spring tide, `canCareenDeep: true`) is the tidal
+drydock and moot. `KCAMP.fleetWorld({world, ports, fleets, caretakerPop, tideGate})` stepped by `KCAMP.fleetTick(W, day)` /
+`KCAMP.fleetRun(W, d0, d1)` enforces three laws: (1) non-careening ports (`canCareenDeep: false`) cannot careen deep hulls (`draft_m > 2.2`),
+sending overdue fleets to `arcoforte`; (2) at `arcoforte`, deep hulls careen only when `tideGate(day).deepCradleOpen === true`
+(`dayHighest >= 5.6 m` on springs), stretching neap arrivals until the next spring window and logging `{day, fleetId, hullId, draft_m,
+dayHighest, dayRange}` in `W.careenLog`; (3) `tideGate(day).isMoot` around the Double Dark (`0..2`, `89..91`) and Double Full (`43..46`)
+converges all 5 fleets into `arcoforte` (`KCAMP.fleetsAt(W, 'arcoforte', day)`). In harbour, `KCAMP.fleetMooring({world, fleets, center,
+rx, rz, minClear_m, avoidFn})` pitches deterministic non-overlapping berths (`{berths: [{fleetId, hullId, key, x, z, rot, draft_m, pop}],
+totalHulls, totalPop}`) with `89g` Chained Ark-Wards in inner calm water and tenders/trimarans outerward.
 
 **Better tools (an item kind's `prefer` and `base`, 77-sim-6-items.js).** A tool kind's `prefer: [kinds]` are bought in its place when its
 seller sells one and the buyer's settlement holds that kind's good (declared in its economy and in stock); a miss is booked `short` of the better

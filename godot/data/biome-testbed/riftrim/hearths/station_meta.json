@@ -1,0 +1,56 @@
+{
+  "biome": "riftrim",
+  "station": "hearths",
+  "page": "biomes/riftrim/dist/riftrim-hearths.html",
+  "box": [
+    -232,
+    -232,
+    248,
+    248
+  ],
+  "hero_view": {
+    "name": "The ember mat and the boiling pool",
+    "pos": [
+      2,
+      3707.18,
+      11
+    ],
+    "target": [
+      16,
+      3703.69,
+      -7
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The ember mat and the boiling pool",
+      "pos": [
+        2,
+        3707.18,
+        11
+      ],
+      "target": [
+        16,
+        3703.69,
+        -7
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 9,
+    "instances": 17591,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 18,
+    "textures": 6,
+    "records": 841,
+    "errors": 0,
+    "hazards": 2
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

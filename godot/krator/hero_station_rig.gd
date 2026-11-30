@@ -1,0 +1,1432 @@
+# Unified Runtime Driver for all 44 Krator Animated Hero Station `.glb` Rigs (`KratorHeroStationRig`)
+# Supports both Family A (16 Rift/Dalab/Fellgangs/Kimr stations with baked `AnimationPlayer` idle + trigger clips)
+# and Family B (28 Xanadu/Oidong/Jimjam/Ardent/Dilihan/Catch-Bowl/Stalker stations with procedural `Pivot_*` nodes),
+# converts runtime `GLTFDocument` `*-convcolonly` / `*Collider*` meshes into `StaticBody3D` convex shapes,
+# upgrades emissive `Socket_*Glow*` / `*Flame*` / `BeamOriginMarker` / `Pivot_*Light*` markers into real-time lights,
+# and exposes `[E]` player interaction + `sim_crowd` NPC operator transforms and animation metadata.
+class_name KratorHeroStationRig
+extends Node3D
+
+const STATION_SPECS: Dictionary = {
+	# --- XANADU (6) ---
+	"theodiga_great_prayer_wheel": {
+		"glb_path": "res://data/xanadu/theodiga_great_prayer_wheel.glb",
+		"culture": "xanadu",
+		"title": "Great Prayer Wheel of Theodiga",
+		"prompt": "Turn Great Prayer Wheel",
+		"lore": "Ten thousand gilt-copper mantra leaves revolve on a yak-tallow spindle, striking the lotus bronze chime once each turn.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.25,
+		"audio_kind": "bell",
+	},
+	"azure_dream_shutter_and_cot": {
+		"glb_path": "res://data/xanadu/azure_dream_shutter_and_cot.glb",
+		"culture": "xanadu",
+		"title": "Lotus Dream-Turning Shutter & Cot",
+		"prompt": "Winch Lotus Shutter",
+		"lore": "Ratcheted cedar louvers meter alpine twilight across the sleeper's cot during the monastic dream-turning vigil.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 0.05,
+		"audio_kind": "winch",
+	},
+	"beacon_shutter_searchlight": {
+		"glb_path": "res://data/xanadu/beacon_shutter_searchlight.glb",
+		"culture": "xanadu",
+		"title": "Beacon Sound-Grid Shutter Searchlight",
+		"prompt": "Key Sound-Grid Searchlight",
+		"lore": "Parabolic speculum mirrors and balanced brass louvers flash long-range optical cadence across the cloud sea.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.30),
+		"operator_yaw": PI,
+		"ambient_idle": 0.20,
+		"audio_kind": "clock",
+	},
+	"flashing_eye_heliograph": {
+		"glb_path": "res://data/xanadu/flashing_eye_heliograph.glb",
+		"culture": "xanadu",
+		"title": "Flashing-Eye Rim Heliograph",
+		"prompt": "Key Speculum Heliograph",
+		"lore": "Mounted on the 1,629 m cone rim, twin silvered speculum plates relay cipher flashes from Peak watchposts to Gihon.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.15),
+		"operator_yaw": PI,
+		"ambient_idle": 0.18,
+		"audio_kind": "clock",
+	},
+	"gihon_fifth_bullion_scale": {
+		"glb_path": "res://data/xanadu/gihon_fifth_bullion_scale.glb",
+		"culture": "xanadu",
+		"title": "Fifth-Bullion Treasury Assay Balance",
+		"prompt": "Weigh Golden Tears Bullion",
+		"lore": "Agate knife-edges weigh Gihon's crown fifth of alluvial gold tears against sealed jade standard weights.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "xan_mint_assay_balance",
+		"operator_offset": Vector3(0.0, 0.0, 1.15),
+		"operator_yaw": PI,
+		"ambient_idle": 0.15,
+		"audio_kind": "bell",
+	},
+	"gihon_qud_coin_press": {
+		"glb_path": "res://data/xanadu/gihon_qud_coin_press.glb",
+		"culture": "xanadu",
+		"title": "Gihon Royal Silver Qud Screw-Press",
+		"prompt": "Strike Silver Qud",
+		"lore": "Lead-weighted bronze fly-bars whip down a triple-start screw to stamp annealed silver planchets in a single blow.",
+		"npc_clip": "hammer_anvil",
+		"npc_prop": "xan_qud_die_hammer",
+		"operator_offset": Vector3(0.0, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 0.0,
+		"audio_kind": "press",
+	},
+
+	# --- OIDONG (2) ---
+	"longsong_hall_of_hours_clocks": {
+		"glb_path": "res://data/oidong/longsong_hall_of_hours_clocks.glb",
+		"culture": "oidong",
+		"title": "Hall of Hours Vernier Water-Chronometer",
+		"prompt": "Inspect Vernier Chronometer",
+		"lore": "Constant-head clepsydra buckets trip an escapement wheel driving the gilded celestial globe and drift vernier dial.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 0.30,
+		"audio_kind": "clock",
+	},
+	"longsong_woodblock_press": {
+		"glb_path": "res://data/oidong/longsong_woodblock_press.glb",
+		"culture": "oidong",
+		"title": "Longsong Scriptorium Woodblock Press",
+		"prompt": "Pull Sutra Woodblock Proof",
+		"lore": "Seasoned pearwood blocks inked with pine-soot lampblack transfer crisp canonical folios onto mulberry bark paper.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "hist_ink_brayer",
+		"operator_offset": Vector3(0.0, 0.0, 1.15),
+		"operator_yaw": PI,
+		"ambient_idle": 0.0,
+		"audio_kind": "press",
+	},
+
+	# --- JIMJAM (4) ---
+	"jj_companion_bell_escapement_rig": {
+		"glb_path": "res://data/jimjam/jj_companion_bell_escapement_rig.glb",
+		"culture": "jimjam",
+		"title": "Companion Bell-Tower Water Escapement",
+		"prompt": "Check Water-Clock Escapement",
+		"lore": "Sinking copper floats meter the Companion's synodic transit, tripping the bronze tower striker on each quarter-watch.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.30),
+		"operator_yaw": PI,
+		"ambient_idle": 0.28,
+		"audio_kind": "bell",
+	},
+	"jj_kauntavan_block_press_rig": {
+		"glb_path": "res://data/jimjam/jj_kauntavan_block_press_rig.glb",
+		"culture": "jimjam",
+		"title": "Kauntavan Almanac & Kalamkari Press",
+		"prompt": "Press Palm-Folio Sheet",
+		"lore": "Teak capstan bars drive a polished rosewood platen onto mordant-dyed cloth and ephemeris broadsheets.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 0.0,
+		"audio_kind": "press",
+	},
+	"jj_kulam_shaduf_screw_rig": {
+		"glb_path": "res://data/jimjam/jj_kulam_shaduf_screw_rig.glb",
+		"culture": "jimjam",
+		"title": "Kulam Bund Shaduf & Archimedes Screw",
+		"prompt": "Crank Archimedes Tank Screw",
+		"lore": "Paired counterweighted sweeps and a pitched teak helix lift silt-rich tank water into the upper paddy channels.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.25,
+		"audio_kind": "winch",
+	},
+	"jj_updraft_clinker_kiln_rig": {
+		"glb_path": "res://data/jimjam/jj_updraft_clinker_kiln_rig.glb",
+		"culture": "jimjam",
+		"title": "Updraft Clinker & Terracotta Brick Kiln",
+		"prompt": "Regulate Kiln Draft",
+		"lore": "Rice-husk and tamarind char roar behind iron dampers, vitrifying dense hydraulic clinker for canal locks.",
+		"npc_clip": "ual_repair",
+		"npc_prop": "baker_peel",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 0.15,
+		"audio_kind": "flame",
+	},
+
+	# --- ARDENT (6) ---
+	"ard_bronze_bell_gun_casting_pit": {
+		"glb_path": "res://data/ardent/ard_bronze_bell_gun_casting_pit.glb",
+		"culture": "ardent",
+		"title": "Ardent Bell & Ordnance Casting Pit",
+		"prompt": "Slew Bronze Pour Ladle",
+		"lore": "Geared slewing jibs swing white-hot gunmetal from the reverberatory tap into loam-cored cannon and belfry molds.",
+		"npc_clip": "hammer_anvil",
+		"npc_prop": "ard_bellfounder_crucible",
+		"operator_offset": Vector3(0.0, 0.0, 1.55),
+		"operator_yaw": PI,
+		"ambient_idle": 0.10,
+		"audio_kind": "flame",
+	},
+	"ard_cooperage_charring_cresset_rig": {
+		"glb_path": "res://data/ardent/ard_cooperage_charring_cresset_rig.glb",
+		"culture": "ardent",
+		"title": "Cooperage Oak-Tun Charring Cresset",
+		"prompt": "Char Oak Whisky Tun",
+		"lore": "Steamed white-oak staves revolve over a blazing shaving cresset to toast caramelized spirit casks.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "ard_cooper_croze_and_hoop",
+		"operator_offset": Vector3(0.0, 0.0, 1.30),
+		"operator_yaw": PI,
+		"ambient_idle": 0.20,
+		"audio_kind": "flame",
+	},
+	"ard_saltpeter_bronze_stamp_mill": {
+		"glb_path": "res://data/ardent/ard_saltpeter_bronze_stamp_mill.glb",
+		"culture": "ardent",
+		"title": "Non-Sparking Bronze Saltpeter Stamp Mill",
+		"prompt": "Engage Bronze Powder Stamps",
+		"lore": "Four cam-lifted phosphor-bronze shoes pound refined saltpeter and alder charcoal in wetted hornbeam mortars.",
+		"npc_clip": "ual_carry",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.40),
+		"operator_yaw": PI,
+		"ambient_idle": 0.25,
+		"audio_kind": "press",
+	},
+	"ard_swan_neck_pot_still_rig": {
+		"glb_path": "res://data/ardent/ard_swan_neck_pot_still_rig.glb",
+		"culture": "ardent",
+		"title": "Hammered Copper Swan-Neck Pot Still",
+		"prompt": "Sample Spirit-Safe Cut",
+		"lore": "Peat smoke warms the onion kettle while padlocked brass spirit-safes divide foreshots from the heart of the run.",
+		"npc_clip": "pour_high_chai",
+		"npc_prop": "ard_excise_valinch_thief",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.12,
+		"audio_kind": "flame",
+	},
+	"ard_tolbooth_muster_bell_rig": {
+		"glb_path": "res://data/ardent/ard_tolbooth_muster_bell_rig.glb",
+		"culture": "ardent",
+		"title": "Tolbooth Free-Company Muster Bell",
+		"prompt": "Ring Free-Company Muster Bell",
+		"lore": "Hung in heavy oak stocks above the mercenary bourse, its low iron note summons pike companies to contract.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 0.06,
+		"audio_kind": "bell",
+	},
+	"ard_vaktberg_screamer_cresset_rig": {
+		"glb_path": "res://data/ardent/ard_vaktberg_screamer_cresset_rig.glb",
+		"culture": "ardent",
+		"title": "Vaktberg Screamer Tar-Beacon Cresset",
+		"prompt": "Trip Screamer Tar-Beacon",
+		"lore": "Pine-pitch cauldrons fitted with slotted venturi flues howl across the pass whenever the border trip-lever drops.",
+		"npc_clip": "ual_lantern",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 0.12,
+		"audio_kind": "flame",
+	},
+
+	# --- DILIHAN (3) ---
+	"dil_aidol_quiet_copy_lathe": {
+		"glb_path": "res://data/dilihan/dil_aidol_quiet_copy_lathe.glb",
+		"culture": "dilihan",
+		"title": "Quiet-Copy Precision Rifling Lathe",
+		"prompt": "Bore Rifled Barrel",
+		"lore": "A lead-screw follower traces an ancient Aidol master mandrel, cutting mirror-true spiral grooves by treadle power.",
+		"npc_clip": "grind_lens_rotary",
+		"npc_prop": "dil_aidol_caliper_lockplate",
+		"operator_offset": Vector3(0.0, 0.0, 1.15),
+		"operator_yaw": PI,
+		"ambient_idle": 0.22,
+		"audio_kind": "clock",
+	},
+	"dil_kotgeta_tin_stamp_mill": {
+		"glb_path": "res://data/dilihan/dil_kotgeta_tin_stamp_mill.glb",
+		"culture": "dilihan",
+		"title": "Kotgeta Skarn Cassiterite Stamp Mill",
+		"prompt": "Sluice Cassiterite Stamps",
+		"lore": "Overshot mountain flumes turn the cam barrel, crushing dark tin-stone skarn onto stepped buddle washing tables.",
+		"npc_clip": "ual_carry",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 0.28,
+		"audio_kind": "press",
+	},
+	"iziz_palace_signal_heliograph_rig": {
+		"glb_path": "res://data/dilihan/iziz_palace_signal_heliograph_rig.glb",
+		"culture": "dilihan",
+		"title": "Iziz Lantern-Dome Optical Cipher Rig",
+		"prompt": "Transmit Cut Optical Cipher",
+		"lore": "Vernier azimuth rings and spring-loaded brass shutters flash encrypted gubernatorial dispatches down the Cut.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.15),
+		"operator_yaw": PI,
+		"ambient_idle": 0.16,
+		"audio_kind": "clock",
+	},
+
+	# --- CATCH-BOWL (5) ---
+	"catch_bab_al_hawa_shaft_winch": {
+		"glb_path": "res://data/catch_bowl/catch_bab_al_hawa_shaft_winch.glb",
+		"culture": "catch_bowl",
+		"title": "Bab al-Hawa Bore-Head Diving Winch",
+		"prompt": "Lower Bore-Diver Cage",
+		"lore": "Twin braided-iron cable drums lower lamp-bearing bore divers down the warm artesian rising main.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "car_bore_diver_lamp_hook",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 0.18,
+		"audio_kind": "winch",
+	},
+	"dasri_saqiya_salt_rake_rig": {
+		"glb_path": "res://data/catch_bowl/dasri_saqiya_salt_rake_rig.glb",
+		"culture": "catch_bowl",
+		"title": "Dasri Solta Brine-Pan Saqiya",
+		"prompt": "Open Halite Brine Sluice",
+		"lore": "Wooden crown-gears driven by a salt-crusted sweep lift saturated pink brine across crystallizing halite pans.",
+		"npc_clip": "walk_lead",
+		"npc_prop": "dasri_halite_adze",
+		"operator_offset": Vector3(0.0, 0.0, 1.65),
+		"operator_yaw": PI,
+		"ambient_idle": 0.25,
+		"audio_kind": "winch",
+	},
+	"gills_pipe_corer_gashouse_rig": {
+		"glb_path": "res://data/catch_bowl/gills_pipe_corer_gashouse_rig.glb",
+		"culture": "catch_bowl",
+		"title": "White Gills Brucite Pipe-Corer & Gas Bell",
+		"prompt": "Vent Brucite Core Bell",
+		"lore": "Water-sealed iron bells capture seep hydrogen from hollow brucite chimneys while rotary corers tap fresh vents.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "hist_gills_brucite_corer",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.22,
+		"audio_kind": "flame",
+	},
+	"twins_red_cistern_portcullis_rig": {
+		"glb_path": "res://data/catch_bowl/twins_red_cistern_portcullis_rig.glb",
+		"culture": "catch_bowl",
+		"title": "Twins Red Cistern Basalt Portcullis",
+		"prompt": "Winch Basalt Portcullis",
+		"lore": "Counterweighted sinter blocks balance a monolithic basalt water-gate guarding the Twins caravan cisterns.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.50),
+		"operator_yaw": PI,
+		"ambient_idle": 0.0,
+		"audio_kind": "winch",
+	},
+	"twins_sinter_weighbridge_rig": {
+		"glb_path": "res://data/catch_bowl/twins_sinter_weighbridge_rig.glb",
+		"culture": "catch_bowl",
+		"title": "Sinter-Gate Caravan Toll Weighbridge",
+		"prompt": "Tare Caravan Weighbridge",
+		"lore": "Compound under-deck levers register every laden camel and salt dray onto notched Two-Horns tally sticks.",
+		"npc_clip": "write",
+		"npc_prop": "car_two_horns_split_tally",
+		"operator_offset": Vector3(0.0, 0.0, 1.55),
+		"operator_yaw": PI,
+		"ambient_idle": 0.08,
+		"audio_kind": "press",
+	},
+
+	# --- STALKER RANGE (2) ---
+	"siphon_arete_rim_windlass": {
+		"glb_path": "res://data/stalker_range/siphon_arete_rim_windlass.glb",
+		"culture": "stalker_range",
+		"title": "Siphon Arete Rim Cliff-Haul Windlass",
+		"prompt": "Haul Machine-Wax Basket",
+		"lore": "Anchored into columnar basalt above the maar abyss, its slewing jib hauls salvaged Aidol wax and condensates.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.16,
+		"audio_kind": "winch",
+	},
+	"stalker_pneumatic_gategun_turret": {
+		"glb_path": "res://data/stalker_range/stalker_pneumatic_gategun_turret.glb",
+		"culture": "stalker_range",
+		"title": "Stalker Gate Twin Pneumatic Turret",
+		"prompt": "Traverse Pneumatic Gategun",
+		"lore": "Flask-charged air reservoirs hurl heavy iron darts from twin recoiling barrels without betraying smoke or flash.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 0.14,
+		"audio_kind": "press",
+	},
+
+	# --- LIZARDMEN (4 — Family A Baked AnimationPlayer) ---
+	"liz_bianzhong_silent_bell_rack_rig": {
+		"glb_path": "res://data/lizardmen/liz_bianzhong_silent_bell_rack_rig.glb",
+		"culture": "lizardmen",
+		"title": "Tuatara Bianzhong Two-Tone Bell Rack",
+		"prompt": "Sound Bianzhong Chord",
+		"lore": "Almond-sectioned bronze bells vibrate with sub-audible harmonic beats felt through the temple's flooded stone floor.",
+		"npc_clip": "orate",
+		"npc_prop": "liz_tuatara_coil_bell_staff",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "bell",
+	},
+	"liz_nest_fermat_incubation_cradle_rig": {
+		"glb_path": "res://data/lizardmen/liz_nest_fermat_incubation_cradle_rig.glb",
+		"culture": "lizardmen",
+		"title": "Fermat Spiral Spore Incubation Cradle",
+		"prompt": "Tend Spore Incubation Cradle",
+		"lore": "Bioluminescent spore canopies breathe warm damp air over clutches arranged in golden-angle phyllotaxis.",
+		"npc_clip": "kneel_pray",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "oracle",
+	},
+	"liz_panemone_reed_windmill_rig": {
+		"glb_path": "res://data/lizardmen/liz_panemone_reed_windmill_rig.glb",
+		"culture": "lizardmen",
+		"title": "Reedlake Woven-Sedge Panemone Mill",
+		"prompt": "Trim Reed Panemone Baffles",
+		"lore": "Curved fen-reed baffles funnel marsh gusts into a vertical timber shaft grinding lotus meal and dyestuffs.",
+		"npc_clip": "ual_carry",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.60),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"liz_reliquary_coil_armillary_rig": {
+		"glb_path": "res://data/lizardmen/liz_reliquary_coil_armillary_rig.glb",
+		"culture": "lizardmen",
+		"title": "Komodo Recursive Droste Reliquary Coil",
+		"prompt": "Consult Droste Reliquary",
+		"lore": "Eccentric verdigris rings precess around a suspended relic core where fine dust motes drift slowly skyward.",
+		"npc_clip": "kneel_pray",
+		"npc_prop": "liz_oracle_bone_stylus_slab",
+		"operator_offset": Vector3(0.0, 0.0, 1.40),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "oracle",
+	},
+
+	# --- DALAB (4 — Family A Baked AnimationPlayer) ---
+	"dalab_god_cabinet_terminal_shrine_rig": {
+		"glb_path": "res://data/dalab/dalab_god_cabinet_terminal_shrine_rig.glb",
+		"culture": "dalab",
+		"title": "Shrine of the Living God-Cabinet",
+		"prompt": "Petition the God-Cabinet",
+		"lore": "Twin magnetic tape reels whisper behind gilt incense grilles as the teal optical iris dilates in judgment.",
+		"npc_clip": "kneel_pray",
+		"npc_prop": "dalab_solar_eye_staff",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "oracle",
+	},
+	"dalab_hall_of_reformation_vat_couch_rig": {
+		"glb_path": "res://data/dalab/dalab_hall_of_reformation_vat_couch_rig.glb",
+		"culture": "dalab",
+		"title": "Hall of Reformation Bio-Chirurgy Vat",
+		"prompt": "Cycle Reformation Vat",
+		"lore": "Articulated chirurgical canopies focus amber God-light through nutrient columns onto the ritual couch below.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "dalab_gene_splicer_lancet",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "oracle",
+	},
+	"dalab_ledge_cable_lift_winch_rig": {
+		"glb_path": "res://data/dalab/dalab_ledge_cable_lift_winch_rig.glb",
+		"culture": "dalab",
+		"title": "Ledge Scarp Counterweight Cable-Lift",
+		"prompt": "Throw Cable-Lift Brake",
+		"lore": "Grooved bull-wheels haul freight cages up the 1,562 m sheer scarp under the semaphore's strict work-to-rule.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.55),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"dalab_span_pillar_signal_watch_rig": {
+		"glb_path": "res://data/dalab/dalab_span_pillar_signal_watch_rig.glb",
+		"culture": "dalab",
+		"title": "Great Span Pillar Semaphore Watch-Drum",
+		"prompt": "Flash Canyon Semaphore",
+		"lore": "Perched atop the 2,545 m bridge pier, brass shutter vanes sweep the rift floor and flash toll clearances.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "clock",
+	},
+
+	# --- FELLGANGS (4 — Family A Baked AnimationPlayer) ---
+	"fg_barricade_rail_portcullis_rig": {
+		"glb_path": "res://data/fellgangs/fg_barricade_rail_portcullis_rig.glb",
+		"culture": "fellgangs",
+		"title": "BlakhedSalvaged-Rail Pass Portcullis",
+		"prompt": "Ratchet Rail Portcullis",
+		"lore": "Riveted mine-rail grates and a clanging toll bell seal the defile until passage silver is weighed.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.55),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"fg_blakhed_ropewalk_twister_jack_rig": {
+		"glb_path": "res://data/fellgangs/fg_blakhed_ropewalk_twister_jack_rig.glb",
+		"culture": "fellgangs",
+		"title": "Blakhed Cliff-Hawser Ropewalk Jack",
+		"prompt": "Lay Three-Strand Hawser",
+		"lore": "Three geared hooks twist tarred hemp and wire core down the alley as the wooden top slides home.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "fg_stairman_rope_gin_hook",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"fg_chimes_gorge_stair_gin_hoist_rig": {
+		"glb_path": "res://data/fellgangs/fg_chimes_gorge_stair_gin_hoist_rig.glb",
+		"culture": "fellgangs",
+		"title": "Singing Gjar Gorge Stair-Gin Hoist",
+		"prompt": "Hoist Glacier Ice Sledge",
+		"lore": "Cantilevered cliff-head sheaves haul sawn glacier blocks up from the Singing Gjar chasm.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "fg_glacier_ice_saw_tongs",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"fg_kradz_vent_shaft_tripod_rig": {
+		"glb_path": "res://data/fellgangs/fg_kradz_vent_shaft_tripod_rig.glb",
+		"culture": "fellgangs",
+		"title": "Kradz Hidden Vent-Shaft Tripod Gin",
+		"prompt": "Unseal Kradz Vent Shaft",
+		"lore": "Camouflaged shale doors part beneath a three-spar gin to lower fungus-lit bosun cages into the deep adits.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "fg_kradz_fungus_lamp_and_map",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+
+	# --- KIMR (4 — Family A Baked AnimationPlayer) ---
+	"kimr_lwgawd_herd_count_frame_rig": {
+		"glb_path": "res://data/kimr/kimr_lwgawd_herd_count_frame_rig.glb",
+		"culture": "kimr",
+		"title": "Lwgawd Carved-Bone Herd-Count Frame",
+		"prompt": "Turn Herd-Count Slats",
+		"lore": "Painted cedar clan slats and mammoth-ivory beads click along sinew cords to tally returning aurochs herds.",
+		"npc_clip": "ual_pickup_table",
+		"npc_prop": "kimr_counter_turquoise_tally_staff",
+		"operator_offset": Vector3(0.0, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "clock",
+	},
+	"kimr_melyn_stone_ferment_vat_rig": {
+		"glb_path": "res://data/kimr/kimr_melyn_stone_ferment_vat_rig.glb",
+		"culture": "kimr",
+		"title": "Melyn Mammoth-Femur Stone Brew Press",
+		"prompt": "Lever Mammoth-Femur Press",
+		"lore": "A slung mammoth femur bears down on crushed grain mash bubbling inside a red-ochre tufa cauldron.",
+		"npc_clip": "ual_push",
+		"npc_prop": "kimr_melyn_horn_cup",
+		"operator_offset": Vector3(0.0, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "press",
+	},
+	"kimr_pueblo_night_ladder_hatch_rig": {
+		"glb_path": "res://data/kimr/kimr_pueblo_night_ladder_hatch_rig.glb",
+		"culture": "kimr",
+		"title": "Kimr Pueblo Terrace Night-Ladder Hatch",
+		"prompt": "Draw Up Pueblo Night-Ladder",
+		"lore": "Aurochs-horn ladder poles retract through the cured hide roof-flap to secure the upper pueblo terrace at dusk.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.30),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"kimr_rawnd_glyptodont_kiva_drum_rig": {
+		"glb_path": "res://data/kimr/kimr_rawnd_glyptodont_kiva_drum_rig.glb",
+		"culture": "kimr",
+		"title": "Rawnd Kiva Glyptodont-Carapace Foot-Drum",
+		"prompt": "Beat Glyptodont Foot-Drum",
+		"lore": "Stretched over a sunken kiva resonance trench, the giant osteoderm shell booms beneath dancers' heels.",
+		"npc_clip": "dance",
+		"npc_prop": "kimr_teller_osteoderm_rattle_dol",
+		"operator_offset": Vector3(0.0, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "press",
+	},
+}
+
+const WORLD_STATION_PLACEMENTS: Dictionary = {
+	"oidong-highrift": [
+		{
+			"station_id": "longsong_hall_of_hours_clocks",
+			"landmark": "Longsong Monastery — Hall of Hours (lr.hours)",
+			"pos": Vector3(-154359.10, 2139.21, -25470.00),
+			"yaw": 2.64195,
+			"use_terrain_y": false,
+		},
+		{
+			"station_id": "longsong_woodblock_press",
+			"landmark": "Longsong Monastery — Printing House Press Hall",
+			"pos": Vector3(-154312.13, 2064.71, -25736.59),
+			"yaw": -0.49964,
+			"use_terrain_y": false,
+		},
+		{
+			"station_id": "theodiga_great_prayer_wheel",
+			"landmark": "Longsong Monastery — Chapterhouse Court",
+			"pos": Vector3(-154154.07, 2065.51, -25684.49),
+			"yaw": 2.64195,
+			"use_terrain_y": false,
+		},
+		{
+			"station_id": "fg_chimes_gorge_stair_gin_hoist_rig",
+			"landmark": "The Singing Gjar — Cliff-Head Gin Hoist",
+			"pos": Vector3(532018.0, 1000.0, 18014.0),
+			"yaw": 0.35,
+			"use_terrain_y": true,
+		},
+	],
+	"longsong": [
+		{
+			"station_id": "longsong_hall_of_hours_clocks",
+			"landmark": "Hall of Hours (lr.hours)",
+			"pos": Vector3(-71.0, 67.0, 118.5),
+			"yaw": PI,
+			"use_terrain_y": false,
+		},
+		{
+			"station_id": "longsong_woodblock_press",
+			"landmark": "Printing House Press Hall",
+			"pos": Vector3(-157.5, -7.5, -138.0),
+			"yaw": 0.0,
+			"use_terrain_y": false,
+		},
+		{
+			"station_id": "theodiga_great_prayer_wheel",
+			"landmark": "Chapterhouse Court",
+			"pos": Vector3(6.2, -6.7, -168.0),
+			"yaw": PI,
+			"use_terrain_y": false,
+		},
+	],
+	"xanadu": [
+		{"station_id": "theodiga_great_prayer_wheel", "landmark": "Grand Temple of Theodiga", "pos": Vector3(-42.0, 0.0, -68.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "azure_dream_shutter_and_cot", "landmark": "Monastery of the Azure Dream", "pos": Vector3(64.0, 0.0, -92.0), "yaw": PI * 0.5, "use_terrain_y": true},
+		{"station_id": "beacon_shutter_searchlight", "landmark": "Lightwall Beacon Bastion", "pos": Vector3(-118.0, 0.0, 44.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "flashing_eye_heliograph", "landmark": "Flashing-Eye Rim Watchpost", "pos": Vector3(136.0, 0.0, -140.0), "yaw": -0.6, "use_terrain_y": true},
+		{"station_id": "gihon_fifth_bullion_scale", "landmark": "Gihon Fifth-Bullion Assay Hall", "pos": Vector3(24.0, 0.0, 38.0), "yaw": PI, "use_terrain_y": true},
+		{"station_id": "gihon_qud_coin_press", "landmark": "Gihon Royal Mint", "pos": Vector3(32.0, 0.0, 38.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"jimjam": [
+		{"station_id": "jj_companion_bell_escapement_rig", "landmark": "Solstice Sanctuary Bell-Tower", "pos": Vector3(0.0, 0.0, -28.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "jj_kauntavan_block_press_rig", "landmark": "Kauntavan Royal Almanac Press", "pos": Vector3(26.0, 0.0, -12.0), "yaw": -PI * 0.5, "use_terrain_y": true},
+		{"station_id": "jj_kulam_shaduf_screw_rig", "landmark": "Kulam Bund Step-Cistern", "pos": Vector3(-34.0, 0.0, 24.0), "yaw": 0.4, "use_terrain_y": true},
+		{"station_id": "jj_updraft_clinker_kiln_rig", "landmark": "Potters' & Brickmakers' Ward", "pos": Vector3(44.0, 0.0, 32.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"skywatch": [
+		{"station_id": "jj_companion_bell_escapement_rig", "landmark": "Skywatch Solstice Sanctuary", "pos": Vector3(-8.5, 0.0, -18.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "jj_kauntavan_block_press_rig", "landmark": "Skywatch Optical & Ephemeris Assay", "pos": Vector3(16.0, 0.0, -6.0), "yaw": -PI * 0.5, "use_terrain_y": true},
+	],
+	"ardent": [
+		{"station_id": "ard_bronze_bell_gun_casting_pit", "landmark": "Ardent Ordnance Foundry", "pos": Vector3(-38.0, 0.0, -22.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "ard_cooperage_charring_cresset_rig", "landmark": "Glen Cooperage Yard", "pos": Vector3(22.0, 0.0, 18.0), "yaw": 0.5, "use_terrain_y": true},
+		{"station_id": "ard_saltpeter_bronze_stamp_mill", "landmark": "Powder-Burn Stamp Leat", "pos": Vector3(-54.0, 0.0, 14.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "ard_swan_neck_pot_still_rig", "landmark": "Excise Malt Stillhouse", "pos": Vector3(30.0, 0.0, 18.0), "yaw": PI, "use_terrain_y": true},
+		{"station_id": "ard_tolbooth_muster_bell_rig", "landmark": "Tolbooth Mercenary Bourse", "pos": Vector3(0.0, 0.0, 4.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "ard_vaktberg_screamer_cresset_rig", "landmark": "Vaktberg Border Beacon", "pos": Vector3(72.0, 0.0, -64.0), "yaw": -0.4, "use_terrain_y": true},
+	],
+	"dilihan": [
+		{"station_id": "iziz_palace_signal_heliograph_rig", "landmark": "Governor's Lantern-Dome Signal Deck", "pos": Vector3(0.0, 0.0, -16.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "dil_aidol_quiet_copy_lathe", "landmark": "Quiet-Copy Gunsmith Armory", "pos": Vector3(-24.0, 0.0, 12.0), "yaw": PI * 0.5, "use_terrain_y": true},
+		{"station_id": "dil_kotgeta_tin_stamp_mill", "landmark": "Kotgeta Skarn Tin Leat", "pos": Vector3(36.0, 0.0, -28.0), "yaw": 0.0, "use_terrain_y": true},
+	],
+	"catch-bowl": [
+		{"station_id": "catch_bab_al_hawa_shaft_winch", "landmark": "Bab al-Hawa Artesian Bore-Head", "pos": Vector3(-28.0, 0.0, -18.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "dasri_saqiya_salt_rake_rig", "landmark": "Dasri Solta Halite Pans", "pos": Vector3(42.0, 0.0, 26.0), "yaw": 0.4, "use_terrain_y": true},
+		{"station_id": "gills_pipe_corer_gashouse_rig", "landmark": "White Gills Brucite Chimney", "pos": Vector3(-56.0, 0.0, 34.0), "yaw": -0.3, "use_terrain_y": true},
+		{"station_id": "twins_red_cistern_portcullis_rig", "landmark": "Twins Red Cistern Water-Gate", "pos": Vector3(8.0, 0.0, -32.0), "yaw": PI, "use_terrain_y": true},
+		{"station_id": "twins_sinter_weighbridge_rig", "landmark": "Twins Sinter-Gate Caravan Toll", "pos": Vector3(14.0, 0.0, 16.0), "yaw": 0.0, "use_terrain_y": true},
+	],
+	"stalker-range": [
+		{"station_id": "siphon_arete_rim_windlass", "landmark": "Siphon Arete Rim Haul", "pos": Vector3(-22.0, 0.0, -30.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "stalker_pneumatic_gategun_turret", "landmark": "Stalker Gate Bastion", "pos": Vector3(18.0, 0.0, 12.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"lizardmen": [
+		{"station_id": "liz_bianzhong_silent_bell_rack_rig", "landmark": "Tuatara Flooded Bell-Court", "pos": Vector3(-16.0, 0.0, -14.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "liz_nest_fermat_incubation_cradle_rig", "landmark": "Spore-Canopy Clutch Sanctuary", "pos": Vector3(18.0, 0.0, -20.0), "yaw": -0.5, "use_terrain_y": true},
+		{"station_id": "liz_panemone_reed_windmill_rig", "landmark": "Reedlake Sedge Mill-Bund", "pos": Vector3(-34.0, 0.0, 22.0), "yaw": 0.25, "use_terrain_y": true},
+		{"station_id": "liz_reliquary_coil_armillary_rig", "landmark": "Komodo Recursive Reliquary", "pos": Vector3(6.0, 0.0, 10.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"dalab": [
+		{"station_id": "dalab_god_cabinet_terminal_shrine_rig", "landmark": "Shrine of the Living God-Cabinet", "pos": Vector3(0.0, 0.0, -24.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "dalab_hall_of_reformation_vat_couch_rig", "landmark": "Hall of Reformation", "pos": Vector3(22.0, 0.0, -18.0), "yaw": -PI * 0.5, "use_terrain_y": true},
+		{"station_id": "dalab_ledge_cable_lift_winch_rig", "landmark": "Ledge Scarp Freight Headframe", "pos": Vector3(-32.0, 0.0, 28.0), "yaw": PI, "use_terrain_y": true},
+		{"station_id": "dalab_span_pillar_signal_watch_rig", "landmark": "Great Span Bridge Semaphore Pier", "pos": Vector3(38.0, 0.0, 30.0), "yaw": 0.3, "use_terrain_y": true},
+	],
+	"fellgangs": [
+		{"station_id": "fg_barricade_rail_portcullis_rig", "landmark": "Barricade Pass Defile Gate", "pos": Vector3(0.0, 0.0, 20.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "fg_blakhed_ropewalk_twister_jack_rig", "landmark": "Blakhed Cliff-Hawser Ropewalk", "pos": Vector3(-28.0, 0.0, -12.0), "yaw": PI * 0.5, "use_terrain_y": true},
+		{"station_id": "fg_chimes_gorge_stair_gin_hoist_rig", "landmark": "Chimes-Gorge Ice-Stair Head", "pos": Vector3(26.0, 0.0, -24.0), "yaw": -0.4, "use_terrain_y": true},
+		{"station_id": "fg_kradz_vent_shaft_tripod_rig", "landmark": "Kradz Hidden Vent-Shaft", "pos": Vector3(-14.0, 0.0, -34.0), "yaw": 0.2, "use_terrain_y": true},
+	],
+	"kimr": [
+		{"station_id": "kimr_lwgawd_herd_count_frame_rig", "landmark": "Lwgawd Aurochs Tally Gate", "pos": Vector3(-18.0, 0.0, 14.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "kimr_melyn_stone_ferment_vat_rig", "landmark": "Melyn Tufa Brew-House", "pos": Vector3(20.0, 0.0, 8.0), "yaw": -PI * 0.5, "use_terrain_y": true},
+		{"station_id": "kimr_pueblo_night_ladder_hatch_rig", "landmark": "Kimr Pueblo Upper Terrace", "pos": Vector3(-8.0, 0.0, -18.0), "yaw": PI, "use_terrain_y": true},
+		{"station_id": "kimr_rawnd_glyptodont_kiva_drum_rig", "landmark": "Rawnd Sunken Kiva", "pos": Vector3(6.0, 0.0, -22.0), "yaw": 0.0, "use_terrain_y": true},
+	],
+}
+
+const WORLD_KEY_ALIASES: Dictionary = {
+	"oidong": "oidong-highrift",
+	"world-oidong-highrift": "oidong-highrift",
+	"world-longsong": "longsong",
+	"sq80bzd7ep": "longsong",
+	"sq80bzd7ep-monastery": "longsong",
+	"catch_bowl": "catch-bowl",
+	"dasri": "catch-bowl",
+	"twins": "catch-bowl",
+	"sedesert": "catch-bowl",
+	"sedesert-falls": "catch-bowl",
+	"sedesert-wind": "catch-bowl",
+	"stalker_range": "stalker-range",
+	"pinnacle": "stalker-range",
+	"iziz": "dilihan",
+	"talia": "dilihan",
+	"pylon": "dilihan",
+	"cut": "dilihan",
+	"nhighlands": "ardent",
+	"rift": "lizardmen",
+	"reedlake": "lizardmen",
+	"fellgang": "fellgangs",
+	"labyrinth": "fellgangs",
+	"blakhed": "fellgangs",
+}
+
+static var _proto_cache: Dictionary = {}   # glb_path -> Node3D (with colliders already converted & loop modes set)
+static var _wav_cache: Dictionary = {}     # audio_kind -> AudioStreamWAV
+
+var station_id: String = ""
+var spec: Dictionary = {}
+var occupied: bool = false
+var active_pulse_rem: float = 0.0
+var clock_sec: float = 0.0
+var interaction_radius: float = 3.5
+
+var title: String = ""
+var prompt: String = ""
+var lore: String = ""
+var npc_clip: String = "crank_windlass"
+var npc_prop: String = ""
+var operator_offset: Vector3 = Vector3(0.0, 0.0, 1.25)
+var operator_yaw: float = PI
+
+var _anim_player: AnimationPlayer = null
+var _idle_clip: String = ""
+var _active_clip: String = ""
+var _playing_active: bool = false
+var _pivots: Array = []          # [{node, base_pos, base_rot, mode, idx}]
+var _lights: Array = []          # [{light, base_energy}]
+var _audio_player: AudioStreamPlayer3D = null
+var _collider_count: int = 0
+
+
+static func resolve_station_id(id_or_path: String) -> String:
+	var clean := id_or_path.strip_edges()
+	if STATION_SPECS.has(clean):
+		return clean
+	var stem := clean.get_file().get_basename()
+	if STATION_SPECS.has(stem):
+		return stem
+	for k_v: Variant in STATION_SPECS.keys():
+		var k := str(k_v)
+		if str((STATION_SPECS[k] as Dictionary).get("glb_path", "")) == clean:
+			return k
+	return clean
+
+
+static func make(p_station_id: String, xform: Transform3D = Transform3D.IDENTITY) -> Node3D:
+	var rig := new()
+	rig.transform = xform
+	rig.setup(p_station_id)
+	return rig
+
+
+static func clear_cache() -> void:
+	for k_v: Variant in _proto_cache.keys():
+		var n: Variant = _proto_cache[k_v]
+		if n is Node and is_instance_valid(n):
+			(n as Node).free()
+	_proto_cache.clear()
+	_wav_cache.clear()
+
+
+func setup(p_station_id: String) -> bool:
+	station_id = resolve_station_id(p_station_id)
+	if not STATION_SPECS.has(station_id):
+		push_warning("KratorHeroStationRig: unknown station_id '%s'" % p_station_id)
+		return false
+	spec = (STATION_SPECS[station_id] as Dictionary).duplicate(true)
+	name = "Station_" + station_id
+	title = str(spec.get("title", station_id))
+	prompt = str(spec.get("prompt", "Operate Station"))
+	lore = str(spec.get("lore", ""))
+	npc_clip = str(spec.get("npc_clip", "crank_windlass"))
+	npc_prop = str(spec.get("npc_prop", ""))
+	operator_offset = spec.get("operator_offset", Vector3(0.0, 0.0, 1.25)) as Vector3
+	operator_yaw = float(spec.get("operator_yaw", PI))
+
+	for ch: Node in get_children():
+		remove_child(ch)
+		ch.free()
+	_pivots.clear()
+	_lights.clear()
+	_anim_player = null
+	_idle_clip = ""
+	_active_clip = ""
+	_playing_active = false
+	_collider_count = 0
+
+	var piece_rec := {
+		"id": station_id,
+		"name": title,
+		"key": station_id,
+		"family": "Hero Station Rig",
+		"culture": str(spec.get("culture", "")),
+	}
+	set_meta("krator_piece_record", piece_rec)
+	set_meta("krator_station_rig", self)
+
+	var glb_path := str(spec.get("glb_path", ""))
+	var inst := _instantiate_cached_glb(glb_path)
+	if inst == null:
+		return false
+	inst.name = "ModelRoot"
+	add_child(inst)
+
+	# Ensure any remaining or freshly cloned collider meshes are converted and tagged with live `self` metadata
+	_convert_colliders_and_tag(inst, piece_rec)
+	_upgrade_emissive_sockets(inst)
+	_bind_animation_or_pivots(inst)
+	_setup_audio_player(str(spec.get("audio_kind", "winch")))
+	return true
+
+
+static func _instantiate_cached_glb(glb_path: String) -> Node3D:
+	if glb_path == "" or not FileAccess.file_exists(glb_path) or KratorGalleryNav.is_lfs_pointer(glb_path):
+		return null
+	if not _proto_cache.has(glb_path) or not is_instance_valid(_proto_cache[glb_path]):
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		var abs_p := ProjectSettings.globalize_path(glb_path)
+		if doc.append_from_file(abs_p, state) != OK:
+			return null
+		var proto := doc.generate_scene(state) as Node3D
+		if proto == null:
+			return null
+		_preconvert_proto_colliders(proto)
+		_configure_proto_anim_loops(proto)
+		_proto_cache[glb_path] = proto
+	var cached := _proto_cache[glb_path] as Node3D
+	return cached.duplicate() as Node3D
+
+
+static func _accum_local_transform(ancestor: Node3D, leaf: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var cur: Node = leaf
+	while cur != null and cur != ancestor:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
+static func _is_collider_node_name(nm: String) -> bool:
+	var low := nm.to_lower()
+	return low.ends_with("-convcolonly") or low.contains("collider")
+
+
+static func _preconvert_proto_colliders(proto: Node3D) -> void:
+	var to_convert: Array[MeshInstance3D] = []
+	if proto is MeshInstance3D and _is_collider_node_name(proto.name):
+		to_convert.append(proto as MeshInstance3D)
+	for n: Node in proto.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi != null and _is_collider_node_name(mi.name):
+			to_convert.append(mi)
+	var idx := 0
+	for mi: MeshInstance3D in to_convert:
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var shape := mi.mesh.create_convex_shape()
+			if shape != null:
+				var sb := StaticBody3D.new()
+				sb.name = "StationCollider_%d" % idx
+				sb.transform = _accum_local_transform(proto, mi)
+				var cs := CollisionShape3D.new()
+				cs.name = "Shape"
+				cs.shape = shape
+				sb.add_child(cs)
+				proto.add_child(sb)
+				idx += 1
+		if mi.get_parent() != null:
+			mi.get_parent().remove_child(mi)
+		mi.free()
+
+
+static func _pick_idle_and_active_clips(names: PackedStringArray) -> Dictionary:
+	if names.is_empty():
+		return {"idle": "", "active": ""}
+	var idle_c := ""
+	# Priority 1: explicit resting state tokens (handles pairs where active clip also ends with `_loop`)
+	var pri_tokens := ["idle", "settle", "drop_lock", "seal_hidden", "lower_ladder", "standby", "wind_sway"]
+	for nm: String in names:
+		var low := nm.to_lower()
+		for tok: String in pri_tokens:
+			if low.contains(tok):
+				idle_c = nm
+				break
+		if idle_c != "":
+			break
+	# Priority 2: any `_loop` / `loop` clip
+	if idle_c == "":
+		for nm: String in names:
+			if nm.to_lower().contains("loop"):
+				idle_c = nm
+				break
+	# Fallback: index 0
+	if idle_c == "":
+		idle_c = names[0]
+
+	var active_c := ""
+	for nm: String in names:
+		if nm != idle_c:
+			active_c = nm
+			break
+	if active_c == "":
+		active_c = idle_c
+	return {"idle": idle_c, "active": active_c}
+
+
+static func _configure_proto_anim_loops(proto: Node3D) -> void:
+	var ap := proto.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap == null:
+		for n: Node in proto.find_children("*", "AnimationPlayer", true, false):
+			ap = n as AnimationPlayer
+			break
+	if ap == null:
+		return
+	var names := ap.get_animation_list()
+	var picked := _pick_idle_and_active_clips(names)
+	var idle_nm := str(picked["idle"])
+	var active_nm := str(picked["active"])
+	if idle_nm != "" and ap.has_animation(idle_nm):
+		var a_idle := ap.get_animation(idle_nm)
+		if a_idle != null:
+			a_idle.loop_mode = Animation.LOOP_LINEAR
+	if active_nm != "" and active_nm != idle_nm and ap.has_animation(active_nm):
+		var a_act := ap.get_animation(active_nm)
+		if a_act != null:
+			a_act.loop_mode = Animation.LOOP_LINEAR if active_nm.to_lower().ends_with("_loop") else Animation.LOOP_NONE
+
+
+func _convert_colliders_and_tag(inst: Node3D, piece_rec: Dictionary) -> void:
+	# Defensive sweep in case any collider MeshInstance3D survived or was nested dynamically
+	var stray: Array[MeshInstance3D] = []
+	for n: Node in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi != null and _is_collider_node_name(mi.name):
+			stray.append(mi)
+	for mi: MeshInstance3D in stray:
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var shape := mi.mesh.create_convex_shape()
+			if shape != null:
+				var sb := StaticBody3D.new()
+				sb.name = "StationCollider_Dyn"
+				sb.transform = inst.transform * _accum_local_transform(inst, mi)
+				var cs := CollisionShape3D.new()
+				cs.shape = shape
+				sb.add_child(cs)
+				add_child(sb)
+		if mi.get_parent() != null:
+			mi.get_parent().remove_child(mi)
+		mi.free()
+
+	inst.set_meta("krator_piece_record", piece_rec)
+	inst.set_meta("krator_station_rig", self)
+	for n: Node in inst.find_children("*", "Node3D", true, false):
+		n.set_meta("krator_piece_record", piece_rec)
+		if n is StaticBody3D:
+			n.set_meta("krator_station_rig", self)
+			_collider_count += 1
+	for ch: Node in get_children():
+		if ch is StaticBody3D:
+			ch.set_meta("krator_piece_record", piece_rec)
+			ch.set_meta("krator_station_rig", self)
+			_collider_count += 1
+
+
+func _upgrade_emissive_sockets(inst: Node3D) -> void:
+	for n: Node in inst.find_children("*", "Node3D", true, false):
+		var n3 := n as Node3D
+		if n3 == null:
+			continue
+		var nm := n3.name
+		var low := nm.to_lower()
+		if nm == "BeamOriginMarker":
+			var sp := SpotLight3D.new()
+			sp.name = "StationSearchlight"
+			sp.light_color = Color(1.0, 0.90, 0.66)
+			sp.light_energy = 2.4
+			sp.spot_range = 16.0
+			sp.spot_angle = 22.0
+			sp.shadow_enabled = false
+			n3.add_child(sp)
+			_lights.append({"light": sp, "base_energy": 2.4})
+		elif nm == "Socket_BlueFlame" or low.contains("blueflame"):
+			var om := OmniLight3D.new()
+			om.name = "StationBlueFlameLight"
+			om.light_color = Color(0.30, 0.78, 1.0)
+			om.light_energy = 1.65
+			om.omni_range = 5.5
+			om.shadow_enabled = false
+			n3.add_child(om)
+			_lights.append({"light": om, "base_energy": 1.65})
+		elif nm == "Pivot_TealLightPane":
+			var om_t := OmniLight3D.new()
+			om_t.name = "StationTealOracleLight"
+			om_t.light_color = Color(0.20, 0.94, 0.82)
+			om_t.light_energy = 1.75
+			om_t.omni_range = 6.5
+			om_t.shadow_enabled = false
+			n3.add_child(om_t)
+			_lights.append({"light": om_t, "base_energy": 1.75})
+		elif nm == "Pivot_GodLightLens":
+			var om_g := OmniLight3D.new()
+			om_g.name = "StationGodLight"
+			om_g.light_color = Color(1.0, 0.85, 0.44)
+			om_g.light_energy = 1.95
+			om_g.omni_range = 7.5
+			om_g.shadow_enabled = false
+			n3.add_child(om_g)
+			_lights.append({"light": om_g, "base_energy": 1.95})
+		elif nm == "Socket_EmberGlow" or (low.begins_with("socket_") and (low.contains("glow") or low.contains("flame"))):
+			var om_e := OmniLight3D.new()
+			om_e.name = "StationEmberLight"
+			om_e.light_color = Color(1.0, 0.54, 0.20)
+			om_e.light_energy = 1.80
+			om_e.omni_range = 6.0
+			om_e.shadow_enabled = false
+			n3.add_child(om_e)
+			_lights.append({"light": om_e, "base_energy": 1.80})
+
+
+func _bind_animation_or_pivots(inst: Node3D) -> void:
+	for n: Node in inst.find_children("*", "AnimationPlayer", true, false):
+		var ap := n as AnimationPlayer
+		if ap != null and ap.get_animation_list().size() > 0:
+			_anim_player = ap
+			break
+
+	if _anim_player != null:
+		var picked := _pick_idle_and_active_clips(_anim_player.get_animation_list())
+		_idle_clip = str(picked["idle"])
+		_active_clip = str(picked["active"])
+		if _idle_clip != "":
+			_anim_player.play(_idle_clip)
+			_playing_active = false
+		return
+
+	# Family B (`anims == []`): discover all `Pivot_*` / `*Pivot` descendants
+	var p_idx := 0
+	for n: Node in inst.find_children("*", "Node3D", true, false):
+		var n3 := n as Node3D
+		if n3 == null:
+			continue
+		var nm := n3.name
+		if nm.begins_with("Pivot_") or nm.ends_with("Pivot"):
+			var mode := _classify_pivot_mode(nm)
+			var stamp_i := p_idx
+			if nm.begins_with("Pivot_Stamp_"):
+				stamp_i = int(nm.trim_prefix("Pivot_Stamp_"))
+			_pivots.append({
+				"node": n3,
+				"name": nm,
+				"base_pos": n3.position,
+				"base_rot": n3.rotation,
+				"mode": mode,
+				"idx": stamp_i,
+			})
+			p_idx += 1
+
+
+static func _classify_pivot_mode(nm: String) -> String:
+	var low := nm.to_lower()
+	if low.begins_with("pivot_stamp_"):
+		return "cam_stamp"
+	if low.contains("flybar") or low.contains("pullbar") or low.contains("capstanbar"):
+		return "whip_bar_y"
+	if low.contains("wheelshaft") or low.contains("globe") or low.contains("drawbarsweep") or low.contains("crowngear") or low.contains("vernier"):
+		return "spin_y"
+	if low.contains("spindle") or low.contains("platenscrew"):
+		return "screw_press_y"
+	if low.contains("wheel") or low.contains("camshaft") or low.contains("flywheel") or low.contains("drum") or low.contains("pulley") or low.contains("caskshell") or low.contains("crank") or low.contains("shutterwinch") or low.contains("screwbarrel") or low.contains("corebarrel"):
+		return "spin_x"
+	if low.contains("striker") or low.contains("clapper"):
+		return "striker_x"
+	if low.contains("bellyoke"):
+		return "bell_yoke_x"
+	if low.contains("divercage") or low.contains("bosunchair") or low.contains("floatbucket") or low.contains("bucketrope") or low.contains("basaltslab") or low.contains("counterweightblock") or low.contains("pressurebell") or low.contains("pullrope") or low.contains("decksettle"):
+		return "hoist_y"
+	if low.contains("panpivot"):
+		return "scale_pan_y"
+	if low.contains("riflingcarriage") or low.contains("recoil"):
+		return "slide_z"
+	if low.contains("counterweightslide") or low.contains("hourjack"):
+		return "slide_x"
+	if low.contains("azimuth") or low.contains("turretyaw") or low.contains("jib") or low.contains("fireboxdoor") or low.contains("peatfiredoor"):
+		return "yaw_osc_y"
+	return "lever_osc_x"
+
+
+func _setup_audio_player(audio_kind: String) -> void:
+	_audio_player = AudioStreamPlayer3D.new()
+	_audio_player.name = "StationAudio"
+	_audio_player.unit_size = 6.0
+	_audio_player.max_distance = 32.0
+	_audio_player.stream = _get_or_build_chime_wav(audio_kind)
+	add_child(_audio_player)
+
+
+static func _get_or_build_chime_wav(audio_kind: String) -> AudioStreamWAV:
+	if _wav_cache.has(audio_kind):
+		return _wav_cache[audio_kind] as AudioStreamWAV
+	var mix_rate := 22050
+	var dur := 0.42
+	var samples := int(float(mix_rate) * dur)
+	var pcm := PackedByteArray()
+	pcm.resize(samples * 2)
+	var base_freq := 320.0
+	var overtone := 640.0
+	var decay := 7.5
+	match audio_kind:
+		"bell":
+			base_freq = 528.0
+			overtone = 792.0
+			decay = 5.2
+		"oracle":
+			base_freq = 396.0
+			overtone = 594.0
+			decay = 4.6
+		"press":
+			base_freq = 165.0
+			overtone = 330.0
+			decay = 11.0
+		"flame":
+			base_freq = 140.0
+			overtone = 210.0
+			decay = 8.0
+		"clock":
+			base_freq = 880.0
+			overtone = 1320.0
+			decay = 16.0
+		_:
+			base_freq = 240.0
+			overtone = 360.0
+			decay = 8.5
+	for i: int in range(samples):
+		var t := float(i) / float(mix_rate)
+		var env := exp(-t * decay) * minf(1.0, t * 120.0)
+		var sig := (sin(TAU * base_freq * t) * 0.68 + sin(TAU * overtone * t) * 0.32) * env * 0.35
+		var s16 := clampi(int(round(sig * 32767.0)), -32768, 32767)
+		pcm.encode_s16(i * 2, s16)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = mix_rate
+	wav.stereo = false
+	wav.data = pcm
+	_wav_cache[audio_kind] = wav
+	return wav
+
+
+func _process(dt: float) -> void:
+	step_station(dt)
+
+
+func step_station(dt: float) -> void:
+	if dt <= 0.0:
+		return
+	if active_pulse_rem > 0.0:
+		active_pulse_rem = maxf(0.0, active_pulse_rem - dt)
+	var is_active := occupied or active_pulse_rem > 0.0
+
+	# Modulate upgraded emissive sockets slightly during active operation
+	if not _lights.is_empty():
+		var flicker := 1.0 + (0.28 + 0.10 * sin(clock_sec * 9.5)) if is_active else (1.0 + 0.04 * sin(clock_sec * 3.1))
+		for le_v: Variant in _lights:
+			var le := le_v as Dictionary
+			var lgt := le["light"] as Light3D
+			if lgt != null and is_instance_valid(lgt):
+				lgt.light_energy = float(le["base_energy"]) * flicker
+
+	# Family A: Baked GLTF AnimationPlayer dual-clip state machine
+	if _anim_player != null:
+		clock_sec += dt
+		if is_active and _active_clip != "":
+			if not _playing_active:
+				_anim_player.play(_active_clip, 0.22)
+				_playing_active = true
+			elif not _anim_player.is_playing() and occupied:
+				# Re-trigger one-shot active cycle if an NPC continues working at the station
+				_anim_player.play(_active_clip, 0.22)
+		else:
+			if _playing_active:
+				if not _anim_player.is_playing() or active_pulse_rem <= 0.0:
+					if _idle_clip != "":
+						_anim_player.play(_idle_clip, 0.22)
+					_playing_active = false
+			elif _idle_clip != "" and not _anim_player.is_playing():
+				_anim_player.play(_idle_clip, 0.22)
+		return
+
+	# Family B: Procedural kinematic `Pivot_*` driver
+	var idle_rate := float(spec.get("ambient_idle", 0.25))
+	var speed_scale := 1.0 if is_active else idle_rate
+	clock_sec += dt * speed_scale
+	var activity_amp := 1.0 if is_active else clampf(idle_rate * 1.6, 0.0, 0.45)
+
+	for pv_v: Variant in _pivots:
+		var pv := pv_v as Dictionary
+		var n3 := pv["node"] as Node3D
+		if n3 == null or not is_instance_valid(n3):
+			continue
+		var bpos := pv["base_pos"] as Vector3
+		var brot := pv["base_rot"] as Vector3
+		var idx := int(pv["idx"])
+		var mode := str(pv["mode"])
+		var ph := clock_sec * 2.2 + float(idx) * 0.65
+		match mode:
+			"spin_y":
+				n3.rotation = Vector3(brot.x, wrapf(brot.y + clock_sec * 1.35, -PI, PI), brot.z)
+			"spin_x":
+				n3.rotation = Vector3(wrapf(brot.x + clock_sec * 1.85, -PI, PI), brot.y, brot.z)
+			"cam_stamp":
+				var lift := maxf(0.0, sin(clock_sec * 2.8 + float(idx) * PI * 0.5)) * 0.22 * activity_amp
+				n3.position = Vector3(bpos.x, bpos.y + lift, bpos.z)
+			"whip_bar_y":
+				var s_whip := sin(clock_sec * 2.4) * 1.35 * activity_amp
+				n3.rotation = Vector3(brot.x, brot.y + s_whip, brot.z)
+			"screw_press_y":
+				var cyc := sin(clock_sec * 2.4) * activity_amp
+				n3.rotation = Vector3(brot.x, brot.y + cyc * 1.6, brot.z)
+				n3.position = Vector3(bpos.x, bpos.y - maxf(0.0, cyc) * 0.09, bpos.z)
+			"striker_x":
+				var pulse := pow(maxf(0.0, sin(clock_sec * 1.35)), 8.0) * 0.42 * maxf(activity_amp, 0.35)
+				n3.rotation = Vector3(brot.x - pulse, brot.y, brot.z)
+			"bell_yoke_x":
+				n3.rotation = Vector3(brot.x + sin(clock_sec * 2.6) * 0.46 * activity_amp, brot.y, brot.z)
+			"hoist_y":
+				var travel := sin(clock_sec * 1.4 + float(idx) * 0.5) * 0.24 * activity_amp
+				n3.position = Vector3(bpos.x, bpos.y + travel, bpos.z)
+			"scale_pan_y":
+				var sgn := 1.0 if (idx % 2) == 0 else -1.0
+				n3.position = Vector3(bpos.x, bpos.y + sgn * sin(clock_sec * 1.9) * 0.045 * maxf(activity_amp, 0.35), bpos.z)
+			"slide_z":
+				var dz := sin(ph * 1.5) * 0.11 * activity_amp
+				n3.position = Vector3(bpos.x, bpos.y, bpos.z + dz)
+			"slide_x":
+				var dx := sin(ph * 1.1) * 0.14 * activity_amp
+				n3.position = Vector3(bpos.x + dx, bpos.y, bpos.z)
+			"yaw_osc_y":
+				n3.rotation = Vector3(brot.x, brot.y + sin(ph * 0.65) * 0.42 * maxf(activity_amp, 0.30), brot.z)
+			_:
+				n3.rotation = Vector3(brot.x + sin(ph) * 0.28 * activity_amp, brot.y, brot.z)
+
+
+func trigger_interaction(interact_hud: Node = null) -> Dictionary:
+	active_pulse_rem = 3.5
+	if _anim_player != null and _active_clip != "":
+		_anim_player.play(_active_clip, 0.22)
+		_playing_active = true
+	if _audio_player != null and is_instance_valid(_audio_player) and is_inside_tree():
+		if DisplayServer.get_name() != "headless":
+			_audio_player.play()
+	if interact_hud != null and interact_hud.has_method("show_toast"):
+		interact_hud.call("show_toast", title, lore, 5.0)
+	return {
+		"station_id": station_id,
+		"title": title,
+		"lore": lore,
+	}
+
+
+func get_operator_world_transform() -> Transform3D:
+	var base_xf := global_transform if is_inside_tree() else transform
+	return base_xf * Transform3D(Basis(Vector3.UP, operator_yaw), operator_offset)
+
+
+func get_collider_count() -> int:
+	return _collider_count
+
+
+static func resolve_world_key(world_id_or_path: String) -> String:
+	var s := world_id_or_path.strip_edges().to_lower().replace("\\", "/")
+	if s == "":
+		return ""
+	if WORLD_STATION_PLACEMENTS.has(s):
+		return s
+	if WORLD_KEY_ALIASES.has(s):
+		return str(WORLD_KEY_ALIASES[s])
+	if s.ends_with(".json") and s.contains("/"):
+		s = s.get_base_dir()
+	var leaf := s.get_file().get_basename()
+	if leaf.begins_with("world-"):
+		var stripped := leaf.trim_prefix("world-")
+		if WORLD_STATION_PLACEMENTS.has(stripped):
+			return stripped
+		if WORLD_KEY_ALIASES.has(stripped):
+			return str(WORLD_KEY_ALIASES[stripped])
+	if WORLD_STATION_PLACEMENTS.has(leaf):
+		return leaf
+	if WORLD_KEY_ALIASES.has(leaf):
+		return str(WORLD_KEY_ALIASES[leaf])
+	for k_v: Variant in WORLD_STATION_PLACEMENTS.keys():
+		var k := str(k_v)
+		if s.contains(k):
+			return k
+	for a_v: Variant in WORLD_KEY_ALIASES.keys():
+		var ak := str(a_v)
+		if s.contains(ak):
+			return str(WORLD_KEY_ALIASES[ak])
+	return leaf
+
+
+static func place_world_stations(world_root: Node3D, world_id_or_path: String, height_fn: Callable = Callable()) -> Array:
+	var wkey := resolve_world_key(world_id_or_path)
+	if not WORLD_STATION_PLACEMENTS.has(wkey):
+		return []
+	var stream_ref: Object = null
+	if world_root != null:
+		if world_root.has_method("local"):
+			stream_ref = world_root
+		elif world_root.get_parent() != null and world_root.get_parent().has_method("local"):
+			stream_ref = world_root.get_parent()
+	var entries: Array = WORLD_STATION_PLACEMENTS[wkey]
+	var spawned: Array = []
+	for p_v: Variant in entries:
+		if not (p_v is Dictionary):
+			continue
+		var p := p_v as Dictionary
+		var sid := str(p.get("station_id", ""))
+		if sid == "" or not STATION_SPECS.has(sid):
+			continue
+		var reg_pos := p.get("pos", Vector3.ZERO) as Vector3
+		var use_ty := bool(p.get("use_terrain_y", true))
+		var y_off := float(p.get("y_offset", 0.0))
+		if use_ty and height_fn.is_valid():
+			var h_val: Variant = height_fn.call(reg_pos.x, reg_pos.z)
+			if (h_val is float or h_val is int) and is_finite(float(h_val)):
+				reg_pos.y = float(h_val) + y_off
+		var yaw := float(p.get("yaw", 0.0))
+		var local_pos := (stream_ref.call("local", reg_pos.x, reg_pos.y, reg_pos.z) as Vector3) if stream_ref != null else reg_pos
+		var rig := make(sid, Transform3D(Basis(Vector3.UP, yaw), local_pos))
+		if rig == null:
+			continue
+		rig.set_meta("region_pos", reg_pos)
+		rig.set_meta("use_terrain_y", use_ty)
+		rig.set_meta("y_offset", y_off)
+		rig.set_meta("landmark", str(p.get("landmark", "")))
+		rig.set_meta("world_key", wkey)
+		if world_root != null:
+			world_root.add_child(rig)
+		spawned.append(rig)
+	return spawned
+
+
+static func sync_world_stations_to_stream(stations: Array, stream: Object, height_fn: Callable = Callable()) -> void:
+	if stream == null or not stream.has_method("local"):
+		return
+	for r_v: Variant in stations:
+		var rig := r_v as Node3D
+		if rig == null or not is_instance_valid(rig):
+			continue
+		var rp := rig.get_meta("region_pos", Vector3.ZERO) as Vector3
+		if bool(rig.get_meta("use_terrain_y", false)) and height_fn.is_valid():
+			var hv: Variant = height_fn.call(rp.x, rp.z)
+			if (hv is float or hv is int) and is_finite(float(hv)):
+				rp.y = float(hv) + float(rig.get_meta("y_offset", 0.0))
+				rig.set_meta("region_pos", rp)
+		rig.position = stream.call("local", rp.x, rp.y, rp.z) as Vector3
+
+
+static func find_nearest_interactable(stations: Array, viewer_pos: Vector3, max_dist: float = 4.2, forward_xz: Vector2 = Vector2.ZERO) -> Node3D:
+	var best: Node3D = null
+	var best_score := INF
+	for r_v: Variant in stations:
+		var rig := r_v as Node3D
+		if rig == null or not is_instance_valid(rig) or not rig.visible:
+			continue
+		var rpos := rig.global_position if rig.is_inside_tree() else rig.position
+		if absf(rpos.y - viewer_pos.y) > 3.2:
+			continue
+		var to_r := Vector2(rpos.x - viewer_pos.x, rpos.z - viewer_pos.z)
+		var d := to_r.length()
+		var cap := maxf(max_dist, float(rig.get("interaction_radius")) if "interaction_radius" in rig else 3.5)
+		if d > cap:
+			continue
+		var dot_f := (to_r / d).dot(forward_xz) if (d > 0.25 and forward_xz != Vector2.ZERO) else 1.0
+		if dot_f < -0.15 and d >= 1.85:
+			continue
+		var sc := d - 1.15 * maxf(0.0, dot_f)
+		if sc < best_score:
+			best_score = sc
+			best = rig
+	return best
+

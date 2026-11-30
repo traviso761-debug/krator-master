@@ -31,8 +31,8 @@ function tnBell(S){const C=TN_CUR,V=C.dress.valance,p=C.dress.pattern,F=tnFloorO
   valKey:V?'flag':C.coverKey,val:V?tnWorn(tnPick(V.cols,C.seed,7),C.wear):tnWorn(C.cover,'worn'),tassels:V?V.tassels:tnWorn(C.cover,'ragged'),
   poleCol:C.poleCol,guys:Math.round(r*3.2),doorW:S.door,floor:F.key,floorCol:F.col}));
  const A0=PI/2+g,A1=PI/2+TAU-g,wall=(u,v)=>{const a=lerp(A0,A1,u);return [Math.cos(a)*(r+.004),v*S.wall,Math.sin(a)*(r+.004)];};
- if(C.dress.band&&p==='border')psurf(C.dress.band,(u,v)=>tnLift(wall,u,lerp(.03,.24,v),.012),Math.round(r*10),1,null);
- tnPatches(wall,{});
+ if(C.dress.band&&p==='border'){const Sb=(u,v)=>tnLift(wall,u,lerp(.03,.24,v),.012,[0,0,0]);psurf(C.dress.band,Sb,Math.round(r*10),1,null,tnOutFlip(Sb,.5,.5,[0,0,0])?{flip:true}:undefined);}
+ tnPatches(wall,{out:[0,0,0]});
  tnPennant(.1,S.peak+.18,0);
  tnFlap(0,r+.01,0,S.door-.06,S.wall-.06,'bell');
  return {zf:r,door:{w:S.door,h:S.wall-.06}};}

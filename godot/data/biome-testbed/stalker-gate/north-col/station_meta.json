@@ -1,0 +1,58 @@
+{
+  "station": "north-col",
+  "source": "biomes/stalker-gate/PLAN.md (synthesized tectonic station)",
+  "box": [
+    -240.0,
+    -240.0,
+    240.0,
+    240.0
+  ],
+  "hero_view": {
+    "name": "Gate Tarn & Stalker Rampart",
+    "pos": [
+      -54.0,
+      2479.6,
+      72.0
+    ],
+    "target": [
+      34.0,
+      2462.5,
+      -16.0
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Gate Tarn & Stalker Rampart",
+      "pos": [
+        -54.0,
+        2479.6,
+        72.0
+      ],
+      "target": [
+        34.0,
+        2462.5,
+        -16.0
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "North Col Crest",
+      "pos": [
+        92.0,
+        2473.5,
+        -68.0
+      ],
+      "target": [
+        -20.0,
+        2464.9,
+        24.0
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-11-27"
+}

@@ -1,0 +1,70 @@
+{
+  "biome": "ebadlands",
+  "station": "montane",
+  "page": "biomes/ebadlands/dist/ebadlands-montane.html",
+  "box": [
+    -552,
+    -432,
+    -72,
+    48
+  ],
+  "hero_view": {
+    "name": "Ponderosa and aspen",
+    "pos": [
+      -333.14,
+      1176.26,
+      -196.94
+    ],
+    "target": [
+      -285.22,
+      1188.04,
+      -194.14
+    ],
+    "agl": 11.14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Ponderosa and aspen",
+      "pos": [
+        -333.14,
+        1176.26,
+        -196.94
+      ],
+      "target": [
+        -285.22,
+        1188.04,
+        -194.14
+      ],
+      "agl": 11.14,
+      "wet": false
+    },
+    {
+      "name": "Aspen grove",
+      "pos": [
+        -289.86,
+        1175.76,
+        -174.8
+      ],
+      "target": [
+        -310.13,
+        1181.87,
+        -183.37
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 26,
+    "instances": 57955,
+    "buckets": 7,
+    "triangles": 294093,
+    "materials": 27,
+    "textures": 23,
+    "records": 499,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

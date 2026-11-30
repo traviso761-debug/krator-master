@@ -35,7 +35,8 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
   const Ct=P.COURT,W=P.WARD,wardB=FOOT.filter((f,i)=>B[i].base==='ward');
   const arcWall=(x,z)=>{const dx=x-Ct.x,dz=z-Ct.z,r=Math.hypot(dx,dz);if(Math.abs(r-Ct.r)>1.6)return false;const a=Math.atan2(dz,dx);
    return Ct.arcs.some(([a0,a1])=>{let u=a;while(u<a0)u+=Math.PI*2;while(u>a0+Math.PI*2)u-=Math.PI*2;return u<=a1;});};
-  const free=(x,z)=>!wardB.some(f=>inFoot(f,x,z,1))&&!inTent(x,z)&&!Ct.pools.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.8)&&!arcWall(x,z);
+  const inChorten=(x,z)=>(P.CHORTENS||[]).some(c=>Math.abs(x-c.x)<3.8*c.s+.8&&Math.abs(z-c.z)<3.8*c.s+.8);
+  const free=(x,z)=>!wardB.some(f=>inFoot(f,x,z,1))&&!inTent(x,z)&&!inChorten(x,z)&&!Ct.pools.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.8)&&!arcWall(x,z);
   const I=Math.floor((W.x1-W.x0-8)/C),J=Math.floor((-12-(W.z0+6))/C),wid=(i,j)=>'w'+i+'_'+j,X=i=>W.x0+4+i*C,Z=j=>W.z0+6+j*C;
   for(let i=0;i<=I;i++)for(let j=0;j<=J;j++){const x=X(i),z=Z(j);if(free(x,z))node(wid(i,j),x,P.wardY(z),z,'ward');}
   const avenue=x=>x>P.AVENUE.x0&&x<P.AVENUE.x1;
@@ -56,6 +57,14 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
   edge(last,'top','landing',3);
   const LG=P.building('lower-gate');node('gate-front',LG.x,ROCKY,LG.z-LG.d/2-4,'rock');edge('top','gate-front','floor',4);
   node('gate-in',LG.x,ROCKY,LG.z,'door');edge('gate-front','gate-in','door',2);
+  // the outer rock terrace path round the west shoulder and south garden (reaching the Closed Ward, Specimen Hall, Meditation Cells and Rear Shrine)
+  {const rpts=[['rt-nw',-98,14],['rt-cw-turn',-100,45],['rt-cw',-130,45],['rt-sp-turn',-100,109],['rt-sp',-132,109],['rt-sw',-98,158],['rt-med',-70,175],['rt-s',0,160],['rt-shrine',47,161]];
+   rpts.forEach(([id,rx,rz])=>node(id,rx,ROCKY,rz,'rock'));
+   [['top','rt-nw'],['rt-nw','rt-cw-turn'],['rt-cw-turn','rt-cw'],['rt-cw-turn','rt-sp-turn'],['rt-sp-turn','rt-sp'],['rt-sp-turn','rt-sw'],['rt-sw','rt-med'],['rt-med','rt-s'],['rt-s','rt-shrine']].forEach(([a,b])=>edge(a,b,'floor',3));
+   // Closed Ward courtyard & upper gallery walk nodes so its ground and upper rooms join cleanly
+   const CW=P.building('closed-ward'),cdp=9,cx0=CW.x-CW.w/2+cdp,cx1=CW.x+CW.w/2-cdp,cz0=CW.z-CW.d/2+cdp,cz1=CW.z+CW.d/2-cdp;
+   let prevY=null;for(let x=cx0+3;x<=cx1-3;x+=6)for(let z=cz0+3;z<=cz1-3;z+=6){const id='cwy_'+Math.round(x)+'_'+Math.round(z);node(id,x,ROCKY,z,'rock');if(prevY)edge(prevY,id,'floor',3);prevY=id;}
+   if(prevY)edge('rt-cw',prevY,'door',2);}
   // the Debate Court's floor (the White Palace's court: open to the sky)
   const WP=P.building('white-palace'),K=WP.court,cid=(i,j)=>'c'+i+'_'+j,ci=Math.floor((K.x1-K.x0-4)/C),cj=Math.floor((K.z1-K.z0-4)/C);
   const rockB=FOOT.filter((f,i)=>B[i].base==='rock'&&B[i].id!=='white-palace');   // the halls that stand into the court (the Assembly's drum)
@@ -105,7 +114,8 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
   const climb=(a,b)=>{const F=a.flight;if(!F||F.to!==b.id||!byId[rid(b)]){edge(rid(a),rid(b),'stair',2);return;}
    const f0=mk('S:'+a.id+'#foot',F.a[0],a.y,F.a[1],'aisle',a.building),f1=mk('S:'+a.id+'#head',F.b[0],a.y+F.rise,F.b[1],'aisle',a.building);
    edge(rid(a),f0,'floor',2);edge(f0,f1,'stair',2);edge(f1,rid(b),'floor',2);};
-  stairs.forEach(a=>{for(const dk of [1,-1]){const k=a.storey+dk,on=rooms.filter(b=>b.building===a.building&&b.storey===k&&meets(a,b));
+  stairs.forEach(a=>{const stepU=a.h>6.5?2:1;for(const dk of [stepU,-1,-2]){const k=a.storey+dk,on=rooms.filter(b=>b.building===a.building&&b.storey===k&&meets(a,b));
+    if(dk===-2&&on.every(q=>q.h<=6.5))continue;
     const b=on.find(q=>q.stair)||(dk<0&&stairs.some(q=>q.building===a.building&&q.storey===k)?null:on[0]);if(!b)continue;
     if(dk>0)climb(a,b);else if(!(b.flight&&b.flight.to===a.id))edge(rid(a),rid(b),'stair',2);}});   // (down a flight: the room under's climb)
   // the room a door opens into from outside its own: the room a metre past its threshold, on the side the door is on

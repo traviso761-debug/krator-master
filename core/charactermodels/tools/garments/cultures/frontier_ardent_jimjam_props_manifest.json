@@ -1,0 +1,1510 @@
+{
+  "props": [
+    {
+      "id": "jj_palm_pothi_bundle",
+      "label": "Jamtokku Rosewood-Clamped Palm-Leaf Pothi Manuscript & Iron Stylus",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/jj_palm_pothi_bundle.glb",
+      "grip": "flat",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "slots": {
+        "Slot_Stylus_0": "jj_iron_stylus"
+      }
+    },
+    {
+      "id": "jj_iron_stylus",
+      "label": "Jamtokku Forged Steel & Three-Wheel Brass Palm-Leaf Stylus",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/jj_iron_stylus.glb",
+      "grip": "pinch",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "jj_three_wheel_escapement",
+      "label": "School of the Thirteen-Wheel Interlocking Brass Escapement & Caliper",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/jj_three_wheel_escapement.glb",
+      "grip": "fist",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "jj_emerald_collimator_loupe",
+      "label": "School of the Eye Brass & Cempu-Emerald Binary-Star Collimator Loupe",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/jj_emerald_collimator_loupe.glb",
+      "grip": "wide",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "jj_new_fire_lotus_torch",
+      "label": "Jamtokku Fluted Brass Whorl-Olive & Double-Dark Ember Cage Torch",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/jj_new_fire_lotus_torch.glb",
+      "grip": "fist",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "jj_sibyl_alabaster_censer",
+      "label": "Ruby Zenana Pierced Vellai-Kal Alabaster Dream-Censer",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/jj_sibyl_alabaster_censer.glb",
+      "grip": "fist",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "jj_raja_concordance_sceptre",
+      "label": "Raja of Concordance Gold & Cut-Marble Three-Wheel Gnomon Sceptre",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/jj_raja_concordance_sceptre.glb",
+      "grip": "fist",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "jj_kulam_lotus_hook",
+      "label": "Kulam Step-Tank Bronze Lotus-Harvesting Pole & Rhizome",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/jj_kulam_lotus_hook.glb",
+      "grip": "wide",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "support": [
+        0.0,
+        -0.32,
+        0.0,
+        0.0,
+        0.42,
+        0.0
+      ],
+      "slots": {
+        "Slot_Harvest_0": "jj_lotus_rhizome"
+      }
+    },
+    {
+      "id": "jj_kalamkari_dye_tray",
+      "label": "Jamtokku Teak Mordant Tray with Lotus Woodblock & Sunboll Swatch",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/jj_kalamkari_dye_tray.glb",
+      "grip": "flat",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "carry": [
+        -0.14,
+        0.02,
+        0.28
+      ],
+      "slots": {
+        "Slot_Block_0": "carved_lotus_stamp",
+        "Slot_Cloth_0": "sunboll_swatch"
+      }
+    },
+    {
+      "id": "jj_clinker_brick_mould",
+      "label": "Jamtokku Iron-Strapped Double Silt-Brick Mould & Stamped Brick",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/jj_clinker_brick_mould.glb",
+      "grip": "wide",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "slots": {
+        "Slot_Brick_0": "red_silt_brick"
+      }
+    },
+    {
+      "id": "jj_banana_leaf_rice_thali",
+      "label": "Lowland Jamtokku Banana-Leaf Meal of Bamboo-Rice, Lotus Curry & Ironplum",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/jj_banana_leaf_rice_thali.glb",
+      "grip": "flat",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "carry": [
+        -0.14,
+        0.02,
+        0.26
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      }
+    },
+    {
+      "id": "jj_palm_arrack_gourd",
+      "label": "Lowland Jamtokku Glazed Terracotta & Brass Spiced Arrack Vessel",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/jj_palm_arrack_gourd.glb",
+      "grip": "wide",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Schools & Lowland Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.0,
+        0.08,
+        0.04
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "msh_clan_cindzal_dagger",
+      "label": "Ardent Tolbooth First-Blood Stag-Antler & Bronze Cindzal Dagger",
+      "hand": "R",
+      "kind": "dagger",
+      "glb": "pieces/props/msh_clan_cindzal_dagger.glb",
+      "grip": "fist",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "blade": [
+        0.07,
+        0.39
+      ]
+    },
+    {
+      "id": "msh_clan_bronze_buckler",
+      "label": "Nine-Clan Bossed Cast Bell-Bronze Urnes Target-Buckler",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_clan_bronze_buckler.glb",
+      "grip": "fist",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_clan_jarl_broadsword",
+      "label": "Nine-Clan Jarl Cast-Bronze Basket-Hilted Highland Broadsword",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/msh_clan_jarl_broadsword.glb",
+      "grip": "fist",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "blade": [
+        0.09,
+        0.9
+      ],
+      "support": [
+        0.0,
+        -0.09,
+        0.0,
+        0.0,
+        -0.09,
+        0.0
+      ]
+    },
+    {
+      "id": "ard_lawspeaker_oath_gavel",
+      "label": "Clanthing Lawspeaker Bell-Bronze Oath-Anvil Gavel & Antler Rune-Wand",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/ard_lawspeaker_oath_gavel.glb",
+      "grip": "fist",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "ard_skald_clarsach_harp",
+      "label": "Free-Clan Wire-Strung Pinewood & Bell-Bronze Skald Clarsach Harp",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/ard_skald_clarsach_harp.glb",
+      "grip": "wide",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "ard_bellfounder_crucible",
+      "label": "Kopparberg Iron-Shanked Molten Tin-Bronze Crucible & Bell-Slug",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/ard_bellfounder_crucible.glb",
+      "grip": "wide",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "slots": {
+        "Slot_Ingot_0": "bronze_bell_slug"
+      }
+    },
+    {
+      "id": "ard_peat_flachter_spade",
+      "label": "Ardent Crofter Winged Turf-Cutting Flachter Spade & Heather Peat Brick",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/ard_peat_flachter_spade.glb",
+      "grip": "wide",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "support": [
+        0.0,
+        -0.36,
+        0.0,
+        0.0,
+        0.36,
+        0.0
+      ],
+      "slots": {
+        "Slot_Peat_0": "heather_peat_brick"
+      }
+    },
+    {
+      "id": "ard_drover_pike_goad",
+      "label": "Koppardal & Jarnhold Cast-Bronze Timber-Pike & Drover Lash",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/ard_drover_pike_goad.glb",
+      "grip": "wide",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "support": [
+        0.0,
+        -0.35,
+        0.0,
+        0.0,
+        0.55,
+        0.0
+      ]
+    },
+    {
+      "id": "ard_excise_valinch_thief",
+      "label": "Ardent Hammered-Copper Whisky Cask Valinch & Brass Proof-Hydrometer",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/ard_excise_valinch_thief.glb",
+      "grip": "pinch",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "ard_cooper_croze_and_hoop",
+      "label": "Ardent Oak Stave-Plane Croze & Riveted Tin-Bronze Hogshead Hoop",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/ard_cooper_croze_and_hoop.glb",
+      "grip": "fist",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "ard_bronze_whisky_quaich",
+      "label": "Ardent Two-Lugged Cast Tin-Bronze Hearth-Peat Whisky Quaich",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/ard_bronze_whisky_quaich.glb",
+      "grip": "flat",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.0,
+        0.04,
+        0.05
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "ard_kantsi_feast_horn",
+      "label": "Ardent Marani Nielloed Bell-Bronze & Ram-Horn Supra Kantsi",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/ard_kantsi_feast_horn.glb",
+      "grip": "fist",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.0,
+        0.11,
+        0.06
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "ard_frostoat_bannock_cheese",
+      "label": "Ardent Griddle-Toasted Frostoat Quarter-Bannock & Smoked Koliba Cheese",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/ard_frostoat_bannock_cheese.glb",
+      "grip": "flat",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Ardent Cast-Bronze Panoply",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      }
+    },
+    {
+      "id": "dil_aidol_caliper_lockplate",
+      "label": "Aidol Gunsmith Republican Lockplate & Brass Vernier Gauge",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/dil_aidol_caliper_lockplate.glb",
+      "grip": "flat",
+      "people": "izani",
+      "culture_label": "Iziz & Regional Marches",
+      "subset": "Dilihan & Cut Border Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "slots": {
+        "Slot_Part_0": "aidol_lock_sear"
+      }
+    },
+    {
+      "id": "dil_zeer_porous_cooler_jar",
+      "label": "Dilihan Wet-Linen Wrapped Evaporative Zeer Water Jar",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/dil_zeer_porous_cooler_jar.glb",
+      "grip": "wide",
+      "people": "izani",
+      "culture_label": "Iziz & Regional Marches",
+      "subset": "Dilihan & Cut Border Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.046,
+        0.125,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "cut_measure_melon_half",
+      "label": "The Cut Seal-Stamped Quantized Measure-Melon Half",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/cut_measure_melon_half.glb",
+      "grip": "wide",
+      "people": "izani",
+      "culture_label": "Iziz & Regional Marches",
+      "subset": "Dilihan & Cut Border Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      }
+    },
+    {
+      "id": "cut_circle_lichen_scraper",
+      "label": "Cut Tin-Bronze Mirror-Rock Chisel & Circlelichen Harvester Pouch",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/cut_circle_lichen_scraper.glb",
+      "grip": "fist",
+      "people": "geomancers",
+      "culture_label": "Geomancers",
+      "subset": "Dilihan & Cut Border Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "cut_hyperbamboo_billhook",
+      "label": "The Cut Bronze-Socketed Kolkrika-Steel Hyperbamboo Billhook",
+      "hand": "R",
+      "kind": "axe",
+      "glb": "pieces/props/cut_hyperbamboo_billhook.glb",
+      "grip": "fist",
+      "people": "rustic_clansmen",
+      "culture_label": "Free Clans & Ardent",
+      "subset": "Dilihan & Cut Border Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "blade": [
+        0.2,
+        0.58
+      ],
+      "support": [
+        0.0,
+        -0.12,
+        0.0,
+        0.0,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "id": "clan_turned_bronze_disc",
+      "label": "MC-06 / BF-04 Reversible Cast-Bronze Company & Turned-Disc Medallion",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/clan_turned_bronze_disc.glb",
+      "grip": "wide",
+      "people": "bandits",
+      "culture_label": "Outlaws & Bandits",
+      "subset": "Dilihan & Cut Border Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "msh_scyvoi_fire_lance_hook",
+      "label": "Scyvoi Bone-and-Iron Salamander-Rider Fire-Fruit Goad-Lance",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_scyvoi_fire_lance_hook.glb",
+      "grip": "fist",
+      "people": "voth_arcologies",
+      "culture_label": "Voth & Scyvoi Border",
+      "subset": "Dilihan & Cut Border Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "blade": [
+        1.14,
+        1.48
+      ],
+      "support": [
+        0.0,
+        0.26,
+        0.0,
+        0.0,
+        0.68,
+        0.0
+      ]
+    },
+    {
+      "id": "scyvoi_kumis_horn_flask",
+      "label": "Scyvoi Brass-Mounted Tamga-Branded Kumis Horn Flask",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/scyvoi_kumis_horn_flask.glb",
+      "grip": "wide",
+      "people": "voth_arcologies",
+      "culture_label": "Voth & Scyvoi Border",
+      "subset": "Dilihan & Cut Border Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.0,
+        0.1,
+        0.04
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "car_two_horns_split_tally",
+      "label": "Brotherhood of the Two Horns Notched Juniper Split-Tally & Ibex Whistle",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/car_two_horns_split_tally.glb",
+      "grip": "flat",
+      "people": "catch_twins_caravaneers",
+      "culture_label": "Catch & Twins Caravaneers",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "slots": {
+        "Slot_Half_0": "tally_counterfoil"
+      }
+    },
+    {
+      "id": "car_lung_salt_chunk",
+      "label": "White Gills Translucent Brucite Lag-Solt (Lung-Salt) Hypoxia Crystal",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/car_lung_salt_chunk.glb",
+      "grip": "wide",
+      "people": "catch_twins_caravaneers",
+      "culture_label": "Catch & Twins Caravaneers",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      }
+    },
+    {
+      "id": "hist_gills_brucite_corer",
+      "label": "Order of Historians Tubular Brass Brucite Corer & Thin-Yir Core",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/hist_gills_brucite_corer.glb",
+      "grip": "fist",
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "support": [
+        0.0,
+        0.14,
+        0.0,
+        0.0,
+        0.34,
+        0.0
+      ],
+      "slots": {
+        "Slot_Core_0": "brucite_thin_year_core"
+      }
+    },
+    {
+      "id": "car_bore_diver_lamp_hook",
+      "label": "Stair Bore-Diver Ancient Cold-Cell Glow-Cage & Insulated Pry-Hook",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/car_bore_diver_lamp_hook.glb",
+      "grip": "fist",
+      "people": "catch_twins_caravaneers",
+      "culture_label": "Catch & Twins Caravaneers",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "dasri_halite_adze",
+      "label": "Solta & Jabal Rawhide-Lashed Salt-Crust Quarrying Adze",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/dasri_halite_adze.glb",
+      "grip": "fist",
+      "people": "dasri",
+      "culture_label": "Dasri",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "blade": [
+        0.32,
+        0.44
+      ]
+    },
+    {
+      "id": "dasri_halite_slab",
+      "label": "Train of Jabal Corded Pink-White Crystalline Solta Halite Slab",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/dasri_halite_slab.glb",
+      "grip": "wide",
+      "people": "dasri",
+      "culture_label": "Dasri",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "dasri_mantis_resin_knife",
+      "label": "Mantis Minqab Horn-Hilted Dragon-Blood & Frankincense Bark-Scraper",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/dasri_mantis_resin_knife.glb",
+      "grip": "fist",
+      "people": "dasri",
+      "culture_label": "Dasri",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "blade": [
+        0.07,
+        0.24
+      ]
+    },
+    {
+      "id": "dasri_resin_tear_basket",
+      "label": "Mantis Coiled Palm Basket of Crimson Dragon-Blood & Frankincense Tears",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/dasri_resin_tear_basket.glb",
+      "grip": "wide",
+      "people": "dasri",
+      "culture_label": "Dasri",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "slots": {
+        "Slot_Resin_0": "dragons_blood_tears"
+      }
+    },
+    {
+      "id": "dasri_qishr_jebena_pot",
+      "label": "Jabal Hammered Tinned-Copper & Brass Spiced Qishr Coffee Ewer",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/dasri_qishr_jebena_pot.glb",
+      "grip": "fist",
+      "people": "dasri",
+      "culture_label": "Dasri",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "dasri_qishr_cup",
+      "label": "Jabal Carved Gypsum-Alabaster Cup of Spiced Ginger Qishr",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/dasri_qishr_cup.glb",
+      "grip": "flat",
+      "people": "dasri",
+      "culture_label": "Dasri",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.036,
+        0.05,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "dasri_agave_mezcal_flask",
+      "label": "Jabal & Arfwai Rawhide-Laced Copper & Clay Agave Mezcal Flask",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/dasri_agave_mezcal_flask.glb",
+      "grip": "wide",
+      "people": "dasri",
+      "culture_label": "Dasri",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.038,
+        0.092,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "bowl_brinelamp_gourd",
+      "label": "Bowl Salt-Crusted Calabash Canteen of Brinelamp Leaf Bitters",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/bowl_brinelamp_gourd.glb",
+      "grip": "wide",
+      "people": "izani",
+      "culture_label": "Iziz & Regional Marches",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.04,
+        0.095,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "geo_seismic_blasting_charge",
+      "label": "Geomancer Bundled Fireclay-Sulfur Anti-Stalker Petard & Brass Plunger",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/geo_seismic_blasting_charge.glb",
+      "grip": "wide",
+      "people": "catch_twins_caravaneers",
+      "culture_label": "Catch & Twins Caravaneers",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "bdt_tin_skull_wax_pot",
+      "label": "BF-07 Tin-Skulls Machine-Wax Tin & Riveted Stalker Faceplate Trophy",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/bdt_tin_skull_wax_pot.glb",
+      "grip": "wide",
+      "people": "bandits",
+      "culture_label": "Outlaws & Bandits",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "msh_stalker_salvaged_hook_blade",
+      "label": "White-Blade Watch Hafted Stalker White-Enamel & Cyan Hook-Blade",
+      "hand": "R",
+      "kind": "scimitar",
+      "glb": "pieces/props/msh_stalker_salvaged_hook_blade.glb",
+      "grip": "fist",
+      "people": "yuni",
+      "culture_label": "Yuni & Relics",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "blade": [
+        0.09,
+        0.78
+      ]
+    },
+    {
+      "id": "yuni_ranger_stencil_tally",
+      "label": "Yuni Kept-Wayhouse Zinc Stencil-Plate, Ochre Brush & Tank Dip-Gauge",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/yuni_ranger_stencil_tally.glb",
+      "grip": "flat",
+      "people": "yuni",
+      "culture_label": "Yuni & Relics",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bdt_naphtha_fire_pot",
+      "label": "BF-06 Glass-Eaters Cracked Fireclay Alembic Naphtha Grenade",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/bdt_naphtha_fire_pot.glb",
+      "grip": "wide",
+      "people": "bandits",
+      "culture_label": "Outlaws & Bandits",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "siphon_machine_wax_ingot",
+      "label": "Siphon Pits Stamped 4-kg Amber Machine-Wax Ingot Block",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/siphon_machine_wax_ingot.glb",
+      "grip": "wide",
+      "people": "geomancers",
+      "culture_label": "Geomancers",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam"
+    },
+    {
+      "id": "siphon_flensing_spade",
+      "label": "Pit-Head 04 Steel & Brass Woolly-Siphon Pelt Flensing Spade",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/siphon_flensing_spade.glb",
+      "grip": "wide",
+      "people": "hazmat_and_trades",
+      "culture_label": "Hazmat & Civic Trades",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "blade": [
+        0.34,
+        0.56
+      ],
+      "support": [
+        0.0,
+        -0.22,
+        0.0,
+        0.0,
+        0.26,
+        0.0
+      ]
+    },
+    {
+      "id": "siphon_roasted_maar_yam",
+      "label": "Slabfields & Ostrukh Fumewort-Wrapped Charred Purple Maar Yam",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/siphon_roasted_maar_yam.glb",
+      "grip": "wide",
+      "people": "geomancers",
+      "culture_label": "Geomancers",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      }
+    },
+    {
+      "id": "coy_turquoise_contour_tablet",
+      "label": "Coyote-Man Great Chasm Hum-Contour Stone Tablet & Turquoise Pouch",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/coy_turquoise_contour_tablet.glb",
+      "grip": "flat",
+      "people": "coyote_men",
+      "culture_label": "Coyote Men",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "geo_amethyst_geode_hammer",
+      "label": "Loom-Chasms Geomancer Steel Pick-Hammer & Split Amethyst Geode",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/geo_amethyst_geode_hammer.glb",
+      "grip": "fist",
+      "people": "geomancers",
+      "culture_label": "Geomancers",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "blade": [
+        0.22,
+        0.3
+      ]
+    },
+    {
+      "id": "yuni_billy_tea_tin",
+      "label": "Yuni Range Smoke-Blackened Campfire Billycan of Spiced Bush Tea",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/yuni_billy_tea_tin.glb",
+      "grip": "fist",
+      "people": "yuni",
+      "culture_label": "Yuni & Relics",
+      "subset": "Catch, Bowl & Stalker Frontier Props",
+      "src": "procedural_pbr_frontier_ardent_jimjam",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.056,
+        0.075,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    }
+  ],
+  "peoples_hold_updates": {
+    "jimjam": {
+      "peasant_lagoon": {
+        "R": "jj_kulam_lotus_hook",
+        "L": "jj_banana_leaf_rice_thali"
+      },
+      "lotus_gardener": {
+        "R": "jj_kulam_lotus_hook"
+      },
+      "lotus_weaver": {
+        "L": "jj_kalamkari_dye_tray"
+      },
+      "artisan_mason": {
+        "L": "jj_clinker_brick_mould"
+      },
+      "cempu_townsfolk": {
+        "R": "jj_palm_arrack_gourd",
+        "L": "jj_banana_leaf_rice_thali"
+      },
+      "spice_merchant": {
+        "R": "jj_palm_arrack_gourd",
+        "L": "abacus_ledger"
+      },
+      "almanac_factor": {
+        "R": "jj_iron_stylus",
+        "L": "abacus_ledger"
+      },
+      "court_trendsetter": {
+        "R": "jj_raja_concordance_sceptre"
+      },
+      "school_eye_optician": {
+        "R": "jj_emerald_collimator_loupe"
+      },
+      "school_wheel_horologer": {
+        "R": "jj_three_wheel_escapement",
+        "L": "jj_palm_pothi_bundle"
+      },
+      "oracle_attendant": {
+        "R": "jj_new_fire_lotus_torch"
+      },
+      "sibyl": {
+        "R": "jj_sibyl_alabaster_censer"
+      },
+      "skywatch_royal_eye": {
+        "R": "brass_spyglass"
+      },
+      "skywatch_ephemerist": {
+        "R": "brass_astrolabe",
+        "L": "jj_palm_pothi_bundle"
+      },
+      "skywatch_heliographer": {
+        "R": "jj_emerald_collimator_loupe",
+        "L": "abacus_ledger"
+      },
+      "astronomer_priest": {
+        "R": "jj_new_fire_lotus_torch",
+        "L": "jj_palm_pothi_bundle"
+      },
+      "visiting_monk_scholar": {
+        "R": "jj_iron_stylus",
+        "L": "jj_palm_pothi_bundle"
+      },
+      "grand_dream_sibyl": {
+        "R": "jj_sibyl_alabaster_censer",
+        "L": "jj_palm_pothi_bundle"
+      },
+      "raja_concordance": {
+        "R": "jj_raja_concordance_sceptre",
+        "L": "msh_jimjam_dhal_shield"
+      },
+      "cempu_villager": {
+        "L": "jj_banana_leaf_rice_thali"
+      }
+    },
+    "rustic_clansmen": {
+      "ardent_crofter": {
+        "R": "ard_peat_flachter_spade",
+        "L": "ard_frostoat_bannock_cheese"
+      },
+      "high_pass_drover": {
+        "R": "ard_drover_pike_goad"
+      },
+      "clan_bronzesmith": {
+        "R": "ard_bellfounder_crucible",
+        "L": "ard_cooper_croze_and_hoop"
+      },
+      "stave_skald_envoy": {
+        "R": "ard_kantsi_feast_horn",
+        "L": "ard_skald_clarsach_harp"
+      },
+      "clanthing_lawspeaker": {
+        "R": "ard_lawspeaker_oath_gavel",
+        "L": "clan_turned_bronze_disc"
+      },
+      "nine_clan_jarl": {
+        "R": "msh_clan_jarl_broadsword",
+        "L": "msh_clan_bronze_buckler"
+      },
+      "pc_torgo_couture": {
+        "R": "ard_excise_valinch_thief",
+        "L": "ard_cooper_croze_and_hoop"
+      }
+    },
+    "izani": {
+      "pyl_salvager": {
+        "R": "car_bore_diver_lamp_hook"
+      },
+      "pyl_conduit_warden": {
+        "R": "bowl_brinelamp_gourd",
+        "L": "dil_zeer_porous_cooler_jar"
+      },
+      "dil_almanac_factor": {
+        "R": "jj_iron_stylus",
+        "L": "jj_palm_pothi_bundle"
+      },
+      "dil_hykk_envoy": {
+        "L": "dil_zeer_porous_cooler_jar"
+      }
+    },
+    "dasri": {
+      "peasant": {
+        "R": "dasri_agave_mezcal_flask"
+      },
+      "town": {
+        "R": "dasri_qishr_jebena_pot",
+        "L": "dasri_qishr_cup"
+      },
+      "mezcal_distiller": {
+        "R": "dasri_agave_mezcal_flask"
+      },
+      "train_drover": {
+        "R": "dasri_halite_adze",
+        "L": "dasri_halite_slab"
+      },
+      "mantis_incense": {
+        "R": "dasri_mantis_resin_knife",
+        "L": "dasri_resin_tear_basket"
+      },
+      "walker": {
+        "R": "dasri_halite_adze",
+        "L": "dasri_halite_slab"
+      },
+      "oracle": {
+        "L": "dasri_resin_tear_basket"
+      },
+      "jabal_syndic": {
+        "R": "dasri_qishr_jebena_pot",
+        "L": "dasri_qishr_cup"
+      },
+      "patriarch": {
+        "R": "dasri_qishr_jebena_pot",
+        "L": "dasri_qishr_cup"
+      }
+    },
+    "catch_twins_caravaneers": {
+      "two_horns_guide": {
+        "L": "car_two_horns_split_tally"
+      },
+      "jabal_salt_syndic": {
+        "R": "dasri_qishr_jebena_pot",
+        "L": "dasri_halite_slab"
+      },
+      "jabal_camel_drover": {
+        "R": "dasri_halite_adze",
+        "L": "dasri_halite_slab"
+      },
+      "geo_convoy_blaster": {
+        "R": "geo_seismic_blasting_charge"
+      },
+      "stair_oasis_bailiff": {
+        "R": "dasri_qishr_jebena_pot",
+        "L": "dasri_qishr_cup"
+      },
+      "stair_bore_diver": {
+        "R": "car_bore_diver_lamp_hook"
+      },
+      "gills_salt_peddler": {
+        "L": "car_lung_salt_chunk"
+      }
+    },
+    "yuni": {
+      "peasant": {
+        "R": "yuni_billy_tea_tin"
+      },
+      "trade": {
+        "L": "yuni_ranger_stencil_tally"
+      },
+      "geomancer": {
+        "R": "geo_amethyst_geode_hammer"
+      },
+      "noble": {
+        "L": "dil_aidol_caliper_lockplate"
+      },
+      "emmo": {
+        "R": "jj_emerald_collimator_loupe"
+      },
+      "yuni_field_medic": {
+        "R": "msh_stalker_salvaged_hook_blade",
+        "L": "car_lung_salt_chunk"
+      },
+      "yuni_desert_elder": {
+        "R": "msh_stalker_salvaged_hook_blade",
+        "L": "yuni_ranger_stencil_tally"
+      }
+    },
+    "bandits": {
+      "db_matok_wrecker_boss": {
+        "R": "msh_stalker_salvaged_hook_blade",
+        "L": "bdt_tin_skull_wax_pot"
+      },
+      "ac_oasis_emir_renegade": {
+        "R": "bowl_brinelamp_gourd",
+        "L": "cut_measure_melon_half"
+      },
+      "ih_broken_stair_footpad": {
+        "R": "msh_clan_cindzal_dagger",
+        "L": "clan_turned_bronze_disc"
+      },
+      "ih_boiling_bay_wrecker": {
+        "R": "car_bore_diver_lamp_hook"
+      },
+      "hp_godsgate_toll_taker": {
+        "R": "msh_clan_cindzal_dagger",
+        "L": "car_lung_salt_chunk"
+      },
+      "bf_nazar_chainbreaker": {
+        "R": "cut_hyperbamboo_billhook"
+      },
+      "bf_retort_raider": {
+        "R": "bdt_naphtha_fire_pot"
+      },
+      "bf_fume_gang": {
+        "R": "siphon_flensing_spade",
+        "L": "bdt_tin_skull_wax_pot"
+      }
+    },
+    "geomancers": {
+      "geo_01_sultan_strider": {
+        "R": "bowl_brinelamp_gourd"
+      },
+      "geo_02_obelisk_acolyte": {
+        "R": "cut_circle_lichen_scraper"
+      },
+      "geo_03_ochre_lithomancer": {
+        "R": "geo_amethyst_geode_hammer"
+      },
+      "geo_06_chime_oracle": {
+        "R": "jj_sibyl_alabaster_censer"
+      },
+      "geo_07_exo_rig_engineer": {
+        "R": "geo_seismic_blasting_charge"
+      },
+      "geo_08_calcified_nomad": {
+        "R": "bowl_brinelamp_gourd",
+        "L": "car_lung_salt_chunk"
+      },
+      "geo_09_amber_alchemist": {
+        "R": "bdt_naphtha_fire_pot",
+        "L": "siphon_machine_wax_ingot"
+      },
+      "geo_13_bamboo_surveyor": {
+        "R": "cut_circle_lichen_scraper",
+        "L": "cut_measure_melon_half"
+      },
+      "geo_14_lantern_mason": {
+        "R": "car_bore_diver_lamp_hook",
+        "L": "jj_clinker_brick_mould"
+      },
+      "geo_15_crescent_sage": {
+        "R": "hist_gills_brucite_corer"
+      },
+      "geo_19_field_cartographer": {
+        "R": "jj_emerald_collimator_loupe",
+        "L": "coy_turquoise_contour_tablet"
+      },
+      "geo_20_geode_delver": {
+        "R": "geo_amethyst_geode_hammer",
+        "L": "siphon_roasted_maar_yam"
+      },
+      "geo_25_sphere_atlas": {
+        "R": "brass_astrolabe"
+      }
+    },
+    "historians": {
+      "puna_excavator": {
+        "R": "hist_gills_brucite_corer",
+        "L": "car_lung_salt_chunk"
+      }
+    },
+    "coyote_men": {
+      "ham_valley_kilim_weaver": {
+        "L": "coy_turquoise_contour_tablet"
+      },
+      "tong_sunrise_antelope_runner": {
+        "R": "bowl_brinelamp_gourd"
+      },
+      "si_sunset_canyon_tracker": {
+        "L": "msh_coyoteman_dine_bow_arrows"
+      },
+      "kam_peak_bronze_delver": {
+        "R": "geo_amethyst_geode_hammer",
+        "L": "coy_turquoise_contour_tablet"
+      },
+      "turquoise_mosaic_trader": {
+        "L": "coy_turquoise_contour_tablet"
+      },
+      "mesa_potter_mason": {
+        "R": "cut_circle_lichen_scraper",
+        "L": "coy_turquoise_contour_tablet"
+      },
+      "prairie_lance_skirmisher": {
+        "R": "msh_coyoteman_lance",
+        "L": "msh_coyoteman_painted_rawhide_shield"
+      },
+      "lok_tierhound_gate_warden": {
+        "R": "ard_drover_pike_goad"
+      },
+      "outlands_rifle_scout": {
+        "R": "msh_coyoteman_trade_rifle"
+      },
+      "hum_contour_singer_priest": {
+        "L": "coy_turquoise_contour_tablet"
+      },
+      "five_fires_council_warleader": {
+        "R": "msh_coyoteman_impactite_macana",
+        "L": "coyote_ornate_shield"
+      }
+    },
+    "hazmat_and_trades": {
+      "valley_rad_delver": {
+        "R": "car_bore_diver_lamp_hook"
+      },
+      "fumarole_acid_suit": {
+        "R": "siphon_flensing_spade",
+        "L": "siphon_machine_wax_ingot"
+      },
+      "copper_hardhat_diver": {
+        "R": "car_bore_diver_lamp_hook"
+      },
+      "town_blacksmith": {
+        "R": "ard_bellfounder_crucible"
+      },
+      "butcher_tanner": {
+        "R": "siphon_flensing_spade"
+      },
+      "guild_baker_brewer": {
+        "R": "ard_excise_valinch_thief",
+        "L": "ard_frostoat_bannock_cheese"
+      },
+      "tavern_innkeeper": {
+        "R": "ard_bronze_whisky_quaich",
+        "L": "ard_cooper_croze_and_hoop"
+      },
+      "harbour_stevedore": {
+        "R": "ard_drover_pike_goad",
+        "L": "dasri_halite_slab"
+      },
+      "town_chirurgeon": {
+        "R": "jj_emerald_collimator_loupe",
+        "L": "car_lung_salt_chunk"
+      },
+      "ossuary_undertaker": {
+        "R": "ard_peat_flachter_spade"
+      }
+    },
+    "iron_republic": {
+      "optician_clockmaker": {
+        "R": "jj_emerald_collimator_loupe",
+        "L": "dil_aidol_caliper_lockplate"
+      },
+      "tunnel_sapper": {
+        "R": "geo_seismic_blasting_charge"
+      }
+    },
+    "voth_arcologies": {
+      "aux_scyvoi_outrider": {
+        "R": "msh_scyvoi_fire_lance_hook",
+        "L": "msh_scyvoi_round_shield"
+      }
+    }
+  }
+}

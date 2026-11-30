@@ -1,16 +1,23 @@
 ---
 name: character-modeling
-description: Lessons and workflow for building customizable, animated 3D game characters with Codex — MakeHuman/MPFB2 bodies in headless Blender, Meshy text-to-3D and rigging, generated clothing that fits every body shape, morph sliders (face, build, ancestry), hair/beards/skin tint, retargeted animation clips, hand-held props, cloth chains, body mods (extra arms, cybernetics), and a three.js page plus a Godot twin that must agree. Use this whenever the user wants a character editor or creator, NPC crowds with varied looks, armour or clothes that fit different bodies, a new outfit set or culture's clothing, animation fixes (clipping, jitter, posture, wrong hand, aim), or anything touching core/charactermodels in Krator — even if they only say "the guy's arm clips through his chest" or "make clothes for the Republic".
+description: >-
+  Workflow, architectural trade-offs, and bug-prevention runbook for Krator 3D characters,
+  procedural clothing, sculpted 3D plate/laminar armor, helmets, therian/beast & 4-arm bodies,
+  extraplanar entities, procedural/Meshy weapons, shields, Verlet tassels, edible hand props,
+  RGB layer-segmentation audits, and both the HTML+Godot twin pipeline (core/charactermodels/)
+  and the Godot-native 1K PBR character pipeline (godot/tools/godot_native_garments/). Activate
+  whenever designing, building, auditing, or debugging character bodies, outfits, armor,
+  headgear, held weapons/props, or character shaders in Krator.
 ---
 
 # Character modeling
 
-This skill comes from a long build of Krator's character kit (`core/charactermodels`): two MakeHuman bodies and a giant,
-about 140 animation clips, hundreds of garments across eight cultures, body mods, a Cosmetic Lab and an Animation Lab
-in the browser, and a Godot twin held to the same numbers. Most of what is here was learned by getting it wrong first.
+This skill distills lessons from building Krator's `6,600+`-piece character & wardrobe system across `35+` cultures (`core/charactermodels/` + `godot/krator/character/`) and the Godot-native 1K PBR character kit overlay (`godot/tools/godot_native_garments/`).
 
 Read the reference that fits the task before starting:
 
+- `references/garments-and-armor.md`: **Read before authoring or fixing any outfit or armor** — `tools/garments/` API signature traps, the 25-culture RGB Layer-Audit intersection windows (`Rule A`, `Rule D_back` two-surface `_dorsal_pad`, `_pre_expand_trunk_for_sleeves`, `Idle` collar/lumbar traps, digitigrade/beast laws), sculpted 3D `plate_forge.py` armor, spherical `forged_skull_bowl` helmets, outside-in visor raycasts, and outfit/weapon/shield livery & cultural material taboos.
+- `references/arms-props-and-godot-native.md`: **Read before building weapons, shields, hand props, or Godot-native kits** — `RightHand` vs `LeftHand` grip frames (`LeftHand` pinky-vs-thumb `upright` flip, sabre vs falx edge, `grip: "trigger"` `+Z` firearms/crossbows, Meshy bowstring stripping, 3-node Verlet `Tassel_0` chains, snout-safe edibles) and the Godot-native 1K PBR compiler & memory rules.
 - `references/pitfalls.md`: the bug catalogue by area (rig and retarget, morphs, clothing and clipping, materials and
   alpha, cloth, animation, props, Godot, publishing, tooling). **Read the section for your area before changing it**:
   most bugs you are about to hit are in there with their fix.
@@ -31,8 +38,11 @@ clothing item to the body with interpolated weights and a delete group (the skin
 far every vertex of every mesh and every joint moves per slider end; the page then only sums deltas. Clothes then
 follow every slider for free, which is the thing a Kenshi-style "armour fits anyone" system needs.
 
-Keep Meshy for what it is good at: its animation library (fetched onto a rigged donor and retargeted), quick concept
-donors, and retextures. Its auto-rig is fine for a single hero; it is not a kit.
+Keep Meshy for what it is good at: **individual rigid hero pieces** (carved masks/helms, weapons, shields with handles spliced on, rigged beasts) and its animation library — never whole mix-and-match outfits.
+
+**Choosing HTML-Parity (`core/charactermodels/`) vs. Godot-Native 1K PBR (`godot/tools/godot_native_garments/`)**:
+- **HTML-Parity (`core/charactermodels/tools/garments/`)**: Use when outfits must appear in the browser HTML labs (`cosmetic-lab`, `arms-lab`, `combat-lab`, `animation-lab`, `trade-lab`) as well as Godot. Every figure-math change must land in both `src/50-figure.js` and `godot/krator/character/` and pass `check_twin.py` + `sync_core.py --check`.
+- **Godot-Native 1K PBR (`godot/tools/godot_native_garments/compiler.py`)**: Use when targeting Godot 4.7.2 directly (`KCharNativeKits`). Compiles `3–4×` faster end-to-end (no `.morph.bin`, base64 HTML repack, or `sync_core.py`) and unlocks **true per-pixel mixed materials on single-wall garments** via `kchar_push.gdshader` (`orm_tex` `R=AO, G=Roughness, B=Metallic` + 1K OpenGL tangent normals + cloth velvet `RIM` + `etex` `EMISSION`, e.g., mirror `rough=0.18` *urushi* lacquer and `metal=0.95` gold plaques inlaid into `rough=0.88` felted wool). **Memory rule**: encode Albedo/Normal as `1024×1024` JPEG Q95 and ORM at `512×512` (not triple lossless 1K PNGs) and evict unused `KCharFigure._cache` entries during bulk sweeps.
 
 ## The shape of a character kit
 

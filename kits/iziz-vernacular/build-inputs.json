@@ -21,7 +21,6 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/20-textures.js": "9488f355ee917f901c062e119de4aa5e7ac53ed620ada2555bd2e2dfe1a9a3cb",
     "core/materials/22-materials.js": "8144ffe9a3a3330693f9def33d3a053e25668b52fda934ced0a9f9e0a5adae8d",
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
@@ -52,10 +51,10 @@
     "kits/iziz-vernacular/build.py": "55fda46604c7c83078ad9fbb24d9389cbfcd6022527decd1ee6fc86cc402e135",
     "kits/iziz-vernacular/sheet.py": "696888734ff9a8859c86b357988c3c2c471cce1de919950b38647e3fbd60ab88",
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
-    "kits/iziz-vernacular/src/69b-vern-mat.js": "706739ba81271b9c5962492c04c5f7fa3e500b5d0eafb1f0eef5d8d88abfdbba",
-    "kits/iziz-vernacular/src/69c-vern-helpers.js": "29c11ba1c973f0ba8590e061d628ef88158a13cc87758501dcf36fd19c00ddd3",
-    "kits/iziz-vernacular/src/69e-vern-hollow.js": "c71a736c2a0a2cdba5775c39899013bda48be827690a6cc133cbb3cdb0d948a8",
-    "kits/iziz-vernacular/src/69e5-iziz-openings.js": "0d0a1d42179bdde0ba115fd488dc6f8b67cfd6aa15350409170015fdd9e9fa79",
+    "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
+    "kits/iziz-vernacular/src/69c-vern-helpers.js": "ef2da938b04e441ac3f95cb59a5d5119c56ac0031c7d390df30312a1d7f8c37e",
+    "kits/iziz-vernacular/src/69e-vern-hollow.js": "b6f57e6ce094670f176056348a3e53fc8a3dfd309eed99b3f4116f95727a8352",
+    "kits/iziz-vernacular/src/69e5-iziz-openings.js": "e8b32851928cfb8a6bb1b17e6ea8afd8a2e30292ff327d4084d46f43c052581d",
     "kits/iziz-vernacular/src/69e6-vern-autobody.js": "ba991e7c043acb9565a598b88ad117f685b367c01579477236e87042d5a17d86",
     "kits/iziz-vernacular/src/69f-iziz-fixtures.js": "051a517813ef02267e3075f08614c43867cefc7b60f5d76bda211388c887c643",
     "kits/iziz-vernacular/src/70-vern-dwellings.js": "02723e6fbbb67db30eca4a1b61c1f02a21b0a97b3ec991ec4591f409ab2af4c8",
@@ -69,7 +68,7 @@
     "kits/iziz-vernacular/src/73c-vern-land.js": "3f6e43e6b5a75b9d7e560a598a305a2166013b63933d8efc38384daf96d17a9f",
     "kits/iziz-vernacular/src/73d-vern-docks.js": "3a28da6cef81d6975e3dcf087eaa7332d5535f8880b9fbb89fbdd971cddfbfac",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "2f8db095e3d23f3767f43777bdb64a7a5d222ec7b1d1b0cdfaf70df3da966603",
-    "kits/iziz-vernacular/src/74b-vern-frontier.js": "a488d92600d611e571ca6a7e2b0e0dbcaeb697ce1ff9fa98889101c008f2d86b",
+    "kits/iziz-vernacular/src/74b-vern-frontier.js": "2c5a4d2c56602b629c2646a3a33e19cbc000fefd964df427b94aeb1e220494f2",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "945843153f49ecbaaec8fe530ddf0c3efb8d2715e793693f91abbede5e3f48e5",
     "kits/iziz-vernacular/src/90-vsheet-scene.js": "1989a5fb4f5e4924136dbb1850c11ac9c6f5c0eeb534ea4d6271f44c86f5343b",
     "kits/iziz-vernacular/src/95-vsheet-doors.js": "98b80832fa2390e2bcb9e53e924fc476afa8e7790ee89a0f4385e52775660fb2",
@@ -139,11 +138,7 @@
     "kits/iziz-vernacular/tex/woodV.albedo.webp": "e6b9faf5e0afbfbaf73d91e4264572c8433b76281b011e08244b3eb8eb577e01",
     "kits/iziz-vernacular/tex/woodV.normal.webp": "190262f7d785a01c811cb78b9227591d3b0a10dcf0e9e1c71350ff41de60e7a6",
     "kits/iziz-vernacular/tex/woodV.rough.webp": "8df792868de730da67949922940e6e1ae855351c9d3d1ae092ed812b05e91d84",
-    "kits/iziz-vernacular/vernacular.py": "adcba6da99df02f2725becd080b6db00df65e8659d79f5b2b5d3bb0ae9e7fe16",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/iziz-vernacular/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -153,13 +148,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/iziz-vernacular/build-manifest.json": "5e1192e9bbbc11501b69e31c36546fedcf75a485c4563a8f81c2a452e16c94f7",
-    "kits/iziz-vernacular/dist/iziz-vernacular.html": "addf38ce782953d0fae26a4c25707d3105a15d4d2a36439db9508ab6495d838e",
+    "kits/iziz-vernacular/build-manifest.json": "b88e279953edc9956117e53589460085cb61f3524bb15ee3c492fd8fcd016731",
+    "kits/iziz-vernacular/dist/iziz-vernacular.html": "9e1b11771835d3812bdfd814637458898c426e988bf8f37c1a0d824254dfc56e",
     "kits/iziz-vernacular/dist/iziz-vernacular.tex.iziz-vernacular.js": "6601ce974e9925a2d3882149015f7aa41270166177cca9a8526a761019fc6d1e"
    },
    "outputs_raw": {
-    "kits/iziz-vernacular/build-manifest.json": "5e1192e9bbbc11501b69e31c36546fedcf75a485c4563a8f81c2a452e16c94f7",
-    "kits/iziz-vernacular/dist/iziz-vernacular.html": "addf38ce782953d0fae26a4c25707d3105a15d4d2a36439db9508ab6495d838e",
+    "kits/iziz-vernacular/build-manifest.json": "b88e279953edc9956117e53589460085cb61f3524bb15ee3c492fd8fcd016731",
+    "kits/iziz-vernacular/dist/iziz-vernacular.html": "9e1b11771835d3812bdfd814637458898c426e988bf8f37c1a0d824254dfc56e",
     "kits/iziz-vernacular/dist/iziz-vernacular.tex.iziz-vernacular.js": "6601ce974e9925a2d3882149015f7aa41270166177cca9a8526a761019fc6d1e"
    }
   }

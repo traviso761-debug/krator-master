@@ -99,7 +99,7 @@
        xs_bunk   a sleeping room in a drum: a chest (the bunk is the bed) */
   const SEATS = IX.SEAT_TYPES, ITEM = IX.ITEM_ROLES, FOOD = IX.FOOD_ROLES, SURFACE = IX.SURFACE_GROUP;
   if (!IX.PROGRAMS.xs_drum) {
-    IX.PROGRAMS.xs_drum = { require: [{ need: 'chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, n: 1 },
+    IX.PROGRAMS.xs_drum = { require: [{ need: 'chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 },
                                       { need: 'hearth', types: ['stove', 'brazier'], n: 1 }],
       optional: [{ types: SEATS, max: 1 }, { types: ['shelf', 'rack'], max: 1 }, { types: ['lamp'], max: 1 }, { types: ['rug'], max: 1 }, SURFACE], extra: 5 };
     IX.PROGRAMS.xs_bunk = { require: [{ need: 'chest', types: ['storage'], roles: ITEM, n: 1 }],
@@ -107,6 +107,27 @@
     IX.KIND_ALIAS.xs_drum = ['cottage', 'living', 'bedroom'];
     IX.KIND_ALIAS.xs_bunk = ['bedroom'];
   }
+  const xsKind = function (k, spec, alias, w) { if (!IX.PROGRAMS[k]) { IX.PROGRAMS[k] = spec; IX.KIND_ALIAS[k] = alias; IX.KIND_WEIGHT[k] = w || 1.4; } };
+  xsKind('xa_assay', {
+    require: [{ need: 'assay furnace', types: ['stove'], n: 1 }, { need: 'bench', types: ['workstation'], n: 1 }],
+    optional: [{ types: ['workstation'], max: 2 }, { types: ['storage', 'shelf', 'rack'], max: 3 }, { types: ['table', 'counter'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['assay', 'mint', 'workshop', 'store'], 1.4);
+  xsKind('xa_prism_work', {
+    require: [{ need: 'optical bench', types: ['workstation'], n: 1 }, { need: 'colour shelves', types: ['shelf'], n: 1 }],
+    optional: [{ types: ['workstation'], max: 2 }, { types: ['monument', 'shrine'], max: 2 }, { types: ['desk', 'table'], max: 2 }, { types: ['rack', 'storage'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
+    extra: 5
+  }, ['prism workshop', 'prism gallery', 'shrine bow', 'colour library', 'workshop', 'library', 'study'], 1.5);
+  xsKind('xa_theodiga', {
+    require: [{ need: 'altar', types: ['altar', 'shrine'], n: 1 }, { need: 'sacred monument', types: ['monument'], n: 1 }],
+    optional: [{ types: ['monument'], max: 3 }, { types: ['shrine'], max: 3 }, { types: ['lamp', 'brazier'], max: 4 }, { types: ['seating', 'bench'], max: 4 }, { types: ['banner', 'statue', 'art'], max: 3 }, { types: ['table'], max: 1 }, SURFACE],
+    extra: 6
+  }, ['sanctum', 'wheel house', 'offering hall', 'inner court', 'protectors', 'ancestors hall', 'founders', 'shrine', 'audience'], 1.8);
+  xsKind('xa_fort_guard', {
+    require: [{ need: 'arms', types: ['rack', 'weapon'], n: 1 }, { need: 'garrison monument', types: ['monument'], n: 1 }],
+    optional: [{ types: ['monument'], max: 2 }, { types: ['workstation'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 3 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, { types: ['banner'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['gatehouse deep', 'gatehouse', 'muster', 'watch', 'drill court', 'bowyers', 'guard', 'barracks', 'armoury', 'vault', 'school'], 1.4);
   /* the bunk: 1.9 x 0.8 along the wall opposite the door at bearing a, in a ring of radius r round (cx, cz) */
   function bunk(r, cx, cz, a) { const d = r - 0.72, b = a + Math.PI;
     return { id: 'bunk', kind: 'bedshelf', x: r3(cx + d * Math.sin(b)), z: r3(cz + d * Math.cos(b)), ry: r3(a), w: 1.9, d: 0.8, h: 0.45, bed: 1, reach: false }; }
@@ -199,7 +220,7 @@
   add({ key: 'xa_scrap_gate', name: 'Garrison Gate', wealth: CIVIC, types: ['military', 'civic'], lot: [38, 24],
     bodies: [inset([-10.8, 10.8, -10.8, -3.2], 'barracks', { flat: true, hs: [3.8, 3],
       doors: [4, 5, 6, 7].map(function (i) { return leaf('xa_scrap_gate', i); }),
-      program: [['barracks', 'kitchen', 'store', 'barracks'], ['barracks', 'barracks', 'study']] })].concat([-1, 1].map(function (s) {
+      program: [['xa_fort_guard', 'kitchen', 'store', 'barracks'], ['barracks', 'barracks', 'study']] })].concat([-1, 1].map(function (s) {
         return inset(panelP(s * 6.5, 4, 7, 7, 5), s < 0 ? 'tower-w' : 'tower-e', { hs: [5.4, 3.33, 3.33, 3.34], doors: [leaf('xa_scrap_gate', s < 0 ? 0 : 1)],
           program: [['antechamber'], ['barracks'], ['store'], ['study']] });
       })),
@@ -212,7 +233,7 @@
     /* the base storey is planned the drum's width, from the drum's back wall out to the base's front (its door): the planner
        runs a ladder along the lower storey's own wall, so the storeys over it must share that wall */
     const levels = [{ h: r3(2.75 - SLAB) }]; for (let i = 0; i < ns; i++) levels.push({ h: r3(hh / ns - SLAB), poly: rect(2 * sq, 2 * sq) });
-    const progs = [['antechamber']]; for (let i = 0; i < ns; i++) progs.push([i === ns - 1 ? 'study' : i % 2 ? 'store' : 'barracks']);
+    const progs = [['antechamber']]; for (let i = 0; i < ns; i++) progs.push([i === ns - 1 ? 'xa_prism_work' : i % 2 ? 'store' : 'barracks']);
     add({ key: key, name: name, wealth: CIVIC, types: ['military', 'infrastructure'], lot: [11, 11],
       bodies: [{ id: 'tower', poly: rect(2 * sq, r3(b + sq), 0, r3((b - sq) / 2)), y: 0, levels: levels, wall: 0.4, roof: 'flat', inset: true,
         doors: [{ at: [0, r3(b)], w: DOORS.xa_scrap_tower[0][4] }], program: progs }],
@@ -225,7 +246,7 @@
      and dome over it (not entered); the door on the front at z 1 */
   { const k = batK(10, 5, 10), b = 10 * k / 2;
     add({ key: 'xa_scrap_shrine', name: 'Wheel Shrine', wealth: CIVIC, types: ['religious'], lot: [18, 27],
-      bodies: [inset([-b, b, -4 - b, -4 + b], 'cell', { y: 1, hs: [5.6], doors: [leaf('xa_scrap_shrine', 0)], program: ['shrine'] })],
+      bodies: [inset([-b, b, -4 - b, -4 + b], 'cell', { y: 1, hs: [5.6], doors: [leaf('xa_scrap_shrine', 0)], program: ['xa_theodiga'] })],
       note: 'one cell on the platform; the prayer wheels stand outside under their roofs' }); }
 
   skip('xa_scrap_pavilion', 'Cistern Pavilion', ['civic', 'infrastructure'], 'open octagon of girder columns over a fountain at the head of a pool: nothing enclosed');
@@ -243,7 +264,7 @@
      the portico and the panel yard are open */
   add({ key: 'xa_scrap_guild_salvage', name: "Salvagers' Guildhall", wealth: CIVIC, types: ['civic', 'industry'], lot: [36, 22],
     bodies: [inset(panelP(-6, 0, 22, 14, 4), 'hall', { hs: [4.45, 3, 3], doors: [leaf('xa_scrap_guild_salvage', 0, 1)],
-      program: [['hall', 'workshop', 'store'], ['study', 'library'], ['store', 'dormitory']] })],
+      program: [['hall', 'xa_assay', 'store'], ['study', 'library'], ['store', 'dormitory']] })],
     note: 'the guild hall and its upper rooms; the portico and the panel yard under the gantry are open' });
 
   /* 12. Merchants' Guildhall: the battered hall (18 x 15, 3.8 m on a 0.6 m plinth, the band to 4.9), a panel block of two

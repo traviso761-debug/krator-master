@@ -163,9 +163,10 @@ def _interiors():
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
     import furniture_bundle, kit_bundle, hashlib, json
-    bundle = furniture_bundle.bundle(FURN_CULTURES, harvested=True) + kit_bundle.bundle([])
+    hash_bundle = furniture_bundle.bundle(FURN_CULTURES, harvested=True) + kit_bundle.bundle([])
+    bundle = furniture_bundle.bundle(FURN_CULTURES, harvested=True, tex=True, side=SIDE) + kit_bundle.bundle([])
     src = ''.join(open(os.path.join(SRC, f), encoding='utf-8').read() for f in ('40c-ls-rooms.js', '57a-ls-interiors.js'))
-    kit = hashlib.sha1((bundle + src).replace('\r\n', '\n').encode()).hexdigest()[:12]
+    kit = hashlib.sha1((hash_bundle + src).replace('\r\n', '\n').encode()).hexdigest()[:12]
     bake = None
     if os.path.isfile(BAKE):
         with open(BAKE, encoding='utf-8') as fh:
@@ -241,7 +242,8 @@ def _kchar():
             os.remove(os.path.join(kd, f))
     if missing:
         sys.exit('KCHAR PIECES MISSING (build core/charactermodels, or fetch them from its published lab): ' + ', '.join(missing))
-    data = {'sliders': J('sliders.json'), 'posture': J('posture.json'), 'peoples': peoples, 'bodies': bodies}
+    data = {'sliders': J('sliders.json'), 'posture': J('posture.json'), 'activities': J('activities.json'), 'peoples': peoples,
+            'bodies': bodies}
     return 'var LS_KCHAR=%s;\nLS_KCHAR.pieces=%s;\n' % (json.dumps(data, separators=(',', ':')), json.dumps(need))
 # the Xanadu kit (kits/xanadu/kit_bundle.py; its texture pack is still settlements/xanadu's) and the isle demo's kit-piece flattener (isleFlatten, read in place)
 XA = os.path.join(ROOT, 'settlements', 'xanadu')

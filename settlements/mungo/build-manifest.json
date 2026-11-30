@@ -121,7 +121,7 @@
  ],
  "30-layout.js": [
   "mungo (overrides locus)",
-  "bb63f1e7d2d9"
+  "1e3c657bf6b4"
  ],
  "39-host-edits.js": [
   "virtual",
@@ -146,6 +146,10 @@
  "46r-reed-matlib-pack.js": [
   "virtual",
   "ed129d4c9604"
+ ],
+ "46t-tabisti-matlib-pack.js": [
+  "virtual",
+  "1999159963a5"
  ],
  "47-texture.js": [
   "locus",
@@ -311,6 +315,18 @@
   "mungo",
   "cde2b8eefc86"
  ],
+ "65s-abyss-salvage.js": [
+  "kits/abyss-salvage",
+  "3dffcbfff509"
+ ],
+ "65t-tabisti-bundle.js": [
+  "virtual",
+  "6fc697be590c"
+ ],
+ "65u-mungo-tabisti.js": [
+  "mungo",
+  "67d7d0adc062"
+ ],
  "65y-vehicles-bundle.js": [
   "virtual",
   "7c54b63766e8"
@@ -329,7 +345,7 @@
  ],
  "68-place.js": [
   "mungo (overrides locus)",
-  "312f2e0ab84e"
+  "4da9e864f563"
  ],
  "69a0-bio-matlib-pack.js": [
   "virtual",
@@ -455,6 +471,10 @@
   "core/simulation",
   "ae46bc490878"
  ],
+ "77-sim-6-outlaws.js": [
+  "core/simulation",
+  "86790b26e9d2"
+ ],
  "77-sim-6-population.js": [
   "core/simulation",
   "d93273d8e954"
@@ -465,7 +485,7 @@
  ],
  "77-sim-6-trade.js": [
   "core/simulation",
-  "0cf5ac635e59"
+  "62b6a89dd776"
  ],
  "77-sim-6-transfer.js": [
   "core/simulation",
@@ -477,7 +497,7 @@
  ],
  "77-sim-7-ledger.js": [
   "core/simulation",
-  "584ba3ed1aae"
+  "2976feef1618"
  ],
  "77-sim-7-lod.js": [
   "core/simulation",
@@ -501,7 +521,7 @@
  ],
  "78b-mungo-world.js": [
   "mungo",
-  "da7ec17e561a"
+  "da8bb72c3d88"
  ],
  "80-camera.js": [
   "mungo (overrides locus)",
@@ -549,7 +569,7 @@
  ],
  "88d-mungo-trades.js": [
   "mungo",
-  "deab75868f13"
+  "cf66024b3939"
  ],
  "89-atmos-0-core.js": [
   "core/atmos",

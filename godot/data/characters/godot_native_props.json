@@ -1,0 +1,532 @@
+{
+ "props": [
+  {
+   "label": "Borunsa Salamander Handling Goad",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "kind": "spear",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.82,
+    0.0
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Borunsa Arms",
+   "id": "msh_scyvoi_salamander_goad",
+   "glb": "pieces/props/msh_scyvoi_salamander_goad.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Borunsa Composite Horn-and-Sinew Bow",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "both": true,
+   "kind": "bow",
+   "support": [
+    0.0,
+    0.14,
+    0.0,
+    0.0,
+    0.34,
+    0.0
+   ],
+   "string": [
+    0.0,
+    0.62,
+    -0.105,
+    0.0,
+    -0.62,
+    -0.105
+   ],
+   "arrow": "arrow",
+   "arrow_arm": 1.65,
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Borunsa Arms",
+   "id": "msh_scyvoi_horn_bow",
+   "glb": "pieces/props/msh_scyvoi_horn_bow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Borunsa Curved Steppe Sabre",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "kind": "sword",
+   "blade": [
+    0.09,
+    0.88
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Borunsa Arms",
+   "id": "msh_scyvoi_steppe_sabre",
+   "glb": "pieces/props/msh_scyvoi_steppe_sabre.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fort Ebon Flanged Salvage-Steel Mace",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "kind": "mace",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.34,
+    0.0
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Borunsa Arms",
+   "id": "msh_scyvoi_ebon_mace",
+   "glb": "pieces/props/msh_scyvoi_ebon_mace.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Borunsa Naphtha-Collar Steppe Fire-Lance",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "kind": "spear",
+   "blade": [
+    1.34,
+    1.74
+   ],
+   "support": [
+    0.0,
+    0.28,
+    0.0,
+    0.0,
+    0.96,
+    0.0
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Borunsa Arms",
+   "id": "msh_scyvoi_fire_lance",
+   "glb": "pieces/props/msh_scyvoi_fire_lance.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Borunsa Salamander-Scute & Bronze Kalkan",
+   "slot": "shield",
+   "hand": "L",
+   "grip": "fist",
+   "low_turn": 90,
+   "kind": "shield",
+   "pattern": "scyvoi/medallion-salamander",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Borunsa Shields",
+   "id": "msh_scyvoi_salamander_kalkan",
+   "glb": "pieces/props/msh_scyvoi_salamander_kalkan.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Borunsa Spiral Cane-and-Wool Kalkan",
+   "slot": "shield",
+   "hand": "L",
+   "grip": "fist",
+   "low_turn": 90,
+   "kind": "shield",
+   "pattern": "scyvoi/medallion-blades",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Borunsa Shields",
+   "id": "msh_scyvoi_wicker_kalkan",
+   "glb": "pieces/props/msh_scyvoi_wicker_kalkan.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Watered-Steel Shamshir-Tachi",
+   "hand": "R",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "-\u0161u Crucible Arms",
+   "kind": "sword",
+   "blade": [
+    0.1,
+    0.87
+   ],
+   "support": [
+    0,
+    -0.1,
+    0,
+    0,
+    -0.1,
+    0
+   ],
+   "id": "msh_shumari_shamshir_tachi",
+   "glb": "pieces/props/msh_shumari_shamshir_tachi.glb",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "\u0160umaru-Kattu Watered-Steel Naginata",
+   "hand": "R",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "-\u0161u Crucible Arms",
+   "kind": "spear",
+   "blade": [
+    0.78,
+    1.34
+   ],
+   "support": [
+    0,
+    -0.35,
+    0,
+    0,
+    0.55,
+    0
+   ],
+   "id": "msh_shumari_kattu_naginata",
+   "glb": "pieces/props/msh_shumari_kattu_naginata.glb",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Urundashi Asymmetrical Composite Hankyu Bow",
+   "hand": "L",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "-\u0161u Crucible Arms",
+   "kind": "bow",
+   "both": true,
+   "arrow_arm": 1.65,
+   "arrow": "arrow",
+   "string": [
+    0.0,
+    0.78,
+    -0.1,
+    0.0,
+    -0.62,
+    -0.1
+   ],
+   "id": "msh_shumari_composite_hankyu",
+   "glb": "pieces/props/msh_shumari_composite_hankyu.glb",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "\u0160\u012bru-Y\u0101mu Nickel-Steel Lake Hook-Spear",
+   "hand": "R",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "\u0160\u012bru-Y\u0101mu Lake Arms",
+   "kind": "spear",
+   "blade": [
+    0.85,
+    1.22
+   ],
+   "support": [
+    0,
+    -0.35,
+    0,
+    0,
+    0.6,
+    0
+   ],
+   "id": "msh_shumari_boarding_hook_spear",
+   "glb": "pieces/props/msh_shumari_boarding_hook_spear.glb",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "G\u0113du-\u0161u Giant Watered-Steel Nodachi",
+   "hand": "R",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "G\u0113du-\u0161u Giant Arms",
+   "kind": "sword",
+   "blade": [
+    0.16,
+    1.25
+   ],
+   "support": [
+    0,
+    -0.28,
+    0,
+    0,
+    0.08,
+    0
+   ],
+   "id": "msh_shumari_gedu_nodachi",
+   "glb": "pieces/props/msh_shumari_gedu_nodachi.glb",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Urud\u012bru Octagonal Iron-Shod Ordeal Staff",
+   "hand": "R",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "-ko Ordeal Gear",
+   "kind": "spear",
+   "blade": [
+    0.66,
+    0.88
+   ],
+   "support": [
+    0,
+    -0.35,
+    0,
+    0,
+    0.48,
+    0
+   ],
+   "id": "msh_shumari_ordeal_iron_staff",
+   "glb": "pieces/props/msh_shumari_ordeal_iron_staff.glb",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Basalt Quarry & Nitre Pick-Mattock",
+   "hand": "R",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "Quarry & Corv\u00e9e Tools",
+   "kind": "tool",
+   "blade": [
+    0.44,
+    0.58
+   ],
+   "support": [
+    0,
+    -0.16,
+    0,
+    0,
+    0.36,
+    0
+   ],
+   "id": "msh_shumari_basalt_pick_mattock",
+   "glb": "pieces/props/msh_shumari_basalt_pick_mattock.glb",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "\u1e62\u016bnu-\u0161ikaru Iron-Glazed Stoneware Spirit Flask",
+   "hand": "L",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "L0 Hearth-Commons Gear",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "id": "msh_shumari_stoneware_spirit_flask",
+   "glb": "pieces/props/msh_shumari_stoneware_spirit_flask.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Crimson Urushi & Brass-Boss Mamluk Sipar Shield",
+   "hand": "L",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "-\u0161u Crucible Arms",
+   "kind": "shield",
+   "slot": "shield",
+   "low_turn": 90,
+   "id": "msh_shumari_urushi_sipar",
+   "glb": "pieces/props/msh_shumari_urushi_sipar.glb",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Ablaq Basalt-and-Brass Steel Buckler",
+   "hand": "L",
+   "people": "shumari",
+   "culture_label": "Kingdom of Shumar (Mamluk-Sengoku)",
+   "subset": "-\u0161u Crucible Arms",
+   "kind": "shield",
+   "slot": "shield",
+   "low_turn": 90,
+   "id": "msh_shumari_ablaq_buckler",
+   "glb": "pieces/props/msh_shumari_ablaq_buckler.glb",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "people": "zeijani",
+   "culture_label": "Zeijani (Dhelv & Zey'danin)",
+   "subset": "Zeijani Arms & Liturgical Gear",
+   "label": "Zeijani Tin-Bronze Tuff-Mason Pick",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "kind": "tool",
+   "support": [
+    0.0,
+    -0.12,
+    0.0,
+    0.0,
+    0.38,
+    0.0
+   ],
+   "blade": [
+    0.46,
+    0.63
+   ],
+   "id": "msh_zeijani_tuff_mason_pick",
+   "glb": "pieces/props/msh_zeijani_tuff_mason_pick.glb",
+   "godot_native": true
+  },
+  {
+   "people": "zeijani",
+   "culture_label": "Zeijani (Dhelv & Zey'danin)",
+   "subset": "Zeijani Arms & Liturgical Gear",
+   "label": "Zeijani Glow-Fungus Bronze Lantern",
+   "slot": "hand",
+   "hand": "L",
+   "grip": "fist",
+   "kind": "tool",
+   "hang": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "hang_clear": [
+    0.075,
+    0.055,
+    0.235
+   ],
+   "id": "msh_zeijani_glow_fungus_lantern",
+   "glb": "pieces/props/msh_zeijani_glow_fungus_lantern.glb",
+   "godot_native": true
+  },
+  {
+   "people": "zeijani",
+   "culture_label": "Zeijani (Dhelv & Zey'danin)",
+   "subset": "Zeijani Arms & Liturgical Gear",
+   "label": "Zeijani Raufarh\u00f3lshellir Basalt & \u1e62ilbaru Kiva Staff",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "kind": "staff",
+   "support": [
+    0.0,
+    0.26,
+    0.0,
+    0.0,
+    0.78,
+    0.0
+   ],
+   "blade": [
+    0.96,
+    1.24
+   ],
+   "id": "msh_zeijani_kiva_basalt_staff",
+   "glb": "pieces/props/msh_zeijani_kiva_basalt_staff.glb",
+   "godot_native": true
+  },
+  {
+   "people": "zeijani",
+   "culture_label": "Zeijani (Dhelv & Zey'danin)",
+   "subset": "Zeijani Arms & Liturgical Gear",
+   "label": "Zeijani Bronze & Knapped-Obsidian Khopesh",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "kind": "sword",
+   "blade": [
+    0.11,
+    0.81
+   ],
+   "id": "msh_zeijani_obsidian_kopesh",
+   "glb": "pieces/props/msh_zeijani_obsidian_kopesh.glb",
+   "godot_native": true
+  },
+  {
+   "people": "zeijani",
+   "culture_label": "Zeijani (Dhelv & Zey'danin)",
+   "subset": "Zeijani Arms & Liturgical Gear",
+   "label": "Zeijani Lugged Tin-Bronze Lava-Tube Boar Spear",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "kind": "spear",
+   "support": [
+    0.0,
+    0.28,
+    0.0,
+    0.0,
+    0.86,
+    0.0
+   ],
+   "blade": [
+    1.06,
+    1.48
+   ],
+   "id": "msh_zeijani_tube_boar_spear",
+   "glb": "pieces/props/msh_zeijani_tube_boar_spear.glb",
+   "godot_native": true
+  },
+  {
+   "people": "zeijani",
+   "culture_label": "Zeijani (Dhelv & Zey'danin)",
+   "subset": "Zeijani Arms & Liturgical Gear",
+   "label": "Zeijani Kipuka Horn & Angel-Trumpet Poison Bow",
+   "slot": "hand",
+   "hand": "L",
+   "both": true,
+   "grip": "fist",
+   "kind": "bow",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.64,
+    -0.088,
+    0.0,
+    -0.64,
+    -0.088
+   ],
+   "arrow": "arrow",
+   "id": "msh_zeijani_kipuka_poison_bow",
+   "glb": "pieces/props/msh_zeijani_kipuka_poison_bow.glb",
+   "godot_native": true
+  },
+  {
+   "people": "zeijani",
+   "culture_label": "Zeijani (Dhelv & Zey'danin)",
+   "subset": "Zeijani Arms & Liturgical Gear",
+   "label": "Zeijani Stepped-Arch Bronze Ranj Thurible",
+   "slot": "hand",
+   "hand": "R",
+   "grip": "fist",
+   "kind": "mace",
+   "blade": [
+    0.3,
+    0.56
+   ],
+   "id": "msh_zeijani_ranj_thurible",
+   "glb": "pieces/props/msh_zeijani_ranj_thurible.glb",
+   "godot_native": true
+  },
+  {
+   "people": "zeijani",
+   "culture_label": "Zeijani (Dhelv & Zey'danin)",
+   "subset": "Zeijani Arms & Liturgical Gear",
+   "label": "Zeijani Labyrinth-Relief Bronze & Basalt Shield",
+   "slot": "shield",
+   "hand": "L",
+   "grip": "fist",
+   "low_turn": 90,
+   "kind": "shield",
+   "id": "msh_zeijani_labyrinth_shield",
+   "glb": "pieces/props/msh_zeijani_labyrinth_shield.glb",
+   "godot_native": true
+  }
+ ]
+}

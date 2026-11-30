@@ -27,19 +27,25 @@ PAIRS += [(f"core/terrain/{f}", f"godot/tests/terrain/{f}") for f in ("kfield.gd
     "kstacks.gd", "kstacks_test.gd", "golden-stacks.json")]   # KLava: 46-core-lava.js; KTherm: 47-core-therm.js; KLamina: 35b-core-lamina.js; KStrataVary: 35c-core-strata-vary.js; KSlab: 38d-core-slab.js; KStacks: 37-core-stacks.js
 # core/world's relief twins (core/world/PLAN-RELIEF.md P15): WRELIEF, WSMOOTH, WSTREAMS, WLAND (on kstacks.gd above), WRESIDUAL and their golden
 PAIRS += [(f"core/world/{f}", f"godot/tests/relief/{f}") for f in ("wrelief.gd", "wmicro.gd", "wresidual.gd", "wsmooth.gd", "wstreams.gd", "wland.gd", "wrelief_test.gd", "wresidual_test.gd", "golden-relief.json")]
+# core/world's version 3 hazard & fixture twins (PLAN-HAZARDS.md, PLAN-SETPIECES.md): WHAZ, WFIX and their golden vectors
+PAIRS += [(f"core/world/{f}", f"godot/tests/world_plan/{f}") for f in ("whaz.gd", "wfix.gd", "world_plan_test.gd", "golden-world-plan.json")]
 # kits/resources' node field (KResField), its test and vectors, the geology it reads, and krand.gd beside it (it preloads it)
 PAIRS += [(f"kits/resources/godot/{f}", f"godot/tests/resources/{f}") for f in ("kres_field.gd", "kres_field_test.gd", "golden-field.json")]
 PAIRS += [("kits/resources/data/geology.json", "godot/tests/resources/geology.json"), ("core/rand/krand.gd", "godot/tests/resources/krand.gd")]
 # core/kits: multi-kit manifest, KratorKits GDScript twin and golden vectors (MULTI-KIT-SCOPE.md Phase 4)
 PAIRS += [(f"core/kits/{f}", f"godot/tests/kits/{f}") for f in ("kkit.gd", "kkit_test.gd", "golden-kits.json")]
 PAIRS += [("kits/kits-manifest.json", "godot/data/kits/kits-manifest.json")]
+# core/water/tide: KratorTide (KTIDE) GDScript 4.7.2 twin, headless test and 92-day golden vectors
+PAIRS += [(f"core/water/tide/{f}", f"godot/tests/water/{f}") for f in ("ktide.gd", "ktide_test.gd", "golden-tide.json")]
+# core/water/ext: KratorTsunami (WATER.tsunami) GDScript 4.7.2 twin, headless test and golden vectors
+PAIRS += [(f"core/water/ext/{f}", f"godot/tests/water/{f}") for f in ("ktsunami.gd", "ktsunami_test.gd", "golden-tsunami.json")]
 # core/charactermodels: the MakeHuman bodies' data, the peoples and the golden (tracked), and their pieces (GLBs and GSH1
 # blend-shape files, gitignored: ~200 MB; make_mpfb.py writes them), read at runtime by krator/character/ (res:// cannot reach
 # the kit). tests/make-golden.js writes the golden.
 _CH = "core/charactermodels"
 _BODIES = sorted(b for b in os.listdir(os.path.join(REPO, _CH, "data")) if b.startswith("mpfb_"))
 PAIRS += [(f"{_CH}/data/{b}/{f}.json", f"godot/data/characters/{b}/{f}.json") for b in _BODIES for f in ("skeleton", "kit")]
-PAIRS += [(f"{_CH}/data/{f}.json", f"godot/data/characters/{f}.json") for f in ("peoples", "clips", "props", "posture", "fur")]
+PAIRS += [(f"{_CH}/data/{f}.json", f"godot/data/characters/{f}.json") for f in ("peoples", "clips", "props", "posture", "fur", "activities", "combat-links")]
 _PP = os.path.join(REPO, _CH, "pieces", "props")   # gitignored: absent on CI, so the props are copied only where built
 PAIRS += [(f"{_CH}/pieces/props/{f}", f"godot/data/characters/pieces/props/{f}")
           for f in (sorted(os.listdir(_PP)) if os.path.isdir(_PP) else []) if f.endswith(".glb")]
@@ -49,6 +55,11 @@ for _b in _BODIES:
     if os.path.isdir(_pd):
         PAIRS += [(f"{_CH}/pieces/{_b}/{f}", f"godot/data/characters/pieces/{_b}/{f}")
                   for f in sorted(os.listdir(_pd)) if f.endswith(".glb") or f.endswith(".gshapes.bin")]
+for _src, _dst in ((f"{_CH}/pieces/phil.glb", "godot/data/characters/phil.glb"),
+                   (f"{_CH}/pieces/vehicles/fauna_rigged.glb", "godot/data/vehicles/fauna_rigged.glb"),
+                   (f"{_CH}/pieces/vehicles/xanadu_palanquin.glb", "godot/data/vehicles/xanadu_palanquin.glb")):
+    if os.path.exists(os.path.join(REPO, _src)):
+        PAIRS.append((_src, _dst))
 
 drift = [(a, b) for a, b in PAIRS if not os.path.exists(os.path.join(REPO, b))
          or not filecmp.cmp(os.path.join(REPO, a), os.path.join(REPO, b), shallow=False)]

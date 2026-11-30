@@ -87,7 +87,7 @@ import shutil, tempfile   # noqa: E402
 with tempfile.TemporaryDirectory() as tmp:
     tmp = shutil.copytree(P.DATA_DIR, os.path.join(tmp, 'data'))
     for f in os.listdir(tmp):
-        if f != 'model.json':
+        if f not in ('model.json', 'tides.json'):
             os.remove(os.path.join(tmp, f))
     P.save(D, tmp)
     names = sorted(os.listdir(P.DATA_DIR))
@@ -351,7 +351,7 @@ check('Great Chasm northern slope towards S Outlands is gradual (Y=790:%.0fm > Y
 gv_reg = next((r for r in R if r.get('id') == 'rmw5n1w1rx0u2'), None)
 check('Greenstep region rmw5n1w1rx0u2 is present in regions', gv_reg is not None and gv_reg.get('name') == 'Greenstep')
 for pol_id, pol_nm, pol_npts in [
-    ('rmw5ruqmv60t3', 'Realm of Dalab', 36),
+    ('rmx1m5448gchj', 'Realm of Dalab', 21),
     ('rmw5rzefnfapk', 'Vothic Kingdom', 51),
     ('rmw5s3ktxgv0d', 'Shumar', 8),
     ('rmw5sayxeskra', 'Vrivolci', 16),
@@ -862,19 +862,37 @@ check('10-panel.html #settPills exposes filter pills for all 10 settlement stage
 all_setts = P.settlements()
 by_nm_21 = {s['name']: s for s in all_setts}
 by_id_21 = {s['id']: s for s in all_setts}
-check('%d unique pins across the 10 stages; the duplicates on the ids Gemini\'s population data keys (%s); the held salt works out' % (
-    len(all_setts), ', '.join(i for i in ('spalewharf01', 'sbabalhawa01', 'sthetwins01', 'sxangold01')
+# 5.1e10 landed the two salt works (edit 31) and 5.1e33 dropped the Twins (edit 28), both the owner's of 2026-11-24
+# (the drop's batch was 5.1e26, renumbered in the integration-4 merge of 2026-11-26: the map session's 5.1e26 holds
+# Arkerum and Whitelake, already merged by the published map's viewers)
+check('%d unique pins across the 10 stages; the duplicates on the ids Gemini\'s population data keys (%s); the salt works in and the Twins out' % (
+    len(all_setts), ', '.join(i for i in ('spalewharf01', 'sbabalhawa01', 'sxangold01', 'svhmyhf33w', 's0zgu7u6yb')
                               if i not in by_id_21) or 'all there'),
       len({s['id'] for s in all_setts}) == len(all_setts)
       and {s['type'] for s in all_setts} <= set(EXPECTED_STAGES)
-      and all(i in by_id_21 for i in ('spalewharf01', 'sbabalhawa01', 'sthetwins01', 'sxangold01'))
+      and all(i in by_id_21 for i in ('spalewharf01', 'sbabalhawa01', 'sxangold01', 'svhmyhf33w', 's0zgu7u6yb'))
       and not any(i in by_id_21 for i in ('gem_palewharf', 'gem_godsgate', 'gem_twins_pass', 'smgxtultfq', 'skwl1d2hdu',
-                                          'svhmyhf33w', 's0zgu7u6yb'))
+                                          'sthetwins01'))
       and sum(1 for s in all_setts if s['name'] == 'Port Tobin') == 1
       and 'SETT_DROPPED' in s_src)
-check('living ruins classified as inhabited ruin (Carcosa, Henge, Leng, Stair, Noa\'s Regret, Port Visas, Parabola, Hall of Heroes, Corpus)',
+check('the Twins dropped in SETT_DROPPED 5.1e33 and gone from defSetts and every add batch (edit 28)',
+      'sthetwins01' not in by_id_21 and "'5.1e33':[\"sthetwins01\"]" in s_src
+      and s_src.count('"sthetwins01"') == 1)
+check('the two salt works landed in the reserved batch 5.1e10 as outposts on their own ground (edit 31)',
+      "'5.1e10':" in s_src
+      and all(by_id_21[i]['type'] == 'outpost' for i in ('svhmyhf33w', 's0zgu7u6yb'))
+      and (by_id_21['svhmyhf33w']['px'], by_id_21['svhmyhf33w']['py']) == (1080, 1428)
+      and (by_id_21['s0zgu7u6yb']['px'], by_id_21['s0zgu7u6yb']['py']) == (1169, 1150))
+check('Bab al-Hawa on the Godsgate thalweg at 1027,1258 and Esper named (edits 29 and 31)',
+      (by_id_21['sbabalhawa01']['px'], by_id_21['sbabalhawa01']['py']) == (1027, 1258)
+      and by_id_21['sq11desertw7']['name'] == 'Esper')
+check('living ruins classified as inhabited ruin (Carcosa, Henge, Leng, Stair, Noa\'s Regret, Port Visas, Hall of Heroes, Corpus)',
       all(by_nm_21.get(nm, {}).get('type') == 'inhabited ruin' for nm in (
-          'Carcosa', 'Henge', 'Leng', 'Stair', "Noa's Regret", 'Port Visas', 'Parabola', 'Hall of Heroes', 'Corpus')))
+          'Carcosa', 'Henge', 'Leng', 'Stair', "Noa's Regret", 'Port Visas', 'Hall of Heroes', 'Corpus')))
+# Parabola left that list in edit 31: the owner, 2026-11-24, "parabola is the arcology now"
+check('Parabola typed as the Bowl arcology at 970,1186 (edit 31)',
+      by_nm_21.get('Parabola', {}).get('type') == 'arcology'
+      and (by_nm_21['Parabola']['px'], by_nm_21['Parabola']['py']) == (970, 1186))
 check('strongholds classified as fort (Span, Blade, Bastion, Fort Vaklu, Tzunfort, The Gate, Strongwall, Veil, Tallhouse, Tzinguard, the Baelu forts)',
       all(by_nm_21.get(nm, {}).get('type') == 'fort' for nm in (
           'Span', 'Blade', 'Bastion', 'Fort Vaklu', 'Tzunfort', 'The Gate', 'Strongwall',
@@ -972,8 +990,8 @@ check('Wave 0 polygons: Zeijani, Yusar enclaves, Eternal State Farside/Bastion, 
       and bool(regs_w0['ryusarhenge1'][735, 457]) and not bool(regs_w0['rmvg89rejmqat'][735, 457])
       and bool(regs_w0['rmvg89rejmqat'][627, 536]) and bool(regs_w0['rmvg89rejmqat'][516, 315])
       and not bool(regs_w0['rmvg89rejmqat'][418, 346])
-      and bool(regs_w0['rmv9g32xg2gqt'][470, 776]) and bool(regs_w0['rmv9g32xg2gqt'][478, 826])
-      and not bool(regs_w0['rmv9g32xg2gqt'][553, 830]) and not bool(regs_w0['rmuwd2cwvipmq'][553, 830])
+      and bool(regs_w0['rmx1oc3uori4t'][470, 776]) and bool(regs_w0['rmx1oc3uori4t'][478, 826])
+      and not bool(regs_w0['rmx1oc3uori4t'][553, 830]) and not bool(regs_w0['rmuwd2cwvipmq'][553, 830])
       and bool(regs_w0['rmvkkra7o3ep4'][554, 490])
       and bool(regs_w0['rmucc476rj9ie'][652, 1165]) and bool(regs_w0['rmucc476rj9ie'][639, 1276])
       and not bool(regs_w0['rmucc476rj9ie'][678, 1280]) and not bool(regs_w0['rmucc476rj9ie'][828, 1322]))
@@ -1025,4 +1043,81 @@ check('Lāiṭwāl (1028,1653) on its bench (%.0f m, dry): the lake on 1028,1654
       not bool(whas[1653, 1028]) and bool(whas[1654, 1028]) and abs(float(wlev[1654, 1028]) - 1315.05) <= 1.0
       and float(E[1652, 1028]) - float(E[1653, 1028]) >= 1000.0
       and all(float(E[1652, x_]) >= 2600.0 for x_ in range(1026, 1031)))
+# ---- 27. 5.1 edit 28 (edit_528_ria_sound.py, 2026-11-24): Ria Sound natural 3-river dendritic ria & East Bluff Kuruneva seat
+_oc_lbl = int(w_lbl4_t[100, 100])
+_rs_rivs = {str(r['id']): r for r in D['rivers'] if str(r.get('id')) in ('9101', '9107', '9108')}
+_rs_pin = setts_w0.get('sriasound1')
+check('Ria Sound dendritic ria is 4-connected to the NW Ocean across S-bend narrows (622,141, %.0f m) and Floating City bay (635,138, %.0f m)'
+      % (float(E[141, 622]), float(E[138, 635])),
+      _oc_lbl > 0 and int(w_lbl4_t[141, 622]) == _oc_lbl and int(w_lbl4_t[138, 635]) == _oc_lbl
+      and float(E[141, 622]) <= -25.0 and float(E[138, 635]) <= -40.0)
+check('Ria Sound rivers 9101 (Rīwa-Wāta), 9107 (Suur-Neva) & 9108 (Musta-Jõgi) each reach 4-connected ocean water at 0 m',
+      set(_rs_rivs.keys()) == {'9101', '9107', '9108'}
+      and all(r['to'].get('sea') == 'ocean' and r.get('mouth_m') == 0.0
+              and int(w_lbl4_t[int(round(r['px'][-1][1])), int(round(r['px'][-1][0]))]) == _oc_lbl
+              for r in _rs_rivs.values()))
+check('East Bluff Kuruneva pin sriasound1 (649,141) stands dry at %.0f m inside r27arcflow1, 1 cell south of %.0f m harbor water'
+      % (float(E[141, 649]), float(E[140, 649])),
+      _rs_pin is not None and (int(_rs_pin['px']), int(_rs_pin['py'])) == (649, 141)
+      and _rs_pin.get('polity') == 'Arcflow Republics'
+      and not bool(whas[141, 649]) and float(E[141, 649]) >= 80.0
+      and bool(whas[140, 649]) and float(E[140, 649]) <= -12.0
+      and bool(regs_w0['r27arcflow1'][141, 649]) and not bool(regs_w0['rmx1neldts3fy'][141, 649]))
+# ---- 28. 5.1e38 (2026-11-28): Hayrant Circuit E6 provincial capital Kuran-Horu and towns Kep-Kotan & Cink-Kotan
+et_mask_t = regs_w0['rmvg89rejmqat']
+for hy_sid, hy_name, hy_type, hy_xy, hy_min_e in (
+    ('shykuranhoru', 'Kuran-Horu', 'city', (370, 691), 3000.0),
+    ('shykepkotan1', 'Kep-Kotan', 'town', (312, 581), 2300.0),
+    ('shycinkkotan', 'Cink-Kotan', 'town', (342, 791), 3000.0),
+):
+    s_hy = setts_w0.get(hy_sid)
+    check('5.1e38 Hayrant %s %s (%s) stands on dry Eternal State highland bench at %s' % (hy_type, hy_name, hy_sid, hy_xy),
+          s_hy is not None and s_hy['name'] == hy_name and s_hy['type'] == hy_type
+          and s_hy.get('polity') == 'Eternal State'
+          and (int(s_hy['px']), int(s_hy['py'])) == hy_xy
+          and not bool(whas[hy_xy[1], hy_xy[0]]) and bool(et_mask_t[hy_xy[1], hy_xy[0]])
+          and float(E[hy_xy[1], hy_xy[0]]) >= hy_min_e)
+# ---- 29. 5.1 edit 39 (edit_539_lore_records.py, 2026-11-29): the owner's lore, pins and polygons
+_regs39 = {r['id']: r for r in P.regions()}
+check('5.1e39 five redrawn polygons take their new ids and the old ids are retired',
+      all(n in _regs39 for n in ('rmwzq1pa88m7q', 'rmwzq292w0qc9', 'rmx1m5448gchj', 'rmx1neldts3fy', 'rmx1oc3uori4t'))
+      and not any(o in _regs39 for o in ('rmwx28eysqk2e', 'rmw4wizrk66e1', 'rmw5ruqmv60t3', 'r27lowria01', 'rmv9g32xg2gqt')))
+check('5.1e39 the Ikkis, Arc Head, Mo-Veche and the Hill People carry the owner\'s lore',
+      all('the owner, 2026-11-29' in (_regs39.get(i) or {}).get('notes', '') for i in
+          ('rmx1nf77tfr5b', 'rmx1nhpy1ucz6', 'rmx1noz1z2bio', 'rmx1njk3em7bi', 'rmx1ni8pak2gt', 'rmx1ngefr9z1y', 'rmx1ngwbd2nk1')))
+check('5.1e39 renames: Spear-Queens, Shrouded Hills, Floating City (inhabited ruin), Yonni a town',
+      _regs39['r27yonnishr']['name'] == 'Spear-Queens' and _regs39['rmwetizlzivnz']['name'] == 'Shrouded Hills'
+      and setts_w0['sriasound1']['name'] == 'Floating City' and setts_w0['sriasound1']['type'] == 'inhabited ruin'
+      and setts_w0['svd298453u']['type'] == 'town')
+for s39, n39, p39 in (('sx575v3pm5', 'Torque', None), ('sl03a4q4f6', 'Jamrock', 'Jimjam'), ('s5je984z4w', 'Hub 02', None),
+                      ('spkx2b91v8', 'North Citadel', 'Society of the Needle'), ('sbbosjej30', 'Arc Head', 'Arc Head Rep.'),
+                      ('s9o1n70zuk', 'Lake Reavers', 'Free Clans'), ('s3h76edig2', 'Dimer', None)):
+    r39 = setts_w0.get(s39)
+    check('5.1e39 pin %s (%s) is in the model with its lore' % (n39, s39),
+          r39 is not None and r39['name'] == n39 and r39.get('polity') == p39 and 'the owner, 2026-11-29' in r39.get('notes', ''))
+# ---- 30. 5.1 edit 39c: the Hām-Tsēk past Silkbranch in the gorge south of its old course; Kōmpa-Ēsta through Lodestone
+_rv39 = {str(r_['id']): r_ for r_ in D['rivers']}
+_h39 = np.array(_rv39['9102']['px']); _k39 = np.array(_rv39['9220']['px'])
+_hb39 = np.array(_rv39['9102']['bed_m'])
+check('5.1e39c Hām-Tsēk passes Silkbranch (%.1f px) and north of the Korona village at 1063,345 (%.1f px), into the Rīwa-Wāta, bed falling'
+      % (np.hypot(_h39[:, 0] - 912, _h39[:, 1] - 189).min(), np.hypot(_h39[:, 0] - 1063, _h39[:, 1] - 345).min()),
+      np.hypot(_h39[:, 0] - 912, _h39[:, 1] - 189).min() <= 4.0 and np.hypot(_h39[:, 0] - 1063, _h39[:, 1] - 345).min() <= 16.0
+      and _h39[np.hypot(_h39[:, 0] - 1063, _h39[:, 1] - 345).argmin(), 1] < 345 and str(_rv39['9102']['to']['id']) == '9101'
+      and bool(np.all(np.diff(_hb39) <= 0)))
+check('5.1e39c Kōmpa-Ēsta (9220) runs the old lower course through Lodestone (1058,224) as a smaller river (%.0f m3/s)'
+      % _rv39['9220']['q_mouth_m3s'],
+      np.hypot(_k39[:, 0] - 1058, _k39[:, 1] - 224).min() <= 1.5 and _rv39['9220']['q_mouth_m3s'] < 500
+      and all(str(_rv39[t_]['to']['id']) == '9220' for t_ in ('9218', '9219', '9221')))
+# ---- 31. 5.1 edit 39b: Region 177's eight branch valleys off edit 37's chain
+_v39 = [float(E[y_ - 3:y_ + 4, x_ - 3:x_ + 4].min()) for x_, y_ in ((286, 880), (294, 916), (297, 992), (258, 964))]
+check('5.1e39b Region 177 branch valleys cut into the wall (floors mid-branch %s m, the wall round them 6-9.5 km)' % [round(v) for v in _v39],
+      _v39[0] <= 3600 and _v39[1] <= 3900 and _v39[2] <= 4600 and _v39[3] <= 4400)
+# ---- 32. 5.1 edit 40: Eidolon on Arcbeam's old pin, Arcbeam at its gorge
+_ei = setts_w0.get('skz25tuq0w'); _ab = setts_w0.get('sarcbeam1120')
+check('5.1e40 Eidolon at 1016,1058 (skz25tuq0w) and Arcbeam on dry ground at its gorge, 1120,190',
+      _ei is not None and _ei['name'] == 'Eidolon' and (_ei['px'], _ei['py']) == (1016, 1058)
+      and _ab is not None and _ab['name'] == 'Arcbeam' and (_ab['px'], _ab['py']) == (1120, 190) and not bool(whas[190, 1120])
+      and not any(s_['name'] == 'Arcbeam' and s_['id'] != 'sarcbeam1120' for s_ in setts_w0.values()))
 print('%d checks passed' % ok)
+
+

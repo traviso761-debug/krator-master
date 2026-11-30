@@ -526,69 +526,64 @@
   },
   {
    "id": "dalab_m_peasant_sash",
-   "name": "Dalab sun sash",
+   "name": "Sun sash and armbands",
    "slot": "torso",
    "glb": "pieces/mpfb_giant/dalab_m_peasant_sash.glb",
-   "culture": "giants",
-   "loose": true,
-   "hem": 0.034,
-   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAMw8z/fMABAMDABAwMQAAADMTDAMAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACIARIEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAwAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAEAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAMPzzQAAAAAAAAAACAAAAAAABAAAAAAGAJAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-   "hides": 92,
-   "hide_by": "rays",
-   "made_by": "mpfb"
+   "culture": "dalabites",
+   "tucks": true,
+   "hem": 0.0,
+   "open_torso": true,
+   "made_by": "garments"
   },
   {
    "id": "dalab_m_peasant_kilt",
-   "name": "Dalab kilt",
+   "name": "Kilt",
    "slot": "legs",
    "glb": "pieces/mpfb_giant/dalab_m_peasant_kilt.glb",
+   "culture": "dalabites",
    "cloth": {
     "chains": [
      {
       "parent": "Hips",
       "pts": [
-       686,
-       914,
-       1092,
-       1412
+       258,
+       344,
+       473,
+       645
       ],
       "bw": [
        [
         [
-         "RightUpLeg",
-         0.368
+         "LeftUpLeg",
+         0.6116
         ],
         [
          "Hips",
-         0.33
-        ],
-        [
-         "LeftUpLeg",
-         0.302
+         0.3884
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.4758
-        ],
-        [
-         "LeftUpLeg",
-         0.4559
+         0.6548
         ],
         [
          "Hips",
-         0.0683
+         0.2257
+        ],
+        [
+         "LeftUpLeg",
+         0.1196
         ]
        ],
        [
         [
-         "LeftUpLeg",
-         0.4375
+         "RightUpLeg",
+         0.61
         ],
         [
-         "RightUpLeg",
-         0.4325
+         "LeftUpLeg",
+         0.26
         ],
         [
          "Hips",
@@ -598,19 +593,19 @@
        [
         [
          "RightUpLeg",
-         0.4304
+         0.571
         ],
         [
          "LeftUpLeg",
-         0.425
+         0.26
         ],
         [
          "Hips",
-         0.1317
+         0.13
         ],
         [
          "RightLeg",
-         0.0129
+         0.039
         ]
        ]
       ]
@@ -618,48 +613,738 @@
      {
       "parent": "Hips",
       "pts": [
-       694,
-       918,
-       1096,
-       1416
+       261,
+       347,
+       476,
+       648
       ],
       "bw": [
        [
         [
          "LeftUpLeg",
-         0.8767
+         0.6116
         ],
         [
          "Hips",
-         0.0963
+         0.3884
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7493
         ],
         [
          "RightUpLeg",
+         0.1368
+        ],
+        [
+         "Hips",
+         0.1139
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.551
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.059
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       49,
+       135,
+       264,
+       436,
+       651
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6836
+        ],
+        [
+         "Spine",
+         0.2952
+        ],
+        [
+         "LeftUpLeg",
+         0.0211
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9321
+        ],
+        [
+         "LeftUpLeg",
+         0.0679
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7011
+        ],
+        [
+         "Hips",
+         0.2989
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.5217
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0883
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       51,
+       137,
+       266,
+       438,
+       653
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5014
+        ],
+        [
+         "Spine",
+         0.4731
+        ],
+        [
+         "LeftUpLeg",
+         0.0254
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8925
+        ],
+        [
+         "LeftUpLeg",
+         0.1075
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8808
+        ],
+        [
+         "Hips",
+         0.1192
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.524
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.086
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       54,
+       140,
+       269,
+       441,
+       656
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6148
+        ],
+        [
+         "Hips",
+         0.3729
+        ],
+        [
+         "LeftUpLeg",
+         0.0123
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8915
+        ],
+        [
+         "LeftUpLeg",
+         0.1085
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8106
+        ],
+        [
+         "Hips",
+         0.1894
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.5473
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0627
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       57,
+       143,
+       272,
+       444,
+       659
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5641
+        ],
+        [
+         "Spine",
+         0.4137
+        ],
+        [
+         "LeftUpLeg",
+         0.0222
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9092
+        ],
+        [
+         "LeftUpLeg",
+         0.0908
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.8255
+        ],
+        [
+         "Hips",
+         0.1745
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.5502
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0598
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       60,
+       146,
+       275,
+       447,
+       662
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5645
+        ],
+        [
+         "Spine",
+         0.4169
+        ],
+        [
+         "LeftUpLeg",
+         0.0186
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.947
+        ],
+        [
+         "LeftUpLeg",
+         0.053
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7849
+        ],
+        [
+         "Hips",
+         0.2151
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.5724
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0376
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       63,
+       149,
+       278,
+       450,
+       665
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5377
+        ],
+        [
+         "Hips",
+         0.4623
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9861
+        ],
+        [
+         "LeftUpLeg",
+         0.0139
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6734
+        ],
+        [
+         "LeftUpLeg",
+         0.3266
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.5978
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0122
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       65,
+       151,
+       280,
+       452,
+       667
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5386
+        ],
+        [
+         "Hips",
+         0.4614
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.989
+        ],
+        [
+         "RightUpLeg",
+         0.011
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7154
+        ],
+        [
+         "RightUpLeg",
+         0.2846
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5978
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0122
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       68,
+       154,
+       283,
+       455,
+       670
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6229
+        ],
+        [
+         "Spine",
+         0.3631
+        ],
+        [
+         "RightUpLeg",
+         0.014
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9495
+        ],
+        [
+         "RightUpLeg",
+         0.0505
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7621
+        ],
+        [
+         "Hips",
+         0.2379
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.583
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
          0.027
         ]
-       ],
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       71,
+       157,
+       286,
+       458,
+       673
+      ],
+      "bw": [
        [
         [
-         "LeftUpLeg",
-         0.7359
+         "Hips",
+         0.5751
+        ],
+        [
+         "Spine",
+         0.4068
         ],
         [
          "RightUpLeg",
-         0.1959
-        ],
-        [
-         "Hips",
-         0.0682
+         0.0181
         ]
        ],
        [
         [
-         "LeftUpLeg",
-         0.5612
+         "Hips",
+         0.9043
         ],
         [
          "RightUpLeg",
-         0.3088
+         0.0957
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8175
+        ],
+        [
+         "Hips",
+         0.1825
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
         ],
         [
          "Hips",
@@ -668,591 +1353,222 @@
        ],
        [
         [
-         "LeftUpLeg",
-         0.5346
+         "RightUpLeg",
+         0.5513
         ],
         [
-         "RightUpLeg",
-         0.3155
+         "LeftUpLeg",
+         0.26
         ],
         [
          "Hips",
-         0.1307
+         0.13
         ],
         [
-         "LeftLeg",
+         "RightLeg",
+         0.0587
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       74,
+       160,
+       289,
+       461,
+       676
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6193
+        ],
+        [
+         "Hips",
+         0.3688
+        ],
+        [
+         "RightUpLeg",
+         0.0119
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8949
+        ],
+        [
+         "RightUpLeg",
+         0.1051
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.9003
+        ],
+        [
+         "Hips",
+         0.0997
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5616
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0484
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       77,
+       163,
+       292,
+       464,
+       679
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5115
+        ],
+        [
+         "Hips",
+         0.4677
+        ],
+        [
+         "RightUpLeg",
+         0.0207
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8961
+        ],
+        [
+         "RightUpLeg",
+         0.1039
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8523
+        ],
+        [
+         "Hips",
+         0.1477
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5445
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0655
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       79,
+       165,
+       294,
+       466,
+       681
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6856
+        ],
+        [
+         "Spine",
+         0.2951
+        ],
+        [
+         "RightUpLeg",
          0.0193
         ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       559,
-       816,
-       1100,
-       1420
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.5764
-        ],
-        [
-         "LeftUpLeg",
-         0.4236
-        ]
        ],
        [
         [
-         "LeftUpLeg",
-         0.9329
+         "Hips",
+         0.9295
         ],
         [
          "RightUpLeg",
-         0.0448
-        ],
-        [
-         "Hips",
-         0.0224
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.61
-        ],
-        [
-         "RightUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.5851
-        ],
-        [
-         "RightUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ],
-        [
-         "LeftLeg",
-         0.0249
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       571,
-       825,
-       1107,
-       1426
-      ],
-      "bw": [
-       [
-        [
-         "LeftUpLeg",
-         0.6379
-        ],
-        [
-         "Hips",
-         0.3621
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.9329
-        ],
-        [
-         "RightUpLeg",
-         0.0447
-        ],
-        [
-         "Hips",
-         0.0224
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.61
-        ],
-        [
-         "RightUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.5676
-        ],
-        [
-         "RightUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ],
-        [
-         "LeftLeg",
-         0.0424
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       581,
-       834,
-       1113,
-       1432
-      ],
-      "bw": [
-       [
-        [
-         "LeftUpLeg",
-         0.6255
-        ],
-        [
-         "Hips",
-         0.3745
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.936
-        ],
-        [
-         "RightUpLeg",
-         0.0426
-        ],
-        [
-         "Hips",
-         0.0213
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.6095
-        ],
-        [
-         "RightUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.5768
-        ],
-        [
-         "RightUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ],
-        [
-         "LeftLeg",
-         0.0332
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       588,
-       842,
-       1117,
-       1436
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.5295
-        ],
-        [
-         "LeftUpLeg",
-         0.4705
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.9355
-        ],
-        [
-         "RightUpLeg",
-         0.043
-        ],
-        [
-         "Hips",
-         0.0215
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.61
-        ],
-        [
-         "RightUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.5689
-        ],
-        [
-         "RightUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ],
-        [
-         "LeftLeg",
-         0.0411
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       599,
-       852,
-       1123,
-       1442
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.657
-        ],
-        [
-         "LeftUpLeg",
-         0.343
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.9328
-        ],
-        [
-         "RightUpLeg",
-         0.0448
-        ],
-        [
-         "Hips",
-         0.0224
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.6039
-        ],
-        [
-         "RightUpLeg",
-         0.2661
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.5529
-        ],
-        [
-         "RightUpLeg",
-         0.2811
-        ],
-        [
-         "Hips",
-         0.1305
-        ],
-        [
-         "LeftLeg",
-         0.0355
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       610,
-       861,
-       1129,
-       1448
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.9438
-        ],
-        [
-         "LeftUpLeg",
-         0.0562
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.5175
-        ],
-        [
-         "RightUpLeg",
-         0.2811
-        ],
-        [
-         "Hips",
-         0.2013
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.4835
-        ],
-        [
-         "RightUpLeg",
-         0.3865
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "LeftUpLeg",
-         0.4596
-        ],
-        [
-         "RightUpLeg",
-         0.3828
-        ],
-        [
-         "Hips",
-         0.132
-        ],
-        [
-         "LeftLeg",
-         0.0256
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       618,
-       865,
-       1133,
-       1452
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.9501
-        ],
-        [
-         "RightUpLeg",
-         0.0499
+         0.0705
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.5311
-        ],
-        [
-         "LeftUpLeg",
-         0.2681
+         0.8121
         ],
         [
          "Hips",
-         0.2008
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.4885
-        ],
-        [
-         "LeftUpLeg",
-         0.3815
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.4641
-        ],
-        [
-         "LeftUpLeg",
-         0.3781
-        ],
-        [
-         "Hips",
-         0.132
-        ],
-        [
-         "RightLeg",
-         0.0258
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       629,
-       871,
-       1139,
-       1458
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.6668
-        ],
-        [
-         "RightUpLeg",
-         0.3332
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.9328
-        ],
-        [
-         "LeftUpLeg",
-         0.0448
-        ],
-        [
-         "Hips",
-         0.0224
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.6079
-        ],
-        [
-         "LeftUpLeg",
-         0.2621
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.5563
-        ],
-        [
-         "LeftUpLeg",
-         0.2776
-        ],
-        [
-         "Hips",
-         0.1305
-        ],
-        [
-         "RightLeg",
-         0.0357
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       641,
-       879,
-       1145,
-       1464
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.5183
-        ],
-        [
-         "RightUpLeg",
-         0.4817
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.9354
-        ],
-        [
-         "LeftUpLeg",
-         0.0431
-        ],
-        [
-         "Hips",
-         0.0215
+         0.1879
         ]
        ],
        [
@@ -1272,7 +1588,7 @@
        [
         [
          "RightUpLeg",
-         0.5689
+         0.5426
         ],
         [
          "LeftUpLeg",
@@ -1284,7 +1600,7 @@
         ],
         [
          "RightLeg",
-         0.0411
+         0.0674
         ]
        ]
       ]
@@ -1292,101 +1608,34 @@
      {
       "parent": "Hips",
       "pts": [
-       647,
-       886,
-       1149,
-       1468
+       297,
+       383,
+       512,
+       684
       ],
       "bw": [
        [
         [
          "RightUpLeg",
-         0.6857
+         0.6401
         ],
         [
          "Hips",
-         0.3143
+         0.3599
         ]
        ],
        [
         [
          "RightUpLeg",
-         0.9362
+         0.7802
         ],
         [
          "LeftUpLeg",
-         0.0425
+         0.1424
         ],
         [
          "Hips",
-         0.0213
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.6095
-        ],
-        [
-         "LeftUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.5768
-        ],
-        [
-         "LeftUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ],
-        [
-         "RightLeg",
-         0.0332
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       658,
-       897,
-       1155,
-       1474
-      ],
-      "bw": [
-       [
-        [
-         "RightUpLeg",
-         0.6765
-        ],
-        [
-         "Hips",
-         0.3235
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.9329
-        ],
-        [
-         "LeftUpLeg",
-         0.0447
-        ],
-        [
-         "Hips",
-         0.0224
+         0.0774
         ]
        ],
        [
@@ -1406,7 +1655,7 @@
        [
         [
          "RightUpLeg",
-         0.5677
+         0.571
         ],
         [
          "LeftUpLeg",
@@ -1418,145 +1667,7 @@
         ],
         [
          "RightLeg",
-         0.0423
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       669,
-       904,
-       1161,
-       1480
-      ],
-      "bw": [
-       [
-        [
-         "Hips",
-         0.5845
-        ],
-        [
-         "RightUpLeg",
-         0.4155
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.9329
-        ],
-        [
-         "LeftUpLeg",
-         0.0448
-        ],
-        [
-         "Hips",
-         0.0224
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.61
-        ],
-        [
-         "LeftUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.5852
-        ],
-        [
-         "LeftUpLeg",
-         0.26
-        ],
-        [
-         "Hips",
-         0.13
-        ],
-        [
-         "RightLeg",
-         0.0248
-        ]
-       ]
-      ]
-     },
-     {
-      "parent": "Hips",
-      "pts": [
-       801,
-       1007,
-       1167,
-       1484
-      ],
-      "bw": [
-       [
-        [
-         "RightUpLeg",
-         0.9626
-        ],
-        [
-         "Hips",
-         0.0302
-        ],
-        [
-         "LeftUpLeg",
-         0.0072
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.747
-        ],
-        [
-         "LeftUpLeg",
-         0.1849
-        ],
-        [
-         "Hips",
-         0.0682
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.567
-        ],
-        [
-         "LeftUpLeg",
-         0.303
-        ],
-        [
-         "Hips",
-         0.13
-        ]
-       ],
-       [
-        [
-         "RightUpLeg",
-         0.5348
-        ],
-        [
-         "LeftUpLeg",
-         0.3128
-        ],
-        [
-         "Hips",
-         0.1303
-        ],
-        [
-         "RightLeg",
-         0.0221
+         0.039
         ]
        ]
       ]
@@ -1587,43 +1698,42 @@
      }
     ]
    },
-   "culture": "giants",
    "loose": true,
-   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPT/DwAAMzQAAAAAAPz//w8AMAP8//8LvwAwAAwAAAD8////////PwD/y///zzDDAAAA/8//PAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v8AADCDAwAAAADA///////8AAAz8P//z///jP///x/8AcAAMAAAAPD///////////8PwP8f//////8zzDAADPz/A//P/////AMAAAAA//8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw==",
-   "hides": 617,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAEAAAAAAAAAAAAAAAAAPCAAADw//8DAAAAAPz//w8MwA7P//wCMAAgAAAAAAD8jz/88f//PwDzgv8/AAAAAAAADwDwDAAAAAD8DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAgAAAAAAAAAAAAAAAAAPAQAAP//PwAAAADA///////8wADc8A8A8PA/DP4f/AfAAEAAAAAAAPA//T8AAL/8//8PwMMH/f/g//ADAAAADAD/Aw8A8//8/AAAAADA/88AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 467,
    "hide_by": "rays",
-   "made_by": "mpfb"
+   "made_by": "garments"
   },
   {
    "id": "dalab_m_sandals",
-   "name": "Dalab sandals",
+   "name": "Mound sandals",
    "slot": "feet",
    "glb": "pieces/mpfb_giant/dalab_m_sandals.glb",
-   "culture": "giants",
-   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAMAP/T0P/PPQMjN0wPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/MAA8PMDMzP8AMMRPPNNz8/4wA8wD/Hw/LAF08g8AA8wD/MwyMAAj8yPPj4zDMAAAADA/wT8wwMAAAAAAwMAAAAAwAAAAAABMAAAAywAyAAAAAAMMwA//AAAPwDMAAD8w//P/vw//8///8A/MAQbDzz88///8/P9PPDD/wAAAPAARz/wAzAAA/DwAwgAAAAACAzAA0Dww8HP0z/4D/zAAwAAAAAAAAAAAAAA8AD8w3PzD/z/D/7MwwAAAADA////c/wzQ8H83AAwAAMw8z0AMPwA8BwAPP0QPwAMAEMPwAAA8AwAAAD+//8QzP8PAAAAAAAAAAAAAAAAAAAAfPcf/IMPAQcsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwP84+P+zz8DEDowPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/MAD8/MDMDMwDDAvwzDs+P9MDP8A8yMPzwymME/MAPMA8zMMQAwM8MTz1NDPDAAwAAAD8j8A/PAAAAAAwMAAAAAAAMAAAAIAADADAAAcAMQAAAADDDMAPPwDADwAzAAD/8P9zP//P//P/P/APDMLJAw///P///Lw/D/zwPwAAADzA4g/8AAzAADz8AAEAAAAAAQPwACD8sPDz+A/9Az/wAAAAAAAAAAAAAAAAPAD/8Oz8A///Qz/zMAAAAADw////LP/MoDA/OwAMwADMvA8ADD8APAsAjz/IDwADwOADMAAAPAMAAED//z8I8/8DAAAAAAAAAAAAAAAAAAAAAO/+C//Qg8ACBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-   "hides": 1629,
+   "culture": "dalabites",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4,
    "hide_by": "rays",
-   "made_by": "mpfb"
+   "made_by": "garments"
   },
   {
    "id": "dalab_m_trade_cap",
-   "name": "Dalab bead cap",
+   "name": "Bead cap",
    "slot": "head",
    "glb": "pieces/mpfb_giant/dalab_m_trade_cap.glb",
-   "culture": "giants",
+   "culture": "dalabites",
    "covers_hair": true,
-   "made_by": "mpfb"
+   "made_by": "garments"
   },
   {
    "id": "dalab_m_noble_sandals",
-   "name": "Dalab temple sandals",
+   "name": "Temple sandals",
    "slot": "feet",
    "glb": "pieces/mpfb_giant/dalab_m_noble_sandals.glb",
-   "culture": "giants",
-   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwEAAAAAAAAAAAAAAAAAAAAAAAAMAP/T0P/PPQMjN0wPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/MDw8PPD8zP8DM8RPPNNz8/4wA8wD/Hw/LAF08g8AA8wD/MwyMAAj8yPPj7/DMMAABDA/wT8zwMAAMIDw8PAwwDAxwAAAMABMAAAAywT+ADAADAMMwA//wAAPwDMAAD8w//P/vw//8///8A/MAQbDzz88///8/P9PPDD/wAAAPAARz/wAzAAA/DwAwgAAAAACAzAA0Dww8HP0z/4D/zAAwAAAAAAAAAAAAAA8AD8w3PzD/z/D/7MwwAAAADA////c/wzQ8H83AAwAAMw8z0AMPwA8BwAPP0QPwAMAEMPwAAA8AwAAAD+//8QzP//AwAAAAAAAAAAAAAAAAAAfPcf/IMPAQcsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwP84+P+zz8DEDowPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/MDz8/PD8DMwzPAvwzDs+P9MDP8A8yMPzwymME/MAPMA8zMMQAwM8MTz1NPPPMAwAAAL8j8D/PAAAEDwwPAw8DADwMgAAALAADADAAMcIPQAwAAzDDMDPPwDADwAzAAD/8P9zP//P//P/P/APDMLJAw///P///Lw/D/zwPwAAADzA4g/8AAzAADz8AAEAAAAAAQPwACD8sPDz+A/9Az/wAAAAAAAAAAAAAAAAPAD/8Oz8A///Qz/zMAAAAADw////LP/MoDA/OwAMwADMvA8ADD8APAsAjz/IDwADwOADMAAAPAMAAED//z8I8///AAAAAAAAAAAAAAAAAAAAAO/+C//Qg8ACBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-   "hides": 1753,
+   "culture": "dalabites",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4,
    "hide_by": "rays",
-   "made_by": "mpfb"
+   "made_by": "garments"
   },
   {
    "id": "giant_free_m_tunic",
@@ -7290,8 +7400,7 @@
       "#b8c890"
      ]
     }
-   },
-   "made_by": "mods"
+   }
   },
   {
    "id": "mod_legs_lizard",
@@ -7337,8 +7446,7 @@
     },
     "paw_ball_y": 0.0324,
     "hock_y": 0.2718
-   },
-   "test": true
+   }
   },
   {
    "id": "mod_legs_frog",
@@ -7385,7 +7493,6 @@
     "paw_ball_y": 0.0324,
     "hock_y": 0.2718
    },
-   "test": true,
    "pattern": {
     "skin2": "#1e2a12",
     "skin3": "#e2dab0",

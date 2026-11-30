@@ -1,0 +1,70 @@
+{
+  "biome": "catch",
+  "station": "gills-candles",
+  "page": "biomes/catch/dist/catch-gills-candles.html",
+  "box": [
+    -576,
+    -520,
+    -96,
+    -40
+  ],
+  "hero_view": {
+    "name": "The pipe field at dusk from the caravan bench",
+    "pos": [
+      -548,
+      3721.7,
+      -420
+    ],
+    "target": [
+      260,
+      3749.86,
+      -60
+    ],
+    "agl": 2.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The pipe field at dusk from the caravan bench",
+      "pos": [
+        -548,
+        3721.7,
+        -420
+      ],
+      "target": [
+        260,
+        3749.86,
+        -60
+      ],
+      "agl": 2.6,
+      "wet": false
+    },
+    {
+      "name": "Up the flank toward the live fissure",
+      "pos": [
+        -120,
+        3728.5,
+        -210
+      ],
+      "target": [
+        -200,
+        4466.19,
+        2400
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 7,
+    "instances": 1413,
+    "buckets": 4,
+    "triangles": 68184,
+    "materials": 132,
+    "textures": 4,
+    "records": 48,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

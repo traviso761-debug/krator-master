@@ -20,21 +20,21 @@ function jjPalDome(jjX,jjY,jjZ,jjR,jjO){jjO=jjO||{};const jjKind=jjO.kind||'gold
  if(jjO.ribs){for(let jjI=0;jjI<12;jjI++){const jjA=jjI*TAU/12;let jjP0=null;for(let jjK=0;jjK<=10;jjK++){const jjPhi=jjK/10*Math.PI/2,jjP=[jjX+Math.cos(jjA)*jjR*Math.sin(jjPhi)*1.01,jjY+jjR*Math.cos(jjPhi)*1.01,jjZ+Math.sin(jjA)*jjR*Math.sin(jjPhi)*1.01];if(jjP0)jjBeam(jjP0,jjP,.06*Math.max(1,jjR/4),jjMat==='domeGold'?'gold':'gold');jjP0=jjP;}}}
  jjPut('jj_pal_finial',new THREE.SphereGeometry(1,12,8),JMAT.gold,jjX,jjY+jjR*(jjOn?1.24:1)+.12,jjZ,Math.max(.18,jjR*.07),Math.max(.27,jjR*.1),Math.max(.18,jjR*.07));
  if(jjO.spike)jjBeam([jjX,jjY+jjR*(jjOn?1.24:1),jjZ],[jjX,jjY+jjR*(jjOn?1.24:1)+jjO.spike,jjZ],Math.max(.06,jjR*.02),'gold');}
-// a diamond-lattice (jali) screen in the x-y plane at z: dark backing, marble frame, diagonal marble bars
-function jjPalJali(jjCx,jjCy,jjZ,jjW,jjH,jjS){jjBox(jjCx,jjCy,jjZ-.05,jjW,jjH,.05,'dark');
+// a diamond-lattice (jali) screen in the x-y plane at z: glass or dark backing, marble frame, diagonal marble bars
+function jjPalJali(jjCx,jjCy,jjZ,jjW,jjH,jjS,jjBack){jjBox(jjCx,jjCy,jjZ-.04,jjW,jjH,.04,jjBack||'dark');
  for(const jjSy of [-1,1]){jjBox(jjCx,jjCy+jjSy*(jjH/2),jjZ,jjW+.12,.1,.1,'marble');jjBox(jjCx+jjSy*(jjW/2),jjCy,jjZ,.1,jjH,.1,'marble');}
  const jjHw=jjW/2,jjHh=jjH/2;for(const jjF of [1,-1])for(let jjC=-(jjHw+jjHh)+jjS/2;jjC<jjHw+jjHh;jjC+=jjS){
   // family +1: x+y=c (direction (1,-1)); family -1: x-y=c (direction (1,1))
   const jjX1=Math.max(-jjHw,jjC-jjHh),jjX2=Math.min(jjHw,jjC+jjHh);if(jjX2-jjX1<.05)continue;const jjMx=(jjX1+jjX2)/2,jjMy=jjF>0?jjC-jjMx:jjMx-jjC;
   jjPut('jj_box_marble',JJGEO.box,JMAT.marble,jjCx+jjMx,jjCy+jjMy,jjZ,(jjX2-jjX1)*Math.SQRT2,.05,.06,undefined,qEuler(0,0,jjF>0?-Math.PI/4:Math.PI/4));}}
-// a jharokha: a projecting oriel balcony on stepped corbels, jali screens on three sides, a chhajja and a
-// small gold onion. Faces +z; (x, y, z) = centre of its floor at the wall face z.
+// a jharokha: a projecting oriel balcony on stepped corbels, glazed jali screens on three sides, opening into recessed interior alcove!
 function jjPalJharokha(jjX,jjY,jjZ,jjW){const jjD=1.25,jjH=1.6;
+ jjRegOpening(jjX,jjY+.64,jjY+.68+jjH,jjZ,jjW-.24,0,{isBay:true});
  jjBox(jjX,jjY-.25,jjZ+.55,jjW,.5,1.1,'brickYellow');jjBox(jjX,jjY-.68,jjZ+.36,jjW*.78,.36,.72,'brick');jjBox(jjX,jjY-1.0,jjZ+.2,jjW*.5,.28,.4,'brickYellow');
  jjBox(jjX,jjY+.06,jjZ+jjD/2,jjW+.2,.16,jjD+.1,'marble');
  jjBox(jjX,jjY+.4,jjZ+jjD-.06,jjW,.52,.12,'brickYellow');for(const jjSx of [-1,1])jjBox(jjX+jjSx*(jjW/2-.06),jjY+.4,jjZ+jjD/2,.12,.52,jjD,'brickYellow');
- jjPalJali(jjX,jjY+.66+jjH/2,jjZ+jjD-.04,jjW-.2,jjH,.3);
- for(const jjSx of [-1,1])jjWithYaw(jjX+jjSx*(jjW/2-.04),jjY,jjZ+jjD/2,jjSx*Math.PI/2,()=>jjPalJali(jjX+jjSx*(jjW/2-.04),jjY+.66+jjH/2,jjZ+jjD/2,jjD-.2,jjH,.3));
+ jjPalJali(jjX,jjY+.66+jjH/2,jjZ+jjD-.04,jjW-.2,jjH,.3,'glass');
+ for(const jjSx of [-1,1])jjWithYaw(jjX+jjSx*(jjW/2-.04),jjY,jjZ+jjD/2,jjSx*Math.PI/2,()=>jjPalJali(jjX+jjSx*(jjW/2-.04),jjY+.66+jjH/2,jjZ+jjD/2,jjD-.2,jjH,.3,'glass'));
  for(const jjSx of [-1,1])jjCylinder(jjX+jjSx*(jjW/2-.02),jjY+.66+jjH/2,jjZ+jjD-.02,.09,jjH+.1,'gold');
  jjBox(jjX,jjY+.66+jjH+.1,jjZ+jjD/2,jjW+.1,.2,jjD+.05,'marble');jjBox(jjX,jjY+.66+jjH+.27,jjZ+jjD/2+.12,jjW+.7,.14,jjD+.5,'marble');
  jjPalDome(jjX,jjY+.66+jjH+.34,jjZ+jjD/2,Math.min(jjW,jjD)*.46,{kind:'gold',shape:'onion'});}
@@ -50,9 +50,9 @@ function jjPalLantern(jjX,jjY,jjZ,jjR){jjCylinder(jjX,jjY+.1,jjZ,jjR*1.1,.2,'gol
 function jjPalArchMass(jjCx,jjY,jjCz,jjHW,jjH,jjDp,jjOH,jjSp){const jjS=new THREE.Shape();jjS.moveTo(-jjHW,0);jjS.lineTo(-jjHW,jjH);jjS.lineTo(jjHW,jjH);jjS.lineTo(jjHW,0);jjS.lineTo(jjOH,0);jjS.lineTo(jjOH,jjSp);
  for(let jjI=1;jjI<24;jjI++){const jjA=Math.PI*jjI/24;jjS.lineTo(jjOH*Math.cos(jjA),jjSp+jjOH*Math.sin(jjA));}jjS.lineTo(-jjOH,jjSp);jjS.lineTo(-jjOH,0);jjS.closePath();
  const jjG=new THREE.ExtrudeGeometry(jjS,{depth:jjDp,bevelEnabled:false});jjG.translate(0,0,-jjDp/2);jjMesh(jjG,JMAT.brick,jjCx,jjY,jjCz,0);
- if(!KIT.defs.jj_pal_archivolt)kdef('jj_pal_archivolt',new THREE.TorusGeometry(1,.075,8,24,Math.PI),JMAT.marble);
- for(const jjF of [-1,1]){const jjFz=jjCz+jjF*jjDp/2;jjPut('jj_pal_archivolt',null,null,jjCx,jjY+jjSp,jjFz,jjOH+.4,jjOH+.4,jjOH+.4,undefined,jjF<0?qEuler(0,Math.PI,0):null);
-  for(const jjSx of [-1,1])jjBox(jjCx+jjSx*(jjOH+.3),jjY+jjSp/2,jjFz,.6,jjSp,.45,'marble');}}
+ if(!KIT.defs.jj_pal_archivolt)kdef('jj_pal_archivolt',new THREE.TorusGeometry(1,.078,8,24,Math.PI),JMAT.marble);
+ for(const jjF of [-1,1]){const jjFz=jjCz+jjF*(jjDp/2+.035);jjPut('jj_pal_archivolt',null,null,jjCx,jjY+jjSp,jjFz,jjOH+.38,jjOH+.38,jjOH+.38,undefined,jjF<0?qEuler(0,Math.PI,0):null);
+  for(const jjSx of [-1,1])jjBox(jjCx+jjSx*(jjOH+.3),jjY+jjSp/2,jjFz,.6,jjSp,.52,'marble');}}
 // a row of arched windows along x on a face at z (one per storey list entry)
 function jjPalWindows(jjXs,jjYs,jjZ,jjW,jjH){for(const jjX of jjXs)for(const jjY of jjYs)jjWindow(jjX,jjY,jjZ,jjW,jjH,0,{lit:true,shutter:false});}
 

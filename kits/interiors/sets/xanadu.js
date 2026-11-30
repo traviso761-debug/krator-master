@@ -20,6 +20,43 @@
   const POOR = 0.2, MID = 0.5, RICH = 0.8, CIVIC = 0.65;
   const SF = ['single-family dwelling'], MF = ['multi-family dwelling'];
   const HELD = 'built by the citadel sessions (2026-11-09)';   /* the Pleasure Domes: -pleasuredome; the palace, the Vizier's, the gate: -citadel */
+  const SEATS = IX.SEAT_TYPES, SURFACE = IX.SURFACE_GROUP;
+  const xaKind = function (k, spec, alias, w) { if (!IX.PROGRAMS[k]) { IX.PROGRAMS[k] = spec; IX.KIND_ALIAS[k] = alias; IX.KIND_WEIGHT[k] = w || 1.4; } };
+  xaKind('xa_dream_nave', {
+    require: [{ need: 'altar', types: ['altar', 'shrine'], n: 1 }, { need: 'turning gear', types: ['workstation', 'monument'], n: 1 }],
+    optional: [{ types: ['seating', 'bench'], max: 4 }, { types: ['screen'], max: 2 }, { types: ['lamp', 'brazier'], max: 3 }, { types: ['banner', 'art'], max: 2 }, { types: ['table'], max: 1 }, SURFACE],
+    extra: 6
+  }, ['dream turning', 'dream nave', 'shrine', 'hall'], 1.6);
+  xaKind('xa_waking', {
+    require: [{ need: 'cup table', types: ['table'], n: 1 }, { need: 'seats', types: SEATS, n: 2 }],
+    optional: [{ types: ['screen'], max: 2 }, { types: ['bed'], max: 2 }, { types: ['storage', 'vessel', 'shelf'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
+    extra: 5
+  }, ['waking booths', 'cup house', 'fast hall', 'refectory', 'shrine', 'hall'], 1.2);
+  xaKind('xa_theodiga', {
+    require: [{ need: 'altar', types: ['altar', 'shrine'], n: 1 }, { need: 'sacred monument', types: ['monument'], n: 1 }],
+    optional: [{ types: ['monument'], max: 3 }, { types: ['shrine'], max: 3 }, { types: ['lamp', 'brazier'], max: 4 }, { types: ['seating', 'bench'], max: 4 }, { types: ['banner', 'statue', 'art'], max: 3 }, { types: ['table'], max: 1 }, SURFACE],
+    extra: 6
+  }, ['sanctum', 'wheel house', 'offering hall', 'inner court', 'protectors', 'ancestors hall', 'founders', 'shrine', 'audience'], 1.8);
+  xaKind('xa_prism_work', {
+    require: [{ need: 'optical bench', types: ['workstation'], n: 1 }, { need: 'colour shelves', types: ['shelf'], n: 1 }],
+    optional: [{ types: ['workstation'], max: 2 }, { types: ['monument', 'shrine'], max: 2 }, { types: ['desk', 'table'], max: 2 }, { types: ['rack', 'storage'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
+    extra: 5
+  }, ['prism workshop', 'prism gallery', 'shrine bow', 'colour library', 'workshop', 'library', 'study'], 1.5);
+  xaKind('xa_assay', {
+    require: [{ need: 'assay furnace', types: ['stove'], n: 1 }, { need: 'bench', types: ['workstation'], n: 1 }],
+    optional: [{ types: ['workstation'], max: 2 }, { types: ['storage', 'shelf', 'rack'], max: 3 }, { types: ['table', 'counter'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['assay', 'mint', 'workshop', 'store'], 1.4);
+  xaKind('xa_apothecary', {
+    require: [{ need: 'still or press', types: ['workstation'], n: 1 }, { need: 'press cabinet', types: ['storage'], n: 1 }],
+    optional: [{ types: ['storage', 'shelf', 'vessel', 'rack'], max: 4 }, { types: ['workstation'], max: 2 }, { types: ['table', 'desk'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['still-room', 'apothecary', 'treasury', 'vault', 'workshop', 'study'], 1.4);
+  xaKind('xa_fort_guard', {
+    require: [{ need: 'arms', types: ['rack', 'weapon'], n: 1 }, { need: 'garrison monument', types: ['monument'], n: 1 }],
+    optional: [{ types: ['monument'], max: 2 }, { types: ['workstation'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 3 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, { types: ['banner'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['gatehouse deep', 'gatehouse', 'muster', 'watch', 'drill court', 'bowyers', 'guard', 'barracks', 'armoury', 'vault', 'school'], 1.4);
   /* the kit's batter (72-xa-helpers.js xnBatterK): the top of a w x h x d block is k times its base */
   function batK(w, h, d) { const want = 1 - 2 * h * 0.088 / Math.min(w, d); return want > 0.94 ? 0.96 : want > 0.89 ? 0.92 : want > 0.83 ? 0.86 : 0.8; }
   /* a body planned INSIDE the builder's blocks (inset: kits/iziz-vernacular 69e6): every storey on the one footprint they all
@@ -122,17 +159,17 @@
   /* ================================================================ sacred (77-xa-sacred.js, 83-xa-turk.js) */
   add({ key: 'xa_temple', name: 'Temple', wealth: CIVIC, types: ['religious'], lot: [34, 32],
     bodies: [blocks(0, 0, [[19, 14, 4.4], [18.24, 13.44, 3.8], [12, 8.5, 3.8]], { y: 1.2, doors: [{ at: [0, 7], w: 2.2 }],
-      program: [['shrine', 'antechamber'], ['library', 'study'], ['shrine']] })],
+      program: [['xa_theodiga', 'antechamber'], ['xa_prism_work', 'study'], ['shrine']] })],
     note: 'the assembly hall, the monks\' library storey and the upper shrine under the gilt roof' });
   add({ key: 'xa_monastery', name: 'Monastery', wealth: CIVIC, types: ['religious', 'multi-family dwelling'], units: 1, lot: [50, 50],
     bodies: [blocks(0, -10, [[16, 12, 4.2], [14.72, 11.04, 3.6], [10, 7.5, 3.6]], { id: 'hall', y: 4.5, doors: [{ at: [0, -4], w: 2 }],
-      program: [['shrine', 'library'], ['study', 'store'], ['shrine']] }),
+      program: [['xa_dream_nave', 'library'], ['xa_waking', 'store'], ['xa_theodiga']] }),
       stack(-13.5, 10, 13, 7, [2.8, 2.6], { id: 'cells_w', doors: [{ at: [-7, 6.77], w: 0.8 }, { at: [-7, 9.1], w: 0.8 }, { at: [-7, 11.43], w: 0.8 }], program: [['kitchen', 'bedroom', 'bedroom'], ['dormitory']] }),
       stack(13.5, 10, 13, 7, [2.8, 2.6], { id: 'cells_e', doors: [{ at: [7, 6.77], w: 0.8 }, { at: [7, 9.1], w: 0.8 }, { at: [7, 11.43], w: 0.8 }], program: [['bedroom', 'bedroom', 'store'], ['dormitory']] })],
     note: 'the History Monks\' assembly hall on its terrace and the two ranges of cells round the court; the gate house (9 x 4) is a passage' });
   add({ key: 'xa_grand_temple', name: 'Grand Temple', wealth: CIVIC, types: ['religious', 'civic'], lot: [60, 64],
     bodies: [blocks(0, -6, [[44, 26, 5.4], [42.24, 24.96, 4.8], [40.55, 23.96, 4.4]], { y: 7.2, doors: [{ at: [0, 7], w: 2.4 }],
-      program: [['shrine', 'antechamber', 'antechamber'], ['library', 'study', 'store'], ['study', 'store']] })],
+      program: [['xa_theodiga', 'xa_dream_nave', 'antechamber'], ['xa_prism_work', 'study', 'xa_waking'], ['xa_theodiga', 'store']] })],
     note: 'the temple on its dressed platform (the 52 x 42 x 6 m plinth is solid): the hall, the library storey and the upper rooms; the crowning shrine (24 x 15) and the corner chortens are left out. Its door is 7.2 m up: the builder\'s flights are its way in' });
   add({ key: 'xa_temple_ortakoy', name: 'Temple after Ortaköy', wealth: CIVIC, types: ['religious'], lot: [60, 44],
     bodies: [stack(0, -2, 19, 19, [15], { id: 'domehall', doors: [{ at: [0, 7.5], w: 2.6 }], program: ['shrine'] }),
@@ -186,31 +223,31 @@
   };
   guild('xa_guild_farm', "Farmers' Guild", 16, 11, [3.6, 3.2], [0, 5.5], [['hall', 'study', 'store'], ['library', 'study']]);
   guild('xa_guild_mine', "Miners' Guild", 15, 11, [3.8, 3.4], [0, 5.5], [['hall', 'study', 'store'], ['library', 'study']]);
-  guild('xa_guild_gold', "Goldsmiths' Guild", 14, 11, [4, 3.6], [0, 5.5], [['hall', 'workshop', 'store'], ['study', 'library']],
+  guild('xa_guild_gold', "Goldsmiths' Guild", 14, 11, [4, 3.6], [0, 5.5], [['hall', 'xa_assay', 'store'], ['study', 'xa_prism_work']],
     'the hall and the workshop of the guild\'s masters; the dressed strong tower beside it (5 x 5 x 12) is left solid');
-  guild('xa_guild_alch', "Alchemists' Guild", 12, 9, [3.6, 3.2], [0, 4.5], [['hall', 'workshop'], ['study', 'library']],
+  guild('xa_guild_alch', "Alchemists' Guild", 12, 9, [3.6, 3.2], [0, 4.5], [['hall', 'xa_apothecary'], ['study', 'library']],
     'the guild house; the laboratory shed at -12 is left out');
   guild('xa_guild_mason', "Masons' Guild", 16, 11, [3.6, 3.2], [0, 5.5], [['hall', 'workshop'], ['study', 'library']]);
   skip('xa_generator', 'Generator', ['industry', 'infrastructure'], 'the turbine hall is open at the front round the machine (three rubble walls): no enclosed room');
   add({ key: 'xa_guild_spicer', name: "Spicers' Guild", wealth: CIVIC, types: ['civic', 'industry'], lot: [54, 40],
     bodies: [blocks(-9, 0, [[20, 14, 3.3, -9, 0], [17.6, 12.8, 3.3, -9, -0.6], [15.2, 11.6, 3.3, -9, -1.2], [12.8, 10.4, 3.3, -9, -1.8]], { id: 'tower', y: 1.3, flat: true,
-      doors: [{ at: [-9, 7], w: 2.2 }], program: [['hall', 'shop', 'store'], ['study', 'store'], ['library', 'study'], ['study']] })],
+      doors: [{ at: [-9, 7], w: 2.2 }], program: [['hall', 'shop', 'xa_apothecary'], ['study', 'store'], ['library', 'study'], ['study']] })],
     note: 'the stepped guild tower (each storey set back toward the back); its top stage and the spice market\'s open hall are left out' });
 
   /* ================================================================ military (80-xa-military.js, 87c-xa-erewhon.js) */
   add({ key: 'xa_barracks', name: 'Barracks', wealth: CIVIC, types: ['military', 'multi-family dwelling'], units: 1, lot: [36, 34],
     bodies: [stack(0, 0, 28, 10, [3.4, 3.2], { y: 0.7, doors: [{ at: [-10.5, 5], w: 1.2 }, { at: [-3.5, 5], w: 1.2 }, { at: [3.5, 5], w: 1.2 }, { at: [10.5, 5], w: 1.2 }],
-      program: [['barracks', 'hall', 'kitchen', 'barracks'], ['barracks', 'barracks', 'store', 'barracks']] })],
+      program: [['barracks', 'hall', 'kitchen', 'xa_fort_guard'], ['barracks', 'barracks', 'store', 'barracks']] })],
     note: 'the garrison range: two barrack rooms, the mess and its kitchen below, four barrack rooms and the store above' });
   skip('xa_wall', 'City wall', ['military', 'infrastructure'], 'a curtain wall; its door at the wall-walk opens onto the walk, no room');
   skip('xa_gate', 'City gate', ['military', 'infrastructure'], 'the gate passage (5.4 m) runs through the gatehouse block; the guard chambers over it have no stair drawn');
   add({ key: 'xa_fortress', name: 'Fortress', wealth: CIVIC, types: ['military', 'civic'], lot: [62, 64],
     bodies: [blocks(0, -4, [[24, 17, 5.6], [23.04, 16.32, 5]], { id: 'keep', y: 4, doors: [{ at: [0, 4.5], w: 2 }],
-      program: [['hall', 'barracks', 'store'], ['study', 'barracks', 'store']] }),
+      program: [['hall', 'xa_fort_guard', 'store'], ['study', 'barracks', 'xa_fort_guard']] }),
       stack(-14, -4, 6, 14, [3.2], { id: 'stores', y: 4, flat: true, doors: [{ at: [-11, -8], w: 1.4 }, { at: [-11, -4], w: 1.4 }], program: ['store', 'store'] })],
     note: 'the commandant\'s keep on the fortress terrace (4 m up: the builder\'s flights are the way in) and the three stores along its west side; the gate tower, the dressed watch tower and the keep\'s top stage are left out' });
   add({ key: 'xa_watch', name: 'City watch', wealth: CIVIC, types: ['military', 'civic'], lot: [26, 20],
-    bodies: [stack(0, 0, 10, 10, [3.4, 3.2], { y: 0.9, doors: [{ at: [-1.5, 5], w: 1.4 }], program: [['hall', 'study', 'store'], ['barracks', 'study']] }),
+    bodies: [stack(0, 0, 10, 10, [3.4, 3.2], { y: 0.9, doors: [{ at: [-1.5, 5], w: 1.4 }], program: [['xa_fort_guard', 'study', 'store'], ['barracks', 'study']] }),
       stack(-8.2, -1, 5.4, 7, [2.8], { id: 'lockup', flat: true, doors: [{ at: [-8.2, 2.5], w: 1 }], program: ['store'] })],
     note: 'the watch house and its lock-up (planned as a store: the catalog has no cell); the dressed watch tower is left solid' });
   skip('xa_muster', 'Mustering ground', ['military', 'civic'], 'an open parade ground');

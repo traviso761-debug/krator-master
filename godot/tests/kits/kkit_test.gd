@@ -90,7 +90,10 @@ func _init() -> void:
 	var got_tris := []
 	for t in co["tris"]:
 		got_tris.append(int(t))
-	check(got_tris == gco["tris"], "construct_order triangle order [footing -> slim frame -> wall -> roof] matches JS golden")
+	var want_tris := []
+	for wt in gco["tris"]:
+		want_tris.append(int(wt))
+	check(got_tris == want_tris, "construct_order triangle order [footing -> slim frame -> wall -> roof] matches JS golden")
 
 	print("all passed" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails > 0 else 0)

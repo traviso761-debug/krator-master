@@ -147,14 +147,31 @@ XA.def({key:'xa_ice_cave',name:'The Caves of Ice',family:'Sacred',tags:{type:['r
 // ---------------------------------------------------------------- the palace gate: a mosaic iwan between two gilt-roofed drums, the Sultan's crest over the arch
 function buildXaPalaceGate(G,o){reseed(32931+(o.v|0));const V=xV(o),W=22,D=10,H=13,wash=xC(xPick(XPAL.wash)),gold=xC(xPick(XPAL.gold)),stone=xC(xPick(XPAL.stone)),lit=xLit();
  vnReg('Palace gate',0,0,W/2+3,H+12);
- vB('vStone',0,0,0,W+2,.6,D+2,0,stone);for(const s of[-1,1]){vPst('xDrumW',s*(W/2-3),.6,0,3.2,H,wash);xnBand(s*(W/2-3),.6+H-1.0,0,6.4,6.4,0,.8);vPst('xDrumS',s*(W/2-3),.6+H,0,3.5,.5,stone);
-  xnGiltRoof(s*(W/2-3),.6+H+.5,0,6.2,6.2,0,{frame:.9,rise:2.6,over:.9});for(let k=0;k<3;k++)xnTibWin(s*(W/2-3),3+k*3.4,3.2,0,1.0,1.4,lit?'lit':'glass',xC(xPick(XPAL.trim)),{});}
- /* the iwan is the gate's middle: its arched tunnel, pilasters and lintel (xnIwanOpen). A solid wash block the size of the
-    middle used to stand round it and filled the passage: from inside the citadel the gate read as a blank wall (the
-    owner, 2026-11-12: "palace gate only visible from outside, not inside") */
+ const maroon=xC(xPick(XPAL.maroon)),timD=xC(0x4a3828);
+ vB('vStone',0,0,0,W+2,.6,D+2,0,stone);
+ for(const s of[-1,1]){const tx=s*(W/2-3);
+  vPst('xDrumW',tx,.6,0,3.2,H,wash);
+  /* cylindrical maroon penbey band & white trim rings matching the round drum (zero square corners sticking out!) */
+  vPst('xDrumW',tx,.6+H-1.05,0,3.26,.85,maroon);vPst('xDrumW',tx,.6+H-1.12,0,3.29,.08,xC(XPAL.white));vPst('xDrumW',tx,.6+H-.22,0,3.29,.08,xC(XPAL.white));
+  vPst('xDrumS',tx,.6+H,0,3.5,.5,stone);
+  /* gilt tower pavilion seated squarely inside the r=3.5 stone cap with full 3.15 m column supports & parapet rail */
+  for(let k=0;k<12;k++){const a=k/12*TAU;if(Math.abs(Math.cos(a)*s+.85)<.28&&Math.abs(Math.sin(a))<.45)continue;
+   vB('vStone',tx+Math.cos(a)*3.26,.6+H+.5,Math.sin(a)*3.26,.55,.72,.28,-a+Math.PI/2,stone);}
+  xnGiltRoof(tx,.6+H+.5,0,4.4,4.4,0,{frame:3.15,rise:2.3,over:.85,noStair:true});
+  for(let k=0;k<3;k++)xnTibWin(tx,3+k*3.4,3.2,0,1.0,1.4,lit?'lit':'glass',xC(xPick(XPAL.trim)),{});
+  vnDoor(tx,.6,-3.2,Math.PI,1.15,2.25,'vStone',stone,timD,false);
+  /* steps from the central gatehouse wall-walk (.6+H-1.6) up onto each tower's pavilion deck (.6+H+.5) */
+  xnFlight(tx-s*3.9,.6+H-1.6,0,s>0?Math.PI/2:-Math.PI/2,1.5,2.1,'vStone',stone);}
+ /* the iwan is the gate's middle: its arched tunnel, pilasters and lintel (xnIwanOpen) */
  xnIwanOpen(0,.6,D/2,0,W-8.4,H-2,D,wash,{through:true,lamps:lit,guldasta:false});
+ vB('xWashB',0,.6+H-2.05,0,W-8.5,.45,D-.04,0,wash);
  xnRoundel(0,.6+H-3.6,D/2+.3,0,2.6);vB('xGoldB',0,.6+H-2,0,W-7.6,.4,D+.4,0,gold);xnCrenel(0,.6+H-1.6,0,W-8,D,0,1.2,wash,{});
- for(const s of[-1,1])xnPennants([s*(W/2-3),.6+H+4.2,-2.6],[s*(W/2-3),.6+H+4.2,2.6],4);
+ /* visible rear guardhouse stone stairs climbing from the citadel court up to the gatehouse wall-walk */
+ {const rise=H-2.0,nSt=Math.max(4,Math.round(rise/.22)),tr=.28,run=nSt*tr;
+  vB('vStone',-4.6,.6,-D/2-1.1,3.2,rise,2.2,0,stone);
+  for(let k=0;k<nSt;k++)vB('vStone',4.4-k*tr,.6,-D/2-1.1,tr+.02,rise*(k+1)/nSt,1.8,0,stone);
+  vB('vStone',4.4-run/2,.6,-D/2-2.1,run,.75,.24,0,stone);
+  vnDoor(-4.6,.6+rise,-D/2+.02,Math.PI,1.1,2.0,'vStone',stone,timD,false);}
  for(const s of[-1,1])xnXGSpears(s*7,D/2+2,0,3);vnFolk(0,D/2+5,3,3);}
 XA.def({key:'xa_palace_gate',name:'Palace gate',family:'Military',tags:{type:['military','civic'],wealth:'civic',lit:true,landmark:true},w:30,d:22,h:26,fw:24,fd:12,build:buildXaPalaceGate});
 

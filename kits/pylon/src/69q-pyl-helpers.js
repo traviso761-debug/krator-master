@@ -53,8 +53,8 @@ function pynSlabK(kind,x,yc,z,ry,w,h,out,d,c){const K=PY_KIND[kind];if(!PY_GLAZE
  pynSlab('pyRoomB',x,yc,z,ry,w,h,out-.014,Math.max(.01,d-.014),null);pynSlab(K[0],x,yc,z,ry,w,h,out,.012,c);}
 // roll: the half disc's turn about the face's normal (0 the head over a rectangle, PI a foot, -PI/2 the +x end, PI/2 the -x
 // end); null: a full disc (a porthole, a ring of lit holes: no rectangle beside it)
-function pynEndK(kind,x,yc,z,ry,r,out,d,c,roll){const K=PY_KIND[kind];if(!PY_GLAZED[kind]){pynEnd(K[1],x,yc,z,ry,r,out,d,c);return;}
- {const dd=Math.max(.01,d-.018),f=loc(x,z,0,out-.016-dd/2,ry);kput('pyDiscD',[f[0],yc,f[1]],vQ(ry,0,0),[r,r,dd],null);}
+function pynEndK(kind,x,yc,z,ry,r,out,d,c,roll){const K=PY_KIND[kind];if(!PY_GLAZED[kind]){if(roll!=null&&(kind==='P'||kind==='C')){const f=loc(x,z,0,out-d/2,ry);kput(kind==='C'?'pyHalfC':'pyHalf',[f[0],yc,f[1]],vQ(ry,0,roll),[r,r,Math.max(.02,d-.02)],c||null);return;}pynEnd(K[1],x,yc,z,ry,r,out,d,c);return;}
+ {const dd=Math.max(.01,d-.018),f=loc(x,z,0,out-.016-dd/2,ry);kput(roll==null?'pyDiscD':'pyHalfD',[f[0],yc,f[1]],vQ(ry,0,roll||0),[r,r,dd],null);}
  const f=loc(x,z,0,out-.006,ry);if(roll==null)kput(K[1],[f[0],yc,f[1]],vQ(ry,0,0),[r,r,.012],c||null);
  else kput(K[3],[f[0],yc,f[1]],vQ(ry,0,roll),[r,r,.012],c||null);}
 // a point: the gable wedge whose foot is at y, rising `rise` over the width w (down: hanging below y, a hexagon's foot)

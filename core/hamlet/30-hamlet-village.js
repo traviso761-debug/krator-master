@@ -141,6 +141,19 @@ KHAMLET.census = function (spec, row) {
   return out;
 };
 
+/* rentable traveler beds: every permanent hamlet/village has >= 1 (in its teahouse/food-house or civic hall); work camps
+   may or may not have spare bunks depending on size (< 32 none, 32..63 hashed by size, >= 64 at least one) */
+KHAMLET.rentBeds = function (vOrC, spec) {
+  var C = vOrC && vOrC.census ? vOrC.census : vOrC;
+  if (!C || !(C.pop > 0)) return 0;
+  var isCamp = !!(C.camp || (spec && spec.camp));
+  if (!isCamp) return Math.max(1, Math.round(C.pop / 45));
+  if (C.pop < 32) return 0;
+  if (C.pop >= 64) return Math.max(1, Math.floor(C.pop / 45));
+  var seed = (spec && spec.world != null) ? spec.world : 1;
+  return KRAND.unit(KRAND.hash(seed, 83, C.pop)) < 0.55 ? Math.max(1, Math.floor((C.pop - 20) / 24)) : 0;
+};
+
 /* ---------------------------------------------------------------- the program: buildings in a fixed order */
 KHAMLET.program = function (C, row, st) {
   var P = [{role: 'civic', key: row.civic}, {role: 'religious', key: row.religious}, {role: 'general', key: row.general},

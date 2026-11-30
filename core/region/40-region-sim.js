@@ -60,19 +60,27 @@ RH.tradeOf = function (key) {
 /* a kit key's box and role from the isle's ISLE_DIMS, or null on a host that has none (S2-C15: the region parts run on other hosts) */
 RH.dimsOf = function (key) { return typeof ISLE_DIMS !== 'undefined' && ISLE_DIMS && ISLE_DIMS[key] || null; };
 RH.simPlaces = function (TS, R, G, nav) {
-  var T = RH.TUNE.sim, F = G.frame, s = TS.id, out = { places: [], homes: 0, beds: 0, posts: 0, byKind: {}, unmapped: {}, far: 0 };
+  var T = RH.TUNE.sim, F = G.frame, s = TS.id, out = { places: [], homes: 0, beds: 0, rentBeds: 0, posts: 0, byKind: {}, unmapped: {}, far: 0 };
   var world = function (x, z) { return { x: +(x + F.x).toFixed(2), y: +(G.h(x, z) + F.sea).toFixed(2), z: +(z + F.z).toFixed(2) }; };
-  var put = function (id, name, K, x, z, ry, area, beds, tags, how) {
+  var sSalt = s ? s.charCodeAt(0) : 0;
+  var put = function (id, name, K, x, z, ry, area, beds, tags, how, lotSalt) {
     var o = K[2] || {}, acts = {}, w = world(x, z), dn = nav.door(x, z, 3000, how), door = dn >= 0 ? nav.at(dn) : { x: w.x, y: w.y, z: w.z };
     if (dn < 0) out.far++;
     if (beds) T.home.acts.forEach(function (a) { acts[a] = beds; });
     for (var a in K[1]) acts[a] = o.posts === 'beds' && a === 'WORK' ? beds : Math.max(1, Math.round(area / 100 * K[1][a]));
-    var P = SIM.place({ id: id, name: name, kind: K[0], x: w.x, y: w.y, z: w.z, ry: ry || 0, door: door, activities: acts, open: o.open, indoor: o.out ? {} : true,
-      wander: o.wander || 0, settlement: s, tags: tags });
+    var rBeds = o.rentBeds != null ? (o.rentBeds | 0) : 0;
+    if (o.rentBeds == null) {
+      if (K[0] === 'inn' || K[0] === 'caravanserai' || K[0] === 'hostel') rBeds = Math.max(4, Math.round(area / 32));
+      else if (K[0] === 'tavern' && KRAND.unit(KRAND.hash(T.seed, 79, sSalt, lotSalt == null ? out.places.length : lotSalt)) < 0.55) rBeds = Math.max(2, Math.round(area / 60));
+    }
+    var pSpec = { id: id, name: name, kind: K[0], x: w.x, y: w.y, z: w.z, ry: ry || 0, door: door, activities: acts, open: o.open, indoor: o.out ? {} : true,
+      wander: o.wander || 0, settlement: s, tags: tags };
+    if (rBeds > 0) pSpec.rentBeds = rBeds;
+    var P = SIM.place(pSpec);
     if (o.mess) P.mess = true;
     if (o.cls) P.cls = o.cls;
     if (o.shop) P.shopAs = o.shop;
-    out.places.push(P); out.byKind[K[0]] = (out.byKind[K[0]] || 0) + 1; out.beds += beds; out.posts += acts.WORK || 0; if (beds) out.homes++;
+    out.places.push(P); out.byKind[K[0]] = (out.byKind[K[0]] || 0) + 1; out.beds += beds; out.rentBeds += rBeds; out.posts += acts.WORK || 0; if (beds) out.homes++;
     return P;
   };
   var homes = [];
@@ -83,11 +91,11 @@ RH.simPlaces = function (TS, R, G, nav) {
     if (L.vacant && T.build) {   /* an empty lot (32, 47b): its builders' posts, out of doors, until its house is built */
       tags.vacant = true; tags.hh = hh; (RH.SIM.lotRecs || (RH.SIM.lotRecs = {}))[s + '.' + L.lot] = L;   /* the plan's record: the drawing follows its project (47b) */
       var crew = (T.build.crew || {})[s] || 0, nl = out.lots = (out.lots || 0) + 1;   /* the town's builders: a post on each of its first `crew` lots (47b moves them to the projects) */
-      var Pl = put(s + '.' + L.lot, 'an empty lot', ['lot', { WORK: 100 / Math.max(1, L.w * L.d) }, { out: true, wander: 4 }], L.x, L.z, L.ry, L.w * L.d, 0, tags);
+      var Pl = put(s + '.' + L.lot, 'an empty lot', ['lot', { WORK: 100 / Math.max(1, L.w * L.d) }, { out: true, wander: 4 }], L.x, L.z, L.ry, L.w * L.d, 0, tags, null, i);
       if (nl > crew) { delete Pl.activities.WORK; out.posts -= 1; }
       return; }
     var DM = RH.dimsOf(L.key);   /* the kit's role name; a host without the isle's ISLE_DIMS names the place by its key (S2-C15) */
-    var rec = [s + '.' + L.lot, L.name || DM && DM.role || L.key, K, L.x, L.z, L.ry, L.w * L.d, beds, tags];
+    var rec = [s + '.' + L.lot, L.name || DM && DM.role || L.key, K, L.x, L.z, L.ry, L.w * L.d, beds, tags, null, i];
     if (K[0] === 'home') homes.push({ h: KRAND.hash(T.seed, 71, i), rec: rec }); else put.apply(null, rec);
   });
   (R.fields || []).forEach(function (Fr) {
@@ -134,6 +142,13 @@ RH.simPlaces = function (TS, R, G, nav) {
       { key: 'canoe stop', lot: Ld.id, trade: RH.tradeOf(CK('quay', 'ie-quay')), cls: 'canoe stop', district: 'harbour', role: 'canoe stop', berths: (Ld.berths || []).map(function (B) { return Object.assign({}, B); }) });
   });
   homes.sort(function (a, b) { return a.h - b.h || (a.rec[0] < b.rec[0] ? -1 : 1); }).forEach(function (H) { put.apply(null, H.rec); });
+  /* every town or city guarantees >= 1 rentable bed: if no inn was built and no tavern rolled rooms, give rooms to the first tavern, hall or residence */
+  if (out.rentBeds === 0 && out.places.length) {
+    var fbLodg = out.places.filter(function (P) { return P.kind === 'tavern'; })[0] ||
+      out.places.filter(function (P) { return P.kind === 'hall' || P.kind === 'residence'; })[0] ||
+      out.places.filter(function (P) { return P.kind === 'home'; })[0];
+    if (fbLodg) { fbLodg.rentBeds = fbLodg.kind === 'tavern' ? 3 : 2; fbLodg.rentOcc = 0; fbLodg.rentWho = {}; out.rentBeds += fbLodg.rentBeds; }
+  }
   /* the doors of what opens later (2026-11-04): the refugee camp (47r) and the streets outside the gates (33, 47b) get their
      doors on the walking graph now, while it is still being made, so their people can walk home */
   var doorOf = function (x, z) { var dn = nav.door(x, z, 3000, { skip: 'track' }), w = world(x, z); return dn >= 0 ? nav.at(dn) : { x: w.x, y: w.y, z: w.z }; };   /* on a street, never a holding's track (41) */

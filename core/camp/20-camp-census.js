@@ -73,3 +73,11 @@ KCAMP.census = function (o) {
     elders: people.filter(function (p) { return p.age === 'elder'; }).length, riders: riders, mounts: Math.round(riders * C.mountsPer),
     households: households, people: people};
 };
+/* rentable guest mats/beds in a camp: camps may or may not have rentable beds depending on size (< 30 none, 30..54 hashed, >= 55 at least one) */
+KCAMP.rentBeds = function (C, o) {
+  if (!C || !(C.pop > 0)) return 0;
+  if (C.pop < 30 || (C.tents != null && C.tents < 5)) return 0;
+  if (C.pop >= 55) return Math.max(1, Math.floor((C.pop - 35) / 14));
+  var seed = KCAMP.seedOf(o && o.world, (o && o.id) || 'camp');
+  return KRAND.unit(KRAND.hash(seed, 89, C.pop)) < 0.5 ? 1 : 0;
+};

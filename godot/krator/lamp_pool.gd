@@ -7,13 +7,14 @@
 class_name KratorLampPool
 extends Node3D
 
-const COUNT := 8
-const INTERVAL := 0.5
+const COUNT := 48
+const INTERVAL := 0.25
 const BULB_BIAS := 0.5
 const PORTAL_PENALTY := 2.4
-const EXTERIOR_PORTAL_REACH := 3.5
+const EXTERIOR_PORTAL_REACH := 18.0
 const LAMP_REACH := 160.0
 const BULB_REACH := 30.0
+const BULB_REACH_WIDE := 120.0
 
 var lamps: Array = []
 var rooms: Array = []       # optional room records ({id, box:[x0,y0,z0,x1,y1,z1] or poly+y0+y1, portals:[id,...], doors:[[x,y,z],...]})
@@ -29,6 +30,8 @@ func _ready() -> void:
 		var o := OmniLight3D.new()
 		o.name = "Pool%d" % i
 		o.light_energy = 0.0
+		o.light_specular = 0.14
+		o.light_size = 0.24
 		o.visible = false
 		o.shadow_enabled = false
 		add_child(o)
@@ -105,6 +108,8 @@ static func pick_rooms(all: Array, pos: Vector3, hour: float, atmos, n: int, roo
 	var eye_rec: Dictionary = by_room.get(eye_room, {})
 	var eye_portals: Array = eye_rec.get("portals", [])
 	var cand := []
+	var bulb_r := BULB_REACH if n <= 12 else BULB_REACH_WIDE
+	var ext_door_r := 3.5 if n <= 12 else EXTERIOR_PORTAL_REACH
 	for l in all:
 		var hr: Array = l["hours"]
 		var k: float = 1.0
@@ -117,13 +122,13 @@ static func pick_rooms(all: Array, pos: Vector3, hour: float, atmos, n: int, roo
 		var d: float
 		if str(l.get("kind", "lamp")) == "bulb":
 			d = p.distance_squared_to(pos)
-			if d > BULB_REACH * BULB_REACH:
+			if d > bulb_r * bulb_r:
 				continue
 			if has_rooms:
 				var lroom := str(l["room"]) if l.get("room") != null and str(l["room"]) != "" else room_at(rooms_list, p)
 				if eye_room != "":
 					if lroom == eye_room:
-						d *= BULB_BIAS
+						d *= (BULB_BIAS if n <= 12 else 0.05)
 					elif lroom != "" and (lroom in eye_portals):
 						d *= PORTAL_PENALTY
 					elif lroom != "":
@@ -133,7 +138,7 @@ static func pick_rooms(all: Array, pos: Vector3, hour: float, atmos, n: int, roo
 				else:
 					if lroom != "":
 						var lrec: Dictionary = by_room.get(lroom, {})
-						if _near_door(lrec, pos, EXTERIOR_PORTAL_REACH, true):
+						if _near_door(lrec, pos, ext_door_r, true):
 							d *= PORTAL_PENALTY
 						else:
 							continue

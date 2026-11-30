@@ -53,11 +53,14 @@ static func item(rec: Dictionary, kit: Dictionary, slot: String) -> Variant:
 	var id = rec.get(slot) if slot == "hair" or slot == "beard" else rec.get("armour", {}).get(slot)
 	if id == null:
 		return null
-	# an animal head in place of the human one wears no hair, beard, headgear or head implant (KCHAR.replacesHead)
-	if (slot == "hair" or slot == "beard" or slot == "head" or slot == "implant") and replaces_head(rec, kit):
+	# an animal head in place of the human one wears no hair, beard or non-beast headgear (KCHAR.replacesHead)
+	var beast := replaces_head(rec, kit)
+	if (slot == "hair" or slot == "beard" or slot == "implant") and beast:
 		return null
 	for it in kit["items"]:
 		if it["id"] == id and it["slot"] == slot and fits(it, rec, kit):
+			if beast and slot == "head" and not it.get("fits_beast", false):
+				return null
 			return it
 	return null
 
@@ -277,18 +280,31 @@ static func _mix(x: String, y: String, k: float) -> String:
 	return _tohex([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k])
 
 
-static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45) -> Dictionary:
+static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, region = "") -> Dictionary:
 	var r = KRand.Stream.new(sd)
 	var rec := blank(kit)
 	var P: Dictionary = people if people != null else {}
+	var reg_str: String = String(region) if region != null else ""
 	var styles = P.get("styles", {}).get(String(kit["body"]).trim_prefix("mpfb_"))
-	# a people with its own clothes dresses a stranger in one tier's outfit (as KCHAR.stranger)
+	# a people with its own clothes dresses a stranger in one tier's outfit (as KCHAR.stranger; optional `region` filters outfits[t].region)
 	var outfits = P.get("outfits", {}).get(String(kit["body"]).trim_prefix("mpfb_"))
 	var outfit = null
 	if outfits != null and P.has("tiers"):
-		var x: float = r.next()
-		var acc := 0.0
 		var tiers: Array = P["tiers"]
+		var t_sum := 1.0
+		if reg_str != "":
+			var reg_tiers := []
+			var rs := 0.0
+			for tw in tiers:
+				var o_cand = outfits.get(tw[0])
+				if o_cand is Dictionary and String(o_cand.get("region", "")) == reg_str and float(tw[1]) > 0.0:
+					reg_tiers.append(tw)
+					rs += float(tw[1])
+			if reg_tiers.size() > 0:
+				tiers = reg_tiers
+				t_sum = rs if rs > 0.0 else 1.0
+		var x: float = r.next() * t_sum
+		var acc := 0.0
 		for t in tiers.size():
 			acc += float(tiers[t][1])
 			if x < acc or t == tiers.size() - 1:
@@ -373,6 +389,18 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45) ->
 	rec["eye_color"] = eyes[int(floor(r.next() * eyes.size()))]
 	if P.get("coat") != null:            # a furred people's coat (as KCHAR.stranger)
 		rec["coat"] = P["coat"]
+	if outfit != null and outfit.get("hold") != null:
+		rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
+	if P.get("godot_native", false):
+		var sc_spec = outfit.get("scale") if (outfit is Dictionary and outfit.has("scale")) else P.get("scale")
+		if sc_spec is Array and (sc_spec as Array).size() >= 2:
+			rec["scale"] = _round((float(sc_spec[0]) + (float(sc_spec[1]) - float(sc_spec[0])) * r.next()) * 100.0) / 100.0
+		elif sc_spec is float or sc_spec is int:
+			rec["scale"] = float(sc_spec)
+		if outfit is Dictionary and outfit.get("skin") is Array and (outfit["skin"] as Array).size() > 0:
+			rec["skin"] = along(outfit["skin"], r.next())
+		if outfit is Dictionary and outfit.get("facepaint") != null:
+			rec["facepaint"] = (outfit["facepaint"] as Dictionary).duplicate(true)
 	rec["people"] = P.get("id")
 	return rec
 
@@ -392,4 +420,64 @@ static func colliders(skel: Dictionary, w: PackedFloat64Array) -> Array:
 		out.append({"a": int(c["a"]), "b": int(c["b"]), "r": maxf(0.01, r),
 			"pa": _v(c["pa"]) if c.has("pa") else null, "pb": _v(c["pb"]) if c.has("pb") else null,
 			"ra": float(c.get("ra", c["r"])) * k, "rb": float(c.get("rb", c["r"])) * k})
+	return out
+
+
+# activity(table, act, ctx) (10-rig.js KCHAR.activity): what a simulated person doing act looks like, from
+# data/activities.json. ctx: { seed, furniture, trade, role }; the override by furniture wins, then trade, then role; one
+# clip of the list per person by KRand.hash(seed, the id's salt). Returns { act, clip, prop, enter, exit, gap, mapped }.
+static func act_salt(id: String) -> int:
+	var h := 0
+	for i in id.length():
+		h = (h * 31 + id.unicode_at(i)) & 0x7fffffff
+	return h
+
+
+static func _act_over(m, k) -> Variant:
+	if k == null or not (m is Dictionary) or not m.has(k):
+		return null
+	var o = m[k]
+	return {"clips": [o]} if o is String else o
+
+
+static func activity(table: Dictionary, act: String, ctx: Dictionary = {}) -> Dictionary:
+	var A: Dictionary = table.get("activities", {})
+	var id := act
+	var e = A.get(id)
+	var n := 0
+	while e != null and e.has("alias") and n < 8:
+		id = e["alias"]
+		e = A.get(id)
+		n += 1
+	var mapped: bool = e != null
+	if e == null:
+		id = table.get("fallback", "IDLE")
+		e = A.get(id, {"clips": ["idle"]})
+	var layers: Array = []
+	for cand in [
+		_act_over(e.get("by_furniture"), ctx.get("furniture")),
+		_act_over(e.get("by_trade"), ctx.get("trade")),
+		_act_over(e.get("by_role"), ctx.get("role")),
+		_act_over(e.get("by_people"), ctx.get("people")),
+		e,
+	]:
+		if cand is Dictionary:
+			layers.append(cand)
+	var clips: Array = ["idle"]
+	for lay in layers:
+		if (lay as Dictionary).has("clips"):
+			clips = lay["clips"]
+			break
+	var seed := int(ctx.get("seed", 0)) if ctx.get("seed") != null else 0
+	var clip: String = clips[0]
+	if clips.size() > 1:
+		clip = clips[floori(KRand.unit(KRand.hash_ints(seed, [act_salt(id)])) * clips.size())]
+	var out := {"act": id, "clip": clip, "gap": e.get("gap"), "mapped": mapped}
+	for k in ["prop", "enter", "exit"]:
+		var val = null
+		for lay in layers:
+			if (lay as Dictionary).has(k):
+				val = lay[k]
+				break
+		out[k] = val
 	return out

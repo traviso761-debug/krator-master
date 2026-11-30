@@ -1,0 +1,70 @@
+{
+  "biome": "xanadu",
+  "station": "floor",
+  "page": "biomes/xanadu/dist/xanadu-floor.html",
+  "box": [
+    -1680,
+    1232,
+    -1200,
+    1712
+  ],
+  "hero_view": {
+    "name": "A creek bed",
+    "pos": [
+      -1600,
+      106.9,
+      1684
+    ],
+    "target": [
+      -900,
+      78.23,
+      600
+    ],
+    "agl": 5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A creek bed",
+      "pos": [
+        -1600,
+        106.9,
+        1684
+      ],
+      "target": [
+        -900,
+        78.23,
+        600
+      ],
+      "agl": 5,
+      "wet": false
+    },
+    {
+      "name": "A creek bed",
+      "pos": [
+        -1600,
+        107.1,
+        1700
+      ],
+      "target": [
+        -900,
+        78.23,
+        600
+      ],
+      "agl": 5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 59,
+    "instances": 15882,
+    "buckets": 10,
+    "triangles": 19833,
+    "materials": 58,
+    "textures": 45,
+    "records": 100,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

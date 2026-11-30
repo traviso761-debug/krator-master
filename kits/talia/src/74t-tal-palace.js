@@ -146,7 +146,7 @@ function buildTalGovernorPalace(G,o){reseed(9691+(o.v|0));const T=1.2,G1=5.5,U1=
  vnReg('Governor\'s palace — the residence',...at(26,12),9,R2+5,{style:'indic',domain:'residence'});
  vnReg('Governor\'s palace — forecourt',...at(-24,0),14,3,{type:['civic'],domain:'ceremony'});
  // ---- the grounds: white walls with a marble coping and an orange band, the gate's piers under chhatris, the cart gate
- const wall=(u0,u1,v0,v1)=>{blk('vPlaster',u0,u1,v0,v1,0,3.2,wh);blk('vPlaster',u0-.02,u1+.02,v0,v1,2.5,.22,or);
+ const wall=(u0,u1,v0,v1)=>{const su=Math.sign(u1-u0||1),sv=Math.sign(v1-v0||1);blk('vPlaster',u0,u1,v0,v1,0,3.2,wh);blk('vPlaster',u0-.025*su,u1+.025*su,v0-.025*sv,v1+.025*sv,2.5,.22,or);
   const lu=Math.abs(u1-u0)>1,eu=lu?.1:.25,ev=lu?.25:.1;blk('taMarble',Math.min(u0,u1)-eu,Math.max(u0,u1)+eu,Math.min(v0,v1)-ev,Math.max(v0,v1)+ev,3.2,.22,mb);};
  for(const s of[-1,1]){wall(-36.4,-35.6,s*5.6,s*30);wall(-36,38,s*29.6,s*30.4);
   const [gx,gz]=P(-36,s*5.5);vB('taMarble',gx,0,gz,1.9,.4,1.9,0,st);vB('vPlaster',gx,.4,gz,1.6,4.6,1.6,0,wh);vB('vPlaster',gx,3.9,gz,1.66,.24,1.66,0,or);
@@ -161,8 +161,8 @@ function buildTalGovernorPalace(G,o){reseed(9691+(o.v|0));const T=1.2,G1=5.5,U1=
  for(const s of[-1,1])for(const u of[-30,-22]){const l=P(u,s*5.2);vnLampPost(l[0],0,l[1],3.6);}
  // ---- the terrace: marble on a moulded base (a stone plinth, the orange band, a white cornice), its front recessed
  // between the large pavilions; the imperial stair with an orange runner and lions on the newels
- const ter=(u0,u1,v0,v1)=>{blk('taMarble',u0,u1,v0,v1,0,T,mb);blk('taMarble',u0-.15,u1+.15,v0-.15*Math.sign(v1-v0||1),v1+.15*Math.sign(v1-v0||1),0,.32,st);
-  blk('vPlaster',u0-.02,u1+.02,v0,v1,T-.5,.16,or);blk('taMarble',u0-.12,u1+.12,v0-.12*Math.sign(v1-v0||1),v1+.12*Math.sign(v1-v0||1),T-.04,.12,wh);};
+ const ter=(u0,u1,v0,v1)=>{const su=Math.sign(u1-u0||1),sv=Math.sign(v1-v0||1);blk('taMarble',u0,u1,v0,v1,0,T,mb);blk('taMarble',u0-.15*su,u1+.15*su,v0-.15*sv,v1+.15*sv,0,.32,st);
+  blk('vPlaster',u0-.025*su,u1+.025*su,v0-.025*sv,v1+.025*sv,T-.5,.16,or);blk('taMarble',u0-.12*su,u1+.12*su,v0-.12*sv,v1+.12*sv,T-.04,.12,wh);};
  ter(-8.5,34.6,-25.6,25.6);for(const s of[-1,1])ter(-14.3,-8.5,s*11.7,s*25.6);
  {const [x,z]=P(-8.5,0),w=6.4,reach=tanImperialStair(x,0,z,0,w,T,mb,or,{gilt:gi});
   for(const s of[-1,1]){const p=loc(x,z,s*(w/2+1.1),reach-.4,0);vB('taMarble',p[0],0,p[1],.8,.6,1.3,0,mb);talpLion(p[0],.6,p[1],0,1.1,mb);}}

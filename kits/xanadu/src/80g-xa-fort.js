@@ -223,10 +223,10 @@ function xfSmall(b,C,o){o=o||{};const x=b.at[0],z=b.at[1],w=b.w,d=b.d,h=b.h;if(o
    for(const s of[-1,1])xnTibWin(x+s*w*.3,h*.45,z+fz(h*.45+.55),front>0?0:Math.PI,.8,1.1,xLit()?'lit':'glass',xC(XPAL.trim),{noVal:true});
    if(b.chimney||b.kind==='smithy'){const cx=x+w/2-1.4;vB('vStone',cx,S.y,z,1.5,b.chimney?7:3.5,1.5,0,C.stone);vB('vDarkB',cx,S.y+(b.chimney?7:3.5),z,1,.04,1,0);}
    break;}
-  case 'stables':case 'ore-shed':{const alongZ=d>w,L=alongZ?d:w,D=alongZ?w:d,ry=alongZ?Math.PI/2:0,P=(u,v)=>loc(x,z,u,v,ry),sx=alongZ?(x>0?-1:1):(z>0?-1:1);
-   if(b.kind==='stables'){const q=P(0,-sx*(D/2-.4));vB('xRubB',q[0],0,q[1],alongZ?.8:L,h,alongZ?L:.8,0,C.rubble);}
-   for(let i=0;i<=Math.round(L/3.5);i++)for(const v of b.kind==='stables'?[sx*(D/2-.3)]:[-D/2+.3,D/2-.3]){const p=P(-L/2+.3+(L-.6)*i/Math.round(L/3.5),v);vPst('vPost',p[0],0,p[1],.12,h-.4,C.tim);}
-   vnShedRoof(x,h-.4,z,alongZ?D:L,alongZ?L:D,.8,b.kind==='stables'?(alongZ?(sx>0?-Math.PI/2:Math.PI/2):(sx>0?Math.PI:0)):0,'xTilesB',C.tile,.4);
+  case 'stables':case 'ore-shed':{const alongZ=d>w,L=alongZ?d:w,D=alongZ?w:d,ry=alongZ?Math.PI/2:0,P=(u,v)=>loc(x,z,u,v,ry),sx=alongZ?(x>0?-1:1):(z>0?-1:1),sry=alongZ?(sx>0?Math.PI/2:-Math.PI/2):(sx>0?0:Math.PI);
+   if(b.kind==='stables'){const q=P(0,-sx*(D/2-.4));vB('xRubB',q[0],0,q[1],alongZ?.8:L,h+.35,alongZ?L:.8,0,C.rubble);}
+   for(let i=0;i<=Math.round(L/3.5);i++)for(const v of b.kind==='stables'?[sx*(D/2-.3)]:[-D/2+.3,D/2-.3]){const p=P(-L/2+.3+(L-.6)*i/Math.round(L/3.5),v);vPst('vPost',p[0],0,p[1],.12,v*sx<0?h+.35:h-.4,C.tim);}
+   vnShedRoof(x,h-.4,z,L,D,.8,sry,'xTilesB',C.tile,.4);
    if(b.kind==='ore-shed')for(let i=0;i<3;i++){const p=P(-L/3+L/3*i,0);vB('xRubB',p[0],0,p[1],2.6,1,2.2,i*.5,xC(0x6a5a48));}
    break;}
   case 'cistern':{vPst('vPostS',x,0,z,w*.4,.9,C.stone);vB('vDarkB',x,.9,z,w*.5,.03,w*.5,0);vB('vWood',x,1.8,z,w*.6,.12,.12,0,C.tim);for(const s of[-1,1])vB('vWood',x+s*w*.3,.9,z,.12,1,.12,0,C.tim);break;}

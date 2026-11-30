@@ -57,6 +57,9 @@ uniform vec2 detail_scale = vec2(6.0);
 // M10: this material's meshes carry tangents (krator/world_import.gd sets it per mesh), so the normal map can stand on
 // the engine's own frame when the look asks (k_surface.y); without them, and for triplanar, the derivative frame stays
 uniform bool mesh_tangents = false;
+// Zero-triangle procedural architectural edge beveling (encoded in UV2 on kit prototypes; off by default)
+uniform bool crease_uv2 = false;
+uniform float edge_bevel : hint_range(0.0, 0.15) = 0.0;
 
 varying vec3 v_wp;
 varying vec2 v_uv;
@@ -64,6 +67,7 @@ varying vec3 v_op;
 varying vec3 v_on;
 varying vec3 v_wn;
 varying vec2 v_form;
+varying vec2 v_crease;
 
 vec3 m1_decode_normal(vec2 rg01, int enc) {
 	if (enc == 1) {
@@ -93,6 +97,7 @@ void vertex() {
 	v_on = NORMAL;
 	v_wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	v_form = form_uv2 ? UV2 : vec2(-1.0, 0.0);
+	v_crease = crease_uv2 ? UV2 : vec2(0.0);
 	v_uv = UV * uv_scale.xy + uv_offset.xy;
 	if (world_uv) {
 		v_uv = wuv_box(UV, NORMAL, wuv_instance_scale(MODEL_MATRIX), 1.0 / tile_m) + (world_uv_offset ? wuv_box_offset(MODEL_MATRIX[3].xz) : vec2(0.0));
@@ -108,12 +113,49 @@ void fragment() {
 	vec2 dy_uv = dFdy(uv);
 	vec3 q0 = dFdx(VERTEX), q1 = dFdy(VERTEX);
 	vec2 st0 = dx_uv, st1 = dy_uv;
-	vec3 N_geom = normalize(NORMAL);
+	vec3 N_geom = length(NORMAL) > 1e-5 ? normalize(NORMAL) : vec3(0.0, 0.0, 1.0);
 	vec3 q1perp = cross(q1, N_geom), q0perp = cross(N_geom, q0);
 	vec3 T_vs = q1perp * st0.x + q0perp * st1.x;
 	vec3 B_vs = q1perp * st0.y + q0perp * st1.y;
 	float det = max(dot(T_vs, T_vs), dot(B_vs, B_vs));
 	float sc = det == 0.0 ? 0.0 : sign(dot(cross(q0, q1), N_geom)) * inversesqrt(det);
+
+	// Zero-triangle procedural architectural edge beveling & distance-AA arris wear
+	float edge_wear = 0.0;
+	if (crease_uv2 && edge_bevel > 0.0005 && !unlit) {
+		float area2 = dot(cross(q0, q1), N_geom);
+		if (abs(area2) > 1e-10) {
+			float inv_a = 1.0 / area2;
+			vec2 dc_dx = dFdx(v_crease);
+			vec2 dc_dy = dFdy(v_crease);
+			vec3 gu = q1perp * (dc_dx.x * inv_a) + q0perp * (dc_dy.x * inv_a);
+			vec3 gv = q1perp * (dc_dx.y * inv_a) + q0perp * (dc_dy.y * inv_a);
+			float lu = length(gu);
+			float lv = length(gv);
+			float px_m = sqrt(max(dot(q0, q0), dot(q1, q1)));
+			float aa_fade = 1.0 - smoothstep(edge_bevel * 0.70, edge_bevel * 2.40, px_m);
+			if (aa_fade > 0.001 && (lu + lv) > 1e-4) {
+				vec3 tilt = vec3(0.0);
+				if (lu > 1e-4) {
+					float r_u = min(edge_bevel, 0.34 / lu);
+					float d_u = max(0.0, 1.0 - abs(v_crease.x)) / lu;
+					float w_u = smoothstep(r_u, 0.0, d_u);
+					tilt += (gu / lu) * (sign(v_crease.x) * w_u * 0.72);
+					edge_wear = max(edge_wear, w_u);
+				}
+				if (lv > 1e-4) {
+					float r_v = min(edge_bevel, 0.34 / lv);
+					float d_v = max(0.0, 1.0 - abs(v_crease.y)) / lv;
+					float w_v = smoothstep(r_v, 0.0, d_v);
+					tilt += (gv / lv) * (sign(v_crease.y) * w_v * 0.72);
+					edge_wear = max(edge_wear, w_v);
+				}
+				edge_wear *= aa_fade;
+				N_geom = normalize(N_geom + tilt * aa_fade);
+				NORMAL = N_geom;
+			}
+		}
+	}
 
 	// Stage 5 M3 Planar POM (hero planar surfaces only; pre-loop derivatives + textureGrad for GLSL ES 3.00 compliance)
 	if (use_nrc && pom_depth > 0.0001 && !triplanar && alpha_test <= 0.0 && det > 0.0) {
@@ -183,19 +225,26 @@ void fragment() {
 		if (mesh_tangents && k_surface.y > 0.5 && !triplanar) {
 			// M10: the mesh's own tangent frame (the engine's path). BINORMAL runs against the uv's v (measured on 4.7.2:
 			// it is minus the derivative frame's B), and flip_v turns the map's v over
-			NORMAL = normalize(TANGENT * n_ts.x + BINORMAL * (flip_v ? -n_ts.y : n_ts.y) + N_geom * n_ts.z);
+			vec3 n_comb = TANGENT * n_ts.x + BINORMAL * (flip_v ? -n_ts.y : n_ts.y) + N_geom * n_ts.z;
+			NORMAL = length(n_comb) > 1e-5 ? normalize(n_comb) : N_geom;
 		} else {
-			NORMAL = normalize(T_vs * (n_ts.x * sc) - B_vs * (n_ts.y * sc) + N_geom * n_ts.z);
+			vec3 n_comb = T_vs * (n_ts.x * sc) - B_vs * (n_ts.y * sc) + N_geom * n_ts.z;
+			NORMAL = length(n_comb) > 1e-5 ? normalize(n_comb) : N_geom;
 		}
 	}
 	// the weathering stack (M7; lib/weather.gdshaderinc), on the colour and the roughness the maps gave. Off (k_weather.x
 	// is 0) it returns at once, and the surface is as it was
 	if (!unlit) {
 		float r_w = ROUGHNESS;
-		kw_weather(v_wp, normalize(v_wn), weather_k, c, r_w);
-		kw_foot(v_form.x, v_wp, normalize(v_wn), weather_k, c, r_w);
-		ALBEDO = k_albedo(c);
-		ROUGHNESS = r_w;
+		vec3 wn_safe = length(v_wn) > 1e-5 ? normalize(v_wn) : vec3(0.0, 1.0, 0.0);
+		kw_weather(v_wp, wn_safe, weather_k, c, r_w);
+		kw_foot(v_form.x, v_wp, wn_safe, weather_k, c, r_w);
+		if (edge_wear > 0.001) {
+			c *= 1.0 + 0.06 * edge_wear;
+			r_w = clamp(r_w - 0.045 * edge_wear, 0.08, 1.0);
+		}
+		ALBEDO = k_albedo(max(c, vec3(0.0)));
+		ROUGHNESS = clamp(r_w, 0.04, 1.0);
 	}
 	METALLIC = metal;
 	SPECULAR = specular_k;

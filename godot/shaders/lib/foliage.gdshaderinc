@@ -12,17 +12,18 @@
 vec3 fol_sway(vec3 local, vec3 origin, float sc, float wg, float t, vec2 wind, float a) {
 	float ph = dot(origin, vec3(0.131, 0.073, 0.117));
 	float on = step(1e-4, length(wind));
-	float wk = mix(1.0, max(0.3, length(wind)), on);
-	vec3 lean = on * vec3(wind.x, 0.0, wind.y) * (0.9 + 0.6 * sin(t * 0.45 + ph * 2.1));
+	float wk = mix(1.0, clamp(length(wind), 0.3, 1.45), on);
+	vec3 lean = on * vec3(wind.x, 0.0, wind.y) * (0.65 + 0.35 * sin(t * 0.28 + ph * 2.1));
 	return wg * sc * (vec3(
-		sin(t * 0.9 + ph) + 0.45 * sin(t * 2.3 + ph * 1.7 + local.x * 5.0),
-		0.40 * sin(t * 1.6 + ph * 0.6 + local.z * 5.0),
-		cos(t * 0.7 + ph * 1.3) + 0.45 * sin(t * 2.9 + ph + local.y * 5.0)) * wk + lean) * a;
+		sin(t * 0.52 + ph) + 0.28 * sin(t * 1.15 + ph * 1.7 + local.x * 3.5),
+		0.25 * sin(t * 0.82 + ph * 0.6 + local.z * 3.5),
+		cos(t * 0.44 + ph * 1.3) + 0.28 * sin(t * 1.32 + ph + local.y * 3.5)) * wk + lean) * a;
 }
 
 // a card's lighting normal without the clump's own (aN): its face normal pulled 45% toward up, so a clump reads as a mass
 vec3 fol_card_normal(vec3 n_world) {
-	return normalize(mix(normalize(n_world), vec3(0.0, 1.0, 0.0), 0.45));
+	vec3 nw = length(n_world) > 1e-5 ? normalize(n_world) : vec3(0.0, 1.0, 0.0);
+	return normalize(mix(nw, vec3(0.0, 1.0, 0.0), 0.45));
 }
 
 // the prism gum (o.irid): 0 shows the second colour, 1 the first, by the sun on the face, the view's grazing and a slow shimmer

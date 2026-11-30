@@ -196,6 +196,13 @@ defBuilding({key:'sl_guild_square',name:'Velarium Guild Plaza and Fountain',seed
    cyl('water',0,py+2.13,0,.8,.05,P('water'),14);
    cone('bronze',0,py+2.18,0,.18,.55,P('bronze'),10);
   });
+  if(CURREC){
+   const wp=new THREE.Vector3(0,py+.60,0).applyMatrix4(CM);
+   (CURREC.fountains||(CURREC.fountains=[])).push({
+    pos:[+wp.x.toFixed(3),+wp.y.toFixed(3),+wp.z.toFixed(3)],
+    r:1.96,bowlR:.78,bowlY:+(wp.y+1.56).toFixed(3),spoutY:+(wp.y+2.12).toFixed(3),jetH:1.45,shape:'round'
+   });
+  }
   for(const [sx,sz] of [[-4.8,-4.8],[4.8,-4.8],[-4.8,4.8],[4.8,4.8]]){
    slCocoonLantern(sx,ym-1.8,sz,.6,true);
   }

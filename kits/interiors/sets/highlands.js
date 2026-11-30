@@ -709,6 +709,115 @@
       doors: [{ at: [0, -4.68], w: 4 }], program: ['shop'] }],
     note: 'the container shopfront (its open side planned as a wide opening); the market hall is open on log posts' });
 
+  /* ================================================================ RUSTIC — Baronial & Caucasus clan burgh (82-rus-baronial.js) */
+  add({ key: 'hl_rus_wynd_house_a', name: 'Crow-stepped aivani house', culture: 'rustic', wealth: MID, types: SF, lot: [10, 10],
+    bodies: [{ id: 'house', poly: rect(8.2, 7.6), y: 0.45, levels: [{ h: 2.9 }, { h: 2.9 }], wall: 0.3, roof: 'gable', pitch: pt(1.22),
+      doors: [{ at: [-1.7, 3.8], w: 1.05 }], program: [['living', 'kitchen'], ['bedroom', 'bedroom']] }],
+    note: 'two harled storeys behind the Tbilisi aivani balcony; the crow-stepped gable loft is left out' });
+  add({ key: 'hl_rus_wynd_house_b', name: 'Bartizan corner townhouse', culture: 'rustic', wealth: MID, types: SF, lot: [10, 10],
+    bodies: [{ id: 'house', poly: rect(7.8, 8.0), y: 0.48, levels: [{ h: 2.8 }, { h: 2.7 }, { h: 2.5 }], wall: 0.3, roof: 'gable', pitch: pt(1.18),
+      doors: [{ at: [1.5, 4.0], w: 1.08 }], program: [['living', 'kitchen'], ['bedroom', 'study'], ['bedroom', 'store']] }],
+    note: 'three harled storeys; the corbelled corner bartizan and overhanging aivani gallery are outside' });
+  add({ key: 'hl_rus_wynd_house_c', name: 'Tall forestair double-aivani house', culture: 'rustic', wealth: MID, types: SF, lot: [8, 9],
+    bodies: [{ id: 'cellar', poly: rect(7.2, 7.8), y: 0.12, levels: [{ h: 2.23 }], wall: 0.35, roof: 'flat',
+      doors: [{ at: [1.6, 3.9], w: 0.95 }], program: ['store', 'kitchen'] },
+      { id: 'house', poly: rect(7.2, 7.8), y: 2.35, levels: [{ h: 2.5 }, { h: 2.3 }], wall: 0.3, roof: 'gable', pitch: pt(0.82),
+        doors: [{ at: [-1.8, 3.9], w: 1.02 }], program: [['living', 'study'], ['bedroom', 'bedroom']] }],
+    note: 'rusticated cellar entered from the cobbles and two living floors reached up the Scottish forestair' });
+  add({ key: 'hl_rus_close_row', name: 'Twin-gabled party-wall close row', culture: 'rustic', wealth: MID, types: MF, units: 2, lot: [14, 9],
+    bodies: [-1, 1].map(function (s, i) {
+      return { id: 'house' + (i + 1), poly: rect(6.35, 7.8, s * 3.2, 0), y: 0.82, levels: [{ h: 3.0 }, { h: 2.8 }], wall: 0.3, roof: 'gable', pitch: pt(0.79),
+        doors: [{ at: [s * 3.4, 3.9], w: 1.02 }], program: [['living', 'kitchen'], ['bedroom', 'bedroom']] };
+    }),
+    note: 'two party-wall Baronial townhouses sharing a central turnpyke stair-turret' });
+  add({ key: 'hl_rus_pend_tenement', name: 'Pend close tenement', culture: 'rustic', wealth: MID, types: MF, units: 2, lot: [13, 11],
+    bodies: [{ id: 'tenement', poly: rect(11.2, 8.4), y: 0.12, wall: 0.35, roof: 'gable', pitch: pt(1.16),
+      levels: [{ h: 3.13, poly: rect(5.4, 8.4, 2.9, 0) }, { h: 2.85 }, { h: 2.65 }],
+      doors: [{ at: [3.1, 4.2], w: 1.05 }],
+      program: [['shop', 'store'], ['living', 'kitchen', 'bedroom', 'bedroom'], ['living', 'kitchen', 'bedroom', 'bedroom']] }],
+    note: 'ground shop beside the open cobbled pend archway (x = -1.2, 2.8 m wide), two tenement flats spanning the full width above' });
+  add({ key: 'hl_rus_tower_house', name: 'Koshki L-plan tower-house', culture: 'rustic', wealth: RICH, types: SF, lot: [13, 12],
+    bodies: [{ id: 'hall', poly: rect(6.4, 7.8, 2.0, 0.4), y: 0.5, levels: [{ h: 2.95 }, { h: 2.85 }], wall: 0.35, roof: 'gable', pitch: pt(1.2),
+      doors: [{ at: [0.45, 4.3], w: 1.15 }], program: [['hall', 'kitchen'], ['bedroom', 'bedroom']] },
+      { id: 'koshki', poly: rect(4.9, 5.2, -2.75, -0.4), y: 0.5, levels: [{ h: 3.2 }, { h: 3.0 }], wall: 0.45, roof: 'hip', pitch: pt(0.96),
+        doors: [{ at: [-0.3, -0.4], w: 0.95 }], program: [['store'], ['study']] }],
+    note: 'Baronial hall wing and attached Svaneti koshki peel-tower (trimmed at the shared wall; upper watch stages reached by ladder left out)' });
+  add({ key: 'hl_rus_marani_tavern', name: 'Marani cellar and scotch tavern', culture: 'rustic', wealth: MID, types: ['tavern/inn'], lot: [13, 12],
+    bodies: [{ id: 'marani', poly: rect(11.0, 9.0), y: 0.08, levels: [{ h: 2.82 }, { h: 2.85 }, { h: 2.65 }], wall: 0.35, roof: 'gable', pitch: pt(1.16),
+      doors: [{ at: [0, 4.5], w: 1.35 }], program: [['tavern', 'kitchen', 'store'], ['tavern', 'bedroom', 'bedroom'], ['bedroom', 'bedroom', 'store']] }],
+    note: 'battered stone marani cellar hall with two upper inn floors behind wrap-around Tbilisi drinking balconies' });
+  add({ key: 'hl_rus_wynd_armourer', name: 'Clan blade and buckler smithy', culture: 'rustic', wealth: MID, types: ['industry', 'market/shop'], lot: [12, 11],
+    bodies: [{ id: 'smithy', poly: rect(9.6, 8.2, 0, -0.3), y: 0.1, levels: [{ h: 2.9 }, { h: 2.8 }], wall: 0.35, roof: 'gable', pitch: pt(1.18),
+      doors: [{ at: [2.1, 3.8], w: 1.08 }], program: [['smithy', 'shop', 'store'], ['living', 'bedroom']] }],
+    note: 'ground blade-smithy and buckler counter with the armourer\'s flat above' });
+  add({ key: 'hl_rus_silk_factor', name: 'Silk-Trail factor house', culture: 'rustic', wealth: RICH, types: ['market/shop', 'civic'], lot: [13, 12],
+    bodies: [{ id: 'factor', poly: rect(10.6, 8.6), y: 0.48, levels: [{ h: 3.1 }, { h: 2.95 }], wall: 0.35, roof: 'gable', pitch: pt(1.2),
+      doors: [{ at: [-1.4, 4.3], w: 1.65 }], program: [['shop', 'store', 'study'], ['hall', 'study', 'bedroom']] }],
+    note: 'bonded Silk-Trail pack-vault and countinghouse with the broker\'s rooms above' });
+  add({ key: 'hl_rus_cooperage', name: 'Clan whisky cooperage and char yard', culture: 'rustic', wealth: MID, types: ['industry', 'market/shop'], lot: [15, 12],
+    bodies: [{ id: 'cooperage', poly: rect(10.6, 8.0, -0.8, -0.6), y: 0.78, levels: [{ h: 2.67 }, { h: 2.55 }], wall: 0.35, roof: 'gable', pitch: pt(0.74),
+      doors: [{ at: [-2.6, 3.4], w: 1.55 }], program: [['workshop', 'shop', 'store'], ['store', 'study']] }],
+    note: 'stave-joinery and bronze-hooping hall; the cobbled cask-charring cresset ring at +x is open' });
+  add({ key: 'hl_rus_saltpeter_mill', name: 'Saltpeter and bronze powder mill', culture: 'rustic', wealth: MID, types: ['industry'], lot: [16, 13],
+    bodies: [{ id: 'mill', poly: rect(9.45, 7.85, -1.4, -0.4), y: 0.12, levels: [{ h: 3.03 }, { h: 2.45 }], wall: 0.45, roof: 'gable', pitch: pt(0.68),
+      doors: [{ at: [-1.4, 3.725], w: 1.25 }], program: [['workshop', 'store'], ['store', 'store']] }],
+    note: 'battered stone corning magazine; the nitre-leaching and bronze-stamp shed at +x is open on posts' });
+  add({ key: 'hl_rus_caravan_stables', name: 'Mount-drover and caravan stables', culture: 'rustic', wealth: MID, types: ['tavern/inn', 'infrastructure'], lot: [17, 14],
+    bodies: [{ id: 'stables', poly: rect(12.8, 6.6, 0, -2.6), y: 0.65, levels: [{ h: 2.7 }, { h: 2.45 }], wall: 0.35, roof: 'gable', pitch: pt(0.72),
+      doors: [{ at: [-4.0, 0.7], w: 1.22 }, { at: [-1.35, 0.7], w: 1.22 }, { at: [1.35, 0.7], w: 1.22 }, { at: [4.0, 0.7], w: 1.22 }],
+      program: [['stable', 'stable', 'store'], ['dormitory', 'store']] }],
+    note: 'four-bay mount range with drovers\' hay-and-tack loft behind the overhanging aivani; the cobbled yard is open' });
+  add({ key: 'hl_rus_apothecary', name: 'Juniper and sky-poppy apothecary', culture: 'rustic', wealth: MID, types: ['market/shop', 'civic'], lot: [10, 10],
+    bodies: [{ id: 'apothecary', poly: rect(8.4, 8.2), y: 0.72, levels: [{ h: 3.03 }, { h: 2.65 }], wall: 0.35, roof: 'gable', pitch: pt(0.78),
+      doors: [{ at: [-2.2, 4.1], w: 1.05 }], program: [['shop', 'workshop'], ['study', 'bedroom']] }],
+    note: 'botanical alembic shop below and herbalist\'s rooms behind the herb-hung aivani above' });
+  add({ key: 'hl_rus_plaid_dyer', name: 'Clan tartan loom and woad dyeworks', culture: 'rustic', wealth: MID, types: ['industry', 'market/shop'], lot: [13, 11],
+    bodies: [{ id: 'dyeworks', poly: rect(10.4, 8.4, -0.6, -0.4), y: 0.74, levels: [{ h: 2.81 }, { h: 2.65 }], wall: 0.35, roof: 'gable', pitch: pt(0.74),
+      doors: [{ at: [-2.8, 3.8], w: 1.18 }], program: [['workshop', 'shop', 'store'], ['workshop', 'bedroom']] }],
+    note: 'tartan loom house and cloth shop; the three bronze woad/madder/broom dye cauldrons at +x are outdoor' });
+  add({ key: 'hl_rus_clan_koshki', name: 'Clan koshki keep and lodge', culture: 'rustic', wealth: RICH, types: ['civic', 'single-family dwelling'], lot: [15, 13],
+    bodies: [{ id: 'hall', poly: rect(7.4, 9.2, -2.1, 0.3), y: 0.58, levels: [{ h: 2.85 }, { h: 2.75 }], wall: 0.35, roof: 'gable', pitch: pt(1.22),
+      doors: [{ at: [-1.7, 4.9], w: 1.35 }], program: [['hall', 'kitchen', 'store'], ['bedroom', 'bedroom', 'study']] },
+      { id: 'koshki', poly: rect(5.2, 5.6, 4.3, -0.4), y: 0.58, levels: [{ h: 3.2 }, { h: 3.0 }], wall: 0.45, roof: 'hip', pitch: pt(0.96),
+        doors: [{ at: [1.7, -0.4], w: 1.0 }], program: [['armoury'], ['barracks']] }],
+    note: 'clan feasting lodge and attached Svaneti koshki keep (lower two tower stages; machicolated watch crown left out)' });
+  add({ key: 'hl_rus_mercenary_bourse', name: 'Free-Company Tolbooth bourse', culture: 'rustic', wealth: CIVIC, types: ['civic', 'military'], lot: [19, 16],
+    bodies: [{ id: 'tolbooth', poly: rect(16.0, 11.6), y: 0.62, levels: [{ h: 3.6 }, { h: 3.4 }], wall: 0.4, roof: 'gable', pitch: pt(1.2),
+      doors: [{ at: [0, 5.8], w: 1.65 }], program: [['antechamber', 'hall', 'study', 'armoury'], ['hall', 'barracks', 'library', 'store']] }],
+    note: 'Free-Company muster hall and charter bourse entered through the projecting Tolbooth bronze-belfry tower' });
+  add({ key: 'hl_rus_law_darbazi', name: 'Darbazi Winter Law-Hall', culture: 'rustic', wealth: CIVIC, types: ['civic'], lot: [20, 16],
+    bodies: [{ id: 'darbazi', poly: rect(17.6, 13.2), y: 1.48, levels: [{ h: 4.8 }], wall: 0.45, roof: 'gable', pitch: pt(1.08),
+      doors: [{ at: [0, 6.6], w: 1.85 }], program: ['hall', 'antechamber', 'study', 'library'] }],
+    note: 'Clanthing winter moot hall under the corbelled octagonal Georgian darbazi swallow-dome' });
+  add({ key: 'hl_rus_thing_ring', name: 'Nine-Stones Thing-Stead', types: ['civic', 'religious'], lot: [23, 23],
+    skip: 'open moot circle of nine clan monoliths around the Bronze Oath-Anvil: nothing enclosed' });
+  add({ key: 'hl_rus_bronze_foundry', name: 'Bronze bell and gun foundry', culture: 'rustic', wealth: MID, types: ['industry'], lot: [20, 15],
+    bodies: [{ id: 'foundry', poly: rect(11.2, 10.4, -2.6, -0.4), y: 0.52, levels: [{ h: 4.8 }], wall: 0.45, roof: 'gable', pitch: pt(1.08),
+      doors: [{ at: [-2.7, 4.8], w: 1.65 }], program: ['smithy', 'workshop', 'store'] }],
+    note: 'reverberatory cupola hall; the bell and mountain-gun casting shed at +x is open on posts' });
+  add({ key: 'hl_rus_burgh_gate', name: 'Fortified burgh gatehouse', types: ['military', 'infrastructure'], lot: [18, 11],
+    skip: 'open vaulted cobbled pend between two solid battered koshki gate-towers (guard pier narrower than minWidth)' });
+  add({ key: 'hl_rus_cobbled_bridge', name: 'Humpback cobbled brig', types: ['infrastructure'], lot: [15, 8],
+    skip: 'open arched granite-and-cobble bridge: no room' });
+  add({ key: 'hl_rus_burgh_wall', name: 'Burgh machicolated curtain wall', types: ['military', 'infrastructure'], lot: [14, 5],
+    skip: 'machicolated curtain wall with open-backed timber chemin-de-ronde: no room' });
+  add({ key: 'hl_rus_wall_tower', name: 'Svaneti-Baronial curtain tower', culture: 'rustic', wealth: CIVIC, types: ['military'], lot: [10, 10],
+    bodies: [{ id: 'watchroom', poly: rect(7.6, 7.6), y: 8.22, levels: [{ h: 3.1 }], wall: 0.5, roof: 'hip', pitch: pt(0.96),
+      doors: [{ at: [-3.8, 0], w: 0.92 }, { at: [3.8, 0], w: 0.92 }], program: ['guard', 'store'] }],
+    note: 'wall-walk guard chamber at y = 8.22 m pierced by the curtain walkway doors; solid battered base below' });
+  add({ key: 'hl_rus_wall_bastion', name: 'Baronial pepperpot corner bastion', types: ['military'], lot: [13, 13],
+    skip: 'solid battered octagonal corner gun-bastion with no doorway drawn' });
+  add({ key: 'hl_rus_great_distillery', name: 'Great pagoda-kiln scotch distillery', culture: 'rustic', wealth: RICH, types: ['industry', 'market/shop'], lot: [22, 17],
+    bodies: [{ id: 'stillhall', poly: rect(9.0, 8.6, 0.2, -0.6), y: 0.88, levels: [{ h: 3.5 }, { h: 3.3 }], wall: 0.4, roof: 'gable', pitch: pt(0.76),
+      doors: [{ at: [-2.9, 3.7], w: 1.18 }], program: [['workshop', 'store'], ['study', 'store']] },
+      { id: 'marani', poly: rect(4.8, 8.2, 7.2, -0.35), y: 0.88, levels: [{ h: 2.65 }, { h: 2.95 }], wall: 0.4, roof: 'gable', pitch: pt(0.72),
+        doors: [{ at: [7.2, 3.75], w: 1.65 }], program: [['store', 'shop'], ['tavern', 'study']] }],
+    note: 'crow-stepped still-hall and bonded marani cask-cellar; the twin Doig pagoda kilns (-x, firebox-stoked) and pot-still verandah are left out' });
+  add({ key: 'hl_rus_capital_distillery', name: 'Capital quadruple-pagoda distillery', culture: 'rustic', wealth: RICH, types: ['industry', 'civic', 'market/shop'], lot: [26, 19],
+    bodies: [{ id: 'stillhall', poly: rect(13.2, 10.2, 0, -0.6), y: 0.98, levels: [{ h: 4.2 }, { h: 4.0 }], wall: 0.45, roof: 'gable', pitch: pt(0.78),
+      doors: [{ at: [0, 4.5], w: 1.68 }], program: [['workshop', 'shop', 'store', 'store'], ['study', 'hall', 'store', 'store']] }],
+    note: 'double-height central still-hall and excise customs floor; the four Doig pagoda kilns and open 4-bay copper pot-still arcade are left out' });
+
   /* ================================================================ TRIBAL — dwellings (84-tri-dwell.js) */
   add({ key: 'hl_tri_small_a', name: 'Painted hut', culture: 'painted', wealth: POOR, types: SF, lot: [9, 10],
     bodies: [{ id: 'hut', poly: rect(6, 5), y: 1.6, levels: [{ h: 2.4 }], wall: 0.12, roof: 'gable', pitch: pt(1.2),

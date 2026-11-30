@@ -5,8 +5,6 @@
    "inputs": {
     "core/atmos/placeholder/80-sky-hash.js": "70eba6e14ba39b5da1123e5056a9383fb55913213e24b18e75045d0e17aab31f",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
-    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
-    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
@@ -25,7 +23,6 @@
     "core/host/93-host-inspect.js": "bac4f00a4d7aca14069a83f97526b29333f7594550a679bb364247a8fd7a83ca",
     "core/host/94-host-marks.js": "a57a2a38ef92f4d06232659773249de63296e79e200da27a24f0253eff3f0284",
     "core/host/95-host-probe.js": "91a9ef729db002716d0e840ebd6e0efc799f2ae0c99419fb06c3f44eda5f6471",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/interiors/10-core-roomlight.js": "92a2ef2006e02d680ca1d8f126751b5f8c24c15a5bf0d7ec70cfb8c3e5ed9408",
     "core/interiors/20-core-roomlight-host.js": "eccab0823e8d894a174dae733ff53cc1147c2b73748876b4e6acfd882c568347",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
@@ -38,7 +35,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/walk/20-core-walk.js": "66c2a5dfacc6e4ffc2cdc03dfa7d0f82ea991c312d5725d299e4e281fe148e03",
-    "kits/catalog/furniture_bundle.py": "d90a6e8ea6d8abdbf05b827ac5aec6b4eea76ee8412013ffc82f8fa138827a5b",
+    "kits/abyss-salvage/src/65s-abyss-salvage.js": "55d744be4bfab39c73bc316b9954ee7ae6fc47eb79d533f9aaa57b781b6126cd",
     "kits/catalog/krator-master-furniture-eastabyss.js": "c954ea72a5a724eda8543e81d2d49a6aed07bbc58e3e4ee7953c187e7a1fa5f1",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
@@ -47,8 +44,7 @@
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/eastern-abyssal/PORT.md": "576ec2245346610cace82aa2e41264611d5a0bca54ee06f6adcc1dac459a5756",
-    "kits/eastern-abyssal/abysskit.py": "387c3f94d0357507f146155daa51ab86d102da49f665b3e19417166e71bf62e4",
-    "kits/eastern-abyssal/build.py": "1fcefcecfc990d8c329ab8b555cddc94ca32718ef872aadaaf6b508f83a02568",
+    "kits/eastern-abyssal/build.py": "7528ead94b288adacbde66cfba90fb936ba1ded5d7573c1e946469759a2fc233",
     "kits/eastern-abyssal/src/65-abyss-00-core.js": "723751ffa1f5a0c818d494b0d6c945aa1e3217824e0bb7cd8cdecf6822d5d683",
     "kits/eastern-abyssal/src/65-abyss-20-plants.js": "81e14e4bf7aa99bde03f50b2076f6edc57f27d842285a531c069c8e4b0522777",
     "kits/eastern-abyssal/src/65-abyss-30-housing.js": "acedae26b3851d3917644e3f73e45464afc613f81313cc45f926070f71161aaf",
@@ -60,7 +56,6 @@
     "kits/eastern-abyssal/src/65-abyss-80-military.js": "9195cd3af34b759d66cfa769895e28b001c71be972e6e88fff28ffa7724666a8",
     "kits/eastern-abyssal/src/65-abyss-90-farm.js": "cdee2500f39b51db5846878a4485fa14eb31e19747ef939cf2ce495ab7072f9a",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
-    "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/abyss.js": "a8d19339cfd224d9e1aaf74dc6ab3488b512f4a0ab47aa2725d0e4e64daf7eb0",
     "kits/interiors/sets/locus.js": "5169f8c2b10d0c819634ecfafbb67e65ea46cce94ec79860df22032ddd09d613",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
@@ -74,7 +69,6 @@
     "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "kits/locus/locuskit.py": "2dedde09d91a0220789000a6375811b9886fbda99da13357c2011f7f7dc0edc0",
     "kits/locus/src/64-locus-chapterhouse.js": "60aa3a5eec96a29032b60ab718a1189e6124aa437edc06f825f1c01f83c4a0d6",
     "kits/locus/src/64-locus-core.js": "66ee49e6df46ec22eaf9b00a8fb3b306752ae8ba5456d41a2323bd92042312e9",
     "kits/locus/src/64-locus-dwellings.js": "d1c0c2b109915e100e825681a9cc24c2f3bd4df0aca94c93675d9d87e0231e0e",
@@ -83,7 +77,6 @@
     "kits/locus/src/64-locus-petroleum.js": "7800471918dc527fc4006c11a2a39b927c4dddf9235b5eb36a5da93cfc4c5b89",
     "kits/locus/src/64-locus-plants.js": "67ecf3ee161274ad4093b1b51359a58cb45fdce25c2fdc29886c4df2283b6f4b",
     "kits/locus/src/64-locus-power.js": "fddff975ffd8aa92d1fc47ed96ea4af8e1b96fe46dcaa5399c4a9f9c4998237f",
-    "kits/yuni/sheetbuild.py": "926650f771823283288a4515ec2c3d8bbef3bdb88e6dc0ebedba525b571a3943",
     "kits/yuni/targets/sheet/00-head.html": "c0aa38fac8c0e5d0adc329364de1ffeefa79ebde86eb31367fd9ec2d79683bcf",
     "kits/yuni/targets/sheet/20-ys-stage.js": "0f4bbad3802dd4aa138bed4067dc931d06be51a79039010d432eb0da69df778b",
     "kits/yuni/targets/sheet/70-ys-sheet.js": "4ce931d4515b1a083ecedd60ebee4154c0c1a094438ec17b79b45726d2097e81",
@@ -176,10 +169,7 @@
     "settlements/locus/tex/tinmirror.albedo.webp": "17a81269f496404296c591af9d32ea04fd0bf2810c543841825f837affa4360d",
     "settlements/locus/tex/tinmirror.normal.webp": "7546ebd86205682e39987e2599cd18343deff47117e0a5854e0927cc172f3792",
     "settlements/locus/tex/tinmirror.rough.webp": "9702d367cc4bcfd50ae07f76f3ce21660c59520b0044f52d30a83ea3cf4cbc04",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
@@ -187,6 +177,7 @@
     "core/rand": "2174a8e3e509270343eb7e2c6e69ec9c0a221daa415e05d960123007b253bc77",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
+    "kits/abyss-salvage/src": "fcc9ecbed61a49c69078d3c7a6b90981c5c402503d565c317bcb6b45f2d14778",
     "kits/catalog": "3c41c7578f03b383b178013c70e92f01f37b79aeb4d79a598ce233156958a61d",
     "kits/eastern-abyssal/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/eastern-abyssal/src": "e9391cb31c0fa8eb98ec34023270a9b992c2830f94fc2ff95bec44eadd7663e4",
@@ -196,13 +187,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/eastern-abyssal/build-manifest.json": "598eb330434d7122fe311d12f20419b863efadbcf2111267e2a0eac23b5284a0",
-    "kits/eastern-abyssal/dist/eastern-abyssal.html": "2fb1cb67bbbca82da2840b5d71de74d240c2cd2f829635dad1992e47f92df915",
+    "kits/eastern-abyssal/build-manifest.json": "1c156e2066c769886814dcf3d3bc5b116e9e31784adc9ecd8754576f32f27274",
+    "kits/eastern-abyssal/dist/eastern-abyssal.html": "c72b06153b64920f97bc956a911ff0f2aa9056b13eab055d600b9f39c3090f8a",
     "kits/eastern-abyssal/dist/eastern-abyssal.tex.locus.js": "62f14adbe9d2fcb1af99e6e72a51e2e87f28d01496f9cd6b2025841083965741"
    },
    "outputs_raw": {
-    "kits/eastern-abyssal/build-manifest.json": "598eb330434d7122fe311d12f20419b863efadbcf2111267e2a0eac23b5284a0",
-    "kits/eastern-abyssal/dist/eastern-abyssal.html": "2fb1cb67bbbca82da2840b5d71de74d240c2cd2f829635dad1992e47f92df915",
+    "kits/eastern-abyssal/build-manifest.json": "1c156e2066c769886814dcf3d3bc5b116e9e31784adc9ecd8754576f32f27274",
+    "kits/eastern-abyssal/dist/eastern-abyssal.html": "c72b06153b64920f97bc956a911ff0f2aa9056b13eab055d600b9f39c3090f8a",
     "kits/eastern-abyssal/dist/eastern-abyssal.tex.locus.js": "62f14adbe9d2fcb1af99e6e72a51e2e87f28d01496f9cd6b2025841083965741"
    }
   }

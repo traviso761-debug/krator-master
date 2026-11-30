@@ -1,0 +1,568 @@
+{
+  "format": "krator-vehicles-glb-meta",
+  "version": 1,
+  "collectionId": "extraplanar",
+  "category": "mech",
+  "waterline": false,
+  "texDirs": [
+    "kits/mechs/tex"
+  ],
+  "glbFile": "extraplanar.glb",
+  "bytes": 2806068,
+  "protoCount": 4,
+  "totalTris": 20110,
+  "prototypes": {
+    "xp_crawler#0": {
+      "node": "xp_crawler__v0",
+      "key": "xp_crawler",
+      "v": 0,
+      "variantName": "Crawler",
+      "w": 1.601,
+      "d": 3.201,
+      "h": 2.942,
+      "airH": 2.933,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.801,
+        -0.009,
+        -1.2,
+        0.801,
+        2.933,
+        2.001
+      ],
+      "tris": 3856,
+      "fixtures": [
+        {
+          "pos": [
+            0.002,
+            1.973,
+            1.65
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.212,
+            0.658,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.008,
+            2.744,
+            -0.118
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.347,
+            0.807,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1528,
+          "fam": "plate",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1688,
+          "fam": "metal",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 640,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "xp_haloed#0": {
+      "node": "xp_haloed__v0",
+      "key": "xp_haloed",
+      "v": 0,
+      "variantName": "Haloed",
+      "w": 1.56,
+      "d": 1.56,
+      "h": 3.906,
+      "airH": 3.894,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.768,
+        -0.012,
+        -0.79,
+        0.792,
+        3.894,
+        0.77
+      ],
+      "tris": 4796,
+      "fixtures": [
+        {
+          "pos": [
+            -0.02,
+            3.46,
+            -0.177
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.431,
+            0.517,
+            0.529
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.025,
+            2.784,
+            -0.126
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.435,
+            0.477,
+            0.443
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 288,
+          "fam": "plate",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 272,
+          "fam": "livery",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1704,
+          "fam": "metal",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 1020,
+          "fam": "cloth",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1512,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "xp_stilter#0": {
+      "node": "xp_stilter__v0",
+      "key": "xp_stilter",
+      "v": 0,
+      "variantName": "Stilter",
+      "w": 6.824,
+      "d": 6.111,
+      "h": 11.847,
+      "airH": 11.837,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -3.426,
+        -0.01,
+        -2.201,
+        3.398,
+        11.837,
+        3.91
+      ],
+      "tris": 5112,
+      "fixtures": [
+        {
+          "pos": [
+            0.007,
+            9.017,
+            0.921
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.617,
+            0.027,
+            0.016
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.179,
+            5.892,
+            -0.037
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.044,
+            0.044
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            0.003,
+            7.635,
+            -0.035
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.044,
+            0.044
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 4216,
+          "fam": "plate",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 548,
+          "fam": "livery",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 176,
+          "fam": "metal",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 172,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "xp_sunhead#0": {
+      "node": "xp_sunhead__v0",
+      "key": "xp_sunhead",
+      "v": 0,
+      "variantName": "Sun-headed",
+      "w": 4.532,
+      "d": 2.839,
+      "h": 9.466,
+      "airH": 9.466,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -2.228,
+        0,
+        -0.866,
+        2.304,
+        9.466,
+        1.973
+      ],
+      "tris": 6346,
+      "fixtures": [
+        {
+          "pos": [
+            -0.069,
+            9.127,
+            1.252
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.857,
+            0.507,
+            0.136
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.032,
+            8.231,
+            1.296
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.955,
+            0.75,
+            0.41
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.091,
+            9.022,
+            0.931
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.644,
+            0.195
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.041,
+            8.202,
+            0.731
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.682,
+            0.253
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            1.142,
+            8.048,
+            1.085
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.694,
+            0.352,
+            0.068
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -1.277,
+            8.205,
+            1.203
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.694,
+            0.352,
+            0.068
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 494,
+          "fam": "livery",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 192,
+          "fam": "metal",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 4156,
+          "fam": "cloth",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 1504,
+          "fam": "glow",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    }
+  }
+}

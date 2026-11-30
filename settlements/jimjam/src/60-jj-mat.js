@@ -117,6 +117,16 @@ JJTX.domeTerracotta=jjScaleMap('#c4602f','#6e3018');JJTX.domeTerracotta.repeat.s
 JJTX.domeSlate=jjScaleMap('#3a404e','#1c1f26');JJTX.domeSlate.repeat.set(12,6);
 JJTX.domeGold=jjScaleMap('#e2b33a','#8a6514');JJTX.domeGold.repeat.set(10,5);
 JJTX.sunray=jjCanvas(512,512,(jjG,jjW,jjH)=>{jjG.fillStyle='#efe5cf';jjG.fillRect(0,0,jjW,jjH);jjG.translate(jjW/2,jjH/2);for(let jjI=0;jjI<32;jjI++){jjG.beginPath();jjG.moveTo(0,0);jjG.arc(0,0,245,jjI*Math.PI/16,jjI*Math.PI/16+Math.PI/32);jjG.closePath();jjG.fillStyle=jjI%2?'rgba(168,50,42,.86)':'rgba(217,165,32,.78)';jjG.fill();}jjG.beginPath();jjG.arc(0,0,76,0,Math.PI*2);jjG.fillStyle='#2f3440';jjG.fill();jjG.beginPath();jjG.arc(0,0,54,0,Math.PI*2);jjG.fillStyle='#e4b54a';jjG.fill();});
+JJTX.wood=jjCanvas(256,256,(g,w,h)=>{g.fillStyle='#785338';g.fillRect(0,0,w,h);for(let r=0;r<8;r++){const y=r*32;g.fillStyle=jjShadeHex('#7c563a',.88+jjHash(r,3)*.24);g.fillRect(0,y,w,31);g.fillStyle='rgba(35,18,8,.35)';g.fillRect(0,y+31,w,1);for(let k=0;k<18;k++){g.fillStyle='rgba(40,20,8,.10)';g.fillRect(0,y+jjHash(r,k)*30,w,1.2);}}});
+JJTX.woodCarved=jjCanvas(256,256,(g,w,h)=>{g.fillStyle='#6e3d22';g.fillRect(0,0,w,h);g.strokeStyle='#b87c3e';g.lineWidth=3;for(let y=16;y<h;y+=64)for(let x=16;x<w;x+=64){g.strokeRect(x-12,y-12,56,56);g.beginPath();g.arc(x+16,y+16,14,0,TAU);g.stroke();}});
+JJTX.clothWarm=jjCanvas(128,128,(g,w,h)=>{g.fillStyle='#b86d43';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){g.fillStyle=y%8?'rgba(255,230,190,.12)':'rgba(60,20,10,.12)';g.fillRect(0,y,w,2);}for(let x=0;x<w;x+=4){g.fillStyle='rgba(255,220,170,.08)';g.fillRect(x,0,2,h);}});
+JJTX.brocade=jjCanvas(128,128,(g,w,h)=>{g.fillStyle='#9a2b25';g.fillRect(0,0,w,h);g.strokeStyle='#dfae48';g.lineWidth=2;for(let y=16;y<h;y+=32)for(let x=16;x<w;x+=32){g.beginPath();g.moveTo(x,y-11);g.lineTo(x+11,y);g.lineTo(x,y+11);g.lineTo(x-11,y);g.closePath();g.stroke();}});
+function jjCarpetMap(c0,c1,c2){return jjCanvas(256,256,(g,w,h)=>{g.fillStyle=c0;g.fillRect(0,0,w,h);g.strokeStyle=c1;g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);g.strokeStyle=c2;g.lineWidth=4;g.strokeRect(28,28,w-56,h-56);g.fillStyle=c1;g.beginPath();g.moveTo(w/2,48);g.lineTo(w-48,h/2);g.lineTo(w/2,h-48);g.lineTo(48,h/2);g.closePath();g.fill();g.fillStyle=c2;g.beginPath();g.arc(w/2,h/2,28,0,TAU);g.fill();});}
+JJTX.carpetA=jjCarpetMap('#7c2522','#d8a23c','#26465a');
+JJTX.carpetB=jjCarpetMap('#24485c','#c4432b','#dfae4a');
+JJTX.books=jjCanvas(128,128,(g,w,h)=>{g.fillStyle='#3b2518';g.fillRect(0,0,w,h);const cs=['#8c2d24','#2c5268','#785a28','#4e6438','#6a2e4c'];for(let r=0;r<2;r++){const y0=r*64+6;g.fillStyle='#5c3a22';g.fillRect(0,y0+52,w,6);let x=4;for(let i=0;x<w-8;i++){const bw=8+Math.floor(jjHash(r,i)*8),bh=42+Math.floor(jjHash(i,r)*10);g.fillStyle=cs[i%cs.length];g.fillRect(x,y0+52-bh,bw-1,bh);g.fillStyle='#dfae48';g.fillRect(x+1,y0+60-bh,bw-3,2);x+=bw;}}});
+JJTX.vessel=jjCanvas(128,128,(g,w,h)=>{g.fillStyle='#b87832';g.fillRect(0,0,w,h);g.fillStyle='#2c5d63';g.fillRect(0,44,w,40);g.fillStyle='#e5be58';g.fillRect(0,40,w,5);g.fillRect(0,83,w,5);});
+JJTX.iron=jjCanvas(128,128,(g,w,h)=>{g.fillStyle='#4b4038';g.fillRect(0,0,w,h);for(let k=0;k<900;k++){g.fillStyle=jjHash(k,9)<.5?'rgba(0,0,0,.16)':'rgba(180,150,120,.10)';g.fillRect(jjHash(k,7)*w,jjHash(k,8)*h,3,3);}});
 JJTX.patterns={};for(const jjPtn of ['spiral','chevron','diamond','ogee','fleur','tracery'])JJTX.patterns[jjPtn]=jjPatternMap(jjPtn,'#a94332','#e5b66a');
 
 const JJ_BK=1/JJ_BRICK_TILE,JJ_MK=1/JJ_MARBLE_TILE;
@@ -135,11 +145,18 @@ const JMAT={
  terracotta:new THREE.MeshStandardMaterial({map:JJTX.domeTerracotta,color:0xffffff,roughness:.8}),
  tile:jjWorldUV(new THREE.MeshStandardMaterial({map:JJTX.brickDeep.map,color:0xe8a080,roughness:.85}),JJ_BK),
  dark:new THREE.MeshStandardMaterial({color:JPAL.brickDark,roughness:.9}),
- wood:new THREE.MeshStandardMaterial({color:0x5a3a24,roughness:.8}),
+ wood:jjWorldUV(new THREE.MeshStandardMaterial({map:JJTX.wood,color:0xffffff,roughness:.78}),.5),
+ woodCarved:jjWorldUV(new THREE.MeshStandardMaterial({map:JJTX.woodCarved,color:0xffffff,roughness:.58}),.9),
+ clothWarm:jjWorldUV(new THREE.MeshStandardMaterial({map:JJTX.clothWarm,color:0xffffff,roughness:.92}),.85),
+ brocade:jjWorldUV(new THREE.MeshStandardMaterial({map:JJTX.brocade,color:0xffffff,roughness:.76,metalness:.08}),1.0),
+ carpetA:new THREE.MeshStandardMaterial({map:JJTX.carpetA,color:0xffffff,roughness:.92}),
+ carpetB:new THREE.MeshStandardMaterial({map:JJTX.carpetB,color:0xffffff,roughness:.92}),
+ books:jjWorldUV(new THREE.MeshStandardMaterial({map:JJTX.books,color:0xffffff,roughness:.82}),1.2),
+ vessel:jjWorldUV(new THREE.MeshStandardMaterial({map:JJTX.vessel,color:0xffffff,roughness:.38,metalness:.28}),1.0),
  turquoise:new THREE.MeshStandardMaterial({color:JPAL.turquoise,roughness:.5}),
  cream:new THREE.MeshStandardMaterial({color:JPAL.marble,roughness:.82}),
  canvas:new THREE.MeshStandardMaterial({color:JPAL.canvasCream,roughness:1,side:THREE.DoubleSide}),
- iron:new THREE.MeshStandardMaterial({color:0x443a31,metalness:.72,roughness:.42}),
+ iron:jjWorldUV(new THREE.MeshStandardMaterial({map:JJTX.iron,color:0xffffff,metalness:.68,roughness:.46}),.8),
  glass:new THREE.MeshStandardMaterial({color:0x17313b,metalness:.15,roughness:.28,emissive:0x091318,side:THREE.DoubleSide}),
  glow:new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb050,emissiveIntensity:1.6,roughness:.5}),
  water:new THREE.MeshStandardMaterial({color:0x2f6f86,metalness:.3,roughness:.12}),
@@ -156,7 +173,12 @@ for(const jjK in JMAT){const jjM=JMAT[jjK];if(!jjM.map)jjM.color.convertSRGBToLi
 // full colour (tint keep 1). ?mat=proc keeps the procedural look. The world-UV'd walls tile at the set's own size in
 // metres (u and v apart: a set's tile need not be square); the domes keep their UV-around-the-dome mapping with
 // repeats that keep about the procedural scale count; the shaft panels and the sunray map once over their UVs. ----
-const JJ_LIB_FAMILY={tile:'brickDeep',slate:'domeSlate',terracotta:'domeTerracotta'};   // the dome materials' JMAT keys differ from their families                                  // JMAT key -> pack family, where they differ
+const JJ_LIB_FAMILY={
+ tile:'brickDeep',slate:'domeSlate',terracotta:'domeTerracotta',
+ wood:'timber',woodCarved:'courtMarquetry',clothWarm:'clothR',brocade:'courtBrocade',
+ carpetA:'courtCarpetA',carpetB:'courtCarpetB',books:'courtBooksA',vessel:'courtVaseA',
+ iron:'cityRust',jjAgriCrateWood:'timber',jjAgriStone:'marble'
+};
 const JJ_DOME_REPEAT={domeTerracotta:[20,12],domeSlate:[21,9],domeGold:[20,12]};
 (function(){
  if(typeof KMAT==='undefined'||KMAT.mode!=='lib')return;

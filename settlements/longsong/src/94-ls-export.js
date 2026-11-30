@@ -36,9 +36,16 @@ function collect(){const mats=[],texs=[],sig=new Map(),texBy=new Map(),dropped={
   const r={id:'tex:longsong:'+fam+':'+slot+(rx!==1||ry!==1?'~'+texs.length:''),from:'library',pack:'longsong',family:fam,slot,lib:L.lib,wrap:['repeat','repeat'],repeat:[rx,ry],offset:[0,0],flipY:true};
   texs.push(r);texBy.set(key,r.id);return r.id;};
  const pngTex=t=>{if(!t)return null;const key='tex:'+t.uuid;if(texBy.has(key))return texBy.get(key);const p=png(t);
-  const r={id:'tex:longsong:png'+texs.length,from:p?'png':'none',png:p?p.png:undefined,size:p?p.size:undefined,wrap:['clamp','clamp'],repeat:[1,1],offset:[0,0],flipY:t.flipY!==false};
+  const ws=t.wrapS===THREE.RepeatWrapping?'repeat':'clamp',wt=t.wrapT===THREE.RepeatWrapping?'repeat':'clamp';
+  const r={id:'tex:longsong:png'+texs.length,from:p?'png':'none',png:p?p.png:undefined,size:p?p.size:undefined,wrap:[ws,wt],repeat:[1,1],offset:[0,0],flipY:t.flipY!==false};
   if(!p)r.error='no drawable image';texs.push(r);texBy.set(key,r.id);return r.id;};
- const matOf=(o,m)=>{const raw=o.name||'',isInt=raw.indexOf('interiors:')===0||!!(o.userData&&o.userData.interiors),key=raw.replace(/^(?:longsong|interiors):/,'')||null,vault=!!(o.userData&&o.userData.vault),shader=m.isShaderMaterial;
+ const kfSide=(typeof KMAT_SIDE!=='undefined'&&KMAT_SIDE&&KMAT_SIDE['catalog-furniture'])||null;
+ const kfDataTex=fam=>{if(!fam||!kfSide||!kfSide[fam]||!kfSide[fam].map)return null;
+  const key='kftex:'+fam;if(texBy.has(key))return texBy.get(key);
+  const r={id:'tex:longsong:kf_'+fam,from:'png',png:kfSide[fam].map,size:[512,512],wrap:['repeat','repeat'],repeat:[1,1],offset:[0,0],flipY:true};
+  texs.push(r);texBy.set(key,r.id);return r.id;};
+ const matOf=(o,m)=>{const raw=o.name||'',isFurn=raw.indexOf('furniture:')===0||!!(o.userData&&o.userData.furniture);
+  const isInt=isFurn||raw.indexOf('interiors:')===0||!!(o.userData&&o.userData.interiors),key=raw.replace(/^(?:longsong|interiors|waterwheel):/,'')||null,vault=!!(o.userData&&o.userData.vault),shader=m.isShaderMaterial;
   const vAdd=vault&&shader&&m.blending===THREE.AdditiveBlending,vBand=!!(vAdd&&m.uniforms&&m.uniforms.uMap&&m.uniforms.uMap.value),vField=!!(vAdd&&!vBand&&m.uniforms&&m.uniforms.uCol&&m.uniforms.uCol.value);
   if(vBand||vField){const ak=vBand?'v-glyphband':'v-field',asig='add|'+ak;if(sig.has(asig))return sig.get(asig);
    const ar={id:'longsong:'+ak+'~'+mats.length,name:ak,family:vBand?'glyphband':ak,source:'longsong',kind:'basic',blending:'additive',
@@ -46,18 +53,26 @@ function collect(){const mats=[],texs=[],sig=new Map(),texBy=new Map(),dropped={
     doubleSided:true,transparent:true,opacity:vBand?1:.22,alphaTest:0,vertexColours:false,tint:true,unlit:true,hook:null,
     scale:[1,1],lib:null,breakup:null,normalScale:1,map:vBand?(libTex('glyphband','map',[3,1])||pngTex(m.uniforms.uMap.value)):null,normalMap:null,roughnessMap:null};
    mats.push(ar);sig.set(asig,ar.id);return ar.id;}
-  const fam=vault?(VFAM[key]||null):(key&&typeof KMAT!=='undefined'&&KMAT.packed('longsong',key)?key:null);
-  const s=[key,isInt,m.type,m.color?m.color.getHex():'',m.map?m.map.uuid:'',m.roughness,m.metalness,m.side,!!m.vertexColors,vault,m.transparent,m.opacity].join('|');if(sig.has(s))return sig.get(s);
+  const mu=m.userData||{},kfFam=isFurn&&!m.isMeshBasicMaterial?(mu.texFamily||mu.family||raw.replace(/^furniture:/,'')):null;
+  const kfEntry=(kfFam&&kfSide&&kfSide[kfFam])?kfSide[kfFam]:null;
+  const fam=vault?(VFAM[key]||null):(!isFurn&&key&&typeof KMAT!=='undefined'&&KMAT.packed('longsong',key)?key:null);
+  const s=[key,isInt,kfFam||'',m.type,m.color?m.color.getHex():'',m.map?m.map.uuid:'',m.roughness,m.metalness,m.side,!!m.vertexColors,vault,m.transparent,m.opacity].join('|');if(sig.has(s))return sig.get(s);
   const L=fam&&typeof KMAT!=='undefined'?KMAT.packed('longsong',fam):null;
   const emI=m.emissiveIntensity==null?1:m.emissiveIntensity,rough=m.roughness==null?.9:m.roughness,metal=m.metalness==null?0:m.metalness,alphaT=m.alphaTest==null?0:m.alphaTest;
-  const r={id:'longsong:'+(isInt?'interiors:':'')+(key||m.type)+'~'+mats.length,name:(isInt?'interiors:':'')+(key||m.type),family:fam||key||m.type,source:'longsong',kind:m.isMeshBasicMaterial?'basic':'standard',
+  const isDecalMap=isFurn&&!shader&&m.map&&(!kfEntry||mu.decal||raw.indexOf('decal')>=0||raw.indexOf('canvas')>=0||!!(o.geometry&&o.geometry.attributes&&o.geometry.attributes.uv));
+  const useTri=!!(kfEntry&&!m.transparent&&!m.isMeshBasicMaterial&&!isDecalMap);
+  const mapRef=L?libTex(fam,'map'):(useTri?(kfDataTex(kfFam)||(m.map?pngTex(m.map):null)):(!shader&&m.map?pngTex(m.map):null));
+  const triGain=useTri?1/Math.max(0.05,Math.pow(kfEntry.mean==null?0.5:kfEntry.mean,2.2)):1;
+  const r={id:'longsong:'+(isInt?'interiors:':'')+(key||m.type)+'~'+mats.length,name:(isInt?'interiors:':'')+(key||m.type),family:fam||kfFam||key||m.type,source:'longsong',kind:m.isMeshBasicMaterial?'basic':'standard',
    interior:isInt,
    colour:m.color?hex(m.color):'#ffffff',roughness:rough,metal:metal,specular:L&&L.specular!=null?L.specular:.5,
    emissive:m.emissive&&emI>0&&m.emissive.getHex()?hex(m.emissive):null,emissiveIntensity:emI,
    doubleSided:m.side===THREE.DoubleSide,transparent:!!m.transparent,opacity:m.opacity==null?1:m.opacity,alphaTest:alphaT,
-   vertexColours:!!m.vertexColors||shader,tint:true,unlit:!!m.isMeshBasicMaterial,hook:L&&L.breakup?'breakup':null,
-   scale:L?L.scale.slice():[1,1],lib:L?L.lib:null,breakup:L&&L.breakup?L.breakup:null,normalScale:m.normalScale?m.normalScale.x:1,
-   map:L?libTex(fam,'map'):(!shader&&m.map?pngTex(m.map):null),normalMap:L&&L.normalMap?libTex(fam,'normalMap'):null,roughnessMap:L&&L.roughnessMap?libTex(fam,'roughnessMap'):null};
+   vertexColours:!!m.vertexColors||shader,tint:true,unlit:!!m.isMeshBasicMaterial,
+   hook:useTri?'triplanar':(L&&L.breakup?'breakup':null),
+   triplanar:useTri?{tile:kfEntry.scale||0.5,gain:triGain,detail:true}:undefined,
+   scale:L?L.scale.slice():(useTri?[kfEntry.scale||0.5,kfEntry.scale||0.5]:[1,1]),lib:L?L.lib:(useTri?kfEntry.lib:null),breakup:L&&L.breakup?L.breakup:null,normalScale:m.normalScale?m.normalScale.x:1,
+   map:mapRef,normalMap:L&&L.normalMap?libTex(fam,'normalMap'):null,roughnessMap:L&&L.roughnessMap?libTex(fam,'roughnessMap'):null};
   if(shader){r.note='the depths\' own shader (66: lit by their lamps alone): exported plain, its vertex colours and its library family';drop('the depths\' shader, exported plain');}
   mats.push(r);sig.set(s,r.id);return r.id;};
  return {mats,texs,matOf,dropped,drop};}
@@ -88,18 +103,18 @@ function assembleFurnItems(ctx,C,own,out){
  for(const r of LS.ROOMS.list){
   if(!LSIXD.drawn(r))continue;
   const R=LSIX.record(r.id);if(!R)continue;
-  const wb=Math.round((r.wealth==null?.5:r.wealth)*2)/2;
+  const wb=Math.round((r.wealth==null?.5:r.wealth)*2)/2,yLift=r.outdoor?.10:.02;
   for(const p of R.pieces){
    if(!r.outdoor&&(RUGS[p.key]||CASES[p.key]))continue;
    if(!ctx.inBox(p.x,p.z))continue;
    const v=p.v==null?0:p.v,pk=p.key+'|'+v+'|'+wb;
    let info=protos.get(pk);
    if(!info){info={key:p.key,v:v,wb:wb,seed:p.seed==null?1:p.seed,list:[]};protos.set(pk,info);}
-   info.list.push({x:p.x,y:p.y,z:p.z,ry:p.ry==null?0:p.ry,own:own(p.x,p.y+.4,p.z)});}}
+   info.list.push({x:p.x,y:p.y+yLift,z:p.z,ry:p.ry==null?0:p.ry,own:own(p.x,p.y+.4,p.z)});}}
  for(const [pk,info] of protos){
   const bt=KratorFurniture.batch({indexed:true});
   bt.place(info.key,0,0,0,0,{variant:info.v,seed:info.seed,wealth:info.wb,setting:'indoor'});
-  const grp=new THREE.Group();bt.flush(grp);
+  const grp=new THREE.Group();bt.flush(grp);grp.updateMatrixWorld(true);
   const n=info.list.length,mats=new Float32Array(n*16),owners=new Array(n);
   for(let i=0;i<n;i++){const q=info.list[i],cs=Math.cos(q.ry),sn=Math.sin(q.ry),o=i*16;
    mats[o]=cs;mats[o+2]=-sn;mats[o+5]=1;mats[o+8]=sn;mats[o+10]=cs;mats[o+12]=q.x;mats[o+13]=q.y;mats[o+14]=q.z;mats[o+15]=1;owners[i]=q.own;}
@@ -107,17 +122,27 @@ function assembleFurnItems(ctx,C,own,out){
   let si=0;
   grp.traverse(sm=>{if(!sm.isMesh||!sm.geometry||!sm.geometry.attributes.position)return;
    const m0=Array.isArray(sm.material)?sm.material[0]:sm.material;if(!m0)return;
-   const mid=C.matOf(sm,m0),gg=packGeo(sm.geometry),subNm=(sm.name||'part').replace(/^furniture:/,'');
+   const cg=sm.geometry.clone();cg.applyMatrix4(sm.matrixWorld);
+   const smProxy={name:sm.name,userData:sm.userData,geometry:cg};
+   const mid=C.matOf(smProxy,m0),gg=packGeo(cg),subNm=(sm.name||'part').replace(/^furniture:/,'');
    out.items.push({id:'longsong/furn:'+pk+':'+si,name:'furn/'+info.key+'~'+info.v+'~'+info.wb+'~'+si,kit:'furniture',
     label:title+' ('+subNm+')',material:mid,lod:null,count:n,dynamic:false,visible:true,owners:owners,geometry:gg,matrices:packedM,colours:null,extras:{}});
-   si++;sm.geometry.dispose();});}}
+   si++;cg.dispose();sm.geometry.dispose();});}}
 // ---- the buckets: the plain meshes, one per material, triangles by centroid
 function assemble(ctx){const C=collect(),own=owners(),T=KTAGS.page,box=ctx.box,inBox=ctx.inBox,out={items:[],buckets:[]};
  assembleFurnItems(ctx,C,own,out);
  scene.updateMatrixWorld(true);const meshes=[];scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)meshes.push(o);});
+ // Export dynamic rotating waterwheels as individual `kit: 'waterwheel'` items (excluded from static merged buckets!)
+ for(const o of meshes){const ww=o.userData&&o.userData.waterwheel;if(!ww)continue;
+  if(!inBox(ww.x,ww.z))continue;
+  const m0=Array.isArray(o.material)?o.material[0]:o.material;if(!m0)continue;
+  const wNamed={name:'longsong:wood',userData:{}};
+  const mid=C.matOf(wNamed,m0),gg=packGeo(o.geometry),mats=new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, ww.x,ww.y,ww.z,1]);
+  out.items.push({id:'longsong/waterwheel:'+ww.id,name:'waterwheel/'+ww.id,kit:'waterwheel',label:o.userData.inspectLabel||ww.id,
+   material:mid,lod:null,count:1,dynamic:true,visible:true,owners:[own(ww.x,ww.y,ww.z)],geometry:gg,matrices:P(mats),colours:null,extras:{},wheel:ww});}
  const groups=new Map(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),nm=new THREE.Matrix3(),nv=new THREE.Vector3();
  for(const o of meshes){const u=o.userData||{};
-  if(!(u.arch||u.vault||u.interiors||u.hamlet)||o.isInstancedMesh||lodCopy(o)||o.isSkinnedMesh)continue;
+  if(u.waterwheel||!(u.arch||u.vault||u.interiors||u.hamlet)||o.isInstancedMesh||lodCopy(o)||o.isSkinnedMesh)continue;
   if(u.interiors&&!o.visible){C.drop('an interiors floor not shown');continue;}
   const m0=Array.isArray(o.material)?o.material[0]:o.material;
   if(!m0||(m0.blending===THREE.AdditiveBlending&&!(u.vault&&m0.isShaderMaterial))){C.drop('additive');continue;}

@@ -21,6 +21,128 @@ terrain splat texture and the placement input; (3) the minimap drawn from export
 
 **Counts:** tags used: about 52 [G data], 27 [G shader], 17 [G native] and 18 [web] (some items carry two, and the legend above uses one of each).
 
+## One arid-and-mountain region of six provinces in the open world *(scoped 2026-11-24; `openworld/catch-bowl/`)*
+
+The owner's eight-item brief plus *"Include se outer wall and stalker range in the Sim as well"*, scoped into six plans
+and a reproducible survey (`openworld/catch-bowl/README.md`). Nothing is cut and nothing is drawn.
+
+> **A NEW SCALE MODEL IS BEING MADE** (the owner, 2026-11-25: *"i am having gemini make a new model"*), and it changes
+> the order of this work: **do not cut the region, and do not apply the map-edit queue, until it lands.** Every
+> measurement below and in these plans is against model 5.1. `openworld/catch-bowl/PLAN.md` **section 13** is the full
+> account — what does not depend on the model (every census and sim ruling, the hazards, the setpieces, the raids, the
+> kit assignments, the lore corrections), what must be re-measured (thirteen rows), that the **reissued pin ids are the
+> sharper risk than the heights** and break loudly at `load()` rather than drifting, the four commands that re-measure
+> it all in one run each, which of the twenty-two pitfalls can move and which cannot (**P18, P19 and P22, added
+> 2026-11-25, survive any model: the rescale breaks 6.4's river beds unless they are guarded; the Catch's authored ridge
+> amplitudes are three times what the ground subtends, on all four stations, two still uncorrected; and `STAGE.site` is
+> in the 4.22 legacy frame, not the model's**). **Ask Gemini for a rename table
+> from old pin id to new**: `SITES.json`, both region tunes and both region tests key on 5.1 ids, and a mapping turns
+> the migration into a single pass. `openworld/catch-bowl/MAP-EDITS.md` carries the same warning, edit by edit.
+
+Four things block the build, and each is small:
+
+- **A `trail` way kind** in `ROADS` [G data]. `core/world/42-world-roads.js` fixes `const G=.08, HW=4` (the ruling grade
+  and the half-carriageway) as module constants. Every way the Catch wants is a trail: the north road over a 5.3 km
+  saddle, the floor's track between the oases, the Twins' Route B. `openworld/xanadu-oidong-highrift/PLAN-TWINS-CROSSING.md`
+  W2 is waiting on the same change, so it belongs in core, not in either region.
+- **A hazard binding for a region page** [G data] + [web]. `core/hazard` is built and rich — records (`KHAZ.front`,
+  `KHAZ.crust`, `KHAZ.night`) **and an ambient bridge** (`KHAZ.provide`, with `VOCAB.ambientKinds` carrying `thin-air`,
+  `cold`, `hot`, `dust` and `caustic-dust` whose row names the Catch's black storms, plus `KHAZ.sight` / `seen` / `aim`
+  on real aerosol optics) — and `core/atmos/fx` already supplies its fields (`ATMOS.airLoad`, named for the karaburan;
+  `ATMOS.gale`, built for the SE outer wall's God-Bore; `ATMOS.dustSeason`). **No fragment of `core/world` mentions
+  `KHAZ`.** Proposed: `48h`/`88h` on the shape `48w`/`88s` set for `KWCAMPS`, including the `KHAZ.provide` calls
+  (`openworld/catch-bowl/PLAN-HAZARDS.md` sections 4 and 5). Region 2's guides' traps want it too.
+- **A fixture binding** [G data] + [web]: one authored thing in one authored place on streamed ground, registered,
+  seated on the drawn mesh, streaming with its tile. Proposed `48f`/`88f` (`PLAN-SETPIECES.md` section 1). This is what
+  `PLAN-TWINS-CROSSING.md` means by "the Hall's cistern and the guides' torch brackets as fixtures".
+- ~~**`biomes/catch`'s stale records**~~ **DONE (2026-11-24)**: all five `CATCH.OASES` records are on their 5.1 pins
+  with `people` and `keeper` each, four pages rebuilt and verified headless, the baseline updated. The sand-sea and
+  north-fan station sites standing on 4.9 km and 7.0 km of mountainside (`PLAN-TERRAIN.md` P1, P2) are the map
+  session's, and wait on the new model like the rest of the queue.
+
+**The owner answered every question on 2026-11-24** (`openworld/catch-bowl/PLAN.md` section 12): **six provinces in one
+region** — the Catch, the Bowl, the SE outer wall, the Stalker Range, the Stalker Gate and the **Twins** — 751,000 km²
+filled in a 1,280 x 1,052 km box, on the rule *"keep from splitting biome polygons between open world builds as much as
+we can help it"*, to be perfected as one build **before** it joins XOH. Consequences: `PLAN-TWINS-CROSSING.md` W1-W6
+move out of region 2 and into this region, **region 2's built tube spec (`src/48k-world-tubes.js`) migrates with the
+polygon** (its own README admits only A1's first 15 km were inside its cut) and region 2 is recut without the 1,424 px of
+`twins` its site squares hold, so its baked hash changes. Also: the **16 MB page cap lifted**, because the region is to
+be Godot-native; Bab al-Hawa and Ranger HQ kept and the Twins fort dropped; the SE
+outer wall rescaled at the Godsgate's frame and a disc at each tarn, the rest left high and airless; Ranger HQ at 500 on
+a salary and a cut of expeditions; **no trail toward Hub 01** and its function a Ranger surmise rather than anyone's
+knowledge; Hub 01 endable by a real expedition but not by attrition; `biomes/catch`'s stale records to be corrected; the
+Bowl's unnamed village named **Esper**; and **two biome kits owed**, `biomes/stalker-gate` (new) and `biomes/gills`
+(which has one source fragment and no build). Eleven map and kit edits follow (that plan's section 11). **No questions
+remain open.**
+
+**The canon rename is DONE (2026-11-24)** — `LORE.md` §4 (including Hub 01's three tiers of knowledge),
+`biomes/catch/PLAN.md`, `biomes/seouterwall/PLAN.md` §3.3, `ANCIENT-NETWORK.md` §8.8 (with `rift.bowl.parabola-stair`
+joining the route list) and `ANCIENT-ROADS.md`. The background, kept because it is the reason the files disagreed:
+`openworld/ANCIENT-NETWORK.md` section 8.8 (the owner,
+2026-11-11) dropped the Arcbeam-Stair tunnel outright and named the files it breaks without rewriting them. On
+2026-11-24 the owner **gave a ruined bore from Stair to Parabola in its place**, which turns a demolition into a rename
+and restores `LORE.md` §4's oldest Catch passage word for word (sealed halfway, the northern half stripped by Yuni, the
+southern the divers' prospect). The bore's line runs straight down the Godsgate corridor with up to 6.6 km of rock over
+it, and Bab al-Hawa's 1,400 m shaft reaches its summit section exactly. **To rename:** `LORE.md` §4,
+`biomes/catch/PLAN.md`, `biomes/seouterwall/PLAN.md` §3.3, `ANCIENT-NETWORK.md` §8.8 and `ANCIENT-ROADS.md`. `LORE.md`
+§4 also wants one narrowing: nobody has **reached** Hub 01 and returned, but foolhardy rangers got near enough to see an
+Ancient facility and come home, and that it is the Stalkers' source is their **surmise**.
+
+The earlier background, both measured:
+
+- **The SE outer wall's cordillera rescale never landed.** Its `PLAN.md` step 6.1 would give the province a 4,850 m
+  median with **zero cells over 6,500 m**; the map reads **7,962 m median, 83 % over 6,500 m, max 11,707 m** — while
+  step 6.2's Godsgate corridor and step 6.3's five tarns landed **to the metre** (the thalweg runs 2,284-3,739 m at a
+  1.1 % median grade; the saddle is 3,620 m exactly). So the pass works and the matrix is an un-rescaled 8-11 km wall
+  that the kit's six stations were not designed to stand in. P13; proposed: apply it to the western lobe only.
+- **Gemini's three pins.** The owner dropped the Godsgate caravanserai and the Twins fort on 2026-11-16 as "Gemini's
+  pin, with no lore" — but `biomes/seouterwall/PLAN.md` 3.3 had given **Bāb al-Hawa** a page of lore on 2026-11-10 (the
+  Vent-Shaft Caravanserai: a 40 m Ancient shaft collar still drafting +16 °C air from the collapsed Arcbeam-Stair
+  tunnel, the pass's only safe overnight camp), and the owner **accepted** that shaft in the Ancient network on
+  2026-11-11. **Ranger HQ** (Yuni's Stalker-watch, the Stalkers' only counterparty) is the same provenance and was
+  never put to the owner at all. P6.
+
+Also parked here: the two salt-works pins (Ṣalṭ al-Bān, Solta) are still held off the map (P5); Bāb al-Hawa's pin is
+1,205 m up the Godsgate's east wall, 12 km off its own plan's floor (P14); the Tharn crater reads 671 m above its plan
+and holds a 6,910 m lake (P15); the Stalkers have no buried pose and no line on the harpoon (P12,
+`kits/mechs/KNOWN_ISSUES.md`); `SIM.outlaws` and `SIM.bounty` are approved in
+`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` and not built; and `STALKER_TUNE` (S3) and the `EAST_RIFT` join (S4/C6)
+are designed in `PLAN-SIM.md` and not written. **S2 is DONE** (2026-11-25): `core/region/data/bowl-tune.js` with its
+five trade roads and `BOWL_TUNE.join`, `core/region/tests/test-bowl.js` (29 passed) and
+`core/region/tests/test-bowl-join.js` (16 passed) — the Bowl's six places and two hinterlands, the Train of Jabal
+re-homed from its off-map pool onto Jabal itself, and 120 days of Xanadu + the Catch + the Bowl as one valley: **281
+settlements, 450,619 people, no problems, the books balanced over all three tunes**. One question for the owner falls
+out of it (`PLAN-SIM.md` 3c): **the Bowl is ~15 % short of its own grain and grows no tea at all, and Jabal has 15,000
+people with no hinterland** — should Jabal have one, or does it eat Xanadu's bread for good?
+
+**What this session owes, as of 2026-11-25:**
+
+- **A GPU-lane `verify.py --assert` on the owner's machine** for the four rebuilt `biomes/catch` pages and for the
+  fourteen builds rebuilt when `core/simulation/77-sim-6-trade.js` gained `offset`. This container has no lane, so the
+  pages are proven *reproducible* (deterministic builds, baseline updated) and not proven *right*: no render check has
+  been run on any of them. Those fourteen were **already** behind `core/` before that change — Mungo's page by 1.17 MB,
+  Shade's by 714 KB, and Drum demonstrably so — which is the 2026-10-08 failure mode recurring.
+- **Arcbeam has moved** (the owner, 2026-11-25) to px 1120,190 in the arachnoid canyons, 10 km off the
+  Shell-Silkhead-Ria route: 332 m of trench at its own 4 km span with rims level to 1-9 m on all four axes, the best
+  bridge-city site on the planet. Its carve, its 70 m of deepening (or a drop of its rims from 400 m to 330), the
+  road's 10 km dog-leg and its re-dress for a wet canyon are **deferred**, and they belong to whichever region holds
+  that pin, not to this one. px 1016,1058 keeps the settlement as *"an arcology TBD of about 10k + hinterlands"* —
+  only its **name** is unknown. `PLAN-SITES.md` section 7c (SETTLED).
+- **`test-xan-economy.js`'s performance budget** reads 623 s against its 240 s line (393,159 people, 1,299 actors), but
+  it was measured against three concurrent node runs and fourteen python builds. To be re-timed on a quiet machine
+  before anything is concluded; the other 73 checks pass.
+- **Jimjam is 8.2 km from where the model now puts it** (`openworld/north-basin/data/region.json`, measured 2026-11-25).
+  The region was cut with Jimjam at px 474,220; the model has since moved it 4 px north, to 745,546 (473,216 after
+  `legacy_shift`). It is **the only live drift of this kind**: of the five paired places in the two live regions
+  (`isle-demo`, `north-basin`), Jimjam is the one that moved. Not corrected here, because moving a settlement 8.2 km in
+  another region's cut is that region's call — either `north-basin` is re-cut, or its `region.json` takes the model's
+  pixel. `openworld/outposts/tests/test-outposts.js` now names it and nothing else.
+  - **Why it was invisible**: that check measured all three regions' drift together against a one-in-ten tolerance and
+    failed at nine of thirty-two — but **eight of the nine are `archive/little-demo`'s**, where the drift runs to 496 km
+    (Shade) and means nothing, since nothing is built from `archive/`. The archive is now reported beside the check
+    rather than counted in it, so the one finding that matters is legible. A ratio was never the right test for five
+    pairs anyway: one in ten of five demands zero.
+
 ## The Audio Lab's numeric defaults *(2026-11-10, the second integration pass)*
 
 - **`|| <number>` in core/audio** (check_source ORNUM, 147 findings, recorded in `tools/check_source_baseline.json` when
@@ -73,6 +195,17 @@ terrain splat texture and the placement input; (3) the minimap drawn from export
 
   `biomes/twins/PLAN.md:90` already has Xanadui lacquerware as caravan cargo.
 
+## Post-rebuild master direction: Godot `.exe` host, Great Biome Port & Continental Open-World Expansion *(the owner, 2026-11-29)*
+
+1. **Final HTML refresh -> packaged Godot `.exe` viewing host:** The upcoming all-builds rebuild refreshes all `.html` pages one final time as the authoritative fidelity reference, after which standalone `.html` viewers are phased out in favor of a **single packaged Godot `.exe` viewing host** containing a unified browser/viewer for all builds.
+2. **The Great Godot Biome Port (`>= Oidong / High Rift` quality):** Once the all-builds rebuild completes, port **all biomes** to native Godot 4.7.2 using Godot Forward+ features and graphical headroom to the fullest:
+   - **Higher density, thicker 3D foliage (zero "stick plants"), and all plant growth stages** (seedling, sapling, juvenile, mature, ancient/emergent, snag & nurse-log deadfall), plus chunk-streaming scaffolding for cut open-world segments.
+   - **Mandatory "100% Biome Features on Open-World Map" check:** **Every biome feature** (travertines, prismatic springs, geysers, fumaroles, mudpots, karst windows, lava tubes/skylights, stacks, seracs, salt polygons, thermal/bioluminescent flora, etc.) **must appear at `>= 1` appropriate locations on the open-world map** — verified by an automated feature-parity & Oidong/High-Rift quality check across all biome showcases and open-world deployments.
+   - **Refresh previously ported building & object/vehicle kits** (`godot/data/kits/*.glb`, `godot/data/vehicles/*.glb`) at the same time *(character models & props are owned by the dedicated character/props session)*.
+3. **Settlement porting policy & continental slice order -> One Grand Sim:**
+   - **Do not port standalone settlements in isolation** unless already Godot-native (e.g. Skywatch) or on an active open-world cut; port settlements **when seated onto an open-world slice with live running simulation and economy**.
+   - **Expansion sequence:** Extend **`Oidong / High Rift` -> `Xanadu`** (full Godot port + live sim/economy) -> East & North to **`Catch / Bowl`** -> **`West Rift`**, with parallel mechanics testbeds (e.g. **`Jimjam` & environs**) annealed into the contiguous world and economy as borders meet — ultimately forming **one unified Grand Simulation across the whole map**.
+
 ## Post-merge graphics expansion: build out Xanadu on the Stages 3–7 stack *(the owner, 2026-11-22; `GRAPHICS-TERRAIN-PROPOSAL.md` §12c)*
 
 Once the other collected sessions are merged into `main` and Stage 8's all-builds rebuild (below) is green, the next graphics & terrain expansion builds out **Xanadu** (`settlements/xanadu` / Erewhon, `kits/xanadu` & `XAK`, `biomes/xanadu`, `openworld/xanadu-lake-shore`, `openworld/xanadu-north-shore`, `openworld/xanadu-oidong-highrift`, `settlements/pher`, `settlements/kirstabal`) on the vertical-stack upgrades:
@@ -82,6 +215,82 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 
 ## Ride along with the next all-builds rebuild
 
+- **Settlement interior grass, proper snow accumulation & out-of-polygon biome station relocations** (2026-11-29, owner-approved on `claude/integration-4`):
+  - **Grass inside settlements where appropriate:** Ensure 3D grass (`BIO` grass / `KratorWorldGrass` / `biome_testbed_grass.gd`) populates lawns, parks, orchards, unpaved courtyards, and roadside verges inside settlements, strictly masked off paved streets, building footprints, indoor floors, and water channels.
+  - **Proper surface snow accumulation:** Add dynamic/climate-driven snow accumulation on upward-facing terrain, roofs, walls, and props alongside falling snow weather particles.
+  - **Migrate `tiguantin` (`1138, 858`) -> `biomes/ehighlands/stations/tiguantin/` & relocate out-of-polygon stations:** Move `biomes/nhighlands/stations/tiguantin/` (`710.2 km` SE outside `nhighlands`, `43.8 km` inside `ehighlands` on *Lesser Throne*, `18 km` ESE of `ehighlands/stations/lesser`) into `biomes/ehighlands/stations/tiguantin/` on `EHIGH` wet cloud-forest species + `throne` kin (coordinating `tube_lesser_06` skylight with `lesser` and setting `SITE.sky` to `(866, 528)`); relocate/reconcile `veiledmountains --station southvale` (`228, 948` in `SW outer wall`) and `nsemiarid --station high` (`848, 564` in `n highlands`); clean up the 5 wrong-biome `PLAN.md` specs (Tharn Tarn `1375, 1525`, Dam-Relic Strandlines `942, 452 -> 775, 424`, Crookshore/Horst-Gate in `arch`/`riavalley`, Talon Coquina-Bluff `1026, 760`); and subtract `[272, 330]` in `biomes/nhighlands/stations/{alpine,bogs,foothills,montane}` `SITE.sky`.
+
+- **Build approved Wave 1–3 missing cultural & economic kit buildings (`KIT-RIDE-ALONG-BUILDINGS.md`)** (2026-11-28, owner-approved):
+  - Build the **~118 targeted ride-along buildings** specified in `KIT-RIDE-ALONG-BUILDINGS.md` across Waves 1–3 before running the final topological rebuild:
+    - **Wave 1 (Critical Continental Scope):** `dalab` (`dalab_biogel_vat`, `dalab_crucible_works`, `dalab_cryo_sanctum`, `dalab_funerary_court` + 12 `DALAB_TRADES` closures), `xanadu` (fold `extra/` first + `xa_lacquer_works`, `xa_moonglass_furnace`, `xa_paper_mill` + `XA_TRADES` closures), `yuni`/`locus`/`eastern-abyssal` (`ind_rare_earth_separator`, `ind_crucible_retort_works`, `ind_cableway_head`, `YU_TRADES`/`MUNGO_TRADES` closures, and fix `settlements/locus` `check_trades.py` failure), `highlands-republican` (`hl_rep_clockwork_optics`, `hl_rep_glassworks`, `hl_rep_nauen_boatyard`/`hl_rep_lake_quay`, 4 urban trades, `hl_rep_magistrate_gaol`), plus surgical additions to `eternian` (`et_lacquer_works`, `et_rare_earth_works`, `et_quarantine_fondaco`), `ria` (`ra_superconductor_delve`, `ra_pioneer_dynamo_lodge`, `ra_black_tally_cellar`), `iziz-vernacular` (`vern_brick_tile_kiln`, `vern_crucible_works`, `vern_cable_oil_rig`, `vern_magistrate_gaol`, `vern_clearinghouse`, `vern_funerary_columbarium`), and `voth` (`voth_crucible_kiln`, `voth_paper_mill`, `voth_artificer_vault`, `voth_magistrate_gaol`).
+    - **Wave 2 (Regional Completeness):** `hykkousoi` (`YS_TRADES` + *Sideros* smelter), `zeijani` (`ZT_TRADES` + `zj_beetle_pen`), `pylon`/`talia`/`dilihan` systemic venues, `kimr` (`1 -> 7` pieces + `materials.json`), `tungang` (3 pieces), `yeti` (`YT_TRADES` + `yt_prohibition_gate` for `Whitelake`), `beast-riders` (3 Ruling pieces), `lizardmen` (`lz-calamine-foundry`).
+    - **Wave 3 (Frontier/Nomad/Swamp/Pirate):** texture-split `ash-nomads`/`desert-nomads` first, then shared nomad tents (`scyvoi`/`ash-nomads`/`desert-nomads`), `dasri`/`shade` (+ `ds_jabal_mezcal_still`, `ds_salt_pan_works`), `screamers` (`scr_hypertree_rite_altar`, `scr_talk_good_lodge`, `scr_raider_barge_slip`, etc.), `reedlake`, `noahs-regret` (`nr_rum_still`), and `port` (`pk_quarantine_lock`).
+  - After building, verify `python3 tools/check_trades.py --all` (`0` failures), run `python3 tools/kit_pack.py --manifest` (sync to `godot/data/kits/kits-manifest.json`), and run `python3 tools/kit_pack.py --export-glb <changed-kits> --out godot/data/kits`.
+
+- **Promote macrotidal, floating-ward & multikit skirt-stripping extensions** (2026-11-27, Floating City V3 & Arcoforte P0–P7):
+  - Fold `{stripBelowGrade: 0.045}` (`stripBelowGradeFaces` from `settlements/floating-city/src/85-fc-world-scene.js`: strips
+    horizontal `max(y0,y1,y2) <= 0.045 m` foundation skirt/bottom caps that z-fight flat pontoon decks, stone dykes and plinths)
+    and `maxVariants` / `v=0` prototype deduplication (`1,104 -> <= 680` draw calls at `2,630` lots) into
+    `core/city/53-city-host-multikit.js` (`KCITY.flattenProto` / `KCITY.hostMultikit`).
+  - Wire `core/hazard/23-core-hazard-tide.js` (`KHAZ.TIDE`, `KHAZ.STATES['KHAZ.tide']` & `'KHAZ.race'`),
+    `core/city/float/{44-city-float,55-city-host-float}.js` (`KCITY.floatPose`, `KCITY.basculePose`, `KCITY.auditFloatFleet`),
+    and `core/water/ext/{63-core-water-tide,63b-core-water-tide-draw}.js` (`WATER.tideBasins`) into `core/PORT.md` + `godot/tools/sync_core.py`,
+    and connect `KHAZ.TIDE` to `settlements/fleetborn-cove`'s `-11 m` sill & `-6.0 m` causeway, `settlements/arcodiga`, and `settlements/hook`.
+  - Guard `if (!window.onerror)` (or omit `window.onerror=`) inside `core/engine` `kit_bundle.py`, `kits/port`, `kits/ringsea`, and
+    `kits/arcoforte` so multi-kit settlement builds need no `window.onerror=` regex shims (`check_assembly` `CLASH onerror`).
+  - Note on `peoples.json`: `"shore_kin"` is now landed alongside `"cflit_qbon"` (`7dcd33de0`, synced to `godot/data/characters/`);
+    finish `"yonni"` & `"hush_kin"` + rebuild `settlements/longsong` (5 pages) in the all-builds pass.
+  - **All-builds execution order & gotchas (from 13-builder postmortem)**: (1) `git lfs pull` (`tools/lfs_needs.py --pull`) first;
+    never run `port_baseline.py --write --prune` in a partially-pulled tree; (2) apply scale-model edits (`edit_528`) ->
+    `tools/scale-model/model/build.py` -> `tools/scale-model/tides/bake_tides.py` -> `node godot/tools/tide_golden.js`;
+    (3) build producers before consumers (`kits/crops` -> `kits/catalog` -> `kits/interiors` BEFORE `kits/ancients-interiors` ->
+    `core/engine` kits + `fingerprint.py` -> `kits/ancients` targets & `kits/arcoforte` -> `biomes/*` WITH `--all` / `--station` ->
+    `settlements/*` incl. `girder/build_hero.py` & `openworld/*`); (4) run `python3 tools/check_botany.py --update` after biome flora
+    changes, `python3 tools/audit_port.py` after `core/` additions, `make-golden.js` + `godot/tools/sync_core.py`, and
+    `godot --headless --path godot --import` once before `--script` tests when a new `class_name` (`KratorTide`) lands.
+- **Fold `core/hamlet/shorekin/26-hamlet-shorekin.js` into `core/hamlet/20-hamlet-cultures.js`** (2026-11-26, Arcoforte P4;
+  `20-hamlet-cultures.js` reaches ~56 builds): register `KHAMLET.shorekinRow()` on `KHAMLET.CULTURES['shore-kin']` alongside
+  `shumariRow()` (`core/hamlet/shumari/25-hamlet-shumari.js`), and fold `core/camp/fleet/58-camp-fleet.js` into `core/camp/` once
+  all `core/camp` consumers rebuild together.
+- **Move `core/engine/27-mat.js` fallback resets before `SV_LIB` & fold 4 new biome crop zones** (2026-11-28, Utari-Kuran / Painted Men /
+  Hush-Kin wave): `core/engine/27-mat.js` currently resets `MAT.plain`, `MAT.brass`, `MAT.bone`, and `MAT.flag` after its `SV_LIB` loop
+  (requiring `svLibMat(...)` re-binds in `kits/{timpar-kuran,hueru-kuran,painted-men,hush-kin,hayrant}/src/27z-*-matfix.js` so
+  `kits/resources` ore veins stay textured); swap the order in `27-mat.js` during the `core/engine` `fingerprint.py` pass, fold
+  `CROPS.BIOMES` entries for `veiledmountains`, `matronscoast`, `swouterwall`, and `ricochetpeaks` into `kits/crops/src/`, and add
+  `"timpar_kuran"` alongside `"hush_kin"` in `core/charactermodels/data/peoples.json`.
+- **Refresh downstream `.html` pages & `PORT-BASELINE.json` for upstream kit/core/world fixes from `catch-bowl-gpu` & `pinnacle-corridors`**
+  (2026-11-28, Godot 4.7.2 All-78 Kits / Skywatch / Biome Testbed & Pinnacle Corridors merge `0ffff25b5`):
+  - Upstream JS architectural & geometry fixes landed in `core/engine/30-geo.js` (`prism`/`cyl` UV/normal hygiene), `core/terrain/37-core-stacks.js`,
+    `core/world/{84-world-nursery,85-world-flora,88s-world-sites}.js` (cross-tile-edge keep-clear), and `20+` building kits (`kits/xanadu`,
+    `kits/highlands`, `kits/iziz-vernacular`, `kits/pylon`, `kits/talia`, `kits/islanders`, `kits/molu-che`, `kits/spider-lake`, `kits/tabisti`,
+    `kits/tents` outward `tnOutFlip` apse normals, `kits/yonni`, `settlements/dalab`, `settlements/locus`, `settlements/longsong`,
+    `settlements/skywatch`, `settlements/tempest`, `settlements/thalaba`, `settlements/xanadu`, including `22` `vnShedRoof`/`vnGableRoof`
+    `90°` double-rotation fixes). Rebuilding in topological order refreshes every consuming `.html` page and `PORT-BASELINE.json`.
+  - After rebuilding `kits/*` or `settlements/*` architectural `src/`, run `python3 tools/kit_pack.py --manifest` (copying `kits/kits-manifest.json`
+    to `godot/data/kits/kits-manifest.json`) and `python3 tools/kit_pack.py --export-glb <changed-kits> --out godot/data/kits` so Godot's
+    prototype libraries stay in lockstep with Web.
+- **Sync `77-sim-6d-decrees.js`, `77-sim-6p-pilgrims.js` & NE-Rim coupled `JJ_TUNE` + `FC_TUNE` in the all-builds pass** (2026-11-28,
+  Jimjam `P0`–`P5` & 27-Settlement Economy): register `core/simulation/77-sim-6d-decrees.js` (`SIM.observance`) and
+  `core/simulation/77-sim-6p-pilgrims.js` (`SIM.pilgrimage`, `SIM.pilgrimMarket`) in `core/PORT.md` + `godot/tools/sync_core.py` (noting
+  that both must load *after* `77-sim-7-lod.js` so `SIM.level` is wrapped, and callers must never wipe module-load `SIM.stepHooks = []`);
+  re-cut `openworld/north-basin` to `Jimjam`'s Scale Model 5.1 pin `(745, 546, +486.2 m)` when `north-basin` rebuilds.
+- **Fold `KGROUND` pack-sampling registration, headless `30-core-foliage.js` texture fallbacks & `KFRONTIER.SPECIES_META` in the all-builds pass**
+  (2026-11-28, Priority 1 8-biome flora revamp across `thedome`, `springhollows`, `arcflow`, `spiderlake`, `compasshills`, `arachnoids`, `swbay`,
+  `tiers`): have `KGROUND.hook` (`core/terrain/43-core-ground.js`) record its layer maps in `KMAT.imaged` so `MeshStandardMaterial` grounds need
+  no manual `MAT_GROUND.uniforms` mirror for `BIO.packUnsampled`; add `typeof document === 'undefined'` `1x1` texture fallbacks in
+  `core/biome/30-core-foliage.js` (`BIO.canvasTex` / `BIO.alphaTex`) for Node biome tests; expose canonical `KFRONTIER.SPECIES_META` in
+  `core/frontier/18-core-frontier.js`; and when all `swbay` vendors rebuild together (`settlements/voth`, `openworld/isle-demo`, `biomes/ringisles`),
+  optionally merge `biomes/swbay/own/materials.json` (`swbay-own`) and `44p-host-matlib-plants.js` into `biomes/swbay/materials.json`.
+- **Move `CROPS.BIOMES.arch` into `kits/crops/src/`** (2026-11-26, Arcoforte P3b; `kits/crops` reaches 61 builds / 150 pages): copy
+  `ARCH.CROPS` (`atm: 2`, zones `coast`, `headland`, `gully`, `barrens`, `warmground`) from `biomes/arch/src/40-biome-arch-chem.js`
+  into `kits/crops/src/10-crop-core.js` (`BIOMES.arch`), add `'arch'` to `home` on `taro`, `breadfruit`, `banana`, `coconut`,
+  `ramie`, `rope-banana`, `pandan`, `kelp`, `kelp-ash` and `eelgrass` in `kits/crops/src/20-crop-records.js` / `22-crop-material.js`,
+  and drop the runtime `ARCH.registerCrops()` shim in `biomes/arch/src/40-biome-arch-chem.js`.
+- **The skylight recaptures at once on a clock jump** (2026-11-25; `core/atmos/89-atmos-b-skylight.js`, 949 pages): its hook waits
+  `every` (30) frames after the hour moves, and `capture()` does not record the hour, so after a jump to night the water and metal
+  reflected the old hour's sky (in the Arch cove, the noon sky and the giant's unlit noon face as a dark disc). Fix in the hook:
+  when the hour moved 1 h or more (or `clock.day` changed), update sky uniforms first (`SKY.update(0)`, since `ticks` run before `SUBS.view` in `91-host-loop.js`!) and capture now regardless of `every`; and set `S.hour` in `capture()`. Then drop the Arch's
+  stopgap tick in `biomes/arch/src/89w-host-water.js`.
 - **The Iziz Vernacular's hamlet pieces into its src/** (2026-11-24, settlements/hook S5): `kits/iziz-vernacular/extra/75-vern-hamlet-extra.js`
   (`vern_shrine`, the village shrine core/hamlet's iziz row has as pending; `vern_sawpit`, the settlers' timber works) joins
   `src/72-vern-civic.js` and `src/73b-vern-works.js` and `vernacular.py`'s FILES, and `core/hamlet/21-hamlet-iziz.js` drops the shrine

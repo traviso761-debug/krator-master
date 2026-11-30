@@ -1019,6 +1019,170 @@ check request here, with its negative control.
   site, and each build's `model_site` window) whose window the edit touches, failing unless the edit names it as allowed.
   Negative: the patera with `PATERA_ON = True` fails on Firebliss station 1.
 
+## Survey of 2026-11-27: macrotidal estuaries, floating capitals, arcologies & 13 parallel builders (check requests)
+
+- **World-space upward-triangle far-view z-fight scanner (`zaudit` in `tools/harness.py`, extending item 11):** At `1–1.8 km`
+  overview range, a 24-bit depth buffer quantizes to `~0.08–0.15 m`, so `2–5 cm` slab/terrace offsets, crossing street boxes,
+  radial wedge rings, and `core/engine` `y <= 0.045 m` `BelowGrade` foundation skirts shimmer visibly (`381` conflicts found and
+  eliminated on `floating-city`). Promote `FC_WORLD.auditSceneZFights` (traverse static + `InstancedMesh` `matrixWorld * instanceMatrix`,
+  bucket `ny > 0.75`, `areaXZ >= 0.25 m²` triangles in a `16 m` grid, clip pairs via 2D Sutherland–Hodgman, fail when overlap
+  `>= 0.35 m²` has `|Δy| < 0.15 m` without distinct `polygonOffset`) into `harness.py` alongside `{stripBelowGrade: 0.045}` in
+  `KCITY.hostMultikit`.
+- **`ATMOS.skylight` immediate clock-jump recapture & frame-order guard (`core/atmos/89-atmos-b-skylight.js`):** Waiting `every`
+  (`30`) frames after a clock jump left night water reflecting the noon sky (rendering the unlit noon giant as a dark disc), and
+  calling `SL.capture()` inside `ticks` ran *before* `SUBS.view` (`SKY.view`) updated sky uniforms (`91-host-loop.js`). Recapture
+  immediately after `SKY.update(0)` whenever `|Δhour| >= 1` or `clock.day` changes, and set `S.hour` inside `capture()`.
+- **Tidal-datum awareness for `dry` flora checks & `submergedNonDivers === 0` life-layer check (`tools/harness.py`):** On a
+  `KTIDE` page, static shore flora is rooted relative to mean datum rather than instantaneous `WATER.seaLevel(t)`, whereas
+  non-diving `SIM`/crowd citizens must relocate dynamically (`submergedNonDivers === 0` across low/high spring extremes) and
+  dynamic `visible = false` nomad fleets must not leave empty static `REGISTER` volumes behind (`registered-volumes-non-empty`).
+- **`EXPORT.sceneReader` automatic section-owner exclusion (`core/export/10-core-export-scene.js`):** Without manual `skipInstanced`
+  / `skipMesh` predicates, `sceneReader` re-serializes `BIO.baked`, `WATER.drawn`, `GROUND`, and `FAR.mesh` already owned by
+  `items`/`water`/`terrain`, inflating `world.glb` `2.3x` (`131 MB -> 305 MB`). Auto-exclude meshes tagged by registered section
+  contributors.
+- **Software-GL (`KRATOR_GL=swiftshader`) lane lock in `tools/harness.py` (extending item 16):** Hardware GPU lanes lock `arc`/`rtx`,
+  but `KRATOR_GL=swiftshader` runs with `lane none`; parallel subagents launching headless Chromium saturate CPU cores with Subzero
+  threads and trigger 25-minute stall-watchdog kills. Acquire `/tmp/krator-swiftshader.lock` inside `harness.py` (configurable
+  concurrency `1`) when running on SwiftShader.
+
+## Survey of 2026-11-28: Utari-Kuran complex, Painted Men revamp, Hush-Kin, Dzagh-Vardzi, 4 biomes & custom totem textures (check requests)
+
+- **Closed `psurf` dome / shell outward-normal check in `tools/harness.py` & `core/engine/30-geo.js` (extending universal `winding`):**
+  In right-handed `(X, Y, Z)`, sweeping `a = u * TAU` via `[cos(a)*r(v), y(v), sin(a)*r(v)]` runs *clockwise* around `+Y`, so when `v`
+  rises eave-to-apex (`dy > 0, dr < 0`) without `{flip: true}`, `psurf()`'s central-difference normal `(∂P/∂u) × (∂P/∂v)` points
+  **inward and downward** (`(-dy, dr)` in `(radial, y)`). Because `fixWind()` reorders triangle indices to agree with that inverted
+  normal, `harness.py`'s universal `winding` check passes while `FrontSide` culls the near half of every dome ("reversed transparency"
+  on `kits/painted-men`'s `pmMalocaHall`). Warn or auto-detect closed `u=0..1` radial loops in `psurf()` (matching `lathe()`'s
+  `flip = (-dy + 0.5*dr) < 0` rule), and check in `harness.py` that convex roof/dome shells above wall height do not have predominantly
+  oblique downward (`-0.99 < ny < -0.05`) triangles without a paired outward shell. Negative: `pmMalocaHall` without `flip: true`
+  (`5,566` oblique downward triangles).
+- **`core/engine/27-mat.js` fallback material reset order:** `27-mat.js` resets `MAT.plain`, `MAT.brass`, `MAT.bone`, and `MAT.flag`
+  *after* its `SV_LIB` loop, stripping packed library detail maps from `kits/resources` ore veins and door hardware unless each kit
+  adds a `27z-*-matfix.js` re-calling `svLibMat(...)`. Initialize fallback `MAT` entries *before* the `SV_LIB` loop in `27-mat.js`
+  during the next `core/engine` rebuild.
+- **Polychrome `"pattern": true` dark vertex-tint guard (`tools/textures/pack.py` / `verify.py`):** Full-colour pattern families
+  (`keep >= 0.90` in `materials.json`, e.g. painted formline crests, PCB cyber-totem boards, *rarrk* bark) multiplied by dark timber
+  or stone palette vertex colours (`luma < 0.25`) crush polychrome artwork into mud, whereas replacing old fallback families (`maze*`)
+  without keeping at least one sampled surface triggers `packUnsampled > 0` across downstream in-place consumers (`PACK_KEY = 'hayrant'`).
+  Warn when a geometry batch on a `keep >= 0.90` family carries mean vertex colour luma `< 0.35`.
+
+## Survey of 2026-11-28b: Jimjam 1:1 Metropolis P0–P5, Pilgrimage/Decrees & 27-Settlement Coupled Regional Economy (tips, pitfalls & bugs)
+
+- **`SIM.stepHooks` module-load vs per-world split (`core/simulation/77-sim-0-core.js`, `77-sim-6-season.js`, `77-sim-6p-pilgrims.js`):**
+  `77-sim-6-season.js` (`line 78`) and `77-sim-6p-pilgrims.js` (`line 720`) push their listeners onto `SIM.stepHooks` **once at script
+  load**, whereas `SIM.init(...)` leaves `SIM.stepHooks` untouched. Any settlement or multi-run test helper that clears `SIM.stepHooks = []`
+  on re-init silently kills `SIM.onSeason`, liturgical observances (`77-sim-6d-decrees.js`), and pilgrim cohort arrivals (`peakPilgrims === 0`
+  on `jimjam` until fixed via a delegating slot `S._jjPulseTick`). Split `SIM.coreStepHooks` (module-load, never wiped) from
+  `SIM.worldStepHooks` (cleared automatically inside `SIM.init`).
+- **`SIM.economy` default `SIM.ECON = prev || E` ordering (`core/simulation/77-sim-6-economy.js:368`):** The **first** settlement passed
+  to `SIM.economy(..., { settlement })` stays bound as the global default `SIM.ECON` read by `KHOST.simHolds(SIM)` (`SIM.stocks()`).
+  Declaring an alphabetical regional town table before the presented city displays an off-screen village's warehouses in the viewer's
+  `stocks (o)` panel. Always declare the presented city at index `0`, and add an explicit `{ primary: true }` option to `SIM.economy`.
+- **`SIM.blockedReport` midnight `'no workers'` trap vs `'missing'` input stalls (`core/simulation/77-sim-6-economy.js`):** Stepping a
+  whole number of 24-hour days (`H.valleyRun(365 * 1440, 60)`) leaves the clock at `00:00` midnight (`SIM.hour() === 0`), when worker
+  roles are `SLEEP`ing, so `SIM.blockedReport(s)[workId]` reports `{ reason: 'no workers' }` on every healthy workshop (`ar.armourer`,
+  `kp.great_distillery`, `jj.glassworks`). Assertions checking raw-material stalls must test `blk && blk.reason === 'missing'`, never
+  `!blk`. Meanwhile, on hourly schedule boundaries (`50-region-valley.js`), setting `SIM.ABSTRACT_STEP = 60` cuts 27-settlement 365-day
+  `SIM.needsAbstract` / `SIM.unrest` runtime ~4x without changing hourly schedule outcomes.
+- **`SIM.trade` entrepôt transshipment & opening-stock masking (`core/simulation/77-sim-6-trade.js:151`):** `loadFor(R, a, b)` ships only
+  when `need = Math.ceil(want * wb - have) > 0` (`wb = Math.max(rate(EB, g), R.expect[b][g] || 0)`). If an entrepôt (`sr.serai`) starts
+  with an opening buffer larger than `want * expect` (`680 t > 52 * 2.1 t`), upstream feeders (`jj.jimjam -> sr.serai`) see `need <= 0`
+  and haul `0 t` all year even while downstream barges (`sr.serai -> sh.silkhead`) drain `450 t`. Keep entrepôt opening buffers to
+  `8–12` days (`< want * expect`) and stagger multi-corridor `offset`s so inbound and outbound legs stay locked; on multi-stop loops
+  (`[A, B, C, B, D, B]`), note that `SIM.trade` loads only for the immediately next stop unless `halts`/`sells` (`C3`) are declared.
+- **`SIM.pilgrimage` streams from `'abstract'` hinterlands (`core/simulation/77-sim-6p-pilgrims.js`):** Lowering off-screen hinterland
+  towns via `SIM.level(id, 'abstract')` cleans up embodied pilgrim groups tied to them; bind local hinterland streams arriving at a
+  `presented` city to the city's arrival `fromPort` (`port_lotus_cove`, `port_cut_dilihan`) so embodied cohorts spawn cleanly.
+- **`KWALK.floor` axis-aligned `rect` vs rotated cutaway polygons & `krator-interiors` export contract (`core/walk`, `core/export`):**
+  `KWALK.floor` accepts only axis-aligned `rect: [x0, x1, z0, z1]` and throws on rotated/polygonal landmark rooms (`90-jj-interiors.js`);
+  register polygonal interior floors with `KWALK.poly({ pts: [[x, z, y], ...] })` and stairs with `KWALK.strip({ a, b, w, tag: 'stair' })`,
+  and ensure the `interiors` export contributor emits `{ format: 'krator-interiors', buildings: [{ id, storeys, links, walls }] }`.
+
+## Survey of 2026-11-28c: Priority 1 8-Biome Flora Expansion (Ria Corridor, Southwest Bay & The Tiers) — 6-subagent pitfalls, tips & bugs
+
+- **`BIO.packUnsampled` false positives on `KGROUND.hook`, Canvas2D card-bleed dilation & `STATION_EXCLUDE` (`core/terrain/43-core-ground.js`, `core/biome/20-core-kit.js`):**
+  1. `KGROUND.hook(MAT_GROUND, ...)` binds `uKG0..uKGN` inside `onBeforeCompile` (`sh.uniforms`) rather than `MAT_GROUND.uniforms` on
+     `MeshStandardMaterial`, causing `BIO.packUnsampled` to fail on live ground layers (`spiderlake`, `swbay`) unless every host mirrors
+     `uKG*` onto `MAT_GROUND.uniforms`. Have `KGROUND.hook` register its layer maps in `KMAT.imaged` (or `mat.userData.kgroundMaps`).
+  2. Replacing `rootTex.image = dilatedCanvas` in Canvas2D card fringe-bleed passes (`spiderlake` `89z9-vstack-post.js`) strips `.src`/`.currentSrc`
+     and skips `m.map !== rootTex` clones, flagging placed cards as unsampled; preserve `bleed.src = img.currentSrc || img.src` and update clones.
+  3. Multi-station kits (`spiderlake`, `swbay`, `tiers`) need per-station `STATION_EXCLUDE[STATION]` in `matlib_pack.fragment(...)`, and ground
+     completeness checks (`tiers/src/45-host-stage.js` `GLW.some(...)`) must filter by `GL_USE` so excluded station layers do not null out `KGROUND`.
+- **`BIO.sootItems` on pre-linearized vertex-coloured `bio` meshes (`core/biome/20-core-kit.js`):** Unmapped (`!mt.map && !mt.emissiveMap`)
+  `mt.userData.bio` materials carrying pre-linearized dark vertex colours (`ebadlands` `G.grapes()` read via `BIO.kin` on `tiers-canyon`, or
+  unmapped `far`/walker meshes on `swbay`) fail `BIO.sootItems` (`< 2%` linear albedo) even if `mt.color` is boosted. Either multiply by `mt.color`
+  or skip `mt.userData.preLinearVertexColors` in `BIO.sootItems` (until then, a neutral `2x2` `#ffffff` `BIO.canvasTex` with `0` `rng()` draws clears it).
+- **`tools/textures/pack.py` incremental per-family SHA1 cache & unbuffered progress (`tools/textures/pack.py`):** Both `pack.py <build>` and
+  `pack.py <build> --check` currently re-run Pillow Lanczos, FFT height reconstruction, and lossless WebP `method=6` encoding in memory for
+  every family from scratch (~4–5 CPU-min per biome with silent buffered stdout, hitting 10-min timeouts when parallel subagents pack at once).
+  Reuse existing `tex/<fam>.*.webp` whenever `(source sha1, family config JSON)` matches `tex/pack.json` (unless `--force`), and flush `[i/N]` lines.
+- **`tools/build.py --no-census` & `check_botany.py` duplicate-`items` / `KFRONTIER` metadata (`tools/build.py`, `tools/check_botany.py`, `core/frontier/18-core-frontier.js`):**
+  Running any biome's `build.py` re-enters `tools/build.py` and mutates shared `biomes/botany_census.json`, creating merge races across parallel
+  biome subagents; add `--no-census` for isolated builds. In `check_botany.py`, warn when two `SPECIES`/`PLANTS` records share an item name in
+  `items: [...]` (which shadows `speciesOfItem` inspector lookups: `springhollows`, `arcflow`) or push uncatalogued alias keys to `PLACED`, and
+  export canonical `KFRONTIER.SPECIES_META` (`HV` harvest tags, heights, display names) for the 5 Carnelian clades.
+- **Headless fallback in `BIO.canvasTex` / `BIO.alphaTex` & shared `BIO.dryRun` Node stub (`core/biome/30-core-foliage.js`):** Returning a `1x1`
+  `THREE.Texture` / `THREE.DataTexture` when `typeof document === 'undefined'` lets any biome's `tests/test-*.js` load `50`–`70` + `tex/pack.json`
+  directly in Node (`< 1 s` multi-station placement, `cardCheck`, substrate/lithology, and `KSPACE` squeeze-out checks without a custom DOM shim).
+- **`BIO.range` vs `BIO.grid({lod})` runtime chunk culling (`core/biome/40-core-place.js`):** Passing `{lod: midR}` to `BIO.grid` gates build-time
+  placement by `BIO.lodD` but leaves `BIO.range == null`, baking all instances into `key = ''` (`frustumCulled = false`, `1.1M` unculled triangles on
+  `swbay`). Warn or optionally bind `BIO.range` when `BIO.grid` receives `{range}` / `{lod}` with `BIO.LOD.chunk > 0`.
+
+## Survey of 2026-11-28d: Godot 4.7.2 All-78 Kits, 10 Vehicle Collections, 15-Biome Testbed, Catch-Bowl Coast/Flora & Native Skywatch (tips, pitfalls & bugs)
+
+- **`vnShedRoof` / `vnGableRoof` `90°` double-rotation lint (`kits/iziz-vernacular/src/69c-vern-helpers.js`, `22` call sites across `11` kits):**
+  `vnShedRoof(x, y, z, w, d, rise, ry, ...)` always places `w` along local eave (`X`) and `d` along local slope (`Z`, high at `-z`, low at `+z`),
+  then rotates by `R_y(ry) * R_x(a)`. Callers passing `(alongZ ? D : L, alongZ ? L : D)` together with `ry = ±Math.PI/2` rotated `(L, D)` twice,
+  turning shed and cross-gable roofs `90°` sideways into courtyards or sloping into back walls (`xanadu`, `highlands`, `dalab`, `pylon`, `iziz-vernacular`,
+  `tempest`, `thalaba`, `skywatch`). Add a static/runtime footprint check warning when a lean-to roof extends `> 1.2 m` outside its parent wall AABB.
+- **5-Lineage `kit_pack.py` material family stamping, `_KP_WIN` binding & `KRATOR_KITS` contracts (`tools/kit_pack.py`, `tools/skipped_kits_sealers.py`):**
+  1. `THREE.GLTFExporter` (`embedImages: false`) strips procedural `CanvasTexture`s; every sealer must stamp `m.userData.fam = fk` across all lineage
+     material tables (`MAT`, `_XAK.MAT`, `_KB.MAT`, `HYKB.MAT`, `MP.MAT`, `AV.MAT`, `JMAT` via `JJ_LIB_FAMILY`, `NOMAD.MAT`, `FAMMAT`) *before* `proto()`
+     or `kbake()` runs (wrapped in `try {} catch {}` for Temporal Dead Zone safety) so `KratorKmat.apply()` binds PBR packs instead of chalk-white meshes.
+  2. Never overwrite local `var` modules (`var KNLV = (function(){...})()`) with unconditional `var X = _KP_WIN.X;`; emit
+     `var X = (typeof X !== "undefined" && X) ? X : _KP_WIN.X;` immediately after each core module, keep multi-file single expressions
+     (`89d..89d3-arcube*.js`) contiguous, and omit `24-tex-def.js` whenever `20-textures.js` (`const TEX`) is present.
+  3. Normalize `userData.doors` to an `Array` (`tabisti` and `kit_bundle.py` kits stored integer `doorCount` on `userData.doors` and arrays under
+     `userData.fixtures.doors`), compute stilt/pile habitable floor `habY0` from vertical wall-area histograms rather than `bounds.minY`, and separate
+     alcove shadow cards (`jj_caravanserai` `2.88 × 3.95 m`) from actual door portals (`1.1 × 2.3 m`).
+- **Vehicles, Vessels, Mechs & Props color-space, skinning & waterline traps (`tools/vehicles_pack.py`, `godot/krator/vehicles_loader.gd`):**
+  1. `kits/ringsea` `rsSail` packs wind-flutter vectors `(0.5 + 0.5 * D)` into `attributes.color` (not vertex tint!); reset sail vertex colors to `1.0`
+     and rasterize 2D `<canvas>` faction heraldry / Iziz Mech banners / carrier deck markings to `gen_tex/*.png` (`LIB_CUTOUT`, `tint: false`).
+  2. Convert sRGB-authored kits (`KCANAL`, `catalog`, `plants`) via `srgbToLin()`, apply detail-pack luminance gain `1 / max(0.05, mean^2.2)` so greyscale
+     detail textures do not darken hulls `2–3x`, and explicitly preserve `roughness_k` / `metal` on `mapOnly` packs lacking `nrcMap`/`roughnessMap`.
+  3. On `SkinnedMesh` (`mechs`, `extraplanar`), compute triplanar `bindUV` *before* CPU skinning (`API.update` + `sw.array[i*4+k]`; Three.js r128 lacks
+     `BufferAttribute.getComponent`), demultiplex `motor-vehicles` `aDetS` slots + lamp UVs per triangle, rotate `+X`-bow vessels (`ringsea`, `KCANAL`)
+     to `+Z`, and preserve `y = 0` sea-level draft (`waterline: true`) instead of grounding `minY -> 0`.
+- **Vulkan/SPIR-V `pow(0, k)` NaN bloom fireflies, `500–1,280 km` `float32` ULP ribbons & `KCOAST` narrow-arm preservation (`catch_bowl_*.gdshader`, `catch_bowl_coast.gd`):**
+  1. `pow(abs(wn), vec3(4.0))` compiles to `exp2(4.0 * log2(abs(wn)))` on Vulkan, emitting `-Inf`/`NaN` on silhouette axis-aligned normals that explode
+     through HDR glow mipmaps into giant white bloom balls; compute triplanar weights via pure multiplication `wn2 = wn * wn; tw = wn2 * wn2`, guard
+     constant-UV cutouts in `foliage.gdshader` (`dot(dtx,dtx)+dot(dty,dty) < 1e-10 -> ALPHA_ANTIALIASING_EDGE = 0.0`), and sanitize `hint_screen_texture`
+     reads (`isnan`/`isinf` + `glow_hdr_luminance_cap = 5.5`).
+  2. At `500–1,280 km` world coordinates (`6.25 cm` `float32` ULP), pass camera-relative `v_cam_rel` (`8192 m` snapped origin), wrap hash cell indices
+     `mod(i, 4096.0)`, sample `FORMAT_RF` heights via `4x4` `texelFetch` C2 cubic B-splines (eliminating `2 km` quad diagonal creases), differentiate smooth
+     Gaussian Voronoi bisector heights for salt-pan ridges, and clamp grazing perturbed normals (`dot(n, V) >= 0.14`) to prevent Schlick blue-sky inversions.
+  3. In `KCOAST` (`catch_bowl_coast.gd`), separate `<= 10 px` alpine tarns and `1–2 px` narrow lake arms (`arm_mask`) from wide `[-6000, +6000 m]` Gaussian
+     arcs so narrow arms never pinch shut, and restrict foreshore beveling on already-elevated dry bluffs (`h_raw >= lv + 1.5`) to `0..160 m` so riverside
+     towns (`Mantis`) are never excavated `59 m` downward.
+- **Multi-Biome Playwright export & Godot 4.7.2 terrain/UI/GDScript traps (`export_biome_testbed.py`, `biome_testbed_*.gd`, `kits_inspector.gd`):**
+  1. Chromium throttles `requestAnimationFrame` in non-active tabs of a shared browser window (hanging `window._ready`); launch 1 active tab per separate
+     Playwright browser instance with `--disable-renderer-backgrounding`, include `biomes/*/stations/*/tex/pack.json` in pack lookup, and inject
+     `harness.STAGE_HOOK` before page load so `KSTAGE` captures ground/sky.
+  2. Match `KData._grid`'s `(1,0)-(0,1)` triangle split (`fx + fz <= 1.0`) rather than bilinear interpolation, rasterize sloped `KratorWater` river ribbon
+     triangles into the water mask, clamp bright snow/sinter ground RGB (`<= 0.36`) before grass root tinting, and convert raw `MultiMesh.buffer` colors
+     with `_srgb_to_lin3()`.
+  3. In GDScript 4.7: `Packed*Array` values inside a `Dictionary` are returned **by value** (`dict[k].append(x)` silently mutates a copy and drops data!);
+     `str(null)` evaluates to `"<null>"`; `JSON.parse_string` returns `Array[float]` (`Array[int] == Array[float]` is `false`); `queue_free()` needs
+     `remove_child()` first when rebuilding UI lists in one frame; self-referencing `Callable` lambdas leak `ObjectDB` instances at exit; and indoor
+     `Layer 2` sun-masking (`library_interior.gdshader`) must never split outer perimeter single-ply walls (`dist_outer <= 0.55 m`) or exterior facades
+     turn black in daylight.
+- **Godot-Native settlement geometry, volumetric colliders & telescopic sky shaders (`godot/skywatch/*`):**
+  Snap circular decks and curved stair landings to the exact same `N`-gon angular grid (`u = k * TAU / 56`, `0.000 mm` chord gap & `0` z-fight); use hollow
+  annuli above open vaults, volumetric `BoxShape3D`/`CylinderShape3D` wall/pilaster colliders + point-to-triangle-AABB portal carving (never centroid
+  distance!), and cone-batter-tilted windows (`-atan2(r_bot - r_top, drum_h)`); normalize Godot `BoxMesh`'s `3x2` face UV atlas (`fract(UV * vec2(3, 2))`);
+  and in `35x–49x` telescopic planet shaders (`sw_sky.gdshader`), never multiply unbounded `uDayCount` by a function of `latitude` (use rigid `mod` rotation +
+  bounded Rossby waves + 32-bit quintic gradient noise so clouds never wind up into barber-pole stripes).
+
 ## Order of work this suggests
 
 1. **Now, tools only, no page moves** (an afternoon or two each):
