@@ -641,12 +641,77 @@ function _groundItems(){if(!BIO.GROUND_ITEMS||!BIO._groundHook)return 0;let n=0;
   def.grounded=tot>0&&hit/tot>=.5;if(def.grounded){BIO._groundHook(def.mat);n++;}}}
  return n;}
 BIO._groundItems=_groundItems;
+// A CROWN SEATED ON ITS TWIG (2026-11-30, Stage 8's GPU verify: 71 biome pages failed "crowns held by their stems sit on their twigs").
+// The audit's stem rule (2026-11-15: a clump drawn by BIO.geo.stemClump starts its sprigs' stems at its origin, so the origin must be
+// within .15 m of a structure) met most kits at their first rebuild since: they put a crown's clumps in its volume, a share of the
+// clump's size off the bole, or toward a bough's point by BIO.holdTo (size*.2+.3), the reach the audit allowed a stem card before
+// (.25 x size + .5). Their stems hung in the air beside the wood (the geyser lodgepole's needles a metre off the bole). At bake, before
+// the instances are copied out, every stem-held clump the audit judges (BIO.SEAT.minUp, 2 m, above the drawn ground, and not reaching
+// it) whose origin is further than BIO.SEAT.tol (.15 m) from every structure in the stores (an instanced non-card item's long axis less
+// its radius, as the audit reads it; a bucket's triangles; never the far blobs, impostors or other cards) but within BIO.SEAT.k (.25)
+// x its size + BIO.SEAT.pad (.5) of one is moved onto that structure's nearest surface point, so its stems start on the wood. A tier is
+// seated on its own tier's structure (the LOD key's minRange) when that is in reach, else on the nearest. Its rotation, size, colour and key are kept; no random numbers. A clump
+// further than that from any wood stays where it is and the audit still fails it: the kit puts it wrong. BIO.SEAT = null: off.
+// BIO.lastBake.seated counts the clumps moved. node core/biome/test-stem-seat.js
+BIO.SEAT={tol:.15,k:.25,pad:.5,minUp:2,cell:8};
+const _triQ={x:0,y:0,z:0};
+// the nearest point of the triangle a, b, c ({x,y,z}) to (x,y,z), into out (a scratch object by default; BIO.triDist's own walk)
+BIO.triNearest=function(x,y,z,a,b,c,out){out=out||_triQ;const set=(qx,qy,qz)=>{out.x=qx;out.y=qy;out.z=qz;return out;};
+ const abx=b.x-a.x,aby=b.y-a.y,abz=b.z-a.z,acx=c.x-a.x,acy=c.y-a.y,acz=c.z-a.z,apx=x-a.x,apy=y-a.y,apz=z-a.z;
+ const d1=abx*apx+aby*apy+abz*apz,d2=acx*apx+acy*apy+acz*apz;if(d1<=0&&d2<=0)return set(a.x,a.y,a.z);
+ const bpx=x-b.x,bpy=y-b.y,bpz=z-b.z,d3=abx*bpx+aby*bpy+abz*bpz,d4=acx*bpx+acy*bpy+acz*bpz;if(d3>=0&&d4<=d3)return set(b.x,b.y,b.z);
+ const vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0){const v=d1/((d1-d3)||1e-12);return set(a.x+abx*v,a.y+aby*v,a.z+abz*v);}
+ const cpx=x-c.x,cpy=y-c.y,cpz=z-c.z,d5=abx*cpx+aby*cpy+abz*cpz,d6=acx*cpx+acy*cpy+acz*cpz;if(d6>=0&&d5<=d6)return set(c.x,c.y,c.z);
+ const vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0){const w=d2/((d2-d6)||1e-12);return set(a.x+acx*w,a.y+acy*w,a.z+acz*w);}
+ const va=d3*d6-d5*d4;if(va<=0&&d4-d3>=0&&d5-d6>=0){const w=(d4-d3)/(((d4-d3)+(d5-d6))||1e-12);return set(b.x+(c.x-b.x)*w,b.y+(c.y-b.y)*w,b.z+(c.z-b.z)*w);}
+ const dn=1/((va+vb+vc)||1e-12),v=vb*dn,w=vc*dn;return set(a.x+abx*v+acx*w,a.y+aby*v+acy*w,a.z+abz*v+acz*w);};
+// is item def a crown held by its stems (the audit's "twig": BIO.geo.stemClump drawn for a library clump with stems)
+BIO._stemHeld=function(df){const lc=df&&df.mat&&df.mat.userData&&df.mat.userData.libCard,cb=df&&df.raw&&df.raw.userData&&df.raw.userData.card;
+ return !!(df&&df.fit&&!df.free&&lc&&lc.stems&&lc.stems.length&&cb&&cb.kind==='clump');};
+function _seatStems(){const O=BIO.SEAT;if(!O||typeof KSPACE==='undefined')return 0;
+ const TOL=O.tol==null?.15:+O.tol,KK=O.k==null?.25:+O.k,PAD=O.pad==null?.5:+O.pad,UP=O.minUp==null?2:+O.minUp,CELL=O.cell==null?8:+O.cell;
+ const mrOf=k=>k?_lodParse(k).minRange||0:0,kindOf=mat=>{const u=mat&&mat.userData;return u&&u.bio&&u.bio.kind;};
+ const card=k=>k==='leaf'||k==='hang'||k==='far'||k==='impostor',smp=[];
+ for(const kn in BIO.kits){const R=BIO.kits[kn];for(const name of R.order){const it=R.items[name],df=R.defs[name];if(!it.count||!BIO._stemHeld(df))continue;const IM=it.m.a;
+  for(let i=0;i<it.count;i++){const o=i*16,x=IM[o+12],y=IM[o+13],z=IM[o+14],
+   s=Math.max(Math.hypot(IM[o],IM[o+1],IM[o+2]),Math.hypot(IM[o+4],IM[o+5],IM[o+6]),Math.hypot(IM[o+8],IM[o+9],IM[o+10])),up=y-BIO.drawnH(x,z);
+   if(!(up>=UP)||up<=.75*s+PAD)continue;   /* low, or reaching the ground: the audit lets it stand there */
+   smp.push({x,y,z,reach:KK*s+PAD,mr:mrOf(it.k[i]),IM,o,best:1/0,q:[0,0,0],own:1/0,qo:[0,0,0]});}}}
+ if(!smp.length)return 0;
+ const cf=v=>Math.floor(v/CELL),key=(a,b)=>a*1048576+b,want=new Set(),SP=KSPACE.create({cell:CELL}),near=[];
+ for(const p of smp){SP.insert(p,p.x,p.z,p.reach);const r=Math.ceil(p.reach/CELL),cx=cf(p.x),cz=cf(p.z);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)want.add(key(cx+a,cz+b));}
+ const wantIn=(x0,x1,z0,z1)=>{const a0=cf(x0),a1=cf(x1),b0=cf(z0),b1=cf(z1);if((a1-a0+1)*(b1-b0+1)>64)return true;
+  for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++)if(want.has(key(a,b)))return true;return false;};
+ const meet=(p,d,mr,qx,qy,qz)=>{if(d<p.best){p.best=d;p.q[0]=qx;p.q[1]=qy;p.q[2]=qz;}if(mr===p.mr&&d<p.own){p.own=d;p.qo[0]=qx;p.qo[1]=qy;p.qo[2]=qz;}};
+ for(const kn in BIO.kits){const R=BIO.kits[kn];
+  /* the instanced structure: each instance's long axis (its geometry's box centre, bottom to top), less its radius */
+  for(const name of R.order){const it=R.items[name],df=R.defs[name];if(!it.count||!df||card(kindOf(df.mat)))continue;
+   const g=df.geo;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,r0=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,IM=it.m.a;
+   for(let i=0;i<it.count;i++){const o=i*16,tx=IM[o+12]+cx*IM[o]+cz*IM[o+8],ty=IM[o+13]+cx*IM[o+1]+cz*IM[o+9],tz=IM[o+14]+cx*IM[o+2]+cz*IM[o+10],
+    ax=tx+bb.min.y*IM[o+4],ay=ty+bb.min.y*IM[o+5],az=tz+bb.min.y*IM[o+6],bx=tx+bb.max.y*IM[o+4],by=ty+bb.max.y*IM[o+5],bz=tz+bb.max.y*IM[o+6],
+    r=r0*Math.max(Math.hypot(IM[o],IM[o+1],IM[o+2]),Math.hypot(IM[o+8],IM[o+9],IM[o+10]));
+    if(!wantIn(Math.min(ax,bx)-r,Math.max(ax,bx)+r,Math.min(az,bz)-r,Math.max(az,bz)+r))continue;
+    const hx=(bx-ax)/2,hz=(bz-az)/2;SP.query(ax+hx,az+hz,Math.hypot(hx,hz)+r,near);if(!near.length)continue;const mr=mrOf(it.k[i]);
+    const dx=bx-ax,dy=by-ay,dz=bz-az,L2=dx*dx+dy*dy+dz*dz;
+    for(const p of near){let t=L2>0?((p.x-ax)*dx+(p.y-ay)*dy+(p.z-az)*dz)/L2:0;t=t<0?0:t>1?1:t;
+     const sx=ax+dx*t,sy=ay+dy*t,sz=az+dz*t,ex=p.x-sx,ey=p.y-sy,ez=p.z-sz,e=Math.hypot(ex,ey,ez),k=e>1e-9?Math.min(r,e)/e:0;
+     meet(p,e-r,mr,sx+ex*k,sy+ey*k,sz+ez*k);}}}   /* onto the rod's surface, on the side the clump was */
+  /* the buckets: every triangle whose box touches a wanted cell */
+  for(const fam in R.buckets){const K=R.buckets[fam];if(!K.pos.length||card(kindOf(K.mat)))continue;const P=K.pos.a,nt=K.pos.length/9,A={x:0,y:0,z:0},B={x:0,y:0,z:0},C={x:0,y:0,z:0};
+   for(let t=0;t<nt;t++){const o=t*9;A.x=P[o];A.y=P[o+1];A.z=P[o+2];B.x=P[o+3];B.y=P[o+4];B.z=P[o+5];C.x=P[o+6];C.y=P[o+7];C.z=P[o+8];
+    const x0=Math.min(A.x,B.x,C.x),x1=Math.max(A.x,B.x,C.x),z0=Math.min(A.z,B.z,C.z),z1=Math.max(A.z,B.z,C.z);if(!wantIn(x0,x1,z0,z1))continue;
+    SP.query((x0+x1)/2,(z0+z1)/2,Math.max(x1-x0,z1-z0)/2,near);if(!near.length)continue;const mr=mrOf(K.k[t]);
+    for(const p of near){const q=BIO.triNearest(p.x,p.y,p.z,A,B,C);meet(p,Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z),mr,q.x,q.y,q.z);}}}}
+ let n=0;for(const p of smp){if(p.best<=TOL||p.best>p.reach)continue;const q=p.own<=p.reach?p.qo:p.q;p.IM[p.o+12]=q[0];p.IM[p.o+13]=q[1];p.IM[p.o+14]=q[2];n++;}
+ return n;}
+BIO._seatStems=_seatStems;
 // Turns the stores into meshes. Call once per host after every biome has
 // built; a second call only emits what arrived since the first.
 BIO.baked=[];
 BIO.bake=function(){const T=BIO.host.THREE,scene=BIO.host.scene;if(!scene)throw new Error('BIO.bake: no scene (BIO.init({scene}) or BIO.setScene first)');let calls=0,inst=0;
  BIO._tagCheck();
  if(BIO.host.tags)for(const kn in BIO.kits){const R=BIO.kits[kn];for(const name of R.order)if(R.defs[name].set==null&&R.items[name].count)BIO._tagItem(name,R.defs[name],kn);}   // put before core/tags loaded
+ const seated=_seatStems();   /* the stem-held crowns onto their wood: before anything reads the instances */
  let crownAO=0,baseAO=0;const grounded=_groundItems();   /* M4: before the instances are copied out */
  for(const kn in BIO.kits){const R=BIO.kits[kn];   // every kit's registry; mesh names stay 'biome:'+name, userData.kit says whose
  crownAO+=_crownAO(R);   /* B2: before the colours are copied out */
@@ -693,7 +758,7 @@ BIO.bake=function(){const T=BIO.host.THREE,scene=BIO.host.scene;if(!scene)throw 
  _lodShareBox();_lodFadeBake();
  const a2c=BIO._a2cAuto?BIO._a2cAuto():false;   /* B4: alpha-to-coverage by default, on a page that never asked */
  const sward=BIO._swardAuto?BIO._swardAuto():false;   /* B6: the grass sward, on a page that grows grass and never asked */
- BIO.lastBake={calls,inst,lodMeshes:BIO.lodMeshes.length,crownAO,baseAO,grounded,a2cAuto:a2c,sward};return BIO.lastBake;};
+ BIO.lastBake={calls,inst,lodMeshes:BIO.lodMeshes.length,crownAO,baseAO,grounded,seated,a2cAuto:a2c,sward};return BIO.lastBake;};
 // ONE BOX A CHUNK (2026-10-27, the owner: branches not drawn, foliage floating). A tree keyed by its owner puts its bark (a
 // bucket, boxed by its triangles), its rods and its leaf cards (instanced, boxed by their origins) into the same chunk, but
 // each mesh kept its own height range, so the camera stood at different distances from them and the leaves could switch on
@@ -903,8 +968,11 @@ BIO.guardNegatives=function(o){o=o||{};const mx=o.maxShare==null?.01:+o.maxShare
  R.push({name:'a made-up packed family nothing samples',failed:BIO.packUnsampled({packs:{neg:{rockColumns:{lib:'rock.x',map:'tex/neg.albedo.webp'}}},meshes:[]}).length===1,detail:'the unsampled-pack guard'});
  const a=BIO.attachAudit(Object.assign({},o,{offset:[0,6,0]}));
  if(!a.note)R.push({name:'every card lifted 6 m off its branch',failed:a.share>mx,detail:a.floating+' of '+a.audited+' float'});
+ /* the stem negative needs stem-held clumps the audit judges at 0.4 m: lifted 6 m, every low shrub on the ground counts, so a.stemmed
+    alone let pages whose stem-held clumps all stand under 2 m (highrift, siphon-pits, slabfields: 14 pages of Stage 8's verify) push a
+    negative over none, which "failed" nothing (0 of 0). Nothing to lift: no negative, as the stem check itself is then not listed */
  if(!a.note&&a.stemmed){const s=BIO.attachAudit(Object.assign({},o,{offset:[0,.4,0]}));
-  R.push({name:'every stem-held clump lifted 0.4 m off its twig',failed:s.stemFloat/Math.max(1,s.stemmed)>mx,detail:s.stemFloat+' of '+s.stemmed+' miss'});}
+  if(s.stemmed)R.push({name:'every stem-held clump lifted 0.4 m off its twig',failed:s.stemFloat/s.stemmed>mx,detail:s.stemFloat+' of '+s.stemmed+' miss'});}
  const b=BIO.attachAudit(Object.assign({},o,{rangeK:4}));
  if(!b.note&&b.paired>0)R.push({name:'every card reaching four times its range',failed:b.lodShare>mx,detail:(b.split+b.outrange)+' of '+(b.audited-b.floating)+' switch apart'});
  return R;};

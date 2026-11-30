@@ -76,6 +76,7 @@ const SPRIGS = [{ cell: [0, 0, .33, .33], stem: [.02, .03], tip: [.3, .32], w: [
 function forest(o) {
   const { BIO, card } = page(o.twig != null ? { twig: { lib: 'card.spruce', plants: 9, anchor: 'center', stems: SPRIGS } } : null);
   if (o.ownBox) BIO.LOD.ownBox = true;
+  if (o.seat === false) BIO.SEAT = null;   /* the bake's stem seat off: the audit judges the clump where the kit put it */
   const leaf = BIO.leafMat(new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat), 'leaf', {});
   BIO.def('rod', new THREE.CylinderGeometry(.5, .5, 1, 6), new THREE.MeshLambertMaterial());
   BIO.def('clump', BIO.geo.clump(), leaf);
@@ -140,8 +141,8 @@ const ground = () => 0;
 {
   const H = forest({ twig: .1 }).attachAudit({ ground });
   ok('a stem-held clump 0.1 m off the bough\'s axis, between two of the old sample points, is held', H.stemmed === 1 && H.stemFloat === 0, H);
-  const L = forest({ twig: .5 }).attachAudit({ ground });
-  ok('negative: the same clump 0.5 m off its twig misses (the old tolerance, .25 x 1.5 + .5 = 0.875 m, held it)', L.stemmed === 1 && L.stemFloat === 1, L);
+  const L = forest({ twig: .5, seat: false }).attachAudit({ ground });
+  ok('negative: the same clump 0.5 m off its twig, unseated, misses (the old tolerance, .25 x 1.5 + .5 = 0.875 m, held it)', L.stemmed === 1 && L.stemFloat === 1, L);
   const B = forest({ twig: .1 }), gn = B.guardNegatives({ ground });
   const n = gn.find(x => /stem-held/.test(x.name));
   ok('guardNegatives lifts every stem-held clump 0.4 m: it fails as it must', n && n.failed, gn);

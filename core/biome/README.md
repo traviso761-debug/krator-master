@@ -257,6 +257,15 @@ sprig's mass, a tie going to the lower end); `core/materials/library/card-bases.
   stems (a clump whose slot gives `stems`: its sprigs' stem ends are its origin) must have that origin within `o.stemTol` (.15 m)
   of a structure, not a share of its size (2026-11-15, ehighlands' fir: `.25 x size + .5` passed a sprig 60 cm off its twig);
   `stemmed` and `stemFloat` count them.
+- **A crown seated on its twig** (2026-11-30, Stage 8's GPU verify: 71 biome pages failed the stem rule at their first rebuild
+  since it came in; their kits put stem-held clumps in the crown's volume, a share of the size off the bole, or by
+  `BIO.holdTo`'s `size*.2+.3`). At bake, before the instances are copied out, every stem-held clump the audit judges (2 m above
+  the drawn ground, not reaching it) that is more than `BIO.SEAT.tol` (.15 m) from the stores' structure (instanced non-card
+  items' axes less their radius, the buckets' triangles) but within `BIO.SEAT.k` (.25) x its size + `BIO.SEAT.pad` (.5) of it
+  moves onto that structure's nearest surface point (its own LOD tier's when in reach): the stems start on the wood. Rotation,
+  size, colour and key kept; no random numbers. A clump further off stays where the kit put it, and the audit still fails it.
+  `BIO.SEAT = null`: off. `BIO.lastBake.seated` counts them. The stem negative is listed only where the 0.4 m lift has stem-held
+  clumps to judge (14 pages listed it over none: "0 of 0 miss"). Test: `test-stem-seat.js`.
 - **The checks.** `BIO.guardChecks(o)` and `BIO.guardNegatives(o)` (each with controls that must fail: a made-up fern with no
   base, a made-up one-plant card in cells, a made-up disc wound toward the ground, every card lifted 6 m, every stem-held clump
   lifted 0.4 m, every card reaching four times its range) are appended by the host probe to every build's
