@@ -89,6 +89,9 @@ func water_place(b: Dictionary, c: Dictionary, st: Dictionary, k: int) -> Dictio
 	var d: float = float(st["d"])
 	if str(st["phase"]) == "fill":
 		# round the well: the leader at the well head, the donkeys standing in a fan below it
+		if k == 0:
+			# at the rim, facing the shaft, hauling (the clip draw_water: hands from knee height, feet planted)
+			return {"pos": wp - dir * 0.8, "yaw": atan2(dir.x, dir.y), "moving": false}
 		var a := -0.9 + 0.45 * float(k)
 		var p := wp - dir * (2.4 + 1.1 * float(k % 2)) + side * (sin(a) * 4.0)
 		return {"pos": p, "yaw": atan2(dir.x, dir.y), "moving": false}

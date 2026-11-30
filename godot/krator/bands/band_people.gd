@@ -133,7 +133,7 @@ func actors(b: Dictionary, s: Dictionary, prog: Dictionary) -> Array:
 					var filling: bool = str(st["phase"]) == "fill"
 					var wa := {"id": "%d.water.%d" % [bi, k], "pos": q["pos"], "yaw": q["yaw"], "moving": bool(q["moving"])}
 					if filling and k == 0:
-						wa["clip"] = "ual_water"
+						wa["clip"] = "draw_water"
 					out.append(wa)
 			var fk := 0
 			for f_v: Variant in lv.fuel_walkers(b, c, fposmod(float(s["t"]), 1440.0), int(float(s["t"]) / 1440.0)):

@@ -175,6 +175,11 @@ func _run() -> void:
 		if (e["far_mesh"] as MeshInstance3D).skeleton != NodePath("..") or String(e.get("far_pose_key", "")) != "":
 			restored = false
 	ok("8 m off, the figure's own meshes are back on the skeleton, the far mesh hidden", restored)
+	# a clip pack (tools/make_mpfb.py clip-pack; data/characters/<body>/clip-packs/): its clips are in the body's library
+	var pl: AnimationPlayer = fig0.get("player")
+	var dw: Animation = pl.get_animation("draw_water") if pl.has_animation("draw_water") else null
+	ok("the bowl clip pack's draw_water is in the body's library (%.1f s, %d tracks on our bones)" % [dw.length if dw != null else 0.0, dw.get_track_count() if dw != null else 0],
+		dw != null and dw.length > 3.0 and dw.get_track_count() >= 20)
 	# the middle mesh (kchar_mid.gd, sim_crowd.mid_mesh_dist): off until asked; between 9 m and the far mesh a figure wears
 	# its pieces at about half their triangles on the same materials and skin; nearer, the full pieces again
 	var mid_none := true

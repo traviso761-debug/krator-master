@@ -175,6 +175,18 @@ func load_body(data_dir: String, body_id: String) -> void:
 				for nm in from.get_animation_list():
 					lib.add_animation(nm, _retarget(from.get_animation(nm)))
 		anims.free()
+		# the body's clip packs (tools/make_mpfb.py clip-pack): a few clips more in files of their own, the private ones in a
+		# folder git ignores (a source whose licence keeps its files out of a public repo); a build without them plays without
+		for pp: String in clip_pack_paths(dir, String(kit.get("anims", body))):
+			var pack := _scene(pp)
+			var psrc: AnimationPlayer = pack.find_child("AnimationPlayer", true, false)
+			if psrc:
+				for lib_name in psrc.get_animation_library_list():
+					var pfrom := psrc.get_animation_library(lib_name)
+					for nm in pfrom.get_animation_list():
+						if not lib.has_animation(nm):
+							lib.add_animation(nm, _retarget(pfrom.get_animation(nm)))
+			pack.free()
 		_anim_lib_cache[anim_key] = lib
 	player.add_animation_library("", _anim_lib_cache[anim_key] as AnimationLibrary)
 	morph = bm["morph0"]
@@ -189,6 +201,21 @@ func load_body(data_dir: String, body_id: String) -> void:
 	posture_frame = bm["posture_frame"]
 	posture_clip_frames = bm["posture_clip_frames"]
 	posture_clips = bm["posture_clips"]
+
+
+## a body's clip packs, in name order: <dir>/<body>/clip-packs/*.glb, then clip-packs-private/*.glb
+static func clip_pack_paths(dir: String, anim_body: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for sub: String in ["clip-packs", "clip-packs-private"]:
+		var pdir := "%s/%s/%s" % [dir, anim_body, sub]
+		if not DirAccess.dir_exists_absolute(pdir):
+			continue
+		var packs := DirAccess.get_files_at(pdir)
+		packs.sort()
+		for pf: String in packs:
+			if pf.ends_with(".glb"):
+				out.append(pdir + "/" + pf)
+	return out
 
 
 static func _scene(path: String) -> Node:

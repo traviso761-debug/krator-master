@@ -1,0 +1,6 @@
+{
+ "about": "The Bowl's bands: clips made for them outside the one anims.glb (core/charactermodels/tools/make_mpfb.py clip-pack bowl). draw_water is Meshy's Text to Motion, the second take (donors/anims/t2m_draw_water_b.json has the prompt and the task ids).",
+ "clips": [
+  {"key": "draw_water", "glb": "t2m_draw_water_b.glb:retarget_clip", "label": "Draw water from a well", "group": "work", "loop": true, "trim": [0.6, 6.4]}
+ ]
+}

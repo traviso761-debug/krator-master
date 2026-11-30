@@ -1791,6 +1791,51 @@ def write_anims(out, c):
     return meta
 
 
+def write_clip_pack(out, c, clips):
+    """a CLIP PACK: the canonical skeleton and a few clips more, retargeted as write_anims does, in a file of their own
+    beside anims.glb (godot/data/characters/<body>/clip-packs/<pack>.glb; KCharFigure adds every pack it finds to the
+    body's library). `clips`: [{key, glb: '<file>:<clip>' (in donors/anims, or donors/anims-private), label, group, loop,
+    trim: [t0, t1] seconds (optional)}]. For a clip that should not wait for, or cannot go into, the one anims.glb: a
+    trial (Meshy's Text to Motion), or a source whose licence keeps it out of a public repo (clip-packs-private/, which
+    git ignores). Returns the clips' list, as write_anims."""
+    names, parents, jnodes, W = skeleton_nodes(c, {f[0]: c.jpos[c.J['Head']] for f in FACE})
+    g = glbio.GlbWriter()
+    nodes = [{'name': 'Character', 'children': [1 + parents.index(-1)]}] + [dict(n) for n in jnodes]
+    for n in nodes[1:]:
+        if 'children' in n:
+            n['children'] = [ch + 1 for ch in n['children']]
+    by = {n.get('name', ''): i + 1 for i, n in enumerate(jnodes)}
+    anims, meta = [], []
+    for d in clips:
+        f, clip = d['glb'].rsplit(':', 1)
+        src = next((p for p in (os.path.join(IDLES, f), os.path.join(HERE, 'donors', 'anims-private', f)) if os.path.exists(p)), None)
+        if src is None:
+            sys.exit('write_clip_pack: no %s in donors/anims or donors/anims-private' % f)
+        times, rots, hips = elbow_limit(c, retarget(src, clip, c))
+        if d.get('trim'):
+            keep = (times >= d['trim'][0] - 1e-6) & (times <= d['trim'][1] + 1e-6)
+            times, hips = times[keep] - times[keep][0], hips[keep]
+            rots = {n: q[keep] for n, q in rots.items()}
+        if d.get('loop') and len(times) > 1:
+            # a loop plays in place, and closes: the hips' drift over the cycle comes out
+            hips = hips - np.outer(times / times[-1], hips[-1] - hips[0])
+        ia = g.acc(times.astype(np.float32), 'SCALAR', minmax=True)
+        chans, samps = [], []
+        for n, q in rots.items():
+            samps.append({'input': ia, 'output': g.acc(q.astype(np.float32), 'VEC4'), 'interpolation': 'LINEAR'})
+            chans.append({'sampler': len(samps) - 1, 'target': {'node': by[n], 'path': 'rotation'}})
+        samps.append({'input': ia, 'output': g.acc(hips.astype(np.float32), 'VEC3'), 'interpolation': 'LINEAR'})
+        chans.append({'sampler': len(samps) - 1, 'target': {'node': by['Hips'], 'path': 'translation'}})
+        anims.append({'name': d['key'], 'channels': chans, 'samplers': samps})
+        meta.append({'name': d['key'], 'label': d.get('label', d['key']), 'group': d.get('group', 'work'),
+                     'seconds': round(float(times[-1]), 2), 'loop': bool(d.get('loop'))})
+    g.j['nodes'], g.j['animations'] = nodes, anims
+    g.j['scenes'], g.j['scene'] = [{'nodes': [0]}], 0
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, 'wb').write(g.bytes())
+    return meta
+
+
 # ---- hair and beards: a Meshy prop (hair on a pale mannequin dome) fitted onto a body's base head ----
 HAIR_GAP = 0.003      # how far hair stands off the scalp, at least
 

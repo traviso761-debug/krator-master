@@ -1079,8 +1079,11 @@ static func _get_body_template(body_id: String) -> Dictionary:
 	var lib := AnimationLibrary.new()
 	var anim_body := String(kit.get("anims", body_id))
 	var anims_path := "%s/pieces/%s/anims.glb" % [CHAR_DIR, anim_body]
-	if FileAccess.file_exists(anims_path):
-		var anims_scene := KCharFigure._scene(anims_path)
+	# anims.glb, then the body's clip packs (KCharFigure.clip_pack_paths: a few clips more in files of their own)
+	var clip_files := PackedStringArray([anims_path] if FileAccess.file_exists(anims_path) else [])
+	clip_files.append_array(KCharFigure.clip_pack_paths(CHAR_DIR, anim_body))
+	for clip_file: String in clip_files:
+		var anims_scene := KCharFigure._scene(clip_file)
 		var src: AnimationPlayer = anims_scene.find_child("AnimationPlayer", true, false)
 		if src != null:
 			for lib_name in src.get_animation_library_list():
@@ -1097,7 +1100,8 @@ static func _get_body_template(body_id: String) -> Dictionary:
 						b.track_set_path(ti, NodePath("Skeleton3D:" + bone))
 					var is_once: bool = loop_map.has(nm) and (not bool(loop_map[nm]))
 					b.loop_mode = Animation.LOOP_NONE if is_once else Animation.LOOP_LINEAR
-					lib.add_animation(nm, b)
+					if not lib.has_animation(nm):
+						lib.add_animation(nm, b)
 		anims_scene.free()
 
 	var props_map := {}
