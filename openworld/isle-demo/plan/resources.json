@@ -303,9 +303,9 @@
    }
   },
   "farm": {
-   "mean": 0.141,
-   "good_km2": 4816,
-   "best_km2": 2192,
+   "mean": 0.142,
+   "good_km2": 4832,
+   "best_km2": 2224,
    "peak": {
     "score": 0.988,
     "x": -34000,
@@ -428,8 +428,8 @@
    "x": -10000,
    "z": 66000,
    "score": 0.75,
-   "label": "Farmland: the best (75%, 1271 mm, 30 °C)",
-   "why": "warm, watered, flat and deep-soiled (Aw)"
+   "label": "Farmland: the best (75%, 1427 mm, 30 °C)",
+   "why": "warm, watered, flat and deep-soiled (Am)"
   },
   {
    "id": "res-unique-tin--59--64",
