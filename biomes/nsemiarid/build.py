@@ -71,7 +71,8 @@ ROOT=os.path.normpath(os.path.join(HERE,'..','..'))
 # (build(overlay=...)). Its station.json may name: "core" ({"<fragment name>": "<path from the repo root>"}: more core), "families" (pack families that
 # go into that station's page only: every other page, the scablands' included, leaves them out), "kin" ({"<kit>": [[fragments], "<API>", [pack
 # families]]}: a neighbour kit read in place, its fragments after the stage (47) and before this kit (50), in its own registry closed by a one-line
-# kitEnd, with the named families of its own pack). Station 1, the page as built, is the kit with no --station
+# kitEnd, with the named families of its own pack), "packSkip" (its own families it no longer draws: kept off every page, its own too; station 2's
+# slickrock since its rock became basalt, 2026-11-29). Station 1, the page as built, is the kit with no --station
 import json as _json
 def station_json(name):
     p=os.path.join(HERE,'stations',name,'station.json')
@@ -198,7 +199,7 @@ def build(OUT='nsemiarid.html',overlay=None,station=None):
                 '   build.py writes this from tex/ (tools/textures/pack.py from materials.json). Do not edit. */\n'
                 "KMAT.pack(%s, {\n"%json.dumps(KEY) + ',\n'.join(out) + '\n});\n')
     # named -host- (the FORBID scan skips it: base64 may spell a forbidden word) and numbered 44: the host stage (45) reads it
-    VIRTUAL={'44-host-matlib-pack.js':matlib_pack(exclude=station_families()-set(SJ.get('families',[]))),   # a station's own families on its page only
+    VIRTUAL={'44-host-matlib-pack.js':matlib_pack(exclude=(station_families()-set(SJ.get('families',[])))|set(SJ.get('packSkip',[]))),   # a station's own families on its page only; "packSkip" its own it no longer draws
              khost.EDITS_JS:khost.edits_js(overlay['here'] if overlay else HERE,os.path.basename(overlay['here']) if overlay else 'nsemiarid')}   # the host's edit layer (core/host FULL)
     # an overlay's own library pack (its materials.json and tex/: KMAT.packed(overlay['pack'], family)), beside the kit's
     if overlay and overlay.get('tex'): VIRTUAL['44b-host-matlib-pack.js']=matlib_pack(overlay['tex'],overlay['pack'],exclude=overlay.get('packExclude',()))   # its other stations' own families left out

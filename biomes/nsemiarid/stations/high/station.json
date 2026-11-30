@@ -1,5 +1,5 @@
 {
- "note": "Station 2, the high country (Dsb, Dfb, Csb, BSk; PLAN-STATIONS.md): the dry-summer montane at scale model 5.1 px 848,564 (~3.7 km, sedimentary). Its own stage (45b), sky (89), take (99), passes and floor (56) and trees (87k); nhighlands' station 2 trees as kin, ebadlands' juniper, pinyon, aspen, Gambel oak and bristlecone read in place.",
+ "note": "Station 2, the high country (Dsb, Dfb, Csb, BSk; PLAN-STATIONS.md): the dry-summer montane at scale model 5.1 px 783,470 (~3.5 km, basalt; 848,564 until 2026-11-29, outside the polygon). Its own stage (45b), sky (89), take (99), passes and floor (56) and trees (87k); nhighlands' station 2 trees as kin, ebadlands' juniper, pinyon, aspen, Gambel oak and bristlecone read in place.",
  "title": "Krator biome — the northern semiarid country: the high country (station 2)",
  "core": {
   "31b-core-leafset.js": "core/biome/31b-core-leafset.js",
@@ -13,6 +13,9 @@
   "ground.snowbed",
   "ground.scree",
   "ground.chaparral"
+ ],
+ "packSkip": [
+  "ground.slab"
  ],
  "kin": {
   "ebadlands": [

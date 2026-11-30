@@ -2,11 +2,15 @@
 // PLAN-STATIONS.md station 2: the dry-summer montane round the region's southern and western edges, over 3 km, about 1 atm, ~410 mm, the one
 // place in the north basin where Earth's plant sizes hold. Earth basis: the eastern Sierra Nevada and the Great Basin ranges, the Elburz's dry
 // side, the Tian Shan's outer ranges.
-// THE SITE (scale model 5.1, read 2026-11-09 from tools/scale-model/model/data: c.png the classes, h.png the heights, kits/resources' geology bake):
-// px 848,564, ~3.7 km, the region's densest mix of the four classes the plan names in one 30 km window: Dsb (the park) with Dfb on the higher,
-// wetter ground to the south and west, BSk on the leeward bench to the east (2.9-3.2 km), Csa and Csb below to the north-west. The province is
-// SEDIMENTARY, so the plan's granite domes and slabs are drawn as SANDSTONE domes and slabs (nhighlands' station 2 made the same call on the
-// same geology; the owner's to confirm). Ardent (px 851,572) stands about 16 km south: not on this map.
+// THE SITE (scale model 5.1, re-read 2026-11-29 from tools/scale-model/model/data: c.png the classes, h.png the heights, kits/resources' geology
+// bake): px 783,470 (legacy sky px 511,140), the polygon's densest mix of the four classes the plan names in one 30 km window, inside n semiarid
+// (rmuqm5qn5ek5g, 35.6 km from its edge; the first pick, px 848,564 of 2026-11-09, lay 50.7 km outside it in n highlands, and today's model
+// gives its window no Csb): Csb round the site (3,250-3,550 m) and to the SE, Dsb (the park) on the higher ground SW (to ~3,730 m), Dfb's wetter
+// fringe W and NW (~3,680 m), BSk on the leeward fall to the east (down to ~2,000 m past the map; ~3,200 m at its edge), Csa below to the NE.
+// The model's land rises south and west, ~3,170 m at the NE corner to ~3,620 m at the SW, as the map below draws it (its heights ~100 m over
+// the model's: the station's own, kept). The province is BASALT (every four-class window in the polygon is: the north basin's flood-basalt
+// shelf, PLAN.md section 3), so the domes are basalt knobs grey with onion-skin weathering and the step a basalt rimrock ledge (2026-11-29;
+// until then sandstone, on the first pick's sedimentary ground). ~390 mm a year, mean +9 C (warm month 21, cold -3).
 // THE MAP (x east, z south, north is -z; origin mid-flank, R 3400), true heights:
 //   the FLANK         rising south and west, ~3,150 m at the NE corner to ~3,950 m at the SW, ribbed by east-west spurs: each rib has a sunny
 //                     north face and a shaded south face (Krator is near 40 S: the shaded faces face south and hold the snow)
@@ -14,14 +18,14 @@
 //   the OAK SCRUB     Csb, the low sunny slopes above the bench and in the north, under the conifers
 //   the PARK          Dsb, the open pine and juniper park over bunchgrass and sagebrush; trees in clumps on the shaded faces
 //   the DRAWS         Dfb's wetter fringe, the troughs between the ribs (south and west most): fir and aspen groves, a few red giants
-//   the STEP          a sandstone ledge across the flank (KRELIEF.scarp, ~30 m, its talus under it), and four sandstone DOMES (exfoliation caps,
+//   the STEP          a basalt rimrock ledge across the flank (KRELIEF.scarp, ~30 m, its talus under it), and four basalt DOMES (knobs shelled by onion-skin weathering,
 //                     their own talus aprons: KRELIEF.talus); bristlecones on the domes' tops and the highest ground
 //   SNOWBEDS          on the high shaded faces and in their hollows, lasting into summer; two small TARNS (core/water stills)
 // The fields are the kit's twenty (so its zones and checks read the same names) and the station's own: north (aspect: +1 a sunny north face,
 // -1 a shaded south one), draw, chap, bsk, snow, talus, dome, meadow, burn. The kit's zones are muted here except on the bench (56's ZONE_HOOK).
 // ---------------------------------------------------------------- the land
 const TERR={R:3400};
-const STATION={name:'high',px:848,py:564,label:'The high country (station 2)'};
+const STATION={name:'high',px:783,py:470,sky:[511,140],label:'The high country (station 2)'};   /* sky: the legacy frame ATMOS.skyBiome reads (5.1 px less 272, 330) */
 const sclamp=(v,a)=>a*Math.tanh(v/a);   /* the ramp eased past the map, so the far field levels off */
 function rampH(x,z){return 3560+.072*sclamp(z,6000)-.045*sclamp(x,6000);}
 const BENCH={y:3240};
@@ -29,11 +33,11 @@ const benchK=(x,z)=>smooth(300,1500,x)*smooth(300,-1100,z);
 // the ribs: east-west spurs (noise stretched along x), their troughs the draws
 const ribN=(x,z)=>clamp((fbm(x*.00042+1.3,z*.0014-2.1,4811,3)-.54)*2.6+.5,0,1);   /* the noise's 2-98% (.25-.79) stretched to 0..1 */
 const ridgeOf=(x,z)=>1-Math.abs(2*ribN(x,z)-1);
-// the sandstone domes: an exfoliation cap, steep-sided (h (1-(d/R)^2)^p)
+// the basalt domes: knobs capped and shelled by onion-skin (spheroidal) weathering, steep-sided (h (1-(d/R)^2)^p)
 const DOMES=[{name:'The great dome',x:-1100,z:1700,R:280,h:90,p:.5},{name:'The west dome',x:-2400,z:300,R:240,h:75,p:.55},
  {name:'The south dome',x:500,z:2500,R:200,h:60,p:.6},{name:'The low dome',x:-500,z:-1700,R:170,h:42,p:.65}];
 function domeAt(x,z){let h=0,k=0,fd=1e9;for(const D of DOMES){const d=Math.hypot(x-D.x,z-D.z);fd=Math.min(fd,d-D.R*.97);if(d>=D.R)continue;const t=1-(d/D.R)*(d/D.R);h=Math.max(h,D.h*Math.pow(t,D.p));k=Math.max(k,smooth(D.R*1.02,D.R*.55,d));}return{h,k,fd};}
-// the step: a sandstone ledge across the flank, west to east (the plateau south of it, the floor north: KRELIEF.scarp, side 1), with its talus
+// the step: a basalt rimrock ledge across the flank, west to east (the plateau south of it, the floor north: KRELIEF.scarp, side 1), with its talus
 const STEP=KRELIEF.scarp({pts:[[-3700,880],[-2400,1010],[-1300,860],[-200,1000],[700,940],[1500,1080]],side:1,h:34,run:14,power:1.3,
  talus:{h:7,reach:34,curve:1.5,rough:.6},rim:{lip:.6,w:3},warp:{amp:10,scale:1/700},rough:.03,ends:400,seed:4821});
 // the domes' talus aprons (KRELIEF.talus: the slabs' spall banked against each dome's foot)
@@ -111,7 +115,7 @@ const WIND=[1,.25];   /* the westerlies over the range: the bench is their lee *
 // (STAGE_GROUND.layers, the kit's pack: this station's families and the kit's own), each on a documented mask from the cached fields:
 //   needles   the conifers' litter: the draws and the park's shaded faces          withered  the park's golden bunchgrass on the sunny faces
 //   steppe    the bench (BSk)                                                       grass     the meadows by the tarns and the draws' floors
-//   slab      the sandstone domes, the step's face and any bare steep rock          scree     the talus under the step and round the domes
+//   basalt    the basalt domes, the rimrock's face and any bare steep rock              scree     the talus under the step and round the domes
 //   snowbed   the snowbeds                                                          chaparral the oak scrub's red soil (Csb)
 const HG=(x,z)=>FC.at(FC.a.h,x,z);
 const STAGE_GROUND={N:560,label:'The high country (n semiarid, station 2)',region:'The high country: the dry-summer montane of the north basin (station 2, ideal type)',rows:null,
@@ -125,20 +129,20 @@ const STAGE_GROUND={N:560,label:'The high country (n semiarid, station 2)',regio
   c.lerp(P.green,F('meadow')*.7);c.lerp(P.burn,F('burn')*.25);
   c.lerp(P.scree,F('talus')*.8);c.lerp(P.slab,rk*.85);c.lerp(P.snow,smooth(.25,.7,F('snow'))*.95);},
  PAL:{gold:new THREE.Color(0xb8a26a),gold2:new THREE.Color(0xa8925c),duff:new THREE.Color(0x6a5640),sage:new THREE.Color(0x9a9c84),red:new THREE.Color(0x9a6a4a),
-  steppe:new THREE.Color(0xb6a682),green:new THREE.Color(0x6a8a44),burn:new THREE.Color(0x4a4038),scree:new THREE.Color(0xa49a88),slab:new THREE.Color(0xc4ae8e),snow:new THREE.Color(0xf2f4f6)},
+  steppe:new THREE.Color(0xb6a682),green:new THREE.Color(0x6a8a44),burn:new THREE.Color(0x4a4038),scree:new THREE.Color(0xa49a88),slab:new THREE.Color(0x6e6a64),snow:new THREE.Color(0xf2f4f6)},
  layers:[
   ['needles',F=>(smooth(.0,.5,-F.north)*.7+F.draw*.8)*(1-smooth(.45,.85,F.rock))*(1-F.snow)*(1-F.bsk)*(1-F.meadow)],
   ['withered',F=>smooth(.0,.5,F.north+.15)*(1-F.draw)*(1-smooth(.45,.85,F.rock))*(1-F.snow)*(1-F.bsk)*(1-F.chap)*(1-F.meadow)],
   ['steppe',F=>F.bsk*(1-smooth(.45,.85,F.rock))],
   ['grass',F=>Math.max(F.meadow,F.draw*.3)*(1-F.snow)],
-  ['slab',F=>smooth(.45,.85,F.rock)*(1-F.snow)],
+  ['basalt',F=>smooth(.45,.85,F.rock)*(1-F.snow)],   /* ground.basalt, the kit's vesicular basalt (it was ground.slab, the slickrock, on sandstone) */
   ['scree',F=>F.talus*(1-F.snow)],
   ['snowbed',F=>smooth(.25,.7,F.snow)],
   ['chaparral',F=>F.chap*.85*(1-smooth(.45,.85,F.rock))*(1-F.bsk)]]};
 // the country past the map (87-host-far.js: FAR_LAND, FAR_COLOR): the range runs on SW toward the Inner Wall's crest, the bench and the basin NE
 const FAR_LAND=(x,z)=>rampH(x,z)+(1-benchK(x,z))*30*smooth(.45,.95,ridgeOf(x,z))+40*(fbm(x*.0007,z*.0007,4803,3)-.5);
 const FAR_COLOR=(function(){const L=a=>a.map(v=>Math.pow(v/255,2.2)),mixC=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
- const C={gold:L([176,160,110]),forest:L([62,74,52]),steppe:L([178,166,132]),rock:L([170,152,128]),snow:L([236,238,242]),far:L([160,162,166])};
+ const C={gold:L([176,160,110]),forest:L([62,74,52]),steppe:L([178,166,132]),rock:L([104,100,96]),snow:L([236,238,242]),far:L([160,162,166])};
  return(x,z,y,q)=>{const n1=clamp(KRAND.fbm(x*.002,.5,z*.002,2,4871)*.6+KRAND.fbm(x*.011,.5,z*.011,2,4872)*.6-.1,0,1);
   let c=mixC(C.gold,C.forest,smooth(.3,.8,n1)*smooth(3350,3600,y)*.75);c=mixC(c,C.steppe,smooth(3320,3220,y));
   const s=Math.hypot(FAR_LAND(x+40,z)-FAR_LAND(x-40,z),FAR_LAND(x,z+40)-FAR_LAND(x,z-40))/80;c=mixC(c,C.rock,smooth(.3,.6,s)*.7);
@@ -146,6 +150,6 @@ const FAR_COLOR=(function(){const L=a=>a.map(v=>Math.pow(v/255,2.2)),mixC=(a,b,t
   return mixC(c,C.far,.5*smooth(4500,13000,q.r));};})();
 // ---------------------------------------------------------------- the volumes the inspector names
 for(const T of TARNS)REGISTER({name:T.name,x:T.x,z:T.z,y:T.level-T.depth-4,r:T.r*1.6,h:T.depth+20});
-for(const D of DOMES)REGISTER({name:D.name+' (sandstone)',x:D.x,z:D.z,y:terrainH(D.x+D.R,D.z)-10,r:D.R,h:D.h+30});
-REGISTER({name:'The sandstone step and its talus',x:-1000,z:950,y:rampH(-1000,950)-40,r:2600,h:90});
+for(const D of DOMES)REGISTER({name:D.name+' (basalt)',x:D.x,z:D.z,y:terrainH(D.x+D.R,D.z)-10,r:D.R,h:D.h+30});
+REGISTER({name:'The basalt rimrock and its talus',x:-1000,z:950,y:rampH(-1000,950)-40,r:2600,h:90});
 REGISTER({name:'The bench: the cool steppe (BSk)',x:1500,z:-1500,y:BENCH.y-40,r:1200,h:120});
