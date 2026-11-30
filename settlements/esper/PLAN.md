@@ -191,6 +191,53 @@ Headless: 41 of 41. Demo flags: `--raid-at=<hour>` and `--raid-outcome=`.
 Known gap: the riding camels carry no drawn rider (the saddle only). That is a `sim_crowd` sit pose on a moving mount,
 left for later.
 
+**Heat and the host** (2026-11-30; the owner: track heat "with a meter viewable on the status window in the lower left.
+npcs will seek cool/warmth if they get too hot/cold"; "import skywatch's host"; "status / inspector window will be lower
+left; dev tools and eventually game menus upper left + right").
+
+*The air* (`godot/esper/es_climate.gd`):
+- the region's own temperature where the town stands: `catch-bowl/temp.png`, the same base, day swing and weather
+  shifts as `catch_bowl_network.temp_at_px`, so the town and the region agree. Esper's base is 20.0 °C;
+- plus a season term the region host does not have yet: ±9 °C on the Bowl tune's year day, peaking mid-`deadheat`
+  (clock day = year day − 259). Without it Esper is never hot or cold enough to matter. **The region host could take
+  the same term:** a follow-up for `catch_bowl_network`.
+
+*How hot a spot feels*, by its exposure:
+
+| Exposure | Felt temperature |
+|---|---|
+| sun | air + up to 9 °C at noon |
+| shade | air + 1.5 °C |
+| water (tanks, well, bath) | 6 °C under shade, and never more than the ground's year-round warmth + 6 |
+| indoors (night-flushed mudbrick) | the day's mean − 3 °C + a quarter of the swing |
+| home | indoors, with the brazier lit whenever indoors would be under the band |
+| hearth (tavern, serai) | indoors, never under 21 °C |
+
+*The body:* comfort runs 14 to 31 °C (people used to the Bowl). Outside that band, heat moves 0.9 an hour per 10 °C;
+inside it, heat relaxes back to 0 at 0.8 an hour.
+
+*In the sim:* every citizen's heat is ticked each slice from where they are.
+- At 0.6 their next task is relief: cool off at the nearest open place that is really inside the band now (a loggia's
+  shade is no help at a dead-heat 15:00, the tanks and the bath are), or home; or warm up at home, the tavern or the
+  serai.
+- At 0.75 they break off what they are doing.
+- The headless checks: on a dead-heat afternoon (air to 36.9 °C) at most 6 are heat-struck at once and 115 are
+  cooling at the shade, the tanks or the bath at 15:00. On a gale night (−3.9 °C) at most 12 are cold, with the homes on
+  their braziers. The walker in the open market heats to 0.78 in 40 minutes. 47 of 47 pass.
+
+*The host* is Skywatch's `KratorHostUI`, in `godot/esper/es_host.gd`.
+- **Upper left:** the toolbar, with views, walk and fly, the clock and its rates, and layers.
+- **Upper right:** coordinates, the air, the town's heat, the people, trade and the raiders.
+- **Lower left:** the status window (`krator/selection_status.gd`).
+  - A clicked townsperson shows activity, needs, household and a new **BODY HEAT** bar: two-sided, cold to hot,
+    with the air, the felt temperature and where they are.
+  - With nothing selected it shows the walker: its own heat from where it stands (a ray to the sky for a roof, a ray to
+    the sun for shade, the tanks for water).
+  - The shared window gains the heat row and hides disposition and combat when a host sends none, so Skywatch is
+    unchanged.
+- Picking a townsperson is on the screen (the drawn figure nearest the click), so no hitbox blocks the walker.
+- Shot jobs take `weather` and `select_nearest`.
+
 ## 7. Core adoption and rules
 
 `core/city` (the layout), `core/rand` (every seed, in node and through `krand.gd` in Godot), `core/camp` (the raiders'

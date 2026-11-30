@@ -16,6 +16,7 @@ extends Node3D
 ## The raids (E4) book their take as `stolen` through the same ledger (es_raids section below).
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const EsperClimate := preload("res://esper/es_climate.gd")
 
 const WALK_M_MIN := 72.0          # a citizen's walk, metres a sim minute
 const CAMEL_M_MIN := 54.0
@@ -81,6 +82,8 @@ var metrics := {"population": 0, "homeless": 0, "route_failures": 0, "meals": 0,
 	"produced": 0.0, "caravan_arrivals": 0, "caravan_trades": 0, "caravan_departures": 0, "sleepers": 0, "rigged": 0,
 	"outdoor": 0, "embodied_hidden": 0, "box_npcs_vis": 0, "min_camel_sep": 1e9}
 var clock_min := 0.0            # absolute sim minutes (day * 1440 + hour * 60)
+var climate: RefCounted = null  # es_climate.gd: the air, the felt temperature by exposure, the body's heat
+var _felt := {}                 # exposure -> felt degC, refreshed each slice
 var _acc_embody := 0.0
 var _slot_to_cit := {}
 var _pool_groups := {}          # slot -> group ("town", "caravan", "guard")
@@ -96,6 +99,9 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	laid = town.get("laid")
 	gmeta = ground.get("meta")
 	crowd = p_crowd
+	climate = EsperClimate.new()
+	var gpx: Array = gmeta.get("px", [1037, 1085])
+	metrics["climate_loaded"] = climate.load_region(float(gpx[0]), float(gpx[1]))
 	var t := Time.get_ticks_msec()
 	_build_nav()
 	_build_nav_grid()
@@ -507,11 +513,21 @@ func _new_citizen(ci: int, home: String, hh: Dictionary, k: int, age: String, pp
 		"age": age, "people": ppl[0], "tier": ppl[1], "body": "mpfb_male" if _h(ci, 9) < 0.5 else "mpfb_female", "role": "household",
 		"group": "town", "work": "", "shift": "early" if _h(ci, 5) < 0.6 else "late", "needs": {"eat": 0.7, "drink": 0.7, "sleep": 0.6, "social": 0.6, "rest": 0.7},
 		"act": "IDLE", "place": home, "spot": p["door"], "pos": p["door"], "path": [], "t0": 0.0, "t1": 0.0, "task_end": 0.0,
-		"name": "", "purse": 2.0 + 6.0 * _h(ci, 6), "seed": ci}
+		"name": _given_name(ci, ppl[0], age) + " " + str(hh["surname"]), "purse": 2.0 + 6.0 * _h(ci, 6), "seed": ci, "heat": 0.0, "exposure": "home"}
 	(p["residents"] as Array).append(c["id"])
 	if bed_i >= beds.size():
 		metrics["homeless"] += 1
 	return c
+
+
+## a given name for the status window (a short stand-in list per people; the names pipeline, tools/names, can replace it)
+const GIVEN := {"dasri": ["Qadir", "Haleh", "Ruwa", "Saif", "Nura", "Tamim", "Ilham", "Bashir", "Yusra", "Dhaki", "Ghayth", "Salwa", "Faruq", "Amal", "Rashad", "Zaynab"],
+	"izani": ["Marcan", "Tullo", "Severa", "Quintil", "Aurel", "Livara", "Cassio", "Domna", "Faustin", "Juna", "Petro", "Varra", "Cirro", "Emilla", "Gallo", "Ostra"]}
+
+
+func _given_name(ci: int, people: String, age: String) -> String:
+	var list: Array = GIVEN.get(people, GIVEN["dasri"])
+	return str(list[int(_h(ci, 17) * list.size()) % list.size()])
 
 
 func _guard_post(i: int) -> String:
@@ -558,6 +574,8 @@ func _choose_task(c: Dictionary) -> void:
 	if clock_min >= float(c.get("away_from", 1e18)) and clock_min < float(c.get("away_until", -1.0)):
 		# out with a train's escort: drawn beside the train (_drover_actors), not in the town
 		_assign(c, "es.halt" if places.has("es.halt") else str(c["home"]), "ESCORT", float(c["away_until"]) - clock_min)
+		return
+	if _heat_task(c):
 		return
 	var h := _hour_of(clock_min)
 	var n: Dictionary = c["needs"]
@@ -1647,6 +1665,191 @@ func raid_report() -> Dictionary:
 	return {"band": band.get("name", ""), "riders": band.get("riders_now", 0), "killed": band.get("killed", 0), "raids": log, "alarm": alarm, "gates_open": gates_open}
 
 
+# ================================================================================================================ heat
+## Every citizen carries a body heat (-1 cold .. +1 hot, es_climate.gd), moved each slice by the felt temperature of where
+## they are (their exposure). At 0.6 they go to cool off (or warm up) as their next task; at 0.75 they break off what they
+## are doing. Where to: the nearest open place that is actually inside the comfort band now (a loggia's shade is no help at
+## a dead-heat 15:00, the tanks and a mudbrick room are), else the least bad one.
+const HEAT_SEEK := 0.6
+const HEAT_BREAK := 0.75
+const EXPOSURES := ["sun", "shade", "water", "indoors", "home", "hearth"]
+const KIND_EXPOSURE := {"shop": "indoors", "works": "indoors", "store": "indoors", "market": "sun", "square": "sun", "pens": "sun",
+	"halt": "sun", "raid": "sun", "shade": "shade", "well": "water", "bath": "water", "serai": "hearth", "tavern": "hearth"}
+
+
+func exposure_of(c: Dictionary) -> String:
+	if clock_min < float(c.get("t1", 0.0)):
+		return "sun" if float(climate.sun_k(_hour_of(clock_min))) > 0.05 else "shade"
+	var p: Dictionary = places.get(str(c["place"]), {})
+	var kind: String = str(p.get("kind", "house"))
+	if str(c["place"]) == str(c["home"]):
+		return "home"
+	if kind == "field":
+		# under the date palms is shade; lucerne, grain and a burnt plot are open sun
+		var crop_dates: bool = ((p.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary).has("dates")
+		return "shade" if crop_dates and not bool(p.get("burnt", false)) else "sun"
+	if kind == "guard":
+		return "sun" if bool(p.get("outdoor", false)) else "indoors"
+	if kind == "house" or kind == "tent":
+		return "indoors"
+	return str(KIND_EXPOSURE.get(kind, "sun" if bool(p.get("outdoor", false)) else "indoors"))
+
+
+func _refresh_felt() -> void:
+	var day: float = clock_min / 1440.0
+	var hr: float = _hour_of(clock_min)
+	for e: String in EXPOSURES:
+		_felt[e] = float(climate.felt_c(day, hr, e))
+	_felt["air"] = float(climate.air_c(day, hr))
+
+
+func _tick_heat(dtm: float) -> void:
+	if climate == null:
+		return
+	_refresh_felt()
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		var e: String = exposure_of(c)
+		c["exposure"] = e
+		var h0: float = float(c["heat"])
+		var h: float = float(climate.step_heat(h0, float(_felt[e]), dtm))
+		c["heat"] = h
+		if alarm or str(c["act"]) in ["COOL_OFF", "WARM_UP", "SLEEP", "ESCORT"]:
+			continue
+		if (h >= HEAT_BREAK and h0 < HEAT_BREAK) or (h <= -HEAT_BREAK and h0 > -HEAT_BREAK):
+			metrics["heat_breaks"] = int(metrics.get("heat_breaks", 0)) + 1
+			_choose_task(c)
+
+
+## the place to cool off (or warm up) from where the citizen is
+func _relief_place(c: Dictionary, hot: bool) -> String:
+	var from: Vector2 = citizen_pos(c)["pos"]
+	var h := _hour_of(clock_min)
+	var best := ""
+	var best_score := 1e18
+	var cands: Array = [str(c["home"])]
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		var k: String = str(p["kind"])
+		if hot and k in ["shade", "well", "bath"] and _in_window(h, p["hours"]):
+			cands.append(id)
+		elif not hot and k in ["tavern", "serai"] and _in_window(h, p["hours"]):
+			cands.append(id)
+	for id: String in cands:
+		var p2: Dictionary = places[id]
+		var e: String = "home" if id == str(c["home"]) else str(KIND_EXPOSURE.get(str(p2["kind"]), "indoors"))
+		var felt: float = float(_felt.get(e, 25.0))
+		var off: float = maxf(0.0, felt - EsperClimate.COMFORT_HI) if hot else maxf(0.0, EsperClimate.COMFORT_LO - felt)
+		# metres to walk, with a heavy cost on every degree the place is still outside the band
+		var score: float = (p2["door"] as Vector2).distance_to(from) + off * 400.0
+		if score < best_score:
+			best_score = score
+			best = id
+	return best
+
+
+func _heat_task(c: Dictionary) -> bool:
+	var h: float = float(c.get("heat", 0.0))
+	if h >= HEAT_SEEK:
+		var dest := _relief_place(c, true)
+		if dest != "":
+			_assign(c, dest, "COOL_OFF" if dest != str(c["home"]) else "REST", 45.0)
+			metrics["cool_trips"] = int(metrics.get("cool_trips", 0)) + 1
+			return true
+	elif h <= -HEAT_SEEK:
+		var dest2 := _relief_place(c, false)
+		if dest2 != "":
+			_assign(c, dest2, "WARM_UP", 45.0)
+			metrics["warm_trips"] = int(metrics.get("warm_trips", 0)) + 1
+			return true
+	return false
+
+
+## the town's heat at a glance: how many are hot, cold, heat-struck, and the air
+func heat_summary() -> Dictionary:
+	var hot := 0
+	var cold := 0
+	var struck := 0
+	var cooling := 0
+	for c_v: Variant in citizens:
+		var h: float = float((c_v as Dictionary)["heat"])
+		if h >= HEAT_SEEK:
+			hot += 1
+		if h <= -HEAT_SEEK:
+			cold += 1
+		if h >= 0.85:
+			struck += 1
+		if str((c_v as Dictionary)["act"]) in ["COOL_OFF", "WARM_UP"]:
+			cooling += 1
+	if _felt.is_empty() and climate != null:
+		_refresh_felt()
+	return {"air_c": float(_felt.get("air", 0.0)), "sun_c": float(_felt.get("sun", 0.0)), "hot": hot, "cold": cold, "struck": struck, "seeking": cooling,
+		"year_day": float(climate.year_day(clock_min / 1440.0)) if climate != null else 0.0}
+
+
+func heat_row(h: float, felt: float, where: String) -> Dictionary:
+	return {"value": h, "label": EsperClimate.label(h), "air_c": float(_felt.get("air", 0.0)), "felt_c": felt, "where": where}
+
+
+const EXPOSURE_WORDS := {"sun": "in the sun", "shade": "in shade", "water": "by the water", "indoors": "indoors", "home": "at home", "hearth": "by a fire"}
+
+
+## the lower-left status window's data for one citizen (krator/selection_status.gd, Skywatch's get_citizen_status_data shape)
+func get_citizen_status_data(ci: int) -> Dictionary:
+	if ci < 0 or ci >= citizens.size():
+		return {}
+	var c: Dictionary = citizens[ci]
+	var p: Dictionary = places.get(str(c["place"]), {})
+	var pname: String = _place_name(p)
+	var moving: bool = clock_min < float(c["t1"])
+	var n: Dictionary = c["needs"]
+	var hh := _hh(c)
+	var e: String = str(c.get("exposure", "home"))
+	if _felt.is_empty():
+		_refresh_felt()
+	return {
+		"kind": "npc", "citizen_idx": ci, "id": str(c["id"]), "badge": "SIM CITIZEN", "name": str(c["name"]),
+		"subtitle": "%s · %s (%s) · %s" % [str(c["role"]).capitalize(), str(c["people"]).capitalize(), str(c["tier"]).replace("_", " "), str(c["age"])],
+		"activity_code": ("WALK -> " + str(c["act"])) if moving else str(c["act"]),
+		"activity_text": ("Walking to %s (%s)" % [pname, str(c["act"]).to_lower().replace("_", " ")]) if moving else ("%s at %s" % [str(c["act"]).capitalize().replace("_", " "), pname]),
+		"household_summary": "%s · %d in the house · purse %.1f" % [str(hh["surname"]), (hh["members"] as Array).size(), float(hh["purse"])],
+		"social_ties": [],
+		"combat_summary": "", "combat_bars": [], "limbs": [],
+		"need_bars": [
+			{"label": "Food", "pct": float(n["eat"]) * 100.0}, {"label": "Water", "pct": float(n["drink"]) * 100.0},
+			{"label": "Sleep", "pct": float(n["sleep"]) * 100.0}, {"label": "Social", "pct": float(n["social"]) * 100.0},
+			{"label": "Rest", "pct": float(n["rest"]) * 100.0}],
+		"heat": heat_row(float(c["heat"]), float(_felt.get(e, 0.0)), str(EXPOSURE_WORDS.get(e, e))),
+	}
+
+
+func _place_name(p: Dictionary) -> String:
+	if p.is_empty():
+		return "?"
+	var k: String = str(p.get("key", ""))
+	var names := {"vern_market": "the market", "ds_jabal_caravanserai": "the caravanserai", "vern_caravanserai": "the khan", "vern_bakery": "the bakery",
+		"vern_tavern": "the tavern", "ds_jabal_hammam_cistern": "the bath-house", "ds_vil_shade_loggia": "the shade loggia", "ds_vil_saqiya_well": "the well",
+		"vern_watch_house": "the watch house", "ds_vil_granary": "the granary", "vern_silos": "the silos"}
+	if names.has(k):
+		return str(names[k])
+	match str(p["kind"]):
+		"field":
+			return "the gardens"
+		"house":
+			return "a house"
+		"tent":
+			return "the refugees' tents"
+		"square":
+			return "the square"
+		"well":
+			return "the tanks" if str(p["id"]) == "es.tanks" else "the well"
+		"guard":
+			return "the gate post"
+		"halt":
+			return "the caravan halt"
+	return k.replace("vern_", "the ").replace("ds_jabal_", "the ").replace("ds_vil_", "the ").replace("_", " ")
+
+
 # ================================================================================================================ the clock
 func jump_to(day: float, hour: float) -> void:
 	var t := day * 1440.0 + hour * 60.0
@@ -1682,6 +1885,7 @@ func _slice(dtm: float) -> void:
 			n[k] = maxf(0.0, float(n[k]) - float(decay[k]) * dtm)
 		if clock_min >= float(c["task_end"]):
 			_complete(c)
+	_tick_heat(dtm)
 	var hb := int(clock_min / 60.0)
 	if hb != _last_hour_bucket:
 		_last_hour_bucket = hb

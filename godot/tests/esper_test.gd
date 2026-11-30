@@ -45,6 +45,7 @@ func _physics_process(_dt: float) -> bool:
 	if frame == 4:
 		_check_sim()
 		_check_raids()
+		_check_heat()
 	if frame == 5:
 		var gs: Array = ((scene.get("town") as RefCounted).get("laid") as Dictionary)["gates"]
 		var gn: Dictionary = gs[0]
@@ -352,6 +353,75 @@ func _check_raids() -> void:
 	sm = sim.get("metrics")
 	ok("after a raid the trains leave together under escort (%d escorted)" % int(sm.get("escorted_trains", 0)), int(sm.get("escorted_trains", 0)) >= 1)
 	ok("the raids ran in %d ms" % (Time.get_ticks_msec() - t_live), true)
+
+
+## heat (settlements/esper/PLAN.md section 6): the air from the region, the body's heat, seeking relief, the status window
+func _check_heat() -> void:
+	var sim: Node3D = scene.get("sim")
+	if sim == null:
+		return
+	var cl: RefCounted = sim.get("climate")
+	ok("the air comes from the region's temperature map (Esper's base %.1f °C; loaded %s)" % [float(cl.get("base_c")), str((sim.get("metrics") as Dictionary).get("climate_loaded"))],
+		bool((sim.get("metrics") as Dictionary).get("climate_loaded", false)) and float(cl.get("base_c")) > 5.0 and float(cl.get("base_c")) < 40.0)
+	var cits: Array = sim.get("citizens")
+	var sm0: Dictionary = (sim.get("metrics") as Dictionary).duplicate()
+	# a dead-heat afternoon: the region's deadheat weather (+14 °C) from 10:00 to 17:00
+	var day: float = floor(float(sim.get("clock_min")) / 1440.0) + 1.0
+	cl.set("weather", "deadheat")
+	sim.call("step_minutes", day * 1440.0 + 10.0 * 60.0 - float(sim.get("clock_min")))
+	var worst_struck := 0
+	var at_relief := 0
+	var peak_air := -99.0
+	for hstep in range(14):
+		sim.call("step_minutes", 30.0)
+		var hs: Dictionary = sim.call("heat_summary")
+		peak_air = maxf(peak_air, float(hs["air_c"]))
+		worst_struck = maxi(worst_struck, int(hs["struck"]))
+		if hstep == 9:
+			for c_v: Variant in cits:
+				var c: Dictionary = c_v
+				if str(c["act"]) == "COOL_OFF" and str(((sim.get("places") as Dictionary).get(str(c["place"]), {}) as Dictionary).get("kind", "")) in ["shade", "well", "bath"]:
+					at_relief += 1
+	var sm: Dictionary = sim.get("metrics")
+	var cool: int = int(sm.get("cool_trips", 0)) - int(sm0.get("cool_trips", 0))
+	var brk: int = int(sm.get("heat_breaks", 0)) - int(sm0.get("heat_breaks", 0))
+	ok("a dead-heat afternoon (air to %.1f °C): %d trips to cool off, %d broke off work for it, %d at the shade, the tanks or the bath at 15:00, at most %d heat-struck at once" % [
+		peak_air, cool, brk, at_relief, worst_struck], peak_air > 34.0 and cool > 50 and at_relief > 5 and worst_struck < int(cits.size() * 0.03))
+	# a cold night: the region's gale (-14 °C), 22:00 to 05:00; the homes light their braziers, the night watch goes in to warm
+	cl.set("weather", "gale")
+	var sm1: Dictionary = (sim.get("metrics") as Dictionary).duplicate()
+	sim.call("step_minutes", (day * 1440.0 + 22.0 * 60.0) - float(sim.get("clock_min")))
+	var worst_cold := 0
+	var night_air := 99.0
+	for hstep2 in range(14):
+		sim.call("step_minutes", 30.0)
+		var hs2: Dictionary = sim.call("heat_summary")
+		night_air = minf(night_air, float(hs2["air_c"]))
+		worst_cold = maxi(worst_cold, int(hs2["cold"]))
+	var warm: int = int((sim.get("metrics") as Dictionary).get("warm_trips", 0)) - int(sm1.get("warm_trips", 0))
+	ok("a cold night (air down to %.1f °C): %d trips to warm up, at most %d cold at once (homes on their braziers)" % [night_air, warm, worst_cold],
+		night_air < 10.0 and warm > 0 and worst_cold < int(cits.size() * 0.1))
+	cl.set("weather", "clear")
+	var sd: Dictionary = sim.call("get_citizen_status_data", 5)
+	ok("the status window's data carries body heat (%s: %s, %s)" % [str(sd.get("name", "?")), str((sd.get("heat", {}) as Dictionary).get("label", "?")),
+		str((sd.get("heat", {}) as Dictionary).get("where", "?"))], sd.has("heat") and sd.has("need_bars") and str(sd.get("name", "")) != "")
+	# the walker in the open market at a dead-heat 15:00 warms; under the khan's roof it does not
+	var host: Node = scene.get("host")
+	cl.set("weather", "deadheat")
+	sim.call("step_minutes", (day + 1.0) * 1440.0 + 14.0 * 60.0 - float(sim.get("clock_min")))
+	scene.set("walk_mode", true)
+	scene.call("_place_walker", 4.0, 40.0)
+	host.set("walker_heat", 0.0)
+	host.set("_last_clock_min", -1.0)
+	host.call("_tick_walker_heat")
+	sim.call("step_minutes", 40.0)
+	host.call("_tick_walker_heat")
+	var h_sun: float = float(host.get("walker_heat"))
+	var w_sun: String = str(host.get("walker_where"))
+	ok("the walker in the market at a dead-heat 14:40 heats up (%s, felt %.1f °C, heat %.2f)" % [w_sun, float(host.get("walker_felt")), h_sun], h_sun > 0.3)
+	cl.set("weather", "clear")
+	var rep: Dictionary = sim.call("get_ledger_report")
+	ok("the ledger still closes after the heat runs: goods %.5f, money %.5f" % [float(rep["max_abs_residual"]), float(rep["money_residual"])], bool(rep["ok"]))
 
 
 func _count_class(n: Node, cls: String) -> int:

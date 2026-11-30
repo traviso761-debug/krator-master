@@ -11,6 +11,7 @@ const SkyScript := preload("res://krator/sky.gd")
 const EsperGround := preload("res://esper/es_ground.gd")
 const EsperTown := preload("res://esper/es_town.gd")
 const EsperSim := preload("res://esper/es_sim_layer.gd")
+const EsperHost := preload("res://esper/es_host.gd")
 
 const SITE_PX := Vector2(1037, 1085)
 
@@ -31,7 +32,8 @@ var people_root: Node3D = null
 
 var walker: CharacterBody3D = null
 var cam: Camera3D = null
-var hud: Label = null
+var host: Node = null           # esper/es_host.gd (KratorHostUI)
+var _lmb_down := Vector2(-1, -1)
 var walk_mode := true
 var yaw := 0.0
 var pitch := -0.08
@@ -253,17 +255,14 @@ func _setup_walker_and_camera() -> void:
 	add_child(cam)
 
 
+## Skywatch's host UI (esper/es_host.gd): the toolbar upper left, coordinates and the sim upper right, the status window
+## (a clicked townsperson, or the walker, with body heat) lower left
 func _setup_hud() -> void:
-	var layer := CanvasLayer.new()
-	layer.name = "HUD"
-	add_child(layer)
-	hud = Label.new()
-	hud.position = Vector2(14, 10)
-	hud.add_theme_font_size_override("font_size", 14)
-	hud.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
-	hud.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	hud.visible = not _cli_hide_ui
-	layer.add_child(hud)
+	host = EsperHost.new()
+	host.name = "EsperHost"
+	add_child(host)
+	host.setup(self)
+	host.set_chrome(not _cli_hide_ui)
 
 
 func _place_walker(x: float, z: float) -> void:
@@ -305,6 +304,15 @@ func _apply_cam_rotation() -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	# a short left click (no drag) picks a townsperson for the status window
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb := ev as InputEventMouseButton
+		if mb.pressed:
+			_lmb_down = mb.position
+		elif _lmb_down.x >= 0.0 and mb.position.distance_to(_lmb_down) < 6.0 and host != null:
+			host.click(mb.position)
+			_lmb_down = Vector2(-1, -1)
+		return
 	if ev is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		var mm := ev as InputEventMouseMotion
 		yaw -= mm.relative.x * 0.004
@@ -319,8 +327,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			clock_rate = 60.0 if clock_rate <= 0.0 else minf(clock_rate * 4.0, 3840.0)
 		elif k == KEY_BRACKETLEFT:
 			clock_rate = 0.0 if clock_rate <= 60.0 else clock_rate / 4.0
-		elif k == KEY_H:
-			hud.visible = not hud.visible
+		elif k == KEY_H and host != null:
+			host.toggle_chrome()
 
 
 func _physics_process(dt: float) -> void:
@@ -403,17 +411,14 @@ func _process(dt: float) -> void:
 		sky._update()
 	if sim != null:
 		sim.tick_frame(dt, float(sky.day), float(sky.hour), cam.global_position)
-	if hud != null and hud.visible:
-		var p: Vector3 = cam.global_position
-		hud.text = "Esper  %02d:%02d day %d  x %.0f z %.0f y %.1f (ground %.1f)  %s  FPS %d  draw calls %d  prims %.2fM" % [
-			int(sky.hour), int(fmod(sky.hour, 1.0) * 60.0), int(sky.day), p.x, p.z, p.y, height_at(p.x, p.z),
-			"walk" if walk_mode else "fly", Engine.get_frames_per_second(),
-			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
-			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6]
-		if sim != null:
-			hud.text += "\n" + sim.format_sim_hud()
+	if host != null:
+		host.tick(dt)
 	if _batch_i >= 0 and _batch_i < _batch_jobs.size():
 		_batch_wait -= 1
+		if _batch_wait == 8 and host != null:
+			var jb: Dictionary = _batch_jobs[_batch_i]
+			if bool(jb.get("select_nearest", false)):
+				host.select_nearest_drawn()
 		if _batch_wait <= 0:
 			_capture((_batch_jobs[_batch_i] as Dictionary).get("out", "user://esper_shot.png"))
 			_next_batch_job()
@@ -435,7 +440,12 @@ func _next_batch_job() -> void:
 	if j.has("day"):
 		sky.day = float(j["day"])
 	sky._update()
-	hud.visible = not bool(j.get("hide_ui", true))
+	if host != null:
+		host.set_chrome(not bool(j.get("hide_ui", true)))
+		host.set("selected_ci", -1)
+	# a job's weather (the region's ids: deadheat, dust, gale, ...) for the heat shots
+	if sim != null and sim.get("climate") != null:
+		(sim.get("climate") as RefCounted).set("weather", str(j.get("weather", "clear")))
 	if j.has("eye"):
 		var e: Array = j["eye"]
 		var t: Array = j.get("at", [0, 763, 0])

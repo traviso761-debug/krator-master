@@ -80,6 +80,12 @@ var _obj_box: VBoxContainer
 var _prop_grid: GridContainer
 var _obj_bars_box: VBoxContainer
 
+var _disp_box: VBoxContainer
+var _heat_box: VBoxContainer
+var _heat_val_lbl: Label
+var _heat_bar: BarMeter
+var _heat_air_lbl: Label
+
 
 func _init() -> void:
 	name = "SelectionStatusWindow"
@@ -158,6 +164,29 @@ func _init() -> void:
 	_subtitle_lbl.clip_text = true
 	root_vb.add_child(_subtitle_lbl)
 
+	# 1b. Body Heat (Esper's climate, settlements/esper/PLAN.md section 6): a bipolar bar, cold left, comfortable at the tick,
+	# hot right, with the air and the felt temperature. Shown only when the data carries `heat` (Skywatch's never does).
+	_heat_box = VBoxContainer.new()
+	_heat_box.name = "BodyHeatBox"
+	_heat_box.visible = false
+	_heat_box.add_theme_constant_override("separation", 2)
+	root_vb.add_child(_heat_box)
+	var heat_hdr := HBoxContainer.new()
+	_heat_box.add_child(heat_hdr)
+	var heat_tag := _sec_lbl("BODY HEAT")
+	heat_tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heat_hdr.add_child(heat_tag)
+	_heat_val_lbl = Label.new()
+	_heat_val_lbl.name = "BodyHeatLabel"
+	_heat_val_lbl.add_theme_font_size_override("font_size", 10)
+	heat_hdr.add_child(_heat_val_lbl)
+	_heat_bar = BarMeter.new(12.0)
+	_heat_box.add_child(_heat_bar)
+	_heat_air_lbl = Label.new()
+	_heat_air_lbl.add_theme_font_size_override("font_size", 9)
+	_heat_air_lbl.add_theme_color_override("font_color", Color(0.78, 0.74, 0.62))
+	_heat_box.add_child(_heat_air_lbl)
+
 	# 2. NPC Status Body (`Activity`, `Disposition`, `Combat Health & 7-Limb Bars`, `Need Bars`)
 	_npc_box = VBoxContainer.new()
 	_npc_box.name = "NpcBody"
@@ -186,6 +215,7 @@ func _init() -> void:
 
 	# Disposition Row
 	var disp_vb := VBoxContainer.new()
+	_disp_box = disp_vb
 	disp_vb.add_theme_constant_override("separation", 2)
 	_npc_box.add_child(disp_vb)
 
@@ -341,6 +371,7 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 	var is_npc: bool = str(data.get("kind", "")) == "npc"
 	_npc_box.visible = is_npc
 	_obj_box.visible = not is_npc
+	_show_heat(data.get("heat", {}) as Dictionary)
 
 	if is_npc:
 		_act_lbl.text = "Activity: %s" % str(data.get("activity_text", "Idle"))
@@ -351,6 +382,9 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 		_disp_val_lbl.add_theme_color_override("font_color", d_col.lightened(0.22))
 		_disp_bar.set_bar(disp_r, d_col, "", true)
 
+		# a host without dispositions or combat (Esper) sends none: those rows hide (Skywatch always sends both)
+		_disp_box.visible = data.has("disposition")
+		_combat_hdr_lbl.visible = not (data.get("combat_bars", []) as Array).is_empty() or not (data.get("limbs", []) as Array).is_empty()
 		var csum: String = str(data.get("combat_summary", ""))
 		_combat_hdr_lbl.text = "COMBAT HEALTH  ·  %s" % csum if csum != "" else "COMBAT HEALTH & BARS"
 
@@ -481,6 +515,25 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 	visible = chrome_vis
 	place_bottom_left()
 	call_deferred("place_bottom_left")
+
+
+## heat: {value: -1 (cold) .. 0 (comfortable) .. +1 (hot), label, air_c, felt_c, where}
+func _show_heat(h: Dictionary) -> void:
+	if _heat_box == null:
+		return
+	_heat_box.visible = not h.is_empty()
+	if h.is_empty():
+		return
+	var v: float = clampf(float(h.get("value", 0.0)), -1.0, 1.0)
+	var col: Color
+	if v >= 0.0:
+		col = Color(0.92, 0.80, 0.32).lerp(Color(0.92, 0.26, 0.16), clampf(v, 0.0, 1.0)) if v > 0.25 else Color(0.40, 0.80, 0.46)
+	else:
+		col = Color(0.40, 0.80, 0.46).lerp(Color(0.34, 0.56, 0.96), clampf(-v * 1.4, 0.0, 1.0))
+	_heat_bar.set_bar((v + 1.0) * 0.5, col, "", true)
+	_heat_val_lbl.text = str(h.get("label", ""))
+	_heat_val_lbl.add_theme_color_override("font_color", col.lightened(0.25))
+	_heat_air_lbl.text = "Air %+.0f °C  ·  feels %+.0f °C  ·  %s" % [float(h.get("air_c", 0.0)), float(h.get("felt_c", 0.0)), str(h.get("where", ""))]
 
 
 func place_bottom_left() -> void:

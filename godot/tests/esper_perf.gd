@@ -75,9 +75,9 @@ func _start() -> void:
 	var crowd: Node = scene.get("crowd")
 	if crowd != null and crowd.has_method("flush_spawns"):
 		crowd.call("flush_spawns")
-	var hud: Label = scene.get("hud")
-	if hud != null:
-		hud.visible = false
+	var host: Node = scene.get("host")
+	if host != null:
+		host.call("set_chrome", false)   # the gate measures the world; the host's panels are measured apart
 	print("scene ready in %d ms; renderer %s (%s)" % [Time.get_ticks_msec() - _t0, RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_vendor()])
 	_static_cap()
 	_next_view()
