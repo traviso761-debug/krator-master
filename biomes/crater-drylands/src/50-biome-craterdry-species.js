@@ -435,7 +435,7 @@ const libMap=(n,k)=>{const L=LIBP(n);if(!L)return null;const t=KMAT.textures(L,{
 {const L=libMap('stone.granite','rock');if(L){M.rock.map=L.t;const m=CRATERDRY.LIBMEAN.rock;CRATERDRY.GRANITE={map:L.t,mean:m>0?m:.7};}}
 /* the granite's second delivery (stone.granite.b: finer grain, more lichen): the kopjes' ground blends it with the first by a macro noise (84), so a tor's slopes are not one grain */
 {const L=libMap('stone.granite.b','rockB');if(L){CRATERDRY.GRANITE_B={map:L.t,mean:CRATERDRY.LIBMEAN.rockB>0?CRATERDRY.LIBMEAN.rockB:.7};}}
-BIO.bucket('far',BIO.barkMat(null),{label:'Far trees (impostors)'});
+BIO.bucket('far',BIO.barkMat(null),{label:'Far trees (impostors)',dark:'charred'});   /* a burnt stand's impostors are its PAL.char snags, black sticks from afar (the soot guard; the owner, 2026-11-30) */
 
 // ---------------------------------------------------------------- instanced items
 BIO.def('needle',BIO.geo.clump(),M.needle,{attrs:['aN'],label:'Pine needles'});
@@ -462,7 +462,7 @@ BIO.def('litter',BIO.geo.mat(),M.litter,{label:'Litter and char debris'});
 BIO.def('rosette',G.rosette(),M.vcol,{label:'Rosettes (yucca, Joshua tree, sword spire)'});
 BIO.def('aloe',G.aloe(),M.vcol,{label:'Aloe rosettes'});
 BIO.def('gem',G.gem(),M.vcol,{label:'Pincushion trunk pods'});
-BIO.def('frill',G.frill(),M.vsway,{label:'Frill-tree crown pods'});
+BIO.def('frill',G.frill(),M.vsway,{label:'Frill-tree crown pods',dark:'charred'});   /* a burst frill-tree's collar is charred (55, dead) */
 BIO.def('protea',G.protea(),M.vsway,{label:'Protea heads'});
 BIO.def('crassula',G.crassula(),M.vcol,{label:'Propeller crassula'});
 BIO.def('spire',G.spire(),M.spire,{label:'Flower spires (sword spire, aloe candles)'});

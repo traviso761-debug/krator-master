@@ -51,6 +51,37 @@ T.ok('an item with one near-black instance among lit ones passes (the brightest 
   const plain = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0x000000 }));
   T.ok('a mapped, an emissive, an unlit and a non-biome mesh are never soot', [mapped, glow, basic, plain].every(clean));
 }
+/* DECLARED DARK (the owner, 2026-11-30): an item or bucket defined {dark: why} is a note under the bar, not a failure; the same
+   item undeclared fails, and a declaration excuses only its own item. Drawn through BIO.def / BIO.bucket and the bake, as a kit does */
+function baked(o) {
+  const c2 = { console, Math, THREE }; c2.globalThis = c2; vm.createContext(c2);
+  for (const f of ['core/rand/08-core-rand.js', 'core/space/20-core-space.js', 'core/biome/10-core-head.js', 'core/biome/20-core-kit.js', 'core/biome/30-core-foliage.js'])
+    vm.runInContext(read(f) + (f.endsWith('10-core-head.js') ? '\nthis.BIO=BIO;' : ''), c2, { filename: f });
+  const B = c2.BIO, scene = new THREE.Scene(); B.init({ THREE, scene, seed: 3, err: () => {} });
+  const mat = () => { const m = new THREE.MeshLambertMaterial(); m.userData.bio = { kind: 'item', key: 'k' }; return m; };
+  B.def('snag', new THREE.PlaneGeometry(1, 1), mat(), o.snag ? { dark: o.snag } : {});
+  B.def('pod', new THREE.PlaneGeometry(1, 1), mat(), {});
+  B.bucket('farx', B.farMat({}), o.far ? { dark: o.far } : {});
+  B.put('snag', [0, 0, 0], null, 1, 0x1e1b18);
+  B.put('pod', [3, 0, 0], null, 1, o.podHex == null ? 0x6a5a40 : o.podHex);
+  B.tri('farx', [0, 0, 5], [1, 0, 5], [0, 1, 5], 0x141a12);
+  B.bake();
+  const so = B.sootItems({}), gc = B.guardChecks({}).find(c => /under soot/.test(c.name));
+  return { so, gc, names: so.map(e => e.name), dark: so.dark.map(e => e.name + ':' + e.dark) };
+}
+T.neg('a charred snag (put with 0x1e1b18) fails undeclared and passes declared {dark: "charred"}', r => r.gc.ok, baked({ far: 'charred' }), baked({ snag: 'charred', far: 'charred' }));
+{
+  const r = baked({ snag: 'charred', far: 'charred' });
+  T.ok('the declared items are reported as a note, "declared dark: charred", not a failure',
+    r.gc.ok === true && r.so.length === 0 && /declared dark: .*biome:snag \(charred\)/.test(r.gc.detail) && r.dark.length === 2, r.gc.detail);
+}
+T.neg('a far bucket declared dark is a note; the same bucket undeclared fails', r => r.gc.ok, baked({ snag: 'charred' }), baked({ snag: 'charred', far: 'charred' }));
+T.neg('a declaration does not hide another item: a sooty pod beside the declared snag still fails', r => r.gc.ok && r.names.indexOf('biome:pod') < 0,
+  baked({ snag: 'charred', far: 'charred', podHex: 0x101010 }), baked({ snag: 'charred', far: 'charred' }));
+{
+  const r = baked({ snag: 'charred', far: 'charred', podHex: 0x101010 });
+  T.ok('...and the failure names only the undeclared pod, the note only the declared ones', r.names.join() === 'biome:pod' && r.dark.every(d => /snag|farx/.test(d)), JSON.stringify([r.names, r.dark]));
+}
 /* the page's own negative is a real near-black item under this reading, and still fails */
 {
   const gn = BIO.guardNegatives({}), n = gn.find(x => /0x161618/.test(x.name));

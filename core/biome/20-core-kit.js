@@ -148,7 +148,7 @@ BIO.def=function(name,geo,mat,opt){opt=opt||{};
  const cb=geo.userData&&geo.userData.card,g0=geo.index?geo.toNonIndexed():geo,tris=g0.attributes.position.count/3,ix=opt.indexed==null?BIO.INDEX_ITEMS:opt.indexed;
  if(cb)g0.userData.card=cb;if(geo.userData&&geo.userData.cells)g0.userData.cells=true;const F=cardFit(g0,mat,ix);cardCheck(name,g0,mat);
  BIO.defs[name]={geo:F.geo,raw:g0,fit:F.fit,indexed:ix,free:!!opt.free,onLeaf:!!opt.onLeaf,mat,tris,attrs:opt.attrs||null,label:opt.label||name,cls:opt.cls||null,kind:opt.kind||null,tags:opt.tags||null,
-  cap:opt.cap==null?null:opt.cap,capWhy:opt.capWhy||null,cliff:!!opt.cliff,nPut:0};   /* cliff: the item grows on faces (BIO.cliffCheck, 40-core-place.js) */
+  cap:opt.cap==null?null:opt.cap,capWhy:opt.capWhy||null,cliff:!!opt.cliff,dark:opt.dark||null,nPut:0};   /* cliff: the item grows on faces (BIO.cliffCheck, 40-core-place.js); dark: BIO.sootItems */
  BIO.items[name]=newItem(opt.attrs);BIO.order.push(name);};
 const _bm=new (function(){return {}})();   // scratch holder, filled after THREE binds
 BIO._scratch=function(){const T=BIO.host.THREE;if(!_bm.m){_bm.m=new T.Matrix4();_bm.q=new T.Quaternion();_bm.e=new T.Euler();_bm.p=new T.Vector3();_bm.s=new T.Vector3();_bm.c=new T.Color();_bm.up=new T.Vector3(0,1,0);_bm.v=new T.Vector3();}return _bm;};
@@ -248,7 +248,7 @@ BIO.wind=null;const WIND_STIFF_R=.22;
 function _wdPhase(x,y,z){return KRAND.unit(KRAND.hash(0x77d1,Math.floor(x*2),Math.floor(y*2),Math.floor(z*2)));}
 function _wd(K,p,stiff,phase){if(BIO.wind)K.wd.push(BIO.wind[0],BIO.wind[1],0);else K.wd.push(stiff,phase==null?_wdPhase(p[0],p[1],p[2]):phase,0);}
 BIO.bucket=function(fam,mat,opt){opt=opt||{};
- if(!BIO.buckets[fam])BIO.buckets[fam]={mat,pos:new F32(),nor:new F32(),uv:new F32(),col:new F32(),c2:opt.c2?new F32():null,wd:BIO.FORM.wind?new F32():null,k:[],tris:0,label:opt.label||fam,
+ if(!BIO.buckets[fam])BIO.buckets[fam]={mat,pos:new F32(),nor:new F32(),uv:new F32(),col:new F32(),c2:opt.c2?new F32():null,wd:BIO.FORM.wind?new F32():null,k:[],tris:0,label:opt.label||fam,dark:opt.dark||null,
   uvScale:(mat&&mat.userData&&mat.userData.libScale)||opt.uvScale||[3,3]};   /* a library map (BIO.libSwap) tiles at its own size */
  return BIO.buckets[fam];};
 // THE MATERIAL LIBRARY (core/materials/PLAN.md). BIO.libSwap(kit, MAT) gives every material of a kit's table whose slot has a
@@ -730,7 +730,7 @@ BIO.bake=function(){const T=BIO.host.THREE,scene=BIO.host.scene;if(!scene)throw 
    const im=new T.InstancedMesh(geo,def.mat,n);
    im.instanceMatrix.array.set(mA);im.instanceMatrix.needsUpdate=true;
    im.instanceColor=new T.InstancedBufferAttribute(cA,3);
-   im.frustumCulled=false;im.userData.biome=true;im.userData.inspectLabel=def.label;im.userData.tris=n*def.tris;im.name='biome:'+name;im.userData.kit=kn;
+   im.frustumCulled=false;im.userData.biome=true;im.userData.inspectLabel=def.label;im.userData.tris=n*def.tris;im.name='biome:'+name;im.userData.kit=kn;if(def.dark)im.userData.dark=def.dark;
    if(it.l){const L=new Uint16Array(n),IL=it.l;idx.forEach((i,j)=>{L[j]=IL[i]||0;});im.userData.instLabels={names:def.labs,idx:L};}   /* BIO.put's extra.label, by row */
    if(def.set){   // core/tags: the mesh names its item set, and which of the set's instances it draws (idx null: in order from base)
     const ident=G.size===1&&idx.every((v,j)=>v===j);let sx=null;if(!ident){sx=new Uint32Array(n);for(let j=0;j<n;j++)sx[j]=base+idx[j];}
@@ -750,7 +750,7 @@ BIO.bake=function(){const T=BIO.host.THREE,scene=BIO.host.scene;if(!scene)throw 
     g=concatGeo(T,parts);let v=0;parts.forEach(q=>{v+=q.attributes.position.count;S.vEnds.push(v);});S.ends=S.tris.map(c=>c*3);}
    else{g=indexedGeo(T,P,N,U,Cc,C2,WD);if(S){S.tris=[n];S.ends=[n*3];S.vEnds=[g.attributes.position.count];}}
    g.computeBoundingSphere();
-   const m=new T.Mesh(g,K.mat);m.frustumCulled=!key;m.userData.biome=true;m.userData.inspectLabel=K.label;m.userData.tris=n;m.name='biome:'+fam;m.userData.kit=kn;
+   const m=new T.Mesh(g,K.mat);m.frustumCulled=!key;m.userData.biome=true;m.userData.inspectLabel=K.label;m.userData.tris=n;m.name='biome:'+fam;m.userData.kit=kn;if(K.dark)m.userData.dark=K.dark;
    if(BIO.PROBE_CELL>0){m.userData.probePoints=_probePts(P,n,BIO.PROBE_CELL);m.userData.probeDrawer='BIO.bucket:'+(kn?kn+'|':'')+fam;}
    if(key)_lodEntry(m,key,y0,y1,S);
    scene.add(m);BIO.baked.push(m);calls++;}
@@ -906,7 +906,11 @@ SH=o.share==null?.5:+o.share,MT=o.maxTris==null?200000:o.maxTris,out=[];
 // instance colour and the vertex colour untouched, and BIO.put and the buckets store them converted already ("COLOURS ARE sRGB IN, LINEAR
 // OUT", above). Until 2026-11-30 the guard linearised them a second time, which put the bar at about sRGB 0x6b: 81 pages of Stage 8's GPU
 // verify failed on far impostors and mid-dark leaves that draw at 5 to 20% albedo (core/biome/test-soot.js).
-BIO.sootItems=function(o){o=o||{};const T=BIO.host.THREE,scene=BIO.host.scene,LIM=o.lum==null?.02:+o.lum,out=[];if(!T)return out;
+// DECLARED DARK (the owner, 2026-11-30: "Declare them dark"): an item or bucket meant to draw near-black says why,
+// BIO.def(name, geo, mat, {dark: 'charred'}) or BIO.bucket(fam, mat, {dark: 'charred'}); the bake writes it on the mesh
+// (userData.dark). Under the bar it is not a failure: it is listed in the returned array's .dark ([{name, lum, dark}]), which the
+// check reports as a note. Only that item's own meshes: every other item under the bar still fails.
+BIO.sootItems=function(o){o=o||{};const T=BIO.host.THREE,scene=BIO.host.scene,LIM=o.lum==null?.02:+o.lum,out=[];out.dark=[];if(!T)return out;
  const lum=(r,g,b)=>.2126*r+.7152*g+.0722*b;
  const list=o.meshes||[];if(!o.meshes&&scene)scene.traverse(m=>{if(m.isMesh&&m.visible)list.push(m);});
  for(const m of list){const mt=m.material;if(!mt||Array.isArray(mt)||!(mt.userData&&mt.userData.bio))continue;
@@ -917,7 +921,8 @@ BIO.sootItems=function(o){o=o||{};const T=BIO.host.THREE,scene=BIO.host.scene,LI
    for(let i=0;i<n;i+=st){const l=lum(c.r*a[i*3],c.g*a[i*3+1],c.b*a[i*3+2]);if(l>best){best=l;kr=a[i*3];kg=a[i*3+1];kb=a[i*3+2];}}}
   const ca=mt.vertexColors&&m.geometry&&m.geometry.attributes&&m.geometry.attributes.color;
   if(ca){let sr=0,sg=0,sb=0,k=0;const st=Math.max(1,Math.ceil(ca.count/4000));for(let i=0;i<ca.count;i+=st){sr+=ca.getX(i);sg+=ca.getY(i);sb+=ca.getZ(i);k++;}if(k){kr*=sr/k;kg*=sg/k;kb*=sb/k;}}
-  const l=lum(c.r*kr,c.g*kg,c.b*kb);if(l<LIM)out.push({name:m.name||(m.userData&&m.userData.inspectLabel)||mt.userData.bio.key||m.type,lum:+l.toFixed(4)});}
+  const l=lum(c.r*kr,c.g*kg,c.b*kb);if(l>=LIM)continue;const e={name:m.name||(m.userData&&m.userData.inspectLabel)||mt.userData.bio.key||m.type,lum:+l.toFixed(4)},dk=m.userData&&m.userData.dark;
+  if(dk){e.dark=String(dk);out.dark.push(e);}else out.push(e);}
  return out;};
 // BIO.packUnsampled(o): every family the page's library pack adds (KMAT.packs) none of whose maps a live material samples, by a map
 // property or a shader uniform (or that KMAT.image handed to a build composing an atlas): a texture packed for nothing (Godthrone
@@ -952,8 +957,9 @@ BIO.guardChecks=function(o){o=o||{};const mx=o.maxShare==null?.01:+o.maxShare,R=
    ': the build\'s pack writer drops the fields (use tools/textures/matlib_pack.py) or tex/pack.json predates them (rerun tools/textures/pack.py)':'every library card says what it is'});
  if(o.ground){const io=BIO.insideOut(o);R.push({name:'no mesh drawn inside out (faces wound toward the ground)',ok:!io.length,
   detail:io.length?io.slice(0,6).map(e=>e.name+' ('+Math.round(100*e.share)+'% of '+e.area+' m2 faces down above the ground)').join('; ')+': its profile or winding is reversed; from above it shows its unlit underside through a culled near side':'none'});}
- {const so=BIO.sootItems(o);R.push({name:'no lit item drawn under soot (an unmapped tint under 2% linear albedo)',ok:!so.length,
-  detail:so.length?so.slice(0,6).map(e=>e.name+' ('+(100*e.lum).toFixed(2)+'%)').join('; ')+': it draws as a black cut-out; lift its tint or give it a map':'none'});}
+ {const so=BIO.sootItems(o),dn=[...new Set((so.dark||[]).map(e=>e.name+' ('+e.dark+')'))],note=dn.length?'; declared dark: '+dn.slice(0,6).join(', '):'';
+  R.push({name:'no lit item drawn under soot (an unmapped tint under 2% linear albedo)',ok:!so.length,
+  detail:(so.length?so.slice(0,6).map(e=>e.name+' ('+(100*e.lum).toFixed(2)+'%)').join('; ')+': it draws as a black cut-out; lift its tint or give it a map, or declare it dark ({dark: why})':'none')+note});}
  {const pu=BIO.packUnsampled(o);R.push({name:'every packed texture family is sampled (no texture packed for nothing)',ok:!pu.length,
   detail:pu.length?pu.slice(0,8).map(e=>e.build+'/'+e.fam).join(', ')+': the pack adds it but no live material\'s map or uniform takes it':'none'});}
  const a=BIO.attachAudit(o),fmt=x=>(100*x).toFixed(2)+'%',top=k=>Object.entries(a.byItem).filter(e=>e[1][k]).sort((x,y)=>y[1][k]-x[1][k]).slice(0,4).map(e=>e[0]+' '+e[1][k]+'/'+e[1].n).join(', ');
