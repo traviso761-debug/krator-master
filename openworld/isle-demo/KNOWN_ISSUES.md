@@ -1,5 +1,16 @@
 # openworld/isle-demo: known issues
 
+- [ ] **2026-11-29: the error panel refuses swbay's `bloom` card** ("card bloom (card.flower.bloom) on item bloom draws its
+      whole sheet of 2 plants on every card: give it a cell"), so `verify.py --assert` stops at the panel before its checks.
+      Not this region's: swbay's pack slot `bloom` (biomes/swbay/tex/pack.json) has `plants: 2` and no `cell`, and the
+      swbay kit defines the item at load. The committed page from before the new overlays (e2539e56d) shows the same panel.
+      The fix is upstream, as Stage 8 step 24 (e867d4e38) gave eastabyss' bloom check_cells' cell `[0.495, 0.022, 0.97,
+      0.976]` on the same image: then `pack.py swbay` and a rebuild of every build that reads swbay's pack.
+- [ ] **2026-11-29: the NE rim's savannah lays no floor.** The 5.1 overlays put the abyssal savannah on the NE rim
+      (src/49-world-absav.js); like pinnacle's, its entry has `floor: null`, and the isles kit's floor gives way there by
+      the overlay's weight, so the rim's ground is bare between the trees. A savannah floor entry (its 60-biome-absav-floor.js
+      as a world floor) is the next step.
+
 - [x] **2026-11-09: the GPU verify's flora checks read empty** (seeding "tile -14,2: empty", 0 records rooted, spaced, clear).
       No kit was at fault. The world's checks (`_api.hostChecks`) read the tiles round the camera, and the camera was
       still at the start view. That view comes from little-demo: "west of Shade". This region has no Shade, so it falls back

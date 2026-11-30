@@ -127,8 +127,10 @@ W.landHook=(x,z,h)=>{const wl=W.lakeWater(x,z);if(wl<-1e8)return h;const d=wl-h;
  return wl+lerp(above,-.4+above*.3,m);};
 const lerp=(a,b,t)=>a+(b-a)*t;
 // the kits' weights: the Ring Sea isles kit (and the lenders it grows trees from, 47-world-kits.js) covers the whole demo
-// area; its zones, read on the fields above, decide what grows where. (The world's own weights follow the scale model's
-// biome overlays, which here are the Ring Sea's water overlay over the isles.)
+// area; its zones, read on the fields above, decide what grows where. The world's own weights (41: the scale model's biome
+// overlays) are kept as W.kitWOverlay: since 2026-11-29 (the owner: "Take the new overlays") the abyssal savannah grows on
+// the NE rim's overlay and the isles kit gives way there (49-world-absav.js sets the split).
+W.kitWOverlay=W.kitW;
 W.kitW=(k,x,z)=>1;
 W.classWeights=(x,z)=>{const C=classWeights(x,z),o={};CLASSES.forEach((c,i)=>o[c]=C[i]);return o;};
 W.VENTS=VENTS;

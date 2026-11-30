@@ -49,19 +49,24 @@ KIT_FRAGS = (
                                             '65-biome-sedesert-dress.js', '70-biome-sedesert.js', '75-biome-sedesert-fauna.js')]
     + [('biomes/geyser/src', f) for f in ('50-biome-geyser-species.js', '55-biome-geyser-trees.js', '57-biome-geyser-sinter.js',
                                           '60-biome-geyser-floor.js', '65-biome-geyser-show.js', '70-biome-geyser.js')]
+    # the abyssal savannah on the NE rim's overlay (the 5.1 model's, 2026-11-29), as openworld/pinnacle/build.py lists it;
+    # src/49-world-absav.js presents it to the world
+    + [('biomes/abyssal-savannah/src', f) for f in ('50-biome-absav-species.js', '55-biome-absav-trees.js', '60-biome-absav-floor.js',
+                                                    '70-biome-absav.js')]
     + [('biomes/ringisles/src', f) for f in ('50-biome-ringisles-species.js', '52-biome-ringisles-look.js', '55-biome-ringisles-trees.js',
                                              '56-biome-ringisles-crops.js', '57-biome-ringisles-gather.js', '60-biome-ringisles-floor.js', '62-biome-ringisles-gardens.js',
                                              '66-biome-ringisles-world.js', '70-biome-ringisles.js')])
 # each kit's last listed fragment must close its registry (BIO.kitEnd), or every later kit's items land in its registry
 KIT_LAST = {'throne': '70-biome-throne.js', 'swbay': '75-biome-swbay-fauna.js', 'eastabyss': '75-biome-eastabyss-fauna.js',
-            'sedesert': '75-biome-sedesert-fauna.js', 'geyser': '70-biome-geyser.js', 'ringisles': '70-biome-ringisles.js'}
+            'sedesert': '75-biome-sedesert-fauna.js', 'geyser': '70-biome-geyser.js', 'abyssal-savannah': '70-biome-absav.js',
+            'ringisles': '70-biome-ringisles.js'}
 # THE LIBRARY'S MAPS (core/materials/record, tools/textures/matlib_pack.py): one pack per kit on the page, as
 # biomes/ringisles/build.py makes them (the same trims: the Throne's isle and savanna species only, no lender's towers,
 # jetties or ground layers: the world paints its own ground), written as sidecars beside the page
 # (dist/isle-demo.tex.<kit>.js). Without them a kit's library-coloured bark and leaf cards draw white.
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
 import matlib_pack as _mp
-PACK_KITS = ['ringisles', 'throne', 'swbay', 'eastabyss', 'sedesert', 'geyser']
+PACK_KITS = ['ringisles', 'throne', 'swbay', 'eastabyss', 'sedesert', 'geyser', 'abyssal-savannah']
 SIDE = None if '--inline-packs' in sys.argv else {}
 def _fams(kit):
     pj = os.path.join(ROOT, 'biomes', kit, 'tex', 'pack.json')
@@ -71,7 +76,8 @@ THRONE_KEEP = {'bark.armored', 'bark.palm', 'bark.mangrove', 'bark.twisted', 'ba
 _DROP = lambda k: k.startswith('tower') or k.startswith('jetty')   # the ground sets stay: the near ground's S4 layers (core/world/81-world-terrain.js)
 PACK_EXCL = {'ringisles': [], 'throne': [f for f in _fams('throne') if f not in THRONE_KEEP],
              'swbay': [f for f in _fams('swbay') if _DROP(f)], 'eastabyss': [f for f in _fams('eastabyss') if _DROP(f)],
-             'sedesert': [f for f in _fams('sedesert') if _DROP(f)], 'geyser': [f for f in _fams('geyser') if _DROP(f)]}
+             'sedesert': [f for f in _fams('sedesert') if _DROP(f)], 'geyser': [f for f in _fams('geyser') if _DROP(f)],
+             'abyssal-savannah': [f for f in _fams('abyssal-savannah') if _DROP(f)]}
 def pack_fragment(kit):
     return _mp.fragment(os.path.join(ROOT, 'biomes', kit), kit, exclude=PACK_EXCL[kit], side=SIDE)
 LDF = lambda *fs: [('ld', f) for f in fs]
@@ -125,7 +131,7 @@ ORDER = (
     + LDF('45-world-host.js') + [('src', '46-world-config.js'), ('src', '47-world-kits.js'),
      ('biomes/hyperjungle/src', '41-hyperjungle-globals.js')]
     + [('pack', k) for k in PACK_KITS]
-    + KIT_FRAGS
+    + KIT_FRAGS + [('src', '49-world-absav.js')]   # the savannah kit as the world reads it (and the shared eastabyss entry)
     # the hamlets (core/hamlet, H4): the Islanders' and the Beast Riders' buildings as bundles (settlements/isle-demo/
     # bundles.py, as the city page takes them), their packs, core/city's primitives, the village generator, the resource
     # fields, the kit-piece instancer the city page shares (58-isle-protos.js), and this world's hamlet specs

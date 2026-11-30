@@ -26,6 +26,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `48r-world-roads.js` | 12 |  |
 | `48t-world-towns.js` | 10 |  |
 | `48x-world-expeditions.js` | 10 |  |
+| `49-world-absav.js` | 3 |  |
 | `88a-world-atlas.js` | 10 |  |
 | `88c-world-life.js` | 15 |  |
 | `88h-world-hamlets.js` | 27 |  |

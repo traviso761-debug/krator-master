@@ -23,6 +23,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/48r-world-roads.js` | 12.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/48t-world-towns.js` | 10.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/48x-world-expeditions.js` | 10.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `src/49-world-absav.js` | 3.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the abyssal savannah on the NE rim, the shared eastabyss entry, the kits' weights; no three.js, no geometry, no DOM |
 | `src/88a-world-atlas.js` | 10.2 | [G shader] | 12 | 1 | 0 | 0 | 0 | 1 | 10 | 0 | 0 | 0 | 0 | how the near pieces are drawn: texture arrays and merged geometry (a WebGL2 drawing step; Godot draws the pieces from the export) |
 | `src/88c-world-life.js` | 15.2 | [web] | 8 | 0 | 5 | 1 | 5 | 1 | 0 | 3 | 0 | 0 | 0 | the sim stepped on the world's clock, its citizens and the canoe line drawn: host code; the sea route is data (48t seaPath) |
 | `src/88h-world-hamlets.js` | 27.4 | [web] | 27 | 0 | 0 | 0 | 2 | 5 | 0 | 6 | 0 | 0 | 0 |  |
