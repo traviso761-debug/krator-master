@@ -19,15 +19,18 @@ const SHOW = {
   izani: [['noble', 2], ['freed', 1]], republic: [['officer', 1]], freeclans: [['outlaw', 1]], chichani: [['noble', 2], ['slave', 1], ['outsider', 1]],
   riders: [['noble', 1]], hykkousoi: [['noble', 2]], xanadu: [['noble', 1], ['merchant', 1]], yuni: [['noble', 2]], historians: [['oidong', 1]],
   dalab: [['priest', 2], ['giant', 1]], borunsa: [['chief', 1], ['headman', 1]], khaayken: [['chief', 1]], talovolci: [['vrivolci', 1]],
-  eternian: [['heir', 1]], shumari: [['sword', 2], ['cadet', 2], ['outsider', 1]], kimr: [['king', 1], ['hero', 1]], fellgang: [['traveller', 2]]
+  eternian: [['heir', 1]], shumari: [['sword', 2], ['cadet', 2], ['outsider', 1]], kimr: [['king', 1], ['hero', 1]],
+  fellgang: [['traveller', 1], ['raider', 3], ['hero', 1]], jimjam: [['noble', 2], ['daykeeper', 1]],
+  lowria: [['noble', 1]], highria: [['noble', 1]], kulaneva: [['merchant', 2], ['zealot', 2]], sumitoka: [['noble', 1]], moluche: [['chief', 1]],
+  yonni: [['queen', 1, 'f'], ['seer', 1, 'f']]
 };
 const N = 8, WORLD = 1;
 
 function samples(c) {
   const out = [], ranks = [];
-  (SHOW[c] || []).forEach(([r, n]) => { for (let i = 0; i < n; i++) ranks.push(r); });
-  while (ranks.length < N) ranks.unshift('common');
-  ranks.forEach((rank, i) => out.push(KNAMES.person(c, WORLD, c + ':' + i, { rank })));
+  (SHOW[c] || []).forEach(([r, n, sex]) => { for (let i = 0; i < n; i++) ranks.push([r, sex]); });
+  while (ranks.length < N) ranks.unshift(['common']);
+  ranks.forEach(([rank, sex], i) => out.push(KNAMES.person(c, WORLD, c + ':' + i, { rank, sex })));
   return out;
 }
 
@@ -35,7 +38,7 @@ const all = {};
 Object.keys(KNAMES.CULTURES).forEach(c => { all[c] = samples(c); });
 
 /* the checks: the same id draws the same name in any order; a draw names every part; the Kimr mutation is the page's */
-const again = KNAMES.person('izani', WORLD, 'izani:3', { rank: all.izani[3].rank });
+const again = KNAMES.person('izani', WORLD, 'izani:3', { rank: all.izani[3].rank });  
 T.ok('a person draws the same name again', again.name === all.izani[3].name, again.name + ' / ' + all.izani[3].name);
 const other = KNAMES.person('izani', 2, 'izani:3', { rank: all.izani[3].rank });
 T.ok('another world may name the same id otherwise (the seed reaches the draw)', typeof other.name === 'string');
@@ -46,6 +49,14 @@ const R = KNAMES.CULTURES.kimr, mut = w => KNAMES.ops.mutate(w, R);
 T.ok('the taking mutation gives the lore\'s taken names',
   ['Twsgr>Dwsgr', 'Semr>Hemr', 'Dair>Ddair', 'Elg>Helg', 'Mamth>Famth', 'Rhainw>Rainw', 'Lloth>Loth', 'Glib>Lib', 'Ber>Fer', 'Awrog>Hawrog', 'bwl>Fwl']
     .every(s => { const [a, b] = s.split('>'); return mut(a) === b; }));
+const Z = KNAMES.CULTURES.zeijani, B = KNAMES.CULTURES.borunsa, J = KNAMES.CULTURES.jimjam;
+T.ok('special letters type as digraphs, marks stay', KNAMES.typed('Šrūnum-ḫiddu', Z) === 'Shrūnum-khiddu' && KNAMES.typed('Sıkayt', B) === 'Sykajt'
+  && KNAMES.typed('Tarṭīn', J) === 'Thartīn', KNAMES.typed('Šrūnum-ḫiddu', Z) + ' / ' + KNAMES.typed('Sıkayt', B) + ' / ' + KNAMES.typed('Tarṭīn', J));
+T.ok('a search key is plain lower-case letters', KNAMES.key('Shrūnum-khiddu') === 'shrunumkhiddu' && KNAMES.key("Sāʻa Tūmu") === 'saa tumu', KNAMES.key('Shrūnum-khiddu'));
+const CMD = ['go', 'stop', 'open', 'up', 'down', 'yes', 'no', 'on', 'off', 'start', 'run', 'halt', 'lock', 'shut'];
+const said = [];
+for (let i = 0; i < 200; i++) said.push(KNAMES.person('yusar', WORLD, 'yusar-taboo:' + i).name);
+T.ok('no Yusar name holds a command word whole', said.every(n => n.toLowerCase().split(/[^a-z]+/).every(w => CMD.indexOf(w) < 0)), said.filter(n => n.toLowerCase().split(/[^a-z]+/).some(w => CMD.indexOf(w) >= 0)).join(', '));
 T.neg('a harmony part follows the vowels before it', w => KNAMES.vclass(w, KNAMES.CULTURES.borunsa) === 'f', 'Vulf', 'Lizirt');
 
 const LABEL = {
@@ -56,14 +67,15 @@ const LABEL = {
   hum: 'Korona: names in the Hum', tungang: 'The Tungangs', fellgang: 'The Fellgangs and the Travellers', glaziers: 'The Glaziers of Opal Valley',
   khaayken: 'The Khaayken (the Yetis)', talovolci: 'The Talovolci (and a Vrivolcos)', eternian: 'The Eternal State', farside: 'Farside', yusar: 'The Yusar',
   hayrant: 'The Hayrant', matok: 'The northern traders (Matok)', shumari: 'The Shumari', paintedmen: 'The Painted Men', kimr: 'The Kimr',
-  lowria: 'Low-Ria (thin rules)', highria: 'High-Ria (thin rules)', kulaneva: 'Külaneva (thin rules)', moluche: 'The Mōlü-che (thin rules)',
-  yonni: 'The Yonni spear-queens (thin rules)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
+  lowria: 'Low-Ria (the Western Dynasty)', highria: 'High-Ria (the Eastern Dynasty)', kulaneva: 'Külaneva (Arc Head and the zealous Ikki)', moluche: 'The Mōlü-che',
+  yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
 };
 const lines = [];
 Object.keys(all).forEach(c => {
   const rec = KNAMES.CULTURES[c];
-  lines.push('### ' + (LABEL[c] || c) + ' (' + rec.tongue + '; `' + c + '`)', '', '| Name | Built from | Who |', '|---|---|---|');
-  all[c].forEach(p => lines.push('| **' + p.name + '** | ' + p.gloss.replace(/\|/g, '/') + ' | ' + (p.rank === 'common' ? '' : p.rank + ', ') + (p.sex ? (p.sex === 'f' ? 'woman' : 'man') : '') + ' |'));
+  lines.push('### ' + (LABEL[c] || c) + ' (' + rec.tongue + '; `' + c + '`)', '', '| Name | Built from | Who | Search as |', '|---|---|---|---|');
+  all[c].forEach(p => lines.push('| **' + p.typed + '**' + (p.typed !== p.name ? '<br>page: ' + p.name : '') + ' | ' + p.gloss.replace(/\|/g, '/') + ' | ' +
+    (p.rank === 'common' ? '' : p.rank + ', ') + (p.sex ? (p.sex === 'f' ? 'woman' : 'man') : '') + ' | `' + p.key + '` |'));
   lines.push('');
 });
 /* the generator that already exists for the Crook and Ria coast: its own samples, not redrawn here */

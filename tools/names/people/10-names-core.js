@@ -47,10 +47,39 @@ KNAMES.ops = {
   elide: function (w) { return w.replace(/[aeiouy]$/i, ''); }
 };
 
-KNAMES.vclass = function (w, rec) {   /* 'b' or 'f': the last harmony vowel of w, by the culture's harmony sets */
+KNAMES.vclass = function (w, rec) {   /* 'b' or 'f': the last harmony vowel of w, by the culture's harmony sets; neutral vowels
+                                         (Finnic i, e) are passed over, and a word of neutral vowels only takes H.none (default 'b') */
   var H = rec.harmony; if (!H) return 'b';
   for (var i = w.length - 1; i >= 0; i--) { var c = w.charAt(i).toLowerCase(); if (H.front.indexOf(c) >= 0) return 'f'; if (H.back.indexOf(c) >= 0) return 'b'; }
-  return 'b';
+  return H.none || 'b';
+};
+
+/* Typing and searching (the owner, 2026-11-30: special letters hard to type). Two steps:
+     KNAMES.typed(form, rec)  the spelling with each special consonant or vowel letter written as the culture's digraph (rec.typed:
+                              {letter: digraph}, applied in one pass, so a digraph is never rewritten again); vowel marks stay
+     KNAMES.key(form)         the search and sort key: typed letters, every mark stripped (NFD), apostrophes and hyphens dropped,
+                              lower case: what a player types to find the name, and the order names sort in */
+KNAMES.typed = function (w, rec) {
+  var T = rec && rec.typed; if (!T) return w;
+  var keys = Object.keys(T).sort(function (a, b) { return b.length - a.length; });   /* longest first: Jamṭōkku's tz' before its t */
+  var s = String(w).normalize('NFC'), out = '', i = 0;
+  while (i < s.length) {
+    var hit = null;
+    for (var k = 0; k < keys.length && !hit; k++) {
+      var seg = s.substr(i, keys[k].length);
+      if (seg === keys[k] || seg.toLowerCase() === keys[k]) hit = [keys[k], seg];
+    }
+    if (!hit) { out += s.charAt(i++); continue; }
+    var r = T[hit[0]];
+    if (hit[1] !== hit[0] && hit[1].charAt(0) !== hit[1].charAt(0).toLowerCase() && r.length) r = r.charAt(0).toUpperCase() + r.slice(1);   /* a capital: a capital digraph */
+    out += r; i += hit[0].length;
+  }
+  return out;
+};
+KNAMES.key = function (w) {
+  return String(w).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[ʻʼ'’\-]/g, '')
+    .replace(/ł/g, 'l').replace(/ŋ/g, 'ng').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/[ɓ]/g, 'b').replace(/[ɗ]/g, 'd')
+    .replace(/ø/g, 'o').replace(/æ/g, 'ae').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
 };
 
 KNAMES.person = function (culture, world, id, opt) {
@@ -87,17 +116,21 @@ KNAMES.person = function (culture, world, id, opt) {
       var who = tok.slice(1), k = opt.kin && opt.kin[who];
       if (k) { form = typeof k === 'string' ? k : (k.given || k.name); gloss = who + "'s name"; }
       else { var e = draw(rec.kin && rec.kin[who] || 'given', who === 'mother' ? 'f' : who === 'father' ? 'm' : null); form = e[0]; gloss = who + ': ' + e[1]; }
+    } else if (tok.charAt(0) === '@') {   /* @slot: the fourth field of the part already drawn from slot (a Mōlü-che lineage's thump figure) */
+      slot = tok.slice(1); var pv = null;
+      for (var q = parts.length - 1; q >= 0; q--) if (parts[q].slot === slot) { pv = parts[q]; break; }
+      form = pv && pv.extra ? pv.extra[0] : '?' + slot; gloss = pv && pv.extra ? pv.extra[1] : '(no ' + slot + ' drawn)';
     } else if (tok.charAt(0) === '^') {
       slot = tok.slice(1); var hp = draw(slot), prev = parts.length ? parts[parts.length - 1].form : '';
       form = KNAMES.vclass(prev, rec) === 'f' ? hp[0][1] : hp[0][0]; gloss = hp[1];
-    } else { var d = draw(tok, tok === rec.givenSlot || rec.sexed && rec.sexed.indexOf(tok) >= 0 ? sex : null); form = d[0]; gloss = d[1]; }
+    } else { var d = draw(tok, tok === rec.givenSlot || rec.sexed && rec.sexed.indexOf(tok) >= 0 ? sex : null); form = d[0]; gloss = d[1]; var extra = d[3] || null; }
     if (op === 'elide' && parts.length) { out = KNAMES.ops.elide(out); parts[parts.length - 1].form = KNAMES.ops.elide(parts[parts.length - 1].form); }
     else if (op) form = KNAMES.ops[op](form, rec);
     out += (out ? glue : '') + form;
-    parts.push({ slot: slot, form: form, gloss: gloss });
+    parts.push({ slot: slot, form: form, gloss: gloss, extra: extra || null }); extra = null;
   });
-  var given = parts.length ? parts[0].form : '';
-  return { name: out, given: given, gloss: parts.filter(function (p) { return p.gloss; }).map(function (p) { return p.gloss; }).join(' + '),
+  var given = parts.length ? parts[0].form : '', typed = KNAMES.typed(out, rec);
+  return { name: out, typed: typed, key: KNAMES.key(typed), given: given, gloss: parts.filter(function (p) { return p.gloss; }).map(function (p) { return p.gloss; }).join(' + '),
     parts: parts, culture: culture, sex: sex, rank: rank, pattern: pat.note || pat.p };
 };
 

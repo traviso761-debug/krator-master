@@ -8,6 +8,11 @@ This is that proposal, with a demo. Nothing is wired into the sim, the crowds or
 `tools/names/people/`, and its samples are in section 6 and in `core/simulation/NAMES-SAMPLES.md` (`node tools/names/people/demo.js write`
 redraws both). **Every rule below marked *proposed* is mine, not lore, and waits on the owner.** The questions are in section 7.
 
+**Revised 2026-11-30** on the owner's first notes: Jimjam a hair more Maya; the Eternian subjects' speech less worn (Latin to French, one or two
+syllables); the Fellgangs' raiders with Kimr loans; the Yusar worn down and named by handles; the Rian dynasties, Külaneva and its Rian
+mixed tongue, the Spear-Queens and the Mōlü-che scoped (section 3.5); a typing rule, special letters as digraphs and every mark ignored in
+search (section 4.5). The rivers wait until the tongues are settled.
+
 Sources: `lore/tongues-of-krator.html` (the sound changes, grammar and "names on the record" of 21 tongues), `lore/kimr-tongue.md`,
 `LORE.md` section 6, `core/region/CROOK-RIA-SCOPE.md` section 4 (the Crook and Ria tongues), the kit lexicons and the existing name tools
 (`tools/names/izani.py`, `sikau.py`, `crook_ria.py`; `core/hamlet/16-` and `18-hamlet-names.js`; `settlements/fleetborn-cove/src/41-fcove-names.js`).
@@ -37,7 +42,8 @@ grammar (its word for *son*, its genitive, its harmony) and marked it.
 The sim's actors carry a `culture` (SCHEMA.md, `actors.json`) and factions a `culture` (`factions.json`); the crowd builder draws by people
 (`core/charactermodels/data/peoples.json`, 52 peoples). The naming culture is a third key, because one people can name two ways (Dalab's
 priests and peasants) and two peoples can name one way (Yuni and the Geomancers). **Rules** says how sure the tongue's rules are: *page*
-(a tab on the tongues page), *kimr* (`lore/kimr-tongue.md`), *thin* (a line in CROOK-RIA-SCOPE.md or a kit lexicon), *none*.
+(a tab on the tongues page), *kimr* (`lore/kimr-tongue.md`), *scoped* (the owner's brief of 2026-11-30, the rules proposed here, section 3.5),
+*thin* (a line in CROOK-RIA-SCOPE.md or a kit lexicon), *none*.
 
 | Naming culture (demo id) | People (`peoples.json` id) | Tongue | Rules | Given names from | Around them |
 |---|---|---|---|---|---|
@@ -57,33 +63,34 @@ priests and peasants) and two peoples can name one way (Yuni and the Geomancers)
 | `dasri` | `dasri`, `catch_twins_caravaneers`, `northern_pass_caravaneers` (?) | Dasrī | page | Ancient names | *ṣan / dawṭar* + father; a laqab in *al-* |
 | `tabist` | `tabisti` | Tabist | page | Ancient names, gender-wrapped | *aṣan / tadawṭt* + father; home |
 | `borunsa` | (Scyvoi: none yet) | Boruntun | page | words | the clan's brand with *-nı / -ni*; *Kin*, *Şif* |
-| `jimjam` | `jimjam` | Jamṭōkku | page | Ancient names | the birth-day: Thirteen number + Week name |
+| `jimjam` | `jimjam` | Jamṭōkku (+ a Maya layer) | page | Ancient names, after *Ix* / *Ah* | the birth-day: Thirteen number + Week name; lords a calendar name |
 | `hum` | (Korona's tepui tribes: none yet) | Hām | page | Hum syllables | none known: home names not on record |
 | `coyote` | `coyote_men` | Hām (Coyote nations) | page | Hum syllables | the nation, *-Hau* |
 | `tungang` | `tungang` | Tungang | page | Ancient names | the job; the loj by number |
-| `fellgang` | `fellgangs` | Fell speech; the Travellers' cant | page | Ancient names, worn further | *o' father's*; the family by its work; Travellers' families backwards |
+| `fellgang` | `fellgangs` | Fell speech; the Travellers' cant; Kimr loans | page | Ancient names, worn further; Kimr small names | *o' father's*; the family by its work; Travellers' families backwards; raiders' Kimr taken names, *Awrog* |
 | `glaziers` | `glaziers` | Glazier speech | page | Tungang names said Xanadui | father in *-ab*; the job |
 | `khaayken` | `khaayken` | Khaayken | page | words | the clan with *-kan / -ken*; *Khaay Chiip* |
 | `talovolci` | `talovolci`, `free_giants` | Talovolci | page | words: Gaulish compounds | *-orix / -os* (men), *-a / -orixa* (women); *sunos / doxtera* + father |
-| `eternian` | `eternian` | Mã-wè; the Heirs' English | page | subjects: paired syllables; Heirs: Ancient names whole | family syllable first; *Lumino* |
+| `eternian` | `eternian` | Mã-wè; the Heirs' English | page | subjects: Ancient names worn as Latin to French; Heirs: Ancient names whole | family name first; *Lumino* |
 | `farside` | `eternian` (Farside) | Farside | page | the same, with clicks | |
-| `yusar` | `yusar` | Yusar avoidance speech | page | Ancient names, halves swapped | a swapped surname; the segment |
+| `yusar` | `yusar` | Yusar avoidance speech | page | handles and nicknames, swapped and worn | a family name swapped and worn; a kin name at home |
 | `hayrant` | `hayrant`, `timpar_kuran` (?) | Utari-Kuran (Hayrant) | page | words | the clan in *-kuran* |
 | `matok` | `bandits` (dam basins), traders | Matok | page | home names worn to Matok | a road name |
 | `shumari` | (none yet) | Shumari | page | Ancient names | house first; **caste on every name**: *-šu*, *-ra*, *-ko*, *-no* |
 | `paintedmen` | `painted_men` | Payntja-Tuka | page | words | the hold in *-ngka* |
 | `kimr` | `kimr` | Kimr tog | kimr | small names (words) | taken names in the mutation; *Llan X*; *Hirw* for the dead |
 | (existing) | `cflit_qbon`, `shore_kin`, `hueru_kuran` | Fleet-born clicks; Shore-kin creole; Hueru-Kuran | thin, with a generator | | `tools/names/crook_ria.py`, `41-fcove-names.js`: kept as they are |
-| `lowria`, `highria` | (Ria: none yet) | Rīwa-Tōka, Līwa-Tōga | thin | Ancient names | clan (*proposed*); *Mīko* |
-| `kulaneva` | (none yet) | Külaneva-keel | thin | Ancient names, Finnic | a river-town house name |
-| `moluche` | (none yet) | Mōlu-Dungu | thin | words | *Lonko* |
-| `yonni` | `yonni` | Yonni-Zāg | thin | Ancient names + words | the brand; the Lone-Born |
+| `lowria`, `highria` | (Ria: none yet) | Rīwa-Tōka, Līwa-Tōga | scoped | Ancient names, cognate across the two | the mother's clan, one set named in both; *Mīko* / *Wīko* |
+| `kulaneva` | (Arc Head, the zealous Ikki: none yet) | Külaneva-keel | scoped | Ancient names worn Finnic; virtue names (Ikki) | a farmstead house in *-la / -lä* |
+| `sumitoka` | (Mo-Veche, the Skeleton Ikki: none yet) | Sumi-Tōka (Low-Ria / Külaneva, name proposed) | scoped | Külaneva names said Rian, and Rian names | the house; the mother's Rian clan |
+| `moluche` | (none yet) | Mōlu-Dungu; the ground-thump | scoped | words: quality + lineage element | a thump ground-name; *Lonko* |
+| `yonni` | `yonni` | Yonni-Zāg | scoped | Ancient names: twins share a root (*-a / -ē*) | an epic byname or the brand; men *-sōnna* after the mother; the Lone-Born |
 | `dzagh` | (none yet) | Vardzi-Ena | thin | Ancient names | the house in *-tsoni* (*proposed*) |
 | `frogmen` | `frogmen` | croak-roots | thin | croak-roots | none |
-| none | `lizardmen`, `screamers`, `hush_kin`, `sasquatch` | no spoken names | none | | section 3.5 |
-| none | `tiguantin` | (no tongue yet: Quechua-flavoured place names only) | none | | question 7.11 |
-| by home culture | `captives_and_arena`, `hazmat_and_trades`, `ring_sea_mariners`, `bandits`, `xanadu_expats`, `northern_pass_caravaneers` | | | | cross-cutting: each person named by the culture they were born to (section 3.6) |
-| none | `ancients_valley`, `valley_mutants`, `cyber_liches`, `cyberliches`, `extraplanar` | | | | monsters and revenants: a title, not a name (question 7.12) |
+| none | `lizardmen`, `screamers`, `hush_kin`, `sasquatch` | no spoken names | none | | section 3.6 |
+| none | `tiguantin` | (no tongue yet: Quechua-flavoured place names only) | none | | question 7.12 |
+| by home culture | `captives_and_arena`, `hazmat_and_trades`, `ring_sea_mariners`, `bandits`, `xanadu_expats`, `northern_pass_caravaneers` | | | | cross-cutting: each person named by the culture they were born to (section 3.7) |
+| none | `ancients_valley`, `valley_mutants`, `cyber_liches`, `cyberliches`, `extraplanar` | | | | monsters and revenants: a title, not a name (question 7.13) |
 
 ## 3. The rules, culture by culture
 
@@ -114,7 +121,7 @@ name, patronym and clan (*Čevn Robrtsn Čin Bjelsmidt*). An outlawed band that 
 clan from their names. Men and women alike pass the two foreign seasons (canon), so both carry the clan name the same way.
 
 **Talia, Dilihan, Shell, Nusidi.** Izani names. Dilihan's old-fashioned Izani with Jimjam loans (LORE 6.2) suggests its people may also
-carry a Jimjam birth-day (question 7.6).
+carry a Jimjam birth-day (question 7.9).
 
 ### 3.2 The south-west: Voth and its neighbours
 
@@ -124,25 +131,25 @@ carry a Jimjam birth-day (question 7.6).
 clans (LORE 6.12: clan compounds at Shim, a kingsmoot, an Ancestry canton of family tombs). **Structure (*proposed*):** a commoner is name and
 *dha* + the clan's emblem (*Thontzun dha Thon*); a house adds *tzin* (son of) or *dotrh* (daughter of, from *daughter*) and the father, then
 the seat in *-tzan*, "realm of" (*Vlemvorh dotrh Chhongsil Shimtzan*). Vothic names are **not gendered** in the demo, as Purépecha names
-are not; the gender shows only in *tzin / dotrh* (question 7.2). **Slaves** (Nazarites, Wingmen, Agropolitans; *Blïtrit* thralls in
+are not; the gender shows only in *tzin / dotrh* (question 7.4). **Slaves** (Nazarites, Wingmen, Agropolitans; *Blïtrit* thralls in
 `peoples.json`) are given a one-word thing-name, *hlev* (slave), and the owner's clan: *Hlip hlev dha Khul* (*proposed*). An **outsider** is
 *Auhlandarh* said in full, *au'hla* as an insult: an outsider's Vothic nickname carries it. Tzintzun himself is a title the priests gave; no
 one else may be named for the sun and the son together (*proposed*).
 
 **Drum and Torus (the Vinvolk and the Rinkvolk).** Each has its own dialect, an Izani name and a Vothic one (LORE 6.12). Their dialect is not
-on the tongues page; until it is, they name as Chichani clients (question 7.11).
+on the tongues page; until it is, they name as Chichani clients (question 7.12).
 
 **The Shumari.** Akkadian and Japanese: emphatics, *th > š*, *l > r*, clusters broken by *u*, geminate stops, mimation worn to *-n*. **Caste is
 grammar and therefore in every name** (canon): Sword-Caste *-šu*, Hearth-Caste *-ra*, Ordeal-Cadet *-ko*, Outlander *-no*. **Structure:** house
 first, Japanese order, then the given name with its caste (*Gurudun Mēri-šu*); a cadet has no house until the Ordeal, only *-ko*
 (*Robātu-ko*), and the *-ko* is struck and *-šu* given when he survives it; escaped Nazari cadets are *Nazāru-ko*, Free Giants of the
-Sword-Caste *Gēdu-šu* (canon). The Ordeal takes "sons": whether daughters are Hearth-Caste for life, or may be *-šu* by birth, is question 7.2.
+Sword-Caste *Gēdu-šu* (canon). The Ordeal takes "sons": whether daughters are Hearth-Caste for life, or may be *-šu* by birth, is question 7.4.
 
 **Dalab.** Two tongues, two ways of naming. **The priests** speak our English and descend from the lab's staff, so they keep **the staff's
 full names, given name and surname, unchanged** (*Priest Daniel Marsh*), a lineage anyone can read (*proposed*). **Everyone else** speaks the
 low tongue: *th > t, d*, *s* lost before a stop, final clusters cut, *h* lost, *v > b*, *-er > -a*, the article fused as *da-*. A peasant is
 a low-tongue given name and *Da-* + trade (*Piita Dasmit*, Peter the Smith; the fused article is the surname, as *Dalab* is "the lab").
-**The Giants**, made in the Halls, are named by batch and number in the low tongue (*Batch Tri-Tu*) (*proposed*; question 7.7).
+**The Giants**, made in the Halls, are named by batch and number in the low tongue (*Batch Tri-Tu*) (*proposed*; question 7.8).
 
 **The Frogmen** (Dalab's clients): croak-roots (*Jrrm-*, *Krrm-*, `PROPOSAL-NORTH-DALAB-FROGMEN.md`) with a tail and the gloss an outsider
 gives them. Thin.
@@ -154,13 +161,13 @@ geminates, *-oi* for a people. Given names are the Ancients' names worn so (*Sym
 its founder's name with *-oi*, "the Josephs" (*Khlouē ve Zousephoi*), on the model of *Hykkousoi* and *Scyvoi*; or the city (*of Tēthys*).
 **The learned register**: as *Jathroklēs* lengthens Jethro with *-klēs* "glory", the elected and the rich lengthen theirs with forms taken
 from the drowned gene-lab's records, which they took for a noble tongue: *-klēs*, and (*proposed*) *-gēn*, *-plast*, *-sōm*. Note the canon
-keeps *J* in *Jathroklēs* where the common rule has *j > z* (question 7.4).
+keeps *J* in *Jathroklēs* where the common rule has *j > z* (question 7.7).
 
 **The Ring Sea Islanders (Sikau east, Hikau west).** English gone Polynesian: every syllable open, voiced stops gone, clusters gone; the west
 turns *s > h*, *l > r*. `tools/names/sikau.py` already wears English roots to Sikau for the hamlets; the demo's words are its output.
 **Structure (*proposed*):** a given name is one or two words (*Pelelīfi*, pearl-reef); then *o*, the "of" of belonging (kin, island, the ship you
 crew; canon grammar), and the father or the home island (*Līfi o Lei*, *Pelelīfi o Kautoa*). A sailor may be named *o* his ship. Ancestor
-shrines (LORE 6.17) suggest names are passed from grandparents (question 7.8). **Borrowings:** the west shore lives among Hykkousoi and
+shrines (LORE 6.17) suggest names are passed from grandparents (question 7.9). **Borrowings:** the west shore lives among Hykkousoi and
 Zeijani and borrows from both (canon: *akono*, *retu*); those loans may be names there too (*Retu o Rai*).
 
 **The Zeijani of Dhelv.** Babylonian and Cappadocian: emphatics, *θ > š*, *ð > z*, *f, v > p, b*, *h > ḫ*, case endings in harmony, verb last.
@@ -177,28 +184,46 @@ town adds a small chance of a neighbour's given name said in the household's own
 **The Khaayken (the Yetis).** English gone Siberian: *h > kh*, long vowels, *k > q* by back vowels, harmony, *s-* clusters take *ï-*, *l- > lh*,
 *f > p*, *w > b*, final *-n > ŋ*. **Structure (*proposed*):** a given name of one or two words (*Muuŋ-biiŋ*, moon-wind) and the clan in *-kan /
 -ken*, "of", by harmony. Canon *Khaayken* has *-ken* after a back vowel, against the harmony: an old fixed form, or the rule is *-ken*
-everywhere (question 7.4). The High Chief is *Khaay Chiip*.
+everywhere (question 7.7). The High Chief is *Khaay Chiip*.
 
-**The Eternal State.** Three speeches, three ways. **Subjects** (Mã-wè) wore English to single syllables said in pairs, as spoken Chinese did,
-so **their names are Chinese-shaped** (*proposed*): a one-syllable family name worn from an Ancient surname (Wood > *Wu*, Lee > *Li*, King > *Kĩ*,
-Young > *Yõ*), first, and a paired given name of two syllables (*Wu Gou-wò*, gold-water). The halo counts lineage and intermarriage is
-forbidden, so the family syllable matters. **The True Heirs** speak the Ancients' English and remember the Cataclysm: their names are
+**The Eternal State.** Three speeches, three ways. **Subjects** (Mã-wè) wore English down **as Latin wore down to French** (the owner,
+2026-11-30: a bit longer than the page's single syllables, one or two syllables a word). The rules (*proposed*): the stressed syllable stays and a
+syllable before it is lost (Elizabeth > *Lise*); one syllable after it stays as a quiet *-e* (Margaret > *Marge*, water > *wòte*, paper > *pèpe*);
+a final consonant goes, but one before the quiet *-e* stays (market > *marke*); *s* + consonant at the start becomes *è-*, as Latin *status* became
+*état* (State > *Ète*, star > *èta*, Smith > *Èmi*); a final *l* > *u* (gold > *gou*, Hall > *Hòu*); *n m ng* after a vowel a nasal vowel (sun > *sõ*);
+clusters with *l* and *r* stay (Brown > *Brã*); *th > t, d*, *sh, ch > s*, *j > z* as before. **Names:** the family name first, an Ancient surname so
+worn (*Wu*, *Èmi*, *Tèle* Taylor, *Pake* Parker, *Wòke* Walker), then the given name, an Ancient name so worn (*Mò Lise*, *Kate Hèle*, *Wòke
+Mère*). The halo counts lineage and intermarriage is forbidden, so the family name matters. With fewer homophones the paired words (*dè-sõ*)
+are kept for words that still collide, not for names. This changes the tongues page's Mã-wè, whose words are all one syllable: its "Worn to
+the bone" table would be redone (question 7.3). **The True Heirs** speak the Ancients' English and remember the Cataclysm: their names are
 **Ancient names, unworn** (*Lumino Adrian Vance*), and their subjects never say them (no one asks an Heir a question). **Farside** names are the
-capital's with the clicks (*Qĩ Cu-wè*). **The Yusar** never say a word whole near a Listener, and the swapped compound "stuck": their names are
-**Ancient names with the halves swapped** (*Sonjack Smithblack*: Jackson Blacksmith), and they say *one*, never *I*.
+capital's with the clicks (*Qace Robe*, Carter; *Hòu Ɗane*).
+
+**The Yusar.** They never say a word whole near a Listener, and the swapped compound "stuck" (canon). **Names (*proposed*; the owner,
+2026-11-30: worn down, with heavy use of nicknames and handles):** most go by a **handle**, an Ancient system word or a nickname, swapped where it
+has two halves and then worn like any word: *Yusup* (superuser > usersuper: the users' word for one of their own), *Walfa* (firewall), *Dorbak*
+(backdoor), *Fremen* (mainframe), *Bodki* (keyboard), and plain nicknames, *Glich*, *Spak*, *Ziro*, *Pach*. Behind it a family name swapped and
+worn (*Smitblak*, Blacksmith; *Wudhol*, Hollywood), and at home a kin name, an Ancient name swapped and worn (*Betliz*, Elizabeth; *Sonjak*,
+Jackson): *Kihot (Betliz Wudhol)*. **No name holds a command word whole** (*go, stop, open, on, off, yes, no...*), since a Listener might act on
+it; the demo checks 200 names for it. They say *one*, never *I*.
 
 **Hayrant (the Utari-Kuran chain).** Ainu-shaped: no voiced stops, *l > r*, clusters broken, the verb last. A given name of one or two words
 and the clan in *-kuran* (*Hueru-sutar Timpar-kuran*). Hueru-Kuran whalers already have names in `41-fcove-names.js`; Timpar-Kuran houses
-feud over **crest titles**, which would be their names' third part (question 7.11).
+feud over **crest titles**, which would be their names' third part (question 7.12).
 
 **Matok (the northern traders).** A sound survives if two of the three parent tongues have it, so a trader's home name is worn to Matok
 (Izani *Rroberta* > *Robata*) and given a road name (*Viliamu Toku*, William the Talker).
 
-**Jimjam (Jamṭōkku).** Dravidian sounds: retroflex *ṭ ḍ*, a final consonant takes *-u* and a stop doubles, clusters split by an echo vowel,
-*w > v*. Given names are the Ancients' names so worn, and come out Tamil-sounding (*Robarṭṭu*, *Paṭirikku*, *Gerēsu*). **Structure
-(*proposed*):** Jimjam reads a person's fitness from their birth-day (canon), so a person carries the **birth-day as a byname**: the Thirteen's
-number and the Week's name (*Viliyam Fōr Manḍē*, William Four Monday), with a birth-mark where one applies (*Hiḍḍanu*, the hidden child).
-In the sim the birth-day would be the actor's real birth-day in the Count, not a draw (section 5).
+**Jimjam (Jamṭōkku).** Dravidian sounds and Maya habits, the Maya now a hair stronger (the owner, 2026-11-30). The Dravidian side as
+the page has it: retroflex *ṭ ḍ*, a final consonant takes *-u* and a stop doubles, clusters split by an echo vowel, *w > v*. Given names are the
+Ancients' names so worn, and come out Tamil-sounding (*Robarṭṭu*, *Paṭirikku*, *Gerēsu*). **The Maya layer (*proposed*):** (1) a mark before
+every name, as Maya names carried *Ix* and *Ah*: *Ix* for a woman (from *she*, said *ish*, written with the Maya *x*), *Ah* for a man (from *he*);
+(2) the Maya ejective *tz'*: a *z* or *ts* closing a syllable is glottalised (Lizzie > *Litz'i*, Betsy > *Betz'i*), beside the glottal stop the
+tongue already has (*va'ar*); (3) a lord bears a **calendar name**, Mixtec and Maya fashion, the birth-day and a beast-name in place of a given
+name (*Ah Siksu Sa'arḍē Sumōkku-Ṭūttu*, Lord Six Saturday Smoke-Tooth, as Mixtec *8 Deer Jaguar-Claw*). **Structure:** *Ix / Ah*, the given name,
+and the **birth-day as a byname** (canon: Jimjam reads a person's fitness from it): the Thirteen's number and the Week's name (*Ix Mēri Siksu
+Firaiḍē*, Mary Six Friday), with a birth-mark where one applies (*Hiḍḍanu*, the hidden child); a day-keeper adds *kaunṭavan*. In the sim the
+birth-day would be the actor's real birth-day in the Count, not a draw (section 5). The marks and *tz'* are not on the tongues page yet.
 
 ### 3.4 The south-east, the deserts and the Rift
 
@@ -215,7 +240,7 @@ Murasaki*) and the house (*of Longsong*). Oidong-born juniors address superiors 
 clusters broken, final *-n* a nasal vowel, case suffixes. Given names are the Ancients' names so worn (*Ḍāniyal*, *Siṭīwã*, *Ḍejī*). **Structure
 (*proposed*):** the father in the genitive suffix *-ab*, "of", where Persian has *-zāde* (*Wikṭar Ḍāniyal-ab*); a courtier takes *Sar-*; a
 merchant gives the house (*the Golden Tears*, canon). Sultans take regnal numbers (*Rishtowar VII*, canon). The eight colour Orders' monks
-would take names in religion (question 7.10).
+would take names in religion (question 7.11).
 
 **The Glaziers of Opal Valley.** Tungang words, Xanadui grammar (canon): a Tungang given name said in Xanadu's mouth (*Peera > Pīrā*) and
 the father in *-ab* (*Arṭhā Pīrā-ab*).
@@ -242,7 +267,13 @@ introduces the loj before themself.
 **The Fellgangs and the Travellers.** Fell speech wears further (final consonants fall: *Peer*, *Arow*). **Structure (*proposed*):** the old
 Northern byname *o' father's* (*Nell o' Peer's*), or the family by its work (canon families: the Fowlers, the Ice-cutters; trades: drovers,
 pass-keepers, coppersmiths). The **Travellers** are known by family names, and in front of outsiders the family is said in the cant,
-backwards (canon *Kradz*, dark; *proposed* *Nart*, *Keb*).
+backwards (canon *Kradz*, dark; *proposed* *Nart*, *Keb*). **Kimr influence (the owner, 2026-11-30), strongest among the raiding bands:** Wildcat
+is about half Kimr by descent and the loans *awrog, nogo, tayg, irras* are canon (`lore/kimr-tongue.md` section 7). So a raider *taygs*, takes a
+beast's strength by a kill, and carries a **taken name**; in fell mouths the mutation is only a form, kept as a byname and worn by fell speech:
+*Hemma* (Kimr *Hemr*, the berserk), *Duska* (*Dwsgr*), *Thair* (*Ddair*, the *dd* said *th*), *Fam* (*Famth*, its end fallen), *Fer* (bold, and
+greedy). A raider may carry two (*Fern Fam Rainu*); the band's leader who has earned it is *Awrog*, the aurochs-horn helm, never inherited
+(canon). A child of a Kimr mother often has a Kimr small name (*Krag*, *Fern*, *Ros*); a dead raider kept in the Deeds is *Irra* (Kimr *Hirw*, the
+*h* lost: canon *irras*).
 
 **The Kimr.** The fullest system on record (`lore/kimr-tongue.md` section 5), followed exactly: the **small name** given at birth (*Krag*,
 *Ffern*), then the **taken names**, each an animal in the taking mutation, added one deed at a time (*Ffern Lib Ddair*); the clan after
@@ -264,21 +295,83 @@ Men add their nation in *-Hau* (canon nations: *Lōk-Hau*, *Hām-Hau*...).
 **The Painted Men (Payntja-Tuka).** No fricatives, three vowels, *tj, rr, rl*, nasal vowels, echo vowels. A given name of one or two words
 (*Watjarra-payarra*, water-fire) and the hold in the locative *-ngka* (canon holds: *Rrita-Kulipa*...).
 
-### 3.5 Thin tongues, and peoples with no spoken names
+### 3.5 The north-east coast: the Rian dynasties, Külaneva, the Mōlü-che and the Spear-Queens (scoped 2026-11-30)
 
-**The Crook and Ria coast.** `core/region/CROOK-RIA-SCOPE.md` gives one rule line each. The demo names them lightly, and they need rules
-before full lists: **Low-Ria** (*th > ł*, open vowels, *-n* nasal: *Māła Kulāną Wīną*); **High-Ria** (no labials: *Kwīda Ani-Dīla*);
-**Külaneva** (Finnic, with Rian loans: *Roosi Mustajõgi*); **Mōlü-che** (Mapuche-shaped compounds); **Yonni** (*sp, p > sf, f*, *h > kh*: twins and
-the Lone-Born); **Dzagh-Vardzi** (Kartvelian dress, *-i*: *Dzordzi Āirn-tsoni*, with my *-tsoni* "son of"). **Fleet-born, Shore-kin and
-Hueru-Kuran already have generators** (`tools/names/crook_ria.py`, `settlements/fleetborn-cove/src/41-fcove-names.js`); the proposal keeps
-them and moves their data into the same record shape when the module is built (their samples are in section 6).
+The owner's brief: the two Rian dynasties speak **related, mutually intelligible tongues, as Castilian and Catalan**, and both have marked their
+neighbours; Külaneva is Finno-Estonian, strong among the zealous Ikki and the merchant republic of Arc Head, faded into a **Lower Ria /
+Külaneva mixed tongue** in the Mo-Veche Republic and the Skeleton Ikki; the Spear-Queens are Sarmatian riders with a warrior-princess air; the
+mole folk have a Mapuche-shaped tongue and a long-distance **ground-thumping** speech for their vibration sense. Everything below is *proposed*
+on that brief and on the kits' canon words (`kits/ria/src/26k-kit.js` `RA_DYNASTIES.cognates`, `kits/kulanewa/src/26k-kit.js` `KL_LEXICON`).
+
+**The Rian dynasties.** One river English, two dynastic tongues. **Low-Ria** (Rīwa-Tōka, the Western Dynasty) is the conservative one: it keeps
+*p b m f* and *r*, turns *th > ł*, breaks clusters with an echo vowel, makes a final *n* a nasal vowel. **High-Ria** (Līwa-Tōga, the Eastern Dynasty)
+is the same words with regular differences, read off the kit's canon pairs (Rīwa/Līwa, Wāta/Wāda, āmpala/ākwala, pālasi-bāča/kwālasi-gwātsa,
+malewa/walewa, sampo/sakwo, loca/lotsa):
+
+| Low-Ria | High-Ria | Canon pair | A name |
+|---|---|---|---|
+| *p, b*; *mp* | *kw, gw*; *kw* | āmpala / ākwala | Pīta / Kwīda (Peter) |
+| *m* | *w* | malewa / walewa | Māri / Wāli (Mary) |
+| *f, v* | *hw, w* | Fulōtį / Hwalōdi | Fulōra / Hwalōla (Flora) |
+| *r* | *l* | Rīwa / Līwa | Rōbata / Lōgwada (Robert) |
+| *t* between vowels | *d* | Wāta / Wāda, Tōka / Tōga | |
+| *th > ł* | *th > hl* (proposed) | | Māła / Wāhla (Martha) |
+| *č* | *ts* | bāča / gwātsa, loca / lotsa | |
+| final nasal *-ą* | *-na* | kulūną / kwalūna | Simą / Siwona (Simon) |
+| (none) | *-yi*, place of | Wipi-wali / Wikwi-waliyi | |
+
+A Low-Rian hears High-Rian as a lisping, labial-less cousin, and reads it at once (they share the 64-sign Amber-Seal script, which writes the
+syllable the same in both). **Names:** an Ancient given name in each tongue's form (the same person is *Pīta* downriver and *Kwīda* upriver), and
+the **mother's clan**, one set of clans named in both (*Kulāną Wīną* / *Ani-Wīna*, the Wind; Bear, Deer, Bird, Serpent, Amber, Swan), as the
+Muskogean and Cherokee clans are matrilineal. The high-king is *Mīko* downriver, *Wīko* upriver. **Their mark on the neighbours:** Shore-kin
+names already use Low-Ria stems (`crook_ria.py`); Külaneva took *kuluuna, sitoona, ampala-kiri* and gave back *raha > laha, valge-vask >
+walaga-wasa* (canon); Mo-Veche speaks a Low-Rian mixed tongue (below); the Mōlü-che's bond-vaults hold Ria reserves, and Rian words for
+money and seals would be in their mouths (question 7.16).
+
+**Külaneva** (Arc Head and the zealous Ikki). English worn **the way Finnish takes in loans**: a cluster at the start keeps its last consonant
+(Grace > *Reesi*, Bridget > *Riitta*, Frank > *Ranki*), *b d g > p t k*, *f, w > v*, *th > t*, a stressed long vowel doubled and long *o > uo* (Thomas
+> *Tuomas*), a final consonant takes *-i* and a stop doubles before it (Robert > *Roopertti*, Mark > *Markku*), suffixes in vowel harmony (*a o u*
+back, *ä ö y* front, *i e* neutral). Several come out as real Finnish names (*Viljami*, *Taaveti*, *Riitta*), which is the point: the same road.
+**Names:** given name and a **farmstead house in -la / -lä**, from English *land*, as Finnish farm surnames are (*Toonila*, stone-land; *Hillilä*);
+an Arc Head syndicate house adds *of the Suurgild*; the zealous Ikki give **virtue names** after the Uncrowned Bell (*Veeti* faith, *Hooppi*
+hope, *Pelli* bell, *Truuti* truth). The kit's lexicon uses real Estonian words (*Suur-Neva*, *Musta-Jõgi*, *kivi-ait*) where every other tongue is
+worn English; question 7.15 asks whether to keep them as they are or re-derive them by these rules.
+
+**Sumi-Tōka** (the proposed name, from *suudme* "mouth" said Rian + Rian *tōka* "talk"): the mixed tongue of Mo-Veche and the Skeleton Ikki.
+Finnic words said the Low-Ria way, exactly as the kit's estuary terms already are (*tooka-vanemad > toka-wanema*, *saunakoda-sala > sawna-sala*):
+long vowels shortened, doubled consonants single, *ä ö ü > a o u*, *v > w*, a final consonant dropped. **Names:** Külaneva names said Rian
+(*Wilami*, *Ropeti*, *Rita*) and Rian names side by side; the Finnic house kept (*Tonila*, *Rukila*) with the mother's Rian clan beside it
+(*Kēti Rukila Kulāną Bēra*); patricians are *Toka-Wanema*.
+
+**The Mōlü-che** (the mole folk). **Spoken:** Mapuche-shaped (canon *-che* folk, *-mapu* land, *-we* yard): a final consonant takes *-ü* (deep >
+*dīpü*), *st- > t*, *str- > tr* (strong > *trongü*). A Mapuche name pairs a quality with the lineage's own element (*Kallfükura*, blue + stone, the
+*küga*), so a Mōlü-che name is **a quality and the lineage element, fused**: *Trongütōnü* (strong + the Stone lineage). **The ground-name:** their
+vibration sense lets them call across the bench through the loess (canon: Talpathere teams are driven by foot-stamp codes). Every lineage has a
+**thump figure** that opens its people's ground-names, and each person a tail of their own, as the talking drums of West Africa carry a
+person's drum name: *pung* a heavy forefoot stamp, *tik* a claw-tap, *rrr* a claw-roll, *·* a beat held. *Trongütōnü [pung-tik · tik]* is felt,
+not heard, by anyone of the bench standing on the ground. A clan head is *Lonko* (canon). The kit's words *fütra*, *kō*, *lonko* are real
+Mapudungun (question 7.15 again).
+
+**The Spear-Queens of Yonni** (Sfīra-Kandētæ). The rules on record (*sp, p > sf, f*; *w > v*; *h > kh*; *nn, dd*; plural *-tæ*) give the Sarmatian
+edge; the names lean on the epic Ancient names (*Kassandra*, *Fenēlofa*, *Khelēna*, *Tāmara*, *Viktōra*) for the warrior-princess air. **Twins:**
+nine births in ten are identical twins (canon), so a pair **shares one root**, the elder ending *-a* and the younger *-ē* (*Fenēlofa* and
+*Fenēlofē*); the Lone-Born have a whole name of their own and are seers (*Venda Lōni-Bōrna*). **Women** carry the brand (*of the Sfīra-Tāmga*) or
+an **epic byname**: *Vāriya-Frinsa* (Warrior Princess), *Sfīra-Brēka* (Spear-Breaker), *Khorsa-Rāida* (Horse-Rider), *Ainan-Khāt* (Iron-Heart).
+**Men**, smaller and lesser (canon), are named for their mother, *-sōnna* (son, the *n* doubled): *Vilam Selēna-sōnna*. The twin queens of the
+dual throne are *Khārth-Kandē* and *Fīld-Kandē* (canon).
+
+**Dzagh-Vardzi** stays thin (Kartvelian dress, *-i*: *Dzordzi Āirn-tsoni*, with my *-tsoni* "son of"). **Fleet-born, Shore-kin and Hueru-Kuran
+already have generators** (`tools/names/crook_ria.py`, `settlements/fleetborn-cove/src/41-fcove-names.js`); the proposal keeps them and moves
+their data into the same record shape when the module is built (their samples are in section 6).
+
+### 3.6 Peoples with no spoken names
 
 **No spoken names.** The **Lizardmen** are reborn with their memories, nearly silent, speaking by tonal hissing and projected thought; the
 **Screamers** have no speech; the **Hush-Kin** sign; the **Sasquatch** have none. For these the record should hold what others call them, in
 the speaker's own tongue (a Tungang says *Lizzad*), and, for the Lizardmen, one name per *mind*, kept across bodies, with the body's count
-(*proposed*; question 7.9). The Hush-Kin's sign names would be glossed descriptions (*the one who taps twice*).
+(*proposed*; question 7.10). The Hush-Kin's sign names would be glossed descriptions (*the one who taps twice*).
 
-### 3.6 Across cultures: slaves, captives, outsiders, borrowings
+### 3.7 Across cultures: slaves, captives, outsiders, borrowings
 
 - **A person is named by the culture they were born to**, not the town they live in. A Hykkousos in Zey'danin is named in Hykkousik. Cross-cutting
   peoples in `peoples.json` (captives, mariners, bandits, expats) are named by their birth culture.
@@ -353,6 +446,41 @@ A town record may carry `names: {borrow: {hykkousoi: 0.1, chichani: 0.05}}`: the
 culture's given name, said in the household's sounds. The sounds come from the tongue scripts, so a borrowed name is precomputed per pair that
 the map needs (Zey'danin: Sikau-west, Hykkousik, Vothic, Zeijani), not at run time.
 
+### 4.5 Typing and searching (the owner, 2026-11-30)
+
+A name keeps two spellings and a key, all made from the record, none stored:
+
+- **The page spelling**, as the tongues page writes the tongue (*Šrūnum-ḫiddu*, *Fayırsıkayt*, *Robarṭṭu*): for the lore and the linguists.
+- **The typed spelling** (proposed as the in-game spelling): every special consonant, and every vowel that is a letter of its own, is written
+  as a digraph from plain letters; marks on vowels (length, accent, tone, nasal, diaeresis) stay, because they only decorate a letter.
+- **The key** (`KNAMES.key`): the typed spelling with every mark stripped, apostrophes and hyphens dropped, lower case. It is what a player
+  types to find a name, and the order names sort in: *Ṭū*, *Tū* and *tu* sort together, as the owner asked.
+
+Each culture's `typed` table maps its letters; the digraph is one the tongue cannot make otherwise, and **where the mark is predictable, it is
+simply dropped**. The emphatic consonants of Zeijani, Dasrī, Tabist and Shumari are all predictable from the vowels beside them (the page's own
+rule: *t, s, k* turned emphatic next to back vowels), so *ṣ ṭ ḍ* are written plain and nothing is lost.
+
+| Tongue | Page | Typed | Why it is safe |
+|---|---|---|---|
+| Jamṭōkku, Xanadui, Glazier | *ṭ ḍ* (retroflex), *t d* (dental) | *t d*, *th dh* | English *t d* became the retroflex ones and *th* the dental ones, so the typed spelling looks like the English it came from (*Thirī*, three; *Tyūsdē*) |
+| Jamṭōkku | *ḷ ṅ* | *lh ng* | |
+| Xanadui | *ś ñ ṅ ṇ* | *sh ny ng n* | |
+| Zeijani, Shumari | *š ḫ ṣ ṭ* | *sh kh s t* | the emphatics are predictable |
+| Dasrī, Tabist | *ṣ ṭ ḍ ḥ š* | *s t d h sh* | emphatics predictable; every native *h* is the throaty *ḥ* |
+| Hajlandsk, the Free Clans | *č š ž ø* | *ch sh zh oe* | |
+| Boruntun | *ı ç ş*, and *y* | *y ch sh*, and *j* | *ı* takes *y*, so the consonant *y* moves to *j* (*Fayır > Fajyr*): the one change that reads oddly (question 7.14) |
+| Tł'aai, Low-Ria | *ł* | *lh* | |
+| Khaayken | *ŋ* | *ng* | |
+| Talovolci | *đ* | *th* | Talovolci has no other *th* |
+| Sikau | *ʻ ñ* | *' ng* | the page allows both already |
+| Farside | *ɓ ɗ* | *b d* | the page writes the inward ones plain already |
+| Kimr, Shumari | *ʼ ʾ* | *'* | |
+| Yonni | *æ* | *ae* | |
+| Vothic, Hykkousik, Eternian, Payntja-Tuka, Hām, Külaneva, Mōlü-che | (none) | | their special letters are already digraphs (*tzh, hl, kh*) or are vowel marks (*ï ē ã ǒ ü õ*), which stay |
+
+The demo shows all three for every sample (section 6: the bold name is the typed spelling, "page:" the tongues page's, and "Search as" the
+key) and checks the rule (`demo.js`: *Šrūnum-ḫiddu > Shrūnum-khiddu*, key *shrunumkhiddu*).
+
 ## 5. How the sim and the crowd builder would call it
 
 - **The sim** (`SIM.populate`, `77-sim-6-population.js`) makes actors from roles. It would name each one after it is made:
@@ -378,523 +506,536 @@ Eight people per culture from the demo, each with what it is built from. The sam
 <!-- samples -->
 #### The Empire of Iziz (Izani; `izani`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Rroza de Uga** | Rose + of Hook | woman |
-| **Istivon de Dilihan** | Stephen + of Dilihan | man |
-| **Edguarda Ondar** | Edward (canon) + hunter | man |
-| **Viktoria Farmar** | Victoria + farmer | woman |
-| **Rroza Fixar** | Rose + fisher | woman |
-| **Rricharda Duxun** | Richard + the duke's son (canon: Mav's house) | noble, man |
-| **Rroza Aigeta** | Rose + high gate | noble, woman |
-| **Jorja Loñdraivarani** | George + long driver + of (the people-suffix) | freed, man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Rroza de Uga** | Rose + of Hook | woman | `rroza de uga` |
+| **Istivon de Dilihan** | Stephen + of Dilihan | man | `istivon de dilihan` |
+| **Edguarda Ondar** | Edward (canon) + hunter | man | `edguarda ondar` |
+| **Viktoria Farmar** | Victoria + farmer | woman | `viktoria farmar` |
+| **Rroza Fixar** | Rose + fisher | woman | `rroza fixar` |
+| **Rricharda Duxun** | Richard + the duke's son (canon: Mav's house) | noble, man | `rricharda duxun` |
+| **Rroza Aigeta** | Rose + high gate | noble, woman | `rroza aigeta` |
+| **Jorja Lonydraivarani**<br>page: Jorja Loñdraivarani | George + long driver + of (the people-suffix) | freed, man | `jorja lonydraivarani` |
 
 #### The Iron Republic (Hajlandsk (+ Izani); `republic`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Pitr Valtrsn** | Peter + father: Walter + son (-son) | man |
-| **Katrn Robrtdotr** | Katherine + father: Robert + daughter | woman |
-| **Čim Pitrdotr** | Kim + father: Peter + daughter | woman |
-| **Grjes Valtrdotr** | Grace + father: Walter + daughter | woman |
-| **Harlt Grjegrsn** | Harold + father: Gregory + son (-son) | man |
-| **Dvajt Jedvrtsn** | Dwight + father: Edward + son (-son) | man |
-| **Vjendi Čevndotr** | Wendy + father: Kevin + daughter | woman |
-| **Gualtar Aigeta** | Walter (Izani) + high gate | officer, man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Pitr Valtrsn** | Peter + father: Walter + son (-son) | man | `pitr valtrsn` |
+| **Katrn Robrtdotr** | Katherine + father: Robert + daughter | woman | `katrn robrtdotr` |
+| **Chim Pitrdotr**<br>page: Čim Pitrdotr | Kim + father: Peter + daughter | woman | `chim pitrdotr` |
+| **Grjes Valtrdotr** | Grace + father: Walter + daughter | woman | `grjes valtrdotr` |
+| **Harlt Grjegrsn** | Harold + father: Gregory + son (-son) | man | `harlt grjegrsn` |
+| **Dvajt Jedvrtsn** | Dwight + father: Edward + son (-son) | man | `dvajt jedvrtsn` |
+| **Vjendi Chevndotr**<br>page: Vjendi Čevndotr | Wendy + father: Kevin + daughter | woman | `vjendi chevndotr` |
+| **Gualtar Aigeta** | Walter (Izani) + high gate | officer, man | `gualtar aigeta` |
 
 #### The Free Clans of Ardent (Hajlandsk (clans); `freeclans`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Hjeln Valtrdotr Čin Torgo-Vulf** | Helen + father: Walter + daughter + canon | woman |
-| **Čevn Robrtsn Čin Bjelsmidt** | Kevin + father: Robert + son + kin of the bell-smith (canon) | man |
-| **Robrt Valtrsn Čin Torgo-Vulf** | Robert + father: Walter + son + canon | man |
-| **Vulf Pitrsn Čin Jern-Hors** | wolf + father: Peter + son + kin of the iron horse (canon) | man |
-| **Hjeln Valtrdotr Čin Bjelsmidt** | Helen + father: Walter + daughter + kin of the bell-smith (canon) | woman |
-| **Viljm Grjegrsn Čin Torgo-Vulf** | William + father: Gregory + son + canon | man |
-| **Čevn Grjegrsn Čin Bjelsmidt** | Kevin + father: Gregory + son + kin of the bell-smith (canon) | man |
-| **Toms Brøkn-Čin** | Thomas + Broken-Kin: an outlawed band the clan denies (canon) | outlaw, man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Hjeln Valtrdotr Chin Torgo-Vulf**<br>page: Hjeln Valtrdotr Čin Torgo-Vulf | Helen + father: Walter + daughter + canon | woman | `hjeln valtrdotr chin torgovulf` |
+| **Chevn Robrtsn Chin Bjelsmidt**<br>page: Čevn Robrtsn Čin Bjelsmidt | Kevin + father: Robert + son + kin of the bell-smith (canon) | man | `chevn robrtsn chin bjelsmidt` |
+| **Robrt Valtrsn Chin Torgo-Vulf**<br>page: Robrt Valtrsn Čin Torgo-Vulf | Robert + father: Walter + son + canon | man | `robrt valtrsn chin torgovulf` |
+| **Vulf Pitrsn Chin Jern-Hors**<br>page: Vulf Pitrsn Čin Jern-Hors | wolf + father: Peter + son + kin of the iron horse (canon) | man | `vulf pitrsn chin jernhors` |
+| **Hjeln Valtrdotr Chin Bjelsmidt**<br>page: Hjeln Valtrdotr Čin Bjelsmidt | Helen + father: Walter + daughter + kin of the bell-smith (canon) | woman | `hjeln valtrdotr chin bjelsmidt` |
+| **Viljm Grjegrsn Chin Torgo-Vulf**<br>page: Viljm Grjegrsn Čin Torgo-Vulf | William + father: Gregory + son + canon | man | `viljm grjegrsn chin torgovulf` |
+| **Chevn Grjegrsn Chin Bjelsmidt**<br>page: Čevn Grjegrsn Čin Bjelsmidt | Kevin + father: Gregory + son + kin of the bell-smith (canon) | man | `chevn grjegrsn chin bjelsmidt` |
+| **Toms Broekn-Chin**<br>page: Toms Brøkn-Čin | Thomas + Broken-Kin: an outlawed band the clan denies (canon) | outlaw, man | `toms broeknchin` |
 
 #### The Chichani of Voth (Vothic; `chichani`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Vlem dha Phir** | flame + the Spear (clan) | man |
-| **Phir dha Phir** | spear + the Spear (clan) | woman |
-| **Tzunkhai dha Thon** | sun + sky + the Thorn (clan) | man |
-| **Vairhtzun dha Tzhon** | fire + sun + the Stone (clan) | woman |
-| **Vlemvorh dotrh Chhongsil Shimtzan** | flame + war + daughter of + father: strong-shield + Shim's realm: a house seated at Shim | noble, woman |
-| **Silvlem dotrh Vorhthon Shimtzan** | shield + flame + daughter of + father: war-thorn + Shim's realm: a house seated at Shim | noble, woman |
-| **Hlip hlev dha Khul** | Sleep + slave (from slave) + the Skull (clan) | slave, woman |
-| **Ek Auhlandarh** | Egg + outlander (said in full: a plain fact) | outsider, woman |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Vlem dha Phir** | flame + the Spear (clan) | man | `vlem dha phir` |
+| **Phir dha Phir** | spear + the Spear (clan) | woman | `phir dha phir` |
+| **Tzunkhai dha Thon** | sun + sky + the Thorn (clan) | man | `tzunkhai dha thon` |
+| **Vairhtzun dha Tzhon** | fire + sun + the Stone (clan) | woman | `vairhtzun dha tzhon` |
+| **Vlemvorh dotrh Chhongsil Shimtzan** | flame + war + daughter of + father: strong-shield + Shim's realm: a house seated at Shim | noble, woman | `vlemvorh dotrh chhongsil shimtzan` |
+| **Silvlem dotrh Vorhthon Shimtzan** | shield + flame + daughter of + father: war-thorn + Shim's realm: a house seated at Shim | noble, woman | `silvlem dotrh vorhthon shimtzan` |
+| **Hlip hlev dha Khul** | Sleep + slave (from slave) + the Skull (clan) | slave, woman | `hlip hlev dha khul` |
+| **Ek Auhlandarh** | Egg + outlander (said in full: a plain fact) | outsider, woman | `ek auhlandarh` |
 
 #### The Beast Riders (Tł'aai; `riders`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Istǫnaat' Ispaadarin** | stone + night + the Spider + of (-in / -ün, by harmony) |  |
-| **Braat' Khaadshelün** | bright + the Hardshell + of (-in / -ün, by harmony) |  |
-| **Tł'aaeribar Taagarin** | claw + river + the Tiger + of (-in / -ün, by harmony) |  |
-| **Naat'khaad Naatbįin** | night + hard + the Nightwing + of (-in / -ün, by harmony) |  |
-| **Eredgol Araptarin** | red + gold + the Raptor + of (-in / -ün, by harmony) |  |
-| **Paarerę Taagarin** | fire + rain + the Tiger + of (-in / -ün, by harmony) |  |
-| **Naat'gol Taagarin** | night + gold + the Tiger + of (-in / -ün, by harmony) |  |
-| **Mav Maabin** | Maeve (Izani, canon) + of (-in / -ün, by harmony) | noble,  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Istǫnaat' Ispaadarin** | stone + night + the Spider + of (-in / -ün, by harmony) |  | `istonaat ispaadarin` |
+| **Braat' Khaadshelün** | bright + the Hardshell + of (-in / -ün, by harmony) |  | `braat khaadshelun` |
+| **Tlh'aaeribar Taagarin**<br>page: Tł'aaeribar Taagarin | claw + river + the Tiger + of (-in / -ün, by harmony) |  | `tlhaaeribar taagarin` |
+| **Naat'khaad Naatbįin** | night + hard + the Nightwing + of (-in / -ün, by harmony) |  | `naatkhaad naatbiin` |
+| **Eredgol Araptarin** | red + gold + the Raptor + of (-in / -ün, by harmony) |  | `eredgol araptarin` |
+| **Paarerę Taagarin** | fire + rain + the Tiger + of (-in / -ün, by harmony) |  | `paarere taagarin` |
+| **Naat'gol Taagarin** | night + gold + the Tiger + of (-in / -ün, by harmony) |  | `naatgol taagarin` |
+| **Mav Maabin** | Maeve (Izani, canon) + of (-in / -ün, by harmony) | noble,  | `mav maabin` |
 
 #### The Hykkousoi (Hykkousik; `hykkousoi`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Timothi of Tēthys** | Timothy + of Tethys | man |
-| **Zoi of Ys** | Joy + of Ys | woman |
-| **Zouseph of Tēthys** | Joseph + of Tethys | man |
-| **Klyv ve Pitaroi** | Clive + the Peters | man |
-| **Khlouē ve Mykkeloi** | Chloe (the learned kh) + the Michaels | woman |
-| **Phēth ve Klyvoi** | Faith + the Clives | woman |
-| **Phiounasōm ve Mykkeloi** | Fiona + learned -some + the Michaels | noble, woman |
-| **Pitarklēs ve Pitaroi** | Peter + learned -klēs, glory (canon: Jathroklēs) + the Peters | noble, man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Timothi of Tēthys** | Timothy + of Tethys | man | `timothi of tethys` |
+| **Zoi of Ys** | Joy + of Ys | woman | `zoi of ys` |
+| **Zouseph of Tēthys** | Joseph + of Tethys | man | `zouseph of tethys` |
+| **Klyv ve Pitaroi** | Clive + the Peters | man | `klyv ve pitaroi` |
+| **Khlouē ve Mykkeloi** | Chloe (the learned kh) + the Michaels | woman | `khloue ve mykkeloi` |
+| **Phēth ve Klyvoi** | Faith + the Clives | woman | `pheth ve klyvoi` |
+| **Phiounasōm ve Mykkeloi** | Fiona + learned -some + the Michaels | noble, woman | `phiounasom ve mykkeloi` |
+| **Pitarklēs ve Pitaroi** | Peter + learned -klēs, glory (canon: Jathroklēs) + the Peters | noble, man | `pitarkles ve pitaroi` |
 
 #### The Ring Sea Islanders, east shore (Sikau (east); `islanders`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Naikolala o Te Tono** | night + coral + of (what one belongs to: kin, island, ship) + the Throne (east name) |  |
-| **Līfi o Lei** | reef + of (what one belongs to: kin, island, ship) + father: rain |  |
-| **Tūmutai o Ailana Tai** | storm + tide + of (what one belongs to: kin, island, ship) + Tide Island |  |
-| **Tono o Osana** | dawn + of (what one belongs to: kin, island, ship) + father: ocean |  |
-| **Sei o Lei** | sail + of (what one belongs to: kin, island, ship) + father: rain |  |
-| **Faua o Osana** | flower + of (what one belongs to: kin, island, ship) + father: ocean |  |
-| **Leisei o Te Tono** | rain + sail + of (what one belongs to: kin, island, ship) + the Throne (east name) |  |
-| **Pelelīfi o Kautoa** | pearl + reef + of (what one belongs to: kin, island, ship) + Kautoa |  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Naikolala o Te Tono** | night + coral + of (what one belongs to: kin, island, ship) + the Throne (east name) |  | `naikolala o te tono` |
+| **Līfi o Lei** | reef + of (what one belongs to: kin, island, ship) + father: rain |  | `lifi o lei` |
+| **Tūmutai o Ailana Tai** | storm + tide + of (what one belongs to: kin, island, ship) + Tide Island |  | `tumutai o ailana tai` |
+| **Tono o Osana** | dawn + of (what one belongs to: kin, island, ship) + father: ocean |  | `tono o osana` |
+| **Sei o Lei** | sail + of (what one belongs to: kin, island, ship) + father: rain |  | `sei o lei` |
+| **Faua o Osana** | flower + of (what one belongs to: kin, island, ship) + father: ocean |  | `faua o osana` |
+| **Leisei o Te Tono** | rain + sail + of (what one belongs to: kin, island, ship) + the Throne (east name) |  | `leisei o te tono` |
+| **Pelelīfi o Kautoa** | pearl + reef + of (what one belongs to: kin, island, ship) + Kautoa |  | `pelelifi o kautoa` |
 
 #### The Ring Sea Islanders, west shore (Hikau (west); `islanders_w`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Hana o Nai** | sun + of + father: night |  |
-| **Retu o Hīti** | lamp (Zeijani lētum) + of + father: sweet |  |
-| **Tūmupere o Te Hī Rini** | storm + pearl + of + the Ring Sea |  |
-| **Ohana o Rīfi** | ocean + of + father: reef |  |
-| **Retu o Rai** | lamp (Zeijani lētum) + of + father: light |  |
-| **Akono o Hāka** | harbour-master (Hykkousik arkhōn) + of + father: shark |  |
-| **Tai o Pere** | tide + of + father: pearl |  |
-| **Tūmutono o Heitanini** | storm + dawn + of + Zey'danin |  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Hana o Nai** | sun + of + father: night |  | `hana o nai` |
+| **Retu o Hīti** | lamp (Zeijani lētum) + of + father: sweet |  | `retu o hiti` |
+| **Tūmupere o Te Hī Rini** | storm + pearl + of + the Ring Sea |  | `tumupere o te hi rini` |
+| **Ohana o Rīfi** | ocean + of + father: reef |  | `ohana o rifi` |
+| **Retu o Rai** | lamp (Zeijani lētum) + of + father: light |  | `retu o rai` |
+| **Akono o Hāka** | harbour-master (Hykkousik arkhōn) + of + father: shark |  | `akono o haka` |
+| **Tai o Pere** | tide + of + father: pearl |  | `tai o pere` |
+| **Tūmutono o Heitanini** | storm + dawn + of + Zey'danin |  | `tumutono o heitanini` |
 
 #### The Sultanate of Xanadu (Xanadui; `xanadu`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Roj Ḍewiḍ-ab** | Rose + father: David + of (the father: a patronym in the case ending) | woman |
-| **Ḍāyanā Siṭīwã-ab** | Diana + father: Stephen + of (the father: a patronym in the case ending) | woman |
-| **Śerī Xarolḍ-ab** | Sherry + father: Harold + of (the father: a patronym in the case ending) | woman |
-| **Wikṭar Ḍāniyal-ab** | Victor + father: Daniel + of (the father: a patronym in the case ending) | man |
-| **Sārā Siṭīwã-ab** | Sarah + father: Stephen + of (the father: a patronym in the case ending) | woman |
-| **Ḍejī Xarolḍ-ab** | Daisy + father: Harold + of (the father: a patronym in the case ending) | woman |
-| **Sar-Xannā Ḍāniyal-ab** | the honorific (from sir) + Hannah + father: Daniel + of (the father: a patronym in the case ending) | noble, woman |
-| **Wikṭoriyā Rer Ḍiwāijar-āl** | Victoria + the Rare Devisers (canon) | merchant, woman |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Roj Dewid-ab**<br>page: Roj Ḍewiḍ-ab | Rose + father: David + of (the father: a patronym in the case ending) | woman | `roj dewidab` |
+| **Dāyanā Sitīwã-ab**<br>page: Ḍāyanā Siṭīwã-ab | Diana + father: Stephen + of (the father: a patronym in the case ending) | woman | `dayana sitiwaab` |
+| **Sherī Xarold-ab**<br>page: Śerī Xarolḍ-ab | Sherry + father: Harold + of (the father: a patronym in the case ending) | woman | `sheri xaroldab` |
+| **Wiktar Dāniyal-ab**<br>page: Wikṭar Ḍāniyal-ab | Victor + father: Daniel + of (the father: a patronym in the case ending) | man | `wiktar daniyalab` |
+| **Sārā Sitīwã-ab**<br>page: Sārā Siṭīwã-ab | Sarah + father: Stephen + of (the father: a patronym in the case ending) | woman | `sara sitiwaab` |
+| **Dejī Xarold-ab**<br>page: Ḍejī Xarolḍ-ab | Daisy + father: Harold + of (the father: a patronym in the case ending) | woman | `deji xaroldab` |
+| **Sar-Xannā Dāniyal-ab**<br>page: Sar-Xannā Ḍāniyal-ab | the honorific (from sir) + Hannah + father: Daniel + of (the father: a patronym in the case ending) | noble, woman | `sarxanna daniyalab` |
+| **Wiktoriyā Rer Diwāijar-āl**<br>page: Wikṭoriyā Rer Ḍiwāijar-āl | Victoria + the Rare Devisers (canon) | merchant, woman | `wiktoriya rer diwaijaral` |
 
 #### Yuni (and the Geomancers) (Yuni speech; `yuni`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Gazza Brikki** | Gary + brickie: a bricklayer | man |
-| **Mikki Wofi** | Michael + wharfie: a dock hand | man |
-| **Shazza Servo** | Sharon + a Geomancer pump hand (canon servo) | woman |
-| **Belli Chippi** | Belinda + chippie: a carpenter | woman |
-| **Daivo Truggi** | Dave (day > dai) + truckie: a hauler | man |
-| **Belli Sparki** | Belinda + sparky: a wire-man | woman |
-| **Kaidi of the Survo** | Kate (t > d between vowels) + the Survey family | noble, woman |
-| **Dommi of the Libbo** | Dominique + the Library family | noble, woman |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Gazza Brikki** | Gary + brickie: a bricklayer | man | `gazza brikki` |
+| **Mikki Wofi** | Michael + wharfie: a dock hand | man | `mikki wofi` |
+| **Shazza Servo** | Sharon + a Geomancer pump hand (canon servo) | woman | `shazza servo` |
+| **Belli Chippi** | Belinda + chippie: a carpenter | woman | `belli chippi` |
+| **Daivo Truggi** | Dave (day > dai) + truckie: a hauler | man | `daivo truggi` |
+| **Belli Sparki** | Belinda + sparky: a wire-man | woman | `belli sparki` |
+| **Kaidi of the Survo** | Kate (t > d between vowels) + the Survey family | noble, woman | `kaidi of the survo` |
+| **Dommi of the Libbo** | Dominique + the Library family | noble, woman | `dommi of the libbo` |
 
 #### The Monks of History (the Historians' English; `historians`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Sister Anna of Longsong** | Anna Komnene + the mother house | woman |
-| **Sister Murasaki of Keepwell** | a chronicler of a court + the field house | woman |
-| **Sister Anna of Keepwell** | Anna Komnene + the field house | woman |
-| **Brother Bede of Longsong** | name in religion: a chronicler of the Ancient record + the mother house | man |
-| **Brother Bede of Keepwell** | name in religion: a chronicler of the Ancient record + the field house | man |
-| **Brother Gibbon of Longsong** | a historian + the mother house | man |
-| **Sister Pepys of the Dalab chapter** | a diarist + a chapterhouse | woman |
-| **Sar Sister Pepys of Keepwell** | a diarist + the field house | oidong, woman |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Sister Anna of Longsong** | Anna Komnene + the mother house | woman | `sister anna of longsong` |
+| **Sister Murasaki of Keepwell** | a chronicler of a court + the field house | woman | `sister murasaki of keepwell` |
+| **Sister Anna of Keepwell** | Anna Komnene + the field house | woman | `sister anna of keepwell` |
+| **Brother Bede of Longsong** | name in religion: a chronicler of the Ancient record + the mother house | man | `brother bede of longsong` |
+| **Brother Bede of Keepwell** | name in religion: a chronicler of the Ancient record + the field house | man | `brother bede of keepwell` |
+| **Brother Gibbon of Longsong** | a historian + the mother house | man | `brother gibbon of longsong` |
+| **Sister Pepys of the Dalab chapter** | a diarist + a chapterhouse | woman | `sister pepys of the dalab chapter` |
+| **Sar Sister Pepys of Keepwell** | a diarist + the field house | oidong, woman | `sar sister pepys of keepwell` |
 
 #### Dalab (Dalab (high and low); `dalab`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Piita Damoundman** | Peter (-er > -a) + the mound-man | man |
-| **Mai Damoundman** | May + the mound-man | woman |
-| **Oliba Damoundman** | Oliver + the mound-man | man |
-| **Grees Damoundman** | Grace + the mound-man | woman |
-| **Esta Dagaad** | Esther + the guard | woman |
-| **Priest Daniel Marsh** | of the priest caste + a staff name | priest, man |
-| **Genepriest Helen Ashdown** | of the Halls of Reformation + a staff name | priest, woman |
-| **Batch Tri-Tu** | three + two | giant, man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Piita Damoundman** | Peter (-er > -a) + the mound-man | man | `piita damoundman` |
+| **Mai Damoundman** | May + the mound-man | woman | `mai damoundman` |
+| **Oliba Damoundman** | Oliver + the mound-man | man | `oliba damoundman` |
+| **Grees Damoundman** | Grace + the mound-man | woman | `grees damoundman` |
+| **Esta Dagaad** | Esther + the guard | woman | `esta dagaad` |
+| **Priest Daniel Marsh** | of the priest caste + a staff name | priest, man | `priest daniel marsh` |
+| **Genepriest Helen Ashdown** | of the Halls of Reformation + a staff name | priest, woman | `genepriest helen ashdown` |
+| **Batch Tri-Tu** | three + two | giant, man | `batch tritu` |
 
 #### The Zeijani of Dhelv (Zeijani; `zeijani`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Ṭānum-mēddu ṣinim Šingim** | the town + made + son (of) + father: the thing | man |
-| **Ḫūmum-gēbdu dāṭarum Lētum** | home + gave + daughter (of) + father: the light | woman |
-| **Dāqum-qīpdu dāṭarum Ṣṭārum** | the dark + kept + daughter (of) + father: the star | woman |
-| **Ṭānum-ḫiddu ṣinim Dāqum** | the town + hid (him / her) + son (of) + father: the dark | man |
-| **Dāqum-qīpdu dāṭarum Guldum** | the dark + kept + daughter (of) + father: gold | woman |
-| **Ṣunum-ṣēbdu dāṭarum Pērum** | the sun + saved + daughter (of) + father: the fire | woman |
-| **Šrūnum-ḫiddu dāṭarum Guldum** | the Throne + hid (him / her) + daughter (of) + father: gold | woman |
-| **Šrūnum-qīpdu dāṭarum Šingim** | the Throne + kept + daughter (of) + father: the thing | woman |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Tānum-mēddu sinim Shingim**<br>page: Ṭānum-mēddu ṣinim Šingim | the town + made + son (of) + father: the thing | man | `tanummeddu sinim shingim` |
+| **Khūmum-gēbdu dātarum Lētum**<br>page: Ḫūmum-gēbdu dāṭarum Lētum | home + gave + daughter (of) + father: the light | woman | `khumumgebdu datarum letum` |
+| **Dāqum-qīpdu dātarum Stārum**<br>page: Dāqum-qīpdu dāṭarum Ṣṭārum | the dark + kept + daughter (of) + father: the star | woman | `daqumqipdu datarum starum` |
+| **Tānum-khiddu sinim Dāqum**<br>page: Ṭānum-ḫiddu ṣinim Dāqum | the town + hid (him / her) + son (of) + father: the dark | man | `tanumkhiddu sinim daqum` |
+| **Dāqum-qīpdu dātarum Guldum**<br>page: Dāqum-qīpdu dāṭarum Guldum | the dark + kept + daughter (of) + father: gold | woman | `daqumqipdu datarum guldum` |
+| **Sunum-sēbdu dātarum Pērum**<br>page: Ṣunum-ṣēbdu dāṭarum Pērum | the sun + saved + daughter (of) + father: the fire | woman | `sunumsebdu datarum perum` |
+| **Shrūnum-khiddu dātarum Guldum**<br>page: Šrūnum-ḫiddu dāṭarum Guldum | the Throne + hid (him / her) + daughter (of) + father: gold | woman | `shrunumkhiddu datarum guldum` |
+| **Shrūnum-qīpdu dātarum Shingim**<br>page: Šrūnum-qīpdu dāṭarum Šingim | the Throne + kept + daughter (of) + father: the thing | woman | `shrunumqipdu datarum shingim` |
 
 #### The ash nomads (Andarū) (ash nomad; `ashnomads`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Andaru-sēbdu sini Tānu** | the wanderer + saved + son (of) + father: the town | man |
-| **Dāku-māktu dātaru Tānu** | the dark + walked (w > m) + daughter (of) + father: the town | woman |
-| **Māru-gēbdu dātaru Sunu** | war (w > m) + gave + daughter (of) + father: the sun (Zeijani ṣunum, the -m lost) | woman |
-| **Tānu-gēbdu sini Šrūnu** | the town + gave + son (of) + father: the Throne | man |
-| **Pēru-kīpdu sini Sunu** | the fire + kept + son (of) + father: the sun (Zeijani ṣunum, the -m lost) | man |
-| **Pēru-māktu dātaru Dāku** | the fire + walked (w > m) + daughter (of) + father: the dark | woman |
-| **Ḫūmu-ḫiddu** | home + hid | man |
-| **Stāru-māktu** | the star + walked (w > m) | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Andaru-sēbdu sini Tānu** | the wanderer + saved + son (of) + father: the town | man | `andarusebdu sini tanu` |
+| **Dāku-māktu dātaru Tānu** | the dark + walked (w > m) + daughter (of) + father: the town | woman | `dakumaktu dataru tanu` |
+| **Māru-gēbdu dātaru Sunu** | war (w > m) + gave + daughter (of) + father: the sun (Zeijani ṣunum, the -m lost) | woman | `marugebdu dataru sunu` |
+| **Tānu-gēbdu sini Shrūnu**<br>page: Tānu-gēbdu sini Šrūnu | the town + gave + son (of) + father: the Throne | man | `tanugebdu sini shrunu` |
+| **Pēru-kīpdu sini Sunu** | the fire + kept + son (of) + father: the sun (Zeijani ṣunum, the -m lost) | man | `perukipdu sini sunu` |
+| **Pēru-māktu dātaru Dāku** | the fire + walked (w > m) + daughter (of) + father: the dark | woman | `perumaktu dataru daku` |
+| **Khūmu-khiddu**<br>page: Ḫūmu-ḫiddu | home + hid | man | `khumukhiddu` |
+| **Stāru-māktu** | the star + walked (w > m) | man | `starumaktu` |
 
 #### The desert nomads (Dasrī; `dasri`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Rūth dawṭar Ṣaymūn** | Ruth + daughter of + father: Simon | woman |
-| **Jarī ṣan Dāfid al-Kābtin** | Gary (g > j) + son of (English son; it sounds like ṣan, the sun) + father: David (v > f) + the captain | man |
-| **Ḥarī ṣan Dāfid** | Harry (h > ḥ) + son of (English son; it sounds like ṣan, the sun) + father: David (v > f) | man |
-| **Ḥarī ṣan Awin** | Harry (h > ḥ) + son of (English son; it sounds like ṣan, the sun) + father: Owen | man |
-| **Dāfid ṣan Thūmās al-Kābtin** | David (v > f) + son of (English son; it sounds like ṣan, the sun) + father: Thomas (th kept) + the captain | man |
-| **Fīra dawṭar Jarī** | Vera + daughter of + father: Gary (g > j) | woman |
-| **Ṣāra dawṭar Jarī aš-Šaydī** | Sarah + daughter of + father: Gary (g > j) + of Shade | woman |
-| **Ijrānṭ ṣan Awin** | Grant (a vowel before the cluster) + son of (English son; it sounds like ṣan, the sun) + father: Owen | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Rūth dawtar Saymūn**<br>page: Rūth dawṭar Ṣaymūn | Ruth + daughter of + father: Simon | woman | `ruth dawtar saymun` |
+| **Jarī san Dāfid al-Kābtin**<br>page: Jarī ṣan Dāfid al-Kābtin | Gary (g > j) + son of (English son; it sounds like ṣan, the sun) + father: David (v > f) + the captain | man | `jari san dafid alkabtin` |
+| **Harī san Dāfid**<br>page: Ḥarī ṣan Dāfid | Harry (h > ḥ) + son of (English son; it sounds like ṣan, the sun) + father: David (v > f) | man | `hari san dafid` |
+| **Harī san Awin**<br>page: Ḥarī ṣan Awin | Harry (h > ḥ) + son of (English son; it sounds like ṣan, the sun) + father: Owen | man | `hari san awin` |
+| **Dāfid san Thūmās al-Kābtin**<br>page: Dāfid ṣan Thūmās al-Kābtin | David (v > f) + son of (English son; it sounds like ṣan, the sun) + father: Thomas (th kept) + the captain | man | `dafid san thumas alkabtin` |
+| **Fīra dawtar Jarī**<br>page: Fīra dawṭar Jarī | Vera + daughter of + father: Gary (g > j) | woman | `fira dawtar jari` |
+| **Sāra dawtar Jarī ash-Shaydī**<br>page: Ṣāra dawṭar Jarī aš-Šaydī | Sarah + daughter of + father: Gary (g > j) + of Shade | woman | `sara dawtar jari ashshaydi` |
+| **Ijrānt san Awin**<br>page: Ijrānṭ ṣan Awin | Grant (a vowel before the cluster) + son of (English son; it sounds like ṣan, the sun) + father: Owen | man | `ijrant san awin` |
 
 #### The abyssal people (Ibisen) (Tabist; `tabist`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Tahelent tadawṭt Adabid** | Helen + daughter of (feminine t-...-t) + father: David (v > b) | woman |
-| **Tagrayst tadawṭt Afiṭar** | Grace + daughter of (feminine t-...-t) + father: Peter (masculine a-, p > f) | woman |
-| **Agari aṣan Aṭum** | Gary (g kept) + son of (masculine a-) + father: Tom | man |
-| **Tafiyunt tadawṭt Afawl** | Fiona + daughter of (feminine t-...-t) + father: Paul | woman |
-| **Tahelent tadawṭt Adabid** | Helen + daughter of (feminine t-...-t) + father: David (v > b) | woman |
-| **Tahuft tadawṭt Aṭum di Tašayt** | Hope (p > f) + daughter of (feminine t-...-t) + father: Tom + at Shade | woman |
-| **Adabid aṣan Agari** | David (v > b) + son of (masculine a-) + father: Gary (g kept) | man |
-| **Tamarit tadawṭt Awin** | Mary + daughter of (feminine t-...-t) + father: Owen | woman |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Tahelent tadawtt Adabid**<br>page: Tahelent tadawṭt Adabid | Helen + daughter of (feminine t-...-t) + father: David (v > b) | woman | `tahelent tadawtt adabid` |
+| **Tagrayst tadawtt Afitar**<br>page: Tagrayst tadawṭt Afiṭar | Grace + daughter of (feminine t-...-t) + father: Peter (masculine a-, p > f) | woman | `tagrayst tadawtt afitar` |
+| **Agari asan Atum**<br>page: Agari aṣan Aṭum | Gary (g kept) + son of (masculine a-) + father: Tom | man | `agari asan atum` |
+| **Tafiyunt tadawtt Afawl**<br>page: Tafiyunt tadawṭt Afawl | Fiona + daughter of (feminine t-...-t) + father: Paul | woman | `tafiyunt tadawtt afawl` |
+| **Tahelent tadawtt Adabid**<br>page: Tahelent tadawṭt Adabid | Helen + daughter of (feminine t-...-t) + father: David (v > b) | woman | `tahelent tadawtt adabid` |
+| **Tahuft tadawtt Atum di Tashayt**<br>page: Tahuft tadawṭt Aṭum di Tašayt | Hope (p > f) + daughter of (feminine t-...-t) + father: Tom + at Shade | woman | `tahuft tadawtt atum di tashayt` |
+| **Adabid asan Agari**<br>page: Adabid aṣan Agari | David (v > b) + son of (masculine a-) + father: Gary (g kept) | man | `adabid asan agari` |
+| **Tamarit tadawtt Awin**<br>page: Tamarit tadawṭt Awin | Mary + daughter of (feminine t-...-t) + father: Owen | woman | `tamarit tadawtt awin` |
 
 #### The Scyvoi (Borunsa) (Boruntun; `borunsa`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Fayırsıkayt Hopini** | fire + scythe + kopje + own, of (-nı / -ni, by harmony) |  |
-| **Sutonvilu Aşnı** | stone + willow + ash + own, of (-nı / -ni, by harmony) |  |
-| **Kip Fayırnı** | keep + fire + own, of (-nı / -ni, by harmony) |  |
-| **Goltvulf Hopini** | gold + wolf + kopje + own, of (-nı / -ni, by harmony) |  |
-| **Vilufilavır Sansunnı** | willow + flower + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  |
-| **Ayırnsıtar Sansunnı** | iron + star + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  |
-| **Kin Sıkayt Aşnı** | a war leader (king) + scythe + ash + own, of (-nı / -ni, by harmony) | chief,  |
-| **Şif Suton Fayırnı** | a headman Voth appoints (shiv) + stone + fire + own, of (-nı / -ni, by harmony) | headman,  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Fajyrsykajt Hopini**<br>page: Fayırsıkayt Hopini | fire + scythe + kopje + own, of (-nı / -ni, by harmony) |  | `fajyrsykajt hopini` |
+| **Sutonvilu Ashny**<br>page: Sutonvilu Aşnı | stone + willow + ash + own, of (-nı / -ni, by harmony) |  | `sutonvilu ashny` |
+| **Kip Fajyrny**<br>page: Kip Fayırnı | keep + fire + own, of (-nı / -ni, by harmony) |  | `kip fajyrny` |
+| **Goltvulf Hopini** | gold + wolf + kopje + own, of (-nı / -ni, by harmony) |  | `goltvulf hopini` |
+| **Vilufilavyr Sansunny**<br>page: Vilufilavır Sansunnı | willow + flower + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `vilufilavyr sansunny` |
+| **Ajyrnsytar Sansunny**<br>page: Ayırnsıtar Sansunnı | iron + star + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `ajyrnsytar sansunny` |
+| **Kin Sykajt Ashny**<br>page: Kin Sıkayt Aşnı | a war leader (king) + scythe + ash + own, of (-nı / -ni, by harmony) | chief,  | `kin sykajt ashny` |
+| **Shif Suton Fajyrny**<br>page: Şif Suton Fayırnı | a headman Voth appoints (shiv) + stone + fire + own, of (-nı / -ni, by harmony) | headman,  | `shif suton fajyrny` |
 
 #### Jimjam (Jamṭōkku; `jimjam`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Kēṭṭu Ṭuvelvu Ṭyūsḍē** | Kate + 12 + Tuesday | woman |
-| **Gerēsu Ṭū Ṭyūsḍē** | Grace + 2 + Tuesday | woman |
-| **Viliyam Fōr Manḍē** | William (w > v) + 4 + Monday | man |
-| **Jān Van Ṭyūsḍē** | John + 1 + Tuesday | man |
-| **Ānu Ṭuvelvu Firaiḍē** | Ann + 12 + Friday | woman |
-| **Jān Tirī Manḍē** | John + 3 + Monday | man |
-| **Jān Siksu Sa'arḍē** | John + 6 + Saturday | man |
-| **Robarṭṭu Ṭū Ṭyūsḍē** | Robert (final stop doubled + u) + 2 + Tuesday | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Ix Litz'i Faivu Firaidē**<br>page: Ix Litz'i Faivu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Lizzie (z > tz') + 5 + Friday | woman | `ix litzi faivu firaide` |
+| **Ix Mēri Siksu Firaidē**<br>page: Ix Mēri Siksu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Mary + 6 + Friday | woman | `ix meri siksu firaide` |
+| **Ah Biraiyan Thirī Sa'ardē**<br>page: Ah Biraiyan Tirī Sa'arḍē | he: the man's mark before his name (proposed) + Brian + 3 + Saturday | man | `ah biraiyan thiri saarde` |
+| **Ah Robarttu Faivu Tyūsdē**<br>page: Ah Robarṭṭu Faivu Ṭyūsḍē | he: the man's mark before his name (proposed) + Robert (final stop doubled + u) + 5 + Tuesday | man | `ah robarttu faivu tyusde` |
+| **Ix Litz'i Ten Mandē**<br>page: Ix Litz'i Ṭen Manḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Lizzie (z > tz') + 10 + Monday | woman | `ix litzi ten mande` |
+| **Ah Thirī Mandē Filintu-Ai**<br>page: Ah Tirī Manḍē Filinṭu-Ai | he: the man's mark before his name (proposed) + 3 + Monday + flint + eye | noble, man | `ah thiri mande filintuai` |
+| **Ah Siksu Sa'ardē Sumōkku-Tūtthu**<br>page: Ah Siksu Sa'arḍē Sumōkku-Ṭūttu | he: the man's mark before his name (proposed) + 6 + Saturday + smoke + tooth | noble, man | `ah siksu saarde sumokkututthu` |
+| **Ah Robarttu Faivu Mandē kauntavan**<br>page: Ah Robarṭṭu Faivu Manḍē kaunṭavan | he: the man's mark before his name (proposed) + Robert (final stop doubled + u) + 5 + Monday + count-man: a day-keeper (canon) | daykeeper, man | `ah robarttu faivu mande kauntavan` |
 
 #### Korona: names in the Hum (Hām; `hum`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Len** | rain |  |
-| **Té-tā** | tepui; table + star |  |
-| **Kǒ-káu** | gold + cloud |  |
-| **Kāi-wǒ** | sky + water |  |
-| **Sān-lǒ** | sun + road |  |
-| **Té-wǒ** | tepui; table + water |  |
-| **Sān-sōn** | sun + song |  |
-| **Sōn-sān** | song + sun |  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Len** | rain |  | `len` |
+| **Té-tā** | tepui; table + star |  | `teta` |
+| **Kǒ-káu** | gold + cloud |  | `kokau` |
+| **Kāi-wǒ** | sky + water |  | `kaiwo` |
+| **Sān-lǒ** | sun + road |  | `sanlo` |
+| **Té-wǒ** | tepui; table + water |  | `tewo` |
+| **Sān-sōn** | sun + song |  | `sanson` |
+| **Sōn-sān** | song + sun |  | `sonsan` |
 
 #### The Tungangs (Tungang; `tungang`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Uan Fiksa o Loj Fower** | Owen (long o > ua) + fixer + of Lodge Four (Ledge) | man |
-| **Ruaz o Loj Sicks** | Rose + of Lodge Six | woman |
-| **Ruaz o Loj Fower** | Rose + of Lodge Four (Ledge) | woman |
-| **Uan o Loj Sicks** | Owen (long o > ua) + of Lodge Six | man |
-| **Berry o Loj Thurty-Wun** | Betty + of Lodge Thirty-One | woman |
-| **Jua o Loj Thurty-Wun** | Joe + of Lodge Thirty-One | man |
-| **Ruaz o Loj Twenny** | Rose + of Lodge Twenty | woman |
-| **Arry o Loj Fower** | Harry (h lost) + of Lodge Four (Ledge) | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Uan Fiksa o Loj Fower** | Owen (long o > ua) + fixer + of Lodge Four (Ledge) | man | `uan fiksa o loj fower` |
+| **Ruaz o Loj Sicks** | Rose + of Lodge Six | woman | `ruaz o loj sicks` |
+| **Ruaz o Loj Fower** | Rose + of Lodge Four (Ledge) | woman | `ruaz o loj fower` |
+| **Uan o Loj Sicks** | Owen (long o > ua) + of Lodge Six | man | `uan o loj sicks` |
+| **Berry o Loj Thurty-Wun** | Betty + of Lodge Thirty-One | woman | `berry o loj thurtywun` |
+| **Jua o Loj Thurty-Wun** | Joe + of Lodge Thirty-One | man | `jua o loj thurtywun` |
+| **Ruaz o Loj Twenny** | Rose + of Lodge Twenty | woman | `ruaz o loj twenny` |
+| **Arry o Loj Fower** | Harry (h lost) + of Lodge Four (Ledge) | man | `arry o loj fower` |
 
-#### The Fellgangs and the Travellers (Fell speech; `fellgang`)
+#### The Fellgangs and the Travellers (Fell speech (+ Kimr loans); `fellgang`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Nell o' Peer's** | Nellie + of (the father's: Northern 'Ellen o' Jack's') + father: Peter (fell: the -a fallen too) + 's | woman |
-| **Juan Drova** | Joan + the drovers | woman |
-| **Beth Fowla** | Beth + the Fowlers (canon) | woman |
-| **Arr Fowla** | Harry + the Fowlers (canon) | man |
-| **Arow Passkeepa** | Harold (gowd > gow) + the pass-keepers | man |
-| **Jak o' Wil's** | Jack + of (the father's: Northern 'Ellen o' Jack's') + father: Will + 's | man |
-| **Mag Nart** | Maggie + tarn, backwards | traveller, woman |
-| **Wil Keb** | Will + beck, backwards | traveller, man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Nell o' Peer's** | Nellie + of (the father's: Northern 'Ellen o' Jack's') + father: Peter (fell: the -a fallen too) + 's | woman | `nell o peers` |
+| **Juan Drova** | Joan + the drovers | woman | `juan drova` |
+| **Ros Fowla** | rose (Kimr) + the Fowlers (canon) | woman | `ros fowla` |
+| **Arr Kradz** | Harry + the Kradz: dark said backwards (canon) | traveller, man | `arr kradz` |
+| **Fern Fam Rainu** | fern (Kimr Ffern, the ff plain in fell mouths) + mammoth-long: Kimr Famth, the end fallen + the charge: Kimr Rainw | raider, man | `fern fam rainu` |
+| **Jak Fer** | Jack + bold, and greedy: Kimr Fer | raider, man | `jak fer` |
+| **Mag Thair** | Maggie + wolf-true: Kimr Ddair, dd as th | raider, woman | `mag thair` |
+| **Irra Uan Rainu** | a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Owen + the charge: Kimr Rainw | hero, man | `irra uan rainu` |
 
 #### The Glaziers of Opal Valley (Glazier speech; `glaziers`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Arṭhā Pīrā-ab** | Arthur + father: Peter (Tungang Peera, said Xanadui) + of (the father) | man |
-| **Ruāj Āroḍ-ab** | Rose (Ruaz, z > j) + father: Harold (Arowd) + of (the father) | woman |
-| **Uã Arṭhā-ab** | Owen (Uan, the final n nasal) + father: Arthur + of (the father) | man |
-| **Ruāj Uã-ab Lampā** | Rose (Ruaz, z > j) + father: Owen (Uan, the final n nasal) + of (the father) + lamp-man | woman |
-| **Ḍijī Pīrā-ab** | Edie + father: Peter (Tungang Peera, said Xanadui) + of (the father) | woman |
-| **Nelī Arṭhā-ab** | Nellie + father: Arthur + of (the father) | woman |
-| **Āroḍ Pīrā-ab Lampā** | Harold (Arowd) + father: Peter (Tungang Peera, said Xanadui) + of (the father) + lamp-man | man |
-| **Ḍijī Āroḍ-ab** | Edie + father: Harold (Arowd) + of (the father) | woman |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Arthā Pīrā-ab**<br>page: Arṭhā Pīrā-ab | Arthur + father: Peter (Tungang Peera, said Xanadui) + of (the father) | man | `artha piraab` |
+| **Ruāj Ārod-ab**<br>page: Ruāj Āroḍ-ab | Rose (Ruaz, z > j) + father: Harold (Arowd) + of (the father) | woman | `ruaj arodab` |
+| **Uã Arthā-ab**<br>page: Uã Arṭhā-ab | Owen (Uan, the final n nasal) + father: Arthur + of (the father) | man | `ua arthaab` |
+| **Ruāj Uã-ab Lampā** | Rose (Ruaz, z > j) + father: Owen (Uan, the final n nasal) + of (the father) + lamp-man | woman | `ruaj uaab lampa` |
+| **Dijī Pīrā-ab**<br>page: Ḍijī Pīrā-ab | Edie + father: Peter (Tungang Peera, said Xanadui) + of (the father) | woman | `diji piraab` |
+| **Nelī Arthā-ab**<br>page: Nelī Arṭhā-ab | Nellie + father: Arthur + of (the father) | woman | `neli arthaab` |
+| **Ārod Pīrā-ab Lampā**<br>page: Āroḍ Pīrā-ab Lampā | Harold (Arowd) + father: Peter (Tungang Peera, said Xanadui) + of (the father) + lamp-man | man | `arod piraab lampa` |
+| **Dijī Ārod-ab**<br>page: Ḍijī Āroḍ-ab | Edie + father: Harold (Arowd) + of (the father) | woman | `diji arodab` |
 
 #### The Khaayken (the Yetis) (Khaayken; `khaayken`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Aays Paayarkan** | ice + the Fire (clan) + of (-kan / -ken, by harmony) |  |
-| **Boor-lheek Ïstoonkan** | war + lake + the Stone (clan) + of (-kan / -ken, by harmony) |  |
-| **Ruut-aays Lheekken** | root + ice + the Lake (clan) + of (-kan / -ken, by harmony) |  |
-| **Muuŋ-biiŋ Lheekken** | moon + wind + the Lake (clan) + of (-kan / -ken, by harmony) |  |
-| **Muuŋ Beerken** | moon + the Bear (clan) + of (-kan / -ken, by harmony) |  |
-| **Lheek Ïstoonkan** | lake + the Stone (clan) + of (-kan / -ken, by harmony) |  |
-| **Ïstoon Lheekken** | stone + the Lake (clan) + of (-kan / -ken, by harmony) |  |
-| **Khaay Chiip Ïstoon Lheekken** | High Chief (canon) + stone + the Lake (clan) + of (-kan / -ken, by harmony) | chief,  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Aays Paayarkan** | ice + the Fire (clan) + of (-kan / -ken, by harmony) |  | `aays paayarkan` |
+| **Boor-lheek Ïstoonkan** | war + lake + the Stone (clan) + of (-kan / -ken, by harmony) |  | `boorlheek istoonkan` |
+| **Ruut-aays Lheekken** | root + ice + the Lake (clan) + of (-kan / -ken, by harmony) |  | `ruutaays lheekken` |
+| **Muung-biing Lheekken**<br>page: Muuŋ-biiŋ Lheekken | moon + wind + the Lake (clan) + of (-kan / -ken, by harmony) |  | `muungbiing lheekken` |
+| **Muung Beerken**<br>page: Muuŋ Beerken | moon + the Bear (clan) + of (-kan / -ken, by harmony) |  | `muung beerken` |
+| **Lheek Ïstoonkan** | lake + the Stone (clan) + of (-kan / -ken, by harmony) |  | `lheek istoonkan` |
+| **Ïstoon Lheekken** | stone + the Lake (clan) + of (-kan / -ken, by harmony) |  | `istoon lheekken` |
+| **Khaay Chiip Ïstoon Lheekken** | High Chief (canon) + stone + the Lake (clan) + of (-kan / -ken, by harmony) | chief,  | `khaay chiip istoon lheekken` |
 
 #### The Talovolci (and a Vrivolcos) (Talovolci; `talovolci`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Cloda** | cloud + -a: a woman | woman |
-| **Virorixa** | fire + queen | woman |
-| **Spirlostarrorix sunos Starros** | spiral + star + king (from right): a man + son (of) + father: star | man |
-| **Lixtorixa** | light + queen | woman |
-| **Ixa** | high + -a: a woman | woman |
-| **Lixtorix** | light + king (from right): a man | man |
-| **Spirlorix** | spiral + king (from right): a man | man |
-| **Piita Starra** | Peter (Dalab low) + star + -a: a woman | vrivolci, woman |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Cloda** | cloud + -a: a woman | woman | `cloda` |
+| **Virorixa** | fire + queen | woman | `virorixa` |
+| **Spirlostarrorix sunos Starros** | spiral + star + king (from right): a man + son (of) + father: star | man | `spirlostarrorix sunos starros` |
+| **Lixtorixa** | light + queen | woman | `lixtorixa` |
+| **Ixa** | high + -a: a woman | woman | `ixa` |
+| **Lixtorix** | light + king (from right): a man | man | `lixtorix` |
+| **Spirlorix** | spiral + king (from right): a man | man | `spirlorix` |
+| **Piita Starra** | Peter (Dalab low) + star + -a: a woman | vrivolci, woman | `piita starra` |
 
 #### The Eternal State (Eternian (Mã-wè); `eternian`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Gĩ Ta-sèu** | Green + star-sail |  |
-| **Wu Gou-wò** | Wood + gold-water |  |
-| **Mò Sĩ-sõ** | Moore + sing-song: a song |  |
-| **Yõ Dè-sõ** | Young + day-sun |  |
-| **Wa Wèu-dè** | White + well-day |  |
-| **Mò Wèu-dè** | Moore + well-day |  |
-| **Bã Bè-gu** | Brown + bread-good |  |
-| **Lumino Adrian Vance** | the Luminous (the court title) + an Ancient name, unworn: the Heirs speak English | heir,  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Mò Lise** | Moore + Elizabeth (the syllable before the stress lost) | woman | `mo lise` |
+| **Brã Zõ** | Brown + Joan | woman | `bra zo` |
+| **Yõ Ròze** | Young + Rose | woman | `yo roze` |
+| **Kĩ Lise** | King + Elizabeth (the syllable before the stress lost) | woman | `ki lise` |
+| **Kate Hèle** | Carter + Helen | woman | `kate hele` |
+| **Bèke Zõ** | Baker + Joan | woman | `beke zo` |
+| **Wòke Mère** | Walker + Mary | woman | `woke mere` |
+| **Lumino Adrian Vance** | the Luminous (the court title) + an Ancient name, unworn: the Heirs speak English | heir, man | `lumino adrian vance` |
 
 #### Farside (Farside; `farside`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Qĩ Cu-wè** | King (k > the palatal click q) + true-way |  |
-| **Li Sèu-qõ** | Lee + sail-comes |  |
-| **Wu Ɗè-sõ** | Wood + day-sun |  |
-| **Li Sèu-qõ** | Lee + sail-comes |  |
-| **Li Sèu-qõ** | Lee + sail-comes |  |
-| **Cè Gu-ca** | Taylor (t > the dental click c) + good-star |  |
-| **Li Cu-wè** | Lee + true-way |  |
-| **Qĩ Cu-wè** | King (k > the palatal click q) + true-way |  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Grĩ Lise** | Green + Elizabeth | woman | `gri lise` |
+| **Wòqe Lise** | Walker + Elizabeth | woman | `woqe lise` |
+| **Li Ède** | Lee + Edward | man | `li ede` |
+| **Wòqe Hèle** | Walker + Helen | woman | `woqe hele` |
+| **Qace Robe** | Carter + Robert | man | `qace robe` |
+| **Wu Hèle** | Wood + Helen | woman | `wu hele` |
+| **Hòu Dane**<br>page: Hòu Ɗane | Hall + Daniel (d drawn inward) | man | `hou dane` |
+| **Hòu Pice** | Hall + Peter | man | `hou pice` |
 
 #### The Yusar (Yusar avoidance speech; `yusar`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Sonjack Smithblack** | Jackson, the halves swapped + Blacksmith | man |
-| **Linfrank Brookhol** | Franklin + Holbrook | man |
-| **Rosemaria Hillgreen** | Mariarose + Greenhill | woman |
-| **Bethliza Woodholly** | Elizabeth + Hollywood | woman |
-| **Pherchristo Woodholly** | Christopher + Hollywood | man |
-| **Annemary Brookhol** | Maryanne + Holbrook | woman |
-| **Bethliza Woodholly of Henge** | Elizabeth + Hollywood + the segment that speaks through the nose | woman |
-| **Pherchristo Woodholly** | Christopher + Hollywood | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Pach** | Patch, a nickname |  | `pach` |
+| **Aulnai (Linkar Brukhol)** | night owl > owlnight, worn + Caroline > Linecaro, worn + Holbrook > Brookhol |  | `aulnai linkar brukhol` |
+| **Walfa Watbrij** | firewall > wallfire, worn + Bridgewater > Waterbridge, worn |  | `walfa watbrij` |
+| **Pach Filsum** | Patch, a nickname + Summerfield > Fieldsummer, worn |  | `pach filsum` |
+| **Yusup (Anmer Wudhol)** | superuser > usersuper, worn: the name the Yusar took for themselves + Maryanne > Annemary, worn + Hollywood > Woodholly, worn |  | `yusup anmer wudhol` |
+| **Bodki Smitblak** | keyboard > boardkey, worn + Blacksmith > Smithblack, worn |  | `bodki smitblak` |
+| **Ziro Wudhol** | Zero, a nickname + Hollywood > Woodholly, worn |  | `ziro wudhol` |
+| **Kihot (Betliz Wudhol)** | hotkey > keyhot + Elizabeth > Bethliza, worn + Hollywood > Woodholly, worn |  | `kihot betliz wudhol` |
 
 #### The Hayrant (Hayrant (Utari-Kuran); `hayrant`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Hay-timpar Kep-kuran** | high + timber + Kep-Kotan + clan |  |
-| **Timpar-hueru Cink-kuran** | timber + whale + Cink-Kotan + clan |  |
-| **Terenca-korut Cink-kuran** | stranger + gold + Cink-Kotan + clan |  |
-| **Hueru-sutar Timpar-kuran** | whale + star + timber + clan |  |
-| **Kanopi-hueru Sheritu-kuran** | canopy (the lost arcology) + whale + Sheritu + clan |  |
-| **Paip Timpar-kuran** | five + timber + clan |  |
-| **Terenca Kep-kuran** | stranger + Kep-Kotan + clan |  |
-| **Sip-hom Timpar-kuran** | ship + home + timber + clan |  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Hay-timpar Kep-kuran** | high + timber + Kep-Kotan + clan |  | `haytimpar kepkuran` |
+| **Timpar-hueru Cink-kuran** | timber + whale + Cink-Kotan + clan |  | `timparhueru cinkkuran` |
+| **Terenca-korut Cink-kuran** | stranger + gold + Cink-Kotan + clan |  | `terencakorut cinkkuran` |
+| **Hueru-sutar Timpar-kuran** | whale + star + timber + clan |  | `huerusutar timparkuran` |
+| **Kanopi-hueru Sheritu-kuran** | canopy (the lost arcology) + whale + Sheritu + clan |  | `kanopihueru sheritukuran` |
+| **Paip Timpar-kuran** | five + timber + clan |  | `paip timparkuran` |
+| **Terenca Kep-kuran** | stranger + Kep-Kotan + clan |  | `terenca kepkuran` |
+| **Sip-hom Timpar-kuran** | ship + home + timber + clan |  | `siphom timparkuran` |
 
 #### The northern traders (Matok) (Matok; `matok`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Liman Roda** | Lee (capital Li + man) + Road | woman |
-| **Gudu Golda** | good + Gold | woman |
-| **Viliamu Machu** | William (Jamṭōkku, the length worn) + the Price | man |
-| **Viliamu Toku** | William (Jamṭōkku, the length worn) + the Talker: a bargainer | man |
-| **Wudu Toku** | Wood (capital Wu, a vowel after it) + the Talker: a bargainer | man |
-| **Wudu Roda** | Wood (capital Wu, a vowel after it) + Road | man |
-| **Viliamu Pepa** | William (Jamṭōkku, the length worn) + Paper: a permit-man | man |
-| **Viliamu Raida** | William (Jamṭōkku, the length worn) + the Raider | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Liman Roda** | Lee (capital Li + man) + Road | woman | `liman roda` |
+| **Gudu Golda** | good + Gold | woman | `gudu golda` |
+| **Viliamu Machu** | William (Jamṭōkku, the length worn) + the Price | man | `viliamu machu` |
+| **Viliamu Toku** | William (Jamṭōkku, the length worn) + the Talker: a bargainer | man | `viliamu toku` |
+| **Wudu Toku** | Wood (capital Wu, a vowel after it) + the Talker: a bargainer | man | `wudu toku` |
+| **Wudu Roda** | Wood (capital Wu, a vowel after it) + Road | man | `wudu roda` |
+| **Viliamu Pepa** | William (Jamṭōkku, the length worn) + Paper: a permit-man | man | `viliamu pepa` |
+| **Viliamu Raida** | William (Jamṭōkku, the length worn) + the Raider | man | `viliamu raida` |
 
 #### The Shumari (Shumari; `shumari`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Suṭōnun Āšaru-ra** | stone (house) + Arthur (th > š) + Hearth-Caste (from lot / folk) | man |
-| **Pāyaru Gurēsu-ra** | fire (house) + Grace + Hearth-Caste (from lot / folk) | woman |
-| **Širubun Ṣaimon-ra** | silver (house) + Simon + Hearth-Caste (from lot / folk) | man |
-| **Gēdu-šu Ṣaimon** | a Giant (Free Giant) + Sword-Caste (from sir) + Simon | sword, man |
-| **Gurudun Mēri-šu** | gold (house) + Mary + Sword-Caste (from sir) | sword, woman |
-| **Robātu-ko** | Robert + Ordeal-Cadet (from kid) | cadet, man |
-| **Šomassu-ko** | Thomas (geminate ss) + Ordeal-Cadet (from kid) | cadet, man |
-| **Āšaru-no** | Arthur (th > š) + Outlander (from none) | outsider, man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Sutōnun Āsharu-ra**<br>page: Suṭōnun Āšaru-ra | stone (house) + Arthur (th > š) + Hearth-Caste (from lot / folk) | man | `sutonun asharura` |
+| **Pāyaru Gurēsu-ra** | fire (house) + Grace + Hearth-Caste (from lot / folk) | woman | `payaru guresura` |
+| **Shirubun Saimon-ra**<br>page: Širubun Ṣaimon-ra | silver (house) + Simon + Hearth-Caste (from lot / folk) | man | `shirubun saimonra` |
+| **Gēdu-shu Saimon**<br>page: Gēdu-šu Ṣaimon | a Giant (Free Giant) + Sword-Caste (from sir) + Simon | sword, man | `gedushu saimon` |
+| **Gurudun Mēri-shu**<br>page: Gurudun Mēri-šu | gold (house) + Mary + Sword-Caste (from sir) | sword, woman | `gurudun merishu` |
+| **Robātu-ko** | Robert + Ordeal-Cadet (from kid) | cadet, man | `robatuko` |
+| **Shomassu-ko**<br>page: Šomassu-ko | Thomas (geminate ss) + Ordeal-Cadet (from kid) | cadet, man | `shomassuko` |
+| **Āsharu-no**<br>page: Āšaru-no | Arthur (th > š) + Outlander (from none) | outsider, man | `asharuno` |
 
 #### The Painted Men (Payntja-Tuka; `paintedmen`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Yanta-tuka Rrita-Kulipa-ngka** | hand + talk + at Red Cliff hold (canon) |  |
-| **Kurlta Rrita-Kulipa-ngka** | gold + at Red Cliff hold (canon) |  |
-| **Kulipa-tjarra Tjarlta-Liyka-ngka** | cliff + star + at Salt Lake (canon) |  |
-| **Winta Tjũna-Rringka-ngka** | wind + at the Stone Ring (canon) |  |
-| **Watjarra-payarra Tjarlta-Liyka-ngka** | water + fire + at Salt Lake (canon) |  |
-| **Pulata-tjarra Tjũna-Rringka-ngka** | blood + star + at the Stone Ring (canon) |  |
-| **Payarra-tuka Tjũna-Rringka-ngka** | fire + talk + at the Stone Ring (canon) |  |
-| **Tuka-tjun Tjũna-Rringka-ngka** | talk + sun + at the Stone Ring (canon) |  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Yanta-tuka Rrita-Kulipa-ngka** | hand + talk + at Red Cliff hold (canon) |  | `yantatuka rritakulipangka` |
+| **Kurlta Rrita-Kulipa-ngka** | gold + at Red Cliff hold (canon) |  | `kurlta rritakulipangka` |
+| **Kulipa-tjarra Tjarlta-Liyka-ngka** | cliff + star + at Salt Lake (canon) |  | `kulipatjarra tjarltaliykangka` |
+| **Winta Tjũna-Rringka-ngka** | wind + at the Stone Ring (canon) |  | `winta tjunarringkangka` |
+| **Watjarra-payarra Tjarlta-Liyka-ngka** | water + fire + at Salt Lake (canon) |  | `watjarrapayarra tjarltaliykangka` |
+| **Pulata-tjarra Tjũna-Rringka-ngka** | blood + star + at the Stone Ring (canon) |  | `pulatatjarra tjunarringkangka` |
+| **Payarra-tuka Tjũna-Rringka-ngka** | fire + talk + at the Stone Ring (canon) |  | `payarratuka tjunarringkangka` |
+| **Tuka-tjun Tjũna-Rringka-ngka** | talk + sun + at the Stone Ring (canon) |  | `tukatjun tjunarringkangka` |
 
 #### The Kimr (Kimr tog; `kimr`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Ffern Llan Mamth** | fern + clan + the Mammoth |  |
-| **Byrn Fwl Llan Krag** | burn + bull: a bull's strength + clan + Krag (a founding hero) |  |
-| **Ffern Lib Ddair Llan Krag** | fern + glyptodont: guarding + dire wolf: loyalty + clan + Krag (a founding hero) |  |
-| **Sdorm Ddair Llan Krag** | storm + dire wolf: loyalty + clan + Krag (a founding hero) |  |
-| **Darg Llan Mamth** | dark + clan + the Mammoth |  |
-| **Hyrd Llan Dair** | herd + clan + the Wolf |  |
-| **Ros Hawrog Rainw** | rose + the Aurochs: kingship + woolly rhino: the charge | king,  |
-| **Hirw Darg Rainw Fer** | hero: the dead, carried + dark + woolly rhino: the charge + bear: boldness | hero,  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Ffern Llan Mamth** | fern + clan + the Mammoth |  | `ffern llan mamth` |
+| **Byrn Fwl Llan Krag** | burn + bull: a bull's strength + clan + Krag (a founding hero) |  | `byrn fwl llan krag` |
+| **Ffern Lib Ddair Llan Krag** | fern + glyptodont: guarding + dire wolf: loyalty + clan + Krag (a founding hero) |  | `ffern lib ddair llan krag` |
+| **Sdorm Ddair Llan Krag** | storm + dire wolf: loyalty + clan + Krag (a founding hero) |  | `sdorm ddair llan krag` |
+| **Darg Llan Mamth** | dark + clan + the Mammoth |  | `darg llan mamth` |
+| **Hyrd Llan Dair** | herd + clan + the Wolf |  | `hyrd llan dair` |
+| **Ros Hawrog Rainw** | rose + the Aurochs: kingship + woolly rhino: the charge | king,  | `ros hawrog rainw` |
+| **Hirw Darg Rainw Fer** | hero: the dead, carried + dark + woolly rhino: the charge + bear: boldness | hero,  | `hirw darg rainw fer` |
 
-#### Low-Ria (thin rules) (Rīwa-Tōka (Low-Ria); `lowria`)
+#### Low-Ria (the Western Dynasty) (Rīwa-Tōka (Low-Ria); `lowria`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Bēła Kulāną Wīną** | Beth + clan (cl- broken, the n a nasal) + Wind | woman |
-| **Furąka Kulāną Wīną** | Frank (fr- broken, the n a nasal) + clan (cl- broken, the n a nasal) + Wind | man |
-| **Rōbata Kulāną Āmpala** | Robert + clan (cl- broken, the n a nasal) + Amber | man |
-| **Simą Kulāną Āmpala** | Simon + clan (cl- broken, the n a nasal) + Amber | man |
-| **Simą Kulāną Wīną** | Simon + clan (cl- broken, the n a nasal) + Wind | man |
-| **Fulōra Kulāną Bāda** | Flora (fl- broken) + clan (cl- broken, the n a nasal) + Bird | woman |
-| **Rūła Kulāną Bāda** | Ruth + clan (cl- broken, the n a nasal) + Bird | woman |
-| **Rūła Kulāną Wīną** | Ruth + clan (cl- broken, the n a nasal) + Wind | woman |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Pēgi Kulāną Wīną** | Peggy (High Kwēgi) + clan (cl- broken, the n a nasal) + Wind | woman | `pegi kulana wina` |
+| **Bili Kulāną Wīną** | Billy (High Gwili) + clan (cl- broken, the n a nasal) + Wind | man | `bili kulana wina` |
+| **Simą Kulāną Āmpala** | Simon (High Siwona) + clan (cl- broken, the n a nasal) + Amber | man | `sima kulana ampala` |
+| **Pōla Kulāną Āmpala** | Paul (High Kwōla) + clan (cl- broken, the n a nasal) + Amber | man | `pola kulana ampala` |
+| **Furąka Kulāną Wīną** | Frank (High Hwulanka) + clan (cl- broken, the n a nasal) + Wind | man | `furaka kulana wina` |
+| **Mēbala Kulāną Āmpala** | Mabel (High Wēgwala) + clan (cl- broken, the n a nasal) + Amber | woman | `mebala kulana ampala` |
+| **Rūlha Kulāną Sinēka**<br>page: Rūła Kulāną Sinēka | Ruth (High Lūhla) + clan (cl- broken, the n a nasal) + Serpent (the Uktena) | woman | `rulha kulana sineka` |
+| **Mīko Fulōra Kulāną Wīną** | high-king (canon) + Flora, fl- broken (High Hwalōla) + clan (cl- broken, the n a nasal) + Wind | noble, woman | `miko fulora kulana wina` |
 
-#### High-Ria (thin rules) (Līwa-Tōga (High-Ria); `highria`)
+#### High-Ria (the Eastern Dynasty) (Līwa-Tōga (High-Ria); `highria`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Kwīda Ani-Dīla** | Peter (p > kw, t > d, r > l) + the Deer people | man |
-| **Kwīda Ani-Wīnu** | Peter (p > kw, t > d, r > l) + the Wind people | man |
-| **Lōgwada Ani-Dīla** | Robert (r > l, b > gw) + the Deer people | man |
-| **Lōgwada Ani-Gwāda** | Robert (r > l, b > gw) + the Bird people | man |
-| **Gwedi Ani-Gwāda** | Betty + the Bird people | woman |
-| **Dāniyel Ani-Dīla** | Daniel + the Deer people | man |
-| **Dōda Ani-Gwāda** | Todd + the Bird people | man |
-| **Kwōl Ani-Gwāda** | Paul + the Bird people | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Kwīda Ani-Sinēka** | Peter: p > kw, t > d (Low Pīta) + the Serpent people | man | `kwida anisineka` |
+| **Lōgwada Ani-Gwēla** | Robert: r > l, b > gw (Low Rōbata) + the Bear people (Low Bēra) | man | `logwada anigwela` |
+| **Lōgwada Ani-Gwāda** | Robert: r > l, b > gw (Low Rōbata) + the Bird people (Low Bāda) | man | `logwada anigwada` |
+| **Lōgwada Ani-Gwāda** | Robert: r > l, b > gw (Low Rōbata) + the Bird people (Low Bāda) | man | `logwada anigwada` |
+| **Kwēgi Ani-Dīla** | Peggy (Low Pēgi) + the Deer people (Low Dīra) | woman | `kwegi anidila` |
+| **Tōwa Ani-Gwāda** | Tom (Low Tōma) + the Bird people (Low Bāda) | man | `towa anigwada` |
+| **Kwōla Ani-Gwēla** | Paul (Low Pōla) + the Bear people (Low Bēra) | man | `kwola anigwela` |
+| **Wīko Gwili Ani-Gwāda** | high-king (Low Mīko, m > w) + Billy (Low Bili) + the Bird people (Low Bāda) | noble, man | `wiko gwili anigwada` |
 
-#### Külaneva (thin rules) (Külaneva-keel; `kulaneva`)
+#### Külaneva (Arc Head and the zealous Ikki) (Külaneva-keel; `kulaneva`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Roosi Mustajõgi** | Rose + black river | woman |
-| **Kaija Helmekoski** | Kate + bead rapids | woman |
-| **Roopert Helmekoski** | Robert + bead rapids | man |
-| **Maari Mustajõgi** | Mary + black river | woman |
-| **Viljo Sitoona** | William + stone (Rian loan) | man |
-| **Tuumas Ujulinna** | Thomas + floating town | man |
-| **Helmi Sitoona** | Helen + stone (Rian loan) | woman |
-| **Hanno Mustajõgi** | Henry + black river | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Heleena Toonila** | Helena + stone + land: a farmstead house name, -la / -lä by harmony | woman | `heleena toonila` |
+| **Liisu Hillilä** | Lizzie + hill + land: a farmstead house name, -la / -lä by harmony | woman | `liisu hillila` |
+| **Markku Hillilä** | Mark (the final k doubled + u) + hill + land: a farmstead house name, -la / -lä by harmony | man | `markku hillila` |
+| **Reesi Toonila** | Grace (gr- > r) + stone + land: a farmstead house name, -la / -lä by harmony | woman | `reesi toonila` |
+| **Ranki Piiltilä of the Suurgild** | Frank (fr- > r) + field (f > p) + land: a farmstead house name, -la / -lä by harmony + a syndicate house of Arc Head (canon Suurgild) | merchant, man | `ranki piiltila of the suurgild` |
+| **Tuomas Rissilä of the Suurgild** | Thomas (long o > uo) + bridge + land: a farmstead house name, -la / -lä by harmony + a syndicate house of Arc Head (canon Suurgild) | merchant, man | `tuomas rissila of the suurgild` |
+| **Mersi Piiltilä** | Mercy + field (f > p) + land: a farmstead house name, -la / -lä by harmony | zealot, woman | `mersi piiltila` |
+| **Truuti Toonila** | Truth (tr- > t, th > t, + i) + stone + land: a farmstead house name, -la / -lä by harmony | zealot, man | `truuti toonila` |
 
-#### The Mōlü-che (thin rules) (Mōlu-Dungu; `moluche`)
+#### Mo-Veche and the Skeleton Ikki (Sumi-Tōka) (Sumi-Tōka (Low-Ria / Külaneva); `sumitoka`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Yādufütra** | yard + great |  |
-| **Dīpümōlü** | deep + mole |  |
-| **Dīpümōlü** | deep + mole |  |
-| **Fütradīpü** | great + deep |  |
-| **Yādukō** | yard + water |  |
-| **Fütratrēlü** | great + tunnel (?) |  |
-| **Yādudīpü** | yard + deep |  |
-| **Trēlümōlü** | tunnel (?) + mole |  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Taweti Milila** | David (Taaveti) + mill-land (Millilä) | man | `taweti milila` |
+| **Rosi Pilila** | Rose (Roosi) + field-land (Piiltilä) | woman | `rosi pilila` |
+| **Wilami Wutila** | William (Külaneva Viljami, said Rian) + wood-land (Vuutila) | man | `wilami wutila` |
+| **Taweti Milila** | David (Taaveti) + mill-land (Millilä) | man | `taweti milila` |
+| **Wilami Pilila Kulāną Wīną** | William (Külaneva Viljami, said Rian) + field-land (Piiltilä) + clan + Wind | man | `wilami pilila kulana wina` |
+| **Kēti Rukila Kulāną Bēra** | Kate (Keetti) + brook-land (Ruukila) + clan + Bear | woman | `keti rukila kulana bera` |
+| **Ropeti Rukila** | Robert (Roopertti) + brook-land (Ruukila) | man | `ropeti rukila` |
+| **Toka-Wanema Mālha Wutila**<br>page: Toka-Wanema Māła Wutila | Mandarin-Elder: a bilingual patrician (canon tooka-vanemad, said Rian) + Martha (Low-Ria) + wood-land (Vuutila) | noble, woman | `tokawanema malha wutila` |
 
-#### The Yonni spear-queens (thin rules) (Yonni-Zāg; `yonni`)
+#### The Mōlü-che (Mōlu-Dungu (and the ground-thump); `moluche`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Fītar of the Tvīn-Tāmga** | Peter + the twin brand | man |
-| **Fērla of the Tvīn-Tāmga** | Pearl + the twin brand | woman |
-| **Rūbī of the Tvīn-Tāmga** | Ruby + the twin brand | woman |
-| **Fītar of the Khōra-Tāmga** | Peter + the river brand | man |
-| **Sfīra of the Tvīn-Tāmga** | spear + the twin brand | woman |
-| **Fērla of the Sfīra-Tāmga** | Pearl + the spear brand | woman |
-| **Fītar of the Sfīra-Tāmga** | Peter + the spear brand | man |
-| **Fītar of the Khōra-Tāmga** | Peter + the river brand | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Ōldümōlü [pung-pung · tik]** | old + mole: the lineage + the Mole lineage figure + a tap |  | `oldumolu pungpung tik` |
+| **Trongütōnü [pung-tik · pung]** | strong (str- > tr) + stone (st- > t) + the Stone lineage figure + a stamp |  | `trongutonu pungtik pung` |
+| **Trongütōnü [pung-tik · tik]** | strong (str- > tr) + stone (st- > t) + the Stone lineage figure + a tap |  | `trongutonu pungtik tik` |
+| **Dīpütōnü [pung-tik · rrr · pung]** | deep (a final consonant takes ü) + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp |  | `diputonu pungtik rrr pung` |
+| **Ōldüōrü [pung-pung-pung · pung]** | old + ore + the Ore lineage figure + a stamp |  | `olduoru pungpungpung pung` |
+| **Dīpüōrü [pung-pung-pung · tik]** | deep (a final consonant takes ü) + ore + the Ore lineage figure + a tap |  | `dipuoru pungpungpung tik` |
+| **Ōldütōnü [pung-tik · rrr · pung]** | old + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp |  | `oldutonu pungtik rrr pung` |
+| **Lonko Dakürūtü [pung-rrr · tik]** | a clan head (canon) + dark + root + the Root lineage figure + a tap | chief,  | `lonko dakurutu pungrrr tik` |
+
+#### The Yonni spear-queens (Yonni-Zāg; `yonni`)
+
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Vilam Selēna-sōnna** | William (w > v) + Selena + son (of): from son, the n doubled (nn) | man | `vilam selenasonna` |
+| **Fenēlofa of the Sfīra-Tāmga** | Penelope (p > f) + the elder twin (-a; her sister takes -ē) + the spear brand | woman | `fenelofa of the sfiratamga` |
+| **Khōfa of the Khōra-Tāmga** | Hope (h > kh, p > f) + the elder twin (-a; her sister takes -ē) + the river brand | woman | `khofa of the khoratamga` |
+| **Vilam Zāra-sōnna** | William (w > v) + Zara + son (of): from son, the n doubled (nn) | man | `vilam zarasonna` |
+| **Viktōra Sfīra-Brēka** | Victoria + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | woman | `viktora sfirabreka` |
+| **Fenēlofa of the Sfīra-Tāmga** | Penelope (p > f) + the elder twin (-a; her sister takes -ē) + the spear brand | woman | `fenelofa of the sfiratamga` |
+| **Khārth-Kandē Venda Sfīra-Brēka** | Hearth-Queen (canon) + Wendy (w > v) + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | queen, woman | `kharthkande venda sfirabreka` |
+| **Venda Lōni-Bōrna** | Wendy (w > v) + Lone-Born: a seer, not born a twin (canon) | seer, woman | `venda loniborna` |
 
 #### Dzagh-Vardzi (thin rules) (Vardzi-Ena; `dzagh`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Dzēni Khōpr-tsoni** | Jane + of the Copper house | woman |
-| **Dāvidi Khōpr-tsoni** | David + of the Copper house | man |
-| **Rōbērti Khōpr-tsoni** | Robert + of the Copper house | man |
-| **T'omasi Dzēd-tsoni** | Thomas + of the Jade house | man |
-| **P'īt'eri Āirn-tsoni** | Peter (ejectives) + son of the Iron house (proposed -tsoni, from son) | man |
-| **Rōzi Khōpr-tsoni** | Rose + of the Copper house | woman |
-| **T'omasi Āirn-tsoni** | Thomas + son of the Iron house (proposed -tsoni, from son) | man |
-| **Rōbērti Khōpr-tsoni** | Robert + of the Copper house | man |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Dzēni Khōpr-tsoni** | Jane + of the Copper house | woman | `dzeni khoprtsoni` |
+| **Dāvidi Khōpr-tsoni** | David + of the Copper house | man | `davidi khoprtsoni` |
+| **Rōbērti Khōpr-tsoni** | Robert + of the Copper house | man | `roberti khoprtsoni` |
+| **T'omasi Dzēd-tsoni** | Thomas + of the Jade house | man | `tomasi dzedtsoni` |
+| **P'īt'eri Āirn-tsoni** | Peter (ejectives) + son of the Iron house (proposed -tsoni, from son) | man | `piteri airntsoni` |
+| **Rōzi Khōpr-tsoni** | Rose + of the Copper house | woman | `rozi khoprtsoni` |
+| **T'omasi Āirn-tsoni** | Thomas + son of the Iron house (proposed -tsoni, from son) | man | `tomasi airntsoni` |
+| **Rōbērti Khōpr-tsoni** | Robert + of the Copper house | man | `roberti khoprtsoni` |
 
 #### The Frogmen (thin rules) (croak-roots; `frogmen`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Trrmiah** | pillar + the great one |  |
-| **Jrrmk** | great chorus + wash |  |
-| **Srrmt** | fen + small |  |
-| **Krrml** | east chorus + silk |  |
-| **Vrrmt** | reed + small |  |
-| **Srrmiah** | fen + the great one |  |
-| **Grrmk** | deep + wash |  |
-| **Drrmk** | sleep + wash |  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Trrmiah** | pillar + the great one |  | `trrmiah` |
+| **Jrrmk** | great chorus + wash |  | `jrrmk` |
+| **Srrmt** | fen + small |  | `srrmt` |
+| **Krrml** | east chorus + silk |  | `krrml` |
+| **Vrrmt** | reed + small |  | `vrrmt` |
+| **Srrmiah** | fen + the great one |  | `srrmiah` |
+| **Grrmk** | deep + wash |  | `grrmk` |
+| **Drrmk** | sleep + wash |  | `drrmk` |
 
 #### The Coyote Men (Hām (Coyote nations); `coyote`)
 
-| Name | Built from | Who |
-|---|---|---|
-| **Sōn-tā Kām-Hau** | song + star + a nation (canon) |  |
-| **Sān-kāi Lōk-Hau** | sun + sky + a nation (canon) |  |
-| **Sí-sai Sī-Hau** | ship + the giant + a nation (canon) |  |
-| **Lǒ-win Hām-Hau** | road + wind + a nation (canon) |  |
-| **Len-kāi Kām-Hau** | rain + sky + a nation (canon) |  |
-| **Kǒ-sai Hām-Hau** | gold + the giant + a nation (canon) |  |
-| **Sān-win Tōng-Hau** | sun + wind + a nation (canon) |  |
-| **Té-lǒ Sī-Hau** | tepui; table + road + a nation (canon) |  |
+| Name | Built from | Who | Search as |
+|---|---|---|---|
+| **Sōn-tā Kām-Hau** | song + star + a nation (canon) |  | `sonta kamhau` |
+| **Sān-kāi Lōk-Hau** | sun + sky + a nation (canon) |  | `sankai lokhau` |
+| **Sí-sai Sī-Hau** | ship + the giant + a nation (canon) |  | `sisai sihau` |
+| **Lǒ-win Hām-Hau** | road + wind + a nation (canon) |  | `lowin hamhau` |
+| **Len-kāi Kām-Hau** | rain + sky + a nation (canon) |  | `lenkai kamhau` |
+| **Kǒ-sai Hām-Hau** | gold + the giant + a nation (canon) |  | `kosai hamhau` |
+| **Sān-win Tōng-Hau** | sun + wind + a nation (canon) |  | `sanwin tonghau` |
+| **Té-lǒ Sī-Hau** | tepui; table + road + a nation (canon) |  | `telo sihau` |
 
 #### The Fleet-born (cFlīt-qBōn) (the existing `tools/names/crook_ria.py`, seed 1)
 
@@ -922,38 +1063,64 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 ## 7. Questions for the owner
 
+*Revised 2026-11-30. Settled since the first draft: Jimjam's Maya layer, the subjects' Latin-to-French wear, the Fellgangs' Kimr loans, the
+Yusar's handles, the Rian, Külaneva, Yonni and Mōlü-che briefs (all now drafted in section 3, each detail still a proposal), and the rivers held.*
+
+**Where and how**
 1. **Where the module lives.** A new core module `core/names/` (`KNAMES`), generated from `tools/names/<tongue>.py`? Or inside `core/simulation`?
-2. **Gender.** The demo keeps names gendered where the source is (the Ancients' given names carry their sex; Tabist wraps women's names *t-...-t*;
-   Talovolci women end in *-a*), and **ungendered** for the word-name peoples: the Chichani, Beast Riders, Islanders, Borunsa, Khaayken, Kimr, Korona,
-   Painted Men. Right? And may a Shumari daughter be *-šu* by birth, or only sons through the Ordeal?
-3. **The two stocks.** Section 1 assigns each culture the Ancients' names, the tongue's words, or both. Any to move? (The Chichani and the
-   Beast Riders could as well take worn Ancient names; I gave them words because their one canon name, *Tzintzun*, and their tribes are words.)
-4. **Canon forms that break the rules.** *Jathroklēs* keeps *J* where Hykkousik has *j > z*; *Khaayken* has *-ken* after a back vowel. Fixed old
+2. **The typed spelling** (section 4.5): show the typed spelling in game and keep the page spelling for the lore, or show the page spelling
+   and use the typed one only for the search key?
+3. **The tongues page.** The new Jimjam marks and *tz'*, the subjects' longer words, the Rian correspondences, Külaneva, Sumi-Tōka and the
+   Mōlü-che thump are not on `lore/tongues-of-krator.html`. Add tabs and tables there once these are agreed, as the Kimr tongue waits to be?
+
+**Each culture's structure** (the parts marked *proposed* in section 3)
+4. **Gender.** Names are gendered where the source is (the Ancients' names; Tabist *t-...-t*; Talovolci *-a*; Jimjam *Ix / Ah*; Yonni men *-sōnna*)
+   and **ungendered** for the word-name peoples (Chichani, Beast Riders, Islanders, Borunsa, Khaayken, Kimr, Korona, Painted Men, Mōlü-che). Right?
+   And may a Shumari daughter be *-šu* by birth, or only sons through the Ordeal?
+5. **The two stocks.** Section 1 gives each culture the Ancients' names, the tongue's words, or both. Any to move? (The Chichani and Beast
+   Riders could take worn Ancient names; I gave them words because *Tzintzun* and the tribes are words.)
+6. **The structures I invented:** the Republic's *-sn / -dotr*; Voth's *dha* clan, *tzin / dotrh* and *-tzan* seat; the Hykkousoi's *-oi* houses and
+   gene-lab suffixes; Xanadu's *-ab*; the Dasrī and Tabist son and daughter words; Yuni's office-door families; the Tungangs' loj number; the
+   Eternian family name first. Keep, change or replace?
+7. **Canon forms that break the rules.** *Jathroklēs* keeps *J* where Hykkousik has *j > z*; *Khaayken* has *-ken* after a back vowel. Fixed old
    forms, or are the rules wider than the page says?
-5. **The structures I invented** (marked *proposed*): the Republic's *-sn / -dotr*; Voth's *dha* clan, *tzin / dotrh* and *-tzan* seat; the
-   Hykkousoi's *-oi* houses and the gene-lab suffixes; Xanadu's *-ab* patronym; the Dasrī and Tabist son/daughter words; Yuni's office-door families;
-   Jimjam's birth-day byname; the Tungangs' loj number; the Eternian family syllable. Keep, change or replace any?
-6. **Dilihan** speaks old Izani with Jimjam loans and dates by the Count: do its people carry a Jimjam birth-day too?
-7. **Dalab.** Do the priests keep the lab staff's full names? Are the Giants named by batch, or given low-tongue names by the Halls?
-8. **The Islanders' ancestor shrines.** Are names passed down from grandparents (as Polynesian names often are)?
-9. **The nameless.** Lizardmen (one name per mind, across rebirths?), Screamers (do the captives keep their old names, or are they nameless
-   once screamed?), the Hush-Kin (sign names), the Sasquatch. What should an NPC label show for them?
-10. **The Orders.** Do the History Monks take names in religion from the Ancient record (*Lu-Tze* is one from an Ancient book)? And Xanadu's
-    eight colour Orders?
-11. **Tongues not yet written**: Drum and Torus (the Vinvolk and the Rinkvolk), Tiguantin, the Timpar-Kuran's crest titles, the Ria and
-    Crook tongues beyond one line, Korona's home tongues, Nazari. Settle these before their lists, or name them from the thin rules for now?
-12. **Monsters and revenants** (`ancients_valley`, `valley_mutants`, the liches, `extraplanar`): names or titles?
-13. **Real Ancient names.** The Ancient name stock is ordinary English names (and for Dalab's staff and the Heirs, full names with surnames
-    from anywhere). Any names to keep out, or a list to draw from (say, a census of common names of the Ancients' time)?
-14. **How long the lists.** I suggest about 150 given names per sex for the big cultures (Iziz, Voth, the Republic, Xanadu, Dalab, the Islanders,
-    the Eternian State), 60-80 for the rest, and every structure list complete (all clans, all houses, all lojes on record).
+8. **Dalab.** Do the priests keep the lab staff's full names? Are the Giants named by batch, or given low-tongue names by the Halls?
+9. **Dilihan and the Islanders.** Do Dilihan's people carry a Jimjam birth-day too? Are Islander names passed down from grandparents (the
+   ancestor shrines)?
+
+**Peoples still without rules**
+10. **The nameless.** Lizardmen (one name per mind, across rebirths?), Screamers (do captives keep their old names?), the Hush-Kin (sign names),
+    the Sasquatch. What should an NPC label show for them?
+11. **The Orders.** Do the History Monks take names in religion from the Ancient record (*Lu-Tze* is one)? And Xanadu's eight colour Orders?
+12. **Tongues not yet written:** Drum and Torus (the Vinvolk and the Rinkvolk), Tiguantin, the Timpar-Kuran's crest titles, Korona's home
+    tongues, Nazari, Dzagh-Vardzi beyond one line, the Hill People and the Arch Tribes. Settle these before their lists, or name them from thin
+    rules for now?
+13. **Monsters and revenants** (`ancients_valley`, `valley_mutants`, the liches, `extraplanar`): names or titles?
+
+**New with this revision**
+14. **Boruntun's typed spelling** turns *ı* into *y* and the consonant *y* into *j* (*Fayırsıkayt > Fajyrsykajt*). Keep that, or leave *ı* as the
+    one special vowel letter, typed *i* in search only?
+15. **The kits' real-world words.** Külaneva's lexicon is real Estonian (*Suur-Neva*, *Musta-Jõgi*) and the Mōlü-che kit uses real Mapudungun
+    (*fütra*, *kō*, *lonko*), where every other tongue is worn English. Keep them as they are (an old substrate, or loans from a lost people), or
+    re-derive them from English by the rules in section 3.5?
+16. **The Rian reach.** Which neighbours took Rian names, and how deep: the Shore-kin (canon stems), Külaneva (canon loans), Mo-Veche (the mixed
+    tongue), the Mōlü-che (money and seal words?), the Spear-Queens, the Hill People, the Arch Tribes?
+17. **Sumi-Tōka**: is that a good name for the Mo-Veche and Skeleton Ikki tongue, and does the Skeleton Ikki speak it as fully as Mo-Veche?
+18. **The Yonni.** Do twins share a root (*Fenēlofa / Fenēlofē*)? Are men named for their mother? Should the epic bynames be earned (as Kimr
+    taken names are) or given at the coming of age?
+19. **The Mōlü-che ground-names.** A lineage figure plus a personal tail, written *pung / tik / rrr / ·*: right shape? And is the lineage (the
+    *küga*) the father's, as among the Mapuche, or the mother's?
+20. **Jimjam's lords.** A calendar name in place of a given name (*Ah Siksu Sa'arḍē Sumōkku-Ṭūttu*): for the Raja's house only, or for every
+    noble?
+21. **How long the lists.** About 150 given names per sex for the big cultures (Iziz, Voth, the Republic, Xanadu, Dalab, the Islanders, the
+    Eternian State), 60-80 for the rest, and every structure list complete (all clans, houses and lojes on record)?
 
 ## 8. Found on the way (not fixed here)
 
 - `tools/scale-model/smodel/river_names.py`'s `TONGUE_LEXICON` does not follow the tongues page: its Vothic stems are German (*Shvarts*, *Vayt*),
   its Izani list has a katakana *クラウン* for crown, its Islander stems are real Māori words (*Moana*, *Rā*), and its Hykkousik spellings are
   not the page's (*Sthoun* for *astoun*). The river names on the scale model come from it. The tongue scripts proposed here could regenerate
-  those stems.
+  those stems. **On hold** (the owner, 2026-11-30) until the tongues are settled.
 - `godot/skywatch/sw_sim_layer.gd` (Skywatch's 720-citizen sim) has its own first names, real Tamil, Indian and Tibetan names, and Jamṭōkku-style
   surnames: a parallel list that does not follow Jamṭōkku's rules. It would take `KNAMES` when the module exists.
 - `core/charactermodels/data/peoples.json` has an empty `named_characters` list: the canon individuals (Mav, Tzintzun, Jathroklēs, Vinzenda IX,
