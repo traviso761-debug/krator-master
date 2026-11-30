@@ -662,31 +662,11 @@
 ],
 [
 301,
-598
+594
 ],
 [
-246,
-599
-],
-[
-233,
-585
-],
-[
-237,
-548
-],
-[
-247,
-515
-],
-[
-278,
-482
-],
-[
-306,
-468
+280,
+578
 ],
 [
 338,
@@ -5496,96 +5476,6 @@
 "notes": "",
 "kind": "political",
 "createdAt": "2026-10-15T02:49:43.818Z"
-},
-{
-"id": "rmv9g32xg2gqt",
-"name": "Jimjam",
-"color": "#c9803c",
-"points": [
-[
-702,
-566
-],
-[
-655,
-498
-],
-[
-685,
-480
-],
-[
-750,
-476
-],
-[
-764,
-460
-],
-[
-793,
-460
-],
-[
-818,
-446
-],
-[
-906,
-440
-],
-[
-882,
-476
-],
-[
-868,
-470
-],
-[
-856,
-485
-],
-[
-835,
-540
-],
-[
-812,
-558
-],
-[
-800,
-548
-],
-[
-795,
-521
-],
-[
-789,
-525
-],
-[
-779,
-549
-],
-[
-766,
-574
-],
-[
-746,
-583
-],
-[
-717,
-572
-]
-],
-"notes": "",
-"kind": "political",
-"createdAt": "2026-10-15T11:17:55.733Z"
 },
 {
 "id": "rshimlake0001",
@@ -10873,76 +10763,6 @@
 "createdAt": "2026-11-06T11:09:43.526Z"
 },
 {
-"id": "rmw4wizrk66e1",
-"name": "silent vale",
-"color": "#6fb5a8",
-"points": [
-[
-201,
-837
-],
-[
-238,
-870
-],
-[
-236,
-927
-],
-[
-209,
-982
-],
-[
-237,
-1049
-],
-[
-245,
-1082
-],
-[
-226,
-1147
-],
-[
-207,
-1144
-],
-[
-177,
-1100
-],
-[
-154,
-1022
-],
-[
-129,
-1001
-],
-[
-160,
-935
-],
-[
-158,
-876
-],
-[
-171,
-831
-],
-[
-193,
-827
-]
-],
-"notes": "",
-"kind": "biome",
-"createdAt": "2026-11-06T11:39:03.440Z"
-},
-{
 "id": "rmw4wknusgc7h",
 "name": "crookshore",
 "color": "#e0e0e0",
@@ -11333,160 +11153,6 @@
 "notes": "Greenstep (renamed from Green Valley): the windward, rain-drenched counterpart of Godstep Valley, descending NNW across five ponded flood-basalt lava terraces (+3,180 m to +960 m) incised by two collapsed lava-tube rilles. Captures ~1,050–1,760 mm/yr of rain (Cfa/Cfb) from prevailing NW winds and serves as the greatest refuge of the Free Giants (the Vrivolci) and escaped slaves of every people fleeing the Vothic Kingdom and the Realm of Dalab, home to their cyclopean fortress of Tallwalls (Talodunon / Da-Talwal) at px 650, 1268 (biomes/greenstep/PLAN.md).",
 "kind": "biome",
 "createdAt": "2026-11-07T00:01:35.103Z"
-},
-{
-"id": "rmw5ruqmv60t3",
-"name": "Realm of Dalab",
-"color": "#3f8fb5",
-"points": [
-[
-624,
-1141
-],
-[
-630,
-1172
-],
-[
-622,
-1189
-],
-[
-589,
-1213
-],
-[
-569,
-1220
-],
-[
-507,
-1231
-],
-[
-508,
-1308
-],
-[
-504,
-1369
-],
-[
-494,
-1399
-],
-[
-467,
-1417
-],
-[
-432,
-1411
-],
-[
-399,
-1380
-],
-[
-374,
-1345
-],
-[
-348,
-1298
-],
-[
-332,
-1271
-],
-[
-344,
-1236
-],
-[
-395,
-1246
-],
-[
-410,
-1184
-],
-[
-423,
-1144
-],
-[
-380,
-1109
-],
-[
-356,
-1071
-],
-[
-350,
-1051
-],
-[
-366,
-1043
-],
-[
-396,
-1019
-],
-[
-435,
-1019
-],
-[
-455,
-1009
-],
-[
-467,
-1014
-],
-[
-489,
-1005
-],
-[
-520,
-1001
-],
-[
-553,
-996
-],
-[
-572,
-1013
-],
-[
-583,
-1035
-],
-[
-559,
-1061
-],
-[
-545,
-1097
-],
-[
-534,
-1118
-],
-[
-589,
-1136
-]
-],
-"notes": "",
-"kind": "political",
-"createdAt": "2026-11-07T02:15:59.575Z"
 },
 {
 "id": "rmw5rzefnfapk",
@@ -12766,7 +12432,7 @@
 },
 {
 "id": "rmwetizlzivnz",
-"name": "Shroudhills",
+"name": "Shrouded Hills",
 "color": "#4f9e7a",
 "points": [
 [
@@ -12810,7 +12476,7 @@
 311
 ]
 ],
-"notes": "Shroudhills (was Scoured hills; renamed 2026-11-22; Yonni-Zāg: Shrūda-Khīltæ): damp, mist-shrouded coastal-montane rainforest homeland of the Twin-Born Spear-Queens of Yonni. Overloaded at 0.75g & 1.35-1.59 atm with Paired Sister-Cup Cistern Sky-Ponds, Grafted Root-Hammock Canopy Turf, Lithophyte Cloak-Tors on storm-washed granite crowns, and Chambered Myrmecophyte Drum-Galls tended by cat-sized eusocial Shroud-Ant colonies (peaceful unless disturbed, implacable against territorial invaders). biomes/shroudhills/PLAN.md.",
+"notes": "Shroudhills (was Scoured hills; renamed 2026-11-22; Yonni-Zāg: Shrūda-Khīltæ): damp, mist-shrouded coastal-montane rainforest homeland of the Twin-Born Spear-Queens of Yonni. Overloaded at 0.75g & 1.35-1.59 atm with Paired Sister-Cup Cistern Sky-Ponds, Grafted Root-Hammock Canopy Turf, Lithophyte Cloak-Tors on storm-washed granite crowns, and Chambered Myrmecophyte Drum-Galls tended by cat-sized eusocial Shroud-Ant colonies (peaceful unless disturbed, implacable against territorial invaders). biomes/shroudhills/PLAN.md. Renamed from Shroudhills to Shrouded Hills (the owner, 2026-11-29).",
 "kind": "biome",
 "createdAt": "2026-11-13T10:12:46.151Z"
 },
@@ -13757,52 +13423,6 @@
 "createdAt": "2026-11-22T00:00:00.000Z"
 },
 {
-"id": "r27lowria01",
-"name": "Lower Ria Dynasty",
-"color": "#d49b42",
-"kind": "political",
-"points": [
-[
-616,
-134
-],
-[
-706,
-146
-],
-[
-765,
-130
-],
-[
-902,
-138
-],
-[
-906,
-224
-],
-[
-858,
-276
-],
-[
-730,
-266
-],
-[
-648,
-206
-],
-[
-616,
-162
-]
-],
-"notes": "Western Dynasty of Lower Ria: Heartland capital (796,176) and Ria Sound bluff port (626,140) above 0-pop Double Delta.",
-"createdAt": "2026-11-23T00:00:00.000Z"
-},
-{
 "id": "r27uppria01",
 "name": "Upper Ria Dynasty",
 "color": "#b85d43",
@@ -13893,6 +13513,18 @@
 140
 ],
 [
+651,
+144
+],
+[
+645,
+143
+],
+[
+638,
+138
+],
+[
 634,
 132
 ]
@@ -13954,7 +13586,7 @@
 },
 {
 "id": "r27yonnishr",
-"name": "Yonni & Shroudhills",
+"name": "Spear-Queens",
 "color": "#8f5b8a",
 "kind": "political",
 "points": [
@@ -13987,7 +13619,7 @@
 512
 ]
 ],
-"notes": "Twin-Born Spear-Queens (Sfira-Kandetae) of Yonni (346,418) and Shroudhills down to Eternia Y = 515 frontier.",
+"notes": "Twin-Born Spear-Queens (Sfira-Kandetae) of Yonni (346,418) and Shroudhills down to Eternia Y = 515 frontier. Renamed from Yonni & Shroudhills to Spear-Queens (the owner, 2026-11-29).",
 "createdAt": "2026-11-23T00:00:00.000Z"
 },
 {
@@ -14119,6 +13751,2036 @@
 ],
 "notes": "Handspeak Sign-Language sanctuary tribes around the Silent Vales twin ribbon lakes (192,962).",
 "createdAt": "2026-11-23T00:00:00.000Z"
+},
+{
+"id": "rmwvq2wgv5xsi",
+"name": "White Pass",
+"color": "#8a6fc9",
+"points": [
+[
+540,
+449
+],
+[
+527,
+440
+],
+[
+499,
+421
+],
+[
+511,
+398
+],
+[
+525,
+376
+],
+[
+528,
+361
+],
+[
+518,
+347
+],
+[
+510,
+344
+],
+[
+509,
+328
+],
+[
+529,
+316
+],
+[
+543,
+345
+],
+[
+547,
+363
+],
+[
+556,
+381
+],
+[
+544,
+403
+],
+[
+543,
+422
+],
+[
+557,
+430
+]
+],
+"kind": "geographic",
+"notes": ""
+},
+{
+"id": "rmwvq7d8rw4wn",
+"name": "whitelake",
+"color": "#c9b08a",
+"points": [
+[
+459,
+405
+],
+[
+487,
+411
+],
+[
+518,
+396
+],
+[
+540,
+380
+],
+[
+522,
+349
+],
+[
+495,
+347
+],
+[
+469,
+347
+],
+[
+446,
+372
+],
+[
+448,
+391
+]
+],
+"kind": "political",
+"notes": ""
+},
+{
+"id": "rmwvqchv37nh0",
+"name": "Matron's Coast",
+"color": "#c95a6a",
+"points": [
+[
+464,
+314
+],
+[
+506,
+325
+],
+[
+517,
+345
+],
+[
+475,
+359
+],
+[
+451,
+382
+],
+[
+442,
+405
+],
+[
+396,
+427
+],
+[
+341,
+488
+],
+[
+284,
+481
+],
+[
+275,
+449
+],
+[
+261,
+428
+],
+[
+280,
+424
+],
+[
+299,
+431
+],
+[
+286,
+414
+],
+[
+305,
+414
+],
+[
+318,
+425
+],
+[
+328,
+427
+],
+[
+325,
+416
+],
+[
+313,
+405
+],
+[
+309,
+393
+],
+[
+329,
+398
+],
+[
+357,
+378
+],
+[
+394,
+366
+],
+[
+388,
+344
+],
+[
+402,
+318
+],
+[
+422,
+307
+],
+[
+431,
+319
+],
+[
+433,
+336
+],
+[
+446,
+345
+],
+[
+457,
+339
+],
+[
+449,
+325
+],
+[
+440,
+315
+],
+[
+449,
+304
+]
+],
+"kind": "biome",
+"notes": ""
+},
+{
+"id": "rmwvqfo9j55br",
+"name": "farside",
+"color": "#c9b08a",
+"points": [
+[
+342,
+499
+],
+[
+288,
+482
+],
+[
+240,
+509
+],
+[
+226,
+579
+],
+[
+234,
+604
+],
+[
+289,
+608
+],
+[
+334,
+621
+],
+[
+383,
+632
+],
+[
+396,
+640
+],
+[
+429,
+601
+],
+[
+405,
+584
+],
+[
+362,
+590
+],
+[
+330,
+590
+],
+[
+320,
+566
+],
+[
+327,
+528
+],
+[
+333,
+502
+]
+],
+"kind": "biome",
+"notes": ""
+},
+{
+"id": "rmwvrcfyfbttj",
+"name": "Veilpass",
+"color": "#6fb5a8",
+"points": [
+[
+225,
+659
+],
+[
+245,
+700
+],
+[
+254,
+700
+],
+[
+267,
+700
+],
+[
+270,
+710
+],
+[
+274,
+721
+],
+[
+278,
+725
+],
+[
+279,
+743
+],
+[
+265,
+761
+],
+[
+252,
+784
+],
+[
+254,
+794
+],
+[
+255,
+818
+],
+[
+277,
+840
+],
+[
+308,
+853
+],
+[
+270,
+849
+],
+[
+251,
+846
+],
+[
+225,
+862
+],
+[
+218,
+854
+],
+[
+242,
+837
+],
+[
+246,
+814
+],
+[
+239,
+798
+],
+[
+245,
+777
+],
+[
+239,
+772
+],
+[
+233,
+748
+],
+[
+196,
+712
+],
+[
+203,
+710
+],
+[
+231,
+737
+],
+[
+228,
+712
+],
+[
+214,
+678
+]
+],
+"kind": "biome",
+"notes": "The Veilpass (was Mistheights): the carve through the W outer wall, now the Veiled Mountains' main valley. Two entry valleys funnel the tsunami coast's damp air up to 3,900 m; the misty high country runs at 3,900-4,300 m (Cfc, ~3,200 mm). The way out west is easy; the way east crosses a 5,400 m col (scale model 5.1 edits 31 and 35)."
+},
+{
+"id": "rmwvsqhhqyk3f",
+"name": "SW outer wall",
+"color": "#c9803c",
+"points": [
+[
+521,
+1345
+],
+[
+668,
+1427
+],
+[
+678,
+1350
+],
+[
+657,
+1323
+],
+[
+635,
+1309
+],
+[
+617,
+1250
+],
+[
+587,
+1211
+],
+[
+484,
+1197
+],
+[
+428,
+1176
+],
+[
+359,
+1093
+],
+[
+335,
+1048
+],
+[
+327,
+1035
+],
+[
+317,
+979
+],
+[
+305,
+895
+],
+[
+312,
+862
+],
+[
+244,
+858
+],
+[
+220,
+961
+],
+[
+237,
+1049
+],
+[
+225,
+1077
+],
+[
+213,
+1136
+],
+[
+213,
+1166
+],
+[
+270,
+1194
+],
+[
+328,
+1219
+],
+[
+386,
+1223
+],
+[
+435,
+1235
+],
+[
+477,
+1256
+],
+[
+520,
+1307
+],
+[
+517,
+1340
+],
+[
+653,
+1417
+]
+],
+"kind": "biome",
+"notes": "The SW outer wall (with Region 177 annealed onto its north end, edit 37): mostly cold and low-pressure (6-15 km, airless on the southern crest), stepping down northward through 4 glacial moraine mountain tarns (3.9-5.1 km) to 3 habitable boreal paternoster lakes (2.9-3.5 km, Dfb/Dfc) beside the Veiled Mountains; crossed at its waist by the Trigemini Pass (5,680 m Cold Tarn, edit 32)."
+},
+{
+"id": "rmwvsmgi8xrro",
+"name": "Trigemini Pass",
+"color": "#7c8a5e",
+"points": [
+[
+245,
+1115
+],
+[
+267,
+1110
+],
+[
+282,
+1112
+],
+[
+288,
+1112
+],
+[
+295,
+1096
+],
+[
+314,
+1092
+],
+[
+324,
+1096
+],
+[
+354,
+1073
+],
+[
+330,
+1102
+],
+[
+326,
+1115
+],
+[
+303,
+1116
+],
+[
+287,
+1127
+],
+[
+284,
+1145
+],
+[
+278,
+1168
+],
+[
+271,
+1196
+],
+[
+273,
+1174
+],
+[
+271,
+1150
+],
+[
+274,
+1129
+],
+[
+270,
+1119
+],
+[
+258,
+1115
+],
+[
+250,
+1126
+],
+[
+246,
+1137
+],
+[
+222,
+1139
+],
+[
+218,
+1136
+],
+[
+232,
+1106
+]
+],
+"kind": "political",
+"notes": "Three U-troughs through the SW outer wall meeting at a high basin with a half-frozen tarn like the Yeti Kingdom's Cold Lake (5,680 m, WH). NE to Dalab's side over a 6,350 m col; S to the w rift highland over a 6,250 m col: one of Dalab's backup routes to the Rift. W to the copper glacier's head over a 6,450 m col, the hard way (the owner, 2026-11-25; scale model 5.1 edit 32)."
+},
+{
+"id": "rmwvsvyf1iqzg",
+"name": "Ricochet Peaks",
+"color": "#d9c14a",
+"points": [
+[
+1097,
+1560
+],
+[
+1098,
+1515
+],
+[
+1196,
+1438
+],
+[
+1253,
+1483
+],
+[
+1366,
+1476
+],
+[
+1384,
+1491
+],
+[
+1451,
+1410
+],
+[
+1470,
+1417
+],
+[
+1460,
+1493
+],
+[
+1518,
+1512
+],
+[
+1567,
+1566
+],
+[
+1594,
+1610
+],
+[
+1510,
+1627
+],
+[
+1465,
+1613
+],
+[
+1404,
+1614
+],
+[
+1346,
+1643
+],
+[
+1109,
+1567
+]
+],
+"kind": "biome",
+"notes": "Ricochet Peaks: 9-15 km southern cordillera gouged by a 12-crater grazing ricochet-ejecta swarm. Ten main bowls sunk to 3.18-3.75 km (with annular central-peak lakes, 3.85-4.45 km breach-notches to Yuni, Oidong, High Rift and Siphon Pits, and East Hearth's hydrothermal oasis) hold a cold, habitable boreal taiga (Dfc/Dfb) haunted by bandits and pioneering Yuni settlers (edits 33, 37)."
+},
+{
+"id": "rmwhalfdome01",
+"name": "the half-dome (to be named)",
+"color": "#8a6f5a",
+"points": [
+[
+1404,
+128
+],
+[
+1369,
+94
+],
+[
+1388,
+65
+],
+[
+1428,
+55
+],
+[
+1447,
+37
+],
+[
+1471,
+26
+],
+[
+1497,
+27
+],
+[
+1520,
+36
+],
+[
+1537,
+51
+],
+[
+1545,
+75
+],
+[
+1548,
+92
+],
+[
+1547,
+106
+],
+[
+1549,
+114
+],
+[
+1550,
+121
+],
+[
+1633,
+128
+],
+[
+1672,
+163
+],
+[
+1643,
+187
+],
+[
+1541,
+145
+],
+[
+1538,
+151
+],
+[
+1536,
+162
+],
+[
+1530,
+174
+],
+[
+1520,
+182
+],
+[
+1505,
+192
+],
+[
+1489,
+193
+],
+[
+1469,
+191
+],
+[
+1446,
+187
+],
+[
+1417,
+178
+],
+[
+1407,
+154
+]
+],
+"kind": "biome",
+"notes": "A young shield volcano banked against the Tharn Uplands' west face (the owner, 2026-11-25). Its vent is at the scarp's foot (1520,128). Lava cannot climb, so it builds out over the low country, ~240 km in reach and ~6.5 km at the summit, its west foot meeting the Dome's, and leans on the rising scarp: a half dome, as Kīlauea leans on Mauna Loa and Etna on the Peloritani. A rift zone runs along the scarp, a summit caldera holds a lava vent, and its unbuttressed west flank has slid away in a landslide amphitheatre (like Etna's Valle del Bove) with a hummocky debris apron. Scale model 5.1 edit 34."
+},
+{
+"id": "rmwx2eaiwaen8",
+"name": "mist valley 2",
+"color": "#3f8fb5",
+"points": [
+[
+321,
+679
+],
+[
+311,
+660
+],
+[
+300,
+650
+],
+[
+286,
+644
+],
+[
+281,
+654
+],
+[
+280,
+666
+],
+[
+286,
+685
+],
+[
+291,
+705
+],
+[
+265,
+706
+],
+[
+256,
+694
+],
+[
+256,
+682
+],
+[
+264,
+671
+],
+[
+263,
+657
+],
+[
+262,
+644
+],
+[
+261,
+640
+],
+[
+255,
+638
+],
+[
+247,
+649
+],
+[
+246,
+660
+],
+[
+242,
+679
+],
+[
+242,
+682
+],
+[
+223,
+675
+],
+[
+236,
+645
+],
+[
+264,
+611
+],
+[
+264,
+626
+],
+[
+273,
+637
+],
+[
+286,
+635
+],
+[
+299,
+628
+],
+[
+315,
+618
+],
+[
+342,
+630
+]
+],
+"kind": "biome",
+"notes": "Northern branching rainforest U-valley of the Veiled Mountains (was Region 174), floor 2.1-2.75 km, Cfb/Dfb mist forest (edits 35, 37)."
+},
+{
+"id": "rmwx2k9csuncc",
+"name": "mist valley ",
+"color": "#8a6fc9",
+"points": [
+[
+213,
+690
+],
+[
+217,
+705
+],
+[
+225,
+715
+],
+[
+220,
+734
+],
+[
+220,
+754
+],
+[
+223,
+777
+],
+[
+222,
+795
+],
+[
+215,
+790
+],
+[
+210,
+801
+],
+[
+199,
+769
+],
+[
+202,
+755
+],
+[
+203,
+734
+],
+[
+196,
+712
+]
+],
+"kind": "biome",
+"notes": "Western flank rainforest U-valley of the Veiled Mountains (was Region 175), floor 2.15-2.7 km, Dfb/Cfb mist forest (edits 35, 37)."
+},
+{
+"id": "rmwzqi9dwnd31",
+"name": "Timpar-Kuran",
+"color": "#3f7a5e",
+"points": [
+[
+129,
+945
+],
+[
+220,
+961
+],
+[
+271,
+825
+],
+[
+281,
+666
+],
+[
+271,
+612
+],
+[
+224,
+638
+],
+[
+162,
+740
+],
+[
+160,
+835
+],
+[
+126,
+936
+]
+],
+"kind": "political",
+"notes": "Unconquered mountain clan territory of the Timpar-Kuran ('Timber-Clans', third branch of the Utari-Kuran complex with the Hayrant and Hueru-Kuran, descended from ruined Kanopi; LORE.md 6.25)."
+},
+{
+"id": "rmwzq1pa88m7q",
+"name": "Veiled Mountains",
+"color": "#8a6fc9",
+"points": [
+[
+333,
+627
+],
+[
+273,
+609
+],
+[
+262,
+613
+],
+[
+200,
+698
+],
+[
+174,
+746
+],
+[
+189,
+833
+],
+[
+149,
+857
+],
+[
+123,
+942
+],
+[
+140,
+971
+],
+[
+174,
+979
+],
+[
+214,
+970
+],
+[
+244,
+888
+],
+[
+250,
+855
+],
+[
+314,
+860
+],
+[
+307,
+842
+],
+[
+309,
+784
+],
+[
+310,
+723
+],
+[
+336,
+646
+]
+],
+"kind": "biome",
+"createdAt": "2026-11-28T01:18:30.464Z",
+"notes": "The Veiled Mountains: omnipresent-mist Hoh-scale cool temperate-boreal rainforest valleys (Veilpass, mist valley, mist valley 2; 2.1-3.1 km floors) walled by tilted impact-megabreccia mountains; homeland of the Timpar-Kuran round the shattered arcology Kanopi (edits 35-37). Redrawn by the owner on 2026-11-29 under this id (was rmwx28eysqk2e)."
+},
+{
+"id": "rmwzq292w0qc9",
+"name": "silent vale",
+"color": "#c95a6a",
+"points": [
+[
+170,
+978
+],
+[
+154,
+999
+],
+[
+194,
+1133
+],
+[
+208,
+1145
+],
+[
+230,
+1132
+],
+[
+244,
+1039
+],
+[
+211,
+972
+],
+[
+176,
+972
+]
+],
+"kind": "biome",
+"createdAt": "2026-11-28T01:18:56.120Z",
+"notes": "The Silent Vale, shifted south below the expanded Veiled Mountains (y 972-1145, edit 37). Redrawn by the owner on 2026-11-29 under this id (was rmw4wizrk66e1)."
+},
+{
+"id": "rmwzq42zszc94",
+"name": "Region 177",
+"color": "#c9b08a",
+"points": [
+[
+214,
+973
+],
+[
+245,
+1047
+],
+[
+332,
+1045
+],
+[
+304,
+863
+],
+[
+253,
+858
+],
+[
+213,
+971
+]
+],
+"kind": "biome",
+"createdAt": "2026-11-28T01:20:21.544Z",
+"notes": "Region 177, redrawn by the owner (2026-11-29) over the SW outer wall's north end beside the Veiled Mountains; more valleys carved in it, as in the Veiled Mountains (edit 39b)."
+},
+{
+"id": "rmx1m5448gchj",
+"name": "Realm of Dalab",
+"color": "#3f8fb5",
+"points": [
+[
+612,
+1118
+],
+[
+632,
+1152
+],
+[
+632,
+1173
+],
+[
+578,
+1205
+],
+[
+512,
+1306
+],
+[
+496,
+1362
+],
+[
+491,
+1385
+],
+[
+428,
+1409
+],
+[
+366,
+1381
+],
+[
+255,
+1251
+],
+[
+228,
+1179
+],
+[
+245,
+1080
+],
+[
+334,
+1053
+],
+[
+385,
+1023
+],
+[
+438,
+1040
+],
+[
+524,
+1005
+],
+[
+548,
+1016
+],
+[
+563,
+1035
+],
+[
+582,
+1038
+],
+[
+548,
+1099
+],
+[
+609,
+1114
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:04:43.544Z",
+"notes": "Redrawn by the owner on 2026-11-29 under this id (was rmw5ruqmv60t3)."
+},
+{
+"id": "rmx1neldts3fy",
+"name": "Lower Ria Dynasty",
+"color": "#e0e0e0",
+"points": [
+[
+574,
+127
+],
+[
+629,
+131
+],
+[
+632,
+143
+],
+[
+639,
+153
+],
+[
+656,
+157
+],
+[
+682,
+150
+],
+[
+728,
+147
+],
+[
+753,
+145
+],
+[
+763,
+129
+],
+[
+782,
+137
+],
+[
+807,
+143
+],
+[
+860,
+135
+],
+[
+902,
+122
+],
+[
+937,
+144
+],
+[
+939,
+174
+],
+[
+937,
+204
+],
+[
+899,
+219
+],
+[
+847,
+213
+],
+[
+767,
+200
+],
+[
+654,
+240
+],
+[
+595,
+216
+],
+[
+582,
+189
+],
+[
+557,
+182
+],
+[
+541,
+158
+],
+[
+560,
+135
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:40:05.441Z",
+"notes": "Western Dynasty of Lower Ria: Heartland capital (796,176) and Ria Sound bluff port (626,140) above 0-pop Double Delta. Redrawn by the owner on 2026-11-29 under this id (was r27lowria01)."
+},
+{
+"id": "rmx1nf77tfr5b",
+"name": "Arc Head Rep.",
+"color": "#7c8a5e",
+"points": [
+[
+561,
+132
+],
+[
+510,
+124
+],
+[
+497,
+97
+],
+[
+536,
+71
+],
+[
+592,
+19
+],
+[
+618,
+31
+],
+[
+632,
+63
+],
+[
+636,
+104
+],
+[
+614,
+128
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:40:33.737Z",
+"notes": "Arc Head Republic: the premier republican Kuruneva city-state and merchant hub, Arc Head (560,107); it trades by river with the Arch Tribes all the way down the Arch, in its rainforest interior (the owner, 2026-11-29)."
+},
+{
+"id": "rmx1ngefr9z1y",
+"name": "Skeleton Ikki",
+"color": "#d9c14a",
+"points": [
+[
+703,
+105
+],
+[
+755,
+101
+],
+[
+765,
+117
+],
+[
+765,
+130
+],
+[
+749,
+145
+],
+[
+698,
+147
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:41:29.751Z",
+"notes": "An Ikki: a coalition of rural villages and smaller towns united by a theological ethos (the owner, 2026-11-29). The Skeleton Ikki has the most republican and mercantile elements of them."
+},
+{
+"id": "rmx1ngwbd2nk1",
+"name": "Aku Ikki",
+"color": "#5da05c",
+"points": [
+[
+758,
+107
+],
+[
+789,
+92
+],
+[
+814,
+61
+],
+[
+853,
+71
+],
+[
+891,
+99
+],
+[
+900,
+111
+],
+[
+894,
+127
+],
+[
+840,
+138
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:41:52.921Z",
+"notes": "An Ikki: a coalition of rural villages and smaller towns united by a theological ethos (the owner, 2026-11-29). Its town is Aku (821,107)."
+},
+{
+"id": "rmx1nhpy1ucz6",
+"name": "Mo-Veche Rep.",
+"color": "#5da05c",
+"points": [
+[
+693,
+149
+],
+[
+703,
+107
+],
+[
+678,
+97
+],
+[
+669,
+54
+],
+[
+631,
+37
+],
+[
+632,
+59
+],
+[
+640,
+94
+],
+[
+620,
+127
+],
+[
+637,
+133
+],
+[
+638,
+151
+],
+[
+660,
+162
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:42:31.321Z",
+"notes": "Mo-Veche Republic: the most assimilated of the Kuruneva; built mostly from the Suudme kit (the owner, 2026-11-29)."
+},
+{
+"id": "rmx1ni8pak2gt",
+"name": "Glorious Ikki",
+"color": "#6fb5a8",
+"points": [
+[
+705,
+103
+],
+[
+678,
+91
+],
+[
+675,
+59
+],
+[
+740,
+46
+],
+[
+808,
+59
+],
+[
+800,
+79
+],
+[
+775,
+100
+],
+[
+758,
+101
+],
+[
+712,
+102
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:42:55.631Z",
+"notes": "An Ikki: a coalition of rural villages and smaller towns united by a theological ethos (the owner, 2026-11-29). The Glorious Ikki is the most fanatical of them."
+},
+{
+"id": "rmx1njk3em7bi",
+"name": "Tide Ikki",
+"color": "#8a6fc9",
+"points": [
+[
+495,
+89
+],
+[
+569,
+38
+],
+[
+565,
+2
+],
+[
+421,
+3
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:43:57.050Z",
+"notes": "An Ikki: a coalition of rural villages and smaller towns united by a theological ethos (the owner, 2026-11-29). The Tide Ikki is the most backward of them."
+},
+{
+"id": "rmx1noz1z2bio",
+"name": "Hill People",
+"color": "#c95a6a",
+"points": [
+[
+640,
+289
+],
+[
+638,
+231
+],
+[
+766,
+202
+],
+[
+900,
+219
+],
+[
+927,
+213
+],
+[
+954,
+248
+],
+[
+929,
+297
+],
+[
+814,
+277
+],
+[
+756,
+264
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:48:09.719Z",
+"notes": "The Hill People: independent and standoffish towards the river dynasties; their people and aesthetic are still to be decided (the owner, 2026-11-29)."
+},
+{
+"id": "rmx1o1nufnrdj",
+"name": "Arch Tribes",
+"color": "#c9b08a",
+"points": [
+[
+492,
+89
+],
+[
+511,
+125
+],
+[
+437,
+166
+],
+[
+418,
+185
+],
+[
+364,
+194
+],
+[
+344,
+199
+],
+[
+320,
+226
+],
+[
+290,
+248
+],
+[
+272,
+226
+],
+[
+303,
+189
+],
+[
+350,
+172
+],
+[
+399,
+152
+],
+[
+450,
+114
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T09:58:01.719Z",
+"notes": "The Arch Tribes of the Arch's rainforest interior, Arc Head's river-trade partners down the Arch (the owner, 2026-11-29)."
+},
+{
+"id": "rmx1o58ngg89z",
+"name": "Fleetborn ports of call",
+"color": "#3f8fb5",
+"points": [
+[
+18,
+598
+],
+[
+64,
+690
+],
+[
+131,
+693
+],
+[
+194,
+668
+],
+[
+296,
+614
+],
+[
+319,
+575
+],
+[
+327,
+429
+],
+[
+352,
+366
+],
+[
+464,
+359
+],
+[
+523,
+303
+],
+[
+549,
+204
+],
+[
+646,
+154
+],
+[
+641,
+124
+],
+[
+552,
+93
+],
+[
+517,
+141
+],
+[
+471,
+152
+],
+[
+300,
+249
+],
+[
+266,
+227
+],
+[
+319,
+179
+],
+[
+483,
+91
+],
+[
+323,
+29
+],
+[
+77,
+108
+],
+[
+5,
+481
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T10:00:48.652Z",
+"notes": "The Fleetborn's ports of call (drawn by the owner, 2026-11-29)."
+},
+{
+"id": "rmx1oc3uori4t",
+"name": "Jimjam",
+"color": "#c9b08a",
+"points": [
+[
+720,
+579
+],
+[
+764,
+585
+],
+[
+789,
+529
+],
+[
+794,
+530
+],
+[
+801,
+553
+],
+[
+813,
+556
+],
+[
+836,
+545
+],
+[
+861,
+487
+],
+[
+881,
+482
+],
+[
+884,
+436
+],
+[
+835,
+455
+],
+[
+781,
+440
+],
+[
+739,
+425
+],
+[
+738,
+435
+],
+[
+762,
+463
+],
+[
+741,
+474
+],
+[
+713,
+470
+],
+[
+673,
+465
+],
+[
+673,
+515
+],
+[
+697,
+546
+]
+],
+"kind": "political",
+"createdAt": "2026-11-29T10:06:09.024Z",
+"notes": "Redrawn by the owner on 2026-11-29 under this id (was rmv9g32xg2gqt)."
 },
 {
 "id": "cut-oidong-highrift",
