@@ -1,5 +1,14 @@
 # openworld/isle-demo: known issues
 
+- [ ] **2026-11-30: no salt village** (`verify.py --assert`: "hamlet-salt: no salt in the patch"). The NW pan under Kautoa
+      still has salt crust (the world's `salt` and the isles kit's `pan` up to 0.31 over 32 of the patch's 250 m cells, gather
+      salt over 0.25), but every one of those cells now lies at -1499 to -1506 m, at or under the Ring Sea's level (-1500 m),
+      so the survey's dry test (water over the land less 1.2 m) drops them all. The overlays did not do it: the pages built
+      before them (e2539e56d) and before the climate re-bake (its parent) fail the same way, from the same cells; the coast's
+      shaping of the land at the level (core/coast, 44c) is the likely cause. The fix is to keep the pan dry (a coast keep
+      over it, as Nephtos's) or to move the survey point to dry crust, then re-bake the roads (`python3 bake.py roads`):
+      the 2026-11-30 bake routed 23 roads, without the salt village's.
+
 - [ ] **2026-11-29: the error panel refuses swbay's `bloom` card** ("card bloom (card.flower.bloom) on item bloom draws its
       whole sheet of 2 plants on every card: give it a cell"), so `verify.py --assert` stops at the panel before its checks.
       Not this region's: swbay's pack slot `bloom` (biomes/swbay/tex/pack.json) has `plants: 2` and no `cell`, and the
