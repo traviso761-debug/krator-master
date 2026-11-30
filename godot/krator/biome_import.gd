@@ -447,6 +447,18 @@ static func _lin(v) -> Vector3:
 	return Vector3(c.r, c.g, c.b)
 
 
+# a leaf card's cut-off. Alpha-to-coverage (B4, core/biome/30-core-foliage.js BIO.setA2C; on by default since 2026-11-23)
+# keeps a 0.02 test on the page and moves the cut-off into its shader, where the alpha is sharpened to a pixel's width
+# about it; the export writes that cut-off as alphaCut beside alphaToCoverage. foliage.gdshader draws the cut-off as its
+# ALPHA_SCISSOR_THRESHOLD with ALPHA_ANTIALIASING_EDGE (Godot's alpha-to-coverage under the project's MSAA), the same
+# edge, so a coverage card takes alphaCut, never the 0.02 (which would keep every faint texel). No test at all: 0.42.
+static func leaf_cut(m: Dictionary) -> float:
+	if bool(m.get("alphaToCoverage", false)) and (m.get("alphaCut") is float or m.get("alphaCut") is int) and float(m["alphaCut"]) > 0.0:
+		return float(m["alphaCut"])
+	var at := float(m.get("alphaTest", 0.0)) if m.get("alphaTest") != null else 0.0
+	return at if at > 0.0 else 0.42
+
+
 static func _material(m: Dictionary, tex: Dictionary, texrec: Dictionary, instanced: bool, report: Dictionary) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
 	var o: Dictionary = m["options"] if m["options"] != null else {}
@@ -454,7 +466,7 @@ static func _material(m: Dictionary, tex: Dictionary, texrec: Dictionary, instan
 	var kind: String = m["kind"]
 	if kind == "leaf":
 		sm.shader = FOLIAGE
-		sm.set_shader_parameter("alpha_test", float(m["alphaTest"]) if float(m["alphaTest"]) > 0.0 else 0.42)
+		sm.set_shader_parameter("alpha_test", leaf_cut(m))
 		sm.set_shader_parameter("sway_a", float(o.get("swayA", 0.06)) if o.get("swayA") != null else 0.06)
 		sm.set_shader_parameter("sway_axis", int(o.get("axis", 0)) if o.get("axis") != null else 0)
 		sm.set_shader_parameter("use_an", bool(o.get("aN", false)))
@@ -513,7 +525,10 @@ static func _material(m: Dictionary, tex: Dictionary, texrec: Dictionary, instan
 					sm.set_shader_parameter("emissive", KData.colour(m["emissive"], false))
 	if kind != "leaf" and m["alphaTest"] > 0.0:
 		sm.set_shader_parameter("alpha_test", float(m["alphaTest"]))
-	if m.get("hooked") and not (kind in ["leaf", "anim", "anim-phase", "irid", "gloss", "far", "hang"]):
+	# a hook the record names (core/biome/42-core-export.js since 2026-11-24: a kind, then its KHOOK layers) is KHooks' to
+	# resolve (krator/khooks.gd; world_import's survey reports an unknown name); only an unnamed one is drawn plain here
+	var hook_s := str(m.get("hook")) if m.get("hook") != null else ""
+	if m.get("hooked") and not (kind in ["leaf", "anim", "anim-phase", "irid", "gloss", "far", "hang"]) and (hook_s == "" or "unnamed" in hook_s.split("+")):
 		_gap(report, "hooked:" + str(m.get("key")), "kind '%s' material %s carries a kit shader hook the export does not name: drawn plain" % [kind, m.get("key")])
 	# material colours are three's linear working values written as hex (convention.colours.materials): no conversion
 	sm.set_shader_parameter("colour", KData.colour(m["colour"], false) if m["colour"] != null else Color(1, 1, 1))

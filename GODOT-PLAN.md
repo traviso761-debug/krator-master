@@ -406,6 +406,17 @@ Not yet: Iziz as the second material pilot (the other half of stage 2e); records
 (its pilot is Voth's); the `detail` record field (no shader by design: `StandardMaterial3D`'s
 `detail_*`); bark variants as a texture array; pre-compiling the library at load.
 
+*Status 2026-11-24 (Stage 8, the KHOOK layers named):* Stage 8 put KHOOK layers (`core/shader/06-core-khook.js`) on the
+core's materials, and `core/biome/42-core-export.js` called every one of them `unnamed`, so `library_test` failed on
+world-sedesert and the Longsong monastery. The export now names them (the kind, the biome core's own page-slot hooks by
+their marks, then each layer less its parameter; `hookLayers` keeps the whole names; `core/biome/test-export-hooks.js`),
+and `KHooks` has an entry for each: `atmos-cloudshade`, `atmos-heightfog`, `khorizon`, `lodfade`, `ground-ao`
+(`godot/README.md`, "The shader library"). **Owed:** the cloud shade and the horizon shade on foliage, bark and the
+library surface (terrain and the sward have them), the rain's darkening by porosity, the page's height-fog settings
+carried to `KAir` by number, `klod` on the library surface, and the M4 grounding (`aGrY` per instance is not exported:
+`ground-ao` is a documented no-op). Alpha-to-coverage cards (B4) now carry their cut-off (`alphaCut`), which
+`foliage.gdshader` draws as its scissor with `ALPHA_ANTIALIASING_EDGE`.
+
 *Status 2026-10-13 (ROADMAP.md stage 2e, the pilot half): **Iziz is the second pilot.*** Its vernacular, the Ancients MAT
 and the Voth embassy were on the library since 2026-10-06; now the city's own materials too, as `city*` families of
 `settlements/iziz/materials.json` bound through an alias table in `src/88y-iziz-matlib.js` (Verge, which packs Iziz's

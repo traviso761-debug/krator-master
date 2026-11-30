@@ -92,6 +92,24 @@ function plain(v,texId,depth){depth=depth||0;if(v==null||depth>4)return null;con
 //                metal, specular, hook, lib, scale, tint, normalMap, roughnessMap) beside its biome fields; each texture
 //                its offset and `from`
 const HOOK_KINDS={leaf:1,anim:1,'anim-phase':1,irid:1,gloss:1,far:1,hang:1};
+// A material's hooks by name (Stage 8, 2026-11-24): the biome kind whose own hook it is (HOOK_KINDS), then every KHOOK layer
+// it carries (core/shader/06-core-khook.js, KHOOK.names: the cloud shade, the LOD fade, the height fog...), each named as
+// KHOOK names it less a parameter (LAYER_NAMES: 'atmos-cloudshade-0.4' is 'atmos-cloudshade', 'kcavern-cut:aX'
+// 'kcavern-cut'), joined by '+'; the vocab record's `hookLayers` keeps the names whole. The biome core's own hooks in the
+// page's slot are named by their marks: the M4 grounding (BIO._groundHook, userData.grHook) 'ground-ao', BIO.FADE's
+// cross-fade on a bark or solid material 'bio-fade'; any other hook in that slot that no kind names is 'unnamed', so a
+// port is told it has text to rewrite. Godot's KHooks (godot/krator/khooks.gd) resolves every name.
+const LAYER_NAMES=[[/^(atmos-cloudshade)-[0-9.eE+-]+$/,'$1'],[/:.*$/,'']];
+function layerName(n){n=String(n);for(const [re,to] of LAYER_NAMES)if(re.test(n))return n.replace(re,to);return n;}
+function hooksOf(m,kind){const P=BIO.host.THREE.Material.prototype.onBeforeCompile,f=m.onBeforeCompile,st=f&&f.__khst,U=m.userData||{};
+ const K=typeof KHOOK!=='undefined'&&KHOOK&&KHOOK.names?KHOOK:null,layers=K?K.names(m):[];
+ let page=st?st.page():f;if(page===P)page=null;
+ const names=[];if(HOOK_KINDS[kind])names.push(kind);
+ if(page){const own=[];if(U.grHook)own.push('ground-ao');if(BIO.FADE&&(kind==='bark'||U.bioSolid))own.push('bio-fade');
+  if(!HOOK_KINDS[kind]&&!own.length)own.push('unnamed');names.push(...own);}
+ for(const n of layers){const c=layerName(n);if(names.indexOf(c)<0)names.push(c);}
+ return {hooked:!!page||layers.length>0,hook:names.length?names.join('+'):null,layers};}
+BIO._hooksOf=hooksOf;
 function libIndex(){const L=new Map();if(typeof KMAT==='undefined'||!KMAT||!KMAT.packs)return L;
  for(const b in KMAT.packs){const P=KMAT.packs[b]||{};for(const fam in P){const e=P[fam];if(!e)continue;
   for(const slot of ['map','normalMap','roughnessMap'])if(typeof e[slot]==='string')L.set(e[slot],{pack:b,family:fam,slot,lib:e.lib||null});}}
@@ -114,16 +132,21 @@ function parts(opt){opt=opt||{};const box=opt.box||null,inBox=(x,z)=>!box||(x>=b
    else{try{const p=BIO.texPNG(t);if(p){r.png=p.png;r.size=p.size;if(opt.vocab)r.from='png';}else r.error='image kind not encodable';}catch(e){r.error=String(e.message||e);}}}
   texs.set(t,r);return id;};
  const matId=m=>{if(mats.has(m))return mats.get(m).id;const id='mat'+mats.size,b=m.userData&&m.userData.bio;
+  const H=hooksOf(m,b?b.kind:'plain');
   const r={id,kind:b?b.kind:'plain',key:b&&b.key||null,type:m.type,colour:m.color?'#'+m.color.getHexString():null,
    emissive:m.emissive&&(m.emissive.r||m.emissive.g||m.emissive.b)?'#'+m.emissive.getHexString():null,emissiveIntensity:m.emissiveIntensity==null?null:m.emissiveIntensity,
    map:texId(m.map),alphaTest:m.alphaTest||0,doubleSided:m.side===2,vertexColours:!!m.vertexColors,transparent:!!m.transparent,
    options:b&&b.opts?plain(b.opts,texId):null,sway:b?swayOf(b.opts):null,
-   hooked:m.onBeforeCompile!==BIO.host.THREE.Material.prototype.onBeforeCompile};   // a shader hook a port must rewrite
+   hooked:H.hooked};   // a shader hook a port must rewrite
+  /* alpha-to-coverage (B4, 30-core-foliage.js BIO.setA2C): the card keeps a 0.02 test and its cut-off moves into the shader
+     (userData.a2cCut); an engine without the page's sharpening draws the cut-off as its scissor, with coverage on */
+  if(m.alphaToCoverage){r.alphaToCoverage=true;if(m.userData&&m.userData.a2cCut!=null)r.alphaCut=m.userData.a2cCut;}
   if(opt.vocab){let t=null;for(const x of texs.values())if(x.id===r.map)t=x;
    Object.assign(r,{family:r.kind,roughness:m.roughness==null?1:m.roughness,metal:m.metalness||0,specular:0.5,
-    hook:HOOK_KINDS[r.kind]?r.kind:r.hooked?'unnamed':null,lib:t&&t.from==='library'?t.lib:null,
+    hook:H.hook,lib:t&&t.from==='library'?t.lib:null,
     scale:m.userData&&m.userData.libScale?m.userData.libScale:null,tint:true,
-    normalMap:texId(m.normalMap||null),roughnessMap:texId(m.roughnessMap||null)});}
+    normalMap:texId(m.normalMap||null),roughnessMap:texId(m.roughnessMap||null)});
+   if(H.layers.length)r.hookLayers=H.layers;}
   mats.set(m,r);return id;};
  const geoRec=g=>{const r={};for(const k of ['position','normal','uv','color']){const a=g.attributes[k];if(a&&!a.isInstancedBufferAttribute)r[k]=pack(a.array);}
   if(g.attributes.aWind)r.wind=pack(g.attributes.aWind.array);   /* the export form's wind fields (20-core-kit.js): stiffness, phase, spare */
