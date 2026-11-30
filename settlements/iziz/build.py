@@ -380,8 +380,11 @@ def matlib_pack(side=None, tex_dir=None, pack_name='iziz'):
     pj = os.path.join(TEX_DIR, 'pack.json')
     fams = json.load(open(pj, encoding='utf-8')).get('families', {}) if os.path.isfile(pj) else {}
     out = []
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
+    import matlib_pack as _mpx   # page-packs.json (page_pack.py record-drawn): the families this page draws, the rest left out
+    drop = set(_mpx.page_exclude(os.path.dirname(TEX_DIR), pack_name))
     for fam in sorted(fams):
-        if fam in FAUNA_FAMILIES:
+        if fam in FAUNA_FAMILIES or fam in drop:
             continue
         e = fams[fam]
         f = {'lib': e['lib'], 'scale': e['scale'], 'metal': e['metal'], 'normalScale': e['normalScale'],

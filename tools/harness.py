@@ -896,6 +896,8 @@ CANVAS_SRC_HOOK_JS = """(()=>{ const of=(im)=>{ if(!im) return null; if(Array.is
 # reads a page the same way to cut its pack.
 PACKED_NAME = "every packed texture family is sampled (no texture packed for nothing)"
 PACKED_JS = r"""async () => { if(!(window.BIO&&BIO.packUnsampled&&window.KMAT&&KMAT.packs)) return null;
+ /* only where the page takes the core guards (core/host/95-host-probe.js wraps hostChecks with BIO.guardChecks; o.guards false: not) */
+ if(!(window._api&&typeof _api.hostChecks==='function'&&String(_api.hostChecks).indexOf('guardChecks')>=0)) return null;
  const host=(window.KHOST&&KHOST.host)||{}, R=host.renderer||(BIO.host&&BIO.host.renderer)||null;
  const views=(window._api&&_api.views)?_api.views():[];
  for(const k of views){ try{ _api.go(k); }catch(e){} await new Promise(r=>setTimeout(r,900)); }

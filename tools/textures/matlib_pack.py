@@ -22,7 +22,7 @@ opened from disk still has its textures; a script tag needs no server, unlike fe
 
 The sidecar sets window.KMAT_SIDE[key] (KMAT need not exist yet, so the pack fragment may sit in any closure). If the
 file is missing, the page says so on the console and runs on its procedural maps. Publish the .tex.<key>.js files with the page."""
-import base64, json, os, sys
+import base64, json, os, re, sys
 
 _POINTER = b'version https://git-lfs'
 
@@ -84,12 +84,40 @@ def _families(build_dir, exclude, own=False):
 # PER-PAGE PACKS BY WHAT THE PAGE DRAWS (Stage 8, 2026-11-30). A station page of a kit carried every family the kit packs,
 # including the ones only another station draws, and core/biome's pack guard (BIO.packUnsampled) failed it. A build's
 # page-packs.json (beside its build.py; tools/textures/page_pack.py record-drawn writes it from a run of each page) keeps,
-# per page, the families of each pack the page's live materials sample, and the build command that makes the page
-# (build-inputs.json's key: "build.py --station kipuka"). When this process is that command, fragment() leaves out the
-# rest of each listed pack and write_sidecar names the page's files after the page (its families differ from its
-# siblings'). A pack the row does not list is carried whole; a build with no page-packs.json, or a command no row names,
-# is untouched. --no-page-packs turns it off for one run.
+# per page, the families of each pack the page's live materials sample. A build command applies the rows of the pages it
+# writes (its last run in build-inputs.json: "build.py --station kipuka"; a command writing several pages, the union of
+# theirs, once all are recorded): fragment() leaves out the rest of each listed pack, and a one-page command's
+# write_sidecar names the page's files after the page (its families differ from its siblings'). A pack the rows do not
+# list is carried whole; a build with no page-packs.json, or a command none of whose pages is recorded, is untouched.
+# --no-page-packs turns it off for one run.
 _ROW = None
+
+
+_DEFAULT_STATION = (r"\bSTATION\s*=\s*STATION\s+or\s+['\"]([\w-]+)['\"]", r"\bDEFAULT\s*=\s*['\"]([\w-]+)['\"]",
+                    r"['\"]--station['\"]\s+in\s+(?:sys\.argv|_args)\s+else\s+['\"]([\w-]+)['\"]")
+
+
+def command(argv=None, here=None):
+    """This build command as build-inputs.json keys it ('build.py --station kipuka'), '--inline-packs' and '--no-page-packs'
+    left out, and `--station <the build's default>` written as the plain command: the two spellings make the same page
+    (crook's 'build.py --station shore' is 'build.py'), so they find the same row. The default is read from build.py
+    (STATION = STATION or 'shore'; DEFAULT = 'pitfloor'; ... if '--station' in sys.argv else 'pyroduct')."""
+    argv = list(sys.argv if argv is None else argv)
+    args = [a for a in argv[1:] if a not in ('--inline-packs', '--no-page-packs')]
+    if '--station' in args and args.index('--station') + 1 < len(args):
+        i = args.index('--station')
+        try:
+            with open(os.path.join(here or os.getcwd(), os.path.basename(argv[0])), encoding='utf-8') as fh:
+                src = fh.read()
+        except OSError:
+            src = ''
+        for pat in _DEFAULT_STATION:
+            m = re.search(pat, src)
+            if m:
+                if m.group(1) == args[i + 1]:
+                    args = args[:i] + args[i + 2:]
+                break
+    return ' '.join([os.path.basename(argv[0])] + args)
 
 
 def page_row():
@@ -98,21 +126,38 @@ def page_row():
     if _ROW is None:
         _ROW = False
         pf = os.path.join(os.getcwd(), 'page-packs.json')
-        if '--no-page-packs' not in sys.argv and os.path.isfile(pf):
-            me = ' '.join([os.path.basename(sys.argv[0])] + [a for a in sys.argv[1:] if a != '--inline-packs'])
+        if not os.path.isfile(pf):
+            # read when it exists (tools/build.py records it as an input); when it does not, the build's folder is listed, so the
+            # manifest notes its absence and check_stale calls the page stale once a page-packs.json appears beside build.py
+            os.listdir(os.getcwd())
+        elif '--no-page-packs' not in sys.argv:
+            me = command()
             with open(pf, encoding='utf-8') as fh:
-                doc = json.load(fh)
-            for page, row in sorted(doc.get('pages', {}).items()):
-                rec = row.get('record') or {}
-                if rec.get('mode') == 'drawn' and rec.get('command') == me:
-                    _ROW = dict(row, page=page)
-                    break
+                rows = {p: r for p, r in json.load(fh).get('pages', {}).items() if (r.get('record') or {}).get('mode') == 'drawn'}
+            # the pages this command writes: the rows recorded under it, else its last run in build-inputs.json. A command that
+            # writes several (Ys's, Iziz's, dambasins') carries the union of what they draw, and only once every one is recorded
+            try:
+                with open(os.path.join(os.getcwd(), 'build-inputs.json'), encoding='utf-8') as fh:
+                    outs = sorted(p for p in ((json.load(fh).get('runs', {}).get(me) or {}).get('outputs') or {})
+                                  if p.endswith('.html') and '/dist/' in p)
+            except (OSError, ValueError):
+                outs = []
+            got = sorted(p for p, r in rows.items() if r['record'].get('command') == me) or [p for p in outs if p in rows]
+            lack = [p for p in outs if p not in rows]
+            if got and lack:
+                sys.exit('matlib_pack: this command writes %s, but page-packs.json records only %s: record the rest too '
+                         '(python3 tools/textures/page_pack.py record-drawn <page>) or remove the rows'
+                         % (', '.join(outs), ', '.join(got)))
+            if got:   # a pack is cut only where every page lists it (a page with no list for it, or none at all, keeps it whole)
+                lists = [rows[p].get('packs') or {} for p in got]
+                packs = {k: sorted(set().union(*(L[k] for L in lists))) for k in set(lists[0]).intersection(*lists[1:])}
+                _ROW = {'packs': packs, 'page': got[0] if len(got) == 1 else None, 'pages': got}
     return _ROW or None
 
 
 def page_exclude(build_dir, key):
     """The families of pack `key` (build_dir/tex/pack.json) this page leaves out by its row: () when none applies. A
-    listed family missing from the pack stops the build (the row is stale: rerun page_pack.py record-drawn)."""
+    kept family the pack no longer has is said and passed over (a family dropped from materials.json, as swlowlands' rock)."""
     row = page_row()
     keep = row and (row.get('packs') or {}).get(key)
     if keep is None or not row:
@@ -121,9 +166,9 @@ def page_exclude(build_dir, key):
     fams = sorted(json.load(open(pj, encoding='utf-8')).get('families', {})) if os.path.isfile(pj) else []
     stale = sorted(set(keep) - set(fams))
     if stale:
-        sys.exit('matlib_pack: %s keeps %s of pack %s, which tex/pack.json no longer has: rerun '
-                 'python3 tools/textures/page_pack.py record-drawn %s' % (row['page'], ', '.join(stale), key, row['page']))
-    row.setdefault('_applied', {})[key] = (len(keep), len(fams))
+        print('matlib_pack: page-packs.json keeps %s of pack %s for %s, which tex/pack.json no longer has (passed over; '
+              'record-drawn the page again to tidy the row)' % (', '.join(stale), key, ', '.join(row['pages'])))
+    row.setdefault('_applied', {})[key] = (len(set(keep) & set(fams)), len(fams))
     return tuple(f for f in fams if f not in keep)
 
 
@@ -191,7 +236,7 @@ def write_sidecar(side, html, dist_dir, name, prune=True):
     if not side:
         return html
     row = page_row()
-    if row and set(row.get('_applied', {})) & set(side):
+    if row and row.get('page') and set(row.get('_applied', {})) & set(side):
         # a per-page pack under a name its siblings also load (a station's throne.tex.js): the page's own files. A build
         # whose stations share the main page's files records every page, so no sibling still loads the main page's cut
         own = os.path.splitext(os.path.basename(row['page']))[0] + '.tex.js'

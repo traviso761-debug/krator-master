@@ -186,6 +186,9 @@ def build(OUT='nsemiarid.html',overlay=None,station=None):
         pj=os.path.join(TEX_DIR,'pack.json')
         if not os.path.isfile(pj): return "/* no tex/pack.json: the kit runs on its procedural textures */\nKMAT.pack(%s, {});\n"%json.dumps(KEY)
         pack=json.load(open(pj,encoding='utf-8'));out=[]
+        sys.path.insert(0,os.path.join(ROOT,'tools','textures'))
+        import matlib_pack as _mp   # page-packs.json (page_pack.py record-drawn): what this page draws, the rest left out
+        exclude=set(exclude)|set(_mp.page_exclude(os.path.dirname(TEX_DIR),KEY))
         for fam in sorted(pack['families']):
             if fam in exclude: continue
             e=pack['families'][fam]

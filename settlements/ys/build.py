@@ -101,7 +101,8 @@ def matlib_pack():
         return '/* no tex/pack.json: Ys runs on its procedural textures */\nKMAT.pack(\'ys\', {});\n'
     pack = json.load(open(pj, encoding='utf-8'))
     out = []
-    for fam in sorted(pack['families']):
+    drop = set(_mp.page_exclude(os.path.dirname(TEX_DIR), 'ys'))   # page-packs.json (page_pack.py record-drawn): what this page draws
+    for fam in sorted(f for f in pack['families'] if f not in drop):
         e = pack['families'][fam]
         f = {'lib': e['lib'], 'scale': e['scale'], 'metal': e['metal'], 'normalScale': e['normalScale'],
              'specular': e.get('specular', 0.5), 'breakup': e.get('breakup'), 'card': e.get('card', False), 'tint': e['tint']['keep']}

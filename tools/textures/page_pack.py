@@ -245,9 +245,12 @@ def record(html, pages=None, queries=('',)):
 # A pack the page carries nothing of (its sidecar missing) is not listed, so it stays whole.
 DRAWN_JS = r"""async (guard) => {
  (0,eval)(guard);
+ if(!(window.BIO&&BIO.host)) return {nobio:true, views:[], compiled:'no biome core: no guard, the page keeps every pack whole', all:{}, drawn:{}};
  const host=(window.KHOST&&KHOST.host)||{}, R=host.renderer||(window.BIO&&BIO.host&&BIO.host.renderer)||null, cam=host.camera||null;
  const views=(window._api&&_api.views)?_api.views():[];
- for(const k of views){ try{ _api.go(k); }catch(e){} await new Promise(r=>setTimeout(r,900)); }
+ const tv=performance.now(); let seen=0;   /* at most 6 minutes of views: a slow page records what it reached (r.views says how many) */
+ for(const k of views){ if(performance.now()-tv>360000) break; try{ _api.go(k); }catch(e){} await new Promise(r=>setTimeout(r,900)); seen++; }
+ views.length=seen;
  const t0=performance.now(); while(window._texPending>0&&performance.now()-t0<60000) await new Promise(r=>setTimeout(r,250));
  let compiled='no renderer'; try{ if(R&&host.scene&&cam){ R.compile(host.scene,cam); compiled='compiled'; } }catch(e){ compiled='compile threw '+e; }
  const P=(window.KMAT&&KMAT.packs)||{}, all={};
@@ -275,9 +278,9 @@ def command_of(html):
     cmds = sorted(c for c, r in runs.items() if page in (r.get('outputs') or {}))
     if len(cmds) > 1:   # a stale run that once wrote the page too: the one whose station the page is named for, else the plain build
         stem = os.path.splitext(os.path.basename(page))[0]
-        st = [c for c in cmds if '--station' in c.split() and stem.endswith(c.split()[c.split().index('--station') + 1])]
-        st = sorted(st, key=lambda c: (len(c), c))[:1]   # 'build.py --station east' before an old 'build.py -- --station east'
-        cmds = st or [c for c in cmds if '--station' not in c.split()]
+        sel = lambda c, f: f in c.split() and c.split().index(f) + 1 < len(c.split()) and stem.endswith(c.split()[c.split().index(f) + 1])
+        st = [c for c in cmds if sel(c, '--station') or sel(c, '--target')]
+        cmds = sorted(st or cmds, key=lambda c: (len(c), c))[:1]   # 'build.py --station east' before an old 'build.py -- --station east'
     if len(cmds) != 1:
         raise SystemExit('page_pack record-drawn: %s is written by %s in build-inputs.json (want exactly one command)' % (page, cmds or 'no command'))
     return bdir, cmds[0]
@@ -287,27 +290,35 @@ async def _record_drawn(html):
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import harness as H, contextlib
     from playwright.async_api import async_playwright
+    import asyncio
     lk = H.gpu_lock(what='page_pack ' + rel(html)) if H.is_gpu() else contextlib.nullcontext()
+    # a bound on the whole run once the lane is held (KRATOR_RECORD_S, 900 s): a page that hangs gives the lane back well inside the
+    # 30-minute heartbeat rule (catch.html held arc 33 minutes on 2026-11-30 and was stopped by hand)
+    limit = float(os.environ.get('KRATOR_RECORD_S') or 900)
     with lk:
         async with async_playwright() as p:
             b = await H.launch_chromium(p)
             try:
-                renderer = None
-                with H.serve(ROOT) as port:
-                    pg, errs, ready = await H.open_page(b, html, port, root=ROOT)
-                    if not ready:
-                        raise SystemExit('page_pack record-drawn: %s never became ready: %s' % (rel(html), errs[:3]))
-                    renderer = await pg.evaluate(H.RENDERER_JS)
-                    try:
-                        await pg.wait_for_function("()=>!(window._texPending>0)", timeout=180000, polling=500)
-                    except Exception:
-                        pass
-                    r = await pg.evaluate(DRAWN_JS, _guard_src())
-                    r['renderer'], r['errors'] = renderer, errs[:5]
-                    await pg.close()
+                async def run():
+                    with H.serve(ROOT) as port:
+                        pg, errs, ready = await H.open_page(b, html, port, root=ROOT)
+                        if not ready:
+                            raise SystemExit('page_pack record-drawn: %s never became ready: %s' % (rel(html), errs[:3]))
+                        renderer = await pg.evaluate(H.RENDERER_JS)
+                        try:
+                            await pg.wait_for_function("()=>!(window._texPending>0)", timeout=180000, polling=500)
+                        except Exception:
+                            pass
+                        r = await pg.evaluate(DRAWN_JS, _guard_src())
+                        r['renderer'], r['errors'] = renderer, errs[:5]
+                        await pg.close()
+                        return r
+                try:
+                    return await asyncio.wait_for(run(), timeout=limit)
+                except asyncio.TimeoutError:
+                    raise SystemExit('page_pack record-drawn: %s did not finish in %d s (KRATOR_RECORD_S): nothing recorded' % (rel(html), limit))
             finally:
                 await b.close()
-    return r
 
 
 def record_drawn(html):

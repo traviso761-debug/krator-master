@@ -93,12 +93,41 @@ with tempfile.TemporaryDirectory() as tmp:
 
     stale = {'pages': {'biomes/kit/dist/kit-st.html': {'packs': {'kit': ['bark', 'gone']}, 'record': {'mode': 'drawn', 'command': 'build.py --station st', 'drawn': {'kit': ['bark']}}}}}
     put(os.path.join(b, 'page-packs.json'), json.dumps(stale).encode())
+    side, _, _ = run(b, ['build.py', '--station', 'st'])
+    ok('a row keeping a family the pack no longer has (a family dropped from materials.json) is passed over, the rest still cut',
+       '"bark"' in side['kit'] and '"leaf"' not in side['kit'])
+
+    # the default station's two spellings (crook's 'build.py --station shore' is 'build.py'): the build.py names its default
+    put(os.path.join(b, 'build.py'), b"STATION = STATION or 'shore'\n")
+    put(os.path.join(b, 'page-packs.json'), json.dumps({'pages': {'biomes/kit/dist/kit.html': {'packs': {'kit': ['leaf']}, 'record': {
+        'mode': 'drawn', 'command': 'build.py', 'drawn': {'kit': ['leaf']}}}}}).encode())
+    a, _, _ = run(b, ['build.py'])
+    s, _, _ = run(b, ['build.py', '--station', 'shore'])
+    ok('`--station <default>` finds the plain command\'s row: both spellings write the same pack', a['kit'] == s['kit'] and '"bark"' not in s['kit'])
     try:
-        run(b, ['build.py', '--station', 'st'])
+        run(b, ['build.py', '--station', 'cove'])
+        nomatch = False
+    except SystemExit as e:   # no row of its own, writing the shared files the default page cuts
+        nomatch = 'has no row' in str(e)
+    ok('negative: another station\'s spelling finds no row (and stops before writing the files the default page cuts)', nomatch)
+    ok('negative: with no default in build.py, `--station shore` stays its own command', matlib_pack.command(['build.py', '--station', 'shore'], tmp) == 'build.py --station shore')
+    os.remove(os.path.join(b, 'build.py'))
+
+    # one command writing two pages (Ys's, Iziz's): the union of their rows, once both are recorded (build-inputs.json says what it writes)
+    put(os.path.join(b, 'build-inputs.json'), json.dumps({'runs': {'build.py': {'outputs': {
+        'biomes/kit/dist/kit.html': 'x', 'biomes/kit/dist/kit-b.html': 'y', 'biomes/kit/dist/kit.tex.kit.js': 'z'}}}}).encode())
+    rw = lambda keep: {'packs': {'kit': keep}, 'record': {'mode': 'drawn', 'command': 'build.py', 'drawn': {'kit': keep}}}
+    put(os.path.join(b, 'page-packs.json'), json.dumps({'pages': {'biomes/kit/dist/kit.html': rw(['bark']), 'biomes/kit/dist/kit-b.html': rw(['leaf'])}}).encode())
+    side, files, html = run(b, ['build.py'])
+    ok('a command writing two pages carries the union of what they draw, under the name it passed',
+       '"bark"' in side['kit'] and '"leaf"' in side['kit'] and '"ground"' not in side['kit'] and 'kit.tex.kit.js' in html, files)
+    put(os.path.join(b, 'page-packs.json'), json.dumps({'pages': {'biomes/kit/dist/kit.html': rw(['bark'])}}).encode())
+    try:
+        run(b, ['build.py'])
         stopped = False
     except SystemExit as e:
-        stopped = 'gone' in str(e)
-    ok('negative: a row keeping a family the pack no longer has stops the build', stopped)
+        stopped = 'record the rest' in str(e)
+    ok('negative: ...one of its pages recorded and not the other stops the build', stopped)
 
 ent = {'packs': {'kit': ['bark']}, 'record': {'mode': 'drawn', 'drawn': {'kit': ['bark']}}}
 ok('page_pack.check takes a drawn row as its record', page_pack.check(ent, 'kit', ['bark', 'leaf'], set()) == [])

@@ -131,7 +131,10 @@ def matlib_pack():
         return "/* no tex/pack.json: the kit runs on vertex colours only */\nKMAT.pack('yeti', {});\n"
     pack = json.load(open(pj, encoding='utf-8'))
     out = []
-    for fam in sorted(pack['families']):
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
+    import matlib_pack as _mpx   # page-packs.json (page_pack.py record-drawn): the families this page draws, the rest left out
+    drop = set(_mpx.page_exclude(os.path.dirname(TEX_DIR), KIT_ID))
+    for fam in sorted(f for f in pack['families'] if f not in drop):
         e = pack['families'][fam]
         f = {'lib': e['lib'], 'scale': e['scale'], 'metal': e['metal'], 'normalScale': e['normalScale'],
              'specular': e.get('specular', 0.5), 'breakup': e.get('breakup'),
