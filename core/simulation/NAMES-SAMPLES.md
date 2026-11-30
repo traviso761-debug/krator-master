@@ -459,7 +459,7 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Hwilikwa Ani-Gwēla** | Philip + the Bear people (Low Bēra) | man | `hwilikwa anigwela` |
 | **Wīko Khyū Ani-Gwāda** | high-king (Low Mīko, m > w) + Hugh + the Bird people (Low Bāda) | noble, man | `wiko khyu anigwada` |
 
-### Külaneva (Arc Head and the zealous Ikki) (Külaneva-keel; `kulaneva`)
+### Külaneva (Arc Head and the zealous Ikki) (Külaneva-Tooki; `kulaneva`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
@@ -485,7 +485,7 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Kaarati Silwerila** | Gareth + silver | skeleton, man | `kaarati silwerila` |
 | **Toka-Eltari Dāfni Setila** | talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Daphne + seed | noble, woman | `tokaeltari dafni setila` |
 
-### The Mōlü-che (Mōlu-Dungu (and the ground-thump); `moluche`)
+### The Mōlü-che (Mōlü-Tōkü (and the ground-thump); `moluche`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|

@@ -38,7 +38,7 @@ KNAMES.def({ id: 'highria', tongue: 'Līwa-Tōga (High-Ria)', peoples: [], given
    Proposed rules: a cluster at the start keeps its last consonant (Grace > Reesi, Bridget > Riitta); b d g > p t k; f > v; w > v; th > t;
    a stressed long vowel doubled, long o > uo; a final consonant takes -i, a stop doubled before it (Robert > Roopertti); suffixes in
    vowel harmony (back a o u, front ä ö y; i e neutral). House names are farmsteads in -la / -lä, from English land. */
-KNAMES.def({ id: 'kulaneva', tongue: 'Külaneva-keel', peoples: [], givenSlot: 'given',
+KNAMES.def({ id: 'kulaneva', tongue: 'Külaneva-Tooki', peoples: [], givenSlot: 'given',
   harmony: { back: 'aou', front: 'äöy', none: 'f' },
   lists: {
     given: KNAMES.gen('kulaneva', 'given', [['Viljami', 'William (w > v, a final -i)', 'm'], ['Roopertti', 'Robert (b > p, the final t doubled + i)', 'm'], ['Tuomas', 'Thomas (long o > uo)', 'm'],
@@ -82,7 +82,7 @@ KNAMES.def({ id: 'sumitoka', tongue: 'Sumi-Tōka (Low-Ria / Külaneva)', peoples
    lineage element, fused. Every lineage also has its thump figure, the stamp-pattern that opens its people's ground-names, and each
    person a tail of their own: pung a heavy forefoot stamp, tik a claw-tap, rrr a claw-roll, · a beat held. A name is called across the
    bench by its thump, felt through the loess, not heard. */
-KNAMES.def({ id: 'moluche', tongue: 'Mōlu-Dungu (and the ground-thump)', peoples: [], gendered: false, sexed: ['rian'],
+KNAMES.def({ id: 'moluche', tongue: 'Mōlü-Tōkü (and the ground-thump)', peoples: [], gendered: false, sexed: ['rian'],
   lists: {
     quality: KNAMES.gen('moluche', 'quality', [['Dīpü', 'deep (a final consonant takes ü)'], ['Trongü', 'strong (str- > tr)'], ['Dakü', 'dark'], ['Rētü', 'red'], ['Ōldü', 'old'],
       ['Gürētü', 'great (gr- broken by ü, a final consonant + ü): re-derived from the kit\'s Mapudungun fütra'], ['Lōngü', 'long'], ['Sutilü', 'still']]),

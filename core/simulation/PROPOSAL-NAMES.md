@@ -83,9 +83,9 @@ priests and peasants) and two peoples can name one way (Yuni and the Geomancers)
 | `kimr` | `kimr` | Kimr tog | kimr | small names (words) | taken names in the mutation; *Llan X*; *Hirw* for the dead |
 | (existing) | `cflit_qbon`, `shore_kin`, `hueru_kuran` | Fleet-born clicks; Shore-kin creole; Hueru-Kuran | thin, with a generator | | `tools/names/crook_ria.py`, `41-fcove-names.js`: kept as they are |
 | `lowria`, `highria` | (Ria: none yet) | Rīwa-Tōka, Līwa-Tōga | scoped | Ancient names, cognate across the two | the mother's clan, one set named in both; *Mīko* / *Wīko* |
-| `kulaneva` | (Arc Head, the zealous Ikki: none yet) | Külaneva-keel | scoped | Ancient names worn Finnic; virtue names (Ikki) | a farmstead house in *-la / -lä* |
+| `kulaneva` | (Arc Head, the zealous Ikki: none yet) | Külaneva-Tooki (the tongue named **settled**, the owner 2026-11-30; the people stay Külaneva) | scoped | Ancient names worn Finnic; virtue names (Ikki) | a farmstead house in *-la / -lä* |
 | `sumitoka` | (Mo-Veche, the Skeleton Ikki: none yet) | Sumi-Tōka (Low-Ria / Külaneva, name proposed) | scoped | Külaneva names said Rian, and Rian names | the house; the mother's Rian clan |
-| `moluche` | (none yet) | Mōlu-Dungu; the ground-thump | scoped | words: quality + the father's lineage element; Rian names for vault keepers | a thump ground-name; *Lōdü* |
+| `moluche` | (none yet) | Mōlü-Tōkü (**settled**, the owner 2026-11-30; the people stay Mōlü-che); the ground-thump | scoped | words: quality + the father's lineage element; Rian names for vault keepers | a thump ground-name; *Lōdü* |
 | `yonni` | `yonni` | Yonni-Zāg | scoped | Ancient names: twins share a root (*-a / -ē*) | an epic byname or the brand; men *-sōnna* after the mother; the Lone-Born |
 | `dzagh` | (none yet) | Vardzi-Ena | thin | Ancient names | the house in *-tsoni* (*proposed*) |
 | `frogmen` | `frogmen` | croak-roots | thin | croak-roots | none |
@@ -1007,7 +1007,7 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Hwilikwa Ani-Gwēla** | Philip + the Bear people (Low Bēra) | man | `hwilikwa anigwela` |
 | **Wīko Khyū Ani-Gwāda** | high-king (Low Mīko, m > w) + Hugh + the Bird people (Low Bāda) | noble, man | `wiko khyu anigwada` |
 
-#### Külaneva (Arc Head and the zealous Ikki) (Külaneva-keel; `kulaneva`)
+#### Külaneva (Arc Head and the zealous Ikki) (Külaneva-Tooki; `kulaneva`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
@@ -1033,7 +1033,7 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Kaarati Silwerila** | Gareth + silver | skeleton, man | `kaarati silwerila` |
 | **Toka-Eltari Dāfni Setila** | talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Daphne + seed | noble, woman | `tokaeltari dafni setila` |
 
-#### The Mōlü-che (Mōlu-Dungu (and the ground-thump); `moluche`)
+#### The Mōlü-che (Mōlü-Tōkü (and the ground-thump); `moluche`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
@@ -1330,7 +1330,7 @@ The questions are settled. To make the full lists:
 4. Add the agreed rules to `lore/tongues-of-krator.html` (settled: question 3), so the scripts check against the page.
 5. Review a sample of each full list with the owner, then wire the sim (`SIM.populate`) and the crowds (section 5).
 
-## 10. The full lists (2026-12-01), and the questions they raise
+## 10. The full lists (2026-11-30), and the questions they raise
 
 **Done.** Every tongue has its script in `tools/names/tongues/` (35 modules), each reproducing its whole table of the tongues page's
 examples and the demo's forms; `python3 tools/names/build.py` writes the lists into `core/names/20-gen-<culture>.js` (44 cultures: about
@@ -1339,7 +1339,7 @@ examples and the demo's forms; `python3 tools/names/build.py` writes the lists i
 passes (below). Each module's docstring lists the page examples it does not reproduce and the
 rules its writer had to decide.
 
-**The scripts' questions, settled by the owner (2026-12-01).**
+**The scripts' questions, settled by the owner (2026-11-30).**
 1. Hajlandsk: the vowel of *day* is **je** (*Grjes*); *gajt* stays a fixed old word.
 2. Vothic: **an initial *l-* is breathed and an initial *r-* is the retroflex *rh*** (*Hlori*, *Rhos*; the page's *red > ret* becomes *rhet*).
 3. Tł'aai: *-er* is **always *-ar***.
@@ -1361,3 +1361,10 @@ rules its writer had to decide.
     (*Adam*, *Smith*). Canon hand forms (*Grim*, *Bold*) stay.
 
 **The Godot twin is verified**: `knames_test.gd` gives all 520 golden names exactly as the page does (Godot 4.7.2, headless).
+
+**The rules are on the tongues page** (`lore/tongues-of-krator.html`, 2026-11-30). The rulings above go into their tongues' tabs, each marked
+*[the owner, 2026-11-30]*: Vothic *hl- rh-*, the Hajlandsk *je*, the Tł'aai *-ar*, the Xanadui dental *t*, the learned Hykkousik *j*, the Dalab *h*,
+the Tungang catch, the Khaayken *n*, Matok *a*, the Jamṭōkku Maya layer and names, Mã-wè worn as Latin wore to French, the Yusar handles,
+the raiders' Kimr names and the Yuni clipped names. The tongues scoped in section 3.5 have four new tabs: Ria, Külaneva-Tooki with Sumi-Tōka,
+Mōlü-Tōkü with the ground-thump, and Yonni-Zāg. They are also on the overview: four cards, the Amber-Seal syllabary under the letters, and six
+columns in the one-word table. The tongues' own names, Külaneva-Tooki and Mōlü-Tōkü, are the owner's (2026-11-30); the peoples keep theirs.

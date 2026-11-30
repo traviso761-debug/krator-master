@@ -1,4 +1,4 @@
-"""Mōlu-Dungu, the spoken tongue of the Mōlü-che (the mole folk): English worn Mapuche-shaped (core/simulation/PROPOSAL-NAMES.md section
+"""Mōlü-Tōkü, the spoken tongue of the Mōlü-che (the mole folk): English worn Mapuche-shaped (core/simulation/PROPOSAL-NAMES.md section
 3.5, scoped; the demo record in core/names/32-names-cultures-thin.js). Canon: -che folk, -mapu land, -we yard (Mōlü-che, dīpü-yāduwe).
 
 The rules, in order:

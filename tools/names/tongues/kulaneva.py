@@ -1,4 +1,4 @@
-"""Külaneva (Külaneva-keel; Arc Head and the zealous Ikki): English worn the way Finnish takes in loans (core/simulation/PROPOSAL-NAMES.md
+"""Külaneva (Külaneva-Tooki; Arc Head and the zealous Ikki): English worn the way Finnish takes in loans (core/simulation/PROPOSAL-NAMES.md
 section 3.5, scoped; the demo record in core/names/32-names-cultures-thin.js). Several names come out as real Finnish or Estonian ones
 (Viljami, Markku, Roopertti, Peeter-i), which is the point: the same road.
 
