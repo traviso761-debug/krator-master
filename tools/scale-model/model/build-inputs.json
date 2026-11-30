@@ -59,17 +59,17 @@
     "tools/scale-model/model/src/50-measure.js": "6ddf6aacd6e32129375d44d2d9d48de42dc4dea4df59bbb0fc5b753928ef8b35",
     "tools/scale-model/model/src/51-region-store.js": "ef2d72efaf617fc8fbc059f24dd1c4b63e7da7e8a8e01c4caaea885ee4b514fc",
     "tools/scale-model/model/src/52-network.js": "7fcd4a3bb198f04a4345260827d93a53a67b214705d3b711a1b7a9926b6f539a",
-    "tools/scale-model/model/src/60-settlements.js": "5aa9f89bc1bd4c1f29e56bf81bac37b1fa2ddfe72c38e10d221635bea116b191",
+    "tools/scale-model/model/src/60-settlements.js": "4faa99cda559b1d8d54aebaf06f7b2c06e0d3eaa0c369218e947fb110bcfaf82",
     "tools/scale-model/model/src/90-ui.js": "f59dac106b98e365e6b1830621bf3114073440c0f7f1d8403035392fe26e8e98",
     "tools/scale-model/model/src/99-tail.html": "5c3e2e7dff568dec32a2c07cd6f775c8634a9963e2334ee057dcd4d0f32c6e8e"
    },
    "listings": {},
    "listed_by": "code",
    "outputs": {
-    "tools/scale-model/model/dist/scale-model.html": "66644750606350f58ee5ef8ad0162bbb8b2a4aadec6e78a9baf02f4fd35554ae"
+    "tools/scale-model/model/dist/scale-model.html": "a5cbd470279557f1fd253f345fb3e7508afb142c4d10cd9c507c2252f1c18e0c"
    },
    "outputs_raw": {
-    "tools/scale-model/model/dist/scale-model.html": "66644750606350f58ee5ef8ad0162bbb8b2a4aadec6e78a9baf02f4fd35554ae"
+    "tools/scale-model/model/dist/scale-model.html": "a5cbd470279557f1fd253f345fb3e7508afb142c4d10cd9c507c2252f1c18e0c"
    }
   }
  }
