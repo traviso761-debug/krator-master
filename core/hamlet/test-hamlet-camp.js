@@ -26,8 +26,10 @@ const base = (focus, o) => Object.assign({ id: 'cp-' + focus, world: 5120, cultu
 /* the villages and the census a page laid before the camp census was folded into 30 (2026-11-24: 30 and 23 without 26), the
    golden: the fold moves no village that asks for no camp. The mine's hash moved on 2026-11-24 with Stage 8 B9 (kits/xanadu's
    88c-88l into src/: the mine head and the works are sized from the kit, no longer pending boxes), 3355569493 -> 3976259149;
-   read without those files it is 3355569493 still */
-const before = [3369841157, 3976259149, 580878136];
+   read without those files it is 3355569493 still. The farming village's hash moved on 2026-11-28 with 345aaaee8 (the
+   Godot kit port widened kits/xanadu's xa_windmill from 20 m to 24 m in 76-xa-farm.js), 3369841157 -> 2987329493; with
+   the windmill at w:20 it is 3369841157 still (not the rentable beds of 6d2bf1a63, which add functions and move nothing) */
+const before = [2987329493, 3976259149, 580878136];
 const census0 = '{"popMax":500,"pop":123,"workers":55,"focusJobs":40,"serviceJobs":15,"warehouses":1,"households":23,"works":[' +
   '{"key":"xa_adit","n":3,"jobs":8,"out":false},{"key":"xa_mine_head","n":1,"jobs":12,"out":false},{"key":"xa_workshop","n":2,"jobs":8,"out":false},' +
   '{"key":"xa_smithy","n":1,"jobs":6,"out":false},{"key":"xa_wayside_shrine","n":1,"jobs":1,"out":false}],"capped":false}';
