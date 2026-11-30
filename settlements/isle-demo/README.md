@@ -358,7 +358,12 @@ declares both once they are planned, in one order whichever town it draws, and h
   (`SIM.REACH`: a town and its farm ring).
 - **The citizens near the camera** (`59`): up to 120 of the drawn town's people within 260 m of the camera's target,
   where `SIM.pose` puts them (nobody indoors, no carts), chosen every half second and posed each frame the clock moves;
-  stand-ins (an instanced body and head, coloured by their work), core/charactermodels' bodies later.
+  stand-ins (an instanced body and head, coloured by their work), core/charactermodels' bodies later. Hover one for its name.
+- **The people's names** (`47z`, 2026-11-30): every actor named by core/names (`core/names/40-names-sim.js`): Kautoa's and
+  Valapo's in Sikau, the East Islanders' tongue (a word name, `o` and what one belongs to: the father, the island, the town),
+  Nephtos's in Hykkousik. A name is drawn from the actor's id, never stored, so it is the same at either level and on reload;
+  a home is a household, settled when the towns' declaring ends, so a child carries the house's first-placed parent
+  (*Osana o Āmūnu*). Checks: `tests/test-isle-names.js`, and verify's names check on the Valapo page (with its negative).
 - **The canoe line** (P7c; the owner's timetable, 2026-10-19; `47`, `61`). Each town's trade landing has a **canoe stop**
   (on the plan: a berth for the lakatoi and one for the oruwa, the nearest water deep and clear enough; in the sim: a place
   with a site store the carts empty). Two **SIM.trade** routes on the timer: the **lakatoi**, the towns' bulk carrier,
