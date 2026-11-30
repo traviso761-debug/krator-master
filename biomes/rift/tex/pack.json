@@ -1059,34 +1059,6 @@
     "sourceMean": 0.3545
    }
   },
-  "rock": {
-   "breakup": null,
-   "card": false,
-   "files": {
-    "map": "rock.albedo.webp"
-   },
-   "lib": "rock.rock035",
-   "metal": 0,
-   "normalScale": 1.0,
-   "roughLift": 0.3,
-   "scale": [
-    6,
-    6
-   ],
-   "size": 512,
-   "source": {
-    "albedo": "bc32e5195c4f9743c08d8d7f35ea58e246888720",
-    "normal": "f960edcef303b8b5c6161662be406c9edc621216",
-    "roughness": "9c2c55b150472c545d63b222e42fb83441c7b437"
-   },
-   "specular": 0.5,
-   "tint": {
-    "contrast": 1.0,
-    "keep": 0.0,
-    "mean": 0.418,
-    "sourceMean": 0.0944
-   }
-  },
   "samphire": {
    "anchor": "center",
    "breakup": null,
