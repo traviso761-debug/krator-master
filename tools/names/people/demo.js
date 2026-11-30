@@ -22,8 +22,8 @@ const SHOW = {
   dalab: [['priest', 2], ['giant', 1]], borunsa: [['chief', 1], ['headman', 1]], khaayken: [['chief', 1]], talovolci: [['vrivolci', 1]],
   eternian: [['heir', 1]], shumari: [['sword', 2], ['cadet', 2], ['outsider', 1]], kimr: [['king', 1], ['hero', 1]],
   fellgang: [['traveller', 1], ['raider', 3], ['hero', 1]], jimjam: [['noble', 2], ['daykeeper', 1]],
-  lowria: [['noble', 1]], highria: [['noble', 1]], kulaneva: [['merchant', 2], ['zealot', 2]], sumitoka: [['noble', 1]], moluche: [['chief', 1]],
-  yonni: [['queen', 1, 'f'], ['seer', 1, 'f']], timpar: [['noble', 2]], monsters: [['revenant', 3]]
+  lowria: [['noble', 1]], highria: [['noble', 1]], kulaneva: [['merchant', 2], ['zealot', 2]], sumitoka: [['skeleton', 3], ['noble', 1]], moluche: [['keeper', 2], ['chief', 1]],
+  yonni: [['rian', 1, 'f'], ['queen', 1, 'f'], ['seer', 1, 'f']], timpar: [['noble', 2]], monsters: [['revenant', 3]]
 };
 const N = 8, WORLD = 1;
 
@@ -51,8 +51,8 @@ T.ok('the taking mutation gives the lore\'s taken names',
   ['Twsgr>Dwsgr', 'Semr>Hemr', 'Dair>Ddair', 'Elg>Helg', 'Mamth>Famth', 'Rhainw>Rainw', 'Lloth>Loth', 'Glib>Lib', 'Ber>Fer', 'Awrog>Hawrog', 'bwl>Fwl']
     .every(s => { const [a, b] = s.split('>'); return mut(a) === b; }));
 const Z = KNAMES.CULTURES.zeijani, B = KNAMES.CULTURES.borunsa, J = KNAMES.CULTURES.jimjam;
-T.ok('special letters type as digraphs, marks stay', KNAMES.typed('Šrūnum-ḫiddu', Z) === 'Shrūnum-khiddu' && KNAMES.typed('Sıkayt', B) === 'Sykajt'
-  && KNAMES.typed('Tarṭīn', J) === 'Thartīn', KNAMES.typed('Šrūnum-ḫiddu', Z) + ' / ' + KNAMES.typed('Sıkayt', B) + ' / ' + KNAMES.typed('Tarṭīn', J));
+T.ok('special letters type as digraphs, marks stay', KNAMES.typed('Šrūnum-ḫiddu', Z) === 'Shrūnum-khiddu' && KNAMES.typed('Şif Sıkayt', B) === 'Shif Sıkayt' && KNAMES.key('Sıkayt') === 'sikayt'
+  && KNAMES.typed('Tarṭīn', J) === 'Thartīn', KNAMES.typed('Šrūnum-ḫiddu', Z) + ' / ' + KNAMES.typed('Şif Sıkayt', B) + ' / ' + KNAMES.typed('Tarṭīn', J));
 T.ok('a search key is plain lower-case letters', KNAMES.key('Shrūnum-khiddu') === 'shrunumkhiddu' && KNAMES.key("Sāʻa Tūmu") === 'saa tumu', KNAMES.key('Shrūnum-khiddu'));
 const CMD = ['go', 'stop', 'open', 'up', 'down', 'yes', 'no', 'on', 'off', 'start', 'run', 'halt', 'lock', 'shut'];
 const said = [];

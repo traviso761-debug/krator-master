@@ -320,7 +320,7 @@ KNAMES.def({ id: 'tabist', typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh' }, tongue
     { w: 2, p: 'given son =father place', note: 'with the home' }] });
 
 /* ---------- 16. The Scyvoi: the Borunsa (Boruntun) ---------- */
-KNAMES.def({ id: 'borunsa', typed: { 'ı': 'y', y: 'j', 'ç': 'ch', 'ş': 'sh' }, tongue: 'Boruntun', peoples: [], gendered: false,
+KNAMES.def({ id: 'borunsa', typed: { 'ç': 'ch', 'ş': 'sh' },  /* ı stays: the search key reads it as i (the owner, 2026-11-30) */ tongue: 'Boruntun', peoples: [], gendered: false,
   harmony: { back: 'aıou', front: 'eiöü' },
   lists: {
     word: [['Vulf', 'wolf'], ['Fayır', 'fire'], ['Filem', 'flame'], ['Sıtar', 'star'], ['Suton', 'stone'], ['Mun', 'moon'], ['Hılav', 'claw'],

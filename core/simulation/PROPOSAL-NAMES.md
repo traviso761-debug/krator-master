@@ -8,7 +8,7 @@ This is that proposal, with a demo. Nothing is wired into the sim, the crowds or
 `tools/names/people/`, and its samples are in section 6 and in `core/simulation/NAMES-SAMPLES.md` (`node tools/names/people/demo.js write`
 redraws both). **Every rule below marked *proposed* is mine, not lore, and waits on the owner.** The questions are in section 7.
 
-**Revised 2026-11-30** twice: on the owner's answers to questions 1-9 (marked **settled** below), and before that on the owner's first notes: Jimjam a hair more Maya; the Eternian subjects' speech less worn (Latin to French, one or two
+**Revised 2026-11-30**: on the owner's answers to all twenty-one questions in section 7 (marked **settled** below), and before that on the owner's first notes: Jimjam a hair more Maya; the Eternian subjects' speech less worn (Latin to French, one or two
 syllables); the Fellgangs' raiders with Kimr loans; the Yusar worn down and named by handles; the Rian dynasties, Külaneva and its Rian
 mixed tongue, the Spear-Queens and the Mōlü-che scoped (section 3.5); a typing rule, special letters as digraphs and every mark ignored in
 search (section 4.5). The rivers wait until the tongues are settled.
@@ -85,7 +85,7 @@ priests and peasants) and two peoples can name one way (Yuni and the Geomancers)
 | `lowria`, `highria` | (Ria: none yet) | Rīwa-Tōka, Līwa-Tōga | scoped | Ancient names, cognate across the two | the mother's clan, one set named in both; *Mīko* / *Wīko* |
 | `kulaneva` | (Arc Head, the zealous Ikki: none yet) | Külaneva-keel | scoped | Ancient names worn Finnic; virtue names (Ikki) | a farmstead house in *-la / -lä* |
 | `sumitoka` | (Mo-Veche, the Skeleton Ikki: none yet) | Sumi-Tōka (Low-Ria / Külaneva, name proposed) | scoped | Külaneva names said Rian, and Rian names | the house; the mother's Rian clan |
-| `moluche` | (none yet) | Mōlu-Dungu; the ground-thump | scoped | words: quality + lineage element | a thump ground-name; *Lonko* |
+| `moluche` | (none yet) | Mōlu-Dungu; the ground-thump | scoped | words: quality + the father's lineage element; Rian names for vault keepers | a thump ground-name; *Lōdü* |
 | `yonni` | `yonni` | Yonni-Zāg | scoped | Ancient names: twins share a root (*-a / -ē*) | an epic byname or the brand; men *-sōnna* after the mother; the Lone-Born |
 | `dzagh` | (none yet) | Vardzi-Ena | thin | Ancient names | the house in *-tsoni* (*proposed*) |
 | `frogmen` | `frogmen` | croak-roots | thin | croak-roots | none |
@@ -236,7 +236,7 @@ the page has it: retroflex *ṭ ḍ*, a final consonant takes *-u* and a stop do
 Ancients' names so worn, and come out Tamil-sounding (*Robarṭṭu*, *Paṭirikku*, *Gerēsu*). **The Maya layer (*proposed*):** (1) a mark before
 every name, as Maya names carried *Ix* and *Ah*: *Ix* for a woman (from *she*, said *ish*, written with the Maya *x*), *Ah* for a man (from *he*);
 (2) the Maya ejective *tz'*: a *z* or *ts* closing a syllable is glottalised (Lizzie > *Litz'i*, Betsy > *Betz'i*), beside the glottal stop the
-tongue already has (*va'ar*); (3) a lord bears a **calendar name**, Mixtec and Maya fashion, the birth-day and a beast-name in place of a given
+tongue already has (*va'ar*); (3) **every noble** (**settled**, the owner 2026-11-30) bears a **calendar name**, Mixtec and Maya fashion, the birth-day and a beast-name in place of a given
 name (*Ah Siksu Sa'arḍē Sumōkku-Ṭūttu*, Lord Six Saturday Smoke-Tooth, as Mixtec *8 Deer Jaguar-Claw*). **Structure:** *Ix / Ah*, the given name,
 and the **birth-day as a byname** (canon: Jimjam reads a person's fitness from it): the Thirteen's number and the Week's name (*Ix Mēri Siksu
 Firaiḍē*, Mary Six Friday), with a birth-mark where one applies (*Hiḍḍanu*, the hidden child); a day-keeper adds *kaunṭavan*. In the sim the
@@ -350,23 +350,25 @@ syllable the same in both). **Names:** an Ancient given name in each tongue's fo
 the **mother's clan**, one set of clans named in both (*Kulāną Wīną* / *Ani-Wīna*, the Wind; Bear, Deer, Bird, Serpent, Amber, Swan), as the
 Muskogean and Cherokee clans are matrilineal. The high-king is *Mīko* downriver, *Wīko* upriver. **Their mark on the neighbours:** Shore-kin
 names already use Low-Ria stems (`crook_ria.py`); Külaneva took *kuluuna, sitoona, ampala-kiri* and gave back *raha > laha, valge-vask >
-walaga-wasa* (canon); Mo-Veche speaks a Low-Rian mixed tongue (below); the Mōlü-che's bond-vaults hold Ria reserves, and Rian words for
-money and seals would be in their mouths (question 7.16).
+walaga-wasa* (canon); Mo-Veche speaks a Low-Rian mixed tongue (below); **the Mōlü-che and the Spear-Queens carry Rian names too** (**settled**, the owner 2026-11-30): the
+bond-vault keepers and the Yonni trade towns take Rian given names (*Pīta Ōrü*, *Khāna of the Sfīra-Tāmga*). The Hill People and the Arch Tribes do not.
 
 **Külaneva** (Arc Head and the zealous Ikki). English worn **the way Finnish takes in loans**: a cluster at the start keeps its last consonant
 (Grace > *Reesi*, Bridget > *Riitta*, Frank > *Ranki*), *b d g > p t k*, *f, w > v*, *th > t*, a stressed long vowel doubled and long *o > uo* (Thomas
 > *Tuomas*), a final consonant takes *-i* and a stop doubles before it (Robert > *Roopertti*, Mark > *Markku*), suffixes in vowel harmony (*a o u*
 back, *ä ö y* front, *i e* neutral). Several come out as real Finnish names (*Viljami*, *Taaveti*, *Riitta*), which is the point: the same road.
 **Names:** given name and a **farmstead house in -la / -lä**, from English *land*, as Finnish farm surnames are (*Toonila*, stone-land; *Hillilä*);
-an Arc Head syndicate house adds *of the Suurgild*; the zealous Ikki give **virtue names** after the Uncrowned Bell (*Veeti* faith, *Hooppi*
-hope, *Pelli* bell, *Truuti* truth). The kit's lexicon uses real Estonian words (*Suur-Neva*, *Musta-Jõgi*, *kivi-ait*) where every other tongue is
-worn English; question 7.15 asks whether to keep them as they are or re-derive them by these rules.
+an Arc Head syndicate house adds *of the Reet-Kilti* (great guild); the zealous Ikki give **virtue names** after the Uncrowned Bell (*Veeti* faith, *Hooppi*
+hope, *Pelli* bell, *Truuti* truth). The kit's lexicon uses real Estonian words (*Suur-Neva*, *Musta-Jõgi*, *kivi-ait*, *Suurgild*); **they are to be re-derived
+from English by these rules** (**settled**, the owner 2026-11-30). The names here already are (*Reet-Kilti* for *Suurgild*, *Toka-Eltari* for *tooka-vanemad*); the kit's
+own words and sheets are a separate task (section 8).
 
-**Sumi-Tōka** (the proposed name, from *suudme* "mouth" said Rian + Rian *tōka* "talk"): the mixed tongue of Mo-Veche and the Skeleton Ikki.
+**Sumi-Tōka** (the name **settled**, from *suudme* "mouth" said Rian + Rian *tōka* "talk"): the mixed tongue of Mo-Veche, spoken fully there; **the
+Skeleton Ikki is bilingual** (**settled**, the owner 2026-11-30), Külaneva at home and Sumi-Tōka in trade, so its names mix both (*Viljami Pilila*, *Kēti Rukila Kulāną Bēra*).
 Finnic words said the Low-Ria way, exactly as the kit's estuary terms already are (*tooka-vanemad > toka-wanema*, *saunakoda-sala > sawna-sala*):
 long vowels shortened, doubled consonants single, *ä ö ü > a o u*, *v > w*, a final consonant dropped. **Names:** Külaneva names said Rian
 (*Wilami*, *Ropeti*, *Rita*) and Rian names side by side; the Finnic house kept (*Tonila*, *Rukila*) with the mother's Rian clan beside it
-(*Kēti Rukila Kulāną Bēra*); patricians are *Toka-Wanema*.
+(*Kēti Rukila Kulāną Bēra*); patricians are *Toka-Eltari* (talk-elder, re-derived from the kit's *tooka-vanemad*).
 
 **The Mōlü-che** (the mole folk). **Spoken:** Mapuche-shaped (canon *-che* folk, *-mapu* land, *-we* yard): a final consonant takes *-ü* (deep >
 *dīpü*), *st- > t*, *str- > tr* (strong > *trongü*). A Mapuche name pairs a quality with the lineage's own element (*Kallfükura*, blue + stone, the
@@ -374,14 +376,15 @@ long vowels shortened, doubled consonants single, *ä ö ü > a o u*, *v > w*, a
 vibration sense lets them call across the bench through the loess (canon: Talpathere teams are driven by foot-stamp codes). Every lineage has a
 **thump figure** that opens its people's ground-names, and each person a tail of their own, as the talking drums of West Africa carry a
 person's drum name: *pung* a heavy forefoot stamp, *tik* a claw-tap, *rrr* a claw-roll, *·* a beat held. *Trongütōnü [pung-tik · tik]* is felt,
-not heard, by anyone of the bench standing on the ground. A clan head is *Lonko* (canon). The kit's words *fütra*, *kō*, *lonko* are real
-Mapudungun (question 7.15 again).
+not heard, by anyone of the bench standing on the ground. **The lineage is the father's** (**settled**, the owner 2026-11-30), as the Mapuche *küga* is. The kit's real
+Mapudungun words are re-derived from English (**settled**, the owner 2026-11-30): *Gürētü* (great, for *fütra*), *Wātü* (water, for *kō*), *Lōdü* (lord, a clan head, for
+*lonko*); the kit's own words are the same separate task.
 
 **The Spear-Queens of Yonni** (Sfīra-Kandētæ). The rules on record (*sp, p > sf, f*; *w > v*; *h > kh*; *nn, dd*; plural *-tæ*) give the Sarmatian
 edge; the names lean on the epic Ancient names (*Kassandra*, *Fenēlofa*, *Khelēna*, *Tāmara*, *Viktōra*) for the warrior-princess air. **Twins:**
 nine births in ten are identical twins (canon), so a pair **shares one root**, the elder ending *-a* and the younger *-ē* (*Fenēlofa* and
 *Fenēlofē*); the Lone-Born have a whole name of their own and are seers (*Venda Lōni-Bōrna*). **Women** carry the brand (*of the Sfīra-Tāmga*) or
-an **epic byname**: *Vāriya-Frinsa* (Warrior Princess), *Sfīra-Brēka* (Spear-Breaker), *Khorsa-Rāida* (Horse-Rider), *Ainan-Khāt* (Iron-Heart).
+an **epic byname, earned by a deed** (**settled**, the owner 2026-11-30): *Vāriya-Frinsa* (Warrior Princess), *Sfīra-Brēka* (Spear-Breaker), *Khorsa-Rāida* (Horse-Rider), *Ainan-Khāt* (Iron-Heart).
 **Men**, smaller and lesser (canon), are named for their mother, *-sōnna* (son, the *n* doubled): *Vilam Selēna-sōnna*. The twin queens of the
 dual throne are *Khārth-Kandē* and *Fīld-Kandē* (canon).
 
@@ -513,7 +516,7 @@ rule: *t, s, k* turned emphatic next to back vowels), so *ṣ ṭ ḍ* are writt
 | Zeijani, Shumari | *š ḫ ṣ ṭ* | *sh kh s t* | the emphatics are predictable |
 | Dasrī, Tabist | *ṣ ṭ ḍ ḥ š* | *s t d h sh* | emphatics predictable; every native *h* is the throaty *ḥ* |
 | Hajlandsk, the Free Clans | *č š ž ø* | *ch sh zh oe* | |
-| Boruntun | *ı ç ş*, and *y* | *y ch sh*, and *j* | *ı* takes *y*, so the consonant *y* moves to *j* (*Fayır > Fajyr*): the one change that reads oddly (question 7.14) |
+| Boruntun | *ç ş* | *ch sh* | ***ı* stays** in the typed spelling (*Fayırsıkayt*) and the search key reads it as *i* (**settled**, the owner 2026-11-30) |
 | Tł'aai, Low-Ria | *ł* | *lh* | |
 | Khaayken | *ŋ* | *ng* | |
 | Talovolci | *đ* | *th* | Talovolci has no other *th* |
@@ -761,14 +764,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Fajyrsykajt Hopini**<br>page: Fayırsıkayt Hopini | fire + scythe + kopje + own, of (-nı / -ni, by harmony) |  | `fajyrsykajt hopini` |
-| **Sutonvilu Ashny**<br>page: Sutonvilu Aşnı | stone + willow + ash + own, of (-nı / -ni, by harmony) |  | `sutonvilu ashny` |
-| **Kip Fajyrny**<br>page: Kip Fayırnı | keep + fire + own, of (-nı / -ni, by harmony) |  | `kip fajyrny` |
+| **Fayırsıkayt Hopini** | fire + scythe + kopje + own, of (-nı / -ni, by harmony) |  | `fayirsikayt hopini` |
+| **Sutonvilu Ashnı**<br>page: Sutonvilu Aşnı | stone + willow + ash + own, of (-nı / -ni, by harmony) |  | `sutonvilu ashni` |
+| **Kip Fayırnı** | keep + fire + own, of (-nı / -ni, by harmony) |  | `kip fayirni` |
 | **Goltvulf Hopini** | gold + wolf + kopje + own, of (-nı / -ni, by harmony) |  | `goltvulf hopini` |
-| **Vilufilavyr Sansunny**<br>page: Vilufilavır Sansunnı | willow + flower + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `vilufilavyr sansunny` |
-| **Ajyrnsytar Sansunny**<br>page: Ayırnsıtar Sansunnı | iron + star + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `ajyrnsytar sansunny` |
-| **Kin Sykajt Ashny**<br>page: Kin Sıkayt Aşnı | a war leader (king) + scythe + ash + own, of (-nı / -ni, by harmony) | chief,  | `kin sykajt ashny` |
-| **Shif Suton Fajyrny**<br>page: Şif Suton Fayırnı | a headman Voth appoints (shiv) + stone + fire + own, of (-nı / -ni, by harmony) | headman,  | `shif suton fajyrny` |
+| **Vilufilavır Sansunnı** | willow + flower + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `vilufilavir sansunni` |
+| **Ayırnsıtar Sansunnı** | iron + star + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `ayirnsitar sansunni` |
+| **Kin Sıkayt Ashnı**<br>page: Kin Sıkayt Aşnı | a war leader (king) + scythe + ash + own, of (-nı / -ni, by harmony) | chief,  | `kin sikayt ashni` |
+| **Shif Suton Fayırnı**<br>page: Şif Suton Fayırnı | a headman Voth appoints (shiv) + stone + fire + own, of (-nı / -ni, by harmony) | headman,  | `shif suton fayirni` |
 
 #### Jimjam (Jamṭōkku; `jimjam`)
 
@@ -1012,8 +1015,8 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Liisu Hillilä** | Lizzie + hill + land: a farmstead house name, -la / -lä by harmony | woman | `liisu hillila` |
 | **Markku Hillilä** | Mark (the final k doubled + u) + hill + land: a farmstead house name, -la / -lä by harmony | man | `markku hillila` |
 | **Reesi Toonila** | Grace (gr- > r) + stone + land: a farmstead house name, -la / -lä by harmony | woman | `reesi toonila` |
-| **Ranki Piiltilä of the Suurgild** | Frank (fr- > r) + field (f > p) + land: a farmstead house name, -la / -lä by harmony + a syndicate house of Arc Head (canon Suurgild) | merchant, man | `ranki piiltila of the suurgild` |
-| **Tuomas Rissilä of the Suurgild** | Thomas (long o > uo) + bridge + land: a farmstead house name, -la / -lä by harmony + a syndicate house of Arc Head (canon Suurgild) | merchant, man | `tuomas rissila of the suurgild` |
+| **Ranki Piiltilä of the Reet-Kilti** | Frank (fr- > r) + field (f > p) + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `ranki piiltila of the reetkilti` |
+| **Tuomas Rissilä of the Reet-Kilti** | Thomas (long o > uo) + bridge + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `tuomas rissila of the reetkilti` |
 | **Mersi Piiltilä** | Mercy + field (f > p) + land: a farmstead house name, -la / -lä by harmony | zealot, woman | `mersi piiltila` |
 | **Truuti Toonila** | Truth (tr- > t, th > t, + i) + stone + land: a farmstead house name, -la / -lä by harmony | zealot, man | `truuti toonila` |
 
@@ -1025,10 +1028,10 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Rosi Pilila** | Rose (Roosi) + field-land (Piiltilä) | woman | `rosi pilila` |
 | **Wilami Wutila** | William (Külaneva Viljami, said Rian) + wood-land (Vuutila) | man | `wilami wutila` |
 | **Taweti Milila** | David (Taaveti) + mill-land (Millilä) | man | `taweti milila` |
-| **Wilami Pilila Kulāną Wīną** | William (Külaneva Viljami, said Rian) + field-land (Piiltilä) + clan + Wind | man | `wilami pilila kulana wina` |
-| **Kēti Rukila Kulāną Bēra** | Kate (Keetti) + brook-land (Ruukila) + clan + Bear | woman | `keti rukila kulana bera` |
-| **Ropeti Rukila** | Robert (Roopertti) + brook-land (Ruukila) | man | `ropeti rukila` |
-| **Toka-Wanema Mālha Wutila**<br>page: Toka-Wanema Māła Wutila | Mandarin-Elder: a bilingual patrician (canon tooka-vanemad, said Rian) + Martha (Low-Ria) + wood-land (Vuutila) | noble, woman | `tokawanema malha wutila` |
+| **Viljami Pilila** | William (Külaneva, unshortened) + field-land (Piiltilä) | skeleton, man | `viljami pilila` |
+| **Kēti Rukila Kulāną Bēra** | Kate (Keetti) + brook-land (Ruukila) + clan + Bear | skeleton, woman | `keti rukila kulana bera` |
+| **Tuomas Rukila** | Thomas (Külaneva) + brook-land (Ruukila) | skeleton, man | `tuomas rukila` |
+| **Toka-Eltari Mālha Wutila**<br>page: Toka-Eltari Māła Wutila | talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Martha (Low-Ria) + wood-land (Vuutila) | noble, woman | `tokaeltari malha wutila` |
 
 #### The Mōlü-che (Mōlu-Dungu (and the ground-thump); `moluche`)
 
@@ -1039,9 +1042,9 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Trongütōnü [pung-tik · tik]** | strong (str- > tr) + stone (st- > t) + the Stone lineage figure + a tap |  | `trongutonu pungtik tik` |
 | **Dīpütōnü [pung-tik · rrr · pung]** | deep (a final consonant takes ü) + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp |  | `diputonu pungtik rrr pung` |
 | **Ōldüōrü [pung-pung-pung · pung]** | old + ore + the Ore lineage figure + a stamp |  | `olduoru pungpungpung pung` |
-| **Dīpüōrü [pung-pung-pung · tik]** | deep (a final consonant takes ü) + ore + the Ore lineage figure + a tap |  | `dipuoru pungpungpung tik` |
-| **Ōldütōnü [pung-tik · rrr · pung]** | old + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp |  | `oldutonu pungtik rrr pung` |
-| **Lonko Dakürūtü [pung-rrr · tik]** | a clan head (canon) + dark + root + the Root lineage figure + a tap | chief,  | `lonko dakurutu pungrrr tik` |
+| **Pīta Ōrü [pung-pung-pung · tik]** | Peter (a Rian name, from the bond-vault trade) + ore + the Ore lineage figure + a tap | keeper,  | `pita oru pungpungpung tik` |
+| **Māri Tōnü [pung-tik · rrr · pung]** | Mary (Rian) + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp | keeper,  | `mari tonu pungtik rrr pung` |
+| **Lōdü Dakürūtü [pung-rrr · tik]** | lord: a clan head, re-derived from the kit's Mapudungun lonko + dark + root + the Root lineage figure + a tap | chief,  | `lodu dakurutu pungrrr tik` |
 
 #### The Yonni spear-queens (Yonni-Zāg; `yonni`)
 
@@ -1052,7 +1055,7 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Khōfa of the Khōra-Tāmga** | Hope (h > kh, p > f) + the elder twin (-a; her sister takes -ē) + the river brand | woman | `khofa of the khoratamga` |
 | **Vilam Zāra-sōnna** | William (w > v) + Zara + son (of): from son, the n doubled (nn) | man | `vilam zarasonna` |
 | **Viktōra Sfīra-Brēka** | Victoria + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | woman | `viktora sfirabreka` |
-| **Fenēlofa of the Sfīra-Tāmga** | Penelope (p > f) + the elder twin (-a; her sister takes -ē) + the spear brand | woman | `fenelofa of the sfiratamga` |
+| **Khāna of the Sfīra-Tāmga** | Hannah: a Rian name (Low-Ria Hāna) said Yonni, h > kh + the spear brand | rian, woman | `khana of the sfiratamga` |
 | **Khārth-Kandē Venda Sfīra-Brēka** | Hearth-Queen (canon) + Wendy (w > v) + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | queen, woman | `kharthkande venda sfirabreka` |
 | **Venda Lōni-Bōrna** | Wendy (w > v) + Lone-Born: a seer, not born a twin (canon) | seer, woman | `venda loniborna` |
 
@@ -1286,23 +1289,19 @@ Yusar's handles, the Rian, Külaneva, Yonni and Mōlü-che briefs (all now draft
     Nazari drafted; Korona's home tongues, the Hill People and the Arch Tribes wait for their people to be decided).
 13. ~~Monsters~~ **Titles**, with the old Ancient name kept by the liches and revenant Heirs.
 
-**New with this revision**
-14. **Boruntun's typed spelling** turns *ı* into *y* and the consonant *y* into *j* (*Fayırsıkayt > Fajyrsykajt*). Keep that, or leave *ı* as the
-    one special vowel letter, typed *i* in search only?
-15. **The kits' real-world words.** Külaneva's lexicon is real Estonian (*Suur-Neva*, *Musta-Jõgi*) and the Mōlü-che kit uses real Mapudungun
-    (*fütra*, *kō*, *lonko*), where every other tongue is worn English. Keep them as they are (an old substrate, or loans from a lost people), or
-    re-derive them from English by the rules in section 3.5?
-16. **The Rian reach.** Which neighbours took Rian names, and how deep: the Shore-kin (canon stems), Külaneva (canon loans), Mo-Veche (the mixed
-    tongue), the Mōlü-che (money and seal words?), the Spear-Queens, the Hill People, the Arch Tribes?
-17. **Sumi-Tōka**: is that a good name for the Mo-Veche and Skeleton Ikki tongue, and does the Skeleton Ikki speak it as fully as Mo-Veche?
-18. **The Yonni.** Do twins share a root (*Fenēlofa / Fenēlofē*)? Are men named for their mother? Should the epic bynames be earned (as Kimr
-    taken names are) or given at the coming of age?
-19. **The Mōlü-che ground-names.** A lineage figure plus a personal tail, written *pung / tik / rrr / ·*: right shape? And is the lineage (the
-    *küga*) the father's, as among the Mapuche, or the mother's?
-20. **Jimjam's lords.** A calendar name in place of a given name (*Ah Siksu Sa'arḍē Sumōkku-Ṭūttu*): for the Raja's house only, or for every
-    noble?
-21. **How long the lists.** About 150 given names per sex for the big cultures (Iziz, Voth, the Republic, Xanadu, Dalab, the Islanders, the
-    Eternian State), 60-80 for the rest, and every structure list complete (all clans, houses and lojes on record)?
+**New with the first revision** (settled 2026-11-30)
+14. ~~Boruntun's typed spelling~~ ***ı* stays** in the typed spelling; the search key reads it as *i*.
+15. ~~The kits' real-world words~~ **Re-derive them from English.** Done for the words the names use (*Reet-Kilti*, *Toka-Eltari*, *Gürētü*,
+    *Wātü*, *Lōdü*); the kits' own lexicons and sheets (`kits/kulanewa`, `kits/molu-che`) are a separate task (section 8).
+16. ~~The Rian reach~~ **The Mōlü-che and the Spear-Queens** carry Rian names too; the Hill People and the Arch Tribes do not.
+17. ~~Sumi-Tōka~~ **The name stands**; Mo-Veche speaks it fully, the Skeleton Ikki is bilingual.
+18. ~~The Yonni~~ **As drafted**, and the epic bynames are **earned by a deed**.
+19. ~~The Mōlü-che~~ **The lineage figure is the father's.**
+20. ~~Jimjam's lords~~ **Every noble** bears a calendar name.
+21. ~~How long the lists~~ **About 150 given names per sex** for Iziz, Voth, the Republic, Xanadu, Dalab, the Islanders and the Eternian State,
+    **60-80** for the rest, and every clan, house and loj on record.
+
+**All twenty-one questions are settled.** New questions will come up as the tongue scripts are written (section 9).
 
 ## 8. Found on the way (not fixed here)
 
@@ -1312,14 +1311,21 @@ Yusar's handles, the Rian, Külaneva, Yonni and Mōlü-che briefs (all now draft
   those stems. **On hold** (the owner, 2026-11-30) until the tongues are settled.
 - `godot/skywatch/sw_sim_layer.gd` (Skywatch's 720-citizen sim) has its own first names, real Tamil, Indian and Tibetan names, and Jamṭōkku-style
   surnames: a parallel list that does not follow Jamṭōkku's rules. It would take `KNAMES` when the module exists.
+- **The kits' real-world words** (the owner, 2026-11-30: re-derive them from English): `kits/kulanewa/src/26k-kit.js` `KL_LEXICON`
+  (real Estonian: *Suur-Neva*, *Musta-Jõgi*, *Helme-Koski*, *kivi-ait*, *Suurgild*, *Vanemad*, *Maleva*...) and `kits/molu-che` (real Mapudungun:
+  *fütra*, *kō*, *lonko*, *ülmen*, *-che*, *-mapu*, *-we*, *Mōlu-Dungu* itself). Each change reaches those kits' sheets and every build that
+  bundles them, so it waits until the machine has room for the rebuilds.
 - `core/charactermodels/data/peoples.json` has an empty `named_characters` list: the canon individuals (Mav, Tzintzun, Jathroklēs, Vinzenda IX,
   Lu-Tze...) could go there.
 
-## 9. Next, if the owner approves
+## 9. Next
 
-1. Settle section 7.
-2. Write the tongue scripts (`tools/names/<tongue>.py`), each with its `TABLE` of the page's examples, starting from `izani.py` and `sikau.py`.
-3. Write the English source lists (given names by sex, words by meaning) once, shared by every script, so the same Ancient name is worn
-   twenty-eight ways.
-4. Generate the full records, review a sample of each with the owner, then build `core/names` with its Godot twin and golden vectors, and only
-   then wire the sim and the crowds.
+The questions are settled. To make the full lists:
+1. Write the English source lists once, shared by every script: about 150 Ancient given names per sex with their respellings, and the words
+   by meaning (sun, stone, claw...), so the same name is worn every tongue's way and can be compared across them.
+2. Write the tongue scripts (`tools/names/<tongue>.py`), each with its `TABLE` of the tongues page's own examples, starting from `izani.py` and
+   `sikau.py`; the demo's hand-written forms become each script's checked examples.
+3. Generate the full records into `core/names/` (settled: question 1), with `10-names-core.js` moved there from the demo, its GDScript twin
+   `knames.gd` on `krand.gd`, and `golden.json` vectors for both engines.
+4. Add the agreed rules to `lore/tongues-of-krator.html` (settled: question 3), so the scripts check against the page.
+5. Review a sample of each full list with the owner, then wire the sim (`SIM.populate`) and the crowds (section 5).

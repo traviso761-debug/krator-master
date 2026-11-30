@@ -49,7 +49,7 @@ KNAMES.def({ id: 'kulaneva', tongue: 'Külaneva-keel', peoples: [], givenSlot: '
       ['Ruuna', 'Crown (cr- > r): for Ilma-Kuluuna, the Uncrowned', 'm'], ['Truuti', 'Truth (tr- > t, th > t, + i)', 'm']],
     stead: [['Tooni', 'stone'], ['Hilli', 'hill'], ['Milli', 'mill'], ['Ruuki', 'brook (br- > r)'], ['Vuuti', 'wood (w > v)'], ['Rissi', 'bridge'], ['Vortti', 'ford (f > v)'], ['Piilti', 'field (f > p)']],
     la: [[['la', 'lä'], 'land: a farmstead house name, -la / -lä by harmony']],
-    gild: [['of the Suurgild', 'a syndicate house of Arc Head (canon Suurgild)']]
+    gild: [['of the Reet-Kilti', 'great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit\'s Estonian Suurgild (the owner, 2026-11-30)']]
   },
   sexed: ['pious'],
   patterns: [{ w: 5, p: 'given stead +^la', note: 'given name and the farmstead house in -la / -lä' },
@@ -66,9 +66,14 @@ KNAMES.def({ id: 'sumitoka', tongue: 'Sumi-Tōka (Low-Ria / Külaneva)', peoples
       ['Pīta', 'Peter (Low-Ria)', 'm'], ['Rita', 'Bridget (Riitta)', 'f'], ['Lisu', 'Lizzie (Liisu)', 'f'], ['Kēti', 'Kate (Keetti)', 'f'], ['Māła', 'Martha (Low-Ria)', 'f'], ['Rosi', 'Rose (Roosi)', 'f']],
     house: [['Tonila', 'stone-land (Külaneva Toonila)'], ['Rukila', 'brook-land (Ruukila)'], ['Milila', 'mill-land (Millilä)'], ['Wutila', 'wood-land (Vuutila)'], ['Pilila', 'field-land (Piiltilä)']],
     kulana: [['Kulāną', 'clan']], clan: [['Wīną', 'Wind'], ['Bēra', 'Bear'], ['Sinēka', 'Serpent'], ['Āmpala', 'Amber']],
-    elder: [['Toka-Wanema', 'Mandarin-Elder: a bilingual patrician (canon tooka-vanemad, said Rian)']]
+    elder: [['Toka-Eltari', 'talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit\'s tooka-vanemad)']],
+    kgiven: [['Viljami', 'William (Külaneva, unshortened)', 'm'], ['Tuomas', 'Thomas (Külaneva)', 'm'], ['Markku', 'Mark (Külaneva)', 'm'],
+      ['Riitta', 'Bridget (Külaneva)', 'f'], ['Liisu', 'Lizzie (Külaneva)', 'f'], ['Heleena', 'Helena (Külaneva)', 'f']]
   },
+  sexed: ['kgiven'],
   patterns: [{ w: 4, p: 'given house', note: 'given name and the Finnic house, said Rian' },
+    { w: 3, rank: 'skeleton', p: 'kgiven house', note: 'the Skeleton Ikki, bilingual: a Külaneva name at home with the house said Rian (the owner, 2026-11-30)' },
+    { w: 2, rank: 'skeleton', p: 'given house kulana clan', note: 'the Skeleton Ikki: a Sumi-Tōka name in trade' },
     { w: 3, p: 'given house kulana clan', note: "with the mother's Rian clan beside it" },
     { w: 1, rank: 'noble', p: 'elder given house', note: 'a patrician of Mo-Veche' }] });
 
@@ -77,20 +82,22 @@ KNAMES.def({ id: 'sumitoka', tongue: 'Sumi-Tōka (Low-Ria / Külaneva)', peoples
    lineage element, fused. Every lineage also has its thump figure, the stamp-pattern that opens its people's ground-names, and each
    person a tail of their own: pung a heavy forefoot stamp, tik a claw-tap, rrr a claw-roll, · a beat held. A name is called across the
    bench by its thump, felt through the loess, not heard. */
-KNAMES.def({ id: 'moluche', tongue: 'Mōlu-Dungu (and the ground-thump)', peoples: [], gendered: false,
+KNAMES.def({ id: 'moluche', tongue: 'Mōlu-Dungu (and the ground-thump)', peoples: [], gendered: false, sexed: ['rian'],
   lists: {
     quality: [['Dīpü', 'deep (a final consonant takes ü)'], ['Trongü', 'strong (str- > tr)'], ['Dakü', 'dark'], ['Rētü', 'red'], ['Ōldü', 'old'],
-      ['Fütra', 'great (kit)'], ['Lōngü', 'long'], ['Sutilü', 'still']],
+      ['Gürētü', 'great (gr- broken by ü, a final consonant + ü): re-derived from the kit\'s Mapudungun fütra'], ['Lōngü', 'long'], ['Sutilü', 'still']],
     kuga: [['Mōlü', 'mole: the lineage', '', ['pung-pung', 'the Mole lineage figure']], ['Tōnü', 'stone (st- > t)', '', ['pung-tik', 'the Stone lineage figure']],
-      ['Kō', 'water (kit)', '', ['tik-tik', 'the Water lineage figure']], ['Rūtü', 'root', '', ['pung-rrr', 'the Root lineage figure']],
+      ['Wātü', 'water: re-derived from the kit\'s Mapudungun kō', '', ['tik-tik', 'the Water lineage figure']], ['Rūtü', 'root', '', ['pung-rrr', 'the Root lineage figure']],
       ['Kalü', 'claw (cl- broken)', '', ['rrr-tik', 'the Claw lineage figure']], ['Ōrü', 'ore', '', ['pung-pung-pung', 'the Ore lineage figure']],
       ['Lūmü', 'loam', '', ['tik-pung', 'the Loam lineage figure']]],
     tail: [['tik', 'a tap'], ['pung', 'a stamp'], ['rrr', 'a roll'], ['tik-tik', 'two taps'], ['pung · tik', 'a stamp, a beat held, a tap'], ['rrr · pung', 'a roll, a beat, a stamp']],
-    lonko: [['Lonko', 'a clan head (canon)']]
+    lonko: [['Lōdü', 'lord: a clan head, re-derived from the kit\'s Mapudungun lonko']],
+    rian: [['Pīta', 'Peter (a Rian name, from the bond-vault trade)', 'm'], ['Rōbata', 'Robert (Rian)', 'm'], ['Māri', 'Mary (Rian)', 'f'], ['Fulōra', 'Flora (Rian)', 'f']]
   },
   patterns: [
     { w: 5, p: "quality +kuga:lower '[' +@kuga '·' tail +']'", note: 'the spoken name (quality + lineage), and in brackets the ground-name: the lineage figure and the own tail' },
-    { w: 1, rank: 'chief', p: "lonko quality +kuga:lower '[' +@kuga '·' tail +']'", note: 'a clan head' }
+    { w: 1, rank: 'chief', p: "lonko quality +kuga:lower '[' +@kuga '·' tail +']'", note: 'a clan head' },
+    { w: 1, rank: 'keeper', p: "rian kuga '[' +@kuga '·' tail +']'", note: 'a bond-vault keeper: a Rian given name with the lineage (the owner, 2026-11-30: the Rian reach)' }
   ] });
 
 /* ---------- The Yonni spear-queens (Sfīra-Kandētæ): Sarmatian riders, epic warrior princesses ----------
@@ -108,15 +115,17 @@ KNAMES.def({ id: 'yonni', tongue: 'Yonni-Zāg', peoples: ['yonni'], typed: { 'æ
     queen: [['Khārth-Kandē', 'Hearth-Queen (canon)'], ['Fīld-Kandē', 'Field-Queen (canon)']],
     lone: [['Lōni-Bōrna', 'Lone-Born: a seer, not born a twin (canon)']],
     men: [['Fītar', 'Peter (p > f)', 'm'], ['Dāvid', 'David', 'm'], ['Kharold', 'Harold (h > kh)', 'm'], ['Vilam', 'William (w > v)', 'm'], ['Fīlip', 'Philip (ph > f)', 'm']],
-    sonna: [['sōnna', 'son (of): from son, the n doubled (nn)']]
+    sonna: [['sōnna', 'son (of): from son, the n doubled (nn)']],
+    rian: [['Khāna', 'Hannah: a Rian name (Low-Ria Hāna) said Yonni, h > kh', 'f'], ['Fīta', 'Peter: Rian Pīta said Yonni, p > f', 'm'], ['Fulōra', 'Flora (Rian)', 'f'], ['Māri', 'Mary (Rian)', 'f']]
   },
-  sexed: ['men'],
+  sexed: ['men', 'rian'],
   patterns: [
     { w: 4, sex: 'f', p: 'root +twin brand', note: 'a twin: the shared root, her own ending, and the brand' },
-    { w: 3, sex: 'f', p: 'root +twin epithet', note: 'a spear-woman: an epic byname' },
+    { w: 3, sex: 'f', p: 'root +twin epithet', note: 'a spear-woman: an epic byname, earned by a deed (the owner, 2026-11-30)' },
     { w: 4, sex: 'm', p: "men root +'a' -sonna", note: "a man: named for his mother, -sōnna" },
     { w: 1, rank: 'queen', sex: 'f', p: 'queen root +twin epithet', note: 'one of the twin queens of the dual throne' },
-    { w: 1, rank: 'seer', sex: 'f', p: "root +'a' lone", note: 'one of the Lone-Born: a whole name, no twin' }
+    { w: 1, rank: 'seer', sex: 'f', p: "root +'a' lone", note: 'one of the Lone-Born: a whole name, no twin' },
+    { w: 1, rank: 'rian', p: 'rian brand', note: 'a trade-town family with a Rian name (the owner, 2026-11-30: the Rian reach)' }
   ] });
 
 /* Dzagh-Vardzi (the gorge kingdoms): Kartvelian dress, -i nominative, ejectives, j z > dz */

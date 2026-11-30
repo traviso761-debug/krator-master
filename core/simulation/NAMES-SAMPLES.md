@@ -216,14 +216,14 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Fajyrsykajt Hopini**<br>page: Fayırsıkayt Hopini | fire + scythe + kopje + own, of (-nı / -ni, by harmony) |  | `fajyrsykajt hopini` |
-| **Sutonvilu Ashny**<br>page: Sutonvilu Aşnı | stone + willow + ash + own, of (-nı / -ni, by harmony) |  | `sutonvilu ashny` |
-| **Kip Fajyrny**<br>page: Kip Fayırnı | keep + fire + own, of (-nı / -ni, by harmony) |  | `kip fajyrny` |
+| **Fayırsıkayt Hopini** | fire + scythe + kopje + own, of (-nı / -ni, by harmony) |  | `fayirsikayt hopini` |
+| **Sutonvilu Ashnı**<br>page: Sutonvilu Aşnı | stone + willow + ash + own, of (-nı / -ni, by harmony) |  | `sutonvilu ashni` |
+| **Kip Fayırnı** | keep + fire + own, of (-nı / -ni, by harmony) |  | `kip fayirni` |
 | **Goltvulf Hopini** | gold + wolf + kopje + own, of (-nı / -ni, by harmony) |  | `goltvulf hopini` |
-| **Vilufilavyr Sansunny**<br>page: Vilufilavır Sansunnı | willow + flower + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `vilufilavyr sansunny` |
-| **Ajyrnsytar Sansunny**<br>page: Ayırnsıtar Sansunnı | iron + star + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `ajyrnsytar sansunny` |
-| **Kin Sykajt Ashny**<br>page: Kin Sıkayt Aşnı | a war leader (king) + scythe + ash + own, of (-nı / -ni, by harmony) | chief,  | `kin sykajt ashny` |
-| **Shif Suton Fajyrny**<br>page: Şif Suton Fayırnı | a headman Voth appoints (shiv) + stone + fire + own, of (-nı / -ni, by harmony) | headman,  | `shif suton fajyrny` |
+| **Vilufilavır Sansunnı** | willow + flower + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `vilufilavir sansunni` |
+| **Ayırnsıtar Sansunnı** | iron + star + Sun (under Voth) + own, of (-nı / -ni, by harmony) |  | `ayirnsitar sansunni` |
+| **Kin Sıkayt Ashnı**<br>page: Kin Sıkayt Aşnı | a war leader (king) + scythe + ash + own, of (-nı / -ni, by harmony) | chief,  | `kin sikayt ashni` |
+| **Shif Suton Fayırnı**<br>page: Şif Suton Fayırnı | a headman Voth appoints (shiv) + stone + fire + own, of (-nı / -ni, by harmony) | headman,  | `shif suton fayirni` |
 
 ### Jimjam (Jamṭōkku; `jimjam`)
 
@@ -467,8 +467,8 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Liisu Hillilä** | Lizzie + hill + land: a farmstead house name, -la / -lä by harmony | woman | `liisu hillila` |
 | **Markku Hillilä** | Mark (the final k doubled + u) + hill + land: a farmstead house name, -la / -lä by harmony | man | `markku hillila` |
 | **Reesi Toonila** | Grace (gr- > r) + stone + land: a farmstead house name, -la / -lä by harmony | woman | `reesi toonila` |
-| **Ranki Piiltilä of the Suurgild** | Frank (fr- > r) + field (f > p) + land: a farmstead house name, -la / -lä by harmony + a syndicate house of Arc Head (canon Suurgild) | merchant, man | `ranki piiltila of the suurgild` |
-| **Tuomas Rissilä of the Suurgild** | Thomas (long o > uo) + bridge + land: a farmstead house name, -la / -lä by harmony + a syndicate house of Arc Head (canon Suurgild) | merchant, man | `tuomas rissila of the suurgild` |
+| **Ranki Piiltilä of the Reet-Kilti** | Frank (fr- > r) + field (f > p) + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `ranki piiltila of the reetkilti` |
+| **Tuomas Rissilä of the Reet-Kilti** | Thomas (long o > uo) + bridge + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `tuomas rissila of the reetkilti` |
 | **Mersi Piiltilä** | Mercy + field (f > p) + land: a farmstead house name, -la / -lä by harmony | zealot, woman | `mersi piiltila` |
 | **Truuti Toonila** | Truth (tr- > t, th > t, + i) + stone + land: a farmstead house name, -la / -lä by harmony | zealot, man | `truuti toonila` |
 
@@ -480,10 +480,10 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Rosi Pilila** | Rose (Roosi) + field-land (Piiltilä) | woman | `rosi pilila` |
 | **Wilami Wutila** | William (Külaneva Viljami, said Rian) + wood-land (Vuutila) | man | `wilami wutila` |
 | **Taweti Milila** | David (Taaveti) + mill-land (Millilä) | man | `taweti milila` |
-| **Wilami Pilila Kulāną Wīną** | William (Külaneva Viljami, said Rian) + field-land (Piiltilä) + clan + Wind | man | `wilami pilila kulana wina` |
-| **Kēti Rukila Kulāną Bēra** | Kate (Keetti) + brook-land (Ruukila) + clan + Bear | woman | `keti rukila kulana bera` |
-| **Ropeti Rukila** | Robert (Roopertti) + brook-land (Ruukila) | man | `ropeti rukila` |
-| **Toka-Wanema Mālha Wutila**<br>page: Toka-Wanema Māła Wutila | Mandarin-Elder: a bilingual patrician (canon tooka-vanemad, said Rian) + Martha (Low-Ria) + wood-land (Vuutila) | noble, woman | `tokawanema malha wutila` |
+| **Viljami Pilila** | William (Külaneva, unshortened) + field-land (Piiltilä) | skeleton, man | `viljami pilila` |
+| **Kēti Rukila Kulāną Bēra** | Kate (Keetti) + brook-land (Ruukila) + clan + Bear | skeleton, woman | `keti rukila kulana bera` |
+| **Tuomas Rukila** | Thomas (Külaneva) + brook-land (Ruukila) | skeleton, man | `tuomas rukila` |
+| **Toka-Eltari Mālha Wutila**<br>page: Toka-Eltari Māła Wutila | talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Martha (Low-Ria) + wood-land (Vuutila) | noble, woman | `tokaeltari malha wutila` |
 
 ### The Mōlü-che (Mōlu-Dungu (and the ground-thump); `moluche`)
 
@@ -494,9 +494,9 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Trongütōnü [pung-tik · tik]** | strong (str- > tr) + stone (st- > t) + the Stone lineage figure + a tap |  | `trongutonu pungtik tik` |
 | **Dīpütōnü [pung-tik · rrr · pung]** | deep (a final consonant takes ü) + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp |  | `diputonu pungtik rrr pung` |
 | **Ōldüōrü [pung-pung-pung · pung]** | old + ore + the Ore lineage figure + a stamp |  | `olduoru pungpungpung pung` |
-| **Dīpüōrü [pung-pung-pung · tik]** | deep (a final consonant takes ü) + ore + the Ore lineage figure + a tap |  | `dipuoru pungpungpung tik` |
-| **Ōldütōnü [pung-tik · rrr · pung]** | old + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp |  | `oldutonu pungtik rrr pung` |
-| **Lonko Dakürūtü [pung-rrr · tik]** | a clan head (canon) + dark + root + the Root lineage figure + a tap | chief,  | `lonko dakurutu pungrrr tik` |
+| **Pīta Ōrü [pung-pung-pung · tik]** | Peter (a Rian name, from the bond-vault trade) + ore + the Ore lineage figure + a tap | keeper,  | `pita oru pungpungpung tik` |
+| **Māri Tōnü [pung-tik · rrr · pung]** | Mary (Rian) + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp | keeper,  | `mari tonu pungtik rrr pung` |
+| **Lōdü Dakürūtü [pung-rrr · tik]** | lord: a clan head, re-derived from the kit's Mapudungun lonko + dark + root + the Root lineage figure + a tap | chief,  | `lodu dakurutu pungrrr tik` |
 
 ### The Yonni spear-queens (Yonni-Zāg; `yonni`)
 
@@ -507,7 +507,7 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 | **Khōfa of the Khōra-Tāmga** | Hope (h > kh, p > f) + the elder twin (-a; her sister takes -ē) + the river brand | woman | `khofa of the khoratamga` |
 | **Vilam Zāra-sōnna** | William (w > v) + Zara + son (of): from son, the n doubled (nn) | man | `vilam zarasonna` |
 | **Viktōra Sfīra-Brēka** | Victoria + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | woman | `viktora sfirabreka` |
-| **Fenēlofa of the Sfīra-Tāmga** | Penelope (p > f) + the elder twin (-a; her sister takes -ē) + the spear brand | woman | `fenelofa of the sfiratamga` |
+| **Khāna of the Sfīra-Tāmga** | Hannah: a Rian name (Low-Ria Hāna) said Yonni, h > kh + the spear brand | rian, woman | `khana of the sfiratamga` |
 | **Khārth-Kandē Venda Sfīra-Brēka** | Hearth-Queen (canon) + Wendy (w > v) + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | queen, woman | `kharthkande venda sfirabreka` |
 | **Venda Lōni-Bōrna** | Wendy (w > v) + Lone-Born: a seer, not born a twin (canon) | seer, woman | `venda loniborna` |
 
