@@ -1,4 +1,4 @@
-/* ==================== tools/names/people 24: the Orders, the nameless, the unwritten tongues, the monsters (plain data, [G data]; a DEMO) ==================== */
+/* ==================== core/names 34: the Orders, the nameless, the unwritten tongues, the monsters (plain data, [G data]; a DEMO) ==================== */
 /* The owner's answers of 2026-11-30 to PROPOSAL-NAMES.md questions 10-13. The unwritten tongues here are THIN and flagged: a few proposed
    rules each, to be redone when the tongue is written. */
 

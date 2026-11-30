@@ -1,4 +1,4 @@
-/* ==================== tools/names/people 20: the cultures' naming records (plain data, [G data]; a DEMO) ==================== */
+/* ==================== core/names 30: the cultures' naming records (plain data, [G data]) ==================== */
 /* core/simulation/PROPOSAL-NAMES.md section 3 gives each culture's rules and where each form comes from. These lists are
    demo-sized (a dozen or so parts each), written by hand from lore/tongues-of-krator.html's sound changes and LORE.md
    section 6; the page's own forms are used wherever it has one. When the owner has approved the rules, each list is

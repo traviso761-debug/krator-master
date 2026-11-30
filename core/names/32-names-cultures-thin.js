@@ -1,4 +1,4 @@
-/* ==================== tools/names/people 22: the thinner tongues (plain data, [G data]; a DEMO) ==================== */
+/* ==================== core/names 32: the scoped and thinner tongues (plain data, [G data]) ==================== */
 /* Cultures whose tongue has no tab on lore/tongues-of-krator.html. The Ria, Külaneva, Yonni and Mōlü-che records follow the owner's
    scoping of 2026-11-30 (PROPOSAL-NAMES.md section 3.5); the rest are a line of rules in core/region/CROOK-RIA-SCOPE.md section 4 or a
    proposal. (Fleet-born, Shore-kin and Hueru-Kuran already have a generator, tools/names/crook_ria.py and

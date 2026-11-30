@@ -1,19 +1,16 @@
-/* tools/names/people/demo.js: draw the sample names for the owner (core/simulation/PROPOSAL-NAMES.md section 6).
+/* core/names/test-names.js: the names' test, and the samples for the owner (core/simulation/PROPOSAL-NAMES.md section 6).
 
-     node tools/names/people/demo.js            # print the samples, check the draws are stable
-     node tools/names/people/demo.js write      # also write core/simulation/NAMES-SAMPLES.md
+     node core/names/test-names.js            # check the draws, print the samples
+     node core/names/test-names.js write      # also write core/simulation/NAMES-SAMPLES.md
 
    Each sample is a person id ('<culture>:<n>') in world 1: the same id gives the same name on every run, in any order. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const ROOT = path.join(__dirname, '..', '..', '..');
+const ROOT = path.join(__dirname, '..', '..');
 const load = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
 load('core/rand/08-core-rand.js');
-load('tools/names/people/10-names-core.js');
-load('tools/names/people/20-names-cultures.js');
-load('tools/names/people/22-names-cultures-thin.js');
-load('tools/names/people/24-names-more.js');
-const T = require('../../ktest.js')(__filename);
+fs.readdirSync(path.join(ROOT, 'core', 'names')).filter(f => /^\d\d-.*\.js$/.test(f)).sort().forEach(f => load('core/names/' + f));
+const T = require('../../tools/ktest.js')(__filename);
 
 /* which ranks to show for each culture: [rank, how many] (the rest of the 8 are commoners) */
 const SHOW = {
@@ -58,6 +55,8 @@ const CMD = ['go', 'stop', 'open', 'up', 'down', 'yes', 'no', 'on', 'off', 'star
 const said = [];
 for (let i = 0; i < 200; i++) said.push(KNAMES.person('yusar', WORLD, 'yusar-taboo:' + i).name);
 T.ok('no Yusar name holds a command word whole', said.every(n => n.toLowerCase().split(/[^a-z]+/).every(w => CMD.indexOf(w) < 0)), said.filter(n => n.toLowerCase().split(/[^a-z]+/).some(w => CMD.indexOf(w) >= 0)).join(', '));
+const EX = require('./export.js').build(), cur = f => { try { return fs.readFileSync(path.join(__dirname, f), 'utf8'); } catch (e) { return ''; } };
+T.ok('names.json and golden-names.json are current (node core/names/export.js)', cur('names.json') === EX.names + '\n' && cur('golden-names.json') === EX.golden + '\n');
 T.neg('a harmony part follows the vowels before it', w => KNAMES.vclass(w, KNAMES.CULTURES.borunsa) === 'f', 'Vulf', 'Lizirt');
 
 const LABEL = {
@@ -100,7 +99,7 @@ const cp = require('child_process');
 const md = lines.join('\n');
 console.log(md);
 if (process.argv[2] === 'write') {
-  const head = '# Sample names, culture by culture\n\nDrawn by `node tools/names/people/demo.js write` from the demo lists in `tools/names/people/` (the rules are in\n' +
+  const head = '# Sample names, culture by culture\n\nDrawn by `node core/names/test-names.js write` from `core/names/` (the rules are in\n' +
     '`core/simulation/PROPOSAL-NAMES.md`). Eight people per culture, world 1, ids `<culture>:0` to `<culture>:7`: the same ids give the same\n' +
     'names on every run. "Built from" is each part\'s gloss, in order; *canon* marks a form already in the lore.\n\n';
   fs.writeFileSync(path.join(ROOT, 'core', 'simulation', 'NAMES-SAMPLES.md'), head + md + '\n', { encoding: 'utf8' });

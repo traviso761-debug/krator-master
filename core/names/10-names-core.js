@@ -1,4 +1,4 @@
-/* ==================== tools/names/people 10: the people's names, the drawing (plain data, [G data]; a DEMO) ==================== */
+/* ==================== core/names 10: the people's names, the drawing (plain data, [G data]) ==================== */
 /* core/simulation/PROPOSAL-NAMES.md section 4. A culture is a record (20-names-cultures.js): lists of finished name parts,
    each [form, gloss] or [form, gloss, sex], and weighted patterns that say how the parts are put together. Nothing here
    touches three.js or the DOM, and every draw comes from core/rand: a person's name is a hash of (world, culture, the
@@ -23,6 +23,15 @@
 var KNAMES = (typeof KNAMES !== 'undefined' && KNAMES) || {};
 KNAMES.CULTURES = KNAMES.CULTURES || {};
 KNAMES.def = function (rec) { KNAMES.CULTURES[rec.id] = rec; return rec; };
+KNAMES.GEN = KNAMES.GEN || {};
+/* a record's list from its hand entries (canon and checked forms, first) and the generated ones not already among them */
+KNAMES.gen = function (culture, slot, hand) {
+  var out = (hand || []).slice(), have = {};
+  out.forEach(function (e) { have[String(e[0]).toLowerCase()] = true; });
+  var G = KNAMES.GEN[culture] && KNAMES.GEN[culture][slot];
+  (G || []).forEach(function (e) { if (!have[String(e[0]).toLowerCase()]) { have[String(e[0]).toLowerCase()] = true; out.push(e); } });
+  return out;
+};
 
 KNAMES.idHash = function (s) {   /* FNV-1a over UTF-16 code units, as KHAMLET.idHash */
   var h = 0x811c9dc5; s = String(s);
