@@ -19,6 +19,12 @@ uniform sampler2D tex_scree_albedo : source_color, filter_linear_mipmap_anisotro
 uniform sampler2D tex_scree_nr : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tex_scree_tile = 1.4;
 uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a green cast
+// THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
+// The crust is the salt_crust layer, whitened and broken into the polygonal ridges a drying sabkha makes (an integer-hash
+// Voronoi edge), with damp dark patches where the brine is near the surface
+uniform sampler2D tex_salt_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_salt_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_salt_tile = 3.0;
 uniform float macro_scale = 0.0035;
 uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 normal
 
@@ -94,6 +100,35 @@ void fragment() {
 	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky);
 	alb = mix(alb, alb * wet_tint, wet * 0.85);
 	alb *= 0.86 + 0.28 * macro;
+	float crust = clamp(1.0 - v_c.a, 0.0, 1.0);
+	if (crust > 0.001) {
+		vec3 a_salt = texture(tex_salt_albedo, p / tex_salt_tile).rgb;
+		// its repeat broken as the others' are: blended with itself at 5.7x and 23x by distance, and toned by a 40 m field
+		a_salt = mix(a_salt, texture(tex_salt_albedo, p / (tex_salt_tile * 5.7)).rgb, far_k * 1.4);
+		a_salt = mix(a_salt, texture(tex_salt_albedo, p / (tex_salt_tile * 23.0)).rgb, smoothstep(120.0, 600.0, eye_d0) * 0.6);
+		a_salt *= 0.90 + 0.20 * vn(v_w.xz * 0.025 + vec2(11.0, 29.0));
+		vec4 n_salt = texture(tex_salt_nr, p / tex_salt_tile);
+		// the polygons: distance to the nearest cell edge of a 2.6 m jittered lattice (pressure ridges of the crust)
+		vec2 g = p / 2.6;
+		vec2 gi = floor(g);
+		float d1 = 9.0;
+		float d2 = 9.0;
+		for (int j = -1; j <= 1; j++) {
+			for (int i = -1; i <= 1; i++) {
+				vec2 c = gi + vec2(float(i), float(j));
+				vec2 o = vec2(hsh(c), hsh(c + vec2(57.0, 113.0)));
+				float dd = length(c + o - g);
+				if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) { d2 = dd; }
+			}
+		}
+		float ridge = 1.0 - smoothstep(0.0, 0.09, d2 - d1);
+		float damp = smoothstep(0.55, 0.85, vn(v_w.xz * 0.012 + vec2(7.0, 3.0)));
+		vec3 salt = a_salt * vec3(1.32, 1.30, 1.24);
+		salt = mix(salt, salt * vec3(1.12, 1.12, 1.10), ridge * 0.6);
+		salt = mix(salt, salt * vec3(0.62, 0.60, 0.58), damp * 0.55);
+		alb = mix(alb, salt, crust);
+		nr = mix(nr, n_salt, crust);
+	}
 	ALBEDO = alb;
 	// the detail normal only near the eye: at distance its mip-averaged bias would light the ground in blocks by layer mix
 	float eye_d = length(v_w - INV_VIEW_MATRIX[3].xyz);

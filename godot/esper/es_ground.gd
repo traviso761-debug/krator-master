@@ -33,13 +33,18 @@ var far_lo := 0.0
 var far_hi := 1.0
 var leat: Array = []
 var river: Array = []
+## the site's data folder (Solta's ground runs on this module: settlements/solta/PLAN.md section 3); Esper's by default
+var data_dir := DATA
+var site_px := Vector2(1037.0, 1085.0)   # the frame's origin on the scale model, read from ground.json's px
+var near_crust := PackedByteArray()      # the salt crust (0..255), when the site has one (Solta's sabkha)
+var mid_crust := PackedByteArray()
 var mat_ground: ShaderMaterial = null
 var skirts := true
 var stats := {"ground_chunks": 0, "ground_tris": 0, "water_ribbons": 0}
 
 
 func load_data() -> bool:
-	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA + "ground.json"))
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(data_dir + "ground.json"))
 	if not (doc is Dictionary):
 		push_error("esper: ground.json will not load")
 		return false
@@ -52,14 +57,20 @@ func load_data() -> bool:
 	n_mid = int(mm["n"])
 	c_mid = float(mm["cell"])
 	h_mid = float(mm["half"])
-	near = FileAccess.get_file_as_bytes(DATA + str(nm["file"])).to_float32_array()
-	mid = FileAccess.get_file_as_bytes(DATA + str(mm["file"])).to_float32_array()
+	near = FileAccess.get_file_as_bytes(data_dir + str(nm["file"])).to_float32_array()
+	mid = FileAccess.get_file_as_bytes(data_dir + str(mm["file"])).to_float32_array()
 	if nm.has("wet"):
-		near_wet = FileAccess.get_file_as_bytes(DATA + str(nm["wet"]))
+		near_wet = FileAccess.get_file_as_bytes(data_dir + str(nm["wet"]))
 	if mm.has("wet"):
-		mid_wet = FileAccess.get_file_as_bytes(DATA + str(mm["wet"]))
-	leat = (meta["leat"] as Dictionary)["pts"] as Array
-	river = (meta["river"] as Dictionary)["pts"] as Array
+		mid_wet = FileAccess.get_file_as_bytes(data_dir + str(mm["wet"]))
+	if nm.has("crust"):
+		near_crust = FileAccess.get_file_as_bytes(data_dir + str(nm["crust"]))
+	if mm.has("crust"):
+		mid_crust = FileAccess.get_file_as_bytes(data_dir + str(mm["crust"]))
+	if meta.get("px") is Array:
+		site_px = Vector2(float((meta["px"] as Array)[0]), float((meta["px"] as Array)[1]))
+	leat = (meta["leat"] as Dictionary)["pts"] as Array if meta.has("leat") else []
+	river = (meta["river"] as Dictionary)["pts"] as Array if meta.has("river") else []
 	var rmeta: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGION + "meta.json"))
 	if rmeta is Dictionary:
 		var bp: Array = (rmeta as Dictionary)["box_px"]
@@ -89,8 +100,8 @@ func _grid(a: PackedFloat32Array, n: int, cell: float, half: float, x: float, z:
 func far_at(x: float, z: float) -> float:
 	if far_img == null:
 		return float(meta.get("datum_m", 763.0))
-	var px: float = 1037.0 + x / 2000.0 - float(far_box[0])
-	var py: float = 1085.0 + z / 2000.0 - float(far_box[1])
+	var px: float = site_px.x + x / 2000.0 - float(far_box[0])
+	var py: float = site_px.y + z / 2000.0 - float(far_box[1])
 	var w: int = far_img.get_width()
 	var hh: int = far_img.get_height()
 	var i: int = clampi(int(floor(px)), 0, w - 2)
@@ -111,6 +122,15 @@ func wet_at(x: float, z: float) -> float:
 		return near_wet[clampi(int(round((z + h_near) / c_near)), 0, n_near - 1) * n_near + clampi(int(round((x + h_near) / c_near)), 0, n_near - 1)] / 255.0
 	if not mid_wet.is_empty() and absf(x) < h_mid and absf(z) < h_mid:
 		return mid_wet[clampi(int(round((z + h_mid) / c_mid)), 0, n_mid - 1) * n_mid + clampi(int(round((x + h_mid) / c_mid)), 0, n_mid - 1)] / 255.0
+	return 0.0
+
+
+## the salt crust (0..1) from the bake's grids, nearest cell; 0 where the site has none (Esper)
+func crust_at(x: float, z: float) -> float:
+	if not near_crust.is_empty() and absf(x) < h_near and absf(z) < h_near:
+		return near_crust[clampi(int(round((z + h_near) / c_near)), 0, n_near - 1) * n_near + clampi(int(round((x + h_near) / c_near)), 0, n_near - 1)] / 255.0
+	if not mid_crust.is_empty() and absf(x) < h_mid and absf(z) < h_mid:
+		return mid_crust[clampi(int(round((z + h_mid) / c_mid)), 0, n_mid - 1) * n_mid + clampi(int(round((x + h_mid) / c_mid)), 0, n_mid - 1)] / 255.0
 	return 0.0
 
 
@@ -146,6 +166,8 @@ func _layers_material() -> ShaderMaterial:
 	m.shader = GROUND_SHADER
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYERS + "layers.json"))
 	var want := {"reg_gravel": "tex_base", "sand_dune": "tex_sand", "slickrock": "tex_rock", "scree": "tex_scree"}
+	if not near_crust.is_empty():
+		want["salt_crust"] = "tex_salt"   # only a site with a crust loads it (Esper's material is unchanged)
 	if doc is Dictionary:
 		for L_v: Variant in ((doc as Dictionary)["layers"] as Array):
 			var L: Dictionary = L_v
@@ -244,7 +266,8 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 			N[k] = nrm
 			var wet: float = wet_at(x, z) if ring_k < 0.9 else 0.0
 			var sand: float = clampf((nrm.y - 0.95) / 0.045, 0.0, 1.0)
-			C[k] = Color(wet, sand, ring_k, 1.0)
+			# alpha: 1 - the salt crust (Esper's 1.0, so its ground is unchanged)
+			C[k] = Color(wet, sand, ring_k, 1.0 - (crust_at(x, z) if ring_k < 0.9 else 0.0))
 	for jj in range(nz - 1):
 		for ii in range(nx - 1):
 			var xa: float = -half + (i0 + ii) * cell
@@ -385,13 +408,15 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	_heightmap_body(near_body, "MidHeightMap", mid, n_mid, c_mid)
 	# the mid map sits under the near one where both cover: lower it a hand so the near map is the one walked on
 	(near_body.get_node("MidHeightMap") as Node3D).position.y = -0.35
-	# the water: the Bruk cedra (its bed + 1.9 m, 16 m across) and the leat (its level, 2.6 m across)
-	var riv_line: Array = []
-	for p_v: Variant in river:
-		var p: Array = p_v
-		riv_line.append([float(p[0]), float(p[1]), float(p[2]) + 1.9])
-	_ribbon(water_root, "BrukCedra", riv_line, 16.0, 0.0, Color(0.13, 0.27, 0.22), Color(0.012, 0.05, 0.052))
-	_ribbon(water_root, "Leat", leat, 2.6, -0.12, Color(0.16, 0.30, 0.26), Color(0.03, 0.08, 0.07))
+	# the water: the Bruk cedra (its bed + 1.9 m, 16 m across) and the leat (its level, 2.6 m across), where the site has them
+	if not river.is_empty():
+		var riv_line: Array = []
+		for p_v: Variant in river:
+			var p: Array = p_v
+			riv_line.append([float(p[0]), float(p[1]), float(p[2]) + 1.9])
+		_ribbon(water_root, "BrukCedra", riv_line, 16.0, 0.0, Color(0.13, 0.27, 0.22), Color(0.012, 0.05, 0.052))
+	if not leat.is_empty():
+		_ribbon(water_root, "Leat", leat, 2.6, -0.12, Color(0.16, 0.30, 0.26), Color(0.03, 0.08, 0.07))
 
 
 func _near_at(x: float, z: float) -> float:

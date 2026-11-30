@@ -70,6 +70,31 @@ var _batch_wait := 0
 var _shot_frames := 0
 
 
+## THE SITE (settlements/solta/PLAN.md section 3: Solta's scene extends this one and overrides these); Esper's by default
+func _site_px() -> Vector2:
+	return SITE_PX
+
+
+func _site_pressure() -> float:
+	return 1.45
+
+
+func _site_data_dir() -> String:
+	return "res://data/esper/"
+
+
+func _site_laid_file() -> String:
+	return "esper-laid.json"
+
+
+func site_title() -> String:
+	return "Esper — the walled town and caravan stop on the Bruk cedra"
+
+
+func site_subtitle() -> String:
+	return "Esper, the walled town on the Bruk cedra · click a townsperson to see theirs"
+
+
 func _ready() -> void:
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	_parse_cli_args()
@@ -143,8 +168,8 @@ func _parse_cli_args() -> void:
 func _setup_sky() -> void:
 	sky = SkyScript.new()
 	sky.name = "KratorSky"
-	sky.site_px = SITE_PX
-	sky.pressure = 1.45
+	sky.site_px = _site_px()
+	sky.pressure = _site_pressure()
 	sky.cover = 0.06
 	sky.hour = 9.5
 	sky.day = 30.0
@@ -190,6 +215,7 @@ func _setup_world() -> void:
 	wall_root = world_root.get_node("WallRoot")
 	people_root = world_root.get_node("PeopleRoot")
 	ground = EsperGround.new()
+	ground.data_dir = _site_data_dir()
 	ground.skirts = not _cli_no_skirts
 	var t0 := Time.get_ticks_msec()
 	metrics["ground_loaded"] = ground.load_data()
@@ -203,6 +229,8 @@ func _setup_world() -> void:
 	var t1 := Time.get_ticks_msec()
 	town = EsperTown.new()
 	town.repo_root = repo_root
+	town.data_dir = _site_data_dir()
+	town.laid_file = _site_laid_file()
 	town.ground = ground
 	metrics["town_loaded"] = town.load_data()
 	if metrics["town_loaded"]:

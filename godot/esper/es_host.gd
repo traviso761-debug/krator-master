@@ -28,7 +28,7 @@ func setup(p_scene: Node3D) -> void:
 	ui.name = "HostUI"
 	scene.add_child(ui)
 	ui.btn_ride.visible = false
-	ui.set_custom_cases([{"label": "Esper — the walled town and caravan stop on the Bruk cedra", "path": "Overview"}], "Overview")
+	ui.set_custom_cases([{"label": str(scene.call("site_title")) if scene.has_method("site_title") else "Esper", "path": "Overview"}], "Overview")
 	ui.set_custom_pois(_pois())
 	ui.poi_selected.connect(_on_poi)
 	ui.walk_toggled.connect(func(on: bool) -> void:
@@ -58,6 +58,13 @@ func setup(p_scene: Node3D) -> void:
 ## the host's minimap (krator/minimap.gd) from the laid town: the ground's relief, the ways, every lot at its turn, the
 ## wall built and scaffolded, the gardens (burnt plots charred), the tanks and the gates; live dots for caravans and raiders
 const MAP_HALF := 430.0
+## the map's site (Solta's host extends this one and sets these); Esper's by default
+var map_half := MAP_HALF
+var map_centre := Vector2(INF, INF)     # INF: the laid town's centre
+var map_title := "ESPER (+763 m) · THE BRUK CEDRA"
+var map_centre_label := "the market"
+var map_h_lo := 740.0
+var map_h_span := 70.0
 
 
 func _populate_minimap() -> void:
@@ -69,10 +76,11 @@ func _populate_minimap() -> void:
 		return
 	var laid: Dictionary = town.get("laid")
 	var cen := Vector2(float((laid["centre"] as Array)[0]), float((laid["centre"] as Array)[1]))
+	var fc: Vector2 = cen if map_centre.x == INF else map_centre
 	mm.clear()
 	if ui.minimap_title != null:
-		ui.minimap_title.text = "ESPER (+763 m) · THE BRUK CEDRA"
-	mm.set_frame(cen.x - MAP_HALF, cen.x + MAP_HALF, cen.y - MAP_HALF, cen.y + MAP_HALF)
+		ui.minimap_title.text = map_title
+	mm.set_frame(fc.x - map_half, fc.x + map_half, fc.y - map_half, fc.y + map_half)
 	# the town painted into the relief image once (one texture draw), not ~700 canvas records redrawn every tick: the
 	# records were 620 draw calls on the market view (the perf gate's view with the host's panels)
 	var f0: Array = mm.base_frame
@@ -83,7 +91,7 @@ func _populate_minimap() -> void:
 	for g_v: Variant in (laid.get("gates", []) as Array):
 		var g: Dictionary = g_v
 		mm.add_label(float(g["x"]), float(g["z"]), str(g.get("name", "gate")), {"size": 9})
-	mm.add_label(cen.x, cen.y, "the market", {"size": 9})
+	mm.add_label(cen.x, cen.y, map_centre_label, {"size": 9})
 	_map_dead = int((town.get("stats") as Dictionary).get("dead_palms", 0))
 
 
@@ -105,7 +113,7 @@ func _paint_map(laid: Dictionary, cen: Vector2, fr: Array) -> Image:
 		for ix in range(n):
 			var wx: float = lerpf(x0, x1, (float(ix) + 0.5) / float(n))
 			var h: float = float(scene.call("height_at", wx, wz))
-			var t: float = clampf((h - 740.0) / 70.0, 0.0, 1.0)
+			var t: float = clampf((h - map_h_lo) / map_h_span, 0.0, 1.0)
 			var c := Color(0.42, 0.34, 0.24).lerp(Color(0.74, 0.62, 0.46), t)
 			if int(floorf(h / 6.0)) % 2 == 0:
 				c = c.lightened(0.04)
@@ -154,8 +162,15 @@ func _paint_map(laid: Dictionary, cen: Vector2, fr: Array) -> Image:
 		var r: Dictionary = r_v
 		fill_strip.call(Vector2(float(r["a"][0]), float(r["a"][1])), Vector2(float(r["b"][0]), float(r["b"][1])), 3.5 if bool(r["built"]) else 2.5,
 			Color(0.96, 0.86, 0.64) if bool(r["built"]) else Color(0.60, 0.50, 0.38))
-	fill_obb.call(-185.0, -182.0, 12.0, 12.0, 0.0, Color(0.18, 0.40, 0.58))
+	if (laid.get("extras", []) as Array).any(func(e: Variant) -> bool: return str((e as Dictionary).get("kind", "")) == "tanks"):
+		fill_obb.call(-185.0, -182.0, 12.0, 12.0, 0.0, Color(0.18, 0.40, 0.58))
+	_paint_site(laid, fill_obb, fill_strip)
 	return img
+
+
+## a site's own marks on the map, over the town (Solta's host paints its pans here); none for Esper
+func _paint_site(_laid: Dictionary, _fill_obb: Callable, _fill_strip: Callable) -> void:
+	pass
 
 
 func _update_minimap() -> void:
@@ -193,6 +208,8 @@ func _update_minimap() -> void:
 
 
 func _pois() -> Array:
+	if scene.has_method("site_pois"):
+		return scene.call("site_pois")
 	var y := func(x: float, z: float) -> float: return float(scene.call("height_at", x, z))
 	return [
 		{"label": "The market square (walk)", "walk": true, "walk_pos": Vector3(4, 0, 40), "yaw_deg": 10.0},
@@ -320,7 +337,7 @@ func _refresh_status() -> void:
 		selected_ci = -1
 		var hs: Dictionary = sim.call("heat_summary")
 		data = {"kind": "object", "badge": "YOU", "name": "The walker" if bool(scene.get("walk_mode")) else "The camera",
-			"subtitle": "Esper, the walled town on the Bruk cedra · click a townsperson to see theirs",
+			"subtitle": str(scene.call("site_subtitle")) if scene.has_method("site_subtitle") else "",
 			"properties": [["Where", str(WHERE_WORDS.get(walker_where, walker_where))],
 				["The town", "%d hot, %d cold, %d seeking relief" % [int(hs["hot"]), int(hs["cold"]), int(hs["seeking"])]]],
 			"heat": sim.call("heat_row", walker_heat, walker_felt, str(WHERE_WORDS.get(walker_where, walker_where)))}

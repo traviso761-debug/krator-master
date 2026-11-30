@@ -27,6 +27,9 @@ const MERLON_EVERY := 2.4
 const GATE_W := 13.6          # ds_jabal_bazaar_gate's frontage
 
 var repo_root := ""
+## the site's data (Solta's works run on this module: settlements/solta/PLAN.md section 3); Esper's by default
+var data_dir := DATA
+var laid_file := "esper-laid.json"
 var laid: Dictionary = {}
 var ground: RefCounted = null
 var city: KratorMultikitCity = null
@@ -39,9 +42,9 @@ var stats := {"lots_placed": 0, "kit_lots": 0, "massing_lots": 0, "wall_runs_bui
 
 
 func load_data() -> bool:
-	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA + "esper-laid.json"))
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(data_dir + laid_file))
 	if not (doc is Dictionary):
-		push_error("esper: esper-laid.json will not load")
+		push_error("esper: %s will not load" % laid_file)
 		return false
 	laid = doc as Dictionary
 	return true
@@ -225,7 +228,7 @@ func build_buildings(town_root: Node3D) -> void:
 	KratorDetail.apply({"detail": 0.55, "tangents": true})
 	# Esper's own subset packs (settlements/esper/PLAN.md section 3: kit_pack.py --export-glb ... --only <its keys>), the full packs
 	# as the fallback: a quarter of the bytes to parse, the build's dominant cost
-	var kdir := "res://data/esper/kits" if FileAccess.file_exists("res://data/esper/kits/dasri.glb") else "res://data/kits"
+	var kdir := data_dir + "kits" if FileAccess.file_exists(data_dir + "kits/dasri.glb") else "res://data/kits"
 	city = KratorMultikitCity.new(kdir, "dasri")
 	stats["kit_dir"] = kdir
 	var lots := _plan_lots()
@@ -240,7 +243,11 @@ func build_buildings(town_root: Node3D) -> void:
 		if L.has("damage"):
 			prog[str(L["id"])] = 0.72   # the fired east range: its roofs and upper courses gone
 	var tk := Time.get_ticks_msec()
-	for kid in ["dasri", "iziz-vernacular", "tents", "desert-nomads"]:
+	# the kits the lots name (Esper's four; Solta's Dasri alone), and the nomads' for the camels
+	var kits_used := {"desert-nomads": true}
+	for L_v: Variant in lots:
+		kits_used[str((L_v as Dictionary).get("kit", "dasri"))] = true
+	for kid in ["dasri", "iziz-vernacular", "tents", "desert-nomads"].filter(func(k: String) -> bool: return kits_used.has(k)):
 		var t0 := Time.get_ticks_msec()
 		city.ensure_kit(kid)
 		stats["ms_kit_" + kid] = Time.get_ticks_msec() - t0
@@ -921,6 +928,10 @@ func build_all(town_root: Node3D, wall_root: Node3D, flora_root: Node3D, water_r
 	var steps := [["buildings", func(): build_buildings(town_root)], ["colliders", func(): build_colliders(town_root)],
 		["wall", func(): build_wall(wall_root)], ["streets", func(): build_streets(town_root)],
 		["gardens", func(): build_gardens(flora_root)], ["tanks", func(): build_tanks(water_root)]]
+	# a site without a wall or gardens (Solta's works) skips those steps; Esper has every one
+	var has := {"wall": not (laid.get("wall", []) as Array).is_empty(), "gardens": not (laid.get("fields", []) as Array).is_empty(),
+		"tanks": (laid.get("extras", []) as Array).any(func(e: Variant) -> bool: return str((e as Dictionary).get("kind", "")) == "tanks")}
+	steps = steps.filter(func(st: Variant) -> bool: return bool(has.get(str((st as Array)[0]), true)))
 	for s_v: Variant in steps:
 		var t0 := Time.get_ticks_msec()
 		((s_v as Array)[1] as Callable).call()

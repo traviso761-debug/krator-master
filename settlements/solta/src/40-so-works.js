@@ -114,7 +114,8 @@ var SO_WORKS=(function(){
   extras.push({id:'so.pans.shed.0',kind:'salt-shed',key:'ds_vil_salt_shed',x:fx1+30,z:cz-14,ry:Math.PI/2,role:'pan-shed'});
   extras.push({id:'so.pans.shed.1',kind:'salt-shed',key:'ds_vil_salt_shed',x:fx1+30,z:cz+14,ry:Math.PI/2,role:'pan-shed'});
   extras.push({id:'so.pans.loggia',kind:'shade',key:'ds_vil_shade_loggia',x:fx1+52,z:cz,ry:Math.PI/2,role:'pan-shade'});
-  for(const w of pans.wells)extras.push({id:w.id,kind:'brine-well',key:'ds_vil_saqiya_well',x:w.x,z:w.z-4,ry:0,feeds:w.feeds,role:'well'});
+  /* the brine wells: Godot puts the Dasri saqiya rig on each (krator/hero_station_rig.gd, dasri_saqiya_salt_rake_rig), not a kit piece */
+  for(const w of pans.wells)extras.push({id:w.id,kind:'brine-well',station:'dasri_saqiya_salt_rake_rig',x:w.x,z:w.z-4,ry:0,feeds:w.feeds,role:'well'});
   /* the ricks: conical heaps of raked salt along the causeway's two shoulders, one by each crystalliser's gate */
   const crys=pans.ponds.filter(p=>p.role==='crystalliser');
   for(const p of crys){if(p.row!==1&&p.row!==2)continue;const x=(p.x0+p.x1)/2+(hj(p.col,p.row,7)-.5)*30,side=p.row===1?-1:1;

@@ -166,7 +166,8 @@ func _ex_at(x: float, z: float) -> bool:
 
 
 func rock_allowed_at(x: float, z: float) -> bool:
-	return not _ex_at(x, z) and float(ground.wet_at(x, z)) < 0.55
+	# and never on a salt crust (Solta's sabkha: a dead-level skin with no stone on it); Esper has none
+	return not _ex_at(x, z) and float(ground.wet_at(x, z)) < 0.55 and float(ground.crust_at(x, z)) < 0.3
 
 
 func surface_tint_at(_x: float, _z: float) -> Color:
@@ -204,6 +205,10 @@ func _build_exclusion() -> void:
 		var e: Dictionary = e_v
 		_mark_obb(float(e["x"]), float(e["z"]), 26.0, 26.0, 0.0)
 	_mark_obb(-185.0, -182.0, 20.0, 20.0, 0.0)
+	# a site's earthworks (Solta's pans field, ground.json pans.field [x0, z0, x1, z1]), 30 m round; Esper has none
+	if gm.get("pans") is Dictionary:
+		var fd: Array = (gm["pans"] as Dictionary)["field"]
+		_mark_obb((float(fd[0]) + float(fd[2])) * 0.5, (float(fd[1]) + float(fd[3])) * 0.5, (float(fd[2]) - float(fd[0])) * 0.5 + 30.0, (float(fd[3]) - float(fd[1])) * 0.5 + 30.0, 0.0)
 
 
 func _mark_rect(r: Rect2, test: Callable) -> void:
@@ -401,7 +406,7 @@ func _compute_scrub(p: Vector3) -> Dictionary:
 			var dens: float = 0.05 + 0.16 * smoothstep(0.45, 0.85, _vnoise(x, z, 70.0, 7)) + 0.55 * smoothstep(0.25, 0.7, wet)
 			if KRand.unit(KRand.mix32(h + 2)) > dens:
 				continue
-			if _ex_at(x, z) or wet > 0.82:
+			if _ex_at(x, z) or wet > 0.82 or float(ground.crust_at(x, z)) > 0.7:
 				continue
 			var g := height_at(x, z)
 			var slope := Vector2(height_at(x + 3.0, z) - g, height_at(x, z + 3.0) - g).length() / 3.0

@@ -102,3 +102,31 @@ Godot from records (`[G data]` in node); no English `Label3D`; no box NPCs; inte
 
 As each stage's row above; every test has a negative where one can be had (a lot moved onto the crust fails the yard
 check; a pan stepping up fails the brine's order).
+
+## 8. Progress
+
+**S0 done** (2026-11-30). The ground bake (`tools/bake_ground.py`, Esper's helpers imported) lays **the pans as
+earthworks**, so they are ground, not layout (a change from section 3's first draft): 3 brine wells on the field's north
+edge, 4 concentrators (268 x 130 m), the feed canal, 32 crystallisers (133 x 52 m) in four rows either side of the
+causeway, every floor below its feeder (c1 -1,104.77 m down to -1,110.06 m), no pond cutting or filling more than 2.2 m,
+all on the crust. The yard on core/city holds 417: 220 in 46 houses, 30 in the qasr, 150 seasonal in two barracks courts
+and three loggias, and the trades. `test-so-works.js`: 18/18.
+
+**S1 done** (2026-11-30). `godot/solta.tscn` (`solta.gd` extends `esper.gd`): Esper's ground, town and host modules on
+Solta's data, every shared change defaulting to Esper's own (Esper's test still 53/53):
+- `es_ground.gd`: the data folder, the far land's pin from `ground.json`, the river and leat only where present, the
+  crust grids (`crust_at`) carried in the ground mesh's vertex alpha (Esper's stays 1.0);
+- `es_ground.gdshader`: the salt crust layer with its polygon ridges (an integer-hash Voronoi edge), damp patches and
+  anti-tiling, all behind the crust weight (zero on Esper);
+- `es_town.gd`: the data folder and laid file; only the kits the lots name are loaded; the wall, gardens and tanks
+  skipped when the laid records have none;
+- `es_host.gd`: the map's frame, title and heights, the POIs and a `_paint_site` hook; `es_desert.gd`: no stone on
+  the crust, no scrub on dense crust, the pans' field excluded.
+- `godot/solta/so_works.gd`: the bunds (117 banks, a shared bank drawn once), the brine in six sheets by concentration
+  (grey-green to pink), the crystallisers by state (23 flooded, 5 crusted, 4 raked into windrows), 16 ricks, the Dasri
+  saqiya rig on the 3 brine wells, the salt lake at -1,158 m, the quarry's benches, the loading yard's apron and bales;
+- `solta_test.gd`: 24/24 headless (the walker out along the causeway); GPU shots at noon on the RTX lane.
+
+Shots at 09:30 on day 30 read as dusk: early morning is dim on this calendar, so the views are at noon and after.
+
+Next: S2 (the season on the pans, the crust hazard), S3 (the sim), S4 (the raids), S5 (the perf gate).
