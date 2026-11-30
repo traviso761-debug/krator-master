@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -363,15 +363,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/tuatara/build-manifest.json": "7846ed82f28858923de5b29cc4eef837a34fc59c5c9d997e4a6d7de76d4e38c8",
-    "settlements/tuatara/dist/tuatara.html": "680851643a250fae9314e13a8669b56101fe9a11eef3d7c9dc81c649937886b8",
+    "settlements/tuatara/build-manifest.json": "f6186d86cf686db72766088dcddfbd533a77dbcbe0a8ab94f47ee997e15ba4d1",
+    "settlements/tuatara/dist/tuatara.html": "984cde3844d019b4df26bfb42e09628c1e51a491aeb56e3a16291d5476f0a9d2",
     "settlements/tuatara/dist/tuatara.tex.lizardmen-2.js": "8fbc9ce72574c028b9ecf5fd2c3a7dbd44c337d510c1a1250e7a9ac4d654e882",
     "settlements/tuatara/dist/tuatara.tex.lizardmen.js": "ecde8a95729ced36cfc43231ea28e28acd1d401f354b5925dd9b6eb4efc66f8f",
     "settlements/tuatara/dist/tuatara.tex.tuatara.js": "fd3975b96d7f733dbed859625b43c46bcbed4285a5a8179d973fd803490b9545"
    },
    "outputs_raw": {
-    "settlements/tuatara/build-manifest.json": "7846ed82f28858923de5b29cc4eef837a34fc59c5c9d997e4a6d7de76d4e38c8",
-    "settlements/tuatara/dist/tuatara.html": "680851643a250fae9314e13a8669b56101fe9a11eef3d7c9dc81c649937886b8",
+    "settlements/tuatara/build-manifest.json": "f6186d86cf686db72766088dcddfbd533a77dbcbe0a8ab94f47ee997e15ba4d1",
+    "settlements/tuatara/dist/tuatara.html": "984cde3844d019b4df26bfb42e09628c1e51a491aeb56e3a16291d5476f0a9d2",
     "settlements/tuatara/dist/tuatara.tex.lizardmen-2.js": "8fbc9ce72574c028b9ecf5fd2c3a7dbd44c337d510c1a1250e7a9ac4d654e882",
     "settlements/tuatara/dist/tuatara.tex.lizardmen.js": "ecde8a95729ced36cfc43231ea28e28acd1d401f354b5925dd9b6eb4efc66f8f",
     "settlements/tuatara/dist/tuatara.tex.tuatara.js": "fd3975b96d7f733dbed859625b43c46bcbed4285a5a8179d973fd803490b9545"

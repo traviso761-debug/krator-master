@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -302,14 +302,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ria/build-manifest.json": "49924f9df3d42464c5498f40b7572d6cd75e0ed421cdb8e4a17be480ab10fece",
-    "kits/ria/dist/ria.html": "367aeee30073724f9ce91327ec719e5b79bb0b77c5e1eed9e1c62081c2747e7a",
+    "kits/ria/build-manifest.json": "8fc9b2421891c902b1ae1e33c9375d7eccedd58fff638d3c45da70767a7fc959",
+    "kits/ria/dist/ria.html": "0f3e188f7a0675909824000b8cd13149677f80951d28eca6d518ab8de80b258e",
     "kits/ria/dist/ria.tex.ria-2.js": "d7380e623f7026035fe8c339bba094440bde12d578191addf38c6d256ec7b12b",
     "kits/ria/dist/ria.tex.ria.js": "a15750de0ce3993a2779bbb2cfce33c6772c7909b35622da5a7443ce01efcb8c"
    },
    "outputs_raw": {
-    "kits/ria/build-manifest.json": "49924f9df3d42464c5498f40b7572d6cd75e0ed421cdb8e4a17be480ab10fece",
-    "kits/ria/dist/ria.html": "367aeee30073724f9ce91327ec719e5b79bb0b77c5e1eed9e1c62081c2747e7a",
+    "kits/ria/build-manifest.json": "8fc9b2421891c902b1ae1e33c9375d7eccedd58fff638d3c45da70767a7fc959",
+    "kits/ria/dist/ria.html": "0f3e188f7a0675909824000b8cd13149677f80951d28eca6d518ab8de80b258e",
     "kits/ria/dist/ria.tex.ria-2.js": "d7380e623f7026035fe8c339bba094440bde12d578191addf38c6d256ec7b12b",
     "kits/ria/dist/ria.tex.ria.js": "a15750de0ce3993a2779bbb2cfce33c6772c7909b35622da5a7443ce01efcb8c"
    }

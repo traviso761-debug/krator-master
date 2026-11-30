@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -255,14 +255,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/desert-nomads/build-manifest.json": "289e8456ce66dd921d3ceef6e28524661bade63612a4429290c6019bca35ed13",
-    "kits/desert-nomads/dist/desert-nomads.html": "cc95217e0dc04f92a3e4d122b3134b88d686c3ca1ed61c95835c37daa5d26690",
+    "kits/desert-nomads/build-manifest.json": "15b992214d521ca016d40f1f1463c0a08d22d1e0bd1f782578d75b83011bad5b",
+    "kits/desert-nomads/dist/desert-nomads.html": "3eb36c2c7456fbb6510eb7bdd05df210f4de14e11bd27796cad484b68edac50b",
     "kits/desert-nomads/dist/desert-nomads.tex.desert-nomads-2.js": "a664b053bf38f90789fd406ec525e23077935e611e384cc3e576f5aaa82b305b",
     "kits/desert-nomads/dist/desert-nomads.tex.desert-nomads.js": "f71e36ce9ab059ad56fb2de999dd0191c40aec36b1671524e2798675e1b3ad2a"
    },
    "outputs_raw": {
-    "kits/desert-nomads/build-manifest.json": "289e8456ce66dd921d3ceef6e28524661bade63612a4429290c6019bca35ed13",
-    "kits/desert-nomads/dist/desert-nomads.html": "cc95217e0dc04f92a3e4d122b3134b88d686c3ca1ed61c95835c37daa5d26690",
+    "kits/desert-nomads/build-manifest.json": "15b992214d521ca016d40f1f1463c0a08d22d1e0bd1f782578d75b83011bad5b",
+    "kits/desert-nomads/dist/desert-nomads.html": "3eb36c2c7456fbb6510eb7bdd05df210f4de14e11bd27796cad484b68edac50b",
     "kits/desert-nomads/dist/desert-nomads.tex.desert-nomads-2.js": "a664b053bf38f90789fd406ec525e23077935e611e384cc3e576f5aaa82b305b",
     "kits/desert-nomads/dist/desert-nomads.tex.desert-nomads.js": "f71e36ce9ab059ad56fb2de999dd0191c40aec36b1671524e2798675e1b3ad2a"
    }

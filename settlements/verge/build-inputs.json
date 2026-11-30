@@ -101,7 +101,7 @@
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -549,8 +549,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/verge/build-manifest.json": "e457968ced1e3882ca2aeae9bd93619eadedc21ee4c959b37e9f1466315b22e4",
-    "settlements/verge/dist/verge.html": "8ad12fb064216ed70768b01e56cdbfc0c257bfb95307a3eaf10ba1c96a95697a",
+    "settlements/verge/build-manifest.json": "9b6f9f09654321902c06a26b9355e78754738288b9c34d52f7e20cc7ed85ec4a",
+    "settlements/verge/dist/verge.html": "d64b3d749b05ef3d3930781f398a68b00f74cd5ccb83239d3714e48acaefaed5",
     "settlements/verge/dist/verge.tex.eastabyss.js": "a368b450c548c7cfa40795fb6441f70d22e0f4529063d0b718c34243c6751816",
     "settlements/verge/dist/verge.tex.iziz-2.js": "b113e8bf70b001488f785c8e40737d63c029a8b155f6856ae04731209b75d5c7",
     "settlements/verge/dist/verge.tex.iziz.js": "af03a00242d8d5eecae2fcb55f1eba36da6755ebe4fe120be47981d06fd01199",
@@ -558,8 +558,8 @@
     "settlements/verge/dist/verge.tex.sedesert.js": "2e215815c52c842ef78326dfe327578e3d0194c57f920ded066cc3fcc9f84b0f"
    },
    "outputs_raw": {
-    "settlements/verge/build-manifest.json": "e457968ced1e3882ca2aeae9bd93619eadedc21ee4c959b37e9f1466315b22e4",
-    "settlements/verge/dist/verge.html": "8ad12fb064216ed70768b01e56cdbfc0c257bfb95307a3eaf10ba1c96a95697a",
+    "settlements/verge/build-manifest.json": "9b6f9f09654321902c06a26b9355e78754738288b9c34d52f7e20cc7ed85ec4a",
+    "settlements/verge/dist/verge.html": "d64b3d749b05ef3d3930781f398a68b00f74cd5ccb83239d3714e48acaefaed5",
     "settlements/verge/dist/verge.tex.eastabyss.js": "a368b450c548c7cfa40795fb6441f70d22e0f4529063d0b718c34243c6751816",
     "settlements/verge/dist/verge.tex.iziz-2.js": "b113e8bf70b001488f785c8e40737d63c029a8b155f6856ae04731209b75d5c7",
     "settlements/verge/dist/verge.tex.iziz.js": "af03a00242d8d5eecae2fcb55f1eba36da6755ebe4fe120be47981d06fd01199",

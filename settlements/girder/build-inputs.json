@@ -24,7 +24,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -298,14 +298,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/girder/build-manifest.json": "54d991f29181f6e351b9d41c077024dcf5d2c557ed85b50e08d9a1688fe33118",
-    "settlements/girder/girder.html": "96d0577e58657989b7cb8eface8d25dce940b5dbaca4a7a20e558a42cec111cf",
+    "settlements/girder/build-manifest.json": "b819a358a36c9f3c25d0a304d9101ba7b6aa011f56e94adf93842cb7f9ab0f13",
+    "settlements/girder/girder.html": "1c7f16885923158482cbca9ca0f3d5090991da6afa026620364ec582404c05d1",
     "settlements/girder/girder.tex.girder-2.js": "cedd39d3ce85526bc37f6f86fc997c823d2b32e7f1f2453d223cb6439c10a14d",
     "settlements/girder/girder.tex.girder.js": "29e06cdc13d0c29b626cf91029e60feae6a357b3a6bd399b0deeca3f526cd047"
    },
    "outputs_raw": {
-    "settlements/girder/build-manifest.json": "08ddea8886287b5afbe4e9866753b756abc0e810c1e13e4e7607744d3d7f4ae0",
-    "settlements/girder/girder.html": "96d0577e58657989b7cb8eface8d25dce940b5dbaca4a7a20e558a42cec111cf",
+    "settlements/girder/build-manifest.json": "ce416140cfa3187ba95b895454afaccf8533ade8b2165bfb188cd97525fcf79b",
+    "settlements/girder/girder.html": "1c7f16885923158482cbca9ca0f3d5090991da6afa026620364ec582404c05d1",
     "settlements/girder/girder.tex.girder-2.js": "cedd39d3ce85526bc37f6f86fc997c823d2b32e7f1f2453d223cb6439c10a14d",
     "settlements/girder/girder.tex.girder.js": "29e06cdc13d0c29b626cf91029e60feae6a357b3a6bd399b0deeca3f526cd047"
    }

@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -358,14 +358,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/timpar-kuran/build-manifest.json": "d1d3f9cb04b6d42ddc0e8809b9df9a272ccd71d1e147a4c477163952e65a0e7c",
-    "kits/timpar-kuran/dist/timpar-kuran.html": "2059132df8b8c947ea47feef5a232f9aff90b6f38ba42e052041ef54a257b47e",
+    "kits/timpar-kuran/build-manifest.json": "a71ccb1df9f1d1ccd1f494945f1d5068102c38d2f6ce86c68c1ca59660aab443",
+    "kits/timpar-kuran/dist/timpar-kuran.html": "a16a07ec3a64183302bc623ad989731354d9e49f56792dae37855f24c03bfc1a",
     "kits/timpar-kuran/dist/timpar-kuran.tex.timpar-kuran-2.js": "5f4e8afdf2bd3b1270f498240a2d327c65dd9cf67a18d6608475ab46956094c2",
     "kits/timpar-kuran/dist/timpar-kuran.tex.timpar-kuran.js": "66776adc9d50adb348fb80e728eb405e1cf5f4f50dedad97485f52c7da9fa517"
    },
    "outputs_raw": {
-    "kits/timpar-kuran/build-manifest.json": "d1d3f9cb04b6d42ddc0e8809b9df9a272ccd71d1e147a4c477163952e65a0e7c",
-    "kits/timpar-kuran/dist/timpar-kuran.html": "2059132df8b8c947ea47feef5a232f9aff90b6f38ba42e052041ef54a257b47e",
+    "kits/timpar-kuran/build-manifest.json": "a71ccb1df9f1d1ccd1f494945f1d5068102c38d2f6ce86c68c1ca59660aab443",
+    "kits/timpar-kuran/dist/timpar-kuran.html": "a16a07ec3a64183302bc623ad989731354d9e49f56792dae37855f24c03bfc1a",
     "kits/timpar-kuran/dist/timpar-kuran.tex.timpar-kuran-2.js": "5f4e8afdf2bd3b1270f498240a2d327c65dd9cf67a18d6608475ab46956094c2",
     "kits/timpar-kuran/dist/timpar-kuran.tex.timpar-kuran.js": "66776adc9d50adb348fb80e728eb405e1cf5f4f50dedad97485f52c7da9fa517"
    }

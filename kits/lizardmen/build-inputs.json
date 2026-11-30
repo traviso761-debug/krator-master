@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -306,14 +306,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/lizardmen/build-manifest.json": "13012fb6d6656728535973d4aaed5b2c8d222382cc31f25e36386644ea1a5646",
-    "kits/lizardmen/dist/lizardmen.html": "e0e9f1a531e894d934a0baa3f91f908cc473ce3b7de966759f6618b61204d595",
+    "kits/lizardmen/build-manifest.json": "4c1be9849774c6fcdb7eed313ef137719c9f0568b92bf3775fb2bfc7ccd6dba8",
+    "kits/lizardmen/dist/lizardmen.html": "eb930473c7524bdb9867c249546d45a8114731d9451d385c0ebcd02e75123c9c",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen-2.js": "94ab38ffee56884dd9fe088ff34055d13b9ea06e3b4a2a7ab2927c55dec6e320",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen.js": "3abac4aff8b3502d0f26b5d4fd87a0f7562dfe2f8f9a11a83d7e30583dcd3260"
    },
    "outputs_raw": {
-    "kits/lizardmen/build-manifest.json": "13012fb6d6656728535973d4aaed5b2c8d222382cc31f25e36386644ea1a5646",
-    "kits/lizardmen/dist/lizardmen.html": "e0e9f1a531e894d934a0baa3f91f908cc473ce3b7de966759f6618b61204d595",
+    "kits/lizardmen/build-manifest.json": "4c1be9849774c6fcdb7eed313ef137719c9f0568b92bf3775fb2bfc7ccd6dba8",
+    "kits/lizardmen/dist/lizardmen.html": "eb930473c7524bdb9867c249546d45a8114731d9451d385c0ebcd02e75123c9c",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen-2.js": "94ab38ffee56884dd9fe088ff34055d13b9ea06e3b4a2a7ab2927c55dec6e320",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen.js": "3abac4aff8b3502d0f26b5d4fd87a0f7562dfe2f8f9a11a83d7e30583dcd3260"
    }

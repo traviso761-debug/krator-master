@@ -8,7 +8,7 @@
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -69,7 +69,7 @@
     "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
-    "kits/catalog/krator-master-furniture-pylon.js": "e2d2858edc832109cfd68182d23a4c07f7fbc7df326a5a54c88954fede5ca1c2",
+    "kits/catalog/krator-master-furniture-pylon.js": "3bc197724b078bbd8a7cf0cd18978b0bfd340c3732806290e7bc8fca51389f48",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
@@ -487,18 +487,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/pylon/build-manifest-kit.json": "a5b2ce902e3eb6ad09a84bb7ae4c58acb7a7252dcaf477ee109d06390bb1fb77",
+    "kits/pylon/build-manifest-kit.json": "f8ff8ddd3445391f037f954f86059ac52fc4aad1c631dc90a6fb59f50e1edef7",
     "kits/pylon/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/pylon/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/pylon/dist/iziz.tex.pylon.js": "b55002cc7cadea946a90eae4ae8210246a5635dab63c413e1ea803b75d05fa6f",
-    "kits/pylon/dist/pylon.html": "0edc5aaf5bad8f837431d8c82af32f1294410667ef6a7f75bff7aa00a25ea132"
+    "kits/pylon/dist/pylon.html": "0fb16db2f1bc1f00e022ea1bd4758b28619ec6defbf2382e90818c010f51bacf"
    },
    "outputs_raw": {
-    "kits/pylon/build-manifest-kit.json": "f2aaaf0a0f3c972860010be30654179dc39ca22545c2332a1ad5097be650c4d7",
+    "kits/pylon/build-manifest-kit.json": "37bc17e937ec25bfb02e987ce20f27bc01a931a584f33f9f10499cec2fd515c8",
     "kits/pylon/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/pylon/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/pylon/dist/iziz.tex.pylon.js": "b55002cc7cadea946a90eae4ae8210246a5635dab63c413e1ea803b75d05fa6f",
-    "kits/pylon/dist/pylon.html": "0edc5aaf5bad8f837431d8c82af32f1294410667ef6a7f75bff7aa00a25ea132"
+    "kits/pylon/dist/pylon.html": "0fb16db2f1bc1f00e022ea1bd4758b28619ec6defbf2382e90818c010f51bacf"
    }
   }
  }

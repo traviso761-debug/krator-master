@@ -76,7 +76,7 @@
     "core/camp/fleet/58-camp-fleet.js": "2230b858881fcb73ac3023a772196c198314837c250c24edf784c0f1331f93b8",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/charactermodels/data/peoples.json": "aaf76080bfc65d9b20b4f4a7cafede636b00d83e3c17bba953267e51130c3026",
@@ -228,7 +228,7 @@
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "c332a14bc8a793a05c22ae897e984dd57f5b8596768e22692d5abb35d8a6a843",
+    "kits/catalog/krator-master-furniture-xanadu.js": "bad67d659e47f503282a3ac9a5ffc48178bd5d9114fe3c51dc5f39c2c7cb603d",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
@@ -438,13 +438,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "f0e852930935d0b9ac47a157cfb538d5381e180b929ee4e66d93e72ecd28c70a",
+    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "38131b9f4ef4b4792e71b9f120d9037d538180570f2bf046c61963cfd93bde1d",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.arch.js": "7f00dfffe92f25e78d0eec10e740baf81af7957932ca3475b3c8a219d1457053",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin-2.js": "0a7f9afe557aa96f602460980755a4ed6ef61872fba54bf34908364306786ec3",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin.js": "62d1808474a3784e051e13bec0ff65737a4e2e3f7d323623143d7af8d8e328e5"
    },
    "outputs_raw": {
-    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "f0e852930935d0b9ac47a157cfb538d5381e180b929ee4e66d93e72ecd28c70a",
+    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "38131b9f4ef4b4792e71b9f120d9037d538180570f2bf046c61963cfd93bde1d",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.arch.js": "7f00dfffe92f25e78d0eec10e740baf81af7957932ca3475b3c8a219d1457053",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin-2.js": "0a7f9afe557aa96f602460980755a4ed6ef61872fba54bf34908364306786ec3",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin.js": "62d1808474a3784e051e13bec0ff65737a4e2e3f7d323623143d7af8d8e328e5"

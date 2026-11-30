@@ -8,7 +8,7 @@
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -458,18 +458,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/talia/build-manifest-kit.json": "e4bfba9e41643ad0de55ae9ab70c7a6476c5e3c589d71468d60d9670749ac098",
+    "kits/talia/build-manifest-kit.json": "6ae44534f80d4311c4d40d77945e50cfcd002bc3dba5efb12824f995cf6db0f1",
     "kits/talia/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/talia/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/talia/dist/iziz.tex.talia.js": "cc2a7f769d2ddc20007d54a852e70f30ed522e1fbecece63bf87fe1e300316cc",
-    "kits/talia/dist/talia.html": "a2d750af03d26457ebc0a97c781651b37033aed234d03916602ebd461c14a390"
+    "kits/talia/dist/talia.html": "21ff298d233d94573d468a51b0c3d448f0e95c4bfe1dbdaba52d3bfe806ca2ca"
    },
    "outputs_raw": {
-    "kits/talia/build-manifest-kit.json": "58bfa90348a5713ea7eb3a577e8434886077ef89a807482c22a7b87521aa3e85",
+    "kits/talia/build-manifest-kit.json": "89f3c1543ea29d9a9a6ff58c4e9f0d3e74cf1acdd79e750fbd81f165865a15d2",
     "kits/talia/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/talia/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/talia/dist/iziz.tex.talia.js": "cc2a7f769d2ddc20007d54a852e70f30ed522e1fbecece63bf87fe1e300316cc",
-    "kits/talia/dist/talia.html": "a2d750af03d26457ebc0a97c781651b37033aed234d03916602ebd461c14a390"
+    "kits/talia/dist/talia.html": "21ff298d233d94573d468a51b0c3d448f0e95c4bfe1dbdaba52d3bfe806ca2ca"
    }
   }
  }

@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -271,14 +271,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ash-nomads/build-manifest.json": "5a56016c9c69dab1559e8200aa5e40b0c7dcc4698e8addc456cff2163b627419",
-    "kits/ash-nomads/dist/ash-nomads.html": "fc7da79321f05e14013add36b31a0116d5101759590fea7a40ec43e6f7cf7676",
+    "kits/ash-nomads/build-manifest.json": "07f4cffebd20029161cc9022c6879eae96ee88b3f1dcc64c90a4c827a0bb5701",
+    "kits/ash-nomads/dist/ash-nomads.html": "0b4178ae883da4dd3e773ae26965c8bac38016eeaeefae493f4cb1019d902f89",
     "kits/ash-nomads/dist/ash-nomads.tex.ash-nomads-2.js": "a5969b8218dfde7289c0f170fb6f52a701aa688606398154c70a3e1bbc7e2aa3",
     "kits/ash-nomads/dist/ash-nomads.tex.ash-nomads.js": "646bf871cea2fffacc334b3ddcf58e0016e95cc4907d75364c81a83843e14131"
    },
    "outputs_raw": {
-    "kits/ash-nomads/build-manifest.json": "5a56016c9c69dab1559e8200aa5e40b0c7dcc4698e8addc456cff2163b627419",
-    "kits/ash-nomads/dist/ash-nomads.html": "fc7da79321f05e14013add36b31a0116d5101759590fea7a40ec43e6f7cf7676",
+    "kits/ash-nomads/build-manifest.json": "07f4cffebd20029161cc9022c6879eae96ee88b3f1dcc64c90a4c827a0bb5701",
+    "kits/ash-nomads/dist/ash-nomads.html": "0b4178ae883da4dd3e773ae26965c8bac38016eeaeefae493f4cb1019d902f89",
     "kits/ash-nomads/dist/ash-nomads.tex.ash-nomads-2.js": "a5969b8218dfde7289c0f170fb6f52a701aa688606398154c70a3e1bbc7e2aa3",
     "kits/ash-nomads/dist/ash-nomads.tex.ash-nomads.js": "646bf871cea2fffacc334b3ddcf58e0016e95cc4907d75364c81a83843e14131"
    }

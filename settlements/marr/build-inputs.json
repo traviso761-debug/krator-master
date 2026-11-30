@@ -68,7 +68,7 @@
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
@@ -610,22 +610,22 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/marr/build-manifest-city.json": "5e02e26880fabd6fb0c5fb971b4027a8259873d601895c473cd431c668fdb274",
-    "kits/marr/build-manifest-kit.json": "d6abdf2b44986ffeb883cdcc2226690ee35ea0547d432d397499e94fe469a309",
+    "kits/marr/build-manifest-city.json": "fef0316634bc5adae720a9d903a27a318ce5391f4d18ec9f09338b7c1eb9f6b1",
+    "kits/marr/build-manifest-kit.json": "d2e741393d52c6cae4d90c1bef52a7643ca84f5183e163f6e45549c7e4a3740d",
     "kits/marr/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/marr/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/marr/dist/iziz.tex.marr.js": "94d3fe662efdf8afe89b1450b0c824fdc64225e14bf4ad710834373aab0187d3",
-    "kits/marr/dist/marr-kit.html": "47483dd3afa757d95a88aecf0edd04829ad20bdd02cc18e8a50887494d7f781c",
-    "kits/marr/dist/marr.html": "c0e1f9de6ac735929da7b2a16b9fd0a632a57c7e0b6f256c2a60de90b02e50a3"
+    "kits/marr/dist/marr-kit.html": "0899621cf2cbf3a69bddcd41443c0f8db46e52ffc1332581352093a6d08e3337",
+    "kits/marr/dist/marr.html": "d1576c7f360faaa987dcbeaa742d6c11619a203200d117a63a8ca30ffb293651"
    },
    "outputs_raw": {
-    "kits/marr/build-manifest-city.json": "6688b5708645f35596023bc4af568920abe6c242b054562e2f9dc319f8b1f9a4",
-    "kits/marr/build-manifest-kit.json": "0d57638b313f422437f15589407f92ee8f67346fa17fce7f82244514b10d69fe",
+    "kits/marr/build-manifest-city.json": "da14a40c3b646d3def7e4b315981bb51db43ebb1388df718f3574c47d69d2554",
+    "kits/marr/build-manifest-kit.json": "4dc455dc88db21d605fbb5e8dfc28d20dc0b45c7447afa27ceafd3aa581f61dd",
     "kits/marr/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/marr/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/marr/dist/iziz.tex.marr.js": "94d3fe662efdf8afe89b1450b0c824fdc64225e14bf4ad710834373aab0187d3",
-    "kits/marr/dist/marr-kit.html": "296badd26b699f3f7d55f4be7b46b226082557f21ec5960b3e3472f807de61dd",
-    "kits/marr/dist/marr.html": "d958e62e10dfa36e4542afde2abeab5bec761316ef4dd3db7e799f67fdd0b801"
+    "kits/marr/dist/marr-kit.html": "cc165e9d76e5027a958ad2331f1dccce3c23ab0256e4a6110466745370539792",
+    "kits/marr/dist/marr.html": "cebea79f1088696ee12d1d2d3199d7253692f3ccaaaa3a1652ba2b1fdf0a5edf"
    }
   }
  }

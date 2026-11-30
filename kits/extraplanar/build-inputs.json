@@ -20,7 +20,7 @@
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
     "core/host/91-host-loop.js": "e75545195e6db58ae6d3e2d947f3b1b17e1ac9c87b3d4fae66d6089185f78e20",
@@ -70,14 +70,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/extraplanar/build-manifest.json": "820feec7a99da8ff4617ede9afa314884a6d5ca1f32f73140be0c2849ad56d16",
-    "kits/extraplanar/dist/extraplanar.html": "518abce3029f9d03d6bc2274fc1de315850cdc27e5510f4036f36e3fdae34ff1",
-    "kits/extraplanar/dist/krator-extraplanar.js": "942d5b01b2c81122f38400fecfadfad96c8135698c097999fd81986bdc34edf9"
+    "kits/extraplanar/build-manifest.json": "2b5e9d0dacc4410b9b4fb5eb4111b455944508162590cb76ed7a8bf6d4feab64",
+    "kits/extraplanar/dist/extraplanar.html": "c53c6a0472c013a2a546b344e3de7b3f01cf1d1363cbd3749f9c3c6cffed1f92",
+    "kits/extraplanar/dist/krator-extraplanar.js": "496ae308ad029310e87705f4a2b24481ce81995877fb8ec5b53b73b2aca91ef7"
    },
    "outputs_raw": {
-    "kits/extraplanar/build-manifest.json": "820feec7a99da8ff4617ede9afa314884a6d5ca1f32f73140be0c2849ad56d16",
-    "kits/extraplanar/dist/extraplanar.html": "518abce3029f9d03d6bc2274fc1de315850cdc27e5510f4036f36e3fdae34ff1",
-    "kits/extraplanar/dist/krator-extraplanar.js": "942d5b01b2c81122f38400fecfadfad96c8135698c097999fd81986bdc34edf9"
+    "kits/extraplanar/build-manifest.json": "2b5e9d0dacc4410b9b4fb5eb4111b455944508162590cb76ed7a8bf6d4feab64",
+    "kits/extraplanar/dist/extraplanar.html": "c53c6a0472c013a2a546b344e3de7b3f01cf1d1363cbd3749f9c3c6cffed1f92",
+    "kits/extraplanar/dist/krator-extraplanar.js": "496ae308ad029310e87705f4a2b24481ce81995877fb8ec5b53b73b2aca91ef7"
    }
   }
  }

@@ -41,10 +41,10 @@
     "core/camp/10-camp-cultures.js": "0b44db1832a3f38730b608e83124b9974b766e8bcada92eaec15ed93ae26ce23",
     "core/camp/20-camp-census.js": "61906ecdefbc13d6e88050acfd90a3cc0a9b138162fb0b9cae8e3d3a4440ed00",
     "core/camp/30-camp-pitch.js": "ea87934a6ac6fd14bba4d3373047790b5070014bdee679b7725a30391cfa59ee",
-    "core/camp/50-camp-tents.js": "58a53d29f2111216fcfb354955747588875b2ac99d7ce81c43e5f40758675d73",
+    "core/camp/50-camp-tents.js": "500b59fb7c28ac77998d66d09f608b4439c95b2482204102ce683aaf25d20ccc",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -515,7 +515,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/kit_pack.py": "135db40f7195108269ab32cd5f583fd5738c975eae113a8d3d52520944ce0767",
+    "tools/kit_pack.py": "78a4d549f1b4ddf21e9fe88fffc8fcb5fce891a1fcea01c225656349056603e2",
     "tools/skipped_kits_sealers.py": "18421ed6fee0c4ae37c52d87f333bfc0c236af1aaeead555a09195cc909c3305",
     "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
@@ -540,14 +540,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mirabilis/build-manifest.json": "a348307e40a6ed54ab3b6a95201efd3d871275659fbe07bcaed54c15d9da54c5",
-    "settlements/mirabilis/dist/mirabilis.html": "607c5b919f4f9bc17ff63031ea6b2ca11fdd116ca85bdafbc8d236605bd1ac28",
+    "settlements/mirabilis/build-manifest.json": "6a6f4ee46ef4b3bd3d0285d8f1f9452b13bdfea40451c6db583c0917611ae71f",
+    "settlements/mirabilis/dist/mirabilis.html": "6ffee54755878920d4fa9004f5bc4cd8d9586ec3fdc023e35ed66b5c3ad100b8",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant-2.js": "81e0957b24714bd0e2bb9aba641ab91e329fa4d5e5d3d8ada6f8842fb06cbc44",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant.js": "baa5e6f2fddad6eb17929e08ce9689a9508cf847f1ea05815e58e4fafb9c5e5a"
    },
    "outputs_raw": {
-    "settlements/mirabilis/build-manifest.json": "a348307e40a6ed54ab3b6a95201efd3d871275659fbe07bcaed54c15d9da54c5",
-    "settlements/mirabilis/dist/mirabilis.html": "607c5b919f4f9bc17ff63031ea6b2ca11fdd116ca85bdafbc8d236605bd1ac28",
+    "settlements/mirabilis/build-manifest.json": "6a6f4ee46ef4b3bd3d0285d8f1f9452b13bdfea40451c6db583c0917611ae71f",
+    "settlements/mirabilis/dist/mirabilis.html": "6ffee54755878920d4fa9004f5bc4cd8d9586ec3fdc023e35ed66b5c3ad100b8",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant-2.js": "81e0957b24714bd0e2bb9aba641ab91e329fa4d5e5d3d8ada6f8842fb06cbc44",
     "settlements/mirabilis/dist/mirabilis.tex.hayrant.js": "baa5e6f2fddad6eb17929e08ce9689a9508cf847f1ea05815e58e4fafb9c5e5a"
    }

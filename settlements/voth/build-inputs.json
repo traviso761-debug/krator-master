@@ -24,7 +24,7 @@
     "core/biome/36-core-walker.js": "84089426e2cc080bc64ce4b0d08210e56d98b2f6ce4e1822e2a70cd4f167544d",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -444,14 +444,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/voth/dist/voth-city.html": "21ba1806d7fa5906aee7bfbe055a92e13576a5e20428064ed8f28ec9ecc0f393",
+    "settlements/voth/dist/voth-city.html": "11789b40af34a6c9ee723ed9a994c69369e8f1567a95ea3ff51ac4ce4bffe216",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
-    "settlements/voth/dist/voth-site.html": "6abb4ab210fdd8f5674ca968db10e8e6461680fe6a3bbb7462469f75476a5529"
+    "settlements/voth/dist/voth-site.html": "81666eb7a6fab7d210a95916c6d4f0142627ba73e89307871d4681bf3e9ba1b0"
    },
    "outputs_raw": {
-    "settlements/voth/dist/voth-city.html": "21ba1806d7fa5906aee7bfbe055a92e13576a5e20428064ed8f28ec9ecc0f393",
+    "settlements/voth/dist/voth-city.html": "11789b40af34a6c9ee723ed9a994c69369e8f1567a95ea3ff51ac4ce4bffe216",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
-    "settlements/voth/dist/voth-site.html": "6abb4ab210fdd8f5674ca968db10e8e6461680fe6a3bbb7462469f75476a5529"
+    "settlements/voth/dist/voth-site.html": "81666eb7a6fab7d210a95916c6d4f0142627ba73e89307871d4681bf3e9ba1b0"
    }
   }
  }

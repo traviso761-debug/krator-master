@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -364,15 +364,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/iguana/build-manifest.json": "88a9e339e6b4dd56c4e0fdd6e423c7aa15b5036478366018ecbddc3e36298a27",
-    "settlements/iguana/dist/iguana.html": "826394d5d0f5f42c79edf362c679bbf4ccba632fa926ba1edc4f93fd2a20c980",
+    "settlements/iguana/build-manifest.json": "13f283d37dd9902afd44c864a425ee97470bcf38373668eb141a09d6e2fc571f",
+    "settlements/iguana/dist/iguana.html": "d105cefadef9653c1edf5ed4bc7e72972dd508c31882dc8b6a5744b45d250e70",
     "settlements/iguana/dist/iguana.tex.iguana.js": "40a8f7a55d3ad76e72b594877d170dc5dcedb84a3077100714279157451aa8da",
     "settlements/iguana/dist/iguana.tex.lizardmen-2.js": "d38407f29333504fc0465d5e5bde6cbab80a26b37f32d385604a4015e80c2053",
     "settlements/iguana/dist/iguana.tex.lizardmen.js": "d29d6ae0f4a33d0c15c1d680eebf685088e574c8be1c65a82d74356025d14f79"
    },
    "outputs_raw": {
-    "settlements/iguana/build-manifest.json": "88a9e339e6b4dd56c4e0fdd6e423c7aa15b5036478366018ecbddc3e36298a27",
-    "settlements/iguana/dist/iguana.html": "826394d5d0f5f42c79edf362c679bbf4ccba632fa926ba1edc4f93fd2a20c980",
+    "settlements/iguana/build-manifest.json": "13f283d37dd9902afd44c864a425ee97470bcf38373668eb141a09d6e2fc571f",
+    "settlements/iguana/dist/iguana.html": "d105cefadef9653c1edf5ed4bc7e72972dd508c31882dc8b6a5744b45d250e70",
     "settlements/iguana/dist/iguana.tex.iguana.js": "40a8f7a55d3ad76e72b594877d170dc5dcedb84a3077100714279157451aa8da",
     "settlements/iguana/dist/iguana.tex.lizardmen-2.js": "d38407f29333504fc0465d5e5bde6cbab80a26b37f32d385604a4015e80c2053",
     "settlements/iguana/dist/iguana.tex.lizardmen.js": "d29d6ae0f4a33d0c15c1d680eebf685088e574c8be1c65a82d74356025d14f79"

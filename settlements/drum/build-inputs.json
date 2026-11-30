@@ -32,7 +32,7 @@
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -278,13 +278,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/drum/build-manifest.json": "eb4676b07509382785bc6b88cd5b42c5e5e112b9eed46d52c30fc66c9c9a887a",
-    "settlements/drum/dist/drum.html": "bf782e528d5f1ebc22f963b532e0d962ad62ff44a27a743db0e5b00d3ba5a337",
+    "settlements/drum/build-manifest.json": "e2878f795d8bc82a6f4abd38ec1b45ac5d7b4ed2cd73b86467bf719fc8e9114b",
+    "settlements/drum/dist/drum.html": "3ad1fcfa1c25ce32064248107e5ddec849eda560c0d757d480adeea8111ae324",
     "settlements/drum/dist/drum.tex.ancients.js": "5dc465f2a9798eee50f21f506467fcd30a1fb61460e8b94301c7c86839f364d7"
    },
    "outputs_raw": {
-    "settlements/drum/build-manifest.json": "eb4676b07509382785bc6b88cd5b42c5e5e112b9eed46d52c30fc66c9c9a887a",
-    "settlements/drum/dist/drum.html": "bf782e528d5f1ebc22f963b532e0d962ad62ff44a27a743db0e5b00d3ba5a337",
+    "settlements/drum/build-manifest.json": "e2878f795d8bc82a6f4abd38ec1b45ac5d7b4ed2cd73b86467bf719fc8e9114b",
+    "settlements/drum/dist/drum.html": "3ad1fcfa1c25ce32064248107e5ddec849eda560c0d757d480adeea8111ae324",
     "settlements/drum/dist/drum.tex.ancients.js": "5dc465f2a9798eee50f21f506467fcd30a1fb61460e8b94301c7c86839f364d7"
    }
   }

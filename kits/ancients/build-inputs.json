@@ -9,7 +9,7 @@
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -507,10 +507,10 @@
     "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
-    "kits/catalog/krator-master-furniture-pylon.js": "e2d2858edc832109cfd68182d23a4c07f7fbc7df326a5a54c88954fede5ca1c2",
+    "kits/catalog/krator-master-furniture-pylon.js": "3bc197724b078bbd8a7cf0cd18978b0bfd340c3732806290e7bc8fca51389f48",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "c332a14bc8a793a05c22ae897e984dd57f5b8596768e22692d5abb35d8a6a843",
+    "kits/catalog/krator-master-furniture-xanadu.js": "bad67d659e47f503282a3ac9a5ffc48178bd5d9114fe3c51dc5f39c2c7cb603d",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
@@ -896,8 +896,8 @@
     "kits/ancients/build-manifest-alt-domestic.json": "dcad659e1b398576e60abccadcc197f3062729dee0cddb4ee95e2aa344eee466",
     "kits/ancients/build-manifest-alt-towers.json": "39ba1d85d60d468f5f406786f5f05e642370c5f6db10b90959127bf7f550399b",
     "kits/ancients/build-manifest-arcbeam.json": "82c8778ff5f5e5e8a35774d05456fcb21f052a4d9f2f20f7e3e4f27184b4899e",
-    "kits/ancients/build-manifest-arckibuz.json": "3dd9e06fe8deba2b1fff67fd539b2dde944fffc59990e92936e4219297852a68",
-    "kits/ancients/build-manifest-arcodiga.json": "e433e30da4923c569d7bc71e59dde8f5a18fc7d7574ea1b6f5aa678a19920e4c",
+    "kits/ancients/build-manifest-arckibuz.json": "44fcf554b115a941b5b817fc0e6010e8f17496a77d054dda65ccb5eba1fd221e",
+    "kits/ancients/build-manifest-arcodiga.json": "877899422cf37ae05d2809b3d233bb1752f1aa84d9c6096fa7e9de218442eb91",
     "kits/ancients/build-manifest-arcoindian.json": "c8e273543812f35b809b3b62eb9ced5ab9aeb67abdffa91e6bd5a45cbfd49204",
     "kits/ancients/build-manifest-arcoindian2.json": "fc929b98181818154e8028d3a11e3fd53844e619c35b71d925d66bafdda444cd",
     "kits/ancients/build-manifest-arcoindian3.json": "bea7b823c5831ab9b76f4b84672427b4792ca114221a04ed8f40b5cf0629eb4e",
@@ -916,7 +916,7 @@
     "kits/ancients/build-manifest-hexahedron.json": "c7eab36c6566eb6f3c4e017d1d128ad4763ba6090ab471975c337f27d7951afc",
     "kits/ancients/build-manifest-hill.json": "c696a7e0dc0e6badd5968e2249f1cd69e68ec2840ed70483d61bea58d55451d6",
     "kits/ancients/build-manifest-hosts.json": "0b2402fb58a07f8059f85522bef620c7c8c8a1d3e958adc5575419995b322aae",
-    "kits/ancients/build-manifest-interiors.json": "3c27d1d775c39533298f489141088ce1150bfa36937b6e1bbfed7db5cb48b35c",
+    "kits/ancients/build-manifest-interiors.json": "228b78326b2d07ea934e9d9f87be0e4958c1c75eb6578cd811be0151a3cc1f8c",
     "kits/ancients/build-manifest-iziz-style.json": "361b17bd475ac0a2cbe9d568959fbac84c2ee7fb42ad34c3d1f42fbe0684249f",
     "kits/ancients/build-manifest-iziz-variants.json": "9e89170668290a55a9739a7d5707cba188825cacf26dad0d5bef2ea43238b742",
     "kits/ancients/build-manifest-kept.json": "ece1ca90ba9699a5767747e1ab50f41f59ebd2682f9325afaa4af673d1314297",
@@ -939,11 +939,11 @@
     "kits/ancients/build-manifest-spaceport.json": "5bd5652f197336a536be229ce9bfb3351f0ba4f3c362e57b7a9caf50d54a6e92",
     "kits/ancients/build-manifest-span.json": "570550821f593bbe4012a2f4ba6836e96421aea541ee4f5d172c01d76219e654",
     "kits/ancients/build-manifest-spire.json": "7027f59c9b0c66ebaacbbe2bc2f5da9438fb1bfa84ac08e5c1f764ead83d14a4",
-    "kits/ancients/build-manifest-stonebow.json": "6e631692b9999b3b8b49a7a3ff83eef1e5c9a63667597c835f805052607aae9a",
+    "kits/ancients/build-manifest-stonebow.json": "2251195e8f4d57986d2609820e77e8da4a770611b331061203242b0e7b0defb5",
     "kits/ancients/build-manifest-strongbow-today.json": "a1eef828344edd2b7f659ce686c955555fcfffe05dac8a7b27a93fe81e4f41b7",
     "kits/ancients/build-manifest-strongbow.json": "597051649620b60205242e58c6a94dd046405b71822f31e1ec82fb28b7d0ecb4",
     "kits/ancients/build-manifest-tethis.json": "46bc410631408cc9c76378adb333167126c5f2bd19002026ebb3eb5920f761ee",
-    "kits/ancients/build-manifest-theodiga-today.json": "473f066faf2b14462b8f3f306ac0f7e74f6e087cda0be158ff2c77c8fa3260be",
+    "kits/ancients/build-manifest-theodiga-today.json": "5630ad646a16bd0e5ea8081f6d8baebf15170f1b8f3bfe9a92fe788a6bb848cd",
     "kits/ancients/build-manifest-theodiga.json": "0fe2b3ec9e3b5801accfa8023b16cdd019e0aadaf1dd485f895fff994b0e60e6",
     "kits/ancients/build-manifest-trigon.json": "7c570e04d729ba99203f1413f462d73f005566f8d3e24acb4bcaec109c89cddd",
     "kits/ancients/build-manifest-veladiga.json": "84f6f0be78203f46f87d5d107e08557900364f5bd7da68821d87ebd42c67313c",
@@ -960,8 +960,8 @@
     "kits/ancients/dist/ancients.tex.xanadu-2.js": "ef457fe4692c63c7240c1409295f4a954a938d1095b2f846749682974428cd9c",
     "kits/ancients/dist/ancients.tex.xanadu.js": "ceca87f6fdade8541fe55d719de4561ee613bb1a58fb6ca2585101f841f502ca",
     "kits/ancients/dist/arcbeam.html": "9361978a68dea379ee03178dc3c4216b8adcc6a08c59c8c155d3c778e6f9d7c9",
-    "kits/ancients/dist/arckibuz.html": "c7738105bb36fa58d65be0382e0dc1d9ab1c5ef555044308f755ecef1c9fe988",
-    "kits/ancients/dist/arcodiga.html": "3182d4f76e2caa90309e5d765d608a837d4d6125e8de4b4c45adba1ce3e85938",
+    "kits/ancients/dist/arckibuz.html": "814d540ecc0158363130ae0344dbe83d2d495e2f0e94b651118fb9f00185b00a",
+    "kits/ancients/dist/arcodiga.html": "5dad8b4c5a479d86e36662eaf7c2b6206a13be2b88ab78dab374be9b3b13f83c",
     "kits/ancients/dist/arcoindian.html": "a3a5ce03839c6f7bc1523052c5bd9dfec4a1c64542c0a18da5130199eddfb922",
     "kits/ancients/dist/arcoindian2.html": "0ba8d0cf1a746564e0f0868265ac4a30c3cd18edab5a51b62240ccda979fcbb9",
     "kits/ancients/dist/arcoindian3.html": "3a2425d0862f8c04d866aa663fb8f12ca36ff1dc96fbd18490de97cb8ec2bf82",
@@ -980,7 +980,7 @@
     "kits/ancients/dist/hexahedron.html": "a1ee9398a3708e8009590425a24e0db7553b446907b33c99c1207833ef1da828",
     "kits/ancients/dist/hill.html": "c45c87f59ddca5c991ea5584fd319db1cc776b6a2424dc923cbbab053c67834d",
     "kits/ancients/dist/hosts.html": "3c15e8d16c831ecbfce04b776a0045859e418858fda776f6a51f0a67d3244fc0",
-    "kits/ancients/dist/interiors.html": "3af2f81ea8e43d6c28e3ba927d3a3c4a544c44af927621eece8a6d8d6fc978e3",
+    "kits/ancients/dist/interiors.html": "e16d1f206258d7a20d9038e780619915214a4377831861ea7556d7c6b8b9e669",
     "kits/ancients/dist/iziz-style.html": "21464832066e7e31bf17e39b2b7f55b4e854dfc90f7676e4e29f6108ef38f6d6",
     "kits/ancients/dist/iziz-variants.html": "a7669b4f1e6f48cb8d369e7145530825e27333249ea749571e106229e8614798",
     "kits/ancients/dist/kept.html": "e1cb1117f29997f7451b5703f0ac022bbcc4ae03e1958ef6c92ef9e68677db10",
@@ -1002,11 +1002,11 @@
     "kits/ancients/dist/spaceport.html": "a8fd4a18e7393ed1d8dd6188415affbf52e42389a1bdd3c48c432410b0798ad1",
     "kits/ancients/dist/span.html": "ca5ad91727a8dfbd4e4737c2b8205dd7db31caeb127dc4febf15fd380fa9d032",
     "kits/ancients/dist/spire.html": "d90e6f8e12cac3d33cb5060f0028731bb2a35df82eef8dd2db46faf8c3d5b98d",
-    "kits/ancients/dist/stonebow.html": "4e6aabb4bcb9b3cf809c72e5b36b9c7b38aa88a534f199ea2d7d19e804a312dd",
+    "kits/ancients/dist/stonebow.html": "f6935f4bd2967cb6254adc20217311fc6e69a2e8183b8b4af8dcef92e0b98a78",
     "kits/ancients/dist/strongbow-today.html": "872508d3e57085f952e5157bd2d2b3ede7847333108fda9eede00072fbab2144",
     "kits/ancients/dist/strongbow.html": "159fc41e4f433eddc02aa5fa9272b5a4bd8b48c6c3e7f06ad7cba5957e2f4342",
     "kits/ancients/dist/tethis.html": "35af347843c34942bda7c734ae502b38e71aea95b62399c3ff741a0158686248",
-    "kits/ancients/dist/theodiga-today.html": "e998930f877a720c74f9692ba4995bd1819f220e7f1b9096503425d22a11a82d",
+    "kits/ancients/dist/theodiga-today.html": "e4fc90ee99b1afd3c8d3094f1973fae821659e55c3c37643c531c6d7b0008e51",
     "kits/ancients/dist/theodiga.html": "428e557d492b782526e4fcd2f6e098555198b45ae79ef1a04ea1bfc9f6322bbe",
     "kits/ancients/dist/trigon.html": "77049693c010b769ff34411c65924f3fd8184ae1f331db8ae8feb87f9056443c",
     "kits/ancients/dist/veladiga.html": "eb9324d3c2284365dece4ebc3b73efca5dcd031d4aa4cf928665fbba4e011486",
@@ -1020,8 +1020,8 @@
     "kits/ancients/build-manifest-alt-domestic.json": "72d0424feef82d705d11970feeffd848bc64b65cb745f96805b04edc48196e5c",
     "kits/ancients/build-manifest-alt-towers.json": "7c6fa65d085134599f007855737c90cc04f81ebfb4bf3bce5d180c3969698da2",
     "kits/ancients/build-manifest-arcbeam.json": "d166ccddfdccea8d504714b84bdd59c2bf00ef6090a9b5864ba8919902d16f54",
-    "kits/ancients/build-manifest-arckibuz.json": "ab3ad8a207f4c09817d6b54dcb5519f188355a66213b5d1c7b5441de40a79f9e",
-    "kits/ancients/build-manifest-arcodiga.json": "3e973da902b382315b10e232fd7f427836fa850ac0c4de9831246690945196fe",
+    "kits/ancients/build-manifest-arckibuz.json": "5d377ba0f5c55bf80d8ff0ecf963a24a2f0fd3b31f49c01f3f0ed682777a8795",
+    "kits/ancients/build-manifest-arcodiga.json": "295a6c453052c6c218c0ae1cea33260020a9fa6d64e5faf4203672e593ac4cd1",
     "kits/ancients/build-manifest-arcoindian.json": "85a76028d3963cc94b6a8113287a058cf45593c4ea5f8e1fb25db877e0edf87b",
     "kits/ancients/build-manifest-arcoindian2.json": "770a82b71d7de30847aa06260c8b2781ccf1af2207f7b15c948ac14d71ec6765",
     "kits/ancients/build-manifest-arcoindian3.json": "2e60fa1ed14d5012b90c0c82cab7a906adbebf54b2a52137f10eea0b4ccd6dcb",
@@ -1040,7 +1040,7 @@
     "kits/ancients/build-manifest-hexahedron.json": "eb3a5c8ae11188839fea6b8fd3c794745553d337c80ab0398eae91940dd816f4",
     "kits/ancients/build-manifest-hill.json": "047b7bff7a726d606b66308aefd5e20ea51e1ecda0318d6c00dd3851dab2c37f",
     "kits/ancients/build-manifest-hosts.json": "bea39118334299927d3d556673744ca56897581e36ba9732445c8aeaaed0c8c7",
-    "kits/ancients/build-manifest-interiors.json": "58ea63d6e224ac9fbc1e856cdbd278d8a783e9b18db8c4e279909934c5afb461",
+    "kits/ancients/build-manifest-interiors.json": "cb60d14583c6f6281134ef32216b74f5b5a2f17a2132567b17927bd08c8c152d",
     "kits/ancients/build-manifest-iziz-style.json": "f7feecaaef67931bb28bafa5432dd26c69bf7118bee914e8e5eed7bb35eb3501",
     "kits/ancients/build-manifest-iziz-variants.json": "1525446688069ea3633898a6000632044fb11a32640a27fde1da566b4a490bac",
     "kits/ancients/build-manifest-kept.json": "c1669aca9c436fc05833ad9fe066f0e891f3bc963ee0721c9112b72c80bbd59b",
@@ -1063,11 +1063,11 @@
     "kits/ancients/build-manifest-spaceport.json": "9399b61e1df011c72649506551ab995af89dbd713e9f881df44cf1e2e4911d17",
     "kits/ancients/build-manifest-span.json": "4dd29f8c2e5f31c5f71ab51c174d2faae7fefef91da0a81370797b61a792a4e2",
     "kits/ancients/build-manifest-spire.json": "626a659ed46a51577ba5e64379caeda064991122e8b87d6ea91b283e5f1494b0",
-    "kits/ancients/build-manifest-stonebow.json": "c7d16f50e6aa24d0a6ea9d08640cf4ab2eec707f598863ef50b743ecf462fca7",
+    "kits/ancients/build-manifest-stonebow.json": "056f06b2103271f8fa20f090ce6bd0402c0df692e0688b86528788f98372f910",
     "kits/ancients/build-manifest-strongbow-today.json": "223b5acfd32b1cc27bd2467dd22041f6bc493256ee00f07f68059ba0dcb9e6c7",
     "kits/ancients/build-manifest-strongbow.json": "b4b8a523d4b337d17dbbe604e4d26d16d9cb4117eaa8788c3f04254ff2a5e2be",
     "kits/ancients/build-manifest-tethis.json": "e28ac390bb39164463640917d7fdeb4de4ec330ac18527111f45c4403199bdc7",
-    "kits/ancients/build-manifest-theodiga-today.json": "bcabe7cbb82db3dde7b4e7a85deed1b1f654e0cba3ffb3de573fccf981d4d502",
+    "kits/ancients/build-manifest-theodiga-today.json": "adb2574a8c2128a1390917c7b0a8dfa959359342472a7b26e1a01f753afde044",
     "kits/ancients/build-manifest-theodiga.json": "fe848bd627c39d961313510d28be7380b8cf3a1d22f050af0140e2f2c10d8068",
     "kits/ancients/build-manifest-trigon.json": "e8597dfe47a0763463025adf17c376ac6f5191245dc579713f06d2303beb5ae7",
     "kits/ancients/build-manifest-veladiga.json": "299cb4b9cd3d7f35af9f48ec46ebd9753f69d00e94e1e73ace6b0452e7b11e51",
@@ -1084,8 +1084,8 @@
     "kits/ancients/dist/ancients.tex.xanadu-2.js": "ef457fe4692c63c7240c1409295f4a954a938d1095b2f846749682974428cd9c",
     "kits/ancients/dist/ancients.tex.xanadu.js": "ceca87f6fdade8541fe55d719de4561ee613bb1a58fb6ca2585101f841f502ca",
     "kits/ancients/dist/arcbeam.html": "9361978a68dea379ee03178dc3c4216b8adcc6a08c59c8c155d3c778e6f9d7c9",
-    "kits/ancients/dist/arckibuz.html": "c7738105bb36fa58d65be0382e0dc1d9ab1c5ef555044308f755ecef1c9fe988",
-    "kits/ancients/dist/arcodiga.html": "3182d4f76e2caa90309e5d765d608a837d4d6125e8de4b4c45adba1ce3e85938",
+    "kits/ancients/dist/arckibuz.html": "814d540ecc0158363130ae0344dbe83d2d495e2f0e94b651118fb9f00185b00a",
+    "kits/ancients/dist/arcodiga.html": "5dad8b4c5a479d86e36662eaf7c2b6206a13be2b88ab78dab374be9b3b13f83c",
     "kits/ancients/dist/arcoindian.html": "a3a5ce03839c6f7bc1523052c5bd9dfec4a1c64542c0a18da5130199eddfb922",
     "kits/ancients/dist/arcoindian2.html": "0ba8d0cf1a746564e0f0868265ac4a30c3cd18edab5a51b62240ccda979fcbb9",
     "kits/ancients/dist/arcoindian3.html": "3a2425d0862f8c04d866aa663fb8f12ca36ff1dc96fbd18490de97cb8ec2bf82",
@@ -1104,7 +1104,7 @@
     "kits/ancients/dist/hexahedron.html": "a1ee9398a3708e8009590425a24e0db7553b446907b33c99c1207833ef1da828",
     "kits/ancients/dist/hill.html": "c45c87f59ddca5c991ea5584fd319db1cc776b6a2424dc923cbbab053c67834d",
     "kits/ancients/dist/hosts.html": "3c15e8d16c831ecbfce04b776a0045859e418858fda776f6a51f0a67d3244fc0",
-    "kits/ancients/dist/interiors.html": "3af2f81ea8e43d6c28e3ba927d3a3c4a544c44af927621eece8a6d8d6fc978e3",
+    "kits/ancients/dist/interiors.html": "e16d1f206258d7a20d9038e780619915214a4377831861ea7556d7c6b8b9e669",
     "kits/ancients/dist/iziz-style.html": "21464832066e7e31bf17e39b2b7f55b4e854dfc90f7676e4e29f6108ef38f6d6",
     "kits/ancients/dist/iziz-variants.html": "a7669b4f1e6f48cb8d369e7145530825e27333249ea749571e106229e8614798",
     "kits/ancients/dist/kept.html": "e1cb1117f29997f7451b5703f0ac022bbcc4ae03e1958ef6c92ef9e68677db10",
@@ -1126,11 +1126,11 @@
     "kits/ancients/dist/spaceport.html": "a8fd4a18e7393ed1d8dd6188415affbf52e42389a1bdd3c48c432410b0798ad1",
     "kits/ancients/dist/span.html": "ca5ad91727a8dfbd4e4737c2b8205dd7db31caeb127dc4febf15fd380fa9d032",
     "kits/ancients/dist/spire.html": "d90e6f8e12cac3d33cb5060f0028731bb2a35df82eef8dd2db46faf8c3d5b98d",
-    "kits/ancients/dist/stonebow.html": "4e6aabb4bcb9b3cf809c72e5b36b9c7b38aa88a534f199ea2d7d19e804a312dd",
+    "kits/ancients/dist/stonebow.html": "f6935f4bd2967cb6254adc20217311fc6e69a2e8183b8b4af8dcef92e0b98a78",
     "kits/ancients/dist/strongbow-today.html": "872508d3e57085f952e5157bd2d2b3ede7847333108fda9eede00072fbab2144",
     "kits/ancients/dist/strongbow.html": "159fc41e4f433eddc02aa5fa9272b5a4bd8b48c6c3e7f06ad7cba5957e2f4342",
     "kits/ancients/dist/tethis.html": "35af347843c34942bda7c734ae502b38e71aea95b62399c3ff741a0158686248",
-    "kits/ancients/dist/theodiga-today.html": "e998930f877a720c74f9692ba4995bd1819f220e7f1b9096503425d22a11a82d",
+    "kits/ancients/dist/theodiga-today.html": "e4fc90ee99b1afd3c8d3094f1973fae821659e55c3c37643c531c6d7b0008e51",
     "kits/ancients/dist/theodiga.html": "428e557d492b782526e4fcd2f6e098555198b45ae79ef1a04ea1bfc9f6322bbe",
     "kits/ancients/dist/trigon.html": "77049693c010b769ff34411c65924f3fd8184ae1f331db8ae8feb87f9056443c",
     "kits/ancients/dist/veladiga.html": "eb9324d3c2284365dece4ebc3b73efca5dcd031d4aa4cf928665fbba4e011486",
@@ -1142,12 +1142,13 @@
   },
   "build.py --target arckibuz": {
    "inputs": {
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -1180,6 +1181,7 @@
     "core/water/22-core-water-flow.js": "1edbe647477b4cb0836b57dec39e1b8891cb20b190a6972f7ae29f2efd5a19c2",
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
+    "kits/ancients-interiors/kit_bundle.py": "19b56aadbfe51408c26a2b9f9c9e05d87fcf95230eae281390d5c24ced43bcdd",
     "kits/ancients-interiors/src/10-ai-core.js": "2519e6621613167d6fb83ecfbffb8ed6f2488586848124210ff423c35c672b60",
     "kits/ancients-interiors/src/20-ai-dress.js": "c75e021e10465e5ee7f962c0c720a7646314cb58cae582e035e2f7569e0635c7",
     "kits/ancients-interiors/src/30-ai-recipes.js": "d8c55b1f00ede36393bdbedb219310496aa6c75adb6eac75a16da262e71eb4c3",
@@ -1553,21 +1555,23 @@
     "kits/ancients/tex/whiteWorn.albedo.webp": "4db9cf78c28a472cb2ceb844ab8f5e3c863d0b1890e0f3698267a4d8fb1ff725",
     "kits/ancients/tex/whiteWorn.normal.webp": "6ecfa7ca0abf0adad1ad60dd5c21f15b887262643b000021d6dab37993d2b141",
     "kits/ancients/tex/whiteWorn.rough.webp": "1edab8491d7bb602ec78b43d1568da5923b08354b0790184767d6c005b2722e8",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-eastabyss.js": "c954ea72a5a724eda8543e81d2d49a6aed07bbc58e3e4ee7953c187e7a1fa5f1",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "99d4c2fe482800faefb309920d6e10dcf00e7d6f1f8936a203b2d871e2f1dd6e",
+    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
-    "kits/catalog/krator-master-furniture-pylon.js": "d0fee0b76ca3e1d29c9298d957b609fc2cbc443b0e45d812223ed9e9f71b48aa",
+    "kits/catalog/krator-master-furniture-pylon.js": "3bc197724b078bbd8a7cf0cd18978b0bfd340c3732806290e7bc8fca51389f48",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "526e8278c59e3730e8e7f71656fb2aede141470affbb81c2420676e6e7b38845",
+    "kits/catalog/krator-master-furniture-xanadu.js": "bad67d659e47f503282a3ac9a5ffc48178bd5d9114fe3c51dc5f39c2c7cb603d",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
+    "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/noahs-regret.js": "8a03f4ee8cc7705cde0b04aa330fd21ebe5d64992dd3efea3e2477953ae68b62",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "1993bfbcf3e14c59003c3ec58af0ad8dc8e9304cca67d83fac842684c08616cb",
+    "kits/interiors/src/30-programs.js": "5243d65f9c229fac2d63c38f4d18216695c9c0792cebeaa57b9b8aaaf0296463",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -1576,7 +1580,10 @@
     "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "core/lod": "ce04505dcf0d6e6739a489ddb83f6692b9c08a79cfbe7ef33f6cf4585055624a",
@@ -1667,30 +1674,31 @@
     "kits/ancients/targets/wing": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/worn": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/yuni-variants": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
-    "kits/catalog": "3c41c7578f03b383b178013c70e92f01f37b79aeb4d79a598ce233156958a61d",
-    "kits/interiors/sets": "81a479e027e6891c729045bf79dfe14b11a5cfa1880e54e9d50d68b0655257c5",
+    "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
+    "kits/interiors/sets": "3277dba49aa48b6b7ba4b61609e308f5113a4318c8c773f12b9d64cbacd096da",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancients/build-manifest-arckibuz.json": "322c24861811a11632129ccf97d5ccd85383f32c1a55ec4c9d7917a78ef74aea",
+    "kits/ancients/build-manifest-arckibuz.json": "44fcf554b115a941b5b817fc0e6010e8f17496a77d054dda65ccb5eba1fd221e",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arckibuz.html": "37f20f960e48eede5c50e69a28a9546fe2090984647bd30f4cc221e9c38f723f"
+    "kits/ancients/dist/arckibuz.html": "814d540ecc0158363130ae0344dbe83d2d495e2f0e94b651118fb9f00185b00a"
    },
    "outputs_raw": {
-    "kits/ancients/build-manifest-arckibuz.json": "322c24861811a11632129ccf97d5ccd85383f32c1a55ec4c9d7917a78ef74aea",
+    "kits/ancients/build-manifest-arckibuz.json": "5d377ba0f5c55bf80d8ff0ecf963a24a2f0fd3b31f49c01f3f0ed682777a8795",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arckibuz.html": "37f20f960e48eede5c50e69a28a9546fe2090984647bd30f4cc221e9c38f723f"
+    "kits/ancients/dist/arckibuz.html": "814d540ecc0158363130ae0344dbe83d2d495e2f0e94b651118fb9f00185b00a"
    }
   },
   "build.py --target arcodiga": {
    "inputs": {
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -1723,6 +1731,7 @@
     "core/water/22-core-water-flow.js": "1edbe647477b4cb0836b57dec39e1b8891cb20b190a6972f7ae29f2efd5a19c2",
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
+    "kits/ancients-interiors/kit_bundle.py": "19b56aadbfe51408c26a2b9f9c9e05d87fcf95230eae281390d5c24ced43bcdd",
     "kits/ancients-interiors/src/10-ai-core.js": "2519e6621613167d6fb83ecfbffb8ed6f2488586848124210ff423c35c672b60",
     "kits/ancients-interiors/src/20-ai-dress.js": "c75e021e10465e5ee7f962c0c720a7646314cb58cae582e035e2f7569e0635c7",
     "kits/ancients-interiors/src/30-ai-recipes.js": "d8c55b1f00ede36393bdbedb219310496aa6c75adb6eac75a16da262e71eb4c3",
@@ -2096,21 +2105,23 @@
     "kits/ancients/tex/whiteWorn.albedo.webp": "4db9cf78c28a472cb2ceb844ab8f5e3c863d0b1890e0f3698267a4d8fb1ff725",
     "kits/ancients/tex/whiteWorn.normal.webp": "6ecfa7ca0abf0adad1ad60dd5c21f15b887262643b000021d6dab37993d2b141",
     "kits/ancients/tex/whiteWorn.rough.webp": "1edab8491d7bb602ec78b43d1568da5923b08354b0790184767d6c005b2722e8",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-eternian.js": "bbbea71651baf5596b2d3ab3206e4d39383779ee44fc8de53755d7246473df07",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-iziz.js": "99d4c2fe482800faefb309920d6e10dcf00e7d6f1f8936a203b2d871e2f1dd6e",
+    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
-    "kits/catalog/krator-master-furniture-pylon.js": "d0fee0b76ca3e1d29c9298d957b609fc2cbc443b0e45d812223ed9e9f71b48aa",
+    "kits/catalog/krator-master-furniture-pylon.js": "3bc197724b078bbd8a7cf0cd18978b0bfd340c3732806290e7bc8fca51389f48",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "526e8278c59e3730e8e7f71656fb2aede141470affbb81c2420676e6e7b38845",
+    "kits/catalog/krator-master-furniture-xanadu.js": "bad67d659e47f503282a3ac9a5ffc48178bd5d9114fe3c51dc5f39c2c7cb603d",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
+    "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/noahs-regret.js": "8a03f4ee8cc7705cde0b04aa330fd21ebe5d64992dd3efea3e2477953ae68b62",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "1993bfbcf3e14c59003c3ec58af0ad8dc8e9304cca67d83fac842684c08616cb",
+    "kits/interiors/src/30-programs.js": "5243d65f9c229fac2d63c38f4d18216695c9c0792cebeaa57b9b8aaaf0296463",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -2119,7 +2130,10 @@
     "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "core/lod": "ce04505dcf0d6e6739a489ddb83f6692b9c08a79cfbe7ef33f6cf4585055624a",
@@ -2210,25 +2224,25 @@
     "kits/ancients/targets/wing": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/worn": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/yuni-variants": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
-    "kits/catalog": "3c41c7578f03b383b178013c70e92f01f37b79aeb4d79a598ce233156958a61d",
-    "kits/interiors/sets": "81a479e027e6891c729045bf79dfe14b11a5cfa1880e54e9d50d68b0655257c5",
+    "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
+    "kits/interiors/sets": "3277dba49aa48b6b7ba4b61609e308f5113a4318c8c773f12b9d64cbacd096da",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancients/build-manifest-arcodiga.json": "fb2e912fd53078cc6f2746368e08dedc64fee68aab40742bc64ed73c7b64d420",
+    "kits/ancients/build-manifest-arcodiga.json": "877899422cf37ae05d2809b3d233bb1752f1aa84d9c6096fa7e9de218442eb91",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arcodiga.html": "4bff7919a40a6ca832801faa3c622e65fe8bc094ea0e65ceb7d60274bdbf9d22"
+    "kits/ancients/dist/arcodiga.html": "5dad8b4c5a479d86e36662eaf7c2b6206a13be2b88ab78dab374be9b3b13f83c"
    },
    "outputs_raw": {
-    "kits/ancients/build-manifest-arcodiga.json": "fb2e912fd53078cc6f2746368e08dedc64fee68aab40742bc64ed73c7b64d420",
+    "kits/ancients/build-manifest-arcodiga.json": "295a6c453052c6c218c0ae1cea33260020a9fa6d64e5faf4203672e593ac4cd1",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arcodiga.html": "4bff7919a40a6ca832801faa3c622e65fe8bc094ea0e65ceb7d60274bdbf9d22"
+    "kits/ancients/dist/arcodiga.html": "5dad8b4c5a479d86e36662eaf7c2b6206a13be2b88ab78dab374be9b3b13f83c"
    }
   },
   "build.py --target arcoindian3": {
    "inputs": {
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
@@ -2619,7 +2633,10 @@
     "kits/ancients/tex/whiteWorn.albedo.webp": "4db9cf78c28a472cb2ceb844ab8f5e3c863d0b1890e0f3698267a4d8fb1ff725",
     "kits/ancients/tex/whiteWorn.normal.webp": "6ecfa7ca0abf0adad1ad60dd5c21f15b887262643b000021d6dab37993d2b141",
     "kits/ancients/tex/whiteWorn.rough.webp": "1edab8491d7bb602ec78b43d1568da5923b08354b0790184767d6c005b2722e8",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "core/lod": "ce04505dcf0d6e6739a489ddb83f6692b9c08a79cfbe7ef33f6cf4585055624a",
@@ -2712,19 +2729,19 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancients/build-manifest-arcoindian3.json": "75c10224f9d98198fdf740417a793262c9c3d727dd544e854e7f8cf409d45eef",
+    "kits/ancients/build-manifest-arcoindian3.json": "bea7b823c5831ab9b76f4b84672427b4792ca114221a04ed8f40b5cf0629eb4e",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arcoindian3.html": "dd1198c9f7ac1c97f7568b3d726275c2116c8da17efb3ca0ebbf1837e21055c4"
+    "kits/ancients/dist/arcoindian3.html": "3a2425d0862f8c04d866aa663fb8f12ca36ff1dc96fbd18490de97cb8ec2bf82"
    },
    "outputs_raw": {
-    "kits/ancients/build-manifest-arcoindian3.json": "75c10224f9d98198fdf740417a793262c9c3d727dd544e854e7f8cf409d45eef",
+    "kits/ancients/build-manifest-arcoindian3.json": "2e60fa1ed14d5012b90c0c82cab7a906adbebf54b2a52137f10eea0b4ccd6dcb",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arcoindian3.html": "dd1198c9f7ac1c97f7568b3d726275c2116c8da17efb3ca0ebbf1837e21055c4"
+    "kits/ancients/dist/arcoindian3.html": "3a2425d0862f8c04d866aa663fb8f12ca36ff1dc96fbd18490de97cb8ec2bf82"
    }
   },
   "build.py --target slice": {
    "inputs": {
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
@@ -3115,7 +3132,10 @@
     "kits/ancients/tex/whiteWorn.albedo.webp": "4db9cf78c28a472cb2ceb844ab8f5e3c863d0b1890e0f3698267a4d8fb1ff725",
     "kits/ancients/tex/whiteWorn.normal.webp": "6ecfa7ca0abf0adad1ad60dd5c21f15b887262643b000021d6dab37993d2b141",
     "kits/ancients/tex/whiteWorn.rough.webp": "1edab8491d7bb602ec78b43d1568da5923b08354b0790184767d6c005b2722e8",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "core/lod": "ce04505dcf0d6e6739a489ddb83f6692b9c08a79cfbe7ef33f6cf4585055624a",
@@ -3208,24 +3228,25 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancients/build-manifest-slice.json": "fb179faf8ae66d4eb31a3a199675bd06b6c807e0b9e0639784ea3c9837610bf1",
+    "kits/ancients/build-manifest-slice.json": "38ee8a4dc451bad3fb9eac7572fd818122ba24cbf7c1d89e72be827b7829fe88",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/slice.html": "d175e135e845df42e7715c2be1bb52c216b713196a5ad936dad4d553d4f89e00"
+    "kits/ancients/dist/slice.html": "644d3ffb420c764de56efd705c0af4e01825c7a5e70e641ef8e3426ed436aba5"
    },
    "outputs_raw": {
-    "kits/ancients/build-manifest-slice.json": "fb179faf8ae66d4eb31a3a199675bd06b6c807e0b9e0639784ea3c9837610bf1",
+    "kits/ancients/build-manifest-slice.json": "2d3fb1ceda8207bad44d3bda7e795434a7ccfb64de65ab926ce15349c4019e24",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/slice.html": "d175e135e845df42e7715c2be1bb52c216b713196a5ad936dad4d553d4f89e00"
+    "kits/ancients/dist/slice.html": "644d3ffb420c764de56efd705c0af4e01825c7a5e70e641ef8e3426ed436aba5"
    }
   },
   "build.py --target stonebow": {
    "inputs": {
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "03254b2efa2343736c10c2574d3764dd3e1e27316727319512e8a1718d644f29",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -3259,6 +3280,7 @@
     "core/water/22-core-water-flow.js": "1edbe647477b4cb0836b57dec39e1b8891cb20b190a6972f7ae29f2efd5a19c2",
     "core/water/50-core-water-draw.js": "4ed05f61f1a9ce4e8ecc28553ce46eeac5b893fd9ac69e401a1cf50321560279",
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
+    "kits/ancients-interiors/kit_bundle.py": "19b56aadbfe51408c26a2b9f9c9e05d87fcf95230eae281390d5c24ced43bcdd",
     "kits/ancients-interiors/src/10-ai-core.js": "2519e6621613167d6fb83ecfbffb8ed6f2488586848124210ff423c35c672b60",
     "kits/ancients-interiors/src/20-ai-dress.js": "c75e021e10465e5ee7f962c0c720a7646314cb58cae582e035e2f7569e0635c7",
     "kits/ancients-interiors/src/30-ai-recipes.js": "d8c55b1f00ede36393bdbedb219310496aa6c75adb6eac75a16da262e71eb4c3",
@@ -3630,16 +3652,18 @@
     "kits/ancients/tex/whiteWorn.albedo.webp": "4db9cf78c28a472cb2ceb844ab8f5e3c863d0b1890e0f3698267a4d8fb1ff725",
     "kits/ancients/tex/whiteWorn.normal.webp": "6ecfa7ca0abf0adad1ad60dd5c21f15b887262643b000021d6dab37993d2b141",
     "kits/ancients/tex/whiteWorn.rough.webp": "1edab8491d7bb602ec78b43d1568da5923b08354b0790184767d6c005b2722e8",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
+    "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/noahs-regret.js": "8a03f4ee8cc7705cde0b04aa330fd21ebe5d64992dd3efea3e2477953ae68b62",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "1993bfbcf3e14c59003c3ec58af0ad8dc8e9304cca67d83fac842684c08616cb",
+    "kits/interiors/src/30-programs.js": "5243d65f9c229fac2d63c38f4d18216695c9c0792cebeaa57b9b8aaaf0296463",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
     "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
@@ -3648,7 +3672,10 @@
     "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "core/lod": "ce04505dcf0d6e6739a489ddb83f6692b9c08a79cfbe7ef33f6cf4585055624a",
@@ -3739,25 +3766,25 @@
     "kits/ancients/targets/wing": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/worn": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/yuni-variants": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
-    "kits/catalog": "3c41c7578f03b383b178013c70e92f01f37b79aeb4d79a598ce233156958a61d",
-    "kits/interiors/sets": "81a479e027e6891c729045bf79dfe14b11a5cfa1880e54e9d50d68b0655257c5",
+    "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
+    "kits/interiors/sets": "3277dba49aa48b6b7ba4b61609e308f5113a4318c8c773f12b9d64cbacd096da",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancients/build-manifest-stonebow.json": "32c3d43bbbf41b553eca06b9d622badb18eda1bd9bdbb7285cf5b34df9d7feb1",
+    "kits/ancients/build-manifest-stonebow.json": "2251195e8f4d57986d2609820e77e8da4a770611b331061203242b0e7b0defb5",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/stonebow.html": "01c074ebcf74aa4e6649c3485a286ac424c21c6a8044a41c757bf5023f1c1071"
+    "kits/ancients/dist/stonebow.html": "f6935f4bd2967cb6254adc20217311fc6e69a2e8183b8b4af8dcef92e0b98a78"
    },
    "outputs_raw": {
-    "kits/ancients/build-manifest-stonebow.json": "32c3d43bbbf41b553eca06b9d622badb18eda1bd9bdbb7285cf5b34df9d7feb1",
+    "kits/ancients/build-manifest-stonebow.json": "056f06b2103271f8fa20f090ce6bd0402c0df692e0688b86528788f98372f910",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/stonebow.html": "01c074ebcf74aa4e6649c3485a286ac424c21c6a8044a41c757bf5023f1c1071"
+    "kits/ancients/dist/stonebow.html": "f6935f4bd2967cb6254adc20217311fc6e69a2e8183b8b4af8dcef92e0b98a78"
    }
   },
   "build.py --target tethis": {
    "inputs": {
-    "core/atmos/89-atmos-0-core.js": "d7207293ab01d6a6e3cf3440fd6f83febaddabff7f0e753c10284fa11ec881be",
+    "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
@@ -4151,7 +4178,10 @@
     "kits/ancients/tex/whiteWorn.albedo.webp": "4db9cf78c28a472cb2ceb844ab8f5e3c863d0b1890e0f3698267a4d8fb1ff725",
     "kits/ancients/tex/whiteWorn.normal.webp": "6ecfa7ca0abf0adad1ad60dd5c21f15b887262643b000021d6dab37993d2b141",
     "kits/ancients/tex/whiteWorn.rough.webp": "1edab8491d7bb602ec78b43d1568da5923b08354b0790184767d6c005b2722e8",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "core/lod": "ce04505dcf0d6e6739a489ddb83f6692b9c08a79cfbe7ef33f6cf4585055624a",
@@ -4244,14 +4274,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancients/build-manifest-tethis.json": "f8c6e0b6acdcbcb0f394d50a1afca3801287179e9fdf4598811bff0053d65fec",
+    "kits/ancients/build-manifest-tethis.json": "46bc410631408cc9c76378adb333167126c5f2bd19002026ebb3eb5920f761ee",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/tethis.html": "4c304ccd0219e4a5a0325c99c487e56cd99bd4e7406f1dbb2a39dfe9a5e33060"
+    "kits/ancients/dist/tethis.html": "35af347843c34942bda7c734ae502b38e71aea95b62399c3ff741a0158686248"
    },
    "outputs_raw": {
-    "kits/ancients/build-manifest-tethis.json": "f8c6e0b6acdcbcb0f394d50a1afca3801287179e9fdf4598811bff0053d65fec",
+    "kits/ancients/build-manifest-tethis.json": "e28ac390bb39164463640917d7fdeb4de4ec330ac18527111f45c4403199bdc7",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/tethis.html": "4c304ccd0219e4a5a0325c99c487e56cd99bd4e7406f1dbb2a39dfe9a5e33060"
+    "kits/ancients/dist/tethis.html": "35af347843c34942bda7c734ae502b38e71aea95b62399c3ff741a0158686248"
    }
   }
  }

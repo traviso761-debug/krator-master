@@ -173,7 +173,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
@@ -471,7 +471,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ancientsvalley/dist/ancientsvalley.html": "939c0e0c26c5c6e1839dd9ca684186062fecea2a2f8ea04ecfd164932fa71d6c",
+    "biomes/ancientsvalley/dist/ancientsvalley.html": "e25b55a3c4b81937963579e1bda257e442bb6ed4224e9ee7f2a788c846278ef1",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "07a4a67e31ae10890fbc337f0d7f866c6852b9c0a82961d8214dc94e53f8cc73",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",
@@ -480,7 +480,7 @@
     "biomes/ancientsvalley/dist/ancientsvalley.tex.swlowlands.js": "7a3a86c197197df1099911a7ca138f4f5b077c48fe2fad5d8fe9ee804b4f4400"
    },
    "outputs_raw": {
-    "biomes/ancientsvalley/dist/ancientsvalley.html": "939c0e0c26c5c6e1839dd9ca684186062fecea2a2f8ea04ecfd164932fa71d6c",
+    "biomes/ancientsvalley/dist/ancientsvalley.html": "e25b55a3c4b81937963579e1bda257e442bb6ed4224e9ee7f2a788c846278ef1",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "07a4a67e31ae10890fbc337f0d7f866c6852b9c0a82961d8214dc94e53f8cc73",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",
@@ -665,7 +665,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
@@ -964,7 +964,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ancientsvalley/dist/ancientsvalley-stilled.html": "d534efc610842ae51a6f756377a6650ab366d7964e8da276c61ef3dfc9699560",
+    "biomes/ancientsvalley/dist/ancientsvalley-stilled.html": "af907a7b055e1c275b63c388e9068e296b8543feb21c6d265393ac074569271b",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "07a4a67e31ae10890fbc337f0d7f866c6852b9c0a82961d8214dc94e53f8cc73",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",
@@ -973,7 +973,7 @@
     "biomes/ancientsvalley/dist/ancientsvalley.tex.swlowlands.js": "7a3a86c197197df1099911a7ca138f4f5b077c48fe2fad5d8fe9ee804b4f4400"
    },
    "outputs_raw": {
-    "biomes/ancientsvalley/dist/ancientsvalley-stilled.html": "d534efc610842ae51a6f756377a6650ab366d7964e8da276c61ef3dfc9699560",
+    "biomes/ancientsvalley/dist/ancientsvalley-stilled.html": "af907a7b055e1c275b63c388e9068e296b8543feb21c6d265393ac074569271b",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "07a4a67e31ae10890fbc337f0d7f866c6852b9c0a82961d8214dc94e53f8cc73",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",
@@ -1158,7 +1158,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
@@ -1514,7 +1514,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "766ac228292da32154ca78d66c9614cbd060214a1571997ce291ab2534fac86a",
+    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "0da3997868a60bffd293af1a0b270edbeb21776a40218084f2b0b6bec30aa3a5",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "07a4a67e31ae10890fbc337f0d7f866c6852b9c0a82961d8214dc94e53f8cc73",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",
@@ -1524,7 +1524,7 @@
     "biomes/ancientsvalley/dist/ancientsvalley.tex.swlowlands.js": "7a3a86c197197df1099911a7ca138f4f5b077c48fe2fad5d8fe9ee804b4f4400"
    },
    "outputs_raw": {
-    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "766ac228292da32154ca78d66c9614cbd060214a1571997ce291ab2534fac86a",
+    "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": "0da3997868a60bffd293af1a0b270edbeb21776a40218084f2b0b6bec30aa3a5",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "07a4a67e31ae10890fbc337f0d7f866c6852b9c0a82961d8214dc94e53f8cc73",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",
@@ -1709,7 +1709,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
@@ -2030,7 +2030,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ancientsvalley/dist/ancientsvalley-yards.html": "e2cd00a87febb4993977a4c8554dd1ae5a703ec7b93a7a218d3479b12949c27c",
+    "biomes/ancientsvalley/dist/ancientsvalley-yards.html": "b2a8be431cc316ec375b2daf9a3e24fafdf14a2eb74b2c150b12f7c32c217ebc",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "07a4a67e31ae10890fbc337f0d7f866c6852b9c0a82961d8214dc94e53f8cc73",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",
@@ -2039,7 +2039,7 @@
     "biomes/ancientsvalley/dist/ancientsvalley.tex.swlowlands.js": "7a3a86c197197df1099911a7ca138f4f5b077c48fe2fad5d8fe9ee804b4f4400"
    },
    "outputs_raw": {
-    "biomes/ancientsvalley/dist/ancientsvalley-yards.html": "e2cd00a87febb4993977a4c8554dd1ae5a703ec7b93a7a218d3479b12949c27c",
+    "biomes/ancientsvalley/dist/ancientsvalley-yards.html": "b2a8be431cc316ec375b2daf9a3e24fafdf14a2eb74b2c150b12f7c32c217ebc",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancient-transit.js": "b13ef800cf6bbdbe4decb9cb2bc7b6f330c6685f5c68642c7ecc80478d7e8e54",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancients.js": "07a4a67e31ae10890fbc337f0d7f866c6852b9c0a82961d8214dc94e53f8cc73",
     "biomes/ancientsvalley/dist/ancientsvalley.tex.ancientsvalley.js": "c4e5e39e31dd88de3b37f96d194b1428aaa448866bf283216828658177759d75",

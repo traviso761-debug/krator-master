@@ -90,7 +90,7 @@
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/charactermodels/data/peoples.json": "aaf76080bfc65d9b20b4f4a7cafede636b00d83e3c17bba953267e51130c3026",
@@ -491,7 +491,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/battered-port/dist/battered-port.html": "44ed4fa8b3b37d685d95a4aab30655ae90c21290c75cf9a2fd477cf48e60c34e",
+    "settlements/battered-port/dist/battered-port.html": "6d535d25ca2ed0bff7d9bee1118fe81092771e091ce6b3fee9c49850fdec29aa",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "8aebf70c221553504e15d5fb2f623cda95761d08a27e206543bb3a6c40cd9ed7",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "fcc516bb5e606a7571f3a1c6b6c2a758e2c10964c50abe808600ed66d31d4814",
@@ -500,7 +500,7 @@
     "settlements/battered-port/dist/battered-port.tex.farside.js": "76250ff5d8d1543294f6b43b5c6f1feda42e0d66a28dc019e6cc8af21e740deb"
    },
    "outputs_raw": {
-    "settlements/battered-port/dist/battered-port.html": "44ed4fa8b3b37d685d95a4aab30655ae90c21290c75cf9a2fd477cf48e60c34e",
+    "settlements/battered-port/dist/battered-port.html": "6d535d25ca2ed0bff7d9bee1118fe81092771e091ce6b3fee9c49850fdec29aa",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "8aebf70c221553504e15d5fb2f623cda95761d08a27e206543bb3a6c40cd9ed7",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "fcc516bb5e606a7571f3a1c6b6c2a758e2c10964c50abe808600ed66d31d4814",

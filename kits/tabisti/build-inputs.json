@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -307,14 +307,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tabisti/build-manifest.json": "2616c2d8554331552c1a330047f92ff42090de2a2e5c84f733c074ced7e79272",
-    "kits/tabisti/dist/tabisti.html": "b1c178b738e7afbec9b79137ab52f440d0b4904145eb6159bced51b58175999b",
+    "kits/tabisti/build-manifest.json": "6978a272d55a9aa5693817e86b7e205cc2fbaea7e1732e54d43c47fa7ced0a60",
+    "kits/tabisti/dist/tabisti.html": "188f5c537e8d86e3b740b66f6c1f39dedb93fc8e58fe22ef7b58d35faa2c96f6",
     "kits/tabisti/dist/tabisti.tex.tabisti-2.js": "e7b961e64d49f406f228b93acfd3f426209b00cdfe9fe17f8179ce66d6a4f1d7",
     "kits/tabisti/dist/tabisti.tex.tabisti.js": "330a51670b78453a369bec76cd29107b8c1d776ca534fdb6672e43641c013184"
    },
    "outputs_raw": {
-    "kits/tabisti/build-manifest.json": "2616c2d8554331552c1a330047f92ff42090de2a2e5c84f733c074ced7e79272",
-    "kits/tabisti/dist/tabisti.html": "b1c178b738e7afbec9b79137ab52f440d0b4904145eb6159bced51b58175999b",
+    "kits/tabisti/build-manifest.json": "6978a272d55a9aa5693817e86b7e205cc2fbaea7e1732e54d43c47fa7ced0a60",
+    "kits/tabisti/dist/tabisti.html": "188f5c537e8d86e3b740b66f6c1f39dedb93fc8e58fe22ef7b58d35faa2c96f6",
     "kits/tabisti/dist/tabisti.tex.tabisti-2.js": "e7b961e64d49f406f228b93acfd3f426209b00cdfe9fe17f8179ce66d6a4f1d7",
     "kits/tabisti/dist/tabisti.tex.tabisti.js": "330a51670b78453a369bec76cd29107b8c1d776ca534fdb6672e43641c013184"
    }

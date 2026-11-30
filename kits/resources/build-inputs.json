@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -184,13 +184,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/resources/build-manifest.json": "71883bb4ceaa2a9be06f926a5b956fd170f509a158642a934a002dcca150250e",
-    "kits/resources/dist/resources.html": "778746c3fc8d8ff279907d3dda74607ed01a22ecbb02d1031c58b3402d0c5fba",
+    "kits/resources/build-manifest.json": "5a85d7779125388c90234963f95fc68db58938a23b230cb36c0c64b058a4c3eb",
+    "kits/resources/dist/resources.html": "c6dff526ee566d72c8c9ec3a652140f46007727dda43e3704a11071f4925987d",
     "kits/resources/dist/resources.tex.resources.js": "ddd4552d259b5d7ba5857863245ef8ff7c2cb56266a074d04f865360f91ae2c2"
    },
    "outputs_raw": {
-    "kits/resources/build-manifest.json": "71883bb4ceaa2a9be06f926a5b956fd170f509a158642a934a002dcca150250e",
-    "kits/resources/dist/resources.html": "778746c3fc8d8ff279907d3dda74607ed01a22ecbb02d1031c58b3402d0c5fba",
+    "kits/resources/build-manifest.json": "5a85d7779125388c90234963f95fc68db58938a23b230cb36c0c64b058a4c3eb",
+    "kits/resources/dist/resources.html": "c6dff526ee566d72c8c9ec3a652140f46007727dda43e3704a11071f4925987d",
     "kits/resources/dist/resources.tex.resources.js": "ddd4552d259b5d7ba5857863245ef8ff7c2cb56266a074d04f865360f91ae2c2"
    }
   }

@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -327,13 +327,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/hush-kin/build-manifest.json": "6b6d77eaac7402712c57e428ea8542b969db1f97581e9b17cd642e49d6654fc5",
-    "kits/hush-kin/dist/hush-kin.html": "98ea6523d902a43be2e9e01f87e39df317fd11dccfcb3c9d002c4996baca39ce",
+    "kits/hush-kin/build-manifest.json": "25553d0b42b720142051788b1fcf9a713bda60eb590117d8082015b3e8a10f5f",
+    "kits/hush-kin/dist/hush-kin.html": "7251d110da66496a743aec43d5b3ec4089a3537b6a9d94f508dbf1f8607d3b09",
     "kits/hush-kin/dist/hush-kin.tex.hush-kin.js": "0219628d3a8b4f0fca7fa2bd0bd196cd50dd3cfcb2249933ee077b07d0e06874"
    },
    "outputs_raw": {
-    "kits/hush-kin/build-manifest.json": "6b6d77eaac7402712c57e428ea8542b969db1f97581e9b17cd642e49d6654fc5",
-    "kits/hush-kin/dist/hush-kin.html": "98ea6523d902a43be2e9e01f87e39df317fd11dccfcb3c9d002c4996baca39ce",
+    "kits/hush-kin/build-manifest.json": "25553d0b42b720142051788b1fcf9a713bda60eb590117d8082015b3e8a10f5f",
+    "kits/hush-kin/dist/hush-kin.html": "7251d110da66496a743aec43d5b3ec4089a3537b6a9d94f508dbf1f8607d3b09",
     "kits/hush-kin/dist/hush-kin.tex.hush-kin.js": "0219628d3a8b4f0fca7fa2bd0bd196cd50dd3cfcb2249933ee077b07d0e06874"
    }
   }

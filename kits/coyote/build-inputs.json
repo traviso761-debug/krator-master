@@ -26,7 +26,7 @@
     "core/camp/30-camp-pitch.js": "ea87934a6ac6fd14bba4d3373047790b5070014bdee679b7725a30391cfa59ee",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -254,13 +254,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/coyote/build-manifest.json": "072e761cef7e4e8ab455c55a3e93e5057ca3c11bcf77165138d46d3cfeabe520",
-    "kits/coyote/dist/coyote.html": "2d70c66d4113d45f4bc9d2d59cc79739151e89abdca2cdf6c3d4b226772dc9ff",
+    "kits/coyote/build-manifest.json": "0fe7d19dad70d8447a81c86631c4b7485dd63fc93a13c130b8d086e0c47599ae",
+    "kits/coyote/dist/coyote.html": "30ffd0eb5b3e1c889d0bd01266349eb991a1c539c16c4bbe5930acccbffe498e",
     "kits/coyote/dist/coyote.tex.coyote.js": "f8eb27112521ccb4377e27cfaf4f30a45a6a1288062b20bd0d4c6169fe2d4e99"
    },
    "outputs_raw": {
-    "kits/coyote/build-manifest.json": "072e761cef7e4e8ab455c55a3e93e5057ca3c11bcf77165138d46d3cfeabe520",
-    "kits/coyote/dist/coyote.html": "2d70c66d4113d45f4bc9d2d59cc79739151e89abdca2cdf6c3d4b226772dc9ff",
+    "kits/coyote/build-manifest.json": "0fe7d19dad70d8447a81c86631c4b7485dd63fc93a13c130b8d086e0c47599ae",
+    "kits/coyote/dist/coyote.html": "30ffd0eb5b3e1c889d0bd01266349eb991a1c539c16c4bbe5930acccbffe498e",
     "kits/coyote/dist/coyote.tex.coyote.js": "f8eb27112521ccb4377e27cfaf4f30a45a6a1288062b20bd0d4c6169fe2d4e99"
    }
   }

@@ -16,7 +16,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -150,7 +150,7 @@
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "c332a14bc8a793a05c22ae897e984dd57f5b8596768e22692d5abb35d8a6a843",
+    "kits/catalog/krator-master-furniture-xanadu.js": "bad67d659e47f503282a3ac9a5ffc48178bd5d9114fe3c51dc5f39c2c7cb603d",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
@@ -182,11 +182,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/arcoforte/dist/arcoforte.html": "2a11ba5f3d0046ef95955ba2544be5a92bb7badfd0b74db534aa92632e4b126e",
+    "kits/arcoforte/dist/arcoforte.html": "865c6e211e2c0679511223066a3f79d0cf88c189dbe351e0201d1c8c8128ca02",
     "kits/arcoforte/dist/arcoforte.tex.ancients.js": "dac3179b61e4a4416142cd3ab5e59b3eb2cd06b723660d5be8b8cfbec4480045"
    },
    "outputs_raw": {
-    "kits/arcoforte/dist/arcoforte.html": "2a11ba5f3d0046ef95955ba2544be5a92bb7badfd0b74db534aa92632e4b126e",
+    "kits/arcoforte/dist/arcoforte.html": "865c6e211e2c0679511223066a3f79d0cf88c189dbe351e0201d1c8c8128ca02",
     "kits/arcoforte/dist/arcoforte.tex.ancients.js": "dac3179b61e4a4416142cd3ab5e59b3eb2cd06b723660d5be8b8cfbec4480045"
    }
   }

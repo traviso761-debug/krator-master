@@ -22,7 +22,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -358,15 +358,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/basilisk/build-manifest.json": "6245f99baf0647a006f493c3e47f9b80394307fe354ac0e1dff4c2b4e8a9e15e",
-    "settlements/basilisk/dist/basilisk.html": "1f92099e688de0ffa229ada597b6370d30eea0011cfb23cfae63cd538632b05e",
+    "settlements/basilisk/build-manifest.json": "2878805e9862fe0e1a4b6698c52609701d48b4d224b38aba80c356ba47b30737",
+    "settlements/basilisk/dist/basilisk.html": "0d599876c61038dc919920dec91c2e38a98d155af83984085f6af0d3d8b379db",
     "settlements/basilisk/dist/basilisk.tex.basilisk.js": "ac8d40bf5ebd9f0ccdf6557904a34a314d9737cc9da2790b565e8d6442e0fe3a",
     "settlements/basilisk/dist/basilisk.tex.lizardmen-2.js": "e88de0c996569fd8ddbe21fd6b76f1f589d61841cc53d8878edfcc4194c86d86",
     "settlements/basilisk/dist/basilisk.tex.lizardmen.js": "3e6b8f76cf7bbdaf2a34d4097ea7f9f782d18b3ecbde1c055f4ab1dc42e512ff"
    },
    "outputs_raw": {
-    "settlements/basilisk/build-manifest.json": "6245f99baf0647a006f493c3e47f9b80394307fe354ac0e1dff4c2b4e8a9e15e",
-    "settlements/basilisk/dist/basilisk.html": "1f92099e688de0ffa229ada597b6370d30eea0011cfb23cfae63cd538632b05e",
+    "settlements/basilisk/build-manifest.json": "2878805e9862fe0e1a4b6698c52609701d48b4d224b38aba80c356ba47b30737",
+    "settlements/basilisk/dist/basilisk.html": "0d599876c61038dc919920dec91c2e38a98d155af83984085f6af0d3d8b379db",
     "settlements/basilisk/dist/basilisk.tex.basilisk.js": "ac8d40bf5ebd9f0ccdf6557904a34a314d9737cc9da2790b565e8d6442e0fe3a",
     "settlements/basilisk/dist/basilisk.tex.lizardmen-2.js": "e88de0c996569fd8ddbe21fd6b76f1f589d61841cc53d8878edfcc4194c86d86",
     "settlements/basilisk/dist/basilisk.tex.lizardmen.js": "3e6b8f76cf7bbdaf2a34d4097ea7f9f782d18b3ecbde1c055f4ab1dc42e512ff"

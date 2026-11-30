@@ -72,7 +72,7 @@
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/charactermodels/data/peoples.json": "aaf76080bfc65d9b20b4f4a7cafede636b00d83e3c17bba953267e51130c3026",
@@ -581,7 +581,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/arcodiga/dist/arcodiga.html": "7322c9be888513edd63c727a73fe1dda1435a649f1c37bf5acafcf1aea2bc3b0",
+    "settlements/arcodiga/dist/arcodiga.html": "4a55e12a37364cb242309b05757595249fa6637938ca1fd8c8860260368900b1",
     "settlements/arcodiga/dist/arcodiga.tex.ancients.js": "5e28fcc78c3b80321b72d2e4b7d4dd76ba2076e5f4b7023fedf3b6789e1d4c2e",
     "settlements/arcodiga/dist/arcodiga.tex.arcodiga.js": "e007985d6bd66fedc1b8208a8a75a5378ad744513bc2699a408855d2dc0b2881",
     "settlements/arcodiga/dist/arcodiga.tex.crook.js": "177e0a227c108ea95904153f949cb5e74b7c0b307ba03d3e2d1ad1fc66795b8b",
@@ -591,7 +591,7 @@
     "settlements/arcodiga/dist/arcodiga.tex.hueru-kuran.js": "750044a6bbe4a643d157e27719d553891ce008c035f3a0eddcc3b176ce889b19"
    },
    "outputs_raw": {
-    "settlements/arcodiga/dist/arcodiga.html": "7322c9be888513edd63c727a73fe1dda1435a649f1c37bf5acafcf1aea2bc3b0",
+    "settlements/arcodiga/dist/arcodiga.html": "4a55e12a37364cb242309b05757595249fa6637938ca1fd8c8860260368900b1",
     "settlements/arcodiga/dist/arcodiga.tex.ancients.js": "5e28fcc78c3b80321b72d2e4b7d4dd76ba2076e5f4b7023fedf3b6789e1d4c2e",
     "settlements/arcodiga/dist/arcodiga.tex.arcodiga.js": "e007985d6bd66fedc1b8208a8a75a5378ad744513bc2699a408855d2dc0b2881",
     "settlements/arcodiga/dist/arcodiga.tex.crook.js": "177e0a227c108ea95904153f949cb5e74b7c0b307ba03d3e2d1ad1fc66795b8b",

@@ -13,7 +13,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -179,12 +179,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mavs-refuge/build-manifest.json": "db3e27184d3712ed27279a27575f411d798530dffd74995c6aa807edde93c927",
-    "settlements/mavs-refuge/mavs-refuge.html": "cb3583abf35f94f2c2df2c5755c5aeef6327b85fadbab4e05af639e09a168278"
+    "settlements/mavs-refuge/build-manifest.json": "9803a26cbbebbb42b3932982b0b848fa41280649021983fc2e16d2cb2847cfd8",
+    "settlements/mavs-refuge/mavs-refuge.html": "edcc65fe8fbdd6c35be8c0aac23842dab19071111c4e10f5210184654875c5d6"
    },
    "outputs_raw": {
-    "settlements/mavs-refuge/build-manifest.json": "d64e38ebdad45e49972bff6e93762fba359622631058a25afd2c4591addc93bd",
-    "settlements/mavs-refuge/mavs-refuge.html": "cb3583abf35f94f2c2df2c5755c5aeef6327b85fadbab4e05af639e09a168278"
+    "settlements/mavs-refuge/build-manifest.json": "15fd78594c6c7e77c0fd0b63cbd35f2260d2828e0bba550e3d2652473231b422",
+    "settlements/mavs-refuge/mavs-refuge.html": "edcc65fe8fbdd6c35be8c0aac23842dab19071111c4e10f5210184654875c5d6"
    }
   }
  }

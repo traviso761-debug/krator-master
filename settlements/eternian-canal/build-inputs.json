@@ -36,7 +36,7 @@
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -382,14 +382,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/eternian-canal/build-manifest.json": "9288461c9fd10a6bd67e81b9bd2c547d686faad7f5db6ccb5f534a3cadc4c99d",
-    "settlements/eternian-canal/dist/eternian-canal.html": "edc809984247eb4280783495e44c8e671fc3a1fd20fa44f303443baf6952c6f2",
+    "settlements/eternian-canal/build-manifest.json": "f039e4e6ef74ac079cb6e3b931689323e5e53116bbf22f8b554728b81fc9c154",
+    "settlements/eternian-canal/dist/eternian-canal.html": "a189c01c9c09aea4ff787da14d5d9ca0fe6b98b35198943f4efeee9731fc22a3",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian-2.js": "30d78cc28a123e001a9b2c3bac2bab7df5559a9cc7ab8b74401acd5540e3d16b",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian.js": "cdec5b70798ed187486c72dda240cc840619139a97df103574267f0dde0f486d"
    },
    "outputs_raw": {
-    "settlements/eternian-canal/build-manifest.json": "9288461c9fd10a6bd67e81b9bd2c547d686faad7f5db6ccb5f534a3cadc4c99d",
-    "settlements/eternian-canal/dist/eternian-canal.html": "edc809984247eb4280783495e44c8e671fc3a1fd20fa44f303443baf6952c6f2",
+    "settlements/eternian-canal/build-manifest.json": "f039e4e6ef74ac079cb6e3b931689323e5e53116bbf22f8b554728b81fc9c154",
+    "settlements/eternian-canal/dist/eternian-canal.html": "a189c01c9c09aea4ff787da14d5d9ca0fe6b98b35198943f4efeee9731fc22a3",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian-2.js": "30d78cc28a123e001a9b2c3bac2bab7df5559a9cc7ab8b74401acd5540e3d16b",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian.js": "cdec5b70798ed187486c72dda240cc840619139a97df103574267f0dde0f486d"
    }

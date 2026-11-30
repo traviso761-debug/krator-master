@@ -66,7 +66,7 @@
     "core/biome/44-core-stage.js": "9205840ce8a41144089ba4dbb03f809e0070da433ad2d44d74c1b220e5590478",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "f19ed064a52910d757aff0dfbb2c7d754ed8cf8319d2c859dc64652c3f0074b7",
+    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -474,14 +474,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/floating-city/dist/floating-city.html": "803e44383bff6cf3b66bc8f716626e98e2e8894654e2326cbaff7a4f9e586f9d",
+    "settlements/floating-city/dist/floating-city.html": "77a4c8a1653da8a0b72fb0f2a242f1c60183f23c9e149f7e0a739dc03ed9598f",
     "settlements/floating-city/dist/floating-city.tex.doubledelta.js": "e318988a4a616b30d767d86ef3c1e05b1a2e5bd32450d854dee8aa99743d5f7e",
     "settlements/floating-city/dist/floating-city.tex.floating_city.js": "fe35a32f12c85af30076ce0e439481d81b989d8f4245f5bd5534ba755a81cf55",
     "settlements/floating-city/dist/floating-city.tex.kulanewa.js": "59d685dbb27ac79fe7b53e0a4bca428a8b6be4e0cdacd87b6b55caab8faff6de",
     "settlements/floating-city/dist/floating-city.tex.ria.js": "5509d35c24d38a76257eec5e222ecce6bd5abba9a26276498fdf73fa9a3c9315"
    },
    "outputs_raw": {
-    "settlements/floating-city/dist/floating-city.html": "803e44383bff6cf3b66bc8f716626e98e2e8894654e2326cbaff7a4f9e586f9d",
+    "settlements/floating-city/dist/floating-city.html": "77a4c8a1653da8a0b72fb0f2a242f1c60183f23c9e149f7e0a739dc03ed9598f",
     "settlements/floating-city/dist/floating-city.tex.doubledelta.js": "e318988a4a616b30d767d86ef3c1e05b1a2e5bd32450d854dee8aa99743d5f7e",
     "settlements/floating-city/dist/floating-city.tex.floating_city.js": "fe35a32f12c85af30076ce0e439481d81b989d8f4245f5bd5534ba755a81cf55",
     "settlements/floating-city/dist/floating-city.tex.kulanewa.js": "59d685dbb27ac79fe7b53e0a4bca428a8b6be4e0cdacd87b6b55caab8faff6de",
