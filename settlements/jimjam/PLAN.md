@@ -59,7 +59,7 @@ All figures below were sampled directly from `tools/scale-model/model/data/` (`h
 | **5.1 canvas pixel** | **`px = 745`, `py = 546`** (`2,000 m/px` on `2048 × 2048`) | Legacy 4.23 pixel was `(473, 216)` (`legacy_shift: dx = +272, dy = +330`; older kit brief quoted `474, 220`) |
 | **World coordinates** | **`x = -892,000 m` (`-892.0 km E`), `z = -2,046,000 m` (`-2,046.0 km S`)** | Origin `(1191, 1569)` |
 | **True 5.1 latitude** | **`-34.34° S`** (`smodel/climate.py`: `y_old = 216` on `-30°..-58° S`) | `5.66°` closer to the equator than `KratorSky`'s placeholder `-40.00° S` (`LORE.md` §6.14, §12) |
-| **Containing polygons** | Political: **`Jimjam`** (`rmv9g32xg2gqt`)<br>Biome: **`NW lowlands`** (`rmuqlni4tiwqm`) + **`floodzone`** (`rmvflvh2enyr6`)<br>Geographic: **`big demo`** (`rmuvgirpa9ui1`) | Nearest upland biome boundary: **`n highlands`** (`rmuqllt8dvbu0`) `46.9 km` E/SE |
+| **Containing polygons** | Political: **`Jimjam`** (`rmx1oc3uori4t`)<br>Biome: **`NW lowlands`** (`rmuqlni4tiwqm`) + **`floodzone`** (`rmvflvh2enyr6`)<br>Geographic: **`big demo`** (`rmuvgirpa9ui1`) | Nearest upland biome boundary: **`n highlands`** (`rmuqllt8dvbu0`) `46.9 km` E/SE |
 
 ### 1.2 Micro-Topography: The `+486 m` Bench, the NNW Pocket Cove & the WSW Peninsula
 

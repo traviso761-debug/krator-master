@@ -82,7 +82,7 @@ carving is `smodel/tier1_biomes.py` section 3 (`_sculpt_w_outer_wall`), written 
   The names follow the polities below: Eternian in the north, the Yusar's in Ancient's Valley, Dalab's in the south.
 - **Regions over it:**
   - the **Eternal State** (`rmvg89rejmqat`), 49,608 km²: the north half;
-  - the **Realm of Dalab** (`rmw5ruqmv60t3`), 27,604 km²: the south;
+  - the **Realm of Dalab** (`rmx1m5448gchj`), 27,604 km²: the south;
   - **ancient's valley** (geographic), 6,988 km², and the political Ancient's Valley, 488 km²: the middle edge;
   - the **Tungang Union** (`rmvlr7qce1rwc`), 5,804 km²: the southern end.
 

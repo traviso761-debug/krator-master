@@ -1,6 +1,6 @@
 # `kits/hush-kin` — The Hush-Kin (*Handspeak* Sanctuary Folk) White-Quartz Sanctuary Kit of Silent Vales
 
-Standalone building, optical-heliograph spire, sinusoidal harmonic belfry, ribbon-lake ferry, and bespoke furniture kit (`culture: 'hush-kin'`, `faction: 'Hush-Kin Sanctuary Folk'`, political polygons `rmwzq292w0qc9` / `rmw4wizrk66e1`) on `core/engine` (`engine.py`), `core/atmos`, `core/drawn`, `core/materials`, `core/tags`, `core/furnish`, `core/door`, `core/walk`, and `core/water`, reading `kits/resources` (`42r`, `44r`) in place, and sealed as `HSK` via `kit_bundle.py`.
+Standalone building, optical-heliograph spire, sinusoidal harmonic belfry, ribbon-lake ferry, and bespoke furniture kit (`culture: 'hush-kin'`, `faction: 'Hush-Kin Sanctuary Folk'`, political polygon `rmwzq292w0qc9`) on `core/engine` (`engine.py`), `core/atmos`, `core/drawn`, `core/materials`, `core/tags`, `core/furnish`, `core/door`, `core/walk`, and `core/water`, reading `kits/resources` (`42r`, `44r`) in place, and sealed as `HSK` via `kit_bundle.py`.
 
 ## Architectural Grammar inside *The Great Hush* (`35` Standalone `hs_*` Buildings + `hs_lakeside_sanctuary_row`, Seeds `37001–37401`)
 

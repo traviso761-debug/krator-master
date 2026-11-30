@@ -1,6 +1,6 @@
 // ================================================================= THE KIT: identity, library families, wind buckets & palette ([G data])
 // The Hush-Kin ("Sutiru-Kuran" Still-Clan to their Utari-Kuran neighbours; 9,000 souls, aggression: 0) of Silent Vales
-// (twin ribbon lakes 196,928 & 186,1020, political polygons rmwzq292w0qc9 / rmw4wizrk66e1; LORE.md §6.26 & PLAN.md):
+// (twin ribbon lakes 196,928 & 186,1020, political polygon rmwzq292w0qc9; LORE.md §6.26 & PLAN.md):
 // living inside "The Great Hush" broadband acoustic-suppression field where speech, footsteps and clatter vanish to -inf dB
 // and ONLY pure sinusoidal harmonics (440 / 660 Hz) pass undamped. 100% Two-Handed Sign Language (Handspeak) architecture:
 // pale high-divide pegmatite granite & blue-grey slate terraces, gleaming stepped snow-white milky-quartz & rock-crystal

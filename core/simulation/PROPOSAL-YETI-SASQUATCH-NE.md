@@ -7,7 +7,7 @@
 3. **N / NE Semiarid *Matok* Settler Khans, `Boatmurder` Bandits, `Serai` & `NE Outer Wall` Pockets** — Scale Model regions `rmuqm5qn5ek5g` (`n semiarid`, `544,377`–`912,589`), `dam` (`rmuwd1zs29sya`), `dam 2` (`rmuwd2cwvipmq`), and `rmvymakpc0pft` (`ne outer wall`, `918,325`–`1154,439`) north of Jimjam's Cut and west of Korona / Spider Lake / Outland Gate (`Boatmurder` `766,404`, `Serai` `826,478`, `Veladiga` `685,479`, `Tilted Tower` `614,490`, and the five habitable NE Outer Wall skarn/hydrothermal pockets).
 
 **Clean Seam Exclusions (Zero Double-Counting):**
-- **`Jimjam` (`rmv9g32xg2gqt`, `745,546`) & `Skywatch` (`776,470`):** Scoped in [PROPOSAL-ARDENT-JIMJAM.md](file:///home/antigravity/traviso761-debug/krator-master/core/simulation/PROPOSAL-ARDENT-JIMJAM.md) (see §1.3 below for exact seam reconciliation of overlapping Dam-Basin / `Serai` / `Sasquatch` border rows).
+- **`Jimjam` (`rmx1oc3uori4t`, `745,546`) & `Skywatch` (`776,470`):** Scoped in [PROPOSAL-ARDENT-JIMJAM.md](file:///home/antigravity/traviso761-debug/krator-master/core/simulation/PROPOSAL-ARDENT-JIMJAM.md) (see §1.3 below for exact seam reconciliation of overlapping Dam-Basin / `Serai` / `Sasquatch` border rows).
 - **`Silkhead` (`932,425` / dry snap `934,424`), `Korona` (`K1`–`N5`), `Spider Lake`, & `The Gate` (`1438,326`):** Scoped in [PROPOSAL-COYOTE-OUTLANDS.md](file:///home/antigravity/traviso761-debug/krator-master/core/simulation/PROPOSAL-COYOTE-OUTLANDS.md).
 - **`Eternal State` (`Fulcrum`, `Lux`, `Sheritu`, `Bastion`, `Farport`, `Palewharf`):** Scoped in `PROPOSAL-ETERNIANS.md`.
 - **`Free Clans` (`rmuwd2qo1s1u3`) & `Iron Republic` (`rmubny2y7973k`):** Scoped in their respective Western Rim / Republic proposals.
