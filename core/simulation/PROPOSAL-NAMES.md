@@ -396,8 +396,8 @@ the speaker's own tongue (a Tungang says *Lizzad*), and, for the Lizardmen, one 
 | `core/names/knames.gd` | the GDScript twin, on `core/rand/krand.gd` | by hand |
 | `core/names/golden.json` | vectors both engines are tested against: (culture, world, id, opts) to the name | written by the JS test, read by the Godot test |
 
-`core/names/` would be a **new core module**; CLAUDE.md says to ask before writing one (question 7.1). The demo stands in
-`tools/names/people/` until the owner says where.
+`core/names/` is a **new core module** (**settled**, the owner 2026-11-30: question 7.1). The demo stays in `tools/names/people/` until the
+rules are agreed and the full lists are generated; then it moves there.
 
 ### 4.2 A culture record
 
@@ -451,7 +451,7 @@ the map needs (Zey'danin: Sikau-west, Hykkousik, Vothic, Zeijani), not at run ti
 A name keeps two spellings and a key, all made from the record, none stored:
 
 - **The page spelling**, as the tongues page writes the tongue (*Šrūnum-ḫiddu*, *Fayırsıkayt*, *Robarṭṭu*): for the lore and the linguists.
-- **The typed spelling** (proposed as the in-game spelling): every special consonant, and every vowel that is a letter of its own, is written
+- **The typed spelling**, the one players see on labels, inspectors and dialogue (**settled**, the owner 2026-11-30: question 7.2): every special consonant, and every vowel that is a letter of its own, is written
   as a digraph from plain letters; marks on vowels (length, accent, tone, nasal, diaeresis) stay, because they only decorate a letter.
 - **The key** (`KNAMES.key`): the typed spelling with every mark stripped, apostrophes and hyphens dropped, lower case. It is what a player
   types to find a name, and the order names sort in: *Ṭū*, *Tū* and *tu* sort together, as the owner asked.
@@ -1066,12 +1066,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 *Revised 2026-11-30. Settled since the first draft: Jimjam's Maya layer, the subjects' Latin-to-French wear, the Fellgangs' Kimr loans, the
 Yusar's handles, the Rian, Külaneva, Yonni and Mōlü-che briefs (all now drafted in section 3, each detail still a proposal), and the rivers held.*
 
-**Where and how**
-1. **Where the module lives.** A new core module `core/names/` (`KNAMES`), generated from `tools/names/<tongue>.py`? Or inside `core/simulation`?
-2. **The typed spelling** (section 4.5): show the typed spelling in game and keep the page spelling for the lore, or show the page spelling
-   and use the typed one only for the search key?
-3. **The tongues page.** The new Jimjam marks and *tz'*, the subjects' longer words, the Rian correspondences, Külaneva, Sumi-Tōka and the
-   Mōlü-che thump are not on `lore/tongues-of-krator.html`. Add tabs and tables there once these are agreed, as the Kimr tongue waits to be?
+**Where and how** (settled 2026-11-30)
+1. ~~Where the module lives~~ **`core/names/` (`KNAMES`)**, a new core module: the drawing code and its Godot twin by hand, each culture's
+   record generated from `tools/names/<tongue>.py`.
+2. ~~Which spelling players see~~ **The typed spelling** (digraphs, vowel marks kept) on labels, inspectors and dialogue; the tongues page keeps
+   its own spelling for the lore; search and sort use the key.
+3. ~~The tongues page~~ **Yes, once agreed**: each new rule set (Jimjam's Maya layer, the longer Mã-wè, the Rian correspondences, Külaneva,
+   Sumi-Tōka, the Mōlü-che thump) gets its tab or table on `lore/tongues-of-krator.html`, which stays the one source the name scripts check
+   against.
 
 **Each culture's structure** (the parts marked *proposed* in section 3)
 4. **Gender.** Names are gendered where the source is (the Ancients' names; Tabist *t-...-t*; Talovolci *-a*; Jimjam *Ix / Ah*; Yonni men *-sōnna*)
