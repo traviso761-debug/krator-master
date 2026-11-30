@@ -107,3 +107,20 @@ nothing is built when the switch is off.
   three minutes to load. A host needs to spread it, or the figures need a shared material per outfit.
 - **Memory**: about 1.3 GB and 1.15 GB of video memory for a thousand figures (2.1 GB and 1.7 GB for two thousand).
 - A far mesh has no cloth solve, no garment push, no gaze, and no shadow (the pool casts none past 28 m anyway).
+
+## The far mesh mended and the middle mesh (2026-11-30, later the same day)
+
+`tests/perf/far_compare_shots.gd` stands the full figure, the middle mesh and the far mesh side by side (3 m, 10 m, 16 m,
+22 m). It showed the first far mesh's skirts collapsed to flat panels and its headdresses gone: worn pieces cut to 7 % and
+under. **The far mesh now keeps 24 % of a worn piece** (`TARGET_WORN`; the body stays at 10 %, a piece never under 320
+triangles, and never a LOD under two thirds of its target): skirts, hoods and baskets hold their shape. A far figure is
+still under a fifth of the full one (the worst 19 %); the 200 and 400 rows did not move (9.2 / 11.2 and 15.1 / 17.8 ms).
+
+**The middle mesh** (`krator/character/kchar_mid.gd`; `sim_crowd.mid_mesh_dist`, 0 = off): between it and the far mesh a
+figure wears each piece at about half its triangles (51 %), on the same vertices, materials, textures and skin, so at 3 m
+it is hard to tell from the full figure. One mid mesh a piece, shared by everyone who wears it. Measured with
+`mid_mesh_dist=9`: 20 % fewer triangles in the frame (3.42 M to 2.73 M at 200; 6.78 M to 5.38 M at 400), but the frame
+time did not clearly move (200: 9.2 to 8.0 ms; 400: 15.1 to 17.1 ms, inside the noise of a shared machine). Triangles are
+not what limits the near figures: their 14 draw calls each, their skinning and the pool's loop are. So it is left **off**
+in every build; the next lever for the near tier is merging a figure's pieces into fewer draws (a texture atlas an
+outfit), not fewer triangles.

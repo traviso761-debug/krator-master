@@ -1,0 +1,9 @@
+{
+ "rig": "01a125d2-135e-7787-813b-846e3515f442",
+ "prompt": "A person stands still facing a knee-high well rim directly in front of the feet. Leaning forward from the hips with both hands reaching down below knee height, they pull a rope straight upward hand over hand from knee height to chest height, six slow heavy pulls, feet planted, never walking or turning.",
+ "seconds": 8.0,
+ "mode": "prime",
+ "motion": "01a22e68-d19c-72bb-a011-17b16bb57b3f",
+ "task": "01a22e69-10d4-76cd-9838-27180d2498df",
+ "glb": "t2m_draw_water_b.glb"
+}

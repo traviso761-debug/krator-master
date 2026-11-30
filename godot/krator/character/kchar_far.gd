@@ -12,8 +12,9 @@ extends RefCounted
 ##   - one surface, one material (vertex colour), one Skin whose binds are the bones the kept vertices use
 ## It follows the clips as the full figure does; it does not take the cloth chains' solve, the garments' push off the body,
 ## fur shells or the gaze: the things that do not read at its distance. krator/sim_crowd.gd swaps it in past `far_mesh_dist`.
-const TARGET := 0.10           # of a surface's triangles kept (the LOD nearest under this; never under MIN_TRIS)
-const MIN_TRIS := 120
+const TARGET := 0.10           # of the body's triangles kept (the LOD nearest this; never under MIN_TRIS)
+const TARGET_WORN := 0.24      # of a worn piece's (a skirt, a headdress, a basket: thin cloth and small shapes fall apart sooner than the body does)
+const MIN_TRIS := 320
 const TEX_PX := 48
 
 static var _topo := {}         # "mesh rid|surface" -> the decimated, compacted arrays
@@ -35,8 +36,8 @@ static func material() -> StandardMaterial3D:
 
 
 ## the decimated topology of one surface: {v, n, uv, bones (4 a vertex), weights, c0 (CUSTOM0.x a vertex, or empty), idx}
-static func _topology(mesh: Mesh, s: int) -> Dictionary:
-	var key := "%d|%d" % [mesh.get_rid().get_id(), s]
+static func _topology(mesh: Mesh, s: int, target: float = TARGET) -> Dictionary:
+	var key := "%d|%d|%d" % [mesh.get_rid().get_id(), s, int(target * 100.0)]
 	if _topo.has(key):
 		return _topo[key]
 	var a := mesh.surface_get_arrays(s)
@@ -61,13 +62,17 @@ static func _topology(mesh: Mesh, s: int) -> Dictionary:
 	plain[Mesh.ARRAY_INDEX] = idx
 	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, plain)
 	im.generate_lods(60.0, 60.0, [])
-	var want := maxi(MIN_TRIS, int(float(tris_in) * TARGET))
+	var want := maxi(MIN_TRIS, int(float(tris_in) * target))
 	var pick := idx
+	# the LOD nearest the target, and never under two thirds of it: a piece cut past its target is the one that falls apart
 	for l in im.get_surface_lod_count(0):
 		var li := im.get_surface_lod_indices(0, l)
-		if li.size() / 3 < pick.size() / 3 and li.size() / 3 >= mini(want, tris_in) / 2:
+		var lt := li.size() / 3
+		if lt >= pick.size() / 3:
+			continue
+		if lt >= want or (lt * 3 >= want * 2 and pick.size() / 3 > want * 2):
 			pick = li
-		if li.size() / 3 <= want:
+		if lt <= want:
 			break
 	# compact: only the vertices the kept triangles use
 	var remap := PackedInt32Array()
@@ -200,10 +205,12 @@ static func build(fig: Node) -> MeshInstance3D:
 		var part: Dictionary = mi.get_meta("part") if mi.has_meta("part") else {}
 		if String(part.get("role", "")) in ["eyes", "eyebrows", "lashes", "teeth"]:
 			continue
-		for s in mi.mesh.get_surface_count():
+		# the full mesh, though the figure may be wearing its middle one (kchar_mid.gd) just now
+		var full: Mesh = mi.get_meta("mid_full") if mi.has_meta("mid_full") else mi.mesh
+		for s in full.get_surface_count():
 			var mat := mi.get_surface_override_material(s)
 			if mat == null:
-				mat = mi.mesh.surface_get_material(s)
+				mat = full.surface_get_material(s)
 			var albedo := Color.WHITE
 			var tex: Texture2D = null
 			var hide: Image = null
@@ -227,7 +234,7 @@ static func build(fig: Node) -> MeshInstance3D:
 			elif mat is BaseMaterial3D:
 				albedo = (mat as BaseMaterial3D).albedo_color
 				tex = (mat as BaseMaterial3D).albedo_texture
-			var T := _topology(mi.mesh, s)
+			var T := _topology(full, s, TARGET if hide != null else TARGET_WORN)
 			if T.is_empty():
 				continue
 			var tv: PackedVector3Array = T["v"]

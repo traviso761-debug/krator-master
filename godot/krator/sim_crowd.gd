@@ -62,6 +62,7 @@ var spawn_specs: Array[Dictionary] = []
 var _spawn_cursor: int = 0
 var cloth_hero_dist: float = 7.5            # external pool: full cloth for a figure this near and in front (0 = never; Esper's perf gate)
 var far_mesh_dist: float = 0.0             # external pool: past this a figure is drawn as its far mesh (krator/character/kchar_far.gd: one decimated, vertex-coloured mesh for its eleven); 0 = never, as before
+var mid_mesh_dist: float = 0.0             # external pool: past this (and nearer than far_mesh_dist) a figure's worn pieces are their middle meshes (krator/character/kchar_mid.gd: about half the triangles on the same vertices, materials and skin); 0 = never, as before
 var cull_dist: float = CULL_DIST            # external pool: a figure this far is not drawn (98 m; a host with far meshes can afford more)
 var far_build_ms: float = 4.0               # the far meshes built in a frame stop once this long has gone on them (build_far_meshes() builds them all)
 var far_share_dist: float = 0.0            # external pool: past this a far mesh takes its pose from a skeleton shared by every far figure of its body playing the same looping clip (FAR_PHASES of them a clip, so a crowd is not in step): it has no animation of its own to run; 0 = never
@@ -265,6 +266,15 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		if far_mesh_dist > 0.0:
 			_far_swap(e, fig, cam_dist, is_talking)
 			e["far_d"] = cam_dist
+		if mid_mesh_dist > 0.0 and fig is KCharFigure and not bool(e.get("far_on", false)):
+			var mid_on: bool = bool(e.get("mid_on", false))
+			var mid_want: bool = not is_talking and cam_dist > mid_mesh_dist * (0.9 if mid_on else 1.0)
+			# a piece's middle mesh is made once, the first time anyone wears it at this range, inside the frame's build budget
+			if mid_want != mid_on and (not mid_want or float(_far_spent_us) / 1000.0 < far_build_ms):
+				var t_mid := Time.get_ticks_usec()
+				KCharMid.swap(fig, mid_want)
+				_far_spent_us += Time.get_ticks_usec() - t_mid
+				e["mid_on"] = mid_want
 		# a figure standing where it stood is not moved again (a set transform goes down to every mesh under it)
 		if actor.position != pos_ref:
 			actor.position = pos_ref
@@ -1032,6 +1042,7 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 
 const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
 const KCharFar = preload("res://krator/character/kchar_far.gd")
+const KCharMid = preload("res://krator/character/kchar_mid.gd")
 
 static func _ensure_peoples() -> void:
 	if _activities_table.is_empty():

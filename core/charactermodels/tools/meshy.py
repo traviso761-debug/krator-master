@@ -5,6 +5,7 @@ The key comes from MESHY_API_KEY (or a file named by MESHY_API_KEY_FILE); it is 
 
   python3 tools/meshy.py donor <id> "<outfit words>" [body=female] [kind=base|piece]
                                                       # runs the steps, writes donors/<id>.glb + donors/<id>.json
+  python3 tools/meshy.py motion <donor id> "<the motion in words>" <seconds> donors/anims/<name>   # Text to Motion
   python3 tools/meshy.py balance
 
 The prompt is the fixed template DONOR_PROMPT with the outfit words put in, so every donor comes out the same build,
@@ -140,6 +141,27 @@ def animations(rig_task, action_ids, out):
         print(b['glb'], b['names'])
 
 
+def motion(rig_task, prompt, seconds, out, mode='prime'):
+    """a clip from words (Meshy's Text to Motion, biped rigs only), put on one of our rigged donors: 10 credits for the
+    motion ('prime'; 'swift' is 3) and the animation step's 3. Writes out.glb and out.json (the task ids, so a rerun
+    resumes rather than repaying); the clip is retargeted like a library action."""
+    jp = out + '.json'
+    rec = json.load(open(jp)) if os.path.exists(jp) else {'rig': rig_task, 'prompt': prompt, 'seconds': seconds, 'mode': mode}
+    save = lambda: json.dump(rec, open(jp, 'w'), indent=1)
+    if 'motion' not in rec:
+        rec['motion'] = call('POST', '/v1/text-to-motion', {'prompt': prompt, 'duration': seconds, 'mode': mode})['result']
+        save()
+    wait('/v1/text-to-motion', rec['motion'])
+    if 'task' not in rec:
+        rec['task'] = call('POST', '/v1/animations', {'rig_task_id': rig_task, 'motion_task_id': rec['motion']})['result']
+        save()
+    t = wait('/v1/animations', rec['task'])
+    rec['glb'] = os.path.basename(out) + '.glb'
+    urllib.request.urlretrieve(t['result']['animation_glb_url'], out + '.glb')
+    save()
+    print(rec['glb'], os.path.getsize(out + '.glb') // 1024, 'KB')
+
+
 def retexture(src_id, out_id, prompt):
     """repaint a donor's mesh from a prompt, keeping its UVs (enable_original_uv), so the new colour map fits the
     donor's own mesh: clothing painted onto the base body. ~10 credits. Writes donors/<out_id>.glb and .json"""
@@ -171,6 +193,10 @@ if __name__ == '__main__':
         # python3 tools/meshy.py anims <donor id> <id,id,...> donors/anims/<name>
         animations(json.load(open(os.path.join(DONORS, sys.argv[2] + '.json')))['rig'],
                    [int(x) for x in sys.argv[3].split(',')], sys.argv[4])
+    elif sys.argv[1:2] == ['motion'] and len(sys.argv) >= 6:
+        # python3 tools/meshy.py motion <donor id> "<the motion in words>" <seconds 2-10> donors/anims/<name> [swift]
+        motion(json.load(open(os.path.join(DONORS, sys.argv[2] + '.json')))['rig'], sys.argv[3], float(sys.argv[4]),
+               sys.argv[5], sys.argv[6] if len(sys.argv) > 6 else 'prime')
     elif sys.argv[1:2] == ['donor'] and len(sys.argv) >= 4:
         opt = dict(a.split('=', 1) for a in sys.argv[4:])      # body=female kind=base|piece
         donor(sys.argv[2], sys.argv[3], opt.get('body', 'male'), opt.get('kind', 'outfit'))

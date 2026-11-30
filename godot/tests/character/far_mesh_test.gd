@@ -4,7 +4,8 @@ extends SceneTree
 ## Four Dasri of the crowd's external pool: each far mesh is one surface on one small Skin, a fraction of the figure's
 ## triangles, with a colour a vertex and sound weights; past far_mesh_dist the figure's own meshes are hidden and off the
 ## skeleton and the far mesh is drawn, still following its clip;
-## nearer again everything is as it was. With far_mesh_dist 0 nothing is built. PASS or FAIL per check.
+## nearer again everything is as it was. With far_mesh_dist 0 nothing is built. Then the middle meshes (mid_mesh_dist).
+## PASS or FAIL per check.
 const KCharFar := preload("res://krator/character/kchar_far.gd")
 
 var crowd: Node3D = null
@@ -174,3 +175,50 @@ func _run() -> void:
 		if (e["far_mesh"] as MeshInstance3D).skeleton != NodePath("..") or String(e.get("far_pose_key", "")) != "":
 			restored = false
 	ok("8 m off, the figure's own meshes are back on the skeleton, the far mesh hidden", restored)
+	# the middle mesh (kchar_mid.gd, sim_crowd.mid_mesh_dist): off until asked; between 9 m and the far mesh a figure wears
+	# its pieces at about half their triangles on the same materials and skin; nearer, the full pieces again
+	var mid_none := true
+	for e_v: Variant in npcs:
+		if bool((e_v as Dictionary).get("mid_on", false)):
+			mid_none = false
+	crowd.set("mid_mesh_dist", 9.0)
+	slots = _place(-15.0)
+	for k in range(3):
+		crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	var mid_all := true
+	var mid_same := true
+	var t_full := 0
+	var t_mid := 0
+	for e_v: Variant in npcs:
+		var e: Dictionary = e_v
+		if not bool(e.get("mid_on", false)) or bool(e.get("far_on", false)):
+			mid_all = false
+		var live2: Dictionary = (e["fig"] as Node).get("_live")
+		for id: String in live2:
+			var mi := live2[id] as MeshInstance3D
+			if mi == null or not mi.visible or not mi.has_meta("mid_full"):
+				continue
+			var fm2: Mesh = mi.get_meta("mid_full")
+			if fm2.get_surface_count() != mi.mesh.get_surface_count() or mi.skeleton != NodePath(".."):
+				mid_same = false
+			for s in fm2.get_surface_count():
+				t_full += fm2.surface_get_array_index_len(s) / 3
+				t_mid += mi.mesh.surface_get_array_index_len(s) / 3
+				if fm2.surface_get_array_len(s) != mi.mesh.surface_get_array_len(s) or fm2.surface_get_material(s) != mi.mesh.surface_get_material(s):
+					mid_same = false
+	ok("with mid_mesh_dist 0 no figure wears a middle mesh", mid_none)
+	ok("15 m off, every figure wears its middle meshes: %.0f %% of the triangles, the same vertices, materials and surfaces" % (100.0 * float(t_mid) / float(maxi(1, t_full))),
+		mid_all and mid_same and t_mid > 0 and float(t_mid) < float(t_full) * 0.7)
+	slots = _place(-5.0)
+	for k in range(3):
+		crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+	var mid_back := true
+	for e_v: Variant in npcs:
+		var e: Dictionary = e_v
+		if bool(e.get("mid_on", false)):
+			mid_back = false
+		var live3: Dictionary = (e["fig"] as Node).get("_live")
+		for id: String in live3:
+			if (live3[id] as MeshInstance3D) != null and (live3[id] as MeshInstance3D).has_meta("mid_full"):
+				mid_back = false
+	ok("5 m off, the full pieces are back", mid_back)
