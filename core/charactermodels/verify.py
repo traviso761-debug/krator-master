@@ -639,8 +639,27 @@ LAB_CHECKS = r'''async () => {
 
 async def run(page_path, do_assert, out_dir):
     # the page fetches its pieces, so verify_page serves it
-    async with verify_page(page_path, here=HERE, size='1400x860', routes=ROUTES, settle_ms=0, ready_js='window._kchar||window._lab') as V:
+    async with verify_page(page_path, here=HERE, size='1400x860', routes=ROUTES, settle_ms=0, ready_js='window._kchar||window._lab||window._armsLab') as V:
         pg, errs, fails = V.page, V.errs, V.fails
+        if os.path.basename(page_path).startswith('arms-lab'):
+            # the Arms Lab (src/93-armslab.js) sets window._armsLab, not the Cosmetic Lab's _kchar: until Stage 8 (2026-12-01) it was
+            # run as the Cosmetic Lab and timed out waiting for _kchar. Its figure loads, holds its default pair and draws
+            await pg.wait_for_function('window._armsLab', timeout=120000)
+            r = await pg.evaluate('''async () => {
+              const A = window._armsLab, out = [];
+              try { await A.ready; } catch (e) { return ['arms-lab: the figure did not load: ' + e]; }
+              const f = A.fig();
+              if (!f || !f.group) return ['arms-lab: no figure'];
+              let meshes = 0; f.group.traverse(o => { if (o.isMesh || o.isSkinnedMesh) meshes++; });
+              if (!meshes) out.push('arms-lab: the figure has no mesh');
+              if (!A.held || !A.held.R) out.push('arms-lab: nothing held in the right hand');
+              return out; }''') if do_assert else []
+            fails += r
+            if out_dir:
+                os.makedirs(out_dir, exist_ok=True)
+                await pg.wait_for_timeout(1500)
+                await pg.screenshot(path=os.path.join(out_dir, 'arms-lab.png'))
+            raise Abort(0)
         if os.path.basename(page_path).startswith(('combat-lab', 'trade-lab')):
             # a published lab of part of the clips (build.py LAB_PAGES): it loads its own anims piece, plays one of its own
             # clips on every figure, and holds none of the other lab's (the whole set is checked on animation-lab)
