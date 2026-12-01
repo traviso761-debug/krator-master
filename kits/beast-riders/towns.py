@@ -93,7 +93,15 @@ def _pack(T, img):
     """KMAT.pack('<town>', {...}) over the families T uses, each map a reference into BR_TOWN_IMG (img: hash -> data URL)"""
     tex = os.path.join(ROOT, 'settlements', T['town'], 'tex')
     fams = json.load(open(os.path.join(tex, 'pack.json'), encoding='utf-8'))['families']
-    want = lambda f: f in T['families'] or ('f_*' in T['families'] and f.startswith('f_'))
+    # the page's row in its build's page-packs.json (tools/textures/page_pack.py record-drawn): the town's families it never
+    # samples stay out (Stage 8, 2026-12-01: Pinnacle Rock carried Girder's banner, blanket, cloth, f_bone... for nothing). A
+    # page with no row (the kit's own sheet, the isle demo) keeps every family the town uses
+    tt = os.path.join(ROOT, 'tools', 'textures')
+    if tt not in sys.path:
+        sys.path.insert(0, tt)
+    import matlib_pack as _mp
+    drop = set(_mp.page_exclude(os.path.dirname(tex), T['pack']))
+    want = lambda f: f not in drop and (f in T['families'] or ('f_*' in T['families'] and f.startswith('f_')))
     out = []
     for fam in sorted(fams):
         if not want(fam):
