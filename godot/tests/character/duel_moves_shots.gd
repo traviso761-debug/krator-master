@@ -2,8 +2,9 @@ extends SceneTree
 ## The four Mesh2Motion unarmed moves in a staged duel (data/characters/combat-links.json m2m_*), for the eye. Windowed, GPU:
 ##   python tools/harness.py lock --lane rtx -- <godot> --path godot --resolution 1600x900 --script res://tests/character/duel_moves_shots.gd
 ## The Character Lab's monk-against-monk duel with the auto bout off; each move is begun through the director with the
-## outcome forced to a hit, and pictured in its wind-up and at its measured moment of contact. DUEL_SHOT: the path stem.
-const MOVES := ["m2m_punch_cross", "m2m_kick_side", "m2m_kick_breach", "m2m_kick_spin"]
+## outcome forced to a hit, and pictured in its wind-up and at its measured moment of contact. DUEL_SHOT: the path stem;
+## DUEL_MOVES: other attack keys, comma separated.
+var MOVES: Array = ["m2m_punch_cross", "m2m_kick_side", "m2m_kick_breach", "m2m_kick_spin"]
 var lab: Node = null
 var f := 0
 var mi := -1
@@ -14,6 +15,8 @@ var wait := 0.0
 
 
 func _initialize() -> void:
+	if OS.get_environment("DUEL_MOVES") != "":
+		MOVES = Array(OS.get_environment("DUEL_MOVES").split(","))
 	lab = (load("res://character_lab.tscn") as PackedScene).instantiate()
 	root.add_child(lab)
 
@@ -36,6 +39,11 @@ func _process(dt: float) -> bool:
 	if f < 90:
 		return false
 	lab.set("_auto_bout", false)
+	if OS.get_environment("DUEL_CLOTH") != "":
+		for sl: String in ["fighter_a", "fighter_b"]:
+			var fd: Dictionary = lab.get(sl)
+			if fd.has("fig"):
+				(fd["fig"] as Node).set("cloth", OS.get_environment("DUEL_CLOTH") == "1")
 	var br := _brains()
 	if br.is_empty():
 		print("FAIL  the lab has no duel")
