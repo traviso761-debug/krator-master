@@ -38195,23 +38195,39 @@
    "width_m": 15.0,
    "height_m": 10.0,
    "depth_m": 65.0,
-   "km": 38,
+   "km": 77,
    "px": [
     [
-     1133.0,
-     855.5
+     1130.0,
+     854.0
     ],
     [
-     1138.0,
-     858.0
+     1126.0,
+     857.0
     ],
     [
-     1144.5,
-     861.5
+     1121.0,
+     859.0
     ],
     [
-     1151.0,
-     865.0
+     1116.0,
+     860.0
+    ],
+    [
+     1111.0,
+     860.0
+    ],
+    [
+     1105.0,
+     860.0
+    ],
+    [
+     1099.0,
+     860.0
+    ],
+    [
+     1093.0,
+     860.0
     ]
    ],
    "branches": [],
@@ -38221,38 +38237,55 @@
      "name": "Entombed First Monastery Lava-Tube Vaults",
      "kind": "buried_vault",
      "px": [
-      1138.0,
-      858.0
+      1093.0,
+      860.0
      ],
      "span_m": [
       140,
       90
      ],
      "height_m": 22,
-     "skylight_m": 0,
-     "notes": "LORE.md 6.15: The original monastery of the Monks of History, buried under welded ignimbrite when the Lesser Throne erupted.",
+     "skylight_m": 16,
+     "notes": "LORE.md 6.15: The original monastery of the Monks of History, buried under welded ignimbrite when the Lesser Throne erupted. Moved with Tiguantin Viejo to 1093,860 in the cloud forest by edit 43 (2026-11-30); a skylight opens on it there.",
      "m": [
-      262000.0,
-      344000.0
+      172000.0,
+      348000.0
      ]
     }
    ],
+   "notes": "Re-routed by edit 43 (the owner, 2026-11-30, approving biomes/ehighlands/PLAN-PLATEAU.md section 6): an older eruption than the ESE breach flow, from the Lesser Throne's vent over the western rim and down the wet face to Tiguantin Viejo, ~77 km (was 38 km eastward to 1151,865). The rim it crosses at ~1105,860 stands ~270 m over the trough inside it, so the tube lies ~330 m deep there.",
    "m": [
     [
-     252000.0,
-     339000.0
+     246000.0,
+     336000.0
     ],
     [
-     262000.0,
-     344000.0
+     238000.0,
+     342000.0
     ],
     [
-     275000.0,
-     351000.0
+     228000.0,
+     346000.0
     ],
     [
-     288000.0,
-     358000.0
+     218000.0,
+     348000.0
+    ],
+    [
+     208000.0,
+     348000.0
+    ],
+    [
+     196000.0,
+     348000.0
+    ],
+    [
+     184000.0,
+     348000.0
+    ],
+    [
+     172000.0,
+     348000.0
     ]
    ]
   }
