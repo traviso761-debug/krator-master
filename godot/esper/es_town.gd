@@ -243,11 +243,11 @@ func build_buildings(town_root: Node3D) -> void:
 		if L.has("damage"):
 			prog[str(L["id"])] = 0.72   # the fired east range: its roofs and upper courses gone
 	var tk := Time.get_ticks_msec()
-	# the kits the lots name (Esper's four; Solta's Dasri alone), and the nomads' for the camels
+	# the kits the lots name (Esper's four; Solta's Dasri alone; Mantis's three with Yuni's), and the nomads' for the camels
 	var kits_used := {"desert-nomads": true}
 	for L_v: Variant in lots:
 		kits_used[str((L_v as Dictionary).get("kit", "dasri"))] = true
-	for kid in ["dasri", "iziz-vernacular", "tents", "desert-nomads"].filter(func(k: String) -> bool: return kits_used.has(k)):
+	for kid in ["dasri", "iziz-vernacular", "yuni", "tents", "desert-nomads"].filter(func(k: String) -> bool: return kits_used.has(k)):
 		var t0 := Time.get_ticks_msec()
 		city.ensure_kit(kid)
 		stats["ms_kit_" + kid] = Time.get_ticks_msec() - t0

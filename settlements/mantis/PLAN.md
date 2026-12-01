@@ -40,7 +40,7 @@ grievance in the books (`BOWL_TUNE.rivals`).
 
 **The frame.** Metres east (`x`) and south (`z`) of **the town's datum, px 1112.425,1164**, 1,150 m west of the pin, `y` up
 in metres above sea level; Godot's `-Z` is north. The pin marks a 2 km cell; the town stands in that cell between the pin and
-its lake, so the datum is where the town is: the souq is at (90, 60), the pin at (1,150, 0), the shore at x -760.
+its lake, so the datum is where the town is: the souq is at (90, 60), the pin at (1,150, 0), the shore at about x -780.
 
 **The blueprint at town scale.** The blueprint places its parts on the 2 km model, so its "quarter on the rise 4.5 km ESE"
 and "gardens 3.5 km south" are cells, not distances. Here they keep their bearings and their order at the size a town of
@@ -58,7 +58,13 @@ lobe, Yuni's quarter at the east gate, the Izani houses on the highest ground in
 | **Scene** | `godot/mantis.tscn`, `godot/mantis.gd` (extends `esper.gd`), `godot/mantis/mn_*.gd` | Esper's composition on Mantis's site: the sky at Mantis's pin and air, the ground, the kit buildings, the wall, the streets, the gardens (Esper's town module), then Mantis's own: the lake, the springs, the strand, the fig gardens, the woodland and the groves (the region's flora module) |
 | **Tests** | `node settlements/mantis/test-mn-town.js`, `node core/hamlet/ext/test-hamlet-dasri.js`, `godot/tests/mantis_test.gd` (headless) | section 7 |
 
-**Shared, made site-aware (each default Esper's own, so Esper and Solta build as before):** section 8 lists every change.
+**Shared, changed for Mantis (each off by default, so Esper and Solta build as before; their tests rerun, section 10):**
+- `godot/esper/es_town.gd`: `yuni` joins the list of kits a site's lots may name (loaded only when a lot names it).
+- `godot/esper/es_ground.gdshader`: the `verdure` uniform (0 by default): the desert floor turned toward loam under grass.
+- `core/hamlet/ext/24-hamlet-dasri.js`: a new opt-in row; no page lists it yet but Mantis's loader.
+
+Everything else is Mantis's own, by extension: `mantis.gd` extends `esper.gd`, `mn_host.gd` extends `es_host.gd`,
+`mn_flora.gd` extends `es_desert.gd` (its exclusion grid, rocks, stones and worker-thread rings; Mantis's plants).
 
 ## 4. The town (the layout's brief): 15,000
 
@@ -173,8 +179,37 @@ lake is a level sheet over ground cut under it).
 ## 10. Progress
 
 **M0 done** (2026-11-30). The ground (`tools/bake_ground.py`, Esper's helpers imported): near 1201 x 1201 (-1,117 to
--938 m), mid 601 x 601; the datum at -1,035 m, the shore at x -760, the village's pad at -862 m; the bake's checks (the
-wall above the lake, the town's row under 9 %, every rill falling, the village's pad gentle and held by the mid grid).
+-938 m), mid 601 x 601; the datum at -1,035 m, the shore at x -780 on the datum's row, the village's pad at -862 m; the bake's checks (the
+wall above the lake, the town's row under 9 %, every rill falling, the village's pad gentle and held by the mid grid);
+the shore rolled into bays and points by a seeded field (the model's contour is ruled straight through its 2 km cells).
 The town on core/city in 1.4 s: 1,340 buildings, 15,164 people, 326 streets, 205 plots, 1 lot dropped. The village on
 core/hamlet with the new Dasri row: 327 people, 253 groves, 9,789 trees, 14.3 t of resin a year, the books closed.
 `test-mn-town.js` 50/50, `test-hamlet-dasri.js` 11/11.
+
+**M1 done** (2026-11-30). `godot/mantis.tscn` (`mantis.gd` extends `esper.gd`): Esper's ground, town and host modules
+on Mantis's data, and Mantis's own:
+- the town: 1,417 kit pieces placed (1,340 lots of three kits, 66 of the village, 3 gate-houses, 8 towers), none a
+  massing box; the wall's 69 runs and its two wings to the water; 346 street strips; 205 plots and 732 date palms; the
+  kits' lamps and doors; built headless in 38 s;
+- `mantis/mn_works.gd`: the lake (one still sheet at -1,071 m over ground cut under it), 4 spring pools and their rills on
+  the flow shader, 14 boats and 10 drying frames on the strand (native stand-ins), the village's own collision heightmap
+  (the mid grid's is set 0.35 m under the drawn ground);
+- `mantis/mn_flora.gd`: the 9,789 baked grove trees and 234 garden figs indexed and streamed within 1 km (hero mesh
+  within 290 m), the woodland patches and the savanna between them, the understorey; none inside the wall but the figs,
+  none in the lake, none on a village building; the stone fields kept out of the village and off its lane;
+- `mantis/mn_host.gd`: the map framed on the egg and the strand, the lake painted;
+- `godot/tests/mantis_test.gd`: **29/29 headless** (the walker 137 m up the Caravan Gate's avenue and on the village's
+  green). Esper's test 53/53, Solta's 24/24, the bands' 21/21 after the shared changes.
+- GPU shots on the RTX lane (1600 x 900, Vulkan Forward+), looked at: the town from over the lake, the merchant
+  quarter with its towers and shrine, the souq, the strand and its boats, the gardens, inside the Caravan Gate, the
+  town at night (the kits' lamps lit), the wall's wing, a spring and its rill, the lake margin, the village from its
+  green and from above, the groves from above and from the ground. About 3,200-5,200 draw calls over the town: over
+  Esper's gate, as section 5's M5 expects.
+
+Seen in the shots and left for later stages: the gardens' figs and the woodland stop 1 km from the camera (M5's
+distance tiers); the ground inside the town is the same loam as outside (M2: packed earth between the houses); the
+boats stand on their keels with nothing under the bilge (the stand-in hull); Yuni's tower-houses read as blue-and-white
+towers beside the Vernacular's roofs, which is the stand-in for the merchant towers showing. The minimap and the POI
+menu were not opened in a shot (the shots hide the UI).
+
+Next: M2 (the serai's terrace, the garden channels, the docks, the ponds), M3 (the sim), M4 (the raids), M5 (the gate).

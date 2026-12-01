@@ -25,6 +25,10 @@ uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a gr
 uniform sampler2D tex_salt_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_salt_nr : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tex_salt_tile = 3.0;
+// THE GREEN POCKET (Mantis; settlements/mantis/PLAN.md section 9): `verdure` 0..1 turns the desert floor toward red-brown loam
+// under grass, in patches, where the ground is not rock. A STAND-IN for a savanna-loam layer the region does not have yet
+// (core/materials/PROMPTS-NEEDED.md 74). 0 by default: Esper's and Solta's ground is unchanged.
+uniform float verdure = 0.0;
 uniform float macro_scale = 0.0035;
 uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 normal
 
@@ -100,6 +104,14 @@ void fragment() {
 	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky);
 	alb = mix(alb, alb * wet_tint, wet * 0.85);
 	alb *= 0.86 + 0.28 * macro;
+	if (verdure > 0.001) {
+		float gk = verdure * (1.0 - rocky) * (1.0 - steep * 0.7);
+		float patchy = smoothstep(0.30, 0.72, vn(v_w.xz * 0.021 + vec2(5.0, 61.0)) * 0.55 + vn(v_w.xz * 0.11 + vec2(23.0, 7.0)) * 0.45);
+		float lum = dot(alb, vec3(0.3, 0.5, 0.2));
+		vec3 loam = vec3(0.170, 0.092, 0.055) * (0.55 + lum * 1.9);
+		vec3 grass = vec3(0.085, 0.150, 0.040) * (0.55 + lum * 1.9);
+		alb = mix(alb, mix(loam, grass, patchy * (0.78 + 0.22 * wet)), gk);
+	}
 	float crust = clamp(1.0 - v_c.a, 0.0, 1.0);
 	if (crust > 0.001) {
 		vec3 a_salt = texture(tex_salt_albedo, p / tex_salt_tile).rgb;

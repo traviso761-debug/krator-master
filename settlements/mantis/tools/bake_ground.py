@@ -16,7 +16,7 @@ What makes the ground (each step a plain function of x, z; no draw order):
   2. seeded relief (Esper's `vnoise`), eased under the town (a town levels its own streets), on the strand and under the
      incense village's pad, so the 32 m grid holds the village's ground exactly;
   3. THE LAKE: the model's fresh lake at -1,071 m. The shore is where the ground meets that level (a level set, not the
-     model's 2 km mask); the bed is cut 3 m under it so the water's edge is clean;
+     model's 2 km mask), rolled into bays and points by a seeded field; the bed is cut 3 m under it so the water's edge is clean;
   4. THE SPRINGS at the terrace's foot north and south of the town: a pool each and a rill running down to the lake;
   5. THE WET FIELD (0..255): the strand and the reed shore, the springs and their rills (the ground shader and the flora read it);
   6. THE ROADS: Yuni's highway and the Izani highways from the model's own net51 lines; the gates' roads out to them and the
@@ -128,6 +128,10 @@ class Ground:
         strand = EB.smoothstep(LAKE + 1.0, LAKE + 9.0, b)          # the shore is smooth: silt and reed
         k = strand * (1 - 0.8 * self.town_w(X, Z)) * (1 - self.village_w(X, Z))
         h = b + n * k
+        # THE SHORE'S LINE: the model's contour is ruled straight through its 2 km cells, so the ground within 16 m of the lake's
+        # level is rolled by a 380 m and a 90 m field (bays and points some 50 m deep on this slope), but not under the town
+        sh = 3.2 * (EB.vnoise(X / 380.0, Z / 380.0, SEED + 5) - .5) + 1.2 * (EB.vnoise(X / 90.0, Z / 90.0, SEED + 6) - .5)
+        h = h + sh * (1 - EB.smoothstep(6.0, 16.0, np.abs(b - LAKE))) * (1 - self.town_w(X, Z))
         pool, rill = self.springs(X, Z, b)
         h = h - 0.7 * pool - 0.35 * rill
         below = np.clip((LAKE + 0.5 - h) / 3.0, 0, 1)             # the bed: 3 m under the level a few metres out

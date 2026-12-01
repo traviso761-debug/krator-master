@@ -44,7 +44,7 @@
    9000.0
   ],
   "cells": 44,
-  "shore_x": -760.0,
+  "shore_x": -780.0,
   "note": "the model's fresh lake; the shore is the ground's own level set, the bed cut 3 m under"
  },
  "pin": [
@@ -73,7 +73,7 @@
   "lake": {
    "x": -626.04,
    "z": 49.39,
-   "y": -1065.53
+   "y": -1065.51
   },
   "north": {
    "x": 164.53,
@@ -86,7 +86,7 @@
    "id": "mn.spring.0",
    "x": -520.0,
    "z": -430.0,
-   "y": -1062.35,
+   "y": -1061.4,
    "rill": [
     [
      -520.0,
@@ -118,7 +118,7 @@
    "id": "mn.spring.2",
    "x": -560.0,
    "z": 580.0,
-   "y": -1064.98,
+   "y": -1064.91,
    "rill": [
     [
      -560.0,
