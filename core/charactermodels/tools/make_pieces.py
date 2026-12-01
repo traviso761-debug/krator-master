@@ -1838,13 +1838,16 @@ def mocap_clean(c, times, rots, hips, o):
     a report. In turn:
       - ORIGIN: the cut starts over the origin facing +Z (a capture walks about the floor; a cut out of its middle
         starts wherever the performer had got to, facing wherever). Off with o['origin'] false.
-        o['aim'] = [joint, seconds into the cut] turns it so that joint, then, is along +Z from the hips: a kick or a
-        punch lands on what stands in front of the figure.
+        o['aim'] = [joint, seconds into the cut] turns it so that joint, then, is along +Z from the cut's origin: a kick
+        or a punch lands on what stands in front of the figure.
       - FLOOR: the lowest an ankle commonly comes in the cut is its rest height (a retarget onto other legs leaves the
         feet in the floor or over it); the few frames under that are lifted out.
       - PLANT: a foot that is down and still stays where it came down. The body is carried so that it does (the whole
         figure moved, not the leg bent: the pose is the capture's, only where it stands is ours), by the foot nearer
         under the hips when both are down; between steps the carry holds. This is what takes the skating out.
+      - HOME (o['home'] = seconds into the cut, the strike): from then on the travel is eased out, so the cut ends over
+        the origin (a drill's kick lands a pace on, where in a fight the opponent stands; the standing foot slides
+        back that pace through the recovery).
       - EASE: the first and last o['ease'] seconds (0.12) are eased from and to the cut's own first and last pose, so a
         cut made mid-movement does not start with a jerk.
     """
@@ -1855,10 +1858,10 @@ def mocap_clean(c, times, rots, hips, o):
         fwd = _qm(rots['Hips'][0]) @ (c.jrot[c.J['Hips']].T @ np.array([0.0, 0.0, 1.0]))
         if o.get('aim'):
             # a technique faces its target, not where the hips happened to point at the cut (a stance stands half
-            # turned): the joint that strikes, at the moment it strikes, lies along +Z from the hips
+            # turned): the joint that strikes, at the moment it strikes, lies along +Z from where the cut begins
             aj, at = o['aim'][0], float(o['aim'][1])
             ak = int(np.clip(np.searchsorted(times, at), 0, len(times) - 1))
-            ap = _clip_fk(c, rots, hips, (aj,))[aj][ak] - hips[ak]
+            ap = _clip_fk(c, rots, hips, (aj,))[aj][ak] - hips[0]
             if float(np.hypot(ap[0], ap[2])) > 0.15:
                 fwd = ap
                 rep['aim'] = aj
@@ -1944,6 +1947,16 @@ def mocap_clean(c, times, rots, hips, o):
                     slide1 += float(np.linalg.norm(P2[n][k, [0, 2]] - P2[n][k - 1, [0, 2]]))
         rep['planted_frames'] = {n: int(down[n].sum()) for n in feet}
         rep['slide_m'] = [round(slide0, 3), round(slide1, 3)]
+    if o.get('home') is not None and len(times) > 3:
+        # a strike made at an opponent does not walk on through them: after the moment of the strike the travel is
+        # eased out, and the cut ends over the origin it began on
+        th = float(o['home'])
+        u = np.clip((times - th) / max(1e-6, float(times[-1]) - th), 0.0, 1.0)
+        u = u * u * (3 - 2 * u)
+        end = hips[-1, [0, 2]].copy()
+        hips[:, 0] -= u * end[0]
+        hips[:, 2] -= u * end[1]
+        rep['homed_m'] = round(float(np.hypot(end[0], end[1])), 2)
     ez = float(o.get('ease', 0.12))
     if ez > 0 and len(times) > 6:
         ne = max(1, int(round(ez / float(times[1] - times[0]))))
