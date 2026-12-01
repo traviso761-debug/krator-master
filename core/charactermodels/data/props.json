@@ -715,6 +715,138 @@
    "kind": "tool"
   },
   {
+   "id": "salt_rake",
+   "label": "Wooden salt rake",
+   "hand": "R",
+   "glb": "pieces/props/salt_rake.glb",
+   "grip": "fist",
+   "support": [
+    0,
+    0.22,
+    0,
+    0,
+    0.62,
+    0
+   ]
+  },
+  {
+   "id": "salt_shovel",
+   "label": "Wooden salt shovel",
+   "hand": "R",
+   "glb": "pieces/props/salt_shovel.glb",
+   "grip": "fist",
+   "support": [
+    0,
+    0.2,
+    0,
+    0,
+    0.56,
+    0
+   ]
+  },
+  {
+   "id": "salt_basket",
+   "label": "Palm-leaf salt basket",
+   "hand": "R",
+   "glb": "pieces/props/salt_basket.glb",
+   "grip": "wide"
+  },
+  {
+   "id": "salt_sack",
+   "label": "Filled salt sack",
+   "hand": "R",
+   "glb": "pieces/props/salt_sack.glb",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "qirba_waterskin",
+   "label": "Qirba goat-hide waterskin",
+   "hand": "L",
+   "glb": "pieces/props/qirba_waterskin.glb",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.13,
+    0.12,
+    0.5
+   ]
+  },
+  {
+   "id": "camel_lead_rope",
+   "label": "Camel halter lead rope",
+   "hand": "R",
+   "glb": "pieces/props/camel_lead_rope.glb",
+   "grip": "fist"
+  },
+  {
+   "id": "tent_mallet",
+   "label": "Wooden tent-peg mallet",
+   "hand": "R",
+   "glb": "pieces/props/tent_mallet.glb",
+   "grip": "fist",
+   "blade": [
+    0.24,
+    0.38
+   ]
+  },
+  {
+   "id": "tent_peg",
+   "label": "Hardwood tent peg",
+   "hand": "L",
+   "glb": "pieces/props/tent_peg.glb",
+   "grip": "fist"
+  },
+  {
+   "id": "quarry_maul",
+   "label": "Stone-splitting quarry maul",
+   "hand": "R",
+   "glb": "pieces/props/quarry_maul.glb",
+   "grip": "fist",
+   "support": [
+    0,
+    -0.12,
+    0,
+    0,
+    0.44,
+    0
+   ],
+   "blade": [
+    0.44,
+    0.62
+   ]
+  },
+  {
+   "id": "quarry_wedge",
+   "label": "Quarry splitting wedge",
+   "hand": "L",
+   "glb": "pieces/props/quarry_wedge.glb",
+   "grip": "fist"
+  },
+  {
+   "id": "kiln_rake",
+   "label": "Gypsum-kiln ash rake",
+   "hand": "R",
+   "glb": "pieces/props/kiln_rake.glb",
+   "grip": "fist",
+   "support": [
+    0,
+    0.22,
+    0,
+    0,
+    0.65,
+    0
+   ]
+  },
+  {
    "id": "iziz_ornate_sword",
    "label": "Iziz Ornate Gladius Sword",
    "hand": "R",

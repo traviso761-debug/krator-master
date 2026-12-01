@@ -1,0 +1,1233 @@
+{
+ "compiler_version": 2,
+ "culture": "historians",
+ "module": "historians_arms_fits",
+ "compile_seconds": 76.95,
+ "male_count": 6,
+ "female_count": 6,
+ "prop_count": 0,
+ "avg_garment_kb": 488.8,
+ "total_glb_mb": 5.73,
+ "people": {
+  "id": "historians",
+  "name": "The Order of Historians (Longsong)",
+  "note": "The History Monks of Longsong (settlements/longsong): recruited from every people of Krator, so a wide range, leaning a little to the Xanadui round them (the owner, 2026-10-19); heads kept short (the men cropped, the women to a bob: style_share 1, the owner, 2026-10-20); older than most. Full Longsong & Keepwell cast (tools/make_garments.py & tools/garments/cultures/historians.py): novices, monks, elders, field agents, grand cartographers, Listeners of The Ear, Keepers of the Vault & Procrastinator, Chrono-Monks (Masters of Arms), Citadel Wardens, Festival of the Register Cham dancers, and Oidong Lower-Ward lay servants & scholars",
+  "ancestry": {
+   "african": [
+    0.05,
+    0.6
+   ],
+   "asian": [
+    0.2,
+    0.7
+   ],
+   "caucasian": [
+    0.1,
+    0.65
+   ]
+  },
+  "skin": [
+   "#f1d2bd",
+   "#d7ae88",
+   "#a87650",
+   "#6a4630",
+   "#4a2e20"
+  ],
+  "hair": [
+   "#110e0c",
+   "#2a1d15",
+   "#3b2a1e",
+   "#5a3a22"
+  ],
+  "eyes": [
+   "#2a1a10",
+   "#3b2414",
+   "#5a3a22",
+   "#4e6a80"
+  ],
+  "grey": 0.25,
+  "beard": 0.2,
+  "styles": {
+   "male": [
+    "Low_Fade",
+    "short04",
+    "short01"
+   ],
+   "female": [
+    "bob02",
+    "o4saken_chinesebob01",
+    "short03"
+   ]
+  },
+  "tiers": [
+   [
+    "novice",
+    0.079607
+   ],
+   [
+    "monk",
+    0.115571
+   ],
+   [
+    "servant",
+    0.07115
+   ],
+   [
+    "elder",
+    0.044518
+   ],
+   [
+    "agent",
+    0.053363
+   ],
+   [
+    "cartographer",
+    0.035575
+   ],
+   [
+    "listener",
+    0.035575
+   ],
+   [
+    "keeper",
+    0.035575
+   ],
+   [
+    "chronomonk",
+    0.035575
+   ],
+   [
+    "warden",
+    0.035575
+   ],
+   [
+    "cham",
+    0.02673
+   ],
+   [
+    "abbot_chronicler",
+    0.02673
+   ],
+   [
+    "printer_artisan",
+    0.035575
+   ],
+   [
+    "oidong_courier",
+    0.035575
+   ],
+   [
+    "rc6_inquisitor",
+    0.02673
+   ],
+   [
+    "puna_excavator",
+    0.02673
+   ],
+   [
+    "verge_chronicler",
+    0.02673
+   ],
+   [
+    "maritime_almanacker",
+    0.02673
+   ],
+   [
+    "astronomer_monk",
+    0.02673
+   ],
+   [
+    "ria_expeditionary",
+    0.02673
+   ],
+   [
+    "lux_envoy",
+    0.02673
+   ],
+   [
+    "tethis_diver",
+    0.02673
+   ],
+   [
+    "lu_tze_melon_monk",
+    0.017788
+   ],
+   [
+    "voth_underground",
+    0.02673
+   ],
+   [
+    "pc_relic_lancer",
+    0.017788
+   ],
+   [
+    "skywatch_visiting_scholar",
+    0.02916
+   ],
+   [
+    "hsn_ink_hooksword_chronicler",
+    0.028
+   ]
+  ],
+  "tier_labels": {
+   "novice": "Novice",
+   "monk": "Monk",
+   "servant": "Oidong Lower-Ward Servant, Artisan & Lay Scholar",
+   "elder": "Elder",
+   "agent": "Field agent (Keepwell Operative)",
+   "cartographer": "Grand Cartographer (Relic-Surveyor)",
+   "listener": "Listener of The Ear (Radio-Dish Astrologer)",
+   "keeper": "Keeper of the Vault & The Procrastinator",
+   "chronomonk": "Master of Arms (Procrastinator Chrono-Monk)",
+   "warden": "Longsong Citadel Warden (Dob-dob Guard)",
+   "cham": "Festival of the Register Cham Dancer (Shanag Black-Hat)",
+   "pc_relic_lancer": "Order of Historians Relic-Lancer (PC)",
+   "abbot_chronicler": "HM-01/03 Abbot-Chronicler & Saffron Prismarch",
+   "printer_artisan": "HM-01 Sprin-Zam Movable-Type Printer & Lens-Grinder",
+   "oidong_courier": "HM-01a/06 Oidong 9-Stage Courier & Singing Gjar Watcher",
+   "rc6_inquisitor": "HM-10 RC-6 Apex-Hazard Seizure & Unmaking Specialist",
+   "puna_excavator": "HM-02/05 High-Puna Excavator & Breath-Pipe Chronologist",
+   "verge_chronicler": "HM-09 Verge Scarp Dual-Zone Camel & Abyss Chronicler",
+   "maritime_almanacker": "HM-11/12 Ring-Sea Quarterly Almanac-Keeper & Witness",
+   "astronomer_monk": "HM-13 Skywatch Long-Count & Planet Vandrer Astronomer",
+   "ria_expeditionary": "HM-14/15 Silkhead Expeditionary & Footfall Salvage Buyer",
+   "lux_envoy": "HM-16 Lux Censorate-Watched Envoy & Anker Synchronizer",
+   "tethis_diver": "HM-17 Dalab Drift-Watcher & Tethis Lagoon Gene-Diver",
+   "lu_tze_melon_monk": "HM-18 Lu-Tze \"The Melon Monk\" (Blakhed & Labyrinth Sweeper)",
+   "voth_underground": "HM-19 Voth/Shim/Nazar Persecuted Underground Operative",
+   "skywatch_visiting_scholar": "Visiting Skywatch Long-Count Monk Scholar (HM-13 Envoy w/ Five-Wanderer Guest Stole)",
+   "hsn_ink_hooksword_chronicler": "Longsong Blued-Steel Hook-Sword Martial Chronicler"
+  },
+  "outfits": {
+   "male": {
+    "novice": {
+     "torso": "order_m_novice_shirt",
+     "legs": "order_m_novice_skirt",
+     "feet": "order_m_sandals",
+     "hold": {
+      "R": "oidong_butter_tea_bowl",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "monk": {
+     "torso": "order_m_monk_robe",
+     "feet": "order_m_sandals",
+     "hold": {
+      "R": "xan_hand_mani_wheel",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "servant": {
+     "torso": "order_m_servant_chuba",
+     "legs": "order_m_agent_trousers",
+     "feet": "order_m_servant_boots",
+     "head": "order_m_servant_cap",
+     "hold": {
+      "R": "hist_courtyard_broom"
+     }
+    },
+    "elder": {
+     "torso": "order_m_elder_robe",
+     "feet": "order_m_sandals",
+     "head": "order_m_elder_hat",
+     "legs": "order_m_elder_trousers",
+     "hold": {
+      "R": "oidong_butter_tea_bowl",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "agent": {
+     "torso": "order_m_agent_coat",
+     "legs": "order_m_agent_trousers",
+     "feet": "order_m_agent_boots",
+     "head": "order_m_agent_cowl",
+     "back": "order_m_agent_pack",
+     "hold": {
+      "R": "hist_courier_seal_baton",
+      "L": "split_tally_stick"
+     }
+    },
+    "cartographer": {
+     "torso": "order_m_cartographer_coat",
+     "back": "order_m_cartographer_pack",
+     "legs": "order_m_agent_trousers",
+     "feet": "order_m_cartographer_boots",
+     "head": "order_m_cartographer_cap",
+     "hold": {
+      "R": "crimson_speculum_spyglass",
+      "L": "azure_wax_tablet_diptych"
+     }
+    },
+    "listener": {
+     "torso": "order_m_listener_coat",
+     "legs": "order_m_agent_trousers",
+     "feet": "order_m_sandals",
+     "head": "order_m_listener_headset",
+     "hold": {
+      "R": "hist_acoustic_ear_horn",
+      "L": "azure_wax_tablet_diptych"
+     }
+    },
+    "keeper": {
+     "torso": "order_m_keeper_robe",
+     "back": "order_m_keeper_pack",
+     "feet": "order_m_keeper_boots",
+     "head": "order_m_keeper_cowl",
+     "hold": {
+      "R": "hist_lead_relic_caddy"
+     }
+    },
+    "chronomonk": {
+     "torso": "order_m_chronomonk_robe",
+     "legs": "order_m_chronomonk_pants",
+     "feet": "order_m_chronomonk_puttees",
+     "head": "order_m_chronomonk_band",
+     "hold": {
+      "R": "msh_hist_procrastinator_staff"
+     }
+    },
+    "warden": {
+     "torso": "order_m_warden_cuirass",
+     "legs": "order_m_warden_trousers",
+     "feet": "order_m_warden_boots",
+     "head": "order_m_warden_helm",
+     "hold": {
+      "R": "msh_hist_scripture_iron_scroll_mace",
+      "L": "msh_hist_mandala_buckler"
+     }
+    },
+    "cham": {
+     "torso": "order_m_cham_robe",
+     "feet": "order_m_warden_boots",
+     "head": "order_m_cham_hat",
+     "hold": {
+      "R": "hist_cham_phurba",
+      "L": "hist_cham_damaru"
+     }
+    },
+    "pc_relic_lancer": {
+     "head": "order_m_pc_lancer_helm",
+     "torso": "order_m_pc_lancer_armor",
+     "gloves": "order_m_pc_lancer_gloves",
+     "legs": "order_m_pc_lancer_greaves",
+     "feet": "order_m_pc_lancer_boots",
+     "hair": null,
+     "beard": null,
+     "type": "pc",
+     "label": "Order of Historians Relic-Lancer (PC)",
+     "back": "order_m_pc_lancer_pack",
+     "hold": {
+      "R": "relic_futuristic_carbine"
+     }
+    },
+    "abbot_chronicler": {
+     "head": "order_m_abbot_mitre",
+     "torso": "order_m_abbot_robe",
+     "back": "order_m_abbot_stave",
+     "legs": "order_m_elder_trousers",
+     "feet": "order_m_abbot_boots",
+     "type": "important_npc",
+     "hold": {
+      "R": "soundgrid_stylus",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "printer_artisan": {
+     "head": "order_m_printer_cap",
+     "torso": "order_m_printer_apron",
+     "gloves": "order_m_printer_cuffs",
+     "back": "order_m_printer_chase",
+     "legs": "order_m_warden_trousers",
+     "feet": "order_m_agent_boots",
+     "hold": {
+      "R": "hist_ink_brayer",
+      "L": "hist_woodblock_matrix"
+     }
+    },
+    "oidong_courier": {
+     "head": "order_m_courier_cap",
+     "torso": "order_m_courier_jacket",
+     "back": "order_m_courier_tubes",
+     "legs": "order_m_chronomonk_pants",
+     "feet": "order_m_chronomonk_puttees",
+     "hold": {
+      "R": "hist_courier_seal_baton"
+     }
+    },
+    "rc6_inquisitor": {
+     "head": "order_m_rc6_helm",
+     "torso": "order_m_rc6_cuirass",
+     "gloves": "order_m_rc6_gauntlets",
+     "back": "order_m_rc6_nullpack",
+     "legs": "order_m_warden_trousers",
+     "feet": "order_m_keeper_boots",
+     "hold": {
+      "R": "msh_hist_longsong_repeating_crossbow"
+     }
+    },
+    "puna_excavator": {
+     "head": "order_m_puna_hood",
+     "torso": "order_m_puna_chuba",
+     "back": "order_m_puna_pack",
+     "legs": "order_m_warden_trousers",
+     "feet": "order_m_puna_boots",
+     "hold": {
+      "R": "hist_gills_brucite_corer",
+      "L": "car_lung_salt_chunk"
+     }
+    },
+    "verge_chronicler": {
+     "head": "order_m_verge_litham",
+     "torso": "order_m_verge_burnous",
+     "back": "order_m_verge_pack",
+     "legs": "order_m_agent_trousers",
+     "feet": "order_m_verge_boots",
+     "hold": {
+      "R": "soundgrid_stylus",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "maritime_almanacker": {
+     "head": "order_m_mariner_hat",
+     "torso": "order_m_mariner_coat",
+     "back": "order_m_mariner_pack",
+     "legs": "order_m_agent_trousers",
+     "feet": "order_m_mariner_boots",
+     "hold": {
+      "R": "hist_gimbal_hourglass",
+      "L": "azure_wax_tablet_diptych"
+     }
+    },
+    "astronomer_monk": {
+     "head": "order_m_astronomer_mitre",
+     "torso": "order_m_astronomer_robe",
+     "back": "order_m_astronomer_armillary",
+     "legs": "order_m_novice_skirt",
+     "feet": "order_m_sandals",
+     "hold": {
+      "R": "iridescent_opal_prism",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "ria_expeditionary": {
+     "head": "order_m_silkhead_hood",
+     "torso": "order_m_silkhead_coat",
+     "back": "order_m_silkhead_pack",
+     "legs": "order_m_warden_trousers",
+     "feet": "order_m_warden_boots",
+     "hold": {
+      "R": "crimson_speculum_spyglass",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "lux_envoy": {
+     "head": "order_m_lux_biretta",
+     "torso": "order_m_lux_robe",
+     "legs": "order_m_agent_trousers",
+     "feet": "order_m_agent_boots",
+     "hold": {
+      "R": "celadon_tea_bowl",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "tethis_diver": {
+     "head": "order_m_tethis_mask",
+     "torso": "order_m_tethis_jerkin",
+     "back": "order_m_tethis_pack",
+     "legs": "order_m_chronomonk_pants",
+     "feet": "order_m_tethis_boots",
+     "hold": {
+      "R": "hist_gimbal_hourglass"
+     }
+    },
+    "lu_tze_melon_monk": {
+     "head": "order_m_lutze_hat",
+     "torso": "order_m_lutze_robe",
+     "back": "order_m_lutze_broom",
+     "legs": "order_m_chronomonk_pants",
+     "feet": "order_m_chronomonk_puttees",
+     "type": "important_npc",
+     "hold": {
+      "R": "hist_courtyard_broom"
+     }
+    },
+    "voth_underground": {
+     "head": "order_m_voth_cowl",
+     "torso": "order_m_voth_cloak",
+     "back": "order_m_voth_pack",
+     "legs": "order_m_agent_trousers",
+     "feet": "order_m_agent_boots",
+     "hold": {
+      "R": "azure_hooded_keeper_lamp",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "skywatch_visiting_scholar": {
+     "head": "jjm_m_monk_pandita",
+     "torso": "jjm_m_monk_kesa",
+     "gloves": "jjm_m_monk_bracers",
+     "legs": "jjm_m_monk_trousers",
+     "feet": "jjm_m_monk_puttees",
+     "back": "jjm_m_monk_bookpack",
+     "hold": {
+      "R": "hist_gimbal_hourglass",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "hsn_ink_hooksword_chronicler": {
+     "head": "hsn_m_hooksword_casque",
+     "torso": "hsn_m_hooksword_kesa",
+     "gloves": "hsn_m_hooksword_vambraces",
+     "legs": "hsn_m_hooksword_breeches",
+     "feet": "hsn_m_hooksword_boots",
+     "back": "hsn_m_hooksword_scrollpack",
+     "hold": {
+      "R": "msh_hist_ink_hook_sword",
+      "L": "msh_hist_mandala_buckler"
+     }
+    }
+   },
+   "female": {
+    "novice": {
+     "torso": "order_f_novice_shirt",
+     "legs": "order_f_novice_skirt",
+     "feet": "order_f_sandals",
+     "hold": {
+      "R": "oidong_butter_tea_bowl",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "monk": {
+     "torso": "order_f_monk_robe",
+     "feet": "order_f_sandals",
+     "hold": {
+      "R": "xan_hand_mani_wheel",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "servant": {
+     "torso": "order_f_servant_chuba",
+     "legs": "order_f_agent_trousers",
+     "feet": "order_f_servant_boots",
+     "head": "order_f_servant_cap",
+     "hold": {
+      "R": "hist_courtyard_broom"
+     }
+    },
+    "elder": {
+     "torso": "order_f_elder_robe",
+     "feet": "order_f_sandals",
+     "head": "order_f_elder_hat",
+     "legs": "order_f_elder_trousers",
+     "hold": {
+      "R": "oidong_butter_tea_bowl",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "agent": {
+     "torso": "order_f_agent_coat",
+     "legs": "order_f_agent_trousers",
+     "feet": "order_f_agent_boots",
+     "head": "order_f_agent_cowl",
+     "back": "order_f_agent_pack",
+     "hold": {
+      "R": "hist_courier_seal_baton",
+      "L": "split_tally_stick"
+     }
+    },
+    "cartographer": {
+     "torso": "order_f_cartographer_coat",
+     "back": "order_f_cartographer_pack",
+     "legs": "order_f_agent_trousers",
+     "feet": "order_f_cartographer_boots",
+     "head": "order_f_cartographer_cap",
+     "hold": {
+      "R": "crimson_speculum_spyglass",
+      "L": "azure_wax_tablet_diptych"
+     }
+    },
+    "listener": {
+     "torso": "order_f_listener_coat",
+     "legs": "order_f_agent_trousers",
+     "feet": "order_f_sandals",
+     "head": "order_f_listener_headset",
+     "hold": {
+      "R": "hist_acoustic_ear_horn",
+      "L": "azure_wax_tablet_diptych"
+     }
+    },
+    "keeper": {
+     "torso": "order_f_keeper_robe",
+     "back": "order_f_keeper_pack",
+     "feet": "order_f_keeper_boots",
+     "head": "order_f_keeper_cowl",
+     "hold": {
+      "R": "hist_lead_relic_caddy"
+     }
+    },
+    "chronomonk": {
+     "torso": "order_f_chronomonk_robe",
+     "legs": "order_f_chronomonk_pants",
+     "feet": "order_f_chronomonk_puttees",
+     "head": "order_f_chronomonk_band",
+     "hold": {
+      "R": "msh_hist_procrastinator_staff"
+     }
+    },
+    "warden": {
+     "torso": "order_f_warden_cuirass",
+     "legs": "order_f_warden_trousers",
+     "feet": "order_f_warden_boots",
+     "head": "order_f_warden_helm",
+     "hold": {
+      "R": "msh_hist_scripture_iron_scroll_mace",
+      "L": "msh_hist_mandala_buckler"
+     }
+    },
+    "cham": {
+     "torso": "order_f_cham_robe",
+     "feet": "order_f_warden_boots",
+     "head": "order_f_cham_hat",
+     "hold": {
+      "R": "hist_cham_phurba",
+      "L": "hist_cham_damaru"
+     }
+    },
+    "pc_relic_lancer": {
+     "head": "order_f_pc_lancer_helm",
+     "torso": "order_f_pc_lancer_armor",
+     "gloves": "order_f_pc_lancer_gloves",
+     "legs": "order_f_pc_lancer_greaves",
+     "feet": "order_f_pc_lancer_boots",
+     "hair": null,
+     "beard": null,
+     "type": "pc",
+     "label": "Order of Historians Relic-Lancer (PC)",
+     "back": "order_f_pc_lancer_pack",
+     "hold": {
+      "R": "relic_futuristic_carbine"
+     }
+    },
+    "abbot_chronicler": {
+     "head": "order_f_abbot_mitre",
+     "torso": "order_f_abbot_robe",
+     "back": "order_f_abbot_stave",
+     "legs": "order_f_elder_trousers",
+     "feet": "order_f_abbot_boots",
+     "type": "important_npc",
+     "hold": {
+      "R": "soundgrid_stylus",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "printer_artisan": {
+     "head": "order_f_printer_cap",
+     "torso": "order_f_printer_apron",
+     "gloves": "order_f_printer_cuffs",
+     "back": "order_f_printer_chase",
+     "legs": "order_f_warden_trousers",
+     "feet": "order_f_agent_boots",
+     "hold": {
+      "R": "hist_ink_brayer",
+      "L": "hist_woodblock_matrix"
+     }
+    },
+    "oidong_courier": {
+     "head": "order_f_courier_cap",
+     "torso": "order_f_courier_jacket",
+     "back": "order_f_courier_tubes",
+     "legs": "order_f_chronomonk_pants",
+     "feet": "order_f_chronomonk_puttees",
+     "hold": {
+      "R": "hist_courier_seal_baton"
+     }
+    },
+    "rc6_inquisitor": {
+     "head": "order_f_rc6_helm",
+     "torso": "order_f_rc6_cuirass",
+     "gloves": "order_f_rc6_gauntlets",
+     "back": "order_f_rc6_nullpack",
+     "legs": "order_f_warden_trousers",
+     "feet": "order_f_keeper_boots",
+     "hold": {
+      "R": "msh_hist_longsong_repeating_crossbow"
+     }
+    },
+    "puna_excavator": {
+     "head": "order_f_puna_hood",
+     "torso": "order_f_puna_chuba",
+     "back": "order_f_puna_pack",
+     "legs": "order_f_warden_trousers",
+     "feet": "order_f_puna_boots",
+     "hold": {
+      "R": "hist_gills_brucite_corer",
+      "L": "car_lung_salt_chunk"
+     }
+    },
+    "verge_chronicler": {
+     "head": "order_f_verge_litham",
+     "torso": "order_f_verge_burnous",
+     "back": "order_f_verge_pack",
+     "legs": "order_f_agent_trousers",
+     "feet": "order_f_verge_boots",
+     "hold": {
+      "R": "soundgrid_stylus",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "maritime_almanacker": {
+     "head": "order_f_mariner_hat",
+     "torso": "order_f_mariner_coat",
+     "back": "order_f_mariner_pack",
+     "legs": "order_f_agent_trousers",
+     "feet": "order_f_mariner_boots",
+     "hold": {
+      "R": "hist_gimbal_hourglass",
+      "L": "azure_wax_tablet_diptych"
+     }
+    },
+    "astronomer_monk": {
+     "head": "order_f_astronomer_mitre",
+     "torso": "order_f_astronomer_robe",
+     "back": "order_f_astronomer_armillary",
+     "legs": "order_f_novice_skirt",
+     "feet": "order_f_sandals",
+     "hold": {
+      "R": "iridescent_opal_prism",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "ria_expeditionary": {
+     "head": "order_f_silkhead_hood",
+     "torso": "order_f_silkhead_coat",
+     "back": "order_f_silkhead_pack",
+     "legs": "order_f_warden_trousers",
+     "feet": "order_f_warden_boots",
+     "hold": {
+      "R": "crimson_speculum_spyglass",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "lux_envoy": {
+     "head": "order_f_lux_biretta",
+     "torso": "order_f_lux_robe",
+     "legs": "order_f_agent_trousers",
+     "feet": "order_f_agent_boots",
+     "hold": {
+      "R": "celadon_tea_bowl",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "tethis_diver": {
+     "head": "order_f_tethis_mask",
+     "torso": "order_f_tethis_jerkin",
+     "back": "order_f_tethis_pack",
+     "legs": "order_f_chronomonk_pants",
+     "feet": "order_f_tethis_boots",
+     "hold": {
+      "R": "hist_gimbal_hourglass"
+     }
+    },
+    "lu_tze_melon_monk": {
+     "head": "order_f_lutze_hat",
+     "torso": "order_f_lutze_robe",
+     "back": "order_f_lutze_broom",
+     "legs": "order_f_chronomonk_pants",
+     "feet": "order_f_chronomonk_puttees",
+     "type": "important_npc",
+     "hold": {
+      "R": "hist_courtyard_broom"
+     }
+    },
+    "voth_underground": {
+     "head": "order_f_voth_cowl",
+     "torso": "order_f_voth_cloak",
+     "back": "order_f_voth_pack",
+     "legs": "order_f_agent_trousers",
+     "feet": "order_f_agent_boots",
+     "hold": {
+      "R": "azure_hooded_keeper_lamp",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "skywatch_visiting_scholar": {
+     "head": "jjm_f_monk_pandita",
+     "torso": "jjm_f_monk_kesa",
+     "gloves": "jjm_f_monk_bracers",
+     "legs": "jjm_f_monk_trousers",
+     "feet": "jjm_f_monk_puttees",
+     "back": "jjm_f_monk_bookpack",
+     "hold": {
+      "R": "hist_gimbal_hourglass",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "hsn_ink_hooksword_chronicler": {
+     "head": "hsn_f_hooksword_casque",
+     "torso": "hsn_f_hooksword_kesa",
+     "gloves": "hsn_f_hooksword_vambraces",
+     "legs": "hsn_f_hooksword_breeches",
+     "feet": "hsn_f_hooksword_boots",
+     "back": "hsn_f_hooksword_scrollpack",
+     "hold": {
+      "R": "msh_hist_ink_hook_sword",
+      "L": "msh_hist_mandala_buckler"
+     }
+    }
+   }
+  },
+  "style_share": 1,
+  "godot_native": true
+ },
+ "male_items": [
+  {
+   "id": "hsn_m_hooksword_casque",
+   "name": "Longsong Blued-Steel & Evidential-Bronze Martial Casque",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/hsn_m_hooksword_casque.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00156,
+    0.00318,
+    0.00449
+   ],
+   "mip_var_hi": [
+    0.00536,
+    0.00594,
+    0.00607,
+    0.00611
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_m_hooksword_kesa",
+   "name": "Blued-Steel Brigandine & Saffron-Maroon Martial Kesa",
+   "slot": "torso",
+   "glb": "pieces/mpfb_male/hsn_m_hooksword_kesa.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "tucks": true,
+   "hem": 0.0,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADzzAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAACzP////////f//////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////////////////////////////////////////////////////////z8wA8IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAMAAAAAAAAAAP/////DAwAAAAAAAAAAAAD/////AwAA////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P//AADw////Pz8AAAAAAAAAAAAAAAAAAPD//////////////////////////////////////////////////////w/////////////////w8/////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwP////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMMw8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAD8AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAABzP////////7/////////////////////////////////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/////////////////////////////////////////////////////////wMzEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAA8P///z88AAAAAAAAAAAAAPz///8PAAD8////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8DAMD//////AAAAAAAAAAAAAAAAAAAwP//////////////////////////////////////////////////////w///////////////Dz8PAADw////D/D//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAwAAAAAPz/////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw8w==",
+   "hides": 4042,
+   "hide_by": "rays",
+   "hide_parts": [
+    "Human.nipple"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00401,
+    0.00679,
+    0.00924
+   ],
+   "mip_var_hi": [
+    0.0112,
+    0.01149,
+    0.01163,
+    0.01165
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_m_hooksword_vambraces",
+   "name": "Blued-Steel Hook-Deflecting Monastic Vambraces",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_male/hsn_m_hooksword_vambraces.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMwAwAAwMw/OzDwz8/f8/P///////////////////////////////4AwMAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAD//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/DwDwD/Af8MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzAwADAAz89DMzDMzv8/P////////////////////////////////DwQDwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAPz/DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P8/AMA/wL/AMwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 648,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.007,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0007,
+    0.00165,
+    0.00249
+   ],
+   "mip_var_hi": [
+    0.00312,
+    0.00363,
+    0.00404,
+    0.00404
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_m_hooksword_breeches",
+   "name": "Order-Blue Mandala-Woven Martial Breeches",
+   "slot": "legs",
+   "glb": "pieces/mpfb_male/hsn_m_hooksword_breeches.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "legged": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPT/DwAAMzQAAAAAAPz//w8AAAP8/////////////////////////////////////////8//PwAAAADw////////////////////////////////////////////////////////////////////////////////////////////////////AMDP/8//AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAwAAAAAAAAADwA8AMAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v8AADCDAwAAAADA////////AAAw8P//z//////////////////////////////////////////////////////////P/////wMAAAAA//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD////////P/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAADAAAAAPAAAAAAAAAA8A/AAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 2832,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.005,
+    0.00659,
+    0.00706
+   ],
+   "mip_var_hi": [
+    0.00716,
+    0.0072,
+    0.00722,
+    0.00723
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_m_hooksword_boots",
+   "name": "Blued-Steel & Saffron Puttee Monastic Boots",
+   "slot": "feet",
+   "glb": "pieces/mpfb_male/hsn_m_hooksword_boots.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4208,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0061,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00347,
+    0.00571,
+    0.00697
+   ],
+   "mip_var_hi": [
+    0.00748,
+    0.00769,
+    0.00784,
+    0.00786
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_m_hooksword_scrollpack",
+   "name": "Lacquered Chronicle Scroll-Tube & Inkstone Pack",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/hsn_m_hooksword_scrollpack.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00122,
+    0.00277,
+    0.0041
+   ],
+   "mip_var_hi": [
+    0.00484,
+    0.00514,
+    0.00536,
+    0.00538
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  }
+ ],
+ "female_items": [
+  {
+   "id": "hsn_f_hooksword_casque",
+   "name": "Longsong Blued-Steel & Evidential-Bronze Martial Casque",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/hsn_f_hooksword_casque.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0066,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00157,
+    0.00317,
+    0.00439
+   ],
+   "mip_var_hi": [
+    0.00509,
+    0.00553,
+    0.00571,
+    0.00572
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_f_hooksword_kesa",
+   "name": "Blued-Steel Brigandine & Saffron-Maroon Martial Kesa",
+   "slot": "torso",
+   "glb": "pieces/mpfb_female/hsn_f_hooksword_kesa.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "tucks": true,
+   "hem": 0.0,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////9P/Q/8I//////8AAAAAAAAAMwD/M88P/z////+D//////////////////////////////////////D/8////////////////////////////////////////////////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////////////////////////////////////////////////////////z8AA8IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8DAAAAAAAAAAAAAAD/////AwAA////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P//AADw////Pz8AAAAAAAAAAAAAAAAAAPD/////////////////////////////////////f////////////////w8P8////////////8OA8Pz/DwADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwP////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P///////////8//GP/g/8A//////8AAAAAAAAAD8A/z/PD//P//D/3//////////////////////////P//////w9/P/wP/////////////////////////////////////////////////////////AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/////////////////////////////////////////////////////////wMwEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///z8AAAAAAAAAAAAAAPz///8PAAD8////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8DAMD//////AAAAAAAAAAAAAAAAAAAwO////////////////////////////////////8/////////////////wzD///////////8/DAQPAMDE//8AAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAPz/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwMw==",
+   "hides": 3723,
+   "hide_by": "rays",
+   "hide_parts": [
+    "Human.nipple"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00379,
+    0.00643,
+    0.00871
+   ],
+   "mip_var_hi": [
+    0.01047,
+    0.01087,
+    0.011,
+    0.01101
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_f_hooksword_vambraces",
+   "name": "Blued-Steel Hook-Deflecting Monastic Vambraces",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_female/hsn_f_hooksword_vambraces.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw8wAwMAwM8/AzDwDM/PAGP8fz/P//////////////////////////8AwMAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAD//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHz8DwDwA/AD8MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwzAwADAwz8wzMzDMwMw9M8v/yPP//////////////////////////DwwDwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAPz/DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8PI/AMAPwA/AMwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 602,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.007,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00071,
+    0.00163,
+    0.0024
+   ],
+   "mip_var_hi": [
+    0.00293,
+    0.0033,
+    0.00364,
+    0.00366
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_f_hooksword_breeches",
+   "name": "Order-Blue Mandala-Woven Martial Breeches",
+   "slot": "legs",
+   "glb": "pieces/mpfb_female/hsn_f_hooksword_breeches.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "legged": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwzEAAAAAAAAAAAAAAAAP//DwDwzcADAAAAAPz//w///////////////////////////////////////////////8//PwAAAAD8////////////////////////////////////////////////////////////////////////////////////////////////////AMDP/8//L8MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAIA/AAAAAADAADwA8AMAAAAAMAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDMgAAAAAAAAAAAAAADA//8AAO8MPAAAAADA////////8P/////////////////////////////////////////////////////////////////P/////wMAAADA//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD////////P/xzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAADAAAPQPAAAAAAAwAA8A/AAAAAAADAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 2960,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00494,
+    0.00668,
+    0.00708
+   ],
+   "mip_var_hi": [
+    0.00717,
+    0.00721,
+    0.00722,
+    0.00723
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_f_hooksword_boots",
+   "name": "Blued-Steel & Saffron Puttee Monastic Boots",
+   "slot": "feet",
+   "glb": "pieces/mpfb_female/hsn_f_hooksword_boots.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4208,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00346,
+    0.00576,
+    0.00702
+   ],
+   "mip_var_hi": [
+    0.00757,
+    0.00776,
+    0.00791,
+    0.00794
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "hsn_f_hooksword_scrollpack",
+   "name": "Lacquered Chronicle Scroll-Tube & Inkstone Pack",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/hsn_f_hooksword_scrollpack.glb",
+   "culture": "historians",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00123,
+    0.00274,
+    0.00406
+   ],
+   "mip_var_hi": [
+    0.00482,
+    0.00512,
+    0.00533,
+    0.00536
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.52,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  }
+ ],
+ "props": []
+}

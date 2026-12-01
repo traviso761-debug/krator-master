@@ -1,0 +1,3630 @@
+{
+ "compiler_version": 2,
+ "culture": "islanders",
+ "module": "islanders",
+ "compile_seconds": 33.12,
+ "male_count": 6,
+ "female_count": 6,
+ "prop_count": 0,
+ "avg_garment_kb": 396.6,
+ "total_glb_mb": 4.65,
+ "people": {
+  "id": "islanders",
+  "name": "Ring Sea Islanders",
+  "note": "Austronesian-Polynesian & Sumba maritime peoples of the southern Ring Sea (1.93-2.0 atm; LORE.md S6.2, S6.12, S9; PROPOSAL-RING-ISLES.md): East Kautoan royal shell-mint kingdoms (hinggi ikat, tapa barkcloth, mamuli gold, coconut-coir tebutebu cuirassiers & beehive kiln-shamans), West Sikau/Hikau horned-roof kora-kora chiefdoms, exiled Hetanini courtiers & shore guerrillas, Hook Hukoa tin-tarp salvage boatwrights, and Noah's Regret Hooked-Sun Lanong freebooters (18 tiers at 100% M+F parity; tools/garments/cultures/islanders.py).",
+  "ancestry": {
+   "african": [
+    0.2,
+    0.4
+   ],
+   "asian": [
+    0.4,
+    0.65
+   ],
+   "caucasian": [
+    0.05,
+    0.2
+   ]
+  },
+  "skin": [
+   "#c4956a",
+   "#b98a62",
+   "#9c704b",
+   "#7c5537"
+  ],
+  "hair": [
+   "#0f0c0a",
+   "#1a1410",
+   "#2a2018"
+  ],
+  "eyes": [
+   "#2a1a10",
+   "#3b2414",
+   "#4e311b"
+  ],
+  "grey": 0.5,
+  "beard": 0.25,
+  "morph": {
+   "weight": [
+    0.0,
+    0.45
+   ],
+   "muscle": [
+    0.05,
+    0.55
+   ]
+  },
+  "styles": {
+   "male": [
+    "afro01",
+    "long01",
+    "culturalibre_hair_02",
+    "punkduck_alpha7_long",
+    "Dreads_with_Fade",
+    "braided_curly_beads4"
+   ],
+   "female": [
+    "punkduck_alpha7_curly",
+    "long01",
+    "afro01",
+    "elvs_lady_hippy_hair",
+    "AfroPonytail",
+    "braided_curly_beads4"
+   ]
+  },
+  "tiers": [
+   [
+    "kau_fisher_diver",
+    0.12
+   ],
+   [
+    "kau_salt_weaver",
+    0.08
+   ],
+   [
+    "kau_valapo_smith",
+    0.06
+   ],
+   [
+    "kau_shell_factor",
+    0.08
+   ],
+   [
+    "kau_tebutebu_guard",
+    0.08
+   ],
+   [
+    "shaman",
+    0.04
+   ],
+   [
+    "kau_marapu_noble",
+    0.05
+   ],
+   [
+    "west_rumah_planter",
+    0.09
+   ],
+   [
+    "west_master_carver",
+    0.06
+   ],
+   [
+    "west_korakora_marine",
+    0.07
+   ],
+   [
+    "west_moon_oracle",
+    0.04
+   ],
+   [
+    "het_exile_envoy",
+    0.04
+   ],
+   [
+    "het_shore_guerrilla",
+    0.04
+   ],
+   [
+    "huk_salvage_wright",
+    0.06
+   ],
+   [
+    "lan_sweep_raider",
+    0.06
+   ],
+   [
+    "lan_hooked_captain",
+    0.03
+   ],
+   [
+    "isl_hero_ariki",
+    0.0
+   ],
+   [
+    "lan_hero_admiral",
+    0.0
+   ],
+   [
+    "heri_exile_king",
+    0.0
+   ]
+  ],
+  "tier_labels": {
+   "kau_fisher_diver": "Kautoan Pearl Diver & Oruwa Paddler (Wai-Kautoa)",
+   "kau_salt_weaver": "NW Glasswort Soda-Burner & Indigo Hinggi Weaver",
+   "kau_valapo_smith": "Valapo Charcoal-Bloomery Ironwright & Drua Builder",
+   "kau_shell_factor": "Royal Shell-Mint Assessor & Izanitown Talent Broker",
+   "kau_tebutebu_guard": "Royal Kautoan Coconut-Coir Cuirassier & Koa Warrior (MC-05)",
+   "shaman": "Kiln-Mask Bell-Shaman (Ash-Spirit Caller)",
+   "kau_marapu_noble": "Uma Megalithic Patrician & Mamuli Ariki High Chief",
+   "west_rumah_planter": "Hikau Horned-Roof Clove Planter & Stilt Weaver",
+   "west_master_carver": "Kautono Proa Mariner & Wave Stick-Chart Navigator",
+   "west_korakora_marine": "Kora-Kora Galley Marine & Pencak Bladesman",
+   "west_moon_oracle": "Marae White-Moon Tapa Medium & Spirit-Caller",
+   "het_exile_envoy": "Exiled Kingdom of Hetanini Datu Chief & Ys Courtier",
+   "het_shore_guerrilla": "SW Throne Hetanini Shore Guerrilla & Ranj Runner",
+   "huk_salvage_wright": "Hook Hukoa Freighter-Stack Boatwright & Tin-Tarp Rigger",
+   "lan_sweep_raider": "Noah's Regret Lanong Sweep-Corsair",
+   "lan_hooked_captain": "Hooked-Sun Freebooter Quartermaster (Noah's Regret)",
+   "isl_hero_ariki": "Ariki Nui of the Twin Drua (King of Kautoa)",
+   "lan_hero_admiral": "Hooked-Sun Catamaran Admiral (Noah's Regret)",
+   "heri_exile_king": "Heri \u00b7 Exile King of Het\u0101nini"
+  },
+  "outfits": {
+   "male": {
+    "kau_fisher_diver": {
+     "head": "isl_m_diver_brim",
+     "torso": "isl_m_diver_wrap",
+     "gloves": "isl_m_diver_cords",
+     "legs": "isl_m_diver_maro",
+     "feet": "isl_m_diver_sandals",
+     "back": "isl_m_diver_creel",
+     "region": "kautoa"
+    },
+    "kau_salt_weaver": {
+     "head": "isl_m_weaver_headcloth",
+     "torso": "isl_m_weaver_tunic",
+     "gloves": "isl_m_weaver_wraps",
+     "legs": "isl_m_weaver_lavalava",
+     "feet": "isl_m_weaver_sandals",
+     "back": "isl_m_weaver_skeins",
+     "region": "kautoa"
+    },
+    "kau_valapo_smith": {
+     "head": "isl_m_smith_band",
+     "torso": "isl_m_smith_apron",
+     "gloves": "isl_m_smith_bracers",
+     "legs": "isl_m_smith_kilt",
+     "feet": "isl_m_smith_boots",
+     "back": "isl_m_smith_adzepack",
+     "region": "kautoa"
+    },
+    "kau_shell_factor": {
+     "head": "isl_m_factor_turban",
+     "torso": "isl_m_factor_mantle",
+     "gloves": "isl_m_factor_cuffs",
+     "legs": "isl_m_factor_sarong",
+     "feet": "isl_m_factor_sandals",
+     "back": "isl_m_factor_ledger",
+     "region": "kautoa"
+    },
+    "kau_tebutebu_guard": {
+     "head": "isl_m_guard_helm",
+     "torso": "isl_m_guard_cuirass",
+     "gloves": "isl_m_guard_vambraces",
+     "legs": "isl_m_guard_kilt",
+     "feet": "isl_m_guard_greaves",
+     "back": "isl_m_guard_backshield",
+     "region": "kautoa",
+     "hold": {
+      "R": "msh_isl_tebutebu_sword",
+      "L": "msh_isl_kapkap_shield"
+     }
+    },
+    "shaman": {
+     "head": "isl_m_shaman_mask",
+     "torso": "isl_m_shaman_mantle",
+     "gloves": "isl_m_shaman_cuffs",
+     "legs": "isl_m_shaman_kilt",
+     "feet": "isl_m_shaman_sandals",
+     "back": "isl_m_shaman_chimes",
+     "region": "kautoa",
+     "beard": null
+    },
+    "kau_marapu_noble": {
+     "head": "isl_m_noble_headdress",
+     "torso": "isl_m_noble_robe",
+     "gloves": "isl_m_noble_bangles",
+     "legs": "isl_m_noble_hinggi",
+     "feet": "isl_m_noble_sandals",
+     "back": "isl_m_noble_cape",
+     "region": "kautoa"
+    },
+    "west_rumah_planter": {
+     "head": "isl_m_rumah_tengkuluk",
+     "torso": "isl_m_rumah_baju",
+     "gloves": "isl_m_rumah_wraps",
+     "legs": "isl_m_rumah_sarong",
+     "feet": "isl_m_rumah_sandals",
+     "back": "isl_m_rumah_pannier",
+     "region": "west_isles"
+    },
+    "west_master_carver": {
+     "head": "isl_m_carver_cap",
+     "torso": "isl_m_carver_vest",
+     "gloves": "isl_m_carver_cuffs",
+     "legs": "isl_m_carver_breeches",
+     "feet": "isl_m_carver_sandals",
+     "back": "isl_m_carver_chart",
+     "region": "west_isles"
+    },
+    "west_korakora_marine": {
+     "head": "isl_m_marine_helm",
+     "torso": "isl_m_marine_corslet",
+     "gloves": "isl_m_marine_bracers",
+     "legs": "isl_m_marine_kilt",
+     "feet": "isl_m_marine_greaves",
+     "back": "isl_m_marine_quiver",
+     "region": "west_isles",
+     "hold": {
+      "R": "msh_isl_shark_knuckle_trident",
+      "L": "msh_isl_kapkap_shield"
+     }
+    },
+    "west_moon_oracle": {
+     "head": "isl_m_oracle_crown",
+     "torso": "isl_m_oracle_vestment",
+     "gloves": "isl_m_oracle_shells",
+     "legs": "isl_m_oracle_skirt",
+     "feet": "isl_m_oracle_sandals",
+     "back": "isl_m_oracle_streamer",
+     "region": "west_isles"
+    },
+    "het_exile_envoy": {
+     "head": "isl_m_het_crown",
+     "torso": "isl_m_het_coat",
+     "gloves": "isl_m_het_cuffs",
+     "legs": "isl_m_het_sarong",
+     "feet": "isl_m_het_shoes",
+     "back": "isl_m_het_mantle",
+     "region": "hetanini"
+    },
+    "het_shore_guerrilla": {
+     "head": "isl_m_reb_hood",
+     "torso": "isl_m_reb_harness",
+     "gloves": "isl_m_reb_bracers",
+     "legs": "isl_m_reb_breeches",
+     "feet": "isl_m_reb_boots",
+     "back": "isl_m_reb_gourds",
+     "region": "hetanini",
+     "beard": null,
+     "hold": {
+      "L": "msh_isl_stingray_longbow"
+     }
+    },
+    "huk_salvage_wright": {
+     "head": "isl_m_huk_cap",
+     "torso": "isl_m_huk_jerkin",
+     "gloves": "isl_m_huk_gloves",
+     "legs": "isl_m_huk_slops",
+     "feet": "isl_m_huk_boots",
+     "back": "isl_m_huk_rigpack",
+     "region": "hukoa_hook"
+    },
+    "lan_sweep_raider": {
+     "head": "isl_m_lan_bandana",
+     "torso": "isl_m_lan_vest",
+     "gloves": "isl_m_lan_bracers",
+     "legs": "isl_m_lan_slops",
+     "feet": "isl_m_lan_sandals",
+     "back": "isl_m_lan_grapnel",
+     "region": "lanong_pirate",
+     "hold": {
+      "R": "msh_isl_valapo_war_paddle"
+     }
+    },
+    "lan_hooked_captain": {
+     "head": "isl_m_capt_hat",
+     "torso": "isl_m_capt_jack",
+     "gloves": "isl_m_capt_gauntlets",
+     "legs": "isl_m_capt_breeches",
+     "feet": "isl_m_capt_boots",
+     "back": "isl_m_capt_cape",
+     "region": "lanong_pirate",
+     "hold": {
+      "R": "msh_izani_gladius",
+      "L": "msh_izani_legion_parma"
+     }
+    },
+    "isl_hero_ariki": {
+     "head": "isl_m_ariki_helm",
+     "torso": "isl_m_ariki_cuirass",
+     "gloves": "isl_m_ariki_bracers",
+     "legs": "isl_m_ariki_lavalava",
+     "feet": "isl_m_ariki_greaves",
+     "back": "isl_m_ariki_mantle",
+     "region": "kautoa",
+     "type": "important_npc",
+     "hold": {
+      "R": "msh_isl_tebutebu_sword",
+      "L": "msh_isl_kapkap_shield"
+     }
+    },
+    "lan_hero_admiral": {
+     "head": "isl_m_admiral_hat",
+     "torso": "isl_m_admiral_jack",
+     "gloves": "isl_m_admiral_gauntlets",
+     "legs": "isl_m_admiral_breeches",
+     "feet": "isl_m_admiral_boots",
+     "back": "isl_m_admiral_cape",
+     "region": "lanong_pirate",
+     "type": "important_npc"
+    },
+    "heri_exile_king": {
+     "head": "isl_m_heri_leviathan_crown",
+     "torso": "isl_m_heri_hinggi_pectoral",
+     "gloves": "isl_m_heri_gold_wristlets",
+     "legs": "isl_m_heri_royal_malo",
+     "feet": "isl_m_heri_shell_anklets",
+     "back": "isl_m_heri_spine_totem_train",
+     "region": "hetanini",
+     "type": "important_npc",
+     "godot_native": true,
+     "hair": "hair_s2_03_swept_back_medium",
+     "beard": null,
+     "scale": 1.04,
+     "skin": [
+      "#584036",
+      "#64483c"
+     ],
+     "hair_colors": [
+      "#0f0c0a",
+      "#181310"
+     ],
+     "eye_colors": [
+      "#e6ae2c",
+      "#d89e2a"
+     ],
+     "hold": {
+      "R": "msh_isl_valapo_war_paddle"
+     }
+    }
+   },
+   "female": {
+    "kau_fisher_diver": {
+     "head": "isl_f_diver_brim",
+     "torso": "isl_f_diver_wrap",
+     "gloves": "isl_f_diver_cords",
+     "legs": "isl_f_diver_maro",
+     "feet": "isl_f_diver_sandals",
+     "back": "isl_f_diver_creel",
+     "region": "kautoa"
+    },
+    "kau_salt_weaver": {
+     "head": "isl_f_weaver_headcloth",
+     "torso": "isl_f_weaver_tunic",
+     "gloves": "isl_f_weaver_wraps",
+     "legs": "isl_f_weaver_lavalava",
+     "feet": "isl_f_weaver_sandals",
+     "back": "isl_f_weaver_skeins",
+     "region": "kautoa"
+    },
+    "kau_valapo_smith": {
+     "head": "isl_f_smith_band",
+     "torso": "isl_f_smith_apron",
+     "gloves": "isl_f_smith_bracers",
+     "legs": "isl_f_smith_kilt",
+     "feet": "isl_f_smith_boots",
+     "back": "isl_f_smith_adzepack",
+     "region": "kautoa"
+    },
+    "kau_shell_factor": {
+     "head": "isl_f_factor_turban",
+     "torso": "isl_f_factor_mantle",
+     "gloves": "isl_f_factor_cuffs",
+     "legs": "isl_f_factor_sarong",
+     "feet": "isl_f_factor_sandals",
+     "back": "isl_f_factor_ledger",
+     "region": "kautoa"
+    },
+    "kau_tebutebu_guard": {
+     "head": "isl_f_guard_helm",
+     "torso": "isl_f_guard_cuirass",
+     "gloves": "isl_f_guard_vambraces",
+     "legs": "isl_f_guard_kilt",
+     "feet": "isl_f_guard_greaves",
+     "back": "isl_f_guard_backshield",
+     "region": "kautoa",
+     "hold": {
+      "R": "msh_isl_tebutebu_sword",
+      "L": "msh_isl_kapkap_shield"
+     }
+    },
+    "shaman": {
+     "head": "isl_f_shaman_mask",
+     "torso": "isl_f_shaman_mantle",
+     "gloves": "isl_f_shaman_cuffs",
+     "legs": "isl_f_shaman_kilt",
+     "feet": "isl_f_shaman_sandals",
+     "back": "isl_f_shaman_chimes",
+     "region": "kautoa",
+     "beard": null
+    },
+    "kau_marapu_noble": {
+     "head": "isl_f_noble_headdress",
+     "torso": "isl_f_noble_robe",
+     "gloves": "isl_f_noble_bangles",
+     "legs": "isl_f_noble_hinggi",
+     "feet": "isl_f_noble_sandals",
+     "back": "isl_f_noble_cape",
+     "region": "kautoa"
+    },
+    "west_rumah_planter": {
+     "head": "isl_f_rumah_tengkuluk",
+     "torso": "isl_f_rumah_baju",
+     "gloves": "isl_f_rumah_wraps",
+     "legs": "isl_f_rumah_sarong",
+     "feet": "isl_f_rumah_sandals",
+     "back": "isl_f_rumah_pannier",
+     "region": "west_isles"
+    },
+    "west_master_carver": {
+     "head": "isl_f_carver_cap",
+     "torso": "isl_f_carver_vest",
+     "gloves": "isl_f_carver_cuffs",
+     "legs": "isl_f_carver_breeches",
+     "feet": "isl_f_carver_sandals",
+     "back": "isl_f_carver_chart",
+     "region": "west_isles"
+    },
+    "west_korakora_marine": {
+     "head": "isl_f_marine_helm",
+     "torso": "isl_f_marine_corslet",
+     "gloves": "isl_f_marine_bracers",
+     "legs": "isl_f_marine_kilt",
+     "feet": "isl_f_marine_greaves",
+     "back": "isl_f_marine_quiver",
+     "region": "west_isles",
+     "hold": {
+      "R": "msh_isl_shark_knuckle_trident",
+      "L": "msh_isl_kapkap_shield"
+     }
+    },
+    "west_moon_oracle": {
+     "head": "isl_f_oracle_crown",
+     "torso": "isl_f_oracle_vestment",
+     "gloves": "isl_f_oracle_shells",
+     "legs": "isl_f_oracle_skirt",
+     "feet": "isl_f_oracle_sandals",
+     "back": "isl_f_oracle_streamer",
+     "region": "west_isles"
+    },
+    "het_exile_envoy": {
+     "head": "isl_f_het_crown",
+     "torso": "isl_f_het_coat",
+     "gloves": "isl_f_het_cuffs",
+     "legs": "isl_f_het_sarong",
+     "feet": "isl_f_het_shoes",
+     "back": "isl_f_het_mantle",
+     "region": "hetanini"
+    },
+    "het_shore_guerrilla": {
+     "head": "isl_f_reb_hood",
+     "torso": "isl_f_reb_harness",
+     "gloves": "isl_f_reb_bracers",
+     "legs": "isl_f_reb_breeches",
+     "feet": "isl_f_reb_boots",
+     "back": "isl_f_reb_gourds",
+     "region": "hetanini",
+     "beard": null,
+     "hold": {
+      "L": "msh_isl_stingray_longbow"
+     }
+    },
+    "huk_salvage_wright": {
+     "head": "isl_f_huk_cap",
+     "torso": "isl_f_huk_jerkin",
+     "gloves": "isl_f_huk_gloves",
+     "legs": "isl_f_huk_slops",
+     "feet": "isl_f_huk_boots",
+     "back": "isl_f_huk_rigpack",
+     "region": "hukoa_hook"
+    },
+    "lan_sweep_raider": {
+     "head": "isl_f_lan_bandana",
+     "torso": "isl_f_lan_vest",
+     "gloves": "isl_f_lan_bracers",
+     "legs": "isl_f_lan_slops",
+     "feet": "isl_f_lan_sandals",
+     "back": "isl_f_lan_grapnel",
+     "region": "lanong_pirate",
+     "hold": {
+      "R": "msh_isl_valapo_war_paddle"
+     }
+    },
+    "lan_hooked_captain": {
+     "head": "isl_f_capt_hat",
+     "torso": "isl_f_capt_jack",
+     "gloves": "isl_f_capt_gauntlets",
+     "legs": "isl_f_capt_breeches",
+     "feet": "isl_f_capt_boots",
+     "back": "isl_f_capt_cape",
+     "region": "lanong_pirate",
+     "hold": {
+      "R": "msh_izani_gladius",
+      "L": "msh_izani_legion_parma"
+     }
+    },
+    "isl_hero_ariki": {
+     "head": "isl_f_ariki_helm",
+     "torso": "isl_f_ariki_cuirass",
+     "gloves": "isl_f_ariki_bracers",
+     "legs": "isl_f_ariki_lavalava",
+     "feet": "isl_f_ariki_greaves",
+     "back": "isl_f_ariki_mantle",
+     "region": "kautoa",
+     "type": "important_npc",
+     "hold": {
+      "R": "msh_isl_tebutebu_sword",
+      "L": "msh_isl_kapkap_shield"
+     }
+    },
+    "lan_hero_admiral": {
+     "head": "isl_f_admiral_hat",
+     "torso": "isl_f_admiral_jack",
+     "gloves": "isl_f_admiral_gauntlets",
+     "legs": "isl_f_admiral_breeches",
+     "feet": "isl_f_admiral_boots",
+     "back": "isl_f_admiral_cape",
+     "region": "lanong_pirate",
+     "type": "important_npc"
+    },
+    "heri_exile_king": {
+     "head": "isl_f_heri_leviathan_crown",
+     "torso": "isl_f_heri_hinggi_pectoral",
+     "gloves": "isl_f_heri_gold_wristlets",
+     "legs": "isl_f_heri_royal_malo",
+     "feet": "isl_f_heri_shell_anklets",
+     "back": "isl_f_heri_spine_totem_train",
+     "region": "hetanini",
+     "type": "important_npc",
+     "godot_native": true,
+     "hair": "hair_s2_03_swept_back_medium",
+     "beard": null,
+     "scale": 1.04,
+     "skin": [
+      "#584036",
+      "#64483c"
+     ],
+     "hair_colors": [
+      "#0f0c0a",
+      "#181310"
+     ],
+     "eye_colors": [
+      "#e6ae2c",
+      "#d89e2a"
+     ],
+     "hold": {
+      "R": "msh_isl_valapo_war_paddle"
+     }
+    }
+   }
+  },
+  "godot_native": true
+ },
+ "male_items": [
+  {
+   "id": "isl_m_heri_leviathan_crown",
+   "name": "Heri's Horned Leviathan-Skull Diadem, Gold Comb & Hinggi Headband",
+   "slot": "head",
+   "glb": "pieces/mpfb_male/isl_m_heri_leviathan_crown.glb",
+   "culture": "islanders",
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00665,
+    0.01079,
+    0.01293
+   ],
+   "mip_var_hi": [
+    0.01386,
+    0.0141,
+    0.01422,
+    0.01426
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "alpha_cut": 0.44,
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "isl_m_heri_hinggi_pectoral",
+   "name": "Heri's Gold-Disc Ariki Pectoral, One-Shoulder Hinggi Sash & Lime Tattoos",
+   "slot": "torso",
+   "glb": "pieces/mpfb_male/isl_m_heri_hinggi_pectoral.glb",
+   "culture": "islanders",
+   "tucks": true,
+   "hem": 0.0,
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.01107,
+    0.01597,
+    0.01841
+   ],
+   "mip_var_hi": [
+    0.01944,
+    0.01982,
+    0.02005,
+    0.02014
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "alpha_cut": 0.44,
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "open_torso": true
+  },
+  {
+   "id": "isl_m_heri_gold_wristlets",
+   "name": "Heri's Hammered Gold-Boss Ariki Wristlets",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_male/isl_m_heri_gold_wristlets.glb",
+   "culture": "islanders",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAcAzD//////////////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAwAwADAAMMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAyzD8//////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAPAMAAwADAMAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 258,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00365,
+    0.00759,
+    0.0103
+   ],
+   "mip_var_hi": [
+    0.01156,
+    0.01222,
+    0.01264,
+    0.01268
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.36,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "isl_m_heri_royal_malo",
+   "name": "Heri's Striped Hinggi Waist-Wrap & Ankle Malo Banner",
+   "slot": "legs",
+   "glb": "pieces/mpfb_male/isl_m_heri_royal_malo.glb",
+   "culture": "islanders",
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Hips",
+      "pts": [
+       609,
+       616,
+       623,
+       637,
+       651,
+       665,
+       686
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6937
+        ],
+        [
+         "RightUpLeg",
+         0.3063
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7906
+        ],
+        [
+         "Hips",
+         0.1937
+        ],
+        [
+         "LeftUpLeg",
+         0.0158
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7728
+        ],
+        [
+         "LeftUpLeg",
+         0.1514
+        ],
+        [
+         "Hips",
+         0.0757
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.583
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.027
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.3471
+        ],
+        [
+         "RightLeg",
+         0.2629
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       612,
+       619,
+       626,
+       640,
+       654,
+       668,
+       689
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6937
+        ],
+        [
+         "RightUpLeg",
+         0.3063
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.787
+        ],
+        [
+         "Hips",
+         0.1973
+        ],
+        [
+         "LeftUpLeg",
+         0.0157
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7728
+        ],
+        [
+         "LeftUpLeg",
+         0.1514
+        ],
+        [
+         "Hips",
+         0.0757
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5971
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0129
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.4696
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightLeg",
+         0.1404
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       615,
+       622,
+       629,
+       643,
+       657,
+       671,
+       692
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6937
+        ],
+        [
+         "RightUpLeg",
+         0.3063
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.787
+        ],
+        [
+         "Hips",
+         0.1973
+        ],
+        [
+         "LeftUpLeg",
+         0.0157
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7728
+        ],
+        [
+         "LeftUpLeg",
+         0.1514
+        ],
+        [
+         "Hips",
+         0.0757
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5978
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0122
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.4696
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightLeg",
+         0.1404
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       723,
+       753,
+       783,
+       843,
+       918,
+       978,
+       1068
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.7039
+        ],
+        [
+         "Spine",
+         0.2783
+        ],
+        [
+         "RightUpLeg",
+         0.0178
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.79
+        ],
+        [
+         "RightUpLeg",
+         0.21
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7421
+        ],
+        [
+         "Hips",
+         0.2553
+        ],
+        [
+         "LeftUpLeg",
+         0.0026
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5649
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0451
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.4023
+        ],
+        [
+         "LeftUpLeg",
+         0.2989
+        ],
+        [
+         "RightUpLeg",
+         0.2989
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       730,
+       760,
+       790,
+       850,
+       925,
+       985,
+       1075
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.7376
+        ],
+        [
+         "Spine",
+         0.2601
+        ],
+        [
+         "LeftUpLeg",
+         0.0013
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9784
+        ],
+        [
+         "RightUpLeg",
+         0.0216
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.5292
+        ],
+        [
+         "RightUpLeg",
+         0.4692
+        ],
+        [
+         "LeftUpLeg",
+         0.0016
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5649
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0451
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.4023
+        ],
+        [
+         "LeftUpLeg",
+         0.2989
+        ],
+        [
+         "RightUpLeg",
+         0.2989
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       737,
+       767,
+       797,
+       857,
+       932,
+       992,
+       1082
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.717
+        ],
+        [
+         "Spine",
+         0.2799
+        ],
+        [
+         "LeftUpLeg",
+         0.0031
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.973
+        ],
+        [
+         "LeftUpLeg",
+         0.027
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.683
+        ],
+        [
+         "Hips",
+         0.3146
+        ],
+        [
+         "RightUpLeg",
+         0.0024
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.61
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.5457
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0643
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.4023
+        ],
+        [
+         "LeftUpLeg",
+         0.2989
+        ],
+        [
+         "RightUpLeg",
+         0.2989
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": false,
+      "chains": [
+       0,
+       1,
+       2
+      ],
+      "stiff": 0.85,
+      "layer": 1
+     },
+     {
+      "closed": false,
+      "chains": [
+       3,
+       4,
+       5
+      ],
+      "stiff": 0.84,
+      "layer": 1
+     }
+    ]
+   },
+   "loose": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDPAPMMDwAAAAAAAAAAAAABAP////////8DAAAAwP3///////////8v/wMwAwwAAAD8////////PwD/y///////DPAA/8//PAAAAAD/vwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMM8A8wwPAAAAAAAAAAAAgADA////////PwAAAADs///////+/////////////f///3/8D8AMMAAAAPD///////////cPwP8P/////////z8D/Pz/A//P/////AMAAADw//8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw==",
+   "hides": 846,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0052,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.01883,
+    0.02865,
+    0.03603
+   ],
+   "mip_var_hi": [
+    0.03953,
+    0.04048,
+    0.04093,
+    0.04109
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "isl_m_heri_shell_anklets",
+   "name": "Heri's Barefoot Woven Hinggi Anklets & Sacred Leg Tattoos",
+   "slot": "feet",
+   "glb": "pieces/mpfb_male/isl_m_heri_shell_anklets.glb",
+   "culture": "islanders",
+   "hides": 0,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0041,
+    0.00668,
+    0.00783
+   ],
+   "mip_var_hi": [
+    0.00831,
+    0.00851,
+    0.00855,
+    0.00857
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.8,
+    0.1
+   ],
+   "anisotropy": [
+    0.36,
+    1.0,
+    0.0
+   ],
+   "alpha_cut": 0.44,
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "isl_m_heri_spine_totem_train",
+   "name": "Heri's Leviathan-Vertebrae Dorsal Totem & Trailing Hinggi Train",
+   "slot": "back",
+   "glb": "pieces/mpfb_male/isl_m_heri_spine_totem_train.glb",
+   "culture": "islanders",
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Hips",
+      "pts": [
+       2431,
+       2477,
+       2523,
+       2615,
+       2730,
+       2822,
+       2960
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5985
+        ],
+        [
+         "Hips",
+         0.4015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2434,
+       2480,
+       2526,
+       2618,
+       2733,
+       2825,
+       2963
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5985
+        ],
+        [
+         "Hips",
+         0.4015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2437,
+       2483,
+       2529,
+       2621,
+       2736,
+       2828,
+       2966
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5985
+        ],
+        [
+         "Hips",
+         0.4015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2439,
+       2485,
+       2531,
+       2623,
+       2738,
+       2830,
+       2968
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5985
+        ],
+        [
+         "Hips",
+         0.4015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2442,
+       2488,
+       2534,
+       2626,
+       2741,
+       2833,
+       2971
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5985
+        ],
+        [
+         "Hips",
+         0.4015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2445,
+       2491,
+       2537,
+       2629,
+       2744,
+       2836,
+       2974
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5985
+        ],
+        [
+         "Hips",
+         0.4015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2447,
+       2493,
+       2539,
+       2631,
+       2746,
+       2838,
+       2976
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5985
+        ],
+        [
+         "Hips",
+         0.4015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2450,
+       2496,
+       2542,
+       2634,
+       2749,
+       2841,
+       2979
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5985
+        ],
+        [
+         "Hips",
+         0.4015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2453,
+       2499,
+       2545,
+       2637,
+       2752,
+       2844,
+       2982
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5985
+        ],
+        [
+         "Hips",
+         0.4015
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": false,
+      "chains": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "stiff": 0.78,
+      "layer": 2
+     }
+    ]
+   },
+   "crease_uv2": true,
+   "edge_bevel": 0.0055,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00818,
+    0.01267,
+    0.01445
+   ],
+   "mip_var_hi": [
+    0.01503,
+    0.01526,
+    0.01543,
+    0.01548
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.8,
+    0.1
+   ],
+   "anisotropy": [
+    0.34,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  }
+ ],
+ "female_items": [
+  {
+   "id": "isl_f_heri_leviathan_crown",
+   "name": "Heri's Horned Leviathan-Skull Diadem, Gold Comb & Hinggi Headband",
+   "slot": "head",
+   "glb": "pieces/mpfb_female/isl_f_heri_leviathan_crown.glb",
+   "culture": "islanders",
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00651,
+    0.01044,
+    0.01256
+   ],
+   "mip_var_hi": [
+    0.01341,
+    0.01362,
+    0.01375,
+    0.01381
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.88,
+    0.08
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.14,
+    0.12,
+    0.1
+   ],
+   "alpha_cut": 0.44,
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "isl_f_heri_hinggi_pectoral",
+   "name": "Heri's Gold-Disc Ariki Pectoral, One-Shoulder Hinggi Sash & Lime Tattoos",
+   "slot": "torso",
+   "glb": "pieces/mpfb_female/isl_f_heri_hinggi_pectoral.glb",
+   "culture": "islanders",
+   "tucks": true,
+   "hem": 0.0,
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.011,
+    0.01581,
+    0.01838
+   ],
+   "mip_var_hi": [
+    0.01965,
+    0.02004,
+    0.02029,
+    0.02037
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.38,
+    1.0,
+    0.0
+   ],
+   "alpha_cut": 0.44,
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "open_torso": true
+  },
+  {
+   "id": "isl_f_heri_gold_wristlets",
+   "name": "Heri's Hammered Gold-Boss Ariki Wristlets",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_female/isl_f_heri_gold_wristlets.glb",
+   "culture": "islanders",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA//////////////8/DAwDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAwAwADAAMMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8///////////////DwDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAADwAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAPAMAAwADAMAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 254,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00377,
+    0.00766,
+    0.01033
+   ],
+   "mip_var_hi": [
+    0.01145,
+    0.01203,
+    0.0124,
+    0.01245
+   ],
+   "detail_layer": 3,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.36,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "isl_f_heri_royal_malo",
+   "name": "Heri's Striped Hinggi Waist-Wrap & Ankle Malo Banner",
+   "slot": "legs",
+   "glb": "pieces/mpfb_female/isl_f_heri_royal_malo.glb",
+   "culture": "islanders",
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Hips",
+      "pts": [
+       609,
+       616,
+       630,
+       644,
+       665,
+       686
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.8527
+        ],
+        [
+         "RightUpLeg",
+         0.1473
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7381
+        ],
+        [
+         "Hips",
+         0.2619
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8142
+        ],
+        [
+         "LeftUpLeg",
+         0.1238
+        ],
+        [
+         "Hips",
+         0.0619
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5098
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.1002
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       612,
+       619,
+       633,
+       647,
+       668,
+       689
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.8969
+        ],
+        [
+         "RightUpLeg",
+         0.1031
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.6892
+        ],
+        [
+         "Hips",
+         0.3108
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8142
+        ],
+        [
+         "LeftUpLeg",
+         0.1238
+        ],
+        [
+         "Hips",
+         0.0619
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5378
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0722
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       615,
+       622,
+       636,
+       650,
+       671,
+       692
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.8969
+        ],
+        [
+         "RightUpLeg",
+         0.1031
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6349
+        ],
+        [
+         "RightUpLeg",
+         0.3651
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.8142
+        ],
+        [
+         "LeftUpLeg",
+         0.1238
+        ],
+        [
+         "Hips",
+         0.0619
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.61
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5672
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0428
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       723,
+       753,
+       783,
+       843,
+       918,
+       978,
+       1068
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6361
+        ],
+        [
+         "Spine",
+         0.3535
+        ],
+        [
+         "RightUpLeg",
+         0.0105
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9495
+        ],
+        [
+         "RightUpLeg",
+         0.0505
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.5284
+        ],
+        [
+         "RightUpLeg",
+         0.4716
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.6853
+        ],
+        [
+         "LeftUpLeg",
+         0.2098
+        ],
+        [
+         "Hips",
+         0.1049
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5971
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0129
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       730,
+       760,
+       790,
+       850,
+       925,
+       985,
+       1075
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6864
+        ],
+        [
+         "Spine",
+         0.3136
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.989
+        ],
+        [
+         "RightUpLeg",
+         0.011
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8329
+        ],
+        [
+         "RightUpLeg",
+         0.1671
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.6853
+        ],
+        [
+         "LeftUpLeg",
+         0.2098
+        ],
+        [
+         "Hips",
+         0.1049
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.5971
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "RightLeg",
+         0.0129
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "RightLeg",
+         0.4023
+        ],
+        [
+         "LeftUpLeg",
+         0.2989
+        ],
+        [
+         "RightUpLeg",
+         0.2989
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       737,
+       767,
+       797,
+       857,
+       932,
+       992,
+       1082
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6808
+        ],
+        [
+         "Spine",
+         0.3192
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9861
+        ],
+        [
+         "LeftUpLeg",
+         0.0139
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7934
+        ],
+        [
+         "LeftUpLeg",
+         0.2066
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.6853
+        ],
+        [
+         "RightUpLeg",
+         0.2098
+        ],
+        [
+         "Hips",
+         0.1049
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.6031
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ],
+        [
+         "LeftLeg",
+         0.0069
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ],
+       [
+        [
+         "LeftLeg",
+         0.35
+        ],
+        [
+         "LeftUpLeg",
+         0.26
+        ],
+        [
+         "RightUpLeg",
+         0.26
+        ],
+        [
+         "Hips",
+         0.13
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": false,
+      "chains": [
+       0,
+       1,
+       2
+      ],
+      "stiff": 0.85,
+      "layer": 1
+     },
+     {
+      "closed": false,
+      "chains": [
+       3,
+       4,
+       5
+      ],
+      "stiff": 0.84,
+      "layer": 1
+     }
+    ]
+   },
+   "loose": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDPAPMMPwAAEwMAAAAAA8wDAP////////8DAD8A8P/////8/P////8v/wMwAAAAAAD8/////wMAAAD/wP///w8AADAA/8//DAAAAMD/PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMM8A8ww/AAAjAwAAAMAA8wDA////////PwDwAAD////////+z8z//////////f///3/8D8AAAAAAAPD/////////AAAAwP8D////////AwAAPPz/A//P/////AAAAAD8//8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw==",
+   "hides": 794,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0052,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.01997,
+    0.031,
+    0.03774
+   ],
+   "mip_var_hi": [
+    0.03984,
+    0.04068,
+    0.04103,
+    0.04117
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "isl_f_heri_shell_anklets",
+   "name": "Heri's Barefoot Woven Hinggi Anklets & Sacred Leg Tattoos",
+   "slot": "feet",
+   "glb": "pieces/mpfb_female/isl_f_heri_shell_anklets.glb",
+   "culture": "islanders",
+   "hides": 0,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0059,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.0042,
+    0.00687,
+    0.00812
+   ],
+   "mip_var_hi": [
+    0.00866,
+    0.0089,
+    0.00894,
+    0.00896
+   ],
+   "detail_layer": 2,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.8,
+    0.1
+   ],
+   "anisotropy": [
+    0.36,
+    1.0,
+    0.0
+   ],
+   "alpha_cut": 0.44,
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "isl_f_heri_spine_totem_train",
+   "name": "Heri's Leviathan-Vertebrae Dorsal Totem & Trailing Hinggi Train",
+   "slot": "back",
+   "glb": "pieces/mpfb_female/isl_f_heri_spine_totem_train.glb",
+   "culture": "islanders",
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Hips",
+      "pts": [
+       2431,
+       2477,
+       2523,
+       2615,
+       2730,
+       2822,
+       2960
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.8066
+        ],
+        [
+         "Hips",
+         0.1934
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9252
+        ],
+        [
+         "Spine",
+         0.0748
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2434,
+       2480,
+       2526,
+       2618,
+       2733,
+       2825,
+       2963
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.8066
+        ],
+        [
+         "Hips",
+         0.1934
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9252
+        ],
+        [
+         "Spine",
+         0.0748
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2437,
+       2483,
+       2529,
+       2621,
+       2736,
+       2828,
+       2966
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.8066
+        ],
+        [
+         "Hips",
+         0.1934
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9252
+        ],
+        [
+         "Spine",
+         0.0748
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2439,
+       2485,
+       2531,
+       2623,
+       2738,
+       2830,
+       2968
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.8066
+        ],
+        [
+         "Hips",
+         0.1934
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9252
+        ],
+        [
+         "Spine",
+         0.0748
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2442,
+       2488,
+       2534,
+       2626,
+       2741,
+       2833,
+       2971
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.8066
+        ],
+        [
+         "Hips",
+         0.1934
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9252
+        ],
+        [
+         "Spine",
+         0.0748
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2445,
+       2491,
+       2537,
+       2629,
+       2744,
+       2836,
+       2974
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.8066
+        ],
+        [
+         "Hips",
+         0.1934
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9252
+        ],
+        [
+         "Spine",
+         0.0748
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2447,
+       2493,
+       2539,
+       2631,
+       2746,
+       2838,
+       2976
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.8066
+        ],
+        [
+         "Hips",
+         0.1934
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9252
+        ],
+        [
+         "Spine",
+         0.0748
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2450,
+       2496,
+       2542,
+       2634,
+       2749,
+       2841,
+       2979
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.8066
+        ],
+        [
+         "Hips",
+         0.1934
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9252
+        ],
+        [
+         "Spine",
+         0.0748
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       2453,
+       2499,
+       2545,
+       2637,
+       2752,
+       2844,
+       2982
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.8066
+        ],
+        [
+         "Hips",
+         0.1934
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9252
+        ],
+        [
+         "Spine",
+         0.0748
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ],
+       [
+        [
+         "Hips",
+         1.0
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": false,
+      "chains": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "stiff": 0.78,
+      "layer": 2
+     }
+    ]
+   },
+   "crease_uv2": true,
+   "edge_bevel": 0.0055,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.008,
+    0.01306,
+    0.01501
+   ],
+   "mip_var_hi": [
+    0.01562,
+    0.01582,
+    0.01597,
+    0.016
+   ],
+   "detail_layer": -1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.8,
+    0.1
+   ],
+   "anisotropy": [
+    0.34,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  }
+ ],
+ "props": []
+}

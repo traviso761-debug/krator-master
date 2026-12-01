@@ -28,14 +28,17 @@ MAT = {'steel': ([0.70, 0.72, 0.75], 0.85, 0.32), 'iron': ([0.30, 0.30, 0.32], 0
        'twood': ([1.0, 1.0, 1.0], 0.0, 0.75), 'burlap': ([0.80, 0.66, 0.46], 0.0, 0.95),
        'tleather': ([0.46, 0.27, 0.16], 0.0, 0.6), 'parchment': ([1.0, 1.0, 1.0], 0.0, 0.85),
        'straw': ([1.0, 1.0, 1.0], 0.0, 0.95), 'net': ([1.0, 1.0, 1.0], 0.0, 0.9), 'rope': ([1.0, 1.0, 1.0], 0.0, 0.95),
-       'twicker': ([0.95, 0.85, 0.65], 0.0, 0.85), 'feather': ([0.92, 0.90, 0.85], 0.0, 0.8), 'ink': ([0.05, 0.05, 0.06], 0.0, 0.4), 'grain': ([0.80, 0.66, 0.32], 0.0, 0.9)}
+       'twicker': ([0.95, 0.85, 0.65], 0.0, 0.85), 'feather': ([0.92, 0.90, 0.85], 0.0, 0.8), 'ink': ([0.05, 0.05, 0.06], 0.0, 0.4), 'grain': ([0.80, 0.66, 0.32], 0.0, 0.9),
+       'tmat': ([0.92, 0.82, 0.58], 0.0, 0.88), 'tsalt': ([0.97, 0.96, 0.94], 0.0, 0.72), 'tstone': ([0.62, 0.58, 0.54], 0.0, 0.82), 'tbuckskin': ([0.58, 0.38, 0.24], 0.0, 0.68)}
 # a material drawn with a library texture (core/materials/library/<set>, its albedo downsampled to TEX_PX and embedded,
 # about 10-20 KB a prop): the set, how many metres one repeat of it covers (UVs projected per face onto its two widest
 # axes) and whether its alpha cuts out (the net: a card)
 TEX = {'twood': ('wood.beam', 0.6, False), 'burlap': ('cloth.weave.burlap', 0.25, False),
        'tleather': ('leather.polished', 0.3, False), 'parchment': ('paper.parchment', 0.3, False),
        'straw': ('straw.bedding', 0.2, False), 'net': ('fibre.net', 0.35, True), 'rope': ('fibre.rope', 0.12, False),
-       'twicker': ('fibre.wicker', 0.15, False)}
+       'twicker': ('fibre.wicker', 0.15, False), 'tmat': ('fibre.reedmat', 0.16, False),
+       'tsalt': ('ground.salt', 0.22, False), 'tstone': ('paving.rock064', 0.24, False),
+       'tbuckskin': ('leather.buckskin', 0.28, False)}
 TEX_PX = 192
 LIBRARY = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'materials', 'library')
 
@@ -43,6 +46,7 @@ LIBRARY = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 class Mesh:
     def __init__(self):
         self.parts = {}            # material -> list of triangles (3x3 points)
+        self.sockets = []          # [(name, [x, y, z]), ...] child attachment sockets
 
     def tri(self, mat, a, b, c):
         self.parts.setdefault(mat, []).append((np.asarray(a, float), np.asarray(b, float), np.asarray(c, float)))
@@ -516,6 +520,128 @@ def scroll(m):
         rod(m, 'twood', 'z', (0.03, s * 0.13, -0.13), (0.03, s * 0.13, 0.13), 0.006)
 
 
+# ---- Esper, Solta & Catch-Bowl Bands props (#5, #14, #16, #18-#21, #23-#24; 2026-11-30) ----
+def salt_rake(m):
+    # Solta long-handled wooden toothless salt pusher/scraper (#23, #18): lower hand at (0,0,0), upper shaft along +Y
+    # (two_hands SUPPORT), wide bevelled hardwood scraper board at y = -0.88 m with pegged diagonal braces (zero iron!)
+    rod(m, 'twood', 'y', (0, -0.86, 0), (0, 0.68, 0), 0.015, 0.014, 8)
+    rod(m, 'rope', 'y', (0, -0.84, 0), (0, -0.78, 0), 0.021, 0.021, 8)
+    # mortised hardwood scraper board (0.48 m wide across X, slightly angled toward +Z)
+    box(m, 'twood', (0, -0.89, 0.018), (0.48, 0.095, 0.024))
+    box(m, 'twood', (0, -0.935, 0.026), (0.48, 0.018, 0.014))
+    for sx in (-1, 1):
+        arc(m, 'twood', [(0, -0.68, 0.004), (sx * 0.15, -0.86, 0.016)], 0.010, 6)
+        rod(m, 'twood', 'z', (sx * 0.15, -0.88, -0.005), (sx * 0.15, -0.88, 0.042), 0.007, 0.007, 6)
+
+
+def salt_shovel(m):
+    # Solta wide-bladed carved wooden salt scoop shovel (#23, #18): lower hand at (0,0,0), T-grip at +0.58 m, dished
+    # wooden scoop below at y = -0.34..-0.64 m holding a fresh mound of white crystalline salt
+    rod(m, 'twood', 'y', (0, -0.34, 0), (0, 0.56, 0), 0.015, 0.014, 8)
+    rod(m, 'twood', 'x', (-0.065, 0.57, 0), (0.065, 0.57, 0), 0.015, 0.015, 8)
+    rod(m, 'rope', 'y', (0, -0.33, 0), (0, -0.28, 0), 0.020, 0.020, 8)
+    # dished wooden blade + side cheeks
+    box(m, 'twood', (0, -0.49, 0.012), (0.28, 0.30, 0.016))
+    for sx in (-1, 1):
+        box(m, 'twood', (sx * 0.135, -0.47, 0.032), (0.016, 0.25, 0.042))
+    box(m, 'twood', (0, -0.35, 0.030), (0.28, 0.022, 0.040))
+    # glistening crystalline salt heap on the blade
+    m.loft('tsalt', [ring((0, -0.49, z), 'z', r, 10, rx=r * 1.15)
+                     for z, r in ((0.020, 0.105), (0.052, 0.088), (0.082, 0.048), (0.098, 0.012))], cap0=False)
+
+
+def salt_basket(m):
+    # Woven palm-leaf (khus) salt carrier basket (#24, #19): RightHand grips outer right rim at (0,0,0) with +X pointing
+    # inward toward basket centre (+0.18, -0.04, 0) and +Y up, so the basket centres cleanly on crown-of-head OR shoulder!
+    cx, cy, cz = 0.18, -0.05, 0.0
+    m.loft('tmat', [ring((cx, y, cz), 'y', r, 14)
+                    for y, r in ((cy - 0.11, 0.115), (cy - 0.05, 0.148), (cy + 0.02, 0.178), (cy + 0.07, 0.192))],
+           cap0=True, cap1=False)
+    # braided rim collar + twin rope ear-handles (one right at grip [0,0,0]!)
+    m.loft('rope', [ring((cx, cy + 0.068, cz), 'y', 0.198, 14), ring((cx, cy + 0.082, cz), 'y', 0.196, 14)],
+           cap0=True, cap1=True)
+    for s in (-1, 1):
+        hx = cx + s * 0.188
+        arc(m, 'rope', [(hx, cy + 0.065, -0.045), (hx + s * 0.018, cy + 0.105, 0.0), (hx, cy + 0.065, 0.045)], 0.009, 6)
+    # conical mound of white crystalline Solta salt heaped above the rim
+    m.loft('tsalt', [ring((cx, y, cz), 'y', r, 12)
+                     for y, r in ((cy + 0.055, 0.178), (cy + 0.105, 0.135), (cy + 0.148, 0.072), (cy + 0.172, 0.014))],
+           cap0=False, cap1=True)
+
+
+def salt_sack(m):
+    # Filled, rope-tied woven palm/burlap salt sack (#24; hangs by neck like sack: HANG)
+    rod(m, 'rope', 'z', (0, 0, -0.02), (0, 0, 0.075), 0.024, 0.032, 8)
+    m.loft('tsalt', [ring((0, 0, -0.035), 'z', 0.018, 10), ring((0, 0, 0.005), 'z', 0.034, 10)], cap0=True, cap1=False)
+    m.loft('tmat', [ring((0, 0, z), 'z', r, 12, rx=r * 0.82) for z, r in
+                    ((0.065, 0.034), (0.13, 0.135), (0.26, 0.195), (0.44, 0.210), (0.58, 0.175), (0.64, 0.065))], cap0=False)
+
+
+def qirba_waterskin(m):
+    # Plump tanned goat-hide qirba waterskin (#5; hangs from braided rope sling: HANG) with wooden neck-plug & tied legs
+    arc(m, 'rope', [(0, -0.09, 0.09), (0, -0.03, 0.005), (0, 0.03, 0.005), (0, 0.09, 0.09)], 0.007, 6)
+    m.loft('tbuckskin', [ring((0, 0, z), 'z', r, 12, rx=r * 0.76) for z, r in
+                         ((0.08, 0.038), (0.15, 0.105), (0.27, 0.138), (0.40, 0.128), (0.49, 0.085), (0.54, 0.028))],
+           cap0=True, cap1=True)
+    # wooden spout plug + rope lashing at neck, plus two tied leg-stubs
+    rod(m, 'rope', 'z', (0, 0.095, 0.095), (0, 0.115, 0.072), 0.018, 0.016, 8)
+    rod(m, 'twood', 'z', (0, 0.115, 0.072), (0, 0.135, 0.048), 0.012, 0.009, 8)
+    for sy in (-1, 1):
+        rod(m, 'tbuckskin', 'y', (0.02, sy * 0.10, 0.44), (0.03, sy * 0.155, 0.48), 0.022, 0.012, 7)
+        rod(m, 'rope', 'y', (0.028, sy * 0.145, 0.47), (0.032, sy * 0.160, 0.485), 0.015, 0.014, 6)
+
+
+def camel_lead_rope(m):
+    # Braided camel halter lead-rope (#14): coiled slack in fist + taut trailing rope segment ending at Socket_LeadEnd
+    for k in range(2):
+        off_x = 0.010 * (k - 0.5)
+        arc(m, 'rope', [(off_x, -0.05 + 0.11 * math.cos(a), 0.07 + 0.09 * math.sin(a))
+                        for a in np.linspace(0, 2 * math.pi, 13)], 0.008, 6)
+    pts = [(0, 0.02, 0.0), (0.01, 0.22, -0.04), (0.02, 0.52, -0.10), (0.02, 0.88, -0.14), (0.0, 1.22, -0.12)]
+    arc(m, 'rope', pts, 0.010, 6)
+    m.sockets.append(('Socket_LeadEnd', [0.0, 1.22, -0.12]))
+
+
+def tent_mallet(m):
+    # Heavy desert-hardwood tent-peg mallet (#16): handle along +Y, rope-collared cylindrical striker head across Z
+    rod(m, 'twood', 'y', (0, -0.08, 0), (0, 0.34, 0), 0.016, 0.015, 8)
+    rod(m, 'twood', 'z', (0, 0.31, -0.095), (0, 0.31, 0.095), 0.044, 0.044, 10)
+    for sz in (-0.068, 0.068):
+        rod(m, 'rope', 'z', (0, 0.31, sz - 0.010), (0, 0.31, sz + 0.010), 0.047, 0.047, 10)
+
+
+def tent_peg(m):
+    # Carved hardwood watad tent peg held in LeftHand (#16): -Y is thumb-side (striking head + guy-rope notch above hand),
+    # +Y is pinky-side (tapered point driven into ground)
+    rod(m, 'twood', 'y', (0, -0.14, 0), (0, 0.06, 0), 0.020, 0.018, 8)
+    rod(m, 'twood', 'y', (0, 0.06, 0), (0, 0.25, 0), 0.018, 0.003, 8)
+    rod(m, 'rope', 'y', (0, -0.105, 0), (0, -0.075, 0), 0.023, 0.023, 8)
+    box(m, 'twood', (0, -0.095, 0.020), (0.016, 0.024, 0.026))
+
+
+def quarry_maul(m):
+    # Heavy stone-and-bronze-wedged quarry splitting maul (#20): long hardwood haft + chamfered maul head at y = 0.54 m
+    rod(m, 'twood', 'y', (0, -0.14, 0), (0, 0.58, 0), 0.018, 0.016, 8)
+    rod(m, 'rope', 'y', (0, 0.46, 0), (0, 0.50, 0), 0.023, 0.023, 8)
+    box(m, 'tstone', (0, 0.535, 0), (0.088, 0.092, 0.195))
+    for sz in (-0.102, 0.102):
+        rod(m, 'tstone', 'z', (0, 0.535, sz - 0.008), (0, 0.535, sz + 0.008), 0.042, 0.042, 8)
+
+
+def quarry_wedge(m):
+    # Rock-splitting wedge/gad held in LeftHand (#20): -Y mushroomed striking poll above thumb, +Y chisel bit into rock seam
+    rod(m, 'tstone', 'y', (0, -0.11, 0), (0, -0.085, 0), 0.024, 0.020, 8)
+    rod(m, 'tstone', 'y', (0, -0.085, 0), (0, 0.05, 0), 0.017, 0.015, 8)
+    m.loft('tstone', [ring((0, 0.05, 0), 'y', 0.015, 6), ring((0, 0.17, 0), 'y', 0.016, 6, rx=0.0025)], cap0=False, cap1=True)
+
+
+def kiln_rake(m):
+    # Long-handled gypsum-kiln ash rake (#21): lower hand at (0,0,0), upper shaft along +Y, stone/hardwood ash-hoe at -0.92 m
+    rod(m, 'twood', 'y', (0, -0.90, 0), (0, 0.70, 0), 0.015, 0.014, 8)
+    rod(m, 'rope', 'y', (0, -0.88, 0), (0, -0.83, 0), 0.020, 0.020, 8)
+    box(m, 'tstone', (0, -0.92, 0.045), (0.24, 0.085, 0.020))
+
+
 # where the left hand may hold a two-handed prop, when the clip says two_hands: a segment of its handle ([x0, y0, z0,
 # x1, y1, z1] in the prop's frame). The figure slides the hand along it to the point nearest where the clip has the
 # hand, and turns it round the segment as little as it can; a gun's segment runs along the fore-stock; a pistol's is
@@ -523,12 +649,14 @@ def scroll(m):
 SUPPORT = {'spear': [0, 0.3, 0, 0, 1.0, 0], 'hoe': [0, -0.4, 0, 0, 0.9, 0], 'pickaxe': [0, -0.12, 0, 0, 0.5, 0],
            'axe': [0, -0.12, 0, 0, 0.45, 0], 'warhammer': [0, -0.1, 0, 0, 0.5, 0], 'mace': [0, -0.1, 0, 0, 0.38, 0],
            'sword': [0, -0.1, 0, 0, -0.1, 0], 'paddle': [0, 0.45, 0, 0, 0.86, 0], 'broom': [0, 0.2, 0, 0, 0.58, 0],
+           'salt_rake': [0, 0.22, 0, 0, 0.62, 0], 'salt_shovel': [0, 0.20, 0, 0, 0.56, 0],
+           'quarry_maul': [0, -0.12, 0, 0, 0.44, 0], 'kiln_rake': [0, 0.22, 0, 0, 0.65, 0],
            'rifle': [0, 0.06, 0.16, 0, 0.06, 0.42], 'crossbow': [0, 0.075, 0.1, 0, 0.075, 0.3],
            'pistol': [0.04, -0.03, 0.02, 0.04, -0.03, 0.02],
            'cart': [0, CART_WIDTH - 0.16, 0, 0, CART_WIDTH + 0.06, 0]}
 # how the hand closes on it (make_mpfb.py hands(): fist, trigger: the index finger along the barrel, wide: round a cup)
 GRIP = {'pistol': 'trigger', 'rifle': 'trigger', 'crossbow': 'trigger', 'cup': 'wide', 'bowl': 'flat', 'bread': 'wide',
-        'book': 'flat', 'quill': 'trigger', 'shuttle': 'wide', 'scroll': 'flat', 'purse': 'wide'}
+        'book': 'flat', 'quill': 'trigger', 'shuttle': 'wide', 'scroll': 'flat', 'purse': 'wide', 'salt_basket': 'wide'}
 STRING = {'bow': [0, 0.72, -0.09, 0, -0.72, -0.09]}
 # degrees a prop turns about its handle in a lower hand (the forearm held forward in its guard): the shield stands up
 # with its board out, not flat like a tray (mirrored on the right)
@@ -536,10 +664,10 @@ LOW_TURN = {'shield': 90}
 # the prop's axis that points down whatever the hand's turn: a bucket and a lantern hang from their bails, which lie
 # along the handle axis in the fist (the figure turns the forearm to lay the bail level and swings the load about it)
 HANG = {'bucket': [0, 0, 1], 'lantern': [0, 0, 1], 'basket': [0, 0, 1], 'sack': [0, 0, 1], 'net': [0, 0, 1], 'feedbag': [0, 0, 1],
-        'lead': [0, 0, 1], 'censer': [0, 0, 1], 'purse': [0, 0, 1]}
+        'lead': [0, 0, 1], 'censer': [0, 0, 1], 'purse': [0, 0, 1], 'salt_sack': [0, 0, 1], 'qirba_waterskin': [0, 0, 1]}
 # a hanging prop's body, kept out of the legs (the arm swings out at the shoulder): its radius, and from where to where
 # along the hang axis (the short bodies carried the bucket in the thigh)
-HANG_CLEAR = {'bucket': [0.12, 0.13, 0.36], 'lantern': [0.07, 0.05, 0.21]}
+HANG_CLEAR = {'bucket': [0.12, 0.13, 0.36], 'lantern': [0.07, 0.05, 0.21], 'qirba_waterskin': [0.13, 0.12, 0.50]}
 # a prop that stands on the ground (the cart's wheels): height, how far below the grip the ground is (the figure lifts or
 # lowers the hand so the prop meets the ground on every body: a short body's hands come lower in the same clip); y and
 # z, the prop's +Y and +Z in the figure's frame as it stands (the figure keeps it so whatever the hand's turn: a few
@@ -556,7 +684,8 @@ ARROW_ARM = {'bow': 1.65}
 CARRY = {'bowl': [-0.12, 0.02, 0.26]}
 LENGTH = {'arrow': 0.78}
 # a weapon's striking part along the handle (+Y, from..to): the figure turns the wrist so it does not pass through the head
-BLADE = {'sword': [0.1, 0.91], 'dagger': [0.07, 0.32], 'axe': [0.4, 0.68], 'mace': [0.42, 0.65], 'warhammer': [0.5, 0.65]}
+BLADE = {'sword': [0.1, 0.91], 'dagger': [0.07, 0.32], 'axe': [0.4, 0.68], 'mace': [0.42, 0.65], 'warhammer': [0.5, 0.65],
+         'tent_mallet': [0.24, 0.38], 'quarry_maul': [0.44, 0.62]}
 # a gun's stock ([x0, y0, z0, x1, y1, z1, half thickness, half width, half height] in the prop's frame, along its z): the
 # figure turns the wrist so it keeps out of the upper arms below the shoulder's pocket (the rifle at the hip ran its butt
 # through the right upper arm), and swings the elbow so the forearm lies beside the butt's box, not in it
@@ -575,7 +704,15 @@ PROPS = [('sword', 'Sword', 'R', sword), ('dagger', 'Dagger', 'R', dagger), ('ax
          ('net', 'Cast net', 'R', net), ('feedbag', 'Feed bag', 'L', feedbag), ('lead', 'Lead rope', 'R', lead),
          ('shuttle', 'Shuttle', 'R', shuttle), ('purse', 'Coin purse', 'R', purse), ('sickle', 'Sickle', 'R', sickle),
          ('censer', 'Censer', 'L', censer), ('rod', 'Fishing rod', 'R', rod_fishing), ('goad', 'Goad', 'R', goad),
-         ('beater', 'Rug beater', 'R', beater), ('scroll', 'Scroll', 'L', scroll)]
+         ('beater', 'Rug beater', 'R', beater), ('scroll', 'Scroll', 'L', scroll),
+         ('salt_rake', 'Wooden salt rake', 'R', salt_rake), ('salt_shovel', 'Wooden salt shovel', 'R', salt_shovel),
+         ('salt_basket', 'Palm-leaf salt basket', 'R', salt_basket), ('salt_sack', 'Filled salt sack', 'R', salt_sack),
+         ('qirba_waterskin', 'Qirba goat-hide waterskin', 'L', qirba_waterskin),
+         ('camel_lead_rope', 'Camel halter lead rope', 'R', camel_lead_rope),
+         ('tent_mallet', 'Wooden tent-peg mallet', 'R', tent_mallet), ('tent_peg', 'Hardwood tent peg', 'L', tent_peg),
+         ('quarry_maul', 'Stone-splitting quarry maul', 'R', quarry_maul),
+         ('quarry_wedge', 'Quarry splitting wedge', 'L', quarry_wedge),
+         ('kiln_rake', 'Gypsum-kiln ash rake', 'R', kiln_rake)]
 
 
 def _tex_bytes(name):
@@ -638,7 +775,13 @@ def write(path, m):
         g.j['samplers'] = [{'wrapS': 10497, 'wrapT': 10497, 'magFilter': 9729, 'minFilter': 9987}]
     g.j['materials'] = mats
     g.j['meshes'] = [{'name': os.path.basename(path)[:-4], 'primitives': prims}]
-    g.j['nodes'] = [{'name': os.path.basename(path)[:-4], 'mesh': 0}]
+    root_node = {'name': os.path.basename(path)[:-4], 'mesh': 0}
+    nodes = [root_node]
+    if getattr(m, 'sockets', None):
+        root_node['children'] = list(range(1, 1 + len(m.sockets)))
+        for s_nm, s_pos in m.sockets:
+            nodes.append({'name': s_nm, 'translation': [float(x) for x in s_pos]})
+    g.j['nodes'] = nodes
     g.j['scenes'], g.j['scene'] = [{'nodes': [0]}], 0
     open(path, 'wb').write(g.bytes())
 

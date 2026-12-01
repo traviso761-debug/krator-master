@@ -489,7 +489,7 @@ FURN({
   rooms: ['study', 'library', 'store', 'hall'], anchor: 'floor', clearance: { front: 0.4 },
   materials: ['bronze', 'stone', 'glass', 'emissive', 'metal'], w: 0.46, d: 0.46, h: 1.56, variants: 1,
   build: function (F) {
-    /* stepped Cut-marble & brass foot, turned standard with rotary switch box, 6-rib wire cage, quartz cylinder & scalloped shade */
+    /* stepped Cut-marble & brass foot, turned standard with rotary switch box, 6-rib wire cage, quartz cylinder & scalloped lampshade */
     F.box(0, 0, 0, 0.42, 0.07, 0.42, 0, F.col('marble'), 'stone');
     F.box(0, 0.07, 0, 0.32, 0.03, 0.32, 0, F.col('marbleVein'), 'stone');
     F.lathe(0, 0.10, 0, [[0.14, 0], [0.08, 0.09], [0.032, 0.20], [0.028, 1.08], [0.095, 1.15]], 0, F.col('brass'), 'bronze', { nu: 14 });

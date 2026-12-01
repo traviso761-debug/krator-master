@@ -157,8 +157,29 @@ static func apply_outfit_set_overrides(rec: Dictionary, people: Dictionary, body
 	if oset.has("scale"):
 		var sc_v: Variant = oset["scale"]
 		rec["scale"] = (float((sc_v as Array)[0]) + float((sc_v as Array)[1])) * 0.5 if sc_v is Array else float(sc_v)
+	if oset.has("hair"):
+		rec["hair"] = oset.get("hair")
+	if oset.has("beard"):
+		rec["beard"] = oset.get("beard")
 	if oset.get("skin") is Array and not (oset["skin"] as Array).is_empty():
 		rec["skin"] = str((oset["skin"] as Array)[0])
+	if oset.get("hair_colors") is Array and not (oset["hair_colors"] as Array).is_empty():
+		rec["hair_color"] = str((oset["hair_colors"] as Array)[0])
+	if oset.get("eye_colors") is Array and not (oset["eye_colors"] as Array).is_empty():
+		rec["eye_color"] = str((oset["eye_colors"] as Array)[0])
+	if oset.get("morph") is Dictionary:
+		if not (rec.get("morph") is Dictionary):
+			rec["morph"] = {}
+		var om: Dictionary = oset["morph"] as Dictionary
+		for mk_v: Variant in om.keys():
+			var mv_s: Variant = om[mk_v]
+			(rec["morph"] as Dictionary)[str(mk_v)] = (float((mv_s as Array)[0]) + float((mv_s as Array)[1])) * 0.5 if mv_s is Array else float(mv_s)
+	if oset.get("sliders") is Dictionary:
+		rec["sliders"] = (oset["sliders"] as Dictionary).duplicate(true)
+	if oset.get("ancestry") is Dictionary:
+		rec["ancestry"] = (oset["ancestry"] as Dictionary).duplicate(true)
+	if oset.get("hold") is Dictionary:
+		rec["hold"] = (oset["hold"] as Dictionary).duplicate(true)
 
 
 static func short_culture_name(people: Dictionary) -> String:
@@ -182,7 +203,7 @@ static func format_role_first(tier_id: String, outfit: Dictionary, people: Dicti
 static func classify_tier_roles(tier_id: String, outfit: Dictionary, share_weight: float) -> Dictionary:
 	var low: String = (tier_id + " " + str(outfit.get("label", ""))).to_lower()
 	var roles: Dictionary = {}
-	var char_tp: String = str(outfit.get("char_type", ""))
+	var char_tp: String = str(outfit.get("char_type", outfit.get("type", "")))
 	if tier_id.begins_with("pc_") or char_tp == "pc" or tier_id.begins_with("geo_"):
 		roles["pc"] = true
 	if char_tp == "important_npc" or (share_weight <= 0.0001 and not roles.has("pc") and (

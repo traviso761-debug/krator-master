@@ -60,7 +60,16 @@
     magazine: ['store'],
     audience: ['hall', 'antechamber'],
     signals: ['study', 'workshop'],
-    cell: ['bedroom', 'barracks']
+    cell: ['bedroom', 'barracks'],
+    ds_mafraj: ['living', 'hall', 'study', 'antechamber', 'court'],
+    ds_tannur: ['kitchen', 'bakery', 'yard', 'cottage'],
+    ds_spice_shop: ['shop', 'store', 'workshop', 'market', 'yard'],
+    ds_wadi_cottage: ['cottage', 'hall', 'bedroom', 'kitchen'],
+    ds_wadi_living: ['living', 'hall', 'kitchen'],
+    ds_wadi_bedroom: ['bedroom', 'cottage'],
+    ds_khan_dorm: ['dormitory', 'barracks', 'bedroom'],
+    ds_salt_works: ['store', 'shop', 'workshop', 'market', 'yard'],
+    ds_gypsum_kiln: ['workshop', 'store', 'yard']
   };
   IX.roomKinds = function (kind) { return [kind].concat(IX.KIND_ALIAS[kind] || []); };
   /* a catalog piece's role, for the FOOD and ITEM container slots: its own `role` (FK.set() pieces and
@@ -79,13 +88,13 @@
 
   IX.PROGRAMS = {
     hall:     { require: [{ need: 'table', types: ['table'], n: 1 }, { need: 'seats', types: SEATS, n: 2 }],
-                optional: [{ types: ['lamp', 'brazier'], max: 2 }, { types: ['storage', 'shelf', 'rack'], max: 2 }, { types: ['screen', 'statue', 'banner'], max: 1 }, { types: ['art', 'banner'], max: 2 }, SURFACE],
+                optional: [{ types: ['lamp', 'brazier'], max: 2 }, { types: ['storage', 'shelf', 'rack'], max: 2 }, { types: ['vessel'], max: 1 }, { types: ['screen', 'statue', 'banner'], max: 1 }, { types: ['art', 'banner'], max: 2 }, SURFACE],
                 extra: 7 },
     bedroom:  { require: [{ need: 'bed', types: ['bed'], n: 1 }, { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }],
-                optional: [{ types: ['storage'], max: 1 }, { types: ['lamp'], max: 1 }, { types: ['screen'], max: 1 }, { types: ['chair', 'desk'], max: 1 }, { types: ['art', 'banner'], max: 1 }, SURFACE],
+                optional: [{ types: ['storage'], max: 1 }, { types: ['vessel'], max: 1 }, { types: ['lamp'], max: 1 }, { types: ['screen'], max: 1 }, { types: ['chair', 'desk'], max: 1 }, { types: ['art', 'banner'], max: 1 }, SURFACE],
                 extra: 5 },
     kitchen:  { require: [{ need: 'hearth', types: ['stove'], n: 1 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
-                optional: [{ types: ['storage', 'shelf', 'rack', 'stack'], max: 2 }, { types: ['table'], max: 1 }, SURFACE],
+                optional: [{ types: ['storage', 'shelf', 'rack', 'stack', 'vessel'], max: 2 }, { types: ['workstation', 'tool', 'supply'], max: 1 }, { types: ['table'], max: 1 }, SURFACE],
                 extra: 5 },
     /* RESIDENCE kinds (the interiors sets, sets/README.md): every residence must hold a bed, a FOOD
        container (a store-role piece: jars, sacks, crocks, a larder) and an ITEM container (a chest-role
@@ -97,14 +106,14 @@
        on the floor or hangs on a wall (anchors): IX.sets.auditResidence does not count a table-top piece (2026-11-09) */
     cottage:  { require: [{ need: 'bed', types: ['bed'], n: 1 }, { need: 'hearth', types: ['stove', 'brazier'], n: 1 },
                           { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
-                optional: [{ types: ['table'], max: 1 }, { types: SEATS, max: 2 }, { types: ['shelf', 'rack'], max: 1 }, { types: ['lamp'], max: 1 }, { types: ['rug'], max: 1 }, { types: ['art', 'banner'], max: 1 }, SURFACE],
+                optional: [{ types: ['table'], max: 1 }, { types: SEATS, max: 2 }, { types: ['shelf', 'rack', 'vessel'], max: 2 }, { types: ['loom', 'workstation', 'tool', 'supply'], max: 1 }, { types: ['lamp'], max: 1 }, { types: ['rug'], max: 1 }, { types: ['art', 'banner'], max: 1 }, SURFACE],
                 extra: 5 },
     living:   { require: [{ need: 'hearth', types: ['stove', 'brazier'], n: 1 }, { need: 'table', types: ['table'], n: 1 }, { need: 'seats', types: SEATS, n: 2 },
                           { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
-                optional: [{ types: ['storage', 'shelf', 'rack'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, { types: ['rug'], max: 1 }, { types: ['screen', 'statue', 'banner'], max: 1 }, { types: ['art', 'banner'], max: 2 }, SURFACE],
+                optional: [{ types: ['storage', 'shelf', 'rack', 'vessel'], max: 2 }, { types: ['loom', 'workstation'], max: 1 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, { types: ['rug'], max: 1 }, { types: ['screen', 'statue', 'banner'], max: 1 }, { types: ['art', 'banner'], max: 2 }, SURFACE],
                 extra: 6 },
     dormitory: { require: [{ need: 'beds', types: ['bed'], n: 2 }, { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }],
-                optional: [{ types: ['bed'], max: 6 }, { types: ['storage'], max: 3 }, { types: ['lamp'], max: 1 }, { types: ['rack', 'shelf'], max: 1 }],
+                optional: [{ types: ['bed'], max: 6 }, { types: ['storage', 'vessel'], max: 3 }, { types: ['lamp'], max: 1 }, { types: ['rack', 'shelf'], max: 1 }],
                 extra: 4 },
     /* TRADE kinds: a shop's selling room and the industries */
     shop:     { require: [{ need: 'counter', types: ['counter'], n: 1 }, { need: 'goods', types: ['shelf', 'rack', 'storage', 'stack', 'vessel', 'weapon'], n: 2 }],
@@ -117,16 +126,16 @@
                 optional: [{ types: ['vessel'], max: 1 }, { types: ['workstation'], max: 2 }, { types: ['rack', 'weapon'], max: 2 }, { types: ['storage', 'stack'], max: 1 }, { types: ['bench', 'chair'], max: 1 }, SURFACE],
                 extra: 7 },
     stable:   { require: [{ need: 'stalls', types: ['pen'], roles: ['stall'], n: 1 }],
-                optional: [{ types: ['pen'], max: 3 }, { types: ['rack'], max: 2 }, { types: ['vessel', 'storage'], max: 2 }],
+                optional: [{ types: ['pen'], max: 3 }, { types: ['rack'], max: 2 }, { types: ['vessel', 'storage', 'stack'], max: 2 }, { types: ['tool', 'supply'], max: 2 }],
                 extra: 8 },
     tavern:   { require: [{ need: 'counter', types: ['counter'], n: 1 }, { need: 'table', types: ['table'], n: 1 }, { need: 'seats', types: SEATS, n: 2 }],
-                optional: [{ types: ['table'], max: 2 }, { types: SEATS, max: 4 }, { types: ['storage', 'stack', 'rack'], max: 1 }, { types: ['lamp', 'brazier'], max: 2 }, { types: ['art', 'banner'], max: 1 }, SURFACE],
+                optional: [{ types: ['table'], max: 2 }, { types: SEATS, max: 4 }, { types: ['storage', 'stack', 'rack', 'vessel'], max: 2 }, { types: ['lamp', 'brazier'], max: 2 }, { types: ['art', 'banner'], max: 1 }, SURFACE],
                 extra: 6 },
     workshop: { require: [{ need: 'workstation', types: ['workstation', 'loom'], n: 1 }],
-                optional: [{ types: ['workstation', 'loom'], max: 2 }, { types: ['rack', 'shelf', 'storage'], max: 2 }, { types: ['chair', 'bench'], max: 1 }, SURFACE],
+                optional: [{ types: ['workstation', 'loom'], max: 2 }, { types: ['rack', 'shelf', 'storage', 'stack', 'vessel'], max: 2 }, { types: ['tool', 'supply'], max: 2 }, { types: ['chair', 'bench'], max: 1 }, SURFACE],
                 extra: 8 },
     store:    { require: [{ need: 'storage', types: ['storage', 'shelf', 'stack'], n: 2 }],
-                optional: [{ types: ['storage', 'shelf', 'stack', 'rack'], max: 3 }, SURFACE],
+                optional: [{ types: ['storage', 'shelf', 'stack', 'rack', 'vessel'], max: 3 }, { types: ['loom', 'workstation', 'tool', 'supply'], max: 2 }, SURFACE],
                 extra: 4 },
     shrine:   { require: [{ need: 'altar', types: ['altar', 'shrine'], n: 1 }],
                 optional: [{ types: ['desk'], max: 1 }, { types: ['lamp', 'brazier'], max: 2 }, { types: ['statue', 'banner'], max: 1 }, { types: ['art', 'banner'], max: 2 }, SURFACE],
@@ -143,7 +152,7 @@
     barracks: { require: [{ need: 'beds', types: ['bed'], n: 2 }, { need: 'rack', types: ['rack', 'weapon'], n: 1 }],
                 optional: [{ types: ['bed'], max: 4 }, { types: ['storage', 'rack', 'banner'], max: 2 }],
                 extra: 4 },
-    antechamber: { require: [], optional: [{ types: ['lamp', 'bench', 'screen'], max: 3 }, { types: ['art', 'banner', 'statue'], max: 2 }], extra: 6 },
+    antechamber: { require: [], optional: [{ types: ['lamp', 'bench', 'screen'], max: 3 }, { types: ['vessel', 'storage', 'stack'], max: 2 }, { types: ['art', 'banner', 'statue'], max: 2 }], extra: 6 },
     /* a bath (2026-11-03, the catalog's Ancients' bath fixtures; here since 2026-11-08): a tub or a shower, a toilet and a
        basin, the big piece first (the placer reorders a slot that finds no fit), then a towel rail, a mirror and a bench
        while there is room (one optional piece per 1.5 m2 at wealth 0.5) */
@@ -167,13 +176,45 @@
     magazine: { require: [{ need: 'stores', types: ['storage', 'stack'], n: 2 }], optional: [{ types: ['storage', 'stack', 'rack'], max: 8 }], extra: 2.5 },
     audience: { require: [{ need: 'seat of state', types: ['seating', 'chair'], n: 1 }], optional: [{ types: ['seating', 'bench', 'chair'], max: 6 }, { types: ['rug', 'banner', 'art', 'statue', 'screen'], max: 4 }, { types: ['lamp'], max: 2 }, { types: ['table'], max: 1 }], extra: 6 },
     signals:  { require: [{ need: 'desk', types: ['desk', 'table'], n: 1 }], optional: [{ types: ['board', 'shelf', 'storage', 'chair'], max: 4 }, SURFACE], extra: 5 },
-    cell:     { require: [{ need: 'bed', types: ['bed'], n: 1 }], optional: [{ types: ['storage'], max: 1 }], extra: 6 }
+    cell:     { require: [{ need: 'bed', types: ['bed'], n: 1 }], optional: [{ types: ['storage'], max: 1 }], extra: 6 },
+    /* Dasri, Esper Catch-Bowl oases & Solta salt/gypsum works (kits/dasri, sets/dasri.js) */
+    ds_mafraj:       { require: [{ need: 'diwan', types: ['seating'], n: 2 }, { need: 'qishr hearth', types: ['brazier', 'stove'], n: 1 }, { need: 'cupboard', types: ['storage'], roles: ITEM, n: 1 }],
+                       optional: [{ types: ['table'], max: 2 }, { types: SEATS, max: 3 }, { types: ['vessel'], max: 1 }, { types: ['rug', 'banner', 'art'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
+                       extra: 5 },
+    ds_tannur:       { require: [{ need: 'tannur oven', types: ['stove'], n: 1 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                       optional: [{ types: ['storage', 'shelf', 'rack', 'stack', 'vessel'], max: 3 }, { types: ['workstation', 'tool', 'supply'], max: 1 }, { types: ['table'], max: 1 }, SURFACE],
+                       extra: 5 },
+    ds_spice_shop:   { require: [{ need: 'scales and sorting', types: ['workstation'], n: 2 }, { need: 'goods', types: ['storage', 'shelf', 'stack', 'vessel'], n: 1 }],
+                       optional: [{ types: ['counter', 'table'], max: 1 }, { types: ['storage', 'shelf', 'stack', 'rack', 'vessel'], max: 3 }, { types: ['tool', 'supply'], max: 2 }, { types: SEATS, max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+                       extra: 5 },
+    ds_wadi_cottage: { require: [{ need: 'bed', types: ['bed'], n: 1 }, { need: 'hearth', types: ['stove', 'brazier'], n: 1 },
+                                 { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                       optional: [{ types: ['vessel'], max: 2 }, { types: ['storage', 'stack'], max: 2 }, { types: ['loom', 'workstation', 'tool', 'supply'], max: 2 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, { types: ['rug', 'art', 'banner'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+                       extra: 4.5 },
+    ds_wadi_living:  { require: [{ need: 'hearth', types: ['brazier', 'stove'], n: 1 }, { need: 'table', types: ['table'], n: 1 }, { need: 'seats', types: SEATS, n: 2 },
+                                 { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                       optional: [{ types: ['vessel', 'storage', 'shelf', 'rack'], max: 2 }, { types: ['loom', 'workstation'], max: 1 }, { types: SEATS, max: 2 }, { types: ['rug', 'banner', 'art'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+                       extra: 5 },
+    ds_wadi_bedroom: { require: [{ need: 'bed', types: ['bed'], n: 1 }, { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }],
+                       optional: [{ types: ['storage', 'vessel'], max: 2 }, { types: ['rug', 'art', 'banner'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+                       extra: 4.5 },
+    ds_khan_dorm:    { require: [{ need: 'khan bunks', types: ['bed'], n: 2 }, { need: 'traveller chest', types: ['storage'], roles: ITEM, n: 1 }],
+                       optional: [{ types: ['bed'], max: 4 }, { types: ['storage', 'vessel', 'stack'], max: 3 }, { types: ['lamp'], max: 1 }],
+                       extra: 4 },
+    ds_salt_works:   { require: [{ need: 'salt scale', types: ['workstation'], n: 1 }, { need: 'salt bales and blocks', types: ['storage', 'stack', 'vessel'], n: 2 }],
+                       optional: [{ types: ['tool', 'supply'], max: 3 }, { types: ['storage', 'stack', 'vessel'], max: 4 }, { types: ['workstation'], max: 1 }, SURFACE],
+                       extra: 4 },
+    ds_gypsum_kiln:  { require: [{ need: 'gypsum mill', types: ['workstation', 'loom'], n: 1 }, { need: 'plaster sacks', types: ['storage', 'stack'], n: 1 }],
+                       optional: [{ types: ['tool', 'supply'], max: 2 }, { types: ['storage', 'stack', 'vessel'], max: 3 }, { types: ['workstation'], max: 1 }, SURFACE],
+                       extra: 4.5 }
   };
   /* how big a room of each kind wants to be, relative to the others (the planner's area split) */
   IX.KIND_WEIGHT = { hall: 1.6, tavern: 2.2, shrine: 1.4, workshop: 1.6, library: 1.5, school: 1.6, barracks: 1.6,
     kitchen: 1.0, bedroom: 1.0, study: 0.9, store: 0.7, antechamber: 0.6,
     cottage: 1.4, living: 1.6, dormitory: 1.8, shop: 1.6, smithy: 1.8, stable: 1.8, bath: 0.5,
-    chamber: 4, committee: 1.4, gallery: 1.2, lobby: 0.8, guard: 1, war_room: 1.6, armoury: 1, magazine: 1, audience: 1.6, signals: 1, cell: 0.5 };
+    chamber: 4, committee: 1.4, gallery: 1.2, lobby: 0.8, guard: 1, war_room: 1.6, armoury: 1, magazine: 1, audience: 1.6, signals: 1, cell: 0.5,
+    ds_mafraj: 1.6, ds_tannur: 1.2, ds_spice_shop: 1.5, ds_wadi_cottage: 1.4, ds_wadi_living: 1.6, ds_wadi_bedroom: 1.0,
+    ds_khan_dorm: 1.8, ds_salt_works: 1.6, ds_gypsum_kiln: 1.5 };
   /* what a building of a given type is divided into, per storey (Yuni's ROOM_PROGRAM table,
      64-interiors.js): fn(level, area, shell) -> [kind, ...], the first kind holds the street door
      (ground floor) or the stair's top (upper floors). planBuilding() takes a name from here, an
@@ -198,7 +239,7 @@
   IX.ROLES = {
     bed: 'back', stove: 'back', altar: 'back', shrine: 'back', counter: 'back', board: 'back',
     storage: 'wall', shelf: 'wall', rack: 'wall', stack: 'wall', loom: 'wall', workstation: 'wall', desk: 'wall',
-    screen: 'wall', banner: 'wall', ladder: 'wall', vessel: 'wall', weapon: 'wall', art: 'wall',
+    tool: 'wall', supply: 'wall', screen: 'wall', banner: 'wall', ladder: 'wall', vessel: 'wall', weapon: 'wall', art: 'wall',
     table: 'centre', statue: 'centre', rug: 'centre', fountain: 'centre', well: 'centre',
     lamp: 'corner', brazier: 'corner', pen: 'wall',
     seating: 'seat', bench: 'seat', chair: 'seat'

@@ -38,7 +38,7 @@ function vdkHarbourStrip(x,z0,z1,w){if(typeof window!=='undefined'&&window.CITY)
 // ---------------------------------------------------------------- 1. HARBOUR QUAY (middle): stone seawall, water-steps, cargo apron, capstan
 function buildVernQuay(G,o){reseed(8551+(o.v|0));
  const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),or=vC(vPick(VPAL.orange)),iron=vC(0x322e2a);
- vnReg('Harbour quay (middle)',0,0,12,4.5,{type:['infrastructure','trade']});
+ vnReg('Harbour quay (middle)',0,0,12,4.5,{type:['infrastructure','cargo']});
  vdkHarbourStrip(0,1.2,4.8,23.6);
  // battered ashlar quay wall along z = 1.2, stone coping, recessed water-stair in the middle
  for(const sx of[-1,1]){vB('vStone',sx*6.6,-.4,-1.8,10.4,1.5,6.0,0,st);vB('vStone',sx*6.6,1.05,1.0,10.6,.22,.65,0,stD);}
@@ -70,7 +70,7 @@ function buildVernQuay(G,o){reseed(8551+(o.v|0));
 // ---------------------------------------------------------------- 2. TIMBER HARBOUR PIER (poor): long pile jetty, plank deck, moored boat
 function buildVernPier(G,o){reseed(8561+(o.v|0));
  const wood=vC(vPick(VPAL.woodMid)),woodD=vC(0x4e3a26),st=vC(vPick(VPAL.stoneDark)),or=vC(vPick(VPAL.trim));
- vnReg('Timber harbour pier (poor)',0,0,12,5.0,{type:['infrastructure','trade']});
+ vnReg('Timber harbour pier (poor)',0,0,12,5.0,{type:['infrastructure','cargo']});
  vdkHarbourStrip(0,-9.5,13.5,9.6);
  // stone abutment at the landward end (z = -13.5..-9.5)
  vB('vStone',0,-.4,-11.5,7.2,1.55,4.0,0,st);vnPaving(0,1.16,-11.5,6.6,3.4,0,vC(0x8a7e70),10);
@@ -149,7 +149,7 @@ function buildVernCraneWharf(G,o){reseed(8571+(o.v|0));
 // ---------------------------------------------------------------- 4. PORT BONDED WAREHOUSE (middle): 2-storey plaster warehouse, hoist gables
 function buildVernPortWarehouse(G,o){reseed(8581+(o.v|0));
  const pl=vC(vPick(VPAL.sand)),or=vC(vPick(VPAL.orange)),trim=vC(vPick(VPAL.trim)),st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),iron=vC(0x2e2a26);
- vnReg('Port bonded warehouse (middle)',0,0,12,11.0,{type:['trade','warehouse']});
+ vnReg('Port bonded warehouse (middle)',0,0,12,11.0,{type:['industry','market/shop']});
  const W=18.4,D=11.6,Z0=-1.4,Y0=.55,H1=4.2,H2=3.6,ZF=Z0+D/2;
  // raised stone quay plinth + front loading apron
  vB('vStone',0,-.1,Z0,W+.8,Y0+.1,D+.8,0,stD);
@@ -185,7 +185,7 @@ function buildVernPortWarehouse(G,o){reseed(8581+(o.v|0));
 // ---------------------------------------------------------------- 5. PORT CUSTOMS HOUSE (civic, lit): weigh-loggia, registry, sun-banner turret
 function buildVernCustomsHouse(G,o){reseed(8591+(o.v|0));
  const pl=vC(vPick(VPAL.sand)),or=vC(vPick(VPAL.orange)),st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodRich)),iron=vC(0x2a2622);
- vnReg('Port customs house (civic)',0,0,11.5,12.5,{type:['civic','trade'],role:'customs'});
+ vnReg('Port customs house (civic)',0,0,11.5,12.5,{type:['civic','infrastructure'],role:'customs'});
  const W=16.8,D=12.4,Z0=-.6,Y0=.65,H1=4.2,H2=3.8,PD=2.6,ZF=Z0+D/2;
  vB('vStone',0,-.1,Z0,W+1.0,Y0+.1,D+1.0,0,stD);
  vnStairs(0,0,ZF+1.0,0,5.4,Y0,4,'vStone',st);
@@ -250,7 +250,7 @@ function buildVernHarbourLight(G,o){reseed(8601+(o.v|0));
 // ---------------------------------------------------------------- 7. SAILORS' TAVERN (poor): overhanging timber gallery, figurehead, rum yard
 function buildVernSailorsTavern(G,o){reseed(8611+(o.v|0));
  const pl=vC(vPick(VPAL.sand)),or=vC(vPick(VPAL.orange)),trim=vC(vPick(VPAL.trim)),wood=vC(vPick(VPAL.woodMid)),woodD=vC(0x4e3a26),st=vC(vPick(VPAL.stoneDark));
- vnReg('Sailors\' tavern (poor)',0,0,9.5,9.5,{type:['tavern/inn','trade'],role:'innkeeper'});
+ vnReg('Sailors\' tavern (poor)',0,0,9.5,9.5,{type:['tavern/inn'],role:'innkeeper'});
  const W=11.6,D=9.2,X0=-1.4,Z0=-.8,Y0=.35,H1=3.4,H2=3.0,ZF=Z0+D/2;
  vB('vStone',X0,-.1,Z0,W+.5,Y0+.1,D+.5,0,st);
  vnBody('vPlaster',X0,Y0,Z0,W,H1,D,0,pl,{t:.26});
@@ -316,7 +316,7 @@ function buildVernRopewalk(G,o){reseed(8621+(o.v|0));
 // ---------------------------------------------------------------- 9. FERRY SLIP (middle): counterweighted ramp, waiting pavilion, moored ferry
 function buildVernFerrySlip(G,o){reseed(8631+(o.v|0));
  const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),pl=vC(vPick(VPAL.sand)),or=vC(vPick(VPAL.orange)),wood=vC(vPick(VPAL.woodMid)),woodD=vC(0x4e3a26),iron=vC(0x2e2a26);
- vnReg('Ferry slip (middle)',0,0,9.5,6.5,{type:['infrastructure','trade'],role:'ferryman'});
+ vnReg('Ferry slip (middle)',0,0,9.5,6.5,{type:['infrastructure','ferry'],role:'ferryman'});
  vdkHarbourStrip(0,-.5,7.8,13.4);
  // stone quay abutment (z = -7.8..-.5)
  vB('vStone',0,-.4,-4.2,13.2,1.5,7.2,0,st);vnPaving(0,1.12,-4.2,12.4,6.4,0,vC(0x8c8274),16);
@@ -380,13 +380,13 @@ function buildVernCoastguardBerth(G,o){reseed(8641+(o.v|0));
  vdkBollard(-.4,1.2,.8,iron);vdkBollard(8.2,1.15,2.4,iron);
  vnLampPost(-7.4,1.2,.6,3.4);vnFolk(-4.2,.4,2,1.2);}
 
-VERN.def({key:'vern_quay',name:'Harbour quay',family:'infrastructure',tags:{type:['infrastructure','trade'],wealth:'middle',lit:false,role:'docker',job:'hauling'},w:24,d:10,h:4.5,build:buildVernQuay});
-VERN.def({key:'vern_pier',name:'Timber harbour pier',family:'infrastructure',tags:{type:['infrastructure','trade'],wealth:'poor',lit:false,role:'docker',job:'hauling'},w:10,d:28,h:5,build:buildVernPier});
-VERN.def({key:'vern_crane_wharf',name:'Harbour crane wharf',family:'industry',tags:{type:['industry','infrastructure'],wealth:'middle',lit:false,role:'docker',job:'hauling'},w:18,d:16,h:13.5,build:buildVernCraneWharf});
-VERN.def({key:'vern_port_warehouse',name:'Port bonded warehouse',family:'trade',tags:{type:['trade','warehouse'],wealth:'middle',lit:false,role:'warehouseman',job:'hauling'},w:22,d:16,h:11,build:buildVernPortWarehouse});
-VERN.def({key:'vern_customs_house',name:'Port customs house',family:'civic',tags:{type:['civic','trade'],wealth:'civic',lit:true,role:'customs',job:'administration'},w:20,d:16,h:12.5,build:buildVernCustomsHouse});
-VERN.def({key:'vern_harbour_light',name:'Harbour lighthouse',family:'civic',tags:{type:['infrastructure','civic'],wealth:'civic',lit:true,role:'lighthouse_keeper',job:'guard'},w:12,d:12,h:22,build:buildVernHarbourLight});
-VERN.def({key:'vern_sailors_tavern',name:'Sailors\' tavern',family:'trade',tags:{type:['tavern/inn','trade'],wealth:'poor',lit:false,role:'innkeeper',job:'hospitality'},w:16,d:14,h:9.5,build:buildVernSailorsTavern});
+VERN.def({key:'vern_quay',name:'Harbour quay',family:'infrastructure',tags:{type:['infrastructure','cargo'],wealth:'middle',lit:false,role:'docker',job:'warehousing'},w:24,d:10,h:4.5,build:buildVernQuay});
+VERN.def({key:'vern_pier',name:'Timber harbour pier',family:'infrastructure',tags:{type:['infrastructure','cargo'],wealth:'poor',lit:false,role:'docker',job:'warehousing'},w:10,d:28,h:5,build:buildVernPier});
+VERN.def({key:'vern_crane_wharf',name:'Harbour crane wharf',family:'industry',tags:{type:['industry','infrastructure'],wealth:'middle',lit:false,role:'docker',job:'warehousing'},w:18,d:16,h:13.5,build:buildVernCraneWharf});
+VERN.def({key:'vern_port_warehouse',name:'Port bonded warehouse',family:'trade',tags:{type:['industry','market/shop'],wealth:'middle',lit:false,role:'warehouseman',job:'warehousing'},w:22,d:16,h:11,build:buildVernPortWarehouse});
+VERN.def({key:'vern_customs_house',name:'Port customs house',family:'civic',tags:{type:['civic','infrastructure'],wealth:'civic',lit:true,role:'customs',job:'customs'},w:20,d:16,h:12.5,build:buildVernCustomsHouse});
+VERN.def({key:'vern_harbour_light',name:'Harbour lighthouse',family:'civic',tags:{type:['infrastructure','civic'],wealth:'civic',lit:true,role:'lighthouse_keeper'},w:12,d:12,h:22,build:buildVernHarbourLight});
+VERN.def({key:'vern_sailors_tavern',name:'Sailors\' tavern',family:'trade',tags:{type:['tavern/inn'],wealth:'poor',lit:false,role:'innkeeper',job:'brewing'},w:16,d:14,h:9.5,build:buildVernSailorsTavern});
 VERN.def({key:'vern_ropewalk',name:'Ropewalk and sail loft',family:'industry',tags:{type:['industry'],wealth:'poor',lit:false,role:'shipwright',job:'carpentry'},w:28,d:10,h:7.5,build:buildVernRopewalk});
-VERN.def({key:'vern_ferry_slip',name:'Ferry slip',family:'infrastructure',tags:{type:['infrastructure','trade'],wealth:'middle',lit:false,role:'ferryman',job:'hauling'},w:14,d:18,h:6.5,build:buildVernFerrySlip});
-VERN.def({key:'vern_coastguard_berth',name:'Coastguard cutter berth',family:'civic',tags:{type:['civic','military'],wealth:'civic',lit:true,role:'coastguard',job:'guard'},w:20,d:18,h:10.5,build:buildVernCoastguardBerth});
+VERN.def({key:'vern_ferry_slip',name:'Ferry slip',family:'infrastructure',tags:{type:['infrastructure','ferry'],wealth:'middle',lit:false,role:'ferryman',job:'trading'},w:14,d:18,h:6.5,build:buildVernFerrySlip});
+VERN.def({key:'vern_coastguard_berth',name:'Coastguard cutter berth',family:'civic',tags:{type:['civic','military'],wealth:'civic',lit:true,role:'coastguard'},w:20,d:18,h:10.5,build:buildVernCoastguardBerth});

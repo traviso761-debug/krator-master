@@ -3591,6 +3591,310 @@
    "label": "Polish optical lens on rotary lap",
    "group": "work",
    "loop": true
+  },
+  {
+   "key": "camel_ride",
+   "derive": {
+    "trade": "camel_ride",
+    "from": "idle"
+   },
+   "label": "Ride camel astride (idle)",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "R": [
+     "lead",
+     "camel_lead_rope"
+    ]
+   }
+  },
+  {
+   "key": "camel_ride_walk",
+   "derive": {
+    "trade": "camel_ride_walk",
+    "from": "idle"
+   },
+   "label": "Ride camel astride (marching)",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "R": [
+     "lead",
+     "camel_lead_rope"
+    ]
+   }
+  },
+  {
+   "key": "camel_mount",
+   "derive": {
+    "trade": "camel_mount",
+    "from": "idle"
+   },
+   "label": "Mount couched camel",
+   "group": "move",
+   "loop": false
+  },
+  {
+   "key": "camel_dismount",
+   "derive": {
+    "trade": "camel_dismount",
+    "from": "idle"
+   },
+   "label": "Dismount camel",
+   "group": "move",
+   "loop": false
+  },
+  {
+   "key": "walk_lead_camel",
+   "derive": {
+    "trade": "walk_lead_camel",
+    "from": "walk"
+   },
+   "label": "Lead camel by halter rope",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "R": [
+     "camel_lead_rope",
+     "lead"
+    ]
+   }
+  },
+  {
+   "key": "camel_load_lift",
+   "derive": {
+    "trade": "camel_load_lift",
+    "from": "idle"
+   },
+   "label": "Lift load onto couched camel",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "camel_lash",
+   "derive": {
+    "trade": "camel_lash",
+    "from": "idle"
+   },
+   "label": "Lash load onto pack camel",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "camel_lead_rope",
+     "lead"
+    ]
+   }
+  },
+  {
+   "key": "tent_pole_raise",
+   "derive": {
+    "trade": "tent_pole_raise",
+    "from": "idle"
+   },
+   "label": "Raise or lower tent pole",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "tent_cloth_fold",
+   "derive": {
+    "trade": "tent_cloth_fold",
+    "from": "idle"
+   },
+   "label": "Fold and roll tent cloth",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "tent_peg_hammer",
+   "derive": {
+    "trade": "tent_peg_hammer",
+    "from": "idle"
+   },
+   "label": "Drive tent peg with mallet",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "tent_mallet",
+     "hammer"
+    ],
+    "L": [
+     "tent_peg"
+    ]
+   }
+  },
+  {
+   "key": "walk_herd_goad",
+   "derive": {
+    "trade": "walk_herd_goad",
+    "from": "walk"
+   },
+   "label": "Herd flock with goad stick",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "goad"
+    ]
+   }
+  },
+  {
+   "key": "rake_salt",
+   "derive": {
+    "trade": "rake_salt",
+    "from": "idle"
+   },
+   "label": "Rake salt pan",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "salt_rake",
+     "hoe",
+     "broom"
+    ]
+   },
+   "two_hands": [
+    "salt_rake",
+    "hoe",
+    "broom"
+   ]
+  },
+  {
+   "key": "shovel_salt",
+   "derive": {
+    "trade": "shovel_salt",
+    "from": "idle"
+   },
+   "label": "Shovel salt into basket",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "salt_shovel",
+     "hoe"
+    ]
+   },
+   "two_hands": [
+    "salt_shovel",
+    "hoe"
+   ]
+  },
+  {
+   "key": "walk_head_basket",
+   "derive": {
+    "trade": "walk_head_basket",
+    "from": "walk"
+   },
+   "label": "Carry basket on head",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "R": [
+     "salt_basket"
+    ]
+   }
+  },
+  {
+   "key": "walk_shoulder_basket",
+   "derive": {
+    "trade": "walk_shoulder_basket",
+    "from": "walk"
+   },
+   "label": "Carry basket on shoulder",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "R": [
+     "salt_basket",
+     "salt_sack",
+     "sack"
+    ]
+   }
+  },
+  {
+   "key": "quarry_pick_face",
+   "derive": {
+    "trade": "quarry_pick_face",
+    "from": "idle"
+   },
+   "label": "Swing pickaxe at quarry face",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "pickaxe",
+     "dasri_halite_adze"
+    ]
+   },
+   "two_hands": [
+    "pickaxe"
+   ],
+   "clear_jaw": true
+  },
+  {
+   "key": "quarry_wedge_maul",
+   "derive": {
+    "trade": "quarry_wedge_maul",
+    "from": "idle"
+   },
+   "label": "Split stone with wedge and maul",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "quarry_maul",
+     "warhammer",
+     "hammer"
+    ],
+    "L": [
+     "quarry_wedge"
+    ]
+   }
+  },
+  {
+   "key": "kiln_feed_brush",
+   "derive": {
+    "trade": "kiln_feed_brush",
+    "from": "idle"
+   },
+   "label": "Feed brushwood into kiln",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "kiln_rake_ash",
+   "derive": {
+    "trade": "kiln_rake_ash",
+    "from": "idle"
+   },
+   "label": "Rake ash under kiln",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "kiln_rake",
+     "salt_rake",
+     "hoe"
+    ]
+   },
+   "two_hands": [
+    "kiln_rake",
+    "salt_rake",
+    "hoe"
+   ]
+  },
+  {
+   "key": "sit_crosslegged",
+   "derive": {
+    "trade": "sit_crosslegged",
+    "from": "idle"
+   },
+   "label": "Sit cross-legged on rug (majlis)",
+   "group": "life",
+   "loop": true
   }
  ],
  "faces": {
