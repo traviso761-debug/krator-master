@@ -104,7 +104,7 @@ function vSeal(x,y,z,nx,nz,label){lsDecal(SIGNS.SEAL,x+nx*.06,y,z+nz*.06,.42,1.7
   const zA=100.2,zB=146.2,flights=6,drop=54.0/flights; // 9.0 m per flight over 46.0 m run -> gentle 11.1 deg walkable stair!
   for(let f=0;f<flights;f++){
    const yTop=40.0-f*drop,yBot=40.0-(f+1)*drop;
-   const goSouth=(f%2===0); // f=0 starts at (west lane, z=100.2, y=40) going south to z=146.2; f=5 ends at (east lane, z=100.2, y=-14)!
+   const goSouth=(f%2===0);   /* f=0 starts at (west lane, z=100.2, y=40) going south to z=146.2; f=5 ends at (east lane, z=100.2, y=-14) */
    const lx0=goSouth?xW0:(xm+.175),lx1=goSouth?(xm-.175):xW1;
    const za=goSouth?zA:zB,zb=goSouth?zB:zA;
    const steps=Math.round(drop/.18),dz=(zb-za)/steps;

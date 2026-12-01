@@ -58,9 +58,12 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
   const LG=P.building('lower-gate');node('gate-front',LG.x,ROCKY,LG.z-LG.d/2-4,'rock');edge('top','gate-front','floor',4);
   node('gate-in',LG.x,ROCKY,LG.z,'door');edge('gate-front','gate-in','door',2);
   // the outer rock terrace path round the west shoulder and south garden (reaching the Closed Ward, Specimen Hall, Meditation Cells and Rear Shrine)
-  {const rpts=[['rt-nw',-98,14],['rt-cw-turn',-100,45],['rt-cw',-130,45],['rt-sp-turn',-100,109],['rt-sp',-132,109],['rt-sw',-98,158],['rt-med',-70,175],['rt-s',0,160],['rt-shrine',47,161]];
+  /* the herbalist's shelter (40-ls-plan, 2026-11-28) opens west on the physic terraces: its path leaves the Specimen Hall's
+     spur between the two buildings (z 109: the shelter ends at 105.8, the hall starts at 111) and turns down its west side */
+  {const rpts=[['rt-nw',-98,14],['rt-cw-turn',-100,45],['rt-cw',-130,45],['rt-sp-turn',-100,109],['rt-sp',-132,109],['rt-sw',-98,158],['rt-med',-70,175],['rt-s',0,160],['rt-shrine',47,161],
+    ['rt-ph-turn',-149,109],['rt-ph',-149,102]];
    rpts.forEach(([id,rx,rz])=>node(id,rx,ROCKY,rz,'rock'));
-   [['top','rt-nw'],['rt-nw','rt-cw-turn'],['rt-cw-turn','rt-cw'],['rt-cw-turn','rt-sp-turn'],['rt-sp-turn','rt-sp'],['rt-sp-turn','rt-sw'],['rt-sw','rt-med'],['rt-med','rt-s'],['rt-s','rt-shrine']].forEach(([a,b])=>edge(a,b,'floor',3));
+   [['top','rt-nw'],['rt-nw','rt-cw-turn'],['rt-cw-turn','rt-cw'],['rt-cw-turn','rt-sp-turn'],['rt-sp-turn','rt-sp'],['rt-sp','rt-ph-turn'],['rt-ph-turn','rt-ph'],['rt-sp-turn','rt-sw'],['rt-sw','rt-med'],['rt-med','rt-s'],['rt-s','rt-shrine']].forEach(([a,b])=>edge(a,b,'floor',3));
    // Closed Ward courtyard & upper gallery walk nodes so its ground and upper rooms join cleanly
    const CW=P.building('closed-ward'),cdp=9,cx0=CW.x-CW.w/2+cdp,cx1=CW.x+CW.w/2-cdp,cz0=CW.z-CW.d/2+cdp,cz1=CW.z+CW.d/2-cdp;
    let prevY=null;for(let x=cx0+3;x<=cx1-3;x+=6)for(let z=cz0+3;z<=cz1-3;z+=6){const id='cwy_'+Math.round(x)+'_'+Math.round(z);node(id,x,ROCKY,z,'rock');if(prevY)edge(prevY,id,'floor',3);prevY=id;}
