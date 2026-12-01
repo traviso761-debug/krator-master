@@ -22,6 +22,189 @@
   "turquoise"
  ],
  "polities": {
+  "Aku Ikki": {
+   "area_km2": 24592,
+   "cells": 1537,
+   "settlements": [
+    "Aku"
+   ],
+   "nodes": {
+    "iron": {
+     "low": 168,
+     "medium": 177,
+     "high": 58,
+     "n": 403,
+     "yield": 377
+    },
+    "copper": {
+     "low": 24,
+     "medium": 21,
+     "high": 8,
+     "n": 53,
+     "yield": 49
+    },
+    "gold": {
+     "low": 7,
+     "medium": 5,
+     "high": 3,
+     "n": 15,
+     "yield": 14.5
+    },
+    "tin": {
+     "low": 6,
+     "medium": 13,
+     "high": 1,
+     "n": 20,
+     "yield": 18
+    },
+    "silver": {
+     "low": 9,
+     "medium": 6,
+     "high": 2,
+     "n": 17,
+     "yield": 14.5
+    },
+    "rare-earth": {
+     "low": 5,
+     "medium": 4,
+     "high": 4,
+     "n": 13,
+     "yield": 14.5
+    },
+    "coal": {
+     "low": 30,
+     "medium": 29,
+     "high": 10,
+     "n": 69,
+     "yield": 64
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 17,
+     "medium": 19,
+     "high": 7,
+     "n": 43,
+     "yield": 41.5
+    },
+    "oil": {
+     "low": 7,
+     "medium": 4,
+     "high": 2,
+     "n": 13,
+     "yield": 11.5
+    },
+    "gypsum": {
+     "low": 144,
+     "medium": 122,
+     "high": 45,
+     "n": 311,
+     "yield": 284
+    },
+    "halite": {
+     "low": 68,
+     "medium": 46,
+     "high": 19,
+     "n": 133,
+     "yield": 118
+    },
+    "potash": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "marble": {
+     "low": 5,
+     "medium": 1,
+     "high": 2,
+     "n": 8,
+     "yield": 7.5
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 1,
+     "high": 2,
+     "n": 3,
+     "yield": 5
+    },
+    "emerald": {
+     "low": 10,
+     "medium": 17,
+     "high": 3,
+     "n": 30,
+     "yield": 28
+    },
+    "turquoise": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    }
+   },
+   "imports": [
+    "gold",
+    "tin",
+    "silver",
+    "rare-earth",
+    "sulfur",
+    "potash",
+    "alkali",
+    "nickel",
+    "marble",
+    "zinc",
+    "turquoise"
+   ],
+   "exports": [
+    "emerald"
+   ],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 43,
+    "copper": 6,
+    "gold": 0,
+    "tin": 0,
+    "silver": 0,
+    "rare-earth": 0,
+    "coal": 28,
+    "sulfur": 0,
+    "saltpeter": 7,
+    "oil": 5,
+    "gypsum": 20,
+    "halite": 15,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 9,
+    "turquoise": 0
+   }
+  },
   "Andaru": {
    "area_km2": 7104,
    "cells": 444,
@@ -177,6 +360,7 @@
    ],
    "exports": [
     "copper",
+    "silver",
     "sulfur",
     "zinc",
     "turquoise"
@@ -214,20 +398,202 @@
     "turquoise": 12
    }
   },
-  "Arcflow Republics": {
-   "area_km2": 80720,
-   "cells": 5045,
+  "Arc Head Rep.": {
+   "area_km2": 38032,
+   "cells": 2377,
    "settlements": [
+    "Arc Head"
+   ],
+   "nodes": {
+    "iron": {
+     "low": 475,
+     "medium": 534,
+     "high": 198,
+     "n": 1207,
+     "yield": 1167.5
+    },
+    "copper": {
+     "low": 80,
+     "medium": 37,
+     "high": 23,
+     "n": 140,
+     "yield": 123
+    },
+    "gold": {
+     "low": 38,
+     "medium": 36,
+     "high": 21,
+     "n": 95,
+     "yield": 97
+    },
+    "tin": {
+     "low": 69,
+     "medium": 93,
+     "high": 31,
+     "n": 193,
+     "yield": 189.5
+    },
+    "silver": {
+     "low": 42,
+     "medium": 46,
+     "high": 26,
+     "n": 114,
+     "yield": 119
+    },
+    "rare-earth": {
+     "low": 42,
+     "medium": 39,
+     "high": 12,
+     "n": 93,
+     "yield": 84
+    },
+    "coal": {
+     "low": 321,
+     "medium": 439,
+     "high": 155,
+     "n": 915,
+     "yield": 909.5
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 16,
+     "medium": 11,
+     "high": 9,
+     "n": 36,
+     "yield": 37
+    },
+    "oil": {
+     "low": 87,
+     "medium": 79,
+     "high": 39,
+     "n": 205,
+     "yield": 200.5
+    },
+    "gypsum": {
+     "low": 49,
+     "medium": 63,
+     "high": 20,
+     "n": 132,
+     "yield": 127.5
+    },
+    "halite": {
+     "low": 117,
+     "medium": 77,
+     "high": 35,
+     "n": 229,
+     "yield": 205.5
+    },
+    "potash": {
+     "low": 22,
+     "medium": 13,
+     "high": 6,
+     "n": 41,
+     "yield": 36
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "marble": {
+     "low": 3,
+     "medium": 2,
+     "high": 1,
+     "n": 6,
+     "yield": 5.5
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 1,
+     "high": 0,
+     "n": 1,
+     "yield": 1
+    },
+    "emerald": {
+     "low": 21,
+     "medium": 20,
+     "high": 4,
+     "n": 45,
+     "yield": 38.5
+    },
+    "turquoise": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    }
+   },
+   "imports": [
+    "silver",
+    "rare-earth",
+    "sulfur",
+    "saltpeter",
+    "gypsum",
+    "potash",
+    "alkali",
+    "nickel",
+    "marble",
+    "zinc",
+    "turquoise"
+   ],
+   "exports": [],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 41,
+    "copper": 8,
+    "gold": 1,
+    "tin": 1,
+    "silver": 0,
+    "rare-earth": 0,
+    "coal": 176,
+    "sulfur": 0,
+    "saltpeter": 0,
+    "oil": 40,
+    "gypsum": 0,
+    "halite": 23,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 3,
+    "turquoise": 0
+   }
+  },
+  "Arcflow Republics": {
+   "area_km2": 81424,
+   "cells": 5089,
+   "settlements": [
+    "Floating City",
     "Mo-Veche",
     "Pak-Veche"
    ],
    "nodes": {
     "iron": {
      "low": 930,
-     "medium": 1308,
+     "medium": 1309,
      "high": 455,
-     "n": 2693,
-     "yield": 2683
+     "n": 2694,
+     "yield": 2684
     },
     "copper": {
      "low": 202,
@@ -265,11 +631,11 @@
      "yield": 348
     },
     "coal": {
-     "low": 18,
-     "medium": 20,
-     "high": 5,
-     "n": 43,
-     "yield": 39
+     "low": 22,
+     "medium": 26,
+     "high": 7,
+     "n": 55,
+     "yield": 51
     },
     "sulfur": {
      "low": 0,
@@ -279,11 +645,11 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 227,
-     "medium": 159,
-     "high": 65,
-     "n": 451,
-     "yield": 402.5
+     "low": 136,
+     "medium": 101,
+     "high": 41,
+     "n": 278,
+     "yield": 251
     },
     "oil": {
      "low": 6,
@@ -300,18 +666,18 @@
      "yield": 253.5
     },
     "halite": {
-     "low": 304,
-     "medium": 230,
-     "high": 75,
-     "n": 609,
-     "yield": 532
+     "low": 303,
+     "medium": 223,
+     "high": 77,
+     "n": 603,
+     "yield": 528.5
     },
     "potash": {
-     "low": 235,
-     "medium": 241,
-     "high": 83,
-     "n": 559,
-     "yield": 524.5
+     "low": 251,
+     "medium": 254,
+     "high": 92,
+     "n": 597,
+     "yield": 563.5
     },
     "alkali": {
      "low": 0,
@@ -349,15 +715,14 @@
      "yield": 82
     },
     "turquoise": {
-     "low": 3,
-     "medium": 1,
-     "high": 1,
-     "n": 5,
-     "yield": 4.5
+     "low": 1,
+     "medium": 0,
+     "high": 0,
+     "n": 1,
+     "yield": 0.5
     }
    },
    "imports": [
-    "coal",
     "sulfur",
     "oil",
     "alkali",
@@ -367,27 +732,33 @@
     "turquoise"
    ],
    "exports": [
-    "halite",
     "potash"
    ],
    "basics": {
-    "ok": true,
-    "missing": []
+    "ok": false,
+    "missing": [
+     {
+      "settlement": "Floating City",
+      "lack": [
+       "stone"
+      ]
+     }
+    ]
    },
    "reach": {
-    "iron": 22,
+    "iron": 23,
     "copper": 2,
     "gold": 8,
     "tin": 10,
     "silver": 2,
     "rare-earth": 3,
-    "coal": 0,
+    "coal": 1,
     "sulfur": 0,
-    "saltpeter": 50,
+    "saltpeter": 62,
     "oil": 0,
     "gypsum": 6,
-    "halite": 90,
-    "potash": 214,
+    "halite": 96,
+    "potash": 306,
     "alkali": 0,
     "nickel": 0,
     "marble": 7,
@@ -395,6 +766,197 @@
     "emerald": 0,
     "turquoise": 0
    }
+  },
+  "Arch Tribes": {
+   "area_km2": 28672,
+   "cells": 1792,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 15,
+     "medium": 23,
+     "high": 7,
+     "n": 45,
+     "yield": 44.5
+    },
+    "copper": {
+     "low": 1,
+     "medium": 3,
+     "high": 1,
+     "n": 5,
+     "yield": 5.5
+    },
+    "gold": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "tin": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "silver": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "rare-earth": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "coal": {
+     "low": 35,
+     "medium": 45,
+     "high": 21,
+     "n": 101,
+     "yield": 104.5
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "oil": {
+     "low": 12,
+     "medium": 16,
+     "high": 5,
+     "n": 33,
+     "yield": 32
+    },
+    "gypsum": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "halite": {
+     "low": 87,
+     "medium": 60,
+     "high": 20,
+     "n": 167,
+     "yield": 143.5
+    },
+    "potash": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 243,
+     "medium": 367,
+     "high": 153,
+     "n": 763,
+     "yield": 794.5
+    },
+    "marble": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "emerald": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "turquoise": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    }
+   },
+   "imports": [
+    "iron",
+    "copper",
+    "gold",
+    "tin",
+    "silver",
+    "rare-earth",
+    "coal",
+    "sulfur",
+    "saltpeter",
+    "oil",
+    "gypsum",
+    "potash",
+    "alkali",
+    "marble",
+    "zinc",
+    "emerald",
+    "turquoise"
+   ],
+   "exports": [
+    "nickel"
+   ],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 0,
+    "copper": 0,
+    "gold": 0,
+    "tin": 0,
+    "silver": 0,
+    "rare-earth": 0,
+    "coal": 0,
+    "sulfur": 0,
+    "saltpeter": 0,
+    "oil": 0,
+    "gypsum": 0,
+    "halite": 15,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 46,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 0,
+    "turquoise": 0
+   },
+   "centroid": [
+    380.8,
+    175.8
+   ]
   },
   "Battered Isle Exiles": {
    "area_km2": 7888,
@@ -446,11 +1008,11 @@
      "yield": 0
     },
     "coal": {
-     "low": 165,
-     "medium": 211,
-     "high": 82,
-     "n": 458,
-     "yield": 457.5
+     "low": 170,
+     "medium": 223,
+     "high": 89,
+     "n": 482,
+     "yield": 486
     },
     "sulfur": {
      "low": 0,
@@ -467,11 +1029,11 @@
      "yield": 0
     },
     "oil": {
-     "low": 42,
-     "medium": 44,
-     "high": 17,
-     "n": 103,
-     "yield": 99
+     "low": 44,
+     "medium": 45,
+     "high": 19,
+     "n": 108,
+     "yield": 105
     },
     "gypsum": {
      "low": 0,
@@ -565,10 +1127,10 @@
     "tin": 0,
     "silver": 0,
     "rare-earth": 0,
-    "coal": 76,
+    "coal": 78,
     "sulfur": 0,
     "saltpeter": 0,
-    "oil": 11,
+    "oil": 12,
     "gypsum": 0,
     "halite": 2,
     "potash": 0,
@@ -584,58 +1146,59 @@
    "area_km2": 38688,
    "cells": 2418,
    "settlements": [
+    "East Citadel",
     "Ham-Tsek Silk Post",
     "Lodestone"
    ],
    "nodes": {
     "iron": {
-     "low": 352,
-     "medium": 335,
-     "high": 124,
-     "n": 811,
-     "yield": 759
+     "low": 345,
+     "medium": 321,
+     "high": 122,
+     "n": 788,
+     "yield": 737.5
     },
     "copper": {
-     "low": 51,
-     "medium": 36,
+     "low": 50,
+     "medium": 35,
      "high": 13,
-     "n": 100,
-     "yield": 87.5
+     "n": 98,
+     "yield": 86
     },
     "gold": {
-     "low": 1,
-     "medium": 6,
-     "high": 1,
-     "n": 8,
-     "yield": 8.5
+     "low": 3,
+     "medium": 0,
+     "high": 0,
+     "n": 3,
+     "yield": 1.5
     },
     "tin": {
      "low": 8,
-     "medium": 6,
-     "high": 3,
-     "n": 17,
-     "yield": 16
+     "medium": 3,
+     "high": 2,
+     "n": 13,
+     "yield": 11
     },
     "silver": {
-     "low": 4,
+     "low": 3,
      "medium": 3,
      "high": 1,
-     "n": 8,
-     "yield": 7
+     "n": 7,
+     "yield": 6.5
     },
     "rare-earth": {
      "low": 3,
-     "medium": 5,
-     "high": 1,
-     "n": 9,
-     "yield": 8.5
+     "medium": 4,
+     "high": 0,
+     "n": 7,
+     "yield": 5.5
     },
     "coal": {
-     "low": 221,
-     "medium": 159,
-     "high": 61,
-     "n": 441,
-     "yield": 391.5
+     "low": 153,
+     "medium": 106,
+     "high": 39,
+     "n": 298,
+     "yield": 260.5
     },
     "sulfur": {
      "low": 0,
@@ -645,32 +1208,32 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 9,
-     "medium": 5,
-     "high": 4,
-     "n": 18,
-     "yield": 17.5
+     "low": 13,
+     "medium": 8,
+     "high": 7,
+     "n": 28,
+     "yield": 28.5
     },
     "oil": {
-     "low": 44,
-     "medium": 40,
-     "high": 14,
-     "n": 98,
-     "yield": 90
+     "low": 31,
+     "medium": 21,
+     "high": 10,
+     "n": 62,
+     "yield": 56.5
     },
     "gypsum": {
      "low": 66,
-     "medium": 81,
-     "high": 29,
-     "n": 176,
-     "yield": 172
+     "medium": 84,
+     "high": 30,
+     "n": 180,
+     "yield": 177
     },
     "halite": {
      "low": 105,
      "medium": 68,
-     "high": 26,
-     "n": 199,
-     "yield": 172.5
+     "high": 27,
+     "n": 200,
+     "yield": 174.5
     },
     "potash": {
      "low": 0,
@@ -708,11 +1271,11 @@
      "yield": 0
     },
     "emerald": {
-     "low": 16,
+     "low": 15,
      "medium": 9,
      "high": 4,
-     "n": 29,
-     "yield": 25
+     "n": 28,
+     "yield": 24.5
     },
     "turquoise": {
      "low": 0,
@@ -743,6 +1306,12 @@
     "ok": false,
     "missing": [
      {
+      "settlement": "East Citadel",
+      "lack": [
+       "stone"
+      ]
+     },
+     {
       "settlement": "Lodestone",
       "lack": [
        "stone"
@@ -751,18 +1320,18 @@
     ]
    },
    "reach": {
-    "iron": 96,
-    "copper": 10,
+    "iron": 142,
+    "copper": 16,
     "gold": 0,
     "tin": 0,
     "silver": 0,
     "rare-earth": 0,
-    "coal": 91,
+    "coal": 97,
     "sulfur": 0,
     "saltpeter": 0,
-    "oil": 17,
+    "oil": 9,
     "gypsum": 0,
-    "halite": 34,
+    "halite": 54,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
@@ -1166,32 +1735,32 @@
    ],
    "nodes": {
     "iron": {
-     "low": 2424,
-     "medium": 2863,
-     "high": 1151,
-     "n": 6438,
-     "yield": 6377
+     "low": 2412,
+     "medium": 2921,
+     "high": 1163,
+     "n": 6496,
+     "yield": 6453
     },
     "copper": {
-     "low": 450,
-     "medium": 333,
-     "high": 127,
-     "n": 910,
-     "yield": 812
+     "low": 456,
+     "medium": 359,
+     "high": 133,
+     "n": 948,
+     "yield": 853
     },
     "gold": {
-     "low": 368,
+     "low": 370,
      "medium": 396,
      "high": 171,
-     "n": 935,
-     "yield": 922
+     "n": 937,
+     "yield": 923
     },
     "tin": {
-     "low": 514,
+     "low": 515,
      "medium": 756,
-     "high": 341,
-     "n": 1611,
-     "yield": 1695
+     "high": 342,
+     "n": 1613,
+     "yield": 1697.5
     },
     "silver": {
      "low": 386,
@@ -1208,11 +1777,11 @@
      "yield": 720
     },
     "coal": {
-     "low": 288,
-     "medium": 241,
+     "low": 277,
+     "medium": 231,
      "high": 70,
-     "n": 599,
-     "yield": 525
+     "n": 578,
+     "yield": 509.5
     },
     "sulfur": {
      "low": 0,
@@ -1222,18 +1791,18 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 127,
-     "medium": 112,
-     "high": 42,
-     "n": 281,
-     "yield": 259.5
+     "low": 485,
+     "medium": 458,
+     "high": 153,
+     "n": 1096,
+     "yield": 1006.5
     },
     "oil": {
-     "low": 79,
-     "medium": 53,
-     "high": 26,
-     "n": 158,
-     "yield": 144.5
+     "low": 78,
+     "medium": 54,
+     "high": 29,
+     "n": 161,
+     "yield": 151
     },
     "gypsum": {
      "low": 0,
@@ -1243,11 +1812,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 267,
-     "medium": 200,
-     "high": 86,
-     "n": 553,
-     "yield": 505.5
+     "low": 323,
+     "medium": 254,
+     "high": 101,
+     "n": 678,
+     "yield": 617.5
     },
     "potash": {
      "low": 0,
@@ -1271,18 +1840,18 @@
      "yield": 0
     },
     "marble": {
-     "low": 1,
-     "medium": 0,
-     "high": 1,
-     "n": 2,
-     "yield": 2.5
+     "low": 38,
+     "medium": 27,
+     "high": 9,
+     "n": 74,
+     "yield": 64
     },
     "zinc": {
-     "low": 11,
-     "medium": 9,
-     "high": 3,
-     "n": 23,
-     "yield": 20.5
+     "low": 22,
+     "medium": 22,
+     "high": 9,
+     "n": 53,
+     "yield": 51
     },
     "emerald": {
      "low": 28,
@@ -1292,11 +1861,11 @@
      "yield": 56
     },
     "turquoise": {
-     "low": 1,
-     "medium": 1,
-     "high": 3,
-     "n": 5,
-     "yield": 7.5
+     "low": 22,
+     "medium": 12,
+     "high": 9,
+     "n": 43,
+     "yield": 41
     }
    },
    "imports": [
@@ -1315,62 +1884,66 @@
     "ok": false,
     "missing": [
      {
-      "settlement": "Āirn-Dzāghi",
+      "settlement": "Flūmi-Brīdzi",
       "lack": [
-       "clay",
        "wood"
       ]
      }
     ]
    },
    "reach": {
-    "iron": 940,
-    "copper": 142,
+    "iron": 937,
+    "copper": 137,
     "gold": 135,
     "tin": 260,
     "silver": 113,
     "rare-earth": 98,
-    "coal": 65,
+    "coal": 39,
     "sulfur": 0,
-    "saltpeter": 44,
-    "oil": 21,
+    "saltpeter": 90,
+    "oil": 17,
     "gypsum": 0,
-    "halite": 69,
+    "halite": 81,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
     "marble": 0,
-    "zinc": 4,
+    "zinc": 3,
     "emerald": 4,
-    "turquoise": 1
+    "turquoise": 4
    }
   },
   "Empire of Iziz": {
    "area_km2": 327072,
    "cells": 20442,
    "settlements": [
-    "Arcbeam",
+    "Airuna",
     "Atton",
     "Daridel",
     "Dasri village (to be named)",
+    "Eidolon",
+    "Esper",
     "Fort Vaklu",
     "Fridon",
+    "Furtxa",
     "Gioli",
     "Hook",
     "Izani-Dasri village (to be named)",
-    "Izani-Dasri village (to be named) @1172,974",
     "Izani-Dasri village (to be named) @1184,935",
     "Izani-Dasri village (to be named) @1240,960",
     "Iziz",
     "Iziz iron mine (to be named)",
     "Mantis",
     "Marr",
+    "Nurzkeita",
     "Parabola",
     "Port Tobin",
     "Pylon",
     "Pylon tin outpost (to be named)",
+    "Samarfera",
     "Seto",
-    "Talia"
+    "Talia",
+    "Uintarfera"
    ],
    "nodes": {
     "iron": {
@@ -1514,8 +2087,10 @@
    "exports": [
     "iron",
     "copper",
+    "gold",
     "tin",
     "silver",
+    "rare-earth",
     "coal",
     "sulfur",
     "saltpeter",
@@ -1534,6 +2109,12 @@
       ]
      },
      {
+      "settlement": "Esper",
+      "lack": [
+       "wood"
+      ]
+     },
+     {
       "settlement": "Izani-Dasri village (to be named) @1240,960",
       "lack": [
        "wood"
@@ -1544,29 +2125,37 @@
       "lack": [
        "wood"
       ]
+     },
+     {
+      "settlement": "Uintarfera",
+      "lack": [
+       "clay",
+       "wood",
+       "water"
+      ]
      }
     ]
    },
    "reach": {
-    "iron": 1536,
-    "copper": 335,
-    "gold": 143,
-    "tin": 157,
-    "silver": 162,
-    "rare-earth": 69,
-    "coal": 1687,
+    "iron": 2013,
+    "copper": 410,
+    "gold": 192,
+    "tin": 231,
+    "silver": 207,
+    "rare-earth": 105,
+    "coal": 1703,
     "sulfur": 270,
-    "saltpeter": 456,
-    "oil": 392,
+    "saltpeter": 678,
+    "oil": 400,
     "gypsum": 3,
-    "halite": 353,
+    "halite": 453,
     "potash": 2,
     "alkali": 0,
     "nickel": 0,
     "marble": 1,
-    "zinc": 137,
-    "emerald": 15,
-    "turquoise": 20
+    "zinc": 135,
+    "emerald": 18,
+    "turquoise": 23
    }
   },
   "Eternal State": {
@@ -1574,10 +2163,14 @@
    "cells": 13750,
    "settlements": [
     "Bastion",
+    "Cink-Kotan",
     "Corpus",
+    "Farcliff",
     "Farport",
     "Fulcrum",
     "Hōng-Mā Wharf",
+    "Kep-Kotan",
+    "Kuran-Horu",
     "Lux",
     "Līng-Kǒu",
     "Mirabilis",
@@ -1591,53 +2184,53 @@
    ],
    "nodes": {
     "iron": {
-     "low": 3305,
-     "medium": 3934,
-     "high": 1461,
-     "n": 8700,
-     "yield": 8508.5
+     "low": 3314,
+     "medium": 3963,
+     "high": 1463,
+     "n": 8740,
+     "yield": 8546
     },
     "copper": {
-     "low": 536,
-     "medium": 433,
-     "high": 150,
-     "n": 1119,
-     "yield": 1001
+     "low": 543,
+     "medium": 432,
+     "high": 153,
+     "n": 1128,
+     "yield": 1009.5
     },
     "gold": {
-     "low": 514,
-     "medium": 471,
-     "high": 179,
-     "n": 1164,
-     "yield": 1086
+     "low": 515,
+     "medium": 470,
+     "high": 178,
+     "n": 1163,
+     "yield": 1083.5
     },
     "tin": {
-     "low": 562,
-     "medium": 737,
-     "high": 313,
+     "low": 565,
+     "medium": 731,
+     "high": 316,
      "n": 1612,
-     "yield": 1644
+     "yield": 1645.5
     },
     "silver": {
-     "low": 392,
-     "medium": 439,
-     "high": 160,
-     "n": 991,
-     "yield": 955
+     "low": 397,
+     "medium": 438,
+     "high": 158,
+     "n": 993,
+     "yield": 952.5
     },
     "rare-earth": {
-     "low": 268,
-     "medium": 311,
-     "high": 122,
+     "low": 271,
+     "medium": 310,
+     "high": 120,
      "n": 701,
-     "yield": 689
+     "yield": 685.5
     },
     "coal": {
-     "low": 1239,
-     "medium": 1231,
-     "high": 443,
-     "n": 2913,
-     "yield": 2736.5
+     "low": 1543,
+     "medium": 1502,
+     "high": 540,
+     "n": 3585,
+     "yield": 3353.5
     },
     "sulfur": {
      "low": 0,
@@ -1647,18 +2240,18 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 601,
-     "medium": 682,
-     "high": 261,
-     "n": 1544,
-     "yield": 1504.5
+     "low": 107,
+     "medium": 85,
+     "high": 34,
+     "n": 226,
+     "yield": 206.5
     },
     "oil": {
-     "low": 345,
-     "medium": 286,
-     "high": 125,
-     "n": 756,
-     "yield": 708.5
+     "low": 452,
+     "medium": 357,
+     "high": 155,
+     "n": 964,
+     "yield": 893
     },
     "gypsum": {
      "low": 0,
@@ -1668,11 +2261,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 486,
-     "medium": 357,
-     "high": 116,
-     "n": 959,
-     "yield": 832
+     "low": 431,
+     "medium": 305,
+     "high": 103,
+     "n": 839,
+     "yield": 726.5
     },
     "potash": {
      "low": 0,
@@ -1689,11 +2282,11 @@
      "yield": 0
     },
     "nickel": {
-     "low": 87,
-     "medium": 73,
+     "low": 91,
+     "medium": 76,
      "high": 28,
-     "n": 188,
-     "yield": 172.5
+     "n": 195,
+     "yield": 177.5
     },
     "marble": {
      "low": 0,
@@ -1710,18 +2303,18 @@
      "yield": 0
     },
     "emerald": {
-     "low": 35,
-     "medium": 35,
-     "high": 10,
-     "n": 80,
-     "yield": 72.5
+     "low": 36,
+     "medium": 37,
+     "high": 9,
+     "n": 82,
+     "yield": 73
     },
     "turquoise": {
-     "low": 47,
-     "medium": 36,
-     "high": 13,
-     "n": 96,
-     "yield": 85.5
+     "low": 5,
+     "medium": 5,
+     "high": 3,
+     "n": 13,
+     "yield": 13.5
     }
    },
    "imports": [
@@ -1734,7 +2327,11 @@
    ],
    "exports": [
     "iron",
+    "copper",
+    "gold",
     "tin",
+    "silver",
+    "rare-earth",
     "coal",
     "oil",
     "halite",
@@ -1742,35 +2339,28 @@
     "emerald"
    ],
    "basics": {
-    "ok": false,
-    "missing": [
-     {
-      "settlement": "Sheritu",
-      "lack": [
-       "clay"
-      ]
-     }
-    ]
+    "ok": true,
+    "missing": []
    },
    "reach": {
-    "iron": 1310,
-    "copper": 149,
-    "gold": 114,
-    "tin": 168,
-    "silver": 90,
-    "rare-earth": 66,
-    "coal": 701,
+    "iron": 1954,
+    "copper": 247,
+    "gold": 260,
+    "tin": 366,
+    "silver": 209,
+    "rare-earth": 148,
+    "coal": 915,
     "sulfur": 0,
-    "saltpeter": 85,
-    "oil": 173,
+    "saltpeter": 15,
+    "oil": 243,
     "gypsum": 0,
-    "halite": 202,
+    "halite": 212,
     "potash": 0,
     "alkali": 0,
-    "nickel": 18,
+    "nickel": 28,
     "marble": 0,
     "zinc": 0,
-    "emerald": 12,
+    "emerald": 19,
     "turquoise": 1
    }
   },
@@ -1993,6 +2583,191 @@
     "marble": 7,
     "zinc": 448,
     "emerald": 0,
+    "turquoise": 0
+   }
+  },
+  "Fleetborn ports of call": {
+   "area_km2": 242688,
+   "cells": 15168,
+   "settlements": [
+    "Arkerum",
+    "Bulkhead",
+    "Kāskēdi-Kuran",
+    "Kōpa-Hueru"
+   ],
+   "nodes": {
+    "iron": {
+     "low": 2268,
+     "medium": 2373,
+     "high": 852,
+     "n": 5493,
+     "yield": 5211
+    },
+    "copper": {
+     "low": 405,
+     "medium": 315,
+     "high": 128,
+     "n": 848,
+     "yield": 773.5
+    },
+    "gold": {
+     "low": 278,
+     "medium": 285,
+     "high": 122,
+     "n": 685,
+     "yield": 668
+    },
+    "tin": {
+     "low": 328,
+     "medium": 474,
+     "high": 202,
+     "n": 1004,
+     "yield": 1042
+    },
+    "silver": {
+     "low": 239,
+     "medium": 280,
+     "high": 97,
+     "n": 616,
+     "yield": 593.5
+    },
+    "rare-earth": {
+     "low": 163,
+     "medium": 209,
+     "high": 90,
+     "n": 462,
+     "yield": 470.5
+    },
+    "coal": {
+     "low": 3248,
+     "medium": 5145,
+     "high": 1824,
+     "n": 10217,
+     "yield": 10417
+    },
+    "sulfur": {
+     "low": 115,
+     "medium": 129,
+     "high": 46,
+     "n": 290,
+     "yield": 278.5
+    },
+    "saltpeter": {
+     "low": 57,
+     "medium": 40,
+     "high": 15,
+     "n": 112,
+     "yield": 98.5
+    },
+    "oil": {
+     "low": 746,
+     "medium": 696,
+     "high": 281,
+     "n": 1723,
+     "yield": 1631
+    },
+    "gypsum": {
+     "low": 33,
+     "medium": 30,
+     "high": 10,
+     "n": 73,
+     "yield": 66.5
+    },
+    "halite": {
+     "low": 639,
+     "medium": 466,
+     "high": 176,
+     "n": 1281,
+     "yield": 1137.5
+    },
+    "potash": {
+     "low": 157,
+     "medium": 144,
+     "high": 62,
+     "n": 363,
+     "yield": 346.5
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 441,
+     "medium": 719,
+     "high": 273,
+     "n": 1433,
+     "yield": 1485.5
+    },
+    "marble": {
+     "low": 4,
+     "medium": 1,
+     "high": 4,
+     "n": 9,
+     "yield": 11
+    },
+    "zinc": {
+     "low": 30,
+     "medium": 45,
+     "high": 12,
+     "n": 87,
+     "yield": 84
+    },
+    "emerald": {
+     "low": 25,
+     "medium": 21,
+     "high": 10,
+     "n": 56,
+     "yield": 53.5
+    },
+    "turquoise": {
+     "low": 0,
+     "medium": 1,
+     "high": 0,
+     "n": 1,
+     "yield": 1
+    }
+   },
+   "imports": [
+    "sulfur",
+    "saltpeter",
+    "gypsum",
+    "potash",
+    "alkali",
+    "nickel",
+    "marble",
+    "zinc",
+    "turquoise"
+   ],
+   "exports": [
+    "coal",
+    "oil"
+   ],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 381,
+    "copper": 46,
+    "gold": 47,
+    "tin": 59,
+    "silver": 44,
+    "rare-earth": 34,
+    "coal": 392,
+    "sulfur": 0,
+    "saltpeter": 0,
+    "oil": 89,
+    "gypsum": 0,
+    "halite": 43,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 4,
     "turquoise": 0
    }
   },
@@ -2242,11 +3017,11 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 113,
-     "medium": 98,
-     "high": 36,
-     "n": 247,
-     "yield": 226.5
+     "low": 47,
+     "medium": 47,
+     "high": 13,
+     "n": 107,
+     "yield": 96.5
     },
     "oil": {
      "low": 0,
@@ -2263,11 +3038,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 60,
-     "medium": 47,
-     "high": 15,
-     "n": 122,
-     "yield": 107
+     "low": 55,
+     "medium": 42,
+     "high": 13,
+     "n": 110,
+     "yield": 95.5
     },
     "potash": {
      "low": 0,
@@ -2312,11 +3087,11 @@
      "yield": 4
     },
     "turquoise": {
-     "low": 5,
-     "medium": 4,
-     "high": 5,
-     "n": 14,
-     "yield": 16.5
+     "low": 2,
+     "medium": 0,
+     "high": 0,
+     "n": 2,
+     "yield": 1
     }
    },
    "imports": [
@@ -2357,6 +3132,553 @@
     "emerald": 0,
     "turquoise": 0
    }
+  },
+  "Glorious Ikki": {
+   "area_km2": 22960,
+   "cells": 1435,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 394,
+     "medium": 558,
+     "high": 202,
+     "n": 1154,
+     "yield": 1159
+    },
+    "copper": {
+     "low": 84,
+     "medium": 65,
+     "high": 29,
+     "n": 178,
+     "yield": 165
+    },
+    "gold": {
+     "low": 82,
+     "medium": 79,
+     "high": 42,
+     "n": 203,
+     "yield": 204
+    },
+    "tin": {
+     "low": 109,
+     "medium": 183,
+     "high": 70,
+     "n": 362,
+     "yield": 377.5
+    },
+    "silver": {
+     "low": 77,
+     "medium": 80,
+     "high": 25,
+     "n": 182,
+     "yield": 168.5
+    },
+    "rare-earth": {
+     "low": 66,
+     "medium": 72,
+     "high": 28,
+     "n": 166,
+     "yield": 161
+    },
+    "coal": {
+     "low": 0,
+     "medium": 1,
+     "high": 0,
+     "n": 1,
+     "yield": 1
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 15,
+     "medium": 9,
+     "high": 4,
+     "n": 28,
+     "yield": 24.5
+    },
+    "oil": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "gypsum": {
+     "low": 12,
+     "medium": 12,
+     "high": 3,
+     "n": 27,
+     "yield": 24
+    },
+    "halite": {
+     "low": 52,
+     "medium": 26,
+     "high": 16,
+     "n": 94,
+     "yield": 84
+    },
+    "potash": {
+     "low": 9,
+     "medium": 5,
+     "high": 1,
+     "n": 15,
+     "yield": 11.5
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "marble": {
+     "low": 13,
+     "medium": 8,
+     "high": 0,
+     "n": 21,
+     "yield": 14.5
+    },
+    "zinc": {
+     "low": 1,
+     "medium": 2,
+     "high": 2,
+     "n": 5,
+     "yield": 6.5
+    },
+    "emerald": {
+     "low": 9,
+     "medium": 20,
+     "high": 4,
+     "n": 33,
+     "yield": 32.5
+    },
+    "turquoise": {
+     "low": 1,
+     "medium": 0,
+     "high": 0,
+     "n": 1,
+     "yield": 0.5
+    }
+   },
+   "imports": [
+    "coal",
+    "sulfur",
+    "saltpeter",
+    "oil",
+    "gypsum",
+    "potash",
+    "alkali",
+    "nickel",
+    "marble",
+    "zinc",
+    "turquoise"
+   ],
+   "exports": [],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 167,
+    "copper": 36,
+    "gold": 32,
+    "tin": 72,
+    "silver": 31,
+    "rare-earth": 26,
+    "coal": 0,
+    "sulfur": 0,
+    "saltpeter": 0,
+    "oil": 0,
+    "gypsum": 0,
+    "halite": 4,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 4,
+    "turquoise": 0
+   },
+   "centroid": [
+    739,
+    82.2
+   ]
+  },
+  "Hill People": {
+   "area_km2": 80448,
+   "cells": 5028,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 1034,
+     "medium": 1180,
+     "high": 392,
+     "n": 2606,
+     "yield": 2481
+    },
+    "copper": {
+     "low": 198,
+     "medium": 147,
+     "high": 58,
+     "n": 403,
+     "yield": 362
+    },
+    "gold": {
+     "low": 134,
+     "medium": 140,
+     "high": 59,
+     "n": 333,
+     "yield": 325
+    },
+    "tin": {
+     "low": 156,
+     "medium": 149,
+     "high": 59,
+     "n": 364,
+     "yield": 345
+    },
+    "silver": {
+     "low": 142,
+     "medium": 102,
+     "high": 47,
+     "n": 291,
+     "yield": 267
+    },
+    "rare-earth": {
+     "low": 83,
+     "medium": 90,
+     "high": 25,
+     "n": 198,
+     "yield": 181.5
+    },
+    "coal": {
+     "low": 81,
+     "medium": 62,
+     "high": 21,
+     "n": 164,
+     "yield": 144.5
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 50,
+     "medium": 58,
+     "high": 27,
+     "n": 135,
+     "yield": 137
+    },
+    "oil": {
+     "low": 18,
+     "medium": 11,
+     "high": 4,
+     "n": 33,
+     "yield": 28
+    },
+    "gypsum": {
+     "low": 136,
+     "medium": 134,
+     "high": 43,
+     "n": 313,
+     "yield": 288
+    },
+    "halite": {
+     "low": 130,
+     "medium": 111,
+     "high": 33,
+     "n": 274,
+     "yield": 242
+    },
+    "potash": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 78,
+     "medium": 51,
+     "high": 14,
+     "n": 143,
+     "yield": 118
+    },
+    "marble": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "emerald": {
+     "low": 55,
+     "medium": 54,
+     "high": 11,
+     "n": 120,
+     "yield": 103.5
+    },
+    "turquoise": {
+     "low": 3,
+     "medium": 1,
+     "high": 0,
+     "n": 4,
+     "yield": 2.5
+    }
+   },
+   "imports": [
+    "coal",
+    "sulfur",
+    "saltpeter",
+    "oil",
+    "gypsum",
+    "potash",
+    "alkali",
+    "marble",
+    "zinc",
+    "emerald",
+    "turquoise"
+   ],
+   "exports": [],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 89,
+    "copper": 11,
+    "gold": 1,
+    "tin": 3,
+    "silver": 1,
+    "rare-earth": 2,
+    "coal": 0,
+    "sulfur": 0,
+    "saltpeter": 0,
+    "oil": 0,
+    "gypsum": 0,
+    "halite": 12,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 3,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 0,
+    "turquoise": 0
+   },
+   "centroid": [
+    813.8,
+    248.9
+   ]
+  },
+  "Hill Talei": {
+   "area_km2": 26496,
+   "cells": 1656,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 317,
+     "medium": 373,
+     "high": 139,
+     "n": 829,
+     "yield": 809.5
+    },
+    "copper": {
+     "low": 66,
+     "medium": 41,
+     "high": 14,
+     "n": 121,
+     "yield": 102
+    },
+    "gold": {
+     "low": 36,
+     "medium": 34,
+     "high": 12,
+     "n": 82,
+     "yield": 76
+    },
+    "tin": {
+     "low": 40,
+     "medium": 71,
+     "high": 24,
+     "n": 135,
+     "yield": 139
+    },
+    "silver": {
+     "low": 31,
+     "medium": 38,
+     "high": 14,
+     "n": 83,
+     "yield": 81.5
+    },
+    "rare-earth": {
+     "low": 30,
+     "medium": 22,
+     "high": 14,
+     "n": 66,
+     "yield": 65
+    },
+    "coal": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 194,
+     "medium": 233,
+     "high": 90,
+     "n": 517,
+     "yield": 510
+    },
+    "oil": {
+     "low": 0,
+     "medium": 1,
+     "high": 0,
+     "n": 1,
+     "yield": 1
+    },
+    "gypsum": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "halite": {
+     "low": 119,
+     "medium": 90,
+     "high": 23,
+     "n": 232,
+     "yield": 195.5
+    },
+    "potash": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "marble": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "emerald": {
+     "low": 5,
+     "medium": 5,
+     "high": 2,
+     "n": 12,
+     "yield": 11.5
+    },
+    "turquoise": {
+     "low": 4,
+     "medium": 3,
+     "high": 0,
+     "n": 7,
+     "yield": 5
+    }
+   },
+   "imports": [
+    "coal",
+    "sulfur",
+    "oil",
+    "gypsum",
+    "potash",
+    "alkali",
+    "nickel",
+    "marble",
+    "zinc"
+   ],
+   "exports": [],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 107,
+    "copper": 15,
+    "gold": 8,
+    "tin": 25,
+    "silver": 11,
+    "rare-earth": 8,
+    "coal": 0,
+    "sulfur": 0,
+    "saltpeter": 20,
+    "oil": 0,
+    "gypsum": 0,
+    "halite": 10,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 2,
+    "turquoise": 2
+   },
+   "centroid": [
+    1074.6,
+    1001.1
+   ]
   },
   "Hookfleet": {
    "area_km2": 1440,
@@ -2542,10 +3864,7 @@
   "Hueru-Kuran": {
    "area_km2": 43728,
    "cells": 2733,
-   "settlements": [
-    "Kāskēdi-Kuran",
-    "Kōpa-Hueru"
-   ],
+   "settlements": [],
    "nodes": {
     "iron": {
      "low": 428,
@@ -2590,11 +3909,11 @@
      "yield": 22
     },
     "coal": {
-     "low": 828,
-     "medium": 1086,
-     "high": 399,
-     "n": 2313,
-     "yield": 2298
+     "low": 853,
+     "medium": 1243,
+     "high": 447,
+     "n": 2543,
+     "yield": 2563.5
     },
     "sulfur": {
      "low": 0,
@@ -2611,11 +3930,11 @@
      "yield": 0
     },
     "oil": {
-     "low": 213,
-     "medium": 214,
-     "high": 68,
-     "n": 495,
-     "yield": 456.5
+     "low": 236,
+     "medium": 245,
+     "high": 75,
+     "n": 556,
+     "yield": 513
     },
     "gypsum": {
      "low": 0,
@@ -2682,6 +4001,10 @@
     }
    },
    "imports": [
+    "gold",
+    "tin",
+    "silver",
+    "rare-earth",
     "sulfur",
     "saltpeter",
     "gypsum",
@@ -2699,18 +4022,18 @@
     "missing": []
    },
    "reach": {
-    "iron": 116,
-    "copper": 11,
-    "gold": 6,
-    "tin": 5,
-    "silver": 5,
-    "rare-earth": 2,
-    "coal": 251,
+    "iron": 27,
+    "copper": 4,
+    "gold": 0,
+    "tin": 0,
+    "silver": 0,
+    "rare-earth": 0,
+    "coal": 103,
     "sulfur": 0,
     "saltpeter": 0,
-    "oil": 49,
+    "oil": 23,
     "gypsum": 0,
-    "halite": 29,
+    "halite": 10,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
@@ -2718,7 +4041,11 @@
     "zinc": 0,
     "emerald": 0,
     "turquoise": 0
-   }
+   },
+   "centroid": [
+    110,
+    629
+   ]
   },
   "Hush-Kin": {
    "area_km2": 57504,
@@ -2726,46 +4053,46 @@
    "settlements": [],
    "nodes": {
     "iron": {
-     "low": 1228,
-     "medium": 1808,
-     "high": 621,
-     "n": 3657,
-     "yield": 3664
+     "low": 1218,
+     "medium": 1828,
+     "high": 633,
+     "n": 3679,
+     "yield": 3703
     },
     "copper": {
-     "low": 288,
-     "medium": 223,
-     "high": 71,
-     "n": 582,
-     "yield": 509
+     "low": 293,
+     "medium": 230,
+     "high": 76,
+     "n": 599,
+     "yield": 528.5
     },
     "gold": {
-     "low": 357,
-     "medium": 357,
-     "high": 133,
-     "n": 847,
-     "yield": 801.5
+     "low": 356,
+     "medium": 355,
+     "high": 132,
+     "n": 843,
+     "yield": 797
     },
     "tin": {
-     "low": 426,
-     "medium": 598,
-     "high": 201,
-     "n": 1225,
+     "low": 428,
+     "medium": 599,
+     "high": 200,
+     "n": 1227,
      "yield": 1213
     },
     "silver": {
-     "low": 343,
-     "medium": 356,
-     "high": 133,
-     "n": 832,
-     "yield": 793.5
+     "low": 338,
+     "medium": 357,
+     "high": 131,
+     "n": 826,
+     "yield": 788
     },
     "rare-earth": {
-     "low": 238,
-     "medium": 292,
+     "low": 237,
+     "medium": 291,
      "high": 99,
-     "n": 629,
-     "yield": 609
+     "n": 627,
+     "yield": 607.5
     },
     "coal": {
      "low": 0,
@@ -2782,11 +4109,11 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 18,
-     "medium": 37,
-     "high": 7,
-     "n": 62,
-     "yield": 60
+     "low": 170,
+     "medium": 131,
+     "high": 43,
+     "n": 344,
+     "yield": 302
     },
     "oil": {
      "low": 0,
@@ -2803,11 +4130,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 14,
-     "medium": 15,
-     "high": 6,
-     "n": 35,
-     "yield": 34
+     "low": 21,
+     "medium": 25,
+     "high": 8,
+     "n": 54,
+     "yield": 51.5
     },
     "potash": {
      "low": 0,
@@ -2831,46 +4158,44 @@
      "yield": 0
     },
     "marble": {
-     "low": 0,
-     "medium": 0,
-     "high": 0,
-     "n": 0,
-     "yield": 0
+     "low": 3,
+     "medium": 3,
+     "high": 2,
+     "n": 8,
+     "yield": 8.5
     },
     "zinc": {
-     "low": 0,
-     "medium": 0,
-     "high": 0,
-     "n": 0,
-     "yield": 0
+     "low": 4,
+     "medium": 7,
+     "high": 2,
+     "n": 13,
+     "yield": 13
     },
     "emerald": {
      "low": 33,
-     "medium": 27,
+     "medium": 26,
      "high": 10,
-     "n": 70,
-     "yield": 63.5
+     "n": 69,
+     "yield": 62.5
     },
     "turquoise": {
-     "low": 0,
-     "medium": 3,
-     "high": 0,
-     "n": 3,
-     "yield": 3
+     "low": 9,
+     "medium": 12,
+     "high": 1,
+     "n": 22,
+     "yield": 18.5
     }
    },
    "imports": [
     "coal",
     "sulfur",
-    "saltpeter",
     "oil",
     "gypsum",
     "potash",
     "alkali",
     "nickel",
     "marble",
-    "zinc",
-    "turquoise"
+    "zinc"
    ],
    "exports": [],
    "basics": {
@@ -2886,7 +4211,7 @@
     "rare-earth": 26,
     "coal": 0,
     "sulfur": 0,
-    "saltpeter": 0,
+    "saltpeter": 12,
     "oil": 0,
     "gypsum": 0,
     "halite": 2,
@@ -2896,7 +4221,7 @@
     "marble": 0,
     "zinc": 0,
     "emerald": 5,
-    "turquoise": 0
+    "turquoise": 1
    },
    "centroid": [
     202,
@@ -2919,10 +4244,10 @@
    "nodes": {
     "iron": {
      "low": 2494,
-     "medium": 3123,
-     "high": 1146,
-     "n": 6763,
-     "yield": 6662
+     "medium": 3122,
+     "high": 1145,
+     "n": 6761,
+     "yield": 6659
     },
     "copper": {
      "low": 592,
@@ -2960,11 +4285,11 @@
      "yield": 624.5
     },
     "coal": {
-     "low": 6,
-     "medium": 6,
-     "high": 2,
-     "n": 14,
-     "yield": 13
+     "low": 7,
+     "medium": 7,
+     "high": 1,
+     "n": 15,
+     "yield": 12.5
     },
     "sulfur": {
      "low": 0,
@@ -2974,18 +4299,18 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 536,
-     "medium": 561,
-     "high": 186,
-     "n": 1283,
-     "yield": 1201
+     "low": 28,
+     "medium": 26,
+     "high": 9,
+     "n": 63,
+     "yield": 58
     },
     "oil": {
-     "low": 0,
-     "medium": 3,
-     "high": 3,
-     "n": 6,
-     "yield": 9
+     "low": 3,
+     "medium": 5,
+     "high": 4,
+     "n": 12,
+     "yield": 14.5
     },
     "gypsum": {
      "low": 0,
@@ -2995,11 +4320,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 85,
-     "medium": 62,
-     "high": 22,
-     "n": 169,
-     "yield": 148.5
+     "low": 71,
+     "medium": 53,
+     "high": 21,
+     "n": 145,
+     "yield": 130.5
     },
     "potash": {
      "low": 0,
@@ -3031,10 +4356,10 @@
     },
     "zinc": {
      "low": 30,
-     "medium": 26,
+     "medium": 25,
      "high": 12,
-     "n": 68,
-     "yield": 65
+     "n": 67,
+     "yield": 64
     },
     "emerald": {
      "low": 11,
@@ -3044,11 +4369,11 @@
      "yield": 23.5
     },
     "turquoise": {
-     "low": 43,
-     "medium": 38,
-     "high": 8,
-     "n": 89,
-     "yield": 75.5
+     "low": 2,
+     "medium": 2,
+     "high": 0,
+     "n": 4,
+     "yield": 3
     }
    },
    "imports": [
@@ -3056,13 +4381,15 @@
     "oil",
     "gypsum",
     "potash",
-    "alkali"
+    "alkali",
+    "turquoise"
    ],
    "exports": [
     "iron",
     "gold",
     "tin",
     "silver",
+    "rare-earth",
     "nickel",
     "marble"
    ],
@@ -3077,9 +4404,9 @@
     "tin": 215,
     "silver": 195,
     "rare-earth": 99,
-    "coal": 2,
+    "coal": 3,
     "sulfur": 0,
-    "saltpeter": 110,
+    "saltpeter": 1,
     "oil": 0,
     "gypsum": 0,
     "halite": 14,
@@ -3089,14 +4416,15 @@
     "marble": 34,
     "zinc": 1,
     "emerald": 3,
-    "turquoise": 4
+    "turquoise": 0
    }
   },
   "Jabal Shiekdom": {
    "area_km2": 32864,
    "cells": 2054,
    "settlements": [
-    "Jabal"
+    "Jabal",
+    "Solta"
    ],
    "nodes": {
     "iron": {
@@ -3235,34 +4563,34 @@
    },
    "imports": [
     "sulfur",
-    "gypsum",
-    "potash",
-    "alkali",
     "nickel",
     "marble",
     "zinc",
     "turquoise"
    ],
-   "exports": [],
+   "exports": [
+    "gypsum",
+    "halite"
+   ],
    "basics": {
     "ok": true,
     "missing": []
    },
    "reach": {
-    "iron": 151,
-    "copper": 16,
+    "iron": 164,
+    "copper": 19,
     "gold": 15,
     "tin": 18,
     "silver": 13,
     "rare-earth": 11,
-    "coal": 39,
+    "coal": 65,
     "sulfur": 0,
-    "saltpeter": 3,
-    "oil": 7,
-    "gypsum": 0,
-    "halite": 12,
-    "potash": 0,
-    "alkali": 0,
+    "saltpeter": 23,
+    "oil": 10,
+    "gypsum": 60,
+    "halite": 116,
+    "potash": 17,
+    "alkali": 2,
     "nickel": 0,
     "marble": 0,
     "zinc": 0,
@@ -3271,77 +4599,78 @@
    }
   },
   "Jimjam": {
-   "area_km2": 56000,
-   "cells": 3500,
+   "area_km2": 64176,
+   "cells": 4011,
    "settlements": [
     "Ardent",
+    "Jamrock",
     "Jimjam",
     "Serai",
     "Skywatch"
    ],
    "nodes": {
     "iron": {
-     "low": 526,
-     "medium": 558,
-     "high": 192,
-     "n": 1276,
-     "yield": 1205
+     "low": 619,
+     "medium": 637,
+     "high": 226,
+     "n": 1482,
+     "yield": 1398.5
     },
     "copper": {
-     "low": 324,
-     "medium": 353,
-     "high": 139,
-     "n": 816,
-     "yield": 793
+     "low": 392,
+     "medium": 433,
+     "high": 181,
+     "n": 1006,
+     "yield": 991
     },
     "gold": {
-     "low": 33,
-     "medium": 28,
-     "high": 7,
-     "n": 68,
-     "yield": 58.5
+     "low": 35,
+     "medium": 31,
+     "high": 9,
+     "n": 75,
+     "yield": 66.5
     },
     "tin": {
-     "low": 24,
-     "medium": 19,
-     "high": 9,
-     "n": 52,
-     "yield": 49
+     "low": 26,
+     "medium": 24,
+     "high": 13,
+     "n": 63,
+     "yield": 63
     },
     "silver": {
-     "low": 18,
-     "medium": 26,
-     "high": 7,
-     "n": 51,
-     "yield": 49
+     "low": 24,
+     "medium": 31,
+     "high": 9,
+     "n": 64,
+     "yield": 61
     },
     "rare-earth": {
-     "low": 11,
-     "medium": 19,
-     "high": 3,
-     "n": 33,
-     "yield": 30.5
+     "low": 15,
+     "medium": 22,
+     "high": 5,
+     "n": 42,
+     "yield": 39.5
     },
     "coal": {
-     "low": 27,
-     "medium": 26,
-     "high": 7,
-     "n": 60,
-     "yield": 53.5
+     "low": 26,
+     "medium": 30,
+     "high": 9,
+     "n": 65,
+     "yield": 61
     },
     "sulfur": {
-     "low": 1,
+     "low": 3,
      "medium": 1,
      "high": 0,
-     "n": 2,
-     "yield": 1.5
+     "n": 4,
+     "yield": 2.5
     },
     "saltpeter": {
-     "low": 334,
-     "medium": 374,
+     "low": 324,
+     "medium": 369,
      "high": 125,
-     "n": 833,
-     "yield": 791
+     "n": 818,
+     "yield": 781
     },
     "oil": {
      "low": 6,
@@ -3351,39 +4680,39 @@
      "yield": 11
     },
     "gypsum": {
-     "low": 293,
-     "medium": 311,
-     "high": 130,
-     "n": 734,
-     "yield": 717.5
+     "low": 325,
+     "medium": 319,
+     "high": 136,
+     "n": 780,
+     "yield": 753.5
     },
     "halite": {
-     "low": 243,
-     "medium": 196,
-     "high": 67,
-     "n": 506,
-     "yield": 451.5
+     "low": 252,
+     "medium": 190,
+     "high": 68,
+     "n": 510,
+     "yield": 452
     },
     "potash": {
-     "low": 41,
-     "medium": 43,
-     "high": 12,
-     "n": 96,
-     "yield": 87.5
+     "low": 37,
+     "medium": 38,
+     "high": 13,
+     "n": 88,
+     "yield": 82.5
     },
     "alkali": {
-     "low": 28,
-     "medium": 23,
-     "high": 7,
-     "n": 58,
-     "yield": 51
+     "low": 19,
+     "medium": 13,
+     "high": 4,
+     "n": 36,
+     "yield": 30.5
     },
     "nickel": {
-     "low": 12,
-     "medium": 14,
-     "high": 6,
-     "n": 32,
-     "yield": 32
+     "low": 21,
+     "medium": 25,
+     "high": 11,
+     "n": 57,
+     "yield": 57.5
     },
     "marble": {
      "low": 0,
@@ -3393,11 +4722,11 @@
      "yield": 1
     },
     "zinc": {
-     "low": 254,
-     "medium": 212,
-     "high": 107,
-     "n": 573,
-     "yield": 553
+     "low": 318,
+     "medium": 275,
+     "high": 125,
+     "n": 718,
+     "yield": 684
     },
     "emerald": {
      "low": 19,
@@ -3407,20 +4736,21 @@
      "yield": 64.5
     },
     "turquoise": {
-     "low": 39,
-     "medium": 42,
-     "high": 12,
-     "n": 93,
-     "yield": 85.5
+     "low": 41,
+     "medium": 38,
+     "high": 10,
+     "n": 89,
+     "yield": 78.5
     }
    },
    "imports": [
     "sulfur"
    ],
    "exports": [
+    "saltpeter",
     "gypsum",
     "halite",
-    "nickel",
+    "potash",
     "emerald",
     "turquoise"
    ],
@@ -3436,23 +4766,23 @@
     ]
    },
    "reach": {
-    "iron": 242,
-    "copper": 144,
+    "iron": 246,
+    "copper": 152,
     "gold": 8,
     "tin": 9,
     "silver": 6,
     "rare-earth": 8,
     "coal": 15,
     "sulfur": 0,
-    "saltpeter": 109,
+    "saltpeter": 127,
     "oil": 1,
-    "gypsum": 135,
-    "halite": 119,
-    "potash": 20,
+    "gypsum": 198,
+    "halite": 189,
+    "potash": 50,
     "alkali": 2,
     "nickel": 12,
     "marble": 1,
-    "zinc": 110,
+    "zinc": 115,
     "emerald": 13,
     "turquoise": 8
    }
@@ -3900,9 +5230,9 @@
     "oil": {
      "low": 36,
      "medium": 30,
-     "high": 10,
-     "n": 76,
-     "yield": 68
+     "high": 11,
+     "n": 77,
+     "yield": 70
     },
     "gypsum": {
      "low": 9,
@@ -3977,6 +5307,7 @@
    ],
    "exports": [
     "copper",
+    "silver",
     "sulfur",
     "marble",
     "zinc"
@@ -4165,6 +5496,7 @@
     "tin",
     "silver",
     "rare-earth",
+    "sulfur",
     "oil",
     "alkali",
     "marble",
@@ -4229,62 +5561,63 @@
    }
   },
   "Lower Ria Dynasty": {
-   "area_km2": 128224,
-   "cells": 8014,
+   "area_km2": 110240,
+   "cells": 6890,
    "settlements": [
     "Heartland",
     "Mā-Kōu (Iron Gates)",
-    "Ria Sound"
+    "Silkbranch",
+    "Sorrow Fork"
    ],
    "nodes": {
     "iron": {
-     "low": 619,
-     "medium": 734,
-     "high": 231,
-     "n": 1584,
-     "yield": 1505.5
+     "low": 122,
+     "medium": 155,
+     "high": 62,
+     "n": 339,
+     "yield": 340
     },
     "copper": {
-     "low": 115,
-     "medium": 82,
-     "high": 29,
-     "n": 226,
-     "yield": 197.5
+     "low": 21,
+     "medium": 19,
+     "high": 3,
+     "n": 43,
+     "yield": 35.5
     },
     "gold": {
-     "low": 60,
-     "medium": 63,
-     "high": 31,
-     "n": 154,
-     "yield": 155
+     "low": 6,
+     "medium": 7,
+     "high": 3,
+     "n": 16,
+     "yield": 16
     },
     "tin": {
-     "low": 69,
-     "medium": 51,
-     "high": 21,
-     "n": 141,
-     "yield": 127.5
+     "low": 17,
+     "medium": 15,
+     "high": 8,
+     "n": 40,
+     "yield": 39.5
     },
     "silver": {
-     "low": 57,
-     "medium": 49,
-     "high": 16,
-     "n": 122,
-     "yield": 109.5
+     "low": 3,
+     "medium": 9,
+     "high": 2,
+     "n": 14,
+     "yield": 14.5
     },
     "rare-earth": {
-     "low": 34,
-     "medium": 36,
-     "high": 14,
-     "n": 84,
-     "yield": 81
+     "low": 3,
+     "medium": 9,
+     "high": 4,
+     "n": 16,
+     "yield": 18.5
     },
     "coal": {
-     "low": 68,
-     "medium": 45,
-     "high": 19,
-     "n": 132,
-     "yield": 117
+     "low": 135,
+     "medium": 186,
+     "high": 79,
+     "n": 400,
+     "yield": 411.5
     },
     "sulfur": {
      "low": 0,
@@ -4294,53 +5627,53 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 450,
-     "medium": 378,
+     "low": 468,
+     "medium": 402,
      "high": 132,
-     "n": 960,
-     "yield": 867
+     "n": 1002,
+     "yield": 900
     },
     "oil": {
-     "low": 11,
-     "medium": 8,
-     "high": 1,
-     "n": 20,
-     "yield": 15.5
+     "low": 17,
+     "medium": 17,
+     "high": 4,
+     "n": 38,
+     "yield": 33.5
     },
     "gypsum": {
-     "low": 736,
-     "medium": 680,
-     "high": 242,
-     "n": 1658,
-     "yield": 1532
+     "low": 744,
+     "medium": 708,
+     "high": 258,
+     "n": 1710,
+     "yield": 1596
     },
     "halite": {
-     "low": 944,
-     "medium": 898,
-     "high": 386,
-     "n": 2228,
-     "yield": 2142
+     "low": 1196,
+     "medium": 1148,
+     "high": 485,
+     "n": 2829,
+     "yield": 2716
     },
     "potash": {
-     "low": 646,
-     "medium": 586,
-     "high": 208,
-     "n": 1440,
-     "yield": 1325
+     "low": 787,
+     "medium": 728,
+     "high": 264,
+     "n": 1779,
+     "yield": 1649.5
     },
     "alkali": {
-     "low": 7,
-     "medium": 5,
+     "low": 0,
+     "medium": 0,
      "high": 0,
-     "n": 12,
-     "yield": 8.5
+     "n": 0,
+     "yield": 0
     },
     "nickel": {
-     "low": 43,
-     "medium": 29,
-     "high": 6,
-     "n": 78,
-     "yield": 62.5
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
     },
     "marble": {
      "low": 11,
@@ -4350,18 +5683,18 @@
      "yield": 22.5
     },
     "zinc": {
-     "low": 3,
+     "low": 2,
      "medium": 2,
      "high": 0,
-     "n": 5,
-     "yield": 3.5
+     "n": 4,
+     "yield": 3
     },
     "emerald": {
-     "low": 64,
-     "medium": 49,
-     "high": 13,
-     "n": 126,
-     "yield": 107
+     "low": 23,
+     "medium": 27,
+     "high": 3,
+     "n": 53,
+     "yield": 44.5
     },
     "turquoise": {
      "low": 0,
@@ -4372,8 +5705,11 @@
     }
    },
    "imports": [
+    "iron",
     "copper",
+    "gold",
     "tin",
+    "silver",
     "rare-earth",
     "coal",
     "sulfur",
@@ -4385,6 +5721,9 @@
     "turquoise"
    ],
    "exports": [
+    "saltpeter",
+    "gypsum",
+    "halite",
     "potash"
    ],
    "basics": {
@@ -4401,30 +5740,223 @@
       "lack": [
        "stone"
       ]
+     },
+     {
+      "settlement": "Silkbranch",
+      "lack": [
+       "stone"
+      ]
+     },
+     {
+      "settlement": "Sorrow Fork",
+      "lack": [
+       "stone"
+      ]
      }
     ]
    },
    "reach": {
-    "iron": 11,
+    "iron": 0,
     "copper": 0,
-    "gold": 2,
+    "gold": 0,
     "tin": 0,
-    "silver": 2,
+    "silver": 0,
     "rare-earth": 0,
     "coal": 0,
     "sulfur": 0,
-    "saltpeter": 80,
+    "saltpeter": 115,
     "oil": 0,
-    "gypsum": 3,
-    "halite": 66,
-    "potash": 388,
+    "gypsum": 161,
+    "halite": 312,
+    "potash": 304,
     "alkali": 0,
     "nickel": 0,
-    "marble": 4,
+    "marble": 1,
     "zinc": 0,
     "emerald": 0,
     "turquoise": 0
    }
+  },
+  "Mo-Veche Rep.": {
+   "area_km2": 21744,
+   "cells": 1359,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 202,
+     "medium": 347,
+     "high": 129,
+     "n": 678,
+     "yield": 706
+    },
+    "copper": {
+     "low": 58,
+     "medium": 45,
+     "high": 11,
+     "n": 114,
+     "yield": 96
+    },
+    "gold": {
+     "low": 40,
+     "medium": 61,
+     "high": 23,
+     "n": 124,
+     "yield": 127
+    },
+    "tin": {
+     "low": 65,
+     "medium": 85,
+     "high": 35,
+     "n": 185,
+     "yield": 187.5
+    },
+    "silver": {
+     "low": 52,
+     "medium": 50,
+     "high": 21,
+     "n": 123,
+     "yield": 118
+    },
+    "rare-earth": {
+     "low": 30,
+     "medium": 44,
+     "high": 16,
+     "n": 90,
+     "yield": 91
+    },
+    "coal": {
+     "low": 0,
+     "medium": 3,
+     "high": 0,
+     "n": 3,
+     "yield": 3
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 49,
+     "medium": 30,
+     "high": 17,
+     "n": 96,
+     "yield": 88.5
+    },
+    "oil": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "gypsum": {
+     "low": 33,
+     "medium": 31,
+     "high": 9,
+     "n": 73,
+     "yield": 65.5
+    },
+    "halite": {
+     "low": 37,
+     "medium": 33,
+     "high": 13,
+     "n": 83,
+     "yield": 77.5
+    },
+    "potash": {
+     "low": 232,
+     "medium": 243,
+     "high": 96,
+     "n": 571,
+     "yield": 551
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "marble": {
+     "low": 11,
+     "medium": 3,
+     "high": 3,
+     "n": 17,
+     "yield": 14.5
+    },
+    "zinc": {
+     "low": 2,
+     "medium": 2,
+     "high": 0,
+     "n": 4,
+     "yield": 3
+    },
+    "emerald": {
+     "low": 6,
+     "medium": 11,
+     "high": 3,
+     "n": 20,
+     "yield": 20
+    },
+    "turquoise": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    }
+   },
+   "imports": [
+    "coal",
+    "sulfur",
+    "oil",
+    "alkali",
+    "nickel",
+    "zinc",
+    "turquoise"
+   ],
+   "exports": [
+    "potash"
+   ],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 80,
+    "copper": 11,
+    "gold": 15,
+    "tin": 22,
+    "silver": 9,
+    "rare-earth": 8,
+    "coal": 0,
+    "sulfur": 0,
+    "saltpeter": 12,
+    "oil": 0,
+    "gypsum": 5,
+    "halite": 5,
+    "potash": 107,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 5,
+    "zinc": 0,
+    "emerald": 3,
+    "turquoise": 0
+   },
+   "centroid": [
+    654.6,
+    106.4
+   ]
   },
   "Moleshelf Clans": {
    "area_km2": 67168,
@@ -4434,25 +5966,25 @@
    ],
    "nodes": {
     "iron": {
-     "low": 1014,
-     "medium": 1221,
-     "high": 458,
-     "n": 2693,
-     "yield": 2644
+     "low": 1010,
+     "medium": 1179,
+     "high": 445,
+     "n": 2634,
+     "yield": 2574
     },
     "copper": {
-     "low": 164,
-     "medium": 112,
-     "high": 42,
-     "n": 318,
-     "yield": 278
+     "low": 159,
+     "medium": 102,
+     "high": 41,
+     "n": 302,
+     "yield": 263.5
     },
     "gold": {
-     "low": 110,
+     "low": 108,
      "medium": 129,
-     "high": 35,
+     "high": 37,
      "n": 274,
-     "yield": 254
+     "yield": 257
     },
     "tin": {
      "low": 144,
@@ -4463,24 +5995,24 @@
     },
     "silver": {
      "low": 107,
-     "medium": 133,
+     "medium": 128,
      "high": 40,
-     "n": 280,
-     "yield": 266.5
+     "n": 275,
+     "yield": 261.5
     },
     "rare-earth": {
-     "low": 68,
-     "medium": 81,
+     "low": 67,
+     "medium": 79,
      "high": 17,
-     "n": 166,
-     "yield": 149
+     "n": 163,
+     "yield": 146.5
     },
     "coal": {
-     "low": 14,
-     "medium": 6,
+     "low": 9,
+     "medium": 5,
      "high": 3,
-     "n": 23,
-     "yield": 19
+     "n": 17,
+     "yield": 15.5
     },
     "sulfur": {
      "low": 0,
@@ -4490,18 +6022,18 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 188,
-     "medium": 202,
-     "high": 61,
-     "n": 451,
-     "yield": 418
+     "low": 144,
+     "medium": 134,
+     "high": 36,
+     "n": 314,
+     "yield": 278
     },
     "oil": {
-     "low": 3,
-     "medium": 4,
-     "high": 2,
-     "n": 9,
-     "yield": 9.5
+     "low": 0,
+     "medium": 3,
+     "high": 0,
+     "n": 3,
+     "yield": 3
     },
     "gypsum": {
      "low": 0,
@@ -4511,11 +6043,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 155,
-     "medium": 116,
+     "low": 151,
+     "medium": 112,
      "high": 40,
-     "n": 311,
-     "yield": 273.5
+     "n": 303,
+     "yield": 267.5
     },
     "potash": {
      "low": 0,
@@ -4539,18 +6071,18 @@
      "yield": 0
     },
     "marble": {
-     "low": 5,
-     "medium": 2,
-     "high": 2,
-     "n": 9,
-     "yield": 8.5
+     "low": 1,
+     "medium": 1,
+     "high": 0,
+     "n": 2,
+     "yield": 1.5
     },
     "zinc": {
-     "low": 4,
-     "medium": 7,
-     "high": 5,
-     "n": 16,
-     "yield": 19
+     "low": 1,
+     "medium": 1,
+     "high": 2,
+     "n": 4,
+     "yield": 5.5
     },
     "emerald": {
      "low": 6,
@@ -4560,11 +6092,11 @@
      "yield": 18
     },
     "turquoise": {
-     "low": 10,
-     "medium": 9,
-     "high": 3,
-     "n": 22,
-     "yield": 20
+     "low": 8,
+     "medium": 4,
+     "high": 2,
+     "n": 14,
+     "yield": 12
     }
    },
    "imports": [
@@ -4581,8 +6113,7 @@
     "nickel",
     "marble",
     "zinc",
-    "emerald",
-    "turquoise"
+    "emerald"
    ],
    "exports": [],
    "basics": {
@@ -4598,23 +6129,24 @@
     "rare-earth": 0,
     "coal": 0,
     "sulfur": 0,
-    "saltpeter": 9,
+    "saltpeter": 21,
     "oil": 0,
     "gypsum": 0,
-    "halite": 20,
+    "halite": 21,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
     "marble": 0,
     "zinc": 0,
     "emerald": 0,
-    "turquoise": 0
+    "turquoise": 1
    }
   },
   "Nomad Country": {
    "area_km2": 257344,
    "cells": 16084,
    "settlements": [
+    "Chakipunku",
     "Cline",
     "Dasri village (to be named) @1190,671",
     "Dasri village (to be named) @1243,844",
@@ -4622,6 +6154,7 @@
     "Furrow",
     "Rifar al-Dhahab",
     "Shade",
+    "The Apu's high shrine",
     "Wāḥat al-Shamal"
    ],
    "nodes": {
@@ -4764,7 +6297,10 @@
    ],
    "exports": [
     "iron",
+    "gold",
     "tin",
+    "silver",
+    "rare-earth",
     "saltpeter",
     "halite",
     "marble",
@@ -4775,33 +6311,48 @@
     "ok": false,
     "missing": [
      {
+      "settlement": "Chakipunku",
+      "lack": [
+       "clay",
+       "wood"
+      ]
+     },
+     {
       "settlement": "Dasri village (to be named) @1243,844",
       "lack": [
        "wood"
+      ]
+     },
+     {
+      "settlement": "The Apu's high shrine",
+      "lack": [
+       "clay",
+       "wood",
+       "water"
       ]
      }
     ]
    },
    "reach": {
-    "iron": 971,
-    "copper": 123,
-    "gold": 125,
-    "tin": 185,
-    "silver": 114,
-    "rare-earth": 85,
+    "iron": 1181,
+    "copper": 159,
+    "gold": 179,
+    "tin": 283,
+    "silver": 159,
+    "rare-earth": 128,
     "coal": 190,
     "sulfur": 30,
-    "saltpeter": 290,
+    "saltpeter": 525,
     "oil": 46,
     "gypsum": 8,
-    "halite": 146,
+    "halite": 186,
     "potash": 24,
     "alkali": 2,
     "nickel": 0,
     "marble": 15,
     "zinc": 15,
-    "emerald": 23,
-    "turquoise": 8
+    "emerald": 27,
+    "turquoise": 21
    }
   },
   "Painted Men": {
@@ -4961,7 +6512,9 @@
     "zinc",
     "emerald"
    ],
-   "exports": [],
+   "exports": [
+    "sulfur"
+   ],
    "basics": {
     "ok": false,
     "missing": [
@@ -4997,10 +6550,9 @@
    }
   },
   "Realm of Dalab": {
-   "area_km2": 240992,
-   "cells": 15062,
+   "area_km2": 377072,
+   "cells": 23567,
    "settlements": [
-    "Blade",
     "Dalab",
     "Dapor",
     "Daranch",
@@ -5009,149 +6561,149 @@
     "Nufelds",
     "Rokwal",
     "Shelf",
-    "Span",
     "Tungang saltpeter works (to be named)"
    ],
    "nodes": {
     "iron": {
-     "low": 3541,
-     "medium": 4152,
-     "high": 1472,
-     "n": 9165,
-     "yield": 8866.5
+     "low": 6524,
+     "medium": 8105,
+     "high": 2962,
+     "n": 17591,
+     "yield": 17291
     },
     "copper": {
-     "low": 1589,
-     "medium": 1525,
-     "high": 591,
-     "n": 3705,
-     "yield": 3501.5
+     "low": 2401,
+     "medium": 2349,
+     "high": 867,
+     "n": 5617,
+     "yield": 5283.5
     },
     "gold": {
-     "low": 948,
-     "medium": 1038,
-     "high": 413,
-     "n": 2399,
-     "yield": 2338
+     "low": 1832,
+     "medium": 2004,
+     "high": 789,
+     "n": 4625,
+     "yield": 4498
     },
     "tin": {
-     "low": 921,
-     "medium": 980,
-     "high": 386,
-     "n": 2287,
-     "yield": 2212.5
+     "low": 1927,
+     "medium": 2149,
+     "high": 783,
+     "n": 4859,
+     "yield": 4678.5
     },
     "silver": {
-     "low": 941,
-     "medium": 855,
-     "high": 339,
-     "n": 2135,
-     "yield": 2003.5
+     "low": 1813,
+     "medium": 1778,
+     "high": 693,
+     "n": 4284,
+     "yield": 4070.5
     },
     "rare-earth": {
-     "low": 765,
-     "medium": 1086,
-     "high": 421,
-     "n": 2272,
-     "yield": 2310.5
+     "low": 1361,
+     "medium": 1796,
+     "high": 690,
+     "n": 3847,
+     "yield": 3856.5
     },
     "coal": {
-     "low": 772,
-     "medium": 559,
-     "high": 251,
-     "n": 1582,
-     "yield": 1447
+     "low": 738,
+     "medium": 548,
+     "high": 244,
+     "n": 1530,
+     "yield": 1405
     },
     "sulfur": {
-     "low": 343,
-     "medium": 288,
-     "high": 139,
-     "n": 770,
-     "yield": 737.5
+     "low": 489,
+     "medium": 436,
+     "high": 209,
+     "n": 1134,
+     "yield": 1098.5
     },
     "saltpeter": {
-     "low": 912,
-     "medium": 1363,
-     "high": 492,
-     "n": 2767,
-     "yield": 2803
+     "low": 2341,
+     "medium": 3723,
+     "high": 1381,
+     "n": 7445,
+     "yield": 7655.5
     },
     "oil": {
-     "low": 246,
-     "medium": 211,
-     "high": 82,
-     "n": 539,
-     "yield": 498
+     "low": 229,
+     "medium": 192,
+     "high": 77,
+     "n": 498,
+     "yield": 460.5
     },
     "gypsum": {
-     "low": 0,
-     "medium": 0,
+     "low": 2,
+     "medium": 3,
      "high": 0,
-     "n": 0,
-     "yield": 0
+     "n": 5,
+     "yield": 4
     },
     "halite": {
-     "low": 307,
-     "medium": 204,
-     "high": 74,
-     "n": 585,
-     "yield": 505.5
+     "low": 318,
+     "medium": 222,
+     "high": 78,
+     "n": 618,
+     "yield": 537
     },
     "potash": {
-     "low": 0,
-     "medium": 0,
-     "high": 0,
-     "n": 0,
-     "yield": 0
+     "low": 22,
+     "medium": 31,
+     "high": 9,
+     "n": 62,
+     "yield": 60
     },
     "alkali": {
-     "low": 0,
-     "medium": 0,
-     "high": 0,
-     "n": 0,
-     "yield": 0
+     "low": 8,
+     "medium": 8,
+     "high": 1,
+     "n": 17,
+     "yield": 14
     },
     "nickel": {
-     "low": 85,
-     "medium": 53,
+     "low": 100,
+     "medium": 72,
      "high": 25,
-     "n": 163,
-     "yield": 145.5
+     "n": 197,
+     "yield": 172
     },
     "marble": {
-     "low": 49,
-     "medium": 40,
+     "low": 66,
+     "medium": 56,
      "high": 12,
-     "n": 101,
-     "yield": 88.5
+     "n": 134,
+     "yield": 113
     },
     "zinc": {
-     "low": 989,
-     "medium": 1165,
-     "high": 416,
-     "n": 2570,
-     "yield": 2491.5
+     "low": 1170,
+     "medium": 1362,
+     "high": 494,
+     "n": 3026,
+     "yield": 2935
     },
     "emerald": {
-     "low": 24,
-     "medium": 25,
-     "high": 10,
-     "n": 59,
-     "yield": 57
+     "low": 70,
+     "medium": 62,
+     "high": 33,
+     "n": 165,
+     "yield": 163
     },
     "turquoise": {
-     "low": 121,
-     "medium": 87,
-     "high": 34,
-     "n": 242,
-     "yield": 215.5
+     "low": 288,
+     "medium": 229,
+     "high": 93,
+     "n": 610,
+     "yield": 559
     }
    },
    "imports": [
     "sulfur",
     "gypsum",
     "potash",
-    "alkali"
+    "alkali",
+    "marble"
    ],
    "exports": [
     "iron",
@@ -5162,7 +6714,6 @@
     "coal",
     "saltpeter",
     "oil",
-    "halite",
     "nickel",
     "turquoise"
    ],
@@ -5187,23 +6738,23 @@
     ]
    },
    "reach": {
-    "iron": 1070,
-    "copper": 206,
-    "gold": 172,
-    "tin": 167,
-    "silver": 146,
-    "rare-earth": 139,
-    "coal": 335,
+    "iron": 840,
+    "copper": 174,
+    "gold": 154,
+    "tin": 145,
+    "silver": 133,
+    "rare-earth": 127,
+    "coal": 307,
     "sulfur": 0,
     "saltpeter": 249,
-    "oil": 107,
+    "oil": 96,
     "gypsum": 0,
-    "halite": 101,
+    "halite": 78,
     "potash": 0,
     "alkali": 0,
     "nickel": 21,
-    "marble": 6,
-    "zinc": 75,
+    "marble": 0,
+    "zinc": 74,
     "emerald": 6,
     "turquoise": 24
    }
@@ -5215,7 +6766,8 @@
     "Girder",
     "Mav's Refuge",
     "Pinnacle Rock",
-    "Talon"
+    "Talon",
+    "Tiguantin Viejo"
    ],
    "nodes": {
     "iron": {
@@ -5354,14 +6906,12 @@
    },
    "imports": [
     "sulfur",
-    "saltpeter",
     "gypsum",
     "potash",
     "alkali",
     "nickel",
     "marble",
     "zinc",
-    "emerald",
     "turquoise"
    ],
    "exports": [
@@ -5373,24 +6923,24 @@
     "missing": []
    },
    "reach": {
-    "iron": 231,
-    "copper": 37,
-    "gold": 10,
-    "tin": 11,
-    "silver": 3,
-    "rare-earth": 1,
-    "coal": 685,
+    "iron": 424,
+    "copper": 56,
+    "gold": 45,
+    "tin": 57,
+    "silver": 29,
+    "rare-earth": 24,
+    "coal": 719,
     "sulfur": 0,
-    "saltpeter": 0,
-    "oil": 184,
+    "saltpeter": 4,
+    "oil": 197,
     "gypsum": 0,
-    "halite": 63,
+    "halite": 71,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
     "marble": 0,
     "zinc": 0,
-    "emerald": 0,
+    "emerald": 3,
     "turquoise": 0
    }
   },
@@ -5548,7 +7098,6 @@
     "turquoise"
    ],
    "exports": [
-    "gypsum",
     "emerald"
    ],
    "basics": {
@@ -5589,18 +7138,18 @@
    ],
    "nodes": {
     "iron": {
-     "low": 499,
-     "medium": 637,
-     "high": 224,
-     "n": 1360,
-     "yield": 1334.5
+     "low": 503,
+     "medium": 627,
+     "high": 221,
+     "n": 1351,
+     "yield": 1320.5
     },
     "copper": {
-     "low": 83,
-     "medium": 56,
-     "high": 23,
-     "n": 162,
-     "yield": 143.5
+     "low": 75,
+     "medium": 55,
+     "high": 20,
+     "n": 150,
+     "yield": 132.5
     },
     "gold": {
      "low": 51,
@@ -5631,11 +7180,11 @@
      "yield": 64.5
     },
     "coal": {
-     "low": 279,
-     "medium": 215,
-     "high": 76,
-     "n": 570,
-     "yield": 506.5
+     "low": 360,
+     "medium": 309,
+     "high": 103,
+     "n": 772,
+     "yield": 695
     },
     "sulfur": {
      "low": 27,
@@ -5645,18 +7194,18 @@
      "yield": 58.5
     },
     "saltpeter": {
-     "low": 148,
-     "medium": 130,
-     "high": 50,
-     "n": 328,
-     "yield": 304
+     "low": 48,
+     "medium": 32,
+     "high": 15,
+     "n": 95,
+     "yield": 86
     },
     "oil": {
-     "low": 83,
-     "medium": 69,
-     "high": 19,
-     "n": 171,
-     "yield": 148.5
+     "low": 105,
+     "medium": 103,
+     "high": 26,
+     "n": 234,
+     "yield": 207.5
     },
     "gypsum": {
      "low": 0,
@@ -5666,11 +7215,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 118,
-     "medium": 74,
-     "high": 22,
-     "n": 214,
-     "yield": 177
+     "low": 98,
+     "medium": 55,
+     "high": 16,
+     "n": 169,
+     "yield": 136
     },
     "potash": {
      "low": 0,
@@ -5694,18 +7243,18 @@
      "yield": 141.5
     },
     "marble": {
-     "low": 17,
-     "medium": 24,
-     "high": 7,
-     "n": 48,
-     "yield": 46.5
+     "low": 14,
+     "medium": 17,
+     "high": 4,
+     "n": 35,
+     "yield": 32
     },
     "zinc": {
-     "low": 34,
-     "medium": 26,
-     "high": 10,
-     "n": 70,
-     "yield": 63
+     "low": 27,
+     "medium": 23,
+     "high": 9,
+     "n": 59,
+     "yield": 54.5
     },
     "emerald": {
      "low": 3,
@@ -5715,11 +7264,11 @@
      "yield": 2.5
     },
     "turquoise": {
-     "low": 4,
-     "medium": 2,
-     "high": 2,
-     "n": 8,
-     "yield": 8
+     "low": 1,
+     "medium": 0,
+     "high": 0,
+     "n": 1,
+     "yield": 0.5
     }
    },
    "imports": [
@@ -5729,6 +7278,8 @@
     "turquoise"
    ],
    "exports": [
+    "coal",
+    "oil",
     "marble"
    ],
    "basics": {
@@ -5742,12 +7293,12 @@
     "tin": 9,
     "silver": 4,
     "rare-earth": 3,
-    "coal": 215,
+    "coal": 272,
     "sulfur": 41,
-    "saltpeter": 58,
-    "oil": 71,
+    "saltpeter": 34,
+    "oil": 88,
     "gypsum": 0,
-    "halite": 79,
+    "halite": 71,
     "potash": 0,
     "alkali": 0,
     "nickel": 7,
@@ -5906,7 +7457,6 @@
     "turquoise"
    ],
    "exports": [
-    "gypsum",
     "alkali",
     "emerald"
    ],
@@ -6134,6 +7684,382 @@
     "turquoise": 1
    }
   },
+  "Skeleton Ikki": {
+   "area_km2": 10304,
+   "cells": 644,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 40,
+     "medium": 92,
+     "high": 19,
+     "n": 151,
+     "yield": 150
+    },
+    "copper": {
+     "low": 10,
+     "medium": 14,
+     "high": 1,
+     "n": 25,
+     "yield": 21
+    },
+    "gold": {
+     "low": 16,
+     "medium": 13,
+     "high": 5,
+     "n": 34,
+     "yield": 31
+    },
+    "tin": {
+     "low": 12,
+     "medium": 24,
+     "high": 8,
+     "n": 44,
+     "yield": 46
+    },
+    "silver": {
+     "low": 15,
+     "medium": 7,
+     "high": 5,
+     "n": 27,
+     "yield": 24.5
+    },
+    "rare-earth": {
+     "low": 10,
+     "medium": 6,
+     "high": 4,
+     "n": 20,
+     "yield": 19
+    },
+    "coal": {
+     "low": 4,
+     "medium": 5,
+     "high": 0,
+     "n": 9,
+     "yield": 7
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 44,
+     "medium": 28,
+     "high": 11,
+     "n": 83,
+     "yield": 72
+    },
+    "oil": {
+     "low": 1,
+     "medium": 0,
+     "high": 0,
+     "n": 1,
+     "yield": 0.5
+    },
+    "gypsum": {
+     "low": 35,
+     "medium": 39,
+     "high": 20,
+     "n": 94,
+     "yield": 96.5
+    },
+    "halite": {
+     "low": 146,
+     "medium": 142,
+     "high": 46,
+     "n": 334,
+     "yield": 307
+    },
+    "potash": {
+     "low": 39,
+     "medium": 30,
+     "high": 7,
+     "n": 76,
+     "yield": 63.5
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "marble": {
+     "low": 17,
+     "medium": 9,
+     "high": 6,
+     "n": 32,
+     "yield": 29.5
+    },
+    "zinc": {
+     "low": 1,
+     "medium": 4,
+     "high": 2,
+     "n": 7,
+     "yield": 8.5
+    },
+    "emerald": {
+     "low": 6,
+     "medium": 3,
+     "high": 0,
+     "n": 9,
+     "yield": 6
+    },
+    "turquoise": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    }
+   },
+   "imports": [
+    "iron",
+    "copper",
+    "gold",
+    "tin",
+    "silver",
+    "rare-earth",
+    "sulfur",
+    "oil",
+    "alkali",
+    "nickel",
+    "zinc",
+    "emerald",
+    "turquoise"
+   ],
+   "exports": [
+    "halite"
+   ],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 0,
+    "copper": 0,
+    "gold": 0,
+    "tin": 0,
+    "silver": 0,
+    "rare-earth": 0,
+    "coal": 1,
+    "sulfur": 0,
+    "saltpeter": 29,
+    "oil": 0,
+    "gypsum": 2,
+    "halite": 156,
+    "potash": 5,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 1,
+    "zinc": 0,
+    "emerald": 0,
+    "turquoise": 0
+   },
+   "centroid": [
+    739.2,
+    124.2
+   ]
+  },
+  "Spear-Queens": {
+   "area_km2": 169760,
+   "cells": 10610,
+   "settlements": [
+    "Dido",
+    "Whitelake",
+    "Yonni"
+   ],
+   "nodes": {
+    "iron": {
+     "low": 2937,
+     "medium": 3446,
+     "high": 1345,
+     "n": 7728,
+     "yield": 7604.5
+    },
+    "copper": {
+     "low": 709,
+     "medium": 573,
+     "high": 204,
+     "n": 1486,
+     "yield": 1335.5
+    },
+    "gold": {
+     "low": 716,
+     "medium": 711,
+     "high": 302,
+     "n": 1729,
+     "yield": 1673
+    },
+    "tin": {
+     "low": 718,
+     "medium": 791,
+     "high": 346,
+     "n": 1855,
+     "yield": 1842
+    },
+    "silver": {
+     "low": 677,
+     "medium": 652,
+     "high": 240,
+     "n": 1569,
+     "yield": 1470.5
+    },
+    "rare-earth": {
+     "low": 406,
+     "medium": 396,
+     "high": 153,
+     "n": 955,
+     "yield": 905
+    },
+    "coal": {
+     "low": 973,
+     "medium": 1290,
+     "high": 476,
+     "n": 2739,
+     "yield": 2728.5
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 354,
+     "medium": 636,
+     "high": 243,
+     "n": 1233,
+     "yield": 1299
+    },
+    "oil": {
+     "low": 262,
+     "medium": 253,
+     "high": 105,
+     "n": 620,
+     "yield": 594
+    },
+    "gypsum": {
+     "low": 71,
+     "medium": 56,
+     "high": 28,
+     "n": 155,
+     "yield": 147.5
+    },
+    "halite": {
+     "low": 229,
+     "medium": 192,
+     "high": 62,
+     "n": 483,
+     "yield": 430.5
+    },
+    "potash": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 281,
+     "medium": 252,
+     "high": 99,
+     "n": 632,
+     "yield": 590.5
+    },
+    "marble": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "emerald": {
+     "low": 33,
+     "medium": 47,
+     "high": 15,
+     "n": 95,
+     "yield": 93.5
+    },
+    "turquoise": {
+     "low": 41,
+     "medium": 29,
+     "high": 8,
+     "n": 78,
+     "yield": 65.5
+    }
+   },
+   "imports": [
+    "sulfur",
+    "gypsum",
+    "potash",
+    "alkali",
+    "marble",
+    "zinc"
+   ],
+   "exports": [
+    "nickel"
+   ],
+   "basics": {
+    "ok": false,
+    "missing": [
+     {
+      "settlement": "Whitelake",
+      "lack": [
+       "clay",
+       "wood",
+       "salt"
+      ]
+     }
+    ]
+   },
+   "reach": {
+    "iron": 387,
+    "copper": 67,
+    "gold": 82,
+    "tin": 70,
+    "silver": 73,
+    "rare-earth": 44,
+    "coal": 83,
+    "sulfur": 0,
+    "saltpeter": 41,
+    "oil": 32,
+    "gypsum": 0,
+    "halite": 10,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 27,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 5,
+    "turquoise": 1
+   }
+  },
   "Talovolci Chiefs": {
    "area_km2": 126064,
    "cells": 7879,
@@ -6314,11 +8240,196 @@
     "turquoise": 0
    }
   },
+  "Tide Ikki": {
+   "area_km2": 17376,
+   "cells": 1086,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 270,
+     "medium": 285,
+     "high": 129,
+     "n": 684,
+     "yield": 678
+    },
+    "copper": {
+     "low": 25,
+     "medium": 18,
+     "high": 8,
+     "n": 51,
+     "yield": 46.5
+    },
+    "gold": {
+     "low": 15,
+     "medium": 13,
+     "high": 7,
+     "n": 35,
+     "yield": 34.5
+    },
+    "tin": {
+     "low": 20,
+     "medium": 31,
+     "high": 10,
+     "n": 61,
+     "yield": 61
+    },
+    "silver": {
+     "low": 16,
+     "medium": 22,
+     "high": 9,
+     "n": 47,
+     "yield": 48
+    },
+    "rare-earth": {
+     "low": 12,
+     "medium": 11,
+     "high": 6,
+     "n": 29,
+     "yield": 29
+    },
+    "coal": {
+     "low": 169,
+     "medium": 222,
+     "high": 99,
+     "n": 490,
+     "yield": 504.5
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "oil": {
+     "low": 39,
+     "medium": 24,
+     "high": 10,
+     "n": 73,
+     "yield": 63.5
+    },
+    "gypsum": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "halite": {
+     "low": 31,
+     "medium": 28,
+     "high": 11,
+     "n": 70,
+     "yield": 65.5
+    },
+    "potash": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "marble": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "emerald": {
+     "low": 0,
+     "medium": 2,
+     "high": 0,
+     "n": 2,
+     "yield": 2
+    },
+    "turquoise": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    }
+   },
+   "imports": [
+    "sulfur",
+    "saltpeter",
+    "gypsum",
+    "potash",
+    "alkali",
+    "nickel",
+    "marble",
+    "zinc",
+    "turquoise"
+   ],
+   "exports": [],
+   "basics": {
+    "ok": true,
+    "missing": []
+   },
+   "reach": {
+    "iron": 100,
+    "copper": 3,
+    "gold": 11,
+    "tin": 10,
+    "silver": 8,
+    "rare-earth": 5,
+    "coal": 67,
+    "sulfur": 0,
+    "saltpeter": 0,
+    "oil": 6,
+    "gypsum": 0,
+    "halite": 3,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 1,
+    "turquoise": 0
+   },
+   "centroid": [
+    512.5,
+    33
+   ]
+  },
   "Tiguantin": {
    "area_km2": 26272,
    "cells": 1642,
    "settlements": [
-    "Eastern highlands harvesters (to be named)"
+    "Guari",
+    "Kallpamarca",
+    "Qoripata",
+    "The Apu's white-clay pits",
+    "Umapampa"
    ],
    "nodes": {
     "iron": {
@@ -6456,9 +8567,201 @@
     }
    },
    "imports": [
+    "gypsum",
+    "potash",
+    "alkali",
+    "nickel",
+    "marble"
+   ],
+   "exports": [
+    "iron",
+    "tin",
+    "silver",
+    "sulfur",
+    "saltpeter",
+    "turquoise"
+   ],
+   "basics": {
+    "ok": false,
+    "missing": [
+     {
+      "settlement": "The Apu's white-clay pits",
+      "lack": [
+       "clay",
+       "wood",
+       "water"
+      ]
+     }
+    ]
+   },
+   "reach": {
+    "iron": 729,
+    "copper": 188,
+    "gold": 137,
+    "tin": 208,
+    "silver": 149,
+    "rare-earth": 87,
+    "coal": 4,
+    "sulfur": 238,
+    "saltpeter": 160,
+    "oil": 7,
+    "gypsum": 0,
+    "halite": 61,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 0,
+    "zinc": 97,
+    "emerald": 7,
+    "turquoise": 33
+   }
+  },
+  "Timpar-Kuran": {
+   "area_km2": 129264,
+   "cells": 8079,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 2891,
+     "medium": 3818,
+     "high": 1347,
+     "n": 8056,
+     "yield": 7957.5
+    },
+    "copper": {
+     "low": 643,
+     "medium": 503,
+     "high": 200,
+     "n": 1346,
+     "yield": 1224.5
+    },
+    "gold": {
+     "low": 767,
+     "medium": 758,
+     "high": 324,
+     "n": 1849,
+     "yield": 1789.5
+    },
+    "tin": {
+     "low": 939,
+     "medium": 1409,
+     "high": 561,
+     "n": 2909,
+     "yield": 3000.5
+    },
+    "silver": {
+     "low": 764,
+     "medium": 790,
+     "high": 259,
+     "n": 1813,
+     "yield": 1690
+    },
+    "rare-earth": {
+     "low": 552,
+     "medium": 626,
+     "high": 211,
+     "n": 1389,
+     "yield": 1324
+    },
+    "coal": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 166,
+     "medium": 175,
+     "high": 60,
+     "n": 401,
+     "yield": 378
+    },
+    "oil": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "gypsum": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "halite": {
+     "low": 62,
+     "medium": 34,
+     "high": 13,
+     "n": 109,
+     "yield": 91
+    },
+    "potash": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "marble": {
+     "low": 5,
+     "medium": 0,
+     "high": 0,
+     "n": 5,
+     "yield": 2.5
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 0,
+     "high": 3,
+     "n": 3,
+     "yield": 6
+    },
+    "emerald": {
+     "low": 66,
+     "medium": 55,
+     "high": 23,
+     "n": 144,
+     "yield": 134
+    },
+    "turquoise": {
+     "low": 15,
+     "medium": 10,
+     "high": 2,
+     "n": 27,
+     "yield": 21.5
+    }
+   },
+   "imports": [
     "coal",
     "sulfur",
+    "saltpeter",
+    "oil",
     "gypsum",
+    "halite",
     "potash",
     "alkali",
     "nickel",
@@ -6468,30 +8771,232 @@
    ],
    "exports": [],
    "basics": {
-    "ok": true,
-    "missing": []
+    "ok": false,
+    "missing": [
+     {
+      "settlement": null,
+      "lack": [
+       "clay"
+      ]
+     }
+    ]
    },
    "reach": {
-    "iron": 168,
-    "copper": 15,
-    "gold": 28,
-    "tin": 50,
-    "silver": 24,
-    "rare-earth": 20,
+    "iron": 180,
+    "copper": 36,
+    "gold": 48,
+    "tin": 66,
+    "silver": 46,
+    "rare-earth": 38,
     "coal": 0,
     "sulfur": 0,
-    "saltpeter": 8,
-    "oil": 2,
+    "saltpeter": 0,
+    "oil": 0,
     "gypsum": 0,
-    "halite": 14,
+    "halite": 0,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
     "marble": 0,
     "zinc": 0,
-    "emerald": 3,
+    "emerald": 4,
     "turquoise": 0
-   }
+   },
+   "centroid": [
+    204.9,
+    795.3
+   ]
+  },
+  "Trigemini Pass": {
+   "area_km2": 10256,
+   "cells": 641,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 235,
+     "medium": 281,
+     "high": 96,
+     "n": 612,
+     "yield": 590.5
+    },
+    "copper": {
+     "low": 49,
+     "medium": 45,
+     "high": 14,
+     "n": 108,
+     "yield": 97.5
+    },
+    "gold": {
+     "low": 62,
+     "medium": 76,
+     "high": 16,
+     "n": 154,
+     "yield": 139
+    },
+    "tin": {
+     "low": 82,
+     "medium": 106,
+     "high": 35,
+     "n": 223,
+     "yield": 217
+    },
+    "silver": {
+     "low": 61,
+     "medium": 73,
+     "high": 21,
+     "n": 155,
+     "yield": 145.5
+    },
+    "rare-earth": {
+     "low": 39,
+     "medium": 47,
+     "high": 24,
+     "n": 110,
+     "yield": 114.5
+    },
+    "coal": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 68,
+     "medium": 146,
+     "high": 58,
+     "n": 272,
+     "yield": 296
+    },
+    "oil": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "gypsum": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "halite": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "potash": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "marble": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "emerald": {
+     "low": 7,
+     "medium": 3,
+     "high": 3,
+     "n": 13,
+     "yield": 12.5
+    },
+    "turquoise": {
+     "low": 7,
+     "medium": 4,
+     "high": 4,
+     "n": 15,
+     "yield": 15.5
+    }
+   },
+   "imports": [
+    "coal",
+    "sulfur",
+    "oil",
+    "gypsum",
+    "halite",
+    "potash",
+    "alkali",
+    "nickel",
+    "marble",
+    "zinc"
+   ],
+   "exports": [],
+   "basics": {
+    "ok": false,
+    "missing": [
+     {
+      "settlement": null,
+      "lack": [
+       "clay",
+       "wood",
+       "salt"
+      ]
+     }
+    ]
+   },
+   "reach": {
+    "iron": 148,
+    "copper": 30,
+    "gold": 32,
+    "tin": 73,
+    "silver": 42,
+    "rare-earth": 34,
+    "coal": 0,
+    "sulfur": 0,
+    "saltpeter": 39,
+    "oil": 0,
+    "gypsum": 0,
+    "halite": 0,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 0,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 5,
+    "turquoise": 3
+   },
+   "centroid": [
+    278.5,
+    1124.2
+   ]
   },
   "Tungang Union": {
    "area_km2": 67440,
@@ -6499,46 +9004,46 @@
    "settlements": [],
    "nodes": {
     "iron": {
-     "low": 1212,
-     "medium": 1510,
-     "high": 556,
-     "n": 3278,
-     "yield": 3228
+     "low": 1206,
+     "medium": 1499,
+     "high": 550,
+     "n": 3255,
+     "yield": 3202
     },
     "copper": {
-     "low": 610,
-     "medium": 524,
+     "low": 611,
+     "medium": 522,
      "high": 179,
-     "n": 1313,
-     "yield": 1187
+     "n": 1312,
+     "yield": 1185.5
     },
     "gold": {
-     "low": 439,
-     "medium": 450,
+     "low": 436,
+     "medium": 449,
      "high": 173,
-     "n": 1062,
-     "yield": 1015.5
+     "n": 1058,
+     "yield": 1013
     },
     "tin": {
-     "low": 426,
-     "medium": 440,
-     "high": 171,
-     "n": 1037,
-     "yield": 995
+     "low": 427,
+     "medium": 443,
+     "high": 172,
+     "n": 1042,
+     "yield": 1000.5
     },
     "silver": {
-     "low": 418,
-     "medium": 385,
+     "low": 416,
+     "medium": 384,
      "high": 145,
-     "n": 948,
-     "yield": 884
+     "n": 945,
+     "yield": 882
     },
     "rare-earth": {
-     "low": 366,
+     "low": 365,
      "medium": 475,
      "high": 186,
-     "n": 1027,
-     "yield": 1030
+     "n": 1026,
+     "yield": 1029.5
     },
     "coal": {
      "low": 11,
@@ -6555,11 +9060,11 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 608,
-     "medium": 964,
-     "high": 357,
-     "n": 1929,
-     "yield": 1982
+     "low": 603,
+     "medium": 953,
+     "high": 349,
+     "n": 1905,
+     "yield": 1952.5
     },
     "oil": {
      "low": 3,
@@ -6618,18 +9123,18 @@
      "yield": 862.5
     },
     "emerald": {
-     "low": 11,
+     "low": 10,
      "medium": 15,
      "high": 6,
-     "n": 32,
-     "yield": 32.5
+     "n": 31,
+     "yield": 32
     },
     "turquoise": {
      "low": 96,
-     "medium": 73,
+     "medium": 72,
      "high": 26,
-     "n": 195,
-     "yield": 173
+     "n": 194,
+     "yield": 172
     }
    },
    "imports": [
@@ -6692,59 +9197,63 @@
    "area_km2": 170608,
    "cells": 10663,
    "settlements": [
+    "Arcbeam",
+    "Purified Zone",
+    "Redbranch",
+    "Ruby Hill",
     "Springhollows",
     "The Scaffold",
     "Upper Ria"
    ],
    "nodes": {
     "iron": {
-     "low": 1446,
-     "medium": 1170,
-     "high": 468,
-     "n": 3084,
-     "yield": 2829
+     "low": 1406,
+     "medium": 1116,
+     "high": 443,
+     "n": 2965,
+     "yield": 2705
     },
     "copper": {
-     "low": 228,
-     "medium": 144,
-     "high": 45,
-     "n": 417,
-     "yield": 348
+     "low": 220,
+     "medium": 142,
+     "high": 42,
+     "n": 404,
+     "yield": 336
     },
     "gold": {
-     "low": 16,
-     "medium": 17,
-     "high": 3,
-     "n": 36,
-     "yield": 31
+     "low": 6,
+     "medium": 10,
+     "high": 1,
+     "n": 17,
+     "yield": 15
     },
     "tin": {
-     "low": 26,
-     "medium": 41,
-     "high": 13,
-     "n": 80,
-     "yield": 80
+     "low": 11,
+     "medium": 12,
+     "high": 5,
+     "n": 28,
+     "yield": 27.5
     },
     "silver": {
-     "low": 21,
-     "medium": 9,
-     "high": 6,
-     "n": 36,
-     "yield": 31.5
+     "low": 9,
+     "medium": 7,
+     "high": 4,
+     "n": 20,
+     "yield": 19.5
     },
     "rare-earth": {
-     "low": 8,
-     "medium": 16,
-     "high": 6,
-     "n": 30,
-     "yield": 32
+     "low": 5,
+     "medium": 8,
+     "high": 0,
+     "n": 13,
+     "yield": 10.5
     },
     "coal": {
-     "low": 343,
-     "medium": 270,
-     "high": 118,
-     "n": 731,
-     "yield": 677.5
+     "low": 221,
+     "medium": 168,
+     "high": 72,
+     "n": 461,
+     "yield": 422.5
     },
     "sulfur": {
      "low": 0,
@@ -6754,18 +9263,18 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 23,
-     "medium": 20,
-     "high": 14,
-     "n": 57,
-     "yield": 59.5
+     "low": 2,
+     "medium": 0,
+     "high": 0,
+     "n": 2,
+     "yield": 1
     },
     "oil": {
-     "low": 82,
-     "medium": 72,
-     "high": 18,
-     "n": 172,
-     "yield": 149
+     "low": 52,
+     "medium": 35,
+     "high": 7,
+     "n": 94,
+     "yield": 75
     },
     "gypsum": {
      "low": 0,
@@ -6775,11 +9284,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 527,
-     "medium": 350,
-     "high": 121,
-     "n": 998,
-     "yield": 855.5
+     "low": 531,
+     "medium": 359,
+     "high": 122,
+     "n": 1012,
+     "yield": 868.5
     },
     "potash": {
      "low": 0,
@@ -6803,32 +9312,32 @@
      "yield": 0
     },
     "marble": {
-     "low": 2,
-     "medium": 4,
-     "high": 1,
-     "n": 7,
-     "yield": 7
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
     },
     "zinc": {
      "low": 78,
-     "medium": 66,
+     "medium": 65,
      "high": 31,
-     "n": 175,
-     "yield": 167
+     "n": 174,
+     "yield": 166
     },
     "emerald": {
      "low": 0,
-     "medium": 2,
+     "medium": 0,
      "high": 0,
-     "n": 2,
-     "yield": 2
+     "n": 0,
+     "yield": 0
     },
     "turquoise": {
      "low": 0,
-     "medium": 1,
+     "medium": 0,
      "high": 0,
-     "n": 1,
-     "yield": 1
+     "n": 0,
+     "yield": 0
     }
    },
    "imports": [
@@ -6847,24 +9356,26 @@
     "emerald",
     "turquoise"
    ],
-   "exports": [],
+   "exports": [
+    "halite"
+   ],
    "basics": {
     "ok": true,
     "missing": []
    },
    "reach": {
-    "iron": 131,
-    "copper": 13,
+    "iron": 339,
+    "copper": 41,
     "gold": 0,
     "tin": 0,
     "silver": 0,
     "rare-earth": 0,
-    "coal": 81,
+    "coal": 155,
     "sulfur": 0,
     "saltpeter": 0,
-    "oil": 24,
+    "oil": 29,
     "gypsum": 0,
-    "halite": 44,
+    "halite": 118,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
@@ -6937,11 +9448,11 @@
      "yield": 288.5
     },
     "coal": {
-     "low": 1423,
-     "medium": 1562,
-     "high": 578,
-     "n": 3563,
-     "yield": 3429.5
+     "low": 1447,
+     "medium": 1603,
+     "high": 594,
+     "n": 3644,
+     "yield": 3514.5
     },
     "sulfur": {
      "low": 250,
@@ -6951,18 +9462,18 @@
      "yield": 660
     },
     "saltpeter": {
-     "low": 49,
-     "medium": 40,
+     "low": 43,
+     "medium": 34,
      "high": 12,
-     "n": 101,
-     "yield": 88.5
+     "n": 89,
+     "yield": 79.5
     },
     "oil": {
-     "low": 427,
-     "medium": 371,
-     "high": 151,
-     "n": 949,
-     "yield": 886.5
+     "low": 436,
+     "medium": 381,
+     "high": 160,
+     "n": 977,
+     "yield": 919
     },
     "gypsum": {
      "low": 1,
@@ -6972,11 +9483,11 @@
      "yield": 9.5
     },
     "halite": {
-     "low": 303,
+     "low": 302,
      "medium": 195,
      "high": 75,
-     "n": 573,
-     "yield": 496.5
+     "n": 572,
+     "yield": 496
     },
     "potash": {
      "low": 2,
@@ -7021,11 +9532,11 @@
      "yield": 37
     },
     "turquoise": {
-     "low": 4,
+     "low": 3,
      "medium": 1,
      "high": 1,
-     "n": 6,
-     "yield": 5
+     "n": 5,
+     "yield": 4.5
     }
    },
    "imports": [
@@ -7051,10 +9562,10 @@
     "tin": 81,
     "silver": 69,
     "rare-earth": 37,
-    "coal": 1129,
+    "coal": 1146,
     "sulfur": 256,
     "saltpeter": 2,
-    "oil": 296,
+    "oil": 303,
     "gypsum": 8,
     "halite": 137,
     "potash": 2,
@@ -7254,6 +9765,8 @@
    "area_km2": 54400,
    "cells": 3400,
    "settlements": [
+    "North Citadel",
+    "The Perimeter",
     "Weeping Fort"
    ],
    "nodes": {
@@ -7300,11 +9813,11 @@
      "yield": 0
     },
     "coal": {
-     "low": 256,
-     "medium": 182,
-     "high": 85,
-     "n": 523,
-     "yield": 480
+     "low": 144,
+     "medium": 98,
+     "high": 52,
+     "n": 294,
+     "yield": 274
     },
     "sulfur": {
      "low": 0,
@@ -7321,25 +9834,25 @@
      "yield": 196.5
     },
     "oil": {
-     "low": 63,
-     "medium": 59,
-     "high": 12,
-     "n": 134,
-     "yield": 114.5
+     "low": 33,
+     "medium": 35,
+     "high": 7,
+     "n": 75,
+     "yield": 65.5
     },
     "gypsum": {
-     "low": 458,
-     "medium": 406,
+     "low": 457,
+     "medium": 405,
      "high": 170,
-     "n": 1034,
-     "yield": 975
+     "n": 1032,
+     "yield": 973.5
     },
     "halite": {
-     "low": 299,
-     "medium": 247,
+     "low": 302,
+     "medium": 249,
      "high": 76,
-     "n": 622,
-     "yield": 548.5
+     "n": 627,
+     "yield": 552
     },
     "potash": {
      "low": 0,
@@ -7377,11 +9890,11 @@
      "yield": 0
     },
     "emerald": {
-     "low": 15,
-     "medium": 15,
+     "low": 14,
+     "medium": 14,
      "high": 8,
-     "n": 38,
-     "yield": 38.5
+     "n": 36,
+     "yield": 37
     },
     "turquoise": {
      "low": 0,
@@ -7392,15 +9905,11 @@
     }
    },
    "imports": [
-    "iron",
-    "copper",
     "gold",
     "tin",
     "silver",
     "rare-earth",
-    "coal",
     "sulfur",
-    "oil",
     "potash",
     "alkali",
     "nickel",
@@ -7416,6 +9925,12 @@
     "ok": false,
     "missing": [
      {
+      "settlement": "North Citadel",
+      "lack": [
+       "stone"
+      ]
+     },
+     {
       "settlement": "Weeping Fort",
       "lack": [
        "stone"
@@ -7424,18 +9939,18 @@
     ]
    },
    "reach": {
-    "iron": 0,
-    "copper": 0,
+    "iron": 51,
+    "copper": 7,
     "gold": 0,
     "tin": 0,
     "silver": 0,
     "rare-earth": 0,
-    "coal": 0,
+    "coal": 32,
     "sulfur": 0,
-    "saltpeter": 26,
-    "oil": 0,
-    "gypsum": 169,
-    "halite": 4,
+    "saltpeter": 50,
+    "oil": 6,
+    "gypsum": 339,
+    "halite": 28,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
@@ -7788,71 +10303,71 @@
     "gold": 885,
     "tin": 690,
     "silver": 835,
-    "rare-earth": 1137,
+    "rare-earth": 1138,
     "coal": 0,
     "sulfur": 370,
     "saltpeter": 85,
-    "oil": 593,
+    "oil": 594,
     "gypsum": 0,
     "halite": 0,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
     "marble": 50,
-    "zinc": 1851,
+    "zinc": 1853,
     "emerald": 0,
     "turquoise": 26
    }
   },
   "Yeti Kingdom": {
-   "area_km2": 126224,
-   "cells": 7889,
+   "area_km2": 126096,
+   "cells": 7881,
    "settlements": [
     "Leng",
     "Qoold Lheek"
    ],
    "nodes": {
     "iron": {
-     "low": 2471,
-     "medium": 2780,
-     "high": 1073,
-     "n": 6324,
-     "yield": 6161.5
+     "low": 2463,
+     "medium": 2777,
+     "high": 1071,
+     "n": 6311,
+     "yield": 6150.5
     },
     "copper": {
-     "low": 623,
-     "medium": 480,
-     "high": 172,
-     "n": 1275,
-     "yield": 1135.5
+     "low": 617,
+     "medium": 474,
+     "high": 170,
+     "n": 1261,
+     "yield": 1122.5
     },
     "gold": {
-     "low": 614,
-     "medium": 609,
-     "high": 241,
-     "n": 1464,
-     "yield": 1398
+     "low": 607,
+     "medium": 607,
+     "high": 238,
+     "n": 1452,
+     "yield": 1386.5
     },
     "tin": {
-     "low": 488,
-     "medium": 362,
-     "high": 139,
-     "n": 989,
-     "yield": 884
+     "low": 485,
+     "medium": 357,
+     "high": 138,
+     "n": 980,
+     "yield": 875.5
     },
     "silver": {
-     "low": 571,
-     "medium": 567,
-     "high": 167,
-     "n": 1305,
-     "yield": 1186.5
+     "low": 565,
+     "medium": 558,
+     "high": 163,
+     "n": 1286,
+     "yield": 1166.5
     },
     "rare-earth": {
-     "low": 309,
-     "medium": 215,
-     "high": 116,
-     "n": 640,
-     "yield": 601.5
+     "low": 307,
+     "medium": 213,
+     "high": 113,
+     "n": 633,
+     "yield": 592.5
     },
     "coal": {
      "low": 0,
@@ -7869,11 +10384,11 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 1657,
-     "medium": 2792,
-     "high": 1142,
-     "n": 5591,
-     "yield": 5904.5
+     "low": 523,
+     "medium": 706,
+     "high": 278,
+     "n": 1507,
+     "yield": 1523.5
     },
     "oil": {
      "low": 0,
@@ -7890,11 +10405,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 190,
-     "medium": 130,
-     "high": 49,
-     "n": 369,
-     "yield": 323
+     "low": 86,
+     "medium": 59,
+     "high": 23,
+     "n": 168,
+     "yield": 148
     },
     "potash": {
      "low": 0,
@@ -7911,11 +10426,11 @@
      "yield": 0
     },
     "nickel": {
-     "low": 431,
-     "medium": 397,
-     "high": 120,
-     "n": 948,
-     "yield": 852.5
+     "low": 428,
+     "medium": 392,
+     "high": 119,
+     "n": 939,
+     "yield": 844
     },
     "marble": {
      "low": 0,
@@ -7939,11 +10454,11 @@
      "yield": 2.5
     },
     "turquoise": {
-     "low": 194,
-     "medium": 139,
-     "high": 47,
-     "n": 380,
-     "yield": 330
+     "low": 53,
+     "medium": 38,
+     "high": 13,
+     "n": 104,
+     "yield": 90.5
     }
    },
    "imports": [
@@ -7958,19 +10473,11 @@
     "emerald"
    ],
    "exports": [
-    "saltpeter",
-    "nickel",
-    "turquoise"
+    "nickel"
    ],
    "basics": {
     "ok": false,
     "missing": [
-     {
-      "settlement": "Leng",
-      "lack": [
-       "wood"
-      ]
-     },
      {
       "settlement": "Qoold Lheek",
       "lack": [
@@ -7989,211 +10496,35 @@
     "rare-earth": 21,
     "coal": 0,
     "sulfur": 0,
-    "saltpeter": 209,
+    "saltpeter": 39,
     "oil": 0,
     "gypsum": 0,
-    "halite": 53,
+    "halite": 20,
     "potash": 0,
     "alkali": 0,
     "nickel": 18,
     "marble": 0,
     "zinc": 0,
     "emerald": 0,
-    "turquoise": 9
-   }
-  },
-  "Yonni & Shroudhills": {
-   "area_km2": 151984,
-   "cells": 9499,
-   "settlements": [
-    "Yonni"
-   ],
-   "nodes": {
-    "iron": {
-     "low": 2730,
-     "medium": 3261,
-     "high": 1277,
-     "n": 7268,
-     "yield": 7180
-    },
-    "copper": {
-     "low": 684,
-     "medium": 558,
-     "high": 196,
-     "n": 1438,
-     "yield": 1292
-    },
-    "gold": {
-     "low": 709,
-     "medium": 702,
-     "high": 308,
-     "n": 1719,
-     "yield": 1672.5
-    },
-    "tin": {
-     "low": 720,
-     "medium": 797,
-     "high": 353,
-     "n": 1870,
-     "yield": 1863
-    },
-    "silver": {
-     "low": 683,
-     "medium": 653,
-     "high": 242,
-     "n": 1578,
-     "yield": 1478.5
-    },
-    "rare-earth": {
-     "low": 411,
-     "medium": 402,
-     "high": 151,
-     "n": 964,
-     "yield": 909.5
-    },
-    "coal": {
-     "low": 592,
-     "medium": 711,
-     "high": 275,
-     "n": 1578,
-     "yield": 1557
-    },
-    "sulfur": {
-     "low": 0,
-     "medium": 0,
-     "high": 0,
-     "n": 0,
-     "yield": 0
-    },
-    "saltpeter": {
-     "low": 616,
-     "medium": 1119,
-     "high": 415,
-     "n": 2150,
-     "yield": 2257
-    },
-    "oil": {
-     "low": 148,
-     "medium": 141,
-     "high": 54,
-     "n": 343,
-     "yield": 323
-    },
-    "gypsum": {
-     "low": 71,
-     "medium": 56,
-     "high": 28,
-     "n": 155,
-     "yield": 147.5
-    },
-    "halite": {
-     "low": 178,
-     "medium": 144,
-     "high": 47,
-     "n": 369,
-     "yield": 327
-    },
-    "potash": {
-     "low": 0,
-     "medium": 0,
-     "high": 0,
-     "n": 0,
-     "yield": 0
-    },
-    "alkali": {
-     "low": 0,
-     "medium": 0,
-     "high": 0,
-     "n": 0,
-     "yield": 0
-    },
-    "nickel": {
-     "low": 281,
-     "medium": 255,
-     "high": 99,
-     "n": 635,
-     "yield": 593.5
-    },
-    "marble": {
-     "low": 0,
-     "medium": 0,
-     "high": 0,
-     "n": 0,
-     "yield": 0
-    },
-    "zinc": {
-     "low": 0,
-     "medium": 0,
-     "high": 0,
-     "n": 0,
-     "yield": 0
-    },
-    "emerald": {
-     "low": 33,
-     "medium": 47,
-     "high": 14,
-     "n": 94,
-     "yield": 91.5
-    },
-    "turquoise": {
-     "low": 77,
-     "medium": 59,
-     "high": 18,
-     "n": 154,
-     "yield": 133.5
-    }
-   },
-   "imports": [
-    "sulfur",
-    "saltpeter",
-    "gypsum",
-    "potash",
-    "alkali",
-    "nickel",
-    "marble",
-    "zinc",
-    "emerald",
-    "turquoise"
-   ],
-   "exports": [],
-   "basics": {
-    "ok": true,
-    "missing": []
-   },
-   "reach": {
-    "iron": 203,
-    "copper": 35,
-    "gold": 49,
-    "tin": 42,
-    "silver": 42,
-    "rare-earth": 32,
-    "coal": 10,
-    "sulfur": 0,
-    "saltpeter": 0,
-    "oil": 7,
-    "gypsum": 0,
-    "halite": 1,
-    "potash": 0,
-    "alkali": 0,
-    "nickel": 0,
-    "marble": 0,
-    "zinc": 0,
-    "emerald": 0,
-    "turquoise": 0
+    "turquoise": 3
    }
   },
   "Yuni Emirate": {
    "area_km2": 401056,
    "cells": 25066,
    "settlements": [
+    "Bissa",
+    "Braita Reed",
     "Darling",
+    "Downback",
     "Locus",
     "Ostrukh-on-Water",
     "Ranger HQ",
-    "Sista Riba Village",
+    "Sista Riba",
+    "Slice",
     "Spindle Fan",
-    "Yuni",
-    "Yuni North"
+    "Upsprings",
+    "Yuni"
    ],
    "nodes": {
     "iron": {
@@ -8337,7 +10668,11 @@
    "exports": [
     "iron",
     "copper",
+    "gold",
     "tin",
+    "silver",
+    "rare-earth",
+    "coal",
     "sulfur",
     "saltpeter",
     "halite",
@@ -8378,25 +10713,25 @@
     ]
    },
    "reach": {
-    "iron": 867,
-    "copper": 343,
-    "gold": 129,
-    "tin": 168,
-    "silver": 127,
-    "rare-earth": 70,
-    "coal": 160,
+    "iron": 1475,
+    "copper": 443,
+    "gold": 246,
+    "tin": 348,
+    "silver": 224,
+    "rare-earth": 156,
+    "coal": 254,
     "sulfur": 289,
-    "saltpeter": 294,
-    "oil": 38,
+    "saltpeter": 374,
+    "oil": 62,
     "gypsum": 0,
-    "halite": 127,
+    "halite": 168,
     "potash": 46,
     "alkali": 9,
     "nickel": 0,
-    "marble": 7,
-    "zinc": 195,
-    "emerald": 12,
-    "turquoise": 36
+    "marble": 8,
+    "zinc": 197,
+    "emerald": 21,
+    "turquoise": 38
    }
   },
   "Yusar (Carcosa)": {
@@ -8449,11 +10784,11 @@
      "yield": 5.5
     },
     "coal": {
-     "low": 67,
-     "medium": 54,
-     "high": 23,
-     "n": 144,
-     "yield": 133.5
+     "low": 80,
+     "medium": 76,
+     "high": 27,
+     "n": 183,
+     "yield": 170
     },
     "sulfur": {
      "low": 0,
@@ -8470,11 +10805,11 @@
      "yield": 0
     },
     "oil": {
-     "low": 19,
-     "medium": 14,
+     "low": 25,
+     "medium": 18,
      "high": 6,
-     "n": 39,
-     "yield": 35.5
+     "n": 49,
+     "yield": 42.5
     },
     "gypsum": {
      "low": 0,
@@ -8568,10 +10903,10 @@
     "tin": 0,
     "silver": 0,
     "rare-earth": 0,
-    "coal": 74,
+    "coal": 81,
     "sulfur": 0,
     "saltpeter": 0,
-    "oil": 16,
+    "oil": 17,
     "gypsum": 0,
     "halite": 6,
     "potash": 0,
@@ -8633,11 +10968,11 @@
      "yield": 0
     },
     "coal": {
-     "low": 43,
-     "medium": 57,
-     "high": 13,
-     "n": 113,
-     "yield": 104.5
+     "low": 50,
+     "medium": 69,
+     "high": 20,
+     "n": 139,
+     "yield": 134
     },
     "sulfur": {
      "low": 0,
@@ -8654,11 +10989,11 @@
      "yield": 0
     },
     "oil": {
-     "low": 13,
-     "medium": 12,
-     "high": 7,
-     "n": 32,
-     "yield": 32.5
+     "low": 17,
+     "medium": 14,
+     "high": 8,
+     "n": 39,
+     "yield": 38.5
     },
     "gypsum": {
      "low": 0,
@@ -8752,10 +11087,10 @@
     "tin": 0,
     "silver": 0,
     "rare-earth": 0,
-    "coal": 113,
+    "coal": 137,
     "sulfur": 0,
     "saltpeter": 0,
-    "oil": 29,
+    "oil": 34,
     "gypsum": 0,
     "halite": 19,
     "potash": 0,
@@ -9017,11 +11352,11 @@
      "yield": 0
     },
     "coal": {
-     "low": 544,
-     "medium": 975,
-     "high": 341,
-     "n": 1860,
-     "yield": 1929
+     "low": 532,
+     "medium": 992,
+     "high": 339,
+     "n": 1863,
+     "yield": 1936
     },
     "sulfur": {
      "low": 10,
@@ -9039,10 +11374,10 @@
     },
     "oil": {
      "low": 73,
-     "medium": 51,
+     "medium": 54,
      "high": 13,
-     "n": 137,
-     "yield": 113.5
+     "n": 140,
+     "yield": 116.5
     },
     "gypsum": {
      "low": 0,
@@ -9137,7 +11472,7 @@
     "tin": 0,
     "silver": 0,
     "rare-earth": 0,
-    "coal": 14,
+    "coal": 12,
     "sulfur": 0,
     "saltpeter": 0,
     "oil": 3,
@@ -9346,11 +11681,11 @@
    ],
    "nodes": {
     "iron": {
-     "low": 2786,
-     "medium": 3095,
+     "low": 2785,
+     "medium": 3093,
      "high": 1211,
-     "n": 7092,
-     "yield": 6910
+     "n": 7089,
+     "yield": 6907.5
     },
     "copper": {
      "low": 675,
@@ -9402,11 +11737,11 @@
      "yield": 0
     },
     "saltpeter": {
-     "low": 1035,
-     "medium": 1812,
-     "high": 654,
-     "n": 3501,
-     "yield": 3637.5
+     "low": 640,
+     "medium": 1164,
+     "high": 420,
+     "n": 2224,
+     "yield": 2324
     },
     "oil": {
      "low": 0,
@@ -9423,11 +11758,11 @@
      "yield": 0
     },
     "halite": {
-     "low": 146,
-     "medium": 70,
-     "high": 39,
-     "n": 255,
-     "yield": 221
+     "low": 103,
+     "medium": 47,
+     "high": 23,
+     "n": 173,
+     "yield": 144.5
     },
     "potash": {
      "low": 0,
@@ -9459,10 +11794,10 @@
     },
     "zinc": {
      "low": 0,
-     "medium": 1,
+     "medium": 0,
      "high": 0,
-     "n": 1,
-     "yield": 1
+     "n": 0,
+     "yield": 0
     },
     "emerald": {
      "low": 8,
@@ -9472,11 +11807,11 @@
      "yield": 17
     },
     "turquoise": {
-     "low": 96,
-     "medium": 83,
-     "high": 34,
-     "n": 213,
-     "yield": 199
+     "low": 64,
+     "medium": 54,
+     "high": 18,
+     "n": 136,
+     "yield": 122
     }
    },
    "imports": [
@@ -9515,21 +11850,262 @@
     "rare-earth": 25,
     "coal": 0,
     "sulfur": 0,
-    "saltpeter": 98,
+    "saltpeter": 47,
     "oil": 0,
     "gypsum": 0,
-    "halite": 10,
+    "halite": 2,
     "potash": 0,
     "alkali": 0,
     "nickel": 27,
     "marble": 0,
     "zinc": 0,
     "emerald": 0,
-    "turquoise": 4
+    "turquoise": 2
    }
+  },
+  "whitelake": {
+   "area_km2": 17296,
+   "cells": 1081,
+   "settlements": [],
+   "nodes": {
+    "iron": {
+     "low": 365,
+     "medium": 400,
+     "high": 164,
+     "n": 929,
+     "yield": 910.5
+    },
+    "copper": {
+     "low": 98,
+     "medium": 77,
+     "high": 40,
+     "n": 215,
+     "yield": 206
+    },
+    "gold": {
+     "low": 125,
+     "medium": 94,
+     "high": 38,
+     "n": 257,
+     "yield": 232.5
+    },
+    "tin": {
+     "low": 96,
+     "medium": 74,
+     "high": 37,
+     "n": 207,
+     "yield": 196
+    },
+    "silver": {
+     "low": 106,
+     "medium": 96,
+     "high": 32,
+     "n": 234,
+     "yield": 213
+    },
+    "rare-earth": {
+     "low": 46,
+     "medium": 56,
+     "high": 19,
+     "n": 121,
+     "yield": 117
+    },
+    "coal": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "sulfur": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "saltpeter": {
+     "low": 73,
+     "medium": 140,
+     "high": 60,
+     "n": 273,
+     "yield": 296.5
+    },
+    "oil": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "gypsum": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "halite": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "potash": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "alkali": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "nickel": {
+     "low": 57,
+     "medium": 58,
+     "high": 23,
+     "n": 138,
+     "yield": 132.5
+    },
+    "marble": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "zinc": {
+     "low": 0,
+     "medium": 0,
+     "high": 0,
+     "n": 0,
+     "yield": 0
+    },
+    "emerald": {
+     "low": 3,
+     "medium": 0,
+     "high": 0,
+     "n": 3,
+     "yield": 1.5
+    },
+    "turquoise": {
+     "low": 7,
+     "medium": 6,
+     "high": 2,
+     "n": 15,
+     "yield": 13.5
+    }
+   },
+   "imports": [
+    "coal",
+    "sulfur",
+    "oil",
+    "gypsum",
+    "halite",
+    "potash",
+    "alkali",
+    "marble",
+    "zinc",
+    "emerald"
+   ],
+   "exports": [
+    "nickel"
+   ],
+   "basics": {
+    "ok": false,
+    "missing": [
+     {
+      "settlement": null,
+      "lack": [
+       "clay",
+       "wood",
+       "salt"
+      ]
+     }
+    ]
+   },
+   "reach": {
+    "iron": 138,
+    "copper": 39,
+    "gold": 43,
+    "tin": 18,
+    "silver": 41,
+    "rare-earth": 17,
+    "coal": 0,
+    "sulfur": 0,
+    "saltpeter": 92,
+    "oil": 0,
+    "gypsum": 0,
+    "halite": 0,
+    "potash": 0,
+    "alkali": 0,
+    "nickel": 25,
+    "marble": 0,
+    "zinc": 0,
+    "emerald": 0,
+    "turquoise": 5
+   },
+   "centroid": [
+    487.1,
+    377.6
+   ]
   }
  },
  "settlements": {
+  "Airuna": {
+   "polity": "Empire of Iziz",
+   "px": 1032,
+   "py": 1050,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 49,
+    "copper": 10,
+    "saltpeter": 40,
+    "halite": 16
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Aku": {
+   "polity": "Aku Ikki",
+   "px": 821,
+   "py": 107,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 43,
+    "copper": 6,
+    "coal": 28,
+    "saltpeter": 7,
+    "oil": 5,
+    "gypsum": 20,
+    "halite": 15,
+    "emerald": 9
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Almua": {
    "polity": "Vothic Kingdom",
    "px": 723,
@@ -9581,25 +12157,45 @@
    },
    "ok": false
   },
+  "Arc Head": {
+   "polity": "Arc Head Rep.",
+   "px": 560,
+   "py": 107,
+   "type": "city",
+   "pop": 10000,
+   "reachKm": 25,
+   "catchment": {
+    "iron": 41,
+    "copper": 8,
+    "coal": 176,
+    "oil": 40,
+    "halite": 23,
+    "emerald": 3,
+    "gold": 1,
+    "tin": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Arcbeam": {
-   "polity": "Empire of Iziz",
-   "px": 1016,
-   "py": 1058,
+   "polity": "Upper Ria Dynasty",
+   "px": 1120,
+   "py": 190,
    "type": "arcology",
    "pop": 8000,
    "reachKm": 22,
    "catchment": {
-    "iron": 78,
-    "copper": 18,
-    "gold": 8,
-    "tin": 3,
-    "silver": 5,
-    "sulfur": 14,
-    "saltpeter": 25,
-    "halite": 30,
-    "marble": 1,
-    "zinc": 9,
-    "turquoise": 2
+    "iron": 53,
+    "copper": 10,
+    "coal": 25,
+    "oil": 3,
+    "halite": 13
    },
    "basics": {
     "stone": true,
@@ -9675,6 +12271,34 @@
    },
    "ok": false
   },
+  "Arkerum": {
+   "polity": "Fleetborn ports of call",
+   "px": 459,
+   "py": 340,
+   "type": "city",
+   "pop": 10000,
+   "reachKm": 25,
+   "catchment": {
+    "iron": 158,
+    "copper": 28,
+    "gold": 24,
+    "tin": 36,
+    "silver": 30,
+    "rare-earth": 21,
+    "coal": 31,
+    "oil": 10,
+    "halite": 5,
+    "emerald": 4
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Atton": {
    "polity": "Empire of Iziz",
    "px": 1008,
@@ -9726,26 +12350,27 @@
   },
   "Bab al-Hawa (Godsgate)": {
    "polity": null,
-   "px": 1028,
-   "py": 1246,
+   "px": 1027,
+   "py": 1258,
    "type": "outpost",
    "pop": 300,
    "reachKm": 12,
    "catchment": {
-    "iron": 140,
-    "copper": 28,
-    "gold": 50,
-    "tin": 127,
-    "silver": 53,
-    "rare-earth": 47,
-    "saltpeter": 103,
+    "iron": 138,
+    "copper": 25,
+    "gold": 42,
+    "tin": 116,
+    "silver": 58,
+    "rare-earth": 53,
+    "saltpeter": 116,
+    "emerald": 1,
     "turquoise": 5
    },
    "basics": {
     "stone": true,
     "clay": false,
     "wood": false,
-    "water": true,
+    "water": false,
     "salt": false
    },
    "ok": false
@@ -9764,10 +12389,9 @@
     "tin": 8,
     "silver": 4,
     "rare-earth": 3,
-    "coal": 52,
-    "saltpeter": 3,
-    "oil": 24,
-    "halite": 15,
+    "coal": 68,
+    "oil": 30,
+    "halite": 14,
     "marble": 1,
     "zinc": 1,
     "emerald": 1
@@ -9791,9 +12415,9 @@
    "catchment": {
     "iron": 37,
     "copper": 4,
-    "coal": 54,
+    "coal": 72,
     "sulfur": 17,
-    "oil": 17,
+    "oil": 23,
     "halite": 14,
     "marble": 6,
     "zinc": 7
@@ -9819,11 +12443,10 @@
     "copper": 9,
     "gold": 1,
     "tin": 1,
-    "coal": 51,
+    "coal": 73,
     "sulfur": 24,
-    "saltpeter": 16,
-    "oil": 16,
-    "halite": 25,
+    "oil": 21,
+    "halite": 20,
     "nickel": 1,
     "marble": 18,
     "zinc": 20
@@ -9847,10 +12470,10 @@
    "catchment": {
     "iron": 24,
     "copper": 4,
-    "coal": 30,
-    "saltpeter": 18,
+    "coal": 31,
+    "saltpeter": 13,
     "oil": 5,
-    "halite": 14,
+    "halite": 12,
     "nickel": 5,
     "zinc": 18,
     "gold": 2
@@ -9904,8 +12527,7 @@
     "tin": 15,
     "silver": 6,
     "rare-earth": 4,
-    "coal": 5,
-    "saltpeter": 6,
+    "coal": 6,
     "halite": 13,
     "nickel": 7,
     "emerald": 2
@@ -9929,8 +12551,8 @@
    "catchment": {
     "iron": 27,
     "copper": 1,
-    "coal": 76,
-    "oil": 11,
+    "coal": 78,
+    "oil": 12,
     "halite": 2
    },
    "basics": {
@@ -9972,6 +12594,69 @@
    },
    "ok": true
   },
+  "Bir-Sakhr Reed": {
+   "polity": null,
+   "px": 1293,
+   "py": 727,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 108,
+    "copper": 23,
+    "gold": 22,
+    "tin": 39,
+    "silver": 14,
+    "rare-earth": 10,
+    "coal": 38,
+    "saltpeter": 11,
+    "oil": 5,
+    "gypsum": 50,
+    "halite": 60,
+    "potash": 12,
+    "marble": 26,
+    "zinc": 5,
+    "emerald": 3
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Bissa": {
+   "polity": "Yuni Emirate",
+   "px": 1268,
+   "py": 994,
+   "type": "outpost",
+   "pop": 300,
+   "reachKm": 12,
+   "catchment": {
+    "iron": 92,
+    "copper": 5,
+    "gold": 3,
+    "tin": 4,
+    "silver": 3,
+    "rare-earth": 1,
+    "coal": 131,
+    "saltpeter": 13,
+    "oil": 29,
+    "halite": 11,
+    "marble": 1,
+    "emerald": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Bitta": {
    "polity": null,
    "px": 1088,
@@ -10002,7 +12687,7 @@
    "ok": false
   },
   "Blade": {
-   "polity": "Realm of Dalab",
+   "polity": null,
    "px": 451,
    "py": 1022,
    "type": "fort",
@@ -10109,6 +12794,87 @@
    },
    "ok": true
   },
+  "Braita Reed": {
+   "polity": "Yuni Emirate",
+   "px": 1288,
+   "py": 969,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 111,
+    "copper": 13,
+    "gold": 12,
+    "tin": 18,
+    "silver": 10,
+    "rare-earth": 7,
+    "coal": 56,
+    "saltpeter": 34,
+    "oil": 7,
+    "halite": 11,
+    "emerald": 1,
+    "turquoise": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Broadknuckle": {
+   "polity": null,
+   "px": 652,
+   "py": 588,
+   "type": "outpost",
+   "pop": 300,
+   "reachKm": 12,
+   "catchment": {
+    "iron": 38,
+    "copper": 7,
+    "coal": 87,
+    "oil": 17,
+    "halite": 11,
+    "emerald": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Bulkhead": {
+   "polity": "Fleetborn ports of call",
+   "px": 305,
+   "py": 504,
+   "type": "fort",
+   "pop": 800,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 107,
+    "copper": 7,
+    "gold": 17,
+    "tin": 18,
+    "silver": 9,
+    "rare-earth": 11,
+    "coal": 115,
+    "oil": 33,
+    "halite": 9
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Carcosa": {
    "polity": "Yusar (Carcosa)",
    "px": 395,
@@ -10119,8 +12885,8 @@
    "catchment": {
     "iron": 32,
     "copper": 3,
-    "coal": 74,
-    "oil": 16,
+    "coal": 81,
+    "oil": 17,
     "halite": 6
    },
    "basics": {
@@ -10148,6 +12914,60 @@
     "rare-earth": 14,
     "halite": 3,
     "nickel": 16
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Chakipunku": {
+   "polity": "Nomad Country",
+   "px": 1170,
+   "py": 867,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 50,
+    "copper": 5,
+    "saltpeter": 115,
+    "halite": 40,
+    "turquoise": 3
+   },
+   "basics": {
+    "stone": true,
+    "clay": false,
+    "wood": false,
+    "water": true,
+    "salt": true
+   },
+   "ok": false
+  },
+  "Cink-Kotan": {
+   "polity": "Eternal State",
+   "px": 342,
+   "py": 791,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 167,
+    "copper": 23,
+    "gold": 20,
+    "tin": 27,
+    "silver": 17,
+    "rare-earth": 17,
+    "coal": 4,
+    "saltpeter": 15,
+    "oil": 2,
+    "halite": 11,
+    "nickel": 3,
+    "emerald": 2,
+    "turquoise": 1
    },
    "basics": {
     "stone": true,
@@ -10207,6 +13027,7 @@
     "tin": 44,
     "silver": 23,
     "rare-earth": 15,
+    "saltpeter": 3,
     "halite": 2,
     "emerald": 2
    },
@@ -10229,8 +13050,8 @@
    "catchment": {
     "iron": 53,
     "copper": 10,
-    "coal": 64,
-    "oil": 26,
+    "coal": 96,
+    "oil": 30,
     "halite": 23
    },
    "basics": {
@@ -10596,6 +13417,30 @@
    },
    "ok": true
   },
+  "Dido": {
+   "polity": "Spear-Queens",
+   "px": 567,
+   "py": 240,
+   "type": "city",
+   "pop": 10000,
+   "reachKm": 25,
+   "catchment": {
+    "iron": 50,
+    "copper": 6,
+    "coal": 73,
+    "oil": 25,
+    "halite": 9,
+    "emerald": 5
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Dilihan": {
    "polity": "Dilihan Province",
    "px": 744,
@@ -10639,8 +13484,38 @@
    "catchment": {
     "iron": 60,
     "copper": 4,
-    "saltpeter": 9,
-    "halite": 20
+    "saltpeter": 21,
+    "halite": 21,
+    "turquoise": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Downback": {
+   "polity": "Yuni Emirate",
+   "px": 1250,
+   "py": 1065,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 140,
+    "copper": 21,
+    "gold": 26,
+    "tin": 57,
+    "silver": 28,
+    "rare-earth": 26,
+    "coal": 17,
+    "saltpeter": 5,
+    "oil": 9,
+    "halite": 4,
+    "emerald": 2
    },
    "basics": {
     "stone": true,
@@ -10684,8 +13559,8 @@
    "catchment": {
     "iron": 53,
     "copper": 6,
-    "coal": 123,
-    "oil": 36,
+    "coal": 103,
+    "oil": 33,
     "halite": 21,
     "tin": 1
    },
@@ -10706,16 +13581,18 @@
    "pop": 2800,
    "reachKm": 20,
    "catchment": {
-    "iron": 175,
-    "copper": 32,
+    "iron": 178,
+    "copper": 34,
     "gold": 41,
     "tin": 97,
     "silver": 42,
     "rare-earth": 32,
-    "coal": 2,
-    "oil": 1,
+    "coal": 1,
+    "saltpeter": 35,
     "halite": 1,
-    "emerald": 2
+    "zinc": 3,
+    "emerald": 2,
+    "turquoise": 4
    },
    "basics": {
     "stone": true,
@@ -10726,24 +13603,48 @@
    },
    "ok": true
   },
-  "Eastern highlands harvesters (to be named)": {
-   "polity": "Tiguantin",
-   "px": 1095,
-   "py": 911,
-   "type": "town",
-   "pop": 2800,
-   "reachKm": 20,
+  "East Citadel": {
+   "polity": "Compass Hills Cantons",
+   "px": 1057,
+   "py": 224,
+   "type": "fort",
+   "pop": 800,
+   "reachKm": 15,
    "catchment": {
-    "iron": 168,
-    "copper": 15,
-    "gold": 28,
-    "tin": 50,
-    "silver": 24,
-    "rare-earth": 20,
-    "saltpeter": 8,
-    "oil": 2,
-    "halite": 14,
-    "emerald": 3
+    "iron": 46,
+    "copper": 6,
+    "coal": 32,
+    "oil": 3,
+    "halite": 20
+   },
+   "basics": {
+    "stone": false,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": false
+  },
+  "Eidolon": {
+   "polity": "Empire of Iziz",
+   "px": 1016,
+   "py": 1058,
+   "type": "arcology",
+   "pop": 8000,
+   "reachKm": 22,
+   "catchment": {
+    "iron": 78,
+    "copper": 18,
+    "gold": 8,
+    "tin": 3,
+    "silver": 5,
+    "sulfur": 14,
+    "saltpeter": 25,
+    "halite": 30,
+    "marble": 1,
+    "zinc": 9,
+    "turquoise": 2
    },
    "basics": {
     "stone": true,
@@ -10757,7 +13658,7 @@
   "Erehwon": {
    "polity": "Xanadu Sultanate",
    "px": 841,
-   "py": 1507.64,
+   "py": 1507.9,
    "type": "city",
    "pop": 10000,
    "reachKm": 25,
@@ -10767,9 +13668,9 @@
     "gold": 27,
     "tin": 18,
     "silver": 22,
-    "rare-earth": 35,
-    "oil": 27,
-    "zinc": 45
+    "rare-earth": 36,
+    "oil": 28,
+    "zinc": 47
    },
    "basics": {
     "stone": true,
@@ -10779,6 +13680,62 @@
     "salt": false
    },
    "ok": false
+  },
+  "Esper": {
+   "polity": "Empire of Iziz",
+   "px": 1037,
+   "py": 1085,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 94,
+    "copper": 6,
+    "gold": 3,
+    "tin": 9,
+    "silver": 5,
+    "rare-earth": 2,
+    "coal": 13,
+    "saltpeter": 89,
+    "oil": 5,
+    "halite": 27
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": false,
+    "water": true,
+    "salt": true
+   },
+   "ok": false
+  },
+  "Farcliff": {
+   "polity": "Eternal State",
+   "px": 312,
+   "py": 539,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 146,
+    "copper": 29,
+    "gold": 44,
+    "tin": 52,
+    "silver": 32,
+    "rare-earth": 14,
+    "coal": 53,
+    "oil": 13,
+    "halite": 6,
+    "emerald": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
   },
   "Farport": {
    "polity": "Eternal State",
@@ -10833,6 +13790,27 @@
    },
    "ok": false
   },
+  "Floating City": {
+   "polity": "Arcflow Republics",
+   "px": 649,
+   "py": 141,
+   "type": "inhabited ruin",
+   "pop": 1200,
+   "reachKm": 15,
+   "catchment": {
+    "saltpeter": 12,
+    "halite": 6,
+    "potash": 92
+   },
+   "basics": {
+    "stone": false,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": false
+  },
   "Flūmi-Brīdzi": {
    "polity": "Dzagh-Vardzi",
    "px": 94,
@@ -10843,20 +13821,21 @@
    "catchment": {
     "iron": 70,
     "copper": 9,
-    "coal": 42,
-    "oil": 6,
-    "halite": 20,
+    "coal": 17,
+    "saltpeter": 31,
+    "oil": 4,
+    "halite": 33,
     "gold": 2,
     "tin": 2
    },
    "basics": {
     "stone": true,
     "clay": true,
-    "wood": true,
+    "wood": false,
     "water": true,
     "salt": true
    },
-   "ok": true
+   "ok": false
   },
   "Fort Vaklu": {
    "polity": "Empire of Iziz",
@@ -10922,10 +13901,8 @@
     "tin": 20,
     "silver": 18,
     "rare-earth": 7,
-    "saltpeter": 51,
-    "halite": 10,
-    "nickel": 8,
-    "turquoise": 2
+    "halite": 2,
+    "nickel": 8
    },
    "basics": {
     "stone": true,
@@ -10950,8 +13927,8 @@
     "tin": 26,
     "silver": 16,
     "rare-earth": 13,
-    "coal": 45,
-    "oil": 6,
+    "coal": 38,
+    "oil": 5,
     "halite": 12,
     "emerald": 2
    },
@@ -10982,6 +13959,34 @@
     "oil": 11,
     "halite": 8,
     "emerald": 7
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Furtxa": {
+   "polity": "Empire of Iziz",
+   "px": 1038,
+   "py": 1024,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 125,
+    "copper": 22,
+    "gold": 20,
+    "tin": 34,
+    "silver": 19,
+    "rare-earth": 18,
+    "saltpeter": 16,
+    "oil": 1,
+    "halite": 8,
+    "emerald": 1
    },
    "basics": {
     "stone": true,
@@ -11139,10 +14144,36 @@
     "tin": 21,
     "silver": 22,
     "rare-earth": 12,
-    "saltpeter": 8,
     "halite": 1,
-    "nickel": 26,
-    "turquoise": 1
+    "nickel": 26
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Guari": {
+   "polity": "Tiguantin",
+   "px": 1095,
+   "py": 911,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 168,
+    "copper": 15,
+    "gold": 28,
+    "tin": 50,
+    "silver": 24,
+    "rare-earth": 20,
+    "saltpeter": 8,
+    "oil": 2,
+    "halite": 14,
+    "emerald": 3
    },
    "basics": {
     "stone": true,
@@ -11193,8 +14224,8 @@
    "catchment": {
     "iron": 48,
     "copper": 4,
-    "coal": 48,
-    "oil": 7,
+    "coal": 34,
+    "oil": 2,
     "halite": 16
    },
    "basics": {
@@ -11214,10 +14245,9 @@
    "pop": 8000,
    "reachKm": 22,
    "catchment": {
-    "iron": 1,
     "saltpeter": 29,
-    "halite": 61,
-    "potash": 103
+    "halite": 56,
+    "potash": 107
    },
    "basics": {
     "stone": false,
@@ -11238,8 +14268,8 @@
    "catchment": {
     "iron": 61,
     "copper": 8,
-    "coal": 113,
-    "oil": 29,
+    "coal": 137,
+    "oil": 34,
     "halite": 19
    },
    "basics": {
@@ -11345,8 +14375,8 @@
    "catchment": {
     "iron": 39,
     "copper": 10,
-    "coal": 72,
-    "oil": 26,
+    "coal": 90,
+    "oil": 30,
     "halite": 10
    },
    "basics": {
@@ -11358,26 +14388,21 @@
    },
    "ok": true
   },
-  "Izani-Dasri village (to be named)": {
-   "polity": "Empire of Iziz",
-   "px": 1042,
-   "py": 1083,
-   "type": "village",
-   "pop": 750,
-   "reachKm": 15,
+  "Irongate": {
+   "polity": null,
+   "px": 628,
+   "py": 622,
+   "type": "outpost",
+   "pop": 300,
+   "reachKm": 12,
    "catchment": {
-    "iron": 102,
-    "copper": 9,
-    "gold": 6,
-    "tin": 17,
-    "silver": 5,
-    "rare-earth": 6,
-    "coal": 10,
-    "saltpeter": 78,
-    "oil": 3,
-    "halite": 26,
-    "zinc": 2,
-    "emerald": 1
+    "iron": 48,
+    "copper": 6,
+    "coal": 77,
+    "oil": 23,
+    "halite": 8,
+    "gold": 4,
+    "tin": 2
    },
    "basics": {
     "stone": true,
@@ -11388,7 +14413,7 @@
    },
    "ok": true
   },
-  "Izani-Dasri village (to be named) @1172,974": {
+  "Izani-Dasri village (to be named)": {
    "polity": "Empire of Iziz",
    "px": 1172,
    "py": 974,
@@ -11543,6 +14568,31 @@
    },
    "ok": true
   },
+  "Jamrock": {
+   "polity": "Jimjam",
+   "px": 743,
+   "py": 429,
+   "type": "outpost",
+   "pop": 300,
+   "reachKm": 12,
+   "catchment": {
+    "iron": 4,
+    "copper": 8,
+    "saltpeter": 18,
+    "gypsum": 63,
+    "halite": 70,
+    "potash": 30,
+    "zinc": 5
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Jimjam": {
    "polity": "Jimjam",
    "px": 745,
@@ -11587,6 +14637,36 @@
     "rare-earth": 3,
     "halite": 11,
     "marble": 6
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Kallpamarca": {
+   "polity": "Tiguantin",
+   "px": 1097,
+   "py": 832,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 157,
+    "copper": 21,
+    "gold": 21,
+    "tin": 63,
+    "silver": 24,
+    "rare-earth": 26,
+    "coal": 3,
+    "saltpeter": 9,
+    "oil": 3,
+    "halite": 7,
+    "emerald": 1,
+    "turquoise": 1
    },
    "basics": {
     "stone": true,
@@ -11661,6 +14741,32 @@
    },
    "ok": true
   },
+  "Kep-Kotan": {
+   "polity": "Eternal State",
+   "px": 312,
+   "py": 581,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 154,
+    "copper": 34,
+    "gold": 54,
+    "tin": 100,
+    "silver": 49,
+    "rare-earth": 39,
+    "nickel": 1,
+    "emerald": 4
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Khāi-Gēti": {
    "polity": "Dzagh-Vardzi",
    "px": 129,
@@ -11671,8 +14777,8 @@
    "catchment": {
     "iron": 51,
     "copper": 6,
-    "coal": 13,
-    "oil": 6,
+    "coal": 14,
+    "oil": 7,
     "halite": 9
    },
    "basics": {
@@ -12268,9 +15374,7 @@
     "tin": 21,
     "silver": 38,
     "rare-earth": 9,
-    "saltpeter": 31,
-    "nickel": 22,
-    "turquoise": 1
+    "nickel": 22
    },
    "basics": {
     "stone": true,
@@ -12297,6 +15401,33 @@
     "rare-earth": 2,
     "saltpeter": 16,
     "halite": 9
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Kuran-Horu": {
+   "polity": "Eternal State",
+   "px": 370,
+   "py": 691,
+   "type": "city",
+   "pop": 10000,
+   "reachKm": 25,
+   "catchment": {
+    "iron": 177,
+    "copper": 12,
+    "gold": 28,
+    "tin": 19,
+    "silver": 21,
+    "rare-earth": 12,
+    "coal": 3,
+    "halite": 7,
+    "nickel": 6
    },
    "basics": {
     "stone": true,
@@ -12336,7 +15467,7 @@
    "ok": true
   },
   "Kāskēdi-Kuran": {
-   "polity": "Hueru-Kuran",
+   "polity": "Fleetborn ports of call",
    "px": 128,
    "py": 660,
    "type": "village",
@@ -12345,8 +15476,8 @@
    "catchment": {
     "iron": 39,
     "copper": 4,
-    "coal": 148,
-    "oil": 29,
+    "coal": 158,
+    "oil": 31,
     "halite": 17
    },
    "basics": {
@@ -12388,7 +15519,7 @@
    "ok": false
   },
   "Kōpa-Hueru": {
-   "polity": "Hueru-Kuran",
+   "polity": "Fleetborn ports of call",
    "px": 75,
    "py": 679,
    "type": "town",
@@ -12401,9 +15532,61 @@
     "tin": 5,
     "silver": 5,
     "rare-earth": 2,
-    "coal": 103,
-    "oil": 20,
+    "coal": 88,
+    "oil": 15,
     "halite": 12
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Lake Reavers": {
+   "polity": null,
+   "px": 875,
+   "py": 417,
+   "type": "outpost",
+   "pop": 300,
+   "reachKm": 12,
+   "catchment": {
+    "iron": 7,
+    "copper": 9,
+    "saltpeter": 49,
+    "gypsum": 43,
+    "halite": 68,
+    "potash": 24,
+    "alkali": 25,
+    "zinc": 3,
+    "turquoise": 2,
+    "gold": 2,
+    "tin": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Lament Fork": {
+   "polity": null,
+   "px": 1082,
+   "py": 152,
+   "type": "fort",
+   "pop": 800,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 55,
+    "copper": 9,
+    "coal": 37,
+    "oil": 8,
+    "halite": 13
    },
    "basics": {
     "stone": true,
@@ -12479,19 +15662,18 @@
    "catchment": {
     "iron": 41,
     "copper": 9,
-    "saltpeter": 78,
-    "halite": 53,
+    "halite": 20,
     "gold": 1,
     "tin": 1
    },
    "basics": {
     "stone": true,
     "clay": true,
-    "wood": false,
+    "wood": true,
     "water": true,
     "salt": true
    },
-   "ok": false
+   "ok": true
   },
   "Liikofi": {
    "polity": null,
@@ -12564,7 +15746,7 @@
     "tin": 33,
     "silver": 22,
     "rare-earth": 12,
-    "saltpeter": 6,
+    "saltpeter": 1,
     "halite": 2,
     "nickel": 21,
     "emerald": 2
@@ -12616,8 +15798,8 @@
    "catchment": {
     "iron": 48,
     "copper": 6,
-    "coal": 43,
-    "oil": 10,
+    "coal": 31,
+    "oil": 4,
     "halite": 18
    },
    "basics": {
@@ -12696,8 +15878,8 @@
    "catchment": {
     "iron": 43,
     "copper": 4,
-    "coal": 62,
-    "oil": 9,
+    "coal": 76,
+    "oil": 20,
     "halite": 15,
     "gold": 1
    },
@@ -12752,8 +15934,8 @@
     "tin": 9,
     "silver": 4,
     "rare-earth": 1,
-    "coal": 38,
-    "oil": 6,
+    "coal": 60,
+    "oil": 13,
     "halite": 13,
     "emerald": 1
    },
@@ -12889,8 +16071,7 @@
     "tin": 23,
     "silver": 15,
     "rare-earth": 12,
-    "saltpeter": 36,
-    "halite": 11,
+    "halite": 6,
     "nickel": 8,
     "emerald": 1
    },
@@ -13001,7 +16182,7 @@
    "reachKm": 25,
    "catchment": {
     "saltpeter": 28,
-    "potash": 198,
+    "potash": 197,
     "marble": 1
    },
    "basics": {
@@ -13024,9 +16205,9 @@
     "iron": 65,
     "copper": 11,
     "coal": 2,
-    "saltpeter": 14,
-    "oil": 2,
-    "halite": 11,
+    "saltpeter": 19,
+    "oil": 1,
+    "halite": 13,
     "gold": 1,
     "tin": 1
    },
@@ -13123,6 +16304,29 @@
    },
    "ok": true
   },
+  "North Citadel": {
+   "polity": "Weeping Valley Outposts",
+   "px": 1001,
+   "py": 156,
+   "type": "fort",
+   "pop": 800,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 1,
+    "coal": 2,
+    "saltpeter": 24,
+    "gypsum": 169,
+    "halite": 2
+   },
+   "basics": {
+    "stone": false,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": false
+  },
   "Nufelds": {
    "polity": "Realm of Dalab",
    "px": 442,
@@ -13174,6 +16378,35 @@
     "salt": false
    },
    "ok": false
+  },
+  "Nurzkeita": {
+   "polity": "Empire of Iziz",
+   "px": 1084,
+   "py": 954,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 188,
+    "copper": 25,
+    "gold": 31,
+    "tin": 45,
+    "silver": 23,
+    "rare-earth": 22,
+    "coal": 13,
+    "saltpeter": 1,
+    "oil": 5,
+    "halite": 11,
+    "emerald": 2
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
   },
   "Nūru-Šaplu": {
    "polity": "Zeijani",
@@ -13284,10 +16517,11 @@
    "pop": 2800,
    "reachKm": 20,
    "catchment": {
-    "iron": 4,
+    "iron": 5,
     "copper": 1,
     "gold": 2,
     "rare-earth": 1,
+    "coal": 1,
     "saltpeter": 31,
     "gypsum": 3,
     "halite": 83,
@@ -13314,10 +16548,9 @@
    "catchment": {
     "iron": 42,
     "copper": 7,
-    "coal": 17,
-    "saltpeter": 9,
-    "oil": 4,
-    "halite": 18,
+    "coal": 38,
+    "oil": 12,
+    "halite": 17,
     "tin": 1
    },
    "basics": {
@@ -13333,9 +16566,9 @@
    "polity": "Empire of Iziz",
    "px": 970,
    "py": 1186,
-   "type": "inhabited ruin",
-   "pop": 1200,
-   "reachKm": 15,
+   "type": "arcology",
+   "pop": 8000,
+   "reachKm": 22,
    "catchment": {
     "iron": 191,
     "copper": 31,
@@ -13632,6 +16865,29 @@
    },
    "ok": true
   },
+  "Purified Zone": {
+   "polity": "Upper Ria Dynasty",
+   "px": 1095,
+   "py": 135,
+   "type": "inhabited ruin",
+   "pop": 1200,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 55,
+    "copper": 6,
+    "coal": 35,
+    "oil": 6,
+    "halite": 21
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Pylon": {
    "polity": "Empire of Iziz",
    "px": 869,
@@ -13750,9 +17006,9 @@
     "tin": 32,
     "silver": 20,
     "rare-earth": 21,
-    "saltpeter": 131,
+    "saltpeter": 39,
     "nickel": 18,
-    "turquoise": 9
+    "turquoise": 3
    },
    "basics": {
     "stone": true,
@@ -13762,6 +17018,35 @@
     "salt": false
    },
    "ok": false
+  },
+  "Qoripata": {
+   "polity": "Tiguantin",
+   "px": 1097,
+   "py": 919,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 170,
+    "copper": 15,
+    "gold": 23,
+    "tin": 55,
+    "silver": 31,
+    "rare-earth": 21,
+    "coal": 1,
+    "saltpeter": 7,
+    "oil": 1,
+    "halite": 12,
+    "emerald": 2
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
   },
   "Ranger HQ": {
    "polity": "Yuni Emirate",
@@ -13821,6 +17106,29 @@
     "salt": false
    },
    "ok": false
+  },
+  "Redbranch": {
+   "polity": "Upper Ria Dynasty",
+   "px": 1121,
+   "py": 129,
+   "type": "city",
+   "pop": 10000,
+   "reachKm": 25,
+   "catchment": {
+    "iron": 53,
+    "copper": 9,
+    "coal": 33,
+    "oil": 7,
+    "halite": 22
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
   },
   "Reed": {
    "polity": null,
@@ -13885,32 +17193,6 @@
    },
    "ok": true
   },
-  "Ria Sound": {
-   "polity": "Lower Ria Dynasty",
-   "px": 626,
-   "py": 140,
-   "type": "city",
-   "pop": 10000,
-   "reachKm": 25,
-   "catchment": {
-    "iron": 10,
-    "gold": 2,
-    "silver": 2,
-    "saltpeter": 23,
-    "gypsum": 3,
-    "halite": 5,
-    "potash": 87,
-    "marble": 3
-   },
-   "basics": {
-    "stone": true,
-    "clay": true,
-    "wood": true,
-    "water": true,
-    "salt": true
-   },
-   "ok": true
-  },
   "Rifar al-Dhahab": {
    "polity": "Nomad Country",
    "px": 1333,
@@ -13956,9 +17238,7 @@
     "tin": 25,
     "silver": 23,
     "rare-earth": 13,
-    "saltpeter": 37,
-    "nickel": 17,
-    "turquoise": 1
+    "nickel": 17
    },
    "basics": {
     "stone": true,
@@ -13999,6 +17279,29 @@
    },
    "ok": true
   },
+  "Ruby Hill": {
+   "polity": "Upper Ria Dynasty",
+   "px": 1256,
+   "py": 95,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 47,
+    "copper": 3,
+    "coal": 10,
+    "oil": 1,
+    "halite": 15
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Rēd-Spāiri": {
    "polity": "Dzagh-Vardzi",
    "px": 129,
@@ -14009,7 +17312,7 @@
    "catchment": {
     "iron": 59,
     "copper": 9,
-    "coal": 3,
+    "coal": 2,
     "oil": 3,
     "halite": 14
    },
@@ -14063,6 +17366,7 @@
     "tin": 76,
     "silver": 33,
     "rare-earth": 24,
+    "saltpeter": 5,
     "oil": 1,
     "halite": 4
    },
@@ -14085,9 +17389,36 @@
    "catchment": {
     "iron": 43,
     "copper": 7,
-    "coal": 2,
-    "oil": 3,
+    "coal": 5,
+    "oil": 4,
     "halite": 13
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Samarfera": {
+   "polity": "Empire of Iziz",
+   "px": 1094,
+   "py": 990,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 70,
+    "copper": 8,
+    "gold": 1,
+    "tin": 3,
+    "silver": 3,
+    "saltpeter": 50,
+    "halite": 27,
+    "emerald": 1,
+    "turquoise": 3
    },
    "basics": {
     "stone": true,
@@ -14365,20 +17696,18 @@
     "tin": 23,
     "silver": 12,
     "rare-earth": 8,
-    "saltpeter": 33,
-    "halite": 14,
+    "halite": 6,
     "nickel": 3,
-    "emerald": 1,
-    "turquoise": 1
+    "emerald": 1
    },
    "basics": {
     "stone": true,
-    "clay": false,
+    "clay": true,
     "wood": true,
     "water": true,
     "salt": true
    },
-   "ok": false
+   "ok": true
   },
   "Shim": {
    "polity": "Vothic Kingdom",
@@ -14415,8 +17744,8 @@
    "catchment": {
     "iron": 50,
     "copper": 6,
-    "coal": 90,
-    "oil": 22,
+    "coal": 109,
+    "oil": 31,
     "halite": 15
    },
    "basics": {
@@ -14457,6 +17786,27 @@
     "salt": true
    },
    "ok": true
+  },
+  "Silkbranch": {
+   "polity": "Lower Ria Dynasty",
+   "px": 912,
+   "py": 189,
+   "type": "city",
+   "pop": 10000,
+   "reachKm": 25,
+   "catchment": {
+    "saltpeter": 33,
+    "gypsum": 71,
+    "halite": 141
+   },
+   "basics": {
+    "stone": false,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": false
   },
   "Silkhead": {
    "polity": null,
@@ -14510,7 +17860,7 @@
    },
    "ok": false
   },
-  "Sista Riba Village": {
+  "Sista Riba": {
    "polity": "Yuni Emirate",
    "px": 1311,
    "py": 982,
@@ -14595,6 +17945,37 @@
    },
    "ok": true
   },
+  "Slice": {
+   "polity": "Yuni Emirate",
+   "px": 1309,
+   "py": 949,
+   "type": "inhabited ruin",
+   "pop": 1200,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 185,
+    "copper": 26,
+    "gold": 39,
+    "tin": 27,
+    "silver": 23,
+    "rare-earth": 12,
+    "coal": 18,
+    "saltpeter": 27,
+    "oil": 8,
+    "halite": 23,
+    "marble": 1,
+    "zinc": 1,
+    "emerald": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Slussport": {
    "polity": "Iron Republic",
    "px": 576,
@@ -14621,8 +18002,56 @@
    },
    "ok": true
   },
+  "Solta": {
+   "polity": "Jabal Shiekdom",
+   "px": 1169,
+   "py": 1150,
+   "type": "outpost",
+   "pop": 300,
+   "reachKm": 12,
+   "catchment": {
+    "iron": 13,
+    "copper": 3,
+    "coal": 26,
+    "saltpeter": 20,
+    "oil": 3,
+    "gypsum": 60,
+    "halite": 104,
+    "potash": 17,
+    "alkali": 2
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Sorrow Fork": {
+   "polity": "Lower Ria Dynasty",
+   "px": 927,
+   "py": 163,
+   "type": "fort",
+   "pop": 800,
+   "reachKm": 15,
+   "catchment": {
+    "saltpeter": 25,
+    "gypsum": 90,
+    "halite": 115
+   },
+   "basics": {
+    "stone": false,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": false
+  },
   "Span": {
-   "polity": "Realm of Dalab",
+   "polity": null,
    "px": 554,
    "py": 1010,
    "type": "fort",
@@ -14730,9 +18159,9 @@
    "catchment": {
     "iron": 39,
     "copper": 5,
-    "coal": 48,
-    "oil": 16,
-    "halite": 18
+    "coal": 20,
+    "oil": 5,
+    "halite": 20
    },
    "basics": {
     "stone": true,
@@ -14757,8 +18186,7 @@
     "tin": 63,
     "silver": 39,
     "rare-earth": 27,
-    "coal": 2,
-    "saltpeter": 11,
+    "coal": 3,
     "nickel": 15,
     "marble": 34,
     "zinc": 1,
@@ -14859,6 +18287,34 @@
     "salt": false
    },
    "ok": false
+  },
+  "Tafidda": {
+   "polity": null,
+   "px": 1293,
+   "py": 882,
+   "type": "city",
+   "pop": 10000,
+   "reachKm": 25,
+   "catchment": {
+    "iron": 106,
+    "copper": 13,
+    "gold": 22,
+    "tin": 23,
+    "silver": 14,
+    "rare-earth": 9,
+    "coal": 80,
+    "oil": 15,
+    "halite": 9,
+    "emerald": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
   },
   "Taikoro": {
    "polity": "League of Amphitriton",
@@ -15115,6 +18571,62 @@
     "wood": true,
     "water": true,
     "salt": false
+   },
+   "ok": false
+  },
+  "The Apu's high shrine": {
+   "polity": "Nomad Country",
+   "px": 1119,
+   "py": 735,
+   "type": "outpost",
+   "pop": 300,
+   "reachKm": 12,
+   "catchment": {
+    "iron": 160,
+    "copper": 31,
+    "gold": 54,
+    "tin": 98,
+    "silver": 45,
+    "rare-earth": 43,
+    "saltpeter": 120,
+    "emerald": 4,
+    "turquoise": 10
+   },
+   "basics": {
+    "stone": true,
+    "clay": false,
+    "wood": false,
+    "water": false,
+    "salt": true
+   },
+   "ok": false
+  },
+  "The Apu's white-clay pits": {
+   "polity": "Tiguantin",
+   "px": 1139,
+   "py": 858,
+   "type": "outpost",
+   "pop": 300,
+   "reachKm": 12,
+   "catchment": {
+    "iron": 97,
+    "copper": 125,
+    "gold": 54,
+    "tin": 9,
+    "silver": 55,
+    "rare-earth": 5,
+    "sulfur": 238,
+    "saltpeter": 115,
+    "halite": 8,
+    "zinc": 97,
+    "turquoise": 31
+   },
+   "basics": {
+    "stone": true,
+    "clay": false,
+    "wood": false,
+    "water": false,
+    "salt": true
    },
    "ok": false
   },
@@ -15394,6 +18906,29 @@
    },
    "ok": false
   },
+  "The Perimeter": {
+   "polity": "Weeping Valley Outposts",
+   "px": 1048,
+   "py": 135,
+   "type": "inhabited ruin",
+   "pop": 1200,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 50,
+    "copper": 7,
+    "coal": 30,
+    "oil": 6,
+    "halite": 22
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "The Rare Devisers' camp": {
    "polity": null,
    "px": 839,
@@ -15553,35 +19088,6 @@
    },
    "ok": false
   },
-  "The Twins": {
-   "polity": null,
-   "px": 1042,
-   "py": 1525,
-   "type": "fort",
-   "pop": 800,
-   "reachKm": 15,
-   "catchment": {
-    "iron": 184,
-    "copper": 40,
-    "gold": 21,
-    "tin": 35,
-    "silver": 22,
-    "rare-earth": 13,
-    "sulfur": 30,
-    "saltpeter": 101,
-    "halite": 19,
-    "zinc": 16,
-    "turquoise": 6
-   },
-   "basics": {
-    "stone": true,
-    "clay": false,
-    "wood": false,
-    "water": false,
-    "salt": true
-   },
-   "ok": false
-  },
   "The cloud hermitages (Misṭ-Gārḍan)": {
    "polity": "Xanadu Sultanate",
    "px": 964,
@@ -15716,6 +19222,35 @@
    },
    "ok": false
   },
+  "Tiguantin Viejo": {
+   "polity": "Region 87",
+   "px": 1093,
+   "py": 860,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 193,
+    "copper": 19,
+    "gold": 35,
+    "tin": 46,
+    "silver": 26,
+    "rare-earth": 23,
+    "coal": 34,
+    "saltpeter": 4,
+    "oil": 13,
+    "halite": 8,
+    "emerald": 3
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Tone": {
    "polity": "Eternal State",
    "px": 368,
@@ -15726,8 +19261,8 @@
    "catchment": {
     "iron": 59,
     "copper": 3,
-    "coal": 39,
-    "oil": 13,
+    "coal": 50,
+    "oil": 18,
     "halite": 11,
     "gold": 2,
     "tin": 2
@@ -15879,8 +19414,8 @@
    "catchment": {
     "iron": 61,
     "copper": 2,
-    "coal": 76,
-    "oil": 21,
+    "coal": 113,
+    "oil": 31,
     "halite": 19
    },
    "basics": {
@@ -15907,9 +19442,60 @@
     "silver": 22,
     "rare-earth": 23,
     "coal": 3,
-    "oil": 2,
+    "oil": 1,
     "halite": 2,
     "emerald": 2
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Uintarfera": {
+   "polity": "Empire of Iziz",
+   "px": 1080,
+   "py": 1052,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 53,
+    "copper": 13,
+    "saltpeter": 104,
+    "halite": 37
+   },
+   "basics": {
+    "stone": true,
+    "clay": false,
+    "wood": false,
+    "water": false,
+    "salt": true
+   },
+   "ok": false
+  },
+  "Umapampa": {
+   "polity": "Tiguantin",
+   "px": 1104,
+   "py": 828,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 137,
+    "copper": 12,
+    "gold": 11,
+    "tin": 31,
+    "silver": 15,
+    "rare-earth": 15,
+    "saltpeter": 21,
+    "oil": 1,
+    "halite": 20,
+    "emerald": 1,
+    "turquoise": 1
    },
    "basics": {
     "stone": true,
@@ -15930,9 +19516,39 @@
    "catchment": {
     "iron": 42,
     "copper": 4,
-    "coal": 33,
-    "oil": 8,
-    "halite": 19
+    "coal": 32,
+    "oil": 7,
+    "halite": 20
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
+  "Upsprings": {
+   "polity": "Yuni Emirate",
+   "px": 1280,
+   "py": 1106,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 172,
+    "copper": 40,
+    "gold": 40,
+    "tin": 78,
+    "silver": 36,
+    "rare-earth": 41,
+    "coal": 3,
+    "saltpeter": 14,
+    "halite": 3,
+    "zinc": 1,
+    "emerald": 5,
+    "turquoise": 1
    },
    "basics": {
     "stone": true,
@@ -15979,10 +19595,8 @@
     "tin": 14,
     "silver": 28,
     "rare-earth": 9,
-    "saltpeter": 17,
     "halite": 1,
-    "nickel": 22,
-    "turquoise": 1
+    "nickel": 22
    },
    "basics": {
     "stone": true,
@@ -16036,7 +19650,7 @@
     "tin": 67,
     "silver": 37,
     "rare-earth": 28,
-    "saltpeter": 1,
+    "coal": 1,
     "oil": 1,
     "halite": 8,
     "emerald": 5
@@ -16143,8 +19757,29 @@
    "reachKm": 15,
    "catchment": {
     "saltpeter": 26,
-    "gypsum": 169,
+    "gypsum": 170,
     "halite": 4
+   },
+   "basics": {
+    "stone": false,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": false
+  },
+  "West Citadel": {
+   "polity": null,
+   "px": 955,
+   "py": 194,
+   "type": "fort",
+   "pop": 800,
+   "reachKm": 15,
+   "catchment": {
+    "saltpeter": 28,
+    "gypsum": 117,
+    "halite": 81
    },
    "basics": {
     "stone": false,
@@ -16182,6 +19817,33 @@
     "wood": false,
     "water": false,
     "salt": true
+   },
+   "ok": false
+  },
+  "Whitelake": {
+   "polity": "Spear-Queens",
+   "px": 499,
+   "py": 389,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 134,
+    "copper": 26,
+    "gold": 33,
+    "tin": 28,
+    "silver": 31,
+    "rare-earth": 12,
+    "saltpeter": 41,
+    "nickel": 27,
+    "turquoise": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": false,
+    "wood": false,
+    "water": true,
+    "salt": false
    },
    "ok": false
   },
@@ -16247,8 +19909,8 @@
    "catchment": {
     "iron": 32,
     "copper": 5,
-    "coal": 123,
-    "oil": 40,
+    "coal": 142,
+    "oil": 47,
     "halite": 13
    },
    "basics": {
@@ -16287,12 +19949,12 @@
    "ok": true
   },
   "Yonni": {
-   "polity": "Yonni & Shroudhills",
+   "polity": "Spear-Queens",
    "px": 346,
    "py": 418,
-   "type": "city",
-   "pop": 10000,
-   "reachKm": 25,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
    "catchment": {
     "iron": 203,
     "copper": 35,
@@ -16366,36 +20028,6 @@
    },
    "ok": true
   },
-  "Yuni North": {
-   "polity": "Yuni Emirate",
-   "px": 1268,
-   "py": 994,
-   "type": "outpost",
-   "pop": 300,
-   "reachKm": 12,
-   "catchment": {
-    "iron": 92,
-    "copper": 5,
-    "gold": 3,
-    "tin": 4,
-    "silver": 3,
-    "rare-earth": 1,
-    "coal": 131,
-    "saltpeter": 13,
-    "oil": 29,
-    "halite": 11,
-    "marble": 1,
-    "emerald": 1
-   },
-   "basics": {
-    "stone": true,
-    "clay": true,
-    "wood": true,
-    "water": true,
-    "salt": true
-   },
-   "ok": true
-  },
   "Zey'danin": {
    "polity": "Vothic Kingdom",
    "px": 792,
@@ -16430,25 +20062,22 @@
    "pop": 2800,
    "reachKm": 20,
    "catchment": {
-    "iron": 167,
-    "copper": 23,
+    "iron": 161,
+    "copper": 16,
     "gold": 26,
     "tin": 40,
     "silver": 16,
     "rare-earth": 19,
-    "saltpeter": 30,
-    "halite": 8,
-    "zinc": 4,
-    "turquoise": 1
+    "halite": 5
    },
    "basics": {
     "stone": true,
-    "clay": false,
-    "wood": false,
+    "clay": true,
+    "wood": true,
     "water": true,
     "salt": true
    },
-   "ok": false
+   "ok": true
   },
   "Ōlḍ-Thalaba": {
    "polity": "Xanadu Sultanate",
@@ -16530,6 +20159,35 @@
    },
    "ok": true
   },
+  "Ṣalṭ al-Bān": {
+   "polity": null,
+   "px": 1080,
+   "py": 1428,
+   "type": "outpost",
+   "pop": 300,
+   "reachKm": 12,
+   "catchment": {
+    "iron": 19,
+    "coal": 3,
+    "saltpeter": 132,
+    "oil": 1,
+    "gypsum": 97,
+    "halite": 135,
+    "potash": 51,
+    "alkali": 70,
+    "emerald": 2,
+    "gold": 1,
+    "tin": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": false,
+    "water": true,
+    "salt": true
+   },
+   "ok": false
+  },
   "Ṣunu-Ašru": {
    "polity": "Andaru",
    "px": 892,
@@ -16560,38 +20218,41 @@
   }
  },
  "world": {
-  "iron": 167151,
-  "copper": 50781,
-  "gold": 32629,
-  "tin": 34390,
-  "silver": 30538,
-  "rare-earth": 22565,
-  "coal": 31820,
-  "sulfur": 31087,
-  "saltpeter": 62726,
-  "oil": 10257,
-  "gypsum": 4472,
-  "halite": 21720,
-  "potash": 3002,
-  "alkali": 295,
-  "nickel": 4912,
-  "marble": 2390,
-  "zinc": 27177,
-  "emerald": 1680,
-  "turquoise": 4610
+  "iron": 197715,
+  "copper": 56361,
+  "gold": 38557,
+  "tin": 42508,
+  "silver": 36237,
+  "rare-earth": 26797,
+  "coal": 45792,
+  "sulfur": 31743,
+  "saltpeter": 60944,
+  "oil": 12809,
+  "gypsum": 5600,
+  "halite": 25143,
+  "potash": 4499,
+  "alkali": 278,
+  "nickel": 7365,
+  "marble": 2574,
+  "zinc": 27904,
+  "emerald": 2196,
+  "turquoise": 4470
  },
  "audit": {
   "ok": false,
   "failures": [
    "Andaru: Šadū-Qarnu lacks salt within 30 km",
+   "Arcflow Republics: Floating City lacks stone within 30 km",
+   "Compass Hills Cantons: East Citadel lacks stone within 30 km",
    "Compass Hills Cantons: Lodestone lacks stone within 30 km",
    "Coyote Kingdom: Coyote Canyon lacks salt within 30 km",
    "Coyote Kingdom: Coyote village (to be named) lacks salt within 30 km",
-   "Dzagh-Vardzi: Āirn-Dzāghi lacks clay, wood within 30 km",
+   "Dzagh-Vardzi: Flūmi-Brīdzi lacks wood within 30 km",
    "Empire of Iziz: Dasri village (to be named) lacks wood within 30 km",
+   "Empire of Iziz: Esper lacks wood within 30 km",
    "Empire of Iziz: Izani-Dasri village (to be named) @1240,960 lacks wood within 30 km",
    "Empire of Iziz: Parabola lacks wood within 30 km",
-   "Eternal State: Sheritu lacks clay within 30 km",
+   "Empire of Iziz: Uintarfera lacks clay, wood, water within 30 km",
    "Fellgangs: Blakhed lacks salt within 30 km",
    "Fellgangs: Fellgang gold camp (to be named) lacks clay, salt within 30 km",
    "Fellgangs: Ledge lacks salt within 30 km",
@@ -16605,13 +20266,22 @@
    "Lizardmen: Tuatara lacks salt within 30 km",
    "Lower Ria Dynasty: Heartland lacks stone within 30 km",
    "Lower Ria Dynasty: Mā-Kōu (Iron Gates) lacks stone within 30 km",
+   "Lower Ria Dynasty: Silkbranch lacks stone within 30 km",
+   "Lower Ria Dynasty: Sorrow Fork lacks stone within 30 km",
+   "Nomad Country: Chakipunku lacks clay, wood within 30 km",
    "Nomad Country: Dasri village (to be named) @1243,844 lacks wood within 30 km",
+   "Nomad Country: The Apu's high shrine lacks clay, wood, water within 30 km",
    "Painted Men: Painted Canyon Cliff-Hold lacks clay, salt within 30 km",
    "Realm of Dalab: Loj Twenny lacks wood, salt within 30 km",
    "Realm of Dalab: Tungang saltpeter works (to be named) lacks clay, wood, salt within 30 km",
    "Shumar: Amaro lacks wood within 30 km",
    "Shumar: Urundashi lacks wood within 30 km",
+   "Spear-Queens: Whitelake lacks clay, wood, salt within 30 km",
+   "Tiguantin: The Apu's white-clay pits lacks clay, wood, water within 30 km",
+   "Timpar-Kuran: (no settlement; its centroid) lacks clay within 30 km",
+   "Trigemini Pass: (no settlement; its centroid) lacks clay, wood, salt within 30 km",
    "Tungang Union: (no settlement; its centroid) lacks clay, wood, water, salt within 30 km",
+   "Weeping Valley Outposts: North Citadel lacks stone within 30 km",
    "Weeping Valley Outposts: Weeping Fort lacks stone within 30 km",
    "Xanadu Sultanate: Erehwon lacks salt within 30 km",
    "Xanadu Sultanate: Gihon lacks salt within 30 km",
@@ -16636,7 +20306,6 @@
    "Xanadu Sultanate: The dry garden's grange (Misṭ-Gārḍan) lacks clay, salt within 30 km",
    "Xanadu Sultanate: Theodiga lacks salt within 30 km",
    "Xanadu Sultanate: Ōlḍ-Thalaba lacks salt within 30 km",
-   "Yeti Kingdom: Leng lacks wood within 30 km",
    "Yeti Kingdom: Qoold Lheek lacks wood, salt within 30 km",
    "Yuni Emirate: Darling lacks stone, wood within 30 km",
    "Yuni Emirate: Ostrukh-on-Water lacks wood within 30 km",
@@ -16644,7 +20313,8 @@
    "Yuni Emirate: Spindle Fan lacks wood within 30 km",
    "Zeijani: Nūru-Šaplu lacks clay, salt within 30 km",
    "Zeijani: Qarnu-Tūbu lacks salt within 30 km",
-   "sasquatch tribes: Hoar-Wind Camp lacks clay, wood, salt within 30 km"
+   "sasquatch tribes: Hoar-Wind Camp lacks clay, wood, salt within 30 km",
+   "whitelake: (no settlement; its centroid) lacks clay, wood, salt within 30 km"
   ]
  }
 }
