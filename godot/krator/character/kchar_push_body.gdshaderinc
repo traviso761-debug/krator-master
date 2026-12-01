@@ -69,7 +69,19 @@ vec2 kc_detail(vec2 d_uv, float layer, float dist) {
 	return d * (1.0 - smoothstep(2.5, 5.0, dist));
 }
 
+// A cape as a simulated sheet (krator/character/kchar_cape.gd): the sheet's particles' displacement from the skinned pose
+// and their normals' change, in the skeleton's space, read at the cape's own UV (u across, v down the back).
+// kcape_wh: the grid's columns and rows, and 1 when it is on (0: the cape as it is skinned)
+uniform sampler2D kcape_d : filter_linear, repeat_disable;
+uniform sampler2D kcape_n : filter_linear, repeat_disable;
+uniform vec3 kcape_wh = vec3(0.0);
+
 void vertex() {
+	if (kcape_wh.z > 0.5) {
+		vec2 cuv = (UV * (kcape_wh.xy - 1.0) + 0.5) / kcape_wh.xy;
+		VERTEX += textureLod(kcape_d, cuv, 0.0).xyz;
+		NORMAL = normalize(NORMAL + textureLod(kcape_n, cuv, 0.0).xyz);
+	}
 	kc_push(VERTEX, NORMAL, CUSTOM1.x, CUSTOM1.y);
 	v_crease = crease_uv2 ? UV2 : vec2(0.0);
 	v_rest_y = CUSTOM1.x;

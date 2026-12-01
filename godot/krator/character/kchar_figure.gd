@@ -616,6 +616,9 @@ func apply(rec: Dictionary) -> void:
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
 	_jaw_set = false
+	_capes_set = false
+	_capes.clear()
+	_capes_on = false
 	_push_mats.clear()
 	_debug_mats.clear()
 	_eye_mats.clear()
@@ -5570,11 +5573,69 @@ func _process(dt: float) -> void:
 	# the clip writes the hips where the base body's are; the morph moves them
 	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
 	_after_clip(dt)
+	_capes_step(dt)
+
+
+# ---- capes as sheets (kchar_cape.gd): a back piece that is a grid in UV with no cloth joints (the Godot-native capes)
+# is simulated as a sheet and shown through its shader, for a figure stepped in full (_process, with `cloth` on); a crowd
+# figure (step_crowd_lod) wears it as it is skinned. `cape_sim` off: never. `cape_wind`: the world's wind, m/s
+const KCharCape := preload("res://krator/character/kchar_cape.gd")
+var cape_sim := true
+var cape_wind := Vector3.ZERO
+var _capes: Array = []
+var _capes_set := false
+var _capes_on := false
+
+
+func _capes_step(dt: float) -> void:
+	if not cape_sim or not cloth:
+		_capes_off()
+		return
+	if not _capes_set:
+		_capes_set = true
+		_capes.clear()
+		for id: String in _live:
+			var mi := _live[id] as MeshInstance3D
+			if mi == null or not mi.visible or not mi.has_meta("part"):
+				continue
+			var part: Dictionary = mi.get_meta("part")
+			if String(part.get("slot", "")) != "back" or _cloth.has(String(part.get("key", ""))):
+				continue
+			var cp: RefCounted = KCharCape.make(self, mi)
+			if cp != null:
+				_capes.append(cp)
+	if _capes.is_empty():
+		return
+	# the limbs the cloth is kept out of: the thighs and shins from the seat down, the arms
+	var caps: Array = []
+	for cp_v: Variant in _caps:
+		var c: Dictionary = cp_v
+		if c.get("pa") != null:
+			continue
+		var nm := skeleton.get_bone_name(int(c["a"]))
+		var leg := nm.contains("UpLeg") or nm.ends_with("Leg")
+		if not (leg or nm.contains("Arm")):
+			continue
+		var ends := _cap_ends(c)
+		caps.append({"a": ends[0], "b": ends[1], "r": float(c["r"]), "row0": 2})
+	for cape_v: Variant in _capes:
+		(cape_v as RefCounted).set("wind", cape_wind)
+		(cape_v as RefCounted).call("step", dt, caps)
+	_capes_on = true
+
+
+func _capes_off() -> void:
+	if not _capes_on:
+		return
+	_capes_on = false
+	for cape_v: Variant in _capes:
+		(cape_v as RefCounted).call("off")
 
 
 # Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs
 func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_talk_jaw(dt)          # shut again once the talk is over (a talking figure is stepped by _process)
+	_capes_off()
 	if _clip == "":
 		return
 	if not _shifted.is_empty():
