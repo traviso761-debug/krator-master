@@ -213,6 +213,16 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				actor.visible = false
 			continue
 
+		# one in a fight (e["fight"], krator/combat/kfight_body.gd) is placed and posed by the fight for as long as it
+		# lasts: here it is only kept in sight, on its own live meshes
+		if bool(e.get("fight", false)):
+			if not actor.visible:
+				actor.visible = true
+			if far_mesh_dist > 0.0 and bool(e.get("far_on", false)):
+				_far_swap(e, fig, 0.0, true)
+				e["far_d"] = 0.0
+			continue
+
 		# a far mesh past 60 m is looked at every third frame, each on its own (its place and pose a twentieth of a second
 		# stale at most at sixty frames a second: under a hand's width at a walk)
 		if far_mesh_dist > 0.0 and not is_talking and bool(e.get("far_on", false)) and float(e.get("far_d", 0.0)) > 60.0 and (_far_frame + i) % 3 != 0:
@@ -1124,6 +1134,7 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/clips.json"))
 		for c in cj.get("clips", []):
 			clip_data_map[c["key"]] = c
+		KCharFigure.clip_pack_data(CHAR_DIR, clip_data_map)
 		all_faces_map = cj.get("faces", {})
 		faces_map = all_faces_map.get(kit.get("body", ""), all_faces_map.get("mpfb_male", {}))
 		look_map = cj.get("look", {})

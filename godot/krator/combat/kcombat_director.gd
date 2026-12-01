@@ -350,11 +350,12 @@ func _evaluate_outcome(attacker: KCombatBrain, defender: KCombatBrain, link: Dic
 	var dodge_skill := defender.stats.dodge
 
 	if defender.stance == KCombatBrain.Stance.EVASIVE and not mid_swing:
-		var dodge_chance := clampf(0.45 + (dodge_skill - atk_skill) * 0.01, 0.12, 0.88)
+		var dodge_chance := clampf(0.45 + (dodge_skill - atk_skill) * 0.01 + float(link.get("aim_penalty", 0.0)), 0.12, 0.88)
 		if rng.randf() < dodge_chance:
 			return {"outcome": "dodge", "mid_swing": false}
 
-	var defend_chance := clampf(0.45 + (def_skill - atk_skill) * 0.01, 0.10, 0.90)
+	# (a strike aimed at a small part, or turned from its own line, is the easier met: KCombatLinks.aim_penalty)
+	var defend_chance := clampf(0.45 + (def_skill - atk_skill) * 0.01 + float(link.get("aim_penalty", 0.0)), 0.10, 0.90)
 	if defender.stance == KCombatBrain.Stance.GUARD:
 		defend_chance = clampf(defend_chance + 0.20, 0.15, 0.95)
 	elif defender.stance == KCombatBrain.Stance.AGGRESSIVE:

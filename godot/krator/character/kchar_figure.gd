@@ -116,6 +116,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 			var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/clips.json"))
 			for c in cj.get("clips", []):
 				cd_d[c["key"]] = c
+			clip_pack_data(dir, cd_d)
 			afc_d = cj.get("faces", {})
 			fc_d = afc_d.get(kt_d.get("body", ""), afc_d.get("mpfb_male", {}))
 			lk_d = cj.get("look", {})
@@ -203,6 +204,25 @@ func load_body(data_dir: String, body_id: String) -> void:
 	posture_frame = bm["posture_frame"]
 	posture_clip_frames = bm["posture_clip_frames"]
 	posture_clips = bm["posture_clips"]
+
+
+## the clip packs' own records (<dir>/clip-packs/*.json clips: fist, hold, contact and the rest, as clips.json's) added to
+## a clips map by key; a key clips.json already has is left as it is
+static func clip_pack_data(dir: String, into: Dictionary) -> void:
+	var pdir := dir + "/clip-packs"
+	if not DirAccess.dir_exists_absolute(pdir):
+		return
+	var files := DirAccess.get_files_at(pdir)
+	files.sort()
+	for pf: String in files:
+		if not pf.ends_with(".json"):
+			continue
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(pdir + "/" + pf))
+		if not (doc is Dictionary):
+			continue
+		for cv: Variant in ((doc as Dictionary).get("clips", []) as Array):
+			if cv is Dictionary and not into.has(String((cv as Dictionary).get("key", ""))):
+				into[String((cv as Dictionary)["key"])] = cv
 
 
 ## a body's clip packs, in name order: <dir>/<body>/clip-packs/*.glb, then clip-packs-private/*.glb

@@ -25,6 +25,67 @@ const ZONE_RADII := {
 	"right_leg": Vector2(0.10, 0.44),
 }
 
+## each zone as the joints it runs along and how thick it is, for finding what a look is on (zone_on_ray). A joint the
+## skeleton lacks is left out; `up` lengthens the last joint along its own Y (the skull over the head joint)
+const ZONE_LIMBS := {
+	"head": {"joints": ["Neck", "Head"], "r": 0.125, "up": 0.17},
+	"chest": {"joints": ["Spine1", "Spine2", "Neck"], "r": 0.185},
+	"stomach": {"joints": ["Hips", "Spine", "Spine1"], "r": 0.175},
+	"left_arm": {"joints": ["LeftArm", "LeftForeArm", "LeftHand"], "r": 0.075},
+	"right_arm": {"joints": ["RightArm", "RightForeArm", "RightHand"], "r": 0.075},
+	"left_leg": {"joints": ["LeftUpLeg", "LeftLeg", "LeftFoot"], "r": 0.105},
+	"right_leg": {"joints": ["RightUpLeg", "RightLeg", "RightFoot"], "r": 0.105},
+}
+
+
+## the zone of a posed skeleton that a ray (world; `d` unit) is on: {zone, s (metres along the ray), miss (metres off
+## the limb's axis)}, {} if it is on none. Of the limbs it passes through, the one it passes most squarely through
+## (nearest its axis, for its thickness): a guard held up before the face does not take every look meant for the head.
+## `slack` widens every limb (a crosshair is forgiving)
+static func zone_on_ray(skeleton: Skeleton3D, o: Vector3, d: Vector3, slack: float = 0.03) -> Dictionary:
+	if skeleton == null:
+		return {}
+	var best := {}
+	var xf := skeleton.global_transform if skeleton.is_inside_tree() else skeleton.transform
+	for z: String in ZONE_LIMBS:
+		var spec: Dictionary = ZONE_LIMBS[z]
+		var pts: Array = []
+		var last := -1
+		for jn: String in spec["joints"]:
+			var bi := skeleton.find_bone(jn)
+			if bi >= 0:
+				pts.append(xf * skeleton.get_bone_global_pose(bi).origin)
+				last = bi
+		if spec.has("up") and last >= 0:
+			pts.append(xf * (skeleton.get_bone_global_pose(last) * Vector3(0.0, float(spec["up"]), 0.0)))
+		for i in range(pts.size() - 1):
+			var hit := _ray_segment(o, d, pts[i] as Vector3, pts[i + 1] as Vector3)
+			var off := float(hit[0]) / (float(spec["r"]) + slack)
+			if off <= 1.0 and float(hit[1]) > 0.0 and (best.is_empty() or off < float(best["off"])):
+				best = {"zone": z, "s": float(hit[1]), "miss": float(hit[0]), "off": off}
+	return best
+
+
+## the nearest approach of a ray to a segment: [distance, how far along the ray]
+static func _ray_segment(o: Vector3, d: Vector3, a: Vector3, b: Vector3) -> Array:
+	var v := b - a
+	var w := o - a
+	var vv := v.dot(v)
+	var dv := d.dot(v)
+	var den := vv - dv * dv
+	var t := 0.0
+	if vv > 1e-9:
+		t = clampf((w.dot(v) - d.dot(w) * dv) / den, 0.0, 1.0) if absf(den) > 1e-9 else 0.5
+	var p := a + v * t
+	var s := maxf(0.0, (p - o).dot(d))
+	# (the point on the segment nearest to that point of the ray, once more: the clamp moved it)
+	if vv > 1e-9:
+		t = clampf(((o + d * s) - a).dot(v) / vv, 0.0, 1.0)
+		p = a + v * t
+		s = maxf(0.0, (p - o).dot(d))
+	return [((o + d * s) - p).length(), s]
+
+
 signal strike_overlapped(defender_fighter: Node, hit_zone: String, hitbox: KCombatHitbox)
 signal window_toggled(is_active: bool, zone_hint: String)
 

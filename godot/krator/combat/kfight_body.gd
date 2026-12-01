@@ -1,0 +1,116 @@
+class_name KFightBody
+extends Node3D
+## A body for a fight that is not a party member: somebody's figure standing in the world under another's care (a sim
+## crowd's citizen, a raider), walked and posed by the fight for as long as it lasts. It has what KCombatAI walks and
+## what krator/party/kparty_combat.gd enlists (feet, go_to, stop, yaw, path, moving, fig, pose_by ...), as a
+## KPartyMember has, and carries its `holder` (the node the figure hangs from) wherever it goes.
+##
+##   var b := KFightBody.new().take(holder, fig, "Lancer 3", ground_y)     # stands where the holder stands
+##   combat.add_body(b, "party", 1.0, {stats})                             # kparty_combat: a brain, an autopilot
+##   ... the combat steps it ...
+##   b.give_back()                                                         # the holder is its keeper's again
+
+const WALK := 1.9
+const RUN := 4.2
+const RUN_OVER := 6.0
+const TURN := 9.0
+
+var pid := ""
+var who := ""
+var preset: Dictionary = {}
+var fig: KCharFigure = null
+var holder: Node3D = null
+var ground_y: Callable = Callable()
+var pose_by: Callable = Callable()
+var path: Array = []
+var yaw := 0.0
+var moving := false
+var manual := false
+var slaved := false
+var carry_clip := false
+var pull_clip := false
+var activity := "Idle"
+var idle := "idle"
+var _run := false
+
+
+## take up a figure where its holder stands
+func take(p_holder: Node3D, p_fig: KCharFigure, p_who: String, p_ground: Callable = Callable()) -> KFightBody:
+	holder = p_holder
+	fig = p_fig
+	who = p_who
+	pid = p_who
+	name = ("Fight_" + p_who).validate_node_name()
+	ground_y = p_ground
+	var at := holder.global_position if holder.is_inside_tree() else holder.position
+	position = at
+	yaw = holder.rotation.y
+	rotation = Vector3(0.0, yaw, 0.0)
+	return self
+
+
+## the figure is its keeper's again (the holder is left where the fight left it)
+func give_back() -> void:
+	pose_by = Callable()
+	path.clear()
+	moving = false
+
+
+func feet() -> Vector3:
+	return global_position if is_inside_tree() else position
+
+
+func go_to(points: Array, _then: Dictionary = {}) -> void:
+	path = points.duplicate()
+	var far := 0.0
+	var from := feet()
+	for p_v: Variant in path:
+		far += Vector2(from.x, from.z).distance_to(Vector2((p_v as Vector3).x, (p_v as Vector3).z))
+		from = p_v
+	_run = far > RUN_OVER
+
+
+func stop() -> void:
+	path.clear()
+	moving = false
+
+
+func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
+	var vel := Vector3.ZERO
+	if not slaved and not path.is_empty():
+		var goal: Vector3 = path[0]
+		var to := Vector3(goal.x - position.x, 0.0, goal.z - position.z)
+		var d := to.length()
+		var speed := RUN if _run else WALK
+		if d <= maxf(speed * dt, 0.06):
+			position.x = goal.x
+			position.z = goal.z
+			path.pop_front()
+			moving = not path.is_empty()
+		else:
+			vel = to / d * speed
+			position += vel * dt
+			yaw = lerp_angle(yaw, atan2(to.x, to.z), clampf(dt * TURN, 0.0, 1.0))
+			moving = true
+	elif not slaved:
+		moving = false
+	if not slaved and ground_y.is_valid():
+		position.y = float(ground_y.call(position.x, position.z))
+	rotation = Vector3(0.0, yaw, 0.0)
+	if holder != null and is_instance_valid(holder):
+		if holder.is_inside_tree() and is_inside_tree():
+			holder.global_position = global_position
+		else:
+			holder.position = position
+		holder.rotation = Vector3(0.0, yaw, 0.0)
+	if fig == null:
+		return
+	if pose_by.is_valid() and bool(pose_by.call(self, vel, dt)):
+		return
+	# (no fight on: it stands or walks, and its clip is advanced here)
+	var want := "walk" if moving else idle
+	if not fig.player.has_animation(want):
+		want = "idle"
+	if fig._clip != want:
+		fig.play(want)
+	fig._process(clampf(dt, 0.0, 0.05))

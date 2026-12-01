@@ -46,6 +46,20 @@ func down_on(p: Vector3) -> Array:
 	return [p + Vector3(0.3, 12.0, 0.2), (Vector3(-0.3, -12.0, -0.2) + Vector3(0, 0.9, 0)).normalized()]
 
 
+## [how many of a member's pieces are marked as put off for her own eyes, how many of those are in truth not drawn]
+func own_eyes_count(m: Node3D) -> Array:
+	var fig := m.get("fig") as KCharFigure
+	var n := 0
+	var gone := 0
+	for id: Variant in fig._live:
+		var mi := fig._live[id] as MeshInstance3D
+		if mi != null and mi.has_meta("own_eyes"):
+			n += 1
+			if not mi.visible or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+				gone += 1
+	return [n, gone]
+
+
 func _labels(n: Node, out: Array) -> void:
 	if n is Label3D:
 		out.append(n)
@@ -334,10 +348,16 @@ func _process(_dt: float) -> bool:
 	party.call("order_move", Vector3(9.0, 0.0, 9.0))
 	run(1.0, Vector3(0.0, 0.0, -1.9))
 	var p1: Vector3 = kira.call("feet")
-	ok("walked by hand, from her own eyes: she goes where the keys send her, orders do not move her, and her own body is not drawn", bool(kira.get("manual")) and absf((p1.z - p0.z) + 1.9) < 0.15 and absf(p1.x - p0.x) < 0.05 and not ((kira.get("fig") as Node3D).visible)
-		and (party.call("eye") as Vector3).y > 1.5)
+	ok("walked by hand, from her own eyes: she goes where the keys send her, orders do not move her", bool(kira.get("manual")) and absf((p1.z - p0.z) + 1.9) < 0.15 and absf(p1.x - p0.x) < 0.05
+		and (party.call("eye") as Vector3).y > 1.35, "eye %.2f m up" % (party.call("eye") as Vector3).y)
+	# her body is drawn (her arms, what she holds); her head's pieces are not, and the eye is before her face
+	var put_off: Array = own_eyes_count(kira)
+	var eye_v: Vector3 = party.call("eye")
+	var ahead := (eye_v - (kira.call("feet") as Vector3)).dot(Vector3(sin(float(kira.get("yaw"))), 0.0, cos(float(kira.get("yaw")))))
+	ok("... her own body is drawn, her hair, headgear and face pieces are not, and the eye is before her face", (kira.get("fig") as Node3D).visible and put_off[0] >= 4 and put_off[1] == put_off[0] and ahead > 0.08,
+		"%d of her head's pieces off, %d still drawn; the eye %.2f m before her" % [put_off[0], put_off[0] - put_off[1], ahead])
 	party.call("set_first_person", false)
-	ok("and back: her body drawn again, orders move her", (kira.get("fig") as Node3D).visible and not bool(kira.get("manual")))
+	ok("and back: all of her drawn again, orders move her", (kira.get("fig") as Node3D).visible and not bool(kira.get("manual")) and own_eyes_count(kira)[0] == 0)
 	var labels: Array = []
 	_labels(yard, labels)
 	ok("no lettering in the world", labels.is_empty())

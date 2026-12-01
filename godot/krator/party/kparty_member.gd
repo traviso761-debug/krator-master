@@ -25,6 +25,7 @@ var strength := 15.0
 var portrait: Texture2D = null
 var selected := false
 var manual := false                         # walked by hand (first person): orders do not move it
+var look_yaw := NAN                         # walked by hand, the way she looks: her body faces it, whichever way she steps
 var path: Array = []                        # Vector3 waypoints still to walk
 var then: Dictionary = {}                   # what to do on arriving
 var yaw := 0.0
@@ -34,6 +35,7 @@ var carry_clip := false                     # walks with the arms out for a load
 var pull_clip := false                      # walks leaning into a cart's shafts
 var pace := 1.0                             # what a load in the hands costs (a cart pulled near her limit)
 var activity := "Idle"
+var pose_by: Callable = Callable()          # (member, velocity, dt) -> bool: who poses the figure instead, when it says so (a fight)
 var ground_y: Callable = Callable()
 var _run := false
 var _dress_dirty := false
@@ -163,6 +165,9 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 		moving = vel.length() > 0.2
 		if moving:
 			position += vel * dt
+		if not is_nan(look_yaw) and not pull_clip:
+			yaw = look_yaw
+		elif moving:
 			yaw = lerp_angle(yaw, atan2(vel.x, vel.z), clampf(dt * (TURN_PULL if pull_clip else TURN), 0.0, 1.0))
 	elif not path.is_empty():
 		var goal: Vector3 = path[0]
@@ -198,6 +203,8 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	if _dress_dirty:
 		_dress_dirty = false
 		redress()
+	if pose_by.is_valid() and bool(pose_by.call(self, vel, dt)):
+		return
 	var want := _idle
 	var scale_t := 1.0
 	var spd := vel.length() if not slaved else (1.2 if moving else 0.0)

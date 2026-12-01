@@ -3,14 +3,19 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
 ## hand, from her own eyes (WASD, the mouse to look). I and E: her inventory and her equipment.
+## H: three fell-gang raiders come in at the gate (krator/party/kparty_combat.gd). The sisters fight for themselves;
+## right click a raider to send the selected at him, the ground to have them hold a place, Space to stop the clock,
+## Z to tell the selected what part to go for. From her own eyes (F) the fight is by hand: look at a part of a raider
+## and strike it, left a light blow, right a heavy one; Q parries and C dodges a blow as it comes.
 
 const KParty := preload("res://krator/party/kparty.gd")
 const PartyHud := preload("res://krator/party/party_hud.gd")
+const KPartyCombat := preload("res://krator/party/kparty_combat.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -19,6 +24,7 @@ const SISTERS := ["pc_kira", "pc_kiri"]
 const YARD := 22.0                         # half the yard, metres
 
 var party: Node3D
+var combat: Node
 var hud: CanvasLayer
 var cam: Camera3D
 var focus := Vector3.ZERO
@@ -31,6 +37,9 @@ var ids: Dictionary = {}                   # a name for each thing the demos and
 var _orbiting := false
 var _press_at := Vector2(-1.0, -1.0)       # where the left button went down (x < 0: it is up)
 var _boxing := false                       # the drag has gone far enough to be a selection box
+var _cross: Control
+var _aim_i := 0
+const AIM_CYCLE := ["", "head", "chest", "stomach", "right_arm", "left_arm", "right_leg", "left_leg"]
 var _demo := ""
 var _shot := ""
 var _t := 0.0
@@ -66,6 +75,26 @@ func _ready() -> void:
 	hud = PartyHud.new()
 	hud.set("party", party)
 	add_child(hud)
+	combat = KPartyCombat.new()
+	combat.name = "Combat"
+	add_child(combat)
+	combat.call("setup", party, DisplayServer.get_name() != "headless")
+	combat.connect("said", func(text: String): hud.call("say", text))
+	# the crosshair of the one walked by hand: a small open cross, dark-edged so it reads on anything
+	_cross = Control.new()
+	_cross.name = "Crosshair"
+	_cross.set_anchors_preset(Control.PRESET_CENTER)
+	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for bar: Array in [[Vector2(-11, -1.5), Vector2(7, 3)], [Vector2(4, -1.5), Vector2(7, 3)], [Vector2(-1.5, -11), Vector2(3, 7)], [Vector2(-1.5, 4), Vector2(3, 7)]]:
+		for layer: Array in [[Color(0, 0, 0, 0.75), 1.0], [Color(1, 1, 1, 0.95), 0.0]]:
+			var cr := ColorRect.new()
+			cr.color = layer[0]
+			cr.position = (bar[0] as Vector2) - Vector2(float(layer[1]), float(layer[1]))
+			cr.size = (bar[1] as Vector2) + Vector2(float(layer[1]), float(layer[1])) * 2.0
+			cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_cross.add_child(cr)
+	_cross.visible = false
+	hud.add_child(_cross)
 	cam = Camera3D.new()
 	cam.fov = 55.0
 	cam.near = 0.08
@@ -237,6 +266,24 @@ func _stock() -> void:
 		ids["cart"] = party.call("add_cart", cart_root, Vector3(11.0, 0.0, 7.0), "Cask dray", 16, tare, float(tr["wheelbase_m"]), float(tr["wheel_radius"]), tr["wheel_rig"], -2.0, cb.size * 0.5)
 
 
+## raiders at the gate: `n` of the fell gangs, each sent at one of the party, from `z` south
+func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.7) -> Array:
+	var out: Array = []
+	var mine: Array = party.get("members")
+	for i in range(n):
+		var k := (combat.get("foes") as Array).size()
+		var preset := PlayerAvatar.roll_random_preset(4100 + 37 * k, "fellgangs", "male", "raider_%d" % (k + 1))
+		var foe: Node3D = combat.call("add_foe", preset, Vector3((float(i) - float(n - 1) * 0.5) * 1.8, 0.0, z), PI, skill)
+		if foe == null:
+			continue
+		out.append(foe)
+		if not mine.is_empty():
+			combat.call("order_attack", [foe], mine[i % mine.size()])
+	if not out.is_empty():
+		hud.call("say", "%d raiders at the gate" % out.size())
+	return out
+
+
 func _place_cam(k: float) -> void:
 	var lead: Node3D = party.call("leader")
 	if bool(party.get("first_person")) and lead != null:
@@ -271,7 +318,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			hud.call("set_hover", "", mm.position)
 		else:
 			var r := _ray(mm.position)
-			hud.call("set_hover", str(party.call("hover", r[0], r[1])), mm.position)
+			var on_foe := str(combat.call("hover", r[0], r[1]))
+			hud.call("set_hover", on_foe if on_foe != "" else str(party.call("hover", r[0], r[1])), mm.position)
 		return
 	var mb := ev as InputEventMouseButton
 	if mb != null:
@@ -294,14 +342,21 @@ func _unhandled_input(ev: InputEvent) -> void:
 					hud.call("set_box", Rect2())
 				else:
 					var r1 := _ray(mb.position)
-					party.call("click", r1[0], r1[1], false, mb.shift_pressed, mb.ctrl_pressed)
+					if not bool(combat.call("click", r1[0], r1[1], false, mb.shift_pressed)):
+						party.call("click", r1[0], r1[1], false, mb.shift_pressed, mb.ctrl_pressed)
 				_press_at = Vector2(-1.0, -1.0)
 				_boxing = false
 		elif mb.pressed and (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
 			# from her own eyes the click is on what she looks at
 			var at := get_viewport().get_visible_rect().size * 0.5 if fp else mb.position
 			var r2 := _ray(at)
-			party.call("click", r2[0], r2[1], mb.button_index == MOUSE_BUTTON_RIGHT, mb.shift_pressed, mb.ctrl_pressed)
+			var right := mb.button_index == MOUSE_BUTTON_RIGHT
+			if fp and strike_at(r2[0], r2[1], right):
+				pass                             # (a blow by hand at what she looks at)
+			elif not bool(combat.call("click", r2[0], r2[1], right, mb.shift_pressed)):
+				var on: Dictionary = party.call("click", r2[0], r2[1], right, mb.shift_pressed, mb.ctrl_pressed)
+				if right and str(on.get("kind", "")) == "ground":
+					combat.call("note_move", party.get("selected"))
 		return
 	var k := ev as InputEventKey
 	if k == null or not k.pressed or k.echo:
@@ -314,6 +369,22 @@ func _unhandled_input(ev: InputEvent) -> void:
 				KratorGalleryNav.return_to_gallery(get_tree())
 		KEY_F:
 			_first_person(not fp)
+		KEY_H:
+			raid()
+		KEY_Q:
+			if fp:
+				combat.call("defend", party.call("leader"), "parry")
+		KEY_C:
+			if fp:
+				combat.call("defend", party.call("leader"), "dodge")
+		KEY_Z:
+			_aim_i = (_aim_i + 1) % AIM_CYCLE.size()
+			combat.call("order_aim", party.get("selected"), AIM_CYCLE[_aim_i])
+			hud.call("say", "Go for the %s" % str(AIM_CYCLE[_aim_i]).replace("_", " ") if AIM_CYCLE[_aim_i] != "" else "Strike where you can")
+		KEY_SPACE:
+			var dir := combat.get("director") as KCombatDirector
+			dir.toggle_tactical_pause()
+			hud.call("say", "The clock is stopped: orders wait" if dir.tactical_paused else "On")
 		KEY_I:
 			hud.call("toggle_inventory")
 		KEY_E:
@@ -329,6 +400,19 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_:
 			if k.keycode >= KEY_1 and k.keycode <= KEY_9:
 				party.call("select_index", int(k.keycode - KEY_1), k.shift_pressed)
+
+
+## the one walked by hand strikes at what a look is on: true if it was on a foe (struck or not: the HUD says why not)
+func strike_at(o: Vector3, d: Vector3, heavy: bool) -> bool:
+	var on: Dictionary = combat.call("aim", o, d)
+	if on.is_empty():
+		return false
+	var res: Dictionary = combat.call("strike", party.call("leader"), on["foe"], str(on["zone"]), heavy)
+	if bool(res.get("ok", false)):
+		hud.call("say", "%s  ·  %s" % [str(res["label"]), str(on["zone"]).replace("_", " ")])
+	elif str(res.get("why", "")) != "":
+		hud.call("say", str(res["why"]))
+	return true
 
 
 func _first_person(on: bool) -> void:
@@ -353,15 +437,24 @@ func _process(dt: float) -> void:
 			vel = vel.normalized()
 		vel *= 4.4 if Input.is_key_pressed(KEY_SHIFT) else 1.9
 		var lead: Node3D = party.call("leader")
-		if lead != null and vel.length() < 0.1:
-			lead.set("yaw", fp_yaw)
+		# her body faces the way she looks, whichever way she steps (mid blow it stays as the blow has it)
+		if lead != null:
+			lead.set("look_yaw", fp_yaw if bool(combat.call("can_walk", lead)) else NAN)
 		# what she looks at, and what a click would do with it
 		var c := get_viewport().get_visible_rect().size * 0.5
 		var rc := _ray(c)
-		hud.call("set_hover", str(party.call("hover", rc[0], rc[1])), c + Vector2(8.0, 8.0))
+		var on_foe := str(combat.call("aim_text", rc[0], rc[1], lead))
+		hud.call("set_hover", on_foe if on_foe != "" else str(party.call("hover", rc[0], rc[1])), c + Vector2(8.0, 8.0))
+		# mid strike or guard her feet stay where they are
+		if lead != null and not bool(combat.call("can_walk", lead)):
+			vel = Vector3.ZERO
 	else:
 		cam_yaw += ((1.0 if Input.is_key_pressed(KEY_Q) else 0.0) - (1.0 if Input.is_key_pressed(KEY_R) else 0.0)) * dt * 1.6
-	party.call("step", dt, vel)
+	# (the clock stopped, nobody moves; orders are still taken, and wait)
+	if not (combat.get("director") as KCombatDirector).tactical_paused:
+		party.call("step", dt, vel)
+		combat.call("step", dt)
+	_cross.visible = bool(party.get("first_person"))
 	_place_cam(1.0 - exp(-dt * 6.0))
 	if _demo != "" or _shot != "":
 		_run_demo(dt)
@@ -438,6 +531,48 @@ func _run_demo(dt: float) -> void:
 				hud.call("set_hover", str(party.call("interaction_text", str(ids["ingots"]))), Vector2(900, 380))
 				focus = ((party.get("things") as Dictionary)[ids["ingots"]] as Dictionary)["pos"] as Vector3
 				_shot_at = _t + 0.8
+		"fight":
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				raid(3, 9.5)
+				cam_dist = 9.5
+				cam_yaw = 1.15
+				cam_pitch = -0.42
+			if _step == 1 and int(combat.get("exchanges")) >= 3:
+				_step = 2
+				_shot_at = _t + 0.45
+			if _step == 1 and _t > 40.0:
+				print("party_yard: no exchange in 40 s")
+				get_tree().quit(1)
+		"aim":
+			# from her own eyes, a raider come up to her: the look on his head, then a blow at it
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				party.call("select", kira)
+				var came: Array = raid(1, 5.2, 0.5)
+				if came.is_empty():
+					get_tree().quit(1)
+					return
+				ids["aim_foe"] = came[0]
+				_first_person(true)
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			if _step >= 1 and ids.has("aim_foe"):
+				var foe := ids["aim_foe"] as Node3D
+				var eye: Vector3 = party.call("eye")
+				var at: Vector3 = (foe.call("feet") as Vector3) + Vector3(0.0, 1.52, 0.0)
+				fp_yaw = atan2(at.x - eye.x, at.z - eye.z)
+				fp_pitch = atan2(at.y - eye.y, Vector2(at.x - eye.x, at.z - eye.z).length())
+				var gap := ((foe.call("feet") as Vector3) - (kira.call("feet") as Vector3)).length()
+				if _step == 1 and _t > 1.2 and gap < 1.75:
+					var rc2 := _ray(get_viewport().get_visible_rect().size * 0.5)
+					var hit: Dictionary = combat.call("aim", rc2[0], rc2[1])
+					if not hit.is_empty() and bool((combat.call("strike", kira, hit["foe"], str(hit["zone"]), false) as Dictionary).get("ok", false)):
+						hud.call("say", "A blow at his %s" % str(hit["zone"]).replace("_", " "))
+						_step = 2
+						_shot_at = _t + 0.34
+				if _step == 1 and _t > 30.0:
+					print("party_yard: the raider never came within reach")
+					get_tree().quit(1)
 		"first":
 			if _step == 0 and _t > 0.5:
 				_step = 1
@@ -447,6 +582,39 @@ func _run_demo(dt: float) -> void:
 				fp_yaw = PI
 				fp_pitch = -0.25
 				_shot_at = _t + 0.8
+		"body":
+			# from her own eyes, looking down at herself: her arms, what she holds, her feet
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				party.call("select", kira)
+				_first_person(true)
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				fp_yaw = PI
+				fp_pitch = -0.85
+				_shot_at = _t + 1.0
+		"guard":
+			# from her own eyes with a raider before her: her guard up, his head under the crosshair
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				party.call("select", kira)
+				var came2: Array = raid(1, 5.2, 0.5)
+				if came2.is_empty():
+					get_tree().quit(1)
+					return
+				ids["aim_foe"] = came2[0]
+				_first_person(true)
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			if _step >= 1 and ids.has("aim_foe"):
+				var foe2 := ids["aim_foe"] as Node3D
+				var eye2: Vector3 = party.call("eye")
+				var at2: Vector3 = (foe2.call("feet") as Vector3) + Vector3(0.0, 1.25, 0.0)
+				fp_yaw = atan2(at2.x - eye2.x, at2.z - eye2.z)
+				fp_pitch = atan2(at2.y - eye2.y, Vector2(at2.x - eye2.x, at2.z - eye2.z).length())
+				if _step == 1 and _t > 1.2 and Vector2(at2.x - eye2.x, at2.z - eye2.z).length() < 2.2:
+					_step = 2
+					_shot_at = _t + 0.5
+				if _step == 1 and _t > 30.0:
+					get_tree().quit(1)
 		_:
 			if _step == 0 and _t > 0.5:
 				_step = 1
