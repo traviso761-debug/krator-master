@@ -3362,13 +3362,15 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				# No ramp by the leg's angle: the cloth is lifted as far as the leg's top has come up under where it hangs,
 				# from nothing as the knee first reaches it (an angle's ramp left the knee through the robe's front in a
 				# kick's first instants, and the cloth crumpled between hanging and lying on the leg)
-				var w_top := w_one * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.16 / size, -0.06 / size, front)
+				var w_top := w_one * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.07 / size, 0.02 / size, front)
 				if w_top > 0.001:
-					var on_shin := drop > th_len
-					var ax_l: Vector3 = sh_dir if on_shin else d1
-					var q_l: Vector3 = (kn_p + sh_dir * minf(drop - th_len, sh_len + 0.3 / size)) if on_shin else (hj + d1 * drop)
-					var r_l: float = (lerpf(sh_r[0], sh_r[1], clampf((drop - th_len) / maxf(sh_len, 1e-4), 0.0, 1.0)) if on_shin
-						else lerpf(th_r[0], th_r[1], clampf(drop / maxf(th_len, 1e-4), 0.0, 1.0))) + LEG_RIDE / size
+					# along the thigh only: what hung below the knee's reach hangs on from the knee, straight down (laid on along
+					# the shin, a shin folded back under a raised knee took the cloth with it and crumpled the robe)
+					var along: float = minf(drop, th_len)
+					var past: float = maxf(0.0, drop - th_len)
+					var ax_l: Vector3 = d1
+					var q_l: Vector3 = hj + d1 * along
+					var r_l: float = lerpf(th_r[0], th_r[1], clampf(along / maxf(th_len, 1e-4), 0.0, 1.0)) + LEG_RIDE / size
 					var n_up := Vector3.UP - ax_l * ax_l.y
 					if n_up.length_squared() < 0.02:          # a leg straight up: its top is the side toward the swing's back
 						n_up = -sw_h - ax_l * (-sw_h).dot(ax_l)
@@ -3385,6 +3387,11 @@ func _rigid(ch: Dictionary) -> Transform3D:
 					else:
 						on_leg = q_l + n_side * (signf(phi) * r_l) + Vector3.DOWN * (absf(lat_o) - r_l * PI * 0.5)
 					# how far the leg's top stands over the hanging point, measured up from the leg
+					on_leg += Vector3.DOWN * past
+					# not on a thigh raised past level (a knee brought up to the chest, a kick at the head): the cloth's top
+					# is toward the body there, and the robe's front was turned up against the chest, its inside to the eye.
+					# There the robe swings with the leg (the follow above) and the push keeps it off the limb
+					w_top *= 1.0 - smoothstep(0.0, 0.30, d1.y)
 					var over := (on_leg - (tw_rig[k] as Vector3)).dot(n_up)
 					w_top *= smoothstep(0.0, 0.05 / size, over) * smoothstep(0.02, 0.14, 1.0 + ax_l.y)
 					tw[k] = (tw[k] as Vector3).lerp(on_leg, w_top)
