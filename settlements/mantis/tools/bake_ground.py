@@ -47,9 +47,10 @@ SEED = 20261201
 # two together (ground.json `gates` against the layout's gates)
 ZONE = dict(cx=90.0, cz=60.0, rx=730.0, rzn=330.0, rzs=470.0, n=96)
 GATES = (('caravan', -0.16), ('izani', 0.82), ('lake', math.pi), ('north', -1.42))
-# THE INCENSE VILLAGE, Jruf al-Insans (settlements/mantis/PLAN.md section 6): 7 km south-east of the souq on the dry slope
-# over the Izani highway
+# RESINMONGER ESTATES (settlements/mantis/PLAN.md section 6): the estate village 7.8 km south-east of the souq on the dry
+# slope over the Izani highway, and its upper hamlet 1 km further up among the groves
 VILLAGE = (5550.0, 5600.0, 300.0)
+UPPER = (6480.0, 5230.0, 180.0)
 SPRINGS = ((-520.0, -430.0), (-380.0, -540.0), (-560.0, 580.0), (-400.0, 660.0))
 
 
@@ -109,8 +110,11 @@ class Ground:
         return 1 - EB.smoothstep(0.95, 1.2, r)
 
     def village_w(self, X, Z):
-        d = np.hypot(X - VILLAGE[0], Z - VILLAGE[1])
-        return 1 - EB.smoothstep(VILLAGE[2] * 0.75, VILLAGE[2] * 1.25, d)
+        w = np.zeros(np.shape(X))
+        for v in (VILLAGE, UPPER):
+            d = np.hypot(X - v[0], Z - v[1])
+            w = np.maximum(w, 1 - EB.smoothstep(v[2] * 0.75, v[2] * 1.25, d))
+        return w
 
     def springs(self, X, Z, b):
         """(pool, rill) weights: a pool 7 m across at each spring and a rill 2 m wide due west (downhill) to the lake"""
@@ -192,6 +196,7 @@ def bake():
         'izani': [[round(g_izn[0], 1), round(g_izn[1], 1), at(*g_izn)]] + EB.track(G, out_of(g_izn, 40.0), izani_at, mspec, MH),
         'izani_south': EB.track(G, izani_at, (PIN_X + 2000.0, 8000.0), mspec, MH),
         'village': EB.track(G, lane_at, (VILLAGE[0] - 150.0, VILLAGE[1] - 20.0), mspec, MH),
+        'estate_upper': EB.track(G, (VILLAGE[0] + 150.0, VILLAGE[1] - 40.0), (UPPER[0] - 90.0, UPPER[1] + 20.0), mspec, MH),
         'north': [[round(g_nor[0], 1), round(g_nor[1], 1), at(*g_nor)]] + EB.track(G, out_of(g_nor, 40.0), (40.0, -1500.0), nspec, NH)}
     rect, cells = lake_rect(G.S)
     # the shore along the datum's row: where the ground meets the lake's level
@@ -213,7 +218,8 @@ def bake():
             'gates': {k: {'x': round(v[0], 2), 'z': round(v[1], 2), 'y': at(*v)} for k, v in gates.items()},
             'springs': [{'id': 'mn.spring.%d' % i, 'x': s[0], 'z': s[1], 'y': at(*s), 'rill': [[s[0], s[1]], [s[0] - 700.0, s[1] + 40.0]]} for i, s in enumerate(SPRINGS)],
             'junction': {'x': junction[0], 'z': junction[1], 'y': at(*junction)},
-            'village': {'x': VILLAGE[0], 'z': VILLAGE[1], 'r': VILLAGE[2], 'y': at(VILLAGE[0], VILLAGE[1]), 'lane_at': [lane_at[0], lane_at[1]]},
+            'village': {'x': VILLAGE[0], 'z': VILLAGE[1], 'r': VILLAGE[2], 'y': at(VILLAGE[0], VILLAGE[1]), 'lane_at': [lane_at[0], lane_at[1]],
+                        'upper': {'x': UPPER[0], 'z': UPPER[1], 'r': UPPER[2], 'y': at(UPPER[0], UPPER[1])}},
             'highways': hw,
             'tracks': tracks}
     return meta, NH, MH, wets, G
@@ -255,6 +261,12 @@ def checks(meta, NH, MH, G):
         bad.append('the village\'s pad is steeper than 6 %')
     if vh.min() < LAKE + 60:
         bad.append('the village is not on the dry slope')
+    u = v['upper']
+    uh = G.height(np.array([u['x'] - 100, u['x'] + 100, u['x'], u['x']]), np.array([u['z'], u['z'], u['z'] - 100, u['z'] + 100]))
+    if abs(uh[1] - uh[0]) / 200.0 > 0.08 or abs(uh[3] - uh[2]) / 200.0 > 0.08:
+        bad.append('the pad of the upper hamlet is steeper than 8 %')
+    if u['y'] <= v['y']:
+        bad.append('the upper hamlet is not above the village')
     s = meta['mid']
     fx, fz = (v['x'] + 37.0 + s['half']) / s['cell'], (v['z'] - 21.0 + s['half']) / s['cell']
     i, j = int(fx), int(fz)

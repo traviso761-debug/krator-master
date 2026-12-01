@@ -111,7 +111,7 @@ Those exist but aren't wired to the bands and Solta yet. That wiring is my side,
 
 Neither set is in `core/materials/library`. If the prop session builds them, they belong in `core/materials/PROMPTS-NEEDED.md`.
 
-## 6. Mantis and Jruf al-Insans (`settlements/mantis/PLAN.md`, added 2026-11-30)
+## 6. Mantis and Resinmonger Estates (`settlements/mantis/PLAN.md`, added 2026-11-30)
 
 A fourth Godot build on this branch: the Bowl's second city (three kits by quarter) and its incense village.
 
@@ -119,13 +119,15 @@ A fourth Godot build on this branch: the Bowl's second city (three kits by quart
 |---|---|---|---|---|
 | 38 | **Izani merchant tower with a wind-catcher** (`vern_merchant_tower`) | iziz-vernacular | The houses' towers on Mantis's high ground: 22-28 m, timber and plaster over orange ashlar, a four-sided *badgir* at the head, a counting room under it, copper where they can afford it. About 12 x 12 m | Yuni's `rich_tower_house` stands in (7 of them) |
 | 39 | **Domed shrine** (`vern_shrine`, a town's) | iziz-vernacular | The shrine at the merchant quarter's crown: a drum and dome sized for an upward sightline (tambour 4.5-5 m), an incense court before it. `core/hamlet`'s Iziz row also wants a village shrine (`vern_shrine`, 9 x 12 m, pending there) | Yuni's `civic_sankore_spire` stands in |
-| 40 | **Myrrh tree** (Commiphora), a flora species | the region's flora (`catch_bowl_flora.gd`) | 2-4 m, thorny, peeling papery bark, sparse small leaves; a tapped variant with resin beads | `desert_ironwood` stands in (1,650 tapped trees) |
+| 40 | **Myrrh tree** (Commiphora), a flora species | the region's flora (`catch_bowl_flora.gd`) | 2-4 m, thorny, peeling papery bark, sparse small leaves; a tapped variant with resin beads | `desert_ironwood` stands in (3,100 tapped trees) |
 | 41 | **Tapped frankincense tree**: bark scored in bands, hardened tears on the cuts | the region's flora | A variant of `frankincense` for the groves' tapped parcels; the resting parcels keep the plain tree | the plain `frankincense` tree |
 | 42 | **Resin trays and sorting baskets**: tears graded in four heaps on palm mats | catalog | For the sorting floors (`ds_vil_shade_loggia`) and the resin stores; sacks sewn for a camel | none |
 | 43 | **Tapper's kit**: the scoring knife (*mingaf*), a scraping blade, a collecting basket on a strap | catalog | Carried by the tappers on their rounds; a hand prop each | none |
 | 44 | **Lake boat**, plank-built, 6-9 m, with a furled lateen and nets | port or catalog | Mantis's strand: 14 hauled out on the shore | a native hull (a tapered box section with thwarts), flat timber colour |
 | 45 | **Fish-drying frame** with split fish, and a **shrimp-drying mat** | catalog | The strand and the lake margin's sheds | native poles and rails, no fish |
 | 46 | **Date-harvest pieces**: climbing belt, bunch baskets, a drying floor's mats | catalog | The walled gardens in the monsoon window | none |
+| 47 | **Izani factor's house** (`vern_factor_house`) | iziz-vernacular | The Resinmongers' factor's seat at Resinmonger Estates, and any Izani house's estate: a dwelling over a ground-floor counting room with a barred strong-room, a covered weighing porch on the yard side, an outside stair; about 20 x 16 m, two storeys; orange ashlar base, timber and plaster above | `vern_customs_house` stands in |
+| 48 | **Weigh beam (steelyard) on a tripod**, with pans, a set of stone and bronze weights, resin sacks sewn for a camel, grading trays | catalog | The factor's weigh yard; also Mantis's resin khan and the merchant quarter's stores | native poles, beam and two flat pans, no weights or sacks |
 
 ## Priority
 

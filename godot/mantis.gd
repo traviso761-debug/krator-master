@@ -1,8 +1,8 @@
 extends "res://esper.gd"
-## Mantis, the Bowl's second city on its fresh lake, and Jruf al-Insans, the incense village in its hinterland
+## Mantis, the Bowl's second city on its fresh lake, and Resinmonger Estates, the incense village in its hinterland
 ## (settlements/mantis/PLAN.md). Esper's scene (esper.gd) on Mantis's site: the sky at Mantis's pin and air, Esper's ground and
 ## town modules on godot/data/mantis (ground.json and its grids; mantis-laid.json: the town of 15,000 on core/city in three
-## kits by quarter, the village on core/hamlet among its lots), and Mantis's own: the lake, the springs and their rills, the
+## kits by quarter, the estate on core/hamlet among its lots), and Mantis's own: the lake, the springs and their rills, the
 ## strand's boats and drying frames (mantis/mn_works.gd); the green pocket's woodland, the fig gardens and the village's
 ## groves, every tree a baked record (mantis/mn_flora.gd, on the region's flora module). Stage M1: no sim yet (M3).
 ## Same CLI and --shot-batch as Esper's.
@@ -35,7 +35,7 @@ func site_title() -> String:
 
 
 func site_subtitle() -> String:
-	return "Mantis, the oasis city · Jruf al-Insans, the incense village, 7.8 km south-east"
+	return "Mantis, the oasis city · Resinmonger Estates, the incense village, 7.8 km south-east"
 
 
 func site_pois() -> Array:
@@ -44,6 +44,9 @@ func site_pois() -> Array:
 	var vx: float = float(v.get("x", 5550.0))
 	var vz: float = float(v.get("z", 5600.0))
 	var vy: float = y.call(vx, vz)
+	var parts: Array = v.get("parts", [])
+	var ux: float = float((parts[1] as Dictionary)["green"]["x"]) if parts.size() > 1 else vx
+	var uz: float = float((parts[1] as Dictionary)["green"]["z"]) if parts.size() > 1 else vz
 	return [
 		{"label": "The souq (walk)", "walk": true, "walk_pos": Vector3(90, 0, 60), "yaw_deg": -90.0},
 		{"label": "The strand and the boats (walk)", "walk": true, "walk_pos": Vector3(-680, 0, 50), "yaw_deg": 90.0},
@@ -52,8 +55,9 @@ func site_pois() -> Array:
 		{"label": "The town from above the lake", "eye": Vector3(-1250, -840, 420), "target": Vector3(120, y.call(120.0, 80.0), 80)},
 		{"label": "The merchant quarter and the gardens", "eye": Vector3(980, -900, 760), "target": Vector3(330, y.call(330.0, 260.0), 260)},
 		{"label": "The old town and the lake margin", "eye": Vector3(-150, -930, -520), "target": Vector3(-260, y.call(-260.0, 20.0), 20)},
-		{"label": "Jruf al-Insans, the incense village (walk)", "walk": true, "walk_pos": Vector3(vx, 0, vz), "yaw_deg": 60.0},
-		{"label": "The village and its groves from above", "eye": Vector3(vx - 620.0, vy + 300.0, vz + 520.0), "target": Vector3(vx, vy, vz)},
+		{"label": "Resinmonger Estates, the estate village (walk)", "walk": true, "walk_pos": Vector3(vx, 0, vz), "yaw_deg": 60.0},
+		{"label": "The estate and its groves from above", "eye": Vector3(vx - 620.0, vy + 300.0, vz + 520.0), "target": Vector3(vx, vy, vz)},
+		{"label": "The upper hamlet (walk)", "walk": true, "walk_pos": Vector3(ux, 0, uz), "yaw_deg": -110.0},
 		{"label": "In the frankincense groves", "eye": Vector3(vx + 430.0, y.call(vx + 430.0, vz - 260.0) + 3.0, vz - 260.0), "target": Vector3(vx + 520.0, y.call(vx + 520.0, vz - 330.0) + 4.0, vz - 330.0)},
 	]
 

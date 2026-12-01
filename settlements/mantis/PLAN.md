@@ -9,7 +9,7 @@ tools; `trade.jabal.mantis`).
 The same pipeline as Esper and Solta (`settlements/esper/PLAN.md`, `settlements/solta/PLAN.md`), **data once, Godot builds
 and runs**: the ground baked in Python, the town laid on `core/city` and the village on `core/hamlet` in node, Godot building
 everything from those records on Esper's site-aware modules. What Mantis adds is its own: three kits in one town by quarter,
-a wall open to its lake, the walled gardens, the green pocket's woodland, and **Jruf al-Insans**, the incense village.
+a wall open to its lake, the walled gardens, the green pocket's woodland, and **Resinmonger Estates**, the incense village (named, and given to the Resinmongers, by the owner the same day: section 6).
 
 ## 1. What Mantis is
 
@@ -53,7 +53,7 @@ lobe, Yuni's quarter at the east gate, the Izani houses on the highest ground in
 |---|---|---|
 | **Ground** | `settlements/mantis/tools/bake_ground.py` → `godot/data/mantis/ground.json`, `near.bin`, `mid.bin`, `near_wet.bin`, `mid_wet.bin` | near 4 m ±2,400 m (the town, the strand, the lake's edge), mid 32 m ±9,600 m (the highways' meeting, the slopes, the village and its groves); the model's heights bicubic, seeded relief eased under the town and the village's pad; the lake as the ground's own level set at -1,071 m, its bed cut 3 m under; four springs at the terrace's foot with their rills; the wet field; the model's highways, the gates' roads out to them and the village's lane |
 | **Town** | `src/40-mn-town.js` (core/city, `KCITY.create`, `rand: 'krand'`), baked by `bake_mantis.js` → `godot/data/mantis/mantis-laid.json` | the lots (kit key, footprint, ry, people, district, role), the ways, the wall and its wings, the gates, the garden plots and lanes, the strand's boats and frames, the shrimp ponds, the woodland patches, the census |
-| **Village** | `src/45-mn-incense.js` (core/hamlet, `KHAMLET.village`, the Dasri row's `incense` focus: `core/hamlet/ext/24-hamlet-dasri.js`) | Jruf al-Insans's buildings (in the same `lots`, district `village`), its lanes, the grove parcels and every tree, the crop records, the yield, the lane to the merchant quarter, the year's books |
+| **Village** | `src/45-mn-incense.js` (core/hamlet, `KHAMLET.village`, the Dasri row's `incense` focus: `core/hamlet/ext/24-hamlet-dasri.js`) | Resinmonger Estates' two settlements (in the same `lots`, district `village`), their lanes, the factor and his weigh yard, the grove parcels and every tree, the yield, the factor's lane to the merchant quarter, the year's books; the crops read from `kits/crops` |
 | **Kits** | `python tools/kit_pack.py --export-glb dasri iziz-vernacular yuni desert-nomads --out godot/data/kits` | the packed `.glb`s (gitignored: rebuilt by that command); `yuni.glb` is new to this branch's Godot builds |
 | **Scene** | `godot/mantis.tscn`, `godot/mantis.gd` (extends `esper.gd`), `godot/mantis/mn_*.gd` | Esper's composition on Mantis's site: the sky at Mantis's pin and air, the ground, the kit buildings, the wall, the streets, the gardens (Esper's town module), then Mantis's own: the lake, the springs, the strand, the fig gardens, the woodland and the groves (the region's flora module) |
 | **Tests** | `node settlements/mantis/test-mn-town.js`, `node core/hamlet/ext/test-hamlet-dasri.js`, `godot/tests/mantis_test.gd` (headless) | section 7 |
@@ -78,7 +78,7 @@ shoulder, yards behind (no side-street lots or alleys: Esper's rule).
 | **The old Dasri town** | round the souq, x -330..330, north of the gardens | `ds_vil_house_*`, `ds_vil_compound`, `ds_jabal_house_*`, souq rows, bakeries, weaver-dyers, kilns; civic: the resin khan (`ds_jabal_spice_khan`), the cistern-hammam, the call tower, wells, granaries, the salt store | 5,500 | 5,870 |
 | **The lake margin** | x < -330, down to the strand | `ds_vil_*`; civic: two fish landings and the boatyard (`vern_fish_landing`, `vern_boatyard`), drying and salting sheds (`ds_vil_salt_shed`), net lofts | 2,000 | 2,262 |
 | **Yuni's quarter** | x > 330 north of z 30, and the north-east corner | `mid_*`, `poor_*`, `rich_*`, `trade_*`; civic: the market hall, the baths, the bell tower, smiths and taverns; the two old Dasri serais | 2,500 | 2,296 |
-| **The Izani merchant quarter** | x > 330 south of z 30: the highest ground inside the wall | `vern_house_*`, shops, workshops; civic: the three houses' seats (Goldanda, Saltroda, Istberar: `tools/names/izani.py`), their towers, the counting houses, three resin stores, the market, the watch house, the shrine at the crown | 3,000 | 2,986 |
+| **The Izani merchant quarter** | x > 330 south of z 30: the highest ground inside the wall | `vern_house_*`, shops, workshops; civic: the three houses' seats (the Resinmongers' nearest the Izani Gate; Saltroda and Istberar, `tools/names/izani.py`), their towers, the counting houses, three resin stores, the market, the watch house, the shrine at the crown | 3,000 | 2,986 |
 | **The walled gardens** | the wall's southern lobe: the keepers' row (z 150-262), then the plots | `ds_vil_*`; **205 plots** of 24 x 18 m in blocks of three by two with garden lanes between: 122 dates, 39 figs, 44 kitchen beds; wells and date stores | 2,000 | 1,750 |
 | **Total** | | 1,340 buildings, 326 streets | **15,000** | **15,164** |
 
@@ -102,47 +102,63 @@ slopes**, savanna to the north, palms and figs along the shore.
 | **M4 — the raids** | BF-05's HQ in the silt east of the rise (`KCAMP.outlawCamp`, 8-20 km east, north of the highway): the incense strings and the caravans on Yuni's highway its marks; the village's watch post and bell | headless: a forced raid on a string, the take booked as stolen |
 | **M5 — performance** | Esper's gate (draw calls < 2,500, primitives < 6 M, p95 < 16.7 ms) at the souq, over the town and in the village: a town of 1,340 buildings will want distance tiers the 210-building Esper did not (far quarters as merged LODs) | `mantis_perf.gd` on the RTX lane |
 
-## 6. Jruf al-Insans, the incense village
+## 6. Resinmonger Estates, the incense village
 
-**The name.** Dasrī, formed as the lore's Dasrī names are (English in Arabic dress: *Ṣalṭ al-Bān*, "the salt pan";
-`lore/tongues-of-krator.html`): *jrūf* from "grove" (g to j as in *Jidāy*, v to f as in *Sarfū*) and *al-insans*, "the
-incense": **"the incense grove"**. *Proposed*: the owner may rename it.
+**The owner, 2026-11-30**: *"name will be Resinmonger Estates, major holding of the resinmonger new izani merchant group.
+add a merchant factor and expand the pop to 500-700. add frankincense to the crops kit"*. (The first draft's name, Jruf
+al-Insans, and its holder, house Goldanda, are gone.)
+
+**The name and the holder.** **Resinmonger Estates** is the name for records and the HUD; nothing puts English on a
+building. It is the major holding of **the Resinmongers**, a **new Izani merchant group**, recorded among Mantis's Izani
+merchant houses (`BOWL_TUNE.factions`, `mantishouses.houses`: id `resinmongers`, Izani *Rrezinmoñgarz* by
+`tools/names/izani.py`), with their seat in the merchant quarter nearest the Izani Gate.
 
 **Where.** On the dry slope **7.8 km south-east of the souq** (frame 5,550, 5,600; -862 m), where the ground climbs out of
 the green pocket onto stonier ground with 1,224 mm of rain: the blueprint's "frankincense, dragon's blood" slopes. The
 Izani highway passes 2.4 km west of it.
 
-**Whose.** A Dasri village on land the Izani house **Goldanda** holds: the houses own the groves and the Dasri tap them.
-The factor's house is the one Iziz Vernacular building among the mudbrick (`vern_house_mid_b`); everything else is the
-Dasri village register, laid by `KHAMLET.village` with the Dasri row's own `incense` focus.
+**Two settlements, one record.** `core/hamlet` lays no settlement over 500 people (`KHAMLET.POP_MAX`), so the estate is one
+record of **620 people** dealt four parts to one (`spec.share`): **the estate village** (496), the factor's seat, and
+**the upper hamlet** (124) a kilometre up the slope among the groves, 8.8 m higher, joined by a lane of 0.8 km.
+
+**The factor.** The Resinmongers' man on the estate, a census role of one, at the head of the estate village. His
+**house and counting room** is the one Iziz Vernacular building among the Dasri mudbrick: `vern_customs_house`, a
+**stand-in** (a dwelling over a counting room is what the piece is; a proper factor's house is `PROPS-NEEDED.md` #47).
+The **estate's three resin stores** (`ds_vil_granary`, the row's warehouses) stand beside it on the lane the strings load
+on (the furthest 68 m off), and his **weigh yard**, an 18 x 13 m apron with the weigh beam (a native stand-in, #48),
+lies 21 m from his door, clear of every building and lane. The lane to Mantis is his (`lane.owner`, `lane.factor`).
 
 | | |
 |---|---|
-| People | **327** in 55 households (66 buildings): 147 at work, 130 of them at the resin |
-| Works | 5 sorting floors (`ds_vil_shade_loggia`: the tears cleaned and graded by hand in the shade), 4 resin stores (`ds_vil_granary`), 4 carriers' compounds (`ds_vil_compound`), 3 wells, a watch post, the call tower, the stalls and the cookhouse |
-| Groves | **253 parcels** of 160 m (2.56 ha) within 1.7 km: 211 frankincense (68 resting this year, one in three) and 42 myrrh on the stonier cells; **9,789 trees**, each seeded from a hash of its parcel |
-| Tappers | 65 (half the resin jobs; the rest sort, store and carry), 110 trees each: 5,541 frankincense and 1,656 myrrh trees tapped this year |
-| Yield | **12,190 kg of frankincense** (2.2 kg a tree) and **2,153 kg of myrrh** (1.3 kg) a year: 17.4 % of Mantis's 70,000 kg (the rest is the houses' other groves in the ring) |
+| People | **620** in 104 households (122 buildings): the estate village 496, the upper hamlet 124; 278 at work, 244 of them at the resin |
+| Works | the village: 7 sorting floors (`ds_vil_shade_loggia`), 4 floor stores and the factor's 3 estate stores (`ds_vil_granary`), 6 carriers' compounds, 5 wells, a watch post, the call tower, the stalls and the cookhouse. The hamlet: a headman, its own watch post, call tower, stalls and cookhouse (core/hamlet gives every settlement its services), 3 carriers' compounds, 2 stores, 2 wells |
+| Groves | **465 parcels** of 160 m (2.56 ha each, 1,190 ha) within 2.5 km of either settlement: 387 frankincense (121 resting this year, about one in three) and 78 myrrh on the stonier cells; **18,072 trees**, each seeded from a hash of its parcel |
+| Tappers | **122**: every resin hand of the hamlet (41) and two in five of the village's (81; the rest sort, store and carry), 110 trees each: 10,361 frankincense and 3,101 myrrh trees tapped this year |
+| Yield | **22,794 kg of frankincense** (2.2 kg a tree) and **4,031 kg of myrrh** (1.3 kg) a year: **32.6 % of Mantis's 70,000 kg** of frankincense: the major holding, not the whole trade |
 | Season | the dry months, year days 250 to 140: it stops for the tune's monsoon (150-240), when the gardens want the hands |
-| The lane | `lane.mn.jruf`: the village's lane 2.4 km down to the Izani highway, the highway north, the road in by **the Izani Gate**, to the nearest resin store of the merchant quarter: **8.3 km, 164 minutes**. A string of 8 pack camels (1,200 kg) every five days: resin down; grain, salt, tea, tools and cloth back (60 t a year: the village grows no grain) |
-| Books | opening + tapped - carried - closing = 0 to the gram for both resins; the most ever waiting in store 239 kg against 16 t of room; every string's back-load fits |
+| The lane | `lane.mn.estates`, the factor's: the village's lane 2.4 km down to the Izani highway, the highway north, the road in by **the Izani Gate**, to the nearest resin store of the merchant quarter: **8.3 km, 164 minutes**. A string of **12 pack camels** (1,800 kg) every five days: resin down; grain, salt, tea, tools and cloth back (114 t a year: the estate grows no grain; the first draft's string of 8 could not carry 620 people's bread) |
+| Books | opening + tapped - carried - closing = 0 to the gram for both resins; the most ever waiting in store 526 kg against 36 t of room; every string's back-load fits |
 
-**The crop records.** Myrrh is `kits/crops`' own (`20-crop-records.js`). **Frankincense is not in `kits/crops` yet**: a
-record added there reaches 100 build commands and 250 pages, so it rides along with the next all-builds rebuild
-(`TODO.md`). Until then `MN_INCENSE.CROPS.frankincense.R` carries it in the kit's own shape, and the node test fails the
-day the kit gains it, so the stand-in is deleted then.
+**The crops are `kits/crops`' own.** Myrrh was there; **frankincense was added on 2026-11-30** (`20-crop-records.js`,
+beside myrrh: a tree, `medicine`, also fuel and reagent, home `sedesert`). `MN_INCENSE` reads both records from the kit
+(the loader runs the kit's core and records in place) and refuses to lay the estate on a crop the kit lacks; the copy
+this file first carried is deleted. The tapping figures (kg a tree, trees a tapper, the rest year) are this build's.
+What the kit change reached and what was rebuilt: section 10.
 
 ## 7. Checks
 
-`node settlements/mantis/test-mn-town.js` (50, each check with a negative): no two lots overlap and none stands in a
+`node settlements/mantis/test-mn-town.js` (62, each check paired with negatives): no two lots overlap and none stands in a
 street; every lot inside the wall, over the lake, on a fall of 2.5 m or less (Yuni's 96 m serai on the bare slope is the
 negative); each quarter built of its own kit; the gates on their avenues and where the ground bake's roads begin (the Python
 and node zone formulas agree); the wall open to the lake and both wings in the water; the plots clear of lots and streets;
-the census within a twentieth of the tune and each district within a quarter of the blueprint; the village's buildings, its
-groves (off the lane and the highway, none on another), every tree in its parcel and 4 m from the next, the yield the
-trees' own, the tappers' count, the share of the tune's make, the lane ending at a resin store of the Izani quarter, the
-books closing (forty kilos gone is caught; a string of two camels is caught), the tapping season against the monsoon, the
-crop records, the same records twice, the baked file fresh. `node core/hamlet/ext/test-hamlet-dasri.js` (11): the Dasri row.
+the census within a twentieth of the tune and each district within a quarter of the blueprint; the estate's 620 people
+dealt over two settlements (one of 620 is over core/hamlet's ceiling), its holder recorded in the tune, its buildings; the
+factor (one, at the head of the village, in the one Vernacular building), his stores beside him, his weigh yard clear of
+every building and lane; the groves (off the lanes and the highway, none on another), every tree in its parcel and 4 m
+from the next, the yield the trees' own, the tappers' count, the share of the tune's make (a major holding: a fifth to
+under a half), the factor's lane ending at a resin store of the Izani quarter, the books closing (forty kilos gone is
+caught; the old string of eight camels is caught), the tapping season against the monsoon, the crops read from
+`kits/crops` (an estate on a kit without frankincense is refused), the same records twice, the baked file fresh. `node core/hamlet/ext/test-hamlet-dasri.js` (11): the Dasri row.
 
 ## 8. Core adoption
 
@@ -152,8 +168,8 @@ crop records, the same records twice, the baked file fresh. `node core/hamlet/ex
 | `core/hamlet` (`KHAMLET`) | the village: `KHAMLET.village` with the Dasri row (`ext/24-hamlet-dasri.js`, opt-in, new) and its `incense` focus |
 | `core/rand` (`KRAND`, `KRand` in Godot) | every seed; a grove's trees from `KRAND.stream(KRAND.hash(child(seed, 'grove'), i, j))`; integer hashes elsewhere |
 | `core/space` (`KSPACE`) | through core/city and core/hamlet |
-| `core/region` (`BOWL_TUNE`) | the census, the make, the village diet, the monsoon window; read, not changed |
-| `kits/crops` | myrrh; frankincense owed to it (above) |
+| `core/region` (`BOWL_TUNE`) | the census, the make, the village diet, the monsoon window, read; the Resinmongers added as a named house on the `mantishouses` faction (a list on the row: still one faction on the books; `test-bowl.js` unchanged) |
+| `kits/crops` | the frankincense and myrrh records, read in place (frankincense added to the kit 2026-11-30) |
 | `kits/dasri`, `kits/yuni`, `kits/iziz-vernacular` | the three fabrics, through `kits/kits-manifest.json` in node and the packed `.glb`s in Godot |
 | The region's Godot modules | `krator/catch_bowl_flora.gd` (the woodland, the groves and the fig gardens: its species, meshes and LOD buckets), `krator/catch_bowl_rocks.gd` (through Esper's desert module), `krator/sky.gd`, `krator/multikit_city.gd`, `krator/host_ui.gd`, the water shaders |
 | Esper's site-aware modules | `esper/es_ground.gd`, `es_town.gd`, `es_host.gd`, `es_desert.gd`, `esper.gd`: Mantis runs on them as Solta does |
@@ -168,6 +184,7 @@ lake is a level sheet over ground cut under it).
   with Yuni's `rich_tower_house` (the towers) and `civic_sankore_spire` (the shrine): `openworld/catch-bowl/PROPS-NEEDED.md`.
 - **The myrrh tree**: the region's flora has no Commiphora; drawn with `desert_ironwood` (a low thorny tree of the right
   habit). The **garden fig** is the region's `mantis_fig` at a garden tree's size.
+- **The factor's house** (`vern_customs_house`) and **the weigh beam** (native timber): `PROPS-NEEDED.md` #47, #48.
 - **Yuni's own serai** (`trade_caravanserai`): out until M2 cuts its terrace; two old Dasri serais stand in.
 - **The green ground**: the region's ground layers are desert layers; Mantis's ground is tinted toward loam by a shader
   uniform until a savanna-loam layer exists (`core/materials/PROMPTS-NEEDED.md`).
@@ -213,3 +230,23 @@ towers beside the Vernacular's roofs, which is the stand-in for the merchant tow
 menu were not opened in a shot (the shots hide the UI).
 
 Next: M2 (the serai's terrace, the garden channels, the docks, the ponds), M3 (the sim), M4 (the raids), M5 (the gate).
+
+**Revised for the owner's answers** (2026-11-30, section 6): the village is **Resinmonger Estates**, the Resinmongers'
+major holding, 620 people in an estate village and an upper hamlet under a factor; frankincense is in `kits/crops`.
+- Data: the ground bake gains the hamlet's pad and the lane up to it; `45-mn-incense.js` rewritten on `spec.share`;
+  `test-mn-town.js` **62/62**; `test-hamlet-dasri.js` 11/11. `BOWL_TUNE`'s `mantishouses` faction carries the house by
+  name: `core/region/tests/test-bowl.js` 37/37 with it.
+- Godot: 1,473 kit pieces placed (the estate's 122 among them), a collision heightmap for each of the estate's two
+  settlements, the weigh yard's apron and beam, the flora kept off both settlements and both lanes;
+  `mantis_test.gd` **31/31 headless**. GPU shots on the RTX lane, looked at: the factor's house with the weigh yard and
+  beam before it, the beam close, the estate village from above (the factor's red roof on the lane to the highway), the
+  upper hamlet and its lane, both settlements with the lane between them. The estate's green from the ground was shot
+  and not opened. Seen: the yard lies behind the stand-in house (its blank wall faces the apron: the proper piece has
+  its weighing porch on that side), and the groves still stop 1 km from the camera.
+- `kits/crops`: the record added beside myrrh; `kits/crops/tests/test-crops.js` passes, the kit's page rebuilt and
+  `verify.py dist/crops.html --assert` passes. The record reaches 100 build commands (`tools/reach.py`); all 100 were run
+  (99 built; `settlements/azure-dream` failed its page cap). **Kept: the kit's page and four builds** whose pages matched
+  their sources before (`biomes/arcflow`, `compasshills`, `spiderlake`, `springhollows`: 21 pages, each differing from
+  its old page by that one record; `PORT-BASELINE.json` updated for those 22 pages only). **Not kept: 32 builds** whose
+  committed pages were already behind their sources on this branch, so their rebuilds carried unrelated changes: they
+  were restored to their committed pages and are listed in `TODO.md`, "Ride along".

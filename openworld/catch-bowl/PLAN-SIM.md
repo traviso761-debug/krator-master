@@ -289,6 +289,11 @@ If it narrows past the lore, the lever is the fodder price at Bāb al-Hawa, not 
 | **Parabola** | `scyeauyek7` | 970,1186 | an inhabited ruin, **the Bowl arcology** | the north road's mustering ground, where a train forms up, waters and reads the water board before the pass — and the end of the Ancient rail line's possible extension (the owner, 2026-11-11 and 2026-11-24) |
 | **Esper** | `sq11desertw7` | 1042,1083 | a village | the Bowl's one farming place; named by the owner, 2026-11-24 |
 
+**Mantis's houses by name** (the owner, 2026-11-30): the `mantishouses` faction now carries a `houses` list, and its
+first entry is **the Resinmongers**, a new Izani merchant group whose major holding is Resinmonger Estates, the incense
+estate in Mantis's hinterland (`settlements/mantis/PLAN.md` section 6). Still one faction on the books: the list is names
+and holdings, read by nothing in the valley economy yet.
+
 **Its goods**, beyond what `CATCH_TUNE` already names: dates, figs, frankincense, resin, hides, brine shrimp, and the
 Bowl's own halite and gypsum. **Its calendar**: the pans in the cool months (as the Catch's), the monsoon in Mantis's
 pocket (1,553 mm), the floor unworkable at +47 °C in high summer.

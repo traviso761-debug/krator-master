@@ -3,7 +3,8 @@ extends SceneTree
 ##   & <godot> --headless --path godot --script res://tests/mantis_test.gd
 ## Stage M1: the data, the scene, the ground and its lake, the town's kit buildings of three kits, the wall and its wings,
 ## the gardens, the lake, the springs, the strand, the green pocket's trees (none on the town, the lake or a village
-## building), the incense village's buildings and groves, and the walker in the souq and in the village.
+## building), Resinmonger Estates' two settlements, its factor's house and weigh yard and its groves, and the walker in the
+## souq, on the estate village's green and on the upper hamlet's.
 ## Every check prints PASS or FAIL; any FAIL exits 1.
 
 const REQUIRED_FILES := ["res://data/mantis/ground.json", "res://data/mantis/near.bin", "res://data/mantis/mid.bin",
@@ -75,8 +76,13 @@ func _physics_process(_dt: float) -> bool:
 		var w: CharacterBody3D = scene.get("walker")
 		w.velocity = Vector3(0, -3.0, 0)
 		w.move_and_slide()
-		if _settle >= 40:
-			_check_walker_settled("on the village's green (its own heightmap: the mid grid's collision is set 0.35 m low)", 0.12)
+		if _settle == 40:
+			_check_walker_settled("on the estate village's green (its own heightmap: the mid grid's collision is set 0.35 m low)", 0.12)
+			var v2: Dictionary = ((scene.get("town") as RefCounted).get("laid") as Dictionary)["village"]
+			var g2: Dictionary = ((v2["parts"] as Array)[1] as Dictionary)["green"]
+			scene.call("_place_walker", float(g2["x"]), float(g2["z"]))
+		if _settle >= 80:
+			_check_walker_settled("on the upper hamlet's green", 0.12)
 			_finish()
 			return true
 	if frame == 4000:
@@ -242,7 +248,14 @@ func _check_flora() -> void:
 			var o3: Vector3 = (t_v as Transform3D).origin
 			if Vector2(o3.x - vx, o3.z - vz).length() < 230.0:
 				stones_in += 1
-	ok("no stone of the stone fields lies in the village (%d)" % stones_in, stones_in == 0)
+	var up: Dictionary = (v["parts"] as Array)[1]
+	var res3: Dictionary = d.call("_compute", Vector3(float(up["x"]), 0.0, float(up["z"])))
+	for arr_v: Variant in ((res3["stones"] as Dictionary)["xfs"] as Array):
+		for t_v: Variant in (arr_v as Array):
+			var o4: Vector3 = (t_v as Transform3D).origin
+			if Vector2(o4.x - float(up["x"]), o4.z - float(up["z"])).length() < 135.0:
+				stones_in += 1
+	ok("no stone of the stone fields lies in the estate village or the upper hamlet (%d)" % stones_in, stones_in == 0)
 	var ds: Dictionary = d.get("stats")
 	ok("the region's rocks are bound and the lake is kept clear of outcrops (%d outcrops)" % int(ds.get("outcrops", 0)), d.get("rocks") != null and _outcrops_in_lake(d, g, lvl) == 0)
 
@@ -272,8 +285,25 @@ func _check_village() -> void:
 		if absf(float(L["y"]) - gy) > 1.6:
 			off += 1
 	var d: float = Vector2(float(v["x"]) - 90.0, float(v["z"]) - 60.0).length()
-	ok("%s is drawn in the hinterland: %d buildings (%s) %.1f km from the souq, each set on its ground (%d off it)" % [str(v["name"]), n, str(kits), d / 1000.0, off],
-		n == int((v["census"] as Dictionary)["buildings"]) and n > 50 and int(kits.get("dasri", 0)) == n - 1 and int(kits.get("iziz-vernacular", 0)) == 1 and d > 5000.0 and off == 0)
+	ok("%s is drawn in the hinterland: %d buildings (%s) in %d settlements, %.1f km from the souq, each set on its ground (%d off it)" % [str(v["name"]), n, str(kits), (v["parts"] as Array).size(), d / 1000.0, off],
+		str(v["name"]) == "Resinmonger Estates" and n == int((v["census"] as Dictionary)["buildings"]) and n > 100 and int(kits.get("dasri", 0)) == n - 1 and int(kits.get("iziz-vernacular", 0)) == 1
+		and (v["parts"] as Array).size() == 2 and int((v["census"] as Dictionary)["people"]) >= 500 and int((v["census"] as Dictionary)["people"]) <= 700 and d > 5000.0 and off == 0)
+	# the factor's house is the one Vernacular piece; his weigh yard is drawn beside it
+	var fac: Dictionary = v["factor"]
+	var fl := {}
+	for L_v: Variant in (laid["lots"] as Array):
+		if str((L_v as Dictionary)["id"]) == str(fac["house"]):
+			fl = L_v
+	var apron: MeshInstance3D = scene.find_child("WeighYardApron", true, false)
+	var beam: MeshInstance3D = scene.find_child("WeighBeam", true, false)
+	var ws: Dictionary = (scene.get("works") as RefCounted).get("stats")
+	var yard_d := 1e9
+	if apron != null and apron.mesh != null and not fl.is_empty():
+		var aabb: AABB = apron.mesh.get_aabb()
+		yard_d = Vector2(aabb.get_center().x - float(fl["x"]), aabb.get_center().z - float(fl["z"])).length()
+	ok("the Resinmongers' factor's house (%s, the Vernacular's: a stand-in) and his weigh yard %.0f m from it, the weigh beam on it (a native stand-in)" % [str(fl.get("key", "?")), yard_d],
+		str(fl.get("kit", "")) == "iziz-vernacular" and str(fl.get("role", "")) == "factor" and yard_d < 40.0 and beam != null and beam.mesh != null and int(ws.get("weigh_yards", 0)) == 1
+		and int(ws.get("village_ground", 0)) == 2)
 	var bk: Dictionary = v["books"]
 	ok("the village's books came through the bake closed (residual %s; %d strings a year)" % [str(bk["residual"]), int(bk["trips"])], float(bk["residual"]) == 0.0 and int(bk["trips"]) > 50)
 

@@ -7,7 +7,7 @@
    Foci: `farming`, `ranch` and `salt` (the shared ones), and the row's own `incense`: a resin village, whose works are the
    sorting floors (shade loggias: the tears are cleaned and graded by hand in the shade), the resin stores, the carriers'
    compound and the well; its tappers work the groves round it as a farming village's hands work its fields (first used by
-   settlements/mantis, the village of Jruf al-Insans).
+   settlements/mantis: Resinmonger Estates).
    Opt-in (an ext/ fragment): the pages that pool core/hamlet's own fragments do not change. Listed after 20-hamlet-cultures.js.
    node core/hamlet/ext/test-hamlet-dasri.js */
 KHAMLET.CULTURES.dasri = {

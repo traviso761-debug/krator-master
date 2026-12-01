@@ -1,7 +1,8 @@
 // The loader shared by test-mn-town.js and bake_mantis.js (Esper's es-load.js pattern): core/rand, core/space, core/city and
 // core/hamlet (with the Dasri row, core/hamlet/ext/24-hamlet-dasri.js) in node, Mantis's baked ground (godot/data/mantis/near.bin,
 // bilinear; mid beyond), the three kits' boxes from kits/kits-manifest.json, the tune's village diet (core/region/data/bowl-tune.js),
-// and Mantis's records (src/40-mn-town.js, src/45-mn-incense.js).
+// the crops kit's records (kits/crops/src: frankincense and myrrh, read in place in a context of their own), and Mantis's
+// records (src/40-mn-town.js, src/45-mn-incense.js).
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','..');
@@ -29,10 +30,14 @@ for(const k of ['dasri','iziz-vernacular','yuni'])for(const [key,p] of Object.en
  DIMS[key]={w:p.w,d:p.d,h:p.h||8,fw:p.fw||p.w,fd:p.fd||p.d};KIT[key]=k;}
 const dims=(k,v)=>DIMS[k]?{key:k,v:v||0,w:DIMS[k].w,d:DIMS[k].d,h:DIMS[k].h,fw:DIMS[k].fw,fd:DIMS[k].fd}:null;
 const TUNE_PLACE=BOWL_TUNE.places.find(P=>P.id==='slw9dufqfs');
+/* kits/crops, read in place: its core and its records in their own context (its R() and tables are its own globals) */
+const CX={console,Math};CX.globalThis=CX;CX.window=CX;vm.createContext(CX);
+for(const f of ['10-crop-core.js','20-crop-records.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,'kits','crops','src',f),'utf8'),CX,{filename:f});
+const CROPS=CX.CROPS;
 const DIET=Object.assign({},BOWL_TUNE.diet.village,{cloth:BOWL_TUNE.diet.town.cloth});
 const town=o=>MN_TOWN.make(Object.assign({dims,ground,meta:META},o||{}));
-const incense=(T,o)=>MN_INCENSE.make(Object.assign({dims,ground,meta:META,town:T,diet:DIET},o||{}));
-module.exports={ROOT,META,ground,dims,DIMS,KIT,TUNE_PLACE,DIET,town,incense,make:o=>{const T=town(o);return {town:T,incense:incense(T,o)};}};
+const incense=(T,o)=>MN_INCENSE.make(Object.assign({dims,ground,meta:META,town:T,diet:DIET,crops:CROPS.BY_ID},o||{}));
+module.exports={ROOT,META,ground,dims,DIMS,KIT,TUNE_PLACE,DIET,CROPS,town,incense,make:o=>{const T=town(o);return {town:T,incense:incense(T,o)};}};
 if(require.main===module){const t0=Date.now(),X=module.exports.make(),T=X.town,V=X.incense;
  console.log('Mantis in '+(Date.now()-t0)+' ms: '+T.census.buildings+' buildings ('+T.dropped.length+' dropped), '+T.census.people+' people; '+T.ways.length+' ways, '+
   T.wall.length+' wall runs, '+T.fields.length+' plots, '+T.extras.length+' extras');

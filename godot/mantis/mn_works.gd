@@ -39,6 +39,7 @@ func build(p_town: RefCounted, p_ground: RefCounted, works_root: Node3D, water_r
 	_build_springs(water_root)
 	_build_strand(works_root)
 	_build_village_ground(works_root)
+	_build_weigh_yard(works_root)
 	for e_v: Variant in (laid.get("extras", []) as Array):
 		if str((e_v as Dictionary).get("kind", "")) == "shrimp-pond":
 			stats["ponds_recorded"] += 1
@@ -109,29 +110,82 @@ func _build_springs(water_root: Node3D) -> void:
 
 
 # ------------------------------------------------------------------------------------------------------------ the village's ground
-## The village stands on the mid grid (32 m cells), whose collision Esper's ground module sets 0.35 m under the drawn ground
-## so the near map is the one walked on where both cover. Out here there is no near map, so the village gets its own: the
-## drawn ground's heights on an 8 m lattice over 480 m round the green (the ground module's own heightmap body), exact.
+## The estate stands on the mid grid (32 m cells), whose collision Esper's ground module sets 0.35 m under the drawn ground
+## so the near map is the one walked on where both cover. Out here there is no near map, so each of the estate's settlements
+## gets its own: the drawn ground's heights on an 8 m lattice round its green (480 m round the village's, 1.6 pads round the
+## hamlet's; the ground module's own heightmap body), exact.
 func _build_village_ground(root: Node3D) -> void:
 	var v: Dictionary = laid.get("village", {})
-	if v.is_empty():
-		return
-	var cell := 8.0
-	var half := 480.0
-	var n := int(round(2.0 * half / cell)) + 1
-	var vx: float = float(v["x"])
-	var vz: float = float(v["z"])
-	var a := PackedFloat32Array()
-	a.resize(n * n)
-	for j in range(n):
-		for i in range(n):
-			a[j * n + i] = _gy(vx - half + i * cell, vz - half + j * cell)
-	var holder := Node3D.new()
-	holder.name = "VillageGround"
-	holder.position = Vector3(vx, 0.0, vz)
-	root.add_child(holder)
-	ground.call("_heightmap_body", holder, "VillageHeightMap", a, n, cell)
-	stats["village_ground"] = n * n
+	var k := 0
+	for p_v: Variant in (v.get("parts", []) as Array):
+		var pt: Dictionary = p_v
+		var cell := 8.0
+		var half: float = maxf(288.0, float(pt["r"]) * 1.6)
+		var n := int(round(2.0 * half / cell)) + 1
+		var vx: float = float(pt["x"])
+		var vz: float = float(pt["z"])
+		var a := PackedFloat32Array()
+		a.resize(n * n)
+		for j in range(n):
+			for i in range(n):
+				a[j * n + i] = _gy(vx - half + i * cell, vz - half + j * cell)
+		var holder := Node3D.new()
+		holder.name = "VillageGround_%d" % k
+		holder.position = Vector3(vx, 0.0, vz)
+		root.add_child(holder)
+		ground.call("_heightmap_body", holder, "VillageHeightMap", a, n, cell)
+		stats["village_ground"] = int(stats.get("village_ground", 0)) + 1
+		k += 1
+
+
+# ------------------------------------------------------------------------------------------------------------ the weigh yard
+## The Resinmongers' factor's weigh yard beside his house (a laid record, kind `weigh-yard`): a packed-earth apron laid on
+## the ground, and the weigh beam on its tripod with two pans. The beam is a STAND-IN, native timber (PROPS-NEEDED 48: the
+## steelyard, its weights, the sacks and the grading trays).
+func _build_weigh_yard(root: Node3D) -> void:
+	var earth: Material = town.call("lib_mat", "earth.floor.packed", 2.4, Vector3(1.06, 1.0, 0.92), 0.4)
+	var timber: Material = town.call("lib_mat", "wood.timber", 1.2, Vector3(1.1, 1.0, 0.86), 0.4)
+	var ab = EsperTown.MeshBuild.new()
+	var tb = EsperTown.MeshBuild.new()
+	for e_v: Variant in (laid.get("extras", []) as Array):
+		var e: Dictionary = e_v
+		if str(e.get("kind", "")) != "weigh-yard":
+			continue
+		var cx: float = float(e["x"])
+		var cz: float = float(e["z"])
+		var b := Basis(Vector3.UP, float(e.get("ry", 0.0)))
+		var w: float = float(e["w"])
+		var d: float = float(e["d"])
+		var nu := int(ceil(w / 3.0))
+		var nv := int(ceil(d / 3.0))
+		var P := func(u: float, v2: float) -> Vector3:
+			var q: Vector3 = Vector3(cx, 0, cz) + b * Vector3(u, 0, v2)
+			return Vector3(q.x, _gy(q.x, q.z) + 0.07, q.z)
+		for j in range(nv):
+			for i in range(nu):
+				var u0: float = -w * 0.5 + w * i / nu
+				var u1: float = -w * 0.5 + w * (i + 1) / nu
+				var v0: float = -d * 0.5 + d * j / nv
+				var v1: float = -d * 0.5 + d * (j + 1) / nv
+				ab.quad(P.call(u0, v0), P.call(u1, v0), P.call(u1, v1), P.call(u0, v1), Vector3.UP)
+		# the weigh beam: a tripod of three poles, the beam slung under its head, a pan hung from each arm
+		var g: float = _gy(cx, cz)
+		var head := Vector3(cx, g + 3.0, cz)
+		for k in range(3):
+			var a: float = TAU * k / 3.0 + 0.4
+			var foot := Vector3(cx + 1.25 * cos(a), _gy(cx + 1.25 * cos(a), cz + 1.25 * sin(a)), cz + 1.25 * sin(a))
+			var dir: Vector3 = (head - foot)
+			var up: Vector3 = dir.normalized()
+			var side: Vector3 = up.cross(Vector3.UP).normalized()
+			tb.box((foot + head) * 0.5, Vector3(0.05, dir.length() * 0.5 + 0.1, 0.05), Basis(side, up, side.cross(up)))
+		tb.box(head + Vector3(0, -0.55, 0), Vector3(1.25, 0.035, 0.035), b)
+		for sgn: float in [-1.0, 1.0]:
+			var arm: Vector3 = head + Vector3(0, -0.55, 0) + b * Vector3(sgn * 1.15, 0, 0)
+			tb.box(arm + Vector3(0, -0.5, 0), Vector3(0.012, 0.5, 0.012), b)
+			tb.box(arm + Vector3(0, -1.02, 0), Vector3(0.34, 0.02, 0.34), b)
+		stats["weigh_yards"] = int(stats.get("weigh_yards", 0)) + 1
+	town.call("_mi", root, "WeighYardApron", ab.mesh(earth), false)
+	town.call("_mi", root, "WeighBeam", tb.mesh(timber), true)
 
 
 # ------------------------------------------------------------------------------------------------------------ the strand

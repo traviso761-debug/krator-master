@@ -445,6 +445,13 @@ km²), dates and figs (2,300 t, ~4 km²) take very little; its 942 t of meat (~6
 stubble. Villages (`core/hamlet` `dasri`, with `IZV` houses where the Izani houses own the land) on the slopes NE and S
 of the town, kept off the lake shore. **Nothing in the ground forbids it.**
 
+**Resinmonger Estates** (the owner, 2026-11-30: *"name will be Resinmonger Estates, major holding of the resinmonger new
+izani merchant group. add a merchant factor and expand the pop to 500-700"*): the first of the ring's villages to be laid,
+7.8 km south-east of the souq on the frankincense slopes. 620 people in an estate village and an upper hamlet, held by
+**the Resinmongers**, a new Izani merchant group (`BOWL_TUNE.factions`, `mantishouses.houses`), under their factor; 22.8 t
+of frankincense and 4.0 t of myrrh a year down the factor's lane to the merchant quarter. `settlements/mantis/PLAN.md`
+section 6.
+
 ### On the simulation
 
 - **Places**: the lakeshore fish market (`trade` 05-10: the catch sells at dawn), the souq at the Caravan Gate, the

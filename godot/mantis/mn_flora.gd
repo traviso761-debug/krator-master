@@ -2,7 +2,7 @@ extends "res://esper/es_desert.gd"
 ## The green pocket round Mantis and the incense village's groves (settlements/mantis/PLAN.md sections 4 and 6). Esper's
 ## desert module (esper/es_desert.gd: the region's boulders, the stone fields, the exclusion grid, the worker-thread rings)
 ## with Mantis's own plants, every one the region's flora module's species, meshes and LOD buckets (krator/catch_bowl_flora.gd):
-##   THE GROVES     the village's trees are BAKED RECORDS (mantis-laid.json village.trees: one [x, z, size] a tree, seeded in
+##   THE GROVES     Resinmonger Estates' trees are BAKED RECORDS (mantis-laid.json village.trees: one [x, z, size] a tree, seeded in
 ##                  node from a hash of its parcel): frankincense, and myrrh (drawn with `desert_ironwood`: a stand-in, the
 ##                  flora has no Commiphora yet). Nothing here decides where a grove tree stands.
 ##   THE GARDENS    the fig plots of the walled gardens: six figs a plot on the plot's own lattice (the region's `mantis_fig`
@@ -29,8 +29,9 @@ var _vsite := Vector2.ZERO
 var _parcel := 160.0
 var _woods: Array = []
 var _zone := PackedVector2Array()
-var _lane := PackedVector2Array()   # the village's lane (ground.json tracks.village)
-var _lane_box := Rect2()
+var _sites: Array = []              # the estate's settlements: Vector3(x, z, the radius kept clear)
+var _lanes: Array = []              # the estate's lanes (ground.json tracks.village and tracks.estate_upper)
+var _lane_boxes: Array = []
 var counts := {"grove_trees": 0, "garden_figs": 0}
 
 
@@ -42,13 +43,16 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> void:
 	laid = (p_scene.get("town") as RefCounted).get("laid")
 	var gm: Dictionary = p_ground.get("meta")
 	lake_level = float((gm.get("lake", {}) as Dictionary).get("level_m", -1e9))
-	for q_v: Variant in ((gm.get("tracks", {}) as Dictionary).get("village", []) as Array):
-		_lane.append(Vector2(float((q_v as Array)[0]), float((q_v as Array)[1])))
-	if _lane.size() > 0:
-		_lane_box = Rect2(_lane[0], Vector2.ZERO)
-		for q: Vector2 in _lane:
-			_lane_box = _lane_box.expand(q)
-		_lane_box = _lane_box.grow(8.0)
+	for tk: String in ["village", "estate_upper"]:
+		var ln := PackedVector2Array()
+		for q_v: Variant in ((gm.get("tracks", {}) as Dictionary).get(tk, []) as Array):
+			ln.append(Vector2(float((q_v as Array)[0]), float((q_v as Array)[1])))
+		if ln.size() > 1:
+			var bx := Rect2(ln[0], Vector2.ZERO)
+			for q: Vector2 in ln:
+				bx = bx.expand(q)
+			_lanes.append(ln)
+			_lane_boxes.append(bx.grow(8.0))
 	_index_records()
 	super.setup(p_scene, p_ground, p_cam)
 	# this node sorts its own trees by distance (lv2 within 290 m, lv1 beyond), so the buckets' own ranges are not needed:
@@ -67,21 +71,24 @@ func _build_exclusion() -> void:
 	_mark_rect(Rect2(-EX_HALF, -EX_HALF, 2.0 * EX_HALF, 2.0 * EX_HALF), func(x: float, z: float) -> bool: return height_at(x, z) < lake_level + 0.6)
 
 
-## the base class's exclusion (the town, its plots and roads, 1.3 km round the datum), and out in the hinterland the village
-## itself (235 m round its green: the groves begin beyond) and its lane: no stone, scrub or tree on either
+## the base class's exclusion (the town, its plots and roads, 1.3 km round the datum), and out in the hinterland the estate's
+## settlements themselves (0.78 of each one's pad: 234 m round the village's green, 140 m round the hamlet's; the groves begin
+## beyond) and their lanes: no stone, scrub or tree on any of them
 func _ex_at(x: float, z: float) -> bool:
 	if super._ex_at(x, z):
 		return true
-	if _vsite == Vector2.ZERO:
-		return false
-	if (x - _vsite.x) * (x - _vsite.x) + (z - _vsite.y) * (z - _vsite.y) < 235.0 * 235.0:
-		return true
-	if x < _lane_box.position.x or z < _lane_box.position.y or x > _lane_box.end.x or z > _lane_box.end.y:
-		return false
-	var q := Vector2(x, z)
-	for i in range(_lane.size() - 1):
-		if Geometry2D.get_closest_point_to_segment(q, _lane[i], _lane[i + 1]).distance_to(q) < 7.0:
+	for s: Vector3 in _sites:
+		if (x - s.x) * (x - s.x) + (z - s.y) * (z - s.y) < s.z * s.z:
 			return true
+	var q := Vector2(x, z)
+	for k in range(_lanes.size()):
+		var bx: Rect2 = _lane_boxes[k]
+		if x < bx.position.x or z < bx.position.y or x > bx.end.x or z > bx.end.y:
+			continue
+		var ln: PackedVector2Array = _lanes[k]
+		for i in range(ln.size() - 1):
+			if Geometry2D.get_closest_point_to_segment(q, ln[i], ln[i + 1]).distance_to(q) < 7.0:
+				return true
 	return false
 
 
@@ -100,6 +107,9 @@ func _index_records() -> void:
 	var v: Dictionary = laid.get("village", {})
 	if not v.is_empty():
 		_vsite = Vector2(float(v["x"]), float(v["z"]))
+		for p_v: Variant in (v.get("parts", []) as Array):
+			var pt: Dictionary = p_v
+			_sites.append(Vector3(float(pt["x"]), float(pt["z"]), float(pt["r"]) * 0.78))
 		for g_v: Variant in (v.get("groves", []) as Array):
 			var g: Dictionary = g_v
 			_parcel = float(g["w"])

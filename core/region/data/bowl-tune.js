@@ -130,7 +130,12 @@ T.ruled=[{ref:'(a)',id:'skz25tuq0w',was:10000,now:10000,ring:6000,
   owner:'"mantis should be a lot bigger than 300, maybe 15000 + hinterlands"'}];
 T.factions=[{id:'jabal',name:'The Jabal Sheikhdom (the Dasri\'s Bowl capital)'},
  {id:'train',name:'The Train of Jabal (the Dasri\'s salt caravan company: Solta\'s pans and the Catch\'s)'},
- {id:'mantishouses',name:'The Izani merchant houses of Mantis (frankincense, resin and the lake\'s take)'},
+ {id:'mantishouses',name:'The Izani merchant houses of Mantis (frankincense, resin and the lake\'s take)',
+  /* the houses by name (a list on the faction: still one faction on the books). THE RESINMONGERS are a NEW Izani merchant
+     group (the owner, 2026-11-30: "Resinmonger Estates, major holding of the resinmonger new izani merchant group"); their
+     estate and its factor are settlements/mantis's (PLAN.md section 6: `mn.estates`, `lane.mn.estates`). The English name
+     is for records and the HUD; `izani` is tools/names/izani.py's from "resin mongers" */
+  houses:[{id:'resinmongers',name:'The Resinmongers',izani:'Rrezinmoñgarz',founded:'new',holds:['mn.estates'],seat:'slw9dufqfs'}]},
  {id:'iziz',name:'The Empire of Iziz (Arcbeam, Parabola and Esper)'}];
 /* the Train sells salt to all comers and holds both works, which the Izani houses -- who once had Solta's salt --
    resent (the owner, 2026-11-16: "Solta too"); everyone else friendly */

@@ -32,7 +32,7 @@ var MN_TOWN=(function(){
    out.push([CENTRE[0]+RX*w*Math.cos(a),CENTRE[1]+rz*w*Math.sin(a)]);}return out;})();
  /* the gates: where the avenues cross the wall (angle from the centre, x east, z south); `port` is the road port the sim reads */
  const GATES=[{id:'mn.gate.caravan',name:'the Caravan Gate',ang:-0.16,to:'caravan',role:'serai',port:{bearing:90,trade:['trade.jabal.mantis']}},
-  {id:'mn.gate.izani',name:'the Izani Gate',ang:0.82,to:'izani',role:'houses',port:{bearing:166,trade:['lane.mn.jruf']}},
+  {id:'mn.gate.izani',name:'the Izani Gate',ang:0.82,to:'izani',role:'houses',port:{bearing:166,trade:['lane.mn.estates']}},
   {id:'mn.gate.north',name:'the Shrimp Gate',ang:-1.42,to:'north',role:'fields'}];
  /* the wall is left open where it faces the lake: within this of due west of the centre */
  const OPEN=.58;
@@ -221,9 +221,14 @@ var MN_TOWN=(function(){
    ds_jabal_hammam_cistern:'cistern',ds_jabal_call_tower:'call-tower',civic_bell_tower:'bell',civic_bathhouse:'baths',ds_jabal_weaver_dyer:'cloth',
    trade_smithy:'repairs',ds_jabal_salt_warehouse:'salt-store',vern_watch_house:'watch'};
   for(const L of lots){const r=ROLE[L.key];if(r&&(L.civic||r==='cloth'||r==='repairs'))L.role=r;}
-  /* the houses' seats: the three rich houses the civic list placed are the three Izani houses' (names: tools/names/izani.py houses) */
-  const HOUSES=['Goldanda','Saltroda','Istberar'];
-  lots.filter(L=>L.civic&&(L.key==='vern_house_rich_a'||L.key==='vern_house_rich_b')).forEach((L,i)=>{L.role='house-seat';L.house=HOUSES[i%HOUSES.length];});
+  /* the houses' seats: the three rich houses the civic list placed are the three Izani houses'. The first is the Resinmongers',
+     the NEW Izani merchant group whose major holding is Resinmonger Estates (the owner, 2026-11-30; BOWL_TUNE.factions
+     mantishouses.houses); the other two names are tools/names/izani.py's */
+  const HOUSES=['Resinmongers','Saltroda','Istberar'];
+  /* the Resinmongers' is the seat in the merchant quarter nearest the Izani Gate, where their factor's lane comes in */
+  lots.filter(L=>L.civic&&(L.key==='vern_house_rich_a'||L.key==='vern_house_rich_b'))
+   .sort((a,b)=>(a.district==='izani'?0:1)-(b.district==='izani'?0:1)||hypot(a.x-gI.x,a.z-gI.z)-hypot(b.x-gI.x,b.z-gI.z)||(a.id<b.id?-1:1))
+   .forEach((L,i)=>{L.role='house-seat';L.house=HOUSES[i%HOUSES.length];});
   /* the wall: the zone's ring in runs, none where it faces the lake; from each end of the gap a wing runs due west down to the
      water (ground.json lake.shore_x), so the lake is the wall there */
   const wall=[];
