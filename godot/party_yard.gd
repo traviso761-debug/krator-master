@@ -20,6 +20,8 @@ const KItems := preload("res://krator/items/kitems.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const SpawnPanel := preload("res://krator/party/spawn_panel.gd")
+const KPartyLaw := preload("res://krator/party/kparty_law.gd")
+const KCrime := preload("res://krator/crime.gd")
 const TRADE := "res://data/props/trade/"
 const SISTERS := ["pc_kira", "pc_kiri"]
 const YARD := 22.0                         # half the yard, metres
@@ -36,6 +38,7 @@ var fp_yaw := 0.0
 var fp_pitch := 0.0
 var ids: Dictionary = {}                   # a name for each thing the demos and the test ask for
 var _orbiting := false
+var law: Node                              # whose things are, the fallen as bodies to search, and what comes of taking (kparty_law.gd)
 var spawn_ui: CanvasLayer                  # bring someone into the yard: who, what they hold, their state, their stance
 var spawned: Array = []
 var _press_at := Vector2(-1.0, -1.0)       # where the left button went down (x < 0: it is up)
@@ -83,6 +86,15 @@ func _ready() -> void:
 	add_child(combat)
 	combat.call("setup", party, DisplayServer.get_name() != "headless")
 	combat.connect("said", func(text: String): hud.call("say", text))
+	# the law of the yard: the isle demo's crime and punishment, the guard's reach the yard's own size
+	law = KPartyLaw.new()
+	law.name = "Law"
+	add_child(law)
+	law.call("setup", party, combat, KCrime.new(20261201, {"arrest": {"reach": 40.0}}))
+	law.connect("said", func(text: String): hud.call("say", text))
+	for key: String in ["strongbox", "keepers_sword"]:
+		if ids.has(key):
+			law.call("own", str(ids[key]), "jimjam")
 	# the crosshair of the one walked by hand: a small open cross, dark-edged so it reads on anything
 	_cross = Control.new()
 	_cross.name = "Crosshair"
@@ -254,6 +266,14 @@ func _stock() -> void:
 	for tid: String in ["hammer", "saw", "smith_tongs", "sickle", "hoe"]:
 		if KItems.has_item(tid):
 			tools.call("add", tid, 1)
+	# the Jimjam keeper's own, by the east wall: a strongbox and a sword laid by it (taking them is theft: the law's)
+	ids["strongbox"] = _load("guild_tool_chest", "The keeper's strongbox", "hardwood", 0.25, Vector3(10.5, 0.0, 7.0), -1.1, 12)
+	var strong: RefCounted = (party.get("things") as Dictionary)[ids["strongbox"]]["inv"]
+	for row3: Array in [["lantern", 1], ["cup", 3], ["bread", 2], ["hammer", 1]]:
+		if KItems.has_item(str(row3[0])):
+			strong.call("add", str(row3[0]), int(row3[1]))
+	if KItems.has_item("sword"):
+		ids["keepers_sword"] = party.call("add_item", "sword", 1, Vector3(9.4, 0.0, 8.3), 1.9)
 	# loads: what one can lift, what takes both, what the two of them cannot shift
 	ids["crate"] = _load("container_slatted_crate", "Slatted crate", "wood", 0.35, Vector3(-7.0, 0.0, -2.0), 0.2)
 	ids["barrel"] = _load("container_banded_barrel", "Full barrel", "water", 0.70, Vector3(-4.0, 0.0, -4.5))
@@ -350,6 +370,9 @@ func spawn(spec: Dictionary, at: Vector3) -> Node3D:
 		if m != null:
 			m.set_meta("skill", skill)
 	if m != null:
+		m.set_meta("faction", people)
+		if bool(spec.get("guard", false)):
+			m.set_meta("guard", true)
 		spawned.append(m)
 		hud.call("say", "%s comes in: %s" % [str(m.get("who")), {"player": "one of yours", "ally": "allied", "neutral": "neutral", "hostile": "hostile"}.get(stance, stance)])
 	return m
@@ -406,7 +429,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 		else:
 			var r := _ray(mm.position)
 			var on_foe := str(combat.call("hover", r[0], r[1]))
-			hud.call("set_hover", on_foe if on_foe != "" else str(party.call("hover", r[0], r[1])), mm.position)
+			var tip := on_foe
+			if on_foe != "":
+				var note_p := str(law.call("person_note", combat.call("foe_at", r[0], r[1])))
+				tip += ("\n" + note_p) if note_p != "" else ""
+			else:
+				tip = str(party.call("hover", r[0], r[1]))
+				var note_t := str(law.call("thing_note", str(party.get("hover_id")))) if str(party.get("hover_id")) != "" else ""
+				tip += ("\n" + note_t) if note_t != "" and tip != "" else ""
+			hud.call("set_hover", tip, mm.position)
 		return
 	var mb := ev as InputEventMouseButton
 	if mb != null:
@@ -545,6 +576,7 @@ func _process(dt: float) -> void:
 	if not (combat.get("director") as KCombatDirector).tactical_paused:
 		party.call("step", dt, vel)
 		combat.call("step", dt)
+		law.call("step", dt)
 	_cross.visible = bool(party.get("first_person"))
 	_place_cam(1.0 - exp(-dt * 6.0))
 	if _demo != "" or _shot != "":
@@ -636,6 +668,44 @@ func _run_demo(dt: float) -> void:
 				cam_pitch = -0.55
 				focus = Vector3(0.0, 0.0, -1.5)
 				_shot_at = _t + 2.4
+		"loot":
+			# a raider falls; one of his own looks on while Kira searches the body and takes his axe
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn({"people": "fellgangs", "sex": "male", "hold": {"R": "msh_dalab_axe"}, "skill": 0.4, "status": ["badly_wounded", "bleeding"], "stance": "hostile"}, Vector3(0.8, 0.0, -2.2))
+				var on: Node3D = spawn({"people": "fellgangs", "sex": "male", "hold": {"R": "msh_dalab_axe"}, "skill": 0.6, "status": [], "stance": "neutral"}, Vector3(-3.6, 0.0, -6.5))
+				cam_dist = 9.5
+				cam_yaw = 0.5
+				cam_pitch = -0.5
+				focus = Vector3(0.0, 0.0, -2.5)
+				set_meta("demo_onlooker", on)
+			if _step == 1 and (not (law.get("bodies") as Dictionary).is_empty() or _t > 45.0):
+				_step = 2
+				_t = 0.0
+			if _step == 2 and _t > 2.2:
+				_step = 3
+				var bodies_d: Dictionary = law.get("bodies")
+				if bodies_d.is_empty():
+					print("party_yard: the raider never fell")
+					get_tree().quit(1)
+					return
+				var bid := str(bodies_d.values()[0])
+				var bt: Dictionary = (party.get("things") as Dictionary)[bid]
+				var onl := get_meta("demo_onlooker") as Node3D
+				var at_b: Vector3 = bt["pos"]
+				onl.set("yaw", atan2(at_b.x - onl.global_position.x, at_b.z - onl.global_position.z))
+				kira.call("place", at_b + Vector3(0.9, 0.0, 0.3), -1.9)
+				bt["opened_by"] = kira
+				party.emit_signal("store_opened", bt, kira)
+				var binv: RefCounted = bt["inv"]
+				for i_b in range((binv.get("body") as Array).size()):
+					var e_b: Variant = (binv.get("body") as Array)[i_b]
+					if e_b is Dictionary and str(e_b["id"]) == "msh_dalab_axe":
+						var got_b: Dictionary = binv.call("take_at", "body", i_b)
+						(kira.get("inv") as RefCounted).call("add", str(got_b["id"]), int(got_b["n"]))
+						break
+				focus = at_b
+				_shot_at = _t + 1.2
 		"fight":
 			if _step == 0 and _t > 0.5:
 				_step = 1

@@ -140,9 +140,14 @@ func _process(dt: float) -> bool:
 			var le: Dictionary = npcs[int(s_v)]
 			var lsk := (le["fig"] as KCharFigure).skeleton
 			var hy := (lsk.global_transform * lsk.get_bone_global_pose(lsk.find_bone("Head")).origin).y - (le["actor"] as Node3D).global_position.y
-			heads.append("%.1f" % hy)
 			if hy > 0.75:
 				high += 1
+				# (what it is doing instead of lying: its clip, the clip it returns to, how far through)
+				var lf := le["fig"] as KCharFigure
+				heads.append("%.1f [%s -> %s, %.2f of %.2f s%s]" % [hy, lf._clip, lf.looping, lf.player.current_animation_position if lf.player.current_animation != "" else -1.0,
+					lf.player.current_animation_length if lf.player.current_animation != "" else -1.0, ", playing" if lf.player.is_playing() else ""])
+			else:
+				heads.append("%.1f" % hy)
 		ok("the fallen lie on the ground (no head higher than a knee), and are in sight", high == 0 and not lying.is_empty(), "heads at %s m" % ", ".join(heads))
 		var down: Dictionary = raid.get("down", {})
 		var still := 0

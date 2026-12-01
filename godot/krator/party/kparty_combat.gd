@@ -568,7 +568,7 @@ func hover(o: Vector3, d: Vector3) -> String:
 		return ""
 	var f: Dictionary = by_member[foe]
 	if (f["ai"] as KCombatAI).out:
-		return "%s  ·  down" % str(foe.get("who"))
+		return ""                                   # (one who lies is the party's to look at: a body to search)
 	var sel: Array = party.get("selected")
 	var st := stance_of(foe)
 	var can_attack := not sel.is_empty() and st != "ally"
@@ -578,7 +578,7 @@ func hover(o: Vector3, d: Vector3) -> String:
 ## a mouse button on the world: true if it was on a foe (a right click sends the selected at it)
 func click(o: Vector3, d: Vector3, right: bool, _shift: bool = false) -> bool:
 	var foe := foe_at(o, d)
-	if foe == null:
+	if foe == null or (by_member[foe]["ai"] as KCombatAI).out:
 		return false
 	if right and order_attack(party.get("selected") as Array, foe) > 0:
 		said.emit("Attack %s" % str(foe.get("who")))
@@ -619,6 +619,8 @@ func step(dt: float) -> void:
 		var ai3 := f3["ai"] as KCombatAI
 		if not ai3.out and (f3["stats"] as KCombatStats).is_incapacitated():
 			_down(f3, {}, "")                    # (bled out)
+		elif ai3.out and float(f3["down_t"]) > 0.0 and (f3["brain"] as KCombatBrain).state != KCombatBrain.State.DOWNED:
+			_pin_down(f3)
 		elif ai3.out and float(f3["down_t"]) > 0.0:
 			f3["down_t"] = float(f3["down_t"]) - dt
 			if float(f3["down_t"]) <= 0.0:
@@ -697,7 +699,10 @@ func _pose(m: Node3D, vel: Vector3, _dt: float) -> bool:
 func _on_contact(ex: Dictionary, report: Dictionary) -> void:
 	exchanges += 1
 	var f: Dictionary = by_brain.get(ex.get("defender"), {})
-	if f.is_empty() or (f["ai"] as KCombatAI).out:
+	if f.is_empty():
+		return
+	if (f["ai"] as KCombatAI).out:
+		_pin_down(f)                              # (a blow that was already on him when he fell: he stays down)
 		return
 	# one who stood aside and is struck turns on the striker's side
 	var by_f: Dictionary = by_brain.get(ex.get("attacker"), {})
@@ -710,6 +715,21 @@ func _on_contact(ex: Dictionary, report: Dictionary) -> void:
 		if report.get("limb_report") is Dictionary:
 			limb = str((report["limb_report"] as Dictionary).get("limb", ""))
 		_down(f, by_brain.get(ex.get("attacker"), {}), limb)
+
+
+## one who is out and has been put on his feet by something (a stagger from a blow that had already landed, which ends in
+## the guard) is laid down again as he fell: the end of his fall, not the fall again
+func _pin_down(f: Dictionary) -> void:
+	var br := f["brain"] as KCombatBrain
+	if br.state == KCombatBrain.State.DOWNED and br.state_duration > 1e8:
+		return
+	br._disable_all_hitboxes()
+	br.active_attack_link = {}
+	br.enter_downed("knock_down", "ual_get_up", 1e9, 0.65)
+	var fig := (f["member"] as Node3D).get("fig") as KCharFigure
+	if fig != null and fig._clip != "" and fig.player.has_animation(fig._clip):
+		fig.looping = fig._clip
+		fig.player.seek(fig.player.get_animation(fig._clip).length, true)
 
 
 ## a fighter is out of it: it falls and lies, and what was aimed at it is called off
@@ -735,6 +755,8 @@ func _down(f: Dictionary, by: Dictionary, zone: String) -> void:
 				atk.active_attack_link = {}
 				atk._return_to_idle_or_buffer()
 			ex["done"] = true
+		elif ex["defender"] == br:
+			ex["done"] = true                    # (one that has landed has no more to do to him: its later hits would stand him up)
 		elif ex["attacker"] == br and not bool(ex["contacted"]):
 			ex["done"] = true
 	br._disable_all_hitboxes()

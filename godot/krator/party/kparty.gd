@@ -32,6 +32,7 @@ signal selection_changed()
 signal message(text: String)
 signal store_opened(thing: Dictionary, member: Node3D)
 signal thing_changed(id: String)
+signal picked(member: Node3D, thing: Dictionary, n: int)     # an item taken up off the ground (the thing as it was)
 
 var ground_y: Callable = func(_x: float, _z: float) -> float: return 0.0
 var path_fn: Callable = Callable()          # (from: Vector3, to: Vector3) -> Array[Vector3]; none: a straight line
@@ -315,6 +316,16 @@ func add_store(node: Node3D, at: Vector3, label: String, places: int, tare_kg: f
 	return id
 
 
+## the body of one who fell, as a thing opened where it lies (its node is its keeper's and is not moved, nor carried):
+## `inv` is what is on it
+func add_body(m: Node3D, label: String, inv: KInventory) -> String:
+	var id := _new_id("body")
+	var at: Vector3 = m.call("feet")
+	things[id] = {"id": id, "kind": "store", "node": null, "pos": Vector3(at.x, float(ground_y.call(at.x, at.z)), at.z), "yaw": 0.0, "h": 0.3, "r": 0.75, "half": Vector3(0.9, 0.3, 0.4),
+		"label": label, "mass_kg": 75.0, "tare_kg": 75.0, "inv": inv, "carried": false, "body_of": m, "fixed": true}
+	return id
+
+
 ## a cart: its bed is a store, and it is pulled on its wheels (krator/wheeled.gd) by whoever is strong enough for it
 ## and what is in it. drawbar_m: from the puller's hands to the axle. rig: KWheeled.rig_of(node), for its wheels.
 func add_cart(node: Node3D, at: Vector3, label: String, places: int, tare_kg: float, drawbar_m: float, wheel_radius: float, rig: Dictionary = {}, yaw: float = 0.0, half: Vector3 = Vector3(0.7, 0.6, 1.3)) -> String:
@@ -474,6 +485,9 @@ func interaction_text(id: String, who: Array = []) -> String:
 		"store", "haul":
 			var mass := thing_mass(t)
 			var lines := PackedStringArray()
+			if bool(t.get("fixed", false)):
+				var inv_f := t["inv"] as RefCounted
+				return "Search %s  ·  %d things" % [str(t["label"]), inv_f.body.size() - int(inv_f.call("free_places", "body"))]
 			if str(t["kind"]) == "store":
 				lines.append("Open %s  ·  %d things, %.0f kg" % [str(t["label"]), (t["inv"] as RefCounted).body.size() - int((t["inv"] as RefCounted).call("free_places", "body")), mass])
 			if bool(t.get("carried", false)):
@@ -589,6 +603,8 @@ func order_interact(id: String, who: Array = [], haul: bool = false) -> Dictiona
 	var kind := str(t["kind"])
 	if bool(t.get("carried", false)):
 		return put_down(id)
+	if haul and bool(t.get("fixed", false)):
+		haul = false                              # (what is not carried is opened: the fallen lie where they fell)
 	if kind == "cart" and haul:
 		# one puller between the shafts, if she is strong enough for it and its load
 		var pm: Node3D = who[0]
@@ -723,6 +739,7 @@ func _on_arrived(m: Node3D, then: Dictionary) -> void:
 			var left: int = inv.call("add", str(t["item_id"]), int(t["n"]))
 			var got := int(t["n"]) - left
 			if got > 0:
+				picked.emit(m, t.duplicate(), got)
 				m.call("play_once", "pick_up", 1.1)
 				message.emit("%s picks up %s%s (%s kg)." % [str(m.get("who")), str(t["label"]), (" × %d" % got) if got > 1 else "", KItems._kg_text(KItems.kg(str(t["item_id"])) * float(got))])
 			if left <= 0:
@@ -732,6 +749,7 @@ func _on_arrived(m: Node3D, then: Dictionary) -> void:
 				message.emit("%s has no place for %s." % [str(m.get("who")), ("%d more of them" % left) if got > 0 else str(t["label"])])
 		"open":
 			m.set("activity", "At %s" % str(t["label"]))
+			t["opened_by"] = m
 			store_opened.emit(t, m)
 		"shafts":
 			var hs := _haul_of(m)
