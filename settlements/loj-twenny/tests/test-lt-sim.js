@@ -72,6 +72,9 @@ ok('the Big Meeting sat on day ' + (Mt ? Mt.day + ' at ' + Mt.hour + ':00, ' + M
 /* the walkers: the Fixers' patrol and the porters fired; the routes held; poses on the hold's levels */
 const evs = S.LOG.filter(e => e.kind === 'event').length, fails = S.routeFail.length;
 ok('the Fixers\' patrol and the Travellers\' porters walked (' + evs + ' firings), ' + fails + ' routes failed', evs >= 4 && fails === 0, false);
+/* every leg of every event found its place (an event's leg with no place offering it is a problem the page's sim check reads) */
+ok('every event leg found a place (problems after three days: ' + (LTS.problems.slice(0, 2).join(' | ') || 'none') + ')', LTS.problems.length === 0,
+  S.placesFor('PATROL', null, null, { near: [0, 0], kinds: ['nowhere'], ignoreSlots: true }).length > 0);
 /* NEEDS AND MOOD (core/simulation's needs, items, the economy's rules, unrest; LTS.NEEDS ...) */
 const hold = S.all('actor').filter(a => !a.driven && S.settlementOf(a) === LTS.S), MR = LTS.moodReport();
 ok('every one of the ' + hold.length + ' has meters (' + S.NEED.list.join(', ') + '), a trait and a class (' + [...new Set(hold.map(a => a.cls))].sort().join(', ') + ')',

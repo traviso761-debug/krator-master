@@ -352,12 +352,12 @@
     "kits/tungang/tex/wood.albedo.webp": "af92ec5a90da3fb61efe4e041c3232dd7c10ae1e5484b016fc079799a2750966",
     "kits/tungang/tex/wood.normal.webp": "795ef401ec856aa70ef2659626f11e433e6bf0e39a3a4c2b4e21d7366950005b",
     "kits/tungang/tex/wood.rough.webp": "a0aaf35beedc4ad83f8ab4cd611e6a65ebd332b1fcfab7c33f2ad886bd0a7e17",
-    "kits/tungang/tungang_bundle.py": "37355f0239e67135ecfa12580f3abc52859b34993be720cc7152127b7acaa382",
+    "kits/tungang/tungang_bundle.py": "b8138a66e854c868c671f3c68fee992694688085883560dfa8cc1ca1c37f65dd",
     "settlements/loj-twenny/PORT.md": "97226f3927accf47f6ec980bd40643a49c7fb13d21943f062f683c1d98bb2a0e",
     "settlements/loj-twenny/build.py": "5a492c3517f1d7f0fd1896af92c9573f791ceae6ea081d40a80a6197054f046f",
     "settlements/loj-twenny/src/00-head.html": "cdfb923480c49219a95ee38d24e2c88448d1a2f92835f0708e8b31c0ebf8d49f",
     "settlements/loj-twenny/src/20-lt-plan.js": "5d5d5191f80b8b2e3796bfe73842a90640120e448c1a4a31687dd5e44e594ded",
-    "settlements/loj-twenny/src/40-lt-sim.js": "265026a0b0482aa09cd4d457bf7dfd108bfb36a5f146e84ec7d60670a5004b0d",
+    "settlements/loj-twenny/src/40-lt-sim.js": "c4a5d69053c0c8dd6cdb30059ab8fab876b9a90e2c686f67b97388f28b3c4edc",
     "settlements/loj-twenny/src/42-lt-ride.js": "ae9dcdb04ba852a616688785f3bff64019428694067a579b17c50073a923ced5",
     "settlements/loj-twenny/src/50-lt-cavern.js": "e97a21c23b3587404312954e1e61bc1715c0b38156c1d8a85f173ecf9fa1eda7",
     "settlements/loj-twenny/src/60-lt-scene.js": "cb348c1251819546ebd71f9c59edd84be98d6084cc9a607bf0949ca4da648d92",
@@ -371,7 +371,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/simulation": "db371226be302cf4d090cd21a81ec90d0f368a65dd19b5e7acb32ba20b596443",
@@ -383,10 +383,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "d71f7f5a41f9db328421244ead0ece782227e134bcff5f84d27087ab833c0ca3"
+    "settlements/loj-twenny/dist/loj-twenny.html": "26a211cac08faffcf82f0b819969fa76f346182c139e33a47978a56642b2caf2"
    },
    "outputs_raw": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "d71f7f5a41f9db328421244ead0ece782227e134bcff5f84d27087ab833c0ca3"
+    "settlements/loj-twenny/dist/loj-twenny.html": "26a211cac08faffcf82f0b819969fa76f346182c139e33a47978a56642b2caf2"
    }
   }
  }

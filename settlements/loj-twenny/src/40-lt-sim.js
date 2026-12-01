@@ -79,8 +79,8 @@ const LTS={inited:false,problems:[],turns:[],meetings:[],stewards:[],hands:0,S:'
 /* what each def offers: [kind, {ACT: slots}, opts]. A home's beds by its state (worn half, abandoned none) */
 LTS.KINDS={'tg-set':['home',{SLEEP:6,EAT:6,REST:6}],'tg-cut':['home_poor',{SLEEP:2,EAT:2,REST:2}],'tg-carriage-house':['home_rich',{SLEEP:8,EAT:8,REST:8}],
  'tg-loj-hall':['hall',{MEET:240,RULE:4,SOCIALIZE:40}],'tg-signal-box':['office',{RULE:4,WORK:2}],'tg-dark-beds':['beds',{WORK:12}],
- 'tg-cistern':['cistern',{FETCH_WATER:12,WORK:2}],'tg-bath':['bath',{BATHE:24}],'tg-fan-house':['fans',{WORK:3}],
- 'tg-doors':['post',{GUARD:4}],'tg-night-mouth':['post',{GUARD:2}],'tg-last-stop':['last',{MOURN:20}]};
+ 'tg-cistern':['cistern',{FETCH_WATER:12,WORK:2}],'tg-bath':['bath',{BATHE:24}],'tg-fan-house':['fans',{WORK:3,PATROL:3}],
+ 'tg-doors':['post',{GUARD:4,PATROL:3}],'tg-night-mouth':['post',{GUARD:2,PATROL:3}],'tg-last-stop':['last',{MOURN:20}]};
 LTS.ACTS=['HAUL','SLEEP','EAT','REST','WORK','SOCIALIZE','BUY','TRADE','MEET','RULE','GUARD','PATROL','BATHE','MOURN','FETCH_WATER','PLAY','DELIVER','IDLE'];
 /* the three turns of a worker: work at `w`, eat, then "on the Line" (the platform, the bath, the hall), then sleep */
 LTS.turnScheds=function(w){const sh=(h0,spans)=>spans.map(([h,a])=>[(h+h0)%24,a]).sort((p,q)=>p[0]-q[0]);
