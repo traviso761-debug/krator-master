@@ -4146,7 +4146,14 @@ func _leg_caps() -> void:
 			var ea: Vector4 = A[q[0]]
 			var eb: Vector4 = Bv[q[0]]
 			var ep := Vector3(ea.x, ea.y, ea.z).lerp(Vector3(eb.x, eb.y, eb.z), q[1])
-			E.append(Vector4(ep.x, ep.y, ep.z, (lerpf(ea.w, R[q[0]], q[1]) if ea.w > 0.0 else 0.0) * hull_up))
+			# a point of a leg raised to the hips' height or over them (a high kick) tents nothing: the hull sets how far out
+			# the cloth below the hips must reach at the point's bearing, so a foot at head height 1.3 m ahead held a whole
+			# robe out level as a table under the leg. The point is drawn in to the body's axis as it nears the hips'
+			# height, and left out above it; a stride's knee, a third of the way down and lower, is as it was
+			var e_keep := 1.0 - smoothstep(hip.y - 0.32 * rest_hip_y, hip.y - 0.08 * rest_hip_y, ep.y)
+			ep.x = hip.x + (ep.x - hip.x) * e_keep
+			ep.z = hip.z + (ep.z - hip.z) * e_keep
+			E.append(Vector4(ep.x, ep.y, ep.z, (lerpf(ea.w, R[q[0]], q[1]) if ea.w > 0.0 and e_keep > 0.03 else 0.0) * hull_up))
 	# what hangs a piece with no chains straight below the pelvis (kcTl, legCaps in 50-figure.js): the hips' whole turn from their
 	# rest undone, then turned the way the feet face (from a vector it read posture as a tilt, or missed a wide stance's roll)
 	var f0 := _foot_face(true)

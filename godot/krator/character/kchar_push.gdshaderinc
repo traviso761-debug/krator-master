@@ -145,6 +145,10 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 					if (es.w <= 0.0) {
 						continue;
 					}
+					// (a midpoint of a pair one of whose points is left out, a leg raised past the hips, is left out too)
+					if (i >= 12 && (kcE[i - 12].w <= 0.0 || kcE[i - 6].w <= 0.0)) {
+						continue;
+					}
 					vec2 esp = es.xz - kcH.xz;
 					float esR = es.w + kcP + (ceo > 0.5 ? 0.020 : 0.022) + cflap * 0.035 + kcPO * max(kcM, 0.45);
 					float erpad = esR + 0.055;
