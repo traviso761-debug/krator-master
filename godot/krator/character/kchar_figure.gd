@@ -535,6 +535,9 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 
 # ---- a character ----
 
+var _bone_ix := {}                         # bone name -> its index in this figure's skeleton (_live_meshes)
+
+
 func _live_meshes(part: Dictionary) -> Array:
 	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
 	var out := []
@@ -554,7 +557,13 @@ func _live_meshes(part: Dictionary) -> Array:
 						head_bind = skin.get_bind_pose(k)
 				var cl := _cloth_of(part)
 				for k in skin.get_bind_count():
-					var bone := skeleton.find_bone(skin.get_bind_name(k))
+					# (the bone by its name, remembered: a search of the skeleton for every bind of every mesh adds up)
+					var bind_nm := String(skin.get_bind_name(k))
+					var bone: int = int(_bone_ix.get(bind_nm, -2))
+					if bone == -2:
+						bone = skeleton.find_bone(bind_nm)
+						if bone >= 0:
+							_bone_ix[bind_nm] = bone
 					if bone < 0 and not cl.is_empty():      # a garment's cloth joint: its chain bone
 						bone = int(cl["by_name"].get(_cloth_key(skin.get_bind_name(k)), -1))
 					if bone < 0:          # a bone we lack ('neutral_bone'): ride the head, with its bind
@@ -766,10 +775,21 @@ func apply(rec: Dictionary) -> void:
 			if b["regions"][s]:
 				var nreg: int = maxi(1, b["cover"].size())
 				var hide := Image.create(nreg, 1, false, Image.FORMAT_R8)
-				for r in b["cover"].size():
-					for i in b["cover"][r]:
-						if worn.has(int(i)):
-							hide.set_pixel(r, 0, Color(1, 0, 0))
+				# the regions each item covers, turned round once for the mesh (it is shared by every figure): a figure
+				# then asks only for the few items it wears, not every region's list of the thousands that could cover it
+				if not b.has("cover_by_item"):
+					var by_item := {}
+					for r in b["cover"].size():
+						for i in b["cover"][r]:
+							var ck := int(i)
+							if not by_item.has(ck):
+								by_item[ck] = []
+							(by_item[ck] as Array).append(r)
+					b["cover_by_item"] = by_item
+				var cover_by: Dictionary = b["cover_by_item"]
+				for wi in worn:
+					for r in (cover_by.get(int(wi), []) as Array):
+						hide.set_pixel(int(r), 0, Color(1, 0, 0))
 				m = _skin_mat(m as BaseMaterial3D, hide)
 				if not det_tex.is_empty():
 					var dsm := m as ShaderMaterial
@@ -788,10 +808,10 @@ func apply(rec: Dictionary) -> void:
 						furred.append(items.find(x))
 				if not furred.is_empty():
 					edge = Image.create(nreg, 1, false, Image.FORMAT_R8)
-					for r in b["cover"].size():
-						for i in b["cover"][r]:
-							if worn.has(int(i)) and not furred.has(int(i)):
-								edge.set_pixel(r, 0, Color(1, 0, 0))
+					for wi in worn:
+						if not furred.has(int(wi)):
+							for r in (cover_by.get(int(wi), []) as Array):
+								edge.set_pixel(int(r), 0, Color(1, 0, 0))
 				_coat(m, b, mi, rec, gain, hide, edge)
 			if part["role"] == "armour" or part["role"] == "mod":
 				var legs: bool = part["slot"] == "legs"
@@ -5594,6 +5614,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 		_two_hands(dt)
 		_to_face()
 		_stand_up()
+	_hands_on(dt)                          # (nothing unless a host laid the hands on a load)
 	if not _hangs.is_empty():
 		_hang(dt)
 	if not _tassel_map.is_empty():

@@ -2019,7 +2019,9 @@ func _configure_pool() -> void:
 		specs.append(mk.call("EsperRaider_%02d" % i, "dasri", "dune_raider", "mpfb_male" if i % 4 != 3 else "mpfb_female", "raider"))
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
-	crowd.set("spawn_batch_per_frame", 4)
+	# one figure a frame: dressing a figure takes a fifth of a second, and four of them in one frame left the view
+	# (and the mouse) all but frozen for the first half minute
+	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
