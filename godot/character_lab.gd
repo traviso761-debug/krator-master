@@ -1155,6 +1155,19 @@ func _create_fighter_card(is_left: bool) -> Dictionary:
 	skill_lbl.add_theme_color_override("font_color", Color(0.86, 0.88, 0.78))
 	v.add_child(skill_lbl)
 
+	# the animation the fighter is playing now, and the move it belongs to with its numbers (the owner, 2026-11-30)
+	var anim_lbl := Label.new()
+	anim_lbl.clip_text = true
+	anim_lbl.add_theme_font_size_override("font_size", 10)
+	anim_lbl.add_theme_color_override("font_color", Color(0.62, 0.86, 0.98))
+	v.add_child(anim_lbl)
+	var move_lbl := Label.new()
+	move_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	move_lbl.custom_minimum_size = Vector2(0.0, 26.0)
+	move_lbl.add_theme_font_size_override("font_size", 10)
+	move_lbl.add_theme_color_override("font_color", Color(0.98, 0.84, 0.56))
+	v.add_child(move_lbl)
+
 	var gauge_row := HBoxContainer.new()
 	gauge_row.add_theme_constant_override("separation", 8)
 	v.add_child(gauge_row)
@@ -1178,6 +1191,8 @@ func _create_fighter_card(is_left: bool) -> Dictionary:
 		"state_lbl": state_lbl,
 		"sub_lbl": sub_lbl,
 		"skill_lbl": skill_lbl,
+		"anim_lbl": anim_lbl,
+		"move_lbl": move_lbl,
 		"poise": poise_bar,
 		"focus": focus_bar,
 		"limbs": limb_widgets,
@@ -3284,7 +3299,29 @@ func _update_fighter_card(card: Dictionary, slot: Dictionary) -> void:
 	var state_lbl_ctrl := card["state_lbl"] as Label
 	state_lbl_ctrl.text = "[%s · %s]" % [st_short, sname]
 	state_lbl_ctrl.add_theme_color_override("font_color", Color(1.0, 0.36, 0.30) if is_ko_out else Color(0.95, 0.95, 0.98))
-	(card["sub_lbl"] as Label).text = "%s  |  Clip: %s" % [String(spec["title"]), br.current_clip]
+	(card["sub_lbl"] as Label).text = String(spec["title"])
+	# the animation now: its name, where it is in it and its length; then the move it belongs to with the numbers the
+	# exchange uses (combat-links.json), kept on the card until the next move so it can be read
+	var fig_c: Variant = slot.get("fig")
+	var pos_s := 0.0
+	var len_s := br.get_clip_duration(br.current_clip) if br.current_clip != "" else 0.0
+	if fig_c is KCharFigure and (fig_c as KCharFigure).player != null and (fig_c as KCharFigure).player.current_animation != "":
+		pos_s = (fig_c as KCharFigure).player.current_animation_position
+		len_s = (fig_c as KCharFigure).player.current_animation_length
+	(card["anim_lbl"] as Label).text = "Anim: %s   %.2f / %.2f s" % [br.current_clip if br.current_clip != "" else "-", pos_s, len_s]
+	var lk: Dictionary = br.active_attack_link
+	if not lk.is_empty():
+		card["last_move"] = lk
+	elif card.get("last_move") is Dictionary:
+		lk = card["last_move"]
+	if lk.is_empty():
+		(card["move_lbl"] as Label).text = "Move: -"
+	else:
+		(card["move_lbl"] as Label).text = "%s: %s (%s) · dmg %.0f %s · poise %.0f · aims %s
+lands %.2f s at %.2f m up · reach %.2f m · skill %.0f+" % [
+			"Move" if not br.active_attack_link.is_empty() else "Last move", String(lk.get("label", lk.get("attack", "?"))), String(lk.get("style", "?")),
+			float(lk.get("base_dmg", 0.0)), String(lk.get("dmg_type", "")), float(lk.get("poise_dmg", 0.0)), String(lk.get("target_zone", "?")).replace("_", " "),
+			float(lk.get("hit_t", 0.0)), float(lk.get("hit_y", 0.0)), float(lk.get("dist_m", 0.0)), float(lk.get("skill_min", 0.0))]
 	(card["skill_lbl"] as Label).text = "MA %.0f · ATK %.0f · DEF %.0f · DOD %.0f · TGH %.0f" % [
 		st.martial_arts, st.melee_attack, st.melee_defense, st.dodge, st.toughness
 	]
