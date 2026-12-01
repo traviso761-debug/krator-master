@@ -379,6 +379,12 @@ func _check_hamlets() -> void:
 	ok("longsong: the fields lie on dry ground (%d plots)" % plots, plots >= 25 and plots_bad == 0 and scene.get("fields") != null, "%d in water or bog" % plots_bad)
 	var fl: Node = scene.get("flora")
 	var in_house := 0
+	var planted_at := {}
+	var planted_drawn := 0
+	var kinds_p := {}
+	for e_v: Variant in ((fl.get("planted") as Array) if fl != null else []):
+		planted_at[Vector2i(int(round(float((e_v as Array)[0]) * 4.0)), int(round(float((e_v as Array)[2]) * 4.0)))] = true
+		kinds_p[(e_v as Array)[3]] = int(kinds_p.get((e_v as Array)[3], 0)) + 1
 	if fl != null:
 		var pools: Dictionary = fl.get("pools")
 		for pkey: String in pools.keys():
@@ -389,9 +395,31 @@ func _check_hamlets() -> void:
 			var buf := mm.buffer
 			var stride := 16 if mm.use_colors else 12
 			for k in range(mm.instance_count):
-				if V.inside(boxes, buf[k * stride + 3], buf[k * stride + 11]):
+				# the planted (a kit's stand-in swapped for a real plant) stand in their yards by design: only the wild are judged
+				if V.inside(boxes, buf[k * stride + 3], buf[k * stride + 11]) and not planted_at.has(Vector2i(int(round(buf[k * stride + 3] * 4.0)), int(round(buf[k * stride + 11] * 4.0)))):
 					in_house += 1
-	ok("longsong: no plant stands in a house or a field", in_house == 0, "%d inside" % in_house)
+				elif planted_at.has(Vector2i(int(round(buf[k * stride + 3] * 4.0)), int(round(buf[k * stride + 11] * 4.0)))):
+					planted_drawn += 1
+	ok("longsong: no wild plant stands in a house or a field", in_house == 0, "%d inside" % in_house)
+	# THE KITS' STAND-IN PLANTS: none is drawn, and the valley's own species stand where they stood
+	if V.pack_present():
+		var hn: Node3D = scene.get_meta("hamlets_node")
+		var shown := 0
+		var hid := 0
+		for c: Node in hn.get_node("Buildings").get_children():
+			var key := str(c.get_meta("krator_proto", "")).get_slice(":", 1).get_slice("#", 0)
+			var si := int(str(c.name).get_slice("_s", str(c.name).get_slice_count("_s") - 1))
+			var standin: bool = (key == "xa_orchard_plot" and si in [0, 1]) or (c.has_meta("standin"))
+			if standin and (c as MultiMeshInstance3D).visible:
+				shown += 1
+			elif standin:
+				hid += 1
+		ok("longsong: no stand-in plant of the kits is drawn (%d surfaces hidden)" % hid, shown == 0 and hid >= 6 and hid == int(hn.get_meta("standins", 0)), "%d shown" % shown)
+		ok("longsong: the valley's own plants stand where they stood (%d planted: %s; %d of them drawn round the eye)" % [planted_at.size(), str(kinds_p), planted_drawn],
+			int(kinds_p.get("orchard", 0)) >= 90 and int(kinds_p.get("shade", 0)) >= 50 and int(kinds_p.get("tree", 0)) >= 3 and planted_drawn >= 20)
+		var cl: Array = V.clumps(PackedVector3Array([Vector3(0, 0.2, 0), Vector3(0.5, 3.0, 0.4), Vector3(0.2, 2.0, 0.6), Vector3(0.4, 3.2, 0.1), Vector3(0.9, 3.6, 0.3), Vector3(0.1, 3.9, 0.5),
+			Vector3(9, 0.1, 9), Vector3(9.4, 0.6, 9.2), Vector3(9.1, 0.5, 9.5)]), PackedInt32Array([0, 1, 2, 3, 4, 5, 6, 7, 8]))
+		ok("longsong: a plant's pieces are one plant, and two plants apart are two (a stand-in's clumps)", cl.size() == 2)
 	var b0: Array = boxes[0]
 	ok("longsong: a plant at a house's centre would be caught", V.inside(boxes, float(b0[0]), float(b0[1])))
 	var drawn := int((scene.get("metrics") as Dictionary).get("hamlets_drawn", 0))

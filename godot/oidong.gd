@@ -350,6 +350,11 @@ func _setup_desert() -> void:
 		var ko := hamlet_keep_out()
 		flora.set("keep_out", ko[0])
 		flora.set("keep_out_near", ko[1])
+		# the kits' stand-in plants are hidden (ov_village.gd swap_standins): the valley's own stand where they stood
+		var hn: Node = get_meta("hamlets_node") if has_meta("hamlets_node") else null
+		flora.set("planted", hn.get_meta("planted", []) if hn != null else [])
+		metrics["standins_hidden"] = int(hn.get_meta("standins", 0)) if hn != null else 0
+		metrics["planted"] = (flora.get("planted") as Array).size()
 		metrics["flora_loaded"] = bool(flora.call("setup", self, ground, cam))
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
 		var t1 := Time.get_ticks_msec()

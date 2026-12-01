@@ -84,6 +84,16 @@ const OWN := {
 		["ov_darchor", [[1.15, -9.0], [1.15, 9.0], [-1.15, 9.0]], "lane", 10], ["ov_byre", [[0.9, -34.0], [-0.9, 34.0], [0.9, 34.0]], "lane", 10],
 		["ov_haystack", [[-0.2, -34.0], [0.2, 34.0]], "lane", 10], ["ov_kani", [[-1.2, 0.0]], "down", 5]]},
 }
+## THE KITS' STAND-IN PLANTS (the owner, 2026-12-01: "swap out all stand-in flora from kits with real flora"). The two
+## kits draw their own plants where no biome is loaded: a tree is a post and five leaf balls, a cypress two cones, a flower
+## bed or a window box a row of small balls (the kit's kinds xLeaf and xConeL, the family "moss" in the pack), and the
+## orchard plot a grid of posts and balls (the kind vBall, stamped "iron"). In the valley the biome IS loaded, so those
+## surfaces are not drawn and the valley's own species stand where they stood (`swap_standins`; oidong/ov_flora.gd
+## `planted`). STANDIN_NOT: pieces whose "moss" is no plant (nets drying, a sail). STANDIN_WHOLE: a piece whose plants are
+## whole surfaces of another family: the surfaces to hide, and the ones the plants' places are read from.
+const STANDIN_FAMS := ["moss"]
+const STANDIN_NOT := ["xa_boatshed", "xa_dugout", "xa_net_loft", "xa_fish_racks", "xa_ghat"]
+const STANDIN_WHOLE := {"xa_orchard_plot": {"hide": [0, 1], "from": [1]}}
 ## the Order's buildings, and the families of their surfaces that are trim (the frieze band, the valance, an awning's cloth)
 const ORDER := ["xa_wayside_shrine", "xa_temple", "xa_monastery_white", "xa_vault_pavilion", "qb_shrine", "qb_chorten", "qb_wheel_house", "qb_gate_temple"]
 const TRIM_FAMS := ["xPenbey", "xValance", "tarp", "cloth"]
@@ -428,6 +438,8 @@ static func build(parent: Node3D, lots: Array) -> Node3D:
 		bare.set_meta("lots", lots.size())
 		bare.set_meta("missing", [KIT, KIT_QB])
 		bare.set_meta("order_trim", 0)
+		bare.set_meta("planted", [])
+		bare.set_meta("standins", 0)
 		Kit.build(bare, own)
 		return bare
 	var city := KratorMultikitCity.new("res://data/kits", KIT)
@@ -464,7 +476,154 @@ static func build(parent: Node3D, lots: Array) -> Node3D:
 	node.set_meta("order_trim", trimmed)
 	node.set_meta("lots", lots.size())
 	node.set_meta("missing", city.missing_kits.keys())
+	node.set_meta("planted", swap_standins(city, node, packed))
 	return node
+
+
+## the plants in a stand-in surface: its triangles' connected pieces (a ball, a cone), joined where their middles stand
+## within 1.6 m of each other (a tree's five leaf balls, a pod on its tree), each [x, z, top, bottom, width] in the
+## piece's own frame. (Bins on the ground joined an orchard's neighbours: a 2.4 m crown's edge and the next one's fall in
+## touching bins.)
+static func clumps(verts: PackedVector3Array, idx: PackedInt32Array) -> Array:
+	var n := verts.size()
+	var par := PackedInt32Array()
+	par.resize(n)
+	for k in range(n):
+		par[k] = k
+	for t in range(0, idx.size() - 2, 3):
+		var ra := idx[t]
+		while par[ra] != ra:
+			par[ra] = par[par[ra]]
+			ra = par[ra]
+		for q in range(1, 3):
+			var rb := idx[t + q]
+			while par[rb] != rb:
+				par[rb] = par[par[rb]]
+				rb = par[rb]
+			if rb != ra:
+				par[rb] = ra
+	var parts := {}
+	for k in range(n):
+		var r := k
+		while par[r] != r:
+			r = par[r]
+		var v := verts[k]
+		if not parts.has(r):
+			parts[r] = [v, v]
+		else:
+			var pb: Array = parts[r]
+			var lo_v: Vector3 = pb[0]
+			var hi_v: Vector3 = pb[1]
+			pb[0] = lo_v.min(v)
+			pb[1] = hi_v.max(v)
+	# the pieces joined into plants
+	var P: Array = parts.values()
+	var grp := PackedInt32Array()
+	grp.resize(P.size())
+	for a in range(P.size()):
+		grp[a] = a
+	var mids := PackedVector3Array()
+	for a in range(P.size()):
+		var lo_a: Vector3 = (P[a] as Array)[0]
+		var hi_a: Vector3 = (P[a] as Array)[1]
+		mids.append((lo_a + hi_a) * 0.5)
+	for a in range(P.size()):
+		var ca := mids[a]
+		for b in range(a + 1, P.size()):
+			var cb := mids[b]
+			if Vector2(ca.x - cb.x, ca.z - cb.z).length() < 1.6:
+				var ga := grp[a]
+				var gb := grp[b]
+				if ga != gb:
+					for c in range(P.size()):
+						if grp[c] == gb:
+							grp[c] = ga
+	var box := {}
+	for a in range(P.size()):
+		var g := grp[a]
+		var lo_p: Vector3 = (P[a] as Array)[0]
+		var hi_p: Vector3 = (P[a] as Array)[1]
+		if not box.has(g):
+			box[g] = [lo_p, hi_p]
+		else:
+			var bb: Array = box[g]
+			var lo_b: Vector3 = bb[0]
+			var hi_b: Vector3 = bb[1]
+			bb[0] = lo_b.min(lo_p)
+			bb[1] = hi_b.max(hi_p)
+	var out: Array = []
+	for g: int in box.keys():
+		var lo: Vector3 = (box[g] as Array)[0]
+		var hi: Vector3 = (box[g] as Array)[1]
+		out.append([(lo.x + hi.x) * 0.5, (lo.z + hi.z) * 0.5, hi.y, lo.y, maxf(hi.x - lo.x, hi.z - lo.z)])
+	return out
+
+
+## THE STAND-INS OUT, THE VALLEY'S PLANTS IN: every stand-in surface of the packs' pieces is hidden (its batch's meta
+## "standin"), and for each lot of that piece each clump gives one planting: [x, y, z, kind, height, seed] in the world,
+## the kind "orchard" (an orchard's rows), "shade" (its tall trees), "tree" (a yard's tree), "conifer" (a cypress) or
+## "flowers" (a bed, a box; at the height it stood). oidong/ov_flora.gd plants them from the valley's library. The node's
+## meta "standins" counts the surfaces hidden
+static func swap_standins(city: KratorMultikitCity, node: Node3D, packed: Array) -> Array:
+	var by := {}
+	for L_v: Variant in packed:
+		var L: Dictionary = L_v
+		var pid := "%s:%s#0" % [str(L["kit"]), str(L["key"])]
+		if not by.has(pid):
+			by[pid] = []
+		(by[pid] as Array).append(L)
+	var planted: Array = []
+	var hidden := 0
+	var bld := node.get_node_or_null("Buildings")
+	for c: Node in (bld.get_children() if bld != null else []):
+		var mmi := c as MultiMeshInstance3D
+		if mmi == null or not mmi.has_meta("krator_proto"):
+			continue
+		var pid := str(mmi.get_meta("krator_proto"))
+		var key := pid.get_slice(":", 1).get_slice("#", 0)
+		if not city.protos.has(pid):
+			continue
+		var si := int(str(mmi.name).get_slice("_s", str(mmi.name).get_slice_count("_s") - 1))
+		var surfs: Array = (city.protos[pid] as Dictionary)["surfaces"]
+		if si < 0 or si >= surfs.size():
+			continue
+		var whole: Dictionary = STANDIN_WHOLE.get(key, {})
+		var is_fam := STANDIN_FAMS.has(str((surfs[si] as Dictionary).get("fam", ""))) and not STANDIN_NOT.has(key) and whole.is_empty()
+		var is_whole := not whole.is_empty() and (whole["hide"] as Array).has(si)
+		if not is_fam and not is_whole:
+			continue
+		mmi.visible = false
+		mmi.set_meta("standin", true)
+		hidden += 1
+		if is_whole and not (whole["from"] as Array).has(si):
+			continue
+		var arrs: Array = (surfs[si] as Dictionary)["arrays"]
+		var verts: PackedVector3Array = arrs[Mesh.ARRAY_VERTEX]
+		var ix: PackedInt32Array = arrs[Mesh.ARRAY_INDEX] if arrs[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
+		var cl := clumps(verts, ix)
+		for L_v: Variant in (by.get(pid, []) as Array):
+			var L: Dictionary = L_v
+			var xf := Transform3D(Basis(Vector3.UP, float(L["ry"])), Vector3(float(L["x"]), float(L["y"]), float(L["z"])))
+			var lot_seed := str(L["id"]).hash() & 0xFFFF
+			for q_v: Variant in cl:
+				var q: Array = q_v
+				var top := float(q[2])
+				var bottom := float(q[3])
+				var kind := "flowers"
+				var base := 0.0
+				if is_whole:
+					kind = "orchard" if top < 5.0 else "shade"
+				elif top - bottom > 1.9 and bottom < 0.9 and float(q[4]) < 0.55 * (top - bottom):
+					kind = "conifer"
+				elif top > 2.4 and top - bottom > 1.4:
+					kind = "tree"
+					base = 0.0 if bottom < 4.0 else bottom - 0.6        # a tree on a terrace or a roof stands at its own height
+				else:
+					base = maxf(0.0, bottom - 0.15)
+				var p := xf * Vector3(float(q[0]), base, float(q[1]))
+				planted.append([p.x, p.y, p.z, kind, top - base, lot_seed])
+	node.set_meta("standins", hidden)
+	return planted
 
 
 ## a trim material's saffron copy

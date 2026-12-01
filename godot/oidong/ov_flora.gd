@@ -39,10 +39,18 @@ var kit := "oidong"       # ground.json's kit: "highrift" is the High Rift's tre
 var keep_out: Array = []
 var keep_out_near: Array = []
 var snow_m := 4244.0
+## THE PLANTED (oidong/ov_village.gd swap_standins): where a kit's stand-in plant stood in a hamlet, one of the valley's
+## own species: [x, y, z, kind, height, seed]. An orchard's rows are one species a plot (blossom: cherry or haze blossom),
+## its tall trees maple or camphor, a yard's tree a maple, a cherry, a haze blossom or a wisteria, a cypress a temple
+## cedar or a pagoda fir, a flower bed the meadow's flowers or boxwood. Each is drawn at the height the stand-in had, a
+## little over. They are not the lattice's: the hamlets' keep-out does not apply to them
+var planted: Array = []
+const PLANT := {"orchard": ["cherry", "hazeblossom"], "shade": ["maple", "camphor"], "tree": ["maple", "cherry", "hazeblossom", "wisteria"],
+	"conifer": ["cedar", "pagodafir"], "flowers": ["oid_meadow", "oid_shrub", "oid_meadow"]}
 var protos := {}          # pkey -> {H, crown_r, parts}
 var by_species := {}      # species -> {"hero": [pkey...], "mid": [pkey...]} (trees), or {"ug": [pkey...]}
 var pools := {}           # pkey -> Array of MultiMeshInstance3D
-var counts := {"trees": 0, "clusters": 0, "on_faces": 0, "in_water": 0}
+var counts := {"trees": 0, "clusters": 0, "on_faces": 0, "in_water": 0, "planted": 0}
 var ready_once := false
 var _task := -1
 var _res: Dictionary = {}
@@ -304,7 +312,35 @@ func _xform(arr: PackedFloat32Array, x: float, y: float, z: float, yaw: float, s
 
 func _compute(centre: Vector2) -> Dictionary:
 	var out := {}
-	var n := {"trees": 0, "clusters": 0}
+	var n := {"trees": 0, "clusters": 0, "planted": 0}
+	for e_v: Variant in planted:
+		var e: Array = e_v
+		var x := float(e[0])
+		var z := float(e[2])
+		var d := Vector2(x - centre.x, z - centre.y).length()
+		var kind := str(e[3])
+		var list: Array = PLANT.get(kind, [])
+		if list.is_empty() or d > (UG_R if kind == "flowers" else TREE_R):
+			continue
+		var hp := KRand.cell(SEED + 41, int(round(x * 8.0)), int(round(z * 8.0)))
+		# an orchard is one species a plot (its lot's seed); the rest choose their own
+		var pick := int(e[5]) if kind in ["orchard", "shade"] else int(KRand.unit(hp) * 997.0)
+		var sp := str(list[pick % list.size()])
+		if not by_species.has(sp):
+			continue
+		var keys: Array = by_species[sp]["ug"] if kind == "flowers" else by_species[sp]["hero" if d <= HERO_R else "mid"]
+		if keys.is_empty() and kind != "flowers":
+			keys = by_species[sp]["hero"]
+		if keys.is_empty():
+			continue
+		var pkey: String = keys[int(KRand.unit(KRand.mix32(hp + 5)) * keys.size()) % keys.size()]
+		if not out.has(pkey):
+			out[pkey] = PackedFloat32Array()
+		var s := 0.55 + 0.2 * KRand.unit(KRand.mix32(hp + 6))
+		if kind != "flowers":
+			s = clampf(float(e[4]) * (1.1 + 0.25 * KRand.unit(KRand.mix32(hp + 6))) / maxf(float((protos[pkey] as Dictionary)["H"]), 1.0), 0.22, 1.25)
+		_xform(out[pkey], x, float(e[1]) - (0.04 if kind == "flowers" else 0.1), z, TAU * KRand.unit(KRand.mix32(hp + 7)), s)
+		n["planted"] += 1
 	var half := int(TREE_R / TREE_CELL)
 	var ci := int(floor(centre.x / TREE_CELL))
 	var cj := int(floor(centre.y / TREE_CELL))
@@ -399,6 +435,7 @@ func _apply(R: Dictionary) -> void:
 			mmi.visible = cnt > 0
 	counts["trees"] = int((R["n"] as Dictionary)["trees"])
 	counts["clusters"] = int((R["n"] as Dictionary)["clusters"])
+	counts["planted"] = int((R["n"] as Dictionary).get("planted", 0))
 	ready_once = true
 
 

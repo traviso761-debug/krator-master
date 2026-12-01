@@ -55,6 +55,18 @@
   houses standing free here, their party walls blank. The Order's buildings take saffron on their frieze bands,
   valances and awnings (a material copy at draw time, `ov_village.gd` `saffron_of`; the packs are unchanged), and the
   native chortens' bands are saffron.
+- [ ] **The kits' stand-in plants are swapped for the valley's own; their crops and their people are not** (the owner,
+  2026-12-01: "swap out all stand-in flora from kits with real flora"). The two kit packs carry the plants the kits draw
+  when no biome is loaded: a tree is a post and five leaf balls, a cypress two cones, a flower bed or a window box small
+  balls, the orchard plot a grid of posts and balls. In the valley none of those surfaces is drawn
+  (`ov_village.gd` `swap_standins`: 9 surfaces over the pieces in use), and where each stood one of the valley's species
+  stands at its height (`ov_flora.gd` `planted`): 98 orchard trees (cherry or haze blossom, one species a plot), 70 of
+  the orchards' shade trees (maple or camphor), the yards' trees, 37 flower beds and boxes. Each plant's place is read
+  from the pack's own geometry (a ball or a cone is a connected piece; pieces within 1.6 m are one plant). **Left:**
+  a yard tree's post still stands inside the real trunk (it shares its surface with the house's timber); the farm
+  piece's barley (`xa_farm`: slabs in the thatch family, with its stooks and stack) is not swapped, because the valley's
+  flora library has no crop plant: the fields the scene lays itself are the field shader's rows; and the kits' standing
+  figures (the family `fig`) are people, not plants, and are still drawn.
 - [ ] **The Oidong village kit is a first set** (the owner, 2026-12-01: "make a unique oidong village kit to supplement
   the other kits"; `godot/oidong/kit/`, its README). Godot-native, twelve pieces: three farmhouses, a cottage, a byre,
   a haystack and a hay rack, prayer-flag poles, and the Order's mani wall, village temple, gate chorten and water
