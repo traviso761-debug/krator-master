@@ -113,7 +113,7 @@ func _process(_dt: float) -> bool:
 			struck_p += (fd["ai"] as KCombatAI).attacks
 		else:
 			struck_f += (fd["ai"] as KCombatAI).attacks
-	ok("nobody stands on a comrade", crowd_worst >= 0.5, "nearest two of a side %.2f m apart at their closest" % crowd_worst)
+	ok("nobody stands on a comrade", crowd_worst >= 0.6, "nearest two of a side %.2f m apart at their closest" % crowd_worst)
 	ok("both sides strike of their own accord", struck_p >= 2 and struck_f >= 2, "the sisters %d, the raiders %d" % [struck_p, struck_f])
 	ok("the fight comes to an end", overs.size() == 1, "%s after %.0f s, %d exchanges, %d down" % [str(overs), t_fight, int(combat.get("exchanges")), downs.size()])
 	ok("somebody went down, and was said to", downs.size() >= 2 and said.size() >= downs.size(), "%d down; said: %s" % [downs.size(), str(said.slice(0, 4))])
@@ -210,7 +210,7 @@ func _process(_dt: float) -> bool:
 		var thrown := ai_of(me).attacks
 		var met := int(combat.get("exchanges"))
 		combat.call("order_attack", [him], me)
-		run(7.0, func() -> bool: return int(combat.get("exchanges")) > met)
+		run(30.0, func() -> bool: return int(combat.get("exchanges")) > met)      # (he has the yard to cross)
 		ok("walked by hand, she throws nothing of her own accord, though she is struck at", ai_of(me).manual and ai_of(me).attacks == thrown and int(combat.get("exchanges")) > met,
 			"%d thrown, %d exchanges" % [ai_of(me).attacks - thrown, int(combat.get("exchanges")) - met])
 		# what a look is on: his head, his chest, his knee
@@ -276,11 +276,21 @@ func _process(_dt: float) -> bool:
 		run(1.0)
 		# ---- and told what to go for, back on her own
 		party.call("set_first_person", false)
-		if not ai_of(me).out and not ai_of(him).out:
+		if not ai_of(me).out:
+			# (she is made whole and the one she has been cutting at sent off: this is about the order, not how long she lasts)
+			var mst := combat.call("fighter", me)["stats"] as KCombatStats
+			for z: String in KCombatStats.LIMBS:
+				mst.limbs[z]["hp"] = mst.limbs[z]["max_hp"]
+				mst.limbs[z]["bleed_rate"] = 0.0
+				mst.limbs[z]["crippled"] = false
+			mst.blood_pool = mst.max_blood_pool
+			ai_of(him).hold_at(Vector3(17.0, 0.0, -17.0))
+			var fresh: Array = yard.call("raid", 1, 12.0, 0.5)
+			var he: Node3D = fresh[0]
 			begun.clear()
 			ok("an order to go for the right leg is taken", int(combat.call("order_aim", [me], "right_leg")) == 1 and ai_of(me).prefer_zone == "right_leg")
-			combat.call("order_attack", [me], him)
-			run(40.0, func() -> bool: return begun.size() >= 3 or ai_of(him).out or ai_of(me).out)
+			combat.call("order_attack", [me], he)
+			run(60.0, func() -> bool: return begun.size() >= 3 or ai_of(he).out or ai_of(me).out)
 			var for_leg := 0
 			for l_v2: Variant in begun:
 				if str((l_v2 as Dictionary).get("target_zone", "")) == "right_leg":

@@ -17,6 +17,8 @@ const Lab := preload("res://character_lab.gd")      # its combat clips: the grou
 
 const FALL_S := 1.7              # seconds a fall is played before the body is left as it lies
 const STEP_IN := 0.9             # how much farther than a strike's own reach a blow by hand may start: she steps in
+const SHOULDER_M := 0.78         # two of a side nearer than this are eased apart
+const EASE_MPS := 1.6            # ... no faster than this
 const AIM_FAR := 6.0             # how far off a look still finds a part of a foe
 const ZONE_WORDS := {"head": "head", "chest": "chest", "stomach": "stomach", "left_arm": "left arm", "right_arm": "right arm", "left_leg": "left leg", "right_leg": "right leg"}
 
@@ -408,6 +410,7 @@ func step(dt: float) -> void:
 		elif fighting and not ai.manual:
 			m.set("activity", "Fighting" if ai.target != null else "On guard")
 	director.tick(dt)
+	_ease_apart(dt)
 	for f_v3: Variant in fighters:
 		var f3: Dictionary = f_v3
 		var ai3 := f3["ai"] as KCombatAI
@@ -427,6 +430,35 @@ func step(dt: float) -> void:
 				(f4["member"] as Node3D).set("activity", "Idle")
 		fight_over.emit(winner)
 		said.emit("The fight is over" if winner == "party" else "The party is down")
+
+
+## two of a side who have come to stand in each other (each drawn to its own enemy, mid strike, where its head does
+## not walk it) are eased apart, sideways of nobody's blow by much. One walked by hand is not moved: the other gives way
+func _ease_apart(dt: float) -> void:
+	for i in range(fighters.size()):
+		var a: Dictionary = fighters[i]
+		if (a["ai"] as KCombatAI).out:
+			continue
+		for j in range(i + 1, fighters.size()):
+			var b: Dictionary = fighters[j]
+			if (b["ai"] as KCombatAI).out or str(a["side"]) != str(b["side"]):
+				continue
+			var ma := a["member"] as Node3D
+			var mb := b["member"] as Node3D
+			var off := Vector3(mb.position.x - ma.position.x, 0.0, mb.position.z - ma.position.z)
+			var d := off.length()
+			if d >= SHOULDER_M:
+				continue
+			var dirn := (off / d) if d > 0.02 else Vector3(1.0, 0.0, 0.0).rotated(Vector3.UP, float(i * 7 + j * 3))
+			var push := minf((SHOULDER_M - d) * 0.5, EASE_MPS * dt)
+			var a_fixed := (a["ai"] as KCombatAI).manual
+			var b_fixed := (b["ai"] as KCombatAI).manual
+			if a_fixed and b_fixed:
+				continue
+			if not a_fixed:
+				ma.position -= dirn * push * (2.0 if b_fixed else 1.0)
+			if not b_fixed:
+				mb.position += dirn * push * (2.0 if a_fixed else 1.0)
 
 
 ## its brain poses it: a fight is on and it is neither down nor busy with a load
