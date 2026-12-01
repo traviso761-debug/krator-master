@@ -1640,7 +1640,8 @@ accepted sites: "yes, edit".
 - **What it leaves.** The Ricochet Peaks and their craters, the north rim, the High Rift (the Godot valley takes only
   the water's work there, under the model's cells), and everything within 8 km of the Cataract's lip: Strongbow hangs in
   that scarp, and the web region cuts its own fall there. The Godot valley's far land is therefore still higher than
-  the model's beyond the polygon; `openworld/oidong-highrift/KNOWN_ISSUES.md` says so.
+  the model's beyond the polygon; `openworld/oidong-highrift/KNOWN_ISSUES.md` says so. Asked whether the model should
+  take that land too, the owner said "Leave the craters" (2026-12-01): it stays as it is.
 - **The rain and the classes.** The polygon's median rain was 188 mm (BSk, Dsc and ET on the walls). It now has a
   walled valley's rain, the Godot valley's own: 700-1,200 mm on the floor, a cloud belt of up to +900 mm centred
   1,300 m over it, drying above 3.5 km (median 1,004 mm; the floor 737 mm before, 1,365 mm now), eased in over 8 km

@@ -14,7 +14,8 @@
   model now (530 m before). **What still differs:** the Godot valley measures its walls against rims 40-70 km back, in
   the Ricochet Peaks and on the north rim, so beyond the polygon its far land stands 1-5 km over the model's, and
   lifts the Ricochet craters west of px 1306 with it (seen only as the far wall from the valley; a Godot Ricochet build
-  must not take this land). Taking that into the model would lift the craters edit 37 tuned: the owner's call. The
+  must not take this land). Taking that into the model would lift the craters edit 37 tuned. **The owner, 2026-12-01:
+  "Leave the craters"**: the model's land beyond the polygon stays as it is, and this difference stands by decision. The
   valley's tools read the model as it stood before the edit (`godot/data/oidong-valley/region/model_base.npz`), so the
   stations' bakes do not change with it. The High Rift (east of px 1286-1326) is left to the model.
 - [ ] **The scarp under the Cataract is new land too.** The model lets the valley's mouth down to Xanadu's floor on a
