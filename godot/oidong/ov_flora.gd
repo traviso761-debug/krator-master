@@ -249,8 +249,8 @@ func _clearing(x: float, z: float) -> float:
 func _in_house(x: float, z: float, _pad: float) -> bool:
 	for c_v: Variant in keep_out_near:
 		var c: Array = c_v
-		if absf(x - float(c[0])) < float(c[2]) and absf(z - float(c[1])) < float(c[2]):
-			return Village.inside(keep_out, x, z)
+		if absf(x - float(c[0])) < float(c[2]) and absf(z - float(c[1])) < float(c[2]) and Village.masked(c[4] as Dictionary, x, z):
+			return true
 	return false
 
 

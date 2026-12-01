@@ -316,6 +316,9 @@ func _check_hamlets() -> void:
 	var plots_bad := 0
 	var boxes: Array = []
 	var layouts := {}
+	var buildings := 0
+	var qb := 0
+	var lopsided: Array = []
 	for P_v: Variant in hs:
 		var P: Dictionary = P_v
 		boxes.append_array(P["boxes"] as Array)
@@ -324,9 +327,14 @@ func _check_hamlets() -> void:
 		if (P["lots"] as Array).size() < 4:
 			thin.append("%s (%d)" % [str(P["name"]), (P["lots"] as Array).size()])
 		var sig := ""
+		var h_b := 0
+		var h_qb := 0
 		for L_v: Variant in (P["lots"] as Array):
 			var L: Dictionary = L_v
 			lots += 1
+			if V.is_building(str(L["key"])):
+				h_b += 1
+				h_qb += 1 if str(L["kit"]) == "qiblai" else 0
 			# a layout is its pieces in their order and where each stands from the hamlet's centre, to the metre
 			sig += "%s@%d," % [str(L["key"]), int(Vector2(float(L["x"]), float(L["z"])).distance_to(P["centre"]))]
 			var gy: float = scene.call("height_at", float(L["x"]), float(L["z"]))
@@ -340,6 +348,10 @@ func _check_hamlets() -> void:
 			elif float(L["y"]) > gy + 0.01 or float(L["y"]) < gy - 2.7 or in_water or float(g.call("wet_at", float(L["x"]), float(L["z"]))) > 0.9:
 				bad += 1
 		layouts[sig] = true
+		buildings += h_b
+		qb += h_qb
+		if h_qb == 0 or h_qb == h_b or float(h_qb) / float(maxi(1, h_b)) < 0.45:
+			lopsided.append("%s (%d of %d)" % [str(P["name"]), h_qb, h_b])
 		for p_v: Variant in (P["plots"] as Array):
 			var p: Array = p_v
 			plots += 1
@@ -349,6 +361,12 @@ func _check_hamlets() -> void:
 	ok("longsong: %d pieces, each on its ground (its foot at or under the ground at its centre, by no more than its footprint may fall) and out of the water" % lots,
 		lots >= 110 and bad == 0, "%d wrong" % bad)
 	ok("longsong: no hamlet is left with fewer than four pieces standing", thin.is_empty(), ", ".join(thin))
+	# THE MIX: two buildings in three the Qiblai kit's, one in three the Xanadu kit's (the yards apart), in the valley and
+	# near it in every hamlet
+	var share := float(qb) / float(maxi(1, buildings))
+	ok("longsong: two buildings in three are the Qiblai kit's (%d of %d, %.0f %%)" % [qb, buildings, share * 100.0], _two_thirds(share))
+	ok("longsong: every hamlet is a mix of the two kits", lopsided.is_empty(), ", ".join(lopsided))
+	ok("longsong: a valley drawn from one kit would fail that check", not _two_thirds(0.0) and not _two_thirds(1.0))
 	ok("longsong: no two hamlets are laid out alike (%d layouts for %d hamlets)" % [layouts.size(), hs.size()], layouts.size() == hs.size())
 	ok("longsong: a lake hamlet's dugouts float (%d on the water)" % afloat, afloat >= 2 and afloat_bad == 0, "%d not on water" % afloat_bad)
 	ok("longsong: the fields lie on dry ground (%d plots)" % plots, plots >= 25 and plots_bad == 0 and scene.get("fields") != null, "%d in water or bog" % plots_bad)
@@ -373,9 +391,31 @@ func _check_hamlets() -> void:
 	if V.pack_present():
 		var node: Node3D = scene.get_meta("hamlets_node") if scene.has_meta("hamlets_node") else null
 		var batches := node.get_node("Buildings").get_child_count() if node != null and node.get_node_or_null("Buildings") != null else 0
-		ok("longsong: the Xanadu kit draws the hamlets in one build (%d surface batches, none missing)" % batches, drawn == hs.size() and batches > 100 and (node.get_meta("missing") as Array).is_empty())
+		ok("longsong: the two kits draw the hamlets in one build (%d surface batches, none missing)" % batches, drawn == hs.size() and batches > 100 and (node.get_meta("missing") as Array).is_empty())
+		# THE ORDER'S SAFFRON: every Order building drawn has trim batches on a saffron material, and no other building has one
+		var saffron_protos := {}
+		var stray := 0
+		var not_saffron := 0
+		for c: Node in node.get_node("Buildings").get_children():
+			if not c.has_meta("saffron"):
+				continue
+			var key := str(c.get_meta("krator_proto", "")).get_slice(":", 1).get_slice("#", 0)
+			saffron_protos[key] = true
+			if not V.ORDER.has(key):
+				stray += 1
+			var mo: Material = (c as MultiMeshInstance3D).material_override
+			var col: Vector3 = (mo as ShaderMaterial).get_shader_parameter("colour") if mo is ShaderMaterial else Vector3.ZERO
+			if mo == null or (mo is ShaderMaterial and not (col.x > col.y * 2.0 and col.y > col.z * 5.0)):
+				not_saffron += 1
+		ok("longsong: the Order's buildings carry saffron trim (%d trim batches on %d kinds of building: %s)" % [int(node.get_meta("order_trim", 0)), saffron_protos.size(), ", ".join(saffron_protos.keys())],
+			int(node.get_meta("order_trim", 0)) >= 4 and saffron_protos.size() >= 3 and not_saffron == 0, "%d not saffron" % not_saffron)
+		ok("longsong: no house or works carries the Order's trim", stray == 0, "%d" % stray)
 	else:
-		ok("longsong: no kit pack in this checkout (godot/data/kits/xanadu.glb): the hamlets are planned, not drawn", drawn == 0)
+		ok("longsong: no kit packs in this checkout (godot/data/kits/qiblai.glb, xanadu.glb): the hamlets are planned, not drawn", drawn == 0)
+
+
+func _two_thirds(share: float) -> bool:
+	return share > 0.60 and share < 0.73
 
 
 func _check_cataract() -> void:

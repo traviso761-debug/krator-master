@@ -1,8 +1,15 @@
 extends RefCounted
-## The valley's hamlets (godot/oidong.gd), drawn from the Xanadu kit's pack (res://data/kits/xanadu.glb, made by
-## tools/kit_pack.py; krator/multikit_city.gd lays its prototypes out as it does a city's lots): the valley's villages are
-## the Xanadu row in the region's own plan (openworld/oidong-highrift/src/48-world-site.js), and the kit is the hybrid the
-## project's Godot rules ask for (native ground and set pieces, the packed cultural kit for the vernacular buildings).
+## The valley's hamlets (godot/oidong.gd), drawn from two kits' packs (res://data/kits/qiblai.glb and xanadu.glb, made by
+## tools/kit_pack.py; krator/multikit_city.gd lays their prototypes out as it does a city's lots): the valley's villages
+## are the Xanadu row in the region's own plan (openworld/oidong-highrift/src/48-world-site.js), and the kits are the hybrid
+## the project's Godot rules ask for (native ground and set pieces, the packed cultural kits for the vernacular buildings).
+## THE MIX (the owner, 2026-12-01: "villages should [be] drawn 66% qiblai 33% xanadu"): two buildings in three of every
+## hamlet are the Qiblai kit's (the cube houses, the trades, the shrines), one in three the Xanadu kit's (the farmhouses,
+## the dairies, the mills, the boat sheds, and what is left of the houses); which houses are which is the hamlet's own.
+## The yards (the farmyard, pens, corral, orchard, ponds, racks, the ghat and the dugouts) are not buildings: they are the
+## Xanadu kit's and stand outside the count.
+## THE ORDER'S BUILDINGS (the shrines, the temples, the wheel houses, the white monastery) carry SAFFRON TRIM (the owner,
+## the same day): their frieze bands, valances and awnings are drawn saffron (`build`), as the native chortens' bands are.
 ## A hamlet is a LANE with the houses fronting it from both sides and its works round it, and its KIND is its site's
 ## (openworld/oidong-highrift/tools/valley_places.py, <station>/hamlets.json):
 ##   terrace   the river's terrace: farmhouses, the granary, the dairy, the pens, a teahouse; the farmyard and the corral
@@ -18,12 +25,16 @@ extends RefCounted
 ## footprint falls more than 1.8 m (2.6 m in the hills), or touches water, is left out. THE FIELDS are plots laid on the
 ## ground beside the hamlet where it is gentle and dry (Esper's plot shader, esper/es_field.gdshader: grain, fodder and
 ## fallow in rows), in one mesh.
-## PLACEMENT ONLY: no people, no interiors; this draws a proposal's sites, it moves nothing in the region's plan or the sim.
+## PLACEMENT ONLY: no people, no interiors. The sites are accepted (the owner, 2026-12-01); the region's plan and the sim
+## have not followed yet (openworld/oidong-highrift/KNOWN_ISSUES.md), and this moves nothing in them.
 ## With no pack in the checkout (godot/data/kits/*.glb is git-ignored) the plans are still made (the plants and the sward
 ## keep out of the footprints, the fields are drawn) and no building is.
 
 const KIT := "xanadu"
+const KIT_QB := "qiblai"
 const PACK := "res://data/kits/xanadu.glb"
+const PACK_QB := "res://data/kits/qiblai.glb"
+const QIBLAI_SHARE := 2.0 / 3.0
 const KRand := preload("res://tests/rand/krand.gd")
 const FIELD_SHADER := preload("res://esper/es_field.gdshader")
 const SEED := 20261202
@@ -33,7 +44,23 @@ const SIZE := {"xa_farmhouse": [30.0, 26.0], "xa_poor_a": [18.0, 16.0], "xa_poor
 	"xa_wayside_shrine": [6.0, 6.0], "xa_farm": [56.0, 44.0], "xa_corral": [20.0, 20.0], "xa_watermill": [20.0, 30.0], "xa_windmill": [24.0, 20.0],
 	"xa_temple": [34.0, 32.0], "xa_monastery_white": [50.0, 50.0], "xa_apiary": [18.0, 14.0], "xa_boatshed": [18.0, 20.0], "xa_fish_racks": [16.0, 11.0],
 	"xa_fishponds": [30.0, 26.0], "xa_net_loft": [18.0, 16.0], "xa_orchard_plot": [30.0, 24.0], "xa_ghat": [24.0, 16.0], "xa_dugout": [2.0, 8.0],
-	"xa_vault_pavilion": [8.0, 8.0], "xa_smithy": [20.0, 16.0], "xa_workshop": [22.0, 18.0]}
+	"xa_vault_pavilion": [8.0, 8.0], "xa_smithy": [20.0, 16.0], "xa_workshop": [22.0, 18.0],
+	# the Qiblai kit's, from each prototype's own bounds in the pack's manifest (both ways from its origin)
+	"qb_row_poor": [8.0, 12.0], "qb_row_mid": [10.0, 14.0], "qb_corner_house": [13.0, 14.5], "qb_row_rich": [14.0, 16.5], "qb_workshop": [11.0, 13.0],
+	"qb_bakery": [11.0, 13.0], "qb_butcher": [9.0, 12.5], "qb_weaver": [17.0, 13.5], "qb_brewhouse": [15.0, 13.5], "qb_granary": [15.0, 16.5],
+	"qb_shrine": [5.5, 3.0], "qb_chorten": [3.0, 3.0], "qb_wheel_house": [11.5, 16.5], "qb_gate_temple": [18.0, 19.0]}
+## what the Qiblai kit draws in a Xanadu piece's place (the hamlet picks one of the list); a key not here stays Xanadu's
+const QB_FOR := {
+	"xa_poor_a": ["qb_row_poor", "qb_row_mid", "qb_corner_house"], "xa_poor_b": ["qb_row_poor", "qb_row_poor", "qb_butcher"], "xa_poor_c": ["qb_row_poor", "qb_row_mid"],
+	"xa_mid_a": ["qb_row_mid", "qb_corner_house"], "xa_mid_b": ["qb_corner_house", "qb_row_rich"], "xa_mid_c": ["qb_row_mid", "qb_row_rich"],
+	"xa_granary": ["qb_granary"], "xa_teahouse": ["qb_brewhouse", "qb_bakery"], "xa_smithy": ["qb_workshop"], "xa_workshop": ["qb_weaver", "qb_workshop"],
+	"xa_wayside_shrine": ["qb_shrine", "qb_chorten", "qb_wheel_house"], "xa_temple": ["qb_gate_temple"], "xa_vault_pavilion": ["qb_wheel_house"]}
+## the yards: no building, outside the mix's count
+const YARDS := ["xa_farm", "xa_corral", "xa_pens", "xa_orchard_plot", "xa_fishponds", "xa_fish_racks", "xa_ghat", "xa_dugout", "xa_apiary"]
+## the Order's buildings, and the families of their surfaces that are trim (the frieze band, the valance, an awning's cloth)
+const ORDER := ["xa_wayside_shrine", "xa_temple", "xa_monastery_white", "xa_vault_pavilion", "qb_shrine", "qb_chorten", "qb_wheel_house", "qb_gate_temple"]
+const TRIM_FAMS := ["xPenbey", "xValance", "tarp", "cloth"]
+const SAFFRON := Vector3(0.80, 0.27, 0.015)      # linear: the Order's saffron (sRGB about 0.91, 0.56, 0.12)
 ## the rows by kind: the lane's left and right, then the works: [key, along the lane (0 its middle, 1 its upper end, in half
 ## lanes), out to the left (metres from the lane's axis, - right), which way it faces ("lane", "up", "down", "out")]
 const KINDS := {
@@ -57,7 +84,36 @@ const BAULK := 3.0
 
 
 static func pack_present() -> bool:
-	return FileAccess.file_exists(PACK) and FileAccess.file_exists(PACK + ".json")
+	return FileAccess.file_exists(PACK) and FileAccess.file_exists(PACK + ".json") and FileAccess.file_exists(PACK_QB) and FileAccess.file_exists(PACK_QB + ".json")
+
+
+static func kit_of(key: String) -> String:
+	return KIT_QB if key.begins_with("qb_") else KIT
+
+
+static func is_building(key: String) -> bool:
+	return not YARDS.has(key)
+
+
+## THE MIX: of a hamlet's buildings (its rows' and its works', the yards apart), two in three become the Qiblai kit's.
+## `slots` is every key in the hamlet's order; the ones that have a Qiblai piece are taken in the hamlet's own order until
+## the share is met. Returns the keys, changed in place
+static func _mix(slots: Array, id: String) -> Array:
+	var buildings := 0
+	var can: Array = []
+	for i in range(slots.size()):
+		var key := str(slots[i])
+		if is_building(key):
+			buildings += 1
+			if QB_FOR.has(key):
+				can.append(i)
+	var want := mini(can.size(), int(round(float(buildings) * QIBLAI_SHARE)))
+	can = _shuffled(can, id, 300)
+	for q in range(want):
+		var i := int(can[q])
+		var alts: Array = QB_FOR[str(slots[i])]
+		slots[i] = alts[int(_unit(id, 340 + i) * float(alts.size())) % alts.size()]
+	return slots
 
 
 ## the lowest and the highest ground under a footprint (its centre and four corners)
@@ -124,7 +180,17 @@ static func plan(H: Dictionary, height_fn: Callable, wet_fn: Callable, lake_fn: 
 			left_keys.append(extra)
 		else:
 			right_keys.append(extra)
-	var rows := [[_shuffled(left_keys, id, 10), 1.0], [_shuffled(right_keys, id, 40), -1.0]]
+	left_keys = _shuffled(left_keys, id, 10)
+	right_keys = _shuffled(right_keys, id, 40)
+	var work_keys: Array = []
+	for e_v: Variant in (K["works"] as Array):
+		var wk := str((e_v as Array)[0])
+		work_keys.append("xa_monastery_white" if wk == "xa_temple" and str(H.get("name", "")) == "Dongkar" else wk)     # "white": the white house on the bench
+	var mixed := _mix(left_keys + right_keys + work_keys, id)
+	left_keys = mixed.slice(0, left_keys.size())
+	right_keys = mixed.slice(left_keys.size(), left_keys.size() + right_keys.size())
+	work_keys = mixed.slice(left_keys.size() + right_keys.size())
+	var rows := [[left_keys, 1.0], [right_keys, -1.0]]
 	var lens := [0.0, 0.0]
 	var gaps := [[], []]
 	for r in range(2):
@@ -148,11 +214,9 @@ static func plan(H: Dictionary, height_fn: Callable, wet_fn: Callable, lake_fn: 
 				k += 1
 			else:
 				left_out += 1
-	for e_v: Variant in (K["works"] as Array):
-		var e: Array = e_v
-		var key := str(e[0])
-		if key == "xa_temple" and str(H.get("name", "")) == "Dongkar":
-			key = "xa_monastery_white"          # "white": the white house on the bench
+	for wi in range((K["works"] as Array).size()):
+		var e: Array = (K["works"] as Array)[wi]
+		var key := str(work_keys[wi])
 		var w := float((SIZE[key] as Array)[0])
 		var d := float((SIZE[key] as Array)[1])
 		var along := float(e[1])
@@ -219,7 +283,7 @@ static func _try(lots: Array, boxes: Array, id: String, k: int, key: String, c: 
 			return false
 	if inside(boxes, c.x, c.y):
 		return false
-	lots.append({"id": "%s/%d" % [id, k], "kit": KIT, "key": key, "v": 0, "x": c.x, "y": ft.x - 0.05, "z": c.y, "ry": ry, "w": w, "d": d})
+	lots.append({"id": "%s/%d" % [id, k], "kit": kit_of(key), "key": key, "v": 0, "x": c.x, "y": ft.x - 0.05, "z": c.y, "ry": ry, "w": w, "d": d})
 	boxes.append([c.x, c.y, ry, w * 0.5 + 1.5, d * 0.5 + 1.5])
 	return true
 
@@ -240,6 +304,38 @@ static func inside(boxes: Array, x: float, z: float) -> bool:
 	return false
 
 
+## A HAMLET'S FOOTPRINTS AS A MASK: its boxes drawn into a grid of `cell` metres over the square of half side `half` round
+## `c`. The sward asks tens of thousands of points a rebuild on a worker thread, and a walk over every box for each (two
+## hundred and fifty in the valley) kept the grass from ever arriving round a hamlet; a mask answers in one read
+static func mask(boxes: Array, c: Vector2, half: float, cell: float = 1.0) -> Dictionary:
+	var n := int(ceil(2.0 * half / cell)) + 1
+	var bits := PackedByteArray()
+	bits.resize(n * n)
+	var x0 := c.x - half
+	var z0 := c.y - half
+	for b_v: Variant in boxes:
+		var b: Array = b_v
+		var r := Vector2(float(b[3]), float(b[4])).length() + cell
+		var cr := cos(float(b[2]))
+		var sr := sin(float(b[2]))
+		for j in range(maxi(0, int((float(b[1]) - r - z0) / cell)), mini(n, int((float(b[1]) + r - z0) / cell) + 2)):
+			for i in range(maxi(0, int((float(b[0]) - r - x0) / cell)), mini(n, int((float(b[0]) + r - x0) / cell) + 2)):
+				var dx := x0 + float(i) * cell - float(b[0])
+				var dz := z0 + float(j) * cell - float(b[1])
+				if absf(dx * cr - dz * sr) <= float(b[3]) + cell * 0.5 and absf(dx * sr + dz * cr) <= float(b[4]) + cell * 0.5:
+					bits[j * n + i] = 1
+	return {"x0": x0, "z0": z0, "n": n, "cell": cell, "bits": bits}
+
+
+static func masked(M: Dictionary, x: float, z: float) -> bool:
+	var n := int(M["n"])
+	var i := int(round((x - float(M["x0"])) / float(M["cell"])))
+	var j := int(round((z - float(M["z0"])) / float(M["cell"])))
+	if i < 0 or j < 0 or i >= n or j >= n:
+		return false
+	return (M["bits"] as PackedByteArray)[j * n + i] != 0
+
+
 ## the plots' footprints as boxes (the sward and the flowers keep out of a field)
 static func plot_boxes(plots: Array) -> Array:
 	var out: Array = []
@@ -249,8 +345,11 @@ static func plot_boxes(plots: Array) -> Array:
 	return out
 
 
-## every hamlet's lots drawn from the pack in one build (one kit load; krator/multikit_city.gd: one MultiMesh a prototype's
-## surface); null with no pack
+## every hamlet's lots drawn from the packs in one build (each kit loaded once; krator/multikit_city.gd: one MultiMesh a
+## prototype's surface), then THE ORDER'S SAFFRON: on every Order building's batches the trim surfaces (TRIM_FAMS) take a
+## saffron copy of their material (a cut-out valance keeps its map for its scallops, the rest are the plain colour over
+## their own relief). The node's meta "order_trim" counts the batches so drawn, each of which carries meta "saffron".
+## null with no pack
 static func build(parent: Node3D, lots: Array) -> Node3D:
 	if not pack_present() or lots.is_empty():
 		return null
@@ -258,14 +357,52 @@ static func build(parent: Node3D, lots: Array) -> Node3D:
 	city.enable_lighting = false                    # a day scene: no lamp rig for a hundred houses
 	var want := {}
 	for L_v: Variant in lots:
-		want["%s:%s#0" % [KIT, str((L_v as Dictionary)["key"])]] = true
+		want["%s:%s#0" % [str((L_v as Dictionary)["kit"]), str((L_v as Dictionary)["key"])]] = true
 	city.only_protos = want
 	var node := city.build_plan({"lots": lots})
 	node.name = "Hamlets"
 	parent.add_child(node)
+	var trimmed := 0
+	var made := {}
+	var bld := node.get_node_or_null("Buildings")
+	for c: Node in (bld.get_children() if bld != null else []):
+		var mmi := c as MultiMeshInstance3D
+		if mmi == null or not mmi.has_meta("krator_proto"):
+			continue
+		var pid := str(mmi.get_meta("krator_proto"))
+		if not ORDER.has(pid.get_slice(":", 1).get_slice("#", 0)) or not city.protos.has(pid):
+			continue
+		var si := int(str(mmi.name).get_slice("_s", str(mmi.name).get_slice_count("_s") - 1))
+		var surfs: Array = (city.protos[pid] as Dictionary)["surfaces"]
+		if si < 0 or si >= surfs.size() or not TRIM_FAMS.has(str((surfs[si] as Dictionary).get("fam", ""))):
+			continue
+		var m0: Material = (surfs[si] as Dictionary).get("material")
+		if not made.has(m0):
+			made[m0] = saffron_of(m0)
+		mmi.material_override = made[m0]
+		mmi.set_meta("saffron", true)
+		trimmed += 1
+	node.set_meta("order_trim", trimmed)
 	node.set_meta("lots", lots.size())
 	node.set_meta("missing", city.missing_kits.keys())
 	return node
+
+
+## a trim material's saffron copy
+static func saffron_of(m0: Material) -> Material:
+	if m0 is ShaderMaterial:
+		var sm := (m0 as ShaderMaterial).duplicate() as ShaderMaterial
+		var cut := sm.shader == KratorKmat.LIB_CUTOUT
+		sm.set_shader_parameter("tint", false)
+		sm.set_shader_parameter("has_albedo", cut)
+		sm.set_shader_parameter("colour", SAFFRON * (1.8 if cut else 1.0))
+		return sm
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(SAFFRON.x, SAFFRON.y, SAFFRON.z).linear_to_srgb()
+	bm.roughness = 0.85
+	if m0 is BaseMaterial3D:
+		bm.cull_mode = (m0 as BaseMaterial3D).cull_mode
+	return bm
 
 
 ## the fields of every hamlet as one mesh on the ground (4 m quads, a hand over it), on Esper's plot shader: UV metres

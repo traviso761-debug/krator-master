@@ -14,7 +14,7 @@ const FLAGS := preload("res://oidong/ov_flags.gdshader")
 const WHITEWASH := Color(0.78, 0.76, 0.70)
 const STONE := Color(0.20, 0.19, 0.175)
 const GILT := Color(0.83, 0.52, 0.12)
-const OCHRE := Color(0.42, 0.11, 0.05)
+const SAFFRON := Color(0.91, 0.56, 0.12)      # the Order's saffron (the owner, 2026-12-01: "Order bldgs get saffron trim"); sRGB, as ov_village.gd SAFFRON is in linear
 const WOOD := Color(0.13, 0.085, 0.05)
 const FLAG_COLOURS := [Color(0.03, 0.13, 0.52), Color(0.86, 0.86, 0.82), Color(0.60, 0.035, 0.03), Color(0.04, 0.30, 0.09), Color(0.85, 0.60, 0.04)]
 
@@ -70,13 +70,13 @@ static func chorten(scale: float = 1.0) -> Node3D:
 	var stone := _mat(STONE, 0.92)
 	var white := _mat(WHITEWASH, 0.86)
 	var gilt := _mat(GILT, 0.34, 0.75)
-	var ochre := _mat(OCHRE, 0.8)
+	var ochre := _mat(SAFFRON, 0.8)
 	var s := scale
 	var y := -0.5 * s                      # the plinth's foot is in the ground: a slope does not show under it
 	y = _box(root, body, 4.4 * s, 0.95 * s, y, stone)
 	y = _box(root, body, 3.8 * s, 0.40 * s, y, stone)
 	y = _box(root, body, 3.2 * s, 0.40 * s, y, stone)
-	# the throne, a band of ochre under its cornice
+	# the throne, a band of saffron under its cornice
 	y = _box(root, body, 2.7 * s, 0.95 * s, y, white)
 	y = _box(root, body, 2.82 * s, 0.14 * s, y, ochre)
 	y = _box(root, body, 2.96 * s, 0.12 * s, y, white)

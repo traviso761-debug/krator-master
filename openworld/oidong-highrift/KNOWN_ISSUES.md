@@ -27,14 +27,25 @@
 - [ ] **Three stations.** `longsong`, `cataract` and `mirror` (the High Rift by Lake Verdigris). Owed: the High Rift's
   head (the pass), the Opaline staircase where the High Rift opens into the valley, a lake-shore station on the 2,000 m
   lake, a bench village's.
-- [ ] **Longsong's fifteen villages are drawn at PROPOSED sites, and no village is moved.** `tools/valley_places.py`
-  picks a site for each on the Longsong station's own baked ground (`godot/data/oidong-valley/longsong/hamlets.json`:
-  within 9 km, of the kind its name is read to mean: the river's terrace, a tarn's shore, a spring, the hills' foot, a
-  bench's lip, a knoll), and `godot/oidong/ov_village.gd` draws them from the Xanadu kit's pack with their fields. The
-  readings of the names are the proposal's own, for the owner to correct. The region's ring (`src/48-world-site.js`),
-  the sim's books, the web page and the scale model are as they were: adopting the sites there is a separate decision
-  (it moves `LS.RING` and the year test). The hamlets are placement only: no people, no interiors, no roads between them,
-  and the pack is git-ignored, so a checkout without it plans them and draws only the fields.
+- [ ] **Longsong's fifteen villages: the sites are ACCEPTED (the owner, 2026-12-01: "sites are fine"), and the region's
+  plan has not followed yet.** `tools/valley_places.py` picks a site for each on the Longsong station's own baked ground
+  (`godot/data/oidong-valley/longsong/hamlets.json`: within 9 km, of the kind its name is read to mean: the river's
+  terrace, a tarn's shore, a spring, the hills' foot, a bench's lip, a knoll), and `godot/oidong/ov_village.gd` draws
+  them with their fields. Owed, each its own piece of work: the region's ring (`src/48-world-site.js`, `LS.RING`), the
+  sim's books and its year test, the web page's re-bake; and none of it can be done on the model's land as it stands,
+  because the sites were picked on the Godot valley's land (the walls, foothills and benches of `valley_land.py`), which
+  the scale model does not have yet (the first entry here). The model's edit comes first. The hamlets are placement
+  only: no people, no interiors, no roads between them, and the packs are git-ignored, so a checkout without them plans
+  the hamlets and draws only the fields.
+- [ ] **The villages' kits are a mix by count, not a designed village set.** The owner, 2026-12-01: "villages should
+  [be] drawn 66% qiblai 33% xanadu and Order bldgs get saffron trim". Two buildings in three of every hamlet are the
+  Qiblai kit's (its cube houses, trades, shrines, the gate temple, the wheel house), one in three the Xanadu kit's (the
+  farmhouses, dairies, mills, boat sheds, the white monastery); the yards (farmyard, pens, corral, orchard, ponds,
+  racks, the ghat, the dugouts) are Xanadu's and stand outside the count. Qiblai's is a city kit: its houses are row
+  houses standing free here, their party walls blank. The Order's buildings take saffron on their frieze bands,
+  valances and awnings (a material copy at draw time, `ov_village.gd` `saffron_of`; the packs are unchanged), and the
+  native chortens' bands are saffron. A village set of the Qiblai kit (a farmhouse, a byre, free-standing houses with
+  four faces) would be the kit's own work.
 - [ ] **The shrines are stand-ins.** `ov_shrine.gd`'s whitewashed chorten and prayer flags stand by each seat, on the
   cauldron's rim, at the head of each hill hamlet's lane and on the shrine sites of `hamlets.json`; the Order's own
   architecture is not a kit. The passes are found and recorded (`tools/valley_passes.py`,

@@ -115,9 +115,10 @@ side, with a dramatic ledge/tabling where the Oidong Cataract falls"). Guari's b
   Canyon to the Ricochet, and Strongbow's elevator as a record.
 - `godot/oidong.gd` and `godot/oidong/`: the scene (`--at=<station>`), the plants by belt from the streamed world's flora
   library (`ov_flora.gd`), the meadow's sward, the Cataract's water (`ov_cataract.gd`, on core/water's fall and plunge),
-  the shrines (`ov_shrine.gd`: a chorten and its prayer flags), Longsong's fifteen villages at their proposed sites from
-  the Xanadu kit's pack with their fields (`ov_village.gd`; the sites are `tools/valley_places.py`'s, on the station's
-  baked ground), the weather cells and the volumetric clouds. Test: `godot/tests/oidong_test.gd`.
+  the shrines (`ov_shrine.gd`: a chorten and its prayer flags), Longsong's fifteen villages at their accepted sites with
+  their fields (`ov_village.gd`: two buildings in three from the Qiblai kit's pack, one in three from the Xanadu kit's,
+  the Order's buildings with saffron trim; the sites are `tools/valley_places.py`'s, on the station's baked ground), the
+  weather cells and the volumetric clouds. Test: `godot/tests/oidong_test.gd`.
 
 What it changes against the model, and what is owed, is in `KNOWN_ISSUES.md`.
 

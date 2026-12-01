@@ -39,6 +39,7 @@ var look: Dictionary = {}
 var flora: Node3D = null
 var sampler: RefCounted = null
 var grass: Node3D = null
+var _keep_out: Array = []          # hamlet_keep_out(), made once
 var cataract: Node3D = null
 var shrines: Array = []       # the shrines drawn (oidong/ov_shrine.gd): Node3D, each with meta "at"
 var hamlets: Array = []       # the hamlets' plans (oidong/ov_village.gd plan()), each with "node" where the kit's pack drew it
@@ -278,7 +279,7 @@ func _setup_shrines() -> void:
 	stats["shrines"] = shrines.size()
 
 
-## THE HAMLETS (oidong/ov_village.gd: the Xanadu kit's houses along a lane, on the ground under them, by the kind of their
+## THE HAMLETS (oidong/ov_village.gd: the Qiblai and the Xanadu kits' houses, two to one, along a lane, on the ground under them, by the kind of their
 ## site: the river's terrace, a tarn's shore, a spring, the hills' foot, a bench's lip, a knoll; their fields beside them).
 ## Every hamlet of the station's file is planned; their buildings are drawn in one build from the kit's pack. With no pack
 ## in the checkout the plans are still made (the plants and the sward keep out of the footprints, the fields are drawn)
@@ -308,6 +309,8 @@ func _setup_hamlets() -> void:
 
 ## every hamlet's footprints and fields, and a box round each hamlet for the quick test
 func hamlet_keep_out() -> Array:
+	if not _keep_out.is_empty():
+		return _keep_out
 	var boxes: Array = []
 	var near: Array = []
 	for P_v: Variant in hamlets:
@@ -320,8 +323,10 @@ func hamlet_keep_out() -> Array:
 		for b_v: Variant in (P["boxes"] as Array) + ValleyVillage.plot_boxes(P["plots"] as Array):
 			var bx: Array = b_v
 			reach = maxf(reach, Vector2(float(bx[0]) - c.x, float(bx[1]) - c.y).length())
-		near.append([c.x, c.y, 300.0, reach + 70.0])
-	return [boxes, near]
+		var own: Array = (P["boxes"] as Array) + ValleyVillage.plot_boxes(P["plots"] as Array)
+		near.append([c.x, c.y, reach + 34.0, reach + 70.0, ValleyVillage.mask(own, c, reach + 34.0)])
+	_keep_out = [boxes, near]
+	return _keep_out
 
 
 func _setup_sim() -> void:
@@ -498,11 +503,26 @@ func site_pois() -> Array:
 		var lb: Vector2 = (P["lane"] as Array)[1]
 		var hc: Vector2 = P["centre"]
 		var side := Vector2(-(lb - la).normalized().y, (lb - la).normalized().x)
-		var e := hc - (lb - la).normalized() * 150.0 - side * 120.0
-		out.append({"label": "%s, a %s hamlet" % [str(P["name"]), str(P["kind"])], "eye": Vector3(e.x, y.call(hc.x, hc.y) + 52.0, e.y), "target": Vector3(hc.x, y.call(hc.x, hc.y) + 4.0, hc.y)})
+		var e := hc - (lb - la).normalized() * 105.0 - side * 80.0
+		out.append({"label": "%s, a %s hamlet" % [str(P["name"]), str(P["kind"])], "eye": Vector3(e.x, y.call(hc.x, hc.y) + 34.0, e.y), "target": Vector3(hc.x, y.call(hc.x, hc.y) + 5.0, hc.y)})
 		if str(P["kind"]) in ["terrace", "lake"]:
 			var back := la + (la - lb).normalized() * 16.0
 			out.append({"label": "%s's lane (walk)" % str(P["name"]), "walk": true, "walk_pos": Vector3(back.x, 0, back.y), "yaw_deg": rad_to_deg(atan2(-(lb.x - la.x), -(lb.y - la.y))), "pitch_deg": 2.0})
+	# THE ORDER'S BUILDINGS, one of each kind drawn, from the lane in front of it: the saffron trim
+	var shown := {}
+	for P_v: Variant in by_near:
+		for L_v: Variant in ((P_v as Dictionary)["lots"] as Array):
+			var L: Dictionary = L_v
+			var key := str(L["key"])
+			if not ValleyVillage.ORDER.has(key) or shown.has(key) or shown.size() >= 4:
+				continue
+			shown[key] = true
+			var ry := float(L["ry"])
+			var front := Vector2(sin(ry), cos(ry))
+			var reach := float(L["d"]) * 0.5 + maxf(9.0, float(L["w"]) * 0.9)
+			var ep := Vector2(float(L["x"]), float(L["z"])) + front * reach + Vector2(front.y, -front.x) * reach * 0.35
+			out.append({"label": "The Order's trim (%s at %s)" % [key, str((P_v as Dictionary)["name"])], "eye": Vector3(ep.x, maxf(float(y.call(ep.x, ep.y)), float(L["y"])) + 3.0 + reach * 0.12, ep.y),
+				"target": Vector3(float(L["x"]), float(L["y"]) + 2.0 + float(L["w"]) * 0.22, float(L["z"]))})
 	if hamlets.size() > 3:
 		out.append({"label": "The villages round the seat from above", "eye": Vector3(600.0, y0 + 1500.0, 2600.0), "target": Vector3(-300.0, y0, -900.0)})
 	var rv := river_near()
