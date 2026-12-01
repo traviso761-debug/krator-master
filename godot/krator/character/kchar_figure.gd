@@ -3139,6 +3139,7 @@ const LEGJ := ["UpLeg", "Leg", "Foot", "Toe"]
 # twin of rigidTargets in 50-figure.js: riding the parent joint; while a clip plays, a chain's rest is where the
 # garment's own body weights (kit bw, not the legs') put its points in this pose (a chain wholly above the hip joint),
 # or its top point (one reaching below: the rest keeps the shape it hangs in from its parent and moves with that point)
+const LEG_FOLLOW := 0.85        # the share of a thigh's swing a chain on its side takes (_rigid)
 func _rigid(ch: Dictionary) -> Transform3D:
 	var M: Transform3D = _gp(ch["parent"]) * (ch["pbind"] as Transform3D)
 	var tw := []
@@ -3224,6 +3225,47 @@ func _rigid(ch: Dictionary) -> Transform3D:
 		for k in range(1, tw.size()):
 			var fk := clampf(((ch["p"][k] as Vector3).y - hm0.y) / maxf(1e-4, y0 - hm0.y), 0.0, 1.0)
 			tw[k] = F * (ch["p"][k] as Vector3) + off * fk
+		# LEG FOLLOW (the owner, 2026-11-30; what KawaiiPhysics calls a sync bone): a chain that hangs below the hips is
+		# turned about a hip joint by a share of that thigh's swing from hanging, where the swing is toward the chain's side
+		# of the body, so a robe's front rises with a kicking leg and is not left hanging for the leg to pass through.
+		# Nothing under 35 degrees of swing (a walk's stride is the collisions' and the hull's, as before), all of the share
+		# by 70. The targets as they were are kept (tw_rig): the joints' turns are measured from them
+		var tw_rig := tw.duplicate()
+		var followed := false
+		for side: String in ["Left", "Right"]:
+			var ul_f := skeleton.find_bone(side + "UpLeg")
+			var kn_f := skeleton.find_bone(side + "Leg")
+			if ul_f < 0 or kn_f < 0:
+				continue
+			var hj: Vector3 = _gp(ul_f).origin
+			var d1: Vector3 = (_gp(kn_f).origin - hj).normalized()
+			var d0: Vector3 = (F.basis.orthonormalized() * (skeleton.get_bone_global_rest(kn_f).origin - skeleton.get_bone_global_rest(ul_f).origin)).normalized()
+			var ang := acos(clampf(d0.dot(d1), -1.0, 1.0))
+			# standing only (the hips at their height; a kick may lean the trunk): seated, kneeling or riding, the cloth lies
+			# on the thighs by the collisions as it did
+			var w_e := smoothstep(deg_to_rad(35.0), deg_to_rad(70.0), ang) * smoothstep(0.70, 0.82, hip_r)
+			if w_e <= 0.0:
+				continue
+			var sw_h := Vector3(d1.x - d0.x, 0.0, d1.z - d0.z)
+			if sw_h.length_squared() < 1e-6:
+				continue
+			sw_h = sw_h.normalized()
+			var q_sw := Quaternion(d0, d1)
+			var hip_c: Vector3 = _gp(hi).origin
+			for k in range(1, tw.size()):
+				var out_h := Vector3((tw_rig[k] as Vector3).x - hip_c.x, 0.0, (tw_rig[k] as Vector3).z - hip_c.z)
+				if out_h.length_squared() < 1e-6:
+					continue
+				# the chains the leg swings toward, and a little of their neighbours; more toward the hem than at the waist
+				var w_b := smoothstep(-0.35, 0.70, out_h.normalized().dot(sw_h))
+				var w_k := LEG_FOLLOW * w_e * w_b * lerpf(0.55, 1.0, float(k) / float(maxi(1, tw.size() - 1)))
+				if w_k > 0.001:
+					tw[k] = hj + Quaternion.IDENTITY.slerp(q_sw, w_k) * ((tw[k] as Vector3) - hj)
+					followed = true
+		if followed:
+			ch["tw_rig"] = tw_rig
+		else:
+			ch.erase("tw_rig")
 	ch["tw"] = tw
 	# the root joint where its point is
 	skeleton.set_bone_pose_position(ch["bones"][0], _gp(ch["parent"]).affine_inverse() * (tw[0] as Vector3))
@@ -3401,7 +3443,8 @@ func _cloth_step(dt: float) -> void:
 			var prev := _gp(ch["parent"]).basis.get_rotation_quaternion()
 			var bones: Array = ch["bones"]
 			for k in bones.size():
-				var r0: Vector3 = (ch["tw"][k + 1] - ch["tw"][k]).normalized()
+				var tw_r: Array = ch.get("tw_rig", ch["tw"])      # (before the leg follow: the joints' rest way under M)
+				var r0: Vector3 = (tw_r[k + 1] - tw_r[k]).normalized()
 				var r1: Vector3 = (ch["x"][k + 1] - ch["x"][k]).normalized()
 				var wq := (Quaternion(r0, r1) if r0.dot(r1) < 0.99999 else Quaternion()) * rq
 				skeleton.set_bone_pose_rotation(bones[k], (prev.inverse() * wq).normalized())
