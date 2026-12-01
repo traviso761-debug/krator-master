@@ -62,6 +62,12 @@ var wide_clim := PackedByteArray()
 var far_f32 := PackedFloat32Array()
 var far_w := 0
 var far_h := 0
+## OPT-IN (the Oidong Valley: openworld/oidong-highrift/tools/bake_valley.py): a region whose float heights are finer than the
+## scale model's 2 km (meta.json `m_per_sample`: the valley's eroded land at 500 m), and the far ring's own cell and reach
+## (ground.json `far_ring`: {cell, half}); 2 km cells to 80 km otherwise, as every other site
+var far_step := 1.0          # the region's samples a scale-model pixel
+var far_cell := 2000.0
+var far_half := FAR_HALF_KM * 1000.0
 var lakes: Array = []
 ## the rock's colour by its lithology byte (ground.json `litho_palette`: [[u_max, r, g, b, name], ...], linear albedo): each
 ## vertex takes its colour here and hands it to the shader in CUSTOM0, so neighbouring rocks blend across a triangle and never
@@ -132,8 +138,13 @@ func load_data() -> bool:
 		far_lo = float(((rmeta as Dictionary)["height"] as Dictionary)["lo"])
 		far_hi = float(((rmeta as Dictionary)["height"] as Dictionary)["hi"])
 		far_img = Image.new()
-		if far_img.load(region_dir + "height.png") != OK:
+		# a region may ship its float heights alone (the valley's eroded land has no 8-bit png)
+		if not FileAccess.file_exists(region_dir + "height.png") or far_img.load(region_dir + "height.png") != OK:
 			far_img = null
+		far_step = 2000.0 / float((rmeta as Dictionary).get("m_per_sample", 2000.0))
+		if meta.get("far_ring") is Dictionary:
+			far_cell = float((meta["far_ring"] as Dictionary).get("cell", far_cell))
+			far_half = float((meta["far_ring"] as Dictionary).get("half", far_half))
 		var fd: Variant = (rmeta as Dictionary).get("f32")
 		if fd is Dictionary and FileAccess.file_exists(region_dir + str((fd as Dictionary)["file"])):
 			var sz: Array = (rmeta as Dictionary)["size"]
@@ -161,8 +172,8 @@ func _grid(a: PackedFloat32Array, n: int, cell: float, half: float, x: float, z:
 
 func far_at(x: float, z: float) -> float:
 	if not far_f32.is_empty():
-		var fpx: float = site_px.x + x / 2000.0 - float(far_box[0])
-		var fpy: float = site_px.y + z / 2000.0 - float(far_box[1])
+		var fpx: float = (site_px.x + x / 2000.0 - float(far_box[0])) * far_step
+		var fpy: float = (site_px.y + z / 2000.0 - float(far_box[1])) * far_step
 		var fi: int = clampi(int(floor(fpx)), 0, far_w - 2)
 		var fj: int = clampi(int(floor(fpy)), 0, far_h - 2)
 		var ftx: float = clampf(fpx - fi, 0.0, 1.0)
@@ -676,7 +687,7 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	_build_ring(terrain_root, "Mid", Callable(self, "_mid_at"), c_mid, h_mid, h_near - c_mid, 0.5)
 	if not wide.is_empty():
 		_build_ring(terrain_root, "Wide", Callable(self, "_wide_at"), c_wide, h_wide, h_mid - c_wide, 0.7)
-	_build_ring(terrain_root, "Far", Callable(self, "far_at"), 2000.0, FAR_HALF_KM * 1000.0, (h_wide if not wide.is_empty() else h_mid) - 2000.0, 1.0)
+	_build_ring(terrain_root, "Far", Callable(self, "far_at"), far_cell, far_half, (h_wide if not wide.is_empty() else h_mid) - far_cell, 1.0)
 	# collision: the near and the mid rings (the far land is out of reach)
 	var near_body := Node3D.new()
 	near_body.name = "GroundCollision"
@@ -698,7 +709,8 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 		for p_v: Variant in (S["pts"] as Array):
 			var p: Array = p_v
 			line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1]))])
-		_ribbon(water_root, str(S.get("id", "Stream")), line, float(S.get("w", 2.0)), 0.14, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
+		# a stream's own lift (a river in a channel cut for it: the valley's, bake_valley.py); a hand's breadth otherwise
+		_ribbon(water_root, str(S.get("id", "Stream")), line, float(S.get("w", 2.0)), float(S.get("lift", 0.14)), Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
 	# the water: the Bruk cedra (its bed + 1.9 m, 16 m across) and the leat (its level, 2.6 m across), where the site has them
 	if not river.is_empty():
 		var riv_line: Array = []

@@ -24,6 +24,8 @@ uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a gr
 uniform vec3 ground_tint = vec3(1.0, 1.0, 1.0);
 uniform vec3 wet_color = vec3(0.10, 0.20, 0.06);   // linear
 uniform float wet_mix = 0.0;
+// how much the wet ground shines (Esper's damp silt: 0.25); a meadow's wet ground is grass, not a sheet (the valley: 0.05)
+uniform float wet_gloss = 0.25;
 // THE CLIMATE PASS (Guari's megabreccia, godot/guari.gd; off by default, so Esper, Solta and Mantis are unchanged). The bake's
 // three bytes a cell arrive in UV (rain / 4080 mm, (mean temperature + 40) / 63.75) and UV2.x (the block's lithology); past
 // the baked rings UV is -1 and the far land's climate is the site's, carried by the lapse rate to the vertex's height.
@@ -280,7 +282,7 @@ void fragment() {
 	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
 	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	ROUGHNESS = clamp(mix(0.92, nr.b, 0.6) - wet * 0.25, 0.3, 1.0);
+	ROUGHNESS = clamp(mix(0.92, nr.b, 0.6) - wet * wet_gloss, 0.3, 1.0);
 	SPECULAR = 0.35;
 	if (debug_mode == 1) { ALBEDO = vec3(macro); }
 	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }

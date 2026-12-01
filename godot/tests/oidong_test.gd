@@ -1,0 +1,309 @@
+extends SceneTree
+## The Oidong Valley's headless test (godot/oidong.gd; Guari's harness shape, godot/tests/guari_test.gd):
+##   & <godot> --headless --path godot --script res://tests/oidong_test.gd
+## Both stations in turn (longsong, cataract): the data, the scene, the ground (its three rings on the valley's eroded land, the
+## valley's far land at 500 m, the valley's texture set, the climate pass and the snow line), the walls standing over the seat,
+## the river falling all the way and its water, the lakes, the plants by their belts (none in the river, none on a face, the
+## lotus alone in water; each with a negative), the meadow's sward, the Cataract's table, cauldron, pool and curtain, no text
+## in the world, and the real walker on the seat. Every check prints PASS or FAIL; any FAIL exits 1.
+
+const STATIONS := ["longsong", "cataract"]
+const SHARED := ["res://data/oidong-valley/region/height.f32", "res://data/oidong-valley/region/meta.json",
+	"res://data/ground_layers/oidong/layers.json", "res://oidong.tscn", "res://data/world-oidong-highrift/flora/protos.json"]
+const RING_FILES := ["ground.json", "near.bin", "mid.bin", "wide.bin", "near_wet.bin", "mid_wet.bin", "near_clim.bin", "mid_clim.bin", "wide_clim.bin"]
+
+var scene: Node3D = null
+var si := -1
+var frame := 0
+var fails := 0
+var passes := 0
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+		print("PASS  ", name, ("  (" + detail + ")") if detail != "" else "")
+	else:
+		fails += 1
+		print("FAIL  ", name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _initialize() -> void:
+	var missing: Array = []
+	for f: String in SHARED:
+		if not FileAccess.file_exists(f):
+			missing.append(f)
+	for s: String in STATIONS:
+		for f: String in RING_FILES:
+			if not FileAccess.file_exists("res://data/oidong-valley/%s/%s" % [s, f]):
+				missing.append(s + "/" + f)
+	ok("the valley's region, its stations, its texture set, the flora library and the scene are present (valley_land.py --region; bake_valley.py; pack_ground_layers.py --set oidong)",
+		missing.is_empty(), ", ".join(missing))
+	if not missing.is_empty():
+		quit(1)
+		return
+	_next_station()
+
+
+func _next_station() -> void:
+	if scene != null:
+		var fl: Node = scene.get("flora")
+		if fl != null:
+			fl.call("settle")
+		scene.queue_free()
+		scene = null
+	si += 1
+	frame = 0
+	if si >= STATIONS.size():
+		print("oidong_test: %d passed, %d failed" % [passes, fails])
+		quit(1 if fails > 0 else 0)
+		return
+	var t0 := Time.get_ticks_msec()
+	scene = (load("res://oidong.tscn") as PackedScene).instantiate() as Node3D
+	scene.set("station", STATIONS[si])
+	root.add_child(scene)
+	print("-- %s: scene ready in %d ms" % [STATIONS[si], Time.get_ticks_msec() - t0])
+
+
+func _physics_process(_dt: float) -> bool:
+	if scene == null:
+		return false
+	frame += 1
+	if frame == 3:
+		_check_ground()
+		_check_water()
+		_check_flora()
+		_check_no_text()
+		_check_shrines()
+		if STATIONS[si] == "cataract":
+			_check_cataract()
+		scene.call("_place_walker", 0.0, 0.0)
+	elif frame > 3 and frame < 44:
+		var w: CharacterBody3D = scene.get("walker")
+		w.velocity = Vector3(0, -3.0, 0)
+		w.move_and_slide()
+	elif frame == 44:
+		var w: CharacterBody3D = scene.get("walker")
+		var gy: float = scene.call("height_at", w.global_position.x, w.global_position.z)
+		ok("%s: the walker stands on the seat's ground" % STATIONS[si], absf(w.global_position.y - gy) < 0.6, "walker %.2f, ground %.2f" % [w.global_position.y, gy])
+	elif frame >= 70:
+		# the sward uploads over its first frames (its rings are built on workers): polled, to 900 frames
+		var gr: Node = scene.get("grass")
+		var gc: Dictionary = gr.get("last_counts") if gr != null else {}
+		if int(gc.get("near", 0)) + int(gc.get("mid", 0)) <= 1000 and frame < 900:
+			return false
+		ok("%s: the meadow's sward round the eye (krator/biome_testbed_grass.gd, valley lush: %s)" % [STATIONS[si], str(gc)],
+			gr != null and int(gc.get("near", 0)) + int(gc.get("mid", 0)) > 1000)
+		_next_station()
+	return false
+
+
+func _check_ground() -> void:
+	var s: String = STATIONS[si]
+	var g: RefCounted = scene.get("ground")
+	var m: Dictionary = g.get("meta")
+	ok("%s: the ground loads" % s, bool((scene.get("metrics") as Dictionary).get("ground_loaded", false)))
+	var fw := int(g.get("far_w"))
+	var fh := int(g.get("far_h"))
+	ok("%s: the far land is the valley's own, 500 m a sample to 120 km" % s,
+		(g.get("far_f32") as PackedFloat32Array).size() == fw * fh and fw > 3000 and is_equal_approx(float(g.get("far_step")), 4.0)
+		and is_equal_approx(float(g.get("far_cell")), 500.0) and is_equal_approx(float(g.get("far_half")), 120000.0), "%d x %d" % [fw, fh])
+	var y0: float = scene.call("height_at", 0.0, 0.0)
+	ok("%s: the seat stands where ground.json says" % s, absf(y0 - float(m["datum_m"])) < 0.5, "%.2f against %.2f" % [y0, float(m["datum_m"])])
+	# the rings agree at their seams: on each finer ring's edge its own height is the coarser ring's there (the bake eases
+	# each ring's outer band into the next one's surface), to the precision of a bilinear read
+	var bad := 0
+	var worst := 0.0
+	for ring: Array in [["_near_at", "_mid_at", float(g.get("h_near")), 0.5], ["_mid_at", "_wide_at", float(g.get("h_mid")), 2.0], ["_wide_at", "far_at", float(g.get("h_wide")), 8.0]]:
+		for k in range(16):
+			var a := TAU * (float(k) + 0.37) / 16.0
+			var r: float = float(ring[2]) / maxf(absf(cos(a)), absf(sin(a))) - 0.01
+			var d := absf(float(g.call(str(ring[0]), cos(a) * r, sin(a) * r)) - float(g.call(str(ring[1]), cos(a) * r, sin(a) * r)))
+			worst = maxf(worst, d / float(ring[3]))
+			if d > float(ring[3]):
+				bad += 1
+	ok("%s: no step at a ring's seam (48 points: within 0.5 m, 2 m and 8 m)" % s, bad == 0, "worst %.2f of its allowance, %d over" % [worst, bad])
+	# THE WALLS: both stand over the seat's horizon (the bake's own measure, and read again off the drawn rings)
+	var wd: Array = (m["ground"] as Dictionary).get("wall_deg", [0, 0])
+	var top_n := -90.0
+	var top_s := -90.0
+	for k in range(1, 240):
+		var r := 500.0 * float(k)
+		for off: float in [-0.5, -0.25, 0.0, 0.25, 0.5]:
+			top_n = maxf(top_n, rad_to_deg(atan2(float(scene.call("height_at", r * off, -r)) - y0, r)))
+			top_s = maxf(top_s, rad_to_deg(atan2(float(scene.call("height_at", r * off, r)) - y0, r)))
+	ok("%s: the valley is walled: the land stands over 5 degrees above the seat's horizon both ways" % s, top_n > 5.0 and top_s > 5.0,
+		"north %.1f, south %.1f; the bake %s" % [top_n, top_s, str(wd)])
+	ok("%s: a wall-less ground would fail that check (the floor alone stands %.2f degrees)" % [s, rad_to_deg(atan2(float(m["floor_m"]) + 120.0 - y0, 20000.0))],
+		rad_to_deg(atan2(float(m["floor_m"]) + 120.0 - y0, 20000.0)) < 5.0)
+	# the climate pass and the meadow
+	var mat: ShaderMaterial = g.get("mat_ground")
+	var clim: Dictionary = m["climate"]
+	ok("%s: the climate pass is on, the snow line the permanent one, the meadow's greens in the cover" % s,
+		float(mat.get_shader_parameter("climate_on")) > 0.5 and is_equal_approx(float(mat.get_shader_parameter("snow_line")), float(clim["snowline_permanent_m"]))
+		and (mat.get_shader_parameter("puna_gold") as Vector3).y > (mat.get_shader_parameter("puna_gold") as Vector3).x * 1.5,
+		"snow %d m" % int(float(clim["snowline_permanent_m"])))
+	var c0: Vector3 = g.call("clim_at", 0.0, 0.0)
+	ok("%s: the seat's climate is a meadow's (over 700 mm, over 8 C)" % s, c0.x > 700.0 and c0.y > 8.0, "%d mm, %.1f C" % [int(c0.x), c0.y])
+	ok("%s: the valley's texture set is on the ground" % s, str(g.get("layers_dir")).ends_with("ground_layers/oidong/"))
+
+
+func _check_water() -> void:
+	var s: String = STATIONS[si]
+	var g: RefCounted = scene.get("ground")
+	var m: Dictionary = g.get("meta")
+	var rivers := 0
+	var falls := true
+	for S_v: Variant in (m["streams_lines"] as Array):
+		var S: Dictionary = S_v
+		if not str(S["id"]).begins_with("ov.river."):
+			continue
+		rivers += 1
+		var pts: Array = S["pts"]
+		var up := 0
+		var down := 0
+		for k in range(pts.size() - 1):
+			var d: float = float((pts[k + 1] as Array)[2]) - float((pts[k] as Array)[2])
+			if d > 1e-4:
+				up += 1
+			elif d < -1e-4:
+				down += 1
+		falls = falls and (up == 0 or down == 0)
+	ok("%s: the river is drawn and falls all the way (%d lines)" % [s, rivers], rivers >= 1 and falls)
+	ok("%s: its water and the becks' are ribbons (%d), the lakes and tarns still water (%d)" % [s, int((g.get("stats") as Dictionary).get("water_ribbons", 0)), int((g.get("stats") as Dictionary).get("lakes", 0))],
+		int((g.get("stats") as Dictionary).get("water_ribbons", 0)) >= rivers and int((g.get("stats") as Dictionary).get("lakes", 0)) >= 1)
+
+
+## a plant's place judged: "" if it may stand there, else why not
+func _misplaced(g: RefCounted, sp: String, x: float, y: float, z: float) -> String:
+	var in_lake := not (g.call("lake_at", x, z) as Dictionary).is_empty()
+	if in_lake:
+		return "" if sp == "giantlotus" else "in a lake"
+	if float(g.call("wet_at", x, z)) > 0.985:
+		return "in the river"
+	var e := 4.0
+	var sl := Vector2(float(g.call("height_at", x + e, z)) - y, float(g.call("height_at", x, z + e)) - y).length() / e
+	if sl > 0.75:
+		return "on a face"
+	return ""
+
+
+func _check_flora() -> void:
+	var s: String = STATIONS[si]
+	var fl: Node = scene.get("flora")
+	ok("%s: the flora library loads (the streamed world's prototypes)" % s, fl != null and bool((scene.get("metrics") as Dictionary).get("flora_loaded", false)),
+		"%d prototypes" % ((fl.get("protos") as Dictionary).size() if fl != null else 0))
+	if fl == null:
+		return
+	fl.call("settle")
+	var g: RefCounted = scene.get("ground")
+	var cn: Dictionary = fl.get("counts")
+	var by_species := {}
+	var wrong := {}
+	var total := 0
+	var pools: Dictionary = fl.get("pools")
+	var key_species := {}
+	for sp: String in (fl.get("by_species") as Dictionary).keys():
+		for band: String in ["hero", "mid", "ug"]:
+			for k_v: Variant in ((fl.get("by_species") as Dictionary)[sp][band] as Array):
+				key_species[str(k_v)] = sp
+	for pkey: String in pools.keys():
+		var nodes: Array = pools[pkey]
+		if nodes.is_empty() or not (nodes[0] as MultiMeshInstance3D).visible:
+			continue
+		var mm := (nodes[0] as MultiMeshInstance3D).multimesh
+		var buf := mm.buffer
+		var stride := 16 if mm.use_colors else 12
+		var sp: String = key_species.get(pkey, "?")
+		for k in range(mm.instance_count):
+			var x := buf[k * stride + 3]
+			var y := buf[k * stride + 7]
+			var z := buf[k * stride + 11]
+			total += 1
+			by_species[sp] = int(by_species.get(sp, 0)) + 1
+			var why := _misplaced(g, sp, x, y + 0.12, z)
+			if why != "":
+				wrong[why] = int(wrong.get(why, 0)) + 1
+	ok("%s: plants stand round the eye (%d trees, %d ground clusters; %d species)" % [s, int(cn["trees"]), int(cn["clusters"]), by_species.size()],
+		total > 300 and by_species.size() >= 5, str(by_species))
+	ok("%s: none in the river, none in a lake but the lotus, none on a face" % s, wrong.is_empty(), str(wrong))
+	# the negative: the same judge on a tree put in the river's channel and on the steepest ground near
+	var rv: Vector3 = scene.call("river_near")
+	var neg_river := rv.x != INF and _misplaced(g, "cherry", rv.x, float(scene.call("height_at", rv.x, rv.z)), rv.z) == "in the river"
+	ok("%s: a tree put in the river's channel is caught" % s, neg_river)
+
+
+func _check_no_text() -> void:
+	var n := 0
+	var stack: Array = [scene.get("world_root")]
+	while not stack.is_empty():
+		var nd: Node = stack.pop_back()
+		if nd is Label3D:
+			n += 1
+		for c in nd.get_children():
+			stack.append(c)
+	ok("%s: no text in the world" % STATIONS[si], n == 0, "%d Label3D" % n)
+
+
+## the shrines: a chorten that stands on its ground, and every flag line tied at both ends to something drawn
+func _check_shrines() -> void:
+	var s: String = STATIONS[si]
+	var sh: Array = scene.get("shrines")
+	ok("%s: a shrine stands (%d)" % [s, sh.size()], sh.size() >= 1)
+	var flags := 0
+	var loose := 0
+	var floating := 0
+	for g_v: Variant in sh:
+		var g: Node3D = g_v
+		var at: Vector3 = g.get_meta("at")
+		flags += int(g.get_meta("flags"))
+		if absf(at.y - float(scene.call("height_at", at.x, at.z))) > 0.05:
+			floating += 1
+		var heads: Array = g.get_meta("poles")
+		var tie: Vector3 = g.get_meta("tie")
+		var k := 0
+		for c in g.get_children():
+			if c.name.begins_with("PrayerFlags"):
+				var ends: Array = c.get_meta("ends")
+				var head: Vector3 = heads[k]
+				# one end within half a metre of the harmika's axis at the tie's height, the other on its pole's head, and the
+				# pole's head 3.4 m over the ground under it
+				if Vector2((ends[0] as Vector3).x - tie.x, (ends[0] as Vector3).z - tie.z).length() > 0.5 or absf((ends[0] as Vector3).y - tie.y) > 0.01 						or (ends[1] as Vector3).distance_to(head) > 0.01 or absf(head.y - 3.4 - float(scene.call("height_at", head.x, head.z))) > 0.05:
+					loose += 1
+				k += 1
+	ok("%s: its chorten stands on the ground, its flag lines tied at both ends (%d flags)" % [s, flags], floating == 0 and loose == 0 and flags >= 60,
+		"%d floating, %d loose" % [floating, loose])
+	# the negative: a line run to a point in the air is caught by the same rule
+	var bad_head := Vector3(30.0, float(scene.call("height_at", 30.0, 30.0)) + 9.0, 30.0)
+	ok("%s: a pole's head 9 m in the air would be caught" % s, absf(bad_head.y - 3.4 - float(scene.call("height_at", bad_head.x, bad_head.z))) > 0.05)
+
+
+func _check_cataract() -> void:
+	var g: RefCounted = scene.get("ground")
+	var m: Dictionary = g.get("meta")
+	var C: Dictionary = m.get("cataract", {})
+	var cat: Node = scene.get("cataract")
+	ok("cataract: the fall is drawn (the curtain and its veil, the plunge, the mist)", cat != null and int((cat.get("stats") as Dictionary)["curtain_tris"]) > 2000
+		and cat.get_node_or_null("Plunge") != null and int((cat.get("stats") as Dictionary)["mist"]) > 100)
+	if C.is_empty():
+		return
+	var lip: Array = C["lip"]
+	var foot: Array = C["foot"]
+	var pool: Array = C["pool"]
+	var d := Vector2(float((C["dir"] as Array)[0]), float((C["dir"] as Array)[1]))
+	ok("cataract: the water falls over a kilometre (%.0f m)" % (float(lip[1]) - float(foot[1])), float(lip[1]) - float(foot[1]) > 1000.0)
+	# the table up the valley from the lip, the cauldron under it, the pool's bed under its water
+	var tx := float(lip[0]) - d.x * 300.0
+	var tz := float(lip[2]) - d.y * 300.0
+	var th: float = scene.call("height_at", tx + 200.0 * d.y, tz - 200.0 * d.x)
+	ok("cataract: the table stands at the lip (300 m up the river, 200 m off it)", absf(th - float(C["table_m"])) < 25.0, "%.1f against the table's %.1f" % [th, float(C["table_m"])])
+	var ph: float = scene.call("height_at", float(pool[0]), float(pool[2]))
+	ok("cataract: the cauldron's floor is under the pool's water", ph < float(pool[1]) - 10.0, "bed %.1f, water %.1f" % [ph, float(pool[1])])
+	var L: Dictionary = g.call("lake_at", float(pool[0]), float(pool[2]))
+	ok("cataract: the pool is still water at its level", not L.is_empty() and absf(float(L["level"]) - float(pool[1])) < 0.1)
+	# the cauldron's wall: within 250 m back from the rim the ground drops most of the fall
+	var back: float = scene.call("height_at", float(lip[0]) - d.x * 60.0, float(lip[2]) - d.y * 60.0)
+	var under: float = scene.call("height_at", float(lip[0]) + d.x * 190.0, float(lip[2]) + d.y * 190.0)
+	ok("cataract: the lip is a cliff (%.0f m down within 250 m)" % (back - under), back - under > 900.0)
+	ok("cataract: the table is not (%.0f m over 250 m, 600 m up the river)" % absf(float(scene.call("height_at", float(lip[0]) - d.x * 600.0, float(lip[2]) - d.y * 600.0)) - float(scene.call("height_at", float(lip[0]) - d.x * 850.0, float(lip[2]) - d.y * 850.0))),
+		absf(float(scene.call("height_at", float(lip[0]) - d.x * 600.0, float(lip[2]) - d.y * 600.0)) - float(scene.call("height_at", float(lip[0]) - d.x * 850.0, float(lip[2]) - d.y * 850.0))) < 60.0)

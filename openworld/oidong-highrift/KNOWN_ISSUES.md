@@ -1,5 +1,40 @@
 # The Oidong Valley and the High Rift: known issues
 
+## The Godot-native valley (`godot/oidong.gd`, `tools/valley_land.py`, `tools/bake_valley.py`; 2026-12-01)
+
+- [ ] **The valley's land has gone past the scale model's cells, by design.** The owner asked for "a combination of a high
+  walled rift valley and a himalayan valley ... walled off from the world by the tall mountains on each side". The model's
+  walls climb 2 km in their first 16 km, so from the floor they stood 5 degrees over the horizon. `valley_land.py` spends
+  the same rise early (`WALL_P` 2: a point at a fraction f of its rim's height stands at 1 - (1 - f)^2 of it), raises the
+  floor's edges as foothills (to 420-680 m at the wall's foot) and redraws the first 2.3 km of each wall as two fault scarps
+  and their benches. The floor, the lakes and the rims keep the model's heights; between them the land is higher than the
+  model's by up to a quarter of the rim's height. **The scale model wants the matching edit** (the scale-model edit queue),
+  or the web region and the Godot valley disagree about the walls. The High Rift (east of px 1286-1326) is left to the model.
+- [ ] **The scarp under the Cataract is new land too.** The model lets the valley's mouth down to Xanadu's floor on a
+  15 % ramp; the valley's land has it in three cliffs and their ledges (the first the Cataract's fall, about 1,150 m), and
+  the Cataract station cuts a cauldron 560 m in radius and a canyon out to the first ledge. The web region's cut
+  (`src/48-world-site.js` OHR_CUT, a 1,166 m fall into a 232 m pool) and this one agree on the fall's place (region x
+  -609,955, z -71,585) and nearly on its height (1,137 m), not on the canyon's shape. Strongbow's face (its 900 m step, 4 km
+  north) is not cut in the Godot valley yet.
+- [ ] **The valley's rain is its own.** The model has 330-960 mm on the floor and less above. `bake_valley.py` writes a
+  walled valley's rain into each station's climate bytes (700-1,200 mm on the floor, a cloud belt of up to +900 mm centred
+  1,300 m over it, drying above 6 km), so the floor is meadow and the lower walls forest. The model's rain raster wants the
+  same change before the web region can agree.
+- [ ] **The water's work shows the lattice in places.** The erosion routes water to one of eight neighbours on a 500 m
+  lattice (a fixed jitter on the choice); on long even slopes it draws parallel gullies a cell apart and some dead-straight
+  reaches. A station's becks are Guari's swales on the 32 m ring and are straight too where the ground is flat (the
+  Cataract's table). Wants a finer pass at the stations (the same `erode()` on the 160 m and 32 m rings).
+- [ ] **Two stations only.** `longsong` and `cataract`. Owed: the High Rift's head (the pass), the Opaline staircase where
+  the High Rift opens into the valley, a lake-shore station on the 2,000 m lake, a bench village's.
+- [ ] **No villages or shrines are drawn in the Godot valley yet**, and none is moved. The passes are found and recorded
+  (`tools/valley_passes.py`, `godot/data/oidong-valley/passes.json`) but not cut as tracks. Strongbow's elevator is a
+  record only.
+- [ ] **The plants are the kit's species standing in for a Himalayan valley's.** The Oidong kit has no rhododendron, no
+  jacaranda and no rice (its brief was "no paddies"): the owner's references show all three. Haze blossom and cherry
+  stand where jacaranda and rhododendron would; the terraced fields are not built. New species go in `biomes/oidong`.
+- [ ] **The second fall is not drawn.** Below the cauldron the river runs over the first ledge and stops at the next
+  cliff's edge (about 900 m more to fall).
+
 - [x] **The roads are laid** (2026-11-11), bridged over the rivers (core/world 42b, 88b), so their fill buries none:
   the Order's road up the valley and the staircase (`guide`; the straight line had taken it over 6,000 m), and the
   Sultanate's road down the valley to Strongbow.

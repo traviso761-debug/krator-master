@@ -1,0 +1,291 @@
+{
+ "format": "krator-valley-places-proposal",
+ "version": 1,
+ "from": "openworld/oidong-highrift/tools/valley_places.py",
+ "status": "PROPOSED, for the owner: nothing is moved (the region's ring, the sim's books and the stations are as they were)",
+ "seat": {
+  "name": "Longsong",
+  "px": [
+   1228.88,
+   1621.23
+  ]
+ },
+ "reach_km": 20.0,
+ "villages": [
+  {
+   "name": "Tsomo",
+   "kind": "lake",
+   "reading": "the lake",
+   "site": null,
+   "note": "no ground of this kind within 20 km"
+  },
+  {
+   "name": "Ngonpo",
+   "kind": "lake",
+   "reading": "blue: by blue water",
+   "site": null,
+   "note": "no ground of this kind within 20 km"
+  },
+  {
+   "name": "Shingkha",
+   "kind": "terrace",
+   "reading": "the fields",
+   "score": 1.0,
+   "px": [
+    1219.33,
+    1615.23
+   ],
+   "from_longsong_km": 22.6,
+   "m": 2061,
+   "over_floor_m": 28,
+   "sees": 0.17
+  },
+  {
+   "name": "Serpo",
+   "kind": "terrace",
+   "reading": "golden: the grain terraces",
+   "score": 1.0,
+   "px": [
+    1220.63,
+    1615.93
+   ],
+   "from_longsong_km": 19.6,
+   "m": 2046,
+   "over_floor_m": 6,
+   "sees": 0.08
+  },
+  {
+   "name": "Shar",
+   "kind": "terrace",
+   "reading": "east",
+   "score": 1.0,
+   "px": [
+    1229.38,
+    1620.38
+   ],
+   "from_longsong_km": 2.0,
+   "m": 2098,
+   "over_floor_m": 12,
+   "sees": 0.33
+  },
+  {
+   "name": "Nub",
+   "kind": "terrace",
+   "reading": "west",
+   "score": 1.0,
+   "px": [
+    1219.38,
+    1616.48
+   ],
+   "from_longsong_km": 21.2,
+   "m": 2061,
+   "over_floor_m": 26,
+   "sees": 0.29
+  },
+  {
+   "name": "Lho",
+   "kind": "foot",
+   "reading": "south",
+   "score": 0.24,
+   "px": [
+    1228.33,
+    1623.68
+   ],
+   "from_longsong_km": 5.0,
+   "m": 2176,
+   "over_floor_m": 86,
+   "sees": 0.33
+  },
+  {
+   "name": "Jang",
+   "kind": "foot",
+   "reading": "north",
+   "score": 0.17,
+   "px": [
+    1220.38,
+    1611.68
+   ],
+   "from_longsong_km": 25.6,
+   "m": 2210,
+   "over_floor_m": 179,
+   "sees": 0.17
+  },
+  {
+   "name": "Nyima",
+   "kind": "foot",
+   "reading": "the sun: the north side's foot, facing it",
+   "score": 0.12,
+   "px": [
+    1230.38,
+    1616.63
+   ],
+   "from_longsong_km": 9.7,
+   "m": 2233,
+   "over_floor_m": 151,
+   "sees": 0.42
+  },
+  {
+   "name": "Chumig",
+   "kind": "foot",
+   "reading": "the spring: where a beck comes out of the hills",
+   "score": 0.57,
+   "px": [
+    1224.83,
+    1621.58
+   ],
+   "from_longsong_km": 8.1,
+   "m": 2208,
+   "over_floor_m": 137,
+   "sees": 0.5
+  },
+  {
+   "name": "Ribo",
+   "kind": "balcony",
+   "reading": "the mountain",
+   "score": 0.41,
+   "px": [
+    1231.18,
+    1628.08
+   ],
+   "from_longsong_km": 14.5,
+   "m": 2560,
+   "over_floor_m": 452,
+   "sees": 0.38
+  },
+  {
+   "name": "Dongkar",
+   "kind": "balcony",
+   "reading": "white: under the snows",
+   "score": 0.41,
+   "px": [
+    1219.38,
+    1626.08
+   ],
+   "from_longsong_km": 21.3,
+   "m": 2505,
+   "over_floor_m": 457,
+   "sees": 0.29
+  },
+  {
+   "name": "Drok-ri",
+   "kind": "knoll",
+   "reading": "the pasture hill",
+   "score": 0.4,
+   "px": [
+    1220.83,
+    1625.73
+   ],
+   "from_longsong_km": 18.4,
+   "m": 2539,
+   "over_floor_m": 482,
+   "sees": 0.17
+  },
+  {
+   "name": "Dzo-ling",
+   "kind": "knoll",
+   "reading": "the dzo's place: the high pasture",
+   "score": 0.32,
+   "px": [
+    1238.33,
+    1625.33
+   ],
+   "from_longsong_km": 20.6,
+   "m": 2200,
+   "over_floor_m": 80,
+   "sees": 0.46
+  },
+  {
+   "name": "Dar-ling",
+   "kind": "knoll",
+   "reading": "the flags' place",
+   "score": 0.09,
+   "px": [
+    1235.68,
+    1625.88
+   ],
+   "from_longsong_km": 16.5,
+   "m": 2185,
+   "over_floor_m": 69,
+   "sees": 0.5
+  }
+ ],
+ "shrines": [
+  {
+   "what": "a shrine on a bench's lip",
+   "kind": "balcony",
+   "score": 0.36,
+   "px": [
+    1227.43,
+    1627.33
+   ],
+   "m": 2652,
+   "over_floor_m": 559,
+   "sees": 0.46
+  },
+  {
+   "what": "a hermitage on a bench's lip",
+   "kind": "balcony",
+   "score": 0.25,
+   "px": [
+    1223.28,
+    1626.33
+   ],
+   "m": 2632,
+   "over_floor_m": 559,
+   "sees": 0.17
+  },
+  {
+   "what": "a cairn and flags on the col of the Lip Stair",
+   "kind": "col",
+   "px": [
+    1000.0,
+    1602.0
+   ],
+   "m": 1387
+  },
+  {
+   "what": "a cairn and flags on the col of the Twins' Col",
+   "kind": "col",
+   "px": [
+    998.0,
+    1539.0
+   ],
+   "m": 5461
+  },
+  {
+   "what": "a cairn and flags on the col of the High Rift Pass",
+   "kind": "col",
+   "px": [
+    1626.5,
+    1610.5
+   ],
+   "m": 4850
+  },
+  {
+   "what": "a cairn and flags on the col of the West Crater Pass",
+   "kind": "col",
+   "px": [
+    1203.5,
+    1590.0
+   ],
+   "m": 8529
+  },
+  {
+   "what": "a cairn and flags on the col of the Mirror Canyon",
+   "kind": "col",
+   "px": [
+    1458.5,
+    1627.0
+   ],
+   "m": 4761
+  },
+  {
+   "what": "a shrine on the Cataract's table, on the rim a third of the way round from the fall",
+   "kind": "table",
+   "px": [
+    1001.3,
+    1597.95
+   ]
+  }
+ ]
+}
