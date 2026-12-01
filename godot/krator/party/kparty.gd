@@ -21,7 +21,9 @@ const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
 
 const REACH := 1.25                         # how near a hand must be
-const CARRY_H := 0.42                       # how high a hauled thing is lifted
+const GRIP_H := 0.92                        # how high off the ground a carried thing's handholds ride: hip height
+const STAND_OFF := 0.30                     # how far from its end a carrier stands
+const LIFT_S := 0.6                         # seconds a load takes to come up, or go down
 const HAUL_PACE := 1.25                     # m/s with a load between them, before the load slows them
 const ROLLING := 0.07                       # a cart's drag on level ground, of its weight
 const SHAFT := 0.55                         # how far behind the puller her hands hold the shafts
@@ -497,24 +499,44 @@ func order_interact(id: String, who: Array = [], haul: bool = false) -> Dictiona
 	if not bool(cl["ok"]):
 		return {"ok": false, "why": "%s is too heavy: it weighs %.0f kg and %s %.0f.%s" % [str(t["label"]), mass, "one lifts" if who.size() == 1 else "%d lift" % who.size(), float(cl["have"]),
 			(" It needs %d more." % int(cl["short"])) if int(cl["short"]) > 0 else ""]}
-	# grips round it: one in front of it; two at its ends; more round its sides
+	# It is carried end on, as a litter is: its long side along the way they go, one carrier at the rear end with it
+	# before her, a second at the front end with it behind her, any more along its sides; all face the way they go.
+	# Each has handholds on it (`grips`, in the load's own carrying frame: +Z the way they go) for the hands the
+	# figure reaches out (KCharFigure.hands_on).
 	var half: Vector3 = t.get("half", Vector3(0.5, 0.5, 0.35))
+	var long_x := half.x > half.z
+	var L := half.x if long_x else half.z            # half its length along the way
+	var W := half.z if long_x else half.x            # half its width
+	var rest_yaw := float(t.get("yaw", 0.0))
+	# the heading its long side lies on now; `turn` is what the node is turned by against that heading
+	var lie := rest_yaw + (PI * 0.5 if long_x else 0.0)
+	var grip_y := minf(half.y * 2.0, 0.78) * 0.86    # the handholds' height on the load itself
+	var gw := minf(W, 0.24)
 	var offsets: Array = []
+	var grips: Array = []
 	var n := who.size()
-	if n == 1:
-		offsets.append(Vector3(0.0, 0.0, -(half.z + 0.42)))
-	else:
-		for i in range(n):
-			var a := TAU * float(i) / float(n) + (PI * 0.5 if n == 2 else 0.0)
-			offsets.append(Vector3(cos(a) * (half.x + 0.42), 0.0, sin(a) * (half.z + 0.42)))
-	var h := {"thing": id, "members": who.duplicate(), "offsets": offsets, "path": [], "yaw": float(t.get("yaw", 0.0)), "state": "gathering", "need": mass, "have": float(cl["have"]), "at": 0}
+	for i in range(n):
+		if i == 0:
+			offsets.append(Vector3(0.0, 0.0, -(L + STAND_OFF)))
+			grips.append({"L": Vector3(gw, grip_y, -L + 0.02), "R": Vector3(-gw, grip_y, -L + 0.02)})
+		elif i == 1:
+			offsets.append(Vector3(0.0, 0.0, L + STAND_OFF))
+			grips.append({"L": Vector3(gw, grip_y, L - 0.02), "R": Vector3(-gw, grip_y, L - 0.02)})
+		else:
+			# along the sides, left and right by turns, spaced down its length: the hand next to it holds it
+			var k := i - 2
+			var sx := 1.0 if k % 2 == 0 else -1.0
+			var z := L * (0.0 if n <= 4 else lerpf(-0.6, 0.6, float(k / 2) / maxf(1.0, float((n - 3) / 2))))
+			offsets.append(Vector3(sx * (W + STAND_OFF + 0.05), 0.0, z))
+			grips.append({("R" if sx > 0.0 else "L"): Vector3(sx * (W - 0.02), grip_y, z + 0.12)})
+	var h := {"thing": id, "members": who.duplicate(), "offsets": offsets, "grips": grips, "path": [], "yaw": lie, "turn": rest_yaw - lie, "state": "gathering",
+		"need": mass, "have": float(cl["have"]), "at": 0, "lift": clampf(GRIP_H - grip_y, 0.05, 0.6), "up": 0.0}
 	hauls.append(h)
-	var basis := Basis(Vector3.UP, float(h["yaw"]))
+	var basis := Basis(Vector3.UP, lie)
 	for i in range(n):
 		var m2: Node3D = who[i]
-		var grip: Vector3 = (t["pos"] as Vector3) + basis * (offsets[i] as Vector3)
-		var c: Vector3 = t["pos"]
-		m2.call("go_to", _route(m2.call("feet") as Vector3, grip), {"do": "grip", "id": id, "yaw": atan2(c.x - grip.x, c.z - grip.z)})
+		var stand: Vector3 = (t["pos"] as Vector3) + basis * (offsets[i] as Vector3)
+		m2.call("go_to", _route(m2.call("feet") as Vector3, stand), {"do": "grip", "id": id, "yaw": lie})
 		m2.set("activity", "Going to lift %s" % str(t["label"]))
 	return {"ok": true, "why": ""}
 
@@ -543,6 +565,8 @@ func _end_haul(h: Dictionary) -> void:
 		var m: Node3D = m_v
 		m.set("slaved", false)
 		m.set("carry_clip", false)
+		if m.get("fig") != null:
+			(m.get("fig") as Object).set("hands_on", {})
 		m.set("pull_clip", false)
 		m.set("pace", 1.0)
 		m.set("moving", false)
@@ -643,21 +667,34 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 				pos += to / dd * stride
 				h["yaw"] = lerp_angle(float(h["yaw"]), atan2(to.x, to.z), clampf(dt * 2.2, 0.0, 1.0))
 				going = true
-		pos.y = float(ground_y.call(pos.x, pos.z)) + CARRY_H
+		# it comes up off the ground over a moment, to where its handholds ride at the carriers' hips
+		h["up"] = minf(1.0, float(h["up"]) + dt / LIFT_S)
+		var base_y := float(ground_y.call(pos.x, pos.z)) + float(h["lift"]) * smoothstep(0.0, 1.0, float(h["up"]))
+		pos.y = base_y
 		t["pos"] = pos
-		t["yaw"] = float(h["yaw"])
+		t["yaw"] = float(h["yaw"]) + float(h["turn"])
 		var node: Node3D = t["node"]
 		node.position = pos
-		node.rotation.y = float(h["yaw"])
+		node.rotation.y = float(t["yaw"])
 		var basis := Basis(Vector3.UP, float(h["yaw"]))
 		var hm_list: Array = h["members"]
 		for i in range(hm_list.size()):
 			var hm: Node3D = hm_list[i]
 			var at: Vector3 = pos + basis * ((h["offsets"] as Array)[i] as Vector3)
 			hm.position = Vector3(at.x, float(ground_y.call(at.x, at.z)), at.z)
-			# one carrier walks ahead of the load, facing the way; several face along the way they go
-			hm.set("yaw", float(h["yaw"]) if going or hm_list.size() == 1 else atan2(pos.x - at.x, pos.z - at.z))
+			hm.set("yaw", float(h["yaw"]))
 			hm.set("moving", going)
+			# her hands on its handholds: the wrists a little short of them, toward her
+			var fig: Object = hm.get("fig")
+			if fig != null:
+				var goals := {}
+				var mine: Dictionary = (h["grips"] as Array)[i]
+				var toward := ((h["offsets"] as Array)[i] as Vector3)
+				toward.y = 0.0
+				toward = toward.normalized() * 0.07
+				for side: String in mine:
+					goals[side] = pos + basis * ((mine[side] as Vector3) + toward)
+				fig.set("hands_on", goals)
 	for m_v: Variant in members:
 		var m: Node3D = m_v
 		m.call("step", dt, manual_vel if bool(m.get("manual")) else Vector3.ZERO)

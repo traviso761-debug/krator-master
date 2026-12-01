@@ -134,8 +134,9 @@ func go_to(points: Array, p_then: Dictionary = {}) -> void:
 	for p_v: Variant in path:
 		far += Vector2(from.x, from.z).distance_to(Vector2((p_v as Vector3).x, (p_v as Vector3).z))
 		from = p_v
-	_run = far > RUN_OVER
-	activity = "Walking" if not _run else "Running"
+	_run = far > RUN_OVER and not pull_clip
+	if not pull_clip:
+		activity = "Walking" if not _run else "Running"
 
 
 func stop() -> void:
@@ -174,7 +175,8 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 			path.pop_front()
 			if path.is_empty():
 				moving = false
-				activity = "Idle"
+				if not pull_clip:
+					activity = "Idle"
 				var t := then
 				then = {}
 				if t.has("yaw"):
@@ -253,5 +255,5 @@ func status() -> Dictionary:
 		"portrait": portrait,
 		"carry": {"cur": load, "max": cap, "speed": inv.call("speed")},
 		"equipment": true,
-		"need_bars": [{"label": "Strength", "pct": strength}, {"label": "Pace", "pct": float(inv.call("speed")) * 100.0}],
+		"need_bars": [{"label": "Strength", "pct": strength}, {"label": "Pace", "pct": float(inv.call("speed")) * pace * 100.0}],
 	}

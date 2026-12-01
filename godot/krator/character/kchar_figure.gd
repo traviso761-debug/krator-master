@@ -1320,6 +1320,7 @@ func _after_clip(dt: float) -> void:
 	_off_hand(dt)
 	_to_face()
 	_stand_up()
+	_hands_on(dt)
 	if dt > 0.0:
 		_nh_t += dt
 	_digitigrade(dt)
@@ -2252,6 +2253,42 @@ func _carry() -> void:
 		_clav_down(arm)
 		var target := _gp(spine).origin + Vector3((1.0 if side == "R" else -1.0) * float(c[0]), float(c[1]), float(c[2]))
 		_reach_arm(int(arm[0]), int(arm[1]), hand, target, _gp(hand).basis.get_rotation_quaternion())
+
+
+# hands laid on something in the world (a load carried between two, the end of a chest): `hands_on` gives a hand a point
+# in WORLD space for its wrist, and the arm reaches it over the clip's pose (the two-bone solve, the hand keeping the
+# clip's turn), eased in and out over HANDS_EASE s. Empty, the default, does nothing: only what moves a load sets it
+# (krator/party). `hands_short` is how far each wrist fell short of its point, metres.
+const HANDS_EASE := 0.3
+var hands_on := {}                       # "R" / "L" -> Vector3 (world)
+var hands_short := {"R": 0.0, "L": 0.0}
+var _hands_w := {"R": 0.0, "L": 0.0}
+var _hands_at := {}
+
+
+func _hands_on(dt: float) -> void:
+	if hands_on.is_empty() and float(_hands_w["R"]) <= 0.0 and float(_hands_w["L"]) <= 0.0:
+		return
+	if not skel.has("hands"):
+		return
+	var to_skel := (skeleton.global_transform if skeleton.is_inside_tree() else transform * skeleton.transform).affine_inverse()
+	for side in ["R", "L"]:
+		if not skel["hands"].has(side) or not skel["hands"][side].has("arm"):
+			continue
+		var want: bool = hands_on.has(side)
+		_hands_w[side] = move_toward(float(_hands_w[side]), 1.0 if want else 0.0, dt / HANDS_EASE)
+		if want:
+			_hands_at[side] = hands_on[side]
+		var w := float(_hands_w[side])
+		if w <= 0.0 or not _hands_at.has(side):
+			hands_short[side] = 0.0
+			continue
+		var arm: Array = skel["hands"][side]["arm"]
+		var hand := int(arm[2])
+		var target: Vector3 = to_skel * (_hands_at[side] as Vector3)
+		var from := _gp(hand).origin
+		_reach_arm(int(arm[0]), int(arm[1]), hand, from.lerp(target, smoothstep(0.0, 1.0, w)), _gp(hand).basis.get_rotation_quaternion())
+		hands_short[side] = _gp(hand).origin.distance_to(target) * size if w >= 1.0 else 0.0
 
 
 # twin of standUp: a prop with props.json upright (a cup's mouth, a bowl's opening) turns the wrist so that axis points

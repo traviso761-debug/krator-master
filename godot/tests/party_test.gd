@@ -211,10 +211,15 @@ func _process(_dt: float) -> bool:
 	var gap := Vector2(mid.x - (kira.call("feet") as Vector3).x, mid.z - (kira.call("feet") as Vector3).z).length()
 	run(12.0)
 	var c1: Vector3 = crate["pos"]
-	ok("and walks with it where she is sent (%.1f m, the crate %.2f m from her, off the ground)" % [c0.distance_to(c1), gap], Vector2(c1.x + 12.0, c1.z - 3.0).length() < 0.2 and gap < 1.3 and mid.y > 0.3 and bool(kira.get("carry_clip")))
+	ok("and walks with it where she is sent (%.1f m, the crate %.2f m from her, off the ground)" % [c0.distance_to(c1), gap], Vector2(c1.x + 12.0, c1.z - 3.0).length() < 0.2 and gap < 1.3 and mid.y > 0.04 and bool(kira.get("carry_clip")))
+	var kfig: Object = kira.get("fig")
+	var short1: Dictionary = kfig.get("hands_short")
+	var on1: Dictionary = kfig.get("hands_on")
+	ok("her hands are on it: each wrist within %.0f mm and %.0f mm of its handhold on the crate's near end" % [float(short1["R"]) * 1000.0, float(short1["L"]) * 1000.0],
+		on1.has("R") and on1.has("L") and float(short1["R"]) < 0.03 and float(short1["L"]) < 0.03 and ((on1["R"] as Vector3) - (crate["pos"] as Vector3)).length() < 1.2)
 	var down: Dictionary = party.call("order_interact", tid("crate"), [], true)
 	ok("put down: the crate on the ground where she stood, her hands her own again", bool(down["ok"]) and not bool(crate.get("carried", true)) and absf((crate["pos"] as Vector3).y) < 0.01 and str(ki.get("hauling")) == "" and (ki.get("slung") as Array).is_empty()
-		and (ki.get("worn") as Dictionary).size() >= 3)
+		and (ki.get("worn") as Dictionary).size() >= 3 and ((kira.get("fig") as Object).get("hands_on") as Dictionary).is_empty())
 	var alone: Dictionary = party.call("order_interact", tid("coffer"), [kira], true)
 	ok("the coffer is too heavy for one: %s" % str(alone.get("why", "")), not bool(alone["ok"]) and str(alone["why"]).contains("more"))
 	party.call("select", kira)
@@ -229,6 +234,12 @@ func _process(_dt: float) -> bool:
 	var cf: Vector3 = coffer["pos"]
 	var spread := (kira.call("feet") as Vector3).distance_to(kiri.call("feet"))
 	ok("and carry it between them, slowly (%.2f m/s), to where they are sent" % pace, Vector2(cf.x, cf.z).length() < 0.2 and pace < 1.0 and spread > 1.0 and spread < 3.5)
+	var worst := 0.0
+	for hm: Node3D in [kira, kiri]:
+		var hs: Dictionary = (hm.get("fig") as Object).get("hands_short")
+		worst = maxf(worst, maxf(float(hs["R"]), float(hs["L"])))
+	var yaw_gap := absf(wrapf(float(kira.get("yaw")) - float(kiri.get("yaw")), -PI, PI))
+	ok("as a litter is carried: one before it and one behind, both facing the way they go, all four hands on its ends (the worst wrist %.0f mm off)" % (worst * 1000.0), worst < 0.03 and yaw_gap < 0.05)
 	party.call("put_down", tid("coffer"))
 	var cant: Dictionary = party.call("order_interact", tid("ingots"), [], true)
 	ok("the ingots are more than both can shift: %s" % str(cant.get("why", "")), not bool(cant["ok"]) and (party.get("hauls") as Array).is_empty())

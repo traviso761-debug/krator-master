@@ -108,14 +108,14 @@ func _build_yard() -> void:
 	pm.size = Vector2(YARD * 2.0 + 30.0, YARD * 2.0 + 30.0)
 	gm.mesh = pm
 	var sh := Shader.new()
-	sh.code = "shader_type spatial;\nvarying vec3 wp;\nfloat h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }\nfloat n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\nvoid vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }\nvoid fragment() {\n\tfloat a = n(wp.xz * 0.35) * 0.6 + n(wp.xz * 1.9) * 0.3 + n(wp.xz * 9.0) * 0.1;\n\tvec3 earth = mix(vec3(0.33, 0.25, 0.17), vec3(0.50, 0.41, 0.29), a);\n\tfloat flag = step(0.94, max(abs(fract(wp.x / 3.0) - 0.5), abs(fract(wp.z / 3.0) - 0.5)) * 2.0);\n\tALBEDO = mix(earth, earth * 0.72, flag * 0.5);\n\tROUGHNESS = 0.95;\n}\n"
+	sh.code = "shader_type spatial;\nvarying vec3 wp;\nfloat h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }\nfloat n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\nvoid vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }\nvoid fragment() {\n\tfloat a = n(wp.xz * 0.35) * 0.6 + n(wp.xz * 1.9) * 0.3 + n(wp.xz * 9.0) * 0.1;\n\tvec3 earth = mix(vec3(0.115, 0.078, 0.046), vec3(0.215, 0.158, 0.098), a);\n\tfloat flag = step(0.94, max(abs(fract(wp.x / 3.0) - 0.5), abs(fract(wp.z / 3.0) - 0.5)) * 2.0);\n\tALBEDO = mix(earth, earth * 0.72, flag * 0.5);\n\tROUGHNESS = 0.95;\n}\n"
 	var smat := ShaderMaterial.new()
 	smat.shader = sh
 	gm.material_override = smat
 	add_child(gm)
 	# the yard's wall: rammed earth, a gate gap to the south
 	var wall_mat := StandardMaterial3D.new()
-	wall_mat.albedo_color = Color(0.46, 0.36, 0.25)
+	wall_mat.albedo_color = Color(0.30, 0.215, 0.135)
 	wall_mat.roughness = 0.95
 	for spec: Array in [[Vector3(0, 1.3, -YARD), Vector3(YARD * 2.0, 2.6, 0.7)], [Vector3(-YARD, 1.3, 0), Vector3(0.7, 2.6, YARD * 2.0)], [Vector3(YARD, 1.3, 0), Vector3(0.7, 2.6, YARD * 2.0)],
 			[Vector3(-YARD * 0.55, 1.3, YARD), Vector3(YARD * 0.9, 2.6, 0.7)], [Vector3(YARD * 0.55, 1.3, YARD), Vector3(YARD * 0.9, 2.6, 0.7)]]:
