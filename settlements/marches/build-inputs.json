@@ -6,7 +6,7 @@
     "biomes/xanadu/tex/pack.json": "042a0bdc98adc544d770f8c2d37974f28d515e2eb1edd2f7714dc7448560902b",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
@@ -39,7 +39,7 @@
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
     "core/materials/opt/69a-world-uv.js": "1fb66a64f3f752fc3a3f656efeb4db7a156b4652d28349ef3f2648bd59c641dd",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -383,8 +383,8 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3",
-    "tools/textures/page_pack.py": "346a220a952e94934a0b1f9317647cebc2c69144be7d3ee19a148e3fdf659a33"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65",
+    "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
@@ -397,6 +397,7 @@
     "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
     "kits/interiors/sets": "3277dba49aa48b6b7ba4b61609e308f5113a4318c8c773f12b9d64cbacd096da",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
+    "settlements/marches": "b498fa2941331db675a7c9e12135299196ca6935d70519babcbf0749ca64d428",
     "settlements/marches/src": "b6f832d98581185a3a1086c580457b298e0c95e7047aa7aed1f270797d2cda43",
     "settlements/marches/targets": "4a862c41b133dc69ca7753dbf95f4f52474ef6c3088c1bf018ce2b5b123a919d",
     "settlements/marches/targets/forts": "196feaab77d5fed881b73113fe22231d4536d81388e41741b3570a1e8ce00a1a",
@@ -408,13 +409,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/marches/build-manifest-forts.json": "397736c7c91a74cc1fcf5273db8f9691899aaffc87e5b13e2e258242a4a886b9",
-    "settlements/marches/dist/marches.html": "4dacaf4c2759356c3058ba8e6ac609a1074472af46d839791b7f7b3b3435ffe9",
+    "settlements/marches/build-manifest-forts.json": "809a3e2042e575a8f94164ae8aeb00c7f08b9e43dc3366b4c0d14998ea8bb4b4",
+    "settlements/marches/dist/marches.html": "7b530065a71aa030dae9e5454f0a031bc9a037e6a60936403e9c164c35af7aa1",
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
    },
    "outputs_raw": {
-    "settlements/marches/build-manifest-forts.json": "397736c7c91a74cc1fcf5273db8f9691899aaffc87e5b13e2e258242a4a886b9",
-    "settlements/marches/dist/marches.html": "4dacaf4c2759356c3058ba8e6ac609a1074472af46d839791b7f7b3b3435ffe9",
+    "settlements/marches/build-manifest-forts.json": "809a3e2042e575a8f94164ae8aeb00c7f08b9e43dc3366b4c0d14998ea8bb4b4",
+    "settlements/marches/dist/marches.html": "7b530065a71aa030dae9e5454f0a031bc9a037e6a60936403e9c164c35af7aa1",
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
    }
   }

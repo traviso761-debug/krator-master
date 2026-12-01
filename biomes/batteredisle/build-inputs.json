@@ -84,7 +84,7 @@
     "core/atmos/fx/89-atmos-fx-smokegroups.js": "670a0312d20917534a1afe44cd457b34df28e4e98bae6059a3be4974c6bedc16",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -92,7 +92,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -132,7 +132,7 @@
     "core/mask/25-core-mask.js": "04f96f584ace3a7fd3e9bb262b02b1264b6352d8460c2af3ae9ee0a4fe31e3c2",
     "core/mask/27-core-mask-distance.js": "9fdda02f2f944468c96ad1d8dfb8b785cc6f4c4803e45c2b8117572c9ae4b85c",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -181,20 +181,20 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/batteredisle/src": "baded2a43a603336cf27d4be0495a24c517aabb1a42cd34ae76b5a86a5fc65d0"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/batteredisle/dist/batteredisle.html": "04f8b93b5bf62dbfc6960aaaefd7805835862e924bf50632d6409842a9872179",
+    "biomes/batteredisle/dist/batteredisle.html": "9b63bd0bbd7bc8b058e0b7f3ef11b5eaba2735c99294b4bb4163518e5150aab4",
     "biomes/batteredisle/dist/batteredisle.tex.arch.js": "36b0b9a25184a48371ba1360ebc6e4d8bc6620581b06eb4cb0e0a430f39798b7",
     "biomes/batteredisle/dist/batteredisle.tex.batteredisle.js": "18a16f34112ad2af2174c37b9fad35ceceeea8969b7688867fa0dabb464f88f3",
     "biomes/batteredisle/dist/batteredisle.tex.farside.js": "2fed6455f9cc04c2f56c626d7fc5fe9953df86decd939fedbd7ad0904273a9a2"
    },
    "outputs_raw": {
-    "biomes/batteredisle/dist/batteredisle.html": "04f8b93b5bf62dbfc6960aaaefd7805835862e924bf50632d6409842a9872179",
+    "biomes/batteredisle/dist/batteredisle.html": "9b63bd0bbd7bc8b058e0b7f3ef11b5eaba2735c99294b4bb4163518e5150aab4",
     "biomes/batteredisle/dist/batteredisle.tex.arch.js": "36b0b9a25184a48371ba1360ebc6e4d8bc6620581b06eb4cb0e0a430f39798b7",
     "biomes/batteredisle/dist/batteredisle.tex.batteredisle.js": "18a16f34112ad2af2174c37b9fad35ceceeea8969b7688867fa0dabb464f88f3",
     "biomes/batteredisle/dist/batteredisle.tex.farside.js": "2fed6455f9cc04c2f56c626d7fc5fe9953df86decd939fedbd7ad0904273a9a2"
@@ -267,7 +267,7 @@
     "core/atmos/fx/89-atmos-fx-smokegroups.js": "670a0312d20917534a1afe44cd457b34df28e4e98bae6059a3be4974c6bedc16",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -275,7 +275,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -315,7 +315,7 @@
     "core/mask/25-core-mask.js": "04f96f584ace3a7fd3e9bb262b02b1264b6352d8460c2af3ae9ee0a4fe31e3c2",
     "core/mask/27-core-mask-distance.js": "9fdda02f2f944468c96ad1d8dfb8b785cc6f4c4803e45c2b8117572c9ae4b85c",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -364,22 +364,22 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
-    "biomes/batteredisle/dist": "7428fef701cb3ae27717cc78a9d7ba11a15450197e19171e0127a591ebe77b90",
+    "biomes/batteredisle/dist": "0878283d392b05956c766c1f28442fb286eb662481482e585ae84b2da29f95fb",
     "biomes/batteredisle/src": "baded2a43a603336cf27d4be0495a24c517aabb1a42cd34ae76b5a86a5fc65d0",
     "biomes/batteredisle/stations/plug": "1e8160c9f3a849bbc442ea36cf8a091726ff4a18a2c2e99d5db785829afc44fd"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/batteredisle/dist/batteredisle-plug.html": "6d6884f21a2de2407963ae27af898203e6ca4d972703e59b44592408ed929ed5",
+    "biomes/batteredisle/dist/batteredisle-plug.html": "40c6b3e5a4971b0fdc7d8045c58ba6d0ad4383be449cf60c4e2835dc9879ce29",
     "biomes/batteredisle/dist/batteredisle-plug.tex.arch.js": "2693098d90aed5f6563294b71978ea133aa517a326c10535c22e501ff3f247a8",
     "biomes/batteredisle/dist/batteredisle-plug.tex.batteredisle.js": "d9b03baaa7cd5e6b470a44354d8af54b1e24acfadf00d3cd6e1dd549ba2aa6fe",
     "biomes/batteredisle/dist/batteredisle-plug.tex.farside.js": "7874f547b7141c6ffead2b31f2cf1c6dbe28fc734ac45e89b4fcd1a8e09ed85b"
    },
    "outputs_raw": {
-    "biomes/batteredisle/dist/batteredisle-plug.html": "6d6884f21a2de2407963ae27af898203e6ca4d972703e59b44592408ed929ed5",
+    "biomes/batteredisle/dist/batteredisle-plug.html": "40c6b3e5a4971b0fdc7d8045c58ba6d0ad4383be449cf60c4e2835dc9879ce29",
     "biomes/batteredisle/dist/batteredisle-plug.tex.arch.js": "2693098d90aed5f6563294b71978ea133aa517a326c10535c22e501ff3f247a8",
     "biomes/batteredisle/dist/batteredisle-plug.tex.batteredisle.js": "d9b03baaa7cd5e6b470a44354d8af54b1e24acfadf00d3cd6e1dd549ba2aa6fe",
     "biomes/batteredisle/dist/batteredisle-plug.tex.farside.js": "7874f547b7141c6ffead2b31f2cf1c6dbe28fc734ac45e89b4fcd1a8e09ed85b"
@@ -458,7 +458,7 @@
     "core/atmos/fx/89-atmos-fx-smokegroups.js": "670a0312d20917534a1afe44cd457b34df28e4e98bae6059a3be4974c6bedc16",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -466,7 +466,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -506,7 +506,7 @@
     "core/mask/25-core-mask.js": "04f96f584ace3a7fd3e9bb262b02b1264b6352d8460c2af3ae9ee0a4fe31e3c2",
     "core/mask/27-core-mask-distance.js": "9fdda02f2f944468c96ad1d8dfb8b785cc6f4c4803e45c2b8117572c9ae4b85c",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -555,22 +555,22 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
-    "biomes/batteredisle/dist": "8ed4227abef028841d7cd53cf2358085ee024fb000a4f8b66c839d1e4e55df8e",
+    "biomes/batteredisle/dist": "aa9a04f22294ea3fe6405ab5a680e1d44c94bb467fd5e3a9b04b31f3e059c44a",
     "biomes/batteredisle/src": "baded2a43a603336cf27d4be0495a24c517aabb1a42cd34ae76b5a86a5fc65d0",
     "biomes/batteredisle/stations/rampart": "1e8160c9f3a849bbc442ea36cf8a091726ff4a18a2c2e99d5db785829afc44fd"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/batteredisle/dist/batteredisle-rampart.html": "0a725a05607e7b651f5c7e903f05ea6adeeaf4dd1ddc57c916208d924ec3d175",
+    "biomes/batteredisle/dist/batteredisle-rampart.html": "bd73e5d6b3450d21a0225153fdb262ca4a27dc0da3f4744c98df60ad96ea0522",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.arch.js": "82f13fb6b9c5538c9ce115c416426c6e892f7b33e00383bae03d18224cafcdbb",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.batteredisle.js": "c63b756c1ab887cad11d7c736c4b2d8649eebeb68beca8fd7bf53d72db1f9f52",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.farside.js": "169c4b1a66759a974a873445174e73bacda7d9aa46a5e6e8f520996ec2813a03"
    },
    "outputs_raw": {
-    "biomes/batteredisle/dist/batteredisle-rampart.html": "0a725a05607e7b651f5c7e903f05ea6adeeaf4dd1ddc57c916208d924ec3d175",
+    "biomes/batteredisle/dist/batteredisle-rampart.html": "bd73e5d6b3450d21a0225153fdb262ca4a27dc0da3f4744c98df60ad96ea0522",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.arch.js": "82f13fb6b9c5538c9ce115c416426c6e892f7b33e00383bae03d18224cafcdbb",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.batteredisle.js": "c63b756c1ab887cad11d7c736c4b2d8649eebeb68beca8fd7bf53d72db1f9f52",
     "biomes/batteredisle/dist/batteredisle-rampart.tex.farside.js": "169c4b1a66759a974a873445174e73bacda7d9aa46a5e6e8f520996ec2813a03"
@@ -656,7 +656,7 @@
     "core/atmos/fx/89-atmos-fx-smokegroups.js": "670a0312d20917534a1afe44cd457b34df28e4e98bae6059a3be4974c6bedc16",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -664,7 +664,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -704,7 +704,7 @@
     "core/mask/25-core-mask.js": "04f96f584ace3a7fd3e9bb262b02b1264b6352d8460c2af3ae9ee0a4fe31e3c2",
     "core/mask/27-core-mask-distance.js": "9fdda02f2f944468c96ad1d8dfb8b785cc6f4c4803e45c2b8117572c9ae4b85c",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -753,7 +753,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/batteredisle/dist": "06e130eb15fab45cadb19d63791e15448fcc0cfe8b926d19470f6502d38e72c1",
@@ -762,13 +762,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/batteredisle/dist/batteredisle-strait.html": "8373cbdf5c9e1579ae04ea3b7626591d8944b359866ac4a15565bd102f088015",
+    "biomes/batteredisle/dist/batteredisle-strait.html": "8646e953e636c711746b10c321683095242ae0c9537daa2147102ee42dd85f6d",
     "biomes/batteredisle/dist/batteredisle-strait.tex.arch.js": "5ece3e22a711d09e8003a7f7dfad8215f79363f2e2a857e3f101c50466e2b9a7",
     "biomes/batteredisle/dist/batteredisle-strait.tex.batteredisle.js": "6c2418fe8edad5c508fae2964fc9ec2057c07778c035c0a64445693dfff942c2",
     "biomes/batteredisle/dist/batteredisle-strait.tex.farside.js": "5842582f917e53f722eaa1b4f6b0cf01a96f9654d28ce416966c721783bbcd82"
    },
    "outputs_raw": {
-    "biomes/batteredisle/dist/batteredisle-strait.html": "8373cbdf5c9e1579ae04ea3b7626591d8944b359866ac4a15565bd102f088015",
+    "biomes/batteredisle/dist/batteredisle-strait.html": "8646e953e636c711746b10c321683095242ae0c9537daa2147102ee42dd85f6d",
     "biomes/batteredisle/dist/batteredisle-strait.tex.arch.js": "5ece3e22a711d09e8003a7f7dfad8215f79363f2e2a857e3f101c50466e2b9a7",
     "biomes/batteredisle/dist/batteredisle-strait.tex.batteredisle.js": "6c2418fe8edad5c508fae2964fc9ec2057c07778c035c0a64445693dfff942c2",
     "biomes/batteredisle/dist/batteredisle-strait.tex.farside.js": "5842582f917e53f722eaa1b4f6b0cf01a96f9654d28ce416966c721783bbcd82"

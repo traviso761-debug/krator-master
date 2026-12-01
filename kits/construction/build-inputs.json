@@ -34,7 +34,7 @@
     "core/materials/opt/69a-world-uv.js": "1fb66a64f3f752fc3a3f656efeb4db7a156b4652d28349ef3f2648bd59c641dd",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
@@ -299,10 +299,11 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
+    "kits/construction": "f238fa3041d7c7dce5eb93b53b70afd56c54bd6bc0fe73382ac111b6e7b58096",
     "kits/construction/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/construction/src": "2049130c9f8ee26cba461b50f6620450f75dd8e2f33202b9be4ba7912a6ef7bc",
     "kits/fauna": "9787d879cae545b86c8c1d89085727ca3a163c72c7e5f90a5aa07c47e6f9bced",
@@ -311,14 +312,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/construction/dist/construction.html": "947f49a431839bb50b001ac68249abd6adb1e3f5cefe12cbc309ba43d3bd4b91",
+    "kits/construction/dist/construction.html": "b697d88e9cab51b62346c903b437c102112973a8bc4327bee4f5cb51e143ee03",
     "kits/construction/dist/construction.tex.construction.js": "e744060d1c2aeaf2d3b502fe55472287aa522bdaeab569e58de368b4dde2b0e8",
     "kits/construction/dist/construction.tex.islanders.js": "3c957f12243b7dd0790f5e970c307e017f5bddeaa7a6363fb387834e1881cd6b",
     "kits/construction/dist/construction.tex.iziz.js": "6501adb39f0473e45872a82461a7feb2cbb3cb2bac155f621d405ab51ab88fe3",
     "kits/construction/dist/construction.tex.xanadu.js": "fe3d5f3dcbc361a25142439ed045723fe71c66f683b5f167bfd3d408ab0b11b1"
    },
    "outputs_raw": {
-    "kits/construction/dist/construction.html": "947f49a431839bb50b001ac68249abd6adb1e3f5cefe12cbc309ba43d3bd4b91",
+    "kits/construction/dist/construction.html": "b697d88e9cab51b62346c903b437c102112973a8bc4327bee4f5cb51e143ee03",
     "kits/construction/dist/construction.tex.construction.js": "e744060d1c2aeaf2d3b502fe55472287aa522bdaeab569e58de368b4dde2b0e8",
     "kits/construction/dist/construction.tex.islanders.js": "3c957f12243b7dd0790f5e970c307e017f5bddeaa7a6363fb387834e1881cd6b",
     "kits/construction/dist/construction.tex.iziz.js": "6501adb39f0473e45872a82461a7feb2cbb3cb2bac155f621d405ab51ab88fe3",

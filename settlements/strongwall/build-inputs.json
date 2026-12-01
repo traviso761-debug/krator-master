@@ -6,7 +6,7 @@
     "biomes/xanadu/tex/pack.json": "042a0bdc98adc544d770f8c2d37974f28d515e2eb1edd2f7714dc7448560902b",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
@@ -38,7 +38,7 @@
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
     "core/materials/opt/69a-world-uv.js": "1fb66a64f3f752fc3a3f656efeb4db7a156b4652d28349ef3f2648bd59c641dd",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -382,8 +382,8 @@
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
     "tools/scale-model/model/data/h.png": "8da25848503989b5482ad3126d59de1cf68b3a8f1e52097dffd16e43ad4573d1",
     "tools/scale-model/model/data/rivers.json": "a2611ab794614ba515b03f41d0a7d9cb54fca8b4ab57adf9088de8d1b7e46577",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3",
-    "tools/textures/page_pack.py": "346a220a952e94934a0b1f9317647cebc2c69144be7d3ee19a148e3fdf659a33"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65",
+    "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
@@ -409,13 +409,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/strongwall/build-manifest-fort.json": "bb49d7207e70603897007c8983bf81d621a461ca93bc2ce8ad3f11b150e0b0f8",
-    "settlements/strongwall/dist/strongwall.html": "aea499838f3ae87640fe172aef55018c9dd595c8f0e528128567819915dd4a57",
+    "settlements/strongwall/build-manifest-fort.json": "c3cb63234196b3f7f92787fd05fb6238620266e29c6d1a4264bc9fefaa8001a4",
+    "settlements/strongwall/dist/strongwall.html": "0ab00d75f002a8fdff186e7b49f6a2177726a596ad5234275ca5c03302a8ad53",
     "settlements/strongwall/dist/strongwall.tex.xanadu.js": "2c6d4fdd1ab4c722ad503bbc254b587bbebbe51c1a9b1138d367b3eeb708ce35"
    },
    "outputs_raw": {
-    "settlements/strongwall/build-manifest-fort.json": "bb49d7207e70603897007c8983bf81d621a461ca93bc2ce8ad3f11b150e0b0f8",
-    "settlements/strongwall/dist/strongwall.html": "aea499838f3ae87640fe172aef55018c9dd595c8f0e528128567819915dd4a57",
+    "settlements/strongwall/build-manifest-fort.json": "c3cb63234196b3f7f92787fd05fb6238620266e29c6d1a4264bc9fefaa8001a4",
+    "settlements/strongwall/dist/strongwall.html": "0ab00d75f002a8fdff186e7b49f6a2177726a596ad5234275ca5c03302a8ad53",
     "settlements/strongwall/dist/strongwall.tex.xanadu.js": "2c6d4fdd1ab4c722ad503bbc254b587bbebbe51c1a9b1138d367b3eeb708ce35"
    }
   }

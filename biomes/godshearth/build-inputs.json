@@ -448,7 +448,7 @@
     "core/atmos/fx/89-atmos-fx-smokegroups.js": "670a0312d20917534a1afe44cd457b34df28e4e98bae6059a3be4974c6bedc16",
     "core/atmos/fx/89-atmos-fx-snowcover.js": "ff67dc9f439bcc866244989e532c7b8a2ba02b6c87c220ab5b5b584ac1814d3d",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -456,7 +456,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -482,7 +482,7 @@
     "core/host/95-host-probe.js": "aa3c8061bacc01f04110f06df88fc7ceb141e8c585ca5bf1d63d2ad509de7135",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
@@ -548,7 +548,7 @@
     "tools/scale-model/model/data/wl.png": "558a9cdbb61a702a692d21efba23b57df384912127fbc1614a11f2ef3ce845e1",
     "tools/scale-model/model/data/z.png": "c2b98d34f8dcc2e3814383b7f71de3b5027b07040afca6c3be16126ad924be38",
     "tools/scale-model/smodel/page.py": "1bdfdb09c6244dd9f0cbfa31b1242b5d8cffef0e38c7ef6c78f9f5700bf0fafa",
-    "tools/textures/matlib_pack.py": "7947a06bdf4c65c6b3e74877b1a664c354dd6601aa56d97b0d1df2e4843fe501"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/geyser/src": "6e067f744df9dd4ba4449c0e25cbe963d99c7ac0ab6691d111bccb70be8c266c",
@@ -558,11 +558,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godshearth/dist/godshearth.html": "00c92680191009cd21bcb6fe32746ab9b4e4d006349b325a0372eee392cbdba5",
+    "biomes/godshearth/dist/godshearth.html": "e996c454e95e52d50ecc2fac1c7a31ffd6bfb18103691c11f9f98a5fddd5d51f",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2"
    },
    "outputs_raw": {
-    "biomes/godshearth/dist/godshearth.html": "00c92680191009cd21bcb6fe32746ab9b4e4d006349b325a0372eee392cbdba5",
+    "biomes/godshearth/dist/godshearth.html": "e996c454e95e52d50ecc2fac1c7a31ffd6bfb18103691c11f9f98a5fddd5d51f",
     "biomes/godshearth/dist/godshearth.tex.geyser.js": "4a2437442f3ebd7aa6cde78731713160693f4bbc5fd9e7c6f6e3b07a0916caf2"
    }
   }

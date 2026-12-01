@@ -4,7 +4,7 @@
   "build.py": {
    "inputs": {
     "biomes/eastabyss/src/50-biome-eastabyss-species.js": "32c7d8aafbeef97abca77d097970edc2e0de66a2c2aa66b8860e24f6699e716c",
-    "biomes/eastabyss/src/55-biome-eastabyss-trees.js": "b3070b97d83daa0cad5a9d7277f1a3bd4e3672edb5415202f543f69c005f131b",
+    "biomes/eastabyss/src/55-biome-eastabyss-trees.js": "a8a37dd045744af20a619998f65f608be26f4c4e949a0c65692b4bee58ca1caf",
     "biomes/eastabyss/src/60-biome-eastabyss-floor.js": "d7244dae4868b29438a950ef32ac4677e02262dd51bde0862afb6f0e1ab92872",
     "biomes/eastabyss/src/65-biome-eastabyss-dress.js": "b8d721ae3b0340579c9c4e6442b2442426335f1c36549dfeb6948712368d7254",
     "biomes/eastabyss/src/70-biome-eastabyss.js": "2cca29100d150e68c916a0561c108498467337d1a098725d60b55b0493b66975",
@@ -69,7 +69,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/fx/89-atmos-fx-slopewind.js": "18804e4debd24db4440105b07bb1350e33fdcc4326ec12c0aee2392007585e04",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
@@ -78,12 +78,12 @@
     "core/atmos/wx/89-atmos-wx-cells.js": "8ca8438ab0e0945828491c09aea3526ac2ce49198d5bf5ca1232cb310bb11346",
     "core/atmos/wx/89-atmos-wx-host.js": "91a68a440753ec7a518f8ed303e7ef32f800fb1eef37ad3def030a333c125c25",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -128,7 +128,7 @@
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
     "core/materials/opt/69a-world-uv.js": "1fb66a64f3f752fc3a3f656efeb4db7a156b4652d28349ef3f2648bd59c641dd",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -746,7 +746,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -773,6 +773,7 @@
     "kits/motor-vehicles": "33c7770bc49e4831516d6e8a55e5c436d11be30bbbeb59e6bfa82dc9f616c234",
     "kits/tabisti/src": "de847554b7de15f95f07d5f1f5816d2ce00f306885181583d0520fdd40f49dab",
     "settlements/locus/src": "234c5d410668f9af1a7ac5c778ff374daeb97ad3b8a76c3f9d68d1c4ea52b274",
+    "settlements/mungo": "2e7edfda141054207f9c455b7ae30843cae10ac3d94b6dae02901a3ce1152d76",
     "settlements/mungo/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "settlements/mungo/src": "0d75dfe3a487e36bacff6d96bfec3ddd44864088a31829ba7944c07497c245a0",
     "settlements/mungo/src/reed": "bcb774427012267ca09512d569c8bbe2a8327cd59918ad5aedd1f02f4a80c39b",
@@ -781,8 +782,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mungo/build-manifest.json": "302af0808d1786634fdff8046c94730078cc75baef72563cabafdf946a3fc8ea",
-    "settlements/mungo/dist/mungo.html": "b22fc1f29cbfbf163aa8055f219dbfc1fa394b16f6b3b467a5a77ebdf6add214",
+    "settlements/mungo/build-manifest.json": "c67f52b353a3dd1e345d216190ec4c52dbd68080f13b91ac3d58c8a45f44bfe0",
+    "settlements/mungo/dist/mungo.html": "deeced47884b31e818c392854d48a684286a67b11517ab798951bc3858035947",
     "settlements/mungo/dist/mungo.tex.eastabyss.js": "2554b4e5a9dc604b4ebd3c43be881ffbedc5c6393abf13f03b84798e4a4acc93",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",
@@ -791,8 +792,8 @@
     "settlements/mungo/dist/mungo.tex.tabisti.js": "c575624fe837197bfdfff9edbdf285009f0daca366468d10de85fc11cd087fd1"
    },
    "outputs_raw": {
-    "settlements/mungo/build-manifest.json": "302af0808d1786634fdff8046c94730078cc75baef72563cabafdf946a3fc8ea",
-    "settlements/mungo/dist/mungo.html": "b22fc1f29cbfbf163aa8055f219dbfc1fa394b16f6b3b467a5a77ebdf6add214",
+    "settlements/mungo/build-manifest.json": "c67f52b353a3dd1e345d216190ec4c52dbd68080f13b91ac3d58c8a45f44bfe0",
+    "settlements/mungo/dist/mungo.html": "deeced47884b31e818c392854d48a684286a67b11517ab798951bc3858035947",
     "settlements/mungo/dist/mungo.tex.eastabyss.js": "2554b4e5a9dc604b4ebd3c43be881ffbedc5c6393abf13f03b84798e4a4acc93",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",

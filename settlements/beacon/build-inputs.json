@@ -51,7 +51,7 @@
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
@@ -83,7 +83,7 @@
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
     "core/materials/opt/69a-world-uv.js": "1fb66a64f3f752fc3a3f656efeb4db7a156b4652d28349ef3f2648bd59c641dd",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -541,8 +541,8 @@
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
     "tools/scale-model/model/data/h.png": "8da25848503989b5482ad3126d59de1cf68b3a8f1e52097dffd16e43ad4573d1",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3",
-    "tools/textures/page_pack.py": "346a220a952e94934a0b1f9317647cebc2c69144be7d3ee19a148e3fdf659a33"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65",
+    "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
@@ -571,15 +571,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/beacon/build-manifest-house.json": "164960931e3c8c80984860f43f857182b3dd182280ea9c7287933f4449a73f7b",
-    "settlements/beacon/dist/beacon.html": "458a0eab592576aa639a7d8ea12cf90512ce7ec28e95419ca6eef4f8a90bc54f",
+    "settlements/beacon/build-manifest-house.json": "587219ae6ec67c3d6a445a52293efb5ea52c6c20323a5a91547e756afd1f27d3",
+    "settlements/beacon/dist/beacon.html": "6488397b61dd61f47017200d563515a71f69ea75c6be08deb4da01bcb5bdddff",
     "settlements/beacon/dist/beacon.tex.qiblai.js": "28e029539d6b009d4130122a11febd0abe275a0ced9bafb939c3a5a3668b75c9",
     "settlements/beacon/dist/beacon.tex.xanadu-2.js": "e502d705bcc4098e21e1c49a6bf9d6bbd5337b311509dd2b27b2f0e952520cb6",
     "settlements/beacon/dist/beacon.tex.xanadu.js": "0f2394fafe5c1c8632aa6e660aab867a6703a2cfebbe9e762903432df2601624"
    },
    "outputs_raw": {
-    "settlements/beacon/build-manifest-house.json": "164960931e3c8c80984860f43f857182b3dd182280ea9c7287933f4449a73f7b",
-    "settlements/beacon/dist/beacon.html": "458a0eab592576aa639a7d8ea12cf90512ce7ec28e95419ca6eef4f8a90bc54f",
+    "settlements/beacon/build-manifest-house.json": "587219ae6ec67c3d6a445a52293efb5ea52c6c20323a5a91547e756afd1f27d3",
+    "settlements/beacon/dist/beacon.html": "6488397b61dd61f47017200d563515a71f69ea75c6be08deb4da01bcb5bdddff",
     "settlements/beacon/dist/beacon.tex.qiblai.js": "28e029539d6b009d4130122a11febd0abe275a0ced9bafb939c3a5a3668b75c9",
     "settlements/beacon/dist/beacon.tex.xanadu-2.js": "e502d705bcc4098e21e1c49a6bf9d6bbd5337b311509dd2b27b2f0e952520cb6",
     "settlements/beacon/dist/beacon.tex.xanadu.js": "0f2394fafe5c1c8632aa6e660aab867a6703a2cfebbe9e762903432df2601624"

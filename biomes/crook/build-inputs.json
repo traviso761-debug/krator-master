@@ -81,7 +81,7 @@
     "core/atmos/fx/89-atmos-fx-snowcover.js": "ff67dc9f439bcc866244989e532c7b8a2ba02b6c87c220ab5b5b584ac1814d3d",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -89,7 +89,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -126,7 +126,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -164,7 +164,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "7947a06bdf4c65c6b3e74877b1a664c354dd6601aa56d97b0d1df2e4843fe501"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/crook/src": "f724eb6b79cc075f48182c210b2e2436b6b356431c3434300fcf87de43870bf9",
@@ -172,10 +172,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crook/dist/crook.html": "c7ac6a5aa9eadd2222e5284e00c67ee7197a95ce3db784225189afc30fde577f"
+    "biomes/crook/dist/crook.html": "b52ab6edb3186918fb5c0ed5e6ed2eb69ae2e42f7379f785d491ee98157235cd"
    },
    "outputs_raw": {
-    "biomes/crook/dist/crook.html": "c7ac6a5aa9eadd2222e5284e00c67ee7197a95ce3db784225189afc30fde577f"
+    "biomes/crook/dist/crook.html": "b52ab6edb3186918fb5c0ed5e6ed2eb69ae2e42f7379f785d491ee98157235cd"
    }
   },
   "build.py --station head": {
@@ -183,7 +183,7 @@
     "biomes/crook/KNOWN_ISSUES.md": "3d47b6fdc8b66aefb478339ab6379a32b3887c1091205ec468f2fcd622f65e2b",
     "biomes/crook/PORT.md": "c2bfd27642dd6ba8291979fd8bf8d743c2253d75f1a5a837098d8a445359eaff",
     "biomes/crook/build.py": "a2589ff03a36d5eef39127e2e2b36b7537f574426cb2ddbb67611b10b5814972",
-    "biomes/crook/page-packs.json": "7a4425b20113ca78a27776055ab426d5750a9c631781a8bc09af769fa0bb2e5d",
+    "biomes/crook/page-packs.json": "5b7907742f1ad27b56a89c0e83ce42e16308d0c8aab9b7ac7bfa8669e8ecc6d0",
     "biomes/crook/src/00-head.html": "5f7307a12a024103a4fcb30950505b34330a4e9d6d55a7f3c624e5f9b536b882",
     "biomes/crook/src/28-vstack-mipvar.js": "63d7b15d5cf17c4f2ef373f8efed1a13d95ebd9ac84945894591a1d9179295ac",
     "biomes/crook/src/40-biome-crook-phys.js": "c32feddfe0c722d01753d92b299d649a3a0f53c2a9529d5901941ccdf169206e",
@@ -249,7 +249,7 @@
     "core/atmos/fx/89-atmos-fx-snowcover.js": "ff67dc9f439bcc866244989e532c7b8a2ba02b6c87c220ab5b5b584ac1814d3d",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -257,7 +257,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -294,7 +294,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -332,7 +332,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/crook/src": "f724eb6b79cc075f48182c210b2e2436b6b356431c3434300fcf87de43870bf9",
@@ -340,10 +340,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crook/dist/crook-head.html": "56a5fdfa195b3a11777e1caceffe2e4427eb2acdd5acaac73890a99bbd054dee"
+    "biomes/crook/dist/crook-head.html": "ea2164993b40012a1ca826595bab208df4f76d67468d9cf1fb5faa8af09f90db"
    },
    "outputs_raw": {
-    "biomes/crook/dist/crook-head.html": "56a5fdfa195b3a11777e1caceffe2e4427eb2acdd5acaac73890a99bbd054dee"
+    "biomes/crook/dist/crook-head.html": "ea2164993b40012a1ca826595bab208df4f76d67468d9cf1fb5faa8af09f90db"
    }
   },
   "build.py --station shore": {
@@ -351,7 +351,7 @@
     "biomes/crook/KNOWN_ISSUES.md": "3d47b6fdc8b66aefb478339ab6379a32b3887c1091205ec468f2fcd622f65e2b",
     "biomes/crook/PORT.md": "c2bfd27642dd6ba8291979fd8bf8d743c2253d75f1a5a837098d8a445359eaff",
     "biomes/crook/build.py": "a2589ff03a36d5eef39127e2e2b36b7537f574426cb2ddbb67611b10b5814972",
-    "biomes/crook/page-packs.json": "7a4425b20113ca78a27776055ab426d5750a9c631781a8bc09af769fa0bb2e5d",
+    "biomes/crook/page-packs.json": "5b7907742f1ad27b56a89c0e83ce42e16308d0c8aab9b7ac7bfa8669e8ecc6d0",
     "biomes/crook/src/00-head.html": "5f7307a12a024103a4fcb30950505b34330a4e9d6d55a7f3c624e5f9b536b882",
     "biomes/crook/src/28-vstack-mipvar.js": "63d7b15d5cf17c4f2ef373f8efed1a13d95ebd9ac84945894591a1d9179295ac",
     "biomes/crook/src/40-biome-crook-phys.js": "c32feddfe0c722d01753d92b299d649a3a0f53c2a9529d5901941ccdf169206e",
@@ -374,70 +374,32 @@
     "biomes/crook/src/99-tail.html": "dfa29581341684f741f611c9a3055640e844a59a563e3d1d350318d5813dec76",
     "biomes/crook/stations/shore/44z-host-site.js": "1380fd3b1a13d5eee6e6127b5976ffa84c9d25524568dc9696908857362b7b1c",
     "biomes/crook/stations/shore/station.json": "570191395def3c45de2fedeb249480f5f7181a15e61f6bb133fd2041792e001c",
-    "biomes/crook/tex/bamboo.albedo.webp": "7ed45de6d561a69892119b3ea140409ed923ab1a9e1295064746cdf2578ec322",
-    "biomes/crook/tex/bark.bamboo.albedo.webp": "f6bf0c11308b34a136b3103e0768f59c422113d88224fe4349f335757a90e18a",
     "biomes/crook/tex/bark.bone.albedo.webp": "0e7c59e5d75275de8652c9bbcc08e0708953f69461277d49163b0314dfb03000",
     "biomes/crook/tex/bark.cedar.albedo.webp": "1e6ddd4156dd63616e76dc30c6ec3ce56ecfbe598a2f1205a7ad7cbba9dd21c7",
     "biomes/crook/tex/bark.cypress.albedo.webp": "150129373d0335b6c4de4bc9464e1a658785a8ef88aedefb4d7b92c669e657df",
     "biomes/crook/tex/bark.fir.albedo.webp": "7a63953b27e919af1da781accf69ccb545ff9ae7bc41d3b6756f249639cb7bf2",
-    "biomes/crook/tex/bark.larch.albedo.webp": "1b239cdd22879e3cf2ecffc94d7b47287ae2b44929eb6ecc34de4765ebb77ea9",
     "biomes/crook/tex/bark.maple.albedo.webp": "db8e2470fb298dfb186775cfd29f1c3cd7e54d7841a2294a79575eb25bd3de30",
-    "biomes/crook/tex/bark.rust.albedo.webp": "3cbaccb9e418e50547305bd6d530d0e5cf0fab52733f9c3b098df06d1df0fa08",
-    "biomes/crook/tex/bark.rust.normal.webp": "9394886fbdb2e70e1b4e9309df3ba6f04f9b9acea565355428bb98fa901073c1",
-    "biomes/crook/tex/bark.rust.rough.webp": "4144c3af1321af09ad6e09887db77de747d07eece1592dd8ac066f0f57a866b2",
     "biomes/crook/tex/bark.spruce.albedo.webp": "249c313afa1d10ee8f26deb0ac88b9e330f5f7035ad7f36a5bfe8d4eee05488c",
     "biomes/crook/tex/beard.albedo.webp": "964fbbb2f471a72b34ccda1c61b51ed7e8bd32ffc8ed03bd038c4d47008ecca0",
     "biomes/crook/tex/blossom.albedo.webp": "e02244111caa88b547fee799a83410e35a07a6407af5be365e2cfa8a6574b372",
     "biomes/crook/tex/cedar.albedo.webp": "4c82f6e8b04aa0f9e1968b17c46259fea5f429e5a7b1347de67de3269c5a2b97",
-    "biomes/crook/tex/cotton.albedo.webp": "44875faf59570d26ad7a92dc60e88a73924cc05b908f2e6c817542f64dd1a447",
-    "biomes/crook/tex/cushion.rind.albedo.webp": "1df7dcce4ca69391a15d649b39d8483665692e22f49a66e386491baa904f7bf2",
-    "biomes/crook/tex/cushion.rind.normal.webp": "5e808f2fd3486862823c1dac4bba5ffd5a904d4966942a945d6bd4a086598a53",
-    "biomes/crook/tex/cushion.rind.rough.webp": "459579956f5e96198ec062d3f0b71af7b19dab0ae1b028902eb92e0f808fd581",
     "biomes/crook/tex/floorfern.albedo.webp": "3867c466d0da9d5f27d3127c834abd93f845b0a347478278e38cd0d16baa609d",
-    "biomes/crook/tex/frostsedge.albedo.webp": "a7c3de4430abafb6c16c8834416585c78c469d68cbb32a9c017514997d19d6ae",
-    "biomes/crook/tex/ground.algae.albedo.webp": "2aa4164320ad4c1cbea87243112338a158fc8da1656dd8cfd259ed74cecd6123",
     "biomes/crook/tex/ground.basalt.albedo.webp": "ef60465e01f23d4f157eb6af583ab628765525f2151e6aa5a340b7c3cf5d0557",
     "biomes/crook/tex/ground.gravel.albedo.webp": "576f9e00a0cf0670a0fcf489f89f90b163a95b60410b5cdff937eecfcebdea8f",
-    "biomes/crook/tex/ground.lichen.albedo.webp": "8c7dbf4a2e7fdad8351ec8f4cd9eecfa95111de6ea5bb021b23bd31054363ff2",
     "biomes/crook/tex/ground.needles.albedo.webp": "da8d77215f494c204659e943d9dc2782dc1910161c3fdefb1e257d1a8e282387",
-    "biomes/crook/tex/ground.snow.albedo.webp": "0c37a7b45dd742037d3105cf716689f482ed569ed24c71ba1cdf031a2611fbc5",
     "biomes/crook/tex/ground.sphagnum.albedo.webp": "aff1e5c3c1875c44d9ee5e7b6201410ee89890c19847a4abc624e390f4e7c1b9",
-    "biomes/crook/tex/ground.travertine.albedo.webp": "68c301857ab53801acf71fb070a3fe931a938c767111216d7c6e1e54ba12a282",
-    "biomes/crook/tex/ground.turf.albedo.webp": "76a4e25c770843f1a952f5b8e0664819cd6f247d7ac1107988e955c9afe729f3",
-    "biomes/crook/tex/horsetail.albedo.webp": "85618b6f49bf0ac16721825b02598c6669806e0bc6a8561e0a6582c7578ff2c9",
-    "biomes/crook/tex/larch.albedo.webp": "188510fbc8de52079fae55154db0ac4978e5417366bacf109d0bb563f1c93ae0",
     "biomes/crook/tex/maple.albedo.webp": "d9292bbdaaf475aeff634ec3a9afeda2fb667a5df95f0229f269370f2b3c76e6",
     "biomes/crook/tex/moss.albedo.webp": "d3335c825d1e6a64e1646c674950b95ca3aa14603ffd626f362669fb57b141f4",
     "biomes/crook/tex/pack.json": "2815f4bd2bb7bf72eef2bed04fa969d8310d68fc020d95d3d2342063767af6dd",
     "biomes/crook/tex/palmate.albedo.webp": "4d5d9055b7448cc0d9d7b034ba7e16fa58731facc55d5f3789575ba531fbd037",
     "biomes/crook/tex/rhodo.albedo.webp": "74cd1fb90c3056a2cffdbabd9fd5c610f27db7b6bad74175fd032e9866c9277a",
-    "biomes/crook/tex/rimstone.lip.albedo.webp": "b795c57dc060380bfb52bb6ec8ddd3e7edba3a2fa86c19ba912b9816c48d117d",
-    "biomes/crook/tex/rimstone.lip.normal.webp": "ca07e4cfdcea9e1a9b3c9b3ab20c6f12808e571754d24c2959c3bdffa012b798",
-    "biomes/crook/tex/rimstone.lip.rough.webp": "b26d6dada698ffbf4cb19f7448208b347cd9ede0aa51f5cee93c9941eccf7484",
     "biomes/crook/tex/rock.basalt.albedo.webp": "05917e1629b2136ae4bc467ac12ee45ce26a7f189d4849c032966769afe232b2",
     "biomes/crook/tex/rock.basalt.normal.webp": "e0c5bb05f131588fd5b258064d828774fbdb6085007e960a9bb70cf29fcf263f",
     "biomes/crook/tex/rock.basalt.rough.webp": "e1ecfa1c5f7899bb897d879f2a1a03a2a2efce164f837fc0caa3fa71e30354f5",
-    "biomes/crook/tex/rock.breccia.albedo.webp": "9d1a1788c7acf374edac4f962a5e6115312e50ba557382d78031f18b9d1e78df",
-    "biomes/crook/tex/rock.breccia.normal.webp": "f0ba0cb038e3696ba228b36675c8d0e86f53907b79eccbd10e8895c9d6a2fb1d",
-    "biomes/crook/tex/rock.breccia.rough.webp": "1061dc6f5de0481f24004e79b11c59dc31bc8708e64a8275f823b312ae3d1642",
-    "biomes/crook/tex/rock.gneiss.albedo.webp": "baf5dc0963f22a7207cf989c543eb4e7be68e14efb46b4145dff4fccd7e7c66c",
-    "biomes/crook/tex/rock.gneiss.normal.webp": "dcf3e963f733d8fa82b3a610d809fd786db2138e42b08a838a987e8e32c6f1e4",
-    "biomes/crook/tex/rock.gneiss.rough.webp": "1a1206b3141acae3a99fcde2436f302b0ba215bbfb217825bc5393a41cec5d8d",
-    "biomes/crook/tex/rock.gossan.albedo.webp": "ae410c7b33e8d6ad3f83153d1750cf6c6d73cccd90b53e34cbe61137a014866d",
-    "biomes/crook/tex/rock.gossan.normal.webp": "8177911d33e2cc5edceaa345c85fe06f6a01219d1f0731a9d5f9315f578e3752",
-    "biomes/crook/tex/rock.gossan.rough.webp": "a4aad10f65b7d7a3f4102b4268728a3a09cf17dfef79c59df43659747097a23f",
-    "biomes/crook/tex/rock.granite.albedo.webp": "2acf0ae386a4f8113791d74f4cebb7a3a0ff507bffe6d7eebce633721c1d4b15",
-    "biomes/crook/tex/rock.granite.normal.webp": "d499f810dbd16681b36b262285e2deffac74c3f64ffe024d2db158d71232f0a5",
-    "biomes/crook/tex/rock.granite.rough.webp": "402af70b3f0cd57209282622e31538e12f702244de151a5d0fbb315e887ba31e",
-    "biomes/crook/tex/rock.malachite.albedo.webp": "5c76ca5cd2ec370e6739db77857493859e4223a65a079f998d8d0a928d76f540",
-    "biomes/crook/tex/rock.malachite.normal.webp": "30bec1aa00336bd3f7e9b1265b4d775986674191765317dc05423331763b07f0",
-    "biomes/crook/tex/rock.malachite.rough.webp": "430936beb5871cd61dc588e9589b9259319b59943598b22935e63507c0f7b7be",
     "biomes/crook/tex/rock.nephrite.albedo.webp": "8608373e8bf025a1a1d6307e906e30a5023d7b50bf147cfce4bf2ecbb7133a72",
     "biomes/crook/tex/rock.nephrite.normal.webp": "5a4c3b13d00026c7cc438f04a1cb372e99e907c0b1a752364ac0ff38f3f204a1",
     "biomes/crook/tex/rock.nephrite.rough.webp": "c905d61a7c74196c5b2615f26187b5dc3a0c2be368466a7b5aeabd9a733ca5b6",
     "biomes/crook/tex/rosette.albedo.webp": "c4e94cc7eb9b6f4b79409ba802d813d792d293af2918b0410b8036c04482cd5f",
-    "biomes/crook/tex/sedge.albedo.webp": "b033fee9a2bbeae587e0d591e0afd56b545f5da225d313914000d5ad6812d2d6",
-    "biomes/crook/tex/skarnfern.albedo.webp": "3207b0423acb3e1fcc988cc8fafe60b49d264ba4389ff715c28a2873d0b09b4b",
     "biomes/crook/tex/sponge.chimney.albedo.webp": "135604bdb84b2f20b89cb3e881c1ac4314b45e414d47890f0dd2a83d825e27d3",
     "biomes/crook/tex/sponge.chimney.normal.webp": "2c423fbb40c58f8425a88f5089b746f7367ca8b39045baae102685c716be0d37",
     "biomes/crook/tex/sponge.chimney.rough.webp": "69e27434ce308646903caf972d2daffdbb7fabccdef22ac3b56f6d30e80eb362",
@@ -464,7 +426,7 @@
     "core/atmos/fx/89-atmos-fx-snowcover.js": "ff67dc9f439bcc866244989e532c7b8a2ba02b6c87c220ab5b5b584ac1814d3d",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -472,7 +434,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -509,7 +471,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -547,7 +509,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "f0c221bf195e879f1b5ce2ba80e1aac73d4916a06a6655e9f0f65eb39af66b7e"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "biomes/crook/src": "f724eb6b79cc075f48182c210b2e2436b6b356431c3434300fcf87de43870bf9",
@@ -555,10 +517,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crook/dist/crook.html": "15c5e328250c6fc7f0392b7a184e128295fe8bb33db83074f11b8e4ece6d3cff"
+    "biomes/crook/dist/crook.html": "b52ab6edb3186918fb5c0ed5e6ed2eb69ae2e42f7379f785d491ee98157235cd"
    },
    "outputs_raw": {
-    "biomes/crook/dist/crook.html": "15c5e328250c6fc7f0392b7a184e128295fe8bb33db83074f11b8e4ece6d3cff"
+    "biomes/crook/dist/crook.html": "b52ab6edb3186918fb5c0ed5e6ed2eb69ae2e42f7379f785d491ee98157235cd"
    }
   },
   "build.py --station wash": {

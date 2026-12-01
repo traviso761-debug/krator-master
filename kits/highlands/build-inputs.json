@@ -7,7 +7,7 @@
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -36,7 +36,7 @@
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
     "core/materials/opt/69a-world-uv.js": "1fb66a64f3f752fc3a3f656efeb4db7a156b4652d28349ef3f2648bd59c641dd",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -279,10 +279,11 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
+    "kits/highlands": "7268520e8d5fe0544636debeba44015b147f3a016bed83c68e5a885fcd2da7ba",
     "kits/highlands/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/highlands/src": "a4763e13ff77094cddc5743428e34382a443fda0c565dccae275c4524a8f64c4",
     "kits/highlands/targets": "78af7bdb5626eb0a046772b3edda705ca9e60ba7af0960eea89f7fa201d685a8",
@@ -292,14 +293,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/highlands/build-manifest.json": "be9343f843d5dd89524a7febfd71d3fc6c29d1fe3f31855e11cd932d425e0af2",
-    "kits/highlands/dist/highlands.html": "07087dcf72373eb26470d7c8d42818629de4ddefc494b70f9d01e819f6eee36e",
+    "kits/highlands/build-manifest.json": "2cf96ca62105812cfc848ac85dde8b748a8a06da59e1116f76f560320e4845a9",
+    "kits/highlands/dist/highlands.html": "088ebe95562e8f42603c2d0afbb6525110e8e3e849b684b97e9570d13d66bd15",
     "kits/highlands/dist/highlands.tex.highlands-2.js": "25a9945a169426d2693472dadbb1583751d39024df6cd34823529f08f9f46402",
     "kits/highlands/dist/highlands.tex.highlands.js": "df60ad857abd8218e04848aa44ed1746287c8b58edc90e03b6d2b92243f83c14"
    },
    "outputs_raw": {
-    "kits/highlands/build-manifest.json": "be9343f843d5dd89524a7febfd71d3fc6c29d1fe3f31855e11cd932d425e0af2",
-    "kits/highlands/dist/highlands.html": "07087dcf72373eb26470d7c8d42818629de4ddefc494b70f9d01e819f6eee36e",
+    "kits/highlands/build-manifest.json": "2cf96ca62105812cfc848ac85dde8b748a8a06da59e1116f76f560320e4845a9",
+    "kits/highlands/dist/highlands.html": "088ebe95562e8f42603c2d0afbb6525110e8e3e849b684b97e9570d13d66bd15",
     "kits/highlands/dist/highlands.tex.highlands-2.js": "25a9945a169426d2693472dadbb1583751d39024df6cd34823529f08f9f46402",
     "kits/highlands/dist/highlands.tex.highlands.js": "df60ad857abd8218e04848aa44ed1746287c8b58edc90e03b6d2b92243f83c14"
    }

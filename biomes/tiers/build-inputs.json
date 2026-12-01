@@ -18,7 +18,7 @@
     "biomes/tiers/src/44r-biome-tiers-strata.js": "3bcaeb112c89621fbbeb21eae42430885dcdcaf115991c4896427d9d3806e56a",
     "biomes/tiers/src/44t-biome-tiers-terracettes.js": "15463d9a617c7d2276d45058ac0bf694f4351d94003dcc1e54d16a9f30fa9235",
     "biomes/tiers/src/44v-host-landlib.js": "285d72ac354b1815f0b7053ef16a465f35aa7b369bc8eafd1a5d9c53657275ea",
-    "biomes/tiers/src/45-host-stage.js": "3cc0bf3def4c84fe8292f1eedff3ebe58e2ff80cdc2f43206ec9aee888abae95",
+    "biomes/tiers/src/45-host-stage.js": "5c7d47ee6ec2f340c76189220578170a0b28c0190aa3581d4d1fc33447058d2b",
     "biomes/tiers/src/50-biome-tiers-species.js": "0c0186acfecf472cf38732d72ce990a549c33eff8a371a35234b241d637d93dc",
     "biomes/tiers/src/55-biome-tiers-trees.js": "4aec81431086fc3c4ed59173a65d7feb9287bfed04b647a4c73211ec5a9f2b62",
     "biomes/tiers/src/60-biome-tiers-floor.js": "d00f5d62bca79ce7795081b3eb26760958ac72c52b975c111ac272b059e38916",
@@ -78,7 +78,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -86,7 +86,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -128,7 +128,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -163,18 +163,19 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "biomes/tiers": "53d27f581e55aff69980d3083df90bcec1dd75bb73138ef2f9b7b2a3ba6ad74f",
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
     "biomes/tiers/stations/lake": "40c3f79ae5ce8d733166ecda95934b23263b5163b2111b2f532fb2dec8c312be"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers.html": "300260cf87d63fda0e81ee3ebb8551ac16d9847119e4acc6906fb99f7ce61f27"
+    "biomes/tiers/dist/tiers.html": "7a438678fb58550bf6b115d45ed50009a99d56636d3de0da4a7db9bdeced5148"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers.html": "300260cf87d63fda0e81ee3ebb8551ac16d9847119e4acc6906fb99f7ce61f27"
+    "biomes/tiers/dist/tiers.html": "7a438678fb58550bf6b115d45ed50009a99d56636d3de0da4a7db9bdeced5148"
    }
   },
   "build.py --station canyon": {
@@ -196,7 +197,7 @@
     "biomes/tiers/src/44r-biome-tiers-strata.js": "3bcaeb112c89621fbbeb21eae42430885dcdcaf115991c4896427d9d3806e56a",
     "biomes/tiers/src/44t-biome-tiers-terracettes.js": "15463d9a617c7d2276d45058ac0bf694f4351d94003dcc1e54d16a9f30fa9235",
     "biomes/tiers/src/44v-host-landlib.js": "285d72ac354b1815f0b7053ef16a465f35aa7b369bc8eafd1a5d9c53657275ea",
-    "biomes/tiers/src/45-host-stage.js": "3cc0bf3def4c84fe8292f1eedff3ebe58e2ff80cdc2f43206ec9aee888abae95",
+    "biomes/tiers/src/45-host-stage.js": "5c7d47ee6ec2f340c76189220578170a0b28c0190aa3581d4d1fc33447058d2b",
     "biomes/tiers/src/50-biome-tiers-species.js": "0c0186acfecf472cf38732d72ce990a549c33eff8a371a35234b241d637d93dc",
     "biomes/tiers/src/55-biome-tiers-trees.js": "4aec81431086fc3c4ed59173a65d7feb9287bfed04b647a4c73211ec5a9f2b62",
     "biomes/tiers/src/60-biome-tiers-floor.js": "d00f5d62bca79ce7795081b3eb26760958ac72c52b975c111ac272b059e38916",
@@ -258,7 +259,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -266,7 +267,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -308,7 +309,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -344,18 +345,19 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "biomes/tiers": "53d27f581e55aff69980d3083df90bcec1dd75bb73138ef2f9b7b2a3ba6ad74f",
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
     "biomes/tiers/stations/canyon": "708cfb57cb8bbc1278bd7b3d5a878be869df5190761defe2da0089235ce505e4"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers-canyon.html": "d8436f725a083f0104b9c5631e491791d93db0e37ed00eb77427146865c3c2aa"
+    "biomes/tiers/dist/tiers-canyon.html": "e4ca4941cbe5d3c308f141b6bfc83ce4cf1c9eb5fdec0e27300fafb22a2348d1"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers-canyon.html": "d8436f725a083f0104b9c5631e491791d93db0e37ed00eb77427146865c3c2aa"
+    "biomes/tiers/dist/tiers-canyon.html": "e4ca4941cbe5d3c308f141b6bfc83ce4cf1c9eb5fdec0e27300fafb22a2348d1"
    }
   },
   "build.py --station lake": {
@@ -375,7 +377,7 @@
     "biomes/tiers/src/44r-biome-tiers-strata.js": "3bcaeb112c89621fbbeb21eae42430885dcdcaf115991c4896427d9d3806e56a",
     "biomes/tiers/src/44t-biome-tiers-terracettes.js": "15463d9a617c7d2276d45058ac0bf694f4351d94003dcc1e54d16a9f30fa9235",
     "biomes/tiers/src/44v-host-landlib.js": "285d72ac354b1815f0b7053ef16a465f35aa7b369bc8eafd1a5d9c53657275ea",
-    "biomes/tiers/src/45-host-stage.js": "3cc0bf3def4c84fe8292f1eedff3ebe58e2ff80cdc2f43206ec9aee888abae95",
+    "biomes/tiers/src/45-host-stage.js": "5c7d47ee6ec2f340c76189220578170a0b28c0190aa3581d4d1fc33447058d2b",
     "biomes/tiers/src/50-biome-tiers-species.js": "0c0186acfecf472cf38732d72ce990a549c33eff8a371a35234b241d637d93dc",
     "biomes/tiers/src/55-biome-tiers-trees.js": "4aec81431086fc3c4ed59173a65d7feb9287bfed04b647a4c73211ec5a9f2b62",
     "biomes/tiers/src/60-biome-tiers-floor.js": "d00f5d62bca79ce7795081b3eb26760958ac72c52b975c111ac272b059e38916",
@@ -435,7 +437,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -443,7 +445,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -485,7 +487,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -520,24 +522,25 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "biomes/tiers": "53d27f581e55aff69980d3083df90bcec1dd75bb73138ef2f9b7b2a3ba6ad74f",
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
     "biomes/tiers/stations/lake": "40c3f79ae5ce8d733166ecda95934b23263b5163b2111b2f532fb2dec8c312be"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers.html": "300260cf87d63fda0e81ee3ebb8551ac16d9847119e4acc6906fb99f7ce61f27"
+    "biomes/tiers/dist/tiers.html": "7a438678fb58550bf6b115d45ed50009a99d56636d3de0da4a7db9bdeced5148"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers.html": "300260cf87d63fda0e81ee3ebb8551ac16d9847119e4acc6906fb99f7ce61f27"
+    "biomes/tiers/dist/tiers.html": "7a438678fb58550bf6b115d45ed50009a99d56636d3de0da4a7db9bdeced5148"
    }
   },
   "build.py --station lip": {
    "inputs": {
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "4d28afa5e508070571aaa01b7bb9d0f0a45bc39f378958d19e48477c71911ff4",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
     "biomes/nwlowlands/tex/bigfrond.albedo.webp": "3fe28e79714072b2df39421ec7c9789a225b1d438dcda96a23c131984d9bc9c2",
     "biomes/nwlowlands/tex/bk.fern.albedo.webp": "ce342b077688f8add82c8c410de57acd10764cb2b4a8c179cb8bb07ac638b8c1",
     "biomes/nwlowlands/tex/bk.paper.albedo.webp": "2c01ac856581c44a1b10c446bf7ed67f7a332024192d00e19c3524dda20744f4",
@@ -557,7 +560,7 @@
     "biomes/tiers/src/44r-biome-tiers-strata.js": "3bcaeb112c89621fbbeb21eae42430885dcdcaf115991c4896427d9d3806e56a",
     "biomes/tiers/src/44t-biome-tiers-terracettes.js": "15463d9a617c7d2276d45058ac0bf694f4351d94003dcc1e54d16a9f30fa9235",
     "biomes/tiers/src/44v-host-landlib.js": "285d72ac354b1815f0b7053ef16a465f35aa7b369bc8eafd1a5d9c53657275ea",
-    "biomes/tiers/src/45-host-stage.js": "3cc0bf3def4c84fe8292f1eedff3ebe58e2ff80cdc2f43206ec9aee888abae95",
+    "biomes/tiers/src/45-host-stage.js": "5c7d47ee6ec2f340c76189220578170a0b28c0190aa3581d4d1fc33447058d2b",
     "biomes/tiers/src/50-biome-tiers-species.js": "0c0186acfecf472cf38732d72ce990a549c33eff8a371a35234b241d637d93dc",
     "biomes/tiers/src/55-biome-tiers-trees.js": "4aec81431086fc3c4ed59173a65d7feb9287bfed04b647a4c73211ec5a9f2b62",
     "biomes/tiers/src/60-biome-tiers-floor.js": "d00f5d62bca79ce7795081b3eb26760958ac72c52b975c111ac272b059e38916",
@@ -617,7 +620,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -625,7 +628,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -667,7 +670,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -702,18 +705,19 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "biomes/tiers": "53d27f581e55aff69980d3083df90bcec1dd75bb73138ef2f9b7b2a3ba6ad74f",
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
     "biomes/tiers/stations/lip": "b98661955b4f3f4d6e141cad58187da77f79e5aa82b2c84a904fdd3049751279"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers-lip.html": "e68413533c67b4e4644b5f25722969c5d1fd94f7b73d32e5a7727d69a33b552e"
+    "biomes/tiers/dist/tiers-lip.html": "573cc587435c104550a842157e243688abcabbba2e96d640e0470e1f5f7eddaa"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers-lip.html": "e68413533c67b4e4644b5f25722969c5d1fd94f7b73d32e5a7727d69a33b552e"
+    "biomes/tiers/dist/tiers-lip.html": "573cc587435c104550a842157e243688abcabbba2e96d640e0470e1f5f7eddaa"
    }
   },
   "build.py --station tread": {
@@ -733,7 +737,7 @@
     "biomes/tiers/src/44r-biome-tiers-strata.js": "3bcaeb112c89621fbbeb21eae42430885dcdcaf115991c4896427d9d3806e56a",
     "biomes/tiers/src/44t-biome-tiers-terracettes.js": "15463d9a617c7d2276d45058ac0bf694f4351d94003dcc1e54d16a9f30fa9235",
     "biomes/tiers/src/44v-host-landlib.js": "285d72ac354b1815f0b7053ef16a465f35aa7b369bc8eafd1a5d9c53657275ea",
-    "biomes/tiers/src/45-host-stage.js": "3cc0bf3def4c84fe8292f1eedff3ebe58e2ff80cdc2f43206ec9aee888abae95",
+    "biomes/tiers/src/45-host-stage.js": "5c7d47ee6ec2f340c76189220578170a0b28c0190aa3581d4d1fc33447058d2b",
     "biomes/tiers/src/50-biome-tiers-species.js": "0c0186acfecf472cf38732d72ce990a549c33eff8a371a35234b241d637d93dc",
     "biomes/tiers/src/55-biome-tiers-trees.js": "4aec81431086fc3c4ed59173a65d7feb9287bfed04b647a4c73211ec5a9f2b62",
     "biomes/tiers/src/60-biome-tiers-floor.js": "d00f5d62bca79ce7795081b3eb26760958ac72c52b975c111ac272b059e38916",
@@ -779,7 +783,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -787,7 +791,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -833,7 +837,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -869,18 +873,19 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "biomes/tiers": "53d27f581e55aff69980d3083df90bcec1dd75bb73138ef2f9b7b2a3ba6ad74f",
     "biomes/tiers/src": "bc01cce7cabf44cde262d3545ffca07a4a80d49dddfd4b02e3ee6fac1dd44b27",
     "biomes/tiers/stations/tread": "d6327b1f8b5c0a6a915d83ad0dde5ff76432fe997ed2e37c9d0b0d59ba2504a7"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers-tread.html": "4048c2a8c61273df5b18c661201eea20fe0ef196b7211dfe09fc6003680f95d4"
+    "biomes/tiers/dist/tiers-tread.html": "ef196b0b3ad575cd4264a532ee9968f42f41eeaadbba1b8a3d8723c4a8d9f116"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers-tread.html": "4048c2a8c61273df5b18c661201eea20fe0ef196b7211dfe09fc6003680f95d4"
+    "biomes/tiers/dist/tiers-tread.html": "ef196b0b3ad575cd4264a532ee9968f42f41eeaadbba1b8a3d8723c4a8d9f116"
    }
   }
  }

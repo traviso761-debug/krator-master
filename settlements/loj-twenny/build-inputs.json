@@ -46,7 +46,7 @@
     "biomes/line/tex/rubble.rough.webp": "4129920dede2bb0bfaf8695ca02268d94740d221991b20767dc38291eb658465",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
@@ -78,7 +78,7 @@
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/minimap/decks/88b-core-minimap-decks.js": "d32556daac00b873a9509d154590163a04964895f8907d2c30e9c90bcdfbb272",
@@ -371,21 +371,22 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "core/simulation": "db371226be302cf4d090cd21a81ec90d0f368a65dd19b5e7acb32ba20b596443",
     "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
     "kits/motor-vehicles": "33c7770bc49e4831516d6e8a55e5c436d11be30bbbeb59e6bfa82dc9f616c234",
     "kits/tungang/src": "2db439b05aff06c744b32a7f3270095a47cdd5322bf3c5c965910097930f7bce",
+    "settlements/loj-twenny": "c4e14b54aefbdc77682753a904bcae8b5ea92415e753840804a423521c1ecf4b",
     "settlements/loj-twenny/src": "361aed8854f0e1f7813e2c6715beee06b9efc28c4195695eba7f17dcc51309bb"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "e46742e82c74f2bffc4d851849aca1da81b17bebe6d2c524263d96828518c591"
+    "settlements/loj-twenny/dist/loj-twenny.html": "d71f7f5a41f9db328421244ead0ece782227e134bcff5f84d27087ab833c0ca3"
    },
    "outputs_raw": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "e46742e82c74f2bffc4d851849aca1da81b17bebe6d2c524263d96828518c591"
+    "settlements/loj-twenny/dist/loj-twenny.html": "d71f7f5a41f9db328421244ead0ece782227e134bcff5f84d27087ab833c0ca3"
    }
   }
  }

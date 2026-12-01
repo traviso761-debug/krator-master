@@ -39,7 +39,7 @@
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -66,7 +66,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -93,18 +93,19 @@
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "biomes/hearths": "1f48f4ce420d897f96d7ec5e02202170ea200a3117fcaeae2585a6c15b7f8755",
     "biomes/hearths/src": "b88fd745b772d7d8594ad47ea2204313248463871ab6d19b7873d95fb7ac5627",
     "biomes/hearths/stations/crystals": "14d1aab11cc74bd44568b4e815c6360483b6f0a49449295032ec3de25b449ddf"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/hearths/dist/hearths-crystals.html": "d2e62ac2f40dd195542e09a5b4b666fbf8d8cbc605471fd14b1aa7e2c8e82559"
+    "biomes/hearths/dist/hearths-crystals.html": "28ac542ba9f767bdbc4b5cc0a254c23a9dc19810480e49a1154a445a208282d2"
    },
    "outputs_raw": {
-    "biomes/hearths/dist/hearths-crystals.html": "d2e62ac2f40dd195542e09a5b4b666fbf8d8cbc605471fd14b1aa7e2c8e82559"
+    "biomes/hearths/dist/hearths-crystals.html": "28ac542ba9f767bdbc4b5cc0a254c23a9dc19810480e49a1154a445a208282d2"
    }
   },
   "build.py --station camera": {
@@ -148,7 +149,7 @@
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -178,7 +179,7 @@
     "core/host/99-host-section.js": "091376eec18956c1ac853ae08e33dd3eb8b0930cd0fe1ca57632282944abdfdd",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/minimap/decks/88b-core-minimap-decks.js": "d32556daac00b873a9509d154590163a04964895f8907d2c30e9c90bcdfbb272",
@@ -208,9 +209,10 @@
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "biomes/hearths": "1f48f4ce420d897f96d7ec5e02202170ea200a3117fcaeae2585a6c15b7f8755",
     "biomes/hearths/src": "b88fd745b772d7d8594ad47ea2204313248463871ab6d19b7873d95fb7ac5627",
     "biomes/hearths/stations/camera": "27c873a6af0a1af036e72f95905a0d777037185451e41b4db69ec5fe846b3668",
     "biomes/hearths/stations/crystals": "14d1aab11cc74bd44568b4e815c6360483b6f0a49449295032ec3de25b449ddf",
@@ -218,10 +220,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/hearths/dist/hearths-camera.html": "24537e85b75b7358566e8475a176cfc4b583e9d1f3c053c7189d5e67ef9ade02"
+    "biomes/hearths/dist/hearths-camera.html": "152524f8a926f3a6acd0341e934997f0d4c9cb237ba31cede6dd436ba25361b8"
    },
    "outputs_raw": {
-    "biomes/hearths/dist/hearths-camera.html": "24537e85b75b7358566e8475a176cfc4b583e9d1f3c053c7189d5e67ef9ade02"
+    "biomes/hearths/dist/hearths-camera.html": "152524f8a926f3a6acd0341e934997f0d4c9cb237ba31cede6dd436ba25361b8"
    }
   },
   "build.py --station crystals": {
@@ -262,7 +264,7 @@
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -289,7 +291,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -316,18 +318,19 @@
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "biomes/hearths": "1f48f4ce420d897f96d7ec5e02202170ea200a3117fcaeae2585a6c15b7f8755",
     "biomes/hearths/src": "b88fd745b772d7d8594ad47ea2204313248463871ab6d19b7873d95fb7ac5627",
     "biomes/hearths/stations/crystals": "14d1aab11cc74bd44568b4e815c6360483b6f0a49449295032ec3de25b449ddf"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/hearths/dist/hearths-crystals.html": "d2e62ac2f40dd195542e09a5b4b666fbf8d8cbc605471fd14b1aa7e2c8e82559"
+    "biomes/hearths/dist/hearths-crystals.html": "28ac542ba9f767bdbc4b5cc0a254c23a9dc19810480e49a1154a445a208282d2"
    },
    "outputs_raw": {
-    "biomes/hearths/dist/hearths-crystals.html": "d2e62ac2f40dd195542e09a5b4b666fbf8d8cbc605471fd14b1aa7e2c8e82559"
+    "biomes/hearths/dist/hearths-crystals.html": "28ac542ba9f767bdbc4b5cc0a254c23a9dc19810480e49a1154a445a208282d2"
    }
   },
   "build.py --station hold": {
@@ -369,7 +372,7 @@
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -396,7 +399,7 @@
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -423,19 +426,20 @@
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "biomes/hearths": "1f48f4ce420d897f96d7ec5e02202170ea200a3117fcaeae2585a6c15b7f8755",
     "biomes/hearths/src": "b88fd745b772d7d8594ad47ea2204313248463871ab6d19b7873d95fb7ac5627",
     "biomes/hearths/stations/crystals": "14d1aab11cc74bd44568b4e815c6360483b6f0a49449295032ec3de25b449ddf",
     "biomes/hearths/stations/hold": "e6d0b2105ac483d00728d472fd1e6408390eb048b34e08357f8cf8e22d3a9090"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/hearths/dist/hearths-hold.html": "5a19711f7861e7261e806b404896da9dccb33fa563b66a499798edc4f45aee72"
+    "biomes/hearths/dist/hearths-hold.html": "b0628e115530683ff70070d6066d10031fa8e80ba99dea42595edb873edb2734"
    },
    "outputs_raw": {
-    "biomes/hearths/dist/hearths-hold.html": "5a19711f7861e7261e806b404896da9dccb33fa563b66a499798edc4f45aee72"
+    "biomes/hearths/dist/hearths-hold.html": "b0628e115530683ff70070d6066d10031fa8e80ba99dea42595edb873edb2734"
    }
   }
  }

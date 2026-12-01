@@ -7,13 +7,13 @@
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
     "core/atmos/89-atmos-8-export.js": "72c8b8f487c7942f7fc3d212c79e59205a8bc43b414b40239c74d5923c3929d0",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
@@ -43,7 +43,7 @@
     "core/lod/09-lod.js": "eb45c6a34a0131af2d973e3be72bf27b6c2fa465b2c6406edbe5a0240841375a",
     "core/lod/97-lod-auto.js": "534461fd7d6d5b3e684f7189cfa7f72ab10bb5a66c500af3cc7d45f3104155be",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/ports/44-core-ports.js": "e40b1daf71281e0b7c14a0393bc3c3d9a09ee7cfef4258e71c336be9c543bc2b",
@@ -179,12 +179,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mavs-refuge/build-manifest.json": "da584e680dc185612b6687d8249d548866ffc5dd6083a51afb8ac90b549f6f8c",
-    "settlements/mavs-refuge/mavs-refuge.html": "092b997d1512d065d5c807fe0ce5f459d9bbf0fc3c9e9f09c13b75861f75310b"
+    "settlements/mavs-refuge/build-manifest.json": "a849f391d9ce769298cd22dffb063fd1e847bc20981f2486cef9ba57c25439b8",
+    "settlements/mavs-refuge/mavs-refuge.html": "327c316a0f68d95af685d07b96fe032d278ee12fa9bd5f702dbbdb2d223d19c3"
    },
    "outputs_raw": {
-    "settlements/mavs-refuge/build-manifest.json": "e3716d37cf201ac4ae2e7a948ae05ccc558e7949f962a17889a46b5d311cdc9f",
-    "settlements/mavs-refuge/mavs-refuge.html": "092b997d1512d065d5c807fe0ce5f459d9bbf0fc3c9e9f09c13b75861f75310b"
+    "settlements/mavs-refuge/build-manifest.json": "f774c8876e0c9949e9c3e29deb8f73446f9f9c172574306db338c6eb08895f4e",
+    "settlements/mavs-refuge/mavs-refuge.html": "327c316a0f68d95af685d07b96fe032d278ee12fa9bd5f702dbbdb2d223d19c3"
    }
   }
  }

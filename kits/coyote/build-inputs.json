@@ -26,7 +26,7 @@
     "core/camp/30-camp-pitch.js": "ea87934a6ac6fd14bba4d3373047790b5070014bdee679b7725a30391cfa59ee",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -79,7 +79,7 @@
     "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -235,7 +235,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -250,17 +250,18 @@
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
     "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
+    "kits/coyote": "7e040a9dc14c3df6fc8be08036b89ebc9c72464191bc3dfc6d0106ab4876f3d7",
     "kits/coyote/src": "f598f0da52a04f53881c9eed828975a953371838fd42d948e4c0cfeba95e992a"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/coyote/build-manifest.json": "11b5af0586f009666319b4aba8e7112f5b3e46568ea7173514390d5bdd96e4c6",
-    "kits/coyote/dist/coyote.html": "9aa38285fcd05b0bc16ab314f4913d3b3e071b0b5e3ab9e8002b814b3fbe1b20",
+    "kits/coyote/build-manifest.json": "9e1b21d2c90e36eb41033f86d6df4a197fe5d845a08c11a5c43d68fade40783b",
+    "kits/coyote/dist/coyote.html": "d5774812be3bf68c7621f5f7d194affa1f71575001706954e3b9df659eac6908",
     "kits/coyote/dist/coyote.tex.coyote.js": "f8eb27112521ccb4377e27cfaf4f30a45a6a1288062b20bd0d4c6169fe2d4e99"
    },
    "outputs_raw": {
-    "kits/coyote/build-manifest.json": "11b5af0586f009666319b4aba8e7112f5b3e46568ea7173514390d5bdd96e4c6",
-    "kits/coyote/dist/coyote.html": "9aa38285fcd05b0bc16ab314f4913d3b3e071b0b5e3ab9e8002b814b3fbe1b20",
+    "kits/coyote/build-manifest.json": "9e1b21d2c90e36eb41033f86d6df4a197fe5d845a08c11a5c43d68fade40783b",
+    "kits/coyote/dist/coyote.html": "d5774812be3bf68c7621f5f7d194affa1f71575001706954e3b9df659eac6908",
     "kits/coyote/dist/coyote.tex.coyote.js": "f8eb27112521ccb4377e27cfaf4f30a45a6a1288062b20bd0d4c6169fe2d4e99"
    }
   }

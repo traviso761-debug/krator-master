@@ -7,7 +7,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
@@ -21,7 +21,7 @@
     "core/interiors/20-core-roomlight-host.js": "eccab0823e8d894a174dae733ff53cc1147c2b73748876b4e6acfd882c568347",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/ports/44-core-ports.js": "e40b1daf71281e0b7c14a0393bc3c3d9a09ee7cfef4258e71c336be9c543bc2b",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -343,9 +343,10 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "kits/beast-riders": "f78ab58712105979407856b2ef6f0da0fb1983992707f7d6f33bc3322fcfce42",
     "kits/beast-riders/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/beast-riders/src": "412f8a15ae820ba9e10cfed89956d42d93a8ebe49f6460674b51399764284bc8",
     "kits/catalog": "fac464c2c093f5d14a1cd8a95930d4816963181b31a514dea41dbae6ecf91a56",
@@ -354,14 +355,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/beast-riders/build-manifest.json": "440f0ba71bf92c62397df2cda83b43a8f87bb655c9d6892cc61915ab72c9eace",
-    "kits/beast-riders/dist/beast-riders.html": "7b61178d12a0d807c63154d985ab662f769b29d99571d7967811f7f4591b424d",
+    "kits/beast-riders/build-manifest.json": "1e8141f9b467356491fab618a4c237a189b378070bb6e510960e137a248e2ead",
+    "kits/beast-riders/dist/beast-riders.html": "f02fd77feaca5190940bc99818c047a3ea47b8bce2979245eb33ca3b0777dd91",
     "kits/beast-riders/dist/beast-riders.tex.brtowns.js": "2a68650bfffc0fa100f0b3601197dbcee5d06096eb41bc91644344bd9d41f8fd",
     "kits/beast-riders/dist/beast-riders.tex.kftex.js": "6c1f29cd0b2aa718851e6779fc11662979986a1fb719c46ad6c929a42cf88e06"
    },
    "outputs_raw": {
-    "kits/beast-riders/build-manifest.json": "440f0ba71bf92c62397df2cda83b43a8f87bb655c9d6892cc61915ab72c9eace",
-    "kits/beast-riders/dist/beast-riders.html": "7b61178d12a0d807c63154d985ab662f769b29d99571d7967811f7f4591b424d",
+    "kits/beast-riders/build-manifest.json": "1e8141f9b467356491fab618a4c237a189b378070bb6e510960e137a248e2ead",
+    "kits/beast-riders/dist/beast-riders.html": "f02fd77feaca5190940bc99818c047a3ea47b8bce2979245eb33ca3b0777dd91",
     "kits/beast-riders/dist/beast-riders.tex.brtowns.js": "2a68650bfffc0fa100f0b3601197dbcee5d06096eb41bc91644344bd9d41f8fd",
     "kits/beast-riders/dist/beast-riders.tex.kftex.js": "6c1f29cd0b2aa718851e6779fc11662979986a1fb719c46ad6c929a42cf88e06"
    }

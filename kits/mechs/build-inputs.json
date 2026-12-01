@@ -7,7 +7,7 @@
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/sockets/38-symbols.js": "ed5b3086d1034e1c289dd79bb816833cbcbcb11d0719f3a1eafc6c302de837b0",
     "kits/mechs/KNOWN_ISSUES.md": "5acbba5ce62c5584a5d97707b1e4eba8dbf1dec213c168fb6a8fc0068cc12406",
     "kits/mechs/PORT.md": "af738ab1f82bef824bc37731366b9df1538c6f478d8f8528b51335e391616ed6",
@@ -75,14 +75,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/mechs/build-manifest.json": "fca9d75894676e524ec81013b51f0ad9741a770529109ab60474738c080b1d22",
-    "kits/mechs/dist/krator-mechs.js": "053523be996949b8bdca2834324d6a911ffe21b61964960084ffd50c1911b4b3",
-    "kits/mechs/dist/mechs.html": "00d9053feb04812ee5ec8d41e5a83ef55c86a05b5fb5ef90b10b7019def1fe8d"
+    "kits/mechs/build-manifest.json": "3dca0534a1af8c0b0bc7823ff2e4d0558e594f3ed1e44ce990574b377827ff26",
+    "kits/mechs/dist/krator-mechs.js": "57d9acf6ddee1432ea3c1af48eabd63bca7f467144bbf2d4207a7d1c88bf9b58",
+    "kits/mechs/dist/mechs.html": "28db3c2bf05547c215764a23665e65e4e17b04ce7975e03a1087aa43dae8868b"
    },
    "outputs_raw": {
-    "kits/mechs/build-manifest.json": "5dc686f152b774502bd0db0d93842677aa27d78071a8b0d813b13790d2a9c8b9",
-    "kits/mechs/dist/krator-mechs.js": "053523be996949b8bdca2834324d6a911ffe21b61964960084ffd50c1911b4b3",
-    "kits/mechs/dist/mechs.html": "00d9053feb04812ee5ec8d41e5a83ef55c86a05b5fb5ef90b10b7019def1fe8d"
+    "kits/mechs/build-manifest.json": "98a15e4521a41a14d4f2855d1f20fc19d7c75461e526c8cf69b21f5e548c1300",
+    "kits/mechs/dist/krator-mechs.js": "57d9acf6ddee1432ea3c1af48eabd63bca7f467144bbf2d4207a7d1c88bf9b58",
+    "kits/mechs/dist/mechs.html": "28db3c2bf05547c215764a23665e65e4e17b04ce7975e03a1087aa43dae8868b"
    }
   }
  }

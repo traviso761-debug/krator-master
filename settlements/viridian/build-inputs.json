@@ -10,7 +10,7 @@
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
@@ -42,7 +42,7 @@
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
     "core/materials/opt/69a-world-uv.js": "1fb66a64f3f752fc3a3f656efeb4db7a156b4652d28349ef3f2648bd59c641dd",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -454,8 +454,8 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3",
-    "tools/textures/page_pack.py": "346a220a952e94934a0b1f9317647cebc2c69144be7d3ee19a148e3fdf659a33"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65",
+    "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
@@ -469,6 +469,7 @@
     "kits/interiors/sets": "3277dba49aa48b6b7ba4b61609e308f5113a4318c8c773f12b9d64cbacd096da",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/qiblai/src": "e9a21c87d0f70a16033625b2068a9176eb34b270f87ccebdd82206ff565dd06d",
+    "settlements/viridian": "8a7cb745862be70fe65741d587da5cc13350e9a31f7523a62a3ebf8abdcfcbd2",
     "settlements/viridian/region/data": "aec2f02682f160f9cefc56e99e826b3bf9a17077fad748771cb2860467c01b35",
     "settlements/viridian/src": "816bc840802f120418f23d1e548ed64ab5bd0b1694900153f725df95f656733c",
     "settlements/viridian/targets": "c53d2b7667541d3518e4e69165a087d4996ea5ee11068b4cebf10d6fd79d93ec",
@@ -482,22 +483,22 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/viridian/build-manifest-estate.json": "17811ac44aa8899fa135e80a99534d2400f52d11df0cb823a3e9cb4a1c078568",
-    "settlements/viridian/build-manifest-sheet.json": "a1ec848a6a1f78063d7b896199a41705953cc5ef323e4310cf08d2048a6136e6",
-    "settlements/viridian/dist/viridian-sheet.html": "d2ed8fb147e69922b6c8fb0a7aa445d51d15d633d48406e4b74f0aeca797839a",
+    "settlements/viridian/build-manifest-estate.json": "31dbcae2cb5233b6b314d86e8171218d4dbfe4464a750cc448ff89ff2361b0be",
+    "settlements/viridian/build-manifest-sheet.json": "828d4ff2da133d053dccb3134510cb02b966d8fb42043a7a8f4ce0356f72f67d",
+    "settlements/viridian/dist/viridian-sheet.html": "6b2328415c7a68d5fb5274fb8d010ba044b0203aa6396ef5440769889d03d9c5",
     "settlements/viridian/dist/viridian-sheet.tex.qiblai.js": "af1e879f554797101f636386329045458d2f78843b7c1d742403aebd9d84311c",
     "settlements/viridian/dist/viridian-sheet.tex.xanadu.js": "a867fdb0e3ae773c8adfe2cb8ee0f39e99a197ed37dd599e198128c7801a2ccc",
-    "settlements/viridian/dist/viridian.html": "41fd924ede880d31f64aa2138c6f2645bbb05b5feed86db00adda3bee6c20499",
+    "settlements/viridian/dist/viridian.html": "38d917629f2bbbc04886555fec81c54c9d4c94a46e694e8f0e5c567fb48bf520",
     "settlements/viridian/dist/viridian.tex.qiblai.js": "0a8b72a29f4d90894833c25c1c26c3d4505575d71f4100f256daeb3fb7689784",
     "settlements/viridian/dist/viridian.tex.xanadu.js": "92edfa9a4d19199b25543c52e85fdcb3c2fc03d69acf5a6aa22b4986792835c6"
    },
    "outputs_raw": {
-    "settlements/viridian/build-manifest-estate.json": "17811ac44aa8899fa135e80a99534d2400f52d11df0cb823a3e9cb4a1c078568",
-    "settlements/viridian/build-manifest-sheet.json": "a1ec848a6a1f78063d7b896199a41705953cc5ef323e4310cf08d2048a6136e6",
-    "settlements/viridian/dist/viridian-sheet.html": "d2ed8fb147e69922b6c8fb0a7aa445d51d15d633d48406e4b74f0aeca797839a",
+    "settlements/viridian/build-manifest-estate.json": "31dbcae2cb5233b6b314d86e8171218d4dbfe4464a750cc448ff89ff2361b0be",
+    "settlements/viridian/build-manifest-sheet.json": "828d4ff2da133d053dccb3134510cb02b966d8fb42043a7a8f4ce0356f72f67d",
+    "settlements/viridian/dist/viridian-sheet.html": "6b2328415c7a68d5fb5274fb8d010ba044b0203aa6396ef5440769889d03d9c5",
     "settlements/viridian/dist/viridian-sheet.tex.qiblai.js": "af1e879f554797101f636386329045458d2f78843b7c1d742403aebd9d84311c",
     "settlements/viridian/dist/viridian-sheet.tex.xanadu.js": "a867fdb0e3ae773c8adfe2cb8ee0f39e99a197ed37dd599e198128c7801a2ccc",
-    "settlements/viridian/dist/viridian.html": "41fd924ede880d31f64aa2138c6f2645bbb05b5feed86db00adda3bee6c20499",
+    "settlements/viridian/dist/viridian.html": "38d917629f2bbbc04886555fec81c54c9d4c94a46e694e8f0e5c567fb48bf520",
     "settlements/viridian/dist/viridian.tex.qiblai.js": "0a8b72a29f4d90894833c25c1c26c3d4505575d71f4100f256daeb3fb7689784",
     "settlements/viridian/dist/viridian.tex.xanadu.js": "92edfa9a4d19199b25543c52e85fdcb3c2fc03d69acf5a6aa22b4986792835c6"
    }

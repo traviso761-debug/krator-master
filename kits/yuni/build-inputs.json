@@ -21,7 +21,7 @@
     "core/interiors/20-core-roomlight-host.js": "eccab0823e8d894a174dae733ff53cc1147c2b73748876b4e6acfd882c568347",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
@@ -137,13 +137,14 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "core/door": "606c86cebee6cecd509a1319eb00f4f3b96202499526068992bd052a85bdca4a",
     "core/materials/record": "c3dcf470f10b505c0a4d79ef700e1dfc35b2cecbc45b7b061f2a5b8a80df2fda",
     "core/rand": "2174a8e3e509270343eb7e2c6e69ec9c0a221daa415e05d960123007b253bc77",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
+    "kits/yuni": "5ebfcc27b3d9cee7985d662865b4ee251192ea63f0c4a6e4df178d62dd4c913b",
     "kits/yuni/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/yuni/src": "3752a4afe208c58f08919d08775412c3c69e71c75ce491a5e55f0cede0c86bb1",
     "kits/yuni/targets": "78af7bdb5626eb0a046772b3edda705ca9e60ba7af0960eea89f7fa201d685a8",
@@ -151,13 +152,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yuni/build-manifest.json": "b09f0c4e570961aac2152ae825ec9105a4f383fbd3291fa03d07a1707ca0f043",
-    "kits/yuni/dist/yuni.html": "2cceb6d15bad2d96e88729c3c86c6d4450c21fb6a73cdde6339801a6fb2a7314",
+    "kits/yuni/build-manifest.json": "49d9af2fb157a97a63caef57897eb8b82d7a1dd936384ccd53da763a894752fc",
+    "kits/yuni/dist/yuni.html": "c9848ba4ab9d233a020d4470404e18ab93fe606656581b811ccfac9ef2bddbb3",
     "kits/yuni/dist/yuni.tex.yuni.js": "c453c51f51aa91a9081e19036725f5f87ea1577a24dde315f221c8b43ef30a8f"
    },
    "outputs_raw": {
-    "kits/yuni/build-manifest.json": "b09f0c4e570961aac2152ae825ec9105a4f383fbd3291fa03d07a1707ca0f043",
-    "kits/yuni/dist/yuni.html": "2cceb6d15bad2d96e88729c3c86c6d4450c21fb6a73cdde6339801a6fb2a7314",
+    "kits/yuni/build-manifest.json": "49d9af2fb157a97a63caef57897eb8b82d7a1dd936384ccd53da763a894752fc",
+    "kits/yuni/dist/yuni.html": "c9848ba4ab9d233a020d4470404e18ab93fe606656581b811ccfac9ef2bddbb3",
     "kits/yuni/dist/yuni.tex.yuni.js": "c453c51f51aa91a9081e19036725f5f87ea1577a24dde315f221c8b43ef30a8f"
    }
   }

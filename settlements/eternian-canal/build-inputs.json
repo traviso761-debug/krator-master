@@ -4,9 +4,9 @@
   "build.py": {
    "inputs": {
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "4d28afa5e508070571aaa01b7bb9d0f0a45bc39f378958d19e48477c71911ff4",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
     "biomes/nwlowlands/src/60-biome-nwlowlands-floor.js": "34d677fc1c928abac1c51fabb3c2f1beb257c8466321b1cf981ce859ede03422",
-    "biomes/nwlowlands/src/65-biome-nwlowlands-dress.js": "213e3054c2b20ebef9f42c4784fa3a7f39238afa8c94ca0a57a0c35e95c01117",
+    "biomes/nwlowlands/src/65-biome-nwlowlands-dress.js": "4618eedd719ad77fe3cac9cef9b94747066e108af5a52c5b9ee8e369d7dc2388",
     "biomes/nwlowlands/src/70-biome-nwlowlands.js": "099c64e24473674c8ba89f2158f4ac542977a3221b0eeead7aa4095685cf46c0",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
@@ -26,7 +26,7 @@
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -36,7 +36,7 @@
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -108,7 +108,7 @@
     "core/mask/27-core-mask-distance.js": "9fdda02f2f944468c96ad1d8dfb8b785cc6f4c4803e45c2b8117572c9ae4b85c",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -358,7 +358,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -378,18 +378,19 @@
     "kits/eternian/src": "8c26ed645997a5702b781630e107295c4b560fc2bc5ac67bc6f374b0e367864a",
     "kits/interiors/sets": "3277dba49aa48b6b7ba4b61609e308f5113a4318c8c773f12b9d64cbacd096da",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
+    "settlements/eternian-canal": "c4e14b54aefbdc77682753a904bcae8b5ea92415e753840804a423521c1ecf4b",
     "settlements/eternian-canal/src": "3f22a2aa06687914977c4afeb685ae8f7251c45c502f244f7e7362c50afe7cbb"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/eternian-canal/build-manifest.json": "e5378c8a286bd5ff029aad49820d302218d45b7a0c9f1bb9e69ea4249e93239b",
-    "settlements/eternian-canal/dist/eternian-canal.html": "eb934bdbfae1a03ead4e9aac8e9939d1286f319feabe0469ec866c7d7ea42b42",
+    "settlements/eternian-canal/build-manifest.json": "c354bf5cca75fbe43f7ea558ebae7ddc09d2b3fcca825e1603cbf863ad81e4e5",
+    "settlements/eternian-canal/dist/eternian-canal.html": "30489d06cab6dda21808c9eb4645c32df69ee547ffd4cfd0b4652d1556cd447a",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian-2.js": "30d78cc28a123e001a9b2c3bac2bab7df5559a9cc7ab8b74401acd5540e3d16b",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian.js": "cdec5b70798ed187486c72dda240cc840619139a97df103574267f0dde0f486d"
    },
    "outputs_raw": {
-    "settlements/eternian-canal/build-manifest.json": "e5378c8a286bd5ff029aad49820d302218d45b7a0c9f1bb9e69ea4249e93239b",
-    "settlements/eternian-canal/dist/eternian-canal.html": "eb934bdbfae1a03ead4e9aac8e9939d1286f319feabe0469ec866c7d7ea42b42",
+    "settlements/eternian-canal/build-manifest.json": "c354bf5cca75fbe43f7ea558ebae7ddc09d2b3fcca825e1603cbf863ad81e4e5",
+    "settlements/eternian-canal/dist/eternian-canal.html": "30489d06cab6dda21808c9eb4645c32df69ee547ffd4cfd0b4652d1556cd447a",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian-2.js": "30d78cc28a123e001a9b2c3bac2bab7df5559a9cc7ab8b74401acd5540e3d16b",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian.js": "cdec5b70798ed187486c72dda240cc840619139a97df103574267f0dde0f486d"
    }

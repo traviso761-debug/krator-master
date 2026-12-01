@@ -28,7 +28,7 @@
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
     "core/materials/opt/69a-world-uv.js": "1fb66a64f3f752fc3a3f656efeb4db7a156b4652d28349ef3f2648bd59c641dd",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
@@ -204,13 +204,14 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "core/lod": "ce04505dcf0d6e6739a489ddb83f6692b9c08a79cfbe7ef33f6cf4585055624a",
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
     "core/rand": "2174a8e3e509270343eb7e2c6e69ec9c0a221daa415e05d960123007b253bc77",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
+    "settlements/reedlake": "49f7967b7df1c9152be5e9747d2622a7654a5fa3331aebe9f864783d190464ce",
     "settlements/reedlake/src": "9000cce734d31677defab3d3740dcb2c8a10c58d1b40c7e49086e00c5e25b6d2",
     "settlements/reedlake/targets": "339e63157c4959b0454d1633aa88a995496c0669b832adbc5e620b524f08b31c",
     "settlements/reedlake/targets/reedlake": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
@@ -219,19 +220,19 @@
    "listed_by": "code",
    "outputs": {
     "settlements/reedlake/VENDOR.json": "04c2a190ed23c452a51232bcf5eb2427192aa240a5b4a7db618b820dac4b8bb8",
-    "settlements/reedlake/build-manifest-reedlake.json": "ac7dfee26313cb371ed8fd4bce5280333df8672ca1dbd979ce3638cc02488738",
-    "settlements/reedlake/build-manifest-village.json": "71a94777f91dbeee0254b7db06a622461d31b809cc26e73e05b6ff8f0058fa10",
-    "settlements/reedlake/dist/reedlake-village.html": "1f3da5d6b6af0820dc841b8d9c2e72426583f41c390f756e48beaf62d7fbdbae",
-    "settlements/reedlake/dist/reedlake.html": "c8ac6e48ade8e0a107608f1c793de2143bbe89ac2a6168c6979a0ef721d37619",
+    "settlements/reedlake/build-manifest-reedlake.json": "645c2abca44db3fade0cc97ca578151dce1b62287158ee3f2a6cfa7d50b0d06f",
+    "settlements/reedlake/build-manifest-village.json": "15641d09032c6104b60048628f5c78437f40390ac60f27ce06763e391fb61a95",
+    "settlements/reedlake/dist/reedlake-village.html": "73d6c358d4805149ef279e7111cea37d9f47d7267d113433d745956e5ffd9fe0",
+    "settlements/reedlake/dist/reedlake.html": "1a16a43f79bfea8e00cb8fe9979cab0eee2c751edcd0130934b7d880cb746361",
     "settlements/reedlake/dist/reedlake.tex.reedlake-2.js": "2171a353b2ef753e3081ccdeea0923c8483773debc2455c29524996d362238af",
     "settlements/reedlake/dist/reedlake.tex.reedlake.js": "89d6914792d06bc5be7382d70d7e26f49757b687405ee47bd75748f2b054e269"
    },
    "outputs_raw": {
     "settlements/reedlake/VENDOR.json": "04c2a190ed23c452a51232bcf5eb2427192aa240a5b4a7db618b820dac4b8bb8",
-    "settlements/reedlake/build-manifest-reedlake.json": "3c6f3368a1317d974e40e0827beafdcf4cc332c61863a48458e3a7126bb84dc5",
-    "settlements/reedlake/build-manifest-village.json": "7b51090b5dd26c3112f9045543ef77d9d83c449a2f9f35dfe16ad8165f8869ab",
-    "settlements/reedlake/dist/reedlake-village.html": "1f3da5d6b6af0820dc841b8d9c2e72426583f41c390f756e48beaf62d7fbdbae",
-    "settlements/reedlake/dist/reedlake.html": "c8ac6e48ade8e0a107608f1c793de2143bbe89ac2a6168c6979a0ef721d37619",
+    "settlements/reedlake/build-manifest-reedlake.json": "b6bc1793c67915aa5de5cb59ef215e7a873b19e698d858f43ea0d160d526959e",
+    "settlements/reedlake/build-manifest-village.json": "6fcd07fa88dda5326180526dd7ff874ab84f010486b426d2150640e70a13e3d3",
+    "settlements/reedlake/dist/reedlake-village.html": "73d6c358d4805149ef279e7111cea37d9f47d7267d113433d745956e5ffd9fe0",
+    "settlements/reedlake/dist/reedlake.html": "1a16a43f79bfea8e00cb8fe9979cab0eee2c751edcd0130934b7d880cb746361",
     "settlements/reedlake/dist/reedlake.tex.reedlake-2.js": "2171a353b2ef753e3081ccdeea0923c8483773debc2455c29524996d362238af",
     "settlements/reedlake/dist/reedlake.tex.reedlake.js": "89d6914792d06bc5be7382d70d7e26f49757b687405ee47bd75748f2b054e269"
    }

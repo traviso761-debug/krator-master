@@ -46,7 +46,7 @@
     "core/atmos/fx/89-atmos-fx-snowcover.js": "ff67dc9f439bcc866244989e532c7b8a2ba02b6c87c220ab5b5b584ac1814d3d",
     "core/atmos/host/89-atmos-c-hostbind.js": "2d516dca2ab21914afcc39898a3c952e2112e4470b53e4d576dc9e47b0ebc411",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
-    "core/atmos/host/89-atmos-h-skyhost.js": "76c3d5f15f2674daf328ef70261e476036f2c5da9c9da2b1a60a3ea0535b56f6",
+    "core/atmos/host/89-atmos-h-skyhost.js": "82e3769a66500b53f697119e0e573fa4fbf343be6fa0b6f751d1188bb0b9c6fb",
     "core/atmos/host/89-atmos-i-skybiome.js": "044f9cc2461ac8a590c08f48d27c6b1e07d8e7f13db790f02cffa00cf51353b7",
     "core/atmos/host/89-atmos-j-heightfog.js": "163ab200023c679611ddaa9c1d61859e3e98367b8d4e180caa26e2dc01378ab4",
     "core/atmos/sky/89-atmos-e-skymodel.js": "a88e93cffe596d5362daa08d693c63795713514f850125feff8f2f9ee2b8e258",
@@ -54,7 +54,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -76,7 +76,7 @@
     "core/camp/fleet/58-camp-fleet.js": "2230b858881fcb73ac3023a772196c198314837c250c24edf784c0f1331f93b8",
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
-    "core/catalog/krator-furniture-core.js": "69c8f5b73fa5430b89e2cef91c02183efade68b0c9d447b753da5f2657fdd0ec",
+    "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/charactermodels/data/peoples.json": "aaf76080bfc65d9b20b4f4a7cafede636b00d83e3c17bba953267e51130c3026",
@@ -131,7 +131,7 @@
     "core/materials/22-materials.js": "8144ffe9a3a3330693f9def33d3a053e25668b52fda934ced0a9f9e0a5adae8d",
     "core/materials/68-mat-v5.js": "c1a3519d17542022794eb72184f189cac1f3de1bba6cf7348d58cde370cb587a",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -425,7 +425,7 @@
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
     "tools/scale-model/model/data/tides.json": "4aaf71e5732ee2c54a5139aacaacfb1628c36965a4f08b1460ae92f123422112",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
     "kits/ancients-interiors/src": "909eb0c4a1cb98caa84bc495cc9410b3ecd5c2a0ca2e36d4b1e59d7447d9f89d",
@@ -433,18 +433,19 @@
     "kits/interiors/sets": "3277dba49aa48b6b7ba4b61609e308f5113a4318c8c773f12b9d64cbacd096da",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/shore-kin/src": "d105a4f5ab0d9fd79bb0694770b8810857e55e8c77f6030ff7f0c35e0a84e601",
+    "settlements/fleetborn-cove": "9da0a0f9c898c3d99c0ceb91776762e97929caa5d3001c500c1e3994000cfd1c",
     "settlements/fleetborn-cove/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "settlements/fleetborn-cove/src": "c291702602a705c5174a89e6c54bf75ae6127c5687b6015f9f96c15bc53630d9"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "432767cbbb4099c7c6b6859f20d6ad25d67e4f0188d33dade21cb184bbb6b3ea",
+    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "b665405cbc95264e9b39ecbde9bd81d1e7d3c7b04fd416959bf56e5da4c9e5db",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.arch.js": "7f00dfffe92f25e78d0eec10e740baf81af7957932ca3475b3c8a219d1457053",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin-2.js": "0a7f9afe557aa96f602460980755a4ed6ef61872fba54bf34908364306786ec3",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin.js": "62d1808474a3784e051e13bec0ff65737a4e2e3f7d323623143d7af8d8e328e5"
    },
    "outputs_raw": {
-    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "432767cbbb4099c7c6b6859f20d6ad25d67e4f0188d33dade21cb184bbb6b3ea",
+    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "b665405cbc95264e9b39ecbde9bd81d1e7d3c7b04fd416959bf56e5da4c9e5db",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.arch.js": "7f00dfffe92f25e78d0eec10e740baf81af7957932ca3475b3c8a219d1457053",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin-2.js": "0a7f9afe557aa96f602460980755a4ed6ef61872fba54bf34908364306786ec3",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin.js": "62d1808474a3784e051e13bec0ff65737a4e2e3f7d323623143d7af8d8e328e5"

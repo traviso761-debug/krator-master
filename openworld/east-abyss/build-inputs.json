@@ -4,7 +4,7 @@
   "build.py": {
    "inputs": {
     "biomes/eastabyss/src/50-biome-eastabyss-species.js": "32c7d8aafbeef97abca77d097970edc2e0de66a2c2aa66b8860e24f6699e716c",
-    "biomes/eastabyss/src/55-biome-eastabyss-trees.js": "b3070b97d83daa0cad5a9d7277f1a3bd4e3672edb5415202f543f69c005f131b",
+    "biomes/eastabyss/src/55-biome-eastabyss-trees.js": "a8a37dd045744af20a619998f65f608be26f4c4e949a0c65692b4bee58ca1caf",
     "biomes/eastabyss/src/60-biome-eastabyss-floor.js": "d7244dae4868b29438a950ef32ac4677e02262dd51bde0862afb6f0e1ab92872",
     "biomes/eastabyss/src/65-biome-eastabyss-dress.js": "b8d721ae3b0340579c9c4e6442b2442426335f1c36549dfeb6948712368d7254",
     "biomes/eastabyss/src/70-biome-eastabyss.js": "2cca29100d150e68c916a0561c108498467337d1a098725d60b55b0493b66975",
@@ -55,7 +55,7 @@
     "core/atmos/fx/89-atmos-fx-raincover.js": "a72195e089f087ef16de317348d897d34dd7e21eb5a3a91467893ec05a1fa5a2",
     "core/atmos/host/89-atmos-e-weatherhost.js": "ad8f6c63439b4098a9d24f49caacc0515cc51ca43f698718bf43c0d550fb0525",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "354a3ad51d7b1eddc97c763382e4c62ffdb43c221cb7eca66a2e9917834861f6",
+    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/30s-core-season-flush.js": "2367234f998ebaa2e6480f7ee00af648a361aef85ccac606286155a478260a14",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -78,7 +78,7 @@
     "core/mask/27-core-mask-distance.js": "9fdda02f2f944468c96ad1d8dfb8b785cc6f4c4803e45c2b8117572c9ae4b85c",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/24-tex-def.js": "1016dd8a57911fba8405bb4b8f050561d8ed24ab98e7993c9fc58c12d3ce3a95",
-    "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
+    "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
@@ -151,19 +151,20 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "bb6cea38162fcc9b45d00d8f616a1513f2e691b1dfb401ab56499d27bd54f3c3"
+    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
    },
    "listings": {
+    "openworld/east-abyss": "b5510c9f0adfe40e85c92331207d593b539819b93ead94b68941dab500b1ae2a",
     "openworld/east-abyss/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "openworld/east-abyss/src": "db098c2dffdb7b26c1282d738bd650ea13cafbd75edf2022affc8c7c2a4a78e6"
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/east-abyss/dist/east-abyss.html": "9c57bcf29db33403be83f3102efb49efa0357b33632544b6b17533249c920c58",
+    "openworld/east-abyss/dist/east-abyss.html": "2921856247aab222c60b884712e827babcf307c3a061a8848d782d8cbe0e1999",
     "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "534375368e990b8b9f0fc83195e8eff7d5f77f38450b6a6c77ff180a4ba3ce0f"
    },
    "outputs_raw": {
-    "openworld/east-abyss/dist/east-abyss.html": "9c57bcf29db33403be83f3102efb49efa0357b33632544b6b17533249c920c58",
+    "openworld/east-abyss/dist/east-abyss.html": "2921856247aab222c60b884712e827babcf307c3a061a8848d782d8cbe0e1999",
     "openworld/east-abyss/dist/east-abyss.tex.eastabyss.js": "534375368e990b8b9f0fc83195e8eff7d5f77f38450b6a6c77ff180a4ba3ce0f"
    }
   }

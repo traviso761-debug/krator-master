@@ -105,7 +105,7 @@
  ],
  "25-matlib-host.js": [
   "virtual",
-  "37252798529d"
+  "363435180a98"
  ],
  "26-core-mask-xform.js": [
   "core/mask",
@@ -333,11 +333,11 @@
  ],
  "65y-vehicles-bundle.js": [
   "virtual",
-  "7d676e3e67f4"
+  "1fb43981f88b"
  ],
  "65z-furniture-bundle.js": [
   "virtual",
-  "fd46caf0638e"
+  "436f50e541a3"
  ],
  "66-locus-furnish.js": [
   "locus",
@@ -361,7 +361,7 @@
  ],
  "69a2-bio-core-kit.js": [
   "core/biome",
-  "93897bd54371"
+  "5d8613100468"
  ],
  "69a3-bio-core-foliage.js": [
   "core/biome",
@@ -381,7 +381,7 @@
  ],
  "69c2-bio-eastabyss-trees.js": [
   "biomes/eastabyss/src",
-  "8624479e1dc6"
+  "13430b88072b"
  ],
  "69c3-bio-eastabyss-floor.js": [
   "biomes/eastabyss/src",
@@ -681,7 +681,7 @@
  ],
  "89-atmos-h-skyhost.js": [
   "core/atmos/host",
-  "2e64c1826df6"
+  "82644c891a49"
  ],
  "89-atmos-j-fog.js": [
   "core/atmos/sky",
