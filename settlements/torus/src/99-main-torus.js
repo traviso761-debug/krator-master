@@ -662,7 +662,7 @@ function torusNegatives() {
   return out;
 }
 
-KHOST.take({
+KHOST.take(KHOST.standard({
   build: 'torus',
   title: 'Torus (Tors / Rinkvolk) — Stage 6',
   hint: 'Torus (Stage 6): 8,500 simulated citizens (2,550 top-heavy in Forest Ring Wheel/Crown + Foot; 5,950 across 10 Stepped Terraces +44m to +1m & SE Scrap Voth Extension), tethered fruitvine harvesters on both Wheel rims, Great Cider-Press brewing, 8 Tenders Out-of-Zone & Amber-Sap Ag-Domes, 4 Quarantined Feral Domes, 6 km Multi-Altitude Deck Minimap + Vertical Line Map (L), and full Godot core/export profile. Space/Play for time, F to walk, E for doors, M for minimap, L for vertical line map, X and [ / ] for cutaway.',
@@ -672,6 +672,8 @@ KHOST.take({
   ground: torusGroundAt,
   walk: KWALK,
   walker: { step: 0.72, drop: 1.4, r: 0.32, h: 1.7 },
+  /* Door (E): the one key map (core/host/92k-host-keys.js); the own key below keeps E from flying up when a door is in reach (as Drum's, 9b47e636c) */
+  std: { door: function () { KDOORHOST.toggleNear(camera.position, !!(KHOST.cam && KHOST.cam.ctl.walk)); } },
   keys: {
     e: function (ev) {
       const walking = !!(KHOST.cam && KHOST.cam.ctl.walk);
@@ -736,7 +738,7 @@ KHOST.take({
       };
     }
   }
-});
+}));
 
 if (typeof SKY !== 'undefined' && SKY && SKY.view && KHOST.on) {
   KHOST.on(SKY.view, 'view');

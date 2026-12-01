@@ -7,7 +7,7 @@ function ynhMole(x,z0,z1,w,yDeck){
  const yd=yDeck==null?.36:yDeck,za=Math.min(z0,z1),zb=Math.max(z0,z1),zc=(za+zb)/2,L=zb-za,bzCol=P('bronze');
  ynBelowGrade(()=>box('granite',x,-3.85,zc,w+.65,3.85,L+.5,P('granite')));
  ynNoCut(()=>{
-  box('cobble',x,0,zc,w,yd-.105,L,P('cobble'));
+  box('cobble',x,0,zc,w,yd-.09,L,P('cobble'));   /* its top 1 cm inside the deck: at yd-.105 it lay in the plane of a door's step (yn-fishquay, z-fighting) */
   box('flagstone',x,yd-.1,zc,w+.14,.1,L+.12,P('flagstone'));
   for(const sz of [za+.6,zc])for(const sx of [-1,1]){
    cyl('bronze',x+sx*(w/2-.22),yd+.005,sz,.11,.36,bzCol,8);

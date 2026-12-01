@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -123,7 +123,7 @@
     "kits/yonni/src/59-yn-works.js": "b283e9d322bd7b3dcfd0c0c3d19df33edad6acc4d1fe917b4670f31e1f4c754a",
     "kits/yonni/src/60-yn-monuments.js": "c0b4c4f568b04f8f407faa51b329f3b262c5ddf40bbb00f1a645e7978bb90afc",
     "kits/yonni/src/61-yn-quarters.js": "a35de71bc4717a785059d01537bc37700ceb8a20d73dc477fd929caae43aaabd",
-    "kits/yonni/src/62-yn-harbour.js": "7b9d75aada6eaab023fdc5cb597e02bc1667b9fa9d96e2bcbbf5e6bbc3c99341",
+    "kits/yonni/src/62-yn-harbour.js": "552ebb8a45115fc6d8fa265e8bc840f554cb4f5b6d4b01e9d6217bc45f7f00ee",
     "kits/yonni/src/64-yn-cliff.js": "675c3db709b1d1df54e4203b8eec25a8be866d03caed82cbf1d8db8e1ac36456",
     "kits/yonni/src/64b-yn-cliff-grand.js": "d0b49c135200fdba88db056dbe5ee4955eb7e068d59ce8c63a9cb909adae9a89",
     "kits/yonni/src/65-yn-borderfort.js": "c4001aef6b776c4dcd9c1d3cea924b2474cd879db9e4953012c4755471290708",
@@ -295,7 +295,7 @@
     "kits/yonni/tex/wool.normal.webp": "78e33f76fd9d38e66945a6dfd4ff881cdfef4289f57558acef21879d3e0b3928",
     "kits/yonni/tex/wool.rough.webp": "010d831675ec2a0a288a2d5a0e68f18be9ca986e8b6fab781e662b6b8d98e0dd",
     "kits/yonni/yonni_furniture.js": "02348512adf0f28bb695e7726d3837a8978a5ac3f7d86066b9c2af90be0be084",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -317,14 +317,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yonni/build-manifest.json": "6eb4a8de7d016dc5acfb74636d1e3a9c3cbfa4f8dfe61b571712a520371d1342",
-    "kits/yonni/dist/yonni.html": "b8b51a005ae592f7db5239054ff204d7592b99d8a561d806183d6819b6c1a543",
+    "kits/yonni/build-manifest.json": "261471ff0fae9042e355a0cc8ab05409ff8eb35294bc76d06640cc98245ef689",
+    "kits/yonni/dist/yonni.html": "20a402d1242530f495faf517353902f2cc2c9508e481ec2a8e321840a8dfc946",
     "kits/yonni/dist/yonni.tex.yonni-2.js": "9f3bedbf61cd8d0441544202fcf11377e5cf121d44654f3b77d33e1313456eba",
     "kits/yonni/dist/yonni.tex.yonni.js": "ca4ea7713cf269637345b621a20268a80d1b4ee5b5ecdc304980a5cc687f0ad6"
    },
    "outputs_raw": {
-    "kits/yonni/build-manifest.json": "6eb4a8de7d016dc5acfb74636d1e3a9c3cbfa4f8dfe61b571712a520371d1342",
-    "kits/yonni/dist/yonni.html": "b8b51a005ae592f7db5239054ff204d7592b99d8a561d806183d6819b6c1a543",
+    "kits/yonni/build-manifest.json": "261471ff0fae9042e355a0cc8ab05409ff8eb35294bc76d06640cc98245ef689",
+    "kits/yonni/dist/yonni.html": "20a402d1242530f495faf517353902f2cc2c9508e481ec2a8e321840a8dfc946",
     "kits/yonni/dist/yonni.tex.yonni-2.js": "9f3bedbf61cd8d0441544202fcf11377e5cf121d44654f3b77d33e1313456eba",
     "kits/yonni/dist/yonni.tex.yonni.js": "ca4ea7713cf269637345b621a20268a80d1b4ee5b5ecdc304980a5cc687f0ad6"
    }
