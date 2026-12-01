@@ -11,6 +11,7 @@ extends RefCounted
 ##   attack(other)   that one, until it is down
 ##   hold_at(place)  walk there, then stand: it fights what comes within HOLD_LEASH of the place and goes back to it
 ##   no_orders()     it fights the nearest enemy that comes within AGGRO_M
+##   prefer_zone     "left_leg", "head" ...: it aims its strikes there when a strike can be turned to it ("" anywhere)
 ## `manual` set, the body is the player's own (first person): the autopilot does not walk it or strike with it, and only
 ## turns it to face a blow when `auto_face` is left on.
 
@@ -35,6 +36,7 @@ var auto_face := true
 var ordered: KCombatAI = null    # an attack order
 var post: Variant = null         # a place it was told to hold (Vector3), or null
 var marching := false            # on its way to that place: it does not look for a fight
+var prefer_zone := ""            # the part of the body it was told to go for
 var target: KCombatAI = null
 var spot: Variant = null         # where it means to stand (Vector3) while it walks there: comrades keep off it
 var last_attack := ""
@@ -203,7 +205,10 @@ func step(dt: float, everyone: Array) -> void:
 		return
 	_face(tp, 1.0, 1000.0)
 	var key := String(_next["attack"])
-	brain.queue_action({"type": "attack", "attack": key, "target": target.brain})
+	var act := {"type": "attack", "attack": key, "target": target.brain}
+	if prefer_zone != "":
+		act["zone"] = prefer_zone
+	brain.queue_action(act)
 	if brain.state == KCombatBrain.State.WINDUP:
 		attacks += 1
 		last_attack = key
@@ -284,6 +289,10 @@ func _choose(at: KCombatAI) -> Dictionary:
 	var total := 0.0
 	for l: Dictionary in ms:
 		var w := 1.0
+		if prefer_zone != "":
+			# told where to strike, it favours what goes there of itself, and leaves what cannot be turned to it
+			var stretch := KCombatLinks.aim_stretch(l, prefer_zone)
+			w *= 0.15 if stretch > KCombatLinks.AIM_STRETCH_MAX else 1.0 / (0.35 + stretch * 3.0)
 		if String(l["attack"]) == last_attack and ms.size() > 1:
 			w *= 0.3
 		if shaken and float(l.get("poise_dmg", 0.0)) >= 25.0:
@@ -300,6 +309,35 @@ func _choose(at: KCombatAI) -> Dictionary:
 		if r <= 0.0:
 			return ms[i]
 	return ms[ms.size() - 1]
+
+
+## the strike for a blow by hand at `zone`: of those it knows that can be turned there, the lighter half or the
+## heavier (`heavy`), the one that goes there most of itself, not the one just thrown if another is as good. {} if none
+func pick_for_zone(zone: String, heavy: bool) -> Dictionary:
+	var can: Array = []
+	for l: Dictionary in moves():
+		if KCombatLinks.aim_stretch(l, zone) <= KCombatLinks.AIM_STRETCH_MAX and float(l.get("focus_cost", 0.0)) <= (brain.stats.focus if brain.stats != null else 0.0):
+			can.append(l)
+	if can.is_empty():
+		return {}
+	var dmgs: Array = []
+	for l2: Dictionary in can:
+		dmgs.append(float(l2.get("base_dmg", 18.0)))
+	dmgs.sort()
+	var mid := float(dmgs[dmgs.size() / 2])
+	var best := {}
+	var best_cost := 1e9
+	for l3: Dictionary in can:
+		var is_heavy := float(l3.get("base_dmg", 18.0)) >= mid and can.size() > 1
+		var cost := KCombatLinks.aim_stretch(l3, zone) * 2.0
+		cost += 0.0 if is_heavy == heavy else 1.0
+		cost += 0.5 if String(l3["attack"]) == last_attack else 0.0
+		# (of two as good, the quicker for a light blow, the harder for a heavy one)
+		cost += (float(l3.get("hit_t", 0.4)) * 0.2) if not heavy else (-float(l3.get("base_dmg", 18.0)) * 0.004)
+		if cost < best_cost:
+			best_cost = cost
+			best = l3
+	return best
 
 
 ## the breath between strikes: shorter for the quick and the aggressive, longer for one on its guard

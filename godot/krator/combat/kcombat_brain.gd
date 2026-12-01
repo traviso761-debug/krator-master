@@ -400,6 +400,11 @@ func _execute_action(act: Dictionary) -> bool:
 func _execute_attack_action(attack_key: String, act: Dictionary) -> bool:
 	var tgt: KCombatBrain = act.get("target", target_brain) as KCombatBrain
 	var lnk := links.get_link(attack_key) if links != null else {"attack": attack_key, "hit_t": 0.42, "focus_cost": 0.0}
+	# "zone": the part of the body it is aimed at (KCombatLinks.aim); one it cannot be turned to, it goes where it goes
+	if act.has("zone") and links != null:
+		var aimed := KCombatLinks.aim(lnk, String(act["zone"]), links.rules)
+		if not aimed.is_empty():
+			lnk = aimed
 	var f_cost := float(lnk.get("focus_cost", 0.0))
 	if f_cost > 0.0 and stats != null and not stats.spend_focus(f_cost):
 		return false

@@ -186,6 +186,107 @@ func _process(_dt: float) -> bool:
 	run(1.0)
 	ok("... and on again he comes", flat(at0, raid3[0].call("feet")) > 0.5 or brain_of(raid3[0]).state != KCombatBrain.State.IDLE)
 
+	# ---- aimed strikes: what an aim costs
+	var links := combat.get("links") as KCombatLinks
+	var jab := links.get_link("jab_l")                      # made for the head
+	var cut := links.get_link("attack")                     # made for the chest
+	ok("a strike at the chest it was made for costs nothing; at the head, something; at a leg, more",
+		is_zero_approx(KCombatLinks.aim_penalty(cut, "chest", links.rules)) and KCombatLinks.aim_penalty(cut, "head", links.rules) > 0.1
+		and KCombatLinks.aim_penalty(cut, "left_leg", links.rules) > KCombatLinks.aim_penalty(cut, "head", links.rules),
+		"chest %.2f, head %.2f, leg %.2f" % [KCombatLinks.aim_penalty(cut, "chest", links.rules), KCombatLinks.aim_penalty(cut, "head", links.rules), KCombatLinks.aim_penalty(cut, "left_leg", links.rules)])
+	ok("a jab cannot be turned to a leg; aimed at the head it lands there", KCombatLinks.aim(jab, "left_leg", links.rules).is_empty()
+		and str(KCombatLinks.aim(jab, "head", links.rules).get("target_zone", "")) == "head" and bool(KCombatLinks.aim(jab, "head", links.rules).get("aimed", false)))
+
+	# ---- by hand, from her own eyes
+	var up: Array = combat.call("standing", "party")
+	var him: Node3D = raid3[0]
+	if not up.is_empty() and not ai_of(him).out:
+		var me: Node3D = up[0]
+		for o_v: Variant in up:
+			if o_v != me:
+				ai_of(o_v as Node3D).hold_at(Vector3(-16.0, 0.0, -16.0))     # (her sister out of it: the blows counted are mine)
+		party.call("select", me)
+		party.call("set_first_person", true)
+		var thrown := ai_of(me).attacks
+		var met := int(combat.get("exchanges"))
+		combat.call("order_attack", [him], me)
+		run(7.0, func() -> bool: return int(combat.get("exchanges")) > met)
+		ok("walked by hand, she throws nothing of her own accord, though she is struck at", ai_of(me).manual and ai_of(me).attacks == thrown and int(combat.get("exchanges")) > met,
+			"%d thrown, %d exchanges" % [ai_of(me).attacks - thrown, int(combat.get("exchanges")) - met])
+		# what a look is on: his head, his chest, his knee
+		var sk := (him.get("fig") as KCharFigure).skeleton
+		var eye: Vector3 = (me.call("feet") as Vector3) + Vector3(0.0, 1.62, 0.0)
+		var seen := PackedStringArray()
+		for jn: String in ["Head", "Spine2", "LeftLeg"]:
+			var jp: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(jn)).origin
+			var on: Dictionary = combat.call("aim", eye, (jp - eye).normalized())
+			seen.append(str(on.get("zone", "-")) if on.get("foe") == him else "nobody")
+		ok("a look at his head, his chest and his knee finds each", seen == PackedStringArray(["head", "chest", "left_leg"]), str(seen))
+		var sky: Dictionary = combat.call("aim", eye, Vector3(0.0, 1.0, 0.0))
+		ok("a look at the sky finds nobody", sky.is_empty())
+		ok("the crosshair says who, what part, how it is and what the buttons do",
+			str(combat.call("aim_text", eye, ((sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin) - eye).normalized(), me)).contains("[ head"),
+			str(combat.call("aim_text", eye, ((sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin) - eye).normalized(), me)).replace("\n", " / "))
+		# too far off, no blow; near, a blow at the leg that lands on the leg
+		var his: Vector3 = him.call("feet")
+		me.call("place", his + Vector3(0.0, 0.0, 6.0))
+		run(0.1)
+		var far: Dictionary = combat.call("strike", me, him, "left_leg", false)
+		ok("from six metres off a blow is refused, and she is told why", not bool(far.get("ok", true)) and str(far.get("why", "")) == "Out of reach", str(far))
+		var begun: Array = []
+		var landed: Array = []
+		var dir2 := combat.get("director") as KCombatDirector
+		var mine := brain_of(me)
+		dir2.exchange_started.connect(func(ex: Dictionary):
+			if ex.get("attacker") == mine:
+				begun.append(ex["link"]))
+		dir2.exchange_contact.connect(func(ex: Dictionary, rep: Dictionary):
+			if ex.get("attacker") == mine and rep.get("limb_report") is Dictionary:
+				landed.append(str((rep["limb_report"] as Dictionary).get("limb", ""))))
+		var leg0 := float((combat.call("fighter", him)["stats"] as KCombatStats).limbs["left_leg"]["hp"])
+		var struck := 0
+		var held_feet := false
+		for i in range(14):
+			if ai_of(me).out or ai_of(him).out or landed.size() >= 2:
+				break
+			his = him.call("feet")
+			if brain_of(me).state == KCombatBrain.State.IDLE:
+				me.call("place", his + (((me.call("feet") as Vector3) - his) * Vector3(1, 0, 1)).normalized() * 1.5)
+				var res: Dictionary = combat.call("strike", me, him, "left_leg", i % 2 == 1)
+				if bool(res.get("ok", false)):
+					struck += 1
+					held_feet = held_feet or not bool(combat.call("can_walk", me))
+			run(1.5)
+		ok("near enough, her blows by hand are thrown", struck >= 2 and begun.size() >= 2 and ai_of(me).attacks - thrown >= 2, "%d struck, %d begun" % [struck, begun.size()])
+		var all_leg := not begun.is_empty()
+		for l_v: Variant in begun:
+			if str((l_v as Dictionary).get("target_zone", "")) != "left_leg" or not bool((l_v as Dictionary).get("aimed", false)):
+				all_leg = false
+		ok("each is aimed at the leg she looked at, at its cost", all_leg and float((begun[0] as Dictionary).get("aim_penalty", 0.0)) > 0.0,
+			"penalty %.2f" % (float((begun[0] as Dictionary).get("aim_penalty", 0.0)) if not begun.is_empty() else -1.0))
+		var only_leg := true
+		for z_v: Variant in landed:
+			if str(z_v) != "left_leg":
+				only_leg = false
+		ok("what lands, lands on that leg and hurts it", landed.size() >= 1 and only_leg and float((combat.call("fighter", him)["stats"] as KCombatStats).limbs["left_leg"]["hp"]) < leg0,
+			"%s; the leg %.0f -> %.0f" % [str(landed), leg0, float((combat.call("fighter", him)["stats"] as KCombatStats).limbs["left_leg"]["hp"])])
+		ok("mid blow, her feet are held", held_feet)
+		combat.call("defend", me, "parry")
+		combat.call("defend", me, "dodge")
+		run(1.0)
+		# ---- and told what to go for, back on her own
+		party.call("set_first_person", false)
+		if not ai_of(me).out and not ai_of(him).out:
+			begun.clear()
+			ok("an order to go for the right leg is taken", int(combat.call("order_aim", [me], "right_leg")) == 1 and ai_of(me).prefer_zone == "right_leg")
+			combat.call("order_attack", [me], him)
+			run(40.0, func() -> bool: return begun.size() >= 3 or ai_of(him).out or ai_of(me).out)
+			var for_leg := 0
+			for l_v2: Variant in begun:
+				if str((l_v2 as Dictionary).get("target_zone", "")) == "right_leg":
+					for_leg += 1
+			ok("on her own again she strikes, and goes for the leg she was told to", begun.size() >= 1 and for_leg >= 1, "%d of %d at the right leg" % [for_leg, begun.size()])
+
 	print("party_combat_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

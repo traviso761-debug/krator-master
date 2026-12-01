@@ -16,6 +16,9 @@ const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const Lab := preload("res://character_lab.gd")      # its combat clips: the grounded knock-down, the spear's guard and thrusts
 
 const FALL_S := 1.7              # seconds a fall is played before the body is left as it lies
+const STEP_IN := 0.9             # how much farther than a strike's own reach a blow by hand may start: she steps in
+const AIM_FAR := 6.0             # how far off a look still finds a part of a foe
+const ZONE_WORDS := {"head": "head", "chest": "chest", "stomach": "stomach", "left_arm": "left arm", "right_arm": "right arm", "left_leg": "left leg", "right_leg": "right leg"}
 
 signal fighter_down(member: Node3D, by: Node3D, zone: String)
 signal fight_over(winner: String)
@@ -199,6 +202,120 @@ func order_free(who: Array) -> void:
 		var f: Dictionary = by_member.get(m_v, {})
 		if not f.is_empty():
 			(f["ai"] as KCombatAI).no_orders()
+
+
+## these members go for that part of the body ("" anywhere), where their strikes can be turned to it
+func order_aim(who: Array, zone: String) -> int:
+	var n := 0
+	for m_v: Variant in who:
+		var f: Dictionary = by_member.get(m_v, {})
+		if not f.is_empty() and not (f["ai"] as KCombatAI).out:
+			(f["ai"] as KCombatAI).prefer_zone = zone if KCombatLinks.ZONE_HEIGHT.has(zone) else ""
+			n += 1
+	return n
+
+
+# ---------------------------------------------------------------------------
+# by hand: the one the player walks, from her own eyes
+# ---------------------------------------------------------------------------
+
+## what a look is on: the nearest foe's part of the body under it. {foe, zone, s (metres off)} or {}
+func aim(o: Vector3, d: Vector3) -> Dictionary:
+	d = d.normalized()
+	var best := {}
+	for m_v: Variant in foes:
+		var m: Node3D = m_v
+		var fig := m.get("fig") as KCharFigure
+		if fig == null or fig.skeleton == null or (by_member[m]["ai"] as KCombatAI).out:
+			continue
+		var f: Vector3 = m.call("feet")
+		if (f - o).length() > AIM_FAR + 1.0:
+			continue
+		var hit := KCombatHitbox.zone_on_ray(fig.skeleton, o, d)
+		if not hit.is_empty() and float(hit["s"]) <= AIM_FAR and (best.is_empty() or float(hit["s"]) < float(best["s"])):
+			best = {"foe": m, "zone": str(hit["zone"]), "s": float(hit["s"])}
+	return best
+
+
+## a blow by hand: this member at that part of that foe, a light blow or a heavy one. The strike is hers to choose only
+## so far: of what she knows, the one that goes there. {ok, why, attack, label}
+func strike(m: Node3D, foe: Node3D, zone: String, heavy: bool = false) -> Dictionary:
+	var f: Dictionary = by_member.get(m, {})
+	var tf: Dictionary = by_member.get(foe, {})
+	if f.is_empty() or tf.is_empty():
+		return {"ok": false, "why": ""}
+	var ai := f["ai"] as KCombatAI
+	var br := f["brain"] as KCombatBrain
+	if ai.out or (tf["ai"] as KCombatAI).out:
+		return {"ok": false, "why": ""}
+	var link := ai.pick_for_zone(zone, heavy)
+	if link.is_empty():
+		return {"ok": false, "why": "Nothing she knows reaches the %s" % str(ZONE_WORDS.get(zone, zone))}
+	var a: Vector3 = m.call("feet")
+	var b: Vector3 = foe.call("feet")
+	var gap := Vector2(a.x - b.x, a.z - b.z).length()
+	if gap > float(link.get("dist_m", 1.1)) + STEP_IN:
+		return {"ok": false, "why": "Out of reach"}
+	if br.state in [KCombatBrain.State.STAGGER, KCombatBrain.State.DOWNED]:
+		return {"ok": false, "why": ""}
+	var yaw := atan2(b.x - a.x, b.z - a.z)
+	m.set("yaw", yaw)
+	m.rotation = Vector3(0.0, yaw, 0.0)
+	var was := br.state
+	br.queue_action({"type": "attack", "attack": String(link["attack"]), "target": tf["brain"], "zone": zone})
+	if br.state == KCombatBrain.State.APPROACH:
+		br._set_state(KCombatBrain.State.IDLE, 0.0)
+		return {"ok": false, "why": "No room to strike"}
+	if br.state == KCombatBrain.State.WINDUP and was != KCombatBrain.State.WINDUP:
+		ai.attacks += 1
+		ai.last_attack = String(link["attack"])
+	return {"ok": true, "attack": String(link["attack"]), "label": String(link.get("short", link["attack"])), "zone": zone}
+
+
+## a guard by hand: "parry" or "dodge", timed against the blow coming (the brain's windows)
+func defend(m: Node3D, kind: String) -> bool:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty() or (f["ai"] as KCombatAI).out:
+		return false
+	return (f["brain"] as KCombatBrain).queue_action({"type": kind})
+
+
+## a member mid strike, guard or stagger keeps her feet where they are: the host walks her only when this says so
+func can_walk(m: Node3D) -> bool:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty():
+		return true
+	if (f["ai"] as KCombatAI).out:
+		return false
+	return (f["brain"] as KCombatBrain).state in [KCombatBrain.State.IDLE, KCombatBrain.State.APPROACH]
+
+
+## what the crosshair says of what it is on, for the one walked by hand: the foe, the part, how that part is, and what
+## the buttons do. "" if it is on no foe
+func aim_text(o: Vector3, d: Vector3, m: Node3D) -> String:
+	var on := aim(o, d)
+	if on.is_empty():
+		return ""
+	var foe: Node3D = on["foe"]
+	var st := by_member[foe]["stats"] as KCombatStats
+	var zone := str(on["zone"])
+	var parts := PackedStringArray()
+	for z: String in KCombatStats.LIMBS:
+		var pct := int(round(maxf(0.0, float(st.limbs[z]["hp"]) / maxf(1.0, float(st.limbs[z]["max_hp"]))) * 100.0))
+		parts.append(("[ %s %d%% ]" if z == zone else "%s %d%%") % [str(ZONE_WORDS[z]), pct])
+	var f: Dictionary = by_member.get(m, {})
+	var hint := ""
+	if not f.is_empty():
+		var light := (f["ai"] as KCombatAI).pick_for_zone(zone, false)
+		var heavy := (f["ai"] as KCombatAI).pick_for_zone(zone, true)
+		if light.is_empty():
+			hint = "Nothing she knows reaches it"
+		else:
+			var a: Vector3 = m.call("feet")
+			var b: Vector3 = foe.call("feet")
+			var far := Vector2(a.x - b.x, a.z - b.z).length() > float(light.get("dist_m", 1.1)) + STEP_IN
+			hint = "Out of reach" if far else "Left: %s   ·   Right: %s" % [str(light.get("short", light["attack"])), str(heavy.get("short", heavy["attack"]))]
+	return "%s  ·  %s\n%s\n%s" % [str(foe.get("who")), str(ZONE_WORDS.get(zone, zone)), "  ".join(parts), hint]
 
 
 # ---------------------------------------------------------------------------
