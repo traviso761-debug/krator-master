@@ -82,6 +82,45 @@ func add_member(preset: Dictionary, at: Vector3, yaw: float = 0.0) -> Node3D:
 	return m
 
 
+## one already in the world taken into the party (its node as it is: the party steps it and gives it orders from now on)
+func adopt(m: Node3D) -> void:
+	if m == null or members.has(m):
+		return
+	if m.get_parent() != self:
+		m.reparent(self)
+	if not m.arrived.is_connected(_on_arrived):
+		m.arrived.connect(_on_arrived)
+	m.set("manual", false)
+	members.append(m)
+	if selected.is_empty():
+		select(m)
+	else:
+		selection_changed.emit()
+
+
+## one of the party let go: it stays where it is, out of the selection and the party's orders, and puts down what it
+## was carrying with others. The last member is never let go (there is always someone to give orders to)
+func release(m: Node3D) -> bool:
+	if m == null or not members.has(m) or members.size() <= 1:
+		return false
+	for h_v: Variant in hauls.duplicate():
+		if ((h_v as Dictionary)["members"] as Array).has(m):
+			put_down(str((h_v as Dictionary)["thing"]))
+	m.call("stop")
+	m.set("manual", false)
+	if m.arrived.is_connected(_on_arrived):
+		m.arrived.disconnect(_on_arrived)
+	members.erase(m)
+	if selected.has(m):
+		selected.erase(m)
+		m.call("set_selected", false)
+		if selected.is_empty():
+			select(members[0])
+			return true
+	selection_changed.emit()
+	return true
+
+
 func leader() -> Node3D:
 	return selected[0] if not selected.is_empty() else null
 

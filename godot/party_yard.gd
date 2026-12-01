@@ -19,6 +19,7 @@ const KPartyCombat := preload("res://krator/party/kparty_combat.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const SpawnPanel := preload("res://krator/party/spawn_panel.gd")
 const TRADE := "res://data/props/trade/"
 const SISTERS := ["pc_kira", "pc_kiri"]
 const YARD := 22.0                         # half the yard, metres
@@ -35,6 +36,8 @@ var fp_yaw := 0.0
 var fp_pitch := 0.0
 var ids: Dictionary = {}                   # a name for each thing the demos and the test ask for
 var _orbiting := false
+var spawn_ui: CanvasLayer                  # bring someone into the yard: who, what they hold, their state, their stance
+var spawned: Array = []
 var _press_at := Vector2(-1.0, -1.0)       # where the left button went down (x < 0: it is up)
 var _boxing := false                       # the drag has gone far enough to be a selection box
 var _cross: Control
@@ -95,6 +98,9 @@ func _ready() -> void:
 			_cross.add_child(cr)
 	_cross.visible = false
 	hud.add_child(_cross)
+	spawn_ui = SpawnPanel.new()
+	spawn_ui.name = "SpawnPanel"
+	add_child(spawn_ui)
 	cam = Camera3D.new()
 	cam.fov = 55.0
 	cam.near = 0.08
@@ -301,6 +307,87 @@ func _ray(at: Vector2) -> Array:
 	return [cam.project_ray_origin(at), cam.project_ray_normal(at)]
 
 
+## where a ray meets the yard's ground (null when it looks up, or past the yard)
+func _ground_at(o: Vector3, d: Vector3) -> Variant:
+	if d.y > -1e-4:
+		return null
+	var p := o + d * ((ground(o.x, o.z) - o.y) / d.y)
+	if absf(p.x) > YARD or absf(p.z) > YARD:
+		return null
+	return Vector3(p.x, ground(p.x, p.z), p.z)
+
+
+## one brought into the yard (the spawn panel's spec: {people, sex, hold, skill, status, stance}), standing at `at`
+## facing the party. Returns their node (null if no figure could be made)
+func spawn(spec: Dictionary, at: Vector3) -> Node3D:
+	var n := spawned.size() + 1
+	var sex := str(spec.get("sex", ""))
+	if sex == "":
+		sex = "female" if n % 2 == 1 else "male"
+	var people := str(spec.get("people", "jimjam"))
+	var preset := PlayerAvatar.roll_random_preset(7000 + 53 * n, people, sex, "spawn_%d" % n)
+	preset["hold"] = (spec.get("hold", {}) as Dictionary).duplicate()
+	var face := Vector3.ZERO
+	var ms: Array = party.get("members")
+	if not ms.is_empty():
+		face = (ms[0] as Node3D).global_position
+	var to := face - at
+	var yaw := atan2(to.x, to.z) if Vector2(to.x, to.z).length() > 0.1 else PI
+	var stance := str(spec.get("stance", "hostile"))
+	var status: Array = spec.get("status", [])
+	var skill := float(spec.get("skill", 0.75))
+	var m: Node3D = null
+	if stance == "player":
+		m = party.call("add_member", preset, at, yaw)
+		m.set_meta("skill", skill)
+		if not status.is_empty():
+			m.set_meta("status", status.duplicate())
+		m.set_meta("stance", "player")
+		if not (combat.call("standing", "foe") as Array).is_empty():
+			combat.call("enlist", m, "party")
+	else:
+		m = combat.call("add_npc", preset, at, yaw, stance, skill, status)
+		if m != null:
+			m.set_meta("skill", skill)
+	if m != null:
+		spawned.append(m)
+		hud.call("say", "%s comes in: %s" % [str(m.get("who")), {"player": "one of yours", "ally": "allied", "neutral": "neutral", "hostile": "hostile"}.get(stance, stance)])
+	return m
+
+
+## the one under a ray: a party member, or another in the world
+func _someone_at(o: Vector3, d: Vector3) -> Node3D:
+	var other: Node3D = combat.call("foe_at", o, d)
+	if other != null:
+		return other
+	var p: Dictionary = party.call("pick", o, d)
+	if str(p.get("kind", "")) == "member":
+		return p.get("member") as Node3D
+	return null
+
+
+## a left click while the spawn panel waits for one: true if it took it
+func _spawn_click(at: Vector2) -> bool:
+	var mode := str(spawn_ui.get("armed"))
+	if mode == "":
+		return false
+	var r := _ray(at)
+	if mode == "place":
+		var g: Variant = _ground_at(r[0], r[1])
+		if g == null:
+			hud.call("say", "Click the yard's ground")
+			return true
+		spawn(spawn_ui.call("spec"), g as Vector3)
+		return true
+	var who := _someone_at(r[0], r[1])
+	if who == null:
+		hud.call("say", "Click someone")
+		return true
+	if not bool(combat.call("set_stance", who, str(spawn_ui.call("stance")))):
+		hud.call("say", "%s cannot be made that (the last of the party stays; the fallen lie)" % str(who.get("who")))
+	return true
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	var fp: bool = party.get("first_person")
 	var mm := ev as InputEventMouseMotion
@@ -340,6 +427,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 					party.call("select_in_rect", Rect2(_press_at, mb.position - _press_at), Callable(cam, "unproject_position"),
 						func(p: Vector3) -> bool: return not cam.is_position_behind(p), mb.shift_pressed or mb.ctrl_pressed)
 					hud.call("set_box", Rect2())
+				elif _spawn_click(mb.position):
+					pass
 				else:
 					var r1 := _ray(mb.position)
 					if not bool(combat.call("click", r1[0], r1[1], false, mb.shift_pressed)):
@@ -363,7 +452,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	match k.keycode:
 		KEY_ESCAPE:
-			if fp:
+			if str(spawn_ui.get("armed")) != "":
+				spawn_ui.call("disarm")
+			elif fp:
 				_first_person(false)
 			elif not bool(hud.call("close_all")):
 				KratorGalleryNav.return_to_gallery(get_tree())
@@ -531,6 +622,20 @@ func _run_demo(dt: float) -> void:
 				hud.call("set_hover", str(party.call("interaction_text", str(ids["ingots"]))), Vector2(900, 380))
 				focus = ((party.get("things") as Dictionary)[ids["ingots"]] as Dictionary)["pos"] as Vector3
 				_shot_at = _t + 0.8
+		"spawn":
+			# the spawn panel set and three brought in: an ally (sword and shield, wounded), a neutral, a hostile (axe)
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn_ui.call("set_spec", {"people": "izani", "sex": "male", "right": "msh_izani_legion_gladius", "left": "iziz_ornate_shield", "skill": 1.0, "status": ["wounded", "bleeding"], "stance": "ally"})
+				spawn(spawn_ui.call("spec"), Vector3(2.6, 0.0, -0.6))
+				spawn({"people": "jimjam", "sex": "female", "hold": {}, "skill": 0.75, "status": ["exhausted"], "stance": "neutral"}, Vector3(-3.4, 0.0, -1.2))
+				spawn({"people": "fellgangs", "sex": "male", "hold": {"R": "msh_dalab_axe"}, "skill": 0.6, "status": [], "stance": "hostile"}, Vector3(0.6, 0.0, -6.5))
+				spawn_ui.call("_arm", "place")
+				cam_dist = 10.5
+				cam_yaw = 0.35
+				cam_pitch = -0.55
+				focus = Vector3(0.0, 0.0, -1.5)
+				_shot_at = _t + 2.4
 		"fight":
 			if _step == 0 and _t > 0.5:
 				_step = 1
