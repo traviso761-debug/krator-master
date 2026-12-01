@@ -29,6 +29,13 @@
       (Mēḍō stands about 370 m under it, Wēyar 130 m: the carve floors `settlements/gihon/PLAN.md` section 1 queued for the
       scale model). Their roads hairpinned out of it, the legs 30-60 m apart, one leg's cut and fill lifting the ground under
       the next (26 stations up to 17 m off: the highways check). Their roads come back (drop `road: false`, rebake) with the fix.
+- [ ] **Lāiṭwāl's road from farm-1 hairpins with its legs 10.5 m apart** (`slaitwal0001/road/0`, the highways check since
+      2026-11-30: 3 stations off the ground, the worst 17.57 m at -324,888,168,142). Its station 264 (1,592.05 m) lies 10.5 m
+      from its own station 240 (1,552.14 m) 24 stations back: the two legs' banks clash (ROADS bounds the ground between every
+      segment's cut and fill and takes the middle where they cross), so the ground there is ~18 m under the upper leg and
+      over the lower. The check skips a road's own stretch only more than 40 stations away. The same class as the Alph's
+      hamlets' roads below; the router keeps no spacing between a switchback's legs. The road's line is the owner's call
+      (`road: false`, the farm moved, or a leg-spacing rule in core/world 42, which moves every region's plan).
 - [ ] **Gihon's customs house is a massing box**, and the ring's and the Alph's wayside shrines and apiaries pending boxes: the
       page's kit bundle takes `kits/xanadu/extra` 88d and 88f, not 88g (its works pieces are keys the village rows lay: the page
       would size them and the bake not). They draw when `extra/` folds into the kit's `src`.

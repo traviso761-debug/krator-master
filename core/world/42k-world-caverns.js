@@ -303,7 +303,11 @@ function walk(P,x,z,feet,gy,from){const step=D.step,F=floorAt(P,x,z),hole=holeAt
  const fl=F&&F.y<=gy+.3?F.y:null,gOpen=hole?voidAt(P,x,gy+.15,z)<0:false;
  if(under){if(fl!=null&&!gOpen&&gy<=feet+step&&gy>=fl)return {y:gy,kind:'ground'};
   if(fl!=null)return {y:fl,kind:'tube'};if(!gOpen&&gy<=feet+step)return {y:gy,kind:'ground'};return null;}
- if(!gOpen)return {y:gy,kind:'ground'};if(fl!=null)return {y:fl,kind:'tube'};return null;}
+ /* at a mouth the floor stands its sill (.25 m) under the ground (plan: G-.25), so the ground's own point is in the void there;
+    where the floor is within MOUTH of the ground the walker is out on the ground (a mid-tube gasp: the walk read tube through
+    it on the 2026-11-30 land, where the drawn ground no longer dipped under the sill as it had on the 11-23 one) */
+ if(!gOpen||(fl!=null&&gy-fl<=MOUTH))return {y:gy,kind:'ground'};if(fl!=null)return {y:fl,kind:'tube'};return null;}
+const MOUTH=.6;
 
 return {plan,bind,check,hash,floorAt,holeAt,voidAt,walk,squares,cavern,drawnGround,D};
 })(typeof window!=='undefined'?window:globalThis);

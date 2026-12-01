@@ -1,6 +1,12 @@
 # Pinnacle: known issues
 
-- [ ] **2026-11-30: the page's plan is not the baked plan** (verify: "baked 406fd308, made here 85e2218e"; before the
+- [x] **Fixed 2026-12-01 (core/world 41 refineMask): the cause was the roads.** A page carries the baked roads and links in
+      WORLD_DATA.roads at init, the bake has none (it makes them), and 41's water-body masks were flooded on WORLD.H with the
+      roads in: the Shade-Coyote link's carriageway beside body 16 flooded its old mask on the page only (its hash differed), and
+      the coast (44c) built on it moved the ground under the plan. The masks now read the land without the roads (Hland); a
+      node run with the page's roads and links at init gives the page's e04f6796 before the fix and the baked c5480950 after
+      (xanadu-oidong-highrift the same: dc170a76, then a1f935ba). The old entry:
+- [x] **2026-11-30: the page's plan is not the baked plan** (verify: "baked 406fd308, made here 85e2218e"; before the
       re-cut 6061ab9b against 06dfccac). Only the Shade-Coyote Canyon link parts: from its point 10907 (x 409,960,
       z -298,733) to its end, its heights 1-2 cm apart and one point more on the page. Ruled out: the rasters (the page's
       canvas decode equals the PNGs' bytes), the JS engine (bake_sites.py's own script run in Chromium gives the node

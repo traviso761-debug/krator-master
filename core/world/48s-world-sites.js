@@ -45,8 +45,13 @@ function slopeAt(x,z){const e=6,h=HL(x,z);return Math.max(Math.abs(HL(x+e,z)-h),
    other, its walls and a fissure are not, nor the RIM band in from a top's edge (a camp on a mesa stands back from its lip) */
 const RIM=12;
 function recordOk(x,z){const L=WORLD.landformAt?WORLD.landformAt(x,z):null;if(!L)return true;if(L.cut!=null||L.wall)return false;return !(L.d>-RIM);}
-function groundOk(x,z){if(!WORLD.inside(x,z))return false;const h=HL(x,z);
- if(WORLD.water(x,z)>h-1.2)return false;if(slopeAt(x,z)>SLOPE)return false;if(!recordOk(x,z))return false;return !WORLD.townW(x,z);}
+function groundOk(x,z,slack){if(!WORLD.inside(x,z))return false;const h=HL(x,z);
+ if(WORLD.water(x,z)>h-1.2)return false;if(slopeAt(x,z)>SLOPE+(slack==null?0:slack))return false;if(!recordOk(x,z))return false;return !WORLD.townW(x,z);}
+/* check() reads a box from its record, which keeps x and z to the centimetre and ry to 1e-4: a corner the planner tested at
+   slope 0.300 may stand a few millimetres off when read back, and the fine ground's slope moves ~0.001 a centimetre there
+   (xanadu-oidong-highrift's alph.pheri: a farmhouse corner read 0.30004, 2026-12-01). The check allows the slope that much */
+const RSLACK=.005;
+const groundOkRec=(x,z)=>groundOk(x,z,RSLACK);
 function discOk(x,z,R){for(const k of RINGS){const r=k*R,n=r?SPOKES:1;
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2;if(!groundOk(x+Math.cos(a)*r,z+Math.sin(a)*r))return false;}}return true;}
 function siteFor(near,look,R){const n=Math.floor(look/GRID),C=[];
@@ -367,12 +372,12 @@ function tentCheck(C,problems,counts,ok){counts.camps++;counts.tents=(counts.ten
  for(let i=0;i<R.length;i++){for(let j=i+1;j<R.length;j++)if(KCAMP.overlaps(R[i],R[j],.5))ov++;if(!KCAMP.box(R[i],0).every(q=>ok(q[0],q[1])))off++;}
  if(ov)problems.push(C.id+': '+ov+' overlapping tents');if(off)problems.push(C.id+': '+off+' tents off good ground');if(!R.length)problems.push(C.id+': no tent');}
 function check(P,opt){opt=opt||{};const problems=[],counts={sites:0,camps:0,records:0,roads:0};
- for(const C of P.camps||[])tentCheck(C,problems,counts,opt.groundOk||groundOk);
+ for(const C of P.camps||[])tentCheck(C,problems,counts,opt.groundOk||groundOkRec);
  for(const S of P.sites){counts.sites++;
-  for(const C of S.camps){if(C.kind){tentCheck(C,problems,counts,opt.groundOk||groundOk);continue;}
+  for(const C of S.camps){if(C.kind){tentCheck(C,problems,counts,opt.groundOk||groundOkRec);continue;}
    counts.camps++;counts.records+=C.records.length;
    if(C.short.length)problems.push(C.id+': not pitched '+C.short.join(','));
-   const k=KCAMP.check({records:C.records,hedge:C.hedge},{ok:opt.groundOk||groundOk});
+   const k=KCAMP.check({records:C.records,hedge:C.hedge},{ok:opt.groundOk||groundOkRec});
    if(k.overlaps)problems.push(C.id+': '+k.overlaps+' overlapping boxes');if(k.offGround)problems.push(C.id+': '+k.offGround+' boxes off good ground');
    if(k.outside)problems.push(C.id+': '+k.outside+' boxes outside its hedge');
    if(!(C.census.pop>=10&&C.census.households>0))problems.push(C.id+': '+C.census.pop+' people in '+C.census.households+' households');}
@@ -382,7 +387,7 @@ function check(P,opt){opt=opt||{};const problems=[],counts={sites:0,camps:0,reco
       centre on good ground */
    /* a laid village's records on the water (laidVillage): its own rule, and apart from the boxes on land */
    const wet=V.records.filter(r=>r.on),wbad=wet.filter(r=>!laidOk(r)).length;if(wbad)problems.push(V.id+': '+wbad+' records on the water with no water for them');
-   const ok=opt.groundOk||groundOk,RS=(wet.length?V.records.filter(r=>!r.on):V.records).map(r=>KHAMLET.rect(r.x,r.z,Math.cos(r.ry),-Math.sin(r.ry),r.w,r.d));let ov=0,off=0;
+   const ok=opt.groundOk||groundOkRec,RS=(wet.length?V.records.filter(r=>!r.on):V.records).map(r=>KHAMLET.rect(r.x,r.z,Math.cos(r.ry),-Math.sin(r.ry),r.w,r.d));let ov=0,off=0;
    for(let i=0;i<RS.length;i++){for(let j=i+1;j<RS.length;j++)if(KHAMLET.overlap(RS[i],RS[j],0))ov++;
     if(!KHAMLET.corners(RS[i]).concat([[RS[i].x,RS[i].z]]).every(q=>ok(q[0],q[1])))off++;}
    if(ov)problems.push(V.id+': '+ov+' overlapping boxes');if(off)problems.push(V.id+': '+off+' boxes off good ground');
@@ -394,7 +399,7 @@ function check(P,opt){opt=opt||{};const problems=[],counts={sites:0,camps:0,reco
   /* its stops: each building on good ground at its corners and middle and clear of the carriageway */
   for(const St of L.stops||[]){counts.stops=(counts.stops||0)+1;
    for(const r of St.records){counts.records++;const B=boxPts(r.x,r.z,r.ry,r.w,r.d);
-    if(!B.every(q=>(opt.groundOk||groundOk)(q[0],q[1])))problems.push(St.id+': off good ground');
+    if(!B.every(q=>(opt.groundOk||groundOkRec)(q[0],q[1])))problems.push(St.id+': off good ground');
     if(!B.every(q=>segDist(L.pts,q[0],q[1],1,L.pts.length-1)>L.hw+1))problems.push(St.id+': on the road');}}}
  /* the ways (spec.ways): each starts at its village's lane end, its point start, or within its site's reach, and ends at its end (the point, or the cut's edge) */
  for(const Wy of P.ways||[]){counts.ways=(counts.ways==null?0:counts.ways)+1;const S=P.sites.find(s=>s.id===Wy.from),H=Wy.start&&S?(S.hamlets||[]).find(h=>h.id===Wy.start):null,a=Wy.pts[0],b=Wy.pts[Wy.pts.length-1];
@@ -404,7 +409,7 @@ function check(P,opt){opt=opt||{};const problems=[],counts={sites:0,camps:0,reco
   if(Math.hypot(b[0]-Wy.end.x,b[1]-Wy.end.z)>(Tsite&&!Wy.shortEnd?4000:50))problems.push(Wy.id+': does not reach its end');
   for(const St of Wy.stops||[]){counts.stops=(counts.stops==null?0:counts.stops)+1;
    for(const r of St.records){counts.records++;const B=boxPts(r.x,r.z,r.ry,r.w,r.d);
-    if(!B.every(q=>(opt.groundOk||groundOk)(q[0],q[1])))problems.push(St.id+': off good ground');
+    if(!B.every(q=>(opt.groundOk||groundOkRec)(q[0],q[1])))problems.push(St.id+': off good ground');
     if(!B.every(q=>segDist(Wy.pts,q[0],q[1],1,Wy.pts.length-1)>Wy.hw+1))problems.push(St.id+': on the road');}}}
  /* the bridges (42b): every span has its bridge, every deck clears its water, the grade held, the piers on the ground */
  if(P.bridges&&typeof BRIDGES!=='undefined'){const all=P.sites.flatMap(S=>S.roads).concat(P.links||[]).concat(P.ways||[]),K=BRIDGES.check(all,P.bridges);

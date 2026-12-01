@@ -828,7 +828,11 @@ let BODY=null,BODIES=null;
 const MSUB=8;   // at most: a big body's mask stays under 4096 texels a side and 4 M in all
 function refineMask(cells,data,mnx,mnz,mi0,mj0,x0,z0,cw,ch,lv){const F=Math.max(1,Math.min(MSUB,Math.floor(4096/Math.max(mnx,mnz)),Math.floor(Math.sqrt(4e6/(mnx*mnz))))),fnx=mnx*F,fnz=mnz*F,fw=cw/F,fh=ch/F,out=new Uint8Array(fnx*fnz),
   cor=new Float32Array((fnx+1)*(fnz+1)).fill(NaN),st=new Int32Array(fnx*fnz);let n=0;
- const cH=(a,b)=>{const o=b*(fnx+1)+a;let h=cor[o];if(h!==h){h=H(x0+a*fw,z0+b*fh,250,null);cor[o]=h;}return h;};
+ /* the land without the roads (W.Hland): the roads are the site plan's, and the plan is made on this water (bake_sites.py
+    has no roads at init; a page has the baked ones): with them a carriageway cut beside a lake flooded the mask on the page
+    only, and the coast built on it (44c) moved the land under the plan by a centimetre (Pinnacle's Shade-Coyote link by
+    body 16, xanadu-oidong-highrift's link 2: the baked plan and the page's differed, 2026-12-01) */
+ const cH=(a,b)=>{const o=b*(fnx+1)+a;let h=cor[o];if(h!==h){h=H(x0+a*fw,z0+b*fh,250,null,true);cor[o]=h;}return h;};
  const low=(a,b)=>Math.min(cH(a,b),cH(a+1,b),cH(a,b+1),cH(a+1,b+1))<lv;
  for(const k of cells){const i=k%nx-mi0,j=(k-k%nx)/nx-mj0;for(let b=0;b<F;b++)for(let a=0;a<F;a++){const o=(j*F+b)*fnx+i*F+a;out[o]=255;st[n++]=o;}}
  while(n){const o=st[--n],a=o%fnx,b=(o-a)/fnx;
