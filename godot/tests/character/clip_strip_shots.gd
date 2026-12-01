@@ -147,4 +147,5 @@ func _process(_dt: float) -> bool:
 			t1 = t1_env if t1_env >= 0.0 else player.get_animation(clip).length
 			player.get_animation(clip).loop_mode = Animation.LOOP_NONE
 			print("clip %s: %.2f s" % [clip, player.get_animation(clip).length])
+			fig.call("play", clip)          # (the figure's own play: its clip's record, the fists, goes with it)
 	return false

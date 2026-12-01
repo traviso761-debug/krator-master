@@ -1,5 +1,5 @@
 {
- "about": "A trial of the Carnegie Mellon motion capture database's karate takes (subject 135; mocap.cs.cmu.edu, free for research and commercial use; BVH conversion github.com/una-dinosauria/cmu-mocap) on our bodies: core/charactermodels/tools/bvh_to_glb.py makes donors/anims/cmu/*.glb, python3 tools/make_mpfb.py clip-pack cmu-karate builds this. Keys cmu_<technique>. Each technique is one repetition cut from its take (trim) and cleaned (mocap: over the origin, on the floor, the standing foot planted); the *_take clips are the whole takes, as captured.",
+ "about": "The Carnegie Mellon motion capture database's karate takes (subject 135; mocap.cs.cmu.edu, free for research and commercial use; BVH conversion github.com/una-dinosauria/cmu-mocap; core/charactermodels/CREDITS.md) on our bodies. core/charactermodels/tools/bvh_to_glb.py makes donors/anims/cmu/*.glb; python3 tools/make_mpfb.py clip-pack cmu-karate builds this pack; python3 tools/mocap_cuts.py cmu-karate finds the cuts (run it after a first build, then build again). Keys cmu_<technique>_<r|l>: one right and one left repetition of each technique, cut from its take by measurement (trim) and cleaned (mocap: starting over the origin, the strike along +Z, on the floor, the standing foot planted, the ends eased); hit_t is the moment of full extension in seconds into the cut. cmu_heian_shodan is the whole kata, cleaned. The *_take clips are the whole takes as captured (the cuts are found in them). Nothing in the combat tables names these yet.",
  "clips": [
   {
    "key": "cmu_mae_geri_r",
@@ -8,10 +8,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    5.82,
-    8.7
+    5.9,
+    7.5
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "RightFoot",
+     0.87
+    ]
+   },
+   "hit_t": 0.87,
    "fist": [
     "R",
     "L"
@@ -24,10 +30,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    3.95,
-    5.97
+    4.0,
+    5.63
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "LeftFoot",
+     0.83
+    ]
+   },
+   "hit_t": 0.83,
    "fist": [
     "R",
     "L"
@@ -40,10 +52,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    5.55,
-    8.67
+    5.57,
+    7.37
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "RightFoot",
+     0.83
+    ]
+   },
+   "hit_t": 0.83,
    "fist": [
     "R",
     "L"
@@ -56,10 +74,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    8.48,
-    10.47
+    8.5,
+    10.27
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "LeftFoot",
+     0.83
+    ]
+   },
+   "hit_t": 0.83,
    "fist": [
     "R",
     "L"
@@ -72,10 +96,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    6.35,
-    9.57
+    4.27,
+    6.2
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "RightFoot",
+     0.77
+    ]
+   },
+   "hit_t": 0.77,
    "fist": [
     "R",
     "L"
@@ -88,10 +118,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    14.48,
-    16.87
+    14.67,
+    16.47
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "LeftFoot",
+     0.7
+    ]
+   },
+   "hit_t": 0.7,
    "fist": [
     "R",
     "L"
@@ -104,10 +140,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    9.92,
+    9.93,
     11.43
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "RightHand",
+     1.3
+    ]
+   },
+   "hit_t": 1.3,
    "fist": [
     "R",
     "L"
@@ -120,10 +162,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    11.62,
+    11.63,
     13.23
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "LeftHand",
+     1.4
+    ]
+   },
+   "hit_t": 1.4,
    "fist": [
     "R",
     "L"
@@ -136,10 +184,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    7.78,
+    7.8,
     9.33
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "RightHand",
+     1.33
+    ]
+   },
+   "hit_t": 1.33,
    "fist": [
     "R",
     "L"
@@ -152,10 +206,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    9.42,
+    9.43,
     10.97
    ],
-   "mocap": true,
+   "mocap": {
+    "aim": [
+     "LeftHand",
+     1.33
+    ]
+   },
+   "hit_t": 1.33,
    "fist": [
     "R",
     "L"
@@ -168,10 +228,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    9.35,
+    9.37,
     10.8
    ],
-   "mocap": true
+   "mocap": {
+    "aim": [
+     "RightHand",
+     1.23
+    ]
+   },
+   "hit_t": 1.23
   },
   {
    "key": "cmu_shuto_uke_l",
@@ -180,10 +246,16 @@
    "group": "unarmed",
    "loop": false,
    "trim": [
-    7.38,
+    7.4,
     8.93
    ],
-   "mocap": true
+   "mocap": {
+    "aim": [
+     "LeftHand",
+     1.33
+    ]
+   },
+   "hit_t": 1.33
   },
   {
    "key": "cmu_front_kick_take",

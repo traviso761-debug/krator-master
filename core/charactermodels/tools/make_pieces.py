@@ -1838,8 +1838,10 @@ def mocap_clean(c, times, rots, hips, o):
     a report. In turn:
       - ORIGIN: the cut starts over the origin facing +Z (a capture walks about the floor; a cut out of its middle
         starts wherever the performer had got to, facing wherever). Off with o['origin'] false.
-      - FLOOR: the lowest an ankle comes in the cut is its rest height (a retarget onto other legs leaves the feet in
-        the floor or over it).
+        o['aim'] = [joint, seconds into the cut] turns it so that joint, then, is along +Z from the hips: a kick or a
+        punch lands on what stands in front of the figure.
+      - FLOOR: the lowest an ankle commonly comes in the cut is its rest height (a retarget onto other legs leaves the
+        feet in the floor or over it); the few frames under that are lifted out.
       - PLANT: a foot that is down and still stays where it came down. The body is carried so that it does (the whole
         figure moved, not the leg bent: the pose is the capture's, only where it stands is ours), by the foot nearer
         under the hips when both are down; between steps the carry holds. This is what takes the skating out.
@@ -1851,6 +1853,15 @@ def mocap_clean(c, times, rots, hips, o):
     rep = {}
     if o.get('origin', True) and 'Hips' in rots:
         fwd = _qm(rots['Hips'][0]) @ (c.jrot[c.J['Hips']].T @ np.array([0.0, 0.0, 1.0]))
+        if o.get('aim'):
+            # a technique faces its target, not where the hips happened to point at the cut (a stance stands half
+            # turned): the joint that strikes, at the moment it strikes, lies along +Z from the hips
+            aj, at = o['aim'][0], float(o['aim'][1])
+            ak = int(np.clip(np.searchsorted(times, at), 0, len(times) - 1))
+            ap = _clip_fk(c, rots, hips, (aj,))[aj][ak] - hips[ak]
+            if float(np.hypot(ap[0], ap[2])) > 0.15:
+                fwd = ap
+                rep['aim'] = aj
         yaw = np.arctan2(fwd[0], fwd[2])
         cy, sy = np.cos(-yaw), np.sin(-yaw)
         T = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
@@ -1865,11 +1876,20 @@ def mocap_clean(c, times, rots, hips, o):
     feet = ('LeftFoot', 'RightFoot')
     P = _clip_fk(c, rots, hips, feet)
     rest_y = float(np.mean([c.jpos[c.J[n]][1] for n in feet]))
-    low = min(float(P[n][:, 1].min()) for n in feet)
-    hips[:, 1] += rest_y - low
+    lo = np.minimum(P[feet[0]][:, 1], P[feet[1]][:, 1])
+    low = float(np.percentile(lo, 5))
+    # (the 5th percentile, not the lowest: one low frame of a long take would stand the whole of it off the floor.
+    # What does come under the floor is lifted out, the lift widened and eased over a few frames)
+    lift = np.maximum(0.0, low - lo)
+    if len(lift) > 9:
+        lift = np.array([lift[max(0, k - 3):k + 4].max() for k in range(len(lift))])
+        lift = np.convolve(np.pad(lift, 3, mode='edge'), np.ones(7) / 7.0, mode='valid')
+    dy = rest_y - low + lift
+    hips[:, 1] += dy
     rep['floor_shift_m'] = round(rest_y - low, 3)
+    rep['lifted_m'] = round(float(lift.max()), 3)
     for n in feet:
-        P[n] = P[n] + np.array([0.0, rest_y - low, 0.0])
+        P[n] = P[n] + np.stack([np.zeros(len(dy)), dy, np.zeros(len(dy))], axis=1)
     if o.get('plant', True) and len(times) > 3:
         dt = float(times[1] - times[0])
         down = {}
@@ -1941,7 +1961,9 @@ def write_clip_pack(out, c, clips):
     """a CLIP PACK: the canonical skeleton and a few clips more, retargeted as write_anims does, in a file of their own
     beside anims.glb (godot/data/characters/<body>/clip-packs/<pack>.glb; KCharFigure adds every pack it finds to the
     body's library). `clips`: [{key, glb: '<file>:<clip>' (in donors/anims, or donors/anims-private), label, group, loop,
-    trim: [t0, t1] seconds (optional)}]. For a clip that should not wait for, or cannot go into, the one anims.glb: a
+    trim: [t0, t1] seconds (optional), mocap: true or {aim: [joint, seconds]} (optional: mocap_clean above, for a cut
+    of a motion capture; tools/mocap_cuts.py finds the cuts)}]. A record's other fields (fist, hold, contact: as
+    data/clips.json's) reach the figure with the clip (KCharFigure.clip_pack_data). For a clip that should not wait for, or cannot go into, the one anims.glb: a
     trial (Meshy's Text to Motion), or a source whose licence keeps it out of a public repo (clip-packs-private/, which
     git ignores). Returns the clips' list, as write_anims."""
     names, parents, jnodes, W = skeleton_nodes(c, {f[0]: c.jpos[c.J['Head']] for f in FACE})
