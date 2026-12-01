@@ -32,7 +32,8 @@ const DRIVE := [1.0, 0.55, 0.14, 0.05]     # by particle row from the waist; the
 const SHAPE := 0.022             # the pull to the hanging cone below the driven rows, an iteration
 const MAXD_PER_M := 1.7
 const CAP_PAD := 0.024            # the legs' capsules for the cloth: the limb's radius and what it wears (breeches, a knee guard)
-const OPEN := 0.45               # how far the ring may open at the hem, of its rest girth (none at the waist)
+const OPEN := 0.08               # how far the ring may open at the hem, of its rest girth (none at the waist; at 0.45 the
+                                 # columns parted round a raised thigh and it showed between them)
 const BEND := 0.12               # how hard a column resists folding, an iteration
 const KNEE := 0.04               # how far a fully bent knee's corner stands out of its two capsules
 const TELEPORT := 0.9
@@ -744,8 +745,7 @@ func step(dt: float, caps: Array) -> void:
 				for c in cols:
 					var i := r * cols + c
 					var rt := r * cols + (c + 1) % cols
-					# (round the ring the cloth may open: a kilt's straps and pleats part over a raised thigh, more toward
-					# the hem; held to its rest girth, a slim ring rode up to mid-thigh in a run)
+					# (round the ring the cloth may open a little toward the hem)
 					var sl := 1.0 + OPEN * float(r) / float(rows - 1)
 					_pair_open(i, rt, _len_h[i], 0.5, sl)
 					if r < rows - 1:
@@ -764,11 +764,6 @@ func step(dt: float, caps: Array) -> void:
 						_x[i] = _a[i]
 						continue
 					var p := _x[i].lerp(_a[i], dr)
-					var up0 := _x[i - cols]
-					var dv0 := p - up0
-					var dl0 := dv0.length()
-					if dl0 > 1e-6:
-						p = up0 + dv0 * (_len_v[i] / dl0)
 					var off_a := p - _a[i]
 					var ol := off_a.length()
 					if ol > md and ol > 1e-6:
@@ -815,16 +810,16 @@ func step(dt: float, caps: Array) -> void:
 					elif dl < rr * rr:
 						_x[i] = p + d * (rr / sqrt(dl) - 1.0)
 						_xp[i] = _xp[i].lerp(_x[i], 0.35)
-			# and last, from the waist: no column longer than its cloth (a leg may have pushed a particle further off
-			# than the cloth reaches; shorter it may be: a wrinkle. What this leaves inside a leg the shader keeps out,
-			# vertex by vertex)
+			# the length down each column last, from the waist, exactly: cloth neither stretches nor gathers (as a limit
+			# only, the columns gathered on a raised thigh and the hem rode up it). What this leaves inside a leg the
+			# shader keeps out, vertex by vertex
 			for i in range(cols, n):
 				if _drive[i / cols] >= 1.0:
 					continue
 				var up := _x[i - cols]
 				var dv := _x[i] - up
 				var dl2 := dv.length()
-				if dl2 > _len_v[i]:
+				if dl2 > 1e-6:
 					_x[i] = up + dv * (_len_v[i] / dl2)
 	# to the shader: every tube row (the rows between the particles' are their mean), the seam's column twice
 	var tw := cols + 1

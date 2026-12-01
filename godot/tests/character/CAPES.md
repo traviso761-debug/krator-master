@@ -69,10 +69,12 @@ about half have the plates (`skirt_sweep.gd` lists them).
   tube vertex's place in the grid goes in CUSTOM2.
 - **The ring** (a figure stepped in full): every fourth column and every other row (16 by 8), the cape's solver closed
   round the hips. Differences from the cape: a weak pull to the hanging cone in place of max-distance and backstop;
-  round the ring the cloth may open toward the hem (45 %: straps and pleats part); bending down a column; the legs as
+  round the ring the cloth may open a little toward the hem (8 %; at 45 % the columns parted round a raised thigh and
+  it showed between them); bending down a column; the legs as
   tapered capsules with the bent knee's corner; **along its own way out a particle is never behind a leg** (taken square
   to the limb, and the limb's own top as the limb comes to point along it), which is what keeps the ring round both
-  legs through a turn or a high knee; the length down a column is a limit applied last (cloth does not stretch).
+  legs through a turn or a high knee; the length down a column is exact and applied last (as a limit only, the
+  columns gathered on a raised thigh and the hem rode up it).
 - **The shader** (mode 2): the displacement read at CUSTOM2, then each vertex kept out of the thighs and shins itself
   (`kcA`, `kcB`, `kcR` and the knee), so no leg shows between two particles.
 - A figure not stepped in full wears `still`: the repaired tube riding the thighs as before.
