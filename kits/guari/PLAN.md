@@ -161,6 +161,13 @@ architecture, props and furniture, people, animations, settlements, life) and th
 `biomes/ehighlands/PLAN-PLATEAU.md` section 7. Guari's capital is the first settlement, on the Skywatch template
 (`godot/skywatch.*`: a host scene, builder modules per concern, a headless test, GPU screenshots).
 
+**G2, the buildings (2026-12-01).** `godot/guari/gu_arch.gd` on `godot/krator/kbuild.gd`, the kit's materials
+`godot/guari/gu_materials.gd` (the library pack `kits/guari/materials.json` -> `kits/guari/tex`: lime painted white, cream,
+ochre, black, teal and red; the worn red limewash, ashlar, drystone, ichu thatch, carved wood, beams, flagstones, terrace
+soil; the two relief friezes drawn as images with their normals). Builders: `platform` (the huaca), `house`, `hall`,
+`terraces`, `canal`; the khipu panel on the shrine is `krator/kscript_plaques.gd`'s Qori plaque. Seen in
+`godot/plateau_kit.tscn`, tested by `godot/tests/plateau_kit_test.gd`. The rooms are left empty for the props and interiors.
+
 ## 10. Open questions for the owner
 
 1. The faith's names (Apu, the owl-warrior, *Iskay Tuta*) and the ruler's title are proposals.

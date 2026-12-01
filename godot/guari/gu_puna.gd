@@ -24,11 +24,15 @@ const LITHO := [Color(0.34, 0.38, 0.46), Color(0.80, 0.78, 0.73), Color(0.64, 0.
 var counts := {"yareta_clusters": 0, "on_cliffs": 0}
 
 
-## G1 has no town: an empty exclusion grid (the town's lots, platforms, canals and roads go in it in G6)
+## G1 has no town: the exclusion grid holds only the buildings a scene has stood on the ground (its meta "keep_outs": the
+## plateau kits' showcase, plateau_kit.gd; the town's lots, platforms, canals and roads go in it in G6), 2 m round each
 func _build_exclusion() -> void:
 	ex_n = int(2.0 * EX_HALF / EX_CELL)
 	ex.resize(ex_n * ex_n)
 	ex.fill(0)
+	for k_v: Variant in (ground.get_meta("keep_outs", []) as Array):
+		var k: Array = k_v
+		_mark_obb(float(k[0]), float(k[1]), float(k[2]) + 2.0, float(k[3]) + 2.0, float(k[4]))
 
 
 func _litho(x: float, z: float) -> Color:

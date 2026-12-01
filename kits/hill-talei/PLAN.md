@@ -138,6 +138,14 @@ pitching the tent, loading the ponies, the autumn fair's trading and dances.
 
 Built with the Guari, phase by phase (`biomes/ehighlands/PLAN-PLATEAU.md` section 7).
 
+**G2, the buildings (2026-12-01).** `godot/hill_talei/ht_arch.gd` on `godot/krator/kbuild.gd`, the kit's materials
+`godot/hill_talei/ht_materials.gd` (the library pack `kits/hill-talei/materials.json` -> `kits/hill-talei/tex`: drystone,
+stone slabs, cyclopean blocks, the tombs' bedded red sandstone at 10 m a tile, ashlar, painted timber in terracotta red, black
+and cream, beams, thatch, flagstones). Builders: `baserri` (the house's name on its lintel in the Talei hand,
+`krator/kscript_plaques.gd`), `nuraghe` (and `ruined`), `txabola`, `sanctuary` (with the ox-hide altar), `forge` (the wheel
+turns: group `kspin`), `tombs`, `circle`. Seen in `godot/plateau_kit.tscn`, tested by `godot/tests/plateau_kit_test.gd`. The
+rooms are left empty for the props and interiors; the baserri's upper floor comes with them.
+
 ## 9. Open questions for the owner
 
 1. The names: every name here comes out of the tongue's rules (`tools/names/talei.py`, `kits/hill-talei/names.json`; the Hill Talei tab of
