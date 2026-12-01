@@ -61,6 +61,12 @@ static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: No
 			qollqa(rec, mats, chunk, ground, B, origin)
 		"springhouse":
 			springhouse(rec, mats, chunk, ground, B, origin)
+		"shrine":
+			shrine(rec, mats, chunk, ground, B, origin)
+		"corral":
+			corral(rec, mats, chunk, ground, B, origin)
+		"chuno":
+			chuno(rec, mats, chunk, ground, B, origin)
 		"basin":
 			basin(rec, mats, chunk, ground, B, origin)
 
@@ -539,8 +545,11 @@ static func canal(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	if bool(rec.get("bridge", false)):
 		# a slab bridge where a street meets the road the canal runs down: the slab over the coping, a stone ramp down each side
 		B.box("ashlar", Vector3(0.0, 0.04, 0.0), Vector3(2.4, 0.16, cw + 1.6), 0.0, true)
+		# the ramps rise to the slab's top (0.12 m over the canal's frame): drawn in a frame raised to it, so no lip is left
+		B.push(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.12, 0.0)))
 		for e: float in [-1.0, 1.0]:
 			B.door_ramp("ashlar", ground, rec, y + 0.12, Vector2(0.0, e * (cw * 0.5 + 0.8)), Vector2(0.0, e), 2.4)
+		B.pop()
 	if into != null:
 		_end(into, parent, rec, y, origin, [])
 		return null
@@ -609,6 +618,71 @@ static func basin(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 		_end(into, parent, rec, y, origin, [])
 		return null
 	return _root(B, parent, mats, "GuariBasin", rec, y, hx + 0.5, hz + 0.5)
+
+
+# ------------------------------------------------------------------------------------------------------------ the hamlets' pieces
+## a wayside shrine (the Guari's hamlets, core/hamlet/ext/21-hamlet-guari.js gu_shrine): a small painted house on a plinth, its door
+## on the front (+z), a ramp up to it
+static func shrine(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var w := 5.2
+	var d := 4.0
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := ground_span(ground, x, z, yaw, w * 0.5 + 0.6, d * 0.5 + 0.6)
+	var y := span.y + 0.5
+	var foot := y - span.x + 0.4
+	var B := _begin(into, rec, y, origin)
+	B.frustum("ashlar", 0.0, 0.0, -foot, 0.0, w + 1.2, d + 1.2, w + 0.8, d + 0.8, true, true, false, "lime_cream")
+	_house_body(B, w, d, 2.3, 0.0, true)
+	B.door_ramp("lime_cream", ground, rec, y, Vector2(0.0, d * 0.5 + 0.4), Vector2(0.0, 1.0), 1.4)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return _root(B, parent, mats, "GuariShrine", rec, y, w * 0.5 + 0.8, d * 0.5 + 1.5)
+
+
+## a llama corral (gu_corral): drystone walls 1.2 m over the highest ground inside, their footing past the lowest, a gate on the
+## front (+z)
+static func corral(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var W := float(rec.get("w", 14.0))
+	var D := float(rec.get("d", 10.0))
+	var t := 0.5
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := ground_span(ground, x, z, yaw, W * 0.5, D * 0.5)
+	var y := span.y
+	var foot := y - span.x + 0.4
+	var B := _begin(into, rec, y, origin)
+	B.wall_openings("drystone", Vector2(-W * 0.5, D * 0.5 - t * 0.5), Vector2(W * 0.5, D * 0.5 - t * 0.5), -foot, 1.2, t, [[W * 0.5 - 1.2, W * 0.5 + 1.2, -20.0, 20.0]])
+	B.wall("drystone", Vector2(-W * 0.5, -D * 0.5 + t * 0.5), Vector2(W * 0.5, -D * 0.5 + t * 0.5), -foot, 1.2, t)
+	for e: float in [-1.0, 1.0]:
+		B.wall("drystone", Vector2(e * (W * 0.5 - t * 0.5), -D * 0.5 + t), Vector2(e * (W * 0.5 - t * 0.5), D * 0.5 - t), -foot, 1.2, t)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return _root(B, parent, mats, "GuariCorral", rec, y, W * 0.5 + 0.3, D * 0.5 + 0.3)
+
+
+## a chuño floor (gu_chuno): the flagged ground the potatoes are trodden and frozen on, a low drystone kerb round it, the heaps on it
+static func chuno(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var W := float(rec.get("w", 12.0))
+	var D := float(rec.get("d", 8.0))
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := ground_span(ground, x, z, yaw, W * 0.5, D * 0.5)
+	var y := span.y + 0.12
+	var foot := y - span.x + 0.3
+	var B := _begin(into, rec, y, origin)
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, W, D, W - 0.2, D - 0.2, true, true, false, "flags")
+	for k in range(3):
+		B.cone("field", -W * 0.25 + k * W * 0.25, (k - 1) * 0.9, -0.05, 0.45, 0.9, 0.15, 9, true, false, false)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return _root(B, parent, mats, "GuariChuno", rec, y, W * 0.5 + 0.2, D * 0.5 + 0.2)
 
 
 # ------------------------------------------------------------------------------------------------------------ the qollqa

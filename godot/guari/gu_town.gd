@@ -47,7 +47,36 @@ func records() -> Array:
 		var L: Dictionary = L_v
 		out.append([str(L["kind"]), {"id": L["id"], "x": float(L["x"]), "z": float(L["z"]), "yaw": float(L["ry"]), "v": str(L["v"]),
 			"w": float(L["w"]), "d": float(L["d"])}])
+	# the hamlets (G6c, core/hamlet's records): each key to its builder
+	for h_v: Variant in (laid.get("hamlets", []) as Array):
+		var h: Dictionary = h_v
+		for r_v: Variant in (h.get("records", []) as Array):
+			var r: Dictionary = r_v
+			var kv: Array = HAMLET_KINDS.get(str(r["key"]), [])
+			if kv.is_empty():
+				continue
+			var yaw := float(r["ry"])
+			var rec := {"id": r["id"], "x": float(r["x"]), "z": float(r["z"]), "yaw": yaw}
+			rec.merge(kv[1] as Dictionary)
+			if str(kv[0]) == "hall":
+				# the hall's plinth reaches 3.6 m further in front for its porch: its record is the plinth's middle
+				rec["x"] = float(rec["x"]) - sin(yaw) * 1.8
+				rec["z"] = float(rec["z"]) - cos(yaw) * 1.8
+			out.append([str(kv[0]), rec])
 	return out
+
+
+## core/hamlet's keys (core/hamlet/ext/21-hamlet-guari.js) to the kit's builders and their fields
+const HAMLET_KINDS := {
+	"gu_cancha_small": ["cancha", {"v": "small"}], "gu_cancha_mid": ["cancha", {"v": "mid"}], "gu_cancha_lord": ["cancha", {"v": "lord"}],
+	"gu_shrine": ["shrine", {}], "gu_hall_small": ["hall", {"w": 12.0, "d": 7.0}], "gu_qollqa": ["qollqa", {}],
+	"gu_corral": ["corral", {"w": 14.0, "d": 10.0}], "gu_chuno": ["chuno", {"w": 12.0, "d": 8.0}],
+}
+
+
+## the roads out as earth strips as far as the drawn ground holds them (the near and mid rings, 9 km): beyond, the wide ring's
+## 160 m cells are too coarse for a strip to lie on (the records hold the whole road for the open world)
+const ROAD_DRAWN_M := 9000.0
 
 
 func build(town_root: Node3D, mats: Dictionary, ground: Callable) -> void:
@@ -97,6 +126,20 @@ func build_streets(town_root: Node3D, repo_root: String, ground_ref: RefCounted)
 	for i in range(n):
 		var z := -hz + (float(i) + 0.5) * (2.0 * hz / float(n))
 		ways.append({"id": "gu.plaza.%d" % i, "cls": "plaza", "w": 2.0 * hz / float(n) + 0.3, "pts": [[-hx, z], [hx, z]]})
+	# the roads out (G6c) to 9 km, a little higher off the ground (the mid ring's 32 m cells), and the hamlets' lanes
+	for r_v: Variant in (laid.get("roads_out", []) as Array):
+		var r: Dictionary = r_v
+		var pts: Array = []
+		for p_v: Variant in (r.get("pts", []) as Array):
+			var p: Array = p_v
+			if Vector2(float(p[0]), float(p[1])).length() > ROAD_DRAWN_M:
+				break
+			pts.append([float(p[0]), float(p[1])])
+		if pts.size() >= 2:
+			ways.append({"id": str(r["id"]), "cls": "avenue", "w": float(r.get("w", 6.0)), "pts": pts})
+	for h_v: Variant in (laid.get("hamlets", []) as Array):
+		for l_v: Variant in ((h_v as Dictionary).get("lanes", []) as Array):
+			ways.append({"id": "lane", "cls": "main", "w": float((l_v as Dictionary).get("w", 6.0)), "pts": (l_v as Dictionary)["pts"]})
 	lw["ways"] = ways
 	es.set("laid", lw)
 	es.call("build_streets", town_root)

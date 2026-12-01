@@ -390,6 +390,23 @@ func site_pois() -> Array:
 			var e4 := Vector2(float(hs["x"]), float(hs["z"])) + dn * 14.0 + Vector2(dn.y, -dn.x) * 7.0
 			tv.append({"label": "The spring-house at the foot of the northern blocks", "eye": Vector3(e4.x, y.call(e4.x, e4.y) + 2.6, e4.y), "target": Vector3(float(hs["x"]), float(hs["y"]) + 1.4, float(hs["z"]))})
 			tv.append({"label": "The spring's canal down the north road to the plaza", "eye": Vector3(float(bs["x"]) + 7.0, float(bs["y"]) + 3.2, float(bs["z"]) + 9.0), "target": Vector3(float(bs["x"]), float(bs["y"]) + 1.0, float(bs["z"]) - 40.0)})
+		# the country (G6c): a herders' hamlet from its road, and the south road leaving the town toward Qoripata
+		for h_v: Variant in (laid.get("hamlets", []) as Array):
+			var h: Dictionary = h_v
+			if h.has("site") and str(h.get("focus", "")) == "ranch":
+				var hs2 := Vector2(float(h["site"]["x"]), float(h["site"]["z"]))
+				var lk := Vector2(float(h["link"]["x"]), float(h["link"]["z"]))
+				var e5 := hs2 + (lk - hs2).normalized() * 70.0 + (lk - hs2).normalized().orthogonal() * 25.0
+				tv.append({"label": "A herders' hamlet by its bofedal", "eye": Vector3(e5.x, y.call(e5.x, e5.y) + 9.0, e5.y), "target": Vector3(hs2.x, y.call(hs2.x, hs2.y) + 2.0, hs2.y)})
+				break
+		for r_v: Variant in (laid.get("roads_out", []) as Array):
+			var r: Dictionary = r_v
+			if str(r.get("to", "")) == "Qoripata" and (r.get("pts", []) as Array).size() > 30:
+				var rp: Array = r["pts"]
+				var a6 := Vector2(float(rp[3][0]), float(rp[3][1]))
+				var b6 := Vector2(float(rp[30][0]), float(rp[30][1]))
+				tv.append({"label": "The south road leaving for Qoripata", "eye": Vector3(a6.x, y.call(a6.x, a6.y) + 6.0, a6.y), "target": Vector3(b6.x, y.call(b6.x, b6.y), b6.y)})
+				break
 		var ters: Array = laid.get("terraces", [])
 		if not ters.is_empty():
 			var t: Dictionary = ters[0]

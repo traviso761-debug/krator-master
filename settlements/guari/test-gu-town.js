@@ -19,6 +19,7 @@ const inPoly=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){cons
   if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/((b[1]-a[1])||1e-9)+a[0])c=!c;}return c;};
 const segD=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1e-9,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l2));return hyp(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);};
 const pieces=X.lots.concat(X.fixed,X.extras);
+const hypot2=(p,q)=>q?hyp(p[0]-q.x,p[1]-q.z):1e9;
 
 // 1. nothing crosses: the compounds, the huaca, the halls, the tollhouse
 {const cr=crossings(pieces);
@@ -93,6 +94,22 @@ const pieces=X.lots.concat(X.fixed,X.extras);
  const br=X.canals.filter(c=>c.bridge).length;
  T.ok('the spring ('+(sp?(sp.y-L.ground(0,0)).toFixed(1):'?')+' m over the plaza) feeds the basin on the plaza by its canal, '+br+' bridges where the streets meet the road',fed(W)&&br>=3);
  T.neg('a basin set above its spring is caught',fed,W&&Object.assign({},W,{basin:Object.assign({},W.basin,{level:W.basin.level+60})}),W);}
+// 14. the roads out (G6c, core/world's ROADS): every road routed from its end at the town's edge, never steeper than its 10 %;
+// the south road reaches Qoripata, the others run to the bake's edge on the line to their towns
+const C=L.country(X);
+{const bad=rs=>rs.filter(r=>r.error||!r.pts||r.pts.length<10||r.maxGrade>0.101||hypot2(r.pts[0],X.roads.find(q=>q.id===r.from))>1||
+   (r.reaches?hyp(r.pts[r.pts.length-1][0]-4000,r.pts[r.pts.length-1][1]-16000)>400:hyp(r.pts[r.pts.length-1][0],r.pts[r.pts.length-1][1])<30000));
+ T.ok('the four roads out are routed at 10 % at most ('+C.roads.map(r=>r.to+' '+(r.length_m/1000).toFixed(1)+' km').join(', ')+'), the south road reaching Qoripata',
+  C.roads.length===4&&bad(C.roads).length===0&&C.roads.some(r=>r.reaches),bad(C.roads).map(r=>r.id+(r.error?' '+r.error:'')).join(', '));
+ T.neg('a road that stops 5 km out is caught',rs=>bad(rs).length===0,C.roads.map((r,i)=>i===0?Object.assign({},r,{pts:r.pts.filter(p=>hyp(p[0],p[1])<5000)}):r),C.roads);}
+// 15. the hamlets (core/hamlet, the Guari's row): four, 1.5 km apart, nothing of one crossing another or a road out
+{const ok4=hs=>hs.filter(h=>!h.error).length===4&&hs.every(h=>h.error||hs.every(g=>g===h||g.error||hyp(g.site.x-h.site.x,g.site.z-h.site.z)>=1500));
+ const recs=hs=>[].concat(...hs.filter(h=>!h.error).map(h=>h.records));
+ const onRoad=rs=>rs.filter(r=>C.roads.some(R=>R.pts&&R.pts.some((p,i)=>i>0&&segD([r.x,r.z],R.pts[i-1],p)<Math.min(r.w,r.d)/2+3)));
+ const cr=crossings(recs(C.hamlets));
+ T.ok('four hamlets ('+C.hamlets.map(h=>h.focus+' '+(h.people||0)).join(', ')+'; '+C.census.people+' people), 1.5 km apart, none crossing another or a road',
+  ok4(C.hamlets)&&cr.length===0&&onRoad(recs(C.hamlets)).length===0,cr.slice(0,3).map(p=>p.join(' x ')).concat(onRoad(recs(C.hamlets)).slice(0,3).map(r=>r.id+' on a road')).join(', '));
+ T.neg('two hamlets laid on one site are caught',ok4,C.hamlets.map((h,i)=>i===1&&!h.error?Object.assign({},h,{site:Object.assign({},C.hamlets[0].site)}):h),C.hamlets);}
 // 8. the same town twice (core/rand: the plan is a function of its seed)
 {const Y=L.make(),key=t=>JSON.stringify(t.lots.map(r=>[r.id,r.key,Math.round(r.x*100),Math.round(r.z*100)]));
  T.ok('the same seed lays the same town',key(X)===key(Y));

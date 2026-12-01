@@ -600,6 +600,23 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 	stats["lakes"] = int(stats.get("lakes", 0)) + 1
 
 
+## a ring's heights for its collision, its samples more than two of its cells inside the finer ring's square (inner_half) sunk 60 m
+func _sunk(a: PackedFloat32Array, n: int, cell: float, half: float, inner_half: float) -> PackedFloat32Array:
+	var out := a.duplicate()
+	var lim := inner_half - 2.0 * cell
+	if lim <= 0.0:
+		return out
+	for j in range(n):
+		var z := -half + j * cell
+		if absf(z) >= lim:
+			continue
+		for i in range(n):
+			var x := -half + i * cell
+			if absf(x) < lim:
+				out[j * n + i] = a[j * n + i] - 60.0
+	return out
+
+
 func _heightmap_body(parent: Node3D, name: String, a: PackedFloat32Array, n: int, cell: float) -> void:
 	var body := StaticBody3D.new()
 	body.name = name
@@ -682,11 +699,14 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	near_body.name = "GroundCollision"
 	terrain_root.add_child(near_body)
 	_heightmap_body(near_body, "NearHeightMap", near, n_near, c_near)
-	_heightmap_body(near_body, "MidHeightMap", mid, n_mid, c_mid)
-	# the mid map sits under the near one where both cover: lower it a hand so the near map is the one walked on
+	# a coarser map under a finer one: its coarse cells span the finer ground's hummocks, so lowered by only a hand it still stands
+	# over the ground where the ground dips (a ceiling the walker cannot leave: Guari's hamlets 6 km out, G6c). So its samples
+	# well inside the finer map's square sink 60 m; its band at the finer map's edge stays (a hand under, as before), so the two
+	# meet where the finer one ends
+	_heightmap_body(near_body, "MidHeightMap", _sunk(mid, n_mid, c_mid, h_mid, h_near), n_mid, c_mid)
 	(near_body.get_node("MidHeightMap") as Node3D).position.y = -0.35
 	if not wide.is_empty():
-		_heightmap_body(near_body, "WideHeightMap", wide, n_wide, c_wide)
+		_heightmap_body(near_body, "WideHeightMap", _sunk(wide, n_wide, c_wide, h_wide, h_mid), n_wide, c_wide)
 		(near_body.get_node("WideHeightMap") as Node3D).position.y = -0.7
 	for L_v: Variant in lakes:
 		_lake(water_root, L_v as Dictionary)

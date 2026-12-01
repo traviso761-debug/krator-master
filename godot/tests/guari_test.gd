@@ -75,6 +75,23 @@ func _physics_process(_dt: float) -> bool:
 	elif _phase == 5:
 		_step_walk()
 		if _walk_done:
+			var hw := _hamlet_walk()
+			if hw.is_empty():
+				ok("a hamlet to walk into", false, "none in the laid records")
+				_phase = 10
+			else:
+				_walk_done = false
+				_walk_frames = 0
+				_walk_best = INF
+				_walk_since = 0
+				_walk_tight = 9999
+				_walk_top = -INF
+				_walk_name = "the walker leaves the road and walks into a hamlet by its lane, to its green"
+				_start_walk(hw)
+				_phase = 6
+	elif _phase == 6:
+		_step_walk()
+		if _walk_done:
 			_phase = 10
 	elif _phase == 10:
 		var bof: Vector3 = scene.call("bofedal_near", 500.0)
@@ -352,6 +369,19 @@ func _bridge_walk() -> Array:
 	return []
 
 
+## a walk into the first hamlet: from its point on the road along its spur lane to its green (G6c)
+func _hamlet_walk() -> Array:
+	var laid: Dictionary = (scene.get("town") as RefCounted).get("laid")
+	for h_v: Variant in (laid.get("hamlets", []) as Array):
+		var h: Dictionary = h_v
+		if h.has("site") and h.has("link"):
+			var a := Vector2(float(h["link"]["x"]), float(h["link"]["z"]))
+			var b := Vector2(float(h["site"]["x"]), float(h["site"]["z"]))
+			_walk_len = a.distance_to(b)
+			return [a, a.lerp(b, 0.33), a.lerp(b, 0.66), b]
+	return []
+
+
 ## the town (G6a): every laid piece drawn, in chunks; volumetric shapes only
 func _check_town() -> void:
 	var m: Dictionary = scene.get("metrics")
@@ -363,6 +393,8 @@ func _check_town() -> void:
 		want += (laid.get(key, []) as Array).size()
 	if laid.get("spring") is Dictionary:
 		want += 2
+	for h_v: Variant in (laid.get("hamlets", []) as Array):
+		want += ((h_v as Dictionary).get("records", []) as Array).size()
 	ok("the town is laid and drawn: %d of %d pieces (%d compounds, %d people) in %d chunks, %d triangles, in %d ms (materials %d ms)" % [int(st.get("pieces", 0)), want,
 		(laid.get("lots", []) as Array).size(), int((laid.get("census", {}) as Dictionary).get("people", 0)), int(st.get("chunks", 0)), int(st.get("tris", 0)), int(st.get("ms", -1)), int(m.get("town_mats_ms", -1))],
 		bool(m.get("town_loaded", false)) and want > 700 and int(st.get("pieces", 0)) == want)

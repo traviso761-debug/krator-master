@@ -19,7 +19,8 @@ are the garment session's (G3); the people G4; the clips G5; the life G7.
 | Water | `shaders/water_still.gdshader` (core/water's still water) | the canals and the plaza's basin, gravity-fed from the streams above the basin |
 | In-world writing | `krator/kscript_plaques.gd` | khipu panels in the Qori script; no English anywhere |
 | The flora off the town | `guari/gu_puna.gd` (Esper's desert exclusion), `guari/gu_sampler.gd` | the laid zone, the plots and the extras marked; the sward reads `keep_outs` |
-| Hamlets, camps (later) | `core/hamlet`, `core/camp` | G6c |
+| The roads out | `core/world` (`ROADS`, 42-world-roads.js) | `src/42-gu-country.js`, in node on a `WORLD` made of the baked ground (`gu-load.js`) |
+| Hamlets (camps later) | `core/hamlet` (`KHAMLET.village`; the Guari's row `core/hamlet/ext/21-hamlet-guari.js`), `core/camp` | **G6c** | the roads out and the hamlets | **done (2026-12-01)**: four roads routed on the land by core/world's `ROADS` (a 6 m llama road held to 10 %): south to Qoripata (22 km, it reaches the town), north to Kallpamarca, east to Chakipunku, west and north to Tiguantin Viejo (43-45 km, to the bake's edge on the line to their towns); drawn as earth to 9 km (the near and mid rings; beyond, the wide ring's 160 m cells are too coarse for a strip, and the records keep the whole road for the open world). Four hamlets on core/hamlet with the Guari's row (compounds, a wayside shrine, the headman's hall, storehouses, llama corrals, chuño floors): three herders' by bofedales on the north, west and east roads, one chuño hamlet on the south road, 1.5 km apart, 404 people, each joined to its road by a lane. `test-gu-town.js` 30/30; `guari_test.gd` 41/41 (a walk from the road into a hamlet). Fixed on the way: the ground module's coarser collision maps stood over the finer ground where it dips (a ceiling 6 km out); their samples inside the finer map now sink (`esper/es_ground.gd` `_sunk`) |
 
 ## 2. The site
 
