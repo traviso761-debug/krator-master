@@ -25,7 +25,8 @@ var NWBAY_GEO={anchor:[757,749],frame:'page metres = (5.1 px - anchor) x 2000',s
   {id:'res:sulfur:484:417',kind:'sulfur',grade:'low',x:-1162.2,z:-2503.2},
   {id:'res:sulfur:484:418',kind:'sulfur',grade:'low',x:-817.4,z:-1301.6},
   {id:'res:marble:323:278',kind:'marble',grade:'medium',x:1320.4,z:-1729.1},
-  {id:'res:marble:323:279',kind:'marble',grade:'medium',x:-223,z:-22.8}],
+  {id:'res:marble:323:279',kind:'marble',grade:'medium',x:-223,z:-22.8},
+  {id:'res:peat:323:279',kind:'peat',grade:'low',x:1487.8,z:17.5}],   /* the field's re-bake on scale model edit 43 (363c3f615, 2026-12-01) */
  // the drawing's own sizes (the look, for the owner's eye): the band's reach out from the volcanic margin (m, as the margin's falloff in the
  // tongue's own field) and an outcrop's radius at a marble node
  band:{lavaEdge:[.0,.1,.45],outcrop:46},
