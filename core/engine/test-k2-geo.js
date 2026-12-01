@@ -148,4 +148,21 @@ function errLoop(src){
 const coreSrc = fs.readFileSync(path.join(__dirname, '10-core.js'), 'utf8');
 T.neg('a shader error is forwarded to a bundle\'s reportErr once, and logged twice (its own line and the bundle\'s; a plain error once), not looped',
   R => R.pushed === 1 && R.logged === 3, errLoop(coreSrc.replace('if(!inErr){', 'if(true){')), errLoop(coreSrc));
+/* 8. 37-wk-rec.js: a building's boxes are its walls to a walker, a hero-bevelled one too (Stage 8, 2026-12-01: bevelBox draws its own
+   sized geometry, not the unit BoxGeometry, and Blakhed's Fellgang stone walls stopped no one from 2026-11-23) */
+function wkRec(src){ const c = { THREE, Math, console, Float32Array, Uint16Array, Uint32Array, isFinite }; vm.createContext(c);
+  vm.runInContext('const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2,PI=Math.PI;' +
+    'const ERRS=[];function reportErr(m){ERRS.push(m);}const SV_CLOTH={},SV_CUT={tentCloth:1};' +
+    'const MAT={stone:new THREE.MeshStandardMaterial()},TILE={};function hc(h){return new THREE.Color(h);}function terrainH(){return 0;}' +
+    'let PLACE_DRY=false,CURREC={cls:"building"},CURKEY="k";const ADDED=[];const KWALK={};' +
+    'const KWALKBOX={add(W,e){const s=new THREE.Vector3();new THREE.Matrix4().fromArray(e).decompose(new THREE.Vector3(),new THREE.Quaternion(),s);ADDED.push([s.x,s.y,s.z]);}};', c);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '30-geo.js'), 'utf8'), c, { filename: '30-geo.js' });
+  vm.runInContext(src, c, { filename: '37-wk-rec.js' });
+  vm.runInContext('BEVEL_KEYS.stone=.03;GB={};GTARGET=GB;resetCM();SLABS=[];PLOT_Y=null;box("stone",0,1,0,4,2.4,.5,0xffffff);', c);
+  return vm.runInContext('ADDED', c); }
+const wkSrc = fs.readFileSync(path.join(__dirname, '37-wk-rec.js'), 'utf8');
+const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+T.neg('a bevelled wall (BEVEL_KEYS) is recorded on core/walk as its 4 x 2.4 x 0.5 m box',
+  R => R.length === 1 && near(R[0], [4, 2.4, .5]),
+  wkRec(wkSrc.replace("if(typeof bevelBox==='function')", 'if(false)').replace("(geo.type!=='BoxGeometry'&&!_wkBox)", "geo.type!=='BoxGeometry'")), wkRec(wkSrc));
 T.done();

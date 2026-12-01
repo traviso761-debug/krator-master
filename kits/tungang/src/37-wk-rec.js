@@ -8,10 +8,17 @@
 const _wkM=new THREE.Matrix4(),_wkV=new THREE.Vector3(),_wkF=new THREE.Vector3();
 let WK_HOST=0;   /* a host's dry draw that asks for the walk (TG.gz.draw o.walk: Laitwal's wall): its boxes recorded as on the sheet */
 let WKOFF=0;   /* set while a helper draws solid masses it registers itself (ieSteps: a step is a block from the ground, but a walker stands on it) */
+/* a hero-bevelled box (30-geo.js bevelBox, BEVEL_KEYS.stone since 2026-11-23) is drawn as its own sized geometry, not the unit
+   BoxGeometry, so the Fellgang walls were no wall to a walker (Blakhed's ix-fellgang "wall stops false", Stage 8, 2026-12-01):
+   its size is noted while it is drawn and recorded as the box it is (core/engine/37-wk-rec.js, the same) */
+let _wkBox=null;const _wkS=new THREE.Matrix4();
+if(typeof bevelBox==='function'){const _wkBevel0=bevelBox;
+ bevelBox=function(mk,x,y,z,w,h,d){_wkBox=[w,h,d];try{return _wkBevel0.apply(this,arguments);}finally{_wkBox=null;}};}
 const _wkEmit0=emit;
 emit=function(mk,geo,lm,col,uvm){_wkEmit0(mk,geo,lm,col,uvm);
- if(WKOFF||(PLACE_DRY&&!WK_HOST)||!lm||geo.type!=='BoxGeometry'||typeof KWALK==='undefined'||!CURREC||CURREC.cls!=='building')return;
- _wkM.copy(CM).multiply(lm);KWALKBOX.add(KWALK,_wkM.elements,{tag:'box:'+CURKEY});};
+ if(WKOFF||(PLACE_DRY&&!WK_HOST)||!lm||(geo.type!=='BoxGeometry'&&!_wkBox)||typeof KWALK==='undefined'||!CURREC||CURREC.cls!=='building')return;
+ _wkM.copy(CM).multiply(lm);if(geo.type!=='BoxGeometry')_wkM.multiply(_wkS.makeScale(_wkBox[0],_wkBox[1],_wkBox[2]));
+ KWALKBOX.add(KWALK,_wkM.elements,{tag:'box:'+CURKEY});};
 /* a rectangle cx,cz (w across, d deep) at local height y, as a floor in the current frame */
 function wkPad(cx,cz,w,d,y){
  if((PLACE_DRY&&!WK_HOST)||typeof KWALK==='undefined'||!CURREC||CURREC.cls!=='building')return;
