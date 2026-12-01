@@ -127,7 +127,7 @@ function vnWedgeGeo(tx,tz){const p=[],uv=[],idx=[];const c=[[-.5,0,-.5],[.5,0,-.
 // an open SKIRT: the four sloping faces of a hip from a 1 x 1 base (y 0) to a tx x tz opening (y 1), both sides, no
 // top and no soffit — the lower tier of a two-tier roof, so the clerestory between the tiers shows from below
 function vnSkirtGeo(tx,tz){const p=[],uv=[],idx=[];const c=[[-.5,0,-.5],[.5,0,-.5],[.5,0,.5],[-.5,0,.5],[-tx/2,1,-tz/2],[tx/2,1,-tz/2],[tx/2,1,tz/2],[-tx/2,1,tz/2]];
- for(const f of[[3,2,6,7],[2,1,5,6],[1,0,4,5],[0,3,7,4]])for(const q of[f,[f[1],f[0],f[3],f[2]]]){const b=p.length/3;q.forEach((vi,i)=>{p.push(...c[vi]);uv.push(i===1||i===2?1:0,i>=2?1:0);});idx.push(b,b+1,b+2,b,b+2,b+3);}
+ for(const q of[[3,2,6,7],[2,1,5,6],[1,0,4,5],[0,3,7,4]]){const b=p.length/3;q.forEach((vi,i)=>{p.push(...c[vi]);uv.push(i===1||i===2?1:0,i>=2?1:0);});idx.push(b,b+1,b+2,b,b+2,b+3);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
 const VBOX=new THREE.BoxGeometry(1,1,1);
 const VPOST=new THREE.CylinderGeometry(1,1,1,8).translate(0,.5,0);           // base at y=0
