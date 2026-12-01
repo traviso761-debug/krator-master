@@ -180,7 +180,7 @@
     "biomes/nhighlands/tex/pack.json": "f62cea8d117ef8fddfc804fe0286ee3abf05723c13f64a193258f77c43606d50",
     "biomes/nsemiarid/KNOWN_ISSUES.md": "607ccad41fe41ac84c6280a262ffe0a9e0e4c238afa852e2646165219c4eb02c",
     "biomes/nsemiarid/PORT.md": "becc67cd6683965969704e5d54728f55fa507388999a30435601ef5c6251bb5d",
-    "biomes/nsemiarid/build.py": "c5fc67dfabad81d16d186380be2fc4e0580602260670dd76c060e6128629221c",
+    "biomes/nsemiarid/build.py": "ec4ebabb40259f1ca98d313636015b5bfdcf8cc000d532d656c94bf837aaa2c1",
     "biomes/nsemiarid/page-packs.json": "597ade8974458402be6397d611e97179f1c051bb82e504a3a8aba9342e27790d",
     "biomes/nsemiarid/src/00-head.html": "bbcd8a810a84dcb11b165552181c6a1cf5a078f6c2cd6c48d54ce957c22a5a88",
     "biomes/nsemiarid/src/45-host-scene.js": "29dd8ca0268ebdfa3154a333a983807ce42ea69da8df344405a205e74925466f",
@@ -325,10 +325,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "154e4d387783f2e5b21922afca52c1b11edf2bf600c56323376068b490827744"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "8f847bc5a96858d6b0a5d390801cc6339c68e4abc419e8a53f1d08a25325bdaf"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "154e4d387783f2e5b21922afca52c1b11edf2bf600c56323376068b490827744"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "8f847bc5a96858d6b0a5d390801cc6339c68e4abc419e8a53f1d08a25325bdaf"
    }
   }
  }

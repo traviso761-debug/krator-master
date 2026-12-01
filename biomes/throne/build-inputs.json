@@ -1194,7 +1194,7 @@
     "biomes/ringisles/tex/strap.albedo.webp": "40ea9e0286db237f70225f8b79485dfeb63fbddfd4a76f7b5ed97bf21739f0e8",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
     "biomes/throne/src/50-biome-throne-species.js": "0c812d66b85eae265504ce3f3f69f44fb48f01bcd5359a086fb322a31b8a77cb",
@@ -1355,13 +1355,13 @@
    "listed_by": "code",
    "outputs": {
     "biomes/throne/dist/throne-isle.html": "ed7f3574826eeed78da4e05934bb11ad52afa8face07310109067609ee539179",
-    "biomes/throne/dist/throne-isle.tex.ringisles.js": "c3fd77f87daf9dc790e43fdac901f0937af671b17ceaf7a08644aeac0915bb27",
-    "biomes/throne/dist/throne-isle.tex.throne.js": "27a2f4df7552af416ce72a89c4a608ac403c477e9ab60437f24297ac51b44237"
+    "biomes/throne/dist/throne-isle.tex.ringisles.js": "8d460232a82cd131ef83bb3ba45ca2a1e08b40156e3bd8ab9788f3c7e46c5798",
+    "biomes/throne/dist/throne-isle.tex.throne.js": "bcea5fbbff92a75ce71af4c916dbcd9358550915d71e1a7fe25139f4980e789d"
    },
    "outputs_raw": {
     "biomes/throne/dist/throne-isle.html": "ed7f3574826eeed78da4e05934bb11ad52afa8face07310109067609ee539179",
-    "biomes/throne/dist/throne-isle.tex.ringisles.js": "c3fd77f87daf9dc790e43fdac901f0937af671b17ceaf7a08644aeac0915bb27",
-    "biomes/throne/dist/throne-isle.tex.throne.js": "27a2f4df7552af416ce72a89c4a608ac403c477e9ab60437f24297ac51b44237"
+    "biomes/throne/dist/throne-isle.tex.ringisles.js": "8d460232a82cd131ef83bb3ba45ca2a1e08b40156e3bd8ab9788f3c7e46c5798",
+    "biomes/throne/dist/throne-isle.tex.throne.js": "bcea5fbbff92a75ce71af4c916dbcd9358550915d71e1a7fe25139f4980e789d"
    }
   },
   "build.py --station kipuka": {

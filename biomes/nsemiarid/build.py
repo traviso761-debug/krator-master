@@ -182,25 +182,11 @@ def build(OUT='nsemiarid.html',overlay=None,station=None):
         """GENERATED fragment: the library textures materials.json names, as data URLs (KMAT.pack). It reads the committed
         tex/ files only, never the library or an image encoder, so the build stays deterministic (Girder's, the same).
         exclude: families left out (another station's own; a kin kit's families this page does not keep)."""
-        import base64, json
-        pj=os.path.join(TEX_DIR,'pack.json')
-        if not os.path.isfile(pj): return "/* no tex/pack.json: the kit runs on its procedural textures */\nKMAT.pack(%s, {});\n"%json.dumps(KEY)
-        pack=json.load(open(pj,encoding='utf-8'));out=[]
         sys.path.insert(0,os.path.join(ROOT,'tools','textures'))
-        import matlib_pack as _mp   # page-packs.json (page_pack.py record-drawn): what this page draws, the rest left out
-        exclude=set(exclude)|set(_mp.page_exclude(os.path.dirname(TEX_DIR),KEY))
-        for fam in sorted(pack['families']):
-            if fam in exclude: continue
-            e=pack['families'][fam]
-            f={'lib':e['lib'],'scale':e['scale'],'metal':e['metal'],'normalScale':e['normalScale'],'specular':e.get('specular',.5),
-               'breakup':e.get('breakup'),'tint':e['tint']['keep'],'mean':e['tint']['mean'] if e['tint']['mean'] is not None else e['tint'].get('sourceMean')}
-            if e.get('cell'): f['cell']=e['cell']   # one cell of a card sheet: the page shows that cell only (libCard; 2026-10-23: it was dropped, and every card showed its whole sheet)
-            for k,name in sorted(e['files'].items()):
-                f[k]='data:image/webp;base64,'+base64.b64encode(open(os.path.join(TEX_DIR,name),'rb').read()).decode()
-            out.append(' %s: %s'%(json.dumps(fam),json.dumps(f,sort_keys=True)))
-        return ('/* ============================== LIBRARY PACK (generated) ==============================\n'
-                '   build.py writes this from tex/ (tools/textures/pack.py from materials.json). Do not edit. */\n'
-                "KMAT.pack(%s, {\n"%json.dumps(KEY) + ',\n'.join(out) + '\n});\n')
+        import matlib_pack as _mp   # page-packs.json (page_pack.py record-drawn): what this page draws, the rest left out (fragment applies it)
+        # the shared writer (Stage 8, 2026-12-01): this one dropped plants, anchor, base, stems, rise and sheet, so core/biome's card
+        # guard could not judge the kin kits' cards (nhighlands' needle and maple on the high country's page)
+        return _mp.fragment(os.path.dirname(TEX_DIR),KEY,exclude=tuple(sorted(set(exclude))),own=True)
     # named -host- (the FORBID scan skips it: base64 may spell a forbidden word) and numbered 44: the host stage (45) reads it
     VIRTUAL={'44-host-matlib-pack.js':matlib_pack(exclude=(station_families()-set(SJ.get('families',[])))|set(SJ.get('packSkip',[]))),   # a station's own families on its page only; "packSkip" its own it no longer draws
              khost.EDITS_JS:khost.edits_js(overlay['here'] if overlay else HERE,os.path.basename(overlay['here']) if overlay else 'nsemiarid')}   # the host's edit layer (core/host FULL)

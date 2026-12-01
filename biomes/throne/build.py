@@ -185,28 +185,14 @@ def matlib_pack(pname='throne',tex_dir=None,keep=None):
     tex/ files only, never the library or an image encoder, so the build stays deterministic (Girder's, the same).
     pname/tex_dir: another kit's pack (a station's 'packs'), the same way. Unless --inline-packs, the maps go into SIDE
     (the sidecar) and the fragment is the loader that reads them back."""
-    import base64, json
+    import json
     tex_dir=tex_dir or TEX_DIR
-    pj=os.path.join(tex_dir,'pack.json')
-    if not os.path.isfile(pj): return "/* no tex/pack.json: the kit runs on its procedural textures */\nKMAT.pack('%s', {});\n"%pname
-    pack=json.load(open(pj,encoding='utf-8'));out=[]
-    drop=set(_mp.page_exclude(os.path.dirname(tex_dir),pname))   # page-packs.json: what this station's page draws (page_pack.py record-drawn); its sidecars then go by the page's name
-    for fam in sorted(pack['families']):
-        if keep is not None and fam not in keep: continue   # a station's pack cut to the maps it draws ('packs': {name: {dir, keep}})
-        if fam in drop: continue
-        e=pack['families'][fam]
-        f={'lib':e['lib'],'scale':e['scale'],'metal':e['metal'],'normalScale':e['normalScale'],'specular':e.get('specular',.5),
-           'breakup':e.get('breakup'),'tint':e['tint']['keep'],'mean':e['tint']['mean'] if e['tint']['mean'] is not None else e['tint'].get('sourceMean')}
-        if e.get('cell'): f['cell']=e['cell']   # one cell of a card sheet (TODO.md, "The inline pack writers that drop cell"; nsemiarid's line): no slot here has one yet, the sheets are cut by hand (50's sheet())
-        for k,name in sorted(e['files'].items()):
-            f[k]='data:image/webp;base64,'+base64.b64encode(open(os.path.join(tex_dir,name),'rb').read()).decode()
-        out.append(' %s: %s'%(json.dumps(fam),json.dumps(f,sort_keys=True)))
-    if not INLINE:
-        SIDE[pname]='{\n'+',\n'.join(out)+'\n}'
-        return _mp.loader(pname)
-    return ('/* ============================== LIBRARY PACK (generated) ==============================\n'
-            '   build.py writes this from tex/ (tools/textures/pack.py from materials.json). Do not edit. */\n'
-            "KMAT.pack('"+pname+"', {\n" + ',\n'.join(out) + '\n});\n')
+    pj=os.path.join(tex_dir,'pack.json');excl=()
+    if keep is not None and os.path.isfile(pj):   # a station's pack cut to the maps it draws ('packs': {name: {dir, keep}})
+        excl=tuple(f for f in sorted(json.load(open(pj,encoding='utf-8')).get('families',{})) if f not in keep)
+    # the shared writer (Stage 8, 2026-12-01), which also applies page-packs.json (page_pack.py record-drawn): this one dropped
+    # plants, anchor, base, stems, rise and sheet, so core/biome's card guard could not judge the isle's ringisles pandanus (strap)
+    return _mp.fragment(os.path.dirname(tex_dir),pname,excl,None if INLINE else SIDE,own=True)
 # named -host- (the FORBID scan skips it: base64 may spell a forbidden word) and numbered 44: the host stage (45) reads it
 VIRTUAL={'44-host-matlib-pack.js':matlib_pack()}
 # a station's other kits' packs (station.json 'packs': {pack name: that kit's folder, from this one}), inlined the same way
