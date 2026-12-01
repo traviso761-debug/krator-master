@@ -1,6 +1,6 @@
 {
  "00-head.html": "541f92d473da",
- "05-palette.js": "9d6ac1c7355c",
+ "05-palette.js": "2a4065156e02",
  "06-core-khook.js": "8160223d67f1",
  "06b-core-kcolor.js": "839444135298",
  "08-core-rand.js": "a9295b304d6b",
@@ -37,7 +37,7 @@
  "50-core-water-draw.js": "b08082ef203d",
  "50-structure.js": "c7312b98d310",
  "51-core-water-kinds.js": "5ef38eadf8f0",
- "51-furniture-bundle.js": "4dcbf17adfdd",
+ "51-furniture-bundle.js": "19f0f949403e",
  "52-core-furnish-draw.js": "1baf4b1363ee",
  "52-core-tags-vocab.js": "e90b26a897fd",
  "53-core-furnish-host.js": "9ed629d45803",
