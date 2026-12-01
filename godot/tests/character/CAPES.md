@@ -42,7 +42,7 @@ are untouched; off, the cape is the skinned board it was.
 - `KCharFigure.cape_sim` (on), `cape_wind` (the world's wind); only a figure stepped in full with `cloth` on (the hero
   tier) runs it. A crowd figure near enough for its near pose takes the distance tier, below.
 
-`cape_test.gd` (headless, 7/7): the sheet is made; standing it hangs by its animated place; run at 4.6 m/s the hem trails
+`cape_test.gd` (headless, 10/10 with the distance tier's three): the sheet is made; standing it hangs by its animated place; run at 4.6 m/s the hem trails
 0.22 m; nothing goes in past the backstop (4.0 mm); stopped it settles; off, the shader is not handed it. About 0.8 ms a
 step headless, 2.3 ms in the windowed run. `cape_shots.gd` shoots a script of moves (stand, walk, run, stop, turn, run).
 

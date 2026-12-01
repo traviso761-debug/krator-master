@@ -84,6 +84,8 @@ func _process(dt: float) -> bool:
 			root.add_child(full)
 			full.load_body("res://data/characters", String((fig0.get("record") as Dictionary).get("body", "mpfb_female")))
 			full.apply((fig0.get("record") as Dictionary).duplicate(true))
+			if (fig0.get("record") as Dictionary).get("hold") is Dictionary:
+				full.hold((fig0.get("record") as Dictionary)["hold"])       # its weapon (and the weapon's tassel) in hand
 	if f < 30:
 		t = 0.0
 	else:
