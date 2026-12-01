@@ -27,6 +27,15 @@ const UNREST_PLAZA := "sw_forecourt_plaza" # where the town stands to be heard
 const UNREST_CROWD_SHARE: Array = [0, 0, 12, 22, 30]   # of a hundred, by stage: who stands before the Priory at dusk
 const UNREST_STRIKE_SHARE := 15            # of a hundred workers, at strike: whose hands are down
 const UNREST_DOLE_T := 0.6                 # the Priory's dole, talents a working hand, when its treasury can bear it
+const PLAYER_STIR := 1.6                   # the player's talk against the Priory: this much pressure a day were the whole town to have it fresh
+const PLAYER_CALM := 0.8                   # the player's talk for it: this much goodwill, the same way
+const PLAYER_STIR_DISP := 40.0             # how a citizen must be disposed to the player to listen to each
+const PLAYER_CALM_DISP := 50.0
+const PLAYER_FAVOUR_DISP := 65.0
+const PLAYER_FAVOUR := 0.12                # each of the Priory's hands looking away takes this much of its push back
+const PLAYER_FAVOUR_MAX := 0.6
+const PLAYER_FAVOUR_DAYS := 2.0
+const PLAYER_DENIED_AT := 0.12             # the share of the town that has the player's talk when the Priory denies it
 const NEWS_EVERY_MIN := 10.0               # townsfolk in company pass news on this often
 const NEWS_STAPLES: Array = ["rice", "flatbread", "salt", "charcoal_fuel", "spiced_chai", "palm_paper"]
 const NEWS_ABOUT: Array = ["raja", "day_keepers", "jimjam", "iron_republic", "frontier", "iziz", "historians", "skywatch"]
@@ -321,6 +330,9 @@ var unrest: KUnrest = null                 # the town's temper: how far up the b
 var unrest_enabled: bool = true
 var _unrest_stage_i: int = 0
 var _unrest_tone: float = 0.0              # the town's regard for the Raja, as last reckoned
+var _unrest_calm: float = 0.0              # the goodwill the player's talk for the Priory has made
+var _unrest_favours: Dictionary = {}       # citizen idx -> the minute that hand of the Priory stops looking away
+var _unrest_hinder_set: float = 0.0        # what unrest_player_hinder set (a deed, not a favour)
 var prices_enabled: bool = true            # a good's price moves with the town's stock of it
 var _price_ref: Dictionary = {}            # good -> the stock of it the town has lately been used to
 var _price_fac: Dictionary = {}            # good -> its price now, as a multiple of the usual
@@ -4151,6 +4163,9 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 	_price_fac.clear()
 	unrest = null
 	_unrest_stage_i = 0
+	_unrest_calm = 0.0
+	_unrest_favours.clear()
+	_unrest_hinder_set = 0.0
 	for cv_n: Dictionary in caravans:
 		cv_n.erase("news_day")
 
@@ -8161,6 +8176,8 @@ func _news_label(holder: String) -> String:
 		return "the notice at %s" % (str((places[pid] as Dictionary)["name"]) if places.has(pid) else "the gate")
 	if holder.begins_with("helio:"):
 		return "the heliograph"
+	if holder == "player":
+		return "the stranger"
 	return ""
 
 
@@ -8552,7 +8569,8 @@ func _tick_unrest(hrs: float, hour_i: int) -> void:
 			holders.append("c:%d" % ci)
 		_unrest_tone = news.standing(holders, "raja", sim_minute)
 	unrest.press("decrees", 1.2 * (-_unrest_tone - 0.05) if _unrest_tone < -0.05 else 0.0, "the Raja's hard decrees", "crackdown", "world", "raja")
-	unrest.goodwill = clampf(_unrest_tone, 0.0, 0.5)
+	_unrest_player_from_talk(hour_i)
+	unrest.goodwill = clampf(maxf(_unrest_tone, 0.0) * 1.0, 0.0, 0.5) + _unrest_calm
 	# hard days
 	var mean_h: float = float(metrics.get("mean_happiness", 60.0))
 	unrest.press("mood", 0.8 * (50.0 - mean_h) / 50.0 if mean_h < 50.0 else 0.0, "hard days", "relief", "world", "skywatch")
@@ -8639,12 +8657,161 @@ func unrest_player_hinder(share: float) -> void:
 	if unrest == null:
 		_tick_unrest(0.0, int(floorf(sim_minute / 60.0)))
 	if unrest != null:
-		unrest.hindered = clampf(share, 0.0, 1.0)
+		_unrest_hinder_set = clampf(share, 0.0, 1.0)
+		unrest.hindered = maxf(unrest.hindered, _unrest_hinder_set)
 
 
 ## the town's temper for a panel or a test
 func get_unrest_report() -> Dictionary:
 	return unrest.report() if unrest != null else {"level": 0.0, "stage": "calm", "grievances": []}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The player's hand on the town's temper, through talk (the talk window asks get_talk_actions / do_talk_action).
+#  - Stir up: the player says the town's grievance aloud to a citizen who will listen (disposition 40 and over). It is a
+#    piece of news from then on: it goes from mouth to mouth like any other, and the player's push on the temper is by
+#    how far it has gone and how new it is. One telling is nothing much; a talkative town does the rest.
+#  - Speak for the Priory: the same, the other way (to one who trusts the player: 50 and over): the further it has
+#    gone, the stronger the Priory's push back.
+#  - Ask them to look away: one of the Priory's own hands (a guard, a sentinel, a steward, a warden) who thinks well
+#    of the player (65 and over) lets things lie for two days: each takes some of the push back away. It spends regard.
+#  - The Priory answers talk with talk: said widely enough against it, it posts a denial at the forecourt, which goes
+#    round like any news; the more have read it, the less the stranger's word presses (it is not unsaid).
+# The talk is about the player, so it is the player's name too: it leaves with the caravans (news.standing_abroad of
+# "player").
+# ---------------------------------------------------------------------------------------------------------------------
+
+## the live piece of the player's talk of a kind that has gone farthest: {id, reach (the share of the town that has it), fresh}
+func _player_talk_reach(kind: String) -> Dictionary:
+	var best: Dictionary = {"id": "", "reach": 0.0, "fresh": 0.0}
+	if news == null:
+		return best
+	for id: String in news.items:
+		if str((news.items[id] as Dictionary)["kind"]) != kind:
+			continue
+		var fr: float = news.fresh(id, sim_minute)
+		if fr <= 0.0:
+			continue
+		var n: int = 0
+		for ci: int in range(citizens.size()):
+			if news.knows("c:%d" % ci, id):
+				n += 1
+		var reach: float = float(n) / float(maxi(1, citizens.size()))
+		if reach * fr >= float(best["reach"]) * float(best["fresh"]):
+			best = {"id": id, "reach": reach, "fresh": fr}
+	return best
+
+
+## the player's push and pull on the temper, by how far their talk has gone (each hour, and at once when they speak)
+func _unrest_player_from_talk(hour_i: int) -> void:
+	if unrest == null:
+		return
+	var st: Dictionary = _player_talk_reach("player_stir")
+	# the Priory's denial, read, takes the force out of the talk (it does not unsay it)
+	var dn: Dictionary = _player_talk_reach("denial")
+	var rate: float = PLAYER_STIR * maxf(0.0, float(st["reach"]) - 0.6 * minf(float(st["reach"]), float(dn["reach"]))) * float(st["fresh"])
+	unrest.press("player:stir", rate if rate > 0.004 else 0.0, "a stranger's talk against the Priory", "crackdown", "player", "player")
+	var cl: Dictionary = _player_talk_reach("player_calm")
+	_unrest_calm = PLAYER_CALM * float(cl["reach"]) * float(cl["fresh"])
+	# those of the Priory's hands who are looking away
+	var looking_away: int = 0
+	for k: Variant in _unrest_favours.keys():
+		if float(_unrest_favours[k]) <= sim_minute:
+			_unrest_favours.erase(k)
+		else:
+			looking_away += 1
+	unrest.hindered = clampf(maxf(_unrest_hinder_set, minf(PLAYER_FAVOUR_MAX, PLAYER_FAVOUR * float(looking_away))), 0.0, 1.0)
+	# the Priory denies what is said against it once it is said widely
+	var sid: String = str(st["id"])
+	if sid != "" and float(st["reach"]) >= PLAYER_DENIED_AT and not _news_flags.has("denied:" + sid):
+		_news_flags["denied:" + sid] = hour_i
+		var did: String = _news_event("denial", {}, "l:denial:" + sid, _unrest_witnesses(hour_i))
+		if did != "":
+			news.learn("notice:" + UNREST_PLAZA, did, sim_minute, "", 0, 1.0)
+			_news_count("player_denials", 1)
+
+
+## the player's talk of a kind as a piece of news: the one going round now, or a new one when that is stale or denied
+func _player_talk_item(kind: String, grievance_label: String) -> String:
+	var n: int = int(_news_flags.get(kind + "_n", 0))
+	var id: String = "p:%s:%d" % [kind, n]
+	if news.items.has(id) and news.fresh(id, sim_minute) < 0.34:
+		n += 1
+		_news_flags[kind + "_n"] = n
+		id = "p:%s:%d" % [kind, n]
+	if not news.items.has(id):
+		news.local(kind, {"grievance": grievance_label}, sim_minute, id)
+		news.learn("player", id, sim_minute)
+	return id
+
+
+static func _is_priory_hand(role: String) -> bool:
+	return role.contains("Guard") or role.contains("Sentinel") or role.contains("Steward") or role.contains("Warden")
+
+
+## what the player can do in talk with this citizen now: Array of {id, label, tip}
+func get_talk_actions(cit_idx: int) -> Array:
+	var out: Array = []
+	if not unrest_enabled or not news_enabled or cit_idx < 0 or cit_idx >= citizens.size():
+		return out
+	out.append({"id": "stir", "label": "Stir up", "tip": "Say the town's grievance aloud. If they will listen, it spreads from them."})
+	if _unrest_stage_i >= 1:
+		out.append({"id": "calm", "label": "Speak for the Priory", "tip": "Ask patience. If they trust you, it spreads from them."})
+	if _is_priory_hand(str(citizens[cit_idx]["role"])):
+		out.append({"id": "favour", "label": "Ask them to look away", "tip": "One of the Priory's own: two days of letting things lie, if they think well of you."})
+	return out
+
+
+## the player does one of them. -> {line: what is said back, ok}
+func do_talk_action(cit_idx: int, id: String) -> Dictionary:
+	if cit_idx < 0 or cit_idx >= citizens.size() or not _news_ready():
+		return {"ok": false, "line": ""}
+	var hour_i: int = int(floorf(sim_minute / 60.0))
+	if unrest == null:
+		_tick_unrest(0.0, hour_i)
+	if unrest == null:
+		return {"ok": false, "line": ""}
+	var c: Dictionary = citizens[cit_idx]
+	var who: String = str(c["name"])
+	var disp: float = float(c.get("disposition", 50.0))
+	var holder: String = "c:%d" % cit_idx
+	match id:
+		"stir":
+			if disp < PLAYER_STIR_DISP:
+				modify_citizen_disposition(cit_idx, -4.0, "stirred_unwelcome")
+				return {"ok": false, "line": "%s looks you over. \"That is no talk for a stranger to bring here.\" (They will have none of it, and think the less of you.)" % who}
+			var why: String = str(unrest.grievance().get("label", "the Priory keeps the best for itself"))
+			if why.begins_with("a stranger"):
+				why = "the Priory keeps the best for itself"
+			var sid: String = _player_talk_item("player_stir", why)
+			var got: int = news.learn(holder, sid, sim_minute, "player", 1, 1.0)
+			_news_count("player_stirs", 1)
+			_unrest_player_from_talk(hour_i)
+			if got == 0:
+				return {"ok": true, "line": "\"So they are all saying,\" says %s. (They had it already.)" % who}
+			return {"ok": true, "line": "\"%s... I had thought it. Now it is said.\" %s will carry it. (It goes from mouth to mouth from here, and the town's temper with it.)" % [(why.left(1).to_upper() + why.substr(1)), who]}
+		"calm":
+			if disp < PLAYER_CALM_DISP:
+				return {"ok": false, "line": "\"And why should I take a stranger's word for the Priory?\" says %s. (They do not trust you enough.)" % who}
+			var cid: String = _player_talk_item("player_calm", "")
+			var got_c: int = news.learn(holder, cid, sim_minute, "player", 1, 1.0)
+			_news_count("player_calms", 1)
+			_unrest_player_from_talk(hour_i)
+			return {"ok": true, "line": ("%s nods slowly. \"I will say as much at home.\" (It goes round from here, and steadies the Priory's hand.)" % who) if got_c > 0 else ("\"I have said so myself,\" says %s." % who)}
+		"favour":
+			if not _is_priory_hand(str(c["role"])):
+				return {"ok": false, "line": ""}
+			if _unrest_favours.has(cit_idx):
+				return {"ok": true, "line": "\"I have said I see nothing,\" says %s. \"Do not ask twice.\"" % who}
+			if disp < PLAYER_FAVOUR_DISP:
+				modify_citizen_disposition(cit_idx, -3.0, "favour_refused")
+				return {"ok": false, "line": "%s stiffens. \"I keep the Priory's peace, not yours.\" (They do not think well enough of you.)" % who}
+			_unrest_favours[cit_idx] = sim_minute + PLAYER_FAVOUR_DAYS * 1440.0
+			modify_citizen_disposition(cit_idx, -6.0, "favour_asked")
+			_news_count("player_favours", 1)
+			_unrest_player_from_talk(hour_i)
+			return {"ok": true, "line": "%s looks the other way. \"Two days. After that I have eyes again.\" (The Priory's push back is the weaker for it: %d %% of it gone.)" % [who, int(roundf(unrest.hindered * 100.0))]}
+	return {"ok": false, "line": ""}
 
 
 ## what a citizen would say if asked for news ("" with none worth telling)

@@ -4,6 +4,7 @@ extends SceneTree
 ## The sim is stepped to each moment (the clock held there), the camera set, and the view pictured:
 ##   dock        mid-morning at the cliff-foot dock: porters waiting together by the door, or at a cart
 ##   porter      one of them selected: the status window with its picture, load and the inventory screens
+##   talk        the talk window open with that porter: the player's hand on the town's temper as buttons
 ##   crate       two porters with a crate between them, staged at the dock
 ##   stall       a bazaar stall from the street and from behind: what holds its counter and awning up
 ##   evening     a caravan standing for the night at its depot, its people about the town
@@ -16,7 +17,7 @@ var out_dir := ""
 var pf := 0
 var stage := -1
 var wait := 0
-var shots: Array = ["dock", "porter", "crate", "stall", "evening", "trade", "visitor", "unrest"]
+var shots: Array = ["dock", "porter", "talk", "crate", "stall", "evening", "trade", "visitor", "unrest"]
 var views: Array = []        # the pictures still to take of this stage: [suffix, eye, at]
 var suffix := ""
 var track: Dictionary = {}   # a citizen the camera keeps with while its pictures are taken (the sim goes on at walking pace)
@@ -162,8 +163,30 @@ func _physics_process(_dt: float) -> bool:
 					break
 			if not _next_view(110):
 				print("porter: none waiting")
+		"talk":
+			sw.call("clear_selected_target")
+			var talk_n: Object = sw.get("_npc_talk")
+			var opened := false
+			for pi_t: Variant in (sim.call("_porters") as Array):
+				var pt: Dictionary = cits[int(pi_t)]
+				if talk_n != null and str(pt.get("porter_state", "")) == "rest" and str(pt["act"]) == "WORK" and not bool(pt["moving"]) and not bool(pt["hidden"]):
+					var tp_t: Vector3 = pt["pos"]
+					var away_t: Vector3 = tp_t - rest_at
+					away_t.y = 0.0
+					away_t = away_t.normalized() if away_t.length() > 0.1 else Vector3(0, 0, 1)
+					var eye_t: Vector3 = tp_t + away_t * 2.6 + Vector3(0.0, 1.6, 0.0)
+					_look(eye_t, tp_t + Vector3(0.0, 1.2, 0.0))
+					opened = bool(talk_n.call("talk_to_id", str(pt["id"]), eye_t, true))
+					if opened:
+						print("talk: with ", pt["name"], " actions ", sim.call("get_talk_actions", int(pi_t)))
+						views = [["", eye_t, tp_t + Vector3(0.0, 1.2, 0.0)]]
+						break
+			if not _next_view(110):
+				print("talk: nobody to talk to (", opened, ")")
 		"crate":
 			sw.call("clear_selected_target")
+			if sw.get("_npc_talk") != null:
+				(sw.get("_npc_talk") as Object).call("close_talk")
 			(sw.get("host_ui") as Object).call("set_chrome_visible", false)
 			var pa: Dictionary = {}
 			var pb: Dictionary = {}

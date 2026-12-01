@@ -31,7 +31,7 @@ class BubbleIcon extends Control:
 
 
 var crowd: Node3D = null
-var sim_layer: Node3D = null
+var sim_layer: Node = null   # the host sim the talk window asks (Skywatch's, or KValleyTemper in walk.gd)
 var main_cam: Camera3D = null
 var walker_hide_node: Node3D = null
 var suppressed: bool = false
@@ -53,6 +53,7 @@ var _spar_btn: Button = null
 var _chai_btn: Button = null
 var _vouch_btn: Button = null
 var _gossip_btn: Button = null
+var _host_btns: Array = []    # the host sim's own talk actions (its get_talk_actions / do_talk_action): none for a host without them
 var _portrait_light: OmniLight3D = null
 
 var _open_npc: Dictionary = {}
@@ -294,6 +295,10 @@ func _ready() -> void:
 	footer_hb.add_child(_vouch_btn)
 	_gossip_btn = _make_action_btn("TalkGossipBtn", "💬 Family & Gossip", _on_gossip_pressed, spar_sb, spar_hover_sb)
 	footer_hb.add_child(_gossip_btn)
+	for hb_i: int in range(3):
+		var hb: Button = _make_action_btn("TalkHostBtn%d" % hb_i, "", _on_host_action_pressed.bind(hb_i), spar_sb, spar_hover_sb)
+		footer_hb.add_child(hb)
+		_host_btns.append(hb)
 
 	_more_lbl = Label.new()
 	_more_lbl.name = "TalkMore"
@@ -410,6 +415,13 @@ func _begin_talk(e: Dictionary, viewer_world_pos: Vector3, snap_turn: bool = fal
 	var lines: Array = e.get("talk_lines", [])
 	if lines.is_empty():
 		return false
+	# what the host adds (its town's temper and news), on a copy: the crowd's own line sets are shared
+	if sim_layer != null and sim_layer.has_method("talk_extra_lines") and sim_layer.has_method("talk_index_for"):
+		var extra: Variant = sim_layer.call("talk_extra_lines", int(sim_layer.call("talk_index_for", String(e.get("id", "")))))
+		if extra is Array and not (extra as Array).is_empty():
+			lines = lines.duplicate()
+			lines.append_array(extra as Array)
+			e["talk_lines"] = lines
 	if is_open() and String(_open_npc.get("id", "")) != String(e.get("id", "")):
 		_open_npc["talking"] = false
 		_open_npc["talk_step_idx"] = 0
@@ -493,6 +505,8 @@ func close_talk() -> void:
 	for abtn: Button in [_chai_btn, _vouch_btn, _gossip_btn]:
 		if abtn != null:
 			abtn.visible = false
+	for hbtn: Variant in _host_btns:
+		(hbtn as Button).visible = false
 	if _portrait_vp != null:
 		_portrait_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if _portrait_light != null:
@@ -556,6 +570,7 @@ func _show_current_step() -> void:
 	for abtn2: Button in [_chai_btn, _vouch_btn, _gossip_btn]:
 		if abtn2 != null:
 			abtn2.visible = has_sim_social
+	_refresh_host_actions()
 	var is_last := (_step_idx >= lines.size() - 1)
 	if is_last:
 		_more_lbl.text = "click / E / Space to close ▸"
@@ -710,23 +725,63 @@ func _resolve_open_citizen_idx() -> int:
 		var rec_d: Dictionary = act_n.get_meta("krator_piece_record") as Dictionary
 		if rec_d.has("sim_citizen_idx"):
 			return int(rec_d["sim_citizen_idx"])
+	# a host whose people are not sim citizens gives its own index for the npc (KValleyTemper)
+	if sim_layer != null and sim_layer.has_method("talk_index_for"):
+		return int(sim_layer.call("talk_index_for", String(_open_npc.get("id", ""))))
 	return -1
+
+
+# what a host's action answered, as the line to show: the hosts answer with a line, or with {line}
+static func _reply_line(rep: Variant) -> String:
+	if rep is Dictionary:
+		return str((rep as Dictionary).get("line", ""))
+	return str(rep) if rep is String else ""
 
 
 func _on_share_chai_pressed() -> void:
 	var ci := _resolve_open_citizen_idx()
 	if ci >= 0 and sim_layer != null and sim_layer.has_method("player_share_chai_with_citizen"):
-		var rep: Dictionary = sim_layer.call("player_share_chai_with_citizen", ci) as Dictionary
-		if _say_lbl != null and rep.has("line"):
-			_say_lbl.text = String(rep["line"])
+		var line := _reply_line(sim_layer.call("player_share_chai_with_citizen", ci))
+		if _say_lbl != null and line != "":
+			_say_lbl.text = line
 
 
 func _on_vouch_pressed() -> void:
 	var ci := _resolve_open_citizen_idx()
 	if ci >= 0 and sim_layer != null and sim_layer.has_method("vouch_with_citizen"):
-		var rep: Dictionary = sim_layer.call("vouch_with_citizen", ci) as Dictionary
-		if _say_lbl != null and rep.has("line"):
-			_say_lbl.text = String(rep["line"])
+		var line := _reply_line(sim_layer.call("vouch_with_citizen", ci))
+		if _say_lbl != null and line != "":
+			_say_lbl.text = line
+
+
+# the host sim's own actions with this citizen, as buttons (up to three); none when the host has no get_talk_actions
+func _refresh_host_actions() -> void:
+	var ci := _resolve_open_citizen_idx()
+	var acts: Array = []
+	if ci >= 0 and sim_layer != null and sim_layer.has_method("get_talk_actions"):
+		var got: Variant = sim_layer.call("get_talk_actions", ci)
+		if got is Array:
+			acts = got
+	for i: int in range(_host_btns.size()):
+		var b := _host_btns[i] as Button
+		if i < acts.size() and acts[i] is Dictionary:
+			var a: Dictionary = acts[i]
+			b.text = str(a.get("label", ""))
+			b.tooltip_text = str(a.get("tip", ""))
+			b.set_meta("talk_action_id", str(a.get("id", "")))
+			b.visible = b.text != ""
+		else:
+			b.visible = false
+
+
+func _on_host_action_pressed(slot: int) -> void:
+	var ci := _resolve_open_citizen_idx()
+	if ci < 0 or sim_layer == null or not sim_layer.has_method("do_talk_action") or slot < 0 or slot >= _host_btns.size():
+		return
+	var line := _reply_line(sim_layer.call("do_talk_action", ci, str((_host_btns[slot] as Button).get_meta("talk_action_id", ""))))
+	if _say_lbl != null and line != "":
+		_say_lbl.text = line
+	_refresh_host_actions()
 
 
 func _on_gossip_pressed() -> void:
