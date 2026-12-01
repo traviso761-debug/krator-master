@@ -353,8 +353,8 @@ function buildChannels(){const L=M.drainage.lines.slice(),S=[],X=[],SMO=!!M.smoo
 // wallK, and the ground takes the DEEPEST cut. A maximum of continuous cuts is continuous, so the land has no step where
 // two channels' reaches meet or the nearest segment changes. Fills C: k the cut (m), and the distance, half-width, wall
 // reach and depth of the segment that cut deepest (of the nearest one where none cuts), for the fields.
-const CH={k:0,d:1e9,hw:0,co:0,cut:0};
-function carveAt(x,z,h,wallK,C,SC){C.k=0;C.d=1e9;C.hw=0;C.co=0;C.cut=0;
+const CH={k:0,d:1e9,hw:0,co:0,cut:0,riv:0};
+function carveAt(x,z,h,wallK,C,SC){C.k=0;C.d=1e9;C.hw=0;C.co=0;C.cut=0;C.riv=0;
  const qx=x+(NM.fbm(x/2600,z/2600,2)-.5)*440+(NM.vn(x/380,z/380)-.5)*60,qz=z+(NM.fbm(x/2600+31,z/2600-77,2)-.5)*440+(NM.vn(x/380+9,z/380+5)-.5)*60;
  const L=CHASH.get((Math.floor(qx/CHC)+32768)*65536+(Math.floor(qz/CHC)+32768));if(!L)return C;
  let nd=1e18;
@@ -364,7 +364,7 @@ function carveAt(x,z,h,wallK,C,SC){C.k=0;C.d=1e9;C.hw=0;C.co=0;C.cut=0;
   const s=chanS(lerp(SEG[o+4],SEG[o+5],t)),hw=(10+s*55)*.5,depth=2+s*5,bed=SC&&SC.w>0?scarpOf(lerp(SEG[o+6],SEG[o+7],t),SC):lerp(SEG[o+6],SEG[o+7],t);   // a bed falls over the cliff as the land does: a cataract
   const Dc=h-Math.min(h-depth,bed-depth*.5),outer=Math.min(CHREACH-40,hw+6+Dc*wallK);
   const k=d<outer?Dc*(1-smooth(hw,outer,d)):0;
-  if(k>C.k||(C.k===0&&d<nd)){if(k>C.k)C.k=k;nd=d;C.d=d;C.hw=hw;C.co=outer;C.cut=Dc;}}
+  if(k>C.k||(C.k===0&&d<nd)){if(k>C.k)C.k=k;nd=d;C.d=d;C.hw=hw;C.co=outer;C.cut=Dc;C.riv=SEG[o+8];}}
  return C;}
 // A river's water at (x,z): inside the bed of a river segment (slot 8 > 0), the carved ground at the channel's centre
 // line abreast of the point plus the water depth (at most 70 % of the cut, so it stays below the banks); -1e9 elsewhere.
@@ -707,13 +707,20 @@ function buildTowns(){const D=(WORLD_DATA.towns&&WORLD_DATA.towns.towns)||[];
  W.towns=TOWNS;}
 // the town's pull at (x,z): returns the town or null, and fills TW {w, h}: w 1 inside R easing to 0 at R+band
 const TW={w:0,h:0,t:null};
-function townAt(x,z){TW.w=0;TW.t=null;
- for(let i=0;i<TOWNS.length;i++){const t=TOWNS[i],d=Math.hypot(x-t.x,z-t.z);if(d>=t.R+t.band)continue;
+/* where footprints overlap (the lake towns, 3 km apart) the town that holds the point most: inside a town's R before another's
+   band; between two insides the smaller town, whose page is drawn closer (the first in the list took it: Phish-Markit's band
+   laid its ground over Sitaq's shore, 2.3 to 3.5 m under the town's own) */
+function townAt(x,z){TW.w=0;TW.t=null;let t=null,bw=-1,bq=1e9;
+ for(let i=0;i<TOWNS.length;i++){const o=TOWNS[i],d=Math.hypot(x-o.x,z-o.z);if(d>=o.R+o.band)continue;
+  const w=d<=o.R?1:1-smooth(o.R,o.R+o.band,d),q=w===1?o.R:d/o.R;if(w>bw||(w===bw&&q<bq)){t=o;bw=w;bq=q;}}
+ if(t){const d=Math.hypot(x-t.x,z-t.z);
   const L=townLocal(t,x,z);let g;
   if(d<=t.R){g=townGround(t,L[0],L[1])+t.y0;if(t.own)g-=3*smooth(t.R,t.R-30,d);TW.w=1;}
   else{const k=t.R/d,E=townLocal(t,t.x+(x-t.x)*k,t.z+(z-t.z)*k);g=townGround(t,E[0],E[1])+t.y0;TW.w=1-smooth(t.R,t.R+t.band,d);}
   TW.h=g;TW.t=t;return TW;}
  return TW;}
+// the name of the town whose ground the land takes at (x,z), or null (WTOWN's shore check: another town's ground is not this one's shore)
+W.townOwner=(x,z)=>{townAt(x,z);return TW.t&&TW.w>0?TW.t.name:null;};
 // 0..1: how far into a town's ground (x,z) is; the flora and the floor keep off where it is over 0
 W.townW=(x,z)=>{for(let i=0;i<TOWNS.length;i++){const t=TOWNS[i],d=Math.hypot(x-t.x,z-t.z);if(d<t.R+60)return 1;}return W.clearHook&&W.clearHook(x,z)?1:0;};
 // a world's own keep-clear without reshaping the land (a hamlet's buildings and lanes, core/hamlet): (x, z) -> truthy
@@ -773,7 +780,10 @@ function H(x,z,minWave,P,nr,nt){minWave=minWave||0;MG[0]=MG[1]=MG[2]=0;
     north rim cut a 250 m gorge through the mesa when it came after), before the small streams (traced round them) */
  if(LANDF)h=WLAND.apply(h,x,z,minWave);   /* at every minWave: the road router reads the land at 4000 m and must see a mesa */
  let fr=0;if(FANS&&FANS.length&&minWave<600&&rm>0){fr=fanRise(x,z)*rm;h+=fr;}   /* relief P13: the alluvial fans, before the streams cut through them (a fanhead trench: fr more) */
- let sd=1e9,sw=0,sbw=0;if(STHASH&&minWave<150){streamAt(x,z,h,S,STC,minWave,fr);h-=STC.k;sd=STC.d;sw=STC.hw;sbw=STC.bw;}
+ /* a small stream meets a named river at the river's bed: its cut fades out down the river's wall and none is left in the
+    bed (the Alph, Stage 8: a stream crossing its course dug an 8 m trench under the river's centre, and the river's water,
+    read off the centre's ground, stood in the trench under its own banks) */
+ let sd=1e9,sw=0,sbw=0;if(STHASH&&minWave<150){streamAt(x,z,h,S,STC,minWave,fr);h-=CH.riv>0&&cd<co?STC.k*smooth(cw,co,cd):STC.k;sd=STC.d;sw=STC.hw;sbw=STC.bw;}
  if(minWave<13)h+=(MICRO?WMICRO.grain(x,z,Math.sqrt(MG[0]*MG[0]+MG[1]*MG[1]),MG[0],MG[1],S,minWave):(N5.vn(x/13,z/13)-.5)*1.1+(N5.vn(x/3.1+50,z/3.1)-.5)*.3)*(1-sbw);   /* PLAN-MICRO.md M3: by the slope (MG: the erosion's last slope) */   /* not in a stream's bed (STC.bw): it stood through the water there */
  // a world's own shaping of its land (W.landHook: openworld/isle-demo's coast, reef and mangrove flats); none here
  if(W.landHook)h=W.landHook(x,z,h,minWave);
@@ -982,7 +992,7 @@ function wetNear(e,x,z,kind){const L=toLocal(e.t,x,z),m=e.mask,u=(L[0]-m.x0)/m.s
  for(let b=0;b<2;b++)for(let a=0;a<2;a++){const p=i+a,q=j+b;if(p<0||q<0||p>=m.n||q>=m.n)continue;const c=m.data[q*m.n+p];if(kind?c===kind:WET(c))return true;}
  return false;}
 // the town whose footprint R holds (x,z): {e, d}, or null
-function townOf(x,z){for(let k=0;k<T.length;k++){const e=T[k],d=Math.hypot(x-e.t.x,z-e.t.z);if(d<e.t.R)return{e,d};}return null;}
+function townOf(x,z){let b=null,bq=1e9;for(let k=0;k<T.length;k++){const e=T[k],d=Math.hypot(x-e.t.x,z-e.t.z);if(d<e.t.R&&e.t.R<bq){b={e,d};bq=e.t.R;}}return b;}   /* two insides: the smaller town, as townAt */
 
 // ---------------------------------------------------------------- the polylines (the link, the town's river)
 function cumOf(P){const c=[0];for(let i=1;i<P.length;i++)c.push(c[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return c;}
@@ -1147,14 +1157,18 @@ api.rivers=()=>T.filter(e=>e.river).map(e=>({name:e.river.name,town:e.name,level
 // at the cut); the page's river in R has water at every 50 m
 // body: every wet cell of the town (every 100 m) answers one body, and that body is the model's (joined: one water body)
 function shoreCheck(e,o){const S=e.shore;if(!S)return{n:0};const errs=[],miss=[],dirs=[];for(let a=0;a<32;a++)dirs.push([Math.cos(a*Math.PI/16),Math.sin(a*Math.PI/16)]);
- const skip=new Set(e.shoreSkip||[]);
+ const skip=new Set(e.shoreSkip||[]);let other=0;
  for(let k=1;k<S.length-1;k++){const w=toWorld(e.t,S[k][0],S[k][1]);if(Math.hypot(w[0]-e.t.x,w[1]-e.t.z)>e.t.R-(o.margin==null?150:o.margin)||skip.has(k))continue;
+  /* a trace point where another town's ground holds the land (two footprints overlapping: Sitaq's east shore inside
+     Phish-Markit's) is that town's shore in the world, not this page's: counted apart */
+  if(W.townOwner){const ow=W.townOwner(w[0],w[1]);if(ow!=null&&ow!==e.name){other++;continue;}}
   let best=1e9;const g0=W.H(w[0],w[1])-e.level;if(g0===0)best=0;
   for(const [dx,dz] of dirs){let a=g0;for(let q=1;q<=120;q++){const d=q*.5;if(d-.5>=best)break;const b=W.H(w[0]+dx*d,w[1]+dz*d)-e.level;
    if((a<0)!==(b<0)){best=Math.min(best,d-.5+.5*Math.abs(a)/Math.max(1e-9,Math.abs(a)+Math.abs(b)));break;}a=b;}}
   if(best>1e8)miss.push([Math.round(S[k][0]),Math.round(S[k][1])]);else errs.push([best,S[k][0],S[k][1]]);}
  errs.sort((a,b)=>b[0]-a[0]);const mean=errs.reduce((s,v)=>s+v[0],0)/Math.max(1,errs.length);
- return{n:errs.length+miss.length,max:errs.length?+errs[0][0].toFixed(2):0,mean:+mean.toFixed(2),missing:miss.length,worst:errs.slice(0,3).map(v=>[+v[0].toFixed(2),Math.round(v[1]),Math.round(v[2])]),firstMissing:miss[0]||null};}
+ return{n:errs.length+miss.length,max:errs.length?+errs[0][0].toFixed(2):0,mean:+mean.toFixed(2),missing:miss.length,worst:errs.slice(0,3).map(v=>[+v[0].toFixed(2),Math.round(v[1]),Math.round(v[2])]),firstMissing:miss[0]||null,
+  ...(other?{inOtherTown:other}:{})};}
 function riverCheck(e,step){const rv=e.river;if(!rv)return{ok:true,none:true};let dry=0,firstDry=null;
  for(let s=0;s<=rv.cum[rv.cum.length-1];s+=50){const P=rv.pts,C=rv.cum;let i=0;while(i<C.length-2&&C[i+1]<s)i++;const f=(s-C[i])/Math.max(1e-6,C[i+1]-C[i]),x=lerp(P[i][0],P[i+1][0],f),z=lerp(P[i][1],P[i+1][1],f);
   if(!(W.water(x,z)>W.H(x,z)+.3)){dry++;firstDry=firstDry||[Math.round(x),Math.round(z)];}}

@@ -54,18 +54,28 @@ function check(sunk){if(!P.length)return{ok:true,detail:'no wet streams in this 
   '; '+n+' points of their water, '+bad+' out of the bed'+(first?' (first at '+first[0]+','+first[1]+': '+first[2]+' m over the ground)':'')+(culv?', '+culv+' under a road (culverts)':'')};}
 // THE TARNS (relief P7): each a core/water still surface at its level over its outline (WORLD.ponds), drawn within NEAR, dropped
 // past FAR, taken back out of WATER.surfaces as a stream's piece is; the ground over the level hides it past the shore
-const PO=WORLD.ponds?WORLD.ponds():[],pdrawn=new Map();stats.ponds=PO.length;stats.pondsDrawn=0;
+const PO=WORLD.ponds?WORLD.ponds():[],pdrawn=new Map(),pdry=new Set();stats.ponds=PO.length;stats.pondsDrawn=0;stats.pondsDry=0;
+/* a tarn's lowest drawn ground: the basin's cells (the trace's rows) sampled every 50 m. The trace fills its basins on the
+   250 m land form; the drawn ground's own hills can stand over the whole basin (oidong-highrift's tarn 363: its level 2131.2,
+   the drawn basin 2131.4 at its lowest), and such a tarn holds no water to draw: it is left out (stats.pondsDry) */
+const SR=WORLD_DATA.meta&&WORLD_DATA.meta.streams;
+function plow(p){if(p.lowDrawn)return p.lowDrawn;let b=[p.low[0],p.low[1],WORLD.H(p.low[0],p.low[1])];
+ const raw=SR&&SR.ponds&&SR.ponds[p.id];if(raw&&typeof WSTREAMS!=='undefined'&&WSTREAMS.pondRows){const c=SR.cell,n=Math.max(1,Math.round(c/50));
+  for(const [j,i0,i1] of WSTREAMS.pondRows(raw))for(let i=i0;i<=i1;i++)for(let b2=0;b2<n;b2++)for(let a=0;a<n;a++){
+   const px=SR.x0+(i-.5+(a+.5)/n)*c,pz=SR.z0+(j-.5+(b2+.5)/n)*c,h=WORLD.H(px,pz);if(h<b[2])b=[px,pz,h];}}
+ return(p.lowDrawn=b);}
 function pscan(){const x=camera.position.x,z=camera.position.z;
  for(const p of PO){const d=Math.max(0,Math.hypot(p.x-x,p.z-z)-p.r),has=pdrawn.has(p.id);
-  if(!has&&d<NEAR){const S=WATER.still({name:'tarn '+p.id,level:p.level,poly:p.poly});if(WATER.surfaces[WATER.surfaces.length-1]===S)WATER.surfaces.pop();
+  if(!has&&d<NEAR&&!pdry.has(p.id)&&!(p.level>plow(p)[2]+.2)){pdry.add(p.id);stats.pondsDry=pdry.size;continue;}
+  if(!has&&d<NEAR&&!pdry.has(p.id)){const S=WATER.still({name:'tarn '+p.id,level:p.level,poly:p.poly});if(WATER.surfaces[WATER.surfaces.length-1]===S)WATER.surfaces.pop();
    pdrawn.set(p.id,WATER.drawStill(S,{color:0x2c4f52,roughness:.1,metalness:.08,envMapIntensity:.5}));}
   else if(has&&d>FAR){const D=pdrawn.get(p.id);pdrawn.delete(p.id);scene.remove(D.mesh);D.mesh.geometry.dispose();D.material.dispose();}}
  stats.pondsDrawn=pdrawn.size;}
 const update0=update;
 // a tarn's check: each drawn holds water over its lowest point (the ground there under its level)
-function pcheck(sunk){let n=0,dry=0,first=null;for(const [id] of pdrawn){const p=PO[id],g=WORLD.H(p.low[0],p.low[1]),y=p.level-(sunk?50:0);n++;if(!(y>g+.2)){dry++;first=first||p;}}
- return{n,dry,first};}
+function pcheck(sunk){let n=0,dry=0,first=null;for(const [id] of pdrawn){const p=PO[id],L=plow(p),g=WORLD.H(L[0],L[1]),y=p.level-(sunk?50:0);n++;if(!(y>g+.2)){dry++;first=first||p;}}
+ return{n,dry,first,left:pdry.size};}
 return{update:ms=>{update0(ms);pscan();},pending:()=>{if(!P.length)return 0;scan();return want.length;},
- check:sunk=>{const r=check(sunk),q=pcheck(sunk);r.ok=r.ok&&q.dry===0;r.detail+='; '+PO.length+' tarns, '+q.n+' drawn near the camera, '+q.dry+' with no water over their lowest point'+(q.first?' (tarn '+q.first.id+')':'');return r;},
+ check:sunk=>{const r=check(sunk),q=pcheck(sunk);r.ok=r.ok&&q.dry===0;r.detail+='; '+PO.length+' tarns, '+q.n+' drawn near the camera, '+q.dry+' with no water over their lowest point'+(q.first?' (tarn '+q.first.id+')':'')+(q.left?', '+q.left+' left out (their basin dry on the drawn ground)':'');return r;},
  stats:()=>Object.assign({},stats)};
 })();});
