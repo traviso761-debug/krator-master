@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 10,
-  "totalPieces": 905,
-  "totalPrototypes": 1034,
-  "totalTris": 4153333,
+  "totalPieces": 953,
+  "totalPrototypes": 953,
+  "totalTris": 3801371,
   "order": [
     "ringsea",
     "port-ships",
@@ -31,9 +31,9 @@
       ],
       "blurb": "All 41 Ring Sea ships & boats, 3 Dalab Great Lake hulls, 3 Eternian State Canal barges/launches, and 4 Xanadu lake & river craft moored at true y=0 waterline with painted faction sails, bronze rams, and walkable decks.",
       "pieceCount": 50,
-      "protoCount": 58,
-      "totalTris": 1240149,
-      "bytes": 172366280,
+      "protoCount": 50,
+      "totalTris": 1225253,
+      "bytes": 0,
       "cultures": [
         "ancients-salvage",
         "beast-rider",
@@ -1851,9 +1851,9 @@
       ],
       "blurb": "Monumental 140m–368m Ancient ocean vessels from kits/port: Container Feeder, Panamax & Ultra-Large Container Ships, 320m Angled-Deck Drone Carrier, and 150m Attack Submarine (Intact & Reclaimed Floating-Town states).",
       "pieceCount": 5,
-      "protoCount": 10,
-      "totalTris": 272380,
-      "bytes": 19863260,
+      "protoCount": 5,
+      "totalTris": 136190,
+      "bytes": 0,
       "cultures": [
         "ancient"
       ],
@@ -2053,9 +2053,9 @@
       ],
       "blurb": "All 31 articulated Ancient keepers/feigners, Iziz legionary war-walkers, and Stalker hunters across 42 variants, posed in grounded IK stance with chipped livery plate, greasy steel joints, bronze trim, and painted legion banners.",
       "pieceCount": 31,
-      "protoCount": 42,
-      "totalTris": 318434,
-      "bytes": 44477292,
+      "protoCount": 31,
+      "totalTris": 254706,
+      "bytes": 0,
       "cultures": [
         "ancient",
         "iziz",
@@ -3168,7 +3168,7 @@
       "pieceCount": 4,
       "protoCount": 4,
       "totalTris": 20110,
-      "bytes": 2806068,
+      "bytes": 0,
       "cultures": [
         "extraplanar"
       ],
@@ -3330,9 +3330,9 @@
       ],
       "blurb": "All 23 motor vehicles, desert buggies, six-wheelers, caravan trucks, mobile hab-crawlers, aircraft, Tungang ice/mine stock, and Ancient/Tungang Line rolling stock across 8 factions and 45 variants.",
       "pieceCount": 23,
-      "protoCount": 45,
-      "totalTris": 262296,
-      "bytes": 37192804,
+      "protoCount": 23,
+      "totalTris": 126750,
+      "bytes": 0,
       "cultures": [
         "ancient",
         "eastabyss",
@@ -4146,9 +4146,9 @@
       ],
       "blurb": "Ancient standard-gauge locomotives & freight/passenger rail cars alongside cultural non-motorized transport: Scyvoi & Fellgang carved vardos, Voth caravan carts, camel carts & hawdaj litters, Republican wagons, and Molu-Che haulage sleds.",
       "pieceCount": 21,
-      "protoCount": 34,
-      "totalTris": 172950,
-      "bytes": 11683528,
+      "protoCount": 21,
+      "totalTris": 89154,
+      "bytes": 0,
       "cultures": [
         "ancient",
         "eternian",
@@ -4825,10 +4825,10 @@
         "kits/fauna/tex"
       ],
       "blurb": "Krator wildlife, domesticated stock, and Beast-Rider mounts across 18 ecological & cultural groups: salamanders, staghorn beetles, flyers, hyperjungle & abyssal megafauna, camels, cattle, and pack beasts.",
-      "pieceCount": 209,
-      "protoCount": 209,
-      "totalTris": 910894,
-      "bytes": 126925036,
+      "pieceCount": 210,
+      "protoCount": 210,
+      "totalTris": 913618,
+      "bytes": 127304892,
       "cultures": [
         "abyss",
         "ash",
@@ -4925,6 +4925,7 @@
         "hardshell",
         "jungle-mammoth",
         "giant-sea-lion",
+        "giant-land-crab",
         "seagull",
         "cliff-racer",
         "elephant-bug",
@@ -7186,6 +7187,34 @@
             0.953,
             1.799,
             2.068
+          ]
+        },
+        "giant-land-crab": {
+          "key": "giant-land-crab",
+          "name": "Giant land crab",
+          "culture": "ringsea",
+          "family": "ringsea",
+          "role": "omnivore walks,climbs",
+          "blurb": "Giant land crab (ringsea group, ground/rock/shallows).",
+          "w": 1.947,
+          "d": 1.303,
+          "h": 1.29,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "terracotta and bronze"
+          ],
+          "waterline": false,
+          "airH": 1.29,
+          "tris": 2724,
+          "bounds": [
+            -0.973,
+            0.007,
+            -0.614,
+            0.973,
+            1.29,
+            0.689
           ]
         },
         "seagull": {
@@ -10925,9 +10954,9 @@
       ],
       "blurb": "All placeable geological resource outcrops, evaporite pans, crystal veins, coal seams, and tar/oil seeps in High (x2.0), Medium (x1.0), and Low (x0.5) grades.",
       "pieceCount": 29,
-      "protoCount": 87,
-      "totalTris": 120584,
-      "bytes": 8395192,
+      "protoCount": 29,
+      "totalTris": 69290,
+      "bytes": 0,
       "cultures": [
         "derrick",
         "mine"
@@ -11847,9 +11876,9 @@
       ],
       "blurb": "All 48 harvested garden trees, palms, cycads, giant Voth mushrooms, fungal clusters, succulents, and terrace plantings tagged by climate and aridity.",
       "pieceCount": 48,
-      "protoCount": 60,
-      "totalTris": 172756,
-      "bytes": 9873060,
+      "protoCount": 48,
+      "totalTris": 135066,
+      "bytes": 0,
       "cultures": [
         "hypertropic",
         "temperate",
@@ -13274,10 +13303,10 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 485,
-      "protoCount": 485,
-      "totalTris": 662780,
-      "bytes": 33494128,
+      "pieceCount": 532,
+      "protoCount": 532,
+      "totalTris": 831234,
+      "bytes": 40469404,
       "cultures": [
         "ancient",
         "ancients-salvage",
@@ -13289,6 +13318,8 @@
         "eternian",
         "fellgang",
         "generic",
+        "guari",
+        "hill-talei",
         "hykkousoi",
         "islander",
         "iziz",
@@ -13434,6 +13465,43 @@
         "fellgang_common_ropewalk_frame",
         "fellgang_common_icehouse_saw_block",
         "fellgang_common_kradz_waymark_rack",
+        "guari_court_bench_throne",
+        "guari_court_lineage_bench",
+        "guari_sacred_offering_altar",
+        "guari_sacred_goblet_stand",
+        "guari_court_kaolin_vessels",
+        "guari_common_engraved_gourds",
+        "guari_trade_honey_jar_rack",
+        "guari_common_wall_niche",
+        "guari_common_sleeping_platform",
+        "guari_common_stone_mortar",
+        "guari_common_water_jar",
+        "guari_work_gourd_bench",
+        "guari_work_weaving_corner",
+        "guari_work_blowpipe_furnace",
+        "guari_work_anvil_stone",
+        "guari_work_lime_kiln_set",
+        "guari_work_chuno_mat",
+        "guari_sacred_apu_cairn",
+        "htalei_sacred_oxhide_altar",
+        "htalei_sacred_offering_table",
+        "htalei_sacred_seer_stool",
+        "htalei_landmark_warrior_stele",
+        "htalei_wall_sanflauara_lintel",
+        "htalei_common_long_table",
+        "htalei_common_bench",
+        "htalei_sacred_ancestral_chair",
+        "htalei_court_banquet_couch",
+        "htalei_common_hearth_chain",
+        "htalei_common_box_bed",
+        "htalei_common_dowry_chest",
+        "htalei_common_kneading_trough",
+        "htalei_work_forge_bellows",
+        "htalei_work_anvil_quench",
+        "htalei_trade_iron_bloom_tally",
+        "htalei_work_cheese_press",
+        "htalei_common_cheese_rack",
+        "htalei_sport_stones_and_log",
         "iziz_vassal_strongbox",
         "iziz_vassal_bust_niche",
         "iziz_vassal_map_table",
@@ -13573,6 +13641,16 @@
         "lizardmen_court_shang_ding_vessel",
         "lizardmen_court_bianzhong_stand",
         "lizardmen_court_village_model_plinth",
+        "dasri_common_qirba_full",
+        "dasri_common_qirba_empty",
+        "dasri_work_camp_well_head",
+        "dasri_work_dung_fuel_heap",
+        "mantis_work_resin_sorting_mat",
+        "mantis_work_steelyard_weigh_beam",
+        "mantis_trade_lake_boat",
+        "mantis_work_fish_drying_frame",
+        "mantis_work_shrimp_drying_mat",
+        "mantis_work_date_harvest_set",
         "pylon_common_banquette",
         "pylon_common_hearth_block",
         "pylon_court_platform_bed",
@@ -16997,6 +17075,1042 @@
             0.75,
             1.8,
             0.152
+          ]
+        },
+        "guari_court_bench_throne": {
+          "key": "guari_court_bench_throne",
+          "name": "Curaca battered ashlar owl-warrior bench-throne",
+          "culture": "guari",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Curaca battered ashlar owl-warrior bench-throne (guari).",
+          "w": 1.64,
+          "d": 0.9,
+          "h": 1.38,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.38,
+          "tris": 4356,
+          "bounds": [
+            -0.82,
+            0,
+            -0.45,
+            0.82,
+            1.38,
+            0.45
+          ]
+        },
+        "guari_court_lineage_bench": {
+          "key": "guari_court_lineage_bench",
+          "name": "Four-Benches stepped plastered hall lineage bench",
+          "culture": "guari",
+          "family": "bench",
+          "role": "bench",
+          "blurb": "Four-Benches stepped plastered hall lineage bench (guari).",
+          "w": 2.36,
+          "d": 0.667,
+          "h": 0.562,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.562,
+          "tris": 2034,
+          "bounds": [
+            -1.18,
+            0,
+            -0.334,
+            1.18,
+            0.562,
+            0.333
+          ]
+        },
+        "guari_sacred_offering_altar": {
+          "key": "guari_sacred_offering_altar",
+          "name": "Stepped lime-plastered huaca Double Dark offering altar",
+          "culture": "guari",
+          "family": "altar",
+          "role": "altar",
+          "blurb": "Stepped lime-plastered huaca Double Dark offering altar (guari).",
+          "w": 1.92,
+          "d": 1.1,
+          "h": 1.145,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.145,
+          "tris": 1920,
+          "bounds": [
+            -0.96,
+            0,
+            -0.55,
+            0.96,
+            1.145,
+            0.55
+          ]
+        },
+        "guari_sacred_goblet_stand": {
+          "key": "guari_sacred_goblet_stand",
+          "name": "Hammered sheet-silver and tuff Double Dark goblet pedestal",
+          "culture": "guari",
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "Hammered sheet-silver and tuff Double Dark goblet pedestal (guari).",
+          "w": 0.6,
+          "d": 0.6,
+          "h": 1.16,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.16,
+          "tris": 1772,
+          "bounds": [
+            -0.3,
+            0,
+            -0.3,
+            0.3,
+            1.16,
+            0.3
+          ]
+        },
+        "guari_court_kaolin_vessels": {
+          "key": "guari_court_kaolin_vessels",
+          "name": "Royal white-kaolin portrait-head jar, stirrup bottle and goblet",
+          "culture": "guari",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Royal white-kaolin portrait-head jar, stirrup bottle and goblet (guari).",
+          "w": 0.536,
+          "d": 0.259,
+          "h": 0.308,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.308,
+          "tris": 2070,
+          "bounds": [
+            -0.268,
+            0,
+            -0.13,
+            0.268,
+            0.308,
+            0.13
+          ]
+        },
+        "guari_common_engraved_gourds": {
+          "key": "guari_common_engraved_gourds",
+          "name": "Pyrographed warm-slope gourd bowl, wormwick flask and Qori gourd",
+          "culture": "guari",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Pyrographed warm-slope gourd bowl, wormwick flask and Qori gourd (guari).",
+          "w": 0.517,
+          "d": 0.25,
+          "h": 0.276,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.276,
+          "tris": 1552,
+          "bounds": [
+            -0.258,
+            0,
+            -0.125,
+            0.259,
+            0.276,
+            0.125
+          ]
+        },
+        "guari_trade_honey_jar_rack": {
+          "key": "guari_trade_honey_jar_rack",
+          "name": "Mortised timber rack of wax-sealed stone tower-honey jars",
+          "culture": "guari",
+          "family": "storage",
+          "role": "trade: warehousing",
+          "blurb": "Mortised timber rack of wax-sealed stone tower-honey jars (guari, warehousing).",
+          "w": 1.4,
+          "d": 0.55,
+          "h": 1.477,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.477,
+          "tris": 5848,
+          "bounds": [
+            -0.7,
+            0,
+            -0.275,
+            0.7,
+            1.477,
+            0.275
+          ]
+        },
+        "guari_common_wall_niche": {
+          "key": "guari_common_wall_niche",
+          "name": "Trapezoidal battered stone wall niche with gourds and silver regalia box",
+          "culture": "guari",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Trapezoidal battered stone wall niche with gourds and silver regalia box (guari).",
+          "w": 1.06,
+          "d": 0.342,
+          "h": 1.45,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.45,
+          "tris": 1522,
+          "bounds": [
+            -0.53,
+            0,
+            -0.171,
+            0.53,
+            1.45,
+            0.171
+          ]
+        },
+        "guari_common_sleeping_platform": {
+          "key": "guari_common_sleeping_platform",
+          "name": "Raised drystone sleeping dais with woolback and llama-wool pelts",
+          "culture": "guari",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Raised drystone sleeping dais with woolback and llama-wool pelts (guari).",
+          "w": 1.22,
+          "d": 1.98,
+          "h": 0.64,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.64,
+          "tris": 2804,
+          "bounds": [
+            -0.61,
+            0,
+            -0.99,
+            0.61,
+            0.64,
+            0.99
+          ]
+        },
+        "guari_common_stone_mortar": {
+          "key": "guari_common_stone_mortar",
+          "name": "Volcanic-tuff batan rocker-grinder slab and wormwick mortar",
+          "culture": "guari",
+          "family": "workstation",
+          "role": "trade: milling",
+          "blurb": "Volcanic-tuff batan rocker-grinder slab and wormwick mortar (guari, milling).",
+          "w": 1.02,
+          "d": 0.816,
+          "h": 0.497,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.497,
+          "tris": 1476,
+          "bounds": [
+            -0.51,
+            0,
+            -0.408,
+            0.51,
+            0.497,
+            0.408
+          ]
+        },
+        "guari_common_water_jar": {
+          "key": "guari_common_water_jar",
+          "name": "Imported Talia terracotta urpu water jar in carved stone floor ring",
+          "culture": "guari",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Imported Talia terracotta urpu water jar in carved stone floor ring (guari).",
+          "w": 0.726,
+          "d": 0.651,
+          "h": 1.07,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.07,
+          "tris": 1368,
+          "bounds": [
+            -0.363,
+            0,
+            -0.326,
+            0.363,
+            1.07,
+            0.326
+          ]
+        },
+        "guari_work_gourd_bench": {
+          "key": "guari_work_gourd_bench",
+          "name": "Gourd-burner low pyrography workbench with glowing brazier and needles",
+          "culture": "guari",
+          "family": "workstation",
+          "role": "trade: scribing",
+          "blurb": "Gourd-burner low pyrography workbench with glowing brazier and needles (guari, scribing).",
+          "w": 1.44,
+          "d": 0.81,
+          "h": 0.82,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.82,
+          "tris": 2432,
+          "bounds": [
+            -0.72,
+            0,
+            -0.405,
+            0.72,
+            0.82,
+            0.405
+          ]
+        },
+        "guari_work_weaving_corner": {
+          "key": "guari_work_weaving_corner",
+          "name": "Cochineal, sulfur and woad stone dye vats with cushion-wool cones and warp frame",
+          "culture": "guari",
+          "family": "loom",
+          "role": "trade: weaving",
+          "blurb": "Cochineal, sulfur and woad stone dye vats with cushion-wool cones and warp frame (guari, weaving).",
+          "w": 1.47,
+          "d": 1.01,
+          "h": 1.5,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.5,
+          "tris": 3366,
+          "bounds": [
+            -0.735,
+            0,
+            -0.505,
+            0.735,
+            1.5,
+            0.505
+          ]
+        },
+        "guari_work_blowpipe_furnace": {
+          "key": "guari_work_blowpipe_furnace",
+          "name": "Perforated clay-and-tuff huayra silver-smelting brazier and blowpipe rack",
+          "culture": "guari",
+          "family": "stove",
+          "role": "trade: smithing",
+          "blurb": "Perforated clay-and-tuff huayra silver-smelting brazier and blowpipe rack (guari, smithing).",
+          "w": 1.01,
+          "d": 0.96,
+          "h": 1.275,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.275,
+          "tris": 1362,
+          "bounds": [
+            -0.505,
+            0,
+            -0.48,
+            0.505,
+            1.275,
+            0.48
+          ]
+        },
+        "guari_work_anvil_stone": {
+          "key": "guari_work_anvil_stone",
+          "name": "Polished dark crystalline anvil-stone with planishing hammers and silver plaques",
+          "culture": "guari",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Polished dark crystalline anvil-stone with planishing hammers and silver plaques (guari, smithing).",
+          "w": 0.99,
+          "d": 0.88,
+          "h": 0.858,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.858,
+          "tris": 1016,
+          "bounds": [
+            -0.495,
+            0,
+            -0.44,
+            0.495,
+            0.858,
+            0.44
+          ]
+        },
+        "guari_work_lime_kiln_set": {
+          "key": "guari_work_lime_kiln_set",
+          "name": "Slaked-lime stone trough, ragbark-turf fuel basket and mural pigment bowls",
+          "culture": "guari",
+          "family": "workstation",
+          "role": "trade: masonry",
+          "blurb": "Slaked-lime stone trough, ragbark-turf fuel basket and mural pigment bowls (guari, masonry).",
+          "w": 1.585,
+          "d": 0.785,
+          "h": 1.149,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.149,
+          "tris": 1828,
+          "bounds": [
+            -0.793,
+            0,
+            -0.392,
+            0.793,
+            1.149,
+            0.393
+          ]
+        },
+        "guari_work_chuno_mat": {
+          "key": "guari_work_chuno_mat",
+          "name": "Ichu-thatch freeze-drying mat spread with black and white chuno frostroots",
+          "culture": "guari",
+          "family": "stack",
+          "role": "trade: farming",
+          "blurb": "Ichu-thatch freeze-drying mat spread with black and white chuno frostroots (guari, farming).",
+          "w": 1.506,
+          "d": 1.107,
+          "h": 0.4,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.4,
+          "tris": 2660,
+          "bounds": [
+            -0.753,
+            0,
+            -0.553,
+            0.753,
+            0.4,
+            0.554
+          ]
+        },
+        "guari_sacred_apu_cairn": {
+          "key": "guari_sacred_apu_cairn",
+          "name": "High-puna apacheta stacked-stone Apu cairn with sulfur and Qori cords",
+          "culture": "guari",
+          "family": "monument",
+          "role": "trade: worship",
+          "blurb": "High-puna apacheta stacked-stone Apu cairn with sulfur and Qori cords (guari, worship).",
+          "w": 1.014,
+          "d": 1.025,
+          "h": 1.359,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.359,
+          "tris": 1818,
+          "bounds": [
+            -0.507,
+            0,
+            -0.512,
+            0.507,
+            1.359,
+            0.513
+          ]
+        },
+        "htalei_sacred_oxhide_altar": {
+          "key": "htalei_sacred_oxhide_altar",
+          "name": "Tartessian ox-hide sanctuary altar",
+          "culture": "hill-talei",
+          "family": "altar",
+          "role": "altar",
+          "blurb": "Tartessian ox-hide sanctuary altar (hill-talei).",
+          "w": 1.88,
+          "d": 1.4,
+          "h": 1.06,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.06,
+          "tris": 3678,
+          "bounds": [
+            -0.94,
+            0,
+            -0.7,
+            0.94,
+            1.06,
+            0.7
+          ]
+        },
+        "htalei_sacred_offering_table": {
+          "key": "htalei_sacred_offering_table",
+          "name": "Sanctuary offering table with bronze sheep-liver",
+          "culture": "hill-talei",
+          "family": "altar",
+          "role": "altar",
+          "blurb": "Sanctuary offering table with bronze sheep-liver (hill-talei).",
+          "w": 1.44,
+          "d": 0.8,
+          "h": 0.974,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.974,
+          "tris": 2832,
+          "bounds": [
+            -0.72,
+            0,
+            -0.4,
+            0.72,
+            0.974,
+            0.4
+          ]
+        },
+        "htalei_sacred_seer_stool": {
+          "key": "htalei_sacred_seer_stool",
+          "name": "Curule Siarak seer stool and bronze lituus",
+          "culture": "hill-talei",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Curule Siarak seer stool and bronze lituus (hill-talei).",
+          "w": 0.656,
+          "d": 0.536,
+          "h": 0.867,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.867,
+          "tris": 1872,
+          "bounds": [
+            -0.328,
+            0,
+            -0.268,
+            0.328,
+            0.867,
+            0.268
+          ]
+        },
+        "htalei_landmark_warrior_stele": {
+          "key": "htalei_landmark_warrior_stele",
+          "name": "Tartessian sandstone warrior stele",
+          "culture": "hill-talei",
+          "family": "statue",
+          "role": "statue",
+          "blurb": "Tartessian sandstone warrior stele (hill-talei).",
+          "w": 0.86,
+          "d": 0.52,
+          "h": 1.84,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.84,
+          "tris": 682,
+          "bounds": [
+            -0.43,
+            0,
+            -0.26,
+            0.43,
+            1.84,
+            0.26
+          ]
+        },
+        "htalei_wall_sanflauara_lintel": {
+          "key": "htalei_wall_sanflauara_lintel",
+          "name": "Carved house-name lintel with dried Sanflauara flower",
+          "culture": "hill-talei",
+          "family": "art",
+          "role": "art",
+          "blurb": "Carved house-name lintel with dried Sanflauara flower (hill-talei).",
+          "w": 1.36,
+          "d": 0.201,
+          "h": 0.48,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.48,
+          "tris": 1670,
+          "bounds": [
+            -0.68,
+            0,
+            -0.101,
+            0.68,
+            0.48,
+            0.101
+          ]
+        },
+        "htalei_common_long_table": {
+          "key": "htalei_common_long_table",
+          "name": "Baserri mortised chestnut refectory table",
+          "culture": "hill-talei",
+          "family": "table",
+          "role": "table",
+          "blurb": "Baserri mortised chestnut refectory table (hill-talei).",
+          "w": 2.13,
+          "d": 0.9,
+          "h": 0.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.96,
+          "tris": 4922,
+          "bounds": [
+            -1.065,
+            0,
+            -0.45,
+            1.065,
+            0.96,
+            0.45
+          ]
+        },
+        "htalei_common_bench": {
+          "key": "htalei_common_bench",
+          "name": "Adzed plank and granite-end baserri bench",
+          "culture": "hill-talei",
+          "family": "bench",
+          "role": "bench",
+          "blurb": "Adzed plank and granite-end baserri bench (hill-talei).",
+          "w": 1.7,
+          "d": 0.44,
+          "h": 0.512,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.512,
+          "tris": 1040,
+          "bounds": [
+            -0.85,
+            0,
+            -0.22,
+            0.85,
+            0.512,
+            0.22
+          ]
+        },
+        "htalei_sacred_ancestral_chair": {
+          "key": "htalei_sacred_ancestral_chair",
+          "name": "High-backed etxe ancestral hearth chair",
+          "culture": "hill-talei",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "High-backed etxe ancestral hearth chair (hill-talei).",
+          "w": 0.75,
+          "d": 0.638,
+          "h": 1.37,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.37,
+          "tris": 3006,
+          "bounds": [
+            -0.375,
+            0,
+            -0.319,
+            0.375,
+            1.37,
+            0.319
+          ]
+        },
+        "htalei_court_banquet_couch": {
+          "key": "htalei_court_banquet_couch",
+          "name": "Etruscan painted tomb-feast kline couch",
+          "culture": "hill-talei",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Etruscan painted tomb-feast kline couch (hill-talei).",
+          "w": 1.882,
+          "d": 0.826,
+          "h": 0.905,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.905,
+          "tris": 3562,
+          "bounds": [
+            -0.941,
+            0,
+            -0.413,
+            0.941,
+            0.905,
+            0.413
+          ]
+        },
+        "htalei_common_hearth_chain": {
+          "key": "htalei_common_hearth_chain",
+          "name": "Curb-stone hearth with trammel ratchet chain and iron cauldron",
+          "culture": "hill-talei",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Curb-stone hearth with trammel ratchet chain and iron cauldron (hill-talei).",
+          "w": 1.44,
+          "d": 1.28,
+          "h": 1.253,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.253,
+          "tris": 1662,
+          "bounds": [
+            -0.72,
+            0,
+            -0.64,
+            0.72,
+            1.253,
+            0.64
+          ]
+        },
+        "htalei_common_box_bed": {
+          "key": "htalei_common_box_bed",
+          "name": "Baserri carved timber box-bed with wool fleeces",
+          "culture": "hill-talei",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Baserri carved timber box-bed with wool fleeces (hill-talei).",
+          "w": 1.33,
+          "d": 1.95,
+          "h": 1.31,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.31,
+          "tris": 2866,
+          "bounds": [
+            -0.665,
+            0,
+            -0.975,
+            0.665,
+            1.31,
+            0.975
+          ]
+        },
+        "htalei_common_dowry_chest": {
+          "key": "htalei_common_dowry_chest",
+          "name": "Kutxa chip-carved oak dowry chest",
+          "culture": "hill-talei",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Kutxa chip-carved oak dowry chest (hill-talei).",
+          "w": 1.24,
+          "d": 0.58,
+          "h": 0.689,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.689,
+          "tris": 394,
+          "bounds": [
+            -0.62,
+            0,
+            -0.29,
+            0.62,
+            0.689,
+            0.29
+          ]
+        },
+        "htalei_common_kneading_trough": {
+          "key": "htalei_common_kneading_trough",
+          "name": "Artesa dugout bread-kneading trough on splayed legs",
+          "culture": "hill-talei",
+          "family": "workstation",
+          "role": "trade: baking",
+          "blurb": "Artesa dugout bread-kneading trough on splayed legs (hill-talei, baking).",
+          "w": 1.26,
+          "d": 0.612,
+          "h": 0.844,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.844,
+          "tris": 1308,
+          "bounds": [
+            -0.63,
+            0,
+            -0.306,
+            0.63,
+            0.844,
+            0.306
+          ]
+        },
+        "htalei_work_forge_bellows": {
+          "key": "htalei_work_forge_bellows",
+          "name": "Burdinola twin ox-hide concertina forge bellows",
+          "culture": "hill-talei",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Burdinola twin ox-hide concertina forge bellows (hill-talei, smithing).",
+          "w": 1.505,
+          "d": 0.97,
+          "h": 1.26,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.26,
+          "tris": 2068,
+          "bounds": [
+            -0.752,
+            0,
+            -0.485,
+            0.752,
+            1.26,
+            0.485
+          ]
+        },
+        "htalei_work_anvil_quench": {
+          "key": "htalei_work_anvil_quench",
+          "name": "Iron-hooped stump anvil and granite quench trough",
+          "culture": "hill-talei",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Iron-hooped stump anvil and granite quench trough (hill-talei, smithing).",
+          "w": 1.253,
+          "d": 0.72,
+          "h": 0.909,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.909,
+          "tris": 996,
+          "bounds": [
+            -0.626,
+            0,
+            -0.36,
+            0.626,
+            0.909,
+            0.36
+          ]
+        },
+        "htalei_trade_iron_bloom_tally": {
+          "key": "htalei_trade_iron_bloom_tally",
+          "name": "Iziz-tribute wrought-iron tally bars, blooms and charcoal",
+          "culture": "hill-talei",
+          "family": "stack",
+          "role": "trade: mining",
+          "blurb": "Iziz-tribute wrought-iron tally bars, blooms and charcoal (hill-talei, mining).",
+          "w": 1.25,
+          "d": 0.802,
+          "h": 0.629,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.629,
+          "tris": 2266,
+          "bounds": [
+            -0.625,
+            0,
+            -0.401,
+            0.625,
+            0.629,
+            0.401
+          ]
+        },
+        "htalei_work_cheese_press": {
+          "key": "htalei_work_cheese_press",
+          "name": "Txabola timber-lever and granite-weight ewe-cheese press",
+          "culture": "hill-talei",
+          "family": "workstation",
+          "role": "trade: dairy",
+          "blurb": "Txabola timber-lever and granite-weight ewe-cheese press (hill-talei, dairy).",
+          "w": 1.34,
+          "d": 0.58,
+          "h": 1.19,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.19,
+          "tris": 1516,
+          "bounds": [
+            -0.67,
+            0,
+            -0.29,
+            0.67,
+            1.19,
+            0.29
+          ]
+        },
+        "htalei_common_cheese_rack": {
+          "key": "htalei_common_cheese_rack",
+          "name": "Smoky alder wall rack of aged ewe-cheese wheels",
+          "culture": "hill-talei",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Smoky alder wall rack of aged ewe-cheese wheels (hill-talei).",
+          "w": 1.056,
+          "d": 0.375,
+          "h": 1.315,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.315,
+          "tris": 3982,
+          "bounds": [
+            -0.528,
+            0,
+            -0.187,
+            0.528,
+            1.315,
+            0.188
+          ]
+        },
+        "htalei_sport_stones_and_log": {
+          "key": "htalei_sport_stones_and_log",
+          "name": "Harrijasotzaile granite lifting-stones and competition chopping log",
+          "culture": "hill-talei",
+          "family": "tool",
+          "role": "tool",
+          "blurb": "Harrijasotzaile granite lifting-stones and competition chopping log (hill-talei).",
+          "w": 1.466,
+          "d": 0.868,
+          "h": 0.863,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.863,
+          "tris": 1656,
+          "bounds": [
+            -0.733,
+            0,
+            -0.434,
+            0.733,
+            0.863,
+            0.434
           ]
         },
         "iziz_vassal_strongbox": {
@@ -20889,6 +22003,286 @@
             0.778,
             1.215,
             0.781
+          ]
+        },
+        "dasri_common_qirba_full": {
+          "key": "dasri_common_qirba_full",
+          "name": "Full goatskin qirba water-skin",
+          "culture": "dasri",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Full goatskin qirba water-skin (dasri).",
+          "w": 0.636,
+          "d": 0.394,
+          "h": 0.308,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.308,
+          "tris": 1504,
+          "bounds": [
+            -0.318,
+            0,
+            -0.197,
+            0.318,
+            0.308,
+            0.197
+          ]
+        },
+        "dasri_common_qirba_empty": {
+          "key": "dasri_common_qirba_empty",
+          "name": "Empty folded goatskin qirba water-skin",
+          "culture": "dasri",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Empty folded goatskin qirba water-skin (dasri).",
+          "w": 0.636,
+          "d": 0.371,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.149,
+          "tris": 2712,
+          "bounds": [
+            -0.318,
+            0,
+            -0.185,
+            0.318,
+            0.149,
+            0.185
+          ]
+        },
+        "dasri_work_camp_well_head": {
+          "key": "dasri_work_camp_well_head",
+          "name": "Camp dry-stone well head and watering trough",
+          "culture": "dasri",
+          "family": "well",
+          "role": "trade: herding",
+          "blurb": "Camp dry-stone well head and watering trough (dasri, herding).",
+          "w": 2.569,
+          "d": 2.32,
+          "h": 2.176,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.176,
+          "tris": 5256,
+          "bounds": [
+            -1.284,
+            0,
+            -1.16,
+            1.285,
+            2.176,
+            1.16
+          ]
+        },
+        "dasri_work_dung_fuel_heap": {
+          "key": "dasri_work_dung_fuel_heap",
+          "name": "Palm-rib dung basket, thorn brush bundle and fuel heap",
+          "culture": "dasri",
+          "family": "supply",
+          "role": "trade: herding",
+          "blurb": "Palm-rib dung basket, thorn brush bundle and fuel heap (dasri, herding).",
+          "w": 1.454,
+          "d": 0.918,
+          "h": 0.742,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.742,
+          "tris": 8264,
+          "bounds": [
+            -0.727,
+            0,
+            -0.459,
+            0.727,
+            0.742,
+            0.459
+          ]
+        },
+        "mantis_work_resin_sorting_mat": {
+          "key": "mantis_work_resin_sorting_mat",
+          "name": "Resin-sorting palm mat with four graded tear heaps and camel sacks",
+          "culture": "dasri",
+          "family": "workstation",
+          "role": "trade: trading",
+          "blurb": "Resin-sorting palm mat with four graded tear heaps and camel sacks (dasri, trading).",
+          "w": 2.248,
+          "d": 1.752,
+          "h": 0.614,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.614,
+          "tris": 11336,
+          "bounds": [
+            -1.124,
+            0,
+            -0.876,
+            1.124,
+            0.614,
+            0.876
+          ]
+        },
+        "mantis_work_steelyard_weigh_beam": {
+          "key": "mantis_work_steelyard_weigh_beam",
+          "name": "Tripod steelyard weigh beam with weights, resin sacks and tally board",
+          "culture": "iziz",
+          "family": "workstation",
+          "role": "trade: customs",
+          "blurb": "Tripod steelyard weigh beam with weights, resin sacks and tally board (iziz, customs).",
+          "w": 2.77,
+          "d": 2.07,
+          "h": 3.022,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 3.022,
+          "tris": 9584,
+          "bounds": [
+            -1.385,
+            0,
+            -1.035,
+            1.385,
+            3.022,
+            1.035
+          ]
+        },
+        "mantis_trade_lake_boat": {
+          "key": "mantis_trade_lake_boat",
+          "name": "Mantis plank-built lake fishing boat with furled lateen and gill-nets",
+          "culture": "dasri",
+          "family": "vessel",
+          "role": "trade: fishing",
+          "blurb": "Mantis plank-built lake fishing boat with furled lateen and gill-nets (dasri, fishing).",
+          "w": 7.242,
+          "d": 1.874,
+          "h": 3.271,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 3.271,
+          "tris": 6540,
+          "bounds": [
+            -3.621,
+            0,
+            -0.937,
+            3.621,
+            3.271,
+            0.937
+          ]
+        },
+        "mantis_work_fish_drying_frame": {
+          "key": "mantis_work_fish_drying_frame",
+          "name": "Crossed-pole fish-drying frame with split salted lake fish",
+          "culture": "dasri",
+          "family": "rack",
+          "role": "trade: fishing",
+          "blurb": "Crossed-pole fish-drying frame with split salted lake fish (dasri, fishing).",
+          "w": 3.48,
+          "d": 1.359,
+          "h": 2.194,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.194,
+          "tris": 27760,
+          "bounds": [
+            -1.74,
+            0,
+            -0.68,
+            1.74,
+            2.194,
+            0.68
+          ]
+        },
+        "mantis_work_shrimp_drying_mat": {
+          "key": "mantis_work_shrimp_drying_mat",
+          "name": "Woven palm shrimp-drying mat with turning rake and basket",
+          "culture": "dasri",
+          "family": "workstation",
+          "role": "trade: fishing",
+          "blurb": "Woven palm shrimp-drying mat with turning rake and basket (dasri, fishing).",
+          "w": 2.42,
+          "d": 1.72,
+          "h": 0.54,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.54,
+          "tris": 5848,
+          "bounds": [
+            -1.21,
+            0,
+            -0.86,
+            1.21,
+            0.54,
+            0.86
+          ]
+        },
+        "mantis_work_date_harvest_set": {
+          "key": "mantis_work_date_harvest_set",
+          "name": "Date-harvest climbing belt, bunch baskets, sickle and drying mat",
+          "culture": "dasri",
+          "family": "supply",
+          "role": "trade: farming",
+          "blurb": "Date-harvest climbing belt, bunch baskets, sickle and drying mat (dasri, farming).",
+          "w": 1.972,
+          "d": 1.576,
+          "h": 0.612,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.612,
+          "tris": 6468,
+          "bounds": [
+            -0.986,
+            0,
+            -0.788,
+            0.986,
+            0.612,
+            0.788
           ]
         },
         "pylon_common_banquette": {

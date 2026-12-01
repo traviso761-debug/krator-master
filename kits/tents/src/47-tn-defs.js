@@ -28,3 +28,12 @@ TN_KEYS.forEach((key,i)=>{const p=tnParse(key),F=TN_FORMS[p.form],dm=tnDims(key)
   note:F.name+' ('+TN_SIZE_NAMES[p.size]+'): culture-neutral; the dress, the role and the trade are placement options'+(F.nest?'; no interior: '+F.nest:''),
   build(o){tnPitch(key,o||{});}};
  defBuilding(spec);});
+function tnPitchStruck(o){const C=tnBegin(Object.assign({dress:'hill-talei'},o),'ridge');
+ try{tnStruckPonyLoad();
+  if(CURREC)CURREC.struck={dress:C.dress.key,wear:C.wear};
+ }finally{tnEnd();}}
+defBuilding({key:'tn-struck-pony-load',seed:7801,name:'Struck tent poles and felt-roll pony load',front:{x:0,z:1.22,yaw:0},cls:'prop',kind:'tent-pack',
+ tags:{culture:'hill-talei',types:['infrastructure'],role:'supply',style:'pack-load',wealth:'middle',job:'warehousing'},
+ w:1.5,d:2.5,h:1.22,budget:25000,cut:false,frag:'kits/tents',
+ note:'struck mountain herder ridge tent lashed on a wooden cross-buck pony pack-saddle: boiled felt and stitched ox-hide rolls, ridge and shear poles, bundled iron stakes and coiled guy-ropes',
+ build(o){tnPitchStruck(o||{});}});

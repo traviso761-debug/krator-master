@@ -2533,7 +2533,7 @@ function loadCatalogPropsCollection(genTexDir) {
     // Skip carts/sleds already in carts-sleds (except Solta's works handcart & halite drag-sledge)
     if (!/^solta_/.test(A.key) && /cart|wagon|sled/i.test(A.key)) continue;
     const cu = A.culture || 'generic';
-    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_)/.test(A.key)) {
+    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_)/.test(A.key)) {
       seen.add(A.key);
       picked.push(A);
       continue;

@@ -47,6 +47,20 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"sasquatch": "sasquatch",
 	"khaayken": "sasquatch",
 	"leng": "sasquatch",
+	"guari": "guari",
+	"tiguantin": "guari",
+	"qori": "guari",
+	"puna": "guari",
+	"hill_talei": "hill_talei",
+	"hill-talei": "hill_talei",
+	"ausari": "hill_talei",
+	"talei": "hill_talei",
+	"tartessian": "hill_talei",
+	"resinmongers": "resinmongers",
+	"resinmonger": "resinmongers",
+	"rrezinmongarz": "resinmongers",
+	"mantis": "resinmongers",
+	"resinmonger_estates": "resinmongers",
 }
 
 const BASE_CONTAINER_SPECS: Dictionary = {
@@ -85,6 +99,22 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 	"matted_salt_bale": {
 		"label": "Palm-Matted Solta Salt Bale", "cat_proto": "solta_salt_bale_matted", "trade_glb": "matted_salt_bale",
 		"size": Vector3(0.56, 0.34, 0.34), "cap_m3": 0.065, "cap_kg": 75.0, "tare_kg": 3.5,
+	},
+	"stone_honey_jar_crate": {
+		"label": "Sealed Stone Tower-Honey Jar Crate", "cat_proto": "guari_trade_honey_jar_rack", "trade_glb": "stone_honey_jar_crate",
+		"size": Vector3(0.50, 0.38, 0.44), "cap_m3": 0.068, "cap_kg": 64.0, "tare_kg": 12.0,
+	},
+	"sulfur_block_stack": {
+		"label": "Lesser-Throne Volcanic Sulfur Block Stack", "cat_proto": "", "trade_glb": "sulfur_block_stack",
+		"size": Vector3(0.48, 0.34, 0.44), "cap_m3": 0.062, "cap_kg": 92.0, "tare_kg": 6.5,
+	},
+	"iron_bloom_tally_bundle": {
+		"label": "Strapped Hill Talei Iron-Bloom & Tally Bundle", "cat_proto": "htalei_trade_iron_bloom_tally", "trade_glb": "iron_bloom_tally_bundle",
+		"size": Vector3(0.52, 0.26, 0.38), "cap_m3": 0.052, "cap_kg": 140.0, "tare_kg": 6.5,
+	},
+	"frankincense_resin_sack": {
+		"label": "Sewn Camel Sack of Hojari Frankincense Tears", "cat_proto": "mantis_work_resin_sorting_mat", "trade_glb": "frankincense_resin_sack",
+		"size": Vector3(0.46, 0.36, 0.40), "cap_m3": 0.060, "cap_kg": 28.0, "tare_kg": 1.8,
 	},
 }
 
@@ -271,6 +301,12 @@ func _infer_item_culture(id: String, explicit_culture: String) -> String:
 			return "fellgangs"
 		if orig.contains("jimjam") or orig.contains("skywatch") or orig.contains("subsidy"):
 			return "jimjam"
+		if orig.contains("resinmonger") or orig.contains("mantis"):
+			return "resinmongers"
+		if orig.contains("guari") or orig.contains("tiguantin") or orig.contains("qori"):
+			return "guari"
+		if orig.contains("talei") or orig.contains("ausari") or orig.contains("airuna"):
+			return "hill_talei"
 	return resolve_packaging_culture(default_culture)
 
 

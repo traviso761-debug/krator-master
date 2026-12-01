@@ -36,4 +36,6 @@ const SHEET={title:'Iziz Vernacular Kit',build:'iziz-vernacular',ground:'dirt',g
   // the harbour & dock set (73d-vern-docks.js, built for Marr and Port Tobin)
   {family:'Harbour — quays, piers, crane, ferry',keys:['vern_quay','vern_pier','vern_crane_wharf','vern_ferry_slip']},
   {family:'Harbour — warehouse, customs, light, coastguard, ropewalk, tavern',keys:['vern_port_warehouse','vern_customs_house','vern_harbour_light','vern_coastguard_berth','vern_ropewalk','vern_sailors_tavern']},
+  // Mantis & incense estates civic set (72-vern-civic.js: wind-catcher tower, town & village domed shrines, factor's house)
+  {family:'Mantis & estates — merchant tower, shrines, factor\'s house',keys:['vern_merchant_tower','vern_shrine','vern_shrine_small','vern_factor_house']},
  ]};

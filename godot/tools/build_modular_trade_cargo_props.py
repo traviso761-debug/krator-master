@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 Modular Pan-Cultural Trade Cargo, Bulk Storage Containers & Swappable Cultural Packaging Kit
-Outputs 33 binary glTF 2.0 (.glb) assets into godot/data/props/trade/:
-  - 24 Generic Pan-Cultural Base Trade Cargo & Treasury Parcels (<item>.glb, 250..900 tris)
+Outputs 34 binary glTF 2.0 (.glb) assets into godot/data/props/trade/:
+  - 25 Generic Pan-Cultural Base Trade Cargo & Treasury Parcels (<item>.glb, 250..900 tris)
   -  8 Generic Pan-Cultural Bulk Storage Containers (container_<kind>.glb, 300..1100 tris)
-  -  1 Swappable Cultural Packaging & Emblem Kit (cultural_packaging_kit.glb, 36 root Node3Ds:
-       Emblem_<culture>, Seal_<culture>, Flourish_<culture> across 12 Krator cultures, 40..180 tris each)
+  -  1 Swappable Cultural Packaging & Emblem Kit (cultural_packaging_kit.glb, 45 root Node3Ds:
+       Emblem_<culture>, Seal_<culture>, Flourish_<culture> across 15 Krator cultures, 40..180 tris each)
 
 Coordinate & PBR Contract:
   - 1.0 Godot unit = 1.00 m, +Y up, +Z front clasp/label face.
@@ -557,6 +557,118 @@ def synthesize_tile_library() -> Dict[str, TileData]:
     tiles["cult_sas_larch"] = _make_surf("cult_sas_larch", "#8A5930", 0.72, 0.12, False, 0.0, "wood.totem.adzed", wood_grain, 0.78, 2.8)
     tiles["cult_sas_quartz"] = _make_surf("cult_sas_quartz", "#F2F5F8", 0.32, 0.04, False, 0.0, "stone.alabaster", fbm_a, 0.90, 2.0)
     tiles["cult_sas_antler"] = _make_surf("cult_sas_antler", "#DFD4BD", 0.62, 0.10, False, 0.0, "bone.antler", wood_grain, 0.82, 2.4)
+
+    # Catch-Bowl frankincense cargo: woven palm-leaf matting + gleaming golden-white hojari resin tears
+    tiles["palm_matting"] = _make_surf("palm_matting", "#C8AE76", 0.76, 0.10, False, 0.0, "straw.reed.plaited", wicker_h, 0.84, 3.0)
+
+    def _d_frank_tears(dc: ImageDraw.ImageDraw, dh: ImageDraw.ImageDraw, s: int) -> None:
+        pts_g = [(44, 48, 22), (108, 42, 26), (182, 54, 24), (66, 118, 28), (144, 114, 25), (206, 126, 20), (52, 188, 24), (122, 186, 27), (188, 192, 23)]
+        for gx, gy, gr in pts_g:
+            dc.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], fill=_rgb_t("#E9C878"), outline=_rgb_t("#FAF6E6"), width=3)
+            dh.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], fill=235)
+            dc.ellipse([gx - gr // 2, gy - gr // 2, gx + gr // 3, gy + gr // 3], fill=_rgb_t("#FCF9EE"))
+            dh.ellipse([gx - gr // 2, gy - gr // 2, gx + gr // 3, gy + gr // 3], fill=252)
+
+    tiles["frankincense_tears"] = _custom_relief_tile("frankincense_tears", "#EFE4B8", "#E9C878", "#D8A84E", 0.34, False, 0.0, _d_frank_tears)
+
+    # 13. guari: Hammered copper/lime fanged owl-warrior plaque + dyed Qori khipu cords + cochineal-crimson wool tuft
+    def _d_guari_owl(dc: ImageDraw.ImageDraw, dh: ImageDraw.ImageDraw, s: int) -> None:
+        c = s * 0.5
+        dc.rectangle([18, 18, s - 18, s - 18], outline=_rgb_t("#E2DFD5"), width=7)
+        dh.rectangle([18, 18, s - 18, s - 18], outline=235, width=7)
+        for sgn in (-1, 1):
+            ex = c + sgn * 44
+            dc.ellipse([ex - 26, c - 36, ex + 26, c + 16], outline=_rgb_t("#F4B874"), fill=_rgb_t("#D67A42"), width=6)
+            dh.ellipse([ex - 26, c - 36, ex + 26, c + 16], fill=235)
+            dc.line([(c, c - 22), (ex + sgn * 32, c - 68)], fill=_rgb_t("#E2DFD5"), width=8)
+            dh.line([(c, c - 22), (ex + sgn * 32, c - 68)], fill=245, width=8)
+        # Interlocking fanged warrior mouth
+        for fx in (-36, -12, 12, 36):
+            dc.polygon([(c + fx - 8, c + 30), (c + fx + 8, c + 30), (c + fx, c + 64)], fill=_rgb_t("#E2DFD5"))
+            dh.polygon([(c + fx - 8, c + 30), (c + fx + 8, c + 30), (c + fx, c + 64)], fill=245)
+
+    tiles["cult_guari_owl"] = _custom_relief_tile("cult_guari_owl", "#B85C2E", "#F4B874", "#E2DFD5", 0.38, True, 0.89, _d_guari_owl)
+
+    def _d_guari_khipu(dc: ImageDraw.ImageDraw, dh: ImageDraw.ImageDraw, s: int) -> None:
+        cols = [_rgb_t("#C98E32"), _rgb_t("#284A72"), _rgb_t("#A82430"), _rgb_t("#EAE0C8")]
+        cw = s // 8
+        for i in range(8):
+            x0 = i * cw
+            dc.rectangle([x0, 0, x0 + cw, s], fill=cols[i % 4])
+            dh.line([(x0, 0), (x0, s)], fill=65, width=3)
+            for ky in (56, 128, 196):
+                dc.ellipse([x0 + 3, ky - 8, x0 + cw - 3, ky + 8], fill=_rgb_t("#F0E6D0"))
+                dh.ellipse([x0 + 3, ky - 8, x0 + cw - 3, ky + 8], fill=230)
+
+    tiles["cult_guari_khipu"] = _custom_relief_tile("cult_guari_khipu", "#C98E32", "#284A72", "#EAE0C8", 0.78, False, 0.0, _d_guari_khipu)
+    tiles["cult_guari_cochineal"] = _make_surf("cult_guari_cochineal", "#AD1E32", 0.84, 0.08, False, 0.0, "cloth.wool", weave_coarse, 0.86, 2.4)
+
+    # 14. hill_talei: Tartessian ox-hide bronze plaque + carved lauburu oak tally + dried golden Sanflauara thistle
+    def _d_talei_oxhide(dc: ImageDraw.ImageDraw, dh: ImageDraw.ImageDraw, s: int) -> None:
+        c = s * 0.5
+        ox_p = [(22, 18), (c, 38), (s - 22, 18), (s - 38, c), (s - 22, s - 18), (c, s - 38), (22, s - 18), (38, c)]
+        dc.polygon(ox_p, outline=_rgb_t("#DFB464"), width=8)
+        dh.polygon(ox_p, outline=235, width=8)
+        dc.ellipse([c - 36, c - 36, c + 36, c + 36], outline=_rgb_t("#DFB464"), width=6)
+        dh.ellipse([c - 36, c - 36, c + 36, c + 36], outline=240, width=6)
+
+    tiles["cult_talei_oxhide"] = _custom_relief_tile("cult_talei_oxhide", "#9E6E34", "#DFB464", "#6E4A20", 0.40, True, 0.88, _d_talei_oxhide)
+
+    def _d_talei_oak(dc: ImageDraw.ImageDraw, dh: ImageDraw.ImageDraw, s: int) -> None:
+        c = s * 0.5
+        dc.ellipse([18, 18, s - 18, s - 18], outline=_rgb_t("#B88856"), width=7)
+        dh.ellipse([18, 18, s - 18, s - 18], outline=220, width=7)
+        for k in range(4):
+            a = k * TAU / 4.0
+            lx, ly = c + 34 * math.cos(a), c + 34 * math.sin(a)
+            dc.ellipse([lx - 24, ly - 24, lx + 24, ly + 24], fill=_rgb_t("#B88856"))
+            dh.ellipse([lx - 24, ly - 24, lx + 24, ly + 24], fill=235)
+
+    tiles["cult_talei_oak"] = _custom_relief_tile("cult_talei_oak", "#684426", "#B88856", "#4A2E18", 0.66, False, 0.0, _d_talei_oak)
+
+    def _d_talei_thistle(dc: ImageDraw.ImageDraw, dh: ImageDraw.ImageDraw, s: int) -> None:
+        c = s * 0.5
+        for k in range(16):
+            a = k * TAU / 16.0
+            dc.polygon([
+                (c + 26 * math.cos(a - 0.16), c + 26 * math.sin(a - 0.16)),
+                (c + 106 * math.cos(a), c + 106 * math.sin(a)),
+                (c + 26 * math.cos(a + 0.16), c + 26 * math.sin(a + 0.16)),
+            ], fill=_rgb_t("#E6BE52"))
+            dh.polygon([
+                (c + 26 * math.cos(a - 0.16), c + 26 * math.sin(a - 0.16)),
+                (c + 106 * math.cos(a), c + 106 * math.sin(a)),
+                (c + 26 * math.cos(a + 0.16), c + 26 * math.sin(a + 0.16)),
+            ], fill=225)
+        dc.ellipse([c - 38, c - 38, c + 38, c + 38], fill=_rgb_t("#BD7A22"))
+        dh.ellipse([c - 38, c - 38, c + 38, c + 38], fill=248)
+
+    tiles["cult_talei_sanflauara"] = _custom_relief_tile("cult_talei_sanflauara", "#C99A38", "#E6BE52", "#BD7A22", 0.68, False, 0.0, _d_talei_thistle)
+
+    # 15. resinmongers: Izani Rrezinmongarz stamped brass incense-censer badge + crimson wax & lead seal + amber resin tear tag
+    def _d_resin_censer(dc: ImageDraw.ImageDraw, dh: ImageDraw.ImageDraw, s: int) -> None:
+        c = s * 0.5
+        dc.ellipse([16, 16, s - 16, s - 16], outline=_rgb_t("#F4D072"), width=8)
+        dh.ellipse([16, 16, s - 16, s - 16], outline=240, width=8)
+        # Footed incense censer bowl + three chains + rising smoke curl
+        dc.polygon([(c - 48, c + 12), (c + 48, c + 12), (c + 30, c + 52), (c - 30, c + 52)], fill=_rgb_t("#F4D072"))
+        dh.polygon([(c - 48, c + 12), (c + 48, c + 12), (c + 30, c + 52), (c - 30, c + 52)], fill=245)
+        for sx in (-38, 0, 38):
+            dc.line([(c + sx, c + 10), (c, 42)], fill=_rgb_t("#F4D072"), width=5)
+            dh.line([(c + sx, c + 10), (c, 42)], fill=235, width=5)
+
+    tiles["cult_resin_censer"] = _custom_relief_tile("cult_resin_censer", "#CE9C38", "#F4D072", "#9A6E20", 0.34, True, 0.90, _d_resin_censer)
+
+    def _d_resin_wax(dc: ImageDraw.ImageDraw, dh: ImageDraw.ImageDraw, s: int) -> None:
+        c = s * 0.5
+        dc.ellipse([22, 22, s - 22, s - 22], outline=_rgb_t("#CF3E34"), width=10)
+        dh.ellipse([22, 22, s - 22, s - 22], outline=235, width=10)
+        dc.polygon([(c, 52), (c + 44, c + 26), (c - 44, c + 26)], outline=_rgb_t("#CF3E34"), width=7)
+        dh.polygon([(c, 52), (c + 44, c + 26), (c - 44, c + 26)], outline=240, width=7)
+
+    tiles["cult_resin_wax"] = _custom_relief_tile("cult_resin_wax", "#981E1C", "#CF3E34", "#6E1210", 0.44, False, 0.0, _d_resin_wax)
+    tiles["cult_resin_lead"] = _make_surf("cult_resin_lead", "#6C7076", 0.52, 0.08, True, 0.87, "metal.iron", fbm_fine, 0.82, 2.0)
+    tiles["cult_resin_tear"] = _make_surf("cult_resin_tear", "#DC8A28", 0.32, 0.06, False, 0.0, "stone.alabaster", fbm_fine, 0.90, 1.8)
 
     # Hard assertion: Kimr & all non-metal tiles have exact 0.000000 metalness everywhere
     for k, td in tiles.items():
@@ -1485,6 +1597,9 @@ CULTURE_IDS: List[str] = [
     "fellgangs",
     "kimr",
     "sasquatch",
+    "guari",
+    "hill_talei",
+    "resinmongers",
 ]
 
 
@@ -1822,6 +1937,102 @@ def build_cultural_packaging_kit() -> List[Tuple[str, PropMeshBuilder]]:
         m.add_torus("hemp_rope", 0.018, 0.004, n_maj=8, n_min=4, axis="x", scale_xz=(0.65, 1.05), offset=(xp, 0.018, 0.012))
         m.add_tube("hemp_rope", (xp, 0.004, 0.012), (xp * 1.15, -0.048, 0.012), 0.0045, 0.003, n_seg=5)
     items.append(("Flourish_sasquatch", m))
+
+    # --- 13. GUARI ---
+    # Emblem_guari: Hammered copper & white-lime fanged owl-warrior plaque
+    m = PropMeshBuilder("Emblem_guari")
+    owl_shield = [
+        (-0.042, 0.056), (0.0, 0.046), (0.042, 0.056), (0.058, 0.024),
+        (0.050, -0.032), (0.026, -0.056), (-0.026, -0.056), (-0.050, -0.032), (-0.058, 0.024),
+    ]
+    m.add_polygon_extrusion("cult_guari_owl", owl_shield, -0.001, 0.012, bevel=0.0025)
+    for sx in (-0.022, 0.022):
+        m.add_cylinder("cult_guari_owl", 0.014, 0.011, 0.008, n_seg=8, axis="z", center=(sx, 0.012, 0.014))
+        m.add_box("cult_dasri_gypsum", (0.007, 0.018, 0.006), center=(sx * 0.65, -0.028, 0.014))
+    items.append(("Emblem_guari", m))
+
+    # Seal_guari: Dyed Qori knotted-cord khipu tally
+    m = PropMeshBuilder("Seal_guari")
+    m.add_cylinder("hardwood_dark", 0.006, 0.006, 0.086, n_seg=7, axis="x", center=(0.0, 0.026, 0.008))
+    for i, kx in enumerate((-0.030, -0.015, 0.0, 0.015, 0.030)):
+        pend_len = 0.058 + (i % 2) * 0.012
+        m.add_tube("cult_guari_khipu", (kx, 0.026, 0.008), (kx * 1.08, 0.026 - pend_len, 0.009), 0.0042, 0.0032, n_seg=5)
+        m.add_ellipsoid("cult_guari_khipu", (0.0065, 0.0055, 0.0055), center=(kx * 1.03, 0.004 - (i % 3) * 0.011, 0.010), n_seg=6, n_rings=4)
+    items.append(("Seal_guari", m))
+
+    # Flourish_guari: Cochineal-crimson alpaca wool tuft & braided Qori cord tie
+    m = PropMeshBuilder("Flourish_guari")
+    m.add_torus("cult_guari_khipu", 0.016, 0.0055, n_maj=10, n_min=4, axis="z", offset=(0.0, 0.020, 0.010))
+    m.add_ellipsoid("cult_guari_cochineal", (0.024, 0.022, 0.018), center=(0.0, 0.002, 0.015), n_seg=9, n_rings=5)
+    for sx in (-0.014, 0.0, 0.014):
+        m.add_cylinder("cult_guari_cochineal", 0.007, 0.012, 0.042, n_seg=6, center=(sx, -0.030, 0.012), rot=_rot_z(-sx * 4.5))
+    items.append(("Flourish_guari", m))
+
+    # --- 14. HILL TALEI ---
+    # Emblem_hill_talei: Tartessian ox-hide ingot cast bronze plaque
+    m = PropMeshBuilder("Emblem_hill_talei")
+    oxhide_pts = [
+        (-0.058, 0.046), (-0.020, 0.032), (0.020, 0.032), (0.058, 0.046),
+        (0.042, 0.014), (0.042, -0.014), (0.058, -0.046), (0.020, -0.032),
+        (-0.020, -0.032), (-0.058, -0.046), (-0.042, -0.014), (-0.042, 0.014),
+    ]
+    m.add_polygon_extrusion("cult_talei_oxhide", oxhide_pts, -0.001, 0.012, bevel=0.0025)
+    m.add_cylinder("cult_talei_oxhide", 0.018, 0.014, 0.007, n_seg=10, axis="z", center=(0.0, 0.0, 0.014))
+    items.append(("Emblem_hill_talei", m))
+
+    # Seal_hill_talei: Carved lauburu four-comma Pyrenean oak tally
+    m = PropMeshBuilder("Seal_hill_talei")
+    oak_disc = [(0.044 * math.cos(k * TAU / 12), 0.044 * math.sin(k * TAU / 12)) for k in range(12)]
+    m.add_polygon_extrusion("cult_talei_oak", oak_disc, -0.001, 0.009, bevel=0.002)
+    for k in range(4):
+        a = k * TAU / 4.0 + 0.35
+        cx_l, cy_l = 0.016 * math.cos(a), 0.016 * math.sin(a)
+        m.add_ellipsoid("cedar_warm", (0.013, 0.008, 0.005), center=(cx_l, cy_l, 0.011), n_seg=7, n_rings=4, rot=_rot_z(a + 0.6))
+    m.add_torus("hemp_rope", 0.011, 0.0035, n_maj=8, n_min=4, axis="z", offset=(0.0, 0.042, 0.005))
+    items.append(("Seal_hill_talei", m))
+
+    # Flourish_hill_talei: Dried golden Sanflauara (eguzkilore) sun-thistle rosette
+    m = PropMeshBuilder("Flourish_hill_talei")
+    for k in range(10):
+        a = k * TAU / 10.0
+        ray = [
+            (0.012 * math.cos(a - 0.25), 0.012 * math.sin(a - 0.25)),
+            (0.052 * math.cos(a), 0.052 * math.sin(a)),
+            (0.012 * math.cos(a + 0.25), 0.012 * math.sin(a + 0.25)),
+        ]
+        m.add_polygon_extrusion("cult_talei_sanflauara", ray, -0.001, 0.006, bevel=0.001)
+    m.add_ellipsoid("cult_talei_sanflauara", (0.020, 0.020, 0.011), center=(0.0, 0.0, 0.009), n_seg=10, n_rings=5)
+    m.add_torus("hemp_rope", 0.010, 0.0035, n_maj=8, n_min=4, axis="z", offset=(0.0, 0.036, 0.004))
+    items.append(("Flourish_hill_talei", m))
+
+    # --- 15. RESINMONGERS ---
+    # Emblem_resinmongers: Izani Rrezinmongarz stamped brass incense-censer badge
+    m = PropMeshBuilder("Emblem_resinmongers")
+    cen_badge = [((0.058 if k % 2 == 0 else 0.050) * math.cos(k * TAU / 12), (0.058 if k % 2 == 0 else 0.050) * math.sin(k * TAU / 12)) for k in range(12)]
+    m.add_polygon_extrusion("cult_resin_censer", cen_badge, -0.001, 0.011, bevel=0.0025)
+    # 3D relief censer bowl & 3 suspension chains on front face
+    m.add_trapezoid_prism("cult_resin_censer", (0.034, 0.008), (0.052, 0.010), 0.020, center=(0.0, -0.014, 0.014))
+    for sx in (-0.020, 0.0, 0.020):
+        m.add_tube("cult_resin_censer", (sx, -0.004, 0.014), (0.0, 0.032, 0.015), 0.003, 0.0025, n_seg=5)
+    items.append(("Emblem_resinmongers", m))
+
+    # Seal_resinmongers: Crimson wax & lead merchant bulla seal
+    m = PropMeshBuilder("Seal_resinmongers")
+    lead_rim = [(0.045 * math.cos(k * TAU / 12), 0.045 * math.sin(k * TAU / 12)) for k in range(12)]
+    m.add_polygon_extrusion("cult_resin_lead", lead_rim, -0.001, 0.008, bevel=0.002)
+    m.add_cylinder("cult_resin_wax", 0.033, 0.030, 0.008, n_seg=12, axis="z", center=(0.0, 0.0, 0.010))
+    for sx in (-0.014, 0.014):
+        m.add_box("hemp_rope", (0.009, 0.048, 0.004), center=(sx, -0.038, 0.003), rot=_rot_z(sx * 8.0))
+    items.append(("Seal_resinmongers", m))
+
+    # Flourish_resinmongers: Braided cord & brass cap suspending an amber resin tear tag + hojari pearls
+    m = PropMeshBuilder("Flourish_resinmongers")
+    m.add_torus("hemp_rope", 0.013, 0.004, n_maj=9, n_min=4, axis="z", offset=(0.0, 0.032, 0.008))
+    m.add_cylinder("cult_resin_censer", 0.009, 0.012, 0.012, n_seg=8, center=(0.0, 0.014, 0.012))
+    m.add_ellipsoid("cult_resin_tear", (0.018, 0.028, 0.015), center=(0.0, -0.014, 0.013), n_seg=10, n_rings=6)
+    for sx in (-0.024, 0.024):
+        m.add_ellipsoid("frankincense_tears", (0.009, 0.012, 0.008), center=(sx, -0.006, 0.011), n_seg=7, n_rings=4)
+    items.append(("Flourish_resinmongers", m))
 
     return items
 
@@ -2416,6 +2627,38 @@ def _build_cargo_props_13_to_24() -> List[Tuple[str, Tuple[float, float, float],
     ))
     props.append(("rupee_purse", (0.26, 0.22, 0.18), m, sk))
 
+    # 25. frankincense_resin_sack.glb ([0.46, 0.40, 0.36]): Stitched palm-matting & burlap camel sack with open/tied golden-white frankincense tear neck
+    m = PropMeshBuilder("frankincense_resin_sack")
+    # Outer stitched Catch-Bowl palm-matting camel protective cradle wrapping base & lower flanks
+    mat_cradle = [
+        (0.0, 0.0), (0.185, 0.0), (0.226, 0.055), (0.232, 0.145),
+        (0.212, 0.215), (0.194, 0.215), (0.175, 0.04), (0.0, 0.04),
+    ]
+    m.add_lathe("palm_matting", mat_cradle, n_seg=14, scale_xz=(1.0, 0.87), lobe_fn=lambda th, _: 1.0 + 0.025 * math.cos(4.0 * th))
+    # Plump inner sewn burlap sack rising to rolled open/cinched neck cuff
+    in_sack = [
+        (0.165, 0.035), (0.214, 0.12), (0.198, 0.215), (0.152, 0.268),
+        (0.172, 0.302), (0.146, 0.318), (0.122, 0.278),
+    ]
+    m.add_lathe("burlap_natural", in_sack, n_seg=14, scale_xz=(1.0, 0.86), lobe_fn=lambda th, y: 1.0 + (0.04 * math.cos(6.0 * th) if y > 0.22 else 0.02 * math.cos(4.0 * th)))
+    # Stitched hemp belly-bands, neck tie-cord & camel-loading ear lugs
+    for hy, hr in ((0.120, 0.226), (0.208, 0.212), (0.270, 0.155)):
+        m.add_torus("hemp_rope", hr, 0.0085, n_maj=12, n_min=4, scale_xz=(1.0, 0.87), offset=(0.0, hy, 0.0))
+    for sx in (-1.0, 1.0):
+        m.add_ellipsoid("palm_matting", (0.042, 0.048, 0.028), center=(sx * 0.168, 0.308, 0.0), n_seg=7, n_rings=4, rot=_rot_z(-sx * 0.42))
+    # Brimming mound & sculpted droplets of golden-white hojari frankincense tears at open neck
+    m.add_lathe("frankincense_tears", [(0.132, 0.278), (0.108, 0.318), (0.058, 0.348), (0.0, 0.358)], n_seg=12, scale_xz=(1.0, 0.86))
+    for k in range(6):
+        a = k * 2.39996
+        rr = 0.024 + (k % 3) * 0.030
+        ty = 0.346 - rr * 0.26
+        m.add_ellipsoid("frankincense_tears", (0.022, 0.016, 0.018), center=(rr * math.cos(a), ty, rr * 0.86 * math.sin(a)), n_seg=6, n_rings=3, wobble_seed=30 + k, wobble_amp=0.12)
+    sk = m.normalize_to_envelope((0.46, 0.40, 0.36), _std_sockets(
+        front_xyz=(0.0, 0.155, 0.195), top_xyz=(0.0, 0.352, 0.0), tie_xyz=(0.0, 0.270, 0.142),
+        front_nrm=(0.0, 0.08, 1.0),
+    ))
+    props.append(("frankincense_resin_sack", (0.46, 0.40, 0.36), m, sk))
+
     return props
 
 
@@ -2637,16 +2880,16 @@ def build_all_8_containers() -> List[Tuple[str, Tuple[float, float, float], Prop
 # ==============================================================================
 
 def main() -> None:
-    print("=== Building Modular Pan-Cultural Trade Cargo, Bulk Containers & 12-Culture Packaging Kit ===")
+    print("=== Building Modular Pan-Cultural Trade Cargo, Bulk Containers & 15-Culture Packaging Kit ===")
     OUT_TRADE_DIR.mkdir(parents=True, exist_ok=True)
     tile_lib = synthesize_tile_library()
 
     failures: List[str] = []
     total_disk_bytes = 0
 
-    # 1. Export all 24 Generic Pan-Cultural Cargo & Treasury Props
+    # 1. Export all 25 Generic Pan-Cultural Cargo & Treasury Props
     cargo_specs = build_all_24_cargo_props()
-    assert len(cargo_specs) == 24, f"Expected 24 cargo props, got {len(cargo_specs)}"
+    assert len(cargo_specs) == 25, f"Expected 25 cargo props, got {len(cargo_specs)}"
     print(f"\n{'#':>2} | {'Cargo Prop (.glb)':<32} | {'Tris':>5} | {'Actual W x D x H (m)':<23} | {'min_y (m)':>9} | {'KB':>6}")
     print("-" * 92)
     for idx, (pname, target_wdh, mb, sockets) in enumerate(cargo_specs, 1):
@@ -2694,9 +2937,9 @@ def main() -> None:
         if abs(float(span[0]) - target_wdh[0]) > 0.003 or abs(float(span[2]) - target_wdh[1]) > 0.003 or abs(float(span[1]) - target_wdh[2]) > 0.003:
             failures.append(f"{cname}: span=({span[0]:.3f},{span[2]:.3f},{span[1]:.3f}) != {target_wdh}")
 
-    # 3. Export Swappable Pan-Cultural Packaging & Emblem Kit (36 root Node3Ds)
+    # 3. Export Swappable Pan-Cultural Packaging & Emblem Kit (45 root Node3Ds across 15 cultures)
     kit_items = build_cultural_packaging_kit()
-    assert len(kit_items) == 36, f"Expected 36 cultural packaging nodes, got {len(kit_items)}"
+    assert len(kit_items) == 45, f"Expected 45 cultural packaging nodes, got {len(kit_items)}"
     kit_path = OUT_TRADE_DIR / "cultural_packaging_kit.glb"
     kit_tris, kit_bytes, kit_stats = export_packaging_kit_glb(kit_path, kit_items, tile_lib)
     total_disk_bytes += kit_bytes
@@ -2724,14 +2967,14 @@ def main() -> None:
 
     print("-" * 86)
     print(
-        f"[SUMMARY] Exported 33 .glb files (24 cargo + 8 containers + cultural_packaging_kit.glb = {kit_tris} kit tris), "
+        f"[SUMMARY] Exported 34 .glb files (25 cargo + 8 containers + cultural_packaging_kit.glb = {kit_tris} kit tris), "
         f"total size = {total_disk_bytes / (1024.0 * 1024.0):.2f} MiB"
     )
     if failures:
         for fmsg in failures:
             print(f"[FAIL] {fmsg}")
         raise AssertionError("; ".join(failures))
-    print("[OK] All 33 Modular Pan-Cultural Trade Cargo & Packaging .glb assets verified cleanly!")
+    print("[OK] All 34 Modular Pan-Cultural Trade Cargo & Packaging .glb assets verified cleanly!")
 
 
 if __name__ == "__main__":

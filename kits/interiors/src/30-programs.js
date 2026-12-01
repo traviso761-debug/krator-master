@@ -69,7 +69,18 @@
     ds_wadi_bedroom: ['bedroom', 'cottage'],
     ds_khan_dorm: ['dormitory', 'barracks', 'bedroom'],
     ds_salt_works: ['store', 'shop', 'workshop', 'market', 'yard'],
-    ds_gypsum_kiln: ['workshop', 'store', 'yard']
+    ds_gypsum_kiln: ['workshop', 'store', 'yard'],
+    mn_resin_sorting: ['workshop', 'store', 'courtyard', 'yard', 'market'],
+    mn_weigh_house: ['warehouse', 'store', 'yard', 'courtyard', 'market'],
+    mn_strand_shed: ['beach', 'boathouse', 'quay', 'yard', 'store'],
+    gu_puna_cottage: ['cottage', 'living', 'bedroom', 'kitchen'],
+    gu_bench_hall: ['hall', 'audience', 'court', 'antechamber', 'living'],
+    gu_huaca_shrine: ['shrine', 'temple', 'hall', 'court', 'antechamber'],
+    gu_smelter: ['smithy', 'workshop', 'store', 'yard'],
+    gu_weaver_shop: ['workshop', 'shop', 'living', 'store'],
+    gu_gourd_shop: ['workshop', 'study', 'shop', 'store'],
+    gu_lime_works: ['workshop', 'store', 'yard'],
+    gu_storehouse: ['store', 'shop', 'kitchen', 'magazine']
   };
   IX.roomKinds = function (kind) { return [kind].concat(IX.KIND_ALIAS[kind] || []); };
   /* a catalog piece's role, for the FOOD and ITEM container slots: its own `role` (FK.set() pieces and
@@ -206,7 +217,43 @@
                        extra: 4 },
     ds_gypsum_kiln:  { require: [{ need: 'gypsum mill', types: ['workstation', 'loom'], n: 1 }, { need: 'plaster sacks', types: ['storage', 'stack'], n: 1 }],
                        optional: [{ types: ['tool', 'supply'], max: 2 }, { types: ['storage', 'stack', 'vessel'], max: 3 }, { types: ['workstation'], max: 1 }, SURFACE],
-                       extra: 4.5 }
+                       extra: 4.5 },
+    /* Mantis & Resinmonger Estates (settlements/mantis/PLAN.md) */
+    mn_resin_sorting: { require: [{ need: 'sorting mats and scales', types: ['workstation'], n: 2 }, { need: 'resin stores', types: ['storage', 'stack', 'supply', 'vessel'], n: 2 }],
+                        optional: [{ types: ['workstation'], max: 2 }, { types: ['storage', 'stack', 'supply', 'vessel'], max: 3 }, { types: SEATS, max: 1 }, SURFACE],
+                        extra: 5 },
+    mn_weigh_house:   { require: [{ need: 'steelyard weigh beam', types: ['workstation'], n: 1 }, { need: 'strongbox and sacks', types: ['storage', 'stack', 'supply'], n: 2 }],
+                        optional: [{ types: ['desk', 'table', 'counter'], max: 1 }, { types: SEATS, max: 2 }, { types: ['board', 'lamp'], max: 2 }, SURFACE],
+                        extra: 6 },
+    mn_strand_shed:   { require: [{ need: 'drying frames and mats', types: ['rack', 'workstation'], n: 2 }],
+                        optional: [{ types: ['vessel', 'supply', 'storage'], max: 3 }, { types: ['rack', 'workstation'], max: 2 }],
+                        extra: 7 },
+    /* Guari of Tiguantin (kits/guari, sets/guari.js) */
+    gu_puna_cottage: { require: [{ need: 'sleeping dais', types: ['bed'], n: 1 }, { need: 'hearth', types: ['stove', 'brazier'], n: 1 },
+                                 { need: 'wall niche or chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'chuno or water store', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                       optional: [{ types: ['workstation'], max: 1 }, { types: ['loom'], max: 1 }, { types: ['vessel', 'stack', 'storage'], max: 2 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, SURFACE],
+                       extra: 4.5 },
+    gu_bench_hall:   { require: [{ need: 'bench-throne', types: ['seating'], roles: ['throne'], n: 1 }, { need: 'lineage benches', types: ['bench', 'seating'], n: 2 }, { need: 'goblet stand or shrine', types: ['shrine', 'altar'], n: 1 }],
+                       optional: [{ types: ['table'], max: 2 }, { types: ['bench', 'seating'], max: 4 }, { types: ['storage'], max: 2 }, { types: ['vessel'], max: 2 }, { types: ['monument', 'statue', 'banner', 'art'], max: 2 }, { types: ['brazier', 'lamp'], max: 2 }, SURFACE],
+                       extra: 5.5 },
+    gu_huaca_shrine: { require: [{ need: 'offering altar', types: ['altar'], n: 1 }, { need: 'sacred goblet stand', types: ['shrine'], n: 1 }, { need: 'apu cairn', types: ['monument', 'statue'], n: 1 }],
+                       optional: [{ types: ['bench', 'seating'], max: 2 }, { types: ['storage', 'vessel'], max: 2 }, { types: ['brazier', 'lamp'], max: 2 }, SURFACE],
+                       extra: 6.0 },
+    gu_smelter:      { require: [{ need: 'huayra blowpipe furnace', types: ['stove'], roles: ['forge', 'hearth'], n: 1 }, { need: 'anvil-stone', types: ['workstation'], roles: ['anvil', 'workbench'], n: 1 }],
+                       optional: [{ types: ['stove', 'workstation'], max: 2 }, { types: ['vessel', 'storage', 'stack'], max: 2 }, { types: SEATS, max: 1 }, SURFACE],
+                       extra: 5.5 },
+    gu_weaver_shop:  { require: [{ need: 'weaving and dye vats', types: ['loom'], n: 1 }, { need: 'cloth and yarn storage', types: ['storage', 'stack'], n: 1 }],
+                       optional: [{ types: ['loom', 'workstation'], max: 2 }, { types: ['vessel', 'storage', 'stack'], max: 2 }, { types: ['table', 'counter'], max: 1 }, { types: SEATS, max: 2 }, SURFACE],
+                       extra: 5.0 },
+    gu_gourd_shop:   { require: [{ need: 'gourd pyrography bench', types: ['workstation'], roles: ['workbench'], n: 1 }, { need: 'stone pigment mortar', types: ['workstation'], n: 1 }],
+                       optional: [{ types: ['storage', 'shelf', 'vessel'], max: 3 }, { types: ['table', 'counter'], max: 1 }, { types: SEATS, max: 1 }, SURFACE],
+                       extra: 5.0 },
+    gu_lime_works:   { require: [{ need: 'slaked-lime trough', types: ['workstation'], n: 1 }, { need: 'mineral stores', types: ['storage', 'stack', 'vessel'], n: 1 }],
+                       optional: [{ types: ['workstation'], max: 2 }, { types: ['vessel', 'storage', 'stack'], max: 3 }, SURFACE],
+                       extra: 5.0 },
+    gu_storehouse:   { require: [{ need: 'honey jar rack', types: ['storage'], roles: FOOD, n: 1 }, { need: 'chuno mat', types: ['stack'], roles: FOOD, n: 1 }],
+                       optional: [{ types: ['vessel', 'storage', 'stack'], max: 4 }, { types: ['workstation'], max: 1 }, SURFACE],
+                       extra: 4.0 }
   };
   /* how big a room of each kind wants to be, relative to the others (the planner's area split) */
   IX.KIND_WEIGHT = { hall: 1.6, tavern: 2.2, shrine: 1.4, workshop: 1.6, library: 1.5, school: 1.6, barracks: 1.6,
@@ -214,7 +261,10 @@
     cottage: 1.4, living: 1.6, dormitory: 1.8, shop: 1.6, smithy: 1.8, stable: 1.8, bath: 0.5,
     chamber: 4, committee: 1.4, gallery: 1.2, lobby: 0.8, guard: 1, war_room: 1.6, armoury: 1, magazine: 1, audience: 1.6, signals: 1, cell: 0.5,
     ds_mafraj: 1.6, ds_tannur: 1.2, ds_spice_shop: 1.5, ds_wadi_cottage: 1.4, ds_wadi_living: 1.6, ds_wadi_bedroom: 1.0,
-    ds_khan_dorm: 1.8, ds_salt_works: 1.6, ds_gypsum_kiln: 1.5 };
+    ds_khan_dorm: 1.8, ds_salt_works: 1.6, ds_gypsum_kiln: 1.5,
+    mn_resin_sorting: 1.6, mn_weigh_house: 1.7, mn_strand_shed: 1.6,
+    gu_puna_cottage: 1.4, gu_bench_hall: 2.0, gu_huaca_shrine: 1.8, gu_smelter: 1.7,
+    gu_weaver_shop: 1.6, gu_gourd_shop: 1.5, gu_lime_works: 1.5, gu_storehouse: 1.5 };
   /* what a building of a given type is divided into, per storey (Yuni's ROOM_PROGRAM table,
      64-interiors.js): fn(level, area, shell) -> [kind, ...], the first kind holds the street door
      (ground floor) or the stair's top (upper floors). planBuilding() takes a name from here, an
@@ -279,6 +329,8 @@
     'pylon': ['iziz', 'post-apoc', 'scrap', 'generic'],
     'dasri': ['eastabyss', 'iziz', 'nomad', 'generic', 'scrap'],
     'fellgang': ['tungang', 'post-apoc', 'scrap', 'generic'],
-    'jimjam': ['order', 'talia', 'iziz', 'generic', 'scrap']
+    'jimjam': ['order', 'talia', 'iziz', 'generic', 'scrap'],
+    'guari': ['talia', 'dalab', 'iziz', 'generic', 'scrap'],
+    'hill-talei': []
   };
 })(KratorInteriors);
