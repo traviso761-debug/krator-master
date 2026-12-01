@@ -102,7 +102,9 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			float ccr = i < 2 ? smoothstep(0.42, 0.68, 1.0 + ab.y / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : (i >= 10 && kcB[i].w < 0.5 ? smoothstep(-0.02, 0.04, ry - 0.88) : 0.0);
 			float csup = i < 4 ? smoothstep(0.42, 0.68, 1.0 + ab.y / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : ccr;
 			float pd = sh > 0.0 ? kcP + cflap * 0.035 + kcPO * kcM + (i >= 14 ? (ctier + cflap * 0.035) * 0.9 * kcM : 0.0) + smoothstep(0.03, 0.04, kcP) * 0.075 * ccr : 0.0;
-			float r = mix(kcA[i].w, kcR[i] > 0.0 ? kcR[i] : kcA[i].w, t) + pd;
+			// (a raised thigh or shin is 3 cm wider for the cloth on it: the capsule is the bare limb's, and what is worn on the
+			// leg under the robe showed through it in patches)
+			float r = mix(kcA[i].w, kcR[i] > 0.0 ? kcR[i] : kcA[i].w, t) + pd + (i < 4 && sh > 0.0 ? 0.03 * smoothstep(0.5, 1.0, 1.0 + abn.y) : 0.0);
 			if (i < 4 && sh > 0.0) {
 				// a bent knee's corner, which the thigh's and the shin's capsules leave uncovered (pushOut in 50-figure.js)
 				int th = i < 2 ? i : i - 2;

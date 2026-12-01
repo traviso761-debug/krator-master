@@ -3140,7 +3140,9 @@ const LEGJ := ["UpLeg", "Leg", "Foot", "Toe"]
 # garment's own body weights (kit bw, not the legs') put its points in this pose (a chain wholly above the hip joint),
 # or its top point (one reaching below: the rest keeps the shape it hangs in from its parent and moves with that point)
 const LEG_FOLLOW := 0.85        # the share of a thigh's swing a chain on its side takes (_rigid)
-const LEG_RIDE := 0.035         # metres the cloth laid on a raised leg stands off the leg's capsule (_rigid)
+const LEG_FOLLOW_A0 := 30.0     # degrees of thigh swing from hanging where the follow starts, and where it is whole
+const LEG_FOLLOW_A1 := 55.0
+const LEG_RIDE := 0.06          # metres the cloth laid on a raised leg stands off the leg's capsule: the bare limb's; trousers are worn over it (_rigid)
 func _rigid(ch: Dictionary) -> Transform3D:
 	var M: Transform3D = _gp(ch["parent"]) * (ch["pbind"] as Transform3D)
 	var tw := []
@@ -3242,9 +3244,16 @@ func _rigid(ch: Dictionary) -> Transform3D:
 			var d1: Vector3 = (_gp(kn_f).origin - hj).normalized()
 			var d0: Vector3 = (F.basis.orthonormalized() * (skeleton.get_bone_global_rest(kn_f).origin - skeleton.get_bone_global_rest(ul_f).origin)).normalized()
 			var ang := acos(clampf(d0.dot(d1), -1.0, 1.0))
-			# standing only (the hips at their height; a kick may lean the trunk): seated, kneeling or riding, the cloth lies
-			# on the thighs by the collisions as it did
-			var w_e := smoothstep(deg_to_rad(35.0), deg_to_rad(70.0), ang) * smoothstep(0.70, 0.82, hip_r)
+			# on one leg only (the other thigh still under the body): seated or riding, both thighs out, the cloth lies on
+			# them by the collisions as it did. Not by the hips' height: a kicker sinks on the standing leg as the knee comes
+			# up, and the cloth was let go just then
+			var o_side: String = "Right" if side == "Left" else "Left"
+			var o_ul := skeleton.find_bone(o_side + "UpLeg")
+			var o_kn := skeleton.find_bone(o_side + "Leg")
+			var o_ang := 0.0
+			if o_ul >= 0 and o_kn >= 0:
+				o_ang = acos(clampf(d0.dot((_gp(o_kn).origin - _gp(o_ul).origin).normalized()), -1.0, 1.0))
+			var w_e := smoothstep(deg_to_rad(LEG_FOLLOW_A0), deg_to_rad(LEG_FOLLOW_A1), ang) * (1.0 - smoothstep(deg_to_rad(50.0), deg_to_rad(75.0), o_ang)) * smoothstep(0.35, 0.55, hip_r)
 			if w_e <= 0.0:
 				continue
 			var sw_h := Vector3(d1.x - d0.x, 0.0, d1.z - d0.z)

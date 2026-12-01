@@ -3,7 +3,8 @@ extends SceneTree
 ##   python tools/harness.py lock --lane rtx -- <godot> --path godot --resolution 1600x900 --script res://tests/character/duel_moves_shots.gd
 ## The Character Lab's monk-against-monk duel with the auto bout off; each move is begun through the director with the
 ## outcome forced to a hit, and pictured in its wind-up and at its measured moment of contact. DUEL_SHOT: the path stem;
-## DUEL_MOVES: other attack keys, comma separated.
+## DUEL_MOVES: other attack keys, comma separated. DUEL_STEP / DUEL_LEN: every so many seconds of each move, to so
+## many; DUEL_RGB: in the RGB layer audit view with the defender hidden (tools/cloth_clip_audit.py counts the pictures).
 var MOVES: Array = ["m2m_punch_cross", "m2m_kick_side", "m2m_kick_breach", "m2m_kick_spin"]
 var lab: Node = null
 var f := 0
@@ -12,9 +13,17 @@ var t := 0.0
 var hit_t := 0.0
 var stage := 0
 var wait := 0.0
+var step_s := 0.0
+var len_s := 1.4
+var nxt := 0.0
+var set_view := false
 
 
 func _initialize() -> void:
+	if OS.get_environment("DUEL_STEP") != "":
+		step_s = float(OS.get_environment("DUEL_STEP"))
+	if OS.get_environment("DUEL_LEN") != "":
+		len_s = float(OS.get_environment("DUEL_LEN"))
 	if OS.get_environment("DUEL_MOVES") != "":
 		MOVES = Array(OS.get_environment("DUEL_MOVES").split(","))
 	lab = (load("res://character_lab.tscn") as PackedScene).instantiate()
@@ -44,6 +53,19 @@ func _process(dt: float) -> bool:
 			var fd: Dictionary = lab.get(sl)
 			if fd.has("fig"):
 				(fd["fig"] as Node).set("cloth", OS.get_environment("DUEL_CLOTH") == "1")
+	# DUEL_RGB: the lab's RGB layer audit view (each garment slot one flat colour: the trousers cyan, the top lime), the
+	# other fighter hidden and the panels off, so a picture can be counted
+	if OS.get_environment("DUEL_RGB") != "" and not set_view:
+		set_view = true
+		lab.call("set_debug_view_mode", 1)
+		for cn: String in ["_combat_panel", "_combat_hud_root"]:
+			var c_ui: Variant = lab.get(cn)
+			if c_ui is CanvasItem:
+				(c_ui as CanvasItem).visible = false
+	if OS.get_environment("DUEL_RGB") != "":
+		var fb_d: Dictionary = lab.get("fighter_b")
+		if fb_d.has("fig") and (fb_d["fig"] as Node3D).visible:
+			(fb_d["fig"] as Node3D).visible = false
 	var br := _brains()
 	if br.is_empty():
 		print("FAIL  the lab has no duel")
@@ -69,6 +91,18 @@ func _process(dt: float) -> bool:
 		return false
 	t += dt
 	var stem := OS.get_environment("DUEL_SHOT")
+	if step_s > 0.0:
+		# the clip in steps (DUEL_STEP seconds, to DUEL_LEN): <stem>-<move>-t<ms>.png, for tools/cloth_clip_audit.py
+		if stage == 1:
+			nxt = step_s
+			stage = 2
+		if t >= nxt:
+			root.get_texture().get_image().save_png("%s-%d-t%04d.png" % [stem, mi, int(round(nxt * 1000.0))])
+			nxt += step_s
+		if nxt > len_s + 1e-4:
+			stage = 0
+			wait = 0.0
+		return false
 	if stage == 1 and t >= hit_t * 0.55:
 		root.get_texture().get_image().save_png("%s-%d-windup.png" % [stem, mi])
 		stage = 2
