@@ -15,7 +15,7 @@
     "core/atmos/89-atmos-a-waves.js": "77ab3264db6d412a82c8d7b2f0f1e643a1cc65537c3456248f9193b6621dbc98",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/30s-core-season-flush.js": "2367234f998ebaa2e6480f7ee00af648a361aef85ccac606286155a478260a14",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
@@ -463,7 +463,6 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -489,16 +488,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/gihon/build-manifest-town.json": "07d7b99ba19b9bf8521253d182f9b5d32ab314247e1bcf951d1670c142d0843b",
-    "settlements/gihon/dist/gihon.html": "282218c12499ede9905b46575b42d84144e1cc1a343591f1b651756bc0c251d1",
+    "settlements/gihon/build-manifest-town.json": "b1a1e8ba8a0f2be37e3d85789d3fbd83e626e565ab3f636e4dcdca5d2ec6b723",
+    "settlements/gihon/dist/gihon.html": "3bda7e76cade3b7cade2504548e25d0ad829c4cf6258f1701713eaf0ac2ef4b3",
     "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b",
-    "settlements/gihon/gen/69g2-gh-flora-bundle.js": "207d61301dbe24a44af55ba14e9b0948123bafa27bd88559456fe86d93e37118"
+    "settlements/gihon/gen/69g2-gh-flora-bundle.js": "2b87551607df22af2e2a6173d35fb6c134f0602065c1ea856f66809547d8281a"
    },
    "outputs_raw": {
-    "settlements/gihon/build-manifest-town.json": "07d7b99ba19b9bf8521253d182f9b5d32ab314247e1bcf951d1670c142d0843b",
-    "settlements/gihon/dist/gihon.html": "282218c12499ede9905b46575b42d84144e1cc1a343591f1b651756bc0c251d1",
+    "settlements/gihon/build-manifest-town.json": "b1a1e8ba8a0f2be37e3d85789d3fbd83e626e565ab3f636e4dcdca5d2ec6b723",
+    "settlements/gihon/dist/gihon.html": "3bda7e76cade3b7cade2504548e25d0ad829c4cf6258f1701713eaf0ac2ef4b3",
     "settlements/gihon/dist/gihon.tex.xanadu.js": "d73d595f3ff2f3df79a2fdadff852308298628fc05c074074f2b8e53b889f00b",
-    "settlements/gihon/gen/69g2-gh-flora-bundle.js": "207d61301dbe24a44af55ba14e9b0948123bafa27bd88559456fe86d93e37118"
+    "settlements/gihon/gen/69g2-gh-flora-bundle.js": "2b87551607df22af2e2a6173d35fb6c134f0602065c1ea856f66809547d8281a"
    }
   }
  }

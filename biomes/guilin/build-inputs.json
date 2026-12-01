@@ -70,7 +70,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
@@ -113,8 +113,7 @@
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/guilin/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -122,11 +121,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/guilin/dist/guilin.html": "5802bf9c020518938ed69e86881c45b2d4ee4601afab26ae75a0b9b794a53468",
+    "biomes/guilin/dist/guilin.html": "5160be39747556c38fe119dc96eef6e43f41ed527cf30ec79d62d40853654723",
     "biomes/guilin/dist/guilin.tex.guilin.js": "77f45d61997218f75d25ca77f2596d9ec9bd8f30f84cb1eb0f47e59d6a5a1254"
    },
    "outputs_raw": {
-    "biomes/guilin/dist/guilin.html": "5802bf9c020518938ed69e86881c45b2d4ee4601afab26ae75a0b9b794a53468",
+    "biomes/guilin/dist/guilin.html": "5160be39747556c38fe119dc96eef6e43f41ed527cf30ec79d62d40853654723",
     "biomes/guilin/dist/guilin.tex.guilin.js": "77f45d61997218f75d25ca77f2596d9ec9bd8f30f84cb1eb0f47e59d6a5a1254"
    }
   }

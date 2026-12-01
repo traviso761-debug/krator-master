@@ -48,7 +48,7 @@
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/35-core-anim.js": "22fb42a40a972749b03260cff244169c7148df6161cbc6171ebf2e4d537a2cef",
     "core/biome/36-core-walker.js": "84089426e2cc080bc64ce4b0d08210e56d98b2f6ce4e1822e2a70cd4f167544d",
@@ -485,8 +485,7 @@
     "settlements/voth/ringsea.py": "2844e2c31501fea2707af2a35cde294f40087737c889e4373c6a6a78f8adcb16",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -522,24 +521,24 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/marr/build-manifest-city.json": "372f974a1cb6753391532e043c9718d23477f4d6dcc44f2bb925045b67709311",
+    "kits/marr/build-manifest-city.json": "d521427f4a57bcb52bd93e12a94f47d92951fd875add7c368fe4f71dec01870e",
     "kits/marr/build-manifest-kit.json": "597723bb5902d2cc4c1678986568a6e445372a65bb7435d0a1178440d8bec89f",
     "kits/marr/dist/marr-kit.html": "2261ff641451083f1392a06f429e45dba3f43f77a3def19673de8d5ad5937daf",
     "kits/marr/dist/marr-kit.tex.iziz-2.js": "4724988b9cfe4a6812c5658e0f4bc6fbe0431bfdf33cc6810cdeb41101213013",
     "kits/marr/dist/marr-kit.tex.iziz.js": "5ce1e384b1b8e8f0cd05642ade0df506c05ff8b7a51607275de3e31135050c3a",
     "kits/marr/dist/marr-kit.tex.marr.js": "b90bc9c0771df7e0b7f3b5dedf07629a12a504d285e276888748948f6ba5c28d",
-    "kits/marr/dist/marr.html": "b2b1239a4516776b586a6bbe7581bb082d3723e56de7e06764b77c695046379a",
+    "kits/marr/dist/marr.html": "b2504f408313c8b55335bc31195f2e8fac9a2f993cf36e47ef0c409670fd3984",
     "kits/marr/dist/marr.tex.iziz.js": "84a605d91083b76c5dfd66cfc73d80c2e7d1330db22ef0dbc74afab756428791",
     "kits/marr/dist/marr.tex.marr.js": "0ba82767bd279159c86bc6ddecae962ae74b724af45928c4a7c9bbf14e55c5f8"
    },
    "outputs_raw": {
-    "kits/marr/build-manifest-city.json": "48062b885de9a460a38671d0125c12f0aee1161f4493315c53aba01431b04e31",
+    "kits/marr/build-manifest-city.json": "7d5db2eda1c9aa2d99161df3704ac96cc2f589f9d60797d9d594b2fb3ec8911b",
     "kits/marr/build-manifest-kit.json": "7caf5bea66daf1ba816911394b90fc7056c57d2476aa7854c783785fbdd8a5ed",
     "kits/marr/dist/marr-kit.html": "83697023d6c85097f739f4b96edf26588bf74061c01b0078923788db69d1491f",
     "kits/marr/dist/marr-kit.tex.iziz-2.js": "4724988b9cfe4a6812c5658e0f4bc6fbe0431bfdf33cc6810cdeb41101213013",
     "kits/marr/dist/marr-kit.tex.iziz.js": "5ce1e384b1b8e8f0cd05642ade0df506c05ff8b7a51607275de3e31135050c3a",
     "kits/marr/dist/marr-kit.tex.marr.js": "b90bc9c0771df7e0b7f3b5dedf07629a12a504d285e276888748948f6ba5c28d",
-    "kits/marr/dist/marr.html": "7c3ede8b8c565e561d3a5856bcfceed81ae4a8ac302f92f59bde477a367423db",
+    "kits/marr/dist/marr.html": "a0b3e0108db2af1f7836d085fa84a9bc5935b8e2298cafc89398518f67a2c54b",
     "kits/marr/dist/marr.tex.iziz.js": "84a605d91083b76c5dfd66cfc73d80c2e7d1330db22ef0dbc74afab756428791",
     "kits/marr/dist/marr.tex.marr.js": "0ba82767bd279159c86bc6ddecae962ae74b724af45928c4a7c9bbf14e55c5f8"
    }

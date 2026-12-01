@@ -69,7 +69,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -138,8 +138,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/greatchasm/src": "5782dd8687c148f9652572cf027c97eec5623c6e8ee3c9f314365093ab405dd1",
@@ -147,10 +146,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greatchasm/dist/greatchasm.html": "898051d23a8f1e2ba6b586b2e0e91bf01b93b45fa20de797c3883b46e09c5c84"
+    "biomes/greatchasm/dist/greatchasm.html": "5b3e66f6a4e047334f82b47f0e29d346e7d2989bd7b359898617b924f097122e"
    },
    "outputs_raw": {
-    "biomes/greatchasm/dist/greatchasm.html": "898051d23a8f1e2ba6b586b2e0e91bf01b93b45fa20de797c3883b46e09c5c84"
+    "biomes/greatchasm/dist/greatchasm.html": "5b3e66f6a4e047334f82b47f0e29d346e7d2989bd7b359898617b924f097122e"
    }
   },
   "build.py --station bench": {
@@ -220,7 +219,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -289,8 +288,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/greatchasm/src": "5782dd8687c148f9652572cf027c97eec5623c6e8ee3c9f314365093ab405dd1",
@@ -298,10 +296,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greatchasm/dist/greatchasm-bench.html": "d99307ee730a08c93aafa94f609dc90f49d507e4b3d5288c90a9a5e3850ef4c4"
+    "biomes/greatchasm/dist/greatchasm-bench.html": "37fff986e96153a3346d5e4e52a60d56f5980278f286bc0ea8458d05c1082b9b"
    },
    "outputs_raw": {
-    "biomes/greatchasm/dist/greatchasm-bench.html": "d99307ee730a08c93aafa94f609dc90f49d507e4b3d5288c90a9a5e3850ef4c4"
+    "biomes/greatchasm/dist/greatchasm-bench.html": "37fff986e96153a3346d5e4e52a60d56f5980278f286bc0ea8458d05c1082b9b"
    }
   },
   "build.py --station deep": {
@@ -366,7 +364,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -435,8 +433,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/greatchasm/src": "5782dd8687c148f9652572cf027c97eec5623c6e8ee3c9f314365093ab405dd1",
@@ -444,10 +441,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greatchasm/dist/greatchasm-deep.html": "bed3cfd23657b2a285650157bbdc0a8046b7e79d67ff93a87aa5a3572b39b13d"
+    "biomes/greatchasm/dist/greatchasm-deep.html": "ef5748af5149992fb453540efbb52c1f3339c5ac32dc5b883c3ae5ab6d6a02d5"
    },
    "outputs_raw": {
-    "biomes/greatchasm/dist/greatchasm-deep.html": "bed3cfd23657b2a285650157bbdc0a8046b7e79d67ff93a87aa5a3572b39b13d"
+    "biomes/greatchasm/dist/greatchasm-deep.html": "ef5748af5149992fb453540efbb52c1f3339c5ac32dc5b883c3ae5ab6d6a02d5"
    }
   },
   "build.py --station eastrim": {
@@ -511,7 +508,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -580,8 +577,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/greatchasm/src": "5782dd8687c148f9652572cf027c97eec5623c6e8ee3c9f314365093ab405dd1",
@@ -589,10 +585,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greatchasm/dist/greatchasm-eastrim.html": "911f45d944d2a8de4fa5728f19b463e3c22fc5e18118a0ae6b72567436b07b18"
+    "biomes/greatchasm/dist/greatchasm-eastrim.html": "812174671b6e6662e4adef3a6cdedd5e0298b64e9186bf634088b81ea831b51b"
    },
    "outputs_raw": {
-    "biomes/greatchasm/dist/greatchasm-eastrim.html": "911f45d944d2a8de4fa5728f19b463e3c22fc5e18118a0ae6b72567436b07b18"
+    "biomes/greatchasm/dist/greatchasm-eastrim.html": "812174671b6e6662e4adef3a6cdedd5e0298b64e9186bf634088b81ea831b51b"
    }
   },
   "build.py --station headwall": {
@@ -662,7 +658,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -731,8 +727,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/greatchasm/src": "5782dd8687c148f9652572cf027c97eec5623c6e8ee3c9f314365093ab405dd1",
@@ -740,10 +735,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greatchasm/dist/greatchasm-headwall.html": "ab2a35b51eb94e1e645645efd8e62d196253b3d115bad78b085efac71aa004b9"
+    "biomes/greatchasm/dist/greatchasm-headwall.html": "a5d6d90496c2cb09bf007ad75cecd38eeaab49a3093b859a2a9820ae918353e6"
    },
    "outputs_raw": {
-    "biomes/greatchasm/dist/greatchasm-headwall.html": "ab2a35b51eb94e1e645645efd8e62d196253b3d115bad78b085efac71aa004b9"
+    "biomes/greatchasm/dist/greatchasm-headwall.html": "a5d6d90496c2cb09bf007ad75cecd38eeaab49a3093b859a2a9820ae918353e6"
    }
   },
   "build.py --station sill": {
@@ -814,7 +809,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -883,8 +878,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/greatchasm/src": "5782dd8687c148f9652572cf027c97eec5623c6e8ee3c9f314365093ab405dd1",
@@ -892,10 +886,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/greatchasm/dist/greatchasm.html": "898051d23a8f1e2ba6b586b2e0e91bf01b93b45fa20de797c3883b46e09c5c84"
+    "biomes/greatchasm/dist/greatchasm.html": "5b3e66f6a4e047334f82b47f0e29d346e7d2989bd7b359898617b924f097122e"
    },
    "outputs_raw": {
-    "biomes/greatchasm/dist/greatchasm.html": "898051d23a8f1e2ba6b586b2e0e91bf01b93b45fa20de797c3883b46e09c5c84"
+    "biomes/greatchasm/dist/greatchasm.html": "5b3e66f6a4e047334f82b47f0e29d346e7d2989bd7b359898617b924f097122e"
    }
   }
  }

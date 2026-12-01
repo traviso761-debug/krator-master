@@ -20,7 +20,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -288,8 +288,7 @@
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/ancients-interiors/src": "909eb0c4a1cb98caa84bc495cc9410b3ecd5c2a0ca2e36d4b1e59d7447d9f89d",
@@ -302,11 +301,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/cascade/dist/cascade.html": "1925c8c8540c4a6ea5ab5a7a5f7081e8aa8858b1e906ad578d9df9edcc0305b1",
+    "kits/cascade/dist/cascade.html": "3592267019f0ef2769cde3cf3e392a73984f49a78db564d4a9266cd78ffc60ad",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    },
    "outputs_raw": {
-    "kits/cascade/dist/cascade.html": "1925c8c8540c4a6ea5ab5a7a5f7081e8aa8858b1e906ad578d9df9edcc0305b1",
+    "kits/cascade/dist/cascade.html": "3592267019f0ef2769cde3cf3e392a73984f49a78db564d4a9266cd78ffc60ad",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    }
   }

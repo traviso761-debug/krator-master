@@ -121,7 +121,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -201,8 +201,7 @@
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/springhollows": "714f3fb00236ac84db9375dbca454677b1f1ac3fefea2aed17d0c91d3cae51a2",
@@ -211,11 +210,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows.html": "524fdb6353bfbc2274aa3aa9d02404dbb5fef86aff91a3e5749fb62d6cd4c64a",
+    "biomes/springhollows/dist/springhollows.html": "3124e6f4c1941e26486ec1c7c56fa8c36ec0aa16361572e643a2ceb0d19d3285",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows.html": "524fdb6353bfbc2274aa3aa9d02404dbb5fef86aff91a3e5749fb62d6cd4c64a",
+    "biomes/springhollows/dist/springhollows.html": "3124e6f4c1941e26486ec1c7c56fa8c36ec0aa16361572e643a2ceb0d19d3285",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -339,7 +338,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -419,8 +418,7 @@
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/springhollows": "714f3fb00236ac84db9375dbca454677b1f1ac3fefea2aed17d0c91d3cae51a2",
@@ -429,11 +427,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-fenestre.html": "1e2cc3b24259d1083503420b6dd0d920b7dec973d33139059ac8d0b90f16a00b",
+    "biomes/springhollows/dist/springhollows-fenestre.html": "b7630386c4b863c80db703a405b781ffcdde3e2680c896a77a36c2ce54f9c6c1",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-fenestre.html": "1e2cc3b24259d1083503420b6dd0d920b7dec973d33139059ac8d0b90f16a00b",
+    "biomes/springhollows/dist/springhollows-fenestre.html": "b7630386c4b863c80db703a405b781ffcdde3e2680c896a77a36c2ce54f9c6c1",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -557,7 +555,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -637,8 +635,7 @@
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/springhollows": "714f3fb00236ac84db9375dbca454677b1f1ac3fefea2aed17d0c91d3cae51a2",
@@ -647,11 +644,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-glade.html": "bf19b764047df2bade38a66c372e04646be036e2b042683310add47b5212a63d",
+    "biomes/springhollows/dist/springhollows-glade.html": "7638b1196105c18c029f72d321389f44f243df571d17b195f4e85a607ca1eec7",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-glade.html": "bf19b764047df2bade38a66c372e04646be036e2b042683310add47b5212a63d",
+    "biomes/springhollows/dist/springhollows-glade.html": "7638b1196105c18c029f72d321389f44f243df571d17b195f4e85a607ca1eec7",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -775,7 +772,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -855,8 +852,7 @@
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/springhollows": "714f3fb00236ac84db9375dbca454677b1f1ac3fefea2aed17d0c91d3cae51a2",
@@ -865,11 +861,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "cfe6a440edcc6b4a4010f11961f41160dee275a430447505f5a6b42d236d3f9c",
+    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "e60d64cb4f50ef9f53e7e3547d5089cda0ecb030575a73c168bccf58ff6f0f5d",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "cfe6a440edcc6b4a4010f11961f41160dee275a430447505f5a6b42d236d3f9c",
+    "biomes/springhollows/dist/springhollows-porphyryrelict.html": "e60d64cb4f50ef9f53e7e3547d5089cda0ecb030575a73c168bccf58ff6f0f5d",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -993,7 +989,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1073,8 +1069,7 @@
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/springhollows": "714f3fb00236ac84db9375dbca454677b1f1ac3fefea2aed17d0c91d3cae51a2",
@@ -1083,11 +1078,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows-shutin.html": "38ccd62d1952a61bc664c0dc3e65c1301d2c40e65a973b3b0dfba7f5653f1161",
+    "biomes/springhollows/dist/springhollows-shutin.html": "b6196f27cd333fddb93a06a9e31b6c836a8f5b663b515cc592dcc5fa9b58b61e",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows-shutin.html": "38ccd62d1952a61bc664c0dc3e65c1301d2c40e65a973b3b0dfba7f5653f1161",
+    "biomes/springhollows/dist/springhollows-shutin.html": "b6196f27cd333fddb93a06a9e31b6c836a8f5b663b515cc592dcc5fa9b58b61e",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   },
@@ -1211,7 +1206,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1291,8 +1286,7 @@
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/springhollows": "714f3fb00236ac84db9375dbca454677b1f1ac3fefea2aed17d0c91d3cae51a2",
@@ -1301,11 +1295,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/springhollows/dist/springhollows.html": "524fdb6353bfbc2274aa3aa9d02404dbb5fef86aff91a3e5749fb62d6cd4c64a",
+    "biomes/springhollows/dist/springhollows.html": "3124e6f4c1941e26486ec1c7c56fa8c36ec0aa16361572e643a2ceb0d19d3285",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    },
    "outputs_raw": {
-    "biomes/springhollows/dist/springhollows.html": "524fdb6353bfbc2274aa3aa9d02404dbb5fef86aff91a3e5749fb62d6cd4c64a",
+    "biomes/springhollows/dist/springhollows.html": "3124e6f4c1941e26486ec1c7c56fa8c36ec0aa16361572e643a2ceb0d19d3285",
     "biomes/springhollows/dist/springhollows.tex.springhollows.js": "0b22ce45464daab2722f75a173c9a16c20fad32308edd2f177a721e0fb00a6d8"
    }
   }

@@ -122,7 +122,7 @@
     "kits/ancients/tex/whiteWorn.normal.webp": "6ecfa7ca0abf0adad1ad60dd5c21f15b887262643b000021d6dab37993d2b141",
     "kits/ancients/tex/whiteWorn.rough.webp": "1edab8491d7bb602ec78b43d1568da5923b08354b0790184767d6c005b2722e8",
     "kits/tungang/src/26k-kit.js": "f0208d65bfe4f66f30467e807ec2913b1c4c3b5bdd174dcded952e25f0f38404",
-    "kits/tungang/src/37-wk-rec.js": "5865af0f2547579f57c8b4ba96e775b8a24da73101dd8699710027a56a6d9ec6",
+    "kits/tungang/src/37-wk-rec.js": "8296f36b2cb3df3a03b2da97519bef222e7edc25c6d079a2768616e358355a72",
     "kits/tungang/src/40-fg-kit.js": "fbcfeae5cad4b2c613bbe3144478018328d3532f7a18355644ced869dfa43e33",
     "kits/tungang/src/42-fg-mass.js": "c0dc3539ce18b4dc5d26f8eb566562f07d95c48542098ca62d41af57d3206d2c",
     "kits/tungang/src/44-fg-wc-plan.js": "bb3b693acae6dda4e28693767b6f0bda3679f3ef8ba3440d452d0be2a4ac7cf2",
@@ -174,7 +174,7 @@
     "kits/tungang/tex/wood.albedo.webp": "af92ec5a90da3fb61efe4e041c3232dd7c10ae1e5484b016fc079799a2750966",
     "kits/tungang/tex/wood.normal.webp": "795ef401ec856aa70ef2659626f11e433e6bf0e39a3a4c2b4e21d7366950005b",
     "kits/tungang/tex/wood.rough.webp": "a0aaf35beedc4ad83f8ab4cd611e6a65ebd332b1fcfab7c33f2ad886bd0a7e17",
-    "kits/tungang/tungang_bundle.py": "37355f0239e67135ecfa12580f3abc52859b34993be720cc7152127b7acaa382",
+    "kits/tungang/tungang_bundle.py": "b8138a66e854c868c671f3c68fee992694688085883560dfa8cc1ca1c37f65dd",
     "settlements/dalab/src/69b-vern-mat.js": "8bbf761f08fa65f450d6c87939da07acea7bbf1f3a0c25d770410cb147c6c3e4",
     "settlements/dalab/src/69c-vern-helpers.js": "8714360ac7901e9a9ee2b930d3689cab68e4ca3b3b987bf3012d5d4b9fdcb078",
     "settlements/dalab/src/69d-dalab-mat.js": "f01a9d1b5b28605f8ff4075c219a852c315eb9f95653691ae87b6f7ce6907c0d",
@@ -355,8 +355,7 @@
     "settlements/ledge/tex/turf.albedo.webp": "70912fdb2f95fa5e1e8628fe0e2e55d5f14853129ffdaeedad1716725b9bf1f8",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/tungang/src": "2db439b05aff06c744b32a7f3270095a47cdd5322bf3c5c965910097930f7bce",
@@ -366,7 +365,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/ledge/dist/ledge.html": "4f3c5701b22c258ccf194679666d63909e51e03bea9242ae0da1d2bff75b0841",
+    "settlements/ledge/dist/ledge.html": "c3ff9845585e7ed2cb5089423aef0fc2cbb18bbbedb07cdb30209ca4374b4910",
     "settlements/ledge/dist/ledge.tex.ancients.js": "3bdd7a3008399e260ef0c692f5835e3c345c3e1ae65a3e803e7dcd9864ec51da",
     "settlements/ledge/dist/ledge.tex.dalab-2.js": "b5850fb3b523bc4be86b5cad095d68144e1ea14abc65b73901793072f3928327",
     "settlements/ledge/dist/ledge.tex.dalab.js": "c21496e442da218096bb98978a5a0b57d252aeac439294af9a06d09247213201",
@@ -374,7 +373,7 @@
     "settlements/ledge/dist/ledge.tex.tungang.js": "cad7db8cf3ea696836ea5afb16c43f273af22544d4789d7cc2fafe6623f2bc50"
    },
    "outputs_raw": {
-    "settlements/ledge/dist/ledge.html": "4f3c5701b22c258ccf194679666d63909e51e03bea9242ae0da1d2bff75b0841",
+    "settlements/ledge/dist/ledge.html": "c3ff9845585e7ed2cb5089423aef0fc2cbb18bbbedb07cdb30209ca4374b4910",
     "settlements/ledge/dist/ledge.tex.ancients.js": "3bdd7a3008399e260ef0c692f5835e3c345c3e1ae65a3e803e7dcd9864ec51da",
     "settlements/ledge/dist/ledge.tex.dalab-2.js": "b5850fb3b523bc4be86b5cad095d68144e1ea14abc65b73901793072f3928327",
     "settlements/ledge/dist/ledge.tex.dalab.js": "c21496e442da218096bb98978a5a0b57d252aeac439294af9a06d09247213201",

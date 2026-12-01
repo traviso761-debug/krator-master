@@ -48,7 +48,7 @@
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
-    "core/engine/37-wk-rec.js": "bf39a3a82cfd8b9f24d528aeacd44d332d3d23751f4ff2a14b21b72f4b95ea91",
+    "core/engine/37-wk-rec.js": "8ad8e8815ebad5f5b3e6a93db96c47d6b1c15330d3335e0a973e4c49a9e1d7bb",
     "core/engine/90-scene.js": "8135c00a296f861362517b9b59ddc7edb9681e12e728ffd4b2b9084638df0d9c",
     "core/engine/91f-furnish.js": "18efac3c46e960839ae311237e5409181ca02fe0111de5b9121ab63925cb8f7d",
     "core/engine/91i-interiors.js": "56b200586cf46d538cca893732808b28e576b3c9219581004bd9171aa1781ba0",
@@ -333,8 +333,7 @@
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "8da25848503989b5482ad3126d59de1cf68b3a8f1e52097dffd16e43ad4573d1",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/scale-model/model/data/h.png": "8da25848503989b5482ad3126d59de1cf68b3a8f1e52097dffd16e43ad4573d1"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -357,15 +356,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/gila/build-manifest.json": "998085f8c1107007624f96b48827df1f5d76f043f2ec1d9b950be702ccd62cd9",
-    "settlements/gila/dist/gila.html": "3b87eefdddc78e14ba1a99a43136f45afa9f4fa880c9009d6807b318a1c1bed8",
+    "settlements/gila/build-manifest.json": "4c78bc030fd77e3678ec4578c63e844d195a221a14165176b85194a3095ff219",
+    "settlements/gila/dist/gila.html": "f7171b582144b9680e1aebab7e3766bcdb57065d7f64c89b0929ab9910125e63",
     "settlements/gila/dist/gila.tex.gila.js": "919618d0a91375853f7cc97980a8f1283bde336e3cf78d0b82ec7d012b1c8c8c",
     "settlements/gila/dist/gila.tex.lizardmen-2.js": "713cc2138dfe23a62edfc674d4813415fdadee04679caad58ac751176284801c",
     "settlements/gila/dist/gila.tex.lizardmen.js": "0c7eaa7b51ba6c8a28d2006562bbb72ea4c901fa021a04e2f4285b62d8fce4da"
    },
    "outputs_raw": {
-    "settlements/gila/build-manifest.json": "998085f8c1107007624f96b48827df1f5d76f043f2ec1d9b950be702ccd62cd9",
-    "settlements/gila/dist/gila.html": "3b87eefdddc78e14ba1a99a43136f45afa9f4fa880c9009d6807b318a1c1bed8",
+    "settlements/gila/build-manifest.json": "4c78bc030fd77e3678ec4578c63e844d195a221a14165176b85194a3095ff219",
+    "settlements/gila/dist/gila.html": "f7171b582144b9680e1aebab7e3766bcdb57065d7f64c89b0929ab9910125e63",
     "settlements/gila/dist/gila.tex.gila.js": "919618d0a91375853f7cc97980a8f1283bde336e3cf78d0b82ec7d012b1c8c8c",
     "settlements/gila/dist/gila.tex.lizardmen-2.js": "713cc2138dfe23a62edfc674d4813415fdadee04679caad58ac751176284801c",
     "settlements/gila/dist/gila.tex.lizardmen.js": "0c7eaa7b51ba6c8a28d2006562bbb72ea4c901fa021a04e2f4285b62d8fce4da"

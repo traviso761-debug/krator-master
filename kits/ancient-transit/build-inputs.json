@@ -11,7 +11,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -150,8 +150,7 @@
     "kits/motor-vehicles/vehicles-core.js": "3f64404868277d8bda1c063d82b188d4c4893f3ac4624441a690eb38ed8de724",
     "kits/motor-vehicles/vehicles-detail.js": "833b14b967d19983c354920b5ad13850363118fc260dc11f358101ab8ae80ce8",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/ancient-transit": "00b5be3cd535a829d6528477408ae838ae57ef0f886d02cb9ef0dfc2a30487d0",
@@ -161,13 +160,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancient-transit/build-manifest.json": "06c82710737e1921f25e8663bbefd66f9a56dbd65bf0f7ca42931acf73289779",
-    "kits/ancient-transit/dist/ancient-transit.html": "39f1b8c2ea6d5e47b8fdaee788b3bf7eeb686b80e95bbeb1e92972206e898bc3",
+    "kits/ancient-transit/build-manifest.json": "ea9744a5f98c6c8d28aeed1d26ef14d5b1989adf59bb1c73354af4408616e4ce",
+    "kits/ancient-transit/dist/ancient-transit.html": "967e53e61cd4dccc9d009eb086c5889d9d3f2987a6e5c4cfaaa9312116d1d098",
     "kits/ancient-transit/dist/ancient-transit.tex.ancient-transit.js": "006858241b75ab6107bbac839d32b32b193f166df8aa30816d70ab975c61a306"
    },
    "outputs_raw": {
-    "kits/ancient-transit/build-manifest.json": "06c82710737e1921f25e8663bbefd66f9a56dbd65bf0f7ca42931acf73289779",
-    "kits/ancient-transit/dist/ancient-transit.html": "39f1b8c2ea6d5e47b8fdaee788b3bf7eeb686b80e95bbeb1e92972206e898bc3",
+    "kits/ancient-transit/build-manifest.json": "ea9744a5f98c6c8d28aeed1d26ef14d5b1989adf59bb1c73354af4408616e4ce",
+    "kits/ancient-transit/dist/ancient-transit.html": "967e53e61cd4dccc9d009eb086c5889d9d3f2987a6e5c4cfaaa9312116d1d098",
     "kits/ancient-transit/dist/ancient-transit.tex.ancient-transit.js": "006858241b75ab6107bbac839d32b32b193f166df8aa30816d70ab975c61a306"
    }
   }

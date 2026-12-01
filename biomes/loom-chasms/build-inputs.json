@@ -79,7 +79,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -155,8 +155,7 @@
     "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/loom-chasms/src": "241523f025d2571cfd1c222415f50e41992a33d55cb51e4e26fc01bf017acd1e",
@@ -165,10 +164,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "484b07e514cebac8541618c14388e003d374ed8c8485e491b3d350022339eb8c"
+    "biomes/loom-chasms/dist/loom-chasms.html": "bcbfffb894c3a8c0564d60cc6e6ba827d721dda94093988b4d0a88512ba2c2bc"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "484b07e514cebac8541618c14388e003d374ed8c8485e491b3d350022339eb8c"
+    "biomes/loom-chasms/dist/loom-chasms.html": "bcbfffb894c3a8c0564d60cc6e6ba827d721dda94093988b4d0a88512ba2c2bc"
    }
   },
   "build.py --station caelum": {
@@ -245,7 +244,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -315,8 +314,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/loom-chasms/src": "241523f025d2571cfd1c222415f50e41992a33d55cb51e4e26fc01bf017acd1e",
@@ -324,10 +322,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "121fc91e3a8cdebe27ddd7733e79a6f24e8e89494a44aa12e9ba85feb902cea5"
+    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "58fe2201ba90fe831cae0ac6e2a6dd6af2985700e44ddbe839f122aa07e9a7fa"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "121fc91e3a8cdebe27ddd7733e79a6f24e8e89494a44aa12e9ba85feb902cea5"
+    "biomes/loom-chasms/dist/loom-chasms-caelum.html": "58fe2201ba90fe831cae0ac6e2a6dd6af2985700e44ddbe839f122aa07e9a7fa"
    }
   },
   "build.py --station cradle": {
@@ -414,7 +412,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -494,8 +492,7 @@
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/loom-chasms/src": "241523f025d2571cfd1c222415f50e41992a33d55cb51e4e26fc01bf017acd1e",
@@ -503,10 +500,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "9cddbe9449e356b4bb204325ad5725b132d8e5418a27533ccec4cd8a1f2ba396"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "3e508975749a439e780db794f5eaf0a4147c937079c8ce1eab29561350d46ca5"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "9cddbe9449e356b4bb204325ad5725b132d8e5418a27533ccec4cd8a1f2ba396"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "3e508975749a439e780db794f5eaf0a4147c937079c8ce1eab29561350d46ca5"
    }
   },
   "build.py --station loom": {
@@ -587,7 +584,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -663,8 +660,7 @@
     "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/loom-chasms/src": "241523f025d2571cfd1c222415f50e41992a33d55cb51e4e26fc01bf017acd1e",
@@ -673,10 +669,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "484b07e514cebac8541618c14388e003d374ed8c8485e491b3d350022339eb8c"
+    "biomes/loom-chasms/dist/loom-chasms.html": "bcbfffb894c3a8c0564d60cc6e6ba827d721dda94093988b4d0a88512ba2c2bc"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms.html": "484b07e514cebac8541618c14388e003d374ed8c8485e491b3d350022339eb8c"
+    "biomes/loom-chasms/dist/loom-chasms.html": "bcbfffb894c3a8c0564d60cc6e6ba827d721dda94093988b4d0a88512ba2c2bc"
    }
   },
   "build.py --station monocline": {
@@ -751,7 +747,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -821,8 +817,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/loom-chasms/src": "241523f025d2571cfd1c222415f50e41992a33d55cb51e4e26fc01bf017acd1e",
@@ -830,10 +825,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "01bcf145ae30878056962504f4c36be603e960dcf53e0e3710b45aa1a12d59c7"
+    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "7692bf8230b777afddfc9eb7ec520bbf0b7ea5e03385303b8c658ff8f16d4131"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "01bcf145ae30878056962504f4c36be603e960dcf53e0e3710b45aa1a12d59c7"
+    "biomes/loom-chasms/dist/loom-chasms-monocline.html": "7692bf8230b777afddfc9eb7ec520bbf0b7ea5e03385303b8c658ff8f16d4131"
    }
   },
   "build.py --station whiteloom": {
@@ -906,7 +901,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -982,8 +977,7 @@
     "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/loom-chasms/src": "241523f025d2571cfd1c222415f50e41992a33d55cb51e4e26fc01bf017acd1e",
@@ -992,10 +986,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "663ac4b11bdacbfded419543091eb4b373f13860767d360ca01321edc5d7ffd9"
+    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "d99dd6163dc11c14a8323359588ca2f4fe7fa12b0c725108ef0c190e0c1d67bf"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "663ac4b11bdacbfded419543091eb4b373f13860767d360ca01321edc5d7ffd9"
+    "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": "d99dd6163dc11c14a8323359588ca2f4fe7fa12b0c725108ef0c190e0c1d67bf"
    }
   }
  }

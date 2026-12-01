@@ -26,7 +26,7 @@
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -64,7 +64,7 @@
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
-    "core/engine/37-wk-rec.js": "bf39a3a82cfd8b9f24d528aeacd44d332d3d23751f4ff2a14b21b72f4b95ea91",
+    "core/engine/37-wk-rec.js": "8ad8e8815ebad5f5b3e6a93db96c47d6b1c15330d3335e0a973e4c49a9e1d7bb",
     "core/engine/90-scene.js": "8135c00a296f861362517b9b59ddc7edb9681e12e728ffd4b2b9084638df0d9c",
     "core/engine/91f-furnish.js": "18efac3c46e960839ae311237e5409181ca02fe0111de5b9121ab63925cb8f7d",
     "core/engine/91i-interiors.js": "56b200586cf46d538cca893732808b28e576b3c9219581004bd9171aa1781ba0",
@@ -357,8 +357,7 @@
     "settlements/eternian-canal/src/99-host-z-ec-api.js": "2e3d5c9001712f1bf4d848d8a9d4a60cff16552784ef2dcd82eaedcbde032382",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -383,14 +382,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/eternian-canal/build-manifest.json": "c354bf5cca75fbe43f7ea558ebae7ddc09d2b3fcca825e1603cbf863ad81e4e5",
-    "settlements/eternian-canal/dist/eternian-canal.html": "30489d06cab6dda21808c9eb4645c32df69ee547ffd4cfd0b4652d1556cd447a",
+    "settlements/eternian-canal/build-manifest.json": "2677e823f65afad4cdc4137a9b71c50254376022d3b2e085d47d2c6a16f4603d",
+    "settlements/eternian-canal/dist/eternian-canal.html": "4a6c3fb7aad2953918b194b698a221f544364077d41eba410b10e1507adaa7b4",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian-2.js": "30d78cc28a123e001a9b2c3bac2bab7df5559a9cc7ab8b74401acd5540e3d16b",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian.js": "cdec5b70798ed187486c72dda240cc840619139a97df103574267f0dde0f486d"
    },
    "outputs_raw": {
-    "settlements/eternian-canal/build-manifest.json": "c354bf5cca75fbe43f7ea558ebae7ddc09d2b3fcca825e1603cbf863ad81e4e5",
-    "settlements/eternian-canal/dist/eternian-canal.html": "30489d06cab6dda21808c9eb4645c32df69ee547ffd4cfd0b4652d1556cd447a",
+    "settlements/eternian-canal/build-manifest.json": "2677e823f65afad4cdc4137a9b71c50254376022d3b2e085d47d2c6a16f4603d",
+    "settlements/eternian-canal/dist/eternian-canal.html": "4a6c3fb7aad2953918b194b698a221f544364077d41eba410b10e1507adaa7b4",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian-2.js": "30d78cc28a123e001a9b2c3bac2bab7df5559a9cc7ab8b74401acd5540e3d16b",
     "settlements/eternian-canal/dist/eternian-canal.tex.eternian.js": "cdec5b70798ed187486c72dda240cc840619139a97df103574267f0dde0f486d"
    }

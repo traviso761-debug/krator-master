@@ -53,7 +53,7 @@
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -372,8 +372,7 @@
     "settlements/ys/tex/woodV.rough.webp": "8df792868de730da67949922940e6e1ae855351c9d3d1ae092ed812b05e91d84",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
@@ -388,28 +387,28 @@
    "listed_by": "code",
    "outputs": {
     "settlements/ys/VENDOR.json": "f531b805522b98325232516534d0164613ac999c4e30fc32f1a8f4c90cf0a14e",
-    "settlements/ys/build-manifest-city.json": "f42f342109717471cee774cf54964d8f33d48c07f17f2d01ff71c5aba1643a2d",
+    "settlements/ys/build-manifest-city.json": "c20772523700a06dddad97beb28f1c61ac3e96935c3d8825c2593fd04317f650",
     "settlements/ys/build-manifest-kit.json": "bee54a9f1a4ad96a8fe55b803138d2cfc5b83d9e8c83657f2e5a042cb7c09a0f",
     "settlements/ys/build-manifest-mock.json": "23c8dd919b94323eaba2b451b4957c2d3906d3efaec1195e70b9df90e6f00455",
     "settlements/ys/dist/kit.html": "8da13592d2c2dbca2adc23964e63ab894e36ff4cb163b93c20afc6dad9d11225",
     "settlements/ys/dist/kit.tex.ys.js": "7700bb6e1f4eae19c606fd5a51ae91c5fd08e11b1c7e06d4685acfa0caec8c37",
     "settlements/ys/dist/mock.html": "48f8095e30d373b20748ede52b8ae934c8893a5dad99017056ed029bb55e72c7",
     "settlements/ys/dist/mock.tex.ys.js": "3aad357d0c9a83c0ccf71c6ab0c6daaefc0492cc27e9b8cf1d8fe7d36f87b525",
-    "settlements/ys/dist/ys.html": "0654f96ffb8804c93055a795b81d97347b64b91f5b78d63a25517cde76133857",
+    "settlements/ys/dist/ys.html": "3a771be845d8cb277396f38fadf5c77dc25f0591d16c97c3fa1f37624643631c",
     "settlements/ys/dist/ys.tex.nwbay.js": "c61d780de0d36a02faa60a048478c4dd6dc1668539a2ddd3b60282d8ba6b72bc",
     "settlements/ys/dist/ys.tex.ys-2.js": "83c91b843c0dde8395739076f44ce74a6877f39cc207064fb16d407c6e5bfe81",
     "settlements/ys/dist/ys.tex.ys.js": "6323fe9d0b2ce0ccef4f26760a00f27fe95d03188acb1b09e3f70ad22d1dae72"
    },
    "outputs_raw": {
     "settlements/ys/VENDOR.json": "f531b805522b98325232516534d0164613ac999c4e30fc32f1a8f4c90cf0a14e",
-    "settlements/ys/build-manifest-city.json": "f42f342109717471cee774cf54964d8f33d48c07f17f2d01ff71c5aba1643a2d",
+    "settlements/ys/build-manifest-city.json": "c20772523700a06dddad97beb28f1c61ac3e96935c3d8825c2593fd04317f650",
     "settlements/ys/build-manifest-kit.json": "bee54a9f1a4ad96a8fe55b803138d2cfc5b83d9e8c83657f2e5a042cb7c09a0f",
     "settlements/ys/build-manifest-mock.json": "23c8dd919b94323eaba2b451b4957c2d3906d3efaec1195e70b9df90e6f00455",
     "settlements/ys/dist/kit.html": "8da13592d2c2dbca2adc23964e63ab894e36ff4cb163b93c20afc6dad9d11225",
     "settlements/ys/dist/kit.tex.ys.js": "7700bb6e1f4eae19c606fd5a51ae91c5fd08e11b1c7e06d4685acfa0caec8c37",
     "settlements/ys/dist/mock.html": "48f8095e30d373b20748ede52b8ae934c8893a5dad99017056ed029bb55e72c7",
     "settlements/ys/dist/mock.tex.ys.js": "3aad357d0c9a83c0ccf71c6ab0c6daaefc0492cc27e9b8cf1d8fe7d36f87b525",
-    "settlements/ys/dist/ys.html": "0654f96ffb8804c93055a795b81d97347b64b91f5b78d63a25517cde76133857",
+    "settlements/ys/dist/ys.html": "3a771be845d8cb277396f38fadf5c77dc25f0591d16c97c3fa1f37624643631c",
     "settlements/ys/dist/ys.tex.nwbay.js": "c61d780de0d36a02faa60a048478c4dd6dc1668539a2ddd3b60282d8ba6b72bc",
     "settlements/ys/dist/ys.tex.ys-2.js": "83c91b843c0dde8395739076f44ce74a6877f39cc207064fb16d407c6e5bfe81",
     "settlements/ys/dist/ys.tex.ys.js": "6323fe9d0b2ce0ccef4f26760a00f27fe95d03188acb1b09e3f70ad22d1dae72"

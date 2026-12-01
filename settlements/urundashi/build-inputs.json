@@ -49,7 +49,7 @@
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -88,7 +88,7 @@
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
-    "core/engine/37-wk-rec.js": "bf39a3a82cfd8b9f24d528aeacd44d332d3d23751f4ff2a14b21b72f4b95ea91",
+    "core/engine/37-wk-rec.js": "8ad8e8815ebad5f5b3e6a93db96c47d6b1c15330d3335e0a973e4c49a9e1d7bb",
     "core/engine/90-scene.js": "8135c00a296f861362517b9b59ddc7edb9681e12e728ffd4b2b9084638df0d9c",
     "core/engine/91f-furnish.js": "18efac3c46e960839ae311237e5409181ca02fe0111de5b9121ab63925cb8f7d",
     "core/engine/91i-interiors.js": "56b200586cf46d538cca893732808b28e576b3c9219581004bd9171aa1781ba0",
@@ -370,8 +370,7 @@
     "settlements/urundashi/src/99-host-z-urundashi.js": "58659a5e6fc633e8dffb5ca0de3c2c36492543d3b57b2cc5f05d639271d069da",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/shighlands/stations": "7f085f64a70c5bc279e401aa8524a522111c21b2c3a884485fc4279ecd1aa73a",
@@ -397,15 +396,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/urundashi/build-manifest.json": "84c9015f5692bd34718c2d89287bc67f7a1a258f17807accee4acf47c6ae5b24",
-    "settlements/urundashi/dist/urundashi.html": "537c6708cfde94096e8ed2449f7cd427ff58173af5f96180ced8aac48b302a08",
+    "settlements/urundashi/build-manifest.json": "3ea389e9f6245ac240e4ba1fb30816ef3aeb250a3483f59ba8dd53974afbb97c",
+    "settlements/urundashi/dist/urundashi.html": "edc9564d95045e16aac554bc5d737de1e9188dcbd294e3bdf77708715e9a032f",
     "settlements/urundashi/dist/urundashi.tex.construction.js": "bb7f662d106a5feba4b98816eb87cabedb3a351f7d1cc0517739c3d3a73d180f",
     "settlements/urundashi/dist/urundashi.tex.shigh.js": "9af739b3b0ac7ca6f880efb93d835e8c998a22f431fc0ee635e128eceb0549da",
     "settlements/urundashi/dist/urundashi.tex.shumari.js": "69970ceda505fc0d8b7a24731c0e538c0d103db16aad538148d2b72cd7b1fc90"
    },
    "outputs_raw": {
-    "settlements/urundashi/build-manifest.json": "84c9015f5692bd34718c2d89287bc67f7a1a258f17807accee4acf47c6ae5b24",
-    "settlements/urundashi/dist/urundashi.html": "537c6708cfde94096e8ed2449f7cd427ff58173af5f96180ced8aac48b302a08",
+    "settlements/urundashi/build-manifest.json": "3ea389e9f6245ac240e4ba1fb30816ef3aeb250a3483f59ba8dd53974afbb97c",
+    "settlements/urundashi/dist/urundashi.html": "edc9564d95045e16aac554bc5d737de1e9188dcbd294e3bdf77708715e9a032f",
     "settlements/urundashi/dist/urundashi.tex.construction.js": "bb7f662d106a5feba4b98816eb87cabedb3a351f7d1cc0517739c3d3a73d180f",
     "settlements/urundashi/dist/urundashi.tex.shigh.js": "9af739b3b0ac7ca6f880efb93d835e8c998a22f431fc0ee635e128eceb0549da",
     "settlements/urundashi/dist/urundashi.tex.shumari.js": "69970ceda505fc0d8b7a24731c0e538c0d103db16aad538148d2b72cd7b1fc90"

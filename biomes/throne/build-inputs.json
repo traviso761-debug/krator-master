@@ -6,7 +6,7 @@
     "biomes/godthrone/src/45a5-host-region.js": "3251b595191c23bafaeb9c8c70e9ab88f2208dcaf030367be5882a9402b9740e",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/region.json": "b059c26a37b117551eccaa0503d1ba25ea1f6611aa656b4144a59760437f9d4b",
     "biomes/throne/src/00-head.html": "51c58328727776d16b817f22004d0b58dfd09ae0ed5eef5cf0f1aa5f97c05f83",
@@ -109,7 +109,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -155,8 +155,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/src": "dc5f91398fcac784e7cd289fdb7d7c3354b5fb9c108259a3a72c5c6222e805be",
@@ -164,12 +163,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne.html": "49a899a4e4fe4dd05dc198299e18f81ba37d5bcd8bcc24e1f52a716f3338989c",
-    "biomes/throne/dist/throne.tex.throne.js": "53283012a92ec2a917eb5f4e9ed156943960025bbc17385b1ede85a143dc8aca"
+    "biomes/throne/dist/throne.html": "ba2fcdfd7efd4e4ebf07bd6acd0fb5f56f268af1667ff396375edfcf4b617005",
+    "biomes/throne/dist/throne.tex.throne.js": "c888445039e0d5c5af60702add255f65647787dd24159cfecfbe4ddfcd2c31de"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne.html": "49a899a4e4fe4dd05dc198299e18f81ba37d5bcd8bcc24e1f52a716f3338989c",
-    "biomes/throne/dist/throne.tex.throne.js": "53283012a92ec2a917eb5f4e9ed156943960025bbc17385b1ede85a143dc8aca"
+    "biomes/throne/dist/throne.html": "ba2fcdfd7efd4e4ebf07bd6acd0fb5f56f268af1667ff396375edfcf4b617005",
+    "biomes/throne/dist/throne.tex.throne.js": "c888445039e0d5c5af60702add255f65647787dd24159cfecfbe4ddfcd2c31de"
    }
   },
   "build.py --station ashdesert": {
@@ -177,7 +176,7 @@
     "biomes/godthrone/src/45a5-host-region.js": "3251b595191c23bafaeb9c8c70e9ab88f2208dcaf030367be5882a9402b9740e",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
     "biomes/throne/src/50-biome-throne-species.js": "0c812d66b85eae265504ce3f3f69f44fb48f01bcd5359a086fb322a31b8a77cb",
@@ -257,7 +256,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -294,8 +293,7 @@
     "core/terrain/host/45-core-horizon-shade.js": "b3cf3ea84ecafe4d05e5c9692829f7fd2c62512dbaec37a1e7ed7bc44bcaf157",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "a62b42ad0d71469c490c1be77bd8742f39beeb0890629ebf480fd71596b62cdc",
@@ -305,12 +303,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-ash.html": "fed796d2a445dafb85f873c4bca98705de3474c576b740fc3cd2da452a8de382",
-    "biomes/throne/dist/throne-ash.tex.throne.js": "54353be90010ebbae0cf177653e03816b99d9cb4b80334008d3c9f16630219b2"
+    "biomes/throne/dist/throne-ash.html": "29151ec7518d64c5718aaa22db53cdb35df9091d27beb7602a76e16a8681f0dc",
+    "biomes/throne/dist/throne-ash.tex.throne.js": "ba571ac190df78ab8ff20c6550d64797ac7fa308262eb50f0bd3b24e510c88ed"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-ash.html": "fed796d2a445dafb85f873c4bca98705de3474c576b740fc3cd2da452a8de382",
-    "biomes/throne/dist/throne-ash.tex.throne.js": "54353be90010ebbae0cf177653e03816b99d9cb4b80334008d3c9f16630219b2"
+    "biomes/throne/dist/throne-ash.html": "29151ec7518d64c5718aaa22db53cdb35df9091d27beb7602a76e16a8681f0dc",
+    "biomes/throne/dist/throne-ash.tex.throne.js": "ba571ac190df78ab8ff20c6550d64797ac7fa308262eb50f0bd3b24e510c88ed"
    }
   },
   "build.py --station blast": {
@@ -318,7 +316,7 @@
     "biomes/godthrone/src/45a5-host-region.js": "3251b595191c23bafaeb9c8c70e9ab88f2208dcaf030367be5882a9402b9740e",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/shared/84s-host-strata-band.js": "586a7e1e6770823e5edb3ee90f84586e3a84532ed3f37f45db0a5dd3d15904e3",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
@@ -386,7 +384,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -424,8 +422,7 @@
     "core/terrain/host/45-core-horizon-shade.js": "b3cf3ea84ecafe4d05e5c9692829f7fd2c62512dbaec37a1e7ed7bc44bcaf157",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "d9af1231c352e2f12e2912f405c1185b243b669fc69f0e7372e1d8560dac45bb",
@@ -435,12 +432,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-blast.html": "e144a1fe4f0b6f0f11343d4b8337c449b2062744e91dc8bce0636e956f7981ab",
-    "biomes/throne/dist/throne-blast.tex.throne.js": "508fa41bc305cd04a1529726e9b26012d8b3dc72d5b0cce9165ef1e8716219e1"
+    "biomes/throne/dist/throne-blast.html": "3d6d1931a55d3d720708b163d78ec63af5861c914c3186f14ee4214f1987af84",
+    "biomes/throne/dist/throne-blast.tex.throne.js": "965c21890eb89680ef2ee7e251aa2aa616a8f07a474b6135fcfed4f9a80f0fdf"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-blast.html": "e144a1fe4f0b6f0f11343d4b8337c449b2062744e91dc8bce0636e956f7981ab",
-    "biomes/throne/dist/throne-blast.tex.throne.js": "508fa41bc305cd04a1529726e9b26012d8b3dc72d5b0cce9165ef1e8716219e1"
+    "biomes/throne/dist/throne-blast.html": "3d6d1931a55d3d720708b163d78ec63af5861c914c3186f14ee4214f1987af84",
+    "biomes/throne/dist/throne-blast.tex.throne.js": "965c21890eb89680ef2ee7e251aa2aa616a8f07a474b6135fcfed4f9a80f0fdf"
    }
   },
   "build.py --station caldera": {
@@ -452,7 +449,7 @@
     "biomes/rheolith/src/70-rheolith.js": "6f67f7420b4e8cf5e36a7c96d596e0c78465349c6a09568d91bfcfc4e3793f8a",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/shared/44r-host-breach.js": "caeec5d92cf44d16b3081c0230e060311a20212c37fa214b114506308a080151",
     "biomes/throne/shared/46k-host-klava-flows.js": "016fc685405c730d891fc3adbb3a515d22ed054c15e56290cb5b5e3124cc8082",
@@ -519,7 +516,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -556,8 +553,7 @@
     "core/terrain/host/45-core-horizon-shade.js": "b3cf3ea84ecafe4d05e5c9692829f7fd2c62512dbaec37a1e7ed7bc44bcaf157",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "cdc59a3899167abb9a3a458429e3e13d466472d3c82d67d7bcd5c87b397e6d2f",
@@ -567,12 +563,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-caldera.html": "d70d8637c066823951191701f458114194aa422071b2043a1803f08e4eb2816d",
-    "biomes/throne/dist/throne-caldera.tex.throne.js": "9cd9efbfa91959b7e04cba6f0c8d926d83e1617e6838b5ab76ee2bb5ccd38399"
+    "biomes/throne/dist/throne-caldera.html": "2e20817d32da21f3c7fc2cce41b819372451e234f1cb6646f81f4ff1234aee7b",
+    "biomes/throne/dist/throne-caldera.tex.throne.js": "2ff5c9f4a0c91cca16255e7ebe8b5e55a6e109ecd624c5b9e2ce488dfe5eb7c8"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-caldera.html": "d70d8637c066823951191701f458114194aa422071b2043a1803f08e4eb2816d",
-    "biomes/throne/dist/throne-caldera.tex.throne.js": "9cd9efbfa91959b7e04cba6f0c8d926d83e1617e6838b5ab76ee2bb5ccd38399"
+    "biomes/throne/dist/throne-caldera.html": "2e20817d32da21f3c7fc2cce41b819372451e234f1cb6646f81f4ff1234aee7b",
+    "biomes/throne/dist/throne-caldera.tex.throne.js": "2ff5c9f4a0c91cca16255e7ebe8b5e55a6e109ecd624c5b9e2ce488dfe5eb7c8"
    }
   },
   "build.py --station cloudforest": {
@@ -580,7 +576,7 @@
     "biomes/godthrone/src/45a5-host-region.js": "3251b595191c23bafaeb9c8c70e9ab88f2208dcaf030367be5882a9402b9740e",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
     "biomes/throne/src/50-biome-throne-species.js": "0c812d66b85eae265504ce3f3f69f44fb48f01bcd5359a086fb322a31b8a77cb",
@@ -656,7 +652,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -702,8 +698,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "a38b2f81d09e5a3e012671917a5fc25410310d08898d3f1c6952c1d26e995481",
@@ -713,12 +708,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-cloud.html": "ee91001042643294ef049136d0a1283ae62400dc029cdacc10b2879288c392de",
-    "biomes/throne/dist/throne-cloud.tex.throne.js": "2b134fd033d0bdbec3a93298ea4972223e4a71cd9e74e8f8108caabf4ffd7295"
+    "biomes/throne/dist/throne-cloud.html": "fd84b55d98de4b21808cbac3ce1d0c74fccb563761ba706ddbadba6280de4f5f",
+    "biomes/throne/dist/throne-cloud.tex.throne.js": "44a5bde53cc6c64d8e4a6e185b6bb7dc6118c0f1ba5d6c73866adf89a32d78e6"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-cloud.html": "ee91001042643294ef049136d0a1283ae62400dc029cdacc10b2879288c392de",
-    "biomes/throne/dist/throne-cloud.tex.throne.js": "2b134fd033d0bdbec3a93298ea4972223e4a71cd9e74e8f8108caabf4ffd7295"
+    "biomes/throne/dist/throne-cloud.html": "fd84b55d98de4b21808cbac3ce1d0c74fccb563761ba706ddbadba6280de4f5f",
+    "biomes/throne/dist/throne-cloud.tex.throne.js": "44a5bde53cc6c64d8e4a6e185b6bb7dc6118c0f1ba5d6c73866adf89a32d78e6"
    }
   },
   "build.py --station delta": {
@@ -726,7 +721,7 @@
     "biomes/godthrone/src/45a5-host-region.js": "3251b595191c23bafaeb9c8c70e9ab88f2208dcaf030367be5882a9402b9740e",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
     "biomes/throne/src/50-biome-throne-species.js": "0c812d66b85eae265504ce3f3f69f44fb48f01bcd5359a086fb322a31b8a77cb",
@@ -798,7 +793,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -844,8 +839,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "579f7d29675a3358d1c476aa3b95b30d10678f4917affde36f7675d5affb9fe5",
@@ -855,12 +849,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-delta.html": "993cce8418deddeb9b57cbfab471b197cd43e4ce9992d6cd0bb357f0eb69dbb0",
-    "biomes/throne/dist/throne-delta.tex.throne.js": "b769ca5cfad7696270b53df7793c13cc06ae029505d9f1be0933455ac77f644c"
+    "biomes/throne/dist/throne-delta.html": "d23967fb9edf28da1f853eade2a74469e878fc0e6a11414d0ebd41a7561b16c1",
+    "biomes/throne/dist/throne-delta.tex.throne.js": "0ec4169d88f2a1177d4ab6414fde8c93a598e9e7f6dca149823ea9c7b06af1fe"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-delta.html": "993cce8418deddeb9b57cbfab471b197cd43e4ce9992d6cd0bb357f0eb69dbb0",
-    "biomes/throne/dist/throne-delta.tex.throne.js": "b769ca5cfad7696270b53df7793c13cc06ae029505d9f1be0933455ac77f644c"
+    "biomes/throne/dist/throne-delta.html": "d23967fb9edf28da1f853eade2a74469e878fc0e6a11414d0ebd41a7561b16c1",
+    "biomes/throne/dist/throne-delta.tex.throne.js": "0ec4169d88f2a1177d4ab6414fde8c93a598e9e7f6dca149823ea9c7b06af1fe"
    }
   },
   "build.py --station frontier": {
@@ -901,7 +895,7 @@
     "biomes/hyperjungle/tex/wood.albedo.webp": "3610e134252bf8faaa5f8cc9932c13808694f728521f15fc06370841bca54045",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
     "biomes/throne/src/50-biome-throne-species.js": "0c812d66b85eae265504ce3f3f69f44fb48f01bcd5359a086fb322a31b8a77cb",
@@ -975,7 +969,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -1022,8 +1016,7 @@
     "core/water/ext/61-core-water-plume.js": "3b1eb79ddcc511cd6c09dc145253e116ed8377252c7d7811d2d9b3fa35faf18f",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "9775cdffb4ee434e3f2ce1073ce35fb9454de334b977f16c6fb5bbbbbc9f796d",
@@ -1033,14 +1026,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-frontier.html": "ea5ad8153b20b034ac34f647ed196ee76a16d69669c215d028998c8b7e33d237",
-    "biomes/throne/dist/throne-frontier.tex.hyperjungle.js": "69a516ef479d6e38f89ad51dabded2e6e60c0567958046b89d5e7a4973a7974b",
-    "biomes/throne/dist/throne-frontier.tex.throne.js": "da4e13e5434653f21da4c96b88558158bbfd0a157e89f87f21a573cd62750d2f"
+    "biomes/throne/dist/throne-frontier.html": "a9fb996fad8865e7d5e3b3e56eb35d530812aa39472b9d9d8833b06db09b496b",
+    "biomes/throne/dist/throne-frontier.tex.hyperjungle.js": "df001a500f5ba744ed74daaae3fc3f35fa59da05c494690cb042d71fc1b559a3",
+    "biomes/throne/dist/throne-frontier.tex.throne.js": "ddd4a6a5672afdc84829543584a02be1306982874199054642dcef076175ef2d"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-frontier.html": "ea5ad8153b20b034ac34f647ed196ee76a16d69669c215d028998c8b7e33d237",
-    "biomes/throne/dist/throne-frontier.tex.hyperjungle.js": "69a516ef479d6e38f89ad51dabded2e6e60c0567958046b89d5e7a4973a7974b",
-    "biomes/throne/dist/throne-frontier.tex.throne.js": "da4e13e5434653f21da4c96b88558158bbfd0a157e89f87f21a573cd62750d2f"
+    "biomes/throne/dist/throne-frontier.html": "a9fb996fad8865e7d5e3b3e56eb35d530812aa39472b9d9d8833b06db09b496b",
+    "biomes/throne/dist/throne-frontier.tex.hyperjungle.js": "df001a500f5ba744ed74daaae3fc3f35fa59da05c494690cb042d71fc1b559a3",
+    "biomes/throne/dist/throne-frontier.tex.throne.js": "ddd4a6a5672afdc84829543584a02be1306982874199054642dcef076175ef2d"
    }
   },
   "build.py --station glacier": {
@@ -1048,7 +1041,7 @@
     "biomes/godthrone/src/45a5-host-region.js": "3251b595191c23bafaeb9c8c70e9ab88f2208dcaf030367be5882a9402b9740e",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
     "biomes/throne/src/50-biome-throne-species.js": "0c812d66b85eae265504ce3f3f69f44fb48f01bcd5359a086fb322a31b8a77cb",
@@ -1116,7 +1109,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -1164,8 +1157,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "018562bf3e5cc88ed7b358635f6cad300ae71c35299217f1bd26887ad022c6fa",
@@ -1175,12 +1167,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-glacier.html": "a864241846b8052fa5e7822e0ec540386f0ce1dd469d0a281a00499b4d5ef851",
-    "biomes/throne/dist/throne-glacier.tex.throne.js": "ce0a4c25e3a23b4f8cf407007b749c6588f949080a22165a1e61ac5b756ec3dc"
+    "biomes/throne/dist/throne-glacier.html": "6092667294d42bcc0e61c3af6eda1fe6c7063d51d69738b9e59dc3416cf4afe2",
+    "biomes/throne/dist/throne-glacier.tex.throne.js": "92f9cf8b117bd32387aca7a0945e433cf96a22107f99d0371b998641aaf6dea5"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-glacier.html": "a864241846b8052fa5e7822e0ec540386f0ce1dd469d0a281a00499b4d5ef851",
-    "biomes/throne/dist/throne-glacier.tex.throne.js": "ce0a4c25e3a23b4f8cf407007b749c6588f949080a22165a1e61ac5b756ec3dc"
+    "biomes/throne/dist/throne-glacier.html": "6092667294d42bcc0e61c3af6eda1fe6c7063d51d69738b9e59dc3416cf4afe2",
+    "biomes/throne/dist/throne-glacier.tex.throne.js": "92f9cf8b117bd32387aca7a0945e433cf96a22107f99d0371b998641aaf6dea5"
    }
   },
   "build.py --station isle": {
@@ -1296,7 +1288,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -1343,8 +1335,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "a0a5a7bc8434a359cae906d1f86121e12a5529b20dbdb2be954f310f09082f87",
@@ -1354,12 +1345,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-isle.html": "ed7f3574826eeed78da4e05934bb11ad52afa8face07310109067609ee539179",
+    "biomes/throne/dist/throne-isle.html": "c07666828462e1439933e236c55f94cc2f295a2788b3a371c2742f3d76bfa1d8",
     "biomes/throne/dist/throne-isle.tex.ringisles.js": "8d460232a82cd131ef83bb3ba45ca2a1e08b40156e3bd8ab9788f3c7e46c5798",
     "biomes/throne/dist/throne-isle.tex.throne.js": "bcea5fbbff92a75ce71af4c916dbcd9358550915d71e1a7fe25139f4980e789d"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-isle.html": "ed7f3574826eeed78da4e05934bb11ad52afa8face07310109067609ee539179",
+    "biomes/throne/dist/throne-isle.html": "c07666828462e1439933e236c55f94cc2f295a2788b3a371c2742f3d76bfa1d8",
     "biomes/throne/dist/throne-isle.tex.ringisles.js": "8d460232a82cd131ef83bb3ba45ca2a1e08b40156e3bd8ab9788f3c7e46c5798",
     "biomes/throne/dist/throne-isle.tex.throne.js": "bcea5fbbff92a75ce71af4c916dbcd9358550915d71e1a7fe25139f4980e789d"
    }
@@ -1402,7 +1393,7 @@
     "biomes/hyperjungle/tex/wood.albedo.webp": "3610e134252bf8faaa5f8cc9932c13808694f728521f15fc06370841bca54045",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/shared/46k-host-klava-flows.js": "016fc685405c730d891fc3adbb3a515d22ed054c15e56290cb5b5e3124cc8082",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
@@ -1486,7 +1477,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -1535,8 +1526,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "85bdc789fbfb7d9212039c147499fd13f0bfbfbd97f6cbea68720b3aa43cbb58",
@@ -1546,14 +1536,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-kipuka.html": "5c87d101754d9c72ffb1fbb6775ca01cf5d3a1451d7c32d73292a8e4972518ac",
-    "biomes/throne/dist/throne-kipuka.tex.hyperjungle.js": "bf52893aa214d3da41b43702a7e5d3dc04a697fe3989afc2f18ebd99069c07fc",
-    "biomes/throne/dist/throne-kipuka.tex.throne.js": "d79b0ca30f9c0b97c7e2eb30fbe2d4b5fa4b977b82375af1e4a3b88392504911"
+    "biomes/throne/dist/throne-kipuka.html": "ca6616b0e5e0d61cf12f6d6a6f00ad3acbf49a9de02ddd7421638fdfc07b33fe",
+    "biomes/throne/dist/throne-kipuka.tex.hyperjungle.js": "d29abbf411296c2663ede383beec65583811d1e53e1d06ea9e1edff82c461f04",
+    "biomes/throne/dist/throne-kipuka.tex.throne.js": "b64f13fc477c0c158c0a60656c6d760376d25b0f6b1ed47d5238f7a983768316"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-kipuka.html": "5c87d101754d9c72ffb1fbb6775ca01cf5d3a1451d7c32d73292a8e4972518ac",
-    "biomes/throne/dist/throne-kipuka.tex.hyperjungle.js": "bf52893aa214d3da41b43702a7e5d3dc04a697fe3989afc2f18ebd99069c07fc",
-    "biomes/throne/dist/throne-kipuka.tex.throne.js": "d79b0ca30f9c0b97c7e2eb30fbe2d4b5fa4b977b82375af1e4a3b88392504911"
+    "biomes/throne/dist/throne-kipuka.html": "ca6616b0e5e0d61cf12f6d6a6f00ad3acbf49a9de02ddd7421638fdfc07b33fe",
+    "biomes/throne/dist/throne-kipuka.tex.hyperjungle.js": "d29abbf411296c2663ede383beec65583811d1e53e1d06ea9e1edff82c461f04",
+    "biomes/throne/dist/throne-kipuka.tex.throne.js": "b64f13fc477c0c158c0a60656c6d760376d25b0f6b1ed47d5238f7a983768316"
    }
   },
   "build.py --station penitentes": {
@@ -1561,7 +1551,7 @@
     "biomes/godthrone/src/45a5-host-region.js": "3251b595191c23bafaeb9c8c70e9ab88f2208dcaf030367be5882a9402b9740e",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
     "biomes/throne/src/50-biome-throne-species.js": "0c812d66b85eae265504ce3f3f69f44fb48f01bcd5359a086fb322a31b8a77cb",
@@ -1620,7 +1610,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -1655,8 +1645,7 @@
     "core/terrain/host/45-core-horizon-shade.js": "b3cf3ea84ecafe4d05e5c9692829f7fd2c62512dbaec37a1e7ed7bc44bcaf157",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "1d602623d2efe520faef27da02c3852b9b13b50372d08b4b081f0b2148c916e8",
@@ -1666,11 +1655,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-penitentes.html": "32db777bc81a1539fbc56c9a9984464d72420492c05541a6cd3aa88f6f5f960b",
+    "biomes/throne/dist/throne-penitentes.html": "8e9b6a1c1e04bd30c56c6830aad61b203afed7afd5f9b4fcff4045e015d64105",
     "biomes/throne/dist/throne-penitentes.tex.throne.js": "e4a4bcec6abf25ac3a5f3ff90c37e5a1cb473287c77a4882b5c4e1d4667d353d"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-penitentes.html": "32db777bc81a1539fbc56c9a9984464d72420492c05541a6cd3aa88f6f5f960b",
+    "biomes/throne/dist/throne-penitentes.html": "8e9b6a1c1e04bd30c56c6830aad61b203afed7afd5f9b4fcff4045e015d64105",
     "biomes/throne/dist/throne-penitentes.tex.throne.js": "e4a4bcec6abf25ac3a5f3ff90c37e5a1cb473287c77a4882b5c4e1d4667d353d"
    }
   },
@@ -1679,7 +1668,7 @@
     "biomes/godthrone/src/45a5-host-region.js": "3251b595191c23bafaeb9c8c70e9ab88f2208dcaf030367be5882a9402b9740e",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
     "biomes/throne/src/50-biome-throne-species.js": "0c812d66b85eae265504ce3f3f69f44fb48f01bcd5359a086fb322a31b8a77cb",
@@ -1756,7 +1745,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -1800,8 +1789,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "e15c4f2f771b1a8dde885a5c000ab36598d95dc6aae1d4de651dd40be3fbf911",
@@ -1811,12 +1799,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-savanna.html": "24d655d454b40ff2e5f436aa3d58bb6cb0bf7a666dd54f0ca831624fcec66781",
-    "biomes/throne/dist/throne-savanna.tex.throne.js": "ac6b791b78a7a26ed1ff11a3da4e04d06d9800cb70490f7b1aa87d49fb2a3cff"
+    "biomes/throne/dist/throne-savanna.html": "2fb13aebe8c07226bb46a50239c9300dbdcfbdb252d74315a45c8a7b9b89ee35",
+    "biomes/throne/dist/throne-savanna.tex.throne.js": "951aed6628180aadeb745c04c613b06e649b4cb411eb7ba0edaf55fedff90288"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-savanna.html": "24d655d454b40ff2e5f436aa3d58bb6cb0bf7a666dd54f0ca831624fcec66781",
-    "biomes/throne/dist/throne-savanna.tex.throne.js": "ac6b791b78a7a26ed1ff11a3da4e04d06d9800cb70490f7b1aa87d49fb2a3cff"
+    "biomes/throne/dist/throne-savanna.html": "2fb13aebe8c07226bb46a50239c9300dbdcfbdb252d74315a45c8a7b9b89ee35",
+    "biomes/throne/dist/throne-savanna.tex.throne.js": "951aed6628180aadeb745c04c613b06e649b4cb411eb7ba0edaf55fedff90288"
    }
   },
   "build.py --station tube": {
@@ -1827,7 +1815,7 @@
     "biomes/rheolith/src/70-rheolith.js": "6f67f7420b4e8cf5e36a7c96d596e0c78465349c6a09568d91bfcfc4e3793f8a",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/src/46-biome-throne-flows.js": "b26c32c07f107ab67202ab50790ecd1209b82eab76510ffece78d32650358e9e",
     "biomes/throne/src/50-biome-throne-species.js": "0c812d66b85eae265504ce3f3f69f44fb48f01bcd5359a086fb322a31b8a77cb",
@@ -1891,7 +1879,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -1926,8 +1914,7 @@
     "core/terrain/host/45-core-horizon-shade.js": "b3cf3ea84ecafe4d05e5c9692829f7fd2c62512dbaec37a1e7ed7bc44bcaf157",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "37ad36bde4f568aeb551ce3a573c28d966573baa4b92700c65ecaea24994e037",
@@ -1937,12 +1924,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-tube.html": "59d7ca6987601475e48c8c3f68fa17dea30c4ccc1d748b98c80bc9d04d9ac189",
-    "biomes/throne/dist/throne-tube.tex.throne.js": "b68af9e1bb2d04a903f77bc2c9d2e5dacb7d78757acbdb8c28006df34adf1e97"
+    "biomes/throne/dist/throne-tube.html": "718d1d749d70a712ba79ac6fe439540cab956db94e97024b99a58849cab40c02",
+    "biomes/throne/dist/throne-tube.tex.throne.js": "dc2ab8cb0fce9e2d2556e56d0f41f08f444353065b50e6525a0d491b79fd55cc"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-tube.html": "59d7ca6987601475e48c8c3f68fa17dea30c4ccc1d748b98c80bc9d04d9ac189",
-    "biomes/throne/dist/throne-tube.tex.throne.js": "b68af9e1bb2d04a903f77bc2c9d2e5dacb7d78757acbdb8c28006df34adf1e97"
+    "biomes/throne/dist/throne-tube.html": "718d1d749d70a712ba79ac6fe439540cab956db94e97024b99a58849cab40c02",
+    "biomes/throne/dist/throne-tube.tex.throne.js": "dc2ab8cb0fce9e2d2556e56d0f41f08f444353065b50e6525a0d491b79fd55cc"
    }
   },
   "build.py --station vents": {
@@ -1954,7 +1941,7 @@
     "biomes/rheolith/src/70-rheolith.js": "6f67f7420b4e8cf5e36a7c96d596e0c78465349c6a09568d91bfcfc4e3793f8a",
     "biomes/throne/KNOWN_ISSUES.md": "1e3763d43f071e512eebf60b52d3f426e450dd27a116da104ae500109377d68d",
     "biomes/throne/PORT.md": "aaea45c4573728f20dd866ceaa051d43e06fd5d24bcfdd44bee2c6ecf5533986",
-    "biomes/throne/build.py": "45612e6fbe59cf89ec8cba7fb8a41df2d2ce91cd1ae743bef639139e141f83a5",
+    "biomes/throne/build.py": "74adf5a6587b1d279c5e77d29daf810580471e2c40a0bacd8abc242367584426",
     "biomes/throne/page-packs.json": "9746c39c5bab98136533fcc522ee49a13d58fe99d15566d2f62125e9de9be813",
     "biomes/throne/shared/44r-host-breach.js": "caeec5d92cf44d16b3081c0230e060311a20212c37fa214b114506308a080151",
     "biomes/throne/shared/46k-host-klava-flows.js": "016fc685405c730d891fc3adbb3a515d22ed054c15e56290cb5b5e3124cc8082",
@@ -2055,7 +2042,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -2108,8 +2095,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/throne/dist": "cdb740f292039553b007c39d272283201f51843a65ba1695064a3ea970d6c3ab",
@@ -2119,12 +2105,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/throne/dist/throne-vents.html": "0123794c423f6a0cc2cc723d8dcc2ad4965a7b92fcc21fad7f56bd47661bfcdb",
-    "biomes/throne/dist/throne-vents.tex.throne.js": "caaab7ea650068ee9a9017e86d819eda38b64dbfde1d74948b732169eccd0dbe"
+    "biomes/throne/dist/throne-vents.html": "1b0001edbc7bc268ac7f18152d5a4dc07af6877aa1191469cc7f666e9704aa1d",
+    "biomes/throne/dist/throne-vents.tex.throne.js": "e39ecd3dcbda7d91ef3a037b79a1db18337a636fac52363820803f214c33b312"
    },
    "outputs_raw": {
-    "biomes/throne/dist/throne-vents.html": "0123794c423f6a0cc2cc723d8dcc2ad4965a7b92fcc21fad7f56bd47661bfcdb",
-    "biomes/throne/dist/throne-vents.tex.throne.js": "caaab7ea650068ee9a9017e86d819eda38b64dbfde1d74948b732169eccd0dbe"
+    "biomes/throne/dist/throne-vents.html": "1b0001edbc7bc268ac7f18152d5a4dc07af6877aa1191469cc7f666e9704aa1d",
+    "biomes/throne/dist/throne-vents.tex.throne.js": "e39ecd3dcbda7d91ef3a037b79a1db18337a636fac52363820803f214c33b312"
    }
   }
  }

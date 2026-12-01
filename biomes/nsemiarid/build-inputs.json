@@ -5,7 +5,7 @@
    "inputs": {
     "biomes/nsemiarid/KNOWN_ISSUES.md": "607ccad41fe41ac84c6280a262ffe0a9e0e4c238afa852e2646165219c4eb02c",
     "biomes/nsemiarid/PORT.md": "becc67cd6683965969704e5d54728f55fa507388999a30435601ef5c6251bb5d",
-    "biomes/nsemiarid/build.py": "c5fc67dfabad81d16d186380be2fc4e0580602260670dd76c060e6128629221c",
+    "biomes/nsemiarid/build.py": "ec4ebabb40259f1ca98d313636015b5bfdcf8cc000d532d656c94bf837aaa2c1",
     "biomes/nsemiarid/page-packs.json": "597ade8974458402be6397d611e97179f1c051bb82e504a3a8aba9342e27790d",
     "biomes/nsemiarid/src/00-head.html": "bbcd8a810a84dcb11b165552181c6a1cf5a078f6c2cd6c48d54ce957c22a5a88",
     "biomes/nsemiarid/src/45-host-scene.js": "29dd8ca0268ebdfa3154a333a983807ce42ea69da8df344405a205e74925466f",
@@ -83,7 +83,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -142,8 +142,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/nsemiarid/src": "173e5867262fc2c4f83ebbbda13dbac2133fb9f4aa188ffb045de92fc885b6fb",
@@ -151,10 +150,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid.html": "443eeffaf79789ab03d5109ee9811c471289ed5f47af7652b88b3d3c3fe95597"
+    "biomes/nsemiarid/dist/nsemiarid.html": "29533fa30c3ef748ae7141e056e5a2e90f4f3f66408bd312245f30e50e7b8e75"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid.html": "443eeffaf79789ab03d5109ee9811c471289ed5f47af7652b88b3d3c3fe95597"
+    "biomes/nsemiarid/dist/nsemiarid.html": "29533fa30c3ef748ae7141e056e5a2e90f4f3f66408bd312245f30e50e7b8e75"
    }
   },
   "build.py --station high": {
@@ -252,7 +251,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -315,8 +314,7 @@
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/nsemiarid/src": "173e5867262fc2c4f83ebbbda13dbac2133fb9f4aa188ffb045de92fc885b6fb",
@@ -325,10 +323,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "8f847bc5a96858d6b0a5d390801cc6339c68e4abc419e8a53f1d08a25325bdaf"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "528e2ba9d96ce0a61112f6ac2a8cbd3edb172621b3433cd42f7ded54391d5fdb"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "8f847bc5a96858d6b0a5d390801cc6339c68e4abc419e8a53f1d08a25325bdaf"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "528e2ba9d96ce0a61112f6ac2a8cbd3edb172621b3433cd42f7ded54391d5fdb"
    }
   }
  }

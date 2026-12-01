@@ -529,7 +529,6 @@
     "tools/scale-model/model/data/h.png": "8da25848503989b5482ad3126d59de1cf68b3a8f1e52097dffd16e43ad4573d1",
     "tools/scale-model/model/data/rivers.json": "a2611ab794614ba515b03f41d0a7d9cb54fca8b4ab57adf9088de8d1b7e46577",
     "tools/scale_ground.py": "05f894553bb5f0a0cd5d41b2928da54a10e62423d022eb22583f2938bcd97948",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {

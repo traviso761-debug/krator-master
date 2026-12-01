@@ -36,7 +36,7 @@
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
-    "core/engine/37-wk-rec.js": "bf39a3a82cfd8b9f24d528aeacd44d332d3d23751f4ff2a14b21b72f4b95ea91",
+    "core/engine/37-wk-rec.js": "8ad8e8815ebad5f5b3e6a93db96c47d6b1c15330d3335e0a973e4c49a9e1d7bb",
     "core/engine/90-scene.js": "8135c00a296f861362517b9b59ddc7edb9681e12e728ffd4b2b9084638df0d9c",
     "core/engine/91f-furnish.js": "18efac3c46e960839ae311237e5409181ca02fe0111de5b9121ab63925cb8f7d",
     "core/engine/91i-interiors.js": "56b200586cf46d538cca893732808b28e576b3c9219581004bd9171aa1781ba0",
@@ -102,12 +102,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/kimr/build-manifest.json": "a36a636131586e505810f082fd35580a1033ca28469c310ed24df2526d6d030b",
-    "kits/kimr/dist/kimr.html": "c8a4c8a294519608bf723a89019bc24044f8f716c552589557de650c92a48fa5"
+    "kits/kimr/build-manifest.json": "7830ce14124c5952f81b744a827559c60d3e72ccd5ec7f2a60ce655aec46273b",
+    "kits/kimr/dist/kimr.html": "2c795f373e0b790d56a9d853dd6fd21cd7e793c06a20346ebc3e818d32128540"
    },
    "outputs_raw": {
-    "kits/kimr/build-manifest.json": "a36a636131586e505810f082fd35580a1033ca28469c310ed24df2526d6d030b",
-    "kits/kimr/dist/kimr.html": "c8a4c8a294519608bf723a89019bc24044f8f716c552589557de650c92a48fa5"
+    "kits/kimr/build-manifest.json": "7830ce14124c5952f81b744a827559c60d3e72ccd5ec7f2a60ce655aec46273b",
+    "kits/kimr/dist/kimr.html": "2c795f373e0b790d56a9d853dd6fd21cd7e793c06a20346ebc3e818d32128540"
    }
   }
  }

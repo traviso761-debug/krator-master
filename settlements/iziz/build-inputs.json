@@ -52,7 +52,7 @@
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
     "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/35-core-anim.js": "22fb42a40a972749b03260cff244169c7148df6161cbc6171ebf2e4d537a2cef",
     "core/biome/36-core-walker.js": "84089426e2cc080bc64ce4b0d08210e56d98b2f6ce4e1822e2a70cd4f167544d",
@@ -611,8 +611,7 @@
     "settlements/iziz/tex/woodV.rough.webp": "8df792868de730da67949922940e6e1ae855351c9d3d1ae092ed812b05e91d84",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -640,7 +639,7 @@
    "listed_by": "code",
    "outputs": {
     "settlements/iziz/VENDOR.json": "3fdc85b932496220364079fa9026075d39fc78c9aa6ac127b3ce20768ae861e5",
-    "settlements/iziz/build-manifest-city.json": "f634a010e37e1d3b6cae2068fac5f6aac53642839ec86c406f23624d0a835111",
+    "settlements/iziz/build-manifest-city.json": "ae152b9da5a725c83dcc4646258c3031e13071666d5ca30c3009bb4197244e37",
     "settlements/iziz/build-manifest-ixtest.json": "1f65db77be1bae403bd6ddb33f17cef2411a225c2e90bb6b10fe5752a6b3be03",
     "settlements/iziz/build-manifest-palace.json": "c7268c277f7e06c0fe4fc2ab9bc91016e3bed14ffb2a719daedc2687b5805e65",
     "settlements/iziz/build-manifest-vernacular.json": "ec9bb3244184696e1b52ca28c07692e9c398c52525a51e3521ebff4a89a03adf",
@@ -657,7 +656,7 @@
     "settlements/iziz/dist/iziz-vernacular.html": "f0dbb3f35c6029920828b1f8825b7dd5c2ebbd25336252227498c9758dfc246a",
     "settlements/iziz/dist/iziz-vernacular.tex.iziz-2.js": "135f3f702559ec1ef290ab7140a79b0b0cf781caca433c009e53f540e4e747aa",
     "settlements/iziz/dist/iziz-vernacular.tex.iziz.js": "07e7f0749f0cfb345e126b93362238b60c9670cb5297b7fd36da2ecb49ae5f98",
-    "settlements/iziz/dist/iziz.html": "80c58ea1e61e2ad45c51c2ce79ad816491a39ed04cccc404cd1dbc8c8cd177a8",
+    "settlements/iziz/dist/iziz.html": "1076b0df990f8cce7cb6b83caf8cadd543ff4dbfda153f93cac992017bafb658",
     "settlements/iziz/dist/iziz.tex.iziz-2.js": "f5b3cd74b72da922fd9ced286b50a8600be5607e910ff30b88847fdd2f700457",
     "settlements/iziz/dist/iziz.tex.iziz.js": "25f570f99b4c50e86c6cd7e41de66a0d56591976b60f388afa94ecaec7b4f124",
     "settlements/iziz/dist/w-a.html": "cc258315a1c10977e1474e5c88dfbbde8fe5d580b16781a079e585944dd742ae",
@@ -669,7 +668,7 @@
    },
    "outputs_raw": {
     "settlements/iziz/VENDOR.json": "3fdc85b932496220364079fa9026075d39fc78c9aa6ac127b3ce20768ae861e5",
-    "settlements/iziz/build-manifest-city.json": "c69c3ea6135c95b48d8b6ec26a9a89a7c949b218c7675f6208045eb4a972f540",
+    "settlements/iziz/build-manifest-city.json": "949919a327dce1f4965468b44d0228140c715f96347f9db162ef7e7fdce876d9",
     "settlements/iziz/build-manifest-ixtest.json": "9dd14addea2a450d237da843be65300a311666ee699894cb4e2be0047532030f",
     "settlements/iziz/build-manifest-palace.json": "185a2477a19361a7c4b16d587c6bc6c4e25c05ff8843a061aa9848d8f34cb00f",
     "settlements/iziz/build-manifest-vernacular.json": "251a6a6566f1a4894832a2c2befb2d36f1b3824a7eceb0bd02ddc5efefa54128",
@@ -686,7 +685,7 @@
     "settlements/iziz/dist/iziz-vernacular.html": "f0dbb3f35c6029920828b1f8825b7dd5c2ebbd25336252227498c9758dfc246a",
     "settlements/iziz/dist/iziz-vernacular.tex.iziz-2.js": "135f3f702559ec1ef290ab7140a79b0b0cf781caca433c009e53f540e4e747aa",
     "settlements/iziz/dist/iziz-vernacular.tex.iziz.js": "07e7f0749f0cfb345e126b93362238b60c9670cb5297b7fd36da2ecb49ae5f98",
-    "settlements/iziz/dist/iziz.html": "80c58ea1e61e2ad45c51c2ce79ad816491a39ed04cccc404cd1dbc8c8cd177a8",
+    "settlements/iziz/dist/iziz.html": "1076b0df990f8cce7cb6b83caf8cadd543ff4dbfda153f93cac992017bafb658",
     "settlements/iziz/dist/iziz.tex.iziz-2.js": "f5b3cd74b72da922fd9ced286b50a8600be5607e910ff30b88847fdd2f700457",
     "settlements/iziz/dist/iziz.tex.iziz.js": "25f570f99b4c50e86c6cd7e41de66a0d56591976b60f388afa94ecaec7b4f124",
     "settlements/iziz/dist/w-a.html": "cc258315a1c10977e1474e5c88dfbbde8fe5d580b16781a079e585944dd742ae",

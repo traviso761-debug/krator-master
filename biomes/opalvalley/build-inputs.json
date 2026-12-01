@@ -37,7 +37,7 @@
     "biomes/opalvalley/tex/stone.geyserite.albedo.webp": "c15e4530beb363f9ba78f7dc4f7ee8201c4faedfdc70400641221437554c3d8a",
     "biomes/opalvalley/tex/tussock.albedo.webp": "ddc080a2fe2d492631cd3dd58fc9d94b16b8698539c801b241a66411788843ce",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "487176b0a0756d76f4555067ea4f23a4ed61d56799adf201e8ea7b567b021f21",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
     "biomes/xanadu/tex/bark0.albedo.webp": "188b15d2877bb2456bff480e14405337ee894e905623ad4faf4daa6f0c91355d",
     "biomes/xanadu/tex/bark3.albedo.webp": "3d6574e22a50eb98eae2bb67cf52194f23d6d83540f8a3e741caa776cdadc140",
     "biomes/xanadu/tex/broad.albedo.webp": "e10bbb0f4897e5e23699268e1906440c5703318a7e23f1251ab3f7672bbfc8a2",
@@ -69,7 +69,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -143,18 +143,17 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/opalvalley/src": "70d599ec65da32f0d13512259fcc57da4ca47255a511e3f563f2d80f1ac8267d"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley.html": "276b5784e0b96b28101d3b506dafd603b8ca003b8fba8ab82adeb81f03267f91"
+    "biomes/opalvalley/dist/opalvalley.html": "a67e9ae9d191c46a7b3ec5740abfa72358e87041201530d892a71cab243e1671"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley.html": "276b5784e0b96b28101d3b506dafd603b8ca003b8fba8ab82adeb81f03267f91"
+    "biomes/opalvalley/dist/opalvalley.html": "a67e9ae9d191c46a7b3ec5740abfa72358e87041201530d892a71cab243e1671"
    }
   },
   "build.py --station glacier": {
@@ -198,7 +197,7 @@
     "biomes/opalvalley/tex/rock.lichen.iris.albedo.webp": "fe7810f5467f365681a25f2681338a1e0c5ff8f0bfc0817af2b9fe24631db066",
     "biomes/opalvalley/tex/tussock.albedo.webp": "ddc080a2fe2d492631cd3dd58fc9d94b16b8698539c801b241a66411788843ce",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "487176b0a0756d76f4555067ea4f23a4ed61d56799adf201e8ea7b567b021f21",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
     "biomes/xanadu/tex/pack.json": "042a0bdc98adc544d770f8c2d37974f28d515e2eb1edd2f7714dc7448560902b",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
@@ -222,7 +221,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -299,8 +298,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/opalvalley/src": "70d599ec65da32f0d13512259fcc57da4ca47255a511e3f563f2d80f1ac8267d",
@@ -308,10 +306,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-glacier.html": "988bf8b800f1d98c61bd777fd904d8723cf4e0267dfa1320a55ee4df97ddd091"
+    "biomes/opalvalley/dist/opalvalley-glacier.html": "28306e91ccf7b40ae6060ec24e38c2e5690ef520e3be7ce16bb626bb9e8e7207"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-glacier.html": "988bf8b800f1d98c61bd777fd904d8723cf4e0267dfa1320a55ee4df97ddd091"
+    "biomes/opalvalley/dist/opalvalley-glacier.html": "28306e91ccf7b40ae6060ec24e38c2e5690ef520e3be7ce16bb626bb9e8e7207"
    }
   },
   "build.py --station lowerbed": {
@@ -350,7 +348,7 @@
     "biomes/opalvalley/tex/rock.tuff.rough.webp": "aae5dea0db83e1c4d081f577dd22931a2497a2576a1ab63c569a616fee6c5f2a",
     "biomes/opalvalley/tex/tussock.albedo.webp": "ddc080a2fe2d492631cd3dd58fc9d94b16b8698539c801b241a66411788843ce",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "487176b0a0756d76f4555067ea4f23a4ed61d56799adf201e8ea7b567b021f21",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
     "biomes/xanadu/tex/bark0.albedo.webp": "188b15d2877bb2456bff480e14405337ee894e905623ad4faf4daa6f0c91355d",
     "biomes/xanadu/tex/bark3.albedo.webp": "3d6574e22a50eb98eae2bb67cf52194f23d6d83540f8a3e741caa776cdadc140",
     "biomes/xanadu/tex/broad.albedo.webp": "e10bbb0f4897e5e23699268e1906440c5703318a7e23f1251ab3f7672bbfc8a2",
@@ -380,7 +378,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -454,8 +452,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/opalvalley/src": "70d599ec65da32f0d13512259fcc57da4ca47255a511e3f563f2d80f1ac8267d",
@@ -463,10 +460,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "14028f974bad51bccdcb89056f01ff8be0026cf8bfb9e541842a075fb28455b7"
+    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "aa09ba6bed89845ffd647cf2a23a9c163635ebc3c4729b10071ae8a2e3d5fc4c"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "14028f974bad51bccdcb89056f01ff8be0026cf8bfb9e541842a075fb28455b7"
+    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "aa09ba6bed89845ffd647cf2a23a9c163635ebc3c4729b10071ae8a2e3d5fc4c"
    }
   },
   "build.py --station riftmouth": {
@@ -509,7 +506,7 @@
     "biomes/rift/src/55-biome-rift-trees.js": "014b68fecd496dae054a4cb7901f3abc44e88728d0b9923b83b2f982f275dacc",
     "biomes/rift/tex/pack.json": "b693c021ef60527f816ab3ee8726a0f9da6801b686bac01f3385d0d7ddc85922",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "487176b0a0756d76f4555067ea4f23a4ed61d56799adf201e8ea7b567b021f21",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
     "biomes/xanadu/tex/bark0.albedo.webp": "188b15d2877bb2456bff480e14405337ee894e905623ad4faf4daa6f0c91355d",
     "biomes/xanadu/tex/bark3.albedo.webp": "3d6574e22a50eb98eae2bb67cf52194f23d6d83540f8a3e741caa776cdadc140",
     "biomes/xanadu/tex/feather.albedo.webp": "e4e03638ef7c68bbcb703fc8a9484b84625f050d6a6736678f4586ab634df045",
@@ -538,7 +535,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -612,8 +609,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/opalvalley/src": "70d599ec65da32f0d13512259fcc57da4ca47255a511e3f563f2d80f1ac8267d",
@@ -621,10 +617,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "d804757ba879072dd48cb4ee667dd305ec782557c1ffd1af951b5607e3566f15"
+    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "f6b02f520631f693f0e627f490b1baa93a97f7175ae022b410900b34e6c848eb"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "d804757ba879072dd48cb4ee667dd305ec782557c1ffd1af951b5607e3566f15"
+    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "f6b02f520631f693f0e627f490b1baa93a97f7175ae022b410900b34e6c848eb"
    }
   },
   "build.py --station upperbed": {
@@ -666,7 +662,7 @@
     "biomes/opalvalley/tex/rock.lichen.iris.albedo.webp": "fe7810f5467f365681a25f2681338a1e0c5ff8f0bfc0817af2b9fe24631db066",
     "biomes/opalvalley/tex/tussock.albedo.webp": "ddc080a2fe2d492631cd3dd58fc9d94b16b8698539c801b241a66411788843ce",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "487176b0a0756d76f4555067ea4f23a4ed61d56799adf201e8ea7b567b021f21",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
     "biomes/xanadu/tex/bark0.albedo.webp": "188b15d2877bb2456bff480e14405337ee894e905623ad4faf4daa6f0c91355d",
     "biomes/xanadu/tex/bark3.albedo.webp": "3d6574e22a50eb98eae2bb67cf52194f23d6d83540f8a3e741caa776cdadc140",
     "biomes/xanadu/tex/feather.albedo.webp": "e4e03638ef7c68bbcb703fc8a9484b84625f050d6a6736678f4586ab634df045",
@@ -695,7 +691,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -769,8 +765,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/opalvalley/src": "70d599ec65da32f0d13512259fcc57da4ca47255a511e3f563f2d80f1ac8267d",
@@ -778,10 +773,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-upperbed.html": "48838ce00946279bdc0286ad77dc4e754e72e47e6b43871cc3972657f27ff6ef"
+    "biomes/opalvalley/dist/opalvalley-upperbed.html": "c47afbce680c3164f7f5b40885e86989ddc32b1ede2a2623cc9fca62048fc1f7"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-upperbed.html": "48838ce00946279bdc0286ad77dc4e754e72e47e6b43871cc3972657f27ff6ef"
+    "biomes/opalvalley/dist/opalvalley-upperbed.html": "c47afbce680c3164f7f5b40885e86989ddc32b1ede2a2623cc9fca62048fc1f7"
    }
   }
  }

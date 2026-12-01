@@ -196,7 +196,7 @@
     "biomes/xanadu/src/46-host-ground.js": "2473e61f69d0e642a6684cfa1346ebf6272455f4065ce8403477e574678e686e",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
     "biomes/xanadu/src/52-biome-xanadu-library.js": "e52d416ba9cf038b170e6e076287c2c86b86250b942ef609ff60b09253091a2c",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "487176b0a0756d76f4555067ea4f23a4ed61d56799adf201e8ea7b567b021f21",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
     "biomes/xanadu/src/60-biome-xanadu-floor.js": "3b5031785b448cd2c118ac933d4493b908fbe3e41c91482c72523cb99c886386",
     "biomes/xanadu/src/65-biome-xanadu-dress.js": "9d26b71661f92c2186232382c4d5656175ce167f36372a8822a86e1976abf74e",
     "biomes/xanadu/src/70-biome-xanadu.js": "f1f73c701008c3708b5cf2c641143569b3b56a5d1472b96f3aa3e881816271d2",
@@ -279,7 +279,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -349,8 +349,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912",
@@ -358,10 +357,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-cloud.html": "a770682fd20c628a3ac734185dd9c828376ccb0c7615a95663762dfbf969730f"
+    "biomes/xanadu/dist/xanadu-cloud.html": "2e7d3cda5937ab36a53e22c79ee78582035c870ed94b8c29f9a3eaedefec2914"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-cloud.html": "a770682fd20c628a3ac734185dd9c828376ccb0c7615a95663762dfbf969730f"
+    "biomes/xanadu/dist/xanadu-cloud.html": "2e7d3cda5937ab36a53e22c79ee78582035c870ed94b8c29f9a3eaedefec2914"
    }
   },
   "build.py --station descent": {
@@ -570,7 +569,7 @@
     "biomes/xanadu/src/46-host-ground.js": "2473e61f69d0e642a6684cfa1346ebf6272455f4065ce8403477e574678e686e",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
     "biomes/xanadu/src/52-biome-xanadu-library.js": "e52d416ba9cf038b170e6e076287c2c86b86250b942ef609ff60b09253091a2c",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "487176b0a0756d76f4555067ea4f23a4ed61d56799adf201e8ea7b567b021f21",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
     "biomes/xanadu/src/60-biome-xanadu-floor.js": "3b5031785b448cd2c118ac933d4493b908fbe3e41c91482c72523cb99c886386",
     "biomes/xanadu/src/65-biome-xanadu-dress.js": "9d26b71661f92c2186232382c4d5656175ce167f36372a8822a86e1976abf74e",
     "biomes/xanadu/src/70-biome-xanadu.js": "f1f73c701008c3708b5cf2c641143569b3b56a5d1472b96f3aa3e881816271d2",
@@ -636,7 +635,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -706,8 +705,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912",
@@ -715,10 +713,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-floor.html": "1ac926b4ba6adf235f7fa9df00ee37f9cefc4709f6ebddf9eeb6e7e92dae560f"
+    "biomes/xanadu/dist/xanadu-floor.html": "2d267b93b1fedd8d5d4c825dd7292afd9de56b710a6d3beda638fc67cd8e45a3"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-floor.html": "1ac926b4ba6adf235f7fa9df00ee37f9cefc4709f6ebddf9eeb6e7e92dae560f"
+    "biomes/xanadu/dist/xanadu-floor.html": "2d267b93b1fedd8d5d4c825dd7292afd9de56b710a6d3beda638fc67cd8e45a3"
    }
   },
   "build.py --station gills": {
@@ -740,7 +738,7 @@
     "biomes/xanadu/src/46-host-ground.js": "2473e61f69d0e642a6684cfa1346ebf6272455f4065ce8403477e574678e686e",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
     "biomes/xanadu/src/52-biome-xanadu-library.js": "e52d416ba9cf038b170e6e076287c2c86b86250b942ef609ff60b09253091a2c",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "487176b0a0756d76f4555067ea4f23a4ed61d56799adf201e8ea7b567b021f21",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
     "biomes/xanadu/src/60-biome-xanadu-floor.js": "3b5031785b448cd2c118ac933d4493b908fbe3e41c91482c72523cb99c886386",
     "biomes/xanadu/src/65-biome-xanadu-dress.js": "9d26b71661f92c2186232382c4d5656175ce167f36372a8822a86e1976abf74e",
     "biomes/xanadu/src/70-biome-xanadu.js": "f1f73c701008c3708b5cf2c641143569b3b56a5d1472b96f3aa3e881816271d2",
@@ -825,7 +823,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -901,8 +899,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912",
@@ -910,10 +907,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-gills.html": "0c07a29cb835908167a16a47827fb953b241f468a3d0fc206990aa7b7a9c969e"
+    "biomes/xanadu/dist/xanadu-gills.html": "44f10983ee01ef5afc104cb1c0bcdbc017567093d32eabfbf5f25ad323203005"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-gills.html": "0c07a29cb835908167a16a47827fb953b241f468a3d0fc206990aa7b7a9c969e"
+    "biomes/xanadu/dist/xanadu-gills.html": "44f10983ee01ef5afc104cb1c0bcdbc017567093d32eabfbf5f25ad323203005"
    }
   },
   "build.py --station ranges": {
@@ -929,7 +926,7 @@
     "biomes/xanadu/src/46-host-ground.js": "2473e61f69d0e642a6684cfa1346ebf6272455f4065ce8403477e574678e686e",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
     "biomes/xanadu/src/52-biome-xanadu-library.js": "e52d416ba9cf038b170e6e076287c2c86b86250b942ef609ff60b09253091a2c",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "487176b0a0756d76f4555067ea4f23a4ed61d56799adf201e8ea7b567b021f21",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
     "biomes/xanadu/src/60-biome-xanadu-floor.js": "3b5031785b448cd2c118ac933d4493b908fbe3e41c91482c72523cb99c886386",
     "biomes/xanadu/src/65-biome-xanadu-dress.js": "9d26b71661f92c2186232382c4d5656175ce167f36372a8822a86e1976abf74e",
     "biomes/xanadu/src/70-biome-xanadu.js": "f1f73c701008c3708b5cf2c641143569b3b56a5d1472b96f3aa3e881816271d2",
@@ -995,7 +992,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1065,8 +1062,7 @@
     "core/water/geyser/52b-core-water-geyser-draw.js": "2e403145a06bf9b7a06fe4a5e6831d3ae0724a8eba1fbb21b4039ab2ae6cfd3e",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/xanadu/src": "f9d415f82e07a3434da1ef3db3b1ebd8d2deef558843c7e6c815790c13d62912",
@@ -1074,10 +1070,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/xanadu/dist/xanadu-ranges.html": "eed56d1905eb1dc9b30cf7c5e95403d503b54db63f4749f82d28f1d5e93b68c5"
+    "biomes/xanadu/dist/xanadu-ranges.html": "8cdc26f9155aa191af46bb2adc6d660120c1b5214c18fd9c2450a15ee46e0167"
    },
    "outputs_raw": {
-    "biomes/xanadu/dist/xanadu-ranges.html": "eed56d1905eb1dc9b30cf7c5e95403d503b54db63f4749f82d28f1d5e93b68c5"
+    "biomes/xanadu/dist/xanadu-ranges.html": "8cdc26f9155aa191af46bb2adc6d660120c1b5214c18fd9c2450a15ee46e0167"
    }
   }
  }

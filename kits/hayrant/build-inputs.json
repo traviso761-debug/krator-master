@@ -37,7 +37,7 @@
     "core/engine/36-def.js": "b4a187b5d335ae65ca2e15b49e7c9f8dfd0ede3d7d788f09e825f42febeb1254",
     "core/engine/36o-open.js": "3099a2be44910e6737fb8e827abad230fca8393b286839764136516d225ed31f",
     "core/engine/36s-stair.js": "f254687a185b86dc7a3f6ee1d82289527e93ae76c46fc75bd7c97825a5c8af9f",
-    "core/engine/37-wk-rec.js": "bf39a3a82cfd8b9f24d528aeacd44d332d3d23751f4ff2a14b21b72f4b95ea91",
+    "core/engine/37-wk-rec.js": "8ad8e8815ebad5f5b3e6a93db96c47d6b1c15330d3335e0a973e4c49a9e1d7bb",
     "core/engine/90-scene.js": "8135c00a296f861362517b9b59ddc7edb9681e12e728ffd4b2b9084638df0d9c",
     "core/engine/91f-furnish.js": "18efac3c46e960839ae311237e5409181ca02fe0111de5b9121ab63925cb8f7d",
     "core/engine/91i-interiors.js": "56b200586cf46d538cca893732808b28e576b3c9219581004bd9171aa1781ba0",
@@ -414,8 +414,7 @@
     "kits/resources/src/44r-res-nodes.js": "c79138f7af41abcc96c581e667bf16a97bfa9e1d8675a30068633976620b67e8",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -433,14 +432,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/hayrant/build-manifest.json": "4e01bf718e1846be756274cc4d7ee6e391729f1fef6a9fca1bfd0527629f7965",
-    "kits/hayrant/dist/hayrant.html": "9797b86f1320289bdb1e9e044578cb78009e962f543fc38c334fca4fa090b712",
+    "kits/hayrant/build-manifest.json": "acf3d165a741f97c6050c6699ea6dcb0a8775fdfbd910d7a257f22fead2bb43e",
+    "kits/hayrant/dist/hayrant.html": "f57ce2b4ef7eeee36d50c708700559386225bcb9d471f45150e3eaffc3c18b5a",
     "kits/hayrant/dist/hayrant.tex.hayrant-2.js": "fe0ecc6f1d679261ae38fdf8d557d22ae8e1e26d66718fd2295977206f34c5f5",
     "kits/hayrant/dist/hayrant.tex.hayrant.js": "553b1d906024ae47616f15892da82620b2f4c5bc5328fd838516c3e5a200c88c"
    },
    "outputs_raw": {
-    "kits/hayrant/build-manifest.json": "4e01bf718e1846be756274cc4d7ee6e391729f1fef6a9fca1bfd0527629f7965",
-    "kits/hayrant/dist/hayrant.html": "9797b86f1320289bdb1e9e044578cb78009e962f543fc38c334fca4fa090b712",
+    "kits/hayrant/build-manifest.json": "acf3d165a741f97c6050c6699ea6dcb0a8775fdfbd910d7a257f22fead2bb43e",
+    "kits/hayrant/dist/hayrant.html": "f57ce2b4ef7eeee36d50c708700559386225bcb9d471f45150e3eaffc3c18b5a",
     "kits/hayrant/dist/hayrant.tex.hayrant-2.js": "fe0ecc6f1d679261ae38fdf8d557d22ae8e1e26d66718fd2295977206f34c5f5",
     "kits/hayrant/dist/hayrant.tex.hayrant.js": "553b1d906024ae47616f15892da82620b2f4c5bc5328fd838516c3e5a200c88c"
    }

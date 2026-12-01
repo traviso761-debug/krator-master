@@ -96,7 +96,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -181,8 +181,7 @@
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/ricochetpeaks": "19df30b9340a0b09b6ef6a460631804291e835b041274ffed6db0ae857789e50",
@@ -191,11 +190,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "2752a5f62919c791fdfc851b7f29399d19d091cf45f5ebcd2ff1e1234e29094e",
+    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "5facd34b52bc9238bcc1ec493c092791baff2e28ba9f137b76ecec9e762edbd6",
     "biomes/ricochetpeaks/dist/ricochetpeaks.tex.ricochetpeaks.js": "1db8640582ebc7c868f209e253c398df1e75242f172e2eda24ad220372e9574c"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "2752a5f62919c791fdfc851b7f29399d19d091cf45f5ebcd2ff1e1234e29094e",
+    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "5facd34b52bc9238bcc1ec493c092791baff2e28ba9f137b76ecec9e762edbd6",
     "biomes/ricochetpeaks/dist/ricochetpeaks.tex.ricochetpeaks.js": "1db8640582ebc7c868f209e253c398df1e75242f172e2eda24ad220372e9574c"
    }
   },
@@ -295,7 +294,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -380,8 +379,7 @@
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/ricochetpeaks": "19df30b9340a0b09b6ef6a460631804291e835b041274ffed6db0ae857789e50",
@@ -390,11 +388,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.html": "7c0fc40ef84b19f2bf8f8957e13c2d7aec180aeaa9b8fa3ece5b480b4733d1f4",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.html": "6d55a84d974b77e9a404b711fabd1d43d58589179521e2c4e0c8d5f8169cbf8b",
     "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.tex.ricochetpeaks.js": "763cb16e33550cacabc37ba08e082c24cf223babec1b9a7130fb2e48f139ef45"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.html": "7c0fc40ef84b19f2bf8f8957e13c2d7aec180aeaa9b8fa3ece5b480b4733d1f4",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.html": "6d55a84d974b77e9a404b711fabd1d43d58589179521e2c4e0c8d5f8169cbf8b",
     "biomes/ricochetpeaks/dist/ricochetpeaks-glasssheet.tex.ricochetpeaks.js": "763cb16e33550cacabc37ba08e082c24cf223babec1b9a7130fb2e48f139ef45"
    }
   },
@@ -477,7 +475,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -562,8 +560,7 @@
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/ricochetpeaks": "19df30b9340a0b09b6ef6a460631804291e835b041274ffed6db0ae857789e50",
@@ -572,11 +569,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.html": "0e2a9d5d8d96b69a4f4a7da814d5927bcd98e9071102bbf67757bfd04eb10459",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.html": "ce94708d597758468208de5dd80d2c504659e023a386f2b3baff417bcb56bb1c",
     "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.tex.ricochetpeaks.js": "754976dd5dd91155753be4744c0e02df1c084f32b81f46567922dcb6cb904e2b"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.html": "0e2a9d5d8d96b69a4f4a7da814d5927bcd98e9071102bbf67757bfd04eb10459",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.html": "ce94708d597758468208de5dd80d2c504659e023a386f2b3baff417bcb56bb1c",
     "biomes/ricochetpeaks/dist/ricochetpeaks-highbowl.tex.ricochetpeaks.js": "754976dd5dd91155753be4744c0e02df1c084f32b81f46567922dcb6cb904e2b"
    }
   },
@@ -673,7 +670,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -758,8 +755,7 @@
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/ricochetpeaks": "19df30b9340a0b09b6ef6a460631804291e835b041274ffed6db0ae857789e50",
@@ -768,11 +764,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-notch.html": "7e9d6dee054d18cdaaa5f3687aaa62fa410944fa4e9bd12c2157825ca57ac4fb",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-notch.html": "5fd2df2364c1d5d8fa225cb55d8f36ec38776fc53c9e7858545e6fb6f790c776",
     "biomes/ricochetpeaks/dist/ricochetpeaks-notch.tex.ricochetpeaks.js": "fc137618f6d6cb6d47d47601676adb8596f22c6f6fd55dcb195e34dd0a17767c"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-notch.html": "7e9d6dee054d18cdaaa5f3687aaa62fa410944fa4e9bd12c2157825ca57ac4fb",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-notch.html": "5fd2df2364c1d5d8fa225cb55d8f36ec38776fc53c9e7858545e6fb6f790c776",
     "biomes/ricochetpeaks/dist/ricochetpeaks-notch.tex.ricochetpeaks.js": "fc137618f6d6cb6d47d47601676adb8596f22c6f6fd55dcb195e34dd0a17767c"
    }
   },
@@ -871,7 +867,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -956,8 +952,7 @@
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/ricochetpeaks": "19df30b9340a0b09b6ef6a460631804291e835b041274ffed6db0ae857789e50",
@@ -966,11 +961,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "2752a5f62919c791fdfc851b7f29399d19d091cf45f5ebcd2ff1e1234e29094e",
+    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "5facd34b52bc9238bcc1ec493c092791baff2e28ba9f137b76ecec9e762edbd6",
     "biomes/ricochetpeaks/dist/ricochetpeaks.tex.ricochetpeaks.js": "1db8640582ebc7c868f209e253c398df1e75242f172e2eda24ad220372e9574c"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "2752a5f62919c791fdfc851b7f29399d19d091cf45f5ebcd2ff1e1234e29094e",
+    "biomes/ricochetpeaks/dist/ricochetpeaks.html": "5facd34b52bc9238bcc1ec493c092791baff2e28ba9f137b76ecec9e762edbd6",
     "biomes/ricochetpeaks/dist/ricochetpeaks.tex.ricochetpeaks.js": "1db8640582ebc7c868f209e253c398df1e75242f172e2eda24ad220372e9574c"
    }
   },
@@ -1074,7 +1069,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1159,8 +1154,7 @@
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/ricochetpeaks": "19df30b9340a0b09b6ef6a460631804291e835b041274ffed6db0ae857789e50",
@@ -1169,11 +1163,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-vents.html": "5a0fd0e1429607428628eae2577c3cb2d06f3164075a287c8dab85b64d00fed5",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-vents.html": "e15e991e75419c383c3e5d478f79fa96c895372493c454f452b063448ed3830e",
     "biomes/ricochetpeaks/dist/ricochetpeaks-vents.tex.ricochetpeaks.js": "d8bcdcd885bca7ab9149faface4cff94a3e9eec823ad5d9bbb1c8260d1caab9d"
    },
    "outputs_raw": {
-    "biomes/ricochetpeaks/dist/ricochetpeaks-vents.html": "5a0fd0e1429607428628eae2577c3cb2d06f3164075a287c8dab85b64d00fed5",
+    "biomes/ricochetpeaks/dist/ricochetpeaks-vents.html": "e15e991e75419c383c3e5d478f79fa96c895372493c454f452b063448ed3830e",
     "biomes/ricochetpeaks/dist/ricochetpeaks-vents.tex.ricochetpeaks.js": "d8bcdcd885bca7ab9149faface4cff94a3e9eec823ad5d9bbb1c8260d1caab9d"
    }
   }
