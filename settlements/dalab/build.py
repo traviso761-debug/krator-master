@@ -280,7 +280,10 @@ def build_one(target, do_checks, assert_origin):
     bodies[MATLIB_PACK] = matlib_pack.fragment(HERE, 'dalab', side=side)
     order = sorted(order + [MATLIB_PACK])
     if any(f.startswith('86-bio-') for f in order):   # the swlowlands biome (read in place): its library pack, before the biome code
-        bodies['86-bio-00-matlib-pack.js'] = matlib_pack.fragment(os.path.join(ROOT, 'biomes', 'swlowlands'), 'swlowlands')
+        # beside the pages too (dalab.tex.swlowlands.js): build.py writes dalab.html and dalab-set.html, and only a sidecar takes
+        # each page's own cut (matlib_pack.write_sidecar); inline, the set sheet carried the union, the 21 bark and beard families
+        # only the town draws (Stage 8 round 5: "every packed texture family is sampled")
+        bodies['86-bio-00-matlib-pack.js'] = matlib_pack.fragment(os.path.join(ROOT, 'biomes', 'swlowlands'), 'swlowlands', side=side)
         order = sorted(order + ['86-bio-00-matlib-pack.js'])
 
     if do_checks:
