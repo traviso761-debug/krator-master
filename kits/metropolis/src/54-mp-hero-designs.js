@@ -6,7 +6,11 @@
 const DK=MP.DK={};
 (function(){const PI2=Math.PI*2,WALL=[.97,.97,.95],DARK=[.1,.1,.11],BR=[.62,.47,.32];DK.WALL=WALL;DK.DARK=DARK;DK.BR=BR;
 // a quad, its normal from its corners (anticlockwise seen from the side it faces)
-DK.q=function(B,m,a,b,c,d,o){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;B.quad(m,a,b,c,d,[nx/l,ny/l,nz/l],o);};
+/* a quad folded to a triangle (a strip from radius 0: the Telescope's octagonal lobby ceiling, a = b at the axis) has no edge a-b, so its normal
+   came out [0, 0, 0] and the ceiling drew black: then its diagonals give it (the same side for any quad, so only the degenerate one changes) */
+DK.q=function(B,m,a,b,c,d,o){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+ if(Math.hypot(nx,ny,nz)<1e-12){const px=c[0]-a[0],py=c[1]-a[1],pz=c[2]-a[2],qx=d[0]-b[0],qy=d[1]-b[1],qz=d[2]-b[2];nx=py*qz-pz*qy;ny=pz*qx-px*qz;nz=px*qy-py*qx;}
+ const l=Math.hypot(nx,ny,nz)||1;B.quad(m,a,b,c,d,[nx/l,ny/l,nz/l],o);};
 // a polygon's radius factor at angle t (n sides, a corner at angle 0): 1 at a corner, cos(pi/n) mid-face
 DK.polyK=function(t,n){if(!n)return 1;const s=PI2/n,u=((t%s)+s)%s;return Math.cos(Math.PI/n)/Math.cos(u-Math.PI/n);};
 // a strip round an axis from (r0, y0) to (r1, y1): flat quads, so a polygon's faces are flat. o: cx, cz, a0, a1, seg, sides, flip, col

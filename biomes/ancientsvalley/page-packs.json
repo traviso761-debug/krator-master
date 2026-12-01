@@ -18,6 +18,7 @@
      "white"
     ],
     "ancientsvalley": [
+     "creeper",
      "ground.asphalt",
      "ground.glass",
      "ground.mud",
@@ -25,7 +26,8 @@
      "ground.pave",
      "ground.rainfloor",
      "ground.rubble",
-     "groundDetail"
+     "groundDetail",
+     "mosshang"
     ],
     "metropolis": [
      "adobe",
@@ -210,7 +212,14 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "views": 10
+    "views": 10,
+    "kept_by_hand": {
+     "ancientsvalley": [
+      "creeper",
+      "mosshang"
+     ],
+     "why": "the creepers (71-host-creepers.js) sample them through a DataTexture refilled from the pack image, which the drawn record could not see until the material listed them in userData.sampled (2026-12-01)"
+    }
    }
   },
   "biomes/ancientsvalley/dist/ancientsvalley-terraces.html": {
@@ -229,6 +238,7 @@
      "white"
     ],
     "ancientsvalley": [
+     "creeper",
      "ground.asphalt",
      "ground.glass",
      "ground.mud",
@@ -236,7 +246,8 @@
      "ground.pave",
      "ground.rainfloor",
      "ground.rubble",
-     "groundDetail"
+     "groundDetail",
+     "mosshang"
     ],
     "crops": [
      "card_broadleaf",
@@ -472,7 +483,14 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "views": 9
+    "views": 9,
+    "kept_by_hand": {
+     "ancientsvalley": [
+      "creeper",
+      "mosshang"
+     ],
+     "why": "the creepers (71-host-creepers.js) sample them through a DataTexture refilled from the pack image, which the drawn record could not see until the material listed them in userData.sampled (2026-12-01)"
+    }
    }
   },
   "biomes/ancientsvalley/dist/ancientsvalley-yards.html": {
@@ -496,6 +514,7 @@
      "white"
     ],
     "ancientsvalley": [
+     "creeper",
      "ground.asphalt",
      "ground.glass",
      "ground.mud",
@@ -503,7 +522,8 @@
      "ground.pave",
      "ground.rainfloor",
      "ground.rubble",
-     "groundDetail"
+     "groundDetail",
+     "mosshang"
     ],
     "metropolis": [
      "bronze",
@@ -699,7 +719,14 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "views": 12
+    "views": 12,
+    "kept_by_hand": {
+     "ancientsvalley": [
+      "creeper",
+      "mosshang"
+     ],
+     "why": "the creepers (71-host-creepers.js) sample them through a DataTexture refilled from the pack image, which the drawn record could not see until the material listed them in userData.sampled (2026-12-01)"
+    }
    }
   },
   "biomes/ancientsvalley/dist/ancientsvalley.html": {
@@ -724,6 +751,7 @@
      "white"
     ],
     "ancientsvalley": [
+     "creeper",
      "ground.asphalt",
      "ground.glass",
      "ground.mud",
@@ -731,7 +759,8 @@
      "ground.pave",
      "ground.rainfloor",
      "ground.rubble",
-     "groundDetail"
+     "groundDetail",
+     "mosshang"
     ],
     "metropolis": [
      "adobe",
@@ -942,7 +971,14 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "views": 14
+    "views": 14,
+    "kept_by_hand": {
+     "ancientsvalley": [
+      "creeper",
+      "mosshang"
+     ],
+     "why": "the creepers (71-host-creepers.js) sample them through a DataTexture refilled from the pack image, which the drawn record could not see until the material listed them in userData.sampled (2026-12-01)"
+    }
    }
   }
  },

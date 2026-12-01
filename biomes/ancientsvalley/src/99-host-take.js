@@ -88,9 +88,15 @@ const HCHK={
  /* a card cut from a sheet's cells (BIO.geo.cells: geometry.userData.cells) draws in the library's convention, v down the sheet, so its texture must
     load unflipped unless the cells were cut flipped (o.flipY, a canvas-made texture): the Terraces' crops loaded with three's default flip stood
     upside down (the owner, 2026-11-10: "cotton is upside down"). flip: the negative's lever */
- cardsUp(flip){const seen=new Set(),bad=[];let n=0;scene.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh)||!o.geometry||!o.geometry.userData||!o.geometry.userData.cells)return;
+ /* a kit item's drawn geometry is welded (BIO.INDEX_ITEMS, B4) and keeps none of the def's userData: its cells are read off the def's raw soup
+    (the mesh is 'biome:<item>'), so the Terraces' thicket cards are judged again (Stage 8: 0 cut cards) */
+ cardsUp(flip){const seen=new Set(),bad=[];let n=0;const defUd=o=>{const nm=o.isInstancedMesh&&/^biome:/.test(o.name||'')?o.name.slice(6):null;if(!nm||typeof BIO==='undefined')return null;
+   for(const k in(BIO.kits||{})){const d=BIO.kits[k]&&BIO.kits[k].defs&&BIO.kits[k].defs[nm],u=d&&d.raw&&d.raw.userData;if(u&&u.cells)return u;}const d=BIO.defs&&BIO.defs[nm],u=d&&d.raw&&d.raw.userData;return u&&u.cells?u:null;};
+  scene.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh)||!o.geometry)return;const gu=o.geometry.userData&&o.geometry.userData.cells?o.geometry.userData:defUd(o);if(!gu)return;
    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{const t=m&&m.map;if(!t||seen.has(o.geometry.uuid+m.uuid))return;seen.add(o.geometry.uuid+m.uuid);n++;
-    const lib=t.image&&!t.image.data&&!t.image.getContext,want=!!o.geometry.userData.cellsFlipY,got=!!t.flipY!==!!flip;if(lib&&got!==want)bad.push(o.name||m.name||'?');});});
+    /* a library image is judged by the library's convention; a canvas- or data-made texture only when its geometry states how its cells were cut
+       (cellsFlipY: the creepers, 71, whose refilled DataTexture loads flipped and whose cells are cut flipped to match) */
+    const lib=t.image&&((!t.image.data&&!t.image.getContext)||gu.cellsFlipY!=null),want=!!gu.cellsFlipY,got=!!t.flipY!==!!flip;if(lib&&got!==want)bad.push(o.name||m.name||'?');});});
   return{ok:n>0&&!bad.length,detail:n+' cut cards, '+bad.length+' loaded the wrong way up'+(bad.length?' ('+[...new Set(bad)].slice(0,4).join(', ')+')':'')};},
  cardsCut(){const seen=new Set(),bad=[],c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');let maps=0,unread=0;
   const share=img=>{try{g.clearRect(0,0,32,32);g.drawImage(img,0,0,32,32);const d=g.getImageData(0,0,32,32).data;let lo=0;for(let i=3;i<d.length;i+=4)if(d[i]<128)lo++;return lo/1024;}catch(e){return -1;}};

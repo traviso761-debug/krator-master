@@ -281,8 +281,12 @@ AVC.impTick=function(){if(!AVC.impQ||!AVC.impQ.length)return;const t0=performanc
 /* the farm families are walked into (the Terraces' pods, vaults, halls): their walls are single strips facing out, so from inside their back faces were
    culled and the walls stood transparent (the owner, 2026-11-10: "it's pod walls that are transparent from inside"). Their hero templates take
    two-sided copies of the kit's materials, once per material, cloned as the fade clones are (the composed hook carried, its layers each run once) */
-const AV_TWO_SIDED=new Set(MP.FARM_KEYS||[]),avTwoMats=new Map();
-const avTwoSided=(H,key)=>{if(H.userData.avTwo||!AV_TWO_SIDED.has(key.split('.')[0]))return;H.userData.avTwo=true;
+/* and every ruined look (Stage 8's inside-out check, 2026-12-01): a ruin is cut open (59b, avClipHero) and looked into from above, so what is left of a
+   single-sided shell (a lobby's ceiling, a sphere's or a saucer's underside, a fallen top's belly) showed only its culled back from above: the lobby
+   ceilings of the Telescope, the Wedge, the Spiral and the Organ stood as see-through white sheets over their stumps, 100% of them facing down.
+   Drawn two-sided like the farm families, the inside of a cut ruin is drawn */
+const AV_TWO_SIDED=new Set(MP.FARM_KEYS||[]),avTwoMats=new Map(),avRuinLook=key=>{const s=key.split('.')[1];return !!s&&s!=='intact';};
+const avTwoSided=(H,key)=>{if(H.userData.avTwo||!(AV_TWO_SIDED.has(key.split('.')[0])||avRuinLook(key)))return;H.userData.avTwo=true;
  H.traverse(m=>{if(!m.isMesh||!m.material||Array.isArray(m.material)||m.material.side===THREE.DoubleSide)return;let k=avTwoMats.get(m.material);
   if(!k){k=m.material.clone();k.onBeforeCompile=m.material.onBeforeCompile;k.customProgramCacheKey=m.material.customProgramCacheKey;k.userData=Object.assign({},m.material.userData);k.side=THREE.DoubleSide;avTwoMats.set(m.material,k);}m.material=k;});};
 function avHero(key,x,y,z,yaw,fade,nearR){const H=AVC.hero[key]||(AVC.hero[key]=heroOf(key)),g=new THREE.Group();avTwoSided(H,key);H.children.forEach(m=>{let c;if(m.isInstancedMesh){c=new THREE.InstancedMesh(m.geometry,m.material,m.count);c.instanceMatrix=m.instanceMatrix;c.instanceColor=m.instanceColor;c.frustumCulled=false;c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);c.userData=m.userData;}else c=m.clone();g.add(c);});

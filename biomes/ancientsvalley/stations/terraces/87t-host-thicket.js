@@ -133,6 +133,8 @@ const AV_THICKET=(function(){const out={ok:false,fields:0,plants:0,trees:0,grown
     out.weeds++;if(!(out.weeds%40))out.weedSample.push([x,y,z,ri]);}});
   BIO.range=null;BIO.chunk=null;}}catch(e){reportErr('street weeds: '+(e.stack||e));}
  BIO.kitEnd(api);BIO.kit(prev||'');out.unmapped=Object.values(BIO.kits.farmcrops?BIO.kits.farmcrops.defs:{}).filter(d=>d.mat&&d.mat.isMaterial&&/thicket\.card/.test(d.mat.name||'')&&!d.mat.map).map(d=>d.mat.name);
- /* every card quad inside one plant's box of its sheet (a third each way, or its plant's box, 41e, at most 0.6): a quad wider shows several plants */
- out.cellBad=[];{const D=BIO.kits.farmcrops?BIO.kits.farmcrops.defs:{};for(const n in D){if(!/^thk\.(?!trunk)/.test(n))continue;const U=D[n].geo.attributes.uv.array;for(let q=0;q*12<U.length;q++){let u0=9,u1=-9,v0=9,v1=-9;for(let v=0;v<6;v++){const u=U[q*12+v*2],w=U[q*12+v*2+1];u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,w);v1=Math.max(v1,w);}if(u1-u0>.6||v1-v0>.6){out.cellBad.push(n);break;}}}}
+ /* every card quad inside one plant's box of its sheet (a third each way, or its plant's box, 41e, at most 0.6): a quad wider shows several plants.
+    Read on the def's raw triangle soup (six corners a quad), not its drawn geometry: BIO.INDEX_ITEMS (on since B4, 2026-11-23) welds that to four
+    corners a quad, and read six at a time it straddled two quads' cells (21 cards "wider than a cell", Stage 8's verify) */
+ out.cellBad=[];{const D=BIO.kits.farmcrops?BIO.kits.farmcrops.defs:{};for(const n in D){if(!/^thk\.(?!trunk)/.test(n))continue;const U=(D[n].raw||D[n].geo).attributes.uv.array;for(let q=0;q*12<U.length;q++){let u0=9,u1=-9,v0=9,v1=-9;for(let v=0;v<6;v++){const u=U[q*12+v*2],w=U[q*12+v*2+1];u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,w);v1=Math.max(v1,w);}if(u1-u0>.6||v1-v0>.6){out.cellBad.push(n);break;}}}}
  out.grown=AV.FERAL.grown-g0;out.crops=L.map(c=>c.name);out.ok=out.plants>0;_mark('thicket');return out;})();

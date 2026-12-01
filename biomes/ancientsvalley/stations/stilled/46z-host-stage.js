@@ -260,7 +260,14 @@ const STAGE=(function(){const RG=AV_REGION,BASE=RG.site.base,LAKE_Y=-600,R=2800,
     'A residential street':V(o2,1.8,[NEAR.x-400,NEAR.z+700],28),
     'Among the towers':V(openSpot(NEAR.x+40,NEAR.z-20,200,10,NEAR.x-300,NEAR.z+500,60),1.8,[NEAR.x-300,NEAR.z+500],90),
     /* the largest crater whose rim spot stands clear of every tower's pad and rubble (a fallen tower's heap reaches 120 m from its foot) */
-    'A crater':(function(){if(!CRATERS.length)return V([0,-1800],6,C0,0);const q=[];for(const c of CRATERS.slice().sort((a,b)=>b.r-a.r)){const ex=c.x+c.r*1.9,ez=c.z+c.r*1.4;q.length=0;PADS.query(ex,ez,140,q);if(q.some(T=>Math.hypot(T.x-ex,T.z-ez)<T.padR+130))continue;return V([ex,ez],5,[c.x,c.z],-c.depth*.5);}const c=CRATERS[0];return V([c.x+c.r*1.9,c.z+c.r*1.4],5,[c.x,c.z],-c.depth*.5);})(),
+    'A crater':(function(){if(!CRATERS.length)return V([0,-1800],6,C0,0);const q=[];for(const c of CRATERS.slice().sort((a,b)=>b.r-a.r)){const ex=c.x+c.r*1.9,ez=c.z+c.r*1.4;q.length=0;PADS.query(ex,ez,140,q);if(q.some(T=>Math.hypot(T.x-ex,T.z-ez)<T.padR+130))continue;return V([ex,ez],5,[c.x,c.z],-c.depth*.5);}
+     /* the Stilled Ground is too dense for 130 m round every pad at any crater, and the fallback stood the eye 27 m from a broken Wedge's axis,
+        inside its slabs (seen once the ruins drew two-sided, Stage 8): round each crater, nearer pads allowed (a fallen tower's heap still kept
+        130 m off), never on a pad, by a tree or over the water */
+     const TA=Math.atan2(1.4,1.9),free=(ex,ez,cl)=>{if(ground(ex,ez)<LAKE_Y+3)return false;tq.length=0;TR.query(ex,ez,2,tq);if(tq.some(t=>Math.hypot(t.x-ex,t.z-ez)<12))return false;
+      q.length=0;PADS.query(ex,ez,140,q);return !q.some(T=>T.family==='engine'||T.state==='fallen'?Math.hypot(T.x-ex,T.z-ez)<T.padR+(T.state==='fallen'?130:cl):padD(T,ex,ez)<cl);};
+     for(const cl of [40,15])for(const c of CRATERS.slice().sort((a,b)=>b.r-a.r))for(const f of [2.36,1.8,3])for(let k=0;k<16;k++){const a=TA+k/16*TAU,ex=c.x+Math.cos(a)*c.r*f,ez=c.z+Math.sin(a)*c.r*f;if(free(ex,ez,cl))return V([ex,ez],5,[c.x,c.z],-c.depth*.5);}
+     const c=CRATERS[0];return V([c.x+c.r*1.9,c.z+c.r*1.4],5,[c.x,c.z],-c.depth*.5);})(),
     'A park gone feral':(function(){let best=null,bw=0;for(let x=-2400;x<=2400;x+=60)for(let z=-2400;z<=2400;z+=60){const w=F.park(x,z)*(.3+.7*F.wild(x,z))*grown(x,z)*(1-Math.hypot(x,z)/5000);if(w>bw){bw=w;best=[x,z];}}best=best||[0,0];return V([best[0]+120,best[1]+90],3,best,14);})(),
     'From the air':V([0,-2300],600,C0,0)};
    /* the views a later host fragment adds (75: the extraplanars' drowned hall), absolute eyes it chose itself */

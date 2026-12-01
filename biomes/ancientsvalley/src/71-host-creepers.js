@@ -17,8 +17,12 @@ const AV_CREEPERS=(function(){let CR_MISS=0;const lib=n=>(typeof KMAT!=='undefin
     and the far curtains read as dark speckled rectangles (the owner, 2026-11-09: "not cut out right"). The fill is the card's own leaf colour,
     measured from its opaque texels (creeper 94, 108, 60; hanging moss 118, 98, 82) */
  const FILL={creeper:[94,108,60],mosshang:[118,98,82]};
+ /* the map is a DataTexture refilled from the pack's image, so it carries no source of its own: the material lists the pack's texture in
+    userData.sampled, which core/biome's pack guard reads (BIO.packUnsampled). Without it the guard called creeper and mosshang unsampled, the
+    per-page packs (page-packs.json, Stage 8) dropped them, and the curtains drew as flat untextured quads (0 cut cards on the cardsUp check) */
  const matOf=(fam)=>{const P=lib(fam),T=P?KMAT.textures(P,{aniso:4}):{};const m=BIO.leafMat(null,'av.creeper.'+fam,{});
   if(!T.map){m.color.setHex(0x3f5a2a);m.alphaTest=0;return m;}
+  m.userData.sampled=(m.userData.sampled||[]).concat([T.map]);
   const take=img=>{const S=512,t=BIO.alphaTex(S,g=>g.drawImage(img,0,0,S,S),FILL[fam]||[90,100,60]);t.flipY=true;t.needsUpdate=true;m.map=t;m.needsUpdate=true;};
   if(T.map.image)take(T.map.image);else(T.map._onImage=T.map._onImage||[]).push(take);return m;};
  const towers=STAGE.plan.towers.filter(t=>t.state!=='skeleton'&&t.state!=='fallen'&&STAGE.F.wild(t.x,t.z)>.5),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Pv=new THREE.Vector3(),Sv=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color();
