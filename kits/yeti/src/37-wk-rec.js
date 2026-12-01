@@ -8,10 +8,17 @@
 // its tunnels are walked. Ladders are poles and rungs: isLadder / isLogLadder call wkLadder.
 const _wkM=new THREE.Matrix4(),_wkV=new THREE.Vector3(),_wkF=new THREE.Vector3();
 let WKOFF=0;   /* set while a helper draws solid masses it registers itself (ieSteps: a step is a block from the ground, but a walker stands on it) */
+/* a hero-bevelled box (30-geo.js bevelBox, BEVEL_KEYS: this kit's slab and flag) is drawn as its own sized geometry, not the unit
+   BoxGeometry, so from 2026-11-23 it was neither floor nor wall to a walker: the sunk halls' flagged passages had no floor (verify's
+   walk-reach, Stage 8 round 5). As core/engine's copy (a5944ee9b): its size is noted while it is drawn and recorded as the box it is */
+let _wkBox=null;const _wkS=new THREE.Matrix4();
+if(typeof bevelBox==='function'){const _wkBevel0=bevelBox;
+ bevelBox=function(mk,x,y,z,w,h,d){_wkBox=[w,h,d];try{return _wkBevel0.apply(this,arguments);}finally{_wkBox=null;}};}
 const _wkEmit0=emit;
 emit=function(mk,geo,lm,col,uvm){_wkEmit0(mk,geo,lm,col,uvm);
- if(WKOFF||PLACE_DRY||!lm||geo.type!=='BoxGeometry'||typeof KWALK==='undefined'||!CURREC||(CURREC.cls!=='building'&&CURREC.cls!=='feature'))return;
- _wkM.copy(CM).multiply(lm);KWALKBOX.add(KWALK,_wkM.elements,{tag:'box:'+CURKEY});};
+ if(WKOFF||PLACE_DRY||!lm||(geo.type!=='BoxGeometry'&&!_wkBox)||typeof KWALK==='undefined'||!CURREC||(CURREC.cls!=='building'&&CURREC.cls!=='feature'))return;
+ _wkM.copy(CM).multiply(lm);if(geo.type!=='BoxGeometry')_wkM.multiply(_wkS.makeScale(_wkBox[0],_wkBox[1],_wkBox[2]));
+ KWALKBOX.add(KWALK,_wkM.elements,{tag:'box:'+CURKEY});};
 /* a rectangle cx,cz (w across, d deep) at local height y, as a floor in the current frame */
 function wkPad(cx,cz,w,d,y){
  if(PLACE_DRY||typeof KWALK==='undefined'||!CURREC||(CURREC.cls!=='building'&&CURREC.cls!=='feature'))return;
