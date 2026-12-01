@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "xanadu",
  "module": "z_heroes_xanadu_sultan_samyu",
- "compile_seconds": 79.46,
+ "compile_seconds": 82.81,
  "male_count": 12,
  "female_count": 12,
  "prop_count": 2,
- "avg_garment_kb": 485.8,
- "total_glb_mb": 12.15,
+ "avg_garment_kb": 487.7,
+ "total_glb_mb": 12.22,
  "people": null,
  "male_items": [
   {
@@ -692,9 +692,9 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00061,
-    0.00099,
-    0.00103
+    0.00033,
+    0.00093,
+    0.00101
    ],
    "mip_var_hi": [
     0.00103,
@@ -1843,15 +1843,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00073,
-    0.00099,
+    0.00037,
+    0.00094,
     0.00102
    ],
    "mip_var_hi": [
     0.00103,
-    0.00103,
     0.00104,
-    0.00104
+    0.00105,
+    0.00105
    ],
    "detail_layer": 4,
    "detail_scale": [

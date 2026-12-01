@@ -2585,6 +2585,135 @@
    "godot_native": true
   },
   {
+   "label": "Eguardo's Iziz Veteran Fullered Greatsword",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.08,
+    1.08
+   ],
+   "support": [
+    0.0,
+    -0.14,
+    0.0,
+    0.0,
+    -0.14,
+    0.0
+   ],
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "id": "egu_iziz_veteran_greatsword",
+   "glb": "pieces/props/egu_iziz_veteran_greatsword.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Vizelia's Hook-Pommel Iziz Mirror Sabre",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.065,
+    0.795
+   ],
+   "sheath": "viz_iziz_mirror_scabbard",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "id": "viz_iziz_mirror_sabre",
+   "glb": "pieces/props/viz_iziz_mirror_sabre.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Vizelia's Cross-Strapped Iziz Sabre Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "grip": "fist",
+   "for_weapon": "viz_iziz_mirror_sabre",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "id": "viz_iziz_mirror_scabbard",
+   "glb": "pieces/props/viz_iziz_mirror_scabbard.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Henrix's La T\u00e8ne Spiral-Carved Yew Longbow",
+   "hand": "L",
+   "kind": "bow",
+   "grip": "fist",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.72,
+    -0.14,
+    0.0,
+    -0.72,
+    -0.14
+   ],
+   "arrow": "arrow",
+   "people": "talovolci",
+   "culture_label": "Talovolci (Gaulish)",
+   "id": "hnx_gaulish_carved_longbow",
+   "glb": "pieces/props/hnx_gaulish_carved_longbow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Darmodhi's Twin-Headed Lugged Lacquer Spear",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "blade": [
+    0.74,
+    1.0
+   ],
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.52,
+    0.0
+   ],
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "id": "drm_darmodhi_twin_spear",
+   "glb": "pieces/props/drm_darmodhi_twin_spear.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Darmodhi's Carved Speckled Meerschaum Pipe",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "id": "drm_darmodhi_clay_pipe",
+   "glb": "pieces/props/drm_darmodhi_clay_pipe.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Voth Assassin's Dark-Damascus Curved Pole-Glaive",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "blade": [
+    0.36,
+    0.97
+   ],
+   "support": [
+    0.0,
+    -0.24,
+    0.0,
+    0.0,
+    0.16,
+    0.0
+   ],
+   "people": "voth_arcologies",
+   "culture_label": "Voth Arcologies",
+   "id": "vth_assassin_curved_glaive",
+   "glb": "pieces/props/vth_assassin_curved_glaive.glb",
+   "godot_native": true
+  },
+  {
    "label": "Iziz Chapter Telluric Arc-Ring Staff",
    "hand": "R",
    "kind": "spear",
@@ -2605,6 +2734,208 @@
    "culture_label": "Yonni (Arkerum)",
    "id": "yoa_arkerum_eagle_kite_shield",
    "glb": "pieces/props/yoa_arkerum_eagle_kite_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Jaqaar's Jaguar-Fur Wrapped Tiger Tribe Recurve Bow",
+   "hand": "L",
+   "kind": "bow",
+   "grip": "fist",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.64,
+    -0.15,
+    0.0,
+    -0.64,
+    -0.15
+   ],
+   "arrow": "arrow",
+   "people": "beast_riders",
+   "culture_label": "Beast Riders (Tiger Tribe)",
+   "id": "jqr_tiger_tribe_recurve_bow",
+   "glb": "pieces/props/jqr_tiger_tribe_recurve_bow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Matu's Skull-Masked Tropical Smuggler Crow",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "islanders",
+   "culture_label": "Islanders",
+   "id": "mtu_skull_masked_crow",
+   "glb": "pieces/props/mtu_skull_masked_crow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Rorri's Notched Rune-Etched Fellgang Raider Cleaver",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.08,
+    1.18
+   ],
+   "support": [
+    0.0,
+    -0.15,
+    0.0,
+    0.0,
+    -0.15,
+    0.0
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "id": "rrr_braggart_notched_cleaver",
+   "glb": "pieces/props/rrr_braggart_notched_cleaver.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Rorri's Fellgang Bearded Raider Hatchet",
+   "hand": "L",
+   "kind": "axe",
+   "grip": "fist",
+   "low_turn": 0,
+   "blade": [
+    -0.44,
+    -0.26
+   ],
+   "people": "fellgangs",
+   "culture_label": "Fellgangs",
+   "id": "rrr_braggart_bearded_hatchet",
+   "glb": "pieces/props/rrr_braggart_bearded_hatchet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ogadei's Gold-Tsuba Crimson Monk Sabre",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "people": "historians",
+   "culture_label": "Historians",
+   "subset": "Named Heroes Batch A",
+   "blade": [
+    0.06,
+    0.8
+   ],
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "id": "ogm_ogadei_crimson_sabre",
+   "glb": "pieces/props/ogm_ogadei_crimson_sabre.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Jona's Bone-Lugged Crescent Ji Halberd & Eagle Feathers",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "islanders",
+   "culture_label": "Islanders (Battered Isle Exiles)",
+   "subset": "Named Heroes Batch A",
+   "blade": [
+    0.66,
+    1.22
+   ],
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.6,
+    0.0
+   ],
+   "id": "jon_jona_crescent_ji_halberd",
+   "glb": "pieces/props/jon_jona_crescent_ji_halberd.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Battered Isle Five-Petaled Purple Mountain Blossom",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "pinch",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "islanders",
+   "culture_label": "Islanders (Battered Isle Exiles)",
+   "subset": "Named Heroes Batch A",
+   "id": "jon_jona_mountain_blossom",
+   "glb": "pieces/props/jon_jona_mountain_blossom.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Dawron's Mammoth-Bone & Obsidian Roc-Snatcher Gaff Hook",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "kimr",
+   "culture_label": "Kimr",
+   "subset": "Named Heroes Batch A",
+   "blade": [
+    0.64,
+    1.04
+   ],
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.54,
+    0.0
+   ],
+   "id": "dwr_kimr_roc_snatcher_hook",
+   "glb": "pieces/props/dwr_kimr_roc_snatcher_hook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Dawron's Sinew-Lashed Doedicurus Carapace & Roc-Talon Shield",
+   "hand": "L",
+   "kind": "shield",
+   "low_turn": 90,
+   "grip": "fist",
+   "people": "kimr",
+   "culture_label": "Kimr",
+   "subset": "Named Heroes Batch A",
+   "id": "dwr_kimr_osteoderm_talon_buckler",
+   "glb": "pieces/props/dwr_kimr_osteoderm_talon_buckler.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Heir Stefania's White-Wrapped True-Heir Nodachi",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Named Heroes Batch A",
+   "blade": [
+    0.06,
+    0.96
+   ],
+   "support": [
+    0.0,
+    -0.14,
+    0.0,
+    0.0,
+    -0.14,
+    0.0
+   ],
+   "id": "stf_stefania_true_heir_nodachi",
+   "glb": "pieces/props/stf_stefania_true_heir_nodachi.glb",
    "godot_native": true
   },
   {

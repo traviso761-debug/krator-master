@@ -87,6 +87,11 @@ var _sup_spins: Array[SpinBox] = []      # [x0, y0, z0, x1, y1, z1]
 var _stock_spins: Array[SpinBox] = []    # [z0, z1, hx, hy, hz] -> compact [z0, z1, half_w]
 var _pt_spins: Array[SpinBox] = []       # [px, py, pz]
 var _tassel_info_lbl: Label
+var _comment_target_lbl: Label
+var _comment_badge_lbl: Label
+var _comment_edit: TextEdit
+var _comment_copy_btn: Button
+var comments_map: Dictionary = {}
 var _status_lbl: Label
 
 func setup(p_host: Node3D, p_stage_root: Node3D, p_ui_parent: Control, p_peoples: Array, p_props: Array) -> void:
@@ -99,7 +104,9 @@ func setup(p_host: Node3D, p_stage_root: Node3D, p_ui_parent: Control, p_peoples
 		if pv is Dictionary:
 			var pd: Dictionary = pv as Dictionary
 			props_by_id[str(pd.get("id", ""))] = pd
+	comments_map = StudioData.load_comments_map()
 	_build_ui(p_ui_parent)
+	_sync_prop_comment_panel()
 
 func set_active(active: bool) -> void:
 	if ui_root != null:
@@ -311,6 +318,38 @@ func _build_right_ui(rv: VBoxContainer) -> void:
 		_set_status("Reloaded prop grip specs from disk.")
 	)
 	sv_row.add_child(rst_btn)
+	KratorCharTabWardrobe._sec_hdr(rv, "DIRECT-TO-DISK PROP COMMENTS")
+	var pch_row := HBoxContainer.new()
+	rv.add_child(pch_row)
+	_comment_target_lbl = KratorHostUI._tag_lbl("Target: —")
+	_comment_target_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_comment_target_lbl.clip_text = true
+	pch_row.add_child(_comment_target_lbl)
+	_comment_badge_lbl = KratorHostUI._tag_lbl("No comment")
+	pch_row.add_child(_comment_badge_lbl)
+	_comment_edit = TextEdit.new()
+	_comment_edit.placeholder_text = "Write review note on inspected prop (saves to godot/data/characters/comments.json)..."
+	_comment_edit.custom_minimum_size = Vector2(0, 52)
+	_comment_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_comment_edit.add_theme_font_size_override("font_size", 11)
+	rv.add_child(_comment_edit)
+	var pcb_row := HBoxContainer.new()
+	pcb_row.add_theme_constant_override("separation", 4)
+	rv.add_child(pcb_row)
+	var save_pc_btn := KratorHostUI._make_btn("Save Comment", "Write prop comment directly to comments.json + JSONL history")
+	save_pc_btn.add_theme_color_override("font_color", Color(0.58, 0.96, 0.68))
+	save_pc_btn.pressed.connect(func(): save_current_prop_comment(_comment_edit.text))
+	pcb_row.add_child(save_pc_btn)
+	var clr_pc_btn := KratorHostUI._make_btn("Clear", "Clear comment on active prop")
+	clr_pc_btn.pressed.connect(clear_current_prop_comment)
+	pcb_row.add_child(clr_pc_btn)
+	_comment_copy_btn = KratorHostUI._make_btn("Copy JSON", "Copy all comments JSON to clipboard")
+	_comment_copy_btn.pressed.connect(func():
+		comments_map = StudioData.load_comments_map()
+		DisplayServer.clipboard_set(JSON.stringify({"comments": comments_map}, "  "))
+		_set_status("Copied %d comments JSON to clipboard." % comments_map.size())
+	)
+	pcb_row.add_child(_comment_copy_btn)
 	_status_lbl = KratorHostUI._tag_lbl("Ready · Cyan sphere = Support · Gold sphere = Eat/Sip point.")
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rv.add_child(_status_lbl)
@@ -603,6 +642,48 @@ func _sync_tuner_from_prop() -> void:
 		_pt_spins[k].value = float(pt[k]) if k < pt.size() else 0.0
 	_syncing_ui = false
 	_update_grip_gizmos()
+	_sync_prop_comment_panel()
+
+func _sync_prop_comment_panel() -> void:
+	if _comment_target_lbl == null or _comment_edit == null:
+		return
+	comments_map = StudioData.load_comments_map()
+	var ckey: String = "prop:" + inspected_prop_id if inspected_prop_id != "" else "prop:none"
+	var pd: Dictionary = props_by_id.get(inspected_prop_id, {}) as Dictionary
+	var lbl: String = "%s (%s)" % [str(pd.get("label", inspected_prop_id)), inspected_prop_id] if inspected_prop_id != "" else "(None)"
+	var entry: Dictionary = comments_map.get(ckey, {}) as Dictionary if comments_map.get(ckey) is Dictionary else {}
+	_comment_target_lbl.text = "Target: " + lbl
+	var txt: String = str(entry.get("text", ""))
+	_comment_edit.text = txt
+	_comment_badge_lbl.text = "💬 Saved" if txt.strip_edges() != "" else "No comment"
+	_comment_badge_lbl.add_theme_color_override("font_color", Color(0.56, 0.96, 0.68) if txt.strip_edges() != "" else Color(0.72, 0.68, 0.58))
+	if _comment_copy_btn != null:
+		_comment_copy_btn.text = "Copy JSON (%d)" % comments_map.size()
+
+func save_current_prop_comment(text_val: String) -> int:
+	if inspected_prop_id == "":
+		return ERR_INVALID_PARAMETER
+	var ckey: String = "prop:" + inspected_prop_id
+	var pd: Dictionary = props_by_id.get(inspected_prop_id, {}) as Dictionary
+	var entry: Dictionary = {
+		"key": ckey,
+		"label": "%s (%s · %s)" % [str(pd.get("label", inspected_prop_id)), inspected_prop_id, str(pd.get("people", ""))],
+		"text": text_val.strip_edges(),
+		"propId": inspected_prop_id,
+		"kind": str(pd.get("kind", "")),
+		"people": str(pd.get("people", "")),
+		"updated": StudioData.iso_now(),
+	}
+	var err: int = StudioData.save_comment_entry(ckey, entry)
+	comments_map = StudioData.load_comments_map()
+	_sync_prop_comment_panel()
+	_set_status("Saved prop comment [%s] -> data/characters/comments.json (%d total)." % [ckey, comments_map.size()] if err == OK else ("Save error: %d" % err))
+	return err
+
+func clear_current_prop_comment() -> int:
+	if _comment_edit != null:
+		_comment_edit.text = ""
+	return save_current_prop_comment("")
 
 func _build_tuner_patch() -> Dictionary:
 	return StudioHelpers.build_tuner_patch(GRIP_MODES, _grip_opt.selected, _low_turn_spin.value, _sup_spins, _stock_spins, _pt_spins)

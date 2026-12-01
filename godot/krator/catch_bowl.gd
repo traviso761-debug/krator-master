@@ -20,6 +20,7 @@ const KratorSky := preload("res://krator/sky.gd")
 const KratorCatchBowlCoast := preload("res://krator/catch_bowl_coast.gd")
 const KratorCatchBowlGrass := preload("res://krator/catch_bowl_grass.gd")
 const WATER_SHADER := preload("res://shaders/catch_bowl_water.gdshader")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
 var meta := {}
 var sky_node: Node3D
@@ -72,6 +73,8 @@ var _btn_shimmer: Button
 var walk_mode := false
 var first_person := false
 var walker_pos := Vector3.ZERO
+var _walker_holder: Node3D = null
+var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var chase_dist := 9.0
 var speed_mul := 1.0
 var driving := false
@@ -131,6 +134,10 @@ func _ready() -> void:
 
 	_place_camera(_arg("at", "jabal"))
 	_build_overlays()
+	_walker_holder = Node3D.new()
+	_walker_holder.name = "CatchBowlWalker"
+	add_child(_walker_holder)
+	avatar_rig = PlayerAvatar.attach_to_walker(_walker_holder, 0.0, null)
 
 	shimmer = KratorShimmerFx.new()
 	add_child(shimmer)
@@ -191,10 +198,44 @@ func _ready() -> void:
 			_apply_batch_item(_shot_batch[0])
 
 	_build_ui()
+	_apply_pending_gallery_bookmark()
 	_update_sky_clock(0.0)
 	print("catch-bowl: %d x %d samples at %.0f m (%s km), heights %.0f..%.0f m, %d sites, %d weather kinds, %d routes"
 		% [_nx, _nz, _m, str(meta.get("km", [])), _lo, _hi, (meta.get("sites", []) as Array).size(),
 		   (meta.get("weather", []) as Array).size(), (meta.get("routes", []) as Array).size()])
+
+
+func _apply_pending_gallery_bookmark() -> void:
+	var pend: Dictionary = KratorGalleryNav.pending_entry
+	if pend.is_empty():
+		return
+	var want_site_id := String(pend.get("site_id", "")).strip_edges()
+	var want_site_nm := String(pend.get("site_name", "")).strip_edges()
+	if want_site_id == "" and want_site_nm == "":
+		return
+	var off: Array = meta.get("origin_offset_m", [0, 0])
+	for s_v in (meta.get("sites", []) as Array):
+		if not (s_v is Dictionary) or bool((s_v as Dictionary).get("ancient_ruin", false)):
+			continue
+		var s: Dictionary = s_v
+		if (want_site_id != "" and String(s.get("id", "")) == want_site_id) or (want_site_nm != "" and String(s.get("name", "")) == want_site_nm):
+			var wx := float(s["x"]) - float(off[0])
+			var wz := float(s["z"]) - float(off[1])
+			var wy := height_at(wx, wz)
+			var tgt := Vector3(wx, wy + 15.0, wz)
+			var eye := _clear_sight_eye(Vector3(wx + 2200.0, wy + 1650.0, wz + 4200.0), tgt, 120.0)
+			if bool(pend.get("walk", false)):
+				_set_walk_mode(true, Vector2(wx, wz))
+			else:
+				_go_to_poi({"eye": eye, "target": tgt, "walk": false})
+			if ui != null and ui.poi_opt != null:
+				var sname := String(s.get("name", ""))
+				for pi in range(ui.pois.size()):
+					var plbl := String((ui.pois[pi] as Dictionary).get("label", ""))
+					if plbl.begins_with("[Settlement] " + sname):
+						ui.poi_opt.select(pi)
+						break
+			return
 
 
 func _arg(k: String, d: String) -> String:
@@ -1176,8 +1217,16 @@ func _set_walk_mode(on: bool, at_xz = null) -> void:
 		cam.set_process(false)
 		var xz: Vector2 = at_xz if at_xz is Vector2 else Vector2(cam.global_position.x, cam.global_position.z)
 		walker_pos = Vector3(xz.x, height_at(xz.x, xz.y), xz.y)
+		if _walker_holder != null:
+			_walker_holder.global_position = walker_pos
+		if avatar_rig != null:
+			var yaw_w: float = float(cam._yaw) if (cam != null and "_yaw" in cam) else 0.0
+			avatar_rig.snap_yaw(yaw_w)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw_w, false)
 		_sync_walk_camera(true)
 	else:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, 0.0, false)
 		cam.set_process(true)
 		if cam.global_position.y - height_at(cam.global_position.x, cam.global_position.z) < 12.0:
 			cam.global_position.y = height_at(cam.global_position.x, cam.global_position.z) + 180.0
@@ -1188,8 +1237,12 @@ func _sync_walk_camera(snap: bool) -> void:
 	if cam == null:
 		return
 	walker_pos.y = height_at(walker_pos.x, walker_pos.z)
+	if _walker_holder != null:
+		_walker_holder.global_position = walker_pos
 	var yaw: float = float(cam._yaw) if "_yaw" in cam else 0.0
 	var pitch: float = float(cam._pitch) if "_pitch" in cam else -0.18
+	if snap and avatar_rig != null:
+		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, yaw, false)
 	if first_person:
 		cam.global_position = walker_pos + Vector3(0.0, WALK_H, 0.0)
 		cam.rotation = Vector3(pitch, yaw, 0.0)
@@ -1649,6 +1702,8 @@ func _update_sky_clock(dt: float) -> void:
 
 func _step_walk(dt: float) -> void:
 	if not walk_mode or cam == null:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, 0.0, false)
 		return
 	var dir := Vector3.ZERO
 	if driving and _ride_i < _ride_pts.size():
@@ -1671,11 +1726,16 @@ func _step_walk(dt: float) -> void:
 		var yaw: float = float(cam._yaw) if "_yaw" in cam else 0.0
 		if iv.length_squared() > 0.0:
 			dir = (Basis(Vector3.UP, yaw) * Vector3(iv.x, 0.0, iv.y)).normalized()
+	var sprinting := Input.is_key_pressed(KEY_SHIFT) or driving
 	var spd := (85.0 if driving else 12.0) * speed_mul * (5.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
 	walker_pos += dir * (spd * dt)
 	walker_pos.x = clampf(walker_pos.x, 0.0, float(_nx - 1) * _m)
 	walker_pos.z = clampf(walker_pos.z, 0.0, float(_nz - 1) * _m)
 	_sync_walk_camera(false)
+	if avatar_rig != null:
+		var cur_yaw: float = float(cam._yaw) if "_yaw" in cam else 0.0
+		var anim_vel := dir * (9.5 if sprinting else 5.4)
+		avatar_rig.sync_walker(dt, true, first_person, anim_vel, cur_yaw, sprinting)
 
 
 func _parse_shot_batch(spec: String) -> void:

@@ -21,6 +21,7 @@ const KratorInteractPrompt := preload("res://krator/interact_prompt.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 const SkywatchSimLayerScript := preload("res://skywatch/sw_sim_layer.gd")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
 const LIGHTING_CYCLE: Array[String] = ["auto", "electrified", "traditional", "off"]
 
@@ -73,6 +74,7 @@ var _cached_moon_rep: Dictionary = {}
 # Walker & Camera
 var walker: CharacterBody3D = null
 var walker_mesh: MeshInstance3D = null
+var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var cam: Camera3D = null
 var walk_mode: bool = true
 var first_person: bool = true
@@ -409,6 +411,7 @@ func _setup_walker_and_camera() -> void:
 	walker_mesh.visible = false
 	walker.add_child(walker_mesh)
 	add_child(walker)
+	avatar_rig = PlayerAvatar.attach_to_walker(walker, 0.0, walker_mesh)
 	walker.global_position = Vector3(0.0, 4.75, 86.0)
 
 	cam = Camera3D.new()
@@ -1165,9 +1168,13 @@ func jump_to_poi_dict(pd: Dictionary) -> void:
 		walker.global_position = Vector3(wp.x, (sy if is_finite(sy) else wp.y) + 0.12, wp.z)
 		walker.velocity = Vector3.ZERO
 		_vel_y = 0.0
-		walker_mesh.visible = not first_person
 		yaw = deg_to_rad(float(pd.get("yaw_deg", 2.8)))
 		pitch = deg_to_rad(float(pd.get("pitch_deg", 25.5)))
+		if avatar_rig != null:
+			avatar_rig.snap_yaw(yaw)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = not first_person
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 		cam.rotation = Vector3(pitch, yaw, 0.0)
 	else:
@@ -1528,9 +1535,16 @@ func _set_walk_mode(on: bool) -> void:
 		walker.global_position = Vector3(drop_xz.x, surface_y + 0.15, drop_xz.y)
 		walker.velocity = Vector3.ZERO
 		_vel_y = 0.0
-		walker_mesh.visible = not first_person
+		if avatar_rig != null:
+			avatar_rig.snap_yaw(yaw)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = not first_person
 	else:
-		walker_mesh.visible = false
+		if avatar_rig != null:
+			avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = false
 		_walk_target_active = false
 
 
@@ -1541,7 +1555,9 @@ func _set_first_person(fp: bool) -> void:
 		host_ui.btn_fp.button_pressed = fp
 		host_ui.btn_fp.text = "1st Person (V)" if fp else "3rd Person (V)"
 		host_ui._syncing = false
-	if walker_mesh != null:
+	if avatar_rig != null:
+		avatar_rig.sync_walker(0.0, walk_mode, fp, Vector3.ZERO, yaw, false)
+	elif walker_mesh != null:
 		walker_mesh.visible = walk_mode and (not fp)
 
 
@@ -2230,6 +2246,8 @@ func _current_sun_alt_rad() -> float:
 
 func _physics_process(dt: float) -> void:
 	if not walk_mode or walker == null or eyepiece_idx >= 0:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, yaw, false)
 		return
 
 	var in_vec := Vector2.ZERO
@@ -2282,6 +2300,8 @@ func _physics_process(dt: float) -> void:
 	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
 	walker.move_and_slide()
 	walker_mesh.rotation.y = yaw
+	if avatar_rig != null:
+		avatar_rig.sync_walker(dt, true, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), yaw, run_boost > 1.4)
 
 
 func _process(dt: float) -> void:

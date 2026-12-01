@@ -13,6 +13,7 @@
 class_name KratorWorldWalk
 extends Node3D
 
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const LOAD_R := 20000.0
 const KEEP_R := 28000.0
 const UPDATE_EVERY := 0.5       # seconds between stream updates
@@ -24,11 +25,13 @@ const PITCH_LIMIT := 1.48
 
 var stream: KratorWorldStream
 var walker: CharacterBody3D
+var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var cam: Camera3D
 var interactive := false
 var keyboard_enabled := true
 var walk_mode := true
 var first_person := false
+var _force_third_person_cli := false
 var speed := 6.0
 var speed_mul := 1.0
 var chase_dist := 9.0
@@ -70,6 +73,14 @@ static func make(index_path: String, collide := true, threaded := true) -> Krato
 	w.walker.floor_snap_length = 2.0
 	w.walker.floor_max_angle = deg_to_rad(50.0)
 	w.add_child(w.walker)
+	w.avatar_rig = PlayerAvatar.attach_to_walker(w.walker, -HEIGHT * 0.5, null)
+	for raw_arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		var ca := String(raw_arg).strip_edges()
+		if ca == "--third-person":
+			w.first_person = false
+			w._force_third_person_cli = true
+		elif ca == "--first-person":
+			w.first_person = true
 	w.cam = Camera3D.new()
 	w.cam.name = "Camera"
 	w.cam.far = 80000.0
@@ -179,6 +190,9 @@ func start_at(x: float, z: float) -> void:
 	var sy := _surface_y_at(x, z)
 	walker.position = stream.local(x, (sy if is_finite(sy) else 0.0) + HEIGHT * 0.5 + 0.08, z)
 	walker.velocity = Vector3.ZERO
+	if avatar_rig != null:
+		avatar_rig.snap_yaw(_yaw)
+		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, _yaw, false)
 	_follow(true)
 	stream.refresh_flora_at(cam_region())
 
@@ -192,6 +206,9 @@ func walk_at(x: float, z: float, yaw_rad := NAN) -> void:
 	var sy := _surface_y_at(x, z)
 	walker.position = stream.local(x, sy + HEIGHT * 0.5 + 0.08, z)
 	walker.velocity = Vector3.ZERO
+	if avatar_rig != null:
+		avatar_rig.snap_yaw(_yaw)
+		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, _yaw, false)
 	_follow(true)
 	stream.refresh_flora_at(cam_region())
 
@@ -210,6 +227,8 @@ func set_walk_mode(on: bool, at_xz = null) -> void:
 	else:
 		driving = false
 		walk_mode = false
+		if avatar_rig != null:
+			avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, _yaw, false)
 		if first_person or cam.position.distance_to(walker.position) < 2.5:
 			var back := Basis(Vector3.UP, _yaw) * Vector3(0, 0, 1)
 			cam.position = walker.position + back * 14.0 + Vector3(0, 8.0, 0)
@@ -252,6 +271,8 @@ func set_view_region(eye_reg: Vector3, target_reg: Vector3, as_walk := false, ex
 		var wy := (target_reg.y if (exact_eye or in_rm or not is_finite(sy)) else sy) + HEIGHT
 		walker.position = stream.local(target_reg.x, wy, target_reg.z)
 		walker.velocity = Vector3.ZERO
+		if avatar_rig != null:
+			avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, _yaw, false)
 		_apply_fly_basis()
 		stream.refresh_flora_at(cam_region())
 
@@ -417,9 +438,15 @@ func _physics_process(dt: float) -> void:
 		move_ms = (Time.get_ticks_usec() - t_move) / 1000.0
 		if dir.length() > 0 and not interactive:
 			_yaw = atan2(dir.x, dir.z) + PI
+		if _force_third_person_cli:
+			first_person = false
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, walk_mode, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), _yaw, run_mul > 1.5)
 		_follow(false)
 	else:
 		move_ms = 0.0
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, _yaw, false)
 		if interactive and keyboard_enabled:
 			var mv := Vector3.ZERO
 			var b := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _pitch)
@@ -559,6 +586,10 @@ func dolly_wheel(hit_local: Variant, zoom_in: bool, fast := false) -> void:
 
 # the camera in Walk mode: 1st-person eye height or 3rd-person orbit behind the walker with spring-arm terrain clearance
 func _follow(snap: bool) -> void:
+	if _force_third_person_cli:
+		first_person = false
+	if snap and avatar_rig != null:
+		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), _yaw, false)
 	if not cam.is_inside_tree():
 		return
 	_update_cam_near()

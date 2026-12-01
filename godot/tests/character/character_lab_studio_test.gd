@@ -109,12 +109,17 @@ func _run_all_gates() -> void:
 	for req_c: String in ["scyvoi", "zeijani", "shumari", "xanadu", "historians", "extraplanar"]:
 		_check(peoples_map.has(req_c), "Merged peoples includes '%s'" % req_c)
 
-	# 3) Tab 1 (Wardrobe) + Debug View Modes (`PBR`, `RGB_AUDIT`, `NORMALS`, `ORM`, `BEVEL`, `WIREFRAME`)
+	# 3) Tab 1 (Wardrobe) + Default A-Pose + Phil Meshy Override + Debug View Modes
 	lab.call("switch_studio_tab", "wardrobe")
 	var tw = lab.get("tab_wardrobe")
 	_check(tw != null and tw.fig != null, "Tab 1 (Wardrobe) spawns figure cleanly")
+	_check(tw != null and String(tw.current_clip) == "a_pose", "Tab 1 (Wardrobe) defaults to static 'a_pose' (got '%s')" % (String(tw.current_clip) if tw != null else "null"))
+	tw.select_culture_and_tier("izani", "phil", "mpfb_male")
+	tw.step_tab(0.05)
+	_check(tw.hero_glb_fig != null and tw.hero_glb_fig.visible and not tw.fig.visible, "izani.phil activates intact full Meshy hero GLB override cleanly")
 	tw.select_culture_and_tier("scyvoi", "", "mpfb_male")
 	tw.step_tab(0.05)
+	_check(tw.fig.visible and (tw.hero_glb_fig == null or not tw.hero_glb_fig.visible), "Switching away from izani.phil restores modular KCharFigure cleanly")
 	for dm: int in range(DebugViews.DEBUG_MODE_LABELS.size()):
 		lab.call("set_debug_view_mode", dm)
 	lab.call("set_debug_view_mode", DebugViews.DebugMode.PBR)
@@ -230,6 +235,14 @@ func _run_all_gates() -> void:
 		if ttr.set_packaging_culture(pkg_c) > 0:
 			pkg_ok_cnt += 1
 	_check(pkg_ok_cnt >= 12, "KratorItemCatalog attaches cultural packaging sockets across all %d cultures" % pkg_ok_cnt)
+
+	# Verify direct-to-disk Trade Piece comment save & clear (restored safely via _restore_data_files)
+	_snapshot_data_files()
+	ttr.save_current_trade_comment("Unit test trade parcel review note")
+	var trade_key: String = str(ttr.active_trade_comment_info().get("key", ""))
+	var after_trade_c: Dictionary = StudioData.load_comments_map()
+	_check(trade_key != "" and after_trade_c.has(trade_key), "Tab 5 Trade piece comment saves directly to comments.json (%s)" % trade_key)
+	_restore_data_files()
 
 	# 9) CLI `--rgb-audit` headless structural & layer-segmentation verification
 	var tmp_audit_json: String = ProjectSettings.globalize_path("user://test_scyvoi_rgb_audit.json")

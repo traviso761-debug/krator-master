@@ -175,58 +175,121 @@ def build_props() -> List[Dict[str, Any]]:
         props_out.append(tlv_bow)
 
     # 1B. Samyu's Gold-Scroll Inlaid Bearded Greataxe (`xng_samyu_golden_tears_greataxe`)
-    # RightHand grip frame: [0,0,0] at grip, +Y up shaft toward head (or head at +Y), cutting edge toward +Z!
+    # Watertight single-piece forged crescent-bearded tabarzin/bardiche head wrapping cleanly around a turned brass/iron
+    # socket eye (`z = 0`), with raised 24k gold arabesque cheek inlays & counterbalanced royal poll spike (`-Z`).
     mesh = gnat.NativePropMesh()
-    # Leather-wrapped long hardwood shaft (-0.42 m below grip to +0.80 m at axe socket = 1.22 m total)
+    # Turned hardwood & leather-wrapped long shaft (-0.44 m below grip to +0.84 m finial = 1.28 m total)
     mesh.add_lathe(
         [
-            (-0.44, 0.004),
-            (-0.41, 0.022),  # faceted dark-iron diamond pommel
-            (-0.38, 0.014),
-            (-0.36, 0.017),  # brass pommel collar
-            (-0.34, 0.015),
-            (0.00, 0.016),   # grip
-            (0.46, 0.017),
-            (0.50, 0.021),   # lower brass socket ferrule
-            (0.76, 0.022),
-            (0.80, 0.026),   # top cap collar
-            (0.83, 0.008),
+            (-0.45, 0.003),
+            (-0.415, 0.023),
+            (-0.380, 0.0145),
+            (-0.355, 0.0175),
+            (-0.335, 0.0150),
+            (0.000, 0.0160),
+            (0.450, 0.0170),
+            (0.510, 0.0205),
+            (0.755, 0.0210),
+            (0.805, 0.0255),
+            (0.865, 0.0040),
         ],
-        n_seg=16,
+        n_seg=18,
+        scale_xz=(0.88, 1.10),
         mat_slot=0,
     )
-    # Brass ferrule rings + pommel spike
-    mesh.add_lathe([(-0.45, 0.002), (-0.41, 0.024), (-0.37, 0.016)], n_seg=8, mat_slot=2)
-    mesh.add_lathe([(0.47, 0.022), (0.51, 0.023)], n_seg=16, mat_slot=1)
-    mesh.add_lathe([(0.77, 0.024), (0.81, 0.027)], n_seg=16, mat_slot=1)
+    # Gilded brass & dark-steel pommel, grip rings, socket eye sleeve, and top spear-finial
+    mesh.add_lathe([(-0.455, 0.002), (-0.415, 0.0245), (-0.378, 0.0160)], n_seg=12, mat_slot=2)
+    for yg_r in (-0.12, 0.0, 0.12, 0.34):
+        mesh.add_lathe([(yg_r - 0.008, 0.0172), (yg_r, 0.0195), (yg_r + 0.008, 0.0172)], n_seg=16, scale_xz=(0.90, 1.12), mat_slot=1)
+    mesh.add_lathe([(0.525, 0.0235), (0.560, 0.0265), (0.695, 0.0270), (0.730, 0.0240)], n_seg=18, scale_xz=(0.92, 1.18), mat_slot=2)
+    mesh.add_lathe([(0.515, 0.0250), (0.535, 0.0275)], n_seg=18, scale_xz=(0.94, 1.20), mat_slot=1)
+    mesh.add_lathe([(0.720, 0.0275), (0.742, 0.0250)], n_seg=18, scale_xz=(0.94, 1.20), mat_slot=1)
+    mesh.add_lathe([(0.785, 0.0220), (0.810, 0.0270), (0.845, 0.0135), (0.895, 0.0025)], n_seg=12, mat_slot=1)
 
-    # Rear counterbalance poll (-Z side)
-    mesh.add_box((0.0, 0.65, -0.052), (0.015, 0.058, 0.036), mat_slot=1, bevel=0.004)
-    mesh.add_box((0.0, 0.65, -0.082), (0.012, 0.044, 0.014), mat_slot=2, bevel=0.003)
-
-    # Gold-scroll recessed cheek plate of the bearded axe (+Z side)
-    bearded_cheek = [
-        (0.36, 0.135, 0.055, 0.010),  # deep lower beard tip!
-        (0.44, 0.125, 0.105, 0.012),
-        (0.54, 0.105, 0.150, 0.014),
-        (0.64, 0.092, 0.165, 0.015),
-        (0.73, 0.105, 0.150, 0.013),
-        (0.81, 0.132, 0.095, 0.010),  # swept upper horn
-        (0.85, 0.155, 0.028, 0.006),
+    # Sculpted curved rear poll spike / counterbalance fluke (-Z side, anchored into socket eye)
+    poll_rows = [
+        (0.565, -0.018, -0.042, 0.009),
+        (0.605, -0.016, -0.088, 0.012),
+        (0.630, -0.016, -0.128, 0.010),
+        (0.655, -0.016, -0.092, 0.012),
+        (0.695, -0.018, -0.044, 0.009),
     ]
-    mesh.add_blade(bearded_cheek, mat_slot=1)
+    P_poll = np.zeros((len(poll_rows), 7, 3), dtype=np.float32)
+    UV_poll = np.zeros((len(poll_rows), 7, 2), dtype=np.float32)
+    for ir, (yp, z_in, z_tip, tx_p) in enumerate(poll_rows):
+        vp = ir / float(len(poll_rows) - 1)
+        zm = 0.5 * (z_in + z_tip)
+        ring_p = [
+            (0.0, yp, z_tip),
+            (tx_p * 0.65, yp, zm),
+            (tx_p, yp, z_in),
+            (0.0, yp, z_in + 0.008),
+            (-tx_p, yp, z_in),
+            (-tx_p * 0.65, yp, zm),
+            (0.0, yp, z_tip),
+        ]
+        for jc in range(7):
+            P_poll[ir, jc] = ring_p[jc]
+            UV_poll[ir, jc] = (jc / 6.0, vp)
+    mesh._append_grid(P_poll, UV_poll, mat_slot=1)
 
-    # Bright forged steel curved cutting bit (+Z outer edge)
-    steel_bit = [
-        (0.34, 0.162, 0.024, 0.005),
-        (0.42, 0.178, 0.044, 0.008),
-        (0.52, 0.188, 0.052, 0.009),
-        (0.64, 0.192, 0.054, 0.009),
-        (0.75, 0.186, 0.048, 0.008),
-        (0.83, 0.175, 0.034, 0.006),
-        (0.87, 0.164, 0.014, 0.003),
+    # Continuous Watertight Crescent-Bearded Wedge Axe Head (`z_back` hugs socket `0.014` at y=0.53..0.72, hooks into deep beard!)
+    axe_stations = [
+        (0.325, 0.142, 0.158, 0.0025),
+        (0.365, 0.118, 0.178, 0.0065),
+        (0.420, 0.092, 0.198, 0.0095),
+        (0.478, 0.058, 0.212, 0.0120),
+        (0.535, 0.012, 0.222, 0.0145),
+        (0.615, 0.010, 0.228, 0.0155),
+        (0.705, 0.012, 0.220, 0.0140),
+        (0.768, 0.056, 0.204, 0.0110),
+        (0.822, 0.104, 0.184, 0.0075),
+        (0.862, 0.146, 0.164, 0.0025),
     ]
-    mesh.add_blade(steel_bit, mat_slot=3)
+    Rn_a, Cn_a = len(axe_stations), 9
+    P_head = np.zeros((Rn_a, Cn_a, 3), dtype=np.float32)
+    UV_head = np.zeros((Rn_a, Cn_a, 2), dtype=np.float32)
+    UV2_head = np.zeros((Rn_a, Cn_a, 2), dtype=np.float32)
+    for ia, (ya, zb, ze, txa) in enumerate(axe_stations):
+        va = ia / float(Rn_a - 1)
+        span_z = max(0.014, ze - zb)
+        z_bev = ze - min(0.046, 0.34 * span_z)
+        z_mid = zb + 0.42 * span_z
+        ring_a = [
+            (0.0, ya, ze),
+            (txa * 0.48, ya, z_bev),
+            (txa, ya, z_mid),
+            (txa * 0.86, ya, zb + 0.006),
+            (0.0, ya, zb),
+            (-txa * 0.86, ya, zb + 0.006),
+            (-txa, ya, z_mid),
+            (-txa * 0.48, ya, z_bev),
+            (0.0, ya, ze),
+        ]
+        for ja in range(Cn_a):
+            P_head[ia, ja] = ring_a[ja]
+            UV_head[ia, ja] = (ja / float(Cn_a - 1), va)
+            UV2_head[ia, ja] = (2.0 * (ja / float(Cn_a - 1)) - 1.0, 2.0 * va - 1.0)
+    mesh._append_grid(P_head, UV_head, mat_slot=3, uv2s=UV2_head)
+
+    # Raised 24k Gold-Scroll Inlaid Cheek Plates (`±X` sides of the axe head, framed cleanly inside the bright steel bevel!)
+    inlay_rows = axe_stations[1:-1]
+    for sgn_in in (1.0, -1.0):
+        P_in = np.zeros((len(inlay_rows), 4, 3), dtype=np.float32)
+        UV_in = np.zeros((len(inlay_rows), 4, 2), dtype=np.float32)
+        for ii, (yi, zbi, zei, txi) in enumerate(inlay_rows):
+            vi = ii / float(len(inlay_rows) - 1)
+            sp_i = max(0.014, zei - zbi)
+            z0_i = zbi + 0.014
+            z1_i = zei - min(0.048, 0.36 * sp_i)
+            zm_i = 0.5 * (z0_i + z1_i)
+            P_in[ii, 0] = (sgn_in * (txi * 0.84 + 0.0012), yi, z0_i)
+            P_in[ii, 1] = (sgn_in * (txi + 0.0016), yi, zm_i - 0.15 * (z1_i - z0_i))
+            P_in[ii, 2] = (sgn_in * (txi * 0.82 + 0.0016), yi, zm_i + 0.22 * (z1_i - z0_i))
+            P_in[ii, 3] = (sgn_in * (txi * 0.50 + 0.0012), yi, z1_i)
+            for ji in range(4):
+                UV_in[ii, ji] = (ji / 3.0, vi)
+        mesh._append_grid(P_in, UV_in, mat_slot=1, flip=(sgn_in < 0))
 
     slot_mats = [
         {"color": "#4e2d18", "metallic": 0.0, "roughness": 0.62, "relief": "leather_grain"},

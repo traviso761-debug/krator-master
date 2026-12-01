@@ -5,6 +5,8 @@
 #   3. Combat Lab — Monk vs Monk (Kenshi+ Tactical Combat Screen)
 extends Control
 
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
+
 var _bg_canvas: Control
 var _loading_overlay: ColorRect
 var _loading_lbl: Label
@@ -45,15 +47,14 @@ const CARDS := [
 	},
 	{
 		"key": "3",
-		"tag": "ANATOMICAL MARTIAL DUEL · KENSHI+ ARENA & 5-LAB STUDIO",
+		"tag": "ANATOMICAL MARTIAL DUEL · KENSHI+ ARENA",
 		"title": "Combat Lab — Monk vs Monk",
 		"subtitle": "Order of Historians Posture, Strike & Limb-Damage Simulation",
 		"accent": Color(0.92, 0.44, 0.34),
 		"bg_tint": Color(0.14, 0.085, 0.085, 0.92),
-		"desc": "Enter the Kenshi+ tactical combat screen loaded directly with two Order of Historians martial monks in live posture, guard, strike, and anatomical injury simulation — or press [1]–[5] in the Studio bar to explore Wardrobe, 6-Body Animation, Arsenal, Arena & Caravan Trade Labs.",
+		"desc": "Enter the Kenshi+ tactical combat screen loaded directly with two Order of Historians martial monks in live posture, guard, strike, and anatomical injury simulation, with full camera and speed controls.",
 		"entry": {
 			"scene": "res://character_lab.tscn",
-			"tab": "combat",
 			"preset": "monk_vs_monk",
 			"name": "Combat Lab — Monk vs Monk",
 		}
@@ -166,35 +167,64 @@ func _ready() -> void:
 
 	var ctrl_lbl := Label.new()
 	ctrl_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ctrl_lbl.text = "Controls:  WASD Move  ·  Shift Sprint  ·  Right-Drag / Mouse Look  ·  [E] / Double-Click (Talk to NPCs / Doors / Telescopes / Shrines)  ·  [V] 1st/3rd Person  ·  [F] Walk/Fly  ·  [F2] Return to Hub"
+	ctrl_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ctrl_lbl.text = "Controls:  WASD Move  ·  Shift Sprint  ·  Right-Drag / Mouse Look  ·  [E] / Double-Click (Talk / Doors / Telescopes / Shrines)  ·  [V] 1st/3rd Person  ·  [F] Walk/Fly  ·  [F2] Return to Hub"
 	ctrl_lbl.add_theme_font_size_override("font_size", 13)
 	ctrl_lbl.add_theme_color_override("font_color", Color(0.70, 0.68, 0.62))
 	footer_h.add_child(ctrl_lbl)
 
 	var btn_row := HBoxContainer.new()
-	btn_row.add_theme_constant_override("separation", 12)
+	btn_row.add_theme_constant_override("separation", 10)
 	footer_h.add_child(btn_row)
 
-	if KratorGalleryNav.res_exists("res://character_lab.tscn"):
-		var studio_btn := Button.new()
-		studio_btn.text = "5-Lab Character Studio [4]"
-		studio_btn.tooltip_text = "Open the 5-Lab Character Studio (Wardrobe, 6-Body Animation, Arsenal, Kenshi+ Arena, Caravan Trade) — F2 returns here"
-		studio_btn.custom_minimum_size = Vector2(200.0, 34.0)
-		studio_btn.pressed.connect(func():
+	var av_lbl := Label.new()
+	av_lbl.text = "Active Avatar:"
+	av_lbl.add_theme_font_size_override("font_size", 13)
+	av_lbl.add_theme_color_override("font_color", Color(0.92, 0.78, 0.44))
+	btn_row.add_child(av_lbl)
+
+	var av_opt := OptionButton.new()
+	av_opt.custom_minimum_size = Vector2(205.0, 34.0)
+	av_opt.tooltip_text = "Select saved Adventurer preset for 3rd-person world exploration & Sparring Arena"
+	var st_av := PlayerAvatar.load_store()
+	var sel_av := String(st_av.get("selected_id", ""))
+	var av_list: Array = st_av.get("presets", [])
+	var av_ids := PackedStringArray()
+	var av_sel_idx := 0
+	for ai in av_list.size():
+		var ap: Dictionary = av_list[ai]
+		var ap_id := String(ap.get("id", ""))
+		var cmeta := PlayerAvatar.get_culture_meta(String(ap.get("culture", "jimjam")))
+		var short_c := String(cmeta.get("label", "")).split("(")[0].strip_edges()
+		av_opt.add_item("%s (%s)" % [String(ap.get("name", "Wayfarer")), short_c])
+		av_ids.append(ap_id)
+		if ap_id == sel_av:
+			av_sel_idx = ai
+	if av_opt.item_count > 0:
+		av_opt.select(av_sel_idx)
+	av_opt.item_selected.connect(func(idx: int):
+		if idx >= 0 and idx < av_ids.size():
+			PlayerAvatar.set_active_preset_id(av_ids[idx])
+	)
+	btn_row.add_child(av_opt)
+
+	if FileAccess.file_exists("res://character_creator.tscn"):
+		var cc_btn := Button.new()
+		cc_btn.text = "Character Creator"
+		cc_btn.custom_minimum_size = Vector2(150.0, 34.0)
+		cc_btn.pressed.connect(func():
 			_begin_launch({
-				"id": "lab:wardrobe",
-				"scene": "res://character_lab.tscn",
-				"tab": "wardrobe",
-				"name": "Character & Wardrobe Studio",
+				"id": "lab:character_creator",
+				"name": "Character Creator",
+				"scene": "res://character_creator.tscn",
 			})
 		)
-		btn_row.add_child(studio_btn)
+		btn_row.add_child(cc_btn)
 
-	if KratorGalleryNav.res_exists("res://gallery.tscn"):
+	if FileAccess.file_exists("res://gallery.tscn"):
 		var gal_btn := Button.new()
-		gal_btn.text = "All Worlds & Labs Gallery"
-		gal_btn.tooltip_text = "Open the full Krator Worlds & Studio Labs Gallery"
-		gal_btn.custom_minimum_size = Vector2(184.0, 34.0)
+		gal_btn.text = "All Worlds Gallery"
+		gal_btn.custom_minimum_size = Vector2(150.0, 34.0)
 		gal_btn.pressed.connect(func():
 			KratorGalleryNav.opened_from_demo_hub = false
 			get_tree().change_scene_to_file("res://gallery.tscn")
@@ -336,11 +366,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_begin_launch(CARDS[1]["entry"])
 		elif kc == KEY_3 or kc == KEY_KP_3:
 			_begin_launch(CARDS[2]["entry"])
-		elif kc == KEY_4 or kc == KEY_KP_4:
-			_begin_launch({"id": "lab:wardrobe", "scene": "res://character_lab.tscn", "tab": "wardrobe", "name": "Character & Wardrobe Studio"})
-		elif kc == KEY_F2 and KratorGalleryNav.res_exists("res://gallery.tscn"):
-			KratorGalleryNav.opened_from_demo_hub = false
-			get_tree().change_scene_to_file("res://gallery.tscn")
 		elif kc == KEY_ESCAPE:
 			get_tree().quit(0)
 
@@ -353,21 +378,13 @@ func _parse_cli() -> void:
 			all_args.append(ua)
 	for a: String in all_args:
 		if a.begins_with("--shot="):
-			_shot_path = a.substr(7).strip_edges().trim_prefix("\"").trim_suffix("\"").trim_prefix("'").trim_suffix("'")
+			_shot_path = a.substr(7).strip_edges()
 		elif a == "--skywatch":
 			call_deferred("_begin_launch", CARDS[0]["entry"])
 		elif a == "--oidong":
 			call_deferred("_begin_launch", CARDS[1]["entry"])
 		elif a == "--combat":
 			call_deferred("_begin_launch", CARDS[2]["entry"])
-		elif a in ["--studio", "--wardrobe"]:
-			call_deferred("_begin_launch", {"id": "lab:wardrobe", "scene": "res://character_lab.tscn", "tab": "wardrobe", "name": "Character & Wardrobe Studio"})
-		elif a in ["--anim", "--animation"]:
-			call_deferred("_begin_launch", {"id": "lab:animation", "scene": "res://character_lab.tscn", "tab": "anim", "name": "Animation & 6-Body Posture Lab"})
-		elif a in ["--arms", "--arsenal"]:
-			call_deferred("_begin_launch", {"id": "lab:arsenal", "scene": "res://character_lab.tscn", "tab": "arms", "name": "Arsenal, Grip & Livery Lab"})
-		elif a in ["--trade", "--jobs"]:
-			call_deferred("_begin_launch", {"id": "lab:trade", "scene": "res://character_lab.tscn", "tab": "trade", "name": "Jobs, Hero Stations & Caravan Trade Lab"})
 
 
 func _process(dt: float) -> void:
