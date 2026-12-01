@@ -548,6 +548,13 @@ func _live_meshes(part: Dictionary) -> Array:
 			var mi := MeshInstance3D.new()
 			mi.name = id.replace("|", "__").replace("/", "_")
 			mi.mesh = b["mesh"]
+			# a kilt or skirt (kchar_skirt.gd): its rest shape repaired; simulated in _skirts_step
+			# (not a `loose` piece: those take the hull in kc_push; not one with cloth joints: those are chains)
+			if skirt_sim and String(part.get("slot", "")) == "legs" and not _is_loose(part) and _cloth_of(part).is_empty():
+				var skv: Dictionary = KCharSkirt.variant(b)
+				if not skv.is_empty():
+					mi.mesh = skv["still"]
+					mi.set_meta("skirt", skv)
 			if b["skin"]:
 				var skin: Skin = b["skin"].duplicate(true)
 				var bind0 := []
@@ -625,6 +632,12 @@ func apply(rec: Dictionary) -> void:
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
 	_jaw_set = false
+	_capes_set = false
+	_capes.clear()
+	_capes_on = false
+	_skirts_off()
+	_skirts_set = false
+	_skirts.clear()
 	_push_mats.clear()
 	_debug_mats.clear()
 	_eye_mats.clear()
@@ -2517,11 +2530,40 @@ func _hang(dt: float) -> void:
 		h["push"] = ((h["q0"] as Quaternion).inverse() * skeleton.get_bone_pose_rotation(up)).normalized()
 
 
+var tassel_body := true                  # a weapon's tassel is kept out of the body's capsules (off: the shaft only, as before)
+const TASSEL_PAD := 0.02                 # the tassel's own thickness and what the limb wears
+
+
+## how deep p is inside the capsule a-b of radius r (<= 0 outside), and p moved out of it
+static func _tassel_depth(p: Vector3, a: Vector3, b: Vector3, r: float) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+	return r - p.distance_to(a + ab * t)
+
+
+static func _tassel_out(p: Vector3, a: Vector3, b: Vector3, r: float) -> Vector3:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+	var d := p - (a + ab * t)
+	var l := d.length()
+	return p + d * ((r - l) / l) if (l < r and l > 1e-6) else p
+
+
 # twin of tassels: articulated 2-segment weapon tassels (`Tassel_0` -> `Tassel_0_tip`) swing under gravity and weapon motion
 func _tassels(dt: float) -> void:
 	if _tassel_map.is_empty() or not is_inside_tree():
 		return
 	var u: float = global_transform.basis.x.length() * size
+	# the body's capsules in the world (the limbs and the trunk; not the seat's): a tassel swings round them, not through
+	var body_caps: Array = []
+	if tassel_body:
+		var sxf := skeleton.global_transform
+		for cp_v: Variant in _caps:
+			var bcp: Dictionary = cp_v
+			if bcp.get("pa") != null:
+				continue
+			var be := _cap_ends(bcp)
+			body_caps.append([sxf * (be[0] as Vector3), sxf * (be[1] as Vector3), (float(bcp["r"]) + TASSEL_PAD) * u])
 	for side in _tassel_map:
 		var ts: Dictionary = _tassel_map[side]
 		var holder: Node3D = _holders.get(side)
@@ -2582,6 +2624,17 @@ func _tassels(dt: float) -> void:
 				r2 = Vector3(1.0, 0.0, 0.0) if rl2 < 1e-6 else (r2 / rl2)
 				w2 += r2 * (r_keep - rl2)
 				w2 = w1 + (w2 - w1).normalized() * l2
+			# out of the body (a capsule the tassel's own root is in, the hand's arm, is left out: it hangs from there)
+			for bc_v: Variant in body_caps:
+				var bc: Array = bc_v
+				if _tassel_depth(p0, bc[0], bc[1], float(bc[2])) > 0.0:
+					continue
+				var o1 := _tassel_out(w1, bc[0], bc[1], float(bc[2]))
+				if o1 != w1:
+					w1 = p0 + (o1 - p0).normalized() * l1
+				var o2 := _tassel_out(w2, bc[0], bc[1], float(bc[2]))
+				if o2 != w2:
+					w2 = w1 + (o2 - w1).normalized() * l2
 		ts["w1"] = w1
 		ts["p1"] = p1
 		ts["w2"] = w2
@@ -5590,11 +5643,157 @@ func _process(dt: float) -> void:
 	# the clip writes the hips where the base body's are; the morph moves them
 	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
 	_after_clip(dt)
+	_capes_step(dt)
+	_skirts_step(dt)
+
+
+# ---- kilts and skirts as a ring of cloth (kchar_skirt.gd): a legs piece that is a closed tube, a grid in UV, with no
+# cloth joints (the Godot-native kilts) wears its repaired mesh (_live_meshes) and, for a figure stepped in full
+# (_process, with `cloth` on), hangs from the hips and is pushed out by the legs. `skirt_sim` off: the piece as built
+const KCharSkirt := preload("res://krator/character/kchar_skirt.gd")
+var skirt_sim := true
+var _skirts: Array = []
+var _skirts_set := false
+var _skirts_on := false
+
+
+func _skirt_caps() -> Array:
+	var caps: Array = []
+	for cp_v: Variant in _caps:
+		var c: Dictionary = cp_v
+		if c.get("pa") != null:
+			continue
+		var nm := skeleton.get_bone_name(int(c["a"]))
+		if not (nm.contains("UpLeg") or nm.ends_with("Leg")):
+			continue
+		var ends := _cap_ends(c)
+		caps.append({"a": ends[0], "b": ends[1], "r": float(c["r"]), "ra": float(c.get("ra", c["r"])), "rb": float(c.get("rb", c["r"])),
+			"shin": not nm.contains("UpLeg"), "side": nm.left(1), "bend": 0.0})
+	# a bent knee: 1 - (the thigh's way . the shin's way), on both of the leg's capsules
+	for th: Dictionary in caps:
+		if bool(th["shin"]):
+			continue
+		for sh: Dictionary in caps:
+			if bool(sh["shin"]) and sh["side"] == th["side"]:
+				var bend := clampf(1.0 - ((th["b"] as Vector3) - (th["a"] as Vector3)).normalized().dot(((sh["b"] as Vector3) - (sh["a"] as Vector3)).normalized()), 0.0, 1.0)
+				th["bend"] = bend
+				sh["bend"] = bend
+	return caps
+
+
+func _skirts_step(dt: float) -> void:
+	if not skirt_sim or not cloth:
+		_skirts_off()
+		return
+	if not _skirts_set:
+		_skirts_set = true
+		_skirts.clear()
+		for id: String in _live:
+			var mi := _live[id] as MeshInstance3D
+			if mi == null or not mi.visible or not mi.has_meta("skirt"):
+				continue
+			var sk_sim: RefCounted = KCharSkirt.make(self, mi, mi.get_meta("skirt"))
+			if sk_sim != null:
+				_skirts.append(sk_sim)
+	if _skirts.is_empty():
+		return
+	var caps := _skirt_caps()
+	for sk_v: Variant in _skirts:
+		(sk_v as RefCounted).set("wind", cape_wind)
+		(sk_v as RefCounted).call("step", dt, caps)
+	_skirts_on = true
+
+
+func _skirts_off() -> void:
+	if not _skirts_on:
+		return
+	_skirts_on = false
+	for sk_v: Variant in _skirts:
+		(sk_v as RefCounted).call("off")
+
+
+# ---- capes as sheets (kchar_cape.gd): a back piece that is a grid in UV with no cloth joints (the Godot-native capes)
+# is simulated as a sheet and shown through its shader, for a figure stepped in full (_process, with `cloth` on); a crowd
+# figure (step_crowd_lod) wears it as it is skinned. `cape_sim` off: never. `cape_wind`: the world's wind, m/s
+const KCharCape := preload("res://krator/character/kchar_cape.gd")
+var cape_sim := true
+var cape_wind := Vector3.ZERO
+var _capes: Array = []
+var _capes_set := false
+var _capes_on := false
+
+
+func _capes_step(dt: float) -> void:
+	if not cape_sim or not cloth:
+		_capes_off()
+		return
+	_capes_make()
+	if _capes.is_empty():
+		return
+	# the limbs the cloth is kept out of: the thighs and shins from the seat down, the arms
+	var caps: Array = []
+	for cp_v: Variant in _caps:
+		var c: Dictionary = cp_v
+		if c.get("pa") != null:
+			continue
+		var nm := skeleton.get_bone_name(int(c["a"]))
+		var leg := nm.contains("UpLeg") or nm.ends_with("Leg")
+		if not (leg or nm.contains("Arm")):
+			continue
+		var ends := _cap_ends(c)
+		caps.append({"a": ends[0], "b": ends[1], "r": float(c["r"]), "row0": 2})
+	for cape_v: Variant in _capes:
+		(cape_v as RefCounted).set("wind", cape_wind)
+		(cape_v as RefCounted).call("step", dt, caps)
+	_capes_on = true
+
+
+func _capes_make() -> void:
+	if _capes_set:
+		return
+	_capes_set = true
+	_capes.clear()
+	for id: String in _live:
+		var mi := _live[id] as MeshInstance3D
+		if mi == null or not mi.visible or not mi.has_meta("part"):
+			continue
+		var part: Dictionary = mi.get_meta("part")
+		if String(part.get("slot", "")) != "back" or _cloth.has(String(part.get("key", ""))):
+			continue
+		var cp: RefCounted = KCharCape.make(self, mi)
+		if cp != null:
+			_capes.append(cp)
+
+
+## the distance tier (a figure stepped as a crowd figure, near enough for its near pose): the shader leans the cape with
+## the air the figure's own motion makes; no simulation (KCharCape.sway)
+func _capes_sway(dt: float) -> void:
+	if not cape_sim:
+		_capes_off()
+		return
+	_capes_make()
+	for cape_v: Variant in _capes:
+		(cape_v as RefCounted).set("wind", cape_wind)
+		(cape_v as RefCounted).call("sway", dt)
+	_capes_on = not _capes.is_empty()
+
+
+func _capes_off() -> void:
+	if not _capes_on:
+		return
+	_capes_on = false
+	for cape_v: Variant in _capes:
+		(cape_v as RefCounted).call("off")
 
 
 # Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs
 func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_talk_jaw(dt)          # shut again once the talk is over (a talking figure is stepped by _process)
+	if near_ik:
+		_capes_sway(dt)
+	else:
+		_capes_off()
+	_skirts_off()
 	if _clip == "":
 		return
 	if not _shifted.is_empty():

@@ -1,0 +1,95 @@
+# Capes as sheets (2026-12-01)
+
+The owner, 2026-12-01: *"let's try getting trailing capes to move realistically instead, without clipping, like on many
+yonni models. do some web research on how games implement trailing ribbons and capes."*
+
+## What was wrong
+
+The Godot-native capes (`tools/godot_native_garments` `dorsal_cloth_cape`: the Yonni reef champion's, sun captain's,
+crescent warden's and the like) are a 19 by 14 grid of vertices skinned to the hips and the spine, with no cloth joints.
+They rode the back as a board through a walk, a run, a stop and a turn (`cape_shots.gd`, the baseline).
+
+## What games do (the research; marks are the survey's own: V read on the page, S a search snippet)
+
+- **Alan Wake's jacket** (V, gamedeveloper.com "The secrets of cloth simulation in Alan Wake"): Verlet on a low-res mesh;
+  the length down the cloth solved top-down in one pass as a hard constraint; each vertex kept within a distance of its
+  skinned place that grows lower down; simulated in the character's space with all of the skeleton's own motion and
+  10-30 % of the motion through the world; extra damping on contact; freer edges.
+- **Max distance and backstop** (V, NvCloth "motion" and "separation" constraints, Unreal's clothing tool, Magica Cloth 2):
+  a particle stays in a sphere round its animated place, and outside a surface offset behind the animated normal. The
+  backstop follows the skinned pose, so it holds when the trunk leans, and can stand in for colliders on the back.
+- **A sheet, not strips** (V, KawaiiPhysics bone constraints, Magica's BoneCloth mesh): links across and on the diagonal.
+- **Air** (S, course notes): drag on a face by the air's speed onto it, along its normal; a figure's own motion is wind.
+- **Substeps over iterations** (S, Macklin 2019).
+- **Street Fighter 6** (V, CEDEC 2024): authored wind per move, and cloth baked to joints where simulation fails.
+- Godot: `SpringBoneSimulator3D` has no links between chains (no sheet); Jolt's `SoftBody3D` has no max distance or
+  backstop; the Bone Cloth add-on (a KawaiiPhysics port) has them but is marked unstable and has no layering.
+
+## What is built: `krator/character/kchar_cape.gd`
+
+A back piece that is a grid in UV with no cloth joints is simulated as a sheet (every other column, every row: 10 by 14
+particles) and shown **through the garment's own shader** as a displacement from the skinned pose, read at the cape's UV
+from two small float textures (`kcape_d`, `kcape_n`; `kchar_push_body.gdshaderinc`). The mesh, its skin and its material
+are untouched; off, the cape is the skinned board it was.
+
+- Verlet at 120 Hz (at most four steps a frame) in the skeleton's space: all of the skeleton's motion, 30 % of the
+  figure's motion through the world as a jolt, and all of the air that motion makes.
+- Air: a push along the normal by the square of the air's speed onto the sheet; a ripple down the cloth that grows with
+  the air's speed; the two edges and the hem freer.
+- Constraints: the top rows driven to the animated pose; the length down each column exact, from the top; neighbours
+  across and on the diagonals; max distance growing to the hem (1.45 m per metre of cloth above); a 4 mm backstop,
+  applied last; the thighs', shins' and arms' capsules with friction.
+- `KCharFigure.cape_sim` (on), `cape_wind` (the world's wind); only a figure stepped in full with `cloth` on (the hero
+  tier) runs it. A crowd figure near enough for its near pose takes the distance tier, below.
+
+`cape_test.gd` (headless, 10/10 with the distance tier's three): the sheet is made; standing it hangs by its animated place; run at 4.6 m/s the hem trails
+0.22 m; nothing goes in past the backstop (4.0 mm); stopped it settles; off, the shader is not handed it. About 0.8 ms a
+step headless, 2.3 ms in the windowed run. `cape_shots.gd` shoots a script of moves (stand, walk, run, stop, turn, run).
+
+## The distance tier (2026-12-01)
+
+A figure stepped as a crowd figure (`step_crowd_lod`, near enough for its near pose) calls `KCharCape.sway`: no
+simulation. The shader (mode 3) leans the sheet out along its own normal by the air the figure's motion makes, more
+toward the hem, lifts it as it leans and ripples it with the air's speed; air from behind does nothing, so it never
+leans into the body. One transform and two uniforms a frame. Beyond the near pose the cape is the skinned board.
+
+## Kilts and skirts: `krator/character/kchar_skirt.gd` (2026-12-01)
+
+The owner: "that skirt looks god awful too, lumpy and stiff like a diaper". Measured on the reef champion's kilt
+(`plate_forge.forged_pteruges_skirt`): the tube is a 65 by 16 grid in its own strip of the atlas; where the garment has
+thigh plates (tassets, rigid to each thigh) the compiler wrapped the tube OVER them, so its rest shape stands 4 cm out
+at the thighs and steps back in below (the lumps), and the tube is skinned a third to each thigh (the stiffness: two
+bulbs in a stride). The plates were never seen. The same builder makes about 90 legs pieces a body, in many cultures;
+about half have the plates (`skirt_sweep.gd` lists them).
+
+- **The variant** (once a built piece, both the full and the crowd build): the tube is found (a closed grid in UV round
+  the axis, its hem 16 cm or more below the hip joints: a trouser's seat is not one); down each column the cloth comes
+  in to the line of everything below it, never closer than 1 cm to what the piece wears beneath, never outward; the
+  plates it hid are left out; `still` keeps the piece's weights, `sim` gives the tube's leg weights to the hips; each
+  tube vertex's place in the grid goes in CUSTOM2.
+- **The ring** (a figure stepped in full): every fourth column and every other row (16 by 8), the cape's solver closed
+  round the hips. Differences from the cape: a weak pull to the hanging cone in place of max-distance and backstop;
+  round the ring the cloth may open a little toward the hem (8 %; at 45 % the columns parted round a raised thigh and
+  it showed between them); bending down a column; the legs as
+  tapered capsules with the bent knee's corner; **along its own way out a particle is never behind a leg** (taken square
+  to the limb, and the limb's own top as the limb comes to point along it), which is what keeps the ring round both
+  legs through a turn or a high knee; the length down a column is exact and applied last (as a limit only, the
+  columns gathered on a raised thigh and the hem rode up it).
+- **The shader** (mode 2): the displacement read at CUSTOM2, then each vertex kept out of the thighs and shins itself
+  (`kcA`, `kcB`, `kcR` and the knee), so no leg shows between two particles.
+- A figure not stepped in full wears `still`: the repaired tube riding the thighs as before.
+- Not taken: a `loose` piece (the hull in `kc_push` has those) and a piece with cloth joints.
+
+`skirt_test.gd` (headless, 15/15); about 0.7 ms a step headless, 1.2 ms windowed. `cape_shots.gd` shoots it
+(`CAPE_LOOK` the height looked at, `SKIRT_OFF`).
+
+## Not done
+
+- **The twin banner** is two poles and two finials, rigid to the spine: there is no cloth on it. Every soft back piece
+  without cloth joints on the female body (40) is a single grid and is taken as a sheet.
+- A kilt's **hidden plates** are left out, not hung: belt-hung plates over the kilt want the garment rebuilt (they are
+  rigid to the thighs and would cut through cloth that hangs from the hips).
+- A long skirt's hem has no **foot** capsule; ankle-length pieces are held out by the shins only.
+- At a full knee lift the hem rides up the thigh (the ring is a tube, not straps): the lower thigh shows.
+- **Weapon tassels** (`KCharFigure._tassels`: two segments, kept out of the shaft) do not collide with the body.
+- GDScript: a few caped or kilted heroes, not a crowd (the hero tier is 7.5 m, in front).
