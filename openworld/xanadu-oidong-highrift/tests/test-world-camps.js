@@ -72,7 +72,9 @@ T.ok('the halt is planned with no error (' + (H ? H.records.length + ' pieces, t
 const laager = h => h.formation === 'laager' && h.records.filter(r => /wagon/.test(r.def || r.key)).length === h.wagons && h.records.some(r => r.role === 'chief') && !!(h.escort && h.escort.records.length >= 4);
 const lost = JSON.parse(JSON.stringify(H)); lost.records = lost.records.filter((r, i) => !/wagon/.test(r.def || r.key) || i % 2);
 T.neg('a laager of its wagons round the caravan master\'s pavilion, the Tears\' escort\'s ring beside it (wagons lost are caught)', laager, lost, H);
-T.ok('the caravan\'s tents in the Dalab dress fall back to the generic canvas, and the record says so', H.records.every(r => r.dress === 'generic' && r.fallback === 'dalab'));
+/* the tents kit has had a Dalab dress since 2026-11-29 (1eb9b40b8, the stepped-fret expedition canvas): until then the halt fell
+   back to the generic canvas and said so (fallback 'dalab'); now it draws the dress itself and names no fallback */
+T.ok('the caravan\'s tents are in the Dalab dress, with no fallback', H.records.every(r => r.dress === 'dalab' && r.fallback == null));
 T.ok('the halt stands in its windows of the round (from 311 and from 107) and is struck between',
   KWCAMPS.inSeason(H, 311) && KWCAMPS.inSeason(H, 110) && !KWCAMPS.inSeason(H, 200) && !KWCAMPS.inSeason(H, 330));
 T.done();
