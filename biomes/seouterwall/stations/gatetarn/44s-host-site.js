@@ -61,6 +61,10 @@ function siteCrag(x,z){const C=SITE.crag,k=siteCragK(x,z);if(k<=0)return 0;
 // THE RECORDS (made once the model's ground exists: 45 calls siteBuild)
 let SITE_RECS=null,SITE_HEAPS=null;
 const SITE_MORAINE_FN=[];
+/* the plumegrass is the page: the cirque floor round the tarn is feather-grass steppe from the moraine to the headwall's talus, so
+   nwouterwall's stipa passes the default instance cap (293,954 in the 2026-12-01 verify); its cap is raised (BIO.def's {cap, capWhy},
+   which 89z sets from SITE.caps before the kit's passes run; the owner, 2026-12-01: "we can raise the cap") */
+SITE.caps={'nwouterwall/stipa':[320000,'gatetarn: the cirque floor round the tarn is feather-grass steppe end to end (about 294k plumegrass tufts); the owner raised the cap 2026-12-01']};
 function siteBuild(ground){const W=SITE.wall,M=SITE.melt;
  const wall=KRELIEF.scarp({pts:W.pts,side:W.side,h:W.h,run:W.run,power:W.power,buttresses:W.buttresses,talus:W.talus,rough:W.rough,seed:W.seed});
  SITE.moraines.forEach(m=>SITE_MORAINE_FN.push(KRELIEF.range({a:m.a,b:m.b,h:m.h,w:m.w,crest:.55,toe:.25,serr:.18,seed:m.seed})));

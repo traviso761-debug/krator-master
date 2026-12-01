@@ -576,10 +576,10 @@
     "biomes/seouterwall/src/89a-host-atmos.js": "a5539907a671c0a5db86ab193eb384dcfac6c62a2e0dae61287c8a75943a6eef",
     "biomes/seouterwall/src/89s-host-sky.js": "098813d443713b19cf3a8f559aa80318fdcde741481af66d5b67b44933be77dc",
     "biomes/seouterwall/src/89w-host-water.js": "70d6ac52122eb807353c79d74f4c47969e9a06b5856c68dbd866714da5b59c17",
-    "biomes/seouterwall/src/89z-host-build.js": "45c0bbc2129615988b468d7566a74d224891005d78ffe9b2421992f476f89c29",
+    "biomes/seouterwall/src/89z-host-build.js": "4c89f11ba592dd751be1fc6c32920d69117a948a7ece98d9aba63faae3e894bc",
     "biomes/seouterwall/src/99-host-take.js": "a0c73f27944b513b1157440ce03d2832fd24b7732974938c476ac3325048d35c",
     "biomes/seouterwall/src/99-tail.html": "65abfb642de580808a65c6ec8bf3bc2c410397558a5ac28e825accdb7c590d3b",
-    "biomes/seouterwall/stations/gatetarn/44s-host-site.js": "528235d01a27b0e2bea98ad6246557f028b99ab7420a89f83de099fa695adc54",
+    "biomes/seouterwall/stations/gatetarn/44s-host-site.js": "1a3ff59db30e45faffbe2afe99f5505658a2e32cee6a314cf980f04b2b14933d",
     "biomes/seouterwall/stations/gatetarn/station.json": "72a94f221a86e8d6c7d2f17afa44acfbd6592c6cbe77d7a26d66dc0d69197d2d",
     "biomes/seouterwall/tex/goldpoppy.albedo.webp": "a3140b9737adae09cf28929282342081f72f3e4886a45d814d157885856a7f80",
     "biomes/seouterwall/tex/goldroot.albedo.webp": "2d4c053358520fce8df2918be2601ff304400a584a785cb224c93a639de4647c",
@@ -619,7 +619,7 @@
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/atmos/sky/89-atmos-m-volclouds.js": "2a910fdbe9e33856c0abf5f01fcf253e0b84f19909865a2e9de202c3fa0cb6f5",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -676,7 +676,7 @@
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -688,12 +688,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "0c9e9bb3f67cf26e6945efbfddc7ee2d7c0d26d79aa00c4de6a77b882ef220b8",
+    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "db26eaf3650579830bb90bb2fa1bd9e8817bb1cbc722e88305c01051089273df",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.nwouterwall.js": "af2d0aa5e8de4135460fce9e4f7e12ee3816d4e901410a809b796736e0f4e066",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.seouterwall.js": "38bfb5f78459e60fb9a4ed89c5f06b448964578bce72c31deb7ef9c9c16e37bf"
    },
    "outputs_raw": {
-    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "0c9e9bb3f67cf26e6945efbfddc7ee2d7c0d26d79aa00c4de6a77b882ef220b8",
+    "biomes/seouterwall/dist/seouterwall-gatetarn.html": "db26eaf3650579830bb90bb2fa1bd9e8817bb1cbc722e88305c01051089273df",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.nwouterwall.js": "af2d0aa5e8de4135460fce9e4f7e12ee3816d4e901410a809b796736e0f4e066",
     "biomes/seouterwall/dist/seouterwall-gatetarn.tex.seouterwall.js": "38bfb5f78459e60fb9a4ed89c5f06b448964578bce72c31deb7ef9c9c16e37bf"
    }

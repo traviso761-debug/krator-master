@@ -18,6 +18,9 @@ window._biome=null;window._shadow='off';
  const t0=performance.now();
  const Q=new URLSearchParams(location.search),q=Q.has('q')?+Q.get('q'):1;
  if(Q.get('diet')==='0')NWOW.IMPOSTORS=false;   /* ?diet=0: the far trees keep their blobs (nwouterwall's 55) */
+ /* a station's declared instance caps (SITE.caps: {'kit/item': [cap, why]}), set on the kit's def before its passes run (BIO.def's {cap, capWhy}) */
+ for(const k in (SITE.caps||{})){const p=k.split('/'),R=BIO.kits[p[0]],D=R&&R.defs[p[1]],c=SITE.caps[k];
+  if(D){D.cap=c[0];D.capWhy=c[1];}else reportErr('seouterwall: SITE.caps names '+k+', which no kit defines');}
  try{window._biome=SEOW.build({R:SITE.R-40,quality:q});}catch(e){reportErr('seouterwall: '+e.stack);}
  _mark('seouterwall');
  // THE HEARTHS (station 3: biomes/hearths, read in place): the hearth trees, their coal moss, stokers and dead stalks placed on the ground's
