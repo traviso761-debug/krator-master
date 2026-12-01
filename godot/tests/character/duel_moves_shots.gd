@@ -17,6 +17,7 @@ var step_s := 0.0
 var len_s := 1.4
 var nxt := 0.0
 var set_view := false
+var yaw0 := 1e9
 
 
 func _initialize() -> void:
@@ -66,6 +67,27 @@ func _process(dt: float) -> bool:
 		var fb_d: Dictionary = lab.get("fighter_b")
 		if fb_d.has("fig") and (fb_d["fig"] as Node3D).visible:
 			(fb_d["fig"] as Node3D).visible = false
+	# DUEL_YAW (degrees added to the lab's own view; 90 or -90 looks down the line of the fight), DUEL_PITCH, DUEL_DIST:
+	# another viewpoint; DUEL_HIDE_B: the defender out of the way of it
+	if OS.get_environment("DUEL_YAW") != "":
+		if yaw0 > 1e8:
+			yaw0 = float(lab.get("_yaw"))
+		lab.set("_yaw", yaw0 + deg_to_rad(float(OS.get_environment("DUEL_YAW"))))
+	if OS.get_environment("DUEL_PITCH") != "":
+		lab.set("_pitch", deg_to_rad(float(OS.get_environment("DUEL_PITCH"))))
+	if OS.get_environment("DUEL_DIST") != "":
+		lab.set("_dist", float(OS.get_environment("DUEL_DIST")))
+	if OS.get_environment("DUEL_YAW") != "":
+		lab.call("_place_cam")
+	if OS.get_environment("DUEL_HIDE_B") != "":
+		var fb_h: Dictionary = lab.get("fighter_b")
+		if fb_h.has("fig") and (fb_h["fig"] as Node3D).visible:
+			(fb_h["fig"] as Node3D).visible = false
+	# DUEL_NOTAA: temporal anti-aliasing and upscaling off (they smear fast cloth across frames: ghosts in a still)
+	if OS.get_environment("DUEL_NOTAA") != "":
+		root.use_taa = false
+		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		root.scaling_3d_scale = 1.0
 	var br := _brains()
 	if br.is_empty():
 		print("FAIL  the lab has no duel")

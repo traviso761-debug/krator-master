@@ -3203,6 +3203,8 @@ func _ease_follow(c: Dictionary) -> void:
 const LEG_FOLLOW := 0.85        # the share of a thigh's swing a chain on its side takes (_rigid)
 const LEG_FOLLOW_A0 := 30.0     # degrees of thigh swing from hanging where the follow starts, and where it is whole
 const LEG_FOLLOW_A1 := 55.0
+const LEG_RIDE_Y0 := 0.0        # the thigh's rise (its direction's y: 0 level, 1 straight up) where the lay-on-leg starts to let go, and is gone
+const LEG_RIDE_Y1 := 0.30
 const LEG_RIDE := 0.06          # metres the cloth laid on a raised leg stands off the leg's capsule: the bare limb's; trousers are worn over it (_rigid)
 func _rigid(ch: Dictionary) -> Transform3D:
 	var M: Transform3D = _gp(ch["parent"]) * (ch["pbind"] as Transform3D)
@@ -3370,7 +3372,9 @@ func _rigid(ch: Dictionary) -> Transform3D:
 					var past: float = maxf(0.0, drop - th_len)
 					var ax_l: Vector3 = d1
 					var q_l: Vector3 = hj + d1 * along
-					var r_l: float = lerpf(th_r[0], th_r[1], clampf(along / maxf(th_len, 1e-4), 0.0, 1.0)) + LEG_RIDE / size
+					# (each layer of cloth its own clearance: a robe's panel and the sheer skirt under it, laid at one radius,
+					# lay in one another and the under one showed through in pale sheets)
+					var r_l: float = lerpf(th_r[0], th_r[1], clampf(along / maxf(th_len, 1e-4), 0.0, 1.0)) + (LEG_RIDE + 0.022 * float(int(ch.get("layer", 0)))) / size
 					var n_up := Vector3.UP - ax_l * ax_l.y
 					if n_up.length_squared() < 0.02:          # a leg straight up: its top is the side toward the swing's back
 						n_up = -sw_h - ax_l * (-sw_h).dot(ax_l)
@@ -3391,7 +3395,7 @@ func _rigid(ch: Dictionary) -> Transform3D:
 					# not on a thigh raised past level (a knee brought up to the chest, a kick at the head): the cloth's top
 					# is toward the body there, and the robe's front was turned up against the chest, its inside to the eye.
 					# There the robe swings with the leg (the follow above) and the push keeps it off the limb
-					w_top *= 1.0 - smoothstep(0.0, 0.30, d1.y)
+					w_top *= 1.0 - smoothstep(LEG_RIDE_Y0, LEG_RIDE_Y1, d1.y)
 					var over := (on_leg - (tw_rig[k] as Vector3)).dot(n_up)
 					w_top *= smoothstep(0.0, 0.05 / size, over) * smoothstep(0.02, 0.14, 1.0 + ax_l.y)
 					tw[k] = (tw[k] as Vector3).lerp(on_leg, w_top)
