@@ -62,6 +62,30 @@ REG = dict(px0=936, py0=1500, px1=1700, py1=1722, cell=float(os.environ.get('VAL
 if os.environ.get('VALLEY_REG_BOX'):                               # a trial's box (px x0,y0,x1,y1), with VALLEY_REG_DIR
     REG.update(zip(('px0', 'py0', 'px1', 'py1'), (int(v) for v in os.environ['VALLEY_REG_BOX'].split(','))))     # the eroded land's grid: 500 m over the valley and its walls
 REG_DIR = os.environ.get('VALLEY_REG_DIR') or os.path.join(ROOT, 'godot', 'data', 'oidong-valley', 'region')
+# THE MODEL AS IT WAS BEFORE ITS OWN EDIT (tools/scale-model/edit_544_oidong_valley.py, 2026-12-01). This land is drawn
+# from the scale model and departs from it; edit 44 then wrote the valley's lower walls back into the model. Read from
+# the edited model, the walls would be drawn in twice. So the model's rasters over the valley's box as they stood before
+# that edit are kept in BASE_FILE (--freeze-base writes it; the edit writes it before it saves), and Land reads them
+# from there: the valley's land is the same before and after the model's edit, and on any later model.
+BASE_FILE = os.path.join(ROOT, 'godot', 'data', 'oidong-valley', 'region', 'model_base.npz')
+BASE_BOX = (924, 1462, 1712, 1723)        # px x0, y0, x1, y1 (the floor's box and the stations' rings, with a margin)
+BASE_KEYS = ('h', 'wl', 'p', 'tm', 'tc', 'tw')
+
+
+def freeze_base(D, path=None):
+    """the model's rasters over BASE_BOX and the rivers that cross it, as the model D holds them, to BASE_FILE"""
+    x0, y0, x1, y1 = BASE_BOX
+    out = {'box': np.array(BASE_BOX), 'lohi': np.array([D['lo'], D['hi']], float)}
+    for k in BASE_KEYS:
+        out[k] = np.ascontiguousarray(P.raster(D, k, 'RGB' if k in ('h', 'wl') else 'L')[y0:y1, x0:x1])
+    rv = [r for r in D['rivers'] if any(x0 <= q[0] < x1 and y0 <= q[1] < y1 for q in (r.get('px') or []))]
+    out['rivers'] = np.frombuffer(json.dumps(rv, ensure_ascii=False, sort_keys=True).encode('utf-8'), np.uint8)
+    path = path or BASE_FILE
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    np.savez_compressed(path, **out)
+    return path
+
+
 ERODE = dict(steps=int(os.environ.get('VALLEY_STEPS', 30)), kdt=0.25, m=0.5, ks=260.0, theta=0.45, a_c=1.5e6)
 
 
@@ -244,6 +268,19 @@ class Land:
         self.TC = P.raster(D, 'tc', 'L').astype(float) - 90.0
         self.TW = P.raster(D, 'tw', 'L').astype(float) - 90.0
         self.rivers = {r['id']: r for r in D['rivers']}
+        self.frozen = os.path.exists(BASE_FILE) and not os.environ.get('VALLEY_LIVE_MODEL')
+        if self.frozen:
+            B = np.load(BASE_FILE)
+            bx0, by0, bx1, by1 = (int(v) for v in B['box'])
+            sl = np.s_[by0:by1, bx0:bx1]
+            dec = lambda a: float(B['lohi'][0]) + ((a[..., 0].astype(np.int64) << 8) | a[..., 1]) / 65535 * float(B['lohi'][1] - B['lohi'][0])
+            self.E[sl], self.W[sl] = dec(B['h']), B['h'][..., 2] > 127
+            self.whas[sl] = B['wl'][..., 2] > 127
+            self.wlev[sl] = np.where(B['wl'][..., 2] > 127, dec(B['wl']), np.nan)
+            self.RAIN[sl] = B['p'].astype(float) / 255.0 * 4000.0
+            self.TM[sl], self.TC[sl], self.TW[sl] = (B[k].astype(float) - 90.0 for k in ('tm', 'tc', 'tw'))
+            for r in json.loads(B['rivers'].tobytes().decode('utf-8')):
+                self.rivers[r['id']] = r
         # THE FLOOR'S FIELDS are made at SS samples a model cell (500 m), from smoothed masks: made on the 2 km cells
         # themselves, the foothills' band and the fault steps followed the cells' edges in stair-steps
         x0, y0, x1, y1 = BOX
@@ -609,6 +646,12 @@ def view(L, path, x, z, heading, eye=30.0, fov=70.0, size=(1280, 640), reach=140
 
 
 def main(argv):
+    if '--freeze-base' in argv:
+        D = P.load()
+        if D.get('edit_544'):
+            raise SystemExit('the model already carries edit 44: its rasters are not the base any more')
+        print('wrote ' + freeze_base(D))
+        return
     L = Land()
     if '--region' in argv:
         import time
