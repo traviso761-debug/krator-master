@@ -3139,6 +3139,67 @@ const LEGJ := ["UpLeg", "Leg", "Foot", "Toe"]
 # twin of rigidTargets in 50-figure.js: riding the parent joint; while a clip plays, a chain's rest is where the
 # garment's own body weights (kit bw, not the legs') put its points in this pose (a chain wholly above the hip joint),
 # or its top point (one reaching below: the rest keeps the shape it hangs in from its parent and moves with that point)
+## the leg follow eased round the garment (the owner, 2026-11-30: "this robe scrunching needs work"): each chain point's
+## move from where it hangs (tw - tw_rig) is shared with its neighbours' on the ring, twice, so a strip laid on a raised leg
+## and the strip beside it left hanging no longer meet in a crease; three strips away nothing is left of it
+func _ease_follow(c: Dictionary) -> void:
+	var any := false
+	for ch in c["chains"]:
+		if ch.has("tw_rig"):
+			any = true
+	if not any or (c["ring"] as Array).is_empty():
+		return
+	for ch in c["chains"]:
+		var tw_a: Array = ch["tw"]
+		var rig: Array = ch.get("tw_rig", tw_a)
+		var off := []
+		for k in tw_a.size():
+			off.append((tw_a[k] as Vector3) - (rig[k] as Vector3))
+		ch["_fo"] = off
+	for it in 2:
+		for ch in c["chains"]:
+			var z := []
+			var n := []
+			for k in (ch["_fo"] as Array).size():
+				z.append(Vector3.ZERO)
+				n.append(0)
+			ch["_fs"] = z
+			ch["_fn"] = n
+		for r in c["ring"]:
+			var k: int = r[2]
+			if k < (r[0]["_fo"] as Array).size() and k < (r[1]["_fo"] as Array).size():
+				r[0]["_fs"][k] += r[1]["_fo"][k]
+				r[0]["_fn"][k] += 1
+				r[1]["_fs"][k] += r[0]["_fo"][k]
+				r[1]["_fn"][k] += 1
+		for ch in c["chains"]:
+			var off2: Array = ch["_fo"]
+			for k in range(1, off2.size()):
+				if int(ch["_fn"][k]) > 0:
+					# a strip takes its neighbours' lift, and gives none of its own away: the leg stays covered
+					var mean: Vector3 = (ch["_fs"][k] as Vector3) / float(ch["_fn"][k])
+					if mean.length_squared() > (off2[k] as Vector3).length_squared():
+						off2[k] = (off2[k] as Vector3).lerp(mean, 0.6)
+	for ch in c["chains"]:
+		var off3: Array = ch["_fo"]
+		var moved := false
+		for k in off3.size():
+			if (off3[k] as Vector3).length_squared() > 1e-8:
+				moved = true
+		if moved:
+			var rig2: Array = ch.get("tw_rig", ch["tw"])
+			if not ch.has("tw_rig"):
+				ch["tw_rig"] = (ch["tw"] as Array).duplicate()
+				rig2 = ch["tw_rig"]
+			var tw_n := []
+			for k in off3.size():
+				tw_n.append((rig2[k] as Vector3) + (off3[k] as Vector3))
+			ch["tw"] = tw_n
+		ch.erase("_fo")
+		ch.erase("_fs")
+		ch.erase("_fn")
+
+
 const LEG_FOLLOW := 0.85        # the share of a thigh's swing a chain on its side takes (_rigid)
 const LEG_FOLLOW_A0 := 30.0     # degrees of thigh swing from hanging where the follow starts, and where it is whole
 const LEG_FOLLOW_A1 := 55.0
@@ -3283,6 +3344,9 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				# the chains the leg swings toward, and a little of their neighbours; more toward the hem than at the waist
 				var w_b := smoothstep(-0.05, 0.75, out_h.normalized().dot(sw_h))    # (not the back: a share of a side kick drew the robe's back into the buttocks)
 				var w_k := LEG_FOLLOW * w_e * w_b * lerpf(0.55, 1.0, float(k) / float(maxi(1, tw.size() - 1)))
+				# (no more than 50 degrees of it: a knee brought up to the chest threw the strips beside the leg up and round
+				# behind it, their insides to the eye. What the leg itself reaches is laid on it below; this is for the rest)
+				w_k *= minf(1.0, deg_to_rad(50.0) / maxf(ang, 1e-3))
 				if w_k > 0.001:
 					tw[k] = hj + Quaternion.IDENTITY.slerp(q_sw, w_k) * ((tw[k] as Vector3) - hj)
 					followed = true
@@ -3418,6 +3482,7 @@ func _cloth_step(dt: float) -> void:
 			if c["reset"] or ch["x"].size() != ch["p"].size() or (ch["tw"][0] - ch["x"][0]).length() > 0.4:
 				ch["x"] = ch["tw"].duplicate()
 				ch["xp"] = ch["tw"].duplicate()
+		_ease_follow(c)
 		c["reset"] = false
 	var ht_up: Transform3D = _gp(_hips) * (_binds[_hips] as Transform3D) if _binds.has(_hips) else _gp(_hips)
 	var hs_up := maxf(ht_up.basis.z.length(), 1e-6)
