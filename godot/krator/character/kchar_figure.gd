@@ -3140,6 +3140,7 @@ const LEGJ := ["UpLeg", "Leg", "Foot", "Toe"]
 # garment's own body weights (kit bw, not the legs') put its points in this pose (a chain wholly above the hip joint),
 # or its top point (one reaching below: the rest keeps the shape it hangs in from its parent and moves with that point)
 const LEG_FOLLOW := 0.85        # the share of a thigh's swing a chain on its side takes (_rigid)
+const LEG_RIDE := 0.035         # metres the cloth laid on a raised leg stands off the leg's capsule (_rigid)
 func _rigid(ch: Dictionary) -> Transform3D:
 	var M: Transform3D = _gp(ch["parent"]) * (ch["pbind"] as Transform3D)
 	var tw := []
@@ -3251,6 +3252,19 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				continue
 			sw_h = sw_h.normalized()
 			var q_sw := Quaternion(d0, d1)
+			# the leg now, for the cloth laid on it: the thigh and shin, their lengths and their capsules' radii at each end
+			var an_f := skeleton.find_bone(side + "Foot")
+			var kn_p: Vector3 = _gp(kn_f).origin
+			var th_len := hj.distance_to(kn_p)
+			var sh_dir: Vector3 = ((_gp(an_f).origin - kn_p).normalized() if an_f >= 0 else d1)
+			var sh_len: float = (_gp(an_f).origin.distance_to(kn_p) if an_f >= 0 else th_len)
+			var th_r := [0.085 / size, 0.06 / size]
+			var sh_r := [0.06 / size, 0.045 / size]
+			for cp_f in _caps:
+				if cp_f["a"] == ul_f and cp_f.get("pa") == null:
+					th_r = [float(cp_f.get("ra", cp_f["r"])), float(cp_f.get("rb", cp_f["r"]))]
+				elif cp_f["a"] == kn_f:
+					sh_r = [float(cp_f.get("ra", cp_f["r"])), float(cp_f.get("rb", cp_f["r"]))]
 			var hip_c: Vector3 = _gp(hi).origin
 			for k in range(1, tw.size()):
 				var out_h := Vector3((tw_rig[k] as Vector3).x - hip_c.x, 0.0, (tw_rig[k] as Vector3).z - hip_c.z)
@@ -3261,6 +3275,39 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				var w_k := LEG_FOLLOW * w_e * w_b * lerpf(0.55, 1.0, float(k) / float(maxi(1, tw.size() - 1)))
 				if w_k > 0.001:
 					tw[k] = hj + Quaternion.IDENTITY.slerp(q_sw, w_k) * ((tw[k] as Vector3) - hj)
+					followed = true
+				# ... and ON THE LEG (the owner, 2026-11-30: "follow the most superior surface of the leg at a certain radius
+				# wherever that happens to be"): a point that hung in front of this leg is laid over its top. How far it hung
+				# below the hip joint is how far along the leg it lies (thigh, then shin); how far to the side of the leg it
+				# hung is how far round the leg it wraps from the top, and past the leg's side it hangs straight down from there
+				var drop: float = hj.y - (tw_rig[k] as Vector3).y
+				var o_r: Vector3 = (tw_rig[k] as Vector3) - (hj + d0 * drop)
+				var front := o_r.dot(sw_h)
+				# (the cloth at the leg's sides too, and a little behind them: it wraps over from there; only what hung
+				# behind the leg stays under it)
+				var w_top := w_e * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.16 / size, -0.06 / size, front)
+				if w_top > 0.001:
+					var on_shin := drop > th_len
+					var ax_l: Vector3 = sh_dir if on_shin else d1
+					var q_l: Vector3 = (kn_p + sh_dir * minf(drop - th_len, sh_len + 0.3 / size)) if on_shin else (hj + d1 * drop)
+					var r_l: float = (lerpf(sh_r[0], sh_r[1], clampf((drop - th_len) / maxf(sh_len, 1e-4), 0.0, 1.0)) if on_shin
+						else lerpf(th_r[0], th_r[1], clampf(drop / maxf(th_len, 1e-4), 0.0, 1.0))) + LEG_RIDE / size
+					var n_up := Vector3.UP - ax_l * ax_l.y
+					if n_up.length_squared() < 0.02:          # a leg straight up: its top is the side toward the swing's back
+						n_up = -sw_h - ax_l * (-sw_h).dot(ax_l)
+					n_up = n_up.normalized()
+					var side_h := Vector3.UP.cross(sw_h).normalized()
+					var n_side := ax_l.cross(n_up).normalized()
+					if n_side.dot(side_h) < 0.0:
+						n_side = -n_side
+					var lat_o := o_r.dot(side_h)
+					var phi := lat_o / r_l
+					var on_leg: Vector3
+					if absf(phi) <= PI * 0.5:
+						on_leg = q_l + (n_up * cos(phi) + n_side * sin(phi)) * r_l
+					else:
+						on_leg = q_l + n_side * (signf(phi) * r_l) + Vector3.DOWN * (absf(lat_o) - r_l * PI * 0.5)
+					tw[k] = (tw[k] as Vector3).lerp(on_leg, w_top)
 					followed = true
 		if followed:
 			ch["tw_rig"] = tw_rig
