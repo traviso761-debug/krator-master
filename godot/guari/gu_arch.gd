@@ -31,7 +31,26 @@ static func build(kind: String, rec: Dictionary, mats: Dictionary, parent: Node3
 			return terraces(rec, mats, parent, ground)
 		"canal":
 			return canal(rec, mats, parent, ground)
+		"cancha":
+			return cancha(rec, mats, parent, ground)
+		"tollhouse":
+			return tollhouse(rec, mats, parent, ground)
 	return null
+
+
+## a piece drawn into a chunk's builder (the town, guari/gu_town.gd): the kinds with a floor; its frame pushed and popped here
+static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: Node3D, ground: Callable, B: KBuild, origin: Vector3) -> void:
+	match kind:
+		"platform":
+			platform(rec, mats, chunk, ground, B, origin)
+		"house":
+			house(rec, mats, chunk, ground, B, origin)
+		"hall":
+			hall(rec, mats, chunk, ground, B, origin)
+		"cancha":
+			cancha(rec, mats, chunk, ground, B, origin)
+		"tollhouse":
+			tollhouse(rec, mats, chunk, ground, B, origin)
 
 
 static func ground_span(ground: Callable, x: float, z: float, yaw: float, hx: float, hz: float) -> Vector2:
@@ -40,6 +59,24 @@ static func ground_span(ground: Callable, x: float, z: float, yaw: float, hx: fl
 
 static func _root(B: RefCounted, parent: Node3D, mats: Dictionary, name: String, rec: Dictionary, y: float, hx: float, hz: float) -> Node3D:
 	return B.call("place", parent, mats, name, rec, y, hx, hz)
+
+
+## a builder for one piece: its own (placed by _root), or `into`, a chunk's, with the piece's frame pushed (the record's point at
+## the floor's height y, turned by its yaw, less the chunk's origin)
+static func _begin(into: KBuild, rec: Dictionary, y: float, origin: Vector3) -> KBuild:
+	if into == null:
+		return KBuild.new()
+	into.push(Transform3D(Basis(Vector3.UP, float(rec.get("yaw", 0.0))), Vector3(float(rec.get("x", 0.0)), y, float(rec.get("z", 0.0))) - origin))
+	return into
+
+
+## a piece drawn into a chunk's builder: pop its frame; its panels [material, local position, width, yaw] go on the chunk's node
+static func _end(into: KBuild, parent: Node3D, rec: Dictionary, y: float, origin: Vector3, panels: Array) -> void:
+	var yaw := float(rec.get("yaw", 0.0))
+	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(float(rec.get("x", 0.0)), y, float(rec.get("z", 0.0))) - origin)
+	for P: Array in panels:
+		_panel(parent, P[0], xf * (P[1] as Vector3), float(P[2]), yaw + float(P[3]))
+	into.pop()
 
 
 ## the carved clubs along a ridge (the roof-comb) and an owl's head at each gable: ridge along local x at height ry
@@ -59,7 +96,33 @@ static func _finials(B: RefCounted, x0: float, x1: float, ry: float, z: float, s
 
 
 # ------------------------------------------------------------------------------------------------------------ the huaca
-static func platform(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+## the way up a huaca, as local (x, z) waypoints from beyond its ramp's foot to inside its shrine (the walker tests climb it): the
+## main ramp, then along each terrace to the next switchback's foot, up it, and off its top sideways onto the tier above
+static func climb_path(rec: Dictionary) -> Array:
+	var d := float(rec.get("d", 44.0))
+	var tiers := int(rec.get("tiers", 4))
+	var th := float(rec.get("tier_h", 4.6))
+	var sb := float(rec.get("setback", 6.0))
+	var bat := 0.12
+	var ramp_run := th * 3.1
+	var run := th * 3.0
+	var rw := 4.0
+	var front := d * 0.5 - bat * th
+	var out: Array = [Vector2(0.0, d * 0.5 + ramp_run + 1.5), Vector2(0.0, front - 0.8)]
+	for k in range(1, tiers):
+		var zi := (d - 2.0 * k * sb) * 0.5 - bat * th - 0.05
+		var dir := 1.0 if k % 2 == 1 else -1.0
+		var lip := (d - 2.0 * (k - 1) * sb) * 0.5 - bat * th
+		var zs := (zi + rw + lip) * 0.5
+		var xf := -dir * (run * 0.5 + 1.6)
+		out.append_array([Vector2(xf, zs), Vector2(xf, zi + rw * 0.5), Vector2(dir * (run * 0.5 - 0.15), zi + rw * 0.5), Vector2(dir * (run * 0.5 - 0.15), zi - 0.9)])
+	var sd := 4.6
+	var sz := -(d - 2.0 * (tiers - 1) * sb) * 0.5 + bat * th + sd * 0.5 + 0.15
+	out.append_array([Vector2(0.0, sz + sd * 0.5 + 0.9), Vector2(0.0, sz)])
+	return out
+
+
+static func platform(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var w := float(rec.get("w", 56.0))
 	var d := float(rec.get("d", 44.0))
 	var tiers := int(rec.get("tiers", 4))
@@ -73,7 +136,7 @@ static func platform(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: 
 	var span := ground_span(ground, x, z, yaw, w * 0.5 + 2.0, d * 0.5 + ramp_run + 2.0)
 	var y := span.y + 0.2
 	var foot := y - span.x + 0.6
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	# the footing (the rubble core's ashlar skirt) down to the lowest ground under the platform and its ramp
 	B.frustum("ashlar", 0.0, 0.0, -foot, 0.0, w + 1.2, d + 1.2, w + 0.4, d + 0.4, true, true, false, "lime_cream")
 	var body := ["lime_white", "paint_red", "lime_white", "paint_red", "lime_white"]
@@ -121,20 +184,16 @@ static func platform(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: 
 	var rf := Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, d * 0.5 + ramp_run)
 	var g_foot := minf(0.0, float(ground.call(x + rf.x, z + rf.z)) - y)
 	B.ramp_solid("lime_cream", Vector3(0.0, g_foot, d * 0.5 + ramp_run), Vector3(0.0, th, front), 6.0, -foot, 1.0, "paint_red")
-	# the way up, as local (x, z) waypoints (the walker test climbs it): the main ramp, then along each terrace to the next
-	# switchback's foot, up it, and off its top sideways onto the tier above (its parapet only on the outer side)
+	# the switchbacks up each tier's face from the terrace below, rising alternately east and west, their parapet only on the
+	# outer side (the walker steps off the top sideways onto the tier above: climb_path)
 	var run := th * 3.0
 	var rw := 4.0
-	var climb: Array = [Vector2(0.0, d * 0.5 + ramp_run + 1.5), Vector2(0.0, front - 0.8)]
+	var climb := climb_path(rec)
 	for k in range(1, tiers):
 		var dk := d - 2.0 * k * sb
 		var zi := dk * 0.5 - bat * th - 0.05
 		var dir := 1.0 if k % 2 == 1 else -1.0
 		B.ramp_solid("lime_cream", Vector3(-dir * run * 0.5, k * th, zi + rw * 0.5), Vector3(dir * run * 0.5, (k + 1) * th, zi + rw * 0.5), rw, k * th - 0.5, 0.9, "paint_red", true, [dir])
-		var lip := (d - 2.0 * (k - 1) * sb) * 0.5 - bat * th
-		var zs := (zi + rw + lip) * 0.5
-		var xf := -dir * (run * 0.5 + 1.6)
-		climb.append_array([Vector2(xf, zs), Vector2(xf, zi + rw * 0.5), Vector2(dir * (run * 0.5 - 0.15), zi + rw * 0.5), Vector2(dir * (run * 0.5 - 0.15), zi - 0.9)])
 	# THE SHRINE on the top, set back to leave a forecourt where the last ramp comes up: white walls over a red dado, a door to
 	# the front, a thatch gable with the finials, its khipu panel
 	var ty := tiers * th
@@ -143,7 +202,6 @@ static func platform(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: 
 	var sz := -(d - 2.0 * (tiers - 1) * sb) * 0.5 + bat * th + sd * 0.5 + 0.15
 	var t := 0.5
 	var sh := 3.0
-	climb.append_array([Vector2(0.0, sz + sd * 0.5 + 0.9), Vector2(0.0, sz)])
 	B.push(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, sz)))
 	for band: Array in [["paint_red", 0.0, 1.0], ["lime_white", 1.0, sh]]:
 		var key: String = band[0]
@@ -158,11 +216,16 @@ static func platform(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: 
 	var ry: float = B.gable_roof("thatch", "lime_white", 0.0, 0.0, ty + sh, sw_, sd, sd * 0.55, 0.5, 0.35)
 	_finials(B, -sw_ * 0.5 - 0.3, sw_ * 0.5 + 0.3, ry, 0.0)
 	B.pop()
+	# the khipu panel by the shrine's door: the Apu's name in knotted cords, painted on the lime (kscript_plaques)
+	var pmat := Plaques.qori_plaque_mat(str(rec.get("panel", "qori apu")))
+	var ppos := Vector3(2.3, ty + 1.75, sz + sd * 0.5 + 0.02)
+	if into != null:
+		_end(into, parent, rec, y, origin, [[pmat, ppos, 1.6, 0.0]])
+		return null
 	var root := _root(B, parent, mats, "GuariPlatform", rec, y, w * 0.5 + 1.0, d * 0.5 + ramp_run * 0.5 + 1.0)
 	var kc := Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, ramp_run * 0.5)
 	root.set_meta("keep_out", [x + kc.x, z + kc.z, w * 0.5 + 1.0, d * 0.5 + ramp_run * 0.5 + 1.0, yaw])
-	# the khipu panel by the shrine's door: the Apu's name in knotted cords, painted on the lime (kscript_plaques)
-	_panel(root, Plaques.qori_plaque_mat(str(rec.get("panel", "qori apu"))), Vector3(2.3, ty + 1.75, sz + sd * 0.5 + 0.02), 1.6, 0.0)
+	_panel(root, pmat, ppos, 1.6, 0.0)
 	root.set_meta("top_y", y + ty)
 	root.set_meta("ramp_foot", Vector3(0.0, 0.0, d * 0.5 + ramp_run))
 	root.set_meta("climb", climb)
@@ -186,7 +249,7 @@ static func _panel(parent: Node3D, mat: StandardMaterial3D, pos: Vector3, w: flo
 
 
 # ------------------------------------------------------------------------------------------------------------ the house
-static func house(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+static func house(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var w := float(rec.get("w", 7.2))
 	var d := float(rec.get("d", 5.2))
 	var h := float(rec.get("h", 2.4))
@@ -198,16 +261,10 @@ static func house(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	var span := ground_span(ground, x, z - 0.0, yaw, w * 0.5 + 2.5, d * 0.5 + cd)
 	var y := span.y + 0.15
 	var foot := y - span.x + 0.4
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, w + 0.5, d + 0.5, w + 0.2, d + 0.2, true, true, false, "flags")
 	var dx := float(rec.get("door_x", -1.1))
-	B.wall_openings("drystone", Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 + dx - 0.5, w * 0.5 + dx + 0.5, 0.0, 1.95]])
-	B.wall("drystone", Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
-	for e: float in [-1.0, 1.0]:
-		B.wall("drystone", Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t)
-	B.box("wood_beam", Vector3(dx, 2.07, d * 0.5 - t * 0.5), Vector3(1.5, 0.22, t + 0.08), 0.0, false)
-	var ry: float = B.gable_roof("thatch", "drystone", 0.0, 0.0, h, w, d, d * 0.52, 0.45, 0.35)
-	_finials(B, -w * 0.5 - 0.25, w * 0.5 + 0.25, ry, 0.0)
+	_house_body(B, w, d, h, dx, false)
 	# the corral behind: a drystone wall round it, the gate on its west side
 	var c0 := -d * 0.5 - 0.1
 	var c1 := c0 - cd
@@ -218,11 +275,140 @@ static func house(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	# the chuño platform by the door: a low stone dais, flagged
 	B.frustum("drystone", w * 0.5 + 1.9, d * 0.5 - 0.6, -foot, 0.55, 3.2, 3.0, 3.0, 2.8, true, true, false, "flags")
 	B.door_ramp("drystone", ground, rec, y, Vector2(dx, d * 0.5 + 0.1), Vector2(0.0, 1.0), 1.4)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
 	return _root(B, parent, mats, "GuariHouse", rec, y, w * 0.5 + 3.6, d * 0.5 + cd * 0.5 + 0.5)
 
 
+## a house's walls, door and roof in the current frame, its floor at 0 and its door in the front (+z) wall at local x `dx`:
+## drystone, or (painted) a red dado to 1 m under white lime; the ichu gable along x with the finials on its ridge
+static func _house_body(B: KBuild, w: float, d: float, h: float, dx: float, painted: bool) -> void:
+	var t := 0.55
+	var door := [[w * 0.5 + dx - 0.5, w * 0.5 + dx + 0.5, 0.0, 1.95]]
+	var bands: Array = [["paint_red", 0.0, 1.0], ["lime_white", 1.0, h]] if painted else [["drystone", 0.0, h]]
+	for band: Array in bands:
+		var key: String = band[0]
+		var b0: float = band[1]
+		var b1: float = band[2]
+		var op := [[float(door[0][0]), float(door[0][1]), -b0, 1.95 - b0]]
+		B.wall_openings(key, Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), b0, b1, t, op)
+		B.wall(key, Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), b0, b1, t)
+		for e: float in [-1.0, 1.0]:
+			B.wall(key, Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), b0, b1, t)
+	B.box("wood_beam", Vector3(dx, 2.07, d * 0.5 - t * 0.5), Vector3(1.5, 0.22, t + 0.08), 0.0, false)
+	var ry: float = B.gable_roof("thatch", "lime_white" if painted else "drystone", 0.0, 0.0, h, w, d, d * 0.52, 0.45, 0.35)
+	_finials(B, -w * 0.5 - 0.25, w * 0.5 + 0.25, ry, 0.0)
+
+
+# ------------------------------------------------------------------------------------------------------------ the canchas
+## a cancha: a walled compound on one floor, its houses round a courtyard with their doors on it, the gate in the front wall
+## (+z, onto the street); v "small" (two houses and a corral), "mid" (three and a corral), "lord" (three painted houses and a
+## storehouse behind lime-painted walls over a red dado, the courtyard flagged)
+const CANCHA := {"small": [14.0, 12.0], "mid": [20.0, 16.0], "lord": [28.0, 22.0]}
+const CANCHA_PEOPLE := {"small": 9, "mid": 14, "lord": 22}
+
+
+static func cancha(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var v := str(rec.get("v", "mid"))
+	var dims: Array = CANCHA.get(v, CANCHA["mid"])
+	var W := float(rec.get("w", dims[0]))
+	var D := float(rec.get("d", dims[1]))
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := ground_span(ground, x, z, yaw, W * 0.5, D * 0.5)
+	var y := span.y + 0.15
+	var foot := y - span.x + 0.4
+	var lord := v == "lord"
+	var B := _begin(into, rec, y, origin)
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, W + 0.4, D + 0.4, W, D, true, true, false, "flags" if lord else "field")
+	# the compound's wall, the gate in the front; a lord's lime-painted over a red dado
+	var t := 0.5
+	var wh := 2.2 if lord else 1.8
+	var bands: Array = [["paint_red", 0.0, 0.9], ["lime_white", 0.9, wh]] if lord else [["drystone", 0.0, wh]]
+	for band: Array in bands:
+		var key: String = band[0]
+		var b0: float = band[1]
+		var b1: float = band[2]
+		B.wall_openings(key, Vector2(-W * 0.5, D * 0.5 - t * 0.5), Vector2(W * 0.5, D * 0.5 - t * 0.5), b0, b1, t, [[W * 0.5 - 0.95, W * 0.5 + 0.95, -b0, 9.0]])
+		B.wall(key, Vector2(-W * 0.5, -D * 0.5 + t * 0.5), Vector2(W * 0.5, -D * 0.5 + t * 0.5), b0, b1, t)
+		for e: float in [-1.0, 1.0]:
+			B.wall(key, Vector2(e * (W * 0.5 - t * 0.5), -D * 0.5 + t), Vector2(e * (W * 0.5 - t * 0.5), D * 0.5 - t), b0, b1, t)
+	var zi := -D * 0.5 + t + 0.05                      # the back wall's inner face
+	var xi := W * 0.5 - t - 0.05                       # the side walls' inner faces
+	# the houses: one along the back, one or two along the sides, every door on the courtyard
+	var hb: Array = {"small": [7.2, 5.2, 2.4], "mid": [8.4, 5.4, 2.5], "lord": [12.0, 6.4, 2.9]}[v]
+	var hs: Array = {"small": [5.6, 4.6, 2.3], "mid": [6.4, 4.8, 2.4], "lord": [8.0, 5.6, 2.8]}[v]
+	var bx := -1.6 if v == "small" else 0.0
+	B.push(Transform3D(Basis.IDENTITY, Vector3(bx, 0.0, zi + float(hb[1]) * 0.5)))
+	_house_body(B, hb[0], hb[1], hb[2], 0.0, lord)
+	B.pop()
+	var z_side := (zi + float(hb[1]) + 0.4 + D * 0.5 - t - 1.6) * 0.5
+	var sides: Array = [1.0] if v == "small" else [-1.0, 1.0]
+	for e: float in sides:
+		B.push(Transform3D(Basis(Vector3.UP, -e * PI * 0.5), Vector3(e * (xi - float(hs[1]) * 0.5), 0.0, z_side)))
+		_house_body(B, hs[0], hs[1], hs[2], 0.0, lord)
+		B.pop()
+	if lord:
+		# the storehouse in the back-left corner
+		B.push(Transform3D(Basis.IDENTITY, Vector3(-xi + 1.9, 0.0, zi + 1.7)))
+		_house_body(B, 3.6, 3.2, 2.2, 0.0, false)
+		B.pop()
+	else:
+		# the llamas' corral: a low drystone pen in the back corner the houses leave
+		var cx := -xi + 2.4 if v == "mid" else xi - 2.2
+		var c0 := zi
+		var c1 := zi + 4.4
+		var ex := cx + (2.2 if v == "mid" else -2.0)
+		B.wall("drystone", Vector2(ex, c0), Vector2(ex, c1), 0.0, 1.1, 0.4)
+		B.wall_openings("drystone", Vector2(cx - 2.2 * signf(ex - cx), c1 - 0.2), Vector2(ex, c1 - 0.2), 0.0, 1.1, 0.4, [[1.0, 2.2, 0.0, 9.0]])
+	B.door_ramp("drystone" if not lord else "lime_cream", ground, rec, y, Vector2(0.0, D * 0.5 + 0.2), Vector2(0.0, 1.0), 1.9)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	var root := _root(B, parent, mats, "GuariCancha", rec, y, W * 0.5 + 0.3, D * 0.5 + 0.3)
+	root.set_meta("people", CANCHA_PEOPLE.get(v, 12))
+	return root
+
+
+# ------------------------------------------------------------------------------------------------------------ the tollhouse
+## the Izani tollhouse on the south road: Talia-style, lime-washed white all over, a flat roof behind a parapet, a door and two
+## windows on the road, a stone bench by the door
+static func tollhouse(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var w := 12.0
+	var d := 7.0
+	var h := 3.4
+	var t := 0.6
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := ground_span(ground, x, z, yaw, w * 0.5 + 1.0, d * 0.5 + 1.5)
+	var y := span.y + 0.2
+	var foot := y - span.x + 0.4
+	var B := _begin(into, rec, y, origin)
+	B.frustum("ashlar", 0.0, 0.0, -foot, 0.0, w + 0.6, d + 0.6, w + 0.3, d + 0.3, true, true, false, "flags")
+	B.wall_openings("lime_white", Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t,
+		[[w * 0.5 - 0.6, w * 0.5 + 0.6, 0.0, 2.3], [2.0, 3.2, 1.2, 2.2], [w - 3.2, w - 2.0, 1.2, 2.2]])
+	B.wall("lime_white", Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
+	for e: float in [-1.0, 1.0]:
+		B.wall("lime_white", Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t)
+	B.box("wood_beam", Vector3(0.0, 2.42, d * 0.5 - t * 0.5), Vector3(1.8, 0.24, t + 0.08), 0.0, false)
+	# the flat roof on its beams, the parapet round it
+	B.box("lime_cream", Vector3(0.0, h + 0.15, 0.0), Vector3(w, 0.3, d), 0.0, true)
+	for e: float in [-1.0, 1.0]:
+		B.box("lime_white", Vector3(0.0, h + 0.5, e * (d * 0.5 - 0.15)), Vector3(w, 0.4, 0.3), 0.0, false)
+		B.box("lime_white", Vector3(e * (w * 0.5 - 0.15), h + 0.5, 0.0), Vector3(0.3, 0.4, d - 0.6), 0.0, false)
+	B.box("ashlar", Vector3(-2.4, 0.22, d * 0.5 + 0.45), Vector3(2.2, 0.44, 0.5), 0.0, true)
+	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.3), Vector2(0.0, 1.0), 1.8)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return _root(B, parent, mats, "GuariTollhouse", rec, y, w * 0.5 + 0.5, d * 0.5 + 1.0)
+
+
 # ------------------------------------------------------------------------------------------------------------ the hall
-static func hall(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+static func hall(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var w := float(rec.get("w", 18.0))
 	var d := float(rec.get("d", 10.0))
 	var h := 3.4
@@ -234,7 +420,7 @@ static func hall(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Call
 	var span := ground_span(ground, x, z, yaw, w * 0.5 + 1.0, d * 0.5 + porch + 1.0)
 	var y := span.y + 0.25
 	var foot := y - span.x + 0.4
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	# the plinth under the hall and its porch, flagged on top; a stone ramp up to the porch where the ground falls away
 	B.frustum("ashlar", 0.0, porch * 0.5, -foot, 0.0, w + 0.8, d + porch + 0.8, w + 0.5, d + porch + 0.5, true, true, false, "flags")
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + porch + 0.25), Vector2(0.0, 1.0), 2.4)
@@ -263,6 +449,9 @@ static func hall(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Call
 	B.box("wood_beam", Vector3(0.0, ey - 0.18, pz), Vector3(w + 0.6, 0.36, 0.4), 0.0, false)
 	var ry: float = B.gable_roof("thatch", "lime_white", 0.0, roof_cz, h, w, d + porch, rise, 0.6, 0.38)
 	_finials(B, -w * 0.5 - 0.35, w * 0.5 + 0.35, ry, roof_cz, 1.2)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
 	return _root(B, parent, mats, "GuariHall", rec, y, w * 0.5 + 0.8, (d + porch) * 0.5 + 0.8)
 
 

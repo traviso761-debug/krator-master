@@ -3,12 +3,14 @@ extends SceneTree
 ##   & <godot> --headless --path godot --script res://tests/guari_test.gd
 ## Stage G1: the data, the scene, the ground (its three rings of megabreccia, the plateau region's float far land, the puna's
 ## texture set, the climate pass and the season's snowline), the streams' bofedales and the lagunas, the puna's plants round
-## the camera (yareta in clusters), no text in the world, and the real walker down the slope from the seat and onto a bofedal. Every check prints PASS or FAIL; any FAIL exits 1.
+## the camera (yareta in clusters), no text in the world, and the real walker onto a bofedal. Stage G6a: the town (every laid
+## piece drawn in chunks, volumetric shapes only) and the real walker in from the south road's end along the avenue, across the
+## plaza and up the huaca's ramps into its shrine. Every check prints PASS or FAIL; any FAIL exits 1.
 
 const REQUIRED_FILES := ["res://data/guari/ground.json", "res://data/guari/near.bin", "res://data/guari/mid.bin",
 	"res://data/guari/near_wet.bin", "res://data/guari/mid_wet.bin", "res://data/guari/wide.bin", "res://data/guari/near_clim.bin",
 	"res://data/guari/mid_clim.bin", "res://data/guari/wide_clim.bin", "res://data/ehighlands/height.png", "res://data/ehighlands/height.f32", "res://data/ehighlands/meta.json",
-	"res://data/ground_layers/ehighlands/layers.json", "res://guari.tscn"]
+	"res://data/ground_layers/ehighlands/layers.json", "res://data/guari/guari-laid.json", "res://guari.tscn"]
 const PUNA := ["savanna_grass", "shear_cushion", "bobby_sedge", "alpine_poppy"]
 
 var scene: Node3D = null
@@ -51,14 +53,11 @@ func _physics_process(_dt: float) -> bool:
 		_check_flora()
 		_check_no_text()
 		_check_life()
-		var pts: Array = []
-		for k in range(0, 7):
-			pts.append(Vector2(-20.0 * k, 6.0 * sin(k * 0.7)))
-		_start_walk(pts)
+		_check_town()
+		_start_walk(_town_walk())
 	if frame > 3 and _phase == 0:
 		_step_walk()
 		if _walk_done:
-			_check_walker_settled("120 m down the slope west of the seat")
 			var bof: Vector3 = scene.call("bofedal_near", 500.0)
 			scene.call("_place_walker", bof.x, bof.z)
 			_phase = 1
@@ -74,10 +73,11 @@ func _physics_process(_dt: float) -> bool:
 	elif _phase == 2:
 		_waited += 1
 		var fa: RefCounted = scene.get("fauna")
-		if fa == null or bool(fa.call("poll")) or _waited > 3000:
+		# the sward streams round the eye on workers: the eye came from the town (no grass there), so give it a few seconds
+		if (_waited > 240 and (fa == null or bool(fa.call("poll")))) or _waited > 3000:
 			_finish()
 			return true
-	if frame == 6000:
+	if frame == 15000:
 		ok("the test finishes", false, "timed out")
 		_finish()
 		return true
@@ -151,9 +151,9 @@ func _check_flora() -> void:
 	if d == null:
 		return
 	var t0 := Time.get_ticks_msec()
-	# the ring round a point 150 m short of the nearest bofedal: the bog, the open puna and the blocks' faces all in reach
+	# the ring round a point 150 m beyond the nearest bofedal (outside the town): the bog, the open puna and the blocks' faces
 	var bof: Vector3 = scene.call("bofedal_near", 500.0)
-	var pr := Vector3(bof.x, 0.0, bof.z) * maxf(0.0, 1.0 - 150.0 / maxf(Vector2(bof.x, bof.z).length(), 1.0))
+	var pr := Vector3(bof.x, 0.0, bof.z) * (1.0 + 150.0 / maxf(Vector2(bof.x, bof.z).length(), 1.0))
 	d.call("rebuild", Vector3(pr.x, scene.call("height_at", pr.x, pr.z), pr.z))
 	var st: Dictionary = d.get("stats")
 	ok("the puna's plants round the camera: %d in %d ms (stones %d, outcrops %d)" % [int(st.get("scrub", 0)), Time.get_ticks_msec() - t0, int(st.get("stones", 0)), int(st.get("outcrops", 0))],
@@ -238,7 +238,8 @@ func _start_walk(pts: Array) -> void:
 	scene.call("_place_walker", (pts[0] as Vector2).x, (pts[0] as Vector2).y)
 
 
-## drive the real walker (move_and_slide) west down the slope from the seat
+## drive the real walker (move_and_slide) along the town walk: in from the south road's end, along the avenue, across the
+## plaza, up the huaca's ramps and into its shrine (the climb tighter: the switchbacks turn on narrow terraces)
 func _step_walk() -> void:
 	if _walk_done:
 		return
@@ -246,21 +247,98 @@ func _step_walk() -> void:
 	var w: CharacterBody3D = scene.get("walker")
 	var tgt: Vector2 = _walk_pts[_walk_i]
 	var p := Vector2(w.global_position.x, w.global_position.z)
-	if p.distance_to(tgt) < 1.5:
+	var dist := p.distance_to(tgt)
+	if dist < _walk_best - 0.05:
+		_walk_best = dist
+		_walk_since = 0
+	else:
+		_walk_since += 1
+	if dist < (0.6 if _walk_i >= _walk_tight else 1.5):
+		_walk_best = INF
+		_walk_since = 0
 		_walk_i += 1
 		if _walk_i >= _walk_pts.size():
 			_walk_done = true
-			ok("the walker goes %.0f m west down the puna from the seat (%d frames)" % [(_walk_pts[0] as Vector2).distance_to(p), _walk_frames], true)
+			ok("the walker comes in by the south road, crosses the plaza and climbs the huaca into its shrine (%.0f m walked, %d frames; at %.1f m, the top %.1f m)" % [_walk_len, _walk_frames, w.global_position.y, _walk_top],
+				w.global_position.y > _walk_top - 0.5)
 			return
 		tgt = _walk_pts[_walk_i]
-	if _walk_frames > 4500:
+	if _walk_frames > 12000 or _walk_since > 300:
 		_walk_done = true
-		ok("the walker goes west down the puna from the seat", false, "stuck at %s" % str(p))
+		var hit := ""
+		for ci in range(w.get_slide_collision_count()):
+			var kc := w.get_slide_collision(ci)
+			var cn: Node = kc.get_collider() as Node
+			hit += " | %s/%s at %s n %s" % [str(cn.get_parent().name) if cn != null and cn.get_parent() != null else "?", str(cn.name) if cn != null else "?", str(kc.get_position()), str(kc.get_normal())]
+		ok("the walker comes in by the south road, crosses the plaza and climbs the huaca", false, "stuck at %s (waypoint %d of %d: %s)%s" % [str(w.global_position), _walk_i, _walk_pts.size() - 1, str(tgt), hit])
 		return
 	var d := (tgt - p).normalized()
 	scene.set("yaw", atan2(-d.x, -d.y))
-	w.velocity = Vector3(d.x * 6.0, -2.0, d.y * 6.0)
+	w.velocity = Vector3(d.x * 5.0, -2.0, d.y * 5.0)
 	w.move_and_slide()
+
+
+var _walk_tight := 9999
+var _walk_best := INF
+var _walk_since := 0
+var _walk_len := 0.0
+var _walk_top := 0.0
+const GuArch := preload("res://guari/gu_arch.gd")
+const KBuildRef := preload("res://krator/kbuild.gd")
+
+
+## the town walk's waypoints: the south road's end, its avenue back to the plaza, the plaza to the huaca's ramp foot, the climb
+func _town_walk() -> Array:
+	var laid: Dictionary = (scene.get("town") as RefCounted).get("laid")
+	var road: Dictionary = {}
+	for r_v: Variant in (laid.get("roads", []) as Array):
+		if str((r_v as Dictionary)["id"]) == "gu.road.south":
+			road = r_v
+	var av: Array = []
+	for w_v: Variant in (laid.get("ways", []) as Array):
+		if str((w_v as Dictionary).get("tag", "")) == str(road.get("name", "-")) and str((w_v as Dictionary)["cls"]) == "avenue":
+			av = (w_v as Dictionary)["pts"]
+	var pts: Array = [Vector2(float(road["x"]), float(road["z"])) + Vector2(0.0, 25.0)]
+	for i in range(av.size() - 1, -1, -1):
+		pts.append(Vector2(float(av[i][0]), float(av[i][1])))
+	var hu: Dictionary = {}
+	for f_v: Variant in (laid.get("fixed", []) as Array):
+		if str((f_v as Dictionary)["kind"]) == "platform":
+			hu = f_v
+	var b := Basis(Vector3.UP, float(hu["yaw"]))
+	var o := Vector2(float(hu["x"]), float(hu["z"]))
+	_walk_tight = pts.size() + 1
+	for c: Vector2 in GuArch.climb_path(hu):
+		var q := b * Vector3(c.x, 0.0, c.y)
+		pts.append(o + Vector2(q.x, q.z))
+	for i in range(1, pts.size()):
+		_walk_len += (pts[i] as Vector2).distance_to(pts[i - 1])
+	# the shrine's floor: the huaca's floor (the highest ground under it and its ramp, as the builder takes it) and four tiers
+	var sp := KBuildRef.ground_span(func(x: float, z: float) -> float: return float(scene.call("height_at", x, z)), o.x, o.y, float(hu["yaw"]), 30.0, 22.0 + 14.26 + 2.0)
+	_walk_top = sp.y + 0.2 + 4.0 * 4.6
+	return pts
+
+
+## the town (G6a): every laid piece drawn, in chunks; volumetric shapes only
+func _check_town() -> void:
+	var m: Dictionary = scene.get("metrics")
+	var town: RefCounted = scene.get("town")
+	var laid: Dictionary = town.get("laid") if town != null else {}
+	var st: Dictionary = town.get("stats") if town != null else {}
+	var want := (laid.get("lots", []) as Array).size() + (laid.get("fixed", []) as Array).size() + (laid.get("extras", []) as Array).size()
+	ok("the town is laid and drawn: %d of %d pieces (%d compounds, %d people) in %d chunks, %d triangles, in %d ms (materials %d ms)" % [int(st.get("pieces", 0)), want,
+		(laid.get("lots", []) as Array).size(), int((laid.get("census", {}) as Dictionary).get("people", 0)), int(st.get("chunks", 0)), int(st.get("tris", 0)), int(st.get("ms", -1)), int(m.get("town_mats_ms", -1))],
+		bool(m.get("town_loaded", false)) and want > 700 and int(st.get("pieces", 0)) == want)
+	var tr: Node3D = scene.get("town_root")
+	var mi := _count_class(tr, "MeshInstance3D")
+	ok("the town is a few hundred draws (%d MeshInstance3D under the town root)" % mi, mi > 0 and mi < 1200)
+	var trimesh := 0
+	var shapes := 0
+	for cs: Node in tr.find_children("*", "CollisionShape3D", true, false):
+		shapes += 1
+		if (cs as CollisionShape3D).shape is ConcavePolygonShape3D:
+			trimesh += 1
+	ok("the town's bodies are volumetric (%d shapes, %d trimesh)" % [shapes, trimesh], shapes > 5000 and trimesh == 0)
 
 
 ## the sward uploads over its first frames: checked at the end

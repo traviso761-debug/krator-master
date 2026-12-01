@@ -12,7 +12,6 @@ extends "res://guari.gd"
 ## clear of the pieces already stood.
 
 const GuArch := preload("res://guari/gu_arch.gd")
-const GuMaterials := preload("res://guari/gu_materials.gd")
 const HtArch := preload("res://hill_talei/ht_arch.gd")
 const HtMaterials := preload("res://hill_talei/ht_materials.gd")
 const KBuild := preload("res://krator/kbuild.gd")
@@ -51,6 +50,7 @@ func site_subtitle() -> String:
 
 
 func _setup_world() -> void:
+	build_town = false        # the showcase stands its own pieces where the town would be
 	super._setup_world()
 	if metrics.get("ground_loaded", false):
 		_place_kits()

@@ -1,0 +1,62 @@
+# Guari: the capital of the Four Benches (G6)
+
+The Guari's capital on the eastern highlands' puna (`kits/guari/PLAN.md` sections 2-7; `biomes/ehighlands/PLAN-PLATEAU.md`
+section 7, phase G6). Built natively in Godot like Esper (`settlements/esper/PLAN.md`): the ground baked here
+(`tools/bake_ground.py`, G1), the town laid out on `core/city` in node and baked to records, Godot drawing the records with the
+kit's native builders (`godot/guari/gu_arch.gd` on `godot/krator/kbuild.gd`, G2). The props, the furniture and the interiors
+are the garment session's (G3); the people G4; the clips G5; the life G7.
+
+## 1. Core adoption (written first, CLAUDE.md)
+
+| Need | Module | How Guari takes it |
+|---|---|---|
+| The layout: streets, lots, infill | `core/city` (`KCITY.create`, `rand: 'krand'`) | `src/40-gu-town.js`, run in node by `gu-load.js` (Esper's loader shape), baked by `bake_guari.js` to `godot/data/guari/guari-laid.json`; `test-gu-town.js` |
+| Seeds | `core/rand` (`KRAND`), `godot/tests/rand/krand.gd` | every placement a hash of (site, index, salt); no `Math.random`, no sin hash |
+| Spatial occupancy | `core/space` (`KSPACE`, through core/city) | no grid of Guari's own |
+| The ground | `godot/esper/es_ground.gd` on `godot/data/guari` | `height_at`, `wet_at`, `lake_at`; the laid records carry their ground |
+| The buildings | `godot/guari/gu_arch.gd`, `godot/krator/kbuild.gd` | one `draw_*` per kind into a builder; the town draws its lots chunk by chunk (one KBuild a 120 m cell) |
+| Materials | `kits/guari/materials.json` (the library pack) | Skywatch's world-metre triplanar PBR (`gu_materials.gd`) |
+| Water | `shaders/water_still.gdshader` (core/water's still water) | the canals and the plaza's basin, gravity-fed from the streams above the basin |
+| In-world writing | `krator/kscript_plaques.gd` | khipu panels in the Qori script; no English anywhere |
+| The flora off the town | `guari/gu_puna.gd` (Esper's desert exclusion), `guari/gu_sampler.gd` | the laid zone, the plots and the extras marked; the sward reads `keep_outs` |
+| Hamlets, camps (later) | `core/hamlet`, `core/camp` | G6c |
+
+## 2. The site
+
+The seat, scale model px 1095,911, about 3,500 m (`godot/data/guari/ground.json`: the frame is metres east (x) and south (z) of
+the seat). The bake eased the basin's relief to 15 % over 700 m round the seat and cut no stream through it; the megabreccia's
+blocks rise round it. Dsb-ET, about 800 mm. The Apu (the Lesser Throne) stands to the north-east.
+
+## 3. The town (the layout's brief; proposals, the owner may move them)
+
+About **8,400 people**. Andean, not walled: a dense town of **canchas** (walled compounds of two to four houses round a
+courtyard, the llamas' corral in a corner) on a grid bent to the ground, quartered by four roads that meet at the plaza.
+
+| Part | Where | Fabric |
+|---|---|---|
+| **The plaza and the huaca** | the centre | the great painted platform (`platform`) on the plaza's west side, its ramp and face toward the Apu over the plaza (east); the plaza open, about 120 x 90 m (the duels, the Double Dark); a stone basin fed by the canal |
+| **The Four Benches' halls** | on the plaza's north (two), east and south sides | `hall`: each bench's hall fronting the plaza on its own quarter's side (Hanan Tiguantin north-west and Hatun Puna north-east, Chaki Punku east, Qollana Guari south; the huaca holds the west side) |
+| **The four quarters** | between the roads | the lords' compounds (`cancha_lord`) next to the plaza, the larger households' (`cancha`) round them, the commoners' (`cancha_small`, `house`) outward; a quarter is its bench's |
+| **The roads** | N, E, S, W from the plaza | north to Kallpamarca and the Apu's Pasture, east to Chakipunku, south to Qoripata (the Izani road), west down toward Viejo and the cloud forest |
+| **The Izani tollhouse** | on the south road at the town's edge | `tollhouse`: Talia-style, lime-washed white |
+| **The storehouses** | the rise north of the town | rows of `qollqa` (stone storehouses) along the contour |
+| **Crafts** | the town's edges, downwind (east) | the lime kilns, the gourd-burners, the weavers' yards |
+| **Outside** | round the town | `terraces` on the basin's slopes, `canal`s along the contours from the streams above the basin to them and to the plaza, the llama corrals, the chuño grounds |
+
+## 4. The stages
+
+| Stage | What | Done when |
+|---|---|---|
+| **G6a** | the layout (core/city) and its bake; the town drawn in chunks by the kit's builders; the plaza, the huaca, the halls, the canchas, the tollhouse; the flora off it; a walk from the edge to the plaza and up the huaca | **done (2026-12-01)**: 823 compounds (33 lords', 196 larger households', the rest commoners') for 8,719 people, the huaca, four halls, the tollhouse; drawn in 55 chunks (829k triangles, 440 draws, 22,100 volumetric shapes) in about 6 s; `test-gu-town.js` 16/16; `guari_test.gd` walks 578 m in by the south road, across the plaza and up into the huaca's shrine; GPU shots read |
+| G6b | the storehouses, the terraces and the canals outside, the plaza's basin, the crafts' yards; **the blocks denser** (the compounds line the streets and leave the blocks' middles open: 18 ha built of 62; the blocks to core/city's `frontage-courts` infill once the plan gives its blocks as polygons); the streets as packed earth | the same, plus water reaching every canal by gravity |
+| G6c | the roads out (to Qoripata, Kallpamarca, Chakipunku, Viejo) on the ground, the hamlets (`core/hamlet`) | roads walkable to the bake's edge |
+
+## 5. Checks
+
+The town is rebuilt from its records: `node settlements/guari/bake_guari.js` after any change to `src/40-gu-town.js` or the
+ground (`--check` says whether the committed `guari-laid.json` is fresh).
+
+**Node** (`test-gu-town.js`): no two lots cross; every lot on ground under `maxSlope`; the plaza open; every road reaches the
+plaza; the census within 8,000-8,800. **Headless** (`godot/tests/guari_test.gd`): every laid lot drawn; volumetric colliders
+only; no Label3D; the walker walks from the town's edge to the plaza and climbs the huaca. **GPU**: shots through
+`tools/harness.py lock` on a lane, every PNG read.

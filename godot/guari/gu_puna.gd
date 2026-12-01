@@ -24,12 +24,24 @@ const LITHO := [Color(0.34, 0.38, 0.46), Color(0.80, 0.78, 0.73), Color(0.64, 0.
 var counts := {"yareta_clusters": 0, "on_cliffs": 0}
 
 
-## G1 has no town: the exclusion grid holds only the buildings a scene has stood on the ground (its meta "keep_outs": the
-## plateau kits' showcase, plateau_kit.gd; the town's lots, platforms, canals and roads go in it in G6), 2 m round each
+## the exclusion grid: the town's zone (G6a, the laid records: guari/gu_town.gd) pushed 10 m out, and the buildings a scene has
+## stood on the ground itself (the ground's meta "keep_outs": the plateau kits' showcase, plateau_kit.gd), 2 m round each
 func _build_exclusion() -> void:
 	ex_n = int(2.0 * EX_HALF / EX_CELL)
 	ex.resize(ex_n * ex_n)
 	ex.fill(0)
+	var town: RefCounted = scene.get("town")
+	var laid: Dictionary = town.get("laid") if town != null else {}
+	if (laid.get("zone", []) as Array).size() > 2:
+		var cen := Vector2(float((laid["centre"] as Array)[0]), float((laid["centre"] as Array)[1]))
+		var zp := PackedVector2Array()
+		for p_v: Variant in (laid["zone"] as Array):
+			var p := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1]))
+			zp.append(p + (p - cen).normalized() * 10.0)
+		var bb := Rect2(zp[0], Vector2.ZERO)
+		for q: Vector2 in zp:
+			bb = bb.expand(q)
+		_mark_rect(bb, func(x: float, z: float) -> bool: return Geometry2D.is_point_in_polygon(Vector2(x, z), zp))
 	for k_v: Variant in (ground.get_meta("keep_outs", []) as Array):
 		var k: Array = k_v
 		_mark_obb(float(k[0]), float(k[1]), float(k[2]) + 2.0, float(k[3]) + 2.0, float(k[4]))

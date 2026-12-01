@@ -4,9 +4,12 @@ extends "res://esper.gd"
 ## air, Esper's ground module on godot/data/guari (ground.json and its grids, baked by settlements/guari/tools/bake_ground.py;
 ## the far land the plateau region's, godot/data/ehighlands, and the ground's texture set godot/data/ground_layers/ehighlands,
 ## both named by ground.json), and the puna's plants (guari/gu_puna.gd, on Esper's desert module and the region's flora).
-## Stage G1: the ground and the flora; the town (the painted platform, the benches' halls, the terraces and canals) is G6.
-## Same CLI and --shot-batch as Esper's.
+## Stage G1: the ground and the flora. Stage G6a: the town (guari/gu_town.gd from godot/data/guari/guari-laid.json, core/city
+## baked in node by settlements/guari/bake_guari.js): the plaza, the huaca, the Four Benches' halls, the compounds, the tollhouse,
+## drawn by the kit's builders (guari/gu_arch.gd); --no-town leaves it out. Same CLI and --shot-batch as Esper's.
 const GuariPuna := preload("res://guari/gu_puna.gd")
+const GuariTown := preload("res://guari/gu_town.gd")
+const GuMaterials := preload("res://guari/gu_materials.gd")
 const GuariHost := preload("res://guari/gu_host.gd")
 const CloudDeck := preload("res://krator/clouddeck.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
@@ -25,6 +28,8 @@ var shot_pois_dir := ""
 var _pois_held := false
 var shot_hour := 13.0
 var deck: MeshInstance3D = null
+## the town (G6a): built unless --no-town (the plateau kits' showcase stands its own pieces on the basin and sets it off)
+var build_town := true
 
 
 func _parse_cli_args() -> void:
@@ -40,6 +45,8 @@ func _parse_cli_args() -> void:
 			shot_pois_dir = a.get_slice("=", 1)
 		elif a.begins_with("--shot-hour="):
 			shot_hour = float(a.get_slice("=", 1))
+		elif a == "--no-town":
+			build_town = false
 
 
 func _site_px() -> Vector2:
@@ -64,7 +71,7 @@ func site_title() -> String:
 
 
 func site_subtitle() -> String:
-	return "Guari, the Principality of Tiguantin's seat · G1: the ground and the puna"
+	return "Guari, the Principality of Tiguantin's seat · G6a: the town on the puna"
 
 
 ## the puna's air: thin and clear, a little cloud from the cloud forest's edge to the west. The distance is the sky's colour
@@ -136,9 +143,17 @@ func _setup_world() -> void:
 	for k: String in ground.stats.keys():
 		stats[k] = ground.stats[k]
 	_setup_clouds()
-	town = EsperTown.new()
-	town.set("laid", {"centre": [0.0, 0.0]})
+	# THE TOWN (G6a): the laid records, drawn chunk by chunk by the kit's builders; the puna's exclusion reads its zone
+	town = GuariTown.new()
 	metrics["town_loaded"] = false
+	if build_town and metrics.get("ground_loaded", false) and town.call("load_data", _site_data_dir() + _site_laid_file()):
+		var t1 := Time.get_ticks_msec()
+		var mats: Dictionary = GuMaterials.new().build(repo_root)
+		metrics["town_mats_ms"] = Time.get_ticks_msec() - t1
+		town.call("build", town_root, mats, func(x: float, z: float) -> float: return height_at(x, z))
+		metrics["town_loaded"] = true
+		for k3: String in (town.get("stats") as Dictionary).keys():
+			stats["town_" + k3] = (town.get("stats") as Dictionary)[k3]
 
 
 ## THE CLOUD SEA under the western escarpment: core/atmos's cloud deck (krator/clouddeck.gd, shaders/clouddeck.gdshader: the
@@ -333,6 +348,35 @@ func site_pois() -> Array:
 		lip_x -= 160.0
 	var lx2 := lip_x + 1500.0
 	out.append({"label": "The cloud sea from the escarpment's lip", "eye": Vector3(lx2, y.call(lx2, 0.0) + 40.0, 0.0), "target": Vector3(lip_x - 14000.0, CLOUD_DECK_M, 2500.0)})
+	# THE TOWN (G6a), first after the morning: the plaza and the huaca, the town from above, a lord's compound, a street
+	if bool(metrics.get("town_loaded", false)):
+		var laid: Dictionary = town.get("laid")
+		var y0: float = y.call(0.0, 0.0)
+		var hx := -96.3
+		var hy: float = y.call(hx, 0.0)
+		var tv: Array = [
+			{"label": "The plaza and the huaca from the benches' halls", "eye": Vector3(30.0, y0 + 9.0, -38.0), "target": Vector3(hx, hy + 14.0, 0.0)},
+			{"label": "Over the plaza from the huaca's shrine", "eye": Vector3(hx + 4.0, hy + 23.0, 6.0), "target": Vector3(60.0, y0 + 2.0, 10.0)},
+			{"label": "Guari from above", "eye": Vector3(-520.0, y0 + 330.0, 560.0), "target": Vector3(0.0, y0, 0.0)},
+		]
+		for L_v: Variant in (laid.get("lots", []) as Array):
+			var L: Dictionary = L_v
+			if str(L["key"]) == "gu_cancha_lord":
+				var f := Vector2(sin(float(L["ry"])), cos(float(L["ry"])))
+				var e := Vector2(float(L["x"]), float(L["z"])) + f * 17.0 + Vector2(f.y, -f.x) * 6.0
+				tv.append({"label": "A lord's compound by the plaza", "eye": Vector3(e.x, y.call(e.x, e.y) + 4.5, e.y), "target": Vector3(float(L["x"]), float(L["y"]) + 2.0, float(L["z"]))})
+				break
+		for w_v: Variant in (laid.get("ways", []) as Array):
+			var w: Dictionary = w_v
+			var wp: Array = w["pts"]
+			if str(w["cls"]) == "main" and wp.size() >= 3:
+				var a := Vector2(float(wp[0][0]), float(wp[0][1]))
+				var b := Vector2(float(wp[1][0]), float(wp[1][1]))
+				if a.length() > 140.0 and a.length() < 320.0:
+					tv.append({"label": "A street of compounds (walk)", "walk": true, "walk_pos": Vector3(a.x, 0.0, a.y), "yaw_deg": rad_to_deg(atan2(-(b.x - a.x), -(b.y - a.y))), "pitch_deg": -3.0})
+					break
+		for i in range(tv.size()):
+			out.insert(i, tv[i])
 	# the morning first: a shot batch runs its jobs in order, and a job that turns the clock back from noon to dawn drew black
 	# (the sky's state after the jump); forward from the morning it draws as it should
 	out.push_front({"label": "Morning over the blocks", "hour": 7.6, "eye": Vector3(top.x, top.y + 20.0, top.z), "target": Vector3(-4000.0, y.call(-4000.0, 1500.0), 1500.0)})
@@ -374,6 +418,7 @@ func _setup_life() -> void:
 		return
 	var t0 := Time.get_ticks_msec()
 	sampler = PunaSampler.new(ground)
+	sampler.set("excl", desert)
 	grass = TestbedGrass.new()
 	grass.name = "PunaSward"
 	flora_root.add_child(grass)

@@ -1,0 +1,68 @@
+// node settlements/guari/test-gu-town.js: Guari's layout on core/city (stage G6a, settlements/guari/PLAN.md section 5), each check
+// with a negative (tools/ktest.js): no two lots cross (nor a fixed piece), every lot inside the town and off the roads, every lot
+// on ground it can stand on, the plaza open, every road reaching the plaza, the lords by the plaza in every quarter, the
+// census in its band, the same town twice.
+'use strict';
+const T=require('../../tools/ktest.js')(__filename);
+const L=require('./gu-load.js');
+const X=L.make();
+const hyp=Math.hypot;
+/* a box's corners in the seat's frame: ry a rotation about +y as three.js and Godot take it (local x to (cos, -sin), z to (sin, cos)) */
+const corners=r=>{const ry=r.ry==null?r.yaw:r.ry,w=r.w==null?2*r.hx:r.w,d=r.d==null?2*r.hz:r.d,c=Math.cos(ry),s=Math.sin(ry),hw=w/2,hd=d/2;
+ return [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[r.x+u*c+v*s,r.z-u*s+v*c]);};
+const axes=P=>[0,1].map(i=>{const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=hyp(dx,dz)||1;return [-dz/l,dx/l];});
+const sat=(A,B,slack)=>{for(const ax of axes(A).concat(axes(B))){const pa=A.map(p=>p[0]*ax[0]+p[1]*ax[1]),pb=B.map(p=>p[0]*ax[0]+p[1]*ax[1]);
+  if(Math.max(...pa)<Math.min(...pb)+slack||Math.max(...pb)<Math.min(...pa)+slack)return false;}return true;};
+const crossings=rs=>{const out=[],C=rs.map(corners);for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++)
+  if(hyp(rs[i].x-rs[j].x,rs[i].z-rs[j].z)<90&&sat(C[i],C[j],.25))out.push([rs[i].id,rs[j].id]);return out;};
+const inPoly=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];
+  if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/((b[1]-a[1])||1e-9)+a[0])c=!c;}return c;};
+const segD=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1e-9,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l2));return hyp(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);};
+const pieces=X.lots.concat(X.fixed,X.extras);
+
+// 1. nothing crosses: the compounds, the huaca, the halls, the tollhouse
+{const cr=crossings(pieces);
+ T.ok('no two of Guari\'s '+pieces.length+' pieces cross ('+X.dropped.length+' compounds dropped)',cr.length===0&&X.dropped.length<=10,cr.slice(0,6).map(p=>p.join(' x ')).join(', '));
+ const a=X.lots[7],dup=Object.assign({},a,{id:a.id+'.dup',x:a.x+1.5});
+ T.neg('a compound laid 1.5 m off another is caught',rs=>crossings(rs).length===0,pieces.concat([dup]),pieces);}
+// 2. inside the town, off the roads (a compound's corners inside the zone; its box clear of every way's carriageway)
+{const off=rs=>rs.filter(r=>!corners(r).every(p=>inPoly(p,X.zone))||X.ways.some(w=>{
+   for(let i=1;i<w.pts.length;i++)if(segD([r.x,r.z],w.pts[i-1],w.pts[i])<w.w/2+Math.min(r.w,r.d)/2-1.2)return true;return false;}));
+ const bad=off(X.lots);
+ T.ok('every compound inside the town and off the roads',bad.length===0,bad.slice(0,6).map(r=>r.id).join(', '));
+ const w=X.ways[0],p=w.pts[1];
+ T.neg('a compound on a road is caught',rs=>off(rs).length===0,X.lots.concat([Object.assign({},X.lots[0],{id:'gu.bad',x:p[0],z:p[1]})]),X.lots);}
+// 3. on ground it can stand on: the relief under a compound (25 points) under 3.2 m, so its floor and its gate's ramp stay low
+{const relief=r=>{let lo=1e9,hi=-1e9;const c=Math.cos(r.ry),s=Math.sin(r.ry);
+   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const u=r.w/4*i,v=r.d/4*j,h=L.ground(r.x+u*c+v*s,r.z-u*s+v*c);lo=Math.min(lo,h);hi=Math.max(hi,h);}return hi-lo;};
+ const steep=rs=>rs.filter(r=>relief(r)>3.2);
+ const worst=X.lots.reduce((m,r)=>Math.max(m,relief(r)),0);
+ T.ok('every compound on ground under 3.2 m of relief (the worst '+worst.toFixed(2)+' m)',steep(X.lots).length===0,steep(X.lots).slice(0,6).map(r=>r.id).join(', '));
+ let far=null;for(let x=600;x<2400&&!far;x+=40)for(let z=-2000;z<2000&&!far;z+=40){const r={x,z,ry:0,w:28,d:22};if(relief(r)>3.2)far=r;}
+ T.neg('a compound on the blocks\' slope is caught',rs=>steep(rs).length===0,X.lots.concat([Object.assign({},X.lots[0],far,{id:'gu.steep'})]),X.lots);}
+// 4. the plaza open: no compound's corner inside it
+{const P=X.plaza,inPlaza=rs=>rs.filter(r=>corners(r).some(q=>Math.abs(q[0]-X.centre[0])<P.hx&&Math.abs(q[1]-X.centre[1])<P.hz));
+ T.ok('the plaza ('+2*P.hx+' x '+2*P.hz+' m) is open',inPlaza(X.lots).length===0,inPlaza(X.lots).map(r=>r.id).join(', '));
+ T.neg('a compound in the plaza is caught',rs=>inPlaza(rs).length===0,X.lots.concat([Object.assign({},X.lots[0],{id:'gu.inplaza',x:10,z:5})]),X.lots);}
+// 5. every road reaches the plaza: its avenue starts on the plaza's edge and ends at the town's edge
+{const avs=X.ways.filter(w=>w.cls==='avenue');
+ const reach=ws=>X.roads.every(r=>ws.some(w=>{const a=w.pts[0],b=w.pts[w.pts.length-1];
+   const onPlaza=Math.abs(a[0])<=X.plaza.hx+1&&Math.abs(a[1])<=X.plaza.hz+1;return onPlaza&&hyp(b[0]-r.x,b[1]-r.z)<40;}));
+ T.ok('all four roads run from the plaza to the town\'s edge ('+avs.length+' avenues)',reach(avs));
+ T.neg('a road that stops short is caught',reach,avs.map(w=>w.tag===X.roads[0].name?Object.assign({},w,{pts:w.pts.slice(0,2)}):w),avs);}
+// 6. the lords by the plaza, in every quarter
+{const lords=rs=>rs.filter(r=>r.key==='gu_cancha_lord');
+ const byQ=rs=>{const q={};for(const r of lords(rs))q[r.bench]=(q[r.bench]||0)+1;return q;};
+ const near=rs=>{const ls=lords(rs);return ls.length>0&&ls.reduce((n,r)=>n+hyp(r.x,r.z),0)/ls.length<220;};
+ const q=byQ(X.lots),ok4=rs=>Object.keys(byQ(rs)).length===4&&Object.values(byQ(rs)).every(n=>n>=3);
+ T.ok('the lords\' compounds by the plaza in all four quarters ('+JSON.stringify(q)+')',ok4(X.lots)&&near(X.lots));
+ T.neg('a town whose lords are all in one quarter is caught',ok4,X.lots.map(r=>r.key==='gu_cancha_lord'?Object.assign({},r,{bench:'Hatun Puna'}):r),X.lots);}
+// 7. the census: about 8,400
+{const band=c=>c.people>=8000&&c.people<=8800;
+ T.ok('the census: '+X.census.people+' people in '+X.census.buildings+' compounds (8,000-8,800)',band(X.census),JSON.stringify(X.census.byKey));
+ T.neg('a census of 5,900 is caught',band,{people:5900},X.census);}
+// 8. the same town twice (core/rand: the plan is a function of its seed)
+{const Y=L.make(),key=t=>JSON.stringify(t.lots.map(r=>[r.id,r.key,Math.round(r.x*100),Math.round(r.z*100)]));
+ T.ok('the same seed lays the same town',key(X)===key(Y));
+ T.neg('another seed is told apart',a=>key(a)===key(X),L.make({seed:7}),Y);}
+T.done();
