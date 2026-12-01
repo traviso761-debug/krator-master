@@ -18,7 +18,7 @@ Andean body with a **Moche** look.
 |---|---|---|---|---|
 | **Tiguantin** (`rmwelk4p0dng5`) | x 1086-1193, y 802-936 | ~26,000 km² | median 3,560 m; Dsb / Dfb / BSk; ~345 mm; cloud forest (Cfa, to 4,000 mm) on its windward western edge; sedimentary, volcanic round the Lesser Throne | the Guari, ~54,000 |
 | **The Apu's Pasture** | the polygon north of y ~802, x 1060-1200 | ~35,500 km² | a high puna dome, median 4,100 m, crest over 6 km (the summit at 1119,735, 6,552 m); BSk, Dfc, ET; ~170 mm | nobody lives there: the royal llama herds run wild, the Guari's expeditions harvest under the Apu's rules, the Double Dark pilgrimage climbs to its high shrine |
-| **The Hill Talei upland** | x ~1030-1110, y ~940-1065 | ~30,000 km² | a crest of 3.6-4.1 km falling to 2-2.5 km S and E, dropping hard W to the Izani lowlands; Dfb and Cfa on the wet face, BSk and Dsb in the lee; ~380 mm; mostly sedimentary; **iron high** (85/255, 180 on the SW crest), gold, silver, tin moderate | the Hill Talei, ~6,000 |
+| **The Hill Talei upland** | x ~1030-1110, y ~940-1065 | ~30,000 km² | a crest of 3.6-4.1 km falling to 2-2.5 km S and E, dropping hard W to the Izani lowlands; Dfb and Cfa on the wet face, BSk and Dsb in the lee; ~380 mm; mostly sedimentary; **iron high** (85/255, 180 on the SW crest), gold, silver, tin moderate | the Hill Talei, ~16,000: a town of ~7,500 and its hinterland, the rest semi-nomadic herders |
 
 Neighbours: Talia (1073,939) at the upland's north-west foot, the Izani lowlands west (Fridon, the ruined Stump arcology,
 Eidolon), the Lesser Throne inside Tiguantin, the Dasri at Chakipunku's salt fair.
@@ -36,9 +36,11 @@ Mother Cushion, vigil spikes, woolbacks, glass towers; station 1 at 1133,732 sta
 
 ## 4. The Hill Talei upland
 
-Open, sparsely held country: ~350 named stone houses, a few cyclopean towers, the seat at Harrigorri (~1038,1041), the iron
-works on the crest (Burdinola, ~1038,1024), the painted tomb cliffs (Ilarra ~1030,1027; Mendiola ~1083,999), stone circles and
-warrior stelae on the passes. **The Empire seals the iron** to all but the Hill Talei, who smelt for its tally and smuggle the rest
+One town and thin country: **Harrigorri** (~7,500) in the warm SW valley (~1032,1050, 2,660 m, Dsb) with its farm hinterland
+(~2,500); ~5,000 **semi-nomadic herders** moving flocks between summer on the crest's puna and winter in the lee valleys; three
+small **market villages** where the drove roads cross (the summer fair at Mendiola ~1094,990, the north gate ~1084,954 on the
+road from Talia, the winter fair ~1080,1052); the iron works on the crest (Burdinola, ~1038,1024) under a cyclopean tower; the
+painted tomb cliffs (Ilarra ~1030,1027; Mendiola ~1083,999); stone circles and warrior stelae on the drove roads. **The Empire seals the iron** to all but the Hill Talei, who smelt for its tally and smuggle the rest
 north to the Guari. **Players** who settle here and mine the iron defy Iziz, and court the Hill Talei or cross them.
 
 ## 5. Stations (the biome's ground, as the build's reference)
@@ -56,7 +58,7 @@ across all (`NOTES.md`): llamas (now in), vicuña-like grazers, viscacha, condor
    new line and station 7's frame turns to rise east (`shared/45t-host-tube.js`).
 3. **The Apu's white-clay pits** at ~1139,858 (the old Viejo pin: the region's sulfur-richest volcanic ground, ~4,430 m).
 4. **Pins** for the Guari towns (Qoripata, Umapampa, Kallpamarca, Chakipunku; only Guari has one) and the name of Guari's pin.
-5. **The Hill Talei**: a region polygon for the upland, pins for Harrigorri, Burdinola, Ilarra, Mendiola; the Apu's high shrine at
+5. **The Hill Talei**: a region polygon for the upland, pins for Harrigorri, the three market villages, Burdinola, the Ilarra cliffs; the Apu's high shrine at
    1119,735.
 
 ## 7. The Godot-native build, in phases

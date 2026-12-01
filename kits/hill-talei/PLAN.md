@@ -13,6 +13,7 @@ other people in Krator has. To be built **Godot-native** with the Guari (`kits/g
 | Does anyone live on the SW upland | **Yes, sparsely** |
 | Who | **The Hill Talei** |
 | Their flavour | **Broadly non-Indo-European but European**: Etruscan, with Tartessian, Basque and pre-Indo-European elements |
+| How they live | **One decent town of ~7,500 with its hinterland**; the rest thin, **semi-nomadic, mostly herders**, with **a few small meeting and market villages** |
 
 ## 1. The land they hold (scale model 5.1, read 2026-11-30)
 
@@ -24,15 +25,27 @@ Mostly sedimentary (sandstone cliffs for tombs), with granite and crystalline gr
 
 ## 2. Who they are
 
-~**6,000** people (0.2 per km²) in scattered **house-steadings**, a few **tower-steadings**, and one seat. They call themselves
-the **Etxetari**, "the house-folk"; Talia and Iziz call them the Hill Talei. They speak the old Talei tongue the lowland Talei
-gave up for Izani.
+~**16,000** people: **one town and its hinterland** holding over half, and the rest of the upland **thin and on the move**. They
+call themselves the **Etxetari**, "the house-folk"; Talia and Iziz call them the Hill Talei. They speak the old Talei tongue the
+lowland Talei gave up for Izani.
+
+| Who | How many | Where |
+|---|---|---|
+| **The town**, Harrigorri | ~7,500 | the warm south-western valley (section 5): the houses, the sanctuary, the council, the forges below the iron, the market |
+| **Its hinterland** | ~2,500 | named farm-houses within a day of the town: barley and roots in the valley, hay meadows, orchards on the warm slopes |
+| **The herders** | ~5,000 | semi-nomadic households moving flocks of sheep and goats with ponies and dogs between **summer on the crest's puna** (3.4-4.1 km) and **winter in the lee valleys** (2-2.6 km south and east), on drove roads marked by stone circles and stelae; stone summer huts on the heights, felt-and-hide tents on the move |
+| **The market villages** | ~3 x 300 | small permanent meeting places where the drove roads cross: a fair, a shrine, a smithy, a few houses that never move |
+| **The crest's forge-steadings and towers** | a few hundred | the iron works and the cyclopean towers over them |
+
+The herders keep the house-law: a family on the move still belongs to a named stone house (in the town's valley or a summer
+hut on the heights), and its heir is the one who keeps the flock.
 
 - **The house is everything** (the Basque *etxe*): each steading is a named stone house that outlives its people; a household
   is its house, the house holds a seat for the dead, inheritance goes whole to one heir (son or daughter), and the others go to
   the forges, the priesthood, Talia or the road. A house's name is carved on its lintel with its sun-flower.
-- **The seat** is not a city but a sanctuary-and-market where the houses meet: the council of house-heads elects a **lord of
-  the year** (*lauchme*) for the festivals and the tribute, as the Etruscan cities did.
+- **The town** is where the houses meet: the council of house-heads (the town's and the herders') elects a **lord of the
+  year** (*lauchme*) for the festivals and the tribute, as the Etruscan cities did. The great fair is the herders' return in
+  autumn, when the flocks come down past the town.
 - **Iziz** tolerates them because they pay in **iron**. The Empire seals the upland's ore to everyone else (the Guari import
   every bar of their steel); only the Hill Talei may smelt, and only for the Empire's tally. What they hold back goes north to
   the Guari by mule at night.
@@ -61,7 +74,15 @@ gave up for Izani.
   walled garden and threshing floor.
 - *The tower-steading* (Sardinian *nuraghe*, pre-Indo-European): a truncated cone of cyclopean drystone, corbel-vaulted inside,
   on the crest's spurs, guarding the iron works and the passes; the oldest are ruins the houses quarry.
-- *The sanctuary* at the seat: an **ox-hide-shaped altar** (Tartessian Cancho Roano) on a stepped base, an Etruscan-style temple
+- *The town*: stone houses packed along terraced lanes up the valley side, the sanctuary and council hall on a spur over them,
+  the market square and the drove road's broad street through the lower town, the forge-houses on the stream below, the
+  painted cliffs a few hours' walk above.
+- *The herders' summer huts* (Basque *txabola*): small corbelled or slab-roofed stone huts on the crest's puna, a stone pen and
+  a cheese-store by each, reused by the same houses every summer; on the move, **felt-and-hide tents** (`kits/tents` gets a
+  Hill Talei dress).
+- *The market villages*: a ring of a dozen houses round a fair ground, a stone circle or a stele at its edge, a shrine, a
+  smithy, pens for the fair's flocks.
+- *The sanctuary* in the town: an **ox-hide-shaped altar** (Tartessian Cancho Roano) on a stepped base, an Etruscan-style temple
   with a deep porch, terracotta-coloured painted wood (they have no clay: painted timber and stone), and the market round it.
 - *The forges* (Basque *burdinola*): bloomery furnaces in the wind on the crest; down by the streams the forge-houses with
   water-driven bellows and hammers, charcoal stacks, ore heaps.
@@ -84,29 +105,34 @@ ball game against the house's gable wall, dancing at the tomb feasts.
 
 | Place | 5.1 px | What |
 |---|---|---|
-| **Harrigorri** ("red stone"), the seat | ~1038,1041 | 3,110 m, Dfb: the sanctuary, the ox-hide altar, the council's hall, the market, a few dozen houses |
+| **Harrigorri** ("red stone"), the town | ~1032,1050 | ~7,500: 2,660 m, Dsb, ~500 mm, mean +12 C, a broad warm valley (82% of the ground within 6 km nearly level): the sanctuary, the ox-hide altar, the council's hall, the great autumn fair, the forge-houses; its ~2,500 farm hinterland round it |
 | **Burdinola**, the crest's iron works | ~1038,1024 | 3,620 m on the crest: bloomeries in the wind, the iron's top cell (180/255), a tower-steading over it |
 | **The Ilarra cliffs**, the old necropolis | ~1030,1027 | steep sandstone at ~3,000 m: the painted chamber tombs |
-| **Mendiola**, the mid-upland focus | ~1083,999 | cliffs and houses at ~3,470 m, Dsb: a second necropolis and the road north to the Guari |
-| **House-steadings** | across the upland | ~350 named houses on `core/hamlet` (herding, charcoal, iron) |
-| **Stone circles and stelae** | on the passes | the routes to Talia, Iziz and Guari |
+| **Mendiola**, the summer fair | ~1094,990 | ~300: a high level basin at ~3,350 m, Dfb (92% level): the herders' summer meeting ground at the heart of the crest's pastures, beside the Mendiola cliffs' second necropolis (~1083,999) |
+| **The north gate** market | ~1084,954 | ~300: where the road climbs from Talia onto the upland (~2,500 m); the iron's road down to the Empire and the night road north to the Guari |
+| **The winter fair** | ~1080,1052 | ~300: the lee's broad valley floor at ~2,650 m, BSk: the herders' winter grounds |
+| **Summer huts and winter camps** | crest and lee | the herders' ~5,000 on `core/camp` (seasonal, moving) |
+| **Stone circles and stelae** | on the drove roads | the routes between the fairs, and to Talia, Iziz and the Guari |
 
 ## 6. Things to build
 
 **Items and props**: bloom of iron, iron bars (the tribute's tally), charcoal sacks, ore baskets, the seers' bronze liver-model
 and lightning-staff (*lituus*), warrior stele (a placeable), dried sun-flower door charm, house-name lintel, Tartessian gold
 necklace / pectoral / ox-hide plaque, brooches, mirrors (the stelae's), curled-toe boots, tebenna, tutulus, felt hats, cheese
-wheels and moulds, wool fleeces, txalaparta planks and sticks, lifting-stones, axes and chopping logs, the ball.
+wheels and moulds, wool fleeces, shepherd's crook and sling, sheep bells, milking pails, shearing blades, felt rolls, the tent's
+poles and covers, salt licks, pack saddles for ponies, txalaparta planks and sticks, lifting-stones, axes and chopping logs, the ball.
 
 **Furniture**: the house's long table and benches (the tomb-banquet's couches for feasts), the hearth with its chain and pot,
 the box-bed, the dowry chest, the kneading trough, the forge's bellows, anvil and quench trough, the cheese press, the loom,
-the seers' stool, the altar's offering table.
+the seers' stool, the altar's offering table; the summer hut's stone shelf, cheese racks and sleeping ledge; the fair's pens
+and trading boards.
 
 ## 7. Animations
 
 The forge (bellows, hammering a bloom, quenching), charcoal-burning, ore-carrying, the seers' rite (marking the sixteen houses,
 pointing the lituus at a strike), stone-lifting, log-chopping, the txalaparta, the ball against the wall, the tomb banquet
-(reclining, toasting with milk or honey-water), leading a mule string, herding.
+(reclining, toasting with milk or honey-water), leading a mule string; and the herders' year: driving a flock, the dogs' work, milking, cheese-making, shearing, striking and
+pitching the tent, loading the ponies, the autumn fair's trading and dances.
 
 ## 8. Godot-native build
 
@@ -114,6 +140,6 @@ Built with the Guari, phase by phase (`biomes/ehighlands/PLAN-PLATEAU.md` sectio
 
 ## 9. Open questions for the owner
 
-1. Their own name (*Etxetari*), the seat's and the places' names, the seers' word.
+1. Their own name (*Etxetari*), the town's and the places' names, the seers' word.
 2. Whether a lowland Talei faction in Talia keeps ties (a family, a temple office) or the Talei disown them.
 3. Whether the stone towers are theirs or an older people's that they reuse.
