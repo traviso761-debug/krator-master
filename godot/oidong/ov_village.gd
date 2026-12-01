@@ -36,6 +36,7 @@ const PACK := "res://data/kits/xanadu.glb"
 const PACK_QB := "res://data/kits/qiblai.glb"
 const QIBLAI_SHARE := 2.0 / 3.0
 const KRand := preload("res://tests/rand/krand.gd")
+const Kit := preload("res://oidong/kit/ov_kit.gd")
 const FIELD_SHADER := preload("res://esper/es_field.gdshader")
 const SEED := 20261202
 ## a piece's footprint: width along the lane, depth back from it
@@ -57,6 +58,32 @@ const QB_FOR := {
 	"xa_wayside_shrine": ["qb_shrine", "qb_chorten", "qb_wheel_house"], "xa_temple": ["qb_gate_temple"], "xa_vault_pavilion": ["qb_wheel_house"]}
 ## the yards: no building, outside the mix's count
 const YARDS := ["xa_farm", "xa_corral", "xa_pens", "xa_orchard_plot", "xa_fishponds", "xa_fish_racks", "xa_ghat", "xa_dugout", "xa_apiary"]
+## THE VALLEY'S OWN PIECES by kind (oidong/kit/ov_kit.gd, the Oidong village kit), beside the two kits': `left` and `right`
+## a farmhouse or a cottage more on each row; `own` the rest: [key, the places to try ([along the lane in half lanes, out
+## to its left in metres]; the first that fits), the way it faces, in how many hamlets of ten]. They stand outside the
+## two kits' count (the owner: the kit is "to supplement the other kits")
+const OWN := {
+	"terrace": {"left": ["ov_farmhouse_b"], "right": ["ov_farmhouse_a"], "own": [
+		["ov_kani", [[-1.14, 0.0]], "down", 10], ["ov_mani_wall", [[-1.5, 6.5], [-1.5, -6.5]], "lane", 10], ["ov_darchor", [[1.1, -11.0], [1.1, 11.0]], "lane", 10],
+		["ov_byre", [[0.85, 46.0], [-0.85, -46.0], [0.85, -46.0]], "lane", 10], ["ov_haystack", [[0.25, -41.0], [-0.45, 43.0], [0.6, 60.0]], "lane", 10],
+		["ov_hayrack", [[-0.95, 45.0], [0.95, -45.0]], "lane", 10], ["ov_lhakhang", [[1.36, 24.0], [1.36, -24.0]], "lane", 4]]},
+	"lake": {"left": ["ov_farmhouse_a"], "right": [], "own": [
+		["ov_kani", [[-1.14, 0.0]], "down", 10], ["ov_mani_wall", [[-1.5, 6.5]], "lane", 10], ["ov_darchor", [[1.1, 11.0]], "lane", 10],
+		["ov_haystack", [[0.3, 44.0], [-0.5, 44.0]], "lane", 10], ["ov_hayrack", [[-0.9, 46.0], [0.9, 46.0]], "lane", 10]]},
+	"spring": {"left": ["ov_farmhouse_a"], "right": ["ov_cottage"], "own": [
+		["ov_kani", [[-1.14, 0.0]], "down", 10], ["ov_darchor", [[1.1, -10.0], [1.1, 10.0]], "lane", 10], ["ov_chukhor", [[-1.0, -46.0], [1.1, 16.0], [-1.1, 16.0]], "lane", 10],
+		["ov_byre", [[0.8, 40.0], [0.8, -40.0]], "lane", 10], ["ov_haystack", [[-0.3, 40.0], [0.3, -40.0]], "lane", 10], ["ov_lhakhang", [[1.4, 22.0], [1.4, -22.0]], "lane", 5]]},
+	"foot": {"left": ["ov_farmhouse_b"], "right": ["ov_farmhouse_a"], "own": [
+		["ov_kani", [[-1.14, 0.0]], "down", 10], ["ov_mani_wall", [[-1.5, 6.5], [-1.5, -6.5]], "lane", 10], ["ov_darchor", [[1.1, -11.0], [1.1, 11.0]], "lane", 10],
+		["ov_byre", [[0.9, -42.0], [0.9, 42.0]], "lane", 10], ["ov_haystack", [[0.1, -38.0], [-0.2, 40.0]], "lane", 10], ["ov_hayrack", [[-0.95, 42.0], [0.95, 42.0]], "lane", 10],
+		["ov_chukhor", [[1.2, 18.0], [-1.2, -18.0]], "lane", 5]]},
+	"balcony": {"left": ["ov_farmhouse_a"], "right": ["ov_cottage"], "own": [
+		["ov_kani", [[-1.62, 0.0]], "down", 10], ["ov_mani_wall", [[-2.0, 6.5], [-2.0, -6.5]], "lane", 10], ["ov_darchor", [[0.9, -30.0], [0.9, 30.0], [-0.9, 30.0]], "lane", 10],
+		["ov_haystack", [[-0.3, 34.0], [0.3, -34.0]], "lane", 10]]},
+	"knoll": {"left": ["ov_cottage"], "right": ["ov_cottage"], "own": [
+		["ov_darchor", [[1.15, -9.0], [1.15, 9.0], [-1.15, 9.0]], "lane", 10], ["ov_byre", [[0.9, -34.0], [-0.9, 34.0], [0.9, 34.0]], "lane", 10],
+		["ov_haystack", [[-0.2, -34.0], [0.2, 34.0]], "lane", 10], ["ov_kani", [[-1.2, 0.0]], "down", 5]]},
+}
 ## the Order's buildings, and the families of their surfaces that are trim (the frieze band, the valance, an awning's cloth)
 const ORDER := ["xa_wayside_shrine", "xa_temple", "xa_monastery_white", "xa_vault_pavilion", "qb_shrine", "qb_chorten", "qb_wheel_house", "qb_gate_temple"]
 const TRIM_FAMS := ["xPenbey", "xValance", "tarp", "cloth"]
@@ -69,13 +96,13 @@ const KINDS := {
 	"lake": {"left": ["xa_poor_a", "xa_mid_b", "xa_poor_c", "xa_teahouse", "xa_poor_b"], "right": ["xa_boatshed", "xa_net_loft", "xa_fish_racks"],
 		"works": [["xa_wayside_shrine", 1.2, 0.0, "down"], ["xa_fishponds", -0.6, 62.0, "lane"]], "fields": 3, "steep": 1.8, "shore": true},
 	"spring": {"left": ["xa_poor_a", "xa_mid_a", "xa_poor_c"], "right": ["xa_poor_b", "xa_dairy", "xa_granary"],
-		"works": [["xa_wayside_shrine", 1.3, 0.0, "down"], ["xa_watermill", -1.25, -30.0, "lane"], ["xa_orchard_plot", 0.2, 52.0, "lane"]], "fields": 4, "steep": 2.2},
+		"works": [["xa_wayside_shrine", 1.3, 0.0, "down"], ["xa_watermill", -1.25, -30.0, "lane"], ["xa_orchard_plot", 0.2, 52.0, "lane"]], "fields": 5, "steep": 2.2, "terraced": true},
 	"foot": {"left": ["xa_farmhouse", "xa_poor_b", "xa_poor_c", "xa_apiary"], "right": ["xa_mid_a", "xa_poor_a", "xa_pens"],
-		"works": [["xa_wayside_shrine", 1.25, 0.0, "down"], ["xa_windmill", 0.5, 58.0, "lane"], ["xa_corral", -0.5, -46.0, "lane"], ["xa_orchard_plot", -0.6, 54.0, "lane"]], "fields": 5, "steep": 2.2},
+		"works": [["xa_wayside_shrine", 1.25, 0.0, "down"], ["xa_windmill", 0.5, 58.0, "lane"], ["xa_corral", -0.5, -46.0, "lane"], ["xa_orchard_plot", -0.6, 54.0, "lane"]], "fields": 6, "steep": 2.2, "terraced": true},
 	"balcony": {"left": ["xa_poor_a", "xa_mid_c", "xa_poor_c"], "right": ["xa_mid_a", "xa_poor_b"],
-		"works": [["xa_temple", 1.55, 0.0, "down"], ["xa_vault_pavilion", -1.25, 0.0, "up"]], "fields": 0, "steep": 2.6},
+		"works": [["xa_temple", 1.55, 0.0, "down"], ["xa_vault_pavilion", -1.25, 0.0, "up"]], "fields": 4, "steep": 2.6, "terraced": true},
 	"knoll": {"left": ["xa_poor_c", "xa_poor_a"], "right": ["xa_poor_b", "xa_pens"],
-		"works": [["xa_corral", 0.0, 44.0, "lane"], ["xa_wayside_shrine", 1.35, 0.0, "down"]], "fields": 0, "steep": 2.6},
+		"works": [["xa_corral", 0.0, 44.0, "lane"], ["xa_wayside_shrine", 1.35, 0.0, "down"]], "fields": 3, "steep": 2.6, "terraced": true},
 }
 const EXTRAS := ["xa_poor_a", "xa_mid_b", "xa_smithy", "xa_poor_c", "xa_workshop", "xa_mid_a"]
 const LANE_HALF := 4.5        # the lane's half width, to the houses' fronts
@@ -88,11 +115,20 @@ static func pack_present() -> bool:
 
 
 static func kit_of(key: String) -> String:
-	return KIT_QB if key.begins_with("qb_") else KIT
+	return KIT_QB if key.begins_with("qb_") else (Kit.KIT if key.begins_with("ov_") else KIT)
 
 
+## a building of the two kits (their mix's count): not a yard, and not one of the valley's own pieces
 static func is_building(key: String) -> bool:
-	return not YARDS.has(key)
+	return not YARDS.has(key) and not key.begins_with("ov_")
+
+
+## a piece's footprint: [width along the lane, depth back from it]
+static func size_of(key: String) -> Array:
+	if SIZE.has(key):
+		return SIZE[key]
+	var D: Dictionary = Kit.DEFS[key]
+	return [float(D["w"]), float(D["d"])]
 
 
 ## THE MIX: of a hamlet's buildings (its rows' and its works', the yards apart), two in three become the Qiblai kit's.
@@ -180,6 +216,10 @@ static func plan(H: Dictionary, height_fn: Callable, wet_fn: Callable, lake_fn: 
 			left_keys.append(extra)
 		else:
 			right_keys.append(extra)
+	var O: Dictionary = OWN.get(kind, {})
+	for ok_v: Variant in (O.get("left", []) as Array):
+		left_keys.append("ov_farmhouse_c" if str(ok_v) == "ov_farmhouse_b" and _unit(id, 51) < 0.3 else str(ok_v))
+	right_keys.append_array(O.get("right", []) as Array)
 	left_keys = _shuffled(left_keys, id, 10)
 	right_keys = _shuffled(right_keys, id, 40)
 	var work_keys: Array = []
@@ -197,7 +237,7 @@ static func plan(H: Dictionary, height_fn: Callable, wet_fn: Callable, lake_fn: 
 		for q in range((rows[r][0] as Array).size()):
 			var g := 5.0 + 6.0 * _unit(id, 70 + r * 20 + q)
 			(gaps[r] as Array).append(g)
-			lens[r] = float(lens[r]) + float((SIZE[str((rows[r][0] as Array)[q])] as Array)[0]) + g
+			lens[r] = float(lens[r]) + float(size_of(str((rows[r][0] as Array)[q]))[0]) + g
 	var half: float = maxf(float(lens[0]), float(lens[1])) * 0.5
 	var k := 0
 	for r in range(2):
@@ -205,8 +245,8 @@ static func plan(H: Dictionary, height_fn: Callable, wet_fn: Callable, lake_fn: 
 		var s: float = -float(lens[r]) * 0.5
 		for q in range((rows[r][0] as Array).size()):
 			var key := str((rows[r][0] as Array)[q])
-			var w := float((SIZE[key] as Array)[0])
-			var d := float((SIZE[key] as Array)[1])
+			var w := float(size_of(key)[0])
+			var d := float(size_of(key)[1])
 			var c: Vector2 = centre + u * (s + w * 0.5) + n * (side * (LANE_HALF + d * 0.5))
 			s += w + float((gaps[r] as Array)[q])
 			var front := -n * side
@@ -217,8 +257,8 @@ static func plan(H: Dictionary, height_fn: Callable, wet_fn: Callable, lake_fn: 
 	for wi in range((K["works"] as Array).size()):
 		var e: Array = (K["works"] as Array)[wi]
 		var key := str(work_keys[wi])
-		var w := float((SIZE[key] as Array)[0])
-		var d := float((SIZE[key] as Array)[1])
+		var w := float(size_of(key)[0])
+		var d := float(size_of(key)[1])
 		var along := float(e[1])
 		var c := centre + u * (along * half + signf(along) * (d * 0.5 if absf(float(e[2])) < 1.0 else 0.0)) + n * float(e[2])
 		var face := str(e[3])
@@ -228,6 +268,26 @@ static func plan(H: Dictionary, height_fn: Callable, wet_fn: Callable, lake_fn: 
 		if _try(lots, boxes, id, k, key, c, atan2(front.x, front.y), w, d, steep, height_fn, wet_fn, lake_fn):
 			k += 1
 		else:
+			left_out += 1
+	# THE VALLEY'S OWN PIECES (OWN): each at the first of its places that fits
+	for o_v: Variant in (O.get("own", []) as Array):
+		var o: Array = o_v
+		var key := str(o[0])
+		if _unit(id, 400 + (key.hash() & 0xFF)) * 10.0 >= float(o[3]):
+			continue
+		var w := float(size_of(key)[0])
+		var d := float(size_of(key)[1])
+		var placed := false
+		for cand_v: Variant in (o[1] as Array):
+			var along := float((cand_v as Array)[0])
+			var outm := float((cand_v as Array)[1])
+			var c := centre + u * (along * half + signf(along) * (d * 0.5 if absf(outm) < 1.0 else 0.0)) + n * outm
+			var front := -n * signf(outm) if str(o[2]) == "lane" and absf(outm) >= 1.0 else -u * signf(along)
+			if _try(lots, boxes, id, k, key, c, atan2(front.x, front.y), w, d, steep, height_fn, wet_fn, lake_fn):
+				k += 1
+				placed = true
+				break
+		if not placed:
 			left_out += 1
 	# THE SHORE of a lake hamlet: the ghat at the water's edge and three dugouts on the water
 	if bool(K.get("shore", false)):
@@ -259,10 +319,12 @@ static func plan(H: Dictionary, height_fn: Callable, wet_fn: Callable, lake_fn: 
 				break
 			var c := centre + n * (side * out) + u * (float(col) * (PLOT.x + BAULK))
 			var ft := _footing(height_fn, c, u, n, PLOT.x * 0.5, PLOT.y * 0.5)
-			if ft.y - ft.x > 3.2 or float(wet_fn.call(c.x, c.y)) > 0.8 or not (lake_fn.call(c.x, c.y) as Dictionary).is_empty() or inside(boxes, c.x, c.y):
+			# a hill hamlet's plots may fall up to 10 m: they are cut into TERRACES (build_fields); the floor's lie as the ground does
+			var fall := ft.y - ft.x
+			if fall > (10.0 if bool(K.get("terraced", false)) else 3.2) or float(wet_fn.call(c.x, c.y)) > 0.8 or not (lake_fn.call(c.x, c.y) as Dictionary).is_empty() or inside(boxes, c.x, c.y):
 				continue
 			# local x along u: Basis(UP, ry) turns +x to (cos ry, -sin ry) on the ground
-			plots.append([c.x, c.y, atan2(-u.y, u.x), PLOT.x, PLOT.y, [2, 1, 2, 0, 1][int(_unit(id, 200 + plots.size()) * 5.0) % 5]])
+			plots.append([c.x, c.y, atan2(-u.y, u.x), PLOT.x, PLOT.y, [2, 1, 2, 0, 1][int(_unit(id, 200 + plots.size()) * 5.0) % 5], 1 if fall > 1.6 else 0])
 		rank += 1
 	# THE LANE itself: trodden earth between the rows (a strip on the plots' mesh: bare soil and weeds), the sward kept off it
 	plots.append([centre.x, centre.y, atan2(-u.y, u.x), 2.0 * half + 14.0, 2.0 * LANE_HALF - 1.5, 0])
@@ -351,17 +413,34 @@ static func plot_boxes(plots: Array) -> Array:
 ## their own relief). The node's meta "order_trim" counts the batches so drawn, each of which carries meta "saffron".
 ## null with no pack
 static func build(parent: Node3D, lots: Array) -> Node3D:
-	if not pack_present() or lots.is_empty():
+	if lots.is_empty():
 		return null
+	# the valley's own pieces are drawn by their kit, with or without the packs (oidong/kit/ov_kit.gd)
+	var own: Array = []
+	var packed: Array = []
+	for L_v: Variant in lots:
+		(own if str((L_v as Dictionary)["kit"]) == Kit.KIT else packed).append(L_v)
+	if not pack_present() or packed.is_empty():
+		var bare := Node3D.new()
+		bare.name = "Hamlets"
+		parent.add_child(bare)
+		bare.set_meta("packs", false)
+		bare.set_meta("lots", lots.size())
+		bare.set_meta("missing", [KIT, KIT_QB])
+		bare.set_meta("order_trim", 0)
+		Kit.build(bare, own)
+		return bare
 	var city := KratorMultikitCity.new("res://data/kits", KIT)
 	city.enable_lighting = false                    # a day scene: no lamp rig for a hundred houses
 	var want := {}
-	for L_v: Variant in lots:
+	for L_v: Variant in packed:
 		want["%s:%s#0" % [str((L_v as Dictionary)["kit"]), str((L_v as Dictionary)["key"])]] = true
 	city.only_protos = want
-	var node := city.build_plan({"lots": lots})
+	var node := city.build_plan({"lots": packed})
 	node.name = "Hamlets"
 	parent.add_child(node)
+	node.set_meta("packs", true)
+	Kit.build(node, own)
 	var trimmed := 0
 	var made := {}
 	var bld := node.get_node_or_null("Buildings")
@@ -406,7 +485,11 @@ static func saffron_of(m0: Material) -> Material:
 
 
 ## the fields of every hamlet as one mesh on the ground (4 m quads, a hand over it), on Esper's plot shader: UV metres
-## along the plot's width and depth (its rows), CUSTOM0.x the crop (0 fallow, 1 fodder, 2 grain)
+## along the plot's width and depth (its rows), CUSTOM0.x the crop (0 fallow, 1 fodder, 2 grain).
+## A plot marked terraced (its seventh number 1: on ground that falls over 1.6 m) is cut into TERRACES: level steps
+## across the fall, about 1.1 m apart, each a strip of the field level with the highest ground under it, standing on
+## dry-stone risers that go down into the ground on every side (the kit's "rubble", in one mesh, the node "Terraces" under the fields). The fields' meta
+## "terraced" counts those plots, "steps" their steps
 static func build_fields(parent: Node3D, plots: Array, height_fn: Callable) -> MeshInstance3D:
 	if plots.is_empty():
 		return null
@@ -415,6 +498,9 @@ static func build_fields(parent: Node3D, plots: Array, height_fn: Callable) -> M
 	var UV := PackedVector2Array()
 	var CU := PackedFloat32Array()
 	var I := PackedInt32Array()
+	var walls := {}
+	var terraced := 0
+	var steps := 0
 	for p_v: Variant in plots:
 		var p: Array = p_v
 		var ry := float(p[2])
@@ -422,6 +508,50 @@ static func build_fields(parent: Node3D, plots: Array, height_fn: Callable) -> M
 		var uz := Vector2(sin(ry), cos(ry))
 		var w := float(p[3])
 		var d := float(p[4])
+		if p.size() > 6 and int(p[6]) == 1:
+			terraced += 1
+			var c0 := Vector2(float(p[0]), float(p[1]))
+			var fx := float(height_fn.call(c0.x + ux.x * w * 0.4, c0.y + ux.y * w * 0.4)) - float(height_fn.call(c0.x - ux.x * w * 0.4, c0.y - ux.y * w * 0.4))
+			var fz := float(height_fn.call(c0.x + uz.x * d * 0.4, c0.y + uz.y * d * 0.4)) - float(height_fn.call(c0.x - uz.x * d * 0.4, c0.y - uz.y * d * 0.4))
+			var along_x := absf(fx) > absf(fz)            # the ground falls along the plot's width: the steps are cut across it
+			var span := w if along_x else d
+			var ns := clampi(int(maxf(absf(fx), absf(fz)) * 1.25 / 1.1) + 1, 2, 9)
+			for s in range(ns):
+				var t0 := -span * 0.5 + span * float(s) / float(ns)
+				var t1 := t0 + span / float(ns)
+				var a0 := t0 if along_x else -w * 0.5
+				var a1 := t1 if along_x else w * 0.5
+				var b0 := -d * 0.5 if along_x else t0
+				var b1 := d * 0.5 if along_x else t1
+				# a step is FILL: level with the highest ground under it, so no part of it lies under the ground (a step at the
+				# mean height was half buried: the ground showed through it in wedges); its risers stand on its low sides
+				var lvl := -INF
+				var low := INF
+				for i in range(5):
+					for j in range(5):
+						var q := c0 + ux * lerpf(a0, a1, float(i) / 4.0) + uz * lerpf(b0, b1, float(j) / 4.0)
+						var gh := float(height_fn.call(q.x, q.y))
+						lvl = maxf(lvl, gh)
+						low = minf(low, gh)
+				var top := lvl + 0.06
+				var bot := low - 0.5
+				var T: Array = []
+				var B: Array = []
+				var base := V.size()
+				for e: Array in [[a0, b0], [a1, b0], [a1, b1], [a0, b1]]:
+					var q := c0 + ux * float(e[0]) + uz * float(e[1])
+					T.append(Vector3(q.x, top, q.y))
+					B.append(Vector3(q.x, bot, q.y))
+					V.append(Vector3(q.x, top, q.y))
+					N.append(Vector3.UP)
+					UV.append(Vector2(float(e[0]) + w * 0.5, float(e[1]) + d * 0.5))
+					CU.append_array([float(p[5]), 0.0, 0.0, 0.0])
+				I.append_array([base, base + 1, base + 3, base + 1, base + 2, base + 3])
+				var mid := ((T[0] as Vector3) + (T[2] as Vector3) + (B[0] as Vector3) + (B[2] as Vector3)) * 0.25
+				for e in range(4):
+					Kit.face(walls, "rubble", [T[e], T[(e + 1) % 4], B[(e + 1) % 4], B[e]], mid)
+				steps += 1
+			continue
 		var nu := maxi(2, int(ceil(w / 4.0)))
 		var nv := maxi(2, int(ceil(d / 4.0)))
 		var base := V.size()
@@ -466,5 +596,12 @@ static func build_fields(parent: Node3D, plots: Array, height_fn: Callable) -> M
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.set_meta("plots", plots.size())
+	mi.set_meta("terraced", terraced)
+	mi.set_meta("steps", steps)
 	parent.add_child(mi)
+	if not walls.is_empty():
+		var wm := MeshInstance3D.new()
+		wm.name = "Terraces"
+		wm.mesh = Kit.mesh_of(walls)
+		mi.add_child(wm)
 	return mi

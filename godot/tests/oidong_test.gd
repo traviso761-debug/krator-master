@@ -18,6 +18,7 @@ var frame := 0
 var fails := 0
 var passes := 0
 var _t0 := 0
+var _t_sward := 0
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -56,6 +57,7 @@ func _next_station() -> void:
 	si += 1
 	frame = 0
 	_t0 = Time.get_ticks_msec()
+	_t_sward = 0
 	if si >= STATIONS.size():
 		print("oidong_test: %d passed, %d failed" % [passes, fails])
 		quit(1 if fails > 0 else 0)
@@ -90,11 +92,15 @@ func _physics_process(_dt: float) -> bool:
 		var gy: float = scene.call("height_at", w.global_position.x, w.global_position.z)
 		ok("%s: the walker stands on the seat's ground" % STATIONS[si], absf(w.global_position.y - gy) < 0.6, "walker %.2f, ground %.2f" % [w.global_position.y, gy])
 	elif frame >= 70:
-		# the sward uploads over its first frames (its rings are built on workers): polled for up to two minutes of wall
-		# clock (headless frames pass in microseconds: a count of them is no measure on a busy machine)
+		# the sward uploads over its first frames (its rings are built on workers): polled for up to four minutes of wall
+		# clock from the scene's seventieth frame (headless frames pass in microseconds: a count of them is no measure on
+		# a busy machine; and the clock starts once the scene is up: a station that loads two kit packs on a machine short
+		# of memory can take the old two minutes from the station's start to load)
+		if _t_sward == 0:
+			_t_sward = Time.get_ticks_msec()
 		var gr: Node = scene.get("grass")
 		var gc: Dictionary = gr.get("last_counts") if gr != null else {}
-		if int(gc.get("near", 0)) + int(gc.get("mid", 0)) <= 1000 and Time.get_ticks_msec() - _t0 < 120000:
+		if int(gc.get("near", 0)) + int(gc.get("mid", 0)) <= 1000 and Time.get_ticks_msec() - _t_sward < 240000:
 			return false
 		ok("%s: the meadow's sward round the eye (krator/biome_testbed_grass.gd, valley lush: %s)" % [STATIONS[si], str(gc)],
 			gr != null and int(gc.get("near", 0)) + int(gc.get("mid", 0)) > 1000)
@@ -366,6 +372,7 @@ func _check_hamlets() -> void:
 	var share := float(qb) / float(maxi(1, buildings))
 	ok("longsong: two buildings in three are the Qiblai kit's (%d of %d, %.0f %%)" % [qb, buildings, share * 100.0], _two_thirds(share))
 	ok("longsong: every hamlet is a mix of the two kits", lopsided.is_empty(), ", ".join(lopsided))
+	_check_kit(hs)
 	ok("longsong: a valley drawn from one kit would fail that check", not _two_thirds(0.0) and not _two_thirds(1.0))
 	ok("longsong: no two hamlets are laid out alike (%d layouts for %d hamlets)" % [layouts.size(), hs.size()], layouts.size() == hs.size())
 	ok("longsong: a lake hamlet's dugouts float (%d on the water)" % afloat, afloat >= 2 and afloat_bad == 0, "%d not on water" % afloat_bad)
@@ -412,6 +419,60 @@ func _check_hamlets() -> void:
 		ok("longsong: no house or works carries the Order's trim", stray == 0, "%d" % stray)
 	else:
 		ok("longsong: no kit packs in this checkout (godot/data/kits/qiblai.glb, xanadu.glb): the hamlets are planned, not drawn", drawn == 0)
+
+
+## THE OIDONG VILLAGE KIT (oidong/kit/ov_kit.gd): every piece whole (no face wound against its normal, its foot in the
+## ground, every material a library set that loads), the Order's pieces saffron and no other, its pieces in every hamlet
+## beside the two kits', drawn with or without the packs; and the hill hamlets' fields cut into terraces
+func _check_kit(hs: Array) -> void:
+	var K = load("res://oidong/kit/ov_kit.gd")
+	var bad: Array = []
+	var tris := 0
+	for key: String in K.DEFS.keys():
+		var e: Dictionary = K.extent(key)
+		tris += int(e["tris"])
+		var saffron := (e["materials"] as Array).has("saffron")
+		if K.inverted(key) != 0 or (e["lo"] as Vector3).y > -0.15 or int(e["tris"]) < 100 or saffron != bool((K.DEFS[key] as Dictionary)["order"]):
+			bad.append(key)
+		var lo: Vector3 = e["lo"]
+		var hi: Vector3 = e["hi"]
+		var D: Dictionary = K.DEFS[key]
+		if hi.x - lo.x > float(D["w"]) + 0.6 or hi.z - lo.z > float(D["d"]) + 0.6:
+			bad.append(key + " (past its lot)")
+	ok("the kit: %d pieces, %d triangles, each whole, on its footing and inside its lot; the Order's alone carry saffron" % [K.DEFS.size(), tris], bad.is_empty() and K.DEFS.size() >= 12, ", ".join(bad))
+	var g := {}
+	K.face(g, "rubble", [Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 1, 0)], Vector3(0.3, 0.3, -1.0))
+	var S = g["rubble"]
+	var flipped := {"rubble": S}
+	var was: int = K.inverted_in(g)
+	S.i = PackedInt32Array([S.i[0], S.i[2], S.i[1]])
+	ok("the kit: a face wound the wrong way would be caught", was == 0 and K.inverted_in(flipped) == 1)
+	var dead: Array = []
+	for name: String in K.MATS.keys():
+		var m: ShaderMaterial = K.material(name)
+		if m.get_shader_parameter("albedo_tex") == null or m.get_shader_parameter("normal_tex") == null or m.get_shader_parameter("rough_tex") == null:
+			dead.append(name)
+	ok("the kit: every material is a library set (albedo, normal, roughness): %d" % K.MATS.size(), dead.is_empty(), ", ".join(dead))
+	var thin: Array = []
+	var n := 0
+	var kinds := {}
+	for P_v: Variant in hs:
+		var c := 0
+		for L_v: Variant in ((P_v as Dictionary)["lots"] as Array):
+			if str((L_v as Dictionary)["kit"]) == "oidong":
+				c += 1
+				kinds[(L_v as Dictionary)["key"]] = true
+		n += c
+		if c < 3:
+			thin.append("%s (%d)" % [str((P_v as Dictionary)["name"]), c])
+	ok("longsong: the valley's own kit stands in every hamlet (%d pieces of %d kinds)" % [n, kinds.size()], thin.is_empty() and kinds.size() >= 9, ", ".join(thin))
+	var node: Node3D = scene.get_meta("hamlets_node") if scene.has_meta("hamlets_node") else null
+	var kn := node.get_node_or_null("OidongKit") if node != null else null
+	ok("longsong: the kit's pieces are drawn (with or without the kit packs), one batch a kind, a body of solids under them",
+		kn != null and int(kn.get_meta("pieces", 0)) == n and kn.get_child_count() == kinds.size() + 1 and kn.get_node("Solids").get_child_count() > 15)
+	var f: Node = scene.get("fields")
+	ok("longsong: the hill hamlets' fields are cut into terraces (%d plots, %d steps on dry-stone risers)" % [int(f.get_meta("terraced", 0)), int(f.get_meta("steps", 0))],
+		f != null and int(f.get_meta("terraced", 0)) >= 4 and int(f.get_meta("steps", 0)) >= 2 * int(f.get_meta("terraced", 0)) and f.get_node_or_null("Terraces") != null)
 
 
 func _two_thirds(share: float) -> bool:

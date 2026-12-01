@@ -15,6 +15,7 @@ uniform float normal_k = 1.0;
 uniform float rough_bias = 0.0;
 uniform float soot_top = 0.0;         // >0: blacken toward the top of the mesh (the fired range): metres over model y = 0
 uniform float soot_h = 1.0;
+uniform float metallic_k = 0.0;       // >0: a metal (gilt, copper): opt-in, the Oidong kit's finials and prayer wheels
 
 varying vec3 v_w;
 varying vec3 v_n;
@@ -54,5 +55,6 @@ void fragment() {
 	}
 	ALBEDO = a;
 	ROUGHNESS = clamp(r + rough_bias, 0.05, 1.0);
+	METALLIC = metallic_k;
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 }

@@ -297,9 +297,12 @@ func _setup_hamlets() -> void:
 	if not hamlets.is_empty():
 		var node: Node3D = ValleyVillage.build(town_root, lots)
 		if node != null:
-			drawn = hamlets.size()
+			drawn = hamlets.size() if bool(node.get_meta("packs", false)) else 0
 			set_meta("hamlets_node", node)
+			var kn := node.get_node_or_null("OidongKit")
+			metrics["kit_pieces"] = int(kn.get_meta("pieces", 0)) if kn != null else 0
 		fields = ValleyVillage.build_fields(town_root, plots, Callable(self, "height_at"))
+		metrics["terraced_plots"] = int(fields.get_meta("terraced", 0)) if fields != null else 0
 	metrics["hamlets"] = hamlets.size()
 	metrics["hamlets_drawn"] = drawn
 	metrics["hamlet_lots"] = lots.size()
@@ -514,7 +517,7 @@ func site_pois() -> Array:
 		for L_v: Variant in ((P_v as Dictionary)["lots"] as Array):
 			var L: Dictionary = L_v
 			var key := str(L["key"])
-			if not ValleyVillage.ORDER.has(key) or shown.has(key) or shown.size() >= 4:
+			if not ValleyVillage.ORDER.has(key) or shown.has(key) or shown.size() >= 2:
 				continue
 			shown[key] = true
 			var ry := float(L["ry"])
@@ -523,6 +526,46 @@ func site_pois() -> Array:
 			var ep := Vector2(float(L["x"]), float(L["z"])) + front * reach + Vector2(front.y, -front.x) * reach * 0.35
 			out.append({"label": "The Order's trim (%s at %s)" % [key, str((P_v as Dictionary)["name"])], "eye": Vector3(ep.x, maxf(float(y.call(ep.x, ep.y)), float(L["y"])) + 3.0 + reach * 0.12, ep.y),
 				"target": Vector3(float(L["x"]), float(L["y"]) + 2.0 + float(L["w"]) * 0.22, float(L["z"]))})
+	# THE VALLEY'S OWN KIT (oidong/kit/ov_kit.gd): one of each of its larger pieces, where it stands; and a terraced field
+	var kit_seen := {}
+	for P_v: Variant in by_near:
+		for L_v: Variant in ((P_v as Dictionary)["lots"] as Array):
+			var L: Dictionary = L_v
+			var key := str(L["key"])
+			if not key.begins_with("ov_") or kit_seen.has(key) or key in ["ov_haystack", "ov_hayrack", "ov_darchor", "ov_farmhouse_a"]:
+				continue
+			kit_seen[key] = true
+			var ry := float(L["ry"])
+			var front := Vector2(sin(ry), cos(ry))
+			var reach := float(L["d"]) * 0.5 + maxf(9.0, float(L["w"]) * 0.8)
+			var ep := Vector2(float(L["x"]), float(L["z"])) + front * reach + Vector2(front.y, -front.x) * reach * 0.5
+			# the eye stands clear of every other building of the hamlet (the first of four quarters that does)
+			for q: Vector2 in [Vector2(1.0, 0.5), Vector2(1.0, -0.5), Vector2(0.4, 1.0), Vector2(0.4, -1.0)]:
+				var cand := Vector2(float(L["x"]), float(L["z"])) + front * reach * q.x + Vector2(front.y, -front.x) * reach * q.y
+				var clear := true
+				for b_v: Variant in ((P_v as Dictionary)["boxes"] as Array):
+					var bx: Array = b_v
+					if Vector2(float(bx[0]), float(bx[1])).distance_to(cand) < maxf(float(bx[3]), float(bx[4])) + 5.0 and Vector2(float(bx[0]), float(bx[1])).distance_to(Vector2(float(L["x"]), float(L["z"]))) > 1.0:
+						clear = false
+						break
+				if clear:
+					ep = cand
+					break
+			out.append({"label": "The kit (%s at %s)" % [key, str((P_v as Dictionary)["name"])], "eye": Vector3(ep.x, maxf(float(y.call(ep.x, ep.y)), float(L["y"])) + 3.2 + reach * 0.14, ep.y),
+				"target": Vector3(float(L["x"]), float(L["y"]) + 1.5 + float(L["w"]) * 0.2, float(L["z"]))})
+	for P_v: Variant in by_near:
+		var tp: Array = []
+		for p_v: Variant in ((P_v as Dictionary)["plots"] as Array):
+			if (p_v as Array).size() > 6 and int((p_v as Array)[6]) == 1:
+				tp = p_v
+				break
+		if not tp.is_empty():
+			var tc := Vector2(float(tp[0]), float(tp[1]))
+			var hc2: Vector2 = (P_v as Dictionary)["centre"]
+			var away := (tc - hc2).normalized()
+			var e2 := tc + away * 70.0 + Vector2(-away.y, away.x) * 40.0
+			out.append({"label": "Terraced fields at %s" % str((P_v as Dictionary)["name"]), "eye": Vector3(e2.x, float(y.call(e2.x, e2.y)) + 22.0, e2.y), "target": Vector3(tc.x, float(y.call(tc.x, tc.y)), tc.y)})
+			break
 	if hamlets.size() > 3:
 		out.append({"label": "The villages round the seat from above", "eye": Vector3(600.0, y0 + 1500.0, 2600.0), "target": Vector3(-300.0, y0, -900.0)})
 	var rv := river_near()
