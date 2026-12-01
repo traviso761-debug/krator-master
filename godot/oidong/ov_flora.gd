@@ -33,6 +33,7 @@ var scene: Node3D = null
 var ground: RefCounted = null
 var cam: Camera3D = null
 var floor_m := 2085.0
+var kit := "oidong"       # ground.json's kit: "highrift" is the High Rift's treeless steppe
 var snow_m := 4244.0
 var protos := {}          # pkey -> {H, crown_r, parts}
 var by_species := {}      # species -> {"hero": [pkey...], "mid": [pkey...]} (trees), or {"ug": [pkey...]}
@@ -50,6 +51,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	cam = p_cam
 	var m: Dictionary = ground.get("meta")
 	floor_m = float(m.get("floor_m", floor_m))
+	kit = str(m.get("kit", "oidong"))
 	snow_m = float((m.get("climate", {}) as Dictionary).get("snowline_permanent_m", snow_m))
 	if not _load_lib():
 		return false
@@ -151,6 +153,11 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var wet := float(ground.call("wet_at", x, z))
 	if wet > 0.985 or Vector2(x, z).length() < GLADE_R:
 		return ""       # the river's own channel (the bake's wet field is 1 across it), and the seat's glade
+	if kit == "highrift":
+		# THE HIGH RIFT grows no trees (biomes/highrift): a cloud pine or a bell-pod willow by the water, one cell in thirty
+		if wet > 0.5 and sl < 0.2 and u < 0.035:
+			return "cloudpine" if u2 < 0.6 else "bellpod"
+		return ""
 	var c: Vector3 = ground.call("clim_at", x, z)
 	if c.x >= 0.0 and c.x < 420.0:
 		return ""       # bare rock (the Cataract's ledge and cauldron: the bake's rain says so)
@@ -232,6 +239,16 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 		return "oid_boulder" if u > 0.992 else ""
 	var temp := c.y if c.x >= 0.0 else 11.0 - 0.0065 * (y - floor_m)
 	var patch := Smp.vnoise2(x / 38.0, z / 38.0, 21)
+	if kit == "highrift":
+		# the High Rift's floor: tussock and steam heath in drifts, opal cane and sinter by the water, cushions on the cold
+		# and the rock, the standing stones
+		if wet > 0.42:
+			return "hr_warm" if u < 0.30 else ("hr_tussock" if u < 0.42 else "")
+		if temp < 2.5 or sl > 0.35:
+			return "oid_alp" if u < 0.16 else ("oid_boulder" if u > 0.975 else "")
+		if u < 0.26 + 0.22 * smoothstep(0.35, 0.65, patch):
+			return "hr_tussock" if u2 < 0.62 else "hr_heath"
+		return "oid_stones" if u2 > 0.997 else ("oid_boulder" if u > 0.985 else "")
 	if wet > 0.42:
 		return "oid_bamboo" if u < 0.20 else ""
 	if temp < 2.5:

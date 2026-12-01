@@ -1,13 +1,13 @@
 extends SceneTree
 ## The Oidong Valley's headless test (godot/oidong.gd; Guari's harness shape, godot/tests/guari_test.gd):
 ##   & <godot> --headless --path godot --script res://tests/oidong_test.gd
-## Both stations in turn (longsong, cataract): the data, the scene, the ground (its three rings on the valley's eroded land, the
+## Each station in turn (longsong, cataract, and mirror in the High Rift): the data, the scene, the ground (its three rings on the valley's eroded land, the
 ## valley's far land at 500 m, the valley's texture set, the climate pass and the snow line), the walls standing over the seat,
 ## the river falling all the way and its water, the lakes, the plants by their belts (none in the river, none on a face, the
 ## lotus alone in water; each with a negative), the meadow's sward, the Cataract's table, cauldron, pool and curtain, no text
 ## in the world, and the real walker on the seat. Every check prints PASS or FAIL; any FAIL exits 1.
 
-const STATIONS := ["longsong", "cataract"]
+const STATIONS := ["longsong", "cataract", "mirror"]
 const SHARED := ["res://data/oidong-valley/region/height.f32", "res://data/oidong-valley/region/meta.json",
 	"res://data/ground_layers/oidong/layers.json", "res://oidong.tscn", "res://data/world-oidong-highrift/flora/protos.json"]
 const RING_FILES := ["ground.json", "near.bin", "mid.bin", "wide.bin", "near_wet.bin", "mid_wet.bin", "near_clim.bin", "mid_clim.bin", "wide_clim.bin"]
@@ -132,8 +132,12 @@ func _check_ground() -> void:
 		for off: float in [-0.5, -0.25, 0.0, 0.25, 0.5]:
 			top_n = maxf(top_n, rad_to_deg(atan2(float(scene.call("height_at", r * off, -r)) - y0, r)))
 			top_s = maxf(top_s, rad_to_deg(atan2(float(scene.call("height_at", r * off, r)) - y0, r)))
-	ok("%s: the valley is walled: the land stands over 5 degrees above the seat's horizon both ways" % s, top_n > 5.0 and top_s > 5.0,
-		"north %.1f, south %.1f; the bake %s" % [top_n, top_s, str(wd)])
+	if s == "mirror":
+		ok("mirror: the High Rift lies under the Ricochet's wall: over 5 degrees above the seat's horizon to the north (its far side is 60 km off)", top_n > 5.0,
+			"north %.1f, south %.1f; the bake %s" % [top_n, top_s, str(wd)])
+	else:
+		ok("%s: the valley is walled: the land stands over 5 degrees above the seat's horizon both ways" % s, top_n > 5.0 and top_s > 5.0,
+			"north %.1f, south %.1f; the bake %s" % [top_n, top_s, str(wd)])
 	ok("%s: a wall-less ground would fail that check (the floor alone stands %.2f degrees)" % [s, rad_to_deg(atan2(float(m["floor_m"]) + 120.0 - y0, 20000.0))],
 		rad_to_deg(atan2(float(m["floor_m"]) + 120.0 - y0, 20000.0)) < 5.0)
 	# the climate pass and the meadow
@@ -141,10 +145,13 @@ func _check_ground() -> void:
 	var clim: Dictionary = m["climate"]
 	ok("%s: the climate pass is on, the snow line the permanent one, the meadow's greens in the cover" % s,
 		float(mat.get_shader_parameter("climate_on")) > 0.5 and is_equal_approx(float(mat.get_shader_parameter("snow_line")), float(clim["snowline_permanent_m"]))
-		and (mat.get_shader_parameter("puna_gold") as Vector3).y > (mat.get_shader_parameter("puna_gold") as Vector3).x * 1.5,
+		and ((mat.get_shader_parameter("puna_gold") as Vector3).y > (mat.get_shader_parameter("puna_gold") as Vector3).x * 1.5) == (s != "mirror"),
 		"snow %d m" % int(float(clim["snowline_permanent_m"])))
 	var c0: Vector3 = g.call("clim_at", 0.0, 0.0)
-	ok("%s: the seat's climate is a meadow's (over 700 mm, over 8 C)" % s, c0.x > 700.0 and c0.y > 8.0, "%d mm, %.1f C" % [int(c0.x), c0.y])
+	if s == "mirror":
+		ok("mirror: the High Rift's climate is the model's, a dry steppe (250-650 mm)", c0.x > 250.0 and c0.x < 650.0, "%d mm, %.1f C" % [int(c0.x), c0.y])
+	else:
+		ok("%s: the seat's climate is a meadow's (over 700 mm, over 8 C)" % s, c0.x > 700.0 and c0.y > 8.0, "%d mm, %.1f C" % [int(c0.x), c0.y])
 	ok("%s: the valley's texture set is on the ground" % s, str(g.get("layers_dir")).ends_with("ground_layers/oidong/"))
 
 
@@ -225,7 +232,13 @@ func _check_flora() -> void:
 			if why != "":
 				wrong[why] = int(wrong.get(why, 0)) + 1
 	ok("%s: plants stand round the eye (%d trees, %d ground clusters; %d species)" % [s, int(cn["trees"]), int(cn["clusters"]), by_species.size()],
-		total > 300 and by_species.size() >= 5, str(by_species))
+		total > 300 and by_species.size() >= (3 if s == "mirror" else 5), str(by_species))
+	if s == "mirror":
+		var trees := 0
+		for sp: String in by_species.keys():
+			if not sp.begins_with("hr_") and not sp.begins_with("oid_"):
+				trees += int(by_species[sp])
+		ok("mirror: the High Rift is a steppe: tussock and heath, hardly a tree (%d trees in %d plants)" % [trees, total], int(by_species.get("hr_tussock", 0)) > 100 and trees < total / 20)
 	ok("%s: none in the river, none in a lake but the lotus, none on a face" % s, wrong.is_empty(), str(wrong))
 	# the negative: the same judge on a tree put in the river's channel and on the steepest ground near
 	var rv: Vector3 = scene.call("river_near")

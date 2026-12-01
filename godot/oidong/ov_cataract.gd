@@ -27,7 +27,7 @@ func build(C: Dictionary) -> void:
 	var drop := lip.y - foot.y
 	var out := Vector2(foot.x - lip.x, foot.z - lip.z).length()
 	add_child(_curtain("Curtain", lip, d, drop, out, lip_w, foot_w, 0.95, 0.0))
-	add_child(_curtain("Veil", lip - d * 5.0 + Vector3(0, -1.0, 0), d, drop, out * 0.82, lip_w * 1.18, foot_w * 1.7, 0.6, 1.0))
+	add_child(_curtain("Veil", lip - d * 4.0 + Vector3(0, -1.0, 0), d, drop, out * 0.86, lip_w * 1.06, foot_w * 1.22, 0.42, 1.0))
 	# the plunge on the pool
 	var pr := minf(float(C.get("pool_r", 400.0)) * 0.62, foot_w * 1.5)
 	var disc := MeshInstance3D.new()
@@ -46,8 +46,8 @@ func build(C: Dictionary) -> void:
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(disc)
 	# the mist
-	add_child(_mist("CauldronMist", Vector3(foot.x, foot.y + 30.0, foot.z), Vector3(foot_w * 0.55, 20.0, foot_w * 0.55), 320, 16.0, Vector3(0.0, 1.0, 0.0), 8.0, 20.0, 90.0, 240.0, 0.30))
-	add_child(_mist("CurtainSpray", Vector3(lip.x + d.x * out * 0.8, foot.y + drop * 0.32, lip.z + d.z * out * 0.8), Vector3(foot_w * 0.5, drop * 0.3, foot_w * 0.3), 220, 11.0, Vector3(d.x * 0.3, -1.0, d.z * 0.3), 8.0, 20.0, 50.0, 140.0, 0.22))
+	add_child(_mist("CauldronMist", Vector3(foot.x, foot.y + 30.0, foot.z), Vector3(foot_w * 0.6, 24.0, foot_w * 0.6), 520, 18.0, Vector3(0.0, 1.0, 0.0), 9.0, 22.0, 55.0, 150.0, 0.42))
+	add_child(_mist("CurtainSpray", Vector3(lip.x + d.x * out * 0.8, foot.y + drop * 0.32, lip.z + d.z * out * 0.8), Vector3(foot_w * 0.45, drop * 0.3, foot_w * 0.25), 260, 11.0, Vector3(d.x * 0.3, -1.0, d.z * 0.3), 8.0, 20.0, 35.0, 90.0, 0.26))
 
 
 func _v3(a: Variant) -> Vector3:

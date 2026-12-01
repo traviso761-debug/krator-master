@@ -72,6 +72,10 @@ STATIONS = {
     'cataract': dict(name='The Great Cataract', px=[1001.47, 1597.91], river_w=150.0,
                      cataract=dict(px=[1001.0225, 1598.2075], r0=560.0, canyon_w=520.0, lip_w=150.0),
                      note='the table at the valley\'s lip, where the Keb falls to Xanadu'),
+    # THE HIGH RIFT: the Mirror Graben, between the Verdigris Beck and Lake Verdigris (2,880 m), 1.6 km from its south shore,
+    # the Ricochet's wall across the water; the Order's Mirror Grange (openworld/SITES.json smirrorgrange01) 9 km south-west
+    'mirror': dict(name='The Mirror Graben', px=[1431.0, 1639.3], river_w=38.0, kit='highrift',
+                   note='the High Rift\'s floor by Lake Verdigris'),
 }
 
 
@@ -136,23 +140,27 @@ class ValleyGround(GB.Ground):
         # THE CAULDRON and its canyon. The wall stands inside the rim (its top edge is the rim itself: the river reaches it on
         # the table's level) at about 76 degrees, in ledges: every 230-290 m of its height a shelf 15-25 m deep where the
         # softer beds have gone (the wall's rise redrawn as steps: 0.25 to 1.75 of its mean slope), and the rim is not a
-        # compass's circle: buttresses and bays, 6 % and 3 % of the radius, five and thirteen round it
+        # compass's circle: buttresses and bays of no fixed number (three fields round it: 8 %, 4 % and 1.5 % of the radius)
         qx, qz = X - c['ox'], Z - c['oz']
         q_al = qx * c['dx'] + qz * c['dz']
         q_pe = np.abs(-qx * c['dz'] + qz * c['dx'])
         rq = np.hypot(qx, qz)
         th = np.arctan2(qz, qx)
-        r_rim = c['r0'] * (1.0 + 0.06 * np.sin(5.0 * th + 1.3) + 0.03 * np.sin(13.0 * th + 0.4)) + 14.0 * (VL.vn(X + self.ox, Z + self.oz, 90.0, 122) - 0.5)
+        cth, sth = np.cos(th), np.sin(th)
+        r_rim = c['r0'] * (1.0 + 0.16 * (VL.vn(cth * 1.9, sth * 1.9, 1.0, 124) - 0.5) + 0.08 * (VL.vn(cth * 5.3, sth * 5.3, 1.0, 125) - 0.5)
+                           + 0.03 * (VL.vn(cth * 14.0, sth * 14.0, 1.0, 126) - 0.5)) + 14.0 * (VL.vn(X + self.ox, Z + self.oz, 90.0, 122) - 0.5)
         # the rim keeps its place where the river goes over (the fall's own point)
         at_fall = np.exp(-((rx * rx + rz * rz) / (140.0 * 140.0)))
         r_rim = r_rim * (1.0 - at_fall) + c['r0'] * at_fall
-        floor = c['bed'] + 31.0 * EB.smoothstep(0.55 * c['r0'], 1.05 * c['r0'], np.maximum(q_al, 0.0))
+        # the pool's floor comes up through its water before the canyon's mouth (the pool is drawn as a box of still water:
+        # past the floor's rise the ground hides it), 3 m over it at 0.9 of the radius
+        floor = c['bed'] + 34.0 * EB.smoothstep(0.45 * c['r0'], 0.90 * c['r0'], np.maximum(q_al, 0.0))
         tall = c['table'] - c['bed']
 
         def wall(s_in, slope):
             """the wall's height at s_in metres out from its foot: `slope` in the mean, in ledges"""
             h = np.maximum(s_in, 0.0) * slope
-            lam = 260.0 + 30.0 * np.sin(th * 3.0)
+            lam = 250.0 + 70.0 * VL.vn(cth * 2.6, sth * 2.6, 1.0, 127)
             return h + 0.75 * lam / (2.0 * math.pi) * np.sin(2.0 * math.pi * h / lam)
         # sheer under the fall itself (84 degrees within ~35 degrees of it round the horseshoe: the water falls clear), 76 elsewhere
         dth = np.arctan2(-qx * c['dz'] + qz * c['dx'], -(qx * c['dx'] + qz * c['dz']))
@@ -341,7 +349,9 @@ class ValleyGround(GB.Ground):
                 H = np.where(sd < 0.0, lv, H)     # the flood sees a lake's surface, not its bed (a tarn is a hollow of its own)
                 if self.cat is not None:          # and the cauldron's pool
                     c = self.cat
-                    H = np.where((np.hypot(x - c['ox'], z - c['oz']) < 1.25 * c['r0']) & (H < c['pool']), c['pool'], H)
+                    # to its sill (the floor comes up 3 m over the pool before the canyon's mouth): the flood must find no
+                    # hollow there, or it lays a tarn of its own over the pool
+                    H = np.where((np.hypot(x - c['ox'], z - c['oz']) < 1.25 * c['r0']) & (H < c['pool'] + 3.3), c['pool'] + 3.3, H)
             Of[s:s + 300000] = H
         return out
 
@@ -371,10 +381,14 @@ class ValleyGround(GB.Ground):
         a = np.maximum(H - self.L.floor(X + self.ox, Z + self.oz), 0.0)
         rain = (700.0 + 500.0 * VL.vn(X + self.ox, Z + self.oz, 25000.0, 95) + 900.0 * np.exp(-((a - 1300.0) / 1100.0) ** 2))
         rain = rain * (1.0 - 0.6 * EB.smoothstep(3500.0, 6000.0, a))
+        # THE HIGH RIFT keeps the model's own rain (220-450 mm: a dry, high steppe; its kit grows no trees), a quarter more
+        # on the first 900 m of its walls: the valley's rain is the Oidong's (valley_land.py oidong_w)
+        wv = self.L.oidong_w(X + self.ox, Z + self.oz)
+        rain = rain * wv + (1.0 - wv) * self.model(self.RAIN, X, Z) * (1.0 + 0.25 * np.exp(-((a - 900.0) / 900.0) ** 2))
         tm = self.model(self.TM, X, Z) + VL.LAPSE * (self.model(self.E, X, Z) - H)
         # the Cataract's rock: no soil on the ledge or in the cauldron (the cover follows the rain)
         rain = rain * (1.0 - 0.86 * self.cat_rock(X, Z))
-        return np.clip(rain, 150.0, 2600.0), tm
+        return np.clip(rain, 120.0, 2600.0), tm
 
     def litho(self, X, Z, H):
         x, z = X + self.ox, Z + self.oz
@@ -469,7 +483,7 @@ def bake(land, sid):
         if idx.size > 4:
             lines.append({'id': 'ov.river.' + r['id'], 'name': r['name'], 'w': w, 'lift': 1.3, 'km2': -1,
                           'pts': [[round(float(r['x'][i]), 1), round(float(r['z'][i]), 1), round(float(r['bed'][i]), 2)] for i in idx]})
-    meta = {'format': 'krator-esper-ground', 'version': 2, 'site': 'oidong-valley/' + sid, 'name': st['name'],
+    meta = {'format': 'krator-esper-ground', 'version': 2, 'site': 'oidong-valley/' + sid, 'name': st['name'], 'kit': st.get('kit', 'oidong'),
             'from': 'openworld/oidong-highrift/tools/bake_valley.py', 'px': st['px'], 'm_per_px': M, 'datum_m': at(0.0, 0.0),
             'frame': 'metres east (x) and south (z) of the seat (px %g,%g); y metres above sea level; Godot -Z is north' % tuple(st['px']),
             'region_xz': [round(G.ox, 1), round(G.oz, 1)],
@@ -515,8 +529,10 @@ def checks(meta, out, G):
     el = np.degrees(np.arctan2(WH - meta['datum_m'], np.maximum(np.hypot(X, Z), 1.0)))
     north, south = float(el[Z < -3000].max()), float(el[Z > 3000].max())
     meta['ground']['wall_deg'] = [round(north, 1), round(south, 1)]
-    if min(north, south) < 5.0:
-        bad.append('a wall stands only %.1f degrees over the seat\'s horizon (north %.1f, south %.1f)' % (min(north, south), north, south))
+    # the Oidong is walled both ways; the High Rift is a wide graben under the Ricochet's wall, its other side 60 km off
+    need = max(north, south) if meta.get('kit') == 'highrift' else min(north, south)
+    if need < 5.0:
+        bad.append('a wall stands only %.1f degrees over the seat\'s horizon (north %.1f, south %.1f)' % (need, north, south))
     # the rings agree where they meet
     c = (meta['mid']['n'] - 1) // 2
     kk = int(round((NEAR['half'] - 400.0) / MID['cell']))

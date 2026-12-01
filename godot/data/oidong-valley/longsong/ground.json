@@ -3,6 +3,7 @@
  "version": 2,
  "site": "oidong-valley/longsong",
  "name": "Longsong",
+ "kit": "oidong",
  "from": "openworld/oidong-highrift/tools/bake_valley.py",
  "px": [
   1228.88,

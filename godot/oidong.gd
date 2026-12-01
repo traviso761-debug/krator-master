@@ -6,7 +6,8 @@ extends "res://esper.gd"
 ## them (godot/data/oidong-valley/region: valley_land.py's eroded region at 500 m, drawn to 120 km) and the valley's ground
 ## layers (godot/data/ground_layers/oidong). Guari's benchmark pass is the model (godot/guari.gd): the climate pass on the
 ## ground, the weather cells' host, the volumetric clouds, the light rig by tier, the air's layers, the rain and the snow.
-##   --at=<station>      the station (longsong by default; godot/data/oidong-valley/<id>/ground.json)
+##   --at=<station>      the station: longsong (the default), cataract, or mirror (the High Rift, by Lake Verdigris)
+##                       (godot/data/oidong-valley/<id>/ground.json)
 ##   --snow=permanent|lingering|winter|summer|none   the season's snow line (ground.json's climate; permanent by default)
 ##   --weather=clear|live   the eye's weather held fair (the default: the cells still shape the clouds), or the cells' own
 ##   --clouds=volumes|layers|off, --shot-pois=<dir>, --shot-hour=<h>   as Guari's
@@ -87,14 +88,17 @@ func site_subtitle() -> String:
 	return "the Oidong Valley and the High Rift · the ground, the water and the air"
 
 
-## the valley's air: clear mountain air, long views to both walls (60 km of it keeps two thirds of the light), fair-weather
+## the valley's air: clear mountain air, long views to both walls (--weather=live brings the cells' own mist and fog back), fair-weather
 ## cumulus over the walls. The distance takes the sky's colour (aerial perspective): the far ranges go blue
 func _setup_sky() -> void:
 	super._setup_sky()
 	sky.cover = 0.22
 	sky.cloud_quality = cloud_quality
-	if sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:
-		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.0000075
+	# THE FOG'S DENSITY is the preset's own top-level key (krator/sky_model.gd reads P["fogDensity"], 0.00011 in the standard
+	# preset): Esper's and Guari's scenes set it under "air", where nothing reads it, so they and this scene's first passes
+	# ran at the standard's (20 km of it keeps a quarter of the light). Here: 60 km keeps over half
+	if sky.preset is Dictionary:
+		(sky.preset as Dictionary)["fogDensity"] = 0.000016
 	sky._constants()
 	sky._update()
 	look = KratorLook.from_args(OS.get_cmdline_user_args())
@@ -108,7 +112,7 @@ func _setup_sky() -> void:
 		KratorLook.apply(look, sky.env, sky.sun, get_viewport())
 		KratorLook.apply_sky(look, sky)
 	if sky.env != null:
-		(sky.env as Environment).fog_aerial_perspective = 0.7
+		(sky.env as Environment).fog_aerial_perspective = 0.5
 
 
 func _setup_world() -> void:
@@ -141,15 +145,22 @@ func _setup_world() -> void:
 		mat.set_shader_parameter("strata_m", 11.0)
 		mat.set_shader_parameter("rock_triplanar", 1.0)
 		# THE MEADOW in the climate pass's cover (its tussock gold is Guari's puna): fresh pasture green and the paler
-		# seeding grass, the dark of the hollows and the hedges, the brown of the paths and the turned earth
+		# seeding grass, the dark of the hollows and the hedges, and the worn turf (the puna's bare soil patches are 290 m
+		# across: brown there, they read as fields of earth under a sward that has not streamed in yet)
 		mat.set_shader_parameter("puna_gold", Vector3(0.095, 0.185, 0.042))
 		mat.set_shader_parameter("puna_straw", Vector3(0.205, 0.265, 0.060))
 		mat.set_shader_parameter("puna_olive", Vector3(0.040, 0.095, 0.028))
-		mat.set_shader_parameter("puna_soil", Vector3(0.105, 0.078, 0.046))
+		mat.set_shader_parameter("puna_soil", Vector3(0.062, 0.098, 0.036))
 		mat.set_shader_parameter("wet_tint", Vector3(0.50, 0.72, 0.42))
 		mat.set_shader_parameter("wet_color", Vector3(0.050, 0.130, 0.035))
 		mat.set_shader_parameter("wet_mix", 0.55)
 		mat.set_shader_parameter("wet_gloss", 0.05)
+		if str(_meta.get("kit", "oidong")) == "highrift":
+			# THE HIGH RIFT's ground: a dry, high steppe: tussock gold and straw, the olive of the damp swales, bare grit
+			mat.set_shader_parameter("puna_gold", Vector3(0.215, 0.185, 0.055))
+			mat.set_shader_parameter("puna_straw", Vector3(0.340, 0.285, 0.095))
+			mat.set_shader_parameter("puna_olive", Vector3(0.085, 0.110, 0.040))
+			mat.set_shader_parameter("puna_soil", Vector3(0.115, 0.088, 0.055))
 		var clim: Dictionary = (ground.get("meta") as Dictionary).get("climate", {})
 		if not clim.is_empty():
 			mat.set_shader_parameter("climate_on", 1.0)
@@ -249,6 +260,11 @@ func _setup_desert() -> void:
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
 		var t1 := Time.get_ticks_msec()
 		sampler = ValleySampler.new(ground)
+		if str(_meta.get("kit", "oidong")) == "highrift":
+			sampler.set("biome_id", "highrift")          # the grass module's alpine turf (eco 3)
+			sampler.set("grass_density", 0.5)
+			sampler.set("grass_tint", Vector3(0.50, 0.44, 0.17))
+			sampler.set("ground", ground)
 		grass = TestbedGrass.new()
 		grass.name = "MeadowSward"
 		flora_root.add_child(grass)
@@ -283,7 +299,7 @@ func _apply_initial_view() -> void:
 		for p_v: Variant in site_pois():
 			var P: Dictionary = p_v
 			var slug := str(P["label"]).to_lower().replace(" (walk)", "").replace("'", "").replace(",", "").replace(" ", "_").left(40)
-			var J := {"out": shot_pois_dir.path_join("%02d_%s.png" % [i, slug]), "hour": float(P.get("hour", shot_hour)), "wait": 90}
+			var J := {"out": shot_pois_dir.path_join("%02d_%s.png" % [i, slug]), "hour": float(P.get("hour", shot_hour)), "wait": 260}   # the sward and the plants stream in round each new eye
 			if bool(P.get("walk", false)):
 				var wp: Vector3 = P["walk_pos"]
 				J["walk_pos"] = [wp.x, wp.z]
@@ -364,9 +380,15 @@ func site_pois() -> Array:
 		# from the table's edge beside the fall; from out over the ledge looking back at the whole fall; from the pool
 		# on the rim a third of the way round the horseshoe from the fall, looking across the cauldron at it
 		var pool := Vector3(float((C["pool"] as Array)[0]), float((C["pool"] as Array)[1]), float((C["pool"] as Array)[2]))
-		var e1 := pool + (-d).rotated(Vector3.UP, deg_to_rad(68.0)) * (float(C.get("pool_r", 500.0)) + 60.0)
+		# (the rim is not a circle: walked in from outside until the ground falls away, then two strides back)
+		var dir1 := (-d).rotated(Vector3.UP, deg_to_rad(68.0))
+		var r1 := float(C.get("pool_r", 500.0)) * 1.35
+		var top_y: float = y.call(pool.x + dir1.x * r1, pool.z + dir1.z * r1)
+		while r1 > 100.0 and y.call(pool.x + dir1.x * (r1 - 4.0), pool.z + dir1.z * (r1 - 4.0)) > top_y - 12.0:
+			r1 -= 4.0
+		var e1 := pool + dir1 * (r1 + 3.0)
 		out = [
-			{"label": "The Cataract from the table's edge", "eye": Vector3(e1.x, y.call(e1.x, e1.z) + 2.2, e1.z), "target": Vector3(lip.x + d.x * 120.0, lip.y - 420.0, lip.z + d.z * 120.0)},
+			{"label": "The Cataract from the table's edge", "eye": Vector3(e1.x, y.call(e1.x, e1.z) + 2.4, e1.z), "target": Vector3(lip.x + d.x * 120.0, lip.y - 330.0, lip.z + d.z * 120.0)},
 			{"label": "The whole fall from over the ledge", "eye": lip + d * 2600.0 + side * 900.0 + Vector3(0, -350.0, 0), "target": mid},
 			{"label": "The fall from the pool's shore", "eye": Vector3(foot.x + d.x * 520.0 + side.x * 260.0, foot.y + 12.0, foot.z + d.z * 520.0 + side.z * 260.0), "target": lip + Vector3(0, -500.0, 0)},
 			{"label": "The table and the river going over, from above", "eye": lip - d * 1500.0 + side * 700.0 + Vector3(0, 520.0, 0), "target": lip + d * 300.0 + Vector3(0, -200.0, 0)},

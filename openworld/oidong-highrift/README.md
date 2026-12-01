@@ -108,7 +108,8 @@ side, with a dramatic ledge/tabling where the Oidong Cataract falls"). Guari's b
   500 m grid over the whole valley (`godot/data/oidong-valley/region/height.f32`, in LFS). Its docstring is the design.
 - `tools/bake_valley.py`: the stations. Each is Esper's three rings (4 m, 32 m, 160 m to 40 km) round a seat, with the
   river's channel, the lakes, the becks and tarns, ten bytes a cell of climate and rock, and past them the region's own
-  land to 120 km. `longsong` (the monastery's rock) and `cataract` (the table at the lip: the cauldron, the pool, the fall).
+  land to 120 km. `longsong` (the monastery's rock), `cataract` (the table at the lip: the cauldron, the pool, the fall)
+  and `mirror` (the High Rift's floor by Lake Verdigris: the model's own dry climate, a treeless steppe).
 - `tools/valley_passes.py`: the ways out, each the least-cost line over the valley's land (`godot/data/oidong-valley/passes.json`):
   the Lip Stair down the scarp to the basin floor, the Twins' Col, the High Rift Pass, the West Crater Pass and the Mirror
   Canyon to the Ricochet, and Strongbow's elevator as a record.

@@ -24,11 +24,16 @@
   lattice (a fixed jitter on the choice); on long even slopes it draws parallel gullies a cell apart and some dead-straight
   reaches. A station's becks are Guari's swales on the 32 m ring and are straight too where the ground is flat (the
   Cataract's table). Wants a finer pass at the stations (the same `erode()` on the 160 m and 32 m rings).
-- [ ] **Two stations only.** `longsong` and `cataract`. Owed: the High Rift's head (the pass), the Opaline staircase where
-  the High Rift opens into the valley, a lake-shore station on the 2,000 m lake, a bench village's.
-- [ ] **No villages or shrines are drawn in the Godot valley yet**, and none is moved. The passes are found and recorded
-  (`tools/valley_passes.py`, `godot/data/oidong-valley/passes.json`) but not cut as tracks. Strongbow's elevator is a
-  record only.
+- [ ] **Three stations.** `longsong`, `cataract` and `mirror` (the High Rift by Lake Verdigris). Owed: the High Rift's
+  head (the pass), the Opaline staircase where the High Rift opens into the valley, a lake-shore station on the 2,000 m
+  lake, a bench village's.
+- [ ] **No villages are drawn in the Godot valley yet, and none is moved.** `tools/valley_places.py` writes a first-cut
+  proposal (`godot/data/oidong-valley/places-proposal.json`: a site of the kind each of Longsong's fifteen villages' names
+  means, and shrines on knolls, bench lips, the passes' cols and the Cataract's table); its readings of the names and its
+  20 km reach are the proposal's own, for the owner to correct. The shrines drawn so far (`godot/oidong/ov_shrine.gd`: a
+  whitewashed chorten and its prayer flags by each seat and on the cauldron's rim) are Godot-native stand-ins: the
+  Order's own architecture is not a kit. The passes are found and recorded (`tools/valley_passes.py`,
+  `godot/data/oidong-valley/passes.json`) but not cut as tracks. Strongbow's elevator is a record only.
 - [ ] **The plants are the kit's species standing in for a Himalayan valley's.** The Oidong kit has no rhododendron, no
   jacaranda and no rice (its brief was "no paddies"): the owner's references show all three. Haze blossom and cherry
   stand where jacaranda and rhododendron would; the terraced fields are not built. New species go in `biomes/oidong`.
