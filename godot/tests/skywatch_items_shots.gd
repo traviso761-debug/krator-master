@@ -5,6 +5,7 @@ extends SceneTree
 ##   dock        mid-morning at the cliff-foot dock: porters waiting together by the door, or at a cart
 ##   porter      one of them selected: the status window with its picture, load and the inventory screens
 ##   crate       two porters with a crate between them, staged at the dock
+##   stall       a bazaar stall from the street and from behind: what holds its counter and awning up
 ##   evening     a caravan standing for the night at its depot, its people about the town
 ##   visitor     one of a caravan's people in the town, as near as the camera can be put
 var sw: Node3D = null
@@ -13,7 +14,7 @@ var out_dir := ""
 var pf := 0
 var stage := -1
 var wait := 0
-var shots: Array = ["dock", "porter", "crate", "evening", "visitor"]
+var shots: Array = ["dock", "porter", "crate", "stall", "evening", "visitor"]
 var views: Array = []        # the pictures still to take of this stage: [suffix, eye, at]
 var suffix := ""
 
@@ -33,10 +34,34 @@ func _hold_clock() -> void:
 	sky.set("day", floorf(sm / 1440.0))
 	sky.set("hour", fposmod(sm, 1440.0) / 60.0)
 	sw.set("clock_rate", 0.0)
+	# (the sim takes a sky that has moved more than twelve minutes since its last frame for a clock set by hand, and
+	# starts the day again from a snapshot: tell it this is where the sky was)
+	sim.set("_last_sky_abs_min", sm)
 
 
 func _look(eye: Vector3, at: Vector3) -> void:
 	sw.call("_pose_camera_look", eye, at)
+
+
+## the porters who have nothing in hand are sent to wait by the dock door, as they do of themselves when the dock's
+## stock is carried up (which hour that is depends on the day): staged, so that the picture has them
+func _stage_rest() -> int:
+	var cits: Array = sim.get("citizens")
+	var now := float(sim.get("sim_minute"))
+	var n := 0
+	for pi_v: Variant in (sim.call("_porters") as Array):
+		var pc: Dictionary = cits[int(pi_v)]
+		if bool(pc["hidden"]) or str(pc["act"]) == "SLEEP" or str(pc.get("porter_cargo_good", "")) != "" or str(pc.get("team_role", "")) != "":
+			continue
+		pc["place_id"] = "sw_mesa_cliff_vault"
+		pc["pos"] = Vector3(-8.4, 4.52, 86.8) + Vector3(cos(float(n) * 1.3), 0.0, sin(float(n) * 1.3)) * 2.6
+		pc["moving"] = false
+		pc["travel_end_min"] = now - 1.0
+		sim.call("_assign_task", pc, sim.call("_porter_rest_task", pc), now, false)
+		n += 1
+	sim.set("sim_minute", now + 1.2)
+	sim.call("_evaluate_all_poses", now + 1.2)
+	return n
 
 
 func _next_view(frames: int) -> bool:
@@ -78,9 +103,17 @@ func _physics_process(_dt: float) -> bool:
 	match str(shots[stage]):
 		"dock":
 			# eleven in the morning: the carts are out and the porters wait together by the dock door
-			sim.call("jump_to_clock", 45.0, 8.6)
-			for i in range(10):
-				sim.call("step_minutes", 14.5)
+			# (from six, a quarter of an hour at a time: by eleven the dock's morning stock is carried up and they wait)
+			sim.call("jump_to_clock", 45.0, 6.0)
+			for i in range(20):
+				sim.call("step_minutes", 15.0)
+			var waiting := 0
+			for pi_w: Variant in (sim.call("_porters") as Array):
+				var pw: Dictionary = cits[int(pi_w)]
+				waiting += 1 if (str(pw.get("porter_state", "")) == "rest" and str(pw["act"]) == "WORK" and not bool(pw["moving"])) else 0
+			print("dock: ", waiting, " porters waiting of themselves")
+			if waiting < 4:
+				print("dock: ", _stage_rest(), " porters sent to wait")
 			_hold_clock()
 			views = [["", Vector3(-0.5, 9.5, 99.5), Vector3(-11.5, 5.0, 87.0)],
 				["-ring", rest_at + Vector3(4.6, 2.5, 5.4), rest_at + Vector3(0.0, 0.8, 0.0)],
@@ -135,6 +168,14 @@ func _physics_process(_dt: float) -> bool:
 					["-b", mid - side * 4.2 + Vector3(0.0, 1.0, 0.0), mid],
 					["-c", mid + fwd * 3.6 + side * 2.6 + Vector3(0.0, 1.6, 0.0), mid]]
 				_next_view(120)
+		"stall":
+			sw.call("clear_selected_target")
+			sw.call("toggle_citizen_screens", false, false)
+			var sp := Vector3(-8.8, 2.8, 192.0)            # the second stall on the west side of the bazaar street
+			views = [["", sp + Vector3(6.4, 2.0, 3.4), sp + Vector3(0.0, 1.4, 0.0)],
+				["-back", sp + Vector3(-5.6, 2.4, -3.6), sp + Vector3(0.0, 1.4, 0.0)],
+				["-street", Vector3(0.0, 6.5, 172.0), Vector3(0.0, 2.6, 215.0)]]
+			_next_view(120)
 		"evening":
 			# a quarter past six: the caravans that came in the afternoon stand for the night
 			sim.call("jump_to_clock", 45.0, 12.0)

@@ -20,6 +20,10 @@ const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
+const KNews := preload("res://krator/news.gd")
+const NEWS_EVERY_MIN := 10.0               # townsfolk in company pass news on this often
+const NEWS_STAPLES: Array = ["rice", "flatbread", "salt", "charcoal_fuel", "spiced_chai", "palm_paper"]
+const NEWS_ABOUT: Array = ["raja", "day_keepers", "jimjam", "iron_republic", "frontier", "iziz", "historians", "skywatch"]
 
 ## the share of what a porter's strength carries freely that is a porter's load (the rest is the stair and the day)
 const PORTER_LOAD_SHARE := 0.42
@@ -288,6 +292,11 @@ var caravaneer_root: Node3D = null
 var caravaneer_actors: Array[Dictionary] = []
 var team_hauls: Array = []                 # [{lead, mate, good, qty, carried, node}]: two porters with a crate between them
 var visitors: Array = []                   # a caravan's people in town while it stays: three a caravan, [vi * 3 + k]
+var news: KNews = null                     # what is known in the town, who has heard it, and what has gone out with the caravans
+var news_enabled: bool = true
+var _last_news_bucket: int = -1
+var _news_holdings0: Dictionary = {}       # the town's holdings of the staples when the count began
+var _news_flags: Dictionary = {}           # local events already told of, and the day
 var _porter_idx: Array = []                # the porters' citizen indices
 var _team_crate_tpl: Node3D = null
 var _team_crate_half := Vector3(0.45, 0.35, 0.3)
@@ -3339,6 +3348,7 @@ func _tick_daily_social_lifecycle() -> void:
 							citizens[m_ci]["home_id"] = target_home
 					_upgrade_tie_kind(ci, bi, "spouse", 0.92, 0.94)
 					metrics["marriages_formed"] = int(metrics["marriages_formed"]) + 1
+					_news_event("wedding", {"a": str(citizens[ci]["name"]), "b": str(citizens[bi]["name"])}, "l:wed:%d:%d" % [ci, bi], [ci, bi])
 				elif tk in ["mentor", "apprentice"] and next_aff >= 0.85 and int(metrics["apprentices_graduated"]) < 24:
 					var app_idx: int = bi if tk == "mentor" else ci
 					var men_idx: int = ci if tk == "mentor" else bi
@@ -3351,6 +3361,7 @@ func _tick_daily_social_lifecycle() -> void:
 						metrics["dependants"] = maxi(0, int(metrics["dependants"]) - 1)
 					_upgrade_tie_kind(ci, bi, "workmate", 0.88, 0.92)
 					metrics["apprentices_graduated"] = int(metrics["apprentices_graduated"]) + 1
+					_news_event("graduate", {"a": str(citizens[app_idx]["name"]), "b": str(citizens[men_idx]["name"])}, "l:grad:%d:%d" % [app_idx, men_idx], [app_idx, men_idx])
 
 
 func modify_citizen_disposition(cit_idx: int, delta: float, reason: String = "") -> Dictionary:
@@ -4105,6 +4116,13 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 	_last_hour_bucket = int(floorf(sim_minute / 60.0))
 	_last_day_bucket = int(floorf(sim_minute / 1440.0))
 	_last_sky_abs_min = target_min
+	# the clock set by hand: what was being said belongs to another day
+	news = null
+	_news_flags.clear()
+	_news_holdings0.clear()
+	_last_news_bucket = -1
+	for cv_n: Dictionary in caravans:
+		cv_n.erase("news_day")
 
 	var hr_now: float = fposmod(hour_val, 24.0)
 	var wday: int = posmod(int(floorf(day_val)), 7)
@@ -4233,8 +4251,14 @@ func _step_slice(dt_m: float) -> void:
 		_tick_daily_wear_payroll_and_loyalty()
 		_tick_daily_social_lifecycle()
 		_sync_moot_prop_mounts(false)
+		_tick_news_daily(day_bucket, sim_minute)
 
 	_tick_carts_and_caravans(sim_minute)
+
+	var news_bucket: int = int(floorf(sim_minute / NEWS_EVERY_MIN))
+	if news_bucket != _last_news_bucket:
+		_last_news_bucket = news_bucket
+		_tick_news(news_bucket, sim_minute)
 
 
 func _drift_needs_and_relief(c: Dictionary, dt_m: float) -> void:
@@ -5500,6 +5524,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			cv["next_event_min"] = now_min + float(cv["exch_every"])
 			metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
 			metrics["caravan_nights"] = int(metrics.get("caravan_nights", 0)) + 1
+			_news_caravan_in(cv, now_min)
 		elif vst == "trading" and now_min >= float(cv.get("depart_min", now_min)):
 			if ckind == "royal_subsidy":
 				cv["good"] = "almanacs"
@@ -5514,12 +5539,14 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			cv["qty"] = 18.0
 			_route_vehicle(cv, depot_id, port_id, now_min, CART_M_PER_MIN * 0.92)
 			cv["state"] = "outbound"
+			_news_caravan_out(cv, now_min)
 		elif vst == "trading" and int(cv.get("exch_left", 0)) > 0 and now_min >= float(cv["next_event_min"]):
 			# another part of its trade
 			if imports_enabled:
 				_execute_caravan_exchange(cv)
 			cv["exch_left"] = int(cv["exch_left"]) - 1
 			cv["next_event_min"] = now_min + float(cv.get("exch_every", 60.0))
+			_news_at_depot(cv, now_min)
 			metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
 		elif vst == "outbound" and now_min >= float(cv["travel_end_min"]):
 			cv["visible"] = false
@@ -5692,6 +5719,7 @@ func _visitor_arrived(v: Dictionary, now_min: float) -> void:
 		var needs: Dictionary = c["needs"] as Dictionary
 		needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 8.0)
 		metrics["visitor_chats"] = int(metrics.get("visitor_chats", 0)) + 1
+		_news_visitor_chat(v, c, now_min)
 		break
 
 
@@ -8008,6 +8036,10 @@ func build_citizen_dialogue(c: Dictionary) -> Array:
 		str(c["tool_name"]).replace("_", " "),
 		int(round(float(c["tool_wear"]) * 100.0)),
 	]
+	# and the news, if this one has heard any worth telling
+	var news_line: String = get_citizen_news_line(int(c["idx"])) if act != "SLEEP" else ""
+	if news_line != "":
+		return [line1, line2, news_line]
 	return [line1, line2]
 
 
@@ -8023,6 +8055,272 @@ static func _disposition_label(disp_score: float) -> String:
 	elif disp_score >= -50.0:
 		return "Wary"
 	return "Hostile"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# News (KNews, krator/news.gd). A caravan comes in with what had happened at home by the day it set out; its people
+# tell it to whoever they fall in with and hear the town's news back; townsfolk in company pass it on, a little less
+# of it left at each mouth; what is written (a decree, the Historians' dispatches) is posted at the depot and read
+# whole; the heliograph brings the urgent word a day after it happened, thin, days before the caravan with the story.
+# The town's own events (a caravan in, the subsidy come or late, a staple short, a kept sky, a wedding) go the same
+# rounds, and leave with the caravans: `news.abroad` is what each of the caravans' homes knows of Skywatch, and when.
+# Nothing here touches goods or money. Holders: "c:<citizen idx>", "cv:<caravan id>", "notice:<place id>", "helio:<source id>".
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _news_ready() -> bool:
+	if not news_enabled:
+		return false
+	if news == null:
+		news = KNews.new()
+		if not news.load_data():
+			news_enabled = false
+			return false
+	return true
+
+
+func _news_src(cv: Dictionary) -> Dictionary:
+	return news.sources.get(str(cv["convoy_kind"]), {}) if news != null else {}
+
+
+## a holder's name, as a citizen would say it
+func _news_label(holder: String) -> String:
+	if holder.begins_with("cv:"):
+		for cv_v: Variant in caravans:
+			if "cv:" + str((cv_v as Dictionary)["id"]) == holder:
+				return str(_news_src(cv_v as Dictionary).get("teller", "a caravaneer"))
+		return "a caravaneer"
+	if holder.begins_with("c:"):
+		var ci: int = int(holder.substr(2))
+		return str(citizens[ci]["name"]) if ci >= 0 and ci < citizens.size() else "someone"
+	if holder.begins_with("notice:"):
+		var pid: String = holder.substr(7)
+		return "the notice at %s" % (str((places[pid] as Dictionary)["name"]) if places.has(pid) else "the gate")
+	if holder.begins_with("helio:"):
+		return "the heliograph"
+	return ""
+
+
+func _news_count(key: String, n: int) -> void:
+	if n != 0:
+		metrics[key] = int(metrics.get(key, 0)) + n
+
+
+## a local event, and those who saw it (they have it whole, and their households with them)
+func _news_event(kind: String, vals: Dictionary, id: String, witnesses: Array) -> String:
+	if not _news_ready():
+		return ""
+	var nid: String = news.local(kind, vals, sim_minute, id)
+	if nid == "":
+		return ""
+	_news_count("news_local_events", 1)
+	for w_v: Variant in witnesses:
+		var wi: int = int(w_v)
+		if wi < 0 or wi >= citizens.size():
+			continue
+		news.learn("c:%d" % wi, nid, sim_minute)
+		var hid: String = str(citizens[wi]["home_id"])
+		if places.has(hid):
+			for r_v: Variant in ((places[hid] as Dictionary).get("residents", []) as Array):
+				news.learn("c:%d" % int(r_v), nid, sim_minute, "c:%d" % wi, 1, KNews.RETELL_FID)
+	return nid
+
+
+## who is at a place (or works there) and awake
+func _news_people_of(pid: String) -> Array:
+	var out: Array = []
+	for c: Dictionary in citizens:
+		if str(c["act"]) != "SLEEP" and ((str(c["place_id"]) == pid and sim_minute >= float(c["travel_end_min"])) or str(c["work_id"]) == pid):
+			out.append(int(c["idx"]))
+	return out
+
+
+## a caravan's dealings at its depot: it and a few of those there tell each other the news
+func _news_at_depot(cv: Dictionary, now_min: float) -> void:
+	if not _news_ready():
+		return
+	var holder: String = "cv:" + str(cv["id"])
+	var there: Array = _news_people_of(str(cv["depot_id"]))
+	for j: int in range(mini(3, there.size())):
+		var ci: int = int(there[(j + int(floorf(now_min / 60.0))) % there.size()])
+		_news_count("news_from_caravans", news.tell(holder, "c:%d" % ci, now_min, 1).size())
+		_news_count("news_to_caravans", news.tell("c:%d" % ci, holder, now_min, 1).size())
+
+
+## a caravan is in: it has what happened at home up to the day it set out, the written part of it goes up at the
+## depot, and that it is in is itself the day's talk
+func _news_caravan_in(cv: Dictionary, now_min: float) -> void:
+	if not _news_ready():
+		return
+	var src: Dictionary = _news_src(cv)
+	if src.is_empty():
+		return
+	var day_n: int = int(floorf(now_min / 1440.0))
+	var holder: String = "cv:" + str(cv["id"])
+	var set_out: int = day_n - int(src.get("days", 3))
+	var got: Array = news.load_carrier(holder, str(src["id"]), int(cv.get("news_day", set_out - 12)) + 1, set_out, now_min, int(src.get("cap", 3)))
+	for rel_v: Variant in (src.get("relays", []) as Array):
+		got.append_array(news.load_carrier(holder, str(rel_v), set_out - 10, set_out - 2, now_min, 1))
+	cv["news_day"] = set_out
+	_news_count("news_brought", got.size())
+	var depot: String = str(cv["depot_id"])
+	if bool(src.get("notice", false)):
+		for id_v: Variant in got:
+			if bool((news.items[str(id_v)] as Dictionary)["official"]):
+				news.learn("notice:" + depot, str(id_v), now_min, holder, 1, 1.0)
+				_news_count("news_posted", 1)
+	var seen: Array = _news_people_of(depot)
+	var depot_name: String = (str((places[depot] as Dictionary)["name"]) if places.has(depot) else depot).split(" — ")[0]
+	_news_event("arrival", {"name": str(cv["name"]), "where_name": depot_name, "where": depot, "topic": "in:" + str(cv["id"])}, "l:in:%s:%d" % [str(cv["id"]), day_n], seen)
+	if str(cv["convoy_kind"]) == "royal_subsidy":
+		_news_flags["subsidy_day"] = day_n
+		_news_event("subsidy", {"where": depot}, "l:subsidy:%d" % day_n, seen)
+	_news_at_depot(cv, now_min)
+
+
+## a caravan is off: what it heard of the town goes home with it, and is known there when it gets there
+func _news_caravan_out(cv: Dictionary, now_min: float) -> void:
+	if not _news_ready():
+		return
+	var src: Dictionary = _news_src(cv)
+	if src.is_empty():
+		return
+	_news_count("news_carried_out", news.carry_out("cv:" + str(cv["id"]), str(src["id"]), now_min + float(src.get("days", 3)) * 1440.0))
+
+
+## one of a caravan's people and a citizen have a word: two things each way
+func _news_visitor_chat(v: Dictionary, c: Dictionary, now_min: float) -> void:
+	if not _news_ready():
+		return
+	var holder: String = "cv:" + str((caravans[int(v["vi"])] as Dictionary)["id"])
+	var ch: String = "c:%d" % int(c["idx"])
+	_news_count("news_from_caravans", news.tell(holder, ch, now_min, 2).size())
+	_news_count("news_to_caravans", news.tell(ch, holder, now_min, 2).size())
+
+
+## every ten minutes: those in company pass on what they know, in passing talk (a thing is told on its chance: weighty
+## news most times, small talk seldom). At leisure, at table or at a counter one falls into talk every twenty minutes
+## or so; at work once an hour. A notice is read by a few of those who stand by it.
+func _tick_news(bucket: int, now_min: float) -> void:
+	if not _news_ready() or news.items.is_empty():
+		return
+	var by_place: Dictionary = {}
+	for c: Dictionary in citizens:
+		if str(c["act"]) == "SLEEP" or now_min < float(c["travel_end_min"]):
+			continue
+		var pid: String = str(c["place_id"])
+		if not by_place.has(pid):
+			by_place[pid] = []
+		(by_place[pid] as Array).append(int(c["idx"]))
+	var told: int = 0
+	var read: int = 0
+	for pid2: String in by_place:
+		var here: Array = by_place[pid2]
+		var nh: String = "notice:" + pid2
+		if news.known.has(nh):
+			for j: int in range(mini(4, here.size())):
+				read += news.tell(nh, "c:%d" % int(here[(bucket + j) % here.size()]), now_min, 1, 1.0).size()
+		if here.size() < 2:
+			continue
+		var talkers: Array = []
+		for ci_v: Variant in here:
+			var act: String = str(citizens[int(ci_v)]["act"])
+			if (bucket + int(ci_v)) % (2 if act in ["SOCIALIZE", "RELAX", "EAT", "DRINK", "BUY"] else 6) == 0:
+				talkers.append(int(ci_v))
+		var n: int = talkers.size()
+		if n < 2:
+			continue
+		var off: int = (bucket + int(KNews.h32(pid2) % 97)) % n
+		for j2: int in range(0, n - 1, 2):
+			told += news.exchange("c:%d" % int(talkers[(off + j2) % n]), "c:%d" % int(talkers[(off + j2 + 1) % n]), now_min, 1, bucket)
+	_news_count("news_tellings", told)
+	_news_count("news_read", read)
+
+
+## once a day: old news is forgotten; the heliograph's urgent word; the town's own events
+func _tick_news_daily(day_n: int, now_min: float) -> void:
+	if not _news_ready():
+		return
+	news.tidy(now_min)
+	# the heliograph: the urgent word from a source on a signal line, a day after it happened and little of it
+	for key: String in news.sources:
+		var src: Dictionary = news.sources[key]
+		if not bool(src.get("helio", false)):
+			continue
+		for r_v: Variant in news.from_abroad(str(src["id"]), day_n - 1):
+			if not bool((r_v as Dictionary)["urgent"]):
+				continue
+			var hid: String = news.add(r_v as Dictionary)
+			var hh: String = "helio:" + str(src["id"])
+			news.learn(hh, hid, now_min, "", 0, 0.62)
+			for c: Dictionary in citizens:
+				if str(c["role"]).contains("Heliograph"):
+					_news_count("news_by_heliograph", news.tell(hh, "c:%d" % int(c["idx"]), now_min, 2, 1.0).size())
+	# the stores: a staple running out or piling up, against what the town held when the count began
+	var hold: Dictionary = get_total_city_holdings()
+	var at_market: Array = []
+	for c2: Dictionary in citizens:
+		if places.has(str(c2["work_id"])) and not ((places[str(c2["work_id"])] as Dictionary).get("shop", []) as Array).is_empty():
+			at_market.append(int(c2["idx"]))
+	if _news_holdings0.is_empty():
+		for g: String in NEWS_STAPLES:
+			_news_holdings0[g] = float(hold.get(g, 0.0))
+	else:
+		for g2: String in NEWS_STAPLES:
+			var h0: float = float(_news_holdings0.get(g2, 0.0))
+			if h0 < 1.0:
+				continue
+			var ratio: float = float(hold.get(g2, 0.0)) / h0
+			var kind: String = "shortage" if ratio < 0.35 else ("glut" if ratio > 1.9 else "")
+			if kind != "" and int(_news_flags.get(kind + g2, -99)) < day_n - 3:
+				_news_flags[kind + g2] = day_n
+				_news_event(kind, {"good": g2.replace("_", " ")}, "l:%s:%s:%d" % [kind, g2, day_n], at_market)
+	# the subsidy: late by three days and more, the town says so
+	if not _news_flags.has("subsidy_day"):
+		_news_flags["subsidy_day"] = day_n
+	else:
+		var late: int = day_n - int(_news_flags["subsidy_day"])
+		if late >= 3 and late % 2 == 1:
+			_news_event("subsidy_late", {"n": late}, "l:sublate:%d" % day_n, at_market)
+	# the sky: a night the almanac named, kept by the Priory
+	var occ: Dictionary = detect_special_astrological_occasion(float(day_n), 22.5)
+	if not occ.is_empty() and int(_news_flags.get("sky" + str(occ.get("id", "")), -99)) < day_n - 2:
+		_news_flags["sky" + str(occ.get("id", ""))] = day_n
+		var watchers: Array = []
+		for c3: Dictionary in citizens:
+			var role3: String = str(c3["role"])
+			if role3.contains("Astronomer") or role3.contains("Watcher") or role3.contains("Observer") or role3.contains("Heliograph") or role3.contains("Sight-Keeper"):
+				watchers.append(int(c3["idx"]))
+		_news_event("sky", {"title": str(occ.get("title", "the night"))}, "l:sky:%s:%d" % [str(occ.get("id", "")), day_n], watchers)
+
+
+## what a citizen would say if asked for news ("" with none worth telling)
+func get_citizen_news_line(cit_idx: int) -> String:
+	if news == null or cit_idx < 0 or cit_idx >= citizens.size():
+		return ""
+	return news.say("c:%d" % cit_idx, sim_minute, _news_label)
+
+
+## the town's news for a panel or a test: every piece with how far it has gone, the town's regard for each power and
+## its sense of their strength, and what each of the caravans' homes has heard of Skywatch
+func get_news_report() -> Dictionary:
+	var rep: Dictionary = {"items": [], "standing": {}, "abroad": {}, "stats": {}}
+	if news == null:
+		return rep
+	var holders: Array = []
+	for ci: int in range(citizens.size()):
+		holders.append("c:%d" % ci)
+	for id: String in news.items:
+		var r: Dictionary = news.items[id]
+		(rep["items"] as Array).append({"id": id, "kind": str(r["kind"]), "about": str(r["about"]), "source": str(r["source"]), "text": str(r["text"]),
+			"reach": news.reach(id, holders), "fresh": news.fresh(id, sim_minute), "weight": float(r["weight"])})
+	for about: String in NEWS_ABOUT:
+		(rep["standing"] as Dictionary)[about] = {"tone": news.standing(holders, about, sim_minute), "power": news.standing(holders, about, sim_minute, "power")}
+	for key: String in news.sources:
+		var sid: String = str((news.sources[key] as Dictionary)["id"])
+		(rep["abroad"] as Dictionary)[sid] = {"known": news.known_abroad(sid, sim_minute).size(), "on_the_road": (news.abroad.get(sid, {}) as Dictionary).size() - news.known_abroad(sid, sim_minute).size(),
+			"tone": news.standing_abroad(sid, "skywatch", sim_minute), "power": news.standing_abroad(sid, "skywatch", sim_minute, "power")}
+	rep["stats"] = news.stats.duplicate()
+	return rep
 
 
 func get_citizen_status_data(cit_idx: int) -> Dictionary:
