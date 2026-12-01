@@ -144,6 +144,18 @@ func _process(_dt: float) -> bool:
 		if not ai_of(dm).out or brain_of(dm).state != KCombatBrain.State.DOWNED:
 			down_fig_ok = false
 	ok("the fallen stay down", down_fig_ok)
+	# ... on the ground, not standing frozen: each one's head is near the earth, and stays there
+	run(4.0)
+	var heads := PackedStringArray()
+	var high := 0
+	for d_v2: Variant in downs:
+		var dm2: Node3D = (d_v2 as Array)[0]
+		var sk2 := (dm2.get("fig") as KCharFigure).skeleton
+		var hy := (sk2.global_transform * sk2.get_bone_global_pose(sk2.find_bone("Head")).origin).y - (dm2.call("feet") as Vector3).y
+		heads.append("%.2f" % hy)
+		if hy > 0.75:
+			high += 1
+	ok("... lying on the ground: no fallen head higher than a knee", high == 0 and not downs.is_empty(), "heads at %s m" % ", ".join(heads))
 
 	# ---- orders: a second raid, the clock stopped while they are given
 	var alive: Array = combat.call("standing", "party")

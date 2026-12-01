@@ -464,7 +464,8 @@ func _process(dt: float) -> void:
 		metrics["us_doors"] = lerpf(float(metrics.get("us_doors", 0.0)), float(u1 - u0), 0.05)
 		metrics["us_lights"] = lerpf(float(metrics.get("us_lights", 0.0)), float(u2 - u1), 0.05)
 	if clock_rate > 0.0 and sky != null:
-		sky.hour += dt * clock_rate / 3600.0
+		# (a raid being fought before the player's eyes is fought in real time, whatever the clock was running at)
+		sky.hour += dt * minf(clock_rate, float(sim.call("clock_cap")) if sim != null and sim.has_method("clock_cap") else INF) / 3600.0
 		if sky.hour >= 24.0:
 			sky.hour -= 24.0
 			sky.day += 1.0

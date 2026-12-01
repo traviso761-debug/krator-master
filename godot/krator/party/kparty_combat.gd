@@ -10,6 +10,10 @@ extends Node
 ##
 ## A foe is a party member's node that the party does not hold (it is stepped here, and takes no orders). While a fight
 ## is on, a fighter's figure is posed by its brain (KPartyMember.pose_by); out of one, a member is its own again.
+##
+## It serves a fight with no party in it too (a town's lancers against raiders: esper/es_fight.gd): setup(null), then
+## add_body for each side, the bodies KFightBody (krator/combat/kfight_body.gd) or anything a member is. Sides are
+## "party" (ours, or the town's) and "foe".
 
 const Member := preload("res://krator/party/kparty_member.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -31,7 +35,8 @@ var links: KCombatLinks = null
 var director: KCombatDirector = null
 var audio: KCombatAudio = null
 var fighters: Array = []         # [{member, brain, stats, ai, side, down_t}]
-var foes: Array = []             # the members that are not the party's
+var foes: Array = []             # the members that are not the party's: what a look or a click can be on
+var bodies: Array = []           # the bodies stepped here (the party steps its own members)
 var by_member: Dictionary = {}
 var by_brain: Dictionary = {}
 var fighting := false            # both sides have someone standing
@@ -58,14 +63,15 @@ func setup(p_party: Node3D, sound: bool = true) -> void:
 
 ## a member (the party's, or a foe) given its brain, stats and autopilot. `skill`: its stats scaled (a raider is no
 ## Spear-Queen). Returns its record, {} if it has no figure.
-func enlist(m: Node3D, side: String, skill: float = 1.0) -> Dictionary:
+func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {}) -> Dictionary:
 	if by_member.has(m):
 		return by_member[m]
 	var fig := m.get("fig") as KCharFigure
 	if fig == null:
 		return {}
 	Lab._install_combat_clips_on(fig)
-	var spec := PlayerAvatar.build_combat_spec_from_preset(m.get("preset") as Dictionary)
+	# its skills: `stats` given ({martial_arts, melee_atk, melee_def, dodge, toughness, strength, dexterity}), or its preset's
+	var spec := {"stats": stats} if not stats.is_empty() else PlayerAvatar.build_combat_spec_from_preset(m.get("preset") as Dictionary)
 	var st := KCombatStats.new("human", 100.0)
 	var br := KCombatBrain.new()
 	br.name = "Brain"
@@ -115,6 +121,55 @@ static func style_of(fig: KCharFigure) -> String:
 	return "martial_arts"
 
 
+## a body that is not the party's taken into the fight on a side ("party" or "foe"), stepped here from now on. `m`: a
+## KFightBody, or anything with a member's walking parts. Returns its record ({} if it has no figure)
+func add_body(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {}) -> Dictionary:
+	var f := enlist(m, side, skill, stats)
+	if f.is_empty():
+		return {}
+	if not bodies.has(m):
+		bodies.append(m)
+	if side == "foe" and not foes.has(m):
+		foes.append(m)
+	return f
+
+
+## a fighter let go (the fight is done with it): its brain and what the brain hung on its skeleton are taken off, and
+## its figure is its keeper's again. A body added here is no longer stepped
+func discharge(m: Node3D) -> void:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty():
+		return
+	var br := f["brain"] as KCombatBrain
+	director.unregister_fighter(br)
+	for ex_v: Variant in director._exchanges:
+		if (ex_v as Dictionary)["attacker"] == br or (ex_v as Dictionary)["defender"] == br:
+			(ex_v as Dictionary)["done"] = true
+	for hb_v: Variant in br.hitboxes:
+		if is_instance_valid(hb_v):
+			var hat := (hb_v as Node).get_parent()
+			(hat if hat is BoneAttachment3D else (hb_v as Node)).queue_free()
+	for z: Variant in br.hurtboxes:
+		var hurt := br.hurtboxes[z] as Node
+		if is_instance_valid(hurt):
+			# (each hangs from a bone attachment made for it)
+			var att := hurt.get_parent()
+			(att if att is BoneAttachment3D else hurt).queue_free()
+	br.queue_free()
+	fighters.erase(f)
+	by_member.erase(m)
+	by_brain.erase(br)
+	bodies.erase(m)
+	foes.erase(m)
+	for o_v: Variant in fighters:
+		var o := (o_v as Dictionary)["ai"] as KCombatAI
+		if o.target == f["ai"]:
+			o.target = null
+		if o.ordered == f["ai"]:
+			o.ordered = null
+	m.set("pose_by", Callable())
+
+
 ## a foe stood in the world: a preset (PlayerAvatar's), made a member's node the party does not hold
 func add_foe(preset: Dictionary, at: Vector3, yaw: float = 0.0, skill: float = 0.7) -> Node3D:
 	var m := Member.new()
@@ -122,8 +177,10 @@ func add_foe(preset: Dictionary, at: Vector3, yaw: float = 0.0, skill: float = 0
 	m.setup(preset, party.get("ground_y") as Callable)
 	m.place(at, yaw)
 	foes.append(m)
+	bodies.append(m)
 	if enlist(m, "foe", skill).is_empty():
 		foes.erase(m)
+		bodies.erase(m)
 		m.queue_free()
 		return null
 	# a red ring on the ground under him: from above, who is not ours
@@ -389,7 +446,7 @@ func click(o: Vector3, d: Vector3, right: bool, _shift: bool = false) -> bool:
 func step(dt: float) -> void:
 	if fighters.is_empty() or director.tactical_paused:
 		return
-	for m_v: Variant in foes:
+	for m_v: Variant in bodies:
 		(m_v as Node3D).call("step", dt)
 	var heads: Array = []
 	for f_v: Variant in fighters:
@@ -530,11 +587,16 @@ func _down(f: Dictionary, by: Dictionary, zone: String) -> void:
 			ex["done"] = true
 	br._disable_all_hitboxes()
 	br.active_attack_link = {}
-	if br.state == KCombatBrain.State.DOWNED:
-		br._downed_phase = 0
-		br.state_duration = 1e9
+	if br.state == KCombatBrain.State.DOWNED and br._downed_phase == 0:
+		br.state_duration = 1e9                   # (already falling: it stays where the fall leaves it)
 	else:
+		# (standing, or on its way back up from a knock-down: down it goes)
 		br.enter_downed("knock_down", "ual_get_up", 1e9, 0.65)
+	# (the fall is where it rests: a clip played once goes back to the figure's standing clip when it ends, and the
+	# fallen stood up again, frozen in their guard)
+	var fig := m.get("fig") as KCharFigure
+	if fig != null and fig._clip != "":
+		fig.looping = fig._clip
 	director.release_all_slots_for(br)
 	var by_m: Node3D = by.get("member") if not by.is_empty() else null
 	fighter_down.emit(m, by_m, zone)
