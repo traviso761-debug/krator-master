@@ -23,14 +23,16 @@
             "lab:animation",
             "lab:combat",
             "lab:arsenal",
-            "lab:trade"
+            "lab:trade",
+            "lab:party"
           ],
           "labels": {
             "lab:wardrobe": "Outfits",
             "lab:animation": "Animation",
             "lab:combat": "Combat",
             "lab:arsenal": "Props & arms",
-            "lab:trade": "Jobs & trade"
+            "lab:trade": "Jobs & trade",
+            "lab:party": "Party, items & hauling"
           }
         }
       ]

@@ -9,6 +9,8 @@ extends PanelContainer
 
 signal closed()
 signal citizen_selected(cit_idx: int)
+signal equipment_requested()
+signal inventory_requested()
 
 
 class BarMeter extends Control:
@@ -85,6 +87,12 @@ var _heat_box: VBoxContainer
 var _heat_val_lbl: Label
 var _heat_bar: BarMeter
 var _heat_air_lbl: Label
+var _who_box: HBoxContainer
+var _who_portrait: TextureRect
+var _who_load_lbl: Label
+var _who_load_bar: BarMeter
+var _who_equip_btn: Button
+var _who_inv_btn: Button
 
 
 func _init() -> void:
@@ -335,6 +343,58 @@ func _init() -> void:
 	_obj_bars_box.add_theme_constant_override("separation", 3)
 	_obj_box.add_child(_obj_bars_box)
 
+	# 4. Who or what is selected, bottommost left: its picture, what it carries against what it can, and the buttons that
+	# open its equipment and its inventory. Shown only when the data carries `portrait` (a host with a party sends it).
+	_who_box = HBoxContainer.new()
+	_who_box.name = "WhoBox"
+	_who_box.visible = false
+	_who_box.add_theme_constant_override("separation", 8)
+	root_vb.add_child(_who_box)
+	var pf := PanelContainer.new()
+	var pfs := StyleBoxFlat.new()
+	pfs.bg_color = Color(0.05, 0.045, 0.04, 0.95)
+	pfs.border_color = Color(0.76, 0.58, 0.26, 0.92)
+	pfs.set_border_width_all(1)
+	pfs.set_corner_radius_all(4)
+	pf.add_theme_stylebox_override("panel", pfs)
+	_who_box.add_child(pf)
+	_who_portrait = TextureRect.new()
+	_who_portrait.name = "Portrait"
+	_who_portrait.custom_minimum_size = Vector2(72.0, 72.0)
+	_who_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_who_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pf.add_child(_who_portrait)
+	var who_vb := VBoxContainer.new()
+	who_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who_vb.alignment = BoxContainer.ALIGNMENT_END
+	who_vb.add_theme_constant_override("separation", 4)
+	_who_box.add_child(who_vb)
+	_who_load_lbl = Label.new()
+	_who_load_lbl.add_theme_font_size_override("font_size", 10)
+	_who_load_lbl.add_theme_color_override("font_color", Color(0.86, 0.80, 0.68))
+	who_vb.add_child(_who_load_lbl)
+	_who_load_bar = BarMeter.new(13.0)
+	who_vb.add_child(_who_load_bar)
+	var who_btns := HBoxContainer.new()
+	who_btns.add_theme_constant_override("separation", 6)
+	who_vb.add_child(who_btns)
+	_who_equip_btn = Button.new()
+	_who_equip_btn.name = "EquipmentButton"
+	_who_equip_btn.text = "Equipment"
+	_who_equip_btn.tooltip_text = "What is worn and held: drag things on and off the body (E)"
+	_who_equip_btn.focus_mode = Control.FOCUS_NONE
+	_who_equip_btn.add_theme_font_size_override("font_size", 11)
+	_who_equip_btn.pressed.connect(func() -> void: equipment_requested.emit())
+	who_btns.add_child(_who_equip_btn)
+	_who_inv_btn = Button.new()
+	_who_inv_btn.name = "InventoryButton"
+	_who_inv_btn.text = "Inventory"
+	_who_inv_btn.tooltip_text = "What is carried (I)"
+	_who_inv_btn.focus_mode = Control.FOCUS_NONE
+	_who_inv_btn.add_theme_font_size_override("font_size", 11)
+	_who_inv_btn.pressed.connect(func() -> void: inventory_requested.emit())
+	who_btns.add_child(_who_inv_btn)
+
 
 static func _sec_lbl(txt: String) -> Label:
 	var l := Label.new()
@@ -511,6 +571,20 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 				ohb.add_child(olbl)
 				ohb.add_child(obar)
 				_obj_bars_box.add_child(ohb)
+
+	# who or what it is, bottommost left: {portrait: Texture2D, carry: {cur, max} kg, equipment: bool (it has things to wear)}
+	_who_box.visible = data.has("portrait")
+	if _who_box.visible:
+		_who_portrait.texture = data.get("portrait") as Texture2D
+		var carry: Dictionary = data.get("carry", {}) as Dictionary
+		var c_cur: float = float(carry.get("cur", 0.0))
+		var c_max: float = maxf(1.0, float(carry.get("max", 1.0)))
+		_who_load_lbl.visible = not carry.is_empty()
+		_who_load_bar.visible = not carry.is_empty()
+		_who_load_lbl.text = "Carrying %.1f of %.0f kg%s" % [c_cur, c_max, ("  ·  slowed to %d %%" % int(round(float(carry.get("speed", 1.0)) * 100.0))) if c_cur > c_max else ""]
+		_who_load_bar.set_bar(c_cur / c_max, Color(0.86, 0.26, 0.24) if c_cur > c_max else Color(0.60, 0.66, 0.36), "%d%%" % int(round(c_cur / c_max * 100.0)))
+		_who_equip_btn.visible = bool(data.get("equipment", true))
+		_who_inv_btn.visible = bool(data.get("equipment", true))
 
 	visible = chrome_vis
 	place_bottom_left()

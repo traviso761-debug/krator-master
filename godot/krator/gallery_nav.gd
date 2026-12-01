@@ -220,6 +220,17 @@ const CURATED := {
 		"scene": "res://character_creator.tscn",
 		"blurb": "Select any Recruitable PC or custom Adventurer from visual portrait cards to spawn in 3rd-person across Krator worlds and the Kenshi+ Sparring Arena."
 	},
+	"lab:party": {
+		"name": "Party Yard",
+		"subtitle": "Twin Spear-Queens · Inventory, Equipment, Hauling & Carts",
+		"section": "lab",
+		"source": "godot/party_yard.gd",
+		"tag": "PARTY & ITEMS",
+		"badge": "PARTY & ITEMS",
+		"accent": Color(0.96, 0.78, 0.40),
+		"scene": "res://party_yard.tscn",
+		"blurb": "Kira and Kiri under your hand: click to select, right click to send, pick things up, slide them onto the body, open chests, haul loads alone or together, pull a cart, or walk one of them by hand in first person."
+	},
 	"lab:wardrobe": {
 		"name": "Character & Wardrobe Studio",
 		"subtitle": "59 Peoples · 6,600+ 1K PBR Garments · Named NPC Baker",

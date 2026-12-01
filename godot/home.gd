@@ -578,14 +578,35 @@ func _build_character(v: VBoxContainer, col: Color) -> void:
 		var pid := str(p.get("id", ""))
 		var meta := PlayerAvatar.get_culture_meta(str(p.get("culture", "")))
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(300.0, 78.0)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.text = "%s%s\n%s" % ["●  " if pid == sel else "", str(p.get("name", "Wayfarer")), str(meta.get("label", ""))]
-		b.add_theme_font_size_override("font_size", 15)
+		b.custom_minimum_size = Vector2(330.0, 78.0)
+		b.clip_contents = true
 		b.tooltip_text = KratorLore.tip_for_name(str(meta.get("label", "")).get_slice("(", 0).strip_edges())
 		_button_style(b, col if pid == sel else col.darkened(0.25), true)
-		b.icon = PlayerAvatar.get_preset_thumbnail_texture(p)
-		b.expand_icon = true
+		# the portrait at one size whatever its picture's (a button's own icon keeps the picture's size)
+		var row := HBoxContainer.new()
+		row.set_anchors_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 7.0
+		row.offset_top = 6.0
+		row.offset_right = -7.0
+		row.offset_bottom = -6.0
+		row.add_theme_constant_override("separation", 10)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(row)
+		var tr := TextureRect.new()
+		tr.custom_minimum_size = Vector2(62.0, 0.0)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.texture = PlayerAvatar.get_preset_thumbnail_texture(p)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(tr)
+		var nl := Label.new()
+		nl.text = "%s%s\n%s" % ["●  " if pid == sel else "", str(p.get("name", "Wayfarer")), str(p.get("subtitle", "")) if str(p.get("subtitle", "")) != "" else str(meta.get("label", ""))]
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nl.clip_text = true
+		nl.add_theme_font_size_override("font_size", 15)
+		nl.add_theme_color_override("font_color", INK)
+		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(nl)
 		b.pressed.connect(func():
 			PlayerAvatar.set_active_preset_id(pid)
 			_refresh_strip()
