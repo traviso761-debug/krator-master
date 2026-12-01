@@ -79,7 +79,9 @@
   }
   function furnishAll() {
     clearFurniture();
-    plansById = {};
+    /* the last seed's plans let go before the next seed's are built: held through the map, two seeds' plans of the sheet's 4395
+       rooms passed V8's heap limit and the renderer died on reseed (verify --sets --seeds 2, Stage 8) */
+    plansById = {}; plans = []; residences = [];
     plans = rooms.map(function (R) {
       const C = catalogFor(R);
       const P = furnishRoom(R, C, { seed: seed });
