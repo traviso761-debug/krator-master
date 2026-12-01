@@ -58,7 +58,7 @@ func _process(dt: float) -> bool:
 	# other fighter hidden and the panels off, so a picture can be counted
 	if OS.get_environment("DUEL_RGB") != "" and not set_view:
 		set_view = true
-		lab.call("set_debug_view_mode", 1)
+		lab.call("set_debug_view_mode", int(OS.get_environment("DUEL_VIEW")) if OS.get_environment("DUEL_VIEW") != "" else 1)
 		for cn: String in ["_combat_panel", "_combat_hud_root"]:
 			var c_ui: Variant = lab.get(cn)
 			if c_ui is CanvasItem:

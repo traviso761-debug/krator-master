@@ -3203,8 +3203,8 @@ func _ease_follow(c: Dictionary) -> void:
 const LEG_FOLLOW := 0.85        # the share of a thigh's swing a chain on its side takes (_rigid)
 const LEG_FOLLOW_A0 := 30.0     # degrees of thigh swing from hanging where the follow starts, and where it is whole
 const LEG_FOLLOW_A1 := 55.0
-const LEG_RIDE_Y0 := 0.0        # the thigh's rise (its direction's y: 0 level, 1 straight up) where the lay-on-leg starts to let go, and is gone
-const LEG_RIDE_Y1 := 0.30
+const LEG_RIDE_Y0 := 0.55       # the thigh's rise (its direction's y: 0 level, 1 straight up) where the lay-on-leg starts to let go, and is gone
+const LEG_RIDE_Y1 := 0.85
 const LEG_RIDE := 0.06          # metres the cloth laid on a raised leg stands off the leg's capsule: the bare limb's; trousers are worn over it (_rigid)
 func _rigid(ch: Dictionary) -> Transform3D:
 	var M: Transform3D = _gp(ch["parent"]) * (ch["pbind"] as Transform3D)

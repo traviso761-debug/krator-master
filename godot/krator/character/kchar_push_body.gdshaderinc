@@ -319,6 +319,19 @@ void fragment() {
 	}
 #endif
 
+	// The INSIDE of a garment (a robe's seen up a lifted hem, a sleeve's at the cuff) is in its own shade. Lit as the
+	// outside is, with the outside's gloss, back light and rim, a robe lifted by a kick showed its inside as pale sheets
+	// that read as see-through (the owner's frames, 2026-11-30): darkening the colour alone did nothing, the pale was
+	// the light added on top. Matte, self-shadowed, half the colour
+	if (!FRONT_FACING) {
+		ALBEDO *= 0.5;
+		SPECULAR = 0.0;
+		ROUGHNESS = 1.0;
+		AO = 0.3;
+		AO_LIGHT_AFFECT = 1.0;
+		BACKLIGHT = vec3(0.0);
+		RIM = 0.0;
+	}
 	// Push back-faces slightly deeper so folded two-sided cloth/skirts never Z-fight their own outer wall
 	vec4 bc = PROJECTION_MATRIX * vec4(VERTEX.xy, VERTEX.z - BACK_DEPTH, 1.0);
 	DEPTH = FRONT_FACING ? FRAGCOORD.z : bc.z / bc.w;
