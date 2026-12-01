@@ -230,7 +230,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
-		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else ("walk" if bool(e["moving"]) else String(e["idle_clip"]))
+		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
 				fig.play(_resolve_anim(fig, want_clip))
@@ -460,7 +460,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 
 		# Ensure clip matches current talking/moving/dwelling state (steps through natural conversational gestures!)
 		var talk_clip_s := String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())])
-		var want_clip: String = talk_clip_s if is_talking else ("walk" if bool(e["moving"]) else String(e["idle_clip"]))
+		var want_clip: String = talk_clip_s if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		var in_front := true
 		if cam_fwd.length_squared() > 0.01 and cam_dist > 7.5:
 			var to_npc := (actor.global_position - get_viewport().get_camera_3d().global_position).normalized()

@@ -1,0 +1,175 @@
+extends SceneTree
+## Skywatch's citizens on the item mechanics, for the eye. Windowed, on the GPU lane (from the repo root):
+##   python tools/harness.py lock --lane rtx -- <godot> --path godot --resolution 1600x900 --script res://tests/skywatch_items_shots.gd -- --out=<folder>
+## The sim is stepped to each moment (the clock held there), the camera set, and the view pictured:
+##   dock        mid-morning at the cliff-foot dock: porters waiting together by the door, or at a cart
+##   porter      one of them selected: the status window with its picture, load and the inventory screens
+##   crate       two porters with a crate between them, staged at the dock
+##   evening     a caravan standing for the night at its depot, its people about the town
+##   visitor     one of a caravan's people in the town, as near as the camera can be put
+var sw: Node3D = null
+var sim: Node3D = null
+var out_dir := ""
+var pf := 0
+var stage := -1
+var wait := 0
+var shots: Array = ["dock", "porter", "crate", "evening", "visitor"]
+var views: Array = []        # the pictures still to take of this stage: [suffix, eye, at]
+var suffix := ""
+
+
+func _initialize() -> void:
+	for raw: String in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if raw.begins_with("--out="):
+			out_dir = raw.trim_prefix("--out=").trim_prefix("\"").trim_suffix("\"")
+	sw = (load("res://skywatch.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(sw)
+
+
+func _hold_clock() -> void:
+	# the sky at the sim's own minute, and held: the host's clock does not then jump the sim back
+	var sm := float(sim.get("sim_minute"))
+	var sky: Object = sw.get("sky")
+	sky.set("day", floorf(sm / 1440.0))
+	sky.set("hour", fposmod(sm, 1440.0) / 60.0)
+	sw.set("clock_rate", 0.0)
+
+
+func _look(eye: Vector3, at: Vector3) -> void:
+	sw.call("_pose_camera_look", eye, at)
+
+
+func _next_view(frames: int) -> bool:
+	if views.is_empty():
+		return false
+	var v: Array = views.pop_front()
+	suffix = str(v[0])
+	_look(v[1] as Vector3, v[2] as Vector3)
+	wait = frames
+	return true
+
+
+func _physics_process(_dt: float) -> bool:
+	pf += 1
+	if pf < 8:
+		return false
+	if sim == null:
+		sim = sw.get("sim_layer") as Node3D
+		sw.call("clear_selected_target")
+		var ui: Object = sw.get("host_ui")
+		if ui != null:
+			ui.call("set_chrome_visible", false)
+	if wait > 0:
+		wait -= 1
+		if wait == 0:
+			var path := "%s/skywatch-%s%s.png" % [out_dir, str(shots[stage]), suffix]
+			root.get_texture().get_image().save_png(path)
+			print("shot ", path)
+		return false
+	if _next_view(70):
+		return false
+	stage += 1
+	if stage >= shots.size():
+		sw.queue_free()
+		quit(0)
+		return true
+	var cits: Array = sim.get("citizens")
+	var rest_at := Vector3(-8.4, 4.52, 86.8)       # the sim's PORTER_REST_AT
+	match str(shots[stage]):
+		"dock":
+			# eleven in the morning: the carts are out and the porters wait together by the dock door
+			sim.call("jump_to_clock", 45.0, 8.6)
+			for i in range(10):
+				sim.call("step_minutes", 14.5)
+			_hold_clock()
+			views = [["", Vector3(-0.5, 9.5, 99.5), Vector3(-11.5, 5.0, 87.0)],
+				["-ring", rest_at + Vector3(4.6, 2.5, 5.4), rest_at + Vector3(0.0, 0.8, 0.0)],
+				["-ring2", rest_at + Vector3(-5.0, 2.2, 4.4), rest_at + Vector3(0.0, 0.8, 0.0)]]
+			_next_view(150)
+		"porter":
+			for pi_v: Variant in (sim.call("_porters") as Array):
+				var pc: Dictionary = cits[int(pi_v)]
+				if str(pc.get("porter_state", "")) == "rest" and str(pc["act"]) == "WORK" and not bool(pc["moving"]) and not bool(pc["hidden"]):
+					sw.call("select_citizen", int(pi_v))
+					sw.call("toggle_citizen_screens", true, true)
+					var pp: Vector3 = pc["pos"]
+					var away: Vector3 = (pp - rest_at)
+					away.y = 0.0
+					away = away.normalized() if away.length() > 0.1 else Vector3(0, 0, 1)
+					views = [["", rest_at - away * 3.4 + Vector3(0.0, 2.0, 0.0), pp + Vector3(0.0, 1.0, 0.0)]]
+					print("porter ", pc["name"], " at ", pp)
+					break
+			if not _next_view(110):
+				print("porter: none waiting")
+		"crate":
+			sw.call("clear_selected_target")
+			sw.call("toggle_citizen_screens", false, false)
+			var pa: Dictionary = {}
+			var pb: Dictionary = {}
+			for pi_v2: Variant in (sim.call("_porters") as Array):
+				var pc2: Dictionary = cits[int(pi_v2)]
+				if str(pc2.get("porter_cargo_good", "")) == "" and str(pc2.get("team_role", "")) == "" and str(pc2.get("porter_state", "")) == "rest" and str(pc2["act"]) == "WORK" and not bool(pc2["moving"]):
+					if pa.is_empty():
+						pa = pc2
+					elif pb.is_empty():
+						pb = pc2
+			if pb.is_empty():
+				print("crate: no two porters waiting")
+			else:
+				var t0 := float(sim.get("sim_minute"))
+				var waited: float = sim.call("_start_team", pa, int(pb["idx"]), "bronze_ingots", 5.0, "sw_town_granary")
+				pa["porter_cargo_good"] = "bronze_ingots"
+				pa["porter_cargo_qty"] = 5.0
+				pa["porter_dst_id"] = "sw_town_granary"
+				sim.call("_assign_task", pa, {"act": "WORK", "place_id": "sw_town_granary", "dur": 12.0, "errand_kind": "", "errand_good": "", "depart_delay": waited}, t0, false)
+				sim.set("sim_minute", t0 + waited + 0.07)
+				sim.call("_evaluate_all_poses", t0 + waited + 0.07)
+				_hold_clock()
+				var lp: Vector3 = pa["pos"]
+				var yw := float(pa["yaw"])
+				var fwd := Vector3(sin(yw), 0.0, cos(yw))
+				var side := Vector3(cos(yw), 0.0, -sin(yw))
+				var mid: Vector3 = lp - fwd * 0.9 + Vector3(0.0, 0.9, 0.0)
+				print("crate lead at ", lp, " yaw ", yw, " waited ", waited)
+				views = [["", mid + side * 4.2 + Vector3(0.0, 1.0, 0.0), mid],
+					["-b", mid - side * 4.2 + Vector3(0.0, 1.0, 0.0), mid],
+					["-c", mid + fwd * 3.6 + side * 2.6 + Vector3(0.0, 1.6, 0.0), mid]]
+				_next_view(120)
+		"evening":
+			# a quarter past six: the caravans that came in the afternoon stand for the night
+			sim.call("jump_to_clock", 45.0, 12.0)
+			for i in range(25):
+				sim.call("step_minutes", 15.0)
+			_hold_clock()
+			var wag: Array = sim.get("_caravan_wagon_nodes")
+			var cvs: Array = sim.get("caravans")
+			for vi in range(cvs.size()):
+				if str((cvs[vi] as Dictionary)["state"]) != "trading" or vi >= wag.size():
+					continue
+				var mid2 := Vector3.ZERO
+				var n := 0
+				for w_v: Variant in (wag[vi] as Array):
+					if w_v is Node3D and (w_v as Node3D).visible:
+						mid2 += (w_v as Node3D).global_position
+						n += 1
+				if n == 0:
+					continue
+				mid2 /= float(n)
+				print("evening caravan ", (cvs[vi] as Dictionary)["id"], " wagons ", n, " at ", mid2)
+				views = [["", mid2 + Vector3(9.0, 5.5, 11.0), mid2 + Vector3(0.0, 1.0, 0.0)],
+					["-b", mid2 + Vector3(-10.0, 5.0, -8.0), mid2 + Vector3(0.0, 1.0, 0.0)]]
+				break
+			if not _next_view(150):
+				print("evening: no caravan standing")
+		"visitor":
+			var k := 0
+			for v_v: Variant in (sim.get("visitors") as Array):
+				var v: Dictionary = v_v
+				if bool(v["in_town"]) and not bool(v["hidden"]) and str(v["task"]) != "wagon" and k < 3:
+					var vp: Vector3 = v["pos"]
+					views.append(["" if k == 0 else "-%d" % k, vp + Vector3(3.6, 2.4, 4.4), vp + Vector3(0.0, 1.1, 0.0)])
+					print("visitor ", v["task"], " at ", v["place_id"], " bought ", v["bought"], " talking ", v["has_look"])
+					k += 1
+			if not _next_view(120):
+				print("visitor: none about")
+	return false

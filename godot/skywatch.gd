@@ -23,6 +23,10 @@ const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 const SkywatchSimLayerScript := preload("res://skywatch/sw_sim_layer.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const KratorPlayerAvatarScript := PlayerAvatar
+const KPortraitCam := preload("res://krator/portrait_cam.gd")
+const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
+const InventoryWindow := preload("res://krator/items/inventory_window.gd")
+const EquipmentWindow := preload("res://krator/items/equipment_window.gd")
 const BiomeTestbedGrassScript := preload("res://krator/biome_testbed_grass.gd")
 const KratorWeatherFxScript := preload("res://krator/weather_fx.gd")
 
@@ -32,6 +36,11 @@ const WEATHER_MODES: Array[String] = ["auto", "clear", "rain", "storm", "fog", "
 var repo_root: String = ""
 var sky: Node3D = null
 var host_ui: KratorHostUI = null
+var _portrait_cam: Node = null
+var _item_thumbs: Node = null
+var _inv_win: PanelContainer = null
+var _eq_win: PanelContainer = null
+var _blank_tex: Texture2D = null
 
 var celestial: RefCounted = null
 var mat_lib: RefCounted = null
@@ -776,6 +785,12 @@ func _setup_ui() -> void:
 		host_ui.status_window.connect("closed", func() -> void: clear_selected_target())
 	if host_ui.status_window != null and host_ui.status_window.has_signal("citizen_selected"):
 		host_ui.status_window.connect("citizen_selected", func(cit_idx: int) -> void: select_citizen(cit_idx))
+	# who or what is selected, pictured live in the status window's corner; a citizen's inventory and equipment
+	_portrait_cam = KPortraitCam.new()
+	add_child(_portrait_cam)
+	if host_ui.status_window != null and host_ui.status_window.has_signal("inventory_requested"):
+		host_ui.status_window.connect("inventory_requested", func() -> void: toggle_citizen_screens(true, false))
+		host_ui.status_window.connect("equipment_requested", func() -> void: toggle_citizen_screens(true, true))
 
 	# Row 1: Observatory Native Controls (Eyepiece `T`, Sightlines `B`, Doors `O`/`E`, Lighting `L`, Minarets, Labels)
 	var r_obs := HBoxContainer.new()
@@ -2506,10 +2521,65 @@ func select_at_screen_pos(screen_pos: Vector2) -> Dictionary:
 	return sdata
 
 
+## a selected citizen's inventory screen (and, with it, the equipment screen): looked at, not handled
+func toggle_citizen_screens(inv_on: bool, eq_on: bool) -> void:
+	if host_ui == null or sim_layer == null or str(_selected_target.get("type", "")) != "citizen":
+		return
+	if _item_thumbs == null:
+		_item_thumbs = KItemThumbs.new()
+		host_ui.add_child(_item_thumbs)
+		_inv_win = InventoryWindow.new()
+		_inv_win.set("thumbs", _item_thumbs)
+		_inv_win.set("read_only", true)
+		_inv_win.visible = false
+		host_ui.add_child(_inv_win)
+		_eq_win = EquipmentWindow.new()
+		_eq_win.set("thumbs", _item_thumbs)
+		_eq_win.set("read_only", true)
+		_eq_win.visible = false
+		host_ui.add_child(_eq_win)
+	var was_inv: bool = _inv_win.visible
+	var was_eq: bool = _eq_win.visible
+	_eq_win.visible = (not was_eq) if eq_on else false
+	_inv_win.visible = true if _eq_win.visible else ((not was_inv) if not eq_on else false)
+	_bind_citizen_screens()
+
+
+func _bind_citizen_screens() -> void:
+	if _inv_win == null or not (_inv_win.visible or _eq_win.visible):
+		return
+	if str(_selected_target.get("type", "")) != "citizen":
+		_inv_win.visible = false
+		_eq_win.visible = false
+		return
+	var ci: int = int(_selected_target["idx"])
+	var inv: RefCounted = sim_layer.call("get_citizen_inventory", ci)
+	if inv == null:
+		return
+	var cits: Array = sim_layer.get("citizens") as Array
+	var who: String = str((cits[ci] as Dictionary).get("name", "Citizen"))
+	if _inv_win.get("inv") != inv:
+		_inv_win.call("bind", inv, who)
+		_eq_win.call("bind", inv, who)
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	_inv_win.reset_size()
+	_eq_win.reset_size()
+	var x: float = 376.0
+	if _eq_win.visible:
+		_eq_win.position = Vector2(x, maxf(60.0, vs.y - _eq_win.size.y - 12.0))
+		x += _eq_win.size.x + 10.0
+	_inv_win.position = Vector2(x, maxf(60.0, vs.y - _inv_win.size.y - 12.0))
+
+
 func _refresh_selection_status_window(force_now: bool = false) -> void:
 	if host_ui == null or host_ui.status_window == null:
 		return
 	if _selected_target.is_empty() or sim_layer == null:
+		if _portrait_cam != null:
+			_portrait_cam.call("unwatch")
+		if _inv_win != null:
+			_inv_win.visible = false
+			_eq_win.visible = false
 		host_ui.status_window.visible = false
 		if _selection_ring != null:
 			_selection_ring.visible = false
@@ -2523,6 +2593,14 @@ func _refresh_selection_status_window(force_now: bool = false) -> void:
 		var cits: Array = sim_layer.get("citizens") as Array
 		if ci >= 0 and ci < cits.size():
 			ring_pos = (cits[ci] as Dictionary).get("pos", null)
+		# the citizen's picture (live, while it is drawn), what it carries against what its strength carries, and the
+		# buttons that open its inventory and equipment
+		if not sdata.is_empty():
+			sdata.merge(sim_layer.call("get_citizen_carry_data", ci) as Dictionary, true)
+			_watch_selected(sim_layer.call("get_citizen_figure", ci) as Node3D, "cit-%d" % ci)
+			var pic: Texture2D = _portrait_cam.call("texture") if _portrait_cam != null else null
+			sdata["portrait"] = pic if pic != null else _blank_portrait()
+			_bind_citizen_screens()
 	elif stype == "storage":
 		var sti: int = int(_selected_target["idx"])
 		sdata = sim_layer.call("_format_storage_status_data", sti) as Dictionary
@@ -2535,6 +2613,11 @@ func _refresh_selection_status_window(force_now: bool = false) -> void:
 		var cts: Array = sim_layer.get("carts") as Array
 		if ki >= 0 and ki < cts.size():
 			ring_pos = (cts[ki] as Dictionary).get("pos", null)
+		_watch_selected(sim_layer.call("get_cart_node", ki) as Node3D, "cart-%d" % ki)
+		var cart_pic: Texture2D = _portrait_cam.call("texture") if _portrait_cam != null else null
+		if cart_pic != null and not sdata.is_empty():
+			sdata["portrait"] = cart_pic
+			sdata["equipment"] = false
 	elif stype == "caravan":
 		var vi: int = int(_selected_target["idx"])
 		sdata = sim_layer.call("_format_caravan_status_data", vi) as Dictionary
@@ -2562,6 +2645,24 @@ func _refresh_selection_status_window(force_now: bool = false) -> void:
 	var talk_open: bool = _npc_talk != null and _npc_talk.is_open()
 	host_ui.status_window.set("bottom_margin", 182.0 if (talk_open and vp_w < 1520.0) else 12.0)
 	host_ui.status_window.call("show_status", sdata, show_vis)
+
+
+func _watch_selected(node: Node3D, key: String) -> void:
+	if _portrait_cam == null:
+		return
+	if node == null:
+		_portrait_cam.call("unwatch")
+	else:
+		_portrait_cam.call("watch", node, key)
+
+
+## the corner's picture when the one selected is not in sight to be pictured: a plain dark tile
+func _blank_portrait() -> Texture2D:
+	if _blank_tex == null:
+		var img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0.10, 0.09, 0.08, 1.0))
+		_blank_tex = ImageTexture.create_from_image(img)
+	return _blank_tex
 
 
 func _current_sun_alt_rad() -> float:
@@ -3041,6 +3142,16 @@ func _apply_batch_job(job: Dictionary) -> void:
 		select_storage_container(int(job["select_storage"]))
 	elif job.has("inspect_citizen"):
 		select_citizen(int(job["inspect_citizen"]))
+	elif job.has("select_role"):
+		# the first citizen in sight whose role has these words (a picture of the status window on a porter, say);
+		# "screens": its inventory and equipment open as well
+		for cr_v: Variant in (sim_layer.get("citizens") as Array):
+			var cr: Dictionary = cr_v
+			if str(cr["role"]).contains(str(job["select_role"])) and not bool(cr.get("hidden", false)):
+				select_citizen(int(cr["idx"]))
+				if bool(job.get("screens", false)):
+					toggle_citizen_screens(true, true)
+				break
 
 
 func _capture_current_shot() -> void:

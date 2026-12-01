@@ -17,6 +17,7 @@ var slot := ""
 var thumbs: Node = null                    # KItemThumbs
 var on_refused: Callable = Callable()
 var on_changed: Callable = Callable()
+var read_only := false                     # looked at, not handled (another person's things)
 var _hover := false
 
 
@@ -52,7 +53,11 @@ func _get_tooltip(_at: Vector2) -> String:
 	var h := held()
 	if h.is_empty():
 		return (LABELS.get(slot, "") as String) if where == "worn" else ""
-	return KItems.describe(str(h["id"])) + ("\n× %d" % int(h["n"]) if int(h["n"]) > 1 else "")
+	var n := float(h["n"])
+	var whole := absf(n - roundf(n)) <= 0.01
+	if whole:
+		return KItems.describe(str(h["id"])) + (("\n× %d" % int(n)) if n > 1.0 else "")
+	return KItems.describe(str(h["id"])) + ("\n× %.1f  ·  %.1f kg in all" % [n, n * KItems.kg(str(h["id"]))])
 
 
 func _draw() -> void:
@@ -66,9 +71,9 @@ func _draw() -> void:
 		var tex: Texture2D = thumbs.call("texture", id) if thumbs != null else null
 		if tex != null:
 			draw_texture_rect(tex, r.grow(-3.0), false, Color(1, 1, 1, 0.45 if bool(h.get("shadow", false)) else 1.0))
-		if int(h["n"]) > 1:
+		if float(h["n"]) > 1.0 or absf(float(h["n"]) - roundf(float(h["n"]))) > 0.01:
 			var fnt := ThemeDB.fallback_font
-			var txt := str(int(h["n"]))
+			var txt := str(int(h["n"])) if absf(float(h["n"]) - roundf(float(h["n"]))) <= 0.01 else "%.1f" % float(h["n"])
 			var ts := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 			draw_string_outline(fnt, Vector2(size.x - ts.x - 4.0, size.y - 5.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.9))
 			draw_string(fnt, Vector2(size.x - ts.x - 4.0, size.y - 5.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.96, 0.84))
@@ -90,7 +95,7 @@ func _refuse(res: Dictionary) -> bool:
 
 func _get_drag_data(_at: Vector2) -> Variant:
 	var h := held()
-	if h.is_empty() or bool(h.get("shadow", false)):
+	if read_only or h.is_empty() or bool(h.get("shadow", false)):
 		return null
 	var pv := TextureRect.new()
 	pv.texture = thumbs.call("texture", str(h["id"])) if thumbs != null else null
@@ -103,7 +108,7 @@ func _get_drag_data(_at: Vector2) -> Variant:
 
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
-	if not (data is Dictionary) or not bool((data as Dictionary).get("krator_item", false)):
+	if read_only or not (data is Dictionary) or not bool((data as Dictionary).get("krator_item", false)):
 		return false
 	var d: Dictionary = data
 	if where == "worn":
@@ -176,7 +181,7 @@ func _gui_input(ev: InputEvent) -> void:
 ## the obvious thing: wear or wield what is in a place; take off what is on the body
 func quick() -> bool:
 	var h := held()
-	if h.is_empty() or inv == null:
+	if read_only or h.is_empty() or inv == null:
 		return false
 	if where == "worn":
 		if bool(h.get("shadow", false)):

@@ -16,6 +16,7 @@ signal refused(why: String)
 var inv: RefCounted = null
 var thumbs: Node = null
 var owner_name := ""
+var read_only := false
 var page_name := "body"
 var slots: Array = []
 var _title: Label
@@ -132,6 +133,7 @@ func refresh() -> void:
 	if inv == null:
 		return
 	_title.text = "%s  ·  inventory" % owner_name
+	_note.visible = not read_only
 	var load: float = inv.call("load_kg")
 	var cap: float = inv.call("cap_kg")
 	var gross: float = inv.call("gross_kg")
@@ -166,5 +168,6 @@ func refresh() -> void:
 		sl.set("inv", inv)
 		sl.set("where", page_name)
 		sl.set("index", i)
+		sl.set("read_only", read_only)
 		sl.queue_redraw()
 	reset_size()

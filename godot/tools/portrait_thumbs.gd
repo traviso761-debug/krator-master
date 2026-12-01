@@ -151,15 +151,15 @@ func _turn(p: Dictionary) -> void:
 	fig.rotation.y += wrapf(want - atan2(face.x, face.z), -PI, PI)
 
 
-## the way the face points, in the world: from the middle of the skull to the eyes and the mouth (measured on the face
-## itself: the head joint's own forward is turned some twenty degrees from it on one of the bodies)
+## the way the face points, in the world: from the middle of the skull to the mouth (measured on the face itself: the
+## head joint's own forward is turned some twenty-five degrees from it on one of the bodies; the kit's "eyes" entry is
+## not a point)
 func _face_dir() -> Vector3:
 	var skull: Array = fig._face_point("head")
-	var eyes: Array = fig._face_point("eyes")
 	var mouth: Array = fig._face_point("mouth")
-	if skull.is_empty() or eyes.is_empty() or mouth.is_empty():
+	if skull.is_empty() or mouth.is_empty():
 		return (fig.skeleton.global_transform.basis * fig.face_forward()).normalized()
-	var d: Vector3 = fig.skeleton.global_transform.basis * (((eyes[0] as Vector3) + (mouth[0] as Vector3)) * 0.5 - (skull[0] as Vector3))
+	var d: Vector3 = fig.skeleton.global_transform.basis * ((mouth[0] as Vector3) - (skull[0] as Vector3))
 	d.y = 0.0
 	return d.normalized() if d.length() > 1e-4 else Vector3(0, 0, 1)
 
