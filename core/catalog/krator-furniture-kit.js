@@ -2005,6 +2005,7 @@ const FK = (function () {
     if (R.plastic) fams.add('plastic');
     if (R.hide) fams.add('hide');
     if (S.tile && (R.build === 'hearth' || R.build === 'art')) fams.add('ceramic');
+    if (R.build === 'fire' && S.fire === 'pit') fams.add(S.clayFam || SLOT_DEFAULT.clayFam);   /* the pit's pot over the tripod is drawn in clay (B.fire): a terracotta clayFam declares it */
     if ((R.uses || []).indexOf('wood') >= 0 && (S.woodFam === 'bamboo' || S.legs === 'lashed' || S.motif === 'lash')) fams.add('rope');
     const out = new Set();
     for (const f0 of fams) { const f = f0 && f0.indexOf('/') > 0 ? f0.slice(f0.indexOf('/') + 1) : f0; out.add(FAMILY_TO_MATERIAL[f] || 'unassigned'); }   /* 'tex/base': the base names the material */

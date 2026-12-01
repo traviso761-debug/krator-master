@@ -11,7 +11,7 @@
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/sockets/38-symbols.js": "ed5b3086d1034e1c289dd79bb816833cbcbcb11d0719f3a1eafc6c302de837b0",
     "kits/catalog/KNOWN_ISSUES.md": "8051b58217e39a06f8aea4964126a9e24386ff209b2212794d85c47745333a1e",
     "kits/catalog/PORT.md": "60b88be25660284714cb06f79e10093912b22318d3c7207626e8b3bb35cd669e",
@@ -73,7 +73,7 @@
     "kits/catalog/tex/decal.patterns.xanadu.tapestry-pleasure-dome.albedo.webp": "370548ef7e6048dfe6dbad28b5968c8a99fdb5e7760d93dd5a32e74c73c2d7dc",
     "kits/catalog/tex/decal.patterns.xanadu.tapestry-sinuous-rills.albedo.webp": "8dd427679b505298dc9d35e5b0fe4b3a39698fc6903a604d8699f564071c744f",
     "kits/catalog/tex/pack.json": "052aaafb923930f4e50d958e1e4f93ddcaf5cd8c6577c51343cab123a3b241e8",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -83,12 +83,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/catalog/build-manifest.json": "81771e3dd4dbf4f210b29666595b7a1d7915dcedca539829c89996decdb85ff0",
-    "kits/catalog/dist/catalog.html": "4ef37ab7c1cd9812d1999d1b0a30aa16d9a0ba36001b1625a92eff39a0dd52d5"
+    "kits/catalog/build-manifest.json": "5e66ed1f658d0713ae11b65bc965005a251c8bccfd824bbee256f17a5cece5a0",
+    "kits/catalog/dist/catalog.html": "f0f1dfa83217ff0fd7c74b2ac4c76e8f876c5cf1503da763d4a7b9d74c896f18"
    },
    "outputs_raw": {
-    "kits/catalog/build-manifest.json": "e31d95db4b984dbda93e5c84181c32d0205090e44192c5b18a0dbeb2f90de2a6",
-    "kits/catalog/dist/catalog.html": "4ef37ab7c1cd9812d1999d1b0a30aa16d9a0ba36001b1625a92eff39a0dd52d5"
+    "kits/catalog/build-manifest.json": "36c5b7f375767b345942d0be97fd79e89276e26e9bd989c2b4b1214f42c345c7",
+    "kits/catalog/dist/catalog.html": "f0f1dfa83217ff0fd7c74b2ac4c76e8f876c5cf1503da763d4a7b9d74c896f18"
    }
   }
  }
