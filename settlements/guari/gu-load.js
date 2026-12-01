@@ -21,7 +21,7 @@ const ground=(x,z)=>Math.abs(x)<META.near.half-4&&Math.abs(z)<META.near.half-4?s
 /* the compounds' footprints (gu_arch.gd CANCHA): w the frontage, d the depth; h the houses' ridge */
 const DIMS={gu_cancha_lord:{w:28,d:22,h:6.2},gu_cancha_mid:{w:20,d:16,h:5.4},gu_cancha_small:{w:14,d:12,h:5.0}};
 const dims=(k,v)=>DIMS[k]?{key:k,v:v||0,w:DIMS[k].w,d:DIMS[k].d,h:DIMS[k].h,fw:DIMS[k].w,fd:DIMS[k].d}:null;
-module.exports={ROOT,META,ground,dims,DIMS,make:o=>GU_TOWN.make(Object.assign({dims,ground,streams:META.streams_lines,lakes:META.lakes},o||{}))};
+module.exports={ROOT,META,ground,dims,DIMS,make:o=>GU_TOWN.make(Object.assign({dims,ground,streams:META.streams_lines,lakes:META.lakes,springs:META.springs||[]},o||{}))};
 if(require.main===module){const t0=Date.now(),T=module.exports.make();
  console.log('Guari in '+(Date.now()-t0)+' ms: '+T.census.buildings+' compounds, '+T.census.people+' people; '+T.ways.length+' ways; '+
   T.dropped.length+' dropped');

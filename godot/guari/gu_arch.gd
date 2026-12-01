@@ -59,6 +59,10 @@ static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: No
 			canal(rec, mats, chunk, ground, B, origin)
 		"qollqa":
 			qollqa(rec, mats, chunk, ground, B, origin)
+		"springhouse":
+			springhouse(rec, mats, chunk, ground, B, origin)
+		"basin":
+			basin(rec, mats, chunk, ground, B, origin)
 
 
 static func ground_span(ground: Callable, x: float, z: float, yaw: float, hx: float, hz: float) -> Vector2:
@@ -532,10 +536,79 @@ static func canal(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	var hl := L * 0.5 - 0.02
 	var hw := cw * 0.5
 	B.quad_uv("water", Vector3(-hl, -0.14, -hw), Vector3(hl, -0.14, -hw), Vector3(hl, -0.14, hw), Vector3(-hl, -0.14, hw), Vector3.UP, 0.0, L / 4.0)
+	if bool(rec.get("bridge", false)):
+		# a slab bridge where a street meets the road the canal runs down: the slab over the coping, a stone ramp down each side
+		B.box("ashlar", Vector3(0.0, 0.04, 0.0), Vector3(2.4, 0.16, cw + 1.6), 0.0, true)
+		for e: float in [-1.0, 1.0]:
+			B.door_ramp("ashlar", ground, rec, y + 0.12, Vector2(0.0, e * (cw * 0.5 + 0.8)), Vector2(0.0, e), 2.4)
 	if into != null:
 		_end(into, parent, rec, y, origin, [])
 		return null
 	return _root(B, parent, mats, "GuariCanal", rec, y, L * 0.5 + 0.6, cw * 0.5 + 0.7)
+
+
+# ------------------------------------------------------------------------------------------------------------ the spring
+## the spring-house at the bake's spring (godot/data/guari/ground.json springs; the record's point is the outlet at the block's foot,
+## its front facing down the slope, +z): a stone chamber built over the outlet on a footing (the ground falls away before it, so
+## its floor stands above all of it: nothing of the ground fills it), its pool inside, a lintelled opening, a stone trough before
+## it; the town's canal begins past the trough (settlements/guari/src/40-gu-town.js)
+static func springhouse(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var mid := Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 1.5)
+	var span := ground_span(ground, x + mid.x, z + mid.z, yaw, 2.6, 2.6)
+	var y := span.y + 0.05
+	var foot := y - span.x + 0.4
+	var B := _begin(into, rec, y, origin)
+	var w := 3.6
+	var t := 0.6
+	var z0 := -1.0
+	var z1 := 2.4
+	var h := 2.4
+	B.frustum("drystone", 0.0, (z0 + z1) * 0.5 + 0.8, -foot, 0.0, w + 0.6, z1 - z0 + 2.2, w + 0.4, z1 - z0 + 2.0, true, true, false, "flags")
+	B.wall("drystone", Vector2(-w * 0.5, z0 + t * 0.5), Vector2(w * 0.5, z0 + t * 0.5), 0.0, h, t)
+	for e: float in [-1.0, 1.0]:
+		B.wall("drystone", Vector2(e * (w * 0.5 - t * 0.5), z0 + t), Vector2(e * (w * 0.5 - t * 0.5), z1), 0.0, h, t)
+	B.box("ashlar", Vector3(0.0, h - 0.35, z1 - 0.3), Vector3(w - 2.0 * t, 0.7, 0.6), 0.0, true)     # the lintel over the opening
+	B.box("ashlar", Vector3(0.0, h + 0.12, (z0 + z1) * 0.5), Vector3(w + 0.6, 0.24, z1 - z0 + 0.6), 0.0, true)
+	# the pool inside at the spring's level, the sill across the opening, the trough before it
+	B.box("ashlar", Vector3(0.0, 0.2, z1 - 0.15), Vector3(w - 2.0 * t, 0.4, 0.3), 0.0, true)
+	B.quad_uv("water", Vector3(-w * 0.5 + t, 0.3, z0 + t), Vector3(w * 0.5 - t, 0.3, z0 + t), Vector3(w * 0.5 - t, 0.3, z1 - 0.3), Vector3(-w * 0.5 + t, 0.3, z1 - 0.3), Vector3.UP, 0.0, 1.0)
+	for e: float in [-1.0, 1.0]:
+		B.box("ashlar", Vector3(e * 1.25, 0.35, z1 + 0.85), Vector3(0.3, 0.7, 1.7), 0.0, true)
+	B.box("ashlar", Vector3(0.0, 0.35, z1 + 1.55), Vector3(2.2, 0.7, 0.3), 0.0, true)
+	B.quad_uv("water", Vector3(-1.1, 0.26, z1 + 0.05), Vector3(1.1, 0.26, z1 + 0.05), Vector3(1.1, 0.26, z1 + 1.4), Vector3(-1.1, 0.26, z1 + 1.4), Vector3.UP, 0.0, 1.0)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return _root(B, parent, mats, "GuariSpringhouse", rec, y, 3.0, 4.0)
+
+
+## the plaza's basin: a stone-rimmed pool fed by the spring's canal from the north, its water at the record's level
+static func basin(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var hx := float(rec.get("hx", 5.5))
+	var hz := float(rec.get("hz", 3.6))
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := ground_span(ground, x, z, yaw, hx, hz)
+	var y := span.x
+	var lv := float(rec.get("level", span.y + 0.4)) - y
+	var foot := 0.4
+	var B := _begin(into, rec, y, origin)
+	var t := 0.6
+	var rim := lv + 0.3
+	B.box("ashlar", Vector3(0.0, (lv - 0.7 - foot) * 0.5, 0.0), Vector3(2.0 * hx, lv - 0.7 + foot, 2.0 * hz), 0.0, true)
+	B.wall("ashlar", Vector2(-hx, -hz + t * 0.5), Vector2(hx, -hz + t * 0.5), -foot, rim, t)
+	B.wall("ashlar", Vector2(-hx, hz - t * 0.5), Vector2(hx, hz - t * 0.5), -foot, rim, t)
+	for e: float in [-1.0, 1.0]:
+		B.wall("ashlar", Vector2(e * (hx - t * 0.5), -hz + t), Vector2(e * (hx - t * 0.5), hz - t), -foot, rim, t)
+	B.quad_uv("water", Vector3(-hx + t, lv, -hz + t), Vector3(hx - t, lv, -hz + t), Vector3(hx - t, lv, hz - t), Vector3(-hx + t, lv, hz - t), Vector3.UP, 0.0, 2.0)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return _root(B, parent, mats, "GuariBasin", rec, y, hx + 0.5, hz + 0.5)
 
 
 # ------------------------------------------------------------------------------------------------------------ the qollqa

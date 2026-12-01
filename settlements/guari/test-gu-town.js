@@ -81,10 +81,18 @@ const pieces=X.lots.concat(X.fixed,X.extras);
  T.ok('the '+X.terraces.length+' terrace flights stand under their canals\' water',X.terraces.length>=6&&under(X.terraces).length===0,under(X.terraces).map(t=>t.id).join(', '));
  T.neg('a flight tied to the lower canal, its top above that water, is caught',ts=>under(ts).length===0,X.terraces.map(t=>t===X.terraces.find(u=>u.canal!==X.canals[0].canal)?Object.assign({},t,{canal:X.canals[0].canal}):t),X.terraces);}
 // 12. outside the town: the storehouses, the terraces and the canals stand off its compounds
-{const outs=X.stores.concat(X.terraces,X.canals);
+{const outs=X.stores.concat(X.terraces,X.canals.filter(c=>c.canal!=='gu.canal.spring'));
  const inTown=rs=>rs.filter(r=>inPoly([r.x,r.z],X.zone));
  T.ok('the '+X.stores.length+' storehouses, the terraces and the canals stand outside the town',X.stores.length>=24&&inTown(outs).length===0,inTown(outs).map(r=>r.id).join(', '));
  T.neg('a storehouse in the town is caught',rs=>inTown(rs).length===0,outs.concat([Object.assign({},X.stores[0],{id:'gu.in',x:30,z:80})]),outs);}
+// 13. the town's water (the owner, 2026-12-01: "add the spring"): the bake's spring above the plaza, its canal from the
+// spring-house to the plaza's basin, and a bridge wherever a street meets the road the canal runs down
+{const sp=(L.META.springs||[])[0],W=X.spring;
+ const fed=w=>{if(!w||!sp)return false;const c=X.canals.filter(q=>q.canal==='gu.canal.spring'),a=c[0],z=c[c.length-1];
+   return sp.y>L.ground(0,0)+15&&hyp(a.x-w.house.x,a.z-w.house.z)<12&&hyp(z.x-w.basin.x,z.z-w.basin.z)<12&&w.basin.level<a.level&&w.basin.level>L.ground(w.basin.x,w.basin.z)+0.2;};
+ const br=X.canals.filter(c=>c.bridge).length;
+ T.ok('the spring ('+(sp?(sp.y-L.ground(0,0)).toFixed(1):'?')+' m over the plaza) feeds the basin on the plaza by its canal, '+br+' bridges where the streets meet the road',fed(W)&&br>=3);
+ T.neg('a basin set above its spring is caught',fed,W&&Object.assign({},W,{basin:Object.assign({},W.basin,{level:W.basin.level+60})}),W);}
 // 8. the same town twice (core/rand: the plan is a function of its seed)
 {const Y=L.make(),key=t=>JSON.stringify(t.lots.map(r=>[r.id,r.key,Math.round(r.x*100),Math.round(r.z*100)]));
  T.ok('the same seed lays the same town',key(X)===key(Y));

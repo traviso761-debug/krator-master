@@ -58,10 +58,29 @@ func _physics_process(_dt: float) -> bool:
 	if frame > 3 and _phase == 0:
 		_step_walk()
 		if _walk_done:
-			var bof: Vector3 = scene.call("bofedal_near", 500.0)
-			scene.call("_place_walker", bof.x, bof.z)
-			_phase = 1
-			_settle = 0
+			var br := _bridge_walk()
+			if br.is_empty():
+				ok("a bridge over the spring's canal to walk", false, "none in the laid records")
+				_phase = 10
+			else:
+				_walk_done = false
+				_walk_frames = 0
+				_walk_best = INF
+				_walk_since = 0
+				_walk_tight = 0
+				_walk_top = -INF
+				_walk_name = "the walker crosses the spring's canal by its bridge where a street meets the north road"
+				_start_walk(br)
+				_phase = 5
+	elif _phase == 5:
+		_step_walk()
+		if _walk_done:
+			_phase = 10
+	elif _phase == 10:
+		var bof: Vector3 = scene.call("bofedal_near", 500.0)
+		scene.call("_place_walker", bof.x, bof.z)
+		_phase = 1
+		_settle = 0
 	elif _phase == 1:
 		_settle += 1
 		var w: CharacterBody3D = scene.get("walker")
@@ -74,7 +93,7 @@ func _physics_process(_dt: float) -> bool:
 		_waited += 1
 		var fa: RefCounted = scene.get("fauna")
 		# the sward streams round the eye on workers: the eye came from the town (no grass there), so give it a few seconds
-		if (_waited > 240 and (fa == null or bool(fa.call("poll")))) or _waited > 3000:
+		if (_waited > 600 and (fa == null or bool(fa.call("poll")))) or _waited > 3000:
 			_finish()
 			return true
 	if frame == 15000:
@@ -259,7 +278,7 @@ func _step_walk() -> void:
 		_walk_i += 1
 		if _walk_i >= _walk_pts.size():
 			_walk_done = true
-			ok("the walker comes in by the south road, crosses the plaza and climbs the huaca into its shrine (%.0f m walked, %d frames; at %.1f m, the top %.1f m)" % [_walk_len, _walk_frames, w.global_position.y, _walk_top],
+			ok("%s (%.0f m walked, %d frames; at %.1f m%s)" % [_walk_name, _walk_len, _walk_frames, w.global_position.y, (", the top %.1f m" % _walk_top) if _walk_top > -1e9 else ""],
 				w.global_position.y > _walk_top - 0.5)
 			return
 		tgt = _walk_pts[_walk_i]
@@ -270,7 +289,7 @@ func _step_walk() -> void:
 			var kc := w.get_slide_collision(ci)
 			var cn: Node = kc.get_collider() as Node
 			hit += " | %s/%s at %s n %s" % [str(cn.get_parent().name) if cn != null and cn.get_parent() != null else "?", str(cn.name) if cn != null else "?", str(kc.get_position()), str(kc.get_normal())]
-		ok("the walker comes in by the south road, crosses the plaza and climbs the huaca", false, "stuck at %s (waypoint %d of %d: %s)%s" % [str(w.global_position), _walk_i, _walk_pts.size() - 1, str(tgt), hit])
+		ok(_walk_name, false, "stuck at %s (waypoint %d of %d: %s)%s" % [str(w.global_position), _walk_i, _walk_pts.size() - 1, str(tgt), hit])
 		return
 	var d := (tgt - p).normalized()
 	scene.set("yaw", atan2(-d.x, -d.y))
@@ -278,6 +297,7 @@ func _step_walk() -> void:
 	w.move_and_slide()
 
 
+var _walk_name := "the walker comes in by the south road, crosses the plaza and climbs the huaca into its shrine"
 var _walk_tight := 9999
 var _walk_best := INF
 var _walk_since := 0
@@ -319,6 +339,19 @@ func _town_walk() -> Array:
 	return pts
 
 
+## a walk across the spring's canal by its first bridge, from the road's lane on one side to the lane on the other (3.9 m out each way)
+func _bridge_walk() -> Array:
+	var laid: Dictionary = (scene.get("town") as RefCounted).get("laid")
+	for c_v: Variant in (laid.get("canals", []) as Array):
+		var c: Dictionary = c_v
+		if bool(c.get("bridge", false)):
+			var o := Vector2(float(c["x"]), float(c["z"]))
+			var n := Vector2(sin(float(c["yaw"])), cos(float(c["yaw"])))
+			_walk_len = 7.8
+			return [o - n * 3.9, o - n * 2.0, o + n * 2.0, o + n * 3.9]
+	return []
+
+
 ## the town (G6a): every laid piece drawn, in chunks; volumetric shapes only
 func _check_town() -> void:
 	var m: Dictionary = scene.get("metrics")
@@ -328,12 +361,20 @@ func _check_town() -> void:
 	var want := 0
 	for key: String in ["lots", "fixed", "extras", "canals", "terraces", "stores"]:
 		want += (laid.get(key, []) as Array).size()
+	if laid.get("spring") is Dictionary:
+		want += 2
 	ok("the town is laid and drawn: %d of %d pieces (%d compounds, %d people) in %d chunks, %d triangles, in %d ms (materials %d ms)" % [int(st.get("pieces", 0)), want,
 		(laid.get("lots", []) as Array).size(), int((laid.get("census", {}) as Dictionary).get("people", 0)), int(st.get("chunks", 0)), int(st.get("tris", 0)), int(st.get("ms", -1)), int(m.get("town_mats_ms", -1))],
 		bool(m.get("town_loaded", false)) and want > 700 and int(st.get("pieces", 0)) == want)
 	var tr: Node3D = scene.get("town_root")
 	var mi := _count_class(tr, "MeshInstance3D")
 	ok("the town is a few hundred draws (%d MeshInstance3D under the town root)" % mi, mi > 0 and mi < 1200)
+	var bare: Array = []
+	for m_v: Node in tr.find_children("*", "MeshInstance3D", true, false):
+		var m3 := m_v as MeshInstance3D
+		if m3.material_override == null and (m3.mesh == null or m3.mesh.surface_get_material(0) == null):
+			bare.append(str(m3.name))
+	ok("every surface of the town has its material (no key the kit's materials lack)", bare.is_empty(), ", ".join(bare.slice(0, 6)))
 	var trimesh := 0
 	var shapes := 0
 	for cs: Node in tr.find_children("*", "CollisionShape3D", true, false):

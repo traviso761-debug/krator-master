@@ -145,6 +145,12 @@ func _check_static() -> void:
 		ok("%s is built: meshes, a body of volumetric shapes" % nm, meshes > 0 and shapes > 0 and trimesh == 0,
 			"%d meshes, %d tris, %d shapes, %d trimesh, %d turned by the winding check" % [meshes, tris, shapes, trimesh, int(st.get("inverted", 0))])
 		ok("%s: every face clockwise against its normal" % nm, bad == 0, "%d of %d" % [bad, tris])
+		var bare: Array = []
+		for c2: Node in r.find_children("*", "MeshInstance3D", true, false):
+			var m3 := c2 as MeshInstance3D
+			if m3.material_override == null and (m3.mesh == null or m3.mesh.surface_get_material(0) == null):
+				bare.append(str(m3.name))
+		ok("%s: every surface has its kit's material" % nm, bare.is_empty(), ", ".join(bare))
 		# seated: the lowest ground under the keep-out box (5 x 5) against the mesh's lowest point; the floor over the centre
 		var ko: Array = r.get_meta("keep_out", [])
 		if ko.size() == 5:

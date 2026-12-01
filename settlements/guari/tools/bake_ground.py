@@ -35,6 +35,11 @@ crater wall's slump-block breccia, so the bake puts it back, as plain functions 
      hollow under 0.06 km2, or water under 0.05 km2, is a wet patch, not a laguna;
   8. THE WET FIELD (0..255): the bofedales along the streams and round the lagunas; and the bigger streams (over 4 km2) as
      polylines (ground.json streams_lines) for their water;
+  8b. THE SPRING (the owner, 2026-12-01: "add the spring"): no stream and no wet ground stands above the basin, so the town
+     had no water by gravity. The megabreccia gives one: where a permeable block rests on a tight one, its water comes out at
+     the contact, at the foot of the block's face. Found on the ground (spring_site): the foot of the face north of the basin
+     nearest the town; its seep is a bofedal round it with a tongue down the slope (the wet field), its record ground.json
+     springs (the town's spring-house takes it: settlements/guari/PLAN.md, G6b);
   9. THE CLIMATE AND THE ROCK (10 bytes a cell): the model's rain (mm / 16), its mean temperature carried to the cell's own
      height by the lapse rate (6.5 C a km; (t + 40) x 4), the block's lithology (each block its own rock: basalt, limestone and
      evaporite, iron-stained breccia, the matrix) and its bedding (the gradient of its beds: each block came down rotated, 0-60
@@ -216,6 +221,45 @@ def sample(A, spec, X, Z):
     fx = np.clip((X + spec['half']) / spec['cell'], 0, n - 1.001)
     fz = np.clip((Z + spec['half']) / spec['cell'], 0, n - 1.001)
     return ndimage.map_coordinates(A, [fz, fx], order=1, mode='nearest')
+
+
+SPRING_FLOW_LS = 12.0              # a contact spring's flow on an ~860 mm puna: a dozen litres a second
+
+
+def spring_site(G):
+    """the spring: on rings 450-950 m out over the north arc (north-west round to north-east), the point whose ground stands 20-90 m
+    over the seat, gentle under foot (under 12 %), with the block's face rising behind it (over 18 % between 20 and 60 m uphill);
+    of those the steepest face, a little nearer the town preferred. Deterministic: a fixed lattice, no draws"""
+    R, A = np.meshgrid(np.arange(450.0, 951.0, 10.0), np.arange(-2.4, -0.75, 0.01))
+    X, Z = (R * np.cos(A)).ravel(), (R * np.sin(A)).ravel()
+    h0 = float(G.height(np.array([0.0]), np.array([0.0]))[0])
+    e = 4.0
+    H = G.height(X, Z)
+    gx = (G.height(X + e, Z) - G.height(X - e, Z)) / (2 * e)
+    gz = (G.height(X, Z + e) - G.height(X, Z - e)) / (2 * e)
+    sl = np.hypot(gx, gz)
+    ux, uz = gx / np.maximum(sl, 1e-6), gz / np.maximum(sl, 1e-6)
+    face = (G.height(X + ux * 60, Z + uz * 60) - G.height(X + ux * 20, Z + uz * 20)) / 40.0
+    ok = (H - h0 > 20) & (H - h0 < 90) & (sl < 0.12) & (face > 0.18)
+    if not ok.any():
+        return None
+    score = np.where(ok, face * 100.0 - R.ravel() / 60.0, -1e9)
+    k = int(np.argmax(score))
+    return {'id': 'gu.spring.0', 'x': round(float(X[k]), 1), 'z': round(float(Z[k]), 1), 'y': round(float(H[k]), 2),
+            'down': [round(float(-ux[k]), 4), round(float(-uz[k]), 4)], 'face': round(float(face[k]), 3), 'flow_ls': SPRING_FLOW_LS,
+            'note': "a contact spring at the foot of the block face north of the basin (bake_ground.py 8b): the water of the town"}
+
+
+def spring_wet(sp, X, Z):
+    """the spring's seep: a bofedal 12-55 m round it and a tongue 90 m down the slope from it"""
+    if sp is None:
+        return np.zeros(np.shape(X))
+    sx, sz = sp['x'], sp['z']
+    dx, dz = sp['down']
+    d = np.hypot(X - sx, Z - sz)
+    t = np.clip((X - sx) * dx + (Z - sz) * dz, 0.0, 90.0)
+    dl = np.hypot(X - (sx + dx * t), Z - (sz + dz * t))
+    return np.maximum(0.95 * (1 - EB.smoothstep(12.0, 55.0, d)), 0.8 * (1 - EB.smoothstep(6.0, 24.0, dl)) * (1 - t / 110.0))
 
 
 class Ground:
@@ -405,6 +449,7 @@ def stream_lines(G, min_km2=4.0):
 def bake():
     G = Ground()
     out, wets, clims = {}, {}, {}
+    spring = spring_site(G)
     # the rings from the coarsest in: each finer ring's outer band eased into the coarser ring's own surface (its bilinear
     # sample there), so at the seam the two agree exactly and no skirt stands as a wall (near: its last 160 m; mid: 640 m)
     coarser = None
@@ -424,7 +469,7 @@ def bake():
         coarser = (spec, Hh)
         out[name] = (spec, n, Hh.astype(np.float32))
         if name != 'wide':
-            wets[name] = np.clip(G.wet(X, Z) * 255, 0, 255).astype(np.uint8)
+            wets[name] = np.clip(np.maximum(G.wet(X, Z), spring_wet(spring, X, Z)) * 255, 0, 255).astype(np.uint8)
         rain, tm = G.climate(X, Z, Hh)
         c = np.zeros(Hh.shape + (10,), np.uint8)
         c[..., 0] = np.clip(np.round(rain / 16.0), 0, 255)
@@ -485,12 +530,18 @@ def bake():
             'streams': {'km2': STREAM_KM2, 'cells': int((S['L'] > math.log10(STREAM_KM2)).sum()), 'max_km2': round(float(10 ** S['L'].max()), 1)},
             'lakes': S['lakes'],
             'streams_lines': stream_lines(G),
+            'springs': [spring] if spring else [],
             'tracks': {}}
     return meta, out, wets, clims, G
 
 
 def checks(meta, out, G):
     bad = []
+    sp = (meta.get('springs') or [None])[0]
+    if sp is None:
+        bad.append('no spring above the basin (spring_site found no block foot)')
+    elif not (15 < sp['y'] - meta['datum_m'] < 100) or not (400 < math.hypot(sp['x'], sp['z']) < 1000):
+        bad.append('the spring stands %.0f m over the seat, %.0f m from it' % (sp['y'] - meta['datum_m'], math.hypot(sp['x'], sp['z'])))
     NH, MH, WH = out['near'][2], out['mid'][2], out['wide'][2]
     if not (np.isfinite(NH).all() and np.isfinite(MH).all() and np.isfinite(WH).all()):
         bad.append('non-finite heights')

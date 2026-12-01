@@ -2,7 +2,8 @@
 // GU_TOWN.make (src/40-gu-town.js, core/city) on the baked ground (godot/data/guari/ground.json) with the canchas' footprints,
 // written as plain records to godot/data/guari/guari-laid.json: the compounds (each its kind, variant, bench and people), the
 // fixed pieces (the huaca, the Four Benches' halls), the ways (the cancha lanes among them), the roads' ends, the extras (the
-// tollhouse), outside the town the canals (segments with their water's level), the terraces and the storehouses, the census.
+// tollhouse), outside the town the canals (segments with their water's level), the terraces and the storehouses, the spring
+// (its house, its canal down the north road, the plaza's basin), the census.
 // --check makes it again and fails when the written file differs.
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -21,6 +22,8 @@ const laid={format:'krator-laid-town',version:1,from:'settlements/guari/src/40-g
  canals:X.canals.map(c=>Object.assign({},c,{x:r2(c.x),z:r2(c.z),y:r2(c.y),yaw:r4(c.yaw),len:r2(c.len),level:r2(c.level)})),
  terraces:X.terraces.map(t=>Object.assign({},t,{x:r2(t.x),z:r2(t.z),y:r2(t.y),yaw:r4(t.yaw)})),
  stores:X.stores.map(q=>Object.assign({},q,{x:r2(q.x),z:r2(q.z),y:r2(q.y),yaw:r4(q.yaw)})),
+ spring:X.spring?{house:Object.assign({},X.spring.house,{x:r2(X.spring.house.x),z:r2(X.spring.house.z),y:r2(X.spring.house.y),yaw:r4(X.spring.house.yaw),level:r2(X.spring.house.level)}),
+  basin:Object.assign({},X.spring.basin,{x:r2(X.spring.basin.x),z:r2(X.spring.basin.z),y:r2(X.spring.basin.y),level:r2(X.spring.basin.level)})}:null,
  dropped:X.dropped,
  ways:X.ways.map(w=>({id:w.id,cls:w.cls,w:w.w,tag:w.tag,pts:w.pts.map(p=>[r2(p[0]),r2(p[1])])})),
  roads:X.roads.map(r=>({id:r.id,name:r.name,x:r2(r.x),z:r2(r.z),y:r2(r.y),to:r.to}))};

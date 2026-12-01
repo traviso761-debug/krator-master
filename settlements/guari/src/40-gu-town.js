@@ -147,9 +147,9 @@ var GU_TOWN=(function(){
    dropped.push({id:lots[i].id,key:lots[i].key,why:'gives way to '+e.id});lots.splice(i,1);}}
   const census={buildings:lots.length,people:0,byKey:{},byBench:{}};
   for(const L of lots){census.people+=L.people;census.byKey[L.key]=(census.byKey[L.key]||0)+1;census.byBench[L.bench]=(census.byBench[L.bench]||0)+L.people;}
-  const out=outside(o,roads);
+  const out=outside(o,roads,ways);
   return {lots,fixed,ways,extras,census,dropped,notes:PL.notes||notes,centre:CENTRE,zone:ZONE,plaza:PLAZA,
-   canals:out.canals,terraces:out.terraces,stores:out.stores,
+   canals:out.canals,terraces:out.terraces,stores:out.stores,spring:out.spring,
    roads:roads.map(r=>({id:r.id,name:r.name,x:r.x,z:r.z,y:o.ground(r.x,r.z),to:r.to}))};
  }
  /* ---------------------------------------------------------------- OUTSIDE THE TOWN (G6b)
@@ -160,7 +160,7 @@ var GU_TOWN=(function(){
                  its water's level
     THE TERRACES flights hung below a canal on the slope, their top tread under its water, every 48 m along it
     THE STORES   rows of qollqa (round stone storehouses) along the contour on the rise north of the town, their doors to it */
- function outside(o,roads){
+ function outside(o,roads,ways){
   const G=o.ground,canals=[],terraces=[],stores=[];
   const lakeAt=(x,z)=>(o.lakes||[]).some(L=>x>L.box[0]-40&&x<L.box[2]+40&&z>L.box[1]-40&&z<L.box[3]+40);
   /* the zone's own measure: under 1 inside the town's edge */
@@ -197,17 +197,47 @@ var GU_TOWN=(function(){
     if(fall<2.5||fall>9||zoneR(o2[0],o2[1])<1.12||nearRoad(o2[0],o2[1],30)||lakeAt(o2[0],o2[1]))continue;
     if(terraces.some(t=>hypot(t.x-o2[0],t.z-o2[1])<40))continue;
     terraces.push({id:'gu.terraces.'+(ti++),kind:'terraces',x:o2[0],z:o2[1],yaw:Math.atan2(n[0],n[1]),w:30,steps:5,tread:5.5,rise:1.3,canal:id});}}
+  /* THE SPRING'S CANAL (the owner, 2026-12-01: "add the spring"; the bake's spring, ground.json springs): from the spring-house
+     at the foot of the block face north of the town, straight to the north road's end, then down the middle of the road (as the
+     Inca street canals run: a lane each side to the compounds' gates; a slab bridge with its ramps where a street meets the
+     road) to the basin on the plaza's north side. Its water 0.6 m over the ground where the
+     ground falls fast, falling at least 1 cm a 6 m step where it does not; never rising. The spring-house and the basin are its
+     records */
+  const sp=(o.springs||[])[0];let spring=null,basin=null,line=[];
+  const north=(ways||[]).find(w=>w.cls==='avenue'&&w.tag==='the north road');
+  if(sp&&north){
+   const av=north.pts.slice().reverse(),side=[];
+   for(let i=0;i<av.length;i++){const a=av[Math.max(0,i-1)],b=av[Math.min(av.length-1,i+1)],t=unit([b[0]-a[0],b[1]-a[1]]),n=[-t[1],t[0]];
+    side.push(av[i].slice());}
+   basin={id:'gu.basin',kind:'basin',x:side[side.length-1][0],z:-PLAZA.hz+5,yaw:0,hx:5.5,hz:3.6};
+   /* the canal begins past the spring-house's trough, 4.4 m down the slope from the outlet */
+   const pts=[[sp.x+sp.down[0]*4.4,sp.z+sp.down[1]*4.4]].concat(side.slice(0,-1),[[basin.x,basin.z-3.6]]);
+   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/6));
+    for(let k=(i===1?0:1);k<=n;k++)line.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);}
+   let lv=G(sp.x,sp.z)+0.3;const lvs=[];
+   for(const q of line){lv=Math.min(lv-0.01,G(q[0],q[1])+0.6);lvs.push(lv);}
+   for(let i=0;i+2<line.length;i+=2){const a=line[i],b=line[i+2],dx=b[0]-a[0],dz=b[1]-a[1],len=hypot(dx,dz);
+    canals.push({id:'gu.canal.spring.'+(i/2),canal:'gu.canal.spring',kind:'canal',x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,yaw:Math.atan2(-dz,dx),len:len+0.6,level:(lvs[i]+lvs[i+2])/2,w:0.9});}
+   /* the bridges: where a street ends on the road (its first or last point within 2.5 m of the canal's line), the segment there */
+   for(const c of canals)if(c.canal==='gu.canal.spring'&&(ways||[]).some(w=>w!==north&&[w.pts[0],w.pts[w.pts.length-1]].some(q=>{
+    const u=(q[0]-c.x)*Math.cos(c.yaw)-(q[1]-c.z)*Math.sin(c.yaw),v=(q[0]-c.x)*Math.sin(c.yaw)+(q[1]-c.z)*Math.cos(c.yaw);
+    return Math.abs(u)<c.len/2&&Math.abs(v)<2.5;})))c.bridge=true;
+   const last=canals[canals.length-1];
+   basin.level=last.level-0.1;
+   spring={id:'gu.springhouse',kind:'springhouse',x:sp.x,z:sp.z,yaw:Math.atan2(sp.down[0],sp.down[1]),level:G(sp.x,sp.z)+0.3,flow_ls:sp.flow_ls};}
+  const nearSpringCanal=(x,z,r)=>{for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1e-9,
+   t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2));if(hypot(x-a[0]-t*dx,z-a[1]-t*dz)<r)return true;}return spring!=null&&hypot(x-spring.x,z-spring.z)<r+6;};
   /* the storehouses: four rows on the rise north of the town, 9 m apart along the contour */
   let si=0;
   for(let row=0;row<4;row++)for(let a=-2.55;a<=-0.6;a+=0.0001){
    const rho=1.09+0.03*row,w=1+.06*Math.sin(3*a+1.1)+.04*Math.cos(5*a+.4),x=CENTRE[0]+RX*w*rho*Math.cos(a),z=CENTRE[1]+RZ*w*rho*Math.sin(a);
    const step=9/(hypot(RX,RZ)*0.75*w*rho);
    const sl=hypot(...grad(x,z));
-   if(sl>0.03&&sl<0.3&&G(x,z)>G(0,0)+4&&!nearRoad(x,z,16)&&!lakeAt(x,z)&&stores.length<72)
+   if(sl>0.03&&sl<0.3&&G(x,z)>G(0,0)+4&&!nearRoad(x,z,16)&&!nearSpringCanal(x,z,7)&&!lakeAt(x,z)&&stores.length<72)
     stores.push({id:'gu.qollqa.'+(si++),kind:'qollqa',x,z,yaw:Math.atan2(CENTRE[0]-x,CENTRE[1]-z)});
    a+=step-0.0001;}
-  for(const r of canals.concat(terraces,stores))r.y=G(r.x,r.z);
-  return {canals,terraces,stores};
+  for(const r of canals.concat(terraces,stores,spring?[spring,basin]:[]))r.y=G(r.x,r.z);
+  return {canals,terraces,stores,spring:spring?{house:spring,basin}:null};
  }
  return {make,PEOPLE,ZONE,ROADS,FIXED,CENTRE,PLAZA};
 })();

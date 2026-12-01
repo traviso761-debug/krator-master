@@ -51,12 +51,14 @@ courtyard, the llamas' corral in a corner) on a grid bent to the ground, quarter
 | **G6b** | the blocks denser, the streets, the storehouses, the terraces and the canals outside | **done (2026-12-01)**: fewer and narrower streets (side streets 130 m apart, 3.6 m wide; main 5 m) and the **cancha lanes** (a step after core/city's own: a lane from the nearest way through each void, both its sides lined with compounds): 784 compounds for 8,516 people now cover 38.6 % of a 46 ha town (they covered 29 % of 62 ha); the streets and the plaza as packed earth (Esper's street strips, `esper/es_town.gd`); 72 **qollqa** (round stone storehouses) in four rows on the rise north of the town; two **canals** tapping the streams upstream and traced 780 m each along the contour with a 3 mm/m fall (130 segments, each its water's level), 19 **terrace** flights hung below them; the puna and the sward kept off all of it. `test-gu-town.js` 24/24 (density, gravity, terraces under their water, nothing outside in the town); `guari_test.gd` 38/38 |
 | G6c | the roads out (to Qoripata, Kallpamarca, Chakipunku, Viejo) on the ground, the hamlets (`core/hamlet`) | roads walkable to the bake's edge |
 
-**The owner's call (water).** No stream and no wet ground stands above the town in the bake (the nearest stream runs 973 m
-south-west, 110 m under the plaza; the bofedales lie lower too), so nothing can feed the plaza's basin or the town's channels
-by gravity, and G6b leaves them out: the canals water the terraces from the streams where they are. A contact spring at the foot
-of the northern blocks (the megabreccia's permeable block over a tight one) would be geologically sound and would give the
-town its water and a bofedal under it, but it changes the ground's bake (`tools/bake_ground.py`: a spring, its stream and its
-wet field). Proposed, not made.
+**The town's water (the owner, 2026-12-01: "add the spring").** No stream and no wet ground stood above the town in the bake
+(the nearest stream runs 973 m south-west, 110 m under the plaza), so the ground bake now gives one: a contact spring at the foot
+of the block face north of the basin, where a permeable block rests on a tight one (`tools/bake_ground.py` 8b, `spring_site`:
+found on the ground, at (78, -484), 31.5 m over the plaza, its seep a bofedal with a tongue down the slope; `ground.json`
+`springs`; the heights are unchanged, only the wet field and the record). The town takes it: a spring-house over the outlet, a
+stone trough, and a canal down the middle of the north road (Inca street canals: a lane each side to the compounds' gates, a
+slab bridge with its ramps where a street meets the road) to a stone basin on the plaza's north side; its water never rises.
+`test-gu-town.js` 26/26 (the spring above the plaza feeding the basin, the bridges); `guari_test.gd` walks across a bridge.
 
 ## 5. Checks
 

@@ -51,6 +51,9 @@ func _build_exclusion() -> void:
 		var L := int(t.get("steps", 5)) * float(t.get("tread", 5.5))
 		var yw := float(t["yaw"])
 		_mark_obb(float(t["x"]) - sin(yw) * L * 0.5, float(t["z"]) - cos(yw) * L * 0.5, float(t.get("w", 30.0)) * 0.5 + 2.0, L * 0.5 + 2.0, yw)
+	if laid.get("spring") is Dictionary:
+		var hs: Dictionary = (laid["spring"] as Dictionary)["house"]
+		_mark_obb(float(hs["x"]), float(hs["z"]), 4.5, 6.0, float(hs["yaw"]))
 	for q_v: Variant in (laid.get("stores", []) as Array):
 		var q: Dictionary = q_v
 		_mark_obb(float(q["x"]), float(q["z"]), 4.0, 4.0, 0.0)

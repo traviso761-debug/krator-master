@@ -34,6 +34,11 @@ func records() -> Array:
 	for e_v: Variant in (laid.get("extras", []) as Array):
 		var e: Dictionary = e_v
 		out.append([str(e["kind"]), {"id": e["id"], "x": float(e["x"]), "z": float(e["z"]), "yaw": float(e["yaw"])}])
+	var sp: Variant = laid.get("spring")
+	if sp is Dictionary:
+		for part: String in ["house", "basin"]:
+			var r: Dictionary = ((sp as Dictionary)[part] as Dictionary).duplicate()
+			out.append([str(r["kind"]), r])
 	for key: String in ["canals", "terraces", "stores"]:
 		for r_v: Variant in (laid.get(key, []) as Array):
 			var r: Dictionary = (r_v as Dictionary).duplicate()

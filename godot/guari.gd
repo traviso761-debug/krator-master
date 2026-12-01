@@ -383,6 +383,13 @@ func site_pois() -> Array:
 			var qp := Vector2(float(q["x"]), float(q["z"]))
 			var e2 := qp * 0.93 + Vector2(qp.y, -qp.x).normalized() * 14.0
 			tv.append({"label": "The storehouses on the rise north of the town", "eye": Vector3(e2.x, y.call(e2.x, e2.y) + 6.0, e2.y), "target": Vector3(qp.x, float(q["y"]) + 2.0, qp.y)})
+		if laid.get("spring") is Dictionary:
+			var hs: Dictionary = (laid["spring"] as Dictionary)["house"]
+			var bs: Dictionary = (laid["spring"] as Dictionary)["basin"]
+			var dn := Vector2(sin(float(hs["yaw"])), cos(float(hs["yaw"])))
+			var e4 := Vector2(float(hs["x"]), float(hs["z"])) + dn * 14.0 + Vector2(dn.y, -dn.x) * 7.0
+			tv.append({"label": "The spring-house at the foot of the northern blocks", "eye": Vector3(e4.x, y.call(e4.x, e4.y) + 2.6, e4.y), "target": Vector3(float(hs["x"]), float(hs["y"]) + 1.4, float(hs["z"]))})
+			tv.append({"label": "The spring's canal down the north road to the plaza", "eye": Vector3(float(bs["x"]) + 7.0, float(bs["y"]) + 3.2, float(bs["z"]) + 9.0), "target": Vector3(float(bs["x"]), float(bs["y"]) + 1.0, float(bs["z"]) - 40.0)})
 		var ters: Array = laid.get("terraces", [])
 		if not ters.is_empty():
 			var t: Dictionary = ters[0]
