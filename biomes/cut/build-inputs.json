@@ -10,7 +10,7 @@
     "biomes/cut/src/00-head.html": "a7288eb24479f658a6a09baf3c57b28b02e8e86e449d835785bbd2531cbe9a2f",
     "biomes/cut/src/41-cut-field.js": "7cf070131b298c9ad339be56430f951f2fb48607a3f2cec9a6f6b25ff2a48175",
     "biomes/cut/src/45-host-stage.js": "3dcf7ef671c36b2ea29c52179d182d7c158716f3b4ae0af1eb2b75c94bdb6085",
-    "biomes/cut/src/46-biome-cut-warp.js": "60ee73d1e7c1b6facb584118eb42fdf06886dd4be0a10d9783fb65958a4c180f",
+    "biomes/cut/src/46-biome-cut-warp.js": "a002ef6337bd0e1062d9939dc889c8e944328140514d13f7784d060bd12c4b7c",
     "biomes/cut/src/47-host-land.js": "73e44e1f7bb0317ad12ebcfb62cfc89cdb81a062f2ac9dcf7d0b216d88a58377",
     "biomes/cut/src/50-biome-cut-species.js": "c54267c7e601d05328d79072b2df1bea8d2ccac34730e56ff4ddaad0ee4f7dd8",
     "biomes/cut/src/55-biome-cut-natives.js": "733fcac4f03d33dac0fbeb32338b544188ab40c41d4eeb4be164a685e676258c",
@@ -37,7 +37,7 @@
     "biomes/cut/tex/rank.albedo.webp": "7b493adf2d054dad582ef4eb4f5ea6696b282ccc818675e73234470475154c68",
     "biomes/cut/tex/reed.albedo.webp": "58235418abe67875bdb3e0bd2b9e4f771f3b5040a62363e68d29feda9cd84aa4",
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "6b56160529ab0234013140b50e457701015cf50c9655555313049f2632aaf920",
     "biomes/nwlowlands/src/60-biome-nwlowlands-floor.js": "34d677fc1c928abac1c51fabb3c2f1beb257c8466321b1cf981ce859ede03422",
     "biomes/nwlowlands/src/70-biome-nwlowlands.js": "099c64e24473674c8ba89f2158f4ac542977a3221b0eeead7aa4095685cf46c0",
     "biomes/nwlowlands/tex/bigfrond.albedo.webp": "3fe28e79714072b2df39421ec7c9789a225b1d438dcda96a23c131984d9bc9c2",
@@ -87,7 +87,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -149,12 +149,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/cut/dist/cut.html": "8ae95459448f9263fa397657bd84794af376ce64c7ab427e498612c85f0b082e",
+    "biomes/cut/dist/cut.html": "a6aad46e3540d9cf61e962eaa642322817c10f64ac735a466d0d00eb118aebaf",
     "biomes/cut/dist/cut.tex.cut.js": "9890eccddbc146a1e492b67de32af0bfca41bb898ffddb3e8c077d8e2f419e2f",
     "biomes/cut/dist/cut.tex.nwlowlands.js": "14aa5d216a4c80d18e21bd53a9c4fa4691f1dc403aebf173a08e7f72d4317507"
    },
    "outputs_raw": {
-    "biomes/cut/dist/cut.html": "8ae95459448f9263fa397657bd84794af376ce64c7ab427e498612c85f0b082e",
+    "biomes/cut/dist/cut.html": "a6aad46e3540d9cf61e962eaa642322817c10f64ac735a466d0d00eb118aebaf",
     "biomes/cut/dist/cut.tex.cut.js": "9890eccddbc146a1e492b67de32af0bfca41bb898ffddb3e8c077d8e2f419e2f",
     "biomes/cut/dist/cut.tex.nwlowlands.js": "14aa5d216a4c80d18e21bd53a9c4fa4691f1dc403aebf173a08e7f72d4317507"
    }
@@ -166,7 +166,7 @@
     "biomes/cut/build.py": "b91d0726c2e6a25b246c5545b271e2b77e04a736290c9da3071acc31c4610a49",
     "biomes/cut/page-packs.json": "ace4dbb3c61c2b697fe58925c315a3b5289fb9d46d492d9ac94fd8f894198d93",
     "biomes/cut/src/41-cut-field.js": "7cf070131b298c9ad339be56430f951f2fb48607a3f2cec9a6f6b25ff2a48175",
-    "biomes/cut/src/46-biome-cut-warp.js": "60ee73d1e7c1b6facb584118eb42fdf06886dd4be0a10d9783fb65958a4c180f",
+    "biomes/cut/src/46-biome-cut-warp.js": "a002ef6337bd0e1062d9939dc889c8e944328140514d13f7784d060bd12c4b7c",
     "biomes/cut/src/47-host-land.js": "73e44e1f7bb0317ad12ebcfb62cfc89cdb81a062f2ac9dcf7d0b216d88a58377",
     "biomes/cut/src/50-biome-cut-species.js": "c54267c7e601d05328d79072b2df1bea8d2ccac34730e56ff4ddaad0ee4f7dd8",
     "biomes/cut/src/55-biome-cut-natives.js": "733fcac4f03d33dac0fbeb32338b544188ab40c41d4eeb4be164a685e676258c",
@@ -223,7 +223,7 @@
     "biomes/nhighlands/tex/spray.albedo.webp": "65cbc662285b1a8ea6c57d82c9ec115bc5cdf84f9d79aacddda7f72e5650c12d",
     "biomes/nhighlands/tex/under.albedo.webp": "3ffc7b0f6352279424121628a1f3f35dc0b0b600ff91a272272e63894c7c6988",
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "6b56160529ab0234013140b50e457701015cf50c9655555313049f2632aaf920",
     "biomes/nwlowlands/src/60-biome-nwlowlands-floor.js": "34d677fc1c928abac1c51fabb3c2f1beb257c8466321b1cf981ce859ede03422",
     "biomes/nwlowlands/src/70-biome-nwlowlands.js": "099c64e24473674c8ba89f2158f4ac542977a3221b0eeead7aa4095685cf46c0",
     "biomes/nwlowlands/tex/bloom.albedo.webp": "6888f72a14f41be0f769ccb5d24f70df8cc64c9b8fdffc8dd79dd8f1ced0492a",
@@ -248,7 +248,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -312,13 +312,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/cut/dist/cut-face.html": "294f4aef2c7a687a6bce2939b4fdbd5b56be325163138c4de331f6281564b395",
+    "biomes/cut/dist/cut-face.html": "c96ef23ecfce09d79da74560080ef96aea6cd5aa1017582c4e9751cade880ab2",
     "biomes/cut/dist/cut-face.tex.cut.js": "e5ae4d937e520dcb4f224f527a4171de30d2d681b3f183ac18ae1255ffd07a9d",
     "biomes/cut/dist/cut-face.tex.nhighlands.js": "fb9857221ac4a09bd1e165942af588fc1a14337f837d0cc415bdb042e7a15716",
     "biomes/cut/dist/cut-face.tex.nwlowlands.js": "074768995af16710962772b8eb51a72cf6acb98f04ab6f918991e417b162d427"
    },
    "outputs_raw": {
-    "biomes/cut/dist/cut-face.html": "294f4aef2c7a687a6bce2939b4fdbd5b56be325163138c4de331f6281564b395",
+    "biomes/cut/dist/cut-face.html": "c96ef23ecfce09d79da74560080ef96aea6cd5aa1017582c4e9751cade880ab2",
     "biomes/cut/dist/cut-face.tex.cut.js": "e5ae4d937e520dcb4f224f527a4171de30d2d681b3f183ac18ae1255ffd07a9d",
     "biomes/cut/dist/cut-face.tex.nhighlands.js": "fb9857221ac4a09bd1e165942af588fc1a14337f837d0cc415bdb042e7a15716",
     "biomes/cut/dist/cut-face.tex.nwlowlands.js": "074768995af16710962772b8eb51a72cf6acb98f04ab6f918991e417b162d427"
@@ -331,7 +331,7 @@
     "biomes/cut/build.py": "b91d0726c2e6a25b246c5545b271e2b77e04a736290c9da3071acc31c4610a49",
     "biomes/cut/page-packs.json": "ace4dbb3c61c2b697fe58925c315a3b5289fb9d46d492d9ac94fd8f894198d93",
     "biomes/cut/src/41-cut-field.js": "7cf070131b298c9ad339be56430f951f2fb48607a3f2cec9a6f6b25ff2a48175",
-    "biomes/cut/src/46-biome-cut-warp.js": "60ee73d1e7c1b6facb584118eb42fdf06886dd4be0a10d9783fb65958a4c180f",
+    "biomes/cut/src/46-biome-cut-warp.js": "a002ef6337bd0e1062d9939dc889c8e944328140514d13f7784d060bd12c4b7c",
     "biomes/cut/src/47-host-land.js": "73e44e1f7bb0317ad12ebcfb62cfc89cdb81a062f2ac9dcf7d0b216d88a58377",
     "biomes/cut/src/50-biome-cut-species.js": "c54267c7e601d05328d79072b2df1bea8d2ccac34730e56ff4ddaad0ee4f7dd8",
     "biomes/cut/src/55-biome-cut-natives.js": "733fcac4f03d33dac0fbeb32338b544188ab40c41d4eeb4be164a685e676258c",
@@ -384,7 +384,7 @@
     "biomes/nhighlands/tex/spike.albedo.webp": "cccc47016cb164e219c1da6ad0ccc94813d40abcc95c377f0ad6fea645b88ffe",
     "biomes/nhighlands/tex/under.albedo.webp": "3ffc7b0f6352279424121628a1f3f35dc0b0b600ff91a272272e63894c7c6988",
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "6b56160529ab0234013140b50e457701015cf50c9655555313049f2632aaf920",
     "biomes/nwlowlands/src/60-biome-nwlowlands-floor.js": "34d677fc1c928abac1c51fabb3c2f1beb257c8466321b1cf981ce859ede03422",
     "biomes/nwlowlands/src/70-biome-nwlowlands.js": "099c64e24473674c8ba89f2158f4ac542977a3221b0eeead7aa4095685cf46c0",
     "biomes/nwlowlands/tex/bk.bluegum.albedo.webp": "ff6952678d36c90cc74dc78f82a990e8f7404e7d4d627e201429ec34776fcab0",
@@ -428,7 +428,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -492,13 +492,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/cut/dist/cut-wall.html": "ee72363595b0b0fb509717cbf5b62e8ce3053fccba39395f3ee55a1ecc1a989a",
+    "biomes/cut/dist/cut-wall.html": "bba8cb927b5eddd1dd07808d028b4714039adc6a8d82b34046d5cb3014d206bc",
     "biomes/cut/dist/cut-wall.tex.cut.js": "34869d1a4b35e8bc6e8d3bff0a90b250951ef7314d685aac81571d5ef0d473c6",
     "biomes/cut/dist/cut-wall.tex.nhighlands.js": "65ff5ca658b3babec53a561601cc45b0b7cc4b3a0064a8997c00d6a3362d5ecf",
     "biomes/cut/dist/cut-wall.tex.nwlowlands.js": "79e4874935f7e5e444fccc5313dd0266c4b92b44c6577a20e866477e9be9e795"
    },
    "outputs_raw": {
-    "biomes/cut/dist/cut-wall.html": "ee72363595b0b0fb509717cbf5b62e8ce3053fccba39395f3ee55a1ecc1a989a",
+    "biomes/cut/dist/cut-wall.html": "bba8cb927b5eddd1dd07808d028b4714039adc6a8d82b34046d5cb3014d206bc",
     "biomes/cut/dist/cut-wall.tex.cut.js": "34869d1a4b35e8bc6e8d3bff0a90b250951ef7314d685aac81571d5ef0d473c6",
     "biomes/cut/dist/cut-wall.tex.nhighlands.js": "65ff5ca658b3babec53a561601cc45b0b7cc4b3a0064a8997c00d6a3362d5ecf",
     "biomes/cut/dist/cut-wall.tex.nwlowlands.js": "79e4874935f7e5e444fccc5313dd0266c4b92b44c6577a20e866477e9be9e795"

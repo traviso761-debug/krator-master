@@ -77,12 +77,28 @@
    for(const q of[0,1,2,4,5,6,8,9,10])m[i*16+q]*=k;if(it.c.length>=it.count*3){c[i*3]=col[0];c[i*3+1]=col[1];c[i*3+2]=col[2];}
    W.stuck=(W.stuck||0)+1;(W.stuckOf||(W.stuckOf={}))[key]=(W.stuckOf[key]||0)+1;}
   (W.fruitOf||(W.fruitOf={}))[key]=(W.fruitOf[key]||0)+(it.count-i0);}
- // the floor pass: every new instance of an upright item leans about its own foot (its matrix's translation)
- function floorLean(S0,o){for(const n in BIO.items){const it=BIO.items[n],i0=S0.items[n]||0;if(it.count<=i0)continue;const def=BIO.defs[n];
-   if(def._upright==null){const g=def.geo;g.computeBoundingBox();const bb=g.boundingBox,h=bb.max.y-bb.min.y,w=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);def._upright=h>w*.6;}
-   if(!def._upright)continue;const m=it.m.a;
-   for(let i=i0;i<it.count;i++){const f=[m[i*16+12],m[i*16+13],m[i*16+14]],b=o.toBowl(f[0],f[2]),Wp=CUT.warp(b[0],b[1],{id:i,salt:37,bites:false}),air=CUT.airScale(o.alt(f[1]));
-    const L=mul3(Wp.m,diag(air[0],air[1],air[0])),A=affine(L,f);for(let q=0;q<16;q++)tmp[q]=m[i*16+q];mul4(A,tmp,out);for(let q=0;q<16;q++)m[i*16+q]=out[q];W.floor++;}}}
+ // the floor pass: every new instance of an upright item leans about its own foot (its matrix's translation). A floor plant drawn
+ // as a stem and what it carries (a sapling: its trunk and the leaf clumps up it) leans as one: an instance standing on a slender
+ // upright's column (within .6 m of its foot across, between its foot and a metre over its top) takes that stem's transform, about
+ // the stem's foot. Each alone, the stem leaned (to 25 degrees) and its clumps stayed where they were, up to 2 m off it (2026-12-01,
+ // Stage 8's verify: 25 of 128 stem-held clumps off their twigs on the Cut, nwlowlands' saplings)
+ function floorLean(S0,o){const bbOf=def=>{const g=def.geo;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox;};
+  const kindOf=def=>{const u=def.mat&&def.mat.userData;return u&&u.bio&&u.bio.kind;};
+  const hosts=new Map(),cell=(x,z)=>Math.floor(x)+','+Math.floor(z),plan=[];
+  for(const n in BIO.items){const it=BIO.items[n],i0=S0.items[n]||0;if(it.count<=i0)continue;const def=BIO.defs[n];
+   if(def._upright==null){const bb=bbOf(def),h=bb.max.y-bb.min.y,w=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);def._upright=h>w*.6;}
+   const m=it.m.a,bb=bbOf(def),bh=bb.max.y-bb.min.y,bw=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z),k=kindOf(def),stemmy=def._upright&&k!=='leaf'&&k!=='hang';
+   for(let i=i0;i<it.count;i++){let A=null;
+    if(def._upright){const f=[m[i*16+12],m[i*16+13],m[i*16+14]],b=o.toBowl(f[0],f[2]),Wp=CUT.warp(b[0],b[1],{id:i,salt:37,bites:false}),air=CUT.airScale(o.alt(f[1]));
+     A=affine(mul3(Wp.m,diag(air[0],air[1],air[0])),f);
+     if(stemmy){const h=Math.hypot(m[i*16+4],m[i*16+5],m[i*16+6])*bh,w=Math.max(Math.hypot(m[i*16],m[i*16+1],m[i*16+2]),Math.hypot(m[i*16+8],m[i*16+9],m[i*16+10]))*bw;
+      if(h>=1.5&&h>3*w){const H={x:f[0],y:f[1],z:f[2],h,A,n,i},c=cell(f[0],f[2]);if(!hosts.has(c))hosts.set(c,[]);hosts.get(c).push(H);}}}
+    plan.push({it,n,i,A});}}
+  const isHost=new Set();for(const L of hosts.values())for(const H of L)isHost.add(H.n+'#'+H.i);
+  for(const P of plan){const m=P.it.m.a,x=m[P.i*16+12],y=m[P.i*16+13],z=m[P.i*16+14];let best=null,bd=isHost.has(P.n+'#'+P.i)?0:.6;   /* a stem leans about its own foot */
+   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=hosts.get((Math.floor(x)+a)+','+(Math.floor(z)+b));if(!L)continue;
+    for(const H of L){if(H.n===P.n&&H.i===P.i)continue;const d=Math.hypot(x-H.x,z-H.z);if(d<bd&&y>H.y&&y<H.y+H.h+1){bd=d;best=H;}}}
+   const A=best?best.A:P.A;if(!A)continue;for(let q=0;q<16;q++)tmp[q]=m[P.i*16+q];mul4(A,tmp,out);for(let q=0;q<16;q++)m[P.i*16+q]=out[q];W.floor++;if(best)W.floorHeld=(W.floorHeld||0)+1;}}
  CUT.warpKit=function(api,o){o=Object.assign({trees:api.TREES,species:api.SPECIES,alt:y=>y},o||{});
   if(o.allow){const deny=new Set(o.species.filter(S=>!o.allow.has(S.key)).map(S=>S.name)),prev=CUT.warpDenied;CUT.warpDenied=n=>deny.has(n)||(prev?prev(n):false);}
   const bt=api.buildTrees,bf=api.buildFloor;
