@@ -28,6 +28,7 @@ var _players: Array[AudioStreamPlayer3D] = []
 var _pool_cursor: int = 0
 var _clock: float = 0.0
 var _watched_brains: Dictionary = {}         # instance_id -> bool
+var _cracked: Dictionary = {}                # "defender id|limb" -> true: limbs whose crack has been heard
 
 
 func _init(p_director: KCombatDirector = null, preferred_cues_path: String = "") -> void:
@@ -256,6 +257,37 @@ static func strike_kind(link: Dictionary) -> String:
 	return "punch"
 
 
+const EFFORT_SHARE := 0.7        # of heavy blows thrown with a grunt
+const PAIN_SHARE := 0.6          # of blows landed that draw a cry (a knock-down always does)
+
+
+## a blow thrown with the whole body: the link says so, or its weight does
+static func is_heavy(link: Dictionary) -> bool:
+	return bool(link.get("heavy", false)) or float(link.get("poise_dmg", 0.0)) >= 26.0 or float(link.get("base_dmg", 0.0)) >= 28.0
+
+
+## a fighter's voice for "effort" or "pain": the cue for its body's sex, "" if combat-cues.json has none for it (no
+## voice, rather than the other's)
+func _voice(kind: String, brain_var: Variant) -> String:
+	var female := false
+	if brain_var is KCombatBrain and (brain_var as KCombatBrain).figure != null:
+		female = String((brain_var as KCombatBrain).figure.body).contains("female")
+	var key := kind + ("_grunt_f" if female else "_grunt")
+	return key if cues.has(key) else ""
+
+
+## what a blocked blow sounds like: on a shield, the shield; a fist or a foot met with the arms, flesh on flesh; a
+## weapon met with whatever the defender has, as before
+func _block_cue(ex: Dictionary, link: Dictionary) -> String:
+	var def: Variant = ex.get("defender")
+	if def is KCombatBrain and (def as KCombatBrain).figure != null:
+		var fig := (def as KCombatBrain).figure
+		var l: Variant = fig.held.get("L")
+		if l != null and String((fig.props.get(String(l), {}) as Dictionary).get("kind", "")) == "shield":
+			return "block_shield"
+	return _first_cue(["block_forearm", "block_shield"]) if strike_kind(link) != "" else "block_shield"
+
+
 ## the first of `keys` that combat-cues.json has (a cue not yet recorded falls back to the one after it)
 func _first_cue(keys: Array) -> String:
 	for k: String in keys:
@@ -281,7 +313,16 @@ func _on_exchange_started(ex: Dictionary) -> void:
 		"gun_shot":
 			play_cue("gun_shot", pos)
 		_:
-			play_cue(_first_cue(["whoosh_kick", "windup_whoosh"]) if strike_kind(link) == "kick" else "windup_whoosh", pos)
+			# a heavy blow is thrown with a grunt (before its whoosh: the whoosh stays the last thing played)
+			if is_heavy(link) and _unit_hash(seed_value, 7001, int(ex.get("id", 0)), 1) < EFFORT_SHARE:
+				play_cue(_voice("effort", atk), pos)
+			match strike_kind(link):
+				"kick":
+					play_cue(_first_cue(["whoosh_kick", "windup_whoosh"]), pos)
+				"punch":
+					play_cue(_first_cue(["whoosh_punch", "windup_whoosh"]), pos)
+				_:
+					play_cue("windup_whoosh", pos)
 
 
 func _on_exchange_reaction(ex: Dictionary) -> void:
@@ -299,13 +340,25 @@ func _on_exchange_contact(ex: Dictionary, report: Dictionary) -> void:
 	var outcome := String(report.get("outcome", ex.get("outcome", "hit")))
 	var pos: Variant = _fighter_pos(ex.get("defender"))
 
+	# a body going down, a limb that gives (first: what did it stays the last thing played)
+	if bool(report.get("knocked_down", false)) or outcome == "guard_break":
+		play_cue("body_fall", pos)
+	var limb0: Variant = report.get("limb_report")
+	if limb0 is Dictionary and bool((limb0 as Dictionary).get("crippled", false)) and not bool((limb0 as Dictionary).get("severed", false)):
+		# (once for a limb: the report says it is crippled on every blow after the one that did it)
+		var def_v: Variant = ex.get("defender")
+		var ck := "%d|%s" % [(def_v as Object).get_instance_id() if def_v is Object else 0, String((limb0 as Dictionary).get("limb", ""))]
+		if not _cracked.has(ck):
+			_cracked[ck] = true
+			play_cue("bone_crack", pos)
+
 	match outcome:
 		"parry", "perfect_parry":
 			play_cue("parry_ring", pos)
 		"block":
-			play_cue("block_shield", pos)
+			play_cue(_block_cue(ex, link), pos)
 		"guard_break":
-			play_cue("block_shield", pos)
+			play_cue(_block_cue(ex, link), pos)
 			play_cue("guard_break", pos)
 		"dodge":
 			if not bool(ex.get("reacted", false)):
@@ -315,12 +368,18 @@ func _on_exchange_contact(ex: Dictionary, report: Dictionary) -> void:
 				play_cue("energy_burst_boom", pos)
 			elif atk_key == "lightning_blast":
 				play_cue("lightning_blast", pos)
-			elif dmg_type == "cut" or dmg_type == "pierce":
-				play_cue("hit_cut", pos)
-			elif strike_kind(link) == "kick":
-				play_cue(_first_cue(["hit_kick", "hit_blunt"]), pos)
 			else:
-				play_cue("hit_blunt", pos)
+				# one struck by a fist, a foot or a weapon may cry out (before the blow's own sound, which stays the last)
+				var down_now := bool(report.get("knocked_down", false))
+				if down_now or _unit_hash(seed_value, 7002, int(ex.get("id", 0)), 1) < PAIN_SHARE:
+					play_cue(_voice("pain", ex.get("defender")), pos)
+				match strike_kind(link):
+					"kick":
+						play_cue(_first_cue(["hit_kick", "hit_blunt"]), pos)
+					"punch":
+						play_cue(_first_cue(["hit_punch_heavy" if is_heavy(link) else "hit_punch_light", "hit_blunt"]), pos)
+					_:
+						play_cue("hit_cut" if dmg_type == "cut" or dmg_type == "pierce" else "hit_blunt", pos)
 
 	if outcome != "guard_break" and bool(report.get("guard_broken", false)):
 		play_cue("guard_break", pos)

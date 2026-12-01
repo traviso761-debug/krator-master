@@ -463,10 +463,10 @@ func _test_7_combat_audio_cues_and_streams() -> void:
 	var audio = KCombatAudioScript.new(dir)
 	dir.add_child(audio)
 
-	check(audio.source_path != "" and audio.cues.size() == 16,
-		"Loaded all 16 combat cues from combat-cues.json (%s)" % audio.source_path)
-	check(audio.streams.size() == 27 and audio.get_pool_size() == 8,
-		"Loaded all 27 CC0 AudioStreamMP3 clips (%d) & initialized 8-voice 3D player pool (%d)" % [audio.streams.size(), audio.get_pool_size()])
+	check(audio.source_path != "" and audio.cues.size() == 26,
+		"Loaded all 26 combat cues from combat-cues.json (%s)" % audio.source_path)
+	check(audio.streams.size() == 60 and audio.get_pool_size() == 8,
+		"Loaded all 60 CC0 AudioStreamMP3 clips (%d) & initialized 8-voice 3D player pool (%d)" % [audio.streams.size(), audio.get_pool_size()])
 
 	var archon := KCombatBrain.new().setup("archon", KCombatStats.new("seraph"), links, dir)
 	var monk := KCombatBrain.new().setup("monk", KCombatStats.new("human"), links, dir)
@@ -541,6 +541,38 @@ func _test_7_combat_audio_cues_and_streams() -> void:
 		and KCombatAudioScript.strike_kind(dir.links.get_link("cmu_oi_zuki_r")) == "punch"
 		and KCombatAudioScript.strike_kind(dir.links.get_link("slash_left")) == "",
 		"strike_kind: jab and lunge punch 'punch'; sweep and side kick 'kick'; a sword slash neither")
+
+	# 7e. Fists: a light blow and a heavy one sound apart, a blocked fist is met on the arms, a knock-down is a body
+	# falling, and the one struck may cry out before the blow's own sound
+	var seen := {}
+	for trial: Array in [["jab_l", "hit"], ["uppercut_r", "hit"], ["jab_l", "block"], ["leg_sweep", "hit"], ["cmu_oi_zuki_r", "hit"]]:
+		for i in 25:
+			dir.tick(0.05)
+		audio.cue_history.clear()
+		# (the sweep is thrown at the monk: the archon hovers, and cannot be tripped)
+		if String(trial[0]) == "leg_sweep":
+			dir.begin_exchange(archon, monk, String(trial[0]), String(trial[1]))
+		else:
+			dir.begin_exchange(monk, archon, String(trial[0]), String(trial[1]))
+		for i in 30:
+			dir.tick(0.05)
+		seen["%s/%s" % [trial[0], trial[1]]] = audio.cue_history.duplicate()
+	check((seen["jab_l/hit"] as Array).has("whoosh_punch") and (seen["jab_l/hit"] as Array).has("hit_punch_light") and not (seen["jab_l/hit"] as Array).has("effort_grunt"),
+		"A jab: 'whoosh_punch' -> 'hit_punch_light', no grunt of effort (%s)" % str(seen["jab_l/hit"]))
+	check((seen["uppercut_r/hit"] as Array).has("hit_punch_heavy") and (seen["cmu_oi_zuki_r/hit"] as Array).has("whoosh_punch"),
+		"An uppercut lands 'hit_punch_heavy'; the lunge punch swings as a fist (%s)" % str(seen["uppercut_r/hit"]))
+	check((seen["jab_l/block"] as Array).has("block_forearm") and not (seen["jab_l/block"] as Array).has("block_shield"),
+		"A jab blocked by one with no shield: 'block_forearm' (%s)" % str(seen["jab_l/block"]))
+	check((seen["leg_sweep/hit"] as Array).has("body_fall") and (seen["leg_sweep/hit"] as Array).has("hit_kick"),
+		"A sweep that lands: 'hit_kick' and a 'body_fall' (%s)" % str(seen["leg_sweep/hit"]))
+	var voices := 0
+	for k: String in seen:
+		for c: String in seen[k] as Array:
+			if c.contains("grunt"):
+				voices += 1
+	check(voices >= 1, "Somebody is heard: %d grunts of effort or pain over the five exchanges" % voices)
+	check(KCombatAudioScript.is_heavy(dir.links.get_link("uppercut_r")) and not KCombatAudioScript.is_heavy(dir.links.get_link("jab_l")),
+		"is_heavy: an uppercut is, a jab is not")
 
 	dir.free()
 

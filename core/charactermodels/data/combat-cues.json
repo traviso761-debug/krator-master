@@ -640,6 +640,37 @@
         "fx": {},
         "name": "Evasive Step & Cloth Snap",
         "file": "audio/fs-778503.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-494791",
+        "start": 0.154,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Jacket/Cloth Rustle 1",
+        "file": "audio/fs-494791.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-494795",
+        "start": 0.273,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 1.3
+        },
+        "name": "Jacket/Cloth Rustle 5",
+        "file": "audio/fs-494795.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-494797",
+        "start": 0.034,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 8.0
+        },
+        "name": "Jacket/Cloth Rustle 9",
+        "file": "audio/fs-494797.mp3"
       }
     ],
     "pitch": [
@@ -658,6 +689,575 @@
       "min": 2,
       "max": 40
     },
-    "notes": "A leg through the air: the longer swish and the cloth snap, pitched down (kcombat_audio strike_kind 'kick'; falls back to windup_whoosh)"
+    "notes": "A leg through the air: the longer swish, and cloth with it (kcombat_audio strike_kind 'kick'; falls back to windup_whoosh)"
+  },
+  "whoosh_punch": {
+    "id": "sfx.combat.whoosh-punch",
+    "name": "Combat: whoosh_punch",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-395335",
+        "start": 0.009,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 3.09
+        },
+        "name": "Woosh 1",
+        "file": "audio/fs-395335.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-395339",
+        "start": 0.031,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 3.02
+        },
+        "name": "Woosh 4",
+        "file": "audio/fs-395339.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-802458",
+        "start": 0.044,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Stick - Whoosh 16 (sharp punch)",
+        "file": "audio/fs-802458.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      3
+    ],
+    "gainDb": [
+      -5,
+      -2
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.04,
+    "maxVoices": 6,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A fist or an arm through the air: unarmed strikes that are not kicks (kcombat_audio strike_kind 'punch'; falls back to windup_whoosh)"
+  },
+  "hit_punch_light": {
+    "id": "sfx.combat.hit-punch-light",
+    "name": "Combat: hit_punch_light",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-484020",
+        "start": 0.022,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 1.19
+        },
+        "name": "Hand Smack 1_5",
+        "file": "audio/fs-484020.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-483999",
+        "start": 0.038,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 8.0
+        },
+        "name": "Soft Punch 1_6",
+        "file": "audio/fs-483999.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-464492",
+        "start": 0.283,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Face/Body Being Punched",
+        "file": "audio/fs-464492.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-244513",
+        "start": 0,
+        "end": 0,
+        "weight": 1,
+        "fx": {},
+        "name": "Realistic Punch",
+        "file": "audio/fs-244513.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-423526",
+        "start": 0.02,
+        "end": 0,
+        "weight": 1,
+        "fx": {},
+        "name": "Karate Chop Hit",
+        "file": "audio/fs-423526.mp3"
+      }
+    ],
+    "pitch": [
+      -1,
+      3
+    ],
+    "gainDb": [
+      -3,
+      -1
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.03,
+    "maxVoices": 6,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A light blow landing: jab, cross, knife-hand (an unarmed link that is not heavy; falls back to hit_blunt)"
+  },
+  "hit_punch_heavy": {
+    "id": "sfx.combat.hit-punch-heavy",
+    "name": "Combat: hit_punch_heavy",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-490769",
+        "start": 0.025,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Punch 2 - Heavy",
+        "file": "audio/fs-490769.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-483981",
+        "start": 0.043,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 1.12
+        },
+        "name": "Punch 1_1",
+        "file": "audio/fs-483981.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-483992",
+        "start": 0.054,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 4.73
+        },
+        "name": "Punch 2_3",
+        "file": "audio/fs-483992.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-118513",
+        "start": 0.03,
+        "end": 0,
+        "weight": 1,
+        "fx": {},
+        "name": "Punch Hit",
+        "file": "audio/fs-118513.mp3"
+      }
+    ],
+    "pitch": [
+      -3,
+      1
+    ],
+    "gainDb": [
+      -2,
+      0
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.03,
+    "maxVoices": 6,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A heavy blow landing on the body: hooks, uppercuts, elbows, the lunge punch (kcombat_audio is_heavy; falls back to hit_blunt)"
+  },
+  "block_forearm": {
+    "id": "sfx.combat.block-forearm",
+    "name": "Combat: block_forearm",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-464498",
+        "start": 0.243,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Punch/Kick Being Blocked",
+        "file": "audio/fs-464498.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-464499",
+        "start": 0.204,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Punch/Kick Being Blocked 2",
+        "file": "audio/fs-464499.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-321810",
+        "start": 0.087,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 2.63
+        },
+        "name": "Blocking Arm With Hand",
+        "file": "audio/fs-321810.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      2
+    ],
+    "gainDb": [
+      -3,
+      -1
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.03,
+    "maxVoices": 6,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A fist or a foot met on the arms, flesh on flesh: an unarmed strike blocked by one with no shield (falls back to block_shield)"
+  },
+  "body_fall": {
+    "id": "sfx.combat.body-fall",
+    "name": "Combat: body_fall",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-504626",
+        "start": 0.132,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "BODY FALL - V HVY - DIRT",
+        "file": "audio/fs-504626.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-395331",
+        "start": 0.067,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Body falling on the ground 1",
+        "file": "audio/fs-395331.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-346692",
+        "start": 0.476,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Body fall_04",
+        "file": "audio/fs-346692.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      1
+    ],
+    "gainDb": [
+      -2,
+      0
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.2,
+    "maxVoices": 4,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A body going down: a knock-down, a sweep, a guard broken"
+  },
+  "effort_grunt": {
+    "id": "sfx.combat.effort-grunt",
+    "name": "Combat: effort_grunt",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-464485",
+        "start": 0.216,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Male Attack Grunt",
+        "file": "audio/fs-464485.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-536751",
+        "start": 0.065,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 1.66
+        },
+        "name": "GruntM",
+        "file": "audio/fs-536751.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-823246",
+        "start": 0.181,
+        "end": 0,
+        "weight": 0.5,
+        "fx": {},
+        "name": "Short male scream",
+        "file": "audio/fs-823246.mp3"
+      }
+    ],
+    "pitch": [
+      -1,
+      1
+    ],
+    "gainDb": [
+      -7,
+      -4
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.35,
+    "maxVoices": 3,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A man throwing a heavy blow (EFFORT_SHARE of them)"
+  },
+  "effort_grunt_f": {
+    "id": "sfx.combat.effort-grunt-f",
+    "name": "Combat: effort_grunt_f",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-520270",
+        "start": 0.015,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Kali, Attack, Pant Short, Move, Decent_2",
+        "file": "audio/fs-520270.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-520282",
+        "start": 0.077,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Zisa, Attack, Growl, High Pitched, Angry_7",
+        "file": "audio/fs-520282.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-536750",
+        "start": 0.07,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 2.16
+        },
+        "name": "GruntF",
+        "file": "audio/fs-536750.mp3"
+      }
+    ],
+    "pitch": [
+      -1,
+      1
+    ],
+    "gainDb": [
+      -7,
+      -4
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.35,
+    "maxVoices": 3,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A woman throwing a heavy blow"
+  },
+  "pain_grunt": {
+    "id": "sfx.combat.pain-grunt",
+    "name": "Combat: pain_grunt",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-464486",
+        "start": 0.082,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 1.16
+        },
+        "name": "Male Grunting In Pain",
+        "file": "audio/fs-464486.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-547209",
+        "start": 0.009,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Voice_AdultMale_PainGrunts_09",
+        "file": "audio/fs-547209.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-818199",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Sadiquecat MKE600 - Pain - Oof 1",
+        "file": "audio/fs-818199.mp3"
+      }
+    ],
+    "pitch": [
+      -1,
+      1
+    ],
+    "gainDb": [
+      -6,
+      -3
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.3,
+    "maxVoices": 3,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A man taking a blow (PAIN_SHARE of blows landed; a knock-down always)"
+  },
+  "pain_grunt_f": {
+    "id": "sfx.combat.pain-grunt-f",
+    "name": "Combat: pain_grunt_f",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-520275",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Zisa, Pain, Shout Short, Impact_6",
+        "file": "audio/fs-520275.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-874437",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "VA FR - Mom - Pack rapide - Onomatopées - Expiration hit - NT5",
+        "file": "audio/fs-874437.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-796094",
+        "start": 0.018,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Woman getting pain",
+        "file": "audio/fs-796094.mp3"
+      }
+    ],
+    "pitch": [
+      -1,
+      1
+    ],
+    "gainDb": [
+      -6,
+      -3
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.3,
+    "maxVoices": 3,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A woman taking a blow"
+  },
+  "bone_crack": {
+    "id": "sfx.combat.bone-crack",
+    "name": "Combat: bone_crack",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-484025",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {
+          "vol": 3.55
+        },
+        "name": "Bone Cracking 1_5",
+        "file": "audio/fs-484025.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-145363",
+        "start": 0.254,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "KleAudio_CrackingBone2_msST",
+        "file": "audio/fs-145363.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-872378",
+        "start": 0.054,
+        "end": 0,
+        "weight": 1.0,
+        "fx": {},
+        "name": "Bone Crack",
+        "file": "audio/fs-872378.mp3"
+      }
+    ],
+    "pitch": [
+      -2,
+      1
+    ],
+    "gainDb": [
+      -2,
+      0
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.1,
+    "maxVoices": 3,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A limb crippled: once, on the blow that does it"
   }
 }
