@@ -38,7 +38,8 @@ import buildlib, ratchet  # noqa: E402
 
 ROOT = buildlib.ROOT
 _hash = {}
-LINTS = ('tools/check_',)   # a build runs tools/check_port.py as a lint; it writes no page bytes, so a change to it moves none
+LINTS = ('tools/check_',   # a build runs tools/check_port.py as a lint; it writes no page bytes, so a change to it moves none
+         'tools/build_sources.py')   # acts only under --list-sources (report() is a no-op, no hook, otherwise): no page byte
 PAGES = ('.html', '.js')
 DOCS = ('KNOWN_ISSUES.md', 'PORT.md')   # item 24: read for a printed count, never put on the page
 QUIET_EXT = ('.py', '.pyc', '.md')      # a folder whose only inputs are these is on the import path, not a fragment folder

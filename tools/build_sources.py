@@ -80,6 +80,21 @@ def _importing():
     return False
 
 
+def _platform_query():
+    """The standard library asking Windows its version (`cmd /c ver`), which writes nothing.
+
+    platform.uname() asks WMI first and falls back to platform._syscmd_ver when WMI does not answer (a loaded machine);
+    numpy.testing calls platform.machine() at import, so a build that imports numpy met it before report()
+    (openworld/xanadu-lake-shore and xanadu-north-shore under a GPU verify, Stage 8, 2026-12-01).
+    """
+    f = sys._getframe(2)
+    while f is not None:
+        if f.f_code.co_name == '_syscmd_ver' and os.path.basename(f.f_code.co_filename) == 'platform.py':
+            return True
+        f = f.f_back
+    return False
+
+
 def _record(path):
     rel = _rel(path)
     if rel is None:
@@ -123,6 +138,8 @@ def _hook(event, args):
         elif argv is None:
             argv = []
         argv = [os.fsdecode(a) if isinstance(a, bytes) else str(a) for a in argv]
+        if _platform_query():
+            return
         if FLAG not in argv and not any(a.replace('\\', '/').endswith('tools/check_port.py') for a in argv):
             _stop('a subprocess (%s)' % ' '.join(argv[:3]))
         for a in argv[1:]:

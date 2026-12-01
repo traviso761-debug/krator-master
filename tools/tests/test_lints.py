@@ -129,5 +129,17 @@ r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'reach.py'), 'co
                    encoding='utf-8', errors='replace')
 check('reach.py answers', r.returncode == 0 and ' page(s)' in r.stdout and not r.stdout.startswith('0 build'))
 
+# ---- build_sources: --list-sources refuses a build's subprocess before report(), not the standard library's version query
+with tempfile.TemporaryDirectory() as td:
+    pb = os.path.join(td, 'probe_build.py')
+    with open(pb, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('import sys, platform, subprocess\nsys.path.insert(0, %r)\nimport build_sources as B\n'
+                 'platform._syscmd_ver()\nif "bad" in sys.argv: subprocess.run([sys.executable, "-c", "pass"])\nB.report()\n'
+                 % os.path.join(ROOT, 'tools'))
+    r1 = subprocess.run([sys.executable, pb, '--list-sources'], capture_output=True, text=True)
+    r2 = subprocess.run([sys.executable, pb, '--list-sources', 'bad'], capture_output=True, text=True)
+check('--list-sources lets platform ask Windows its version (numpy.testing, a loaded machine)', r1.returncode == 0)
+check('--list-sources still stops a subprocess before report()', r2.returncode != 0 and 'before build_sources.report()' in r2.stderr)
+
 print('%d failed' % len(fails))
 sys.exit(1 if fails else 0)
