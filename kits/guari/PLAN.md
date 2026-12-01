@@ -109,13 +109,15 @@ silver and turquoise for rank; black for the Dark.
 **Crafts.** Engraved gourds (fine-line scenes burned in), carved-stone portrait heads and stirrup-spout honey jars (the
 established "sealed stone jars"), royal kaolin ware, hammered silver, backstrap-woven cloth.
 
-**Signature practice: the bean-runners** (*puriq*). Relay runners on the mountain roads carrying messages as painted beans in
-a pouch (the Moche runner scenes), raced at the festivals with rattling back-flaps.
+**Signature practice: the knot-runners** (*Nutarana*). Relay runners on the mountain roads carrying messages as **khipus**: a main
+cord with a dyed cord hung from it for every syllable, in order, the knots the consonant and the dye the vowel (the Qori script,
+`lore/tongues-of-krator.html`, the Qori tab; the owner, 2026-11-30: "more like quipu"). The platforms' friezes and the burned
+gourds draw the same cords. Raced at the festivals with rattling back-flaps.
 
 ## 6. Things to build
 
 **Items and props** (each a catalog piece, `krator-props-and-furniture`): stirrup-spout honey jar (stone; and kaolin royal),
-portrait head, engraved gourd (bowl, bottle, lidded), Double Dark goblet, painted bean pouch and beans, mace-club, round shield,
+portrait head, engraved gourd (bowl, bottle, lidded), Double Dark goblet, khipu (main cord, dyed pendant cords) and the runner's cord pouch, mace-club, round shield,
 conical helmet, back-flap, ear spools, nose crescent, crescent headdress, sheet-silver plaques, wormwick tonic flask, chuño
 sacks, wool bales (cushion-wool), cochineal cakes, sulfur blocks, saltpeter sacks, tumpline load, llama pack saddle, foot-plough
 (*chakitaqlla*), clod-breaker, backstrap loom, spindle, blowpipe-furnace set (the silver smelters), lime kiln tools.
@@ -147,7 +149,7 @@ Built once on the shared skeletons (`core/charactermodels`, the activities table
 - **The duel**: guard, strike with the mace-club, block with the round shield, the fall, being stripped and bound.
 - **The Double Dark rite**: the procession up the ramp, the presentation, the goblet raised (the killing itself off-screen or
   cut: the owner's call for the game's rating).
-- **The bean-runner**: the relay run with rattling back-flaps, the hand-over of the pouch.
+- **The knot-runner**: the relay run with rattling back-flaps, the hand-over of the pouch; tying and reading a khipu (fingers along the cords).
 - **Crafts**: backstrap weaving, spinning on the move, gourd-burning, blowpipe smelting (three or four smiths blowing round one
   furnace), hammering silver, carving stone, plastering and painting a wall.
 - **Fields and herds**: the foot-plough, stomping chuño, tumpline carrying, loading and leading a llama string.

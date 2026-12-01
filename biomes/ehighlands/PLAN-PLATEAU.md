@@ -36,11 +36,11 @@ Mother Cushion, vigil spikes, woolbacks, glass towers; station 1 at 1133,732 sta
 
 ## 4. The Hill Talei upland
 
-One town and thin country: **Harrigorri** (~7,500) in the warm SW valley (~1032,1050, 2,660 m, Dsb) with its farm hinterland
+One town and thin country: **Airuna** (~7,500) in the warm SW valley (~1032,1050, 2,660 m, Dsb) with its farm hinterland
 (~2,500); ~5,000 **semi-nomadic herders** moving flocks between summer on the crest's puna and winter in the lee valleys; three
-small **market villages** where the drove roads cross (the summer fair at Mendiola ~1094,990, the north gate ~1084,954 on the
-road from Talia, the winter fair ~1080,1052); the iron works on the crest (Burdinola, ~1038,1024) under a cyclopean tower; the
-painted tomb cliffs (Ilarra ~1030,1027; Mendiola ~1083,999); stone circles and warrior stelae on the drove roads. **The Empire seals the iron** to all but the Hill Talei, who smelt for its tally and smuggle the rest
+small **market villages** where the drove roads cross (the summer fair, Samarfera, ~1094,990; the north gate, Nurzkeita, ~1084,954 on the
+road from Talia; the winter fair, Uintarfera, ~1080,1052); the iron works on the crest (Furtxa, ~1038,1024) under a cyclopean tower; the
+painted tomb cliffs (Tumak ~1030,1027; the summer fair's cliffs ~1083,999); stone circles and warrior stelae on the drove roads. **The Empire seals the iron** to all but the Hill Talei, who smelt for its tally and smuggle the rest
 north to the Guari. **Players** who settle here and mine the iron defy Iziz, and court the Hill Talei or cross them.
 
 ## 5. Stations (the biome's ground, as the build's reference)
@@ -58,7 +58,7 @@ across all (`NOTES.md`): llamas (now in), vicuña-like grazers, viscacha, condor
    new line and station 7's frame turns to rise east (`shared/45t-host-tube.js`).
 3. **The Apu's white-clay pits** at ~1139,858 (the old Viejo pin: the region's sulfur-richest volcanic ground, ~4,430 m).
 4. **Pins** for the Guari towns (Qoripata, Umapampa, Kallpamarca, Chakipunku; only Guari has one) and the name of Guari's pin.
-5. **The Hill Talei**: a region polygon for the upland, pins for Harrigorri, the three market villages, Burdinola, the Ilarra cliffs; the Apu's high shrine at
+5. **The Hill Talei**: a region polygon for the upland, pins for Airuna, the three market villages (Samarfera, Nurzkeita, Uintarfera), Furtxa, the Tumak cliffs; the Apu's high shrine at
    1119,735.
 
 ## 7. The Godot-native build, in phases
@@ -75,8 +75,8 @@ before anything is called done.
 | **G3 Props and furniture** | both plans' item and furniture lists | Python builders `godot/tools/build_guari_*.py`, `build_hill_talei_*.py` → `godot/data/<culture>/`; hero stations (the blowpipe furnace, the backstrap loom, the forge with bellows, the txalaparta) with embedded clips (`hero_station_rig.gd`); cultural emblems on the trade cargo's sockets; Waves A-D wiring for every asset |
 | **G4 People** | both wardrobes by tier, the bodies (`peoples.json` `tiguantin`; a new Hill Talei entry), llamas, ponies | `godot/tools/godot_native_garments/guari_native.py`, `hill_talei_native.py` (as `shumari_native.py`); `merge_native_overlay.py`; every body checked |
 | **G5 Animations** | both plans' clip lists | new `derive` entries in `core/charactermodels/data/clips.json` and activities in `activities.json` (there is no native clip pipeline yet); station clips in the builders' `AnimationPlayer`s |
-| **G6 Settlements** | Guari first, then Tiguantin Viejo (cloud forest, the skylight, the monks' dig), Harrigorri, then the hamlets | `godot/guari.tscn/.gd` on the Skywatch host; hamlets on `stream_villages.gd`; tests `godot/tests/<place>_test.gd` with a real walk |
-| **G7 Life** | the Double Dark calendar (the moons: `ktide.gd`), the duels, the bean-runners, llama trains, iron smuggling, the expeditions | a sim layer as `sw_sim_layer.gd`, the region's sim records |
+| **G6 Settlements** | Guari first, then Tiguantin Viejo (cloud forest, the skylight, the monks' dig), Airuna, then the hamlets | `godot/guari.tscn/.gd` on the Skywatch host; hamlets on `stream_villages.gd`; tests `godot/tests/<place>_test.gd` with a real walk |
+| **G7 Life** | the Double Dark calendar (the moons: `ktide.gd`), the duels, the knot-runners, llama trains, iron smuggling, the expeditions | a sim layer as `sw_sim_layer.gd`, the region's sim records |
 
 ## 8. Corrections to the older documents (to make with the build)
 

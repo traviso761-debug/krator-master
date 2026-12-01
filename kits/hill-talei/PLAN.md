@@ -26,12 +26,12 @@ Mostly sedimentary (sandstone cliffs for tombs), with granite and crystalline gr
 ## 2. Who they are
 
 ~**16,000** people: **one town and its hinterland** holding over half, and the rest of the upland **thin and on the move**. They
-call themselves the **Etxetari**, "the house-folk"; Talia and Iziz call them the Hill Talei. They speak the old Talei tongue the
+call themselves the **Ausari**, "the house-folk" (English *house* + *-ary*); Talia and Iziz call them the Hill Talei. They speak the old Talei tongue the
 lowland Talei gave up for Izani.
 
 | Who | How many | Where |
 |---|---|---|
-| **The town**, Harrigorri | ~7,500 | the warm south-western valley (section 5): the houses, the sanctuary, the council, the forges below the iron, the market |
+| **The town**, Airuna | ~7,500 | the warm south-western valley (section 5): the houses, the sanctuary, the council, the forges below the iron, the market |
 | **Its hinterland** | ~2,500 | named farm-houses within a day of the town: barley and roots in the valley, hay meadows, orchards on the warm slopes |
 | **The herders** | ~5,000 | semi-nomadic households moving flocks of sheep and goats with ponies and dogs between **summer on the crest's puna** (3.4-4.1 km) and **winter in the lee valleys** (2-2.6 km south and east), on drove roads marked by stone circles and stelae; stone summer huts on the heights, felt-and-hide tents on the move |
 | **The market villages** | ~3 x 300 | small permanent meeting places where the drove roads cross: a fair, a shrine, a smithy, a few houses that never move |
@@ -44,7 +44,7 @@ hut on the heights), and its heir is the one who keeps the flock.
   is its house, the house holds a seat for the dead, inheritance goes whole to one heir (son or daughter), and the others go to
   the forges, the priesthood, Talia or the road. A house's name is carved on its lintel with its sun-flower.
 - **The town** is where the houses meet: the council of house-heads (the town's and the herders') elects a **lord of the
-  year** (*lauchme*) for the festivals and the tribute, as the Etruscan cities did. The great fair is the herders' return in
+  year** (*Lurta*, "the lord") for the festivals and the tribute, as the Etruscan cities did. The great fair is the herders' return in
   autumn, when the flocks come down past the town.
 - **Iziz** tolerates them because they pay in **iron**. The Empire seals the upland's ore to everyone else (the Guari import
   every bar of their steel); only the Hill Talei may smelt, and only for the Empire's tally. What they hold back goes north to
@@ -56,15 +56,15 @@ hut on the heights), and its heir is the one who keeps the flock.
 ## 3. Faith: the Sun, the Mother and the lightning (proposal)
 
 - The old Talei pairing (`LORE.md`, Talia): **the Sun the father, the Giant the mother**. In the hills the Mother is a
-  **storm goddess of the heights** (the Basque *Mari*): she lives in the caves of the crest, crosses between peaks as a sheet of
-  fire, and her weather is her temper. The **eguzkilore**, a dried sun-flower nailed to every door, keeps her lesser spirits out.
-- **The seers** (*netsvis*) read her will in **lightning** (the Etruscan books of lightning: the sky divided into sixteen houses,
+  **storm goddess of the heights** (*Meri*, from *Mary*; the Basque *Mari*): she lives in the caves of the crest, crosses between peaks as a sheet of
+  fire, and her weather is her temper. The **Sanflauara** (the Basque *eguzkilore*), a dried sun-flower nailed to every door, keeps her lesser spirits out.
+- **The seers** (*Siarak*; the Etruscan *netsvis*) read her will in **lightning** (the Etruscan books of lightning: the sky divided into sixteen houses,
   each strike read by where it falls) and in the **moons' shadows crossing the giant** at the Double Dark. No sacrifice of people:
   rams, cheese, iron blooms and silver are given in the caves.
 - **The dead** lie in **rock-cut chamber tombs** in the sandstone cliffs (the Etruscan necropolis), their walls painted with
   banquets, dancers and the house's history; the house's lintel-name is cut over the door. **Warrior stelae** (the Tartessian
   and SW Iberian slabs: a warrior, his shield, his spear, his mirror and comb) mark boundaries and the graves of the fallen.
-- **Stone circles** (*harrespil*) and dolmens on the passes are older than the houses: the shepherds' and the dead's.
+- **Stone circles** (*Estunerrina*, "the stone ring"; the Basque *harrespil*) and dolmens on the passes are older than the houses: the shepherds' and the dead's.
 
 ## 4. The look
 
@@ -105,12 +105,12 @@ ball game against the house's gable wall, dancing at the tomb feasts.
 
 | Place | 5.1 px | What |
 |---|---|---|
-| **Harrigorri** ("red stone"), the town | ~1032,1050 | ~7,500: 2,660 m, Dsb, ~500 mm, mean +12 C, a broad warm valley (82% of the ground within 6 km nearly level): the sanctuary, the ox-hide altar, the council's hall, the great autumn fair, the forge-houses; its ~2,500 farm hinterland round it |
-| **Burdinola**, the crest's iron works | ~1038,1024 | 3,620 m on the crest: bloomeries in the wind, the iron's top cell (180/255), a tower-steading over it |
-| **The Ilarra cliffs**, the old necropolis | ~1030,1027 | steep sandstone at ~3,000 m: the painted chamber tombs |
-| **Mendiola**, the summer fair | ~1094,990 | ~300: a high level basin at ~3,350 m, Dfb (92% level): the herders' summer meeting ground at the heart of the crest's pastures, beside the Mendiola cliffs' second necropolis (~1083,999) |
-| **The north gate** market | ~1084,954 | ~300: where the road climbs from Talia onto the upland (~2,500 m); the iron's road down to the Empire and the night road north to the Guari |
-| **The winter fair** | ~1080,1052 | ~300: the lee's broad valley floor at ~2,650 m, BSk: the herders' winter grounds |
+| **Airuna** ("the iron"), the town | ~1032,1050 | ~7,500: 2,660 m, Dsb, ~500 mm, mean +12 C, a broad warm valley (82% of the ground within 6 km nearly level): the sanctuary, the ox-hide altar, the council's hall, the great autumn fair, the forge-houses; its ~2,500 farm hinterland round it |
+| **Furtxa** ("the forge"), the crest's iron works | ~1038,1024 | 3,620 m on the crest: bloomeries in the wind, the iron's top cell (180/255), a tower-steading over it |
+| **Tumak** ("the tombs"), the old necropolis | ~1030,1027 | steep sandstone at ~3,000 m: the painted chamber tombs |
+| **Samarfera**, the summer fair | ~1094,990 | ~300: a high level basin at ~3,350 m, Dfb (92% level): the herders' summer meeting ground at the heart of the crest's pastures, beside a second necropolis in the basin's cliffs (~1083,999) |
+| **Nurzkeita**, the north gate market | ~1084,954 | ~300: where the road climbs from Talia onto the upland (~2,500 m); the iron's road down to the Empire and the night road north to the Guari |
+| **Uintarfera**, the winter fair | ~1080,1052 | ~300: the lee's broad valley floor at ~2,650 m, BSk: the herders' winter grounds |
 | **Summer huts and winter camps** | crest and lee | the herders' ~5,000 on `core/camp` (seasonal, moving) |
 | **Stone circles and stelae** | on the drove roads | the routes between the fairs, and to Talia, Iziz and the Guari |
 
@@ -140,6 +140,7 @@ Built with the Guari, phase by phase (`biomes/ehighlands/PLAN-PLATEAU.md` sectio
 
 ## 9. Open questions for the owner
 
-1. Their own name (*Etxetari*), the town's and the places' names, the seers' word.
+1. The names: every name here comes out of the tongue's rules (`tools/names/talei.py`, `kits/hill-talei/names.json`; the Hill Talei tab of
+   `lore/tongues-of-krator.html`), so a new English root gives a new name; the owner may swap any.
 2. Whether a lowland Talei faction in Talia keeps ties (a family, a temple office) or the Talei disown them.
 3. Whether the stone towers are theirs or an older people's that they reuse.
