@@ -17,6 +17,7 @@ const SkywatchCelestial := preload("res://skywatch/sw_celestial.gd")
 const SkywatchItemCatalogScript := preload("res://skywatch/sw_item_catalog.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KWheeled := preload("res://krator/wheeled.gd")
 
 # Regional Caravaneer & Pass-Teamster Outfit Roster (`peoples.json` -> `[people_id, tier_id, title, body_id, hold_spec]`).
 const CART_DROVER_OUTFIT_ROSTER: Array = [
@@ -6597,6 +6598,27 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 
 	var lift_y: float = float(veh_node.get_meta("lift_y", 0.0))
 	var yaw_off: float = float(veh_node.get_meta("yaw_offset", 0.0))
+
+	# Wheeled kinematics (krator/wheeled.gd): the sim's road point leads the chassis by its origin, and the cart's fixed
+	# (rearmost) axle trails it, rolling only along its own heading. A moving cart so comes round a corner, or follows
+	# a lane change or a headway nudge, turning as a wheeled thing does: it no longer pivots on the spot or slides
+	# sideways. Parked, or after a jump, it stands on the sim's own pose. The vehicle node stays on the sim's position
+	# (headway and building clearance are measured there); `world_yaw` is the rig's heading from here on.
+	var whl: Dictionary = veh_node.get_meta("wheeled", {}) as Dictionary
+	if whl.is_empty():
+		var axle_back: float = 0.0
+		for ax0: Dictionary in (veh_node.get_meta("wheel_axles", []) as Array):
+			var ax0_n := ax0.get("node", null) as Node3D
+			if ax0_n != null:
+				axle_back = maxf(axle_back, -ax0_n.position.z * cos(yaw_off))
+		whl = KWheeled.new_trailer(axle_back if axle_back >= 0.3 else 1.0)
+		veh_node.set_meta("wheeled", whl)
+	if is_mv and was_vis and not KWheeled.needs_seat(whl, world_pos):
+		KWheeled.step(whl, world_pos, dt, world_yaw)
+		world_yaw = float(whl["yaw"])
+	else:
+		KWheeled.seat(whl, world_pos, world_yaw)
+
 	var road_pitch: float = _sample_vehicle_road_pitch(world_pos, world_yaw)
 	veh_node.global_transform = Transform3D(Basis.IDENTITY, world_pos)
 
@@ -6620,6 +6642,8 @@ func _step_vehicle_rig_and_beast(veh_node: Node3D, world_pos: Vector3, world_yaw
 	elif is_mv:
 		d_dist = (CART_M_PER_MIN / 60.0) * clampf(dt, 0.0, 0.1)
 	veh_node.set_meta("last_world_pos", world_pos)
+	if not bool(whl["reseated"]):
+		d_dist = float(whl["roll"])   # what the fixed axle rolled (less than the road point's travel in a turn)
 
 	if absf(d_dist) > 1e-5:
 		var axles: Array = veh_node.get_meta("wheel_axles", []) as Array
@@ -6751,6 +6775,11 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 		if ki < _cart_nodes.size() and _cart_nodes[ki] != null:
 			var cn: Node3D = _cart_nodes[ki]
 			_step_vehicle_rig_and_beast(cn, cpos, cyaw_c, is_mv, dt, viewer_pos)
+			if is_hand and is_mv and cn.visible and cn.has_meta("wheeled"):
+				# the puller stays between the handles: ahead of the cart along the heading the cart really has
+				cyaw_c = float((cn.get_meta("wheeled") as Dictionary).get("yaw", cyaw_c))
+				fwd_c = Vector3(sin(cyaw_c), 0.0, cos(cyaw_c))
+				right_c = Vector3(-cos(cyaw_c), 0.0, sin(cyaw_c))
 			var c_max_u: float = maxf(4.0, _cart_max_units_for_good(str(ct["good"]), CART_CAP_M3, CART_CAP_KG)) if str(ct["good"]) != "" else 16.0
 			_sync_vehicle_cargo_prop(cn, str(ct["good"]), float(ct["qty"]), c_max_u)
 		var d_pos: Vector3
