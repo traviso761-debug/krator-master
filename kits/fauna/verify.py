@@ -73,8 +73,10 @@ RIDERS_JS = r"""(rows)=>{const KF=KratorFauna;const ok=r=>{const E=r[1]&&KF.entr
 def rider_audit():
     """(the tribes of LORE.md 6.6, the rows [tribe, key or None] of README.md's audit table)"""
     lore = open(os.path.join(HERE, '..', '..', 'LORE.md'), encoding='utf-8').read()
-    m = re.search(r'^- Known tribes:\n((?:  - .*\n)+)', lore, re.M)
-    tribes = [re.sub(r'\[[^\]]*\]|\([^)]*\)', '', l.strip()[2:]).strip() for l in (m.group(1).splitlines() if m else [])]
+    # the heading may carry a count ("- Known tribes (12 Free Confederacy tribes + 1 ...):", 2026-11-19) and an entry may be bold
+    # with a description after an em dash ("**Longcrawler [millipede]** -- ..."): the tribe is the name before the dash
+    m = re.search(r'^- Known tribes[^\n]*:\n((?:  - .*\n)+)', lore, re.M)
+    tribes = [re.sub(r'\[[^\]]*\]|\([^)]*\)|\*', '', l.strip()[2:].split(' — ')[0]).strip() for l in (m.group(1).splitlines() if m else [])]
     tribes = [t for t in tribes if t and not t.lower().startswith('more')]
     readme = open(os.path.join(HERE, 'README.md'), encoding='utf-8').read()
     sec = re.search(r"^## The Beast Riders' mounts\n(.*?)(?=^## |\Z)", readme, re.M | re.S)

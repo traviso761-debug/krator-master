@@ -743,8 +743,9 @@ ANIMAL({
   life: { maturity: 0.5, lifespan: 4, litter: 80, gestation: 28, note: 'brood chambers deep under a 25-year queen\'s clay cathedral; colonies cultivate monoculture hive-comb and fruiting mound-caps' },
   variants: 3,
   variantNames: ['worker, amber-ivory (cat-sized)', 'mandibulate soldier, rust-chitin (wolf-sized)', 'nasute glue-soldier, dark ochre'],
-  variantDims: [{ w: 0.44, d: 0.72, h: 0.34 }, { w: 0.86, d: 1.46, h: 0.64 }, { w: 0.74, d: 1.32, h: 0.58 }],
-  w: 0.44, d: 0.72, h: 0.34,
+  /* w across the splayed legs and antennae as drawn (Stage 8, 2026-12-01: 0.50, 0.98, 0.87 m; 0.44, 0.86, 0.74 were the body alone) */
+  variantDims: [{ w: 0.52, d: 0.72, h: 0.34 }, { w: 1.00, d: 1.46, h: 0.64 }, { w: 0.88, d: 1.32, h: 0.58 }],
+  w: 0.52, d: 0.72, h: 0.34,
   data: {
     mass: 24, legs: 6, sizeRange: [0.85, 1.15],
     speed: { walk: 1.1, run: 5.8 }, gait: { type: 'hexapod', freq: 2.4, stride: 0.42 },
