@@ -74,14 +74,17 @@ var KOUTPOST = (function () {
     var px = p.px - a.dx + b.dx, py = p.py - a.dy + b.dy, w = at(px, py, ver);
     return { map: ver, px: px, py: py, x: w.x, z: w.z, y: p.y == null ? null : p.y, r: p.r };
   }
-  /* a region's frame is on the old canvas: origin_px is its (0, 0) */
+  /* origin_px is a region's (0, 0) on the canvas its frame names: frame.map, the old canvas ('4') when it names none (the
+     isle demo's and the little demo's cuts); tools/scale-model/extract_region.py cuts on the 5.1 canvas and writes '5.1'
+     (openworld/north-basin, re-cut 2026-11-29) */
+  function frameMap(frame) { return mapOf(frame.map == null ? '4' : frame.map); }
   function toRegion(p, frame) {
-    var m = mapOf(p.map), mpp = frame.m_per_px == null ? M_PER_PX : frame.m_per_px;
-    return { x: (p.px - m.dx - frame.origin_px[0]) * mpp, z: (p.py - m.dy - frame.origin_px[1]) * mpp };
+    var m = mapOf(p.map), f = frameMap(frame), mpp = frame.m_per_px == null ? M_PER_PX : frame.m_per_px;
+    return { x: (p.px - m.dx + f.dx - frame.origin_px[0]) * mpp, z: (p.py - m.dy + f.dy - frame.origin_px[1]) * mpp };
   }
   function fromRegion(x, z, frame, ver, r) {
-    var m = mapOf(ver), mpp = frame.m_per_px == null ? M_PER_PX : frame.m_per_px;
-    return place(x / mpp + frame.origin_px[0] + m.dx, z / mpp + frame.origin_px[1] + m.dy, ver, r);
+    var m = mapOf(ver), f = frameMap(frame), mpp = frame.m_per_px == null ? M_PER_PX : frame.m_per_px;
+    return place(x / mpp + frame.origin_px[0] - f.dx + m.dx, z / mpp + frame.origin_px[1] - f.dy + m.dy, ver, r);
   }
 
   /* ---------------------------------------------------------------- the record */

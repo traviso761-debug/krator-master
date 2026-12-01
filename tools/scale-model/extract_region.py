@@ -1501,7 +1501,8 @@ def main():
                    'area_km2': round(poly_area(reg['points']) * 4), 'union_km2': int(inside.sum()) * 4,
                    'added': [{'name': a.get('name', ''), 'points_px': a['map_px'], 'area_km2': round(poly_area(a['map_px']) * 4)} for a in added]},
         'frame': {'units': 'm', 'x': 'east', 'z': 'south', 'm_per_px': 2000.0, 'origin_px': [cx, cy],
-                  'box_px': [x0, y0, x1, y1], 'size_px': [W, H]},
+                  'box_px': [x0, y0, x1, y1], 'size_px': [W, H],
+                  'map': '5.1'},   # the canvas origin_px is on (openworld/outposts KOUTPOST.toRegion: a frame naming none is the old '4')
         'heights': {'grid': [nx, ny], 'origin_cell': [i0, j0], 'su': su, 'sv': sv, 'lo': lo, 'hi': hi,
                     'cell_m': round(2000.0 / su, 1), 'upsample': round(su, 2), 'option_c_synth': bool(do_synth and su >= 1.5),
                     'note': 'cell (i,j) sits at full px ((i+i0)/su, (j+j0)/sv); elev.png and wlev.png are this grid'},

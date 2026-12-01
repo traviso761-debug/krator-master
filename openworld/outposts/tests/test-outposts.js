@@ -37,6 +37,12 @@ const fresh = () => K.create();
    region was cut). So the live regions carry the pass condition and the archive is reported beside it. With five live
    pairs a ratio is meaningless anyway: one in ten of five demands zero. */
 const REGIONS = ['archive/little-demo', 'openworld/isle-demo', 'openworld/north-basin'].map(n => readJ(n + '/data/region.json'));
+/* north-basin was re-cut on the 5.1 canvas (2026-11-29): its frame says so (frame.map '5.1') and KOUTPOST reads it; the two
+   older cuts name no map and are on the old canvas */
+ok('a re-cut region names its canvas (its origin pixel is its 0, 0), an old cut names none',
+  REGIONS[2].frame.map === '5.1' && REGIONS[0].frame.map == null && REGIONS[1].frame.map == null
+  && J(K.toRegion(K.place(751, 505, '5.1'), REGIONS[2].frame)) === J({ x: 0, z: 0 }),
+  J(K.toRegion(K.place(751, 505, '5.1'), Object.assign({}, REGIONS[2].frame, { map: undefined }))) !== J({ x: 0, z: 0 }));
 REGIONS[0].archived = true;
 /* a region's own pixels (the old canvas, map '4') give its x, z exactly; the model's 5.1 pixels give them too, but for a
    place moved on the model since the region was cut */
@@ -44,7 +50,7 @@ let pairs = 0, off = 0, offOld = 0, own = 0, ownOff = 0, livePairs = 0;
 const moved = [], liveMoved = [];
 for (const j of REGIONS) for (const s of j.settlements) {
   own++;
-  const q = K.toRegion(K.place(s.px, s.py, '4'), j.frame);
+  const q = K.toRegion(K.place(s.px, s.py, j.frame.map || '4'), j.frame);   /* a region's pixels are on its frame's canvas */
   if (Math.abs(q.x - s.x) > 1e-6 || Math.abs(q.z - s.z) > 1e-6) ownOff++;
   const m = NPC.find(n => n.id === s.doc); if (!m) continue;
   pairs++;
@@ -57,7 +63,7 @@ for (const j of REGIONS) for (const s of j.settlements) {
   if (Math.abs(w.x - s.x) > 1e-6 || Math.abs(w.z - s.z) > 1e-6) offOld++;
 }
 ok('the regions\' own pixels land on their region.json x, z', own >= 30 && ownOff === 0,
-  REGIONS.every(j => j.settlements.every(s => J(K.toRegion(K.place(s.px, s.py, '5.1'), j.frame)) !== J({ x: s.x, z: s.z }))), own + ' places');
+  REGIONS.every(j => j.settlements.every(s => J(K.toRegion(K.place(s.px, s.py, j.frame.map === '5.1' ? '4' : '5.1'), j.frame)) !== J({ x: s.x, z: s.z }))), own + ' places');
 ok('the model\'s 5.1 pixels less 272, 330 land on the LIVE regions\' x, z, bar places the model moved since the cut',
   pairs >= 20 && livePairs >= 4 && liveMoved.length === 0,
   offOld === pairs,

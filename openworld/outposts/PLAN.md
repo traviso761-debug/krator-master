@@ -102,7 +102,9 @@ open worlds' `region.json` still use. So a record keeps the **map pixel with its
 version**. `KOUTPOST.MAPS` holds each version's offset from the old canvas (`'4'`: 0, 0; `'5.1'`: 272, 330).
 `KOUTPOST.at` gives world metres, and `toMap` re-expresses a place on another version.
 
-A region's page works in its own frame (`region.json` `frame`: `origin_px` on the old canvas, 2,000 m a pixel).
+A region's page works in its own frame (`region.json` `frame`: `origin_px` on the canvas `frame.map` names,
+ the old one when it names none; `tools/scale-model/extract_region.py` cuts on 5.1 and writes `'5.1'`, as north-basin's
+ re-cut of 2026-11-29 has it; 2,000 m a pixel).
 `toRegion` and `fromRegion` convert, so a page can place a marker at a settlement and turn the player's founding click into
 a world place. The test checks this against every settlement the three regions list. The model's own 5.1 pixels agree
 with all of them but one, Flooded Tower, which was moved on the model after little-demo was cut; the test reports such
