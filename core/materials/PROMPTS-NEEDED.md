@@ -3,7 +3,12 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 27 prompts** (+2 remaining in section 73, 2026-11-28: Hush-Kin white-quartz spires & open-palm granite frieze, after 8 prompts / 15 PNGs with alternates were delivered 2026-11-28 and moved to `PROMPTS-archived.md`; +8 in sections 72 and 39, 2026-11-26: 3 sculpted metallic armor plates and 5 P0 cultural textiles; +4 at the Shumar merge, 2026-11-23: the Shumari kit and the Shumar stations, section 71 (59 on its branch; `card.apricot.whorl` optional). Before: 9, +5 at the Marches merge, 2026-11-23: the Xanadu plans' sections 59 and 60 (the lake towns and mines, three; Xanadu on the vertical stack, two), carried by `claude/vibrant-hopper-3x8lwi`, numbered 69 and 70 here. Before: 4, +2 for Gihon's temple, section 68 (59 on its branch), at its merge, 2026-11-23. Before: 2, 2026-11-23: 13 delivered by the owner's Codex batch of that day, `PLAN.md` "Delivered 2026-11-23": the Coyote kit's five, the Marr kit's three, Kirstabal's slate wall, the works pieces' two, the azurite and the beech; left owed, the Rift battery's two. Before: 15, 2026-11-23: 18 more whose sets are in the library, missed by the first prune (bold or heading id lines, `patterns/` ids): sections 37, 43, 44, 45, 47, 54, 59 and 61 now hold notes only, their prompts in `PROMPTS-archived.md`, the sets unwired. Step 4, `claude/openworld-sites-24defd`, merged 2026-11-22: +3 for its Kirstabal slate wall and the Xanadu kit's works pieces, sections 66 and 67 (59 and 60 on its branch); 24 delivered by the Codex batches of 2026-11-16 and 2026-11-17 moved to `PROMPTS-archived.md`, emptying sections 46, 52, 56, 58, 60 and 62. Before: 54, +3 for the Marr kit, section 65 (57 on its branch: main's 57 is the Coyote kit), at its merge, 2026-11-22, checked by `tools/textures/check_prompts.py`; before that, 51: checked by `tools/textures/check_prompts.py` at the merge of main into the integration line, 2026-11-22: main's 82 less 31 the Codex batch of 2026-11-12 had delivered (its note below: sections 32, 38-41, 48-50, 53 and 55 emptied, five of the Tungang kit's 59), plus the eastern highlands' combed beech as section 64; three blocks main had left open closed (`rock.pseudotachylite.mirror`, `rock.amber.blueearth`, `glass.moonglass`); before that, 82: main's 52 and this line's 30: +2 for the Rift battery's station 2, section 51, merged from `claude/galvanic-stations` 2026-11-18; +28 at the merge of `ccr-a96f22b6-0hy616` into main, 2026-11-18, its sections renumbered after main's: the Qiblai kit 58 (43 on the branch; +7), the Tungang kit 59 (43; +11), the mined goods' resource nodes 60 (53; +3), the Xanadui fort 61 (54; +3), Grēṭ-Āil 62 (56; +3), Copper Glacier's azurite tarn 63 (58; +1), after main's Coyote kit took 57; the branch's Opal Valley and Siphon Pits sections were main's 53 and 55; +1 for the pancake domes, section 56 (43 on its branch); +3 for Opal Valley, section 53, +4 for the Cliff Lungs, section 54, and +3 for the Siphon Pits, section 55, at the merge of 2026-11-16 (numbered 46, 44 and 46 on their branches); +6 for the Arch, section 52, and +3 for the Rift battery, section 51, at Integration 3, 2026-11-11; +3 for the Tiers, section 50; 19 fenced blocks, counted by their fences, and the Ancient Transit's three table rows at the second integration merge, 2026-11-11: sections 43-49 added since, the Ancient Transit, Firebliss, the NE outer wall and the Great Chasm among them; before that, 2026-11-10, after -22 delivered from sections 37, 40, 41 and 42: `PLAN.md`, "Delivered 2026-11-10"; the hand count before was 36, and two blocks had lost their closing fence; 2026-11-09: +11 for Erewhon's citadel, section 41; +2 for the Tents kit's army and Eternian cloths, section 42; +3 for the southern highlands' upper stations, section 37; +15 for the hyperjungle's lands and the savannah rims, section 40, 2026-11-08; counted 2026-11-04 before them).; main: +5 for the Coyote kit, section 57, 2026-11-16; +1 for the pancake domes, section 56 (43 on its branch); +3 for Opal Valley, section 53, +4 for the Cliff Lungs, section 54, and +3 for the Siphon Pits, section 55, at the merge of 2026-11-16 (numbered 46, 44 and 46 on their branches); +6 for the Arch, section 52, and +3 for the Rift battery, section 51, at Integration 3, 2026-11-11; +3 for the Tiers, section 50; 19 fenced blocks, counted by their fences, and the Ancient Transit's three table rows at the second integration merge, 2026-11-11: sections 43-49 added since, the Ancient Transit, Firebliss, the NE outer wall and the Great Chasm among them; before that, 2026-11-10, after -22 delivered from sections 37, 40, 41 and 42: `PLAN.md`, "Delivered 2026-11-10"; the hand count before was 36, and two blocks had lost their closing fence; 2026-11-09: +11 for Erewhon's citadel, section 41; +2 for the Tents kit's army and Eternian cloths, section 42; +3 for the southern highlands' upper stations, section 37; +15 for the hyperjungle's lands and the savannah rims, section 40, 2026-11-08; counted 2026-11-04 before them).
+**Count: 77 prompts** (+50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
+planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
+cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
+prompt here. Four more ids are answered by sets already in the library: section 85. `tools/textures/gen_openai.py --list` checks
+every entry against the library. Before: 27, +2 remaining in section 73, 2026-11-28: Hush-Kin white-quartz spires & open-palm granite frieze, after 8 prompts / 15 PNGs with alternates were delivered 2026-11-28 and moved to `PROMPTS-archived.md`; +8 in sections 72 and 39, 2026-11-26: 3 sculpted metallic armor plates and 5 P0 cultural textiles; +4 at the Shumar merge, 2026-11-23: the Shumari kit and the Shumar stations, section 71 (59 on its branch; `card.apricot.whorl` optional). Before: 9, +5 at the Marches merge, 2026-11-23: the Xanadu plans' sections 59 and 60 (the lake towns and mines, three; Xanadu on the vertical stack, two), carried by `claude/vibrant-hopper-3x8lwi`, numbered 69 and 70 here. Before: 4, +2 for Gihon's temple, section 68 (59 on its branch), at its merge, 2026-11-23. Before: 2, 2026-11-23: 13 delivered by the owner's Codex batch of that day, `PLAN.md` "Delivered 2026-11-23": the Coyote kit's five, the Marr kit's three, Kirstabal's slate wall, the works pieces' two, the azurite and the beech; left owed, the Rift battery's two. Before: 15, 2026-11-23: 18 more whose sets are in the library, missed by the first prune (bold or heading id lines, `patterns/` ids): sections 37, 43, 44, 45, 47, 54, 59 and 61 now hold notes only, their prompts in `PROMPTS-archived.md`, the sets unwired. Step 4, `claude/openworld-sites-24defd`, merged 2026-11-22: +3 for its Kirstabal slate wall and the Xanadu kit's works pieces, sections 66 and 67 (59 and 60 on its branch); 24 delivered by the Codex batches of 2026-11-16 and 2026-11-17 moved to `PROMPTS-archived.md`, emptying sections 46, 52, 56, 58, 60 and 62. Before: 54, +3 for the Marr kit, section 65 (57 on its branch: main's 57 is the Coyote kit), at its merge, 2026-11-22, checked by `tools/textures/check_prompts.py`; before that, 51: checked by `tools/textures/check_prompts.py` at the merge of main into the integration line, 2026-11-22: main's 82 less 31 the Codex batch of 2026-11-12 had delivered (its note below: sections 32, 38-41, 48-50, 53 and 55 emptied, five of the Tungang kit's 59), plus the eastern highlands' combed beech as section 64; three blocks main had left open closed (`rock.pseudotachylite.mirror`, `rock.amber.blueearth`, `glass.moonglass`); before that, 82: main's 52 and this line's 30: +2 for the Rift battery's station 2, section 51, merged from `claude/galvanic-stations` 2026-11-18; +28 at the merge of `ccr-a96f22b6-0hy616` into main, 2026-11-18, its sections renumbered after main's: the Qiblai kit 58 (43 on the branch; +7), the Tungang kit 59 (43; +11), the mined goods' resource nodes 60 (53; +3), the Xanadui fort 61 (54; +3), Grēṭ-Āil 62 (56; +3), Copper Glacier's azurite tarn 63 (58; +1), after main's Coyote kit took 57; the branch's Opal Valley and Siphon Pits sections were main's 53 and 55; +1 for the pancake domes, section 56 (43 on its branch); +3 for Opal Valley, section 53, +4 for the Cliff Lungs, section 54, and +3 for the Siphon Pits, section 55, at the merge of 2026-11-16 (numbered 46, 44 and 46 on their branches); +6 for the Arch, section 52, and +3 for the Rift battery, section 51, at Integration 3, 2026-11-11; +3 for the Tiers, section 50; 19 fenced blocks, counted by their fences, and the Ancient Transit's three table rows at the second integration merge, 2026-11-11: sections 43-49 added since, the Ancient Transit, Firebliss, the NE outer wall and the Great Chasm among them; before that, 2026-11-10, after -22 delivered from sections 37, 40, 41 and 42: `PLAN.md`, "Delivered 2026-11-10"; the hand count before was 36, and two blocks had lost their closing fence; 2026-11-09: +11 for Erewhon's citadel, section 41; +2 for the Tents kit's army and Eternian cloths, section 42; +3 for the southern highlands' upper stations, section 37; +15 for the hyperjungle's lands and the savannah rims, section 40, 2026-11-08; counted 2026-11-04 before them).; main: +5 for the Coyote kit, section 57, 2026-11-16; +1 for the pancake domes, section 56 (43 on its branch); +3 for Opal Valley, section 53, +4 for the Cliff Lungs, section 54, and +3 for the Siphon Pits, section 55, at the merge of 2026-11-16 (numbered 46, 44 and 46 on their branches); +6 for the Arch, section 52, and +3 for the Rift battery, section 51, at Integration 3, 2026-11-11; +3 for the Tiers, section 50; 19 fenced blocks, counted by their fences, and the Ancient Transit's three table rows at the second integration merge, 2026-11-11: sections 43-49 added since, the Ancient Transit, Firebliss, the NE outer wall and the Great Chasm among them; before that, 2026-11-10, after -22 delivered from sections 37, 40, 41 and 42: `PLAN.md`, "Delivered 2026-11-10"; the hand count before was 36, and two blocks had lost their closing fence; 2026-11-09: +11 for Erewhon's citadel, section 41; +2 for the Tents kit's army and Eternian cloths, section 42; +3 for the southern highlands' upper stations, section 37; +15 for the hyperjungle's lands and the savannah rims, section 40, 2026-11-08; counted 2026-11-04 before them).
 
 **Delivered 2026-11-28** (`PLAN.md` "Delivered 2026-11-28", `tools/textures/batches/totem-kits-2026-11-28.json`): 8 of section 73's 10 prompts (15 sets including `.b`/`.c` alternates: `wood.totem.adzed`, `.b`; `patterns/hayrant/cyber-formline`, `.b`, `.c`; `metal.totem.cyber`, `.b`; `patterns/timpar/formline-crest`, `.b`; `patterns/hueru/nautical-totem`, `.b`; `patterns/painted/rarrk-bark`; `rock.danxia.handstencils`, `.b`; `patterns/dzagh-vardzi/tuff-panduri-frieze`), moved to `PROMPTS-archived.md`, wired and packed across `kits/hayrant`, `kits/timpar-kuran`, `kits/hueru-kuran`, `kits/painted-men`, and `kits/dzagh-vardzi`. Still owed in section 73: `mineral.quartz.milky.stepped` and `patterns/hush-kin/open-palm-granite` (`kits/hush-kin`).
 
@@ -31,7 +36,8 @@ entry lives only on the Ancient's Valley branches (`claude/ancient-vehicles-935f
 in the library, not wired (the Motor Vehicles kit's `scorched` slot is on those branches); **delete that entry and wire the slot at
 their merge**. Still owed: `rock.megabreccia` (section 32, nhighlands' crater wall: the polished slab is not it).
 
-Open prompt files elsewhere in this folder (`PROMPTS-ready.md`, `PROMPTS-nomads.md`, `PROMPTS-iziz-beast-riders.md`) are older history; their open rows were copied here.
+Open prompt files elsewhere in this folder (`PROMPTS-ready.md`, `PROMPTS-nomads.md`, `PROMPTS-iziz-beast-riders.md`) are older history; their open rows were copied here (all but `PROMPTS-ready.md`'s eight Voth canton blocks, missed until
+the audit of 2026-12-01: section 82).
 
 ## How to deliver
 
@@ -637,3 +643,475 @@ Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front
 Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on decorative stone panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a serene architectural frieze of pale silver-grey pegmatite granite (#c6cacf) bordered by dark blue-grey slate bands (#485460), carved and inlaid with repeating snow-white milky-quartz (#f6f5f0) raised open-palm hand emblems set inside concentric bronze (#a88244) and polished emerald-nephrite (#2c8a5e) harmonic rings linked by smooth sinusoidal acoustic wave-bands. Full colour: not tinted.
 ```
 
+---
+
+## 74. The Great Double Delta's sponges, sea-pens and pen-shells (`biomes/doubledelta`, 2026-12-01)
+
+The five slots of `biomes/doubledelta/PLAN.md` section 9.2 (step D0 asked for them here). `materials.json` draws library
+stand-ins today (`KNOWN_ISSUES.md`, "Bespoke library card slots"): `organic.sponge` for the chimney-sponge bioherms,
+`card.flora.coral`, `card.fan.rainbow` and `card.seaweed` for the sea-pen, whip-pen and hydroid meadows, `shell.ribbed` with
+`fibre.rope.twist` for the pen-shell beds. The sets land in the library and swap into the `lib` of those families (`sponge`;
+`seapen`, `whippen` and `hydroid`, whose `stems` cells are re-measured on the new sheet; `penshell` and `byssus`). The
+build tints all of them per instance, so all three are tintable. Two of the five are already in the library (Reuse instead,
+below). **3 prompts.**
+
+`organic.sponge.chimney` (the walls of the Great Chimney-Sponge bioherms, the 2-6 m fluted chimneys and buttressed domes of
+the braid and the bar; the stand-in now is `organic.sponge`; tintable, the build tints it ochre, verdigris or plum per
+bioherm; about 1 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the outer wall of a giant colonial sponge, a firm fibrous felt of spongin and fine glassy silica spicules: a dense close-set field of small round inhalant pores 2 to 5 mm across, each a clean dark pit with a slightly raised rim, scattered between them a few larger exhalant openings 1 to 2 cm across; the felt between the pores ridged in soft shallow vertical flutes and fine branching grooves, its surface faintly fuzzy with hair-thin spicule tips that catch a little light, a few patches of fine grey silt lodged in the grooves. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`card.seapen.feather` (the sea-pen meadows of the mudflats: feather sea-pens, the outer bar's wire-whip pens and the snapping
+plume-hydroids, on `BIO.leafMat` cards that lie flat in a bore; the stand-ins now are `card.flora.coral`, `card.fan.rainbow`
+and `card.seaweed`; tintable, the build tints them crimson, saffron and violet per stand; 3 x 3 sheet, each cell one plant
+0.6 to 3.5 m tall):
+```
+Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine separate soft-coral sea creatures arranged in a 3 x 3 grid, each whole and upright in its own cell with a clear margin all round, its base at the bottom of the cell. Top row: three feather sea-pens, each a stiff central stalk rising from a short bare fleshy foot, the upper two-thirds carrying two rows of crowded leaf-like side branches like a quill feather, every side branch fringed with tiny polyps. Middle row: three wire-whip sea-pens, each a single very long slender whip a finger thick, gently curved, with small polyps set in a loose spiral along its length. Bottom row: three plume hydroid colonies, each a short stem branching into flat fern-like fans of fine feathery side twigs. All of them pale and near-colourless, ivory to light grey-beige with darker grey-brown stalks, so the form reads by light and shade. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+`card.byssus.penshell` (the giant fan-mussel beds of the outer bar, upright triangular shells buried two-thirds in the cobble
+lag with the golden byssus beard at the base; the stand-in now is `shell.ribbed` on a wedge mesh with `fibre.rope.twist`
+threads; tintable, the build tints them amber-gold; 3 x 3 sheet, each shell 0.6 to 1.35 m tall):
+```
+Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine separate giant fan-mussel (pen shell) shells arranged in a 3 x 3 grid, each whole and upright in its own cell with a clear margin all round, seen side-on: a long narrow triangular shell standing on its point, the broad rounded-off end at the top, its thin horn-like valves marked with fine radiating ribs, rows of small scale-like fluted spines along the ribs near the top edge, faint growth lines across, the upper edge slightly translucent; from the narrow buried point at the bottom of each shell a tuft of fine silky byssus threads spreads downward and outward like a combed beard of glossy hair. Shells and threads in one family of pale warm horn and straw tones, the threads a little lighter and silkier than the shell. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+## 75. The Drownlands' teal-sap mangroves, shoal sponges and drowned snags (`biomes/drownlands`, 2026-12-01)
+
+The four slots of `biomes/drownlands/PLAN.md` section 6.3 (step DL0 asked for them here). `materials.json` draws library
+stand-ins today (`KNOWN_ISSUES.md`, "Custom library material prompts"): `bark.prismgum` tinted teal (`tealsap`) on the
+`verdigrismangrove` scars, `organic.sponge` (`ground.sponge`, `sponge`) for the sponge-coral pavements, `wood.gnarled` (`snag`)
+with `organic.barnacle` (`oyster`) for the oyster-sleeved snags, `mineral.crust.brucite` (`ground.brucite`, `brucite`) for the
+brucite chimneys. The sets land in the library and swap into those families' `lib`; the three below are full colour (their
+colour is the point), so their families' `keep` goes to 1. The brucite sinter is already served (Reuse instead, below).
+**3 prompts.**
+
+`bark.mangrove.tealsap` (the prop-root and trunk bark of the teal-sap nickel mangroves, `verdigrismangrove`, on the shoal and
+skerry stations, weeping latex from storm scars; the stand-in now is `bark.prismgum` tinted #24b8b0; full colour; about 1 m a
+tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the bark of a mangrove prop-root, dark grey-brown (#3a3430, #4a423a) and fairly smooth with fine lengthwise fissures and small raised corky lenticels, dusted in patches with dry white salt crust (#d8d6cc); crossing it on the diagonal, several narrow storm-checks and chafe scars where the bark has split open, and from each one a bright opaque turquoise-teal latex (#1fb3a8, #2fc8b8, darker #137a72 where it has dried) has wept and run down in thick beads and drips, pooling and drying into glossy crusts in the fissures below the scar. Full colour: not tinted.
+```
+
+`organic.sponge.shoal` (the crustose sponge-coral pavements of the intertidal flats and boulder bars, sealed shut at low tide,
+on the bar and drowned stations; the stand-in now is `organic.sponge`; full colour, as the `ground.sponge` layer draws it; about
+2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an intertidal pavement grown over completely by low encrusting sponges and coral, flat lumpy cushions 10 to 40 cm across fitted against each other like crazy paving, mottled ochre-gold (#c8962e, #a8781e) and turquoise (#3aa8a0, #5cbcb0) with a few smaller patches of dull violet-grey (#6e6478); each cushion dotted with small closed oscula, round puckered pores 5 to 15 mm across pinched shut, narrow cracks of pale carbonate sand and broken shell (#d8ccb0) between the cushions, the whole surface damp and matte. Full colour: not tinted.
+```
+
+`bark.snag.oyster` (the lower trunks of the drowned ghost-forest snags, `snaggrove`, on the drowned station, sleeved up to the
+high-tide mark in cemented oysters and sponges; the stand-ins now are `wood.gnarled` and `organic.barnacle`; full colour; about
+2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the trunk of a long-dead drowned hardwood tree, bark gone, the bare wood bleached silver-grey (#a8a8a0, #8c8c86) and hardened by minerals, with deep lengthwise grain cracks; over most of it a crust of oysters cemented to the wood and to each other, flat rough white and pale grey shells (#e4e0d4, #c8c4b8) 3 to 8 cm long with frilled overlapping edges, some open and empty showing a pearly inside, among them small cone barnacles and soft patches of rust-orange encrusting sponge (#b85a28, #9a4a22); a few gaps where bare silver wood shows through. Full colour: not tinted.
+```
+
+## 76. The Crook's sponges, porcelain ferns, rust cedars, rimstone and hearth-rings (`biomes/crook`, 2026-12-01)
+
+The six slots of `biomes/crook/PLAN.md` section 6.3 (step C0 asked for them here). `materials.json` draws library stand-ins
+today (`KNOWN_ISSUES.md`, "Bespoke material-library sets"): `organic.cap.porous` and `organic.sponge` (`sponge.chimney`,
+`sponge.cushion`) for the lithistid shore sponges, `organic.chalicecap` (`sponge.cup`) for the canopy cups, `card.fern`
+(`skarnfern`) for the porcelain ferns, `bark.armored` (`bark.rust`) for the skarn cedars, `ground.travertine.acid` and
+`ground.rust.terrace` (`ground.travertine`, `rimstone.lip`) for the rimstone steps, `card.crop.rosette` (`rosette`) for the
+hearth-rings. The sets land in the library and swap into those families' `lib`. The sponges and the fern are tintable, as the
+build tints them now; the cedar bark, the rimstone and the rosette are full colour (several hues in one surface), so their
+families' `keep` goes to 1. **6 prompts.**
+
+`organic.sponge.basalt` (the lithistid chimney- and cushion-sponges crusting the wet basalt of the shore's spray bench, below
+the +65 m trimline; the stand-ins now are `organic.cap.porous` and `organic.sponge`; tintable, the build tints them slate-blue,
+ochre-rust and iron-orange per colony; about 1.2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a rock-hard stony sponge crust grown over wet black basalt, thick lumpy knobbed lobes with a rough gritty surface like coarse sandpaper, built of fused glassy spicules; scattered over it raised volcano-like oscular rims 2 to 6 cm across, each a stubby collar around a dark open hole, and between them a fine pitting of small inhalant pores; narrow gaps between the lobes show the bare dark basalt beneath, wet and smooth. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`card.sponge.canopycup` (the celadon and amber canopy cup-sponges perched on the lower boughs of the fog-belt rainforest, and the
+lacy fog-skeins hanging beside them, on the shore and crater stations; the stand-in now is `organic.chalicecap`; tintable, the
+build tints them celadon or honey-amber per colony; 3 x 3 sheet, each 0.2 to 0.75 m):
+```
+Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine separate soft tree-dwelling sponges arranged in a 3 x 3 grid, each whole in its own cell with a clear margin all round. Top two rows: six goblet sponges seen side-on, each a fluted thin-walled chalice cup on a short stalk, the cup wall a fine soft spongy network that is slightly translucent and lighter at the wavy rim, shallow vertical flutes down the outside, some cups single and some in clusters of two or three. Bottom row: three hanging fog-skeins, each a long loose net of soft spongy strands hanging straight down, a lacy open mesh with irregular windows, narrowing to ragged tips. All of them pale and near-colourless, soft ivory to light grey-green, so the form reads by light and shade. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+`card.fern.porcelain` (the porcelain-margin skarn ferns carpeting the shaded seep walls of the gorge and skarn stations; the
+stand-in now is `card.fern`; tintable, as the build tints every fern card; 3 x 3 sheet, each frond 0.45 to 1.3 m):
+```
+Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine separate fern fronds arranged in a 3 x 3 grid, each whole in its own cell with a clear margin all round, seen flat from above: arching once-pinnate fronds on a dark stalk, the pinnae long, narrow and finely toothed, set in pairs along the midrib and shortening toward the tip; every pinna edged all round with a crisp even band about a tenth of its width that is pale, milky and glassy like thin porcelain, slightly translucent and sharply set off against the darker leaf blade inside it. Leaf blades in deep muted green-grey, the margins near white, so the band reads by its lightness. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+`bark.cedar.rustscale` (the bark of the burnished skarn-cedars, `rustcedar`, on the gorge and skarn stations' seep walls; the
+stand-in now is `bark.armored`; full colour; about 2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the trunk bark of an old cedar running vertically, long fibrous strips peeling away in loose shreds between plates, and over the strips a crust of hard mineral scales 2 to 8 cm across like overlapping armour, some burnished copper-rust and bronze (#9a5428, #b8703a, #7a4a2a) with a dull metallic lustre, others dark gunmetal and magnetite grey (#3a3c40, #50545a), their edges curling and flaking, the fibrous bark showing between them in dark red-brown (#5a3424); a few scales freshly shed leaving paler patches. Full colour: not tinted.
+```
+
+`ground.travertine.jadeiron` (the stepped calc-iron rimstone pools and their moss-armoured dams down the gorge's seep alcoves;
+the stand-ins now are `ground.travertine.acid` and `ground.rust.terrace`; full colour; about 2.4 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: wet micro-terraced spring sinter from a cold iron-rich seep, small crescent rimstone dams and shallow pools 5 to 30 cm across stepping down across the surface, the deposit banded in terracotta red (#a24a2a), raw ochre (#c08a32) and pale celadon green (#9ab89a), the rims of the dams furred with short velvety moss cushions (#5a7a3a, #7a8a44) cemented into the stone, a thin film of clear water in the pools showing the banded floor, soft orange iron floc in the low corners. Full colour: not tinted.
+```
+
+`card.rosette.hearthring` (the thermogenic hearth-ring rosettes sitting in their melted snow-wells on the tarn station's
+snowfields; the stand-in now is `card.crop.rosette`; full colour; 3 x 3 sheet, each 0.35 to 0.85 m across):
+```
+Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine separate alpine rosette plants arranged in a 3 x 3 grid, each whole in its own cell with a clear margin all round, seen from straight above: a low ring of broad fleshy cabbage-like bracts, the outer bracts deep wine-brown and bronze (#5e2a20, #7a3e24, a brownish red, never purple or pink) and the inner bracts jade green (#4a7a52, #6a9a6a), cupped and overlapping, framing at the centre a thick warm cream-amber cone-shaped flower spike (#e0c48a, #c89a4a) with a finely knobbled surface. Full colour: not tinted. No text, no border, no watermark.
+```
+
+## 77. Spider Lake's silk structures, spindle-willows and degumming springs (`biomes/spiderlake`, 2026-12-01)
+
+The four slots of `biomes/spiderlake/PLAN.md` section 6 (its sampler-budget list; step SL0 asked for them here).
+`materials.json` draws library stand-ins today (`KNOWN_ISSUES.md`, "Bespoke material-library sets"): `cloth.silk`
+(`silk.curtain`) for the bridge-curtains, `cloth.felt` (`silk.pavilion`) for the brood-pavilion domes,
+`bark.bark_willow_02` (`bark.willow`) for the spindle-willows, `ground.travertine.white` (`ground.travertine`) for the warm
+degumming springs. The sets land in the library and swap into those families' `lib`. The silk and the willow are tintable, as
+the build tints them now (the gold of the silk is its tint); the spring sinter is full colour, its golden film the point.
+**4 prompts.**
+
+`card.silk.bridgecurtain` (the 15-40 m tall golden dragline bridge-curtains strung across the spillway and the narrows,
+`bridgecurtain`, drawn on wind-pinned catenary sheets; the stand-in now is `cloth.silk`; tintable, the build tints it gold;
+a cut-out sheet that tiles, about 1.4 m a tile):
+```
+Flat cut-out pattern sheet, square, 2048x2048, on a solid flat bright magenta background (#ff00ff) showing cleanly through every opening with crisp hard edges and no pink halo; no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. The left edge must continue into the right edge and the top into the bottom. Subject: an open net woven by spiders from thick braided silk cables: main cables 1 to 2 cm thick hanging vertically and slightly irregular, linked by thinner cross-threads in a loose uneven mesh with openings 3 to 10 cm across, here and there a denser patch where the threads are laid close into a near-solid sheet; every cable a visibly braided rope of many fine strands with a soft satin lustre, strung with tiny clear water droplets of lake mist like beads. The silk pale ivory and opaque, so the cut-out keys cleanly. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+`organic.silk.broodpavilion` (the wall felt of the 2-6 m brood-pavilion domes slung between the canopy trees of the pavilion
+station, and the fen's air-bells, `broodpavilion`; the stand-in now is `cloth.felt`; tintable, the build tints it ivory-gold;
+about 1.2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a thick dense nonwoven felt of spider silk, not woven: countless fine silk fibres laid down in overlapping swirls and loops and matted together into a tough weatherproof sheet, the surface showing faint layered whorls where each layer was spun over the last, a few thicker reinforcing strands running across in loose arcs, small tufts and fuzz standing up off the felt, a soft silky sheen on the fibres, a few flecks of bark dust and seed husk caught in the outer layer. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`bark.willow.spindle` (the trunk and limb bark of the spindle-willows that carry the brood-pavilions, `spindlewillow`, on the
+narrows and pavilion stations, wrapped where the spiders anchor their guy-lines; the stand-in now is `bark.bark_willow_02`;
+tintable, the build tints it silver-celadon; about 2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the smooth thin bark of a young willow running vertically, fine and satiny with shallow lengthwise striations, small dark diamond-shaped lenticels and faint horizontal scars, no resin; crossing it horizontally, two narrow collars of wrapped spider silk where guy-lines are anchored, each a band 4 to 8 cm wide of many fine pale threads wound tightly round and round, a few loose threads trailing off at an angle from the band. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`ground.travertine.degum` (the warm alkaline carbonate pools where silk is degummed, on the fen and haugel stations' spring
+terraces; the stand-in now is `ground.travertine.white`; full colour; about 2.2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: creamy white warm-spring carbonate sinter (#ece4d0, #ddd2b8), smooth and finely layered, built into low rounded rims around shallow pools 10 to 50 cm across; along the wet edges of every rim and on the floors of the pools a thin slick film of golden-yellow diatom growth (#c8a030, #d8b44a, darker #9a7a28 in the thickest patches), feathering out into faint streaks where the water overflows, the dry tops of the rims staying pale and chalky. Full colour: not tinted.
+```
+
+---
+
+## 78. The Arachnoid Canyons (`biomes/arachnoids`, 2026-12-01)
+
+The four-station canyon kit (`PLAN.md` section 6.3 and step AC0, which said to add its four prompts here; they never arrived).
+`KNOWN_ISSUES.md` names the stand-ins: `ground.obsidian` (the `ground.vitrophyre` KGROUND family, a polished pebble mosaic, not
+talus), `cloth.silk` (the bridge-webs' `silk.sheet` capture decks), `organic.cap.orange` (`organic.sinter`) and `card.crop.rosette`
+(the `dikeclaw` card). Each set lands by swapping that family's `"lib"` in `biomes/arachnoids/materials.json`, then
+`python3 tools/textures/pack.py biomes/arachnoids`. The fourth id, `organic.sinter.therm`, is served by `ground.mat.thermal`
+already in the library (see "Reuse instead"). **3 prompts.**
+
+`ground.gravel.vitrophyre` (the chilled-glass dike talus and scree: the `ground.vitrophyre` KGROUND layer on all four
+stations, under the radial basalt dikes and on the frost-rim's black hogbacks; the stand-in now is `ground.obsidian`; full
+colour (the family keeps 0.85); 2.6 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: loose talus of broken volcanic glass and basalt from the chilled margin of a dyke, packed edge to edge: angular shards and flat flakes of jet-black obsidian-like glass from fingernail to palm size, every piece bounded by sharp curved conchoidal fracture faces and thin translucent edges, mixed with duller blue-black fine-grained basalt chips (#2c3038, #343840) and a few rusty brick-red baked fragments (#7a3a2a) from the contact zone; fine dark grit and glass splinters filling the gaps, a faint grey dust in the hollows, no plants. The glass a deep black (#121316, #1c1e22) with a faint grey sheen on the fracture faces, not glossy white highlights. Full colour: not tinted.
+```
+
+`card.web.chasmcable` (the communal bridge-webs' capture decks, 35-85 m over the slot gorge on station 1: the `silk.sheet`
+family, drawn transparent over the deck's catenary strip, the golden-gunmetal colour put on by the batcher's vertex colours; the
+stand-in now is `cloth.silk`; tintable (the family keeps 0.1); about 5.5 m along the deck a tile, so it repeats along the span):
+```
+Flat cut-out pattern sheet, square, 2048x2048, on a solid flat bright magenta background (#ff00ff) showing through every open gap of the web with crisp hard edges and no anti-aliased pink halo; no magenta, pink or purple anywhere in the silk; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. The left edge must continue into the right edge and the top into the bottom. Material: a section of a giant colonial spider's bridge-web seen straight on, filling the whole frame as an open net: four thick rope-like primary cables running straight from left to right across the frame, each twisted from many glossy strands and a finger thick, tied to one another every hand-span by shorter cross-cables at slight angles, and between them a dense mesh of finer capture threads in an irregular hexagonal and radial lattice, some threads doubled or sagging, small beads of condensed mist strung along the finer threads, a few torn and frayed threads hanging loose; about half the frame is open gaps. The silk pale silvery-grey with a faint pearly lustre. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+`card.lithophyte.dikeclaw` (the hex-joint cliff lithophyte's rosettes, `ar_dikeclaw_rosette`, tapestrying the basalt colonnade
+faces on station 3 and the upper nexus; its carmine nectar spike stays on `card.bromeliad`; the stand-in now is
+`card.crop.rosette`; tintable (the card keeps 0, the species tints it silver); a sheet of nine cut-outs):
+```
+Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine spiky cliff-dwelling rosette plants seen from a low three-quarter angle, each a stiff open rosette 40 cm to 1 m across of thick channelled sword-shaped leaves with small hooked teeth along their margins, the leaves arching outward and up from a tight base, coated in a dense chalky silvery-white bloom like a pruinose agave, a few outer leaves dried and brown at the tips, a short knot of grey wiry anchor roots at each base; vary the rosettes from young and tight to old and wide-splayed. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+## 79. The Compass Hills (`biomes/compasshills`, 2026-12-01)
+
+The four-station magnetic cuesta kit (`PLAN.md` sections 2, 3 and 4.A; step CH0 said to add its four prompts here; they never
+arrived). `KNOWN_ISSUES.md` names the stand-ins: `rock.hematite.mirror` and `rock.gneiss.banded` for the banded-ironstone tors
+and scarps (the `rock.ironstone` and `rock.banded` families), `ground.sand.black` for the field-line iron-sand ripples (the
+`ground.sand.magnetite` KGROUND family), `card.sage` for the `compassbush` blades (`compassleaf`) and `rock.lichen.circles` for the
+isogauss stripe-lichen (`organic.isogauss`). The near matches were checked: `ground.ironstone` is a laterite pavement,
+`rock.magnetite` massive unbanded ore, `rock.gneiss.banded` a gneiss without the jasper, and `ground.sand.black` an unrippled
+volcanic sand without the iron sheen, so none of them serves. Each set lands by swapping that family's `"lib"` in
+`biomes/compasshills/materials.json`, then `python3 tools/textures/pack.py biomes/compasshills`. **4 prompts.**
+
+`rock.ironstone.banded` (the jet-black banded-ironstone tors, the `lodestonespire` crags, the station 2 scarp and the gorge's
+river palisades: the `rock.ironstone` and `rock.banded` families, under the `banded-ironstone` KSTRATA recipe; the stand-ins now are
+`rock.hematite.mirror` and `rock.gneiss.banded`; full colour; 2.4 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on rock face filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a weathered outcrop of banded iron formation, the bands running roughly horizontally across the whole frame: dense iron-black magnetite and steel-grey specular hematite bands (#1c1d21, #2e3036, #44474e) with a faint metallic grain, alternating with blood-red to brick-red jasper and chert bands (#8a2a22, #a8402e) and thinner pale grey chert seams (#9a8e86), the bands from a few millimetres to several centimetres thick, gently wavy, pinching and swelling, with one or two small tight crumpled folds; a few hairline joints crossing the bands at right angles, rust-brown and ochre staining (#8a4a26, #a8742e) bleeding down from them, the surface rough-weathered rather than polished. Full colour: not tinted.
+```
+
+`ground.sand.magnetite` (the black magnetite sand ripples on bare ironstone ledges and the gorge's placer bars: the
+`ground.sand.magnetite` KGROUND layer on every station, its ripples turned along the field lines by the shader, so the tile's
+crests must run straight; the stand-in now is `ground.sand.black`; full colour (the family keeps 0.95); 2.2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a sheet of heavy black iron sand winnowed into small, regular wind ripples, the ripple crests straight and parallel, running from the left edge to the right edge, about 5 cm apart and evenly spaced, each crest sharp and slightly darker; the sand fine, dense magnetite grains, blue-black to iron-black (#141518, #1e2024, #2a2c30) with a dull metallic sub-lustre, thin lines of paler quartz grains and tiny dark-red garnet grains (#b8aa98, #6e2a24) collected in the troughs between the crests, a few small bristly clumps where the black grains stand up in spiky tufts. Full colour: not tinted.
+```
+
+`card.shrub.compassleaf` (the `compassbush` understory shrub, whose stiff leaf blades all stand vertical and parallel to the
+local field, combed along curved flux lines across every station; the stand-in now is `card.sage`; tintable (the card keeps 0,
+the species tints it silver-olive); a sheet of nine cut-outs):
+```
+Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine sprigs of a Mediterranean sclerophyll shrub seen from the side, each a short woody grey twig carrying stiff, leathery, narrow lance-shaped leaves 4 to 9 cm long that all stand upright and all lie in one flat plane, edge-on to each other, like the teeth of a comb or the vanes of a fan, every leaf on the sprig turned to the same direction; the leaves felted with a fine silvery down, matte, with a single pale midrib, a few small dry leaves at the base of each twig. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+`organic.lichen.isogauss` (the isogauss stripe-lichen `fluxlichen`, 3.5 cm proud concentric crustose rings on the magnetite
+crags of the tors and the gorge, and the station 2 ground's lichen crust; the stand-in now is `rock.lichen.circles`; full colour:
+the two colours are the plant, so raise the `organic.isogauss` family's keep from 0.35 when it is wired; 1.4 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: dark iron-black rock (#1e1f22) almost covered by crustose lichen colonies, each colony a set of tight concentric rings like a contour map or a cut agate, the rings alternating between gunmetal grey-black (#3a3d42, #4e5258) and rust-gold to ochre (#b07a2e, #c8963a), each ring 2 to 6 mm wide, the colonies 5 to 30 cm across, some round and some stretched into long ovals, neighbouring colonies meeting and their rings bending to run side by side in parallel stripes; the lichen surface finely cracked into tiny areoles, slightly raised, matte. Full colour: not tinted.
+```
+
+## 80. The Dome (`biomes/thedome`, 2026-12-01)
+
+The four-station granite-porphyry laccolith kit (`PLAN.md` section 6.3, "Four targeted prompts", and step DM0, which said to add
+them here; they never arrived). The stand-ins are in `biomes/thedome/materials.json`: `rock.granite.tor` for the exfoliation
+shell (the `ground.granite` KGROUND layer and the `rock.shell` slabs), `rock.wet.dark` for the cyanobacteria scour flutes
+(`ground.scour`), `ground.moss.crimson` for the gnamma pan moss (`ground.moss`) and `card.fogcomber` for the crown rosette's
+leaves (`rosette`). Each set lands by swapping that family's `"lib"`, then `python3 tools/textures/pack.py biomes/thedome`.
+**4 prompts.**
+
+`rock.granite.shell` (the curved onion-skin exfoliation shell of the whole dome, every station's bald-rock aprons, step risers
+and A-tent spall slabs: the `ground.granite` KGROUND layer and the `rock.shell` family; the stand-in now is `rock.granite.tor`;
+full colour (the ground layer keeps 0.72); 3 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the smooth weathered surface of a great bare granite dome, a pale rose-and-silver quartz-monzonite porphyry: a fine-grained pale rose-grey groundmass (#c8aca2, #d4bcb2) scattered with coarse rectangular pink potassium-feldspar crystals 1 to 4 cm long (#c08a7c, #b07466), small glassy grey quartz grains and fine black biotite flecks (#2e2a2a); two or three thin straight white aplite veins 1 to 3 cm wide (#e6e0d8) crossing the frame; the surface worn smooth and slightly polished by weather, with a few shallow pits, a faint hairline sheet-joint crack and a light grey weathering film in places. Full colour: not tinted.
+```
+
+`organic.scour.cyanomat` (the dark cyanobacteria "ink stripes" lining the radial rainwater sheetwash flutes on the bare
+granite of stations 1 and 2, drawn by `KSCOUR`'s flute mask: the `ground.scour` KGROUND layer; the stand-in now is
+`rock.wet.dark`; full colour (the layer keeps 0.84); 2.6 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: pale rose-grey granite (#c8aca2) streaked with the dark crust of cyanobacteria that grow where rainwater runs down bare rock: long parallel streaks and shallow runnels running from the top edge to the bottom edge, 3 to 20 cm wide, covering most of the frame, a dense velvety slate-black to olive-black crust (#1e2024, #2c2e30, #3a3a30) that is darkest along each runnel's centre and feathers out into speckles at its edges, finely blistered and cracked where it has dried, a few curled flakes lifting, narrow strips of clean pale granite showing between the streaks. Full colour: not tinted.
+```
+
+`organic.moss.gnamma` (the resurrection spike-moss carpet in and round the gnamma solution pans on stations 1 and 3; the pans'
+rings come from `gnammaAt`'s mask and the 3D mat's hydroperiod tint, so the tile mixes the dry and wet states in patches: the
+`ground.moss` KGROUND layer; the stand-in now is `ground.moss.crimson`; full colour (the layer keeps 0.86); 1.8 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no reflections, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a low dense carpet of resurrection spike-moss (Selaginella) on granite, thousands of tiny scale-leaved branching sprays a few centimetres long, some patches dried and curled tight into copper-russet and crimson-brown balls (#9c422c, #ac5034, #883826), others open, flat and rehydrated in fresh emerald green (#2e7e46, #388c50), the two grading into each other through olive and bronze; coarse pink-white feldspar and quartz grit 2 to 8 mm (#d6c2b4) showing in the gaps, a few bare patches of pale granite. Full colour: not tinted.
+```
+
+`card.rosette.crownsilver` (the leaves of the Silver Crown-Chalice `crownrosette`, the 0.75-1.85 m parabolic summit rosettes
+under the cap-cloud on station 3, built leaf by leaf by `growRosette`; the stand-in now is `card.fogcomber`; tintable (the card
+keeps 0, the species tints it silver); a sheet of nine cut-out leaves):
+```
+Square, 2048x2048. Orthographic view looking straight down on nine separate single leaves in a 3 x 3 grid, each whole and centred in its cell with a clear margin of background all round it, on a solid flat bright magenta (#ff00ff) background that fills everything outside the leaves; no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine long narrow sword-shaped leaves of a silversword-like alpine rosette, each 30 to 60 cm long, thick and slightly channelled, tapering to a sharp point, every leaf covered in a dense coat of fine flattened silky hairs that make it look silvery and almost metallic, a few small clear dew droplets caught in the hairs near the tip; vary the leaves a little in length and curve. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+## 81. The Rift's cloud forest, station 3 (`biomes/rift` `--station highland`, 2026-12-01)
+
+The central sky island's four families (`PLAN-STATIONS.md` sections 4 and 7; step S0 left "the prompts (section 7) into
+`PROMPTS-NEEDED.md`"). Section 7's table gave them in short form; these are the full blocks. `87-host-families.js` grows the
+families as kin of the Rift sketch's species with their own cards until these land: the comb frill's fins and the mantle palm's
+hoods are the cloud frill's and cloud bell palm's own leaf cards, the fog thread is the `beard` card (`card.beard`), the crown
+barrel the barrel frill's fins, the band B floor the `ground.moss` family (`ground.moss002`) and the faces `rock.rock035` under the
+`rift` strata; the night rosette is not built yet. The cards and the rock land as new slots in `biomes/rift/materials.json` (the
+cards keep 0, so the species tint them; the cushion and the night rosette keep their colour), the litter as a ground family,
+then `python3 tools/textures/pack.py biomes/rift`. Near matches were judged and do not serve: `card.fin.glass` (glassy fins, no
+fringe), `card.fogcomber` and `card.beard` (short fringes and beard moss, not 1-4 m threads), `card.sunrosette` (open only, no
+closed ball, no red veins), `surface.cushion` (a cushion plant's tiny rosettes, not fin-tips), `rock.wet.dark` (no sandstone, no
+moss). **7 prompts.**
+
+`card.fin.comb` (the comb frill's long level fins, held in whorls like a stack of combs, band B, the cloud core; a new fin
+material lit through by back-light; the stand-in now is the cloud frill's own fin card; tintable; a sheet of nine cut-outs):
+```
+Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject, and no magenta showing through the fins: paint them opaque; no grey or white background; no shadow on the background. Flat, even, shadowless lighting, as if on a light table, so the fins read as translucent. Subject: nine long narrow fin-shaped leaves, each six to eight times as long as it is wide, lying straight from the top of its cell to the bottom, thick and swollen as if filled with water, glassy and translucent-looking with fine parallel ribs running their length and a slightly darker central rib, both edges fringed with a dense row of fine white hairs a few millimetres long, each hair holding a tiny clear droplet; vary the fins slightly in width and taper. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+`card.hood.pleat` (the mantle palm's hooded fans, 12-22 m palms on band A, and the hoodlet's single hood in the gullies: each
+tip a hood of overlapping furred pleats that sheds the drip outward; the stand-in now is the cloud bell palm's own fan card;
+tintable; a sheet of nine cut-outs):
+```
+Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine hooded fans of a cloud-forest palm seen from the side, each a fan of broad, deeply pleated, overlapping leaves rising from a short stalk and curling over at the top into a closed hood like a half-shut umbrella or a monk's cowl, the pleats sharp-folded and covered in fine soft fur, a row of clear drip beads hanging from the lower edge of the pleats, the hood's open underside a little darker; vary them from tightly closed hoods to half-open ones. Soft sage and grey-green. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+`card.fogthread` (fog thread, band B's signature: grey-green filaments 1-4 m hung from every frill and bough, combing the cloud;
+the stand-in now is `card.beard`; tintable; a sheet of nine cut-outs):
+```
+Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine separate hanks of very long, very fine hanging filaments, like old man's beard lichen but finer and longer, each hank gathered at a short knot at the top of its cell and falling straight down nearly to the bottom of the cell, the threads loosely tangled and twisted together in places and spreading apart at the ends, beaded all along with tiny clear fog droplets like dew on a spider's thread; vary the hanks from thin wisps to thick bunches. Grey-green. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+`organic.cushion.fur` (the crown barrel's fused cushion: 0.6-1.6 m domes of short furred fin-tips in colonies on the crest,
+band C; the stand-in now is the barrel frill's own fins; full colour (dark with silver hair, which a tint would flatten); 0.5 m
+a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the close-packed surface of a hard alpine cushion plant made of thousands of short, thick, blunt fin-tips 1 to 2 cm across, each a stubby rounded lobe with a faint central rib, packed edge to edge and overlapping like scales or fish fins, no gaps between them; the fin-tips a deep violet-black (#2e2236, #3a2a40, #4a2450), slightly paler wine-violet on their upper faces (#5a2a5a), each tip edged with a fringe of fine stiff silver-white hairs (#c8c8d0) that catch together into a frosty sheen, darker in the narrow creases. Full colour: not tinted.
+```
+
+`card.rosette.night` (the night rosette: 1-2 m furred rosettes on the crest's ledges, open by day and closed into a ball at
+night by the host clock; not built yet, so nothing stands in; full colour (black-violet with red veins); a sheet of nine
+cut-outs, six open and three closed):
+```
+Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject: the leaves are so dark a violet they read as black, never bright purple or pink; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: the top two rows, six open alpine rosettes seen straight down from above, each a flat radial rosette of twenty to thirty broad lance-shaped fleshy leaves, the leaves black-violet (#1e1622, #2a1a2e, #3a2240) with a network of dark blood-red veins (#8a1e2a), their edges and undersides thickly furred with silver-white hair (#c8c6cc) that shows as a pale rim round every leaf, a tight silver-haired bud at the centre; the bottom row, three of the same rosettes closed for the night, every leaf folded up and inward into a tight round ball so only the silver-furred leaf backs show, a hint of black-violet between them. Full colour: not tinted. No text, no border, no watermark.
+```
+
+`ground.cloudforest.litter` (band B's floor, 1.5-1.9 km in the cloud core: wet litter and moss under the comb frills and the old
+stock; the stand-in now is the `ground.moss` family (`ground.moss002`); full colour (the Rift's ground families keep 1.0); 3 m a
+tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the sodden floor of a high cloud forest, a thick layer of wet fallen leaves, small twigs and fine hanging-lichen threads matted together with low cushions of grey-green and moss-green moss (#4e6a3e, #7c8a70), the leaves dark brown and grey-brown and half rotted (#5a4a36, #6a5a40), scattered among them small fallen fins, long narrow translucent pale glass-green blades (#a8e0c0) with fringed edges, some fresh and some wilted brown, tiny clear water droplets beaded on the moss and the fins, dark wet soil (#2e2a22) showing in a few gaps. Damp, cool, matte. Full colour: not tinted.
+```
+
+`rock.island.wet` (the central island's wet west faces and its ravine walls, where the island's own rock is still to be chosen;
+the `rift` KSTRATA recipe colours the bands; the stand-in now is `rock.rock035`; tintable; 4 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on cliff face filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a permanently wet mountain cliff of two rocks in horizontal layers: dark, fine-grained basalt broken into rough blocky columns and angular joints, and between its beds thinner bands of fine bedded sandstone with thin parallel laminations; thin films of running water darkening long vertical streaks down the face, a faint pale mineral crust where the water has dried at the streaks' edges, and small cushions of moss and tiny ferns packed into every horizontal joint and ledge. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+---
+
+## 82. Voth's canton walls and floors (`settlements/voth`, 2026-12-01)
+
+The owner asked for these on 2026-10-15 ("the cantons probably need better wall and floor textures as well except the palace"):
+`settlements/voth/README.md` (Walls and floors, ~line 461) names the stand-ins, generic library scans in
+`settlements/voth/materials.json`: `int_ashlar` (`stone.sandstone.ashlar`), `int_flag` (`paving.flagstone`), `int_paving`
+(`paving.pavement_01`), `int_wood` (`wood.old_wooden_floor_02`), `int_stucco` (`plaster.white_stucco_02`), `int_tuff`
+(`stone.tuff.polished`), `int_basalt` (`stone.basalt.polished`), `int_blocks` (`rock.large_sandstone_blocks`), `int_oldwall`
+(`rock.old_stone_wall`), `int_mosaic` (`paving.marble_mosaic_tiles`). They are clean scans, not Voth: no ash, no fret, no volcanic dark.
+The prompts were written in `PROMPTS-ready.md` ("The Voth canton walls and floors") the same day, but were never delivered (none is in
+the library, in `patterns/voth/` or under another id in `tools/textures/batches/voth-interiors-2026-10-15.json`, whose 27 records are the
+"Voth interiors" patterns) and were not carried here: this file's claim that PROMPTS-ready's open rows were copied missed these eight.
+Each set replaces the families its line names (`TUNE.interiors.look` picks the family per canton and room); the first seven are tintable
+(the canton's look tints them, so their families go to `keep` 0 when wired), the last is full colour. The blocks are PROMPTS-ready's,
+with only the tint sentence restored to its fixed wording (the grey each asked for moved into the material line) and the full-colour
+ending added. **8 prompts.**
+
+`plaster.voth.ochre` (thick lime plaster walls of the common cantons and the Foreign canton, replacing `int_ashlar` and `int_stucco`; the
+stand-ins now are `stone.sandstone.ashlar` and `plaster.white_stucco_02`; tintable; 3 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an interior wall of thick hand-trowelled lime plaster over stone, broad soft trowel sweeps, faint hairline cracks, a few shallow chips showing coarse plaster beneath, a light bloom of grey volcanic ash settled in the hollows; a pale warm grey with no strong hue. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`stone.ashlar.tuff` (bare coursed tuff walls of the Granary, the Arsenal and the Port, replacing `int_ashlar` there; the stand-in now is
+`stone.sandstone.ashlar`; tintable; 3 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a wall of coursed ashlar in porous volcanic tuff, rectangular blocks about 60 by 30 cm in level courses with staggered joints, thin pale lime mortar joints, fine diagonal chisel tooling on each face, small dark pores and pumice inclusions, soot darkening a few blocks; mid grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`stone.flag.basalt` (basalt flagstone floors of the common cantons' work rooms and halls, replacing `int_flag` and `int_paving`; the
+stand-ins now are `paving.flagstone` and `paving.pavement_01`; tintable; 2.5 to 3 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an indoor floor of large irregular basalt flagstones, each 50 to 90 cm across, fitted closely with narrow joints packed with grey ash dust, the stones worn smooth and slightly polished by feet, a few fine cracks and small vesicle pits; dark to mid grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`wood.plank.smoked` (smoke-darkened plank floors in the rooms where people live and write, and the Foreign canton's rooms, replacing
+`int_wood`; the stand-in now is `wood.old_wooden_floor_02`; tintable; 2 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a floor of wide old hardwood planks, each about 25 cm wide, running vertically in the frame with staggered butt joints, darkened by years of lamp smoke, the grain worn into soft ridges along a walking path, square iron nail heads, a few dark knots; a mid grey-brown. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`stucco.voth.fret` (the Temple's carved stucco walls, a stepped-fret relief, replacing `int_stucco` there; the stand-in now is
+`plaster.white_stucco_02`; tintable; 3 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a temple wall of fine smooth stucco carved in a shallow all-over relief of interlocking stepped-fret spirals (Mesoamerican greca), the relief about 1 cm deep, the motif repeating four times across and four times down, crisp carved edges a little softened by age, smoke grime gathered in the recesses; a pale bone grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`stone.fortress.block` (the Fortress's massive basalt block walls and floors, replacing `int_blocks` and `int_basalt`; the stand-ins now
+are `rock.large_sandstone_blocks` and `stone.basalt.polished`; tintable; 4 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a fortress wall of massive rough-dressed black basalt blocks about 1.2 by 0.6 m, laid in heavy courses with deep dark joints, pitted faces with coarse punch-tool marks, an occasional iron cramp set into a joint with a rust stain below it; dark grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`stone.ancestor.niches` (the Ancestry canton's old fitted-stone walls with a grid of urn niches, replacing `int_oldwall`; the stand-in now
+is `rock.old_stone_wall`; tintable; 3 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an old wall of fitted grey stone with a regular grid of small shallow arched niches cut into it, four across and four down, each niche about the size of a hand and holding a smooth rounded stone urn shape, worn ash-dust in the niche floors, wax drips below a few of them; mid grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`patterns/voth/tile-ash-terracotta` (terracotta hex tile with black ash-glazed insets: the Temple's floors and the Foreign canton's halls,
+replacing `int_tuff` and `int_mosaic`; the stand-ins now are `stone.tuff.polished` and `paving.marble_mosaic_tiles`; full colour; 2 m a
+tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a floor of unglazed terracotta tiles, elongated hexagons about 30 cm long in warm red-ochre, set with small square insets of black ash-glazed tile where four hexagons meet, thin dark grout lines, the terracotta worn paler along a walking line and slightly mottled from the kiln. Full colour: not tinted.
+```
+
+## 83. The cybernetic arms (`core/charactermodels`, 2026-12-01)
+
+The body mods' three cybernetic pairs (`core/charactermodels/tools/mods.py` `CYBER`; `README.md` ~line 558-564): `mod_arms_cyber`
+(bronze plates, steel joints), `mod_arms_loader` (heavy steel, hazard-yellow bands, hydraulic rams, claws) and `mod_arms_surgical` (slim
+white ceramic, teal bands, a cable bundle into the shoulder), each in the same three materials, plate, trim and joint. What stands in
+now is `_cyber_pbr_set`: 512 px maps synthesized in code over library sets (`metal.steel.hammered` and `metal.paktong.brushed` for the
+bronze; `metal.paktong.brushed` and `armor.republic.cuirass_steel` for the loader; `armor.republic.cuirass_steel` and
+`armor.ancient.hex_weave` for the surgical). The material lines were written in `core/materials/PLAN.md` ("Characters: cybernetic arms
+and the giants' metal", 2026-10-13) and never reached this file; they are wrapped in the template here. Each lands in the library and
+replaces a design's slot in `_cyber_pbr_set` (named per line; in `cyber_arms` the joint material also draws the loader's ram cylinders and
+the surgical's cables, the trim the loader's ram rods and claw tips). The plates repeat about every 0.25 m on an arm, so every prompt asks
+for fine, small-scale detail. These are not section 72's sets (`metal.brass.burnished`, `metal.chrome.porcelain`, `armor.plate.fluted`):
+those are the sculpted armour and cyber-lich garments' surfaces, at clothing scale. **7 prompts.**
+
+`cyber.plate.bronze` (the bronze pair's machined armour plate, `mod_arms_cyber`'s plate; the stand-in now is the synthesized bronze over
+`metal.steel.hammered`; full colour, metal; 0.25 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of machined bronze armour plate (#b08d57), the whole image about 25 cm across, a satin finish with fine circular machining marks, thin engraved panel lines in a loose grid about 6 to 8 cm apart, a few small countersunk screw heads about 4 mm across, dark brown oxidation (#4a3318) settled in the panel lines, and edge wear along the panel lines showing brighter polished bronze (#d2ad72). Metal. Full colour: not tinted.
+```
+
+`cyber.plate.loader` (the loader pair's heavy painted steel plate, `mod_arms_loader`'s plate; the stand-in now is the synthesized gunmetal
+over `metal.paktong.brushed`; tintable, painted metal; 0.25 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of heavy industrial steel plate painted mid grey, the whole image about 25 cm across, the paint chipped and scuffed to bare darker steel along the plate edges, faint stencil-like panel seams about 8 cm apart, rows of small round bolt heads about 6 mm across along the seams, grease smudges and fine dust. Painted metal. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`cyber.stripe.hazard` (the loader pair's caution bands, `mod_arms_loader`'s trim; the stand-in now is synthesized yellow-and-black stripes
+over `armor.republic.cuirass_steel`; full colour; 0.25 m a tile, repeating along the band):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of a painted steel hazard band, the whole image about 25 cm across, even diagonal stripes about 3 cm wide at exactly 45 degrees alternating worn safety yellow (#d9a521) and near-black (#25272a), the stripes running continuously off every edge so the pattern repeats, the paint chipped and finely scratched, small chips showing bare grey steel (#9ea3a8). Full colour: not tinted.
+```
+
+`cyber.ceramic.surgical` (the surgical pair's white medical ceramic shell, `mod_arms_surgical`'s plate; the stand-in now is synthesized
+porcelain-white over `armor.republic.cuirass_steel`; full colour, not metal, low roughness; 0.25 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of smooth white medical ceramic composite (#e6e4de), the whole image about 25 cm across, a very fine even matte surface, hairline seams forming long rounded-cornered panels about 10 cm long, a few tiny inset sensor dots about 2 mm across in pale teal (#3fc6c0), barely visible fingerprint smudges. Not metal; smooth. Full colour: not tinted.
+```
+
+`cyber.joint.rubber` (the flexible joint sleeves, a joint slot: the surgical's ribbed bellows and the bronze pair's joints; the stand-in
+now is synthesized carbon weave and bellows over `armor.ancient.hex_weave`; tintable; 0.25 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of a dark graphite flexible joint sleeve, the whole image about 25 cm across, fine ribbed rubber bellows in straight parallel rings about 8 mm apart running horizontally across the whole frame, a slight soft sheen on the ridges, fine dust caught in the grooves. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+`cyber.cable.bundle` (the surgical pair's cable bundle from the rib mount into the shoulder, drawn with `mod_arms_surgical`'s joint;
+the stand-in now is that synthesized joint over `armor.ancient.hex_weave`; full colour; 0.25 m a tile, repeating along the cable):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of close-packed braided cable sheathing, the whole image about 25 cm across, woven black (#1c1d20) and dark grey (#3a3d42) nylon braid in a fine diagonal herringbone weave about 3 mm per strand, the weave continuous across the frame, a few single strands of teal tracer thread (#3fc6c0) running through it. Full colour: not tinted.
+```
+
+`cyber.hydraulic` (the loader pair's hydraulic rams along each segment: cylinder drawn with `mod_arms_loader`'s joint, rod with its trim;
+the stand-in now is synthesized dark iron with chrome ring bands; tintable, metal; 0.25 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of a hydraulic ram's surfaces, the whole image about 25 cm across, in two horizontal bands each running off the left and right edges: a polished chrome piston rod surface with a thin oil film and a few fine lengthwise scratches, and a dark steel cylinder with fine machining rings running across it every 2 to 3 mm; the chrome much smoother than the cylinder. Metal, neutral greys only. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+
+## 84. The blast basins' melt glass (`biomes/ancientsvalley`, 2026-12-01)
+
+The seven blast basins' floors and rims read as melt glass (`biomes/ancientsvalley/PLAN.md` section 4, "The glass": dark, glossy, cracked
+into plates; `kits/resources/ROCK-PROPOSAL.md` row 9: green-black, bubbled, crazed, the rims brighter). The family is `ground.glass` in
+`biomes/ancientsvalley/materials.json` (4 m a tile, tint `keep` 0.9, specular 0.5), drawn now with `ground.obsidian` (a polished black
+pebble mosaic); `KNOWN_ISSUES.md` ("The melt glass is a stand-in") and the family's note both say the basins' trinitite is owed here, but
+no prompt was ever written. It lands in the library as `ground.glass.trinitite` and replaces `ground.obsidian` in that family. The family
+keeps the image's colour, so the set is full colour. **1 prompt.**
+
+`ground.glass.trinitite` (the vitrified floors of the seven blast basins, the `ground.glass` family; the stand-in now is `ground.obsidian`;
+full colour; 4 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no reflections of sky or objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: ground fused into glass by an enormous heat, like trinitite: a continuous glassy crust of dark green-black melt glass (#1e2a22) with deeper bottle-green (#2f4a34) and olive (#4c5a3a) swirls where it flowed, its glossy surface pocked with small round gas bubbles and burst blisters from 2 mm to 2 cm across, fine crazing over the whole surface, and the crust cracked into irregular flat plates 20 to 60 cm across by thin dark fissures, the plate edges a little paler and frostier grey-green (#7e8f7a) where the glass has spalled, a few half-melted pale sand grains and dark slag inclusions. No plants. Full colour: not tinted.
+```
+
+---
+
+## 85. Reuse, no prompt (the texture-gap audit, 2026-12-01)
+
+Four ids the builds name are answered by sets already in the library; point the build's family at the set when it is next
+wired, and check it on a contact sheet first. No prompts.
+
+- `ground.clay.blueamber` (`biomes/doubledelta`): `rock.amber.blueearth`, the blue-grey "blue earth" clay with raw amber nodules
+  (delivered 2026-11-16). The build draws `rock.marl.blue` for that clay now.
+- `ground.bitumen.mat` (`biomes/doubledelta`): `ground.tar.seep`, already drawn for the seeps; its iridescent sheen is the mat's rim.
+- `rock.sinter.brucite` (`biomes/drownlands`): `mineral.crust.brucite` for the chimney walls (its reuse note names Lost City's
+  chimneys) and `mineral.travertine.brucite` for the aprons and pools round their bases.
+- `organic.sinter.therm` (`biomes/arachnoids`): `ground.mat.thermal`, microbial mats where hot water runs off, for both the
+  `ground.therm` and `organic.sinter` families. The plan's mat is terraced and jade-green where this one is flow-streaked and
+  olive: if the terraced form is wanted, a prompt is written then.
