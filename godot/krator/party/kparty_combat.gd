@@ -1,0 +1,395 @@
+extends Node
+## The party at a fight (krator/party's side of krator/combat). It gives each member, and each foe that comes at them,
+## a KCombatBrain with its stats and a KCombatAI, the autopilot; one KCombatDirector runs the exchanges, in place, where
+## the party stands. Nobody has to be at the keys: the members defend themselves and strike back. The player's hand is
+## orders (attack that one, hold here), given as the party's other orders are.
+##
+## A host steps it after the party, each frame:   party.step(dt, vel); combat.step(dt)
+## and asks it first what a click is on:          if not combat.click(o, d, right, shift): party.click(...)
+## and tells it of a move order:                  combat.note_move(party.selected)
+##
+## A foe is a party member's node that the party does not hold (it is stepped here, and takes no orders). While a fight
+## is on, a fighter's figure is posed by its brain (KPartyMember.pose_by); out of one, a member is its own again.
+
+const Member := preload("res://krator/party/kparty_member.gd")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const Lab := preload("res://character_lab.gd")      # its combat clips: the grounded knock-down, the spear's guard and thrusts
+
+const FALL_S := 1.7              # seconds a fall is played before the body is left as it lies
+
+signal fighter_down(member: Node3D, by: Node3D, zone: String)
+signal fight_over(winner: String)
+signal said(text: String)
+
+var party: Node3D = null
+var links: KCombatLinks = null
+var director: KCombatDirector = null
+var audio: KCombatAudio = null
+var fighters: Array = []         # [{member, brain, stats, ai, side, down_t}]
+var foes: Array = []             # the members that are not the party's
+var by_member: Dictionary = {}
+var by_brain: Dictionary = {}
+var fighting := false            # both sides have someone standing
+var exchanges := 0               # strikes that have landed or been met, since the start
+
+
+func setup(p_party: Node3D, sound: bool = true) -> void:
+	party = p_party
+	links = KCombatLinks.new()
+	director = KCombatDirector.new(links)
+	director.name = "Director"
+	director.set_process(false)
+	add_child(director)
+	director.exchange_contact.connect(_on_contact)
+	if sound:
+		audio = KCombatAudio.new(director)
+		audio.name = "Audio"
+		director.add_child(audio)
+
+
+# ---------------------------------------------------------------------------
+# who fights
+# ---------------------------------------------------------------------------
+
+## a member (the party's, or a foe) given its brain, stats and autopilot. `skill`: its stats scaled (a raider is no
+## Spear-Queen). Returns its record, {} if it has no figure.
+func enlist(m: Node3D, side: String, skill: float = 1.0) -> Dictionary:
+	if by_member.has(m):
+		return by_member[m]
+	var fig := m.get("fig") as KCharFigure
+	if fig == null:
+		return {}
+	Lab._install_combat_clips_on(fig)
+	var spec := PlayerAvatar.build_combat_spec_from_preset(m.get("preset") as Dictionary)
+	var st := KCombatStats.new("human", 100.0)
+	var br := KCombatBrain.new()
+	br.name = "Brain"
+	m.add_child(br)
+	br.setup(str(m.get("pid")), st, links, director, null)
+	br.bind_figure(fig, true)
+	br.actor_3d = m                               # the member is what stands on the ground; the figure is its child
+	var sd: Dictionary = spec.get("stats", {})
+	st.martial_arts = float(sd.get("martial_arts", 60.0)) * skill
+	st.melee_attack = float(sd.get("melee_atk", 60.0)) * skill
+	st.melee_defense = float(sd.get("melee_def", 60.0)) * skill
+	st.dodge = float(sd.get("dodge", 60.0)) * skill
+	st.toughness = float(sd.get("toughness", 60.0)) * skill
+	st.strength = float(sd.get("strength", 60.0))
+	st.dexterity = float(sd.get("dexterity", 60.0)) * skill
+	var style := style_of(fig)
+	st.armor_weight_kg = 3.5 if style == "martial_arts" else 9.0
+	st.recalculate_derived(true)
+	br.set_stance(KCombatBrain.Stance.BALANCED)
+	br.idle_clip = "spear_guard_low" if Lab.clean_hold_is_two_handed_spear(fig) else String(links.style_idles.get(style, "unarmed_guard"))
+	br.drive_figure = false
+	director.register_fighter(br)
+	var ai := KCombatAI.new().setup(br, m, side, style, str(m.get("who")))
+	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0}
+	fighters.append(f)
+	by_member[m] = f
+	by_brain[br] = f
+	m.set("pose_by", Callable(self, "_pose"))
+	return f
+
+
+## the way a figure fights, by what is in its right hand (props.json kind): the links' own styles
+static func style_of(fig: KCharFigure) -> String:
+	var id: Variant = fig.held.get("R")
+	if id == null:
+		return "martial_arts"
+	var kind := str((fig.props.get(str(id), {}) as Dictionary).get("kind", ""))
+	if Lab.clean_hold_is_two_handed_spear(fig) or kind in ["spear", "pike", "halberd", "glaive", "polearm", "staff", "trident"]:
+		return "polearm"
+	if kind in ["axe"]:
+		return "axe"
+	if kind in ["mace", "hammer", "club", "maul", "flail"]:
+		return "blunt"
+	if kind in ["sword", "sabre", "saber", "dagger", "knife", "blade", "machete", "scimitar"]:
+		return "sword"
+	# (a tool, a bow, a gun: nothing this head strikes with yet. Bare hands, the thing still in them)
+	return "martial_arts"
+
+
+## a foe stood in the world: a preset (PlayerAvatar's), made a member's node the party does not hold
+func add_foe(preset: Dictionary, at: Vector3, yaw: float = 0.0, skill: float = 0.7) -> Node3D:
+	var m := Member.new()
+	party.add_child(m)
+	m.setup(preset, party.get("ground_y") as Callable)
+	m.place(at, yaw)
+	foes.append(m)
+	if enlist(m, "foe", skill).is_empty():
+		foes.erase(m)
+		m.queue_free()
+		return null
+	# a red ring on the ground under him: from above, who is not ours
+	var ring := MeshInstance3D.new()
+	ring.name = "FoeRing"
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.50
+	tm.outer_radius = 0.58
+	tm.rings = 40
+	tm.ring_segments = 6
+	ring.mesh = tm
+	var rm := StandardMaterial3D.new()
+	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rm.albedo_color = Color(0.62, 0.035, 0.02)
+	ring.material_override = rm
+	ring.scale = Vector3(1.0, 0.12, 1.0)
+	ring.position = Vector3(0.0, 0.03, 0.0)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.add_child(ring)
+	_muster()
+	return m
+
+
+## the party's own made ready, when a foe is about: each enlisted, and what is being carried put down
+func _muster() -> void:
+	for h_v: Variant in (party.get("hauls") as Array).duplicate():
+		party.call("put_down", str((h_v as Dictionary)["thing"]))
+	for m_v: Variant in party.get("members") as Array:
+		enlist(m_v as Node3D, "party")
+
+
+func fighter(m: Node3D) -> Dictionary:
+	return by_member.get(m, {})
+
+
+func standing(side: String) -> Array:
+	var out: Array = []
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		if str(f["side"]) == side and not (f["ai"] as KCombatAI).out:
+			out.append(f["member"])
+	return out
+
+
+# ---------------------------------------------------------------------------
+# orders
+# ---------------------------------------------------------------------------
+
+## these members onto that foe, until it is down
+func order_attack(who: Array, foe: Node3D) -> int:
+	var tf: Dictionary = by_member.get(foe, {})
+	if tf.is_empty() or (tf["ai"] as KCombatAI).out:
+		return 0
+	var n := 0
+	for m_v: Variant in who:
+		var f: Dictionary = by_member.get(m_v, {})
+		if f.is_empty() or (f["ai"] as KCombatAI).out or str(f["side"]) == str(tf["side"]):
+			continue
+		(f["ai"] as KCombatAI).attack(tf["ai"] as KCombatAI)
+		n += 1
+	return n
+
+
+## these members were just sent somewhere (the party's own move order): each holds where she was sent
+func note_move(who: Array) -> void:
+	for m_v: Variant in who:
+		var f: Dictionary = by_member.get(m_v, {})
+		if f.is_empty() or (f["ai"] as KCombatAI).out:
+			continue
+		var path: Array = (m_v as Node3D).get("path")
+		if not path.is_empty():
+			(f["ai"] as KCombatAI).hold_at(path[path.size() - 1] as Vector3)
+
+
+## no orders: they fight what comes near
+func order_free(who: Array) -> void:
+	for m_v: Variant in who:
+		var f: Dictionary = by_member.get(m_v, {})
+		if not f.is_empty():
+			(f["ai"] as KCombatAI).no_orders()
+
+
+# ---------------------------------------------------------------------------
+# the mouse
+# ---------------------------------------------------------------------------
+
+## the foe a ray is on (the nearest along it), or null
+func foe_at(o: Vector3, d: Vector3) -> Node3D:
+	d = d.normalized()
+	var best: Node3D = null
+	var best_s := 1e9
+	for m_v: Variant in foes:
+		var m: Node3D = m_v
+		var f: Vector3 = m.call("feet")
+		var lying: bool = (by_member[m]["ai"] as KCombatAI).out
+		var hit: Array = party.call("_ray_seg_dist", o, d, f + Vector3(0, 0.25, 0), f + Vector3(0, 0.6 if lying else 1.65, 0))
+		if float(hit[0]) < (0.7 if lying else 0.36) and float(hit[1]) < best_s:
+			best_s = float(hit[1])
+			best = m
+	return best
+
+
+## how a fighter is, in a few words: the worst of its vital parts
+func condition(m: Node3D) -> String:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty():
+		return ""
+	if (f["ai"] as KCombatAI).out:
+		return "down"
+	var st := f["stats"] as KCombatStats
+	var worst := ""
+	var worst_k := 1.0
+	for limb: String in KCombatStats.LIMBS:
+		var k := float(st.limbs[limb]["hp"]) / maxf(1.0, float(st.limbs[limb]["max_hp"]))
+		if k < worst_k:
+			worst_k = k
+			worst = limb
+	if worst_k > 0.98:
+		return "unhurt"
+	return "%s %d%%" % [worst.replace("_", " "), int(round(maxf(0.0, worst_k) * 100.0))]
+
+
+## what the tooltip says of what a ray is on, "" if that is no foe
+func hover(o: Vector3, d: Vector3) -> String:
+	var foe := foe_at(o, d)
+	if foe == null:
+		return ""
+	var f: Dictionary = by_member[foe]
+	if (f["ai"] as KCombatAI).out:
+		return "%s  ·  down" % str(foe.get("who"))
+	var sel: Array = party.get("selected")
+	return "%s  ·  %s%s" % [str(foe.get("who")), condition(foe), "\nRight click: attack" if not sel.is_empty() else ""]
+
+
+## a mouse button on the world: true if it was on a foe (a right click sends the selected at it)
+func click(o: Vector3, d: Vector3, right: bool, _shift: bool = false) -> bool:
+	var foe := foe_at(o, d)
+	if foe == null:
+		return false
+	if right and order_attack(party.get("selected") as Array, foe) > 0:
+		said.emit("Attack %s" % str(foe.get("who")))
+	return true
+
+
+# ---------------------------------------------------------------------------
+# each frame
+# ---------------------------------------------------------------------------
+
+func step(dt: float) -> void:
+	if fighters.is_empty() or director.tactical_paused:
+		return
+	for m_v: Variant in foes:
+		(m_v as Node3D).call("step", dt)
+	var heads: Array = []
+	for f_v: Variant in fighters:
+		heads.append((f_v as Dictionary)["ai"])
+	var was := fighting
+	fighting = not standing("party").is_empty() and not standing("foe").is_empty()
+	for f_v2: Variant in fighters:
+		var f: Dictionary = f_v2
+		var ai := f["ai"] as KCombatAI
+		var m := f["member"] as Node3D
+		# one walked by hand is the player's; one with a load in her hands is busy with it
+		ai.manual = bool(m.get("manual")) or bool(m.get("carry_clip")) or bool(m.get("pull_clip"))
+		(f["brain"] as KCombatBrain).drive_figure = ai.out or _in_fight(f)
+		ai.step(dt, heads)
+		# (what her status window says she is doing)
+		if ai.out:
+			m.set("activity", "Down")
+		elif fighting and not ai.manual:
+			m.set("activity", "Fighting" if ai.target != null else "On guard")
+	director.tick(dt)
+	for f_v3: Variant in fighters:
+		var f3: Dictionary = f_v3
+		var ai3 := f3["ai"] as KCombatAI
+		if not ai3.out and (f3["stats"] as KCombatStats).is_incapacitated():
+			_down(f3, {}, "")                    # (bled out)
+		elif ai3.out and float(f3["down_t"]) > 0.0:
+			f3["down_t"] = float(f3["down_t"]) - dt
+			if float(f3["down_t"]) <= 0.0:
+				director.unregister_fighter(f3["brain"] as KCombatBrain)    # it lies as it fell
+	if was and not (not standing("party").is_empty() and not standing("foe").is_empty()):
+		fighting = false
+		var winner := "party" if not standing("party").is_empty() else "foe"
+		for f_v4: Variant in fighters:
+			var f4: Dictionary = f_v4
+			(f4["ai"] as KCombatAI).no_orders()
+			if not (f4["ai"] as KCombatAI).out:
+				(f4["member"] as Node3D).set("activity", "Idle")
+		fight_over.emit(winner)
+		said.emit("The fight is over" if winner == "party" else "The party is down")
+
+
+## its brain poses it: a fight is on and it is neither down nor busy with a load
+func _in_fight(f: Dictionary) -> bool:
+	var ai := f["ai"] as KCombatAI
+	if ai.out:
+		return true
+	var m := f["member"] as Node3D
+	if bool(m.get("carry_clip")) or bool(m.get("pull_clip")):
+		return false
+	return fighting or (f["brain"] as KCombatBrain).state != KCombatBrain.State.IDLE
+
+
+## KPartyMember.pose_by: true when the fight poses this member (it then leaves its figure alone)
+func _pose(m: Node3D, vel: Vector3, _dt: float) -> bool:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty() or not _in_fight(f):
+		return false
+	var ai := f["ai"] as KCombatAI
+	if ai.out:
+		return true
+	var br := f["brain"] as KCombatBrain
+	var fig := m.get("fig") as KCharFigure
+	if br.state == KCombatBrain.State.IDLE or br.state == KCombatBrain.State.APPROACH:
+		var want := br.resolve_clip(br.idle_clip)
+		if bool(m.get("moving")):
+			want = "run" if vel.length() > 3.2 and fig.player.has_animation("run") else "walk"
+		if fig.player.has_animation(want) and fig._clip != want:
+			fig.play(want)
+	return true
+
+
+func _on_contact(ex: Dictionary, report: Dictionary) -> void:
+	exchanges += 1
+	var f: Dictionary = by_brain.get(ex.get("defender"), {})
+	if f.is_empty() or (f["ai"] as KCombatAI).out:
+		return
+	if (f["stats"] as KCombatStats).is_incapacitated():
+		var limb := ""
+		if report.get("limb_report") is Dictionary:
+			limb = str((report["limb_report"] as Dictionary).get("limb", ""))
+		_down(f, by_brain.get(ex.get("attacker"), {}), limb)
+
+
+## a fighter is out of it: it falls and lies, and what was aimed at it is called off
+func _down(f: Dictionary, by: Dictionary, zone: String) -> void:
+	var ai := f["ai"] as KCombatAI
+	var br := f["brain"] as KCombatBrain
+	var m := f["member"] as Node3D
+	ai.out = true
+	f["down_t"] = FALL_S
+	m.call("stop")
+	m.set("slaved", true)                         # (no order walks it: it is placed where it lies)
+	m.set("moving", false)
+	if m.has_node("FoeRing"):
+		(m.get_node("FoeRing") as Node3D).visible = false
+	for ex_v: Variant in director._exchanges:
+		var ex: Dictionary = ex_v
+		if bool(ex["done"]):
+			continue
+		if ex["defender"] == br and not bool(ex["contacted"]):
+			# a blow already on its way at it is pulled
+			var atk := ex["attacker"] as KCombatBrain
+			if atk != null and atk != br:
+				atk.active_attack_link = {}
+				atk._return_to_idle_or_buffer()
+			ex["done"] = true
+		elif ex["attacker"] == br and not bool(ex["contacted"]):
+			ex["done"] = true
+	br._disable_all_hitboxes()
+	br.active_attack_link = {}
+	if br.state == KCombatBrain.State.DOWNED:
+		br._downed_phase = 0
+		br.state_duration = 1e9
+	else:
+		br.enter_downed("knock_down", "ual_get_up", 1e9, 0.65)
+	director.release_all_slots_for(br)
+	var by_m: Node3D = by.get("member") if not by.is_empty() else null
+	fighter_down.emit(m, by_m, zone)
+	if by_m != null:
+		said.emit("%s is down: %s%s" % [str(m.get("who")), str(by_m.get("who")), ("  ·  " + zone.replace("_", " ")) if zone != "" else ""])
+	else:
+		said.emit("%s is down" % str(m.get("who")))

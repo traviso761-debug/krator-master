@@ -46,6 +46,7 @@ var target_brain: KCombatBrain = null
 
 # Visual bridge targets (all optional so headless logic tests and full 3D scenes share identical behavior)
 var figure: KCharFigure = null
+var drive_figure := true                      # it advances the figure's clip each tick; off, whoever else poses the figure does
 var anim_player: AnimationPlayer = null
 var actor_3d: Node3D = null
 var hitboxes: Array[KCombatHitbox] = []
@@ -589,7 +590,7 @@ func tick(dt: float) -> void:
 				else:
 					_return_to_idle_or_buffer()
 
-	if figure != null:
+	if figure != null and drive_figure:
 		var anim_scale := stance_cadence_mult() if state in [State.WINDUP, State.ACTIVE, State.RECOVERY] else 1.0
 		figure._process(eff_dt * anim_scale)
 
