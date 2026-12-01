@@ -279,7 +279,11 @@ RH.simHamlet = function (sp, v, res, name, o) {
   if (over) sea = { route: Ro.id, routeIn: Ri.id, quay: quay.id, km: sp.seaKm, minutes: mins, vessel: SE.vessel, overseas: true };   /* its two routes are its sea legs */
   else if (quay && tstop && SE && sp.seaKm != null) {
     var smin = Math.max(60, Math.round(sp.seaKm * 1000 / (SE.kmh * 1000 / 60))), gS = {}, eS = {}; gS[id] = goodsOut; gS[ps] = []; eS[ps] = expect;
-    var Rs = SIM.trade({ id: id + ':sea', stops: [{ settlement: id, place: quay.id }, { settlement: ps, place: tstop.id }], cap: SE.cap, carriers: SE.carriers == null ? 1 : SE.carriers, minutes: smin, mins: SE.mins,
+    /* the lakatoi sails half the carts' round trip after them (`sea.offset` to set it): both legs load from the same
+       warehouses, and where the two round trips are the same length (Kautoa's clay pits: 2 x (156 + 90) by road and
+       2 x (126 + 120) by sea) the carts left 30 minutes before the canoe every time and it never had a load */
+    var sOff = SE.offset == null ? mins + R.mins : SE.offset;
+    var Rs = SIM.trade({ id: id + ':sea', stops: [{ settlement: id, place: quay.id }, { settlement: ps, place: tstop.id }], cap: SE.cap, carriers: SE.carriers == null ? 1 : SE.carriers, minutes: smin, mins: SE.mins, offset: sOff,
       keep: SE.keep == null ? keepOut : SE.keep, want: 1e6, goods: gS, expect: eS });
     sea = { route: Rs.id, quay: quay.id, km: sp.seaKm, minutes: smin, vessel: SE.vessel };
   }

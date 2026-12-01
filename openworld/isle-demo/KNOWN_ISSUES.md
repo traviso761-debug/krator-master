@@ -1,8 +1,10 @@
 # openworld/isle-demo: known issues
 
-- [ ] **`verify.py --assert`: "each coastal village's sea leg carries its goods"** fails on hamlet-clay-k (12.3 km by sea:
-      0 sent, 0 landed): the accepted known failure in STAGE-8/E-integration.md (an economy item). The only failure left on
-      the arc lane, 2026-11-30.
+- [x] **`verify.py --assert`: "each coastal village's sea leg carries its goods"** failed on hamlet-clay-k (12.3 km by sea:
+      0 sent, 0 landed). Its road and its sea leg load from the same warehouses and their round trips were the same length
+      (2 x (156 + 90) min by road, 2 x (126 + 120) by sea), so the carts left 30 minutes before the lakatoi every time and
+      took all the clay. Fixed 2026-12-01 (core/region 47h): the lakatoi sails half the carts' round trip after them (the
+      tune's `sea.offset` sets it); the clay pits landed 62 by sea on the arc lane, every check passing.
 - [x] **2026-11-30: no salt village** ("hamlet-salt: no salt in the patch"). The NW pan's salt crust (the world's `salt`, the
       isles kit's `pan` up to 0.31 over 32 of the patch's 250 m cells) lay at -1499 to -1506 m, at the Ring Sea's level, after
       core/coast's shaping, so the survey's dry test dropped every cell (the pages before the 5.1 overlays and before the
