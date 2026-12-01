@@ -81,6 +81,15 @@ class Emblem extends Control:
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# a plain launch (Krator.exe with no flag) opens on the home screen: four quadrants, of which this Gallery is the
+	# "browse everything" behind them. Once a run; a flag, a test or a return from a scene shows the Gallery itself
+	if not KratorGalleryNav.home_redirect_done and get_tree().current_scene == self and KratorGalleryNav.res_exists("res://home.tscn") \
+			and DisplayServer.get_name() != "headless" and Array(OS.get_cmdline_args() + OS.get_cmdline_user_args()).filter(func(a): return String(a).begins_with("--") and not String(a) in ["--path", "--fixed-fps", "--resolution"]).is_empty():
+		KratorGalleryNav.home_redirect_done = true
+		get_tree().change_scene_to_file.call_deferred("res://home.tscn")
+		return
+	KratorGalleryNav.home_redirect_done = true
+	KratorGalleryNav.opened_from_home = false
 	KratorGalleryNav.pending_entry = {}
 	KratorGalleryNav.opened_from_gallery = false
 	entries = KratorGalleryNav.discover_entries()

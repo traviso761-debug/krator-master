@@ -7,6 +7,9 @@ extends RefCounted
 static var pending_entry: Dictionary = {}
 static var opened_from_gallery := false
 static var opened_from_demo_hub := false
+static var opened_from_home := false      # the home screen (res://home.tscn) opened this scene: it is where F2 goes back to
+static var home_hub := ""                 # ... and the quadrant it was opened from, shown again on the way back
+static var home_redirect_done := false    # a plain launch of the Gallery is shown the home screen first, once a run
 
 const SECTIONS := [
 	{
@@ -69,6 +72,42 @@ const CURATED := {
 		"scene": "res://catch_bowl.tscn",
 		"data_dir": "res://data/catch-bowl",
 		"blurb": "Six provinces across 1,284 x 1,058 km (-2,595 m salt pan to +15,527 m Godthrone shoulder): 7 weather modes, 23 surface & lava-tube routes, 7 moving caravan/Ranger rounds, and live ambient hazards."
+	},
+	"native:esper": {
+		"name": "Esper — Caravan Town on the Reg",
+		"section": "world",
+		"source": "settlements/esper",
+		"tag": "Godot Native",
+		"scene": "res://esper.tscn",
+		"data_dir": "res://data/esper",
+		"blurb": "A Dasri caravan town of the Catch-Bowl built and run in Godot from its baked records: the walls and gates, the market, the townspeople on their day, raids and the town's answer.",
+	},
+	"native:solta": {
+		"name": "Solta — The Train of Jabal's Salt Works",
+		"section": "world",
+		"source": "settlements/solta",
+		"tag": "Godot Native",
+		"scene": "res://solta.tscn",
+		"data_dir": "res://data/solta",
+		"blurb": "The Bowl's salt: brine wells and saqiyas, the concentrating ponds and crystallising pans on the sabkha, the ricks, the works yard, the factor's qasr and the quarry.",
+	},
+	"native:mantis": {
+		"name": "Mantis — Oasis Town on the Lake",
+		"section": "world",
+		"source": "settlements/mantis",
+		"tag": "Godot Native",
+		"scene": "res://mantis.tscn",
+		"data_dir": "res://data/mantis",
+		"blurb": "The Bowl's second city, 15,000 people on a fresh lake: the Dasri old town, Yuni's quarter inside the Caravan Gate, the Izani merchant quarter, the walled gardens and the frankincense country beyond.",
+	},
+	"native:mantis-estates": {
+		"name": "Resinmonger Estates — Incense Plantation",
+		"section": "world",
+		"source": "settlements/mantis",
+		"tag": "Godot Native",
+		"scene": "res://mantis.tscn",
+		"data_dir": "res://data/mantis",
+		"blurb": "The Resinmongers' holding 7.8 km south-east of Mantis: 620 people under the house's factor, the frankincense and myrrh groves, the resin stores and the weigh yard. Opens Mantis; the estate is down the Izani Gate's lane.",
 	},
 	"native:skywatch": {
 		"name": "Skywatch — Grand Observatory Priory & Caravan Town",
@@ -901,6 +940,9 @@ static func return_to_gallery(tree: SceneTree) -> int:
 	if tree == null:
 		return ERR_INVALID_PARAMETER
 	pending_entry = {}
+	if opened_from_home and res_exists("res://home.tscn"):
+		opened_from_gallery = false
+		return tree.change_scene_to_file("res://home.tscn")
 	if opened_from_demo_hub and res_exists("res://demo_launcher.tscn"):
 		opened_from_gallery = false
 		return tree.change_scene_to_file("res://demo_launcher.tscn")
