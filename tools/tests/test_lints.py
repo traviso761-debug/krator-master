@@ -52,6 +52,18 @@ check('an arrow still reads its globals', 'Q' in reads("[1].map(P=>P+Q);\n"))
 check('a declarator list survives an inner const', 'b' in decls("const a=()=>{const t=1;return t;},b=2;\n"))
 
 
+def wdecls(body):
+    return {d[1] for d in check_assembly.analyse(body)['wdecls']}
+
+
+SEAL = ("var TG = (function(){%s\n%s\n%s\nreturn {};})();\n" %
+        ('var window = new Proxy(globalThis, {});', '// ==================== a.js\nwindow.KMAT = 1;', '// ==================== b.js\nvar Z = 2;'))
+check('a sealed bundle\'s window.X stays inside it', 'KMAT' not in wdecls(SEAL) and 'Z' not in decls(SEAL))
+check('an open IIFE\'s window.X is the page\'s', 'KMAT' in wdecls(SEAL.replace('var window = new Proxy(globalThis, {});', '')))
+check('globalThis.X = globalThis.X || {} declares X', 'KCAMP' in wdecls("globalThis.KCAMP = globalThis.KCAMP || {v: 1};\n"))
+check('a bare globalThis.X = is not taken for one', 'Y' not in wdecls("globalThis.Y = 3;\n"))
+
+
 def page(frags):
     return '\n'.join(check_assembly.header_of(f) for f in frags)
 

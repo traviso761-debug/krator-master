@@ -20,7 +20,10 @@ followed by a name ('// ==================== 08-core-rand.js', the biome builds;
 core fragments' own headers), a '/* ---- path.js ---- */' banner, a '/* ===...=== N. TITLE ===' section header, or a
 script that opens with '/* path.js */' (Voth's vendor scripts). With no marker a fragment is the whole script ('script
 3' or its src). A top-level function that holds two or more markers and over half its script (Voth's 'function BUILD(){...}') is
-the page's scope, not a closure: its declarations count as top-level and its body as load-time code.
+the page's scope, not a closure: its declarations count as top-level and its body as load-time code. A function that
+declares its own 'window' (a sealed bundle: kits/tungang/tungang_bundle.py's 'var window = new Proxy(...)') is a closure
+whatever its size, and its 'window.X =' are its own. 'globalThis.X = globalThis.X || ...' extends module X as
+'window.X = window.X || ...' does (core/camp's KCAMP: without it a later window extension read as X's first declaration).
 
 Rules (key: '<page>: <RULE> <name>'; the detail lines name the fragments, '--list' prints them):
 
@@ -98,6 +101,7 @@ matchAll search normalize localeCompare toFixed toPrecision clone copy dispose t
 getObjectByName setMatrixAt setAttribute distanceTo distanceToSquared'''.split())
 
 MODULE_NAME = re.compile(r'[A-Z][A-Z0-9_]+$')
+GLOBALS = ('window', 'globalThis')   # 'globalThis.X = globalThis.X || ...' extends a module as window's does (core/camp 10, 11: KCAMP)
 NEEDS_FILE = os.path.join(ROOT, 'tools', 'fragment_needs.json')
 
 
@@ -207,7 +211,7 @@ def analyse(body):
                 init = V[i + 2]
                 w = V[i + 2:i + 9]
                 for j in range(len(w)):
-                    if w[j] == name and (j == 0 or w[j - 1] != '.' or (j >= 2 and w[j - 2] == 'window')):
+                    if w[j] == name and (j == 0 or w[j - 1] != '.' or (j >= 2 and w[j - 2] in GLOBALS)):
                         ext = True
                         break
             if f.tdecls is None:
@@ -223,7 +227,12 @@ def analyse(body):
             nxt, nxt2, nxt3 = V[i + 1], V[i + 2], V[i + 3]
             iife = (f.fn_expr and nxt == '(') or (nxt == ')' and nxt2 == '(') or \
                    (nxt == '.' and nxt2 in ('call', 'apply')) or (nxt == ')' and nxt2 == '.' and nxt3 in ('call', 'apply'))
-            if parent is root and mpos:
+            if f.decls and 'window' in f.decls:
+                # a sealed bundle (kits/tungang/tungang_bundle.py's TG: 'var window = new Proxy(...)'): its 'window.X =' go to
+                # its own window, which decides what reaches the page's, so they are not the page's declarations, and the
+                # closure is never the page's scope however much of the script it holds (riftrim's fowlers and icecut)
+                f.wdecls = []
+            elif parent is root and mpos:
                 a = bisect.bisect_right(mpos, f.open)
                 b = bisect.bisect_left(mpos, P[i])
                 if b - a >= 2 and P[i] - f.open > len(body) // 2:     # a page-scope wrapper (Voth's BUILD)
@@ -293,9 +302,10 @@ def analyse(body):
                 # a member: X.y( is a call, .y = a definition, window.X = a global
                 if nv == '=':
                     defs.add(v)
-                    if prev2 == 'window' and (i < 3 or V[i - 3] not in ('.', '?.')):
-                        ext = V[i + 2] == 'window' and V[i + 3] == '.' and V[i + 4] == v
-                        frames[-1].wdecls.append((pos, v, ext, V[i + 2]))
+                    if prev2 in GLOBALS and (i < 3 or V[i - 3] not in ('.', '?.')):
+                        ext = V[i + 2] in GLOBALS and V[i + 3] == '.' and V[i + 4] == v
+                        if prev2 == 'window' or ext:
+                            frames[-1].wdecls.append((pos, v, ext, V[i + 2]))
                 elif prev2 is not None and MODULE_NAME.match(prev2) and (i < 3 or V[i - 3] not in ('.', '?.')):
                     if nv == '(':
                         if i < 3 or V[i - 3] != 'new':        # new TH.Color(: a class on an alias of three.js
