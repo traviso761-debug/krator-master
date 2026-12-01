@@ -21,6 +21,12 @@ const KWheeled := preload("res://krator/wheeled.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KNews := preload("res://krator/news.gd")
+const KUnrest := preload("res://krator/unrest.gd")
+const UNREST_PUSHBACK := 1.4               # Skywatch's own: a priory town on the Raja's subsidy is hard to tip
+const UNREST_PLAZA := "sw_forecourt_plaza" # where the town stands to be heard
+const UNREST_CROWD_SHARE: Array = [0, 0, 12, 22, 30]   # of a hundred, by stage: who stands before the Priory at dusk
+const UNREST_STRIKE_SHARE := 15            # of a hundred workers, at strike: whose hands are down
+const UNREST_DOLE_T := 0.6                 # the Priory's dole, talents a working hand, when its treasury can bear it
 const NEWS_EVERY_MIN := 10.0               # townsfolk in company pass news on this often
 const NEWS_STAPLES: Array = ["rice", "flatbread", "salt", "charcoal_fuel", "spiced_chai", "palm_paper"]
 const NEWS_ABOUT: Array = ["raja", "day_keepers", "jimjam", "iron_republic", "frontier", "iziz", "historians", "skywatch"]
@@ -311,6 +317,10 @@ var news_enabled: bool = true
 var _last_news_bucket: int = -1
 var _news_flags: Dictionary = {}           # local events already told of, and the day
 var news_trade_enabled: bool = true        # the news moves what the caravans bring, take and pay
+var unrest: KUnrest = null                 # the town's temper: how far up the bowl it sits, and why
+var unrest_enabled: bool = true
+var _unrest_stage_i: int = 0
+var _unrest_tone: float = 0.0              # the town's regard for the Raja, as last reckoned
 var prices_enabled: bool = true            # a good's price moves with the town's stock of it
 var _price_ref: Dictionary = {}            # good -> the stock of it the town has lately been used to
 var _price_fac: Dictionary = {}            # good -> its price now, as a multiple of the usual
@@ -4139,6 +4149,8 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 	_last_news_bucket = -1
 	_price_ref.clear()
 	_price_fac.clear()
+	unrest = null
+	_unrest_stage_i = 0
 	for cv_n: Dictionary in caravans:
 		cv_n.erase("news_day")
 
@@ -4263,6 +4275,7 @@ func _step_slice(dt_m: float) -> void:
 		_tick_hourly_production(hrs_elapsed)
 		if prices_enabled:
 			_tick_prices(hrs_elapsed)
+		_tick_unrest(hrs_elapsed, hr_bucket)
 		_tick_hourly_pilgrims(hrs_elapsed)
 
 	var day_bucket: int = int(floorf(sim_minute / 1440.0))
@@ -4973,6 +4986,15 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 	if not (c.get("bag", {}) as Dictionary).is_empty() and str(c["place_id"]) != hid:
 		return {"act": "RELAX", "place_id": hid, "dur": 8.0, "errand_kind": "", "errand_good": ""}
 
+	# unrest: at demand and over, some of the town stand before the Priory in the hour before supper to be heard; at
+	# strike, some hands are down through the working day (a load in hand is carried first)
+	if _unrest_stage_i >= 2 and str(c.get("age_bracket", "adult")) != "child" and places.has(UNREST_PLAZA) and str(c.get("porter_cargo_good", "")) == "" and str(c.get("team_role", "")) == "":
+		var day_u: int = int(floorf(sim_minute / 1440.0))
+		if hr_now >= 16.4 and hr_now < 18.0 and posmod(c_idx * 7 + day_u * 3, 100) < int(UNREST_CROWD_SHARE[_unrest_stage_i]):
+			return {"act": "SOCIALIZE", "place_id": UNREST_PLAZA, "dur": 45.0, "errand_kind": "", "errand_good": ""}
+		if _unrest_stage_i >= 3 and not is_dep and wid != "" and hr_now >= 8.0 and hr_now < 17.0 and posmod(c_idx * 13 + 5, 100) < UNREST_STRIKE_SHARE:
+			return {"act": "SOCIALIZE", "place_id": UNREST_PLAZA, "dur": 60.0, "errand_kind": "", "errand_good": ""}
+
 	var on_rest_day: bool = (wday == int(c["rest_day"]))
 	if not is_dep and wid != "" and not on_rest_day:
 		var win: Vector2 = _shift_window(shift_s)
@@ -5442,15 +5464,22 @@ func _tick_daily_wear_payroll_and_loyalty() -> void:
 	money["market_talents"] = float(money["market_talents"]) - excise
 	money["treasury_talents"] = float(money["treasury_talents"]) + excise
 
+	var due_n: int = 0
+	var unpaid_n: int = 0
 	for ci: int in range(citizens.size()):
 		var c: Dictionary = citizens[ci]
 		c["clothes_wear"] = clampf(float(c["clothes_wear"]) + 0.06, 0.0, 1.0)
 		var hap: float = float(c["happiness"])
 		c["loyalty"] = clampf(float(c["loyalty"]) + (0.02 if hap >= 65.0 else (-0.03 if hap < 40.0 else 0.0)), 0.1, 1.0)
-		if not bool(c["dependant"]) and float(money["treasury_talents"]) >= 0.4:
-			var wage: float = 0.35
-			money["treasury_talents"] = float(money["treasury_talents"]) - wage
-			c["wallet_talents"] = float(c.get("wallet_talents", 0.0)) + wage
+		if not bool(c["dependant"]):
+			due_n += 1
+			if float(money["treasury_talents"]) >= 0.4:
+				var wage: float = 0.35
+				money["treasury_talents"] = float(money["treasury_talents"]) - wage
+				c["wallet_talents"] = float(c.get("wallet_talents", 0.0)) + wage
+			else:
+				unpaid_n += 1
+	metrics["wages_unpaid_share"] = float(unpaid_n) / float(maxi(1, due_n))
 
 
 static func _cart_max_units_for_good(good_id: String, cap_m3: float, cap_kg: float) -> float:
@@ -8069,9 +8098,13 @@ func build_citizen_dialogue(c: Dictionary) -> Array:
 	]
 	# and the news, if this one has heard any worth telling
 	var news_line: String = get_citizen_news_line(int(c["idx"])) if act != "SLEEP" else ""
+	var said: Array = [line1, line2]
+	if unrest != null and _unrest_stage_i >= 1 and act != "SLEEP":
+		var why: String = str(unrest.grievance().get("label", "hard days"))
+		said.append(["", "There's grumbling, and I'll not say it is wrong: %s.", "We stood before the Priory to be heard: %s.", "Hands are down till it is answered: %s.", "It has gone past asking: %s."][_unrest_stage_i] % why)
 	if news_line != "":
-		return [line1, line2, news_line]
-	return [line1, line2]
+		said.append(news_line)
+	return said
 
 
 static func _disposition_label(disp_score: float) -> String:
@@ -8476,6 +8509,144 @@ func get_trade_report() -> Dictionary:
 	return {"rows": rows, "prices": prices}
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Unrest (KUnrest, krator/unrest.gd; core/simulation/PLAN-POLITICS.md section 1). The town's temper is how far up the
+# bowl it sits. What presses on it here: a staple short (by its price), empty bowls, wages the treasury could not pay,
+# the Raja's subsidy late, the town's ill regard for the Raja (by the news it has heard: his hard decrees), and hard
+# days (the town's mean happiness). The Priory pushes back in proportion, the stronger for the town's good regard.
+# What a stage is here: grumble is said aloud (a citizen asked says the grievance, and it is news); at demand some of
+# the town stand before the Priory in the hour before supper; at strike some hands are down, and it is a crisis the Priory answers a day
+# on, by the grievance: a dole from its treasury (coin moved to the working hands, none made), or with an empty
+# treasury its guards, which ends it sooner and rankles after. Treason opens only to the player's push
+# (unrest_player_push). Every stage, crisis and answer is news, and leaves with the caravans: the world's sense of
+# Skywatch's strength falls with it.
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _tick_unrest(hrs: float, hour_i: int) -> void:
+	if not unrest_enabled:
+		return
+	if unrest == null:
+		unrest = KUnrest.new()
+		unrest.pushback = UNREST_PUSHBACK
+		unrest.auto_answer = false
+	# a staple short
+	for g: String in NEWS_STAPLES:
+		var pf: float = price_factor(g)
+		unrest.press("short:" + g, (pf - 1.15) if pf >= 1.2 else 0.0, "no %s to be had" % g.replace("_", " "), "relief", "world", "skywatch")
+	# empty bowls
+	var hungry: int = 0
+	for c: Dictionary in citizens:
+		if float((c["needs"] as Dictionary)["eat"]) >= 78.0:
+			hungry += 1
+	var hungry_share: float = float(hungry) / float(maxi(1, citizens.size()))
+	unrest.press("hunger", hungry_share * 3.0 if hungry_share > 0.04 else 0.0, "empty bowls", "relief", "world", "skywatch")
+	# wages unpaid, the subsidy late
+	var unpaid: float = float(metrics.get("wages_unpaid_share", 0.0))
+	unrest.press("unpaid", 0.8 * unpaid if unpaid > 0.05 else 0.0, "wages unpaid", "pay", "world", "raja")
+	var late: int = int(floorf(sim_minute / 1440.0)) - int(_news_flags.get("subsidy_day", int(floorf(sim_minute / 1440.0))))
+	unrest.press("subsidy_late", minf(0.4, 0.1 * float(late - 2)) if late >= 3 else 0.0, "the Raja's subsidy late", "pay", "world", "raja")
+	# the town's regard for the Raja, by what it has heard of him (reckoned four times a day)
+	if news != null and hour_i % 6 == 0:
+		var holders: Array = []
+		for ci: int in range(citizens.size()):
+			holders.append("c:%d" % ci)
+		_unrest_tone = news.standing(holders, "raja", sim_minute)
+	unrest.press("decrees", 1.2 * (-_unrest_tone - 0.05) if _unrest_tone < -0.05 else 0.0, "the Raja's hard decrees", "crackdown", "world", "raja")
+	unrest.goodwill = clampf(_unrest_tone, 0.0, 0.5)
+	# hard days
+	var mean_h: float = float(metrics.get("mean_happiness", 60.0))
+	unrest.press("mood", 0.8 * (50.0 - mean_h) / 50.0 if mean_h < 50.0 else 0.0, "hard days", "relief", "world", "skywatch")
+	unrest.step(hrs * 60.0, sim_minute)
+	_unrest_stage_i = unrest.stage_index()
+	_unrest_events(hour_i)
+	metrics["unrest_level"] = unrest.level()
+	metrics["unrest_stage_i"] = _unrest_stage_i
+
+
+## who sees a turn in the town's temper: those at the forecourt, and one in nine of the rest
+func _unrest_witnesses(hour_i: int) -> Array:
+	var out: Array = []
+	for c: Dictionary in citizens:
+		if str(c["act"]) != "SLEEP" and (str(c["place_id"]) == UNREST_PLAZA or posmod(int(c["idx"]) + hour_i, 9) == 0):
+			out.append(int(c["idx"]))
+	return out
+
+
+func _unrest_events(hour_i: int) -> void:
+	for e_v: Variant in unrest.take_events():
+		var e: Dictionary = e_v
+		var g: Dictionary = e.get("grievance", {})
+		var label: String = str(g.get("label", "hard days"))
+		match str(e["kind"]):
+			"stage":
+				_news_count("unrest_stage_changes", 1)
+				var to: String = str(e["to"])
+				if to == "calm":
+					_news_event("unrest_calm", {}, "l:unrest:calm:%d" % hour_i, _unrest_witnesses(hour_i))
+				elif bool(e["up"]) and to in ["grumble", "demand", "strike"]:
+					_news_event("unrest_" + to, {"grievance": label}, "l:unrest:%s:%d" % [to, hour_i], _unrest_witnesses(hour_i))
+			"crisis":
+				_news_count("unrest_crises", 1)
+				_news_event("crisis", {"grievance": label}, "l:crisis:%d" % hour_i, _unrest_witnesses(hour_i))
+			"answer_due":
+				_unrest_answer(e, hour_i)
+			"tipped":
+				metrics["unrest_tipped"] = 1
+
+
+## the Priory answers a standing crisis: by the grievance, and by what its treasury can bear
+func _unrest_answer(e: Dictionary, hour_i: int) -> void:
+	var measure: String = str(e.get("measure", "crackdown"))
+	var paid: float = 0.0
+	if measure in ["relief", "pay"]:
+		# a dole from the treasury into every working hand: coin moved, none made
+		var hands: Array = []
+		for c: Dictionary in citizens:
+			if not bool(c["dependant"]):
+				hands.append(c)
+		var each: float = minf(UNREST_DOLE_T, float(money["treasury_talents"]) * 0.3 / float(maxi(1, hands.size())))
+		if each >= 0.1:
+			for c2: Dictionary in hands:
+				c2["wallet_talents"] = float(c2.get("wallet_talents", 0.0)) + each
+			paid = each * float(hands.size())
+			money["treasury_talents"] = float(money["treasury_talents"]) - paid
+		else:
+			measure = "crackdown"            # an empty treasury has only its guards
+	unrest.relieve(measure, sim_minute)
+	_unrest_stage_i = unrest.stage_index()
+	_news_count("unrest_answers", 1)
+	if measure == "crackdown":
+		_news_count("unrest_crackdowns", 1)
+		_news_event("crackdown", {}, "l:crackdown:%d" % hour_i, _unrest_witnesses(hour_i))
+	else:
+		metrics["unrest_dole_talents"] = float(metrics.get("unrest_dole_talents", 0.0)) + paid
+		_news_event("relief", {"n": int(roundf(paid))}, "l:relief:%d" % hour_i, _unrest_witnesses(hour_i))
+
+
+## the player's push on the town's temper (a deed of theirs, named): the only way past strike. -> how much it took
+func unrest_player_push(amount: float, label: String, remedy: String = "crackdown") -> float:
+	if unrest == null:
+		_tick_unrest(0.0, int(floorf(sim_minute / 60.0)))
+	if unrest == null:
+		return 0.0
+	var got: float = unrest.push(amount, label, "player", remedy, "player")
+	_unrest_stage_i = unrest.stage_index()
+	return got
+
+
+## the player takes away part of the Priory's push back (0..1: the relief robbed, the guard bribed)
+func unrest_player_hinder(share: float) -> void:
+	if unrest == null:
+		_tick_unrest(0.0, int(floorf(sim_minute / 60.0)))
+	if unrest != null:
+		unrest.hindered = clampf(share, 0.0, 1.0)
+
+
+## the town's temper for a panel or a test
+func get_unrest_report() -> Dictionary:
+	return unrest.report() if unrest != null else {"level": 0.0, "stage": "calm", "grievances": []}
+
+
 ## what a citizen would say if asked for news ("" with none worth telling)
 func get_citizen_news_line(cit_idx: int) -> String:
 	if news == null or cit_idx < 0 or cit_idx >= citizens.size():
@@ -8836,6 +9007,9 @@ func _format_place_status_data(pid: String, _base_pick: Dictionary = {}) -> Dict
 		var qv: float = float(stk_p.get(gk_p, 0.0))
 		if qv >= 1.0 and bars_p.size() < 4:
 			bars_p.append({"label": str(GOOD_LABELS.get(gk_p, gk_p)).split(" ")[-1], "cur": qv, "max": maxf(40.0, qv * 1.4), "color": Color(0.46, 0.78, 0.44)})
+	if pid == UNREST_PLAZA and unrest != null:
+		var why_p: String = str(unrest.grievance().get("label", ""))
+		props_p.append(["The town's temper", "%s (%d of 100)%s" % [unrest.stage().capitalize(), int(roundf(unrest.level() * 100.0)), (": " + why_p) if why_p != "" else ""]])
 	# what it sells that is off the usual price today
 	var off_p: Array = []
 	for w_v: Variant in (pl.get("shop", []) as Array):

@@ -77,6 +77,13 @@
       "shortage": {"about": "skywatch", "weight": 0.55, "tone": -0.1, "power": -0.35, "ttl_days": 4, "text": "There is hardly any {good} to be had in Skywatch."},
       "glut": {"about": "skywatch", "weight": 0.4, "tone": 0.1, "power": 0.3, "ttl_days": 4, "text": "Skywatch's stores are full of {good}: it goes cheap."},
       "sky": {"about": "skywatch", "weight": 0.6, "tone": 0.4, "power": 0.2, "ttl_days": 6, "text": "The Priory kept {title}, as its almanac said it would fall."},
+      "unrest_grumble": {"topic": "unrest", "about": "skywatch", "weight": 0.36, "tone": -0.1, "power": -0.1, "ttl_days": 3, "text": "There is grumbling in Skywatch: {grievance}."},
+      "unrest_demand": {"topic": "unrest", "about": "skywatch", "weight": 0.52, "tone": -0.15, "power": -0.2, "ttl_days": 4, "text": "A crowd stood before the Priory at dusk to be heard: {grievance}."},
+      "unrest_strike": {"topic": "unrest", "about": "skywatch", "weight": 0.7, "tone": -0.2, "power": -0.35, "ttl_days": 5, "text": "Hands are down in Skywatch: {grievance}."},
+      "unrest_calm": {"topic": "unrest", "about": "skywatch", "weight": 0.3, "tone": 0.1, "power": 0.1, "ttl_days": 3, "text": "Skywatch is quiet again."},
+      "crisis": {"topic": "unrest", "about": "skywatch", "weight": 0.8, "tone": -0.25, "power": -0.45, "ttl_days": 6, "text": "Skywatch is at a standstill and the Priory has not answered: {grievance}."},
+      "relief": {"topic": "unrest_answer", "about": "skywatch", "weight": 0.55, "tone": 0.3, "power": 0.15, "ttl_days": 4, "text": "The Priory opened its purse: a dole of {n} talents went out to the town."},
+      "crackdown": {"topic": "unrest_answer", "about": "skywatch", "weight": 0.6, "tone": -0.35, "power": 0.1, "ttl_days": 5, "text": "The Priory set its guards on the forecourt and sent the crowd home."},
       "wedding": {"weight": 0.32, "tone": 0.0, "ttl_days": 5, "text": "{a} and {b} are wed."},
       "graduate": {"weight": 0.24, "tone": 0.0, "ttl_days": 4, "text": "{a} has finished an apprenticeship under {b}."}
     }

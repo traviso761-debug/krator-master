@@ -8,6 +8,7 @@ extends SceneTree
 ##   stall       a bazaar stall from the street and from behind: what holds its counter and awning up
 ##   evening     a caravan standing for the night at its depot, its people about the town
 ##   trade       a caravan selected: the news it carries and what that news is doing to its trade
+##   unrest      the forecourt at strike (staged: a grievance pushed on): hands down at midday, the town's temper
 ##   visitor     one of a caravan's people in the town, as near as the camera can be put
 var sw: Node3D = null
 var sim: Node3D = null
@@ -15,7 +16,7 @@ var out_dir := ""
 var pf := 0
 var stage := -1
 var wait := 0
-var shots: Array = ["dock", "porter", "crate", "stall", "evening", "trade", "visitor"]
+var shots: Array = ["dock", "porter", "crate", "stall", "evening", "trade", "visitor", "unrest"]
 var views: Array = []        # the pictures still to take of this stage: [suffix, eye, at]
 var suffix := ""
 var track: Dictionary = {}   # a citizen the camera keeps with while its pictures are taken (the sim goes on at walking pace)
@@ -254,6 +255,36 @@ func _physics_process(_dt: float) -> bool:
 					views = [["", mid_t + Vector3(8.0, 4.5, 9.0), mid_t + Vector3(0.0, 1.0, 0.0)]]
 			if not _next_view(120):
 				print("trade: no caravan standing")
+		"unrest":
+			# the next midday, with a grievance pushed on the town till it is at strike: who is at the forecourt
+			sw.call("clear_selected_target")
+			sim.call("jump_to_clock", 46.0, 10.5)
+			sim.call("step_minutes", 5.0)
+			sim.call("_tick_unrest", 0.0, int(floorf(float(sim.get("sim_minute")) / 60.0)))
+			var un: Object = sim.get("unrest")
+			if un != null:
+				un.call("press", "shot:rice", 6.0, "no rice to be had", "relief", "world", "skywatch")
+				un.call("push", 0.72, "no rice to be had", "world", "relief", "skywatch", "shot:rice")
+				sim.set("_unrest_stage_i", 3)
+				for i_u in range(10):
+					sim.call("step_minutes", 15.0)          # to one in the afternoon: tasks end, and some do not go back to work
+				_hold_clock()
+				var plz: Dictionary = (sim.get("places") as Dictionary).get("sw_forecourt_plaza", {})
+				var n_u := 0
+				for c_u: Dictionary in (sim.get("citizens") as Array):
+					n_u += 1 if (str(c_u["place_id"]) == "sw_forecourt_plaza" and not bool(c_u["moving"])) else 0
+				print("unrest: stage ", un.call("stage"), " level ", un.call("level"), " at the forecourt ", n_u)
+				if not plz.is_empty():
+					sw.call("select_place", "sw_forecourt_plaza")
+					var ui_u: Object = sw.get("host_ui")
+					ui_u.call("set_chrome_visible", true)
+					for pn_u: String in ["left_panel", "right_panel", "minimap_panel"]:
+						if ui_u.get(pn_u) is Control:
+							(ui_u.get(pn_u) as Control).visible = false
+					var pp_u: Vector3 = plz.get("pos", plz.get("door", Vector3.ZERO))
+					views = [["", pp_u + Vector3(13.0, 8.0, 15.0), pp_u + Vector3(0.0, 1.0, 0.0)], ["-b", pp_u + Vector3(-14.0, 7.0, 10.0), pp_u + Vector3(0.0, 1.0, 0.0)]]
+			if not _next_view(150):
+				print("unrest: nothing to picture")
 		"visitor":
 			sw.call("clear_selected_target")
 			(sw.get("host_ui") as Object).call("set_chrome_visible", false)
