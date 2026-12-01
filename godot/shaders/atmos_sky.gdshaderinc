@@ -87,6 +87,11 @@ float atmSkyNoise(vec3 x,uint s){vec3 o=vec3(float(s*7u%16u),float(s*11u%16u),fl
 float atmSkyFbm(vec3 p,int oct,uint s){float v=0.0,a=0.5,n=0.0;for(int i=0;i<6;i++){if(i>=oct)break;v+=a*atmSkyNoise(p,s+uint(i));n+=a;p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return v/n;}
 float atmCloudField(vec2 xz,int oct){vec2 w=uWind*uTime*uCloudH.w;return atmSkyFbm(vec3(xz/uCloudH.z+w,0.0),oct,100u)*0.5+0.5;}
 float atmCloudCover(float n){return smoothstep(1.0-uCloud.x,1.0-uCloud.x+0.22,n);}
+uniform sampler2D uWxMap : filter_linear, repeat_disable;
+uniform vec4 uWxBox;
+uniform vec4 uWxMean;
+vec4 atmWx(vec2 xz){if(uWxBox.w<0.5)return vec4(0.0);vec2 uv=(xz-uWxBox.xy)/uWxBox.z+0.5;vec2 e=abs(uv-0.5);return mix(uWxMean,texture(uWxMap,uv),1.0-smoothstep(0.42,0.5,max(e.x,e.y)));}
+float atmCloudCoverAt(float n,vec2 xz,out vec4 m){m=atmWx(xz);float c=clamp(uCloud.x+m.r*(1.0-uCloud.x),0.0,1.0);n+=0.15*m.g;return smoothstep(1.0-c,1.0-c+0.22,n);}
 vec3 atmSkyField(vec3 e,float n,float dens,uint s){vec3 a=abs(e);float m=max(a.x,max(a.y,a.z));vec2 uv;uint fc;
  if(m==a.x){uv=e.yz/a.x;fc=e.x>0.0?0u:1u;}else if(m==a.y){uv=e.xz/a.y;fc=e.y>0.0?2u:3u;}else{uv=e.xy/a.z;fc=e.z>0.0?4u:5u;}
  vec2 g=(uv*0.5+0.5)*n;vec2 c=floor(g);uvec3 k=uvec3(uvec2(c),fc);
@@ -249,7 +254,7 @@ vec4 atmSkyMoon(vec3 d,int i){vec3 m=uMoonDir[i];float c=dot(d,m),r=uMoonR[i];fl
  if(k>5.5&&k<6.5)col+=vec3(0.62,0.88,0.70)*atmSkyPow(1.0-max(dot(N,-d),0.0),2.5)*0.35*smoothstep(-0.3,0.2,ndl);
  if(k>1.5&&k<2.5)col+=vec3(0.9,0.85,0.7)*atmSkyPow(1.0-max(dot(N,-d),0.0),3.0)*0.25*smoothstep(-0.3,0.2,ndl);
  return vec4(col,1.0-smoothstep(r-uPixAng,r,ang));}
-vec4 atmSkyClouds(vec3 d,vec3 air){if(d.y<0.004||uCloud.x<=0.0)return vec4(0.0);
+vec4 atmSkyClouds(vec3 d,vec3 air){if(d.y<0.004||(uCloud.x<=0.0&&uWxBox.w<0.5))return vec4(0.0);
  vec2 w=uWind*uTime*uCloudH.w;vec3 amb=mix(uZen,uHor,0.55);float cs=max(dot(d,uSunDir),0.0);
  vec3 sunL=uSunC*uSunI*(1.0-uEclipse);vec2 s2=normalize(uSunDir.xz+1e-5);
  vec4 o=vec4(0.0);
@@ -258,10 +263,10 @@ vec4 atmSkyClouds(vec3 d,vec3 air){if(d.y<0.004||uCloud.x<=0.0)return vec4(0.0);
   vec3 c=sunL*0.42*(0.75+0.5*atmSkyPow(cs,6.0))+amb*0.85+uShineC*uShineI*0.25;o=vec4(c,a);}
  float hc=uCloudH.x-uCamPos.y;if(uCloud.y>0.0&&hc/d.y>0.0&&uVolOn<0.5){vec2 xz=uCamPos.xz+d.xz/d.y*hc;
   float bank=uCloud.w*exp(-d.y*9.0);float n=atmCloudField(xz,5)+bank*0.35;
-  float cov=atmCloudCover(n);
+  vec4 wm;float cov=atmCloudCoverAt(n,xz,wm);
   float n2=atmCloudField(xz+s2*0.18*uCloudH.z,5)+bank*0.35;float sh=clamp(0.62+(n-n2)*3.2,0.0,1.0);
   float dist=abs(hc/max(abs(d.y),0.004));float a=cov*smoothstep(0.004,0.05,d.y)*exp(-dist/60000.0);
-  vec3 c=sunL*0.40*(0.35+0.65*sh)*(1.0+0.6*atmSkyPow(cs,10.0)*(1.0-cov))+amb*(0.75-0.25*cov)+uShineC*uShineI*0.35*sh;
+  vec3 c=sunL*0.40*(0.35+0.65*sh)*(1.0+0.6*atmSkyPow(cs,10.0)*(1.0-cov))+amb*(0.75-0.25*cov)+uShineC*uShineI*0.35*sh;c*=mix(1.0,0.26+0.24*sh,smoothstep(0.0,0.7,wm.g));
   c=mix(c,air,1.0-exp(-dist/45000.0));o.rgb=mix(o.rgb,c,a);o.a=o.a+a*(1.0-o.a);}
  return o;}
 vec2 atmSkyRidgeAt(int i,float u){float x=fract(u)*1024.0;int a=int(floor(x));float t=x-float(a);vec4 p=texelFetch(uRidgeTex,ivec2(a,i),0),q=texelFetch(uRidgeTex,ivec2((a+1)&1023,i),0);return mix(p.rg,q.rg,t);}

@@ -3,11 +3,12 @@ extends Node
 ## lays it out, on krator/atmos_cells.gd (the cells themselves, exact against core/atmos/wx/golden-cells.json):
 ##   the eye    each frame the cells' sample at the camera (weather_at) is the Atmos autoload's W in mode "live" (atmos.gd
 ##              weather_step takes it as it is): the rain, the fog, the snow and the wet fall where the cells are; and the sky's
-##              weather (sky.gd `weather`: cover, grey, fog, wet), so its clouds and its light follow the cell overhead
+##              weather (sky.gd `weather`: grey and wet by ATMOS.wxLook's law; no cover: the map clouds the sky)
 ##   the map    the coverage map (cover, dark, precipitation, fog; n x n texels over span m round the camera, P.map) redrawn every
 ##              P.map.every s or when the camera has moved a texel, on a worker thread, uploaded as the global sampler2D
 ##              atm_wx_map with atm_wx_box (centre x, z, span, on) and atm_wx_mean (the system's mean): what the cloud deck
-##              (shaders/clouddeck.gdshader) and any other reader take the cells from
+##              (shaders/clouddeck.gdshader) and the ground's cloud shadows (atmos_cloudshade.gdshaderinc) take the cells from;
+##              and as the sky material's uWxMap, uWxBox, uWxMean: the sky's cumulus and its volumetric clouds stand over the cells
 ## A scene that is not an export reads the presets from godot/data/atmos/wxcells.json (godot/tools/export_wxcells.py): the
 ## preset and its biome's axes (kits/crops, as ATMOS.wxAxesFromCrops gives them).
 ##   var H = AtmosWxHost.new(); add_child(H); H.setup(preset, {"seed": s, "climate": {...}, "axes": {...}}, wind_base, sky)
@@ -48,6 +49,14 @@ func setup(preset: Dictionary, input: Dictionary, wind_base: Array, p_sky: Node)
 	RenderingServer.global_shader_parameter_set("atm_wx_box", Vector4(0, 0, 1, 0))
 	var m: Array = C.call("mean", S)
 	RenderingServer.global_shader_parameter_set("atm_wx_mean", Vector4(float(m[0]), float(m[1]), float(m[2]), float(m[3])))
+	# THE SKY (shaders/atmos_sky.gdshaderinc, atmWx and atmCloudCoverAt: generated with the cells by godot/tools/atmos_sky.js):
+	# its own material uniforms, the same map. The flat cumulus and the volumes cloud over where the cells are, a storm's base
+	# darkens and its tower thickens; the ground's cloud shadows (atmos_cloudshade.gdshaderinc) read the globals above
+	var sm: ShaderMaterial = sky.get("mat") if sky != null else null
+	if sm != null:
+		sm.set_shader_parameter("uWxMap", _tex)
+		sm.set_shader_parameter("uWxBox", Vector4(0, 0, 1, 0))
+		sm.set_shader_parameter("uWxMean", Vector4(float(m[0]), float(m[1]), float(m[2]), float(m[3])))
 
 
 ## the module clock: the Atmos autoload's (its t), so the cells, the deck and the waves keep one time
@@ -120,6 +129,9 @@ func _upload() -> void:
 	_img.set_data(n, n, false, Image.FORMAT_RGBA8, bytes)
 	_tex.update(_img)
 	RenderingServer.global_shader_parameter_set("atm_wx_box", _res_box)
+	var sm: ShaderMaterial = sky.get("mat") if sky != null else null
+	if sm != null:
+		sm.set_shader_parameter("uWxBox", _res_box)
 	box = _res_box
 	stats["map_draws"] = int(stats["map_draws"]) + 1
 
@@ -134,7 +146,10 @@ func _feed() -> void:
 		W["mode"] = "live"
 		W["live"] = w
 	if sky != null:
-		sky.set("weather", {"cover": float(w.get("cover", 0.0)), "grey": float(w.get("dark", 0.0)), "fog": float(w.get("fog", 0.0)), "wet": float(w.get("wet", 0.0))})
+		# ATMOS.wxLook's law (host/89-atmos-e-weatherhost.js): the eye's weather greys the light; live, the coverage map clouds
+		# the sky where the cells are, so the eye's own weather adds no cover
+		var grey := clampf(0.8 * float(w.get("rain", 0.0)) + 0.85 * float(w.get("snow", 0.0)) + 0.9 * float(w.get("ash", 0.0)) + 0.45 * float(w.get("fog", 0.0)), 0.0, 1.0)
+		sky.set("weather", {"cover": 0.0, "grey": grey, "wet": float(w.get("wet", 0.0))})
 
 
 func _exit_tree() -> void:

@@ -318,8 +318,22 @@ fog, wet); the coverage map on a worker thread every `P.map.every` s or a texel'
 dark one; with no host it is unchanged), and `krator/clouddeck.gd` takes a `height_fn` for a ground that is not a KData
 heightfield. A scene that is not an export reads the presets from `godot/data/atmos/wxcells.json`
 (`godot/tools/export_wxcells.py`: `PRESETS.wxcells` as the golden carries it, and every kits/crops biome's axes by
-`ATMOS.wxAxesFromCrops`'s arithmetic). Still owed: the sky shader's own read of the map (clouds over the cells across the
-dome, `atmWx` in `sky/89-atmos-g-sky.js`), the strikes as bolts, the shafts and the splashes.
+`ATMOS.wxAxesFromCrops`'s arithmetic). **The sky reads the map (2026-12-01).** `godot/tools/atmos_sky.js` loads the cells' data file before the sky's chunk, so
+`ATMOS.wxOn` is set and the generated includes carry the map's lines: `atmos_sky.gdshaderinc` (`uWxMap`, `uWxBox`, `uWxMean`
+as the sky material's uniforms; `atmWx`, `atmCloudCoverAt`; the flat cumulus clouds over where the cells are),
+`atmos_cloudshade.gdshaderinc` (the ground's cloud shadows, on the globals) and `atmos_volclouds.gdshaderinc` (the generator
+replaces `volGLSL.sky()`'s one `atmVSM` line with the pages' mask arithmetic, so the volumes' footprint, a storm's darkness and
+its precipitation come from the map; `core/atmos`'s own file keeps its bytes). The host sets the sky's three uniforms with the
+globals and feeds the sky by `ATMOS.wxLook`'s law (grey from the eye's weather, no cover while live). With no host the box's
+`w` is 0 and every scene draws the sky it drew before. Still owed: the strikes as bolts, the shafts and the splashes.
+
+**The volumes' march refined for Godot (2026-12-01, the owner: "those clouds still look sort of pixelated").** The pages march 56
+coarse steps from a jittered start and average the grain away over frames; Godot's sky pass (quarter resolution, no history) drew
+that grain as speckle on every edge. The generator now rewrites three places in `volGLSL.sky()`'s march: a ray outside the layer
+steps coarse only through empty air, steps back at its first sample inside a cloud's column (the footprint, within that column's
+own thickness) and goes on in eighths of a step, on shells shared by every pixel, until nine samples running are out of every
+column; the loop's budget is 2.3x (128 at most). `core/atmos`'s own file keeps its bytes. A scene on high ground sets the clouds'
+base over its own ground (`walk.gd`'s rule; `guari.gd`, `oidong.gd`): the presets' base is an altitude, and a plateau stands above it.
 
 ## Rules that keep the module portable
 
