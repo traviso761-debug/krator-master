@@ -92,6 +92,9 @@ func _ready() -> void:
 	store_win.visible = false
 	add_child(store_win)
 	store_win.connect("refused", say)
+	# two inventories open side by side: a double click on a thing in one sends it across to the other
+	inv_win.set("other_inv", func() -> RefCounted: return (store_win.get("inv") as RefCounted) if store_win.visible else null)
+	store_win.set("other_inv", func() -> RefCounted: return (inv_win.get("inv") as RefCounted) if inv_win.visible else null)
 	row = HBoxContainer.new()
 	row.name = "PartyRow"
 	row.add_theme_constant_override("separation", 6)

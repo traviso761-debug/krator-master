@@ -229,6 +229,39 @@ func _process(_dt: float) -> bool:
 	var took: bool = ((iw.get("slots") as Array)[free_i] as Control).call("take_drop", {"krator_item": true, "inv": li, "where": "body", "index": cup_i, "slot": "", "id": "cup", "n": 1})
 	var gave: bool = ((sw.get("slots") as Array)[cup_i] as Control).call("take_drop", {"krator_item": true, "inv": ki, "where": "body", "index": free_i, "slot": "", "id": "cup", "n": 1})
 	ok("things slide from the chest to her and back (the same inventory for both)", took and gave and int(ki.call("count", "cup")) == 0 and int(li.call("count", "cup")) == cups)
+	# two inventories open: a double click on a thing sends it across to the other, and a double click there sends it back
+	cup_i = -1
+	for i7 in range((li.get("body") as Array).size()):
+		if (li.get("body") as Array)[i7] != null and str(((li.get("body") as Array)[i7] as Dictionary)["id"]) == "cup":
+			cup_i = i7
+	var dbl := InputEventMouseButton.new()
+	dbl.button_index = MOUSE_BUTTON_LEFT
+	dbl.pressed = true
+	dbl.double_click = true
+	((sw.get("slots") as Array)[cup_i] as Control).call("_gui_input", dbl)
+	var hers_after: int = ki.call("count", "cup")
+	var kept_after: int = li.call("count", "cup")
+	var hers_i := -1
+	for i8 in range((ki.get("body") as Array).size()):
+		if (ki.get("body") as Array)[i8] != null and str(((ki.get("body") as Array)[i8] as Dictionary)["id"]) == "cup":
+			hers_i = i8
+	if hers_i >= 0:
+		((iw.get("slots") as Array)[hers_i] as Control).call("_gui_input", dbl)
+	ok("with both open, a double click on a thing in the chest hands it across to her (%d of %d), and a double click on it in hers hands it back" % [hers_after, cups],
+		hers_after > 0 and kept_after == cups - hers_after and int(ki.call("count", "cup")) == 0 and int(li.call("count", "cup")) == cups)
+	hud.call("close_all")
+	# with only her own open, a double click wears or wields as before
+	hud.call("toggle_inventory", true)
+	var sword_i := -1
+	for i9 in range((ki.get("body") as Array).size()):
+		var e9: Variant = (ki.get("body") as Array)[i9]
+		if e9 != null and not KItems.equip_slots(str((e9 as Dictionary)["id"])).is_empty():
+			sword_i = i9
+			break
+	if sword_i >= 0:
+		var worn_id := str(((ki.get("body") as Array)[sword_i] as Dictionary)["id"])
+		((iw.get("slots") as Array)[sword_i] as Control).call("_gui_input", dbl)
+		ok("with only her own open, a double click wears or wields (%s)" % worn_id, (ki.get("worn") as Dictionary).values().has(worn_id))
 	hud.call("close_all")
 	# ---- hauling ----------------------------------------------------------------------------------------------------
 	var crate := thing("crate")
@@ -248,7 +281,19 @@ func _process(_dt: float) -> bool:
 	run(3.0)
 	var mid: Vector3 = crate["pos"]
 	var gap := Vector2(mid.x - (kira.call("feet") as Vector3).x, mid.z - (kira.call("feet") as Vector3).z).length()
-	run(12.0)
+	# her hands while she walks with it: the walk leans her back from the load, and her trunk comes round to her hands
+	var walk_short := 0.0
+	var walk_sum := 0.0
+	var walk_n := 0
+	for i10 in range(60):
+		party.call("step", 0.05, Vector3.ZERO)
+		var hs_w: Dictionary = (kira.get("fig") as Object).get("hands_short")
+		walk_short = maxf(walk_short, maxf(float(hs_w["R"]), float(hs_w["L"])))
+		walk_sum += float(hs_w["R"]) + float(hs_w["L"])
+		walk_n += 2
+	ok("walking, her hands stay on its handholds (a wrist %.0f mm off at the worst, %.0f mm on average; they rode 150 mm clear before)" % [walk_short * 1000.0, walk_sum / float(walk_n) * 1000.0],
+		bool(kira.get("moving")) and walk_short < 0.06 and walk_sum / float(walk_n) < 0.015)
+	run(9.0)
 	var c1: Vector3 = crate["pos"]
 	ok("and walks with it where she is sent (%.1f m, the crate %.2f m from her, off the ground)" % [c0.distance_to(c1), gap], Vector2(c1.x + 12.0, c1.z - 3.0).length() < 0.2 and gap < 1.3 and mid.y > 0.04 and bool(kira.get("carry_clip")))
 	var kfig: Object = kira.get("fig")

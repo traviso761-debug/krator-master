@@ -20,6 +20,10 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	# (a headless window is 64 pixels and will not be resized: the canvas is stretched to a real screen's, so what is on it can be clicked)
+	root.content_scale_size = Vector2i(1600, 900)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	yard = (load("res://party_yard.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(yard)
 
@@ -79,6 +83,23 @@ func _process(_dt: float) -> bool:
 	ok("\"their people's own\" is the people's own arms: %s" % str(sp_own["hold"]), (sp_own["hold"] as Dictionary).get("R") == "msh_izani_legion_hasta" and (sp_own["hold"] as Dictionary).get("L") == "msh_izani_legion_parma")
 	panel.call("set_spec", {"right": "none", "left": "none"})
 	ok("bare hands are nothing held", (panel.call("spec") as Dictionary)["hold"].is_empty())
+
+	# the panel takes the mouse: a real click on "Place" arms it, a click on the ground then places, Esc-like disarm
+	var pb: Button = panel.get("place_btn")
+	var at_btn: Vector2 = pb.get_global_rect().get_center()
+	for pressed: bool in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = at_btn
+		ev.global_position = at_btn
+		root.push_input(ev, true)
+	var armed_by_click := str(panel.get("armed"))
+	var before_n: int = (yard.get("spawned") as Array).size()
+	var took: bool = yard.call("_spawn_click", root.get_visible_rect().size * Vector2(0.5, 0.62))
+	ok("a click on the panel's Place button reaches it (armed: \"%s\"), and a click on the ground then brings someone in" % armed_by_click,
+		armed_by_click == "place" and took and (yard.get("spawned") as Array).size() == before_n + 1)
+	panel.call("disarm")
 
 	# an ally, armed and hurt
 	var ally: Node3D = yard.call("spawn", sp, Vector3(3.0, 0.0, -2.0))

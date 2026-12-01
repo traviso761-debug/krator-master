@@ -31,13 +31,14 @@ var guard_box: CheckBox                # keeps their people's law: comes for one
 var place_btn: Button
 var stance_set_btn: Button
 var hint: Label
+var body: VBoxContainer             # everything under the title: folded away by a click on the title
 var _right_ids: Array = []             # parallel to right_btn's items: "" own, "-" bare, else a prop id
 var _left_ids: Array = []
 var _n := 0
 
 
 func _ready() -> void:
-	layer = 6
+	layer = 24                       # over the party's HUD (20): its full-screen catcher for dropped things would take every click
 	panel = PanelContainer.new()
 	panel.name = "SpawnPanel"
 	var sb := StyleBoxFlat.new()
@@ -50,19 +51,32 @@ func _ready() -> void:
 	sb.content_margin_top = 8.0
 	sb.content_margin_bottom = 8.0
 	panel.add_theme_stylebox_override("panel", sb)
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.offset_left = -268.0
-	panel.offset_right = -12.0
-	panel.offset_top = 12.0
+	# down the left edge, under the hint lines and over the status window: clear of the inventory windows on the right
+	panel.offset_left = 12.0
+	panel.offset_right = 268.0
+	panel.offset_top = 58.0
 	add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	panel.add_child(v)
-	var title := Label.new()
-	title.text = "Bring someone in"
+	var title := Button.new()
+	title.text = "Bring someone in  ▾"
+	title.flat = true
+	title.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.focus_mode = Control.FOCUS_NONE
 	title.add_theme_color_override("font_color", Color("#ffe08a"))
+	title.add_theme_color_override("font_hover_color", Color("#fff6d6"))
 	v.add_child(title)
+	body = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 4)
+	v.add_child(body)
+	title.pressed.connect(func() -> void:
+		body.visible = not body.visible
+		title.text = "Bring someone in  ▾" if body.visible else "Bring someone in  ▸"
+		if not body.visible:
+			disarm()
+		panel.reset_size())
+	v = body
 
 	people_btn = _row(v, "People")
 	for c: Dictionary in PlayerAvatar.ALLOWED_CULTURES:

@@ -2,8 +2,9 @@ extends Control
 ## One place on an inventory or equipment screen: it shows what is there and takes a drag.
 ##   where "body" or "pack" with `index`: a place of that page.   where "worn" with `slot`: a place on the body.
 ## A thing is dragged from any place to any other: place to place moves or stacks it (between two inventories it changes
-## hands), a place to the body wears or wields it, the body to a place takes it off. A double click does the obvious
-## (wear it, or take it off). What the inventory refuses comes back through `on_refused` with the reason.
+## hands), a place to the body wears or wields it, the body to a place takes it off. A double click does the obvious:
+## with another inventory open beside this one the thing goes across to it; otherwise it is worn (or taken off). A right
+## click always wears or takes off. What the inventory refuses comes back through `on_refused` with the reason.
 
 const KItems := preload("res://krator/items/kitems.gd")
 
@@ -18,6 +19,7 @@ var thumbs: Node = null                    # KItemThumbs
 var on_refused: Callable = Callable()
 var on_changed: Callable = Callable()
 var read_only := false                     # looked at, not handled (another person's things)
+var other: Callable = Callable()           # -> the KInventory open beside this one that things can go across to, or null
 var _hover := false
 
 
@@ -173,13 +175,51 @@ func _gui_input(ev: InputEvent) -> void:
 	var mb := ev as InputEventMouseButton
 	if mb == null or not mb.pressed:
 		return
-	if (mb.button_index == MOUSE_BUTTON_LEFT and mb.double_click) or mb.button_index == MOUSE_BUTTON_RIGHT:
+	if mb.button_index == MOUSE_BUTTON_LEFT and mb.double_click:
 		quick()
+		accept_event()
+	elif mb.button_index == MOUSE_BUTTON_RIGHT:
+		wear()
 		accept_event()
 
 
-## the obvious thing: wear or wield what is in a place; take off what is on the body
+## the other inventory a thing here can go across to, if one is open
+func across() -> RefCounted:
+	var to: RefCounted = (other.call() as RefCounted) if other.is_valid() else null
+	return to if to != inv else null
+
+
+## the obvious thing: with another inventory open, what is in a place goes across to it; otherwise as `wear`
 func quick() -> bool:
+	var to := across()
+	if to != null and where != "worn":
+		return hand_over(to)
+	return wear()
+
+
+## what is in this place goes to another inventory, wherever it has room; what finds no room stays
+func hand_over(to: RefCounted) -> bool:
+	var h := held()
+	if read_only or h.is_empty() or inv == null or to == null or where == "worn":
+		return false
+	var st: Dictionary = inv.call("take_at", where, index)
+	if st.is_empty():
+		return false
+	var n := int(st["n"])
+	var left := int(to.call("add", str(st["id"]), n))
+	if left > 0:
+		var pg: Array = inv.call("page", where)
+		if index >= 0 and index < pg.size() and pg[index] == null:
+			pg[index] = {"id": st["id"], "n": left}
+			inv.changed.emit()
+		else:
+			inv.call("add", str(st["id"]), left, where)
+		return _refuse({"ok": false, "why": "No room for it there." if left == n else "No room for %d of them." % left})
+	return _refuse({"ok": true})
+
+
+## wear or wield what is in a place; take off what is on the body
+func wear() -> bool:
 	var h := held()
 	if read_only or h.is_empty() or inv == null:
 		return false

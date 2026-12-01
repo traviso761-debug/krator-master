@@ -2325,13 +2325,17 @@ func _hands_on(dt: float) -> void:
 	if not skel.has("hands"):
 		return
 	var to_skel := (skeleton.global_transform if skeleton.is_inside_tree() else transform * skeleton.transform).affine_inverse()
+	for side0 in ["R", "L"]:
+		if not skel["hands"].has(side0) or not skel["hands"][side0].has("arm"):
+			continue
+		var want: bool = hands_on.has(side0)
+		_hands_w[side0] = move_toward(float(_hands_w[side0]), 1.0 if want else 0.0, dt / HANDS_EASE)
+		if want:
+			_hands_at[side0] = hands_on[side0]
+	_hands_lean(to_skel)
 	for side in ["R", "L"]:
 		if not skel["hands"].has(side) or not skel["hands"][side].has("arm"):
 			continue
-		var want: bool = hands_on.has(side)
-		_hands_w[side] = move_toward(float(_hands_w[side]), 1.0 if want else 0.0, dt / HANDS_EASE)
-		if want:
-			_hands_at[side] = hands_on[side]
 		var w := float(_hands_w[side])
 		if w <= 0.0 or not _hands_at.has(side):
 			hands_short[side] = 0.0
@@ -2342,6 +2346,58 @@ func _hands_on(dt: float) -> void:
 		var from := _gp(hand).origin
 		_reach_arm(int(arm[0]), int(arm[1]), hand, from.lerp(target, smoothstep(0.0, 1.0, w)), _gp(hand).basis.get_rotation_quaternion())
 		hands_short[side] = _gp(hand).origin.distance_to(target) * size if w >= 1.0 else 0.0
+
+
+## the trunk comes round to the hands: where a hold is farther from its shoulder than the arm is long (a clip that walks
+## leaning back, its shoulders up, with the hold at the hips), the lowest joint of the spine turns, about the axis that
+## swings that shoulder toward its hold, until the arm reaches with a little bend left in the elbow, or by HANDS_LEAN_MAX
+## at most. Nothing where both arms reach as the clip has them.
+const HANDS_LEAN_MAX := 0.7
+const HANDS_REACH := 0.985
+
+
+func _hands_lean(to_skel: Transform3D) -> void:
+	var sp := skeleton.find_bone("Spine")
+	if sp < 0:
+		return
+	var total := 0.0
+	for _it in range(6):
+		var worst := 0.0
+		var s_w := Vector3.ZERO
+		var t_w := Vector3.ZERO
+		for side in ["R", "L"]:
+			if not skel["hands"].has(side) or not skel["hands"][side].has("arm") or not _hands_at.has(side):
+				continue
+			var w := smoothstep(0.0, 1.0, float(_hands_w[side]))
+			if w <= 0.0:
+				continue
+			var arm: Array = skel["hands"][side]["arm"]
+			var S := _gp(int(arm[0])).origin
+			var E := _gp(int(arm[1])).origin
+			var reach := (S.distance_to(E) + E.distance_to(_gp(int(arm[2])).origin)) * HANDS_REACH
+			var target: Vector3 = to_skel * (_hands_at[side] as Vector3)
+			var short := (S.distance_to(target) - reach) * w
+			if short > worst:
+				worst = short
+				s_w = S
+				t_w = target
+		if worst <= 0.002:
+			break
+		var P := _gp(sp).origin
+		var a := s_w - P
+		var axis := a.cross(t_w - P)
+		if axis.length_squared() < 1e-10:
+			break
+		axis = axis.normalized()
+		# how much nearer its hold a small turn brings the shoulder: the part of its swing that lies along the way to the hold
+		var gain := axis.cross(a).dot((t_w - s_w).normalized())
+		if gain < 0.02:
+			break
+		var ang := minf(worst / gain, HANDS_LEAN_MAX - total)
+		if ang <= 1e-4:
+			break
+		_turn(sp, Quaternion(axis, ang))
+		total += ang
 
 
 # twin of standUp: a prop with props.json upright (a cup's mouth, a bowl's opening) turns the wrist so that axis points
