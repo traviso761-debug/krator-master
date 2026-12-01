@@ -43,6 +43,16 @@ function tree(o) {
     for (const v of V) { K.pos.push(v[0], v[1], v[2]); K.nor.push(1, 0, 0); K.uv.push(0, 0); K.col.push(1, 1, 1); K.k.push(null); } K.tris += 2;
     BIO.put('twig', [20 + o.bark, 5, 10], Q, [1.5, 1.5, 1.5], 0x336622);
   }
+  if (o.wide) {   /* a whole tree's bark grown once and instanced (nwbay's variants): a post 0 to 8 m and two boughs at 8 m out along the
+                     diagonals to (+-6, 8, +-6), one instance at (30, 0, 30); its box is 12 x 12, its axis's radius 6 (the inscribed circle) */
+    const P = [], quad = (a, b, c, d) => P.push(...a, ...b, ...c, ...a, ...c, ...d);
+    quad([-.3, 0, 0], [.3, 0, 0], [.3, 8, 0], [-.3, 8, 0]);
+    for (const s of [1, -1]) quad([-.2 * s, 8, .2 * s], [6 * s - .2 * s, 8, 6 * s + .2 * s], [6 * s + .2 * s, 8, 6 * s - .2 * s], [.2 * s, 8, -.2 * s]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    BIO.def('vbark', g, new THREE.MeshLambertMaterial());
+    BIO.put('vbark', [30, 0, 30], Q, 1, 0x553311);
+    for (const p of o.wide) BIO.put('twig', [30 + p[0], p[1], 30 + p[2]], Q, [1.5, 1.5, 1.5], 0x336622);
+  }
   BIO.owner = null;
   BIO.bake();
   return BIO;
@@ -73,6 +83,15 @@ T.neg('a stem-held clump 2 m off its bough (past the reach) is not seated and st
 { const BIO = page(), a = { x: 0, y: 0, z: 0 }, b = { x: 4, y: 0, z: 0 }, c = { x: 0, y: 0, z: 4 }, q = BIO.triNearest(1, 3, 1, a, b, c, {}), e = BIO.triNearest(6, 1, -2, a, b, c, {});   /* own outs: the default is one scratch */
   T.ok('triNearest: over the face, the foot of the drop; past a corner, the corner; triDist is the distance to it',
     Math.abs(q.x - 1) + Math.abs(q.y) + Math.abs(q.z - 1) < 1e-9 && e.x === 4 && e.y === 0 && e.z === 0 && Math.abs(BIO.triDist(1, 3, 1, a, b, c) - 3) < 1e-9, [q, e]); }
+
+// 6b. a WIDE instance (a variant's whole bark, 2026-12-01: k-guilin's borrowed prism gums): a crown on a bough's tip past the circle its
+// axis and radius cover is held by the bough's triangles and left where it is; one past that circle by no bough still fails and is not
+// pulled in onto the circle
+T.neg('a stem-held crown on a wide instance\'s bough tip past its inscribed circle is held (its triangles); one at a box corner with no bough is not',
+  held, { wide: [[5.5, 8.05, -5.5]] }, { wide: [[5.5, 8.05, 5.5]] });
+{ const B = tree({ wide: [[5.5, 8.05, 5.5], [6.3, 8, 0]] }), c = clumps(B);
+  T.ok('...the bake moves neither: the tip\'s crown is on its wood, and the one 0.3 m past the circle with no bough near is not pulled onto the circle',
+    B.lastBake.seated === 0 && Math.abs(c[0][0] - 35.5) < 1e-6 && Math.abs(c[1][0] - 36.3) < 1e-6 && Math.abs(c[1][1] - 8) < 1e-6, { seated: B.lastBake.seated, c }); }
 
 // 7. the stem negative: listed (and failing as it must) where a stem-held clump stands 2 m up; not listed over nothing to lift
 const stemNeg = B => B.guardNegatives({ ground }).find(n => /stem-held clump lifted/.test(n.name));

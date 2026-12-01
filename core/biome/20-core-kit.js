@@ -653,7 +653,10 @@ BIO._groundItems=_groundItems;
 // seated on its own tier's structure (the LOD key's minRange) when that is in reach, else on the nearest. Its rotation, size, colour and key are kept; no random numbers. A clump
 // further than that from any wood stays where it is and the audit still fails it: the kit puts it wrong. BIO.SEAT = null: off.
 // BIO.lastBake.seated counts the clumps moved. node core/biome/test-stem-seat.js
-BIO.SEAT={tol:.15,k:.25,pad:.5,minUp:2,cell:8};
+// An instance wider than BIO.SEAT.triR (2 m: a tree's whole bark grown once and instanced, nwbay's variants) is measured by its own
+// triangles too, and outside its radius by those only (2026-12-01): its axis and radius cover the circle inscribed in its box, so a crown
+// on a bough's tip past that circle was read as off its wood (and would have been pulled in onto that circle).
+BIO.SEAT={tol:.15,k:.25,pad:.5,minUp:2,cell:8,triR:2};
 const _triQ={x:0,y:0,z:0};
 // the nearest point of the triangle a, b, c ({x,y,z}) to (x,y,z), into out (a scratch object by default; BIO.triDist's own walk)
 BIO.triNearest=function(x,y,z,a,b,c,out){out=out||_triQ;const set=(qx,qy,qz)=>{out.x=qx;out.y=qy;out.z=qz;return out;};
@@ -665,11 +668,19 @@ BIO.triNearest=function(x,y,z,a,b,c,out){out=out||_triQ;const set=(qx,qy,qz)=>{o
  const vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0){const w=d2/((d2-d6)||1e-12);return set(a.x+acx*w,a.y+acy*w,a.z+acz*w);}
  const va=d3*d6-d5*d4;if(va<=0&&d4-d3>=0&&d5-d6>=0){const w=(d4-d3)/(((d4-d3)+(d5-d6))||1e-12);return set(b.x+(c.x-b.x)*w,b.y+(c.y-b.y)*w,b.z+(c.z-b.z)*w);}
  const dn=1/((va+vb+vc)||1e-12),v=vb*dn,w=vc*dn;return set(a.x+abx*v+acx*w,a.y+aby*v+acy*w,a.z+abz*v+acz*w);};
+// every triangle of geometry g through the instance matrix E[o..o+15] (column-major, as Matrix4.elements and a store's m): fn(a, b, c)
+// with world {x,y,z} scratch points (overwritten for the next triangle). The audit and the seat measure a wide instance (a tree's whole
+// bark grown once and instanced: nwbay's variants) by these, past its axis and radius
+const _iA={x:0,y:0,z:0},_iB={x:0,y:0,z:0},_iC={x:0,y:0,z:0};
+BIO._instTris=function(g,E,o,fn){const pa=g&&g.attributes&&g.attributes.position;if(!pa)return;const ix=g.index,nt=Math.floor((ix?ix.count:pa.count)/3),V=[_iA,_iB,_iC];
+ for(let t=0;t<nt;t++){for(let k=0;k<3;k++){const v=ix?ix.getX(t*3+k):t*3+k,x=pa.getX(v),y=pa.getY(v),z=pa.getZ(v),q=V[k];
+   q.x=E[o]*x+E[o+4]*y+E[o+8]*z+E[o+12];q.y=E[o+1]*x+E[o+5]*y+E[o+9]*z+E[o+13];q.z=E[o+2]*x+E[o+6]*y+E[o+10]*z+E[o+14];}
+  fn(_iA,_iB,_iC);}};
 // is item def a crown held by its stems (the audit's "twig": BIO.geo.stemClump drawn for a library clump with stems)
 BIO._stemHeld=function(df){const lc=df&&df.mat&&df.mat.userData&&df.mat.userData.libCard,cb=df&&df.raw&&df.raw.userData&&df.raw.userData.card;
  return !!(df&&df.fit&&!df.free&&lc&&lc.stems&&lc.stems.length&&cb&&cb.kind==='clump');};
 function _seatStems(){const O=BIO.SEAT;if(!O||typeof KSPACE==='undefined')return 0;
- const TOL=O.tol==null?.15:+O.tol,KK=O.k==null?.25:+O.k,PAD=O.pad==null?.5:+O.pad,UP=O.minUp==null?2:+O.minUp,CELL=O.cell==null?8:+O.cell;
+ const TOL=O.tol==null?.15:+O.tol,KK=O.k==null?.25:+O.k,PAD=O.pad==null?.5:+O.pad,UP=O.minUp==null?2:+O.minUp,CELL=O.cell==null?8:+O.cell,TRR=O.triR==null?2:+O.triR;
  const mrOf=k=>k?_lodParse(k).minRange||0:0,kindOf=mat=>{const u=mat&&mat.userData;return u&&u.bio&&u.bio.kind;};
  const card=k=>k==='leaf'||k==='hang'||k==='far'||k==='impostor',smp=[];
  for(const kn in BIO.kits){const R=BIO.kits[kn];for(const name of R.order){const it=R.items[name],df=R.defs[name];if(!it.count||!BIO._stemHeld(df))continue;const IM=it.m.a;
@@ -678,7 +689,7 @@ function _seatStems(){const O=BIO.SEAT;if(!O||typeof KSPACE==='undefined')return
    if(!(up>=UP)||up<=.75*s+PAD)continue;   /* low, or reaching the ground: the audit lets it stand there */
    smp.push({x,y,z,reach:KK*s+PAD,mr:mrOf(it.k[i]),IM,o,best:1/0,q:[0,0,0],own:1/0,qo:[0,0,0]});}}}
  if(!smp.length)return 0;
- const cf=v=>Math.floor(v/CELL),key=(a,b)=>a*1048576+b,want=new Set(),SP=KSPACE.create({cell:CELL}),near=[];
+ const cf=v=>Math.floor(v/CELL),key=(a,b)=>a*1048576+b,want=new Set(),SP=KSPACE.create({cell:CELL}),near=[],near2=[];
  for(const p of smp){SP.insert(p,p.x,p.z,p.reach);const r=Math.ceil(p.reach/CELL),cx=cf(p.x),cz=cf(p.z);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)want.add(key(cx+a,cz+b));}
  const wantIn=(x0,x1,z0,z1)=>{const a0=cf(x0),a1=cf(x1),b0=cf(z0),b1=cf(z1);if((a1-a0+1)*(b1-b0+1)>64)return true;
   for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++)if(want.has(key(a,b)))return true;return false;};
@@ -686,16 +697,23 @@ function _seatStems(){const O=BIO.SEAT;if(!O||typeof KSPACE==='undefined')return
  for(const kn in BIO.kits){const R=BIO.kits[kn];
   /* the instanced structure: each instance's long axis (its geometry's box centre, bottom to top), less its radius */
   for(const name of R.order){const it=R.items[name],df=R.defs[name];if(!it.count||!df||card(kindOf(df.mat)))continue;
-   const g=df.geo;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,r0=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,IM=it.m.a;
+   const g=df.geo;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,r0=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,
+    rc0=Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,IM=it.m.a;
    for(let i=0;i<it.count;i++){const o=i*16,tx=IM[o+12]+cx*IM[o]+cz*IM[o+8],ty=IM[o+13]+cx*IM[o+1]+cz*IM[o+9],tz=IM[o+14]+cx*IM[o+2]+cz*IM[o+10],
     ax=tx+bb.min.y*IM[o+4],ay=ty+bb.min.y*IM[o+5],az=tz+bb.min.y*IM[o+6],bx=tx+bb.max.y*IM[o+4],by=ty+bb.max.y*IM[o+5],bz=tz+bb.max.y*IM[o+6],
-    r=r0*Math.max(Math.hypot(IM[o],IM[o+1],IM[o+2]),Math.hypot(IM[o+8],IM[o+9],IM[o+10]));
-    if(!wantIn(Math.min(ax,bx)-r,Math.max(ax,bx)+r,Math.min(az,bz)-r,Math.max(az,bz)+r))continue;
-    const hx=(bx-ax)/2,hz=(bz-az)/2;SP.query(ax+hx,az+hz,Math.hypot(hx,hz)+r,near);if(!near.length)continue;const mr=mrOf(it.k[i]);
+    r=r0*Math.max(Math.hypot(IM[o],IM[o+1],IM[o+2]),Math.hypot(IM[o+8],IM[o+9],IM[o+10])),rw=r>TRR&&r0>0?rc0*r/r0:r;   /* rw: a wide one's box corners */
+    if(!wantIn(Math.min(ax,bx)-rw,Math.max(ax,bx)+rw,Math.min(az,bz)-rw,Math.max(az,bz)+rw))continue;
+    const hx=(bx-ax)/2,hz=(bz-az)/2;SP.query(ax+hx,az+hz,Math.hypot(hx,hz)+rw,near);if(!near.length)continue;const mr=mrOf(it.k[i]);
     const dx=bx-ax,dy=by-ay,dz=bz-az,L2=dx*dx+dy*dy+dz*dz;
     for(const p of near){let t=L2>0?((p.x-ax)*dx+(p.y-ay)*dy+(p.z-az)*dz)/L2:0;t=t<0?0:t>1?1:t;
      const sx=ax+dx*t,sy=ay+dy*t,sz=az+dz*t,ex=p.x-sx,ey=p.y-sy,ez=p.z-sz,e=Math.hypot(ex,ey,ez),k=e>1e-9?Math.min(r,e)/e:0;
-     meet(p,e-r,mr,sx+ex*k,sy+ey*k,sz+ez*k);}}}   /* onto the rod's surface, on the side the clump was */
+     if(rw>r&&e>r)continue;   /* a wide one: outside its radius only its triangles (below) say where the wood is */
+     meet(p,e-r,mr,sx+ex*k,sy+ey*k,sz+ez*k);}   /* onto the rod's surface, on the side the clump was */
+    /* a whole tree's bark as one instance (wider than O.triR, 2 m): its triangles too, as the audit reads it, so a crown on a bough's tip
+       past the inscribed circle is found on its bough and left there, not pulled in to the axis's radius (2026-12-01) */
+    if(r>TRR){let open=false;for(const p of near)if(p.best>TOL){open=true;break;}
+     if(open)BIO._instTris(g,IM,o,(a,b,c)=>{const x0=Math.min(a.x,b.x,c.x),x1=Math.max(a.x,b.x,c.x),z0=Math.min(a.z,b.z,c.z),z1=Math.max(a.z,b.z,c.z);if(!wantIn(x0,x1,z0,z1))return;
+      SP.query((x0+x1)/2,(z0+z1)/2,Math.max(x1-x0,z1-z0)/2,near2);for(const p of near2){const q=BIO.triNearest(p.x,p.y,p.z,a,b,c);meet(p,Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z),mr,q.x,q.y,q.z);}});}}}
   /* the buckets: every triangle whose box touches a wanted cell */
   for(const fam in R.buckets){const K=R.buckets[fam];if(!K.pos.length||card(kindOf(K.mat)))continue;const P=K.pos.a,nt=K.pos.length/9,A={x:0,y:0,z:0},B={x:0,y:0,z:0},C={x:0,y:0,z:0};
    for(let t=0;t<nt;t++){const o=t*9;A.x=P[o];A.y=P[o+1];A.z=P[o+2];B.x=P[o+3];B.y=P[o+4];B.z=P[o+5];C.x=P[o+6];C.y=P[o+7];C.z=P[o+8];
@@ -783,7 +801,7 @@ BIO._lodShareBox=_lodShareBox;
 // other: one key per tree) and never reaching further than it (its range at most the structure's; a card always drawn on a
 // structure that switches off outlives it). Returns {samples, audited, floating, share, split, outrange, lodShare, worst,
 // byItem, paired (held cards whose card or structure the runtime LOD switches), note}. o.max (20000) caps the samples (evenly strided); o.offset [dx,dy,dz] and o.rangeK (1) are the negative
-// controls' levers. Needs KSPACE (core/space) and a ground function; without them it says so and audits nothing.
+// controls' levers. An instance wider than o.triR (2 m) is also measured by its triangles (BIO._instTris, 2026-12-01: a variant's bark). Needs KSPACE (core/space) and a ground function; without them it says so and audits nothing.
 // the distance from (x,y,z) to a triangle's nearest point (a, b, c: {x,y,z})
 BIO.triDist=function(x,y,z,a,b,c){const abx=b.x-a.x,aby=b.y-a.y,abz=b.z-a.z,acx=c.x-a.x,acy=c.y-a.y,acz=c.z-a.z,apx=x-a.x,apy=y-a.y,apz=z-a.z;
  const to=(qx,qy,qz)=>Math.hypot(x-qx,y-qy,z-qz);
@@ -802,7 +820,7 @@ BIO.attachAudit=function(o){o=o||{};const T=BIO.host.THREE,scene=BIO.host.scene,
  if(!scene||!KS||!o.ground){out.note=!scene?'no scene':!KS?'no KSPACE (core/space) in the page':'no ground function';return out;}
  const ground=BIO.drawnGround(o.ground);out.drawn=!!ground.drawn;   /* B5: the ground as drawn, when the page registers it */
  const minUp=o.minUp==null?2:+o.minUp,K=o.k==null?.6:+o.k,KS0=o.kStem==null?.25:+o.kStem,PAD=o.pad==null?.5:+o.pad,MAX=o.max==null?20000:o.max|0,
-  CELL=o.cell==null?8:+o.cell,off=o.offset||[0,0,0],RK=o.rangeK==null?1:+o.rangeK;
+  CELL=o.cell==null?8:+o.cell,off=o.offset||[0,0,0],RK=o.rangeK==null?1:+o.rangeK,TRR=o.triR==null?2:+o.triR;
  const LE=new Map();for(const e of BIO.lodMeshes)LE.set(e.mesh,e);
  const lodOf=(m,i,vert)=>{const e=LE.get(m);if(!e)return null;let r=e.range;const E=vert?(e.vEnds||e.ends):e.ends;
   if(e.ranges&&E){let k=0;while(k<E.length-1&&i>=E[k])k++;r=e.ranges[k];}return {x0:e.x0,z0:e.z0,x1:e.x1,z1:e.z1,mr:e.minRange||0,range:r};};
@@ -845,11 +863,12 @@ BIO.attachAudit=function(o){o=o||{};const T=BIO.host.THREE,scene=BIO.host.scene,
  /* a tree drawn twice at one spot, near and far (minRange): a card is judged by the structure of its own tier when that holds it, not by
     whichever tier's bark happens to lie closer */
  const meet=(p,d,lod)=>{if(d<p.best){p.best=d;p.bl=lod;}if(lod&&lod.mr===p.mr&&d<p.own){p.own=d;p.ol=lod;}};
- const SP=KS.create({cell:CELL}),near=[],add=(x,y,z,r,lod)=>{if(!r&&!want.has(key(cf(x),cf(z))))return;SP.query(x,z,r,near);
+ const SP=KS.create({cell:CELL}),near=[],near2=[],add=(x,y,z,r,lod)=>{if(!r&&!want.has(key(cf(x),cf(z))))return;SP.query(x,z,r,near);
   for(const p of near)meet(p,Math.hypot(x-p.x,y-p.y,z-p.z)-r,lod);};
  for(const p of smp){p.best=p.own=1e9;p.bl=p.ol=null;const f=lodOf(p.m,p.i,false);p.mr=f?f.mr:0;SP.insert(p,p.x,p.z,p.tol);}
  for(const m of str){const geo=m.geometry,pa=geo&&geo.attributes&&geo.attributes.position;if(!pa)continue;m.updateMatrixWorld();
-  if(m.isInstancedMesh){if(!geo.boundingBox)geo.computeBoundingBox();const bb=geo.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,r0=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;
+  if(m.isInstancedMesh){if(!geo.boundingBox)geo.computeBoundingBox();const bb=geo.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,r0=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,
+    rc0=Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;
    /* each instance its long axis, a segment with its radius, measured point to segment (2026-11-15: it was points CELL/4 = 2 m apart, so a
       card between two missed the rod by up to a metre and a card past a rod's end could be held by the next point: three sessions'
       reports, the Labyrinth's grass-tree blooms) */
@@ -857,7 +876,13 @@ BIO.attachAudit=function(o){o=o||{};const T=BIO.host.THREE,scene=BIO.host.scene,
     M4.decompose(P,Q,S3);const r=r0*Math.max(Math.abs(S3.x),Math.abs(S3.z));
     if(r<CELL/4&&!want.has(key(cf(A.x),cf(A.z)))&&!want.has(key(cf(B.x),cf(B.z)))&&A.distanceTo(B)<CELL)continue;
     const lod=lodOf(m,i,false),hx=(B.x-A.x)/2,hz=(B.z-A.z)/2;SP.query(A.x+hx,A.z+hz,Math.hypot(hx,hz)+r,near);
-    for(const p of near)meet(p,BIO.segDist(p.x,p.y,p.z,A,B)-r,lod);}}
+    for(const p of near)meet(p,BIO.segDist(p.x,p.y,p.z,A,B)-r,lod);
+    /* A WHOLE TREE'S BARK AS ONE INSTANCE (2026-12-01, Stage 8's verify: k-guilin's borrowed prism gums, nwbay's variants): an instance
+       wider than TRR is also measured by its own triangles, for the samples within its box's corners that nothing holds yet. Its axis and
+       radius cover only the circle inscribed in its box, so a crown at a bough's tip past that circle read 5 to 14 m off any wood */
+    if(r>TRR){SP.query(A.x+hx,A.z+hz,Math.hypot(hx,hz)+rc0*Math.max(Math.abs(S3.x),Math.abs(S3.z)),near);let open=false;for(const p of near)if(p.best>p.tol){open=true;break;}
+     if(open)BIO._instTris(geo,M4.elements,0,(a,b,c)=>{const x0=Math.min(a.x,b.x,c.x),x1=Math.max(a.x,b.x,c.x),z0=Math.min(a.z,b.z,c.z),z1=Math.max(a.z,b.z,c.z);
+      if(!wantIn(cf(x0),cf(x1),cf(z0),cf(z1)))return;SP.query((x0+x1)/2,(z0+z1)/2,Math.max(x1-x0,z1-z0)/2,near2);for(const p of near2)meet(p,BIO.triDist(p.x,p.y,p.z,a,b,c),lod);});}}}
   else{   /* a bucket or a host mesh: every triangle whose box touches a wanted cell */
    const W=m.matrixWorld,id=W.equals(new T.Matrix4()),ix=geo.index,nt=Math.floor((ix?ix.count:pa.count)/3),Vt=[A,B,new T.Vector3()],vi=[0,0,0];
    for(let t=0;t<nt;t++){for(let k=0;k<3;k++){vi[k]=ix?ix.getX(t*3+k):t*3+k;Vt[k].fromBufferAttribute(pa,vi[k]);if(!id)Vt[k].applyMatrix4(W);}

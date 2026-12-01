@@ -2,6 +2,12 @@
 
 ## The ground
 
+- **A ledge in the face on the final scale model** (Stage 8's verify, 2026-12-01; the owner's call). For |v| under about 250 m the
+  model's surface at the Lip lies 85-95 m under the bench, and `FLASHING_EYE.ground`'s band only lowers in front of the Lip (sign-safe,
+  section 3.4). So the face there is a sheer drop from the Lip's edge (the `d < 2` lift) to the model, a ledge about 10 m wide on the
+  model's surface, then the batter below it: two faces, not one band of 200 m. The ledge was flat and took trees; the flora's mask
+  now leaves the band's face bare by where it is (the Lip to the batter's foot, `89zfe-site.js` `feBioMask`), and `verify.py`'s
+  `no-trees` passes. Filling the face to its batter there would raise the ground in front of the Lip, which the patch's rule forbids.
 - **The vent is not on the scale model yet** (step F0, the scale-model session's queue). The page draws the crater from the
   layout (`FLASHING_EYE.ground`: a rampart and a bowl over the model's summit). When the vent record lands, re-cut `region/`
   and drop the bowl from the ground function, or keep it if the model's crater is coarser than the page wants.

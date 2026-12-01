@@ -25,7 +25,7 @@
     "biomes/nwbay/src/89a-host-atmos.js": "1ea1faa771de7b0fed3d497a70973c31ccc41f10f38ef1ccd80fbe001dad0e28",
     "biomes/nwbay/src/89s-host-sky.js": "e75eb2939135e3cccd8df922c8c72ef6344476122efac6e8991b06d2957371b7",
     "biomes/nwbay/src/89w-host-water.js": "bd9550b4165f84c472b16758b17399e1842a2a0f66f1735e38c608e2fd38aecb",
-    "biomes/nwbay/src/99-host-take.js": "2de404c591e515417ea2932aba1266f476cdc34a4357a9b842f198932c0eb213",
+    "biomes/nwbay/src/99-host-take.js": "1bca70e7c94c4abf6b2b06ae7db936789e2de51800fd2f0d76b02ed7a2a00105",
     "biomes/nwbay/src/99-tail.html": "65abfb642de580808a65c6ec8bf3bc2c410397558a5ac28e825accdb7c590d3b",
     "biomes/nwbay/tex/bark0.albedo.webp": "398b718948721ff61f0474a3da76d944edb10bc5d0cc9316dd7c25ce08e6729b",
     "biomes/nwbay/tex/bark1.albedo.webp": "2e7f8f1cebf69ed78c5c16c3fafae144f39e87e8709b7b2489a97833809c8da6",
@@ -103,7 +103,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -156,18 +156,17 @@
     "core/water/ext/61-core-water-plume.js": "3b1eb79ddcc511cd6c09dc145253e116ed8377252c7d7811d2d9b3fa35faf18f",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/nwbay/src": "3521c2f6e959c0e2a209611563676db7cdbb5b6c7f8f4887fd04af1a3f4f8996"
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nwbay/dist/nwbay.html": "2e8136bb65ad5edfe26cf1c1fda3fb2797f7303b1f74fc2e09dc343605951e59"
+    "biomes/nwbay/dist/nwbay.html": "39ead07795b98cba560892e5a528a012a0da43c05ba430740a985ffe81d440ac"
    },
    "outputs_raw": {
-    "biomes/nwbay/dist/nwbay.html": "2e8136bb65ad5edfe26cf1c1fda3fb2797f7303b1f74fc2e09dc343605951e59"
+    "biomes/nwbay/dist/nwbay.html": "39ead07795b98cba560892e5a528a012a0da43c05ba430740a985ffe81d440ac"
    }
   },
   "build.py --station caverns": {
@@ -194,7 +193,7 @@
     "biomes/nwbay/src/89a-host-atmos.js": "1ea1faa771de7b0fed3d497a70973c31ccc41f10f38ef1ccd80fbe001dad0e28",
     "biomes/nwbay/src/89s-host-sky.js": "e75eb2939135e3cccd8df922c8c72ef6344476122efac6e8991b06d2957371b7",
     "biomes/nwbay/src/89w-host-water.js": "bd9550b4165f84c472b16758b17399e1842a2a0f66f1735e38c608e2fd38aecb",
-    "biomes/nwbay/src/99-host-take.js": "2de404c591e515417ea2932aba1266f476cdc34a4357a9b842f198932c0eb213",
+    "biomes/nwbay/src/99-host-take.js": "1bca70e7c94c4abf6b2b06ae7db936789e2de51800fd2f0d76b02ed7a2a00105",
     "biomes/nwbay/src/99-tail.html": "65abfb642de580808a65c6ec8bf3bc2c410397558a5ac28e825accdb7c590d3b",
     "biomes/nwbay/stations/caverns/44k-host-karst.js": "d034b1c82c2fbadab780f0789cbeacc2a208eb02637b26e3ed49a248280bb562",
     "biomes/nwbay/stations/caverns/89x-host-caverns.js": "7fead077d6cf67c998c0db939415799f1b0368315d93028f30dd19e778b32dcd",
@@ -275,7 +274,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -334,8 +333,7 @@
     "core/water/ext/61-core-water-plume.js": "3b1eb79ddcc511cd6c09dc145253e116ed8377252c7d7811d2d9b3fa35faf18f",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/nwbay/src": "3521c2f6e959c0e2a209611563676db7cdbb5b6c7f8f4887fd04af1a3f4f8996",
@@ -343,10 +341,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nwbay/dist/nwbay-caverns.html": "624fc4073538006ba29547fe13573a39d3f3b6a03ac452e63f7e5fbd573dae34"
+    "biomes/nwbay/dist/nwbay-caverns.html": "14a7b48f16c515fa340a0d9dadf6d7bbfc2ca4798c0809cdb44d41541eb088f0"
    },
    "outputs_raw": {
-    "biomes/nwbay/dist/nwbay-caverns.html": "624fc4073538006ba29547fe13573a39d3f3b6a03ac452e63f7e5fbd573dae34"
+    "biomes/nwbay/dist/nwbay-caverns.html": "14a7b48f16c515fa340a0d9dadf6d7bbfc2ca4798c0809cdb44d41541eb088f0"
    }
   }
  }

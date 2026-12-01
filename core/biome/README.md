@@ -266,6 +266,11 @@ sprig's mass, a tie going to the lower end); `core/materials/library/card-bases.
   size, colour and key kept; no random numbers. A clump further off stays where the kit put it, and the audit still fails it.
   `BIO.SEAT = null`: off. `BIO.lastBake.seated` counts them. The stem negative is listed only where the 0.4 m lift has stem-held
   clumps to judge (14 pages listed it over none: "0 of 0 miss"). Test: `test-stem-seat.js`.
+- **A wide instance by its triangles** (2026-12-01, Stage 8's verify: k-guilin's borrowed prism gums). An instance wider than
+  `o.triR` / `BIO.SEAT.triR` (2 m: a tree's whole bark grown once and instanced, nwbay's variants) is measured by its own
+  triangles too (`BIO._instTris`), and the seat measures it outside its radius by those only: its axis and radius cover the circle
+  inscribed in its box, so a crown on a bough's tip past that circle read 5 to 14 m off any wood (and the seat would have pulled one
+  in reach onto that circle). Only distances that are found shorter change; a thin rod is read as before. Test: `test-stem-seat.js`.
 - **The checks.** `BIO.guardChecks(o)` and `BIO.guardNegatives(o)` (each with controls that must fail: a made-up fern with no
   base, a made-up one-plant card in cells, a made-up disc wound toward the ground, every card lifted 6 m, every stem-held clump
   lifted 0.4 m, every card reaching four times its range) are appended by the host probe to every build's

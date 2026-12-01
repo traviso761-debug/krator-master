@@ -133,7 +133,7 @@ function cliffPoints(){const out=[];
     if(small){keep=.03+.07*sm(.5,.7,cv);kind='orchid';}
     else{keep=(.22+.6*Math.pow(up,1.1))*(.2+1.0*sm(.36,.6,cv));const q=KR.unit(KR.hash(h,3));kind=q<.03?'fig':q<.07&&up<.6?'orchid':q<.12&&up>.2?'vine':'scrub';}
     if(p>=keep)continue;const w=KGUILIN.wall(B,b,a,uu);if(w.y<L.floor(w.x,w.z)+1.2)continue;
-    out.push({id:B.id+'/c'+k+'.'+r+'.'+i,body:bi,bed:k,a,x:w.x,y:w.y,z:w.z,nx:w.nx,nz:w.nz,up,kind,s:.6+.9*KR.unit(KR.hash(h,4))});}});});
+    out.push({id:B.id+'/c'+k+'.'+r+'.'+i,body:bi,bed:k,a,u:uu,x:w.x,y:w.y,z:w.z,nx:w.nx,nz:w.nz,up,kind,s:.6+.9*KR.unit(KR.hash(h,4))});}});});
  return out;}
 // DRAPES: vines hanging off a tier's lip (the top bed of every tier under the last), every ~6 m where the face is green
 function drapes(){const out=[];

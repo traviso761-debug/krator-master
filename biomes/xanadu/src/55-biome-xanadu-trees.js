@@ -142,7 +142,10 @@ B[0]=function(T,st,lv){const S=SP[0],H=T.H,rb=T.rb;
 // 1 the ginkgo: a whorled column, ascending boughs from its upper two-thirds, spurs of little fans in rosettes, green going gold (a few trees gold already)
 B[1]=function(T,st,lv){const S=SP[1],H=T.H,rb=T.rb,ti=T.seed%3;
  const rAt=u=>rb*(1-.7*u)*(1+.3*Math.exp(-u*H/2));
- bole(T,S,H*.92,rAt,{flutes:5,fluteA:.05,twist:.18,vs:5});
+ const tp=bole(T,S,H*.92,rAt,{flutes:5,fluteA:.05,twist:.18,vs:5});
+ /* the leader (Stage 8's verify, 2026-12-01: the top rosette's stems stood 1.4 m over the bole's dome, past the bake's seat): a twig from the
+    dome up through the top spot, so its fans sit on wood. No draws */
+ BIO.beam('rod',[tp.x,tp.y,tp.z],[T.x,T.y0+H*.99,T.z],Math.max(.06,rAt(.92)*.6),.04,rodCol(S,ti));
  const autumn=rng()<.2,hc=autumn?C(pick([0xe8c030,0xf0d040,0xd8b028])):vary(pick(S.leaf),.02,.06,.05),c2=autumn?C(0xf8e060):null;
  const nB=lv===2?ri(S.boughs[0],S.boughs[1]):4,a0=rr(0,TAU),cy=T.y0+H*.66,spots=[];
  for(let k=0;k<nB;k++){const u=lerp(.32,.85,(k+rr(0,.8))/nB),a=a0+k*GOLD,el=rr(.75,1.1),len=T.crownR*rr(.8,1.2)*(1.1-u*.5),r0=clamp(rAt(u)*.45,.12,.5);
@@ -390,7 +393,8 @@ B[18]=function(T,st,lv){const S=SP[18],H=T.H,rb=T.rb,la=rr(0,TAU);
  const o=pts[5],nB=lv===2?ri(S.boughs[0],S.boughs[1]):4,a0=rr(0,TAU),violet=rng()<.15,base=violet?C(pick([0xe0d0fa,0xd4c0f6,0xe8dcff])):C(pick(S.leaf)),cy=T.y0+H*.8,spots=[];
  for(let k=0;k<nB;k++){const a=a0+k/nB*TAU+rr(-.3,.3),p=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(a,rr(.25,.6)),T.crownR*rr(.8,1.1),rb*.5,.08,4,-.06,.2);
   if(!limbOk(p))continue;if(lv===2)limb(S,p,st,{fam:'xbark0',seg:5,flutes:3,fluteA:.1,twist:.8});else rodsAlong(p,4,rb*.45,.08,rodCol(S,k));for(let i=1;i<=4;i++)spots.push(p[i]);}
- spots.push({x:o.x,y:T.y0+H*.95,z:o.z});
+ /* the crown's top spot on a leader up from the trunk's head (Stage 8's verify, 2026-12-01: it hung 5 to 9 m over the trunk, on no wood). No draws */
+ spots.push({x:o.x,y:T.y0+H*.95,z:o.z});BIO.beam('rod',[o.x,o.y,o.z],[o.x,T.y0+H*.95+.6,o.z],rb*.35,.06,rodCol(S,0));
  const cnt=lv===2?2:1;spots.forEach(p=>{for(let c=0;c<cnt;c++){clumpAt('blossom',...near(p,rr(-1.3,1.3),0+rr(0,1.4),rr(-1.3,1.3)),rr(2.4,3.4),.55,vary(base,.01,.04,.03),o.x,cy,o.z,T.crownR,H*.25,bright(C(pick(PAL.irid.WGP)),1.12));st.clumps++;}});
  if(lv===2)for(let k=0,m=ri(3,6);k<m;k++){const a=rr(0,TAU),d=T.crownR*rr(.2,1),px=T.x+Math.cos(a)*d,pz=T.z+Math.sin(a)*d;BIO.put('mossmat',[px,BIO.terrainH(px,pz)+.06,pz],qEuler(rr(-.05,.05),rr(0,TAU),rr(-.05,.05)),rr(.5,1.2),bright(vary(base.clone().lerp(C(0xd8b8e8),.35),.02,.05,.05),.95));}
  T.spread=T.crownR;reg(S,T);};

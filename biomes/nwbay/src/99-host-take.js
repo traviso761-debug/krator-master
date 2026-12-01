@@ -6,14 +6,19 @@
 // diagonal from the bay's centre, inland; v across it, toward the NE; heights
 // above the ground). SV looks at a karst stack from a bearing and a range.
 const V=(cu,cv,cy,tu,tv,ty)=>{const c=XZ(cu,cv),t=XZ(tu,tv);return[c[0],terrainH(c[0],c[1])+cy,c[1],t[0],terrainH(t[0],t[1])+ty,t[1]];};
-const SV=(i,az,dist,cy,ty)=>{const S=STACKS[i],cx=S.x+Math.cos(az)*dist,cz=S.z+Math.sin(az)*dist;return[cx,Math.max(cy,groundH(cx,cz)+3),cz,S.x,ty,S.z];};
+/* clear: the eye backs off along its bearing, 10 m at a time (up to 300 m), while it stands in a tree's crown (Stage 8's verify, 2026-12-01:
+   the headland stack's eye stood 80 m up inside a prism gum's crown on the final ground, every axis ray in its leaf cards) */
+const inCrown=(x,y,z)=>NWBAY.TREES.some(t=>t.lv>0&&y>t.y0+t.H*.3&&y<t.y0+t.H+3&&Math.hypot(x-t.x,z-t.z)<(t.spread||t.crownR)+3);
+const SV=(i,az,dist,cy,ty,clear)=>{const S=STACKS[i];let d=dist,cx,cz,y;
+ for(let k=0;k<=30;k++){d=dist+k*10;cx=S.x+Math.cos(az)*d;cz=S.z+Math.sin(az)*d;y=Math.max(cy,groundH(cx,cz)+3);if(!clear||!inCrown(cx,y,cz))break;}
+ return[cx,y,cz,S.x,ty,S.z];};
 const TV=(key,x,z,k)=>{let b=null,bd=1e9;for(const t of NWBAY.TREES){if(t.lv!==2||NWBAY.SPECIES[t.sp].key!==key)continue;const d=Math.hypot(t.x-x,t.z-z);if(d<bd){bd=d;b=t;}}
  if(!b)return V(1000,-250,14,640,-120,40);const R=Math.max(6,(b.spread||b.crownR)*k+b.H*.6),a=h3a(b.seed),cx=b.x+Math.cos(a)*R,cz=b.z+Math.sin(a)*R;return[cx,Math.max(b.y0+b.H*.45+2,terrainH(cx,cz)+2.5),cz,b.x,b.y0+b.H*.5,b.z];};
 const h3a=s=>(s%628)/100;
 const VIEWS={
  'The bay from the shore':V(1000,-250,14,640,-120,40),
  'Sea stacks':SV(0,2.2,330,36,52),
- 'The headland stack':SV(4,-2.6,420,80,70),
+ 'The headland stack':SV(4,-2.6,420,80,70,true),
  'Under the cliff figs':SV(4,-2.3,170,28,118),
  'A sea stack close':SV(2,-.9,150,24,60),
  'The travertine terraces':(function(){const u=1700;return V(u-110,vR(u-110)+44,30,u+220,vR(u+220),6);})(),

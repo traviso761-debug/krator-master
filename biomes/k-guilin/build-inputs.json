@@ -10,13 +10,13 @@
     "biomes/k-guilin/page-packs.json": "e2a52efd581290633809c409ff0be47e17dba0db0a5815e6cdd9bfe0403057eb",
     "biomes/k-guilin/src/00-head.html": "1b9d2a42624e0c737ff0804a027d8a3e2790b2c1442ae2a920457e4552630698",
     "biomes/k-guilin/src/45-host-stage.js": "d7a72fc139895828b27f61493cb0e6dc97b44439b4c2c5246d9acb09d9fdad4d",
-    "biomes/k-guilin/src/46-biome-kguilin-layout.js": "6b98eb48506f4aa2112010d0f2f1b1a405950cd5982766262405c0d0d8c78620",
+    "biomes/k-guilin/src/46-biome-kguilin-layout.js": "c852933907bc0a8255fb65ad8c687c4d480218f30394c7e0e53eca363de324d9",
     "biomes/k-guilin/src/47-host-land.js": "a116803dccabcb9fab9179349759622718039f5b636dbf788bc20408a31725ac",
     "biomes/k-guilin/src/48n0-kguilin-nwbay-open.js": "e1ad5cee487f67623d0f1534844d3122a6a656d7a43b79bf34a9fe0b927ab413",
     "biomes/k-guilin/src/48n9-kguilin-nwbay-close.js": "9843defd0d439b562b08cf873c2fe1bfea9ba7cf63fda0269f8ae3fee0e3a199",
     "biomes/k-guilin/src/50-biome-kguilin-species.js": "92bda8860edd7cfddc0ce7e9dc26ee25de49f7ae2e566853f63d2a9a001df6a6",
     "biomes/k-guilin/src/55-biome-kguilin-trees.js": "5f4a860e5ade98afafdc40b0115d6d49b57b118648a6f17cc6e1d25862c6e644",
-    "biomes/k-guilin/src/57-biome-kguilin-cliffs.js": "9a29592ec2743752d3207fcec9fc0ba49c1e45b99e9a29a28948886138ab0edf",
+    "biomes/k-guilin/src/57-biome-kguilin-cliffs.js": "cb070e90e11444ffce417f1fa0668359eaa6f81b5b4be02d60d20997d78e2af9",
     "biomes/k-guilin/src/60-biome-kguilin-floor.js": "a2510f069363a9dd0ba466e1c8521860783b362d1c47d641784d96ca3bdddb4d",
     "biomes/k-guilin/src/70-biome-kguilin.js": "6ae6ee61eb35b8f964dc3b8a71d10ea7d39c461005424b1ff552adf6e1551c78",
     "biomes/k-guilin/src/88-host-build.js": "46a9e5d0473d13563252c3b4c9e6ddda4aca8e9325617d8f74715d5a4529eb61",
@@ -106,7 +106,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "3ad1035c45bfadfb13f6b5cb3ae8fdeb3da89a52ace5878ca4dc29966c62df37",
+    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -163,8 +163,7 @@
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "5f616e123bceac2c2ed6f99fdedaae24e47ea23e76017dd0eb2519b5bb3e3c65"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "biomes/k-guilin/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -172,12 +171,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/k-guilin/dist/k-guilin.html": "387259da1a962a308152e0aae4bfdaf39caae60538686da4709088673d2e6061",
+    "biomes/k-guilin/dist/k-guilin.html": "601944a57b4c7de68cdb5e38c20e217e71f94ae1a8d7ac54850211cea67ab7e1",
     "biomes/k-guilin/dist/k-guilin.tex.kguilin.js": "8ad6dc81aa12c9397c2867f8404fd516ecbf9a62d8ff30890f4b82a112959776",
     "biomes/k-guilin/dist/k-guilin.tex.nwbay.js": "b27d1366db91a139afc5b7f6401bcee4624fdfee69d43d7e5a13ba0052589aae"
    },
    "outputs_raw": {
-    "biomes/k-guilin/dist/k-guilin.html": "387259da1a962a308152e0aae4bfdaf39caae60538686da4709088673d2e6061",
+    "biomes/k-guilin/dist/k-guilin.html": "601944a57b4c7de68cdb5e38c20e217e71f94ae1a8d7ac54850211cea67ab7e1",
     "biomes/k-guilin/dist/k-guilin.tex.kguilin.js": "8ad6dc81aa12c9397c2867f8404fd516ecbf9a62d8ff30890f4b82a112959776",
     "biomes/k-guilin/dist/k-guilin.tex.nwbay.js": "b27d1366db91a139afc5b7f6401bcee4624fdfee69d43d7e5a13ba0052589aae"
    }

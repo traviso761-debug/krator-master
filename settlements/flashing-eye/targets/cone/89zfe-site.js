@@ -140,6 +140,10 @@ function feSlope(x,z){const e=4;return Math.hypot(terrainH(x+e,z)-terrainH(x-e,z
 function feBioMask(x,z){const B=FE_COARSE;if(x<B.x0+20||x>B.x1-20||z<B.z0+20||z>B.z1-20)return 0;
  const dc=Math.hypot(x-FE_CR[0],z-FE_CR[1]);if(dc<FE.L.crater.r+120)return 0;
  if(z>-150&&z<4&&Math.abs(x)<96)return 0;   /* the bench inside its wall */
+ /* the band's face, from the Lip to its batter's foot, by where it is and not only by its slope (Stage 8's verify, 2026-12-01: on the final
+    scale model the model's surface lies 85-95 m under the bench at the Lip for |v| under ~250 m, and the sign-safe cut only lowers, so
+    the face there is a sheer drop, a ledge about 10 m wide at the model's surface, then the batter: the ledge is flat and took trees) */
+ {const B=FE.L.band,d=z-FLASHING_EYE.lipU(FE.L,x);if(d>-2&&d<B.batter+2&&Math.abs(x)<B.halfLen)return 0;}
  if(feSlope(x,z)>.75)return 0;
  for(const p of FE_PLACE){if(p.kind==='wall')continue;const r=Math.hypot(p.w==null?10:p.w,p.d==null?10:p.d)/2+3;if(Math.abs(x-p.x)<r&&Math.abs(z-p.z)<r&&Math.hypot(x-p.x,z-p.z)<r)return 0;}
  for(const b of FE_PAVED.concat(FE_FIELDS))if(x>=Math.min(b[0][0],b[1][0])-2&&x<=Math.max(b[0][0],b[1][0])+2&&z>=Math.min(b[0][1],b[1][1])-2&&z<=Math.max(b[0][1],b[1][1])+2)return 0;
