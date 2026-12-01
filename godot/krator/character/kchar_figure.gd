@@ -3253,8 +3253,9 @@ func _rigid(ch: Dictionary) -> Transform3D:
 			var o_ang := 0.0
 			if o_ul >= 0 and o_kn >= 0:
 				o_ang = acos(clampf(d0.dot((_gp(o_kn).origin - _gp(o_ul).origin).normalized()), -1.0, 1.0))
-			var w_e := smoothstep(deg_to_rad(LEG_FOLLOW_A0), deg_to_rad(LEG_FOLLOW_A1), ang) * (1.0 - smoothstep(deg_to_rad(50.0), deg_to_rad(75.0), o_ang)) * smoothstep(0.35, 0.55, hip_r)
-			if w_e <= 0.0:
+			var w_one := (1.0 - smoothstep(deg_to_rad(50.0), deg_to_rad(75.0), o_ang)) * smoothstep(0.35, 0.55, hip_r)
+			var w_e := smoothstep(deg_to_rad(LEG_FOLLOW_A0), deg_to_rad(LEG_FOLLOW_A1), ang) * w_one
+			if w_one <= 0.0 or ang < deg_to_rad(4.0):
 				continue
 			var sw_h := Vector3(d1.x - d0.x, 0.0, d1.z - d0.z)
 			if sw_h.length_squared() < 1e-6:
@@ -3294,7 +3295,10 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				var front := o_r.dot(sw_h)
 				# (the cloth at the leg's sides too, and a little behind them: it wraps over from there; only what hung
 				# behind the leg stays under it)
-				var w_top := w_e * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.16 / size, -0.06 / size, front)
+				# No ramp by the leg's angle: the cloth is lifted as far as the leg's top has come up under where it hangs,
+				# from nothing as the knee first reaches it (an angle's ramp left the knee through the robe's front in a
+				# kick's first instants, and the cloth crumpled between hanging and lying on the leg)
+				var w_top := w_one * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.16 / size, -0.06 / size, front)
 				if w_top > 0.001:
 					var on_shin := drop > th_len
 					var ax_l: Vector3 = sh_dir if on_shin else d1
@@ -3316,6 +3320,9 @@ func _rigid(ch: Dictionary) -> Transform3D:
 						on_leg = q_l + (n_up * cos(phi) + n_side * sin(phi)) * r_l
 					else:
 						on_leg = q_l + n_side * (signf(phi) * r_l) + Vector3.DOWN * (absf(lat_o) - r_l * PI * 0.5)
+					# how far the leg's top stands over the hanging point, measured up from the leg
+					var over := (on_leg - (tw_rig[k] as Vector3)).dot(n_up)
+					w_top *= smoothstep(0.0, 0.05 / size, over) * smoothstep(0.02, 0.14, 1.0 + ax_l.y)
 					tw[k] = (tw[k] as Vector3).lerp(on_leg, w_top)
 					followed = true
 		if followed:
