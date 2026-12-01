@@ -276,6 +276,7 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	_build_overlays()
 
 	var at := _start(use_cmdline_at)
+	var pend_at_s := str(KratorGalleryNav.pending_entry.get("at", "")).strip_edges() if use_cmdline_at else ""
 	if use_cmdline_at and _cli_cam != "":
 		var cp := _cli_cam.split(",", false)
 		if cp.size() >= 3:
@@ -285,7 +286,7 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 		if wp0.size() >= 2:
 			at = Vector2(float(wp0[0]), float(wp0[1]))
 	W.start_at(at.x, at.y)
-	if not (use_cmdline_at and (_has_cli_at or _cli_cam != "" or _cli_walk_at != "")) and str(W.stream.index.get("region", "")) == "oidong-highrift":
+	if not (use_cmdline_at and (_has_cli_at or _cli_cam != "" or _cli_walk_at != "" or (pend_at_s != "" and pend_at_s != "sq80bzd7ep"))) and str(W.stream.index.get("region", "")) == "oidong-highrift":
 		W._yaw = deg_to_rad(173.3)
 		W._pitch = deg_to_rad(5.8)
 		W._follow(true)
@@ -471,32 +472,46 @@ func _on_stream_rebased(_delta: Vector3) -> void:
 		)
 
 
+func _resolve_at_token(v: String) -> Variant:
+	var I: Dictionary = W.stream.index
+	if v == "strongbow":
+		var p := W.stream.place("sfgtxw10kr")
+		if p.get("arcology") is Dictionary:
+			var at: Array = p["arcology"]["at"]
+			return Vector2(float(at[0]) + 120.0, float(at[2]))
+		if p.has("pin"):
+			return Vector2(float(p["pin"][0]), float(p["pin"][1]))
+	var by_place := W.stream.place(v)
+	if not by_place.is_empty() and by_place.has("pin"):
+		if v == "sq80bzd7ep" and str(I.get("region", "")) == "oidong-highrift":
+			return Vector2(-154000.2, -26337.9)
+		return Vector2(float(by_place["pin"][0]), float(by_place["pin"][1]))
+	for pl in I.get("places", []):
+		if str(pl.get("name", "")).to_lower().find(v.to_lower()) >= 0 and pl.has("pin"):
+			return Vector2(float(pl["pin"][0]), float(pl["pin"][1]))
+	if W.stream.stream_villages != null:
+		var fv: Dictionary = W.stream.stream_villages.find_village(v)
+		if not fv.is_empty():
+			return Vector2(float(fv["x"]), float(fv["z"]))
+	var xz := v.split(",")
+	if xz.size() == 2:
+		return Vector2(float(xz[0]), float(xz[1]))
+	return null
+
+
 func _start(use_cmdline_at := true) -> Vector2:
 	var I: Dictionary = W.stream.index
 	if use_cmdline_at:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--at="):
-				var v := a.trim_prefix("--at=")
-				if v == "strongbow":
-					var p := W.stream.place("sfgtxw10kr")
-					if p.get("arcology") is Dictionary:
-						var at: Array = p["arcology"]["at"]
-						return Vector2(float(at[0]) + 120.0, float(at[2]))
-					if p.has("pin"):
-						return Vector2(p["pin"][0], p["pin"][1])
-				var by_place := W.stream.place(v)
-				if not by_place.is_empty() and by_place.has("pin"):
-					return Vector2(float(by_place["pin"][0]), float(by_place["pin"][1]))
-				for pl in I.get("places", []):
-					if str(pl.get("name", "")).to_lower().find(v.to_lower()) >= 0 and pl.has("pin"):
-						return Vector2(float(pl["pin"][0]), float(pl["pin"][1]))
-				if W.stream.stream_villages != null:
-					var fv: Dictionary = W.stream.stream_villages.find_village(v)
-					if not fv.is_empty():
-						return Vector2(float(fv["x"]), float(fv["z"]))
-				var xz := v.split(",")
-				if xz.size() == 2:
-					return Vector2(float(xz[0]), float(xz[1]))
+				var resolved_cli: Variant = _resolve_at_token(a.trim_prefix("--at=").strip_edges())
+				if resolved_cli is Vector2:
+					return resolved_cli as Vector2
+		var pend_at := str(KratorGalleryNav.pending_entry.get("at", "")).strip_edges()
+		if pend_at != "":
+			var resolved_pend: Variant = _resolve_at_token(pend_at)
+			if resolved_pend is Vector2:
+				return resolved_pend as Vector2
 	if str(I.get("region", "")) == "oidong-highrift":
 		return Vector2(-154000.2, -26337.9)
 	var r := _road(Vector2.ZERO)

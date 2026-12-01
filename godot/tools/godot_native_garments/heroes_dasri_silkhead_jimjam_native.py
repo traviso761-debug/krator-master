@@ -580,12 +580,37 @@ def build_yuri_for_sex(s: str) -> List[Dict[str, Any]]:
     ))
 
     # --- BACK: Saffron-Mustard Green-Ring-Patterned Silkhead Captain's Cloak ---
+    # Pass `None` to `dorsal_cloth_cape` and disable runtime cloth chain (`cp.cloth = None`) with monotonic dorsal clearance
+    # over `cui`, `shawl`, `belt`, and `tr` so the cloak hangs smoothly without bunching or piling up in back!
+    from scipy.spatial import cKDTree
+    cape_pts = lib.dorsal_cloth_cape(f"yur_{s}_yuri_cloak", None, p_cloak, z_hem=core.ANKLE + 0.14)
+    cp_y = cape_pts[0]
+    Rc_y, Cc_y = cp_y.P.shape[:2]
+    cp_y.cloth = None
+    t_dense_y = lib.dense_surface_pts([cui, shawl, baldric, belt, *tr_l, *skirts])
+    if t_dense_y is not None and len(t_dense_y):
+        tb_back_y = t_dense_y[(t_dense_y[:, 1] > 0.020) & (t_dense_y[:, 1] < 0.25) & (np.abs(t_dense_y[:, 0]) <= 0.23)]
+        if len(tb_back_y):
+            tb_tree_y = cKDTree(tb_back_y[:, [0, 2]])
+            for ri_y in range(1, Rc_y):
+                w_ramp_y = min(1.0, ri_y / 2.0)
+                for cj_y in range(Cc_y):
+                    px_c, py_c, pz_c = float(cp_y.P[ri_y, cj_y, 0]), float(cp_y.P[ri_y, cj_y, 1]), float(cp_y.P[ri_y, cj_y, 2])
+                    if pz_c <= core.SHOULDER - 0.020:
+                        d_n, i_n = tb_tree_y.query([px_c, pz_c], k=min(24, len(tb_back_y)))
+                        near_m = np.atleast_1d(i_n)[np.atleast_1d(d_n) <= 0.042]
+                        if len(near_m):
+                            y_req = min(float(tb_back_y[near_m, 1].max()) + 0.018, 0.255)
+                            if py_c < y_req:
+                                cp_y.P[ri_y, cj_y, 1] = py_c * (1.0 - w_ramp_y) + y_req * w_ramp_y
+            for ri_y in range(1, Rc_y):
+                cp_y.P[ri_y, :, 1] = np.minimum(np.maximum(cp_y.P[ri_y, :, 1], cp_y.P[ri_y - 1, :, 1] + 0.0008), 0.275)
     items.append(_c(
         cid,
         f"yur_{s}_yuri_cloak",
         "Saffron Green-Ringed Silkhead Caravan-Captain Cloak",
         "back",
-        lib.dorsal_cloth_cape(f"yur_{s}_yuri_cloak", torso_ent, p_cloak, z_hem=core.ANKLE + 0.08),
+        cape_pts,
     ))
     return items
 

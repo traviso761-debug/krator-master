@@ -2462,7 +2462,7 @@ func _hang(dt: float) -> void:
 
 # twin of tassels: articulated 2-segment weapon tassels (`Tassel_0` -> `Tassel_0_tip`) swing under gravity and weapon motion
 func _tassels(dt: float) -> void:
-	if _tassel_map.is_empty():
+	if _tassel_map.is_empty() or not is_inside_tree():
 		return
 	var u: float = global_transform.basis.x.length() * size
 	for side in _tassel_map:

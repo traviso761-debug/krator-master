@@ -929,16 +929,21 @@ def _build_kula_kabuto_helm(
         az_vals = np.linspace(-0.42 * math.pi, 0.42 * math.pi, C_v)
         for ri in range(R_v):
             v_f = ri / float(R_v - 1)
-            f_cur = 0.48 * (1.0 - v_f) + (-0.06) * v_f
+            f_cur = 0.355 * (1.0 - v_f) + (-0.06) * v_f
             c_ax = a + up * (f_cur * h_span)
             for cj, az in enumerate(az_vals):
+                eye_dip = -0.026 * (1.0 - v_f) * (
+                    math.exp(-(((az - 0.18 * math.pi) / 0.11) ** 2))
+                    + math.exp(-(((az + 0.18 * math.pi) / 0.11) ** 2))
+                )
+                c_row = c_ax + up * (eye_dip * h_span)
                 d_r = math.cos(az) * fwd + math.sin(az) * rgt
-                t_in = first_hit(c_ax + d_r * 0.30, -d_r, maxd=0.30, bvh=core.BVH)
+                t_in = first_hit(c_row + d_r * 0.30, -d_r, maxd=0.30, bvh=core.BVH)
                 h_hit = (0.30 - float(t_in)) if t_in is not None else None
                 r_skin = float(h_hit) if (h_hit is not None and 0.035 < h_hit < 0.195) else 0.112
-                nose_ridge = 0.011 * math.exp(-(((v_f - 0.24) / 0.20) ** 2)) * (math.cos(az) ** 4.5)
+                nose_ridge = 0.011 * math.exp(-(((v_f - 0.20) / 0.20) ** 2)) * (math.cos(az) ** 4.5)
                 jaw_bevel = 0.005 * math.sin(v_f * math.pi)
-                Q_mp[ri, cj] = c_ax + d_r * (r_skin + 0.019 + nose_ridge + jaw_bevel)
+                Q_mp[ri, cj] = c_row + d_r * (r_skin + 0.019 + nose_ridge + jaw_bevel)
         mempo_pt = plate_forge.solidify_plate_grid(
             f"{gid}_mempo", Q_mp, mp_use, ref_origin=hc, thick=0.0040, rim_lip=0.0016, rigid_joint="Head"
         )

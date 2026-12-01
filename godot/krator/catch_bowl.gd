@@ -206,10 +206,44 @@ func _ready() -> void:
 			_apply_batch_item(_shot_batch[0])
 
 	_build_ui()
+	_apply_pending_gallery_bookmark()
 	_update_sky_clock(0.0)
 	print("catch-bowl: %d x %d samples at %.0f m (%s km), heights %.0f..%.0f m, %d sites, %d weather kinds, %d routes"
 		% [_nx, _nz, _m, str(meta.get("km", [])), _lo, _hi, (meta.get("sites", []) as Array).size(),
 		   (meta.get("weather", []) as Array).size(), (meta.get("routes", []) as Array).size()])
+
+
+func _apply_pending_gallery_bookmark() -> void:
+	var pend: Dictionary = KratorGalleryNav.pending_entry
+	if pend.is_empty():
+		return
+	var want_site_id := String(pend.get("site_id", "")).strip_edges()
+	var want_site_nm := String(pend.get("site_name", "")).strip_edges()
+	if want_site_id == "" and want_site_nm == "":
+		return
+	var off: Array = meta.get("origin_offset_m", [0, 0])
+	for s_v in (meta.get("sites", []) as Array):
+		if not (s_v is Dictionary) or bool((s_v as Dictionary).get("ancient_ruin", false)):
+			continue
+		var s: Dictionary = s_v
+		if (want_site_id != "" and String(s.get("id", "")) == want_site_id) or (want_site_nm != "" and String(s.get("name", "")) == want_site_nm):
+			var wx := float(s["x"]) - float(off[0])
+			var wz := float(s["z"]) - float(off[1])
+			var wy := height_at(wx, wz)
+			var tgt := Vector3(wx, wy + 15.0, wz)
+			var eye := _clear_sight_eye(Vector3(wx + 2200.0, wy + 1650.0, wz + 4200.0), tgt, 120.0)
+			if bool(pend.get("walk", false)):
+				_set_walk_mode(true, Vector2(wx, wz))
+			else:
+				_go_to_poi({"eye": eye, "target": tgt, "walk": false})
+			if ui != null and ui.poi_opt != null:
+				var sname := String(s.get("name", ""))
+				for pi in range(ui.pois.size()):
+					var plbl := String((ui.pois[pi] as Dictionary).get("label", ""))
+					if plbl.begins_with("[Settlement] " + sname):
+						ui.poi_opt.select(pi)
+						break
+			return
 
 
 func _arg(k: String, d: String) -> String:

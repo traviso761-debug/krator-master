@@ -14,11 +14,12 @@ const KratorCharTabWardrobe := preload("res://krator/character_lab/tab_wardrobe.
 const TRADE_PARCEL_IDS := [
 	"tea_chest", "spiced_arrack_keg", "kalamkari_cloth_bolt", "crown_flint_lens_case",
 	"bronze_ingot_stack", "north_rim_amber_strongbox", "precision_gearbox", "guild_tool_chest",
-	"qiviut_fleece_bale", "rice_sack", "flour_sack", "salt_block", "birch_tar_cask",
+	"qiviut_fleece_bale", "rice_sack", "flour_sack", "salt_block", "matted_salt_bale", "birch_tar_cask",
 	"charcoal_bundle", "palm_paper_ream", "ivanchai_brick_bundle", "goldroot_bundle",
 	"snowpotato_basket", "frostoat_sheaf", "placer_gold_pouch", "rupee_purse", "talent_coffer",
 	"ancient_salvage_crate", "cotton_bale",
 ]
+const COMMENT_TARGET_MODES := ["parcel", "container", "station", "edible", "caravan"]
 
 var host: Node3D = null
 var stage_root: Node3D = null
@@ -48,6 +49,10 @@ var current_station_id: String = "theodiga_great_prayer_wheel"
 var current_packaging_cult: String = "xanadu"
 var current_parcel_id: String = "tea_chest"
 var current_container_kind: String = "slatted_crate"
+var current_edible_id: String = ""
+var current_caravan_id: String = "(None)"
+var current_comment_mode: String = "parcel"
+var comments_map: Dictionary = {}
 var show_station_mode: bool = true
 var contents_visible: bool = true
 
@@ -71,6 +76,11 @@ var _container_opt: OptionButton
 var _contents_chk: CheckButton
 var _caravan_opt: OptionButton
 var _socket_info_lbl: Label
+var _comment_mode_opt: OptionButton
+var _comment_target_lbl: Label
+var _comment_badge_lbl: Label
+var _comment_edit: TextEdit
+var _comment_copy_btn: Button
 var _status_lbl: Label
 
 
@@ -81,9 +91,12 @@ func setup(p_host: Node3D, p_stage_root: Node3D, p_ui_parent: Control, p_peoples
 	peoples_by_id = StudioData.build_peoples_by_id(peoples)
 	props_list = p_props
 	activities_doc = StudioData.read_json_dict("activities.json")
+	comments_map = StudioData.load_comments_map()
 	catalog = KratorItemCatalog.shared()
 	_index_data()
 	_build_ui(p_ui_parent)
+	_refresh_trade_dropdown_badges()
+	_sync_trade_comment_panel()
 
 
 func set_active(active: bool) -> void:
@@ -314,7 +327,9 @@ func _build_right_ui(rv: VBoxContainer) -> void:
 	_parcel_opt.item_selected.connect(func(idx: int):
 		if idx >= 0 and idx < TRADE_PARCEL_IDS.size():
 			current_parcel_id = TRADE_PARCEL_IDS[idx]
+			current_comment_mode = "parcel"
 			_rebuild_cargo_display()
+			_sync_trade_comment_panel()
 	)
 
 	_container_opt = KratorCharTabWardrobe._labeled_opt(rv, "Bulk:")
@@ -327,7 +342,9 @@ func _build_right_ui(rv: VBoxContainer) -> void:
 	_container_opt.item_selected.connect(func(idx: int):
 		if idx >= 0 and idx < container_kinds.size():
 			current_container_kind = container_kinds[idx]
+			current_comment_mode = "container"
 			_rebuild_cargo_display()
+			_sync_trade_comment_panel()
 	)
 
 	_contents_chk = CheckButton.new()
@@ -347,12 +364,70 @@ func _build_right_ui(rv: VBoxContainer) -> void:
 		_caravan_opt.add_item(cpid)
 	_caravan_opt.item_selected.connect(func(idx: int):
 		if idx >= 0 and idx < caravan_preset_ids.size():
-			_spawn_caravan_preview(caravan_preset_ids[idx])
+			current_caravan_id = caravan_preset_ids[idx]
+			if current_caravan_id != "(None)":
+				current_comment_mode = "caravan"
+			_spawn_caravan_preview(current_caravan_id)
+			_sync_trade_comment_panel()
 	)
 
 	_socket_info_lbl = KratorHostUI._tag_lbl("Sockets attached: —")
 	_socket_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rv.add_child(_socket_info_lbl)
+
+	# Direct-to-Disk Review Comments for Trade Pieces, Containers, Stations & Convoys
+	KratorCharTabWardrobe._sec_hdr(rv, "DIRECT-TO-DISK TRADE PIECE COMMENTS")
+	_comment_mode_opt = KratorCharTabWardrobe._labeled_opt(rv, "Piece:")
+	var mode_labels := {
+		"parcel": "Trade Parcel (Cargo)",
+		"container": "Bulk Storage Container",
+		"station": "Animated Hero Station",
+		"edible": "Edible Food / Drink Prop",
+		"caravan": "Caravan Convoy Rig",
+	}
+	for cm: String in COMMENT_TARGET_MODES:
+		_comment_mode_opt.add_item(str(mode_labels.get(cm, cm.capitalize())))
+	_comment_mode_opt.item_selected.connect(func(idx: int):
+		if idx >= 0 and idx < COMMENT_TARGET_MODES.size():
+			current_comment_mode = COMMENT_TARGET_MODES[idx]
+			_sync_trade_comment_panel()
+	)
+
+	var tch_row := HBoxContainer.new()
+	rv.add_child(tch_row)
+	_comment_target_lbl = KratorHostUI._tag_lbl("Target: —")
+	_comment_target_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_comment_target_lbl.clip_text = true
+	tch_row.add_child(_comment_target_lbl)
+	_comment_badge_lbl = KratorHostUI._tag_lbl("No comment")
+	tch_row.add_child(_comment_badge_lbl)
+
+	_comment_edit = TextEdit.new()
+	_comment_edit.placeholder_text = "Write review note on selected trade piece (saves directly to godot/data/characters/comments.json)..."
+	_comment_edit.custom_minimum_size = Vector2(0, 56)
+	_comment_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_comment_edit.add_theme_font_size_override("font_size", 11)
+	rv.add_child(_comment_edit)
+
+	var tcb_row := HBoxContainer.new()
+	tcb_row.add_theme_constant_override("separation", 4)
+	rv.add_child(tcb_row)
+	var save_tc_btn := KratorHostUI._make_btn("Save Comment", "Write trade piece review note to res://data/characters/comments.json + JSONL history")
+	save_tc_btn.add_theme_color_override("font_color", Color(0.58, 0.96, 0.68))
+	save_tc_btn.pressed.connect(func(): save_current_trade_comment(_comment_edit.text))
+	tcb_row.add_child(save_tc_btn)
+
+	var clr_tc_btn := KratorHostUI._make_btn("Clear", "Clear review comment on active trade piece")
+	clr_tc_btn.pressed.connect(clear_current_trade_comment)
+	tcb_row.add_child(clr_tc_btn)
+
+	_comment_copy_btn = KratorHostUI._make_btn("Copy JSON", "Copy all comments JSON to clipboard")
+	_comment_copy_btn.pressed.connect(func():
+		comments_map = StudioData.load_comments_map()
+		DisplayServer.clipboard_set(JSON.stringify({"comments": comments_map}, "  "))
+		_set_status("Copied %d comments JSON to clipboard." % comments_map.size())
+	)
+	tcb_row.add_child(_comment_copy_btn)
 
 	_status_lbl = KratorHostUI._tag_lbl("Ready · Live Socket_Emblem / Seal / Flourish branding across 12 cultures.")
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -445,6 +520,9 @@ func play_citizen_activity(act_id: String) -> void:
 
 
 func equip_edible_prop(prop_id: String) -> void:
+	current_edible_id = prop_id
+	current_comment_mode = "edible"
+	_sync_trade_comment_panel()
 	if operator_fig == null:
 		return
 	var p_spec: Dictionary = KratorItemCatalog.get_char_prop_spec(prop_id)
@@ -463,6 +541,7 @@ func equip_edible_prop(prop_id: String) -> void:
 
 func select_hero_station(sid: String) -> void:
 	current_station_id = sid
+	current_comment_mode = "station"
 	show_station_mode = true
 	if _station_chk != null:
 		_station_chk.set_pressed_no_signal(true)
@@ -478,6 +557,7 @@ func select_hero_station(sid: String) -> void:
 			_op_cult_opt.select(ci)
 	_spawn_or_update_station()
 	_dress_operator()
+	_sync_trade_comment_panel()
 
 
 func _spawn_or_update_station() -> void:
@@ -608,6 +688,125 @@ func _frame_trade_camera() -> void:
 		var dist_use: float = maxf(5.15, st_h * 1.55 + 1.75)
 		var y_use: float = clampf(st_h * 0.44, 0.96, 1.80)
 		host.call("set_studio_camera", Vector3(0.22, y_use, -0.05), dist_use, 0.20, -0.14)
+
+
+func active_trade_comment_info() -> Dictionary:
+	match current_comment_mode:
+		"container":
+			var cspec: Dictionary = KratorItemCatalog.BASE_CONTAINER_SPECS.get(current_container_kind, {}) as Dictionary
+			return {
+				"key": "trade_container:" + current_container_kind,
+				"label": "%s (%s) · Bulk Container [%s]" % [str(cspec.get("label", current_container_kind)), current_container_kind, current_packaging_cult],
+				"tradeKind": "container",
+				"tradeId": current_container_kind,
+				"packagingCulture": current_packaging_cult,
+			}
+		"station":
+			var sspec: Dictionary = KratorHeroStationRig.STATION_SPECS.get(current_station_id, {}) as Dictionary
+			return {
+				"key": "trade_station:" + current_station_id,
+				"label": "%s (%s) · Hero Station" % [str(sspec.get("title", current_station_id)), str(sspec.get("culture", ""))],
+				"tradeKind": "station",
+				"tradeId": current_station_id,
+				"packagingCulture": str(sspec.get("culture", current_operator_cult)),
+			}
+		"edible":
+			var eid: String = current_edible_id if current_edible_id != "" else (edible_prop_ids[0] if not edible_prop_ids.is_empty() else "none")
+			return {
+				"key": "trade_edible:" + eid,
+				"label": "%s · Edible Prop" % eid,
+				"tradeKind": "edible",
+				"tradeId": eid,
+				"packagingCulture": current_operator_cult,
+			}
+		"caravan":
+			var cvid: String = current_caravan_id if current_caravan_id != "(None)" and current_caravan_id != "" else "none"
+			return {
+				"key": "trade_caravan:" + cvid,
+				"label": "%s · Caravan Convoy" % cvid,
+				"tradeKind": "caravan",
+				"tradeId": cvid,
+				"packagingCulture": current_packaging_cult,
+			}
+		_:
+			return {
+				"key": "trade_parcel:" + current_parcel_id,
+				"label": "%s · Trade Parcel [%s]" % [current_parcel_id.replace("_", " ").capitalize(), current_packaging_cult],
+				"tradeKind": "parcel",
+				"tradeId": current_parcel_id,
+				"packagingCulture": current_packaging_cult,
+			}
+
+
+func _has_saved_comment(ckey: String) -> bool:
+	if not comments_map.has(ckey) or not (comments_map[ckey] is Dictionary):
+		return false
+	return str((comments_map[ckey] as Dictionary).get("text", "")).strip_edges() != ""
+
+
+func _refresh_trade_dropdown_badges() -> void:
+	if _parcel_opt != null:
+		for i: int in range(mini(_parcel_opt.item_count, TRADE_PARCEL_IDS.size())):
+			var pid: String = TRADE_PARCEL_IDS[i]
+			var pfx: String = "💬 " if _has_saved_comment("trade_parcel:" + pid) else ""
+			_parcel_opt.set_item_text(i, pfx + pid.replace("_", " ").capitalize())
+	if _container_opt != null:
+		for j: int in range(mini(_container_opt.item_count, container_kinds.size())):
+			var ck: String = container_kinds[j]
+			var cspec: Dictionary = KratorItemCatalog.BASE_CONTAINER_SPECS[ck] as Dictionary
+			var pfx2: String = "💬 " if _has_saved_comment("trade_container:" + ck) else ""
+			_container_opt.set_item_text(j, pfx2 + str(cspec.get("label", ck)))
+	if _station_opt != null:
+		for k: int in range(mini(_station_opt.item_count, station_ids.size())):
+			var sid: String = station_ids[k]
+			var sp: Dictionary = KratorHeroStationRig.STATION_SPECS[sid] as Dictionary
+			var pfx3: String = "💬 " if _has_saved_comment("trade_station:" + sid) else ""
+			_station_opt.set_item_text(k, "%s[%s] %s" % [pfx3, str(sp.get("culture", "")), str(sp.get("title", sid))])
+
+
+func _sync_trade_comment_panel() -> void:
+	if _comment_target_lbl == null or _comment_edit == null:
+		return
+	comments_map = StudioData.load_comments_map()
+	var m_idx: int = COMMENT_TARGET_MODES.find(current_comment_mode)
+	if m_idx >= 0 and _comment_mode_opt != null and _comment_mode_opt.selected != m_idx:
+		_comment_mode_opt.select(m_idx)
+	var info: Dictionary = active_trade_comment_info()
+	var ckey: String = str(info["key"])
+	var entry: Dictionary = comments_map.get(ckey, {}) as Dictionary if comments_map.get(ckey) is Dictionary else {}
+	_comment_target_lbl.text = "Target: " + str(info["label"])
+	var txt: String = str(entry.get("text", ""))
+	_comment_edit.text = txt
+	_comment_badge_lbl.text = "💬 Saved" if txt.strip_edges() != "" else "No comment"
+	_comment_badge_lbl.add_theme_color_override("font_color", Color(0.56, 0.96, 0.68) if txt.strip_edges() != "" else Color(0.72, 0.68, 0.58))
+	if _comment_copy_btn != null:
+		_comment_copy_btn.text = "Copy JSON (%d)" % comments_map.size()
+
+
+func save_current_trade_comment(text_val: String) -> int:
+	var info: Dictionary = active_trade_comment_info()
+	var ckey: String = str(info["key"])
+	var entry: Dictionary = {
+		"key": ckey,
+		"label": str(info["label"]),
+		"text": text_val.strip_edges(),
+		"tradeKind": str(info["tradeKind"]),
+		"tradeId": str(info["tradeId"]),
+		"packagingCulture": str(info["packagingCulture"]),
+		"updated": StudioData.iso_now(),
+	}
+	var err: int = StudioData.save_comment_entry(ckey, entry)
+	comments_map = StudioData.load_comments_map()
+	_refresh_trade_dropdown_badges()
+	_sync_trade_comment_panel()
+	_set_status("Saved trade comment [%s] -> data/characters/comments.json (%d total)." % [ckey, comments_map.size()] if err == OK else ("Save error: %d" % err))
+	return err
+
+
+func clear_current_trade_comment() -> int:
+	if _comment_edit != null:
+		_comment_edit.text = ""
+	return save_current_trade_comment("")
 
 
 func _set_status(msg: String) -> void:

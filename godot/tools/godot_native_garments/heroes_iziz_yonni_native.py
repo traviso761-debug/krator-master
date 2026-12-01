@@ -516,18 +516,48 @@ def build_rigo_for_sex(s: str) -> List[Dict[str, Any]]:
         side_vec=left * 0.75 - bk * 0.45,
         rigid_joint="Head",
     ))
-    # Cerulean-teal lower-face kerchief scarf (below eyes so sharpshooter gaze & long braid stay open!)
-    scarf_ring = head_rings(f"izr_{s}_face_scarf", -0.10, 0.34, 0.024, p_teal, n=34, rows=6)
-    h_parts.append(scarf_ring)
+    # Keep morion crisp & open without deformed conformed chin-rings (`no_conform=True` on all head parts)
+    for hp in h_parts:
+        hp.no_conform = True
 
-    items.append(_c(cid, f"izr_{s}_rigo_morion", "Red-Plumed Steel Kettle-Morion & Cerulean Musketeer Scarf", "head", h_parts, covers_hair=False, covers_face=False))
+    items.append(_c(cid, f"izr_{s}_rigo_morion", "Red-Plumed Steel Kettle-Morion", "head", h_parts, covers_hair=False, covers_face=False))
 
     # --- TORSO: Studded Olive-Brown Brigandine Cuirass + White Billowing Shirt Sleeves + Powder Bandolier & Cartridge Belt ---
     cui, fn_cui = pf.forged_cuirass(f"izr_{s}_brigandine", p_brig, trim_paint=p_gold, style="lorica", ease=0.023)
     slvs = lib.tapered_sleeves(f"izr_{s}_white_slv", p_white, end="wrist", ease=0.025, ease_end=0.0078)
     lib.pre_expand_trunk_for_sleeves(cui, slvs)
 
-    neck_kerchief = lib.proud_collar_shawl(f"izr_{s}_neck_kerchief", 0.098, p_teal, [cui], drop=0.078, clearance=0.010)
+    # Smooth sculpted toroidal cerulean silk neck-kerchief (`no_conform=True`, generous clearance outside neck & cuirass rim)
+    R_nk, C_nk = 7, 40
+    Q_nk = np.zeros((R_nk, C_nk, 3), dtype=np.float64)
+    angs_nk = np.linspace(0.0, 2.0 * math.pi, C_nk, endpoint=False)
+    z_nk_top = core.TOP - 0.026
+    z_nk_bot = core.SHOULDER - 0.018
+    cui_pts = cui.P.reshape(-1, 3)
+    for ri_n in range(R_nk):
+        vf_n = ri_n / float(R_nk - 1)
+        pz_n = z_nk_top + (z_nk_bot - z_nk_top) * vf_n
+        c_sp_n = spine_at(min(pz_n, core.TOP - 0.014))
+        roll_r = 0.009 * math.sin(vf_n * math.pi)
+        for cj_n, an_n in enumerate(angs_nk):
+            # Angled V-drape in front (`-Y` is chest front in MPFB coords!)
+            front_w = max(0.0, -math.sin(an_n))
+            pz_ang = pz_n - 0.032 * (vf_n ** 1.2) * (front_w ** 1.6)
+            c_use = spine_at(min(pz_ang, core.TOP - 0.014))
+            ux_n, uy_n = math.cos(an_n), math.sin(an_n)
+            h_sk_n = core.first_hit(c_use, np.array([ux_n, uy_n, 0.0]), bvh=core.BVH_T) or 0.068
+            r_need = float(h_sk_n) + 0.016 + roll_r + 0.018 * vf_n
+            near_c = cui_pts[np.abs(cui_pts[:, 2] - pz_ang) <= 0.022]
+            if len(near_c):
+                dv_c = near_c[:, :2] - c_use[:2][None, :]
+                proj_c = dv_c[:, 0] * ux_n + dv_c[:, 1] * uy_n
+                lat_c = np.abs(-dv_c[:, 0] * uy_n + dv_c[:, 1] * ux_n)
+                hit_c = proj_c[lat_c <= 0.025]
+                if len(hit_c):
+                    r_need = max(r_need, float(hit_c.max()) + 0.008 + 0.5 * roll_r)
+            Q_nk[ri_n, cj_n] = [c_use[0] + ux_n * r_need, c_use[1] + uy_n * r_need, pz_ang]
+    neck_kerchief = Part(f"izr_{s}_neck_kerchief", Q_nk, True, ["body"] * R_nk, p_teal, role="band")
+    neck_kerchief.no_conform = True
     pauldrons = pf.forged_pauldrons(f"izr_{s}_brig_pads", p_brig, trim_paint=p_gold, lames=2, haute_piece=False, ease=0.026)
     bandolier = lib.proud_sash_baldric(f"izr_{s}_powder_bandolier", p_boot, [cui], width=0.050)
     belt = lib.proud_waist_belt(f"izr_{s}_cartridge_belt", core.WAIST - 0.024, core.WAIST + 0.032, p_boot, [cui, bandolier])
@@ -1036,7 +1066,7 @@ def main() -> None:
             "people_id": "yonni",
             "tier_id": "pc_yonni_twinless_maiden",
             "share": 0.0,
-            "label": "Bereaved Dyad Warrior Maiden · Twinless Spear-Sister (PC)",
+            "label": "Zeni · Twinless Spear-Sister (PC)",
             "male": yonni_maiden_outfit("m"),
             "female": yonni_maiden_outfit("f"),
         },

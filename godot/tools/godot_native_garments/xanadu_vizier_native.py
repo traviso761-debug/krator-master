@@ -1761,32 +1761,33 @@ def build_vizier_serpent_staff_glb() -> Dict[str, Any]:
     ring_path = [[0.0, 0.185 + 0.024 * math.sin(a), -0.022 - 0.024 * math.cos(a)] for a in np.linspace(0.0, 2.0 * math.pi, 17)]
     mesh.add_tube_path(ring_path, 0.0030, UV_SHAFT_GOLD, n_sides=8, cap_ends=False)
 
-    # Sinuous Double-S-Coiled Golden Serpent (`Ref #1` graceful wide S-loops & slender regal neck!)
+    # Bold 3D Helical/Double-S Royal Cobra rising proudly above the lotus capital (`X = ±0.052 m`, `Z = ±0.048 m`)
     snake_ctrl = np.array([
-        [0.000,  0.240,  0.000],
-        [0.004,  0.285, -0.056],
-        [0.006,  0.342, -0.096],
-        [0.003,  0.395, -0.050],
-        [-0.004, 0.430,  0.042],
-        [-0.007, 0.468,  0.102],
-        [-0.004, 0.518,  0.106],
-        [0.003,  0.568,  0.044],
-        [0.006,  0.625, -0.022],
-        [0.003,  0.680, -0.008],
-        [0.000,  0.708,  0.042],
-        [0.000,  0.700,  0.092],
+        [ 0.000, 0.242,  0.000],
+        [ 0.036, 0.278, -0.038],
+        [ 0.052, 0.326,  0.006],
+        [ 0.018, 0.372,  0.046],
+        [-0.040, 0.418,  0.022],
+        [-0.052, 0.462, -0.034],
+        [-0.016, 0.506, -0.042],
+        [ 0.016, 0.556, -0.016],
+        [ 0.008, 0.614,  0.004],
+        [ 0.000, 0.672,  0.016],
+        [ 0.000, 0.716,  0.036],
+        [ 0.000, 0.730,  0.068],
     ], dtype=np.float64)
 
-    n_sp = 44
+    n_sp = 52
     t_s = np.linspace(0.0, 1.0, n_sp)
     sp_snake = CubicSpline(np.linspace(0.0, 1.0, len(snake_ctrl)), snake_ctrl, bc_type="natural")(t_s)
-    r_snake = 0.0185 - 0.0048 * (t_s ** 1.15) + 0.0022 * np.exp(-(((t_s - 0.88) / 0.10) ** 2))
-    mesh.add_tube_path(sp_snake, r_snake, UV_SNAKE_GOLD, n_sides=16, cap_ends=True, scale_nb=(0.95, 1.06), crease_deg=54.0)
+    r_snake = 0.0215 - 0.0055 * (t_s ** 1.15) + 0.0035 * np.exp(-(((t_s - 0.84) / 0.12) ** 2))
+    mesh.add_tube_path(sp_snake, r_snake, UV_SNAKE_GOLD, n_sides=18, cap_ends=True, scale_nb=(0.96, 1.06), crease_deg=54.0)
 
-    hood_idx = list(range(31, 44))
-    n_hr, n_hc = len(hood_idx), 15
-    P_hood_top = np.zeros((n_hr, n_hc, 3), dtype=np.float32)
-    P_hood_bot = np.zeros((n_hr, n_hc, 3), dtype=np.float32)
+    # Wide, Dramatic Upright Flared Royal Cobra Hood (`width = 0.146 m` across X along upright neck `idx 26..48`, facing +Z!)
+    hood_idx = list(range(26, 49))
+    n_hr, n_hc = len(hood_idx), 21
+    P_hood_front = np.zeros((n_hr, n_hc, 3), dtype=np.float32)
+    P_hood_back = np.zeros((n_hr, n_hc, 3), dtype=np.float32)
     UV_hood = np.zeros((n_hr, n_hc, 2), dtype=np.float32)
     hu0, hv0, hu1, hv1 = UV_HOOD_GOLD
 
@@ -1798,70 +1799,89 @@ def build_vizier_serpent_staff_glb() -> Dict[str, Any]:
         lat_h = np.array([1.0, 0.0, 0.0], dtype=np.float64)
         lat_h -= tang * float(np.dot(lat_h, tang))
         lat_h /= max(float(np.linalg.norm(lat_h)), 1e-9)
-        dors_h = np.cross(tang, lat_h)
-        dors_h /= max(float(np.linalg.norm(dors_h)), 1e-9)
+        fwd_h = np.cross(lat_h, tang)
+        fwd_h /= max(float(np.linalg.norm(fwd_h)), 1e-9)
+        if fwd_h[2] < 0.0:
+            fwd_h = -fwd_h
 
-        w_hood = 0.014 + 0.030 * (math.sin(fh * math.pi) ** 0.72)
+        # Classic wide heart/teardrop cobra hood silhouette peaking at upper third (`fh ~ 0.68`, half-width `0.073 m` = `14.6 cm` span!)
+        bell = (math.sin(fh * math.pi) ** 0.62) * (0.68 + 0.46 * math.sin(min(1.0, fh * 1.18) * 0.5 * math.pi))
+        w_hood = 0.015 + 0.058 * bell
         for j_h in range(n_hc):
             uh = (j_h / float(n_hc - 1)) * 2.0 - 1.0
-            cup = -0.006 * (uh * uh) + 0.003 * (1.0 - abs(uh))
-            rib_z = 0.0028 * (1.0 - 0.65 * abs(uh))
-            P_hood_top[i_h, j_h] = cp + lat_h * (uh * w_hood) + dors_h * (cup + rib_z)
-            P_hood_bot[i_h, j_h] = cp + lat_h * (uh * w_hood) + dors_h * (cup - rib_z)
+            # Forward-cupped lateral wings + raised central spinal column + rolled golden outer rim
+            cup_z = 0.020 * (uh * uh) * bell - 0.006 * (1.0 - uh * uh)
+            spine_ridge = 0.0085 * math.exp(-((uh / 0.24) ** 2))
+            rim_lip = 0.0032 * math.exp(-(((abs(uh) - 0.94) / 0.10) ** 2))
+            thick_h = 0.0042 * (1.0 - 0.45 * abs(uh)) + spine_ridge + rim_lip
+            P_hood_front[i_h, j_h] = cp + lat_h * (uh * w_hood) + fwd_h * (cup_z + thick_h)
+            P_hood_back[i_h, j_h] = cp + lat_h * (uh * w_hood) + fwd_h * (cup_z - thick_h)
             UV_hood[i_h, j_h] = (hu0 + ((uh + 1.0) * 0.5) * (hu1 - hu0), hv0 + fh * (hv1 - hv0))
 
-    mesh.add_grid(P_hood_top, UV_hood, flip=False, crease_deg=44.0)
-    mesh.add_grid(P_hood_bot, UV_hood, flip=True, crease_deg=44.0)
+    mesh.add_grid(P_hood_front, UV_hood, flip=True, crease_deg=44.0)
+    mesh.add_grid(P_hood_back, UV_hood, flip=False, crease_deg=44.0)
 
+    # Fierce Sculpted Royal Cobra Skull, Supraorbital Brow Ridges, Open Jaws, Curved Ivory Fangs & Forked Tongue
     p_head_base = sp_snake[-1]
     skull_stations = [
-        (-0.006, 0.002, 0.020, 0.015),
-        (0.018,  0.005, 0.027, 0.018),
-        (0.044,  0.003, 0.021, 0.014),
-        (0.068, -0.001, 0.013, 0.010),
-        (0.086, -0.005, 0.004, 0.004),
+        (-0.012, 0.004, 0.028, 0.020),
+        ( 0.018, 0.010, 0.036, 0.024),
+        ( 0.052, 0.008, 0.029, 0.019),
+        ( 0.084, 0.003, 0.019, 0.014),
+        ( 0.108,-0.002, 0.007, 0.006),
     ]
-    n_sk_c = 13
+    n_sk_c = 15
     P_sk = np.zeros((len(skull_stations), n_sk_c, 3), dtype=np.float32)
     UV_sk = np.zeros((len(skull_stations), n_sk_c, 2), dtype=np.float32)
     su0, sv0, su1, sv1 = UV_SNAKE_GOLD
     for i_k, (dz_k, dy_k, wx_k, hy_k) in enumerate(skull_stations):
         fk = i_k / float(len(skull_stations) - 1)
+        brow_flare = 1.18 if i_k == 1 else 1.0
         for j_k in range(n_sk_c):
             ang = (j_k % (n_sk_c - 1)) * (2.0 * math.pi / (n_sk_c - 1))
-            px = math.cos(ang) * wx_k
-            py = dy_k + (math.sin(ang) * hy_k if math.sin(ang) >= 0 else math.sin(ang) * hy_k * 0.45)
+            ca, sa = math.cos(ang), math.sin(ang)
+            px = ca * wx_k * (brow_flare if sa > 0.15 else 1.0)
+            py = dy_k + (sa * hy_k if sa >= 0 else sa * hy_k * 0.38)
             P_sk[i_k, j_k] = p_head_base + np.array([px, py, dz_k])
             UV_sk[i_k, j_k] = (su0 + (j_k / float(n_sk_c - 1)) * (su1 - su0), sv0 + fk * (sv1 - sv0))
-    mesh.add_grid(P_sk, UV_sk, crease_deg=34.0, closed_cols=True)
+    mesh.add_grid(P_sk, UV_sk, crease_deg=36.0, closed_cols=True)
 
     jaw_path = [
-        p_head_base + np.array([0.0, -0.006, 0.005]),
-        p_head_base + np.array([0.0, -0.014, 0.036]),
-        p_head_base + np.array([0.0, -0.019, 0.070]),
+        p_head_base + np.array([0.0, -0.008, 0.006]),
+        p_head_base + np.array([0.0, -0.024, 0.045]),
+        p_head_base + np.array([0.0, -0.034, 0.088]),
     ]
-    mesh.add_tube_path(jaw_path, [0.014, 0.011, 0.004], UV_SNAKE_GOLD, n_sides=8, scale_nb=(1.25, 0.65), crease_deg=36.0)
+    mesh.add_tube_path(jaw_path, [0.019, 0.015, 0.006], UV_SNAKE_GOLD, n_sides=10, scale_nb=(1.35, 0.62), crease_deg=38.0)
+
+    # Forked golden serpent tongue darting from open jaws
+    for sx_t in (-1.0, 1.0):
+        tng_pts = [
+            p_head_base + np.array([0.0, -0.014, 0.048]),
+            p_head_base + np.array([0.0, -0.018, 0.088]),
+            p_head_base + np.array([sx_t * 0.012, -0.022, 0.118]),
+        ]
+        mesh.add_tube_path(tng_pts, [0.0022, 0.0018, 0.0005], UV_RUBY_EYE, n_sides=6, crease_deg=40.0)
 
     for sx_f in (-1.0, 1.0):
         fang_pts = [
-            p_head_base + np.array([sx_f * 0.010, -0.003, 0.055]),
-            p_head_base + np.array([sx_f * 0.009, -0.011, 0.059]),
-            p_head_base + np.array([sx_f * 0.008, -0.017, 0.056]),
+            p_head_base + np.array([sx_f * 0.014, -0.002, 0.068]),
+            p_head_base + np.array([sx_f * 0.013, -0.016, 0.074]),
+            p_head_base + np.array([sx_f * 0.011, -0.027, 0.069]),
         ]
-        mesh.add_tube_path(fang_pts, [0.0024, 0.0016, 0.0004], UV_FANG_IVORY, n_sides=6, crease_deg=45.0)
+        mesh.add_tube_path(fang_pts, [0.0036, 0.0024, 0.0006], UV_FANG_IVORY, n_sides=8, crease_deg=45.0)
         mesh.add_amber_cabochon(
-            center=p_head_base + np.array([sx_f * 0.022, 0.005, 0.022]),
-            axis_out=(sx_f * 0.86, 0.18, 0.46),
-            radius=0.0058,
-            height=0.0040,
+            center=p_head_base + np.array([sx_f * 0.029, 0.010, 0.026]),
+            axis_out=(sx_f * 0.80, 0.22, 0.56),
+            radius=0.0085,
+            height=0.0055,
             uv_amber=UV_RUBY_EYE,
             uv_bezel=UV_SHAFT_GOLD,
-            oval_ratio=0.72,
-            n_seg=10,
+            oval_ratio=0.74,
+            n_seg=12,
         )
 
-    # Rotate S-coil & cobra head `-65 deg` around `+Y` so the double-S silhouette & fanged head sweep outward in Front & 3/4 views!
-    R_snake = rot_y(-65.0).astype(np.float32)
+    # Slight `-16 deg` regal turn around `+Y` so the wide cobra hood & fanged head face proudly forward & slightly outward!
+    R_snake = rot_y(-16.0).astype(np.float32)
     for k_arr in range(len(mesh.P)):
         if float(mesh.P[k_arr][:, 1].min()) >= 0.235:
             mesh.P[k_arr] = mesh.P[k_arr] @ R_snake.T

@@ -21,6 +21,7 @@ extends Node3D
 const SkyScript := preload("res://krator/sky.gd")
 const LoaderScript := preload("res://krator/vehicles_loader.gd")
 const ObjectsNav := preload("res://krator/krator_objects_nav.gd")
+const StudioData := preload("res://krator/character_lab/studio_data.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
 const LIGHT_AUTO := "auto"
@@ -150,6 +151,12 @@ var drawer_panel: PanelContainer = null
 var objects_nav_drawer: Dictionary = {}
 var btn_nav_drawer: Button = null
 var _init_open_nav := false
+var _commented_obj_key: String = ""
+var _commented_obj_label: String = ""
+var _obj_comment_target_lbl: Label = null
+var _obj_comment_badge_lbl: Label = null
+var _obj_comment_edit: TextEdit = null
+var _obj_comment_copy_btn: Button = null
 
 # Shared procedural materials
 var _mat_pier_wood: StandardMaterial3D = null
@@ -630,6 +637,7 @@ func _setup_ui() -> void:
 		r_lit.add_child(tb)
 
 	_build_browser_drawer()
+	_build_object_comment_panel()
 
 	if bool(get_meta("_init_hide_ui", false)):
 		host_ui.set_chrome_visible(false)
@@ -655,6 +663,82 @@ func _cycle_lighting_mode() -> void:
 	var order := [LIGHT_AUTO, LIGHT_ON, LIGHT_OFF]
 	var idx := order.find(lighting_mode)
 	_set_lighting_mode(order[(idx + 1) % order.size()])
+
+
+func _build_object_comment_panel() -> void:
+	if host_ui == null or host_ui.right_body == null:
+		return
+	var sep := HSeparator.new()
+	host_ui.right_body.add_child(sep)
+	var hdr := KratorHostUI._tag_lbl("OBJECT / TRADE PIECE REVIEW COMMENT")
+	hdr.add_theme_color_override("font_color", Color(0.94, 0.82, 0.50))
+	host_ui.right_body.add_child(hdr)
+	var r1 := HBoxContainer.new()
+	host_ui.right_body.add_child(r1)
+	_obj_comment_target_lbl = KratorHostUI._tag_lbl("Target: (Click or select piece)")
+	_obj_comment_target_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_obj_comment_target_lbl.clip_text = true
+	r1.add_child(_obj_comment_target_lbl)
+	_obj_comment_badge_lbl = KratorHostUI._tag_lbl("No comment")
+	r1.add_child(_obj_comment_badge_lbl)
+	_obj_comment_edit = TextEdit.new()
+	_obj_comment_edit.placeholder_text = "Write review note on selected object/trade piece (saves directly to comments.json)..."
+	_obj_comment_edit.custom_minimum_size = Vector2(260, 52)
+	_obj_comment_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_obj_comment_edit.add_theme_font_size_override("font_size", 11)
+	host_ui.right_body.add_child(_obj_comment_edit)
+	var b_row := HBoxContainer.new()
+	b_row.add_theme_constant_override("separation", 4)
+	host_ui.right_body.add_child(b_row)
+	var sv_b := KratorHostUI._make_btn("Save Comment", "Write comment directly to godot/data/characters/comments.json + JSONL")
+	sv_b.add_theme_color_override("font_color", Color(0.58, 0.96, 0.68))
+	sv_b.pressed.connect(func(): _save_object_comment(_obj_comment_edit.text))
+	b_row.add_child(sv_b)
+	var cl_b := KratorHostUI._make_btn("Clear", "Clear comment on selected piece")
+	cl_b.pressed.connect(func():
+		_obj_comment_edit.text = ""
+		_save_object_comment("")
+	)
+	b_row.add_child(cl_b)
+	_obj_comment_copy_btn = KratorHostUI._make_btn("Copy JSON", "Copy all comments JSON to clipboard")
+	_obj_comment_copy_btn.pressed.connect(func():
+		var cmap: Dictionary = StudioData.load_comments_map()
+		DisplayServer.clipboard_set(JSON.stringify({"comments": cmap}, "  "))
+		host_ui.flash_copied("Copied %d comments!" % cmap.size())
+	)
+	b_row.add_child(_obj_comment_copy_btn)
+
+
+func _set_comment_object_target(col_id: String, pkey: String, pname: String) -> void:
+	if pkey == "":
+		return
+	_commented_obj_key = "object:%s.%s" % [col_id, pkey] if col_id != "" else ("object:" + pkey)
+	_commented_obj_label = "%s (%s)" % [pname if pname != "" else pkey, col_id]
+	if _obj_comment_target_lbl == null or _obj_comment_edit == null:
+		return
+	var cmap: Dictionary = StudioData.load_comments_map()
+	var entry: Dictionary = cmap.get(_commented_obj_key, {}) as Dictionary if cmap.get(_commented_obj_key) is Dictionary else {}
+	_obj_comment_target_lbl.text = "Target: " + _commented_obj_label
+	var txt: String = str(entry.get("text", ""))
+	_obj_comment_edit.text = txt
+	_obj_comment_badge_lbl.text = "💬 Saved" if txt.strip_edges() != "" else "No comment"
+	_obj_comment_badge_lbl.add_theme_color_override("font_color", Color(0.56, 0.96, 0.68) if txt.strip_edges() != "" else Color(0.72, 0.68, 0.58))
+	if _obj_comment_copy_btn != null:
+		_obj_comment_copy_btn.text = "Copy JSON (%d)" % cmap.size()
+
+
+func _save_object_comment(text_val: String) -> int:
+	if _commented_obj_key == "":
+		return ERR_INVALID_PARAMETER
+	var err: int = StudioData.save_comment_entry(_commented_obj_key, {
+		"key": _commented_obj_key,
+		"label": _commented_obj_label,
+		"text": text_val.strip_edges(),
+		"collection": current_collection,
+		"updated": StudioData.iso_now(),
+	})
+	_set_comment_object_target("", _commented_obj_key.trim_prefix("object:"), _commented_obj_label)
+	return err
 
 
 func _build_browser_drawer() -> void:
@@ -1720,6 +1804,7 @@ func _focus_piece(pkey: String, use_walk: bool) -> bool:
 	for u_v in placed_units:
 		var u: Dictionary = u_v
 		if str(u["key"]) == pkey:
+			_set_comment_object_target(str(u.get("collection_id", current_collection)), pkey, str(u.get("name", pkey)))
 			var upos: Vector3 = u["pos"]
 			var uw := float(u["w"])
 			var ud := float(u["d"])
@@ -1992,6 +2077,9 @@ func _inspect_at_screen(screen_pos: Vector2, lock_title := false) -> Dictionary:
 		last_inspect_body = body
 		if lock_title:
 			_inspect_pinned = true
+			_set_comment_object_target(str(rec.get("collection_id", "")), str(rec.get("key", "")), str(rec.get("name", "")))
+		elif not _inspect_pinned and (_obj_comment_edit == null or not _obj_comment_edit.has_focus()):
+			_set_comment_object_target(str(rec.get("collection_id", "")), str(rec.get("key", "")), str(rec.get("name", "")))
 		var sfx := " [PINNED — Esc to unlock]" if _inspect_pinned else ""
 		host_ui.set_detail_text(title + sfx, body, false)
 		if host_ui.active_tool == "inspect" or Input.is_key_pressed(KEY_ALT):
@@ -2163,6 +2251,9 @@ func _copy_xz_json() -> void:
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		var kev := ev as InputEventKey
+		var foc := get_viewport().gui_get_focus_owner()
+		if (foc is LineEdit or foc is TextEdit) and kev.keycode != KEY_ESCAPE and kev.keycode != KEY_F2:
+			return
 		match kev.keycode:
 			KEY_F2:
 				KratorGalleryNav.return_to_gallery(get_tree())
@@ -2276,7 +2367,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 func _physics_process(dt: float) -> void:
-	if get_viewport().gui_get_focus_owner() is LineEdit:
+	var foc := get_viewport().gui_get_focus_owner()
+	if foc is LineEdit or foc is TextEdit:
 		if avatar_rig != null:
 			avatar_rig.sync_walker(dt, walk_mode, first_person, Vector3.ZERO, yaw, false)
 		return

@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "beast_riders",
  "module": "z_heroes_beast_riders_pcs",
- "compile_seconds": 95.18,
+ "compile_seconds": 115.61,
  "male_count": 18,
  "female_count": 18,
  "prop_count": 4,
  "avg_garment_kb": 405.4,
- "total_glb_mb": 15.5,
+ "total_glb_mb": 15.51,
  "people": null,
  "male_items": [
   {
