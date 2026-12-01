@@ -564,5 +564,100 @@
       "max": 40
     },
     "notes": "Standalone Winchester/carbine lever-bolt chambering for reloadTimer"
+  },
+  "hit_kick": {
+    "id": "sfx.combat.hit-kick",
+    "name": "Combat: hit_kick",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-676463",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1,
+        "fx": {},
+        "name": "Sandbag Impact 1",
+        "file": "audio/fs-676463.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-676464",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1,
+        "fx": {},
+        "name": "Sandbag Impact 2",
+        "file": "audio/fs-676464.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-676462",
+        "start": 0.0,
+        "end": 0,
+        "weight": 1,
+        "fx": {},
+        "name": "Sandbag Impact 3",
+        "file": "audio/fs-676462.mp3"
+      }
+    ],
+    "pitch": [
+      -3,
+      1
+    ],
+    "gainDb": [
+      -1,
+      0
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.03,
+    "maxVoices": 6,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "Unarmed kick, knee or sweep landing on a body: a padded thud, pitched down from the punch (kcombat_audio strike_kind 'kick'; falls back to hit_blunt)"
+  },
+  "whoosh_kick": {
+    "id": "sfx.combat.whoosh-kick",
+    "name": "Combat: whoosh_kick",
+    "category": "sfx.combat",
+    "bus": "sfx",
+    "variants": [
+      {
+        "clip": "lotsofsounds-fs-877976",
+        "start": 0.02,
+        "end": 0,
+        "weight": 1,
+        "fx": {},
+        "name": "Swish Swipe",
+        "file": "audio/fs-877976.mp3"
+      },
+      {
+        "clip": "lotsofsounds-fs-778503",
+        "start": 0,
+        "end": 0,
+        "weight": 1,
+        "fx": {},
+        "name": "Evasive Step & Cloth Snap",
+        "file": "audio/fs-778503.mp3"
+      }
+    ],
+    "pitch": [
+      -4,
+      -1
+    ],
+    "gainDb": [
+      -4,
+      -1
+    ],
+    "noRepeat": 1,
+    "cooldown": 0.04,
+    "maxVoices": 6,
+    "priority": 5,
+    "distance": {
+      "min": 2,
+      "max": 40
+    },
+    "notes": "A leg through the air: the longer swish and the cloth snap, pitched down (kcombat_audio strike_kind 'kick'; falls back to windup_whoosh)"
   }
 }

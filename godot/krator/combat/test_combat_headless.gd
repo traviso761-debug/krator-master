@@ -463,10 +463,10 @@ func _test_7_combat_audio_cues_and_streams() -> void:
 	var audio = KCombatAudioScript.new(dir)
 	dir.add_child(audio)
 
-	check(audio.source_path != "" and audio.cues.size() == 14,
-		"Loaded all 14 combat cues from combat-cues.json (%s)" % audio.source_path)
-	check(audio.streams.size() == 24 and audio.get_pool_size() == 8,
-		"Loaded all 24 CC0 AudioStreamMP3 clips (%d) & initialized 8-voice 3D player pool (%d)" % [audio.streams.size(), audio.get_pool_size()])
+	check(audio.source_path != "" and audio.cues.size() == 16,
+		"Loaded all 16 combat cues from combat-cues.json (%s)" % audio.source_path)
+	check(audio.streams.size() == 27 and audio.get_pool_size() == 8,
+		"Loaded all 27 CC0 AudioStreamMP3 clips (%d) & initialized 8-voice 3D player pool (%d)" % [audio.streams.size(), audio.get_pool_size()])
 
 	var archon := KCombatBrain.new().setup("archon", KCombatStats.new("seraph"), links, dir)
 	var monk := KCombatBrain.new().setup("monk", KCombatStats.new("human"), links, dir)
@@ -523,6 +523,24 @@ func _test_7_combat_audio_cues_and_streams() -> void:
 			float(audio.last_played_info.get("pitch_scale", 1.0)),
 			float(audio.last_played_info.get("volume_db", 0.0)),
 		])
+
+	# 7d. A kick has its own whoosh and its own thud (strike_kind off the link's key); a punch keeps the plain ones
+	for i in 25:
+		dir.tick(0.05)
+	audio.cue_history.clear()
+	var ex_kick := dir.begin_exchange(monk, archon, "cmu_mae_geri_r", "hit")
+	var kick_whoosh: String = audio.last_played_cue
+	for i in 30:
+		dir.tick(0.05)
+	check(bool(ex_kick.get("ok", false)) and kick_whoosh == "whoosh_kick" and audio.cue_history.has("hit_kick")
+		and bool(audio.last_played_info.get("has_stream", false)),
+		"Karate front kick fired 'whoosh_kick' -> 'hit_kick' (%s)" % str(audio.cue_history))
+	check(KCombatAudioScript.strike_kind(dir.links.get_link("jab_l")) == "punch"
+		and KCombatAudioScript.strike_kind(dir.links.get_link("leg_sweep")) == "kick"
+		and KCombatAudioScript.strike_kind(dir.links.get_link("m2m_kick_side")) == "kick"
+		and KCombatAudioScript.strike_kind(dir.links.get_link("cmu_oi_zuki_r")) == "punch"
+		and KCombatAudioScript.strike_kind(dir.links.get_link("slash_left")) == "",
+		"strike_kind: jab and lunge punch 'punch'; sweep and side kick 'kick'; a sword slash neither")
 
 	dir.free()
 

@@ -242,6 +242,28 @@ static func _fighter_pos(brain_var: Variant) -> Variant:
 	return null
 
 
+## what an unarmed link strikes with: "kick" (a foot, shin or knee: the heavier whoosh and thud), "punch", or "" for a
+## weapon, a shot or a spell. Read off the link's style and its key (kick_front, m2m_kick_side, cmu_mawashi_geri_r,
+## knee_strike, leg_sweep), so a new move needs no entry here
+static func strike_kind(link: Dictionary) -> String:
+	var style := String(link.get("style", "")).to_lower()
+	if style != "martial_arts" and style != "unarmed":
+		return ""
+	var key := String(link.get("attack", "")).to_lower()
+	for w: String in ["kick", "geri", "knee", "sweep", "stomp"]:
+		if key.contains(w):
+			return "kick"
+	return "punch"
+
+
+## the first of `keys` that combat-cues.json has (a cue not yet recorded falls back to the one after it)
+func _first_cue(keys: Array) -> String:
+	for k: String in keys:
+		if cues.has(k):
+			return k
+	return String(keys[keys.size() - 1])
+
+
 func _on_exchange_started(ex: Dictionary) -> void:
 	_clock += 0.12
 	var atk: Variant = ex.get("attacker")
@@ -259,7 +281,7 @@ func _on_exchange_started(ex: Dictionary) -> void:
 		"gun_shot":
 			play_cue("gun_shot", pos)
 		_:
-			play_cue("windup_whoosh", pos)
+			play_cue(_first_cue(["whoosh_kick", "windup_whoosh"]) if strike_kind(link) == "kick" else "windup_whoosh", pos)
 
 
 func _on_exchange_reaction(ex: Dictionary) -> void:
@@ -295,6 +317,8 @@ func _on_exchange_contact(ex: Dictionary, report: Dictionary) -> void:
 				play_cue("lightning_blast", pos)
 			elif dmg_type == "cut" or dmg_type == "pierce":
 				play_cue("hit_cut", pos)
+			elif strike_kind(link) == "kick":
+				play_cue(_first_cue(["hit_kick", "hit_blunt"]), pos)
 			else:
 				play_cue("hit_blunt", pos)
 
