@@ -510,7 +510,7 @@ function drumNegatives() {
   return out;
 }
 
-KHOST.take({
+KHOST.take(KHOST.standard({
   build: 'drum',
   title: 'Drum (Drim / Vinvolk) — Stage 6',
   hint: 'Drum (Stage 6): 13,500 simulated citizens (5,400 in inhabited Levels 1-15 of the ruined Drum Arcology; 8,100 in concentric rings of 1/3 SW Arcology, 1/3 Scrap Voth, 1/3 Post-Apoc), live salvage/mushroom economy, noon Gladiatorial Arena bouts in The Cauldron, 7-band Deck Minimap + Vertical Line Map (L), and full Godot core/export profile. Space/Play for time, F to walk, E for doors, M for minimap, L for vertical line map, X and [ / ] for cutaway.',
@@ -520,6 +520,8 @@ KHOST.take({
   ground: drumGroundAt,
   walk: KWALK,
   walker: { step: 0.72, drop: 1.4, r: 0.32, h: 1.7 },
+  /* Door (E): the one key map (core/host/92k-host-keys.js); the own key below keeps E from flying up when a door is in reach */
+  std: { door: function () { KDOORHOST.toggleNear(camera.position, !!(KHOST.cam && KHOST.cam.ctl.walk)); } },
   keys: {
     e: function (ev) {
       const walking = !!(KHOST.cam && KHOST.cam.ctl.walk);
@@ -584,7 +586,7 @@ KHOST.take({
       };
     }
   }
-});
+}));
 
 if (typeof SKY !== 'undefined' && SKY && SKY.view && KHOST.on) {
   KHOST.on(SKY.view, 'view');
