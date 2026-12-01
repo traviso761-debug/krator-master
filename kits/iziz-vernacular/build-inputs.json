@@ -67,7 +67,7 @@
     "kits/iziz-vernacular/src/73-vern-infra.js": "120a64a089eda108a28ddf267bd126808b3bd2d558794758b851c06f2878a850",
     "kits/iziz-vernacular/src/73b-vern-works.js": "e9b60359b827a44f88a3657084c69f8bab8b142cf251e68e9d1d812bb98cee7d",
     "kits/iziz-vernacular/src/73c-vern-land.js": "3f6e43e6b5a75b9d7e560a598a305a2166013b63933d8efc38384daf96d17a9f",
-    "kits/iziz-vernacular/src/73d-vern-docks.js": "3a28da6cef81d6975e3dcf087eaa7332d5535f8880b9fbb89fbdd971cddfbfac",
+    "kits/iziz-vernacular/src/73d-vern-docks.js": "ef534533e415778cafb5f949361d039e02e64078200cf4a5ed091ff186bc349e",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "2f8db095e3d23f3767f43777bdb64a7a5d222ec7b1d1b0cdfaf70df3da966603",
     "kits/iziz-vernacular/src/74b-vern-frontier.js": "2c5a4d2c56602b629c2646a3a33e19cbc000fefd964df427b94aeb1e220494f2",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "945843153f49ecbaaec8fe530ddf0c3efb8d2715e793693f91abbede5e3f48e5",
@@ -140,7 +140,7 @@
     "kits/iziz-vernacular/tex/woodV.normal.webp": "190262f7d785a01c811cb78b9227591d3b0a10dcf0e9e1c71350ff41de60e7a6",
     "kits/iziz-vernacular/tex/woodV.rough.webp": "8df792868de730da67949922940e6e1ae855351c9d3d1ae092ed812b05e91d84",
     "kits/iziz-vernacular/vernacular.py": "adcba6da99df02f2725becd080b6db00df65e8659d79f5b2b5d3bb0ae9e7fe16",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -153,13 +153,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/iziz-vernacular/build-manifest.json": "0bd978d452336d3bc7ef93bb4415a7042108f18849e806cae6f3e3a720fa9658",
-    "kits/iziz-vernacular/dist/iziz-vernacular.html": "b039c3322f269a54a5cfc6b493efabae0deb1fccca696f09edad3fa82471c01e",
+    "kits/iziz-vernacular/build-manifest.json": "f00462a84b13b9ec5bdce1c9e43a71ec90b7385e7a26ac344697b463be4ba52b",
+    "kits/iziz-vernacular/dist/iziz-vernacular.html": "ea13b65678a990c9e292d00da6977e7e0bbbd531b17b78e9aa88858416745938",
     "kits/iziz-vernacular/dist/iziz-vernacular.tex.iziz-vernacular.js": "6601ce974e9925a2d3882149015f7aa41270166177cca9a8526a761019fc6d1e"
    },
    "outputs_raw": {
-    "kits/iziz-vernacular/build-manifest.json": "0bd978d452336d3bc7ef93bb4415a7042108f18849e806cae6f3e3a720fa9658",
-    "kits/iziz-vernacular/dist/iziz-vernacular.html": "b039c3322f269a54a5cfc6b493efabae0deb1fccca696f09edad3fa82471c01e",
+    "kits/iziz-vernacular/build-manifest.json": "f00462a84b13b9ec5bdce1c9e43a71ec90b7385e7a26ac344697b463be4ba52b",
+    "kits/iziz-vernacular/dist/iziz-vernacular.html": "ea13b65678a990c9e292d00da6977e7e0bbbd531b17b78e9aa88858416745938",
     "kits/iziz-vernacular/dist/iziz-vernacular.tex.iziz-vernacular.js": "6601ce974e9925a2d3882149015f7aa41270166177cca9a8526a761019fc6d1e"
    }
   }

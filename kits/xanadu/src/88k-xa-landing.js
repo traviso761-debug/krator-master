@@ -86,7 +86,7 @@ function buildXaGovernor(G,o){reseed(34821+(o.v|0));const V=xV(o)%2,plain=V===1,
  xnFlagpole(-10.5,0,9.5,9,xC(XPAL.red));
  for(const x of[-6,6])vPst('vClayPot',x,0,zf+4.2,.45,.8,xC(0xb87050));
  xnFolk(0,0,10.6,2,1.2);xnFolk(-4,0,6,3,3);}
-XA.def({key:'xa_governor',name:'Governor\'s house',family:'Public',tags:{type:['civic','residential'],wealth:'rich',lit:false},w:30,d:26,h:14,fw:28,fd:24,nv:2,build:buildXaGovernor});
+XA.def({key:'xa_governor',name:'Governor\'s house',family:'Public',tags:{type:['civic','dwelling-single'],wealth:'rich',lit:false},w:30,d:26,h:14,fw:28,fd:24,nv:2,build:buildXaGovernor});
 
 /* ---------------------------------------------------------------- the ruins: roofless shells on the ground under them */
 /* the ground at a local point, over the piece's own floor (o.y): the page's ground when the record gives it, else flat */
