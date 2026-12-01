@@ -41,9 +41,8 @@ var things: Dictionary = {}
 var hauls: Array = []                       # [{thing, members, offsets, path, yaw, state}]
 var first_person := false
 var own_body := true                        # from her own eyes her body is drawn (her arms, what she holds), her head's pieces not
-const EYE_UP := 0.115                       # the eyes over the head's joint, metres (of a figure of size 1)
-const EYE_FWD := 0.15                       # ... and before it: just off the nose, so nothing of her own face is before the eye
-var _eye_at := Vector3(NAN, NAN, NAN)
+const EYE_UP := 0.105                       # the eyes over the head's joint, metres (of a figure of size 1)
+const EYE_FWD := 0.165                      # ... and before it: just off the nose, so nothing of her own face is before the eye
 var hover_text := ""
 var hover_id := ""
 var _seq := 0
@@ -114,7 +113,6 @@ func select_all() -> void:
 
 
 func _set_manual(who: Node3D) -> void:
-	_eye_at = Vector3(NAN, NAN, NAN)
 	for m_v: Variant in members:
 		var mine: bool = first_person and m_v == who
 		(m_v as Node3D).set("manual", mine)
@@ -138,6 +136,13 @@ static func own_eyes(fig: KCharFigure, on: bool) -> void:
 			continue
 		var part: Dictionary = mi.get_meta("part")
 		var of_head := String(part.get("role", "")) in ["eyes", "eyebrows", "lashes", "teeth", "hair", "beard"] or String(part.get("slot", "")) == "head"
+		# (the body's own face pieces are meshes of the base, known by their surfaces: brows, lashes, the eyes, teeth, tongue)
+		if not of_head and String(part.get("role", "")) == "base" and mi.mesh != null:
+			for si in range(mi.mesh.get_surface_count()):
+				var sn: String = String(mi.mesh.surface_get_name(si)).to_lower()
+				for w: String in ["eyebrow", "eyelash", "low-poly", "teeth", "tongue", "eyes"]:
+					if sn.contains(w):
+						of_head = true
 		if not of_head:
 			continue
 		if on and not mi.has_meta("own_eyes"):
@@ -735,9 +740,6 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 		m.call("step", dt, manual_vel if bool(m.get("manual")) else Vector3.ZERO)
 	if first_person and own_body and leader() != null:
 		own_eyes(leader().get("fig") as KCharFigure, true)
-		# the eye rides her head as her body moves it (a lunge carries it forward), eased so a step does not jolt it
-		var want := _eye_of(leader())
-		_eye_at = want if is_nan(_eye_at.x) or _eye_at.distance_to(want) > 1.5 else _eye_at.lerp(want, 1.0 - exp(-dt * 22.0))
 	# the carts being pulled: each follows the hands on its shafts, rolling only the way its wheels point
 	for h_v2: Variant in hauls:
 		var hp: Dictionary = h_v2
@@ -767,13 +769,15 @@ func _process(dt: float) -> void:
 	step(dt)
 
 
-## the eyes of the one walked by hand (world), for a host's first-person camera
+## the eyes of the one walked by hand (world), for a host's first-person camera. With her body drawn (own_body) the
+## eye rides her head's joint as her pose has it, rigidly: a lunge carries it forward, a cut turns it, and an eye that
+## lagged a blow's quick head was left inside her own face
 func eye() -> Vector3:
 	var m := leader()
 	if m == null:
 		return Vector3.ZERO
 	if own_body and first_person:
-		return _eye_at if not is_nan(_eye_at.x) else _eye_of(m)
+		return _eye_of(m)                       # (as her pose is this instant: a fight poses her after the party's step)
 	return (m.call("feet") as Vector3) + Vector3(0.0, 1.62, 0.0)
 
 
@@ -785,6 +789,7 @@ func _eye_of(m: Node3D) -> Vector3:
 		return feet + Vector3(0.0, 1.62, 0.0)
 	var sk := fig.skeleton
 	var xf := sk.global_transform if sk.is_inside_tree() else (m.transform * fig.transform * sk.transform)
-	var head := xf * sk.get_bone_global_pose(fig._head).origin
-	var yaw := float(m.get("yaw"))
-	return head + Vector3(0.0, EYE_UP * fig.size, 0.0) + Vector3(sin(yaw), 0.0, cos(yaw)) * EYE_FWD * fig.size
+	# (over and before the joint in the head's own frame, as it is turned now: before her face wherever the face is)
+	var pose := sk.get_bone_global_pose(fig._head)
+	var rest := sk.get_bone_global_rest(fig._head)
+	return xf * (pose.origin + pose.basis * (rest.basis.inverse() * Vector3(0.0, EYE_UP, EYE_FWD)))
