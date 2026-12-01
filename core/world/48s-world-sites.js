@@ -266,6 +266,7 @@ function keptRoute(A,B,o){let n;const via=o.via==null?8000:o.via,r=o.r==null?200
   for(const R of Hs){const P=out.pts.length?R.pts.filter((p,i)=>i>0||Math.hypot(p[0]-out.pts[out.pts.length-1][0],p[1]-out.pts[out.pts.length-1][1])>1):R.pts;
    out.pts.push(...P);out.length_m+=R.length_m;out.maxGrade=Math.max(out.maxGrade,R.maxGrade||0);
    if(out.hw==null)out.hw=R.hw;if(R.kind&&!out.kind)out.kind=R.kind;if(R.grade!=null&&out.grade==null)out.grade=R.grade;}
+  holdGrade(out.pts,out.grade==null?.08:out.grade);
   return out;}
  for(let k=0;k<n;k++){const a=k?{name:A.id+'/via/'+k,x:W[k].x,z:W[k].z,r:0}:{name:A.id,x:A.x,z:A.z,r},
    b=k<n-1?{name:A.id+'/via/'+(k+1),x:W[k+1].x,z:W[k+1].z,r:0}:{name:B.id,x:B.x,z:B.z,r:rB};
@@ -273,7 +274,18 @@ function keptRoute(A,B,o){let n;const via=o.via==null?8000:o.via,r=o.r==null?200
   const P=out.pts.length?R.pts.filter((p,i)=>i>0||Math.hypot(p[0]-out.pts[out.pts.length-1][0],p[1]-out.pts[out.pts.length-1][1])>1):R.pts;
   out.pts.push(...P);out.length_m+=R.length_m;out.maxGrade=Math.max(out.maxGrade,R.maxGrade||0);
   if(out.hw==null)out.hw=R.hw;if(R.kind&&!out.kind)out.kind=R.kind;if(R.grade!=null&&out.grade==null)out.grade=R.grade;}
+ holdGrade(out.pts,out.grade==null?.08:out.grade);
  return out;}
+/* the joins between a kept link's hops: each hop pins its two ends to the land there (42's route, e[0] and e[n-1]), and the
+   next hop's first point is a grid cell a few metres from the last one's end (kept when over 1 m away), so on a steep
+   slope the join was a step at the land's own grade (the Iziz cluster's Mav's Refuge-Girder link, 2026-11-30: 1.79 m over
+   5.7 m, 31.4 %). Each hop holds its own grade; this holds the joined line's: an interior point under the ruling grade from
+   a neighbour is raised to it (forward, then back: the upper envelope, exact in two passes), never lowered, so no point
+   drops toward the water a hop's causeway rides over; the two ends stay where the router pinned them. P: [[x, z, e]] */
+function holdGrade(P,rg){const n=P.length;if(n<3)return P;const d=[0];for(let i=1;i<n;i++)d.push(Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+ for(let i=1;i<n-1;i++){const lo=P[i-1][2]-rg*d[i];if(P[i][2]<lo)P[i][2]=lo;}
+ for(let i=n-2;i>0;i--){const lo=P[i+1][2]-rg*d[i+1];if(P[i][2]<lo)P[i][2]=lo;}
+ return P;}
 const STOP_STAFF={inn:12,rest:4};
 function segDist(P,x,z,i0,i1){let best=1e18;for(let i=Math.max(1,i0);i<=Math.min(P.length-1,i1);i++){const a=P[i-1],b=P[i],ex=b[0]-a[0],ez=b[1]-a[1],L2=ex*ex+ez*ez>0?ex*ex+ez*ez:1,
   t=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/L2)),d=Math.hypot(x-a[0]-ex*t,z-a[1]-ez*t);if(d<best)best=d;}return best;}
@@ -401,4 +413,4 @@ function check(P,opt){opt=opt||{};const problems=[],counts={sites:0,camps:0,reco
  if((P.hazards||P.hazardWays)&&typeof WHAZ!=='undefined'){const Hk=WHAZ.check(P,opt);counts.hazards=Hk.counts.hazards;counts.hazardWays=Hk.counts.ways;Hk.problems.forEach(q=>problems.push(q));}
  if(P.fixtures&&typeof WFIX!=='undefined'){const Fk=WFIX.check(P,opt);counts.fixtures=Fk.counts.fixtures;counts.fixtureSlots=Fk.counts.slots;Fk.problems.forEach(q=>problems.push(q));}
  return{ok:!problems.length,problems,counts};}
-return{VERSION:3,SLOPE,groundOk,discOk,siteFor,plan,hash,check,slopeAt};})();
+return{VERSION:3,SLOPE,groundOk,discOk,siteFor,plan,hash,check,slopeAt,holdGrade};})();
