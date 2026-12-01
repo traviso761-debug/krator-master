@@ -17,7 +17,7 @@
  var CATALOG_CULTURES = ['ancient', 'ancients-salvage', 'yuni-court', 'yuni-common', 'yuni-poor', 'sahelian', 'order', 'nomad',
    'voth', 'iziz', 'beast-rider', 'generic', 'scrap', 'lizardmen', 'eastabyss', 'xanadu', 'screamer', 'islander', 'republican',
    'rustic', 'painted', 'reedlake', 'post-apoc', 'hykkousoi', 'scyvoi', 'zeijani', 'ashnomad', 'eternian',
-   'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari'];
+   'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari', 'guari', 'hill-talei'];
  // BUILDING_TYPES
  var CATALOG_TYPES = ['civic', 'market', 'shop', 'tavern', 'inn', 'industry', 'farm', 'dwelling-single', 'dwelling-multi',
    'infrastructure', 'religious', 'funerary'];
@@ -49,7 +49,8 @@
    'shumari': 'Shumari', 'glazier': 'Glaziers', 'kimr': 'Kimr', 'dasri': 'Dasri', 'ria': 'Ria Dynasty', 'yonni': 'Yonni Spear-Queens',
    'dzagh-vardzi': 'Petty Gorge-Kingdoms of Dzagh-Vardzi', 'molu-che': 'Molu-Che Fossorial Clans of Moleshelf',
    'kulanewa': 'The Kulanewa Free-Towns', 'coyote': 'Coyote', 'qiblai': 'Qiblai', 'hueru-kuran': 'Hueru-Kuran Whale Clans',
-   'spider-lake': 'The Silk Principality of Spider Lake', 'marr': 'Marr'
+   'spider-lake': 'The Silk Principality of Spider Lake', 'marr': 'Marr',
+   'guari': 'Guari', 'hill-talei': 'Hill Talei'
  };
  // cultures of a settlement with no catalog furniture set (yet): not in FURN_CULTURES, so test-tags.js does not look for them there
  // (Jimjam and Dalab have their culture files since 2026-11-03; a kit's own FURN pieces without a kits/catalog culture file count as none)
@@ -77,7 +78,10 @@
    // the Mechs' stalker the Catch's killers, the Ancients' own make never refitted (kits/mechs/krator-mechs-stalker.js)
    'republic': { culture: 'republican' },
    'geomancer': { culture: 'yuni', guild: 'Geomancers' },
-   'stalker': { culture: 'ancient', style: 'stalker' }
+   'stalker': { culture: 'ancient', style: 'stalker' },
+   'tiguantin': { culture: 'guari' },
+   'ausari': { culture: 'hill-talei' },
+   'hill_talei': { culture: 'hill-talei' }
  };
 
  // wealth: three names or null (civic is a type). The catalog's 0..1 maps by FURN_TIERS' poor and court floors.

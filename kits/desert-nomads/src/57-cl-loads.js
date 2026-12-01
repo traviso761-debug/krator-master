@@ -392,6 +392,131 @@ function clThornBundle(len,rad,y0){
  cord('rope',pts,.011,P('rope'));
 }
 
+/* #36: Dry-stone desert camp well head with forked acacia posts, cross-pole, leather delu bucket, removable cover & stone trough */
+function clWellHead(){
+ const sc=new THREE.Color();
+ const wx=-.42,wz=-.06,rIn=.50,rOut=.82,curbH=.68;
+ // Trampled damp earth & gravel apron around well & trough (outer edge strictly at y = 0.000)
+ psurf('earth',(u,v)=>{
+  const a=u*TAU,rx=1.42*v,rz=1.14*v;
+  const h=(1-v*v)*.026*(.88+.12*Math.sin(a*5+.6));
+  return [Math.cos(a)*rx+.08,v>.96?0:Math.max(0,h),Math.sin(a)*rz+.04];
+ },24,5,0xffffff,{
+  pole:[0,1,0],
+  colf:(u,v)=>{
+   const damp=clamp(1-v*1.15,0,1);
+   return sc.setRGB(lerp(.58,.30,damp),lerp(.46,.24,damp),lerp(.34,.18,damp));
+  }
+ });
+ // Dark stone well-shaft inner liner & deep shadowed water disc inside curb
+ psurf('stone',(u,v)=>{
+  const a=u*TAU;
+  return [wx+Math.cos(a)*(rIn+.02),.02+v*(curbH-.05),wz+Math.sin(a)*(rIn+.02)];
+ },20,4,0x28231e);
+ psurf('lacq',(u,v)=>{
+  const a=u*TAU,r=v*(rIn+.01);
+  return [wx+Math.cos(a)*r,.05,wz+Math.sin(a)*r];
+ },18,2,0x16282e,{pole:[0,1,0]});
+ // Three staggered courses of dry-stone desert blocks + rope-worn coping slabs (min_y == 0.000)
+ for(let c=0;c<3;c++){
+  const nB=14,yB=c*.205,hB=.215,rM=(rIn+rOut)*.5+((c%2)-.5)*.015;
+  for(let i=0;i<nB;i++){
+   const a=(i+(c%2)*.5)/nB*TAU+rr(-.02,.02);
+   const bx=wx+Math.cos(a)*rM,bz=wz+Math.sin(a)*rM;
+   const bw=TAU*rM/nB*1.08,bd=(rOut-rIn)*rr(.92,1.04);
+   const mk=((i+c)%4===0)?'rock':'stone';
+   const col=((i+c)%3===0)?P('stoneD'):P('stone');
+   boxBevel(mk,bx,yB,bz,bd,hB,bw,.024,col,-a);
+  }
+ }
+ // Flat overhanging coping stones around curb rim (y = 0.60..0.68)
+ for(let i=0;i<12;i++){
+  const a=(i+.25)/12*TAU;
+  const rM=(rIn-.02+rOut+.04)*.5;
+  boxBevel('stone',wx+Math.cos(a)*rM,.60,wz+Math.sin(a)*rM,.38,.085,TAU*rM/12*1.08,.02,P('stone'),-a);
+ }
+ // Removable circular acacia-slat & stitched-hide sandstorm cover propped half-off against the rear (-z) of the curb
+ W(wx,0,wz-.86,0,()=>{
+  // Tilted ~62 deg leaning against rear curb stones, resting on y = 0.000 at z = -0.18..0
+  const tilt=1.08,rc=.56;
+  for(let s=-3;s<=3;s++){
+   const sx=s*.15,halfL=Math.sqrt(Math.max(.04,rc*rc-sx*sx));
+   const p0=[sx,.02,-Math.cos(tilt)*halfL*.35],p1=[sx,.02+Math.sin(tilt)*halfL*1.85,Math.cos(tilt)*halfL*1.45];
+   beam('wood',p0,p1,.026,P('wood'),true,5,.024);
+  }
+  // Stitched rawhide cover skin stretched over the wooden slats + rope lift-handle
+  psurf('hide',(u,v)=>{
+   const a=u*TAU,r=v*rc*.94;
+   const lx=Math.cos(a)*r,ll=(Math.sin(a)*r+rc)*.92;
+   return [lx,.035+Math.sin(tilt)*ll,-.12+Math.cos(tilt)*ll];
+  },18,3,P('hide'),{flip:true});
+  for(const hy of [.28,.72]){
+   const hz=-.12+hy/Math.tan(tilt);
+   beam('carved',[-.44,hy,hz-.02],[.44,hy,hz-.02],.020,P('woodD'),true,5);
+  }
+  cord('rope',[[-.10,.56,.18],[0,.64,.14],[.10,.56,.18]],.012,P('rope'));
+ });
+ // Twin forked desert-acacia hardwood posts wedged beside curb at x = wx ± 0.86
+ for(const s of [-1,1]){
+  const px=wx+s*.86,pz=wz;
+  // Base packing stones at y = 0
+  boxBevel('rock',px+s*.08,0,pz-.08,.26,.18,.28,.03,P('stoneD'),.2*s);
+  boxBevel('stone',px-s*.04,0,pz+.09,.22,.15,.24,.025,P('stone'),-.3*s);
+  // Gnarled main post rising to fork crotch at y = 1.84 m
+  beam('wood',[px,0,pz],[px+s*.02,.96,pz+.015],.068,P('woodD'),true,7,.060);
+  beam('wood',[px+s*.02,.94,pz+.015],[px,.1+1.74,pz],.060,P('woodD'),true,7,.056);
+  // Rawhide lashing below fork crotch
+  ring('hide',px,1.78,pz,.062,.018,P('hideD'),PI/2,0,0,12);
+  ring('hide',px,1.82,pz,.062,.018,P('hideD'),PI/2,0,0,12);
+  // Fore & aft Y-fork tines cradling the cross-pole at y = 2.00 m
+  beam('wood',[px,1.82,pz],[px+s*.01,2.18,pz-.16],.046,P('wood'),true,6,.032);
+  beam('wood',[px,1.82,pz],[px+s*.01,2.18,pz+.16],.046,P('wood'),true,6,.032);
+ }
+ // Horizontal hardwood cross-pole windlass + crank peg + wound draw-rope coil
+ const py=2.01;
+ beam('carved',[wx-1.06,py,wz],[wx+1.08,py,wz],.048,P('wood'),true,8,.045);
+ // Rawhide journal collars & wooden crank handle on +x end
+ for(const s of [-1,1])ring('hide',wx+s*.86,py,wz,.054,.014,P('hideD'),0,PI/2,0,12);
+ beam('carved',[wx+1.04,py,wz],[wx+1.04,py-.26,wz+.10],.024,P('woodD'),true,6,.020);
+ beam('carved',[wx+1.04,py-.26,wz+.10],[wx+1.18,py-.26,wz+.10],.020,P('wood'),true,6,.018);
+ // Multi-turn rope winding on cross-pole center
+ for(let k=-4;k<=4;k++)ring('rope',wx+k*.024,py,wz,.058,.013,P('rope'),0,PI/2,0,12);
+ // Taut vertical twisted draw-rope descending to stitched-leather delu bucket
+ cord('rope',[[wx,py-.05,wz],[wx,1.34,wz+.01],[wx,1.18,wz+.02]],.013,P('rope'));
+ // Iron/horn swivel ring + 3 bridle cords + crossed acacia mouth-sticks + bulbous wet leather delu bag
+ ring('iron',wx,1.17,wz+.02,.028,.008,P('iron'),0,0,0,10);
+ const by=.76,br=.165,bz=wz+.02;
+ for(let k=0;k<3;k++){
+  const a=k/3*TAU+.3;
+  cord('rope',[[wx,1.15,bz],[wx+Math.cos(a)*br,by+.26,bz+Math.sin(a)*br]],.008,P('rope'));
+ }
+ ring('hide',wx,by+.255,bz,br,.016,P('hideD'),PI/2,0,0,14);
+ beam('carved',[wx-br,by+.255,bz],[wx+br,by+.255,bz],.014,P('wood'),true,5);
+ beam('carved',[wx,by+.255,bz-br],[wx,by+.255,bz+br],.014,P('wood'),true,5);
+ psurf('hide',(u,v)=>{
+  const a=u*TAU;
+  // v=0 at tied bottom spout, v=1 at open leather rim
+  const prof=v<.15?lerp(.022,.09,v/.15):lerp(.09,br,Math.sin((v-.15)/.85*PI*.58));
+  return [wx+Math.cos(a)*prof,by+v*.255,bz+Math.sin(a)*prof];
+ },16,6,P('hideD'),{flip:true});
+ // Coiled tail of draw-rope resting on a flat stone at the front of the curb (+z)
+ boxBevel('stone',wx-.28,0,wz+.92,.34,.08,.30,.02,P('stone'),.18);
+ for(let c=0;c<3;c++)ring('rope',wx-.28,.088+c*.018,wz+.92,.105-c*.016,.012,P('rope'),PI/2,0,0,14);
+ // Carved stone pouring chute bridging curb rim into the livestock watering trough on +x
+ beam('stone',[wx+.76,.62,wz+.08],[.54,.44,.06],.075,P('stone'),true,6,.065);
+ // Carved limestone & hide-lined livestock watering trough (hawd) on +x (min_y == 0.000)
+ const tx=.88,tz=.10,tw=.62,td=1.42,th=.40,wall=.085;
+ // Trough floor & four dressed-stone walls
+ boxBevel('stone',tx,0,tz,tw,.09,td,.02,P('stoneD'),0);
+ boxBevel('stone',tx-tw/2+wall/2,.07,tz,wall,th-.07,td,.02,P('stone'),0);
+ boxBevel('stone',tx+tw/2-wall/2,.07,tz,wall,th-.07,td,.02,P('stone'),0);
+ boxBevel('stone',tx,.07,tz-td/2+wall/2,tw-wall*1.6,th-.07,wall,.02,P('stoneD'),0);
+ boxBevel('stone',tx,.07,tz+td/2-wall/2,tw-wall*1.6,th-.07,wall,.02,P('stoneD'),0);
+ // Stitched rawhide liner folded over inner rim of trough + cool dark water fill
+ ring('hide',tx,th-.01,tz-.35,.22,.014,P('hideD'),PI/2,0,0,12);
+ psurf('lacq',(u,v)=>[tx+(u-.5)*(tw-wall*2.05),.30,tz+(v-.5)*(td-wall*2.05)],4,6,0x223e46);
+}
+
 // ---------------------------------------------------------------- STANDALONE DEFINITIONS
 defBuilding({key:'tent-roll-small',name:'Rolled goat-hair tent (small)',seed:5701,cls:'prop',cat:'rack',kind:'tent roll',
  w:2.1,d:0.85,h:0.58,budget:18000,front:{x:0,z:.42,yaw:0},tags:{role:'camp load',setting:'outdoor'},
@@ -464,3 +589,8 @@ defBuilding({key:'zariba-thorn-pile',name:'Zariba thorn brush pile',seed:5709,cl
   W( .05,0,-.22,-.14,()=>clThornBundle(1.48,.22,.37));
   W(-.05,0, .24, .16,()=>clThornBundle(1.46,.22,.39));
  }});
+
+defBuilding({key:'well-head',name:'Camp dry-stone well head',seed:5710,cls:'feature',cat:'well',kind:'well',
+ w:3.10,d:2.45,h:2.30,budget:32000,front:{x:0,z:1.22,yaw:0},tags:{role:'well',job:'herding',setting:'outdoor'},
+ note:'a coursed dry-stone desert well curb with half-drawn hide-and-slat cover, forked acacia posts, cross-pole windlass, rope-hung leather delu bucket and stone watering trough',
+ build(o){clWellHead();}});

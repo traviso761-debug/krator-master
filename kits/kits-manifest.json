@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 78,
-  "totalPieces": 3144,
+  "totalPieces": 3150,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -4843,7 +4843,7 @@
       "pack": "desert-nomads",
       "defaultDoorH": 2.1,
       "access": "ground",
-      "pieceCount": 48,
+      "pieceCount": 49,
       "tradeCount": 12,
       "order": [
         "tent-bayt-small",
@@ -4885,6 +4885,7 @@
         "struck-hearth-ring",
         "zariba-thorn-bundle",
         "zariba-thorn-pile",
+        "well-head",
         "cart-camel",
         "camel-litter",
         "tether-hobble",
@@ -5322,6 +5323,16 @@
           "wealth": 0.5,
           "types": []
         },
+        "well-head": {
+          "name": "Camp dry-stone well head",
+          "w": 3.1,
+          "d": 2.45,
+          "h": 2.3,
+          "variants": 2,
+          "family": "well",
+          "wealth": 0.5,
+          "types": []
+        },
         "cart-camel": {
           "name": "Camel cart",
           "w": 2.6,
@@ -5422,7 +5433,8 @@
           "goat-zariba",
           "sheep-fold",
           "cattle-zariba",
-          "tether-line"
+          "tether-line",
+          "well-head"
         ],
         "household service": [
           "tent-sheikh"
@@ -7397,7 +7409,7 @@
       "pack": "tents",
       "defaultDoorH": 2.0,
       "access": "ground",
-      "pieceCount": 34,
+      "pieceCount": 35,
       "tradeCount": 0,
       "order": [
         "tn-ridge-s",
@@ -7425,6 +7437,7 @@
         "tn-roundend-l",
         "tn-wagon-m",
         "tn-screen-s",
+        "tn-struck-pony-load",
         "tn-camp-band",
         "tn-camp-halt",
         "tn-dress-kimr",
@@ -7733,6 +7746,18 @@
           "variants": 2,
           "family": "misc",
           "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tn-struck-pony-load": {
+          "name": "Struck tent poles and felt-roll pony load",
+          "w": 1.5,
+          "d": 2.5,
+          "h": 1.22,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
           "types": [
             "infrastructure"
           ]
@@ -24442,8 +24467,8 @@
       "pack": "iziz",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 65,
-      "tradeCount": 40,
+      "pieceCount": 69,
+      "tradeCount": 41,
       "order": [
         "vern_house_poor_a",
         "vern_house_poor_b",
@@ -24476,6 +24501,10 @@
         "vern_hospital",
         "vern_barracks",
         "vern_alchemist",
+        "vern_merchant_tower",
+        "vern_shrine",
+        "vern_shrine_small",
+        "vern_factor_house",
         "vern_silos",
         "vern_tank",
         "vern_generator",
@@ -24897,6 +24926,59 @@
           "types": [
             "civic",
             "industry"
+          ]
+        },
+        "vern_merchant_tower": {
+          "name": "Merchant wind-catcher tower",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 27.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "single-family dwelling"
+          ]
+        },
+        "vern_shrine": {
+          "name": "Domed shrine",
+          "w": 16.0,
+          "d": 20.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ]
+        },
+        "vern_shrine_small": {
+          "name": "Village domed shrine",
+          "w": 9.0,
+          "d": 12.0,
+          "h": 10.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ]
+        },
+        "vern_factor_house": {
+          "name": "Factor's house and weigh porch",
+          "w": 20.0,
+          "d": 16.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "single-family dwelling",
+            "market/shop"
           ]
         },
         "vern_silos": {
@@ -25353,7 +25435,8 @@
         ],
         "customs officers and clerks": [
           "vern_toll_house",
-          "vern_customs_house"
+          "vern_customs_house",
+          "vern_factor_house"
         ],
         "dairymen": [
           "vern_byre"
@@ -25392,7 +25475,9 @@
         ],
         "household service": [
           "vern_house_rich_a",
-          "vern_house_rich_b"
+          "vern_house_rich_b",
+          "vern_merchant_tower",
+          "vern_factor_house"
         ],
         "industrial workers": [
           "vern_salvage_yard",
@@ -25451,6 +25536,10 @@
           "vern_provisioner",
           "vern_tailor",
           "vern_apothecary"
+        ],
+        "shrine keepers": [
+          "vern_shrine",
+          "vern_shrine_small"
         ],
         "smiths and craftsmen": [
           "vern_smithy",

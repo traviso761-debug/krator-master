@@ -7,9 +7,9 @@
 //                 the front, two lamps on posts, a bell frame beside it
 //   vern_sawpit   the settlers' timber works: an open saw shed on posts over a saw pit with a log across it, the log
 //                 ramp, stacked logs, plank stacks under a lean-to, a sawhorse and a hoist frame
-VERN.def({key:'vern_shrine',name:'Village shrine',family:'civic',tags:{type:['religious','civic'],wealth:'civic',lit:true},w:9,d:12,h:8,build:buildVernShrine});
-VERN.def({key:'vern_sawpit',name:'Saw pit and timber yard',family:'works',tags:{type:['industry'],wealth:'poor',lit:false},w:20,d:14,h:7,build:buildVernSawpit});
-function buildVernShrine(G,o){reseed(8211+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),
+if(!VERN.defs.vern_shrine)VERN.def({key:'vern_shrine',name:'Village shrine',family:'civic',tags:{type:['religious','civic'],wealth:'civic',lit:true},w:9,d:12,h:8,build:buildVernHamletShrine});
+if(!VERN.defs.vern_sawpit)VERN.def({key:'vern_sawpit',name:'Saw pit and timber yard',family:'works',tags:{type:['industry'],wealth:'poor',lit:false},w:20,d:14,h:7,build:buildVernSawpit});
+function buildVernHamletShrine(G,o){reseed(8211+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),
   pl=vC(0xf1ece0),cu=vC(0xffffff),or=vC(vPick(VPAL.orange)),iron=vC(0x2e2a26),gold=vC(0xc9a24a);
  const W=5.4,D=6.6,P0=.35,P1=.35,PY=P0+P1,H=3.1,FZ=D/2;
  vnReg('Village shrine',0,0,5.2,8,{type:['religious','civic']});
@@ -30,8 +30,7 @@ function buildVernShrine(G,o){reseed(8211+(o.v|0));const st=vC(vPick(VPAL.stone)
  {const bx=-W/2-1.7,bz=1.2;for(const s of[-1,1])vPst('vPost',bx+s*.7,0,bz,.08,2.6,wood);vB('vWood',bx,2.6,bz,1.7,.16,.22,0,wood);
   vBall('vFinial',bx,2.15,bz,.32,vC(0x8a6a2a),1.3);vB('vIron',bx,2.4,bz,.05,.25,.05,0,iron);}
  vB('vStone',W/2+1.4,0,1.2,.45,.42,1.8,0,stD);vB('vWood',W/2+1.4,.42,1.2,.55,.07,1.9,0,wood);
- vnPlanter(-1.9,PY,-FZ-.7,1.2,.6,0,stD);vnPlanter(1.9,PY,-FZ-.7,1.2,.6,0,stD);
- vnFolk(0,FZ+3.2,2,.6);}
+ vnPlanter(-1.9,PY,-FZ-.7,1.2,.6,0,stD);vnPlanter(1.9,PY,-FZ-.7,1.2,.6,0,stD);}
 function buildVernSawpit(G,o){reseed(8221+(o.v|0));const wood=vC(vPick(VPAL.woodMid)),stD=vC(vPick(VPAL.stoneDark)),bark=vC(0x5a4632),cut=vC(0xc8a57a),
   sheet=vC(0x8f8a80),earth=vC(0x5e4a36),iron=vC(0x2e2a26);
  vnReg('Saw pit',0,0,9,7,{type:['industry']});
@@ -58,4 +57,4 @@ function buildVernSawpit(G,o){reseed(8221+(o.v|0));const wood=vC(vPick(VPAL.wood
  vBall('vRock',-1.6,.5,4.6,.42,stD,.3);vB('vWood',-1.6,0,4.6,.5,.4,.12,0,wood);
  {const hx=sx0+3.6;for(const s of[-1,1])vBeam([hx,0,s*1.9],[hx,4.6,0],.11,wood);vB('vWood',hx,4.6,0,.2,.2,.6,0,wood);vB('vRope',hx,2.6,0,.03,2.0,.03,0,vC(0x8a7a5a));}
  for(let k=0;k<5;k++)vB('vWood',2.0+k*.45,.08,3.2+((k*7)%3)*.3,.9,.1,.18,k*.6,cut);
- vnWaterButt(-6.6,0,3.6,.5,1.1);vnFolk(sx0,3.2,2,.8);}
+ vnWaterButt(-6.6,0,3.6,.5,1.1);}

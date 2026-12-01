@@ -3603,6 +3603,241 @@
    "group": "life",
    "seconds": 4.4,
    "loop": true
+  },
+  {
+   "name": "guari_duel_guard",
+   "label": "Guari duel guard (mace & buckler)",
+   "group": "melee",
+   "seconds": 2.2,
+   "loop": true
+  },
+  {
+   "name": "guari_mace_strike",
+   "label": "Guari mace-club diagonal smash",
+   "group": "melee",
+   "seconds": 2.8,
+   "loop": false
+  },
+  {
+   "name": "guari_shield_block",
+   "label": "Guari round-shield high block",
+   "group": "defend",
+   "seconds": 2.4,
+   "loop": false
+  },
+  {
+   "name": "guari_captive_kneel_bound",
+   "label": "Guari captive kneeling (wrists bound)",
+   "group": "social",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "double_dark_ramp_procession",
+   "label": "Double Dark ramp procession",
+   "group": "move",
+   "seconds": 1.5,
+   "loop": true,
+   "root_speed": [
+    -0.0,
+    -0.002,
+    0.951
+   ]
+  },
+  {
+   "name": "double_dark_present_offering",
+   "label": "Double Dark present offering & bow",
+   "group": "social",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "double_dark_raise_goblet",
+   "label": "Double Dark raise goblet & drink",
+   "group": "social",
+   "seconds": 5.43,
+   "loop": true
+  },
+  {
+   "name": "khipu_relay_run",
+   "label": "Nutarana khipu relay run",
+   "group": "move",
+   "seconds": 0.67,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    4.247
+   ]
+  },
+  {
+   "name": "khipu_pouch_handover",
+   "label": "Nutarana khipu pouch handover",
+   "group": "social",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "khipu_tie_read",
+   "label": "Tie and read Qori khipu cords",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "weave_backstrap",
+   "label": "Weave on backstrap loom",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "walk_drop_spin",
+   "label": "Walk spinning pushka drop-spindle",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    -0.001,
+    -0.002,
+    1.313
+   ]
+  },
+  {
+   "name": "gourd_pyrography",
+   "label": "Engrave gourd by pyrography",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "smelt_blowpipe",
+   "label": "Smelt silver with huayra blowpipe",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "plaster_paint_frieze",
+   "label": "Plaster and paint huaca frieze",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "foot_plough_dig",
+   "label": "Delve turf with chakitaqlla foot-plough",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "stomp_chuno",
+   "label": "Tread freeze-dried chuno roots",
+   "group": "work",
+   "seconds": 1.8,
+   "loop": true
+  },
+  {
+   "name": "walk_tumpline",
+   "label": "Carry heavy load by forehead tumpline",
+   "group": "move",
+   "seconds": 1.29,
+   "loop": true,
+   "root_speed": [
+    -0.001,
+    -0.002,
+    1.132
+   ]
+  },
+  {
+   "name": "lead_llama_string",
+   "label": "Lead highland llama string",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    -0.001,
+    -0.002,
+    1.358
+   ]
+  },
+  {
+   "name": "forge_pump_bellows",
+   "label": "Pump burdinola forge bellows",
+   "group": "work",
+   "seconds": 2.2,
+   "loop": true
+  },
+  {
+   "name": "forge_quench_tongs",
+   "label": "Quench glowing iron bar with tongs",
+   "group": "work",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "seer_lituus_sky",
+   "label": "Siarak seer mark sky houses with lituus",
+   "group": "social",
+   "seconds": 4.8,
+   "loop": true
+  },
+  {
+   "name": "sport_stone_lift",
+   "label": "Harrijasotzaile stone-lifting contest",
+   "group": "social",
+   "seconds": 4.8,
+   "loop": true
+  },
+  {
+   "name": "txalaparta_play",
+   "label": "Play txalaparta planks with two batons",
+   "group": "social",
+   "seconds": 1.6,
+   "loop": true
+  },
+  {
+   "name": "pelota_wall_strike",
+   "label": "Strike pelota handball against gable wall",
+   "group": "social",
+   "seconds": 2.6,
+   "loop": true
+  },
+  {
+   "name": "banquet_recline_toast",
+   "label": "Recline on kline couch and toast",
+   "group": "social",
+   "seconds": 4.8,
+   "loop": true
+  },
+  {
+   "name": "sheep_shear",
+   "label": "Shear pinned fleece with spring shears",
+   "group": "work",
+   "seconds": 2.6,
+   "loop": true
+  },
+  {
+   "name": "tap_frankincense_bark",
+   "label": "Score frankincense bark & scrape tears",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "climb_date_palm_harvest",
+   "label": "Climb date palm in kamand belt & cut bunch",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "well_draw_water",
+   "label": "Haul well-rope hand-over-hand & pour",
+   "group": "work",
+   "seconds": 4.2,
+   "loop": true
   }
  ],
  "hands": {
