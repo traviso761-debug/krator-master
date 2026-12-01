@@ -3281,7 +3281,7 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				if out_h.length_squared() < 1e-6:
 					continue
 				# the chains the leg swings toward, and a little of their neighbours; more toward the hem than at the waist
-				var w_b := smoothstep(-0.35, 0.70, out_h.normalized().dot(sw_h))
+				var w_b := smoothstep(-0.05, 0.75, out_h.normalized().dot(sw_h))    # (not the back: a share of a side kick drew the robe's back into the buttocks)
 				var w_k := LEG_FOLLOW * w_e * w_b * lerpf(0.55, 1.0, float(k) / float(maxi(1, tw.size() - 1)))
 				if w_k > 0.001:
 					tw[k] = hj + Quaternion.IDENTITY.slerp(q_sw, w_k) * ((tw[k] as Vector3) - hj)
