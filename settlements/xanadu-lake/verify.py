@@ -43,7 +43,9 @@ CITY_JS = r"""
   const C=T.census,tp=XL.tune(key).people;
   R.push({name:'xl-census',ok:Math.abs(C.houses*XL.HH-tp)<=tp*.1,detail:C.houses+' houses x '+XL.HH+' = '+C.peopleHoused+' / '+tp+' '+JSON.stringify(C.byQuarter)+', wealth '+JSON.stringify(C.wealth)+', Andean '+C.andean});
   const front=p=>h(p.x+Math.sin(p.ry)*p.d/2,p.z+Math.cos(p.ry)*p.d/2),sh=P.filter(p=>p.key==='xa_quay'||p.key==='xa_ghat');
-  const wet=P.filter(p=>!p.water&&p.key!=='xa_fish_racks'&&h(p.x,p.z)<0);
+  /* the footbridge spans the stream, its middle over the bed: its four corners stand on the banks (tests/test-xl-towns.js inWater) */
+  const cnr=o=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[o.c[0]+a*o.u[0]*o.hw-b*o.u[1]*o.hd,o.c[1]+a*o.u[1]*o.hw+b*o.u[0]*o.hd]);
+  const wet=P.filter(p=>!p.water&&p.key!=='xa_fish_racks'&&(p.key==='xa_bridge'&&p.bo?cnr(p.bo).some(q=>h(q[0],q[1])<0):h(p.x,p.z)<0));
   R.push({name:'xl-shore',ok:sh.length>=2&&sh.every(p=>Math.abs(p.o.y)<=2&&front(p)<0)&&!wet.length,
    detail:sh.map(p=>p.key+' deck '+p.o.y.toFixed(1)+' front '+front(p).toFixed(1)).join(', ')+(wet.length?'; under the level: '+wet.slice(0,3).map(p=>p.id+' '+p.key).join(', '):'; nothing else under the level')});
   const BS=Q.boatSpot?Q.boatSpot():[],bad=BS.filter(b=>b.beached?!(b.h>-1.5&&b.h<2):b.h>-.5),c=S.craft,n=k=>BS.filter(b=>b.key===k).length;
