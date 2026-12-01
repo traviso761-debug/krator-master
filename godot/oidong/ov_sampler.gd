@@ -14,6 +14,7 @@ var station_id := "valley"
 var landform_kind := "none"
 ## the hamlets' footprints (oidong/ov_village.gd): the sward keeps out of the houses (read as water by the grass module)
 var keep_out: Array = []
+var keep_out_near: Array = []       # [x, z, r] round each hamlet: the footprints are looked at only inside one
 const Village := preload("res://oidong/ov_village.gd")
 
 
@@ -30,8 +31,12 @@ func water_h(x: float, z: float) -> float:
 	var L: Dictionary = ground.call("lake_at", x, z)
 	if not L.is_empty():
 		return float(L["level"])
-	if not keep_out.is_empty() and Village.inside(keep_out, x, z):
-		return terrain_h(x, z) + 1.0
+	for c_v: Variant in keep_out_near:
+		var c: Array = c_v
+		if absf(x - float(c[0])) < float(c[2]) and absf(z - float(c[1])) < float(c[2]):
+			if Village.inside(keep_out, x, z):
+				return terrain_h(x, z) + 1.0
+			break
 	# the river's channel (the bake's wet field is 1 across it): its water stands over its bed
 	if float(ground.call("wet_at", x, z)) > 0.985:
 		return terrain_h(x, z) + 1.3

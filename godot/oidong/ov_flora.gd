@@ -196,7 +196,7 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 		return "bodhi"
 	if temp > 6.5:
 		# the foothills' broadleaf forest, with glades
-		var p2 := 0.70 * slope_k * smoothstep(0.22, 0.42, grove)
+		var p2 := 0.70 * slope_k * smoothstep(0.22, 0.42, grove) * (1.0 - 0.96 * _clearing(x, z))
 		if u > p2:
 			return ""
 		if u2 < 0.26:
@@ -216,7 +216,7 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 		return "cloudpine"
 	if temp > 2.5:
 		# the conifers, thinning to the tree line
-		var p3 := 0.62 * slope_k * smoothstep(2.5, 4.5, temp) * (0.45 + 0.55 * smoothstep(0.25, 0.5, grove))
+		var p3 := 0.62 * slope_k * smoothstep(2.5, 4.5, temp) * (0.45 + 0.55 * smoothstep(0.25, 0.5, grove)) * (1.0 - 0.96 * _clearing(x, z))
 		if u > p3:
 			return ""
 		if u2 < 0.36:
@@ -227,6 +227,22 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 			return "cloudpine"
 		return "stupa"
 	return ""
+
+
+## how far inside a hamlet's clearing a point is (0 outside, 1 well in): the villagers keep the forest back from the houses
+## and the fields, the clearing's edge wandering with the ground (a round hole in a forest reads as a stamp)
+func _clearing(x: float, z: float) -> float:
+	var g := 0.0
+	for c_v: Variant in keep_out_near:
+		var c: Array = c_v
+		if c.size() < 4:
+			continue
+		var d := Vector2(x - float(c[0]), z - float(c[1])).length()
+		if d > float(c[3]) * 1.3:
+			continue
+		var r := float(c[3]) * (0.80 + 0.45 * Smp.vnoise2(x / 85.0, z / 85.0, 47))
+		g = maxf(g, 1.0 - smoothstep(r * 0.70, r, d))
+	return g
 
 
 ## in a hamlet's footprint (or within `pad` of its houses' boxes, which carry 1.5 m already)

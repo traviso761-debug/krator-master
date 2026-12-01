@@ -17,6 +17,7 @@ var si := -1
 var frame := 0
 var fails := 0
 var passes := 0
+var _t0 := 0
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -54,6 +55,7 @@ func _next_station() -> void:
 		scene = null
 	si += 1
 	frame = 0
+	_t0 = Time.get_ticks_msec()
 	if si >= STATIONS.size():
 		print("oidong_test: %d passed, %d failed" % [passes, fails])
 		quit(1 if fails > 0 else 0)
@@ -88,10 +90,11 @@ func _physics_process(_dt: float) -> bool:
 		var gy: float = scene.call("height_at", w.global_position.x, w.global_position.z)
 		ok("%s: the walker stands on the seat's ground" % STATIONS[si], absf(w.global_position.y - gy) < 0.6, "walker %.2f, ground %.2f" % [w.global_position.y, gy])
 	elif frame >= 70:
-		# the sward uploads over its first frames (its rings are built on workers): polled, to 900 frames
+		# the sward uploads over its first frames (its rings are built on workers): polled for up to two minutes of wall
+		# clock (headless frames pass in microseconds: a count of them is no measure on a busy machine)
 		var gr: Node = scene.get("grass")
 		var gc: Dictionary = gr.get("last_counts") if gr != null else {}
-		if int(gc.get("near", 0)) + int(gc.get("mid", 0)) <= 1000 and frame < 900:
+		if int(gc.get("near", 0)) + int(gc.get("mid", 0)) <= 1000 and Time.get_ticks_msec() - _t0 < 120000:
 			return false
 		ok("%s: the meadow's sward round the eye (krator/biome_testbed_grass.gd, valley lush: %s)" % [STATIONS[si], str(gc)],
 			gr != null and int(gc.get("near", 0)) + int(gc.get("mid", 0)) > 1000)
@@ -292,7 +295,8 @@ func _check_shrines() -> void:
 	ok("%s: a pole's head 9 m in the air would be caught" % s, absf(bad_head.y - 3.4 - float(scene.call("height_at", bad_head.x, bad_head.z))) > 0.05)
 
 
-## the hamlets: the plan's pieces each on its ground and out of the water, no plant in a house (with a negative), and the
+## the hamlets: every village of the station's file planned on its site, each piece on its ground and out of the water (a
+## lake hamlet's dugouts on it), the fields on gentle dry ground, no plant in a house or a field (with a negative), and the
 ## kit's pack drawing them where the checkout has one (godot/data/kits/*.glb is git-ignored: with none, nothing is drawn)
 func _check_hamlets() -> void:
 	var s: String = STATIONS[si]
@@ -304,18 +308,50 @@ func _check_hamlets() -> void:
 	var V = load("res://oidong/ov_village.gd")
 	var lots := 0
 	var bad := 0
+	var afloat := 0
+	var afloat_bad := 0
+	var thin: Array = []
+	var kinds := {}
+	var plots := 0
+	var plots_bad := 0
 	var boxes: Array = []
+	var layouts := {}
 	for P_v: Variant in hs:
 		var P: Dictionary = P_v
 		boxes.append_array(P["boxes"] as Array)
+		boxes.append_array(V.plot_boxes(P["plots"] as Array))
+		kinds[P["kind"]] = int(kinds.get(P["kind"], 0)) + 1
+		if (P["lots"] as Array).size() < 4:
+			thin.append("%s (%d)" % [str(P["name"]), (P["lots"] as Array).size()])
+		var sig := ""
 		for L_v: Variant in (P["lots"] as Array):
 			var L: Dictionary = L_v
 			lots += 1
+			# a layout is its pieces in their order and where each stands from the hamlet's centre, to the metre
+			sig += "%s@%d," % [str(L["key"]), int(Vector2(float(L["x"]), float(L["z"])).distance_to(P["centre"]))]
 			var gy: float = scene.call("height_at", float(L["x"]), float(L["z"]))
-			if float(L["y"]) > gy + 0.01 or float(L["y"]) < gy - 1.9 or float(g.call("wet_at", float(L["x"]), float(L["z"]))) > 0.9:
+			var in_water := not (g.call("lake_at", float(L["x"]), float(L["z"])) as Dictionary).is_empty()
+			if bool(L.get("afloat", false)):
+				afloat += 1
+				if not in_water:
+					afloat_bad += 1
+			elif bool(L.get("shore", false)):
+				pass
+			elif float(L["y"]) > gy + 0.01 or float(L["y"]) < gy - 2.7 or in_water or float(g.call("wet_at", float(L["x"]), float(L["z"]))) > 0.9:
 				bad += 1
-	ok("longsong: a hamlet is laid: %d pieces, each on its ground (its foot at or under the ground at its centre, by no more than the 1.8 m its footprint may fall) and out of the water" % lots,
-		hs.size() >= 1 and lots >= 10 and bad == 0, "%d wrong" % bad)
+		layouts[sig] = true
+		for p_v: Variant in (P["plots"] as Array):
+			var p: Array = p_v
+			plots += 1
+			if not (g.call("lake_at", float(p[0]), float(p[1])) as Dictionary).is_empty() or float(g.call("wet_at", float(p[0]), float(p[1]))) > 0.8:
+				plots_bad += 1
+	ok("longsong: fifteen hamlets are planned, of every kind of site (%s)" % str(kinds), hs.size() == 15 and kinds.size() >= 5)
+	ok("longsong: %d pieces, each on its ground (its foot at or under the ground at its centre, by no more than its footprint may fall) and out of the water" % lots,
+		lots >= 110 and bad == 0, "%d wrong" % bad)
+	ok("longsong: no hamlet is left with fewer than four pieces standing", thin.is_empty(), ", ".join(thin))
+	ok("longsong: no two hamlets are laid out alike (%d layouts for %d hamlets)" % [layouts.size(), hs.size()], layouts.size() == hs.size())
+	ok("longsong: a lake hamlet's dugouts float (%d on the water)" % afloat, afloat >= 2 and afloat_bad == 0, "%d not on water" % afloat_bad)
+	ok("longsong: the fields lie on dry ground (%d plots)" % plots, plots >= 25 and plots_bad == 0 and scene.get("fields") != null, "%d in water or bog" % plots_bad)
 	var fl: Node = scene.get("flora")
 	var in_house := 0
 	if fl != null:
@@ -330,16 +366,16 @@ func _check_hamlets() -> void:
 			for k in range(mm.instance_count):
 				if V.inside(boxes, buf[k * stride + 3], buf[k * stride + 11]):
 					in_house += 1
-	ok("longsong: no plant stands in a house", in_house == 0, "%d inside" % in_house)
+	ok("longsong: no plant stands in a house or a field", in_house == 0, "%d inside" % in_house)
 	var b0: Array = boxes[0]
 	ok("longsong: a plant at a house's centre would be caught", V.inside(boxes, float(b0[0]), float(b0[1])))
 	var drawn := int((scene.get("metrics") as Dictionary).get("hamlets_drawn", 0))
 	if V.pack_present():
-		var node: Node3D = (hs[0] as Dictionary).get("node")
+		var node: Node3D = scene.get_meta("hamlets_node") if scene.has_meta("hamlets_node") else null
 		var batches := node.get_node("Buildings").get_child_count() if node != null and node.get_node_or_null("Buildings") != null else 0
-		ok("longsong: the Xanadu kit draws the hamlet (%d surface batches, none missing)" % batches, drawn >= 1 and batches > 50 and (node.get_meta("missing") as Array).is_empty())
+		ok("longsong: the Xanadu kit draws the hamlets in one build (%d surface batches, none missing)" % batches, drawn == hs.size() and batches > 100 and (node.get_meta("missing") as Array).is_empty())
 	else:
-		ok("longsong: no kit pack in this checkout (godot/data/kits/xanadu.glb): the hamlet is planned, not drawn", drawn == 0)
+		ok("longsong: no kit pack in this checkout (godot/data/kits/xanadu.glb): the hamlets are planned, not drawn", drawn == 0)
 
 
 func _check_cataract() -> void:

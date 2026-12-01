@@ -27,16 +27,18 @@
 - [ ] **Three stations.** `longsong`, `cataract` and `mirror` (the High Rift by Lake Verdigris). Owed: the High Rift's
   head (the pass), the Opaline staircase where the High Rift opens into the valley, a lake-shore station on the 2,000 m
   lake, a bench village's.
-- [ ] **One hamlet is drawn, and no village is moved.** `tools/valley_places.py` writes a first-cut proposal
-  (`godot/data/oidong-valley/places-proposal.json`: a site of the kind each of Longsong's fifteen villages' names means, and
-  shrines on knolls, bench lips, the passes' cols and the Cataract's table); its readings of the names and its 20 km reach
-  are the proposal's own, for the owner to correct. `godot/oidong/ov_village.gd` draws Shar at its proposed site (the
-  river's terrace 2 km north-east of Longsong) from the Xanadu kit's pack: a lane, thirteen pieces, no people, no fields,
-  no interiors; the pack is git-ignored, so a checkout without it plans the hamlet and draws nothing. The region's ring,
-  the sim's books and the web page are as they were. The shrines (`ov_shrine.gd`: a whitewashed chorten and its prayer
-  flags by each seat and on the cauldron's rim) are Godot-native stand-ins: the Order's own architecture is not a kit.
-  The passes are found and recorded (`tools/valley_passes.py`, `godot/data/oidong-valley/passes.json`) but not cut as
-  tracks. Strongbow's elevator is a record only.
+- [ ] **Longsong's fifteen villages are drawn at PROPOSED sites, and no village is moved.** `tools/valley_places.py`
+  picks a site for each on the Longsong station's own baked ground (`godot/data/oidong-valley/longsong/hamlets.json`:
+  within 9 km, of the kind its name is read to mean: the river's terrace, a tarn's shore, a spring, the hills' foot, a
+  bench's lip, a knoll), and `godot/oidong/ov_village.gd` draws them from the Xanadu kit's pack with their fields. The
+  readings of the names are the proposal's own, for the owner to correct. The region's ring (`src/48-world-site.js`),
+  the sim's books, the web page and the scale model are as they were: adopting the sites there is a separate decision
+  (it moves `LS.RING` and the year test). The hamlets are placement only: no people, no interiors, no roads between them,
+  and the pack is git-ignored, so a checkout without it plans them and draws only the fields.
+- [ ] **The shrines are stand-ins.** `ov_shrine.gd`'s whitewashed chorten and prayer flags stand by each seat, on the
+  cauldron's rim, at the head of each hill hamlet's lane and on the shrine sites of `hamlets.json`; the Order's own
+  architecture is not a kit. The passes are found and recorded (`tools/valley_passes.py`,
+  `godot/data/oidong-valley/passes.json`) but not cut as tracks. Strongbow's elevator is a record only.
 - [ ] **A cliff on a heightfield stripes.** The cauldron's and the canyon's walls stand at 67-84 degrees on 4 m and 32 m
   cells: seen along the wall, the columns of long triangles shade in vertical bands. Wants the wall as its own mesh.
 - [ ] **Esper's and Guari's fog lines do nothing.** `esper.gd` and `guari.gd` set `sky.preset["air"]["fogDensity"]`;

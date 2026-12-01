@@ -20,9 +20,8 @@ const ValleySampler := preload("res://oidong/ov_sampler.gd")
 const ValleyCataract := preload("res://oidong/ov_cataract.gd")
 const ValleyShrine := preload("res://oidong/ov_shrine.gd")
 const ValleyVillage := preload("res://oidong/ov_village.gd")
-## the hamlets drawn at a station: [id, x, z] in its frame. Shar on the river's terrace north-east of Longsong is the site
-## tools/valley_places.py proposes for it (godot/data/oidong-valley/places-proposal.json): a proposal drawn, nothing moved
-const HAMLETS := {"longsong": [["shar", 1000.0, -1700.0]]}
+## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
+## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WXCELLS := "res://data/atmos/wxcells.json"
 const DATA := "res://data/oidong-valley/"
@@ -44,6 +43,8 @@ var cataract: Node3D = null
 var shrines: Array = []       # the shrines drawn (oidong/ov_shrine.gd): Node3D, each with meta "at"
 var hamlets: Array = []       # the hamlets' plans (oidong/ov_village.gd plan()), each with "node" where the kit's pack drew it
 var _pois_held := false
+var _places: Dictionary = {}      # <station>/hamlets.json, {} where the station has none
+var fields: MeshInstance3D = null
 var _meta: Dictionary = {}
 
 
@@ -65,6 +66,10 @@ func _parse_cli_args() -> void:
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(_site_data_dir() + "ground.json"))
 	if doc is Dictionary:
 		_meta = doc
+	if FileAccess.file_exists(_site_data_dir() + "hamlets.json"):
+		var pd: Variant = JSON.parse_string(FileAccess.get_file_as_string(_site_data_dir() + "hamlets.json"))
+		if pd is Dictionary:
+			_places = pd
 
 
 func _site_px() -> Vector2:
@@ -199,10 +204,10 @@ func _setup_world() -> void:
 		(sky.preset["clouds"] as Dictionary)["cirrusHeight"] = maxf(9000.0, base_y + 9500.0)
 		sky._update()
 	_setup_weather()
-	if metrics["ground_loaded"] and not OS.get_cmdline_user_args().has("--no-shrines"):
-		_setup_shrines()
 	if metrics["ground_loaded"] and not OS.get_cmdline_user_args().has("--no-villages"):
 		_setup_hamlets()
+	if metrics["ground_loaded"] and not OS.get_cmdline_user_args().has("--no-shrines"):
+		_setup_shrines()
 	town = EsperTown.new()
 	town.set("laid", {"centre": [0.0, 0.0]})
 	metrics["town_loaded"] = false
@@ -241,50 +246,81 @@ func _setup_shrines() -> void:
 		var pool := Vector3(float((C["pool"] as Array)[0]), 0.0, float((C["pool"] as Array)[2]))
 		var p := pool + (-d).rotated(Vector3.UP, deg_to_rad(74.0)) * (float(C.get("pool_r", 500.0)) + 95.0)
 		spots.append(Vector3(p.x, height_at(p.x, p.z), p.z))
+	# the station's own shrine sites (hamlets.json: knolls, bench lips and tarn shores no village took), and a chorten at the
+	# head of every hill hamlet's lane (the herders' and the bench villages': the flags' place)
+	for s_v: Variant in (_places.get("shrines", []) as Array):
+		var S: Dictionary = s_v
+		spots.append(Vector3(float(S["x"]), 0.0, float(S["z"])))
+	for P_v: Variant in hamlets:
+		var P: Dictionary = P_v
+		if str(P["kind"]) in ["knoll", "balcony"]:
+			var la: Vector2 = (P["lane"] as Array)[0]
+			var lb: Vector2 = (P["lane"] as Array)[1]
+			var q := la + (la - lb).normalized() * 30.0
+			spots.append(Vector3(q.x, 0.0, q.y))
+	var boxes: Array = hamlet_keep_out()[0]
 	for sp_v: Variant in spots:
 		var sp: Vector3 = sp_v
 		if not (ground.call("lake_at", sp.x, sp.z) as Dictionary).is_empty() or float(ground.call("wet_at", sp.x, sp.z)) > 0.9:
 			continue
-		var g: Node3D = ValleyShrine.shrine(town_root, Vector3(sp.x, height_at(sp.x, sp.z), sp.z), Callable(self, "height_at"), 4, 11.0, 1.0, atan2(-sp.x, -sp.z))
-		g.set_meta("at", Vector3(sp.x, height_at(sp.x, sp.z), sp.z))
+		# not in a house or a field, and its poles' ground within 4 m of its own (a brow, not a face)
+		if ValleyVillage.inside(boxes, sp.x, sp.z):
+			continue
+		var y0 := height_at(sp.x, sp.z)
+		var rough := 0.0
+		for k in range(8):
+			rough = maxf(rough, absf(height_at(sp.x + cos(TAU * k / 8.0) * 12.0, sp.z + sin(TAU * k / 8.0) * 12.0) - y0))
+		if rough > 4.0:
+			continue
+		var g: Node3D = ValleyShrine.shrine(town_root, Vector3(sp.x, y0, sp.z), Callable(self, "height_at"), 4, 11.0, 1.0, atan2(-sp.x, -sp.z))
+		g.set_meta("at", Vector3(sp.x, y0, sp.z))
 		shrines.append(g)
 	stats["shrines"] = shrines.size()
 
 
-## THE HAMLETS (oidong/ov_village.gd: the Xanadu kit's houses along a lane, on the ground under them). The lane runs along
-## the contour at its centre. With no kit pack in the checkout the plan is still made (the plants and the sward keep out of
-## its footprints) and nothing is drawn: metrics.hamlets_drawn says which
+## THE HAMLETS (oidong/ov_village.gd: the Xanadu kit's houses along a lane, on the ground under them, by the kind of their
+## site: the river's terrace, a tarn's shore, a spring, the hills' foot, a bench's lip, a knoll; their fields beside them).
+## Every hamlet of the station's file is planned; their buildings are drawn in one build from the kit's pack. With no pack
+## in the checkout the plans are still made (the plants and the sward keep out of the footprints, the fields are drawn)
+## and no building is: metrics.hamlets_drawn says which
 func _setup_hamlets() -> void:
 	var t0 := Time.get_ticks_msec()
-	var drawn := 0
-	for h_v: Variant in (HAMLETS.get(station, []) as Array):
-		var h: Array = h_v
-		var c := Vector2(float(h[1]), float(h[2]))
-		var gx := height_at(c.x + 30.0, c.y) - height_at(c.x - 30.0, c.y)
-		var gz := height_at(c.x, c.y + 30.0) - height_at(c.x, c.y - 30.0)
-		var yaw := atan2(gx, -gz) if Vector2(gx, gz).length() > 0.3 else 0.3
-		var P: Dictionary = ValleyVillage.plan(str(h[0]), c, yaw, Callable(self, "height_at"), Callable(ground, "wet_at"), Callable(ground, "lake_at"))
-		P["id"] = str(h[0])
-		if not _cli_no_desert:
-			var node: Node3D = ValleyVillage.build(town_root, P["lots"])
-			if node != null:
-				P["node"] = node
-				drawn += 1
+	var lots: Array = []
+	var plots: Array = []
+	for h_v: Variant in (_places.get("hamlets", []) as Array):
+		var P: Dictionary = ValleyVillage.plan(h_v as Dictionary, Callable(self, "height_at"), Callable(ground, "wet_at"), Callable(ground, "lake_at"))
 		hamlets.append(P)
+		lots.append_array(P["lots"] as Array)
+		plots.append_array(P["plots"] as Array)
+	var drawn := 0
+	if not hamlets.is_empty():
+		var node: Node3D = ValleyVillage.build(town_root, lots)
+		if node != null:
+			drawn = hamlets.size()
+			set_meta("hamlets_node", node)
+		fields = ValleyVillage.build_fields(town_root, plots, Callable(self, "height_at"))
 	metrics["hamlets"] = hamlets.size()
 	metrics["hamlets_drawn"] = drawn
+	metrics["hamlet_lots"] = lots.size()
+	metrics["field_plots"] = plots.size()
 	metrics["hamlets_ms"] = Time.get_ticks_msec() - t0
 
 
-## every hamlet's footprints, and a box round each hamlet for the quick test
+## every hamlet's footprints and fields, and a box round each hamlet for the quick test
 func hamlet_keep_out() -> Array:
 	var boxes: Array = []
 	var near: Array = []
 	for P_v: Variant in hamlets:
 		var P: Dictionary = P_v
 		boxes.append_array(P["boxes"] as Array)
+		boxes.append_array(ValleyVillage.plot_boxes(P["plots"] as Array))
 		var c: Vector2 = P["centre"]
-		near.append([c.x, c.y, 140.0])
+		# the fourth number is the clearing's radius: the forest is kept back 70 m past the hamlet's furthest house or plot
+		var reach := 0.0
+		for b_v: Variant in (P["boxes"] as Array) + ValleyVillage.plot_boxes(P["plots"] as Array):
+			var bx: Array = b_v
+			reach = maxf(reach, Vector2(float(bx[0]) - c.x, float(bx[1]) - c.y).length())
+		near.append([c.x, c.y, 300.0, reach + 70.0])
 	return [boxes, near]
 
 
@@ -311,6 +347,7 @@ func _setup_desert() -> void:
 		var t1 := Time.get_ticks_msec()
 		sampler = ValleySampler.new(ground)
 		sampler.set("keep_out", hamlet_keep_out()[0])
+		sampler.set("keep_out_near", hamlet_keep_out()[1])
 		if str(_meta.get("kit", "oidong")) == "highrift":
 			sampler.set("biome_id", "highrift")          # the grass module's alpine turf (eco 3)
 			sampler.set("grass_density", 0.5)
@@ -445,18 +482,29 @@ func site_pois() -> Array:
 			{"label": "The table and the river going over, from above", "eye": lip - d * 1500.0 + side * 700.0 + Vector3(0, 520.0, 0), "target": lip + d * 300.0 + Vector3(0, -200.0, 0)},
 			{"label": "Up the valley from the lip", "eye": lip - d * 60.0 + Vector3(0, 40.0, 0), "target": lip - d * 30000.0 + Vector3(0, 1800.0, 0)},
 		] + out
-	for g_v: Variant in shrines:
+	for g_v: Variant in shrines.slice(0, 2):
 		var sp: Vector3 = (g_v as Node3D).get_meta("at")
 		var off := Vector3(sp.x, 0.0, sp.z).normalized() * 17.0 if Vector2(sp.x, sp.z).length() > 1.0 else Vector3(17.0, 0.0, 0.0)
 		out.append({"label": "A chorten and its flags", "eye": Vector3(sp.x + off.x + 4.0, sp.y + 2.4, sp.z + off.z - 3.0), "target": Vector3(sp.x, sp.y + 3.4, sp.z)})
-	for P_v: Variant in hamlets:
+	var seen := {}
+	var by_near: Array = hamlets.duplicate()
+	by_near.sort_custom(func(A: Dictionary, B: Dictionary) -> bool: return (A["centre"] as Vector2).length() < (B["centre"] as Vector2).length())
+	for P_v: Variant in by_near:
 		var P: Dictionary = P_v
+		if seen.has(P["kind"]) or (P["lots"] as Array).size() < 4:
+			continue
+		seen[P["kind"]] = true
 		var la: Vector2 = (P["lane"] as Array)[0]
 		var lb: Vector2 = (P["lane"] as Array)[1]
 		var hc: Vector2 = P["centre"]
-		var back := la + (la - lb).normalized() * 16.0
-		out.append({"label": "The hamlet's lane (walk)", "walk": true, "walk_pos": Vector3(back.x, 0, back.y), "yaw_deg": rad_to_deg(atan2(-(lb.x - la.x), -(lb.y - la.y))), "pitch_deg": 2.0})
-		out.append({"label": "The hamlet on the river's terrace", "eye": Vector3(hc.x - 150.0, y.call(hc.x, hc.y) + 46.0, hc.y + 120.0), "target": Vector3(hc.x, y.call(hc.x, hc.y) + 4.0, hc.y)})
+		var side := Vector2(-(lb - la).normalized().y, (lb - la).normalized().x)
+		var e := hc - (lb - la).normalized() * 150.0 - side * 120.0
+		out.append({"label": "%s, a %s hamlet" % [str(P["name"]), str(P["kind"])], "eye": Vector3(e.x, y.call(hc.x, hc.y) + 52.0, e.y), "target": Vector3(hc.x, y.call(hc.x, hc.y) + 4.0, hc.y)})
+		if str(P["kind"]) in ["terrace", "lake"]:
+			var back := la + (la - lb).normalized() * 16.0
+			out.append({"label": "%s's lane (walk)" % str(P["name"]), "walk": true, "walk_pos": Vector3(back.x, 0, back.y), "yaw_deg": rad_to_deg(atan2(-(lb.x - la.x), -(lb.y - la.y))), "pitch_deg": 2.0})
+	if hamlets.size() > 3:
+		out.append({"label": "The villages round the seat from above", "eye": Vector3(600.0, y0 + 1500.0, 2600.0), "target": Vector3(-300.0, y0, -900.0)})
 	var rv := river_near()
 	if rv.x != INF:
 		out.append({"label": "The river", "eye": Vector3(rv.x + 90.0, rv.y + 9.0, rv.z + 60.0), "target": Vector3(rv.x - 600.0, rv.y + 40.0, rv.z - 300.0)})
