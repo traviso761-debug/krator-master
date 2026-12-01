@@ -348,7 +348,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"idle_clip": "ual_arms_folded",
 		"skin": "#d2a384",
 		"hair": "short02",
-		"beard": "Beard_Short",
+		"beard": "",
 		"hair_color": "#261c16",
 		"eye_color": "#3b281c",
 		"ancestry": {"african": 0.16, "asian": 0.34, "caucasian": 0.50},

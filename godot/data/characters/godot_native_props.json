@@ -2590,15 +2590,15 @@
    "kind": "sword",
    "grip": "fist",
    "blade": [
-    0.08,
-    1.08
+    0.075,
+    0.985
    ],
    "support": [
     0.0,
-    -0.14,
+    -0.13,
     0.0,
     0.0,
-    -0.14,
+    -0.13,
     0.0
    ],
    "people": "izani",
@@ -2614,7 +2614,7 @@
    "grip": "fist",
    "blade": [
     0.065,
-    0.795
+    0.81
    ],
    "sheath": "viz_iziz_mirror_scabbard",
    "people": "izani",
@@ -2642,12 +2642,12 @@
    "grip": "fist",
    "arrow_arm": 1.65,
    "string": [
-    0.0,
-    0.72,
-    -0.14,
-    0.0,
-    -0.72,
-    -0.14
+    0,
+    0.78,
+    -0.1,
+    0,
+    -0.78,
+    -0.1
    ],
    "arrow": "arrow",
    "people": "talovolci",
@@ -2657,12 +2657,12 @@
    "godot_native": true
   },
   {
-   "label": "Darmodhi's Twin-Headed Lugged Lacquer Spear",
+   "label": "Darmodhi's Rosewood Double-Ended Partisan Spear",
    "hand": "R",
    "kind": "spear",
    "grip": "fist",
    "blade": [
-    0.74,
+    0.72,
     1.0
    ],
    "support": [
@@ -2683,7 +2683,12 @@
    "label": "Darmodhi's Carved Speckled Meerschaum Pipe",
    "hand": "L",
    "kind": "tool",
-   "grip": "fist",
+   "grip": "pinch",
+   "upright": [
+    0,
+    1,
+    0
+   ],
    "people": "jimjam",
    "culture_label": "Jimjam",
    "id": "drm_darmodhi_clay_pipe",
@@ -2696,15 +2701,15 @@
    "kind": "spear",
    "grip": "fist",
    "blade": [
-    0.36,
-    0.97
+    0.34,
+    1.02
    ],
    "support": [
     0.0,
-    -0.24,
+    -0.26,
     0.0,
     0.0,
-    0.16,
+    0.14,
     0.0
    ],
    "people": "voth_arcologies",
@@ -2743,12 +2748,12 @@
    "grip": "fist",
    "arrow_arm": 1.65,
    "string": [
-    0.0,
-    0.64,
-    -0.15,
-    0.0,
-    -0.64,
-    -0.15
+    0,
+    0.7,
+    -0.11,
+    0,
+    -0.7,
+    -0.11
    ],
    "arrow": "arrow",
    "people": "beast_riders",
@@ -2774,7 +2779,7 @@
    "godot_native": true
   },
   {
-   "label": "Rorri's Notched Rune-Etched Fellgang Raider Cleaver",
+   "label": "Rorri's Notched Rune-Etched Fellgang Executioner Cleaver",
    "hand": "R",
    "kind": "sword",
    "grip": "fist",
@@ -2797,14 +2802,14 @@
    "godot_native": true
   },
   {
-   "label": "Rorri's Fellgang Bearded Raider Hatchet",
+   "label": "Rorri's Broad Forged Steel Bearded Raiding Hatchet",
    "hand": "L",
    "kind": "axe",
    "grip": "fist",
    "low_turn": 0,
    "blade": [
-    -0.44,
-    -0.26
+    -0.45,
+    -0.24
    ],
    "people": "fellgangs",
    "culture_label": "Fellgangs",
@@ -2822,7 +2827,7 @@
    "subset": "Named Heroes Batch A",
    "blade": [
     0.06,
-    0.8
+    0.805
    ],
    "support": [
     0.0,
