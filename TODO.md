@@ -215,6 +215,12 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 
 ## Ride along with the next all-builds rebuild
 
+- **`kits/crops`: add the frankincense record** (2026-11-30, `settlements/mantis`): the kit has myrrh but no frankincense, and a record
+  added to `kits/crops/src/20-crop-records.js` reaches 100 build commands. The record is written and waiting in the kit's own shape
+  at `settlements/mantis/src/45-mn-incense.js` (`MN_INCENSE.CROPS.frankincense.R`: `R('frankincense', 'Frankincense', 'medicine',
+  [4, 5], [0, 2], {form: 'tree', also: ['fuel', 'reagent'], src: 'sedesert', home: ['sedesert'], stores: ['dried'], ...})`). Add it
+  beside `myrrh`, then delete the `R` there: `node settlements/mantis/test-mn-town.js` fails on purpose the day the kit has it.
+
 - **Settlement interior grass, proper snow accumulation & out-of-polygon biome station relocations** (2026-11-29, owner-approved on `claude/integration-4`):
   - **Grass inside settlements where appropriate:** Ensure 3D grass (`BIO` grass / `KratorWorldGrass` / `biome_testbed_grass.gd`) populates lawns, parks, orchards, unpaved courtyards, and roadside verges inside settlements, strictly masked off paved streets, building footprints, indoor floors, and water channels.
   - **Proper surface snow accumulation:** Add dynamic/climate-driven snow accumulation on upward-facing terrain, roofs, walls, and props alongside falling snow weather particles.
