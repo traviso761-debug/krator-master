@@ -91,7 +91,7 @@ B[1]=function(T,st,lv){const S=SP[T.sp],M=means(),bc=bk(pick(PAL.kanukaBark),1,M
   spots.push(e);}
  const hc=C(pick(S.leaf)),R=T.crownR,cy=top-R*.15;
  /* each spray's stems on its twig's end (2026-11-30: up to R*.35 off it and .35 m up, past the bake's seating reach); the same draws */
- for(const p of spots){for(let c=0,n=lv===2?ri(2,3):1;c<n;c++){const q=rr(0,TAU),d=Math.min(R*.35*Math.sqrt(rng()),p.r||.1);
+ for(const p of spots){for(let c=0,n=lv===2?ri(2,3):1;c<n;c++){const q=rr(0,TAU),d=Math.min(R*.35*Math.sqrt(rng()),p.r>0?p.r:.1);
    clumpAt('small',p.x+Math.cos(q)*d,p.y+rr(-.1,.35)*.2,p.z+Math.sin(q)*d,R*rr(.55,.8),.45,hc,T.x,cy,T.z,R,R*.4);st.clumps++;}
   if(lv===2&&rng()<.7)for(let f=0;f<ri(3,7);f++)BIO.put('bloom',[p.x+rr(-.5,.5)*.4,p.y+rr(.05,.4)*.5,p.z+rr(-.5,.5)*.4],qEuler(rr(-.5,.5),rr(0,TAU),rr(-.5,.5)),rr(.12,.2),leafCol(PAL.kanukaFlower,1.15,.01,.03,.03));}
  regTree(T,S,reach+R*.5,top-T.y0+R*.4);};
