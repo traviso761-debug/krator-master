@@ -335,6 +335,18 @@ own thickness) and goes on in eighths of a step, on shells shared by every pixel
 column; the loop's budget is 2.3x (128 at most). `core/atmos`'s own file keeps its bytes. A scene on high ground sets the clouds'
 base over its own ground (`walk.gd`'s rule; `guari.gd`, `oidong.gd`): the presets' base is an altitude, and a plateau stands above it.
 
+**The clouds move every frame (2026-12-01, the owner: the clouds "advance in a stepwise fashion that's a little too
+stop-motion-ey, or they have a sort of pixelated fizzing effect").** Two causes, both in Godot's hosts, measured from a fixed
+eye over 19 frames. (1) The cells' map was redrawn once a second into 8-bit texels and swapped in whole. A cloud's edge is a
+threshold on that map, so every edge moved at each swap and nothing moved between swaps: a frame differed from the last by
+0.02 of a level, and by 0.11 across a swap. `atmos_wx_host.gd` now redraws the map every `map_every` s (0.1; the preset's
+`every` is the pages' and a ceiling here), keeps it in half floats (a slow change is not let go a 255th at a time), and
+between redraws moves the map's box with the system's wind (every cell drifts at `S.vx`, `S.vz`, so the whole map is a
+translation): the change is now even from frame to frame (0.03 of a level each three frames, no swap to see). (2) The
+march's dither offset (`uVolP.y`) walked the golden ratio each frame, as the pages do, where they gather frames; Godot's sky
+pass gathers none unless the viewport runs TAA or FSR 2, so it was noise that never settled. `krator/sky.gd` holds the
+offset still unless frames are gathered: the dither is a fixed pattern.
+
 ## Rules that keep the module portable
 
 1. **A new effect is a preset plus a record.** Put its numbers in `ATMOS.PRESETS` and have its call `A.rec()` what it

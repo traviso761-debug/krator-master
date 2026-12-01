@@ -12,6 +12,13 @@ extends Node
 ## A scene that is not an export reads the presets from godot/data/atmos/wxcells.json (godot/tools/export_wxcells.py): the
 ## preset and its biome's axes (kits/crops, as ATMOS.wxAxesFromCrops gives them).
 ##   var H = AtmosWxHost.new(); add_child(H); H.setup(preset, {"seed": s, "climate": {...}, "axes": {...}}, wind_base, sky)
+## THE MAP MOVES SMOOTHLY (the owner, 2026-12-01: the clouds "advance in a stepwise fashion that's a little too
+## stop-motion-ey"). The map was redrawn once a second into 8-bit texels and swapped in whole: the clouds' edges are a
+## threshold on it, so each swap moved every edge at once and nothing moved between swaps (measured from a fixed eye: a
+## frame differed from the last by 0.02 of a level, and by 0.11 across a swap). Now (1) the map is redrawn every
+## `map_every` s (0.1; the preset's `every` is the web twin's, and a ceiling here), (2) its texels are half floats, so a
+## slow change is not held back and then let go a 255th at a time, and (3) between redraws the map's box rides the
+## system's wind (every cell drifts at S.vx, S.vz: a translation of the whole map), so the cells move every frame.
 ## mode "clear" keeps the map (and the deck it shapes) but holds the eye's weather clear: the shots (verify passes ?weather=clear).
 
 const Cells := preload("res://krator/atmos_cells.gd")
@@ -33,6 +40,11 @@ var _res := PackedFloat64Array()
 var _res_box := Vector4.ZERO
 var box := Vector4(0, 0, 1, 0)   # the map's box as last uploaded (the global atm_wx_box; headless Godot keeps no globals to read)
 var stats := {"map_draws": 0, "map_ms": 0.0}
+var map_every := 0.1             # s between the map's redraws (see THE MAP MOVES SMOOTHLY)
+var _res_f := PackedFloat32Array()
+var _res_t := 0.0                # the clock the map in flight was drawn at
+var _up_t := 0.0                 # the clock the uploaded map was drawn at
+var _up_box := Vector4(0, 0, 1, 0)
 
 
 func setup(preset: Dictionary, input: Dictionary, wind_base: Array, p_sky: Node) -> void:
@@ -41,9 +53,7 @@ func setup(preset: Dictionary, input: Dictionary, wind_base: Array, p_sky: Node)
 	S = C.system(input)
 	sky = p_sky
 	var n := int((P["map"] as Dictionary)["n"])
-	var bytes := PackedByteArray()
-	bytes.resize(n * n * 4)
-	_img = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, bytes)
+	_img = Image.create_empty(n, n, false, Image.FORMAT_RGBAH)
 	_tex = ImageTexture.create_from_image(_img)
 	RenderingServer.global_shader_parameter_set("atm_wx_map", _tex)
 	RenderingServer.global_shader_parameter_set("atm_wx_box", Vector4(0, 0, 1, 0))
@@ -76,6 +86,7 @@ func _process(dt: float) -> void:
 	var p := cam.global_position
 	live = C.call("weather_at", p.x, p.z, tt, S)
 	_feed()
+	_ride(tt)
 	# the map: on a worker, uploaded when it is done
 	if _task >= 0:
 		if WorkerThreadPool.is_task_completed(_task):
@@ -89,16 +100,39 @@ func _process(dt: float) -> void:
 	var px := span / float(n)
 	var cx := roundf(p.x / px) * px
 	var cz := roundf(p.z / px) * px
-	if tt - _map_t < float(M["every"]) and cx == _cx and cz == _cz:
+	if tt - _map_t < minf(float(M["every"]), map_every) and cx == _cx and cz == _cz:
 		return
 	_map_t = tt
 	_cx = cx
 	_cz = cz
 	_res_box = Vector4(cx, cz, span, 1.0)
+	_res_t = tt
 	_task = WorkerThreadPool.add_task(func() -> void:
 		var u0 := Time.get_ticks_usec()
 		_res = C.call("cover_map", S, tt, cx, cz, n, span)
+		_res_f = _floats(_res, n)
 		stats["map_ms"] = float(Time.get_ticks_usec() - u0) / 1000.0)
+
+
+## the map's values as 32-bit floats, clamped (on the worker: the upload is then one copy)
+static func _floats(res: PackedFloat64Array, n: int) -> PackedFloat32Array:
+	var f := PackedFloat32Array()
+	f.resize(n * n * 4)
+	for i in range(mini(res.size(), n * n * 4)):
+		f[i] = clampf(res[i], 0.0, 1.0)
+	return f
+
+
+## between redraws the uploaded map rides the system's wind: its box moves with the cells, every frame
+func _ride(tt: float) -> void:
+	if _up_box.w < 0.5:
+		return
+	var b := Vector4(_up_box.x + float(S.get("vx", 0.0)) * (tt - _up_t), _up_box.y + float(S.get("vz", 0.0)) * (tt - _up_t), _up_box.z, 1.0)
+	RenderingServer.global_shader_parameter_set("atm_wx_box", b)
+	var sm: ShaderMaterial = sky.get("mat") if sky != null else null
+	if sm != null:
+		sm.set_shader_parameter("uWxBox", b)
+	box = b
 
 
 ## draw the map now, on this thread (the tests and the first frame)
@@ -113,7 +147,9 @@ func redraw_now(x: float, z: float) -> void:
 	_cz = roundf(z / (span / n)) * (span / n)
 	_map_t = clock()
 	_res_box = Vector4(_cx, _cz, span, 1.0)
+	_res_t = _map_t
 	_res = C.call("cover_map", S, _map_t, _cx, _cz, n, span)
+	_res_f = _floats(_res, n)
 	_upload()
 	# and the eye's weather from the first frame (the sample at that point)
 	live = C.call("weather_at", x, z, _map_t, S)
@@ -122,17 +158,15 @@ func redraw_now(x: float, z: float) -> void:
 
 func _upload() -> void:
 	var n := int((P["map"] as Dictionary)["n"])
-	var bytes := PackedByteArray()
-	bytes.resize(n * n * 4)
-	for i in range(mini(_res.size(), n * n * 4)):
-		bytes[i] = int(roundf(clampf(_res[i], 0.0, 1.0) * 255.0))
-	_img.set_data(n, n, false, Image.FORMAT_RGBA8, bytes)
+	if _res_f.size() != n * n * 4:
+		return
+	var img := Image.create_from_data(n, n, false, Image.FORMAT_RGBAF, _res_f.to_byte_array())
+	img.convert(Image.FORMAT_RGBAH)
+	_img = img
 	_tex.update(_img)
-	RenderingServer.global_shader_parameter_set("atm_wx_box", _res_box)
-	var sm: ShaderMaterial = sky.get("mat") if sky != null else null
-	if sm != null:
-		sm.set_shader_parameter("uWxBox", _res_box)
-	box = _res_box
+	_up_t = _res_t
+	_up_box = _res_box
+	_ride(clock())
 	stats["map_draws"] = int(stats["map_draws"]) + 1
 
 
