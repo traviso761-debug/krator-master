@@ -538,11 +538,14 @@ func _run_demo(dt: float) -> void:
 				var at: Vector3 = (foe.call("feet") as Vector3) + Vector3(0.0, 1.52, 0.0)
 				fp_yaw = atan2(at.x - eye.x, at.z - eye.z)
 				fp_pitch = atan2(at.y - eye.y, Vector2(at.x - eye.x, at.z - eye.z).length())
-				if _step == 1 and _t > 1.2 and Vector2(at.x - eye.x, at.z - eye.z).length() < 2.0:
+				var gap := ((foe.call("feet") as Vector3) - (kira.call("feet") as Vector3)).length()
+				if _step == 1 and _t > 1.2 and gap < 1.75:
 					var rc2 := _ray(get_viewport().get_visible_rect().size * 0.5)
-					if strike_at(rc2[0], rc2[1], false):
+					var hit: Dictionary = combat.call("aim", rc2[0], rc2[1])
+					if not hit.is_empty() and bool((combat.call("strike", kira, hit["foe"], str(hit["zone"]), false) as Dictionary).get("ok", false)):
+						hud.call("say", "A blow at his %s" % str(hit["zone"]).replace("_", " "))
 						_step = 2
-						_shot_at = _t + 0.30
+						_shot_at = _t + 0.34
 				if _step == 1 and _t > 30.0:
 					print("party_yard: the raider never came within reach")
 					get_tree().quit(1)
