@@ -35,6 +35,10 @@ Open prompt files elsewhere in this folder (`PROMPTS-ready.md`, `PROMPTS-nomads.
 
 ## How to deliver
 
+- **Or generate by API:** `python3 tools/textures/gen_openai.py --list` checks every entry here against the library and
+  the batch files (this file falls behind deliveries); `--ids <id,...>` is a dry run, `--go` sends it to OpenAI's Images
+  API (the owner's `OPENAI_API_KEY`; capped by `--max`). It saves the images named after their ids, outside the repo, with
+  draft batch files for the steps below. Its docstring has the rest.
 - **Name each image after its id** (slashes become folders: `patterns/islander/gable-west.png`). Square 2048 px unless
   the entry says otherwise. A scan that matches is as good as a generated image.
 - **Process.** Surfaces and pattern sheets: write a batch file in `tools/textures/batches/` (the exact prompt goes in
