@@ -91,6 +91,31 @@ func _process(_dt: float) -> bool:
 	party.call("click", down_on(kiri.call("feet"))[0], down_on(kiri.call("feet"))[1], false, true)
 	ok("shift adds: both are selected, the first still leads", (party.get("selected") as Array).size() == 2 and party.call("leader") == kira)
 	ok("the row of portraits at the foot of the screen has one for each", (hud.get("row") as Node).get_child_count() == 2)
+	# ctrl click: in or out of the selection; a dragged box: everyone in it
+	party.call("click", down_on(kiri.call("feet"))[0], down_on(kiri.call("feet"))[1], false, false, true)
+	var out_one: bool = (party.get("selected") as Array).size() == 1 and party.call("leader") == kira and not (kiri.get("_ring") as Node3D).visible
+	party.call("click", down_on(kiri.call("feet"))[0], down_on(kiri.call("feet"))[1], false, false, true)
+	var in_again: bool = (party.get("selected") as Array).size() == 2
+	party.call("select", kira)
+	party.call("toggle", kira)
+	ok("a ctrl click takes a selected character out and puts her back; the last one selected is never dropped", out_one and in_again and (party.get("selected") as Array).size() == 1)
+	# (a stand-in for the camera: the ground seen straight down, a hundred pixels a metre)
+	var flat := func(p: Vector3) -> Vector2: return Vector2(p.x, p.z) * 100.0
+	var kf: Vector3 = kira.call("feet")
+	var rf: Vector3 = kiri.call("feet")
+	var both_box := Rect2(flat.call(kf), Vector2.ZERO).expand(flat.call(rf)).grow(30.0)
+	party.call("select", kira)
+	var n_box: int = party.call("select_in_rect", both_box, flat)
+	var all_in: bool = n_box == 2 and (party.get("selected") as Array).size() == 2
+	var n_one: int = party.call("select_in_rect", Rect2(flat.call(rf) - Vector2(20, 20), Vector2(40, 40)), flat)
+	var one_in: bool = n_one == 1 and (party.get("selected") as Array).size() == 1 and party.call("leader") == kiri
+	var n_add: int = party.call("select_in_rect", Rect2(flat.call(kf) + Vector2(20, 20), Vector2(-40, -40)), flat, Callable(), true)
+	var added: bool = n_add == 1 and (party.get("selected") as Array).size() == 2
+	var n_none: int = party.call("select_in_rect", Rect2(Vector2(90000, 90000), Vector2(50, 50)), flat)
+	ok("a box dragged over them selects everyone in it (whichever way it was dragged), adds to those selected with shift or ctrl, and an empty one changes nothing",
+		all_in and one_in and added and n_none == 0 and (party.get("selected") as Array).size() == 2, "%d %d %d %d" % [n_box, n_one, n_add, n_none])
+	party.call("select", kira)
+	party.call("select", kiri, true)
 	# ---- orders -----------------------------------------------------------------------------------------------------
 	var spot := Vector3(3.0, 0.0, 8.0)
 	var g: Dictionary = party.call("click", spot + Vector3(0, 10, 0), Vector3.DOWN, true, false)

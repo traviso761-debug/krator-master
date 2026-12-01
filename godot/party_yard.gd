@@ -29,6 +29,8 @@ var fp_yaw := 0.0
 var fp_pitch := 0.0
 var ids: Dictionary = {}                   # a name for each thing the demos and the test ask for
 var _orbiting := false
+var _press_at := Vector2(-1.0, -1.0)       # where the left button went down (x < 0: it is up)
+var _boxing := false                       # the drag has gone far enough to be a selection box
 var _demo := ""
 var _shot := ""
 var _t := 0.0
@@ -262,6 +264,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif _orbiting:
 			cam_yaw -= mm.relative.x * 0.006
 			cam_pitch = clampf(cam_pitch - mm.relative.y * 0.005, -1.45, -0.12)
+		elif _press_at.x >= 0.0 and (_boxing or mm.position.distance_to(_press_at) > 7.0):
+			# the left button held and dragged: a box to select by
+			_boxing = true
+			hud.call("set_box", Rect2(_press_at, mm.position - _press_at))
+			hud.call("set_hover", "", mm.position)
 		else:
 			var r := _ray(mm.position)
 			hud.call("set_hover", str(party.call("hover", r[0], r[1])), mm.position)
@@ -274,11 +281,27 @@ func _unhandled_input(ev: InputEvent) -> void:
 			cam_dist = maxf(3.0, cam_dist * 0.9)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			cam_dist = minf(40.0, cam_dist * 1.1)
+		elif mb.button_index == MOUSE_BUTTON_LEFT and not fp:
+			# the left button acts when it comes up: a drag in between was a box (everyone in it is selected; shift
+			# or ctrl adds them to those selected), no drag a click (a character selects, a thing sends the selected)
+			if mb.pressed:
+				_press_at = mb.position
+				_boxing = false
+			elif _press_at.x >= 0.0:
+				if _boxing:
+					party.call("select_in_rect", Rect2(_press_at, mb.position - _press_at), Callable(cam, "unproject_position"),
+						func(p: Vector3) -> bool: return not cam.is_position_behind(p), mb.shift_pressed or mb.ctrl_pressed)
+					hud.call("set_box", Rect2())
+				else:
+					var r1 := _ray(mb.position)
+					party.call("click", r1[0], r1[1], false, mb.shift_pressed, mb.ctrl_pressed)
+				_press_at = Vector2(-1.0, -1.0)
+				_boxing = false
 		elif mb.pressed and (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
 			# from her own eyes the click is on what she looks at
 			var at := get_viewport().get_visible_rect().size * 0.5 if fp else mb.position
 			var r2 := _ray(at)
-			party.call("click", r2[0], r2[1], mb.button_index == MOUSE_BUTTON_RIGHT, mb.shift_pressed)
+			party.call("click", r2[0], r2[1], mb.button_index == MOUSE_BUTTON_RIGHT, mb.shift_pressed, mb.ctrl_pressed)
 		return
 	var k := ev as InputEventKey
 	if k == null or not k.pressed or k.echo:

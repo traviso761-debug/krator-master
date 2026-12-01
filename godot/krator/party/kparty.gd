@@ -99,6 +99,57 @@ func select(m: Node3D, add: bool = false) -> void:
 	selection_changed.emit()
 
 
+## in or out of the selection, the others as they were (a ctrl click). The last one selected is never dropped: there is
+## always someone to give orders to.
+func toggle(m: Node3D) -> void:
+	if m == null:
+		return
+	if not selected.has(m):
+		select(m, true)
+		return
+	if selected.size() <= 1:
+		return
+	selected.erase(m)
+	m.call("set_selected", false)
+	if first_person:
+		_set_manual(leader())
+	selection_changed.emit()
+
+
+## everyone whose place on the screen is inside a box dragged over it. `to_screen`: a world point's place on the screen
+## (Camera3D.unproject_position), `in_front`: whether a world point is before the camera. add: with those already
+## selected; else in their place (an empty box leaves the selection as it was). -> how many the box held
+func select_in_rect(rect: Rect2, to_screen: Callable, in_front: Callable = Callable(), add: bool = false) -> int:
+	var hit: Array = []
+	var box := rect.abs()
+	for m_v: Variant in members:
+		var m: Node3D = m_v
+		var hits := false
+		# any of her feet, middle and head inside the box picks her
+		for h: float in [0.1, 0.9, 1.7]:
+			var p: Vector3 = (m.call("feet") as Vector3) + Vector3(0.0, h, 0.0)
+			if in_front.is_valid() and not bool(in_front.call(p)):
+				continue
+			if box.has_point(to_screen.call(p) as Vector2):
+				hits = true
+		if hits:
+			hit.append(m)
+	if hit.is_empty():
+		return 0
+	if not add:
+		for o_v: Variant in selected:
+			(o_v as Node3D).call("set_selected", false)
+		selected.clear()
+	for m2: Node3D in hit:
+		if not selected.has(m2):
+			selected.append(m2)
+			m2.call("set_selected", true)
+	if first_person:
+		_set_manual(leader())
+	selection_changed.emit()
+	return hit.size()
+
+
 func select_index(i: int, add: bool = false) -> void:
 	if i >= 0 and i < members.size():
 		select(members[i], add)
@@ -375,14 +426,18 @@ func hover(o: Vector3, d: Vector3) -> String:
 	return hover_text
 
 
-## a mouse button on the world. Left: a character selects it (shift adds), a thing sends the selected to it. Right: the
-## ground sends them there; a thing is hauled (or put down).
-func click(o: Vector3, d: Vector3, right: bool, shift: bool = false) -> Dictionary:
+## a mouse button on the world. Left: a character selects it (shift adds her, ctrl puts her in or takes her out), a
+## thing sends the selected to it. Right: the ground sends them there; a thing is hauled (or put down).
+func click(o: Vector3, d: Vector3, right: bool, shift: bool = false, ctrl: bool = false) -> Dictionary:
 	var p := pick(o, d)
 	match str(p.get("kind", "")):
 		"member":
 			if not right:
-				select(p["member"] as Node3D, shift)
+				# plain: her alone. shift: her as well. ctrl: her in or out of the selection
+				if ctrl and not shift:
+					toggle(p["member"] as Node3D)
+				else:
+					select(p["member"] as Node3D, shift)
 		"thing":
 			var res := order_interact(str(p["id"]), selected, right)
 			if not bool(res.get("ok", true)):
