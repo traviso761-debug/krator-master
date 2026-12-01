@@ -20,6 +20,10 @@ const STRIP_H := 92.0
 const MENU_H := 34.0
 const CARD_W := 176.0
 const GROW_S := 0.22
+const SKY_SHADER := preload("res://krator/home/home_sky.gdshader")
+const TILE_SHADER := preload("res://krator/home/home_tile.gdshader")
+const GOLD := Color(0.90, 0.79, 0.52)
+const LORE_EVERY := 9.0                     # seconds a line of lore stays on the menu bar
 const FOLD_OVER := 14                       # a group with more entries than this shows as one button on the home view
 
 var cfg: Dictionary = {}
@@ -32,6 +36,22 @@ var _grow_from := 0.0
 var _grow_to := 0.0
 var _grow_t := 1.0
 var _hover := ""
+var sky_mat: ShaderMaterial                  # the night sky behind everything
+var lore_btn: Button                         # a line of lore on the menu bar, that opens its entry
+var _lore_at := -1
+var _lore_t := 0.0
+var _spaced: Dictionary = {}                 # letter spacing -> the font with it
+
+
+## a pane of an area: the tile shader draws it whole (a panel's own style box would not give the shader its corners)
+class Pane extends PanelContainer:
+	func _init() -> void:
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
+
+
 var strip: Control                           # the character strip
 var strip_inner: Control                     # the window the cards pass through, between the two arrows
 var strip_cards: Array = []                  # its pool of cards (Button)
@@ -52,10 +72,15 @@ func _ready() -> void:
 	cfg = parsed if parsed is Dictionary else {"quadrants": []}
 	for e_v: Variant in KratorGalleryNav.discover_entries():
 		by_id[str((e_v as Dictionary).get("id", ""))] = e_v
+	# the sky of Krator behind everything: the Giant where the four areas meet, its moons, the Cluster, the Station
 	var bg := ColorRect.new()
+	bg.name = "Sky"
 	bg.color = BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = SKY_SHADER
+	bg.material = sky_mat
 	add_child(bg)
 	_build_strip()
 	_build_menu()
@@ -97,13 +122,33 @@ static func _sb(bg: Color, border: Color, radius: int, pad: int) -> StyleBoxFlat
 	s.border_color = border
 	s.set_border_width_all(2)
 	s.set_corner_radius_all(radius)
+	s.corner_detail = 1                      # corners cut, not rounded: the Ancients' plate
+	s.anti_aliasing = true
 	s.set_content_margin_all(pad)
 	return s
 
 
+## the default font with its letters set apart (titles, the wordmark)
+func _font_spaced(px: int) -> Font:
+	if not _spaced.has(px):
+		var fv := FontVariation.new()
+		fv.base_font = ThemeDB.fallback_font
+		fv.spacing_glyph = px
+		_spaced[px] = fv
+	return _spaced[px]
+
+
 func _make_tile(id: String, title: String, blurb: String, col: Color, q: Dictionary) -> Dictionary:
-	var p := PanelContainer.new()
+	var p := Pane.new()
 	p.name = "Tile_" + id
+	var pane_mat := ShaderMaterial.new()
+	pane_mat.shader = TILE_SHADER
+	pane_mat.set_shader_parameter("tint", col)
+	pane_mat.set_shader_parameter("motif", order.find(id) if order.has(id) else 4)
+	p.material = pane_mat
+	var pad := StyleBoxEmpty.new()
+	pad.set_content_margin_all(16)
+	p.add_theme_stylebox_override("panel", pad)
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	p.clip_contents = true
@@ -125,8 +170,11 @@ func _make_tile(id: String, title: String, blurb: String, col: Color, q: Diction
 	head.add_child(back)
 	var tl := Label.new()
 	tl.text = title
-	tl.add_theme_font_size_override("font_size", 26)
+	tl.add_theme_font_size_override("font_size", 25)
+	tl.add_theme_font_override("font", _font_spaced(2))
 	tl.add_theme_color_override("font_color", INK)
+	tl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+	tl.add_theme_constant_override("shadow_offset_y", 2)
 	tl.clip_text = true
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(tl)
@@ -170,13 +218,19 @@ func _make_tile(id: String, title: String, blurb: String, col: Color, q: Diction
 func _paint() -> void:
 	for id: String in tiles:
 		var t: Dictionary = tiles[id]
-		var col: Color = t["color"]
+		var p := t["panel"] as PanelContainer
 		var is_max: bool = maxed == id
 		var lit: bool = _hover == id and maxed == ""
-		var bg := col.darkened(0.62) if is_max else (col.lightened(0.10) if lit else col)
-		var radius := 12 if is_max else 18
-		(t["panel"] as PanelContainer).add_theme_stylebox_override("panel", _sb(bg, col.lightened(0.35 if lit or is_max else 0.18), radius, 20 if is_max else 14))
-		(t["panel"] as Control).mouse_default_cursor_shape = Control.CURSOR_ARROW if is_max else Control.CURSOR_POINTING_HAND
+		var m := p.material as ShaderMaterial
+		var at := order.find(id)
+		m.set_shader_parameter("size", p.size)
+		m.set_shader_parameter("hover", 1.0 if lit else 0.0)
+		m.set_shader_parameter("maxed", grow if is_max else 0.0)
+		# its sign stands in an outer lower corner (the Giant shows through the inner ones); opened, lower right
+		# (the lower left area is full of buttons down its left: its sign goes to the right)
+		var home_at := Vector2(0.16 if at == 0 else 0.84, 0.60 if at != 2 else 0.66)
+		m.set_shader_parameter("motif_at", home_at.lerp(Vector2(0.90, 0.72), grow) if is_max else home_at)
+		p.mouse_default_cursor_shape = Control.CURSOR_ARROW if is_max else Control.CURSOR_POINTING_HAND
 
 
 ## where everything stands, and the area that is growing
@@ -193,6 +247,10 @@ func _layout() -> void:
 	var tw := floorf((full.size.x - GAP) * 0.5)
 	var th := floorf((full.size.y - GAP) * 0.5)
 	var a := smoothstep(0.0, 1.0, grow)
+	sky_mat.set_shader_parameter("size", size)
+	sky_mat.set_shader_parameter("giant_at", Vector2(0.5, (full.position.y + th + GAP * 0.5) / maxf(1.0, h)))
+	sky_mat.set_shader_parameter("giant_r", clampf(th * 0.62 / maxf(1.0, h), 0.12, 0.30))
+	sky_mat.set_shader_parameter("dim", a)
 	for i in range(order.size()):
 		_place(order[i], Rect2(full.position.x + float(i % 2) * (tw + GAP), full.position.y + float(i / 2) * (th + GAP), tw, th), full, a)
 	# the character screen grows out of its button on the menu bar
@@ -233,7 +291,9 @@ func maximize(id: String, at_once: bool = false) -> void:
 	(t["key"] as Control).visible = false
 	if id == "character":
 		_build_character(((t["holder"] as ScrollContainer).get_child(0) as VBoxContainer), t["color"] as Color)
-	hint_lbl.text = "Esc back to the four areas"
+	hint_lbl.text = "Esc  ·  back to the four areas"
+	hint_lbl.visible = true
+	lore_btn.visible = false
 	_grow_from = grow
 	_grow_to = 1.0
 	_grow_t = 1.0 if at_once else 0.0
@@ -258,7 +318,8 @@ func _restored() -> void:
 	(t["blurb"] as Control).visible = true
 	(t["key"] as Control).visible = true
 	maxed = ""
-	hint_lbl.text = "Click an area to open its full list  ·  1-4  ·  C characters  ·  G Gallery"
+	hint_lbl.visible = false
+	lore_btn.visible = true
 	_refresh_strip()
 	_layout()
 
@@ -271,6 +332,11 @@ func _process(dt: float) -> void:
 			grow = 0.0
 			_restored()
 	strip_off = lerpf(strip_off, strip_to, 1.0 - exp(-dt * 12.0))
+	_lore_t += dt
+	if _lore_t >= LORE_EVERY and maxed == "" and not lore_btn.is_hovered():
+		_next_lore_line()
+	# a line fades in, and out before the next
+	lore_btn.modulate.a = clampf(minf(_lore_t / 0.6, (LORE_EVERY - _lore_t) / 0.6), 0.0, 1.0) if not lore_btn.is_hovered() else 1.0
 	# every frame: a wrapping label has no height of its own until it has a width, and a panel laid out once took the
 	# label's first, tall guess
 	_layout()
@@ -800,7 +866,7 @@ func _build_strip() -> void:
 	var bg := Panel.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.add_theme_stylebox_override("panel", _sb(Color(0.10, 0.088, 0.066), Color(0.44, 0.31, 0.21, 0.85), 10, 0))
+	bg.add_theme_stylebox_override("panel", _sb(Color(0.04, 0.036, 0.045, 0.62), Color(0.58, 0.46, 0.26, 0.9), 12, 0))
 	strip.add_child(bg)
 	strip_inner = Control.new()
 	strip_inner.name = "Cards"
@@ -930,19 +996,47 @@ func _build_menu() -> void:
 	menu.add_theme_constant_override("separation", 8)
 	add_child(menu)
 	var title := Label.new()
+	title.name = "Wordmark"
 	title.text = "KRATOR"
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", Color(0.90, 0.79, 0.52))
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_font_override("font", _font_spaced(7))
+	title.add_theme_color_override("font_color", GOLD)
+	title.add_theme_color_override("font_shadow_color", Color(0.9, 0.55, 0.15, 0.35))
+	title.add_theme_constant_override("shadow_offset_y", 0)
+	title.add_theme_constant_override("shadow_outline_size", 6)
 	menu.add_child(title)
+	var under := Label.new()
+	under.text = "MOON OF THE GIANT"
+	under.add_theme_font_size_override("font_size", 10)
+	under.add_theme_font_override("font", _font_spaced(3))
+	under.add_theme_color_override("font_color", Color(0.56, 0.66, 0.86, 0.9))
+	under.tooltip_text = KratorLore.tip("Krator")
+	under.mouse_filter = Control.MOUSE_FILTER_STOP
+	menu.add_child(under)
 	menu.add_child(_menu_button("Characters", "The full character screen: every saved character, the Creator, sparring (C)", func(): maximize("character")))
+	# the middle of the bar: a line of the lore, a new one every few seconds; a click opens its entry. (Opened on an
+	# area, it says how to get back instead.)
+	lore_btn = Button.new()
+	lore_btn.name = "LoreLine"
+	lore_btn.flat = true
+	lore_btn.focus_mode = Control.FOCUS_NONE
+	lore_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lore_btn.clip_text = true
+	lore_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	lore_btn.add_theme_font_size_override("font_size", 12)
+	lore_btn.add_theme_color_override("font_color", Color(0.74, 0.69, 0.58))
+	lore_btn.add_theme_color_override("font_hover_color", GOLD)
+	lore_btn.pressed.connect(_open_lore_line)
+	menu.add_child(lore_btn)
 	hint_lbl = Label.new()
-	hint_lbl.text = "Click an area to open its full list  ·  1-4  ·  C characters  ·  G Gallery"
+	hint_lbl.visible = false
 	hint_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_lbl.clip_text = true
 	hint_lbl.add_theme_font_size_override("font_size", 12)
-	hint_lbl.add_theme_color_override("font_color", Color(0.70, 0.63, 0.50))
+	hint_lbl.add_theme_color_override("font_color", Color(0.80, 0.72, 0.52))
 	menu.add_child(hint_lbl)
+	_next_lore_line()
 	menu.add_child(_menu_button("Gallery", "Everything in one searchable list (G)", _open_gallery))
 	var ob := _menu_button("Options", "Display options", func(): pass)
 	menu.add_child(ob)
@@ -969,8 +1063,51 @@ func _menu_button(txt: String, tip: String, on_press: Callable) -> Button:
 	b.tooltip_text = tip
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", 13)
+	b.add_theme_font_override("font", _font_spaced(1))
+	b.add_theme_stylebox_override("normal", _sb(Color(0.05, 0.045, 0.05, 0.72), Color(0.50, 0.40, 0.24, 0.9), 7, 5))
+	b.add_theme_stylebox_override("hover", _sb(Color(0.16, 0.12, 0.07, 0.9), GOLD, 7, 5))
+	b.add_theme_stylebox_override("pressed", _sb(Color(0.03, 0.03, 0.03, 0.9), GOLD, 7, 5))
+	b.add_theme_color_override("font_color", Color(0.92, 0.86, 0.72))
+	b.add_theme_color_override("font_hover_color", Color(1.0, 0.94, 0.76))
+	for sbn: String in ["normal", "hover", "pressed"]:
+		var sbx := b.get_theme_stylebox(sbn) as StyleBoxFlat
+		sbx.content_margin_left = 12.0
+		sbx.content_margin_right = 12.0
+		sbx.set_border_width_all(1)
 	b.pressed.connect(on_press)
 	return b
+
+
+## the next line of lore for the menu bar: an entry's title and its first sentence
+func _next_lore_line() -> void:
+	var es := KratorLore.entries()
+	if es.is_empty():
+		lore_btn.text = "Click an area to open its full list  ·  1-4  ·  C characters  ·  G Gallery"
+		return
+	# a walk through the entries that visits every one before any twice (a step coprime with their number)
+	var stride := 37
+	while es.size() % stride == 0:
+		stride += 2
+	_lore_at = posmod((_lore_at if _lore_at >= 0 else int(Time.get_unix_time_from_system()) % es.size()) + stride, es.size())
+	var e: Dictionary = es[_lore_at]
+	var txt := str(e.get("text", ""))
+	var cut := txt.find(". ")
+	var first := (txt.substr(0, cut + 1) if cut > 0 else txt)
+	if first.length() > 150:
+		first = first.substr(0, 147).strip_edges() + "…"
+	lore_btn.text = "✦  %s  ·  %s" % [str(e.get("title", "")).to_upper(), first]
+	lore_btn.tooltip_text = KratorLore.tip(str(e.get("title", ""))) + "\n\nClick to open the encyclopedia here"
+	lore_btn.set_meta("entry", str(e.get("id", "")))
+	_lore_t = 0.0
+
+
+func _open_lore_line() -> void:
+	var id := str(lore_btn.get_meta("entry", ""))
+	if not tiles.has("lore"):
+		return
+	maximize("lore")
+	if id != "" and not _lore_ui.is_empty():
+		_lore_show(id)
 
 
 func _toggle_fullscreen() -> void:

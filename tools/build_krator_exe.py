@@ -36,6 +36,9 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --oidong         -> Oidong Valley & Longsong Open World (`res://walk.tscn`)
     Krator.exe --catch-bowl     -> Catch & Bowl Open World (`res://catch_bowl.tscn`)
     Krator.exe --creator        -> Standalone 3D Character Creator (`res://character_creator.tscn` or Studio Wardrobe)
+    Krator.exe --party          -> Party Yard: the twin sisters, inventory, equipment, hauling and carts (`res://party_yard.tscn`)
+    Krator.exe --esper          -> Esper, the caravan town (`res://esper.tscn`)
+    Krator.exe --mantis         -> Mantis, the oasis town (`res://mantis.tscn`)
     Krator.exe --wait           -> Wait for the Gallery/World/Lab process to exit and forward its exit code
 """
 import argparse
@@ -75,6 +78,9 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--oidong": ("res://walk.tscn", [], "Oidong Valley & Longsong Open World"),
     "--catch-bowl": ("res://catch_bowl.tscn", [], "Catch & Bowl Open World"),
     "--creator": ("res://character_creator.tscn", [], "Standalone 3D Character Creator"),
+    "--party": ("res://party_yard.tscn", [], "Party Yard — the twin sisters, inventory, equipment, hauling & carts"),
+    "--esper": ("res://esper.tscn", [], "Esper — caravan town on the reg"),
+    "--mantis": ("res://mantis.tscn", [], "Mantis — oasis town on the lake, and the Resinmonger Estates"),
 }
 
 BOOT_PROJECT_GODOT = """\
