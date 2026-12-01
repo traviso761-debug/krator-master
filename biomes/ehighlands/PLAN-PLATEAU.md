@@ -1,0 +1,83 @@
+# The eastern highlands plateau, holistically: plan
+
+The whole e highlands polygon (`rmvkaq9fftvpp`, ~105,000 km²) as one place with three lands and two peoples, built
+**Godot-native**: the Principality of Tiguantin in the middle (the Guari, `kits/guari/PLAN.md`), the **Apu's Pasture** on the high
+puna to the north, and the **Hill Talei** upland to the south-south-west (`kits/hill-talei/PLAN.md`). The stations this kit
+already draws (`PLAN-STATIONS.md`) are its HTML reference. This plan is for the owner to approve before the build.
+
+## 1. The owner's answers (2026-11-30)
+
+Llamas in; a ritual sacrifice at the Double Dark; a small high-grade clay source if realistic; Tiguantin Viejo moves to the cloud
+forest; the unclaimed high puna north of Tiguantin is the **Apu's Pasture**; the empty upland SW is lived in, sparsely, by the
+**Hill Talei**, with a non-Indo-European European flavour (Etruscan, Tartessian, Basque, Old European). The Guari keep their
+Andean body with a **Moche** look.
+
+## 2. The three lands (scale model 5.1, read 2026-11-30)
+
+| Land | Where (5.1 px) | Size | Ground | Who |
+|---|---|---|---|---|
+| **Tiguantin** (`rmwelk4p0dng5`) | x 1086-1193, y 802-936 | ~26,000 km² | median 3,560 m; Dsb / Dfb / BSk; ~345 mm; cloud forest (Cfa, to 4,000 mm) on its windward western edge; sedimentary, volcanic round the Lesser Throne | the Guari, ~54,000 |
+| **The Apu's Pasture** | the polygon north of y ~802, x 1060-1200 | ~35,500 km² | a high puna dome, median 4,100 m, crest over 6 km (the summit at 1119,735, 6,552 m); BSk, Dfc, ET; ~170 mm | nobody lives there: the royal llama herds run wild, the Guari's expeditions harvest under the Apu's rules, the Double Dark pilgrimage climbs to its high shrine |
+| **The Hill Talei upland** | x ~1030-1110, y ~940-1065 | ~30,000 km² | a crest of 3.6-4.1 km falling to 2-2.5 km S and E, dropping hard W to the Izani lowlands; Dfb and Cfa on the wet face, BSk and Dsb in the lee; ~380 mm; mostly sedimentary; **iron high** (85/255, 180 on the SW crest), gold, silver, tin moderate | the Hill Talei, ~6,000 |
+
+Neighbours: Talia (1073,939) at the upland's north-west foot, the Izani lowlands west (Fridon, the ruined Stump arcology,
+Eidolon), the Lesser Throne inside Tiguantin, the Dasri at Chakipunku's salt fair.
+
+## 3. The Apu's Pasture
+
+Sacred ground, kept empty by the Guari's law, not by its climate (it is the cushion plateau the kit's showcase draws: the
+Mother Cushion, vigil spikes, woolbacks, glass towers; station 1 at 1133,732 stands in it).
+- **The royal herds**: llamas loosed to the Apu run wild here; taking one is theft from the god.
+- **The expeditions** (the sim proposals' 38,000 km² of seasonal harvest: wormwick, saltpeter, cushion-wool) become
+  **pilgrim-harvests**: licensed by the benches, so much and no more, with offerings left at cairns.
+- **The high shrine** on the 6,552 m summit (1119,735): stone platforms and offerings left on the heights (the Andean high-altitude
+  shrines), the fourth Double Dark's pilgrimage.
+- **Players**: outposts here trespass on the Apu's land: the Guari's quarrel by design.
+
+## 4. The Hill Talei upland
+
+Open, sparsely held country: ~350 named stone houses, a few cyclopean towers, the seat at Harrigorri (~1038,1041), the iron
+works on the crest (Burdinola, ~1038,1024), the painted tomb cliffs (Ilarra ~1030,1027; Mendiola ~1083,999), stone circles and
+warrior stelae on the passes. **The Empire seals the iron** to all but the Hill Talei, who smelt for its tally and smuggle the rest
+north to the Guari. **Players** who settle here and mine the iron defy Iziz, and court the Hill Talei or cross them.
+
+## 5. Stations (the biome's ground, as the build's reference)
+
+Built (HTML): 1 the dry side (in the Pasture), 2-6 the wet face's belts, 3 the Lesser Throne, 7 the Tiguantin cloud-terraces
+(`PLAN-STATIONS.md`). Owed for the plateau's whole: the Apu's high shrine (6.5 km summit puna), the Hill Talei crest (3.6-4.1 km
+iron puna and wind furnaces), the upland's wet face down to Talia (Cfa forest over the scarp), its lee steppe (BSk, Dsb). Fauna owed
+across all (`NOTES.md`): llamas (now in), vicuña-like grazers, viscacha, condors, ponies and goats for the Hill Talei.
+
+## 6. Scale-model edits owed (for the map session's queue; never edited here)
+
+1. **Tiguantin Viejo** to ~1093,860 (2,680 m, Cfa, ~4,000 mm), in the cloud forest.
+2. **`tube_lesser_06` and `cav_monks_archive`**: the buried monastery moves with Viejo, so the tube runs from the vent over the
+   western rim and down the wet face (~74 km, an older eruption than the breach flow). Then station 3's skylight moves onto the
+   new line and station 7's frame turns to rise east (`shared/45t-host-tube.js`).
+3. **The Apu's white-clay pits** at ~1139,858 (the old Viejo pin: the region's sulfur-richest volcanic ground, ~4,430 m).
+4. **Pins** for the Guari towns (Qoripata, Umapampa, Kallpamarca, Chakipunku; only Guari has one) and the name of Guari's pin.
+5. **The Hill Talei**: a region polygon for the upland, pins for Harrigorri, Burdinola, Ilarra, Mendiola; the Apu's high shrine at
+   1119,735.
+
+## 7. The Godot-native build, in phases
+
+Following the repo's native pattern (`godot/CLAUDE.md` "Hybrid Settlement Architecture"; Skywatch, `godot/skywatch.*`, is the
+template): one host scene per settlement, `RefCounted` builder modules per concern, a headless test each, GPU screenshots read
+before anything is called done.
+
+| Phase | What | How |
+|---|---|---|
+| **G0 Words** | the Guari and Hill Talei scripts and names (no English in the world) | `lore/tongues-of-krator.html`; the owner's names for the proposals in both plans |
+| **G1 Ground** | the plateau's terrain and flora | terrain from scale model 5.1 as `godot/skywatch/sw_terrain_flora.gd` does; ground PBR sets `godot/tools/ground_layer_sets/ehighlands.json` + `pack_ground_layers.py`; the EHIGH flora through the biome testbed (`godot/tools/export_biome_testbed.py`) until it is native |
+| **G2 Architecture** | Guari: painted platforms (ramps, relief friezes), gable-finial houses, terraces, canals; Hill Talei: stone houses, towers, rock-cut tombs, the ox-hide altar, forges | native GDScript builders `godot/guari/gu_*.gd`, `godot/hill_talei/ht_*.gd` (as `sw_citadel_builder.gd`), world-metre PBR (`sw_materials.gd`); battered walls need the tilted-window and trimmed-wall rules (Z-fighting) |
+| **G3 Props and furniture** | both plans' item and furniture lists | Python builders `godot/tools/build_guari_*.py`, `build_hill_talei_*.py` → `godot/data/<culture>/`; hero stations (the blowpipe furnace, the backstrap loom, the forge with bellows, the txalaparta) with embedded clips (`hero_station_rig.gd`); cultural emblems on the trade cargo's sockets; Waves A-D wiring for every asset |
+| **G4 People** | both wardrobes by tier, the bodies (`peoples.json` `tiguantin`; a new Hill Talei entry), llamas, ponies | `godot/tools/godot_native_garments/guari_native.py`, `hill_talei_native.py` (as `shumari_native.py`); `merge_native_overlay.py`; every body checked |
+| **G5 Animations** | both plans' clip lists | new `derive` entries in `core/charactermodels/data/clips.json` and activities in `activities.json` (there is no native clip pipeline yet); station clips in the builders' `AnimationPlayer`s |
+| **G6 Settlements** | Guari first, then Tiguantin Viejo (cloud forest, the skylight, the monks' dig), Harrigorri, then the hamlets | `godot/guari.tscn/.gd` on the Skywatch host; hamlets on `stream_villages.gd`; tests `godot/tests/<place>_test.gd` with a real walk |
+| **G7 Life** | the Double Dark calendar (the moons: `ktide.gd`), the duels, the bean-runners, llama trains, iron smuggling, the expeditions | a sim layer as `sw_sim_layer.gd`, the region's sim records |
+
+## 8. Corrections to the older documents (to make with the build)
+
+PGT (`core/simulation/PROPOSAL-GUARI-TALOVOLCI.md`): camelids in, no beer, pottery partly their own (royal kaolin ware), Tiguantin
+Viejo moved, the station is ehighlands station 7 not nhighlands 6. `core/charactermodels/data/peoples.json` `tiguantin`: the
+heights (+3.5 km towns). `LORE.md`: entries for the Guari and the Hill Talei once the owner approves these plans.
