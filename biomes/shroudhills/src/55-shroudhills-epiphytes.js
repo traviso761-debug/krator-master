@@ -97,7 +97,9 @@
    }
 
    BIO.owner = [F.x, F.z];
-   BIO.range = L.epiphyte; BIO.minRange = 0;
+   /* the cups sit in the host's canopy fork among its crown: they switch with the tree (L.tree), not before it. At L.epiphyte the
+      crown's clumps beside a cup reached past it (core attach audit's one LOD key per tree: 113 of 12394 on station 1, 2026-12-01) */
+   BIO.range = L.tree; BIO.minRange = 0;
    var cupItem = (i % 2 === 0) ? 'sister_cups0' : 'sister_cups1';
    BIO.put(cupItem, [F.x, F.y, F.z], qEuler(0, yaw, 0), [cupR, spec.lipH, cupR], vary(pick(PAL.sisterTank), 0.02, 0.08, 0.05));
 
@@ -264,6 +266,9 @@
    var ca = Math.cos(ang), sa = Math.sin(ang);
    var gx = G.x + ca * (G.r + colSpec.gallD * 0.28);
    var gz = G.z + sa * (G.r + colSpec.gallD * 0.28);
+   /* the gall hangs off the bole, up to a few metres out: the trail is judged where it hangs too (3 galls on the canopy station stood
+      over the smudge trail with their host just off it, 2026-12-01) */
+   if (SHROUDHILLS.zonesAt(gx, gz).path > 0.18) continue;
    var gy = G.y;
 
    // Register Drum-Gall & Shroud-Ant hazard territory BEFORE drawing!
