@@ -7,11 +7,11 @@
 //                    paleosol, the welded ignimbrite with its fiamme, the tibasalt), its contacts dipping with the shoulder so the gully's walls,
 //                    the terraces' risers and the stream's banks read one column; the spur's steep faces its megabreccia. Past the patch the
 //                    coarse ground's steep cells (the gully's walls up and down the map, the sheet's front, the carbonate ledge) draw the column too
-//   THE TUBE         core/terrain's KCAVERN: tube_lesser_06 (shared/45t-host-tube.js: 15 x 10 m, ESE, the record station 3 reads) as a chain of
+//   THE TUBE         core/terrain's KCAVERN: tube_lesser_06 (shared/45t-host-tube.js: 15 x 10 m, running W, the record station 3 reads) as a chain of
 //                    tubes in the tibasalt, the archive vault cav_monks_archive (C.hall 140 x 90 x 22 m) on it, the skylight a 16 m collapse through
 //                    its roof (C.shaft with a C.opening well: the patch leaves the well's cells to the cavern), the fallen roof a breakdown cone
 //                    (C.monolith tiers); drawn by KCAVERN.drawRock with this page's cave light (the skylight, the monks' lanterns, the eye's lamp)
-//   THE TERRACES     the Tiguantin cloud-terraces: four drystone walls of carbonate-shelf ashlar on the SW flank (courses 0.5 m, a running bond), broken
+//   THE TERRACES     the Tiguantin cloud-terraces: four drystone walls of carbonate-shelf ashlar on the N flank (courses 0.5 m, a running bond), broken
 //                    and fallen in stretches, their stones lying on the treads below them (seated by their rotated extents), four spring cisterns;
 //                    KRUINS.watch (core/ruins: nothing floats, every wreck lies on the ground)
 //   THE VAULT        the First Monastery's cells, fallen to their footings and waist-high walls on the vault's floor (KRUINS.watch on the floor),
@@ -34,7 +34,7 @@ function STATION_FLOOR(x,z){const C=TIGX.C,g=terrainH(x,z);if(!C||!C.holeAt||Mat
  const gS=terrainH(SKY.x,SKY.z);
  REGISTER({name:'The gully\'s walls: the burial exposed (carbonate-shelf benches, the baked red paleosol line, the Lesser Throne\'s welded ignimbrite with its fiamme, the tibasalt flows)',
   x:T.xzOf(0,T.TS(0))[0],z:T.xzOf(0,T.TS(0))[1],y:T.C(-400)-6,r:420,h:T.sheet+40,kind:'rock',tags:{rock:['carbonate-shelf','outland-tuff','tibasalt'],feature:'exposure'}});
- REGISTER({name:T.TUBE.name+' ('+T.TUBE.id+'): the drawn section, 450 m of a 38 km tube in the tibasalt (station 3 opens it 18 km up)',x:V.x,z:V.z,y:V.floor-3,r:240,h:T.TUBE.h+30,kind:'cavern',
+ REGISTER({name:T.TUBE.name+' ('+T.TUBE.id+'): the drawn section, 450 m of a 77 km tube in the tibasalt (station 3 opens it 73 km up)',x:V.x,z:V.z,y:V.floor-3,r:240,h:T.TUBE.h+30,kind:'cavern',
   tags:{id:T.TUBE.id,rock:'tibasalt',state:'buried_vault'}});
  REGISTER({name:VA.name+' ('+VA.id+'; LORE.md 6.15): the original monastery of the Monks of History, buried under the Lesser Throne\'s welded ignimbrite',
   x:V.x,z:V.z,y:V.floor-2,r:VA.rx+4,h:VA.h+6,kind:'cavern',tags:{id:VA.id,culture:'history-monks',use:['archive','salvage']}});

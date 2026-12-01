@@ -1,39 +1,43 @@
 // ================================================================= HOST — the land of station 7: the Tiguantin cloud-terraces (moved here from nhighlands, 2026-11-29)
 // Gemini's showcase station 6 (openworld/GEOLOGY-STATIONS-5.1.md), built 2026-11-16 as nhighlands' station 6 on that kit's montane land; its site
 // sits 710 km outside the n highlands polygon and 43.8 km inside e highlands (rmvkaq9fftvpp), so it moved to this kit (HANDOFF-REBUILD.md B3).
-// Scale model 5.1 px 1138,858 (old canvas 866,528): the exact spot of tube_lesser_06 ("Lesser Throne Buried Archive Tube") and its cavern
-// cav_monks_archive ("Entombed First Monastery Lava-Tube Vaults", 140 x 90 x 22 m; LORE.md 6.15), on the Lesser Throne's cloud-belt shoulder
-// (region rmucd8b2jn3d6), 18 km ESE of station 3's caldera, at about +2,480 m, 1.17 atm, Cfb. HEIGHTS ARE THE REAL ONES (datum 0: 2,320-2,680 m
-// on the showcase stretch); the kit reads heights only through the fields below. The giant at azimuth 60.
-// THE LAND (x east, z south; s runs up the shoulder to the WNW, toward the Lesser Throne's summit; t across it to the NE). In nhighlands the frame
-// had s rising to the SE, away from the volcano the scale model puts WNW of the site: here it is mirrored across the cross-axis (s' = -s), so
-// the shoulder climbs to the Lesser Throne and the tube runs down it. Every form is defined on (s, t), so each keeps its shape and its side:
-//   THE OLD VALLEY   the shoulder's ramp (+5.5% up to the WNW) cut by an old valley along the stream (34 m deep, 100 m wide), its SW flank the
+// Scale model 5.1 px 1092.68,860 (old canvas 820.68,530; re-sited 2026-11-30 with scale model edit 43, key 5.1e42, which rerouted the tube and
+// moved Tiguantin Viejo here): the down-tube end of tube_lesser_06 ("Lesser Throne Buried Archive Tube") and its cavern cav_monks_archive
+// ("Entombed First Monastery Lava-Tube Vaults", 140 x 90 x 22 m, a 16 m skylight; LORE.md 6.15; the model's pin 1093,860, 640 m east, inside its
+// 2 km pixel), under Tiguantin Viejo, where the plateau's shoulder breaks west to the cloud forest (the model: 2,480 m here, 4,000 mm, Cfa), 77 km
+// down the tube from station 3's caldera, 1.17 atm. Until edit 43 the site was px 1138,858, which reads 4,616 m and tundra in the model: the
+// station was always this cloud belt. HEIGHTS ARE THE REAL ONES (datum 0: 2,320-2,680 m on the showcase stretch); the kit reads heights only
+// through the fields below. The giant at azimuth 60.
+// THE LAND (x east, z south; s runs up the shoulder to the E, toward the plateau and the Lesser Throne 66 km off; t across it to the S). In
+// nhighlands the frame had s rising to the SE; at the first ehighlands site (px 1138,858) it rose to the NW, mirrored across the cross-axis
+// (s' = -s); at this site (edit 43) the same frame is turned 135 degrees, rigidly, so the shoulder climbs east to the plateau and the tube runs
+// west down it, every form keeping its side of the gully. Every form is defined on (s, t), so each keeps its shape and its side:
+//   THE OLD VALLEY   the shoulder's ramp (+5.5% up to the E) cut by an old valley along the stream (34 m deep, 100 m wide), its N flank the
 //                    TIGUANTIN TERRACES: drystone cloud-terraces on carbonate-shelf spring benches, a 3 m riser each, four walls below a bench
 //   THE SHEET        the Lesser Throne's burial: a 36 m sheet over the ramp (outland-tuff welded ignimbrite on a baked red paleosol, then tibasalt
 //                    pahoehoe), upslope of a lobate front (TIG.edge) across the map; a flat-ish top, its pahoehoe hummocked
 //   THE GULLY        the stream re-cut the old valley through the sheet: the fill is gone within G of its axis, the walls a cliff of tuff and basalt
 //                    whose foot stands on the highest exhumed terrace (the contact, TIG.C: the red paleosol line), so the KSTRATA stack's contacts
 //                    are planes dipping with the ramp and every exposure in the walls reads the same column
-//   THE SPUR         a megabreccia ridge of the Inner Wall's slump blocks on the NE side, standing above the sheet
+//   THE SPUR         a megabreccia ridge of the Inner Wall's slump blocks on the S side, standing above the sheet
 //   THE TUBE         tube_lesser_06 in the tibasalt (shared/45t-host-tube.js: the record station 3 reads too), the archive vault on it, a 16 m
 //                    skylight through its roof (89zt-host-tiguantin.js draws them)
 // The forest is this kit's (55: the fields below): the cloud forest's laurels and tree ferns on the treads, the springs and the gully floor,
 // the combed beeches of the cool rainforest over the sheet with firs in its mistiest patches, the ragbarks on the spur; the Throne's elfin and
 // veil trees read in place (88k). Nothing roots on the skylight's lip, the winch camp or the cliffs (`barren`).
 const STAGE={id:'tiguantin',name:'The Tiguantin cloud-terraces',R:2400,giantAz:60,groundN:640,datum:0,
- site:{px:866,py:528},model:{px51:[1138,858],h:2480,rain:3200,cls:'Cfb',tm:12,tw:17,tc:6,atm:1.17},
+ site:{px:820.68,py:530},model:{px51:[1092.68,860],h:2480,rain:4000,cls:'Cfa',tm:12,tw:23,tc:1,atm:1.17},
  title:'Krator biome — the eastern highlands: the Tiguantin cloud-terraces',
- hint:'The eastern highlands, station 7: the Tiguantin cloud-terraces on the Lesser Throne\'s cloud-belt shoulder (~2.48 km, ~1.17 atm), 18 km down the volcano from its caldera. A gully the stream cut back through the Lesser Throne\'s burial: the Ancients\' drystone terraces half-exhumed on its SW flank under the red paleosol line, the welded ignimbrite and tibasalt in its walls, and through the tibasalt the skylight of tube_lesser_06 into the entombed First Monastery, where the History Monks\' winches let down their lanterns. The cloud forest grows toward the giant',
+ hint:'The eastern highlands, station 7: the Tiguantin cloud-terraces on the Lesser Throne\'s cloud-belt shoulder (~2.48 km, ~1.17 atm), under Tiguantin Viejo where the plateau breaks to the cloud forest, 77 km down the tube from the Lesser Throne\'s caldera. A gully the stream cut back through the Lesser Throne\'s burial: the Ancients\' drystone terraces half-exhumed on its N flank under the red paleosol line, the welded ignimbrite and tibasalt in its walls, and through the tibasalt the skylight of tube_lesser_06 into the entombed First Monastery, where the History Monks\' winches let down their lanterns. The cloud forest grows toward the giant',
  climate:{wet:true},
  sky:{"air":{"pressure":1.17,"dustK":0.05,"dust":[0.82,0.85,0.88]},"clouds":{"cover":0.55},"fogDensity":0.0002,
-  "ridges":[{"base":6.5,"amp":1.6,"cycles":24,"octaves":3,"seed":771,"win":[297,30,1.6],"floor":-1,"dist":18000,"haze":0.3,"rock":[0.34,0.32,0.32],"snow":[0.95,0.95,0.97],"snowH":3600},
+  "ridges":[{"base":6.5,"amp":1.6,"cycles":24,"octaves":3,"seed":771,"win":[86,40,1.6],"floor":-1,"dist":14000,"haze":0.3,"rock":[0.34,0.32,0.32],"snow":[0.95,0.95,0.97],"snowH":3600},
    {"base":-0.3,"amp":0.2,"cycles":40,"octaves":2,"seed":772,"dist":60000,"haze":0.85,"rock":[0.48,0.54,0.6]}]},
  expect:{species:['laurel','treefern','beech','fir','ragbark'],mother:false,vigil:false,chemistry:false},
  fields:['forest','mixed','taiga','terrace','cliff','sheet','spur','keep','spring','mist'],ground:['moss','needles','turf'],
  hfog:{falloff:1/850,mist:{density:.0011,y:2462,depth:22,noise:.7}},
- /* THE FOG BELT: the Lesser Throne's stratus deck rising off the inner crater (the NW), 2,390-2,570 m, so the sheet's top stands in the cloud */
- belt:{y0:2390,y1:2570,windward:[-.7,-.7],density:.0009,depth:70},
+ /* THE FOG BELT: the cloud forest's stratus deck rising up the escarpment from the west, 2,390-2,570 m, so the sheet's top stands in the cloud */
+ belt:{y0:2390,y1:2570,windward:[-1,0],density:.0009,depth:70},
  far:{out:14000,col:{a:[42,60,34],b:[56,74,40],scree:[96,96,90],snow:[226,232,238],haze:[150,166,178]},cold:y=>clamp((y-3400)/2700,0,1)},
  lod:{hero:300,mid:820,far:2500,floor:[260,640]},poolName:'The spring pool at the gully head',regH:3200};   /* regH: the ideal type's volume from y 0, over real heights */
 camera.far=40000;camera.updateProjectionMatrix();
@@ -45,7 +49,7 @@ const zF=x=>0,xg=(G,z)=>0;
 const TIG=(function(){const R=Math.SQRT1_2;
  const T={ramp0:2480,rampK:.055,vd:34,wv:100,G:78,bench:8,cw:13,sheet:36,riser:3.0,nTer:4};
  T.ramp=s=>T.ramp0+T.rampK*s;
- T.sOf=(x,z)=>-(x+z)*R;T.tOf=(x,z)=>(x-z)*R;T.xzOf=(s,t)=>[(t-s)*R,(-s-t)*R];
+ T.sOf=(x,z)=>x;T.tOf=(x,z)=>z;T.xzOf=(s,t)=>[s,t];   /* s east (up the shoulder), t south: the old NW/NE frame turned 135 degrees (edit 43) */
  T.C=s=>T.ramp(s)-T.vd*Math.exp(-((T.G-T.bench)**2)/(T.wv*T.wv));   // the contact: the top exhumed tread (a bench 8 m wide at the cliff's foot), the paleosol's base
  T.edge=t=>-950+110*Math.sin(t*.0021+.4)+40*Math.sin(t*.0067+1.3);   // the sheet's lobate front (s), across the whole map
  T.WIN={s0:-380,s1:420,t0:-330,t1:260};                         // the terraces' reach along and across (s, t): the station's showcase stretch
@@ -53,9 +57,10 @@ const TIG=(function(){const R=Math.SQRT1_2;
 const SITE={
  name:'The Tiguantin cloud-terraces (station 7)',R:STAGE.R,
  ramp:s=>TIG.ramp(s),
- /* past the map: up the Lesser Throne to the WNW (s > 0), down the shoulder to the ESE (s < 0) */
- farUp:d=>d*.14+900*smooth(1500,14000,d),farDown:d=>-d*.07-260*smooth(0,9000,d),
- knolls:[{x:TIG.xzOf(-120,135)[0],z:TIG.xzOf(-120,135)[1],R:95,h:80},{x:TIG.xzOf(-300,200)[0],z:TIG.xzOf(-300,200)[1],R:90,h:50}],   /* the megabreccia spur, two humps: its crest on the gully's NE lip, clear of the terraces' flank */
+ /* past the map (the model along y 860): up the shoulder to the plateau, E (s > 0; about +1,000 m by 15 km), down the escarpment to the cloud
+    forest and the lowlands, W (s < 0; about -2,900 m by 9 km) */
+ farUp:d=>d*.01+900*smooth(0,11000,d),farDown:d=>-d*.12-1900*smooth(1500,9000,d),
+ knolls:[{x:TIG.xzOf(-120,135)[0],z:TIG.xzOf(-120,135)[1],R:95,h:80},{x:TIG.xzOf(-300,200)[0],z:TIG.xzOf(-300,200)[1],R:90,h:50}],   /* the megabreccia spur, two humps: its crest on the gully's S lip, clear of the terraces' flank */
  // a carbonate ledge far down the shoulder: the stream plunges over it toward the Ring Sea trough
  scarps:[{s0:-1650,amp:28,a:90,f:.0016,ph:.3,seed:76}],
  stream:{name:'The gully stream',src:3150,end:-3300,t0:0,a1:24,f1:.0016,p1:.6,a2:8,f2:.0041,p2:1.1,halfW:[1.0,2.6],dep:[.3,.6],Wv:100,Vd:34},
@@ -76,7 +81,7 @@ const SITE={
  T.top=(x,z)=>{const s=T.sOf(x,z);return T.ramp(s)+T.sheet+1.4*(fbm(x*.021+3,z*.021-7,6611,2)-.5)+2.6*(fbm(x*.0052-2,z*.0052+9,6612,2)-.5);};   /* pahoehoe hummocks */
  // the relief away from the gully, kept off the exposures
  T.rel=(x,z,dvv)=>sm(240,460,Math.abs(dvv))*(26*(fbm(x*.0011+7,z*.0011-5,6613,3)-.5)+6*(fbm(x*.0048-1,z*.0048+4,6614,2)-.5));
- // the terraces: the SW flank between the stream's banks and the contact, quantized to treads (a 3 m riser over the last 22% of each step); above
+ // the terraces: the N flank between the stream's banks and the contact, quantized to treads (a 3 m riser over the last 22% of each step); above
  // the contact the bench, flat at C under the cliff's foot (the tread the tuff ran over)
  T.terraceK=(s,t,dvv)=>dvv<0?T.win(s,t)*sm(-16,-28,dvv):0;
  T.quant=(h,C)=>{const u=(h-C)/T.riser;if(u>=0||u<-T.nTer-.2)return h;const k=Math.floor(u),f=u-k;return C+T.riser*(k+sm(.78,1,f));};
@@ -86,13 +91,13 @@ const SITE={
   const d=Math.min(Math.abs(dvv)-T.G,s-T.edge(t));
   if(d>0){const hs=T.top(x,z);h=Math.max(h,h+(hs-h)*T.prof(d));}
   return h;};
- // ---- the tube and its archive: tube_lesser_06 from the shared record (its line laid 176 m SW of the model's, under a 2 km pixel, so it runs in
- // the tibasalt beside the gully and not under its floor), the vault on it under the sheet SW of the gully; the tube's floor eroded a little into
+ // ---- the tube and its archive: tube_lesser_06 from the shared record (its line laid 176 m N of the model's, under a 2 km pixel, so it runs in
+ // the tibasalt beside the gully and not under its floor), the vault on it under the sheet N of the gully; the tube's floor eroded a little into
  // the tuff (ramp + 3.5). The skylight: the roof fallen through where it is thinnest (~9 m), on the vault's side nearest the gully
- T.LINE=TUBE_L06.local(STAGE.model.px51,TUBE_L06.skylights.tiguantin.off);T.D=TUBE_L06.dir;
+ T.LINE=TUBE_L06.local(STAGE.model.px51,TUBE_L06.skylights.tiguantin.off);T.D=T.LINE.dir;   /* the record's last segment, running W to the archive */
  {const v=T.xzOf(110,-150),u=T.LINE.u(v[0],v[1]),p=T.LINE.at(u);T.V={x:p[0],z:p[1],u};T.V.floor=T.ramp(T.sOf(T.V.x,T.V.z))+3.5;}
  T.VAULT={id:TUBE_L06.cavern.id,name:TUBE_L06.cavern.name,rx:TUBE_L06.cavern.span[0]/2,rz:TUBE_L06.cavern.span[1]/2,h:TUBE_L06.cavern.h};
- {const SK=TUBE_L06.skylights.tiguantin,n=[-T.D[1],T.D[0]],q=[T.V.x+n[0]*-24-T.D[0]*30,T.V.z+n[1]*-24-T.D[1]*30];   /* toward the gully (NE of the vault's axis) and toward its up-tube end */
+ {const SK=TUBE_L06.skylights.tiguantin,n=[-T.D[1],T.D[0]],q=[T.V.x+n[0]*-24-T.D[0]*30,T.V.z+n[1]*-24-T.D[1]*30];   /* toward the gully (S of the vault's axis) and toward its up-tube end */
   T.SKY={id:SK.id,x:q[0],z:q[1],r:SK.r,rim:SK.rim,name:SK.name};}
  T.TUBE={id:TUBE_L06.id,name:TUBE_L06.name,w:TUBE_L06.w,h:TUBE_L06.h,from:-300,to:150};
  // the winch camp round the skylight's lip, and its keep-clear
@@ -106,9 +111,10 @@ const SITE={
   return{terrace:tk*sm(T.G+2,T.G-4,Math.abs(dvv))*sm(C-T.riser*T.nTer-2,C-T.riser*T.nTer+1,h),cliff:d>0?sm(0,2,d)*sm(T.cw+3,T.cw-1,d):0,sheet:d>0?sm(T.cw-2,T.cw+6,d):0,
    spur:sm(10,24,T.knollH(x,z)),keep:T.keep(x,z),spring:dvv<0?T.win(s,t)*sm(T.G-9,T.G-2,Math.abs(dvv))*sm(T.G+2,T.G,Math.abs(dvv)):0,floor:sm(T.G+2,T.G-6,Math.abs(dvv))};};
  // ---- THE ROCK: the KSTRATA stack (core/terrain/35-core-strata.js) with its contacts dipping with the ramp (beds rise .055 a metre up s: KSTRATA's
- // yy = y + slope (x dx + z dz), with (dx, dz) along -s here), placed so the paleosol's base is TIG.C (yy = ramp0 - 18.5)
+ // yy = y + slope (x dx + z dz), with (dx, dz) along -s, read off the frame), placed so the paleosol's base is TIG.C (yy = ramp0 - 18.5)
  const C0=T.C(0);
- T.STACK={seed:61138,range:[2000,3000],dip:[Math.SQRT1_2,Math.SQRT1_2,T.rampK],warp:[1.1,.35],warpF:[.012,.05],formations:[
+ T.STACK={seed:61138,range:[2000,3000],dip:[-T.xzOf(1,0)[0],-T.xzOf(1,0)[1],T.rampK],   /* -s in the page's x, z: it turns with the frame */
+ warp:[1.1,.35],warpF:[.012,.05],formations:[
   {recipe:'megabreccia',top:C0-26},{recipe:'carbonate-shelf',top:C0},{recipe:'tig-paleosol',th:1.5},{recipe:'tig-ignimbrite',th:22},{recipe:'tibasalt'}]};
  T.ZONES={paleosol:C0,tuff:C0+1.5,basalt:C0+23.5};   /* the contacts at s = 0 (yy) */
 })(TIG);

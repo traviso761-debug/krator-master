@@ -273,10 +273,10 @@
   },
   "build.py --station lesser": {
    "inputs": {
-    "biomes/ehighlands/KNOWN_ISSUES.md": "285e8b642e29daf352be7c808e29acd6f17762b697d0d957a74a40d183068309",
-    "biomes/ehighlands/PORT.md": "6131f73ccd7c6ea975a0131ce85cd79d659f1e06c096712e7feac1c715eb049d",
+    "biomes/ehighlands/KNOWN_ISSUES.md": "0737c8fdf53af7585f68d057d5d6fcdc953b5be781da51da485f8e9719e8e85d",
+    "biomes/ehighlands/PORT.md": "334785d2d23cbcee02bfddfe2ce8fe710b699b4fe6e258fd85af0f54ed77d2cb",
     "biomes/ehighlands/build.py": "392aaf5d484c96cb60ab3d647a93def8e245032ded7bdebba32b081ec368df3c",
-    "biomes/ehighlands/shared/45t-host-tube.js": "72afd1600f27a40a900d2a4512585fb2678dfa4a8fb05f8c5ada767fd193c945",
+    "biomes/ehighlands/shared/45t-host-tube.js": "130da902cb999248d9db164580dbf0727fa7eb4e870518b844324de0c07c33c8",
     "biomes/ehighlands/shared/84k-host-kground-imaged.js": "d6135a78a49af06ce73de8f0895b50cff02ef2f772200ed96fec4c53fd61e923",
     "biomes/ehighlands/src/00-head.html": "1258aecbd21a8f6fdd42173c8c5f5b67e98f375d0a0bb7132ce5a8f4e252ed7c",
     "biomes/ehighlands/src/45-host-stage.js": "58a5351eb9e6a132c2aee4e72fb6ddaad0ac6d1a78650335cf691988d3652443",
@@ -298,7 +298,7 @@
     "biomes/ehighlands/src/96-host-views.js": "fc6a4e818b2a1e130c01e7b4f0fe2b990cc5f074e81f3a676a1219be88d7552d",
     "biomes/ehighlands/src/99-host-take.js": "5f861baa4fb27266802ffd177cdef9ca6738c92bfb0d39f9a7a038475b9db9a8",
     "biomes/ehighlands/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
-    "biomes/ehighlands/stations/lesser/46-host-land.js": "fae00c7c148c8ae04d7f049689061633aaf74137467f4dcb6b2376024c0be1f9",
+    "biomes/ehighlands/stations/lesser/46-host-land.js": "aba64d484d1c3c073d64a7baba95e1abc72b8b4803263711f49906669efe7209",
     "biomes/ehighlands/stations/lesser/96-host-views.js": "e3caa7633e8000239434d95afd9c966004b3f56df5a0fd8514defdefc18e5a96",
     "biomes/ehighlands/stations/lesser/station.json": "ddfc8a04d734a472a10ef078b2cdd12c9b90aba870c607413e55c7cf2792abbf",
     "biomes/ehighlands/tex/ground.ash.albedo.webp": "583a66d7ea6b9cff5df783580ff76dcf924e708fabe478842570c817f8623dc6",
@@ -397,10 +397,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands-lesser.html": "1286cf0739dcd5fa30ec041c4ef344b6eb0fa18294aaaaa20afe23d5dd7a516d"
+    "biomes/ehighlands/dist/ehighlands-lesser.html": "50ce5882a3393f341fec1c69653872c8585e86a1e892b5e61f12a7113fbd253f"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands-lesser.html": "1286cf0739dcd5fa30ec041c4ef344b6eb0fa18294aaaaa20afe23d5dd7a516d"
+    "biomes/ehighlands/dist/ehighlands-lesser.html": "50ce5882a3393f341fec1c69653872c8585e86a1e892b5e61f12a7113fbd253f"
    }
   },
   "build.py --station mixed": {
@@ -685,10 +685,10 @@
   },
   "build.py --station tiguantin": {
    "inputs": {
-    "biomes/ehighlands/KNOWN_ISSUES.md": "285e8b642e29daf352be7c808e29acd6f17762b697d0d957a74a40d183068309",
-    "biomes/ehighlands/PORT.md": "6131f73ccd7c6ea975a0131ce85cd79d659f1e06c096712e7feac1c715eb049d",
+    "biomes/ehighlands/KNOWN_ISSUES.md": "0737c8fdf53af7585f68d057d5d6fcdc953b5be781da51da485f8e9719e8e85d",
+    "biomes/ehighlands/PORT.md": "334785d2d23cbcee02bfddfe2ce8fe710b699b4fe6e258fd85af0f54ed77d2cb",
     "biomes/ehighlands/build.py": "392aaf5d484c96cb60ab3d647a93def8e245032ded7bdebba32b081ec368df3c",
-    "biomes/ehighlands/shared/45t-host-tube.js": "72afd1600f27a40a900d2a4512585fb2678dfa4a8fb05f8c5ada767fd193c945",
+    "biomes/ehighlands/shared/45t-host-tube.js": "130da902cb999248d9db164580dbf0727fa7eb4e870518b844324de0c07c33c8",
     "biomes/ehighlands/shared/84k-host-kground-imaged.js": "d6135a78a49af06ce73de8f0895b50cff02ef2f772200ed96fec4c53fd61e923",
     "biomes/ehighlands/src/00-head.html": "1258aecbd21a8f6fdd42173c8c5f5b67e98f375d0a0bb7132ce5a8f4e252ed7c",
     "biomes/ehighlands/src/45-host-stage.js": "58a5351eb9e6a132c2aee4e72fb6ddaad0ac6d1a78650335cf691988d3652443",
@@ -709,12 +709,12 @@
     "biomes/ehighlands/src/96-host-views.js": "fc6a4e818b2a1e130c01e7b4f0fe2b990cc5f074e81f3a676a1219be88d7552d",
     "biomes/ehighlands/src/99-host-take.js": "5f861baa4fb27266802ffd177cdef9ca6738c92bfb0d39f9a7a038475b9db9a8",
     "biomes/ehighlands/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
-    "biomes/ehighlands/stations/tiguantin/46-host-land.js": "8288cdbfd4baed8094989509544e7eb52aeb825f7d02fa5982ca86fe23b0e5ff",
+    "biomes/ehighlands/stations/tiguantin/46-host-land.js": "e907725c141d766d8ede137b1736be234e3db9a35a691a51508d9c6794ebde70",
     "biomes/ehighlands/stations/tiguantin/88k-host-station-kin.js": "92ef92974641d993a688a3412fc2213237579aea24f31360030653e2fc91b69f",
     "biomes/ehighlands/stations/tiguantin/89a-host-atmos.js": "fb6618a8ebd055c456da72cbf73756d97b19783d1d17a005a6cc32b5e7da9bd7",
-    "biomes/ehighlands/stations/tiguantin/89zt-host-tiguantin.js": "d6cc257e8220698ea675efe648d41dfdb0280a64ded704795df6f927373e721c",
+    "biomes/ehighlands/stations/tiguantin/89zt-host-tiguantin.js": "1cb033799bf874a9fee94dd18a03ed7de8babb6c9711af6945db583c3466b437",
     "biomes/ehighlands/stations/tiguantin/89zu-host-cisterns.js": "e67b4a8b694f7880050a17a062386caff8049c1987a5ed687dce5b6075f65292",
-    "biomes/ehighlands/stations/tiguantin/96-host-views.js": "2f2ff4ecebadf113ed05c717744829c25df7538dfcba5b97c978721bf5993941",
+    "biomes/ehighlands/stations/tiguantin/96-host-views.js": "d61e8a87710377098900fa689391f105a13756ff5c30098bc3abd552d44d965b",
     "biomes/ehighlands/stations/tiguantin/98z-host-floor.js": "d422470c64825018ed4f7eca6071bbc5e5fcbbdb789547aaee73c98ef42acc66",
     "biomes/ehighlands/stations/tiguantin/station.json": "4f5977fd3cf4ee51ec99861af4eb81ab1ad18936ccc6557ab4f0becd401e72ab",
     "biomes/ehighlands/tex/bark.ragbark.albedo.webp": "3e4f2970f009e705b77ca357cd82ee8fb2b94658c10a9ed5bdd88b73ab3a15b2",
@@ -840,10 +840,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ehighlands/dist/ehighlands-tiguantin.html": "89fd28acf8ce1efaa5c465ce1298fa55984d5f5661676cc10c63615e0cdac641"
+    "biomes/ehighlands/dist/ehighlands-tiguantin.html": "803f332144e195acc76a7bf752ed3ecc81baca66ff5a01688326501913011f35"
    },
    "outputs_raw": {
-    "biomes/ehighlands/dist/ehighlands-tiguantin.html": "89fd28acf8ce1efaa5c465ce1298fa55984d5f5661676cc10c63615e0cdac641"
+    "biomes/ehighlands/dist/ehighlands-tiguantin.html": "803f332144e195acc76a7bf752ed3ecc81baca66ff5a01688326501913011f35"
    }
   },
   "build.py --station treeline": {

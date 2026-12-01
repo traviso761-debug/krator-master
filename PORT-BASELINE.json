@@ -305,8 +305,8 @@
    "sha256": "587b790123cfac84f32643f7e71d963c85625ec4c73972ad4941d6826203f691"
   },
   "biomes/ehighlands/dist/ehighlands-lesser.html": {
-   "bytes": 2466100,
-   "sha256": "1286cf0739dcd5fa30ec041c4ef344b6eb0fa18294aaaaa20afe23d5dd7a516d"
+   "bytes": 2467587,
+   "sha256": "50ce5882a3393f341fec1c69653872c8585e86a1e892b5e61f12a7113fbd253f"
   },
   "biomes/ehighlands/dist/ehighlands-mixed.html": {
    "bytes": 4164406,
@@ -317,8 +317,8 @@
    "sha256": "c719c89be8c4025602e068c98bd6cdd5bc4b860ed1d9a69f97d4cf7cdb42f270"
   },
   "biomes/ehighlands/dist/ehighlands-tiguantin.html": {
-   "bytes": 5229445,
-   "sha256": "89fd28acf8ce1efaa5c465ce1298fa55984d5f5661676cc10c63615e0cdac641"
+   "bytes": 5232041,
+   "sha256": "803f332144e195acc76a7bf752ed3ecc81baca66ff5a01688326501913011f35"
   },
   "biomes/ehighlands/dist/ehighlands-treeline.html": {
    "bytes": 3858372,
