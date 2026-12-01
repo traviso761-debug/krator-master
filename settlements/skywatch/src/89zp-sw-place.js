@@ -123,13 +123,43 @@ const SW_PLACE = (function () {
     return out;
   }
 
+  /* the kit items a wall put down, held by reference: Jimjam's opening carver (63-jj-zfix.js jjCarveOpenings, before kbake)
+     rebuilds KIT.items lists, so indices taken at placement point at other buildings' pieces once the page is baked */
   function diffKitCounts(before) {
-    const slices = [];
+    const refs = [];
     for (let i = 0; i < KIT.order.length; i++) {
       const k = KIT.order[i];
       const b = before[k] == null ? 0 : before[k];
       const a = KIT.items[k].length;
-      if (a > b) slices.push([k, b, a]);
+      if (a > b) refs.push([k, KIT.items[k].slice(b, a)]);
+    }
+    return refs;
+  }
+
+  /* each item's index in its kit list now (one map for the page, made once the kit is baked) */
+  let kitIndex = null;
+  function itemIndex() {
+    if (kitIndex && KIT_BAKED) return kitIndex;
+    const m = new Map();
+    for (let i = 0; i < KIT.order.length; i++) {
+      const it = KIT.items[KIT.order[i]];
+      for (let j = 0; j < it.length; j++) m.set(it[j], j);
+    }
+    if (KIT_BAKED) kitIndex = m;
+    return m;
+  }
+
+  /* the referenced items as [kit, i0, i1] runs of the baked InstancedMesh (an item the carver replaced is not found) */
+  function resolveSlices(refs) {
+    const idx = itemIndex(), slices = [];
+    for (const [k, objs] of refs) {
+      const ix = objs.map(function (o) { return idx.get(o); }).filter(function (j) { return j != null; }).sort(function (a, b) { return a - b; });
+      let i0 = -1, prev = -2;
+      for (const j of ix) {
+        if (j !== prev + 1) { if (i0 >= 0) slices.push([k, i0, prev + 1]); i0 = j; }
+        prev = j;
+      }
+      if (i0 >= 0) slices.push([k, i0, prev + 1]);
     }
     return slices;
   }
@@ -193,8 +223,10 @@ const SW_PLACE = (function () {
           nodeA: r.nodeA,
           nodeB: r.nodeB,
           group: G,
-          allSlices: diffKitCounts(snapAll),
-          bodySlices: diffKitCounts(snapBody)
+          allRefs: diffKitCounts(snapAll),
+          bodyRefs: diffKitCounts(snapBody),
+          get allSlices() { return resolveSlices(this.allRefs); },
+          get bodySlices() { return resolveSlices(this.bodyRefs); }
         });
       }
     } else {
