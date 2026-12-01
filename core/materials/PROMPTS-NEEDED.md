@@ -45,6 +45,10 @@ the audit of 2026-12-01: section 82).
   the batch files (this file falls behind deliveries); `--ids <id,...>` is a dry run, `--go` sends it to OpenAI's Images
   API (the owner's `OPENAI_API_KEY`; capped by `--max`). It saves the images named after their ids, outside the repo, with
   draft batch files for the steps below. Its docstring has the rest.
+- **Or through Meshy** (the owner's credits, 9 an image on gpt-image-2): `python3 tools/textures/gen_meshy.py plan --ids ...`
+  writes the jobs with each prompt in Meshy's 600-character form (boilerplate shortened; `tools/textures/meshy-short.json`
+  holds hand short forms of the long ones: **when a prompt here changes, change its short form too**); a session sends them
+  with the Meshy connector and `gen_meshy.py fetch` saves each image and its draft batch record. Its docstring has the rest.
 - **Name each image after its id** (slashes become folders: `patterns/islander/gable-west.png`). Square 2048 px unless
   the entry says otherwise. A scan that matches is as good as a generated image.
 - **Process.** Surfaces and pattern sheets: write a batch file in `tools/textures/batches/` (the exact prompt goes in
