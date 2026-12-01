@@ -3206,6 +3206,7 @@ const LEG_FOLLOW_A1 := 55.0
 const LEG_RIDE_Y0 := 0.55       # the thigh's rise (its direction's y: 0 level, 1 straight up) where the lay-on-leg starts to let go, and is gone
 const LEG_RIDE_Y1 := 0.85
 const LEG_RIDE := 0.06          # metres the cloth laid on a raised leg stands off the leg's capsule: the bare limb's; trousers are worn over it (_rigid)
+const HULL_REACH := 0.46        # metres from the body axis a leg point may tent a loose garment out to (_leg_caps)
 func _rigid(ch: Dictionary) -> Transform3D:
 	var M: Transform3D = _gp(ch["parent"]) * (ch["pbind"] as Transform3D)
 	var tw := []
@@ -4332,6 +4333,16 @@ func _leg_caps() -> void:
 			# the cloth below the hips must reach at the point's bearing, so a foot at head height 1.3 m ahead held a whole
 			# robe out level as a table under the leg. The point is drawn in to the body's axis as it nears the hips'
 			# height, and left out above it; a stride's knee, a third of the way down and lower, is as it was
+			# THE HULL'S REACH (the owner, 2026-11-30: "the running clip has a problem with long robes stretching in back").
+			# The hull pushes the cloth below the hips out as far as each leg point lies from the body's axis, and a run's
+			# trailing foot is 0.8 m behind it: an ankle-length robe was drawn out to the heel as a tongue a metre long,
+			# its weave stretched. Cloth has no such reach. A point further out than HULL_REACH tents the robe only that
+			# far, and the foot beyond it comes out from under the hem. A walk's stride (0.35 m) is inside it
+			var e_o := Vector2(ep.x - hip.x, ep.z - hip.z)
+			var e_l := e_o.length() * size
+			if e_l > HULL_REACH:
+				ep.x = hip.x + e_o.x * (HULL_REACH / e_l)
+				ep.z = hip.z + e_o.y * (HULL_REACH / e_l)
 			var e_keep := 1.0 - smoothstep(hip.y - 0.32 * rest_hip_y, hip.y - 0.08 * rest_hip_y, ep.y)
 			ep.x = hip.x + (ep.x - hip.x) * e_keep
 			ep.z = hip.z + (ep.z - hip.z) * e_keep
