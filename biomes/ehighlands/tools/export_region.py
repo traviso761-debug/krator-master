@@ -37,8 +37,11 @@ def export():
             'note': 'the scale model 5.1 at 2 km a pixel over the eastern highlands plateau; the far ring of every plateau site',
             'box_px': [x0, y0, x1, y1], 'step': 1, 'm_per_sample': M_PER_PX,
             'size': [x1 - x0, y1 - y0], 'km': [(x1 - x0) * 2, (y1 - y0) * 2],
-            'height': {'lo': lo, 'hi': hi}, 'water_px': int(W[y0:y1, x0:x1].sum())}
-    return {'height.png': buf.getvalue(), 'meta.json': (json.dumps(meta, indent=1) + '\n').encode('utf-8')}, meta
+            'height': {'lo': lo, 'hi': hi}, 'water_px': int(W[y0:y1, x0:x1].sum()),
+            'f32': {'file': 'height.f32', 'dtype': 'float32le',
+                    'note': 'the same heights at full precision, row-major: Godot loads a 16-bit png as 8 bits (37 m steps over this range)'}}
+    return {'height.png': buf.getvalue(), 'height.f32': sub.astype('<f4').tobytes(),
+            'meta.json': (json.dumps(meta, indent=1) + '\n').encode('utf-8')}, meta
 
 
 def main(argv):

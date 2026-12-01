@@ -1,0 +1,210 @@
+{
+  "format": "krator-vehicles-manifest",
+  "version": 1,
+  "collectionCount": 1,
+  "totalPieces": 6,
+  "totalPrototypes": 6,
+  "totalTris": 18444,
+  "order": [
+    "fauna"
+  ],
+  "collections": {
+    "fauna": {
+      "id": "fauna",
+      "name": "Fauna — Beasts, Mounts, Flyers & Livestock",
+      "category": "fauna",
+      "waterline": false,
+      "source": "kits/fauna",
+      "texDirs": [
+        "kits/fauna/tex"
+      ],
+      "blurb": "Krator wildlife, domesticated stock, and Beast-Rider mounts across 18 ecological & cultural groups: salamanders, staghorn beetles, flyers, hyperjungle & abyssal megafauna, camels, cattle, and pack beasts.",
+      "pieceCount": 6,
+      "protoCount": 6,
+      "totalTris": 18444,
+      "bytes": 2576884,
+      "cultures": [
+        "abyss",
+        "wild"
+      ],
+      "order": [
+        "flamingo",
+        "mountain-condor",
+        "cushion-llama",
+        "plateau-viscacha",
+        "thin-air-puma",
+        "alpaca"
+      ],
+      "pieces": {
+        "flamingo": {
+          "key": "flamingo",
+          "name": "Salt-lake flamingo",
+          "culture": "abyss",
+          "family": "abyss",
+          "role": "omnivore walks,wades,flies,swims",
+          "blurb": "Salt-lake flamingo (abyss group, shallows/water/marsh/sky).",
+          "w": 0.307,
+          "d": 0.757,
+          "h": 1.444,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "adult"
+          ],
+          "waterline": false,
+          "airH": 1.444,
+          "tris": 4188,
+          "bounds": [
+            -0.154,
+            0.003,
+            -0.383,
+            0.154,
+            1.444,
+            0.375
+          ]
+        },
+        "mountain-condor": {
+          "key": "mountain-condor",
+          "name": "Mountain condor",
+          "culture": "wild",
+          "family": "wild",
+          "role": "carnivore flies,glides",
+          "blurb": "Mountain condor (wild group, rock/sky).",
+          "w": 0.394,
+          "d": 1.826,
+          "h": 0.646,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "black, white ruff"
+          ],
+          "waterline": false,
+          "airH": 0.646,
+          "tris": 2720,
+          "bounds": [
+            -0.197,
+            0.002,
+            -0.998,
+            0.197,
+            0.646,
+            0.828
+          ]
+        },
+        "cushion-llama": {
+          "key": "cushion-llama",
+          "name": "Cushion llama",
+          "culture": "wild",
+          "family": "wild",
+          "role": "herbivore walks,runs",
+          "blurb": "Cushion llama (wild group, ground/rock).",
+          "w": 0.411,
+          "d": 2.239,
+          "h": 2.007,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "fawn"
+          ],
+          "waterline": false,
+          "airH": 2.002,
+          "tris": 2960,
+          "bounds": [
+            -0.205,
+            -0.005,
+            -0.83,
+            0.205,
+            2.002,
+            1.409
+          ]
+        },
+        "plateau-viscacha": {
+          "key": "plateau-viscacha",
+          "name": "Plateau viscacha",
+          "culture": "wild",
+          "family": "wild",
+          "role": "herbivore walks,runs,leaps",
+          "blurb": "Plateau viscacha (wild group, rock/ground/burrow).",
+          "w": 0.2,
+          "d": 0.986,
+          "h": 0.615,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "grey"
+          ],
+          "waterline": false,
+          "airH": 0.61,
+          "tris": 2768,
+          "bounds": [
+            -0.096,
+            -0.005,
+            -0.555,
+            0.096,
+            0.61,
+            0.431
+          ]
+        },
+        "thin-air-puma": {
+          "key": "thin-air-puma",
+          "name": "Thin-air puma",
+          "culture": "wild",
+          "family": "wild",
+          "role": "carnivore walks,runs,climbs,leaps",
+          "blurb": "Thin-air puma (wild group, rock/ground).",
+          "w": 0.434,
+          "d": 2.617,
+          "h": 1.029,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "dun"
+          ],
+          "waterline": false,
+          "airH": 1.024,
+          "tris": 2848,
+          "bounds": [
+            -0.217,
+            -0.005,
+            -1.53,
+            0.217,
+            1.024,
+            1.087
+          ]
+        },
+        "alpaca": {
+          "key": "alpaca",
+          "name": "Alpaca",
+          "culture": "wild",
+          "family": "wild",
+          "role": "herbivore walks,runs",
+          "blurb": "Alpaca (wild group, ground).",
+          "w": 0.411,
+          "d": 1.798,
+          "h": 1.599,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "white"
+          ],
+          "waterline": false,
+          "airH": 1.594,
+          "tris": 2960,
+          "bounds": [
+            -0.205,
+            -0.005,
+            -0.655,
+            0.205,
+            1.594,
+            1.143
+          ]
+        }
+      }
+    }
+  }
+}

@@ -22,5 +22,10 @@
   "lo": -2596.0,
   "hi": 6881.0
  },
- "water_px": 15806
+ "water_px": 15806,
+ "f32": {
+  "file": "height.f32",
+  "dtype": "float32le",
+  "note": "the same heights at full precision, row-major: Godot loads a 16-bit png as 8 bits (37 m steps over this range)"
+ }
 }

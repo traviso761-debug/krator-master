@@ -24,6 +24,38 @@ uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a gr
 uniform vec3 ground_tint = vec3(1.0, 1.0, 1.0);
 uniform vec3 wet_color = vec3(0.10, 0.20, 0.06);   // linear
 uniform float wet_mix = 0.0;
+// THE CLIMATE PASS (Guari's megabreccia, godot/guari.gd; off by default, so Esper, Solta and Mantis are unchanged). The bake's
+// three bytes a cell arrive in UV (rain / 4080 mm, (mean temperature + 40) / 63.75) and UV2.x (the block's lithology); past
+// the baked rings UV is -1 and the far land's climate is the site's, carried by the lapse rate to the vertex's height.
+//   the rock      each block its own: blue-grey basalt and andesite, white limestone and evaporite, rust iron-stained breccia,
+//                 the tan matrix, dark basalt (the owner's megabreccia references), on the cliffs, the scree and bare ground
+//   the cover     the puna thins where it is cold or dry, and the rock shows through
+//   the green     where it is wet and warm (the escarpment's cloud forest edge)
+//   the snow      above snow_line (the site's, from the model's cold month), its edge broken by two fields, off the steep faces
+uniform float climate_on = 0.0;
+uniform float snow_line = 99999.0;
+uniform float snow_soft = 140.0;
+uniform vec3 snow_color = vec3(0.80, 0.82, 0.88);   // linear
+uniform float site_rain = 800.0;
+uniform float site_temp = 7.0;
+uniform float site_h = 3500.0;
+uniform float lapse = 0.0065;
+// how widely the ground turns to scree and rock with the slope (1: Esper's); a heightfield's cliff is long thin triangles, and a
+// sharp threshold on their blended normals draws a sawtooth, so a site of cliffs widens it (the contour then has no edge to kink)
+uniform float slope_soft = 1.0;
+// the strata (the climate pass): beds of strata_m, in packets, drawn per pixel from the world position on each block's own
+// bedding (CUSTOM1: its gradient), so they run straight and unbroken across the triangles
+uniform float strata_m = 7.0;
+uniform float strata_k = 0.0;
+// the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
+uniform float desert_variety = 1.0;
+// the puna (the climate pass): its tussock gold and straw, the dark soil and rubble between the clumps, linear
+uniform vec3 puna_gold = vec3(0.46, 0.27, 0.035);
+uniform vec3 puna_straw = vec3(0.60, 0.46, 0.11);
+uniform vec3 puna_olive = vec3(0.22, 0.19, 0.06);
+uniform vec3 puna_soil = vec3(0.12, 0.075, 0.045);
+// the rock seen from the side on a face (the climate pass): the rock texture projected three ways, not smeared down the face
+uniform float rock_triplanar = 0.0;
 // THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
 // The crust is the salt_crust layer, whitened and broken into the polygonal ridges a drying sabkha makes (an integer-hash
 // Voronoi edge), with damp dark patches where the brine is near the surface
@@ -40,11 +72,26 @@ uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 n
 varying vec3 v_w;
 varying vec4 v_c;
 varying vec3 v_n;
+varying vec4 v_clim;
+varying vec4 v_lith;
+varying vec4 v_bed;
 
 void vertex() {
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_c = COLOR;
 	v_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	v_clim = vec4(UV, UV2);
+	v_lith = CUSTOM0;
+	v_bed = CUSTOM1;
+}
+
+// the megabreccia's rocks (linear albedo at a mid luminance; the texture's own luminance scales them)
+vec3 litho_colour(float u) {
+	if (u < 0.28) return vec3(0.16, 0.19, 0.25);   // blue-grey basalt and andesite
+	if (u < 0.45) return vec3(0.62, 0.60, 0.56);   // white limestone and evaporite
+	if (u < 0.62) return vec3(0.44, 0.17, 0.065);  // rust: iron-stained breccia
+	if (u < 0.86) return vec3(0.42, 0.32, 0.21);   // the tan matrix
+	return vec3(0.085, 0.085, 0.10);               // dark basalt
 }
 
 // an integer hash of the lattice cell: exact, so two cells agree on the corner they share (the fract(sin(x) * 43758) hash
@@ -72,8 +119,8 @@ void fragment() {
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 1024.0) * 1024.0;
 	vec2 p = v_w.xz - cam_tile;
 	float up = clamp(v_n.y, 0.0, 1.0);
-	float steep = clamp((0.93 - up) / 0.12, 0.0, 1.0);
-	float rocky = clamp((0.80 - up) / 0.15, 0.0, 1.0);
+	float steep = clamp((0.93 - up) / (0.12 * slope_soft), 0.0, 1.0);
+	float rocky = clamp((0.80 - up) / (0.15 * slope_soft), 0.0, 1.0);
 	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
 	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
 	vec3 a_base = texture(tex_base_albedo, p / tex_base_tile).rgb;
@@ -93,9 +140,9 @@ void fragment() {
 	a_base = mix(a_base, texture(tex_base_albedo, p / (tex_base_tile * 6.3)).rgb, far_k);
 	a_sand = mix(a_sand, texture(tex_sand_albedo, p / (tex_sand_tile * 6.3)).rgb, far_k);
 	float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
-	float pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep);
-	float drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep);
-	float ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0)));
+	float pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep) * desert_variety;
+	float drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep) * desert_variety;
+	float ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0))) * desert_variety;
 	sand = clamp(sand + drift * 0.55 - pave * 0.6, 0.0, 1.0);
 	vec3 alb = mix(a_base, a_sand, sand);
 	vec4 nr = mix(n_base, n_sand, sand);
@@ -106,12 +153,82 @@ void fragment() {
 	nr = mix(nr, n_scree, steep * (1.0 - rocky));
 	alb = mix(alb, a_rock, rocky);
 	nr = mix(nr, n_rock, rocky);
-	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky);
-	alb *= ground_tint;
+	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky) * (climate_on > 0.5 ? smoothstep(0.86, 0.96, up) : 1.0);
+	float snow = 0.0;
+	if (climate_on > 0.5) {
+		float rain = site_rain;
+		float temp = site_temp - lapse * (v_w.y - site_h);
+		float lit = vn(v_w.xz * 0.00045 + vec2(41.0, 17.0));
+		if (v_clim.x >= 0.0) {
+			rain = v_clim.x * 4080.0;
+			temp = v_clim.y * 63.75 - 40.0;
+			lit = v_clim.z;
+		}
+		float lum = dot(alb, vec3(0.3, 0.5, 0.2));
+		float grain = clamp(lum / 0.30, 0.55, 1.6);
+		float rgrain = grain;
+		if (rock_triplanar > 0.5) {
+			// the rock texture's grain on a face from the side: x-y and z-y projections weighted by the normal
+			vec3 bw = pow(abs(v_n), vec3(4.0));
+			bw /= (bw.x + bw.y + bw.z);
+			vec3 tx = texture(tex_rock_albedo, vec2(v_w.z, v_w.y) / tex_rock_tile).rgb;
+			vec3 tz = texture(tex_rock_albedo, vec2(v_w.x, v_w.y) / tex_rock_tile).rgb;
+			vec3 ty = texture(tex_rock_albedo, p / tex_rock_tile).rgb;
+			float tl = dot(tx * bw.x + ty * bw.y + tz * bw.z, vec3(0.3, 0.5, 0.2));
+			rgrain = mix(grain, clamp(tl / 0.30, 0.45, 1.7), max(rocky, steep));
+		}
+		vec3 rockc = (v_lith.a > 0.5 ? v_lith.rgb : litho_colour(lit)) * rgrain;
+		if (strata_k > 0.001) {
+			// THE STRATA: the bed's place along its block's bedding (y + g . xz), wavering a little; each bed its own shade, a
+			// packet of beds its own, a dark parting between beds
+			vec2 g = v_bed.a > 0.5 ? v_bed.xy : vec2(0.0);
+			// on the faces only (a bed's rings on a gentle dome read as a contour map), and its partings fading with the distance
+			float ph = (v_w.y + dot(g, v_w.xz)) / strata_m + 0.25 * vn(v_w.xz * 0.012 + vec2(3.0, 7.0));
+			float bi = floor(ph);
+			float bf = ph - bi;
+			float ed = length(v_w - INV_VIEW_MATRIX[3].xyz);
+			float shade = 0.82 + 0.32 * hsh(vec2(bi, 17.0));
+			shade *= 0.84 + 0.30 * hsh(vec2(floor(ph / 4.2), 5.0));
+			float part = smoothstep(0.0, 0.06, bf) * smoothstep(1.0, 0.94, bf);
+			shade *= mix(0.80 + 0.20 * part, 1.0, smoothstep(250.0, 900.0, ed));
+			rockc *= mix(1.0, shade, strata_k * smoothstep(0.15, 0.6, max(rocky, steep)));
+		}
+		float cover = smoothstep(-4.0, 5.0, temp) * smoothstep(250.0, 700.0, rain);
+		float bare = 1.0 - cover;
+		// THE PUNA: the tussocks' gold and straw in patches (a 125 m and a 20 m field), the dark soil and rubble between the
+		// clumps in their own patches (a 290 m field), the texture's grain kept; where the cover is
+		float pg = vn(v_w.xz * 0.008 + vec2(7.0, 2.0)) * 0.6 + vn(v_w.xz * 0.05 + vec2(1.0, 8.0)) * 0.4;
+		vec3 puna = mix(puna_gold, puna_straw, smoothstep(0.30, 0.80, pg));
+		// the olive of the greener swales and the cold slopes, the dark soil and rubble in patches, and the tussocks' own mottle
+		// (a 60 m and a 14 m field: their shadows and the bare ground between, which a far pixel averages into a darker gold)
+		puna = mix(puna, puna_olive, smoothstep(0.55, 0.85, vn(v_w.xz * 0.0021 + vec2(11.0, 4.0))) * 0.55);
+		puna = mix(puna, puna_soil, smoothstep(0.60, 0.86, vn(v_w.xz * 0.0035 + vec2(19.0, 23.0))) * 0.75);
+		float mott = vn(v_w.xz * 0.017 + vec2(2.0, 13.0)) * 0.6 + vn(v_w.xz * 0.07 + vec2(9.0, 1.0)) * 0.4;
+		puna *= 0.62 + 0.55 * smoothstep(0.25, 0.75, mott);
+		float grass = cover * (1.0 - rocky) * (1.0 - steep * 0.6);
+		alb = mix(alb, puna * grain, grass * 0.88);
+		alb = mix(alb, rockc, clamp(max(rocky, steep * 0.85) + bare * 0.55 * (1.0 - wet), 0.0, 1.0));
+		float green = smoothstep(1000.0, 2400.0, rain) * smoothstep(1.0, 9.0, temp) * (1.0 - rocky);
+		alb = mix(alb, vec3(0.055, 0.12, 0.032) * (0.6 + lum * 2.0), green * 0.75);
+		// THE SNOW: patches, not a coat: above the line a 160 m field and a 40 m one decide where it lies, thickening with the
+		// height (all of it 500 m up); the gentler ground only (a face steeper than ~35 degrees sheds it)
+		float sn = (vn(v_w.xz * 0.004 + vec2(3.0, 9.0)) + 0.5 * vn(v_w.xz * 0.019 + vec2(13.0, 5.0)) - 0.75) * snow_soft * 1.8;
+		float above = smoothstep(snow_line - snow_soft, snow_line + snow_soft, v_w.y + sn);
+		float patchy = vn(v_w.xz * 0.0062 + vec2(29.0, 3.0)) * 0.65 + vn(v_w.xz * 0.025 + vec2(5.0, 31.0)) * 0.35;
+		float deep = clamp((v_w.y - snow_line) / 500.0, 0.0, 1.0);
+		// the slope's share as a wide ramp (a narrow one draws a sawtooth contour across a cliff's long triangles)
+		snow = above * smoothstep(0.62 - deep * 0.5, 0.74 - deep * 0.4, patchy) * pow(smoothstep(0.30, 0.97, up), 1.6);
+	}
+	alb *= mix(ground_tint, vec3(1.0), climate_on > 0.5 ? max(rocky, steep * 0.85) : 0.0);
 	alb = mix(alb, alb * wet_tint, wet * 0.85);
 	if (wet_mix > 0.001) {
+		// the bog in patches (a 20 m field), the cushions' own mottle (a 5 m one) and the darker water-filled hollows, not a lawn
 		float wl = dot(alb, vec3(0.3, 0.5, 0.2));
-		alb = mix(alb, wet_color * (0.55 + wl * 2.2), smoothstep(0.15, 0.75, wet) * wet_mix);
+		float pw = 0.55 + 0.45 * vn(v_w.xz * 0.05 + vec2(17.0, 3.0));
+		float cm = vn(v_w.xz * 0.21 + vec2(4.0, 19.0));
+		vec3 bog = wet_color * (0.55 + wl * 2.2) * (0.70 + 0.55 * cm);
+		bog = mix(bog, bog * vec3(0.55, 0.62, 0.70), smoothstep(0.62, 0.82, vn(v_w.xz * 0.09 + vec2(23.0, 11.0))) * 0.6);
+		alb = mix(alb, bog, smoothstep(0.15, 0.75, wet) * wet_mix * pw);
 	}
 	alb *= 0.86 + 0.28 * macro;
 	if (verdure > 0.001) {
@@ -150,6 +267,10 @@ void fragment() {
 		salt = mix(salt, salt * vec3(0.62, 0.60, 0.58), damp * 0.55);
 		alb = mix(alb, salt, crust);
 		nr = mix(nr, n_salt, crust);
+	}
+	if (snow > 0.001) {
+		alb = mix(alb, snow_color * (0.92 + 0.12 * vn(v_w.xz * 0.05)), snow);
+		nr = mix(nr, vec4(0.5, 0.5, 0.42, nr.a), snow * 0.8);
 	}
 	ALBEDO = alb;
 	// the detail normal only near the eye: at distance its mip-averaged bias would light the ground in blocks by layer mix

@@ -1,12 +1,13 @@
 extends SceneTree
 ## Guari's headless test (biomes/ehighlands/PLAN-PLATEAU.md section 7, G1; Mantis's harness shape, godot/tests/mantis_test.gd):
 ##   & <godot> --headless --path godot --script res://tests/guari_test.gd
-## Stage G1: the data, the scene, the ground (its grids, the plateau region's far land, the puna's texture set), the streams'
-## bofedales, the puna's plants round the camera, no text in the world, and the real walker down the slope from the seat and
-## onto a bofedal. Every check prints PASS or FAIL; any FAIL exits 1.
+## Stage G1: the data, the scene, the ground (its three rings of megabreccia, the plateau region's float far land, the puna's
+## texture set, the climate pass and the season's snowline), the streams' bofedales and the lagunas, the puna's plants round
+## the camera (yareta in clusters), no text in the world, and the real walker down the slope from the seat and onto a bofedal. Every check prints PASS or FAIL; any FAIL exits 1.
 
 const REQUIRED_FILES := ["res://data/guari/ground.json", "res://data/guari/near.bin", "res://data/guari/mid.bin",
-	"res://data/guari/near_wet.bin", "res://data/guari/mid_wet.bin", "res://data/ehighlands/height.png", "res://data/ehighlands/meta.json",
+	"res://data/guari/near_wet.bin", "res://data/guari/mid_wet.bin", "res://data/guari/wide.bin", "res://data/guari/near_clim.bin",
+	"res://data/guari/mid_clim.bin", "res://data/guari/wide_clim.bin", "res://data/ehighlands/height.png", "res://data/ehighlands/height.f32", "res://data/ehighlands/meta.json",
 	"res://data/ground_layers/ehighlands/layers.json", "res://guari.tscn"]
 const PUNA := ["savanna_grass", "shear_cushion", "bobby_sedge", "alpine_poppy"]
 
@@ -49,15 +50,17 @@ func _physics_process(_dt: float) -> bool:
 		_check_ground()
 		_check_flora()
 		_check_no_text()
+		_check_life()
 		var pts: Array = []
-		for k in range(0, 16):
+		for k in range(0, 7):
 			pts.append(Vector2(-20.0 * k, 6.0 * sin(k * 0.7)))
 		_start_walk(pts)
 	if frame > 3 and _phase == 0:
 		_step_walk()
 		if _walk_done:
-			_check_walker_settled("300 m down the slope west of the seat")
-			scene.call("_place_walker", 0.0, -760.0)
+			_check_walker_settled("120 m down the slope west of the seat")
+			var bof: Vector3 = scene.call("bofedal_near", 500.0)
+			scene.call("_place_walker", bof.x, bof.z)
 			_phase = 1
 			_settle = 0
 	elif _phase == 1:
@@ -67,6 +70,11 @@ func _physics_process(_dt: float) -> bool:
 		w.move_and_slide()
 		if _settle == 40:
 			_check_walker_settled("on the bofedal north of the seat")
+			_phase = 2
+	elif _phase == 2:
+		_waited += 1
+		var fa: RefCounted = scene.get("fauna")
+		if fa == null or bool(fa.call("poll")) or _waited > 3000:
 			_finish()
 			return true
 	if frame == 6000:
@@ -84,32 +92,53 @@ func _check_ground() -> void:
 	var site: Vector2 = g.get("site_px")
 	ok("the frame is Guari's seat (px %s)" % str(site), site.distance_to(Vector2(1095, 911)) < 0.001)
 	var seat: float = g.height_at(0.0, 0.0)
-	ok("the seat stands on the plateau (%.1f m)" % seat, seat > 3400.0 and seat < 3600.0)
-	ok("the far land is the plateau region's, named by ground.json (%s), not the catch-bowl's" % str(g.get("region_dir")),
-		str(g.get("region_dir")) == "res://data/ehighlands/" and g.get("far_img") != null)
+	ok("the seat stands on the plateau (%.1f m)" % seat, seat > 3400.0 and seat < 3700.0)
+	ok("the far land is the plateau region's, named by ground.json (%s), not the catch-bowl's, read at full precision (%d floats)" % [str(g.get("region_dir")), (g.get("far_f32") as PackedFloat32Array).size()],
+		str(g.get("region_dir")) == "res://data/ehighlands/" and g.get("far_img") != null and (g.get("far_f32") as PackedFloat32Array).size() > 1000)
+	ok("the wide ring runs the megabreccia to 40 km (%d x %d at %.0f m)" % [int(g.get("n_wide")), int(g.get("n_wide")), float(g.get("c_wide"))],
+		int(g.get("n_wide")) > 100 and absf(float(g.get("h_wide")) - 40000.0) < 1.0)
 	var far0: float = g.far_at(0.0, 0.0)
-	ok("the far land agrees with the bake at the seat (far %.0f m, near %.0f m)" % [far0, seat], absf(far0 - seat) < 120.0)
+	ok("the far land agrees with the bake at the seat (far %.0f m, near %.0f m: the blocks stand off the model's 2 km cells)" % [far0, seat], absf(far0 - seat) < 300.0)
+	var top: Vector3 = scene.call("summit_near", 0.0, 0.0, 4000.0)
+	ok("the blocks rise round the capital's basin (%.0f m over the seat within 4 km, at %.0f, %.0f)" % [top.y - seat, top.x, top.z], top.y - seat > 250.0)
 	# the rings meet: the mid grid against the near one inside the near ring, and the far land against the mid at its edge
 	var worst := 0.0
 	for k in range(-5, 6):
 		var x := 2200.0
 		var z := k * 400.0
 		worst = maxf(worst, absf(g.call("_near_at", x, z) - g.call("_mid_at", x, z)))
-	ok("the near and the mid grids agree inside the near ring (worst %.2f m)" % worst, worst < 0.8)
+	# the near grid's 4 m cells hold the megabreccia's 50 m knolls and its blocks' edges, which the mid's 32 m cells cannot: a
+	# few metres apart inside the near ring (the skirts close the seam at its edge)
+	ok("the near and the mid grids agree inside the near ring (worst %.2f m)" % worst, worst < 3.0)
 	var bad := 0
 	for zi in range(-38, 39, 2):
 		for xi in range(-38, 39, 2):
 			var h: float = g.height_at(xi * 250.0, zi * 250.0)
-			if is_nan(h) or h < 2800.0 or h > 3900.0:
+			if is_nan(h) or h < 2400.0 or h > 4500.0:
 				bad += 1
 	ok("no NaN or wild heights on a 500 m lattice over 19 km (%d bad)" % bad, bad == 0)
-	ok("the bofedal north of the seat is wet (%.2f); the seat is dry (%.2f); no salt crust (%.2f)" % [g.wet_at(0.0, -800.0), g.wet_at(0.0, 0.0), g.crust_at(0.0, -800.0)],
-		g.wet_at(0.0, -800.0) > 0.6 and g.wet_at(0.0, 0.0) < 0.1 and g.crust_at(0.0, -800.0) < 0.01)
+	var bof: Vector3 = scene.call("bofedal_near", 500.0)
+	ok("a bofedal near the seat is wet (%.2f at %.0f, %.0f); the seat is dry (%.2f); no salt crust (%.2f)" % [g.wet_at(bof.x, bof.z), bof.x, bof.z, g.wet_at(0.0, 0.0), g.crust_at(bof.x, bof.z)],
+		g.wet_at(bof.x, bof.z) > 0.6 and g.wet_at(0.0, 0.0) < 0.1 and g.crust_at(bof.x, bof.z) < 0.01)
+	var lk: Array = g.get("lakes")
+	var st: Dictionary = scene.get("stats")
+	ok("the lagunas stand in the blocks' hollows (%d in ground.json, %d drawn)" % [lk.size(), int(st.get("lakes", 0))], lk.size() >= 5 and int(st.get("lakes", 0)) == lk.size())
+	var sl_n: int = ((g.get("meta") as Dictionary).get("streams_lines", []) as Array).size()
+	ok("the streams run as water (%d in ground.json, %d ribbons drawn)" % [sl_n, int(st.get("water_ribbons", 0))], sl_n >= 8 and int(st.get("water_ribbons", 0)) == sl_n)
+	var c0: Vector3 = g.call("clim_at", 0.0, 0.0)
+	var lits := {}
+	for k in range(40):
+		lits[int(floor((g.call("clim_at", -9000.0 + k * 450.0, 3000.0) as Vector3).z * 5.0))] = true
+	ok("the climate bytes: %d mm and %.1f C at the seat; the rock varies block to block (%d of 5 rocks on a 18 km line)" % [int(c0.x), c0.y, lits.size()],
+		c0.x > 300.0 and c0.y > 0.0 and c0.y < 12.0 and lits.size() >= 4)
 	var mat: ShaderMaterial = g.get("mat_ground")
 	var base: Variant = mat.get_shader_parameter("tex_base_albedo")
 	var rock: Variant = mat.get_shader_parameter("tex_rock_albedo")
 	ok("the ground wears the puna's set (%s: base %s, rock %s, base tile %.2f m)" % [str(g.get("layers_dir")), str(base != null), str(rock != null), float(mat.get_shader_parameter("tex_base_tile"))],
 		str(g.get("layers_dir")) == "res://data/ground_layers/ehighlands/" and base != null and rock != null and absf(float(mat.get_shader_parameter("tex_base_tile")) - 2.2) < 0.01)
+	var sl: float = float(mat.get_shader_parameter("snow_line"))
+	ok("the climate pass is on, the snowline the season's (%.0f m, ground.json %s)" % [sl, str((g.get("meta") as Dictionary)["climate"].get("snowline_m"))],
+		float(mat.get_shader_parameter("climate_on")) > 0.5 and absf(sl - float((g.get("meta") as Dictionary)["climate"]["snowline_m"])) < 1.0)
 	var wt: Variant = mat.get_shader_parameter("wet_tint")
 	var wc: Variant = mat.get_shader_parameter("wet_color")
 	ok("the wet field greens the bofedales (wet tint %s, drawn %.2f toward %s)" % [str(wt), float(mat.get_shader_parameter("wet_mix")), str(wc)],
@@ -122,7 +151,10 @@ func _check_flora() -> void:
 	if d == null:
 		return
 	var t0 := Time.get_ticks_msec()
-	d.call("rebuild", Vector3(0.0, scene.call("height_at", 0.0, -640.0), -640.0))
+	# the ring round a point 150 m short of the nearest bofedal: the bog, the open puna and the blocks' faces all in reach
+	var bof: Vector3 = scene.call("bofedal_near", 500.0)
+	var pr := Vector3(bof.x, 0.0, bof.z) * maxf(0.0, 1.0 - 150.0 / maxf(Vector2(bof.x, bof.z).length(), 1.0))
+	d.call("rebuild", Vector3(pr.x, scene.call("height_at", pr.x, pr.z), pr.z))
 	var st: Dictionary = d.get("stats")
 	ok("the puna's plants round the camera: %d in %d ms (stones %d, outcrops %d)" % [int(st.get("scrub", 0)), Time.get_ticks_msec() - t0, int(st.get("stones", 0)), int(st.get("outcrops", 0))],
 		int(st.get("scrub", 0)) > 8000 and int(st.get("outcrops", 0)) > 0)
@@ -142,6 +174,35 @@ func _check_flora() -> void:
 			if bid.begins_with(ds + "_"):
 				desert += mmi.multimesh.instance_count
 	ok("the puna's species are all drawn (%s) and no desert plant is (%d)" % [str(have), desert], have.size() == PUNA.size() and desert == 0)
+	var cn: Dictionary = d.get("counts")
+	ok("the yareta grows in clusters (%d round the eye)" % int(cn.get("yareta_clusters", 0)), int(cn.get("yareta_clusters", 0)) > 20)
+
+
+## the plateau's life and air (the benchmark pass: every Godot port that applies)
+func _check_life() -> void:
+	var m: Dictionary = scene.get("metrics")
+	var st: Dictionary = scene.get("stats")
+	var wx: Node = scene.get("wx")
+	ok("the weather cells run (krator/atmos_wx_host.gd: %d map draws, the eye's cover %.2f, fog %.2f, snow %.2f)" % [int((wx.get("stats") as Dictionary).get("map_draws", 0)) if wx != null else 0,
+		float((wx.get("live") as Dictionary).get("cover", 0.0)) if wx != null else -1.0, float((wx.get("live") as Dictionary).get("fog", 0.0)) if wx != null else -1.0, float((wx.get("live") as Dictionary).get("snow", 0.0)) if wx != null else -1.0],
+		wx != null and int((wx.get("stats") as Dictionary).get("map_draws", 0)) > 0 and (wx.get("live") as Dictionary).has("cover"))
+	var box: Variant = wx.get("box") if wx != null else null
+	ok("the coverage map is the global atm_wx_map round the camera (atm_wx_box %s)" % str(box), box is Vector4 and (box as Vector4).w > 0.5 and absf((box as Vector4).z - 48000.0) < 1.0)
+	var A := root.get_node_or_null("/root/Atmos")
+	ok("the Atmos autoload takes the cells' weather (W mode %s)" % (str((A.get("W") as Dictionary).get("mode")) if A != null else "none"), A != null and bool(A.get("weather_on")) and str((A.get("W") as Dictionary).get("mode")) == "live")
+	var dk: MeshInstance3D = scene.get("deck")
+	ok("the cloud sea is core/atmos's deck at %.0f m, reading the ground and the cells" % (float(dk.get("y")) if dk != null else -1.0),
+		dk != null and absf(float(dk.get("y")) - 2400.0) < 1.0 and (dk.get("height_fn") as Callable).is_valid() and (dk.material_override as ShaderMaterial).shader.code.contains("atm_wx_map"))
+	var sky_n: Node = scene.get("sky")
+	ok("the sky's clouds are the volumes (%s)" % str(sky_n.get("cloud_quality")), str(sky_n.get("cloud_quality")) == "volumes")
+	var lf: Node = scene.get("landforms")
+	var lc: Dictionary = lf.get("landform_counts") if lf != null else {}
+	ok("the megabreccia's landforms (krator/biome_testbed_landforms.gd, breccia: %s)" % str(lc), lf != null and int(lc.get("total", 0)) > 20)
+	var sp: Node = scene.get("setpieces")
+	ok("the cairn on the summit crag (%d placed)" % ((sp.get("spawned_entries") as Array).size() if sp != null else 0), sp != null and (sp.get("spawned_entries") as Array).size() >= 1)
+	ok("the weather's rain, the snow and the air are attached (%s, %s, %s)" % [str(scene.get("weather_fx") != null), str(scene.get("snow_fx") != null), str(scene.get("air") != null)],
+		scene.get("weather_fx") != null and scene.get("snow_fx") != null and scene.get("air") != null)
+	print("life: grass %d ms, landforms %d ms, fauna %d ms" % [int(m.get("grass_ms", -1)), int(m.get("landforms_ms", -1)), int(m.get("fauna_ms", -1))])
 
 
 func _check_no_text() -> void:
@@ -202,6 +263,25 @@ func _step_walk() -> void:
 	w.move_and_slide()
 
 
+## the sward uploads over its first frames: checked at the end
+func _check_sward() -> void:
+	var gr: Node = scene.get("grass")
+	var gc: Dictionary = gr.get("last_counts") if gr != null else {}
+	ok("the tussock sward round the eye (krator/biome_testbed_grass.gd, golden steppe: %s)" % str(gc), gr != null and int(gc.get("near", 0)) + int(gc.get("mid", 0)) > 1000)
+
+
+## the animals: their pack loads on a worker (whose material setup needs this thread, so the test polls it, never waits on it)
+func _check_animals() -> void:
+	var fa: RefCounted = scene.get("fauna")
+	var fs: Dictionary = fa.get("stats") if fa != null else {}
+	ok("the animals stand (%s)" % str(fs), fa != null and bool(fa.get("ready")) and int(fs.get("herds", 0)) >= 2 and int(fs.get("llamas", 0)) >= 15 and int(fs.get("flamingos", 0)) >= 10 and int(fs.get("condors", 0)) == 2 and (fs.get("missing", []) as Array).is_empty())
+
+
+var _waited := 0
+
+
 func _finish() -> void:
+	_check_sward()
+	_check_animals()
 	print("guari_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

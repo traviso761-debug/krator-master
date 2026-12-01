@@ -310,6 +310,17 @@ it is); upload `cover_map` (64 x 64 RGBA8: cover, dark, precipitation, fog) as a
 x, z, 16000)` is a bolt (`ATMOS.boltPath` with the strike's seed) and a `thunder` signal at `t + dist / 343`; the shafts a
 MultiMesh of open cylinders or cylinder `FogVolume`s; the splashes `GPUParticles3D` with the rain occlusion heightfield.
 
+**The host, built (2026-12-01): `godot/krator/atmos_wx_host.gd`**, first used by `godot/guari.gd`. It does the eye and the map
+above: each frame `weather_at` at the camera into the Atmos autoload's `W` (mode `live`) and the sky's `weather` (cover, grey,
+fog, wet); the coverage map on a worker thread every `P.map.every` s or a texel's move, uploaded as `atm_wx_map`, `atm_wx_box`,
+`atm_wx_mean` (declared in `godot/project.godot`); `mode = "clear"` keeps the map and holds the eye clear (the shots).
+`shaders/clouddeck.gdshader` reads the map (the deck thickens under fog and cloud cells, thins between them, greys under a
+dark one; with no host it is unchanged), and `krator/clouddeck.gd` takes a `height_fn` for a ground that is not a KData
+heightfield. A scene that is not an export reads the presets from `godot/data/atmos/wxcells.json`
+(`godot/tools/export_wxcells.py`: `PRESETS.wxcells` as the golden carries it, and every kits/crops biome's axes by
+`ATMOS.wxAxesFromCrops`'s arithmetic). Still owed: the sky shader's own read of the map (clouds over the cells across the
+dome, `atmWx` in `sky/89-atmos-g-sky.js`), the strikes as bolts, the shafts and the splashes.
+
 ## Rules that keep the module portable
 
 1. **A new effect is a preset plus a record.** Put its numbers in `ATMOS.PRESETS` and have its call `A.rec()` what it

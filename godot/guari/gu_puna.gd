@@ -1,18 +1,27 @@
 extends "res://esper/es_desert.gd"
 ## The puna round Guari (biomes/ehighlands/PLAN-PLATEAU.md section 7, G1). Esper's desert module (esper/es_desert.gd: the
 ## region's boulders, the stone fields, the outcrops, the worker-thread rings) with the plateau's own plants in place of the
-## desert scrub, every one a species of the region's flora module (krator/catch_bowl_flora.gd), its meshes and LOD buckets:
-##   THE OPEN PUNA     ichu (`savanna_grass`, the golden bunchgrass) a stride or two apart in clumps, yareta
-##                     (`shear_cushion`), poppies, and the giant puya (`giant_puya`) in its own stands where a 600 m field
-##                     says so. No tola yet: the region's flora has no low resinous shrub (its saltbush and broom both draw
-##                     as little fan-crowned trees on the GPU), so the tola waits for a native mesh (PLAN-PLATEAU.md, G1)
-##   THE BOFEDALES     the cushion bogs along the streams (ground.json's wet field): sedge (`bobby_sedge`), cushions, poppies
-##   THE ROCKY SLOPES  queñua (`gate_krummholz`, the twisted Polylepis), puya and thin ichu on the steep ground
+## desert scrub, every one a species of the region's flora module (krator/catch_bowl_flora.gd), its meshes and LOD buckets,
+## placed by the bake's climate and rock (ground.json's clim: the rain, the temperature at the ground's own height, the block):
+##   THE OPEN PUNA     ichu (`savanna_grass`, the golden bunchgrass) a stride or two apart in clumps, thinning with the cold up
+##                     the blocks; yareta (`shear_cushion`) in lumpy clusters of three to seven domes, as it grows, most on the
+##                     rocky ground; poppies; the giant puya (`giant_puya`) in its own stands where a 600 m field says so.
+##                     No tola yet: the region's flora has no low resinous shrub (its saltbush and broom both draw as little
+##                     fan-crowned trees on the GPU), so the tola waits for a native mesh (PLAN-PLATEAU.md, G1)
+##   THE BOFEDALES     the cushion bogs along the streams and round the lagunas (the wet field): sedge (`bobby_sedge`),
+##                     cushions, poppies; nothing in a laguna's water
+##   THE ROCKY SLOPES  the megabreccia's block faces: queñua (`gate_krummholz`, the twisted Polylepis) in sheltered stands,
+##                     puya, yareta clusters in the rock, thin ichu; nothing on a cliff
+##   THE STONES        the stone fields round the eye take their block's rock (the ground shader's lithology palette)
 ## Placed in Guari's frame by core/rand's hashes (KRand), never on the capital's ground once the town is laid (G6: the
 ## exclusion grid is empty until then).
 
 const PUNA_R := 230.0
 const PUNA_CELL := 3.0
+## the stones' colours by the block's rock (the ground shader's litho_colour, as instance colours)
+const LITHO := [Color(0.34, 0.38, 0.46), Color(0.80, 0.78, 0.73), Color(0.64, 0.33, 0.18), Color(0.58, 0.47, 0.35), Color(0.22, 0.22, 0.25)]
+
+var counts := {"yareta_clusters": 0, "on_cliffs": 0}
 
 
 ## G1 has no town: an empty exclusion grid (the town's lots, platforms, canals and roads go in it in G6)
@@ -22,12 +31,24 @@ func _build_exclusion() -> void:
 	ex.fill(0)
 
 
-## the puna's ground under a boulder's foot: brown volcanic soil
-func surface_tint_at(_x: float, _z: float) -> Color:
-	return Color(0.50, 0.40, 0.30)
+func _litho(x: float, z: float) -> Color:
+	var c: Vector3 = ground.call("clim_at", x, z)
+	var u: float = c.z
+	var k := 0 if u < 0.28 else (1 if u < 0.45 else (2 if u < 0.62 else (3 if u < 0.86 else 4)))
+	return LITHO[k]
 
 
-func _puna_species(x: float, z: float, u: float, wet: float, slope: float) -> String:
+## the ground under a boulder's foot: its block's rock
+func surface_tint_at(x: float, z: float) -> Color:
+	return _litho(x, z)
+
+
+## the rocks and the stones keep out of the lagunas
+func rock_allowed_at(x: float, z: float) -> bool:
+	return super.rock_allowed_at(x, z) and (ground.call("lake_at", x, z) as Dictionary).is_empty()
+
+
+func _puna_species(x: float, z: float, u: float, wet: float, slope: float, cold: float) -> String:
 	if wet > 0.35:
 		# the bofedal: sedge and cushions on the bog, poppies on its drier hummocks
 		if u < 0.52:
@@ -35,24 +56,28 @@ func _puna_species(x: float, z: float, u: float, wet: float, slope: float) -> St
 		if u < 0.88:
 			return "shear_cushion"
 		return "alpine_poppy"
+	if slope > 0.95:
+		return ""
 	if slope > 0.30:
-		# the rocky slopes: queñua's twisted stands where they are sheltered, puya, thin ichu
-		if u > 0.86:
+		# the block faces: queñua's twisted stands where they are sheltered, puya, yareta in the rock, thin ichu
+		if u > 0.88 and cold < 0.7:
 			return "gate_krummholz"
-		if u > 0.76:
+		if u > 0.79:
 			return "giant_puya"
-		return "savanna_grass" if u < 0.45 else ""
+		if u > 0.73:
+			return "shear_cushion"
+		return "savanna_grass" if u < 0.40 else ""
 	var puya_stand: float = smoothstep(0.66, 0.82, _vnoise(x, z, 600.0, 31))
 	if u > 1.0 - 0.06 * puya_stand:
 		return "giant_puya"
-	if u < 0.86:
+	if u < 0.93 - 0.25 * cold:
 		return "savanna_grass"
-	if u < 0.95:
+	if u < 0.955:
 		return "shear_cushion"
 	return "alpine_poppy"
 
 
-## the ring of plants round the camera (the desert module's scrub ring, with the puna's density and its colours)
+## the ring of plants round the camera (the desert module's scrub ring, with the puna's density, its climate and its colours)
 func _compute_scrub(p: Vector3) -> Dictionary:
 	var sp_tab: Dictionary = FloraScript.SPECIES
 	var lists := {}
@@ -62,6 +87,7 @@ func _compute_scrub(p: Vector3) -> Dictionary:
 	var cj := int(floor(p.z / PUNA_CELL))
 	var r2 := PUNA_R * PUNA_R
 	var count := 0
+	var clusters := 0
 	for dj in range(-n, n + 1):
 		for di in range(-n, n + 1):
 			var i := ci + di
@@ -72,16 +98,23 @@ func _compute_scrub(p: Vector3) -> Dictionary:
 			if (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z) > r2:
 				continue
 			var wet := float(ground.wet_at(x, z))
+			# the climate: the cover thins with the cold (the ground's own temperature, from the bake) and the dry
+			var cl: Vector3 = ground.call("clim_at", x, z)
+			var cover := 1.0
+			var cold := 0.0
+			if cl.x >= 0.0:
+				cover = smoothstep(-4.0, 5.0, cl.y) * smoothstep(250.0, 700.0, cl.x)
+				cold = 1.0 - smoothstep(-2.0, 6.0, cl.y)
 			# the ichu in clumps over the open ground (a 60 m field), dense on the bog
 			var clump := _vnoise(x, z, 60.0, 19)
-			var dens: float = 0.42 + 0.45 * smoothstep(0.25, 0.70, clump) + 0.30 * smoothstep(0.30, 0.65, wet)
+			var dens: float = (0.42 + 0.45 * smoothstep(0.25, 0.70, clump)) * (0.25 + 0.75 * cover) + 0.30 * smoothstep(0.30, 0.65, wet)
 			if KRand.unit(KRand.mix32(h + 2)) > dens:
 				continue
-			if _ex_at(x, z) or wet > 0.97:
+			if _ex_at(x, z) or wet > 0.97 or not (ground.call("lake_at", x, z) as Dictionary).is_empty():
 				continue
 			var g := height_at(x, z)
 			var slope := Vector2(height_at(x + 3.0, z) - g, height_at(x, z + 3.0) - g).length() / 3.0
-			var sp_key := _puna_species(x, z, KRand.unit(KRand.mix32(h + 3)), wet, slope)
+			var sp_key := _puna_species(x, z, KRand.unit(KRand.mix32(h + 3)), wet, slope, cold)
 			if sp_key == "" or not sp_tab.has(sp_key):
 				continue
 			var sp: Dictionary = sp_tab[sp_key]
@@ -91,16 +124,55 @@ func _compute_scrub(p: Vector3) -> Dictionary:
 				# the ichu is a tussock to the knee or the waist, not the savanna's head-high grass
 				hh *= 0.62
 				cr *= 0.70
-			var b := (Basis(Vector3.UP, KRand.unit(KRand.mix32(h + 6)) * TAU) * Basis(Vector3.RIGHT, (KRand.unit(KRand.mix32(h + 7)) - 0.5) * 0.08)).scaled(Vector3(cr, hh, cr))
 			var sh := 0.84 + 0.28 * KRand.unit(KRand.mix32(h + 8))
 			# the ichu dries gold on the dry ground and stays greener by the bog
 			var col := Color(sh, sh, sh)
 			if sp_key == "savanna_grass":
-				col = Color(sh * 1.06, sh * (0.96 + 0.10 * wet), sh * (0.80 + 0.12 * wet))
+				col = Color(sh * 1.08, sh * (0.94 + 0.10 * wet), sh * (0.70 + 0.16 * wet))
 			var tag := "lv2" if str(sp["tier"]) == "tree" else "u"
+			if sp_key == "shear_cushion" and wet < 0.35:
+				# YARETA: a lumpy cluster of three to seven domes, lime green, grown together round the first (a cushion
+				# centuries old), each dome seated on the ground under it
+				var nd := 3 + int(KRand.unit(KRand.mix32(h + 11)) * 5.0)
+				var big := 0.9 + 0.9 * KRand.unit(KRand.mix32(h + 12))
+				for q in range(nd):
+					var hq := KRand.mix32(h + 20 + q * 5)
+					var ang := KRand.unit(hq) * TAU
+					var rr := 0.0 if q == 0 else big * (0.45 + 0.55 * KRand.unit(KRand.mix32(hq + 1)))
+					var qx := x + cos(ang) * rr
+					var qz := z + sin(ang) * rr
+					var s := big * (1.0 if q == 0 else 0.55 + 0.35 * KRand.unit(KRand.mix32(hq + 2)))
+					var bq := Basis(Vector3.UP, KRand.unit(KRand.mix32(hq + 3)) * TAU).scaled(Vector3(s * 1.25, s * 0.75, s * 1.25))
+					var gq := height_at(qx, qz)
+					var lime := 0.9 + 0.2 * KRand.unit(KRand.mix32(hq + 4))
+					FloraScript._push_species_inst(lists, sp_key, tag, bq, Vector3(qx - origin.x, gq - origin.y - 0.12 * s, qz - origin.z), Color(0.95 * lime, 1.30 * lime, 0.55 * lime))
+					count += 1
+				clusters += 1
+				continue
+			var b := (Basis(Vector3.UP, KRand.unit(KRand.mix32(h + 6)) * TAU) * Basis(Vector3.RIGHT, (KRand.unit(KRand.mix32(h + 7)) - 0.5) * 0.08)).scaled(Vector3(cr, hh, cr))
 			FloraScript._push_species_inst(lists, sp_key, tag, b, Vector3(x - origin.x, g - origin.y - 0.06, z - origin.z), col)
 			count += 1
 	var bufs := {}
 	for bid: String in lists.keys():
 		bufs[bid] = PackedFloat32Array(lists[bid])
-	return {"origin": origin, "bufs": bufs, "count": count}
+	return {"origin": origin, "bufs": bufs, "count": count, "clusters": clusters}
+
+
+func _apply(res: Dictionary) -> void:
+	super._apply(res)
+	if res.has("scrub"):
+		counts["yareta_clusters"] = int((res["scrub"] as Dictionary).get("clusters", 0))
+
+
+## the stones round the eye, in their block's rock (the desert module's stone ring, its colours from the bake's lithology)
+func _compute_stones(p: Vector3) -> Dictionary:
+	var res: Dictionary = super._compute_stones(p)
+	var xfs: Array = res["xfs"]
+	var cols: Array = res["cols"]
+	for k in range(xfs.size()):
+		for q in range((xfs[k] as Array).size()):
+			var o: Vector3 = ((xfs[k] as Array)[q] as Transform3D).origin
+			var lc: Color = _litho(o.x, o.z)
+			var shade: float = (((cols[k] as Array)[q]) as Color).r / 0.45
+			(cols[k] as Array)[q] = Color(lc.r * shade, lc.g * shade, lc.b * shade)
+	return res

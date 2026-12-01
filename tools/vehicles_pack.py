@@ -2188,7 +2188,10 @@ function loadFaunaCollection() {
 
   const pieces = [];
   const builders = {};
+  // --only: a build's own subset pack here too (Guari's six animals of the 210), as the catalog-props export takes it
+  const onlyFa = (cfg.onlyKeys && cfg.onlyKeys.length) ? new Set(cfg.onlyKeys) : null;
   for (const E of FA.list()) {
+    if (onlyFa && !onlyFa.has(E.key)) continue;
     const ent = FA.entry(E.key) || {};
     // Skip model-only entries when FA_MODELS is omitted so 100% of registered fauna build procedurally with 0 missing protos
     const probeGrp = FA.build(E.key, { variant: 0, seed: 1 });
@@ -2952,7 +2955,7 @@ def main(argv=None):
     ap.add_argument('--export-glb', nargs='*', metavar='COLLECTION', help='Export per-collection Godot .glb + .glb.json + gen_tex/*.png')
     ap.add_argument('--variants', type=int, default=4, help='Max variants per piece during --export-glb (default 4)')
     ap.add_argument('--out', metavar='DIR', default=DEFAULT_OUT, help='Output directory (default godot/data/vehicles)')
-    ap.add_argument('--only', default='', help='With --export-glb catalog-props: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
+    ap.add_argument('--only', default='', help='With --export-glb catalog-props or fauna: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
     args = ap.parse_args(argv)
 
     out_dir = os.path.abspath(args.out)
